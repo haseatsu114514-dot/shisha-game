@@ -3,11 +3,13 @@ import { CITY_TRAIN_FARE } from "../core/travel-budget.js";
 // LIMEで示した参加費を、約束の場面を読み終えてから支払う。
 export const STORE_INVITE_COST = 3000;
 const STORE_EVENTS = new Set(["interaction_naru_night_01", "interaction_minto_noon_01", "outing_ageha_1", "outing_tsumugi_1"]);
+export function shishaInvitation(event) {
+  return STORE_EVENTS.has(event) || event === "__hiyori_shop__" || /^date_/.test(event)
+    || /^friend_/.test(event) && !["friend_sumi", "friend_rio"].includes(event);
+}
 export function invitationCost(event) {
   if (event === "ch1_minto_fifth") return 800;
-  if (STORE_EVENTS.has(event) || event === "__hiyori_shop__" || /^date_/.test(event)) return STORE_INVITE_COST;
-  if (/^friend_/.test(event) && !["friend_sumi", "friend_rio"].includes(event)) return STORE_INVITE_COST;
-  return 0;
+  return shishaInvitation(event) ? STORE_INVITE_COST : 0;
 }
 /** 柚ヶ谷の映画の約束。橙須から出る時は帰りの切符代も確保する。 */
 export const invitationTravelFare = (event, value) =>

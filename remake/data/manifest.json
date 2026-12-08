@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-05 15:15 UTC",
+ "generated": "2026-12-06 19:27 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -850,6 +850,10 @@
   "coal_just.png",
   "coal_red.png",
   "coal_white.png",
+  "cold_open_back.png",
+  "cold_open_face.png",
+  "cold_open_still.png",
+  "cold_open_tongs.png",
   "foil_interactive_top.png",
   "foil_surface.png",
   "hajime_craft_heat.png",
@@ -2709,6 +2713,34 @@
    0.9727,
    1.0
   ],
+  "cold_open_back.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   1.7778
+  ],
+  "cold_open_face.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   1.7768
+  ],
+  "cold_open_still.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   0.6667
+  ],
+  "cold_open_tongs.png": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   1.7768
+  ],
   "foil_interactive_top.png": [
    0.0159,
    0.012,
@@ -2794,11 +2826,11 @@
    0.593
   ],
   "hajime_steam_wait.png": [
-   0.3875,
-   0.1323,
-   0.7685,
-   0.9807,
-   0.7471
+   0.4372,
+   0.132,
+   0.7165,
+   0.9805,
+   0.7469
   ],
   "heat_carrier.png": [
    0.1258,
@@ -3044,6 +3076,7 @@
   "bgm_axe.bgm",
   "bgm_camel_race.bgm",
   "bgm_ch5_duel.mp3",
+  "bgm_cold_open.mp3",
   "bgm_continue_urgent.mp3",
   "bgm_dubai.mp3",
   "bgm_ending.mp3",
@@ -3959,6 +3992,10 @@
   "ui/making/coal_just.png",
   "ui/making/coal_red.png",
   "ui/making/coal_white.png",
+  "ui/making/cold_open_back.png",
+  "ui/making/cold_open_face.png",
+  "ui/making/cold_open_still.png",
+  "ui/making/cold_open_tongs.png",
   "ui/making/foil_interactive_top.png",
   "ui/making/foil_surface.png",
   "ui/making/hajime_craft_heat.png",

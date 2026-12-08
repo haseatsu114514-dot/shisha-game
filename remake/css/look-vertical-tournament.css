@@ -67,7 +67,7 @@
   }
   .standings :is(.sd-name, .judge-name) { font-size: 24px; }
   .sd-feed-lines { flex: 1 1 72%; }
-  .sd-feed .btn, .ch2-contest-actions .primary, .modal-actions .primary {
+  .sd-feed .btn, .ch2-contest-actions .btn, .modal-actions .btn {
     width: 100%; min-height: calc(44px / var(--page-scale));
     /* 標準ボタンと章カードの文字サイズを保ち、舞台の縮小後も最低16pxを確保する。 */
     font-size: max(18px, 1em, 16px / var(--page-scale));
@@ -85,7 +85,7 @@
   :is(.ch2-contest, .ch4-standings) :is(.judge-legend, .judge-left, .ch2-contest-note, .ch2-contest-reason p) {
     font-size: 20px; line-height: 1.4;
   }
-  #screen > .ch2-contest:has(> .ch2-contest-board) > .ch2-contest-actions { margin-top: auto; bottom: -18px; margin-inline: -20px; }
+  #screen > .ch2-contest:has(> .ch2-contest-board) > .ch2-contest-actions { flex-wrap: wrap; margin-top: auto; bottom: -18px; margin-inline: -20px; }
   #modal > .ts-contest-modal {
     width: calc(100% - 32px); max-width: none; max-height: calc(100% - var(--head) - var(--foot));
     padding: 20px;
@@ -132,8 +132,8 @@
     font-size: calc(16px / var(--page-scale)); line-height: 1.6;
   }
   summary { padding-block: 8px; align-content: center; min-height: calc(44px / var(--page-scale)); }
-  .ch2-contest-actions { position: static; margin: 0; padding: 0; }
-  .ch2-contest-actions .primary { font-size: calc(16px / var(--page-scale)); }
+  .ch2-contest-actions { position: static; flex-wrap: wrap; margin: 0; padding: 0; }
+  .ch2-contest-actions .btn { font-size: calc(16px / var(--page-scale)); }
 }
 
 /* 審査員の投票中継。会場→人物→持ち点と得点盤を一枚の縦構図に収める。 */

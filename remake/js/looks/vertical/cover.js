@@ -13,6 +13,7 @@ import { el } from "../../core/util.js";
 import { CHAPTER_TITLE_ART } from "../../core/chapter-title-art.js";
 import { textOf, mirrorBackground, relayTap } from "./frame.js";
 import { readLines as readBlockLines } from "./block-lines.js";
+import { dialogueBackgroundOptions } from "./talk.js";
 
 const HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spark";
 
@@ -234,8 +235,12 @@ export function createCoverScene(frame, own) {
       .filter((node) => !node.matches(HARMLESS) && !node.matches(".store-arrival"));
     const cutin = roots.find((node) => node.matches(".cutin.art-intro"));
     const title = cutin ? null : readChapterTitle(roots);
+    // タイトルコールの読み込み中（第1章は phase=loading の間、共通章題はカードがシールドに出る前）は
+    // 通常の覆いにせず「タイトル」扱いにする。通常の覆いの待ち表示や行が一瞬出てしまうため（#5006）。
+    const titlePending = !cutin && !title
+      && roots.some((node) => node.matches(".chapter-title-shield, .ch1-title-motion"));
     const titleLoading = document.body.dataset.screen === "title" && !!state.preparation;
-    frame.root.dataset.cover = cutin ? "cutin" : title ? "title" : gap ? "gap"
+    frame.root.dataset.cover = cutin ? "cutin" : title || titlePending ? "title" : gap ? "gap"
       : titleLoading ? "title-loading" : roots.some((node) => node.matches(".chapter-poem.has-panel")) ? "poem" : "cover";
     if (title) {
       const next = JSON.stringify([title.chapter, title.art]);
@@ -257,11 +262,12 @@ export function createCoverScene(frame, own) {
       posterHost = null;
     }
     // タイトルから本編を待つ間は、背景の右寄りにあるシーシャを縦の絵に収める。
-    const url = mirrorBackground(bg, titleLoading ? { focusX: 80 } : undefined);
+    // 会話の絵が幕の下で先に見える時から、会話と同じ切り抜きで描く。
+    const url = mirrorBackground(bg, titleLoading ? { focusX: 80 } : dialogueBackgroundOptions());
     frame.setAmbient(url);
     const label = state.preparation?.label;
-    const read = label ? [{ text: label, size: 0 }] : cutin || title || gap ? [] : readLines(roots.filter((node) => !node.matches(".cutin")));
-    const pics = cutin || title || gap ? [] : readArt(roots);
+    const read = label ? [{ text: label, size: 0 }] : cutin || title || titlePending || gap ? [] : readLines(roots.filter((node) => !node.matches(".cutin")));
+    const pics = cutin || title || titlePending || gap ? [] : readArt(roots);
     const next = JSON.stringify([read, pics.map((p) => p.url)]);
     if (next !== sig) {
       sig = next;
@@ -275,8 +281,8 @@ export function createCoverScene(frame, own) {
     }
     lines.hidden = !read.length;
     const arriving = !!document.querySelector('#vt-motion > .store-arrival, #fx > .scene-curtain[data-transition="move-zoom"]');
-    wait.hidden = !!read.length || !!pics.length || !!cutin || !!title || gap || arriving;
-    tip.hidden = holding || !state.pressable || !!cutin || !!title || performance.now() - Math.max(changedAt, lastTap) < 1500;
+    wait.hidden = !!read.length || !!pics.length || !!cutin || !!title || titlePending || gap || arriving;
+    tip.hidden = holding || !state.pressable || !!cutin || !!title || titlePending || performance.now() - Math.max(changedAt, lastTap) < 1500;
     frame.setChips([]);
     // 下画面はそのまま（指の位置を変えない）。丸ボタンは「次へ」＝本編の覆いへタップを中継
     frame.setPad({ dirs: [], a: { face: "next", label: "次へ", disabled: holding || (!state.pressable && !gap) } });

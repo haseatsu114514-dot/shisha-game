@@ -25,6 +25,8 @@ export const STORY_BGM = Object.freeze({
   worldStage: "bgm_world_stage",
   smokeLab: "bgm_smoke_lab",
   ch5Duel: "bgm_ch5_duel",
+  // 第1章コールドオープン（博士が決勝の録画を見る場面）専用。場面の間だけ鳴らし、続く詩の前で止める（#4999）。
+  coldOpen: "bgm_cold_open",
   ending: "bgm_ending",
   samechan: "sweets_or_sweets",
   tasteDistant: "bgm_taste_distant",

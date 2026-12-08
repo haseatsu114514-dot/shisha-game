@@ -32,9 +32,9 @@
     },
     {
       "id": "pull-gauge-4560",
-      "title": "吸い出しゲージの虹中心確定と両端へ単調に強まる火力",
+      "title": "吸い出しゲージの虹中心確定、火力と暴走マス",
       "kind": "quick",
-      "run": ["node remake/test/pull_gauge.mjs"]
+      "run": ["node remake/test/pull_gauge.mjs", "node remake/test/runaway_cells.mjs"]
     },
     {
       "id": "tonari-floor",
@@ -2921,6 +2921,29 @@
         "ARTIFACT_DIR": ".codex/artifacts/packing-layout"
       },
       "chrome": "system"
+    },
+    {
+      "id": "stamina-guide-rules",
+      "title": "体力案内とラムネの初回・見送り・回復量・保存・中断",
+      "kind": "quick",
+      "run": ["node --experimental-vm-modules remake/test/stamina_guide.mjs"]
+    },
+    {
+      "id": "stamina-guide",
+      "title": "初めての赤い体力の案内、ラムネの選択・保存・中断と夜の進行",
+      "kind": "browser",
+      "weight": 0.5,
+      "timeout": 5,
+      "paths": [
+        "remake/js/daily/stamina-guide.js",
+        "remake/js/daily/calendar.js",
+        "remake/js/core/ramune.js",
+        "remake/js/core/stats.js",
+        "remake/js/core/state.js",
+        "remake/test/browser/stamina_guide.mjs",
+        "remake/test/browser/stamina_guide_reader.mjs"
+      ],
+      "run": ["node remake/test/browser/stamina_guide.mjs"]
     },
     {
       "id": "full-day-rest",

@@ -22,6 +22,7 @@ const ports={
  hiyoriFirstMeetingReady:()=>false,tsumugiAtTonari:()=>true,cityGuestAtShop:()=>null,ryujiAtMeltyPuff:()=>false,roamerAt:()=>null,roamerPlan:()=>null,meetRoamer:async()=>false,
  takeChapterBoardNotice:()=>null,chapterBoardCards:()=>[],respecMapNotice:()=>'',
  showHud:noop,initHud:noop,setPhoneBadge:noop,updateHud:noop,unreadCount:()=>0,syncSamechanKnowledge:noop,expireInvitations:noop,presentNow:async()=>{},
+ needsLowStaminaPrompt:()=>false,
  spotById:id=>id==='tonari'?tonari:other,facilityGrowth:()=>({}),toast:text=>notices.push(text),
  paidAction:async fn=>{paid++;return {value:await fn(),spent:0};},addStamina:n=>{staminaCalls++;state.stamina+=n;},
  playBgm:key=>assert.equal(key,"kansetsu_shomei_to_black_coffee"),

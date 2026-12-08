@@ -30,14 +30,14 @@ const events = [];
 on("award-earned", e => events.push(e.id));
 const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0; };
 
-// ---- 一覧: 68個（ゲーム系33・ユニーク系16・人ごと19）、IDは一意、絵と等級の杯がある
+// ---- 一覧: 70個（ゲーム系33・ユニーク系18・人ごと19）、IDは一意、絵と等級の杯がある
 {
-  assert.equal(D.AWARDS.length, 68);
+  assert.equal(D.AWARDS.length, 70);
   assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 33);
-  assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 16);
+  assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 18);
   assert.equal(D.AWARDS.filter(a => a.kind === "character").length, 19);
   assert.equal(D.AWARDS.filter(a => a.id.startsWith("lover_")).length, 0, "恋人は♥5に一本化（恋人は♥5でないとなれない）");
-  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 68, "ids are unique");
+  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 70, "ids are unique");
   // プラチナは4つ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）
   assert.deepEqual(D.AWARDS.filter(a => a.tier === "platinum").map(a => a.id), ["platinum", "board_all", "bonds_all", "all_awards", "lovers_8", "harem_clear"]);
   assert.equal(D.PLATINUM_TARGETS.length, 40);
@@ -75,7 +75,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   for (const a of D.AWARDS) {
     const r = a.reward;
     assert(Object.keys(r).length > 0, `${a.id}: has a reward`);
-    for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji", "purikuraStamps"].includes(key), `${a.id}: reward ${key}`);
+    for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji", "purikuraStamps", "ramune"].includes(key), `${a.id}: reward ${key}`);
     if (a.kind !== "character") assert.equal(r.purikuraStamps, undefined, `${a.id}: プリクラスタンプは絆の報酬`);
     // くじ券: 報酬の一つとして一部だけ。枚数は、どこかの（限定台くじ以外の）くじを3回引ける分（1枚500円分・GCH25）
     if ("kuji" in r) {
@@ -396,10 +396,10 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(!A.readAwards().earned.all_awards);
   assert.deepEqual(A.grantAward("lovers_8"), ["lovers_8"]);
   assert.deepEqual(A.grantAward("harem_clear"), ["harem_clear"]);
-  A.grantAwards(D.FLOOR_GUEST_AWARDS.map(({ id }) => id), { notify: false });
+  A.grantAwards([...D.FLOOR_GUEST_AWARDS.map(({ id }) => id), "shisha_spend_100k", "shisha_spend_200k"], { notify: false });
   assert.deepEqual(A.grantAward("board_all"), ["board_all", "all_awards"]);
   stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total, stats.rate], [68, 68, 100]);
+  assert.deepEqual([stats.earned, stats.total, stats.rate], [70, 70, 100]);
 }
 
 // ---- 人ごとのアワードの名前と顔を出してよい人: 会った人だけ。シェイクは正体が明かされるまで伏せる
@@ -549,6 +549,36 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.throws(() => parseTransferProgress({ [A.AWARDS_KEY]: JSON.stringify({ version: 9, earned: {} }) }));
 }
 
+// ---- 支出が節目を超えた会計だけで獲得する。別の支出・収入・同じ保存の再スキャンを除く
+{
+  reset();
+  const { addMoney } = await import("../js/core/stats.js");
+  const s = core.newState();
+  s.money = 400_000;
+  core.setState(s, null);
+  addMoney(-80_000);
+  addMoney(5_000);
+  assert.equal(s.shishaShopSpend, 0);
+  const check = (yen, expected) => {
+    addMoney(-yen, { shishaShop: true });
+    core.save();
+    assert.deepEqual(events.filter(id => id.startsWith("shisha_spend_")), expected);
+  };
+  check(100_000, []);
+  check(1, ["shisha_spend_100k"]);
+  check(99_999, ["shisha_spend_100k"]);
+  check(1, ["shisha_spend_100k", "shisha_spend_200k"]);
+  check(2_500, ["shisha_spend_100k", "shisha_spend_200k"]);
+  assert.equal(core.load().shishaShopSpend, 202_501);
+  const { shishaInvitation } = await import("../js/daily/invitations.js");
+  for (const id of ["outing_tsumugi_1", "outing_ageha_1", "interaction_minto_noon_01", "__hiyori_shop__", "friend_minto", "date_samechan"]) {
+    assert(shishaInvitation(id), id);
+  }
+  for (const id of ["__sumi_baito__", "ch1_minto_fifth", "outing_samechan_1", "friend_rio"]) {
+    assert(!shishaInvitation(id), id);
+  }
+}
+
 // ---- 報酬の受け取り: 全セーブで1回だけ・いま遊んでいるセーブに入る・その章で売っていないフレーバーは待つ
 {
   reset();
@@ -607,6 +637,15 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(core.state.flavorStock.mountain_mist, 50);
   assert(core.state.flavors.includes("mountain_mist"));
   assert.equal(A.unclaimedAwardCount(), 0);
+  A.grantAwards(["no_shuffle", "three_shops"], { notify: false });
+  const shopRewardMoneyBefore = core.state.money;
+  assert.equal(await R.claimAward("no_shuffle"), "翠火1・すごいラムネ1個");
+  // main の賞金表記と、ラムネ追加の報酬を両方保つ。
+  assert.equal(await R.claimAward("three_shops"), "賞金 30,000円・とてもすごいラムネ1個");
+  assert.equal(core.state.money, shopRewardMoneyBefore + 30000);
+  assert.equal(await R.claimAward("three_shops"), null);
+  assert.equal(core.state.money, shopRewardMoneyBefore + 30000, "賞金も二重に受け取らない");
+  assert.deepEqual(core.load().ramuneStock, { sugoi_ramune: 1, totemo_sugoi_ramune: 1 });
   // 受け取りは記録の引っ越しでも二重にならない（どちらかで受け取っていれば受け取り済み）
   const merged = A.mergeAwards({ version: 1, earned: { first_shift: { at: null } }, claimed: {} }, A.readAwards());
   assert(merged.claimed.first_shift && merged.claimed.bond_steve);

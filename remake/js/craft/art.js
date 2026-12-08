@@ -56,7 +56,9 @@ const PULL_TARGET_STAR = `<path class="pull-target-star"
 /** 虹の区切り線に揃え、針を止められる目盛りの中央に白い星を1つずつ置く。 */
 export function pullRainbowStars([from, to], point, cellCount, radius) {
   // 表示サイズが違うダイヤルでも、星と目盛りの幅の比を揃える。
-  const scale = radius * .16 / cellCount;
+  // 星は少しだけ大きく（2026-12-07 オーナー指示）。マスの弧幅（π×半径÷目盛り数）に対して
+  // 星の幅（約11.8×scale）が収まる範囲: scale .21 でも幅は弧幅の約8割に収まる。
+  const scale = radius * .21 / cellCount;
   const first = Math.round(from * cellCount);
   const end = Math.round(to * cellCount);
   return Array.from({ length: end - first }, (_, i) => {

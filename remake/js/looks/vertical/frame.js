@@ -4,6 +4,7 @@
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
+import { installPressFeel } from "./press-feel.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
 export const ICONS = {
@@ -77,6 +78,8 @@ export function createFrame(handlers) {
   const affinityLayer = el("div.vt-affinity-layer", { "data-paused": true });
   const root = el("div.vt-shell", { hidden: true, lang: "ja", dataset: { test: "vt-shell", scene: "", kind: "" } },
     [amb, picture, veil, hud, body, over, notices]);
+  // 押した手応え（指を置いた瞬間に沈み、軽いタップでも一拍残る）。作る場面のボタンも .vt-over の中なので同じに効く
+  installPressFeel(root);
 
   // 十字キー: 4つの扇の形の押し場所。押せる向きだけ明るく、役割の絵記号を小さく添える
   const keys = {};
@@ -98,7 +101,7 @@ export function createFrame(handlers) {
     handlers.tapTelop?.();
   });
 
-  let ambSrc = "", chipSig = "", padSig = "", hudSig = "";
+  let ambSrc = "", chipSigs = null, padSig = "", hudSig = "";
   const affinityNotices = new WeakMap();
   let previousNotices = [];
 
@@ -112,15 +115,29 @@ export function createFrame(handlers) {
 
   /** 補助ボタンの段（案1「名前つきの段」）。items: [{ id, icon, label, name, badge, fire, on, disabled }]
    *  badge は右上の赤丸（LIME の未読・受け取れるアワードの数など）、fire は左上の火の印（MENU の未使用の火種の数）。 */
-  function setChips(items) {
-    const sig = JSON.stringify(items.map((item) => [item.id, item.icon, item.label, item.name || "", item.badge || "", item.fire || "", !!item.on, !!item.disabled]));
-    if (sig === chipSig) return;
-    chipSig = sig;
-    chips.replaceChildren(...items.map((item) => el(`button.vt-chip${item.on ? ".on" : ""}`, {
-      type: "button", disabled: !!item.disabled, dataset: { id: item.id, test: `vt-chip-${item.id}` }, "aria-label": item.name || item.label,
-      "aria-pressed": item.on == null ? null : String(!!item.on),
-      html: `${icon(item.icon)}<span>${escapeHtml(item.label)}</span>${item.badge ? `<em>${escapeHtml(String(item.badge))}</em>` : ""}${item.fire ? `<em class="fire">${escapeHtml(String(item.fire))}</em>` : ""}`,
-    })));
+  function setChips(items, keepId) {
+    const sigs = items.map((item) => JSON.stringify([item.id, item.icon, item.label, item.name || "", item.badge || "", item.fire || "", item.on ?? null, !!item.disabled]));
+    const sameLength = sigs.length === chipSigs?.length;
+    if (sameLength && sigs.every((sig, i) => sig === chipSigs[i])) return;
+    const keepIndex = keepId == null ? -1 : items.findIndex((item) => item.id === keepId);
+    const kept = chips.children[keepIndex];
+    const chipHtml = (item) => `${icon(item.icon)}<span>${escapeHtml(item.label)}</span>${item.badge ? `<em>${escapeHtml(String(item.badge))}</em>` : ""}${item.fire ? `<em class="fire">${escapeHtml(String(item.fire))}</em>` : ""}`;
+    // 地図の切替はラベルと絵だけが替わる。ボタン本体を残して軽いタップの沈みとキーボードのフォーカスを保つ。
+    if (sameLength && keepIndex >= 0 && kept?.dataset.id === keepId && sigs.every((sig, i) => i === keepIndex || sig === chipSigs[i])) {
+      const item = items[keepIndex];
+      kept.disabled = !!item.disabled;
+      kept.classList.toggle("on", !!item.on);
+      kept.setAttribute("aria-label", item.name || item.label);
+      if (item.on == null) kept.removeAttribute("aria-pressed"); else kept.setAttribute("aria-pressed", String(!!item.on));
+      kept.innerHTML = chipHtml(item);
+    } else {
+      chips.replaceChildren(...items.map((item) => el(`button.vt-chip${item.on ? ".on" : ""}`, {
+        type: "button", disabled: !!item.disabled, dataset: { id: item.id, test: `vt-chip-${item.id}` }, "aria-label": item.name || item.label,
+        "aria-pressed": item.on == null ? null : String(!!item.on),
+        html: chipHtml(item),
+      })));
+    }
+    chipSigs = sigs;
     root.dataset.chips = String(items.length);
   }
 
@@ -219,7 +236,8 @@ export function createFrame(handlers) {
     over.replaceChildren();
     over.hidden = true;
     delete picture.dataset.kind;
-    chipSig = padSig = hudSig = "";
+    chipSigs = null;
+    padSig = hudSig = "";
     setChips([]);
     setPad({});
     setHud("none");

@@ -32,7 +32,9 @@ await suite("continue-readiness", async check => {
       assert(decoded.shared && decoded.ready, "Both scenes must resolve to the playable packed track");
     } else {
       assert(decoded.url.endsWith("/assets/audio/bgm/bgm_continue_urgent.mp3"));
-      assert(decoded.duration > 106 && decoded.duration < 107, "Complete EMGコール must decode");
+      // #4857 trimmed the silent tail; allow a few MP3 frames of decoder padding.
+      assert(Math.abs(decoded.duration - 104.857) < 0.1,
+        `Complete trimmed EMGコール must decode (got ${decoded.duration}s)`);
     }
     assert.equal(requests.some(url => new URL(url).hostname === "bgmer.net"), false);
   });

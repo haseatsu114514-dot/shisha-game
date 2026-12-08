@@ -1,6 +1,7 @@
 // 第1章のスポット定義と「行く」の中身（訪問・施設・休む）。
 // どの行動にも必ず報酬（好感度・ステ・体力・お金のどれか）が付く。
 import { state, save, markMet } from "../core/state.js";
+import { giveRamune, RAMUNE } from "../core/ramune.js";
 import { EXP, gainExp, growthEnabled, hidaneTotal } from "../core/growth.js";
 import { refreshPlaceCue } from "../core/transitions.js";
 import { DB } from "../core/data.js";
@@ -15,7 +16,7 @@ import { cinemaDiscovered, cinemaIntroductionDue } from "../core/cinema-discover
 import { afterStory, questionVisitDue, playQuestionVisit, finaleAtVisit, playFinale } from "./bonds.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 import { installReel } from "./reel.js";
-import { toast } from "../core/ui.js";
+import { gainCard, toast } from "../core/ui.js";
 import { cafeIdeaDue, pickCafeIdea, ideaDialogue, markCafeIdea } from "./cafe-ideas.js";
 import { syncMintoKnowledge } from "../core/story-knowledge.js";
 import { meetHiyoriAtTonari, hiyoriShopEncounterDue, hiyoriAtTonari } from "./hiyori.js";
@@ -38,7 +39,7 @@ export const CHAR_STAT = { sumi: "technique", tsumugi: "sense", naru: "insight",
 
 // 固有会話の順番。特別回（常連回・総督回など）は関係ができた頃合いに一度だけ挟む
 export { VISIT_SEQ } from "../core/affinity-stages.js";
-import { VISIT_SEQ, visitStorySkipped } from "../core/affinity-stages.js";
+import { VISIT_SEQ, visitStorySkipped, visitStoryScene } from "../core/affinity-stages.js";
 const REPEAT_POOL = {
   // d（試し吸いの言葉・SPC09）は早めに読めるよう2番目に置く
   rio: ["ch1_rio_repeat", "ch1_rio_repeat_d", "ch1_rio_repeat_b", "ch1_rio_repeat_c"],
@@ -640,10 +641,13 @@ export async function visitChar(charId, { welcome = null, signal = null } = {}) 
       state.flags[`_talk_seen_${chapterTalk}`] = true;
       gainAffinity(charId, visitAffinity("talk"), affinityOptions);
     } else if (idx < seq.length && DB.dialogues[seq[idx]] && storyAvailable(seq[idx]) && !visitStorySkipped(state, charId, seq[idx])) {
-      const opts = DB.dialogues[seq[idx]].metadata?.bg ? {} : { bg };
+      // 冒頭で読んだ講座は、段階の同じ位置で続きの会話に替える（#4878）。台本が無ければ元の段階会話。
+      const swapped = visitStoryScene(state, charId, seq[idx]);
+      const scene = DB.dialogues[swapped]?.lines?.length ? swapped : seq[idx];
+      const opts = DB.dialogues[scene].metadata?.bg ? {} : { bg };
       // 試供品は完読で受領する。SKIPでは進行を確定せず、次回読み直せるようにする。
       if (charId === "rio" && seq[idx] === "ch1_rio_third") opts.cancelOnSkip = true;
-      if (!await read(seq[idx], opts)) return false;
+      if (!await read(scene, opts)) return false;
       state.story[charId] = idx + 1;
       gainAffinity(charId, visitAffinity("story"), affinityOptions);
       // 初回読了と通常獲得はここで確定する。後続の質問・勧誘の中断で保証だけを失わない。
@@ -762,7 +766,17 @@ export async function deliverToRival(spot) {
       markMet("minto");
     } else {
       // EDENの初来店は従来どおりスミさんの指定による無料体験。
-      if (!(await visitChar(charId)) || state !== owner) return false;
+      if (!f._delivery_adam_visit_done) {
+        if (!(await visitChar(charId)) || state !== owner) return false;
+        f._delivery_adam_visit_done = true;
+        save({ quiet: true });
+      }
+      const result = await play("remake_delivery_adam_ramune", { bg: bgRef(VISIT_BG.adam) });
+      if (state !== owner || !result || result.cancelled) return false;
+      const item = RAMUNE.sugoi_ramune;
+      giveRamune(owner, item.id);
+      delete f._delivery_adam_visit_done;
+      gainCard({ kind: "info", icon: item.image, main: item.name, sub: "1個手に入れた" });
     }
     f[`_delivery_${charId}_done`] = true;
     gainExp(EXP.tutorial, { key: `ch1_delivery_${charId}`, tag: "配達" });
@@ -790,7 +804,7 @@ export async function visitRival(spot, { expense = false } = {}) {
   const completed = await visitChar(spot.charId, { welcome });
   // 配達やチュートリアルの面識ではなく、自主来店の会話を終えてから地図に出す。
   if (completed && state === owner) {
-    if (!expense) addMoney(-(spot.cost || 0));
+    if (!expense) addMoney(-(spot.cost || 0), { shishaShop: true });
     addStamina(spot.stamina || -16);
     state.flags[`_spot_guide_${spot.charId}`] = true;
     // 来店の精算のあとで、チェキを頼むか選ぶ（PFC14）
@@ -825,7 +839,7 @@ export async function visitSpot(spot) {
   const rain = turn && id === turn.id && !nightBundle(spot) ? chapterRainScene(spot.id, state, DB.dialogues, isRainy()) : null;
   const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: true, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
   if (state !== owner || !result || result.cancelled) return false;
-  if (spot.cost) addMoney(-spot.cost);
+  if (spot.cost) addMoney(-spot.cost, { shishaShop: spot.id === "c_station" });
   addStamina(spot.stamina || 0);
   (state.spotVisits ||= {})[spot.id] = n;
   if (id === "ch1_reviewer_payoff") state.flags._ev_reviewer_payoff = true;
