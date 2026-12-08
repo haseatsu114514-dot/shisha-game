@@ -1202,6 +1202,11 @@
           "text": "約束より十分早く着いた。呼び鈴を押すと、ドアの向こうでばたばたと音がした。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_minto_lover_lv4b",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "開いたドアの隙間から、バスタオル一枚の栞さんが顔を出した。濡れた髪から、しずくが落ちた。"
@@ -1245,6 +1250,10 @@
           "speaker": "minto",
           "face": "ura_smug",
           "text": "……天井。三十秒だけ、天井"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
@@ -1902,6 +1911,11 @@
           "text": "紙袋を持ってカーテンを開けた。同時に、中から凛想さんが顔を出した。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_rio_lover_lv3b",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "バスローブ姿で、髪にタオル。襟元が、少しだけ開いていた。"
@@ -1935,6 +1949,10 @@
           "speaker": "rio",
           "face": "normal",
           "text": "はじめくん。紙袋、こっちに渡して。……カーテンの内側に、入る気はある？"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -2411,6 +2429,11 @@
           "text": "わっ、ちょ、待っ"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_ageha_lover_lv3b",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "気づくと、ソファの上で、ぬいぐるみの山に埋もれていた。あげはが、俺の上に乗っている。"
@@ -2439,6 +2462,10 @@
           "speaker": "",
           "face": "",
           "text": "胸の下で、彼女の鼓動が速かった。クマの頭が一つ、二人の間でぽんと跳ねた。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "ageha",
@@ -3308,6 +3335,11 @@
           "text": "……白くて、びっくりした"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_mashiro_lover_lv3b",
+          "portrait_only": true
+        },
+        {
           "speaker": "mashiro",
           "face": "smile",
           "text": "冷たいお茶、持ってきたからねぇ。ここに当てるとねぇ、気持ちいいんだぁ"
@@ -3331,6 +3363,10 @@
           "speaker": "hajime",
           "face": "surprise",
           "text": "暑いからだよ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "mashiro",
@@ -3461,6 +3497,11 @@
           "text": "取るよ。動かないでね"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_mashiro_lover_lv4b",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "後ろから腕を伸ばした。瓶に指が触れた時、背中が、胸に触れそうな距離にあった。"
@@ -3499,6 +3540,10 @@
           "speaker": "mashiro",
           "face": "smile",
           "text": "うん。……でも、はじめくんが取ってくれるの、好きだから"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -3995,6 +4040,11 @@
           "text": "えっ、うしろ……"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_lover_lv2b",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "後ろに回って、手首にそっと手を添えた。腕ごと、ひよりさんの背中が胸に触れる。"
@@ -4014,6 +4064,10 @@
           "speaker": "hiyori",
           "face": "love_blush",
           "text": "……耳元でしゃべらないで。全部、聞こえるから"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
@@ -4820,6 +4874,11 @@
           "text": "手を引いた瞬間、ソファが彼女を吐き出した。勢いで、二人とも床に倒れ込む。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_samechan_lover_lv3b",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "気づくと、サメちゃんが、俺の上にいた。間に挟まったコロちゃんが、潰れている。"
@@ -4854,6 +4913,10 @@
           "speaker": "samechan",
           "face": "surprise",
           "text": "コロちゃんは黙っておれ！"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "samechan",
@@ -5826,6 +5889,11 @@
           "text": "毛布の中に、二人で並んで寝転んだ。肩が触れて、腕が触れて、体温が、すぐ隣にあった。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_noor_lover_lv5b",
+          "portrait_only": true
+        },
+        {
           "speaker": "noor",
           "face": "normal",
           "text": "……見て。あの星。国によって、名前が違うの"
@@ -5859,6 +5927,10 @@
           "speaker": "hajime",
           "face": "smile",
           "text": "そうですね。今は、同じです"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
@@ -5905,6 +5977,11 @@
           "text": "……はい、……動かないでください"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_lover_lv4b",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "人差し指が、俺の頬にそっと触れた。耳の下から、顎の線へ。ゆっくり、ゆっくり。"
@@ -5948,6 +6025,10 @@
           "speaker": "tsumugi",
           "face": "smile",
           "text": "……はい。揺れたところが、一番、はじめさんの顔なので"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "tsumugi",
