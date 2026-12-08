@@ -261,6 +261,19 @@ await check("clamp, finite defaults and inclusive ideal boundaries", () => {
   assert.equal(model.waterBand(.4799), "low"); assert.equal(model.waterBand(.5201), "high");
   for (const dt of [-1, NaN, Infinity, 0]) assert.equal(model.changeWater(.5, "pour", dt), .5);
 });
+// #4916: 縦の水入れの吸い感の目盛りは、黄色い点線の間（.44〜.56）を下0〜上1に広げ、段の境（1/3・2/3）は waterBand と同じ水量に来る。
+// 点線の外は端に止まり、外にいる側は waterComfort の区分どおり（見せるだけで採点には使わない）。
+await check("suction scale spans the dotted lines and matches the draw bands", () => {
+  const at = q => { const { position, outside } = model.waterDrawScale(q); return [position, outside]; };
+  near(at(.44)[0], 0); near(at(.50)[0], .5); near(at(.56)[0], 1);
+  near(at(.48)[0], 1 / 3); near(at(.52)[0], 2 / 3);
+  for (const q of [.44, .4799, .48, .5, .52, .5201, .56]) {
+    const [position] = at(q), band = model.waterBand(q);
+    assert.equal(position < 1 / 3 - 1e-9 ? "low" : position > 2 / 3 + 1e-9 ? "high" : "ideal", band, `q=${q}`);
+  }
+  assert.deepEqual([0, .29, .3, .43, .44, .56, .57, 1].map(q => at(q)), [[0, "none"], [0, "none"], [0, "low"], [0, "low"], [0, null], [1, null], [1, "high"], [1, "high"]]);
+  near(at(undefined)[0], .5); assert.equal(at(undefined)[1], null);
+});
 await check("first entry starts empty; an in-progress real amount is not reset", async () => {
   const fresh = mounted(); near(quantity(fresh), 0); // 開始時（cs.water未設定）はガラスが空。
   fresh.cancel(); await assert.rejects(fresh.result, { name: "AbortError" });

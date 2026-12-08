@@ -3035,6 +3035,13 @@ await suite("look_vertical", async (check) => {
     const level = async () => Number(await page.locator(t("water-meter")).getAttribute("aria-valuenow"));
     assert.equal(await coach.innerText(), "お姉さんは軽めだ。矢印まで長押しで注げ");
     assert.equal(await confirm.isDisabled(), true);
+    // #4916: 「矢印」は吸い感の目盛りの「軽い」の段を指す
+    const arrow = await page.evaluate(() => {
+      const goal = document.querySelector('[data-test="vt-water-suction"] .vtc-suction-goal').getBoundingClientRect();
+      const light = document.querySelector('[data-test="vt-water-suction"] .vtc-suction-seg[data-band="low"]').getBoundingClientRect();
+      return { shown: goal.width > 0 && goal.height > 0, y: goal.top + goal.height / 2, top: light.top, bottom: light.bottom };
+    });
+    assert(arrow.shown && arrow.y > arrow.top && arrow.y < arrow.bottom, `the gold arrow points at the light band: ${JSON.stringify(arrow)}`);
     await holdShell(page, "vt-water-pour", 400);
     const shallow = await level();
     assert(shallow > 0 && shallow < 44, `the first short pour stays below the light band: ${shallow}`);
@@ -3184,6 +3191,21 @@ await suite("look_vertical", async (check) => {
     assert(first.sink.endsWith("img/ui/vertical-craft/ui-sink-faucet.webp") && first.glass.endsWith("img/ui/vertical-craft/ui-bottle-open.webp"), JSON.stringify(first));
     assert.deepEqual(first.buttons, [true, true, true]);
     assert.equal(await level(), 0);
+    // #4916: ボトルの右の吸い感の目盛り。今の水量の線（白い破線）と今の段を、帯の位置・名前で示す（数値は出さない）
+    const suction = () => page.evaluate(() => {
+      const scale = document.querySelector('[data-test="vt-water-suction"]'), box = (node) => node.getBoundingClientRect();
+      const now = box(scale.querySelector(".vtc-suction-now")), out = scale.querySelector(".vtc-suction-out");
+      const segs = Object.fromEntries([...scale.querySelectorAll(".vtc-suction-seg")].map((seg) => [seg.dataset.band, box(seg)]));
+      const nowY = now.top + now.height / 2;
+      return { zone: scale.dataset.zone, out: out.hidden ? "" : out.textContent, pos: Number(scale.style.getPropertyValue("--suction-pos")),
+        at: Object.keys(segs).find((band) => nowY >= segs[band].top - 1.5 && nowY <= segs[band].bottom + 1.5) || "",
+        names: [...scale.querySelectorAll(".vtc-suction-name")].map((name) => [name.textContent, Number(getComputedStyle(name).fontWeight)]),
+        digits: /\d/.test(scale.textContent), right: box(scale).right, shell: box(document.querySelector('[data-test="vt-craft"]')).right };
+    });
+    const empty = await suction();
+    assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["low", "ステムに届かない", 0, "low"], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
+    assert.deepEqual(empty.names.map(([name]) => name), ["重い", "普通", "軽い"]);
+    assert(empty.names.every(([, weight]) => weight >= 700) && !empty.digits && empty.right <= empty.shell, JSON.stringify(empty));
     const iconReach = await page.locator(".vtc-water-ctrl .vtc-tool").evaluateAll(icons => icons.map(icon => {
       const button = icon.closest("button").getBoundingClientRect(), art = icon.getBoundingClientRect();
       const x = button.x + button.width / 2, y = button.y + button.height / 2;
@@ -3210,6 +3232,10 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await page.locator(".vtc-w-band").evaluateAll(bands => bands.map(band => band.dataset.band)), ["low", "ideal", "high"]);
     assert.equal(await page.locator('.vtc-w-band[data-band="ideal"]').evaluate(band => getComputedStyle(band).fill), "rgba(169, 233, 229, 0.675)");
     assert.equal(await page.locator(".vtc-w-line2").evaluate(line => getComputedStyle(line).stroke), "rgb(255, 220, 114)");
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-water-suction"]').dataset.zone === "ideal");
+    const ordinary = await suction();
+    assert.deepEqual([ordinary.out, ordinary.at], ["", "ideal"], `the line rides in the ordinary band: ${JSON.stringify(ordinary)}`);
+    assert(Math.abs(ordinary.pos - (poured / 100 - .44) / .12) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
     // 短押しと長押しで、水量とボトルの傾きの両方が変わる。
     const angle = () => page.locator(".vtc-glass").evaluate(glass => parseFloat(glass.style.transform.slice(7)));
     let shortAngle, longAngle;

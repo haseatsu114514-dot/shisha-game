@@ -140,7 +140,7 @@ export const waterView = {
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), guide: q(".vtc-w-guide"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0, scalePos = "";
+    let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0, scalePos = "", scaleZone = null;
     const written = new WeakMap();
     const attr = (node, name, value) => {
       let values = written.get(node);
@@ -191,7 +191,8 @@ export const waterView = {
       idleFrames = moving ? 0 : idleFrames + 1;
       if (idleFrames < 2) raf = requestAnimationFrame(frame);
     }
-    // 吸い感の目盛り: 白い破線を水量どおりに動かし、今の段の名前を強調する。段が変わった時だけ名前が小さく弾む（音は足さない）
+    // 吸い感の目盛り: 白い破線を水量どおりに動かし、今の段の名前を強調する。段が変わった時だけ名前が小さく弾む（音は足さない。
+    // 開いた時の水量に合わせる最初の1回は弾まない）
     function syncScale({ level, zone }) {
       const { position, outside } = waterDrawScale(level);
       const pos = position.toFixed(4);
@@ -202,11 +203,11 @@ export const waterView = {
         outTag.textContent = OUTSIDE_TEXT[out] || "";
         outTag.hidden = !out;
       }
-      if (scale.dataset.zone === zone) return;
-      const moved = scale.dataset.moved === "true";
+      if (zone === scaleZone) return;
+      const first = scaleZone === null;
+      scaleZone = zone;
       scale.dataset.zone = zone;
-      scale.dataset.moved = "true";
-      if (!moved || motion?.matches) return;
+      if (first || motion?.matches) return;
       scale.querySelector(`.vtc-suction-name[data-band="${zone}"]`)?.animate?.(
         [{ transform: "scale(1.22)" }, { transform: "scale(1)" }], { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.3, 1.3)" });
     }
@@ -317,7 +318,8 @@ export const waterView = {
 
     return {
       pic, ctrl,
-      spots: { bottle, band: [...bottle.querySelectorAll(".vtc-w-band"), scale], hold: [drain, pour], ok },
+      // 目安の線の段は、ボトルの帯と吸い感の目盛り（目盛りの外に出る札・初回の矢印も。隠れている間は抜かない）を一緒に抜く
+      spots: { bottle, band: [...bottle.querySelectorAll(".vtc-w-band"), scale, outTag, scale.querySelector(".vtc-suction-goal")], hold: [drain, pour], ok },
       coach: bench => bench.querySelector(".water-coach")?.textContent || "黄色い点線の間で、下から軽い・普通・重いだ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
