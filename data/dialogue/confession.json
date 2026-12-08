@@ -1806,6 +1806,11 @@
           "text": "夕日の中で、二人のスマホが小さく鳴った。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_noor_confession",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "小指が、今度は迷わずに絡んだ。そのまま、手のひらごと握られる。"
@@ -1819,6 +1824,10 @@
           "speaker": "",
           "face": "",
           "text": "太陽が砂の向こうに沈みきるまで、二人とも手を離さなかった。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "noor",

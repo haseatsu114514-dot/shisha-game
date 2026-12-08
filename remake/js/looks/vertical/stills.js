@@ -23,6 +23,8 @@ export const PORTRAIT_STILLS = new Set([
   // 告白・結末
   "cg_minto_confession", "cg_tsumugi_confession", "cg_ageha_confession", "cg_mashiro_confession", "cg_rio_confession",
   "cg_hiyori_confession", "cg_samechan_confession", "cg_ending_tonari_night",
+  // ヌールの告白（confession_noor_accept の小指〜手のひらを握るところ。縦だけの絵・portrait_only。11/28 の縦素材を接続、#4647）。
+  "cg_noor_confession",
   // 正本照合済みの回想・絆の締めくくり（横の元絵が無いもの）。
   "cg_ch4_cigar_bar_friend",
   "cg_ch4_sensu_first_shisha",
