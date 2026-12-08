@@ -619,7 +619,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-scale-base { width:100%; height:100%; }
 .vtc-scale-bowl { position:absolute; width:68%; bottom:44%; left:16%; }
 .vtc-scale-digits { position:absolute; left:30.5%; top:82.5%; width:32.5%; height:13.5%; display:grid; place-items:center; color:#95ffc2; font:700 calc(1.9 * var(--u)) monospace; }
-/* 試作 VPL78・111。ジャンル、葉の数で列数を変える棚、選んだ葉の計量。 */
+/* 試作 VPL78・111。ジャンル、横送りの棚、選んだ葉の計量。 */
 .vtc-mix-controls { display:grid; grid-template-rows: auto minmax(0,1fr) auto; gap:calc(.55 * var(--u)); padding:0 var(--u) var(--low); color:#fff; }
 .vtc-genres { display:grid; grid-template-columns:repeat(4, 1fr); gap:calc(.45 * var(--u)); }
 .vtc-genre { display:flex; align-items:center; justify-content:center; color:var(--g); border:1px solid color-mix(in srgb,var(--g) 55%,transparent); border-radius:calc(1.1 * var(--u)); background:color-mix(in srgb,var(--g) 12%,#120c1d); }
@@ -627,13 +627,26 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-genres svg { width:calc(2.2 * var(--u)); height:calc(2.2 * var(--u)); }
 .vtc-genres b { color:white; font-size:calc(1.08 * var(--u)); }
 .vtc-genres [aria-pressed=true] { background:color-mix(in srgb,var(--g) 38%,#120c1d); border-color:var(--g); }
-.vtc-leaves { display:grid; grid-template-columns:repeat(var(--shelf-columns, 5), minmax(0, 1fr)); grid-auto-rows:minmax(calc(5.7 * var(--u)), 48%); align-content:start; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; gap:calc(.45 * var(--u)); padding:calc(.4 * var(--u)) 0; }
-.vtc-leaves[data-size="medium"] { --leaf-type:1.19; --package-height:62%; }
-.vtc-leaves[data-size="large"] { --leaf-type:1.48; --package-height:69%; grid-auto-rows:96%; align-content:center; gap:calc(.7 * var(--u)); }
+.vtc-leaves {
+  --shelf-gap:calc(.7 * var(--u)); --leaf-type:1.48; --package-height:69%;
+  display:grid; min-width:0; grid-auto-flow:column; grid-template-rows:minmax(0,1fr);
+  grid-auto-columns:calc((100% - (var(--shelf-columns, 3) - 1) * var(--shelf-gap)) / var(--shelf-columns, 3));
+  gap:var(--shelf-gap); padding:calc(.4 * var(--u)) 0;
+  overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; touch-action:pan-x pinch-zoom;
+}
+.vtc-leaves[data-overflow] {
+  /* 次のカードが少し見えるので、横に送れることが分かる。 */
+  --package-height:63%;
+  grid-auto-columns:calc((100% - 3 * var(--shelf-gap) - var(--u)) / 3);
+  scroll-snap-type:x proximity;
+  scrollbar-width:thin;
+  scrollbar-color:#a78c65 #211627;
+}
+.vtc-leaves[data-overflow] > .vtc-leaf { scroll-snap-align:start; }
 .vtc-leaf { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:calc(.4 * var(--u)) calc(.25 * var(--u)) calc(.3 * var(--u)); overflow:hidden; border:1px solid #ffffff30; border-radius:var(--u); background:#120c1de0; color:#fff; font-size:calc(var(--leaf-type, 1.03) * var(--u)); line-height:1.15; }
 /* 葉の名前は細いと読みにくい（#4841）。太字に、暗い札の上でも縁が立つ薄い影を足す */
 .vtc-leaf-name { flex:none; max-width:100%; font-weight:700; letter-spacing:.02em; text-shadow:0 calc(.1 * var(--u)) calc(.3 * var(--u)) #000c; }
-.vtc-leaf:only-child { width:50%; justify-self:center; }
+.vtc-leaves:not([data-overflow]) > .vtc-leaf:only-child { width:50%; justify-self:center; }
 .vtc-leaf.dim { opacity:.48; }
 .vtc-leaf[aria-pressed=true] { opacity:1; border-color:var(--acc); background:color-mix(in srgb,var(--acc) 18%,#120c1d); }
 /* 商品画像は札の高さの割合を上限に、名前と印の分が足りない時は縮んで札の枠の中に収まる（#4841） */
@@ -641,14 +654,15 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-packet { display:block; position:relative; height:100%; overflow:hidden; }
 .vtc-packet img { position:absolute; max-width:none; }
 .vtc-leaf-tags { flex:none; display:flex; gap:2px; }
-.vtc-leaf-tags i { width:calc(1.25 * var(--u)); height:calc(1.25 * var(--u)); border-radius:50%; }
+.vtc-leaf-tags i { width:max(15px, calc(1.82 * var(--u))); height:max(15px, calc(1.82 * var(--u))); border-radius:50%; }
 .vtc-leaf-tags svg { width:80%; height:80%; }
 .vtc-leaf-grams { position:absolute; right:calc(.25 * var(--u)); top:calc(.25 * var(--u)); min-width:1.35em; padding:.08em .28em; border-radius:1em; background:#ffdc95; color:#241509; line-height:1.16; text-align:center; font-variant-numeric:tabular-nums; }
 .vtc-leaf-grams:empty { display:none; }
 .vtc-mix-footer { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:calc(.6 * var(--u)); }
 .vtc-mix-selected { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:calc(.3 * var(--u)); align-items:center; min-height:calc(6 * var(--u)); padding:calc(.5 * var(--u)); border:1px solid #b99866; background:#261b2c; border-radius:calc(1.3 * var(--u)); }
 .vtc-mix-selected button { background:transparent; color:#fff; font-size:calc(1.4 * var(--u)); }
-.vtc-mix-selected button:first-child { text-align:left; line-height:1.18; }
+.vtc-mix-selected button:first-child { min-width:0; text-align:left; line-height:1.18; overflow-wrap:anywhere; }
+.vtc-mix-selected strong { font-weight:700; }
 .vtc-mix-selected small { display:block; margin-top:.2em; color:#dbc9b3; font-size:.78em; }
 .vtc-mix-selected button:not(:first-child) { width:calc(3.9 * var(--u)); height:calc(3.9 * var(--u)); padding:0; border:1px solid #c3aad366; border-radius:50%; background:radial-gradient(at 50% 30%,#44334f,#17111f); font-size:calc(2.3 * var(--u)); }
 .vtc-mix-selected > b { min-width:2em; text-align:center; font-size:calc(1.8 * var(--u)); }
