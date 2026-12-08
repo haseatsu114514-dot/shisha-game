@@ -77,6 +77,33 @@ export const TONARI_RULES = Object.freeze({
   feverTargets: 2,
 });
 
+// 序盤の tonari は、客の待ち方・頼み・炭をゆるめる（2026-12-08 オーナー「いきなり第1章から難易度が高すぎるので、序盤のお客さんの要望をマイルドにする。
+// 現在の難易度は東京編レベル（後半相当）なので、第1章はそこから落とす」・#5048）。第1章がいちばんゆるく、第2章はその間、第3章からは店の規則のまま（tonari の第5章も同じ）。
+// 第1章: 注文は12秒（はじめての営業は18秒）待ってくれ、頼みは14秒残り、次の頼みまで10秒空く。炭も長くもつ。待たせた時・外した時の減り方は小さい。
+//   シャッフルで合う一台が並びやすい。客の様子を読む夜（頼みが言葉で出ない）は出さない。
+//   炭を切らした時の減り（tendMiss）だけはゆるめない（頼まれる前に炭を見に行く、という店番の芯を残す）。
+const TONARI_EARLY_RULES = Object.freeze({
+  1: Object.freeze({
+    order: 24, orderFirst: 36, call: 28, callGap: 20, coal: 40, billGrace: 20, shuffleMatchPercent: 86, sightAt: Infinity,
+    mood: Object.freeze({ careMiss: -6, careLate: -7, wait: 6 }),
+    keenCut: Object.freeze({ good: 4, none: 2 }),
+  }),
+  2: Object.freeze({
+    order: 21, orderFirst: 33, call: 25, callGap: 18, coal: 37, billGrace: 18, shuffleMatchPercent: 82,
+    mood: Object.freeze({ careMiss: -7, careLate: -9, wait: 8 }),
+    keenCut: Object.freeze({ good: 5, none: 3 }),
+  }),
+});
+
+/** 規則に上書きを重ねる（mood・rateMood・keenCut は中身ごと重ねる）。 */
+const layerRules = (base, over) => (over ? {
+  ...base,
+  ...over,
+  mood: { ...base.mood, ...(over.mood || {}) },
+  rateMood: { ...base.rateMood, ...(over.rateMood || {}) },
+  keenCut: { ...base.keenCut, ...(over.keenCut || {}) },
+} : base);
+
 // ---- 東京 mukai（第3章・第5章）のデータ ----
 const MUKAI_PREF_COFFEE = [
   { wish: "sweet", label: "コーヒー", has: ["coffee", "cappuccino"], quote: "コーヒー系の香り、あるかな" },
@@ -100,24 +127,25 @@ export const MUKAI_GUESTS = Object.freeze(Object.fromEntries([
 ].map((g) => [g.id, g])));
 
 export const MUKAI_NIGHTS = Object.freeze({
-  first: night("first", "はじめてのmukai番", "都心の流れは速い。まずは十一人", 340,
-    [4, 10, 48, 92, 136, 180, 224, 260],
-    ["new_tokyo", "office", "after_work", "coffee_lover", "remote", "after_work", "office", "critic"]),
-  usual: night("usual", ["いつもの昼のmukai", "いつもの夜のmukai"], "入れ替わりが速い。十五人ほど", 360,
-    [4, 8, 12, 54, 96, 138, 178, 214, 250, 282],
-    ["office", "coffee_lover", "after_work", "remote", "critic", "night_pair", "office", "after_work", "new_tokyo", "night_pair"]),
-  rush: night("rush", ["昼の波", "仕事帰りの波"], ["短い客が次々に入る", "仕事帰りの客が続けて入る"], 360,
-    [4, 8, 12, 46, 82, 118, 152, 186, 218, 250, 278],
-    ["after_work", "office", "critic", "office", "after_work", "coffee_lover", "office", "night_pair", "after_work", "critic", "office"]),
-  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの長居と常連が多い", 380,
-    [4, 10, 16, 62, 112, 162, 212, 260, 298],
-    ["remote", "coffee_lover", "night_pair", "critic", "new_tokyo", "night_pair", "remote", "coffee_lover", "office"]),
-  keen_day: night("keen_day", "常連の集まる日", "香りへのこだわりが強い常連が多い", 372,
-    [4, 9, 14, 58, 102, 146, 190, 232, 270, 302],
-    ["coffee_lover", "critic", "after_work", "coffee_lover", "remote", "critic", "night_pair", "coffee_lover", "critic", "office"]),
-  full: night("full", "満席のmukai", "高架下に客足が絶えない", 396,
-    [4, 10, 16, 22, 28, 76, 116, 156, 194, 230, 264, 296, 324],
-    ["after_work", "critic", "night_pair", "coffee_lover", "office", "after_work", "critic", "remote", "night_pair", "coffee_lover", "after_work", "critic", "office"]),
+  // どれも240刻み（2分）まで。来店の間隔は前の0.85倍に詰め、終わりまで60刻みを切ってから来る客は外した（#5048。tonari の NIGHTS と同じ）
+  first: night("first", "はじめてのmukai番", "都心の流れは速い。まずは八人", 240,
+    [3, 9, 41, 78, 116, 153],
+    ["new_tokyo", "office", "after_work", "coffee_lover", "remote", "after_work"]),
+  usual: night("usual", ["いつもの昼のmukai", "いつもの夜のmukai"], "入れ替わりが速い。九人ほど", 240,
+    [3, 7, 10, 46, 82, 117, 151],
+    ["office", "coffee_lover", "after_work", "remote", "critic", "night_pair", "office"]),
+  rush: night("rush", ["昼の波", "仕事帰りの波"], ["短い客が次々に入る", "仕事帰りの客が続けて入る"], 240,
+    [3, 7, 10, 39, 70, 100, 129, 158],
+    ["after_work", "office", "critic", "office", "after_work", "coffee_lover", "office", "night_pair"]),
+  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの長居と常連が多い", 240,
+    [3, 9, 14, 53, 95, 138],
+    ["remote", "coffee_lover", "night_pair", "critic", "new_tokyo", "night_pair"]),
+  keen_day: night("keen_day", "常連の集まる日", "香りへのこだわりが強い常連が多い", 240,
+    [3, 8, 12, 49, 87, 124, 162],
+    ["coffee_lover", "critic", "after_work", "coffee_lover", "remote", "critic", "night_pair"]),
+  full: night("full", "満席のmukai", "高架下に客足が絶えない", 240,
+    [3, 9, 14, 19, 24, 65, 99, 133, 165],
+    ["after_work", "critic", "night_pair", "coffee_lover", "office", "after_work", "critic", "remote", "night_pair"]),
 });
 
 // mukai のレア来店（第3章・第5章）。大会・審査に触れない言葉だけを使う。
@@ -203,24 +231,25 @@ export const DUBAI_GUESTS = Object.freeze(Object.fromEntries([
 ].map((g) => [g.id, g])));
 
 export const DUBAI_NIGHTS = Object.freeze({
-  first: night("first", "ドバイの初シフト", "身振りと様子で読む。まずは十三人", 360,
-    [4, 10, 48, 88, 128, 168, 206, 242, 276],
-    ["traveler", "local_regular", "pair_tour", "souq_shopper", "business", "majlis", "local_regular", "vip", "pair_tour"]),
-  usual: night("usual", "砂漠の街の昼と夜", "日が落ちてから一気ににぎわう。十八人ほど", 380,
-    [4, 10, 46, 86, 130, 176, 204, 232, 260, 286, 310],
-    ["business", "local_regular", "pair_tour", "souq_shopper", "vip", "majlis", "local_regular", "majlis", "pair_tour", "vip", "local_regular"]),
-  heat_day: night("heat_day", "日差しの強い日", "市場帰りで喉が渇いた客が多い", 380,
-    [4, 9, 14, 52, 92, 134, 174, 212, 248, 282, 312],
-    ["souq_shopper", "traveler", "pair_tour", "souq_shopper", "local_regular", "pair_tour", "souq_shopper", "majlis", "business", "vip", "pair_tour"]),
-  festival: night("festival", "にぎやかな夜", "観光と常連が重なって卓が回る", 400,
-    [4, 8, 12, 46, 82, 118, 154, 190, 224, 256, 288, 318, 344],
-    ["pair_tour", "local_regular", "souq_shopper", "majlis", "business", "pair_tour", "vip", "local_regular", "majlis", "traveler", "pair_tour", "local_regular", "vip"]),
-  majlis: night("majlis", "常連とVIPの日", "じっくり吸うこだわりの客が続く", 396,
-    [4, 10, 16, 58, 102, 146, 190, 232, 272, 308, 340],
-    ["local_regular", "vip", "majlis", "local_regular", "vip", "majlis", "business", "vip", "majlis", "local_regular", "vip"]),
-  full: night("full", "満席のグランドナイト", "どの卓も空く間がない。最大のヤマ場", 420,
-    [4, 12, 20, 28, 36, 78, 114, 150, 186, 220, 254, 286, 316, 344, 370],
-    ["majlis", "vip", "pair_tour", "local_regular", "souq_shopper", "majlis", "vip", "local_regular", "pair_tour", "majlis", "vip", "local_regular", "business", "pair_tour", "vip"]),
+  // どれも240刻み（2分）まで。来店の間隔は前の0.85倍に詰め、終わりまで60刻みを切ってから来る客は外した（#5048。tonari の NIGHTS と同じ）
+  first: night("first", "ドバイの初シフト", "身振りと様子で読む。まずは九人", 240,
+    [3, 9, 41, 75, 109, 143, 175],
+    ["traveler", "local_regular", "pair_tour", "souq_shopper", "business", "majlis", "local_regular"]),
+  usual: night("usual", "砂漠の街の昼と夜", "日が落ちてから一気ににぎわう。九人ほど", 240,
+    [3, 9, 39, 73, 111, 150, 173],
+    ["business", "local_regular", "pair_tour", "souq_shopper", "vip", "majlis", "local_regular"]),
+  heat_day: night("heat_day", "日差しの強い日", "市場帰りで喉が渇いた客が多い", 240,
+    [3, 8, 12, 44, 78, 114, 148],
+    ["souq_shopper", "traveler", "pair_tour", "souq_shopper", "local_regular", "pair_tour", "souq_shopper"]),
+  festival: night("festival", "にぎやかな夜", "観光と常連が重なって卓が回る", 240,
+    [3, 7, 10, 39, 70, 100, 131, 162],
+    ["pair_tour", "local_regular", "souq_shopper", "majlis", "business", "pair_tour", "vip", "local_regular"]),
+  majlis: night("majlis", "常連とVIPの日", "じっくり吸うこだわりの客が続く", 240,
+    [3, 9, 14, 49, 87, 124, 162],
+    ["local_regular", "vip", "majlis", "local_regular", "vip", "majlis", "business"]),
+  full: night("full", "満席のグランドナイト", "どの卓も空く間がない。最大のヤマ場", 240,
+    [3, 10, 17, 24, 31, 66, 97, 128, 158],
+    ["majlis", "vip", "pair_tour", "local_regular", "souq_shopper", "majlis", "vip", "local_regular", "pair_tour"]),
 });
 
 // ドバイのレア来店。太陽・王煙楼・シェイクは第4章の大会・正体秘匿を守り、第5章から。
@@ -362,6 +391,7 @@ export const FLOOR_VENUES = Object.freeze({
     }),
     price: PRICE,
     rules: TONARI_RULES,
+    chapterRules: TONARI_EARLY_RULES, // 序盤（第1・2章）だけゆるめる（#5048）。営業中は floorVenueRules で重ねて読む
     introHints: freezeObj([
       ["order", "客の気分と同じ印のミックスを出す"],
       ["shuffle", "合うのが無ければシャッフル（{shuffle}かかる）"],
@@ -526,14 +556,27 @@ export function floorVenue(venueOrId = "tonari") {
     ...venueOrId,
     entry: { ...base.entry, ...(venueOrId.entry || {}) },
     price: { ...base.price, ...(venueOrId.price || {}) },
-    rules: {
-      ...base.rules,
-      ...(venueOrId.rules || {}),
-      mood: { ...base.rules.mood, ...(venueOrId.rules?.mood || {}) },
-      rateMood: { ...base.rules.rateMood, ...(venueOrId.rules?.rateMood || {}) },
-      keenCut: { ...base.rules.keenCut, ...(venueOrId.rules?.keenCut || {}) },
-    },
+    rules: layerRules(base.rules, venueOrId.rules || {}),
   };
+}
+
+const chapterRulesCache = new Map();
+/**
+ * その章の営業で使う規則。店の規則に、序盤のゆるめ（chapterRules。tonari の第1・2章）を重ねる。
+ * カスタム店舗（検査・縦画面の差し替え）は、もとの店の規則 → 章のゆるめ → 差し替えの規則の順に重ねる（差し替えが勝つ）。
+ */
+export function floorVenueRules(venueOrId = "tonari", chapter = 1) {
+  if (venueOrId && typeof venueOrId === "object") {
+    const base = FLOOR_VENUES[venueOrId.id] || FLOOR_VENUES.tonari;
+    const early = (Object.hasOwn(venueOrId, "chapterRules") ? venueOrId.chapterRules : base.chapterRules)?.[chapter];
+    return layerRules(layerRules(base.rules, early), venueOrId.rules || {});
+  }
+  const v = floorVenue(venueOrId);
+  const early = v.chapterRules?.[chapter];
+  if (!early) return v.rules;
+  const key = `${v.id}:${chapter}`;
+  if (!chapterRulesCache.has(key)) chapterRulesCache.set(key, Object.freeze(layerRules(v.rules, early)));
+  return chapterRulesCache.get(key);
 }
 
 /** 店舗・章ごとの基本給（指定のない店舗は2コマ勤務の基本給を使う）。 */

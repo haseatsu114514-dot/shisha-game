@@ -11,11 +11,11 @@ import {
 } from "../js/daily/tonari-floor-model.js";
 import {
   PRICE, FLAVORS, MIXES, WISHES, WISH_IDS, HAND_SIZE, GUESTS, UNUSUAL_GUESTS, VISITORS, CALLS, VERBS, NIGHTS, RANKS, MOODS, SERVE_LINES, SEND_LINES, mixIdsFor, mixChapter,
-  TUTORIAL, CALL_MISS,
+  TUTORIAL, CALL_MISS, FLOOR_NIGHT_MAX,
 } from "../js/daily/tonari-floor-data.js";
 import { playFloorBot, bestMix, floorBotAction } from "./tonari_floor_bot.mjs";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, CHAT_STAFF, CHAT_SPEAKERS, VISITOR_CHATS } from "../js/daily/floor-chats.js";
-import { FLOOR_VENUES } from "../js/daily/floor-venues.js";
+import { FLOOR_VENUES, floorVenueRules } from "../js/daily/floor-venues.js";
 import { OVERSEAS_HEROINES } from "../js/core/overseas-companion.js";
 import { MOB_ART } from "../previews/portrait-stage/mob-art.mjs";
 
@@ -125,6 +125,12 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     assert.equal(night.cast.length, night.arrive.length, night.id);
     assert.ok(night.cast.every((kind) => GUESTS[kind]) && night.arrive.every((t, i) => i === 0 || t >= night.arrive[i - 1]));
   }
+  // 店番は最長でも2分（#5048）: どの店のどの営業も240刻み（1刻み＝0.5秒）まで
+  assert.equal(FLOOR_NIGHT_MAX * 0.5, 120);
+  for (const v of Object.values(FLOOR_VENUES)) for (const night of Object.values(v.nights)) {
+    assert.ok(night.length <= FLOOR_NIGHT_MAX, `${v.id}.${night.id}: ${night.length}刻み（${night.length / 2}秒）`);
+    assert.equal(floorTimeLeft(createFloorNight({ venue: v.id, night: night.id, level: 2, chapter: 3 })), "2:00", `${v.id}.${night.id}`);
+  }
   for (const lines of Object.values(SERVE_LINES)) for (const line of lines) assert.ok(!line.endsWith("。"), line);
   assert.deepEqual(Object.keys(SERVE_LINES), ["best", "good", "off"]);
   assert.ok(SEND_LINES.extend.every((line) => /おかわり|もう一台/.test(line)), "延長とは言わない（おかわり）");
@@ -229,8 +235,9 @@ test("同じ種なら同じ一晩。操作も経過も元の state を書き換�
   assert.equal(pickNight(1, 5).id, "usual");
   assert.equal(pickNight(3, 5, { rainy: true }).id, "rain");
   assert.equal(createFloorNight({ level: 0 }).hint, "said");
-  assert.equal(createFloorNight({ level: 3 }).hint, "sight");
-  assert.equal(floorTimeLeft(a), "3:00");
+  assert.equal(createFloorNight({ level: 3, chapter: 2 }).hint, "sight");
+  assert.equal(createFloorNight({ level: 9, chapter: 1 }).hint, "said", "第1章は、客の様子を読む夜（頼みが言葉で出ない）を出さない（#5048）");
+  assert.equal(floorTimeLeft(a), "2:00");
   assert.equal(floorClock(createFloorNight({ level: 1, daytime: true })), "12:00");
 });
 
@@ -395,7 +402,8 @@ test("シャッフル: 並んでいるミックスを全部入れ替える。入
     x = until(act(x, { type: "order", tableId: 1, mix: mixId }), (y) => at(y, 1).phase === "enjoy");
     return x.log.find((e) => e.type === "serve") || { mood: at(x, 1).mood, late: null };
   };
-  const quick = serveAfter(s, 1), slow = serveAfter(s, 14);
+  // 第1章は注文を長く待ってくれる（12秒・#5048）ので、帰る手前（10秒）まで待たせて見る
+  const quick = serveAfter(s, 1), slow = serveAfter(s, 20);
   assert.deepEqual([quick.late, quick.mood], [0, 90]);
   assert.ok(slow.late >= 5 && slow.mood === 90 - slow.late, `待たせると下がる（${slow.late}）`);
 });
@@ -439,7 +447,8 @@ test("一般の注文は選んだ卓に合わせ、盤の強化で◎の出る�
 
 test("シャッフルしすぎると損をする: ◎が出るまで回し続けると、満席の日は客を待たせて帰られる", () => {
   const NIGHTS_PLAYED = 48; // ミックスの顔ぶれで1晩ごとの揺れが大きいので、夜数を多めに取る
-  const total = (pick) => Array.from({ length: NIGHTS_PLAYED }, (_, i) => playFloorBot({ seed: i + 1, level: 5, night: "full", pace: 6, pick }).result)
+  // 第1・2章は客が長く待ってくれる（#5048）ので、店の規則のままの章（第5章）の満席の日で見る
+  const total = (pick) => Array.from({ length: NIGHTS_PLAYED }, (_, i) => playFloorBot({ seed: i + 1, level: 5, night: "full", pace: 6, pick, chapter: 5 }).result)
     .reduce((sum, r) => ({ left: sum.left + r.left, score: sum.score + r.score, shuffles: sum.shuffles + r.shuffles }), { left: 0, score: 0, shuffles: 0 });
   const careful = total("best"), greedy = total("greedy");
   assert.ok(greedy.shuffles > careful.shuffles * 3, `欲張ると、何倍も回す（${careful.shuffles} → ${greedy.shuffles}）`);
@@ -482,6 +491,7 @@ test("調整: 炭の残りが少なくなったら、頼まれる前に自分か
 
 test("頼み: 5つの手から正しい物で応える。外す・放っておくと満足が下がる", () => {
   let s = serveFirst(createFloorNight({ seed: 7, level: 1, night: "usual" })); // 一組目は初めての方（むせやすい）
+  const { mood: penalty } = floorVenueRules("tonari", 1); // 第1章の減り方（外す −6・放っておく −7。#5048）
   s = until(s, (x) => !!at(x, 1).call, 80);
   assert.equal(at(s, 1).call.type, "cough");
   assert.equal(floorTap(s, 1), "care");
@@ -491,9 +501,9 @@ test("頼み: 5つの手から正しい物で応える。外す・放ってお�
   assert.ok(at(good, 1).mood > mood && good.counts.care === 1 && good.log[0].ok);
   assert.ok(CALLS.cough.lines.some(({ good: line }) => at(good, 1).line === line));
   const miss = act(s, { type: "care", tableId: 1, verb: "water" });
-  assert.ok(at(miss, 1).mood < mood - 7 && miss.counts.careMiss === 1 && !miss.log[0].ok);
+  assert.ok(at(miss, 1).mood < mood + penalty.careMiss + 1 && miss.counts.careMiss === 1 && !miss.log[0].ok);
   const late = until(s, (x) => !at(x, 1).call, 40);
-  assert.ok(at(late, 1).mood < mood - 9 && late.counts.late === 1);
+  assert.ok(at(late, 1).mood < mood + penalty.careLate + 1 && late.counts.late === 1);
   assert.equal(floorAct(good, { type: "care", tableId: 1, verb: "teach" }), good, "頼まれていない卓には応えられない");
 });
 
@@ -1091,8 +1101,8 @@ test("レアな来店のおかわり: その人のおかわりの注文（名指
 });
 
 test("昼から夜まで通しの店番（TFL62）: 営業の半ばで日が暮れ、そこから来る客は夜の呼び名", () => {
-  const day = createFloorNight({ seed: 3, level: 2, daytime: true, night: "friday" });
-  const span = createFloorNight({ seed: 3, level: 2, daytime: true, night: "friday", dusk: true });
+  const day = createFloorNight({ seed: 3, level: 2, daytime: true, night: "newcomers" });
+  const span = createFloorNight({ seed: 3, level: 2, daytime: true, night: "newcomers", dusk: true });
   assert.equal(day.dusk, null);
   assert.equal(span.dusk, Math.round(span.length / 2));
   assert.deepEqual(Object.keys(span.guests), Object.keys(day.guests), "客の並びと注文は同じ");
@@ -1198,6 +1208,28 @@ test("報酬は章ごとの基本給と売上の1割。円未満は切り捨て�
     assert.deepEqual(low.pay, { base, commission: 1234, allowances: 0, total: base + 1234 });
     assert.deepEqual(high.pay, low.pay);
   }
+});
+
+test("序盤はやさしい（#5048）: 第1章は客の待ち方・頼み・炭がゆるく、第2章はその間、第5章は店の規則のまま", () => {
+  const [ch1, ch2, ch5] = [1, 2, 5].map((chapter) => floorVenueRules("tonari", chapter));
+  assert.equal(ch5, FLOOR_VENUES.tonari.rules, "第3章からは店の規則のまま");
+  for (const key of ["order", "orderFirst", "call", "callGap", "coal", "billGrace", "shuffleMatchPercent"]) {
+    assert.ok(ch1[key] > ch2[key] && ch2[key] > ch5[key], `${key}: ${ch1[key]} > ${ch2[key]} > ${ch5[key]}`);
+  }
+  for (const key of ["careMiss", "careLate"]) assert.ok(ch1.mood[key] > ch2.mood[key] && ch2.mood[key] > ch5.mood[key], key);
+  assert.ok(ch1.mood.wait < ch2.mood.wait && ch2.mood.wait < ch5.mood.wait);
+  assert.equal(ch1.mood.tendMiss, ch5.mood.tendMiss, "炭を切らした時の減りはゆるめない（言われる前に炭を見に行く芯を残す）");
+  assert.deepEqual([ch1.slots, ch1.tableCount, ch1.lastCall, ch1.make], [ch5.slots, ch5.tableCount, ch5.lastCall, ch5.make], "卓・仕込み・ラストオーダーは変えない");
+  assert.equal(floorOrderWait(createFloorNight({ level: 1, chapter: 1 })) * 0.5, 12, "第1章は注文を12秒待ってくれる");
+  assert.equal(floorOrderWait(createFloorNight({ level: 1, chapter: 5 })) * 0.5, 9);
+  // ゆっくり操作する人（5秒に1操作）でも、第1章は帰られにくく、評価が上がる
+  const slow = (chapter) => ["usual", "friday", "full"].flatMap((night) => Array.from({ length: 6 }, (_, i) =>
+    playFloorBot({ seed: i + 1, level: 3, night, pace: 10, chapter }).result));
+  const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
+  const [easy, late] = [slow(1), slow(5)];
+  assert.ok(sum(easy, "left") < sum(late, "left") / 2, `帰ってしまう組が半分未満（${sum(easy, "left")} < ${sum(late, "left")}）`);
+  assert.ok(sum(easy, "score") / easy.length > sum(late, "score") / late.length + 5,
+    `満足の平均が5以上高い（${Math.round(sum(easy, "score") / easy.length)} > ${Math.round(sum(late, "score") / late.length)}）`);
 });
 
 test("通し: 気分に合う一台を選んで調整に回れば大入り。合わせない・放っておく夜は評価が低い", () => {

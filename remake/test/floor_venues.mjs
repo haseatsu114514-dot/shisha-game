@@ -131,7 +131,9 @@ test("店舗ごとの難易度差: 待ち時間・sight移行・仕込み枠・V
   assert.ok(floorOrderWait(t2) > floorOrderWait(m2) && floorOrderWait(m2) > floorOrderWait(d2), "通常待ち時間: tonari > mukai > dubai");
 
   // 様子読み（sight）への移行タイミング
-  assert.deepEqual([t0.hint, createFloorNight({ venue: "tonari", level: 2 }).hint, createFloorNight({ venue: "tonari", level: 3 }).hint], ["said", "said", "sight"]);
+  // tonari は第1章だけ様子読みを出さない（序盤はやさしく・#5048）。第2章からは4回目（level 3）から
+  assert.deepEqual([t0.hint, createFloorNight({ venue: "tonari", level: 2, chapter: 2 }).hint, createFloorNight({ venue: "tonari", level: 3, chapter: 2 }).hint], ["said", "said", "sight"]);
+  assert.equal(createFloorNight({ venue: "tonari", level: 3, chapter: 1 }).hint, "said");
   assert.deepEqual([m0.hint, createFloorNight({ venue: "mukai", level: 1, chapter: 3 }).hint], ["said", "sight"]);
   assert.equal(d0.hint, "sight", "ドバイは言葉の壁があるため初回から様子読み");
 
