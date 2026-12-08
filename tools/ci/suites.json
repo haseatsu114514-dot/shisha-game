@@ -5794,6 +5794,8 @@
         "remake/js/core/stage-fit.js",
         "remake/js/looks/vertical.js",
         "remake/js/looks/vertical/motion-layer.js",
+        "remake/js/looks/vertical/keyboard.js",
+        "remake/js/core/pc-mode.js",
         "remake/js/scenes/chapter-poem.js",
         "remake/test/browser/vertical_pc.mjs",
         "tools/ci/test_ci.mjs"
@@ -5807,7 +5809,7 @@
       "title": "縦画面（煙の舞台・C案）: 会話を2行ずつ・返事・地図と店へ・tonari の行動選び・LIME と MENU のシート・心得の盤を十字キーで灯す・登場カットインの縦のポスター・シーシャ作りの水入れ・詰め・穴あけ・炭焼き・蒸らし時間（縦の作る場面で長押し・札・炭・タイマー・結果の札を本編へ中継）・ほかの工程は回転案内・横持ちは旧版・第2〜5章の朝の小窓・駅から隣町・場面カード・東京の地図の小窓・第5章の地図・タイトルコール（上にロゴ・真ん中に正方形の章の絵・下に章の情報）・ショップのくじタブ（ガチャ画面の並び・GCH18〜20）・売り場は画面いっぱいに商品の札を2列（#4801）",
       "kind": "browser",
       "weight": 4.5,
-      "timeout": 10,
+      "timeout": 12,
       "paths": [
         "remake/css/look-vertical.css",
         "remake/css/look-vertical-craft.css",

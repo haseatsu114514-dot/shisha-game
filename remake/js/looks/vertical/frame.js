@@ -165,6 +165,7 @@ export function createFrame(handlers) {
     buttonA.classList.toggle("idle", !a);
     buttonA.classList.toggle("hot", !!a?.hot);
     buttonA.setAttribute("aria-label", a?.label || face.label);
+    buttonA.dataset.face = a ? (a.face || "ok") : ""; // キーボードの Esc は「閉じる」の時だけ丸ボタンを押す（vertical/keyboard.js）
     const label = a?.text || face.text;
     buttonA.innerHTML = !a ? ""
       : face.text
