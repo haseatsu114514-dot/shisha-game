@@ -49,6 +49,8 @@ const talker = (by) => CHAT_SPEAKERS[by] || CHAT_SPEAKERS.hajime;
 const BAND_MS = 1500; // 画面を横切る帯（営業開始・フィーバー・営業終了）が出ている長さ。本編と同じ
 const ARRIVAL_LABEL_TICKS = 6;
 const SALES_STEP = 10000;
+/** 店番専用に切り直した顔がある人物（img/ui/tonari-floor/visitors/<charId>.webp。#4989） */
+const FLOOR_VISITOR_FACES = new Set(["tsumugi", "naru", "adam", "minto", "ageha", "kuraudo", "samechan", "ayatori", "yoru", "mashiro", "noor", "sheikh", "hiyori", "rio"]);
 
 // 店ごとの見せ方（VPM26・VPM29）: 規則・客・営業の種類は本編の店（remake/js/daily/floor-venues.js の tonari / mukai / dubai）をそのまま使い、
 //   ここでは縦の画面の見せ方だけを決める。art＝フロアの絵（img/floor-<art>-day.webp・-night.webp。正方形。この画面に合わせて作った絵）、
@@ -220,6 +222,9 @@ export class FloorScene {
     // 顔アイコンのファイル名が charId と違う3人（#4974）: クラウドは旧名 rei、あやとりは旧名 saku のアイコンを使う。ヌールは new 版が無いので現行版を使う。
     const FACE_FILE = { kuraudo: "new/face_rei", ayatori: "new/face_saku", noor: "face_noor" };
     this.face = (id) => `${kit.REMAKE_IMG}ui/face_icons/${FACE_FILE[id] || `new/face_${id}`}.webp`;
+    // 客として来る本編の人物は、店番の丸窓の標準（顔高=幅の74%・目線=上端から53%）に切り直した専用の1枚を使う（#4989）。
+    // 会話などで使う顔アイコンは変えない。ここに無い人（標準に収まっている人）は顔アイコンのまま。
+    this.guestFace = (id) => FLOOR_VISITOR_FACES.has(id) ? this.art(`visitors/${id}`) : this.face(id === "minto" ? "minto_private" : id);
     this.timers = new Set();
     this.reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!phone.fixed) phone.extOpts.shot = null; // 途中の場面から開くのは一度だけ（入り直したら開店前から）
@@ -746,7 +751,7 @@ export class FloorScene {
   /** 客の顔。本編の人物は顔のアイコン。モブの客は、作り直した絵（VPM29。店・客の種類ごとに数パターン）から、客ごとに決まった1枚
    *  （営業の種・客の ID で選ぶので、同じ客はずっと同じ顔）。作り直した絵が無い種類は、本編の絵。 */
   guestImg(guest) {
-    if (guest.charId) return `<img src="${this.face(guest.charId === "minto" ? "minto_private" : guest.charId)}" alt="">`;
+    if (guest.charId) return `<img src="${this.guestFace(guest.charId)}" alt="">`;
     const key = guest.art || guest.kind;
     const unusual = unusualMobUrl(key);
     if (unusual) return `<img src="${unusual}" alt="">`;
