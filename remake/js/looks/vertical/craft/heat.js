@@ -1,5 +1,5 @@
 // 縦画面の作る場面: 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）。上の絵＝手ぶらのはじめと手前の炭壺（コンロが点くと下から熱の明かり。
-// 取った炭は炭壺の中へ並び、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。ふちが光ったら炭を押して取る。
+// 取った炭は炭壺の中へ並び、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。炭がフラッシュしたらタッチして取る。
 // 本編の runHeat（craft/heat.js。画面は heat_view.js の buildHeatView）の画面を読んで描く: 炭の数と焼け具合（本編の炭の --red・--ash）、
 // 取り頃の光（.pikan）、取った炭（.picked と data-phase）、判定の文字（.heat-feedback の .stamp）、自動で落ちた炭（取り出し結果の行）、
 // 始まったか（.heat の aria-busy）。炭を押すと本編のその炭へ中継する（本編と同じく押した瞬間に取る）。焼ける速さ・取り頃・採点は本編のまま。
@@ -38,7 +38,7 @@ export const heatView = {
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
     { target: "coal", say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", image: TUTORIAL_STEP_HELP.heat.image },
-    { target: "coals", say: "ふちが光ったら押して取れ。三つとも焼くぞ" },
+    { target: "coals", say: "炭がフラッシュしたらタッチしろ。三つとも焼くぞ" },
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {
     const glow = el("i.vtc-heat-glow");
@@ -158,7 +158,7 @@ export const heatView = {
     return {
       pic, ctrl,
       spots: { hero, get coal() { return coals[0]?.button || null; }, get coals() { return coals.map((coal) => coal.button); } },
-      coach: () => "ふちが光ったら取れ",
+      coach: () => "炭がフラッシュしたらタッチしろ",
       thermo: () => null, // 試作の炭焼きは温度計を出さない（コンロとはじめを大きく）
       sync(livePanel) {
         if (panel !== livePanel) {

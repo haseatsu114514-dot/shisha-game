@@ -1,5 +1,5 @@
 // 炭焼き（master_spec 第2部 §2）
-// 灰をまとった炭の縁に光の合図が出たら、タップして取る。
+// 灰をまとった炭がフラッシュしたら、タッチして取る。
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { countdown } from "../core/ui.js";
@@ -20,7 +20,7 @@ import { effectVisible, effectBadge, senseBand, effectTier } from "./effect-visu
 
 export async function runHeat(cs) {
   await waitBenchReady(cs, "heat");
-  const panel = stepPanel("heat", "炭焼き", "取り頃の合図で縁が光った炭をタップして取り上げる");
+  const panel = stepPanel("heat", "炭焼き", "取り頃の合図でフラッシュした炭をタッチして取り上げる");
   if (cs.mode === "tutorial" && !await explainTutorialStep(cs, "heat")) return;
   // 炭を一つ取るたびに、その炭の分の点がスコアへ入る（TH42）。
   const count = coalCount(cs);
@@ -75,10 +75,10 @@ function coalTimingScore(accuracy, criticals) {
 function heatAdvice(res) {
   const early = res.picks.some(p => ["raw", "early", "pre"].includes(p));
   const late = res.picks.some(p => ["hot", "over"].includes(p));
-  if (early && late) return "早い炭と遅い炭がある。縁が光って合図が出た炭から取り出そう";
-  if (late) return res.over ? "取り出しが遅れた炭がある。次は縁が光ったら、待たずに取り出そう"
-    : "少し遅れた炭がある。次は縁が光っている間に取り出そう";
-  return early ? "早く取り出した炭がある。次は縁が光る合図まで待とう" : "";
+  if (early && late) return "早い炭と遅い炭がある。フラッシュした炭から取り出そう";
+  if (late) return res.over ? "取り出しが遅れた炭がある。次は炭がフラッシュしたら、待たずに取り出そう"
+    : "少し遅れた炭がある。次はフラッシュしている間に取り出そう";
+  return early ? "早く取り出した炭がある。次はフラッシュの合図まで待とう" : "";
 }
 
 // 1〜4個の炭を焼く本体。熱管理の交換では焼き直さず、焼いておいた炭をトングで持ってくる（#2213。K11 もそちらで効く）。

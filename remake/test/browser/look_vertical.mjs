@@ -3358,7 +3358,7 @@ await suite("look_vertical", async (check) => {
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
       { target: t("vt-heat-coal-0"), say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
-      { target: ".vtc-coal", say: "ふちが光ったら押して取れ。三つとも焼くぞ", last: true },
+      { target: ".vtc-coal", say: "炭がフラッシュしたらタッチしろ。三つとも焼くぞ", last: true },
     ];
     const example = page.locator(".vtc-tut-example img");
     for (const [i, spot] of heatSpots.entries()) {
@@ -3396,7 +3396,7 @@ await suite("look_vertical", async (check) => {
     assert(first.shell > 0 && first.shell === first.live, `one coal per coal of the game ${JSON.stringify(first)}`);
     assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("img/sprites/characters/hajime/chr_hajime_normal.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
-    assert.equal(first.coach, "ふちが光ったら取れ");
+    assert.equal(first.coach, "炭がフラッシュしたらタッチしろ");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
     await page.waitForFunction(() => document.querySelector("#screen .heat")?.getAttribute("aria-busy") === "false", null, { timeout: 15000 });
     const { ready, gap } = await page.evaluate(async () => {
@@ -3421,7 +3421,8 @@ await suite("look_vertical", async (check) => {
       await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready + gap * i + .02) * 1000);
       const coal = page.locator(t(`vt-heat-coal-${i}`));
       await coal.and(page.locator(".vtc-coal.pikan")).waitFor();
-      assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "vtc-coal-ready");
+      assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "none");
+      assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-lit")).animationName), "vtc-coal-flash");
       await coal.tap();
       await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
     }

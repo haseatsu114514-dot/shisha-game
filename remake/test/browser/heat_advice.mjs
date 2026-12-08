@@ -62,12 +62,12 @@ await suite("heat-advice", async check => {
       await feedback.waitFor({ state: "visible" });
       const text = await feedback.textContent();
       if (pattern === "late-auto") {
-        assert.match(text, /取り出しが遅れた.*縁が光ったら、待たずに取り出そう/);
+        assert.match(text, /取り出しが遅れた.*炭がフラッシュしたら、待たずに取り出そう/);
         assert(!/消えるまで待|焦らず待/.test(text), "Late timeout must not advise waiting longer");
       } else if (pattern === "early") {
-        assert.match(text, /早く取り出した.*縁が光る合図まで待とう/);
+        assert.match(text, /早く取り出した.*フラッシュの合図まで待とう/);
       } else {
-        assert.match(text, /早い炭と遅い炭.*縁が光って合図が出た炭から取り出そう/);
+        assert.match(text, /早い炭と遅い炭.*フラッシュした炭から取り出そう/);
       }
       const summary = await page.locator('[data-test="step-summary"]').textContent();
       assert.equal(summary.includes("・自動"), pattern !== "early");
