@@ -211,10 +211,10 @@ try {
     await page.locator(".stove").screenshot({ path: path.join(output, label + "-after.png") });
     const glow = await page.locator(".coal.pikan").first().evaluate(n => ({
       filter: getComputedStyle(n.querySelector(".coal-sprite")).filter,
-      animation: getComputedStyle(n.querySelector(".coal-corners")).animationName,
+      animation: getComputedStyle(n.querySelector(".coal-sprite")).animationName,
     }));
     assert.match(glow.filter, /drop-shadow/);
-    assert.equal(glow.animation, reducedMotion === "reduce" ? "none" : "heat-ready");
+    assert.equal(glow.animation, reducedMotion === "reduce" ? "none" : "heat-flash");
     assert.equal(await page.locator(".coal-now").count(), 0, "炭の取り頃に文字ラベルを表示しない");
     assert.equal(await page.locator(".coal .c-hot").first().evaluate(n => getComputedStyle(n).opacity), "0.6");
 

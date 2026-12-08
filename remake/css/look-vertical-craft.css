@@ -476,11 +476,14 @@
 .vtc-c-white { opacity: var(--white, 0); }
 .vtc-c-seat { position: absolute; left: -10%; right: -10%; bottom: -16%; height: 52%; border-radius: 50%; background: radial-gradient(closest-side, #000000b3, #00000059 55%, transparent); pointer-events: none; }
 .vtc-c-seat::after { content: ""; position: absolute; inset: -18% -8%; border-radius: 50%; background: radial-gradient(closest-side, #ff5a2a8c, transparent 72%); mix-blend-mode: screen; opacity: calc(0.35 + var(--red, 0) * 0.65); }
-/* 本編と同じジャスト帯だけ枠が明滅する */
-.vtc-coal::after { content: ""; position: absolute; inset: calc(-0.6 * var(--u)); border-radius: 30%; box-shadow: 0 0 0 calc(0.25 * var(--u)) #fff3b0, 0 0 calc(1.4 * var(--u)) #ffcf6b; opacity: 0; pointer-events: none; }
-.vtc-coal.pikan::after { opacity: 1; animation: vtc-coal-ready 0.35s ease-in-out infinite alternate; }
-@keyframes vtc-coal-ready { to { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) { .vtc-coal.pikan::after { animation: none; } }
+/* 本編と同じジャスト帯だけ炭全体が明るさでフラッシュする */
+.vtc-coal.pikan img { filter: brightness(1.65) drop-shadow(0 0 calc(0.6 * var(--u)) #ffc97888); animation: vtc-coal-flash 0.26s ease-out infinite alternate; }
+@keyframes vtc-coal-flash {
+  from { filter: brightness(1.9) drop-shadow(0 0 calc(0.8 * var(--u)) #ffd58aa6); }
+  to { filter: brightness(1.12) drop-shadow(0 0 calc(0.2 * var(--u)) #ff9a3c33); }
+}
+body.reduce-shake .vtc-coal.pikan img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vtc-coal.pikan img { animation: none; } }
 .vtc-coal:active { scale: 0.95; }
 .vtc-coal.taken { animation: vtc-coal-take 0.36s var(--ease-out) forwards; pointer-events: none; }
 @keyframes vtc-coal-take { to { transform: translate(-50%, -260%) scale(0.6); opacity: 0; } }
