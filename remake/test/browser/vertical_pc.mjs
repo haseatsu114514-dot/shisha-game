@@ -203,6 +203,54 @@ await suite("vertical-pc", async (check) => {
     } finally { await phone.close(); }
   }, { ...PC, viewport: { width: 1280, height: 726 }, reducedMotion: "reduce", pageEntry: entry });
 
+  // #4867 PCモード: 縦の外枠の十字キー・丸ボタンをキーボードで押せる（←↑→↓・Enter）。タイトルは↑↓で行を選ぶ。
+  await check("pc-keyboard-drives-the-vertical-pad", async (page) => {
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.pc), "on", "PC の細かいポインタを PCモードと判定する");
+    await waitScene(page, "title");
+    await page.locator(".vt-tt-ready").waitFor();
+    const picked = '.vt-tt-menu [aria-current="true"]';
+    const first = await page.locator(picked).textContent();
+    // 最初の1回は本編のタイトルの入場の演出を飛ばすのに使われることがある（マウスのクリックと同じ）
+    for (let i = 0; i < 3 && (await page.locator(picked).textContent()) === first; i++) {
+      await page.keyboard.press("ArrowDown");
+      await page.waitForTimeout(150);
+    }
+    assert.notEqual(await page.locator(picked).textContent(), first, "↓ moves the title cursor");
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.input), "keyboard");
+
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 42000, stamina: 80, weatherSeed: 1234 });
+      Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
+        _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true, _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+      for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
+      core.save(); core.load();
+      (await import("./js/chapters/ch1.js")).setupHooks();
+      (await import("./js/core/ui.js")).clearScreen();
+      window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
+        .catch((error) => { window.dailyError = String(error.stack || error); });
+    });
+    await waitScene(page, "map");
+    await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
+    const pin = () => page.evaluate(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot || "");
+    const start = await pin();
+    assert(start, "a pin is selected");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction((start) => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot !== start, start);
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction((start) => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === start, start);
+    // M で MENU を開き、Esc で閉じる（本編の MENU のキー処理のまま。外枠は二重に押さない）
+    await page.keyboard.press("m");
+    await waitScene(page, "sheet");
+    await page.keyboard.press("Escape");
+    await waitScene(page, "map");
+    // Enter は丸ボタン（「〜へ行く」）と同じ
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() !== "map", null, { timeout: 10000 });
+  }, { ...PC, pageEntry: entry });
+
   await check("phone-landscape-keeps-the-rotate-layout", async (page) => {
     await page.evaluate(async () => {
       const { withLoading } = await import("./js/core/loading.js");

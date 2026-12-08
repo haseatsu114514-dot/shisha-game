@@ -5794,6 +5794,8 @@
         "remake/js/core/stage-fit.js",
         "remake/js/looks/vertical.js",
         "remake/js/looks/vertical/motion-layer.js",
+        "remake/js/looks/vertical/keyboard.js",
+        "remake/js/core/pc-mode.js",
         "remake/js/scenes/chapter-poem.js",
         "remake/test/browser/vertical_pc.mjs",
         "tools/ci/test_ci.mjs"
