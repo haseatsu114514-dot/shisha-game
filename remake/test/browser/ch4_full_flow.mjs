@@ -620,7 +620,7 @@ await suite("ch4-full-flow", async check => {
     await page.locator(dt("ch4-verdict-continue")).waitFor({ timeout: 180000 });
     let value = await get(page);
     assert.equal(value.flags._ch4.match.result.win, false);
-    assert(value.flags._ch4.match.result.failure);
+    assert.equal(value.flags._ch4.match.result.failure, "burnt");
     assert.equal(value.flags._ch4.read.ch4_final, undefined);
     assert((await page.evaluate(() => [...window.__ch4Observed.text])).includes("出発前に選んだ茶の方針"),
       "The retry route must keep the Tea broadcast plan");
