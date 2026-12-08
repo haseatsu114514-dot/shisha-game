@@ -170,6 +170,7 @@ synthetic("chapter-data.js", { readDialogues: async (name, ids) => {
 await realModule("bond-after.js", "remake/js/core/bond-after.js");
 await realModule("spot-encounters.js", "remake/js/daily/spot-encounters.js");
 await realModule("hiyori-route.js", "remake/js/core/hiyori-route.js");
+await realModule("title-art-unlock.js", "remake/js/core/title-art-unlock.js");
 await realModule("floor-guest-draw.js", "remake/js/daily/floor-guest-draw.js");
 const axe = (await realModule("hiyori-axe.js", "remake/js/daily/hiyori-axe.js")).namespace;
 const tonari = (await realModule("tonari.js", "remake/js/daily/tonari.js")).namespace;
