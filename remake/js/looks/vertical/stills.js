@@ -62,6 +62,11 @@ export const PORTRAIT_STILLS = new Set([
   "cg_ch5_shuraba_sumi",
   // ヒロイン同士の百合スチル（縦だけの絵・portrait_only。9:16。2026-12-07 オーナー承認、Issue #4691 ペア2 ひより×みんと）。
   "cg_hiyori_minto_seat",
+  // 百合スチルの採用分5枚（Grok 生成・720×1280。2026-12-08 オーナー採用、Issue #4691。台本は下案段階で、配線は台本の実装時。つむぎ×ひよりは作り直し中のため含まない）。
+  "cg_yuri_ageha_samechan", "cg_yuri_ageha_minto", "cg_yuri_noor_hiyori_beach", "cg_yuri_rio_noor", "cg_yuri_mashiro_hiyori",
+  // 恋人サービスシーンのスチル9枚（Grok 生成・720×1280。2026-12-08 オーナー採用、Issue #4468）。lover_events の各場面に show_cg / hide_cg で配線済み。
+  "cg_tsumugi_lover_lv4b", "cg_minto_lover_lv4b", "cg_rio_lover_lv3b", "cg_ageha_lover_lv3b", "cg_hiyori_lover_lv2b",
+  "cg_samechan_lover_lv3b", "cg_mashiro_lover_lv3b", "cg_mashiro_lover_lv4b", "cg_noor_lover_lv5b",
 ]);
 
 /** 登録・配線済みだが画像ファイル（remake/img/cgs/portrait/<id>.webp）が未着地のスチル。画像を追加したらここから外す。 */
