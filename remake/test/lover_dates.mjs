@@ -373,6 +373,21 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const ageha = dates.find(entry => entry.dialogue_id === "tournament_date_ageha");
   const showAt = ageha.lines.findIndex(line => line.type === "show_cg"), hideAt = ageha.lines.findIndex(line => line.type === "hide_cg");
   assert.ok(showAt > 0 && hideAt > showAt && ageha.lines[showAt].cg_id === "cg_ageha_shaky_hand" && ageha.lines[showAt].portrait_only);
+  assert.ok(PORTRAIT_STILLS.has("cg_ageha_shaky_hand"), "cg_ageha_shaky_hand: shown in the vertical look (#4647)");
+  // #4647: 台本の portrait_only の show_cg は、横の元絵が無いので PORTRAIT_STILLS に無いと縦画面でも何も出ない。全台本で登録漏れが無いこと
+  {
+    const { readdirSync } = await import("node:fs");
+    const dir = new URL("../../data/dialogue/", import.meta.url);
+    const missing = new Set();
+    const walk = node => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== "object") return;
+      if (node.type === "show_cg" && node.portrait_only && !PORTRAIT_STILLS.has(node.cg_id)) missing.add(node.cg_id);
+      Object.values(node).forEach(walk);
+    };
+    for (const file of readdirSync(dir).filter(name => name.endsWith(".json"))) walk(JSON.parse(readFileSync(new URL(file, dir), "utf8")));
+    assert.deepEqual([...missing], [], "portrait_only stills registered in the vertical look");
+  }
   // X5: 短かった5人の前夜デートに「ドキッ」を足した（各ブランチ1〜2行）。東京版・ドバイ版とも
   for (const who of ["tsumugi", "minto", "rio", "samechan", "hiyori"]) {
     const scene = dates.find(entry => entry.dialogue_id === `tournament_date_${who}`);

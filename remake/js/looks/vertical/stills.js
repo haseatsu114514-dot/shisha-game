@@ -44,6 +44,8 @@ export const PORTRAIT_STILLS = new Set([
   // 第4章の水着回・解散後の二人の時間（縦だけの絵・portrait_only。2026-12-02 オーナー t508u 採用、Issue #4481）。
   // 凛想の濡れたタオルの絵（#4468）もここに無いと縦で出なかったので、一緒に足す。原画は asset_sources/beach-lover-stills-20261202/。
   "cg_rio_lover_wet",
+  // あげはの大会前夜デート「震えてる手」（縦だけの絵・portrait_only。#4468 で台本に配線済み・縦画像も着地済みだったが、ここに登録が無く縦画面で出なかった。#4647）。
+  "cg_ageha_shaky_hand",
   // #4601 作り直し採用（2026-12-03・オーナー t544u: rio H / hiyori H / samechan A。縦だけの絵・portrait_only）
   "cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento",
   // #4592 つむぎの恋人の追加場面（縦だけの絵・portrait_only。2026-12-04 オーナー「推奨で」: 空いていた lv1_b・lv5_b の2本だけ採用）
