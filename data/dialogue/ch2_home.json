@@ -290,6 +290,10 @@
           "text": "チェーン店のシーシャを一服。広い店内で、色んな煙が混ざり合っている。"
         },
         {
+          "type": "motion",
+          "id": "c_station_judges"
+        },
+        {
           "type": "set_flag",
           "flag": "_spot_seen_cs_ch2_haze"
         }
@@ -2028,6 +2032,10 @@
           "text": "窓の前の煙が、ようやく薄くなった。その向こうで、雨はまだ降っている。"
         },
         {
+          "type": "motion",
+          "id": "c_station_judges"
+        },
+        {
           "type": "set_flag",
           "flag": "_spot_seen_cs_ch2_rain"
         }
@@ -2585,6 +2593,10 @@
           "text": "さっきの新人さんの台から、まっすぐな煙が上がっていた。"
         },
         {
+          "type": "motion",
+          "id": "c_station_judges"
+        },
+        {
           "type": "set_flag",
           "flag": "_spot_seen_cs_ch2_new_staff"
         }
@@ -2672,6 +2684,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（同じ看板の下に、その店だけの一個がある。……tonariなら、何だろう）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         },
         {
           "type": "set_flag",

@@ -16,7 +16,10 @@ await suite("tournament-rules", async check => {
       const legacyJudging = ruleSheetPanel(1).textContent;
       s.phase = 'daily';
       s.chapter = 2;
+      const secondBefore = ruleSheetPanel(2).textContent;
+      s.phase = 'tournament';
       const second = ruleSheetPanel(2).textContent;
+      s.phase = 'daily';
       // 上園の票が残る旧セーブだけ、第2章の審査席は上園のまま（#4753）
       const ch2 = s.flags._ch2_tournament;
       s.flags._ch2_tournament = { votes: { uezono: [] } };
@@ -30,7 +33,7 @@ await suite("tournament-rules", async check => {
       const fourth = ruleSheetPanel(4).textContent;
       s.flags._ch4 = { match: { craft: {}, rulesVersion: 2 } };
       const legacyFourth = ruleSheetPanel(4).textContent;
-      return { first, legacy, legacyJudging, second, legacySecond, third, legacyThird, fourth, legacyFourth };
+      return { first, legacy, legacyJudging, secondBefore, second, legacySecond, third, legacyThird, fourth, legacyFourth };
     });
     for (const rulesText of [rules.first, rules.second, rules.third, rules.fourth]) assert.match(rulesText, /ライバルの調子/);
     for (const rulesText of [rules.legacyJudging, rules.legacyFourth]) assert.doesNotMatch(rulesText, /ライバルの調子/);
@@ -51,6 +54,8 @@ await suite("tournament-rules", async check => {
       assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最終回の出来栄え/);
     }
     // #4753 で第2章の審査席はサメちゃん・チャコール博士・千須。上園は旧セーブの試合だけ
+    assert.match(rules.secondBefore, /ゲスト審査員は大会当日発表.*チャコール博士.*千須/);
+    assert.doesNotMatch(rules.secondBefore, /サメちゃん|あげはに2点/);
     assert.match(rules.second, /サメちゃんはあげはに2点、クラウドに2点.*チャコール博士は神崎竜二に3点.*千須はクラウドに3点/);
     assert.doesNotMatch(rules.second, /上園/);
     assert.match(rules.legacySecond, /上園はあげはに4点、クラウドに1点.*チャコール博士は神崎竜二に3点.*千須はクラウドに3点/);

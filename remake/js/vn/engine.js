@@ -713,6 +713,13 @@ function next() {
     if (type === "motion") {
       if (vnTest.turbo) continue;
       const run = { lime: () => limeExchange(line.char_id, line.context), purikura: () => purikuraShot(),
+        c_station_judges: () => import("../craft/judge-guide.js")
+          .then(({ showStationJudges }) => showStationJudges(r.owner, r.assetWait.signal))
+          .catch(error => warnVn("c-station-judges", error.message)),
+        // judge_card: 本戦の審査員紹介で、店頭・水入れ前と同じ審査員カードを会場の背景で映す。char_id なしは審査席の一覧
+        judge_card: () => import("../craft/judge-guide.js")
+          .then(({ showJudgeIntroduction }) => showJudgeIntroduction(r.owner, line.char_id, r.assetWait.signal))
+          .catch(error => warnVn("judge-card", error.message)),
         dragon: () => sceneMoment("dragonSmoke"), // dragon: 第4章 前夜祭の龍の煙（#2688 A5）
         taste: () => sceneMoment("tasteFade"), // taste: 第2章 一口ぶんの煙から甘さの色だけが抜ける（#3965）
         // unveil: 第4章 四つ目の台に立つ男の影がほどけて本人の姿になる（#3965）。立ち絵は会話と同じ枠取りで渡す
@@ -721,6 +728,8 @@ function next() {
         // "brief": true はプチ修羅場の短い版
         gaze: () => gazeCutin(r.cast || (state.lovers || []).filter((id) => state.met?.[id]), { brief: line.brief === true }) }[line.id];
       if (!run) continue;
+      // 審査員紹介のカードは SKIP 中と、カード以外を見る自動テストでは出さない（同じデータは水入れ前の「審査員データ」で開ける）
+      if (line.id === "judge_card" && (skipMode || vnTest.skipJudgeCard)) continue;
       if (line.id === "lime") {
         const key = `_lime_exchange_shown_${line.char_id}_${line.context || "work"}`;
         if (state.flags[key]) continue;

@@ -333,6 +333,10 @@
           "speaker": "",
           "face": "",
           "text": "振り返らずに歩く背中が、さっきより少しだけまっすぐだった。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -415,6 +419,10 @@
           "speaker": "",
           "face": "",
           "text": "しばらくして、隣の席から、満足そうな煙がゆっくり上がった。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -488,6 +496,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（俺も、最初はメモばっかりだったな）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         },
         {
           "speaker": "",
