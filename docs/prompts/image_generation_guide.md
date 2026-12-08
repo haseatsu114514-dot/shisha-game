@@ -69,6 +69,12 @@ python3 tools/pixelize.py bg.png --key none --grid 360 \
     --out assets/backgrounds/bg_tonari_inside.png
 ```
 
+## キャラごとの没設定（生成のたびに確認）
+
+- **つむぎはピアスなし（没設定）**（2026-12-09 オーナー指摘・#4691）。耳は何も付けない素の耳たぶにする。プロンプトに `NO earrings, NO piercings, bare earlobes` を必ず入れる。
+  - 原因: 旧版の立ち絵 `remake/img/sprites/characters/tsumugi/`（設定の「現行」）と、古いプロンプト・資料（`small stud earring` / 「小さなピアス」）にピアスが残っている。参照画像は既定の新版 `remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_<表情>.webp`（ピアスなし）を使う。
+  - 生成後は耳を拡大して検品し、出ていたら作り直す（局所の塗りつぶしはしない）。
+
 ## よくある失敗と対処
 
 | 症状 | 対処 |
