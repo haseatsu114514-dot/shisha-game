@@ -4,7 +4,7 @@ import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
-import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment } from "./judge-ballot-comment.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment } from "./judge-ballot-comment.js";
 import { feedbackLine, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
@@ -179,7 +179,11 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     const assessment = [temperature, rank].filter(Boolean).join("。");
     const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
     if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備は見た。票は、一口吸ってからだ。";
-    else line.textContent = assessment || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+    else {
+      const draw = ballotDrawComment(judge, round, craft, to);
+      line.textContent = [draw, assessment].filter(Boolean).join(" ") ||
+        (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+    }
     verdict.scrollTop = 0;
     step.textContent = "投票を見る　›";
     // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。

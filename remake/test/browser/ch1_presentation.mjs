@@ -195,13 +195,34 @@ await suite("ch1-presentation", async check => {
         await V.craft.openBench(V.cs).ready; V.running = V.steps.stepMix(V.cs);
       });
       await page.locator('[data-test="mix-plus-double_apple"]').waitFor();
-      await select(page, '[data-test="mix-plus-double_apple"]', touch);
-      const plane = await page.locator(".mix-vessel-art").evaluate(n => {
-        const bowl = n.querySelector(".art").getBoundingClientRect(), leaf = n.querySelector(".mix-clay-leaves").getBoundingClientRect();
-        return { center: (leaf.top + leaf.bottom) / 2, top: bowl.top, height: bowl.height, leafWidth: leaf.width, bowlWidth: bowl.width };
+      const bowlImage = () => page.locator(".mix-vessel-art").evaluate(async n => {
+        const art = n.querySelector(":scope > .art");
+        const source = art.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
+        if (!source) throw new Error("Gift bowl has no image");
+        const image = new Image(); image.src = new URL(source, document.baseURI).href;
+        await image.decode();
+        const r = art.getBoundingClientRect(), gear = V.data.DB.equipById[V.cs.equip.bowl];
+        const expected = document.createElement("div");
+        expected.style.filter = "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)";
+        return { layers: [...n.children].map(child => child.className), base: document.baseURI, source: image.src,
+          decoded: image.naturalWidth > 0 && image.naturalHeight > 0,
+          gear: { id: gear.id, family: gear.family, finish: gear.finish },
+          filter: art.style.filter, expectedFilter: expected.style.filter,
+          geometry: { width: r.width, height: r.height, size: art.style.backgroundSize, position: art.style.backgroundPosition } };
       });
-      assert(plane.center > plane.top && plane.center < plane.top + plane.height / 2, "Leaves floated above the gift bowl");
-      assert(plane.leafWidth < plane.bowlWidth);
+      const empty = await bowlImage();
+      await select(page, '[data-test="mix-plus-double_apple"]', touch);
+      const packed = await bowlImage();
+      // 葉は共通原型のpacked画像に組み込まれ、ボウルから浮く別レイヤーを持たない。
+      for (const [shown, file] of [[empty, "bowl_empty_clay.webp"], [packed, "bowl_packed_clay_normal.webp"]]) {
+        assert.deepEqual(shown.layers, ["art"]);
+        assert.equal(shown.source, new URL(`img/ui/making/${file}`, shown.base).href);
+        assert(shown.decoded && shown.geometry.width > 0 && shown.geometry.height > 0);
+        assert.deepEqual(shown.gear, { id: "suyaki_tsumugi", family: "straight", finish: "indigo" });
+        assert.equal(shown.filter, shown.expectedFilter);
+      }
+      assert.deepEqual(packed.geometry, empty.geometry, "Packed leaves must keep the bowl's crop and dimensions");
+      await assertFits(page, ".mix-vessel-art > .art");
       await page.screenshot({ path: `${shots}/${device}-mix-gift-bowl.png` });
     }, options);
     await check(`${device}-recognition-keeps-votes`, async page => {

@@ -204,7 +204,10 @@ await suite("mix-temperature", async check => {
       // Care uses the same model and the actual served temperature, including its ordinary cooling.
       await page.evaluate(() => { QA.run = QA.pull.runCare(QA.cs, { round: 1 }); });
       await page.locator('[data-test="care-coals"]').waitFor(); await expectBands(page, preview.t);
-      await page.locator('[data-test="care-coal-0"]').click(); await keep(page);
+      await page.locator('[data-test="care-coal-0"]').click();
+      // 大会の調整は交換のあと「吸って調整する？」を挟む（#4884）。0個のまま一口吸って温度を測る。
+      await page.locator('[data-test="care-pull"]').click();
+      await keep(page);
       await page.locator('[data-test="pull-serve"]').click(); await page.locator('[data-test="step-next"]:enabled').waitFor();
       const care = await page.evaluate(() => ({ actual: QA.cs.care,
         expected: QA.conditions.pullResult(QA.cs.care.temp, QA.cs.care.pulls, QA.cs.care.justs, QA.conditions.temperatureBands(QA.cs), 2),

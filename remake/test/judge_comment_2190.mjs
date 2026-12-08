@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment } from "../js/craft/judge-ballot-comment.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment } from "../js/craft/judge-ballot-comment.js";
 import { judgeComment, evaluationOf, feedbackLine } from "../js/craft/feedback.js";
 import { temperatureBands, isIdealTemperature } from "../js/craft/temperature-model.js";
 import { allRecordedTemperaturesIdeal } from "../js/craft/temperature-records.js";
@@ -184,6 +184,13 @@ for (const [challenge, mix, expected] of [
 }
 
 // 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
+const drawCup = { water: .5, pack: "firm", waterResult: { drawFeel: "普通" } };
+const forHajime = [{ id: "hajime", points: 1 }];
+assert.match(ballotDrawComment("emil", 4, drawCup, forHajime), /重い吸い感/);
+assert.equal(ballotDrawComment("emil", 2, drawCup, forHajime), null);
+assert.equal(ballotDrawComment("emil", 4, drawCup, [{ id: "naru", points: 1 }]), null);
+assert.equal(ballotDrawComment("dr_charcoal", 4, drawCup, forHajime), null);
+
 DB.broadcast.judgeBallot.testJudge = { single: ["{base}"] };
 for (const leaf of Object.values(DB.flavorById)) {
   const expected = DB.broadcast.ballotCategories[leaf.category];

@@ -11,7 +11,6 @@ async function prepare(page) {
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js"); core.newGame();
     core.state.flavorStock = { double_apple: 50, mint: 50, vanilla: 24 };
-    core.state.flags._dense_pack_legacy = true;
     const session = await import("./js/craft/session.js");
     const steps = await import("./js/craft/steps.js");
     const conditions = await import("./js/craft/conditions.js");

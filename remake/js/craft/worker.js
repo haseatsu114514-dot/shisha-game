@@ -3,7 +3,7 @@ import { el } from "../core/util.js";
 import { bgUrl, makingUrl, portraitInfo } from "../core/data.js";
 import { state, timeOfDay } from "../core/state.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
-import { artImg, artHeight } from "./art.js";
+import { artImg, standArt, standHeight, mountedBowlArt, bowlArtFiles } from "./art.js";
 import { buildWorkerActions, workerSceneKey, workerImage } from "./worker-scenes.js";
 import { buildWorkerHoles } from "./worker-holes.js";
 import { imageReady } from "../core/ui.js";
@@ -31,17 +31,11 @@ export const WORKER_STEPS = {
 
 /** 作業台のシーシャ台（本体・ステム・受け皿・ボウル）。GAME OVER の影絵にも同じ組み方を使う。 */
 export function buildHookahRig(cls) {
-  const baseH = artHeight("hookah_base.png", 90);
-  const stemH = artHeight("hookah_stem.png", 16);
-  const base = artImg("hookah_base.png", 90, "worker-base");
-  const stem = artImg("hookah_stem.png", 16, "worker-stem", { cropTop: Math.max(0, stemH - 110) });
-  const tray = artImg("hookah_tray.png", 78, "worker-tray");
-  const bowl = artImg("bowl_empty_silicone.png", 50, "worker-bowl");
+  const base = standArt(60, "worker-base");
+  const bowl = artImg("bowl_empty_silicone.png", 29, "worker-bowl");
   base.style.bottom = "0px";
-  stem.style.bottom = `${baseH - 18}px`;
-  tray.style.bottom = `${baseH + 73}px`;
-  bowl.style.bottom = `${baseH + 85}px`;
-  return el(`div.${cls}`, { "aria-hidden": "true" }, [stem, base, tray, bowl]);
+  bowl.style.bottom = `${standHeight(60) * .975}px`;
+  return el(`div.${cls}`, { "aria-hidden": "true" }, [base, bowl]);
 }
 
 export function buildWorkerScene(cs) {
@@ -55,11 +49,11 @@ export function buildWorkerScene(cs) {
   const holes = buildWorkerHoles(() => { if (holes.available) refreshScene("holes"); });
   actions.root.append(holes.root);
   const equipment = buildHookahRig("worker-equipment");
-  const baseH = artHeight("hookah_base.png", 90);
+  const baseH = standHeight(60) * .4;
   // 確定した水位（cs.water 0〜1）を、ベルの胴に溜まる水として描く。ガラスの奥に置き、半透明の本体越しに見せる。
   // 水面の高さだけを動かし、泡や判定とは分ける。cs.water が未設定の間は隠す。
   const waterLevel = el("div.worker-water-level", { "aria-hidden": "true", dataset: { test: "worker-water-level" },
-    style: { bottom: `${baseH * .05}px`, width: `${90 * .6}px`, height: `${baseH * .5}px` },
+    style: { bottom: `${baseH * .05}px`, width: `${60 * .60}px`, height: `${baseH * .5}px` },
   }, [el("i.worker-water-body"), el("i.worker-water-surface")]);
   const applyWaterLevel = (value) => {
     const has = Number.isFinite(value);
@@ -191,6 +185,10 @@ export function buildWorkerScene(cs) {
   }, setStep(step) {
     holes.reset();
     root.dataset.step = step;
+    const installed = ["heat", "place", "timer", "steam", "pull", "care", "serve"].includes(step);
+    const bowl = (installed && mountedBowlArt(cs, 26, "worker-bowl")) || artImg(bowlArtFiles(cs)[0], 26, "worker-bowl");
+    bowl.style.bottom = `${standHeight(60) * .975}px`;
+    equipment.querySelector(".worker-bowl")?.replaceWith(bowl);
     delete root.dataset.draw;
     mental = "steady"; root.dataset.mental = mental;
     caption.textContent = WORKER_STEPS[step] || "一台を仕上げる";

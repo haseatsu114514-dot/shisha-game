@@ -177,7 +177,7 @@ await suite("ch3-tournament", async check => {
     }
     await page.locator(t("defeat")).waitFor();
     const p = (await get(page)).flags._ch3_tournament;
-    assert(p.failure, "A failed shisha must take the defeat path");
+    assert.equal(p.failure, "burnt", "A burned shisha must take the defeat path");
     assert.equal(p.losses, 1);
     assert.equal(p.history.length, 0);
     assert.equal(p.rollback, null);

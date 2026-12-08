@@ -4,6 +4,7 @@ import { suite, assertFits, storageSnapshot } from "./support.mjs";
 import { assertCraftProgress } from "./craft_progress_assertions.mjs";
 
 const labels = ["パッキング", "炭焼き", "蒸らし", "吸い出し", "提供", "調整"];
+const equipmentPreviewLabels = ["葉を詰める量", "適温の合わせやすさ", "熱の安定", "炭3個の加熱", "上げ吸い", "一式の熱の入り方", "アルミの工程"];
 async function init(page, steps = null, craftVersion = null) {
   await page.evaluate(async ({ steps, craftVersion }) => {
     const core = await import("./js/core/state.js"); core.newGame();
@@ -70,20 +71,26 @@ await suite("craft-progress", async check => {
       });
       const preview = node.querySelector('[data-test="setup-preview"]');
       return { cards, width: [node.clientWidth, node.scrollWidth], expected: Object.values(DB.equipById).filter(item => item.type === "bowl").length,
-        preview: preview.querySelectorAll("dd").length, scrollablePreview: preview.scrollHeight > preview.clientHeight };
+        previewLabels: [...preview.querySelectorAll("dt")].map(row => row.textContent),
+        previewValues: [...preview.querySelectorAll("dd")].map(row => row.textContent),
+        scrollablePreview: preview.scrollHeight > preview.clientHeight };
     });
     assert(geometry.cards.length > 12, "The regression requires the long, unlocked bowl inventory");
     assert.equal(geometry.cards.length, geometry.expected);
     assert(geometry.cards.every(card => card.fit && card.complete), JSON.stringify(geometry.cards.filter(card => !card.fit || !card.complete)));
     assert(geometry.width[1] <= geometry.width[0] + 1, "Equipment choices must not require horizontal scrolling");
-    assert.equal(geometry.preview, 6, "Every equipment preview value is retained");
+    assert.deepEqual(geometry.previewLabels, equipmentPreviewLabels, "All seven equipment preview fields retain their labels and order");
+    assert.equal(geometry.previewValues.length, 7, "Every equipment preview value is retained");
+    assert(geometry.previewValues.every(value => value.trim()), "Every equipment preview field has a value");
     const choose = async option => { if (touch) await option.tap(); else await option.click(); };
-    // 横持ち（PHN）: 一式の札は名前だけに畳み、6つの値の表は「性能を見比べる」の中で読む。札の中で送る以前の配置でもよい。
+    // 横持ち（PHN）: 一式の札は名前だけに畳み、7つの値の表は「性能を見比べる」の中で読む。札の中で送る以前の配置でもよい。
     if (touch && !geometry.scrollablePreview) {
       await choose(compare);
       const values = page.locator("#modal .equipment-compare-set dd");
       await values.first().waitFor();
-      assert.equal(await values.count(), 6, "Every equipment preview value stays readable from the compare dialog");
+      assert.equal(await values.count(), 7, "Every equipment preview value stays readable from the compare dialog");
+      assert.deepEqual(await page.locator("#modal .equipment-compare-set dt").allTextContents(), equipmentPreviewLabels);
+      assert.deepEqual(await values.allTextContents(), geometry.previewValues, "The compare dialog keeps every value from the selected equipment preview");
       await choose(page.locator('[data-test="setup-compare-close"]'));
     }
     const selected = panel.locator('[data-test="opt-silicone_bowl"]');

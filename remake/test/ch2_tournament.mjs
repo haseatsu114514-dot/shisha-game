@@ -107,3 +107,18 @@ await import('./ch3_tournament_state.mjs');
 await import('./ngplus_difficulty.mjs');
 
 import "./tournament_finish_step.mjs";
+
+// 最終審査の接戦で、サメちゃんだけが軽い吸い感を評価し、実際の票が動く。
+function finalDrawBallot(water) {
+  const value = newState();
+  value.chapter = 2;
+  const match = startAttempt(value, { water, waterResult: { drawFeel: water < .44 ? "軽い" : "普通" } });
+  match.rivalForm = null;
+  match.comparisonBallot = false;
+  for (let round = 0; round < 4; round++) assert.equal(castVotes(match, round, 85), true);
+  assert.equal(castVotes(match, 3, 85), false);
+  return match.lastVotes;
+}
+const lightBallot = finalDrawBallot(.2), normalBallot = finalDrawBallot(.5);
+assert.ok(lightBallot.samechan.points.hajime > (normalBallot.samechan.points.hajime || 0));
+assert.deepEqual(lightBallot.dr_charcoal, normalBallot.dr_charcoal);

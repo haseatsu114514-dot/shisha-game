@@ -113,6 +113,8 @@ python3 remake/tools/serve_preview.py --port 8123
 
 効果音・BGMの試聴は `http://127.0.0.1:8123/remake/audio-preview.html`（2026-11-11 に入れた録音の音と前の合成音をボタンで聴き比べる。2026-11-12 に当てた柚ヶ谷・ドバイの曲も聴ける。保存データは変えない。出典は [asset_sources/music/main-se-20261111/](../asset_sources/music/main-se-20261111/README.md)）。
 
+[審査員データ](./judge-introduction-preview.html) では第1〜4章の審査席を切り替え、4属性の好き度、技術の重み、好みの吸い感と試喫の時点を見比べられる。本編の大会では[水入れ](./craft-preview.html?step=water-setup&look=vertical&mode=tournament)の選択中にも当日の審査席を開ける。吸い感と試喫の時点は大会の採点と共通。
+
 第1章の大会結果の縦画面は [表彰・最終順位のプレビュー](./tournament-result-preview.html) で試せる。表彰をタップすると順位表へ進み、投票の内訳・工程別の評価と審査員評を開ける。見本の一台を使い、端末のセーブには書き込まない。
 
 大会のコンティニューだけを確認する場合は `http://127.0.0.1:8123/remake/continue-preview.html`。

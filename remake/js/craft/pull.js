@@ -1248,7 +1248,15 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
           const candidates = [justCenter(downZone), beforeJust(downZone), keep, beforeJust(upZone), justCenter(upZone)];
           at = candidates.sort((a, b) => Math.abs(T + pullHeat(actionAt(a).delta) - goal) - Math.abs(T + pullHeat(actionAt(b).delta) - goal))[0];
         } else if (auto === "burn") {
-          at = justCenter(upZone); // テスト用: 右のジャスト上げ吸いを重ねて焦がす
+          // テスト用: 暴走マスの追加ダメージで葉が先に尽きないよう、通常マスから
+          // 一口後の温度が最も高い停止位置を選ぶ。調整では従来どおり上げ吸いの端。
+          const safeMoves = mode.drift || !runawayCells?.length ? [] : cellMoves().filter(({ cell }) =>
+            !runawayCells.includes(Math.floor(stopPosition(cell.center) * cellCount)));
+          const heatAt = ({ cell }) => {
+            const landed = landingAt(cell.center);
+            return predictPullTemperature(landed, pullHeat(actionAt(landed).delta), false);
+          };
+          at = safeMoves.reduce((best, move) => !best || heatAt(move) > heatAt(best) ? move : best, null)?.cell.center ?? upZone.to;
         } else {
           at = rand(0, 1) < 0.5 ? 0.7 : 0.75;
           // 雑な吸い方の自動操作でも、焦がす一手は打たない（大会の敗北テストを安定させる）。

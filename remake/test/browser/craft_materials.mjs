@@ -246,8 +246,26 @@ await suite("craft-materials", async check => {
       await click(page, '.bench-guide[open] [data-test="bench-guide-close"]', touch);
       await page.locator('[data-test="hole-template-outer12-middle12"]').waitFor();
       assert.equal(await page.locator(".bench-demo-sheet").count(), 0, "穴あけのお手本は廃止（#3815）");
+      const initialTemplates = [
+        { id: "outer12-middle12", label: "外周12穴＋中周12穴", counts: { outer: 12, middle: 12, inner: 0 } },
+        { id: "outer12", label: "外周12穴", counts: { outer: 12, middle: 0, inner: 0 } },
+        // 保存済みのIDは維持し、現在の中心入り36穴は外周18＋中周12＋内周6。
+        { id: "outer12-middle16-inner8", label: "中心入り36穴", counts: { outer: 18, middle: 12, inner: 6 } },
+      ];
+      assert.equal(await page.locator('.ht-option').count(), 3);
+      assert.deepEqual(await page.locator('.ht-option').evaluateAll(nodes => nodes.map(node => node.dataset.test)),
+        initialTemplates.map(template => `hole-template-${template.id}`));
+      assert.deepEqual(await page.locator('.ht-option .btn-label').allTextContents(), initialTemplates.map(template => template.label));
+      for (const template of initialTemplates) {
+        await click(page, `[data-test="hole-template-${template.id}"]`, touch);
+        assert.equal(await page.locator(".ht-preview .foil-hole").count(), 0, `${template.id}: the preview has no punched holes`);
+        const counts = await page.locator(".ht-preview .foil-marker").evaluateAll(nodes => nodes.reduce((counts, node) => {
+          counts[node.dataset.ring]++;
+          return counts;
+        }, { outer: 0, middle: 0, inner: 0 }));
+        assert.deepEqual(counts, template.counts, `${template.id}: the preview preserves every ring's planned holes`);
+      }
       await click(page, '[data-test="hole-template-outer12-middle12"]', touch);
-      assert.equal(await page.locator('.ht-option').count(), 1);
       assert.equal(await page.locator(".ht-preview .foil-hole").count(), 0, "Template already has punched holes");
       assert.equal(await page.locator(".ht-preview .foil-marker").count(), 24);
       assert.match(await page.locator(".ht-preview .foil-surface").evaluate(n => n.style.backgroundImage), /foil_interactive_top/);
@@ -294,6 +312,7 @@ await suite("craft-materials", async check => {
       }
       assert.equal(await page.locator(".foil-holes .foil-hole.perfect").count(), 12);
       assert.equal(await page.locator(".foil-holes .foil-hole.small").count(), 12, "A moderate press must leave the standard small hole");
+      assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "CLEAN", "A ring of aligned small holes has its own completion verdict");
       assert(await page.locator('[data-test="hole-punch"]').isDisabled());
       assert(await page.locator('[data-test="foil"] .foil-cursor').isHidden());
       const locations = await page.locator(".foil-holes .foil-hole").evaluateAll(ns => ns.map(n => [n.style.left, n.style.top]));
@@ -313,6 +332,7 @@ await suite("craft-materials", async check => {
         if (k === 3) await capture(page, `${device}-foil-punches`);
       }
       assert.equal(await page.locator(".foil-holes .foil-hole").count(), 24);
+      assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "DONE", "A completed ring with an off-target hole is not CLEAN");
       assert.equal(await page.locator(".foil-markers .next").count(), 0);
       assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 24, "Hand illustration lost the real holes");
       // 完成した時点で時間の帯は止まる。結果へ進むのも桜井版の完了ボタン。
@@ -328,9 +348,9 @@ await suite("craft-materials", async check => {
       // 桜井版は穴あけ操作を片付けてから結果を見せる。24穴の記録は下で確認する。
       await page.locator(".result-card.show").waitFor();
       assert.equal(await page.locator('[data-test="foil"]').count(), 0);
-      // #4198: 穴の配置は外周・中周の2リングに統一され、内周は廃止された。
-      const result = await page.evaluate(() => ({ template: F.cs.holes.templateId, outer: F.cs.holes.outer, middle: F.cs.holes.middle }));
-      assert.deepEqual(result, { template: "outer12-middle12", outer: 12, middle: 12 });
+      // 選んだ24穴は外周・中周の2リング。選ばなかった中心入り36穴の内周は混ざらない。
+      const result = await page.evaluate(() => ({ template: F.cs.holes.templateId, outer: F.cs.holes.outer, middle: F.cs.holes.middle, inner: F.cs.holes.inner }));
+      assert.deepEqual(result, { template: "outer12-middle12", outer: 12, middle: 12, inner: 0 });
       await click(page, '[data-test="step-next"]', touch);
       await page.evaluate(()=>F.running);
     }, options);

@@ -95,8 +95,8 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
   ]);
   const shape = !bandPreview && rokuroShape(cs?.equip?.bowl);
   const glaze = shape ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape } }, [
-    el("img", { src: makingUrl(`bowl_empty_rokuro_${shape}.png`), alt: "示温釉の器" }),
-    el("img", { src: makingUrl(`bowl_empty_rokuro_${shape}_hot.png`), alt: "" }),
+    el("img", { src: makingUrl("bowl_empty_clay.png"), alt: "示温釉の器", style: { filter: "sepia(.7) saturate(1.8) hue-rotate(175deg)" } }),
+    el("img", { src: makingUrl("bowl_empty_clay.png"), alt: "", style: { filter: "saturate(1.7) brightness(1.35)" } }),
   ]) : null;
   if (glaze) root.append(glaze);
   const zone = tube.querySelector(".thermo-zone"), optimal = tube.querySelector(".thermo-optimal"), heat = tube.querySelector(".thermo-heat");

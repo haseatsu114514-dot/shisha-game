@@ -544,11 +544,11 @@ await suite("growth-levelup", async (runCheck) => {
         window.packCs=session.newSession("rehearsal");session.openBench(packCs);
         window.packRun=(await import("./js/craft/steps.js")).stepPack(packCs);
       },kind);
-      const firm=page.locator(t("opt-firm"));await firm.waitFor();assert.equal(await firm.isEnabled(),kind!=="new");
-      await page.locator(t(kind==="new"?"opt-normal":"opt-firm")).click();await page.locator(t("pack-confirm")).click();
+      const firm=page.locator(t("opt-firm"));await firm.waitFor();assert.equal(await firm.isEnabled(), true, kind);
+      await firm.click();await page.locator(t("pack-confirm")).click();
       const result=await page.evaluate(async()=>{await packRun;return {pack:packCs.pack,same:packBefore===JSON.stringify({day:__remake.state.day,slot:__remake.state.slot,stamina:__remake.state.stamina,stats:__remake.state.stats}),legacy:__remake.state.flags._dense_pack_legacy};});
-      assert.equal(result.pack,kind==="new"?"normal":"firm");assert(result.same);
-      if(kind==="legacy"||kind==="old-mode") assert.equal(result.legacy,true);
+      assert.equal(result.pack,"firm");assert(result.same);
+      if(kind==="legacy") assert.equal(result.legacy,true);
     }
   });
 

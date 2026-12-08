@@ -39,7 +39,6 @@ export const callingSalesBonus = (s, condition) => growthLesson(s, "M-B1")
   ? Math.round(LESSON_TUNING.callingSales * condition.bonusRate) : 0;
 export const growthSkill = (s, id) => growthEnabled() && skillIds.has(id)
   && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id);
-export const densePackAvailable = s => !growthEnabled() || growthSkill(s,"K18") || s?.flags?._dense_pack_legacy === true;
 
 /** 執筆済みの普通の返答だけを示す。告白・関係の質問・強制場面・未知の選択肢へ正解を作らない。 */
 export function growthChoiceIndex(s, dialogueId, line, hints, optional = false) {

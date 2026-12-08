@@ -1,3 +1,6 @@
+import { equipmentFamilyName, matchingEquipmentStyle } from "./equipment-style.js";
+import { updateDrawGauge } from "./draw-gauge.js";
+import { drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
 // 選ぶ工程: 機材・配合・詰め・炭の配置・蒸らし時間。
 import { el, sleep, clamp } from "../core/util.js";
@@ -5,8 +8,7 @@ import { DB } from "../core/data.js";
 import { toast, modal } from "../core/ui.js";
 import { STARTER_EQUIPMENT, state } from "../core/state.js";
 import { step, earnRecipeDiscovery } from "../core/stats.js";
-import { growthFeature, growthLesson, densePackAvailable, settleGrowthPhase, LESSON_TUNING } from "../core/growth-effects.js";
-import { growthEnabled } from "../core/growth-mode.js";
+import { growthFeature, growthLesson, growthSkill, settleGrowthPhase, LESSON_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js";
 import { effectVisible, effectBadge } from "./effect-visual.js";
 import { canSeeMixHint, canSeeGoldenShort } from "../core/stat-step-tables.js";
@@ -103,6 +105,7 @@ function choose(panel, options, { cols = 2, onPreview } = {}) {
         o.mark || null,
         o.badge ? el("span.opt-badge", { text: o.badge }) : null,
         el("b", { text: o.label }),
+        o.family ? el("span.equipment-family", { text: o.family, dataset: { family: o.familyId } }) : null,
         // note（注意書き）は分けておく。スマホは札に出さず、見比べのダイアログで読む（PHN）。文は今までと同じ
         el("small", o.note ? [o.desc || "", el("span.opt-note", { text: ` ／ 注意：${o.note}` })] : { text: o.desc || "" }),
       ])));
@@ -188,10 +191,12 @@ export async function stepSetup(cs) {
         const disabled = !compatible(e);
         const guide = equipmentUse(e);
         const art = equipmentProductArt(e.id, 96);
+        const family = equipmentFamilyName(e);
+        const pair = type === "hms" && !disabled && matchingEquipmentStyle(DB.equipById[cs.equip.bowl], e);
         return {
-          value: e.id, label: e.name, mark: art && el("i.opt-art", { "aria-hidden": "true" }, [art]),
+          value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family, mark: art && el("i.opt-art", { "aria-hidden": "true" }, [art]),
           desc: type === "charcoal" && cs.mode === "tournament" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
-          disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "素焼き非対応") : e.id === currentId ? "装備中" : null,
+          disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "選択中のハガルに非対応") : e.id === currentId ? "装備中" : null,
           auto: !disabled && e.id === currentId,
         };
       }), { onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
@@ -532,7 +537,7 @@ export async function stepMix(cs) {
       redraw();
     },
   }) : null;
-  const waterBand = Number.isFinite(cs.water) ? waterComfort(cs.water).band : null;
+  const waterBand = !cs.waterResult?.drawFeel && Number.isFinite(cs.water) ? waterComfort(cs.water).band : null;
   const waterNote = waterBand ? el("p.mix-water-level", {
     text: "水位 " + { none: "先端に届かず", shallow: "浅め", ideal: "目安内", deep: "深め" }[waterBand],
     role: "status", dataset: { band: waterBand, test: "mix-water-level" },
@@ -646,26 +651,27 @@ export async function stepPack(cs) {
   const owner = state;
   await waitBenchReady(cs, "pack");
   if (state !== owner) throw new DOMException("Packing owner changed", "AbortError");
-  // 通常公開前の旧モードで見た選択肢も、後日の盤公開で奪わない。
-  if (!growthEnabled()) state.flags._dense_pack_legacy = true;
-  const dense = densePackAvailable(state);
+  const lightLesson = lightDrawLesson(cs);
   const panel = stepPanel("pack", "パッキング", lessonHint(cs, "pack", "空気の通り道を作る。詰め方で抜けと熱の入り方が変わる"));
   if (!await explainStepOnce(cs, "pack")) return;
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const options = [
-    { value: "fluffy", label: "ふんわり", surface: "空気を残す・軽い吸い心地", desc: "熱が早く入る。軽い一台を狙う時に。温めすぎに注意" },
-    { value: "normal", label: "ノーマル", surface: "均等にならす・基本", desc: "熱の入り方と抜けが標準。初めての葉や器具を試す時に" },
-    { value: "firm", label: "デンスパック", surface: dense ? "密に詰める・厚い味へ" : "心得の盤で習得", locked: !dense,
-      desc: "蒸らしを長めにして厚みを出す。吸い心地は重くなる" },
+    { value: "fluffy", label: "ふんわり", surface: "空気を残す・軽い吸い心地", desc: "温まりやすい・葉が傷みやすい" },
+    { value: "normal", label: "ノーマル", surface: "均等にならす・基本", desc: "温まり方・葉の耐久は標準" },
+    { value: "firm", label: "デンスパック", surface: "密に詰める・重い吸い心地",
+      desc: "温まりにくい・葉が長持ち" },
   ];
-  let selected = options.find(o => o.value === cs.pack && !o.locked) || options[1];
+  let selected = lightLesson && autoSkill() ? options[0] : options.find(o => o.value === cs.pack) || options[1];
   // 選択肢の副文と下の注記は、スマホでは画面に出さず「?」で読む（#2862・ミニゲーム共通のUI方針）。PCは画面にも残す。
   benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [
     el("ul", options.map(o => el("li", [el("b", { text: o.label }), el("span", { text: o.surface })]))),
     el("p", { text: "葉の量はそのまま。詰め方を見比べよう" }),
+    growthSkill(state, "K18") ? el("p", { text: "デンスパックは中まで熱が届くのに時間がかかる。蒸らしを少し長く取ろう" }) : null,
   ]));
   const vessel = el("div.pack-vessel", { role: "img", dataset: { test: "pack-vessel" } });
+  const drawGauge = benchRoot(cs)?.querySelector(".draw-feel-gauge");
   const caption = el("div.pack-caption", { "aria-live": "polite" });
+  const lesson = lightLesson ? el("p.pack-lesson-coach", { role: "status" }) : null;
   const confirm = el("button.btn.primary.pack-confirm", { dataset: { test: "pack-confirm" } }, [
     el("span.btn-label", { text: "この詰め方で決める" }),
   ]);
@@ -689,14 +695,20 @@ export async function stepPack(cs) {
     temperatureHint,
   ]);
   const choices = options.map(option => el("button.pack-choice", {
-    type: "button", disabled: !!option.locked, dataset: { test: `opt-${option.value}` },
-    onclick: () => { if (option.locked) return; selected = option; SE.select(); draw(); },
-  }, [illustrated ? packingMark(option.value, option.locked) : null, el("b", { text: option.label }), el("small", { text: option.surface })]));
+    type: "button", dataset: { test: `opt-${option.value}`, recommended: String(lightLesson && option.value === "fluffy") },
+    onclick: () => { selected = option; SE.select(); draw(); },
+  }, [illustrated ? packingMark(option.value) : null, el("b", { text: option.label }), el("small", { text: option.surface })]));
   function draw() {
+    if (lesson) {
+      confirm.disabled = selected.value !== "fluffy";
+      lesson.textContent = confirm.disabled ? "軽めの注文だ。葉に隙間を残す「ふんわり」を選べ"
+        : "それだ。ふんわりなら空気が通りやすい";
+    }
     vessel.dataset.pack = selected.value;
     vessel.setAttribute("aria-label", `${DB.equipById[cs.equip.bowl]?.name || "ハガル"}：${selected.label}。${selected.surface}`);
     vessel.replaceChildren(packingBowlPreview(cs, selected.value));
     const effect = renewalCraft(cs) ? configEffectLabel("pack", selected.value) : ""; // 完成品への効果の札はリニューアルだけ（CRN16）
+    updateDrawGauge(drawGauge, drawResistance(cs), drawResistance({ ...cs, pack: selected.value }));
     caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: selected.desc }),
       effect && el("small.pack-effect", { text: `完成品：${effect}`, dataset: { test: "pack-effect" } })].filter(Boolean));
     choices.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === selected)));
@@ -715,7 +727,7 @@ export async function stepPack(cs) {
     el("p.pack-aroma", { dataset: { test: "mix-confirmed-taste" }, text: tasteDisrupted(cs) ? chapterTwoTasteNote.detail : mixTaste(cs.mix).detail }),
     vessel, caption,
     el("div.pack-choices", { role: "group", "aria-label": "詰め方を見比べる" }, choices),
-    el("div.pack-footer", [el("small", { text: "葉の量はそのまま。詰め方を見比べよう" }), confirm]),
+    el("div.pack-footer", [lesson || el("small", { text: "葉の量はそのまま。詰め方を見比べよう" }), confirm]),
     temperaturePreview,
   ]));
   draw();
@@ -723,6 +735,7 @@ export async function stepPack(cs) {
     confirm.addEventListener("click", () => {
       confirm.disabled = true;
       choices.forEach(button => { button.disabled = true; });
+      updateDrawGauge(drawGauge, drawResistance({ ...cs, pack: selected.value }));
       resolve(selected.value);
     }, { once: true });
     if (autoSkill()) setTimeout(() => confirm.click(), 40);

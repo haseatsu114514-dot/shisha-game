@@ -11,6 +11,7 @@ import { initSideArea } from "../core/side-area.js";
 import { unlockAudio, SE } from "../core/audio.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
+import { configureFirstBrew } from "../chapters/first-brew.js";
 import { newSession, openBench, stepPanel } from "./session.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "./steps.js";
 import { stepWater } from "./water-view.js";
@@ -27,7 +28,7 @@ import { initCraftStage } from "./stage-layout.js";
 import { craftRankProgress } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 
-const STEPS = ["pack", "holes", "heat", "water", "steam", "pull", "care", "full"];
+const STEPS = ["pack", "holes", "heat", "water", "water-setup", "steam", "pull", "care", "full"];
 // 1工程だけ遊ぶときに、前の工程の結果として置く値（session.js の drill() と同じ前提）
 const AFTER_HEAT = { place: "triangle", heat: { score: 80, heatPower: 60, heatStability: 60, burnRisk: 30, aromaRetention: 60, startup: 60, picks: ["just", "just", "pre"], just: 2 } };
 const AFTER_HOLES = { holes: { score: 85, total: 24, outer: 12, middle: 12, evenness: .85, outerEven: .85, precision: .85, completion: 1, minimumComplete: true } };
@@ -95,10 +96,12 @@ export async function boot() {
   state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
   const cs = step === "care" ? newCarePracticeSession() : newSession(mode);
-  if (step === "steam") {
+  const firstOrder = mode === "tutorial" && query.get("order") === "first";
+  if (firstOrder) configureFirstBrew(Object.assign(cs, { onboarding: true }));
+  if (step === "steam" || step === "water-setup") {
     const chapter = Number(query.get("chapter"));
     if (Number.isInteger(chapter) && chapter >= 1 && chapter <= 5) cs.chapter = chapter;
-    if (query.get("attack") === "1") state.flags[ATTACK_UNLOCK] = true;
+    if (step === "steam" && query.get("attack") === "1") state.flags[ATTACK_UNLOCK] = true;
   }
   cs.craftVersion = previewVersion();
   if (mode === "tournament" && cs.craftVersion === "sakurai") cs.voteStyle = "sakurai";
@@ -126,12 +129,23 @@ export async function boot() {
   const steps = step === "full" ? CRAFT_STEPS : step === "care" ? CRAFT_STEPS.filter(([id]) => id.startsWith("care"))
     : step === "steam" || step === "pull" ? CRAFT_STEPS.filter(([id]) => ["steam", "pull"].includes(id)) : [];
   // Only this preview supplies a simulated extra asset. The game never adds a delay.
-  const entryStep = step === "full" ? "setup" : step;
+  const entryStep = step === "full" && !firstOrder ? "setup" : step === "full" || step === "water-setup" ? "water" : step;
   await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
+  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes", "heat", "steam"].includes(step)
+    ? await import("../looks/vertical.js") : null;
+  if (vertical) {
+    document.documentElement.dataset.look = "vertical";
+    await vertical.setActive(true);
+  }
   async function play() {
     activeStep(step);
+    if (step === "water-setup") {
+      await stepWater(cs);
+      endCard(`吸い感　${cs.waterResult.drawFeel}`, [["もう一度", location.search]]);
+      return;
+    }
     if (step === "water") {
       // 試作：本編の工程列（#743）には入れず、試遊だけで遊ぶ。何本でも続けられる。
       const panel = stepPanel("setup", "水入れ", "長押しで注ぐ。入れすぎたら長押しでボトルを傾けてこぼす。揺れが収まってから、金の目安線に水面を合わせて「決める」", { brief: "目安線ぴったりに水を入れる" });
@@ -159,7 +173,8 @@ export async function boot() {
       return;
     }
     if (step === "full") {
-      await stepSetup(cs); await stepWater(cs); await stepMix(cs); await stepPack(cs);
+      if (!firstOrder) await stepSetup(cs);
+      await stepWater(cs); await stepMix(cs); await stepPack(cs);
       await runHoles(cs); await stepPlace(cs); await runHeat(cs); await stepSteamTime(cs); await runSteamDodge(cs);
       await runPull(cs);
       for (const round of [1, 2]) { if (cs.failed) break; await runCare(cs, { round }); }
@@ -173,7 +188,7 @@ export async function boot() {
     await runHoles(cs);
     endCard("一枚、できあがり。", [["もう一度、穴あけをする", "craft-preview.html?step=holes"], ["詰め方を見比べる", "craft-preview.html"]]);
   }
-  play().then(() => { globalThis.__craftPreview.done = true; }, error => {
+  play().finally(() => vertical?.setActive(false)).then(() => { globalThis.__craftPreview.done = true; }, error => {
     const loading = document.getElementById("craft-preview-loading");
     loading.textContent = "試遊を続けられませんでした。ページを再読み込みしてください。";
     loading.hidden = false; console.error(error);

@@ -2,6 +2,7 @@
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
+import { mixBowlPreview } from "../../../craft/art.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
 import { heatPreference, makerOfFlavor, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
@@ -43,7 +44,8 @@ export const mixView = {
   create({ relay, hold }) {
     const layers = ["empty", "partial-brown", "partial", "normal-brown", "normal"].map(s => image("vtc-scale-bowl", "ui-bowl-" + s));
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
-    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), ...layers, grams]);
+    const vessel = el("div.vtc-scale-vessel", { hidden: true });
+    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), ...layers, vessel, grams]);
     const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" }), genres = el("div.vtc-genres");
     // 横送りはブラウザーのスクロールに任せる。指をずらした操作のクリックは計量に渡さない。
     let pointer = null, moved = false;
@@ -69,7 +71,7 @@ export const mixView = {
     const ok = el("button.vtc-mix-ok", { type: "button", text: "決定", disabled: true, dataset: { test: "vt-mix-ok" } });
     const tools = el("div.vtc-mix-tools", { hidden: true });
     const ctrl = el("div.vtc-mix-controls", [shelfHead, shelf, el("div.vtc-mix-footer", [tools, selected, ok])]);
-    let panel, selection, rows = [], chosen, sort;
+    let panel, selection, rows = [], chosen, sort, shownVessel;
     const extras = [], holds = [];
     const layerOpacity = [];
     const available = source => source?.isConnected && !source.disabled && !source.closest("[inert]");
@@ -228,8 +230,22 @@ export const mixView = {
         }
         const lcd = live.querySelector(".lcd").textContent;
         const [total, cap] = lcd.split("/").map(parseFloat);
+        const cs = sessionAtBench(bench);
+        const id = cs?.equip?.bowl;
+        const family = DB.equipById[id]?.family;
+        const sharedProfile = Boolean(family);
+        vessel.hidden = !sharedProfile;
+        const vesselKey = sharedProfile ? `${id}:${family === "silicone" || total > 0}` : "";
+        if (vesselKey !== shownVessel) {
+          shownVessel = vesselKey;
+          for (const layer of layers) layer.hidden = sharedProfile;
+          if (family === "silicone") {
+            vessel.replaceChildren(mixBowlPreview(cs, 0, 145), mixBowlPreview(cs, 1, 145));
+          } else if (sharedProfile) vessel.replaceChildren(mixBowlPreview(cs, total, 145));
+        }
         const fill = total / cap, redRatio = total ? red / total : 0;
         const alpha = v => Math.max(0, Math.min(1, v));
+        if (family === "silicone") vessel.lastElementChild.style.opacity = alpha(fill / .65);
         const partial = alpha(fill / .26), full = alpha((fill - .5) / .5);
         [1, partial, partial * redRatio, full, full * redRatio].forEach((a, i) => {
           const opacity = a.toFixed(2);

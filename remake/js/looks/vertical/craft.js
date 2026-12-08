@@ -18,6 +18,7 @@ import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
+import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
 import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
@@ -69,6 +70,7 @@ const INTRO_SPARKS = [[12, 1.6, 0.52, -0.9], [26, 1.1, 0.62, 0.5], [39, 1.8, 0.5
 const STEP_ICONS = {
   water: '<path d="M12 3.5C10 7 6.5 10.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-4.1-3.5-7.5-5.5-11Z"/><path d="M9 15a3 3 0 0 0 2 2.5"/>',
   pack: '<path d="M5 8h14l-1.5 5.5a4 4 0 0 1-3.9 3h-3.2a4 4 0 0 1-3.9-3zM9 20h6M12 16.5V20"/>',
+  holes: '<circle cx="12" cy="12" r="8"/><circle class="f" cx="9" cy="10" r="1"/><circle class="f" cx="15" cy="10" r="1"/><circle class="f" cx="12" cy="15" r="1"/>',
   heat: '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>',
   steam: '<path d="M7 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M12 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M17 20c-2-2.5 2-4.5 0-7s2-4.5 0-7"/>',
   pull: '<path d="M3 9.5h10a3 3 0 1 0-3-3M3 14.5h14a3 3 0 1 1-3 3"/>',
@@ -167,6 +169,7 @@ export function createCraftScene(frame) {
     rankBox, rankMeter,
   ]);
   const thermo = createThermo(craftIcon);
+  const drawGauge = createDrawGauge();
   const sayText = el("span.vtc-say-text");
   const coach = el("button.vtc-coach", { type: "button", "aria-label": "スミさんの一言", dataset: { test: "vt-craft-coach" } }, [
     el("img", { src: SUMI_FACE, alt: "", draggable: "false" }), el("span.vtc-say", [sayText]),
@@ -180,7 +183,7 @@ export function createCraftScene(frame) {
   const spotlight = createSpotlight({
     face: SUMI_FACE,
     pick: (target) => typeof target === "function" ? (view ? target(view) : null)
-      : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : view?.spots?.[target],
+      : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : target === "draw" ? drawGauge : view?.spots?.[target],
     onClose: () => {
       const live = liveGuide();
       const button = live?.querySelector('[data-test="bench-guide-close"]');
@@ -190,9 +193,13 @@ export function createCraftScene(frame) {
   });
   // 工程の結果の札（本編の .result-card）: 下の段の代わりに出し、「確認して次の工程へ」は本編のボタンへ中継する
   const resultMark = el("b.vtc-result-mark"), resultTitle = el("b.vtc-result-title"), resultLines = el("div.vtc-result-lines");
+  const resultIcon = el("span.vtc-result-icon", { hidden: true });
+  const resultScore = el("strong.vtc-result-score-value");
+  const scoreBadge = el("span.vtc-result-score", { hidden: true }, [resultScore, el("small", { text: " / 100" })]);
+  const resultStats = el("dl.vtc-result-stats", { hidden: true });
   const resultNext = el("button.vtc-result-next", { type: "button", dataset: { test: "vt-craft-result-next" } });
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
-    el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle]), resultLines, resultNext]),
+    el("div.vtc-result-card", [el("div.vtc-result-head", [resultIcon, resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
   ]);
   // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
@@ -214,7 +221,7 @@ export function createCraftScene(frame) {
     ]),
   ]);
   let introTimer = 0;
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, count, body, comments, result, spotlight.root, intro]);
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion, countMotion;
@@ -356,8 +363,10 @@ export function createCraftScene(frame) {
       if (!result.hidden) { result.hidden = true; shownResult = null; delete root.dataset.result; }
       return;
     }
+    const report = card.querySelector(".rc-report");
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
-    const lines = summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
+    const lines = report ? [report.dataset.note].filter(Boolean)
+      : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
       if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
@@ -366,12 +375,30 @@ export function createCraftScene(frame) {
     const title = textOf(card.querySelector(".rc-title")), evaluation = textOf(mark), next = textOf(button), disabled = button.disabled;
     setFlag(result, "hidden", false);
     setData(root, "result", "on");
-    if (shownResult && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
+    if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
-    shownResult = { title, evaluation, next, disabled, lines };
+    shownResult = { card, title, evaluation, next, disabled, lines };
+    const scored = !!report;
+    if (scored) {
+      result.dataset.report = panel.dataset.step;
+      resultIcon.innerHTML = craftIcon(STEP_ICONS[panel.dataset.step]);
+      resultScore.textContent = report.dataset.score;
+      resultStats.replaceChildren(...Array.from(report.children, row => {
+        const note = textOf(row.querySelector("small"));
+        return el("div", [
+          el("dt", { text: textOf(row.querySelector("dt")) }),
+          el("dd", { text: textOf(row.querySelector("dd")) }),
+          note ? el("small", { text: note }) : null,
+        ]);
+      }));
+    } else {
+      delete result.dataset.report;
+      resultStats.replaceChildren();
+    }
+    resultIcon.hidden = scoreBadge.hidden = resultStats.hidden = !scored;
     resultTitle.textContent = title;
     resultMark.textContent = evaluation;
-    resultMark.hidden = !mark;
+    resultMark.hidden = scored || !mark;
     resultMark.dataset.tone = ["bright", "warm", "quiet"].find((tone) => mark?.classList.contains(tone)) || "";
     if (mark) resultMark.setAttribute("aria-label", mark.getAttribute("aria-label") || ""); else resultMark.removeAttribute("aria-label");
     resultLines.replaceChildren(...lines.map((text) => el("p", { text })));
@@ -453,6 +480,13 @@ export function createCraftScene(frame) {
     const say = view.coach(bench);
     if (say !== coachText) { coachText = say; sayText.textContent = say; }
     thermo.sync(view.thermo?.(bench) || null);
+    const source = bench.querySelector(".draw-feel-gauge");
+    const hideDraw = !source || source.hidden;
+    if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
+    if (!hideDraw) {
+      const { current, forecast } = source.dataset;
+      updateDrawGauge(drawGauge, current ? Number(current) : null, forecast ? Number(forecast) : null);
+    }
     syncCount();
     syncResult();
     syncGuide();
