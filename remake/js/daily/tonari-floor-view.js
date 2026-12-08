@@ -12,6 +12,7 @@ import { showScreen, clearScreen, retire, toast } from "../core/ui.js";
 import { SE, playBgm, preloadBgm, requestedBgm } from "../core/audio.js";
 import { state as gameState } from "../core/state.js";
 import { displayName, faceIconUrl } from "../core/data.js";
+import { namedGuestAlias } from "./floor-guest-draw.js";
 import { buildVersioned } from "../core/asset-version.js";
 import { sideSlot, releaseSideSlot } from "../core/side-area.js";
 import {
@@ -157,8 +158,7 @@ export function runTonariFloor({
   const venuePrice = v.price;
   const venueRanks = v.ranks;
   const tableCount = r.tableCount;
-  const speaker = visitor === "minto" ? "oneesan" : visitor;
-  const visitorName = gameState && (speaker === "oneesan" || speaker === "samechan") ? displayName(speaker, gameState) : null;
+  const visitorName = namedGuestAlias(gameState, visitor) ?? (gameState && visitor === "samechan" ? displayName(visitor, gameState) : null);
   const seenGuests = mount || tutorial ? undefined : readGalleryProgress().floorGuests;
   const openNight = () => createFloorNight({ venue, seed, level, chapter, rainy, daytime: !night, visitor, visitorName, night: kind, dusk, floorPerks, staff, seenGuests });
   if (!mount && instantFloor()) {

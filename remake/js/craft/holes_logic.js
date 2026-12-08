@@ -61,7 +61,8 @@ export const referenceDegrees = (offset, halfArc) => Math.abs(offset) / DEG * (N
  * 押し加減（#2937 案5、#3026）。押していた秒数で刺し加減が決まる。浅い穴も低評価で成立する。
  * 上限側だけ slow 倍で伸ばす。large に達したら離さなくても刺し抜ける。
  */
-export const PRESS = Object.freeze({ shallow: 0.12, small: 0.5, large: 0.85 });
+// #5050: 最大径はそのまま、到達・自動確定を約半分へ。浅い／標準／少し大きいの押し分けは残す。
+export const PRESS = Object.freeze({ shallow: 0.12, small: 0.275, large: 0.425 });
 export const HOLE_SIZES = Object.freeze({ shallow: 0.2, small: 1, wide: 1.35, large: 1.7 });
 export const pressLimit = (slow = 1) => PRESS.large * slow;
 export function pressDepth(seconds, slow = 1) {

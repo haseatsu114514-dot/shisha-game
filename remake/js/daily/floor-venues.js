@@ -8,7 +8,7 @@ import {
   PRICE, HAND_SIZE, GUESTS, VISITORS, NIGHTS, RANKS, SERVE_LINES, SEND_LINES,
 } from "./tonari-floor-data.js";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, VISITOR_CHATS } from "./floor-chats.js";
-import { namedGuestWeight, weightedGuest } from "./floor-guest-draw.js";
+import { drawNamedGuest } from "./floor-guest-draw.js";
 
 export const FLOOR_RANK_ORDER = Object.freeze(["C", "B", "A", "S"]);
 
@@ -121,7 +121,7 @@ export const MUKAI_NIGHTS = Object.freeze({
 });
 
 // mukai のレア来店（第3章・第5章）。大会・審査に触れない言葉だけを使う。
-// エミルは東京滞在中の一度きりの出会いのため出さず、ましろ・ムカイさんは店の人間なので来店客には入れない。
+// エミルは東京滞在中の一度きりの出会いのため出さず、ムカイさんは店主なので来店客にしない。
 export const MUKAI_VISITORS = Object.freeze(Object.fromEntries([
   visitor("ayatori", "綾取", [3, 5], "normal", "keen", 1,
     { wish: "deep", label: "アールグレイ", has: ["absal_earlgrey"], quote: "やあ、はじめくん。アールグレイの一台、お願いできる？" },
@@ -223,7 +223,7 @@ export const DUBAI_NIGHTS = Object.freeze({
     ["majlis", "vip", "pair_tour", "local_regular", "souq_shopper", "majlis", "vip", "local_regular", "pair_tour", "majlis", "vip", "local_regular", "business", "pair_tour", "vip"]),
 });
 
-// ドバイのレア来店。太陽は審査員であることを匂わせず、シェイクは第4章の正体秘匿を守り chapters: [5] のみ。
+// ドバイのレア来店。太陽・王煙楼・シェイクは第4章の大会・正体秘匿を守り、第5章から。
 export const DUBAI_VISITORS = Object.freeze(Object.fromEntries([
   visitor("naru", "なる", [4], "normal", "keen", 1,
     { wish: "sweet", label: "バニラ", has: ["vanilla"], quote: "おい、はじめ。こっちでもバニラの一台、頼めるか" },
@@ -249,7 +249,7 @@ export const DUBAI_VISITORS = Object.freeze(Object.fromEntries([
       miss: "あれ？ 私、別のことをお願いしたはずだよ", check: "ハジメ、お会計お願いね", skip: "ううん、大丈夫。今日はここまでにするね",
       bye: "楽しかった！ また砂丘の方にも遊びに来てね", byeLow: "ごちそうさま、ハジメ。お疲れさま", mad: "すごく忙しそうだね。また今度ゆっくり来るよ",
     }),
-  visitor("da_silva", "太陽", [4, 5], "normal", "keen", 2,
+  visitor("da_silva", "太陽", [5], "normal", "keen", 2,
     { wish: "fruit", label: "パッションフルーツ", has: ["passion_fruit"], quote: "オラ、ハジメ！ パッションフルーツで明るくいこうぜ！" },
     { wish: "fruit", label: "マンゴー・パイン", has: ["mango", "pineapple"], quote: "まだまだこれからだ！ 次はマンゴーかパインを頼むぜ" }, {
       best: "ハハッ、最高だ！ 南国の風が吹き抜けるみたいだな！", good: "いい果実だ！ 次はパッションフルーツでも頼むぜ！", off: "おっと、もう少し陽気な果物が欲しかったな",
@@ -261,7 +261,7 @@ export const DUBAI_VISITORS = Object.freeze(Object.fromEntries([
       miss: "ハハッ、そっちじゃないぜ、相棒", check: "よし、会計を頼むぜ！", skip: "いいさ、続きはまたFESTAでな！",
       bye: "最高の一杯だったぜ！ また遊びに来るからな！", byeLow: "サンキューな、はじめ。また会おうぜ", mad: "おお、大盛況だな！ また空いてる時に来るぜ！",
     }),
-  visitor("master_hookah", "王煙楼", [4, 5], "long", "keen", 2,
+  visitor("master_hookah", "王煙楼", [5], "long", "keen", 2,
     { wish: "deep", label: "ジャスミン", has: ["jasmine"], quote: "…君が立つのか。ジャスミンを一台、頼もう" },
     { wish: "deep", label: "お茶の葉", has: ["black_tea", "absal_earlgrey"], quote: "もう一服いただく。次はお茶の葉が香る一台を" }, {
       best: "…うむ。花の息が澄んでいて、雑味がない", good: "静かな一台だ。次はジャスミンも味わいたいものだな", off: "…今の客が求めた香りを、もう一度確かめなさい",
@@ -327,6 +327,14 @@ export const COMPANION_VISITORS = Object.freeze(Object.fromEntries([
       bye: "いい接客だったよ。仕事が終わったら教えてね", byeLow: "お疲れさま。無理は禁物よ", mad: "ずいぶん混んでるね。またあとにする",
     }),
 ].map((v) => [v.id, v])));
+
+const mashiroOffDuty = COMPANION_VISITORS.mashiro;
+const MASHIRO_MUKAI_VISITOR = freezeObj({
+  ...mashiroOffDuty,
+  chapters: Object.freeze([5]),
+  order: freezeObj({ ...mashiroOffDuty.order, quote: "…今日はお休みだから、僕も一台お願いしていい？ ブラックティーで" }),
+  lines: freezeObj({ ...mashiroOffDuty.lines, skip: "…うん、今日はここまで。今度また来るね" }),
+});
 
 export const DUBAI_RANKS = Object.freeze([
   Object.freeze({ id: "S", stamp: "大入り", min: 90, line: "見事だ。言葉の壁を越えて、すべての卓を満足させたな" }),
@@ -428,7 +436,8 @@ export const FLOOR_VENUES = Object.freeze({
       late: freezeObj(["rush", "keen_day", "usual", "full"]),
       lateAt: 4,
     }),
-    visitors: MUKAI_VISITORS,
+    // ましろは自分の店にも、勤務ではなく休日の客として来る（#4992）。
+    visitors: freezeObj({ ...MUKAI_VISITORS, mashiro: MASHIRO_MUKAI_VISITOR }),
     companionVisitors: null,
     ranks: MUKAI_RANKS,
     serveLines: SERVE_LINES,
@@ -491,7 +500,10 @@ export const FLOOR_VENUES = Object.freeze({
       lateAt: 4,
     }),
     visitors: DUBAI_VISITORS,
-    companionVisitors: freezeObj({ ...VISITORS, ...COMPANION_VISITORS }),
+    companionVisitors: freezeObj({
+      ...Object.fromEntries(["tsumugi", "minto", "ageha", "samechan"].map(id => [id, freezeObj({ ...VISITORS[id], chapters: Object.freeze([4]) })])),
+      ...COMPANION_VISITORS,
+    }),
     ranks: DUBAI_RANKS,
     serveLines: SERVE_LINES,
     sendLines: SEND_LINES,
@@ -590,32 +602,8 @@ export function recordFloorVenueProgress(state, venueOrId, result) {
   return next;
 }
 
-/**
- * 店舗ごとのレア来店を抽選する（5回に1回＋心得の盤 floorRare）。
- * はじめての営業には来ない。面識・好感度1以上（requireAffinity: false の人物は面識のみ）・章の条件を守る。
- * ドバイでは extraVisitorIds（同行中の恋人）も来店候補に加える。
- */
-export function floorVenueVisitor(owner, venueOrId, seed, nights, bonus = 0, { affinityLevel = () => 0, extraVisitorIds = [], seenGuests } = {}) {
-  if (nights < 1 || !owner) return null;
+/** 店舗ごとの名あり客を抽選する。本編の解禁はトナリと共通。 */
+export function floorVenueVisitor(owner, venueOrId, seed, nights, bonus = 0, options = {}) {
   const v = floorVenue(venueOrId);
-  const seen = new Set();
-  const able = [];
-  for (const who of Object.values(v.visitors || {})) {
-    if (!who.chapters.includes(owner.chapter)) continue;
-    const met = who.id === "yoru" ? !!(owner.met?.yoru || owner.flags?._club_yoru_first_done) : !!owner.met?.[who.id];
-    if (!met) continue;
-    if (who.requireAffinity !== false && affinityLevel(who.id) < 1) continue;
-    seen.add(who.id);
-    able.push(who.id);
-  }
-  for (const id of extraVisitorIds || []) {
-    if (!id || seen.has(id)) continue;
-    const who = v.companionVisitors?.[id];
-    if (!who) continue;
-    seen.add(id);
-    able.push(id);
-  }
-  if (!able.length) return null;
-  const roll = ((seed >>> 5) ^ Math.imul((owner.day || 0) + 1, 0x9e3779b1)) >>> 0;
-  return roll % 100 < 20 + bonus ? weightedGuest(able, (roll >>> 8) / 16777216, id => namedGuestWeight(id, seenGuests)) : null;
+  return drawNamedGuest(owner, seed, nights, v.visitors, bonus, { ...options, companionVisitors: v.companionVisitors });
 }

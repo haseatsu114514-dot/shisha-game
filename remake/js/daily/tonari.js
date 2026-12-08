@@ -6,7 +6,7 @@ import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
 import { on } from "../core/bus.js";
 import { grantAward } from "../core/awards.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
-import { namedGuestWeight, weightedGuest } from "./floor-guest-draw.js";
+import { drawNamedGuest } from "./floor-guest-draw.js";
 import { staffFlavors, staffStock } from "../core/flavor-mastery.js";
 // tonari（バイト先）: 客として一服／シフトに入る（昼から夜まで店番＝フロア営業→シフト後にスミさん）。
 // シーシャ作りの練習は店の練習イベントで行う（#783）。chooseDrill は第1章の準備イベントで使う。
@@ -482,18 +482,6 @@ function floorProgress(s = state) {
     top: Number.isInteger(saved?.top) && saved.top > 0 ? saved.top : 0, // 売上の最高（超えると、精算に「自己ベスト」が出る）
   };
 }
-/**
- * フロアにたまに遊びに来る、本編の人物（5回に1回ほど）。顔見知りで、好感度1以上、その章に来られる人だけ。
- * 面識だけ・好感度だけでは来ない（交流の時系列ルール）。はじめての営業には来ない。来ても好感度は動かさない。
- */
-function floorVisitor(owner, seed, nights, visitors, bonus) {
-  if (nights < 1 || !visitors) return null;
-  const able = Object.values(visitors).filter((v) => v.chapters.includes(owner.chapter) && owner.met?.[v.id] && affinityLevel(v.id) >= 1);
-  const roll = ((seed >>> 5) ^ Math.imul((owner.day || 0) + 1, 0x9e3779b1)) >>> 0;
-  if (!able.length || roll % 100 >= 20 + bonus) return null;
-  const { floorGuests } = readGalleryProgress();
-  return weightedGuest(able, (roll >>> 8) / 16777216, ({ id }) => namedGuestWeight(id, floorGuests)).id;
-}
 const loadFloorView = () => import("./tonari-floor-view.js");
 /** チュートリアル（スミさんが横について一通りやらせる・TFL64）。飛ばしても済んだことにする。中断・LOAD は false。 */
 async function floorTutorial(owner, signal) {
@@ -520,7 +508,9 @@ async function serveFloor(owner, signal, getAllowances) {
   }
   if (!current()) return null;
   const floorPerks = growthFloorPerks(owner);
-  const visitor = floorVisitor(owner, seed, progress.nights, view.FLOOR_VISITORS, floorPerks?.floorRare || 0);
+  const visitor = drawNamedGuest(owner, seed, progress.nights, view.FLOOR_VISITORS, floorPerks?.floorRare || 0, {
+    affinityLevel, seenGuests: readGalleryProgress().floorGuests,
+  });
   // 第5章は、つむぎがスタッフとして店にいる日（出張の日は除く）。雑談の一部がつむぎの話になる（TFL69）
   const staff = owner.chapter >= 5 && tsumugiAtTonari(owner) ? "tsumugi" : null;
   let result;
@@ -544,3 +534,4 @@ async function serveFloor(owner, signal, getAllowances) {
     top: Math.max(progress.top, Number.isInteger(result.sales) ? result.sales : 0) };
   return current() ? result : null;
 }
+

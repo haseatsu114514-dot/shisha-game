@@ -1234,8 +1234,9 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 }
 .beat.show { opacity: 1; transform: none; }
 /* ---- コールドオープン（はじめからの最初の場面。COP01〜COP06）: 背景レイヤーに置く＝会話の文字より奥。
-   第5章の前、暗い部屋で博士が大会の決勝の録画を機械に覚えさせる（どの大会かは言わない）。
-   引きのスチル（.co-still。仮置き）→ モニターへ寄る（zoom）→ 録画の中でトング → 止まった所で巻き戻し → もう一度トング → 吸い出しの横顔 → 後ろ姿と爆煙。
+   第5章の前、暗い部屋で博士がある大会の録画を見ている（どの大会かは言わない。スチルは拡大しない）。
+   引きのスチル（.co-still。仮置き）→ スチルは拡大せず、次の行でモニターの録画へ切る → 録画の中でトング → 止まった所で巻き戻し → もう一度トング → 吸い出しの横顔 → 後ろ姿と爆煙。
+   録画の中は、リードしている一人にスポットが当たる（#5005）。
    目元・会場の全景・客・葉の中身は映さない。場面は data-shot（scenes/coldopen.js）。
    絵が届いていない時（data-art に名前が無い時）は、作業台の手の絵と煙で代わりに見せる。
    縦画面は複製に data-shot だけが写るので、時刻の表示も CSS で出し分ける */
@@ -1275,7 +1276,7 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open[data-shot="pause"] .co-state::before { content: "❚❚"; }
 .cold-open[data-shot="rewind"] .co-state::before { content: "◀◀ REW"; }
 .co-time::after { content: "01:46:58"; }
-.cold-open:is([data-shot="zoom"], [data-shot="play"]) .co-time::after { content: "00:00:04"; }
+.cold-open[data-shot="play"] .co-time::after { content: "00:00:04"; }
 .cold-open[data-shot="cheer"] .co-time::after { content: "01:47:30"; }
 .cold-open[data-shot="reach"] .co-time::after { content: "01:47:33"; }
 .cold-open:is([data-shot="stop"], [data-shot="pause"]) .co-time::after { content: "01:47:34"; }
@@ -1288,22 +1289,24 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open[data-shot="silent"] .co-time::after { content: "01:52:07"; }
 /* 引き → 寄り。スチルが無い時は、暗い部屋に消えかけのモニターの光だけ */
 .cold-open[data-art~="still"][data-shot="room"] .co-still { opacity: 1; }
-.cold-open[data-art~="still"]:is([data-shot="room"], [data-shot="zoom"]) .co-monitor { opacity: 0; }
-/* スチルは「決勝の録画だ」の行まで残し、寄りの動きだけ付ける（2026-12-07 オーナー指示） */
-.cold-open[data-art~="still"][data-shot="zoom"] .co-still { opacity: 1; transform: scale(1.5); filter: blur(2px); }
+.cold-open[data-art~="still"][data-shot="room"] .co-monitor { opacity: 0; }
+/* スチル自体は拡大しない。録画に入った行からモニターを出し、リードしている一人へスポットを当てる（#5005） */
+.cold-open:not([data-shot="room"], [data-shot="off"]) .co-light {
+  background: radial-gradient(ellipse 34% 72% at 54% 48%, #fff6d8aa, #e8c48a33 42%, transparent 70%), linear-gradient(180deg, #120e1488, transparent 55%);
+}
 .cold-open[data-shot="room"] .co-room { opacity: .6; }
 .cold-open[data-shot="room"] .co-monitor { background: radial-gradient(ellipse 70% 60% at 50% 45%, #1d2a3a, #06080c 80%); }
 .cold-open:is([data-shot="room"], [data-shot="off"]) .co-monitor { box-shadow: 0 0 0 1px #ffffff0c, 0 0 0 9px #0b0c10, 0 0 0 10px #ffffff07, 0 0 40px 4px #6d87aa0c; }
 /* 録画が流れている間（room と off は消えたモニター） */
 .cold-open:not([data-shot="room"], [data-shot="off"]) .co-room,
 .cold-open:not([data-shot="room"], [data-shot="off"]) .co-feed,
-.cold-open:not([data-shot="room"], [data-shot="zoom"], [data-shot="off"]) .co-hud { opacity: 1; }
+.cold-open:not([data-shot="room"], [data-shot="off"]) .co-hud { opacity: 1; }
 /* カット1: トングを持つ手（カメラが追うのは一台の手元だけ） */
 /* トングのカットは手が動く所だけ（2026-12-07 オーナー指示: 映るのが長い） */
 .cold-open:is([data-shot="hand"], [data-shot="reach"], [data-shot="replay"]) .co-cut-tongs { opacity: 1; }
-.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="replay"], [data-shot="loud"]) .co-hand-close,
+.cold-open:not([data-art~="tongs"]):is([data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="replay"], [data-shot="loud"]) .co-hand-close,
 .cold-open:not([data-art~="face"])[data-shot="face"] .co-hand-close { opacity: 1; }
-.cold-open:not([data-art~="tongs"]):is([data-shot="zoom"], [data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="replay"], [data-shot="loud"]) .co-ember { opacity: 1; }
+.cold-open:not([data-art~="tongs"]):is([data-shot="play"], [data-shot="hand"], [data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="pause"], [data-shot="rewind"], [data-shot="replay"], [data-shot="loud"]) .co-ember { opacity: 1; }
 /* カット2: 吸い出しの横顔（目元は前髪の陰） */
 .cold-open[data-shot="face"] .co-cut-face { opacity: 1; }
 /* カット3: 後ろ姿と爆煙。代わりの絵では煙を大きくする */
