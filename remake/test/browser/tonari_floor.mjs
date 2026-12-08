@@ -383,8 +383,8 @@ await suite("tonari-floor", async (check) => {
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".tf-spot")].map((n) => [n.dataset.phase === "empty", n.querySelector(".tf-plate").getClientRects().length > 0]).every(([empty, shown]) => empty === shown)), true);
       assert.equal(await spot(1).locator(".tf-plate").isVisible(), false);
       assert.equal(await spot(5).locator(".tf-plate").isVisible(), true);
-      // 卓の札: 用件・客の気分（帯。色と印と名前）・卓番号・残り秒（注文は9秒から）
-      assert.equal(await tagText(1), `注文 ${label1} 1 9`);
+      // 卓の札: 用件・客の気分（帯。色と印と名前）・卓番号・残り秒（第1章の注文は12秒から。序盤はやさしい・#5048）
+      assert.equal(await tagText(1), `注文 ${label1} 1 12`);
       assert.equal(await spot(1).getAttribute("data-tone"), "act");
       assert.equal(await spot(1).getAttribute("data-wish"), g1.order.wish);
       assert.deepEqual(await spot(1).locator(".tf-tag-req .tf-wish").evaluate((n) => [n.dataset.wish, !!n.querySelector("svg")]), [g1.order.wish, true]);
@@ -1224,7 +1224,7 @@ await suite("tonari-floor", async (check) => {
     const spot = page.locator('.tf-spot[data-id="3"]');
     assert.equal(await spot.getAttribute("data-rare"), "true");
     assert.match(await spot.locator(".tf-tag-who img").getAttribute("src"), /face_adam/);
-    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 ダブルアップル 3 9");
+    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 ダブルアップル 3 12");
     await page.locator(t("table-3")).click();
     await page.locator(t("sheet")).waitFor();
     assert.equal(await page.locator(".tf-visit-info > b").innerText(), "アダム");
