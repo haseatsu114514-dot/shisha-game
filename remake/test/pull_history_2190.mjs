@@ -31,7 +31,10 @@ class Node {
     this.style = { setProperty() {} }; this.isConnected = true; this.disabled = false; this.memo = {};
     this.classList = { add: (...names) => names.forEach(n => this.classes.add(n)), remove: (...names) => names.forEach(n => this.classes.delete(n)),
       toggle: (n, yes) => yes ? this.classes.add(n) : this.classes.delete(n) };
-    Object.assign(this, attrs); this.append(...children);
+    Object.assign(this, attrs);
+    // 実物の el は style オブジェクト（CSS 変数含む）を setProperty 経由で適用する。偽要素でも同じ扱いにする。
+    if (attrs.style && typeof attrs.style === "object") { const vars = { ...attrs.style }; this.style = { setProperty: (k, v) => { vars[k] = v; }, ...vars }; }
+    this.append(...children);
   }
   append(...nodes) { this.children.push(...nodes.flat()); }
   replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
@@ -200,27 +203,31 @@ const fresh = steamSeconds => {
   return cs;
 };
 
-// 第3章の焼失経路: 広い穴で熱が逃げる台でも、実際の上げ吸いと炭交換で焦がす。
-// 炭がすべて早取りになった場合と蒸らしの乱数両端を通し、failed を直接書かない。
-for (const variation of [{ offset: -.05, transfer: .92 }, { offset: 0, transfer: 1 }, { offset: .05, transfer: 1.08 }]) {
-  const h = await harness({ auto: "burn" });
-  const cs = Object.assign(fresh(600), {
-    mix: { chocolate: 4, double_apple: 8 },
-    environment: steamEnvironment(false, 42, 5),
-    holes: { total: 24, outer: 12, middle: 12, minimumComplete: true, holeSizes: { wide: 24 } },
-    heat: { heatPower: 30, picks: ["early", "early", "early"] },
-  });
-  cs.steam = { score: 73, hits: 4, temp: conditions.temperatureAfterSteam(cs, 600, variation) };
-  await h.runAuto(cs);
-  for (let round = 1; round <= 2 && !cs.failed; round++) await h.runAuto(cs, round);
-  assert.equal(cs.failed, "burnt", "Burn automation must actually burn the Chapter 3 craft");
-  const failedResult = cs.care || cs.pull;
-  assert.equal(failedResult.failed, "burnt");
-  assert.equal(failedResult.temp, model.BURST_TEMP);
-  assert.equal(failedResult.score, 0);
-  assert.equal(cs.burnt, true);
+// 第3章の焼失経路。広い穴と蒸らしの乱数両端は共通。炭が全部早取りのケースと、
+// 4回被弾した状態で暴走マスを避けて焦げるケースを別々に通す。失敗状態は直接書かない。
+const steamVariations = [{ offset: -.05, transfer: .92 }, { offset: 0, transfer: 1 }, { offset: .05, transfer: 1.08 }];
+for (const { grade, hits } of [{ grade: "early", hits: 0 }, { grade: "just", hits: 4 }]) {
+  for (const variation of steamVariations) {
+    const h = await harness({ auto: "burn" });
+    const cs = Object.assign(fresh(600), {
+      mix: { chocolate: 4, double_apple: 8 },
+      environment: steamEnvironment(false, 42, 5),
+      holes: { total: 24, outer: 12, middle: 12, minimumComplete: true, holeSizes: { wide: 24 } },
+      heat: { heatPower: 50 + HEAT_GRADES[grade].hp, picks: [grade, grade, grade] },
+    });
+    cs.steam = { score: hits ? 73 : 100, hits, temp: conditions.temperatureAfterSteam(cs, 600, variation) };
+    await h.runAuto(cs);
+    for (let round = 1; round <= 2 && !cs.failed; round++) await h.runAuto(cs, round);
+    if (hits) assert.equal(cs.runawayCells.length, hits, "All four runaway cells are active");
+    assert.equal(cs.failed, "burnt", `Burn automation must actually burn the Chapter 3 craft (${grade}/${hits})`);
+    const failedResult = cs.care || cs.pull;
+    assert.equal(failedResult.failed, "burnt");
+    assert.equal(failedResult.temp, model.BURST_TEMP);
+    assert.equal(failedResult.score, 0);
+    assert.equal(cs.burnt, true);
+  }
 }
-console.log("PASS burn automation: real pull/care burns wide-hole Chapter 3 craft at both steam variation boundaries");
+console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four runaway cells");
 
 // #4884: 全章の大会は2回の調整を維持し、各回の吸いは任意。同じ温度・葉・在庫の実計算を通す。
 for (const chapter of [1, 2, 3, 4, 5]) {

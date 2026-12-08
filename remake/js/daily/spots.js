@@ -19,7 +19,7 @@ import { installReel } from "./reel.js";
 import { gainCard, toast } from "../core/ui.js";
 import { cafeIdeaDue, pickCafeIdea, ideaDialogue, markCafeIdea } from "./cafe-ideas.js";
 import { syncMintoKnowledge } from "../core/story-knowledge.js";
-import { meetHiyoriAtTonari, hiyoriShopEncounterDue, hiyoriAtTonari } from "./hiyori.js";
+import { meetHiyoriAtTonari, hiyoriShopEncounterDue, hiyoriAtTonari, hiyoriMintoRestSeatDue } from "./hiyori.js";
 import { tsumugiAtTonari } from "./tsumugi-schedule.js";
 import { trpgSpot, maybeRecruitTrpgMember } from "./trpg.js";
 import { AXE_BAR } from "./axe-bar-data.js";
@@ -794,8 +794,9 @@ export async function visitRival(spot, { expense = false } = {}) {
   if (rivalDeliveryPending(spot.charId, owner)) return deliverToRival(spot);
   refreshPlaceCue(spot.id);
   playBgm("bgm_rival_shop");
-  // 相席予定の日には「一人占め」の昼挨拶を出さない。台詞正本・実遭遇の処理は維持する。
-  const welcome = spot.charId === "minto" && state.slot === 0 && hiyoriShopEncounterDue(spot)
+  // 相席予定の昼は「一人占め」を出さない。奥の席の夜は、隣席が呼ぶ夜の挨拶を出さない
+  // （閉店間際で他の客は帰ったあと。台詞正本・実遭遇の処理は維持する）。
+  const welcome = spot.charId === "minto" && ((state.slot === 0 && hiyoriShopEncounterDue(spot)) || hiyoriMintoRestSeatDue(spot))
     ? null : `venue_${spot.charId}_${state.slot === 0 ? "day" : "night"}`;
   // 初来店（台本の中に記念のチェキがある）と、正体がつながった日の来店では、チェキを頼む選択を出さない。
   // 2ショットの回（その場で撮って渡してくれる）を読んだ来店でも出さない。

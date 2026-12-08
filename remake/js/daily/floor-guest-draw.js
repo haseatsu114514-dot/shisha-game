@@ -1,3 +1,5 @@
+import { hasMetCharacter } from "../core/title-art-unlock.js";
+
 /** 0以上1未満の抽選値を使い、重みに応じて一人を選ぶ。 */
 export function weightedGuest(list, sample, weightFor) {
   const weights = list.map(weightFor);
@@ -12,4 +14,62 @@ const NAMED_GUEST_WEIGHTS = Object.freeze({
 
 export function namedGuestWeight(id, seen) {
   return (NAMED_GUEST_WEIGHTS[id] ?? 11) * (seen && !Object.hasOwn(seen, `named:${id}`) ? 2 : 1);
+}
+
+
+// 本編で名前・素性が明かされる章。既存の店番に専用注文がある人だけを登録する（#4992）。
+// なる・アダム・あげは・神崎・クラウド・綾取・スティーブ・ヴォルクは characters.json の rival_ch*。
+// ヴォルクの第2章の無名の姿は数えない。サメちゃんは開店前の第1章（daily/samechan.js）。
+const NAMED_GUEST_DEBUT = Object.freeze({
+  tsumugi: 1, minto: 1, naru: 1, adam: 1, rio: 1, hiyori: 1, samechan: 1,
+  ageha: 2, kumicho: 2, kuraudo: 2,
+  ayatori: 3, steve: 3, volk: 3, yoru: 3, mashiro: 3,
+  noor: 4, da_silva: 4, sheikh: 4, master_hookah: 4,
+});
+const NEVER = new Set(["tetsuko", "dr_charcoal", "shisha_9000", "hajime", "sumi", "mukai_master", "sensu"]);
+const TONARI_REGULARS = new Set(["tsumugi", "minto"]);
+const RIVALS = new Set(["naru", "adam", "ageha", "kumicho", "kuraudo", "ayatori", "steve", "volk"]);
+const FROM_CHAPTER_FIVE = new Set(["sheikh", "da_silva", "master_hookah"]);
+
+export function namedGuestChapterAllows(owner, id) {
+  if (!owner || NEVER.has(id) || !Object.hasOwn(NAMED_GUEST_DEBUT, id)) return false;
+  const debut = NAMED_GUEST_DEBUT[id];
+  if (FROM_CHAPTER_FIVE.has(id)) return owner.chapter >= 5;
+  if (TONARI_REGULARS.has(id) || RIVALS.has(id)) return owner.chapter >= debut;
+  return owner.chapter > debut || owner.chapter === debut
+    && (owner.phase === "cleared" || owner.flags?.[`_ch${debut}_cleared`] === true);
+}
+
+/**
+ * 店舗固有の出勤・滞在時期と本編での解禁は別々に調べる。
+ * 同行者は現地にいる既存ルートのみ。好感度判定は二重にしないが、章・除外条件は共通。
+ */
+export function drawNamedGuest(owner, seed, nights, visitors, bonus = 0, {
+  affinityLevel = () => 0, extraVisitorIds = [], companionVisitors, seenGuests,
+} = {}) {
+  if (nights < 1 || !owner) return null;
+  const able = new Set();
+  for (const who of Object.values(visitors || {})) {
+    const id = who.id;
+    if (!who.chapters.includes(owner.chapter) || !namedGuestChapterAllows(owner, id)) continue;
+    const met = hasMetCharacter(owner, id) || id === "yoru" && owner.flags?._club_yoru_first_done;
+    if (!TONARI_REGULARS.has(id) && (!met
+      || who.requireAffinity !== false && affinityLevel(id) < 1)) continue;
+    able.add(id);
+  }
+  for (const id of extraVisitorIds || []) {
+    if (companionVisitors?.[id]?.chapters.includes(owner.chapter) && namedGuestChapterAllows(owner, id)) able.add(id);
+  }
+  if (!able.size) return null;
+  const roll = ((seed >>> 5) ^ Math.imul((owner.day || 0) + 1, 0x9e3779b1)) >>> 0;
+  return roll % 100 < 20 + bonus ? weightedGuest([...able], (roll >>> 8) / 16777216, id => namedGuestWeight(id, seenGuests)) : null;
+}
+
+/**
+ * お姉さんも栞も私服で遊びに来る。来店記録・抽選重みは同じ内部IDを使う。
+ * 素性がつながっただけの旧セーブ（まだ本名を名乗っていない）は「みんと」のまま。
+ */
+export function namedGuestAlias(owner, id) {
+  if (id !== "minto") return null;
+  return owner?.flags?._minto_name_known ? "栞" : owner?.flags?._minto_identity_revealed ? "みんと" : "お姉さん";
 }

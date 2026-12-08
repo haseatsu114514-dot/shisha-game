@@ -227,7 +227,7 @@ PR226の14種の専用イラスト背景と極太ゴシック・斜め帯を `vn
 
 ## 第1章の流れ（実装済み）
 
-1. タイトル → コールドオープン（`ch1_cold_open`・`scenes/coldopen.js`: 暗い部屋の大きなモニターで、正体を伏せた博士が大会の決勝の録画を機械に覚えさせる（台詞では「ある大会」）。引きのスチル→フルHDのモニターへ寄る→録画のトング（止まった所で巻き戻して再生し直す）・吸い出しの横顔・爆煙の後ろ姿の3カットを、台詞の `shot` に合わせて再生・停止・巻き戻し・実況の沈黙・消灯と一緒に切り替え、「あの頃、tonariで。」で暗転。絵は `assets/ui/making/cold_open_*.png`（スチルは仮置きで、同じ名前のファイルを置き換えて `build_manifest.py --making-only` を流すと差し替わる）。COP01〜COP06）→ **第1章の詩**（`poem_ch1`・序詩を兼ねる巻頭ポエム。会話ウインドウでなく専用の縦書きの読ませる画面で、詩の上に横長のコマ絵を出す。全文を一画面で浮かべ、連の区切りは余白で示す。`scenes/chapter-poem.js`・`css/motions/chapter-poem.css`・`data/dialogue/chapter_poems.json`・`brand/chant_poems.md`）→ 章タイトル → `ch1_opening`
+1. タイトル → コールドオープン（`ch1_cold_open`・`scenes/coldopen.js`: 暗い部屋の大きなモニターで、正体を伏せた博士がある大会の録画を見ている（台詞では「ある大会」。決勝・四人対戦とは言わない。リードしている一人にスポットが当たり、調整する手元が拾われる）。引きのスチル→スチルは拡大せずモニターの録画へ切る→録画のトング（止まった所で巻き戻して再生し直す）・吸い出しの横顔・爆煙の後ろ姿の3カットを、台詞の `shot` に合わせて再生・停止・巻き戻し・実況の沈黙・消灯と一緒に切り替え、「あの頃、tonariで。」で暗転。絵は `assets/ui/making/cold_open_*.png`（スチルは仮置きで、同じ名前のファイルを置き換えて `build_manifest.py --making-only` を流すと差し替わる）。COP01〜COP10）→ **第1章の詩**（`poem_ch1`・序詩を兼ねる巻頭ポエム。会話ウインドウでなく専用の縦書きの読ませる画面で、詩の上に横長のコマ絵を出す。全文を一画面で浮かべ、連の区切りは余白で示す。`scenes/chapter-poem.js`・`css/motions/chapter-poem.css`・`data/dialogue/chapter_poems.json`・`brand/chant_poems.md`）→ 章タイトル → `ch1_opening`
 2. スミさんの練習の誘い（任意）: 練習するなら手本つきで一台を通しで作る。どちらの選択でも → `ch1_tutorial_oneesan`
 3. DAY1 の昼はスミさんのおつかい（案内つき・旧版 N18/N19）: Dr.fookah で大会の課題フレーバーのレモンを仕入れる（`remake_day1_errand_shop`・店の経費・買うまで店を出られない・時間は使わない）
    → スミさんから稽古用にレモンを受け取る（`remake_lemon_gift`）→ KEMURIYA を客として偵察（`remake_day1_errand_scout`・行動1回＋交通費。偵察でDAY1は終了）。案内中のマップは行き先の1か所だけが光って選べる

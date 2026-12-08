@@ -14,6 +14,16 @@ import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
+// 心の声は肉球3つから、その日と回数で一つ選ぶ（tetsuko-voice.js）。文末に。は付かない。
+const TREAT_THOUGHT = ["この匂い。待ってた", "遅い。でも、合格だ", "一口でいい。……嘘。全部", "この匂いなら、文句はない", "味見は済んだ。おかわりはなし", "俺の分を、先に出せ", "うまくて、ちょっと怒れない", "うまい。……礼は、喉で鳴らす"];
+const LEAVE_THOUGHT = ["そこまで送る。その先は、自分で帰れ", "送るのは、ここまでだ", "明日も顔を見せろ", "戸の前までが、俺の縄張り", "振り返るな。照れる", "戸の前までが、俺の仕事だ", "……また来い。待ってる、かも", "行ってこい。席は、あけとく"];
+const LAP_THOUGHT = ["あったかい。きみ、しばらく動くな", "降りない。この膝は、俺の", "動くな。今、いいところだ", "重いのは、俺だ。我慢しろ", "この席、気に入った", "この膝、貸切だ", "きみの膝が、いちばんいい", "……このまま、夕方まで"];
+const voiced = (lead, thoughts) => `${lead}.*（(?:${thoughts.join("|")})）`;
+const TREAT_CAPTION = voiced("顔を洗い", TREAT_THOUGHT);
+const LEAVE_CAPTION = voiced("戸の前までついてきた", LEAVE_THOUGHT);
+const LAP_CAPTION = voiced("低く喉を鳴らしている", LAP_THOUGHT);
+const waitCaption = (page, pattern, timeout = 15000) => page.waitForFunction(
+  source => new RegExp(source).test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), pattern, { timeout });
 // 開いた直後の自律行動（おねだり・見つけたしぐさ）が落ち着くのを少し待つ（ごきげんの数え方は変えない）。
 const settle = page => page.waitForTimeout(300);
 
@@ -247,7 +257,7 @@ await suite("tetsuko-feel", async check => {
     // おやつでハートが3つになる。もう一度しぐさを見せてもらうと、撮れる。
     await press(page.locator(dt("tetsuko-treat")));
     await page.waitForFunction(() => Number(document.querySelector('[data-test="tetsuko-joy"]')?.dataset.hearts) >= 3, null, { timeout: 15000 });
-    await page.waitForFunction(() => /顔を洗い.*この匂い。待ってた。/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), null, { timeout: 15000 });
+    await waitCaption(page, TREAT_CAPTION);
     for (let i = 0; i < 3 && (await shot.isDisabled() || await shot.getAttribute("data-shy") === "true"); i += 1) {
       await bed.dispatchEvent("click");
       await page.waitForTimeout(700);
@@ -504,14 +514,14 @@ await suite("tetsuko-feel", async check => {
     assert.equal((await hud(page)).left, 10, "She stays for more turns when the bond is close");
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".tt-status .tt-heart")].map(node => node.dataset.locked)), ["false", "false", "false", "false", "false"]);
     await get("treat").click();
-    await page.waitForFunction(() => /顔を洗い.*この匂い。待ってた。/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), null, { timeout: 15000 });
+    await waitCaption(page, TREAT_CAPTION);
     await get("brush").click();
     await page.waitForFunction(() => Number(document.querySelector('[data-test="tetsuko-joy"]')?.dataset.hearts) >= 3, null, { timeout: 15000 });
     assert.deepEqual(await page.evaluate(() => window.__hearts), [], "Nothing is announced before she goes home");
     // 自分から帰る: 見送ってくれて、帰りの札（ハート3つ → なかよし +7 で肉球5つ）が出てから閉じる。
     await get("time-back").click();
     await page.locator(dt("tetsuko-quit-confirm")).click();
-    await page.waitForFunction(() => /戸の前までついてきた.*そこまで送る。その先は自分で帰ってね。/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent));
+    await waitCaption(page, LEAVE_CAPTION, 30000);
     const card = get("result");
     await card.waitFor();
     assert.equal(await screen.getAttribute("data-ended"), "leave");
@@ -559,7 +569,7 @@ await suite("tetsuko-feel", async check => {
     const get = id => page.locator(dt(`tetsuko-${id}`));
     assert.equal(await screen.getAttribute("data-art-scenes"), "lap_nap lap_sit");
     await get("treat").click();
-    await page.waitForFunction(() => /顔を洗い.*この匂い。待ってた。/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), null, { timeout: 15000 });
+    await waitCaption(page, TREAT_CAPTION);
     await get("brush").click();
     await page.waitForTimeout(800);
     await get("brush").click();
@@ -597,7 +607,7 @@ await suite("tetsuko-feel", async check => {
     assert.match(await page.locator('.tt-toast[data-kind="photo"] .tt-thumb img').getAttribute("src"), /scene_lap_nap\.webp/, "The photo of the lap nap uses the same picture");
     await get("pet").click();
     await page.waitForFunction(() => /scene_lap_sit\.webp/.test(document.querySelector(".tt-lap-art")?.getAttribute("src")));
-    assert.match(await get("caption").textContent(), /膝の上で、低く喉を鳴らしている.*あったかい。きみ、しばらく動かないでね。/);
+    assert.match(await get("caption").textContent(), new RegExp(LAP_CAPTION));
     // ほかの遊びを始めると、膝から降りて、立ち絵に戻る。
     await get("play").click();
     await page.waitForFunction(() => document.querySelector('[data-test="tetsuko-time-screen"]')?.dataset.lap === "");

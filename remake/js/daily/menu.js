@@ -39,6 +39,11 @@ export const MENU_TABS = Object.freeze([
   { id: "system", icon: "⚙", label: "システム" },
 ]);
 
+const knowsCatVisitor = value => {
+  const count = value.flags?._tetsuko_time?.visitors?.visits?.calico;
+  return Number.isSafeInteger(count) && count > 0;
+};
+
 let busy = false;
 
 /** タブの見出し。常に出していた説明・注意書きは見出し横の「?」に寄せ、押した時だけ見出しの下に開く（#2717〜#2719 の方針・2026-11-08 オーナー指示「説明の分量を減らす」）。
@@ -88,6 +93,11 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
       }
       if (action === "floor-guest-book") {
         await (await import("../scenes/floor-guest-book.js")).openFloorGuestBook();
+        if (!stillCurrent()) return action;
+        continue;
+      }
+      if (action === "cat-visitor-book") {
+        await (await import("../scenes/cat-visitor-book.js")).openCatVisitorBook(owner, stillCurrent);
         if (!stillCurrent()) return action;
         continue;
       }
@@ -243,6 +253,10 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
           el("button.dm-tab.dm-awards", { type: "button", dataset: { tab: "floor-guest-book", test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }, [
             el("span.dm-icon", { text: "📖", "aria-hidden": "true" }), el("span.dm-label", { text: "常連図鑑" }),
           ]),
+          // 裏口の猫に会ってから表示する。図鑑を開いても、てつこの来訪には数えない。
+          knowsCatVisitor(state) ? el("button.dm-tab.dm-awards", { type: "button", dataset: { tab: "cat-visitor-book", test: "menu-cat-visitor-book" }, onclick: () => choose("cat-visitor-book") }, [
+            el("span.dm-icon", { text: "📖", "aria-hidden": "true" }), el("span.dm-label", { text: "猫図鑑" }),
+          ]) : null,
         ]),
         el("header.dm-head", [
           summary(),

@@ -467,6 +467,13 @@ export function play(idOrDlg, opts = {}) {
     const fontsReady = loadVnFonts().catch(() => []);
     const assetsReady = Promise.all([settingsReady, fontsReady, bgReady.assetsReady || bgReady, ...portraitsReady.map((u) => imageReady(u, 15000))]);
     prefetch(dlg);
+    // アダム初回の会話を開いた時点で、会話中の寄り帯と初登場の素材を並行して準備する。
+    // 会話の初行に必要な素材ではないため、assetsReady には加えない（#5012）。
+    if (me.id === "ch1_adam_first" && !vnTest.turbo && !skipMode) {
+      const cue = me.queue.map((line) => conversationCutinCue(me.id, line)).find(Boolean);
+      if (cue) void imageReady(conversationCutinSrc(cue), null);
+      if (!state?.flags?.[introSeenKey("adam")]) prefetchIntro("adam");
+    }
     waitSceneAssets(bgReady, me, assetsReady).then(() => {
       if (running !== me) return;
       sceneBgm(meta);
@@ -1015,7 +1022,10 @@ async function showLine(line) {
   const images = linePortraits(line);
   const cutinCue = line._romanceTransient || skipMode || vnTest.turbo ? null : conversationCutinCue(r.currentId || r.id, line);
   const cutinSrc = cutinCue ? conversationCutinSrc(cutinCue) : null;
-  if (cutinSrc) images.push(cutinSrc);
+  // アダム初回の寄り帯は先読み済みが基本。通信が遅い時も、補助演出だけで本文を長く止めない。
+  const optionalCutin = cutinSrc && cutinCue.dialogue === "ch1_adam_first";
+  const optionalCutinReady = optionalCutin ? imageReady(cutinSrc, 250) : null;
+  if (cutinSrc && !optionalCutin) images.push(cutinSrc);
   // 選択したUIの書体で折り返す。初回だけ代替フォントでページを決めない。
   const fontReady = Promise.all([dom.text, dom.name].map(node => {
     const type = getComputedStyle(node);
@@ -1031,7 +1041,7 @@ async function showLine(line) {
   }));
   // 先読み16枚の外にある表情も、実際に使う行でデコードを待つ。
   const frameReady = imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep:true });
-  await waitSceneAssets(Promise.all([fontReady, frameReady, ...images.map((url) => imageReady(url, 15000))]), r);
+  await waitSceneAssets(Promise.all([fontReady, frameReady, optionalCutinReady, ...images.map((url) => imageReady(url, 15000))]), r);
   if (running !== r) return;
   if (line._romanceTransient && !r.hesitation?.model.current(state)) return finish(true);
   // 読んでいる間に直後の台詞の立ち絵をデコードし、表示時と同じ準備を共有する。
@@ -1117,7 +1127,7 @@ async function showLine(line) {
   }
   renderPage();
   // 文字送りを始めてから出す（相手の行の型は、文字送りが終わるまで待つ）
-  if (cutinSrc) showCutin(r, cutinCue, cutinSrc);
+  if (cutinSrc && (!optionalCutin || imageReady.isReady(cutinSrc))) showCutin(r, cutinCue, cutinSrc);
 }
 
 /** 帯の中に敷く、今の背景の絵（CSS の background-image の値）。取れない時は空 */
