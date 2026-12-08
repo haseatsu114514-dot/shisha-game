@@ -596,7 +596,9 @@ console.log("ch3 outings: ok");
   const newIds = ["enmaku_visit_d", "steve_visit_c", ...["day", "night"].flatMap(time => ["b", "c", "d", "e", "f", "g", "h"].map(suffix => `park_walk_${time}_${suffix}`)),
     // #3097（RLS03）: ライバル店の通いの小会話
     "enmaku_visit_e", "enmaku_visit_f", "enmaku_visit_g", "steve_visit_d", "steve_visit_e", "steve_visit_f",
-    "volk_visit_d", "volk_visit_e", "volk_visit_f"].map(id => `ch3_outing_${id}`);
+    "volk_visit_d", "volk_visit_e", "volk_visit_f",
+    // #5055: 大げさな口コミで来た客が、期待を裏切る一台でファンになる
+    "enmaku_visit_h"].map(id => `ch3_outing_${id}`);
   for (const id of newIds) {
     assert(OUTING_DIALOGUE_IDS.includes(id), `${id}: real loader requests the new scene`);
     assert(byId[id].lines.length >= 8);
@@ -604,7 +606,7 @@ console.log("ch3 outings: ok");
     assert.equal(byId[id].metadata, undefined, `${id}: no extra reward, flavor lesson or background override`);
   }
   for (const [id, expected] of [
-    ["enmaku_visit", ["b", "c", "d", "e", "f", "g", "b", "c"]],
+    ["enmaku_visit", ["b", "c", "d", "e", "f", "g", "h", "b", "c"]],
     ["steve_visit", ["b", "c", "d", "e", "f", "b", "c"]],
     ["volk_visit", ["b", "c", "d", "e", "f", "b"]],
   ]) {
