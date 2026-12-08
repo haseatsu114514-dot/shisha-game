@@ -77,7 +77,7 @@ async function checkInstallation(label, run, touch = false, preview = false) {
     const text = page.locator('[data-test="reel-intro"] .ri-text');
     assert.match(await text.innerText(), /インストール完了/);
     await tap();
-    assert.match(await text.innerText(), /体力を使う自由行動で、スロットがかってに1回転/);
+    assert.match(await text.innerText(), /体力を使う自由行動で、スロットが勝手に1回転/);
     assert.equal(await page.locator('[data-test="reel-guide-card"]').count(), 0, "詳しい遊び方はノートで確認する");
     assert.equal(await page.evaluate(() => installProbe.core.state.reel.count), 0, "説明中に先に抽選した");
     await tap();
