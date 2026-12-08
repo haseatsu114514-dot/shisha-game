@@ -151,13 +151,30 @@ def portraits(character_ids=None, base=None, style=None):
     return out
 
 
+# #4863 髪のツヤ（天使の輪）を抑えた立ち絵（asset_sources/portraits/muted-hair-highlights-4863）は、
+# 手描き版ではなく new/ の元絵から作り直した。ここに挙げた差分は手描き版（handdrawn/）を登録せず、
+# new/ の作り直し版を本編に出す。手描き版のファイルは消さない（この一覧を空にすれば元に戻る）。
+HANDDRAWN_SUPERSEDED = {
+    "minto": ["normal", "sad", "smile", "surprise", "ura_normal", "ura_sad", "ura_smile", "ura_smug", "ura_surprise", "wink"],
+    "tsumugi": ["baito_bow", "baito_evil", "baito_normal", "baito_sad", "baito_serious", "baito_smile", "baito_surprise", "bow", "evil", "normal", "sad", "serious", "smile", "surprise", "swim_normal", "swim_smile"],
+    "rio": ["normal", "sad", "serious", "shock", "smile", "smug", "surprise", "swim_normal", "swim_smug"],
+    "noor": ["blush", "normal", "sad", "serious", "smile", "surprise", "swim_normal", "swim_smile"],
+    "mashiro": ["normal", "sad", "serious", "sleep", "smile", "surprise", "swim_normal", "swim_sleep", "swim_smile", "swim_yawn", "yawn"],
+    "hiyori": ["axe_laugh", "axe_normal", "axe_shout", "axe_throw", "love_blush", "normal", "office_mukii", "sad", "serious", "smile", "student_smile", "surprise", "swim_normal", "swim_sad", "swim_serious", "swim_smile", "swim_surprise", "tears"],
+    "maki": ["excited", "normal", "serious", "smile", "surprise"],
+    "dr_kemuri": ["evil", "normal", "serious", "smile", "surprise"],
+}
+
 def handdrawn_portraits():
     """新版と共通の枠を使うゲーム用 WebP。実際にある差分だけを登録する。"""
     base = OUT.parent.parent / "img/sprites/character_variants/new/handdrawn"
     entries = {}
     for path in sorted(base.glob("*/chr_*.webp")):
         stem = path.parent.name
-        entries.setdefault(stem, []).append(path.stem.removeprefix(f"chr_{stem}_"))
+        face = path.stem.removeprefix(f"chr_{stem}_")
+        if face in HANDDRAWN_SUPERSEDED.get(stem, ()):
+            continue
+        entries.setdefault(stem, []).append(face)
     return actor_keys(entries)
 
 

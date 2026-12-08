@@ -6937,13 +6937,6 @@
    "smile",
    "surprise"
   ],
-  "dr_charcoal": [
-   "evil",
-   "normal",
-   "serious",
-   "smile",
-   "surprise"
-  ],
   "emil": [
    "normal",
    "serious",
@@ -6968,26 +6961,8 @@
    "surprise"
   ],
   "hiyori": [
-   "axe_laugh",
-   "axe_normal",
    "axe_rage",
-   "axe_rage_tears",
-   "axe_shout",
-   "axe_throw",
-   "love_blush",
-   "normal",
-   "office_mukii",
-   "sad",
-   "serious",
-   "smile",
-   "student_smile",
-   "surprise",
-   "swim_normal",
-   "swim_sad",
-   "swim_serious",
-   "swim_smile",
-   "swim_surprise",
-   "tears"
+   "axe_rage_tears"
   ],
   "khalil": [
    "normal",
@@ -7011,26 +6986,6 @@
    "smile",
    "surprise"
   ],
-  "maki": [
-   "excited",
-   "normal",
-   "serious",
-   "smile",
-   "surprise"
-  ],
-  "mashiro": [
-   "normal",
-   "sad",
-   "serious",
-   "sleep",
-   "smile",
-   "surprise",
-   "swim_normal",
-   "swim_sleep",
-   "swim_smile",
-   "swim_yawn",
-   "yawn"
-  ],
   "master_hookah": [
    "angry",
    "laugh",
@@ -7048,20 +7003,10 @@
    "surprise"
   ],
   "minto": [
-   "normal",
-   "sad",
-   "smile",
-   "surprise",
    "swim_normal",
    "swim_smile",
    "swim_surprise",
-   "swim_wink",
-   "ura_normal",
-   "ura_sad",
-   "ura_smile",
-   "ura_smug",
-   "ura_surprise",
-   "wink"
+   "swim_wink"
   ],
   "mukai_master": [
    "normal",
@@ -7080,16 +7025,6 @@
    "swim_normal",
    "swim_smile",
    "swim_surprise"
-  ],
-  "noor": [
-   "blush",
-   "normal",
-   "sad",
-   "serious",
-   "smile",
-   "surprise",
-   "swim_normal",
-   "swim_smile"
   ],
   "pakki": [
    "angry",
@@ -7114,17 +7049,6 @@
    "surprise",
    "swim_normal",
    "swim_smile"
-  ],
-  "rio": [
-   "normal",
-   "sad",
-   "serious",
-   "shock",
-   "smile",
-   "smug",
-   "surprise",
-   "swim_normal",
-   "swim_smug"
   ],
   "sai": [
    "normal",
@@ -7202,24 +7126,6 @@
    "sleep",
    "smile",
    "surprise"
-  ],
-  "tsumugi": [
-   "baito_bow",
-   "baito_evil",
-   "baito_normal",
-   "baito_sad",
-   "baito_serious",
-   "baito_smile",
-   "baito_surprise",
-   "bow",
-   "evil",
-   "normal",
-   "sad",
-   "serious",
-   "smile",
-   "surprise",
-   "swim_normal",
-   "swim_smile"
   ],
   "volk": [
    "normal",
