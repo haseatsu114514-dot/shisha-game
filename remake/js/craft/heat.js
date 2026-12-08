@@ -216,8 +216,8 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   if (auto) {
     (async () => {
       for (const c of coals) {
-        // 上手=ジャストの真ん中／下手=早取りか遅取り
-        const target = auto === "good" ? c.tj * (1 + (justSec / c.tj) / 2) : c.tj * (Math.random() < 0.5 ? 0.55 : 1.55);
+        // 焦がすテストは火力不足で失敗しないように、上手と同じく取り頃で拾う。下手だけ早取りか遅取り。
+        const target = auto === "good" || auto === "burn" ? c.tj * (1 + (justSec / c.tj) / 2) : c.tj * (Math.random() < 0.5 ? 0.55 : 1.55);
         pick(c, target);
         await sleep(40);
       }

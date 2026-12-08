@@ -609,6 +609,63 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
 .modal-box h3 { margin: 0 0 14px; font-family: var(--font); font-size: 24px; color: var(--gold-hi); letter-spacing: 0.06em; }
 .modal-body { font-size: 17px; line-height: 1.8; color: var(--text); }
 .modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+.judge-guide[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; width: min(96vw, 480px); height: min(94dvh, 920px); padding: 6px; margin: auto; border: 1px solid var(--gold); border-radius: 12px; color: var(--text); background: var(--panel); }
+.judge-guide::backdrop { background: #0a0712cf; }
+.judge-guide iframe { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 6px; }
+.judge-guide > button { min-height: 44px; }
+/* 端末は原画（1024×1536）の縦横比のまま均等に拡大縮小する。枠は透明な外周を除いた端末の外形
+   （原画の左43・上118・938×1292 px）で、表示面（左86・上183・852×1168 px）も同じ座標系・倍率で重ねる。
+   画面が低いときは「閉じる」の分を残して端末ごと縮め、続きは表示面の中でスクロールする。 */
+.station-judge-tablet[open] {
+  --tablet-width: min(94vw, 468px, calc((94dvh - 56px) * 938 / 1292));
+  grid-template-rows: auto auto; width: var(--tablet-width); height: fit-content; max-width: none; max-height: none;
+  padding: 0; border: 0; overflow: visible; background: transparent;
+}
+.station-judge-tablet::backdrop { background: #0a1418b8; }
+.station-tablet-device { position: relative; width: 100%; aspect-ratio: 938 / 1292; isolation: isolate; container-type: inline-size; }
+.station-tablet-device > img {
+  position: absolute; left: calc(-43 / 938 * 100%); top: calc(-118 / 1292 * 100%); width: calc(1024 / 938 * 100%); height: calc(1536 / 1292 * 100%);
+  max-width: none; pointer-events: none;
+}
+.judge-guide .station-tablet-device > :is(iframe, .station-tablet-boot) {
+  position: absolute; left: calc(43 / 938 * 100%); top: calc(65 / 1292 * 100%); width: calc(852 / 938 * 100%); height: calc(1168 / 1292 * 100%);
+  border-radius: calc(8 / 852 * 100%) / calc(8 / 1168 * 100%);
+}
+/* 点灯: 消灯した黒いガラス → 青緑の光と C.STATION のロゴ → 一覧へ溶ける。 */
+.station-tablet-boot {
+  z-index: 1; display: grid; place-content: center; justify-items: center; gap: 7%; overflow: hidden;
+  background: #050b0c; transition: opacity .38s ease;
+}
+.station-tablet-boot::before {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease-out;
+  background: radial-gradient(ellipse 75% 60% at 50% 45%, #2f7f7b, #174a4c 45%, #0a2427 80%, #061416);
+}
+.station-tablet-boot .boot-plate {
+  position: relative; display: grid; place-items: center; width: 44cqw; min-width: 110px; padding: 5% 9%; border-radius: 8px;
+  background: #f3ead7; box-shadow: 0 0 28px #6fe0d244; opacity: 0; transform: scale(.94); transition: opacity .45s ease .12s, transform .7s ease-out .12s;
+}
+.station-tablet-boot .boot-plate .store-logo { width: 100% !important; height: auto !important; aspect-ratio: 481 / 440; }
+.station-tablet-boot .boot-line {
+  position: relative; width: 30%; height: 2px; background: linear-gradient(90deg, transparent, #d6b979, transparent);
+  transform: scaleX(0); transition: transform .9s ease-out .25s;
+}
+.station-tablet-boot[data-phase="logo"]::before, .station-tablet-boot[data-phase="done"]::before { opacity: 1; }
+.station-tablet-boot:is([data-phase="logo"], [data-phase="done"]) .boot-plate { opacity: 1; transform: none; }
+.station-tablet-boot:is([data-phase="logo"], [data-phase="done"]) .boot-line { transform: none; }
+.station-tablet-boot[data-phase="done"] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .station-tablet-boot, .station-tablet-boot::before, .station-tablet-boot :is(.boot-plate, .boot-line) { transition: none; }
+}
+/* 審査員データは店頭も大会当日も、同じ青緑と真鍮の枠と「閉じる」で包む。 */
+.judge-guide:is(.water-judge-guide, .judge-intro-screen)[open] { border-color: #a49165; background: #12282c; }
+/* 大会当日（水入れ前・本戦の紹介）は中身の高さ（--fit）に合わせる。測り終えるまでは見せず、合わせた大きさで浮かび上がる。 */
+.judge-guide:is(.water-judge-guide, .judge-intro-screen)[open] { height: min(94dvh, 920px, calc(var(--fit, 920px) + 64px)); transition: opacity .25s ease-out; }
+.judge-guide:is(.water-judge-guide, .judge-intro-screen):not([data-fitted]) { opacity: 0; }
+.judge-guide-close {
+  justify-self: center; min-width: 132px; padding: 0 22px; border: 1px solid #a49165; border-radius: 22px;
+  color: #fff5df; background: #1b3435; font-size: 15px; font-weight: 700;
+}
+.judge-guide-close:hover { background: #2d4948; }
 .chapter-menu-modal .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chapter-menu-modal .modal-actions .btn { min-height: 64px; }
 @keyframes pop-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }

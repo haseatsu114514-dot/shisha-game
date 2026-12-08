@@ -547,7 +547,7 @@ try {
 
   // ================================================================ HF06 専用ハガル
   const gifts = await page.evaluate(async () => {
-    const { fresh, shop, score, art, core, DB = window.__remake.DB } = window.T;
+    const { fresh, shop, score, art, core, data: assets, DB = window.__remake.DB } = window.T;
     const ids = ["suyaki_sumi", "suyaki_naru", "suyaki_adam", "suyaki_tsumugi", "suyaki_minto", "suyaki_rio"];
     const data = ids.map((id) => {
       const e = DB.equipById[id];
@@ -605,8 +605,9 @@ try {
     rig.update({ equip: { bowl: "suyaki_minto" }, mix: {} });
     const bowlEl = rig.root.querySelector(".rig-bowl");
     const bowlImg = bowlEl.querySelector(".rig-bowl-img");
+    const clayArt = assets.makingUrl("bowl_empty_clay.png");
     const drawn = {
-      own: !!bowlImg?.style.backgroundImage.includes("bowl_empty_clay.png"),
+      own: !!clayArt && bowlImg?.style.backgroundImage === `url("${clayArt}")`,
       finish: (bowlImg?.style.filter || "").includes("hue-rotate(78deg)"),
       infused: bowlEl.classList.contains("infused"),
     };

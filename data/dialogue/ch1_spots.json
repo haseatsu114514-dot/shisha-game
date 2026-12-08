@@ -138,7 +138,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "観音堂。アダムに教えてもらった場所。"
+          "text": "観音堂。スミさんに教えてもらった場所。"
         },
         {
           "speaker": "",
@@ -158,7 +158,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（アダムさんが「たまに来る」って言ってたけど……確かに落ち着く場所だ）"
+          "text": "（迷ったら来い、か。確かに、落ち着く場所だ）"
         },
         {
           "speaker": "",
@@ -516,13 +516,37 @@
             "text": "煙をモチーフにしたキャラクターらしい。"
           },
           {
-            "type": "set_flag",
-            "flag": "_c_station_registered"
+            "speaker": "sensu",
+            "face": "normal",
+            "text": "そうだ。今回の審査員は、受付のタブレットで確認できる"
+          },
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "吸い感の好みと、どの段階の一口を重視するかも載せておきました"
+          },
+          {
+            "speaker": "sensu",
+            "face": "normal",
+            "text": "私たちがいない日も、ここで自由に見ていい。ほら、これだ"
           },
           {
             "speaker": "hajime",
             "face": "normal",
             "text": "（ここで、俺も煙を出すんだ。少しだけ実感が湧いてきた）"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "千須会長が、受付のタブレットをこちらに向けた。"
+          },
+          {
+            "type": "motion",
+            "id": "c_station_judges"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_c_station_registered"
           }
         ],
         "after_tournament": [
@@ -545,6 +569,10 @@
             "speaker": "",
             "face": "",
             "text": "目が合うと、スタッフは会釈だけして、こちらのグラスに水を足していった。"
+          },
+          {
+            "type": "motion",
+            "id": "c_station_judges"
           }
         ]
       }
@@ -568,6 +596,10 @@
           "speaker": "",
           "face": "",
           "text": "チェーン店のシーシャを一服。広い店内で、色んな煙が混ざり合っている。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -636,6 +668,10 @@
           "tournament_chapter": 1,
           "next_true": "rumor_after",
           "next_false": "rumor_before"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -669,6 +705,16 @@
             "speaker": "old_man",
             "face": "",
             "text": "PEPPERMINTのみんとも侮れない。客あしらいが上手い。審査員の心もつかむだろう"
+          },
+          {
+            "speaker": "old_man",
+            "face": "",
+            "text": "俺なら、先にあのタブレットで吸い感の好みを見るな"
+          },
+          {
+            "speaker": "old_man",
+            "face": "",
+            "text": "軽めを狙うなら、水は目印の範囲の下のほうだ。葉の詰め方でも変わるけどな"
           },
           {
             "speaker": "hajime",
@@ -736,6 +782,10 @@
           "tournament_chapter": 1,
           "next_true": "closing_after",
           "next_false": "closing_before"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -769,6 +819,11 @@
             "speaker": "staff_choizap",
             "face": "",
             "text": "審査席は正面。千須会長がいつも一番端。会長も序盤から配点します。最後の1点は、もう一口吸いたい台に入れるんですよ"
+          },
+          {
+            "speaker": "staff_choizap",
+            "face": "",
+            "text": "同じ一台を三回吸いますから、最後まで香りが残る仕上がりにしたいですね"
           },
           {
             "speaker": "hajime",
@@ -850,6 +905,10 @@
           "speaker": "",
           "face": "",
           "text": "男性はそれだけ言うと、伝票をつまんで「お先に」と席を立った。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -922,6 +981,10 @@
           "speaker": "",
           "face": "",
           "text": "声はかけなかった。会長は吸い終えると、伝票を自分でレジへ持っていった。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -990,6 +1053,10 @@
           "speaker": "",
           "face": "",
           "text": "離れぎわ、博士の前の一台が目に入った。ほとんど減っていなかった。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -1145,6 +1212,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（いい人、だと思う。……たぶん）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         },
         {
           "type": "set_flag",
@@ -2081,9 +2152,15 @@
     },
     {
       "dialogue_id": "kannon_growth_intro",
+      "_comment": "#5014: 観音堂の導入はアダムの初来店ではなく、第1章DAY3の朝、スミさんに呼ばれて行く。言い終えたら盤のチュートリアル。強制なので好感度は付けない",
+      "metadata": { "forced_event": true },
       "lines": [
-        { "speaker": "", "face": "", "text": "観音堂。手を合わせると、これまでの一服がよみがえった。" },
-        { "speaker": "", "face": "", "text": "学んだことを火種にして、才能・感覚・理論の三つの盤に灯そう。" }
+        { "speaker": "", "face": "", "text": "朝、スミさんに呼ばれて、観音堂まで来た。" },
+        { "speaker": "sumi", "face": "normal", "text": "はじめ、迷ったら、ここに来い" },
+        { "speaker": "hajime", "face": "normal", "text": "（観音堂、か。煙の匂いがしない）" },
+        { "speaker": "sumi", "face": "serious", "text": "手を合わせて、ここまでの一服を思い出せ" },
+        { "speaker": "", "face": "", "text": "手を合わせると、これまでの一服がよみがえった。" },
+        { "speaker": "", "face": "", "text": "学んだことは火種になる。三つの盤に灯そう。" }
       ]
     },
     {
@@ -2721,6 +2798,10 @@
           "speaker": "",
           "face": "",
           "text": "気づくと、自分のホースを口へ運んでいた。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -2779,6 +2860,10 @@
           "tournament_chapter": 1,
           "next_true": "microphone_after",
           "next_false": "microphone_before"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ],
       "branches": {
@@ -2890,6 +2975,10 @@
           "speaker": "",
           "face": "",
           "text": "計量器の液晶が、ピッと小さく鳴った。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -3520,7 +3609,7 @@
       "dialogue_id": "hiyori_minto_seat_followup",
       "metadata": {
         "private_scene": false,
-        "setting": "ひより×みんと（Issue #3468 B案）の後日の一言。hiyori_shop_minto_seat の後、次のぺぱーみんとの来店の冒頭で一度だけ（daily/spot-encounters.js の FOLLOWUPS）。ひよりが自分から同じ奥の席を選んでいる。みんとは種明かしをしない。"
+        "setting": "ひより×みんと（Issue #3468 B案）の後日の一言。hiyori_shop_minto_seat の後、次のぺぱーみんとの夜の来店の冒頭で一度だけ（daily/spot-encounters.js の FOLLOWUPS。slot が夜のときだけ）。ひよりが自分から同じ奥の席を選んでいる。予約はしていない。みんとは種明かしをしない。"
       },
       "lines": [
         {

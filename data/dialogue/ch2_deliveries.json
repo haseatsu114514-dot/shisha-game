@@ -1889,9 +1889,18 @@
           "text": "（初めてでも入りやすいのは、こっちも同じか。……ちゃんと、街に合わせてる）"
         },
         {
+          "speaker": "staff_choizap",
+          "face": "",
+          "text": "県大会の審査員データなら、柚ヶ谷店でも受付のタブレットで確認できますよ"
+        },
+        {
           "speaker": "",
           "face": "normal",
           "text": "明るい窓際で一台を味わい、客席の流れと声の掛け方を観察した。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -1924,9 +1933,18 @@
           "text": "スタッフは忙しく行き来しながらも、初めて来た客の手元にも目を配っていた。"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "隣の席から「水で吸い感を変えたいなら、葉の詰め方は同じまま試すといいぞ」と聞こえた。"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "（手軽なのに、雑じゃない。……俺も、そこは見習おう）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -1962,6 +1980,10 @@
           "speaker": "",
           "face": "normal",
           "text": "会計の横にあったミント飴を一つもらった。口の中が、すっと軽くなる。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -1997,6 +2019,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（戻ったら、うちの常連さんの好みも、もう一度ちゃんと思い出しておこう）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -2030,8 +2056,17 @@
         },
         {
           "speaker": "",
+          "face": "",
+          "text": "「アルミの穴も、一個目を手本にして揃えるんだよ」。先輩の声が、カウンターの端まで聞こえてきた。"
+        },
+        {
+          "speaker": "",
           "face": "normal",
           "text": "先輩は小さく頷いて、自分の持ち場へ戻っていった。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -2067,6 +2102,10 @@
           "speaker": "",
           "face": "normal",
           "text": "席に通される頃には、前の二人連れもとっくに注文を決めていた。"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -2102,6 +2141,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（……戻ったら、うちの道具の棚も見直そう）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -2137,6 +2180,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（ああいう一言で、その日の一台が思い出になるんだ）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     },
@@ -2172,6 +2219,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（うちは小さい店だけど、帰り際の一言なら、俺にもすぐできる）"
+        },
+        {
+          "type": "motion",
+          "id": "c_station_judges"
         }
       ]
     }

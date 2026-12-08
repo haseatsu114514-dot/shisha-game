@@ -34,10 +34,10 @@ import { ART_READY, PROP_SURFACE_LIFT, hasPose, poseUrl, artAttrs, hasUi, tkIcon
 import { tetsukoTheme } from "./tetsuko-theme.js";
 import { HELP_TITLE, helpCard } from "./tetsuko-help.js";
 import { tetsukoThought } from "./tetsuko-voice.js";
-import { VISITORS, VISITOR_UNLOCK_STAGE, visitorById, visitorComment, visitorTrick, offerVisitorApple, regularVisitor, canMeetVisitors, knowsVisitors, readVisitors,
+import { VISITOR_UNLOCK_STAGE, visitorById, visitorComment, visitorTrick, offerVisitorApple, canMeetVisitors, knowsVisitors, readVisitors,
   openVisitorYard, visitorTick, leaveVisitorFood, takeGatheringPhoto } from "./tetsuko-visitors.js";
 import { CAT_DECOR, CAT_MEALS, orderCatItem, settleCatOrder } from "./tetsuko-shop.js";
-import { imgFileUrl } from "../core/img-file.js";
+import { guestImage, renderVisitorBook } from "./tetsuko-visitor-book.js";
 
 /** 訪問中の進行を読むだけの予告（読み上げ用。画面は残りの回数の丸で見せる）。切り上げの判定はモデルに任せる。 */
 export function tetsukoVisitNotice(session) {
@@ -290,7 +290,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
   const startDay = Number(value.flags?._ch3_intro?.startDay) || null;
   const dayLabel = day => startDay && day >= startDay ? `東京 ${day - startDay + 1}日目` : "";
   const moodText = moodLabel(moodById(session.mood), session.stage);
-  const guestImage = id => imgFileUrl(`ui/tetsuko/guest_${id}.webp`);
+
 
   return await new Promise(resolve => {
     let done = false, leaving = false, wrapping = false, mounted = false, panel = null, pauseDialog = null, tutorial;
@@ -1573,42 +1573,11 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         dataset: { test: "tetsuko-panel-close" }, onclick: () => { SE.cancel?.(); closePanel(); } });
       const visitors = session.yard.record;
       if (visitorById(bookSel) || bookSel === "gathering") {
-        const selectedCat = visitorById(bookSel);
-        const photo = visitors.photo;
-        const picture = id => el("img.tt-guest-portrait", { src: guestImage(id), alt: visitorById(id).name, draggable: "false" });
-        const card = (id, label, image, known) => el("button.tt-card", { type: "button", "aria-label": label,
-          "aria-pressed": String(bookSel === id), dataset: { found: String(known), test: "tetsuko-card-" + id }, onclick: () => select(id) },
-          [el("span.tt-thumb", image), el("b", { text: known ? label : "？？？" })]);
-        const listed = VISITORS.filter(cat => visitors.visits[cat.id] || !cat.friend && !cat.afterGathering);
-        const selectedIndex = listed.findIndex(cat => cat.id === bookSel);
-        if (selectedIndex >= 0) visitorPage = Math.floor(selectedIndex / 6);
-        const pages = Math.ceil(listed.length / 6);
-        const pager = pages > 1 && el("button.btn.small.tt-visitor-tab", { type: "button", "aria-label": "次のページ",
-          text: (visitorPage + 1) + "/" + pages + " ›", dataset: { test: "tetsuko-visitor-page" },
-          onclick: () => select(listed[((visitorPage + 1) % pages) * 6].id) });
-        const cards = listed.slice(visitorPage * 6, visitorPage * 6 + 6).map(cat => visitors.visits[cat.id] ? card(cat.id, cat.name, picture(cat.id), true)
-          : card(cat.id, "まだ会っていない猫", "？", false));
-        if (photo) cards.push(card("gathering", "猫集会の写真", el("img", { src: tkIconUrl("photo"), alt: "" }), true));
-        const visits = visitors.visits[bookSel] || 0;
-        const background = photo && data.sceneBg?.("bg_mukai_backdoor", photo.night ? "night" : "day")?.url;
-        const photoDetail = () => el("div.tt-detail.tt-visitor-detail", [
-          el("div.tt-group-photo", { role: "img", "aria-label": "てつこと" + photo.cats.map(id => visitorById(id).name).join("、"),
-            style: background ? { backgroundImage: `url("${background}")` } : {} }, [
-            el("i.tt-group-leader", { style: { backgroundImage: `url("${poseUrl("loaf")}")` } }), ...photo.cats.map(picture)]),
-          el("h4", { text: "裏口の猫集会" }), el("p.tt-detail-memo", { text: dayLabel(photo.day) || `${photo.day}日目` }),
-        ]);
-        const detail = selectedCat ? el("div.tt-detail.tt-visitor-detail", [
-          el("div.tt-polaroid", [visits ? picture(bookSel) : el("span.tt-thumb.unknown", { text: "？" })]),
-          el("h4", { text: visits ? selectedCat.name + (regularVisitor(visits) ? "　常連" : "") : "まだ会っていない猫" }),
-          el("p.tt-detail-memo", { text: visits ? `${selectedCat.coat}・遊びに来た日　${visits}日。 ${selectedCat.memo}` : selectedCat.hint }),
-          visits > 0 && el("p.tt-guest-comment", [el("b", { text: "はじめ" }), "「" + visitorComment(selectedCat, session.yard) + "」"]),
-        ]) : photoDetail();
         book.hidden = false;
-        book.replaceChildren(el("div.tt-book-spread", [
-          el("div.tt-page.left", [el("div.tt-book-head", [el("h3", { text: "裏口の猫" }), pager, tab("しぐさへ", MOMENTS[0].id)]),
-            el("div.tt-cards.tt-visitor-cards", { dataset: { withPhoto: String(!!photo) } }, cards)]),
-          el("div.tt-page.right", [detail]),
-        ]), close);
+        visitorPage = renderVisitorBook(book, {
+          el, yard: session.yard, selected: bookSel, page: visitorPage, select, dayLabel, sceneBg: data.sceneBg, close,
+          switchTab: tab("しぐさへ", MOMENTS[0].id),
+        });
         return;
       }
       const count = session.found.length;

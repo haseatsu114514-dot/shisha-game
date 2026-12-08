@@ -18,6 +18,7 @@ import {
 import {
   PRICE, FLAVORS, MIXES, WISHES, WISH_IDS, HAND_SIZE, VISITORS, CALLS, SERVE_LINES, SEND_LINES, CALL_MISS, mixIdsFor, mixChapter,
 } from "../js/daily/tonari-floor-data.js";
+import { drawNamedGuest, namedGuestAlias, namedGuestWeight, weightedGuest } from "../js/daily/floor-guest-draw.js";
 import { STAGES, currentStage } from "../js/daily/tonari-floor-stage.js";
 import { classifyFlag, flagVerdict } from "../js/core/carry.js";
 import { playFloorBot, bestMix } from "./tonari_floor_bot.mjs";
@@ -262,10 +263,11 @@ test("日当計算式（基本給＋売上歩合10%＋手当）が全店舗・�
 
 test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種・ネタバレ無し・面識と好感度と章の条件を守る", () => {
   assert.equal(MUKAI_VISITORS.emil, undefined, "エミルは来店客に出さない");
-  assert.equal(MUKAI_VISITORS.mashiro, undefined, "ましろは店のスタッフなので来店客に出さない");
+  assert.equal(resolveVenueVisitor("mukai", "mashiro").name, "ましろ");
   assert.equal(MUKAI_VISITORS.mukai_master, undefined, "ムカイさんは店長なので来店客に出さない");
   assert.deepEqual([...DUBAI_VISITORS.sheikh.chapters], [5], "シェイクは第4章の正体秘匿を守り第5章のみ");
-  assert.ok(DUBAI_VISITORS.da_silva && DUBAI_VISITORS.master_hookah && DUBAI_VISITORS.noor && DUBAI_VISITORS.naru);
+  assert.ok(DUBAI_VISITORS.noor && DUBAI_VISITORS.naru);
+  for (const id of ["sheikh", "da_silva", "master_hookah"]) assert.deepEqual(DUBAI_VISITORS[id].chapters, [5]);
   assert.ok(MUKAI_VISITORS.ayatori && MUKAI_VISITORS.steve && MUKAI_VISITORS.volk && MUKAI_VISITORS.yoru);
 
   const mobSays = new Set([
@@ -295,7 +297,7 @@ test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種�
   }
   assert.equal(quotes.size, allNew.length * 17, "新規来店客の台詞がすべて重複しない");
 
-  // 第4章ドバイでは sheikh は選ばれない。同行恋人（extraVisitorIds）は7ヒロイン全員が解決できる
+  // 同行者用の注文定義は残す。候補を選ぶときは通常客と同じ章条件を通す。
   for (const heroine of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori"]) {
     assert.ok(resolveVenueVisitor("dubai", heroine), `同行恋人 ${heroine} がドバイで解決できる`);
   }
@@ -315,10 +317,10 @@ test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種�
     if (v) dSeen.add(v);
   }
   assert.ok(!dSeen.has("sheikh"), "第4章ドバイではシェイクは来店しない");
-  assert.ok(dSeen.has("mashiro") && dSeen.has("noor") && dSeen.has("da_silva"), "同行恋人と条件を満たすドバイ人物が来店する");
+  assert.deepEqual([...dSeen].sort(), ["mashiro", "naru"], "第4章は登場章をクリアした同行者と既出ライバル。現地の名あり客は第5章から");
 
   // mukai の floorRare 加算と針間ヨルの面識のみ条件
-  const mOwner = { chapter: 3, day: 30, weatherSeed: 5, met: {}, affinity: {}, flags: { _club_yoru_first_done: true } };
+  const mOwner = { chapter: 5, day: 30, weatherSeed: 5, met: {}, affinity: {}, flags: { _club_yoru_first_done: true } };
   let baseCount = 0, bonusCount = 0;
   for (let day = 1; day <= 200; day++) {
     mOwner.day = day;
@@ -328,11 +330,11 @@ test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種�
   assert.ok(baseCount >= 15 && bonusCount > baseCount, `mukai の floorRare が効く（${baseCount} → ${bonusCount}）`);
   assert.equal(floorVenueVisitor(mOwner, "mukai", 123, 0, 50, { affinityLevel: () => 5 }), null, "初回営業には来店しない");
   // ドバイのレア来店客の会話が floorCallLine で反映される
-  let ds = createFloorNight({ venue: "dubai", seed: 5, level: 2, chapter: 4, visitor: "da_silva" });
+  let ds = createFloorNight({ venue: "dubai", seed: 5, level: 2, chapter: 5, visitor: "da_silva" });
   assert.equal(ds.visitor, "da_silva");
   ds = until(ds, (x) => x.tables.some((t) => t.guestId === "g3"), 200);
   const tid = ds.tables.find((t) => t.guestId === "g3").id;
-  const liked = mixIdsFor(4).find((id) => MIXES[id].flavors.includes("passion_fruit"));
+  const liked = mixIdsFor(5).find((id) => MIXES[id].flavors.includes("passion_fruit"));
   ds.hand[0] = liked;
   ds = act(ds, { type: "order", tableId: tid, mix: liked });
   ds = until(ds, (x) => at(x, tid).phase === "enjoy", 60);
@@ -345,6 +347,58 @@ test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種�
   ds = until(ds, (x) => !!at(x, tid).call, at(ds, tid).stayEnd - ds.t);
   assert.equal(at(ds, tid).call.type, "thirsty");
   assert.equal(floorCallLine(ds, tid).said, DUBAI_VISITORS.da_silva.lines.calls.thirsty.said);
+});
+
+test("名あり客の章解禁・面識・例外（#4992）", () => {
+  const all = Object.fromEntries(Object.values(FLOOR_VENUES).flatMap(v => [...Object.keys(v.visitors), ...Object.keys(v.companionVisitors || {})])
+    .map(id => [id, { id, chapters: [1, 2, 3, 4, 5] }]));
+  const excluded = ["tetsuko", "dr_charcoal", "shisha_9000", "hajime", "sumi", "mukai_master", "sensu"];
+  const makeOwner = (chapter, met = Object.fromEntries([...Object.keys(all), ...excluded].map(id => [id, true]))) => ({ chapter, day: 10, met, flags: {} });
+  const allDrawn = (owner, venueOrVisitors, options = {}) => {
+    const draw = typeof venueOrVisitors === "string"
+      ? (onDay, opts) => floorVenueVisitor(onDay, venueOrVisitors, 0, 1, 80, opts)
+      : (onDay, opts) => drawNamedGuest(onDay, 0, 1, venueOrVisitors, 80, opts);
+    return [...new Set(Array.from({ length: 301 }, (_, i) =>
+      draw({ ...owner, day: i }, { affinityLevel: () => 3, ...options })))].filter(Boolean).sort();
+  };
+  assert.deepEqual(allDrawn(makeOwner(1, {}), "tonari", { affinityLevel: () => 0 }), ["minto", "tsumugi"]);
+  assert.deepEqual(allDrawn(makeOwner(1), all), ["adam", "minto", "naru", "tsumugi"]);
+  assert.deepEqual(allDrawn({ ...makeOwner(1), phase: "cleared" }, all), ["adam", "hiyori", "minto", "naru", "rio", "samechan", "tsumugi"]);
+  assert.deepEqual(allDrawn(makeOwner(2), "tonari"), ["adam", "ageha", "kumicho", "kuraudo", "minto", "samechan", "tsumugi"]);
+  assert.deepEqual(allDrawn(makeOwner(3), "mukai"), ["ayatori", "steve", "volk"], "ライバルは第3章に可、ヨル・ましろは章クリア後");
+  assert.deepEqual(allDrawn(makeOwner(5), "mukai"), ["ayatori", "mashiro", "steve", "volk", "yoru"]);
+  assert.match(resolveVenueVisitor("mukai", "mashiro").order.quote, /お休み/);
+  assert.equal(createFloorNight({ venue: "mukai", chapter: 5, visitor: "mashiro" }).guests.g3.charId, "mashiro");
+  assert.deepEqual(allDrawn(makeOwner(4), "dubai", { extraVisitorIds: ["minto", "mashiro", ...excluded] }), ["mashiro", "minto", "naru"]);
+  assert.deepEqual(allDrawn(makeOwner(5), "dubai"), ["da_silva", "master_hookah", "noor", "sheikh"]);
+  for (const id of ["da_silva", "master_hookah", "sheikh"]) {
+    assert.equal(createFloorNight({ venue: "dubai", chapter: 4, visitor: id }).visitor, null);
+    assert.equal(createFloorNight({ venue: "dubai", chapter: 5, visitor: id }).guests.g3.charId, id);
+  }
+  const blocked = { ...all, ...Object.fromEntries(excluded.map(id => [id, { id, chapters: [5] }])) };
+  assert.deepEqual(allDrawn(makeOwner(5), blocked, { extraVisitorIds: excluded, companionVisitors: blocked }),
+    allDrawn(makeOwner(5), all), "除外7人は通常の候補にも同行者にも入らない");
+  assert.deepEqual(allDrawn(makeOwner(5, {}), "dubai"), [], "先の章でも未面識なら抽選しない");
+  assert.deepEqual(allDrawn(makeOwner(5), "dubai", { affinityLevel: () => 0 }), [], "既存の好感度条件も維持");
+  // 候補が同じ場合、同じ seed なら確率・重み・図鑑未記録の優遇も以前と同じ。
+  for (const seed of [0, 1, 123, 982523, 74231519, 0xffffffff, 0xfffefeff]) {
+    const owner = makeOwner(3);
+    const seenGuests = { "named:ayatori": true, "named:steve": true };
+    const ids = ["ayatori", "steve", "volk"];
+    const ticket = ((seed >>> 5) ^ Math.imul(owner.day + 1, 0x9e3779b1)) >>> 0;
+    const expected = ticket % 100 < 35 ? weightedGuest(ids, (ticket >>> 8) / 16777216, id => namedGuestWeight(id, seenGuests)) : null;
+    assert.equal(floorVenueVisitor(owner, "mukai", seed, 3, 15, { affinityLevel: () => 1, seenGuests }), expected);
+  }
+});
+
+test("店番はお姉さん→みんと→本名の名乗り後は栞（#4992）", () => {
+  for (const [flags, label] of [[{}, "お姉さん"], [{ _minto_identity_revealed: true }, "みんと"], [{ _minto_name_known: true }, "栞"]]) {
+    const visitorName = namedGuestAlias({ flags }, "minto");
+    const shift = createFloorNight({ seed: 2, visitor: "minto", visitorName });
+    assert.equal(shift.guests.g3.name, label);
+    assert.equal(shift.guests.g3.charId, "minto", "同じ客として記録する");
+  }
+  assert.equal(namedGuestAlias({ flags: { _minto_identity_revealed: true } }, "samechan"), null);
 });
 
 test("店舗ごとの進み具合記録（_mukai_floor / _dubai_floor）が独立して更新される", () => {
@@ -403,3 +457,4 @@ test("本編導線と境界の整合: mukai・ドバイ接続済み、共用ブ�
   assert.match(ch4Src, /_shift_through_night/);
   assert.doesNotMatch(staffSrc, /floor-shift|tonari-floor/, "共用ブースは必須チェックポイントのまま維持");
 });
+

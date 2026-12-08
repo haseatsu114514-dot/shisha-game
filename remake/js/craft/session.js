@@ -75,7 +75,8 @@ export const DRILLS = {
 };
 
 export function newSession(mode) {
-  const steamVariation = rollSteamVariation();
+  // 大会の焦げ経路は高温側の実在する条件を固定する。通常プレイと他の自動操作は同じ抽選を使う。
+  const steamVariation = craftTest.auto === "burn" ? { offset: .05, transfer: 1.08 } : rollSteamVariation();
   const cs = {
     mode,
     craftVersion: GAME_CRAFT_VERSION,

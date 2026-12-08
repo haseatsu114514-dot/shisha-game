@@ -28,7 +28,8 @@ try {
       .observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
   });
   await page.click('[data-test="title-new"]');
-  await page.waitForFunction(() => __remake.state?.phase === 'daily');
+  // 冒頭から必修の一台までは速い送りでも30秒前後。CI の既定30秒では届かない（#5033 の browser 2）。
+  await page.waitForFunction(() => __remake.state?.phase === 'daily', null, { timeout: 90000 });
   const lesson = await page.evaluate(() => ({ skipped: __remake.state.flags._tutorial_skipped,
     practiced: !!__remake.state.flags._tutorial_done, benches: window.benches }));
   assert.equal(lesson.skipped, undefined);
