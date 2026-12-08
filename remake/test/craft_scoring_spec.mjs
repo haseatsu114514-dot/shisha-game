@@ -470,15 +470,15 @@ assert.equal(lotosCup.foilSkipped, true);
 assert.equal(lotosCup.holes.score, null);
 assert.equal(Object.hasOwn(lotosCup.parts, "holes"), false);
 assert.equal(lotosCup.total, 62.5, "four completed parts share the score when foil is skipped");
-assert.equal(improvementOf(lotosCup), "次の練習：炭の縁が光る取り頃を確かめよう。");
+assert.equal(improvementOf(lotosCup), "次の練習：炭がフラッシュする取り頃を確かめよう。");
 
 
 // #2190 P03: 炭焼きが一番弱い一台の「次の練習」は、炭焼き結果の助言と同じ向き（遅取り＝待たずに／早取り＝待ってから）。
 for (const [picks, expected] of [
-  [["over", "over", "over"], "次の練習：炭の縁が光ったら、待たずに取り出そう。"],
-  [["hot", "just", "just"], "次の練習：炭の縁が光ったら、待たずに取り出そう。"],
-  [["early", "pre", "just"], "次の練習：縁が光る合図まで待ってから取り出そう。"],
-  [["early", "over", "just"], "次の練習：縁が光って合図が出た炭から取り出そう。"],
+  [["over", "over", "over"], "次の練習：炭がフラッシュしたら、待たずに取り出そう。"],
+  [["hot", "just", "just"], "次の練習：炭がフラッシュしたら、待たずに取り出そう。"],
+  [["early", "pre", "just"], "次の練習：フラッシュの合図まで待ってから取り出そう。"],
+  [["early", "over", "just"], "次の練習：フラッシュした炭から取り出そう。"],
 ]) {
   newGame();
   const cup = finalize({ ...evenCup(1), heat: { score: 40, picks } });
