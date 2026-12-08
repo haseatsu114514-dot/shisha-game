@@ -30,6 +30,16 @@ export function waterQuantity(value) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : WATER.neutral;
 }
 
+/** 吸い感の目盛り（黄色い点線の間を下0〜上1）での水位の位置と、点線の外にいる側。見せるだけで採点には使わない。 */
+export function waterDrawScale(q) {
+  const value = waterQuantity(q);
+  const band = waterComfort(value).band;
+  return {
+    position: Math.max(0, Math.min(1, (value - WATER.low) / (WATER.high - WATER.low))),
+    outside: band === "none" ? "none" : band === "shallow" ? "low" : band === "deep" ? "high" : null,
+  };
+}
+
 export const waterDrainStrength = held => Math.min(1, Math.max(0, held) / WATER.drainRamp);
 
 // 長押しの経過に沿って流量を上げる。1フレームの長さでこぼれる量が変わらないよう流量を積分する。

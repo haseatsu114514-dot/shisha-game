@@ -789,10 +789,39 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 
 .vtc-first-hole { fill: none; stroke: #f8ca76; stroke-width: 1.2; stroke-dasharray: 2 1; }
 
-.vtc-water-lesson-arrow { display: none; pointer-events: none; paint-order: stroke fill; }
-.vtc-water-pic.light-lesson .vtc-water-lesson-arrow { display: block; }
-.vtc-water-lesson-arrow path { fill: none; stroke: #ffe17d; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px #241930); }
-.vtc-water-lesson-arrow text { fill: #fff1c1; stroke: #241930; stroke-width: 6; font-size: 37px; font-weight: 800; }
+/* 吸い感の目盛り（#4916）: ボトルの右に、黄色い破線の間を拡大した3段。左上の共通ゲージと同じカードと3色で、
+   位置（下ほど軽い）・形（重いほど太い台形）・名前で読める。白い破線はボトルの水面の線と同じ見た目で、水量どおりに上下する。
+   中央の「普通」がボトルの「普通」の帯（水量0.50）の高さに来るよう、帯の中心（11.6u＋1.05×bw）から目盛りの半分と見出しの分を引く。 */
+.vtc-suction { --sc-h: clamp(84px, calc(0.66 * var(--bw)), 168px); --sc-w: max(18px, calc(2.2 * var(--u)));
+  position: absolute; z-index: 3; left: calc(50% + 0.15 * var(--bw) + 0.8 * var(--u)); top: calc(11.6 * var(--u) + 1.05 * var(--bw) - var(--sc-h) / 2 - 24px);
+  display: grid; gap: 4px; padding: 5px 8px 7px; border: 1px solid #a5ceca70; border-radius: 6px; background: #191722e6; color: #f7f3ec; pointer-events: none; }
+.vtc-suction-title { color: #c1d4d2; font-size: 12px; font-weight: 700; line-height: 1.2; }
+.vtc-suction-scale { position: relative; display: grid; grid-template-columns: var(--sc-w) auto; grid-template-rows: repeat(3, 1fr); column-gap: 7px; height: var(--sc-h); }
+.vtc-suction-bar { grid-row: 1 / -1; position: relative; display: flex; flex-direction: column; gap: 2px; -webkit-clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%); clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%); }
+.vtc-suction-seg { flex: 1; background: var(--seg); opacity: 0.5; transition: opacity 0.15s, filter 0.15s; }
+:is(.vtc-suction-seg, .vtc-suction-name)[data-band="low"] { --seg: #6fa5a8; }
+:is(.vtc-suction-seg, .vtc-suction-name)[data-band="ideal"] { --seg: #9b9aa2; }
+:is(.vtc-suction-seg, .vtc-suction-name)[data-band="high"] { --seg: #ad86a0; }
+.vtc-suction-water { position: absolute; inset-inline: 0; bottom: 0; height: calc(var(--suction-pos, 0) * 100%); background: linear-gradient(#ffffff47, #ffffff1f); box-shadow: inset 0 2px 0 #ffffff59; }
+.vtc-suction-name { align-self: center; justify-self: start; padding: 0.12em 0.45em; border-radius: 1em; color: #cdc6d3; font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700; line-height: 1.2; transform-origin: left center; white-space: nowrap; }
+.vtc-suction[data-zone="low"] [data-band="low"], .vtc-suction[data-zone="ideal"] [data-band="ideal"], .vtc-suction[data-zone="high"] [data-band="high"] { opacity: 1; filter: brightness(1.18); }
+.vtc-suction[data-zone="low"] .vtc-suction-name[data-band="low"], .vtc-suction[data-zone="ideal"] .vtc-suction-name[data-band="ideal"],
+.vtc-suction[data-zone="high"] .vtc-suction-name[data-band="high"] { background: var(--seg); color: #17131d; font-weight: 800; box-shadow: 0 0 0 1.5px #a9e9e5; }
+/* 今の水量の線（ボトルの .vtc-w-level と同じ白い破線）。左の三角が目盛りを指す */
+.vtc-suction-now { position: absolute; left: -5px; width: calc(var(--sc-w) + 10px); bottom: calc(var(--suction-pos, 0) * 100%); height: 0; border-top: 3px dashed #fffdf6; transform: translateY(50%);
+  filter: drop-shadow(0 1px 1px #171615) drop-shadow(0 0 2px #171615); }
+.vtc-suction-now::before { content: ""; position: absolute; left: -7px; top: -8px; border-block: 6.5px solid transparent; border-left: 8px solid #fffdf6; }
+/* 点線の外: 線は端で止まり、外にいる側の端に札を出す（吸い感は近い端のまま） */
+.vtc-suction-out { position: absolute; left: 50%; transform: translateX(-50%); padding: 0.2em 0.6em; border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb;
+  color: #ffc3a2; font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.vtc-suction-out[hidden] { display: none; }
+.vtc-suction[data-out="high"] .vtc-suction-out { bottom: calc(100% + 4px); }
+.vtc-suction:is([data-out="low"], [data-out="none"]) .vtc-suction-out { top: calc(100% + 4px); }
+/* 初回のお姉さんの注文（軽め）: 「軽い」の段を金の矢印で指す */
+.vtc-suction-goal { display: none; position: absolute; right: -24px; bottom: calc(100% / 6); width: 15px; height: 4px; border-radius: 2px; background: #ffe17d; transform: translateY(50%); filter: drop-shadow(0 0 3px #241930); }
+.vtc-suction-goal::before { content: ""; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); border-block: 7px solid transparent; border-right: 10px solid #ffe17d; }
+.vtc-water-pic.light-lesson .vtc-suction-goal { display: block; }
+@media (prefers-reduced-motion: reduce) { .vtc-suction-seg { transition: none; } }
 
 .vtc-card.recommended { outline: 2px solid #b1e4d4; outline-offset: 2px; }
 
