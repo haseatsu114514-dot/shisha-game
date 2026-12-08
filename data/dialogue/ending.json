@@ -203,6 +203,11 @@
           "text": "お腹ぺこぺこ。……あと、ちょっと甘やかしてほしい"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_minto_epilogue",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "味見用の皿を受け取ると、栞さんが俺の肩に額を預けた。"
@@ -211,6 +216,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "うん。どっちの話も聞きたい"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "minto",
@@ -301,6 +310,11 @@
           "text": "……次のページです。まだ見ちゃ、だめ"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_epilogue",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "閉じたスケッチブックの上に、つむぎが俺の手を置く。"
@@ -309,6 +323,10 @@
           "speaker": "tsumugi",
           "face": "normal",
           "text": "今日は、描くほうを休みます"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -743,6 +761,11 @@
           "text": "夕方のtonari。扉が開いて、大きなスーツケースが先に入ってきた。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_noor_epilogue",
+          "portrait_only": true
+        },
+        {
           "speaker": "noor",
           "face": "smile",
           "text": "ハジメ！ 来ちゃった。……ほんとに来ちゃった"
@@ -756,6 +779,10 @@
           "speaker": "noor",
           "face": "smile",
           "text": "約束、覚えてる？ 今度は、ハジメがガイドの番"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
