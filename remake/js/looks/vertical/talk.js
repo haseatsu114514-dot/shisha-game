@@ -227,7 +227,9 @@ export function createTalkScene(frame) {
     const wide = band.dataset.frame === "eyes";
     // 目元の帯は、幅に合わせると縦画面では細すぎる（高さ 162 → 50px ほど）ので、高さを絵の場所の 3 割にして、顔を真ん中に左右を切る
     // 寄りの帯は絵の場所の幅の 68%（2026-11-28 オーナー「少し大きすぎかも　もう一回り小さく」で 80% から縮めた）
-    const s = wide ? (H * 0.3) / f.h : (W * 0.68) / f.w;
+    // アダム初回の寄り帯だけ、一回り小さくする（#5012）。
+    const widthRatio = Number(band.dataset.portraitWidth) || 0.68;
+    const s = wide ? (H * 0.3) / f.h : (W * widthRatio) / f.w;
     const top = wide ? H * 0.38 - (f.h * s) / 2 : H * 0.78 - f.h * s;
     const left = wide ? W / 2 - f.face[0] * s : 0;
     const holder = el("div.vt-cutin-band", { style: { width: `${f.w}px`, height: `${f.h}px`, transform: `translate(${left}px, ${top}px) scale(${s})` } });
