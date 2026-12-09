@@ -85,7 +85,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 }
 .vt-shell[hidden] { display: none; }
 .vt-shell *, .vt-shell *::before, .vt-shell *::after { box-sizing: border-box; }
-:where(.vt-shell) button { font: inherit; color: inherit; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* ボタンの字は既定で太字（中字以下の細い字は見づらいので、ボタン・札・注記には使わない。2026-12-09 オーナー指示「細字はNG」） */
+:where(.vt-shell) button { font: inherit; font-weight: 700; color: inherit; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :where(.vt-shell) img { display: block; -webkit-user-drag: none; user-select: none; }
 .vt-ic { width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .vt-ic .f { fill: currentColor; stroke: none; }
@@ -318,7 +319,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* 会話の返事は talk.js が文節の切れ目に <wbr> を入れる（vn/text.js の phraseChunks。台詞と同じ規則）。そこ以外では折らない。
    Safari は word-break: auto-phrase に対応せず、「相手ってど／んな」と語の途中で折れていた（#4716）。長すぎる断片だけ anywhere で溢れを防ぐ */
 .vt-choice b.vt-ph { word-break: keep-all; overflow-wrap: anywhere; }
-.vt-choice small { font-size: calc(1.25 * var(--u)); font-weight: 500; color: #ffffffb3; }
+.vt-choice small { font-size: calc(1.25 * var(--u)); font-weight: 700; color: #ffffffc4; }
 .vt-choice[aria-current="true"] { color: #fff; border-color: var(--ui); background: color-mix(in srgb, var(--ui) 26%, #120c1dcc); box-shadow: 0 0 0 calc(0.1 * var(--u)) var(--ui), 0 0 calc(2 * var(--u)) color-mix(in srgb, var(--ui) 45%, transparent); }
 .vt-choice[aria-current="true"] > i { background: var(--ui); box-shadow: 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--ui) 30%, transparent), 0 0 var(--u) var(--ui); }
 .vt-choice[aria-disabled="true"], .vt-choice[disabled] { color: #ffffff73; }
@@ -757,8 +758,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vtc-tut-text.small { font-size: 0.88em; }
 .vtc-tut-example img { display: block; width: min(calc(11 * var(--u)), 100%); height: auto; margin: 0 auto; border-radius: calc(0.8 * var(--u)); }
 .vtc-tut-label { display: block; margin-bottom: calc(0.1 * var(--u)); font-size: calc(1.35 * var(--u)); font-weight: 700; letter-spacing: 0.06em; color: #ffe2a6; }
-.vtc-tut-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--u); min-height: calc(2.4 * var(--u)); }
-.vtc-tut-dots { display: flex; align-items: center; gap: calc(0.5 * var(--u)); }
+.vtc-tut-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(0.6 * var(--u)) var(--u); min-height: calc(2.4 * var(--u)); }
+/* 段の点が多い・吹き出しが温度計の手前で狭い時（吸い出しの9段など）は、「やってみる」を点の下の行へ送る。字は縦に折らない（2026-12-09 オーナー指摘） */
+.vtc-tut-dots { display: flex; align-items: center; gap: calc(0.5 * var(--u)); margin-right: auto; }
 .vtc-tut-dots i { width: calc(0.8 * var(--u)); height: calc(0.8 * var(--u)); border-radius: calc(0.4 * var(--u)); background: #ffffff38; transition: width 0.3s var(--ease-out), background 0.3s; }
 .vtc-tut-dots i.done { background: color-mix(in srgb, var(--acc) 55%, transparent); }
 .vtc-tut-dots i.on { width: calc(2 * var(--u)); background: var(--acc); box-shadow: 0 0 calc(0.6 * var(--u)) var(--acc); }
@@ -767,7 +769,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vtc-tut-next::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(0.9 * var(--u)); height: calc(0.9 * var(--u)); margin: calc(-0.7 * var(--u)) 0 0 calc(-0.45 * var(--u));
   border: solid var(--acc); border-width: 0 calc(0.22 * var(--u)) calc(0.22 * var(--u)) 0; transform: rotate(45deg); animation: vtc-tut-bob 1.2s ease-in-out infinite; }
 @keyframes vtc-tut-bob { 50% { translate: 0 calc(0.35 * var(--u)); } }
-.vtc-tut-go { min-height: calc(4.4 * var(--u)); padding: 0 calc(2.4 * var(--u)); margin: calc(0.2 * var(--u)) calc(-0.6 * var(--u)) calc(0.2 * var(--u)) 0; border: calc(0.14 * var(--u)) solid var(--acc); border-radius: calc(2.2 * var(--u));
+.vtc-tut-go { flex: none; white-space: nowrap; min-height: calc(4.4 * var(--u)); padding: 0 calc(2.4 * var(--u)); margin: calc(0.2 * var(--u)) calc(-0.6 * var(--u)) calc(0.2 * var(--u)) 0; border: calc(0.14 * var(--u)) solid var(--acc); border-radius: calc(2.2 * var(--u));
   font-size: calc(1.7 * var(--u)); font-weight: 700; letter-spacing: 0.06em; color: var(--deep); background: var(--acc); box-shadow: 0 0 calc(1.6 * var(--u)) color-mix(in srgb, var(--acc) 50%, transparent); touch-action: manipulation; }
 .vtc-tut-go:active { transform: scale(0.97); }
 .vtc-tut-go.nudge { animation: vtc-tut-call 0.5s ease-out; }
@@ -858,7 +860,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-ember { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: radial-gradient(ellipse at 50% 100%, #ff7a3d59 0, transparent 62%); mix-blend-mode: screen; pointer-events: none; animation: vt-tt-ember 4.6s ease-in-out infinite alternate; }
 @keyframes vt-tt-ember { from { opacity: 0.35; } to { opacity: 0.95; } }
 .vt-tt-veil { position: absolute; left: 0; right: 0; top: 30%; bottom: 0; background: linear-gradient(180deg, transparent 0%, #0b081259 24%, #0b0812c7 48%, #0b0812eb 100%); pointer-events: none; }
-.vt-tt-ver { position: absolute; z-index: 5; right: calc(1.4 * var(--u)); top: max(calc(1.3 * var(--u)), env(safe-area-inset-top, 0px)); padding: 10px; margin: -10px; font-size: calc(1.1 * var(--u)); letter-spacing: 0.06em; color: #ffffff8c; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.vt-tt-ver { position: absolute; z-index: 5; right: calc(1.4 * var(--u)); top: max(calc(1.3 * var(--u)), env(safe-area-inset-top, 0px)); padding: 10px; margin: -10px; font-size: calc(1.1 * var(--u)); font-weight: 700; letter-spacing: 0.06em; color: #ffffff8c; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .vt-tt-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 calc(1.4 * var(--u)) var(--pad-b); }
 .vt-tt-brand { position: relative; display: grid; justify-items: center; margin: 0 0 calc(1.6 * var(--u)); }
 .vt-tt-logo { position: relative; z-index: 1; width: min(calc(32 * var(--u)), calc(var(--shell-h) * 0.37)); height: auto; filter: drop-shadow(0 calc(0.5 * var(--u)) calc(1.4 * var(--u)) #000c) drop-shadow(0 0 calc(0.4 * var(--u)) #0b0812); }

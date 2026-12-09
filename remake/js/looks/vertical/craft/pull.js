@@ -4,10 +4,14 @@ import { imgFileUrl } from "../../../core/img-file.js";
 import { portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
+import { RUNAWAY_ALERT_MS } from "../../../craft/runaway-cells.js";
 
 import { meterHtml, meterNeedle, meterViewBox, portraitTools } from "./art.js";
 
 const SERVE_LABEL = "提供";
+// 暴走マスの知らせは、マスが決まった時に数秒（RUNAWAY_ALERT_MS）だけ出して消す（ずっとは出さない。2026-12-09 オーナー指示）。
+// 説明の間はまだマスが決まっていないので出さない（「暴走マス 0個」と出ていた）
+const RUNAWAY_ALERT_FADE_MS = 500;
 
 export const pullView = {
   id: "pull", step: "pull", intro: true,
@@ -34,6 +38,21 @@ export const pullView = {
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
     let leafSignature = "", bandSignature = "", needleObserver, sourceNeedle = null, shownCount;
+    let alertKey = "", alertTimers = [];
+    const clearAlertTimers = () => { alertTimers.forEach(clearTimeout); alertTimers = []; };
+    /** 被弾の数と決まった暴走マスの数が替わった時だけ出し直し、RUNAWAY_ALERT_MS 後に薄れて消える。 */
+    function showRunawayAlert(hits, cells) {
+      const key = hits && cells ? `${hits}|${cells}` : "";
+      if (key === alertKey) return;
+      alertKey = key;
+      clearAlertTimers();
+      runawayAlert.classList.remove("leaving");
+      setText(runawayAlert, key ? `蒸らし被弾 ${hits}回 → 暴走マス ${cells}個` : "");
+      if (!key) return;
+      alertTimers.push(setTimeout(() => runawayAlert.classList.add("leaving"), RUNAWAY_ALERT_MS));
+      alertTimers.push(setTimeout(() => { runawayAlert.classList.remove("leaving"); setText(runawayAlert, ""); },
+        RUNAWAY_ALERT_MS + RUNAWAY_ALERT_FADE_MS));
+    }
     const actions = el("div.vtc-pull-actions");
     const ctrl = el("div.vtc-pull-controls", [legend, runawayAlert, gauge, life, actions]);
     let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
@@ -65,6 +84,8 @@ export const pullView = {
       pic, ctrl, spots: { gauge: [legend, gauge] },
       leave() {
         endPose();
+        clearAlertTimers();
+        alertKey = "";
         layer?.destroy();
         layer = null;
         needleObserver?.disconnect();
@@ -134,7 +155,7 @@ export const pullView = {
         const bounds = [...dial.querySelectorAll(".pg-just")].flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
         const { downEnd, keepEnd, rainbowStops, platinumStops, runawayCells, runawayDesign, cellCount } = dial.parentElement.dataset;
         const hits = Number(play.dataset.runawayHits || 0);
-        setText(runawayAlert, hits ? `蒸らし被弾 ${hits}回 → 暴走マス ${JSON.parse(runawayCells || "[]").length}個` : "");
+        showRunawayAlert(hits, JSON.parse(runawayCells || "[]").length);
         if (runawayDesign) gauge.dataset.runawayDesign = runawayDesign;
         else delete gauge.dataset.runawayDesign;
         const edges = [Number(downEnd), Number(keepEnd)];

@@ -246,16 +246,18 @@ await suite("craft-materials", async check => {
       await click(page, '.bench-guide[open] [data-test="bench-guide-close"]', touch);
       await page.locator('[data-test="hole-template-outer12-middle12"]').waitFor();
       assert.equal(await page.locator(".bench-demo-sheet").count(), 0, "穴あけのお手本は廃止（#3815）");
+      // 札は吸いの軽い順。大きな字は「軽くする・普通・重くする」、小さな字で穴の数（2026-12-09 オーナー指摘）。
       const initialTemplates = [
-        { id: "outer12-middle12", label: "外周12穴＋中周12穴", counts: { outer: 12, middle: 12, inner: 0 } },
-        { id: "outer12", label: "外周12穴", counts: { outer: 12, middle: 0, inner: 0 } },
         // 保存済みのIDは維持し、現在の中心入り36穴は外周18＋中周12＋内周6。
-        { id: "outer12-middle16-inner8", label: "中心入り36穴", counts: { outer: 18, middle: 12, inner: 6 } },
+        { id: "outer12-middle16-inner8", feel: "軽くする", label: "中心入り36穴", counts: { outer: 18, middle: 12, inner: 6 } },
+        { id: "outer12-middle12", feel: "普通", label: "外周12穴＋中周12穴", counts: { outer: 12, middle: 12, inner: 0 } },
+        { id: "outer12", feel: "重くする", label: "外周12穴", counts: { outer: 12, middle: 0, inner: 0 } },
       ];
       assert.equal(await page.locator('.ht-option').count(), 3);
       assert.deepEqual(await page.locator('.ht-option').evaluateAll(nodes => nodes.map(node => node.dataset.test)),
         initialTemplates.map(template => `hole-template-${template.id}`));
-      assert.deepEqual(await page.locator('.ht-option .btn-label').allTextContents(), initialTemplates.map(template => template.label));
+      assert.deepEqual(await page.locator('.ht-option .btn-label').allTextContents(), initialTemplates.map(template => template.feel));
+      assert.deepEqual(await page.locator('.ht-option .ht-option-holes').allTextContents(), initialTemplates.map(template => template.label));
       for (const template of initialTemplates) {
         await click(page, `[data-test="hole-template-${template.id}"]`, touch);
         assert.equal(await page.locator(".ht-preview .foil-hole").count(), 0, `${template.id}: the preview has no punched holes`);

@@ -48,13 +48,14 @@ for (const line of added) {
 // 3. 灯す前は選べない → 盤で灯したその場で身につき、次の一台から選べる（SBD163。相談は無い）
 core.newGame();
 growth.setGrowthPreview(true);
-assert.deepEqual(ids(core.state.flags), [DEFAULT_HOLE_TEMPLATE, "outer12", "outer12-middle16-inner8"], "新しいゲームでは初めから3種類を選べる");
+assert.deepEqual(ids(core.state.flags), ["outer12-middle16-inner8", DEFAULT_HOLE_TEMPLATE, "outer12"], "新しいゲームでは初めから3種類を選べる");
 growth.ensureGrowth().nodes.push("M-W2");
 growth.ensureGrowth(); // 盤で灯した時（commitPending）と同じそろえ
 assert.deepEqual(growth.readyLessons("sumi"), [], "相談の会話は出ない");
 assert.equal(core.state.flags[FLAG], true);
 assert.equal(core.state.flags._coal_four_unlocked, true);
-assert.deepEqual(ids(core.state.flags), ["outer24", "outer12-middle12", "outer12", "outer12-middle16-inner8"], "習得後は外周24穴を選べる");
+// 並びは吸いの軽い順（軽くする→普通→普通・外周→重くする。2026-12-09 オーナー指示）
+assert.deepEqual(ids(core.state.flags), ["outer12-middle16-inner8", "outer12-middle12", "outer24", "outer12"], "習得後は外周24穴を選べる");
 assert.equal(growth.learnLesson("M-W2"), false, "二重に習得しない");
 // 一台の開始時に、その時点の解放でテンプレートを確定する（craft/session.js の newSession）
 const session = fs.readFileSync(new URL("../js/craft/session.js", import.meta.url), "utf8");
@@ -83,7 +84,7 @@ assert.equal(core.state.flags[FLAG], true, "LOAD後も外周24穴を選べる");
   core.newGame();
   const g = growth.ensureGrowth();
   growth.ensureGrowth();
-  assert.deepEqual(ids(core.state.flags), [DEFAULT_HOLE_TEMPLATE, "outer12", "outer12-middle16-inner8"], "灯していないセーブ");
+  assert.deepEqual(ids(core.state.flags), ["outer12-middle16-inner8", DEFAULT_HOLE_TEMPLATE, "outer12"], "灯していないセーブ");
   g.nodes.push("M-W2");
   growth.ensureGrowth();
   assert.equal(core.state.flags[FLAG], true, "灯しただけの旧セーブ");

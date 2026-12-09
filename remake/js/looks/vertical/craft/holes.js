@@ -71,10 +71,10 @@ export const holesView = {
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
     { target: "foil", say: "穴は多けりゃいいってもんじゃねぇ" },
-    { target: ["cards", "foil"], say: "注文と熱の回り方を考えて、意図を持って配置を選べ" },
+    { target: ["cards", "foil"], say: "注文に合わせて、軽くする・普通・重くするを選べ" },
     { target: "foil", say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう" },
     { target: "poke", say: "同じ位置と押す長さで揃えると高得点だ" },
-    { target: "count", say: "穴が多いほど、大きいほど吸い感は軽くなる" },
+    { target: "count", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
     { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
@@ -378,13 +378,17 @@ export const holesView = {
         }
         if (phase === "choose") {
           const options = [...panel.querySelectorAll(".ht-option, .hole-reuse")];
-          const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node), on: node.getAttribute("aria-pressed") === "true", off: !live(node), recommended: node.dataset.recommended === "true",
+          // 札は大きく「軽くする／普通／重くする」、下に小さく穴の数（本編の札の .btn-label と .ht-option-holes。2026-12-09 オーナー指示）
+          const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node),
+            holes: textOf(node.querySelector(".ht-option-holes")), label: node.getAttribute("aria-label") || "",
+            on: node.getAttribute("aria-pressed") === "true", off: !live(node), recommended: node.dataset.recommended === "true",
             id: (node.dataset.test || "").replace(/^hole-template-/, "") }));
-          const nextCards = JSON.stringify(items.map((item) => [item.live, item.name]));
+          const nextCards = JSON.stringify(items.map((item) => [item.live, item.name, item.holes]));
           if (nextCards !== cardSig) {
             cardSig = nextCards;
-            cards.replaceChildren(...items.map((item) => el("button.vtc-card.vtc-ht-card", { type: "button", dataset: { live: item.live, test: `vt-${item.live}` }, "aria-label": item.name }, [
+            cards.replaceChildren(...items.map((item) => el("button.vtc-card.vtc-ht-card", { type: "button", dataset: { live: item.live, test: `vt-${item.live}` }, "aria-label": item.label || item.name }, [
               el("span.vtc-ht-art", { html: item.live === "hole-reuse" ? patternSvg("") : patternSvg(item.id) }), el("b", { text: item.name }),
+              item.holes ? el("small.vtc-ht-holes", { text: item.holes }) : null,
             ])));
           }
           items.forEach((item, i) => {

@@ -51,7 +51,10 @@ assert.equal(drawFeel({ water: .46, pack: "normal" }), "軽い");
 const reading = (total, pack = "normal") => drawResistance({ ...normal, pack, holes: { total } });
 assert(reading(23) > reading(24) && reading(24) > reading(25));
 assert.equal(drawFeel({ ...normal, holes: { total: 23 } }), "普通");
-assert.equal(reading(12, "fluffy"), reading(24));
+// 穴は8穴ごとに詰め方1段ぶん（2026-12-09 に12穴→8穴へ。軽くする36穴・重くする12穴は詰め方1.5段ぶん動く）
+assert.equal(reading(16, "fluffy"), reading(24));
+assert.equal(reading(12) - reading(24), 1.5);
+assert.equal(reading(24) - reading(36), 1.5);
 assert(reading(60, "firm") < reading(48, "firm"));
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
