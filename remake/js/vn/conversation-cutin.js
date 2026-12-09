@@ -51,6 +51,8 @@ export const LEAVE_MS = { cut: 180, soft: 320, eyes: 180 };
 export const CUES = [
   { id: "2a", kind: "2a", dialogue: "ch2_tsumugi_color", speaker: "tsumugi", art: "downcast", text: "はい。……お水が要る顔でした" },
   // 序盤のアピール（#3660）は、台本に元からある「その顔」の行へ置き直した（CCR04。冒頭の「なんか、負けられないなあ」と、つむぎ初回の「……猫です」は外した）
+  // #5016: 序盤にはじめの顔を出す。大会出場をためらう選択（hesitate）でスミさんが顔に触れる行（立ち絵はスミさん1枚だけの時に出る）
+  { id: "2c", kind: "2c", dialogue: "ch1_opening", speaker: "sumi", art: "flustered", text: "……顔に出てるぞ。まあいい、C.STATIONの受付で登録してこい" },
   { id: "2c", kind: "2c", dialogue: "ch1_adam_first", speaker: "adam", art: "flustered", portraitWidth: 0.60, text: "ふっ……その顔。ダブルアップルの魔力に堕ちたようだな" },
   { id: "2c", kind: "2c", dialogue: "ch1_tsumugi_third", speaker: "tsumugi", art: "flustered", text: "……急に、そんな顔しないでください" },
   { id: "5", kind: "5", dialogue: "samechan_bond_finale", speaker: "hajime", art: "grateful", text: "大事に使います。ありがとうございます" },
