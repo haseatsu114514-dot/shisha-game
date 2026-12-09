@@ -150,9 +150,8 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     const b = HEAT_TUNING.startBurn;
     const put = (name, value) => { if (c.node.style.getPropertyValue?.(name) !== value) c.node.style.setProperty(name, value); };
     put("--red", clamp(b + (1 - b) * progress, 0, 1).toFixed(3));
-    put("--hot", clamp((progress - .44) / .22, 0, 1).toFixed(3));
-    put("--ash", clamp((progress - .83) / .17, 0, 1).toFixed(3));
-    put("--white", clamp((progress - 1.12) / .34, 0, 1).toFixed(3));
+    put("--hot", clamp((progress - .85) / .3, 0, 1).toFixed(3));
+    put("--ash", clamp((progress - .9) / .5, 0, 1).toFixed(3));
   };
 
   const loop = (now) => {

@@ -100,6 +100,8 @@ export function holeSizeStability(rings) {
 const sizeName = (size) => Object.entries(HOLE_SIZES).find(([, value]) => value === size)?.[0] || "small";
 
 export const STANDARD_OPENINGS = 24;
+// 貼ったばかりで穴の無いアルミ。吸い感の目盛りは、穴あけの工程に入ってから穴を開けるまでこの重さを出す（VCP15）
+export const UNPUNCHED = Object.freeze({ total: 0, holeSizes: Object.freeze({}) });
 // 通気の基準は通常の小穴24個。アルミを使わない台と穴の記録が無い台は中立。
 export function effectiveOpenings(holes) {
   if (holes?.skipped) return STANDARD_OPENINGS;

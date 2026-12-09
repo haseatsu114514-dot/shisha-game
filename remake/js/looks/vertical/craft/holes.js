@@ -75,7 +75,7 @@ export const holesView = {
     { target: "foil", say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう" },
     { target: "poke", say: "同じ位置と押す長さで揃えると高得点だ" },
     { target: "count", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
-    { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
+    { target: "draw", say: "吸い感の目盛りは今の重さだ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
     ...(mode === "drill" && extras.some(line => line.label === "狙う")

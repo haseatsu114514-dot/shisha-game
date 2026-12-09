@@ -12,11 +12,10 @@ const SPOTS = {
   4: [[.32, .24, "左奥"], [.565, .24, "右奥"], [.32, .57, "手前左"], [.58, .57, "手前右"]],
 };
 export const coalSpots = count => SPOTS[count] || SPOTS[3];
+// 炭の絵は Blender 版より前の、ひびの入った質感の炭（VCP14）。焼け具合は着火の絵を明るく・灰色にして重ねる。
 export const coalSpriteFiles = type => {
   const shape = coalShape(type);
-  const coal = shape === "flat" ? "coal_flat" : "coal";
-  return { cold: `heat_${shape}_cold.png`, lit: `heat_${shape}_lit.png`, hot: `${coal}_glowing.png`,
-    ash: `${coal}_just.png`, white: `${coal}_white.png` };
+  return { cold: `heat_${shape}_cold.png`, lit: `heat_${shape}_lit.png` };
 };
 const CARRIER_SPOTS = [[.52, .80], [.39, .73], [.64, .73], [.50, .64]];
 
@@ -36,9 +35,8 @@ export function buildHeatView(types, { count = 3, compact = false } = {}) {
     } }, [
       artImg(files.cold, coalWidth, "c-cold"),
       artImg(files.lit, coalWidth, "c-red"),
-      artImg(files.hot, coalWidth, "c-hot"),
-      artImg(files.ash, coalWidth, "c-ash"),
-      artImg(files.white, coalWidth, "c-white"),
+      artImg(files.lit, coalWidth, "c-hot"),
+      artImg(files.lit, coalWidth, "c-ash"),
     ]);
     const node = el("button.coal", {
       dataset: { test: "coal-" + i, position: label },
@@ -76,7 +74,6 @@ export function buildHeatView(types, { count = 3, compact = false } = {}) {
       "--red": c.node.style.getPropertyValue("--red"),
       "--hot": c.node.style.getPropertyValue("--hot"),
       "--ash": c.node.style.getPropertyValue("--ash"),
-      "--white": c.node.style.getPropertyValue("--white"),
     }, dataset: { test: "stored-coal-" + index, phase: timing.phase } }, [sprite]);
     stored.append(coal);
     counter.textContent = stored.children.length + " / " + coals.length;

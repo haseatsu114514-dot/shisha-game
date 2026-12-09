@@ -500,9 +500,8 @@
 .coal-sprite { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) rotate(var(--coal-angle, 0deg)); transform-origin: center bottom; pointer-events: none; }
 .coal-sprite > .art { position: absolute; left: 0; bottom: 0; pointer-events: none; image-rendering: auto; }
 .c-red { opacity: var(--red, 0); }
-.c-hot { opacity: var(--hot, 0); }
-.c-ash { opacity: var(--ash, 0); }
-.c-white { opacity: var(--white, 0); }
+.c-hot { opacity: var(--hot, 0); filter: brightness(1.10); }
+.c-ash { opacity: var(--ash, 0); filter: grayscale(.95) brightness(.8); }
 .coal-corners { position: absolute; inset: 0; border: 2px solid #ddd7c077; border-radius: 5px; pointer-events: none; mask-image: linear-gradient(#000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)), linear-gradient(90deg, #000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)); mask-composite: intersect; }
 .coal.pikan .coal-sprite { filter: brightness(1.65) drop-shadow(0 0 10px #ffc978b3); animation: heat-flash .26s ease-out infinite alternate; }
 @keyframes heat-flash { from { filter: brightness(1.9) drop-shadow(0 0 12px #ffd58acc); } to { filter: brightness(1.12) drop-shadow(0 0 3px #ff9a3c44); } }
@@ -1581,8 +1580,7 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .draw-gauge-track { position: relative; grid-column: 1 / -1; margin: 1px 4px; height: 6px; border-radius: 3px; background: linear-gradient(to right, #527277 32%, #24202a 32% 34%, #74737a 34% 66%, #24202a 66% 68%, #826377 68%); }
 .draw-gauge-track > i { position: absolute; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
 .draw-gauge-now { left: var(--draw-now); width: 6px; height: 6px; background: #edfffb; box-shadow: 0 0 0 1px #1b3033; }
-.draw-gauge-preview { left: var(--draw-next); width: 10px; height: 10px; border: 1.5px dashed #fff3b8; }
-.draw-feel-gauge[data-current=""] .draw-gauge-now, .draw-feel-gauge[data-forecast=""] .draw-gauge-preview { display: none; }
+.draw-feel-gauge[data-current=""] .draw-gauge-now { display: none; }
 .bench-right > .draw-feel-gauge { position: absolute; z-index: 3; top: 3px; right: 48px; }
 
 .foil-hole.reference { outline: 1px dashed #ffe1a0; outline-offset: 3px; }

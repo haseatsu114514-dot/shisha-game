@@ -484,8 +484,8 @@ export function createCraftScene(frame) {
     const hideDraw = !source || source.hidden;
     if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
     if (!hideDraw) {
-      const { current, forecast } = source.dataset;
-      updateDrawGauge(drawGauge, current ? Number(current) : null, forecast ? Number(forecast) : null);
+      const { current } = source.dataset;
+      updateDrawGauge(drawGauge, current ? Number(current) : null);
     }
     syncCount();
     syncResult();

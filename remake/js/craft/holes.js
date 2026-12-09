@@ -18,7 +18,7 @@ import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
-  bowlFoilFit, effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
+  bowlFoilFit, foilHeatProfile, UNPUNCHED, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel, templateName } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
 import { equipSpecOf } from "./temperature-model.js";
@@ -187,8 +187,8 @@ async function chooseTemplate(panel, cs, freshPhases) {
     const fit = bowlFoilFit(holes, bowlType);
     fitStat.dataset.fit = fit > 0 ? "good" : fit < 0 ? "poor" : "neutral";
     fitStat.textContent = `相性：${fit > 0 ? "＋" : fit < 0 ? "−" : "標準"}${bowlLabel ? `（${bowlLabel}）` : ""}`;
-    updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), drawResistance({ ...cs, holes: null }),
-      drawResistance({ ...cs, holes }));
+    // 左上の吸い感は今の重さ。配置を選んでいる間は、まだ穴の無いアルミを貼った重さ（VCP15）
+    updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), drawResistance({ ...cs, holes: UNPUNCHED }));
   }
   draw();
   await new Promise((resolve) => {
@@ -245,7 +245,7 @@ export async function runHoles(cs) {
     el("ul", [
       ["狙う", "光る目印の近くを針が行き来する。重なったところで押す"],
       ["押し加減", "最初の穴の押し加減を覚え、同じ大きさで揃える。浅すぎると空気が通りにくい"],
-      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い「軽くする」ほど軽く、少ない「重くする」ほど重くなる。大きい穴も軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
+      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い「軽くする」ほど軽く、少ない「重くする」ほど重くなる。大きい穴も軽くなる。穴が少ないと熱がこもる。吸い感の目盛りは今の重さ"],
       ["採点", "最初の穴と同じ位置に刺す精度が60点、同じ大きさで揃える精度が40点。各目印からのずれの向きと幅を比べる"],
       ...rings.map(ring => [ring.label, ring.role]),
       // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
@@ -311,13 +311,7 @@ export async function runHoles(cs) {
   const tally = { perfect: 0, good: 0, miss: 0, rough: 0, tooClose: 0, blank: 0, shallow: 0 };
   const actualHoles = { total: 0, holeSizes: {} };
   const sizeNames = new Map(Object.entries(HOLE_SIZES).map(([key, value]) => [value, key]));
-  const planned = rings.reduce((sum, ring) => sum + ring.targets, 0);
-  const showDraw = () => {
-    const remaining = planned - actualHoles.total;
-    const projected = { total: effectiveOpenings(actualHoles) + remaining };
-    updateDrawGauge(drawGauge, drawResistance({ ...cs, holes: actualHoles }),
-      remaining ? drawResistance({ ...cs, holes: projected }) : null);
-  };
+  const showDraw = () => updateDrawGauge(drawGauge, drawResistance({ ...cs, holes: actualHoles }));
   showDraw();
   const countHole = (ring, { size, kind }) => {
     const key = sizeNames.get(size) || "small";

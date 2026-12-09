@@ -708,7 +708,7 @@ export async function stepPack(cs) {
     vessel.setAttribute("aria-label", `${DB.equipById[cs.equip.bowl]?.name || "ハガル"}：${selected.label}。${selected.surface}`);
     vessel.replaceChildren(packingBowlPreview(cs, selected.value));
     const effect = renewalCraft(cs) ? configEffectLabel("pack", selected.value) : ""; // 完成品への効果の札はリニューアルだけ（CRN16）
-    updateDrawGauge(drawGauge, drawResistance(cs), drawResistance({ ...cs, pack: selected.value }));
+    updateDrawGauge(drawGauge, drawResistance(cs)); // 今の重さだけ。詰め方の重さは札の「軽い・重い吸い心地」で見る（VCP15）
     caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: selected.desc }),
       effect && el("small.pack-effect", { text: `完成品：${effect}`, dataset: { test: "pack-effect" } })].filter(Boolean));
     choices.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === selected)));

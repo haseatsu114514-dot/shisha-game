@@ -3316,12 +3316,15 @@ await suite("look_vertical", async (check) => {
       { target: t("vt-holes-foil"), say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう", live: holesLive },
       { target: t("vt-holes-poke"), say: "同じ位置と押す長さで揃えると高得点だ", live: holesLive },
       { target: t("vt-holes-count"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
-      { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感、点線の輪が完成予想だ", live: holesLive, last: true },
+      { target: ".vtc > .draw-feel-gauge", say: "吸い感の目盛りは今の重さだ", live: holesLive, last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: holesSpots.length, ...spot });
     }
+    // VCP15: 左上の吸い感は今の重さだけ。穴を開ける前は、穴の無いアルミを貼った「重い」（矢印や完成予想の輪は出さない）
+    assert.deepEqual(await page.locator(".vtc > .draw-feel-gauge").evaluate(node => ({ value: node.querySelector(".draw-gauge-value").textContent,
+      feel: node.dataset.feel, preview: node.querySelectorAll(".draw-gauge-preview").length })), { value: "重い", feel: "重い", preview: 0 });
     assert.equal(await page.locator(".vtc-tut-say").evaluate(node => getComputedStyle(node).fontWeight), "700");
     // CRN21: 「刺す」のまわりの点の輪は無い（普通のボタン）。開けた数は左下
     const preview = await page.evaluate(() => ({ ring: document.querySelectorAll(".vtc-pips, .vtc-pip").length,

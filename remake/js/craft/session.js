@@ -23,6 +23,7 @@ import { clearComments, completed } from "./broadcast.js";
 import { isRainy } from "../daily/weather.js";
 import { runHoles } from "./holes.js";
 import { availableHoleTemplates } from "./holes_templates.js";
+import { usesFoil, UNPUNCHED } from "./holes_logic.js";
 import { runHeat } from "./heat.js";
 import { runSteamDodge } from "./steam.js";
 import { runCare, runPull } from "./pull.js";
@@ -515,7 +516,9 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
     b.panel.before(b.drawGauge);
     b.drawGauge.hidden = false;
     const waitingForWater = id === "setup" && !Number.isFinite(b.cs.water);
-    updateDrawGauge(b.drawGauge, waitingForWater ? null : drawResistance(b.cs));
+    // 目盛りは今の重さ。穴あけに入ってまだ開けていない間は、穴の無いアルミを貼った重さ（VCP15）
+    const unpunched = id === "holes" && !b.cs.holes && usesFoil(b.cs);
+    updateDrawGauge(b.drawGauge, waitingForWater ? null : drawResistance(unpunched ? { ...b.cs, holes: UNPUNCHED } : b.cs));
   } else if (b.drawGauge) b.drawGauge.hidden = true;
   b.worker.setStep(presentationStep);
   renderFatigue();
