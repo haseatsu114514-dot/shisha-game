@@ -3151,13 +3151,13 @@ await suite("look_vertical", async (check) => {
     await page.waitForTimeout(600);
     const later = await surface();
     assert(later.spread === rest.spread && later.angle === rest.angle && Math.abs(later.offset - rest.offset) < 1e-6, `and it stays put: ${JSON.stringify(later)}`);
-    // 「普通」の帯の中央は水量0.50の高さ。新しいボトルの内側は底751・上145（SVGの座標）。
+    // 「普通」の帯の中央は水量0.50の高さ。最初の金縁のボトル（2026-12-09 に戻した）の内側は底755・上209（SVGの座標）。
     const aim = await page.locator('.vtc-w-band[data-band="ideal"]').evaluate(band => Number(band.getAttribute("y")) + Number(band.getAttribute("height")) / 2);
-    assert(Math.abs(aim - 387.4) < 1e-6, `the ordinary band is centered at q=0.50: ${aim}`);
+    assert(Math.abs(aim - 427.4) < 1e-6, `the ordinary band is centered at q=0.50: ${aim}`);
     const level = await page.evaluate(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100);
     const surfaceY = await page.evaluate(() => document.querySelector(".vtc-w-level").getPointAtLength(0).y);
-    // 水量 1% あたり 7.272（waterY = 底 − 水量×(底−上)×1.2）。
-    assert(Math.abs((aim - surfaceY) / 7.272 - (level - 0.5) * 100) < 0.01, `ordinary band is at q=0.50 and the surface at q=${level}`);
+    // 水量 1% あたり 6.552（waterY = 底 − 水量×(底−上)×1.2）。
+    assert(Math.abs((aim - surfaceY) / 6.552 - (level - 0.5) * 100) < 0.01, `ordinary band is at q=0.50 and the surface at q=${level}`);
   }, { ...TALL, pageEntry: entry });
 
   await check("craft-water-in-the-shell", async (page) => {

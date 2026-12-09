@@ -6,7 +6,7 @@
 
 .vtc {
   --acc: #ffc978;
-  --draw-gauge-width: 119px;
+  --draw-gauge-width: 128px;
   --draw-gauge-left: max(var(--u), env(safe-area-inset-left, 0px));
   /* 下の段の高さ（--cp）・右下の決定の大きさ（--ok）・端の余白（--edge）・下の余白（--low）・一言のために空ける帯（--band）。試作の 844 の画面の値 */
   --cp-std: calc(30 * var(--u)); --ok: calc(11.2 * var(--u)); --edge: calc(1.4 * var(--u)); --low: calc(1.6 * var(--u)); --band: calc(3 * var(--u));
@@ -279,18 +279,18 @@
 .vtc-cabinet { position: absolute; z-index: 1; left: -41.33%; width: 222.6%; top: calc(106.9% - 0.2 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
   background: linear-gradient(180deg, #00000066 0, transparent calc(0.8 * var(--u))), repeating-linear-gradient(90deg, transparent 0 calc(25% - 0.1 * var(--u)), #0000004d calc(25% - 0.1 * var(--u)) 25%), linear-gradient(180deg, #8a6e5c, #5a463d 40%, #2c2027); }
 /* 水面の反射は白。目安に収まった状態は目安の帯と破線の色で示す。 */
-.vtc-w-deep { fill: #181817; opacity: 0.11; }
-.vtc-w-surf { fill: none; stroke: #f5f2ec; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.vtc-w-body { opacity: 0.58; } .vtc-w-deep { fill: #293943; opacity: 0.18; }
+.vtc-w-surf { fill: none; stroke: #eaf5f4; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .vtc-w-band { fill: #3e32483b; stroke: #ffe5a575; stroke-width: 1.6; }
-.vtc-w-level { fill: none; stroke: #fffdf6; stroke-width: 3; stroke-dasharray: 10 9; filter: drop-shadow(0 1px 2px #171615); }
+.vtc-w-level { fill: none; stroke: #effcff; stroke-width: 3; stroke-dasharray: 10 9; filter: drop-shadow(0 1px 2px #101923); }
 .vtc-w-line2 { fill: none; stroke: #ffdc72; stroke-width: 6; stroke-dasharray: 18 10; filter: drop-shadow(0 0 2px #0b0812) drop-shadow(0 0 5px #0b0812); }
 .vtc-water-loss { position: absolute; z-index: 2; right: calc(1.15 * var(--u)); bottom: calc(10.2 * var(--u)); padding: .28em .57em;
   border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb; color: #ffc3a2; font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
 .vtc-water-loss[hidden] { display: none; }
-.vtc-w-stream { opacity: 0.8; filter: drop-shadow(0 0 3px #e6e3dfa6); } .vtc-w-stream.in { opacity: 1; }
-.vtc-w-spill { fill: #e5e3e0; opacity: 0.74; filter: drop-shadow(0 0 3px #e6e3dfa6); }
-.vtc-w-bubbles circle { fill: #ffffff26; stroke: #fffdf6; stroke-width: 1.6; }
-.vtc-w-drops circle { fill: #fffdf6; }
+.vtc-w-stream { opacity: 0.8; filter: drop-shadow(0 0 3px #c7d9dea6); } .vtc-w-stream.in { opacity: 1; }
+.vtc-w-spill { fill: #d5e4e7; opacity: 0.74; filter: drop-shadow(0 0 3px #c7d9dea6); }
+.vtc-w-bubbles circle { fill: #ffffff26; stroke: #e8fbff; stroke-width: 1.6; }
+.vtc-w-drops circle { fill: #e2f7ff; }
 /* こぼす・注ぐ・決定を同じ大きさで1段に（左下・真ん中・右下） */
 .vtc-w-drain { left: var(--edge); bottom: var(--low); }
 .vtc-w-pour { left: 50%; bottom: var(--low); margin-left: calc(var(--ok) / -2); }
@@ -832,14 +832,32 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-water-pic[data-zone="ideal"] .vtc-w-band[data-band="ideal"],
 .vtc-water-pic[data-zone="high"] .vtc-w-band[data-band="high"] { fill: #a9e9e5ac; }
 .vtc > .draw-feel-gauge { position: absolute; z-index: 5; left: var(--draw-gauge-left); top: max(calc(6.6 * var(--u)), calc(env(safe-area-inset-top, 0px) + 48px)); }
+/* 左上の吸い感ゲージ（2026-12-09 オーナー「見づらいので色合いとか整えて」）。帯は 軽い＝水色・普通＝生成り・重い＝橙で、
+   今の段の名前も同じ色にする（色だけに頼らず名前も出す）。白い点（今）と金の点線の輪（完成予想）は大きく、細字にしない */
+.vtc > .draw-feel-gauge {
+  --draw-light: #6cc6f2; --draw-normal: #efe2c4; --draw-heavy: #f39262;
+  gap: 4px 6px; padding: 6px 9px 8px; border: 1px solid #e8c27a80; border-radius: 9px;
+  background: linear-gradient(#251c35f5, #16111ff5); box-shadow: 0 2px 8px #000a;
+}
+.vtc > .draw-feel-gauge .draw-gauge-label { color: #ffe2a6; font-size: 12px; font-weight: 700; }
+.vtc > .draw-feel-gauge .draw-gauge-value { color: var(--draw-normal); font-size: 14px; font-weight: 700; }
+.vtc > .draw-feel-gauge[data-feel="軽い"] .draw-gauge-value { color: var(--draw-light); }
+.vtc > .draw-feel-gauge[data-feel="重い"] .draw-gauge-value { color: var(--draw-heavy); }
+.vtc > .draw-feel-gauge .draw-gauge-track {
+  height: 8px; margin: 3px 6px 0; border-radius: 4px; box-shadow: 0 0 0 1px #0009;
+  background: linear-gradient(to right, var(--draw-light) 0 32%, #16111f 32% 34%, var(--draw-normal) 34% 66%, #16111f 66% 68%, var(--draw-heavy) 68%);
+}
+.vtc > .draw-feel-gauge .draw-gauge-now { width: 10px; height: 10px; background: #fff; box-shadow: 0 0 0 2px #16111f, 0 0 6px #ffffffb0; z-index: 1; }
+.vtc > .draw-feel-gauge .draw-gauge-preview { width: 16px; height: 16px; border: 2px dashed #ffd77a; }
 
 .vtc-first-hole { fill: none; stroke: #f8ca76; stroke-width: 1.2; stroke-dasharray: 2 1; }
 
 /* 吸い感の目盛り（#4916）: ボトルの右に、黄色い破線の間を拡大した3段。左上の共通ゲージと同じカードと3色で、
    位置（下ほど軽い）・形（重いほど太い台形）・名前で読める。白い破線はボトルの水面の線と同じ見た目で、水量どおりに上下する。
-   中央の「普通」がボトルの「普通」の帯（水量0.50）の高さに来るよう、帯の中心（11.6u＋1.05×bw）から目盛りの半分と見出しの分を引く。 */
+   中央の「普通」がボトルの「普通」の帯（水量0.50）の高さに来るよう、帯の中心（11.6u＋1.05×bw）から目盛りの半分と見出しの分を引く。
+   左右は、最初の金縁のボトル（Blender版より胴が太い。2026-12-09 に戻した）の右の肩・胴に重ならない位置。 */
 .vtc-suction { --sc-h: clamp(84px, calc(0.66 * var(--bw)), 168px); --sc-w: max(18px, calc(2.2 * var(--u)));
-  position: absolute; z-index: 3; left: calc(50% + 0.15 * var(--bw) + 0.8 * var(--u)); top: calc(11.6 * var(--u) + 1.05 * var(--bw) - var(--sc-h) / 2 - 24px);
+  position: absolute; z-index: 3; left: calc(50% + 0.27 * var(--bw) + 0.8 * var(--u)); top: calc(11.6 * var(--u) + 1.05 * var(--bw) - var(--sc-h) / 2 - 24px);
   display: grid; gap: 4px; padding: 5px 8px 7px; border: 1px solid #a5ceca70; border-radius: 6px; background: #191722e6; color: #f7f3ec; pointer-events: none; }
 .vtc-suction-title { color: #c1d4d2; font-size: 12px; font-weight: 700; line-height: 1.2; }
 .vtc-suction-scale { position: relative; display: grid; grid-template-columns: var(--sc-w) auto; grid-template-rows: repeat(3, 1fr); column-gap: 7px; height: var(--sc-h); }
@@ -862,8 +880,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-suction-now { position: absolute; left: -5px; width: calc(var(--sc-w) + 10px); bottom: calc(var(--suction-pos, 0) * 100%); height: 0; border-top: 3px dashed #fffdf6; transform: translateY(50%);
   box-shadow: 0 0 0 1px #171615b3; }
 .vtc-suction-now::before { content: ""; position: absolute; left: -7px; top: -8px; border-block: 6.5px solid transparent; border-left: 8px solid #fffdf6; }
-/* 点線の外: 線は端で止まり、外にいる側の端に札を出す（吸い感は近い端のまま） */
-.vtc-suction-out { position: absolute; left: 50%; transform: translateX(-50%); padding: 0.2em 0.6em; border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb;
+/* 点線の外: 線は端で止まり、外にいる側の端に札を出す（吸い感は近い端のまま）。札は目盛りより幅があるので、左をそろえて右へ伸ばす（ボトルの裾に重ねない） */
+.vtc-suction-out { position: absolute; left: -6px; padding: 0.2em 0.6em; border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb;
   color: #ffc3a2; font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
 .vtc-suction-out[hidden] { display: none; }
 .vtc-suction[data-out="high"] .vtc-suction-out { bottom: calc(100% + 4px); }
