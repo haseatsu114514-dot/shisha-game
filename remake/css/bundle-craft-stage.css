@@ -1309,6 +1309,7 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-option .craft-choice-mark { flex: none; width: 50px !important; height: 50px !important; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-option .btn-label { min-width: 0; font-size: var(--ph-text) !important; line-height: 1.15 !important; text-align: left; white-space: normal; }
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-option .ht-option-holes { flex: none; margin-left: auto; font-size: var(--ph-sub) !important; font-weight: 700; line-height: 1.15 !important; white-space: nowrap; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-description { flex: none; margin: 2px 2px 0 !important; font-size: var(--ph-sub) !important; line-height: 1.38 !important; color: var(--ph-ink); }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-help { flex: none; margin: 0 !important; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .hole-chooser .ht-help > summary {
