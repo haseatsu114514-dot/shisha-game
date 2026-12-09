@@ -41,6 +41,9 @@ export const PORTRAIT_STILLS = new Set([
   "cg_bond_ayatori",
   "cg_bond_steve",
   "cg_bond_sheikh",
+  // 好感度の締めくくり ひより・ましろ・ヌール（縦だけの絵・portrait_only。11/28 VPT17 の縦素材。9f72c9adf で「絵と台詞の内容が合わず保留」だった5枚のうち3枚。
+  // 2026-12-09 オーナー「締めくくりスチルをつないで」で、絵はそのまま各人の締めくくり場面に show_cg / hide_cg で配線、#4468）。
+  "cg_bond_hiyori", "cg_bond_mashiro", "cg_bond_noor",
   // 第4章の水着回・解散後の二人の時間（縦だけの絵・portrait_only。2026-12-02 オーナー t508u 採用、Issue #4481）。
   // 凛想の濡れたタオルの絵（#4468）もここに無いと縦で出なかったので、一緒に足す。原画は asset_sources/beach-lover-stills-20261202/。
   "cg_rio_lover_wet",

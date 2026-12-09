@@ -2592,6 +2592,11 @@
           "text": "最初は、いつにしましょうか"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_bond_hiyori",
+          "portrait_only": true
+        },
+        {
           "speaker": "hiyori",
           "text": "……休演の日。儚くする元気もない日に、頼むね",
           "face": "smile"
@@ -2604,6 +2609,10 @@
           "speaker": "hiyori",
           "text": "だから、そこで判定しないでってば",
           "face": "surprise"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
