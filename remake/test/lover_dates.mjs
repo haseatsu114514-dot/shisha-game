@@ -35,7 +35,8 @@ console.log("OK: all seven romance dates have complete data and Mashiro's voice 
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
 // これまでの64本に、つむぎの閉店後のLv2追加場面（#4689）を加えて65本。
 // さらに、つむぎの空いていた Lv1・Lv5 の追加場面（#4592「タブレット越し」「ユニットバスのドア」）で67本。
-assert.equal(milestones.length, 67);
+// さらに、つむぎの Lv5 の3本目 _c（#4468「水着でカーテンから」）で68本。
+assert.equal(milestones.length, 68);
 for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]) {
   for (let level = 1; level <= 5; level++) {
     const scene = milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`);
@@ -321,6 +322,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     // 第3弾: 露出のある場面（栞・ましろ・サメちゃん・ひより・ヌール）と、素直にかわいい場面（凛想・あげは）
     lover_minto_lv5_b: "minto", lover_mashiro_lv3_b: "mashiro", lover_samechan_lv4_b: "samechan",
     lover_hiyori_lv4_b: "hiyori", lover_noor_lv4_b: "noor", lover_rio_lv2_b: "rio", lover_ageha_lv4_b: "ageha",
+    lover_tsumugi_lv5_c: "tsumugi",
   };
   for (const [id, who] of Object.entries(extra)) {
     const scene = dialogues.find(entry => entry.dialogue_id === id);
@@ -355,7 +357,9 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     // #4468: 2026-12-08 オーナー採用のサービスシーン新スチル9枚（Grok 生成・縦だけの絵）
     lover_tsumugi_lv4_b: "cg_tsumugi_lover_lv4b", lover_minto_lv4_b: "cg_minto_lover_lv4b", lover_rio_lv3_b: "cg_rio_lover_lv3b",
     lover_ageha_lv3_b: "cg_ageha_lover_lv3b", lover_hiyori_lv2_b: "cg_hiyori_lover_lv2b", lover_samechan_lv3_b: "cg_samechan_lover_lv3b",
-    lover_mashiro_lv3_b: "cg_mashiro_lover_lv3b", lover_mashiro_lv4_b: "cg_mashiro_lover_lv4b", lover_noor_lv5_b: "cg_noor_lover_lv5b" };
+    lover_mashiro_lv3_b: "cg_mashiro_lover_lv3b", lover_mashiro_lv4_b: "cg_mashiro_lover_lv4b", lover_noor_lv5_b: "cg_noor_lover_lv5b",
+    // #4468: つむぎの新規サービスシーン（水着でカーテンから出てくる）。空き枠が無いので Lv5 の3本目 _c に置く
+    lover_tsumugi_lv5_c: "cg_tsumugi_lover_curtain" };
   for (const [scene, cg] of Object.entries(wired)) assert.deepEqual(cgOf(scene), [cg], scene);
   // #4601: ましろの夏（cg_mashiro_lover_summer）はストーリーに合わないため対象外のまま、本編では出さない。
   // lover_mashiro_lv3_b には、屋根裏でほうじ茶を焙じる場面そのままの新スチル（cg_mashiro_lover_lv3b）が

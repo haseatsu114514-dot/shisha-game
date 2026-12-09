@@ -84,6 +84,7 @@ const STILLS = [
   ["cg_tsumugi_lover_rain", "new", "つむぎ・雨の相合傘とパーカー", "lover_events", "lover_tsumugi_lv3_b", { fresh: true }],
   ["cg_tsumugi_lover_peek", "new", "つむぎ・タブレット越し", "lover_events", "lover_tsumugi_lv1_b", { fresh: true }],
   ["cg_tsumugi_lover_bathpeek", "new", "つむぎ・ユニットバスのドア", "lover_events", "lover_tsumugi_lv5_b", { fresh: true }],
+  ["cg_tsumugi_lover_curtain", "new", "つむぎ・水着でカーテンから", "lover_events", "lover_tsumugi_lv5_c", { fresh: true }],
   ["cg_minto_lover_wall", "new", "みんと・玄関で壁際（栞）", "lover_events", "lover_minto_lv3_b", { fresh: true }],
   ["cg_rio_lover_wet", "new", "凛想・波で濡れてタオルを引く", "ch4_beach", "ch4_beach_rio_lover", { fresh: true }],
   ["cg_ageha_lover_backhug", "new", "あげは・朝のバックハグ", "lover_events", "lover_ageha_lv5_b", { fresh: true }],

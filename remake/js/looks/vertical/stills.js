@@ -69,6 +69,8 @@ export const PORTRAIT_STILLS = new Set([
   // 恋人サービスシーンのスチル9枚（Grok 生成・720×1280。2026-12-08 オーナー採用、Issue #4468）。lover_events の各場面に show_cg / hide_cg で配線済み。
   "cg_tsumugi_lover_lv4b", "cg_minto_lover_lv4b", "cg_rio_lover_lv3b", "cg_ageha_lover_lv3b", "cg_hiyori_lover_lv2b",
   "cg_samechan_lover_lv3b", "cg_mashiro_lover_lv3b", "cg_mashiro_lover_lv4b", "cg_noor_lover_lv5b",
+  // つむぎの新規サービスシーン「水着でカーテンから出てくる」（lover_tsumugi_lv5_c。Grok 生成・720×1280。ピアスなし。Issue #4468・オーナー承認 2026-12-08）。
+  "cg_tsumugi_lover_curtain",
 ]);
 
 /** 登録・配線済みだが画像ファイル（remake/img/cgs/portrait/<id>.webp）が未着地のスチル。画像を追加したらここから外す。 */

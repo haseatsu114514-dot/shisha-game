@@ -662,10 +662,10 @@ await check('apart mornings mix in morning_away: not at home, not in Tokyo for M
 });
 
 await check('a hometown milestone waits while hajime is in Tokyo/Dubai and is read once he is home; others are not skipped (#2024)', async f => {
-  const tagged = Object.values(f.db.dialogues).filter(d => /^lover_\w+_lv\d(?:_b)?$/.test(d.dialogue_id) && d.metadata?.hometown).map(d => d.dialogue_id).sort();
+  const tagged = Object.values(f.db.dialogues).filter(d => /^lover_\w+_lv\d(?:_[bc])?$/.test(d.dialogue_id) && d.metadata?.hometown).map(d => d.dialogue_id).sort();
   same(tagged, ['lover_hiyori_lv1', 'lover_hiyori_lv1_b', 'lover_hiyori_lv2', 'lover_hiyori_lv2_b', 'lover_hiyori_lv3_b', 'lover_hiyori_lv4_b', 'lover_hiyori_lv5', 'lover_minto_lv2', 'lover_minto_lv3', 'lover_minto_lv3_b', 'lover_minto_lv4',
     'lover_minto_lv4_b', 'lover_minto_lv5', 'lover_minto_lv5_b', 'lover_rio_lv1', 'lover_tsumugi_lv1_b', 'lover_tsumugi_lv2', 'lover_tsumugi_lv2_b', 'lover_tsumugi_lv3', 'lover_tsumugi_lv3_b',
-    'lover_tsumugi_lv5_b']);
+    'lover_tsumugi_lv5_b', 'lover_tsumugi_lv5_c']);
   // ましろの節目は東京（mukai）が舞台。東京では同じ街なので印を付けない（第5章は tonari で思い出す形・#2024 A2）。
   assert(!tagged.some(id => id.includes('mashiro')));
   // 第3章の東京: つむぎが会いに来た日のデート。lv1 は駅までの帰り道なので東京でも読める。
@@ -730,6 +730,37 @@ await check('Tsumugi Lv2b plays once before or after the tournament, including a
     assert(f.core.load());
     same(f.core.state.loverEventsSeen, [...seen, extra]);
     assert.equal(f.core.state.lovePts.tsumugi, f.stats.AFFINITY_RANK_PTS[2]);
+    assert.equal(await f.entry.readLoverMilestone('tsumugi'), false);
+  }
+});
+
+await check('Tsumugi Lv5c (swimsuit at the curtain, #4468) is read once, after Lv5b, before or after the tournament, including after loading a save', async f => {
+  const seen = ['lover_tsumugi_lv1', 'lover_tsumugi_lv1_b', 'lover_tsumugi_lv2', 'lover_tsumugi_lv2_b', 'lover_tsumugi_lv3', 'lover_tsumugi_lv3_b',
+    'lover_tsumugi_lv4', 'lover_tsumugi_lv4_b', 'lover_tsumugi_lv5'];
+  for (const [chapter, phase] of [[2, 'daily'], [2, 'aftermath'], [5, 'daily']]) {
+    const s = f.chapterAt(chapter, ['tsumugi'], { flags: { _ch2_region: 'home' } });
+    s.phase = phase;
+    s.loveLevel.tsumugi = 5;
+    s.loverEventsSeen.push(...seen.slice(1)); // lv1 は chapterAt が既読にしている
+    f.core.save();
+    f.core.newGame();
+    assert(f.core.load());
+    assert.equal(f.core.state.phase, phase);
+    // Lv5b（ユニットバス）が先、その次が Lv5c。Lv5c は地元の場面なので、東京・ドバイにいる間は読まない。
+    assert.equal(f.romance.loverMilestoneDue('tsumugi'), 'lover_tsumugi_lv5_b');
+    f.setPlayResult(() => ({ visited: [] }));
+    assert.equal(await f.entry.readLoverMilestone('tsumugi'), true);
+    assert.equal(f.romance.loverMilestoneDue('tsumugi'), 'lover_tsumugi_lv5_c');
+    assert.equal(f.romance.loverMilestoneDue('tsumugi', { home: false }), null);
+    f.setPlayResult(() => ({ cancelled: true }));
+    assert.equal(await f.entry.readLoverMilestone('tsumugi'), false);
+    assert(!f.core.state.loverEventsSeen.includes('lover_tsumugi_lv5_c'), 'a cancelled read stays unread');
+    f.setPlayResult(() => ({ visited: [] }));
+    assert.equal(await f.entry.readLoverMilestone('tsumugi'), true);
+    f.core.newGame();
+    assert(f.core.load());
+    same(f.core.state.loverEventsSeen, [...seen, 'lover_tsumugi_lv5_b', 'lover_tsumugi_lv5_c']);
+    assert.equal(f.romance.loverMilestoneDue('tsumugi'), null);
     assert.equal(await f.entry.readLoverMilestone('tsumugi'), false);
   }
 });

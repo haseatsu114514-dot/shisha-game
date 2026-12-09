@@ -6117,6 +6117,145 @@
     ]
     },
     {
+      "dialogue_id": "lover_tsumugi_lv5_c",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは部屋の灯を、いつもの薄い橙に落とした。部屋の隅には、仕切り用のカーテンが引いてある。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは紙袋を両手で抱えたまま、俺の顔を見ては、すぐ視線を逸らした。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……これ、……絵の資料に、と思ったんです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "随分、言い淀んでるね"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……水着、なんです。……色の見え方を、自分の目で、確かめたくて"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……着替えて、きます。……この部屋、薄い橙なので、……合いそうで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎはカーテンの向こうへ消えた。しばらく、衣擦れの音だけが続いた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "衣擦れが止んで、つむぎが、水着姿のままカーテンの端を握って現れた。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_lover_curtain",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "白い生地が灯を受けて、つむぎは顔を赤らめ、片手を胸の前に添えている。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺は、かける言葉を一つも見つけられなかった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……つむぎちゃん"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……似合って、いますか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "似合ってるよ。……すごく、綺麗だ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……っ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは一歩近づき、自分の腕を、俺の腕とそっと並べた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……色の見え方、……こうしないと、比べられないので"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "指先が手の甲に触れ、白い腕が灯の下で、俺の腕と隣り合う。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……つむぎちゃん"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……資料は、口実です。……はじめさんに、見てほしくて"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……うん。ちゃんと、見てる"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "evil",
+          "text": "……この水着、ほかの人には、見せません。……この色は、はじめさんだけのです"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……この白、……はじめさんの隣だと、少し温かい色です"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは重ねた手を離せず、視線だけを床へ落とした。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……あとで、描きます。……今の色を、残したくて"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        }
+      ]
+    },
+    {
       "dialogue_id": "lover_hiyori_lv3_b",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_tonari_inside_night.png",

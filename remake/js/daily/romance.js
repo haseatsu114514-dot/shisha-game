@@ -244,7 +244,7 @@ export function loverMilestoneDue(id, { home = !awayFromHome() } = {}) {
   const level = Math.min(5, state.loveLevel[id] || 0);
   for (let n = 1; n <= level; n++) {
     const base = `lover_${id}_lv${n}`;
-    for (const eventId of [base, `${base}_b`]) {
+    for (const eventId of [base, `${base}_b`, `${base}_c`]) { // _c: 同じ段の3本目（今は lover_tsumugi_lv5_c だけ・#4468）
       const scene = DB.dialogues[eventId];
       if ((eventId !== base && !scene) || seen.includes(eventId)) continue;
       // 通常台本が欠けた時や、未完成の追加台本がある時は後段へ進まない。
@@ -278,8 +278,8 @@ export async function playLoverMilestone(id, { signal = null, home } = {}) {
     // 中断・キャンセル・別セーブへの差し替えでは記録されない。段階は基本=数値、_b 派生=文字列 "2b" 形式で
     // 既存の保存形式・ギャラリー表示に合わせ、recordRouteEvent 側で重複は排除される）
     try {
-      const stageMatch = /_lv(\d+)(_b)?$/.exec(eventId);
-      if (stageMatch) recordRouteEvent(id, stageMatch[2] ? `${stageMatch[1]}b` : Number(stageMatch[1]));
+      const stageMatch = /_lv(\d+)(?:_([bc]))?$/.exec(eventId);
+      if (stageMatch) recordRouteEvent(id, stageMatch[2] ? `${stageMatch[1]}${stageMatch[2]}` : Number(stageMatch[1]));
     } catch { /* 記録の失敗で節目の読了を妨げない */ }
     releaseLoveAffinity(id);
     save();
