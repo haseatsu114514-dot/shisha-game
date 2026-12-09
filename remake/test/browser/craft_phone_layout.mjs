@@ -109,7 +109,7 @@ await suite('craft-phone-layout', async check => {
     const drawGauge = page.locator('.bench-right > .draw-feel-gauge');
     assert(await drawGauge.isVisible(), '水で決めた吸い感を配合の中で読める');
     const waterDraw = await page.evaluate(() => QA.cs.waterResult.drawFeel);
-    assert.equal(await drawGauge.locator('.draw-gauge-value').textContent(), waterDraw, '吸い感の表示が確定した水入れの結果と一致する');
+    assert.equal(await drawGauge.locator('.draw-gauge-value').textContent(), `現在：${waterDraw}`, '吸い感の表示が確定した水入れの結果と一致する');
     assert.equal(await drawGauge.getAttribute('aria-label'), `現在の吸い感　${waterDraw}`, '読み上げでも確定した吸い感を確認できる');
     assert.equal(await page.locator('#toasts .water-level').isVisible(), false, '水位の知らせが工程レールを覆わない');
     await clean('配合: 空');

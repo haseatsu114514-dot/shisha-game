@@ -831,13 +831,16 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-water-pic[data-zone="high"] .vtc-w-band[data-band="high"] { fill: #a9e9e5ac; }
 .vtc > .draw-feel-gauge { position: absolute; z-index: 5; left: var(--draw-gauge-left); top: max(calc(6.6 * var(--u)), calc(env(safe-area-inset-top, 0px) + 48px)); }
 /* 左上の吸い感ゲージ（2026-12-09 オーナー「見づらいので色合いとか整えて」）。帯は 軽い＝水色・普通＝生成り・重い＝橙で、
-   今の段の名前も同じ色にする（色だけに頼らず名前も出す）。白い点（今）と金の点線の輪（完成予想）は大きく、細字にしない */
+   今の段の名前も同じ色にする（色だけに頼らず名前も出す）。白い点（今）は大きく、細字にしない。
+   見出しは文字の「吸い感」でなく金の吸い感のマークで、横に「現在：重い」（VCP16） */
 .vtc > .draw-feel-gauge {
   --draw-light: #6cc6f2; --draw-normal: #efe2c4; --draw-heavy: #f39262;
   gap: 4px 6px; padding: 6px 9px 8px; border: 1px solid #e8c27a80; border-radius: 9px;
   background: linear-gradient(#251c35f5, #16111ff5); box-shadow: 0 2px 8px #000a;
 }
-.vtc > .draw-feel-gauge .draw-gauge-label { color: #ffe2a6; font-size: 12px; font-weight: 700; }
+.vtc > .draw-feel-gauge .draw-gauge-label { color: #ffe2a6; font-size: 14px; }
+.vtc > .draw-feel-gauge .draw-gauge-mark path { stroke: #1d1629; }
+.vtc > .draw-feel-gauge .draw-gauge-prefix { color: #ffe2a6; font-size: 12px; }
 .vtc > .draw-feel-gauge .draw-gauge-value { color: var(--draw-normal); font-size: 14px; font-weight: 700; }
 .vtc > .draw-feel-gauge[data-feel="軽い"] .draw-gauge-value { color: var(--draw-light); }
 .vtc > .draw-feel-gauge[data-feel="重い"] .draw-gauge-value { color: var(--draw-heavy); }

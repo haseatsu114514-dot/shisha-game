@@ -1570,13 +1570,18 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .bench[data-craft-version="sakurai"] .heat-feedback .stamp { animation: none !important; }
 
 .draw-feel-gauge {
-  display: inline-grid; grid-template-columns: auto auto; align-items: baseline; gap: 3px 6px;
+  display: inline-grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 3px 6px;
   box-sizing: border-box; width: var(--draw-gauge-width, 119px); padding: 5px 7px 6px; border: 1px solid #a5ceca70; border-radius: 6px;
   background: #191722ed; color: #f7f3ec; pointer-events: none; line-height: 1.15;
 }
 .draw-feel-gauge[hidden] { display: none; }
-.draw-gauge-label { white-space: nowrap; color: #c1d4d2; font-size: 12px; font-weight: 700; }
-.draw-gauge-value { white-space: nowrap; text-align: right; font-size: 12px; }
+.draw-gauge-label { display: flex; align-self: center; color: #c1d4d2; font-size: 12px; }
+/* 吸い感のマーク: 丸を地の色で塗り、中の空気の線を札の地の色で抜く（VCP16） */
+.draw-gauge-mark { width: 1.3em; height: 1.3em; }
+.draw-gauge-mark circle { fill: currentColor; }
+.draw-gauge-mark path { fill: none; stroke: #191722; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.draw-gauge-value { white-space: nowrap; font-size: 12px; }
+.draw-gauge-prefix { color: #c1d4d2; font-weight: 700; }
 .draw-gauge-track { position: relative; grid-column: 1 / -1; margin: 1px 4px; height: 6px; border-radius: 3px; background: linear-gradient(to right, #527277 32%, #24202a 32% 34%, #74737a 34% 66%, #24202a 66% 68%, #826377 68%); }
 .draw-gauge-track > i { position: absolute; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
 .draw-gauge-now { left: var(--draw-now); width: 6px; height: 6px; background: #edfffb; box-shadow: 0 0 0 1px #1b3033; }

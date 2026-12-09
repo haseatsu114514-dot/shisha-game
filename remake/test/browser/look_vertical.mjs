@@ -3247,7 +3247,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await level(), poured, "the water stops when the button is let go");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-water-pic"]').dataset.zone
       === document.querySelector('#screen [data-test="water-step"]').dataset.zone);
-    assert.equal(await page.locator('.vtc > .draw-feel-gauge .draw-gauge-value').textContent(), "普通");
+    assert.equal(await page.locator('.vtc > .draw-feel-gauge .draw-gauge-value').textContent(), "現在：普通");
     assert.equal(await page.locator(t("water-meter")).getAttribute("aria-valuetext"), "吸い感　普通");
     assert.deepEqual(await page.locator(".vtc-w-band").evaluateAll(bands => bands.map(band => band.dataset.band)), ["low", "ideal", "high"]);
     assert.equal(await page.locator('.vtc-w-band[data-band="ideal"]').evaluate(band => getComputedStyle(band).fill), "rgba(169, 233, 229, 0.675)");
@@ -3322,9 +3322,10 @@ await suite("look_vertical", async (check) => {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: holesSpots.length, ...spot });
     }
-    // VCP15: 左上の吸い感は今の重さだけ。穴を開ける前は、穴の無いアルミを貼った「重い」（矢印や完成予想の輪は出さない）
+    // VCP15: 左上の吸い感は今の重さだけ。穴を開ける前は、穴の無いアルミを貼った「重い」（矢印や完成予想の輪は出さない）。
+    // VCP16: 見出しは吸い感のマークで、今の重さは「現在：重い」と書く
     assert.deepEqual(await page.locator(".vtc > .draw-feel-gauge").evaluate(node => ({ value: node.querySelector(".draw-gauge-value").textContent,
-      feel: node.dataset.feel, preview: node.querySelectorAll(".draw-gauge-preview").length })), { value: "重い", feel: "重い", preview: 0 });
+      feel: node.dataset.feel, preview: node.querySelectorAll(".draw-gauge-preview").length })), { value: "現在：重い", feel: "重い", preview: 0 });
     assert.equal(await page.locator(".vtc-tut-say").evaluate(node => getComputedStyle(node).fontWeight), "700");
     // CRN21: 「刺す」のまわりの点の輪は無い（普通のボタン）。開けた数は左下
     const preview = await page.evaluate(() => ({ ring: document.querySelectorAll(".vtc-pips, .vtc-pip").length,
