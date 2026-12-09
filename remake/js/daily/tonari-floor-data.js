@@ -498,20 +498,23 @@ export const SEND_LINES = Object.freeze({
 
 // 営業の種類（一回のシフト）。arrive＝来店の刻み（卓が空いていなければ、空くまで待ってから入る）、cast＝客の並び。
 // title・forecast が [昼, 夜] のものは時間帯で変わる。回した回数（level）で、注文の種類とケアの見せ方が変わる（model）。
+// 営業はどれも240刻み（2分）まで（2026-12-08 オーナー「店番は最長でも2分で終わるようにする」・#5048）。
+// 2分にした時、来店の間隔は前の0.85倍に詰め、終わりまで30秒（60刻み）を切ってから来る客は外した（客ひとりの滞在・待ち時間は変えていない）。
+export const FLOOR_NIGHT_MAX = 240;
 const night = (id, title, forecast, length, arrive, cast) => Object.freeze({ id, title, forecast, length, arrive: Object.freeze(arrive), cast: Object.freeze(cast) });
 export const NIGHTS = Object.freeze({
-  first: night("first", "はじめてのワンオペ", "客足はゆっくり。まずは六人", 320, [4, 10, 70, 130, 190],
+  first: night("first", "はじめてのワンオペ", "客足はゆっくり。まずは六人", 240, [3, 9, 60, 111, 162],
     ["first", "worker", "train", "reader", "worker"]),
-  usual: night("usual", ["いつもの昼", "いつもの夜"], "いつもどおり。十人ほど", 360, [4, 9, 14, 80, 130, 180, 230],
-    ["first", "reader", "train", "walkers", "worker", "nose", "talkers"]),
-  friday: night("friday", ["昼休みの波", "終電前の夜"], ["昼休みの短い客が続く", "終電までの短い客が続く"], 360, [4, 8, 12, 60, 100, 140, 180, 220, 260],
-    ["train", "worker", "talkers", "worker", "students", "train", "nose", "worker", "first"]),
-  rain: night("rain", ["雨の昼下がり", "雨の夜"], "雨で、長居の客が多い", 372, [4, 9, 14, 70, 130, 190, 240],
-    ["reader", "walkers", "elder", "first", "friends", "worker", "talkers"]),
-  newcomers: night("newcomers", "初めてさんの日", "初めての客が多い", 360, [4, 9, 14, 70, 120, 170, 220, 260],
-    ["first", "students", "first", "reader", "students", "worker", "first", "train"]),
-  full: night("full", "満席の日", "卓がずっと埋まりそうだ", 384, [4, 8, 12, 16, 20, 90, 135, 180, 220, 255, 285],
-    ["train", "nose", "walkers", "worker", "friends", "students", "elder", "train", "talkers", "worker", "reader"]),
+  usual: night("usual", ["いつもの昼", "いつもの夜"], "いつもどおり。八人ほど", 240, [3, 8, 12, 68, 111, 153],
+    ["first", "reader", "train", "walkers", "worker", "nose"]),
+  friday: night("friday", ["昼休みの波", "終電前の夜"], ["昼休みの短い客が続く", "終電までの短い客が続く"], 240, [3, 7, 10, 51, 85, 119, 153],
+    ["train", "worker", "talkers", "worker", "students", "train", "nose"]),
+  rain: night("rain", ["雨の昼下がり", "雨の夜"], "雨で、長居の客が多い", 240, [3, 8, 12, 60, 111, 162],
+    ["reader", "walkers", "elder", "first", "friends", "worker"]),
+  newcomers: night("newcomers", "初めてさんの日", "初めての客が多い", 240, [3, 8, 12, 60, 102, 145],
+    ["first", "students", "first", "reader", "students", "worker"]),
+  full: night("full", "満席の日", "卓がずっと埋まりそうだ", 240, [3, 7, 10, 14, 17, 77, 115, 153],
+    ["train", "nose", "walkers", "worker", "friends", "students", "elder", "train"]),
 });
 /** [昼, 夜] で分かれる言葉を、シフトの時間帯で選ぶ。 */
 export const byTime = (value, daytime) => (Array.isArray(value) ? value[daytime ? 0 : 1] : value);

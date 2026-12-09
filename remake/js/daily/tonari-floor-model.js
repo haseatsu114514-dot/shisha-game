@@ -11,7 +11,7 @@ import {
   FLAVORS, AROMATIC_SPICES, MIXES, WISHES, STAY, GUESTS, UNUSUAL_GUESTS, CALLS, MOODS, mixIdsFor,
   CALL_MISS, byTime,
 } from "./tonari-floor-data.js";
-import { floorVenue, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
+import { floorVenue, floorVenueRules, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
 import { CHAT_STAFF, STAFF_CHAT_PERCENT } from "./floor-chats.js";
 import { weightedGuest } from "./floor-guest-draw.js";
 
@@ -19,7 +19,7 @@ export const FLOOR_TABLE_COUNT = TONARI_RULES.tableCount;
 /** 1刻みの実時間（ミリ秒）。画面の時計と検査で同じ値を使う。 */
 export const FLOOR_TICK_MS = 500;
 
-// 既定（tonari）の長さ・係数。実際の営業中は state の店舗定義（FLOOR_VENUES[s.venue].rules）を読む。
+// 既定（tonari）の長さ・係数。実際の営業中は state の店舗定義と章（floorVenueRules。序盤の tonari はゆるめる・#5048）を読む。
 const T = TONARI_RULES;
 const RATE_GRADE = Object.freeze({ best: "best", good: "good", none: "off" });
 const FEVER = Object.freeze({ cost: 100, max: 300, care: 10, tend: 8, best: 14, good: 7, send: 4,
@@ -30,7 +30,7 @@ const DRINK_CHANCE = Object.freeze({ max: 0.7, good: 0.4, ok: 0.1, low: 0, mad: 
 const EXTEND_CHANCE = Object.freeze({ max: 0.35, good: 0.1, ok: 0, low: 0, mad: 0 });
 const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 const venueOf = (s) => (s?.venueOverride ? floorVenue(s.venueOverride) : floorVenue(s?.venue));
-const rulesOf = (s) => venueOf(s).rules;
+const rulesOf = (s) => floorVenueRules(s?.venueOverride || s?.venue, s?.chapter);
 
 function rng(seed) {
   let a = (Number(seed) >>> 0) || 0x9e3779b9;
@@ -181,7 +181,7 @@ const personalOrder = (o) => ({ wish: o.wish, quote: o.quote, pref: { label: o.l
 // staff＝一緒に店に立つ人（"tsumugi"＝第5章の tonari でつむぎが働く日。雑談の一部がつむぎの話になる・TFL69）
 export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, seenGuests } = {}) {
   const v = floorVenue(venue);
-  const r = v.rules;
+  const r = floorVenueRules(venue, chapter);
   const def = night ? v.nights[night] || v.nights.usual : pickNight(level, seed, { rainy, daytime, venue: v });
   const random = rng((Number(seed) >>> 0) ^ 0x51ed27);
   const duskAt = dusk && daytime ? Math.round(def.length / 2) : null; // 日が暮れる刻み
@@ -503,7 +503,7 @@ function openCall(s, table, type, { coal = false } = {}) {
 /** 仕込みが終わった一台を出す（自動）。ここで評価が決まる。 */
 function serve(s, table) {
   const v = venueOf(s);
-  const r = v.rules;
+  const r = rulesOf(s);
   const guest = guestAt(s, table);
   const result = evaluateMix(table.mix, guest.order, guest, r);
   const refill = table.refill;
@@ -553,7 +553,7 @@ function addDrink(s, table, why) {
 function tickOnce(s) {
   if (s.done) return;
   const v = venueOf(s);
-  const r = v.rules;
+  const r = rulesOf(s);
   s.t += 1;
   if (s.shuffleAt && s.t === s.shuffleAt) note(s, { type: "shuffleDone" }); // 入れ替えが済んで、新しいミックスが並んだ
   const feverOn = s.feverLeft > 0;
@@ -722,7 +722,7 @@ export function floorAct(state, action) {
   if (!action || state.done) return state;
   const s = structuredClone(state);
   const v = venueOf(s);
-  const r = v.rules;
+  const r = rulesOf(s);
   s.log = [];
   const table = action.tableId ? tableOf(s, action.tableId) : null;
   const guest = guestAt(s, table);
