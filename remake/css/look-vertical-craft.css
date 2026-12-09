@@ -797,8 +797,11 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-dodge-input .dodge-action .refresh-emblem, .vtc-dodge-input .precision-state { display:none; }
 .vtc-dodge-input .dodge-action[aria-pressed=true] { box-shadow:0 0 0 calc(.28 * var(--u)) #e2c281, var(--vt-pad-shadow); }
 .vtc-dodge-input .dodge-action:disabled { opacity:.62; }
-.vtc-dodge-input .dodge-action .refresh-copy { font:inherit; }
+.vtc-dodge-input .dodge-action .refresh-copy { font:inherit; font-weight:700; line-height:1.3; padding:0; }
 .vtc-dodge-input .dodge-refresh .refresh-copy { font-size: .78em; }
+/* 蒸らしの練習: 説明パネルは廃止（スミさんの吹き出しで言う）。開始ボタンだけを、盤の下寄りの中央に置く（#4803） */
+.vtc-dodge-arena .steam-warmup { top:63%; left:50%; bottom:auto; max-width:none; padding:0; border:0; background:none; transform:translateX(-50%); }
+.vtc-dodge-arena .steam-warmup .btn { width:auto; padding:.5em 1.6em; font-size:calc(1.9 * var(--u)); font-weight:700; white-space:nowrap; }
 .vtc-dodge-input .dodge-refresh .vtc-dodge-icon { width: 42%; }
 .vtc-dodge-icon { display:block; width:49%; height:auto; line-height:0; }
 .vtc-dodge-icon svg { width:100%; }

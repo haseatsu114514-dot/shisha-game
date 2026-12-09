@@ -499,11 +499,8 @@ export async function runSteamDodge(cs) {
     if (tutorial && cs.onboarding && !autoSkill()) {
       warmingUp = true;
       const start = el("button.btn.primary.craft-warmup-start", { text: "蒸らしを始める", dataset: { test: "steam-warmup-start" } });
-      const practice = el("div.steam-warmup", [
-        el("b", { text: "移動の練習・採点なし" }),
-        el("p", { text: "画面のドラッグか、スティックでハートを動かせます。" }),
-        start,
-      ]);
+      // 移動の練習の説明は縦画面のスミさんの吹き出し（looks/vertical/craft/dodge.js の coach）で言う。ここは開始ボタンだけ（#4803）
+      const practice = el("div.steam-warmup", [start]);
       box.append(practice);
       clock.root.style.visibility = "hidden";
       const gameClock = createCraftClock(panel);

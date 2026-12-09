@@ -68,6 +68,9 @@ await suite("portrait_live_scenes", async check => {
     assert(stick.y >= arena.y + arena.height && stick.width > tall.width * .45);
     const warmup = button(page, "steam-warmup-start");
     await warmup.waitFor();
+    // #4803: 左上の説明パネルは無く、練習の説明はスミさんの吹き出しで言う（開始ボタンだけ残る）
+    assert.equal((await page.locator(".steam-warmup").innerText()).trim(), "蒸らしを始める");
+    assert.match(await page.locator(".vtc-say-text").innerText(), /ドラッグかスティックで動かせる/);
     await page.setViewportSize(wide);
     await page.locator("#screen .steam-play .dodge .steam-warmup").waitFor();
     await page.setViewportSize(tall);

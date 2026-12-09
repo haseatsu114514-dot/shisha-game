@@ -25,7 +25,10 @@ export const dodgeView = {
       restores.push(() => anchor.replaceWith(node));
     }
     return { pic, ctrl, spots,
-      coach: () => "ハートを動かして、雑念をよけよう",
+      // 蒸らしの練習中（開始ボタンが出ている間）は、移動の説明もスミさんの吹き出しで言う（#4803。以前は左上の説明パネルだった）
+      coach: () => board?.querySelector(".steam-warmup")
+        ? "ハートはドラッグかスティックで動かせる。練習は採点なし、慣れたら始めよう"
+        : "ハートを動かして、雑念をよけよう",
       thermo: () => null,
       sync(panel) {
         const report = panel.querySelector(":scope > .result-card:not(.done) .rc-report");
