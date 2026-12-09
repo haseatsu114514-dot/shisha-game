@@ -271,21 +271,26 @@ for (const p of PURIKURA_PHOTOS) {
 const adoptedChekis = ALL_MINTO_CHEKIS.length + PURIKURA_PHOTOS.length; // チェキとプリクラ（どちらも manifest の写真）
 assert.equal(actualManifest.cgs.length, 34 + adoptedStills.length + adoptedChekis);
 assert.equal(actualEntries.filter(e => e.cg).length, 31 + adoptedStills.length + adoptedChekis, "two alternate strips and the DAY3 sketch-in-progress are excluded");
-assert.equal(actualStats.total, 31 + adoptedStills.length + adoptedChekis, "current catalog has no approved additions");
+// チェキ・プリ（kind が cheki / purikura の絵）は収集率の分子・分母に入れない（#4871 オーナー決定 2026-12-06）
+const ratedEntries = actualEntries.filter(e => !["cheki", "purikura"].includes(e.kind));
+const excludedEntries = actualEntries.filter(e => ["cheki", "purikura"].includes(e.kind));
+assert(excludedEntries.length >= adoptedChekis, "チェキ・プリの絵は除外側に入っている");
+assert.equal(actualStats.total, ratedEntries.length, "current catalog has no approved additions");
+assert.equal(actualStats.total, 31 + adoptedStills.length + adoptedChekis - excludedEntries.length);
 assert.equal(actualStats.unlocked, 0);
 assert.equal(actualStats.rate, 0);
-const expectedChars = {
-  minto: 5 + ALL_MINTO_CHEKIS.length, ageha: 3, tsumugi: 3, naru: 3, rio: 1, mashiro: 4, other: 12,
-};
-for (const p of PURIKURA_PHOTOS) expectedChars[purikuraChar[p.with] || "other"]++;
-for (const [, , char] of adoptedStills) expectedChars[char]++;
+// キャラ別の件数からも、チェキ・プリの絵は除く（#4871）。現在の正式スチル62枚の内訳
+const expectedChars = { minto: 5, ageha: 4, tsumugi: 5, naru: 4, rio: 2, mashiro: 8, other: 34 };
 for (const entry of actualEntries) assert(Object.hasOwn(CHAR_LABELS, entry.char), `${entry.id} has a character tag`);
 assert.equal(actualEntries.find(e => e.id === "cg_ch3_childhood_offered_hand").char, "mashiro");
 for (const [char, total] of Object.entries(expectedChars)) assert.equal(actualStats.byChar[char].total, total, char);
 assert.equal(Object.values(actualStats.byChar).reduce((sum, s) => sum + s.total, 0), actualStats.total);
-assert.equal(Object.values(actualStats.byKind).reduce((sum, s) => sum + s.total, 0), actualStats.total);
+assert.equal(Object.entries(actualStats.byKind).filter(([kind]) => !["cheki", "purikura"].includes(kind)).reduce((sum, [, s]) => sum + s.total, 0), actualStats.total);
+// 札ごとの件数（閲覧用）には、チェキ・プリもそのまま数える
+assert.equal(actualStats.byKind.cheki.total + actualStats.byKind.purikura.total, excludedEntries.length);
 const fullStats = galleryStats(galleryEntries(actualManifest, actualCatalog, empty, new Set(actualEntries.map(e => e.id))));
-assert.equal(fullStats.unlocked, 31 + adoptedStills.length + adoptedChekis);
+assert.equal(fullStats.unlocked, ratedEntries.length);
+assert.equal(fullStats.byKind.cheki.unlocked, actualStats.byKind.cheki.total, "チェキ・プリを全部集めても、収集率は変わらない（札の件数は増える）");
 assert.equal(fullStats.rate, 100);
 assert.equal(g.shouldAnnounceCompletion(actualStats, empty), false);
 assert.equal(g.shouldAnnounceCompletion({ total: 0, unlocked: 0 }, empty), false);
@@ -314,6 +319,13 @@ assert.equal(partialStats.rate, 33);
 assert.equal(partialStats.byKind.still.rate, 33);
 assert.equal(partialStats.byChar.minto.rate, 33);
 assert.deepEqual(thirds, thirdsBefore, "aggregation does not mutate entries");
+// チェキ・プリは、未収集でも収集済みでも収集率（全体・キャラ別）に影響しない（#4871）
+const withCheki = galleryStats([...thirds, { kind: "cheki", char: "minto", unlocked: true }, { kind: "purikura", char: "ageha", unlocked: false }]);
+assert.deepEqual([withCheki.total, withCheki.unlocked, withCheki.rate], [3, 1, 33]);
+assert.equal(withCheki.byChar.minto.total, 3);
+assert.equal(withCheki.byChar.ageha.total, 0);
+assert.deepEqual(copy(withCheki.byKind.cheki), { total: 1, unlocked: 1, rate: 100 });
+assert.deepEqual(copy(withCheki.byKind.purikura), { total: 1, unlocked: 0, rate: 0 });
 assert.equal(galleryStats([]).rate, 0);
 assert.equal(partialStats.byKind.comic.rate, 0);
 assert.equal(partialStats.byKind.movie, undefined);
@@ -324,7 +336,7 @@ const adopted = galleryEntries(actualManifest, { items: [
   { ...comic, id: "not_explicitly_approved", approved: undefined },
 ] }, { ...empty, clearedChapters: [1] }, new Set([movie.id]));
 const adoptedStats = galleryStats(adopted);
-assert.equal(adoptedStats.total, 33 + adoptedStills.length + adoptedChekis, "only approved comics add to T");
+assert.equal(adoptedStats.total, 33 + adoptedStills.length + adoptedChekis - excludedEntries.length, "only approved comics add to T");
 assert.equal(adoptedStats.unlocked, 1);
 assert.deepEqual(copy(adoptedStats.byKind.comic), { total: 2, unlocked: 1, rate: 50 });
 assert.equal(adoptedStats.byKind.movie, undefined);
