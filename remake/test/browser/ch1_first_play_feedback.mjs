@@ -86,7 +86,8 @@ await suite("ch1-first-play-feedback", async check => {
       if (holdMs) await new Promise(resolve => setTimeout(resolve, holdMs));
       button.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
     }, { waitForAim, holdMs });
-    await punch(true, hold ? 220 : 0);
+    // 標準の押し加減（0.1〜0.24 秒・2026-12-09 に短縮）の真ん中あたり
+    await punch(true, hold ? 180 : 0);
     assert.equal(await stamp.innerText(), hold ? "EXCELLENT・深さOK" : "浅い穴。次は少し長く");
     for (let i = 1; i < 12; i++) await punch(false, 0);
     assert.equal(await stamp.innerText(), "DONE");

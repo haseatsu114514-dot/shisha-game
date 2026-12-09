@@ -62,7 +62,8 @@ export const referenceDegrees = (offset, halfArc) => Math.abs(offset) / DEG * (N
  * 上限側だけ slow 倍で伸ばす。large に達したら離さなくても刺し抜ける。
  */
 // #5050: 最大径はそのまま、到達・自動確定を約半分へ。浅い／標準／少し大きいの押し分けは残す。
-export const PRESS = Object.freeze({ shallow: 0.12, small: 0.275, large: 0.425 });
+// 2026-12-09 オーナー「最高の深さまで行くまで長いので押し込みをもう少し短く」: 最深 0.425→0.33 秒（約2割短く）。標準の穴は 0.1〜0.24 秒。
+export const PRESS = Object.freeze({ shallow: 0.1, small: 0.24, large: 0.33 });
 export const HOLE_SIZES = Object.freeze({ shallow: 0.2, small: 1, wide: 1.35, large: 1.7 });
 export const pressLimit = (slow = 1) => PRESS.large * slow;
 export function pressDepth(seconds, slow = 1) {
