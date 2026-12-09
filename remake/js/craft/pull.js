@@ -40,7 +40,7 @@ import { createCraftClock } from "./clock.js";
 import { effectVisible, effectBadge, effectLine, effectTier } from "./effect-visual.js";
 import { waterComfort } from "./water.js";
 import { craftStageEnabled } from "./stage-layout.js";
-import { chooseRunawayCells, runawayDesign, runawayHeat, runawaySectors, RUNAWAY_TUNING } from "./runaway-cells.js";
+import { chooseRunawayCells, runawayDesign, runawayHeat, runawaySectors, RUNAWAY_TUNING, RUNAWAY_ALERT_MS } from "./runaway-cells.js";
 
 export { IDEAL } from "./conditions.js";
 const HOSE_PATH = "M25.5 21.5C18 25 9 26 7.5 33s8 9.5 15 7 9-1 9.5 2.5";
@@ -403,8 +403,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   if(omen)dialRow.append(omen);
   const actionButtons=[pullBtn,deepBtn,blindBtn,serveBtn].filter(Boolean);
   const controls=el(`div.pull-btns${actionButtons.length>2?".with-options":""}`,{style:actionButtons.length>2?{gridTemplateColumns:`minmax(0,1.75fr) repeat(${actionButtons.length-1},minmax(0,1fr))`}:{}},actionButtons);
-  const runawayAlert = steamHits ? el("div.pull-runaway-alert", { role: "status", dataset: { test: "pull-runaway-alert" },
-    text: `蒸らしで${steamHits}回被弾 → 暴走マス${Math.min(steamHits, cellCount - 1)}個発生！` }) : null;
+  // 暴走マスの知らせは、マスが決まった時（狙いの帯を出す時）に数秒だけ出す（ずっとは出さない。2026-12-09 オーナー指示）
+  const runawayAlert = steamHits ? el("div.pull-runaway-alert", { role: "status", hidden: true, dataset: { test: "pull-runaway-alert" } }) : null;
   const play = el("div.pull-play", [runawayAlert, dialRow, effectLine("technique", "技", "技術でゲージがゆっくり"), summary, controls]);
   if (steamHits) { play.dataset.runawayDesign = design; play.dataset.runawayHits = steamHits; }
   play.setAttribute("aria-label", "左の下げ吸いで温度を下げ、中央でキープ、右の上げ吸いで温度を上げる");
@@ -712,6 +712,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       runawayCells = chooseRunawayCells(steamHits, cellCount, rainbow, platinumStops, greenRangesAt(platinumStops));
       cs.runawayCells = [...runawayCells];
       runawayAlert.textContent = `蒸らしで${steamHits}回被弾 → 暴走マス${runawayCells.length}個発生！`;
+      runawayAlert.hidden = !runawayCells.length;
+      setTimeout(() => { runawayAlert.hidden = true; }, RUNAWAY_ALERT_MS);
     }
     const middle = (DIAL.r0 + DIAL.r1) / 2;
     const point = at => dialCoords(at, middle);

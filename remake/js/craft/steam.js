@@ -27,6 +27,7 @@ import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } f
 import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
+import { portraitDodgeSize } from "./dodge-field.js";
 
 // 雑念ははじめ自身の内心。自主練でも、その場に他の人物がいる前提にしない。
 export const DODGE_WORDS = [
@@ -100,9 +101,9 @@ export async function runSteamDodge(cs) {
     : "";
   const panel = stepPanel("steam", "蒸らし", dodgeHelp + attackHelp, { brief: "" });
   const isCurrent = () => state === owner && benchRoot(cs) === root && panel.dataset.step === "steam";
-  // 縦は同じ面積の正方形を基準にする。描画・出現位置・接触判定・指の座標がこの寸法を共用する。
+  // 縦は同じ面積（570×570）で、枠の形に合わせた長方形（portraitDodgeSize）。描画・出現位置・接触判定・指の座標がこの寸法を共用する。
   const portrait = root.ownerDocument?.documentElement.dataset.vt === "on";
-  const W = portrait ? 570 : 784, H = portrait ? 570 : 414;
+  const { W, H } = portrait ? portraitDodgeSize() : { W: 784, H: 414 };
   const box = el("div.dodge", { style: { width: `${W}px`, height: `${H}px` }, dataset: { test: "dodge", mental: "steady", refreshRadius: String(effect.radius), stage, table: table.id } });
   const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate(${W / 2 - 14}px, ${H / 2 - 14}px)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
   const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock" });

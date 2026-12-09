@@ -417,7 +417,7 @@
 .vtc-hole-count { position: absolute; inset: auto auto calc(1.4 * var(--u)) calc(1.6 * var(--u)); display: flex; align-items: baseline; gap: calc(0.3 * var(--u)); padding: calc(0.3 * var(--u)) calc(1.1 * var(--u)) calc(0.4 * var(--u)) calc(0.9 * var(--u));
   border-radius: calc(2 * var(--u)); background: #ffffff0d; color: #fff; font-variant-numeric: tabular-nums; pointer-events: none; }
 .vtc-hole-count .vtc-ic { align-self: center; margin-right: calc(0.2 * var(--u)); font-size: calc(2 * var(--u)); color: #ffe2a6; }
-.vtc-hole-count b { font-size: calc(2.4 * var(--u)); } .vtc-hole-count small { font-size: calc(1.4 * var(--u)); color: #ffffffa6; }
+.vtc-hole-count b { font-size: calc(2.4 * var(--u)); } .vtc-hole-count small { font-size: calc(1.4 * var(--u)); font-weight: 700; color: #ffffffb8; }
 @container vtshell (min-aspect-ratio: 39 / 71) { .vtc-hole-count { bottom: var(--u); } .vtc-hole-count b { font-size: calc(2 * var(--u)); } }
 /* 桜井版の「次のリングへ」「結果へ」（本編で押せる時だけ。右上の、点の輪にかからない所） */
 .vtc-pill { position: absolute; inset: calc(0.4 * var(--u)) var(--edge) auto auto; height: calc(4.2 * var(--u)); display: flex; align-items: center; padding: 0 calc(1.4 * var(--u));
@@ -432,10 +432,13 @@
 .vtc-ht-card { flex: 0 1 calc((100% - 1.6 * var(--u)) / 3); }
 .vtc-ht-cards:has(> :nth-child(4)) { justify-content: flex-start; overflow-x: auto; padding-block: 3px; }
 .vtc-ht-cards:has(> :nth-child(4)) > .vtc-ht-card { flex-shrink: 0; }
-.vtc-ht-art { display: grid; place-items: center; width: 100%; height: calc(var(--card-h) - 6.6 * var(--u)); }
+.vtc-ht-art { display: grid; place-items: center; width: 100%; height: calc(var(--card-h) - 8.4 * var(--u)); }
 .vtc-ht-mark { height: 100%; max-width: 100%; aspect-ratio: 1; fill: #fff8e8; }
 .vtc-ht-disc { fill: #c9c4bd33; stroke: #fff8e8aa; stroke-width: 1.2; }
-.vtc-ht-card b { font-size: calc(1.3 * var(--u)); line-height: 1.25; white-space: normal; text-align: center; word-break: auto-phrase; overflow-wrap: anywhere; }
+.vtc-ht-card b { font-size: calc(1.55 * var(--u)); line-height: 1.25; white-space: normal; text-align: center; word-break: auto-phrase; overflow-wrap: anywhere; }
+/* 札の下の小さな穴の数（「中心入り36穴」など）。名前は大きく「軽くする／普通／重くする」（2026-12-09 オーナー指示） */
+.vtc-ht-card .vtc-ht-holes { margin-top: calc(-0.2 * var(--u)); font-size: calc(1.05 * var(--u)); font-weight: 700; line-height: 1.25; color: #ffffffb8; text-align: center; word-break: auto-phrase; overflow-wrap: anywhere; }
+.vtc-ht-card[aria-pressed="true"] .vtc-ht-holes { color: #ffe2a6; }
 .vtc-ht-info span { font-size: clamp(12px, calc(1.7 * var(--u)), 17px); font-weight: 700; }
 .vtc-ht-info [data-fit="good"] { color: #9ee5ba; }
 .vtc-ht-info [data-fit="poor"] { color: #ffb19f; }
@@ -507,9 +510,12 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
 /* 炭焼き・吸い出し（調整の試し吸いも同じ画面）は、はじめの立ち絵と温度計の左側に出す。 */
 .vtc-count { position: absolute; z-index: 12; left: calc(2.2 * var(--u)); top: calc(6.5 * var(--u)); transform-origin: left center; height: calc(9 * var(--u)); display: grid; place-items: center; pointer-events: none;
   font-size: calc(8 * var(--u)); font-weight: 900; font-style: italic; line-height: 1; color: #fff; text-shadow: 0 0 calc(2 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) calc(1.2 * var(--u)) #000; }
-/* 穴あけは説明の吹き出しと「刺す」ボタンの間。雑念回避は残り時間バーと中央の時計の間。 */
+/* 穴あけは説明の吹き出しと「刺す」ボタンの間。雑念回避は盤（.vtc-dodge-arena。絵の枠の上 10.8u から下まで）の真ん中。
+   数えている間は真ん中の時計を消して、数字と重ねない（2026-12-09 オーナー指摘: 背の低い画面で時計の上端に掛かって位置が変だった） */
 .vtc:is([data-step="holes"], [data-step="dodge"]) .vtc-count { left: 0; right: 0; top: calc(100% - var(--cp) - var(--safe-b) - var(--u)); transform-origin: center; height: calc(6.5 * var(--u)); font-size: calc(6 * var(--u)); }
-.vtc[data-step="dodge"] .vtc-count { top: calc(14.5 * var(--u)); }
+.vtc[data-step="dodge"] .vtc-count { top: calc((10.8 * var(--u) + 100% - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b)) / 2 - 3.25 * var(--u)); }
+.vtc-dodge-arena .dodge-timer { transition: opacity 0.3s; }
+.vtc[data-step="dodge"]:has(> .vtc-count:not([hidden])) .vtc-dodge-arena .dodge-timer { opacity: 0; }
 .vtc-count.go { color: #ffe2a6; }
 /* 作りパートに入る時の導入「SHISHA MAKE START」（#4841 で導入・#4914 で作り直し。一台ごとに一度・1.4秒）。
    「火入れ」: 第1章のタイトルコール（css/look-vertical.css の .vt-ct）と同じ言葉（光の線・金の縁・明朝・火の粉・煙）で、炭に火が入って一台が始まる。
@@ -714,6 +720,9 @@ body.reduce-shake .vtc-intro-flare { display: none; }
   box-shadow:0 0 12px #ff392e99; pointer-events:none; }
 .vtc-runaway-alert:empty { display:none; }
 .vtc-runaway-alert:not(:empty) { animation:pull-runaway-alert-in .6s both; }
+/* 数秒で薄れて消える（js/looks/vertical/craft/pull.js の RUNAWAY_ALERT_MS） */
+.vtc-runaway-alert.leaving:not(:empty) { animation:vtc-runaway-alert-out .5s both; }
+@keyframes vtc-runaway-alert-out { to { opacity:0; translate:0 -10px; } }
 
 .vtc-care-pic { position: absolute; inset: 16% 17% 8% 5%; display: grid; align-content: center; gap: 1em; }
 .vtc-care-pic p { margin: 0; padding: .8em; background: #171021df; border-radius: 12px; line-height: 1.6; }
@@ -777,6 +786,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc[data-step=dodge] { background:#100c19; }
 .vtc[data-step=dodge] .vtc-pic { background:#0b0812; mask-image:none; -webkit-mask-image:none; }
 .vtc[data-step=dodge] :is(.vtc-bg,.vtc-veil) { display:none; }
+/* 雑念よけの間は、スミさんの顔と一言を出さない（説明はスポットライトで済んでいる。「？」は残す・2026-12-09 オーナー指摘） */
+.vtc[data-step=dodge] .vtc-coach { visibility:hidden; }
 .vtc-dodge-arena { position:absolute; inset:calc(10.8 * var(--u)) 0 0; overflow:hidden; }
 .vtc-dodge-arena .dodge { position:absolute; top:0; left:0; transform-origin:0 0; overflow:hidden; box-sizing:border-box; border:0; border-radius:0; background:#100e1a url("../img/ui/making/steam_mind_world.webp") center/cover; touch-action:none; pointer-events:auto; }
 .vtc-dodge-arena .dodge-timer { position:absolute; z-index:2; left:50%; top:50%; width:56%; height:22%; transform:translate(-50%,-50%); opacity:.16; color:#91ddd7; background:none; border:0; box-shadow:none; pointer-events:none; }
@@ -789,16 +800,16 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-dodge-input .dodge-pad { --stick-lift:0px; position:absolute; left:var(--edge); bottom:var(--low); top:auto; width:min(calc(23 * var(--u)),calc(var(--cp) - var(--low) - 2 * var(--u))); aspect-ratio:1; height:auto; border:0; border-radius:50%; padding:0; background: url("../img/ui/vertical/pad-ring.webp") center/cover; touch-action:none; pointer-events:auto; }
 .vtc-dodge-input .dodge-pad > span { display:none; }
 .vtc-dodge-input .dodge-knob { position:absolute; left:43%; top:43%; width:14%; height:14%; border:1px solid #c9a76c; border-radius:50%; background:#302332eb; }
-.vtc-dodge-input .dodge-action { min-width:0; min-height:0; box-sizing:border-box; position:absolute; right:var(--edge); bottom:var(--low); width:min(calc(10.5 * var(--u)),calc(var(--cp) * .39)); height:auto; aspect-ratio:1; display:grid; justify-items:center; align-content:center; gap:0; padding:0; color:#fff; border:0; border-radius:50%; background:url("../img/ui/vertical/pad-button.webp") center/cover; font-size:calc(1.3 * var(--u)); }
+.vtc-dodge-input .dodge-action { min-width:0; min-height:0; box-sizing:border-box; position:absolute; right:var(--edge); bottom:var(--low); width:min(calc(10.5 * var(--u)),calc(var(--cp) * .39)); height:auto; aspect-ratio:1; display:grid; justify-items:center; align-content:center; gap:0; padding:0; color:#fff; border:0; border-radius:50%; background:url("../img/ui/vertical/pad-button.webp") center/cover; font-size:calc(1.45 * var(--u)); font-weight:700; text-shadow:0 1px 3px #000; }
 .vtc-dodge-input :is(.dodge-precision,.dodge-slash) { bottom:calc(var(--low) + min(10.5 * var(--u),var(--cp) * .39) + .6 * var(--u)); }
 .vtc-dodge-input .slash-control { position:static; }
 .vtc-dodge-input .dodge-slash { right:calc(var(--edge) + min(10.5 * var(--u), var(--cp) * .39) + .6 * var(--u)); }
 .vtc-dodge-input .slash-control:has([data-locked=true]) { display:none; }
 .vtc-dodge-input .dodge-action .refresh-emblem, .vtc-dodge-input .precision-state { display:none; }
 .vtc-dodge-input .dodge-action[aria-pressed=true] { box-shadow:0 0 0 calc(.28 * var(--u)) #e2c281, var(--vt-pad-shadow); }
-.vtc-dodge-input .dodge-action:disabled { opacity:.62; }
+.vtc-dodge-input .dodge-action:disabled { opacity:.72; }
 .vtc-dodge-input .dodge-action .refresh-copy { font:inherit; }
-.vtc-dodge-input .dodge-refresh .refresh-copy { font-size: .78em; }
+.vtc-dodge-input .dodge-refresh .refresh-copy { font-size: .84em; letter-spacing: 0; } /* 「リフレッシュ」も太字のまま丸の中に収める（細字はNG・2026-12-09） */
 .vtc-dodge-input .dodge-refresh .vtc-dodge-icon { width: 42%; }
 .vtc-dodge-icon { display:block; width:49%; height:auto; line-height:0; }
 .vtc-dodge-icon svg { width:100%; }

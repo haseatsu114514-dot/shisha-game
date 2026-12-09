@@ -112,12 +112,14 @@ const templateResults = templates.HOLE_TEMPLATES.map((template) => {
   assert.equal(result.score, full.score); assert.equal(result.total, Object.values(template.counts).reduce((sum, count) => sum + count, 0));
   assert(logic.templateComplete(rs)); return result;
 });
-const outerOnly = { holes: templateResults[0], steamSeconds: 480 }, mixed = { holes: templateResults[1], steamSeconds: 480 };
+// 並びは吸いの軽い順（2026-12-09）。外周だけの24穴と、外周＋中周の24穴を名前で引く
+const resultOf = (id) => templateResults[templates.HOLE_TEMPLATES.findIndex((template) => template.id === id)];
+const outerOnly = { holes: resultOf("outer24"), steamSeconds: 480 }, mixed = { holes: resultOf("outer12-middle12"), steamSeconds: 480 };
 assert(logic.foilHeatProfile(outerOnly.holes).stability > logic.foilHeatProfile(mixed.holes).stability);
 assert(Math.abs(conditions.heatDelta(outerOnly, .1)) < Math.abs(conditions.heatDelta(mixed, .1)));
 assert(conditions.temperatureAfterSteam(outerOnly) < conditions.temperatureAfterSteam(mixed));
 const few = { ...outerOnly, holes: sparse };
-const airy = { ...mixed, holes: templateResults.at(-1) };
+const airy = { ...mixed, holes: resultOf(templates.LIGHT_HOLE_TEMPLATE) };
 assert.deepEqual([airy.holes.outer, airy.holes.middle, airy.holes.inner], [18, 12, 6]);
 assert(conditions.temperatureAfterSteam(few) > conditions.temperatureAfterSteam(mixed));
 assert(conditions.temperatureAfterSteam(airy) < conditions.temperatureAfterSteam(mixed));
@@ -174,7 +176,7 @@ assert(find("hole-start").disabled);
 fire("hole-template-outer12-middle16-inner8");
 assert.equal(find("hole-start").disabled, false);
 fire("hole-start"); await settle();
-for (const ring of templates.ringsForTemplate(templates.HOLE_TEMPLATES.at(-1))) {
+for (const ring of templates.ringsForTemplate(templates.HOLE_TEMPLATES.find(template => template.id === templates.LIGHT_HOLE_TEMPLATE))) {
   await punchCircle(ring.targets);
   await advance();
 }

@@ -3312,10 +3312,10 @@ await suite("look_vertical", async (check) => {
     const holesLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const holesSpots = [
       { target: t("vt-holes-foil"), say: "穴は多けりゃいいってもんじゃねぇ", live: holesLive },
-      { target: t("vt-holes-foil"), say: "注文と熱の回り方を考えて、意図を持って配置を選べ", live: holesLive },
+      { target: t("vt-holes-foil"), say: "注文に合わせて、軽くする・普通・重くするを選べ", live: holesLive },
       { target: t("vt-holes-foil"), say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう", live: holesLive },
       { target: t("vt-holes-poke"), say: "同じ位置と押す長さで揃えると高得点だ", live: holesLive },
-      { target: t("vt-holes-count"), say: "穴が多いほど、大きいほど吸い感は軽くなる", live: holesLive },
+      { target: t("vt-holes-count"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
       { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感、点線の輪が完成予想だ", live: holesLive, last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {

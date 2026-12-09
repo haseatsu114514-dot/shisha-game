@@ -19,7 +19,7 @@ import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
   bowlFoilFit, effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
-import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel } from "./holes_templates.js";
+import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel, templateName } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
 import { equipSpecOf } from "./temperature-model.js";
 import { craftStageEnabled } from "./stage-layout.js";
@@ -82,9 +82,11 @@ async function chooseTemplate(panel, cs, freshPhases) {
   const bowlLabel = { phunnel: "ファンネル", straight: "ストレート" }[bowlType];
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const choices = templates.map((template) => {
-    const button = el("button.btn.ht-option", { dataset: { test: `hole-template-${template.id}`, recommended: String(lightLesson && template.id === LIGHT_HOLE_TEMPLATE) } }, [
+    // 大きく「軽くする／普通／重くする」、下に小さく穴の数（初心者は吸いの重さで選べる・2026-12-09 オーナー指示）
+    const button = el("button.btn.ht-option", { "aria-label": templateName(template), dataset: { test: `hole-template-${template.id}`, recommended: String(lightLesson && template.id === LIGHT_HOLE_TEMPLATE) } }, [
       illustrated ? holePatternMark(ringsForTemplate(template)) : null,
-      el("span.btn-label", { text: template.label }),
+      el("span.btn-label", { text: template.feel || template.label }),
+      template.feel ? el("small.ht-option-holes", { text: template.label }) : null,
     ]);
     button.addEventListener("click", () => {
       selected = template; recalled = false; redo.clear(); SE.good(); draw();
@@ -116,7 +118,7 @@ async function chooseTemplate(panel, cs, freshPhases) {
   function updateStart() {
     if (lesson) {
       start.disabled = selected.id !== LIGHT_HOLE_TEMPLATE;
-      lesson.textContent = start.disabled ? "軽めの注文だったな。今日は穴が多い「中心入り36穴」でいくぞ"
+      lesson.textContent = start.disabled ? "軽めの注文だったな。今日は穴を多くして「軽くする」でいくぞ"
         : "それでいこう。外周から順に、同じ加減で開けるぞ";
     }
     startLabel.textContent = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
@@ -126,7 +128,7 @@ async function chooseTemplate(panel, cs, freshPhases) {
     const plane = el("div.foil-target-plane");
     preview.replaceChildren(foilSurface(), plane);
     preview.setAttribute("role", recalled ? "group" : "img");
-    preview.setAttribute("aria-label", `${selected.label}：${templateCountsLabel(selected)}`);
+    preview.setAttribute("aria-label", `${templateName(selected)}：${templateCountsLabel(selected)}`);
     RINGS.forEach((ring) => plane.append(el("div.foil-ring", {
       style: { width: `${ring.r * 100}%`, height: `${ring.r * 100}%`, opacity: selected.counts[ring.id] ? "1" : ".2" },
     })));
@@ -179,7 +181,8 @@ async function chooseTemplate(panel, cs, freshPhases) {
       holes.holeSizes = sizes;
     }
     const { warmup } = foilHeatProfile(holes);
-    drawStat.textContent = `吸い感：${drawFeel({ holes })}`;
+    // 吸い感は、水と詰め方に穴を加えた完成の見込み（左上の吸い感の目盛りと同じ。穴だけで見ると目盛りと食い違った）
+    drawStat.textContent = `吸い感：${drawFeel({ ...cs, holes })}`;
     heatStat.textContent = `熱：${warmup > 1.015 ? "上がりやすい" : warmup < .985 ? "上がりにくい" : "標準"}`;
     const fit = bowlFoilFit(holes, bowlType);
     fitStat.dataset.fit = fit > 0 ? "good" : fit < 0 ? "poor" : "neutral";
@@ -242,7 +245,7 @@ export async function runHoles(cs) {
     el("ul", [
       ["狙う", "光る目印の近くを針が行き来する。重なったところで押す"],
       ["押し加減", "最初の穴の押し加減を覚え、同じ大きさで揃える。浅すぎると空気が通りにくい"],
-      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多いほど、大きいほど軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
+      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い「軽くする」ほど軽く、少ない「重くする」ほど重くなる。大きい穴も軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
       ["採点", "最初の穴と同じ位置に刺す精度が60点、同じ大きさで揃える精度が40点。各目印からのずれの向きと幅を比べる"],
       ...rings.map(ring => [ring.label, ring.role]),
       // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
@@ -296,7 +299,7 @@ export async function runHoles(cs) {
   // 文は「穴あけを終えて結果へ」のまま。前半を分けておく（スマホの狭い列では「結果へ」だけを出す・css/craft-phone.css）
   const doneBtn = renewal ? null : el("button.btn.small.ghost", { dataset: { test: "hole-done" } }, [el("span.hole-done-lead", { text: "穴あけを終えて" }), "結果へ"]);
   const drawGauge = root?.querySelector(".draw-feel-gauge");
-  const side = el("div.hr-side", [el("small.ht-current", { text: template.label }), ringLabel,
+  const side = el("div.hr-side", [el("small.ht-current", { text: templateName(template) }), ringLabel,
       effectVisible("technique") ? effectBadge("technique", "技") : null,
       senseBand(basePerfWin, 12), effectLine("technique", "技", "技術で針がゆっくり"),
       el("div.hr-time", [el("span", { text: "TIME" }), timeBar]), feedback, plan,

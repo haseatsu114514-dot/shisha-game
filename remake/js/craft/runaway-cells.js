@@ -1,5 +1,8 @@
 // 蒸らしの被弾は既存の蒸らしスコアにだけ反映する。ここでは盤面上の危険だけを追加する。
 export const RUNAWAY_TUNING = Object.freeze({ minHeat: .045, maxHeat: .09, leafDamage: 1 });
+// 「蒸らしで○回被弾 → 暴走マス○個」の知らせを出しておく長さ（ミリ秒）。マスが決まった時に出し、これだけ経ったら消す
+// （ずっとは出さない。2026-12-09 オーナー指示。縦は looks/vertical/craft/pull.js が同じ長さで消す）
+export const RUNAWAY_ALERT_MS = 4000;
 export const runawayDesign = () => {
   // VMテスト等の素の実行環境では URLSearchParams が無いことがある。その時は既定の a に倒す。
   const search = typeof URLSearchParams === "function"
