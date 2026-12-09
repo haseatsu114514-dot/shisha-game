@@ -66,6 +66,9 @@ export const PORTRAIT_STILLS = new Set([
   "cg_yuri_ageha_samechan", "cg_yuri_ageha_minto", "cg_yuri_noor_hiyori_beach", "cg_yuri_rio_noor", "cg_yuri_mashiro_hiyori",
   // 百合スチル つむぎ×ひより（昼の tonari・手のモデル。Grok 生成・720×1280。2026-12-09 オーナーが作り直し候補 B を採用、Issue #4691。つむぎはピアスなし。配線は台本の実装時）。
   "cg_yuri_tsumugi_hiyori",
+  // 横長しか無かったヒロイン関連スチル9枚の縦版（Grok 生成・720×1280。Issue #5076。台本は触らず、横の元絵はそのまま残す。オーナー確認待ちの Draft）。
+  "cg_ch2_rio_water", "cg_hiyori_after_work", "cg_ageha_sofa_epilogue", "cg_mashiro_tea_epilogue", "cg_ch5_noor_dawn",
+  "cg_ch5_samechan_credits", "cg_ch3_mashiro_star_cups", "cg_ch5_tsumugi_water", "cg_ch1_shiori_roaster",
   // 恋人サービスシーンのスチル9枚（Grok 生成・720×1280。2026-12-08 オーナー採用、Issue #4468）。lover_events の各場面に show_cg / hide_cg で配線済み。
   "cg_tsumugi_lover_lv4b", "cg_minto_lover_lv4b", "cg_rio_lover_lv3b", "cg_ageha_lover_lv3b", "cg_hiyori_lover_lv2b",
   "cg_samechan_lover_lv3b", "cg_mashiro_lover_lv3b", "cg_mashiro_lover_lv4b", "cg_noor_lover_lv5b",
