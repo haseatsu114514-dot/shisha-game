@@ -141,8 +141,8 @@ await suite("ch1-tournament", async check => {
     }
     await page.waitForTimeout(2800);
     const visible = await page.locator('.nico').allTextContents();
-    assert.equal(visible.length, 5);
-    assert.equal(new Set(visible).size, 5, "Duplicate comments within one result");
+    assert.equal(visible.length, 10);
+    assert.equal(new Set(visible).size, 10, "Duplicate comments within one result");
     await page.evaluate(() => T.session.stepPanel("heat", "炭焼き"));
     assert.equal(await page.locator('.nico').count(), 0);
   });

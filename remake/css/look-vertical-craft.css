@@ -34,10 +34,10 @@
 
 /* 大会の観客コメント。工程結果の札と次へ進むボタンより上の空きに流す。 */
 .vtc-comments {
-  position: absolute; inset: 12% 0 auto; height: 41%; z-index: 7;
+  position: absolute; inset: 9% 0 auto; height: 46%; z-index: 7;
   overflow: hidden; pointer-events: none; container-type: inline-size;
 }
-.vtc-comments .nico { font-size: clamp(14px, calc(1.7 * var(--u)), 21px); }
+.vtc-comments .nico { font-size: clamp(16px, calc(2.1 * var(--u)), 26px); font-weight: 800; }
 #stage[data-portrait-scene] .bench > .bc-lane {
   top: 14%; bottom: auto; height: 30%; clip-path: none;
 }
