@@ -32,11 +32,14 @@
 .vtc-ic .f { fill: currentColor; stroke: none; }
 .vtc [hidden] { display: none !important; }
 
-/* 大会の観客コメント。工程結果の札と次へ進むボタンより上の空きに流す。 */
+/* 大会の観客コメント。工程結果の札と次へ進むボタンより上の空きに流す。
+   大事な表示の上には流さない（VCP19）: 上端はランク・工程の並び・左上の吸い感の札より下、
+   温度計が出ている間は右端を温度計の手前で切る（コメントは温度計の左から現れて流れる）。 */
 .vtc-comments {
-  position: absolute; inset: 9% 0 auto; height: 46%; z-index: 7;
+  position: absolute; left: 0; right: 0; top: calc(11.6 * var(--u)); height: calc(55% - 11.6 * var(--u)); z-index: 7;
   overflow: hidden; pointer-events: none; container-type: inline-size;
 }
+.vtc:has(> .vtc-thermo:not([hidden])) > .vtc-comments { right: calc(9.2 * var(--u)); } /* 温度計と左の▶の手前 */
 .vtc-comments .nico { font-size: clamp(16px, calc(2.1 * var(--u)), 26px); font-weight: 800; }
 #stage[data-portrait-scene] .bench > .bc-lane {
   top: 14%; bottom: auto; height: 30%; clip-path: none;
