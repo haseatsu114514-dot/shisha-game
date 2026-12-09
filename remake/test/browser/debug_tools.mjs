@@ -93,12 +93,14 @@ await suite("debug-tools", async check => {
         if (i % 50 === 0) await new Promise(r => setTimeout(r, 0));
       }
       const r = model.floorResult(api.state());
-      return { done: api.state().done, night: api.state().night, came: r.came, served: r.served };
+      return { done: api.state().done, night: api.state().night, planned: Object.keys(api.state().guests).length, came: r.came, served: r.served };
     });
     // 客は一人ずつ数える（二人連れは一人ずつ別の卓。TFL51）。閉店が近づくと来なくなるので、来た人数は回し方で少し変わる
+    // 営業は2分（TFL76・#5048）: 満席の日の予定は13人（いつもの夜は8人）。このボットの回し方では8〜11人が来る（1,000通りの seed で確かめた）
     assert.deepEqual([result.done, result.night], [true, "full"]);
-    assert.ok(result.came >= 12, `満席の日は大勢来る: ${result.came}`);
-    assert.ok(result.served >= 8, `ボットで回しきれる: ${result.served}`);
+    assert.ok(result.planned >= 12, `満席の日は大勢の予定: ${result.planned}`);
+    assert.ok(result.came >= 8, `満席の日は大勢来る: ${result.came}`);
+    assert.ok(result.served >= 7, `ボットで回しきれる: ${result.served}`);
     await page.locator(t("tonari-floor-result")).waitFor();
     await page.locator(t("tonari-floor-option-continue")).click();
     // 終えると、試遊は自分で閉じて元の画面（タイトル）へ戻る

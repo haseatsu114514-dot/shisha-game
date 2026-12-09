@@ -568,7 +568,9 @@ await suite("tonari-floor", async (check) => {
       await tick(2);
       assert.equal(await page.locator(t("presets")).getAttribute("data-busy"), "false");
       assert.equal(await count.textContent(), "2秒", "入れ替えが済んだら、元の「2秒」に戻る");
-      assert.equal(await lastLog(), "新しいミックスが並んだ");
+      // 入れ替えの間に次の客が来ることもある（営業2分で来店の間隔を詰めた。#5048）ので、最後の2行までを見る
+      const recent = (await page.locator(`${t("log")} p`).allInnerTexts()).slice(-2);
+      assert(recent.includes("新しいミックスが並んだ"), JSON.stringify(recent));
       assert.equal(await page.locator(t("shuffle-notice")).innerText(), "注文タイマー進行中・1卓へ戻ろう");
       assert.equal(await api((a) => C.model.floorWaitLeft(a.state(), 1)), waitBefore - 4, "入れ替えの間も、客の待ち時間は減る");
       const second = await hand(g1.order.wish);
