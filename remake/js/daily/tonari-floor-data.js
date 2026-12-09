@@ -15,7 +15,7 @@ export const PRICE = Object.freeze({ shisha: 2000, charge: 700, top: 1500, drink
  */
 // 客の気分と、来店した時の一言（say）。一言は気分ごとに8通り（2026-11-27 オーナー「どんなのが吸いたいかのセリフも言い方にバリエーション持たせたい　今パターン少ないから　ただ変な言い回しは避けてわかりやすく」・VPM35）。
 // どの一言も、その気分の言葉（フルーツ・果物／甘い・お菓子／刺激・スーッと／落ち着く・まったり など）を入れて、聞けば気分が分かるようにする。
-// フレーバーの名前は言わない（名指しは本編の人物だけ）。24字以内・末尾に「。」を付けない。おかわりでは前置きの後に続くので、「お願いします」で頼む形にしない。
+// フレーバーの名前は言わない（本編の人物も名指ししない・#5048）。24字以内・末尾に「。」を付けない。おかわりでは前置きの後に続くので、「お願いします」で頼む形にしない。
 // say[0]・say[1] はチュートリアルが番号で使う（createFloorTutorial）ので、順番を変えない
 export const WISHES = Object.freeze([
   Object.freeze({ id: "fruit", label: "フルーティ", color: "#ff8f6b", say: Object.freeze([
@@ -316,21 +316,36 @@ export const UNUSUAL_GUESTS = Object.freeze({
 // 来る条件（顔見知り・好感度1以上・章）は tonari.js が決める。ここは注文と台詞だけ。台詞は大会の前後どちらでも通る言葉にする（交流の時系列ルール）。
 // 好感度は動かさない。chapters＝来てよい章。
 // 個性（2026-11-25 オーナー「ライバルとか来たりするけど口調が他のモブと同じだったり注文も同じなのでちゃんと個性を持たせて」・TFL65・66）:
-//   order＝その人だけの注文。気分（wish）に加えて、好きなフレーバー（has）を名指しする。has の入った一台が◎、気分がメインの一台が○、ほかは×
-//   （モブの客は気分を言うだけで、名指ししない）。label＝卓の札の気分の所に出す言葉。refill＝おかわりの注文（言い出す一言ごと）。
-//   lines＝来店から帰るまでの、その人の口調の言葉: best／good／off（提供した時）・calls（頼みの言葉 said と、応えた時 good）・miss（頼みを外した時）・
-//   check（会計を頼む時）・skip（おかわりを聞きそびれた時）・bye／byeLow（見送り）・mad（待たせて帰る時）。台詞なので句点で終えない
+//   order＝その人だけの注文の一言。モブと同じく気分（wish）を言うだけで、フレーバーは名指ししない（2026-12-08 オーナー「客がフレーバーを名指しで
+//   指定してくるのはなしにする。交友キャラ（知り合いキャラ）でも同様に、指定はしない」・#5048）。合い方もモブと同じ（メイン◎・サブ○）。refill＝おかわりの注文。
+//   lines＝来店から帰るまでの、その人の口調の言葉: best／good／off（提供した時）・fav（推しフレーバーの入った一台を出された時。VISITOR_FAVORITES）・
+//   calls（頼みの言葉 said と、応えた時 good）・miss（頼みを外した時）・check（会計を頼む時）・skip（おかわりを聞きそびれた時）・
+//   bye／byeLow（見送り）・mad（待たせて帰る時）。台詞なので句点で終えない
 const visitor = (id, name, chapters, stay, rank, drinks, order, refill, lines) => Object.freeze({
   id, name, chapters: Object.freeze(chapters), stay, rank, drinks,
-  order: Object.freeze({ ...order, has: Object.freeze(order.has) }), refill: Object.freeze({ ...refill, has: Object.freeze(refill.has) }),
+  order: Object.freeze({ ...order }), refill: Object.freeze({ ...refill }),
   lines: Object.freeze({ ...lines, calls: Object.freeze(lines.calls) }),
 });
+
+/**
+ * 本編の人物の推しフレーバー（data/characters.json の favorite_flavor。core/awards-data.js の FAVORITE_FLAVORS と同じ物。検査で照合する）。
+ * 注文では名指ししない。たまたま出した一台に入っていると、その人が喜ぶ一言（lines.fav）を返し、縦画面の店の評判にボーナスが付く
+ * （2026-12-08 オーナー「そのキャラの推しフレーバーをたまたま出すことができたら、評判にボーナスが付く」・#5048）。
+ * フレーバーのID（一台の材料に入っていれば当たり）か、ミックスのID（その一台そのもの。針間ヨルの「フルーツティー」）を並べる。
+ */
+export const VISITOR_FAVORITES = Object.freeze(Object.fromEntries(Object.entries({
+  tsumugi: ["lavender"], naru: ["vanilla"], adam: ["double_apple"], minto: ["mint"], ageha: ["white_gummy_bear", "red_gummy_bear"],
+  kumicho: ["dragonfruit"], kuraudo: ["cassis"], samechan: ["spring_water"], mashiro: ["black_tea"], hiyori: ["peach"], rio: ["blueberry"],
+  ayatori: ["absal_earlgrey"], steve: ["mountain_mist"], volk: ["nightside_blast_mint"], yoru: ["fruittea", "lemon_tea"],
+  noor: ["guava"], da_silva: ["passion_fruit"], master_hookah: ["lychee"], sheikh: ["grape"],
+}).map(([id, list]) => [id, Object.freeze(list)])));
 export const VISITORS = Object.freeze(Object.fromEntries([
   // つむぎ: ラベンダーを好む（characters.json）。煙に色が見える（言葉に色が出るが、人の判定はしない）。ていねいで、間に「……」
   visitor("tsumugi", "つむぎ", [1, 2], "long", "plain", 1,
-    { wish: "deep", label: "ラベンダー", has: ["lavender"], quote: "……はじめさん。ラベンダーの、ありますか" },
-    { wish: "deep", label: "お花", has: ["lavender", "rose", "jasmine", "chamomile", "sakura"], quote: "……もう少し、描いていきます。次は、お花のを" }, {
-      best: "……やわらかい紫。好きな色です、これ", good: "……落ち着く色、です。ありがとうございます", off: "……少し、にぎやかな色、ですね",
+    { wish: "deep", quote: "……はじめさん。落ち着く色の、ありますか" },
+    { wish: "deep", quote: "……もう少し、描いていきます。次も、ゆったりした色のを" }, {
+      best: "……やわらかい色。好きです、これ", good: "……落ち着く色、です。ありがとうございます", off: "……少し、にぎやかな色、ですね",
+      fav: "……あ、ラベンダーの紫。いちばん好きな色です",
       calls: {
         thin: { said: "……煙の色が、薄くなってきました", good: "……色が、戻りました" },
         harsh: { said: "……縁が、ちりちりした色に。熱い、かもです", good: "……やわらかく、なりました" },
@@ -341,9 +356,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
     }),
   // なる: バニラと甘いお菓子系が軸（characters.json）。気さくで面倒見がいい。待たされても怒らない
   visitor("naru", "なる", [1], "normal", "keen", 1,
-    { wish: "sweet", label: "バニラ", has: ["vanilla"], quote: "よう、はじめ。バニラの効いた甘いやつ、頼むわ" },
-    { wish: "sweet", label: "チョコ・キャラメル", has: ["chocolate", "caramel"], quote: "もう一台いけるな。次はチョコかキャラメルで" }, {
-      best: "……うまいな。焼き菓子みたいだ", good: "甘いのはいいな。バニラは、次の楽しみにしとく", off: "ん、甘いのを頼んだんだけどな",
+    { wish: "sweet", quote: "よう、はじめ。甘いやつ、一台頼むわ" },
+    { wish: "sweet", quote: "もう一台いけるな。次もお菓子みたいなので" }, {
+      best: "……うまいな。焼き菓子みたいだ", good: "甘いのはいいな。もうひと押し、甘くてもいいけどな", off: "ん、甘いのを頼んだんだけどな",
+      fav: "お、バニラか。…はじめ、よく分かってるな",
       calls: {
         thin: { said: "おい、煙が痩せてきた。炭、見てくれるか", good: "よし、戻った。早いな" },
         harsh: { said: "ちょっと焦げてる。熱、下げてくれ", good: "うん、甘さが戻った" },
@@ -352,11 +368,12 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       miss: "いや、そうじゃなくてな", check: "はじめ、会計頼む", skip: "……まあいいや。会計で",
       bye: "ごちそうさん。また来るわ", byeLow: "……ごちそうさん", mad: "忙しそうだな。また来るわ",
     }),
-  // アダム: ダブルアップル特化（characters.json）。注文では名指しし、感想では芝居がかった調子で「林檎」と呼ぶ（TFL65）。
+  // アダム: ダブルアップル特化（characters.json）。注文では名指ししないが（#5048）、感想では芝居がかった調子で「林檎」を求め続ける（TFL65）。
   visitor("adam", "アダム", [1, 2], "normal", "keen", 1,
-    { wish: "fresh", label: "ダブルアップル", has: ["double_apple"], quote: "……はじめよ。ダブルアップルを。宇宙の原点を、一台" },
-    { wish: "fresh", label: "ダブルアップル", has: ["double_apple"], quote: "……幕間だ。ダブルアップルを、もう一台。メーカーは任せる" }, {
-      best: "……よい。林檎が、まっすぐ立っている", good: "……悪くない。だが、林檎がいない", off: "……これは、林檎ではない",
+    { wish: "fresh", quote: "……はじめよ。刺激を一台。宇宙の原点に届くやつを" },
+    { wish: "fresh", quote: "……幕間だ。もう一台、刺激のあるやつを。葉は任せる" }, {
+      best: "……よい。だが、林檎ならなおよかった", good: "……悪くない。だが、林檎がいない", off: "……これは、林檎ではない",
+      fav: "……林檎だ。宇宙が、ここにある",
       calls: {
         thin: { said: "……煙が細い。林檎が、息をしていない", good: "……よい。呼吸が戻った" },
         harsh: { said: "……熱すぎる。アニスが焦げている", good: "……うむ。香りが還ってきた" },
@@ -367,9 +384,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
     }),
   // 私服の話者は oneesan。名乗る前の会話にも使うので、店での素性には触れない。
   visitor("minto", "お姉さん", [1, 2, 3, 4, 5], "normal", "plain", 1,
-    { wish: "fresh", label: "ミント", has: ["mint"], quote: "…今日は、ミントを吸いに来たの" },
-    { wish: "fresh", label: "ミント", has: ["mint"], quote: "…きみのミント、もう一台吸っていっていい？" }, {
-      best: "…このミント、息を吐いたあとも涼しいね", good: "すっとするね。次はミントも吸いたいな", off: "…今日は、もう少し涼しいのがよかったな",
+    { wish: "fresh", quote: "…今日は、スーッとするのを吸いに来たの" },
+    { wish: "fresh", quote: "…もう一台いい？ 次も、すっとするので" }, {
+      best: "…息を吐いたあとも涼しいね。これ、好き", good: "うん、すっとする。悪くないね", off: "…今日は、もう少し涼しいのがよかったな",
+      fav: "…ミントだ。きみのミント、やっぱり好き",
       calls: {
         thin: { said: "…煙が薄くなってきたみたい", good: "うん、また香る。ありがとう" },
         harsh: { said: "少し喉に当たるの。熱を下げてもらえる？", good: "…これならゆっくり吸えるね" },
@@ -379,9 +397,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "ごちそうさま。ここで吸うと落ち着くね", byeLow: "今日はこの辺で。ごちそうさま", mad: "…今日は帰るね。またゆっくり来るから",
     }),
   visitor("ageha", "あげは", [2, 3, 4, 5], "normal", "plain", 1,
-    { wish: "sweet", label: "しろくまグミ", has: ["white_gummy_bear"], quote: "ハジメっち、うちしろくまグミがいい！" },
-    { wish: "sweet", label: "あかくまグミ", has: ["red_gummy_bear"], quote: "次、あかくまグミ！ 白と吸い比べたいじゃん" }, {
-      best: "これこれ！ グミ、ほんとに噛めそう", good: "この甘さも好き。グミの方も気になる！", off: "んー、うち今日はグミの口なんだよね",
+    { wish: "sweet", quote: "ハジメっち、うち甘いのがいい！" },
+    { wish: "sweet", quote: "次も甘いの！ さっきのと吸い比べたいじゃん" }, {
+      best: "これこれ！ 甘くて、ほんとに噛めそう", good: "この甘さも好き！ もっと甘くてもいいけど", off: "んー、うち今日は甘い口なんだよね",
+      fav: "え、くまグミじゃん！ ハジメっち、うちの推し分かってる！",
       calls: {
         thin: { said: "ハジメっち、さっきより煙少なくない？", good: "戻った！ このひと口待ってた！" },
         harsh: { said: "あっつ！ 炭、ひとつ下ろせる？", good: "うん、今のめちゃ吸いやすい！" },
@@ -391,9 +410,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "ごちそうさま！ またグミ吸いに来るね", byeLow: "じゃあね、ハジメっち", mad: "今日は時間切れ！ また今度ね",
     }),
   visitor("kumicho", "神崎竜二", [2, 3, 4, 5], "normal", "keen", 1,
-    { wish: "fruit", label: "ドラゴンフルーツ", has: ["dragonfruit"], quote: "あんちゃん、ドラゴンフルーツを一台頼みやす" },
-    { wish: "fruit", label: "ドラゴンフルーツ", has: ["dragonfruit"], quote: "もう一服したいねえ。ドラゴンフルーツで頼みやす" }, {
-      best: "ああ、いいねえ。葉の甘みがよく出てやす", good: "いい果物でさ。ドラゴンフルーツも吸いたいねえ", off: "あんちゃん、頼んだ葉と違いやせんか",
+    { wish: "fruit", quote: "あんちゃん、果物の一台を頼みやす" },
+    { wish: "fruit", quote: "もう一服したいねえ。また果物で頼みやす" }, {
+      best: "ああ、いいねえ。葉の甘みがよく出てやす", good: "悪かねえ。果物の香りが、もうひと押しありゃあねえ", off: "あんちゃん、頼んだ葉と違いやせんか",
+      fav: "おっ、ドラゴンフルーツじゃねえか。あんちゃん、粋だねえ",
       calls: {
         thin: { said: "あんちゃん、炭を見ちゃくれませんかね。煙が細い", good: "おう、しっかり出てきやした" },
         harsh: { said: "こいつはちいと熱い。炭を下ろしておくんなせえ", good: "そうそう。こいつが吸いたかったんでさ" },
@@ -403,9 +423,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "いい一服でやした。あんちゃん、ごちそうさん", byeLow: "そろそろお暇しやす", mad: "出直すとしやすか。あんちゃん、またな",
     }),
   visitor("kuraudo", "†黒羅雨℃†", [2, 3, 4, 5], "normal", "keen", 1,
-    { wish: "fruit", label: "カシス", has: ["cassis"], quote: "…カシスを。余韻が残るやつ" },
-    { wish: "fruit", label: "カシス", has: ["cassis"], quote: "もう一台。…カシスを、もう一度吸いたい" }, {
-      best: "…吐き切っても、まだカシスがいる", good: "果物の香りはいい。…カシスも欲しかった", off: "…思ってた香りと違う",
+    { wish: "fruit", quote: "…果物を。余韻が残るやつ" },
+    { wish: "fruit", quote: "もう一台。…果物を、もう一度吸いたい" }, {
+      best: "…吐き切っても、まだ果物がいる", good: "悪くない。…もう少し、果物が前に出てほしい", off: "…思ってた香りと違う",
+      fav: "…カシスか。この闇の色、分かってるな",
       calls: {
         thin: { said: "…煙が途切れる。炭を見てくれ", good: "…そのままでいい。香ってきた" },
         harsh: { said: "…熱が強い。少し下げてほしい", good: "今くらいがいい。…ありがとう" },
@@ -415,9 +436,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "…最後のひと口がよかった。また来る", byeLow: "…今日は、これで", mad: "…席、空けるよ。また今度",
     }),
   visitor("samechan", "？？？", [2, 3, 4, 5], "normal", "plain", 1,
-    { wish: "deep", label: "スプリングウォーター", has: ["spring_water"], quote: "お主、スプリングウォーターはあるかの？" },
-    { wish: "deep", label: "スプリングウォーター", has: ["spring_water"], quote: "もう一台、スプリングウォーターを所望するぞ" }, {
-      best: "うむ、この花の香りじゃ。ひと口で分かるぞ", good: "落ち着くのう。次はあの花の香りも頼むぞ", off: "むむ、今日は花の香りがよかったのじゃ",
+    { wish: "deep", quote: "お主、落ち着く一台はあるかの？" },
+    { wish: "deep", quote: "もう一台、まったりできるのを所望するぞ" }, {
+      best: "うむ、落ち着くのう。ひと口で分かるぞ", good: "ふむ、悪くないぞ。もう少しゆったりでもよいがの", off: "むむ、今日はまったりしたい気分じゃったのじゃ",
+      fav: "おお、スプリングウォーターではないか！ お主、やるのう",
       calls: {
         thin: { said: "お主、煙が細くなっておるぞ", good: "おお、またたっぷり出るようになったのう" },
         harsh: { said: "ちと熱いのう。炭を下ろしてくれんか", good: "うむ、ちょうどよい熱じゃ" },
