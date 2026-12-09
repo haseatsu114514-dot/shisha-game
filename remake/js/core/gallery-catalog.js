@@ -43,7 +43,10 @@ export function galleryHint(entry) {
   return [chapter, char].filter(Boolean).join("・");
 }
 
-/** 撮影ごとに増えるプリクラ記録は収集率に含めない。 */
+/** 収集率（全体・キャラ別）の分子・分母から外す種類。チェキ・プリは自由収集で見た目が変わるため、達成率の条件にしない（#4871 オーナー決定 2026-12-06）。札ごとの件数（byKind）は閲覧用にそのまま数える。 */
+export const RATE_EXCLUDED_KINDS = ["cheki", "purikura"];
+
+/** 撮影ごとに増えるプリクラ記録も、チェキ・プリの絵も、収集率に含めない。 */
 export function galleryStats(entries) {
   const counter = () => ({ total: 0, unlocked: 0, rate: 0 });
   const stats = {
@@ -53,7 +56,8 @@ export function galleryStats(entries) {
   };
   for (const entry of entries) {
     if (Object.hasOwn(entry, "photo")) continue;
-    for (const group of [stats, stats.byKind[entry.kind], stats.byChar[charTag(entry.char)]]) {
+    const groups = RATE_EXCLUDED_KINDS.includes(entry.kind) ? [stats.byKind[entry.kind]] : [stats, stats.byKind[entry.kind], stats.byChar[charTag(entry.char)]];
+    for (const group of groups) {
       group.total++;
       if (entry.unlocked) group.unlocked++;
     }
