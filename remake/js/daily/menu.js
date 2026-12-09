@@ -1,7 +1,7 @@
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
 // ステータス／人間関係／持ち物の3タブ。中身は保存データを読むだけで、書き換えるのはタイトルへ戻るときだけ。
 // 「システム」タブは撤去した（#4871 オーナー決定 2026-12-06）: 設定はタブ列の下の固定の札、タイトルへ戻るは
-// 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。スロットノート・大会の規則・DAY2の案内は MENU から外した
+// 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。大会の規則・DAY2の案内は MENU から外した（スロットノートは人間関係タブの図鑑の並びへ移した・2026-12-09）
 // （規則は C.STATION で読める。スロット本体と記録は残す）。常連図鑑・猫図鑑は人間関係タブの中から開く。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
 import { el, yen } from "../core/util.js";
@@ -100,6 +100,12 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
       }
       if (action === "cat-visitor-book") {
         await (await import("../scenes/cat-visitor-book.js")).openCatVisitorBook(owner, stillCurrent);
+        if (!stillCurrent()) return action;
+        continue;
+      }
+      // スロットノートは図鑑の並びに置く（#4871 オーナー指示 2026-12-09）。閉じたら人間関係タブへ戻る
+      if (action === "reel") {
+        await (await import("./reel.js")).openNote();
         if (!stillCurrent()) return action;
         continue;
       }
@@ -457,6 +463,8 @@ function peopleTab(choose) {
         el("button.dm-btn.dm-sys", { type: "button", text: "常連図鑑", dataset: { test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }),
         // 裏口の猫に会ってから表示する。図鑑を開いても、てつこの来訪には数えない。
         knowsCatVisitor(state) ? el("button.dm-btn.dm-sys", { type: "button", text: "猫図鑑", dataset: { test: "menu-cat-visitor-book" }, onclick: () => choose("cat-visitor-book") }) : null,
+        // スロットを導入してから表示する（前はシステムタブにあった）
+        state.reel?.installed ? el("button.dm-btn.dm-sys", { type: "button", text: "スロットノート", dataset: { test: "menu-reel" }, onclick: () => choose("reel") }) : null,
       ]),
     ]),
   ];

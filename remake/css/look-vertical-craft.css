@@ -952,3 +952,9 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 }
 .vtc-dodge-outcome::after { inset: 1%; border-style: dashed; opacity: .4; box-shadow: none; }
 .vtc-dodge-outcome[hidden] { display: none; }
+
+/* 大会中の「大会の規則」（#4871 オーナー指示 2026-12-09）。右上、制作ランクの下に置く（左上は工程の並びと吸い感）。色は既存の札に合わせる */
+.vtc-rules { position: absolute; z-index: 5; right: var(--u); top: max(calc(6.4 * var(--u)), calc(env(safe-area-inset-top, 0px) + 5.1 * var(--u)));
+  min-height: max(36px, calc(3.6 * var(--u))); padding: 0 calc(1.4 * var(--u)); border: 1px solid #d6c3ec80; border-radius: calc(1.2 * var(--u));
+  color: #f1e8ff; background: #251b35e6; font: 700 max(13px, calc(1.4 * var(--u))) / 1.2 var(--gothic); cursor: pointer; }
+.vtc-rules[hidden] { display: none; }

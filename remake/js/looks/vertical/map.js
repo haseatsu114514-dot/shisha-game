@@ -179,6 +179,12 @@ function readPins(source, square = false) {
 
 const yen = (n) => `${Number(n).toLocaleString("ja-JP")}`;
 
+/** 大会の規則を受け取ったあと（C.STATION で登録して規則を読んだあと）か */
+function rulesReadable() {
+  const flags = state?.flags || {};
+  return !!(flags._ch1_rules_read || flags._c_station_registered || flags._ch2_rules_read || flags._ch3_rules_read || state?.reel?.installed);
+}
+
 export function createMapScene(frame) {
   const pan = el("div.vt-map-pan");
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
@@ -189,6 +195,12 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
+  // C.STATION の札の「大会の規則」（#4871 オーナー指示 2026-12-09）: 大会の規則は MENU から外したので、C.STATION を選んだ時にここで読み返す。
+  // 登録前は出さない（規則を受け取る前に読ませない）。行動・所持金・体力は使わない
+  const rulesButton = el("button.vt-rules-btn", { type: "button", text: "大会の規則", hidden: true, dataset: { test: "vt-cstation-rules" }, onclick: (event) => {
+    event.stopPropagation();
+    void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
+  } });
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const planner = el("section.vt-planner", { hidden: true, role: "dialog", "aria-label": "スケジュール帳", dataset: { test: "vt-planner" } });
@@ -442,7 +454,9 @@ export function createMapScene(frame) {
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
       ...(price ? [price] : []),
+      rulesButton,
     );
+    rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
   }
 
   function renderPhoto() {

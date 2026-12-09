@@ -202,7 +202,11 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   worker.footer.append(leaf.root);
   // 版（リニューアル／桜井版・CRN16）は CSS とカウントダウン（core/ui.js）が見る
   const root = el("div.bench", { dataset: { mode: cs.mode, chapter: cs.chapter, ...(cs.practiceKind ? { practiceKind: cs.practiceKind } : {}), craftVersion: renewalCraft(cs) ? "renewal" : "sakurai" } }, [
-    el("div.bench-top", [el("span.bench-mode", [craftMode(cs, MODE_LABEL), el(cs.retryAssist ? "small.retry-assist" : "small", { text: cs.retryAssist ? assistBenchNote(cs) : craftModeNote(cs, MODE_NOTE) })]), progress]),
+    el("div.bench-top", [el("span.bench-mode", [craftMode(cs, MODE_LABEL), el(cs.retryAssist ? "small.retry-assist" : "small", { text: cs.retryAssist ? assistBenchNote(cs) : craftModeNote(cs, MODE_NOTE) })]), progress,
+      // 大会中の規則の読み返し（#4871 オーナー指示 2026-12-09）。大会の規則は MENU から外したので、会場（C.STATION）の作業台の上に置く
+      cs.mode === "tournament" ? el("button.bench-rules", { type: "button", text: "大会の規則", dataset: { test: "bench-rules" }, onclick: () => {
+        void import("../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
+      } }) : null]),
     el("div.bench-left", [
       worker.root,
       audience?.root,

@@ -208,11 +208,27 @@ await suite("daily-menu", async (check) => {
   await check("pc-system-save-and-guard", async (page) => {
     await setup(page);
     await page.locator(t("hud-menu")).click();
-    // システムタブは撤去（#4871）: 設定とタイトルへ戻るは左の帯に独立。スロットノート・規則・DAY2の案内は出さない
+    // システムタブは撤去（#4871）: 設定とタイトルへ戻るは左の帯に独立。規則・DAY2の案内は出さない
     assert.equal(await page.locator(t("menu-tab-system")).count(), 0);
     assert(await page.locator(`.dmenu .dm-side ${t("menu-config")}`).isVisible());
     assert(await page.locator(`.dmenu .dm-side ${t("menu-title")}`).isVisible());
-    assert.equal(await page.locator(`${t("menu-reel")}, ${t("menu-rules")}, ${t("menu-day2-guide")}`).count(), 0);
+    assert.equal(await page.locator(`${t("menu-rules")}, ${t("menu-day2-guide")}`).count(), 0);
+    // スロットノートは人間関係タブの図鑑の並び（#4871 オーナー指示 2026-12-09）。スロット導入前は出さない
+    assert.equal(await page.locator(t("menu-reel")).count(), 0);
+    await page.locator(t("menu-close")).click();
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+    await page.evaluate(async () => { (await import("./js/core/state.js")).state.reel.installed = true; });
+    await page.locator(t("hud-menu")).click();
+    await page.locator(t("menu-tab-people")).click();
+    const slotNote = page.locator(`.dmenu .dm-panel .dm-books ${t("menu-reel")}`);
+    assert.equal(await slotNote.count(), 1, "スロットノートは人間関係タブの図鑑の並び");
+    await slotNote.click();
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+    await page.locator(t("reel-note")).waitFor({ timeout: 10000 });
+    await page.locator(t("reel-note-close")).click();
+    await page.locator(t("reel-note")).waitFor({ state: "detached" });
+    await page.locator(".dmenu").waitFor();
+    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "people", "スロットノートを閉じると人間関係タブへ戻る");
     assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
     // 設定を閉じると MENU の元のタブへ戻る
     await page.locator(t("menu-tab-items")).click();

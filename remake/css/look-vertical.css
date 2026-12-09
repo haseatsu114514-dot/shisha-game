@@ -1748,3 +1748,16 @@ body.reduce-shake .vt-ct-flash { display: none; }
 }
 .vt-scroll-cue.on-shop-filters[data-left] { --start-edge: linear-gradient(to right, #f3edf5 48%, transparent); }
 .vt-scroll-cue.on-shop-filters[data-right] { --end-edge: linear-gradient(to left, #f3edf5 48%, transparent); }
+
+/* C.STATION の札の「大会の規則」（#4871 オーナー指示 2026-12-09）。札の下の段に右寄せで置く。色は既存の札に合わせる */
+.vt-dest > .vt-rules-btn {
+  grid-column: 1 / -1; justify-self: end; min-height: max(38px, calc(3.6 * var(--u))); padding: 0 calc(1.4 * var(--u));
+  border: 1px solid #d6c3ec80; border-radius: calc(1.2 * var(--u)); color: #f1e8ff; background: #251b35e6;
+  font: 700 max(13px, calc(1.4 * var(--u))) / 1.2 var(--gothic); cursor: pointer;
+}
+.vt-dest > .vt-rules-btn[hidden] { display: none; }
+/* 大会中の作業台の上の「大会の規則」（#4871） */
+.bench-rules {
+  margin-left: auto; min-height: 38px; padding: 0 14px; border: 1px solid #d6c3ec80; border-radius: 10px;
+  color: #f1e8ff; background: #251b35e6; font: 700 14px / 1.2 var(--gothic); cursor: pointer;
+}
