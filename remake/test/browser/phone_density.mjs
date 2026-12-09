@@ -80,7 +80,7 @@ async function openMenu(page) {
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js");
     if (core.state?.phase !== "daily") Object.assign(core.newGame(), { phase: "daily", day: 5, slot: 0, money: 12800, stamina: 100 });
-    window.PD = (await import("./js/daily/menu.js")).openMenu({ tab: "system", canSave: () => false });
+    window.PD = (await import("./js/daily/menu.js")).openMenu({ canSave: () => false });
   });
   await page.locator('[data-test="menu-close"]').waitFor();
   await settle(page);

@@ -504,7 +504,8 @@ export function createSheetMirror(shell) {
       return {
         tall: false,
         status: [[text(node(".dm-title > span")) || "MENU", text(node(".dm-cycle"))].filter(Boolean).join(" ・ "), text(active?.querySelector(".dm-label"))],
-        head: [], foot: [],
+        // タイトルへ戻る（.dm-leave・#4871）はタブから離して、シートの下に置く
+        head: [], foot: sheet.viewer ? [] : src(node(".dm-leave")),
         // チェキの拡大中は、その絵（タップで閉じる）だけ
         body: sheet.viewer ? src(sheet.viewer, true) : [...src(node(".dm-summary"), true), ...src(panel)],
         identity: sheet.viewer || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,

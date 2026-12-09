@@ -1813,7 +1813,8 @@ await suite("look_vertical", async (check) => {
     await assertFits(page, "menu");
     await assertPadHome(page, "menu sheet", home);
     // 常連図鑑（#4982）: MENU のチップから開き、縦の舞台でも崩れず、閉じると MENU へ戻る
-    await page.locator(t("vt-chip-tab-floor-guest-book")).tap();
+    // 図鑑は人間関係タブの中（#4871）。いまは人間関係タブを開いている
+    await page.locator(t("sheet-menu-floor-guest-book")).tap();
     await page.waitForFunction(() => document.querySelector('#modal.show > .gal-overlay[data-test="floor-guest-book"]'));
     assert.equal(await page.evaluate(() => document.getElementById("stage").dataset.portraitScene), "gallery", "the guest book shows on the portrait stage");
     await assertFits(page, ".gal-guest-book .gal-head");

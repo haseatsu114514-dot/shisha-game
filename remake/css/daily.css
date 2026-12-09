@@ -2547,6 +2547,10 @@ body:not(:root) .map .map-notice { font-size: max(14px, var(--mui-text)); }
    スマホ横持ち（844×390 で約0.54倍）でも実寸11px・38px以上になるよう、ゲーム内の寸法を大きめに取る。 */
 .xfer-btns { display: inline-flex; gap: 10px; align-items: center; }
 .xfer-row .xfer-btns { flex-wrap: wrap; }
+/* タイトルの DATA「引き継ぎ&バックアップ」は目的別の2段（#4871）。色は既存のまま、並びだけ */
+.xfer-hub .xfer-section + .xfer-section { margin-top: 18px; }
+.xfer-hub .xfer-section h4 { margin: 0 0 8px; font-size: 26px; font-weight: 700; }
+.xfer-hub .xfer-btns { flex-wrap: wrap; }
 .btn.xfer-btn { min-width: 0; min-height: 84px; padding: 8px 22px; font-size: 26px; align-items: center; justify-content: center; text-align: center; }
 .btn.xfer-btn.xfer-q { flex: none; width: 84px; padding: 0; border-radius: 50%; }
 .dm-system .btn.xfer-btn { min-height: 84px; font-size: 26px; }

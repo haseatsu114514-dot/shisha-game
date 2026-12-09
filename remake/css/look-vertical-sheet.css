@@ -248,6 +248,8 @@
 .vt-sheet-pane .s-fc-row > .rs-btn[aria-pressed="true"] { border-color: var(--r-gold); color: var(--r-gold); }
 .vt-sheet-pane .s-cfg-seg > .rs-btn { flex: 1 1 0; justify-content: center; }
 .vt-sheet-pane .s-xfer-btns { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 3); }
+/* タイトルの DATA（#4871）: 引き継ぎコードとファイルの2段のあいだを空ける */
+.vt-sheet-pane .s-xfer-section + .s-xfer-section { margin-top: calc(var(--d) * 6); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-save-slot { flex-direction: column; align-items: stretch; width: 100%; }
 .vt-sheet-pane .s-ss-label { color: var(--r-gold); }
 .vt-sheet-pane .s-ss-chapter, .vt-sheet-pane .s-ss-phase { color: var(--r-gold); font-style: normal; }

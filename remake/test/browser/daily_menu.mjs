@@ -12,7 +12,7 @@ import { rotateThroughGuard } from "./rotate_guard.mjs";
 const out = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 fs.mkdirSync(out, { recursive: true });
 const t = (id) => `[data-test="${id}"]`;
-const TABS = ["status", "people", "items", "system"];
+const TABS = ["status", "people", "items"]; // システムタブは撤去（#4871）
 
 /** 第1章 DAY5 の昼。持ち物・人間関係・記念品・贈り物が埋まった保存を、本物の runDaily で地図まで出す。 */
 async function setup(page, { growth = false } = {}) {
@@ -136,7 +136,7 @@ await suite("daily-menu", async (check) => {
     await page.locator(t("menu-stat-insight")).click();
     assert.match(await page.locator(".dmenu .dm-panel > .dm-note").innerText(), /【洞察】/);
     // 数字キー・Q/E・矢印でタブを移る
-    for (const [key, tab] of [["2", "people"], ["e", "items"], ["e", "system"], ["e", "status"], ["q", "system"], ["1", "status"]]) {
+    for (const [key, tab] of [["2", "people"], ["e", "items"], ["e", "status"], ["q", "items"], ["1", "status"], ["4", "status"]]) {
       await page.keyboard.press(key);
       assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), tab, `key ${key}`);
     }
@@ -153,7 +153,10 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.locator(t("menu-person-detail-sumi")).isVisible(), false, "one row open at a time");
     assert.match(await page.locator(t("menu-person-detail-minto")).innerText(), /贈り物：みんとが育てたミント専用ハガル/);
     await page.screenshot({ path: path.join(out, "daily-menu-pc-people-open.png") });
-    // 持ち物: 葉の在庫と熟練度、レシピの詳細から戻る、チェキは Esc で閉じても MENU は残る
+    // 常連図鑑は人間関係タブの中（#4871）。左の帯には出さない
+    assert.equal(await page.locator(`.dmenu .dm-panel ${t("menu-floor-guest-book")}`).count(), 1);
+    assert.equal(await page.locator(`.dmenu .dm-side ${t("menu-floor-guest-book")}`).count(), 0);
+    // 持ち物: 葉の在庫と熟練度、レシピの詳細から戻る。チェキ・プリはギャラリーで見るので持ち物に出さない（#4871）
     await page.keyboard.press("3");
     assert.equal(await page.locator(".dmenu .dm-flavor").count(), 3);
     assert.match(await page.locator(t("menu-flavor-mint")).innerText(), /44g[\s\S]*Lv\.3/);
@@ -163,10 +166,9 @@ await suite("daily-menu", async (check) => {
     await page.keyboard.press("Escape");
     await page.locator(t("recipe-detail")).waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => document.activeElement?.dataset.test), "recipe-sumi_basic");
-    await page.locator(t("keepsake-minto_first_cheki")).click();
-    await page.locator("#modal > .keepsake-viewer").waitFor();
-    await page.keyboard.press("Escape");
-    await page.locator("#modal > .keepsake-viewer").waitFor({ state: "detached" });
+    assert.equal(await page.locator(`${t("keepsake-minto_first_cheki")}, ${t("menu-keepsakes")}`).count(), 0);
+    // 使用中の機材は文字でも分かる
+    assert.match(await page.locator(`${t("menu-equipment")} .dm-chip.on`).first().innerText(), /使用中/);
     assert.equal(await page.locator(".dmenu").count(), 1);
     await visitTabs(page, "pc", (sel) => page.locator(sel).click());
     assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
@@ -206,15 +208,26 @@ await suite("daily-menu", async (check) => {
   await check("pc-system-save-and-guard", async (page) => {
     await setup(page);
     await page.locator(t("hud-menu")).click();
-    await page.locator(t("menu-tab-system")).click();
+    // システムタブは撤去（#4871）: 設定とタイトルへ戻るは左の帯に独立。スロットノート・規則・DAY2の案内は出さない
+    assert.equal(await page.locator(t("menu-tab-system")).count(), 0);
+    assert(await page.locator(`.dmenu .dm-side ${t("menu-config")}`).isVisible());
+    assert(await page.locator(`.dmenu .dm-side ${t("menu-title")}`).isVisible());
+    assert.equal(await page.locator(`${t("menu-reel")}, ${t("menu-rules")}, ${t("menu-day2-guide")}`).count(), 0);
     assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
+    // 設定を閉じると MENU の元のタブへ戻る
+    await page.locator(t("menu-tab-items")).click();
+    await page.locator(t("menu-config")).click();
+    await page.locator(t("cfg-close")).click();
+    await page.locator(".dmenu").waitFor();
+    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "items");
     await page.locator(t("menu-close")).click();
     await page.locator(".dmenu").waitFor({ state: "detached" });
     await page.evaluate(async () => {
+      // 撤去した system タブを指定されても、ステータスで開く（店番などの古い呼び出し）
       window.guarded = (await import("./js/daily/menu.js")).openMenu({ tab: "system", canSave: () => false });
     });
     await page.locator(".dmenu").waitFor();
-    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "system");
+    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "status");
     assert.match(await page.locator(t("menu-save-note")).innerText(), /最後のオートセーブから再開/);
     await page.locator(t("menu-close")).click();
     assert.equal(await page.evaluate(() => window.guarded), null);
