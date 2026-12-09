@@ -306,9 +306,6 @@
 /* ───────── 詰め方（試作の pack・VPL77・VPL91）: 上に選んだ詰め方の器、下に3枚の札・説明・決定 ───────── */
 .vtc-pack-pic { position: absolute; inset: 0; }
 .vtc-bowl { position: absolute; left: 50%; top: 50%; height: 66%; max-width: none; transform: translate(-50%, -50%); filter: drop-shadow(0 calc(2 * var(--u)) calc(2.4 * var(--u)) #000c); } /* 温度計を出さないので、空いた分を使ってハガルを中央へ */
-.vtc-pack-vessel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.vtc-pack-vessel > .pack-vessel-art, .vtc-card-vessel > .pack-vessel-art { zoom: calc(var(--u) / 10px); }
-.vtc-card-vessel { height: calc(var(--card-h) - 7.6 * var(--u)); display: grid; place-items: center; }
 .vtc-pack { --card-h: min(calc(18.4 * var(--u)), calc(var(--cp) - var(--ok) - var(--low) - 2.2 * var(--u))); }
 .vtc-cards { position: absolute; left: calc(1.2 * var(--u)); right: calc(1.2 * var(--u)); top: calc(0.6 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(0.8 * var(--u)); }
 .vtc-card { position: relative; height: var(--card-h); min-width: 0; display: grid; justify-items: center; align-content: start; gap: calc(0.35 * var(--u)); padding: calc(0.7 * var(--u)) calc(0.3 * var(--u)) 0;
@@ -631,9 +628,6 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-scale { position:absolute; left:7%; bottom:11%; width:min(73%, 38cqh); aspect-ratio:720/525; }
 .vtc-scale-base { width:100%; height:100%; }
 .vtc-scale-bowl { position:absolute; width:68%; bottom:44%; left:16%; }
-.vtc-scale-vessel { position: absolute; bottom: 44%; left: 50%; transform: translateX(-50%); }
-.vtc-scale-vessel > .mix-vessel-art { position: relative; zoom: calc(var(--u) / 10px); }
-.vtc-scale-vessel > .mix-vessel-art + .mix-vessel-art { position: absolute; }
 .vtc-scale-digits { position:absolute; left:30.5%; top:82.5%; width:32.5%; height:13.5%; display:grid; place-items:center; color:#95ffc2; font:700 calc(1.9 * var(--u)) monospace; }
 /* 試作 VPL78・111。ジャンル、横送りの棚、選んだ葉の計量。 */
 .vtc-mix-controls { display:grid; grid-template-rows: auto minmax(0,1fr) auto; gap:calc(.55 * var(--u)); padding:0 var(--u) var(--low); color:#fff; }

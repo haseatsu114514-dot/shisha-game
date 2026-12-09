@@ -2207,7 +2207,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-craft-tut")).waitFor();
     const live = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const packSpots = [
-      { target: ".vtc-pack-vessel", say: "ハガルは葉を入れる器、ボウルとも呼ぶ", live },
+      { target: ".vtc-bowl", say: "ハガルは葉を入れる器、ボウルとも呼ぶ", live },
       { target: ".vtc > .draw-feel-gauge", say: "水で決めた吸い感に、詰め方が加わる", live },
       { target: ".vtc-card", say: "ふんわりなら軽く、密にすると重くなる", live },
       { target: t("vt-pack-ok"), say: "見比べて決めろ。迷ったらノーマルだ", last: true },
@@ -2231,8 +2231,8 @@ await suite("look_vertical", async (check) => {
       now: document.querySelector('[data-test="vt-craft-steps"] li.now')?.dataset.step,
       steps: document.querySelectorAll('[data-test="vt-craft-steps"] li').length, live: document.querySelectorAll("#screen .bench .bench-progress .bench-phase").length,
       cards: [...document.querySelectorAll(".vtc-card")].map((card) => card.dataset.value),
-      bowl: new URL(document.querySelector(".vtc-pack-vessel .art").style.backgroundImage.slice(5, -2), document.baseURI).pathname,
-      pack: document.querySelector(".vtc-pack-vessel .pack-vessel-art").dataset.pack,
+      bowl: new URL(document.querySelector('[data-test="vt-pack-bowl"]').src).pathname,
+      pack: document.querySelector(".vtc-pack-pic").dataset.pack,
       pressed: document.querySelector('.vtc-card[aria-pressed="true"]')?.dataset.value,
     }));
     assert.equal(view.now, "pack");
@@ -2240,11 +2240,12 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(view.cards, ["fluffy", "normal", "firm"]);
     assert.equal(view.pressed, "normal");
     assert.equal(view.pack, "normal");
-    assert(view.bowl.endsWith("/img/ui/making/bowl_packed_normal.webp"), view.bowl);
+    // VCP17: 縦の詰め方の器は、黒い艶の器と赤い刻み葉の絵（器の種類ごとの Blender の絵は使わない）
+    assert(view.bowl.endsWith("/img/ui/vertical-craft/ui-bowl-normal.webp"), view.bowl);
     // 詰め方の画面では温度計を出さず、空いた分でハガルを中央へ置く（加熱・蒸らしの温度計はそのまま）
     const packLayout = await page.evaluate(() => {
       const thermo = document.querySelector('[data-test="vt-craft-thermo"]');
-      const bowl = document.querySelector(".vtc-pack-vessel");
+      const bowl = document.querySelector('[data-test="vt-pack-bowl"]');
       const pic = bowl?.closest(".vtc-pic") || bowl?.parentElement;
       const br = bowl.getBoundingClientRect(), pr = pic.getBoundingClientRect();
       return { thermoHidden: !thermo || thermo.hidden || getComputedStyle(thermo).display === "none",
@@ -2257,8 +2258,8 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-pack-card-fluffy")).tap();
     await page.waitForFunction(() => document.querySelector('#screen [data-test="opt-fluffy"]').getAttribute("aria-pressed") === "true");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-pack-card-fluffy"]').getAttribute("aria-pressed") === "true"
-      && document.querySelector(".vtc-pack-vessel .pack-vessel-art").dataset.pack === "fluffy"
-      && new URL(document.querySelector(".vtc-pack-vessel .art").style.backgroundImage.slice(5, -2), document.baseURI).pathname.endsWith("/img/ui/making/bowl_packed_airy.webp"));
+      && document.querySelector(".vtc-pack-pic").dataset.pack === "fluffy"
+      && new URL(document.querySelector('[data-test="vt-pack-bowl"]').src).pathname.endsWith("/img/ui/vertical-craft/ui-bowl-airy.webp"));
     const info = await page.evaluate(() => ({ shell: document.querySelector('[data-test="vt-pack-info"] b').textContent, live: document.querySelector("#screen .pack-caption b").textContent }));
     assert.deepEqual(info, { shell: "ふんわり", live: "ふんわり" });
     // 「？」で本編の説明を開くと、同じスポットライトで見せる。画面の大きさが変わると抜く所と吹き出しを置き直す。「やってみる」で本編の説明を閉じる

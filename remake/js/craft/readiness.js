@@ -35,12 +35,13 @@ const VERTICAL_SHARED_FILES = {
 };
 const VERTICAL_PROPS = {
   water: ["ui-sink-faucet", "ui-bottle-open"],
+  mix: ["ui-bowl-empty", "ui-bowl-partial-brown", "ui-bowl-partial", "ui-bowl-normal-brown", "ui-bowl-normal"],
   pack: ["ui-bowl-airy", "ui-bowl-normal", "ui-bowl-firm"],
   heat: ["ui-stove-zoom"],
   timer: ["ui-ktimer-tall"],
 };
 const VERTICAL_PREVIEW_ART = {
-  mix: ["ui-scale", "ui-bowl-empty", "ui-bowl-partial-brown", "ui-bowl-partial", "ui-bowl-normal-brown", "ui-bowl-normal"],
+  mix: ["ui-scale"],
   heat: ["craft-coal-hajime"],
   pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
