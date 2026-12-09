@@ -200,6 +200,8 @@
 .vt-sheet-pane[data-kind="lime"] .s-lcr-side { color: #8a7f96; }
 .vt-sheet-pane[data-kind="lime"] .s-lcr-dot { border-color: #fff; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-bubble, .vt-sheet-pane[data-kind="lime"] .s-lime-media { background: #fff; border-color: #5b6f8c; box-shadow: calc(var(--d) * 2) calc(var(--d) * 2) 0 #6f86a6; }
+/* スタンプは切り抜き（透過）のまま出す: 白い背景・枠・影・余白を付けない（#5091） */
+.vt-sheet-pane .s-lime-media.s-lime-stamp { padding: 0; background: transparent; border-color: transparent; box-shadow: none; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-row.s-me .s-lime-bubble { background: #8fe26a; border-color: #3f8a2c; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-note { padding: 0 calc(var(--d) * 6); color: #fff; background: #6f86a6; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-note.s-day { border: 0; }
