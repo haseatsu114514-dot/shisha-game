@@ -3151,13 +3151,13 @@ await suite("look_vertical", async (check) => {
     await page.waitForTimeout(600);
     const later = await surface();
     assert(later.spread === rest.spread && later.angle === rest.angle && Math.abs(later.offset - rest.offset) < 1e-6, `and it stays put: ${JSON.stringify(later)}`);
-    // 「普通」の帯の中央は水量0.50の高さ。新しいボトルの内側は底751・上145（SVGの座標）。
+    // 「普通」の帯の中央は水量0.50の高さ。最初の金縁のボトル（2026-12-09 に戻した）の内側は底755・上209（SVGの座標）。
     const aim = await page.locator('.vtc-w-band[data-band="ideal"]').evaluate(band => Number(band.getAttribute("y")) + Number(band.getAttribute("height")) / 2);
-    assert(Math.abs(aim - 387.4) < 1e-6, `the ordinary band is centered at q=0.50: ${aim}`);
+    assert(Math.abs(aim - 427.4) < 1e-6, `the ordinary band is centered at q=0.50: ${aim}`);
     const level = await page.evaluate(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100);
     const surfaceY = await page.evaluate(() => document.querySelector(".vtc-w-level").getPointAtLength(0).y);
-    // 水量 1% あたり 7.272（waterY = 底 − 水量×(底−上)×1.2）。
-    assert(Math.abs((aim - surfaceY) / 7.272 - (level - 0.5) * 100) < 0.01, `ordinary band is at q=0.50 and the surface at q=${level}`);
+    // 水量 1% あたり 6.552（waterY = 底 − 水量×(底−上)×1.2）。
+    assert(Math.abs((aim - surfaceY) / 6.552 - (level - 0.5) * 100) < 0.01, `ordinary band is at q=0.50 and the surface at q=${level}`);
   }, { ...TALL, pageEntry: entry });
 
   await check("craft-water-in-the-shell", async (page) => {
@@ -3312,10 +3312,10 @@ await suite("look_vertical", async (check) => {
     const holesLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const holesSpots = [
       { target: t("vt-holes-foil"), say: "穴は多けりゃいいってもんじゃねぇ", live: holesLive },
-      { target: t("vt-holes-foil"), say: "注文と熱の回り方を考えて、意図を持って配置を選べ", live: holesLive },
+      { target: t("vt-holes-foil"), say: "注文に合わせて、軽くする・普通・重くするを選べ", live: holesLive },
       { target: t("vt-holes-foil"), say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう", live: holesLive },
       { target: t("vt-holes-poke"), say: "同じ位置と押す長さで揃えると高得点だ", live: holesLive },
-      { target: t("vt-holes-count"), say: "穴が多いほど、大きいほど吸い感は軽くなる", live: holesLive },
+      { target: t("vt-holes-count"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
       { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感、点線の輪が完成予想だ", live: holesLive, last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
@@ -3507,7 +3507,7 @@ await suite("look_vertical", async (check) => {
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
       { target: t("vt-heat-coal-0"), say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
-      { target: ".vtc-coal", say: "ふちが光ったら押して取れ。三つとも焼くぞ", last: true },
+      { target: ".vtc-coal", say: "炭がフラッシュしたらタッチしろ。三つとも焼くぞ", last: true },
     ];
     const example = page.locator(".vtc-tut-example img");
     for (const [i, spot] of heatSpots.entries()) {
@@ -3545,7 +3545,7 @@ await suite("look_vertical", async (check) => {
     assert(first.shell > 0 && first.shell === first.live, `one coal per coal of the game ${JSON.stringify(first)}`);
     assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("previews/portrait-stage/img/craft-coal-hajime.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
-    assert.equal(first.coach, "ふちが光ったら取れ");
+    assert.equal(first.coach, "炭がフラッシュしたらタッチしろ");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
     await page.waitForFunction(() => document.querySelector("#screen .heat")?.getAttribute("aria-busy") === "false", null, { timeout: 15000 });
     const { ready, gap } = await page.evaluate(async () => {
@@ -3570,7 +3570,8 @@ await suite("look_vertical", async (check) => {
       await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready + gap * i + .02) * 1000);
       const coal = page.locator(t(`vt-heat-coal-${i}`));
       await coal.and(page.locator(".vtc-coal.pikan")).waitFor();
-      assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "vtc-coal-ready");
+      assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "none");
+      assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-lit")).animationName), "vtc-coal-flash");
       await coal.tap();
       await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
     }

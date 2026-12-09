@@ -14,6 +14,7 @@ import { isCovering } from "../core/transitions.js";
 import { detectState, isLoading, scenePreparation, topDialogOpen } from "./vertical/detect.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { createFrame } from "./vertical/frame.js";
+import { installVerticalKeyboard } from "./vertical/keyboard.js";
 import { createAffinityNotices } from "./vertical/affinity-notice.js";
 import { refreshPortraits } from "../vn/engine.js";
 import { createTalkScene } from "./vertical/talk.js";
@@ -140,6 +141,11 @@ function start() {
   frame.mount();
   motionLayer.mount();
   window.__verticalLook = { scene: () => sceneName }; // 確認・検査用
+  // PC のキーボード: ←↑→↓ を十字キー、Enter・Space・Z を丸ボタンへ（本編の場面が受けなかったキーだけ・#4867）
+  const offKeyboard = installVerticalKeyboard(frame, {
+    dir: (dir) => { scene?.dir?.(dir); wake(400); },
+    a: () => { scene?.a?.(); wake(400); },
+  }, () => !stopped && !!scene && !scene.native && !frame.root.hidden);
 
   let stopped = false, frameId = 0, timer = 0;
   let dirty = true, detectSoon = true, lastDetect = 0, lastSync = 0;
@@ -421,6 +427,7 @@ function start() {
       scrollCues.stop();
       offAffinity();
       offState();
+      offKeyboard();
       affinity.clear();
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);

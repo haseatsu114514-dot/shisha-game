@@ -1,6 +1,24 @@
 // 心、雑念、時計と操作部品は本編と同じ要素を使う。回転・小窓・終了時は元の位置へ戻す。
 import { el } from "../../../core/util.js";
+import { setPortraitDodgeRatio } from "../../../craft/dodge-field.js";
 import { portraitTools } from "./art.js";
+
+/**
+ * 盤を置く枠（.vtc-dodge-arena）の縦横比。本編が盤の寸法を決める時（工程の部品を出す前）に読むので、その時の作る場面は前の工程の形か、
+ * まだ出ていない。雑念よけの形の作る場面を見えないまま外枠（作る場面は外枠いっぱい）に置いて、同じ CSS で枠を測る。縦の外枠が無い時は 1（正方形）。
+ */
+function arenaRatio() {
+  const host = document.querySelector(".vt-shell");
+  if (!host) return 1;
+  const arena = el("div.vtc-dodge-arena");
+  const probe = el("div.vtc", { "aria-hidden": "true", dataset: { step: "dodge" }, style: { visibility: "hidden", pointerEvents: "none" } },
+    [el("div.vtc-pic", [arena])]);
+  host.append(probe);
+  const { width, height } = arena.getBoundingClientRect();
+  probe.remove();
+  return width > 0 && height > 0 ? width / height : 1;
+}
+setPortraitDodgeRatio(arenaRatio);
 
 const GUIDE_SPOTS = [["白丸", "core"], ["リフレッシュ", "refresh"], ["精密", "precision"], ["スティック", "pad"], ["ハート", "core"]];
 
@@ -66,9 +84,13 @@ export const dodgeView = {
           for (const badge of button.querySelectorAll(".action-recharge,.slash-count")) move(badge, icon);
           icons.push(icon);
         }
+        // 盤は縦横同じ倍率で枠に収め、真ん中に置く（引き伸ばさない。本編が枠の形に合わせた寸法で盤を作るので、余りはほぼ出ない）
         const fit = () => {
-          if (pic.clientWidth && pic.clientHeight) board.style.transform = 'scale(' +
-            pic.clientWidth / parseFloat(board.style.width) + ',' + pic.clientHeight / parseFloat(board.style.height) + ')';
+          const width = parseFloat(board.style.width), height = parseFloat(board.style.height);
+          if (!pic.clientWidth || !pic.clientHeight || !width || !height) return;
+          const scale = Math.min(pic.clientWidth / width, pic.clientHeight / height);
+          const x = (pic.clientWidth - width * scale) / 2, y = (pic.clientHeight - height * scale) / 2;
+          board.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${scale.toFixed(5)})`;
         };
         fit();
         resize = new ResizeObserver(fit);

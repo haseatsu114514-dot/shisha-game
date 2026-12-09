@@ -55,7 +55,7 @@ for (const [label, key, safe] of roundCases) {
   for (const failed of ["burst", "unknown", true, 1]) {
     assert.match(improvementOf(withRound(key, { temp: bands.center, pulls: safe + 1, failed })), new RegExp(`${label}.*吸う回数を減らし`), `${label}: unknown failure must use actual pull-count evidence`);
     assert.match(improvementOf(withRound(key, { temp: .1, pulls: 1, failed })), new RegExp(`${label}.*熱を戻して`), `${label}: unknown failure may use a finite temperature measurement`);
-    assert.match(improvementOf(withRound(key, { pulls: 1, failed }, { ...steady, parts: { heat: 70 } })), /炭の縁が光る取り頃/, `${label}: unknown failure without a measurement uses the generic fallback`);
+    assert.match(improvementOf(withRound(key, { pulls: 1, failed }, { ...steady, parts: { heat: 70 } })), /炭がフラッシュする取り頃/, `${label}: unknown failure without a measurement uses the generic fallback`);
   }
 }
 assert.match(improvementOf(withRound(1, { failed: "leaf", temp: bands.center, pulls: 1 }, { ...depleted, pull: { ...depleted.pull, pulls: 4 } })), /提供.*吸う回数を減らし/, "Earlier excessive pulls explain later cumulative leaf exhaustion");
@@ -71,7 +71,7 @@ assert.match(improvementOf({ pull: { temp: .8, pulls: 2, score: 45 }, careHistor
 assert.match(improvementOf({ ...multipleMisses, pull: { ...multipleMisses.pull, failed: "burnt" } }), /提供.*熱が上がり切る前/, "Recorded thermal failure precedes a later missed temperature");
 assert.match(improvementOf({ pull: { failed: "cold", pulls: 4 }, careHistory: [{ failed: "burnt", pulls: 3 }] }), /提供.*冷え切る前/, "First recorded thermal failure retains priority");
 assert.match(improvementOf({ pull: { ...served, pulls: 4 }, careHistory: [{ ...served, pulls: 3 }, { ...served, pulls: 3 }] }), /提供.*吸う回数を減らし/, "First excessive round retains priority");
-assert.match(improvementOf({ ...steady, parts: { holes: 80, heat: 70, shisha: 90 } }), /炭の縁が光る取り頃/, "Weakest-part fallback retains priority when all temperatures and pull counts are safe");
+assert.match(improvementOf({ ...steady, parts: { holes: 80, heat: 70, shisha: 90 } }), /炭がフラッシュする取り頃/, "Weakest-part fallback retains priority when all temperatures and pull counts are safe");
 console.log("PASS temperature advice precedes excessive pulls with recorded evidence and preserves existing priorities");
 
 assert.equal(goodPointOf({}), "", "Do not invent successes for an unfinished session");
@@ -100,7 +100,7 @@ assert.match(improvementOf({ ...clean, pull: { ...offCenter, inZone: false, over
 assert.match(improvementOf({ ...clean, holes: { score: 20, holeSizes: { shallow: 6 } } }), /押してから少し待って離そう/);
 assert.match(improvementOf({ ...clean, holes: { score: 65, evenness: .9, precision: .8, sizeStab: .2 } }), /最初と同じ長さで針を離そう/);
 assert.match(improvementOf({ ...clean, holes: { score: 80, evenness: .65, precision: .85, sizeStab: .9 } }), /針が目印に重なったところで押そう/);
-assert.match(improvementOf({ ...clean, heat: { score: 50, picks: ["early", "just"] } }), /縁が光る合図まで待って/);
+assert.match(improvementOf({ ...clean, heat: { score: 50, picks: ["early", "just"] } }), /フラッシュの合図まで待って/);
 assert.equal(improvementOf({ ...clean, holes: { score: 0, skipped: true }, steam: { score: 0, hits: 0, zeroSteam: true },
   careHistory: [], parts: { holes: 0, heat: 0, shisha: 68, care1: 0, care2: 0 } }), repeat);
 assert.equal(improvementOf({ parts: { holes: 0, heat: 0, shisha: 55, care1: 0, care2: 0 } }), "");

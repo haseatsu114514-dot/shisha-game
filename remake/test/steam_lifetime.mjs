@@ -9,6 +9,7 @@ const source = await readFile(new URL('../js/craft/steam.js', import.meta.url), 
 const mentalSource = await readFile(new URL('../js/craft/mental.js', import.meta.url), 'utf8');
 const patterns = await import('../js/craft/steam-patterns.js');
 const mind = await import('../js/craft/steam-mind.js');
+const dodgeField = await import('../js/craft/dodge-field.js');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve(); };
 
@@ -77,6 +78,8 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     // 難度表と心の状態は DOM を持たない純関数なので実物を使う（#2519）。
     './steam-patterns.js': { ...patterns },
     './steam-mind.js': { ...mind },
+    // 縦の盤の大きさ（縦横比は外枠に合わせる）も DOM を持たない純関数なので実物を使う。
+    './dodge-field.js': { ...dodgeField },
     './clock.js': { createCraftClock: () => ({ now: () => now, paused, dispose: () => metrics.clockDisposed++ }) },
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
     '../core/craft-version.js': { ...craftVersion },

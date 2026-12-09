@@ -128,7 +128,7 @@
 .vth-action.primary { border-image-source: url("../img/ui/home-lab/plate-brass.webp"); border-image-slice: 36 50 fill;
   color: #2a1404; font-family: var(--mincho); font-size: calc(1.75 * var(--u)); text-shadow: 0 1px 0 #fff3c47a;
   filter: drop-shadow(0 0 calc(1 * var(--u)) #ffc97855) drop-shadow(0 calc(.3 * var(--u)) calc(.5 * var(--u)) #000a); }
-.vth-action.vth-quiet { min-height: calc(3.8 * var(--u)); border: 0; border-image: none; color: #eadcc5; font-weight: 500; font-size: calc(1.35 * var(--u));
+.vth-action.vth-quiet { min-height: calc(3.8 * var(--u)); border: 0; border-image: none; color: #eadcc5; font-weight: 700; font-size: calc(1.35 * var(--u));
   text-decoration: underline dotted #eadcc580; text-underline-offset: .3em; filter: none; text-shadow: 0 1px 3px #000; }
 .vth-action:disabled { filter: grayscale(.7) brightness(.62); }
 

@@ -18,10 +18,10 @@ export function heatPracticeOf(picks = []) {
   const list = Array.isArray(picks) ? picks : [];
   const early = list.some(p => ["raw", "early", "pre"].includes(p));
   const late = list.some(p => ["hot", "over"].includes(p));
-  if (early && late) return "次の練習：縁が光って合図が出た炭から取り出そう。";
-  if (late) return "次の練習：炭の縁が光ったら、待たずに取り出そう。";
-  if (early) return "次の練習：縁が光る合図まで待ってから取り出そう。";
-  return "次の練習：炭の縁が光る取り頃を確かめよう。";
+  if (early && late) return "次の練習：フラッシュした炭から取り出そう。";
+  if (late) return "次の練習：炭がフラッシュしたら、待たずに取り出そう。";
+  if (early) return "次の練習：フラッシュの合図まで待ってから取り出そう。";
+  return "次の練習：炭がフラッシュする取り頃を確かめよう。";
 }
 
 function holesPractice(holes) {

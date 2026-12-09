@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フォント一覧 — 水煙前線</title>
+<link rel="icon" href="data:,">
+<!-- ゲームで使っている書体の見本帳（2026-12-09 オーナー「このゲームで使われてるフォントを一覧でみたい」）。
+     登録名・ファイル・太さは remake/css/base.css・craft.css・intro.css・vn-composition.css・vn-lounge.css の @font-face と同じ。
+     同梱の書体はゲームで使う字だけに絞ってあるので、見本の文は収録済みの字で書く。保存データは触らない。 -->
+<style>
+  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Medium.woff2?v=20261122") format("woff2"); font-weight: 100 599; font-display: block; }
+  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; }
+  @font-face { font-family: "Suien Title"; src: url("fonts/Title-Medium.woff2?v=20261122") format("woff2"); font-weight: 100 599; font-display: block; }
+  @font-face { font-family: "Suien Title"; src: url("fonts/Title-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; }
+  @font-face { font-family: "Suien Name"; src: url("fonts/ZenOldMincho-Name-Bold.woff2?v=20261122") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Suien Blue Mincho"; src: url("fonts/ZenOldMincho-Blue-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Craft Mincho"; src: url("fonts/ZenOldMincho-Craft.woff2?v=20261122") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Intro Gothic"; src: url("fonts/NotoSansJP-Intro.woff2?v=20261129") format("woff2"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Suien Dot"; src: url("../assets/fonts/DotGothic16-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Suien Hand"; src: url("fonts/Yomogi.woff2?v=20261207") format("woff2"); font-weight: 100 900; font-display: block; }
+
+  :root { --font: "Suien Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #120d1e; color: #f4ede0; font: 500 16px/1.7 var(--font); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 0 0 4px; font-size: 26px; font-weight: 700; color: #ffe2a6; }
+  .lead { margin: 0 0 20px; color: #ddd2bf; font-weight: 700; font-size: 15px; }
+  h2 { margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #e8c27a66; font-size: 19px; font-weight: 700; color: #ffe2a6; }
+  .font { margin: 0 0 16px; padding: 16px; border-radius: 14px; background: #1f1832; border: 1px solid #e8c27a3d; }
+  .font header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; font-family: var(--font); }
+  .font header b { font-size: 18px; font-weight: 700; color: #fff; }
+  .font header code { font: 700 13px/1.4 var(--font); color: #e8c27a; background: #e8c27a1f; padding: 1px 8px; border-radius: 999px; }
+  .sample { margin: 0 0 4px; font-size: 26px; line-height: 1.45; color: #fff; overflow-wrap: anywhere; }
+  .sample.small { font-size: 18px; color: #f1e8da; }
+  .weights { display: grid; gap: 2px; margin: 8px 0 0; }
+  .weights div { display: flex; align-items: baseline; gap: 10px; }
+  .weights span { flex: none; width: 88px; font: 700 12px/1.4 var(--font); color: #cdbfa8; }
+  .weights p { margin: 0; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0 0; font: 700 13px/1.55 var(--font); }
+  dt { color: #cdbfa8; }
+  dd { margin: 0; color: #f1e8da; }
+  .ok { color: #8ee6a8; }
+  .ng { color: #ff9b9b; }
+  .note { margin: 8px 0 0; font: 700 13px/1.6 var(--font); color: #ffd59a; }
+  table { width: 100%; border-collapse: collapse; font: 700 13px/1.5 var(--font); }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #ffffff1f; text-align: left; vertical-align: top; }
+  th { color: #cdbfa8; }
+</style>
+<body>
+<main>
+  <h1>水煙前線 フォント一覧</h1>
+  <p class="lead">ゲームに同梱している書体（8種）と、端末の書体をそのまま使っている所（4種）。見本は実際のフォントファイルで表示しています。</p>
+
+  <h2>早見表</h2>
+  <table data-test="font-table">
+    <thead><tr><th>書体</th><th>元のフォント</th><th>主な場所</th></tr></thead>
+    <tbody>
+      <tr><td>基本ゴシック</td><td>Noto Sans JP</td><td>ほぼ全部の文字（会話・ボタン・数字）</td></tr>
+      <tr><td>タイトル用ゴシック</td><td>Noto Sans JP</td><td>起動・タイトル・ロード画面</td></tr>
+      <tr><td>名前札の明朝</td><td>Zen Old Mincho Bold</td><td>名前・見出し・結果・縦の制作画面の見出し</td></tr>
+      <tr><td>語りの明朝</td><td>Zen Old Mincho Regular</td><td>章の始まりの巻頭ポエム</td></tr>
+      <tr><td>制作の明朝</td><td>Zen Old Mincho Bold</td><td>横画面の制作画面・斧投げ</td></tr>
+      <tr><td>登場カットのゴシック</td><td>Noto Sans JP（太さ可変）</td><td>人物の初登場カットイン</td></tr>
+      <tr><td>ドット体</td><td>DotGothic16</td><td>一台勝負の数字・プリクラの文字</td></tr>
+      <tr><td>手書き</td><td>Yomogi</td><td>フレーバーカードのペン字</td></tr>
+    </tbody>
+  </table>
+
+  <h2>同梱している書体</h2>
+
+  <section class="font" data-font="Suien Gothic">
+    <header><b>基本ゴシック</b><code>Suien Gothic</code></header>
+    <p class="sample" style="font-family: var(--font); font-weight: 700">シーシャ作りで勝ち上がれ。</p>
+    <div class="weights">
+      <div><span>太字 700</span><p style="font-family: var(--font); font-weight: 700">軽くする 普通 重くする 0123456789</p></div>
+      <div><span>中字 500</span><p style="font-family: var(--font); font-weight: 500">軽くする 普通 重くする 0123456789</p></div>
+    </div>
+    <dl>
+      <dt>元のフォント</dt><dd>Noto Sans JP（Medium／Bold）</dd>
+      <dt>ファイル</dt><dd>remake/fonts/NotoSansJP-Medium.woff2・NotoSansJP-Bold.woff2（≒ だけ補完ファイル NotoSansJP-Supp-*）</dd>
+      <dt>太さ</dt><dd>500（中字）と 700（太字）の2段。800〜900の指定も700で出る</dd>
+      <dt>使う場所</dt><dd>会話・LIME・ボタン・札・数字・金額など、ほぼ全部（CSSの var(--font)）</dd>
+    </dl>
+    <p class="note"><span class="ng">中字（500）</span>は会話・LIMEなど白く大きな読み物の本文だけ。ボタン・札・注記は<span class="ok">太字（700）</span>（2026-12-09「細字はNG」）。</p>
+  </section>
+
+  <section class="font" data-font="Suien Title">
+    <header><b>タイトル用ゴシック</b><code>Suien Title</code></header>
+    <p class="sample" style="font-family: 'Suien Title', var(--font); font-weight: 700">水煙前線</p>
+    <div class="weights">
+      <div><span>太字 700</span><p style="font-family: 'Suien Title', var(--font); font-weight: 700">はじめから つづきから 設定</p></div>
+      <div><span>中字 500</span><p style="font-family: 'Suien Title', var(--font); font-weight: 500">はじめから つづきから 設定</p></div>
+    </div>
+    <dl>
+      <dt>元のフォント</dt><dd>Noto Sans JP（基本ゴシックと同じ字形）</dd>
+      <dt>ファイル</dt><dd>remake/fonts/Title-Medium.woff2・Title-Bold.woff2</dd>
+      <dt>太さ</dt><dd>500／700</dd>
+      <dt>使う場所</dt><dd>起動・タイトル・ロード画面。起動を速くするため、その画面の字だけを抜いた軽い版</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="Suien Name">
+    <header><b>名前札の明朝</b><code>Suien Name</code></header>
+    <p class="sample" style="font-family: 'Suien Name', serif; font-weight: 700">スミ　結果発表</p>
+    <p class="sample small" style="font-family: 'Suien Name', serif; font-weight: 700">第一章　水煙前線　0123456789</p>
+    <dl>
+      <dt>元のフォント</dt><dd>Zen Old Mincho Bold</dd>
+      <dt>ファイル</dt><dd>remake/fonts/ZenOldMincho-Name-Bold.woff2</dd>
+      <dt>太さ</dt><dd>700だけ</dd>
+      <dt>使う場所</dt><dd>会話の名前札・LIMEの名前・日付の切り替え・大会の結果と審査員評・縦の制作画面の見出し（完成・結果）・ホームの合計</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="Suien Blue Mincho">
+    <header><b>語りの明朝</b><code>Suien Blue Mincho</code></header>
+    <p class="sample" style="font-family: 'Suien Blue Mincho', serif; font-weight: 400; font-size: 22px">本来 出会わぬ ものたちが<br>一台の 煙で 落ち合う</p>
+    <dl>
+      <dt>元のフォント</dt><dd>Zen Old Mincho Regular</dd>
+      <dt>ファイル</dt><dd>remake/fonts/ZenOldMincho-Blue-Regular.woff2</dd>
+      <dt>太さ</dt><dd>400だけ</dd>
+      <dt>使う場所</dt><dd>章の始まりの詩（章タイトルの前の巻頭ポエム）</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="Craft Mincho">
+    <header><b>制作の明朝</b><code>Craft Mincho</code></header>
+    <p class="sample" style="font-family: 'Craft Mincho', serif; font-weight: 700">穴あけ　炭　吸い出し</p>
+    <p class="sample small" style="font-family: 'Craft Mincho', serif; font-weight: 700">完成　水　フレーバー</p>
+    <dl>
+      <dt>元のフォント</dt><dd>Zen Old Mincho Bold（制作画面の字だけを抜いた版）</dd>
+      <dt>ファイル</dt><dd>remake/fonts/ZenOldMincho-Craft.woff2</dd>
+      <dt>太さ</dt><dd>700だけ</dd>
+      <dt>使う場所</dt><dd>横画面の制作画面の見出し・判定、斧投げの照準と合計。縦の制作画面は「名前札の明朝」を使う</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="Intro Gothic">
+    <header><b>登場カットのゴシック</b><code>Intro Gothic</code></header>
+    <p class="sample" style="font-family: 'Intro Gothic', var(--font); font-weight: 900">スミ</p>
+    <div class="weights">
+      <div><span>太さ 900</span><p style="font-family: 'Intro Gothic', var(--font); font-weight: 900">水煙前線</p></div>
+      <div><span>太さ 700</span><p style="font-family: 'Intro Gothic', var(--font); font-weight: 700">水煙前線</p></div>
+    </div>
+    <dl>
+      <dt>元のフォント</dt><dd>Noto Sans JP（太さを自由に変えられる版）</dd>
+      <dt>ファイル</dt><dd>remake/fonts/NotoSansJP-Intro.woff2</dd>
+      <dt>太さ</dt><dd>100〜900</dd>
+      <dt>使う場所</dt><dd>人物の初登場カットイン（大きな名前と肩書き）。人物の名前と紹介文の字だけを収録</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="Suien Dot">
+    <header><b>ドット体</b><code>Suien Dot</code></header>
+    <p class="sample" style="font-family: 'Suien Dot', var(--font); font-weight: 400">炭 火力 0123456789</p>
+    <dl>
+      <dt>元のフォント</dt><dd>DotGothic16</dd>
+      <dt>ファイル</dt><dd>assets/fonts/DotGothic16-Regular.woff2</dd>
+      <dt>太さ</dt><dd>400だけ</dd>
+      <dt>使う場所</dt><dd>一台勝負（ミニゲーム）の数字・体力、プリクラの落書きの「ドット」文字</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="Suien Hand">
+    <header><b>手書き</b><code>Suien Hand</code></header>
+    <p class="sample" style="font-family: 'Suien Hand', var(--font); font-weight: 400">ミントとレモンで すっきり！</p>
+    <dl>
+      <dt>元のフォント</dt><dd>Yomogi</dd>
+      <dt>ファイル</dt><dd>remake/fonts/Yomogi.woff2</dd>
+      <dt>太さ</dt><dd>400</dd>
+      <dt>使う場所</dt><dd>フレーバーカードのペン字。かな・英数字だけを収録し、漢字は基本ゴシックで出る</dd>
+    </dl>
+  </section>
+
+  <h2>端末の書体をそのまま使っている所</h2>
+  <p class="lead">ゲームに同梱していないので、iPhone・Android・PCで少しずつ見た目が変わります。</p>
+
+  <section class="font" data-font="Georgia">
+    <header><b>英字の飾り数字</b><code>Georgia</code></header>
+    <p class="sample" style="font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 700">S A B 98 10</p>
+    <dl>
+      <dt>使う場所</dt><dd>制作のランク（S・A・B）、大会結果の点数、スケジュール帳の日付の数字、斧のメニュー表の見出し、ゲームオーバーの別案（neon・熾火）のカウント</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="Arial">
+    <header><b>中継風の英数字</b><code>Arial</code></header>
+    <p class="sample" style="font-family: Arial, sans-serif; font-style: italic; font-weight: 800">LIVE ROUND 1 / 7</p>
+    <dl>
+      <dt>使う場所</dt><dd>縦画面の大会の投票発表（LIVE・ラウンド・番号）</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="system-ui">
+    <header><b>端末の標準</b><code>system-ui</code></header>
+    <p class="sample" style="font-family: system-ui, sans-serif; font-weight: 700">遊び方の説明 次へ スキップ</p>
+    <dl>
+      <dt>使う場所</dt><dd>縦画面の遊び（地図・表彰など）の説明の吹き出し、斧投げの照準の説明・判定</dd>
+    </dl>
+  </section>
+
+  <section class="font" data-font="monospace">
+    <header><b>等幅</b><code>monospace</code></header>
+    <p class="sample" style="font-family: monospace; font-weight: 700">AB12-CD34 1.25kg</p>
+    <dl>
+      <dt>使う場所</dt><dd>引き継ぎコード、縦の制作画面のはかりの数字</dd>
+    </dl>
+  </section>
+</main>
+</body>
+</html>

@@ -112,12 +112,14 @@ const templateResults = templates.HOLE_TEMPLATES.map((template) => {
   assert.equal(result.score, full.score); assert.equal(result.total, Object.values(template.counts).reduce((sum, count) => sum + count, 0));
   assert(logic.templateComplete(rs)); return result;
 });
-const outerOnly = { holes: templateResults[0], steamSeconds: 480 }, mixed = { holes: templateResults[1], steamSeconds: 480 };
+// 並びは吸いの軽い順（2026-12-09）。外周だけの24穴と、外周＋中周の24穴を名前で引く
+const resultOf = (id) => templateResults[templates.HOLE_TEMPLATES.findIndex((template) => template.id === id)];
+const outerOnly = { holes: resultOf("outer24"), steamSeconds: 480 }, mixed = { holes: resultOf("outer12-middle12"), steamSeconds: 480 };
 assert(logic.foilHeatProfile(outerOnly.holes).stability > logic.foilHeatProfile(mixed.holes).stability);
 assert(Math.abs(conditions.heatDelta(outerOnly, .1)) < Math.abs(conditions.heatDelta(mixed, .1)));
 assert(conditions.temperatureAfterSteam(outerOnly) < conditions.temperatureAfterSteam(mixed));
 const few = { ...outerOnly, holes: sparse };
-const airy = { ...mixed, holes: templateResults.at(-1) };
+const airy = { ...mixed, holes: resultOf(templates.LIGHT_HOLE_TEMPLATE) };
 assert.deepEqual([airy.holes.outer, airy.holes.middle, airy.holes.inner], [18, 12, 6]);
 assert(conditions.temperatureAfterSteam(few) > conditions.temperatureAfterSteam(mixed));
 assert(conditions.temperatureAfterSteam(airy) < conditions.temperatureAfterSteam(mixed));
@@ -155,11 +157,12 @@ async function start(auto = null, templateId = "outer24", mode = "drill", prepar
   return { cs, running };
 }
 // #2937: 針は目印の手前の端から0.4秒で目印に重なる（弧1往復は0.8秒＋休み0.2秒）。押して hold ミリ秒で離す。
-async function pierce(hold = 250, approach = 400) {
+// 標準の押し加減（0.1〜0.24 秒）の真ん中あたり。2026-12-09 に押し込みを短くして 250→180ms
+async function pierce(hold = 180, approach = 400) {
   await frame(now + approach); fire("hole-punch", "pointerdown"); now += hold; fire("hole-punch", "pointerup"); await settle();
 }
 // 針が動き出した直後（手前の端）にそのまま押す
-function jab(hold = 250) { fire("hole-punch", "pointerdown"); now += hold; fire("hole-punch", "pointerup"); }
+function jab(hold = 180) { fire("hole-punch", "pointerdown"); now += hold; fire("hole-punch", "pointerup"); }
 async function punchCircle(targets) { for (let k = 0; k < targets; k++) await pierce(); }
 // CRN02: リングが埋まると、少し間を置いて次のリング（最後なら結果）へ自動で進む。その間を1つ進める。
 async function advance() { const fn = delayed.shift(); assert(fn, "ring advance must be scheduled"); fn(); await settle(); }
@@ -174,7 +177,7 @@ assert(find("hole-start").disabled);
 fire("hole-template-outer12-middle16-inner8");
 assert.equal(find("hole-start").disabled, false);
 fire("hole-start"); await settle();
-for (const ring of templates.ringsForTemplate(templates.HOLE_TEMPLATES.at(-1))) {
+for (const ring of templates.ringsForTemplate(templates.HOLE_TEMPLATES.find(template => template.id === templates.LIGHT_HOLE_TEMPLATE))) {
   await punchCircle(ring.targets);
   await advance();
 }
@@ -269,7 +272,7 @@ assert.equal(savedFoil.rings[1].holes[2].size, logic.HOLE_SIZES.small);
 
 // #3023: 既に開いた穴の真上で刺した場合は「近すぎたけど開いた」として、その目印の穴になる。
 active = await start(null, "outer24");
-await pierce(250, 800); // 弧の奥の端で刺す（ズレた穴）
+await pierce(180, 800); // 弧の奥の端で刺す（ズレた穴）
 jab(); // 次の目印の手前の端＝直前の穴と同じ位置
 assert.equal(stamps.at(-1).text, "近すぎたけど開いた");
 await punchCircle(22);
@@ -342,7 +345,7 @@ for (const template of templates.HOLE_TEMPLATES) {
     const probes = timingCases.slice(0, ring.targets);
     for (const [approach, expected] of probes) {
       const index = stamps.length;
-      await pierce(250, approach);
+      await pierce(180, approach);
       assert.equal(stamps[index].text, expected, `${template.id} ${ring.id} at ${approach}ms`);
     }
     await punchCircle(ring.targets - probes.length);
@@ -352,10 +355,11 @@ for (const template of templates.HOLE_TEMPLATES) {
 }
 
 // #2937 案5: 押し加減の判定幅と穴径、実穴径による穴サイズ安定。
-assert.deepEqual(["shallow", "small", "small", "wide", "large"].map(String), [.05, .12, .274, .275, .425].map((t) => logic.pressDepth(t)));
-assert.equal(logic.pressDepth(.35, 1.3), "small"); assert.equal(logic.pressDepth(.5, 1.3), "wide");
+// 2026-12-09: 最深までを 0.33 秒へ短縮（オーナー「押し込みをもう少し短く」）
+assert.deepEqual(["shallow", "small", "small", "wide", "large"].map(String), [.05, .1, .239, .24, .33].map((t) => logic.pressDepth(t)));
+assert.equal(logic.pressDepth(.3, 1.3), "small"); assert.equal(logic.pressDepth(.4, 1.3), "wide");
 assert.equal(logic.pressDepth(logic.pressLimit(1.3), 1.3), "large");
-assert.equal(logic.pressDepth(.1, 1.3), "shallow"); assert.equal(logic.pressLimit(), .425);
+assert.equal(logic.pressDepth(.09, 1.3), "shallow"); assert.equal(logic.pressLimit(), .33);
 const sized = (sizes) => [{ holes: sizes.map((size) => ({ a: 0, d: 0, size })) }];
 assert.equal(logic.holeSizeStability(sized([1, 1, 1])), 1); assert.equal(logic.holeSizeStability(sized([1.7, 1.7])), 1);
 assert(logic.holeSizeStability(sized([1, 1.35, 1, 1.35])) < logic.holeSizeStability(sized([1, 1, 1, 1.35])));
@@ -378,8 +382,8 @@ assert.deepEqual({ ...lastPunch() }, { depth: "small", kind: "perfect" }, "#4874
 assert.equal(visualHoles.length, 2); assert.notDeepEqual(visualHoles[1].target, visualHoles[0].target, "the needle should move to the next marker");
 assert.equal(stamps.at(-1).text, "EXCELLENT");
 // 押しすぎは少し大きい穴、さらに押すと離さなくても大きい穴で刺し抜ける。
-await pierce(320); assert.equal(stamps.at(-1).text, "EXCELLENT・少し大きい"); assert.deepEqual({ ...lastPunch() }, { depth: "wide", kind: "perfect" }); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.35);
-await frame(now + 400); fire("hole-punch", "pointerdown"); await frame(now + 424);
+await pierce(290); assert.equal(stamps.at(-1).text, "EXCELLENT・少し大きい"); assert.deepEqual({ ...lastPunch() }, { depth: "wide", kind: "perfect" }); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.35);
+await frame(now + 400); fire("hole-punch", "pointerdown"); await frame(now + 329);
 assert.equal(visualHoles.length, 3, "holding below the cap does not auto-pierce");
 await frame(now + 2);
 assert.equal(visualHoles.length, 4, "holding too long pierces by itself"); assert.equal(visualHoles.at(-1).sizes.at(-1), 1.7);
@@ -388,7 +392,7 @@ fire("hole-punch", "pointerup"); await settle(); assert.equal(visualHoles.length
 now += 100; jab(); assert.equal(stamps.at(-1).text, "ズレたけど開いた"); await pierce(); assert.equal(stamps.at(-1).text, "EXCELLENT");
 assert.equal(visualHoles.length, 6);
 // Space は押し始め（キーリピートは無視）、離して刺す。
-await frame(now + 400); keymap[" "]({}); keymap[" "]({ repeat: true }); now += 250; winFire("keyup", { key: " " }); await settle();
+await frame(now + 400); keymap[" "]({}); keymap[" "]({ repeat: true }); now += 180; winFire("keyup", { key: " " }); await settle();
 assert.equal(visualHoles.length, 7); assert.equal(stamps.at(-1).text, "EXCELLENT");
 for (let k = 0; k < 17; k++) await pierce();
 await advance(); await active.running;

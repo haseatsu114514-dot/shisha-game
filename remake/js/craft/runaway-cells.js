@@ -1,5 +1,8 @@
 // 蒸らしの被弾は既存の蒸らしスコアにだけ反映する。ここでは盤面上の危険だけを追加する。
 export const RUNAWAY_TUNING = Object.freeze({ minHeat: .045, maxHeat: .09, leafDamage: 1 });
+// 「蒸らしで○回被弾 → 暴走マス○個」の知らせを出しておく長さ（ミリ秒）。マスが決まった時に出し、これだけ経ったら消す
+// （ずっとは出さない。2026-12-09 オーナー指示。縦は looks/vertical/craft/pull.js が同じ長さで消す）
+export const RUNAWAY_ALERT_MS = 4000;
 export const runawayDesign = () => {
   // VMテスト等の素の実行環境では URLSearchParams が無いことがある。その時は既定の a に倒す。
   const search = typeof URLSearchParams === "function"
@@ -7,18 +10,24 @@ export const runawayDesign = () => {
   return ["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(search) ? search : "a";
 };
 
-/** 虹を除き、良い色（白金→緑）の外側（虹から遠い側）から順に変える（2026-12-07 オーナー決定）。 */
-export function chooseRunawayCells(hits, count, rainbow, platinum = [], green = []) {
+/**
+ * 虹を除き、良い色（白金→緑）の外側（虹から遠い側）から順に変える（2026-12-07 オーナー決定）。
+ * 良い色を使い切った残りは、虹に近いマスから順に変える。虹がまだ盤に無い時は、虹の温度へ向かう側の端
+ * （温める必要があれば右＝上げ吸い、冷ます必要があれば左＝下げ吸い）を虹の代わりにする（toward: 0＝左端の外・1＝右端の外）。
+ * 一番低い温度と一番高い温度の両端に分かれて出るのは変（2026-12-09 オーナー指摘「虹に近い方面に産まれて欲しい」）。
+ */
+export function chooseRunawayCells(hits, count, rainbow, platinum = [], green = [], toward = null) {
   const n = Math.min(count, Math.max(0, Math.floor(Number(hits) || 0)));
   if (!n) return [];
-  const middle = rainbow ? (rainbow[0] + rainbow[1]) * count / 2 : count / 2;
+  const middle = rainbow ? (rainbow[0] + rainbow[1]) * count / 2 : Number.isFinite(toward) ? toward * count : count / 2;
   const isRainbow = i => !!rainbow && (i + .5) / count >= rainbow[0] && (i + .5) / count < rainbow[1];
   const isPlatinum = i => platinum.some(([from, to]) => (i + .5) / count >= from && (i + .5) / count < to);
   const isGreen = i => green.some(([from, to]) => (i + .5) / count >= from && (i + .5) / count < to);
   const tier = i => isPlatinum(i) ? 0 : isGreen(i) ? 1 : 2;
+  const distance = i => Math.abs(i + .5 - middle);
   return Array.from({ length: count }, (_, i) => i).filter(i => !isRainbow(i))
     .sort((a, b) => tier(a) - tier(b)
-      || Math.abs(b + .5 - middle) - Math.abs(a + .5 - middle) || a - b).slice(0, n);
+      || (tier(a) < 2 ? distance(b) - distance(a) : distance(a) - distance(b)) || a - b).slice(0, n);
 }
 
 /** 左右の温度変化は固定値の通常吸引を使わず、毎回独立して抽選する。 */
