@@ -120,14 +120,16 @@ await suite("portrait_live_scenes", async check => {
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
       const { openBench, newSession } = await import("./js/craft/session.js");
-      const { stepVent, stepPlace } = await import("./js/craft/steps.js");
+      const { stepVent, stepSetup, stepPlace } = await import("./js/craft/steps.js");
       Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true });
       const cs = newSession("practice");
       openBench(cs, {});
+      state.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       window.craftChoices = (async () => {
         await stepVent(cs);
+        await stepSetup(cs);
         await stepPlace(cs);
-        return [cs.vent, cs.place];
+        return [cs.vent, cs.place, cs.coalTypes];
       })();
     });
     await native(page, "equipment");
@@ -139,13 +141,17 @@ await suite("portrait_live_scenes", async check => {
     await page.locator(".ts-eyecatch.in").tap();
     await native(page, "equipment");
     await button(page, "opt-closed").tap();
-    const four = button(page, "opt-four");
-    await four.focus();
-    const stove = page.locator(".coal-plan-view");
-    await stove.waitFor({ state: "visible" });
-    assert.equal(await stove.locator(".coal-stove-mark img + img").count(), 4);
-    await four.tap();
-    assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four"]);
+    const stove = page.locator(".vtc-stove");
+    await button(page, "vt-coal-cube_charcoal").tap();
+    assert.equal(await stove.locator("img.vtc-c-cold[src*='heat_cube_cold']").count(), 1);
+    await button(page, "vt-coal-confirm").tap();
+    await button(page, "vt-coal-four").tap();
+    assert.equal(await stove.locator("img.vtc-c-cold[src*='heat_cube_cold']").count(), 4);
+    await button(page, "vt-coal-triangle").tap();
+    assert.equal(await stove.locator("img.vtc-c-cold").count(), 3);
+    await button(page, "vt-coal-four").tap();
+    await button(page, "vt-coal-confirm").tap();
+    assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four", Array(4).fill("cube_charcoal")]);
   }, { ...options, reducedMotion: "no-preference" });
 
   // 店番は、縦画面の試作と同じ画面（2026-12-02 #4639・looks/vertical/floor.js）。画面は Shadow DOM の中（Playwright の locator はそのまま届く）

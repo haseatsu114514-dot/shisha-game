@@ -445,8 +445,8 @@
 .vtc-ht-ok { right: var(--edge); bottom: var(--low); }
 
 /* ───────── 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）: 上に手ぶらのはじめと炭壺、下に寄りのコンロと炭 ───────── */
-.vtc[data-step="heat"] .vtc-pic { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); }
-.vtc[data-step="heat"] .vtc-veil { top: calc(100% - var(--cp) - 12.2 * var(--u) - var(--safe-b)); }
+.vtc:is([data-step="coal-shape"], [data-step="coal-count"], [data-step="heat"]) .vtc-pic { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); }
+.vtc:is([data-step="coal-shape"], [data-step="coal-count"], [data-step="heat"]) .vtc-veil { top: calc(100% - var(--cp) - 12.2 * var(--u) - var(--safe-b)); }
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
 /* 枠は絵（800×1200）の中で人物の写る範囲（x 118..666・y 20..1200）に合わせる。絵自体は従来の大きさ・位置のまま枠からはみ出して描き、
@@ -465,6 +465,18 @@
 /* コンロ（絵は 3:2）: 下の端にそろえ、パネルの高さに収める。点くとコイルの赤い明かりが灯る */
 .vtc-heat-ctrl .vtc-stove { position: absolute; inset: auto; left: 50%; bottom: calc(1.4 * var(--u)); width: calc((var(--cp) - 0.6 * var(--u)) * 1.5); aspect-ratio: 1536 / 1024; transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 calc(3.4 * var(--u))); mask-image: linear-gradient(180deg, transparent, #000 calc(3.4 * var(--u))); }
+/* 炭選びの間だけコンロの手前に操作の列を空ける。 */
+.vtc-coal-plan { --plan-row: clamp(46px, 6.5 * var(--u), 62px); }
+.vtc-coal-plan .vtc-stove { bottom: var(--plan-row); width: min(100%, calc((var(--cp) - var(--plan-row)) * 1.5)); }
+.vtc-coal-actions { position: absolute; inset: auto 3% 0; min-height: var(--plan-row); display: flex; align-items: center; gap: 8px; }
+.vtc-coal-choices { flex: 1; display: flex; gap: 5px; }
+.vtc-coal-actions button, .vtc-coal-compare { min-height: 44px; border: 1px solid #927355; border-radius: 7px; background: #231a25f5; color: #f9ecda; font: 700 clamp(15px, 2 * var(--u), 20px)/1.2 var(--mincho); cursor: pointer; }
+.vtc-coal-choices button { flex: 1; display: flex; justify-content: center; align-items: center; gap: 3px; padding: 2px 4px; }
+.vtc-coal-choices img { width: clamp(22px, 3.6 * var(--u), 36px); }
+.vtc-coal-choices [aria-pressed="true"] { border-color: #ffdfa2; background: #56392c; box-shadow: inset 0 0 0 1px #ffdfa2; }
+.vtc-coal-actions > button { padding: 0 .95em; background: linear-gradient(110deg, #f4ddb1, #e4ba81); color: #2b1c22; }
+.vtc-coal-compare { position: absolute; top: 0; right: 3%; padding: 0 .55em; font-size: 13px; }
+.vtc-coal-plan .vtc-coal { pointer-events: none; }
 .vtc-stove > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #000b) brightness(0.8); transition: filter 0.6s; pointer-events: none; }
 .vtc-stove.on > img { filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #000b) brightness(1); }
 .vtc-stove::after { content: ""; position: absolute; left: 18%; top: 14%; width: 64%; height: 76%; border-radius: 50%; background: radial-gradient(closest-side, #ff5a2a59, transparent); opacity: 0; transition: opacity 0.8s; pointer-events: none; }
@@ -507,7 +519,7 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
 .vtc-result-next { min-height: calc(5.2 * var(--u)); margin-top: calc(0.2 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.6 * var(--u)); border: calc(0.14 * var(--u)) solid var(--acc); border-radius: calc(2.6 * var(--u));
   font-size: calc(1.74 * var(--u)); font-weight: 700; letter-spacing: 0.04em; color: var(--deep); background: var(--acc); box-shadow: 0 0 calc(1.6 * var(--u)) color-mix(in srgb, var(--acc) 45%, transparent); touch-action: manipulation; }
 .vtc-result-next:active { transform: scale(0.98); }
-/* 炭焼き・吸い出し（調整の試し吸いも同じ画面）は、はじめの立ち絵と温度計の左側に出す。 */
+/* 吸い出しの開始合図は左上。炭焼きは画面中央に出す。 */
 .vtc-count { position: absolute; z-index: 12; left: calc(2.2 * var(--u)); top: calc(6.5 * var(--u)); transform-origin: left center; height: calc(9 * var(--u)); display: grid; place-items: center; pointer-events: none;
   font-size: calc(8 * var(--u)); font-weight: 900; font-style: italic; line-height: 1; color: #fff; text-shadow: 0 0 calc(2 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) calc(1.2 * var(--u)) #000; }
 /* 穴あけは説明の吹き出しと「刺す」ボタンの間。雑念回避は盤（.vtc-dodge-arena。絵の枠の上 10.8u から下まで）の真ん中。
@@ -516,6 +528,8 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
 .vtc[data-step="dodge"] .vtc-count { top: calc((10.8 * var(--u) + 100% - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b)) / 2 - 3.25 * var(--u)); }
 .vtc-dodge-arena .dodge-timer { transition: opacity 0.3s; }
 .vtc[data-step="dodge"]:has(> .vtc-count:not([hidden])) .vtc-dodge-arena .dodge-timer { opacity: 0; }
+.vtc[data-step="heat"] .vtc-count { inset: 0; width: max-content; margin: auto; transform-origin: center; }
+.vtc[data-step="heat"]:has(> .vtc-count:not([hidden])) .vtc-telop { visibility: hidden; }
 .vtc-count.go { color: #ffe2a6; }
 /* 作りパートに入る時の導入「SHISHA MAKE START」（#4841 で導入・#4914 で作り直し。一台ごとに一度・1.4秒）。
    「火入れ」: 第1章のタイトルコール（css/look-vertical.css の .vt-ct）と同じ言葉（光の線・金の縁・明朝・火の粉・煙）で、炭に火が入って一台が始まる。

@@ -501,6 +501,7 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   // 吸い出しの情報欄へ移した葉を、工程を消す前に作業風景へ戻す。
   b.worker.footer.append(b.leaf.root);
   b.panel.replaceChildren();
+  delete b.panel.dataset.equipmentType;
   b.panel.dataset.step = id;
   b.root.dataset.step = id;
   // 採点する工程に入ったら、ランクのゲージをその工程の帯（空から）に切り替える（#4567）。

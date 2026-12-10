@@ -44,7 +44,7 @@ export function livePortraitScene() {
     if (!panel) return "";
     const step = panel.dataset.step;
     if (step === "steam" && screen.querySelector(".bench-title")?.textContent === "0分蒸らし") return "steam";
-    if (step === "place" || panel.querySelector(".vent-preview") || step === "setup" && screen.querySelector(".bench-title")?.textContent.startsWith("機材")) return "equipment";
+    if (panel.querySelector(".vent-preview") || step === "setup" && panel.dataset.equipmentType !== "charcoal" && screen.querySelector(".bench-title")?.textContent.startsWith("機材")) return "equipment";
   }
   return "";
 }

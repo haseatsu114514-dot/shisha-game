@@ -287,7 +287,7 @@ await suite("craft-progress", async check => {
     ]) {
       await page.evaluate(([id,title,lessonStep]) => T.session.stepPanel(id,title,"作業の説明", {lessonStep}), [id,title,lessonStep]);
       await assertCraftProgress(page);
-      if (lessonStep === "timer" || id === "place") assert.equal(await page.locator(".craft-route-stop.now .bench-phase-step").innerText(), lessonStep === "timer" ? "蒸らし時間" : "炭の配置");
+      if (lessonStep === "timer" || id === "place") assert.equal(await page.locator(".craft-route-stop.now .bench-phase-step").innerText(), lessonStep === "timer" ? "蒸らし時間" : "焼く炭の数");
     }
     const guide = page.locator(".bench-guide"), ledger = guide.locator(".rig-record");
     assert(!await ledger.isVisible());

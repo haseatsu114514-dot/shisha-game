@@ -19,6 +19,18 @@ const MAKING = imgFileUrl("ui/making/");
 // 本編の説明（チュートリアルの初回と「？」。TUTORIAL_STEP_HELP.heat）。この文の時は段を分けて、指す所を決める
 const HEAT_HELP = speech(TUTORIAL_STEP_HELP.heat.detail);
 
+/** 炭選びから取り出す瞬間まで、同じ作業台を使う。 */
+export function heatScene() {
+  const glow = el("i.vtc-heat-glow");
+  const hero = el("div.vtc-coal-hero", [el("img", { src: new URL("craft-coal-hajime.webp", new URL("previews/portrait-stage/img/", document.baseURI)).href, alt: "", draggable: "false" })]);
+  const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
+  const up = el("div.vtc-coal-up", [glow, hero, judges]);
+  const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
+  const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: `${ART}ui-stove-zoom.webp`, alt: "", draggable: "false" })]);
+  const ctrl = el("div.vtc-heat-ctrl", [stove]);
+  return { up, hero, judges, pic, stove, ctrl };
+}
+
 export const heatView = {
   id: "heat",
   step: "heat",
@@ -32,13 +44,7 @@ export const heatView = {
     { target: "coals", say: "炭がフラッシュしたらタッチしろ。三つとも焼くぞ" },
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {
-    const glow = el("i.vtc-heat-glow");
-    const hero = el("div.vtc-coal-hero", [el("img", { src: new URL("craft-coal-hajime.webp", new URL("previews/portrait-stage/img/", document.baseURI)).href, alt: "", draggable: "false" })]);
-    const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
-    const up = el("div.vtc-coal-up", [glow, hero, judges]);
-    const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
-    const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: `${ART}ui-stove-zoom.webp`, alt: "", draggable: "false" })]);
-    const ctrl = el("div.vtc-heat-ctrl", [stove]);
+    const { up, hero, judges, pic, stove, ctrl } = heatScene();
     let panel = null, coals = [], raf = 0, stampSig = "", liveList = [], sourceHeat = null, sourceStamp = null, stoveOn = null, judgeDirty = true;
     let session;
     const refreshSources = () => {

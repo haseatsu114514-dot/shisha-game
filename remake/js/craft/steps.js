@@ -69,7 +69,7 @@ const LESSON = {
   setup: "スミ「道具は相棒だ。今日のは店の基本セットでいい」",
   mix: "スミ「まずは基本形。ダブルアップルにミントを少し。迷ったら、ここへ帰ってこい」",
   pack: "スミ「詰めは空気の通り道を作ることだ。ふんわりか、ならすか、固めるか」",
-  place: "スミ「炭は三角。基本の配置だ。四つは火が強すぎる」",
+  place: "スミ「まずは炭を三つ焼くぞ」",
   steam: "スミ「分と秒で時間を決めてスタートだ。秒は10秒ずつ動くぞ」",
 };
 
@@ -176,6 +176,7 @@ export async function stepSetup(cs) {
       const currentId = state.equip[type];
       const categoryHint = { bowl: "ハガルは葉を詰める器。使う量と狙う味で選ぼう", hms: "HMDは炭を載せる道具。温度の合わせやすさを見比べよう", charcoal: "同じ3個でも熱の入り方が変わる。狙う温度で選ぼう" };
       const panel = stepPanel("setup", `機材 ${label}`, lessonHint(cs, "setup", categoryHint[type]));
+      panel.dataset.equipmentType = type;
       if (!await explainStepOnce(cs, "setup")) return;
       const preview = el("div", [equipmentPreview(cs)]);
       panel.append(preview);
@@ -803,7 +804,7 @@ export async function stepPlace(cs) {
   cs.place = await chooseStove(panel, layouts.map(value => {
     const count = value === "four" ? 4 : 3;
     return { value, types: typesFor(count), label: `${count}個焼く`,
-      desc: count === 3 ? "三角に並べる" : "四角に並べる", auto: count === 3,
+      auto: count === 3,
       badge: count === 4 && renewalCraft(cs) ? configEffectLabel("place", "four") : undefined };
   }));
   cs.coalTypes = typesFor(coalCount(cs));
