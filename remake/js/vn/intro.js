@@ -68,12 +68,12 @@ function framePortrait(img, p) {
   img.style.setProperty("--ax", `${-(p.ax * 100)}%`);
 }
 
-/** 紹介に出す人物の絵と背景。playIntro と先読み（prefetchIntro）で同じものを選ぶ */
-export function introSources(id, intro = introOf(id) || {}) {
+/** 紹介の人物絵と背景。大会入場は正方形、初登場の先読みと本表示は縦ポスター用の原画を選ぶ。 */
+export function introSources(id, intro = introOf(id) || {}, verticalStyle = "graphic") {
   // 登場カットインの配置は現行原画用。会話の画風設定と独立して選ぶ。
   let p = portraitInfo(id, intro.face || "normal", "classic");
   let art = DB.manifest.introArt?.[id];
-  const graphic = art && p ? graphicIntro(id, verticalPortraits() ? "graphic" : config.introArtStyle) : null;
+  const graphic = art && p ? graphicIntro(id, verticalPortraits() ? verticalStyle : config.introArtStyle) : null;
   if (graphic) {
     // 新しい絵柄: 人物は専用の一枚絵、配置は共通。背景は描き直した分だけ差し替える
     p = { ...p, src: graphic.portrait, face: "graphic" };
@@ -100,7 +100,7 @@ function introAssetsReady(intro, { p, background }, { source, main }, ms = 15000
 export function prefetchIntro(id, { variant = "", override = {} } = {}) {
   if (!introOf(id, variant)) return;
   const intro = { ...introOf(id, variant), ...override };
-  const sources = introSources(id, intro);
+  const sources = introSources(id, intro, "vertical-poster");
   if (sources.art && sources.p) introAssetsReady(intro, sources, introName(id, variant, override), null);
   else if (sources.p) imageReady(sources.p.src, null);
 }
@@ -121,7 +121,7 @@ export async function playIntro(id, {
   const names = introName(id, variant, override);
   const { source: nameSource, main, subSource } = names;
   const standingInfo = portraitInfo(id, intro.face || "normal");
-  const { p, art, graphic, background } = introSources(id, intro);
+  const { p, art, graphic, background } = introSources(id, intro, "vertical-poster");
   const cycleId = state.cycleId;
   const shown = shownByCycle.get(cycleId) ?? new Set();
   shownByCycle.set(cycleId, shown);

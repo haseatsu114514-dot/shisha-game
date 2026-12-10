@@ -1966,7 +1966,7 @@ await suite("look_vertical", async (check) => {
 
   await check("intro-cutin-poster-pulls-back-on-short-screens", async (page) => {
     // #4830（2026-12-05 オーナー「ブラウザだとドアップすぎる」）: アドレスバーのあるブラウザのような縦の短い画面（390×664）でも、
-    // 人物は上の空きに合わせて引き（頭は上の空きの高さの4割程度）、名前帯（11.6単位）と下の一言の欄は少し低い。
+    // 人物は上の空きに合わせて引き（頭は上の空きの高さの4割程度）、名前帯（9.2単位）と下の一言の欄は少し低い。
     // 胴の切れ目は名前帯の裏に隠れ、名前・ふりがな・2行目の小さい名前は帯の中、一言とフレーバーは下の欄に収まる。縦長の画面に戻すと、今までの0.86倍まで。
     await waitScene(page, "title");
     await page.evaluate(async () => {
@@ -1981,13 +1981,17 @@ await suite("look_vertical", async (check) => {
       const art = root.querySelector(".vt-cv-art"), band = root.querySelector(".vt-cv-band"), say = root.querySelector(".vt-cv-say");
       const k = px(art, "width") / Number(root.style.getPropertyValue("--fw") || 52) / u;
       return { u, k, band: px(band, "height") / u, figure: px(root.querySelector(".vt-cv-figure"), "height") / u,
-        hidden: (px(art, "top") + px(art, "width") - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
+        gap: (px(say, "top") - px(band, "top") - px(band, "height")) / u,
+        artSize: [art.naturalWidth, art.naturalHeight],
+        hidden: (art.offsetTop + art.offsetHeight - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
     });
-    for (const id of ["tsumugi", "dr_charcoal", "kuraudo"]) {
+    for (const id of ["minto", "tsumugi", "dr_charcoal", "kuraudo"]) {
       await page.evaluate((id) => import("./js/vn/intro.js").then(({ playIntro }) => { window.introRun = playIntro(id); }), id);
       await page.locator(`.vt-cv:not([hidden])[data-char="${id}"] .vt-cv-name`).waitFor({ timeout: 20000 });
       const short = await measure();
-      assert(Math.abs(short.band - 11.6) < 0.05, `${id}: the name band is a little lower ${JSON.stringify(short)}`);
+      assert(Math.abs(short.band - 9.2) < 0.05, `${id}: the diagonal name band is 9.2 units high ${JSON.stringify(short)}`);
+      assert(Math.abs(short.gap - 3) < 0.05, `${id}: leave three units between the ribbon and the quote`);
+      if (id === "minto") assert.deepEqual(short.artSize, [1024, 1088], "use the portrait with the complete hair tips");
       assert(short.k * 24.4 <= short.figure * 0.42, `${id}: the head takes about 40% of the space above the band ${JSON.stringify(short)}`);
       assert(short.hidden >= 1.7, `${id}: the cut at the bottom of the figure stays behind the band ${JSON.stringify(short)}`);
       assert(short.sayFits, `${id}: the line and the favourite flavour fit under the band ${JSON.stringify(short)}`);
