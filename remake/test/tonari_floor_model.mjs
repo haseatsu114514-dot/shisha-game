@@ -64,6 +64,8 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     // （）に出す名前は、本編のフレーバー名からメーカー名を除いたもの（わたあめ＝コットンキャンディ など、呼び名と違う物もそのまま出す）
     assert.equal(f.full, source.name.split(" ").slice(1).join(" "), `${f.id}: 材料として出す名前は、本編の名前`);
     assert.ok(f.fullParts.join("") === f.full && f.fullParts.every((part) => part.length >= 1 && part.length <= 6), `${f.id}: 狭い札では、6字までの切れ目で折れる`);
+    // 配合棚は family と also のジャンルを表示する。
+    assert.ok(f.also.every((wish) => WISH_IDS.includes(wish) && wish !== f.family), f.id);
   }
   assert.ok(Object.keys(MIXES).length >= 70, "ミックスは、一覧に並びきらない数がある");
   assert.ok(mixIdsFor(1).length >= 60 && mixIdsFor(2).length > mixIdsFor(1).length, "章が進むと、出せるミックスが増える");

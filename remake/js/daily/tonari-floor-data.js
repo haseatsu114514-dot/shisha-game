@@ -39,7 +39,7 @@ export const WISH_IDS = Object.freeze(WISHES.map((w) => w.id));
 
 // 店の棚のフレーバー。**本編のフレーバー（data/flavors.json。大会で使える物）から選ぶ**（2026-11-20 オーナー「このゲームの大会とかで使えるフレーバーでの組み合わせで」）。
 // id は本編と同じ。label＝ミックスの名前に使う短い呼び名（メーカー名は付けない）、family＝属性（本編の系統から決まる: fruit→フルーティ／sweet→スイート／
-// 清涼と刺激のあるスパイス→刺激系／花と茶葉→リラックス）、chapter＝本編で出回る章。
+// 清涼と刺激のあるスパイス→刺激系／花と茶葉→リラックス）、also＝本編の配合棚で表示する追加のジャンル（柑橘の爽やかさや茶葉の落ち着きなど）、chapter＝本編で出回る章。
 // 本編のデータとの食い違い（無い id・系統のずれ・章のずれ・大会で使えない物）は、remake/test/tonari_floor_model.mjs が止める。
 // 本編でのフレーバー名（メーカー名を除いた部分）。ミックス名の後ろの（）に、使ったフレーバーとして出す（TFL44）。
 // label はミックス名を組むための短い呼び名なので、本編の名前と違う物と、長くて折れ目が要る物をここに書く
@@ -54,43 +54,43 @@ const FULL_NAMES = Object.freeze({
   black_tea: "ブラック｜ティー", absal_earlgrey: "アール｜グレイ", white_musk: "ホワイト｜ムスク", sakura: "桜",
   mountain_mist: "マウンテン｜ミスト", nightside_blast_mint: "ブラスト｜ミント",
 });
-const flavor = (id, label, family, chapter = 1) => {
+const flavor = (id, label, family, also = [], chapter = 1) => {
   const parts = Object.freeze((FULL_NAMES[id] || label).split("｜"));
-  return Object.freeze({ id, label, full: parts.join(""), fullParts: parts, family, chapter });
+  return Object.freeze({ id, label, full: parts.join(""), fullParts: parts, family, also: Object.freeze(also), chapter });
 };
 export const AROMATIC_SPICES = Object.freeze(["double_apple", "cinnamon", "cardamom", "ginger"]);
 
 export const FLAVORS = Object.freeze(Object.fromEntries([
   // 清涼・スパイス（刺激系）
-  flavor("mint", "ミント", "fresh"), flavor("cool_mint", "クールミント", "fresh"), flavor("blueberry_mint", "ベリーミント", "fresh"),
-  flavor("ice_grape", "アイスグレープ", "fresh"), flavor("ice_lemon", "アイスレモン", "fresh"),
-  flavor("peppermint_shake", "ミントシェーク", "fresh"), flavor("frozen_citrus", "フローズンシトラス", "fresh"),
-  flavor("double_apple", "ダブルアップル", "fresh"), flavor("cinnamon", "シナモン", "fresh"),
+  flavor("mint", "ミント", "fresh"), flavor("cool_mint", "クールミント", "fresh"), flavor("blueberry_mint", "ベリーミント", "fresh", ["fruit"]),
+  flavor("ice_grape", "アイスグレープ", "fresh", ["fruit"]), flavor("ice_lemon", "アイスレモン", "fresh", ["fruit"]),
+  flavor("peppermint_shake", "ミントシェーク", "fresh", ["sweet"]), flavor("frozen_citrus", "フローズンシトラス", "fresh", ["fruit"]),
+  flavor("double_apple", "ダブルアップル", "fresh"), flavor("cinnamon", "シナモン", "fresh", ["sweet"]),
   flavor("cardamom", "カルダモン", "fresh"), flavor("ginger", "ジンジャー", "fresh"),
   // fruit（フルーティ）
-  flavor("lemon", "レモン", "fruit"), flavor("orange", "オレンジ", "fruit"), flavor("grapefruit", "グレープフルーツ", "fruit"),
-  flavor("watermelon", "スイカ", "fruit"), flavor("kiwi", "キウイ", "fruit"), flavor("pineapple", "パイン", "fruit"),
+  flavor("lemon", "レモン", "fruit", ["fresh"]), flavor("orange", "オレンジ", "fruit", ["fresh"]), flavor("grapefruit", "グレープフルーツ", "fruit", ["fresh"]),
+  flavor("watermelon", "スイカ", "fruit", ["fresh"]), flavor("kiwi", "キウイ", "fruit", ["fresh"]), flavor("pineapple", "パイン", "fruit"),
   flavor("mango", "マンゴー", "fruit"), flavor("peach", "ピーチ", "fruit"), flavor("grape", "グレープ", "fruit"), flavor("blueberry", "ベリー", "fruit"),
   flavor("raspberry", "ラズベリー", "fruit"), flavor("cassis", "カシス", "fruit"), flavor("strawberry", "イチゴ", "fruit"), flavor("guava", "グアバ", "fruit"),
-  flavor("melon", "メロン", "fruit"), flavor("banana", "バナナ", "fruit"), flavor("coconut", "ココナッツ", "fruit"),
-  flavor("lychee", "ライチ", "fruit"), flavor("lemon_tea", "レモンティー", "fruit"),
-  flavor("cherry", "チェリー", "fruit", 2), flavor("passion_fruit", "パッション", "fruit", 2),
-  flavor("dragonfruit", "ドラゴンフルーツ", "fruit", 2),
+  flavor("melon", "メロン", "fruit"), flavor("banana", "バナナ", "fruit", ["sweet"]), flavor("coconut", "ココナッツ", "fruit", ["sweet"]),
+  flavor("lychee", "ライチ", "fruit", ["deep"]), flavor("lemon_tea", "レモンティー", "fruit", ["deep"]),
+  flavor("cherry", "チェリー", "fruit", [], 2), flavor("passion_fruit", "パッション", "fruit", [], 2),
+  flavor("dragonfruit", "ドラゴンフルーツ", "fruit", [], 2),
   // sweet（スイート）
   flavor("vanilla", "バニラ", "sweet"), flavor("chocolate", "チョコ", "sweet"), flavor("caramel", "キャラメル", "sweet"), flavor("cotton_candy", "わたあめ", "sweet"),
   flavor("hazelnut", "ナッツ", "sweet"), flavor("honey", "ハニー", "sweet"), flavor("cola", "コーラ", "sweet"),
-  flavor("coffee", "コーヒー", "sweet"), flavor("cappuccino", "カプチーノ", "sweet"),
-  flavor("milk", "ミルク", "sweet", 2), flavor("white_gummy_bear", "グミ", "sweet", 2),
-  flavor("red_gummy_bear", "あかくまグミ", "sweet", 2),
-  flavor("spring_water", "スプリングウォーター", "deep", 2),
+  flavor("coffee", "コーヒー", "sweet", ["deep"]), flavor("cappuccino", "カプチーノ", "sweet", ["deep"]),
+  flavor("milk", "ミルク", "sweet", [], 2), flavor("white_gummy_bear", "グミ", "sweet", ["fruit"], 2),
+  flavor("red_gummy_bear", "あかくまグミ", "sweet", ["fruit"], 2),
+  flavor("spring_water", "スプリングウォーター", "deep", [], 2),
   // 花・茶葉（リラックス）。ブラックティーの本編カテゴリは spice。
-  flavor("black_tea", "ティー", "deep"), flavor("absal_earlgrey", "アールグレイ", "deep"),
+  flavor("black_tea", "ティー", "deep"), flavor("absal_earlgrey", "アールグレイ", "deep", ["fresh"]),
   flavor("rose", "ローズ", "deep"), flavor("jasmine", "ジャスミン", "deep"), flavor("lavender", "ラベンダー", "deep"), flavor("chamomile", "カモミール", "deep"),
-  flavor("white_musk", "ムスク", "deep"), flavor("sakura", "サクラ", "deep", 2),
+  flavor("white_musk", "ムスク", "deep"), flavor("sakura", "サクラ", "deep", [], 2),
   // 第3章以降で出回るフレーバー（東京 mukai・ドバイの店番で棚に加わる。第1・2章の並びには影響しない）
-  flavor("lime", "ライム", "fruit", 3), flavor("biscuit", "ビスケット", "sweet", 3),
-  flavor("pistachio", "ピスタチオ", "sweet", 3), flavor("mountain_mist", "マウンテンミスト", "fruit", 3),
-  flavor("nightside_blast_mint", "ブラストミント", "fresh", 3),
+  flavor("lime", "ライム", "fruit", ["fresh"], 3), flavor("biscuit", "ビスケット", "sweet", [], 3),
+  flavor("pistachio", "ピスタチオ", "sweet", ["deep"], 3), flavor("mountain_mist", "マウンテンミスト", "fruit", ["fresh"], 3),
+  flavor("nightside_blast_mint", "ブラストミント", "fresh", [], 3),
 ].map((f) => [f.id, f])));
 
 // ミックスの一覧（店で出せる一台）。営業中は、この中から HAND_SIZE 個が並び、選んで出す。出すと次の一つが補充され、シャッフルで全部を入れ替えられる。
