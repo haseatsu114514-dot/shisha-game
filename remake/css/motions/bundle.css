@@ -604,10 +604,21 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 .kuji-overlay.vt-kj { inset: 0; padding: 0; background: #0e0a09; }
 .vt-kj-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; pointer-events: none; }
 .vt-kj-stage .mo-garagara { overflow: visible; background: transparent; }
-/* 店の絵は見えている所（x 340〜1040・上下は画面の端まで）を縦長に覆う */
-.vt-kj-stage .kj-bg { inset: -560px 200px -760px 300px; }
-.vt-kj-stage :is(.kj-dim, .kj-tint, .kj-vignette, .kj-flash) { inset: -560px 200px -760px 300px; }
-.vt-kj-stage .kj-toplight { inset: -560px 200px 0 300px; background: radial-gradient(ellipse 70% 46% at 50% 4%, rgba(255, 234, 196, 0.3), rgba(255, 234, 196, 0) 70%); }
+/* 映る範囲は機械と同じ座標系で渡す。光と粒子の描画領域もこの矩形に一致させる。 */
+.vt-kj-stage :is(.kj-bg, .kj-toplight, .kj-light, .kj-dim, .kj-tint, .kj-vignette, .kj-flash, .kj-fx),
+.kj-opening {
+  position: absolute; inset: auto;
+  left: var(--kj-view-x, 0px); top: var(--kj-view-y, 0px);
+  width: var(--kj-view-w, 100%); height: var(--kj-view-h, 100%);
+}
+.vt-kj-stage .kj-bg { transform: scale(1.04); }
+.vt-kj .kj-backdrop { container-type: size; }
+.vt-kj .kj-rays {
+  width: max(1900px, 160cqh); height: auto; aspect-ratio: 1;
+  translate: -50% -50%; margin: 0;
+}
+.vt-kj-stage .kj-toplight { background: radial-gradient(ellipse 74% 65% at 50% 0%, rgba(255, 234, 196, 0.3), transparent 80%); }
+.vt-kj-stage .kj-pillar { height: var(--kj-view-h); margin-top: calc(-1 * var(--kj-view-h)); }
 /* カウンターの前板を画面の下まで（絵の下の端から続ける） */
 .vt-kj-stage .kj-counter::after {
   content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 900px;
@@ -698,6 +709,75 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .btn { min-width: 440px; mi
 @keyframes kj-confirm-rays { from { transform: rotate(-24deg) scale(.45); } to { transform: rotate(10deg) scale(1.3); } }
 .kj-confirm[data-calm="true"] .kj-confirm-rays { animation: none; opacity: .25; }
 .vt-kj-stage .mo-garagara:has(.kj-confirm) .kj-sign { opacity: 0; }
+
+/* 抽選前だけ縦の舞台全体を筐体の照明にする。目盛りと八角の枠は福引胴と共通の意匠。 */
+.kj-opening {
+  --lamp: #ff6e28; --light: #ffcb7e; --deep: #8c2516; --ink: #240a0a;
+  z-index: 2; isolation: isolate; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 48%, var(--deep), var(--ink) 57%, #100b12 93%);
+}
+.kj-opening[data-phase="S"] { --lamp: #ffc430; --light: #fff6ab; --deep: #985100; --ink: #2b1206; }
+.kj-opening[data-phase="A"] { --lamp: #ff5350; --light: #ffe0ad; --deep: #963333; --ink: #27090b; }
+.kj-opening[data-phase="LAST"] { --lamp: #bca6ff; --light: #f6f9ff; --deep: #5b548c; --ink: #121126; }
+.kj-opening::before, .kj-opening::after {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; width: 12px;
+  background: repeating-linear-gradient(165deg, transparent 0 9px, var(--light) 10px 23px, var(--lamp) 24px 32px, transparent 33px 44px);
+  background-size: 100% 91px; box-shadow: 0 0 30px var(--lamp);
+  animation: kj-opening-rail .56s linear infinite;
+}
+.kj-opening::before { left: 2.6%; }
+.kj-opening::after { right: 2.6%; transform: scaleX(-1); }
+.kj-opening-beams {
+  position: absolute; z-index: -2; width: 290%; aspect-ratio: 1;
+  background: repeating-conic-gradient(from 12deg, transparent 0 7deg, #fff2 8deg 9deg, transparent 10deg 15deg, #fff1 16deg 19deg, transparent 20deg 30deg);
+  animation: kj-opening-fan 7s linear infinite;
+}
+.kj-opening-seal {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; width: min(78%, 530px); aspect-ratio: 1;
+  color: var(--light); text-align: center; font-family: "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;
+}
+.kj-opening-dial { position: absolute; inset: 0; z-index: -1; border-radius: 50%; }
+.kj-opening-ticks {
+  position: absolute; inset: -6%; border-radius: 50%;
+  background: repeating-conic-gradient(var(--light) 0deg 1deg, transparent 1.3deg 5deg);
+  mask-image: radial-gradient(closest-side, transparent 90%, #000 91%, #000 95%, transparent 96%, transparent 98%, #000 98.5%);
+}
+.kj-opening-facet, .kj-opening-facet::before {
+  position: absolute; inset: 0;
+  clip-path: polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%);
+}
+.kj-opening-facet { background: linear-gradient(135deg,var(--lamp) 8%,#fff4ce 21%,#80633f 42%,var(--lamp) 65%,white 82%,var(--deep)); }
+.kj-opening-facet::before { content: ""; inset: 4px; background: var(--ink); }
+.kj-opening-facet.inner { inset: 4%; transform: rotate(22.5deg); }
+.kj-opening-facet.inner::before {
+  inset: 2px;
+  background: repeating-linear-gradient(45deg, transparent 0 4px,#ffffff07 5px 6px),
+    radial-gradient(ellipse at 48% 5%,var(--deep),var(--ink) 85%);
+}
+.kj-opening-award { display: flex; align-items: center; gap: 18px; font-size: 38px; font-weight: 800; letter-spacing: .10em; }
+.kj-opening-award::before, .kj-opening-award::after { content: ""; height: 2px; width: 46px; background: var(--lamp); }
+.kj-opening-word {
+  margin: 2px 0 20px; padding: 0 .07em; font-size: 147px; line-height: 1.12; font-weight: 900; letter-spacing: .04em;
+  color: var(--light); background: linear-gradient(177deg,#fff 16%,var(--light) 41%,var(--lamp) 51%,var(--light) 78%,#fff);
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 var(--deep)) drop-shadow(0 5px 2px #0008);
+}
+.kj-opening-lamps { display: flex; gap: 15px; }
+.kj-opening-lamps i { width: 11px; height: 11px; transform: rotate(45deg); background: var(--light); box-shadow: 0 0 12px var(--lamp); }
+.kj-opening[data-phase="chance"] .kj-opening-lamps i:last-child { opacity: .22; }
+@keyframes kj-opening-rail { to { background-position-y: -91px; } }
+@keyframes kj-opening-fan { to { transform: rotate(36deg); } }
+.kj-opening[data-calm="true"] :is(.kj-opening-beams, .kj-opening-ticks),
+.kj-opening[data-calm="true"]::before, .kj-opening[data-calm="true"]::after { animation: none; }
+
+.kj-award-flood {
+  position: absolute; left: var(--kj-view-x, 0px); top: var(--kj-view-y, 0px);
+  width: var(--kj-view-w, 100%); height: var(--kj-view-h, 100%); pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(from -8deg at var(--kx) var(--ky), transparent 0deg 10deg, var(--kj-foil) 10.5deg 11deg, transparent 12deg 27deg),
+    radial-gradient(ellipse farthest-corner at var(--kx) var(--ky), transparent 34%, var(--kj-foil) 175%);
+  mask-image: radial-gradient(ellipse at var(--kx) var(--ky), transparent 6%, #000 74%);
+}
 
 /* ===== css/motions/purikura.css ===== */
 /* プリクラ（remake/js/motions/purikura.js・#939）。紫は使わず、ピンク・豹柄・金のラメ・白の平成ギャル寄り。

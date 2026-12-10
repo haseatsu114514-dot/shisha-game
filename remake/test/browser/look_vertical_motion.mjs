@@ -138,6 +138,55 @@ await suite("look-vertical-motion", async (check) => {
     await page.evaluate(() => window.__dawn);
   }, { ...TALL, pageEntry: withLook("vertical") });
 
+  await check("kuji-lights-and-opening", async page => {
+    await waitScene(page, "title");
+    const paths = await page.evaluate(async () => {
+      const { openingFor } = await import("./js/motions/kuji-opening.js");
+      return [["S"], ["A"], ["C"], ["C", "B", "LAST"]].map(ranks =>
+        [0.01, 0.35, 0.55, 0.995].map(roll => openingFor(ranks, roll)));
+    });
+    assert.deepEqual(paths, [
+      [["chance", "S"], ["chance", "S"], ["S"], []], [["A"], ["chance"], ["chance"], []],
+      [["chance"], [], [], []], [["chance", "LAST"], ["chance", "LAST"], ["LAST"], ["LAST"]],
+    ]);
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-LAST"); });
+    await page.locator('.kj-opening[data-phase="LAST"]').waitFor();
+    const viewport = await page.locator("#vt-motion").boundingBox();
+    const opening = await page.locator(".kj-opening").boundingBox();
+    assert(Math.abs(opening.y - viewport.y) < 2 && Math.abs(opening.height - viewport.height) < 2, "回転前の予告が縦の全面を覆う");
+    await page.locator(".kj-opening").waitFor({ state: "detached" });
+    await page.waitForFunction(() => {
+      const fx = document.querySelector(".mo-garagara canvas.kj-fx"), light = document.querySelector("canvas.kj-light");
+      return fx && light && fx.height > fx.width * 1.8 && light.height > light.width * 1.8;
+    });
+    const fx = await page.locator(".mo-garagara canvas.kj-fx").boundingBox();
+    assert(Math.abs(fx.y - viewport.y) < 2 && Math.abs(fx.height - viewport.height) < 2, "紙吹雪の描画面が縦の上下端まで届く");
+    // 以前の720pxの上端より上にも後光の画素が描かれている。
+    await page.waitForFunction(() => {
+      const c = document.querySelector("canvas.kj-light"), ctx = c?.getContext("2d");
+      if (!ctx) return false;
+      const row = ctx.getImageData(0, Math.round(c.height * .12), c.width, 1).data;
+      return row.some((v, i) => i % 4 === 3 && v > 4);
+    });
+    await page.locator('[data-test="kuji-skip"]').click();
+    await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
+    await page.locator(".kuji-close").click();
+    await page.evaluate(() => window.__kuji);
+    // 短い縦画面では、回転前の予告そのものを飛ばしても同じ賞を一度だけ受け取れる。
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-LAST"); });
+    await page.locator(".kj-opening").waitFor();
+    const short = await page.locator(".kj-opening").boundingBox();
+    assert(Math.abs(short.x) < 2 && Math.abs(short.y) < 2 && Math.abs(short.width - 360) < 2
+      && Math.abs(short.height - 640) < 2, "短い画面でも予告が四辺に届く");
+    await page.locator('[data-test="kuji-skip"]').tap();
+    await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
+    assert.equal(await page.locator(".mo-garagara, .kj-opening").count(), 0, "予告を飛ばすと抽選器は残らない");
+    await page.locator(".kuji-close").tap();
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...TALL, pageEntry: withLook("vertical") });
+
   await check("landscape-keeps-motions-on-the-stage", async (page) => {
     const placed = await page.evaluate(async () => {
       const { stagePlay } = await import("./js/motions/stage.js");

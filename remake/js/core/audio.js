@@ -247,6 +247,44 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   return voice;
 }
 
+// 福引専用の配布音源。くじタブで先読みし、共通のSE音量・ミュートに乗せる。
+const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, lock: 0.81, rattle: 0.88,
+  bell: 0.65, crash: 0.90, fanfare: 0.82, finale: 1 });
+const kujiFile = cue => `kuji/${cue}.mp3`;
+
+export function warmKujiAudio() {
+  if (!audioUnlocked || config.mute || config.muted || !config.seVolume) return;
+  return Promise.all(Object.keys(KUJI_GAIN).map(cue => loadSeBuffer(kujiFile(cue))));
+}
+
+export function createKujiAudio() {
+  const voices = new Map(), requests = new Map();
+  let closed = false;
+  return {
+    play(cue, rate = 1, gain = 1) {
+      if (closed || !seEnabled() || rotateHeld) return;
+      const file = kujiFile(cue);
+      const start = () => {
+        voices.get(cue)?.stop(0.035);
+        const voice = recordedVoice(file, { rate, gain: gain * KUJI_GAIN[cue] });
+        if (voice) voices.set(cue, voice);
+      };
+      if (seBuffers.has(file)) { start(); return; }
+      // タブを経由しない初回でも間に合った音だけを鳴らす。前の場面の音を遅れて出さない。
+      const request = Symbol(), at = performance.now();
+      requests.set(cue, request);
+      loadSeBuffer(file).then(buffer => {
+        if (buffer && !closed && !rotateHeld && requests.get(cue) === request && performance.now() - at < 280) start();
+      });
+    },
+    stop() {
+      closed = true;
+      for (const voice of voices.values()) voice.stop(0.055);
+      voices.clear(); requests.clear();
+    },
+  };
+}
+
 // 裏口の声。録音2種と短い呼び声・トリル・喉鳴りを、その猫の音域で鳴らす。
 export function createTetsukoVoices() {
   const files = ["cat_mew_01.wav", "cat_mew_02.wav", "tetsuko/chirrup.wav", "tetsuko/trill.wav", "tetsuko/rumble.wav"];
@@ -1047,25 +1085,6 @@ export const SE = {
   kujiCharge: (sec = 1.4) => { tone({ freq: 196, to: 740, type: "triangle", dur: sec, vol: 0.05, attack: sec * 0.5 }); noise({ dur: sec, vol: 0.05, filter: 500, q: 0.7, sweepTo: 4200 }); },
   kujiShimmer: (n = 8) => { for (let i = 0; i < n; i++) tone({ freq: 2100 + Math.random() * 2600, type: "sine", dur: 0.2, vol: 0.045, delay: i * 0.05 + Math.random() * 0.03 }); },
   kujiImpact: () => { tone({ freq: 130, to: 42, type: "sine", dur: 0.5, vol: 0.4 }); noise({ dur: 0.32, vol: 0.18, filter: 1500, sweepTo: 220 }); },
-  kujiConfirm: (rank) => {
-    const last = rank === "LAST", top = last || rank === "S";
-    const root = last ? 392 : top ? 523.25 : 440;
-    // 三連の締太鼓から、金管の和音へ。黒玉だけは余韻に高い鐘を二打足す。
-    const beat = top ? [0, 0.09, 0.18] : [0];
-    for (const delay of beat) {
-      tone({ freq: 156, to: 56, dur: 0.15, vol: 0.18, delay });
-      noise({ dur: 0.065, filter: 1650, sweepTo: 480, vol: 0.12, delay });
-    }
-    const hit = top ? 0.31 : 0.12;
-    for (const [i, ratio] of [1, 1.25, 1.5, 2].entries()) {
-      tone({ freq: root * ratio, type: "triangle", dur: top ? 0.68 : 0.37,
-        attack: 0.027, vol: 0.093, delay: hit + i * 0.043 });
-    }
-    if (last) for (const delay of [0.55, 0.77]) {
-      tone({ freq: 1568, dur: 0.68, vol: 0.11, delay });
-      tone({ freq: 3732, dur: 0.23, vol: 0.039, delay });
-    }
-  },
   kujiRare: () => [784, 988, 1175, 1568, 1976].forEach((freq, i) => tone({ freq, type: "triangle", dur: 0.32, vol: 0.11, delay: i * 0.06 })),
   kujiNote: (i = 0) => { const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093]; tone({ freq: scale[Math.min(i, scale.length - 1)], type: "triangle", dur: 0.14, vol: 0.13 }); },
   kujiFlip: () => { noise({ dur: 0.07, vol: 0.09, filter: 2600, q: 0.9 }); tone({ freq: 700, to: 1100, type: "triangle", dur: 0.07, vol: 0.07 }); },
