@@ -93,11 +93,24 @@
 .bench[data-art-skin] .dodge.warning[data-side="right"] { border-right-color: #e3c788; box-shadow: inset -28px 0 30px -22px #e3c78899, 0 4px 16px #0007; }
 .bench[data-art-skin] .dodge.warning[data-side="both"] { border-left-color: #e3c788; border-right-color: #e3c788; box-shadow: inset 28px 0 30px -22px #e3c78899, inset -28px 0 30px -22px #e3c78899, 0 4px 16px #0007; }
 .bench[data-art-skin] .dodge.warning[data-side="top"] { border-top-color: #e3c788; box-shadow: inset 0 28px 30px -22px #e3c78899, 0 4px 16px #0007; }
+.bench[data-art-skin] .dodge.warning[data-side="bottom"] { border-bottom-color: #e3c788; box-shadow: inset 0 -28px 30px -22px #e3c78899, 0 4px 16px #0007; }
 .dodge-word, .dodge-thought-echo, .dodge-cut-half { padding: 5px 12px; color: #f5e8ee; background: linear-gradient(90deg, #20182d00, #302039aa 16% 84%, #20182d00); border: 0; border-radius: 0; font-family: "Craft Mincho", var(--font); font-size: 15px; letter-spacing: .07em; box-shadow: none; text-shadow: 0 0 7px #d7a6d25c, 0 2px 2px #000; white-space: nowrap; }
 .dodge-word { z-index: 2; }
 .dodge-word::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 2px; height: 1px; background: linear-gradient(90deg, transparent, #d6b8dc66, transparent); }
 .dodge-thought-echo { position: absolute; z-index: 2; pointer-events: none; animation: thought-dissolve .85s ease-out forwards; }
 @keyframes thought-dissolve { from { opacity: .7; filter: blur(0); } to { opacity: 0; filter: blur(5px); transform: translateY(-15px) scale(1.08); } }
+/* 各章の先頭の光珠と、後を追う星の二色。芯と輪郭は明るく保つ。 */
+.dodge[data-stage="local"] { --wave-orb: #66cecf; --wave-star: #ffbd77; }
+.dodge[data-stage="prefectural"] { --wave-orb: #ff8ead; --wave-star: #a5edc7; }
+.dodge[data-stage="national"] { --wave-orb: #9cafff; --wave-star: #fd99cc; }
+.dodge[data-stage="world"] { --wave-orb: #efac57; --wave-star: #73ddd9; }
+.dodge[data-stage="exhibition"] { --wave-orb: #c38dff; --wave-star: #9aedff; }
+.dodge-line { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.dodge-line.laser {
+  background: linear-gradient(var(--beam-angle), var(--wave-star, #eabd75), #fff9e5 34% 66%, var(--wave-star, #eabd75));
+  box-shadow: 0 0 7px var(--wave-star, #eabd75);
+}
+.dodge-line.tide svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 3px var(--wave-orb, #86d6c5)); }
 .dodge-object { z-index: 2; }
 .dodge-object svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dodge-object.coal, .dodge-object.clock, .dodge-object.spark, .dodge-object.smoke, .dodge-object.orb { border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; opacity: 1; }

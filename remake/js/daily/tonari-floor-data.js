@@ -10,12 +10,12 @@ import { CHAT_COMMON } from "./floor-chats.js";
 export const PRICE = Object.freeze({ shisha: 2000, charge: 700, top: 1500, drink: 600 });
 
 /**
- * 客の気分（どんな一台が吸いたいか）＝ミックスの属性。原作の「見た目のタイプ」にあたり、ミックスごとにメイン（◎）とサブ（○）がある。
+ * 客の気分（どんな一台が吸いたいか）＝ミックスの属性。原作の「見た目のタイプ」にあたり、どの一台にも、第1属性（◎）と第2属性（第1と異なる場合は○）がある。
  * id は既存の属性キー。say＝客が吹き出しで言う言葉（台詞なので句点で終えない）。
  */
 // 客の気分と、来店した時の一言（say）。一言は気分ごとに8通り（2026-11-27 オーナー「どんなのが吸いたいかのセリフも言い方にバリエーション持たせたい　今パターン少ないから　ただ変な言い回しは避けてわかりやすく」・VPM35）。
 // どの一言も、その気分の言葉（フルーツ・果物／甘い・お菓子／刺激・スーッと／落ち着く・まったり など）を入れて、聞けば気分が分かるようにする。
-// フレーバーの名前は言わない（名指しは本編の人物だけ）。24字以内・末尾に「。」を付けない。おかわりでは前置きの後に続くので、「お願いします」で頼む形にしない。
+// フレーバーの名前は言わない（本編の人物も名指ししない・#5048）。24字以内・末尾に「。」を付けない。おかわりでは前置きの後に続くので、「お願いします」で頼む形にしない。
 // say[0]・say[1] はチュートリアルが番号で使う（createFloorTutorial）ので、順番を変えない
 export const WISHES = Object.freeze([
   Object.freeze({ id: "fruit", label: "フルーティ", color: "#ff8f6b", say: Object.freeze([
@@ -39,7 +39,7 @@ export const WISH_IDS = Object.freeze(WISHES.map((w) => w.id));
 
 // 店の棚のフレーバー。**本編のフレーバー（data/flavors.json。大会で使える物）から選ぶ**（2026-11-20 オーナー「このゲームの大会とかで使えるフレーバーでの組み合わせで」）。
 // id は本編と同じ。label＝ミックスの名前に使う短い呼び名（メーカー名は付けない）、family＝属性（本編の系統から決まる: fruit→フルーティ／sweet→スイート／
-// 清涼と刺激のあるスパイス→刺激系／花と茶葉→リラックス）、also＝サブに出来る属性（柑橘の爽やかさや茶葉の落ち着きなど）、chapter＝本編で出回る章。
+// 清涼と刺激のあるスパイス→刺激系／花と茶葉→リラックス）、also＝本編の配合棚で表示する追加のジャンル（柑橘の爽やかさや茶葉の落ち着きなど）、chapter＝本編で出回る章。
 // 本編のデータとの食い違い（無い id・系統のずれ・章のずれ・大会で使えない物）は、remake/test/tonari_floor_model.mjs が止める。
 // 本編でのフレーバー名（メーカー名を除いた部分）。ミックス名の後ろの（）に、使ったフレーバーとして出す（TFL44）。
 // label はミックス名を組むための短い呼び名なので、本編の名前と違う物と、長くて折れ目が要る物をここに書く
@@ -94,112 +94,114 @@ export const FLAVORS = Object.freeze(Object.fromEntries([
 ].map((f) => [f.id, f])));
 
 // ミックスの一覧（店で出せる一台）。営業中は、この中から HAND_SIZE 個が並び、選んで出す。出すと次の一つが補充され、シャッフルで全部を入れ替えられる。
-// main＝メインの属性（その気分の客に ◎）、sub＝サブの属性（その気分の客に ○。無いミックスもある）。それ以外の気分には ×。
-// ひと目で分かるよう、合い方はこの二つだけで決める（2026-11-20 オーナー「一目で何属性がメインなのかわかりやすくして」）。
-// main はミックスの顔となる材料の family、sub は2番手の材料の family が基本。同系統なら、他の材料や also からサブを選ぶこともある。
+// main＝第1属性（◎）、sub＝第2属性（第1と異なる場合は○）。どの一台も2枠あり、単品は同じ属性を二つ持つ（#5048）。
+// 材料名を並べたメニューは名前の順に family を取る。仕込みの材料順と異なる名前や、3種で使う材料が異なる場合は、属性を取る材料を順に指定する。
 // ダブルアップルは、アニスとリコリスでリンゴ風味に仕立てたスパイス。棚にはリンゴそのもののフレーバーがない。
 // name を省くと材料の label をつなげる。name の「｜」は、狭い札で折ってよい位置（表示では消える）。出回る章は、材料のいちばん遅い章（mixChapter）。
 // name＝ミックスの名前（「｜」は、狭い札で折ってよい所）。省くと、2種は材料の呼び名をつなげる（レモンミント）。
 // 1種の物はミックスではないので、名前は付けず「本編のフレーバー名＋単」（ダブルアップル単・コットンキャンディ単）になる（TFL47）
-const mix = (id, flavors, main, sub = null, name = null) => Object.freeze({ id, flavors: Object.freeze(flavors), main, sub, name });
+const mix = (id, flavors, name = null, attributeFlavors = flavors) => {
+  const [first, second = first] = attributeFlavors;
+  return Object.freeze({ id, flavors: Object.freeze(flavors), main: FLAVORS[first].family, sub: FLAVORS[second].family, name });
+};
 export const MIXES = Object.freeze(Object.fromEntries([
   // ---- ミント・清涼系のフレーバーを使う定番 ----
-  mix("lemonmint", ["lemon", "mint"], "fruit", "fresh"), mix("grapemint", ["grape", "mint"], "fruit", "fresh"), mix("orangemint", ["orange", "mint"], "fruit", "fresh"),
-  mix("pinemint", ["pineapple", "mint"], "fruit", "fresh"), mix("peachmint", ["peach", "mint"], "fruit", "fresh"), mix("watermelonmint", ["watermelon", "mint"], "fruit", "fresh"),
-  mix("berrymint", ["blueberry_mint"], "fruit", "fresh"), mix("icelemon", ["ice_lemon"], "fresh", "fruit"),
-  mix("icegrape", ["ice_grape"], "fresh", "fruit"), mix("frozencitrus", ["frozen_citrus"], "fresh", "fruit"),
-  mix("chocomint", ["chocolate", "mint"], "sweet", "fresh"),
-  mix("mintshake", ["peppermint_shake"], "fresh", "sweet"), mix("colamint", ["cola", "mint"], "sweet", "fresh"),
-  mix("applemint", ["double_apple", "mint"], "fresh", null, "スパイス｜ミント"), mix("lavendermint", ["lavender", "mint"], "deep", "fresh"),
-  mix("coolmint", ["cool_mint"], "fresh"), mix("doublemint", ["mint", "cool_mint"], "fresh", null, "ダブル｜ミント"),
-  mix("mint", ["mint"], "fresh"), mix("rosemint", ["rose", "mint"], "deep", "fresh"), mix("jasminemint", ["jasmine", "mint"], "deep", "fresh"),
-  mix("cherrymint", ["cherry", "mint"], "fruit", "fresh"), mix("passionmint", ["passion_fruit", "mint"], "fruit", "fresh"),
-  mix("dragonmint", ["dragonfruit", "mint"], "fruit", "fresh", "ドラゴン｜ミント"),
-  mix("gummymint", ["white_gummy_bear", "mint"], "sweet", "fresh"), mix("redgummymint", ["red_gummy_bear", "mint"], "sweet", "fresh", "赤グミ｜ミント"),
-  mix("milkmint", ["milk", "mint"], "sweet", "fresh"), mix("sakuramint", ["sakura", "mint"], "deep", "fresh"),
-  mix("springmint", ["spring_water", "mint"], "deep", "fresh", "スプリング｜ミント"),
+  mix("lemonmint", ["lemon", "mint"]), mix("grapemint", ["grape", "mint"]), mix("orangemint", ["orange", "mint"]),
+  mix("pinemint", ["pineapple", "mint"]), mix("peachmint", ["peach", "mint"]), mix("watermelonmint", ["watermelon", "mint"]),
+  mix("berrymint", ["blueberry_mint"]), mix("icelemon", ["ice_lemon"]),
+  mix("icegrape", ["ice_grape"]), mix("frozencitrus", ["frozen_citrus"]),
+  mix("chocomint", ["chocolate", "mint"]),
+  mix("mintshake", ["peppermint_shake"]), mix("colamint", ["cola", "mint"]),
+  mix("applemint", ["double_apple", "mint"], "スパイス｜ミント"), mix("lavendermint", ["lavender", "mint"]),
+  mix("coolmint", ["cool_mint"]), mix("doublemint", ["mint", "cool_mint"], "ダブル｜ミント"),
+  mix("mint", ["mint"]), mix("rosemint", ["rose", "mint"]), mix("jasminemint", ["jasmine", "mint"]),
+  mix("cherrymint", ["cherry", "mint"]), mix("passionmint", ["passion_fruit", "mint"]),
+  mix("dragonmint", ["dragonfruit", "mint"], "ドラゴン｜ミント"),
+  mix("gummymint", ["white_gummy_bear", "mint"]), mix("redgummymint", ["red_gummy_bear", "mint"], "赤グミ｜ミント"),
+  mix("milkmint", ["milk", "mint"]), mix("sakuramint", ["sakura", "mint"]),
+  mix("springmint", ["spring_water", "mint"], "スプリング｜ミント"),
   // ---- 果物を使う定番 ----
-  mix("peachmango", ["peach", "mango"], "fruit"), mix("grapeberry", ["grape", "blueberry"], "fruit"), mix("raspberrycassis", ["raspberry", "cassis"], "fruit"),
-  mix("guavapine", ["guava", "pineapple"], "fruit"), mix("mangoorange", ["mango", "orange"], "fruit", "fresh"), mix("pineorange", ["pineapple", "orange"], "fruit", "fresh"),
-  mix("lemonorange", ["lemon", "orange"], "fruit", "fresh"), mix("watermelonkiwi", ["watermelon", "kiwi"], "fruit", "fresh"),
-  mix("grapefruit", ["grapefruit"], "fruit", "fresh"), mix("mangococonut", ["mango", "coconut"], "fruit", "sweet"),
-  mix("bananavanilla", ["banana", "vanilla"], "fruit", "sweet"), mix("melonvanilla", ["melon", "vanilla"], "fruit", "sweet"),
-  mix("berryvanilla", ["blueberry", "vanilla"], "fruit", "sweet"), mix("strawberryvanilla", ["strawberry", "vanilla"], "fruit", "sweet"),
-  mix("peachlychee", ["peach", "lychee"], "fruit", "deep"), mix("lycheerose", ["lychee", "rose"], "fruit", "deep"), mix("peachtea", ["peach", "black_tea"], "fruit", "deep"),
-  mix("lemontea", ["lemon_tea"], "fruit", "deep"),
-  mix("pinepassion", ["pineapple", "passion_fruit"], "fruit"), mix("cherryvanilla", ["cherry", "vanilla"], "fruit", "sweet"),
-  mix("mangomilk", ["mango", "milk"], "fruit", "sweet"), mix("strawberrymilk", ["strawberry", "milk"], "fruit", "sweet"),
-  mix("grapelychee", ["grape", "lychee"], "fruit", "deep"), mix("cassislychee", ["cassis", "lychee"], "fruit", "deep"),
-  mix("guavalychee", ["guava", "lychee"], "fruit", "deep"), mix("cassisgrapefruit", ["cassis", "grapefruit"], "fruit", "fresh", "カシス｜グレフル"),
-  mix("kiwigrape", ["kiwi", "grape"], "fruit", "fresh"), mix("melonpeach", ["melon", "peach"], "fruit"),
-  mix("guavamango", ["guava", "mango"], "fruit"), mix("pinecoconut", ["pineapple", "coconut"], "fruit", "sweet"),
-  mix("passionorange", ["passion_fruit", "orange"], "fruit", "fresh"), mix("dragonlychee", ["dragonfruit", "lychee"], "fruit", "deep", "ドラゴン｜ライチ"),
+  mix("peachmango", ["peach", "mango"]), mix("grapeberry", ["grape", "blueberry"]), mix("raspberrycassis", ["raspberry", "cassis"]),
+  mix("guavapine", ["guava", "pineapple"]), mix("mangoorange", ["mango", "orange"]), mix("pineorange", ["pineapple", "orange"]),
+  mix("lemonorange", ["lemon", "orange"]), mix("watermelonkiwi", ["watermelon", "kiwi"]),
+  mix("grapefruit", ["grapefruit"]), mix("mangococonut", ["mango", "coconut"]),
+  mix("bananavanilla", ["banana", "vanilla"]), mix("melonvanilla", ["melon", "vanilla"]),
+  mix("berryvanilla", ["blueberry", "vanilla"]), mix("strawberryvanilla", ["strawberry", "vanilla"]),
+  mix("peachlychee", ["peach", "lychee"]), mix("lycheerose", ["lychee", "rose"]), mix("peachtea", ["peach", "black_tea"]),
+  mix("lemontea", ["lemon_tea"]),
+  mix("pinepassion", ["pineapple", "passion_fruit"]), mix("cherryvanilla", ["cherry", "vanilla"]),
+  mix("mangomilk", ["mango", "milk"]), mix("strawberrymilk", ["strawberry", "milk"]),
+  mix("grapelychee", ["grape", "lychee"]), mix("cassislychee", ["cassis", "lychee"]),
+  mix("guavalychee", ["guava", "lychee"]), mix("cassisgrapefruit", ["cassis", "grapefruit"], "カシス｜グレフル"),
+  mix("kiwigrape", ["kiwi", "grape"]), mix("melonpeach", ["melon", "peach"]),
+  mix("guavamango", ["guava", "mango"]), mix("pinecoconut", ["pineapple", "coconut"]),
+  mix("passionorange", ["passion_fruit", "orange"]), mix("dragonlychee", ["dragonfruit", "lychee"], "ドラゴン｜ライチ"),
   // ---- 甘い香りを使う定番 ----
-  mix("chocovanilla", ["chocolate", "vanilla"], "sweet"), mix("caramelvanilla", ["caramel", "vanilla"], "sweet"), mix("caramelnuts", ["caramel", "hazelnut"], "sweet"),
-  mix("choconuts", ["chocolate", "hazelnut"], "sweet"), mix("honeynuts", ["honey", "hazelnut"], "sweet"), mix("vanillacola", ["vanilla", "cola"], "sweet"),
-  mix("cottoncandy", ["cotton_candy"], "sweet"), mix("honeylemon", ["honey", "lemon"], "sweet", "fruit"), mix("vanillapeach", ["vanilla", "peach"], "sweet", "fruit"),
-  mix("chocobanana", ["chocolate", "banana"], "sweet", "fruit"), mix("chocoorange", ["chocolate", "orange"], "sweet", "fruit"),
-  mix("caramelbanana", ["caramel", "banana"], "sweet", "fruit"), mix("colalemon", ["cola", "lemon"], "sweet", "fruit"),
-  mix("cafemocha", ["coffee", "chocolate"], "sweet", "deep", "カフェ｜モカ"), mix("cappuccino", ["cappuccino"], "sweet", "deep"),
-  mix("honeyginger", ["honey", "ginger"], "sweet", "fresh"), mix("caramelapple", ["caramel", "double_apple"], "sweet", "fresh", "スパイス｜キャラメル"),
-  mix("honeymilk", ["honey", "milk"], "sweet"), mix("caramelmilk", ["caramel", "milk"], "sweet"), mix("whitegummy", ["white_gummy_bear"], "sweet", "fruit"),
-  mix("vanillacinnamon", ["vanilla", "cinnamon"], "sweet", "fresh"), mix("vanillashake", ["vanilla", "peppermint_shake"], "sweet", "fresh", "バニラ｜シェイク"),
-  mix("caramelcappuccino", ["caramel", "cappuccino"], "sweet", "deep"), mix("nutscoffee", ["hazelnut", "coffee"], "sweet", "deep"),
-  mix("cottonrose", ["cotton_candy", "rose"], "sweet", "deep"), mix("redgummy", ["red_gummy_bear"], "sweet", "fruit"),
-  mix("gummypine", ["white_gummy_bear", "pineapple"], "sweet", "fruit"),
+  mix("chocovanilla", ["chocolate", "vanilla"]), mix("caramelvanilla", ["caramel", "vanilla"]), mix("caramelnuts", ["caramel", "hazelnut"]),
+  mix("choconuts", ["chocolate", "hazelnut"]), mix("honeynuts", ["honey", "hazelnut"]), mix("vanillacola", ["vanilla", "cola"]),
+  mix("cottoncandy", ["cotton_candy"]), mix("honeylemon", ["honey", "lemon"]), mix("vanillapeach", ["vanilla", "peach"]),
+  mix("chocobanana", ["chocolate", "banana"]), mix("chocoorange", ["chocolate", "orange"]),
+  mix("caramelbanana", ["caramel", "banana"]), mix("colalemon", ["cola", "lemon"]),
+  mix("cafemocha", ["coffee", "chocolate"], "カフェ｜モカ"), mix("cappuccino", ["cappuccino"]),
+  mix("honeyginger", ["honey", "ginger"]), mix("caramelapple", ["caramel", "double_apple"], "スパイス｜キャラメル", ["double_apple", "caramel"]),
+  mix("honeymilk", ["honey", "milk"]), mix("caramelmilk", ["caramel", "milk"]), mix("whitegummy", ["white_gummy_bear"]),
+  mix("vanillacinnamon", ["vanilla", "cinnamon"]), mix("vanillashake", ["vanilla", "peppermint_shake"], "バニラ｜シェイク"),
+  mix("caramelcappuccino", ["caramel", "cappuccino"]), mix("nutscoffee", ["hazelnut", "coffee"]),
+  mix("cottonrose", ["cotton_candy", "rose"]), mix("redgummy", ["red_gummy_bear"]),
+  mix("gummypine", ["white_gummy_bear", "pineapple"]),
   // ---- 花・お茶・スパイスを使う定番 ----
-  mix("rosejasmine", ["rose", "jasmine"], "deep"), mix("muskrose", ["white_musk", "rose"], "deep"), mix("rosetea", ["rose", "black_tea"], "deep"),
-  mix("jasminetea", ["jasmine", "black_tea"], "deep"), mix("cardamomtea", ["cardamom", "black_tea"], "fresh", "deep"), mix("gingertea", ["ginger", "black_tea"], "fresh", "deep"),
-  mix("apple", ["double_apple"], "fresh"), mix("cinnamonapple", ["cinnamon", "double_apple"], "fresh", "sweet", "シナモン｜スパイス"),
-  mix("cinnamonorange", ["cinnamon", "orange"], "fresh", "fruit"), mix("jasminepeach", ["jasmine", "peach"], "deep", "fruit"),
-  mix("jasminelychee", ["jasmine", "lychee"], "deep", "fruit"), mix("roseberry", ["rose", "raspberry"], "deep", "fruit"),
-  mix("cinnamontea", ["cinnamon", "black_tea"], "fresh", "deep"), mix("lavenderhoney", ["lavender", "honey"], "deep", "sweet"),
-  mix("chamomilehoney", ["chamomile", "honey"], "deep", "sweet"), mix("cardamomhoney", ["cardamom", "honey"], "fresh", "sweet"),
-  mix("earlgrey", ["absal_earlgrey"], "deep", "fresh"), mix("lavenderlemon", ["lavender", "lemon"], "deep", "fruit"),
-  mix("milktea", ["absal_earlgrey", "milk"], "sweet", "deep", "ミルク｜ティー"), mix("sakurapeach", ["sakura", "peach"], "deep", "fruit"),
-  mix("muskjasmine", ["white_musk", "jasmine"], "deep"), mix("chamomiletea", ["chamomile", "black_tea"], "deep"),
-  mix("honeytea", ["honey", "black_tea"], "sweet", "deep"), mix("vanillatea", ["vanilla", "black_tea"], "sweet", "deep"),
-  mix("muskvanilla", ["white_musk", "vanilla"], "deep", "sweet"), mix("cardamomearlgrey", ["absal_earlgrey", "cardamom"], "fresh", "deep", "スパイス｜紅茶"),
-  mix("earlgreyorange", ["absal_earlgrey", "orange"], "fruit", "deep", "オレンジ｜ティー"), mix("chamomilepeach", ["chamomile", "peach"], "deep", "fruit"),
-  mix("sakurajasmine", ["sakura", "jasmine"], "deep"), mix("springlychee", ["spring_water", "lychee"], "deep", "fruit", "スプリング｜ライチ"),
-  mix("sakuratea", ["sakura", "absal_earlgrey"], "deep", "fresh", "サクラ｜ティー"), mix("chamomilemilk", ["chamomile", "milk"], "deep", "sweet"),
+  mix("rosejasmine", ["rose", "jasmine"]), mix("muskrose", ["white_musk", "rose"]), mix("rosetea", ["rose", "black_tea"]),
+  mix("jasminetea", ["jasmine", "black_tea"]), mix("cardamomtea", ["cardamom", "black_tea"]), mix("gingertea", ["ginger", "black_tea"]),
+  mix("apple", ["double_apple"]), mix("cinnamonapple", ["cinnamon", "double_apple"], "シナモン｜スパイス"),
+  mix("cinnamonorange", ["cinnamon", "orange"]), mix("jasminepeach", ["jasmine", "peach"]),
+  mix("jasminelychee", ["jasmine", "lychee"]), mix("roseberry", ["rose", "raspberry"]),
+  mix("cinnamontea", ["cinnamon", "black_tea"]), mix("lavenderhoney", ["lavender", "honey"]),
+  mix("chamomilehoney", ["chamomile", "honey"]), mix("cardamomhoney", ["cardamom", "honey"]),
+  mix("earlgrey", ["absal_earlgrey"]), mix("lavenderlemon", ["lavender", "lemon"]),
+  mix("milktea", ["absal_earlgrey", "milk"], "ミルク｜ティー", ["milk", "absal_earlgrey"]), mix("sakurapeach", ["sakura", "peach"]),
+  mix("muskjasmine", ["white_musk", "jasmine"]), mix("chamomiletea", ["chamomile", "black_tea"]),
+  mix("honeytea", ["honey", "black_tea"]), mix("vanillatea", ["vanilla", "black_tea"]),
+  mix("muskvanilla", ["white_musk", "vanilla"]), mix("cardamomearlgrey", ["absal_earlgrey", "cardamom"], "スパイス｜紅茶", ["cardamom", "absal_earlgrey"]),
+  mix("earlgreyorange", ["absal_earlgrey", "orange"], "オレンジ｜ティー", ["orange", "absal_earlgrey"]), mix("chamomilepeach", ["chamomile", "peach"]),
+  mix("sakurajasmine", ["sakura", "jasmine"]), mix("springlychee", ["spring_water", "lychee"], "スプリング｜ライチ"),
+  mix("sakuratea", ["sakura", "absal_earlgrey"], "サクラ｜ティー"), mix("chamomilemilk", ["chamomile", "milk"]),
   // 第2章の客が好む葉。本編で買えるフレーバーを使う。
-  mix("dragonfruit", ["dragonfruit"], "fruit"), mix("berryredgummy", ["strawberry", "red_gummy_bear"], "fruit", "sweet", "イチゴ｜赤グミ"), mix("springwater", ["spring_water"], "deep"),
+  mix("dragonfruit", ["dragonfruit"]), mix("berryredgummy", ["strawberry", "red_gummy_bear"], "イチゴ｜赤グミ"), mix("springwater", ["spring_water"]),
   // ---- 3種のミックス（2026-11-20 オーナー「ミックスは3種のも入れて欲しい」・TFL47）。仕込みが長いぶん、合った時の満足が少し高い。
   //      名前は、右の列の札に収まるよう5字までの切れ目で。材料は、（）が2行に収まる並び（まん中と後ろ、または前の二つが短い） ----
-  mix("mojito", ["lemon", "mint", "honey"], "fruit", "fresh", "モヒート"), mix("suikacooler", ["watermelon", "mint", "lemon"], "fruit", "fresh", "スイカ｜クーラー"),
-  mix("grapesoda", ["ice_grape", "mint", "cola"], "fresh", "sweet", "グレープ｜ソーダ"),
-  mix("minttea", ["mint", "jasmine", "honey"], "fresh", "deep", "ミント｜ティー"), mix("cherrycooler", ["cherry", "lemon", "mint"], "fruit", "fresh", "チェリー｜クーラー"),
-  mix("tropical", ["pineapple", "mango", "banana"], "fruit", null, "トロピカル"), mix("berries", ["blueberry", "raspberry", "cassis"], "fruit", null, "ベリーズ"),
-  mix("vitamin", ["lemon", "orange", "kiwi"], "fruit", "fresh", "ビタミン"), mix("peachmelba", ["peach", "raspberry", "vanilla"], "fruit", "sweet", "ピーチ｜メルバ"),
-  mix("berryrose", ["blueberry", "raspberry", "rose"], "fruit", "deep", "ベリー｜ローズ"), mix("sangria", ["grape", "orange", "cassis"], "fruit", "fresh", "サングリア"),
-  mix("fruittea", ["peach", "lemon", "black_tea"], "fruit", "deep", "フルーツ｜ティー"), mix("fruitmilk", ["banana", "peach", "milk"], "fruit", "sweet", "フルーツ｜牛乳"),
-  mix("tiramisu", ["chocolate", "coffee", "vanilla"], "sweet", "deep", "ティラミス"), mix("chocoparfait", ["chocolate", "banana", "vanilla"], "sweet", "fruit", "チョコ｜パフェ"),
-  mix("honeytoast", ["caramel", "honey", "vanilla"], "sweet", null, "ハニー｜トースト"), mix("creamsoda", ["melon", "vanilla", "cola"], "sweet", "fruit", "クリーム｜ソーダ"),
-  mix("caramelmacchiato", ["caramel", "coffee", "vanilla"], "sweet", "deep", "キャラメル｜マキアート"), mix("churros", ["caramel", "cinnamon", "vanilla"], "sweet", "fresh", "チュロス"),
-  mix("nutslatte", ["hazelnut", "coffee", "milk"], "sweet", "deep", "ナッツ｜ラテ"), mix("pudding", ["caramel", "vanilla", "milk"], "sweet", null, "プリン"),
-  mix("cinnamonmilk", ["cinnamon", "honey", "milk"], "fresh", "sweet", "シナモン｜ミルク"), mix("vanillalatte", ["coffee", "vanilla", "milk"], "sweet", "deep", "バニラ｜ラテ"),
-  mix("chai", ["black_tea", "cinnamon", "honey"], "deep", "fresh", "チャイ"), mix("flowergarden", ["lavender", "rose", "jasmine"], "deep", null, "フラワー｜ガーデン"),
-  mix("sweetgarden", ["rose", "vanilla", "jasmine"], "deep", "sweet", "スイート｜ガーデン"), mix("coolherb", ["lavender", "mint", "chamomile"], "deep", "fresh", "クール｜ハーブ"),
-  mix("applepie", ["double_apple", "cinnamon", "vanilla"], "fresh", "sweet", "アップル｜パイ"), mix("herbtea", ["chamomile", "lavender", "honey"], "deep", "sweet", "ハーブ｜ティー"),
-  mix("gingerlemon", ["ginger", "lemon", "honey"], "fresh", "fruit", "ジンジャー｜レモン"), mix("sakuralatte", ["sakura", "absal_earlgrey", "milk"], "deep", "sweet", "サクラ｜ラテ"),
-  mix("sakurachai", ["sakura", "cinnamon", "black_tea"], "deep", "fresh", "サクラ｜チャイ"),
+  mix("mojito", ["lemon", "mint", "honey"], "モヒート"), mix("suikacooler", ["watermelon", "mint", "lemon"], "スイカ｜クーラー"),
+  mix("grapesoda", ["ice_grape", "mint", "cola"], "グレープ｜ソーダ", ["ice_grape", "cola"]),
+  mix("minttea", ["mint", "jasmine", "honey"], "ミント｜ティー"), mix("cherrycooler", ["cherry", "lemon", "mint"], "チェリー｜クーラー", ["cherry", "mint"]),
+  mix("tropical", ["pineapple", "mango", "banana"], "トロピカル"), mix("berries", ["blueberry", "raspberry", "cassis"], "ベリーズ"),
+  mix("vitamin", ["lemon", "orange", "kiwi"], "ビタミン"), mix("peachmelba", ["peach", "raspberry", "vanilla"], "ピーチ｜メルバ", ["peach", "vanilla"]),
+  mix("berryrose", ["blueberry", "raspberry", "rose"], "ベリー｜ローズ", ["blueberry", "rose"]), mix("sangria", ["grape", "orange", "cassis"], "サングリア"),
+  mix("fruittea", ["peach", "lemon", "black_tea"], "フルーツ｜ティー", ["peach", "black_tea"]), mix("fruitmilk", ["banana", "peach", "milk"], "フルーツ｜牛乳", ["banana", "milk"]),
+  mix("tiramisu", ["chocolate", "coffee", "vanilla"], "ティラミス"), mix("chocoparfait", ["chocolate", "banana", "vanilla"], "チョコ｜パフェ"),
+  mix("honeytoast", ["caramel", "honey", "vanilla"], "ハニー｜トースト"), mix("creamsoda", ["melon", "vanilla", "cola"], "クリーム｜ソーダ", ["vanilla", "melon"]),
+  mix("caramelmacchiato", ["caramel", "coffee", "vanilla"], "キャラメル｜マキアート"), mix("churros", ["caramel", "cinnamon", "vanilla"], "チュロス"),
+  mix("nutslatte", ["hazelnut", "coffee", "milk"], "ナッツ｜ラテ"), mix("pudding", ["caramel", "vanilla", "milk"], "プリン"),
+  mix("cinnamonmilk", ["cinnamon", "honey", "milk"], "シナモン｜ミルク"), mix("vanillalatte", ["coffee", "vanilla", "milk"], "バニラ｜ラテ", ["vanilla", "coffee"]),
+  mix("chai", ["black_tea", "cinnamon", "honey"], "チャイ"), mix("flowergarden", ["lavender", "rose", "jasmine"], "フラワー｜ガーデン"),
+  mix("sweetgarden", ["rose", "vanilla", "jasmine"], "スイート｜ガーデン"), mix("coolherb", ["lavender", "mint", "chamomile"], "クール｜ハーブ"),
+  mix("applepie", ["double_apple", "cinnamon", "vanilla"], "アップル｜パイ", ["double_apple", "vanilla"]), mix("herbtea", ["chamomile", "lavender", "honey"], "ハーブ｜ティー", ["chamomile", "honey"]),
+  mix("gingerlemon", ["ginger", "lemon", "honey"], "ジンジャー｜レモン"), mix("sakuralatte", ["sakura", "absal_earlgrey", "milk"], "サクラ｜ラテ", ["sakura", "milk"]),
+  mix("sakurachai", ["sakura", "cinnamon", "black_tea"], "サクラ｜チャイ"),
   // ---- 第3章以降のミックス（mukai・ドバイの店番で並ぶ。第1・2章の mixIdsFor には入らない） ----
-  mix("mountainmist", ["mountain_mist"], "fruit", "fresh"), mix("blastmint", ["nightside_blast_mint"], "fresh"),
-  mix("limemint", ["lime", "mint"], "fruit", "fresh"), mix("lemonlime", ["lemon", "lime"], "fruit", "fresh"),
-  mix("limepeach", ["lime", "peach"], "fruit", "fresh"), mix("limecola", ["lime", "cola"], "fruit", "sweet"),
-  mix("biscuittea", ["biscuit", "black_tea"], "sweet", "deep", "ビスケット｜ティー"),
-  mix("chocobiscuit", ["chocolate", "biscuit"], "sweet", null, "チョコ｜ビスケット"),
-  mix("pistachiomilk", ["pistachio", "milk"], "sweet", "deep", "ピスタチオ｜ミルク"),
-  mix("blastearlgrey", ["absal_earlgrey", "nightside_blast_mint"], "fresh", "deep", "ブラスト｜グレイ"),
-  mix("biscuitrose", ["biscuit", "rose"], "sweet", "deep", "ビスケット｜ローズ"),
-  mix("limejasmine", ["lime", "jasmine"], "fruit", "deep", "ライム｜ジャスミン"),
-  mix("oasismint", ["lemon", "lime", "mint"], "fruit", "fresh", "オアシス｜ミント"),
-  mix("pistachiolatte", ["pistachio", "coffee", "milk"], "sweet", "deep", "ピスタチオ｜ラテ"),
-  mix("luqaimat", ["biscuit", "honey", "cardamom"], "sweet", "fresh", "ルカイ｜マット"),
-  mix("pistachiohoney", ["pistachio", "honey", "milk"], "sweet", "deep", "ピスタチオ｜ハニー"),
-  mix("limeginger", ["lime", "ginger", "honey"], "fruit", "fresh", "ライム｜ジンジャー"),
-  mix("earllime", ["absal_earlgrey", "lime", "honey"], "deep", "fruit", "アール｜ライム"),
+  mix("mountainmist", ["mountain_mist"]), mix("blastmint", ["nightside_blast_mint"]),
+  mix("limemint", ["lime", "mint"]), mix("lemonlime", ["lemon", "lime"]),
+  mix("limepeach", ["lime", "peach"]), mix("limecola", ["lime", "cola"]),
+  mix("biscuittea", ["biscuit", "black_tea"], "ビスケット｜ティー"),
+  mix("chocobiscuit", ["chocolate", "biscuit"], "チョコ｜ビスケット"),
+  mix("pistachiomilk", ["pistachio", "milk"], "ピスタチオ｜ミルク"),
+  mix("blastearlgrey", ["absal_earlgrey", "nightside_blast_mint"], "ブラスト｜グレイ", ["nightside_blast_mint", "absal_earlgrey"]),
+  mix("biscuitrose", ["biscuit", "rose"], "ビスケット｜ローズ"),
+  mix("limejasmine", ["lime", "jasmine"], "ライム｜ジャスミン"),
+  mix("oasismint", ["lemon", "lime", "mint"], "オアシス｜ミント", ["lemon", "mint"]),
+  mix("pistachiolatte", ["pistachio", "coffee", "milk"], "ピスタチオ｜ラテ"),
+  mix("luqaimat", ["biscuit", "honey", "cardamom"], "ルカイ｜マット", ["biscuit", "cardamom"]),
+  mix("pistachiohoney", ["pistachio", "honey", "milk"], "ピスタチオ｜ハニー"),
+  mix("limeginger", ["lime", "ginger", "honey"], "ライム｜ジンジャー"),
+  mix("earllime", ["absal_earlgrey", "lime", "honey"], "アール｜ライム"),
 ].map((m) => [m.id, m])));
 /** ミックスが出回る章（材料のいちばん遅い章）。 */
 export const mixChapter = (id) => Math.max(...MIXES[id].flavors.map((f) => FLAVORS[f].chapter));
@@ -316,21 +318,36 @@ export const UNUSUAL_GUESTS = Object.freeze({
 // 来る条件（顔見知り・好感度1以上・章）は tonari.js が決める。ここは注文と台詞だけ。台詞は大会の前後どちらでも通る言葉にする（交流の時系列ルール）。
 // 好感度は動かさない。chapters＝来てよい章。
 // 個性（2026-11-25 オーナー「ライバルとか来たりするけど口調が他のモブと同じだったり注文も同じなのでちゃんと個性を持たせて」・TFL65・66）:
-//   order＝その人だけの注文。気分（wish）に加えて、好きなフレーバー（has）を名指しする。has の入った一台が◎、気分がメインの一台が○、ほかは×
-//   （モブの客は気分を言うだけで、名指ししない）。label＝卓の札の気分の所に出す言葉。refill＝おかわりの注文（言い出す一言ごと）。
-//   lines＝来店から帰るまでの、その人の口調の言葉: best／good／off（提供した時）・calls（頼みの言葉 said と、応えた時 good）・miss（頼みを外した時）・
-//   check（会計を頼む時）・skip（おかわりを聞きそびれた時）・bye／byeLow（見送り）・mad（待たせて帰る時）。台詞なので句点で終えない
+//   order＝その人だけの注文の一言。モブと同じく気分（wish）を言うだけで、フレーバーは名指ししない（2026-12-08 オーナー「客がフレーバーを名指しで
+//   指定してくるのはなしにする。交友キャラ（知り合いキャラ）でも同様に、指定はしない」・#5048）。合い方もモブと同じ（メイン◎・サブ○）。refill＝おかわりの注文。
+//   lines＝来店から帰るまでの、その人の口調の言葉: best／good／off（提供した時）・fav（推しフレーバーの入った一台を出された時。VISITOR_FAVORITES）・
+//   calls（頼みの言葉 said と、応えた時 good）・miss（頼みを外した時）・check（会計を頼む時）・skip（おかわりを聞きそびれた時）・
+//   bye／byeLow（見送り）・mad（待たせて帰る時）。台詞なので句点で終えない
 const visitor = (id, name, chapters, stay, rank, drinks, order, refill, lines) => Object.freeze({
   id, name, chapters: Object.freeze(chapters), stay, rank, drinks,
-  order: Object.freeze({ ...order, has: Object.freeze(order.has) }), refill: Object.freeze({ ...refill, has: Object.freeze(refill.has) }),
+  order: Object.freeze({ ...order }), refill: Object.freeze({ ...refill }),
   lines: Object.freeze({ ...lines, calls: Object.freeze(lines.calls) }),
 });
+
+/**
+ * 本編の人物の推しフレーバー（data/characters.json の favorite_flavor。core/awards-data.js の FAVORITE_FLAVORS と同じ物。検査で照合する）。
+ * 注文では名指ししない。たまたま出した一台に入っていると、その人が喜ぶ一言（lines.fav）を返し、縦画面の店の評判にボーナスが付く
+ * （2026-12-08 オーナー「そのキャラの推しフレーバーをたまたま出すことができたら、評判にボーナスが付く」・#5048）。
+ * フレーバーのID（一台の材料に入っていれば当たり）か、ミックスのID（その一台そのもの。針間ヨルの「フルーツティー」）を並べる。
+ */
+export const VISITOR_FAVORITES = Object.freeze(Object.fromEntries(Object.entries({
+  tsumugi: ["lavender"], naru: ["vanilla"], adam: ["double_apple"], minto: ["mint"], ageha: ["white_gummy_bear", "red_gummy_bear"],
+  kumicho: ["dragonfruit"], kuraudo: ["cassis"], samechan: ["spring_water"], mashiro: ["black_tea"], hiyori: ["peach"], rio: ["blueberry"],
+  ayatori: ["absal_earlgrey"], steve: ["mountain_mist"], volk: ["nightside_blast_mint"], yoru: ["fruittea", "lemon_tea"],
+  noor: ["guava"], da_silva: ["passion_fruit"], master_hookah: ["lychee"], sheikh: ["grape"],
+}).map(([id, list]) => [id, Object.freeze(list)])));
 export const VISITORS = Object.freeze(Object.fromEntries([
   // つむぎ: ラベンダーを好む（characters.json）。煙に色が見える（言葉に色が出るが、人の判定はしない）。ていねいで、間に「……」
   visitor("tsumugi", "つむぎ", [1, 2], "long", "plain", 1,
-    { wish: "deep", label: "ラベンダー", has: ["lavender"], quote: "……はじめさん。ラベンダーの、ありますか" },
-    { wish: "deep", label: "お花", has: ["lavender", "rose", "jasmine", "chamomile", "sakura"], quote: "……もう少し、描いていきます。次は、お花のを" }, {
-      best: "……やわらかい紫。好きな色です、これ", good: "……落ち着く色、です。ありがとうございます", off: "……少し、にぎやかな色、ですね",
+    { wish: "deep", quote: "……はじめさん。落ち着く色の、ありますか" },
+    { wish: "deep", quote: "……もう少し、描いていきます。次も、ゆったりした色のを" }, {
+      best: "……やわらかい色。好きです、これ", good: "……落ち着く色、です。ありがとうございます", off: "……少し、にぎやかな色、ですね",
+      fav: "……あ、ラベンダーの紫。いちばん好きな色です",
       calls: {
         thin: { said: "……煙の色が、薄くなってきました", good: "……色が、戻りました" },
         harsh: { said: "……縁が、ちりちりした色に。熱い、かもです", good: "……やわらかく、なりました" },
@@ -341,9 +358,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
     }),
   // なる: バニラと甘いお菓子系が軸（characters.json）。気さくで面倒見がいい。待たされても怒らない
   visitor("naru", "なる", [1], "normal", "keen", 1,
-    { wish: "sweet", label: "バニラ", has: ["vanilla"], quote: "よう、はじめ。バニラの効いた甘いやつ、頼むわ" },
-    { wish: "sweet", label: "チョコ・キャラメル", has: ["chocolate", "caramel"], quote: "もう一台いけるな。次はチョコかキャラメルで" }, {
-      best: "……うまいな。焼き菓子みたいだ", good: "甘いのはいいな。バニラは、次の楽しみにしとく", off: "ん、甘いのを頼んだんだけどな",
+    { wish: "sweet", quote: "よう、はじめ。甘いやつ、一台頼むわ" },
+    { wish: "sweet", quote: "もう一台いけるな。次もお菓子みたいなので" }, {
+      best: "……うまいな。焼き菓子みたいだ", good: "甘いのはいいな。もうひと押し、甘くてもいいけどな", off: "ん、甘いのを頼んだんだけどな",
+      fav: "お、バニラか。…はじめ、よく分かってるな",
       calls: {
         thin: { said: "おい、煙が痩せてきた。炭、見てくれるか", good: "よし、戻った。早いな" },
         harsh: { said: "ちょっと焦げてる。熱、下げてくれ", good: "うん、甘さが戻った" },
@@ -352,11 +370,12 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       miss: "いや、そうじゃなくてな", check: "はじめ、会計頼む", skip: "……まあいいや。会計で",
       bye: "ごちそうさん。また来るわ", byeLow: "……ごちそうさん", mad: "忙しそうだな。また来るわ",
     }),
-  // アダム: ダブルアップル特化（characters.json）。注文では名指しし、感想では芝居がかった調子で「林檎」と呼ぶ（TFL65）。
+  // アダム: ダブルアップル特化（characters.json）。注文では名指ししないが（#5048）、感想では芝居がかった調子で「林檎」を求め続ける（TFL65）。
   visitor("adam", "アダム", [1, 2], "normal", "keen", 1,
-    { wish: "fresh", label: "ダブルアップル", has: ["double_apple"], quote: "……はじめよ。ダブルアップルを。宇宙の原点を、一台" },
-    { wish: "fresh", label: "ダブルアップル", has: ["double_apple"], quote: "……幕間だ。ダブルアップルを、もう一台。メーカーは任せる" }, {
-      best: "……よい。林檎が、まっすぐ立っている", good: "……悪くない。だが、林檎がいない", off: "……これは、林檎ではない",
+    { wish: "fresh", quote: "……はじめよ。刺激を一台。宇宙の原点に届くやつを" },
+    { wish: "fresh", quote: "……幕間だ。もう一台、刺激のあるやつを。葉は任せる" }, {
+      best: "……よい。だが、林檎ならなおよかった", good: "……悪くない。だが、林檎がいない", off: "……これは、林檎ではない",
+      fav: "……林檎だ。宇宙が、ここにある",
       calls: {
         thin: { said: "……煙が細い。林檎が、息をしていない", good: "……よい。呼吸が戻った" },
         harsh: { said: "……熱すぎる。アニスが焦げている", good: "……うむ。香りが還ってきた" },
@@ -367,9 +386,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
     }),
   // 私服の話者は oneesan。名乗る前の会話にも使うので、店での素性には触れない。
   visitor("minto", "お姉さん", [1, 2, 3, 4, 5], "normal", "plain", 1,
-    { wish: "fresh", label: "ミント", has: ["mint"], quote: "…今日は、ミントを吸いに来たの" },
-    { wish: "fresh", label: "ミント", has: ["mint"], quote: "…きみのミント、もう一台吸っていっていい？" }, {
-      best: "…このミント、息を吐いたあとも涼しいね", good: "すっとするね。次はミントも吸いたいな", off: "…今日は、もう少し涼しいのがよかったな",
+    { wish: "fresh", quote: "…今日は、スーッとするのを吸いに来たの" },
+    { wish: "fresh", quote: "…もう一台いい？ 次も、すっとするので" }, {
+      best: "…息を吐いたあとも涼しいね。これ、好き", good: "うん、すっとする。悪くないね", off: "…今日は、もう少し涼しいのがよかったな",
+      fav: "…ミントだ。きみのミント、やっぱり好き",
       calls: {
         thin: { said: "…煙が薄くなってきたみたい", good: "うん、また香る。ありがとう" },
         harsh: { said: "少し喉に当たるの。熱を下げてもらえる？", good: "…これならゆっくり吸えるね" },
@@ -379,9 +399,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "ごちそうさま。ここで吸うと落ち着くね", byeLow: "今日はこの辺で。ごちそうさま", mad: "…今日は帰るね。またゆっくり来るから",
     }),
   visitor("ageha", "あげは", [2, 3, 4, 5], "normal", "plain", 1,
-    { wish: "sweet", label: "しろくまグミ", has: ["white_gummy_bear"], quote: "ハジメっち、うちしろくまグミがいい！" },
-    { wish: "sweet", label: "あかくまグミ", has: ["red_gummy_bear"], quote: "次、あかくまグミ！ 白と吸い比べたいじゃん" }, {
-      best: "これこれ！ グミ、ほんとに噛めそう", good: "この甘さも好き。グミの方も気になる！", off: "んー、うち今日はグミの口なんだよね",
+    { wish: "sweet", quote: "ハジメっち、うち甘いのがいい！" },
+    { wish: "sweet", quote: "次も甘いの！ さっきのと吸い比べたいじゃん" }, {
+      best: "これこれ！ 甘くて、ほんとに噛めそう", good: "この甘さも好き！ もっと甘くてもいいけど", off: "んー、うち今日は甘い口なんだよね",
+      fav: "え、くまグミじゃん！ ハジメっち、うちの推し分かってる！",
       calls: {
         thin: { said: "ハジメっち、さっきより煙少なくない？", good: "戻った！ このひと口待ってた！" },
         harsh: { said: "あっつ！ 炭、ひとつ下ろせる？", good: "うん、今のめちゃ吸いやすい！" },
@@ -391,9 +412,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "ごちそうさま！ またグミ吸いに来るね", byeLow: "じゃあね、ハジメっち", mad: "今日は時間切れ！ また今度ね",
     }),
   visitor("kumicho", "神崎竜二", [2, 3, 4, 5], "normal", "keen", 1,
-    { wish: "fruit", label: "ドラゴンフルーツ", has: ["dragonfruit"], quote: "あんちゃん、ドラゴンフルーツを一台頼みやす" },
-    { wish: "fruit", label: "ドラゴンフルーツ", has: ["dragonfruit"], quote: "もう一服したいねえ。ドラゴンフルーツで頼みやす" }, {
-      best: "ああ、いいねえ。葉の甘みがよく出てやす", good: "いい果物でさ。ドラゴンフルーツも吸いたいねえ", off: "あんちゃん、頼んだ葉と違いやせんか",
+    { wish: "fruit", quote: "あんちゃん、果物の一台を頼みやす" },
+    { wish: "fruit", quote: "もう一服したいねえ。また果物で頼みやす" }, {
+      best: "ああ、いいねえ。葉の甘みがよく出てやす", good: "悪かねえ。果物の香りが、もうひと押しありゃあねえ", off: "あんちゃん、頼んだ葉と違いやせんか",
+      fav: "おっ、ドラゴンフルーツじゃねえか。あんちゃん、粋だねえ",
       calls: {
         thin: { said: "あんちゃん、炭を見ちゃくれませんかね。煙が細い", good: "おう、しっかり出てきやした" },
         harsh: { said: "こいつはちいと熱い。炭を下ろしておくんなせえ", good: "そうそう。こいつが吸いたかったんでさ" },
@@ -403,9 +425,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "いい一服でやした。あんちゃん、ごちそうさん", byeLow: "そろそろお暇しやす", mad: "出直すとしやすか。あんちゃん、またな",
     }),
   visitor("kuraudo", "†黒羅雨℃†", [2, 3, 4, 5], "normal", "keen", 1,
-    { wish: "fruit", label: "カシス", has: ["cassis"], quote: "…カシスを。余韻が残るやつ" },
-    { wish: "fruit", label: "カシス", has: ["cassis"], quote: "もう一台。…カシスを、もう一度吸いたい" }, {
-      best: "…吐き切っても、まだカシスがいる", good: "果物の香りはいい。…カシスも欲しかった", off: "…思ってた香りと違う",
+    { wish: "fruit", quote: "…果物を。余韻が残るやつ" },
+    { wish: "fruit", quote: "もう一台。…果物を、もう一度吸いたい" }, {
+      best: "…吐き切っても、まだ果物がいる", good: "悪くない。…もう少し、果物が前に出てほしい", off: "…思ってた香りと違う",
+      fav: "…カシスか。この闇の色、分かってるな",
       calls: {
         thin: { said: "…煙が途切れる。炭を見てくれ", good: "…そのままでいい。香ってきた" },
         harsh: { said: "…熱が強い。少し下げてほしい", good: "今くらいがいい。…ありがとう" },
@@ -415,9 +438,10 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "…最後のひと口がよかった。また来る", byeLow: "…今日は、これで", mad: "…席、空けるよ。また今度",
     }),
   visitor("samechan", "？？？", [2, 3, 4, 5], "normal", "plain", 1,
-    { wish: "deep", label: "スプリングウォーター", has: ["spring_water"], quote: "お主、スプリングウォーターはあるかの？" },
-    { wish: "deep", label: "スプリングウォーター", has: ["spring_water"], quote: "もう一台、スプリングウォーターを所望するぞ" }, {
-      best: "うむ、この花の香りじゃ。ひと口で分かるぞ", good: "落ち着くのう。次はあの花の香りも頼むぞ", off: "むむ、今日は花の香りがよかったのじゃ",
+    { wish: "deep", quote: "お主、落ち着く一台はあるかの？" },
+    { wish: "deep", quote: "もう一台、まったりできるのを所望するぞ" }, {
+      best: "うむ、落ち着くのう。ひと口で分かるぞ", good: "ふむ、悪くないぞ。もう少しゆったりでもよいがの", off: "むむ、今日はまったりしたい気分じゃったのじゃ",
+      fav: "おお、スプリングウォーターではないか！ お主、やるのう",
       calls: {
         thin: { said: "お主、煙が細くなっておるぞ", good: "おお、またたっぷり出るようになったのう" },
         harsh: { said: "ちと熱いのう。炭を下ろしてくれんか", good: "うむ、ちょうどよい熱じゃ" },

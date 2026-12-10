@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /gameSaves/{uid} {
+      function ownsSave() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function validSave() {
+        let save = request.resource.data;
+        return save.keys().hasOnly(['revision', 'payload', 'digest', 'updatedAt'])
+          && save.revision is int
+          && save.payload is string
+          && save.payload.size() <= 950000
+          && save.payload.matches('SUIEN-SAVE2:[A-Za-z0-9+/=]+')
+          && save.digest is string
+          && save.digest.matches('[a-f0-9]{64}')
+          && save.updatedAt == request.time;
+      }
+
+      allow get: if ownsSave();
+      allow create: if ownsSave() && validSave() && request.resource.data.revision == 1;
+      allow update: if ownsSave() && validSave()
+        && request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}

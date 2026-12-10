@@ -1382,6 +1382,11 @@
           "text": "翌朝。開店前に、黒板の前でチョークを握った。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_tsumugi_chalkboard",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "窓辺で眠る、葉っぱの耳の猫。その尻尾の煙を、今日のおすすめの三行に巻きつけた。"
@@ -1390,6 +1395,10 @@
           "speaker": "",
           "face": "",
           "text": "隅に、小さく書き足す。『はじめての方も、どうぞ』。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",

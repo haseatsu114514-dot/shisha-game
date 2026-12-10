@@ -191,7 +191,7 @@ export function createTalkScene(frame) {
     if (on) cg.style.opacity = String(Math.min(1, opacity));
   }
 
-  /** 本編のシーシャ図解を、縦の絵の場所へ写す（#4583）。出ている間は立ち絵を外して図を大きく見せる。 */
+  /** 本編のシーシャ図解を、縦画面の立ち絵の手前へ写す（#4583）。 */
   function syncDiagram() {
     const src = document.querySelector("#vn > .sd-diagram");
     const on = !!src;
@@ -266,7 +266,6 @@ export function createTalkScene(frame) {
     const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();
-    if (diagramOn) actors.hidden = true;
 
     // 名前と色
     const srcName = box.querySelector(".vn-name");

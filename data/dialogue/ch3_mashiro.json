@@ -834,6 +834,11 @@
           "text": "ほかの葉を消さない量、これでずっと探してたの"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_bond_mashiro",
+          "portrait_only": true
+        },
+        {
           "speaker": "mashiro",
           "face": "normal",
           "text": "はじめくんの煙は、力を抜いた時がいちばんいいから。その時に使ってね"
@@ -847,6 +852,10 @@
           "speaker": "mashiro",
           "face": "smile",
           "text": "大事だから。[pause]はじめくんの手で、また違う一割を見つけてほしいの"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",

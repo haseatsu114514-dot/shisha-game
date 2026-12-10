@@ -537,13 +537,6 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
 }
 #stage[data-portrait-scene="floor"] .tonari-floor[data-style="medal"] .tf-seat { top: calc(var(--tf-portrait-y) - 84px); }
 #stage[data-portrait-scene="floor"] .tonari-floor[data-style="medal"] .tf-plate { top: calc(var(--tf-portrait-y) - 16px); }
-/* 名指しの長いフレーバー名は、隣の札にはみ出さず帯の中で折り返す。 */
-#stage[data-portrait-scene="floor"] .tonari-floor[data-style="medal"] .tf-tag-req:has([data-pref="true"]) {
-  height: auto; min-height: 32px; padding-block: 4px;
-}
-#stage[data-portrait-scene="floor"] .tonari-floor[data-style="medal"] .tf-tag-req .tf-wish[data-pref="true"] {
-  font-size: var(--tf-small); white-space: normal;
-}
 #stage[data-portrait-scene="floor"] .tf-presets { left: 12px; right: 12px; top: 490px; width: auto; bottom: 110px; }
 #stage[data-portrait-scene="floor"] .tf-preset-list { grid-template-columns: repeat(2,minmax(0,1fr)); overflow-y: auto; }
 #stage[data-portrait-scene="floor"] .tf-top { inset: 12px 12px auto; height: auto; gap: 4px; }

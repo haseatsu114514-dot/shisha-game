@@ -9,7 +9,7 @@
 //   滞在が終わる時、居心地の良い客は自分からおかわり（トップ替え）を頼むことがある。おかわりも、客が吸いたい気分を言い、並んだミックスから選んで出す。
 import {
   FLAVORS, AROMATIC_SPICES, MIXES, WISHES, STAY, GUESTS, UNUSUAL_GUESTS, CALLS, MOODS, mixIdsFor,
-  CALL_MISS, byTime,
+  CALL_MISS, byTime, VISITOR_FAVORITES,
 } from "./tonari-floor-data.js";
 import { floorVenue, floorVenueRules, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
 import { CHAT_STAFF, STAFF_CHAT_PERCENT } from "./floor-chats.js";
@@ -68,14 +68,22 @@ export const mixFlavorParts = (id) => (MIXES[id]?.flavors || []).map((f) => [...
 /** 名前のあとに、使ったフレーバーを（）で添えた書き方。例: カフェモカ（コーヒー・チョコレート）。1種の物は名前だけ（ダブルアップル単）。 */
 export const mixFullName = (id) => (mixIsSingle(id) ? mixName(id) : `${mixName(id)}（${mixFlavorNames(id).join("・")}）`);
 /**
- * その注文との合い方（best ◎ / good ○ / none ×）。ふつうの客は気分だけ（メインの属性＝◎・サブの属性＝○）。
- * 本編の人物の注文（pref つき・TFL66）は、好きなフレーバー（pref.has）の入った一台が◎、気分がメインの一台が○、ほかは×。
+ * その注文との合い方（best ◎ / good ○ / none ×）。どの客も気分だけ（メインの属性＝◎・サブの属性＝○）。
+ * 本編の人物もフレーバーを名指ししない（#5048）。推しの一台かどうかは合い方と別に floorFavorite で見る。
  */
 export function rateMix(id, order) {
-  const mix = MIXES[id];
-  if (!mix || !order) return null;
-  if (order.pref) return mix.flavors.some((f) => order.pref.has.includes(f)) ? "best" : mix.main === order.wish ? "good" : "none";
+  if (!MIXES[id] || !order) return null;
   return mixRatings(id)[order.wish];
+}
+/**
+ * その一台に、本編の人物の推しフレーバーが入っているか（VISITOR_FAVORITES。フレーバーが材料にあるか、その一台そのもの）。
+ * 客は名指ししないので、たまたま出せた時だけ当たる（#5048）。モブの客・推しの無い人は false。
+ * order を渡すと、その注文の気分に合わない一台（×）は、推しが入っていても数えない（喜ぶ一言と評判のボーナスを、×の言葉と並べない）。
+ */
+export function floorFavorite(charId, mixId, order = null) {
+  const mix = MIXES[mixId];
+  const list = VISITOR_FAVORITES[charId];
+  return !!(mix && list?.some((fav) => fav === mixId || mix.flavors.includes(fav))) && (!order || rateMix(mixId, order) !== "none");
 }
 /** ミックスと、4つの気分との合い方。メインの属性＝◎（best）、サブの属性＝○（good）、ほか＝×（none）。 */
 export function mixRatings(id) {
@@ -131,13 +139,8 @@ export function pickNight(level = 0, seed = 0, { rainy = false, daytime = false,
   return { ...def, title: byTime(def.title, daytime), forecast: byTime(def.forecast, daytime) };
 }
 
-// 注文は、ふつうの客は気分を一つ言うだけ（「フルーツ系が吸いたいな」）。
-// 店舗固有のこだわり常連（prefPool を持つ客）だけは、好きな系統を名指しする。
+// 注文は、客が気分を一つ言うだけ（「フルーツ系が吸いたいな」）。こだわりの常連も、フレーバーや系統は名指ししない（#5048）。
 function makeOrder(random, guest = null) {
-  if (guest?.prefPool?.length) {
-    const pick = guest.prefPool[Math.floor(random() * guest.prefPool.length)];
-    return { wish: pick.wish, quote: pick.quote, pref: { label: pick.label, has: [...pick.has] } };
-  }
   const wish = WISHES[Math.floor(random() * WISHES.length)];
   const quote = wish.say[Math.floor(random() * wish.say.length)];
   return { wish: wish.id, quote: UNUSUAL_GUESTS[guest?.art]?.wants[wish.id] ?? quote };
@@ -151,7 +154,7 @@ function inviteUnusualGuest(guests, seed, level, length, seen) {
   if (random() >= (cast.some(([, who]) => unseen(who)) ? 0.35 : 0.25)) return;
   // ソロの普通客を置き換える。先頭客と、本編の人物が座る三人目は抽選から外す。
   const candidates = Object.values(guests).filter(
-    (guest) => guest.id !== "g1" && guest.id !== "g3" && !guest.pair && !guest.prefPool && guest.arrive < length * 0.6,
+    (guest) => guest.id !== "g1" && guest.id !== "g3" && !guest.pair && guest.arrive < length * 0.6,
   );
   if (!candidates.length) return;
   const [art, unusual] = weightedGuest(cast, random(), ([, who]) => who.weight * (unseen(who) ? 3 : 1));
@@ -166,8 +169,8 @@ function shuffled(list, random) {
   return out;
 }
 
-/** 本編の人物の注文（その人の好きなフレーバーを名指しする。TFL66）。保存できる形（関数を持たない）。 */
-const personalOrder = (o) => ({ wish: o.wish, quote: o.quote, pref: { label: o.label, has: [...o.has] } });
+/** 本編の人物の注文（その人の口調で気分を言う。TFL66。名指しはしない・#5048）。保存できる形（関数を持たない）。 */
+const personalOrder = (o) => ({ wish: o.wish, quote: o.quote });
 
 /**
  * 一晩の営業を作る。
@@ -197,7 +200,6 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
         id, kind: kindId, art: kind.party > 1 ? `${kindId}-${"ab"[j]}` : kindId, pair: kind.party > 1 ? ids[1 - j] : null,
         name: byTime(kind.name, daytime && !(duskAt !== null && def.arrive[i] >= duskAt)), party: 1, stay: kind.stay, rank: kind.rank, trait: kind.trait,
         drinksMax: kind.drinks, look: [kind.look[j] || kind.look[0]], arrive: def.arrive[i], order: makeOrder(random, kind),
-        ...(kind.prefPool ? { prefPool: kind.prefPool.map((p) => ({ ...p, has: [...p.has] })) } : {}),
         ...(kind.wantRich ? { wantRich: true } : {}),
         ...(kind.callsPerStay ? { callsPerStay: kind.callsPerStay } : {}),
         ...(kind.fastThirsty ? { fastThirsty: true } : {}),
@@ -212,7 +214,6 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     if (guests.g3.pair) guests[guests.g3.pair].pair = null;
     guests.g3 = { ...guests.g3, kind: `visitor-${who.id}`, art: null, pair: null, charId: who.id, name: visitorName || who.name, party: 1, stay: who.stay, rank: who.rank, trait: null,
       drinksMax: who.drinks, look: ["bob"], order: personalOrder(who.order) };
-    delete guests.g3.prefPool;
     delete guests.g3.wantRich;
     delete guests.g3.callsPerStay;
     delete guests.g3.fastThirsty;
@@ -230,10 +231,10 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     t: 0, length: def.length, done: false, closing: null, rolls: 0,
     guests, upcoming: Object.keys(guests), came: 0,
     tables: Array.from({ length: r.tableCount }, (_, i) => emptyTable(i + 1)),
-    hand: deck.slice(0, handSize), deck: deck.slice(handSize), shuffleAt: 0, shuffles: 0, stock: null,
+    hand: deck.slice(0, handSize), deck: deck.slice(handSize), shuffleAt: 0, shuffles: 0,
     fever: 0, feverLeft: 0, feverResume: 0, fevers: 0, streak: 0, bestStreak: 0,
     sales: 0, fans: 0, results: [], mixes: {},
-    counts: { best: 0, good: 0, off: 0, care: 0, careMiss: 0, late: 0, left: 0, drink: 0, extend: 0, tend: 0, tendLate: 0 },
+    counts: { best: 0, good: 0, off: 0, care: 0, careMiss: 0, late: 0, left: 0, drink: 0, extend: 0, tend: 0, tendLate: 0, fav: 0 },
     log: [],
   };
 }
@@ -343,19 +344,6 @@ const chatAt = (s, ref) => (ref ? chatList(s, ref.key)[ref.index] || null : null
 /** 本編の人物と、個性のあるモブの言葉。専用の一言がなければ店の共通の言葉を使う。 */
 const ownLine = (s, guest, key) =>
   resolveVenueVisitor(venueOf(s), guest?.charId)?.lines[key] ?? UNUSUAL_GUESTS[guest?.art]?.lines[key];
-/**
- * 本編の人物や名指し注文に合う一台が並んでいなければ、山のいちばん上に一つ取り置く（次に一覧へ入る一台・シャッフルした時の最初の一台）。
- * 名指しの注文でも、シャッフル一回で応えられる。ふつうの客には何もしない。
- */
-function reserveFor(s, order) {
-  if (!order?.pref || s.hand.some((id) => rateMix(id, order) === "best")) return;
-  const pool = [...s.deck, ...mixIdsFor(s.chapter).filter((id) => !s.hand.includes(id) && !s.deck.includes(id))];
-  const pick = pool.find((id) => rateMix(id, order) === "best");
-  if (!pick) return;
-  s.deck = [pick, ...s.deck.filter((id) => id !== pick)];
-  s.stock = pick;
-}
-const stockDrawn = (s) => { if (s.stock && s.hand.includes(s.stock)) s.stock = null; };
 /** 右の一覧から提供する卓。選択した注文待ちの卓を優先し、それ以外は最も長く待つ卓。 */
 export function floorOrderTarget(s, selectedId) {
   const waiting = s.tables.filter((t) => t.phase === "order");
@@ -374,41 +362,25 @@ function shuffleHand(s, selectedId) {
   let hand = fresh.slice(0, handSize);
   if (target && !s.tutorial) {
     const reserved = [];
-    // 別の卓を選んでいても、注文待ちのレア客の好物は一枠確保する。
-    const rareTable = s.tables.find((t) => t.phase === "order" && guestAt(s, t).charId && guestAt(s, t).order.pref);
-    if (rareTable) {
-      const rareOrder = guestAt(s, rareTable).order;
-      const favorite = (id) => rateMix(id, rareOrder) === "best";
-      const pick = [s.stock, ...fresh, ...s.hand].find(favorite);
-      if (pick) reserved.push(pick);
-    }
     let candidates = fresh;
-    if (target.pref) {
-      const favorite = (id) => rateMix(id, target) === "best";
-      if (!reserved.some(favorite)) {
-        const pick = [s.stock, ...fresh, ...s.hand].find(favorite);
-        if (pick) reserved.push(pick);
-      }
+    const best = (id) => MIXES[id].main === target.wish;
+    if (roll(s) * 100 < matchPercent) {
+      const pick = fresh.find(best);
+      if (pick) reserved.push(pick);
     } else {
-      const best = (id) => MIXES[id].main === target.wish;
-      if (roll(s) * 100 < matchPercent) {
-        const pick = fresh.find(best);
-        if (pick && !reserved.some(best)) reserved.push(pick);
-      } else {
-        candidates = fresh.filter((id) => !best(id));
-      }
+      candidates = fresh.filter((id) => !best(id));
     }
-    // フロアを読む（K30。SBD157）: 注文を待つほかの卓（おかわりも）にも、待たせている順に、同じ確率で合う一台を引き寄せる。
-    // すでに並べる一台で応えられる卓は抽選しない。名指しの注文は好物、ふつうの注文は気分がメインの一台。
+    // フロアを読む（K30。SBD157）: 注文を待つほかの卓（おかわりも）にも、待たせている順に、同じ確率で合う一台（気分がメインの一台）を引き寄せる。
+    // すでに並べる一台で応えられる卓は抽選しない。
     if (s.floorPerks.floorRead) {
       const others = s.tables.filter((t) => t.phase === "order" && t !== targetTable && guestAt(s, t)?.order)
         .sort((a, b) => a.since - b.since || a.id - b.id);
       for (const table of others) {
         if (reserved.length >= handSize) break;
         const order = guestAt(s, table).order;
-        const fits = order.pref ? (id) => rateMix(id, order) === "best" : (id) => MIXES[id].main === order.wish;
+        const fits = (id) => MIXES[id].main === order.wish;
         if (reserved.some(fits) || roll(s) * 100 >= matchPercent) continue;
-        const pick = (order.pref ? [s.stock, ...fresh, ...s.hand] : fresh).find((id) => id && fits(id) && !reserved.includes(id));
+        const pick = fresh.find((id) => fits(id) && !reserved.includes(id));
         if (pick) reserved.push(pick);
       }
     }
@@ -417,7 +389,6 @@ function shuffleHand(s, selectedId) {
   }
   s.hand = hand;
   s.deck = deck.filter((id) => !hand.includes(id));
-  s.stock = null;
 }
 
 const orderWait = (s) => { const r = rulesOf(s); return s.level <= 0 ? r.orderFirst : r.order; }; // チュートリアルでは、待ち時間そのものが進まない（tickOnce）
@@ -534,12 +505,14 @@ function serve(s, table) {
   if (!refill) earn(s, table, "shisha", v.price.shisha);
   else if (table.extra < guest.drinksMax && roll(s) < 0.5) addDrink(s, table, "extend");
   s.counts[result.grade] += 1;
-  table.line = ownLine(s, guest, result.grade) ?? lineFor(s, v.serveLines[result.grade], table.id + s.t);
+  // 推しの一台を出されると、合い方が×でなければ、その人の喜ぶ一言（lines.fav）になる（#5048）
+  const fav = floorFavorite(guest.charId, table.mix, guest.order);
+  table.line = (fav ? ownLine(s, guest, "fav") : null) ?? ownLine(s, guest, result.grade) ?? lineFor(s, v.serveLines[result.grade], table.id + s.t);
   // 流れ: ◎を続けて出すほど、ゲージが早く溜まる。○や×を出すと切れる（合う一台を待ってシャッフルするか、いまある一台で繋ぐか）
   s.streak = result.rating === "best" ? s.streak + 1 : 0;
   s.bestStreak = Math.max(s.bestStreak, s.streak);
   if (result.grade === "best") gain(s, FEVER.best + FEVER.streakStep * Math.min(FEVER.streakCap, s.streak - 1)); else if (result.grade === "good") gain(s, FEVER.good);
-  note(s, { type: "serve", tableId: table.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill });
+  note(s, { type: "serve", tableId: table.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill, ...(fav ? { fav: true } : {}) });
 }
 
 function addDrink(s, table, why) {
@@ -575,7 +548,6 @@ function tickOnce(s) {
     Object.assign(table, emptyTable(table.id), { phase: "order", guestId: id, since: s.t, mood: r.mood.start, line: s.guests[id].order.quote });
     s.came += 1;
     note(s, { type: "arrive", guestId: id, tableId: table.id, rare: !!s.guests[id].charId, wish: s.guests[id].order.wish, line: s.guests[id].order.quote });
-    reserveFor(s, s.guests[id].order);
   }
   // 仕込み・立ち上げ: 先に受けた注文から、同時に slots 台まで進む
   const making = s.tables.filter((x) => x.phase === "prep").sort((a, b) => a.since - b.since || a.id - b.id);
@@ -675,7 +647,6 @@ function tickOnce(s) {
         // おかわりの前置きと気分の一言は、文として区切る（「〜いきたいな。フルーツ系が吸いたいな」。「？」で終わる前置きはそのまま続ける。VPM35）
         const lead = lineFor(s, v.sendLines.extend, table.id);
         table.line = who ? guest.order.quote : `${lead}${/[？！…]$/.test(lead) ? "" : "。"}${guest.order.quote}`;
-        reserveFor(s, guest.order);
         note(s, { type: "extend", tableId: table.id, line: table.line, wish: guest.order.wish });
       } else {
         Object.assign(table, { phase: "bill", since: s.t, line: ownLine(s, guest, "check") || "お会計、お願いします" });
@@ -739,14 +710,16 @@ export function floorAct(state, action) {
       // 出したミックスは一覧から抜けて、次の一つが入る（山が尽きたら、出ていない物から組み直す）
       if (!s.deck.length) s.deck = shuffled(mixIdsFor(s.chapter).filter((id) => !s.hand.includes(id)), () => roll(s));
       s.hand[slot] = s.deck.shift();
-      stockDrawn(s);
       if (refill) earn(s, table, "top", v.price.top); // おかわりはトップ替えの料金だけ（チャージと初回のドリンクは済んでいる）
       else {
         // チャージと、初回のドリンク（ひとり1杯。必ず注文する）
         earn(s, table, "charge", v.price.charge * guest.party);
         earn(s, table, "drink", v.price.drink * guest.party);
       }
-      note(s, { type: "order", tableId: table.id, mix: action.mix, rating: rateMix(action.mix, guest.order), refill });
+      // 推しの一台（本編の人物の推しフレーバー入りで、×でない一台。たまたま出せた時だけ）は fav を付ける。縦画面は店の評判にボーナスを足す（#5048）
+      const fav = floorFavorite(guest.charId, action.mix, guest.order);
+      if (fav) s.counts.fav = (s.counts.fav || 0) + 1; // 営業の途中の保存（fav の数が無い）からでも数える
+      note(s, { type: "order", tableId: table.id, mix: action.mix, rating: rateMix(action.mix, guest.order), refill, ...(fav ? { fav: true } : {}) });
       break;
     }
     case "shuffle": {
@@ -1005,7 +978,7 @@ export const floorDusk = (s) => s.dusk !== null && s.dusk !== undefined && s.t >
 // ---- チュートリアル（TFL64）: はじめての店番の前に、スミさんが一通りやらせる。客・並ぶミックス・山の順は決めてある ----
 // 1卓のフルーティの客には◎が一つ（○も一つ）。2卓のリラックスの客には合う一台が無く、シャッフルすると◎と○が並ぶ。
 const TUTORIAL_HAND = Object.freeze(["peachmango", "chocovanilla", "vanillapeach", "caramelnuts", "colamint"]);
-const TUTORIAL_DECK = Object.freeze(["grapemint", "watermelonmint", "rosejasmine", "peachlychee", "chocobanana", "honeylemon"]);
+const TUTORIAL_DECK = Object.freeze(["grapemint", "watermelonmint", "rosejasmine", "peachtea", "chocobanana", "honeylemon"]);
 /** チュートリアルの営業（時間切れ・帰ってしまう客・勝手に出る頼みが無い）。 */
 export function createFloorTutorial({ venue = "tonari", chapter = 1, daytime = true } = {}) {
   const s = createFloorNight({ venue, seed: 1, level: 0, chapter, daytime, night: "first" });

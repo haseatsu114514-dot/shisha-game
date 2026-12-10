@@ -138,6 +138,97 @@ await suite("look-vertical-motion", async (check) => {
     await page.evaluate(() => window.__dawn);
   }, { ...TALL, pageEntry: withLook("vertical") });
 
+  await check("kuji-lights-and-opening", async page => {
+    await waitScene(page, "title");
+    const paths = await page.evaluate(async () => {
+      const { openingFor } = await import("./js/motions/kuji-opening.js");
+      return [["S"], ["A"], ["C"], ["C", "B", "LAST"]].map(ranks =>
+        [0.01, 0.35, 0.55, 0.995].map(roll => openingFor(ranks, roll)));
+    });
+    assert.deepEqual(paths, [
+      [["chance", "S"], ["chance", "S"], ["S"], []], [["A"], ["chance"], ["chance"], []],
+      [["chance"], [], [], []], [["chance", "LAST"], ["chance", "LAST"], ["LAST"], ["LAST"]],
+    ]);
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-LAST"); });
+    await page.locator('.kj-opening[data-phase="LAST"]').waitFor();
+    const cut = page.locator(".kj-opening");
+    assert.equal((await cut.textContent()).trim(), "", "賞名を予告に書かず、撮影した象眼の光だけで伝える");
+    assert.match(await cut.getAttribute("aria-label"), /虹/);
+    assert.equal(await cut.locator("canvas.kj-lens-film").count(), 1);
+    const viewport = await page.locator("#vt-motion").boundingBox();
+    const opening = await page.locator(".kj-opening").boundingBox();
+    assert(Math.abs(opening.y - viewport.y) < 2 && Math.abs(opening.height - viewport.height) < 2, "回転前の予告が縦の全面を覆う");
+    await page.locator(".kj-opening").waitFor({ state: "detached" });
+    await page.waitForFunction(() => {
+      const fx = document.querySelector(".mo-garagara canvas.kj-fx"), light = document.querySelector("canvas.kj-light");
+      return fx && light && fx.height > fx.width * 1.8 && light.height > light.width * 1.8;
+    });
+    const fx = await page.locator(".mo-garagara canvas.kj-fx").boundingBox();
+    assert(Math.abs(fx.y - viewport.y) < 2 && Math.abs(fx.height - viewport.height) < 2, "紙吹雪の描画面が縦の上下端まで届く");
+    // 以前の横長の枠からはみ出す、上と下の両方に後光の画素が描かれている。
+    await page.waitForFunction(() => {
+      const c = document.querySelector("canvas.kj-light"), ctx = c?.getContext("2d");
+      if (!ctx) return false;
+      return [.12, .90].every(y => {
+        const row = ctx.getImageData(0, Math.round(c.height * y), c.width, 1).data;
+        return row.some((v, i) => i % 4 === 3 && v > 4);
+      });
+    });
+    await page.locator('[data-test="kuji-skip"]').click();
+    await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
+    await page.locator(".kuji-close").click();
+    await page.evaluate(() => window.__kuji);
+    // 予告中に縦画面が短くなっても、四辺に追従し、予告から直接同じ賞へ進める。
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-LAST"); });
+    await page.locator(".kj-opening").waitFor();
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.waitForFunction(() => {
+      const box = document.querySelector(".kj-opening")?.getBoundingClientRect();
+      return box && Math.abs(box.x) < 2 && Math.abs(box.y) < 2 && Math.abs(box.width - 360) < 2 && Math.abs(box.height - 640) < 2;
+    });
+    await page.locator('[data-test="kuji-skip"]').tap();
+    await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
+    assert.equal(await page.locator(".mo-garagara, .kj-opening").count(), 0, "予告を飛ばすと抽選器は残らない");
+    await page.locator(".kuji-close").tap();
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...TALL, pageEntry: withLook("vertical") });
+
+  await check("kuji-prism-and-foil", async page => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const { warmKujiArt } = await import("./js/motions/kuji-art.js");
+      await warmKujiArt();
+      window.__spoiler = false;
+      window.__checkKuji = new MutationObserver(() => {
+        const stage = document.querySelector(".mo-garagara");
+        if (stage?.textContent.includes("確定") || stage?.querySelector(".kj-sign-title")?.textContent === "ラストワン賞") {
+          window.__spoiler = true;
+        }
+      });
+      window.__checkKuji.observe(document.body, { childList: true, subtree: true, characterData: true });
+      window.__kuji = window.__remake.dev.motion("garagara-LAST");
+    });
+    await page.locator(".kj-opening canvas").waitFor();
+    const pearl = page.locator('.kj-pearl-shot[data-rank="LAST"] .kj-pearl-product');
+    await pearl.waitFor({ timeout: 16000 });
+    assert.match(await pearl.getAttribute("src"), /pearl-noir\.webp$/);
+    assert.equal(await page.locator(".kj-axle-inlay.on").count(), 1);
+    const stock = await page.evaluate(async () => {
+      const { opticalImage } = await import("./js/motions/kuji-optics.js");
+      const sheet = opticalImage("foil-studio");
+      return [sheet?.naturalWidth, sheet?.naturalHeight];
+    });
+    assert.deepEqual(stock, [576, 480], "5種の箔を6つの角度で撮影したシート");
+    const prizeCard = page.locator(".kuji-card.reveal.rank-LAST");
+    await prizeCard.waitFor();
+    assert.match(await prizeCard.evaluate(node => getComputedStyle(node).backgroundImage), /stock-silver\.webp/);
+    assert.match(await prizeCard.locator(".kj-art").evaluate(node => getComputedStyle(node).backgroundImage), /award-window\.webp/);
+    assert.equal(await page.evaluate(() => { window.__checkKuji.disconnect(); return window.__spoiler; }), false);
+    await page.locator(".kuji-close").tap();
+    await page.evaluate(() => window.__kuji);
+  }, { ...TALL, pageEntry: withLook("vertical") });
+
   await check("landscape-keeps-motions-on-the-stage", async (page) => {
     const placed = await page.evaluate(async () => {
       const { stagePlay } = await import("./js/motions/stage.js");

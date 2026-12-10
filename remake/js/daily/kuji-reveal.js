@@ -5,7 +5,7 @@
 // - SKIP 中とテストの高速送りでは回さずに札だけ出す（ラストワン賞はトーストで知らせる）。
 import { el, sleep } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
-import { SE } from "../core/audio.js";
+import { SE, createKujiAudio } from "../core/audio.js";
 import { HIDANE_NAME } from "../core/growth-board-data.js";
 import { vnTest } from "../vn/engine.js";
 import { prizeArt } from "./kuji-prize-art.js";
@@ -32,7 +32,7 @@ const bestRank = (results) => ORDER.find((r) => results.some((p) => p.rank === r
  * 横の本編は今までどおり #modal。
  */
 const PORTRAIT_VIEW = { x: 340, w: 700 };
-const PORTRAIT_AXIS_AT = 0.45; // 抽選器の胴の軸を、画面の上から 45% の所に（上に黒板、下にカウンターと玉置き）
+const PORTRAIT_AXIS_AT = 0.47; // 抽選器の胴の軸を、画面の上から 47% の所に（上に黒板、下にカウンターと玉置き）
 const AXIS_Y = 292; // 抽選器の胴の軸（motions/garagara-stage.js の AY。演出の部品は引く時に読むので、ここに写す）
 function openOverlay(ov) {
   if (!portraitMotion()) {
@@ -41,26 +41,34 @@ function openOverlay(ov) {
     return () => { layers.modal.classList.remove("show"); layers.modal.replaceChildren(); };
   }
   ov.classList.add("vt-kj");
+  ov.dataset.fitHeight = "live";
   const mounted = mountMotion(ov, { portrait: true });
   return () => mounted.remove();
 }
 /** ガラガラを置く器。縦の舞台では 1280×720 の座標の箱を、抽選器のまわりが幅いっぱいになる倍率で置く（中身は箱の外へもはみ出して描く） */
 function machineHost(ov) {
   if (!ov.classList.contains("vt-kj")) return { host: ov, opts: {}, done() {} };
-  const { W, H } = frameOf(ov), k = W / PORTRAIT_VIEW.w;
-  const top = H * PORTRAIT_AXIS_AT - AXIS_Y * k; // 箱の上端（画面の座標）
-  // 黒板（絵の高さ 340）は、抽選器の胴の上の空き（画面の上 30px から胴の上 20px 手前まで）に収まる大きさで、上の真ん中に
-  const drumTop = top + (AXIS_Y - 150) * k, room = drumTop - 20 - 30;
-  const signScale = Math.max(0.5, Math.min(1.3, room / (340 * k)));
-  const signTop = (drumTop - 20 - 340 * signScale * k - top) / k;
-  const box = el("div.vt-kj-stage", { "aria-hidden": "true", style: {
-    transform: `translate(${(-PORTRAIT_VIEW.x * k).toFixed(1)}px, ${top.toFixed(1)}px) scale(${k.toFixed(4)})`,
-    "--vt-sign-top": `${signTop.toFixed(0)}px`, "--vt-sign-scale": signScale.toFixed(3),
-    // SKIP は画面の右下（親指の届く所）に。箱の座標へ直して渡す
-    "--vt-skip-top": `${((H - 150 - top) / k).toFixed(0)}px`,
-  } });
+  const box = el("div.vt-kj-stage");
+  const view = { x: PORTRAIT_VIEW.x, y: 0, w: PORTRAIT_VIEW.w, h: 0 };
+  function fit() {
+    const { W, H } = frameOf(ov), k = W / view.w;
+    const top = H * PORTRAIT_AXIS_AT - AXIS_Y * k;
+    view.y = -top / k;
+    view.h = H / k;
+    const drumTop = top + (AXIS_Y - 150) * k;
+    const signScale = Math.max(0.5, Math.min(1.02, (drumTop - 50) / (340 * k)));
+    const signTop = (drumTop - 20 - 340 * signScale * k - top) / k;
+    box.style.transform = `translate(${-view.x * k}px, ${top}px) scale(${k})`;
+    for (const key of ["x", "y", "w", "h"]) box.style.setProperty(`--kj-view-${key}`, `${view[key]}px`);
+    box.style.setProperty("--vt-sign-top", `${signTop}px`);
+    box.style.setProperty("--vt-sign-scale", String(signScale));
+    box.style.setProperty("--vt-skip-top", `${(H - 150 - top) / k}px`);
+  }
   ov.append(box);
-  return { host: box, opts: { narrow: true }, done: () => box.remove() };
+  fit();
+  const observer = new ResizeObserver(fit);
+  observer.observe(ov);
+  return { host: box, opts: { narrow: true, view }, done() { observer.disconnect(); box.remove(); } };
 }
 /** 札が開いた時の粒の中心と札の半分の大きさ（粒の座標は 1280 幅の舞台の真ん中に合わせてある）。縦の舞台では札は縮めて画面の真ん中 */
 const cardSpot = (host) => (host.closest?.(".vt-kj") ? [640, host.clientHeight / 2 - 20, 440 * 0.8, 190 * 0.8] : [640, 330, 440, 190]);
@@ -100,11 +108,11 @@ function prizeCard(prize, short = false) {
 const backdrop = (rank, on = false, kit = null) => el(`div.kj-backdrop${on ? ".on" : ""}`, { "aria-hidden": "true", dataset: { rank } },
   [...(kit ? [kit.shopBackdrop()] : []), el("i.kj-rays"), el("i.kj-rays.kj-rays-b"), el("i.kj-halo")]);
 
-function cardSound(rank) {
-  SE.stamp();
-  if (isTop(rank)) SE.fanfare();
-  else if (rank === "A") SE.jingle();
-  else if (rank === "B") SE.reelWin();
+function cardSound(rank, sounds) {
+  if (rank === "LAST") sounds.play("finale");
+  else if (rank === "S") sounds.play("fanfare");
+  else if (rank === "A") sounds.play("lock");
+  else sounds.play("bell", rank === "B" ? 1.1 : 0.88, 0.55);
 }
 
 /** 札（中心 x,y・半分の大きさ w,h）のふちの上の、でたらめな一点 */
@@ -121,7 +129,7 @@ function celebrate(fx, light, rank, x = 640, y = 330, w = 440, h = 190) {
   fx.burst(x, y, { n: Math.round(8 + 30 * power), colors: [colors[1], "#ffffff"], kind: "streak", speed: [320, 760], spread: Math.PI, gravity: 120, life: [0.25, 0.55], size: [1.6, 3] });
   const edge = (n, delay) => { for (let i = 0; i < n; i++) { const [ex, ey] = rim(x, y, w, h); fx.stars(ex, ey, { n: 1, colors: [colors[1], colors[0]], rx: 26, ry: 26, size: [10, 20 + 14 * power], delay }); } };
   edge(Math.round(2 + 12 * power), 0.7);
-  if (isTop(rank)) fx.confetti([colors[0], colors[1], colors[2], "#ffffff", "#de3b22"], { seconds: 2.8, perSecond: 44 });
+  if (isTop(rank)) fx.confetti({ seconds: 2.9, perSecond: 31, silver: rank === "LAST" });
   // 札のふちのきらめき（上位ほど頻繁）
   const every = { S: 130, LAST: 130, A: 240, B: 520 }[rank];
   return every ? setInterval(() => edge(1, 0), every) : 0;
@@ -130,13 +138,13 @@ function celebrate(fx, light, rank, x = 640, y = 330, w = 440, h = 190) {
 /** 1つの賞を引いて見せる。札が開いたら、片付け用の end() を持つ舞台を返す */
 function revealOne(ov, prize, skip, prev, machine = {}) {
   return new Promise((done) => {
+    const sounds = createKujiAudio();
     const card = prizeCard(prize);
     const back = backdrop(prize.rank);
     let fx = null, twinkle = 0, shown = false;
-    const stage = { end() { clearInterval(twinkle); fx?.destroy(); back.remove(); card.remove(); } };
+    const stage = { end() { sounds.stop(); clearInterval(twinkle); fx?.destroy(); back.remove(); card.remove(); } };
     // 前の札が残っていれば、ガラガラが上に重なり切ってから外す（いきなり消えて背景だけになる間を作らない）
     if (prev) setTimeout(() => prev.end(), skip ? 0 : 360);
-    SE.select();
     const show = (kit) => {
       if (shown) return;
       shown = true;
@@ -146,7 +154,7 @@ function revealOne(ov, prize, skip, prev, machine = {}) {
       ov.prepend(back, card);
       card.classList.add("reveal");
       back.classList.add("on");
-      cardSound(prize.rank);
+      cardSound(prize.rank, sounds);
       if (kit && !stillOnly()) {
         // 光の粒は札の後ろ（明るい紙の上に重ねると濁って見える）。札のまわりにだけ見える
         fx = kit.createFx(ov, { className: "kj-fx kj-fx-card" });
@@ -203,9 +211,12 @@ export function revealMany(results, count, machine = {}) {
   return new Promise((resolve) => {
     const quick = instant();
     const best = bestRank(results);
+    const sounds = createKujiAudio();
     let fx = null, showFx = null, kit = null, timer = 0, twinkle = 0, flipping = !quick, closeShow = null, started = false, index = 0;
     let closeOverlay = () => {};
     const finish = () => {
+      closeShow?.();
+      sounds.stop();
       flipping = false;
       clearTimeout(timer); clearInterval(twinkle);
       fx?.destroy(); showFx?.destroy();
@@ -241,8 +252,8 @@ export function revealMany(results, count, machine = {}) {
       card.classList.remove("kuji-facedown");
       card.classList.add("kj-open");
       if (!loud) return;
-      SE.kujiFlip();
-      if (rank === "A") SE.perfect();
+      sounds.play("rattle", 1.68, .57);
+      if (rank === "A") sounds.play("lock", 1.15, .74);
       if (!fx) return;
       const [x, y] = centerOf(card), colors = kit.light[rank] || kit.light.C;
       const power = { S: 1, LAST: 1, A: 0.7, B: 0.35, C: 0.15 }[rank] ?? 0.15;
@@ -253,10 +264,11 @@ export function revealMany(results, count, machine = {}) {
       flipping = false;
       flipBtn.remove();
       panel.classList.add("kj-complete");
-      if (best !== "C" && best !== "B") SE.jingle();
+      if (best !== "C" && best !== "B") sounds.play("bell", 1.25);
     };
     /** S賞・ラストワン賞は1枚ずつ大きく見せる（タップで戻る） */
     const showcase = (prize) => new Promise((shownDone) => {
+      const prizeSounds = createKujiAudio();
       const big = prizeCard(prize);
       big.classList.add("reveal");
       const glow = backdrop(prize.rank, true, kit);
@@ -264,6 +276,7 @@ export function revealMany(results, count, machine = {}) {
       const end = () => {
         if (!closeShow) return;
         closeShow = null;
+        prizeSounds.stop();
         clearInterval(twinkle);
         showFx?.destroy(); showFx = null;
         layer.remove();
@@ -272,7 +285,7 @@ export function revealMany(results, count, machine = {}) {
       layer.onclick = (e) => { e.stopPropagation(); SE.click(); end(); };
       closeShow = end;
       ov.append(layer);
-      cardSound(prize.rank);
+      cardSound(prize.rank, prizeSounds);
       if (fx) {
         showFx = kit.createFx(layer, { className: "kj-fx kj-fx-card" });
         glow.after(showFx.canvas);

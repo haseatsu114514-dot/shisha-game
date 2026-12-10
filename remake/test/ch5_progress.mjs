@@ -955,6 +955,11 @@ for (const scenes of [
   assert.deepEqual(choice.choices.map(option => option.next), ["five_first", "three_first"]);
   for (const key of ["five_first", "three_first"]) assert(house.branches[key].length >= 2, key);
   assert.equal(house.lines.at(-1).text, "声は、裏返らなかった。");
+  // #4647: 翌朝の黒板を描く場面に、採用済みの黒板Bの縦スチルを出し、人だかりの前に消す（縦だけの絵）
+  const chalkAt = house.lines.findIndex(line => line.type === "show_cg" && line.cg_id === "cg_ch5_tsumugi_chalkboard");
+  assert(chalkAt > 0 && house.lines[chalkAt].portrait_only && house.lines[chalkAt + 1].text.startsWith("窓辺で眠る"), "chalkboard still on the board line");
+  const chalkHide = house.lines.findIndex((line, i) => i > chalkAt && line.type === "hide_cg");
+  assert(chalkHide > chalkAt && house.lines[chalkHide].portrait_only && house.lines[chalkHide + 1].text.includes("人だかり"), "chalkboard still hides before the crowd");
   // はじめの呼び方は「つむぎちゃん」のまま（2026-11-27 オーナー）。第5章の話し言葉に呼び捨てを残さない。
   for (const row of files.ch5_main) {
     for (const line of [...row.lines, ...Object.values(row.branches || {}).flat()]) {

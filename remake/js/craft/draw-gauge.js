@@ -14,6 +14,9 @@ export function createDrawGauge() {
     el("span.draw-gauge-track", { "aria-hidden": "true" }, [
       el("i.draw-gauge-now"), el("i.draw-gauge-preview"),
     ]),
+    el("span.draw-gauge-key", { "aria-hidden": "true" }, [
+      el("span.draw-gauge-key-now", "現在"), el("span.draw-gauge-key-next", "予想"),
+    ]),
   ]);
 }
 
@@ -26,8 +29,13 @@ export function updateDrawGauge(gauge, current, forecast = null) {
   gauge.dataset.forecast = next;
   const feel = now ? drawLabel(current) : "—";
   gauge.dataset.feel = feel;
-  gauge.querySelector(".draw-gauge-value").textContent = next && drawLabel(forecast) !== feel ? `${feel}→${drawLabel(forecast)}` : feel;
-  gauge.setAttribute("aria-label", `現在の吸い感　${now ? feel : "未設定"}${next ? "。完成予想　" + drawLabel(forecast) : ""}`);
+  const value = gauge.querySelector(".draw-gauge-value");
+  const predicted = next ? drawLabel(forecast) : "";
+  value.textContent = feel;
+  if (predicted && predicted !== feel) value.append(el("span.draw-gauge-result", { text: `→${predicted}` }));
+  const change = next && now && forecast !== current && predicted === feel
+    ? (forecast < current ? "（さらに軽く）" : "（さらに重く）") : "";
+  gauge.setAttribute("aria-label", `現在の吸い感　${now ? feel : "未設定"}${predicted ? "。完成予想　" + predicted + change : ""}`);
   if (now) gauge.style.setProperty("--draw-now", position(current));
   if (next) gauge.style.setProperty("--draw-next", position(forecast));
 }

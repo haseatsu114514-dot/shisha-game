@@ -56,6 +56,7 @@ ${strip(addMoneySource)}
 const DB = {kuji:${data}, equipById:${JSON.stringify(kujiOnly)}}, displayName = () => 'リン';
 const layers = {screen:document.querySelector('#screen'), modal:document.querySelector('#modal')};
 const toast = text => notices.push(text), SE = new Proxy({}, {get: () => () => {}}), prizeArt = () => null; // 音と景品の絵はこの検査の対象外
+const createKujiAudio = () => SE; // 購入検査ではくじ専用の play・stop も無音にする
 const kujiBallUrl = () => ''; // 当たる物の一覧の賞の玉の絵（GCH22）も対象外
 const HIDANE_NAME = {body: '紅火'};
 function settleGrowth() {

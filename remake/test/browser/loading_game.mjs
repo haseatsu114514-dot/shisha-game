@@ -52,6 +52,7 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
     assert.equal(await page.locator(".loading-gate .loading-proceed").innerText(), "タップで進む");
     const music = await page.evaluateHandle(() => window.bootTitleAudio);
     assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The boot comic prepares title music silently");
+    assert(await page.evaluate(() => window.bootDataReadyAtTitleAudio), "Title music starts loading after the boot data is ready");
     if (options.touch) await page.locator(".loading-gate").tap();
     else await page.keyboard.press("Enter");
     await page.locator('[data-test="title-new"]').waitFor();
@@ -62,7 +63,10 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
   }, { mode: "always", ...options, initScript: () => {
     const load = HTMLMediaElement.prototype.load;
     HTMLMediaElement.prototype.load = function () {
-      if (this.src.endsWith("/title.mp3") && document.body.dataset.screen === "boot") window.bootTitleAudio = this;
+      if (this.src.endsWith("/title.mp3") && document.body.dataset.screen === "boot") {
+        window.bootTitleAudio = this;
+        window.bootDataReadyAtTitleAudio = !!window.__remake?.DB.dialogues.ch1_opening;
+      }
       return load.call(this);
     };
   } });

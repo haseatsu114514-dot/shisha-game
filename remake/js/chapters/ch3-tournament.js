@@ -41,7 +41,7 @@ import { craftReviewLines } from "../craft/advice.js";
 import { playTournamentEvent } from "../craft/tournament-story.js";
 import { tournamentStylesReady, contestCeremony, liveOf, intervalCard, resultSplash, countdownKind, showConfetti } from "../craft/tournament-show.js";
 import { resultCountdown } from "../craft/result.js";
-import { flavorCardButton, hasFlavorCardMix } from "../craft/flavor-card-share.js";
+import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { adjustmentLines, resultLines, defeatLines } from "./ch3-verdict.js";
@@ -357,10 +357,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
           checkpoint("national_craft");
           return drive(owner);
         }
-        if (final && p.result.rank === 1) {
-          if (hasFlavorCardMix(craft?.mix)) p.winningMix = { ...craft.mix };
-          clearContinueHistory(state);
-        }
+        if (final && p.result.rank === 1) clearContinueHistory(state);
         checkpoint(final ? p.result.rank === 1 ? "victory" : "defeat" : "craft");
         await drive(owner);
       }, true),
@@ -577,7 +574,6 @@ async function drive(owner) {
       playBgm("bgm_aftermath");
       if (!await read(owner, "national_result")) return;
       if (!await victoryLime(owner)) return;
-      if (!hasFlavorCardMix(p.winningMix) && hasFlavorCardMix(p.craft?.mix)) p.winningMix = { ...p.craft.mix };
       state.flags._ch3_tournament_won = true;
       state.flags._ch3_japan_first_representative = true;
       state.phase = "aftermath";
