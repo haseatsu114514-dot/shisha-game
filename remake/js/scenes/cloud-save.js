@@ -2,10 +2,12 @@ import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
 import { CLOUD_SAVE_SESSION_KEY, layers, modal, toast } from "../core/ui.js";
 import { chapterDay } from "../core/chapter-clock.js";
+import { anySlotSaved } from "../core/state.js";
 import { applySlots, exportSaveText, parseSaveText } from "./save-transfer.js";
 import { CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE, createCloudSaveSync, saveDigest } from "../core/cloud-save-sync.js";
 
 const SYNC_INTERVAL = 60_000;
+const RECOMMENDED_KEY = "suien_cloud_save_recommended";
 const GAME_ROOT = new URL("../../", import.meta.url);
 const close = { label: "閉じる", value: null };
 let configuration;
@@ -29,6 +31,13 @@ function readConfiguration() {
       typeof config?.[key] === "string" && config[key].trim()) ? config : null)
     .catch(() => null);
   return configuration;
+}
+
+export async function recommendCloudSave() {
+  if (!available() || !(await readConfiguration())) return;
+  if (localStorage.getItem(RECOMMENDED_KEY) || localStorage.getItem(CLOUD_SAVE_SESSION_KEY)) return;
+  localStorage.setItem(RECOMMENDED_KEY, "1");
+  toast("端末を替えても続けたいときは、タイトルの「クラウド保存」でバックアップできます。", { ms: 6500 });
 }
 
 async function readLocal() {
@@ -107,13 +116,20 @@ async function showCloudSave(config, button) {
     const { firebase, sync } = await connect(config);
     if (!onTitle()) return;
     let user = firebase.currentUser();
+    let quickBackup = false;
     if (!user) {
+      const hasLocalSave = anySlotSaved();
       const login = await modal({
         title: "クラウド保存",
         body: "Google アカウントでログインすると、進行をクラウドに保存し、別の端末から読み込めます。",
-        options: [{ label: "Google でログイン", value: true, primary: true, test: "cloud-save-login" }, close],
+        options: [
+          ...(hasLocalSave ? [{ label: "Googleでバックアップ", value: "backup", primary: true, test: "cloud-save-backup" }] : []),
+          { label: hasLocalSave ? "ログインして確認" : "Google でログイン", value: "login", primary: !hasLocalSave, test: "cloud-save-login" },
+          close,
+        ],
       });
-      if (!login) return;
+      if (!login || !onTitle()) return;
+      quickBackup = login === "backup";
       await firebase.signIn();
       user = firebase.currentUser();
       if (!user || !onTitle()) return;
@@ -122,6 +138,12 @@ async function showCloudSave(config, button) {
     const remoteSlots = stored ? parseSaveText(stored.payload) ?? undefined : null;
     const same = local && local.digest === stored?.digest;
     if (!onTitle() || firebase.currentUser()?.uid !== user.uid) return;
+    if (quickBackup && local && (!stored || same)) {
+      if (!same) await sync.upload(user.uid, local, null);
+      paused = false;
+      toast(same ? "このセーブはバックアップ済みです" : "クラウドに保存しました", { kind: "good" });
+      return;
+    }
     const choice = await modal({
       title: "クラウド保存",
       body: el("div.cfg", [

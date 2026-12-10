@@ -110,3 +110,19 @@ test("the manual upload checks the confirmed data and rejects an oversized save"
   await assert.rejects(sync.upload("player", oversized, null), /cloud-save-too-large/);
   assert.equal(await remote.read("player"), null);
 });
+
+test("a first backup cannot replace a save created after the account was checked", async () => {
+  const remote = backend();
+  const phone = device(remote);
+  const laptop = device(remote);
+  const day1 = await snapshot(1);
+  const day2 = await snapshot(2);
+  phone.set(day1);
+  const { local, stored } = await phone.sync.inspect("player");
+  assert.equal(stored, null);
+
+  laptop.set(day2);
+  await laptop.sync.upload("player", day2, null);
+  await assert.rejects(phone.sync.upload("player", local, stored), /cloud-save-conflict/);
+  assert.deepEqual(await remote.read("player"), { ...day2, revision: 1 });
+});

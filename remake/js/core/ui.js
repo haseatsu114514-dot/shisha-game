@@ -35,6 +35,9 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
+  on("save-persisted", () => {
+    import("../scenes/cloud-save.js").then(m => m.recommendCloudSave()).catch(() => {});
+  });
   try {
     if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") {
       import("../scenes/cloud-save.js").then(m => m.resumeCloudSave()).catch(() => {});
