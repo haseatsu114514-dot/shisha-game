@@ -865,13 +865,18 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "下りてきた煙が、ボトルの水をくぐる",
+          "text": "煙は水をくぐる間に冷える。喉に当たる熱がやわらぐ",
           "diagram": "bubble"
         },
         {
           "speaker": "hajime",
           "face": "normal",
           "text": "あのゴボゴボ、ここで鳴ってたんですね"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "この仕組みは、米国心臓協会の声明にも出てる"
         },
         {
           "speaker": "sumi",
