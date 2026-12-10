@@ -60,8 +60,10 @@ export const hasScaledFrame = (id) => Object.hasOwn(FRAME_OVERRIDES, characterAr
 export function graphicIntro(id, style) {
   id = characterArtStem(id); // Graphic frames and filenames are indexed by the art, not the save ID.
   if (style === "classic" || !PORTRAITS.has(id)) return null;
+  // 縦用のみんとは髪先を補った絵。同じ URL を会話中に先読みしてからカットインで使う。
+  const portrait = style === "vertical" && id === "minto" ? "minto-vertical" : id;
   return {
-    portrait: `${ROOT}${id}.webp`,
+    portrait: `${ROOT}${portrait}.webp`,
     background: BACKGROUNDS.has(id) ? `${ROOT}bg_${id}.webp` : null,
     frame: { ...GRAPHIC_FRAME, ...FRAME_OVERRIDES[id] },
   };

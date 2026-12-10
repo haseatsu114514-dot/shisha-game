@@ -73,7 +73,7 @@ export function introSources(id, intro = introOf(id) || {}) {
   // 登場カットインの配置は現行原画用。会話の画風設定と独立して選ぶ。
   let p = portraitInfo(id, intro.face || "normal", "classic");
   let art = DB.manifest.introArt?.[id];
-  const graphic = art && p ? graphicIntro(id, verticalPortraits() ? "graphic" : config.introArtStyle) : null;
+  const graphic = art && p ? graphicIntro(id, verticalPortraits() ? "vertical" : config.introArtStyle) : null;
   if (graphic) {
     // 新しい絵柄: 人物は専用の一枚絵、配置は共通。背景は描き直した分だけ差し替える
     p = { ...p, src: graphic.portrait, face: "graphic" };
@@ -133,6 +133,7 @@ export async function playIntro(id, {
     await waitAssets(introAssetsReady(intro, { p, background }, names));
     const brief = isSkipping() || shown.has(id);
     const host = illustratedIntro(id, variant, intro, nameSource, p, art, background);
+    host.toggleAttribute("data-brief", brief);
     host.dataset.art = graphic ? "graphic" : "classic"; // ひより専用の明るい配色は旧絵柄（白い背景）だけ
     const motion = motionOf(intro);
     let revealed = false;
