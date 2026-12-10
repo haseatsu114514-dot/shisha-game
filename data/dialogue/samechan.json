@@ -1520,6 +1520,16 @@
           "speaker": "samechan",
           "face": "smile",
           "text": "うむ、お主の感想をもろうたからの。今度は、わしが泣いた回の話をするのじゃ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "じゃあ俺からも。白黒の探偵映画、『鍵と沈黙』はどうです？"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "その映画にサメは？ おらぬ？ ……なぜじゃ"
         }
       ],
       "branches": {
