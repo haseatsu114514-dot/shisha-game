@@ -95,7 +95,7 @@ const load = async relative => {
 const notices = [];
 const confirmations = [];
 const waterSounds = [];
-stub("js/core/audio.js", { SE: { pour: () => waterSounds.push(now) } });
+stub("js/core/audio.js", { SE: { pour: () => waterSounds.push("drain") }, startFaucet: () => { waterSounds.push("open"); return () => waterSounds.push("close"); } });
 stub("js/core/ui.js", { modal: async options => { confirmations.push(options); return false; }, toast: text => notices.push(text), retireScreen: () => {} });
 const model = await load("js/craft/water.js"), view = await load("js/craft/water-view.js");
 const state = await load("js/core/state.js"), tournament = await load("js/chapters/ch2-tournament-state.js");
@@ -201,9 +201,9 @@ await check("a blocked view keeps one animation frame while the wave settles (no
 await check("water sound follows hold and stops on release, cancel and bounds", async () => {
   const m = mounted({ quantity: .5 });
   down(m); assert.equal(waterSounds.length, 1);
-  tick(300); assert.equal(waterSounds.length, 2);
+  tick(300); assert.deepEqual(waterSounds, ["open"]);
   fire(window, "pointerup", { pointerId: 1 });
-  tick(1000); assert.equal(waterSounds.length, 2);
+  tick(1000); assert.deepEqual(waterSounds, ["open", "close"]);
   down(m, "drain"); assert.equal(waterSounds.length, 3);
   m.cancel(); await assert.rejects(m.result, { name: "AbortError" });
   tick(1000); assert.equal(waterSounds.length, 3);
@@ -211,7 +211,7 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
     const before = waterSounds.length;
     const boundary = mounted({ quantity });
     down(boundary, flow); tick(1000);
-    assert.equal(waterSounds.length - before, flow === "pour" ? 2 : 0);
+    assert.equal(waterSounds.length - before, flow === "pour" ? 1 : 0);
     near(boundary.spilled, flow === "pour" ? model.WATER.pour : 0);
     boundary.cancel(); await assert.rejects(boundary.result, { name: "AbortError" });
   }

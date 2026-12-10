@@ -1,5 +1,5 @@
 // 縦画面の作る場面: 水入れ（試作の water・VPL36・VPL46・VPL81・VPL92・VPL101・VPL111〜VPL113・VPL119）。
-// 上の絵＝流し台と蛇口の下で、口の開いたボトルを少し傾けて満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。2本の破線で軽い・普通・重いの境界を示す。
+// 上の絵＝流し台と蛇口の下で、口の開いたボトルをまっすぐ満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。2本の破線で軽い・普通・重いの境界を示す。
 // ボトルの右＝吸い感の目盛り（#4916）。破線の間を拡大した3段（下から軽い・普通・重い）を、水面と同じ白い破線が水量どおりに上下する。
 // 下＝同じ大きさの丸いボタンを1段に「こぼす」（左）・「注ぐ」（真ん中）・「決定」（右）。こぼす・注ぐは押している間だけ水が動く。
 // 本編の stepWater（craft/water-view.js の mountWater）の画面を読んで描く: 水量はメーター（data-test water-meter の aria-valuenow）を
@@ -17,9 +17,9 @@ import { speech } from "./tutorial.js";
 const ART = imgFileUrl("ui/vertical-craft/");
 // ボトルの絵（ui-bottle-open.webp 540×800。2026-12-09 オーナー指示で Blender 版から最初の金縁のボトルへ戻した）の中の形。
 // inner＝ガラスの内側（底 y=755 から受け口のすぐ下 y=209 まで）。
-// rest＝注ぐ時の傾き（蛇口の下に口が来る）、drain＝最大の傾き（度）。どちらも押していない間は 0（まっすぐ）に戻る。
+// drain＝こぼす時の最大の傾き（度）。注ぐ時はまっすぐ。
 // rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
-const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 340], mouth: [270, 32], rim: 50, rest: 20, drain: -48,
+const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 340], mouth: [270, 32], rim: 50, drain: -48,
   inner: "M185 209 L187 223 L186 237 L183 251 L179 265 L173 279 L166 293 L157 307 L146 321 L135 335 L123 349 L114 363 L105 377 L99 391 L93 405 L89 419 L86 433 L84 447 L83 461 L83 475 L83 489 L83 503 L83 517 L82 531 L81 545 L79 559 L77 573 L72 587 L66 601 L58 615 L45 629 L30 643 L20 657 L21 671 L19 685 L20 699 L24 713 L31 727 L44 741 L63 755 L477 755 L496 741 L508 727 L515 713 L519 699 L520 685 L518 671 L520 657 L509 643 L495 629 L482 615 L473 601 L467 587 L463 573 L460 559 L458 545 L457 531 L457 517 L457 503 L457 489 L457 475 L456 461 L455 447 L453 433 L450 419 L446 405 L441 391 L434 377 L426 363 L416 349 L405 335 L393 321 L383 307 L373 293 L366 279 L360 265 L356 251 L354 237 L353 223 L354 209Z" };
 // 水量（本編の 0〜1）→ 絵の中の水面の高さ。肩の上（水量 0.8）で受け口の下まで満ちる（試作と同じ見せ方）
 const waterY = (w) => BOTTLE.base - w * (BOTTLE.base - BOTTLE.top) * 1.2;
@@ -32,8 +32,15 @@ const BOTTLE_WALL = (() => {
   const at = (side, y) => { let i = 1; while (i < n - 1 && side[i][1] < y) i++; const [x0, y0] = side[i - 1], [x1, y1] = side[i]; return x0 + (x1 - x0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0))); };
   return (y) => [at(left, y), at(right, y)];
 })();
-// 蛇口の吐水口: 少し傾けたボトルの口の真上 60 の所（蛇口は流し台の絵に描いてあり、ここに来るよう CSS で置く）
-const FAUCET = (() => { const [mx, my] = tiltPoint(...BOTTLE.mouth, BOTTLE.rest); return { nx: mx, ny: my - 60 }; })();
+// 流し台の絵（1152×1010）の吐水口の中心は (573,168)。水流と絵を同じ座標に固定する。
+const FAUCET = { nx: BOTTLE.mouth[0], ny: -24 };
+const sinkScale = 2.226 * BOTTLE.w / 1152;
+const sinkStyle = {
+  "--sink-left": (FAUCET.nx - 573 * sinkScale) / BOTTLE.w * 100 + "%",
+  "--sink-top": (FAUCET.ny - 168 * sinkScale) / BOTTLE.h * 100 + "%",
+  "--sink-width": 1152 * sinkScale / BOTTLE.w * 100 + "%",
+  "--sink-bottom": (FAUCET.ny + (1010 - 168) * sinkScale) / BOTTLE.h * 100 + "%",
+};
 // ボタンの白い図形（試作の TOOL_SVG.pour・drain。ボタンいっぱいの 100×100）
 const BOTTLE_PATH = "M41 53C41 59 21 64 19 78C18 88 26 96 50 96C74 96 82 88 81 78C79 64 59 59 59 53";
 const BOTTLE_ICON = `<rect x="38" y="44" width="24" height="9" rx="2"/><path class="vtc-gl-glass" d="${BOTTLE_PATH}"/>`;
@@ -67,7 +74,7 @@ export const waterView = {
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
   tutorial: ({ text, lines, extras }) => {
     if (text === WATER_HELP) {
-      const targets = ["bottle", "band", "hold", "hold", "draw"];
+      const targets = ["bottle", "band", "hold", "hold", "suction"];
       return WATER_LESSON_LINES.map((say, i) => ({ target: targets[i], say }));
     }
     const steps = [...lines.map((say) => ({ say })), ...extras].map((line) => ({ ...line, target: aimOf(line.say) }));
@@ -79,7 +86,7 @@ export const waterView = {
     const bands = WATER_DRAW_BANDS.map(({ id: band, from, to }) =>
       `<rect class="vtc-w-band" data-band="${band}" x="0" y="${waterY(to)}" width="${w}" height="${waterY(from) - waterY(to)}"/>`
     ).join("");
-    const bottle = el("div.vtc-bottle", { html: `<img class="vtc-sink" src="${ART}ui-sink-faucet.webp" alt="" draggable="false">
+    const bottle = el("div.vtc-bottle", { style: sinkStyle, html: `<img class="vtc-sink" src="${ART}ui-sink-faucet.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
         <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe0"/><stop offset="0.2" stop-color="#9bb2ba"/><stop offset="1" stop-color="#5b7482"/></linearGradient>
         <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
@@ -128,7 +135,7 @@ export const waterView = {
 
     // ---- 水の揺れ（試作の stepWater と同じ動き。水量と注ぐ・こぼすは本編の画面から毎フレーム読む）
     const q = (c) => bottle.querySelector(c);
-    const S = { h: new Float32Array(28), v: new Float32Array(28), ang: BOTTLE.rest, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
+    const S = { h: new Float32Array(28), v: new Float32Array(28), ang: 0, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
       glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"), guide: q(".vtc-w-guide"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
@@ -204,9 +211,8 @@ export const waterView = {
       scale.querySelector(`.vtc-suction-name[data-band="${zone}"]`)?.animate?.(
         [{ transform: "scale(1.22)" }, { transform: "scale(1)" }], { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.3, 1.3)" });
     }
-    // 傾きの行き先（度）: 注ぐ間は蛇口の下に口が来る傾き、こぼす間は本編の排水の強さと同じ傾き、どちらも押していない間はまっすぐ（0）。
-    const targetAngle = (flow, tilt) => flow === "pour" ? BOTTLE.rest
-      : flow === "drain" ? -8 + (BOTTLE.drain + 8) * tilt : 0;
+    // 傾きの行き先（度）: こぼす間は本編の排水の強さと同じ傾き、どちらも押していない間はまっすぐ（0）。
+    const targetAngle = (flow, tilt) => flow === "drain" ? -8 + (BOTTLE.drain + 8) * tilt : 0;
     function step(dt, now, { level: wl, flow, tilt }) {
       const N = 28, margin = BOTTLE.w * .5, DX = (BOTTLE.w + 2 * margin) / (N - 1), still = !!motion?.matches;
       const pouring = flow === "pour", draining = flow === "drain";
@@ -221,6 +227,7 @@ export const waterView = {
       }
       const slopeDamp = settling ? SETTLE_SLOPE_DAMP : 1.5, waveDamp = settling ? SETTLE_WAVE_DAMP : 1.7;
       S.angV += ((target - S.ang) * 70 - S.angV * 15) * dt; S.ang += S.angV * dt;
+      if (pouring) { S.ang = 0; S.angV = 0; }
       const ang = S.ang;
       const yLocal = waterY(wl), [axisX, level] = tiltPoint(BOTTLE.cx, yLocal, ang);
       const [wallL, wallR] = BOTTLE_WALL(Math.max(BOTTLE.top, Math.min(BOTTLE.base, yLocal)));
@@ -312,7 +319,7 @@ export const waterView = {
     return {
       pic, ctrl,
       // 目安の線の段は、ボトルの帯と吸い感の目盛り（目盛りの外に出る札・初回の矢印も。隠れている間は抜かない）を一緒に抜く
-      spots: { bottle, band: [...bottle.querySelectorAll(".vtc-w-band"), scale, outTag, scale.querySelector(".vtc-suction-goal")], hold: [drain, pour], ok },
+      spots: { bottle, suction: scale, band: [...bottle.querySelectorAll(".vtc-w-band"), scale, outTag, scale.querySelector(".vtc-suction-goal")], hold: [drain, pour], ok },
       coach: bench => bench.querySelector(".water-coach")?.textContent || "黄色い点線の間で、下から軽い・普通・重いだ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {

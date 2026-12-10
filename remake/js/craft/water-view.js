@@ -4,7 +4,7 @@ import { drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { updateDrawGauge } from "./draw-gauge.js";
 import { judgeGuideButton } from "./judge-guide.js";
 import { state } from "../core/state.js";
-import { SE } from "../core/audio.js";
+import { SE, startFaucet } from "../core/audio.js";
 import { stepPanel, benchRoot, craftTest, setBenchWater, explainTutorialStep, refreshBench } from "./session.js";
 import { STEP_BRIEFS } from "./bench-ui.js";
 import { waterQuantity, changeWater, waterDrawFeel, waterDrainStrength, waterBand, evaluateWater, STEM_TIP, WATER, WATER_DRAW_BANDS, LIGHT_WATER_BAND, lightWaterReady } from "./water.js";
@@ -25,6 +25,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   let held = 0, spilled = 0;
   let elapsed = 0, clockStart = null;
   let raf = 0, done = false, wave = 0, velocity = 0, nextWaterSound = 0;
+  let closeFaucet = null;
   let resolve, reject;
   const result = new Promise((yes, no) => { resolve = yes; reject = no; });
   const listeners = [];
@@ -116,17 +117,17 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       const ready = lightWaterReady(q);
       const disabled = !ready || !!direction;
       if (confirm.disabled !== disabled) confirm.disabled = disabled;
-      const line = ready ? (direction ? "そこだ。指を離せ" : "軽めに入った。その水量で決めよう")
-        : q < LIGHT_WATER_BAND.from ? "お姉さんは軽めだ。矢印まで長押しで注げ"
-        : "水が多い。短くこぼして矢印まで戻せ";
+      const line = ready ? (direction ? "そこだ。指を離せ" : "軽めに入った。「決定」を押してくれ")
+        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。矢印の軽い帯で離せば決定だ"
+        : "少しこぼせ。「軽い」で離すと決定だ";
       if (coach && coach.textContent !== line) coach.textContent = line;
     }
     const flow = direction || "stopped";
     if (drawnFlow !== flow) { root.dataset.flow = flow; drawnFlow = flow; }
-    const tilt = direction === "drain" && q > 0 ? Math.round(waterDrainStrength(held) * 100) : direction === "pour" ? -100 : 0;
+    const tilt = direction === "drain" && q > 0 ? Math.round(waterDrainStrength(held) * 100) : 0;
     if (drawnTilt !== tilt) {
       root.dataset.tilt = String(tilt);
-      meter.style.setProperty("--water-tilt", `${tilt < 0 ? 20 : -.48 * tilt}deg`);
+      meter.style.setProperty("--water-tilt", `${-.48 * tilt}deg`);
       drawnTilt = tilt;
     }
   }
@@ -148,6 +149,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       velocity += direction === "pour" ? 12 : -9;
       if (coach && !lightLesson) coach.textContent = `吸い感は「${waterDrawFeel(q)}」だ。この水量で決めるか？`;
     }
+    closeFaucet?.(); closeFaucet = null;
     direction = null; input = null; last = null; held = 0;
     render();
     if (Math.abs(wave) >= 0.01 || Math.abs(velocity) >= 0.01) wake();
@@ -155,7 +157,8 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   function start(flow, token) {
     if (!available() || input) return;
     direction = flow; input = token; last = performance.now();
-    if (flow === "pour" || q > 0) { SE.pour(); nextWaterSound = last + 260; }
+    if (flow === "pour") closeFaucet = startFaucet();
+    else if (q > 0) { SE.pour(); nextWaterSound = last + 260; }
     velocity += flow === "pour" ? 15 : -12;
     render();
     wake();
@@ -238,7 +241,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (!root.isConnected || !isCurrent() || panel.closest('.done')) { cancel(); return; }
     if (!available()) stop();
     advance(now);
-    if ((direction === "pour" || direction === "drain" && q > 0) && now >= nextWaterSound) {
+    if (direction === "drain" && q > 0 && now >= nextWaterSound) {
       SE.pour(); nextWaterSound = now + 260;
     }
     const dt = Math.min(.05, Math.max(0, now - previous) / 1000); previous = now;

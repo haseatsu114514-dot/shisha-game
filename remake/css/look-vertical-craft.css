@@ -230,7 +230,7 @@
 .vtc-telop { position: relative; margin: 0 calc(1.2 * var(--u)) var(--coach-gap); }
 .vtc-coach { display: flex; align-items: flex-end; gap: var(--u); width: 100%; margin-bottom: calc(0.2 * var(--u)); padding-right: calc(4.2 * var(--u)); text-align: left; }
 .vtc-coach img { flex: none; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.4 * var(--u)) var(--u) #000a; }
-.vtc-say { padding: calc(0.75 * var(--u)) calc(1.3 * var(--u)) calc(0.85 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)) calc(1.9 * var(--u)) calc(1.9 * var(--u)) calc(0.5 * var(--u));
+.vtc-say { flex: 1; min-width: 0; padding: calc(0.75 * var(--u)) calc(1.3 * var(--u)) calc(0.85 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)) calc(1.9 * var(--u)) calc(1.9 * var(--u)) calc(0.5 * var(--u));
   font-size: calc(1.6 * var(--u)); line-height: 1.6; font-weight: 700; letter-spacing: 0.03em; color: #fff; background: linear-gradient(180deg, #1e1632cc, #0e0a18e6);
   -webkit-backdrop-filter: blur(calc(1.6 * var(--u))); backdrop-filter: blur(calc(1.6 * var(--u))); box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) #000a, inset 0 calc(0.1 * var(--u)) 0 #ffffff3d;
   transition: opacity 0.4s, transform 0.4s var(--ease-out); transform-origin: 0 100%; }
@@ -273,10 +273,10 @@
 .vtc-glass { transform-origin: 50% 42.5%; transform: rotate(0deg); filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1.8 * var(--u)) #000b); pointer-events: none; }
 .vtc-bottle-svg { overflow: visible; pointer-events: none; }
 /* 流し台と蛇口（1152×1010）。手前の縁から下をもう1枚ボトルの上に重ね、ボトルの足を流し台の中に隠す */
-.vtc-sink { position: absolute; z-index: 0; left: -41.33%; top: -24.9%; width: 222.6%; max-width: none; height: auto; pointer-events: none; filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #0009); }
+.vtc-sink { position: absolute; z-index: 0; left: var(--sink-left); top: var(--sink-top); width: var(--sink-width); max-width: none; height: auto; pointer-events: none; filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #0009); }
 .vtc-sink.front { z-index: 1; filter: none; -webkit-clip-path: inset(85.3% 0 0 0); clip-path: inset(85.3% 0 0 0); }
 /* 前板の下は流し台の下の戸棚（ステンレスの扉）で、いちばん下の段の上まで埋める */
-.vtc-cabinet { position: absolute; z-index: 1; left: -41.33%; width: 222.6%; top: calc(106.9% - 0.2 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
+.vtc-cabinet { position: absolute; z-index: 1; left: var(--sink-left); width: var(--sink-width); top: calc(var(--sink-bottom) - 0.2 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
   background: linear-gradient(180deg, #00000066 0, transparent calc(0.8 * var(--u))), repeating-linear-gradient(90deg, transparent 0 calc(25% - 0.1 * var(--u)), #0000004d calc(25% - 0.1 * var(--u)) 25%), linear-gradient(180deg, #8a6e5c, #5a463d 40%, #2c2027); }
 /* 水面の反射は白。目安に収まった状態は目安の帯と破線の色で示す。 */
 .vtc-w-body { opacity: 0.58; } .vtc-w-deep { fill: #293943; opacity: 0.18; }
@@ -561,7 +561,7 @@ body.reduce-shake .vtc-intro-flare { display: none; }
   text-shadow: 0 0 calc(0.4 * var(--u)) #000, 0 calc(0.2 * var(--u)) calc(1.2 * var(--u)) #000; animation: vtc-intro-kicker 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both; }
 .vtc-intro-word { display: flex; font-size: calc(6.6 * var(--u)); font-weight: 700; letter-spacing: 0.2em; padding-left: 0.2em; color: #fff3dc;
   text-shadow: 0 0 calc(1.4 * var(--u)) #e9c98a8c, 0 calc(0.3 * var(--u)) calc(1 * var(--u)) #000d; }
-.vtc-intro-word span { display: block; animation: vtc-intro-letter 0.32s cubic-bezier(0.16, 1, 0.3, 1) calc(0.42s + var(--i) * 0.045s) both; }
+.vtc-intro-word span { display: block; transform-origin: center bottom; animation: vtc-intro-letter 0.42s cubic-bezier(0.16, 1, 0.3, 1) calc(0.42s + var(--i) * 0.045s) both; }
 /* 火の粉: 上の金の線から、題の上の空きへ上がる */
 .vtc-intro-sparks { position: absolute; left: 50%; top: calc(-1 * var(--open)); width: var(--line); margin-left: calc(var(--line) / -2); height: 0; }
 .vtc-intro-sparks i { position: absolute; left: var(--x); top: 0; width: calc(var(--s) * 0.3 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #ffe2a8;
@@ -588,7 +588,11 @@ body.reduce-shake .vtc-intro-flare { display: none; }
   10% { opacity: 1; transform: scale(1.5); } 18% { transform: scale(1); } 27% { opacity: 1; transform: scale(1.1); animation-timing-function: ease-out; }
   31% { opacity: 1; transform: scale(2.2); } 38%, 100% { opacity: 0; transform: scale(0.4); } }
 @keyframes vtc-intro-kicker { from { opacity: 0; transform: translateY(calc(0.6 * var(--u))) scaleX(1.18); } }
-@keyframes vtc-intro-letter { from { opacity: 0; transform: translateY(0.42em); } }
+@keyframes vtc-intro-letter {
+  from { opacity: 0; transform: perspective(5em) translateY(.6em) rotateX(-68deg) scale(.85); }
+  68% { opacity: 1; transform: perspective(5em) translateY(-.06em) rotateX(8deg) scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes vtc-intro-push { 0%, 30% { scale: 1.07; animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); } 100% { scale: 1; } }
 @keyframes vtc-intro-leave { 0%, 72.9% { opacity: 1; transform: none; animation-timing-function: ease-in; } 100% { opacity: 0; transform: translateY(calc(-1.8 * var(--u))); } }
 @keyframes vtc-intro-spark { 0% { opacity: 0; transform: translate(0, 0); } 18% { opacity: 1; }
@@ -626,6 +630,10 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-t-start .vtc-ok-t { font-size: calc(var(--ok) * 0.16); letter-spacing: 0; margin-right: 0; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
+  .vtc .vtc-intro :is(.vtc-intro-smoke, .vtc-intro-rule, .vtc-intro-ember, .vtc-intro-sparks, .vtc-intro-flare) { display: none; }
+  .vtc .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s linear both !important; }
+  .vtc .vtc-intro :is(.vtc-intro-kicker, .vtc-intro-word span, .vtc-intro-shade) { animation: none; }
+  @keyframes vtc-intro-still { 0%, 80% { opacity: 1; } to { opacity: 0; } }
   .vtc *, .vtc *::before, .vtc *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 

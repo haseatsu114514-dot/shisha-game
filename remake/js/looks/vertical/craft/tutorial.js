@@ -18,6 +18,12 @@
 import { el } from "../../../core/util.js";
 import { paginateForBox } from "../../../vn/layout.js";
 
+/** 組版済みの行を表示する。長い台詞も最後まで残す。 */
+export function showSpeechLines(node, pages) {
+  const lines = pages.flatMap(page => page.split("\n"));
+  node.replaceChildren(...lines.flatMap((line, i) => i ? [el("br"), line] : [line]));
+}
+
 /** 「スミ「…」」の括弧を外す（本編の説明の本文は、スミさんの台詞として書いてある）。 */
 export const speech = (text) => String(text || "").trim().replace(/^スミ「([\s\S]*)」$/, "$1").trim();
 
@@ -110,8 +116,7 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
     let pages = paginateForBox(text, say);
     if (pages.length > 1) { say.classList.add("small"); pages = paginateForBox(text, say); }
     if (pages.length > 1 && !coach.dataset.room) { coach.dataset.room = "full"; fit(); return; }
-    if (pages.length > 1) { console.warn("[縦の作る場面] スミさんの説明が2行に収まらない:", text); return; }
-    say.replaceChildren(...pages[0].split("\n").flatMap((line, i) => (i ? [el("br"), line] : [line])));
+    showSpeechLines(say, pages);
   }
 
   /** 今の段の、明るく抜く要素（見えている物）。target の配列は見えている最初の物、どれも無ければ ctrl。 */
