@@ -11,6 +11,7 @@
 //   どの工程にも共通の、始まりの 3・2・1・GO!（core/ui.js の countdown）と工程の結果の札（craft/common.js の resultCard）もここで写す。
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
 //   live-stage.js が本編の要素を縦に配置する。
+import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
@@ -61,8 +62,8 @@ const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"]; // 本編の制作ラン�
 // 工程の結果の札（common.js の resultCard。パネルの中の .result-card）は作る場面の上に写す
 const FX_BLOCKERS = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
-// 導入「SHISHA MAKE START」を見せ終えた作業台（一台につき一度。小窓などで作る場面を離れて戻っても繰り返さない・#4841）
-const introducedBenches = new WeakSet();
+// 導入「SHISHA MAKE START」は制作の一台につき一度（#4841）。作業台を描き直しても繰り返さない。
+const introducedSessions = new WeakSet();
 // css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
 const INTRO_MS = 1400;
 // 導入の火の粉（上の金の線から上がる小さな光・#4914）。線の上の位置（%）・大きさ・遅れ（秒）・横の流れ（u）は毎回同じ
@@ -234,6 +235,11 @@ export function createCraftScene(frame) {
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
   const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  intro.addEventListener("animationstart", event => {
+    if (intro.hidden) return;
+    const firstLetter = event.animationName === "vtc-intro-letter" && event.target.matches(".vtc-intro-word > :first-child");
+    if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact({ brief: true });
+  });
   intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
     const summary = liveGuide()?.querySelector(":scope > summary");
@@ -442,8 +448,10 @@ export function createCraftScene(frame) {
 
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
-    if (!bench || panel?.dataset.lightBriefing === "true" || introducedBenches.has(bench)) return;
-    introducedBenches.add(bench);
+    if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
+    const cs = bench && sessionAtBench(bench);
+    if (!cs || panel?.dataset.lightBriefing === "true" || introducedSessions.has(cs)) return;
+    introducedSessions.add(cs);
     clearTimeout(introTimer);
     intro.hidden = true;
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
