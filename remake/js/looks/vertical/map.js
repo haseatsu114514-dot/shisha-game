@@ -14,7 +14,6 @@ import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.js";
-import { drawPlanner } from "./planner.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
@@ -203,15 +202,6 @@ export function createMapScene(frame) {
   } });
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
-  const planner = el("section.vt-planner", { hidden: true, role: "dialog", "aria-label": "スケジュール帳", dataset: { test: "vt-planner" } });
-  function closePlanner() {
-    planner.hidden = true;
-    renderSelection();
-    frame.root.querySelector('[data-id="planner"]')?.focus({ preventScroll: true });
-  }
-  planner.addEventListener("keydown", event => {
-    if (event.key === "Escape") { event.stopPropagation(); closePlanner(); }
-  });
   const tutorial = createMapTutorial(frame, { name, card });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
@@ -556,15 +546,10 @@ export function createMapScene(frame) {
 
   let hud = null;
   function renderChips() {
-    if (!planner.hidden) {
-      frame.setChips([{ id: "planner", icon: "book", label: "手帳", on: true, name: "スケジュール帳を閉じる" }]);
-      return;
-    }
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? menuChip(hud) : null,
-      { id: "planner", icon: "book", label: "手帳", name: "スケジュール帳を開く" },
       // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
       { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
@@ -579,10 +564,6 @@ export function createMapScene(frame) {
     const buttons = infoButtons();
     const single = goButton(buttons);
     renderActions(buttons.filter((button) => button !== single));
-    if (!planner.hidden) {
-      frame.setPad({ dirs: ["up", "down"], a: { text: "閉じる", label: "手帳を閉じる" } });
-      return;
-    }
     if (revealSpot) { frame.setPad(); return; }
     const choosing = actionsOpen() && !overview;
     const pin = current();
@@ -726,7 +707,7 @@ export function createMapScene(frame) {
       frame.picture.dataset.kind = "map";
       frame.picture.append(view);
       frame.telop.append(unlock, guide, actions, name, card);
-      frame.over.append(sheet, planner);
+      frame.over.append(sheet);
       frame.over.hidden = false;
       frame.setAccent(ACC);
       sheetSig = actionSig = "";
@@ -741,7 +722,6 @@ export function createMapScene(frame) {
       for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
       tutorial.hide();
       awardTutorial(frame).hide("map");
-      planner.hidden = true;
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");
       frame.root.classList.remove("vt-leaving");
@@ -749,11 +729,6 @@ export function createMapScene(frame) {
     sync,
     relayout() { camera(false); tutorial.relayout(); awardTutorial(frame).relayout(); },
     dir(dir) {
-      if (!planner.hidden) {
-        const days = planner.querySelector(".vt-planner-days");
-        if (dir === "up" || dir === "down") days.scrollBy(0, (dir === "up" ? -1 : 1) * days.clientHeight * 0.75);
-        return;
-      }
       if (revealSpot) return;
       if (listOpen) {
         const at = ordered.findIndex((pin) => pin.id === sel);
@@ -782,7 +757,6 @@ export function createMapScene(frame) {
       }
     },
     a() {
-      if (!planner.hidden) { closePlanner(); return; }
       if (revealSpot) return;
       if (listOpen) { listOpen = false; renderSelection(); return; }
       if (overview) { overview = false; cam = null; renderSelection(); camera(true); return; }
@@ -795,14 +769,7 @@ export function createMapScene(frame) {
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
       else if (id === "save") { listOpen = false; renderSelection(); void openMapSave(); }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
-      else if (id === "planner") {
-        if (!planner.hidden) { closePlanner(); return; }
-        listOpen = false;
-        drawPlanner(planner, state, liveMap()?.plannerContext?.() || {}, closePlanner);
-        planner.hidden = false;
-        renderSelection();
-        planner.querySelector("button").focus({ preventScroll: true });
-      }
+
     },
     tap() {},
   };

@@ -531,7 +531,7 @@ export async function openConfig(opts = {}) {
       row("一度見た演出を短く", shortSeen),
       ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "画面いっぱいに広げる" }), fullscreen])] : []),
     ]),
-    options: [{ label: "閉じる", value: true, primary: true, test: "cfg-close" }],
+    options: [{ label: opts.closeLabel || "閉じる", value: true, primary: true, test: "cfg-close" }],
     className: "cfg-modal",
     confirmSe: "uiDecide",
   });

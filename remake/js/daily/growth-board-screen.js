@@ -121,7 +121,7 @@ export function loadBoardArt() {
   }))).then((ok) => ok.every(Boolean)).catch(() => false);
   return artReady;
 }
-export const PLACE_JA = { kannon: "観音堂", tokyo_shrine: "池の弁天堂", dubai_mosque: "モスクの回廊", dubai_waterside: "モスクの見える水辺", inn_window: "宿の窓辺" };
+export const PLACE_JA = { menu: "業務ノート", kannon: "観音堂", tokyo_shrine: "池の弁天堂", dubai_mosque: "モスクの回廊", dubai_waterside: "モスクの見える水辺", inn_window: "宿の窓辺" };
 
 let current = null;
 
@@ -133,7 +133,7 @@ let current = null;
 export const boardControl = () => current?.control || null;
 
 /** 盤を開き、閉じるまで待つ。onExit は確定内容と同じ保存境界で呼ぶ。戻り値=確定したマス。 */
-export function openBoard({ place = null, onExit = null } = {}) {
+export function openBoard({ place = null, board: initialBoard = null, onExit = null } = {}) {
   if (current) return current.done;
   if (!Object.hasOwn(PLACE_JA, place)) place = null;
   // 閉じたら焦点を返す所（MENU のボタンなど。#1801 U4）
@@ -141,7 +141,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
   const owner = state, original = ensureGrowth();
   // はじめて灯せる時は、最初の火種を渡して案内する（growth-board-tutorial.js・台帳 SBD）
   const hadStarter = !!owner?.flags?.[STARTER_FLAG];
-  const starterGiven = place ? grantStarterHidane(owner, original) : 0;
+  const starterGiven = place && place !== "menu" ? grantStarterHidane(owner, original) : 0;
   // 説明中の再読み込みでも、受け取った火種は一度だけ。仮置きは従来どおり決定まで保存しない。
   if (place && !hadStarter && owner.flags[STARTER_FLAG]) save();
   let stopTutorial = () => {};
@@ -149,7 +149,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
   let dismissConfirm = null;
   let offOwner = () => {};
   let pending = [];
-  let board = boardOfTarget() || BOARD_KEYS[0];
+  let board = BOARD_KEYS.includes(initialBoard) ? initialBoard : boardOfTarget() || BOARD_KEYS[0];
   let selected = null;
   // 自分で押して選んだマス（SBD133）。同じマスをもう一度押すと灯す。自動で選ばれたマスは一度押して中身を見てから
   let armed = null;
@@ -310,7 +310,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
       (() => {
         const full = rebuilding ? "組み直し中（確定まで保存内容は変わらない）"
           : canRespec(original, owner) ? "組み直しは最初の自由行動または日付変更まで"
-          : canLight ? `${PLACE_JA[place] || "静かな場所"}で内省している（時間は進まない）` : "見るだけ。観音堂などで内省すると灯せる。";
+          : place === "menu" ? "業務ノートから心得の盤を開いている（時間は進まない）" : canLight ? `${PLACE_JA[place] || "静かな場所"}で内省している（時間は進まない）` : "見るだけ。観音堂などで内省すると灯せる。";
         const short = rebuilding ? "組み直し中" : canRespec(original, owner) ? "組み直せる" : canLight ? "灯せる" : "見るだけ";
         return el("p.gb-place", { dataset: { test: "board-place" }, title: full }, [
           el("span.gb-place-chip", { "aria-hidden": "true", text: short }), el("span.gb-sr", { text: full })]);

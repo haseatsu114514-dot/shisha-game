@@ -15,7 +15,7 @@ import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "
 import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
-import { growthEnabled, gaugeAt, hidaneTotal } from "../core/growth.js";
+import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
@@ -25,6 +25,7 @@ import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from 
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
 import { unclaimedAwardCount } from "../core/awards.js";
+import { chapterPlanner } from "./planner.js";
 import { ownedRamune } from "../core/ramune.js";
 import { ramuneRow } from "./stamina-guide.js";
 
@@ -34,7 +35,7 @@ import { ramuneRow } from "./stamina-guide.js";
 export const MENU_AWARDS = Object.freeze({ id: "awards", icon: "🏆", label: "アワード" });
 
 export const MENU_TABS = Object.freeze([
-  { id: "status", icon: "👤", label: "ステータス" },
+  { id: "status", icon: "👤", label: "今日" },
   { id: "people", icon: "💬", label: "人間関係" },
   { id: "items", icon: "🎒", label: "持ち物" },
 ]);
@@ -88,6 +89,11 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
       const action = await showMenu(seen.tab, { saveOk: !!canSave(), saveRule, seen });
       if (!action || !stillCurrent()) return null;
       // アワードの一覧は MENU の中の一画面: 閉じたら、開く前に見ていたタブの MENU へ戻る
+      if (action === "growth-board" || BOARD_KEYS.includes(action)) {
+        if (canSave() && menuBoardAvailable()) await openGrowthBoard({ place: "menu", board: BOARD_KEYS.includes(action) ? action : null });
+        if (!stillCurrent()) return action;
+        continue;
+      }
       if (action === "awards") {
         await (await import("../scenes/gallery.js")).openAwards();
         if (!stillCurrent()) return action;
@@ -111,7 +117,7 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
       }
       // 設定も MENU の中の一画面: 閉じたら元のタブへ戻る
       if (action === "config") {
-        await (await import("../scenes/title.js")).openConfig();
+        await (await import("../scenes/title.js")).openConfig({ closeLabel: "戻る" });
         if (!stillCurrent()) return action;
         continue;
       }
@@ -155,7 +161,19 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
       resolve(value);
     };
-    const choose = (value) => { SE.uiDecide?.(); finish(value); };
+    const rememberPosition = () => ({
+      panel: panel.scrollTop,
+      portrait: document.querySelector('.vt-sheet-pane[data-kind="menu"] .rs-body')?.scrollTop || 0,
+    });
+    const restorePosition = (position) => {
+      panel.scrollTop = position?.panel || 0;
+      panel.dataset.portraitScroll = String(position?.portrait || 0);
+    };
+    const choose = (value) => {
+      seen.position = rememberPosition();
+      SE.uiDecide?.();
+      finish(value);
+    };
     const close = () => { SE.cancel(); finish(null); };
 
     const show = (id, { focus = false } = {}) => {
@@ -176,7 +194,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
           if (changed && state === owner && root.isConnected && active === id) panel.replaceChildren(...render(id).filter(Boolean));
         });
       }
-      panel.scrollTop = 0;
+      restorePosition();
       if (focus) tabs.get(id)?.focus({ preventScroll: true });
     };
 
@@ -184,21 +202,21 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const openRecipe = (id) => {
       const recipe = DB.recipes.find((r) => r.id === id && state.recipes?.[r.id]);
       if (!recipe) return;
-      const scrollTop = panel.scrollTop;
+      const position = rememberPosition();
       const back = el("button.dm-btn", { type: "button", text: "レシピ帳へ戻る", dataset: { test: "recipe-back" }, onclick: () => {
         SE.cancel();
         show("items");
         panel.querySelector(`[data-recipe="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
-        panel.scrollTop = scrollTop;
+        restorePosition(position);
       } });
       panel.replaceChildren(el("div.dm-recipe", [recipeDetails(recipe), back]));
-      panel.scrollTop = 0;
+      restorePosition();
       back.focus({ preventScroll: true });
     };
 
     const render = (id) => id === "people" ? peopleTab(choose)
-      : id === "items" ? itemsTab(openRecipe)
-      : statusTab();
+      : id === "items" ? itemsTab(openRecipe, seen)
+      : statusTab(choose, saveOk);
 
     const tablist = el("div.dm-tabs", { role: "tablist", "aria-label": "メニューのタブ", "aria-orientation": "vertical" },
       MENU_TABS.map((t, i) => {
@@ -256,7 +274,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       el("div.dm-backdrop", { "aria-hidden": "true" }),
       el("section.dm-sheet", [
         el("nav.dm-side", [
-          el("h2.dm-title", [el("span", { text: "MENU" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
+          el("h2.dm-title", [el("span", { text: "業務ノート" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
           tablist,
           awardsButton,
           // 設定（#4871）。見た目はアワードの札にそろえる
@@ -267,7 +285,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         ]),
         el("header.dm-head", [
           summary(),
-          el("button.dm-close", { type: "button", text: "閉じる", dataset: { test: "menu-close" }, onclick: close }),
+          el("button.dm-close", { type: "button", text: "ゲームへ戻る", dataset: { test: "menu-close" }, onclick: close }),
         ]),
         panel,
       ]),
@@ -286,6 +304,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     }
     window.addEventListener("keydown", onKey, true);
     show(initial, { focus: true });
+    restorePosition(seen.position);
   });
 }
 
@@ -323,7 +342,38 @@ function summary() {
 
 // ---------------------------------------------------------------- ステータス
 
-function statusTab() {
+function menuBoardAvailable() {
+  return growthEnabled() && state.phase === "daily" &&
+    (state.chapter > 1 || state.flags?._kannon_growth_intro_done);
+}
+
+function agenda() {
+  const paper = el("details.dm-agenda", [
+    el("summary.dm-btn", { text: "手帳を開く", "aria-expanded": "false", dataset: { test: "menu-agenda" } }),
+  ]);
+  paper.addEventListener("toggle", () => {
+    const toggle = paper.querySelector("summary");
+    toggle.textContent = paper.open ? "手帳を閉じる" : "手帳を開く";
+    toggle.setAttribute("aria-expanded", String(paper.open));
+    if (!paper.open || paper.children.length > 1) return;
+    const plan = chapterPlanner(state, { nameOf: id => displayName(id, state) });
+    const rows = [];
+    for (const day of plan.days) {
+      for (const [slot, entries] of day.slots.entries()) {
+        if (day.today && slot < state.slot) continue;
+        for (const entry of entries.filter(entry => entry.kind === "booked")) {
+          rows.push(el("li", { text: `DAY ${day.number}・${slot ? "夜" : "昼"}　${entry.label}` }));
+        }
+      }
+      if (day.goal && state.chapter === 1 && state.flags?._c_station_registered)
+        rows.push(el("li", { text: `DAY ${day.number}　${plan.goal}` }));
+    }
+    paper.append(rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません。" }));
+  });
+  return paper;
+}
+
+function statusTab(choose, saveOk) {
   // 行をタップした時だけ、何に効くかをここに出す（タップの案内は「?」へ）
   const note = el("p.dm-note", { hidden: true });
   const select = (row, text) => {
@@ -333,16 +383,22 @@ function statusTab() {
     note.hidden = false;
   };
   return [
-    ...tabHeading("ステータス", growthEnabled()
+    el("div.dm-heading", [el("h3", { text: "今日の用事" })]),
+    el("div.dm-quick", [
+      agenda(),
+      menuBoardAvailable() && saveOk ? el("button.dm-btn", { type: "button", text: `心得の盤を灯す（火種 ${hidaneTotal(state.growth)}）`,
+        dataset: { test: "menu-open-board" }, onclick: () => choose("growth-board") }) : null,
+    ]),
+    ...tabHeading("成長の記録", growthEnabled()
       ? ["経験値がたまると、その場でレベルアップする。", "レベルが上がると火種が届く。灯すと才能・感覚・理論の盤が広がる。", "項目をタップすると、何に効くかが分かる。"]
       : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
-    ...(growthEnabled() ? growthCards(select) : [statRows(select)]),
+    ...(growthEnabled() ? growthCards(select, saveOk && menuBoardAvailable() ? choose : null) : [statRows(select)]),
     note,
   ];
 }
 
 /** 心得の盤を使う時（SPEC 6.1）: Lv と EXP、火種、才能・感覚・理論の横ゲージ。三角・五角形のグラフは出さない（DUI03・04） */
-function growthCards(select) {
+function growthCards(select, openBoard) {
   const g = state.growth && typeof state.growth === "object" ? state.growth : null; // 見るだけ。無ければ作らない
   const gauge = g ? gaugeAt(g.level, g.settledXp, g.xp) : gaugeAt(1, 0, 0);
   const hidane = hidaneTotal(g);
@@ -364,7 +420,7 @@ function growthCards(select) {
         const count = statCount(k, lit), total = statTotal(k) || 1;
         const sums = perkTotals(k, lit).filter((p) => p.sum);
         const row = el(`button.dm-row.dm-board-row.b-${k}`, { type: "button", dataset: { test: `menu-board-${k}` },
-          onclick: () => select(row, `【${BOARD_JA[k]}】${BOARD_WHERE[k]}`) }, [
+          onclick: () => openBoard ? openBoard(k) : select(row, `【${BOARD_JA[k]}】${BOARD_WHERE[k]}`) }, [
           el("span.dm-board-head", { text: BOARD_HEAD[k], "aria-hidden": "true" }),
           el("span.dm-strong.dm-board-name", { text: BOARD_JA[k] }),
           el("span.dm-board-bar", [
@@ -458,7 +514,7 @@ function peopleTab(choose) {
       rows.length ? rows : [el("p.dm-empty", { text: "まだ誰とも親しくなっていない。" })]),
     // 図鑑（#4871 オーナー決定: 常連図鑑は人間関係の中へ。図鑑と収集記録はそのまま）。開いて閉じると、このタブへ戻る
     el("section.dm-card.dm-books", { dataset: { test: "menu-books" } }, [
-      el("div.dm-card-head", [el("span.dm-strong", { text: "図鑑" })]),
+      el("div.dm-card-head", [el("span.dm-strong", { text: "図鑑・記録" })]),
       el("div.dm-system", [
         el("button.dm-btn.dm-sys", { type: "button", text: "常連図鑑", dataset: { test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }),
         // 裏口の猫に会ってから表示する。図鑑を開いても、てつこの来訪には数えない。
@@ -483,7 +539,7 @@ function flavorRow(f) {
 }
 
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
-function itemsTab(openRecipe) {
+function itemsTab(openRecipe, seen) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
   const known = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
@@ -497,6 +553,19 @@ function itemsTab(openRecipe) {
   const ramune = ownedRamune(state);
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
+  const group = (id, title, cards) => {
+    if (!cards.some(Boolean)) return null;
+    const section = el("details.dm-item-group", { open: seen[id] ?? id === "shisha" }, [
+      el("summary.dm-btn", { text: title, dataset: { test: `menu-group-${id}` } }), ...cards,
+    ]);
+    const summary = section.querySelector("summary");
+    summary.setAttribute("aria-expanded", String(section.open));
+    section.addEventListener("toggle", () => {
+      seen[id] = section.open;
+      summary.setAttribute("aria-expanded", String(section.open));
+    });
+    return section;
+  };
   return [
     ...tabHeading("持ち物", [
       "フレーバーは1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。",
@@ -505,25 +574,29 @@ function itemsTab(openRecipe) {
       "チェキ・プリはギャラリーで見られる。",
       recipes.length ? "レシピ帳は名前をタップすると、材料・黄金比・発見日を確認できる。" : null,
     ], "items"),
-    el("div.dm-grid.dm-items", [
-      card("フレーバー", [
-        el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
-        emptyFlavors.length ? el("div.dm-card-head.dm-flavors-empty-head", [el("span.dm-strong", { text: "在庫なし（熟練度の記録）" })]) : null,
-        emptyFlavors.length ? el("div.dm-flavors.dm-flavors-empty", { dataset: { test: "menu-flavors-empty" } }, emptyFlavors.map(flavorRow)) : null,
-      ], "menu-flavors"),
-      el("div.dm-col", [
-        ramune.length ? card("回復アイテム", [
-          el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id]))),
-        ], "menu-ramune") : null,
+    el("div.dm-col.dm-items", [
+      group("shisha", "シーシャ用品", [
+        card("フレーバー", [
+          el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
+          emptyFlavors.length ? el("details", [el("summary.dm-btn", { text: "在庫なしの熟練度" }),
+            el("div.dm-flavors.dm-flavors-empty", { dataset: { test: "menu-flavors-empty" } }, emptyFlavors.map(flavorRow))]) : null,
+        ], "menu-flavors"),
         card("機材", [
           // 使用中は色だけでなく文字でも示す（#4871）
           el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { dataset: { test: `menu-equip-${e.id}` } },
             [coalChipText(e), inUse.has(e.id) ? el("small.dm-in-use", { text: "使用中" }) : null])) : [el("span.dm-empty", { text: "まだ持っていない" })]),
           gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
         ], "menu-equipment"),
+      ]),
+      group("tools", "回復・遊びの道具", [
+        ramune.length ? card("回復アイテム", [
+          el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id]))),
+        ], "menu-ramune") : null,
         gear.length ? card("遊びの道具", [
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,
+      ]),
+      group("recipes", "レシピ", [
         recipes.length ? card("レシピ帳", [
           el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
             type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },

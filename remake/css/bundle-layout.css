@@ -24,10 +24,9 @@
   padding: 36px 52px 40px 39px;
   display: grid; grid-template-columns: 194px minmax(0, 1fr); grid-template-rows: minmax(58px, auto) minmax(0, 1fr);
   grid-template-areas: "side head" "side panel"; column-gap: 24px; row-gap: 12px;
-  /* 絵が読めない時も同じ色の紙と帯で開く（DUI12 と同じ考え方） */
-  background: url("../img/ui/paper/menu-bg.webp") 0 0 / 100% 100% no-repeat,
-    linear-gradient(90deg, transparent 38px, var(--dm-band) 38px 233px, transparent 233px), var(--dm-paper);
-  border-radius: 4px; box-shadow: 0 0 0 1px #ded3dc, 0 16px 54px #110a2254;
+  border-inline-start: 8px solid #9c8ba8;
+  background: repeating-linear-gradient(transparent 0 29px, #81738d18 29px 30px), #faf7ef;
+  border-radius: 3px; box-shadow: 0 6px 20px #29232e28;
   animation: dm-in .18s ease-out both;
 }
 @keyframes dm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -62,7 +61,7 @@
 .dmenu .dm-flavors-empty-head { margin-top: 10px; }
 .dmenu .dm-tab.on {
   color: #fff; border-color: var(--dm-lav);
-  background: url("../img/ui/paper/lavender.webp") center / 256px repeat, var(--dm-lav); box-shadow: inset 0 0 0 1px #c3a9d566;
+  background: var(--dm-lav);
 }
 .dmenu :is(.dm-tab, .dm-close, .dm-help, .dm-btn, .dm-row, .dm-person, .dm-chip.recipe, .dm-keepsake):focus-visible { outline: 3px solid var(--dm-amber); outline-offset: 2px; }
 
@@ -302,6 +301,19 @@
 /* 幅320pxでも「ステータス」が隣のタブに付かない大きさ（13〜15px） */
 /* 「表示」の切替（ヒンジの小さな札）は MENU を閉じれば使える。開いている間は中身に重ねない */
 /* 縦持ち: 能力名と段位を1行目、丸を2行目、効き目の下に「次の段まで」を文字とゲージの1行で。1行 約130px → 約110px */
+
+.dmenu .dm-side { border-right: 1px solid var(--dm-line); overflow-y: auto; }
+.dmenu .dm-side .dm-tab { height: auto; min-height: var(--dm-tap); padding-block: 8px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+.dmenu .dm-side .dm-awards { border-top: 1px solid var(--dm-line); }
+.dmenu .dm-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); align-items: start; gap: 12px; margin-bottom: 18px; }
+.dmenu .dm-agenda > summary { cursor: pointer; display: list-item; }
+.dmenu .dm-quick .dm-btn { width: 100%; text-align: left; }
+.dmenu .dm-agenda .dm-empty, .dmenu .dm-appointments { padding: 8px 16px; margin: 0; }
+.dmenu .dm-appointments { list-style: none; }
+.dmenu .dm-appointments li { padding-block: 4px; border-bottom: 1px solid var(--dm-line); }
+
+.dmenu .dm-item-group > summary { display: list-item; cursor: pointer; text-align: left; }
+.dmenu .dm-item-group > .dm-card { margin-top: 8px; }
 
 /* ===== css/phone-density.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */

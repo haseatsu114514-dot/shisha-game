@@ -860,11 +860,6 @@ function inviteState(item, opts = {}) {
   return "open";
 }
 
-export function plannerInvitations(opts) {
-  return (state.inbox || []).filter(item => !item.done && !item.result && item.msg?.type === "invitation" && inviteState(item, opts) === "open")
-    .map(item => ({ day: item.day, slot: replySlot(item.msg), sender: item.msg.sender }));
-}
-
 /** 通常の店訪問と場所が一致する、有効で返事待ちの誘いのみ対象。 */
 export function venueInviteNeedingReply(spotId, opts = {}) {
   if (!spotId) return null;

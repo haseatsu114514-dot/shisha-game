@@ -800,12 +800,12 @@ export async function reflectAtSpot(spotId, options) {
  * 盤の画面を開き、閉じるまで待つ。大会の当日は開かない。
  * 内省の場所から開いた時だけ灯せる。
  */
-export async function openGrowthBoard({ place = null, onExit = null } = {}) {
+export async function openGrowthBoard({ place = null, board = null, onExit = null } = {}) {
   if (!growthEnabled() || !state || state.phase === "tournament") return null;
   const owner = state;
   const { openBoard } = await import("../daily/growth-board-screen.js");
   if (state !== owner || !growthEnabled()) return null;
-  return openBoard({ place, onExit });
+  return openBoard({ place, board, onExit });
 }
 
 // ---------------------------------------------------------------- ゲージ（6.1a）

@@ -712,7 +712,7 @@ await suite("look_vertical", async (check) => {
 
       const targets = [
         [".vt-dpad"], [".vt-name.place", ".vt-dest"], [".vt-a"],
-        [".vt-chip[data-id=planner]", ".vt-chip[data-id=wide]"],
+        [".vt-chip[data-id=menu]", ".vt-chip[data-id=wide]"],
       ];
       for (let index = 0; index < (skip ? 2 : targets.length); index++) {
         await page.waitForFunction(({ selectors, index }) => {
@@ -1247,23 +1247,24 @@ await suite("look_vertical", async (check) => {
         type: "invitation", time_slot: "night", accept_event: "outing_tsumugi_1" } });
       void runDaily({ nightEvents: NIGHT_EVENTS });
     });
-    const book = page.locator(t("vt-planner"));
-    const chip = page.locator(t("vt-chip-planner"));
-    await chip.tap();
-    assert.equal(await book.locator(".vt-planner-row").count(), 7);
-    const today = book.locator('[data-day="8"] [data-slot="1"]');
-    assert.match(await today.innerText(), /LIME・返事待ち/);
-    assert.match(await book.locator('[data-day="9"] [data-slot="1"]').innerText(), /行動後[\s\S]*出場者説明会/);
-    assert.equal(await book.locator('[data-day="14"] .vt-planner-final b').innerText(), "SMOKE CROWN CUP");
-    await book.getByRole("button", { name: "閉じる" }).tap();
+    const book = page.locator(".vt-sheet-host .s-dm-agenda");
+    const open = async () => {
+      await page.locator(t("vt-chip-menu")).tap();
+      await page.locator(t("sheet-menu-agenda")).tap();
+      await book.locator('[aria-expanded="true"]').waitFor();
+    };
+    await open();
+    assert.match(await book.innerText(), /決まっている予定はありません/);
+    assert.doesNotMatch(await book.innerText(), /出場者説明会|SMOKE CROWN CUP|つむぎ/);
+    await page.locator(t("vt-a")).tap();
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
       const item = state.inbox.find(item => item.id === "planner-invite");
       item.done = true; item.result = "accepted";
       state.pendingInvite = { day: 8, slot: 1, sender: "tsumugi", event: item.msg.accept_event, afterClose: true };
     });
-    await chip.tap();
-    assert.match(await today.innerText(), /LIME・約束[\s\S]*つむぎと閉店後に会う/);
+    await open();
+    assert.match(await book.innerText(), /つむぎと閉店後に会う/);
     assert.equal(await book.getByText("LIME・返事待ち").count(), 0);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chapter-planner.png` });
     await page.locator(t("vt-a")).tap();
@@ -1811,7 +1812,12 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => document.querySelector('[data-test="vt-chip-tab-people"]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 }).catch(() => {});
     assert.equal(await page.locator(t("vt-chip-tab-people")).getAttribute("aria-pressed"), "true", "the MENU tab chip follows the selected tab");
     await assertFits(page, "menu");
-    await assertPadHome(page, "menu sheet", home);
+    const notebook = await page.locator(".vt-sheet-host").boundingBox();
+    const indexTab = await page.locator(t("vt-chip-tab-people")).boundingBox();
+    const configTab = await page.locator(t("vt-chip-tab-config")).boundingBox();
+    assert(indexTab.y + indexTab.height <= notebook.y + 1 && notebook.y + notebook.height <= configTab.y,
+      "業務ノートの索引と設定は本文に重ならない");
+    assert.equal(await page.locator(t("vt-a")).getAttribute("aria-label"), "ゲームへ戻る");
     // 常連図鑑（#4982）: MENU のチップから開き、縦の舞台でも崩れず、閉じると MENU へ戻る
     // 図鑑は人間関係タブの中（#4871）。いまは人間関係タブを開いている
     await page.locator(t("sheet-menu-floor-guest-book")).tap();

@@ -160,6 +160,7 @@ await suite("daily-menu", async (check) => {
     await page.keyboard.press("3");
     assert.equal(await page.locator(".dmenu .dm-flavor").count(), 3);
     assert.match(await page.locator(t("menu-flavor-mint")).innerText(), /44g[\s\S]*Lv\.3/);
+    await page.locator(t("menu-group-recipes")).click();
     await page.locator(t("recipe-sumi_basic")).click();
     await page.locator(t("recipe-detail")).waitFor();
     await page.screenshot({ path: path.join(out, "daily-menu-pc-recipe.png") });
@@ -272,7 +273,7 @@ await suite("daily-menu", async (check) => {
     assert(await page.locator(t("menu-help-text-status")).isHidden());
     await assertConditionHelp(page, "landscape", (n) => n.tap());
     await visitTabs(page, "landscape", (sel) => page.locator(sel).tap());
-    await page.getByRole("button", { name: "閉じる", exact: true }).tap();
+    await page.getByRole("button", { name: "ゲームへ戻る", exact: true }).tap();
     await page.locator(".dmenu").waitFor({ state: "detached" });
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 
