@@ -161,24 +161,27 @@ await suite("look-vertical-motion", async (check) => {
     });
     const fx = await page.locator(".mo-garagara canvas.kj-fx").boundingBox();
     assert(Math.abs(fx.y - viewport.y) < 2 && Math.abs(fx.height - viewport.height) < 2, "紙吹雪の描画面が縦の上下端まで届く");
-    // 以前の720pxの上端より上にも後光の画素が描かれている。
+    // 以前の横長の枠からはみ出す、上と下の両方に後光の画素が描かれている。
     await page.waitForFunction(() => {
       const c = document.querySelector("canvas.kj-light"), ctx = c?.getContext("2d");
       if (!ctx) return false;
-      const row = ctx.getImageData(0, Math.round(c.height * .12), c.width, 1).data;
-      return row.some((v, i) => i % 4 === 3 && v > 4);
+      return [.12, .90].every(y => {
+        const row = ctx.getImageData(0, Math.round(c.height * y), c.width, 1).data;
+        return row.some((v, i) => i % 4 === 3 && v > 4);
+      });
     });
     await page.locator('[data-test="kuji-skip"]').click();
     await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
     await page.locator(".kuji-close").click();
     await page.evaluate(() => window.__kuji);
-    // 短い縦画面では、回転前の予告そのものを飛ばしても同じ賞を一度だけ受け取れる。
-    await page.setViewportSize({ width: 360, height: 640 });
+    // 予告中に縦画面が短くなっても、四辺に追従し、予告から直接同じ賞へ進める。
     await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-LAST"); });
     await page.locator(".kj-opening").waitFor();
-    const short = await page.locator(".kj-opening").boundingBox();
-    assert(Math.abs(short.x) < 2 && Math.abs(short.y) < 2 && Math.abs(short.width - 360) < 2
-      && Math.abs(short.height - 640) < 2, "短い画面でも予告が四辺に届く");
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.waitForFunction(() => {
+      const box = document.querySelector(".kj-opening")?.getBoundingClientRect();
+      return box && Math.abs(box.x) < 2 && Math.abs(box.y) < 2 && Math.abs(box.width - 360) < 2 && Math.abs(box.height - 640) < 2;
+    });
     await page.locator('[data-test="kuji-skip"]').tap();
     await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
     assert.equal(await page.locator(".mo-garagara, .kj-opening").count(), 0, "予告を飛ばすと抽選器は残らない");

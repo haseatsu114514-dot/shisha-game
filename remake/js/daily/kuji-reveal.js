@@ -41,6 +41,7 @@ function openOverlay(ov) {
     return () => { layers.modal.classList.remove("show"); layers.modal.replaceChildren(); };
   }
   ov.classList.add("vt-kj");
+  ov.dataset.fitHeight = "live";
   const mounted = mountMotion(ov, { portrait: true });
   return () => mounted.remove();
 }

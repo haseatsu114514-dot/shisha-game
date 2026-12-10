@@ -619,11 +619,11 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 }
 .vt-kj-stage .kj-toplight { background: radial-gradient(ellipse 74% 65% at 50% 0%, rgba(255, 234, 196, 0.3), transparent 80%); }
 .vt-kj-stage .kj-pillar { height: var(--kj-view-h); margin-top: calc(-1 * var(--kj-view-h)); }
-/* カウンターの前板を画面の下まで（絵の下の端から続ける） */
+/* カウンターの前板を下端までつなぐ。絵と木目を重ねて、強い後光でも継ぎ目に横線を作らない。 */
 .vt-kj-stage .kj-counter::after {
-  content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 900px;
+  content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 112px); height: max(900px, var(--kj-view-h));
   background: repeating-linear-gradient(90deg, rgba(255, 220, 170, 0.035) 0 2px, transparent 2px 46px), linear-gradient(180deg, #23150c 0%, #150c07 30%, #0b0605 100%);
-  box-shadow: inset 0 18px 30px rgba(0, 0, 0, 0.45);
+  mask-image: linear-gradient(180deg, transparent, #000 104px);
 }
 /* 黒板（くじの名前と賞の玉）は上の真ん中に大きく。位置と倍率は JS（抽選器の上の空きに収める） */
 .vt-kj-stage .kj-sign { left: calc(690px - 112px) !important; top: var(--vt-sign-top, -300px) !important; transform: scale(var(--vt-sign-scale, 1.2)); transform-origin: 50% 0; }
