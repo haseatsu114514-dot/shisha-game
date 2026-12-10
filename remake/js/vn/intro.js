@@ -133,7 +133,6 @@ export async function playIntro(id, {
     await waitAssets(introAssetsReady(intro, { p, background }, names));
     const brief = isSkipping() || shown.has(id);
     const host = illustratedIntro(id, variant, intro, nameSource, p, art, background);
-    host.toggleAttribute("data-brief", brief);
     host.dataset.art = graphic ? "graphic" : "classic"; // ひより専用の明るい配色は旧絵柄（白い背景）だけ
     const motion = motionOf(intro);
     let revealed = false;
