@@ -62,6 +62,24 @@ async function audioFixture({ initiallyRunning = false } = {}) {
   };
 }
 {
+  const { audio, media, frame } = await audioFixture({ initiallyRunning: true });
+  audio.unlockAudio();
+  audio.playBgm("title");
+  frame();
+  const [titleTrack] = media;
+  const ui = await load(await read("../js/core/ui.js"), {
+    reducedMotion: () => true, stopBgm: audio.stopBgm,
+  });
+  await ui.titleStartFade(() => audio.stopBgm(0));
+  frame(120);
+  assert(titleTrack.volume > 0 && titleTrack.volume < .5 && !titleTrack.paused,
+    "leaving the title fades the playing track even with reduced motion");
+  frame(300);
+  await flush();
+  assert.equal(titleTrack.volume, 0);
+  assert.equal(titleTrack.paused, true);
+}
+{
   const f = await audioFixture({ initiallyRunning: true });
   f.audio.playBgm("title");
   assert.equal(f.media.length, 0, "a running AudioContext must not fetch title music before a gesture");
@@ -257,7 +275,8 @@ const chapter = await load(await read("../js/chapters/ch1.js"), {
   DB: { dialogues: { ch1_cold_open: { dialogue_id: "ch1_cold_open", metadata: { effect: "smoke" }, lines: [] } } },
   setBg: async () => {},
   mountColdOpen: () => { mounted = true; return { ready: new Promise(() => {}), stop() {} }; },
-  stopBgm: () => openingAudio.push("stop"),
+  stopBgm: seconds => openingAudio.push(seconds === undefined ? "stop" : `fade:${seconds}`),
+  sleep: ms => { openingAudio.push(`wait:${ms}`); },
   preloadBgm: key => { openingAudio.push(`prepare:${key}`); return new Promise(() => {}); },
   playBgm: key => openingAudio.push(`play:${key}`),
   play: dialogue => { firstDialogue = dialogue; return coldOpenDone; },
@@ -269,11 +288,11 @@ void chapter.startNewGame(); await flush();
 assert.equal(mounted, true);
 assert.equal(firstDialogue?.dialogue_id, "ch1_cold_open", "decoration decode must not gate first narration");
 assert.equal(firstDialogue.metadata.effect, "", "the existing cold-open scene still owns the presentation");
-assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "prepare:bgm_cold_open", "play:bgm_cold_open"], "only the dedicated BGM plays during the cold open");
+assert.deepEqual(openingAudio, ["stop", "prepare:bgm_cold_open", "play:bgm_cold_open"], "only the dedicated BGM is loaded and played during the cold open");
 finishColdOpen(); await flush();
-assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "prepare:bgm_cold_open", "play:bgm_cold_open", "stop", "poem", "chapter-title"], "the cold-open BGM stops before the poem and no playback is requested during the poem or title");
+assert.deepEqual(openingAudio.slice(-5), ["fade:0.4", "prepare:tonari", "wait:600", "poem", "chapter-title"], "the BGM fades within the blackout before the silent poem and chapter title");
 finishTitle({ cancelled: false }); await flush();
-assert.deepEqual(openingAudio, ["stop", "prepare:tonari", "prepare:bgm_cold_open", "play:bgm_cold_open", "stop", "poem", "chapter-title", "tonari-scene"], "enter tonari while its BGM is still loading");
+assert.equal(openingAudio.at(-1), "tonari-scene", "enter tonari while its BGM is still loading");
 coverRoom(); await flush();
 assert.equal(openingAudio.at(-1), "tonari-scene", "wait for the shop artwork before starting its music");
 loadRoom(); await flush();
