@@ -3252,17 +3252,20 @@ await suite("look_vertical", async (check) => {
     const suction = () => page.evaluate(() => {
       const scale = document.querySelector('[data-test="vt-water-suction"]'), box = (node) => node.getBoundingClientRect();
       const now = box(scale.querySelector(".vtc-suction-now")), out = scale.querySelector(".vtc-suction-out");
-      const segs = Object.fromEntries([...scale.querySelectorAll(".vtc-suction-seg")].map((seg) => [seg.dataset.band, box(seg)]));
+      const segments = [...scale.querySelectorAll(".vtc-suction-seg")];
+      const segs = Object.fromEntries(segments.map(seg => [seg.dataset.band, box(seg)]));
+      const fill = Object.fromEntries(segments.map(seg => [seg.dataset.band, new DOMMatrix(getComputedStyle(seg, "::after").transform).d]));
       const nowY = now.top + now.height / 2;
-      return { zone: scale.dataset.zone, out: out.hidden ? "" : out.textContent, pos: Number(scale.style.getPropertyValue("--suction-pos")),
+      return { fill, idealHeight: segs.ideal.height, idealDepth: segs.ideal.bottom - nowY, zone: scale.dataset.zone, out: out.hidden ? "" : out.textContent, pos: Number(scale.style.getPropertyValue("--suction-pos")),
         at: Object.keys(segs).find((band) => nowY >= segs[band].top - 1.5 && nowY <= segs[band].bottom + 1.5) || "",
         names: [...scale.querySelectorAll(".vtc-suction-name")].map((name) => [name.textContent, Number(getComputedStyle(name).fontWeight)]),
         digits: /\d/.test(scale.textContent), right: box(scale).right, shell: box(document.querySelector('[data-test="vt-craft"]')).right };
     });
     const empty = await suction();
     assert.equal(await page.locator(".vtc-w-level").evaluate(node => node.getBBox().y), 680);
-    assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["short", "ステムに届かない", 0, "short"], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
-    assert.deepEqual(empty.names.map(([name]) => name), ["多い", "重い", "普通", "軽い", "少ない"]);
+    assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["short", "少ない", 0, ""], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
+    assert.deepEqual(empty.names.map(([name]) => name), ["重い", "普通", "軽い"]);
+    assert.deepEqual(empty.fill, { high: 0, ideal: 0, low: 0 });
     assert(empty.names.every(([, weight]) => weight >= 700) && !empty.digits && empty.right <= empty.shell, JSON.stringify(empty));
     const iconReach = await page.locator(".vtc-water-ctrl .vtc-tool").evaluateAll(icons => icons.map(icon => {
       const button = icon.closest("button").getBoundingClientRect(), art = icon.getBoundingClientRect();
@@ -3302,6 +3305,9 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => document.querySelector('[data-test="vt-water-suction"]').dataset.zone === "ideal");
     const ordinary = await suction();
     assert.deepEqual([ordinary.out, ordinary.at], ["", "ideal"], `the line rides in the ordinary band: ${JSON.stringify(ordinary)}`);
+    assert.equal(ordinary.fill.low, 1);
+    assert.equal(ordinary.fill.high, 0);
+    assert(Math.abs(ordinary.fill.ideal * ordinary.idealHeight - ordinary.idealDepth) < 1, "color ends at the waterline");
     assert(Math.abs(ordinary.pos - (.15 + .7 * (poured / 100 - .44) / .12)) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
     // 短押しと長押しで、水量とボトルの傾きの両方が変わる。
     const angle = () => page.locator(".vtc-glass").evaluate(glass => parseFloat(glass.style.transform.slice(7)));

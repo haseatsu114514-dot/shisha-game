@@ -1,6 +1,6 @@
 // 縦画面の作る場面: 水入れ（試作の water・VPL36・VPL46・VPL81・VPL92・VPL101・VPL111〜VPL113・VPL119）。
 // 上の絵＝流し台と蛇口の下で、口の開いたボトルをまっすぐ満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。短い白線が空の内底から水面とともに上がる。
-// ボトルの右＝吸い感の目盛り（#4916）。中央に軽い・普通・重いを広く取り、上下に不足・過量を置く。注文の段を黄色い枠で示す。
+// ボトルの右＝吸い感の目盛り（#4916）。軽い・普通・重いの上下の境界線で不足・過量を示す。注文の段を黄色い枠で示す。
 // 下＝同じ大きさの丸いボタンを1段に「こぼす」（左）・「注ぐ」（真ん中）・「決定」（右）。こぼす・注ぐは押している間だけ水が動く。
 // 本編の stepWater（craft/water-view.js の mountWater）の画面を読んで描く: 水量はメーター（data-test water-meter の aria-valuenow）を
 // 毎フレーム読み、浸かり具合は status の data-band、注いでいる・こぼしているは .craft-water の data-flow。押す操作は本編のボタン
@@ -62,8 +62,8 @@ const WATER_HELP = speech(TUTORIAL_STEP_HELP.water.detail);
 // ほかの文（チュートリアル以外の「？」の本文と、本編が足す補足）は、話している部品を指す。決定を指す段は最後に回す
 const AIM = [[/目安|線/, "band"], [/長押し|押して|注|こぼ|離す/, "hold"], [/決め|進む/, "ok"]];
 const aimOf = (say) => AIM.find(([pattern]) => pattern.test(say))?.[1] || "bottle";
-// 表示順は水量の多い方から。中央の3段が吸い感の判定帯。
-const SCALE_BANDS = [["excess", "多い"], ["high", "重い"], ["ideal", "普通"], ["low", "軽い"], ["short", "少ない"]];
+// 吸い感の3段を水量の多い方から並べる。
+const SCALE_BANDS = [["high", "重い"], ["ideal", "普通"], ["low", "軽い"]];
 // 適量の範囲を外れたときの補足。
 const OUTSIDE_TEXT = { none: "ステムに届かない", low: "水が少ない", high: "水が多い" };
 
@@ -105,13 +105,12 @@ export const waterView = {
     const outTag = el("small.vtc-suction-out", { hidden: true });
     const scale = el("div.vtc-suction", { "aria-hidden": "true", dataset: { test: "vt-water-suction", zone: "short", out: "" } }, [
       el("b.vtc-suction-title", { text: "吸い感" }),
-      el("div.vtc-suction-scale", { style: { "--edge-height": WATER_SCALE_EDGE * 100 + "%" } }, [
-        ...SCALE_BANDS.map(([band, name]) => el("div.vtc-suction-row", { dataset: { band } }, [
+      el("div.vtc-suction-scale", { style: { "--edge": WATER_SCALE_EDGE } }, [
+        el("div.vtc-suction-bands", SCALE_BANDS.map(([band, name]) => el("div.vtc-suction-row", { dataset: { band } }, [
           el("i.vtc-suction-seg", { dataset: { band } }), el("span.vtc-suction-name", { dataset: { band }, text: name }),
-        ])),
-        el("i.vtc-suction-now"),
+        ]))),
+        el("i.vtc-suction-now", [outTag]),
       ]),
-      outTag,
     ]);
     let goal = null;
     const guide = el("button.vtc-judge-guide", { type: "button", hidden: true, dataset: { test: "vt-water-judges" },
@@ -139,7 +138,7 @@ export const waterView = {
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0, scalePos = "", scaleZone = null;
+    let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0, scalePos = "";
     const written = new WeakMap();
     const attr = (node, name, value) => {
       let values = written.get(node);
@@ -190,8 +189,7 @@ export const waterView = {
       idleFrames = moving ? 0 : idleFrames + 1;
       if (idleFrames < 2) raf = requestAnimationFrame(frame);
     }
-    // 吸い感の目盛り: 白線を水量どおりに動かし、今の段の名前を強調する。段が変わった時だけ名前が小さく弾む（音は足さない。
-    // 開いた時の水量に合わせる最初の1回は弾まない）
+    // 白線と各帯の色は同じ水量から描く。枠外の札は白線に添える。
     function syncScale({ level, zone }) {
       const { position, outside } = waterDrawScale(level);
       const pos = position.toFixed(4);
@@ -199,17 +197,11 @@ export const waterView = {
       const out = outside || "";
       if (scale.dataset.out !== out) {
         scale.dataset.out = out;
-        outTag.textContent = OUTSIDE_TEXT[out] || "";
+        outTag.textContent = out ? (out === "high" ? "多い" : "少ない") : "";
         outTag.hidden = !out;
       }
       if (outside) zone = outside === "high" ? "excess" : "short";
-      if (zone === scaleZone) return;
-      const first = scaleZone === null;
-      scaleZone = zone;
-      scale.dataset.zone = zone;
-      if (first || motion?.matches) return;
-      scale.querySelector(`.vtc-suction-name[data-band="${zone}"]`)?.animate?.(
-        [{ transform: "scale(1.22)" }, { transform: "scale(1)" }], { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.3, 1.3)" });
+      if (scale.dataset.zone !== zone) scale.dataset.zone = zone;
     }
     // 傾きの行き先（度）: こぼす間は本編の排水の強さと同じ傾き、どちらも押していない間はまっすぐ（0）。
     const targetAngle = (flow, tilt) => flow === "drain" ? -8 + (BOTTLE.drain + 8) * tilt : 0;
