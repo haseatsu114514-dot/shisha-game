@@ -26,7 +26,7 @@
         {
           "speaker": "mukai_master",
           "face": "normal",
-          "text": "俺は重い葉、苦手なんだけどな"
+          "text": "……重い葉は苦手だ。顔で決めるな"
         },
         {
           "speaker": "mashiro",
@@ -196,7 +196,12 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "ハットをかぶった、すっごく大きい人なんだって。僕、ちょっと出にくくて"
+          "text": "ハットをかぶった、すっごく大きい人なんだって"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "sad",
+          "text": "シガーマンさん、こわいよねぇ……。会ったら僕、お茶出して逃げる"
         },
         {
           "speaker": "hajime",
@@ -261,7 +266,7 @@
         {
           "speaker": "mukai_master",
           "face": "normal",
-          "text": "……さあな"
+          "text": "シガーマン？ ……さあな。俺は、コーヒーの話しかできん"
         },
         {
           "speaker": "",
