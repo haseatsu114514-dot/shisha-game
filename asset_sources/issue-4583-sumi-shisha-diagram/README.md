@@ -1,7 +1,7 @@
 # シーシャの仕組み 図解（#4583）
 
-本編の図は `remake/img/ui/vn/shisha_diagram.webp`（`originals/diagram_line_black_01.png` を 864×1152 に縮めた WebP）。
-スミさんの解説（`ch1_sumi_basics`）で、お客さんの質問をきっかけに出す。
+本編の図は `remake/img/ui/vn/shisha_diagram.webp`（`originals/diagram_hose_port.png` を 864×1152 に縮めた WebP）。
+初回制作前の講座（`remake_tutorial_intro`）と、鉄仮面さんが水の役目を聞く場面（`ch1_sumi_basics`）で使う。
 
 ## 4.3 この絵の指定（2026-12-01）
 
@@ -29,3 +29,7 @@
 - 部位名は台詞と同じ言葉: 炭・ボウル（葉っぱ）・受け皿・ステム・ボトル・水・ホース。注記は「水は煙を冷やして吸いやすくする（害への効果は諸説あり）」（スミさんの「害のほうにどこまで効くかは……諸説あるな」と同じ範囲。新しい健康主張は足していない）。
 - 流れは線と矢印で示す: 炭の熱は波の矢印でボウルへ、煙は点の列でステムを下り、ディフューザーの穴から泡になって上がり、ボトルの上からホースへ。
 - 検品（§4.1）: ステムは1本の柱でボトルの短い首に真っ直ぐ差さる／受け皿はステム上部でボウルより広い／ロータス型のHMDがボウルに直接載り炭は中／ホースポートはステムの横・ボトルの口のすぐ上／ダウンステムの先は短い円筒のディフューザーで水に浸かる／泡は上へ／水はボトルの下だけ。ブランド名・英字なし。
+
+## 2026-12-10 ホース接続の修正（#5017）
+
+ステム下端をボトルの口をふさぐ太い接続部（ハート）として描き、その側面のポートから1本のホースを硬いハンドルへつないだ。煙は中央の管を下り、水をくぐって水面の上に戻ってから、このポートへ向かう。日本の機材資料で接続位置を確認し、既存のホワイトボード図を元に ImageGen で修正した。実写は参照に使用。[機材全体](https://github.com/haseatsu114514-dot/siryou/blob/main/shisha-hardware-reference/web-refs/images/stand-russian-01.jpg)・[接続部](https://github.com/haseatsu114514-dot/siryou/blob/main/shisha-hardware-reference/web-refs/images/stand-assembly-shopVideo-01.jpg)
