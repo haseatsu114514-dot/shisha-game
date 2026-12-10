@@ -22,27 +22,27 @@ export function steamStageOf(cs) {
     ? CHAPTER_STAGES[chapter] : "practice";
 }
 
-// 章のない練習とチュートリアルは従来の calm。第1章は速度を据え置いて波の形を増やす。
+// 章のない練習とチュートリアルは従来の calm。各章では狙い撃ちの頻度を抑え、規則のある波を主役にする。
 // eased は救済（retryAssist）とチュートリアル。
 export const STEAM_TABLES = Object.freeze([
   { id: "calm", rank: 0, spawnEvery: .46, speedScale: 1, objects: 2, waveEvery: 2.8, waveSpeed: 205, warn: .75,
     eased: { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .75 },
     waves: { sweep: 1 } },
-  { id: "local", rank: 1, spawnEvery: .46, speedScale: 1, objects: 2, waveEvery: 2.8, waveSpeed: 205, warn: .8,
-    eased: { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .85 },
-    waves: { sweep: 3, fan: 2, rain: 2 } },
-  { id: "stir", rank: 2, spawnEvery: .43, speedScale: 1.06, objects: 2, waveEvery: 2.6, waveSpeed: 219, warn: .76,
-    eased: { spawnEvery: .82, speedScale: .735, objects: 1, waveEvery: 3.85, waveSpeed: 148, warn: .85 },
-    waves: { sweep: 2, fan: 2, rain: 2, ribbon: 4 } },
-  { id: "swell", rank: 3, spawnEvery: .4, speedScale: 1.12, objects: 2, waveEvery: 2.45, waveSpeed: 232, warn: .71,
-    eased: { spawnEvery: .79, speedScale: .77, objects: 1, waveEvery: 3.7, waveSpeed: 156, warn: .82 },
-    waves: { sweep: 1, fan: 2, rain: 1, ribbon: 3, pincer: 4 } },
-  { id: "whirl", rank: 4, spawnEvery: .37, speedScale: 1.18, objects: 3, waveEvery: 2.3, waveSpeed: 245, warn: .66,
-    eased: { spawnEvery: .76, speedScale: .805, objects: 1, waveEvery: 3.55, waveSpeed: 164, warn: .82 },
-    waves: { sweep: 1, fan: 1, rain: 1, ribbon: 2, pincer: 3, ring: 5 } },
-  { id: "storm", rank: 5, spawnEvery: .34, speedScale: 1.25, objects: 3, waveEvery: 2.15, waveSpeed: 258, warn: .62,
-    eased: { spawnEvery: .73, speedScale: .84, objects: 1, waveEvery: 3.4, waveSpeed: 172, warn: .8 },
-    waves: { sweep: 1, fan: 1, rain: 1, ribbon: 2, pincer: 2, ring: 3, diagonal: 5 } },
+  { id: "local", rank: 1, spawnEvery: .60, speedScale: .80, objects: 1, waveEvery: 3.1, waveSpeed: 190, warn: 1.05,
+    eased: { spawnEvery: 1.4, speedScale: .60, objects: 1, waveEvery: 4, waveSpeed: 140, warn: 1.2 },
+    waves: { scallop: 1, fan: 1, rain: 1 } },
+  { id: "stir", rank: 2, spawnEvery: .57, speedScale: .86, objects: 1, waveEvery: 2.95, waveSpeed: 203, warn: 1,
+    eased: { spawnEvery: 1.35, speedScale: .64, objects: 1, waveEvery: 3.85, waveSpeed: 148, warn: 1.15 },
+    waves: { ribbon: 1, fountain: 1, beads: 1 } },
+  { id: "swell", rank: 3, spawnEvery: .54, speedScale: .92, objects: 2, waveEvery: 2.8, waveSpeed: 216, warn: .95,
+    eased: { spawnEvery: 1.3, speedScale: .68, objects: 1, waveEvery: 3.7, waveSpeed: 156, warn: 1.1 },
+    waves: { pincer: 1, crown: 1, chevron: 1 } },
+  { id: "whirl", rank: 4, spawnEvery: .51, speedScale: .98, objects: 2, waveEvery: 2.65, waveSpeed: 229, warn: .90,
+    eased: { spawnEvery: 1.25, speedScale: .72, objects: 1, waveEvery: 3.55, waveSpeed: 164, warn: 1.05 },
+    waves: { dunes: 1, ring: 1, cascade: 1 } },
+  { id: "storm", rank: 5, spawnEvery: .48, speedScale: 1.04, objects: 2, waveEvery: 2.5, waveSpeed: 242, warn: .85,
+    eased: { spawnEvery: 1.2, speedScale: .76, objects: 1, waveEvery: 3.4, waveSpeed: 172, warn: 1 },
+    waves: { weave: 1, lotus: 1, diagonal: 1 } },
 ].map(table => Object.freeze({ ...table, eased: Object.freeze(table.eased), waves: Object.freeze(table.waves) })));
 
 /** 舞台の格からその回の表を選ぶ。緩和は表の段を変えず、同じ表の eased 値で行う。 */
@@ -77,101 +77,139 @@ export function createWaveSequence(table, random = Math.random) {
 }
 
 export const SWEEP_LANES = 9, RAIN_LANES = 12;
-const FAN_SPREAD = .2, RING_COUNT = 10;
-const RIBBON_AMPLITUDE = 23, RIBBON_RATE = 3.2;
-export const waveDriftOffset = (drift, age) => drift * Math.sin(age * RIBBON_RATE);
+const TAU = 2 * Math.PI;
+export const waveDriftOffset = (drift, age) => drift * Math.sin(age * 3.2);
 const between = (random, lo, hi) => lo + random() * (hi - lo);
 const clampTo = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 
-/**
- * 予告の中身を決める。弾はまだ出さない。
- * sweep の乱数の順序（左右→隙間）は導入前の横なぎと同じ。
- */
-export function planWave(kind, { width, height, hx, hy, random = Math.random }) {
-  const sweepGap = () => {
-    const gap = Math.floor(between(random, 2, 7));
-    if (height < width) return gap;
-    // 縦画面では反対側の帯まで遠いので、心の近くに通り道を置く。
-    const lane = Math.floor(hy * SWEEP_LANES / height);
-    return clampTo(gap, Math.max(2, lane - 2), Math.min(6, lane + 2));
-  };
-  if (kind === "pincer") {
-    const gap = sweepGap();
-    const shift = random() < .5 ? -1 : 1;
-    const other = clampTo(gap + shift, 2, 6) === gap ? gap - shift : clampTo(gap + shift, 2, 6);
-    return { kind, side: "both", gap, otherGap: other, leftFirst: random() < .5 };
-  }
-  if (kind === "rain" || kind === "diagonal") {
-    const diagonal = kind === "diagonal";
-    const slope = diagonal ? (random() < .5 ? -.38 : .38) : 0;
-    const lane = (hx - slope * (hy - height / 2)) / (width / RAIN_LANES) - .5;
-    const gap = clampTo(Math.round(lane + between(random, -2, 2)), 1, RAIN_LANES - 2);
-    return diagonal ? { kind, side: "vertical", gap, slope, topFirst: random() < .5 } : { kind, side: "top", gap };
-  }
-  if (kind === "fan") {
-    const edge = Math.floor(between(random, 0, 4));
-    let x = edge === 0 ? -24 : edge === 1 ? width + 24 : between(random, 20, width - 20);
-    let y = edge === 2 ? -24 : edge === 3 ? height + 24 : between(random, 20, height - 20);
-    // 心の目の前から撃たない。近すぎる辺なら向かいの辺へ移す。
-    if (Math.hypot(hx - x, hy - y) < 200) { if (edge < 2) x = width - x; else y = height - y; }
-    return { kind, side: "point", x, y, angle: Math.atan2(hy - y, hx - x) };
-  }
-  if (kind === "ring") {
-    let x = between(random, 60, width - 60), y = between(random, 50, height - 50);
-    if (Math.hypot(hx - x, hy - y) < 220) { x = width - x; y = height - y; }
-    if (Math.hypot(hx - x, hy - y) < 220) { x = hx < width / 2 ? width - 70 : 70; y = hy < height / 2 ? height - 60 : 60; }
-    return { kind, side: "point", x, y, turn: random() * Math.PI * 2 / RING_COUNT };
-  }
-  return { kind: kind === "ribbon" ? kind : "sweep", side: Math.round(between(random, 0, 1)), gap: sweepGap() };
-}
-
-const sweepLanes = (gap, left, speed, width, height) => {
-  const bullets = [];
-  for (let i = 0; i < SWEEP_LANES; i++) {
-    if (Math.abs(i - gap) <= 1) continue; // 予告を見て移動できる広さの安全な通り道
-    bullets.push({ type: i % 2 ? "word" : "orb", x: left ? -20 : width + 20, y: (i + .5) * height / SWEEP_LANES, angle: left ? 0 : Math.PI, speed });
-  }
-  return bullets;
+// 角度は進行方向、delay は同じ予告から何秒遅れて発射するか。
+// 横の幕・縦の幕は、同じ列を時間差で打つことで、隙間を狭めずに模様を描く。
+const SIDE_WAVES = {
+  sweep:   { rows: 1, drift: 0 },
+  scallop: { rows: 2, drift: 0 },
+  ribbon:  { rows: 2, drift: 23 },
+  pincer:  { rows: 2, drift: 0, both: true },
+  dunes:   { rows: 3, drift: 16 },
+  weave:   { rows: 4, drift: 18, both: true },
+};
+const RAIN_WAVES = {
+  rain: { rows: 2 }, beads: { rows: 3 }, chevron: { rows: 2 }, cascade: { rows: 3 }, diagonal: { rows: 2 },
+};
+const POINT_WAVES = {
+  fan:      { spokes: 6, rows: 2 },
+  fountain: { spokes: 6, rows: 3 },
+  crown:    { spokes: 10, rows: 2 },
+  ring:     { spokes: 16, rows: 2, round: true },
+  lotus:    { spokes: 20, rows: 3, round: true },
 };
 
-/** 予告どおりの弾を返す。位置は弾の中心。言葉は横に長いので、縦に並ぶ雨には使わない。 */
-export function waveBullets(plan, { width, height, speed }) {
-  if (plan.kind === "pincer") {
-    const left = sweepLanes(plan.gap, true, speed * .88, width, height);
-    const right = sweepLanes(plan.otherGap, false, speed * .88, width, height);
-    const [first, second] = plan.leftFirst ? [left, right] : [right, left];
-    return [...first, ...second.map(b => ({ ...b, delay: .42 }))];
+export function planWave(kind, { width, height, hx, hy, random = Math.random }) {
+  if (Object.hasOwn(POINT_WAVES, kind)) {
+    const { round } = POINT_WAVES[kind];
+    // 扇は端から、輪・花は輪郭が見えるよう盤内の奥から開く。
+    const fromRight = hx < width / 2;
+    const inset = round ? width * .24 : -16;
+    let x = fromRight ? width - inset : inset;
+    const y = height * between(random, .23, .77);
+    if (round && Math.hypot(hx - x, hy - y) < 225) x = fromRight ? width - 28 : 28;
+    const aim = Math.atan2(hy - y, hx - x);
+    const shift = (random() < .5 ? 1 : -1) * Math.min(76, Math.hypot(hx - x, hy - y) * .23);
+    const targetX = clampTo(hx - Math.sin(aim) * shift, 24, width - 24);
+    const targetY = clampTo(hy + Math.cos(aim) * shift, 24, height - 24);
+    return { kind, side: "point", x, y, angle: Math.atan2(targetY - y, targetX - x) };
   }
-  if (plan.kind === "ribbon") {
-    return sweepLanes(plan.gap, !plan.side, speed * .83, width, height)
-      .map((b, i) => ({ ...b, type: i % 2 ? "orb" : "spark", drift: i % 2 ? -RIBBON_AMPLITUDE : RIBBON_AMPLITUDE, delay: i % 2 ? .2 : 0 }))
-      .sort((a, b) => a.delay - b.delay);
+  if (Object.hasOwn(RAIN_WAVES, kind)) {
+    const slope = kind === "diagonal" ? (random() < .5 ? -.30 : .30) : 0;
+    const lane = (hx - slope * (hy - height / 2)) / (width / RAIN_LANES) - .5;
+    const gap = clampTo(Math.round(lane + between(random, -1.5, 1.5)), 1, RAIN_LANES - 2);
+    return { kind, side: slope ? "vertical" : "top", gap, slope, topFirst: !slope || random() < .5 };
   }
-  if (plan.kind === "rain" || plan.kind === "diagonal") {
-    const bullets = [];
-    const diagonal = plan.kind === "diagonal", slope = plan.slope ?? 0;
-    for (let volley = 0; volley < (diagonal ? 2 : 1); volley++) {
-      const fromTop = !diagonal || (volley === 0) === plan.topFirst;
-      const y = fromTop ? -20 : height + 20;
-      const angle = fromTop ? Math.atan2(1, slope) : Math.atan2(-1, -slope);
-      for (let i = 0; i < RAIN_LANES; i++) {
-        if (Math.abs(i - plan.gap) <= 1 || (volley && i % 2 === 0)) continue;
-        const x = (i + .5) * width / RAIN_LANES + slope * (y - height / 2);
-        if (!diagonal) bullets.push({ type: "orb", x, y, angle, speed: speed * .8 });
-        else bullets.push({ type: volley ? "spark" : "orb", x, y, angle, speed: speed * .87, delay: volley * .46 });
-      }
+  const style = SIDE_WAVES[kind];
+  const side = Math.round(random());
+  let gap = Math.floor(between(random, 2, 7));
+  const lane = Math.floor(hy * SWEEP_LANES / height);
+  if (kind !== "sweep" || height >= width) gap = clampTo(gap, Math.max(2, lane - 2), Math.min(6, lane + 2));
+  if (!style.both) return { kind, side, gap };
+  const shift = random() < .5 ? -1 : 1;
+  const otherGap = gap + shift < 2 || gap + shift > 6 ? gap - shift : gap + shift;
+  return { kind, side: "both", gap, otherGap, leftFirst: !side };
+}
+
+function sideCurtain(plan, width, height, speed) {
+  const { kind, gap } = plan, { rows, drift, both } = SIDE_WAVES[kind];
+  const bullets = [];
+  for (let row = 0; row < rows; row++) {
+    const opposite = both && row % 2 === 1;
+    const left = both ? plan.leftFirst !== opposite : plan.side === 0;
+    // 章の幕は列の中間にも珠を通す。通り道に面した二本の軌道は動かさない。
+    const center = opposite ? plan.otherGap : gap;
+    for (let lane = 0; lane <= SWEEP_LANES - 1; lane += kind === "sweep" ? 1 : .5) {
+      if (Math.abs(lane - center) < 2) continue;
+      const odd = (Math.floor(lane) + row) % 2;
+      let delay = row * .28;
+      if (kind === "scallop") delay += .28 * Math.abs(Math.cos(lane * Math.PI / 8));
+      if (kind === "ribbon") delay += odd * .20;
+      if (kind === "pincer") delay = row * .42;
+      if (kind === "dunes") delay += .18 * (1 + Math.cos(lane * .9 + row));
+      if (kind === "weave") delay += odd * .12;
+      const wordLane = (kind === "sweep" && lane % 2) || (kind === "pincer" && lane === (center < 4 ? 8 : 0));
+      const type = wordLane ? "word" : odd ? "spark" : "orb";
+      const shot = { type, x: left ? -20 : width + 20, y: (lane + .5) * height / SWEEP_LANES,
+        angle: left ? 0 : Math.PI, speed: kind === "sweep" ? speed : speed * .88 };
+      if (kind !== "sweep") shot.delay = delay;
+      if (drift) shot.drift = odd ? -drift : drift;
+      bullets.push(shot);
     }
-    return bullets;
   }
-  if (plan.kind === "fan") {
-    return [-2, -1, 0, 1, 2].map(i => ({ type: i === 0 ? "word" : "orb", x: plan.x, y: plan.y, angle: plan.angle + i * FAN_SPREAD, speed: speed * (i === 0 ? .72 : .9) }));
+  return bullets;
+}
+
+function rainCurtain(plan, width, height, speed) {
+  const { kind, gap, slope } = plan, bullets = [];
+  for (let row = 0; row < RAIN_WAVES[kind].rows; row++) {
+    const fromTop = !slope || (row === 0) === plan.topFirst;
+    const y = fromTop ? -20 : height + 20;
+    for (let lane = 0; lane <= RAIN_LANES - 1; lane += .5) {
+      if (Math.abs(lane - gap) < 2) continue;
+      let delay = row * .36;
+      if (kind === "beads") delay = row * .20 + (Math.floor(lane) % 2) * .38;
+      if (kind === "chevron") delay += Math.abs(lane - 5.5) * .085;
+      if (kind === "cascade") delay += (row % 2 ? 11 - lane : lane) * .052;
+      if (kind === "diagonal") delay = row * .46;
+      bullets.push({ type: row % 2 ? "spark" : "orb", x: (lane + .5) * width / RAIN_LANES + slope * (y - height / 2),
+        y, angle: fromTop ? Math.atan2(1, slope) : Math.atan2(-1, -slope), speed: speed * .83, delay });
+    }
   }
-  if (plan.kind === "ring") {
-    return Array.from({ length: RING_COUNT * 2 }, (_, i) => {
-      const echo = i >= RING_COUNT;
-      return { type: echo ? "spark" : "orb", x: plan.x, y: plan.y,
-        angle: plan.turn + (i + (echo ? .5 : 0)) * Math.PI * 2 / RING_COUNT, speed: speed * (echo ? .68 : .79), delay: echo ? .46 : 0 };
-    });
+  return bullets;
+}
+
+function pointBloom(plan, speed) {
+  const { kind, x, y, angle } = plan, { spokes, rows, round } = POINT_WAVES[kind];
+  const bullets = [];
+  for (let row = 0; row < rows; row++) {
+    for (let i = 0; i < spokes; i++) {
+      let offset, scale = .84;
+      if (round) {
+        offset = (i + .5 + (row % 2) * .5) * TAU / spokes - Math.PI;
+        if (Math.abs(offset) < .28) continue; // 全周に共通する、心の方を向いた切れ目
+        if (kind === "lotus") scale += .16 * Math.cos(4 * offset + row * .5);
+      } else {
+        const ray = i - (spokes - 1) / 2;
+        offset = Math.sign(ray) * (.30 + (Math.abs(ray) - .5) * .19);
+        if (kind === "fountain") offset *= 1 + .23 * row;
+        if (kind === "crown") scale += i % 2 ? .15 : -.13;
+      }
+      bullets.push({ type: row % 2 ? "spark" : "orb", x, y, angle: angle + offset,
+        speed: speed * scale, delay: row * (round ? .46 : .30) });
+    }
   }
-  return sweepLanes(plan.gap, !plan.side, speed, width, height);
+  return bullets;
+}
+
+/** 予告も発射も同じ弾列を使う。時間差のある波は必ず発射順に返す。 */
+export function waveBullets(plan, { width, height, speed }) {
+  if (plan.side === "point") return pointBloom(plan, speed);
+  const shots = Object.hasOwn(RAIN_WAVES, plan.kind) ? rainCurtain(plan, width, height, speed)
+    : sideCurtain(plan, width, height, speed);
+  return shots.sort((a, b) => (a.delay ?? 0) - (b.delay ?? 0));
 }

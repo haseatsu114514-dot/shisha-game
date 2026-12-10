@@ -14,20 +14,19 @@ const MIND_WORLD = {
 
 export const HEART_ART = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C9 20 2.5 15.5 2.5 9.5a6 6 0 0 1 11.5-2 6 6 0 0 1 11.5 2C25.5 15.5 19 20 14 24Z" fill="currentColor" stroke="#eefaff" stroke-width="1.6"/></svg>';
 export const BULLET_ART = {
-  orb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#b7a4e1" fill-opacity=".2" stroke="#e8dcff" stroke-width="1"/><circle cx="12" cy="12" r="6" fill="#d3c5ee" fill-opacity=".4"/><circle cx="11" cy="10" r="3.5" fill="#fff8e8"/><path d="M6 8a7 7 0 0 1 5-3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/></svg>',
+  orb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="var(--wave-orb,#b7a4e1)" fill-opacity=".7" stroke="#f9f2ff" stroke-width="1"/><circle cx="12" cy="12" r="6" fill="var(--wave-orb,#d3c5ee)"/><circle cx="11" cy="10" r="3.5" fill="#fff8e8"/><path d="M6 8a7 7 0 0 1 5-3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/></svg>',
   coal: '<svg viewBox="0 0 24 24"><path d="m12 1 10 7-2 12-11 3L1 13 4 4Z" fill="#53222c" stroke="#ffbe78" stroke-width="1.2"/><path d="m4 4 8 4 10 0-7 7 5 5M12 8l-3 15M1 13l8 2 6 0" fill="none" stroke="#ff915b" stroke-width="1.4"/><path d="m6 6 5 3-2 4-4-1Z" fill="#ffbf73" fill-opacity=".75"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1c253e" stroke="#d5e4fb" stroke-width="1.2"/><circle cx="12" cy="12" r="8" fill="none" stroke="#8498bf" stroke-width=".7"/><path d="M12 4v2m8 6h-2m-6 8v-2m-8-6h2M12 7v5l4 2" fill="none" stroke="#e8f2ff" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg>',
-  spark: '<svg viewBox="0 0 24 24"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#b38456" fill-opacity=".55" stroke="#fce1a0" stroke-width="1"/><path d="m12 4 1.5 6.5L20 12l-6.5 1.5L12 20l-1.5-6.5L4 12l6.5-1.5Z" fill="#fff1c8"/></svg>',
+  spark: '<svg viewBox="0 0 24 24"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="var(--wave-star,#b38456)" fill-opacity=".9" stroke="#fff2dd" stroke-width="1"/><path d="m12 4 1.5 6.5L20 12l-6.5 1.5L12 20l-1.5-6.5L4 12l6.5-1.5Z" fill="#fff1c8"/></svg>',
   smoke: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#8e76be" fill-opacity=".25" stroke="#c8b5e8" stroke-width="1"/><path d="M8 20C1 12 17 3 21 12c4 9-12 13-13 5-1-7 11-9 10-3s-7 7-8 3" fill="none" stroke="#ddd1f9" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#f0e4ff"/></svg>',
 };
 
 function drawWaveWarning(ctx, warning, width, height) {
-  const { kind, gap, otherGap, slope = 0, shots } = warning;
-  const vertical = kind === "rain" || kind === "diagonal";
-  const horizontal = kind === "sweep" || kind === "pincer" || kind === "ribbon";
-  if (vertical || horizontal) {
+  const { side, gap, otherGap, slope = 0, shots } = warning;
+  const vertical = side === "top" || side === "vertical";
+  if (side !== "point") {
     const lane = vertical ? width / RAIN_LANES : height / SWEEP_LANES;
-    const inset = kind === "ribbon" ? 18 : 0;
+    const inset = Math.max(...shots.map(shot => Math.abs(shot.drift ?? 0)));
     // 挟み撃ちは左右に共通する隙間だけを示す。
     const lo = (Math.max(gap, otherGap ?? gap) - 1) * lane + inset;
     const hi = (Math.min(gap, otherGap ?? gap) + 2) * lane - inset;
@@ -40,14 +39,19 @@ function drawWaveWarning(ctx, warning, width, height) {
     ctx.setLineDash([5, 9]);
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.moveTo(cx, cy); ctx.lineTo(dx, dy); ctx.stroke();
   }
-  if (kind === "ring") {
-    ctx.setLineDash([]); ctx.strokeStyle = "#ffe0b0b8"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(warning.x, warning.y, 12, 0, Math.PI * 2); ctx.stroke();
+  if (side === "point") {
+    const { x, y, angle } = warning, reach = Math.hypot(width, height);
+    // 全段に共通する切れ目の内側を照らす。射出口のすぐ近くは帯に含めない。
+    ctx.setLineDash([]); ctx.fillStyle = "#89ece429";
+    ctx.beginPath(); ctx.arc(x, y, reach, angle - .12, angle + .12);
+    ctx.arc(x, y, 110, angle + .12, angle - .12, true); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#ffe0b0b8"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
   }
   // 実際に発射する弾と同じ進路。後発の弾は色と線の間隔を変える。
   for (const shot of shots) {
     const forwardX = Math.cos(shot.angle), forwardY = Math.sin(shot.angle);
-    const traceTime = kind === "ring" ? .29 : .76;
+    const traceTime = side === "point" ? .47 : .76;
     ctx.strokeStyle = shot.delay ? "#deaffba3" : "#ffce879e"; ctx.lineWidth = 1.35;
     ctx.setLineDash(shot.delay ? [3, 6] : [8, 5]);
     ctx.beginPath(); ctx.moveTo(shot.x, shot.y);

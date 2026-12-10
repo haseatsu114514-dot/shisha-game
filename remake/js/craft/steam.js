@@ -449,9 +449,21 @@ export async function runSteamDodge(cs) {
     bullets.push({ node, type, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, drift, age: 0, w, h, word });
   };
   const spawn = () => {
+    if (table.rank && warning && time < warning.due) {
+      // 予告中の雑念は心から離れた上下の縁を横切る。言葉を斬る機会と通常の発生間隔を保つ。
+      const left = hx > W / 2;
+      const y = hy < H / 2 ? H - 26 : 26;
+      addBullet("word", left ? -24 : W + 24, y, left ? 0 : Math.PI, 150 * pace.speedScale);
+      return;
+    }
     const side = Math.floor(rand(0, 4));
-    const x = side === 0 ? -24 : side === 1 ? W + 24 : rand(20, W - 20);
-    const y = side === 2 ? -24 : side === 3 ? H + 24 : rand(20, H - 20);
+    let x = side === 0 ? -24 : side === 1 ? W + 24 : rand(20, W - 20);
+    let y = side === 2 ? -24 : side === 3 ? H + 24 : rand(20, H - 20);
+    // 長い雑念の言葉が画面端の心に重なって生まれないようにする。
+    if (table.rank && Math.hypot(hx - x, hy - y) < 200) {
+      if (side < 2) x = W - x;
+      else y = H - y;
+    }
     const angle = Math.atan2(hy - y, hx - x), speed = rand(140, 190) * pace.speedScale;
     const isWord = spawnCount++ % 5 !== 4;
     if (isWord) addBullet("word", x, y, angle, speed * 0.8);
@@ -569,13 +581,16 @@ export async function runSteamDodge(cs) {
         refreshLabel(); slashLabel();
         renderTemperature(temperatureAfterSteam(cs, Math.min(1, time / dur) * seconds, heatJitter));
         moveInput(dt);
-        if (time >= nextSpawn && time < dur - 0.8) { spawn(); nextSpawn = time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur); }
         if (time >= nextWave && time < dur - 2) {
           const plan = planWave(nextWaveKind(), { width: W, height: H, hx, hy, random });
           warning = { ...plan, shots: waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed }), launched: 0, due: time + pace.warn };
           box.classList.add("warning"); box.dataset.wave = warning.kind;
           box.dataset.side = typeof warning.side === "number" ? (warning.side ? "right" : "left") : warning.side;
           nextWave = time + pace.waveEvery;
+        }
+        if (time >= nextSpawn && time < dur - 0.8) {
+          spawn();
+          nextSpawn = time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
         }
         if (warning && time >= warning.due) launchWave(warning);
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
