@@ -82,3 +82,19 @@
 | `gift` | `.kj-gift`（絵の無い景品の包み）。中の `<i>` 3つは消す |
 | `banner` | `.kj-banner`（S賞の「大当たり」の帯の地）。字はそのまま |
 | `sparkle` | `motions/kuji-fx.js` の `star`（十字のきらめき）を、この絵の加算描画に替える |
+
+## 縦画面のガラスの予告・箔・上位賞の札
+
+抽選前に映す真鍮の軸には30枚のカットガラスがはまっている。琥珀色は期待度の予告。虹が一周するS賞、逆に回って銀紫に変わるラストワン賞では、同じ軸が回転中の抽選器にも見える。着地後に接写する金の玉と黒真珠、5種類を各6方向から撮影した箔は同じBlenderの撮影シーンで作った。札の箔押しは別の版で描いてある。店の景品名や説明はゲームのデータを読む。
+
+リポジトリのルートから次のコマンドで撮り直せる。Blender 4.3、Python 3、Pillow、NumPyを使う。
+
+```sh
+src=asset_sources/ui/kuji-gacha-20261111/optics
+mkdir -p /tmp/kuji-studio
+KUJI_BLEND=/tmp/kuji-studio/optics.blend blender -b -P "$src/render.py" -- /tmp/kuji-studio
+python3 "$src/pack.py" /tmp/kuji-studio remake/img/ui/kuji
+python3 "$src/engraving.py" remake/img/ui/kuji
+```
+
+`projection.json` は真鍮の輪の画面座標を記録する。接写用カメラを動かすときは `remake/js/motions/kuji-opening.js` の中心・投影軸と、`pack.py` が出力する切り出しの左上も合わせる。

@@ -60,7 +60,6 @@ function machineHost(ov) {
     const signTop = (drumTop - 20 - 340 * signScale * k - top) / k;
     box.style.transform = `translate(${-view.x * k}px, ${top}px) scale(${k})`;
     for (const key of ["x", "y", "w", "h"]) box.style.setProperty(`--kj-view-${key}`, `${view[key]}px`);
-    box.style.setProperty("--vt-confirm-top", `${(H * 0.20 - top) / k}px`);
     box.style.setProperty("--vt-sign-top", `${signTop}px`);
     box.style.setProperty("--vt-sign-scale", String(signScale));
     box.style.setProperty("--vt-skip-top", `${(H - 150 - top) / k}px`);
@@ -130,7 +129,7 @@ function celebrate(fx, light, rank, x = 640, y = 330, w = 440, h = 190) {
   fx.burst(x, y, { n: Math.round(8 + 30 * power), colors: [colors[1], "#ffffff"], kind: "streak", speed: [320, 760], spread: Math.PI, gravity: 120, life: [0.25, 0.55], size: [1.6, 3] });
   const edge = (n, delay) => { for (let i = 0; i < n; i++) { const [ex, ey] = rim(x, y, w, h); fx.stars(ex, ey, { n: 1, colors: [colors[1], colors[0]], rx: 26, ry: 26, size: [10, 20 + 14 * power], delay }); } };
   edge(Math.round(2 + 12 * power), 0.7);
-  if (isTop(rank)) fx.confetti([colors[0], colors[1], colors[2], "#ffffff", "#de3b22"], { seconds: 2.8, perSecond: 44 });
+  if (isTop(rank)) fx.confetti({ seconds: 2.9, perSecond: 31, silver: rank === "LAST" });
   // 札のふちのきらめき（上位ほど頻繁）
   const every = { S: 130, LAST: 130, A: 240, B: 520 }[rank];
   return every ? setInterval(() => edge(1, 0), every) : 0;

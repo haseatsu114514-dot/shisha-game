@@ -2,6 +2,7 @@
 // 座標はステージ（1280×720）の単位。ワイドステージでは canvas が左右の余白まで広がるので、原点を余白のぶんずらす。
 // 動きを減らす設定では作らない（呼び出し側が createFx を呼ばない）。
 import { el } from "../core/util.js";
+import { opticalImage } from "./kuji-optics.js";
 
 const TAU = Math.PI * 2;
 const MAX = 460; // 粒の上限（スマホでも重くならない数）
@@ -119,16 +120,36 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
       ctx.lineTo(x - p.vx * p.len, p.y - p.vy * p.len);
       ctx.stroke();
     } else if (p.kind === "confetti") {
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = Math.max(0, Math.min(1, (1 - k) * 4) * p.alpha);
+      const angle = p.age * p.flip + p.ph;
+      const turn = ((angle % Math.PI) + Math.PI) % Math.PI;
+      const sheet = opticalImage("foil-studio");
       ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = Math.min(1, p.age * 8, (p.life - p.age) * 2.2) * p.alpha;
       ctx.translate(x, p.y);
-      ctx.rotate(p.rot + p.age * p.spin);
-      ctx.scale(1, Math.cos(p.age * p.flip + p.ph)); // ひらひら裏返る
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+      ctx.rotate(p.rot + p.age * p.spin + .30 * Math.sin(angle * .65));
+      if (sheet) {
+        // 各列は同じ立体を30度ずつ回して撮影した面。裏の色、折り目と稜線の反射が向きに追従する。
+        const col = Math.round(turn * 6 / Math.PI) % 6;
+        ctx.drawImage(sheet, col * 96, p.stock * 96, 96, 96, -p.size/2, -p.size/2, p.size, p.size);
+      } else {
+        // 読み込み中も同じ折れ形と二つの面を持つ。
+        const w = p.size * .22 * (.14 + .86 * Math.abs(Math.cos(angle))), h = p.size * .36;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.moveTo(-w,-h); ctx.quadraticCurveTo(.4*w,-.5*h,0,h); ctx.lineTo(-.6*w,.84*h); ctx.fill();
+        ctx.fillStyle = p.back; ctx.beginPath(); ctx.moveTo(-w,-h); ctx.lineTo(.58*w,-.8*h);
+        ctx.quadraticCurveTo(1.1*w,h*.2,0,h); ctx.quadraticCurveTo(.4*w,-.5*h,-w,-h); ctx.fill();
+      }
       ctx.restore();
     }
+  }
+
+  function throwFoil(x, y, vx, vy, silver, depth = Math.random()) {
+    const stock = Math.random() < .13 ? 4 : (silver ? 2 : 0) + Math.floor(Math.random()*2);
+    add({ kind: "confetti", x, y, vx, vy, stock, g: height * (.18 + .18*depth), drag: .56 + .3*(1-depth),
+      sway: 25 + 64*depth, size: 20 + 52*depth*depth, alpha: .59 + .41*depth,
+      color: silver ? "#cbd6ed" : "#f2c777", back: silver ? "#655674" : "#9d6238",
+      life: rnd(3.8,5.2), age: 0, rot: rnd(0,TAU), spin: rnd(-2.1,2.1), flip: rnd(1.65,3.8), ph: rnd(0,TAU) });
   }
 
   function frame(now) {
@@ -149,8 +170,8 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
       rain.acc += dt * rain.rate;
       while (rain.acc >= 1) {
         rain.acc -= 1;
-        add({ kind: "confetti", x: rnd(left - 40, left + width + 40), y: top - 20, vx: rnd(-40, 40), vy: rnd(120, 260), g: 60, drag: 0.4, sway: rnd(20, 60),
-          size: rnd(9, 17), color: pickOf(rain.colors), alpha: 1, life: rnd(3.2, 4.6), age: 0, rot: rnd(0, TAU), spin: rnd(-3, 3), flip: rnd(5, 11), ph: rnd(0, TAU) });
+        const depth = Math.random();
+        throwFoil(rnd(left-35,left+width+35), top-23, rnd(-45,45), height*(.12 + .10*depth), rain.silver, depth);
       }
       if (rain.left <= 0) rain = null;
     }
@@ -197,8 +218,12 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
     burst(x, y, { n = 18, colors = ["#fff"], kind = "spark", speed = [80, 320], angle = -Math.PI / 2, spread = Math.PI, gravity = 260, drag = 1.6, life = [0.4, 0.9], size = [10, 22], alpha = 1 } = {}) {
       for (let i = 0; i < n; i++) {
         const a = angle + rnd(-spread, spread), v = rnd(speed[0], speed[1]);
+        if (kind === "confetti") {
+          throwFoil(x, y, Math.cos(a) * v, Math.sin(a) * v, false);
+          continue;
+        }
         add({ kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: gravity, drag, size: rnd(size[0], size[1]), color: pickOf(colors), alpha,
-          life: rnd(life[0], life[1]), age: 0, ease: 1.4, len: 0.035, rot: rnd(0, TAU), spin: rnd(-4, 4), flip: rnd(6, 12), ph: rnd(0, TAU), sway: kind === "confetti" ? rnd(10, 40) : 0 });
+          life: rnd(life[0], life[1]), age: 0, ease: 1.4, len: 0.035, rot: rnd(0, TAU), spin: rnd(-4, 4), flip: rnd(6, 12), ph: rnd(0, TAU) });
       }
     },
     /** 十字のきらめきを範囲（中心 x,y・半径 rx,ry）に散らす */
@@ -216,7 +241,16 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
     /** 灯りの中を漂うほこり（colors を渡すと出し続け、null で止める） */
     motes(colors, perSecond = 9) { ambient = colors ? { colors, rate: perSecond, acc: 0 } : null; if (ambient) wake(); },
     /** 上から降る紙吹雪（seconds のあいだ） */
-    confetti(colors, { seconds = 2.4, perSecond = 46 } = {}) { rain = { colors, rate: perSecond, acc: 0, left: seconds }; wake(); },
+    confetti({ seconds = 2.4, perSecond = 30, silver = false } = {}) {
+      fit();
+      // 左右から一度だけ立ち上がる箔と、その後ゆっくり手前を横切る紙片。
+      for (const side of [-1, 1]) {
+        const x = left + width*(side < 0 ? .02 : .98);
+        for (let i=0; i<12; i++) throwFoil(x, top+height*rnd(.66,.84), -side*width*rnd(.18,.56), -height*rnd(.27,.78), silver);
+      }
+      rain = { silver, rate: perSecond, acc: 0, left: seconds };
+      wake();
+    },
     slow(k = 1) { rate = k; },
     clear() { parts = []; ambient = rain = null; },
     destroy() { alive = false; cancelAnimationFrame(raf); canvas.remove(); parts = []; },

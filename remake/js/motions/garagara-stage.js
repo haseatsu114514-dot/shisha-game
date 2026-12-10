@@ -175,13 +175,13 @@ export function ballPart(rank) {
   return { node, halo, rank: k, light: RANK_LIGHT[k] };
 }
 
-/** カウンターに立てた小さな黒板（賞と玉の色）。last はラストワン賞の案内、title はそのくじの名前 */
-function signPart(last, title = "シーシャくじ") {
-  const rows = last
-    ? [el("b.kj-sign-title", { text: "ラストワン賞" }), el("div.kj-sign-big", [ballPart("LAST").node]), el("span.kj-sign-note", { text: "最後の1枚を引いた方へ" })]
-    : [el("b.kj-sign-title", { text: title }),
-      ...["S", "A", "B", "C"].map((k) => el("div.kj-sign-row", [ballPart(k).node, el("span", { text: `${k}賞` })])),
-      el("span.kj-sign-note", { text: "ラストワン賞あり" })];
+/** 黒板には販売中のくじを掲示する。回転中に当選した賞が分からないようにする。 */
+function signPart(title = "シーシャくじ") {
+  const rows = [
+    el("b.kj-sign-title", { text: title }),
+    ...["S", "A", "B", "C"].map((k) => el("div.kj-sign-row", [ballPart(k).node, el("span", { text: `${k}賞` })])),
+    el("span.kj-sign-note", { text: "ラストワン賞あり" }),
+  ];
   const node = artPart("sign", "kj-sign", () => el("i.kj-sign-board"));
   node.append(el("div.kj-sign-text", rows));
   return node;
@@ -283,7 +283,7 @@ function lightLayer(view) {
  * overlays＝手前に重ねる幕（溜めの暗がり・賞の色の染まり・周辺減光）。
  * drum は回す胴（--th に角度を入れる）、handle は一緒に回るハンドル、rig は震えさせる抽選器の束。
  */
-export function stageParts({ last = false, look: wanted = "", title, view } = {}) {
+export function stageParts({ look: wanted = "", title, view } = {}) {
   const look = lookOf(wanted);
   // 胴の厚み: 同じ八角を奥（右上）へ7枚ずらして重ねる
   const sides = [...Array(7)].map((_, i) => el("i.kj-drum-side", { style: { "--i": String(7 - i) } }));
@@ -315,7 +315,7 @@ export function stageParts({ last = false, look: wanted = "", title, view } = {}
   const vignette = el("div.kj-vignette", { "aria-hidden": "true" });
   return {
     look, lux: KUJI_LOOKS[look].lux, auraColor: AURA,
-    scene: [shopBackdrop(), toplight, counter, signPart(last, title)],
+    scene: [shopBackdrop(), toplight, counter, signPart(title)],
     lights: [light.canvas],
     machine: [rig, el("i.kj-ground.kj-ground-tray"), tray, pillar],
     overlays: [dim, tint, vignette],
@@ -339,7 +339,7 @@ export function stageParts({ last = false, look: wanted = "", title, view } = {}
     /** 全面を賞の色で染める（k: 0〜1） */
     mood(k, color) {
       tint.style.background = color;
-      tint.style.opacity = (0.5 * k).toFixed(3);
+      tint.style.opacity = (0.29 * k).toFixed(3);
     },
     /** 舞台を暗くする（k: 0〜1。溜めのあいだ） */
     dim(k) { dim.style.opacity = k.toFixed(3); },
