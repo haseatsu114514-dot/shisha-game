@@ -5,6 +5,34 @@ import path from "node:path";
 import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
 
 await suite("title-arts", async (check) => {
+  await check("title-menu-opens-before-slow-art-and-falls-back-on-error", async page => {
+    const pattern = "**/slow-title-art-test.png";
+    let failImage;
+    const pending = new Promise(resolve => { failImage = resolve; });
+    await page.route(pattern, async route => {
+      await pending;
+      await route.abort();
+    });
+    try {
+      await page.evaluate(async () => {
+        const loader = await import("./js/scenes/title-art.js");
+        const title = await import("./js/scenes/title.js");
+        title.showTitle(await loader.prepareTitleArt({
+          character: "slow-test", file: "slow-title-art-test.png", url: "./slow-title-art-test.png",
+        }, 30));
+      });
+      const selectableTitle = page.locator(".title.art-in .title-item").first();
+      await selectableTitle.waitFor();
+      assert.equal(await selectableTitle.isEnabled(), true);
+      assert.equal(await page.locator(".title-art").getAttribute("data-character"), "slow-test");
+      failImage();
+      await page.locator('.title-art[data-character="keyvisual"]').waitFor();
+    } finally {
+      failImage();
+      await page.unroute(pattern);
+    }
+  });
+
   await check("boot-and-random", async page => {
     await page.locator(".title-art.ready").waitFor();
     const timing = await page.evaluate(() => {
