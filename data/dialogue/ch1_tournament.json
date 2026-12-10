@@ -940,7 +940,12 @@
         {
           "speaker": "sensu",
           "face": "normal",
-          "text": "技術は今日一番面白かった。だが、届け先が見えん"
+          "text": "技術は今日一番面白かった"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "誰のための一台か。それが見えない煙に、私は点をやらん"
         },
         {
           "speaker": "sensu",

@@ -1159,7 +1159,12 @@
         {
           "speaker": "dr_charcoal",
           "face": "smile",
-          "text": "無理はしなくていい。水を飲んで。それから、左をもう一口だけ頼めるかな"
+          "text": "無理はしなくていい。まず、水を飲んで"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "smile",
+          "text": "やさしく言いますね。……左をもう一口だけ、測らせてください"
         },
         {
           "speaker": "hajime",
