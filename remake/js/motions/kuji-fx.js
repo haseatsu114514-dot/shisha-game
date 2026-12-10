@@ -34,26 +34,29 @@ function glow(color) {
  * host に粒子の層を足す。返り値の burst / ring / star / confetti / motes で粒を出し、destroy で片付ける。
  * 時間は自分で進める（requestAnimationFrame）。slow(k) で全体の時間の進みを変えられる（当たりの一瞬の溜め）。
  */
-export function createFx(host, { className = "kj-fx" } = {}) {
+export function createFx(host, { className = "kj-fx", view = null } = {}) {
   const canvas = el("canvas", { class: className, "aria-hidden": "true" });
   host.append(canvas);
   const ctx = canvas.getContext("2d");
-  let parts = [], raf = 0, prev = 0, ox = 0, rate = 1, alive = true, blank = true;
+  let parts = [], raf = 0, prev = 0, rate = 1, alive = true, blank = true;
   let ambient = null, rain = null;
+  let left = 0, top = 0, width = 1280, height = 720;
   const wake = () => { if (alive && !raf) { prev = 0; raf = requestAnimationFrame(frame); } };
 
   function fit() {
-    const w = Math.max(1, host.clientWidth || 1280), h = Math.max(1, host.clientHeight || 720);
-    const cw = Math.round(w * SCALE), ch = Math.round(h * SCALE);
+    width = view?.w || host.clientWidth || 1280;
+    height = view?.h || host.clientHeight || 720;
+    left = view?.x ?? (1280 - width) / 2;
+    top = view?.y ?? 0;
+    const cw = Math.max(1, Math.round(width * SCALE)), ch = Math.max(1, Math.round(height * SCALE));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-    ox = (w - 1280) / 2;
   }
   const add = (p) => { if (parts.length < MAX) { parts.push(p); wake(); } };
 
   function draw(p) {
     const k = p.age / p.life; // 0→1
     const fade = p.fadeIn ? Math.min(1, k / p.fadeIn) * (1 - k) ** (p.ease || 1) : (1 - k) ** (p.ease || 1);
-    const x = p.x + ox;
+    const x = p.x;
     if (p.kind === "spark" || p.kind === "mote") {
       const size = p.size * (p.kind === "mote" ? 1 : 0.5 + 0.5 * (1 - k));
       const tw = p.kind === "mote" ? 0.55 + 0.45 * Math.sin(p.age * p.tw + p.ph) : 1;
@@ -137,7 +140,7 @@ export function createFx(host, { className = "kj-fx" } = {}) {
       ambient.acc += dt * ambient.rate;
       while (ambient.acc >= 1) {
         ambient.acc -= 1;
-        add({ kind: "mote", x: rnd(-ox - 20, 1300 + ox), y: rnd(60, 660), vx: rnd(-8, 8), vy: rnd(-14, -4), g: 0, drag: 0,
+        add({ kind: "mote", x: rnd(left - 20, left + width + 20), y: top + rnd(0.08, 0.92) * height, vx: rnd(-8, 8), vy: rnd(-14, -4), g: 0, drag: 0,
           size: rnd(5, 13), color: pickOf(ambient.colors), alpha: rnd(0.25, 0.6), life: rnd(2.4, 4.6), age: 0, fadeIn: 0.25, tw: rnd(2, 5), ph: rnd(0, TAU) });
       }
     }
@@ -146,7 +149,7 @@ export function createFx(host, { className = "kj-fx" } = {}) {
       rain.acc += dt * rain.rate;
       while (rain.acc >= 1) {
         rain.acc -= 1;
-        add({ kind: "confetti", x: rnd(-ox - 40, 1320 + ox), y: -20, vx: rnd(-40, 40), vy: rnd(120, 260), g: 60, drag: 0.4, sway: rnd(20, 60),
+        add({ kind: "confetti", x: rnd(left - 40, left + width + 40), y: top - 20, vx: rnd(-40, 40), vy: rnd(120, 260), g: 60, drag: 0.4, sway: rnd(20, 60),
           size: rnd(9, 17), color: pickOf(rain.colors), alpha: 1, life: rnd(3.2, 4.6), age: 0, rot: rnd(0, TAU), spin: rnd(-3, 3), flip: rnd(5, 11), ph: rnd(0, TAU) });
       }
       if (rain.left <= 0) rain = null;
@@ -165,7 +168,8 @@ export function createFx(host, { className = "kj-fx" } = {}) {
     blank = false;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); // 以降はステージの座標で描く
+    const sx = canvas.width / width, sy = canvas.height / height;
+    ctx.setTransform(sx, 0, 0, sy, -left * sx, -top * sy); // 以降はステージの座標で描く
     let n = 0;
     for (const p of parts) {
       p.age += dt;

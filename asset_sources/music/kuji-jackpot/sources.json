@@ -1,0 +1,96 @@
+{
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "redistribution": "Commercial use, editing and redistribution permitted. SoundKit inputs are the embedded MP3s in the pinned catalogue files.",
+  "encoding": "Stereo MP3, 44100 Hz, 96 kb/s",
+  "sources": [
+    {
+      "file": "build.mp3",
+      "title": "Dubstep Drum Roll",
+      "credit": "Soundza / SoundKit",
+      "source": "https://soundza.com/sound/dubstep-drum-roll",
+      "download": "https://raw.githubusercontent.com/soundza/soundkit/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/registry/soundza/sounds/dubstep-drum-roll.ts",
+      "license_declaration": "https://github.com/soundza/soundkit/blob/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/LICENSE-AUDIO",
+      "source_audio_sha256": "4d0ff482e61e821ff34ac3d413ec1536c67e57666c36b34b05e998eeac8a68f5",
+      "start_seconds": 0,
+      "ffmpeg_filter": "atempo=1.4,atrim=duration=1.22,afade=t=in:d=0.004,afade=t=out:st=1.170:d=0.05"
+    },
+    {
+      "file": "rise.mp3",
+      "title": "Fast Ascend Riser",
+      "credit": "Soundza / SoundKit",
+      "source": "https://soundza.com/sound/fast-ascend-riser",
+      "download": "https://raw.githubusercontent.com/soundza/soundkit/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/registry/soundza/sounds/fast-ascend-riser.ts",
+      "license_declaration": "https://github.com/soundza/soundkit/blob/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/LICENSE-AUDIO",
+      "source_audio_sha256": "8abd1581399aa8549377cd8c652ba1116e136168b26774323905d6fa965eccc7",
+      "start_seconds": 0,
+      "ffmpeg_filter": "anull,atrim=duration=0.45,afade=t=in:d=0.004,afade=t=out:st=0.390:d=0.06"
+    },
+    {
+      "file": "lock.mp3",
+      "title": "16bit Success sound",
+      "credit": "flush",
+      "source": "https://opengameart.org/content/16bit-success-sound",
+      "download": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-3/3b62423ed6c29b2a5e173209edb3686f8dff6c18/16bit-success-sound/sfx_-_success.ogg",
+      "license_declaration": "https://github.com/zuujis-cc0/opengameart-sound-effect-3/blob/3b62423ed6c29b2a5e173209edb3686f8dff6c18/README.md",
+      "source_audio_sha256": "fae896619cb90c001ebde73bd8076709de0e0955ce04d16fbc77ae45060c5ae3",
+      "start_seconds": 0,
+      "ffmpeg_filter": "anull,atrim=duration=1.1,afade=t=in:d=0.004,afade=t=out:st=0.970:d=0.13"
+    },
+    {
+      "file": "rattle.mp3",
+      "title": "Boardgame piece wobbles",
+      "credit": "Aidan_Walker",
+      "source": "https://opengameart.org/content/boardgame-piece-wobbles",
+      "download": "https://raw.githubusercontent.com/zuujis-cc0/opengameart-sound-effect-3/3b62423ed6c29b2a5e173209edb3686f8dff6c18/boardgame-piece-wobbles/boardgame_piece_wobbles/boardgame%20piece%20wobbles/wobble03.ogg",
+      "license_declaration": "https://github.com/zuujis-cc0/opengameart-sound-effect-3/blob/3b62423ed6c29b2a5e173209edb3686f8dff6c18/README.md",
+      "source_audio_sha256": "43e2578d4c1a5d96c23552b191c3c399a49c2e7d29f083e4906f4b1590d49107",
+      "start_seconds": 0.05,
+      "ffmpeg_filter": "anull,atrim=duration=1.1,afade=t=in:d=0.004,afade=t=out:st=1.040:d=0.06"
+    },
+    {
+      "file": "bell.mp3",
+      "title": "Bright Bell Chime",
+      "credit": "Soundza / SoundKit",
+      "source": "https://soundza.com/sound/bright-bell-chime",
+      "download": "https://raw.githubusercontent.com/soundza/soundkit/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/registry/soundza/sounds/bright-bell-chime.ts",
+      "license_declaration": "https://github.com/soundza/soundkit/blob/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/LICENSE-AUDIO",
+      "source_audio_sha256": "7800cb222e9d99929446d4124e0c92d65efd9a32eccc54e6783556b9b2346725",
+      "start_seconds": 0,
+      "ffmpeg_filter": "anull,atrim=duration=0.88,afade=t=in:d=0.004,afade=t=out:st=0.730:d=0.15"
+    },
+    {
+      "file": "crash.mp3",
+      "title": "Short Crash Cymbal",
+      "credit": "Soundza / SoundKit",
+      "source": "https://soundza.com/sound/short-crash-cymbal",
+      "download": "https://raw.githubusercontent.com/soundza/soundkit/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/registry/soundza/sounds/short-crash-cymbal.ts",
+      "license_declaration": "https://github.com/soundza/soundkit/blob/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/LICENSE-AUDIO",
+      "source_audio_sha256": "c0fd56be9888fdc25b3f8cac187986df80070dffcd0df4305bcaa0d94c742d82",
+      "start_seconds": 0,
+      "ffmpeg_filter": "anull,atrim=duration=0.86,afade=t=in:d=0.004,afade=t=out:st=0.720:d=0.14"
+    },
+    {
+      "file": "fanfare.mp3",
+      "title": "Level Up Success Fanfare",
+      "credit": "Soundza / SoundKit",
+      "source": "https://soundza.com/sound/level-up-success-fanfare",
+      "download": "https://raw.githubusercontent.com/soundza/soundkit/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/registry/soundza/sounds/level-up-success-fanfare.ts",
+      "license_declaration": "https://github.com/soundza/soundkit/blob/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/LICENSE-AUDIO",
+      "source_audio_sha256": "c51c4e1b7fecb699f8b53784ed47a43a10586ac07ce63d78a5ba8d37399c1c18",
+      "start_seconds": 0,
+      "ffmpeg_filter": "anull,atrim=duration=2.35,afade=t=in:d=0.004,afade=t=out:st=2.070:d=0.28"
+    },
+    {
+      "file": "finale.mp3",
+      "title": "Brass Fanfare Stinger",
+      "credit": "Soundza / SoundKit",
+      "source": "https://soundza.com/sound/brass-fanfare-stinger",
+      "download": "https://raw.githubusercontent.com/soundza/soundkit/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/registry/soundza/sounds/brass-fanfare-stinger.ts",
+      "license_declaration": "https://github.com/soundza/soundkit/blob/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/LICENSE-AUDIO",
+      "source_audio_sha256": "86da5178b0c29781c74d0d342b647ca3a630ef0e039d6fad99fed150c51fe0e4",
+      "start_seconds": 0.19,
+      "ffmpeg_filter": "anull,atrim=duration=2.85,afade=t=in:d=0.004,afade=t=out:st=2.530:d=0.32"
+    }
+  ]
+}

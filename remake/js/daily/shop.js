@@ -15,7 +15,7 @@ import { state, save } from "../core/state.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
 import { cueTransition, refreshPlaceCue, cancelPlaceCue } from "../core/transitions.js";
 import { addMoney, addStamina } from "../core/stats.js";
-import { SE, playBgm } from "../core/audio.js";
+import { SE, playBgm, warmKujiAudio } from "../core/audio.js";
 import { visitChar } from "./spots.js";
 import { RIO_AWAY_DAY, SHOP_TICKET_YEN } from "../core/rules.js";
 import { rioUnavailable as rioVisitReason } from "./spot-hours.js";
@@ -501,6 +501,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       tabs.append(el("button.shop-tab", { text: label, dataset: { tab: id, test: `shop-tab-${id}` }, onclick: () => {
         if (!live()) return;
         if (tab !== "kuji" && id === "kuji") {
+          warmKujiAudio();
           // 引く前に、演出の絵（その店のくじの抽選器・玉・札）を読み込んでおく（初めて回すときに部品が欠けないように）
           import("../motions/kuji-art.js").then((art) => kujiLooks(kujiShop).forEach((look) => art.warmKujiArt(look))).catch(() => {});
           import("../motions/garagara.js").catch(() => {}); // 演出のコードと、後ろの光の下ごしらえも先に済ませる
