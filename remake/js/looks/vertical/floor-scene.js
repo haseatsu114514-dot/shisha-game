@@ -13,7 +13,7 @@
 //   評判（VPM20・VPM27）: ◎を出すと＋2、○を出すと＋1。**店の評判として、営業をまたいで積み上がる**（ゲージは無い。数字だけ）。
 //     積み上がった評判が多いほど、客が増える（25ごとに一人。3人まで）。10からは、本編の人物（レア客）が遊びに来る。
 //   フィーバーは、切れるまで終了できない（VPM27）。
-//   アダムのダブルアップル（VPM28。ネタ）: アダムの注文を選んでシャッフルすると、ミックス案がすべてダブルアップルになる。出した後は、もとの並びへ戻る。
+//   アダムのダブルアップル（VPM28。試作専用）: アダムの注文を選んでシャッフルすると、ミックス案がすべてダブルアップルになる。出した後は、もとの並びへ戻る。
 //   ミックス案（VPM21）: はじめは4つ。心得の盤で6つまで開く（未解放枠は鍵の札）。本編の規則の handSize を、店の差し替えで渡す。
 //   ケアの手（VPM24）: 「炭を替える」「炭を下ろす」を「温度調整」ひとつにした。「あとで」は無い。
 // 会計の客が出たら、チリーンと鳴らす（VPM13。音はこの一つだけ）。
@@ -181,7 +181,8 @@ const MEDAL = { S: "medal-s", A: "medal-a", B: "medal-b", C: "medal-c" };
 /** 属性の印（メイン＝大きい角丸、サブ＝右下に重なる小さい丸）。絵は本編の印（remake/img/ui/tonari-floor/attr-*.webp）。 */
 const attrHtml = (art, id) => {
   const { main, sub } = MIXES[id];
-  return `<span class="fl-attr" role="img" aria-label="${WISH[main].label}がメイン${sub ? `、${WISH[sub].label}がサブ` : ""}"><img src="${art(`attr-${main}`)}" alt="">${sub ? `<img class="sub" src="${art(`attr-${sub}-sub`)}" alt="">` : ""}</span>`;
+  const showSub = sub !== main;
+  return `<span class="fl-attr" role="img" aria-label="${WISH[main].label}がメイン${showSub ? `、${WISH[sub].label}がサブ` : ""}"><img src="${art(`attr-${main}`)}" alt="">${showSub ? `<img class="sub" src="${art(`attr-${sub}-sub`)}" alt="">` : ""}</span>`;
 };
 
 export class FloorScene {
@@ -872,7 +873,7 @@ export class FloorScene {
         const ok = !live || !this.coach || this.coachExpects({ type: "order", tableId: table.id, mix: mix.id }); // チュートリアル: 今の段でやる一つだけを押せる
         const len = [...mix.name].length;
         return `<button class="fl-opt" data-act="fl-pick" data-i="${i}" data-rating="${mix.rating || ""}" data-len="${len >= 11 ? "xxl" : len >= 10 ? "xl" : len >= 9 ? "l" : len >= 8 ? "m" : len >= 7 ? "s" : ""}"
-          aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
+          aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
           ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・<wbr>")}</small>`}</span>
           ${mix.rating ? `<i class="fl-opt-rate" data-rating="${mix.rating}"><svg viewBox="0 0 24 24" aria-hidden="true">${RATE_SVG[mix.rating]}</svg></i>` : ""}</button>`;
       }).join("") + Array.from({ length: HAND_MAX - list.length }, () => `<span class="fl-opt fl-opt-locked" role="img" aria-label="ミックス案の枠。未解放">
@@ -1019,7 +1020,7 @@ export class FloorScene {
     if (bump && !this.phone.fixed) { r.root.dataset.bump = "false"; void r.root.offsetWidth; r.root.dataset.bump = "true"; }
   }
 
-  /* ── アダムのダブルアップル（VPM28。ネタ）: アダムの注文を選んでシャッフルすると、入れ替えが済んだ時に、ミックス案がすべてダブルアップルになる。
+  /* ── アダムのダブルアップル（VPM28。試作専用）: アダムの注文を選んでシャッフルすると、入れ替えが済んだ時に、ミックス案がすべてダブルアップルになる。
      アダムに出したら（または帰ったら）、もとの並び（その時のシャッフルで並んだもの）へ戻る。本編の規則は変えていない（並んでいる案を、試作の側で差し替えるだけ） ── */
 
   adamApply() {
@@ -1213,7 +1214,7 @@ export class FloorScene {
 
   doShuffle() {
     const id = this.panel?.id ?? this.sel, target = this.s.tables[id - 1];
-    const forAdam = target.phase === "order" && this.s.guests[target.guestId]?.charId === "adam";
+    const forAdam = !this.main && target.phase === "order" && this.s.guests[target.guestId]?.charId === "adam";
     if (!this.perform({ type: "shuffle", tableId: this.sel })) { this.nudge(this.el.querySelector(".fl-chip-shuffle")); return; }
     this.adam = forAdam ? { table: id, saved: null } : null; // アダムの注文を選んでシャッフルしたら、入れ替えが済んだ時にダブルアップルだけになる（VPM28）
     // 入れ替えには時間がかかるので、聞いている画面はいったん閉じて、店の時間を流す（その間に、ほかの卓を見られる）。済んだら、同じ卓の注文へ戻る
