@@ -293,3 +293,10 @@
 /* 幅320pxでも「ステータス」が隣のタブに付かない大きさ（13〜15px） */
 /* 「表示」の切替（ヒンジの小さな札）は MENU を閉じれば使える。開いている間は中身に重ねない */
 /* 縦持ち: 能力名と段位を1行目、丸を2行目、効き目の下に「次の段まで」を文字とゲージの1行で。1行 約130px → 約110px */
+
+.dm-loadout-slot { display: inline-flex; align-items: center; gap: .45em; margin: .2em; }
+
+.dm-loadout-picker { display: flex; flex-direction: column; gap: .5em; }
+.dm-loadout-picker .opt-grid { order: -1; display: grid; gap: .4em; }
+.dm-loadout-picker .opt { display: flex; align-items: center; flex-wrap: wrap; gap: .45em; padding: .6em; color: inherit; }
+.dm-loadout-picker .opt-note { display: none; }

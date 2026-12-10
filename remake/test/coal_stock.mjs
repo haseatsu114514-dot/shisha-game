@@ -77,11 +77,15 @@ assert.deepEqual(core.cleanCoalStock([1, 2]), {});
 // 4. 家シーシャは3個。一種類を3個そろえて使う。足りなければ何も使わない。
 s = core.newGame();
 s.coalStock = { flat_charcoal: 1, cube_charcoal: 1, dense_flat_charcoal: 5 };
+s.equip.charcoal = "dense_flat_charcoal";
 assert.deepEqual(coal.useHomeCoals(s), { dense_flat_charcoal: 3 });
 assert.deepEqual({ ...s.coalStock }, { flat_charcoal: 1, cube_charcoal: 1, dense_flat_charcoal: 2 });
 assert.equal(coal.homeCoalsReady(s), false, "別の種類を合計して3個にしない");
-s.coalStock = { flat_charcoal: 3, cube_charcoal: 4 };
-assert.deepEqual(coal.useHomeCoals(s, "cube_charcoal"), { cube_charcoal: 3 });
+s.coalStock = { cube_charcoal: 4 };
+assert.equal(coal.useHomeCoals(s), null, "別の形の炭で代替しない");
+s.coalStock.flat_charcoal = 3;
+s.equip.charcoal = "cube_charcoal";
+assert.deepEqual(coal.useHomeCoals(s), { cube_charcoal: 3 });
 assert.deepEqual(s.coalStock, { flat_charcoal: 3, cube_charcoal: 1 });
 s.coalStock = { dense_cube_charcoal: 2 };
 assert.equal(coal.useHomeCoals(s), null, "2個では家シーシャをしない");

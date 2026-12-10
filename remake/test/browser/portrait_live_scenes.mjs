@@ -119,12 +119,24 @@ await suite("portrait_live_scenes", async check => {
     await start(page);
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
+      Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true });
+      state.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
+      void (await import("./js/daily/menu.js")).openMenu({ tab: "items" });
+    });
+    const sheet = page.locator(".vt-sheet-pane");
+    await sheet.getByRole("button", { name: /炭.*フラット/ }).tap();
+    await sheet.getByRole("button", { name: /キューブ炭/ }).tap();
+    await sheet.getByRole("button", { name: /炭.*キューブ/ }).waitFor();
+    await page.locator(".vt-a").filter({ hasText: "閉じる" }).tap();
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
       const { openBench, newSession } = await import("./js/craft/session.js");
       const { stepVent, stepSetup, stepPlace } = await import("./js/craft/steps.js");
-      Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true });
+      const tutorial = newSession("tutorial");
+      await stepSetup(tutorial);
+      window.tutorialCoal = [tutorial.equip.charcoal, tutorial.coalTypes, state.equip.charcoal];
       const cs = newSession("practice");
       openBench(cs, {});
-      state.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       window.craftChoices = (async () => {
         await stepVent(cs);
         await stepSetup(cs);
@@ -141,10 +153,9 @@ await suite("portrait_live_scenes", async check => {
     await page.locator(".ts-eyecatch.in").tap();
     await native(page, "equipment");
     await button(page, "opt-closed").tap();
+    assert.deepEqual(await page.evaluate(() => window.tutorialCoal), ["flat_charcoal", Array(3).fill("flat_charcoal"), "cube_charcoal"]);
     const stove = page.locator(".vtc-stove");
-    await button(page, "vt-coal-cube_charcoal").tap();
-    assert.equal(await stove.locator("img.vtc-c-cold[src*='heat_cube_cold']").count(), 1);
-    await button(page, "vt-coal-confirm").tap();
+    assert.equal(await button(page, "vt-coal-cube_charcoal").count(), 0);
     await button(page, "vt-coal-four").tap();
     assert.equal(await stove.locator("img.vtc-c-cold[src*='heat_cube_cold']").count(), 4);
     await button(page, "vt-coal-triangle").tap();

@@ -45,23 +45,29 @@ export function useCoals(id, n, s = state) {
 /** 持ち物の札の文字。炭は残りの個数を添える（例「フラット炭 51個」） */
 export const coalChipText = (item, s = state) => isCoal(item?.id) ? `${item.name} ${coalStock(item.id, s)}個` : item?.name ?? "";
 
-/** 一台には同じ炭を使う。大会は所持しているPROを優先し、自宅は通常炭を先に使う。 */
-export function coalChoices(s = state, { home = false } = {}) {
+/** 一台には同じ炭を使う。装備欄には形ごとに一枠を出し、手持ちにPROがあれば候補にする。 */
+export function coalChoices(s = state) {
   const choices = [];
   for (const shape of SHAPES) {
     const dense = "dense_" + shape;
-    if (home && coalStock(shape, s) >= HOME_SHISHA_COALS) choices.push(shape);
-    else if (coalStock(dense, s) >= (home ? HOME_SHISHA_COALS : 1)) choices.push(dense);
-    else if (!home && (shape === SUPPLIED_COAL || coalStock(shape, s))) choices.push(shape);
+    if (coalStock(dense, s) > 0) choices.push(dense);
+    else if (shape === SUPPLIED_COAL || coalStock(shape, s) || [shape, dense].includes(s.equip?.charcoal)) choices.push(shape);
   }
   return choices;
 }
 
-export const homeCoalsReady = (s = state) => coalChoices(s, { home: true }).length > 0;
+/** 装備した形で同じ炭を3個そろえる。残数が足りない時は、同じ形の別等級だけを試す。 */
+export function homeCharcoal(s = state) {
+  const equipped = isCoal(s.equip?.charcoal) ? s.equip.charcoal : SUPPLIED_COAL;
+  const other = equipped.startsWith("dense_") ? equipped.slice(6) : "dense_" + equipped;
+  return [equipped, other].find(id => coalStock(id, s) >= HOME_SHISHA_COALS);
+}
+export const homeCoalsReady = (s = state) => !!homeCharcoal(s);
 
-/** 選んだ種類が3個そろう時だけ、自宅の一台に使う。 */
-export function useHomeCoals(s = state, id = coalChoices(s, { home: true })[0]) {
-  if (coalStock(id, s) < HOME_SHISHA_COALS) return null;
+/** 装備している炭が3個そろう時だけ、自宅の一台に使う。 */
+export function useHomeCoals(s = state) {
+  const id = homeCharcoal(s);
+  if (!id) return null;
   return { [id]: useCoals(id, HOME_SHISHA_COALS, s) };
 }
 

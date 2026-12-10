@@ -1,5 +1,5 @@
 // 本編と同じ工程を、保存済みのゲームを読み書きせず試す入口。
-// ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は機材選びから調整2回目までの通しの一台（CRN・P0）。
+// ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は装備中の機材で立ち上げから調整2回目までの通しの一台（CRN・P0）。
 // ?mode=rehearsal|tournament で場面（ランク・ライバルの小窓の出方）を切り替える（既定はリハーサル。pack〜heat・water は従来どおりレッスン）。
 // ?step=steam&chapter=1〜5 で章ごとの弾幕を、&attack=1 で習得済みのアタックを試せる。
 import { loadAll } from "../core/data.js";
@@ -158,7 +158,6 @@ export async function boot() {
       if (query.get("plan") === "1") {
         for (const flag of Object.values(COAL_UNLOCK)) state.flags[flag] = true;
         state.coalStock = { flat_charcoal: 4, cube_charcoal: 4 };
-        await stepSetup(cs);
         await stepPlace(cs);
       }
       await runHeat(cs);

@@ -85,7 +85,8 @@ await suite("mix-temperature", async check => {
       QA.cs.staffPractice = true;
       QA.core.state.owned.push("hagal_80beat", "rokuro_wan");
       QA.cs.rokuroPieces = { wan: { grade: "S", warped: false } };
-      QA.run = QA.steps.stepSetup(QA.cs).then(() => QA.steps.stepMix(QA.cs));
+      const { stepPanel } = await import("./js/craft/session.js");
+      QA.run = QA.steps.pickEquipment(stepPanel("setup", "機材 ハガル"), QA.cs, "bowl").then(() => QA.steps.stepMix(QA.cs));
     });
     const selector = id => page.locator(`[data-test="vt-${id}"]`);
     const add = id => selector(`mix-select-${id}`);

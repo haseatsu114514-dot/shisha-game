@@ -35,7 +35,7 @@ await suite("craft-progress", async check => {
       const model = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");
       const session = await import("./js/craft/session.js");
-      const { stepSetup } = await import("./js/craft/steps.js");
+      const { pickEquipment } = await import("./js/craft/steps.js");
       model.newGame(); model.state.chapter = 1; model.state.day = 14;
       const bowls = Object.values(DB.equipById).filter(item => item.type === "bowl").map(item => item.id);
       model.state.owned = [...new Set([...model.state.owned, ...bowls, "tanukish_lid"])];
@@ -43,7 +43,8 @@ await suite("craft-progress", async check => {
       gearCS.craftVersion = "sakurai";
       const { CRAFT_STEPS } = await import("./js/craft/practice.js");
       await session.openBench(gearCS, { steps: CRAFT_STEPS }).ready;
-      window.gearRun = stepSetup(gearCS);
+      const panel = session.stepPanel("setup", "機材 ハガル");
+      window.gearRun = pickEquipment(panel, gearCS, "bowl").then(id => { gearCS.equip.bowl = id; });
     });
     const panel = page.locator(".bench[data-step='setup'] .bench-panel");
     const compare = page.locator('[data-test="setup-compare"]');

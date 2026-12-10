@@ -81,7 +81,7 @@ await suite('craft-phone-layout', async check => {
     assert.equal(await page.evaluate(() => document.documentElement.dataset.density), 'phone');
 
     // 機材（器 → HMD → 炭）: 絵つきの札。上に一式の名前と「性能を見比べる」
-    await start('() => QA.steps.stepSetup(QA.cs)');
+    await start('async () => { for (const slot of ["bowl", "hms", "charcoal"]) QA.cs.equip[slot] = await QA.steps.pickEquipment(QA.S.stepPanel("setup", "機材"), QA.cs, slot); }');
     await page.locator(t('setup-compare')).waitFor();
     assert(await page.locator('.opt-grid .opt .opt-art').first().isVisible(), '機材の札に商品の絵が出る');
     await clean('機材: 器');

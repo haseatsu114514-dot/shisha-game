@@ -1,12 +1,11 @@
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
-// ステータス／人間関係／持ち物／システムの4タブ。中身は保存データを読むだけで、
-// 書き換えるのはシステムタブからタイトルへ戻るときだけ。
+// 持ち物の装備欄で次の一台に使うハガル・HMD・炭を変更できる。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
 import { el, yen } from "../core/util.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { DB, displayName, faceIconUrl, cgUrl } from "../core/data.js";
-import { state, STAT_KEYS, STAT_JA } from "../core/state.js";
+import { state, save, STAT_KEYS, STAT_JA } from "../core/state.js";
 import { step, RANK_LABELS, affinityLevel, currentCondition } from "../core/stats.js";
 import { nextStepProgress } from "../core/stat-progress.js";
 import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "../core/chapter-clock.js";
@@ -18,12 +17,12 @@ import { growthEnabled, gaugeAt, hidaneTotal } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
-import { flavorStock, ownedFlavorIds } from "./shop.js";
-import { coalChipText } from "../core/coal-stock.js";
+import { equipmentProductArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
 import { unclaimedAwardCount } from "../core/awards.js";
+import { coalChipText } from "../core/coal-stock.js";
 import { ownedRamune } from "../core/ramune.js";
 import { ramuneRow } from "./stamina-guide.js";
 
@@ -186,8 +185,41 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       back.focus({ preventScroll: true });
     };
 
+    const openGear = async type => {
+      const host = el("section.dm-card.dm-loadout-picker");
+      const back = () => {
+        show("items");
+        panel.querySelector(`[data-test="menu-slot-${type}"]`)?.focus({ preventScroll: true });
+      };
+      const backButton = (label, action, test) => el("button.dm-btn", {
+        type: "button", text: label, dataset: { test }, onclick: action,
+      });
+      const detail = el("section.dm-card", { hidden: true });
+      panel.replaceChildren(backButton("装備欄に戻る", back, "menu-gear-back"), host, detail);
+      panel.scrollTop = 0;
+      const [{ pickEquipment }, { equipmentComparisonRows }] = await Promise.all([
+        import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
+      ]);
+      if (!host.isConnected || state !== owner) return;
+      const cs = { mode: "practice", equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
+      const picked = pickEquipment(host, cs, type, ({ title, body }) => {
+        host.hidden = true;
+        detail.hidden = false;
+        const candidates = [...host.querySelectorAll(".opt-grid > button")].map(b => DB.equipById[b.dataset.test.slice(4)]);
+        detail.replaceChildren(el("b", { text: title }), el("ul", equipmentComparisonRows(cs, candidates)), body, backButton("選択に戻る", () => {
+          detail.hidden = true; host.hidden = false; panel.scrollTop = 0;
+        }, "setup-compare-close"));
+        panel.scrollTop = 0;
+      });
+      const chosen = await picked;
+      if (!host.isConnected || state !== owner) return;
+      owner.equip[type] = chosen;
+      save();
+      back();
+    };
+
     const render = (id) => id === "people" ? peopleTab()
-      : id === "items" ? itemsTab(openRecipe)
+      : id === "items" ? itemsTab(openRecipe, openGear)
       : id === "system" ? systemTab(choose, saveOk, saveRule)
       : statusTab();
 
@@ -222,7 +254,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         if (viewer) { viewer.click(); return; }
         const help = root.querySelector('.dm-help[aria-expanded="true"]');
         if (help && e.key === "Escape") { help.click(); return; }
-        const back = panel.querySelector('[data-test="recipe-back"]');
+        const back = panel.querySelector('[data-test="recipe-back"], [data-test="menu-gear-back"]');
         if (back && e.key === "Escape") { back.click(); return; }
         close();
         return;
@@ -454,9 +486,10 @@ function peopleTab() {
 
 // ---------------------------------------------------------------- 持ち物
 
-function itemsTab(openRecipe) {
+function itemsTab(openRecipe, openGear) {
   const flavors = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const equipment = (state.owned || []).map((id) => DB.equipById[id]).filter(Boolean);
+  const slots = { bowl: "ハガル", hms: "HMD", charcoal: "炭" };
   const inUse = new Set(Object.values(state.equip || {}));
   const gifts = equipment.filter((e) => e.gift);
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
@@ -470,9 +503,21 @@ function itemsTab(openRecipe) {
     ...tabHeading("持ち物", [
       "フレーバーは1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。",
       "炭は1箱（フラット54個・キューブ36個）で、残りの個数が札に出る。家シーシャで3個、大会は炭の配置と調整で使い、足りない分は大会が同じ形の通常炭を支給する。",
-      "機材は紫の札が今使っているもの。点線の札は贈り物。",
+      "装備欄で選んだ機材と炭を、次の一台から使う。",
       recipes.length ? "レシピ帳は名前をタップすると、材料・黄金比・発見日を確認できる。" : null,
     ], "items"),
+    card("装備", [
+      ...Object.entries(slots).map(([type, label]) => {
+        const item = DB.equipById[state.equip?.[type]];
+        return el("button.dm-btn.dm-loadout-slot", { type: "button", dataset: { test: "menu-slot-" + type },
+          onclick: () => openGear(type) }, [item ? equipmentProductArt(item.id, 40) : null, el("small", { text: label }), el("b", { text: coalChipText(item) || "未装備" })]);
+      }),
+      equipment.length ? el("details", [
+        el("summary", { text: "所持機材と在庫" }),
+        el("div.dm-chips", equipment.map(item => el(`span.dm-chip${inUse.has(item.id) ? ".on" : ""}${item.gift ? ".gift" : ""}`, { text: coalChipText(item) }))),
+        gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
+      ]) : null,
+    ], "menu-equipment"),
     el("div.dm-grid.dm-items", [
       card("フレーバー", [
         el("div.dm-flavors", flavors.length ? flavors.map((f) => {
@@ -489,10 +534,6 @@ function itemsTab(openRecipe) {
         ramune.length ? card("回復アイテム", [
           el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id]))),
         ], "menu-ramune") : null,
-        card("機材", [
-          el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: coalChipText(e) })) : [el("span.dm-empty", { text: "まだ持っていない" })]),
-          gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
-        ], "menu-equipment"),
         gear.length ? card("遊びの道具", [
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,

@@ -28,7 +28,7 @@ import { mixView } from "./craft/mix.js";
 import { pullView } from "./craft/pull.js";
 import { packView } from "./craft/pack.js";
 import { holesView } from "./craft/holes.js";
-import { coalShapeView, coalCountView } from "./craft/coal-plan.js";
+import { coalCountView } from "./craft/coal-plan.js";
 import { heatView } from "./craft/heat.js";
 import { careView } from "./craft/care.js";
 import { timerView } from "./craft/timer.js";
@@ -52,7 +52,7 @@ import { timerView } from "./craft/timer.js";
  *   tutorial     … 説明のスポットライトの段（無くてよい。書き方は craft/tutorial.js の冒頭）。
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
-const VIEWS = [waterView, mixView, packView, holesView, coalShapeView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
+const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -491,7 +491,7 @@ export function createCraftScene(frame) {
     }
     thermo.sync(view.thermo?.(bench) || null);
     const source = bench.querySelector(".draw-feel-gauge");
-    const hideDraw = viewDef === waterView || viewDef === coalShapeView || !source || source.hidden;
+    const hideDraw = viewDef === waterView || !source || source.hidden;
     if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
     if (!hideDraw) {
       const { current, forecast } = source.dataset;
