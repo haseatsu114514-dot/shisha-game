@@ -248,7 +248,7 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
 }
 
 // 福引専用の配布音源。くじタブで先読みし、共通のSE音量・ミュートに乗せる。
-const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, lock: 0.81, rattle: 0.88,
+const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, prism: 0.76, lock: 0.81, rattle: 0.88,
   bell: 0.65, crash: 0.90, fanfare: 0.82, finale: 1 });
 const kujiFile = cue => `kuji/${cue}.mp3`;
 

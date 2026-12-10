@@ -151,6 +151,10 @@ await suite("look-vertical-motion", async (check) => {
     ]);
     await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-LAST"); });
     await page.locator('.kj-opening[data-phase="LAST"]').waitFor();
+    const cut = page.locator(".kj-opening");
+    assert.equal((await cut.textContent()).trim(), "", "賞名を予告に書かず、撮影した象眼の光だけで伝える");
+    assert.match(await cut.getAttribute("aria-label"), /虹/);
+    assert.equal(await cut.locator("canvas.kj-lens-film").count(), 1);
     const viewport = await page.locator("#vt-motion").boundingBox();
     const opening = await page.locator(".kj-opening").boundingBox();
     assert(Math.abs(opening.y - viewport.y) < 2 && Math.abs(opening.height - viewport.height) < 2, "回転前の予告が縦の全面を覆う");
@@ -188,6 +192,41 @@ await suite("look-vertical-motion", async (check) => {
     await page.locator(".kuji-close").tap();
     await page.evaluate(() => window.__kuji);
     assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...TALL, pageEntry: withLook("vertical") });
+
+  await check("kuji-prism-and-foil", async page => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const { warmKujiArt } = await import("./js/motions/kuji-art.js");
+      await warmKujiArt();
+      window.__spoiler = false;
+      window.__checkKuji = new MutationObserver(() => {
+        const stage = document.querySelector(".mo-garagara");
+        if (stage?.textContent.includes("確定") || stage?.querySelector(".kj-sign-title")?.textContent === "ラストワン賞") {
+          window.__spoiler = true;
+        }
+      });
+      window.__checkKuji.observe(document.body, { childList: true, subtree: true, characterData: true });
+      window.__kuji = window.__remake.dev.motion("garagara-LAST");
+    });
+    await page.locator(".kj-opening canvas").waitFor();
+    const pearl = page.locator('.kj-pearl-shot[data-rank="LAST"] .kj-pearl-product');
+    await pearl.waitFor({ timeout: 16000 });
+    assert.match(await pearl.getAttribute("src"), /pearl-noir\.webp$/);
+    assert.equal(await page.locator(".kj-axle-inlay.on").count(), 1);
+    const stock = await page.evaluate(async () => {
+      const { opticalImage } = await import("./js/motions/kuji-optics.js");
+      const sheet = opticalImage("foil-studio");
+      return [sheet?.naturalWidth, sheet?.naturalHeight];
+    });
+    assert.deepEqual(stock, [576, 480], "5種の箔を6つの角度で撮影したシート");
+    const prizeCard = page.locator(".kuji-card.reveal.rank-LAST");
+    await prizeCard.waitFor();
+    assert.match(await prizeCard.evaluate(node => getComputedStyle(node).backgroundImage), /stock-silver\.webp/);
+    assert.match(await prizeCard.locator(".kj-art").evaluate(node => getComputedStyle(node).backgroundImage), /award-window\.webp/);
+    assert.equal(await page.evaluate(() => { window.__checkKuji.disconnect(); return window.__spoiler; }), false);
+    await page.locator(".kuji-close").tap();
+    await page.evaluate(() => window.__kuji);
   }, { ...TALL, pageEntry: withLook("vertical") });
 
   await check("landscape-keeps-motions-on-the-stage", async (page) => {
