@@ -130,7 +130,7 @@ await suite("portrait_live_scenes", async check => {
     await sheet.getByRole("button", { name: /炭.*フラット/ }).tap();
     await sheet.getByRole("button", { name: /キューブ炭/ }).tap();
     await sheet.getByRole("button", { name: /炭.*キューブ/ }).waitFor();
-    await page.locator(".vt-a").filter({ hasText: "閉じる" }).tap();
+    await page.locator(".vt-a").filter({ hasText: "ゲームへ戻る" }).tap();
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
       const { openBench, newSession } = await import("./js/craft/session.js");
