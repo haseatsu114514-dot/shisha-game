@@ -43,7 +43,10 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票" });
   const scene = el("article.ballot-scene");
-  const progress = el("div.ballot-progress", gifts.map(() => el("i")));
+  const progress = el("div.ballot-progress", gifts.map(({ judge }) => {
+    const face = faceIconUrl(judge);
+    return el("i", { title: nameOf(judge) }, face ? [el("img", { src: face, alt: "" })] : [nameOf(judge).slice(0, 1)]);
+  }));
   const header = el("header.ballot-header", [
     el("div.ballot-broadcast", [el("b.tournament-live", { text: "LIVE" }), el("span", { text: event })]),
     progress,
@@ -62,14 +65,15 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     const number = el("b", { text: String(score) });
     const place = el("b", { text: String(rank) });
     const face = faceIconUrl(id);
+    const received = el("span.ballot-received", { "aria-hidden": "true" });
     const cell = el("li", { dataset: { contestant: id, rank: String(rank) } }, [
       el("div.ballot-standing", [
         el("small.ballot-place", [place, "位"]),
         face ? el("img", { src: face, alt: nameOf(id) }) : el("span.sr-only", { text: nameOf(id) }),
       ]),
-      el("strong", [number, el("em", { text: "点" })]),
+      received, el("strong", [number, el("em", { text: "点" })]),
     ]);
-    totals.set(id, { score, number, cell, place });
+    totals.set(id, { score, number, cell, place, received });
     return cell;
   });
   const board = el("section.ballot-paper", { "aria-label": "出場者の累計得点" }, [
@@ -145,6 +149,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     showBalance(left - spent, left);
     for (const { id, points } of to) {
       const entry = totals.get(id);
+      entry.received.replaceChildren(...Array.from({ length: points }, () => el("i.ballot-token")));
       entry.score += points;
       entry.number.textContent = String(entry.score);
       entry.number.classList.add("scored");
@@ -157,21 +162,24 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   }
   function present() {
     const { judge, to } = gifts[index];
-    const current = String(index + 1).padStart(2, "0");
     phase = "portrait";
     dialog.style.setProperty("--ink-accent", colorOf(judge));
     dialog.dataset.judge = judge;
     progress.setAttribute("aria-label", `審査員 ${index + 1}人目、全${gifts.length}人`);
+    progress.children[index - 1]?.removeAttribute("aria-current");
+    progress.children[index].setAttribute("aria-current", "step");
     progress.children[index].classList.add("lit");
     const portrait = bustOf(judge, { cls: ".ballot-bust", closeup: true, zoom: 2.1, headTop: 0.035, name: nameOf(judge) });
     const title = el("div.ballot-title", [
       el("span.ballot-speaker-role", { text: judge === "sensu" ? "審査員長" : judge === "samechan" ? "ゲスト審査員" : "審査員" }),
       el("h1", { text: nameOf(judge) }),
     ]);
-    hero.replaceChildren(portrait, title,
-      el("div.ballot-index", { "aria-hidden": "true" }, [el("b", { text: current }), el("small", { text: `／ ${String(gifts.length).padStart(2, "0")}` })]));
+    hero.replaceChildren(portrait, title);
     showBalance(remainingOf(judge));
-    for (const { number } of totals.values()) number.classList.remove("scored");
+    for (const { number, received } of totals.values()) {
+      number.classList.remove("scored");
+      received.replaceChildren();
+    }
     comment.classList.add("pending");
     // 工程と配合を分担し、最終回では制作ランクにも一言返す。
     const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;

@@ -95,7 +95,8 @@ export async function boot() {
   // 通しの一台は持ち込みの葉を用意しておく（ショップを通らないため）
   state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
-  const cs = step === "care" ? newCarePracticeSession() : newSession(mode);
+  const cs = step === "care" ? newCarePracticeSession(query.get("mode") === "tournament" ? "tournament" : "tutorial") : newSession(mode);
+  if (step === "care" && ["hands", "basket"].includes(query.get("careLook"))) cs.carePreviewLook = query.get("careLook");
   const firstOrder = mode === "tutorial" && query.get("order") === "first";
   if (firstOrder) configureFirstBrew(Object.assign(cs, { onboarding: true }));
   if (step === "steam" || step === "water-setup") {
@@ -133,7 +134,7 @@ export async function boot() {
   await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
-  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes", "heat", "steam"].includes(step)
+  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes", "heat", "steam", "pull", "care"].includes(step)
     ? await import("../looks/vertical.js") : null;
   if (vertical) {
     document.documentElement.dataset.look = "vertical";

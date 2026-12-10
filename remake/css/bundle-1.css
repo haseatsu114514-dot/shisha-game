@@ -3519,6 +3519,11 @@ html:root[data-density="phone"] body:not(:root) .gfx-cutin.t-peak .gfx-cutin-tex
   font-size: max(25px, calc(14px / var(--k, 1)));
 }
 
+.rule-course { display: flex; justify-content: space-between; list-style: none; margin: 0; padding: 0; }
+.rule-stop + .rule-stop::before { content: "›"; margin-right: .5em; color: #87673c; }
+.rule-fine-print summary { cursor: pointer; padding: .6em 0; font-weight: 700; }
+.rule-fine-print p { line-height: 1.6; }
+
 /* ===== css/ch2-preview.css ===== */
 /* 独立した第2章試遊。地図の絵は共有assets、操作と進行はこのページのメモリのみ。 */
 .ch2-city { --ch2-accent: #a9eadc; --ch2-panel: #10242bf2; }

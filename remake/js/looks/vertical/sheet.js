@@ -27,7 +27,7 @@ export function createSheetScene(frame) {
     host.dataset.kind = inner.kind || "";
     frame.root.dataset.sheet = inner.kind || "";
     // LIME は試作どおり（VPM07・VPM10・VPN15）スマホのアプリの画面いっぱいに出し、十字キーと丸ボタンは置かない（戻る・閉じるは画面の中）
-    const fullModal = inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box:is(.cfg-modal, .saveload-modal, .xfer-box)");
+    const fullModal = inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box:is(.cfg-modal, .saveload-modal, .xfer-box, .rule-sheet-modal)");
     // 店の1階の売り場と、そこから開く商品の説明（.shop-dialog のシート）も画面いっぱいに出す（#4801「窮屈」）。
     // 十字キーと丸ボタンの段を置かず、その分の高さで商品の札を2列に並べる。売り場の札は写しの見出しの下に出る（sheet-mirror.js）
     const fullShop = inner.kind === "shop" ? !!document.querySelector("#screen > section.shop-paper:not(.shop-entry):not(.done)")
