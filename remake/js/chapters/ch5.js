@@ -762,11 +762,6 @@ function renderComplete(owner) {
   const pending = chapterFiveCreditsPending(state);
   const next = button(owner, pending ? "スタッフロールへ" : "スタッフロールを見る", "complete-credits", () => renderStaffRoll(owner), true);
   const actions = completionActions(owner, button, next, { onTitle: pending ? undefined : backToTitle });
-  const cardAction = flavorCardButton({
-    mix: chapterFiveProgress(state).secondCup?.mix,
-    event: "EXHIBITION MATCH", milestone: "第5章クリア", test: "end-flavor-card",
-  });
-  if (cardAction) actions.splice(1, 0, cardAction);
   actions.push(...reflectionActions(owner)); // 時間を使わない盤の入口はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
     `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの NEXT CYCLE から、${nextCycle}周目をはじめられます。` : ""}`, "",
