@@ -1270,7 +1270,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await book.getByText("LIME・返事待ち").count(), 0);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chapter-planner.png` });
     await page.locator(t("vt-a")).tap();
-    assert(await book.isHidden());
+    await book.waitFor({ state: "hidden" });
     assert.deepEqual(await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
       return [state.day, state.slot, state.pendingInvite.sender];
