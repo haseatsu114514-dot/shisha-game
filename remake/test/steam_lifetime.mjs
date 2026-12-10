@@ -1,6 +1,7 @@
 // Real steam module; deferred asset/help/countdown/timer and DOM ports isolate lifetime boundaries.
 import assert from 'node:assert/strict';
 import * as craftVersion from '../js/core/craft-version.js';
+import * as steamTime from '../js/craft/steam-time.js';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { test } from 'node:test';
@@ -13,7 +14,7 @@ const dodgeField = await import('../js/craft/dodge-field.js');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve(); };
 
-async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], refreshRadius = 90 } = {}) {
+async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], refreshRadius = 90, onDraw } = {}) {
   const ready = deferred(), help = deferred(), countdown = deferred(), sleeps = [], frames = new Map();
   const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [] };
   const nodes = new Map();
@@ -55,13 +56,13 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
       explainTutorialStep: () => help.promise, refreshBench: noop, reactAudience: noop, setPlayerMental: (_cs, level) => metrics.mental.push(level),
       setBenchTemperature: noop, setBenchRankProgress: (_cs, live) => metrics.rank.push(live), scoreStep: () => metrics.score++ },
     './attack-training.js': { hasAttackTraining: () => false, ATTACK_LOCK_REASON: 'locked' },
-    './steam-time.js': { steamSecondsOf: () => 300, steamDodgeSeconds: () => 30, steamTimeLabel: () => '5min' },
+    './steam-time.js': craft.steamSeconds != null ? steamTime : { steamSecondsOf: () => 300, steamDodgeSeconds: () => 30, steamTimeLabel: () => '5min' },
     './digital-clock.js': { buildDigitalClock: () => ({ root: new Node(), update: noop }) },
     './common.js': { autoSkill: () => manual ? null : 'good', resultCard: async () => { metrics.result++; }, keys: map => { keymap = map; return () => metrics.unkey++; }, popStamp: noop },
     './conditions.js': { craftConditions: () => ({ rainy: false }), temperatureAfterSteam: () => .5, steamFocusNote: () => null, rollSteamVariation: () => ({ offset: 0, transfer: 1 }) },
     './steam-forecast.js': { buildSteamTemperature: () => ({ root: new Node(), update: noop }) },
     './steam-climate.js': { steamClimate: () => ({ transfer: 1 }) },
-    './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (_time, x, y) => { metrics.cursor = [x, y]; }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: {} },
+    './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { spark: '' } },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
     './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildWordCutFx: noop },
@@ -120,6 +121,24 @@ function assertCancelled(h) {
   assert.equal(h.metrics.unkey, 1); assert.equal(h.metrics.abort, 1);
   assert.equal(h.panel.inert, false);
 }
+
+test('10-minute tournament shows a warning on the first frame and keeps spawning through the last second', async () => {
+  const frames = [], seen = new WeakSet();
+  let lastSpawn = 0;
+  const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 1, steamSeconds: 600 },
+    onDraw(time, bullets, warning) {
+      if (!bullets) return;
+      for (const b of bullets) if (!seen.has(b)) { seen.add(b); lastSpawn = time; }
+      frames.push({ time, wave: warning?.kind, bullets: bullets.length });
+    } });
+  await h.startCountdown(); h.countdown.resolve(); await flush();
+  for (let i = 0; h.frames.size && i < 410; i++) h.advanceFrame(50);
+  assert.equal(frames[0].wave, 'passingStars');
+  assert(frames.every(f => f.bullets || f.wave));
+  assert(new Set(frames.map(f => f.wave).filter(Boolean)).size >= 6);
+  assert(lastSpawn > 19.2 && lastSpawn < 20);
+  assert(Math.abs(frames.at(-1).time - 20) < .051);
+});
 
 test('unlearned attack announces the lesson on its disabled button', async () => {
   const h = await harness();

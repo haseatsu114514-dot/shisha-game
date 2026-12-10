@@ -105,11 +105,30 @@ function drawWaveWarning(ctx, warning, width, height) {
   ctx.setLineDash([]);
 }
 
+function trailImage(length, thickness, color, scale) {
+  const image = document.createElement("canvas");
+  image.width = Math.ceil(length * scale); image.height = Math.ceil(4 * scale);
+  const ctx = image.getContext("2d");
+  if (!ctx) return null;
+  const gradient = ctx.createLinearGradient(0, 0, image.width, 0);
+  gradient.addColorStop(0, "#dcd4b600"); gradient.addColorStop(1, color);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, (image.height - thickness * scale) / 2, image.width, thickness * scale);
+  return image;
+}
+
 export function buildSteamWorld(width, height, initialLevel = "steady") {
   const canvas = el("canvas.dodge-world", { "aria-hidden": "true", dataset: { test: "steam-world" } });
   const scale = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext("2d");
+  const straightTrail = trailImage(28, 1.3, "#e5d4ad70", scale);
+  const curvedTrail = trailImage(38, 2, "#d5a9ffa0", scale);
+  const forecast = el("canvas.dodge-forecast", { "aria-hidden": "true" });
+  forecast.width = canvas.width; forecast.height = canvas.height;
+  const forecastCtx = forecast.getContext("2d");
+  forecastCtx?.setTransform(scale, 0, 0, scale, 0, 0);
+  let drawnWarning = null, drawnShots = 0;
   const mist = ["left", "right"].map((key) => el(`i.dodge-mist.${key}`, {
     style: { "--mist": `url("${smokeUrl(key)}")` }, "aria-hidden": "true",
   }));
@@ -117,7 +136,7 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   // 弾幕の間、目を閉じたはじめが背景にうっすら浮かぶ（オーナー指定の見せ方）。
   const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" } },
     [el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
-  const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, canvas, ...mist]);
+  const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, canvas, forecast, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // 専用の固定シード。背景の粒で、弾や気候のMath.randomの順序を変えない。
   let seed = 314159;
@@ -125,6 +144,11 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   const motes = Array.from({ length: 52 }, () => ({ x: random() * width, y: random() * height, r: .5 + random() * 1.3, p: random() * 6.28 }));
   let lastDraw = -Infinity, burst = null;
   const draw = (time, hx, hy, bullets = [], warning = null, level = "steady", graze = null) => {
+    if (forecastCtx && (warning !== drawnWarning || (warning && warning.launched !== drawnShots))) {
+      forecastCtx.clearRect(0, 0, width, height);
+      if (warning) drawWaveWarning(forecastCtx, warning, width, height);
+      drawnWarning = warning; drawnShots = warning?.launched ?? 0;
+    }
     if (!ctx || time - lastDraw < .032) return;
     lastDraw = time;
     canvas.dataset.frame = time.toFixed(2);
@@ -158,14 +182,15 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
       if (b.word || b.type === "laser" || b.type === "tide") continue;
       const x = b.x + b.w / 2, y = b.y + b.h / 2;
       const vx = b.trailX ?? b.vx, vy = b.trailY ?? b.vy;
-      const length = (b.drift ? 38 : 28) / Math.hypot(vx, vy);
-      const dx = vx * length, dy = vy * length;
-      const trail = ctx.createLinearGradient(x - dx, y - dy, x, y);
-      trail.addColorStop(0, "#dcd4b600"); trail.addColorStop(1, b.drift ? "#d5a9ffa0" : "#e5d4ad70");
-      ctx.strokeStyle = trail; ctx.lineWidth = b.drift ? 2 : 1.3;
-      ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x, y); ctx.stroke();
+      const trail = b.drift ? curvedTrail : straightTrail;
+      if (!trail) continue;
+      const unit = scale / Math.hypot(vx, vy), cos = vx * unit, sin = vy * unit;
+      ctx.setTransform(cos, sin, -sin, cos, x * scale, y * scale);
+      const length = b.drift ? 38 : 28;
+      ctx.drawImage(trail, -length, -2, length, 4);
     }
-    if (warning) drawWaveWarning(ctx, warning, width, height);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if (!forecastCtx && warning) drawWaveWarning(ctx, warning, width, height);
     if (graze && time - graze.time < .3) {
       const progress = (time - graze.time) / .3;
       const radius = 16 + (reduced ? 0 : progress * 11);

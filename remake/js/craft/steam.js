@@ -24,7 +24,7 @@ import { buildMentalTrace } from "./mental.js";
 import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildWordCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
 import { HEART_SIZE, heartHitRadius, bulletBodyTouches, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
-import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
+import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -153,7 +153,8 @@ export async function runSteamDodge(cs) {
   const dur = steamDodgeSeconds(cs, seconds);
   const random = () => rand(0, 1);
   const nextWaveKind = createWaveSequence(table, random);
-  const firstWave = tutorial ? 4 : table.rank ? Math.min(pace.waveEvery, dur * .45) : table.waveEvery;
+  const chapterWaves = !tutorial && table.rank > 0;
+  const firstWave = tutorial ? 4 : chapterWaves ? 0 : table.waveEvery;
   const focus = craftCondition(cs).focus;
   const hitR = steamHeartRadius(focus);
   heart.style.setProperty("--heart-size", `${HEART_SIZE}px`);
@@ -449,7 +450,7 @@ export async function runSteamDodge(cs) {
     bullets.push({ node, type, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, drift, age: 0, w, h, word });
   };
   const spawn = () => {
-    if (table.rank && warning && time < warning.due) {
+    if (table.rank && warning && !warning.opening && time < warning.due) {
       // 予告中は、長い言葉も心から離れた左右の縁を縦に通す。
       const x = hx < W / 2 ? W - 48 : 48;
       const fromTop = hy >= H / 2;
@@ -587,15 +588,18 @@ export async function runSteamDodge(cs) {
         renderTemperature(temperatureAfterSteam(cs, Math.min(1, time / dur) * seconds, heatJitter));
         moveInput(dt);
         if (time >= nextWave && time < dur - 2) {
-          const plan = planWave(nextWaveKind(), { width: W, height: H, hx, hy, random });
-          warning = { ...plan, shots: waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed }), launched: 0, due: time + pace.warn };
+          const opening = nextWave === 0 && dur >= 2 * pace.waveEvery;
+          const kind = opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
+          const plan = planWave(kind, { width: W, height: H, hx, hy, random });
+          const { warn, speed } = waveTiming(table, pace, kind);
+          warning = { ...plan, shots: waveBullets(plan, { width: W, height: H, speed }), launched: 0, due: time + warn };
           box.classList.add("warning"); box.dataset.wave = warning.kind;
           const side = warning.side;
           box.dataset.side = side === "point" ? (warning.y < 0 ? "top" : "bottom")
             : typeof side === "number" ? (side ? "right" : "left") : side;
-          nextWave = time + pace.waveEvery;
+          nextWave = (opening ? 0 : time) + pace.waveEvery;
         }
-        if (time >= nextSpawn && time < dur - 0.8) {
+        if (time >= nextSpawn && time < (chapterWaves ? dur : dur - 0.8)) {
           spawn();
           nextSpawn = time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
         }
@@ -623,7 +627,7 @@ export async function runSteamDodge(cs) {
             b.trailY = dy;
           }
           b.x += dx; b.y += dy;
-          b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+          if (dx || dy) b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
           if (!inv && heartTouchesBullet(b, hx, hy, hitR)) {
             hits++; inv = STEAM_TUNING.invulnerable;
             // 経過時間の加算と被弾を分け、直前に見えていた位置から同じフレームで減点する。

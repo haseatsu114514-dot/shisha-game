@@ -45,6 +45,7 @@ try {
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(afterglow||shark);if(afterglow)growth.ensureGrowth().nodes=["K22"];if(shark)Object.assign(growth.ensureGrowth(),{nodes:["M-W7"],learned:["M-W7"]});
       window.session=await import('./js/craft/session.js');window.steam=await import('./js/craft/steam.js');
       window.geometry=await import('./js/craft/steam-slash.js');
+      const { bulletBodyTouches }=await import('./js/craft/steam-heart.js');
       __remake.craftTest.auto=null;Math.random=()=>.5;
       // The shared pause clock reads performance.now(), so advance it with RAF.
       // Real browser input, spawn, collision and recharge rules run unchanged.
@@ -60,14 +61,28 @@ try {
       window.advance=()=>{now+=20;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(now));};
       window.start=mode=>{window.cs=session.newSession(mode);cs.steamSeconds=600;session.openBench(cs);window.run=steam.runSteamDodge(cs);};
       window.button=()=>document.querySelector('[data-test="dodge-slash"]');
+      const shapes=new WeakMap();
       window.enemies=()=>{
         const m=new DOMMatrix(document.querySelector('.dodge-heart').style.transform);
-        return [...document.querySelectorAll('.dodge-word,.dodge-object')].map(node=>{const t=new DOMMatrix(node.style.transform);return {node,x:t.e,y:t.f,w:node.offsetWidth,h:node.offsetHeight,hx:m.e+14,hy:m.f+14,word:node.classList.contains('dodge-word')};});
+        return [...document.querySelectorAll('.dodge-word,.dodge-object,.dodge-line')].map(node=>{
+          const t=new DOMMatrix(node.style.transform);
+          if(node.matches('.dodge-line.tide')&&!shapes.has(node)){
+            // Read the rectangles in the painted crest (M x y h width v height h -width Z).
+            const path=node.querySelector('path').getAttribute('d');
+            const cells=Array.from(path.matchAll(/M([^ ]+) ([^h]+)h([^v]+)v([^h]+)h[^Z]+Z/g),
+              ([,x,y,w,h])=>({x:Number(x),y:Number(y),w:Number(w),h:Number(h)}));
+            if(!cells.length)throw Error('Missing rendered wave crest');
+            shapes.set(node,cells);
+          }
+          return {node,x:t.e,y:t.f,w:parseFloat(node.style.width)||node.offsetWidth,h:parseFloat(node.style.height)||node.offsetHeight,
+            hx:m.e+14,hy:m.f+14,word:node.classList.contains('dodge-word'),cells:shapes.get(node)};
+        });
       };
+      window.inStroke=(b,reach)=>bulletBodyTouches(b,rect=>geometry.slashTouchesBullet(rect,b.hx,b.hy,-Math.PI/2,reach,captureShark?Math.PI/2:undefined));
       window.screenPoint=(hx,hy)=>{const r=document.querySelector('.dodge').getBoundingClientRect();return {x:r.left+hx*r.width/784,y:r.top+hy*r.height/414};};
       window.inRange = () => {
         const reach = Number(button().dataset.reach);
-        return enemies().filter(b => geometry.slashTouchesBullet(b, b.hx, b.hy, -Math.PI/2, reach, captureShark ? Math.PI/2 : undefined));
+        return enemies().filter(b => inStroke(b,reach));
       };
       window.strike=()=>{
         const wasGlow=document.querySelector('[data-test="dodge"]').dataset.afterglow==="true";
@@ -78,9 +93,9 @@ try {
           for(const b of enemies()){const p=original.get(b.node);if(p&&dt>0)velocities.set(b.node,{vx:(b.x-p.x)/dt,vy:(b.y-p.y)/dt});}
         }
         const before=Number(button().dataset.cutWords),profile=geometry.slashProfile(before);
-        const all=enemies();let near=all.filter(b=>geometry.slashTouchesBullet(b,b.hx,b.hy,-Math.PI/2,profile.reach,captureShark?Math.PI/2:undefined));
+        const all=enemies();let near=all.filter(b=>inStroke(b,profile.reach));
         const lateral=near.some(b=>b.word&&!geometry.slashTouchesBullet(b,b.hx,b.hy,-Math.PI/2,profile.reach));
-        if(captureShark&&Math.floor((before+near.filter(b=>b.word).length)/3)>Math.floor(before/3))near=[...new Set([...near,...all.filter(b=>geometry.sharkPulseTouchesBullet(b,b.hx,b.hy,profile.reach*1.5))])];
+        if(captureShark&&Math.floor((before+near.filter(b=>b.word).length)/3)>Math.floor(before/3))near=[...new Set([...near,...all.filter(b=>bulletBodyTouches(b,rect=>geometry.sharkPulseTouchesBullet(rect,b.hx,b.hy,profile.reach*1.5)))])];
         const words=near.filter(b=>b.word).length;
         button().dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));
         let slowRatios=[];

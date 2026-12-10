@@ -1,6 +1,7 @@
-// 雑念弾幕の難度表。舞台ごとに、予告つきの波を重み付きで一巡させる。
+// 雑念弾幕の難度表。舞台ごとに、予告つきの波を決まった難度配分で一巡させる。
 // DOM・保存状態に触れない純関数だけを置く。数値の根拠は docs/spec/steam_mind_and_patterns.md。
 
+import { planConstellation, constellationShots } from "./steam-constellations.js";
 import { isLineWave, planLineWave, lineWaveShots } from "./steam-lines.js";
 
 /** 舞台の格。rank は難度表の段、pressure は心の重圧（steam-mind.js）。 */
@@ -32,19 +33,19 @@ export const STEAM_TABLES = Object.freeze([
     waves: { sweep: 1 } },
   { id: "local", rank: 1, spawnEvery: .60, speedScale: .80, objects: 1, waveEvery: 3.1, waveSpeed: 190, warn: 1.05,
     eased: { spawnEvery: 1.4, speedScale: .60, objects: 1, waveEvery: 4, waveSpeed: 140, warn: 1.2 },
-    waves: { scallop: 1, tide: 1, fan: 1, twinBeam: 1, rain: 1 } },
+    waves: { drop: 1, fan: 1, tide: 1, scallop: 2, rain: 2, sprout: 2, gateBeam: 2, twinBeam: 2, pinwheel: 3, ripplePair: 3 } },
   { id: "stir", rank: 2, spawnEvery: .57, speedScale: .86, objects: 1, waveEvery: 2.95, waveSpeed: 203, warn: 1,
     eased: { spawnEvery: 1.35, speedScale: .64, objects: 1, waveEvery: 3.85, waveSpeed: 148, warn: 1.15 },
-    waves: { ribbon: 1, springTide: 1, fountain: 1, relayBeam: 1, beads: 1 } },
+    waves: { lantern: 1, fountain: 1, springTide: 1, ribbon: 2, beads: 2, kite: 2, stairBeam: 2, relayBeam: 2, swallow: 3, terraceTide: 3 } },
   { id: "swell", rank: 3, spawnEvery: .54, speedScale: .92, objects: 2, waveEvery: 2.8, waveSpeed: 216, warn: .95,
     eased: { spawnEvery: 1.3, speedScale: .68, objects: 1, waveEvery: 3.7, waveSpeed: 156, warn: 1.1 },
-    waves: { pincer: 1, breakers: 1, crown: 1, combBeam: 1, chevron: 1 } },
+    waves: { shell: 1, crown: 1, breakers: 1, chevron: 2, comet: 2, arrowhead: 2, harpBeam: 2, combBeam: 2, pincer: 3, sawTide: 3 } },
   { id: "whirl", rank: 4, spawnEvery: .51, speedScale: .98, objects: 2, waveEvery: 2.65, waveSpeed: 229, warn: .90,
     eased: { spawnEvery: 1.25, speedScale: .72, objects: 1, waveEvery: 3.55, waveSpeed: 164, warn: 1.05 },
-    waves: { dunes: 1, undertow: 1, ring: 1, splitBeam: 1, cascade: 1 } },
+    waves: { snowflake: 1, ring: 1, splitBeam: 1, dunes: 2, cascade: 2, vine: 2, mirrorBeam: 2, braidTide: 2, sunburst: 3, undertow: 3 } },
   { id: "storm", rank: 5, spawnEvery: .48, speedScale: 1.04, objects: 2, waveEvery: 2.5, waveSpeed: 242, warn: .85,
     eased: { spawnEvery: 1.2, speedScale: .76, objects: 1, waveEvery: 3.4, waveSpeed: 172, warn: 1 },
-    waves: { weave: 1, stormTide: 1, lotus: 1, latticeBeam: 1, diagonal: 1 } },
+    waves: { crescent: 1, lotus: 1, irisBeam: 1, diagonal: 2, hourglass: 2, butterfly: 2, echoTide: 2, stormTide: 2, weave: 3, latticeBeam: 3 } },
 ].map(table => Object.freeze({ ...table, eased: Object.freeze(table.eased), waves: Object.freeze(table.waves) })));
 
 /** 舞台の格からその回の表を選ぶ。緩和は表の段を変えず、同じ表の eased 値で行う。 */
@@ -60,25 +61,28 @@ export function steamPace(table, eased = false) {
     waveEvery: base.waveEvery, waveSpeed: base.waveSpeed, warn: base.warn };
 }
 
-/** 一巡するまで引いた波を除外し、次の巡でも直前の波を続けて出さない。 */
+// 10枠中、導入3・標準5・難所2。短い蒸らしでも同じ枠数なら同じ難度を通る。
+const WAVE_LEVELS = [1, 2, 2, 3, 1, 2, 3, 2, 1, 2];
+
+export function waveTiming(table, pace, kind) {
+  const level = table.rank ? table.waves[kind] : undefined;
+  return { warn: pace.warn + (level === 1 ? .12 : 0), speed: pace.waveSpeed * (level === 1 ? .94 : level === 3 ? 1.04 : 1) };
+}
+
 export function createWaveSequence(table, random = Math.random) {
-  const entries = Object.entries(table.waves);
+  const kinds = Object.keys(table.waves);
+  if (kinds.length === 1) return () => kinds[0];
   let remaining = [], last;
   return () => {
-    if (!remaining.length) remaining = [...entries];
-    let choices = remaining.length > 1 ? remaining.filter(([kind]) => kind !== last) : remaining;
-    if (last && choices.length > 1) {
-      const otherShape = choices.filter(([kind]) => isLineWave(kind) !== isLineWave(last));
-      if (otherShape.length) choices = otherShape;
-    }
-    let chosen = choices[0];
-    if (choices.length > 1) {
-      let roll = random() * choices.reduce((sum, [, weight]) => sum + weight, 0);
-      chosen = choices.find(([, weight]) => (roll -= weight) < 0) ?? choices.at(-1);
-    }
-    remaining.splice(remaining.indexOf(chosen), 1);
-    last = chosen[0];
-    return last;
+    if (!remaining.length) remaining = [...kinds];
+    const level = WAVE_LEVELS[kinds.length - remaining.length];
+    const sameLevel = remaining.filter(kind => table.waves[kind] === level);
+    const otherShape = last ? sameLevel.filter(kind => isLineWave(kind) !== isLineWave(last)) : [];
+    const choices = otherShape.length ? otherShape : sameLevel;
+    const kind = choices.length === 1 ? choices[0] : choices[Math.floor(random() * choices.length)];
+    remaining.splice(remaining.indexOf(kind), 1);
+    last = kind;
+    return kind;
   };
 }
 
@@ -135,6 +139,12 @@ export function aimedEntry(width, height, hx, hy, chapterWave, random = Math.ran
 }
 
 export function planWave(kind, { width, height, hx, hy, random = Math.random }) {
+  if (kind === "fallingStars" || kind === "passingStars") {
+    return { kind, opening: true, side: kind === "fallingStars" ? "top" : "vertical",
+      openingX: width / 2, halfGap: width * .25 };
+  }
+  const stars = planConstellation(kind, width, hx, random);
+  if (stars) return stars;
   const line = planLineWave(kind, width, hx, random);
   if (line) return line;
   if (Object.hasOwn(BLOOMS, kind)) {
@@ -262,6 +272,17 @@ function driftingBlooms(plan, height, speed) {
 
 /** 予告も発射も同じ弾列を使う。時間差のある波は必ず発射順に返す。 */
 export function waveBullets(plan, { width, height, speed }) {
+  if (plan.opening) {
+    // 盤面の外側を三つの星が時間差で通る。主模様が始まる前に中央で動き出せる。
+    const shots = [];
+    for (let i = 0; i < 3; i++) for (const sign of [-1, 1]) {
+      const up = plan.kind === "passingStars" && sign > 0;
+      shots.push({ type: i === 1 ? "orb" : "spark", x: width * (.5 + sign * (.31 + .04 * i)),
+        y: up ? height + 18 : -18, angle: up ? -Math.PI / 2 : Math.PI / 2, speed, delay: i * .14 });
+    }
+    return shots;
+  }
+  if (plan.constellation) return constellationShots(plan, width, height, speed);
   if (plan.line) return lineWaveShots(plan, width, height, speed);
   if (plan.side === "point") return pointBloom(plan, speed);
   if (Object.hasOwn(BLOOMS, plan.kind)) return driftingBlooms(plan, height, speed);

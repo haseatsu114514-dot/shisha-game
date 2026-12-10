@@ -1,7 +1,7 @@
 // 本編と同じ工程を、保存済みのゲームを読み書きせず試す入口。
 // ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は機材選びから調整2回目までの通しの一台（CRN・P0）。
 // ?mode=rehearsal|tournament で場面（ランク・ライバルの小窓の出方）を切り替える（既定はリハーサル。pack〜heat・water は従来どおりレッスン）。
-// ?step=steam&chapter=1〜5 で章ごとの弾幕を、&attack=1 で習得済みのアタックを試せる。
+// ?step=steam&chapter=1〜5 で章ごとの弾幕を、&steamSeconds=600 でタイマー10分を、&attack=1 で習得済みのアタックを試せる。
 import { loadAll } from "../core/data.js";
 import { newGame, state } from "../core/state.js";
 import { CRAFT_VERSIONS, craftVersionFrom } from "../core/craft-version.js";
@@ -18,6 +18,7 @@ import { stepWater } from "./water-view.js";
 import { runHoles, HOLES_TUNING } from "./holes.js";
 import { runHeat } from "./heat.js";
 import { runSteamDodge, STEAM_TUNING } from "./steam.js";
+import { steamSecondsOf } from "./steam-time.js";
 import { ATTACK_UNLOCK } from "./attack-training.js";
 import { runPull, runCare, PULL_TUNING } from "./pull.js";
 import { HEAT_TUNING } from "./heat_logic.js";
@@ -110,7 +111,11 @@ export async function boot() {
   if (step !== "pack" && step !== "full" && step !== "care") cs.pack = "normal";
   if (step === "heat") cs.equip.charcoal = query.get("charcoal") === "cube" ? "cube_charcoal" : "flat_charcoal";
   if (["full", "holes", "pack"].includes(step)) cs.foilOptIn = true; // 試遊では穴あけを必ず見せる（アルミの無いHMDでも）
-  if (step === "steam" || step === "pull") Object.assign(cs, AFTER_HOLES, AFTER_HEAT, { steamSeconds: 300, steamMin: 5 });
+  if (step === "steam" || step === "pull") {
+    const requested = step === "steam" && query.get("steamSeconds");
+    const seconds = requested ? steamSecondsOf({ steamSeconds: Number(requested) }) : 300;
+    Object.assign(cs, AFTER_HOLES, AFTER_HEAT, { steamSeconds: seconds, steamMin: seconds / 60 });
+  }
   const temp = Number(query.get("temp"));
   if (step === "pull" && Number.isFinite(temp) && query.has("temp")) cs.steam = { temp, hits: 0, score: 100, seconds: 300, min: 5 };
   const loadingPreview = query.get("loading") === "comic";
