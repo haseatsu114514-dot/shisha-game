@@ -1,13 +1,12 @@
 import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
-import { CLOUD_SAVE_SESSION_KEY, layers, modal, toast } from "../core/ui.js";
+import { CLOUD_SAVE_SESSION_KEY, layers, modal } from "../core/ui.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { anySlotSaved } from "../core/state.js";
 import { applySlots, exportSaveText, parseSaveText } from "./save-transfer.js";
 import { CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE, createCloudSaveSync, saveDigest } from "../core/cloud-save-sync.js";
 
 const SYNC_INTERVAL = 60_000;
-const TRANSFER_NOTICE_KEY = "suien_save_transfer_notice";
 const GAME_ROOT = new URL("../../", import.meta.url);
 const close = { label: "閉じる", value: null };
 let configuration;
@@ -15,6 +14,7 @@ let connection;
 let opening = false;
 let uploading = false;
 let paused = false;
+let backgroundError = null;
 let guestBackupRequested = false;
 
 function available() {
@@ -51,12 +51,7 @@ export async function afterLocalSave() {
   if (firstSave) {
     guestBackupRequested = true;
     window.addEventListener("online", () => { void uploadAfterSave().catch(() => {}); });
-    try {
-      if (!localStorage.getItem(TRANSFER_NOTICE_KEY)) {
-        localStorage.setItem(TRANSFER_NOTICE_KEY, "1");
-        toast("ブラウザーや端末を替える前に、タイトルの「引き継ぎ＆バックアップ」でコードをコピーできます。", { ms: 6500 });
-      }
-    } catch { /* 引き継ぎの説明は設定からも確認できる。 */ }
+
   }
   if (firstSave || !connection) await uploadAfterSave();
 }
@@ -83,16 +78,14 @@ function connect(config) {
         const user = firebase.currentUser();
         if (!user) return;
         if (user.isAnonymous) {
-          if (config.guestBackup === true && await sync.autoUploadGuest(user.uid)) {
-            toast("ゲストのセーブをクラウドに保存しました", { kind: "good" });
-          }
+          if (config.guestBackup === true) await sync.autoUploadGuest(user.uid);
         } else {
           await sync.autoUpload(user.uid);
         }
       } catch (error) {
         paused = [CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE].includes(error.message)
           || error.code === "auth/operation-not-allowed";
-        if (paused && error.code !== "auth/operation-not-allowed") toast(errorMessage(error), { kind: "warn" });
+        if (paused) backgroundError = error;
       } finally { uploading = false; }
     };
     firebase.onUser(user => {
@@ -101,6 +94,7 @@ function connect(config) {
         else localStorage.removeItem(CLOUD_SAVE_SESSION_KEY);
       } catch { /* ログインは現在のタブで使える。 */ }
       paused = false;
+      backgroundError = null;
       void autoUpload();
     });
     setInterval(autoUpload, SYNC_INTERVAL);
@@ -141,16 +135,18 @@ function summary(label, slots) {
 
 async function showCloudSave(config, button) {
   if (opening) return;
-  if (uploading) {
-    toast("クラウド保存を確認中です。少し待ってから開いてください。");
-    return;
-  }
   opening = true;
   button.disabled = true;
   const onTitle = () => button.isConnected && document.body.dataset.screen === "title"
     && !layers.modal.classList.contains("show") && !layers.wipe?.classList.contains("cover");
+  const notify = message => onTitle()
+    ? modal({ title: "クラウド保存", body: message, options: [{ ...close, primary: true }] })
+    : null;
   try {
-    toast("クラウド保存を確認しています…");
+    if (uploading) {
+      await notify("クラウド保存を確認中です。少し待ってから開いてください。");
+      return;
+    }
     const { firebase, sync } = await connect(config);
     if (!onTitle()) return;
     let user = firebase.currentUser();
@@ -186,7 +182,8 @@ async function showCloudSave(config, button) {
     if (quickBackup && local && (!stored || same)) {
       if (!same) await sync.upload(user.uid, local, null);
       paused = false;
-      toast(same ? "このセーブはバックアップ済みです" : "クラウドに保存しました", { kind: "good" });
+      backgroundError = null;
+      await notify(same ? "このセーブはバックアップ済みです。" : "クラウドに保存しました。");
       return;
     }
     const choice = await modal({
@@ -197,6 +194,7 @@ async function showCloudSave(config, button) {
         el("p", { text: summary("クラウド", remoteSlots) }),
         el("p", { text: same ? "同期済みです。以後のセーブはプレイ中に順次送信します。"
           : "読み込むときは、クラウド側の進行を確認してください。保存に成功した端末は以後自動で送信します。" }),
+        ...(!same && backgroundError ? [el("p", { text: errorMessage(backgroundError) })] : []),
       ]),
       options: [
         ...(local && !same && (!stored || remoteSlots) ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
@@ -219,7 +217,8 @@ async function showCloudSave(config, button) {
       if (firebase.currentUser()?.uid !== user.uid || !onTitle()) return;
       await sync.upload(user.uid, local, stored);
       paused = false;
-      toast("クラウドに保存しました", { kind: "good" });
+      backgroundError = null;
+      await notify("クラウドに保存しました。");
     }
     if (choice === "restore") {
       if (await saveDigest(remoteSlots) !== stored.digest) throw new Error("cloud-save-invalid-remote");
@@ -235,30 +234,21 @@ async function showCloudSave(config, button) {
       if (current?.digest !== local?.digest) throw new Error(CLOUD_SAVE_CONFLICT);
       if (firebase.currentUser()?.uid !== user.uid || !onTitle()) return;
       if (!applySlots(remoteSlots)) {
-        toast("この端末にセーブを書き込めませんでした", { kind: "warn" });
+        await notify("この端末にセーブを書き込めませんでした。");
         return;
       }
       try { sync.restored(user.uid, stored); } finally { location.reload(); }
     }
   } catch (error) {
-    if (error.code !== "auth/popup-closed-by-user") toast(errorMessage(error), { kind: "warn" });
+    if (error.code !== "auth/popup-closed-by-user") await notify(errorMessage(error));
   } finally {
     opening = false;
     button.disabled = false;
   }
 }
 
-export async function mountCloudSave(title) {
-  if (!available()) return;
+export async function titleCloudSaveAction() {
+  if (!available()) return null;
   const config = await readConfiguration();
-  if (!config || !title?.isConnected || document.body.dataset.screen !== "title") return;
-  const button = el("button.btn.small", {
-    type: "button", text: "クラウド保存", dataset: { test: "cloud-save" },
-    style: {
-      position: "absolute", top: "16px", right: "calc(16px + var(--stage-safe-r, 0px))", zIndex: "5",
-      minHeight: "calc(40px / var(--k, 1))", fontSize: "max(16px, calc(12px / var(--k, 1)))",
-    },
-    onclick: () => { void showCloudSave(config, button); },
-  });
-  title.append(button);
+  return config ? button => showCloudSave(config, button) : null;
 }
