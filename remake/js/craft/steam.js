@@ -488,13 +488,13 @@ export async function runSteamDodge(cs) {
       vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
   };
   let lastShotSound = -Infinity;
-  const shotSound = kind => {
+  const shotSound = (kind, accent) => {
     if (time - lastShotSound < .12) return;
     lastShotSound = time;
-    SE.steamFire(kind);
+    SE.steamFire(kind, accent);
   };
   const launchWave = (plan) => {
-    const previousCount = bullets.length;
+    const firstBeat = plan.launched === 0, previousCount = bullets.length;
     let shot = plan.shots[plan.launched];
     while (shot && time >= plan.due + (shot.delay ?? 0)) {
       const born = plan.due + (shot.delay || 0);
@@ -502,7 +502,7 @@ export async function runSteamDodge(cs) {
       else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.flight, born);
       shot = plan.shots[++plan.launched];
     }
-    if (bullets.length > previousCount) shotSound(plan.line || "volley");
+    if (bullets.length > previousCount) shotSound(plan.line || "volley", firstBeat);
     if (!shot) warning = null;
   };
 
@@ -567,9 +567,12 @@ export async function runSteamDodge(cs) {
       clock.root.style.removeProperty("visibility");
       if (!isCurrent()) return;
     }
+    SE.prepareSteam();
     await countdown();
     box.classList.remove("dodge-intro");
     if (!isCurrent()) return;
+    // 試遊でカウントダウン中に音を解禁した場合も、最初の発射前に用意する。
+    SE.prepareSteam();
     measureBullets();
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
     publishRank();

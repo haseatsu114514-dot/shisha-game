@@ -54,7 +54,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     '../core/util.js': { el: (selector, attrs) => { const node = new Node(); Object.assign(node.dataset, attrs?.dataset); nodes.set(selector, node); return node; }, sleep: ms => { const d = deferred(); sleeps.push({ ms, ...d }); return d.promise; }, clamp: (x, a, b) => Math.max(a, Math.min(b, x)), rand: () => .5, pick: a => a[0] },
     '../core/ui.js': { countdown: () => { metrics.countdown++; return countdown.promise; }, shake: noop },
-    '../core/audio.js': { SE: new Proxy({ steamFire: kind => metrics.firing.push({ kind, now }) }, { get: (sounds, key) => sounds[key] || noop }) },
+    '../core/audio.js': { SE: new Proxy({ steamFire: (kind, accent = true) => metrics.firing.push({ kind, accent, now }) }, { get: (sounds, key) => sounds[key] || noop }) },
     '../core/stats.js': { tier01: () => 0, step: () => 1 },
     '../core/stat-step-tables.js': { REFRESH_RADII: [refreshRadius], REFRESH_LABELS: ['小さな範囲'], refreshRestoresMental: () => false },
     './session.js': { benchRoot: () => activeRoot, stepPanel: (_step, _title, hint) => { metrics.hint = hint; return panel; }, waitBenchReady: () => ready.promise,
@@ -147,7 +147,8 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
   assert(kinds.has('crystal'));
   assert(!kinds.has('word'));
   const firing = h.metrics.firing.filter(sound => sound.kind !== 'charge');
-  assert(firing.some(sound => sound.kind === 'volley'));
+  assert(firing.some(sound => sound.kind === 'volley' && sound.accent));
+  assert(firing.some(sound => sound.kind === 'volley' && !sound.accent), 'staggered follow-ups get their own accent');
   assert(firing.every((sound, i) => i === 0 || sound.now - firing[i - 1].now >= 120));
   assert(firing.length < seen.size);
   assert(lastSpawn > 19.2 && lastSpawn < 20);

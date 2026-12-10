@@ -852,6 +852,99 @@ function boardCrackle({ gain = .45, rate = 1, delay = 0 } = {}) {
   lastVariant.set("board-crackle", file);
   recordedVoice(file, { gain, rate, delay });
 }
+// 蒸らしの効果音。発音の芯・倍音の変化・短いノイズを重ね、1キューを1個のPCMに焼く。
+// voices: 遅れ、長さ、開始Hz、終了Hz、相対音量、倍音比、変調の深さ、立ち上がり秒。
+const STEAM_CUES = {
+  shot: {
+    peak: .28, air: [.026, .08, 3500, 950],
+    voices: [[0, .069, 780, 460, 1, 2, 1.9], [.006, .039, 1640, 1130, .24, 1.5, .8]],
+  },
+  volley: {
+    peak: .40, air: [.043, .21, 5100, 1800], echo: [.060, .17],
+    voices: [[0, .102, 540, 262, 1, 2, 3.1], [0, .127, 704, 487, .43, 1.5, 1.4],
+      [.019, .121, 1038, 841, .38, 2, 1.0]],
+  },
+  "light-bar": {
+    peak: .39, air: [.087, .38, 3000, 840], echo: [.081, .14],
+    voices: [[0, .143, 225, 165, 1, 1, .9], [.007, .17, 418, 690, .58, 2, 2.4],
+      [.033, .119, 1080, 880, .27, 1.5, .7]],
+  },
+  charge: {
+    peak: .23, air: [.26, .14, 3300, 1900],
+    voices: [[0, .29, 210, 730, .88, 1.5, 2.5, .084], [.051, .29, 415, 1460, .30, 2, 2, .12],
+      [.138, .175, 740, 1730, .29, 2, 1.1, .045]],
+  },
+  laser: {
+    peak: .55, air: [.168, .53, 5100, 1000], echo: [.087, .18],
+    voices: [[0, .238, 458, 188, 1, 1, 4.4], [0, .167, 1310, 430, .56, 2.05, 2.7],
+      [.014, .276, 320, 191, .55, 1.5, 1.8, .015], [.073, .146, 742, 385, .25, 1, 2.6]],
+  },
+  steamHit: {
+    peak: .64, air: [.144, .61, 2740, 580], echo: [.049, .16],
+    voices: [[0, .198, 340, 112, 1, 1, 3.5], [.007, .216, 547, 250, .62, 1.42, 2.3],
+      [.031, .146, 283, 170, .45, 1.01, .9]],
+  },
+  steamGraze: {
+    peak: .27, air: [.021, .08, 6700, 3000], echo: [.051, .13],
+    voices: [[0, .089, 1335, 1720, .80, 2, 1.3], [.018, .115, 1950, 2580, .51, 2.17, 1.15]],
+  },
+};
+const STEAM_SAMPLE_RATE = 24000;
+const steamBuffers = new Map();
+
+function steamCueBuffer(kind) {
+  if (steamBuffers.has(kind)) return steamBuffers.get(kind);
+  const { voices, air, echo, peak } = STEAM_CUES[kind];
+  const rate = STEAM_SAMPLE_RATE;
+  const length = Math.ceil((Math.max(air[0], ...voices.map(([delay, dur]) => delay + dur)) + (echo?.[0] ?? 0)) * rate);
+  const buffer = ctx.createBuffer(1, length, rate);
+  const data = buffer.getChannelData(0);
+  // 発音ごとの周波数スイープと、立ち上がりで明るく減衰時に丸くなるFMの倍音。
+  for (const [delay, dur, from, to, gain, ratio, index, attack = .004] of voices) {
+    const first = Math.round(delay * rate), samples = Math.floor(dur * rate);
+    const glide = (to / from) ** (1 / samples);
+    let phase = 0, freq = from;
+    for (let i = 0; i < samples && first + i < length; i++) {
+      const progress = i / samples, tail = 1 - progress;
+      const env = Math.min(1, i / (attack * rate)) * tail ** 2;
+      phase += 2 * Math.PI * freq / rate;
+      freq *= glide;
+      data[first + i] += gain * env * Math.sin(phase + index * tail ** 2 * Math.sin(phase * ratio));
+    }
+  }
+  // 固定シードの帯域ノイズ。発音の質感を作り、弾幕の抽選には影響させない。
+  const [dur, gain, high, low] = air, samples = Math.floor(dur * rate);
+  const upper = 1 - Math.exp(-2 * Math.PI * high / rate), lower = 1 - Math.exp(-2 * Math.PI * low / rate);
+  let seed = 4977, wide = 0, narrow = 0;
+  for (let i = 0; i < samples; i++) {
+    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+    const sample = seed / 2147483648 - 1;
+    wide += (sample - wide) * upper;
+    narrow += (sample - narrow) * lower;
+    data[i] += (wide - narrow) * gain * Math.min(1, i / 36) * (1 - i / samples) ** 3;
+  }
+  if (echo) {
+    const [seconds, gain] = echo, offset = Math.floor(seconds * rate);
+    for (let i = length - 1; i >= offset; i--) data[i] += data[i - offset] * gain;
+  }
+  let measured = 0;
+  for (const sample of data) measured = Math.max(measured, Math.abs(sample));
+  const scale = peak / Math.max(.001, measured);
+  for (let i = 0; i < length; i++) data[i] *= scale;
+  steamBuffers.set(kind, buffer);
+  return buffer;
+}
+
+function playSteamCue(kind, rate = 1) {
+  if (!seEnabled() || rotateHeld) return;
+  const voice = ctx.createBufferSource();
+  voice.buffer = steamCueBuffer(kind);
+  voice.playbackRate.value = rate;
+  voice.connect(seBus);
+  voice.onended = () => voice.disconnect();
+  voice.start();
+}
+
 export const SE = {
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
   textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
@@ -895,15 +988,13 @@ export const SE = {
     tone({ freq: 160, to: 48, type: "sawtooth", dur: 0.34, vol: 0.16, delay: 0.42 });
     noise({ dur: 0.18, vol: 0.1, filter: 700, delay: 0.42 });
   },
-  // 蒸らし専用。切断は硬く、被弾は低く、かすりは短い高音。
-  // 弾は短い粒音、波は低い滑音、レーザーは溜めから鋭く落ちる音。同時発射は一音にまとめる。
-  steamFire: (kind) => {
-    if (!seEnabled() || rotateHeld) return;
-    if (kind === "charge") tone({ freq: 350, to: 700, type: "sine", dur: .16, vol: .065 });
-    else if (kind === "laser") tone({ freq: 1175, to: 245, type: "sawtooth", dur: .14, vol: .055 });
-    else if (kind === "light-bar") tone({ freq: 220, to: 480, type: "sine", dur: .16, vol: .10 });
-    else if (kind === "volley") tone({ freq: 880, to: 490, type: "triangle", dur: .07, vol: .09 });
-    else tone({ freq: 625, to: 420, type: "triangle", dur: .045, vol: .055 });
+  // 開始のカウントダウン中に作り、プレイ中は短いサンプルを鳴らすだけ。
+  prepareSteam: () => {
+    if (seEnabled() && !rotateHeld) Object.keys(STEAM_CUES).forEach(steamCueBuffer);
+  },
+  steamFire: (kind, accent = true) => {
+    if (!Object.hasOwn(STEAM_CUES, kind)) return;
+    playSteamCue(kind, accent ? 1 : .93);
   },
   steamSlash: (hit, tier = 0) => {
     if (!seEnabled() || rotateHeld) return;
@@ -913,17 +1004,8 @@ export const SE = {
     tone({ freq: pitch, to: pitch * .52, type: "triangle", dur: .092, vol: .2, attack: .002 });
     tone({ freq: pitch * 1.64, to: pitch * 1.26, dur: .13, vol: .064, delay: .012 });
   },
-  steamHit: () => {
-    if (!seEnabled() || rotateHeld) return;
-    tone({ freq: 160, to: 56, dur: .22, vol: .34, attack: .003 });
-    tone({ freq: 410, to: 105, type: "triangle", dur: .14, vol: .13, attack: .003 });
-    noise({ dur: .095, vol: .16, filter: 720, q: .52 });
-  },
-  steamGraze: () => {
-    if (!seEnabled() || rotateHeld) return;
-    tone({ freq: 1240, to: 2040, dur: .084, vol: .095, attack: .003 });
-    tone({ freq: 2580, to: 2280, dur: .052, vol: .035, delay: .014 });
-  },
+  steamHit: () => playSteamCue("steamHit"),
+  steamGraze: () => playSteamCue("steamGraze"),
   heartbeat: () => { tone({ freq: 70, to: 45, type: "sine", dur: 0.14, vol: 0.4 }); tone({ freq: 70, to: 45, type: "sine", dur: 0.12, vol: 0.3, delay: 0.2 }); },
   tick: () => tone({ freq: 2000, type: "square", dur: 0.02, vol: 0.05 }),
   count: () => { tone({ freq: 880, type: "square", dur: 0.08, vol: 0.12 }); tone({ freq: 440, type: "sine", dur: 0.25, vol: 0.12 }); },
