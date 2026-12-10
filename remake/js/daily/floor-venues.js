@@ -1,5 +1,5 @@
 // 店番ゲーム（フロア営業）の店舗定義（Issue #4254）。
-// tonari・東京 mukai・ドバイ中心地のカフェの差分（卓数・舞台・単価・基本給・難易度・客層・営業の種類・レア来店・評価）を
+// tonari・東京 mukai・ドバイのカフェ・ランタンの差分（卓数・舞台・単価・基本給・難易度・客層・営業の種類・レア来店・評価）を
 // このファイル 1 か所の純粋なデータ定義（FLOOR_VENUES）に集約する。
 // レイアウト未定の間は全店舗とも stage: "classic"・tableCount: 5（tonari と同じ配置）を暫定で使い、
 // 後から専用レイアウトや卓数・単価・基本給を差し替える時も、ここの値を変えるだけで切り替えられるようにする。
@@ -202,7 +202,7 @@ export const MUKAI_RANKS = Object.freeze([
   Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "東京の波は速いからな。まあ、慣れるまで焦るな" }),
 ]);
 
-// ---- ドバイ中心地のカフェ（第4章・将来の第5章拡張用）のデータ ----
+// ---- ドバイのカフェ・ランタン（第4章・将来の第5章拡張用）のデータ ----
 // 現地の常連・VIP も、気分を言うだけでフレーバーや系統は名指ししない（#5048。前は prefPool で名指しした）。
 
 export const DUBAI_GUESTS = Object.freeze(Object.fromEntries([
@@ -471,8 +471,8 @@ export const FLOOR_VENUES = Object.freeze({
 
   dubai: freezeObj({
     id: "dubai",
-    name: "中心地のカフェ",
-    subtitle: "ドバイ・中心地のカフェ営業",
+    name: "カフェ・ランタン",
+    subtitle: "ドバイ・カフェ・ランタン営業",
     progressFlag: "_dubai_floor",
     stage: "classic", // 暫定で tonari と同じ配置。後からドバイ専用の舞台を追加すれば差し替えられる
     bgm: "bgm_dubai",

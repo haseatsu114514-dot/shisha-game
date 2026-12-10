@@ -1,4 +1,4 @@
-// 店番ゲーム（フロア営業）の店舗拡大（tonari / mukai / ドバイ中心地のカフェ・Issue #4254）の自動検査。
+// 店番ゲーム（フロア営業）の店舗拡大（tonari / mukai / ドバイのカフェ・ランタン・Issue #4254）の自動検査。
 // 実行: node --test remake/test/floor_venues.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";

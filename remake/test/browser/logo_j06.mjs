@@ -50,7 +50,7 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
      const {storeLogo}=await import('./js/core/store-logos.js');
      for (const id of ['ch2_aquarium','ch2_sento','trpg_bar']) document.body.append(storeLogo(id));
     });
-    for(const [id,name] of [['ch2_aquarium','都市型水族館'],['ch2_sento','湯処 柚の庭'],['trpg_bar','ボドゲカフェ / TRPG BAR']]) {
+    for(const [id,name] of [['ch2_aquarium','都市型水族館'],['ch2_sento','湯処 柚の庭'],['trpg_bar','ボドゲカフェ']]) {
      const missing=page.locator(`body > .store-logo.missing[data-store-logo="${id}"]`);
      await missing.waitFor(); assert.equal(await missing.innerText(),name);
     }
@@ -60,13 +60,13 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
     assert(info.filter(x=>x.logo).every(x=>x.branded && x.background==='rgb(255, 250, 240)' && x.image==='none'),JSON.stringify(info));
     await page.reload(); await page.locator('[data-test="title-continue"]').click();
     await page.locator('[data-test="ch2-main-map"]').waitFor({timeout:30000});
-    assert(await page.locator('[data-test="ch2-main-pin-ageha"] img').evaluate(i=>i.complete && i.naturalWidth===768));
+    assert(await page.locator('[data-test="ch2-main-pin-ageha"] img').evaluate(i=>i.complete && i.naturalWidth===640));
     await page.screenshot({path:path.join(shots,`${device}-cached.png`)});
     await page.evaluate(async()=>{
      Object.assign(__remake.state.flags,{_ageha_aquarium_introduced:true,_kumicho_sento_introduced:true,_kuraudo_trpg_introduced:true});
      __remake.vnTest.turbo=true; void (await import('./js/chapters/ch2.js')).resumeChapterTwo();
     });
-    for (const [id, width, height] of [['ch2_aquarium',768,512],['ch2_sento',512,376],['trpg_bar',768,512]]) {
+    for (const [id, width, height] of [['ch2_aquarium',768,512],['ch2_sento',512,376],['trpg_bar',555,432]]) {
      const unlocked=page.locator(`[data-test="ch2-main-pin-${id}"]`);
      await unlocked.waitFor(); await unlocked.locator('img').evaluate(i=>i.decode());
      assert(await unlocked.evaluate((n,[width,height])=>{

@@ -200,7 +200,7 @@ export class FloorScene {
         { caption: "頼みを聞く（4つの手から。選ぶと判定）", shot: "care" },
         { caption: "フィーバー", shot: "fever" },
         { caption: "東京・mukai（夜の営業）", shot: "live", shift: "mukai" },
-        { caption: "ドバイ・中心地のカフェ", shot: "live", shift: "dubai" },
+        { caption: "ドバイ・カフェ・ランタン", shot: "live", shift: "dubai" },
         { caption: "盤のスキルあり（開店前に、効いている心得）", shot: "intro", shift: "skilled" },
         { caption: "盤のスキルあり（ミックス案が6つ・フィーバーが3卓に）", shot: "fever", shift: "skilled" },
         { caption: "精算（1枚め・評価と売上）", shot: "result" },

@@ -12,41 +12,37 @@ const BASE_LOGOS = {
   c_station: { name: "C.STATION", file: "c-station", ext: "webp", sheet: [2048, 768], frame: [1533, 157, 481, 440] },
   // 正本（brand/logos/sakutto-gym-logo.png）から、旧名案が残る候補シートを介さずに表示する。
   choizap: { name: "サクッとジム", file: "sakutto-gym", ext: "webp", sheet: [1520, 266], frame: [0, 0, 1520, 266] },
-  ch2_ageha: { name: "MELTY PUFF", file: "melty-puff", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
+  ch2_ageha: { name: "MELTY PUFF", file: "melty-puff", ext: "webp", sheet: [640, 427], frame: [0, 0, 640, 427] },
   ch2_kumicho: { name: "神崎煙草店", file: "kanzaki", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch2_rei: { name: "貴方ノ為ノ此ノ煙。", file: "zero", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
 };
+const IRON_SMOKE_ART = { file: "ch3-iron-smoke-map", ext: "webp", sheet: [512, 214] };
+
 export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch2_shop: { ...BASE_LOGOS.shop, name: "Dr.fookah 柚ヶ谷店" },
   ch2_c_station: { ...BASE_LOGOS.c_station, name: "C.STATION 柚ヶ谷店" },
   ch2_aquarium: { name: "都市型水族館", file: "ch2-aquarium", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch2_sento: { name: CH2_SENTO_NAME, file: "ch2-sento-noren", ext: "webp", sheet: [512, 376], frame: [0, 0, 512, 376] },
-  axe_bar: {
-    name: "斧投げBar", file: "axe-bar-mark", ext: "webp", sheet: [512, 345], frame: [0, 0, 512, 345],
-    pinArt: { name: "斧投げBar", file: "axe-bar-map-enamel", ext: "webp", sheet: [469, 512] },
-  },
+  axe_bar: { name: "斧投げBar", file: "axe-bar-map-enamel", ext: "webp", sheet: [469, 512], frame: [0, 0, 469, 512] },
   rojiura_cinema: { name: "路地裏シネマ", file: "rojiura-cinema", ext: "webp", sheet: [512, 390], frame: [0, 0, 512, 390] },
   kumogama: { name: "雲窯 東京工房", file: "kumogama", ext: "webp", sheet: [512, 429], frame: [0, 0, 512, 429] },
   dubai_camel_race: { name: "ラクダレース場", file: "dubai-camel-race", ext: "webp", sheet: [512, 461], frame: [0, 0, 512, 461] },
-  trpg_bar: { name: "ボドゲカフェ / TRPG BAR", file: "trpg-bar", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
+  trpg_bar: { name: "ボドゲカフェ", file: "trpg-bar", ext: "webp", sheet: [555, 432], frame: [0, 0, 555, 432] },
   ch4_festa: { name: "FESTA", file: "ch4-festa", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [103, 61, 566, 390] },
-  ch4_dubai_longlong: {
-    name: "龍龍水煙所", file: "ch4-longlong", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512],
-    pinArt: { name: "龍龍水煙所", file: "ch4-longlong-map-seal", ext: "webp", sheet: [479, 512] },
-  },
+  ch4_dubai_longlong: { name: "龍龍水煙館", file: "ch4-longlong", ext: "webp", sheet: [554, 423], frame: [0, 0, 554, 423] },
   // 2026-11-07 オーナー採用（SLG01〜SLG03: 1-B、2-C、3-A）。外形に合わせた表示窓で小さな地図ピンにも収める。
   shishark: { name: "SHISHARK", file: "shishark", ext: "webp", sheet: [768, 512], frame: [60, 9, 648, 497] },
-  ch4_dubai_cafe: { name: "中心地のカフェ", file: "ch4-dubai-center-cafe", ext: "webp", sheet: [768, 512], frame: [157, 22, 452, 468] },
+  ch4_dubai_cafe: { name: "カフェ・ランタン", file: "ch4-dubai-center-cafe", ext: "webp", sheet: [768, 512], frame: [157, 22, 452, 468] },
   ch4_dubai_alley: { name: "路地裏のカフェ", file: "ch4-dubai-alley-cafe", ext: "webp", sheet: [768, 512], frame: [78, 17, 595, 482] },
   ch4_dubai_oasis: { name: "カフェ・オアシス", file: "ch4-dubai-cafe-oasis", ext: "webp", sheet: [640, 417], frame: [0, 0, 640, 417] },
   // 第3章・東京（#2034）。キーは ch3-map-model.js の地点 id に ch3_ を付けたもの。
   ch3_enmaku: { name: "煙幕", file: "ch3-enmaku", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
   ch3_steve: { name: "Smoke & Glory", file: "ch3-smoke-and-glory", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [1, 32, 766, 447] },
   ch3_volk: {
-    name: "Железный Дым（鉄の煙）", file: "ch3-iron-smoke", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512],
-    pinArt: { name: "鉄の煙", file: "ch3-iron-smoke-map", ext: "webp", sheet: [512, 214] },
+    name: "Железный Дым（鉄の煙）", ...IRON_SMOKE_ART, frame: [0, 0, 512, 214],
+    pinArt: { name: "鉄の煙", ...IRON_SMOKE_ART },
   },
-  ch3_mukai: { name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
+  ch3_mukai: { name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [640, 358], frame: [0, 0, 640, 358] },
   ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], dark: true }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
 });
 
@@ -61,7 +57,7 @@ const LOGO_ALIASES = Object.freeze({
   ch3_tokyo_kumogama: "kumogama", ch5_tokyo_kumogama: "kumogama",
   ch4_dubai_festa: "ch4_festa", ch4_dubai_shop: "shop",
   ch5_dubai_shop: "shop", // 第5章のドバイの Dr.fookah ドバイ店（SLG04）
-  // 中心地のカフェ・路地裏のカフェ（SLG02・SLG03）: 第4章の旧「自由行動」カード（ch4_<場所>）と第5章の路地裏のカフェも同じ絵
+  // カフェ・ランタン・路地裏のカフェ（SLG02・SLG03）: 第4章の旧「自由行動」カード（ch4_<場所>）と第5章の路地裏のカフェも同じ絵
   ch4_center_cafe: "ch4_dubai_cafe", ch4_alley_cafe: "ch4_dubai_alley", ch5_dubai_alley: "ch4_dubai_alley",
   ch4_dubai_tour_desk: "ch4_dubai_oasis", ch5_dubai_noor_desk: "ch4_dubai_oasis",
 });
