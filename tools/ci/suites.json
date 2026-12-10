@@ -10,6 +10,12 @@
   ],
   "suites": [
     {
+      "id": "cloud-save",
+      "title": "Opt-in cloud saves, offline retry and concurrent writes from two devices",
+      "kind": "quick",
+      "run": ["node --test remake/test/cloud_save.mjs"]
+    },
+    {
       "id": "first-brew-care-4884",
       "title": "First customer adjustment: once, saved craft and outcome dialogue",
       "kind": "quick",
