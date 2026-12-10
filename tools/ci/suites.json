@@ -5825,6 +5825,7 @@
         "remake/css/look-vertical-kuji.css",
         "remake/js/daily/kuji.js",
         "remake/js/daily/shop.js",
+        "remake/js/daily/tonari-floor-data.js",
         "remake/img/ui/vertical-craft/**",
         "remake/js/craft/steps.js",
         "remake/js/craft/timer.js",
