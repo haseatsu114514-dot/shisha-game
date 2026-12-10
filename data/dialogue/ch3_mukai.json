@@ -1095,7 +1095,32 @@
         {
           "speaker": "",
           "face": "",
-          "text": "閉店後、裏口のベンチの前で、ムカイさんがしゃがんでいた。"
+          "text": "閉店後、裏口へ向かうムカイさんに声をかけた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "ムカイさん"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "normal",
+          "text": "猫は裏だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "いえ、ムカイさんに。何か手伝えることがあれば"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "normal",
+          "text": "俺に会いに？ ……そうか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ムカイさんについて裏へ出た。ベンチの前で、彼はしゃがんだ。"
         },
         {
           "speaker": "",
