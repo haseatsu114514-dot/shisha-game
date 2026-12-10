@@ -68,7 +68,7 @@ for (const finish of ["balanced", "cool", "hot", "dry", "failed"]) {
   assert.equal(h.calls.care.length, 1);
   assert.equal(h.calls.care[0].before.heat.picks[0], "just", "保存した同じ一台を使う");
   assert.equal(h.calls.care[0].before.serviceRecipient, "お姉さん");
-  assert.deepEqual(copy(h.calls.care[0].options), { round: 1, optionalPull: true, title: "調整" });
+  assert.deepEqual(copy(h.calls.care[0].options), { round: 1, title: "調整" });
   assert.deepEqual(copy(h.calls.benches[0].options.steps), [["care1", "調整"]]);
   assert.equal(progress.firstBrew.finish, "balanced", "最初の感想は提供時の温度のまま");
   assert.equal(progress.firstBrew.adjustment.finish, finish);

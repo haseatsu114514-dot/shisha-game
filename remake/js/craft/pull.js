@@ -4,15 +4,15 @@ import { state } from "../core/state.js";
 import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLesson, growthCritical, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 // 吸い出し（CLAUDE.md: 最低2回・3回までは無傷・それ以上は葉が痩せる。やめ時は自分で選ぶ）
 // 左右に振れる針を止めた位置で、上げ吸い／キープ／下げ吸い。中央の細い帯が「ジャスト」。
-// 熱管理（大会のR3・調整）も同じ針のゲーム。「炭を何個変える？」で個数を選び、交換した炭で温度が戻ってから、
-// 大会と最初の接客では、交換後に吸わず戻すこともできる。吸う場合は3回目からフレーバーが傷む（#4884・TH21・TH22・TH39）。
+// 熱管理（大会のR3・調整）も同じ針のゲーム。「炭を何個焼く？」で個数を選び、交換した炭で温度が戻ってから、
+// 交換後に吸わず戻すこともできる。吸う場合は3回目からフレーバーが傷む（#4884・TH21・TH22・TH39）。
 // 温度計の一番上で焦げ、熱管理で冷え切り、赤い葉が0枚になると、その一台はダメになる（TH82）。一度に吸えるのは5回まで（TH94）。
 // 吸いすぎ・過熱での吸い出しは、はじめの体力も削って疲れ（針が速く、成功帯が狭い）が付く（TH29）。
 // 人によって狙いが違うので、EXCELLENT・GOOD の判定は出さない。吸うと温度計の横に上下の印だけが出る（TH36）。
 // 左の作業風景に温度計、右に半円ダイヤル。色は温度で統一し、左の青が低温（下げ吸い）、右の赤が高温（上げ吸い）。
 // TH61: 真円の半円と中央から振れる細い針。止めたら一口を吸い終えるまで固定する。
 // 縦画面の凡例も温度変化の向き（左＝青で下げる、右＝赤で上げる）と強さに揃える。
-// 熱管理では、立ち上げから吸われて消耗した炭を交換する。交換する炭は最初の炭焼きのときに一緒に焼いておいたものをトングで持ってくる。
+// 熱管理では、立ち上げから吸われて消耗した炭を交換する。選んだ個数の炭を焼き足してトングで運ぶ。
 // 炭焼きは挟まず、焼け具合は最初の炭焼きと同じで、それで戻る熱と持ちが変わる（TH39・#2213）。
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { setText, setAttr, setData, setFlag } from "../core/dom-write.js";
@@ -68,21 +68,15 @@ export const LESSON_ZONES = [
   { id: "up", from: 0.66, to: 1, just: [0.795, 0.86], label: "上げ吸い", mark: "▲", delta: 0.1, justDelta: 0.16 },
 ];
 // 交換する炭の個数ごとの、戻ってくる熱と、その後の燃え進む速さ（0個は消耗した炭のままで早く冷える）。
-const COAL_HEAT = [0, 0.06, 0.11, 0.16, .21];
+// 1〜2個は従来の標準、3〜4個は全交換で狙えた高火力側。個数だけで穏やかな交換から焦げる熱まで選べる。
+const COAL_HEAT = [0, .06, .11, .216, .2835];
 const COAL_COOL = [1.6, 0.75, 0.5, 0.35, .28];
-// E06 案A（#2213）: 熱管理の温度は炭の個数と置き方で決める。吸いは味の確かめで、温度は少ししか動かない。
+// E06 案A（#2213）: 熱管理の温度は炭の個数で決める。吸いは味の確かめで、温度は少ししか動かない。
 const CARE_PULL_SCALE = .25;
 // 補正後の上げ幅も一回の調整全体で微量に留める。下げ吸いで予算は戻さない。
 // 開始時の低下 .075 は炭で戻すため、吸いだけでは取り戻せない。
 const CARE_PULL_HEAT_LIMIT = .05;
-// 炭の置き方。外寄りは穏やかに、内寄りは強く熱が入る。持ち（冷え方）は置き方で変えない。
-export const COAL_PLACES = [
-  { id: "outer", label: "外寄り", desc: "穏やか", heat: .6 },
-  { id: "std", label: "標準", desc: "まっすぐ", heat: 1 },
-  { id: "inner", label: "内寄り", desc: "強め", heat: 1.35 },
-];
-const coalPlace = (id) => COAL_PLACES.find((p) => p.id === id) || COAL_PLACES[1];
-// 交換用に焼いておいた炭の焼け具合。熱の戻り（火力）と持ち（安定）を、最初の炭焼きの結果から決める。
+// 焼き足す炭には最初の炭焼きの火力と持ちを引き継ぐ。
 const coalHeatFactor = (picks) => picks.reduce((s, g) => s + 1 + HEAT_GRADES[g].hp / 100, 0) / picks.length;
 const coalLifeFactor = (picks) => picks.reduce((s, g) => s + 1 - HEAT_GRADES[g].hs / 100, 0) / picks.length;
 // 半円ダイヤルの形（SVG座標）。p=0が左端、p=1が右端。
@@ -129,9 +123,6 @@ export function careStartTemp(cs) {
   return cs.careRound ? Math.max(.14, previous - .075 * careCoolingRate(cs)) : Number.isFinite(cs.pull?.temp) ? cs.pull.temp : center;
 }
 
-// 熱管理の説明。交換後の吸いが必須か選べるか（大会と最初の接客・#4884）だけを差し替える。
-const careHint = (afterSwap) => `立ち上げから吸われ続けた炭は消耗して、温度が下がっていく。温度を戻すのは炭だ。交換する炭の数と置き方を決める。外寄りは穏やかに、内寄りは強く熱が入る。替える炭は最初の炭焼きのときに一緒に焼いておいたもので、トングで持ってきて入れ替える。最初の炭焼きの焼け具合が良いほど温度がしっかり戻り、長く持つ。${afterSwap}炎の印まで上がって焦げても、雪の印まで冷え切っても、その一台はダメになる`;
-
 const MODES = {
   pull: {
     store: "pull", title: "吸い出し", min: 2, safe: 3, drift: false, serveLabel: "提供する",
@@ -140,8 +131,7 @@ const MODES = {
   },
   care: {
     store: "care", title: "熱管理", min: 1, safe: 2, drift: true, serveLabel: "整え終える",
-    hint: careHint("そのあとの吸いは味の確かめで、温度は少ししか動かない。1〜2口で整え終えよう。"),
-    optionalHint: careHint("交換したあとは、そのまま戻してもいい。吸うなら味の確かめで、温度は少ししか動かない。1〜2口が目安だ。"),
+    hint: "温度計を見て焼き足す炭の個数を選ぶ。最初の炭焼きの出来が火力と持ちに影響する。交換後はそのまま戻すか、一口吸って確かめよう。炎まで上がると焦げ、雪まで下がると冷え切ってしまう。",
     start: careStartTemp, focus: () => ({ slow: 1, window: 1 }),
   },
 };
@@ -155,10 +145,10 @@ export function hasStartupShortfall(cs, startTemp) {
 }
 
 export function runPull(cs, options) { return pullGame(cs, MODES.pull, options); }
-export async function runCare(cs, { round = 0, holdFailedResult = false, review = null, optionalPull = cs.mode === "tournament",
+export async function runCare(cs, { round = 0, holdFailedResult = false, review = null,
   title = round ? `調整 ${round}回目` : "熱管理" } = {}) {
   cs.careRound = round;
-  const completed = await pullGame(cs, { ...MODES.care, min: optionalPull ? 0 : MODES.care.min, optionalPull, title },
+  const completed = await pullGame(cs, { ...MODES.care, title },
     { holdFailedResult, review });
   if (completed === false) throw new Error("Care interrupted before finishing");
   if (round && cs.care) {
@@ -251,9 +241,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const autoGoal = () => { const r = attacking && craftTest.aim === "attack" ? attackRange(bands) : null; return r ? (r.low + r.high) / 2 : center; };
   const attackNote = attacking ? `桃色の「攻めの帯」で${mode.drift ? "整え終えれば" : "提供すれば"}、この回の審査が伸びる（帯の上を越えると味が崩れる）。` : "";
   const panel = stepPanel(mode.store, mode.title, tutorial
-    ? mode.drift ? `温度を戻すのは炭。交換する数と置き方で決まる。${mode.optionalPull ? "交換したあとは、そのまま戻してもいい。吸うなら1〜2口で確かめよう" : "そのあとの吸いは味の確かめで、温度は少ししか動かない。1〜2口で整え終えよう"}`
+    ? mode.drift ? "焼き足す炭の個数を選ぼう。そのあと、吸って確かめるか、このまま戻すかを決める"
     : "中央のキープは左寄りで微減、右寄りで微増。右の上げ吸いは温度を上げ、左の下げ吸いは温度を下げる。雨の日は上げ吸いを増やそう。吸い終わってから次の針を止める"
-    : attackNote + (mode.optionalPull ? mode.optionalHint : mode.hint));
+    : attackNote + mode.hint);
   // スマホは「技」の札だけを出す。文はここで読む（PHN18・css/craft-phone.css。PC は今までどおり画面に出る）
   if (effectVisible("technique")) panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [
     el("ul", [el("li", [el("b", { text: "技" }), el("span", { text: "技術でゲージがゆっくり" })])]),
@@ -991,9 +981,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
 
   /**
-   * 熱管理の準備（TH21・TH39）: 立ち上げから吸われて消耗した炭を、何個交換するか、どこに置くかを選ぶ。
-   * 交換する炭は焼いておいたものをトングで持ってくる（炭焼きは挟まない）。最初の炭焼きの焼け具合で戻る熱と持ちが決まる。
-   * 個数×置き方×焼け具合で戻る温度がほぼ決まる（E06 案A）。
+   * 熱管理の準備（TH21・TH39）: 立ち上げから吸われて消耗した炭を、何個交換するかを選ぶ。
+   * 選んだ個数を焼き足してトングで運ぶ（炭焼きは挟まない）。最初の炭焼きの焼け具合で戻る熱と持ちが決まる。
+   * 個数×焼け具合で戻る温度がほぼ決まる（E06 案A）。
    */
   const prepareCoals = async () => {
     choosing = true;
@@ -1004,26 +994,22 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       ? `${context.waiting}、再び炭が消耗して温度が下がってきた。もう一度整えよう`
       : `${cs.mode==="tournament" || cs.serviceRecipient ?"提供して":"試し吸いから"}約20分。${context.waiting}炭が消耗し、温度が下がってきた。調整しよう`)
       + "。", el("span.care-coals-calm", { text: calm })]);
-    // 会話つきの調整（#4884）: 煙が軽くなったと声がかかり、炭を見に行く。問いは下の「炭を何個変える？」に任せる。
+    // 会話つきの調整（#4884）: 煙が軽くなったと声がかかり、炭を見に行く。問いは下の「炭を何個焼く？」に任せる。
     // 「時間が止まる」の一文は、下の説明（?）に残す。
     const talk = cs.mode === "tournament" ? cs.careRound > 1
       ? `${context.recipient}「また煙が軽くなってきました」はじめ「もう一度、炭を見ます」`
       : `${context.recipient}「少し煙が軽くなってきました」はじめ「炭を見ます。少しお待ちください」`
-      : tutorial && mode.optionalPull && cs.serviceRecipient ? "スミ「温度計を見て、替える数と置き方を決めろ」" : "";
+      : tutorial && cs.onboarding && cs.serviceRecipient ? "スミ「温度計を見て、焼き足す炭の数を決めろ」" : "";
     if (talk) lead.textContent = talk;
     const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
     if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
     const options = Array.from({ length: coalCount(cs) + 1 }, (_, i) => i);
-    // 置き方は先に選んでおき、個数のボタンで決める。既定は標準なので、個数を押すだけでも進める。
-    let place = "std";
-    const placementRate = handlingFactor(cs, "placementRate");
-    const swapHeat = (n, id = place) => COAL_HEAT[n] * (1 + (coalPlace(id).heat - 1) * placementRate);
     // 焼いた記録がない台は標準の焼き炭。火の番はチュートリアル以外で焼け具合を1段よくする。
     const fireKeeper = !!cs.heat?.picks?.length && !tutorial && growthSkill(state, "K11");
     const replacements = options.map(n => replacementCoals(cs.heat?.picks, n, { fireKeeper }));
     const addedHeat = (n) => {
       const { batch } = replacements[n];
-      return heatDelta(cs, swapHeat(n) * (batch ? coalHeatFactor(batch) : 1));
+      return heatDelta(cs, COAL_HEAT[n] * (batch ? coalHeatFactor(batch) : 1));
     };
     // 交換アニメーションと同じ加熱を、最後まで進めた位置で予告する。
     const exchangeTemperature = (from, add, progress = 1) => clamp(from + add * progress, 0, 1);
@@ -1039,32 +1025,21 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         const burns = n > 0 && isBurnt(temp);
         forecasts[n].style.setProperty("--care-end", percent(temp));
         setData(forecasts[n], "burns", burns);
-        const label = n ? `${n}個。${burns ? "焦げる温度に達する" : `交換直後は${temperatureWord(temp)[0]}`}`
+        const label = n ? `${n}個焼く。${burns ? "焦げる温度に達する" : `交換直後は${temperatureWord(temp)[0]}`}`
           : "交換しない。直後は今の温度のまま。その後冷える";
         setAttr(swapButtons[n], "aria-label", label);
         setAttr(swapButtons[n], "title", label);
       }
     };
-    let lastPreviewCount = 1, hoveredCount = null, focusedCount = null;
+    let hoveredCount = null, focusedCount = null;
     const previewSwap = (n) => {
       if (n) {
-        lastPreviewCount = n;
         const temp = swapDestination(n);
         thermometer.preview(temp, isBurnt(temp) ? "点線：焦げる温度に達する" : `点線：${n}個交換するとここ`);
       } else {
         thermometer.preview(null);
       }
     };
-    const placeButtons = COAL_PLACES.map((p) => el("button.btn.small.care-place", {
-      dataset: { test: `care-place-${p.id}` }, "aria-pressed": String(p.id === place),
-      title: { outer: "ボウルの外周寄りに置く。熱は穏やかに入る", std: "いつもの位置に置く", inner: "ボウルの中心寄りに置く。熱が強く入る" }[p.id],
-      onclick: () => {
-        place = p.id;
-        placeButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(COAL_PLACES[i].id === place)));
-        updateForecasts();
-        previewSwap(hoveredCount ?? focusedCount ?? lastPreviewCount);
-      },
-    }, [el("span.btn-label", { text: p.label }), el("small.btn-desc", { text: p.desc })]));
     const swapButtons = options.map((n) => el("button.btn.care-coal", {
       dataset: { test: `care-coal-${n}` }, onclick: () => pick(n),
       onpointerenter: () => { hoveredCount = n; previewSwap(n); },
@@ -1072,7 +1047,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       onfocus: () => { focusedCount = n; previewSwap(n); },
       onblur: () => { focusedCount = null; previewSwap(hoveredCount); },
     }, [
-      el("span.btn-label", [n ? `${n}個` : "交換しない",
+      el("span.btn-label", [n ? `${n}個` : "焼かない",
         n === 0 && el("span.care-coal-cools", { text: "↓", "aria-hidden": "true" }),
       ]), forecasts[n],
     ]));
@@ -1082,14 +1057,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       el("span.care-key-ideal", { text: "適温" }), el("span.care-key-danger", { text: "焦げ注意" }),
     ]);
     const choice = el("div.care-coals", { dataset: { test: "care-coals" } }, [lead,
-      el("div.care-places", { role: "group", "aria-label": "炭の置き方" }, [el("span.care-places-label", { text: "置き方" }), ...placeButtons]),
-      el("p.care-coals-ask", [el("span.care-coals-question", { text: "炭を何個変える？" }), legend]),
+      el("p.care-coals-ask", [el("span.care-coals-question", { text: "炭を何個焼く？" }), legend]),
       el("div.care-coal-btns", swapButtons)]);
     main.append(choice);
     render();
     let pick;
     const picked = new Promise((r) => { pick = r; });
-    // 説明のスポットライトに実際の置き方・交換数を写してから、操作を始める。
+    // 説明のスポットライトに実際の交換数を写してから、操作を始める。
     if (tutorial && !await explainTutorialStep(cs, mode.store)) {
       abandoned = true;
       choice.remove();
@@ -1098,10 +1072,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     const auto = autoSkill();
     if (auto) {
-      const plans = options.flatMap((n) => n ? COAL_PLACES.map((p) => [n, p.id]) : [[0, "std"]]);
-      const gap = ([n, id]) => Math.abs(T + heatDelta(cs, swapHeat(n, id)) - autoGoal() - 0.02);
-      const [n, id] = auto === "good" ? plans.sort((a, b) => gap(a) - gap(b))[0] : auto === "burn" ? [3, "inner"] : [0, "std"];
-      place = id;
+      const gap = n => Math.abs(swapDestination(n) - autoGoal() - .02);
+      const n = auto === "good" ? options.reduce((best, count) => gap(count) < gap(best) ? count : best)
+        : auto === "burn" ? options.length - 1 : 0;
       setTimeout(() => pick(n), 60);
     }
     coals = await picked;
@@ -1119,21 +1092,24 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       play.hidden = false;
       return;
     }
-    // 交換する炭は、最初の炭焼きのときに一緒に焼いておいたもの。炭焼きは挟まず、トングで持ってきて入れ替える（#2213）。
+    // 焼き足した分だけ手持ちを使い、最初の炭焼きの出来を引き継ぐ。
     const { batch, picks } = replacements[coals];
     // 大会では交換した炭も手持ちから使う。足りない分は大会支給のフラット炭（COAL01）。練習は店や会場の炭で減らさない
     const supplied = cs.mode === "tournament"
       ? useTournamentCoals(Array(coals).fill(isCoal(cs.equip?.charcoal) ? cs.equip.charcoal : SUPPLIED_COAL)).supplied : 0;
     if (cs.mode === "tournament") cs.careCoalsUsed = (cs.careCoalsUsed || 0) + coals;
+    choice.replaceChildren(el("p.care-coals-lead", { dataset: { test: "care-heating", count: String(coals) },
+      text: `新しい炭を${coals}個焼く` }));
+    await sleep(autoSkill() ? 40 : 700);
+    if (state !== owner || !play.isConnected) { abandoned = true; choice.remove(); choosing = false; return; }
     choice.replaceChildren(el("p.care-coals-lead", { dataset: { test: "care-tong", fireKeeper: fireKeeper ? "1" : "", supplied: String(supplied) },
       text: `焼いておいた炭を${coals}個、トングで持ってくる${supplied ? `（手持ちが足りない${supplied}個は大会支給のフラット炭）` : ""}${fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""}` }));
-    const placed = coalPlace(place);
     SE.coalSnip();
     await sleep(autoSkill() ? 40 : 700);
     if(state!==owner||!play.isConnected){abandoned=true;choice.remove();choosing=false;return;}
     coolRate *= batch ? coalLifeFactor(batch) : 1;
-    cs.careCoals = { count: coals, picks, place: placed.id };
-    choice.replaceChildren(el("p.care-coals-lead", { text: `消耗した炭と入れ替えて、${{ outer: "外寄りに置いた。熱がじんわり戻ってくる", std: "いつもの位置に置いた。温度が戻ってくる", inner: "内寄りに寄せた。熱がぐっと戻ってくる" }[placed.id]}` }));
+    cs.careCoals = { count: coals, picks, place: "std" };
+    choice.replaceChildren(el("p.care-coals-lead", { text: "焼きたての炭に入れ替えた。熱が戻ってくる" }));
     SE.coalPlace();
     const from = coreTemp, add = addedHeat(coals), started = gameClock.now();
     const exchangeTime = handlingFactor(cs, "exchangeTime");
@@ -1162,7 +1138,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     let choose;
     const chosen = new Promise(resolve => { choose = resolve; });
     const choice = el("div.care-coals", { dataset: { test: "care-pull-choice" } }, [
-      el("p.care-coals-lead", { text: tutorial && cs.serviceRecipient
+      el("p.care-coals-lead", { text: tutorial && cs.onboarding && cs.serviceRecipient
         ? "スミ「温度計を見ろ。このままでいいなら戻せ。迷うなら一口吸って確かめろ」"
         : "温度計で戻り具合を確かめよう。このまま戻してもいい。選ぶ間は時間が止まる" }),
       el("p.care-coals-ask", { text: "吸って調整する？" }),
@@ -1206,7 +1182,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
 
   render();
   if (mode.drift) await prepareCoals();
-  const skipPull = !failed && !abandoned && state === owner && play.isConnected && mode.optionalPull && !await chooseCarePull();
+  const skipPull = !failed && !abandoned && state === owner && play.isConnected && mode.drift && !await chooseCarePull();
   if(state!==owner||abandoned||!play.isConnected){abandoned=true;serve();}
   else if (skipPull) { finished = true; serve(); }
   else if (!failed) {
@@ -1254,8 +1230,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         } else if (auto === "burn") {
           // テスト用: 暴走マスの追加ダメージで葉が先に尽きないよう、通常マスから
           // 一口後の温度が最も高い停止位置を選ぶ。調整では従来どおり上げ吸いの端。
-          const safeMoves = mode.drift || !runawayCells?.length ? [] : cellMoves().filter(({ cell }) =>
-            !runawayCells.includes(Math.floor(stopPosition(cell.center) * cellCount)));
+          const safeMoves = mode.drift ? [] : cellMoves().filter(({ cell }) =>
+            !runawayCells?.includes(Math.floor(stopPosition(cell.center) * cellCount)));
           const heatAt = ({ cell }) => {
             const landed = landingAt(cell.center);
             return predictPullTemperature(landed, pullHeat(actionAt(landed).delta), false);
@@ -1350,8 +1326,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   tickerSay(attack ? "パッキー「攻めの帯で止めたーッ！ 審査員が身を乗り出すーッ！」" : inZone ? "パッキー「最後の一口まで崩れない！ 守り切ったーッ！」" : "パッキー「おっと、熱がぶれているか〜！？」");
   const [keptWord] = temperatureWord(T);
   const outcome = inZone ? `適温に整えて、${context.returned}`
-    : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は炭を減らすか、外寄りに置こう"
-    : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は炭を多めに替えるか、内寄りに寄せよう";
+    : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は焼き足す炭を減らそう"
+    : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は焼き足す炭を増やそう";
   // 大会は戻すときの一言を添える（#4884）。縦画面の札はまとめだけを読むので、出来の一文もまとめに上げる。
   const handback = cs.mode === "tournament" ? ["はじめ「お待たせしました。もう一口、いかがですか」", outcome] : [];
   await resultCard(panel, {
@@ -1361,7 +1337,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     lines: [
       ...(handback.length ? [] : [outcome]),
       tasteCard,
-      coals ? `消耗した炭を${coals}個${{ outer: "、外寄りに置いて", inner: "、内寄りに寄せて" }[cs.careCoals?.place] || ""}交換した` : "炭は交換せずに整えた",
+      coals ? `消耗した炭を${coals}個交換した` : "炭は交換せずに整えた",
       pulls ? `${pulls}回吸った` : "吸わずに戻した",
     ],
   });

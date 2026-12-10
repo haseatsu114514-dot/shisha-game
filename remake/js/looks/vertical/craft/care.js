@@ -18,6 +18,7 @@ export const careView = {
     const copy = el("div.vtc-care-dialogue", [info, question]);
     const pic = el("div.vtc-care-pic", [art, copy]);
     const ctrl = el("div.vtc-care-controls");
+    const firing = el("div.vtc-care-firing", { "aria-hidden": "true" });
     const legend = el("div.vtc-care-legend", { hidden: true });
     let panel, sourceLegend = null;
     let mirrored = [];
@@ -62,6 +63,14 @@ export const careView = {
           legend.hidden = !sourceLegend;
           legend.replaceChildren(...(sourceLegend ? [sourceLegend.cloneNode(true)] : []));
         }
+        const batch = choice.querySelector('[data-test="care-heating"]')?.dataset.count || "";
+        if (firing.dataset.count !== batch) {
+          firing.dataset.count = batch;
+          const shape = coalShape(session?.equip?.charcoal);
+          firing.replaceChildren(...Array.from({ length: Number(batch) }, () => el("img", {
+            src: imgFileUrl(`ui/making/heat_${shape}_lit.webp`), alt: "",
+          })));
+        }
         const live = [...choice.querySelectorAll("button")];
         if (mirrored.length !== live.length || live.some((b, i) => b !== mirrored[i].source)) {
           ctrl.dataset.optional = String(choice.dataset.test === "care-pull-choice");
@@ -83,8 +92,6 @@ export const careView = {
               const count = Number(key.slice("care-coal-".length));
               icon = el("span.vtc-care-embers", { "aria-hidden": "true" }, Array.from({ length: count },
                 () => el("img", { src: charcoal, alt: "", draggable: "false" })));
-            } else if (source.matches(".care-place")) {
-              icon = el("span.vtc-care-placement", { "aria-hidden": "true" }, [el("i"), el("i"), el("i")]);
             } else {
               icon = el("span.vtc-care-tool", { html: key === "care-pull" ? portraitTools.mouthpiece : portraitTools.serve });
             }
@@ -111,12 +118,10 @@ export const careView = {
             Array.from(reserve.children).slice(0, used).forEach(coal => coal.remove());
           }
           if (swaps.childElementCount) buttons.push(legend, swaps);
-          ctrl.replaceChildren(...buttons);
+          ctrl.replaceChildren(firing, ...buttons);
         }
         for (const { source, button, forecast, scale } of mirrored) {
           setFlag(button, "disabled", source.disabled);
-          const pressed = source.getAttribute("aria-pressed");
-          if (pressed != null) setAttr(button, "aria-pressed", pressed);
           if (!scale) continue;
           setAttr(button, "aria-label", source.getAttribute("aria-label"));
           setData(scale, "burns", forecast.dataset.burns);

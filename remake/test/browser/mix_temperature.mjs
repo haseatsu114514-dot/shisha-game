@@ -332,7 +332,10 @@ await suite("mix-temperature", async check => {
         await QA.session.openBench(cs).ready;
         QA.run = care ? QA.pull.runCare(cs) : QA.pull.runPull(cs);
       }, { care, band });
-      if (care) await page.locator('[data-test="care-coal-0"]').click();
+      if (care) {
+        await page.locator('[data-test="care-coal-0"]').click();
+        await page.locator('[data-test="care-pull"]').click();
+      }
       await page.locator('[data-test="pull-stop"]:enabled').waitFor();
       await page.locator(".pull-state").filter({ hasText: band === "low" ? /適温・低/ : /適温・高/ }).waitFor();
       await assertFits(page, ".pull-read");

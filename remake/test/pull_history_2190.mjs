@@ -153,17 +153,17 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
       await running;
       assert.equal(frames.size, 0, "Completed automatic pull disposes its frame loop");
     },
-    async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, optionalPull, skipPull = false } = {}) {
+    async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, skipPull = false } = {}) {
       metrics.pullHeat = [];
       metrics.rank = [];
-      const running = round ? mod.namespace.runCare(cs, { round, optionalPull }) : mod.namespace.runPull(cs);
+      const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
       // E06 案A: 調整の温度は炭で戻す。標準の置き方で2個替え、吸いは確かめの一口にする。
       if (round) {
         await until(() => find(`care-coal-${coalCount}`));
         beforeSwap?.(find);
         find(`care-coal-${coalCount}`).click();
       }
-      if (round && (optionalPull ?? cs.mode === "tournament")) {
+      if (round) {
         await until(() => find("care-return"));
         const before = metrics.temperature, leaf = JSON.stringify(cs.leaf);
         let ticks = 0;
@@ -248,7 +248,7 @@ for (const chapter of [1, 2, 3, 4, 5]) {
 for (const count of [0, 1, 2, 3]) {
   const h = await harness(), cs = fresh(480);
   Object.assign(cs, { mode: "tutorial", pull: { temp: .5 }, pullDone: true });
-  await h.run(cs, 1, [], count, { optionalPull: true, skipPull: true });
+  await h.run(cs, 1, [], count, { skipPull: true });
   assert.equal(cs.careHistory.length, 1);
   assert.equal(cs.careCoals.count, count);
   assert.equal(h.metrics.coalsUsed, 0, "最初の接客は店の炭を使う");
@@ -382,11 +382,10 @@ for (const grade of ["raw", "just"]) {
       assert(standard > h.metrics.temperature);
       two.emit("blur");
       assert.equal(h.metrics.preview, null);
-      find("care-place-inner").click();
-      forecast = h.metrics.preview;
-      assert(forecast > standard);
+      assert(!find("care-place-inner"));
       two.emit("pointerenter");
-      assert.equal(h.metrics.preview, forecast);
+      forecast = h.metrics.preview;
+      assert.equal(forecast, standard);
     },
     beforePull() { assert(Math.abs(h.metrics.temperature - forecast) < 1e-10); },
   });
