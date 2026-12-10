@@ -106,7 +106,7 @@ export async function runSteamDodge(cs) {
   const { W, H } = portrait ? portraitDodgeSize() : { W: 784, H: 414 };
   const box = el("div.dodge", { style: { width: `${W}px`, height: `${H}px` }, dataset: { test: "dodge", mental: "steady", refreshRadius: String(effect.radius), stage, table: table.id } });
   const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate(${W / 2 - 14}px, ${H / 2 - 14}px)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
-  const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock" });
+  const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock", countdown: true });
   const knob = el("i.dodge-knob");
   const controlArt = name => el("img", { src: makingUrl(name), alt: "", draggable: false, "aria-hidden": "true" });
   const pad = el("div.dodge-pad", { tabindex: 0, role: "group", "aria-label": "移動スティック。ドラッグまたは矢印キーで移動", dataset: { test: "dodge-pad" } }, [el("span", { "aria-hidden": "true" }, [controlArt("steam_stick_simple_base.png")]), knob]);
@@ -182,6 +182,7 @@ export async function runSteamDodge(cs) {
   let running = false, precise = false, time = 0, nextSpawn = 0.8, nextWave = firstWave;
   let peakMind = initialMind, clearSeconds = 0;
   let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
+  let portraitTimeFill, nextTemperaturePaint = 0;
   const bullets = [], keysDown = new Set();
   const transients = [];
   const bulletPool = new Map(), fxPool = new Map(), bulletSizes = new Map();
@@ -572,6 +573,7 @@ export async function runSteamDodge(cs) {
       };
       pollAttackPad(false);
 
+      let frameDelay = 0, lightEffects = false;
       const loop = (now) => {
         raf = 0;
         if (!isCurrent()) { gameClock.dispose(); return resolve(); }
@@ -583,9 +585,20 @@ export async function runSteamDodge(cs) {
           return;
         }
         time += dt;
+        // 単発の引っかかりは無視し、40fpsを継続して下回る時だけ装飾を軽くする。
+        if (!lightEffects) {
+          frameDelay = Math.max(0, frameDelay + dt - 1 / 40);
+          if (frameDelay > .18) {
+            lightEffects = true;
+            box.classList.add("dodge-light");
+          }
+        }
         if (!refreshes && time >= refreshReadyAt) refreshes = stock;
         refreshLabel(); slashLabel();
-        renderTemperature(temperatureAfterSteam(cs, Math.min(1, time / dur) * seconds, heatJitter));
+        if (!portrait || time >= nextTemperaturePaint) {
+          renderTemperature(temperatureAfterSteam(cs, Math.min(1, time / dur) * seconds, heatJitter));
+          nextTemperaturePaint = time + .1;
+        }
         moveInput(dt);
         if (time >= nextWave && time < dur - 2) {
           const opening = nextWave === 0 && dur >= 2 * pace.waveEvery;
@@ -671,15 +684,16 @@ export async function runSteamDodge(cs) {
           SE.steamGraze();
         }
         if (portrait) {
-          const remaining = Math.max(0, 1 - time / dur).toFixed(3);
-          if (box.style.getPropertyValue("--steam-left") !== remaining) box.style.setProperty("--steam-left", remaining);
+          // 残り時間の更新をゲージだけに限定し、盤上の全弾にスタイルを再計算させない。
+          if (!portraitTimeFill?.isConnected) portraitTimeFill = box.querySelector(".vtc-dodge-time i");
+          if (portraitTimeFill) portraitTimeFill.style.transform = `scaleX(${Math.max(0, 1 - time / dur).toFixed(3)})`;
         }
         clock.update(Math.max(0, Math.ceil((dur - time) * seconds / dur)));
         const level = mental.update(time, hits);
         setPlayerMental(cs, level); setData(box, "mental", level);
         if (MIND_LEVELS.indexOf(level) > MIND_LEVELS.indexOf(peakMind)) peakMind = level;
         if (level === "clear") clearSeconds += dt;
-        world.draw(time, hx, hy, bullets, warning && (warning.line || time < warning.due) ? warning : null, level, inv ? null : grazeCue);
+        world.draw(time, hx, hy, bullets, warning && (warning.line || time < warning.due) ? warning : null, level, inv ? null : grazeCue, lightEffects);
         for (let i = transients.length - 1; i >= 0; i--) {
           if (time >= transients[i].until) { recycleFx(transients[i]); transients.splice(i, 1); }
         }

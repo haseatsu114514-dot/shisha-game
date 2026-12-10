@@ -62,7 +62,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     './conditions.js': { craftConditions: () => ({ rainy: false }), temperatureAfterSteam: () => .5, steamFocusNote: () => null, rollSteamVariation: () => ({ offset: 0, transfer: 1 }) },
     './steam-forecast.js': { buildSteamTemperature: () => ({ root: new Node(), update: noop }) },
     './steam-climate.js': { steamClimate: () => ({ transfer: 1 }) },
-    './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { spark: '' } },
+    './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning, level, graze, lightEffects) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning, lightEffects); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { spark: '' } },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
     './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildWordCutFx: noop },
@@ -138,6 +138,22 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
   assert(new Set(frames.map(f => f.wave).filter(Boolean)).size >= 6);
   assert(lastSpawn > 19.2 && lastSpawn < 20);
   assert(Math.abs(frames.at(-1).time - 20) < .051);
+});
+
+test('only sustained slow frames reduce decorative effects while the wave continues', async () => {
+  let light = false, visible = false;
+  const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 5, steamSeconds: 600 },
+    onDraw(time, bullets, warning, lightEffects) {
+      if (bullets) { light = lightEffects; visible = !!(warning || bullets.length); }
+    } });
+  await h.startCountdown(); h.countdown.resolve(); await flush();
+  h.advanceFrame(50);
+  for (let i = 0; i < 60; i++) h.advanceFrame(16);
+  assert.equal(light, false);
+  for (let i = 0; i < 50; i++) h.advanceFrame(34);
+  assert.equal(light, true);
+  assert.equal(visible, true);
+  h.replaceState(); h.advanceFrame(0); await h.run;
 });
 
 test('unlearned attack announces the lesson on its disabled button', async () => {

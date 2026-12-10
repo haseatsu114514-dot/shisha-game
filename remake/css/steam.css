@@ -117,6 +117,8 @@
 .dodge-object.clock::after { content: none; }
 .dodge-object.spark { filter: drop-shadow(0 0 4px #f6ce8555); }
 .dodge-object.smoke { filter: drop-shadow(0 0 5px #bc9feb44); }
+.dodge.dodge-light :is(.dodge-object, .dodge-line.tide svg) { filter: none; }
+.dodge.dodge-light :is(.dodge-mist, .dodge-vignette, .dodge-word) { animation: none; }
 .bench[data-step="steam"] .dodge-heart { --heart-ink: #f78fb8; --heart-hit: #ff5d73; --heart-size: 30px; color: var(--heart-ink); background: none; text-shadow: none; filter: drop-shadow(0 0 6px #f78fb8aa); }
 .bench[data-step="steam"] .dodge-heart.shield { color: var(--heart-hit); filter: drop-shadow(0 0 5px #ff5d7399); }
 .dodge-heart > span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }

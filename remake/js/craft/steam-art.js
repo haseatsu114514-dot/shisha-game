@@ -106,7 +106,7 @@ function drawWaveWarning(ctx, warning, width, height) {
 }
 
 function trailImage(length, thickness, color, scale) {
-  const image = document.createElement("canvas");
+  const image = el("canvas");
   image.width = Math.ceil(length * scale); image.height = Math.ceil(4 * scale);
   const ctx = image.getContext("2d");
   if (!ctx) return null;
@@ -143,13 +143,13 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const motes = Array.from({ length: 52 }, () => ({ x: random() * width, y: random() * height, r: .5 + random() * 1.3, p: random() * 6.28 }));
   let lastDraw = -Infinity, burst = null;
-  const draw = (time, hx, hy, bullets = [], warning = null, level = "steady", graze = null) => {
+  const draw = (time, hx, hy, bullets = [], warning = null, level = "steady", graze = null, lightEffects = false) => {
     if (forecastCtx && (warning !== drawnWarning || (warning && warning.launched !== drawnShots))) {
       forecastCtx.clearRect(0, 0, width, height);
       if (warning) drawWaveWarning(forecastCtx, warning, width, height);
       drawnWarning = warning; drawnShots = warning?.launched ?? 0;
     }
-    if (!ctx || time - lastDraw < .032) return;
+    if (!ctx || time - lastDraw < (lightEffects ? .05 : .032)) return;
     lastDraw = time;
     canvas.dataset.frame = time.toFixed(2);
     const t = reduced ? 0 : time, cx = width * .5, cy = height * .55;

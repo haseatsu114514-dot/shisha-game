@@ -750,7 +750,8 @@ body.reduce-shake .vtc-intro-flare { display: none; }
   aspect-ratio:212/112; transform:translateX(-50%); }
 /* 外枠が吸い出し・穴あけを表示中も本編で採点・入力を扱う。裏の盤・針・作業風景・温度計の描画だけを休む。 */
 .bench[data-portrait-pull] :is(.pull-play, .pull > .thermo, .bench-worker) { content-visibility:hidden; }
-.bench[data-portrait-holes] :is(.holes, .bench-worker) { content-visibility:hidden; }
+.bench[data-portrait-holes] :is(.holes, .bench-worker),
+.bench[data-portrait-dodge] :is(.steam, .bench-worker) { content-visibility:hidden; }
 .vtc-pull-bands, .vtc-pull-pointer { position:absolute; inset:0; pointer-events:none; }
 /* 試作の針の軸 (100,100) は viewBox (-6,-2,212,112) のこの位置。帯の上で針の層だけを回す。 */
 .vtc-pull-pointer { transform-origin:50% 91.07142857%; will-change:transform; }
@@ -795,7 +796,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-dodge-arena .dodge-heart { z-index:4; color:#f78fb8; background:none; filter:drop-shadow(0 0 5px #f78fb8); }
 .vtc-dodge-arena .dodge-heart.shield { color:#ff5d73; filter:drop-shadow(0 0 5px #ff5d73); }
 .vtc-dodge-time { position:absolute; z-index:4; left:4%; right:4%; top:1.8%; height:4px; border-radius:5px; overflow:hidden; background:#ffffff25; pointer-events:none; }
-.vtc-dodge-time i { display:block; height:100%; background:linear-gradient(90deg,#ffcf6b,#fff3d6); transform-origin:left; transform:scaleX(var(--steam-left,1)); }
+.vtc-dodge-time i { display:block; height:100%; background:linear-gradient(90deg,#ffcf6b,#fff3d6); transform-origin:left; }
 .vtc-dodge-input .dodge-controls { position:absolute; inset:0; width:100%; height:100%; padding:0; }
 .vtc-dodge-input .dodge-pad { --stick-lift:0px; position:absolute; left:var(--edge); bottom:var(--low); top:auto; width:min(calc(23 * var(--u)),calc(var(--cp) - var(--low) - 2 * var(--u))); aspect-ratio:1; height:auto; border:0; border-radius:50%; padding:0; background: url("../img/ui/vertical/pad-ring.webp") center/cover; touch-action:none; pointer-events:auto; }
 .vtc-dodge-input .dodge-pad > span { display:none; }
