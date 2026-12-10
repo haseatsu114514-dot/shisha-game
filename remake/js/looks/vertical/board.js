@@ -72,7 +72,7 @@ export function createBoardScene(frame) {
     <div class="vb-top">
       <div class="vb-head">
         <button class="vb-back" type="button" data-act="leave" aria-label="閉じる" data-test="vt-board-close">${CHEVRON}<span>地図</span></button>
-        <h2>心得の盤</h2>
+        <h2>育成</h2>
         <span class="vb-lv" data-slot="lv"></span>
         <span class="vb-wallet" data-slot="wallet" data-test="vt-board-wallet"></span></div>
       <div class="vb-tabs" role="tablist" data-slot="tabs"></div>

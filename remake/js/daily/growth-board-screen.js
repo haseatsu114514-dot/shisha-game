@@ -184,7 +184,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   side.addEventListener("scroll", markMore, { passive: true });
   if (typeof ResizeObserver === "function") new ResizeObserver(markMore).observe(side);
   const footer = el("div.gb-footer");
-  const root = el(`div.gboard${canLight ? ".can-light" : ".view-only"}`, { role: "dialog", "aria-modal": "true", "aria-label": "心得の盤", dataset: { test: "growth-board", mode: canLight ? "light" : "view" } }, [
+  const root = el(`div.gboard${canLight ? ".can-light" : ".view-only"}`, { role: "dialog", "aria-modal": "true", "aria-label": "育成", dataset: { test: "growth-board", mode: canLight ? "light" : "view" } }, [
     header,
     el("div.gb-main", [el("div.gb-left", [tabs, boardWrap]), side]),
     footer,
@@ -301,7 +301,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   function renderHeader() {
     const info = gaugeInfo(g);
     header.replaceChildren(
-      el("h2.gb-title", { text: "心得の盤" }),
+      el("h2.gb-title", { text: "育成" }),
       el("div.gb-level", [
         el("b", { text: `Lv.${info.level}` }),
         el("i.gb-gauge", [el("b", { style: { width: `${Math.round(info.now * 100)}%` } })]),

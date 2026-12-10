@@ -337,6 +337,46 @@
 .dmenu .dm-item-group > summary::after { content: "＋"; margin-inline-start: auto; }
 .dmenu .dm-item-group[open] > summary::after { content: "−"; }
 
+/* 使用中の二つをひと組で見せ、全6タイプは開いた時に並べる。 */
+.dmenu .dm-equip-pair, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-pair {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; width: 100%;
+}
+.dmenu .dm-equip-slot, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot {
+  display: flex; flex-flow: column nowrap; align-items: center; justify-content: center;
+  min-width: 0; gap: 3px; text-align: center; overflow-wrap: anywhere;
+}
+.dmenu .dm-equip-slot, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot { padding: 5px 2px; }
+.dmenu .dm-equip-kind, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-kind { font-weight: 700; color: #615b66; }
+.dmenu .dm-equip-plus, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-plus { font-weight: 700; color: #615b66; }
+.dmenu .dm-equip-model, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-model { font-size: .87em; line-height: 1.35; }
+.dmenu .dm-equip-match, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-match {
+  margin: 2px 0; padding-block: 3px; text-align: center; font-weight: 700;
+}
+.dmenu .dm-equip-types > summary, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-types > .rs-btn {
+  display: flex; align-items: center; flex-direction: row; width: 100%; cursor: pointer; padding-block: 6px;
+}
+.dmenu .dm-equip-types > summary::after, .vt-shell[data-sheet="menu"] .s-dm-equip-types > .rs-btn::after {
+  content: "＋"; margin-inline-start: auto;
+}
+.dmenu .dm-equip-types[open] > summary::after,
+.vt-shell[data-sheet="menu"] .s-dm-equip-types > .rs-btn[aria-expanded="true"]::after { content: "−"; }
+.dmenu .dm-equip-family, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-family { display: grid; gap: 4px; margin-block: 6px; width: 100%; }
+.dmenu .dm-equip-catalog, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-catalog {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; width: 100%;
+}
+.dmenu .dm-equip-type, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-type {
+  display: grid; grid-template-columns: 36px 5.5em minmax(0, 1fr); align-items: center; gap: 6px;
+  padding-block: 3px; border-block-start: 1px solid #d4cbd6;
+}
+.dmenu .dm-equip-models, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-models {
+  display: grid; gap: 2px; overflow-wrap: anywhere;
+}
+.dmenu .dm-equip-slot .shop-product-art { width: 52px; height: 46px; }
+.dmenu .dm-equip-type .shop-product-art { width: 36px; height: 32px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot .rs-crop { height: 38px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-type .rs-crop { height: 26px; }
+.dmenu .dm-icon { filter: grayscale(1); }
+
 /* ===== css/phone-density.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */
 /* スマホ規格（#2851・#2729 優先2）。

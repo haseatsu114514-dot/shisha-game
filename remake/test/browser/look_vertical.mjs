@@ -1160,7 +1160,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-chip-wide")).click();
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
-    for (const [id, label] of [["shop", "ショップ"], ["kannon", "心得の盤"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
+    for (const [id, label] of [["shop", "ショップ"], ["kannon", "育成"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);

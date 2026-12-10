@@ -47,7 +47,7 @@ const tallMap = (url) => {
 const squareCovers = (pins, region) => pins.length > 0
   && pins.every(pin => squarePinPosition(region, pin.dataset.spot, pin.dataset.destinationType));
 const DESTINATION_LABELS = {
-  shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "心得の盤"],
+  shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "育成"],
   game: ["game", "ミニゲーム"], dj: ["record", "DJ"], sandboard: ["sandboard", "サンドボード"],
   home: ["home", "自宅"], travel: ["train", "移動"], flight: ["plane", "飛行機"], truck: ["truck", "配送便"],
   rest: ["bed", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],

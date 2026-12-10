@@ -20,7 +20,8 @@ import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/gr
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
-import { flavorStock, ownedFlavorIds } from "./shop.js";
+import { EQUIPMENT_STYLES, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } from "../craft/equipment-style.js";
+import { equipmentProductArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
@@ -36,7 +37,7 @@ import { ramuneRow } from "./stamina-guide.js";
 export const MENU_AWARDS = Object.freeze({ id: "awards", icon: "🏆", label: "アワード" });
 
 export const MENU_TABS = Object.freeze([
-  { id: "status", icon: "👤", label: "今日" },
+  { id: "status", icon: "🗓︎", label: "今日" },
   { id: "people", icon: "💬", label: "人間関係" },
   { id: "items", icon: "🎒", label: "持ち物" },
 ]);
@@ -391,9 +392,9 @@ function statusTab(choose, saveOk) {
   return [
     el("div.dm-quick", [
       agenda(),
-      openBoard ? el("button.dm-btn.dm-shortcut", { type: "button", "aria-label": `心得の盤を灯す（火種 ${fire}）`,
+      openBoard ? el("button.dm-btn.dm-shortcut", { type: "button", "aria-label": `育成を開く（火種 ${fire}）`,
         dataset: { test: "menu-open-board" }, onclick: () => openBoard("growth-board") }, [
-        ...shortcutContents("board", "心得の盤"),
+        ...shortcutContents("board", "育成"),
         el("small.dm-fire-count", { text: `火種 ${fire}`, dataset: { test: "menu-hidane" } }),
       ]) : null,
     ]),
@@ -545,6 +546,56 @@ function flavorRow(f) {
   ]);
 }
 
+const EQUIPMENT_SLOTS = { bowl: "ハガル", hms: "ヒーマネ" };
+
+function equipmentContents(owned, seen) {
+  const equip = state.equip || {};
+  const bowl = DB.equipById[equip.bowl], hms = DB.equipById[equip.hms];
+  const pair = matchingEquipmentStyle(bowl, hms);
+  const other = owned.filter(item => !EQUIPMENT_SLOTS[item.type] || !equipmentStyle(item));
+  const gifts = owned.filter(item => item.gift);
+  const slot = (type, item) => el("div.dm-equip-slot", { dataset: { test: `menu-slot-${type}` } }, [
+    el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] }),
+    item ? equipmentProductArt(item.id, 48) : null,
+    el("b", { text: item ? equipmentFamilyName(item) || item.name : "未装着" }),
+    item && equipmentFamilyName(item) ? el("span.dm-equip-model", { text: item.name }) : null,
+  ]);
+  const types = el("details.dm-equip-types", { open: seen.equipmentTypes || false }, [
+    el("summary.dm-btn", { text: "機材の種類・所持状況", dataset: { test: "menu-equipment-types" } }),
+    ...Object.entries(EQUIPMENT_SLOTS).map(([type, label]) => el("div.dm-equip-family", [
+      el("b", { text: label }),
+      el("div.dm-equip-catalog", EQUIPMENT_STYLES.map(style => {
+        const items = owned.filter(item => item.type === type && equipmentStyle(item) === style);
+        return el("div.dm-equip-type", [
+          equipmentProductArt(style[type], 32),
+          el("b", { text: style[type + "Name"] }),
+          el("div.dm-equip-models", items.length ? items.map(item => el("small.dm-equip-model", {
+            dataset: { test: `menu-equip-${item.id}` },
+            text: equip[type] === item.id ? `${item.name}（使用中）` : item.name,
+          })) : [el("small.dm-equip-model", { text: "未所持" })]),
+        ]);
+      })),
+    ])),
+    gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
+  ]);
+  const summary = types.querySelector("summary");
+  summary.setAttribute("aria-expanded", String(types.open));
+  types.addEventListener("toggle", () => {
+    seen.equipmentTypes = types.open;
+    summary.setAttribute("aria-expanded", String(types.open));
+  });
+  return [
+    el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
+    pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}` }) : null,
+    types,
+    other.length ? el("div.dm-chips", other.map(item => {
+      const active = Object.values(equip).includes(item.id);
+      return el(`span.dm-chip${active ? ".on" : ""}${item.gift ? ".gift" : ""}`, { dataset: { test: `menu-equip-${item.id}` } },
+        [coalChipText(item), active ? el("small.dm-in-use", { text: "使用中" }) : null]);
+    })) : null,
+  ];
+}
+
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
 function itemsTab(openRecipe, seen) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
@@ -552,8 +603,6 @@ function itemsTab(openRecipe, seen) {
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
   const emptyFlavors = known.filter((f) => !(flavorStock(f.id) > 0));
   const equipment = (state.owned || []).map((id) => DB.equipById[id]).filter(Boolean);
-  const inUse = new Set(Object.values(state.equip || {}));
-  const gifts = equipment.filter((e) => e.gift);
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
   const recipes = DB.recipes.filter((r) => state.recipes?.[r.id]);
   const later = triedLater(state, DB.recipes);
@@ -579,17 +628,12 @@ function itemsTab(openRecipe, seen) {
   return [
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", [
+        card("使用中の組み合わせ", equipmentContents(equipment, seen), "menu-equipment"),
         card("フレーバー", [
           el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
           emptyFlavors.length ? el("details", [el("summary.dm-btn", { text: "在庫なしの熟練度" }),
             el("div.dm-flavors.dm-flavors-empty", { dataset: { test: "menu-flavors-empty" } }, emptyFlavors.map(flavorRow))]) : null,
         ], "menu-flavors"),
-        card("機材", [
-          // 使用中は色だけでなく文字でも示す（#4871）
-          el("div.dm-chips", equipment.length ? equipment.map((e) => el(`span.dm-chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { dataset: { test: `menu-equip-${e.id}` } },
-            [coalChipText(e), inUse.has(e.id) ? el("small.dm-in-use", { text: "使用中" }) : null])) : [el("span.dm-empty", { text: "まだ持っていない" })]),
-          gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
-        ], "menu-equipment"),
       ]),
       group("tools", "回復・遊びの道具", [
         ramune.length ? card("回復アイテム", [

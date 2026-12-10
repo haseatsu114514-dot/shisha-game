@@ -168,6 +168,15 @@ await suite("daily-menu", async (check) => {
     await page.locator(t("recipe-detail")).waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => document.activeElement?.dataset.test), "recipe-sumi_basic");
     assert.equal(await page.locator(`${t("keepsake-minto_first_cheki")}, ${t("menu-keepsakes")}`).count(), 0);
+    assert.match(await page.locator(t("menu-slot-bowl")).innerText(), /ハガル[\s\S]*シリコンボウル/);
+    assert.match(await page.locator(t("menu-slot-hms")).innerText(), /ヒーマネ[\s\S]*ロートスHMD/);
+    await page.locator(t("menu-equipment-types")).click();
+    assert.equal(await page.locator(".dm-equip-catalog").count(), 2);
+    for (const catalog of await page.locator(".dm-equip-catalog").all()) {
+      assert.equal(await catalog.locator(".dm-equip-type").count(), 3);
+    }
+    assert(await page.locator(t("menu-equip-suyaki_minto")).isVisible());
+    await page.locator(t("menu-equipment-types")).click();
     // 使用中の機材は文字でも分かる
     assert.match(await page.locator(`${t("menu-equipment")} .dm-chip.on`).first().innerText(), /使用中/);
     assert.equal(await page.locator(".dmenu").count(), 1);
