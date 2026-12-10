@@ -39,6 +39,12 @@ export const HEAT_GRADES = {
   over: { label: "待ちすぎ", stamp: "炭が減る", kind: "bad", score: HEAT_TUNING.latePenalty.over, hp: -10, hs: -8, su: -10, br: 4, ar: -2 },
 };
 
+/** 取り出した各炭の焼け具合から、一台分の火力を得る。焼成記録のない台は標準。 */
+export function heatPowerFromPicks(picks) {
+  if (!Array.isArray(picks) || !picks.length) return 50;
+  return 50 + picks.reduce((sum, phase) => sum + (HEAT_GRADES[phase]?.hp ?? 0), 0) / picks.length;
+}
+
 /**
  * 熱管理の交換で、焼いておいた炭をトングで持ってくる（#2213）。焼け具合は最初の炭焼きの結果を引き継ぐ。
  * 成長スキル K11「火の番」は、持ってくる炭の焼け具合をジャストへ向けて1段よくする（オーナー判断 2026-11-04 案1）。

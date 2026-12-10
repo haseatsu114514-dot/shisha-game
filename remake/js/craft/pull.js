@@ -1,4 +1,6 @@
 import { startNaruFinish, recordNaruFinish } from "../core/naru-finish.js";
+import { faceIconUrl } from "../core/data.js";
+import { audienceFor } from "./audience.js";
 import { craftContext } from "./context.js";
 import { state } from "../core/state.js";
 import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLesson, growthCritical, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
@@ -989,17 +991,20 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     play.hidden = true;
     // 「時間が止まる」の一文は、スマホでは画面に出さず「?」で読む（craft-landscape.css・#2729）。PCは画面にも残す。
     const calm = "炭を選ぶ間は時間が止まるので、急がなくていい";
-    const lead = el("p.care-coals-lead", [(cs.careRound > 1
-      ? `${context.waiting}、再び炭が消耗して温度が下がってきた。もう一度整えよう`
-      : `${cs.mode==="tournament" || cs.serviceRecipient ?"提供して":"試し吸いから"}約20分。${context.waiting}炭が消耗し、温度が下がってきた。調整しよう`)
-      + "。", el("span.care-coals-calm", { text: calm })]);
-    // 会話つきの調整（#4884）: 煙が軽くなったと声がかかり、炭を見に行く。問いは下の「炭を何個入れ替える？」に任せる。
-    // 「時間が止まる」の一文は、下の説明（?）に残す。
-    const talk = cs.mode === "tournament" ? cs.careRound > 1
-      ? `${context.recipient}「また煙が軽くなってきました」はじめ「もう一度、炭を見ます」`
-      : `${context.recipient}「少し煙が軽くなってきました」はじめ「炭を見ます。少しお待ちください」`
-      : tutorial && cs.onboarding && cs.serviceRecipient ? "スミ「温度計を見て、焼き足す炭の数を決めろ」" : "";
-    if (talk) lead.textContent = talk;
+    const tournament = cs.mode === "tournament";
+    const sumi = tutorial && cs.onboarding && cs.serviceRecipient;
+    const seats = cs.audienceIds || audienceFor(cs.mode, cs.chapter);
+    const who = tournament ? context.recipient : sumi ? "スミさん" : "";
+    const judge = cs.chapter < 3 ? "dr_charcoal" : "sensu";
+    const speaker = tournament && who === "審査員" ? (seats.includes(judge) ? judge : seats[0]) : sumi ? "sumi" : null;
+    const face = speaker && faceIconUrl(speaker);
+    const words = tournament ? (cs.careRound > 1 ? "また煙が軽くなりました。" : "少し煙が軽くなりました。")
+      : sumi ? "温度を見て、炭を足せ。" : "温度が下がった。炭を調整しよう。";
+    const lead = el("p.care-coals-lead", { dataset: { speaker: who } }, [
+      who ? (face ? el("img.care-speaker-icon", { src: face, alt: who })
+        : el("i.care-speaker-icon.guest", { role: "img", "aria-label": who })) : null,
+      el("span", { text: words }),
+    ]);
     const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
     if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
     const options = [0, 1, 2, 3, 4];
@@ -1114,8 +1119,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const chosen = new Promise(resolve => { choose = resolve; });
     const choice = el("div.care-coals", { dataset: { test: "care-pull-choice" } }, [
       el("p.care-coals-lead", { text: tutorial && cs.onboarding && cs.serviceRecipient
-        ? "スミ「温度計を見ろ。このままでいいなら戻せ。迷うなら一口吸って確かめろ」"
-        : "温度計で戻り具合を確かめよう。このまま戻してもいい。選ぶ間は時間が止まる" }),
+        ? "迷ったら、一口吸ってみろ。"
+        : "温度を確かめよう。" }),
       el("p.care-coals-ask", { text: "吸い出しで微調整する？" }),
       el("div.care-coal-btns", [
         el("button.btn", { text: "このまま戻す", dataset: { test: "care-return" }, onclick: () => choose(false) }),

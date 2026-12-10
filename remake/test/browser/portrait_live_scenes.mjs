@@ -139,7 +139,12 @@ await suite("portrait_live_scenes", async check => {
     await page.locator(".ts-eyecatch.in").tap();
     await native(page, "equipment");
     await button(page, "opt-closed").tap();
-    await button(page, "opt-four").tap();
+    const four = button(page, "opt-four");
+    await four.focus();
+    const stove = page.locator(".coal-plan-view");
+    await stove.waitFor({ state: "visible" });
+    assert.equal(await stove.locator(".coal-stove-mark img + img").count(), 4);
+    await four.tap();
     assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four"]);
   }, { ...options, reducedMotion: "no-preference" });
 

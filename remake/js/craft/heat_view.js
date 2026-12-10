@@ -18,6 +18,13 @@ export const coalSpriteFiles = type => {
   return { cold: `heat_${shape}_cold.png`, lit: `heat_${shape}_lit.png`, hot: `${coal}_glowing.png`,
     ash: `${coal}_just.png`, white: `${coal}_white.png` };
 };
+// 寄りのコンロ（ui-stove-zoom）のコイル上。個数選びと炭焼きで共有する。
+export const STOVE_ZOOM_SPOTS = {
+  1: [[0.5, 0.47]],
+  2: [[0.4, 0.34], [0.6, 0.62]],
+  3: [[0.5, 0.32], [0.33, 0.62], [0.67, 0.62]],
+  4: [[0.35, 0.33], [0.65, 0.33], [0.35, 0.63], [0.65, 0.63]],
+};
 const CARRIER_SPOTS = [[.52, .80], [.39, .73], [.64, .73], [.50, .64]];
 
 export function buildHeatView(types, { count = 3, compact = false } = {}) {

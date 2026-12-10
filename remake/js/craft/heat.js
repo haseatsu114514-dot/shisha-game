@@ -7,7 +7,7 @@ import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, timingLabel } from "./common.js";
 import { buildHeatView, coalSpots } from "./heat_view.js";
-import { HEAT_GRADES, HEAT_TUNING, phaseOf, evaluateCoalTiming, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
+import { HEAT_GRADES, HEAT_TUNING, heatPowerFromPicks, phaseOf, evaluateCoalTiming, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
 export { HEAT_GRADES } from "./heat_logic.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { createCraftClock } from "./clock.js";
@@ -237,7 +237,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     just: picks.filter((g) => g === "just").length,
     early: picks.filter((g) => g === "raw" || g === "early").length,
     over: picks.filter((g) => g === "over").length,
-    heatPower: clamp(50 + avg("hp"), 0, 100),
+    heatPower: heatPowerFromPicks(picks),
     heatStability: clamp(50 + avg("hs"), 0, 100),
     startup: clamp(50 + avg("su"), 0, 100),
     burnRisk: clamp(30 + avg("br"), 0, 100),

@@ -12,6 +12,7 @@ export const careView = {
   match: panel => !!panel.querySelector(".care-coals"),
   create({ relay }) {
     const info = el("p"), question = el("p");
+    let lastSpeaker;
     const hero = el("img.vtc-care-worker", { alt: "", draggable: false });
     const utensil = el("img", { alt: "", draggable: false });
     const coals = el("div.vtc-care-coals");
@@ -31,7 +32,7 @@ export const careView = {
         const choice = panel.querySelector(".care-coals");
         if (!choice) return;
         const session = sessionAtBench(bench);
-        const look = session?.carePreviewLook || "counter";
+        const look = session?.carePreviewLook || "stove";
         const shape = coalShape(session?.equip?.charcoal);
         if (artKey !== look + shape) {
           artKey = look + shape;
@@ -44,9 +45,14 @@ export const careView = {
           const charcoal = imgFileUrl(shape === "flat" ? "ui/making/coal_flat_just.webp" : "ui/making/coal_just.webp");
           coals.replaceChildren(...Array.from({ length: 4 }, () => el("img", { src: charcoal, alt: "", draggable: false, hidden: true })));
         }
-        const message = textOf(choice.querySelector(".care-coals-lead"));
+        const lead = choice.querySelector(".care-coals-lead");
+        const sourceIcon = lead?.querySelector(".care-speaker-icon");
+        const message = textOf(lead);
         const ask = textOf(choice.querySelector(".care-coals-ask"));
-        if (info.textContent !== message) info.textContent = message;
+        if (info.textContent !== message || sourceIcon !== lastSpeaker) {
+          lastSpeaker = sourceIcon;
+          info.replaceChildren(...(sourceIcon ? [sourceIcon.cloneNode(true)] : []), el("span", { text: message }));
+        }
         if (question.textContent !== ask) question.textContent = ask;
         setFlag(question, "hidden", !ask);
 

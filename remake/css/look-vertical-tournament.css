@@ -251,11 +251,12 @@ dialog.judge-ballot {
 .ballot-paper li em { color: #b7c8dc; font: 700 11px/1 var(--font); }
 .ballot-paper b.scored { color: var(--ink-accent); animation: ballot-score-in .4s ease-out; }
 .ballot-comment {
-  margin: 7px 0 8px; padding: 7px 11px; border-left: 3px solid var(--ink-accent); clip-path: var(--cut);
+  display: flex; align-items: center; gap: 10px; margin: 7px 0 8px; padding: 6px 9px; border: 1px solid #aba0b844; border-radius: 16px 16px 16px 4px;
   background: linear-gradient(105deg,#1a2a3d,#101c2d); animation: ballot-comment-in .28s ease-out both;
 }
 .ballot-comment.pending { visibility: hidden; animation: none; }
-.ballot-comment small { display: block; color: var(--ink-accent); font: 700 11px/1.3 var(--font); letter-spacing: .13em; }
+.ballot-comment-face { flex: none; display: grid; place-items: center; width: 36px; aspect-ratio: 1; border: 1px solid var(--ink-accent); border-radius: 50%; overflow: hidden; }
+.ballot-comment-face img { width: 100%; height: 100%; object-fit: cover; }
 .judge-ballot .ballot-comment p { margin: 4px 0 0; color: #f2f6fb; font: 500 clamp(16px,4.4cqw,22px)/1.5 var(--font); text-wrap: pretty; }
 .ballot-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4cqw max(9px,env(safe-area-inset-bottom)); border-top: 1px solid #56708988; background: #0c1625; }
 .ballot-actions button { cursor: pointer; min-height: 44px; font: 700 14px/1.3 var(--font); }

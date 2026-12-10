@@ -62,7 +62,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
   if (globalThis.document?.documentElement?.dataset?.vt === "on" && VERTICAL_STEPS.has(step)) {
     const files = [...(VERTICAL_SHARED_FILES[kind] || [])];
     if (care) {
-      const tool = cs?.carePreviewLook;
+      const tool = cs?.carePreviewLook || "stove";
       files.push(coalSpriteFiles(cs?.equip?.charcoal).ash);
       if (tool !== "stove") files.push(tool === "basket" ? "heat_carrier.png" : "heat_stove.png");
     }
@@ -74,8 +74,8 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     return [...new Set([
       ...files.map(makingUrl),
       ...verticalCraftAssetUrls(step),
-      care && cs?.carePreviewLook !== "basket" && imgFileUrl(cs?.carePreviewLook === "stove"
-        ? "ui/vertical-craft/ui-stove-zoom.webp" : "ui/vertical-craft/craft-coal-hajime.webp"),
+      care && cs?.carePreviewLook !== "basket" && imgFileUrl(cs?.carePreviewLook === "counter"
+        ? "ui/vertical-craft/craft-coal-hajime.webp" : "ui/vertical-craft/ui-stove-zoom.webp"),
       backdrop,
       imgFileUrl("ui/face_icons/new/face_sumi.webp"),
     ].filter(Boolean))];

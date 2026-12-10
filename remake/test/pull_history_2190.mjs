@@ -110,6 +110,8 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     "./water.js": water,
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
+    "./audience.js": { audienceFor: () => [] },
+    "../core/data.js": { faceIconUrl: () => null },
     "../core/state.js": { state: {} },
     // 炭の在庫（COAL01）。この一台は練習なので、大会の炭を使う処理は呼ばれない
     "../core/coal-stock.js": { isCoal: (id) => Object.hasOwn(COAL_BOX_PIECES, id), SUPPLIED_COAL,

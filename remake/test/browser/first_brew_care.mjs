@@ -82,7 +82,8 @@ await suite("first-brew-care", async check => {
     assert.match(lesson, /替えたら戻していい/); assert.doesNotMatch(lesson, /最低1回/);
     // 問いは1回だけ。上の一言はスミさんの指南にする（#4884）。
     const [say, ask] = await page.locator(".vtc-care-pic p").allInnerTexts();
-    assert.match(say, /^スミ「/); assert.doesNotMatch(say, /炭を何個入れ替える/);
+    assert.equal(await page.locator(".vtc-care-dialogue .care-speaker-icon").getAttribute("alt"), "スミさん");
+    assert.equal(say, "温度を見て、炭を足せ。"); assert.doesNotMatch(say, /炭を何個入れ替える/);
     assert.equal(ask, "炭を何個入れ替える？");
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
     await exchange(page, 1);
@@ -124,7 +125,9 @@ await suite("first-brew-care", async check => {
       // 交換の前に、審査員（第5章はお客さん）から声がかかる。
       await page.locator(t(`vt-care-coal-${count}`)).waitFor();
       const say = (await page.locator(".vtc-care-pic p").allInnerTexts())[0];
-      assert.match(say, new RegExp(`^${chapter === 5 ? "お客さん" : "審査員"}「${round === 1 ? "少し" : "また"}煙が軽くなってきました」はじめ「`));
+      const speaker = page.locator(".vtc-care-dialogue .care-speaker-icon");
+      assert.equal(await speaker.getAttribute(chapter === 5 ? "aria-label" : "alt"), chapter === 5 ? "お客さん" : "審査員");
+      assert.equal(say, round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。");
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
       await exchange(page, count);
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });

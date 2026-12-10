@@ -16,6 +16,7 @@ import { newSession, openBench, stepPanel } from "./session.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "./steps.js";
 import { stepWater } from "./water-view.js";
 import { runHoles, HOLES_TUNING } from "./holes.js";
+import { COAL_UNLOCK } from "./coals.js";
 import { runHeat } from "./heat.js";
 import { runSteamDodge, STEAM_TUNING } from "./steam.js";
 import { ATTACK_UNLOCK } from "./attack-training.js";
@@ -96,7 +97,7 @@ export async function boot() {
   state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
   const cs = step === "care" ? newCarePracticeSession(query.get("mode") === "tournament" ? "tournament" : "tutorial") : newSession(mode);
-  if (step === "care" && ["stove", "basket"].includes(query.get("careLook"))) cs.carePreviewLook = query.get("careLook");
+  if (step === "care" && ["counter", "stove", "basket"].includes(query.get("careLook"))) cs.carePreviewLook = query.get("careLook");
   const firstOrder = mode === "tutorial" && query.get("order") === "first";
   if (firstOrder) configureFirstBrew(Object.assign(cs, { onboarding: true }));
   if (step === "steam" || step === "water-setup") {
@@ -154,8 +155,15 @@ export async function boot() {
       return;
     }
     if (step === "heat") {
+      if (query.get("plan") === "1") {
+        for (const flag of Object.values(COAL_UNLOCK)) state.flags[flag] = true;
+        state.coalStock = { flat_charcoal: 4, cube_charcoal: 4 };
+        await stepPlace(cs);
+      }
       await runHeat(cs);
-      endCard("炭焼き、おつかれさま。", [["フラット炭でもう一度", "craft-preview.html?step=heat"], ["キューブ炭で試す", "craft-preview.html?step=heat&charcoal=cube"]]);
+      const replay = new URLSearchParams(query);
+      replay.delete("charcoal");
+      endCard("炭焼き、おつかれさま。", [["フラット炭でもう一度", `?${replay}`], ["キューブ炭で試す", `?${replay}&charcoal=cube`]]);
       return;
     }
     if (step === "steam") {

@@ -13,7 +13,7 @@ import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js
 import { effectVisible, effectBadge } from "./effect-visual.js";
 import { canSeeMixHint, canSeeGoldenShort } from "../core/stat-step-tables.js";
 import { craftStageEnabled } from "./stage-layout.js";
-import { packingMark, coalLayoutMark, coalMixMark } from "./choice-marks.js";
+import { packingMark, coalStoveMark } from "./choice-marks.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, reactAudience, waitBenchReady, dockBenchLeaf, setBenchLeafVisible, benchRoot, explainStepOnce, preparationGauge } from "./session.js";
 import { flavorMixLife, LEAF_DAMAGE } from "./flavor-life.js";
@@ -778,28 +778,44 @@ export async function stepVent(cs) {
   cs.vent = await picked;
 }
 
+function chooseStove(panel, options) {
+  const display = el("div.coal-plan-view", { "aria-hidden": "true" });
+  const show = value => {
+    if (display.dataset.value === value) return;
+    display.dataset.value = value;
+    display.replaceChildren(coalStoveMark(options.find(option => option.value === value).types));
+  };
+  show(options[0].value);
+  panel.append(display);
+  return choose(panel, options.map(option => ({ ...option, mark: coalStoveMark(option.types) })), { onPreview: show });
+}
+
 export async function stepPlace(cs) {
   if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
   if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.coalTypes = [...cs.homeCoalTypes];
   await waitBenchReady(cs, "place");
-  const panel = stepPanel("place", "炭の配置", lessonHint(cs, "place", "基本は同じ炭を三角に3個。配置を決めてから炭を焼く"));
+  const panel = stepPanel("place", "焼く炭の数", lessonHint(cs, "place", "コンロに載せて焼く炭を選ぶ"));
   if (!await explainStepOnce(cs, "place")) return;
-  const illustrated = craftStageEnabled() && !renewalCraft(cs);
-  // 家は開始時に炭3個を確定消費する。4点置きで表示と消費を食い違わせない。
+  // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
   const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
-  cs.place = await choose(panel, layouts.map(value => value === "triangle"
-    ? { value, mark: illustrated ? coalLayoutMark(3) : null, label: illustrated ? "三角・3個" : "トライアングル（3個）", desc: "三角に置いて、熱を均等に届ける", auto: true }
-    : { value, mark: illustrated ? coalLayoutMark(4) : null, label: illustrated ? "四角・4個" : "4点置き（4個）", desc: "熱が強く入る配置。温度を見て調整する", badge: renewalCraft(cs) ? configEffectLabel("place", "four") : undefined }));
-  cs.coalTypes = cs.mode === "home" && cs.homeCoalTypes?.length
-    ? [...cs.homeCoalTypes] : coalTypes({ ...cs, coalTypes: null });
+  const typesFor = count => cs.mode === "home" && cs.homeCoalTypes?.length
+    ? [...cs.homeCoalTypes] : coalTypes({ ...cs, coalTypes: null }, count);
+  cs.place = await chooseStove(panel, layouts.map(value => {
+    const count = value === "four" ? 4 : 3;
+    return { value, types: typesFor(count), label: `${count}個焼く`,
+      desc: count === 3 ? "三角に並べる" : "四角に並べる", auto: count === 3,
+      badge: count === 4 && renewalCraft(cs) ? configEffectLabel("place", "four") : undefined };
+  }));
+  cs.coalTypes = typesFor(coalCount(cs));
   // 混ぜ置きはキューブ炭が残っている時（フラット炭は大会なら支給がある）
   if (!["tutorial", "home"].includes(cs.mode) && state.flags[COAL_UNLOCK.mixed] && coalStock("cube_charcoal") > 0) {
     const n = coalCount(cs);
-    const combination = await choose(stepPanel("place", "炭の組み合わせ", "フラットとキューブの火力を組み合わせる"), [
-      { value: "same", mark: coalMixMark(false, n), label: "同じ炭で揃える", desc: `${n}個とも選んだ炭を使う`, auto: true },
-      { value: "mixed", mark: coalMixMark(true, n), label: "フラット＋キューブ", desc: `キューブ1個とフラット${n - 1}個` },
+    const mixed = ["cube_charcoal", ...Array(n - 1).fill("flat_charcoal")];
+    const combination = await chooseStove(stepPanel("place", "炭の組み合わせ", "フラットとキューブの火力を組み合わせる"), [
+      { value: "same", types: cs.coalTypes, label: "同じ炭で揃える", desc: `${n}個とも選んだ炭を使う`, auto: true },
+      { value: "mixed", types: mixed, label: "フラット＋キューブ", desc: `キューブ1個とフラット${n - 1}個` },
     ]);
-    if (combination === "mixed") cs.coalTypes = ["cube_charcoal", ...Array(n - 1).fill("flat_charcoal")];
+    if (combination === "mixed") cs.coalTypes = mixed;
   }
   useCoalsForTournament(cs);
   refreshBench();
