@@ -32,7 +32,7 @@ export const SHOP = {
 
 // 道具の置き場所（抽選器まわりの座標。ステージ 1280×720 にそのまま置き、演出側で寄せ方を決める）
 export const AX = 540, AY = 292; // 胴の軸
-export const R = 150; // 胴（六角）の外接半径
+export const R = 150; // 胴（八角）の外接半径
 export const BALL_R = 16;
 export const EXIT = [AX + R * 0.73, AY + R * 0.62]; // 玉が出る所（胴の右下のふち）
 export const TRAY = { x: 872, y: 598 }; // 受け皿の中心
@@ -40,7 +40,7 @@ export const LAND = [TRAY.x - 26, TRAY.y - BALL_R - 3]; // 玉が落ちる所
 export const REST = [TRAY.x + 6, TRAY.y - BALL_R - 1]; // 玉が止まる所
 
 const DEG = Math.PI / 180;
-const hexPts = (r, a0 = 0) => [...Array(6)].map((_, i) => [r * Math.cos((a0 + i * 60) * DEG), r * Math.sin((a0 + i * 60) * DEG)]);
+const octPts = (r, a0 = 22.5) => [...Array(8)].map((_, i) => [r * Math.cos((a0 + i * 45) * DEG), r * Math.sin((a0 + i * 45) * DEG)]);
 export const pts = (list) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 let serial = 0;
 export const uid = (prefix = "kj") => `${prefix}-${++serial}`;
@@ -55,12 +55,12 @@ const sketchSvg = (box, kids) => svg("svg", { viewBox: box, class: "kj-sketch" }
 
 // ---- 下絵（描いた絵が届くまでの仮の絵） ----
 
-/** 胴の正面: くるみの板6枚を合わせた六角、黒い鉄の帯と角金具、真鍮の鋲と軸頭、玉の出口の小さな真鍮の蓋 */
+/** 胴の正面: くるみの板8枚を合わせた八角、黒い鉄の帯と角金具、真鍮の鋲と軸頭、玉の出口の小さな真鍮の蓋 */
 function drumSketch() {
   const C = SHOP, defs = svg("defs");
-  const v = hexPts(R);
+  const v = octPts(R);
   const planks = v.map((p, i) => {
-    const q = v[(i + 1) % 6], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const q = v[(i + 1) % 8], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
     const fill = grad(defs, "linearGradient", { gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: mid[0], y2: mid[1] }, i % 2 ? [[0, C.wood2], [1, C.wood1]] : [[0, C.wood3], [1, C.wood2]]);
     // 木目: 外の辺に平行な細い線
     const grain = [0.38, 0.55, 0.72, 0.86].map((k) => svg("line", { x1: p[0] * k, y1: p[1] * k, x2: q[0] * k, y2: q[1] * k, stroke: C.wood0, "stroke-width": 1.2, "stroke-opacity": 0.22 }));
@@ -68,7 +68,7 @@ function drumSketch() {
   });
   const seams = v.map((p) => svg("line", { x1: 0, y1: 0, x2: p[0], y2: p[1], stroke: C.wood0, "stroke-width": 2.4, "stroke-opacity": 0.75 }));
   const brackets = v.map(([x, y], i) => {
-    const prev = v[(i + 5) % 6], next = v[(i + 1) % 6];
+    const prev = v[(i + 7) % 8], next = v[(i + 1) % 8];
     const d = (p) => { const dx = p[0] - x, dy = p[1] - y, l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
     const a = d(prev), b = d(next);
     return svg("g", {}, [
@@ -84,10 +84,10 @@ function drumSketch() {
   const hub = grad(defs, "radialGradient", { cx: 0.38, cy: 0.34, r: 0.8 }, [[0, C.brass2], [0.5, C.brass1], [1, C.brass0]]);
   return sketchSvg(`${-R - 4} ${-R - 4} ${R * 2 + 8} ${R * 2 + 8}`, [defs,
     ...planks, ...seams,
-    svg("polygon", { points: pts(hexPts(R * 0.5, 30)), fill: "none", stroke: C.wood0, "stroke-width": 1.6, "stroke-opacity": 0.35 }),
+    svg("polygon", { points: pts(octPts(R * 0.5, 30)), fill: "none", stroke: C.wood0, "stroke-width": 1.6, "stroke-opacity": 0.35 }),
     hatch,
-    svg("polygon", { points: pts(hexPts(R - 6)), fill: "none", stroke: C.steel1, "stroke-width": 12, "stroke-linejoin": "round" }),
-    svg("polygon", { points: pts(hexPts(R - 1.5)), fill: "none", stroke: C.steel2, "stroke-width": 1.4, "stroke-linejoin": "round", "stroke-opacity": 0.7 }),
+    svg("polygon", { points: pts(octPts(R - 6)), fill: "none", stroke: C.steel1, "stroke-width": 12, "stroke-linejoin": "round" }),
+    svg("polygon", { points: pts(octPts(R - 1.5)), fill: "none", stroke: C.steel2, "stroke-width": 1.4, "stroke-linejoin": "round", "stroke-opacity": 0.7 }),
     ...brackets,
     svg("circle", { r: 40, fill: C.steel1, stroke: C.steel0, "stroke-width": 1.5 }),
     ...[...Array(8)].map((_, i) => svg("circle", { cx: 32 * Math.cos(i * 45 * DEG), cy: 32 * Math.sin(i * 45 * DEG), r: 2.6, fill: C.brass1 })),
@@ -280,7 +280,7 @@ function lightLayer() {
  */
 export function stageParts({ last = false, look: wanted = "", title } = {}) {
   const look = lookOf(wanted);
-  // 胴の厚み: 同じ六角を奥（右上）へ7枚ずらして重ねる
+  // 胴の厚み: 同じ八角を奥（右上）へ7枚ずらして重ねる
   const sides = [...Array(7)].map((_, i) => el("i.kj-drum-side", { style: { "--i": String(7 - i) } }));
   const face = artPart("drum", "kj-drum-face", drumSketch, look);
   // 回転のぶれ: 速く回っているあいだ、ぶれた胴の絵を上に重ねる（止まっているあいだは出さない）
