@@ -47,20 +47,22 @@ function transferSettings(source, { strict = false } = {}) {
 // 設定画面の上、またはタイトルから開く。閉じる時はこの小窓の層だけを外す。
 
 /** options: { label, value, primary?, test?, keep?: () => void }。keep は閉じずに動かす */
-function modal({ title, body, options, className = "", focusTest }) {
+function modal({ title, body, options, className = "", focusTest, extraAction }) {
   return new Promise((resolve) => {
     const previous = document.activeElement;
     // 設定の上でも通常のモーダルと同じ絶対位置で中央に置き、案内と操作を横画面内に収める。
+    const action = (option) => el(`button.btn.xfer-action${option.primary ? ".primary" : ""}`, {
+      type: "button", text: option.label, dataset: { test: option.test || "" },
+      onclick: () => { if (option.keep) { option.keep(); return; } close(option.value); },
+    });
+    const actions = el("div.modal-actions", options.map(action));
     const box = el(`div.modal-box.xfer-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", "aria-label": title,
       style: { position: "absolute", width: "min(92%, 800px)", maxWidth: "none" },
     }, [
       el("h3", { text: title }),
       el("div.modal-body", typeof body === "string" ? { text: body } : {}, typeof body === "string" ? [] : [body]),
-      el("div.modal-actions", options.map((o) => el(`button.btn.xfer-action${o.primary ? ".primary" : ""}`, {
-        type: "button", text: o.label, dataset: { test: o.test || "" },
-        onclick: () => { if (o.keep) { o.keep(); return; } close(o.value); },
-      }))),
+      actions,
     ]);
     const backdrop = el("div.modal-backdrop");
     const layer = layers.modal.classList.contains("show") ? el("div.xfer-layer", [backdrop, box]) : null;
@@ -93,6 +95,9 @@ function modal({ title, body, options, className = "", focusTest }) {
     const initial = buttons.find(b => b.dataset.test === focusTest)
       || box.querySelector("textarea:not([readonly])") || buttons.find(b => b.classList.contains("primary")) || buttons[0];
     initial?.focus({ preventScroll: true });
+    extraAction?.then(option => {
+      if (option && actions.isConnected) actions.insertBefore(action(option), actions.lastElementChild);
+    }).catch(() => {});
   });
 }
 
@@ -375,7 +380,7 @@ async function openExportDialog(entry, { skipped, asCode }) {
     keep: async () => { toast(await copyText(text, area) ? "コピーしました" : "コピーできません。表示された文字列を長押しで選んでください"); } };
   await modal({ title: asCode ? "引き継ぎコードの発行" : "セーブの書き出し", focusTest: asCode ? "export-copy" : undefined,
     body: el("div.xfer-help", [
-      el("p", { text: asCode ? "今の画面を閉じる前にコードをコピーして、メモなどに保管してください。移動先で「コードを読み込む」を選んで貼り付けます。" : "機種変更やサイトデータの削除に備えて、ファイルを保管してください。" }),
+      el("p", { text: asCode ? "今の画面を閉じる前にコードをコピーして、メモなどに保管してください。移動先で「コピーしたセーブを読み込む」を選んで貼り付けます。" : "機種変更やサイトデータの削除に備えて、ファイルを保管してください。" }),
       entry.key !== SAVE_KEY ? el("p", { text: `書き出す枠：${entry.label}（${entry.s.day}日目）` }) : null,
       skipped.length ? el("p", { text: `読み取れなかった枠は含みません：${skipped.join("、")}` }) : null,
       area,
@@ -497,25 +502,29 @@ async function openImportWith(text) {
 const SAVE_HELP = [
   "同じ配布リンクを同じブラウザで開くと、自動保存した1プレイ分の続きから遊べます。アカウントは不要です。",
   "たとえば、Xアプリの中で遊んだあと、同じスマホのSafariやChromeでゲームを開くと、前のセーブが表示されないことがあります。別のブラウザーや端末に移る前に、引き継ぎコードをコピーしてください。",
-  "元の画面で「引き継ぎコード」→「コードを発行」→「コピー」。移動先で「コードを読み込む」を選んで貼り付けます。ファイルを使う場合は、別の「書き出し」と「読み込み」から移せます。",
+  "元の画面で「引き継ぎコード」→「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選んで貼り付けます。ファイルを使う場合は、別の「書き出し」と「読み込み」から移せます。",
   "シークレットモードを閉じる前やサイトデータを削除する前にも、コードかファイルを控えてください。",
 ];
 
 /** 引き継ぎコードを発行するか、読み込むかを選ぶ。 */
-export async function openSaveTransfer() {
-  const choice = await modal({ title: "引き継ぎコード", className: "xfer-modal",
+export async function openSaveTransfer({ onlineAction } = {}) {
+  const choice = await modal({ title: "セーブの引き継ぎ", className: "xfer-modal",
     body: el("div.xfer-help", [
-      el("p", { text: "別のブラウザーや端末で、今の続きから遊ぶためのコードです。同じスマホでも、Xアプリで遊んだあとにSafariやChromeで開くと、前のセーブが表示されないことがあります。" }),
-      el("p", { text: "① 今の画面を閉じる前に、セーブして「コードを発行」→「コピー」を押します。" }),
-      el("p", { text: "② 次に遊ぶブラウザーや端末でゲームを開き、「引き継ぎ＆バックアップ」→「コードを読み込む」を選んで貼り付けます。" }),
+      el("p", { text: "ふだんは自動でセーブされます。ここは、別のブラウザーや端末で続きを遊ぶときに使います。" }),
+      el("p", { text: "同じスマホでも、Xアプリの中で遊んだあとにSafariやChromeで開くと、前のセーブが見えないことがあります。" }),
+      el("p", { text: "今の画面を閉じる前にセーブして「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選び、貼り付けます。" }),
     ]),
+    extraAction: onlineAction?.then(open => open ? {
+      label: "オンラインのセーブを確認", value: "online", test: "cloud-save",
+    } : null),
     options: [
-      { label: "コードを発行", value: "issue", primary: true, test: "transfer-code-issue" },
-      { label: "コードを読み込む", value: "import", test: "transfer-code-import" },
+      { label: "今のセーブをコピー", value: "issue", primary: true, test: "transfer-code-issue" },
+      { label: "コピーしたセーブを読み込む", value: "import", test: "transfer-code-import" },
       { label: "閉じる", value: null, test: "transfer-code-close" },
     ] });
   if (choice === "issue") return openExport({ asCode: true });
   if (choice === "import") return openImport({ asCode: true });
+  if (choice === "online") return (await onlineAction)?.();
 }
 
 /** 設定画面に置くバックアップ／読み込み。遊んでいる画面は普段どおり。 */

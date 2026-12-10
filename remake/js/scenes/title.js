@@ -361,9 +361,14 @@ export function showTitle(preparedArt = null) {
   const extraItems = extraUnlocked(extraPlayedNow())
     ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
     : [];
+  const onlineAction = import("./cloud-save.js").then(async cloud => {
+    const open = await cloud.titleCloudSaveAction();
+    return open ? () => open(dataItem) : null;
+  }).catch(() => null);
+  const dataItem = item("DATA", "引き継ぎ&バックアップ", () => openSaveTransfer({ onlineAction }), "title-save-transfer");
   menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
     item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery"),
-    item("DATA", "引き継ぎ&バックアップ", openSaveTransfer, "title-save-transfer"),
+    dataItem,
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
   );
 
@@ -421,16 +426,7 @@ export function showTitle(preparedArt = null) {
     globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1650); // 行の登場（0.85s + 段差 + 0.34s）が終わるまで待つ
   }
   debugTapToggle(root.querySelector(".title-ver"));
-  showScreen("title", root, {
-    onShown: () => {
-      import("./cloud-save.js").then(async cloud => {
-        const open = await cloud.titleCloudSaveAction();
-        if (!open || !current() || !root.isConnected) return;
-        const row = item("CLOUD", "クラウド保存", () => { void open(row); }, "cloud-save");
-        menu.append(row);
-      }).catch(() => {});
-    },
-  });
+  showScreen("title", root);
   const brand = root.querySelector(".title-brand");
   const fallback = el("strong.title-logo-fallback", { text: "水煙前線 — EN:CODE", hidden: true });
   brand.append(fallback);

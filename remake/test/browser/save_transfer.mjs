@@ -108,6 +108,20 @@ await suite("save-transfer", async check => {
     }
   });
 
+  await check("online-backup-opens-from-data-instead-of-a-title-row", async page => {
+    await page.route("**/cloud-save-config.json", route => route.fulfill({
+      json: { apiKey: "test", authDomain: "example.invalid", projectId: "test", appId: "test" },
+    }));
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    assert.equal(await page.locator('.title-menu [data-test="cloud-save"]').count(), 0);
+    await page.locator('[data-test="title-save-transfer"]').click();
+    const backup = page.getByRole("dialog", { name: "セーブの引き継ぎ" });
+    await backup.getByRole("button", { name: "オンラインのセーブを確認" }).waitFor();
+    assert.equal(await backup.getByRole("button", { name: "今のセーブをコピー" }).count(), 1);
+    assert.equal(await backup.getByRole("button", { name: "コピーしたセーブを読み込む" }).count(), 1);
+  });
+
   await check("transfer-code-restores-current-save-and-settings-in-empty-profile", async page => {
     await seed(page);
     await page.evaluate(async () => {
