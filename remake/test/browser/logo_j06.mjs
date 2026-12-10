@@ -41,7 +41,7 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
    assert.equal(await pin.getAttribute('aria-pressed'),'true');
    await page.screenshot({path:path.join(shots,`${device}-${fail?'failed-selected':'selected'}.png`)});
    if(fail) {
-    for (const [id, name] of [['ageha','MELTY PUFF'],['kumicho','神崎煙草店'],['kuraudo','貴方ノ為ノ此ノ煙。'],['c_station','C.STATION'],['ch2_shop','Dr.fookah 柚ヶ谷店'],['ch2_c_station','C.STATION 柚ヶ谷店']]) {
+    for (const [id, name] of [['ageha','MELTY PUFF'],['kumicho','侠煙堂'],['kuraudo','貴方ノ為ノ此ノ煙。'],['c_station','C.STATION'],['ch2_shop','Dr.fookah 柚ヶ谷店'],['ch2_c_station','C.STATION 柚ヶ谷店']]) {
      const missing=page.locator(`[data-test="ch2-main-pin-${id}"] .store-logo.missing`);
      await missing.waitFor(); assert.equal(await missing.innerText(),name);
     }
@@ -66,7 +66,7 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
      Object.assign(__remake.state.flags,{_ageha_aquarium_introduced:true,_kumicho_sento_introduced:true,_kuraudo_trpg_introduced:true});
      __remake.vnTest.turbo=true; void (await import('./js/chapters/ch2.js')).resumeChapterTwo();
     });
-    for (const [id, width, height] of [['ch2_aquarium',768,512],['ch2_sento',512,376],['trpg_bar',555,432]]) {
+    for (const [id, width, height] of [['ch2_aquarium',640,316],['ch2_sento',512,376],['trpg_bar',555,432]]) {
      const unlocked=page.locator(`[data-test="ch2-main-pin-${id}"]`);
      await unlocked.waitFor(); await unlocked.locator('img').evaluate(i=>i.decode());
      assert(await unlocked.evaluate((n,[width,height])=>{
