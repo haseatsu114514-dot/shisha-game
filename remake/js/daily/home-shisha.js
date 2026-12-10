@@ -23,7 +23,7 @@ import { mixPercents } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
 import { tasteDistant } from "./taste-distant.js";
 import { settleResearch } from "./home-research.js";
-import { homeCoalsReady, useHomeCoals, coalTotal, HOME_SHISHA_COALS } from "../core/coal-stock.js";
+import { coalChoices, homeCoalsReady, useHomeCoals, coalTotal, HOME_SHISHA_COALS } from "../core/coal-stock.js";
 import { newSession, openBench, waitBenchReady, scoreStep } from "../craft/session.js";
 import { stepSetup, stepPack, stepPlace } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
@@ -90,12 +90,13 @@ export function homeShishaOffer(s = state, { eve = false, coals = true } = {}) {
 export const homeShishaCoalShort = (s = state, { eve = false } = {}) => !homeShishaOffer(s, { eve }) && !!homeShishaOffer(s, { eve, coals: false });
 
 /** 一服の結果を反映する（葉を減らす・体力・聞いた配合の記録）。呼び出し側は同じ同期処理で成長も付与してから保存する */
-export function applyHomeShisha(mix, rig, s = state, { grantMastery = true } = {}) {
+export function applyHomeShisha(mix, rig, s = state, { grantMastery = true, charcoal } = {}) {
   const entries = Object.entries(mix || {});
   if (s.flags._home_shisha_day === dayKey(s) || entries.some(([id, g]) => !DB.flavorById[id] || !Number.isFinite(g) || g <= 0 || flavorStock(id) < g)
       || entries.reduce((sum, [, g]) => sum + g, 0) !== HOME_GRAMS || !homeCoalsReady(s)) return null;
+  const coals = useHomeCoals(s, charcoal);
+  if (!coals) return null;
   for (const [id, g] of entries) addFlavorStock(id, -g);
-  const coals = useHomeCoals(s); // 炭3個（安い通常の炭から）
   addStamina(HOME_STAMINA);
   // 台ごとの経験値（卓上台6・大会公式モデル7.5・店の台7〜9）。能力・センスは増やさない。
   const masteryGains = grantMastery ? gainFlavorExperience(s, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById) : [];
@@ -365,7 +366,7 @@ export async function runHomeShisha({ eve = false } = {}) {
     // 炭だけが足りない夜は、なぜ聞かれないのかを一度だけ知らせる（保存はしない）
     if (homeShishaCoalShort(state, { eve }) && coalNoticeDay !== `${state.cycleId}:${dayKey(state)}`) {
       coalNoticeDay = `${state.cycleId}:${dayKey(state)}`;
-      toast(`炭が${HOME_SHISHA_COALS}個ないので、今夜の家シーシャはお休み。炭は Dr.fookah で買える`, { kind: "warn" });
+      toast(`同じ炭が${HOME_SHISHA_COALS}個そろわないので、今夜の家シーシャはお休み。炭は Dr.fookah で買える`, { kind: "warn" });
     }
     return false;
   }
@@ -373,15 +374,19 @@ export async function runHomeShisha({ eve = false } = {}) {
   const night = dayKey(owner), slot = owner.slot;
   const current = () => state === owner && dayKey(state) === night && state.slot === slot
     && homeShishaOffer(state, { eve })?.id === rig.id;
-  let mix = null, makeCraft = false;
+  let mix = null, makeCraft = false, charcoal;
   while (!mix) {
     if (!current()) return false;
     const canRecipe = (DB.recipes || []).some((r) => state.recipes?.[r.id] && recipeMix(r));
     const rigArt = homeRigFile(rig.id);
+    const options = coalChoices(owner, { home: true });
+    if (!options.includes(charcoal)) charcoal = options[0];
+    const shapeSelect = el("select", { "aria-label": "使う炭", onchange: e => { charcoal = e.target.value; } },
+      options.map(id => el("option", { value: id, selected: id === charcoal, text: DB.equipById[id]?.name || (id.includes("cube") ? "キューブ炭" : "フラット炭") })));
     const how = await modal({ title: "寝る前の家シーシャ", className: "home-shisha-dialog",
       body: el("div.home-shisha-setup", [
         rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
-        el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
+        el("div", [el("b", { text: rig.name }), el("label", ["使う炭　", shapeSelect]), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
           el("small", { dataset: { test: "home-shisha-cost" },
             text: `葉${HOME_GRAMS}g・炭${HOME_SHISHA_COALS}個（残り${coalTotal()}個）と体力を使う。熟練度が育ち、組み合わせしだいでレシピが見つかる。` })]),
       ]),
@@ -396,7 +401,7 @@ export async function runHomeShisha({ eve = false } = {}) {
     makeCraft = how === "craft";
     if (!current()) return false;
   }
-  const result = applyHomeShisha(mix, rig, state, { grantMastery: !makeCraft });
+  const result = applyHomeShisha(mix, rig, state, { grantMastery: !makeCraft, charcoal });
   // 消費・実施済み印・成長を、会話や再読み込みを挟む前に一括で保存する。
   if (!result) return false;
   save();

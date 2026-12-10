@@ -158,12 +158,13 @@ export async function boot() {
       if (query.get("plan") === "1") {
         for (const flag of Object.values(COAL_UNLOCK)) state.flags[flag] = true;
         state.coalStock = { flat_charcoal: 4, cube_charcoal: 4 };
+        await stepSetup(cs);
         await stepPlace(cs);
       }
       await runHeat(cs);
       const replay = new URLSearchParams(query);
       replay.delete("charcoal");
-      endCard("炭焼き、おつかれさま。", [["フラット炭でもう一度", `?${replay}`], ["キューブ炭で試す", `?${replay}&charcoal=cube`]]);
+      endCard("炭焼き、おつかれさま。", query.get("plan") === "1" ? [["もう一度", location.search]] : [["フラット炭でもう一度", `?${replay}`], ["キューブ炭で試す", `?${replay}&charcoal=cube`]]);
       return;
     }
     if (step === "steam") {

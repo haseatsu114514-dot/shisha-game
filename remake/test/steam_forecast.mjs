@@ -201,7 +201,9 @@ try {
     await page.evaluate(() => { window.steamRun = T.steam.runSteamDodge(cs); });
     await page.waitForSelector('.dodge'); await ready(page);
     assert.deepEqual(await geometry(page), position, `${name}: thermometer was moved during bullet hell`);
-    assert(await page.locator('[data-test="steam-forecast-range"]').isHidden(), 'Forecast leaked into bullet hell');
+    const liveRange = page.locator('[data-test="steam-forecast-range"]');
+    assert(await liveRange.isVisible(), '蒸らし中も到達見込みを示す');
+    assert.deepEqual(await liveRange.evaluate(n => ({ low: n.dataset.low, high: n.dataset.high })), first);
     await checkHelp(page, name);
     assert(await page.locator('.bench-worker-name').isHidden());
     assert.equal(await page.locator('.bench-title').textContent(), '蒸らし');

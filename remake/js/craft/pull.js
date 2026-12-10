@@ -1074,7 +1074,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     // 焼き足した分だけ手持ちを使い、最初の炭焼きの出来を引き継ぐ。
     const { batch, picks } = replacements[coals];
-    // 大会では交換した炭も手持ちから使う。足りない分は大会支給のフラット炭（COAL01）。練習は店や会場の炭で減らさない
+    // 大会では交換した炭も手持ちから使う。足りない分は同じ形の支給炭（COAL01）。練習は店や会場の炭で減らさない
     const supplied = cs.mode === "tournament"
       ? useTournamentCoals(Array(coals).fill(isCoal(cs.equip?.charcoal) ? cs.equip.charcoal : SUPPLIED_COAL)).supplied : 0;
     if (cs.mode === "tournament") cs.careCoalsUsed = (cs.careCoalsUsed || 0) + coals;
@@ -1083,7 +1083,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     await sleep(autoSkill() ? 40 : 700);
     if (state !== owner || !play.isConnected) { abandoned = true; choice.remove(); choosing = false; return; }
     choice.replaceChildren(el("p.care-coals-lead", { dataset: { test: "care-tong", fireKeeper: fireKeeper ? "1" : "", supplied: String(supplied) },
-      text: `焼いておいた炭を${coals}個、トングで持ってくる${supplied ? `（手持ちが足りない${supplied}個は大会支給のフラット炭）` : ""}${fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""}` }));
+      text: `焼いておいた炭を${coals}個、トングで持ってくる${supplied ? `（手持ちが足りない${supplied}個は同じ形の支給炭）` : ""}${fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""}` }));
     SE.coalSnip();
     await sleep(autoSkill() ? 40 : 700);
     if(state!==owner||!play.isConnected){abandoned=true;choice.remove();choosing=false;return;}

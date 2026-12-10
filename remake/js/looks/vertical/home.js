@@ -187,9 +187,18 @@ export function createHomeScene(frame) {
     const name = el("b.vth-rig", { text: textOf(live.querySelector("b")), dataset: { test: "vt-home-rig" } });
     const lead = el("p.vth-lead", { text: textOf(live.querySelector("p")) });
     const note = el("p.vth-note", { text: textOf(live.querySelector("small")) });
+    const liveCoal = live.querySelector("select");
+    const coal = liveCoal?.cloneNode(true);
+    if (coal) {
+      coal.value = liveCoal.value;
+      coal.addEventListener("change", () => {
+        liveCoal.value = coal.value;
+        liveCoal.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
     const actions = actionButtons(box);
     for (const a of actions) if (a.live.dataset.test === "home-shisha-skip") a.button.classList.add("vth-quiet");
-    panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [name, lead, note, notebookSection()]),
+    panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [name, lead, coal && el("label.vth-coal", ["使う炭", coal]), note, notebookSection()]),
       el("div.vth-actions", actions.map((a) => a.button)));
     return { sync() { for (const a of actions) a.button.disabled = !usable(a.live); } };
   }

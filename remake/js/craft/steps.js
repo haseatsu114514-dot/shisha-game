@@ -25,8 +25,8 @@ import { runSteamTimer } from "./timer.js";
 import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas.js";
 import { discoverRecipe } from "../daily/home-research.js";
 import { tasteDistant } from "../daily/taste-distant.js";
-import { availableCoalLayouts, coalCount, coalTypes, COAL_UNLOCK, applyCoalTraining } from "./coals.js";
-import { coalStock, coalsInStock, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
+import { availableCoalLayouts, coalCount, coalTypes, applyCoalTraining } from "./coals.js";
+import { coalStock, coalChoices, useTournamentCoals } from "../core/coal-stock.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { usesFoil } from "./holes_logic.js";
@@ -129,14 +129,15 @@ const tasteDisrupted = (cs) => cs.mode === "tournament" && cs.chapter === 2;
 /** 大会の炭選びに添える残りの個数（COAL01）。手持ちの無いフラット炭は大会の支給 */
 const coalLeft = (id) => coalStock(id) ? `残り${coalStock(id)}個` : "手持ちなし（大会の支給）";
 
-/** 大会では、配置を決めた炭を手持ちから使う。足りない分は大会支給のフラット炭に替える（COAL01）。練習・チュートリアルは減らさない */
+/** 大会では、配置を決めた炭を手持ちから使う。足りない分は同じ形の通常炭を支給する（COAL01）。練習・チュートリアルは減らさない */
 function useCoalsForTournament(cs) {
   if (cs.mode !== "tournament" || cs.coalsUsed != null) return;
   const { types, supplied } = useTournamentCoals(coalTypes(cs));
   cs.coalTypes = types;
+  cs.equip.charcoal = types[0];
   cs.coalsUsed = types.length;
   cs.coalsSupplied = supplied;
-  if (supplied) toast(`手持ちの炭が${supplied}個足りないので、大会支給のフラット炭を使う`, { kind: "warn" });
+  if (supplied) toast(`手持ちの炭が${supplied}個足りないので、同じ形の支給炭を使う`, { kind: "warn" });
 }
 
 export const isSuyakiBowl = (bowlId) => {
@@ -157,7 +158,7 @@ export async function stepSetup(cs) {
   for (const [type, label] of types) {
     if (type === "charcoal" && (!trained || cs.mode === "home")) continue;
     // 炭は消耗品（COAL01）。残りのある炭から選ぶ。フラット炭は手持ちが無くても選べる（大会は支給、練習は店や会場の炭）
-    const owned = type === "charcoal" ? [...new Set([SUPPLIED_COAL, ...coalsInStock()])].map((id) => DB.equipById[id]).filter(Boolean)
+    const owned = type === "charcoal" ? coalChoices().map((id) => DB.equipById[id]).filter(Boolean)
       : state.owned.map((id) => DB.equipById[id]).filter((e) => e && e.type === type);
     const suyaki = type === "hms" && isSuyakiBowl(cs.equip.bowl);
     const compatible = (e) => type === "bowl"
@@ -792,14 +793,13 @@ function chooseStove(panel, options) {
 
 export async function stepPlace(cs) {
   if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
-  if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.coalTypes = [...cs.homeCoalTypes];
+  if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.equip.charcoal = cs.homeCoalTypes[0];
   await waitBenchReady(cs, "place");
   const panel = stepPanel("place", "焼く炭の数", lessonHint(cs, "place", "コンロに載せて焼く炭を選ぶ"));
   if (!await explainStepOnce(cs, "place")) return;
   // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
   const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
-  const typesFor = count => cs.mode === "home" && cs.homeCoalTypes?.length
-    ? [...cs.homeCoalTypes] : coalTypes({ ...cs, coalTypes: null }, count);
+  const typesFor = count => Array(count).fill(cs.equip.charcoal);
   cs.place = await chooseStove(panel, layouts.map(value => {
     const count = value === "four" ? 4 : 3;
     return { value, types: typesFor(count), label: `${count}個焼く`,
@@ -807,16 +807,6 @@ export async function stepPlace(cs) {
       badge: count === 4 && renewalCraft(cs) ? configEffectLabel("place", "four") : undefined };
   }));
   cs.coalTypes = typesFor(coalCount(cs));
-  // 混ぜ置きはキューブ炭が残っている時（フラット炭は大会なら支給がある）
-  if (!["tutorial", "home"].includes(cs.mode) && state.flags[COAL_UNLOCK.mixed] && coalStock("cube_charcoal") > 0) {
-    const n = coalCount(cs);
-    const mixed = ["cube_charcoal", ...Array(n - 1).fill("flat_charcoal")];
-    const combination = await chooseStove(stepPanel("place", "炭の組み合わせ", "フラットとキューブの火力を組み合わせる"), [
-      { value: "same", types: cs.coalTypes, label: "同じ炭で揃える", desc: `${n}個とも選んだ炭を使う`, auto: true },
-      { value: "mixed", types: mixed, label: "フラット＋キューブ", desc: `キューブ1個とフラット${n - 1}個` },
-    ]);
-    if (combination === "mixed") cs.coalTypes = mixed;
-  }
   useCoalsForTournament(cs);
   refreshBench();
 }

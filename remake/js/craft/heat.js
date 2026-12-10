@@ -19,6 +19,13 @@ import { renewalCraft } from "../core/craft-version.js";
 import { effectVisible, effectBadge, senseBand, effectTier } from "./effect-visual.js";
 
 export async function runHeat(cs) {
+  // 旧版で混合を選んだ直後の中断データも、コンロに載せる時点で一種類にそろえる。
+  const previous = cs.coalTypes;
+  if (previous?.some(type => type !== previous[0])) {
+    const type = previous.includes(cs.equip?.charcoal) ? cs.equip.charcoal : previous[0];
+    cs.coalTypes = Array(coalCount(cs)).fill(type);
+    cs.equip = { ...cs.equip, charcoal: type };
+  }
   await waitBenchReady(cs, "heat");
   const panel = stepPanel("heat", "炭焼き", "取り頃の合図でフラッシュした炭をタッチして取り上げる");
   if (cs.mode === "tutorial" && !await explainTutorialStep(cs, "heat")) return;

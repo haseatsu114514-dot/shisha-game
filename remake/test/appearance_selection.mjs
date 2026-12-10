@@ -275,7 +275,7 @@ await check("#2500 one-set preview follows bowl, HMD, foil and coal without comm
   assert.match(previewRows(f)["適温の合わせやすさ"], /×1\.21/);
   assert.match(previewRows(f)["炭3個の加熱"], /×0\.90/);
   f.control("setup-compare").click();
-  assert.equal(f.modals.at(-1).body.children.length, 3);
+  assert.equal(f.modals.at(-1).body.children.length, 2, "フラット・キューブを一種類ずつ比較する");
   f.control("opt-cube_charcoal").click(); await pending;
   assert.deepEqual(copy(f.core.state.equip), { ...before.equip, bowl: "kumogama_phunnel", hms: "lotos_plus", charcoal: "cube_charcoal" });
   assert.deepEqual(copy(f.core.state.owned), before.owned);

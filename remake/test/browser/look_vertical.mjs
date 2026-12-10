@@ -3693,6 +3693,7 @@ await suite("look_vertical", async (check) => {
       Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, money: 30000, stamina: 100 });
       s.owned.push("home_rig_set");
       s.flavorStock = { double_apple: 30, mint: 20, lemon: 18, lime: 12 };
+      s.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       s.recipes = { sumi_basic: { day: 2 }, lime_second_puff: { day: 3, home: true } };
       // 研究ノート（HSN05・HSN06）: 白桃ソルベは近かった（ピーチが足りない）。名前はまだ出さない
       s.flags._home_research = { peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 19 } };
@@ -3703,6 +3704,9 @@ await suite("look_vertical", async (check) => {
     });
     await waitScene(page, "home");
     await page.locator(t("vt-home-shisha-mix")).waitFor();
+    const charcoal = page.locator(".vth-coal select");
+    assert.deepEqual(await charcoal.locator("option").evaluateAll(options => options.map(o => o.value)), ["flat_charcoal", "cube_charcoal"]);
+    await charcoal.selectOption("cube_charcoal");
     assert.equal(await page.locator(t("vt-shell")).getAttribute("data-layout"), "full");
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     assert.equal(await page.locator(t("vt-home-room")).getAttribute("data-scene-bg"), "bg_home_shisha_night.png", "the room is the window-side table");
@@ -3725,6 +3729,8 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(`${t("vt-home-dial")}[data-full="true"]`).count(), 1, "the recipe fills all 12 cells");
     await page.locator(t("vt-home-recipe-confirm-back")).tap();
     await page.locator(t("vt-home-shisha-mix")).waitFor();
+
+    assert.equal(await charcoal.inputValue(), "cube_charcoal");
 
     // 葉を詰める: 箱を押すたびに本編の＋で1g。12gで吸うボタンが灯る
     await page.locator(t("vt-home-shisha-mix")).tap();
@@ -3764,6 +3770,7 @@ await suite("look_vertical", async (check) => {
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
+    assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 1 });
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
   }, { ...TALL, pageEntry: entry });
 

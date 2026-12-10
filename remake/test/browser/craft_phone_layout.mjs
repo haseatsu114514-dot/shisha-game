@@ -175,8 +175,7 @@ await suite('craft-phone-layout', async check => {
     await page.locator(t('opt-triangle')).waitFor();
     await clean('炭の配置'); await page.locator(t('opt-triangle')).tap();
     await settle(300);
-    const combo = page.locator(t('opt-same'));
-    if (await combo.count()) { await clean('炭の組み合わせ'); await combo.tap(); }
+    assert.equal(await page.locator('[data-test="opt-same"], [data-test="opt-mixed"]').count(), 0);
     await start('() => QA.heat.runHeat(QA.cs)');
     await page.locator(t('coal-0')).waitFor();
     assert(await page.locator('.heat-collected-label').isVisible(), '炭壺の数字に何を数えるかが付いている');

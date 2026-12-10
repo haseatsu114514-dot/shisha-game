@@ -1,13 +1,12 @@
 // 炭の在庫（COAL01〜03）。炭は1箱ずつ買って個数で減る消耗品。
 // 家シーシャ1回で3個、大会は炭の配置の個数（立ち上げ）と、調整で交換した個数を使う。
-// 大会で手持ちが足りない分は、会場が一番下のフラット炭を支給する（在庫は減らない）。店の練習・まかない・リハーサルなどは店や会場の炭で、在庫を減らさない。
+// 大会で手持ちが足りない分は、会場が選んだ形の通常炭を支給する（在庫は減らない）。店の練習・まかない・リハーサルなどは店や会場の炭で、在庫を減らさない。
 import { state, cleanCoalStock } from "./state.js";
 import { COAL_BOX_PIECES, COAL_STOCK_MAX, HOME_SHISHA_COALS, SUPPLIED_COAL } from "./rules.js";
 
 export { COAL_BOX_PIECES, HOME_SHISHA_COALS, SUPPLIED_COAL };
 export const COAL_IDS = Object.freeze(Object.keys(COAL_BOX_PIECES));
-/** 家シーシャで先に使う順（安い通常の炭から。PRO は大会のために残す） */
-const HOME_ORDER = ["flat_charcoal", "cube_charcoal", "dense_flat_charcoal", "dense_cube_charcoal"];
+const SHAPES = ["flat_charcoal", "cube_charcoal"];
 
 export const isCoal = (id) => Object.hasOwn(COAL_BOX_PIECES, id);
 export const coalBoxPieces = (id) => COAL_BOX_PIECES[id] || 0;
@@ -46,32 +45,32 @@ export function useCoals(id, n, s = state) {
 /** 持ち物の札の文字。炭は残りの個数を添える（例「フラット炭 51個」） */
 export const coalChipText = (item, s = state) => isCoal(item?.id) ? `${item.name} ${coalStock(item.id, s)}個` : item?.name ?? "";
 
-/** 家シーシャができるだけの炭があるか */
-export const homeCoalsReady = (s = state) => coalTotal(s) >= HOME_SHISHA_COALS;
-
-/** 家シーシャの3個を使う。安い通常の炭から順に、種類をまたいで使う。使った内訳 { 炭のID: 個数 } を返す（足りなければ何も使わず null） */
-export function useHomeCoals(s = state) {
-  if (!homeCoalsReady(s)) return null;
-  const used = {};
-  let left = HOME_SHISHA_COALS;
-  for (const id of HOME_ORDER) {
-    if (!left) break;
-    const n = useCoals(id, left, s);
-    if (n) { used[id] = n; left -= n; }
+/** 一台には同じ炭を使う。大会は所持しているPROを優先し、自宅は通常炭を先に使う。 */
+export function coalChoices(s = state, { home = false } = {}) {
+  const choices = [];
+  for (const shape of SHAPES) {
+    const dense = "dense_" + shape;
+    if (home && coalStock(shape, s) >= HOME_SHISHA_COALS) choices.push(shape);
+    else if (coalStock(dense, s) >= (home ? HOME_SHISHA_COALS : 1)) choices.push(dense);
+    else if (!home && (shape === SUPPLIED_COAL || coalStock(shape, s))) choices.push(shape);
   }
-  return used;
+  return choices;
 }
 
-/**
- * 大会で炭を使う。pieces は使う炭のIDの並び（立ち上げの配置の炭、または調整で交換する炭）。
- * 手持ちから1個ずつ使い、無い分は支給のフラット炭に替える。{ types: 実際に使う炭の並び, supplied: 支給の個数 } を返す
- */
+export const homeCoalsReady = (s = state) => coalChoices(s, { home: true }).length > 0;
+
+/** 選んだ種類が3個そろう時だけ、自宅の一台に使う。 */
+export function useHomeCoals(s = state, id = coalChoices(s, { home: true })[0]) {
+  if (coalStock(id, s) < HOME_SHISHA_COALS) return null;
+  return { [id]: useCoals(id, HOME_SHISHA_COALS, s) };
+}
+
+/** 一種類でそろえた一組。PROが一組分ない時は、同じ形の通常炭を使う。 */
 export function useTournamentCoals(pieces, s = state) {
-  let supplied = 0;
-  const types = (pieces || []).map((id) => {
-    if (useCoals(id, 1, s)) return id;
-    supplied += 1;
-    return SUPPLIED_COAL;
-  });
-  return { types, supplied };
+  if (!pieces?.length) return { types: [], supplied: 0 };
+  const requested = isCoal(pieces[0]) ? pieces[0] : SUPPLIED_COAL;
+  const type = requested.startsWith("dense_") && coalStock(requested, s) < pieces.length
+    ? requested.slice("dense_".length) : requested;
+  const used = useCoals(type, pieces.length, s);
+  return { types: Array(pieces.length).fill(type), supplied: pieces.length - used };
 }
