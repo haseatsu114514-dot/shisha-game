@@ -143,5 +143,24 @@ try {
     await page.close();
     console.log(`[slash] PASS: ${name} real bullets, bounded/no-heal strike, forward fixed while moving in four directions, cooldown, white hit circle, raised neutral knob, distinct hit color and end cleanup`);
   }
+  const portrait = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await installLoadingComicReader(portrait);
+  portrait.on('pageerror', e => errors.push(e.message));
+  const base = process.env.BASE_URL || 'http://127.0.0.1:8123/remake/';
+  await portrait.goto(new URL('craft-preview.html?step=steam&mode=tournament&chapter=1&steamSeconds=600&look=vertical', base).href);
+  await portrait.locator('.dodge').waitFor();
+  await portrait.evaluate(() => { Math.random = () => .98; }); // 最初の章の導入枠は割り門。
+  const bar = portrait.locator('.dodge-line.light-bar').first();
+  const painted = await bar.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {padding:parseFloat(style.padding), borderImage:style.borderImageSource,
+      widthError:Math.abs(node.offsetWidth - parseFloat(node.style.width)),
+      heightError:Math.abs(node.offsetHeight - parseFloat(node.style.height))};
+  });
+  assert.equal(painted.padding, 0);
+  assert.equal(painted.borderImage, 'none', '光板にメニューの飾り枠が被らない');
+  assert(painted.widthError < 1 && painted.heightError < 1, '表示した矩形が接触判定の寸法に合う');
+  await portrait.close();
+  console.log('[steam portrait] PASS: painted light bar fits its collision rectangle');
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}

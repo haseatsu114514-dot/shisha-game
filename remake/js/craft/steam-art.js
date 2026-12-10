@@ -113,7 +113,7 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
     ctx.clearRect(0, 0, width, height);
     // 弾の芯と当たり判定はDOM。軌跡だけを奥のCanvasへ描く。
     for (const b of bullets || []) {
-      if (!straightTrail || b.flight || b.type === "laser" || b.type === "panel") continue;
+      if (!straightTrail || b.flight || b.type === "laser" || b.type === "light-bar") continue;
       const x = b.x + b.w / 2, y = b.y + b.h / 2;
       const unit = scale / Math.hypot(b.vx, b.vy), cos = b.vx * unit, sin = b.vy * unit;
       ctx.setTransform(cos, sin, -sin, cos, x * scale, y * scale);

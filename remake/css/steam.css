@@ -95,11 +95,11 @@
   background: linear-gradient(var(--beam-angle), var(--wave-star, #eabd75), #fff9e5 34% 66%, var(--wave-star, #eabd75));
   box-shadow: 0 0 7px var(--wave-star, #eabd75);
 }
-.dodge-line.panel {
+.dodge-line.light-bar {
   background: var(--wave-orb, #86d6c5);
   box-shadow: inset 0 0 0 1px #eaffff, inset 0 -3px 0 #15232b80;
 }
-.dodge-line.panel::after {
+.dodge-line.light-bar::after {
   content: ""; position: absolute; inset: 3px 4px auto; height: 2px; background: #f2fffa;
 }
 .dodge-formation { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; z-index: 2; pointer-events: none; }

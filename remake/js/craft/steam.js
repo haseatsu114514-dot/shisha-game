@@ -205,7 +205,7 @@ export async function runSteamDodge(cs) {
       flight.node.remove();
       flights.delete(flight);
     }
-    if (!type || type === "laser" || type === "panel") return;
+    if (!type || type === "laser" || type === "light-bar") return;
     const free = bulletPool.get(type) || [];
     if (pooledBullets < 90) { free.push(node); pooledBullets++; }
     bulletPool.set(type, free);

@@ -901,7 +901,7 @@ export const SE = {
     if (!seEnabled() || rotateHeld) return;
     if (kind === "charge") tone({ freq: 350, to: 700, type: "sine", dur: .16, vol: .065 });
     else if (kind === "laser") tone({ freq: 1175, to: 245, type: "sawtooth", dur: .14, vol: .055 });
-    else if (kind === "panel") tone({ freq: 220, to: 480, type: "sine", dur: .16, vol: .10 });
+    else if (kind === "light-bar") tone({ freq: 220, to: 480, type: "sine", dur: .16, vol: .10 });
     else if (kind === "volley") tone({ freq: 880, to: 490, type: "triangle", dur: .07, vol: .09 });
     else tone({ freq: 625, to: 420, type: "triangle", dur: .045, vol: .055 });
   },

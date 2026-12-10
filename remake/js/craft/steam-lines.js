@@ -26,7 +26,7 @@ export function planLineWave(kind, width, hx, random) {
   const halfGap = 66 - chapter * 4;
   const margin = halfGap + (panel ? width * .20 : 24);
   const openingX = Math.max(margin, Math.min(width - margin, hx + (random() * 2 - 1) * (halfGap + 38)));
-  return { kind, line: panel ? "panel" : "laser", side: panel?.side ?? "vertical", chapter,
+  return { kind, line: panel ? "light-bar" : "laser", side: panel?.side ?? "vertical", chapter,
     halfGap, openingX, alternate: random() < .5, crossbars: CROSSBARS.includes(kind) };
 }
 
@@ -93,7 +93,7 @@ function panelShots(plan, width, height, speed) {
       for (const [tile, beat] of beats.entries()) {
         if (beat == null) continue;
         const w = tall ? Math.min(24, pitch * .65) : pitch - 6;
-        shots.push({ type: "panel", x: innerEdge + sign * pitch * (tile + .5),
+        shots.push({ type: "light-bar", x: innerEdge + sign * pitch * (tile + .5),
           y: fromTop ? -h / 2 : height + h / 2, w, h, angle: fromTop ? Math.PI / 2 : -Math.PI / 2,
           speed: speed * .78, delay: beat * .16 + ((sign > 0) !== alternate ? .14 : 0) });
       }

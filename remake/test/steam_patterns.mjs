@@ -42,7 +42,7 @@ assert.equal(new Set(chapterWaves).size, 50, 'each chapter has its own ten forma
 for (const table of STEAM_TABLES.slice(1)) {
   const plans = Object.keys(table.waves).map(kind => planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .5 }));
   assert.equal(plans.filter(p => !p.line && !p.constellation && ['top','bottom','vertical','point'].includes(p.side)).length, 2);
-  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','laser','panel','panel']);
+  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','laser','light-bar','light-bar']);
   assert.equal(plans.filter(p => p.constellation).length, 3);
 }
 for (const chapterWave of [false, true]) {
@@ -172,7 +172,7 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
             assert(b.hold > .3 && b.hold < pace.waveEvery - timing.warn - b.delay);
             assert(Math.min(b.w, b.h) <= 12 && Math.max(b.w, b.h) > 40, 'actual beam');
           } else {
-            assert.equal(b.type, 'panel');
+            assert.equal(b.type, 'light-bar');
             assert.equal(b.angle, b.y < 0 ? Math.PI/2 : -Math.PI/2);
             assert.equal(b.y, b.angle > 0 ? -b.h/2 : H+b.h/2);
             assert(b.w >= 12 && b.h >= 10, 'visible rectangular face');
@@ -270,7 +270,7 @@ for (const kind of chapterWaves) {
   const plan = planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .3 });
   const shots = groupWaveShots(waveBullets(plan, { width: W, height: H, speed: 220 }));
   assert(shots.every(b => b.drift == null && b.orbit == null && b.cells == null && b.wing == null), kind);
-  if (plan.line === 'panel') {
+  if (plan.line === 'light-bar') {
     const ranks = shots.map(b => [b.x < plan.openingX, b.y < 0, b.delay, Math.round(b.w), b.h]);
     panelShapes.add(JSON.stringify(ranks));
     assert(shots.every(b => !b.flight));
