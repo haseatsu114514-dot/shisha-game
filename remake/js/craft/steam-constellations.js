@@ -39,7 +39,7 @@ export function constellationShots(plan, width, height, speed) {
         shots.push({ type: col === 2 || row === 0 ? "spark" : "orb",
           x: plan.openingX + sign * (plan.halfGap + 30 + spacing * col),
           y: up ? edge + row * spacing : edge - (rows.length - 1 - row) * spacing,
-          angle: up ? -Math.PI / 2 : Math.PI / 2, speed: speed * .86, drift: (up ? 1 : -1) * sign * 9, delay: 0 });
+          angle: up ? -Math.PI / 2 : Math.PI / 2, speed: speed * .86, delay: 0 });
       }
     }
   }

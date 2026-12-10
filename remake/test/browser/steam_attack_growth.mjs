@@ -47,7 +47,6 @@ try {
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(afterglow||shark);if(afterglow)growth.ensureGrowth().nodes=["K22"];if(shark)Object.assign(growth.ensureGrowth(),{nodes:["M-W7"],learned:["M-W7"]});
       window.session=await import('./js/craft/session.js');window.steam=await import('./js/craft/steam.js');
       window.geometry=await import('./js/craft/steam-slash.js');
-      const { bulletBodyTouches }=await import('./js/craft/steam-heart.js');
       __remake.craftTest.auto=null;Math.random=()=>.5;
       // The shared pause clock reads performance.now(), so advance it with RAF.
       // Real browser input, spawn, collision and recharge rules run unchanged.
@@ -67,13 +66,10 @@ try {
         const m=new DOMMatrix(document.querySelector('.dodge-heart').style.transform);
         return [...document.querySelectorAll('.dodge-object,.dodge-line')].map(node=>{
           const rect=steamBulletRect(node);
-          const canvas = node.querySelector('canvas');
-          const nearby = rect.x < m.e+180 && rect.x+rect.w > m.e-180 && rect.y < m.f+180 && rect.y+rect.h > m.f-180;
-          return {node,...rect,
-            hx:m.e+14,hy:m.f+14,crystal:node.classList.contains('crystal'),cells:canvas && (nearby ? steamTideCells(canvas,rect) : [])};
+          return {node,...rect,hx:m.e+14,hy:m.f+14,crystal:node.classList.contains('crystal')};
         });
       };
-      window.inStroke=(b,reach)=>bulletBodyTouches(b,rect=>geometry.slashTouchesBullet(rect,b.hx,b.hy,-Math.PI/2,reach,captureShark?Math.PI/2:undefined));
+      window.inStroke=(b,reach)=>geometry.slashTouchesBullet(b,b.hx,b.hy,-Math.PI/2,reach,captureShark?Math.PI/2:undefined);
       window.screenPoint=(hx,hy)=>{const r=document.querySelector('.dodge').getBoundingClientRect();return {x:r.left+hx*r.width/784,y:r.top+hy*r.height/414};};
       window.inRange = () => {
         const reach = Number(button().dataset.reach);
@@ -90,7 +86,7 @@ try {
         const before=Number(button().dataset.cutWords),profile=geometry.slashProfile(before);
         const all=enemies();let near=all.filter(b=>inStroke(b,profile.reach));
         const lateral=near.some(b=>b.crystal&&!geometry.slashTouchesBullet(b,b.hx,b.hy,-Math.PI/2,profile.reach));
-        if(captureShark&&Math.floor((before+near.filter(b=>b.crystal).length)/3)>Math.floor(before/3))near=[...new Set([...near,...all.filter(b=>bulletBodyTouches(b,rect=>geometry.sharkPulseTouchesBullet(rect,b.hx,b.hy,profile.reach*1.5)))])];
+        if(captureShark&&Math.floor((before+near.filter(b=>b.crystal).length)/3)>Math.floor(before/3))near=[...new Set([...near,...all.filter(b=>geometry.sharkPulseTouchesBullet(b,b.hx,b.hy,profile.reach*1.5))])];
         const words=near.filter(b=>b.crystal).length;
         button().dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));
         let slowRatios=[];

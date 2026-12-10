@@ -250,7 +250,7 @@ assert.equal(board.BOARD_TOTAL_COST, growth.BOARD_TOTAL, "盤の全部と火種�
 assert(board.LESSONS.every((l) => N[l.id].cost === 1), "人のマスは火種1（SBD163。前は火種いらず）");
 // 段はなくした（SBD63）。段の「できること」は ✦のマスに移した
 for (const name of ["STEP_TEXT", "QUALITY_STEPS", "RANKS", "LESSON_MIN_STEP", "stepOf", "stepForCount", "squaresToNextStep", "rankOfStep"]) assert.equal(board[name], undefined, `${name} は無い`);
-assert.deepEqual(board.NODES.filter((n) => n.feature).map((n) => n.feature).sort(), Object.keys(board.FEATURES).sort(), "✦のマスは6つ（できること1つにつき1マス）");
+assert.deepEqual(board.NODES.filter((n) => n.feature).map((n) => n.feature).sort(), Object.keys(board.FEATURES).sort(), "✦の機能はそれぞれ一つのマスで開く");
 assert(board.NODES.filter((n) => n.feature).every((n) => n.kind === "stat" && n.band <= 2), "✦は関門なしで届くマス");
 
 // ---------------------------------------------------------------- 規則

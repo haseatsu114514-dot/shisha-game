@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { isLineWave } from '../js/craft/steam-lines.js';
 import { groupWaveShots, advanceFlight } from '../js/craft/steam-flights.js';
-import { updateTideWing } from '../js/craft/steam-tides.js';
-import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
+import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
 const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, CRYSTAL_HALF = 10, OBJECT_HALF = 11;
@@ -39,11 +38,11 @@ assert.deepEqual(steamTableFor('practice').waves, { sweep: 1 });
 const chapterWaves = STEAM_TABLES.slice(1).flatMap(table => Object.keys(table.waves));
 assert.equal(new Set(chapterWaves).size, 50, 'each chapter has its own ten formations');
 
-// 各章の既存3種は2種が縦、1種が横。追加の光線と波頭も縦の通り道を空ける。狙い撃ちも上下が各2/6を占める。
+// 各章の既存3種は2種が縦、1種が横。追加の光線と光板も縦の通り道を空ける。狙い撃ちも上下が各2/6を占める。
 for (const table of STEAM_TABLES.slice(1)) {
   const plans = Object.keys(table.waves).map(kind => planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .5 }));
   assert.equal(plans.filter(p => !p.line && !p.constellation && ['top','bottom','vertical','point'].includes(p.side)).length, 2);
-  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','laser','tide','tide']);
+  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','laser','panel','panel']);
   assert.equal(plans.filter(p => p.constellation).length, 3);
 }
 for (const chapterWave of [false, true]) {
@@ -118,7 +117,7 @@ for (const table of STEAM_TABLES.slice(1)) {
       return waveBullets(plan, { width: W, height: H, speed: table.waveSpeed });
     });
     assert.equal(shots[0].length, shots[1].length);
-    assert.notDeepEqual(shots[0], shots[1], kind + ': variation must change the firing order or crest even at the same opening');
+    assert.notDeepEqual(shots[0], shots[1], kind + ': variation must change the firing order or direction even at the same opening');
   }
 }
 for (const kind of ['fallingStars', 'passingStars']) {
@@ -142,7 +141,7 @@ const halfHeight = b => (b.type === 'crystal' ? CRYSTAL_HALF : OBJECT_HALF) + HI
 const laneSafeInterval = (bullets, height) => {
   // 横方向の壁: 弾の無い連続区間のうち最も広い所（心の中心が居てよい範囲）を返す。
   const ys = bullets.map(b => {
-    const half = halfHeight(b) + Math.abs(b.drift ?? 0);
+    const half = halfHeight(b);
     return [b.y - half, b.y + half];
   }).sort((a, b) => a[0] - b[0]);
   let best = null, cursor = 16;
@@ -173,9 +172,11 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
             assert(b.hold > .3 && b.hold < pace.waveEvery - timing.warn - b.delay);
             assert(Math.min(b.w, b.h) <= 12 && Math.max(b.w, b.h) > 40, 'actual beam');
           } else {
-            assert.equal(b.type, 'tide');
-            assert(Math.abs(Math.sin(b.angle)) === 1 && b.cells.length > 3);
-            assert(b.cells.every(c => c.y >= 0 && c.y + c.h <= b.h + 1e-6));
+            assert.equal(b.type, 'panel');
+            assert.equal(b.angle, b.y < 0 ? Math.PI/2 : -Math.PI/2);
+            assert.equal(b.y, b.angle > 0 ? -b.h/2 : H+b.h/2);
+            assert(b.w >= 12 && b.h >= 10, 'visible rectangular face');
+            assert(b.x - b.w/2 >= 0 && b.x + b.w/2 <= W, 'both ends fit within the board');
           }
         }
         continue;
@@ -193,13 +194,9 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
           assert.equal(lefts[0].delay, plan.leftFirst ? 0 : secondDelay);
           assert.equal(rights[0].delay, plan.leftFirst ? secondDelay : 0);
         }
-        if (kind === 'ribbon') {
-          assert.equal(plan.kind, 'ribbon');
-          assert(bullets.some(b => b.drift > 0) && bullets.some(b => b.drift < 0));
-          for (const b of bullets) {
-            assert.notEqual(waveDriftOffset(b.drift, .35), 0);
-            assert(waveDriftOffset(b.drift, .35) * waveDriftOffset(b.drift, 1.4) < 0);
-          }
+        if (kind === 'stairCurtain') {
+          assert(new Set(bullets.map(b => b.delay)).size >= 4, 'steps arrive on distinct beats');
+          assert(bullets.every(b => b.angle === 0 || b.angle === Math.PI));
         }
         const reach = Math.max(0, safe[0] - hy, hy - safe[1]) / HEART_SPEED;
         const wallSpeed = bullets[0].speed;
@@ -267,49 +264,33 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
   }
 }
 assert.equal(SWEEP_LANES, 9);
-// The two flower heads must remain mirrors at every phase, including after a slowdown.
-for (const kind of ['ring', 'lotus']) {
-  const plan = planWave(kind, { width: 570, height: 570, hx: 248, hy: 260, random: () => .25 });
-  const shots = groupWaveShots(waveBullets(plan, { width: 570, height: 570, speed: 230 }));
-  const layers = new Set(shots.map(b => b.flight));
-  assert.equal(layers.size, 4);
-  for (const f of layers) { assert(f.turn); f.age = 0; }
-  const center = b => {
-    const f = b.flight, dx = b.x - f.originX, dy = b.y - f.originY;
-    return [f.x + dx*f.cos - dy*f.sin, f.y + dx*f.sin + dy*f.cos];
-  };
-  for (let frame=0; frame<300; frame++) {
-    for (const f of layers) advanceFlight(f, (frame < 100 ? .65 : 1) / 60);
-    for (let i=0; i<shots.length/2; i++) {
-      const [left, y] = center(shots[i]), [right, otherY] = center(shots[i+shots.length/2]);
-      assert(Math.abs(left + right - 2*plan.openingX) < 1e-7 && Math.abs(y-otherY) < 1e-7);
-      assert(right - plan.openingX >= plan.halfGap + HIT_R + OBJECT_HALF);
-    }
-  }
-}
+// Every moving formation translates without turning, even across the afterglow slowdown.
+const panelShapes = new Set();
 for (const kind of chapterWaves) {
   const plan = planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .3 });
-  if (plan.line === 'tide') {
-    const [a, b] = waveBullets(plan, {width: W, height: H, speed: 220});
-    let earlyWidth, lastTip, broken = false;
-    for (let i = 0; i <= 100; i++) {
-      const age = a.wing.travelTime * i / 100;
-      for (const shot of [a, b]) {
-        updateTideWing(shot.wing, age);
-        assert(!updateTideWing(shot.wing, age), 'same paint frame retains the collision shape');
-        assert(shot.cells.every(c => c.x >= -1e-8 && c.x+c.w <= shot.w+1e-8 && c.y >= 0 && c.y+c.h <= shot.h+1e-8));
-        const edgeX = shot.x - shot.w/2;
-        assert(shot.cells.every(c => !c.h || edgeX+c.x+c.w <= plan.openingX-plan.halfGap+1e-8 || edgeX+c.x >= plan.openingX+plan.halfGap-1e-8));
+  const shots = groupWaveShots(waveBullets(plan, { width: W, height: H, speed: 220 }));
+  assert(shots.every(b => b.drift == null && b.orbit == null && b.cells == null && b.wing == null), kind);
+  if (plan.line === 'panel') {
+    const ranks = shots.map(b => [b.x < plan.openingX, b.y < 0, b.delay, Math.round(b.w), b.h]);
+    panelShapes.add(JSON.stringify(ranks));
+    assert(shots.every(b => !b.flight));
+  }
+  if (kind === 'ring' || kind === 'lotus') {
+    const layers = new Set(shots.map(b => b.flight));
+    assert.equal(layers.size, 2, 'outer and inner outlines enter on separate beats');
+    for (const f of layers) {
+      const group = shots.filter(b => b.flight === f);
+      let distanceTime = 0;
+      for (const dt of [.25, .65 * .5, 1]) {
+        advanceFlight(f, dt); distanceTime += dt;
+        assert(Math.abs(f.x) < 1e-8 && Math.abs(f.y - f.vy * distanceTime) < 1e-8);
+        for (let i = 0; i < group.length/2; i++) {
+          const a = group[i], b = group[i+group.length/2];
+          assert(Math.abs(a.x+b.x+2*f.x-2*plan.openingX) < 1e-7 && Math.abs(a.y-b.y) < 1e-7);
+          assert(b.x+f.x-plan.openingX >= plan.halfGap + HIT_R + OBJECT_HALF);
+        }
       }
-      const active = a.cells.filter(c => c.h > 0);
-      const tip = a.w - active.reduce((deepest,c) => c.h > deepest.h ? c : deepest).x;
-      if (i === 5) earlyWidth = active.reduce((sum,c) => sum+c.w,0);
-      if (i === 45) assert(active.reduce((sum,c) => sum+c.w,0) > 1.35*earlyWidth, 'crest unfolds as it enters');
-      if (i === 22) lastTip = tip;
-      if (i === 65) assert(Math.abs(lastTip-tip) > a.w*.12, 'crest travels across its own wing');
-      if (i >= 80 && active.length < a.cells.length) broken = true;
     }
-    assert(broken, 'foam separates with passable gaps before leaving the board');
   }
   const [left, right] = crystalPair(plan, W, H, 150);
   if (plan.side === 'point') {
@@ -325,4 +306,5 @@ for (const kind of chapterWaves) {
     assert(atMidline(right)-opening > (plan.halfGap ?? 0) + CRYSTAL_HALF + HIT_R);
   }
 }
-console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, curved and staggered shots, reachable safe gaps');
+assert.equal(panelShapes.size, 10, 'each panel formation has its own geometry and firing rhythm');
+console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, straight trajectories and staggered ranks, reachable safe gaps');

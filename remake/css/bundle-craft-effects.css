@@ -98,22 +98,38 @@
   background: linear-gradient(var(--beam-angle), var(--wave-star, #eabd75), #fff9e5 34% 66%, var(--wave-star, #eabd75));
   box-shadow: 0 0 7px var(--wave-star, #eabd75);
 }
-.dodge-line.tide canvas { display: block; width: 100%; height: 100%; }
+.dodge-line.panel {
+  background: var(--wave-orb, #86d6c5);
+  box-shadow: inset 0 0 0 1px #eaffff, inset 0 -3px 0 #15232b80;
+}
+.dodge-line.panel::after {
+  content: ""; position: absolute; inset: 3px 4px auto; height: 2px; background: #f2fffa;
+}
 .dodge-formation { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; z-index: 2; pointer-events: none; }
 .dodge-object { z-index: 2; }
 .dodge-object svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dodge-object.coal, .dodge-object.clock, .dodge-object.spark, .dodge-object.smoke, .dodge-object.orb { border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; opacity: 1; }
-.dodge-object.orb { width: 16px; height: 16px; filter: drop-shadow(0 0 5px #d3c2ff88); }
+/* 隊列の珠と星は1弾1要素。色の輪と芯を同じ面に描く。 */
+.dodge-object.orb {
+  width: 16px; height: 16px;
+  background: radial-gradient(circle at 45% 42%, #fff8e8 0 14%, transparent 21%),
+    radial-gradient(circle, var(--wave-orb, #b7a4e1) 0 48%, #f9f2ff 53% 57%, transparent 62%);
+  filter: drop-shadow(0 0 5px #d3c2ff88);
+}
 .dodge-object.coal { filter: drop-shadow(0 0 4px #ed904450); }
 .dodge-object.clock { filter: drop-shadow(0 0 3px #acbdd044); }
 .dodge-object.clock::after { content: none; }
-.dodge-object.spark { filter: drop-shadow(0 0 4px #f6ce8555); }
+.dodge-object.spark {
+  clip-path: polygon(50% 3%, 62% 38%, 97% 50%, 62% 62%, 50% 97%, 38% 62%, 3% 50%, 38% 38%);
+  background: radial-gradient(circle, #fff5d6 0 18%, var(--wave-star, #d99e62) 40% 62%, #fff2dd 75%);
+}
 .dodge-object.smoke { filter: drop-shadow(0 0 5px #bc9feb44); }
 .dodge-formation .dodge-object { filter: none; }
 .dodge.dodge-light .dodge-object { filter: none; }
 .dodge.dodge-light :is(.dodge-mist, .dodge-vignette) { animation: none; }
 .bench[data-step="steam"] .dodge-heart { --heart-ink: #f78fb8; --heart-hit: #ff5d73; --heart-size: 30px; color: var(--heart-ink); background: none; text-shadow: none; filter: drop-shadow(0 0 6px #f78fb8aa); }
 .bench[data-step="steam"] .dodge-heart.shield { color: var(--heart-hit); filter: drop-shadow(0 0 5px #ff5d7399); }
+.dodge-heart.shield-dim > span { opacity: .45; }
 .dodge-heart > span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .dodge-heart > span, .dodge-heart svg { display: block; width: var(--heart-size, 20px); height: var(--heart-size, 20px); }
 .dodge-core { width: var(--hit-diameter, 8px); height: var(--hit-diameter, 8px); left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; box-shadow: none; }

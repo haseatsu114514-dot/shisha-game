@@ -13,60 +13,10 @@ const MIND_WORLD = {
 export const HEART_ART = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C9 20 2.5 15.5 2.5 9.5a6 6 0 0 1 11.5-2 6 6 0 0 1 11.5 2C25.5 15.5 19 20 14 24Z" fill="currentColor" stroke="#eefaff" stroke-width="1.6"/></svg>';
 export const BULLET_ART = {
   crystal: '<svg viewBox="0 0 24 24"><path d="m12 1 9 10-9 12L3 11Z" fill="#bb83d9" stroke="#fff2ff" stroke-width="1.2"/><path d="m12 3 2 8-2 9-4-9Z" fill="#fbe7ff"/><path d="M4 11h16" fill="none" stroke="#e5b7f4"/></svg>',
-  orb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="var(--wave-orb,#b7a4e1)" fill-opacity=".7" stroke="#f9f2ff" stroke-width="1"/><circle cx="12" cy="12" r="6" fill="var(--wave-orb,#d3c5ee)"/><circle cx="11" cy="10" r="3.5" fill="#fff8e8"/><path d="M6 8a7 7 0 0 1 5-3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/></svg>',
   coal: '<svg viewBox="0 0 24 24"><path d="m12 1 10 7-2 12-11 3L1 13 4 4Z" fill="#53222c" stroke="#ffbe78" stroke-width="1.2"/><path d="m4 4 8 4 10 0-7 7 5 5M12 8l-3 15M1 13l8 2 6 0" fill="none" stroke="#ff915b" stroke-width="1.4"/><path d="m6 6 5 3-2 4-4-1Z" fill="#ffbf73" fill-opacity=".75"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1c253e" stroke="#d5e4fb" stroke-width="1.2"/><circle cx="12" cy="12" r="8" fill="none" stroke="#8498bf" stroke-width=".7"/><path d="M12 4v2m8 6h-2m-6 8v-2m-8-6h2M12 7v5l4 2" fill="none" stroke="#e8f2ff" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg>',
-  spark: '<svg viewBox="0 0 24 24"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="var(--wave-star,#b38456)" fill-opacity=".9" stroke="#fff2dd" stroke-width="1"/><path d="m12 4 1.5 6.5L20 12l-6.5 1.5L12 20l-1.5-6.5L4 12l6.5-1.5Z" fill="#fff1c8"/></svg>',
   smoke: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#8e76be" fill-opacity=".25" stroke="#c8b5e8" stroke-width="1"/><path d="M8 20C1 12 17 3 21 12c4 9-12 13-13 5-1-7 11-9 10-3s-7 7-8 3" fill="none" stroke="#ddd1f9" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#f0e4ff"/></svg>',
 };
-
-// 山の太い部分に泡の白い縁を描く。帯と泡はすべて実際に触れる波頭の内側に置く。
-export function buildTideSurface(wing, ink) {
-  const node = el("canvas", { "aria-hidden": "true" });
-  const scale = Math.min(window.devicePixelRatio || 1, 1.5);
-  node.width = Math.ceil(wing.width * scale); node.height = Math.ceil(wing.h * scale);
-  const ctx = node.getContext("2d");
-  if (!ctx) {
-    const fallback = el("span", { style: { display: "block", height: "100%" } });
-    const paint = () => {
-      const path = wing.cells.filter(c => c.h).map(c => `M${c.x} ${c.y}h${c.w}v${c.h}h-${c.w}Z`).join("");
-      fallback.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${wing.width} ${wing.h}"><path fill="${ink}" d="${path}"/></svg>`;
-    };
-    paint();
-    return { node: fallback, paint };
-  }
-  ctx.scale(node.width / wing.width, node.height / wing.h);
-  const sea = ctx.createLinearGradient(0, wing.fromTop ? 0 : wing.h, 0, wing.fromTop ? wing.h : 0);
-  sea.addColorStop(0, ink); sea.addColorStop(.52, ink); sea.addColorStop(1, "#e7fffa");
-  const paint = () => {
-    ctx.clearRect(0, 0, wing.width, wing.h);
-    ctx.fillStyle = sea; ctx.beginPath();
-    for (const c of wing.cells) if (c.h) ctx.rect(c.x, c.y, c.w, c.h);
-    ctx.fill();
-    ctx.strokeStyle = "#f3fffa"; ctx.lineWidth = 1.5; ctx.lineCap = ctx.lineJoin = "round";
-    ctx.beginPath();
-    let drawing = false;
-    for (const c of wing.cells) {
-      if (c.h < 1.5) { drawing = false; continue; }
-      const x = c.x + c.w / 2;
-      const y = c.y + c.h * (wing.fromTop ? .77 : .23);
-      if (drawing) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-      drawing = true;
-    }
-    ctx.stroke();
-    ctx.fillStyle = "#f4ffef"; ctx.beginPath();
-    for (let i = 1; i < wing.cells.length; i += 3) {
-      const c = wing.cells[i];
-      if (c.h < 10) continue;
-      const r = (c.h - 8) * .31, x = c.x + c.w / 2;
-      const y = c.y + c.h * (wing.fromTop ? .35 : .65);
-      ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * Math.PI);
-    }
-    ctx.fill();
-  };
-  paint();
-  return { node, paint };
-}
 
 // 発射口にだけ小さな光を置く。光線・通り道・弾道の長さは描かない。
 function drawEmitters(ctx, wave, width, height, time, reduced) {
@@ -112,7 +62,6 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext("2d");
   const straightTrail = trailImage(28, 1.3, "#e5d4ad70", scale);
-  const curvedTrail = trailImage(38, 2, "#d5a9ffa0", scale);
   const sky = el("canvas.dodge-world-sky", { "aria-hidden": "true" });
   sky.width = canvas.width; sky.height = canvas.height;
   const skyCtx = sky.getContext("2d");
@@ -164,15 +113,11 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
     ctx.clearRect(0, 0, width, height);
     // 弾の芯と当たり判定はDOM。軌跡だけを奥のCanvasへ描く。
     for (const b of bullets || []) {
-      if (b.flight || b.type === "laser" || b.type === "tide") continue;
+      if (!straightTrail || b.flight || b.type === "laser" || b.type === "panel") continue;
       const x = b.x + b.w / 2, y = b.y + b.h / 2;
-      const vx = b.trailX ?? b.vx, vy = b.trailY ?? b.vy;
-      const trail = b.drift ? curvedTrail : straightTrail;
-      if (!trail) continue;
-      const unit = scale / Math.hypot(vx, vy), cos = vx * unit, sin = vy * unit;
+      const unit = scale / Math.hypot(b.vx, b.vy), cos = b.vx * unit, sin = b.vy * unit;
       ctx.setTransform(cos, sin, -sin, cos, x * scale, y * scale);
-      const length = b.drift ? 38 : 28;
-      ctx.drawImage(trail, -length, -2, length, 4);
+      ctx.drawImage(straightTrail, -28, -2, 28, 4);
     }
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     if (warning) drawEmitters(ctx, warning, width, height, time, reduced);

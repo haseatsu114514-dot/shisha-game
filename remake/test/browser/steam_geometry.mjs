@@ -1,22 +1,5 @@
-// Read the painted center in board coordinates, even when a volley moves or rotates as one layer.
+// Read the painted center in board coordinates, even when a volley moves as one layer.
 export function installSteamGeometry() {
-  const painted = new WeakMap();
-  window.steamTideCells = (canvas, rect) => {
-    const now = performance.now(), cached = painted.get(canvas);
-    if (cached?.now === now) return cached.cells;
-    const {width, height} = canvas;
-    const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
-    const cells = [], dx = rect.w / width, dy = rect.h / height;
-    for (let x = 0; x < width; x++) {
-      let top = 0, bottom = height - 1;
-      while (top <= bottom && data[(top*width+x)*4+3] < 128) top++;
-      if (top > bottom) continue;
-      while (data[(bottom*width+x)*4+3] < 128) bottom--;
-      cells.push({ x: x*dx, y: top*dy, w: dx, h: (bottom-top+1)*dy });
-    }
-    painted.set(canvas, {now, cells});
-    return cells;
-  };
   window.steamBulletRect = node => {
     const w = parseFloat(node.style.width) || node.offsetWidth;
     const h = parseFloat(node.style.height) || node.offsetHeight;
