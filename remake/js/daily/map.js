@@ -219,7 +219,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ plannerContext = null, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
+function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -715,7 +715,6 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       ]) : null,
       info,
     ]);
-    root.plannerContext = plannerContext;
     if (region) root.dataset.region = region.id;
     renderPins();
     showScreen("map", root);

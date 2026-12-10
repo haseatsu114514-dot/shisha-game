@@ -6,7 +6,7 @@ import { el } from "../../core/util.js";
 import { createSheetMirror } from "./sheet-mirror.js";
 import { awardTutorial } from "./award-tutorial.js";
 
-const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-status": "heart", "tab-people": "chat", "tab-items": "list", "tab-system": "gear", "tab-awards": "trophy", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
+const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "heart", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
 
 export function createSheetScene(frame) {
   const host = el("div.vt-sheet-host", { dataset: { paint: "hd", scene: "sheet", test: "vt-sheet-host" } });
@@ -41,7 +41,7 @@ export function createSheetScene(frame) {
       label: key.label, on: key.pressed == null ? undefined : !!key.pressed, badge: key.badge || "", name: key.name || key.label, disabled: !!key.disabled,
     })));
     const close = keys.find((key) => key.id === "close");
-    frame.setPad({ dirs: ["up", "down"], marks: {}, a: close ? { face: "close", label: "閉じる" } : null });
+    frame.setPad({ dirs: ["up", "down"], marks: {}, a: close ? { face: "close", label: inner.kind === "menu" ? "ゲームへ戻る" : "閉じる", text: inner.kind === "menu" ? "ゲームへ戻る" : undefined } : null });
     frame.setHud(fullModal || fullShop ? "none" : "place", { place: title });
     // はじめてアワードを取った後の案内の②: MENU のアワードの札（award-tutorial.js）
     awardTutorial(frame).syncMenu(inner.kind === "menu");

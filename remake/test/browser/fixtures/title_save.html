@@ -42,7 +42,7 @@ Storage.prototype.setItem = function(key, value) {
   return setItem.call(this, key, value);
 };
 menu.onclick = () => {
-  qa.done = chapter ? chapterMenu(owner) : openMenu({ tab: "system", canSave: () => qa.canSave, leave });
+  qa.done = chapter ? chapterMenu(owner) : openMenu({ canSave: () => qa.canSave, leave });
 };
 menu.dataset.ready = "true";
 </script>

@@ -22,13 +22,17 @@ async function loadTitle(page, touch) {
 
 }
 async function advanceDialogue(page, touch) {
-  // The receipt includes first-meeting cut-ins and portrait entrances. Wait for
-  // the real dialogue's next marker instead of spending the polling budget on
-  // inputs ignored during those transitions or the typewriter animation.
+  // C.STATION の登録では、審査員と規則を載せたタブレットを閉じるまで台詞の送りが止まる。
+  const closeTablet = '[data-test="close-station-judge-tablet"]';
   if (await page.locator('#vn.active').isVisible()) {
-    await page.waitForFunction(() => !document.querySelector('#vn.active')
+    await page.waitForFunction(closeTablet => !document.querySelector('#vn.active')
       || document.querySelector('#vn.active .vn-next.show')
-      || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length));
+      || document.querySelector(closeTablet)
+      || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length), closeTablet);
+  }
+  if (await page.locator(closeTablet).isVisible()) {
+    await tap(page, closeTablet, touch);
+    return;
   }
   const choices = page.locator('.vn-choice:visible');
   if (await choices.count()) {
@@ -253,12 +257,11 @@ await suite('reel-registration-load', async check => {
     assert.deepEqual(await snapshot(page), beforeRules);
     await tap(page, '[data-test="day2-guide-close"]', touch);
     await noonMapNext(page, touch);
+    // DAY2の案内は MENU から外した（#4820・#4871）。MENU には出ない
     await tap(page, '[data-test="hud-menu"]', touch);
-    await tap(page, '[data-test="menu-tab-system"]', touch);
-    await tap(page, '[data-test="menu-day2-guide"]', touch);
-    await guide.waitFor();
-    assert.deepEqual(await guide.locator('p').allTextContents(), descriptions);
-    await tap(page, '[data-test="day2-guide-close"]', touch);
+    await page.locator('[data-test="menu-close"]').waitFor();
+    assert.equal(await page.locator('[data-test="menu-day2-guide"]').count(), 0);
+    await tap(page, '[data-test="menu-close"]', touch);
     assert(await page.locator('.map:not(.done)').isVisible());
   }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 

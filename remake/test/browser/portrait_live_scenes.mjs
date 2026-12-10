@@ -124,6 +124,9 @@ await suite("portrait_live_scenes", async check => {
       void (await import("./js/daily/menu.js")).openMenu({ tab: "items" });
     });
     const sheet = page.locator(".vt-sheet-pane");
+    const group = sheet.getByRole("button", { name: "シーシャ用品" });
+    await group.waitFor();
+    if (await group.getAttribute("aria-expanded") === "false") await group.tap();
     await sheet.getByRole("button", { name: /炭.*フラット/ }).tap();
     await sheet.getByRole("button", { name: /キューブ炭/ }).tap();
     await sheet.getByRole("button", { name: /炭.*キューブ/ }).waitFor();

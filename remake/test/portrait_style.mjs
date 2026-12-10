@@ -214,7 +214,7 @@ test('settings omit the loading comic preference and players always get comics (
  assert.equal(loading.comicLoadingRequired(),true,'an old saved preference is ignored for players');
 });
 test('settings keep their sections without the developer-facing controls',()=>{
- assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['音','文字と演出','セーブの引っ越し']); // よく触る順・引っ越しは最後（#4871）
+ assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['音','文字と演出']); // よく触る順。セーブの引っ越しは設定から外し、タイトルの DATA だけ（#4871）
  for(const id of RETIRED_CONTROLS) assert.equal(find(modalArgs.body,id),undefined,id);
  assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
 });

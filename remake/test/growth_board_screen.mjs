@@ -53,6 +53,7 @@ let routeLookups = 0;
 let musicStarts = 0, ownerChanged = () => {}, stateModule;
 const resolver = await import("../js/core/portrait-resolver.js");
 const modules = {
+  "../core/img-file.js": await import("../js/core/img-file.js"),
   "../core/portrait-resolver.js": resolver,
   "../core/util.js": { ...util, sleep: async () => {} },
   "../core/ui.js": { layers: { fx }, modal: async () => null, gainCard() {} },

@@ -24,10 +24,9 @@
   padding: 36px 52px 40px 39px;
   display: grid; grid-template-columns: 194px minmax(0, 1fr); grid-template-rows: minmax(58px, auto) minmax(0, 1fr);
   grid-template-areas: "side head" "side panel"; column-gap: 24px; row-gap: 12px;
-  /* 絵が読めない時も同じ色の紙と帯で開く（DUI12 と同じ考え方） */
-  background: url("../img/ui/paper/menu-bg.webp") 0 0 / 100% 100% no-repeat,
-    linear-gradient(90deg, transparent 38px, var(--dm-band) 38px 233px, transparent 233px), var(--dm-paper);
-  border-radius: 4px; box-shadow: 0 0 0 1px #ded3dc, 0 16px 54px #110a2254;
+  border-inline-start: 8px solid #9c8ba8;
+  background: repeating-linear-gradient(transparent 0 29px, #81738d18 29px 30px), #faf7ef;
+  border-radius: 3px; box-shadow: 0 6px 20px #29232e28;
   animation: dm-in .18s ease-out both;
 }
 @keyframes dm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -54,9 +53,15 @@
   display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #f00; color: #fff;
   font: 700 max(14px, var(--dm-min))/1 var(--font); font-style: normal; letter-spacing: 0; pointer-events: none;
 }
+/* タイトルへ戻る（#4871）: タブ・設定から離して左の帯のいちばん下へ。縦画面はシートの下（sheet-mirror の foot） */
+.dmenu .dm-leave { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.dmenu .dm-leave .dm-note { margin: 0; }
+.dmenu .dm-books { margin-top: 12px; }
+.dmenu .dm-chip .dm-in-use { margin-left: 6px; font-weight: 700; }
+.dmenu .dm-flavors-empty-head { margin-top: 10px; }
 .dmenu .dm-tab.on {
   color: #fff; border-color: var(--dm-lav);
-  background: url("../img/ui/paper/lavender.webp") center / 256px repeat, var(--dm-lav); box-shadow: inset 0 0 0 1px #c3a9d566;
+  background: var(--dm-lav);
 }
 .dmenu :is(.dm-tab, .dm-close, .dm-help, .dm-btn, .dm-row, .dm-person, .dm-chip.recipe, .dm-keepsake):focus-visible { outline: 3px solid var(--dm-amber); outline-offset: 2px; }
 
@@ -205,7 +210,19 @@
 .dmenu .b-sense { --bc: #3f79c0; }
 .dmenu .b-wisdom { --bc: #3e8a4a; }
 .dmenu .dm-board-row { grid-template-columns: 30px 52px minmax(0, 1fr) 72px; column-gap: 12px; padding: 8px 6px; }
-.dmenu .dm-board-head { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; font-size: max(16px, var(--dm-min)); font-weight: 900; color: #fff; background: var(--bc); }
+.dmenu .dm-board-art { width: 30px; height: 30px; object-fit: contain; }
+.dmenu .dm-board-choices {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; border: 0; background: transparent;
+}
+.dmenu .dm-board-choices .dm-board-row {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+  padding: 8px 12px; background: var(--dm-card); border: 1px solid var(--dm-line); border-radius: 5px;
+}
+.dmenu .dm-board-choices .dm-board-art { width: 76px; height: 52px; }
+.dmenu .dm-board-focus { font-size: max(13px, var(--dm-min)); color: var(--dm-muted); }
+.dmenu .dm-fire-help, .vt-sheet-pane .s-dm-fire-help { margin: 6px 0; color: var(--dm-muted, #645b68); }
+.dmenu .dm-board-choices .dm-board-bar { width: 80%; }
+
 .dmenu .dm-board-bar { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dmenu .dm-board-row .dm-gauge b.settled { background: color-mix(in srgb, var(--bc) 85%, #fff); }
 .dmenu .dm-board-bar small.dm-sub { font-size: max(18px, var(--dm-min)); font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; }
@@ -222,6 +239,11 @@
 }
 .dmenu .dm-person:hover { background: var(--dm-hover); }
 .dmenu .dm-person[aria-expanded="true"] { background: var(--dm-lav-soft); }
+.dmenu .dm-person::after, .vt-sheet-pane .s-dm-person::after {
+  content: ""; flex: none; width: .45em; height: .45em; border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .7;
+}
+.dmenu .dm-person[aria-expanded="true"]::after, .vt-sheet-pane .s-dm-person[aria-expanded="true"]::after { transform: rotate(225deg); }
 .dmenu .dm-face { flex: none; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; object-fit: cover; image-rendering: pixelated; background: #211c2b; border: 2px solid #e2d9c7; }
 .dmenu .dm-face.ph { display: grid; place-items: center; font-size: max(18px, var(--dm-min)); font-weight: 900; color: #fff; background: var(--dm-lav); }
 .dmenu .dm-name { flex: none; width: 132px; overflow-wrap: anywhere; }
@@ -297,12 +319,89 @@
 /* 「表示」の切替（ヒンジの小さな札）は MENU を閉じれば使える。開いている間は中身に重ねない */
 /* 縦持ち: 能力名と段位を1行目、丸を2行目、効き目の下に「次の段まで」を文字とゲージの1行で。1行 約130px → 約110px */
 
-.dm-loadout-slot { display: inline-flex; align-items: center; gap: .45em; margin: .2em; }
+.dmenu .dm-side { border-right: 1px solid var(--dm-line); overflow-y: auto; }
+.dmenu .dm-side .dm-tab { height: auto; min-height: max(48px, var(--dm-tap)); padding-block: 8px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+.dmenu .dm-side .dm-awards { border-top: 1px solid var(--dm-line); }
+.dmenu .dm-tab .dm-icon img { display: block; width: 1.25em; height: 1.25em; object-fit: contain; }
+.dmenu .dm-reading-key { margin-block: 10px; color: var(--dm-muted); }
+.dmenu .dm-reading-key summary { display: list-item; width: fit-content; cursor: pointer; }
+.dmenu .dm-reading-key p { margin: .5em 0; }
+.dmenu .dm-agenda-heading, .vt-sheet-pane .s-dm-agenda-heading {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700;
+}
+.dmenu .dm-agenda-art, .vt-sheet-pane .s-dm-agenda-art { width: 46px; height: 38px; object-fit: contain; }
+.dmenu .dm-agenda .dm-empty, .dmenu .dm-appointments { margin: 0; padding: 0; list-style: none; }
+.dmenu .dm-appointment, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-appointment {
+  display: grid; grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr); align-items: baseline;
+  gap: .8em; border-top: 1px solid var(--dm-line, #d4cbd6); padding-block: .7em;
+}
+.dmenu .dm-when, .vt-sheet-pane .s-dm-when { white-space: nowrap; font-weight: 600; color: var(--dm-muted, #645b68); }
+.dmenu .dm-appointment strong, .vt-sheet-pane .s-dm-appointment > :last-child { overflow-wrap: anywhere; }
+
+.dmenu .dm-item-group > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
+.dmenu .dm-item-group > .dm-card { margin-top: 8px; }
+.dmenu .dm-group-art { flex: none; width: 42px; height: 34px; object-fit: contain; }
+.dmenu .dm-item-group > summary::after { content: "＋"; margin-inline-start: auto; }
+.dmenu .dm-item-group[open] > summary::after { content: "−"; }
+
+/* 使用中の二つをひと組で見せ、全6タイプは開いた時に並べる。 */
+.dmenu .dm-equip-pair, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-pair {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; width: 100%;
+}
+.dmenu .dm-equip-slot, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot {
+  display: flex; flex-flow: column nowrap; align-items: center; justify-content: center;
+  min-width: 0; gap: 3px; text-align: center; overflow-wrap: anywhere;
+}
+.dmenu .dm-equip-slot, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot { padding: 5px 2px; }
+.dmenu .dm-equip-kind, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-kind { font-weight: 700; color: #615b66; }
+.dmenu .dm-equip-plus, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-plus { font-weight: 700; color: #615b66; }
+.dmenu .dm-equip-model, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-model { font-size: .87em; line-height: 1.35; }
+.dmenu .dm-equip-match, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-match {
+  margin: 2px 0; padding-block: 3px; text-align: center; font-weight: 700;
+}
+.dmenu .dm-equip-types > summary, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-types > .rs-btn {
+  display: flex; align-items: center; flex-direction: row; width: 100%; cursor: pointer; padding-block: 6px;
+}
+.dmenu .dm-equip-types > summary::after, .vt-shell[data-sheet="menu"] .s-dm-equip-types > .rs-btn::after {
+  content: "＋"; margin-inline-start: auto;
+}
+.dmenu .dm-equip-types[open] > summary::after,
+.vt-shell[data-sheet="menu"] .s-dm-equip-types > .rs-btn[aria-expanded="true"]::after { content: "−"; }
+.dmenu .dm-equip-family, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-family { display: grid; gap: 4px; margin-block: 6px; width: 100%; }
+.dmenu .dm-equip-catalog, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-catalog {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; width: 100%;
+}
+.dmenu .dm-equip-type, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-type {
+  display: grid; grid-template-columns: 36px 5.5em minmax(0, 1fr); align-items: center; gap: 6px;
+  padding-block: 3px; border-block-start: 1px solid #d4cbd6;
+}
+.dmenu .dm-equip-models, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-models {
+  display: grid; gap: 2px; overflow-wrap: anywhere;
+}
+.dmenu .dm-equip-slot .shop-product-art { width: 52px; height: 46px; }
+.dmenu .dm-equip-type .shop-product-art { width: 36px; height: 32px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot .rs-crop { height: 38px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-type .rs-crop { height: 26px; }
+.dmenu .dm-icon { filter: grayscale(1); }
+
+@media (max-width: 640px) and (orientation: landscape) {
+  .dmenu .dm-sheet { grid-template-columns: 282px minmax(0, 1fr); }
+  .dmenu .dm-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .dmenu .dm-tabs .dm-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 3px; }
+}
 
 .dm-loadout-picker { display: flex; flex-direction: column; gap: .5em; }
 .dm-loadout-picker .opt-grid { order: -1; display: grid; gap: .4em; }
 .dm-loadout-picker .opt { display: flex; align-items: center; flex-wrap: wrap; gap: .45em; padding: .6em; color: inherit; }
 .dm-loadout-picker .opt-note { display: none; }
+
+.dmenu .dm-equip-slot, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot {
+  min-height: 44px;
+  border-color: #d0c1e4;
+}
+.dmenu .dm-equip-coal, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-coal {
+  flex-flow: row wrap; justify-content: flex-start; gap: .55em; padding-inline: .65em;
+}
 
 /* ===== css/phone-density.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */

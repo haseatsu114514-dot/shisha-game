@@ -501,35 +501,35 @@ const SAVE_HELP = [
   "シークレットモードを閉じる前やサイトデータを削除する前にも、コードかファイルを控えてください。",
 ];
 
-/** 引き継ぎコードを発行するか、読み込むかを選ぶ。 */
+/**
+ * タイトルの DATA「引き継ぎ&バックアップ」（#4871 オーナー決定 2026-12-06: 設定画面から撤去し、タイトルからだけ使う）。
+ * 目的別に2つ: 機種変更などは引き継ぎコード、手元に控えるのはファイルの書き出し／読み込み。
+ * 各ボタンはこの小窓の上に重ねて開き、閉じるとここへ戻る。保存形式・コードの形式は従来どおり。
+ */
 export async function openSaveTransfer() {
-  const choice = await modal({ title: "引き継ぎコード", className: "xfer-modal",
-    body: el("div.xfer-help", [
-      el("p", { text: "Xの中からSafari・Chromeに移るときや、別のブラウザー・端末・ホーム画面版で遊ぶときに使います。" }),
-      el("p", { text: "元の画面でセーブしてからコードを発行し、閉じる前にコピーしてください。移動先で「コードを読み込む」を選んで貼り付けます。" }),
-    ]),
-    options: [
-      { label: "コードを発行", value: "issue", primary: true, test: "transfer-code-issue" },
-      { label: "コードを読み込む", value: "import", test: "transfer-code-import" },
-      { label: "閉じる", value: null, test: "transfer-code-close" },
-    ] });
-  if (choice === "issue") return openExport({ asCode: true });
-  if (choice === "import") return openImport({ asCode: true });
-}
-
-/** 設定画面に置くバックアップ／読み込み。遊んでいる画面は普段どおり。 */
-export function saveTransferRow() {
   const help = () => modal({ title: "セーブの保存と引っ越し", className: "xfer-modal",
     body: el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
     options: [{ label: "閉じる", value: true, primary: true }] });
-  return el("div.cfg-row.xfer-row", { dataset: { test: "save-transfer" } }, [
-    el("span", { text: "別の端末へ移す" }),
-    el("span.xfer-btns", [
-      el("button.btn.small.xfer-btn", { type: "button", text: "書き出し", dataset: { test: "save-export" }, onclick: () => { openExport(); } }),
-      el("button.btn.small.xfer-btn", { type: "button", text: "読み込み", dataset: { test: "save-import" }, onclick: () => { openImport(); } }),
-      el("button.btn.small.xfer-btn", { type: "button", text: "引き継ぎコード", dataset: { test: "save-transfer-code" }, onclick: openSaveTransfer }),
-      el("button.btn.small.xfer-btn.xfer-q", { type: "button", text: "？", "aria-label": "セーブの保存と引っ越しの説明", dataset: { test: "save-transfer-help" }, onclick: help }),
-    ]),
+  const button = (text, test, onclick, extra = "") => el(`button.btn.small.xfer-btn${extra}`, { type: "button", text, dataset: { test }, onclick });
+  const section = (title, lead, buttons, test) => el("div.xfer-section", { dataset: { test } }, [
+    el("h4.cfg-heading", { text: title }),
+    el("p", { text: lead }),
+    el("span.xfer-btns", buttons),
   ]);
+  await modal({ title: "引き継ぎ&バックアップ", className: "xfer-modal",
+    body: el("div.xfer-help.xfer-hub", { dataset: { test: "save-transfer" } }, [
+      section("引き継ぎコード（機種変更・データ削除に）",
+        "コードを控えておくと、機種変更やサイトデータの削除後も、保存したところから遊べます。最新の進行は、セーブしてから発行してください。", [
+          button("コードを発行", "transfer-code-issue", () => { openExport({ asCode: true }); }),
+          button("コードを読み込む", "transfer-code-import", () => { openImport({ asCode: true }); }),
+        ], "save-transfer-code"),
+      section("ファイルでバックアップ",
+        "セーブをファイルや文字列で書き出し、別の端末やホーム画面版で読み込めます。", [
+          button("書き出し", "save-export", () => { openExport(); }),
+          button("読み込み", "save-import", () => { openImport(); }),
+          el("button.btn.small.xfer-btn.xfer-q", { type: "button", text: "？", "aria-label": "セーブの保存と引っ越しの説明", dataset: { test: "save-transfer-help" }, onclick: help }),
+        ], "save-transfer-file"),
+    ]),
+    options: [{ label: "閉じる", value: null, primary: true, test: "transfer-code-close" }] });
 }
 

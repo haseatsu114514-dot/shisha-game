@@ -14,7 +14,6 @@ import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.js";
-import { drawPlanner } from "./planner.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
@@ -48,7 +47,7 @@ const tallMap = (url) => {
 const squareCovers = (pins, region) => pins.length > 0
   && pins.every(pin => squarePinPosition(region, pin.dataset.spot, pin.dataset.destinationType));
 const DESTINATION_LABELS = {
-  shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "心得の盤"],
+  shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "育成"],
   game: ["game", "ミニゲーム"], dj: ["record", "DJ"], sandboard: ["sandboard", "サンドボード"],
   home: ["home", "自宅"], travel: ["train", "移動"], flight: ["plane", "飛行機"], truck: ["truck", "配送便"],
   rest: ["bed", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],
@@ -179,6 +178,12 @@ function readPins(source, square = false) {
 
 const yen = (n) => `${Number(n).toLocaleString("ja-JP")}`;
 
+/** 大会の規則を受け取ったあと（C.STATION で登録して規則を読んだあと）か */
+function rulesReadable() {
+  const flags = state?.flags || {};
+  return !!(flags._ch1_rules_read || flags._c_station_registered || flags._ch2_rules_read || flags._ch3_rules_read || state?.reel?.installed);
+}
+
 export function createMapScene(frame) {
   const pan = el("div.vt-map-pan");
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
@@ -189,17 +194,14 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
+  // C.STATION の札の「大会の規則」（#4871 オーナー指示 2026-12-09）: 大会の規則は MENU から外したので、C.STATION を選んだ時にここで読み返す。
+  // 登録前は出さない（規則を受け取る前に読ませない）。行動・所持金・体力は使わない
+  const rulesButton = el("button.vt-rules-btn", { type: "button", text: "大会の規則", hidden: true, dataset: { test: "vt-cstation-rules" }, onclick: (event) => {
+    event.stopPropagation();
+    void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
+  } });
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
-  const planner = el("section.vt-planner", { hidden: true, role: "dialog", "aria-label": "スケジュール帳", dataset: { test: "vt-planner" } });
-  function closePlanner() {
-    planner.hidden = true;
-    renderSelection();
-    frame.root.querySelector('[data-id="planner"]')?.focus({ preventScroll: true });
-  }
-  planner.addEventListener("keydown", event => {
-    if (event.key === "Escape") { event.stopPropagation(); closePlanner(); }
-  });
   const tutorial = createMapTutorial(frame, { name, card });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
@@ -442,7 +444,9 @@ export function createMapScene(frame) {
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
       ...(price ? [price] : []),
+      rulesButton,
     );
+    rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
   }
 
   function renderPhoto() {
@@ -542,15 +546,10 @@ export function createMapScene(frame) {
 
   let hud = null;
   function renderChips() {
-    if (!planner.hidden) {
-      frame.setChips([{ id: "planner", icon: "book", label: "手帳", on: true, name: "スケジュール帳を閉じる" }]);
-      return;
-    }
     const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? menuChip(hud) : null,
-      { id: "planner", icon: "book", label: "手帳", name: "スケジュール帳を開く" },
       // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
       { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
       { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
@@ -565,10 +564,6 @@ export function createMapScene(frame) {
     const buttons = infoButtons();
     const single = goButton(buttons);
     renderActions(buttons.filter((button) => button !== single));
-    if (!planner.hidden) {
-      frame.setPad({ dirs: ["up", "down"], a: { text: "閉じる", label: "手帳を閉じる" } });
-      return;
-    }
     if (revealSpot) { frame.setPad(); return; }
     const choosing = actionsOpen() && !overview;
     const pin = current();
@@ -712,7 +707,7 @@ export function createMapScene(frame) {
       frame.picture.dataset.kind = "map";
       frame.picture.append(view);
       frame.telop.append(unlock, guide, actions, name, card);
-      frame.over.append(sheet, planner);
+      frame.over.append(sheet);
       frame.over.hidden = false;
       frame.setAccent(ACC);
       sheetSig = actionSig = "";
@@ -727,7 +722,6 @@ export function createMapScene(frame) {
       for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
       tutorial.hide();
       awardTutorial(frame).hide("map");
-      planner.hidden = true;
       sheet.hidden = true; listOpen = false;
       frame.telop.classList.remove("map-revealing");
       frame.root.classList.remove("vt-leaving");
@@ -735,11 +729,6 @@ export function createMapScene(frame) {
     sync,
     relayout() { camera(false); tutorial.relayout(); awardTutorial(frame).relayout(); },
     dir(dir) {
-      if (!planner.hidden) {
-        const days = planner.querySelector(".vt-planner-days");
-        if (dir === "up" || dir === "down") days.scrollBy(0, (dir === "up" ? -1 : 1) * days.clientHeight * 0.75);
-        return;
-      }
       if (revealSpot) return;
       if (listOpen) {
         const at = ordered.findIndex((pin) => pin.id === sel);
@@ -768,7 +757,6 @@ export function createMapScene(frame) {
       }
     },
     a() {
-      if (!planner.hidden) { closePlanner(); return; }
       if (revealSpot) return;
       if (listOpen) { listOpen = false; renderSelection(); return; }
       if (overview) { overview = false; cam = null; renderSelection(); camera(true); return; }
@@ -781,14 +769,7 @@ export function createMapScene(frame) {
       else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
       else if (id === "save") { listOpen = false; renderSelection(); void openMapSave(); }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
-      else if (id === "planner") {
-        if (!planner.hidden) { closePlanner(); return; }
-        listOpen = false;
-        drawPlanner(planner, state, liveMap()?.plannerContext?.() || {}, closePlanner);
-        planner.hidden = false;
-        renderSelection();
-        planner.querySelector("button").focus({ preventScroll: true });
-      }
+
     },
     tap() {},
   };

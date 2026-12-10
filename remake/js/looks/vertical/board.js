@@ -72,7 +72,7 @@ export function createBoardScene(frame) {
     <div class="vb-top">
       <div class="vb-head">
         <button class="vb-back" type="button" data-act="leave" aria-label="閉じる" data-test="vt-board-close">${CHEVRON}<span>地図</span></button>
-        <h2>心得の盤</h2>
+        <h2>育成</h2>
         <span class="vb-lv" data-slot="lv"></span>
         <span class="vb-wallet" data-slot="wallet" data-test="vt-board-wallet"></span></div>
       <div class="vb-tabs" role="tablist" data-slot="tabs"></div>
@@ -145,7 +145,7 @@ export function createBoardScene(frame) {
     refs.tabs.innerHTML = BOARD_KEYS.map((k) => {
       const count = statCount(k, v.unlocked), ready = peek.canLight ? boardNodes(k).filter((n) => statusOf(n) === "available").length : 0;
       return `<button type="button" class="vb-tab" role="tab" data-act="tab" data-board="${k}" aria-selected="${k === board}" style="--bc:${COLOR[k]}" data-test="vt-board-tab-${k}">
-        <i>${BOARD_HEAD[k]}</i><b>${BOARD_JA[k]}盤</b><span>${count}/${statTotal(k)}</span>${peek.target && NODE_BY_ID[peek.target]?.board === k ? `<em class="aim" aria-label="目標がある">◎</em>` : ready ? `<em aria-label="今灯せるマスがある"></em>` : ""}</button>`;
+        ${image(`img/ui/menu-notebook/${k}.webp`, "", "vb-tab-art")}<b>${BOARD_JA[k]}盤</b><span>${count}/${statTotal(k)}</span>${peek.target && NODE_BY_ID[peek.target]?.board === k ? `<em class="aim" aria-label="目標がある">◎</em>` : ready ? `<em aria-label="今灯せるマスがある"></em>` : ""}</button>`;
     }).join("");
   }
 
