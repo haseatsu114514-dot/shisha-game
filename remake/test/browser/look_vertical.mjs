@@ -2261,6 +2261,11 @@ await suite("look_vertical", async (check) => {
       && new URL(document.querySelector(".vtc-pack-vessel .art").style.backgroundImage.slice(5, -2), document.baseURI).pathname.endsWith("/img/ui/making/bowl_packed_airy.webp"));
     const info = await page.evaluate(() => ({ shell: document.querySelector('[data-test="vt-pack-info"] b').textContent, live: document.querySelector("#screen .pack-caption b").textContent }));
     assert.deepEqual(info, { shell: "ふんわり", live: "ふんわり" });
+    const draw = page.locator(".vtc > .draw-feel-gauge");
+    assert.equal(await draw.getAttribute("data-current"), "0");
+    assert.equal(await draw.getAttribute("data-forecast"), "-1");
+    assert.equal(await draw.locator(".draw-gauge-value").textContent(), "普通→軽い");
+    assert(await draw.locator(".draw-gauge-key").isVisible());
     // 「？」で本編の説明を開くと、同じスポットライトで見せる。画面の大きさが変わると抜く所と吹き出しを置き直す。「やってみる」で本編の説明を閉じる
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
@@ -3399,6 +3404,19 @@ await suite("look_vertical", async (check) => {
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
     assert.equal(choose.now, "pack");
     assert.equal(choose.coach, "配置を選んで、始めろ");
+    const draw = page.locator(".vtc > .draw-feel-gauge");
+    for (const [pattern, expected, label] of [
+      ["outer12", "1.5", "普通→重い"], ["outer12-middle16-inner8", "-1.5", "普通→軽い"],
+    ]) {
+      await page.locator(`.vtc-ht-card[data-live="hole-template-${pattern}"]`).tap();
+      await page.locator(`.vtc > .draw-feel-gauge[data-forecast="${expected}"]`).waitFor();
+      assert.equal(await draw.getAttribute("data-current"), "0");
+      assert.equal(await draw.locator(".draw-gauge-value").textContent(), label);
+      const markers = await draw.locator(".draw-gauge-track > i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left + node.offsetWidth / 2));
+      assert(Math.sign(markers[1] - markers[0]) === Math.sign(Number(expected)), `the forecast is on the correct side of current: ${markers}`);
+    }
+    await page.locator('.vtc-ht-card[data-live="hole-template-outer12-middle12"]').tap();
+    await page.locator('.vtc > .draw-feel-gauge[data-forecast="0"]').waitFor();
     // 配置の札が見える間の同じ説明は、アルミへのフォールバックではなく札そのものを照らす。
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
@@ -3496,6 +3514,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(result.next, "確認して次の工程へ");
     assert.equal(result.drawn, 24, "the holes stay on the foil during the result");
     assert.equal(result.count, "開けた穴 24/24", "the count shows every hole");
+    assert.equal(await draw.getAttribute("data-forecast"), "", "only the actual draw remains in the result");
     await assertCraftShell(page, "holes result");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);

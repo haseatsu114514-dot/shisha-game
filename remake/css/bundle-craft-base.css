@@ -1621,7 +1621,7 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
   box-sizing: border-box; width: var(--draw-gauge-width, 119px); padding: 5px 7px 6px; border: 1px solid #a5ceca70; border-radius: 6px;
   background: #191722ed; color: #f7f3ec; pointer-events: none; line-height: 1.15;
 }
-.draw-feel-gauge[hidden] { display: none; }
+.draw-feel-gauge[hidden], .draw-gauge-key { display: none; }
 .draw-gauge-label { white-space: nowrap; color: #c1d4d2; font-size: 12px; font-weight: 700; }
 .draw-gauge-value { white-space: nowrap; text-align: right; font-size: 12px; }
 .draw-gauge-track { position: relative; grid-column: 1 / -1; margin: 1px 4px; height: 6px; border-radius: 3px; background: linear-gradient(to right, #527277 32%, #24202a 32% 34%, #74737a 34% 66%, #24202a 66% 68%, #826377 68%); }
