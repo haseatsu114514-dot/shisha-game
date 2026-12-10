@@ -26,10 +26,10 @@ const spotDef = (id) => { try { return spotsModule?.spotById(id) || null; } catc
 const MAP_ASPECT = 16 / 9;
 const CROSS_AXIS_WEIGHT = 2.5;
 // 縦画面の地図は、章ごとに 1:1 で描き直した正方形の絵（#4888）を使い、全体表示で上下を空けない（MSV07）。
-// 本編（横画面の地図・会話の背景）は 16:9 の絵のまま。ピンは正方形の絵の百分率（map-places.js の SQUARE_PINS）で、昼と夜は同じ構図・同じ座標。
+// 橙須は共通背景から正方形。他の街はここで16:9から切り替える。ピンは正方形の絵の百分率（map-places.js の SQUARE_PINS）で、昼と夜は同じ構図・同じ座標。
 // その地域に正方形の座標が無い行き先が一つでもある時（第5章だけの行き先など）は、16:9 の絵と従来の座標のまま出す。
 const TALL_MAPS = [
-  [/bg_osu_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_osu_map_tall_$1.$2"],
+  [/bg_osu_map_(?:tall_)?(day|night)\.(webp|png)(?=$|[?#])/, "bg_osu_map_tall_$1.$2"],
   [/bg_widehanga_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_widehanga_map_tall_$1.$2"],
   [/bg_tokyo_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_tokyo_map_tall_$1.$2"],
   // ドバイは昼（bg_dubai_map）と、夜の行動枠の夕景（bg_dubai_map_dusk）
@@ -611,7 +611,8 @@ export function createMapScene(frame) {
     const bg = liveBackground();
     const url = bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "";
     const allPins = Array.from(map.querySelector(".map-pins")?.children || []);
-    const tall = squareCovers(allPins, region) ? tallMap(url) : "";
+    // 橙須はピンの準備中も正方形。未登録のピンだけ spotPosition の既定位置に任せる。
+    const tall = region === "home" || squareCovers(allPins, region) ? tallMap(url) : "";
     if ((tall ? TALL_BAND : null) !== band) {
       band = tall ? TALL_BAND : null;
       sourcePins = [];
