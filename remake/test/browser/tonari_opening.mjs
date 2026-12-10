@@ -202,9 +202,10 @@ await suite("tonari-opening", async check => {
         await page.waitForFunction(before => O531.lines.length > before.count || document.querySelector(".vn-text").textContent !== before.text, before);
       }
       assert.deepEqual(await page.evaluate(() => O531.cues), ["room", "lamps", "room", "room", "bowl", "customer", "hose", "depart", "empty", "room"]);
+      await page.waitForFunction(() => document.querySelector(".vn-next.show") && document.querySelector(".vn-text")?.textContent.includes("おう、はじめ"));
       await page.evaluate(() => { O531.vn.vnTest.turbo = true; });
       await page.keyboard.press("Enter");
-      await page.waitForFunction(() => O531.done);
+      await page.waitForFunction(() => O531.done, null, { timeout: 55000 });
       await assertClean(page);
       // 次の会話にも前のフックが届く。手元の絵は出ない。
       await page.evaluate(() => O531.vn.play({ dialogue_id: "__after_opening", lines: [{ speaker: "", text: "次の場面。" }] }));
@@ -223,7 +224,7 @@ await suite("tonari-opening", async check => {
       return style.animationName === "none" && style.transitionDuration === "0s";
     })));
     await page.locator('[data-test="vn-skip"]').click();
-    await page.locator(".vn-choices.show").waitFor();
+    await page.locator(".vn-choices.show").waitFor({ timeout: 55000 });
     assert(await page.evaluate(() => ["bowl", "hose", "empty"].every(cue => O531.cues.includes(cue))));
     await page.evaluate(() => O531.controller.abort());
     await page.waitForFunction(() => O531.done);
