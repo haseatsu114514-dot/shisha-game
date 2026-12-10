@@ -161,6 +161,12 @@
 #stage .result-actions:has([data-test=flavor-card-open]) { flex-wrap: wrap; }
 #stage .result-actions .rt-save:has([data-test=flavor-card-open]) { width: 100%; gap: 10px; }
 #stage .result-actions:has([data-test=flavor-card-open]) [data-test=result-next] { flex: 1 1 100%; }
+#stage .flavor-card-modal {
+  width: min(460px, calc(100% - 24px));
+  min-width: 0;
+  max-height: calc(100% - 24px);
+  padding: clamp(12px, 4vw, 24px);
+}
 dialog.review {
   width: min(500px, var(--game-width) * .94); max-height: 78dvh; padding: 18px; overflow: hidden; border: 1px solid #d3b878;
   border-radius: 7px; background: #152032; color: #f8efdf; font: 500 16px/1.55 var(--font);
