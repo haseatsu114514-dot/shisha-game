@@ -6,7 +6,7 @@ import { el } from "../../core/util.js";
 import { createSheetMirror } from "./sheet-mirror.js";
 import { awardTutorial } from "./award-tutorial.js";
 
-const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-status": "calendar", "tab-people": "chat", "tab-items": "list", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
+const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-status": "calendar", "tab-people": "heart", "tab-items": "list", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
 
 export function createSheetScene(frame) {
   const host = el("div.vt-sheet-host", { dataset: { paint: "hd", scene: "sheet", test: "vt-sheet-host" } });

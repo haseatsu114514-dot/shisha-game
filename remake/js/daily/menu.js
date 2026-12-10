@@ -38,7 +38,7 @@ export const MENU_AWARDS = Object.freeze({ id: "awards", icon: "🏆", label: "�
 
 export const MENU_TABS = Object.freeze([
   { id: "status", icon: "🗓︎", label: "今日" },
-  { id: "people", icon: "💬", label: "人間関係" },
+  { id: "people", icon: "♥", label: "人間関係" },
   { id: "items", icon: "🎒", label: "持ち物" },
 ]);
 // 設定はタブではなく、アワードの札の下に固定で置く札（#4871）。押すと設定を開き、閉じると MENU の元のタブへ戻る
