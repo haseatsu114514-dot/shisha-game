@@ -119,6 +119,8 @@ await suite("save-transfer", async check => {
     await openConfig(page);
     await page.locator('[data-test="save-transfer-code"]').click();
     await page.locator('[data-test="transfer-code-issue"]').click();
+    assert.equal(await page.locator('[data-test="export-file"]').count(), 0);
+    assert.equal(await page.locator('[data-test="export-copy"]').count(), 1);
     const code = await page.locator('[data-test="export-text"]').inputValue();
     assert.match(code, /^SUIEN-SAVE2:/);
     await page.locator('[data-test="export-close"]').click();
@@ -135,6 +137,8 @@ await suite("save-transfer", async check => {
       const preview = async () => {
         await recipient.locator('[data-test="title-save-transfer"]').click();
         await recipient.locator('[data-test="transfer-code-import"]').click();
+        assert.equal(await recipient.locator('[data-test="import-pick"]').count(), 0);
+        assert.equal(await recipient.locator('[data-test="import-file"]').count(), 0);
         await recipient.locator('[data-test="import-text"]').fill(code);
         await recipient.locator('[data-test="import-go"]').click();
         await recipient.locator('[data-test="import-confirm"]').waitFor();
