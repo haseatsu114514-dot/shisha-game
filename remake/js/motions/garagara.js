@@ -94,7 +94,7 @@ function timeWarp(marks) {
 
 // 玉が出る前の予告: 蓋の光が、賞が上がるたびに一段ずつ色を上げる（白 → 青 → 赤 → 金 → 銀紫）。何段まで上がるかで賞が分かる
 const STEPS = { C: [], B: ["B"], A: ["B", "A"], S: ["B", "A", "S"], LAST: ["B", "A", "S", "LAST"] };
-const STEP_MS = 300, STEP_TOP_MS = 620; // 一段の長さ。S賞・ラストワン賞の最後の一段は長く溜める
+const STEP_MS = 300, STEP_TOP_MS = 950; // 一段の長さ。S賞・ラストワン賞の最後の一段は長く溜める
 
 /** 係の人の手持ちの鐘の下絵（真鍮の鐘に木の柄）。箱 140×300、柄の上が手首 */
 function bellSketch() {
@@ -142,7 +142,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
   const rail = multi ? railPart(ranks.length, narrow ? { span: 540, center: 690 } : {}) : null; // narrow: 縦画面（見える x 340〜1040 の中に玉を並べる）
   const bell = artPart("bell", "kj-bell", bellSketch);
   // 抽選器の置き方: 1回引きは大きく、連続は手前の玉置きのぶん少し上へ小さく
-  const ZOOM = multi ? 0.9 : 1.04, ZX = AX, ZY = 600, DX = multi ? 60 : 30, DY = multi ? -42 : -6;
+  const ZOOM = multi ? 0.9 : narrow ? 0.94 : 1.04, ZX = AX, ZY = 600, DX = multi ? 60 : 30, DY = multi ? -42 : -6;
   const lay = ([x, y]) => [ZX + (x - ZX) * ZOOM + DX, ZY + (y - ZY) * ZOOM + DY];
   const toLocal = ([x, y]) => [(x - DX - ZX) / ZOOM + ZX, (y - DY - ZY) / ZOOM + ZY];
   const machine = el("div.kj-machine", { style: { transformOrigin: `${ZX}px ${ZY}px`, transform: `translate(${DX}px, ${DY}px) scale(${ZOOM})` } },
@@ -174,6 +174,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
   const onScreen = (local) => { const [x, y] = lay(local); return [camOx + (x - camOx) * camSc, camOy + (y - camOy) * camSc]; };
   /** カメラ: (ox, oy) を中心に sc 倍 */
   const aim = (sc, ox, oy) => {
+    if (narrow) sc = 1 + (sc - 1) * 0.55;
     camSc = sc; camOx = ox; camOy = oy;
     cam.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
     cam.style.transform = `scale(${sc.toFixed(4)})`;
@@ -183,6 +184,19 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
     flash.style.background = color;
     flash.animate([{ opacity: strength }, { opacity: 0 }], { duration: ms, easing: "cubic-bezier(.2,.7,.2,1)" });
   };
+  function confirmRank(award) {
+    const label = award === "LAST" ? "ラストワン賞" : `${award} 賞`;
+    const crest = el("div.kj-confirm", { dataset: { award, calm: String(calm) }, role: "status" }, [
+      el("i.kj-confirm-rays", { "aria-hidden": "true" }),
+      el("span.kj-confirm-rank", { text: label }), el("strong", { text: "確定" }),
+    ]);
+    node.querySelector(".kj-confirm")?.remove();
+    node.append(crest);
+    crest.addEventListener("animationend", event => {
+      if (event.animationName === "kj-confirm-hold") crest.remove();
+    });
+    SE.kujiConfirm(award);
+  }
   const poseBell = (x, y, ang) => { bell.style.transform = `translate(${(x - 70).toFixed(1)}px, ${y.toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`; };
   const RAIL_SC = 17 / BALL_R; // 玉置きに並んだ玉の大きさ
 
@@ -398,6 +412,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
           fx.ring(hx, hy, { color: c[1], r1: 70 + 34 * i, width: 3 + 1.5 * i, life: 0.4 });
           fx.burst(hx, hy, { n: 8 + 6 * i, colors: c, speed: [90, 260 + 90 * i], spread: Math.PI, gravity: 160, life: [0.3, 0.7], size: [8, 18] });
           fx.stars(hx, hy, { n: 2 + 2 * i, colors: [c[1], c[0]], rx: 40 + 22 * i, ry: 36 + 18 * i, size: [10, 20 + 6 * i], delay: 0.15 });
+          if (i === steps.length - 1 && (top || rank === "A")) confirmRank(rank);
           if (finale) { SE.heartbeat(); auraTint = c[0]; auraFlare = all; flashNow(c[1], 0.3, 260); }
         }));
         if (holding) {
@@ -603,11 +618,12 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
             const [hx, hy] = onScreen(EXIT);
             fx.burst(hx, hy, { n: hot ? 20 : ball.rank === "A" ? 12 : 5, colors: light, speed: [80, 280], angle: 0.5, spread: 1.2, gravity: 320, life: [0.25, 0.6], size: [8, 16] });
             if (hot) {
+              confirmRank(ball.rank);
               SE.kujiImpact(); SE.kujiShimmer(9); flashNow(light[1], 0.55, 320); kick(6, all); pulseAt = all; pulseColor = light[0];
               auraTint = light[0]; auraFlare = all;
               fx.ring(hx, hy, { color: light[1], r1: 150, width: 5, life: 0.5 });
               fx.burst(hx, hy, { n: 24, colors: light, kind: "streak", speed: [240, 560], spread: Math.PI, gravity: 200, life: [0.25, 0.5], size: [1.6, 3] });
-            } else if (ball.rank === "A") { auraFlare = all - 260; fx.ring(hx, hy, { color: light[1], r1: 80, width: 3, life: 0.35, alpha: 0.7 }); }
+            } else if (ball.rank === "A") { if (!best || best === "A") confirmRank("A"); auraFlare = all - 260; fx.ring(hx, hy, { color: light[1], r1: 80, width: 3, life: 0.35, alpha: 0.7 }); }
           });
           // 当たりの玉は、飛んでいるあいだきらめきを残す
           if (hot && tau < B.land) once(`trail${i}-${Math.floor(tau / 45)}`, 0, 1, () => {

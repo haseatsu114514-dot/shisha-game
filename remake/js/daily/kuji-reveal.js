@@ -32,7 +32,7 @@ const bestRank = (results) => ORDER.find((r) => results.some((p) => p.rank === r
  * 横の本編は今までどおり #modal。
  */
 const PORTRAIT_VIEW = { x: 340, w: 700 };
-const PORTRAIT_AXIS_AT = 0.45; // 抽選器の胴の軸を、画面の上から 45% の所に（上に黒板、下にカウンターと玉置き）
+const PORTRAIT_AXIS_AT = 0.47; // 抽選器の胴の軸を、画面の上から 47% の所に（上に黒板、下にカウンターと玉置き）
 const AXIS_Y = 292; // 抽選器の胴の軸（motions/garagara-stage.js の AY。演出の部品は引く時に読むので、ここに写す）
 function openOverlay(ov) {
   if (!portraitMotion()) {
@@ -51,10 +51,11 @@ function machineHost(ov) {
   const top = H * PORTRAIT_AXIS_AT - AXIS_Y * k; // 箱の上端（画面の座標）
   // 黒板（絵の高さ 340）は、抽選器の胴の上の空き（画面の上 30px から胴の上 20px 手前まで）に収まる大きさで、上の真ん中に
   const drumTop = top + (AXIS_Y - 150) * k, room = drumTop - 20 - 30;
-  const signScale = Math.max(0.5, Math.min(1.3, room / (340 * k)));
+  const signScale = Math.max(0.5, Math.min(1.02, room / (340 * k)));
   const signTop = (drumTop - 20 - 340 * signScale * k - top) / k;
   const box = el("div.vt-kj-stage", { "aria-hidden": "true", style: {
     transform: `translate(${(-PORTRAIT_VIEW.x * k).toFixed(1)}px, ${top.toFixed(1)}px) scale(${k.toFixed(4)})`,
+    "--vt-confirm-top": `${((H * 0.20 - top) / k).toFixed(1)}px`,
     "--vt-sign-top": `${signTop.toFixed(0)}px`, "--vt-sign-scale": signScale.toFixed(3),
     // SKIP は画面の右下（親指の届く所）に。箱の座標へ直して渡す
     "--vt-skip-top": `${((H - 150 - top) / k).toFixed(0)}px`,
