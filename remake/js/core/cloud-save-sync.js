@@ -32,23 +32,41 @@ export function createCloudSaveSync({ remote, readLocal, storage, projectId }) {
     remember(uid, next, snapshot.digest);
   }
 
+  async function inspect(uid) {
+    const stored = await remote.read(uid);
+    const local = await readLocal();
+    if (local && stored?.digest === local.digest) remember(uid, stored.revision, local.digest);
+    return { local, stored };
+  }
+
+  async function autoUpload(uid) {
+    const base = readBase(uid);
+    if (!base) return;
+    const local = await readLocal();
+    if (local && local.digest !== base.localDigest) await upload(uid, local, base.revision);
+  }
+
   return {
-    async inspect(uid) {
-      const stored = await remote.read(uid);
-      const local = await readLocal();
-      if (local && stored?.digest === local.digest) remember(uid, stored.revision, local.digest);
-      return { local, stored };
-    },
+    inspect,
     async upload(uid, local, stored) {
       const current = await readLocal();
       if (current?.digest !== local.digest) throw new Error(CLOUD_SAVE_CONFLICT);
       await upload(uid, current, stored?.revision ?? 0);
     },
-    async autoUpload(uid) {
-      const base = readBase(uid);
-      if (!base) return;
-      const local = await readLocal();
-      if (local && local.digest !== base.localDigest) await upload(uid, local, base.revision);
+    autoUpload,
+    async autoUploadGuest(uid) {
+      if (readBase(uid)) {
+        await autoUpload(uid);
+        return false;
+      }
+      const { local, stored } = await inspect(uid);
+      if (!local) return false;
+      if (stored) {
+        if (stored.digest !== local.digest) throw new Error(CLOUD_SAVE_CONFLICT);
+        return false;
+      }
+      await upload(uid, local, 0);
+      return true;
     },
     restored(uid, stored) { remember(uid, stored.revision, stored.digest); },
     disconnect(uid) { storage.removeItem(keyFor(uid)); },

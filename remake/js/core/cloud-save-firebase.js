@@ -16,7 +16,22 @@ export async function connectCloudSave(config) {
     async signIn() {
       const provider = new authSdk.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
-      await authSdk.signInWithPopup(auth, provider);
+      const guest = auth.currentUser;
+      if (!guest?.isAnonymous) {
+        await authSdk.signInWithPopup(auth, provider);
+        return;
+      }
+      try {
+        await authSdk.linkWithPopup(guest, provider);
+      } catch (error) {
+        if (error.code !== "auth/credential-already-in-use") throw error;
+        const credential = authSdk.GoogleAuthProvider.credentialFromError(error);
+        if (!credential) throw error;
+        await authSdk.signInWithCredential(auth, credential);
+      }
+    },
+    async signInAsGuest() {
+      if (!auth.currentUser) await authSdk.signInAnonymously(auth);
     },
     signOut: () => authSdk.signOut(auth),
     onUser: listener => authSdk.onAuthStateChanged(auth, listener),

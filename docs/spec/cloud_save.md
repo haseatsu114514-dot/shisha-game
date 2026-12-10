@@ -1,12 +1,12 @@
 # クラウド保存（#5064）
 
-GitHub Pages のゲームから Firebase Authentication と Cloud Firestore を利用する。認証は Google、保存先はユーザーの UID ごとの `gameSaves/{uid}` 1件。プレイヤーが最初の送信または復元を済ませると、その端末のセーブ更新を順次送信する。通信が戻れば次の同期で再試行する。
+GitHub Pages のゲームから Firebase Authentication と Cloud Firestore を利用する。保存先はユーザーの UID ごとの `gameSaves/{uid}` 1件。`guestBackup: true` の構成では、最初に端末にセーブした後、Firebase 匿名認証でゲストを作り、順次バックアップする。Google連携は任意。通信が戻れば次の同期で再試行する。
 
 ## プレイヤーの操作
 
-1. 端末にセーブできたあと、クラウド保存を一度だけ通知で案内する。そのまま遊び続けられる。
-2. バックアップしたい場合は、タイトル右上の「クラウド保存」で「Googleでバックアップ」を選ぶ。別の進行がクラウドにある場合は、端末とクラウドの進行を確認してから操作を選ぶ。以後は定期的（約1分ごと）に送信し、マップの手動セーブでも同期を試みる。すぐ別端末に移る場合は、タイトルでクラウド側の日付を確かめる。
-3. 別の端末では同じアカウントでログインし、「クラウドから読み込む」を選ぶ。
+1. 端末に最初にセーブできたあと、ゲストのクラウド保存を裏で試みる。ログイン操作は不要。端末を替える前の引き継ぎも一度だけ通知で案内する。
+2. X内から Safari・Chrome へ移るとき、ブラウザー・端末を替えるとき、ホーム画面版で遊ぶときは、移動前に「引き継ぎ＆バックアップ」から引き継ぎコードを発行してコピーする。移動先の同じ画面でコードを貼り付けて読み込む。発行時点のセーブを持ち運ぶ。
+3. Google連携する場合は、タイトル右上の「クラウド保存」を使う。すでに別の進行があるときは、残す進行を確認する。同じ Google アカウントを使えば、別のブラウザーでも「クラウドから読み込む」で復元できる。ゲストのまま元のブラウザー情報を消すと、コードやファイルの控えがなければゲストのセーブは探せない。
 
 端末でも従来どおり保存する。アカウントが切り替わった場合や端末とサーバーの進行が分かれた場合は、プレイヤーが残す進行を選ぶ。サーバー側の版番号は Firestore のトランザクションで確認し、後から送った端末が別の端末のセーブを自動で上書きするのを防ぐ。復元は従来の引き継ぎと同じ検証・取り込み処理を通る。
 
@@ -15,10 +15,10 @@ GitHub Pages のゲームから Firebase Authentication と Cloud Firestore を�
 ## Firebase の初回設定
 
 1. [Firebase コンソール](https://console.firebase.google.com/) でゲーム用プロジェクトを作成し、Spark（無料）プランを使う。Web アプリを追加して公開用の `firebaseConfig` を控える。Hosting の設定は不要。
-2. Authentication のログイン方法で Google を有効にする。Authentication の設定から、承認済みドメインに `haseatsu114514-dot.github.io` を加える。ローカルで実サービスを試す場合は `localhost` も加える。
+2. Authentication のログイン方法で Google を有効にする。ゲストの自動バックアップを公開するときは、匿名も有効にする。Authentication の設定から、承認済みドメインに `haseatsu114514-dot.github.io` を加える。ローカルで実サービスを試す場合は `localhost` も加える。
 3. Firestore Database の既定データベースを本番環境モードで作成する。保存場所はプレイヤーに近いリージョンを選ぶ。デフォルトを東京にする場合は `asia-northeast1`。
 4. Firestore の「ルール」から [firestore.rules](../../remake/tools/firebase/firestore.rules) の内容を公開する。Firebase CLI を使う場合は `remake/tools/firebase/` で `firebase deploy --only firestore:rules --project プロジェクトID` を実行する。
-5. [cloud-save-config.json](../../remake/cloud-save-config.json) の `{}` を Web アプリの公開設定 JSON に差し替え、通常の Pages デプロイで反映する。必須項目は `apiKey`、`authDomain`、`projectId`、`appId`。サービスアカウントの鍵や管理トークンは使わない。
+5. [cloud-save-config.json](../../remake/cloud-save-config.json) の `{}` を Web アプリの公開設定 JSON に差し替え、通常の Pages デプロイで反映する。必須項目は `apiKey`、`authDomain`、`projectId`、`appId`。匿名認証の保存・復元を確認した環境では `guestBackup: true` を追加してゲストの自動バックアップを開始できる。サービスアカウントの鍵や管理トークンは使わない。
 6. 公開版で、保存があるブラウザーから送信し、新しいブラウザープロファイルで同じアカウントから復元する。別の Google アカウントに切り替えると、保存なしと表示されることも確認する。管理者は Firebase コンソールの Firestore で保存件数と更新時刻を確認できる。
 
 設定が空の間はクラウド保存のボタンは表示されない。認証やデータベースの利用上限は Firebase コンソールで確認する。無料枠の詳細は [Firebase の料金ページ](https://firebase.google.com/pricing) を参照。
