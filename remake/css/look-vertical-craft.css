@@ -725,73 +725,47 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 @keyframes vtc-runaway-alert-out { to { opacity:0; translate:0 -10px; } }
 
 /* 吸い出しと同じ位置の人物・温度計。下の道具は選んだ一台の交換数と予測を写す。 */
-.vtc-care-pic { position: absolute; inset: 0; }
-.vtc-care-art { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.vtc-care-subject { position: absolute; top: 7%; left: 44%; height: 80%; transform: translateX(-50%); }
-.vtc-care-subject > img { display: block; width: auto; height: 100%; max-width: none; }
-.vtc-care-pic[data-look="hands"] .vtc-care-subject { inset: 0; height: auto; transform: none; }
-.vtc-care-pic[data-look="hands"] .vtc-care-subject > img { width: 100%; object-fit: cover; object-position: 50% 60%; }
-.vtc-care-pic[data-look="basket"] .vtc-care-art { background: radial-gradient(ellipse at 42% 52%, #c771344f, transparent 58%); }
-.vtc-care-pic[data-look="basket"] .vtc-care-subject { top: 12%; left: 43%; height: 62%; filter: drop-shadow(0 8px 9px #09050aba); }
-.vtc-care-reserve { position: absolute; inset: 45% 24% 17%; display: grid; grid-template-columns: 1fr 1fr; align-content: center; }
-.vtc-care-reserve img { width: 100%; margin: -12% 0; filter: drop-shadow(0 2px 4px #ff6e3855); }
-.vtc-care-reserve .dim { filter: grayscale(1) brightness(.5); }
-.vtc-care-reserve img:last-child:nth-child(odd) { grid-column: span 2; justify-self: center; width: 52%; }
-.vtc-care-dialogue {
-  position: absolute; left: 4%; right: 18%; bottom: 9%; padding: .65em .9em;
-  border-left: 3px solid var(--acc); background: linear-gradient(95deg,#17101eef 65%,#17101ed9);
-  color: #f2e5d6; font: 500 clamp(13px, 1.55 * var(--u), 17px)/1.45 var(--mincho);
-}
-.vtc-care-dialogue p { margin: 0; }
-.vtc-care-dialogue p + p { color: #ffdc9f; font-weight: 700; margin-top: .25em; }
-.vtc-care-controls {
-  display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); align-content: center;
-  gap: clamp(4px,.8 * var(--u),10px); padding: 0 var(--edge); overflow-y: auto;
-}
-.vtc-care-controls button {
-  min-width: 0; min-height: 44px; border: 1px solid #9a7f685e; border-radius: 5px;
-  background: linear-gradient(155deg,#433343,#221b29 75%); color: #fff1dd; font: 650 max(12px,1.45 * var(--u))/1.25 var(--mincho);
-}
-.vtc-care-controls button:focus-visible { outline: 2px solid #ffe0a3; outline-offset: -3px; }
-.vtc-care-controls button:disabled { opacity: .55; }
-.vtc-care-firing { grid-column: 1/-1; display: flex; align-items: center; justify-content: center; }
-.vtc-care-firing:empty { display: none; }
-.vtc-care-firing img { width: min(18%,64px); animation: vtc-fire-up .65s ease-out both; }
-@keyframes vtc-fire-up { from { filter: grayscale(1) brightness(.35); } to { filter: drop-shadow(0 0 5px #f9874e); } }
-@media (prefers-reduced-motion: reduce) { .vtc-care-firing img { animation: none; } }
-body.reduce-shake .vtc-care-firing img { animation: none; }
-.vtc-care-swap-buttons { grid-column: 1/-1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 4px; }
-.vtc-care-swap-buttons button {
-  display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center;
-  gap: 4px; padding: 5px 3px 8px; border-top-color: #bc9675; overflow-wrap: anywhere;
-}
-.vtc-care-embers { display: flex; align-items: center; justify-content: center; width: 100%; height: clamp(20px,3.8 * var(--u),38px); }
-.vtc-care-embers img { width: min(32%,26px); max-height: 100%; object-fit: contain; }
-.vtc-care-embers img + img { margin-left: -8%; }
-.vtc-care-embers:empty::before { content: ""; width: 1em; height: 2px; background: #c6b8bd; }
-.vtc-care-controls[data-optional="true"] button { grid-column: span 3; display: grid; justify-items: center; gap: .2em; padding: .55em; }
-.vtc-care-tool { width: clamp(32px,5 * var(--u),52px); color: var(--acc); }
-.vtc-care-tool svg { display: block; width: 100%; fill: currentColor; }
-/* 手元案は炭の数を二段に、炭かご案は丸い席に並べる。 */
-.vtc-care-controls[data-look="hands"] .vtc-care-swap-buttons { grid-auto-flow: row; grid-template-columns: repeat(3,minmax(0,1fr)); }
-.vtc-care-controls[data-look="hands"] .vtc-care-swap-buttons button { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-.vtc-care-controls[data-look="basket"] .vtc-care-swap-buttons button { background: radial-gradient(ellipse at top,#57402f,#231a20 75%); border-radius: 44% 44% 7px 7px / 22% 22% 7px 7px; }
-.vtc-care-controls[data-look="basket"] .vtc-care-embers img { width: min(38%,32px); }
-
-.vtc-care-swap-buttons button[aria-pressed="true"] {
-  outline: 2px solid #ffda8b; outline-offset: -2px; box-shadow: inset 0 0 14px #df9d4445;
-}
-.vtc-care-controls button[data-key="care-confirm"] {
-  grid-column: 1/-1; justify-self: center; min-width: 48%; border-color: #c6a168; color: #ffe5b0;
-}
-.vtc-th-projected {
-  position: absolute; z-index: 8; inset-inline: 0; border-top: 2px dashed #ffe7a6;
-  filter: drop-shadow(0 1px 2px #1c0e0b); pointer-events: none;
-}
-.vtc-th-projected small {
-  position: absolute; right: calc(100% + 3px); bottom: 1px; border-radius: 3px;
-  padding: 2px 4px; background: #30232d; color: #ffe6ab; white-space: nowrap; font-size: max(11px,1.25 * var(--u));
-}
+.vtc[data-step="care"] { --cp: clamp(156px,22cqh,205px); --cp-mix: var(--cp); }
+.vtc[data-step="care"] .vtc-pic { mask-image: none; -webkit-mask-image: none; }
+.vtc[data-step="care"] .vtc-veil { display: none; }
+.vtc-care-pic, .vtc-care-art { position: absolute; inset: 0; }
+.vtc-care-art { pointer-events: none; overflow: hidden; background: radial-gradient(ellipse at 42% 56%,#dd84482c,transparent 66%); }
+.vtc-care-worker { position: absolute; height: 82%; left: 8%; top: 2%; filter: drop-shadow(4px 5px 10px #0e071a77); }
+.vtc-care-subject { position: absolute; width: 75%; left: 6%; bottom: 26%; filter: drop-shadow(2px 12px 9px #0a0618a8); }
+.vtc-care-subject > img { display: block; width: 100%; }
+.vtc-care-pic[data-look="counter"] .vtc-care-subject { width: 46%; left: 37%; bottom: 23%; }
+.vtc-care-pic[data-look="stove"] .vtc-care-subject { width: 112%; left: -16%; bottom: 23%; mask-image: linear-gradient(0deg,transparent,#000 13% 84%,transparent); }
+.vtc-care-pic[data-look="stove"] .vtc-care-coals { inset: 16% 19% 22%; }
+.vtc-care-pic[data-look="basket"] .vtc-care-subject { width: min(86%,48cqh); left: 1%; bottom: 25%; }
+.vtc-care-coals { position: absolute; left: 9%; right: 22%; top: 10%; bottom: 29%; }
+.vtc-care-pic[data-look="basket"] .vtc-care-coals { inset: 45% 22% 19%; }
+.vtc-care-coals img { position: absolute; width: 39%; filter: drop-shadow(0 3px 2px #321409e0) drop-shadow(0 0 3px #ed6f2e95); }
+.vtc-care-coals img:nth-child(1) { top: 0; left: 11%; transform: rotate(-9deg); }
+.vtc-care-coals img:nth-child(2) { top: 4%; right: 11%; transform: rotate(9deg); }
+.vtc-care-coals img:nth-child(3) { bottom: 0; left: 3%; transform: rotate(5deg); }
+.vtc-care-coals img:nth-child(4) { bottom: -2%; right: 4%; transform: rotate(-8deg); }
+.vtc-care-coals[data-count="1"] img:first-child { left: 30%; top: 20%; }
+.vtc-care-dialogue { position: absolute; inset: auto 19% 5% 0; padding: 9px 14px 13px 6%; background: linear-gradient(90deg,#130f1bf5 18%,#17121ee0 80%,transparent); }
+.vtc-care-dialogue p { margin: 0; color: #f9eeeb; font: 500 clamp(15px,1.65 * var(--u),19px)/1.5 var(--font); text-shadow: 0 1px 2px #120c16; }
+.vtc-care-dialogue p + p { margin-top: 5px; color: #ffdd9b; font: 700 clamp(19px,2.3 * var(--u),27px)/1.3 var(--mincho); }
+.vtc-care-controls { display: grid; align-content: center; gap: clamp(10px,1.4cqh,16px); padding: 5px 5% max(7px,var(--safe-b)); }
+.vtc-care-rail { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(5,1fr); align-items: center; justify-items: center; padding: 7px 0; }
+.vtc-care-rail::before { content: ""; position: absolute; z-index: -1; left: 7%; right: 7%; height: 2px; background: linear-gradient(90deg,#94775f,#f6d296,#94775f); }
+.vtc-care-rail button { width: clamp(48px,6.4 * var(--u),70px); aspect-ratio: 1; display: flex; align-items: baseline; justify-content: center; align-content: center; flex-wrap: wrap; gap: 2px; padding: 0;
+  color: #ecdfcd; border-radius: 50%; border: 1px solid #8c7765; background: #211b26; cursor: pointer; }
+.vtc-care-rail b { font: 600 clamp(24px,3.2 * var(--u),37px)/1 Georgia,serif; }
+.vtc-care-rail small { font-size: 12px; }
+.vtc-care-rail button[aria-pressed="true"] { outline: 2px solid #ffe1a6; outline-offset: 2px; border-color: #edc688; background: #68472f; color: #fff2d3; box-shadow: 0 0 15px #e5943d55; }
+.vtc-care-controls button:focus-visible { outline: 3px solid #f8efdc; outline-offset: -4px; }
+.vtc-care-controls > button { display: flex; justify-content: center; align-items: center; gap: .5em; min-height: 48px; border-radius: 7px; border: 1px solid #d9b278;
+  background: linear-gradient(110deg,#f4ddb1,#e4ba81); color: #2b1c22; font: 700 clamp(17px,2 * var(--u),22px)/1.4 var(--mincho); cursor: pointer; }
+.vtc-care-controls[data-optional="true"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.vtc-care-controls[data-optional="true"] > button { flex-direction: column; min-height: 80px; gap: 5px; }
+.vtc-care-controls [data-key="care-return"] { background: #28202e; color: #f6e5d0; }
+.vtc-care-tool { width: 32px; height: 32px; }
+.vtc-care-tool svg { width: 100%; height: 100%; fill: currentColor; }
+.vtc-th-projected { position: absolute; z-index: 8; inset-inline: 0; border-top: 2px dashed #ffe7a6; filter: drop-shadow(0 1px 2px #1c0e0b); pointer-events: none; }
+.vtc-th-projected small { position: absolute; right: calc(100% + 3px); bottom: 1px; border-radius: 3px; padding: 2px 4px; background: #30232d; color: #ffe6ab; white-space: nowrap; font-size: max(12px,1.4 * var(--u)); }
 
 /* 吸い出し。試作と同じ半円・マウスピース・葉・提供の灯り。 */
 .vtc-pull-controls { --pill:calc(4.6 * var(--u)); --puff:min(calc(14 * var(--u)),calc(var(--cp) * .45)); --pull-button-size:calc(var(--puff) - 2.5 * var(--u)); color:white; text-align:center; }
@@ -1005,3 +979,15 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 }
 .vtc-dodge-outcome::after { inset: 1%; border-style: dashed; opacity: .4; box-shadow: none; }
 .vtc-dodge-outcome[hidden] { display: none; }
+
+/* 調整結果は仕上がりを見出しにし、炭と吸い出しの記録をその下で読む。 */
+.vtc-result[data-step^="care"] { padding: 0 4% max(12px,var(--safe-b)); }
+.vtc-result[data-step^="care"] .vtc-result-card {
+  max-height: 68cqh; grid-template-rows: auto minmax(0,1fr) auto; gap: 12px; padding: 18px;
+  background: linear-gradient(145deg,#342831,#1a1520 75%); border-top: 2px solid #eac386;
+}
+.vtc-result[data-step^="care"] .vtc-result-title { font-size: 19px; color: #ead4b0; }
+.vtc-result[data-step^="care"] .vtc-result-lines { overflow-y: auto; align-content: start; gap: 9px; font: 500 clamp(16px,1.85 * var(--u),20px)/1.55 var(--font); }
+.vtc-result[data-step^="care"] .vtc-result-lines p:first-child { font: 700 clamp(30px,4 * var(--u),44px)/1.25 var(--mincho); color: #ffdf9d; }
+.vtc-result[data-step^="care"] .vtc-result-lines p:nth-child(2) { border-bottom: 1px solid #bfa58466; padding-bottom: 10px; }
+.vtc-result[data-step^="care"] .vtc-result-next { min-height: 46px; font-size: 18px; }

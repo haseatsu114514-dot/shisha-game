@@ -366,6 +366,9 @@ for(const choice of ['new','classic']) {
  });
 }
 const workerSource=await read('js/craft/worker.js');
+test('retired front-view heat scene stays out of the runtime asset manifest', () => {
+ assert(!JSON.stringify(manifest).includes('hajime_heat_scene'));
+});
 const workerScenesSource=await read('js/craft/worker-scenes.js');
 for(const choice of ['new','classic']) {
  state.config.portraitStyle=choice;
@@ -379,7 +382,7 @@ for(const choice of ['new','classic']) {
   nodes.push(n);return n;
  };
  const ctx=vm.createContext({el:layoutEl,setTimeout,clearTimeout,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
-  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',standHeight:()=>20,standArt:()=>layoutEl('img.art'),artImg:()=>layoutEl('img.art'),
+  bgUrl:()=>null,imgFileUrl:path=>path,makingUrl:()=>null,timeOfDay:()=> 'day',standHeight:()=>20,standArt:()=>layoutEl('img.art'),artImg:()=>layoutEl('img.art'),
   buildWorkerHoles:()=>({root:layoutEl('div.holes'),show(){},reset(){},prepare:async()=>{}}),
   imageReady:async url=>{loaded.push(url);return true;},sceneArtUrls:()=>[]});
  vm.runInContext(executable(workerScenesSource),ctx);

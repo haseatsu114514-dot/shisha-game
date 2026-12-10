@@ -41,7 +41,7 @@ async function closeLesson(page) {
 async function exchange(page, count) {
   const gauge = page.locator(t("pull-temperature"));
   const current = await gauge.getAttribute("aria-valuenow");
-  const choices = page.locator(".vtc-care-swap-buttons button");
+  const choices = page.locator(".vtc-care-rail button");
   assert.equal(await choices.count(), 5);
   await choices.nth(4).tap();
   await page.locator(t(`vt-care-coal-${count}`)).tap();

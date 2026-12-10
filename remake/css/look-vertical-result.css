@@ -110,7 +110,7 @@
 }
 #stage .rt-row .rt-rank {
   width: auto; height: auto; background: none; border: 0; box-shadow: none; color: #cfbd9f;
-  line-height: 1; font: italic 700 15px Georgia,serif; white-space: nowrap; text-shadow: none;
+  line-height: 1; font: italic 700 19px Georgia,serif; white-space: nowrap; text-shadow: none;
 }
 #stage .rt-row[data-rank="1"] .rt-rank {
   width: 40px; height: 40px; margin-inline: -5px; padding-top: 6px; display: grid; place-items: center;
@@ -118,9 +118,9 @@
   background: url('../img/ui/tournament-show/champion-seal.webp') center / contain no-repeat;
 }
 #stage .rt-row .rt-face { border-radius: 50%; box-shadow: 0 0 0 1px #8f836a88; height: 40px; width: 40px; }
-#stage .rt-name { font: 700 18px/1.35 'Suien Name',serif; color: #f7eddf; white-space: nowrap; }
+#stage .rt-name { font: 700 22px/1.35 'Suien Name',serif; color: #f7eddf; white-space: nowrap; }
 #stage .rt-pt {
-  font: italic 700 23px Georgia,serif; color: #ffe4ac; background: none; filter: none;
+  font: italic 700 28px Georgia,serif; color: #ffe4ac; background: none; filter: none;
   letter-spacing: .01em; -webkit-text-fill-color: currentColor;
 }
 #stage .rt-row .rt-votes { display: none; }
@@ -196,7 +196,7 @@ dialog.review button {
   opacity: 1;
 }
 #stage .rt-ranking-head h2 { display: none; }
-#stage .judge-legend { font: 600 12px/1.5 var(--font); gap: 13px; color: #dbd8cf; }
+#stage .judge-legend { font: 600 14px/1.5 var(--font); gap: 8px; color: #dbd8cf; }
 #stage .rt-row .rt-bar { display: flex; width: 100%; height: 8px; }
 dialog.review .rt-deductions { display: block; }
 #stage .vote-breakdown {
@@ -211,7 +211,7 @@ dialog.review .tournament-result-reason { margin-top: 16px; color: #f5ead7; font
   #stage .result-table { padding-inline: 12px; }
   #stage .rt-hero { margin-inline: -12px; }
   #stage .rt-row { gap: 4px; padding-right: 6px; }
-  #stage .rt-name { font-size: 16px; }
+  #stage .rt-name { font-size: 19px; }
 }
 }
 

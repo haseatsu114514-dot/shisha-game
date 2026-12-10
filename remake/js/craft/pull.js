@@ -1307,8 +1307,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const handback = cs.mode === "tournament" ? ["はじめ「お待たせしました。もう一口、いかがですか」", outcome] : [];
   await resultCard(panel, {
     title: `${mode.title} 結果`,
-    summary: [...handback,
-      ...(renewal ? [`${keptWord}で整え終えた（${coals ? `炭×${coals}` : "炭そのまま"}・${pulls ? `${pulls}回吸った` : "吸わずに戻した"}）`] : []), attackLine, review?.()].filter(Boolean),
+    summary: [keptWord, `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`,
+      ...handback, attackLine, review?.()].filter(Boolean),
     lines: [
       ...(handback.length ? [] : [outcome]),
       tasteCard,

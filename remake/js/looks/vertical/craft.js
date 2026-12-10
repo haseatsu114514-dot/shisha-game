@@ -378,6 +378,7 @@ export function createCraftScene(frame) {
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     shownResult = { card, title, evaluation, next, disabled, lines };
+    setData(result, "step", panel.dataset.step || "");
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;

@@ -285,3 +285,15 @@ dialog.judge-ballot {
   .ballot-comment { margin: 3px 0; padding-block: 4px; }
   .judge-ballot .ballot-comment p { margin-top: 2px; font-size: 15px; line-height: 1.35; }
 }
+
+/* この紙面は舞台と一緒に縮む。端末上の実寸で選手名・得票・講評を読む。 */
+:root[data-vt-tournament] #stage :is([data-test="ch2-tournament-result"], [data-test="ch3-tournament-result"], [data-test="ch4-result"]) {
+  .ch2-contest-board { order: -1; }
+  .ch2-contest-header { order: -2; }
+  .ch2-contest-rival { min-height: calc(64px / var(--page-scale)); }
+  .ch2-contest-rival > span:not(.ch2-contest-avatar):not(.vote-stack) { font-size: calc(19px / var(--page-scale)); line-height: 1.25; }
+  .ch2-contest-rival > strong { font-size: calc(23px / var(--page-scale)); white-space: nowrap; }
+  .ch2-contest-rival > strong small, .judge-legend, .judge-left { font-size: calc(13px / var(--page-scale)); }
+  .rank-medal { font-size: calc(18px / var(--page-scale)); }
+  :is(.ch2-contest-note, .ch2-contest-reason p, .judge-pick, .judge-focus, .tournament-result-reason) { font-size: calc(16px / var(--page-scale)); line-height: 1.55; }
+}

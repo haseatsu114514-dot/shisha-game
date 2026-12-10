@@ -32,7 +32,7 @@ await suite("craft-readiness", async check => {
       const allowed = new Set([...current, ...T.readiness.craftAssetUrls(cs.mode, { cs }),
         ...["normal", "sad", "surprise"].map(face => portraitInfo("hajime", face, "classic")?.src)]);
       const people = ["hajime", "pakki", "sensu", "uezono", "dr_charcoal", "naru", "adam", "minto"];
-      const oldMaking = DB.manifest.making.filter(name => !/^(heat_|hajime_heat_scene)/.test(name));
+      const oldMaking = DB.manifest.making.filter(name => !name.startsWith("heat_"));
       const previous = [...new Set([
         ...oldMaking.map(makingUrl), img("ui/continue/backdrop_stage.png"), bgUrl("bg_tournament_stage"),
         ...people.flatMap(id => [faceIconUrl(id), ...DB.manifest.portraits[id].faces.map(face => portraitInfo(id, face)?.src)]),
