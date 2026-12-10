@@ -22,13 +22,17 @@ async function loadTitle(page, touch) {
 
 }
 async function advanceDialogue(page, touch) {
-  // The receipt includes first-meeting cut-ins and portrait entrances. Wait for
-  // the real dialogue's next marker instead of spending the polling budget on
-  // inputs ignored during those transitions or the typewriter animation.
+  // C.STATION の登録では、審査員と規則を載せたタブレットを閉じるまで台詞の送りが止まる。
+  const closeTablet = '[data-test="close-station-judge-tablet"]';
   if (await page.locator('#vn.active').isVisible()) {
-    await page.waitForFunction(() => !document.querySelector('#vn.active')
+    await page.waitForFunction(closeTablet => !document.querySelector('#vn.active')
       || document.querySelector('#vn.active .vn-next.show')
-      || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length));
+      || document.querySelector(closeTablet)
+      || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length), closeTablet);
+  }
+  if (await page.locator(closeTablet).isVisible()) {
+    await tap(page, closeTablet, touch);
+    return;
   }
   const choices = page.locator('.vn-choice:visible');
   if (await choices.count()) {
