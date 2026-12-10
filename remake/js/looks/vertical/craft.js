@@ -440,7 +440,7 @@ export function createCraftScene(frame) {
 
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
-    if (!bench || introducedBenches.has(bench)) return;
+    if (!bench || panel?.dataset.lightBriefing === "true" || introducedBenches.has(bench)) return;
     introducedBenches.add(bench);
     clearTimeout(introTimer);
     intro.hidden = true;
@@ -464,7 +464,7 @@ export function createCraftScene(frame) {
 
   function fitCoach() {
     if (!coachText) sayText.replaceChildren();
-    else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText));
+    else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
   }
   function sync() {
     bench = liveBench();

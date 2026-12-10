@@ -2434,6 +2434,7 @@ await suite("look_vertical", async (check) => {
       window.firstMixSession = cs;
     });
     const rank = page.locator(t("vt-craft-rank"));
+    await page.getByRole("button", { name: "注水スタート" }).tap();
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
     assert.equal(await rank.isHidden(), true);
     await holdShell(page, "vt-water-pour", 0, async () => {
@@ -3049,6 +3050,21 @@ await suite("look_vertical", async (check) => {
   await check("first-water-coaching-while-pouring", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", setup: { onboarding: true, orderDraw: "軽い" } });
+    const briefing = page.locator(t("vt-craft-tut"));
+    await briefing.waitFor();
+    assert.equal(await briefing.getAttribute("data-target"), "lightBand");
+    assert.equal(await briefing.locator(".vtc-keyword").first().textContent(), "「軽い」");
+    assert(await page.locator(".vtc-suction-goal").isVisible());
+    for (const viewport of [{ width: 320, height: 568 }, TALL.viewport]) {
+      await page.setViewportSize(viewport);
+      const arrow = await page.locator(".vtc-suction-goal").boundingBox();
+      assert(arrow && arrow.x + arrow.width <= viewport.width, "the goal arrow stays on screen");
+    }
+    assert(await page.locator(t("vt-craft-intro")).isHidden());
+    assert.equal(await page.locator(t("water-pour")).count(), 0);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-light-briefing.png` });
+    await briefing.getByRole("button", { name: "注水スタート" }).tap();
+    await page.locator(t("vt-craft-intro")).waitFor();
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
     const coach = page.locator(".vtc-say-text");
     const confirm = page.locator(t("vt-water-ok"));

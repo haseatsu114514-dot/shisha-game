@@ -273,7 +273,14 @@ export async function stepWater(cs) {
     : "長押しで注ぐ・こぼす。水量を決めてから配合へ進む", { brief: STEP_BRIEFS.water, lessonStep: "water" });
   const coached = cs.mode === "tutorial" && cs.onboarding === true;
   const lightLesson = lightDrawLesson(cs);
-  if (cs.mode === "tutorial" && !coached && !await explainTutorialStep(cs, "water", "setup")) return;
+  if (lightLesson) {
+    panel.dataset.lightBriefing = "true";
+    try {
+      if (!await explainTutorialStep(cs, "lightWater", "setup")) return;
+    } finally {
+      delete panel.dataset.lightBriefing;
+    }
+  } else if (cs.mode === "tutorial" && !coached && !await explainTutorialStep(cs, "water", "setup")) return;
   // DBG「自動で成功」は目安の真ん中で確定する（#3938。空のまま確定して「水なし」になっていた）。
   // 「自動で失敗」・手動は今の水量のまま（開始時は空）。
   const quantity = craftTest.auto && lightLesson ? (LIGHT_WATER_BAND.from + LIGHT_WATER_BAND.to) / 2

@@ -73,6 +73,9 @@ export const waterView = {
   intro: (bench) => bench.querySelector(".bench-title")?.textContent.trim() === "水入れ",
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
   tutorial: ({ text, lines, extras }) => {
+    if (text === speech(TUTORIAL_STEP_HELP.lightWater.detail)) {
+      return [{ target: "lightBand", say: text, startLabel: "注水スタート" }];
+    }
     if (text === WATER_HELP) {
       const targets = ["bottle", "band", "hold", "hold", "suction"];
       return WATER_LESSON_LINES.map((say, i) => ({ target: targets[i], say }));
@@ -319,7 +322,7 @@ export const waterView = {
     return {
       pic, ctrl,
       // 目安の線の段は、ボトルの帯と吸い感の目盛り（目盛りの外に出る札・初回の矢印も。隠れている間は抜かない）を一緒に抜く
-      spots: { bottle, suction: scale, band: [...bottle.querySelectorAll(".vtc-w-band"), scale, outTag, scale.querySelector(".vtc-suction-goal")], hold: [drain, pour], ok },
+      spots: { bottle, suction: scale, lightBand: [...scale.querySelectorAll('[data-band="low"], .vtc-suction-goal')], band: [...bottle.querySelectorAll(".vtc-w-band"), scale, outTag, scale.querySelector(".vtc-suction-goal")], hold: [drain, pour], ok },
       coach: bench => bench.querySelector(".water-coach")?.textContent || "黄色い点線の間で、下から軽い・普通・重いだ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
@@ -336,7 +339,7 @@ export const waterView = {
         const judges = panel?.querySelector(".water-judges");
         guide.hidden = !judges;
         if (judges && guide.textContent !== judges.textContent) guide.textContent = judges.textContent;
-        pic.classList.toggle("light-lesson", liveStep?.dataset.lightLesson === "true");
+        pic.classList.toggle("light-lesson", liveStep?.dataset.lightLesson === "true" || livePanel?.dataset.lightBriefing === "true");
         if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.querySelector(".bench-guide")?.open;

@@ -28,6 +28,7 @@ export const WATER_LESSON_LINES = Object.freeze([
  * 抽選・採点・通常練習には影響させず、既存の「?」ガイドを再利用する。
  */
 export const TUTORIAL_STEP_HELP = Object.freeze({
+  lightWater: { detail: "スミ「今回は「軽い」を狙え。矢印の帯まで注いで、指を離すんだ」" },
   water: { brief: "吸い感を見て、狙った水位で離す",
     detail: `スミ「${WATER_LESSON_LINES.join("。")}」` },
   mix: { brief: "香り付きの葉を「＋」で足し、合計12g以上にする", detail: "スミ「配合は葉の組み合わせと量だ。ダブルアップル9g、ミント3gを試せ」" },

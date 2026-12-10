@@ -19,9 +19,14 @@ import { el } from "../../../core/util.js";
 import { paginateForBox } from "../../../vn/layout.js";
 
 /** 組版済みの行を表示する。長い台詞も最後まで残す。 */
-export function showSpeechLines(node, pages) {
+export function showSpeechLines(node, pages, highlight = false) {
   const lines = pages.flatMap(page => page.split("\n"));
-  node.replaceChildren(...lines.flatMap((line, i) => i ? [el("br"), line] : [line]));
+  const fragments = lines.flatMap((line, index) => {
+    const words = highlight ? line.split(/(「[^」]+」|長押し|指を離す|決定)/u) : [line];
+    const content = words.map((word, i) => i % 2 ? el("strong.vtc-keyword", { text: word }) : word);
+    return index ? [el("br"), ...content] : content;
+  });
+  node.replaceChildren(...fragments);
 }
 
 /** 「スミ「…」」の括弧を外す（本編の説明の本文は、スミさんの台詞として書いてある）。 */
@@ -116,7 +121,7 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
     let pages = paginateForBox(text, say);
     if (pages.length > 1) { say.classList.add("small"); pages = paginateForBox(text, say); }
     if (pages.length > 1 && !coach.dataset.room) { coach.dataset.room = "full"; fit(); return; }
-    showSpeechLines(say, pages);
+    showSpeechLines(say, pages, !!root.closest(".vtc"));
   }
 
   /** 今の段の、明るく抜く要素（見えている物）。target の配列は見えている最初の物、どれも無ければ ctrl。 */
@@ -191,6 +196,7 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
     dots.replaceChildren(...steps.map((_, n) => el(`i${n === index ? ".on" : n < index ? ".done" : ""}`)));
     next.hidden = last;
     go.hidden = !last;
+    go.textContent = step?.startLabel || "やってみる";
     root.dataset.index = String(index + 1);
     root.dataset.count = String(steps.length);
     root.dataset.target = [].concat(step?.target ?? "ctrl").map((t) => typeof t === "function" ? "custom" : t).join("|");
