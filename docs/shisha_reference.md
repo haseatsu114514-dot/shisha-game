@@ -13,10 +13,12 @@
 
 | 項目 | 正本 |
 |---|---|
-| 水の役割は「煙を冷やして吸いやすくする」だけ。有害物質への影響は「諸説ある」と言い、濾過・除去と断定しない。爆煙は「グリセリンと熱の仕事」 | `docs/gameplay_agent_reference.md`「水と煙の説明」、台詞 `data/dialogue/ch1_sumi.json`、図解 `remake/js/vn/shisha-diagram.js`、`docs/owner_requests.md` K14（#1113 / #1128） |
+| 水を通って煙が冷えると、口や喉に感じる熱の刺激がやわらぐ。管の先が深く沈むほど泡を出すのに吸う力が要る。水を通った煙にも有害な成分は残る。炭から出る一酸化炭素で中毒になることがあり、頭痛やめまいが症状に含まれる。爆煙は「グリセリンと熱の仕事」 | `docs/gameplay_agent_reference.md`「水と煙の説明」、台詞 `data/dialogue/ch1_sumi.json`、図解 `remake/js/vn/shisha-diagram.js`（#1113 / #1128 / #5017） |
 | 煙の正体（グリセリンと水分が熱で気化）・ブロンド／ダークリーフ・シガーリーフの説明 | `docs/gameplay_agent_reference.md`「リーフ（葉）の規範」・「水と煙の説明」、台詞 `data/dialogue/ch1_sumi.json` |
 | ニコチンの言い方の例（「ニコチンは入っています。無理せずどうぞ」） | 旧 `data/baito_events.json` にあった言い方（2026-11-25 に旧バイトと一緒に廃止。言い方の基準として使う） |
 | 誇張した数値（博士の「0.5秒」）はキャラの持ちネタとして残す。実測めいた数値を増やす提案は未決定 | `docs/gameplay_agent_reference.md`「数値の精度」 |
+
+スミさんが読んだ米国心臓協会の科学声明は機材の構造と水を通る経路の参照先。米国CDCの資料は、炭から出る一酸化炭素と、水を通った煙に残る有害物質の出典。頭痛とめまいは一酸化炭素中毒の症状の例。[米国心臓協会の科学声明](https://pmc.ncbi.nlm.nih.gov/articles/PMC6600812/)・[CDC「Hookahs」](https://www.cdc.gov/tobacco/other-tobacco-products/hookahs.html)・[CDC「Carbon Monoxide Poisoning Basics」](https://www.cdc.gov/carbon-monoxide/about/index.html)・[機材の構造と空気の通り道](https://github.com/haseatsu114514-dot/siryou/blob/main/shisha-hardware-reference/anatomy-diagrams-20261009.md)
 
 ## 2. 店の文化・接客・葉の規範（台詞向け）
 
