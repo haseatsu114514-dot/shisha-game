@@ -47,22 +47,20 @@ function transferSettings(source, { strict = false } = {}) {
 // 設定画面の上、またはタイトルから開く。閉じる時はこの小窓の層だけを外す。
 
 /** options: { label, value, primary?, test?, keep?: () => void }。keep は閉じずに動かす */
-function modal({ title, body, options, className = "", focusTest, extraAction }) {
+function modal({ title, body, options, className = "", focusTest }) {
   return new Promise((resolve) => {
     const previous = document.activeElement;
     // 設定の上でも通常のモーダルと同じ絶対位置で中央に置き、案内と操作を横画面内に収める。
-    const action = (option) => el(`button.btn.xfer-action${option.primary ? ".primary" : ""}`, {
-      type: "button", text: option.label, dataset: { test: option.test || "" },
-      onclick: () => { if (option.keep) { option.keep(); return; } close(option.value); },
-    });
-    const actions = el("div.modal-actions", options.map(action));
     const box = el(`div.modal-box.xfer-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", "aria-label": title,
       style: { position: "absolute", width: "min(92%, 800px)", maxWidth: "none" },
     }, [
       el("h3", { text: title }),
       el("div.modal-body", typeof body === "string" ? { text: body } : {}, typeof body === "string" ? [] : [body]),
-      actions,
+      el("div.modal-actions", options.map((o) => el(`button.btn.xfer-action${o.primary ? ".primary" : ""}`, {
+        type: "button", text: o.label, dataset: { test: o.test || "" },
+        onclick: () => { if (o.keep) { o.keep(); return; } close(o.value); },
+      }))),
     ]);
     const backdrop = el("div.modal-backdrop");
     const layer = layers.modal.classList.contains("show") ? el("div.xfer-layer", [backdrop, box]) : null;
@@ -95,9 +93,6 @@ function modal({ title, body, options, className = "", focusTest, extraAction })
     const initial = buttons.find(b => b.dataset.test === focusTest)
       || box.querySelector("textarea:not([readonly])") || buttons.find(b => b.classList.contains("primary")) || buttons[0];
     initial?.focus({ preventScroll: true });
-    extraAction?.then(option => {
-      if (option && actions.isConnected) actions.insertBefore(action(option), actions.lastElementChild);
-    }).catch(() => {});
   });
 }
 
@@ -514,17 +509,15 @@ export async function openSaveTransfer({ onlineAction } = {}) {
       el("p", { text: "同じスマホでも、Xアプリの中で遊んだあとにSafariやChromeで開くと、前のセーブが見えないことがあります。" }),
       el("p", { text: "今の画面を閉じる前にセーブして「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選び、貼り付けます。" }),
     ]),
-    extraAction: onlineAction?.then(open => open ? {
-      label: "オンラインのセーブを確認", value: "online", test: "cloud-save",
-    } : null),
     options: [
       { label: "今のセーブをコピー", value: "issue", primary: true, test: "transfer-code-issue" },
       { label: "コピーしたセーブを読み込む", value: "import", test: "transfer-code-import" },
+      ...(onlineAction ? [{ label: "オンラインのセーブを確認", value: "online", test: "cloud-save" }] : []),
       { label: "閉じる", value: null, test: "transfer-code-close" },
     ] });
   if (choice === "issue") return openExport({ asCode: true });
   if (choice === "import") return openImport({ asCode: true });
-  if (choice === "online") return (await onlineAction)?.();
+  if (choice === "online") return onlineAction?.();
 }
 
 /** 設定画面に置くバックアップ／読み込み。遊んでいる画面は普段どおり。 */

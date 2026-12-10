@@ -365,7 +365,16 @@ export function showTitle(preparedArt = null) {
     const open = await cloud.titleCloudSaveAction();
     return open ? () => open(dataItem) : null;
   }).catch(() => null);
-  const dataItem = item("DATA", "引き継ぎ&バックアップ", () => openSaveTransfer({ onlineAction }), "title-save-transfer");
+  const dataItem = item("DATA", "引き継ぎ&バックアップ", async () => {
+    // 接続設定の取得が遅い場合も、端末の引き継ぎは先に使える。
+    let timeout;
+    const openOnline = await Promise.race([
+      onlineAction,
+      new Promise(resolve => { timeout = setTimeout(() => resolve(null), 700); }),
+    ]);
+    clearTimeout(timeout);
+    if (current() && !layers.modal.classList.contains("show")) await openSaveTransfer({ onlineAction: openOnline });
+  }, "title-save-transfer");
   menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
     item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery"),
     dataItem,
