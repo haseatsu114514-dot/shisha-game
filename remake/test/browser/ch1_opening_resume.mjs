@@ -1,8 +1,8 @@
 // 冒頭の実セーブを途中で読み直し、選んだ練習と必須の接客を完了してから日常へ進む。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
-async function setup(page, { load = false, choice = "skip", auto = "good", pauseAt = null, pauseText = null } = {}) {
+async function setup(page, { load = false, choice = "skip", auto = "good", autoCare = false, pauseAt = null, pauseText = null } = {}) {
   page.setDefaultTimeout(60000);
   await page.evaluate(async options => {
     const core = await import("./js/core/state.js");
@@ -12,7 +12,7 @@ async function setup(page, { load = false, choice = "skip", auto = "good", pause
     if (options.load) core.load(); else core.newGame();
     vn.vnTest.turbo = true;
     craft.craftTest.auto = options.auto;
-    window.O = { core, ch1, vn, craft, entries: [], lines: [], choices: [], error: null, paused: false };
+    window.O = { core, ch1, vn, craft, entries: [], lines: [], diagrams: [], choices: [], error: null, paused: false };
     vn.vnTest.choose = (id, labels) => {
       if (id !== "remake_tutorial_offer") return 0;
       O.choices.push(labels);
@@ -21,6 +21,8 @@ async function setup(page, { load = false, choice = "skip", auto = "good", pause
     vn.hooks.onLine = (id, line) => {
       if (O.entries.at(-1) !== id) O.entries.push(id);
       if (typeof line?.text === "string") O.lines.push(line.text);
+      if (line.diagram) O.diagrams.push([id, line.diagram]);
+      if (options.autoCare && id === "remake_first_brew_care_intro") craft.craftTest.auto = "good";
       if (!O.paused && id === options.pauseAt && (!options.pauseText || line.text?.includes(options.pauseText))) {
         O.paused = true;
         vn.vnTest.turbo = false;
@@ -29,10 +31,10 @@ async function setup(page, { load = false, choice = "skip", auto = "good", pause
     O.run = kind => {
       (kind === "new" ? ch1.startNewGame() : ch1.resumeGame()).catch(error => O.error = error.stack);
     };
-    O.snapshot = () => ({ state: JSON.parse(JSON.stringify(core.state)), entries: O.entries, lines: O.lines,
+    O.snapshot = () => ({ state: JSON.parse(JSON.stringify(core.state)), entries: O.entries, lines: O.lines, diagrams: O.diagrams,
       choices: O.choices, error: O.error,
       saved: JSON.parse(localStorage.getItem(core.SAVE_KEY)) });
-  }, { load, choice, auto, pauseAt, pauseText });
+  }, { load, choice, auto, autoCare, pauseAt, pauseText });
 }
 
 async function reloadAndResume(page, options = {}) {
@@ -99,6 +101,10 @@ await suite("ch1-opening-resume", async check => {
     assert.equal(finished.state.flags._ch1_opening.lectureDone, true);
     assert(!finished.lines.some(text => text.includes("【技術】")), "the lecture in the opening shows no stat reward line");
     assert(entries.includes("remake_tutorial_intro"));
+    assert(entries.indexOf("remake_tutorial_intro") < entries.indexOf("remake_tutorial_result"));
+    assert.deepEqual(finished.diagrams.filter(([id]) => id === "remake_tutorial_intro").map(([, step]) => step),
+      ["show", "heat", "smoke", "bubble", "hide"]);
+    assert.equal(finished.saved.flags._ch1_opening.tutorialIntroRead, true);
     assert(!finished.state.flags._tutorial_skipped);
     assert.equal(practiceCount(finished.state), 1);
     await reloadAndResume(page);
@@ -109,6 +115,27 @@ await suite("ch1-opening-resume", async check => {
     assert(!reloaded.entries.includes("ch1_sumi_basics"), "the lecture is not replayed after reload");
     assert.deepEqual(resources(reloaded.state), resources(finished.state));
   });
+
+  await check("first-craft-diagram-fits-vertical", async page => {
+    await setup(page, { pauseAt: "remake_tutorial_intro", pauseText: "水を張るボトル" });
+    await page.evaluate(() => {
+      Object.assign(O.core.state.flags, { _tsumugi_contest_research: true,
+        _ch1_opening: { introDone: true, departureDone: true, firstOrderDone: true, offerDone: true } });
+      O.core.save();
+      O.run("resume");
+    });
+    const photo = page.locator('.vt-diagram [data-step="show"] .sd-photo');
+    await photo.waitFor();
+    await page.waitForFunction(() => document.querySelector(".vt-diagram .sd-photo")?.naturalWidth > 0);
+    assert(await photo.evaluate(img => {
+      const image = img.getBoundingClientRect();
+      const art = img.closest(".sd-art").getBoundingClientRect();
+      const name = document.querySelector(".vt-name").getBoundingClientRect();
+      return getComputedStyle(img).objectFit === "contain"
+        && image.top >= art.top - 1 && image.bottom <= art.bottom + 1
+        && image.bottom <= name.top + 1;
+    }), "the full diagram fits above the dialogue, including the water at the bottom");
+  }, { viewport: { width: 390, height: 844 }, pageEntry: new URL("?look=vertical", baseURL).href });
 
   await check("legacy-opening-before-tutorial-choice", async page => {
     await setup(page);
@@ -184,7 +211,7 @@ await suite("ch1-opening-resume", async check => {
     await pour.focus();
     assert(await pour.evaluate(button => document.activeElement === button));
     await page.keyboard.down("Space");
-    await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) > 0);
+    await page.waitForFunction(() => document.querySelector('[data-test="water-coach"]').textContent.includes("指を離せ"));
     await page.keyboard.up("Space");
     await page.locator('[data-test="water-confirm"]').click();
     await page.locator('[data-test="mix-ok"]').waitFor();
@@ -193,12 +220,14 @@ await suite("ch1-opening-resume", async check => {
     assert.equal(interrupted.saved.phase, "opening");
     assert.equal(interrupted.saved.flags._ch1_opening.tutorialChoice, "practice");
     assert.equal(interrupted.saved.flags._ch1_opening.offerDone, true);
+    assert.equal(interrupted.saved.flags._ch1_opening.tutorialIntroRead, true);
     assert(!interrupted.saved.flags._tutorial_done);
     assert.equal(practiceCount(interrupted.saved), 0);
     await reloadAndResume(page);
     const result = await daily(page);
     assert.equal(result.choices.length, 0);
-    assert(result.entries.includes("remake_tutorial_intro"));
+    assert(result.entries.includes("remake_tutorial_intro_review"));
+    assert(!result.entries.includes("remake_tutorial_intro"));
     assert(result.entries.includes("remake_tutorial_result"));
     assert(result.entries.includes("ch1_tutorial_oneesan"));
     assert.equal(practiceCount(result.state), 1);
@@ -249,10 +278,10 @@ await suite("ch1-opening-resume", async check => {
     assert.equal(interrupted.saved.flags._tutorial_done, true);
     assert.equal(practiceCount(interrupted.saved), 1);
     assert(!interrupted.saved.flags._ch1_opening.tutorialResultRead);
-    // 自動制作を無効にする。制作を再び開いていたら接客まで到達しない。
-    await reloadAndResume(page, { auto: null });
+    // 自動操作を許すのは提供後の調整から。制作を再び開いていたら接客まで到達しない。
+    await reloadAndResume(page, { auto: null, autoCare: true });
     const result = await daily(page);
-    assert(!result.entries.includes("remake_tutorial_intro"));
+    assert(!result.entries.some(id => id.startsWith("remake_tutorial_intro")));
     assert.equal(result.entries.filter(id => id === "remake_tutorial_result").length, 1);
     assert.equal(result.state.flags._ch1_opening.tutorialResultRead, true);
     assert.equal(practiceCount(result.state), 1);
@@ -267,7 +296,7 @@ await suite("ch1-opening-resume", async check => {
     assert.equal(interrupted.saved.phase, "opening");
     assert.equal(interrupted.saved.flags._tutorial_done, true);
     assert(!interrupted.saved.flags._ch1_opening.oneesanDone);
-    await reloadAndResume(page, { choice: "practice", auto: null });
+    await reloadAndResume(page, { choice: "practice", auto: null, autoCare: true });
     const result = await daily(page);
     assert.deepEqual(result.entries.filter(id => /tutorial|tsumugi_departure/.test(id)), ["ch1_tutorial_oneesan"]);
     assert.equal(result.choices.length, 0);

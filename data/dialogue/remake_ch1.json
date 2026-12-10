@@ -837,37 +837,62 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "お客さんを待たせてる。手は止めずに、仕組みをおさらいするぞ"
+          "text": "お客さんを待たせてる。作る前に、使う道具をざっと見ておくぞ"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "シーシャは、香り付きの葉を炭の熱で温める水タバコだ"
+          "text": "下が、水を張るボトル。上の器はボウル、ハガルとも呼ぶ",
+          "diagram": "show"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "この葉がフレーバー。葉を詰める上の器がハガル、ボウルとも呼ぶ"
+          "text": "ボウルに詰める、この香り付きの葉がフレーバーだ"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "ホースを吸うと、葉から出た煙が下の水を通って口まで届く"
+          "text": "上に載せた炭の熱が、下の葉に伝わる",
+          "diagram": "heat"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "ホースを吸うと、煙はステムって管を通って下りる",
+          "diagram": "smoke"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "下りてきた煙が、ボトルの水をくぐる",
+          "diagram": "bubble"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "いつものゴボゴボは、煙が水をくぐる音。……改めて言われると新鮮です"
+          "text": "あのゴボゴボ、ここで鳴ってたんですね"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "最初に水を張る。葉を配合して詰めたら、アルミに穴を開ける",
+          "diagram": "hide"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "次は炭の配置と炭焼き。蒸らして、吸い出せば一台だ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "熱が足りなきゃ煙が出ねえし、強すぎると葉が焦げる"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "そうだ。あとは詰め方と熱の加減だな。熱が足りなきゃ煙が出ないし、入れすぎれば葉が焦げる"
-        },
-        {
-          "speaker": "sumi",
-          "face": "smile",
-          "text": "俺が一工程ずつやって見せる。見たら、すぐ同じことをお前の手でやれ"
+          "text": "一工程ずつ見せる。見たら同じことをお前の手でやれ"
         },
         {
           "speaker": "sumi",
@@ -877,7 +902,27 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "見て、すぐやる……分かりました！ （体で覚えろってことだな）"
+          "text": "はい。まずは水ですね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "remake_tutorial_intro_review",
+      "lines": [
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "手順はいつもどおりだ。水から始めて、吸い出しまでやるぞ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "操作に迷ったら、作業台の「？」を開け"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。まずは水ですね"
         }
       ]
     },
