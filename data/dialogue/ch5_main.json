@@ -607,7 +607,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "うん。……ほとんど、もらいものなんだ",
+          "text": "俺の手つき、ほとんど誰かにもらったものなんだ。だから、大事にしてる",
           "portrait": "hajime",
           "portrait_face": "smile"
         },
@@ -1264,6 +1264,22 @@
         {
           "speaker": "",
           "face": "",
+          "text": "お会計で、あの常連さんが鞄を肩に掛けた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_normal",
+          "text": "……今日のミント、強すぎませんでしたか",
+          "portrait": false
+        },
+        {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……顔に出ないだけで、ちゃんと、うまいと思ってますよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "閉店後。椅子を上げ終えて、カウンターに突っ伏した。"
         },
         {
@@ -1809,6 +1825,11 @@
           "text": "……知ってます"
         },
         {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "教えたことは、もうお前のもんだ。直して、次に渡せ"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ノートを、引き出しに戻した。たぶん、もう渡さない。"
@@ -1916,6 +1937,11 @@
           "speaker": "dr_charcoal",
           "face": "serious",
           "text": "作り手が今日を読めた日だけの話です。調子で煙が変わるのを、不平等だと思う"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "名人の日も、ひどい日も、同じ一台が出る。そんな道具が作りたい"
         },
         {
           "speaker": "dr_charcoal",
@@ -2073,7 +2099,12 @@
         {
           "speaker": "sensu",
           "face": "serious",
-          "text": "あの晩の席を、どこの夜にも置きたい。だから、博士の側に立つ"
+          "text": "帰れる店を、全国に増やす。それが私の選んだ勝負だ"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "だから、博士と組んだ"
         },
         {
           "speaker": "hajime",
@@ -2603,6 +2634,11 @@
           "speaker": "dr_charcoal",
           "face": "smile",
           "text": "気温、湿度、吸う速さも見ています。言われる前に、直せる"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "最適解を出力しました。『もう一口』の確率は、算出中です"
         },
         {
           "speaker": "",
@@ -3249,6 +3285,16 @@
           "text": "もちろん。俺には分からないところ、教えてください"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "味をうまく言えないときは、そのままでいいですか"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "『なんか違う』も消さずに。あとで名前がつきます"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "博士が葉をほぐし、ボウルへ落としていく。量りの数字は、一度も見なかった。"
@@ -3295,6 +3341,11 @@
           "speaker": "",
           "face": "",
           "text": "隣で、9000が二人の手元を見ていた。今日の一台も、記録に加わる。"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "学習を継続します。……次の対戦相手は、昨日の私です"
         },
         {
           "type": "hide_cg"
@@ -4423,6 +4474,16 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "おはようございます。今日は、よろしくお願いします"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "人と勝負するのは、初めてですか"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "前例を検索しました。あなたが一件目です"
         },
         {
           "speaker": "dr_charcoal",
