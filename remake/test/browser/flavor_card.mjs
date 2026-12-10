@@ -1,5 +1,5 @@
-// 第1〜5章の大会結果と章クリアから、一台のフレーバーカードを選んで保存・共有できる（#4793）。
-// 縦画面（正本）と横画面で、入口の位置・テンプレート切替・PNG保存・Web Share API・保存＋X投稿画面のフォールバック・旧保存互換を確かめる。
+// 第1〜5章の大会リザルトと第1章クリアから、フレーバーカードを保存・共有できる（#4997）。
+// 縦・横画面で、入口の位置、PNG保存、Web Share API、保存＋X投稿画面の代替経路、旧保存との互換性を確かめる。
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
@@ -148,7 +148,7 @@ try {
     await page.screenshot({ path: `${shots}/flavor-card-clear-${name}.png` });
     await checkCardDialog(end, /^第1章クリア。SMOKE CROWN CUPで作った一台を/, "ch1-clear");
 
-    // 第2章: 県大会の結果と章クリア（HAZE: OPEN CLOUD）。旧保存（記録なし）ではボタンを出さない。
+    // 第2章: 県大会のリザルト。配合が無い旧保存と、配合が残る章クリアでは入口を出さない。
     const openCh2 = async (stage, mix) => page.evaluate(async ({ stage, mix }) => {
       const stateMod = await import("./js/core/state.js");
       const { layers } = await import("./js/core/ui.js");
@@ -193,15 +193,11 @@ try {
     assert(apart(await ch2Open.boundingBox(), await ch2Next.boundingBox()), `${name}: ch2 result card button does not cover continue`);
     await checkCardDialog(ch2Open, /^HAZE: OPEN CLOUDで作った一台をフレーバーカードにしました。/, "ch2-result");
 
-    await openCh2("complete", null);
-    await page.locator('[data-test="ch2-tournament-chapter-three"]').first().waitFor({ state: "attached", timeout: 15000 });
-    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch2 clear without mix shows no card button`);
     await openCh2("complete", { double_apple: 8, mint: 4 });
-    const ch2End = page.locator('[data-test="end-flavor-card"]:visible').first();
-    await ch2End.waitFor({ timeout: 15000 });
-    await checkCardDialog(ch2End, /^第2章クリア。HAZE: OPEN CLOUDで作った一台を/, "ch2-clear");
+    await page.locator('[data-test="ch2-tournament-chapter-three"]').first().waitFor({ state: "attached", timeout: 15000 });
+    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch2 clear with saved mix shows no card button`);
 
-    // 第3章: 全国大会の結果と章クリア（HAZE: NATIONAL TOKYO）。
+    // 第3章: 全国大会のリザルトと、配合が残る章クリア。
     const openCh3Result = async mix => page.evaluate(async mix => {
       const stateMod = await import("./js/core/state.js");
       const { layers } = await import("./js/core/ui.js");
@@ -240,7 +236,7 @@ try {
     assert(apart(await ch3Open.boundingBox(), await ch3Next.boundingBox()), `${name}: ch3 result card button does not cover continue`);
     await checkCardDialog(ch3Open, /^HAZE: NATIONAL TOKYOで作った一台をフレーバーカードにしました。/, "ch3-result");
 
-    const openCh3Clear = async mix => page.evaluate(async mix => {
+    await page.evaluate(async () => {
       const stateMod = await import("./js/core/state.js");
       const { layers } = await import("./js/core/ui.js");
       const { CH3_AFTERMATH_SCENES } = await import("./js/chapters/ch3-aftermath-progress.js");
@@ -257,21 +253,16 @@ try {
       state.flags._ch3_tournament = {
         version: 1, rulesVersion: 4, stage: "complete", attempts: 1, step: 11, craft: null, rollback: null,
         votes: {}, voted: 4, result: { rank: 1, rows: [], win: true }, history: [], entry: null, prizePaid: true,
-        ...(mix ? { winningMix: mix } : {}),
+        winningMix: { double_apple: 7, mint: 5 },
       };
       const { runChapterThreeAftermath } = await import("./js/chapters/ch3-aftermath.js");
       await runChapterThreeAftermath();
-    }, mix);
+    });
 
-    await openCh3Clear(null);
     await page.locator('[data-test="ch3-aftermath-chapter-four"]').first().waitFor({ state: "attached", timeout: 15000 });
-    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch3 clear without mix shows no card button`);
-    await openCh3Clear({ double_apple: 7, mint: 5 });
-    const ch3End = page.locator('[data-test="end-flavor-card"]:visible').first();
-    await ch3End.waitFor({ timeout: 15000 });
-    await checkCardDialog(ch3End, /^第3章クリア。HAZE: NATIONAL TOKYOで作った一台を/, "ch3-clear");
+    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch3 clear with saved mix shows no card button`);
 
-    // 第4章: 世界大会の結果（モーダルから開いて閉じると結果モーダルへ戻る）と章クリア（HAZE: GRAND SMOKE）。
+    // 第4章: 世界大会のリザルト（カードを閉じると結果モーダルへ戻る）と、配合が残る章クリア。
     const openCh4Result = async mix => {
       await page.evaluate(async mix => {
         const stateMod = await import("./js/core/state.js");
@@ -324,7 +315,7 @@ try {
     await page.locator('[data-test="ch4-verdict-continue"]:visible').first().waitFor({ timeout: 15000 });
     await page.locator('[data-test="flavor-card-open"]:visible').first().waitFor({ timeout: 15000 });
 
-    const openCh4Clear = async mix => page.evaluate(async mix => {
+    await page.evaluate(async () => {
       const stateMod = await import("./js/core/state.js");
       const { layers } = await import("./js/core/ui.js");
       const { CH4_TOURNAMENT_DAY, CH4_PROLOGUE, CH4_RESOLUTION } = await import("./js/chapters/ch4-progress.js");
@@ -338,21 +329,16 @@ try {
       state.flags._ch4 = {
         startDay: 49, day: CH4_TOURNAMENT_DAY, stage: CH4_PROLOGUE.length, part: "cleared",
         titleSeen: true, read: {}, firstDay: 1, resolution: CH4_RESOLUTION.length, attempts: 1,
-        match: null, ...(mix ? { winningMix: mix } : {}),
+        match: null, winningMix: { double_apple: 6, mint: 6 },
       };
       const { resumeChapterFour } = await import("./js/chapters/ch4.js");
       await resumeChapterFour();
-    }, mix);
+    });
 
-    await openCh4Clear(null);
     await page.locator('[data-test="ch4-chapter-five"]').first().waitFor({ state: "attached", timeout: 15000 });
-    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch4 clear without mix shows no card button`);
-    await openCh4Clear({ double_apple: 6, mint: 6 });
-    const ch4End = page.locator('[data-test="end-flavor-card"]:visible').first();
-    await ch4End.waitFor({ timeout: 15000 });
-    await checkCardDialog(ch4End, /^第4章クリア。HAZE: GRAND SMOKEで作った一台を/, "ch4-clear");
+    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch4 clear with saved mix shows no card button`);
 
-    // 第5章: SHISHA-9000 戦の結果（二台分の挙手）と章クリア（EXHIBITION MATCH）。
+    // 第5章: SHISHA-9000 戦のリザルト（二台分の挙手）と、配合が残る章クリア。
     const openCh5 = async (part, mix) => page.evaluate(async ({ part, mix }) => {
       const stateMod = await import("./js/core/state.js");
       const { layers } = await import("./js/core/ui.js");
@@ -393,13 +379,9 @@ try {
     assert(apart(await ch5Open.boundingBox(), await ch5Next.boundingBox()), `${name}: ch5 result card button does not cover continue`);
     await checkCardDialog(ch5Open, /^EXHIBITION MATCHで作った一台をフレーバーカードにしました。/, "ch5-result");
 
-    await openCh5("cleared", null);
-    await page.locator('[data-test="ch5-complete-credits"]').first().waitFor({ state: "attached", timeout: 15000 });
-    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch5 clear without mix shows no card button`);
     await openCh5("cleared", { double_apple: 12 });
-    const ch5End = page.locator('[data-test="end-flavor-card"]:visible').first();
-    await ch5End.waitFor({ timeout: 15000 });
-    await checkCardDialog(ch5End, /^第5章クリア。EXHIBITION MATCHで作った一台を/, "ch5-clear");
+    await page.locator('[data-test="ch5-complete-credits"]').first().waitFor({ state: "attached", timeout: 15000 });
+    assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch5 clear with saved mix shows no card button`);
 
     assert.deepEqual(errors, []);
     console.log(`PASS flavor card ${name} ${viewport.width}x${viewport.height}`);

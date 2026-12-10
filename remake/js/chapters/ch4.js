@@ -35,7 +35,7 @@ import { canReflect, reflectAt } from "../daily/reflection.js";
 import { canChooseOverseasCompanion, chooseOverseasCompanion, overseasCompanionCandidates, overseasCompanion } from "../core/overseas-companion.js";
 import { chapterFourFinalDialogue, chapterFourDefeatDialogue, chapterFourPlanReview, chapterFourPlanTaste } from "./ch4-verdict.js";
 import { craftReviewLines } from "../craft/advice.js";
-import { flavorCardButton, hasFlavorCardMix, openFlavorCard } from "../craft/flavor-card-share.js";
+import { hasFlavorCardMix, openFlavorCard } from "../craft/flavor-card-share.js";
 import { buildGameOver, warmGameOver } from "./gameover.js";
 import { retryAssistOffer } from "./retry-assist.js";
 import { chapterFourRetryContext, recordChapterFourRetryChoice } from "./ch4-tournament-state.js";
@@ -719,8 +719,6 @@ async function runTournament(owner) {
   await showChapterFourCommittedResult(result);
   if (!current(owner)) return;
   if (chapterFourTournamentOutcome(state) === "win") {
-    const progress = chapterFourProgress(state);
-    if (hasFlavorCardMix(progress.match?.craft?.mix)) progress.winningMix = { ...progress.match.craft.mix };
     grantAward("ch4_win"); // アワード「砂漠の頂点」（#4619）は、最終票の発表を見せ終えた所で
     clearContinueHistory(state);
     if (!await readAndCommit(owner, win)) return;
@@ -804,11 +802,6 @@ function renderComplete(owner) {
     await mod.beginChapterFive();
   }, true);
   const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
-  const progress = chapterFourProgress(state);
-  const mix = hasFlavorCardMix(progress.winningMix) ? progress.winningMix
-    : chapterFourTournamentOutcome(state) === "win" ? progress.match?.craft?.mix : null;
-  const cardAction = flavorCardButton({ mix, event: "HAZE: GRAND SMOKE", milestone: "第4章クリア", test: "end-flavor-card" });
-  if (cardAction) actions.splice(1, 0, cardAction);
   card(owner, "complete", "第四章・完", chapterFourRecap(state), actions, "第五章・機械仕掛けの神へ進めます。", "",
   // 第1章と同じ比較。固定の祝福では能力を足さず、実際に伸びた分だけを重ねる。
   el("div.end-radar", { dataset: { test: test("growth") } }, [
