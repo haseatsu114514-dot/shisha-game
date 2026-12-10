@@ -1,6 +1,7 @@
 // 雑念弾幕: 舞台の難度、種類を使い切る抽選、予告を見てから避けられる通り道。
 // 実行: node remake/test/steam_patterns.mjs
 import assert from 'node:assert/strict';
+import { isLineWave } from '../js/craft/steam-lines.js';
 import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
@@ -34,12 +35,13 @@ assert.deepEqual(steamPace(steamTableFor('practice')), { spawnEvery: .46, speedS
 assert.deepEqual(steamPace(steamTableFor('practice'), true), { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .75 });
 assert.deepEqual(steamTableFor('practice').waves, { sweep: 1 });
 const chapterWaves = STEAM_TABLES.slice(1).flatMap(table => Object.keys(table.waves));
-assert.equal(new Set(chapterWaves).size, 15, 'each chapter has its own three formations');
+assert.equal(new Set(chapterWaves).size, 25, 'each chapter has its own five formations');
 
-// 中央から始めた各章で2種が縦、1種が横。狙い撃ちも上下が各2/6を占める。
+// 各章の既存3種は2種が縦、1種が横。追加の光線と波頭も縦の通り道を空ける。狙い撃ちも上下が各2/6を占める。
 for (const table of STEAM_TABLES.slice(1)) {
   const plans = Object.keys(table.waves).map(kind => planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .5 }));
-  assert.equal(plans.filter(p => ['top','bottom','vertical','point'].includes(p.side)).length, 2);
+  assert.equal(plans.filter(p => !p.line && ['top','bottom','vertical','point'].includes(p.side)).length, 2);
+  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','tide']);
 }
 for (const chapterWave of [false, true]) {
   const counts = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -57,7 +59,7 @@ const harder = (a, b) => b.spawnEvery < a.spawnEvery && b.speedScale > a.speedSc
 for (let i = 0; i < STEAM_TABLES.length; i++) {
   const table = STEAM_TABLES[i], normal = steamPace(table), eased = steamPace(table, true);
   assert.equal(table.rank, i);
-  if (i > 0) assert.equal(Object.keys(table.waves).length, 3);
+  if (i > 0) assert.equal(Object.keys(table.waves).length, 5);
   assert(Object.isFrozen(table) && Object.isFrozen(table.eased) && Object.isFrozen(table.waves));
   assert(harder(eased, normal), `${table.id}: eased must be easier than normal`);
   assert(eased.objects <= normal.objects && eased.warn >= normal.warn);
@@ -65,7 +67,6 @@ for (let i = 0; i < STEAM_TABLES.length; i++) {
     const previous = STEAM_TABLES[i - 1];
     assert(harder(steamPace(previous), normal), `${table.id} is not harder than ${previous.id}`);
     assert(harder(steamPace(previous, true), eased), `${table.id} eased is not harder than ${previous.id} eased`);
-
   }
   // 最上段でも狙い撃ちは心より遅い（導入前の最大190px/秒×倍率）。
   assert(190 * normal.speedScale < HEART_SPEED, `${table.id}: aimed shots outrun the heart`);
@@ -87,6 +88,7 @@ for (const table of STEAM_TABLES.slice(1)) {
         last = kind;
         return kind;
       });
+      assert.notEqual(isLineWave(picked[0]), isLineWave(picked[1]), 'the first two include both a formation and a beam or crest');
       assert.deepEqual(picked.sort(), [...kinds].sort());
     }
   }
@@ -128,10 +130,26 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
     for (const kind of Object.keys(table.waves)) {
       const plan = planWave(kind, { width: W, height: H, hx, hy, random });
       const bullets = waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed });
-      assert(bullets.every(b => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.angle) && b.speed > 0 && b.speed < HEART_SPEED));
+      assert(bullets.every(b => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.angle) && (b.type === 'laser' ? b.speed === 0 : b.speed > 0) && b.speed < HEART_SPEED));
       const delays = bullets.map(b => b.delay ?? 0);
       assert.deepEqual(delays, [...delays].sort((a, b) => a - b), 'volley releases are chronological');
       assert(pace.warn + delays.at(-1) < pace.waveEvery, 'next warning does not replace a pending volley');
+      if (plan.line) {
+        assert(Math.abs(hx - plan.openingX) < pace.warn * HEART_SPEED);
+        for (const b of bullets) {
+          assert(b.w > 0 && b.h > 0);
+          assert(Math.abs(b.x - plan.openingX) - b.w / 2 >= plan.halfGap - 1e-8, 'every part leaves the shared opening clear');
+          if (b.type === 'laser') {
+            assert(b.hold > .3 && b.hold < pace.waveEvery - pace.warn - b.delay);
+            assert(Math.min(b.w, b.h) <= 12 && Math.max(b.w, b.h) > 40, 'actual beam');
+          } else {
+            assert.equal(b.type, 'tide');
+            assert(Math.abs(Math.sin(b.angle)) === 1 && b.cells.length > 3);
+            assert(b.cells.every(c => c.y >= 0 && c.y + c.h <= b.h + 1e-6));
+          }
+        }
+        continue;
+      }
       if (typeof plan.side === 'number' || plan.side === 'both') {
         assert(plan.gap >= 2 && plan.gap <= 6);
         const lefts = bullets.filter(b => b.angle === 0), rights = bullets.filter(b => b.angle === Math.PI);

@@ -21,6 +21,12 @@ export const BULLET_ART = {
   smoke: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#8e76be" fill-opacity=".25" stroke="#c8b5e8" stroke-width="1"/><path d="M8 20C1 12 17 3 21 12c4 9-12 13-13 5-1-7 11-9 10-3s-7 7-8 3" fill="none" stroke="#ddd1f9" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#f0e4ff"/></svg>',
 };
 
+// 短冊を一つのSVGパスにする。同じ輪郭の中に細い白波が走る。
+export function tideArt({ cells, w, h }) {
+  const path = (inset) => cells.map(c => `M${c.x} ${(c.y + inset).toFixed(2)}h${c.w}v${c.h - inset * 2}h-${c.w}Z`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path fill="var(--wave-orb,#86d6c5)" d="${path(0)}"/><path fill="#f4ffff" d="${path(3)}"/></svg>`;
+}
+
 function drawWaveWarning(ctx, warning, width, height) {
   const { side, gap, otherGap, slope = 0, shots } = warning;
   const vertical = side === "top" || side === "bottom" || side === "vertical";
@@ -47,6 +53,29 @@ function drawWaveWarning(ctx, warning, width, height) {
     ctx.arc(x, y, 110, angle + .12, angle - .12, true); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "#ffe0b0b8"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
+  }
+  if (warning.line) {
+    // 初弾が点いた後も、未発射の光線と波頭だけを予告し続ける。
+    for (let i = warning.launched; i < shots.length; i++) {
+      const shot = shots[i];
+      ctx.strokeStyle = shot.delay ? "#d9bcffce" : "#ffdc9adb";
+      ctx.setLineDash([7, 5]); ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (shot.type === "laser") {
+        if (shot.w < shot.h) {
+          ctx.moveTo(shot.x, shot.y - shot.h / 2); ctx.lineTo(shot.x, shot.y + shot.h / 2);
+        } else {
+          ctx.moveTo(shot.x - shot.w / 2, shot.y); ctx.lineTo(shot.x + shot.w / 2, shot.y);
+        }
+      } else {
+        const left = shot.x - shot.w / 2;
+        const top = shot.y - shot.h / 2 + Math.sin(shot.angle) * shot.speed * .6;
+        for (const cell of shot.cells) ctx.lineTo(left + cell.x, top + cell.y + cell.h / 2);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    return;
   }
   if (warning.openingX != null) {
     // 輪・花はすべて縦の平行線になるため、入ってくる辺に実際の並びを点で映す。
@@ -126,7 +155,7 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
     ctx.globalAlpha = 1;
     // 弾の芯と当たり判定はDOM。軌跡だけを奥のCanvasへ描く。
     for (const b of bullets) {
-      if (b.word) continue;
+      if (b.word || b.type === "laser" || b.type === "tide") continue;
       const x = b.x + b.w / 2, y = b.y + b.h / 2;
       const vx = b.trailX ?? b.vx, vy = b.trailY ?? b.vy;
       const length = (b.drift ? 38 : 28) / Math.hypot(vx, vy);

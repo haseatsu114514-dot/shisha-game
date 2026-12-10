@@ -1,6 +1,8 @@
 // 雑念弾幕の難度表。舞台ごとに、予告つきの波を重み付きで一巡させる。
 // DOM・保存状態に触れない純関数だけを置く。数値の根拠は docs/spec/steam_mind_and_patterns.md。
 
+import { isLineWave, planLineWave, lineWaveShots } from "./steam-lines.js";
+
 /** 舞台の格。rank は難度表の段、pressure は心の重圧（steam-mind.js）。 */
 export const STEAM_STAGES = Object.freeze({
   practice: { rank: 0, pressure: 0 },
@@ -30,19 +32,19 @@ export const STEAM_TABLES = Object.freeze([
     waves: { sweep: 1 } },
   { id: "local", rank: 1, spawnEvery: .60, speedScale: .80, objects: 1, waveEvery: 3.1, waveSpeed: 190, warn: 1.05,
     eased: { spawnEvery: 1.4, speedScale: .60, objects: 1, waveEvery: 4, waveSpeed: 140, warn: 1.2 },
-    waves: { scallop: 1, fan: 1, rain: 1 } },
+    waves: { scallop: 1, tide: 1, fan: 1, twinBeam: 1, rain: 1 } },
   { id: "stir", rank: 2, spawnEvery: .57, speedScale: .86, objects: 1, waveEvery: 2.95, waveSpeed: 203, warn: 1,
     eased: { spawnEvery: 1.35, speedScale: .64, objects: 1, waveEvery: 3.85, waveSpeed: 148, warn: 1.15 },
-    waves: { ribbon: 1, fountain: 1, beads: 1 } },
+    waves: { ribbon: 1, springTide: 1, fountain: 1, relayBeam: 1, beads: 1 } },
   { id: "swell", rank: 3, spawnEvery: .54, speedScale: .92, objects: 2, waveEvery: 2.8, waveSpeed: 216, warn: .95,
     eased: { spawnEvery: 1.3, speedScale: .68, objects: 1, waveEvery: 3.7, waveSpeed: 156, warn: 1.1 },
-    waves: { pincer: 1, crown: 1, chevron: 1 } },
+    waves: { pincer: 1, breakers: 1, crown: 1, combBeam: 1, chevron: 1 } },
   { id: "whirl", rank: 4, spawnEvery: .51, speedScale: .98, objects: 2, waveEvery: 2.65, waveSpeed: 229, warn: .90,
     eased: { spawnEvery: 1.25, speedScale: .72, objects: 1, waveEvery: 3.55, waveSpeed: 164, warn: 1.05 },
-    waves: { dunes: 1, ring: 1, cascade: 1 } },
+    waves: { dunes: 1, undertow: 1, ring: 1, splitBeam: 1, cascade: 1 } },
   { id: "storm", rank: 5, spawnEvery: .48, speedScale: 1.04, objects: 2, waveEvery: 2.5, waveSpeed: 242, warn: .85,
     eased: { spawnEvery: 1.2, speedScale: .76, objects: 1, waveEvery: 3.4, waveSpeed: 172, warn: 1 },
-    waves: { weave: 1, lotus: 1, diagonal: 1 } },
+    waves: { weave: 1, stormTide: 1, lotus: 1, latticeBeam: 1, diagonal: 1 } },
 ].map(table => Object.freeze({ ...table, eased: Object.freeze(table.eased), waves: Object.freeze(table.waves) })));
 
 /** 舞台の格からその回の表を選ぶ。緩和は表の段を変えず、同じ表の eased 値で行う。 */
@@ -64,7 +66,11 @@ export function createWaveSequence(table, random = Math.random) {
   let remaining = [], last;
   return () => {
     if (!remaining.length) remaining = [...entries];
-    const choices = remaining.length > 1 ? remaining.filter(([kind]) => kind !== last) : remaining;
+    let choices = remaining.length > 1 ? remaining.filter(([kind]) => kind !== last) : remaining;
+    if (last && choices.length > 1) {
+      const otherShape = choices.filter(([kind]) => isLineWave(kind) !== isLineWave(last));
+      if (otherShape.length) choices = otherShape;
+    }
     let chosen = choices[0];
     if (choices.length > 1) {
       let roll = random() * choices.reduce((sum, [, weight]) => sum + weight, 0);
@@ -129,6 +135,8 @@ export function aimedEntry(width, height, hx, hy, chapterWave, random = Math.ran
 }
 
 export function planWave(kind, { width, height, hx, hy, random = Math.random }) {
+  const line = planLineWave(kind, width, hx, random);
+  if (line) return line;
   if (Object.hasOwn(BLOOMS, kind)) {
     // 輪と花は形を保ったまま上下に流れる。二つの模様の間に一本の道を通す。
     const radius = Math.min(width * .13, height * .18);
@@ -254,6 +262,7 @@ function driftingBlooms(plan, height, speed) {
 
 /** 予告も発射も同じ弾列を使う。時間差のある波は必ず発射順に返す。 */
 export function waveBullets(plan, { width, height, speed }) {
+  if (plan.line) return lineWaveShots(plan, width, height, speed);
   if (plan.side === "point") return pointBloom(plan, speed);
   if (Object.hasOwn(BLOOMS, plan.kind)) return driftingBlooms(plan, height, speed);
   const shots = Object.hasOwn(RAIN_WAVES, plan.kind) ? rainCurtain(plan, width, height, speed)

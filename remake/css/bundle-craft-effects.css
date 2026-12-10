@@ -105,6 +105,12 @@
 .dodge[data-stage="national"] { --wave-orb: #9cafff; --wave-star: #fd99cc; }
 .dodge[data-stage="world"] { --wave-orb: #efac57; --wave-star: #73ddd9; }
 .dodge[data-stage="exhibition"] { --wave-orb: #c38dff; --wave-star: #9aedff; }
+.dodge-line { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.dodge-line.laser {
+  background: linear-gradient(var(--beam-angle), var(--wave-star, #eabd75), #fff9e5 34% 66%, var(--wave-star, #eabd75));
+  box-shadow: 0 0 7px var(--wave-star, #eabd75);
+}
+.dodge-line.tide svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 3px var(--wave-orb, #86d6c5)); }
 .dodge-object { z-index: 2; }
 .dodge-object svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dodge-object.coal, .dodge-object.clock, .dodge-object.spark, .dodge-object.smoke, .dodge-object.orb { border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; opacity: 1; }
