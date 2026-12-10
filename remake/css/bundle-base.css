@@ -342,6 +342,12 @@ body.vn-open .weather-sheet.outdoor {
 /* 夜の色調補正（昼の絵しかない屋外・窓のある場所）: 暗く・青く・街の灯りは残す */
 .bg-img[data-tint="night"] { filter: brightness(0.7) saturate(0.7) contrast(1.05); box-shadow: inset 0 0 0 2000px rgba(12, 14, 48, 0.5); }
 .bg-img[data-tint="dim"] { filter: brightness(0.45) blur(2px); }
+/* 写真風背景の「実写＋ぼかし」（デバッグ切替・body.photo-bg-blur の時だけ）。
+   tint の filter を上書きせず両立させるため、tint 側の値へ blur を足した形で書く。
+   scale は、ぼかしで端が透けるのを隠すための少しの拡大。 */
+body.photo-bg-blur .bg-img { filter: blur(2.5px); transform: scale(1.04); }
+body.photo-bg-blur .bg-img[data-tint="night"] { filter: brightness(0.7) saturate(0.7) contrast(1.05) blur(2.5px); }
+body.photo-bg-blur .bg-img[data-tint="dim"] { filter: brightness(0.45) blur(2.5px); }
 
 /* ---------------------------------------------------------------- ボタン */
 .btn {

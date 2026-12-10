@@ -1002,6 +1002,8 @@ export const config = {
   dotPortraits: false,
   dotBackgrounds: false,
   dotBackgroundsVersion: DOT_BACKGROUNDS_VERSION,
+  // 写真風背景（第1章の試作・デバッグメニューで切替）: "off"（通常）／"photo"（実写）／"blur"（実写＋ぼかし）／"anime"（実写アニメ色調）
+  photoBackgrounds: "off",
 };
 
 setPortraitStyleSource(() => config.portraitStyle);
@@ -1027,6 +1029,8 @@ export function loadConfig() {
   // 既定は従来の絵（#4810）。新しい版で明示的にドット絵を選んだ場合だけ復元する。
   config.dotBackgrounds = saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === true;
   config.dotBackgroundsVersion = DOT_BACKGROUNDS_VERSION;
+  // 写真風背景は既定オフ。不正な保存値は通常の絵へ寄せる。
+  if (!["photo", "blur", "anime"].includes(config.photoBackgrounds)) config.photoBackgrounds = "off";
   return config;
 }
 
