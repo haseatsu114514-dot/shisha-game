@@ -383,6 +383,26 @@ try {
     await page.locator('[data-test="ch5-complete-credits"]').first().waitFor({ state: "attached", timeout: 15000 });
     assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch5 clear with saved mix shows no card button`);
 
+    if (name === "vertical") {
+      // 独立した試遊ページでもカードの小窓を開き、画像を保存して最終順位に戻れる。
+      await page.goto(new URL("tournament-result-preview.html", base).href);
+      const result = page.locator(".result-table.ts-revealed");
+      await result.waitFor({ timeout: 30000 });
+      const previewEntry = result.getByRole("button", { name: "フレーバーカード", exact: true });
+      assert(inside(await previewEntry.boundingBox(), viewport), "the preview has a visible flavor card button");
+      await previewEntry.click();
+      const previewDialog = page.getByRole("dialog", { name: "カードを作る" });
+      await previewDialog.locator('[data-test="flavor-card-preview"][src^="data:image/png"]').waitFor({ timeout: 15000 });
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        previewDialog.getByRole("button", { name: "画像で保存", exact: true }).click(),
+      ]);
+      assert.deepEqual(pngSize(await readFile(await download.path())), [1200, 760]);
+      await previewDialog.getByRole("button", { name: "閉じる", exact: true }).click();
+      await previewDialog.waitFor({ state: "detached" });
+      assert(await result.isVisible(), "closing the card returns to the preview standings");
+    }
+
     assert.deepEqual(errors, []);
     console.log(`PASS flavor card ${name} ${viewport.width}x${viewport.height}`);
     await context.close();

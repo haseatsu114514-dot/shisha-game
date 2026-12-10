@@ -205,7 +205,18 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/craft/flavor-card.js", "remake/js/craft/flavor-card-share.js", "remake/js/core/share-image.js", "remake/js/craft/result-save.js", "remake/js/chapters/ch1.js", "remake/css/look-vertical-result.css", "remake/css/look-vertical-sheet.css", "remake/test/browser/flavor_card.mjs"],
+      "paths": [
+        "remake/js/craft/flavor-card.js",
+        "remake/js/craft/flavor-card-share.js",
+        "remake/js/core/share-image.js",
+        "remake/js/craft/result-save.js",
+        "remake/js/chapters/ch1.js",
+        "remake/css/look-vertical-result.css",
+        "remake/css/look-vertical-sheet.css",
+        "remake/tournament-result-preview.html",
+        "remake/js/tournament-result-preview.js",
+        "remake/test/browser/flavor_card.mjs"
+      ],
       "run": ["node remake/test/browser/flavor_card.mjs"],
       "chrome": "playwright"
     },
