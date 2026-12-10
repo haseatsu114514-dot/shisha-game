@@ -1103,7 +1103,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host { inset-block: 0; }
 .vt-shell[data-sheet="menu"] .s-dm-leave { margin-top: calc(2 * var(--u)); border-top: 1px solid var(--r-line); padding-top: var(--u); }
-.vt-shell[data-sheet="menu"] .s-dm-item-group > .rs-btn { width: 100%; font-weight: 700; color: var(--r-lilac); }
+.vt-shell[data-sheet="menu"] .s-dm-item-group > .rs-btn { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; font-weight: 700; color: var(--r-lilac); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group > .rs-btn::after { content: "＋"; margin-inline-start: auto; }
 .vt-shell[data-sheet="menu"] .s-dm-item-group:has(> .s-dm-card) > .rs-btn::after { content: "−"; }
 /* 日付・体力・所持金の帯: 1段目に日付と天気・大会まで、2段目に体力と所持金 */

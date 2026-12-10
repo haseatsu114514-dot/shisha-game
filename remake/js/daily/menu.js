@@ -1,5 +1,5 @@
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
-// ステータス／人間関係／持ち物の3タブ。中身は保存データを読むだけで、書き換えるのはタイトルへ戻るときだけ。
+// 今日／人間関係／持ち物の3タブ。盤を灯すときは既存の盤の確定・保存を使う。
 // 「システム」タブは撤去した（#4871 オーナー決定 2026-12-06）: 設定はタブ列の下の固定の札、タイトルへ戻るは
 // 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。大会の規則・DAY2の案内は MENU から外した（スロットノートは人間関係タブの図鑑の並びへ移した・2026-12-09）
 // （規則は C.STATION で読める。スロット本体と記録は残す）。常連図鑑・猫図鑑は人間関係タブの中から開く。
@@ -83,7 +83,6 @@ export async function openMenu({ tab = "status", canSave = () => true, current =
   const stillCurrent = () => state === owner && current();
   try {
     SE.uiDecide?.();
-    // 紙の絵（img/ui/paper/menu-bg.webp）は起動時に他のUIの絵と一緒に読んである（core/ui.js）。読めなくても同じ色の紙と帯で開く。
     const seen = { tab: MENU_TABS.some((t) => t.id === tab) ? tab : "status" };
     for (;;) {
       const action = await showMenu(seen.tab, { saveOk: !!canSave(), saveRule, seen });
