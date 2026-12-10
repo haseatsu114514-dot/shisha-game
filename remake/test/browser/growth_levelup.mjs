@@ -74,7 +74,15 @@ await suite("growth-levelup", async (runCheck) => {
       void (await import("./js/chapters/ch5.js")).resumeChapterFive();
     });
     // 章クリアの経験値はその場でレベルと火種になる（止めて見せる画面は無い）。観音堂で振り返ると、そのまま盤が開く
-    await page.locator(t("ch5-continue")).click();await page.locator(t("ch5-complete")).waitFor();assert.equal(await page.locator(BLOCKING).count(),0);
+    await page.locator(t("ch5-continue")).click();
+    const completed = page.locator(t("ch5-complete"));
+    const finaleText = page.locator("#vn.active .vn-text");
+    for (let i = 0; i < 120 && !await completed.isVisible(); i++) {
+      if (await finaleText.isVisible()) await page.keyboard.press("Enter");
+      await page.waitForTimeout(150);
+    }
+    await completed.waitFor();
+    assert.equal(await page.locator(BLOCKING).count(),0);
     assert.deepEqual(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem(finalCore.SAVE_KEY));return{cleared:s.flags._ch5_cleared,level:s.growth.level,fire:s.growth.hidane.any,xp:s.growth.xp};}),
       {cleared:true,level:3,fire:4,xp:460});
     await assertFits(page,t("ch5-reflect"));await page.locator(t("ch5-reflect")).click();
@@ -577,6 +585,9 @@ await suite("growth-levelup", async (runCheck) => {
     const deal=await page.evaluate(async()=>{
       const growth=await import("./js/core/growth.js"),core=await import("./js/core/state.js"),shop=await import("./js/daily/shop.js"),{DB}=await import("./js/core/data.js");
       growth.setGrowthPreview(true);growth.ensureGrowth().nodes=["K23"];core.state.weatherSeed=42;
+      // 値引きの検査は、りおと顔を合わせたことのある状態で店頭から始める。
+      core.state.met.rio = true;
+      core.state.flags._intro_rio = true;
       const id=shop.SHOP_FLAVORS.find(id=>shop.shopFlavorPrice(DB.flavorById[id],shop.SHOP_FLAVORS)<DB.flavorById[id].price);
       const price=shop.shopFlavorPrice(DB.flavorById[id],shop.SHOP_FLAVORS);window.dealBefore={money:core.state.money,stock:shop.flavorStock(id),day:core.state.day,slot:core.state.slot,stamina:core.state.stamina};
       window.dealShop=shop.openShop();return {id,price};
@@ -857,7 +868,8 @@ await suite("growth-levelup", async (runCheck) => {
       await tap(t("kannon-reflect"));
       for (let i = 0; i < 60 && !(await page.locator(t("growth-board")).count()); i++) {
         const next = page.locator(".vn-box");
-        if (await next.isVisible()) await tap(".vn-box");
+        // 登場演出がクリックを受け止める間は、台詞送りのキーを使って入力できるまで待つ。
+        if (await next.isVisible()) await page.keyboard.press("Enter");
         await page.waitForTimeout(150);
       }
       await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
@@ -1298,8 +1310,14 @@ await suite("growth-levelup", async (runCheck) => {
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
 
     await page.locator(t("rule-sheet")).waitFor({ timeout: 60000 }); await page.locator(t("rule-sheet-close")).click();
-    await page.waitForFunction(() => __remake.state.day === 33 && __remake.state.slot === 1
-      && document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), null, { timeout: 60000 });
+    const mukaiMap = () => __remake.state.day === 33 && __remake.state.slot === 1
+      && !!document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show");
+    const introText = page.locator("#vn.active .vn-text");
+    for (let i = 0; i < 240 && !await page.evaluate(mukaiMap); i++) {
+      if (await introText.isVisible()) await page.keyboard.press("Enter");
+      await page.waitForTimeout(250);
+    }
+    await page.waitForFunction(mukaiMap);
     await page.locator(t("pin-ch3_tokyo_mukai")).click(); await page.locator(t("map-go")).click();
     await page.locator("#modal.show button", { hasText: "店番ゲームで働く" }).click();
     // シフトは店番（Issue #4254・adf149fd）になり、注文を選ぶ手順は無くなった（検査では店番を即終了する・support.mjs）
