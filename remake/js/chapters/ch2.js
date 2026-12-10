@@ -5,7 +5,7 @@ import { DB, bgUrl } from "../core/data.js";
 import { el, yen } from "../core/util.js";
 import { createChapterActions } from "../core/chapter-actions.js";
 import { storeLogo } from "../core/store-logos.js";
-import { state, save, requestResumeOnBoot, flushPendingSave } from "../core/state.js";
+import { state, config, save, requestResumeOnBoot, flushPendingSave } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { layers, showScreen, setBg, enterScene, imageReady, chapterTitle, toast, withScenePreparation, withSceneLoading } from "../core/ui.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
@@ -17,7 +17,7 @@ import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { MAP, STATION, STOPS, ROOMS, loadChapterTwoDialogues, loadPreparationDialogues } from "./ch2-city-data.js";
 import { trainRide } from "../core/scene-motions.js";
 import { cueTransition } from "../core/transitions.js";
-import { playBgm, preloadBgm } from "../core/audio.js";
+import { currentBgm, playBgm, preloadBgm } from "../core/audio.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { advanceToChapterTwo, dayOneProgress, cityVisits, recordCityVisit } from "./ch2-progress.js";
 
@@ -105,6 +105,26 @@ async function checkpoint(stage) {
   save();
 }
 
+// 背景と並行して次の曲を読み、まだ再生できなければ前の曲を流したまま会話や地図を出す。
+function prepareSceneBgm(owner, key) {
+  const request = owner.bgmRequest = Symbol();
+  const enabled = () => !config.mute && !config.muted && Number(config.bgmVolume) > 0;
+  const ready = enabled() ? preloadBgm(key) : null;
+  const start = () => {
+    if (current(owner) && owner.bgmRequest === request) playBgm(key);
+  };
+  return () => {
+    const previous = currentBgm();
+    if (!previous || previous === key || !enabled()) {
+      start();
+    } else {
+      void (ready || preloadBgm(key)).then(loaded => {
+        if (currentBgm() === previous && (loaded || !enabled())) start();
+      });
+    }
+  };
+}
+
 // place を渡すと、背景の切り替えを入店の幕（行き先の名前つき）で開く（第1章の店に入るときと同じ型）。
 async function scene(id, background, dialogue = id, place = null) {
   const owner = session;
@@ -112,13 +132,13 @@ async function scene(id, background, dialogue = id, place = null) {
   if (!DB.dialogues[id]) throw new Error(`台本がありません: ${id}`);
   owner.scene = id;
   const bgm = background?.includes("bg_tonari_inside") ? "tonari" : CITY_BGM;
+  const startBgm = prepareSceneBgm(owner, bgm);
   if (background) {
-    void preloadBgm(bgm);
     if (place) cueTransition("place", { spotId: place.id, label: place.name, area: CH2_CITY_NAME });
     await withScenePreparation(enterScene(background));
   }
   if (!current(owner)) return false;
-  playBgm(bgm);
+  startBgm();
   showScreen("none", null);
   layers.hud.replaceChildren();
   const controller = new AbortController();
@@ -133,12 +153,13 @@ async function scene(id, background, dialogue = id, place = null) {
 
 async function mapBackground() {
   const owner = session;
+  const startBgm = prepareSceneBgm(owner, CITY_BGM);
   const ready = await withScenePreparation(imageReady(MAP.day, 15000));
   if (!current(owner)) return false;
   owner.mapAvailable = ready;
   await withScenePreparation(setBg(ready ? MAP.day : null, { brief: true }));
   if (!current(owner)) return false;
-  playBgm(CITY_BGM);
+  startBgm();
   return true;
 }
 
