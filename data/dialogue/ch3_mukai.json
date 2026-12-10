@@ -26,7 +26,7 @@
         {
           "speaker": "mukai_master",
           "face": "normal",
-          "text": "俺は重い葉、苦手なんだけどな"
+          "text": "……重い葉は苦手だ。顔で決めるな"
         },
         {
           "speaker": "mashiro",
@@ -196,7 +196,12 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "ハットをかぶった、すっごく大きい人なんだって。僕、ちょっと出にくくて"
+          "text": "ハットをかぶった、すっごく大きい人なんだって"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "sad",
+          "text": "シガーマンさん、こわいよねぇ……。会ったら僕、お茶出して逃げる"
         },
         {
           "speaker": "hajime",
@@ -261,7 +266,7 @@
         {
           "speaker": "mukai_master",
           "face": "normal",
-          "text": "……さあな"
+          "text": "シガーマン？ ……さあな。俺は、コーヒーの話しかできん"
         },
         {
           "speaker": "",
@@ -1090,7 +1095,32 @@
         {
           "speaker": "",
           "face": "",
-          "text": "閉店後、裏口のベンチの前で、ムカイさんがしゃがんでいた。"
+          "text": "閉店後、裏口へ向かうムカイさんに声をかけた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "ムカイさん"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "normal",
+          "text": "猫は裏だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "いえ、ムカイさんに。何か手伝えることがあれば"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "normal",
+          "text": "俺に会いに？ ……そうか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ムカイさんについて裏へ出た。ベンチの前で、彼はしゃがんだ。"
         },
         {
           "speaker": "",
