@@ -7,13 +7,12 @@ import { renderSceneArt } from "../core/scene-art.js";
 import { play, hooks } from "../vn/engine.js";
 
 const TONARI = "res://assets/backgrounds/bg_tonari_inside.png";
-const SHOTS = new Set(["room", "lamps", "coal", "bowl", "customer", "hose", "depart", "empty"]);
+const SHOTS = new Set(["room", "lamps", "bowl", "customer", "hose", "depart", "empty"]);
 
 export async function playTonariOpening({ signal, dialogue = DB.dialogues.ch1_opening, onRoomReady } = {}) {
   if (signal?.aborted) return { cancelled: true };
   const { url, tint } = sceneBg(TONARI, timeOfDay());
   const urls = {
-    coal: bgUrl("bg_tonari_opening_coal"),
     bowl: makingUrl("hajime_craft_pack.png"),
     bench: makingUrl("bench_base.png"),
     customer: bgUrl("bg_tonari_customer_hands"),
@@ -36,7 +35,6 @@ export async function playTonariOpening({ signal, dialogue = DB.dialogues.ch1_op
   const scene = el("div.tonari-opening.bg-img.show", { "aria-hidden": "true", dataset: { shot: "room", test: "tonari-opening" } }, [
     room,
     el("div.to-workbench", { style: available.bench ? { backgroundImage: `url("${urls.bench}")` } : {} }),
-    picture("coal", "to-coal"),
     picture("bowl", "to-bowl"),
     picture("customer", "to-customer"),
     picture("smoke", "to-smoke"),
@@ -50,7 +48,7 @@ export async function playTonariOpening({ signal, dialogue = DB.dialogues.ch1_op
     scene.dataset.portraitShot = id === "ch1_opening" ? line.portrait_shot || "" : "";
     if (id !== "ch1_opening") { scene.dataset.shot = "room"; return; }
     if (!SHOTS.has(line.shot)) return;
-    const required = { coal: ["coal"], bowl: ["bowl"], customer: ["customer"], hose: ["customer"] }[line.shot] || [];
+    const required = { bowl: ["bowl"], customer: ["customer"], hose: ["customer"] }[line.shot] || [];
     scene.dataset.shot = required.every(key => available[key]) ? line.shot : "room";
   };
   hooks.onLine = onLine;

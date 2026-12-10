@@ -20,7 +20,8 @@ import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
-import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
+import { paginateForBox } from "../../vn/layout.js";
+import { showSpeechLines, createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
 import { waterView } from "./craft/water.js";
 import { mixView } from "./craft/mix.js";
@@ -239,7 +240,7 @@ export function createCraftScene(frame) {
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
   const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
-  intro.addEventListener("animationend", (event) => { if (event.animationName === "vtc-intro-leave") hideIntro(); });
+  intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
     const summary = liveGuide()?.querySelector(":scope > summary");
     if (summary) relayTap(summary);
@@ -446,7 +447,7 @@ export function createCraftScene(frame) {
 
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
-    if (!bench || introducedBenches.has(bench)) return;
+    if (!bench || panel?.dataset.lightBriefing === "true" || introducedBenches.has(bench)) return;
     introducedBenches.add(bench);
     clearTimeout(introTimer);
     intro.hidden = true;
@@ -468,6 +469,10 @@ export function createCraftScene(frame) {
     if (url !== ambientUrl) { ambientUrl = url; frame.setAmbient(url); }
   }
 
+  function fitCoach() {
+    if (!coachText) sayText.replaceChildren();
+    else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
+  }
   function sync() {
     bench = liveBench();
     const nextDef = viewFor(bench);
@@ -486,10 +491,13 @@ export function createCraftScene(frame) {
     syncRank();
     view.sync(panel, bench);
     const say = view.coach(bench);
-    if (say !== coachText) { coachText = say; sayText.textContent = say; }
+    if (say !== coachText) {
+      coachText = say;
+      fitCoach();
+    }
     thermo.sync(view.thermo?.(bench) || null);
     const source = bench.querySelector(".draw-feel-gauge");
-    const hideDraw = !source || source.hidden;
+    const hideDraw = viewDef === waterView || !source || source.hidden;
     if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
     if (!hideDraw) {
       const { current, forecast } = source.dataset;
@@ -524,7 +532,7 @@ export function createCraftScene(frame) {
     },
     leave() { hideIntro(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
-    relayout() { backgroundDirty = true; spotlight.relayout(); },
+    relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},
   };
 }

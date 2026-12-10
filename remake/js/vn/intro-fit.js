@@ -19,6 +19,7 @@ export function mountIntro(host, parent, { brief = false } = {}) {
     host.classList.add("intro-fitted");
     if (brief) {
       // 最初の描画から全体を見せ、背後の画面に入力を通す。
+      host.dataset.brief = "true";
       host.classList.add("in");
       targets.forEach(target => { target.style.pointerEvents = "none"; });
     }
