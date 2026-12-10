@@ -26,7 +26,7 @@ const shot=async(page,name)=>{
   if(!shots)return;
   // Freeze a representative visual frame, not the game's collision/count state.
   await page.evaluate(()=>{
-    window.shotAnimations=[...document.querySelectorAll('.dodge-word-cut,.dodge-slash-fx,.dodge-slash-impact')].flatMap(n=>n.getAnimations({subtree:true}));
+    window.shotAnimations=[...document.querySelectorAll('.dodge-crystal-cut,.dodge-slash-fx,.dodge-slash-impact')].flatMap(n=>n.getAnimations({subtree:true}));
     for(const animation of shotAnimations){animation.pause();animation.currentTime=100;}
   });
   await page.screenshot({path:`${shots}/${name}.png`});
@@ -64,7 +64,7 @@ try {
       const shapes=new WeakMap();
       window.enemies=()=>{
         const m=new DOMMatrix(document.querySelector('.dodge-heart').style.transform);
-        return [...document.querySelectorAll('.dodge-word,.dodge-object,.dodge-line')].map(node=>{
+        return [...document.querySelectorAll('.dodge-object,.dodge-line')].map(node=>{
           const t=new DOMMatrix(node.style.transform);
           if(node.matches('.dodge-line.tide')&&!shapes.has(node)){
             // Read the rectangles in the painted crest (M x y h width v height h -width Z).
@@ -75,7 +75,7 @@ try {
             shapes.set(node,cells);
           }
           return {node,x:t.e,y:t.f,w:parseFloat(node.style.width)||node.offsetWidth,h:parseFloat(node.style.height)||node.offsetHeight,
-            hx:m.e+14,hy:m.f+14,word:node.classList.contains('dodge-word'),cells:shapes.get(node)};
+            hx:m.e+14,hy:m.f+14,crystal:node.classList.contains('crystal'),cells:shapes.get(node)};
         });
       };
       window.inStroke=(b,reach)=>bulletBodyTouches(b,rect=>geometry.slashTouchesBullet(rect,b.hx,b.hy,-Math.PI/2,reach,captureShark?Math.PI/2:undefined));
@@ -94,9 +94,9 @@ try {
         }
         const before=Number(button().dataset.cutWords),profile=geometry.slashProfile(before);
         const all=enemies();let near=all.filter(b=>inStroke(b,profile.reach));
-        const lateral=near.some(b=>b.word&&!geometry.slashTouchesBullet(b,b.hx,b.hy,-Math.PI/2,profile.reach));
-        if(captureShark&&Math.floor((before+near.filter(b=>b.word).length)/3)>Math.floor(before/3))near=[...new Set([...near,...all.filter(b=>bulletBodyTouches(b,rect=>geometry.sharkPulseTouchesBullet(rect,b.hx,b.hy,profile.reach*1.5)))])];
-        const words=near.filter(b=>b.word).length;
+        const lateral=near.some(b=>b.crystal&&!geometry.slashTouchesBullet(b,b.hx,b.hy,-Math.PI/2,profile.reach));
+        if(captureShark&&Math.floor((before+near.filter(b=>b.crystal).length)/3)>Math.floor(before/3))near=[...new Set([...near,...all.filter(b=>bulletBodyTouches(b,rect=>geometry.sharkPulseTouchesBullet(rect,b.hx,b.hy,profile.reach*1.5)))])];
+        const words=near.filter(b=>b.crystal).length;
         button().dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));
         let slowRatios=[];
         if(captureGlow){
@@ -104,8 +104,8 @@ try {
           const dt=Math.min(.05,(now-previousTime)/1000);
           for(const b of enemies()){const p=original.get(b.node),v=velocities.get(b.node);if(p&&v&&dt>0&&Math.hypot(v.vx,v.vy)>1)slowRatios.push(Math.hypot(b.x-p.x,b.y-p.y)/dt/Math.hypot(v.vx,v.vy));}
         }
-        const halves=[...document.querySelectorAll('.dodge-word-cut')];
-        return {lateral,sharkPulse:!!document.querySelector('[data-test="shark-bite"][data-pulse="true"]'),wasGlow,slowRatios,glow:document.querySelector('[data-test="dodge"]').dataset.afterglow,before,words,pieces:halves.length,split:halves.every(n=>n.children.length===2&&n.children[0].textContent===n.children[1].textContent),still:halves.every(n=>[...n.children].every(h=>getComputedStyle(h).animationName==='none')),near:near.length,removed:near.every(b=>!b.node.isConnected),after:Number(button().dataset.cutWords),recharge:Number(button().dataset.cooldown),reach:Number(button().dataset.reach),feedback:document.querySelector('[data-test="slash-feedback"]').textContent};
+        const halves=[...document.querySelectorAll('.dodge-crystal-cut')];
+        return {lateral,sharkPulse:!!document.querySelector('[data-test="shark-bite"][data-pulse="true"]'),wasGlow,slowRatios,glow:document.querySelector('[data-test="dodge"]').dataset.afterglow,before,words,pieces:halves.length,split:halves.every(n=>n.children.length===2&&!!n.children[0].querySelector('svg')&&n.children[0].innerHTML===n.children[1].innerHTML),still:halves.every(n=>[...n.children].every(h=>getComputedStyle(h).animationName==='none')),near:near.length,removed:near.every(b=>!b.node.isConnected),after:Number(button().dataset.cutWords),recharge:Number(button().dataset.cooldown),reach:Number(button().dataset.reach),feedback:document.querySelector('[data-test="slash-feedback"]').textContent};
       };
       // Let the real countdown finish, then capture the very first gameplay RAF.
       // Both the first spawn and the recharge clock start at the same frame on every host.
@@ -188,10 +188,10 @@ try {
           for (let i=0; i<4; i++) {
             if (!frames.size) return 'ended';
             const near = inRange();
-            const hasWord = near.some(b => b.word);
-            const lateral = !captureShark || near.some(b => b.word && !geometry.slashTouchesBullet(b, b.hx, b.hy, -Math.PI/2, Number(button().dataset.reach)));
-            const small = near.find(b => !b.word && b.w <= 40 && b.h <= 40);
-            if (!button().disabled && (kind === 'word' ? hasWord && lateral : !hasWord && small)) {
+            const hasWord = near.some(b => b.crystal);
+            const lateral = !captureShark || near.some(b => b.crystal && !geometry.slashTouchesBullet(b, b.hx, b.hy, -Math.PI/2, Number(button().dataset.reach)));
+            const small = near.find(b => !b.crystal && b.w <= 40 && b.h <= 40);
+            if (!button().disabled && (kind === 'crystal' ? hasWord && lateral : !hasWord && small)) {
               if (small) window.smallTarget = small.node;
               return 'ready';
             }
@@ -204,12 +204,33 @@ try {
       }
       return false;
     };
-    // Visual fixture only: preserve a word's own rotation and cut in world stroke direction.
-    const rotated=await page.evaluate(()=>{
-      const node=document.createElement('div');node.className='dodge-word';node.textContent='斜めに来る言葉';
+    if (!mobile && !afterglow && !shark) {
+      const ambient = await page.evaluate(async () => {
+        const { buildSteamWorld } = await import('./js/craft/steam-art.js');
+        const world = buildSteamWorld(390, 414);
+        const thought = world.root.querySelector('.dodge-thought');
+        const bullets = [];
+        const samples = [0, 2.5, 3.45, 4.5, 7].map(time => {
+          world.draw(time, 195, 207, bullets);
+          return { visible: !thought.hidden, opacity: Number(thought.style.opacity) };
+        });
+        return { samples, words: world.root.querySelectorAll('.dodge-thought').length,
+          scenery: world.root.getAttribute('aria-hidden'), bullets: bullets.length,
+          forecast: !!world.root.querySelector('.dodge-forecast') };
+      });
+      assert.deepEqual(ambient.samples.map(s => s.visible), [false, true, true, false, false]);
+      assert(ambient.samples[2].opacity > .15 && ambient.samples[2].opacity <= .22);
+      assert.equal(ambient.words, 1);
+      assert.equal(ambient.scenery, 'true');
+      assert.equal(ambient.bullets, 0);
+      assert.equal(ambient.forecast, false);
+    }
+    // Visual fixture only: preserve a crystal's own rotation and cut in world stroke direction.
+    const rotated=await page.evaluate(async()=>{
+      const node=document.createElement('div');node.className='dodge-object crystal';node.innerHTML=(await import('./js/craft/steam-art.js')).BULLET_ART.crystal;
       node.style.transform='translate(320px, 120px) rotate(30deg)';document.querySelector('.dodge').append(node);
       const b={node,x:320,y:120,w:node.offsetWidth,h:node.offsetHeight};
-      window.rotatedCut=geometry.buildWordCutFx(b,392,207,-Math.PI/2,80);node.remove();document.querySelector('.dodge').append(rotatedCut);
+      window.rotatedCut=geometry.buildCrystalCutFx(b,392,207,-Math.PI/2,80);node.remove();document.querySelector('.dodge').append(rotatedCut);
       const matrix=new DOMMatrix(rotatedCut.style.transform);
       return {angle:Math.atan2(matrix.b,matrix.a),clips:[...rotatedCut.children].map(n=>n.style.clipPath)};
     });
@@ -222,11 +243,11 @@ try {
     assert.equal(empty.after,0);assert.equal(empty.feedback,'空振り');assert.equal(empty.uses,'1');
     let total=0,cumulative=0,maxSeen=0,measuredSlow=false,lateralSeen=false,pulseSeen=false; const tiers=new Set([0]);
     for(let attempt=0;attempt<12 && total<(afterglow||shark?3:6);attempt++) {
-      assert(await seekShot('word'), 'No reachable real word before steam end');
+      assert(await seekShot('crystal'), 'No reachable real crystal before steam end');
       const result=await page.evaluate(()=>strike());
       assert(result.removed);assert.equal(result.after,result.before+result.words);
-      assert.equal(result.pieces,result.words);assert(result.split,'Each cut word should leave two matching clipped halves');
-      if(mobile)assert(result.still,'Reduced-motion word halves must not animate');
+      assert.equal(result.pieces,result.words);assert(result.split,'Each cut crystal should leave two matching clipped halves');
+      if(mobile)assert(result.still,'Reduced-motion crystal halves must not animate');
       if(afterglow&&!result.wasGlow&&Math.floor(result.after/3)>Math.floor(result.before/3)){
         measuredSlow=true;assert.equal(result.glow,"true");assert(result.slowRatios.length>0,"observe surviving real bullets");
         // CSS transform行列の丸め誤差は0.2%未満。速度が0.65倍かを実移動で検査する。
@@ -242,18 +263,18 @@ try {
 
     }
     if(shark){
-      assert(total>=3&&lateralSeen&&pulseSeen,"learned shark must bite sideways and pulse at three words");
+      assert(total>=3&&lateralSeen&&pulseSeen,"learned shark must bite sideways and pulse at three crystals");
       await page.evaluate(()=>{for(let i=0;i<1800&&frames.size;i++)advance();restoreFrames();});
       await page.waitForSelector('.result-card.show');assert(await page.evaluate(()=>cs.steam.sharkPulses>=1));
-      assert.equal(await page.locator('.dodge-slash-fx,.dodge-slash-impact,.dodge-word-cut').count(),0);assert.deepEqual(errors,[]);
-      console.log('[attack growth] PASS: learned M-W7 real lateral word hits, three-combo radial bite, jaws and cleanup');await page.close();continue;
+      assert.equal(await page.locator('.dodge-slash-fx,.dodge-slash-impact,.dodge-crystal-cut').count(),0);assert.deepEqual(errors,[]);
+      console.log('[attack growth] PASS: learned M-W7 real lateral crystal hits, three-combo radial bite, jaws and cleanup');await page.close();continue;
     }
     if(afterglow){
       assert(total>=3&&measuredSlow,"K22 must slow actual surviving bullets after three consecutive cuts");
       await dodgeFrames(170);assert.equal(await page.locator('[data-test="dodge"]').getAttribute('data-afterglow'),'false',"the slowdown expires after three seconds");
       await page.evaluate(()=>{for(let i=0;i<1800&&frames.size;i++)advance();restoreFrames();});
       await page.waitForSelector('.result-card.show');assert(await page.evaluate(()=>cs.steam.afterglows>=1));
-      assert.equal(await page.locator('.dodge-slash-fx,.dodge-slash-impact,.dodge-word-cut,.dodge-refresh-fx').count(),0);
+      assert.equal(await page.locator('.dodge-slash-fx,.dodge-slash-impact,.dodge-crystal-cut,.dodge-refresh-fx').count(),0);
       assert.deepEqual(errors,[]);console.log('[attack growth] PASS: K22 real bullet motion x0.65, three-cut trigger, three-second expiry and cleanup');
       await page.close();continue;
     }
@@ -285,7 +306,7 @@ try {
     await shot(page,`growth-${mobile?'mobile-reduced':'desktop'}`);
     await page.evaluate(()=>{for(let i=0;i<1800 && frames.size;i++)advance();restoreFrames();});
     await page.waitForSelector('.result-card.show');
-    assert.equal(await page.locator('.dodge-slash-fx,.dodge-slash-impact,.dodge-word-cut,.dodge-refresh-fx').count(),0);
+    assert.equal(await page.locator('.dodge-slash-fx,.dodge-slash-impact,.dodge-crystal-cut,.dodge-refresh-fx').count(),0);
     assert.equal(await page.evaluate(()=>cs.steam.wordsCut),cumulative);
     assert.equal(await page.evaluate(()=>cs.steam.combo),0);assert.equal(await page.evaluate(()=>cs.steam.maxCombo),maxSeen);
     // Use a fresh drill for the isolated object so a late spawn in the combo
@@ -318,7 +339,7 @@ try {
     assert.equal(await page.locator('[data-test="dodge-slash"]').getAttribute('data-reach'),'80');
     assert.equal(await page.locator('[data-test="dodge-slash"]').getAttribute('data-recharge'),'1.8');
     assert.deepEqual(errors,[]);
-    console.log(`[attack growth] PASS: ${mobile?'touch/reduced motion':afterglow?'PC + K22 actual motion':'PC'} real words, approved tiers, miss/repeat, refresh retention, damage breaks combo, total/maximum preserved, cleanup and initial-practice reset and isolated small-object strike`);
+    console.log(`[attack growth] PASS: ${mobile?'touch/reduced motion':afterglow?'PC + K22 actual motion':'PC'} real crystals, approved tiers, miss/repeat, refresh retention, damage breaks combo, total/maximum preserved, cleanup and initial-practice reset and isolated small-object strike`);
     await page.close();
   }
 } finally {await browser.close();}

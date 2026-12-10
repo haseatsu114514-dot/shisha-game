@@ -201,8 +201,8 @@ function sideCurtain(plan, width, height, speed) {
       if (kind === "pincer") delay = row * .42;
       if (kind === "dunes") delay += .18 * (1 + Math.cos(lane * .9 + row));
       if (kind === "weave") delay += odd * .12;
-      const wordLane = (kind === "sweep" && lane % 2) || (kind === "pincer" && lane === (center < 4 ? 8 : 0));
-      const type = wordLane ? "word" : odd ? "spark" : "orb";
+      const crystalLane = (kind === "sweep" && lane % 2) || (kind === "pincer" && lane === (center < 4 ? 8 : 0));
+      const type = crystalLane ? "crystal" : odd ? "spark" : "orb";
       const shot = { type, x: left ? -20 : width + 20, y: (lane + .5) * height / SWEEP_LANES,
         angle: left ? 0 : Math.PI, speed: kind === "sweep" ? speed : speed * .88 };
       if (kind !== "sweep") shot.delay = delay;

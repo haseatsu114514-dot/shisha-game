@@ -134,7 +134,7 @@ try {
     assert.equal(await hitColor.jsonValue(),'rgb(255, 93, 115)');
     await shot(page,`heart-hit-${name}`);
     await page.waitForSelector('.result-card.show',{timeout:25000});
-    assert.equal(await page.locator('.dodge-slash-fx,.dodge-refresh-fx,.dodge-thought-echo,.dodge-word-cut,.dodge-word,.dodge-object').count(),0);
+    assert.equal(await page.locator('.dodge-slash-fx,.dodge-refresh-fx,.dodge-thought-echo,.dodge-crystal-cut,.dodge-word,.dodge-object').count(),0);
     assert(await button.isDisabled());
     const result=await page.evaluate(()=>({...cs.steam}));
     assert(result.slashesUsed>=5);assert.equal(result.refreshesUsed,mobile?0:1);assert.equal(result.score,Math.max(0,100-result.hits*14));

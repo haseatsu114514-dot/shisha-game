@@ -896,6 +896,15 @@ export const SE = {
     noise({ dur: 0.18, vol: 0.1, filter: 700, delay: 0.42 });
   },
   // 蒸らし専用。切断は硬く、被弾は低く、かすりは短い高音。
+  // 弾は短い粒音、波は低い滑音、レーザーは溜めから鋭く落ちる音。同時発射は一音にまとめる。
+  steamFire: (kind) => {
+    if (!seEnabled() || rotateHeld) return;
+    if (kind === "charge") tone({ freq: 350, to: 700, type: "sine", dur: .16, vol: .065 });
+    else if (kind === "laser") tone({ freq: 1175, to: 245, type: "sawtooth", dur: .14, vol: .055 });
+    else if (kind === "tide") tone({ freq: 220, to: 480, type: "sine", dur: .16, vol: .10 });
+    else if (kind === "volley") tone({ freq: 880, to: 490, type: "triangle", dur: .07, vol: .09 });
+    else tone({ freq: 625, to: 420, type: "triangle", dur: .045, vol: .055 });
+  },
   steamSlash: (hit, tier = 0) => {
     if (!seEnabled() || rotateHeld) return;
     noise({ dur: .10, vol: hit ? .21 : .11, filter: 1300, sweepTo: 5200, q: .72 });

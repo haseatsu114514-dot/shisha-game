@@ -246,7 +246,7 @@ export const LESSONS = [
     text: "バイトの客足が増え、店からの売上ボーナスが増える", scene: "lesson_minto_calling" },
   { id: "M-S1", cell: "-1,-1", board: "sense", who: "sumi", need: 0, reward: "skill", name: "蒸らしアタック",
     hint: "盤の道が届いたら、スミさんが蒸らしの技を教えてくれる",
-    text: "蒸らしで雑念の言葉を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
+    text: "蒸らしで雑念の結晶を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
   { id: "M-S2", cell: "2,-2", board: "sense", who: "adam", need: 5, sig: true, reward: "skill", name: "単体の美学",
     hint: "アダムと仲良くなると、一つの葉で勝負するやり方を教えてもらえそう",
     text: "葉1種だけで作る「単体で勝負」を選べる。その葉の熟練度の高さが深みとして評価される", scene: "lesson_adam_single" },

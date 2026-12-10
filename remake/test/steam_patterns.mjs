@@ -5,7 +5,7 @@ import { isLineWave } from '../js/craft/steam-lines.js';
 import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
-const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, WORD_HALF_H = 13.5, OBJECT_HALF = 11;
+const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, CRYSTAL_HALF = 10, OBJECT_HALF = 11;
 
 // 大会と通常の練習は章で進む。章のない練習とチュートリアルは practice。
 const byChapter = { 1: 'local', 2: 'prefectural', 3: 'national', 4: 'world', 5: 'exhibition' };
@@ -130,13 +130,13 @@ for (const kind of ['fallingStars', 'passingStars']) {
 const sweep = planWave('sweep', { width: W, height: H, hx: 300, hy: 200, random: seq([.7, .1]) });
 assert.deepEqual(sweep, { kind: 'sweep', side: 1, gap: 2 });
 const legacy = [];
-for (let i = 0; i < 9; i++) { if (Math.abs(i - 2) <= 1) continue; legacy.push({ type: i % 2 ? 'word' : 'orb', x: W + 20, y: (i + 0.5) * H / 9, angle: Math.PI, speed: 205 }); }
+for (let i = 0; i < 9; i++) { if (Math.abs(i - 2) <= 1) continue; legacy.push({ type: i % 2 ? 'crystal' : 'orb', x: W + 20, y: (i + 0.5) * H / 9, angle: Math.PI, speed: 205 }); }
 assert.deepEqual(waveBullets(sweep, { width: W, height: H, speed: 205 }), legacy);
 
 // 乱数・心の位置を振って、全種類の波に「予告を見てから間に合う通り道」が残ることを確かめる。
 let seed = 2519;
 const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-const halfHeight = b => (b.type === 'word' ? WORD_HALF_H : OBJECT_HALF) + HIT_R;
+const halfHeight = b => (b.type === 'crystal' ? CRYSTAL_HALF : OBJECT_HALF) + HIT_R;
 const laneSafeInterval = (bullets, height) => {
   // 横方向の壁: 弾の無い連続区間のうち最も広い所（心の中心が居てよい範囲）を返す。
   const ys = bullets.map(b => {

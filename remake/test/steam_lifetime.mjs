@@ -16,7 +16,7 @@ const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve()
 
 async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], refreshRadius = 90, onDraw } = {}) {
   const ready = deferred(), help = deferred(), countdown = deferred(), sleeps = [], frames = new Map();
-  const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [] };
+  const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [], firing: [] };
   const nodes = new Map();
   class Node extends EventTarget {
     constructor() {
@@ -49,7 +49,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     '../core/util.js': { el: (selector, attrs) => { const node = new Node(); Object.assign(node.dataset, attrs?.dataset); nodes.set(selector, node); return node; }, sleep: ms => { const d = deferred(); sleeps.push({ ms, ...d }); return d.promise; }, clamp: (x, a, b) => Math.max(a, Math.min(b, x)), rand: () => .5, pick: a => a[0] },
     '../core/ui.js': { countdown: () => { metrics.countdown++; return countdown.promise; }, shake: noop },
-    '../core/audio.js': { SE: new Proxy({}, { get: () => noop }) },
+    '../core/audio.js': { SE: new Proxy({ steamFire: kind => metrics.firing.push({ kind, now }) }, { get: (sounds, key) => sounds[key] || noop }) },
     '../core/stats.js': { tier01: () => 0, step: () => 1 },
     '../core/stat-step-tables.js': { REFRESH_RADII: [refreshRadius], REFRESH_LABELS: ['小さな範囲'], refreshRestoresMental: () => false },
     './session.js': { benchRoot: () => activeRoot, stepPanel: (_step, _title, hint) => { metrics.hint = hint; return panel; }, waitBenchReady: () => ready.promise,
@@ -65,7 +65,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning, level, graze, lightEffects) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning, lightEffects); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { spark: '' } },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
-    './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildWordCutFx: noop },
+    './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildCrystalCutFx: noop },
     './steam-heart.js': { HEART_SIZE: 28, bulletBodyTouches: (b, touches) => touches(b), heartHitRadius: () => 5, heartTouchesBullet: () => {
       const hit = nextBulletHits;
       nextBulletHits = false;
@@ -123,7 +123,7 @@ function assertCancelled(h) {
 }
 
 test('10-minute tournament shows a warning on the first frame and keeps spawning through the last second', async () => {
-  const frames = [], seen = new WeakSet();
+  const frames = [], seen = new Set();
   let lastSpawn = 0;
   const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 1, steamSeconds: 600 },
     onDraw(time, bullets, warning) {
@@ -136,6 +136,13 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
   assert.equal(frames[0].wave, 'passingStars');
   assert(frames.every(f => f.bullets || f.wave));
   assert(new Set(frames.map(f => f.wave).filter(Boolean)).size >= 6);
+  const kinds = new Set([...seen].map(b => b.type));
+  assert(kinds.has('crystal'));
+  assert(!kinds.has('word'));
+  const firing = h.metrics.firing.filter(sound => sound.kind !== 'charge');
+  assert(firing.some(sound => sound.kind === 'volley'));
+  assert(firing.every((sound, i) => i === 0 || sound.now - firing[i - 1].now >= 120));
+  assert(firing.length < seen.size);
   assert(lastSpawn > 19.2 && lastSpawn < 20);
   assert(Math.abs(frames.at(-1).time - 20) < .051);
 });
