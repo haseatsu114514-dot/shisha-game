@@ -18,13 +18,13 @@ import { craftConditions, temperatureAfterSteam, steamFocusNote, rollSteamVariat
 import { renewalCraft } from "../core/craft-version.js";
 import { buildSteamTemperature } from "./steam-forecast.js";
 import { steamClimate } from "./steam-climate.js";
-import { buildSteamWorld, HEART_ART, BULLET_ART } from "./steam-art.js";
+import { buildSteamWorld, tideArt, HEART_ART, BULLET_ART } from "./steam-art.js";
 import { makingUrl } from "../core/data.js";
 import { buildMentalTrace } from "./mental.js";
 import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildWordCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
-import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
-import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
+import { HEART_SIZE, heartHitRadius, bulletBodyTouches, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
+import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -203,7 +203,7 @@ export async function runSteamDodge(cs) {
   };
   const recycleBullet = (node, type) => {
     node.remove();
-    if (!type) return;
+    if (!type || type === "laser" || type === "tide") return;
     const free = bulletPool.get(type) || [];
     if (pooledBullets < 90) { free.push(node); pooledBullets++; }
     bulletPool.set(type, free);
@@ -292,7 +292,7 @@ export async function runSteamDodge(cs) {
     const cleared = [];
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
-      if (touches(b)) { cleared.push(b); recycleBullet(b.node, b.type); bullets.splice(i, 1); }
+      if (bulletBodyTouches(b, touches)) { cleared.push(b); recycleBullet(b.node, b.type); bullets.splice(i, 1); }
     }
     return cleared;
   };
@@ -449,10 +449,15 @@ export async function runSteamDodge(cs) {
     bullets.push({ node, type, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, drift, age: 0, w, h, word });
   };
   const spawn = () => {
-    const side = Math.floor(rand(0, 4));
-    const x = side === 0 ? -24 : side === 1 ? W + 24 : rand(20, W - 20);
-    const y = side === 2 ? -24 : side === 3 ? H + 24 : rand(20, H - 20);
-    const angle = Math.atan2(hy - y, hx - x), speed = rand(140, 190) * pace.speedScale;
+    if (table.rank && warning && time < warning.due) {
+      // 予告中は、長い言葉も心から離れた左右の縁を縦に通す。
+      const x = hx < W / 2 ? W - 48 : 48;
+      const fromTop = hy >= H / 2;
+      addBullet("word", x, fromTop ? -24 : H + 24, fromTop ? Math.PI / 2 : -Math.PI / 2, 150 * pace.speedScale);
+      return;
+    }
+    const { x, y, angle } = aimedEntry(W, H, hx, hy, table.rank > 0, random);
+    const speed = rand(140, 190) * pace.speedScale;
     const isWord = spawnCount++ % 5 !== 4;
     if (isWord) addBullet("word", x, y, angle, speed * 0.8);
     else {
@@ -461,11 +466,23 @@ export async function runSteamDodge(cs) {
       for (let i = 0; i < count; i++) addBullet(type, x, y, angle + (i - (count - 1) / 2) * 0.24, speed);
     }
   };
+  const addLine = shot => {
+    const { type, w, h, speed, angle } = shot;
+    const x = shot.x - w / 2, y = shot.y - h / 2;
+    const node = el(`div.dodge-line.${type}`, { "aria-hidden": "true",
+      style: { width: `${w}px`, height: `${h}px`, transform: `translate3d(${x}px,${y}px,0)`,
+        "--beam-angle": w > h ? "0deg" : "90deg" },
+      html: type === "tide" ? tideArt(shot) : "" });
+    box.append(node);
+    bullets.push({ type, node, x, y, w, h, speed, cells: shot.cells, until: shot.hold ? time + shot.hold : undefined,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
+  };
   const launchWave = (plan) => {
     if (plan.launched === 0) box.classList.remove("warning");
     let shot = plan.shots[plan.launched];
     while (shot && time >= plan.due + (shot.delay ?? 0)) {
-      addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.drift);
+      if (plan.line) addLine(shot);
+      else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.drift);
       shot = plan.shots[++plan.launched];
     }
     if (!shot) warning = null;
@@ -569,13 +586,18 @@ export async function runSteamDodge(cs) {
         refreshLabel(); slashLabel();
         renderTemperature(temperatureAfterSteam(cs, Math.min(1, time / dur) * seconds, heatJitter));
         moveInput(dt);
-        if (time >= nextSpawn && time < dur - 0.8) { spawn(); nextSpawn = time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur); }
         if (time >= nextWave && time < dur - 2) {
           const plan = planWave(nextWaveKind(), { width: W, height: H, hx, hy, random });
           warning = { ...plan, shots: waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed }), launched: 0, due: time + pace.warn };
           box.classList.add("warning"); box.dataset.wave = warning.kind;
-          box.dataset.side = typeof warning.side === "number" ? (warning.side ? "right" : "left") : warning.side;
+          const side = warning.side;
+          box.dataset.side = side === "point" ? (warning.y < 0 ? "top" : "bottom")
+            : typeof side === "number" ? (side ? "right" : "left") : side;
           nextWave = time + pace.waveEvery;
+        }
+        if (time >= nextSpawn && time < dur - 0.8) {
+          spawn();
+          nextSpawn = time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
         }
         if (warning && time >= warning.due) launchWave(warning);
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
@@ -588,6 +610,9 @@ export async function runSteamDodge(cs) {
         let grazedBullet, grazesThisFrame = 0;
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
+          if (b.until !== undefined && time >= b.until) {
+            recycleBullet(b.node, b.type); bullets.splice(i, 1); continue;
+          }
           let dx = b.vx * bulletDt, dy = b.vy * bulletDt;
           if (b.drift && bulletDt > 0) {
             const drift = waveDriftOffset(b.drift, b.age + bulletDt) - waveDriftOffset(b.drift, b.age);
@@ -650,7 +675,7 @@ export async function runSteamDodge(cs) {
         setPlayerMental(cs, level); setData(box, "mental", level);
         if (MIND_LEVELS.indexOf(level) > MIND_LEVELS.indexOf(peakMind)) peakMind = level;
         if (level === "clear") clearSeconds += dt;
-        world.draw(time, hx, hy, bullets, warning && time < warning.due ? warning : null, level, inv ? null : grazeCue);
+        world.draw(time, hx, hy, bullets, warning && (warning.line || time < warning.due) ? warning : null, level, inv ? null : grazeCue);
         for (let i = transients.length - 1; i >= 0; i--) {
           if (time >= transients[i].until) { recycleFx(transients[i]); transients.splice(i, 1); }
         }

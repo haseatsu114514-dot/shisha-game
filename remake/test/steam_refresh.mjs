@@ -64,7 +64,7 @@ async function checkRefresh(name, viewport, mobile) {
     const result=await page.locator('.rc-lines').textContent();
     const stats=await page.evaluate(()=>({...cs.steam}));
     assert.equal(stats.score,Math.max(0,100-stats.hits*14),'Dodge score must depend only on avoided hits');
-    assert.equal(await page.locator('.dodge-word,.dodge-object').count(),0,'End cleanup left active bullets');
+    assert.equal(await page.locator('.dodge-word,.dodge-object,.dodge-line').count(),0,'End cleanup left active bullets');
     await page.locator('[data-test="step-next"]').click();await page.evaluate(()=>window.running);
     return {result,stats};
   };
@@ -87,7 +87,7 @@ async function checkRefresh(name, viewport, mobile) {
           b.some(b=>b.distance<=radius)&&b.some(b=>b.distance>radius&&b.distance<=180)) {
         const times=window.spawnTimes={at:performance.now(),next:0};
         const observer=new MutationObserver(list=>{
-          if(list.some(m=>[...m.addedNodes].some(n=>n.classList?.contains('dodge-word')||n.classList?.contains('dodge-object')))) {
+          if(list.some(m=>[...m.addedNodes].some(n=>n.matches?.('.dodge-word,.dodge-object,.dodge-line')))) {
             times.next=performance.now();observer.disconnect();
           }
         });observer.observe(document.querySelector('.dodge'),{childList:true});
@@ -128,7 +128,11 @@ async function checkRefresh(name, viewport, mobile) {
   assert(performance.now()-chargeStarted>6000, 'Recharge bypassed the 8-second wait');
   assert.equal(await button.getAttribute('data-remaining'),'1');
   assert.equal(await button.locator('.action-recharge').textContent(),'');
-  const second=await page.evaluate(()=>consume('x'));
+  // 規則弾の通り道が空く瞬間にもリチャージは完了する。範囲に実弾が入ったフレームで使う。
+  const second=await (await page.waitForFunction(()=>{
+    const radius=T.steam.refreshEffect().radius;
+    return enemies().some(b=>b.distance<=radius) && consume('x');
+  },null,{timeout:5000})).jsonValue();
   assert(second.near>0&&second.correctlyRemoved,'Recharged refresh did not clear real bullets');
   assert.equal(await button.getAttribute('data-remaining'),'0');assert(await button.isDisabled());
   const baseResult=await finish();assert.equal(baseResult.stats.refreshesUsed,2);

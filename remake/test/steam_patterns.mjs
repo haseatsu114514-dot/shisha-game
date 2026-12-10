@@ -1,7 +1,8 @@
 // 雑念弾幕: 舞台の難度、種類を使い切る抽選、予告を見てから避けられる通り道。
 // 実行: node remake/test/steam_patterns.mjs
 import assert from 'node:assert/strict';
-import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
+import { isLineWave } from '../js/craft/steam-lines.js';
+import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
 const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, WORD_HALF_H = 13.5, OBJECT_HALF = 11;
@@ -33,13 +34,32 @@ for (let i = 1; i < order.length; i++) {
 assert.deepEqual(steamPace(steamTableFor('practice')), { spawnEvery: .46, speedScale: 1, objects: 2, waveEvery: 2.8, waveSpeed: 205, warn: .75 });
 assert.deepEqual(steamPace(steamTableFor('practice'), true), { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .75 });
 assert.deepEqual(steamTableFor('practice').waves, { sweep: 1 });
-assert.deepEqual(Object.keys(steamTableFor('local').waves), ['sweep', 'fan', 'rain']);
+const chapterWaves = STEAM_TABLES.slice(1).flatMap(table => Object.keys(table.waves));
+assert.equal(new Set(chapterWaves).size, 25, 'each chapter has its own five formations');
+
+// 各章の既存3種は2種が縦、1種が横。追加の光線と波頭も縦の通り道を空ける。狙い撃ちも上下が各2/6を占める。
+for (const table of STEAM_TABLES.slice(1)) {
+  const plans = Object.keys(table.waves).map(kind => planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .5 }));
+  assert.equal(plans.filter(p => !p.line && ['top','bottom','vertical','point'].includes(p.side)).length, 2);
+  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','tide']);
+}
+for (const chapterWave of [false, true]) {
+  const counts = { top: 0, bottom: 0, left: 0, right: 0 };
+  for (let i = 0; i < 12; i++) {
+    const { x, y, angle } = aimedEntry(W, H, W/2, H/2, chapterWave, () => (i + .5) / 12);
+    const side = y < 0 ? 'top' : y > H ? 'bottom' : x < 0 ? 'left' : 'right';
+    counts[side]++;
+    if (chapterWave && (side === 'top' || side === 'bottom')) assert(Math.abs(Math.sin(angle)) > 2 * Math.abs(Math.cos(angle)));
+  }
+  assert.deepEqual(counts, chapterWave ? { top: 4, bottom: 4, left: 2, right: 2 } : { top: 3, bottom: 3, left: 3, right: 3 });
+}
 
 // 段が上がるほど密・速・短い予告。救済は同じ表のまま必ず通常より緩い。
 const harder = (a, b) => b.spawnEvery < a.spawnEvery && b.speedScale > a.speedScale && b.waveEvery < a.waveEvery && b.waveSpeed > a.waveSpeed && b.warn <= a.warn;
 for (let i = 0; i < STEAM_TABLES.length; i++) {
   const table = STEAM_TABLES[i], normal = steamPace(table), eased = steamPace(table, true);
   assert.equal(table.rank, i);
+  if (i > 0) assert.equal(Object.keys(table.waves).length, 5);
   assert(Object.isFrozen(table) && Object.isFrozen(table.eased) && Object.isFrozen(table.waves));
   assert(harder(eased, normal), `${table.id}: eased must be easier than normal`);
   assert(eased.objects <= normal.objects && eased.warn >= normal.warn);
@@ -47,8 +67,6 @@ for (let i = 0; i < STEAM_TABLES.length; i++) {
     const previous = STEAM_TABLES[i - 1];
     assert(harder(steamPace(previous), normal), `${table.id} is not harder than ${previous.id}`);
     assert(harder(steamPace(previous, true), eased), `${table.id} eased is not harder than ${previous.id} eased`);
-    for (const kind of Object.keys(previous.waves)) assert(table.waves[kind] > 0, `${table.id} dropped ${kind}`);
-    assert(Object.keys(table.waves).length > Object.keys(previous.waves).length, `${table.id} adds no new wave`);
   }
   // 最上段でも狙い撃ちは心より遅い（導入前の最大190px/秒×倍率）。
   assert(190 * normal.speedScale < HEART_SPEED, `${table.id}: aimed shots outrun the heart`);
@@ -70,6 +88,7 @@ for (const table of STEAM_TABLES.slice(1)) {
         last = kind;
         return kind;
       });
+      assert.notEqual(isLineWave(picked[0]), isLineWave(picked[1]), 'the first two include both a formation and a beam or crest');
       assert.deepEqual(picked.sort(), [...kinds].sort());
     }
   }
@@ -104,28 +123,45 @@ const laneSafeInterval = (bullets, height) => {
   }
   return best;
 };
-for (const [W, H] of [[784, 414], [570, 570]]) for (const table of STEAM_TABLES) for (const eased of [false, true]) {
+for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (const table of STEAM_TABLES) for (const eased of [false, true]) {
   const pace = steamPace(table, eased);
   for (let n = 0; n < 400; n++) {
     const hx = 16 + random() * (W - 32), hy = 16 + random() * (H - 32);
     for (const kind of Object.keys(table.waves)) {
       const plan = planWave(kind, { width: W, height: H, hx, hy, random });
       const bullets = waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed });
-      assert(bullets.every(b => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.angle) && b.speed > 0 && b.speed < HEART_SPEED));
+      assert(bullets.every(b => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.angle) && (b.type === 'laser' ? b.speed === 0 : b.speed > 0) && b.speed < HEART_SPEED));
       const delays = bullets.map(b => b.delay ?? 0);
       assert.deepEqual(delays, [...delays].sort((a, b) => a - b), 'volley releases are chronological');
       assert(pace.warn + delays.at(-1) < pace.waveEvery, 'next warning does not replace a pending volley');
-      if (kind === 'sweep' || kind === 'pincer' || kind === 'ribbon') {
+      if (plan.line) {
+        assert(Math.abs(hx - plan.openingX) < pace.warn * HEART_SPEED);
+        for (const b of bullets) {
+          assert(b.w > 0 && b.h > 0);
+          assert(Math.abs(b.x - plan.openingX) - b.w / 2 >= plan.halfGap - 1e-8, 'every part leaves the shared opening clear');
+          if (b.type === 'laser') {
+            assert(b.hold > .3 && b.hold < pace.waveEvery - pace.warn - b.delay);
+            assert(Math.min(b.w, b.h) <= 12 && Math.max(b.w, b.h) > 40, 'actual beam');
+          } else {
+            assert.equal(b.type, 'tide');
+            assert(Math.abs(Math.sin(b.angle)) === 1 && b.cells.length > 3);
+            assert(b.cells.every(c => c.y >= 0 && c.y + c.h <= b.h + 1e-6));
+          }
+        }
+        continue;
+      }
+      if (typeof plan.side === 'number' || plan.side === 'both') {
         assert(plan.gap >= 2 && plan.gap <= 6);
         const lefts = bullets.filter(b => b.angle === 0), rights = bullets.filter(b => b.angle === Math.PI);
         // 挟み撃ちは左右とも空く帯（重なり）に居れば両方を避けられる。
         const safe = laneSafeInterval(bullets, H);
         assert(safe && safe[1] - safe[0] >= 60, `${table.id}/${kind}: safe band too narrow ${JSON.stringify(safe)}`);
-        if (kind === 'pincer') {
+        if (plan.side === 'both') {
           assert.equal(Math.abs(plan.gap - plan.otherGap), 1);
           assert(lefts.length && rights.length);
-          assert.equal(lefts[0].delay ?? 0, plan.leftFirst ? 0 : .42);
-          assert.equal(rights[0].delay ?? 0, plan.leftFirst ? .42 : 0);
+          const secondDelay = kind === 'pincer' ? .42 : .28;
+          assert.equal(lefts[0].delay, plan.leftFirst ? 0 : secondDelay);
+          assert.equal(rights[0].delay, plan.leftFirst ? secondDelay : 0);
         }
         if (kind === 'ribbon') {
           assert.equal(plan.kind, 'ribbon');
@@ -139,13 +175,23 @@ for (const [W, H] of [[784, 414], [570, 570]]) for (const table of STEAM_TABLES)
         const wallSpeed = bullets[0].speed;
         const arrival = pace.warn + Math.max(0, Math.min(hx + 20, W + 20 - hx) - OBJECT_HALF) / wallSpeed;
         assert(reach <= arrival, `${table.id}/${kind}${eased ? '/eased' : ''}: needs ${reach.toFixed(2)}s, wall in ${arrival.toFixed(2)}s`);
-      } else if (kind === 'rain' || kind === 'diagonal') {
-        if (kind === 'rain') assert(bullets.every(b => b.type === 'orb' && b.angle === Math.PI / 2));
+      } else if (kind === 'ring' || kind === 'lotus') {
+        const fromTop = plan.side === 'top';
+        assert(fromTop || plan.side === 'bottom');
+        assert.equal(bullets.length, kind === 'ring' ? 48 : 68);
+        assert(bullets.every(b => (fromTop ? b.y < 0 : b.y > H) && b.angle === (fromTop ? Math.PI/2 : -Math.PI/2)));
+        assert(bullets.every(b => Math.abs(b.x - plan.openingX) >= plan.halfGap + OBJECT_HALF + HIT_R));
+        assert(bullets.some(b => b.type === 'orb') && bullets.some(b => b.type === 'spark'));
+        assert(Math.abs(hx - plan.openingX) < pace.warn * HEART_SPEED, 'opening reachable before either bloom enters');
+      } else if (plan.side === 'top' || plan.side === 'vertical') {
+        if (plan.side === 'top') assert(bullets.every(b => ['orb','spark'].includes(b.type) && b.angle === Math.PI / 2));
         else {
           assert(bullets.some(b => b.y < 0) && bullets.some(b => b.y > H), 'diagonal sends an opposing volley');
           assert(Math.abs(plan.slope) > 0 && delays.at(-1) === .46);
         }
-        assert.equal(bullets.filter(b => !b.delay).length, RAIN_LANES - 3);
+        const tracks = new Set(bullets.map(b => Math.round(2 * ((b.x - plan.slope * (b.y - H / 2)) / W * RAIN_LANES - .5)) / 2));
+        assert.equal([...tracks].filter(Number.isInteger).length, RAIN_LANES - 3);
+        assert(tracks.size >= 2 * (RAIN_LANES - 3) - 2, 'beads also fill the half lanes outside the opening');
         const laneW = W / RAIN_LANES, slope = plan.slope ?? 0;
         const project = (x, y) => x - slope * (y - H / 2);
         const margin = (OBJECT_HALF + HIT_R) * (1 + Math.abs(slope));
@@ -160,22 +206,26 @@ for (const [W, H] of [[784, 414], [570, 570]]) for (const table of STEAM_TABLES)
         const arrival = Math.min(...bullets.map(b => pace.warn + (b.delay ?? 0)
           + Math.max(0, Math.abs(hy - b.y) - OBJECT_HALF) / (Math.abs(Math.sin(b.angle)) * b.speed)));
         assert(reach <= arrival, `${table.id}/${kind} unreachable`);
-      } else if (kind === 'fan') {
-        assert(Math.hypot(hx - plan.x, hy - plan.y) >= 200, `${table.id}/fan fired point-blank`);
-        assert.equal(bullets.length, 5);
-        assert.equal(bullets.filter(b => b.type === 'word').length, 1);
-        // 外側の弾より外へ出るのに要る横移動が、予告と到達までに間に合う。
-        const distance = Math.hypot(hx - plan.x, hy - plan.y), side = distance * Math.sin(.4) + OBJECT_HALF + HIT_R;
-        assert(side / HEART_SPEED <= pace.warn + (distance - OBJECT_HALF) / Math.max(...bullets.map(b => b.speed)));
-      } else if (kind === 'ring') {
-        assert(Math.hypot(hx - plan.x, hy - plan.y) >= 220, `${table.id}/ring too close`);
-        assert.equal(bullets.length, 20);
-        assert.equal(bullets.filter(b => !b.delay).length, 10);
-        assert(delays.at(-1) === .46);
-        assert(Math.abs(bullets[10].angle - bullets[0].angle - 2 * Math.PI - Math.PI / 10) < 1e-10);
-        // 角度をずらした前後の波の隙間に居られる。
-        const arc = Math.hypot(hx - plan.x, hy - plan.y) * 2 * Math.PI / bullets.length;
-        assert(arc - 2 * (OBJECT_HALF + HIT_R) >= 35);
+      } else {
+        assert.equal(plan.side, 'point');
+        const distance = Math.hypot(hx - plan.x, hy - plan.y);
+        assert(distance >= 200, `${table.id}/${kind} fired point-blank`);
+        const rows = new Set(delays);
+        assert.equal(rows.size, kind === 'fountain' ? 3 : 2);
+        assert(bullets.every(b => b.type === ([...rows].indexOf(b.delay) % 2 ? 'spark' : 'orb')));
+        // どの段にも同じ角度の抜け道があり、予告中にそこへ移れる（盤外へ避ける必要もない）。
+        const offsets = bullets.map(b => b.angle - plan.angle);
+        assert(Math.min(...offsets) < -.6 && Math.max(...offsets) > .6);
+        assert(plan.y < 0 || plan.y > H);
+        assert(Math.abs(Math.sin(plan.angle)) > Math.abs(Math.cos(plan.angle)), 'fan opening must run up or down');
+        const nearest = Math.min(...offsets.map(Math.abs));
+        assert(nearest >= .26 && 2 * (distance * Math.sin(nearest) - OBJECT_HALF - HIT_R) >= 60);
+        const reachable = Array.from({ length: 41 }, (_, i) => i * 4 - 80).some(radial => {
+          const x = plan.x + (distance + radial) * Math.cos(plan.angle);
+          const y = plan.y + (distance + radial) * Math.sin(plan.angle);
+          return x >= 16 && x <= W - 16 && y >= 16 && y <= H - 16 && Math.hypot(hx - x, hy - y) < pace.warn * HEART_SPEED;
+        });
+        assert(reachable, `${table.id}/${kind} opening is out of reach`);
       }
     }
   }
