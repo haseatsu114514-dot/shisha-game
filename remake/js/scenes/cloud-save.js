@@ -1,9 +1,9 @@
 import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
-import { layers, modal, toast } from "../core/ui.js";
+import { CLOUD_SAVE_SESSION_KEY, layers, modal, toast } from "../core/ui.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { applySlots, exportSaveText, parseSaveText } from "./save-transfer.js";
-import { CLOUD_SAVE_CONFLICT, CLOUD_SAVE_SESSION_KEY, CLOUD_SAVE_TOO_LARGE, createCloudSaveSync, saveDigest } from "../core/cloud-save-sync.js";
+import { CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE, createCloudSaveSync, saveDigest } from "../core/cloud-save-sync.js";
 
 const SYNC_INTERVAL = 60_000;
 const GAME_ROOT = new URL("../../", import.meta.url);

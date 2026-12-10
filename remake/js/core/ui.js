@@ -22,8 +22,8 @@ import { withLoadingNotice } from "./module-loading.js";
 import { withLoading, comicLoadingRequired } from "./loading.js";
 import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
-import { CLOUD_SAVE_SESSION_KEY } from "./cloud-save-sync.js";
 
+export const CLOUD_SAVE_SESSION_KEY = "suien_cloud_save_enabled";
 export const layers = {};
 
 export function initLayers() {

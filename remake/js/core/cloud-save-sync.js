@@ -1,6 +1,5 @@
 // 端末が最後に同期した版を覚え、サーバーが同じ版のときだけ自動で更新する。
 export const CLOUD_SAVE_MAX_LENGTH = 950000;
-export const CLOUD_SAVE_SESSION_KEY = "suien_cloud_save_enabled";
 export const CLOUD_SAVE_CONFLICT = "cloud-save-conflict";
 export const CLOUD_SAVE_TOO_LARGE = "cloud-save-too-large";
 
