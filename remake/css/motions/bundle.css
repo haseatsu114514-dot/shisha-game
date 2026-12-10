@@ -647,6 +647,9 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 .vt-kj .kuji-card:not(.kuji-short) :is(.kuji-desc, .kuji-dupe, .kuji-hidane) { font-size: 28px; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-dupe { margin: 0 auto; }
 .vt-kj .kuji-close { width: 76px; height: 76px; font-size: 42px; }
+@media (max-width: 380px) {
+  .vt-kj .kuji-close { width: 96px; height: 96px; }
+}
 .vt-kj .kj-banner { top: -46px; font-size: 34px; }
 
 /* 上位賞の札。箔押しの版と景品窓を別にし、説明の長さが違う札にも同じ縁を使う。 */
