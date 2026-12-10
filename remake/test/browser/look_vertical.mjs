@@ -3069,7 +3069,7 @@ await suite("look_vertical", async (check) => {
     const coach = page.locator(".vtc-say-text");
     const confirm = page.locator(t("vt-water-ok"));
     const level = async () => Number(await page.locator(t("water-meter")).getAttribute("aria-valuenow"));
-    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。白線が「軽い」の枠に入ったら離せ");
+    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ");
     assert.equal(await confirm.isDisabled(), true);
     // 注文の黄枠は軽い帯の上下に一致し、白線だけが水量に従って動く。
     const targetBand = await page.evaluate(() => {
@@ -3101,15 +3101,16 @@ await suite("look_vertical", async (check) => {
     }
     await holdShell(page, "vt-water-pour", 400);
     const shallow = await level();
-    assert(await page.locator(".vtc-suction").evaluate(node => Number(node.style.getPropertyValue("--suction-pos")) > 0 && node.dataset.zone === "short"));
+    assert(await page.locator(".vtc-suction").evaluate(node => Number(node.style.getPropertyValue("--suction-pos")) === 0 && node.dataset.zone === "short"));
     assert(shallow > 0 && shallow < 44, `the first short pour stays below the light band: ${shallow}`);
-    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。白線が「軽い」の枠に入ったら離せ");
+    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ");
     assert.equal(await confirm.isDisabled(), true);
     await holdShell(page, "vt-water-pour", 0, async () => {
       await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) > 64);
     });
     await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "少しこぼせ。「軽い」で離すと決定だ");
     assert.equal(await confirm.isDisabled(), true);
+    assert(await page.locator(".vtc-suction").evaluate(node => Number(node.style.getPropertyValue("--suction-pos")) === 1 && node.dataset.out === "high"));
     await page.locator(t("vt-water-drain")).evaluate(button => {
       button.addEventListener("pointerdown", event => {
         button.__testHeldPointer = { pointerId: event.pointerId, pointerType: event.pointerType, isPrimary: event.isPrimary };
@@ -3153,7 +3154,7 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry });
 
   // #4873: 注ぐ・こぼすを離してボトルがまっすぐに戻ったら、水面も水平（左右の高さが同じ）になり、軸の位置の高さが水量どおり
-  // （青い水面＝点線の水位の線）で止まる。以前は水面の傾き・波が 6〜7 秒ゆれ続け、まっすぐなのに目安の線とずれて見えた。
+  // で止まる。以前は水面の傾き・波が 6〜7 秒ゆれ続け、まっすぐなのに目安の線とずれて見えた。
   await check("water-surface-flat-when-bottle-straight", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", setup: { onboarding: true, water: 0.3 } });
@@ -3162,7 +3163,8 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
     const surface = () => page.evaluate(() => {
       const ys = [...document.querySelector(".vtc-w-surf").getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
-      const level = document.querySelector(".vtc-w-level").getPointAtLength(0).y;
+      const q = Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100;
+      const level = 680 - q * 471;
       return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
@@ -3191,10 +3193,6 @@ await suite("look_vertical", async (check) => {
     await page.waitForTimeout(600);
     const later = await surface();
     assert(later.spread === rest.spread && later.angle === rest.angle && Math.abs(later.offset - rest.offset) < 1e-6, `and it stays put: ${JSON.stringify(later)}`);
-    // 「普通」の帯の中央は水量0.50の高さ。最初の金縁のボトル（2026-12-09 に戻した）の内側は底755・上209（SVGの座標）。
-    const level = await page.evaluate(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100);
-    const surfaceY = await page.evaluate(() => document.querySelector(".vtc-w-level").getPointAtLength(0).y);
-    assert(Math.abs(surfaceY - (680 - level * 471)) < .1, `visible surface follows the fill: ${surfaceY}`);
   }, { ...TALL, pageEntry: entry });
 
   await check("craft-water-in-the-shell", async (page) => {
@@ -3211,7 +3209,7 @@ await suite("look_vertical", async (check) => {
     const waterLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const waterSpots = [
       { target: ".vtc-bottle", say: "煙は水をくぐって冷える", live: waterLive },
-      { target: ".vtc-suction", say: "右の白線が今の水位だ。下から軽い・普通・重いの順だ", live: waterLive },
+      { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が右のゲージだ。下から軽い・普通・重いの順だ", live: waterLive },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "注ぐのは長押し。大会では手際も見られてる。一度で止めろ", live: waterLive },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "満タンで注ぎ続けるとあふれるぞ。こぼした分もあふれた分も減点だ", live: waterLive },
       { target: ".vtc-suction", say: "水で決めた吸い感は、詰め方と穴あけでも動くぞ", live: waterLive, last: true },
@@ -3262,8 +3260,12 @@ await suite("look_vertical", async (check) => {
         digits: /\d/.test(scale.textContent), right: box(scale).right, shell: box(document.querySelector('[data-test="vt-craft"]')).right };
     });
     const empty = await suction();
-    assert.equal(await page.locator(".vtc-w-level").evaluate(node => node.getBBox().y), 680);
-    assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["short", "少ない", 0, ""], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
+    const guide = page.locator(".vtc-w-line2");
+    const guideMarks = () => guide.evaluate(node => [node.getBBox().y, node.getBBox().height, getComputedStyle(node).stroke]);
+    const fixed = await guideMarks();
+    assert(Math.abs(fixed[0] - (680 - .56 * 471)) < .01 && Math.abs(fixed[1] - .12 * 471) < .01, "yellow lines mark the two draw limits");
+    assert.equal(fixed[2], "rgb(255, 220, 114)");
+    assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["short", "少ない", 0, "low"], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
     assert.deepEqual(empty.names.map(([name]) => name), ["重い", "普通", "軽い"]);
     assert.deepEqual(empty.fill, { high: 0, ideal: 0, low: 0 });
     assert(empty.names.every(([, weight]) => weight >= 700) && !empty.digits && empty.right <= empty.shell, JSON.stringify(empty));
@@ -3301,14 +3303,14 @@ await suite("look_vertical", async (check) => {
       === document.querySelector('#screen [data-test="water-step"]').dataset.zone);
     assert(await page.locator('.vtc > .draw-feel-gauge').isHidden());
     assert.equal(await page.locator(t("water-meter")).getAttribute("aria-valuetext"), "吸い感　普通");
-    assert.equal(await page.locator(".vtc-w-line2, .vtc-w-band").count(), 0);
+    assert.deepEqual(await guideMarks(), fixed, "the bottle markings stay put as the water rises");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-water-suction"]').dataset.zone === "ideal");
     const ordinary = await suction();
     assert.deepEqual([ordinary.out, ordinary.at], ["", "ideal"], `the line rides in the ordinary band: ${JSON.stringify(ordinary)}`);
     assert.equal(ordinary.fill.low, 1);
     assert.equal(ordinary.fill.high, 0);
     assert(Math.abs(ordinary.fill.ideal * ordinary.idealHeight - ordinary.idealDepth) < 1, "color ends at the waterline");
-    assert(Math.abs(ordinary.pos - (.15 + .7 * (poured / 100 - .44) / .12)) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
+    assert(Math.abs(ordinary.pos - ((poured / 100 - .44) / .12)) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
     // 短押しと長押しで、水量とボトルの傾きの両方が変わる。
     const angle = () => page.locator(".vtc-glass").evaluate(glass => parseFloat(glass.style.transform.slice(7)));
     let shortAngle, longAngle;

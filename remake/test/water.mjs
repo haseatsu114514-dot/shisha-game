@@ -261,19 +261,22 @@ await check("clamp, finite defaults and inclusive ideal boundaries", () => {
   assert.equal(model.waterBand(.4799), "low"); assert.equal(model.waterBand(.5201), "high");
   for (const dt of [-1, NaN, Infinity, 0]) assert.equal(model.changeWater(.5, "pour", dt), .5);
 });
-await check("suction scale moves through shortage, draw bands and excess", () => {
+await check("the gauge stays on its end stops and shows the water's position within each band", () => {
   const at = q => model.waterDrawScale(q);
-  for (const [q, pos] of [[0,0],[.22,.075],[.44,.15],[.48,.15+.7/3],[.5,.5],[.52,.85-.7/3],[.56,.85],[.78,.925],[1,1]]) near(at(q).position, pos);
+  for (const [q, pos] of [[0,0],[.43,0],[.44,0],[.441,1/120],[.45,1/12],[.46,1/6],[.48,1/3],[.5,.5],[.52,2/3],[.56,1],[.78,1],[1,1]]) near(at(q).position, pos);
   assert.deepEqual([0,.29,.3,.43,.44,.56,.57,1].map(q => at(q).outside), ["none","none","low","low",null,null,"high","high"]);
   near(at(undefined).position, .5);
-  const step = .00001;
-  for (const edge of [.44, .56]) {
-    const below = at(edge).position - at(edge - step).position;
-    const above = at(edge + step).position - at(edge).position;
-    assert(below > 0 && above > 0 && Math.abs(above / below - 1) < .02, "boundary movement stays continuous in speed");
+});
+await check("tutorial pouring crosses the lower guide gradually at any frame rate", async () => {
+  for (const frames of [[300], Array(30).fill(10)]) {
+    const m = mounted({ quantity: .43, lightLesson: true });
+    down(m);
+    frames.forEach(tick);
+    const expected = .44 + (.3 - .01 / .108) * .036;
+    near(quantity(m), expected);
+    assert(model.waterDrawScale(quantity(m)).position < 1/12, "still in the bottom quarter of light");
+    m.cancel(); await assert.rejects(m.result, { name: "AbortError" });
   }
-  assert(at(.444).position - at(.44).position < (at(.48).position - at(.44).position) * .05, "the first tenth of light starts near the bottom edge");
-  for (let i = 1; i <= 1000; i++) assert(at(i / 1000).position > at((i - 1) / 1000).position);
 });
 await check("first entry starts empty; an in-progress real amount is not reset", async () => {
   const fresh = mounted(); near(quantity(fresh), 0); // 開始時（cs.water未設定）はガラスが空。

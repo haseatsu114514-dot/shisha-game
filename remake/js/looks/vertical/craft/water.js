@@ -1,5 +1,5 @@
 // 縦画面の作る場面: 水入れ（試作の water・VPL36・VPL46・VPL81・VPL92・VPL101・VPL111〜VPL113・VPL119）。
-// 上の絵＝流し台と蛇口の下で、口の開いたボトルをまっすぐ満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。短い白線が空の内底から水面とともに上がる。
+// 上の絵＝流し台と蛇口の下で、口の開いたボトルをまっすぐ満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。固定の黄色い点線が適量の下限と上限を示す。
 // ボトルの右＝吸い感の目盛り（#4916）。軽い・普通・重いの上下の境界線で不足・過量を示す。注文の段を黄色い枠で示す。
 // 下＝同じ大きさの丸いボタンを1段に「こぼす」（左）・「注ぐ」（真ん中）・「決定」（右）。こぼす・注ぐは押している間だけ水が動く。
 // 本編の stepWater（craft/water-view.js の mountWater）の画面を読んで描く: 水量はメーター（data-test water-meter の aria-valuenow）を
@@ -10,7 +10,7 @@
 // （押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、ボトル→目安の線→注ぐ・こぼす→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { WATER_SCALE_EDGE, waterDrawFeel, waterDrawScale } from "../../../craft/water.js";
+import { WATER, waterDrawFeel, waterDrawScale } from "../../../craft/water.js";
 import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { speech } from "./tutorial.js";
@@ -97,7 +97,7 @@ export const waterView = {
       <img class="vtc-glass" src="${ART}ui-bottle-open.webp" alt="" draggable="false">
       <svg class="vtc-bottle-svg fx" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}f"><rect class="vtc-w-fxclip" x="-400" y="-900" width="${w + 800}" height="0"/></clipPath></defs>
         <g clip-path="url(#${id}f)"><path class="vtc-w-stream" fill="url(#${id}s)" d=""/></g><path class="vtc-w-spill" d=""/>
-        <path class="vtc-w-level" clip-path="url(#${id})" d="M215 ${waterY(0)}h110"/>
+        <g clip-path="url(#${id})"><path class="vtc-w-line2" d="M0 ${waterY(WATER.low)}H${w} M0 ${waterY(WATER.high)}H${w}"/></g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
       <img class="vtc-sink front" src="${ART}ui-sink-faucet.webp" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
     const spillStatus = el("span.vtc-water-loss", { hidden: true, "aria-hidden": "true" });
@@ -105,11 +105,14 @@ export const waterView = {
     const outTag = el("small.vtc-suction-out", { hidden: true });
     const scale = el("div.vtc-suction", { "aria-hidden": "true", dataset: { test: "vt-water-suction", zone: "short", out: "" } }, [
       el("b.vtc-suction-title", { text: "吸い感" }),
-      el("div.vtc-suction-scale", { style: { "--edge": WATER_SCALE_EDGE } }, [
-        el("div.vtc-suction-bands", SCALE_BANDS.map(([band, name]) => el("div.vtc-suction-row", { dataset: { band } }, [
-          el("i.vtc-suction-seg", { dataset: { band } }), el("span.vtc-suction-name", { dataset: { band }, text: name }),
-        ]))),
-        el("i.vtc-suction-now", [outTag]),
+      el("div.vtc-suction-scale", [
+        el("div.vtc-suction-bands", [
+          ...SCALE_BANDS.map(([band, name]) => el("div.vtc-suction-row", { dataset: { band } }, [
+            el("i.vtc-suction-seg", { dataset: { band } }), el("span.vtc-suction-name", { dataset: { band }, text: name }),
+          ])),
+          el("i.vtc-suction-now"),
+        ]),
+        outTag,
       ]),
     ]);
     let goal = null;
@@ -134,7 +137,7 @@ export const waterView = {
     // ---- 水の揺れ（試作の stepWater と同じ動き。水量と注ぐ・こぼすは本編の画面から毎フレーム読む）
     const q = (c) => bottle.querySelector(c);
     const S = { h: new Float32Array(28), v: new Float32Array(28), ang: 0, angV: 0, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
-      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), level: q(".vtc-w-level"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
+      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), guide: q(".vtc-w-line2"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -189,7 +192,7 @@ export const waterView = {
       idleFrames = moving ? 0 : idleFrames + 1;
       if (idleFrames < 2) raf = requestAnimationFrame(frame);
     }
-    // 白線と各帯の色は同じ水量から描く。枠外の札は白線に添える。
+    // 白線と各帯の色は同じ水量から描く。範囲外では白線を端に止め、対応する側に札を出す。
     function syncScale({ level, zone }) {
       const { position, outside } = waterDrawScale(level);
       const pos = position.toFixed(4);
@@ -261,6 +264,7 @@ export const waterView = {
       const rotation = `rotate(${ang.toFixed(2)} ${BOTTLE.pivot[0]} ${BOTTLE.pivot[1]})`;
       if (rotation !== lastRotation) {
         attr(S.clip, "transform", rotation);
+        attr(S.guide, "transform", rotation);
         lastRotation = rotation;
       }
       const y = (i) => level + S.slope * (i * DX - margin - axisX) + S.h[i];
@@ -272,7 +276,6 @@ export const waterView = {
       attr(S.deep, "d", shown ? `${top} V${BOTTLE.h + 260} H${-margin - DX} Z` : "");
       if (!deepOffsetSet) { attr(S.deep, "transform", "translate(0 18)"); deepOffsetSet = true; }
       attr(S.surf, "d", shown ? top : "");
-      attr(S.level, "d", `M${axisX - 55} ${level}h110`);
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
       if (S.head != null && S.head - S.tail > 4) {
         const t = now / 1000, wob = (yy) => Math.sin(t * 19 + yy * 0.045) * 1.6 + Math.sin(t * 31 + yy * 0.09) * 0.8, y0 = S.tail, y1 = S.head, seg = 6;
@@ -309,8 +312,8 @@ export const waterView = {
 
     return {
       pic, ctrl,
-      spots: { bottle, waterStart: [bottle, scale], suction: scale, band: scale, hold: [drain, pour], ok },
-      coach: bench => bench.querySelector(".water-coach")?.textContent || "右の白線が今の水位だ。狙った吸い感で離せ",
+      spots: { bottle, waterStart: [bottle, scale], suction: scale, band: [bottle, scale], hold: [drain, pour], ok },
+      coach: bench => bench.querySelector(".water-coach")?.textContent || "黄色い点線の間で、狙った吸い感になったら離せ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected || !liveMeter?.isConnected;

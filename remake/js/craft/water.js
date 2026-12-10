@@ -30,31 +30,12 @@ export function waterQuantity(value) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : WATER.neutral;
 }
 
-// ゲージの両端を不足・過量に割り当て、中央は狙える3段を広く見せる。
-export const WATER_SCALE_EDGE = .15;
-// 帯の入口では枠外のゆっくりした速度を引き継ぎ、反対側では中央の目盛りと速度をそろえる。
-function enterDrawBand(t, entrySlope) {
-  return t - (1 - entrySlope) * t * (1 - t) ** 2;
-}
-
+/** 吸い感の目盛り（黄色い点線の間を下0〜上1）での水位の位置と、点線の外にいる側。見せるだけで採点には使わない。 */
 export function waterDrawScale(q) {
   const value = waterQuantity(q);
   const band = waterComfort(value).band;
-  const edge = WATER_SCALE_EDGE;
-  const scalePerUnit = (1 - 2 * edge) / (WATER.high - WATER.low);
-  const [light, , heavy] = WATER_DRAW_BANDS;
-  let position;
-  if (value < WATER.low) position = edge * value / WATER.low;
-  else if (value > WATER.high) position = 1 - edge * (1 - value) / (1 - WATER.high);
-  else if (value < light.to) {
-    const span = light.to - light.from;
-    position = edge + span * scalePerUnit * enterDrawBand((value - light.from) / span, edge / WATER.low / scalePerUnit);
-  } else if (value > heavy.from) {
-    const span = heavy.to - heavy.from;
-    position = 1 - edge - span * scalePerUnit * enterDrawBand((heavy.to - value) / span, edge / (1 - WATER.high) / scalePerUnit);
-  } else position = edge + scalePerUnit * (value - WATER.low);
   return {
-    position,
+    position: Math.max(0, Math.min(1, (value - WATER.low) / (WATER.high - WATER.low))),
     outside: band === "none" ? "none" : band === "shallow" ? "low" : band === "deep" ? "high" : null,
   };
 }

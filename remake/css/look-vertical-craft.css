@@ -279,10 +279,10 @@
 /* 前板の下は流し台の下の戸棚（ステンレスの扉）で、いちばん下の段の上まで埋める */
 .vtc-cabinet { position: absolute; z-index: 1; left: var(--sink-left); width: var(--sink-width); top: calc(var(--sink-bottom) - 0.2 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
   background: linear-gradient(180deg, #00000066 0, transparent calc(0.8 * var(--u))), repeating-linear-gradient(90deg, transparent 0 calc(25% - 0.1 * var(--u)), #0000004d calc(25% - 0.1 * var(--u)) 25%), linear-gradient(180deg, #8a6e5c, #5a463d 40%, #2c2027); }
-/* 水面の反射は白。目安に収まった状態は目安の帯と破線の色で示す。 */
+/* 水面の反射は白。ボトルには適量の上下限を黄色い破線で刻む。 */
 .vtc-w-body { opacity: 0.58; } .vtc-w-deep { fill: #293943; opacity: 0.18; }
 .vtc-w-surf { fill: none; stroke: #eaf5f4; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.vtc-w-level { fill: none; stroke: #fffdf6; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 1px 2px #101923); }
+.vtc-w-line2 { fill: none; stroke: #ffdc72; stroke-width: 6; stroke-dasharray: 18 10; filter: drop-shadow(0 0 2px #0b0812) drop-shadow(0 0 5px #0b0812); }
 .vtc-water-loss { position: absolute; z-index: 2; right: calc(1.15 * var(--u)); bottom: calc(10.2 * var(--u)); padding: .28em .57em;
   border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb; color: #ffc3a2; font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
 .vtc-water-loss[hidden] { display: none; }
@@ -862,9 +862,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
   display: grid; gap: 4px; padding: 5px 8px 7px; color: #f7f3ec; pointer-events: none; }
 .vtc-suction-title { justify-self: start; padding: 2px 8px; border-radius: 5px; background: #201b25ed; color: #f0e5d5;
   font-size: max(13px, calc(1.5 * var(--u))); font-weight: 700; line-height: 1.2; }
-.vtc-suction-scale { --edge-height: calc(var(--edge) * 100%); position: relative; height: var(--sc-h); display: grid;
-  grid-template-rows: var(--edge-height) minmax(0, 1fr) var(--edge-height); }
-.vtc-suction-bands { --band-progress: calc((var(--suction-pos, 0) - var(--edge)) * 3 / (1 - 2 * var(--edge)));
+.vtc-suction-scale { height: var(--sc-h); display: grid; grid-template-rows: 1.25em minmax(0, 1fr) 1.25em; }
+.vtc-suction-bands { --band-progress: calc(var(--suction-pos, 0) * 3);
   position: relative; grid-row: 2; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); background: #1b1722f5; border-radius: 4px; }
 .vtc-suction-bands::before, .vtc-suction-bands::after { content: ""; position: absolute; left: -7px; right: -5px; height: 2px;
   background: #bdc2c4; box-shadow: 0 1px 2px #120f18; }
@@ -882,12 +881,13 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-suction[data-zone="low"] .vtc-suction-name[data-band="low"], .vtc-suction[data-zone="ideal"] .vtc-suction-name[data-band="ideal"],
 .vtc-suction[data-zone="high"] .vtc-suction-name[data-band="high"] { color: var(--seg); }
 .vtc-suction-goal::after { content: ""; position: absolute; inset: 0; border: 2px solid #ffdc72; border-radius: 3px; }
-/* 水面の白線が枠の外にある間は、線のすぐ右に不足・過量を表示する。 */
-.vtc-suction-now { position: absolute; z-index: 1; left: -5px; width: calc(var(--sc-w) + 10px); bottom: calc(var(--suction-pos, 0) * 100%);
-  height: 0; border-top: 3px solid #fffdf6; transform: translateY(50%); box-shadow: 0 0 0 1px #171615b3; }
-.vtc-suction-now::before { content: ""; position: absolute; left: -7px; top: -8px; border-block: 6.5px solid transparent; border-left: 8px solid #fffdf6; }
-.vtc-suction-out { position: absolute; left: calc(100% + 4px); top: -1.5px; transform: translateY(-50%); padding: 2px 5px; border-radius: 4px;
-  background: #221b27ed; color: #fffaf3; font-size: 12px; font-weight: 700; font-style: normal; line-height: 1.2; white-space: nowrap; }
+/* 白線は3段の内側だけを動く。不足・過量の札は、それぞれの境界線の外に固定する。 */
+.vtc-suction-now { position: absolute; left: 0; width: var(--sc-w); height: 3px; background: #fffdf6;
+  bottom: clamp(0px, calc(var(--suction-pos, 0) * 100% - 1.5px), calc(100% - 3px)); }
+.vtc-suction[data-out]:not([data-out=""]) .vtc-suction-now { background: #aca8b0; }
+.vtc-suction-out { grid-column: 1; grid-row: 3; align-self: end; justify-self: end; padding: 1px 5px; border-radius: 4px;
+  background: #221b27ed; color: #fffaf3; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.vtc-suction[data-out="high"] .vtc-suction-out { grid-row: 1; align-self: start; }
 .vtc-suction-out[hidden] { display: none; }
 .vtc-card.recommended { outline: 2px solid #b1e4d4; outline-offset: 2px; }
 

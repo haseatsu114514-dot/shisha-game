@@ -18,6 +18,16 @@ function ensureStyle() {
 // 操作の説明。スマホでは画面に出さず「?」で読む（craft-landscape.css・#2729 の基本画面はスッキリ）。PCは画面にも残す。
 const WATER_HELP = "注ぐ・こぼすは長押し。満タンで注ぎ続けるとあふれます。こぼした水とあふれた水が減点になります。";
 
+// 初回の注水は黄色い点線の間だけさらにゆっくり進む。境界をまたぐフレームでも
+// 範囲内にいた時間だけを減速し、白線・ボトルの水位・決定判定を同じ実水量に保つ。
+function lessonPourTime(quantity, seconds) {
+  const bandSpeed = 1 / 3;
+  const before = Math.max(0, WATER.low - quantity) / WATER.pour;
+  const bandWater = Math.max(0, WATER.high - Math.max(WATER.low, quantity));
+  const inBand = Math.min(Math.max(0, seconds - before), bandWater / (WATER.pour * bandSpeed));
+  return seconds - inBand * (1 - bandSpeed);
+}
+
 // 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
 // 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
 export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, lightLesson = false, guide = null, drawGauge = null, resistanceAt = water => drawResistance({ water }) } = {}) {
@@ -118,7 +128,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       const disabled = !ready || !!direction;
       if (confirm.disabled !== disabled) confirm.disabled = disabled;
       const line = ready ? (direction ? "そこだ。指を離せ" : "軽めに入った。「決定」を押してくれ")
-        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。白線が「軽い」の枠に入ったら離せ"
+        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ"
         : "少しこぼせ。「軽い」で離すと決定だ";
       if (coach && coach.textContent !== line) coach.textContent = line;
     }
@@ -135,9 +145,10 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (direction && last !== null) {
       // 初回は狙った帯で指を離せるよう、流量をゆるめる。
       const dt = Math.max(0, now - last) / 1000 * (lightLesson ? .6 : 1);
-      const next = changeWater(q, direction, dt, held);
+      const flowTime = lightLesson && direction === "pour" ? lessonPourTime(q, dt) : dt;
+      const next = changeWater(q, direction, flowTime, held);
       if (direction === "drain") spilled += q - next;
-      else spilled += Math.max(0, WATER.pour * dt - (1 - q));
+      else spilled += Math.max(0, WATER.pour * flowTime - (1 - q));
       q = next;
       held += dt;
     }

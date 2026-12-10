@@ -17,7 +17,7 @@ export const STEP_BRIEFS = {
 
 export const WATER_LESSON_LINES = Object.freeze([
   "煙は水をくぐって冷える",
-  "右の白線が今の水位だ。下から軽い・普通・重いの順だ",
+  "黄色い点線の間が右のゲージだ。下から軽い・普通・重いの順だ",
   "注ぐのは長押し。大会では手際も見られてる。一度で止めろ",
   "満タンで注ぎ続けるとあふれるぞ。こぼした分もあふれた分も減点だ",
   "水で決めた吸い感は、詰め方と穴あけでも動くぞ",
@@ -28,7 +28,7 @@ export const WATER_LESSON_LINES = Object.freeze([
  * 抽選・採点・通常練習には影響させず、既存の「?」ガイドを再利用する。
  */
 export const TUTORIAL_STEP_HELP = Object.freeze({
-  lightWater: { detail: "スミ「注ぐと白い線が上がるぞ。右の「軽い」の枠に入ったら離せ」" },
+  lightWater: { detail: "スミ「今回は「軽い」だ。水面が下の黄色い点線に届いたら、指を離して決定だ」" },
   water: { brief: "吸い感を見て、狙った水位で離す",
     detail: `スミ「${WATER_LESSON_LINES.join("。")}」` },
   mix: { brief: "香り付きの葉を「＋」で足し、合計12g以上にする", detail: "スミ「配合は葉の組み合わせと量だ。ダブルアップル9g、ミント3gを試せ」" },
