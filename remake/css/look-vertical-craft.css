@@ -306,8 +306,10 @@
 .vtc-pack-pic { position: absolute; inset: 0; }
 .vtc-bowl { position: absolute; left: 50%; top: 50%; height: 66%; max-width: none; transform: translate(-50%, -50%); filter: drop-shadow(0 calc(2 * var(--u)) calc(2.4 * var(--u)) #000c); } /* 温度計を出さないので、空いた分を使ってハガルを中央へ */
 .vtc-pack-vessel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.vtc-pack-vessel > .pack-vessel-art, .vtc-card-vessel > .pack-vessel-art { zoom: calc(var(--u) / 10px); }
-.vtc-card-vessel { height: calc(var(--card-h) - 7.6 * var(--u)); display: grid; place-items: center; }
+.vtc-pack-vessel > .pack-vessel-art { zoom: calc(var(--u) / 10px); }
+.vtc-card-vessel { --vessel-slot: calc(var(--card-h) - 7.6 * var(--u)); height: var(--vessel-slot); display: grid; place-items: center; overflow: hidden; }
+/* pack.js が最大64pxで作る器を絵の段に収め、下の名前と重ならないようにする。 */
+.vtc-card-vessel > .pack-vessel-art { zoom: min(calc(var(--u) / 10px), calc(var(--vessel-slot) / 64px)); }
 .vtc-pack { --card-h: min(calc(18.4 * var(--u)), calc(var(--cp) - var(--ok) - var(--low) - 2.2 * var(--u))); }
 .vtc-cards { position: absolute; left: calc(1.2 * var(--u)); right: calc(1.2 * var(--u)); top: calc(0.6 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(0.8 * var(--u)); }
 .vtc-card { position: relative; height: var(--card-h); min-width: 0; display: grid; justify-items: center; align-content: start; gap: calc(0.35 * var(--u)); padding: calc(0.7 * var(--u)) calc(0.3 * var(--u)) 0;
@@ -439,8 +441,6 @@
 .vtc-ht-card .vtc-ht-holes { margin-top: calc(-0.2 * var(--u)); font-size: calc(1.05 * var(--u)); font-weight: 700; line-height: 1.25; color: #ffffffb8; text-align: center; word-break: auto-phrase; overflow-wrap: anywhere; }
 .vtc-ht-card[aria-pressed="true"] .vtc-ht-holes { color: #ffe2a6; }
 .vtc-ht-info span { font-size: clamp(12px, calc(1.7 * var(--u)), 17px); font-weight: 700; }
-.vtc-ht-info [data-fit="good"] { color: #9ee5ba; }
-.vtc-ht-info [data-fit="poor"] { color: #ffb19f; }
 .vtc-ht-ok { right: var(--edge); bottom: var(--low); }
 
 /* ───────── 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）: 上に手ぶらのはじめと炭壺、下に寄りのコンロと炭 ───────── */
@@ -885,6 +885,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-suction { --sc-h: clamp(108px, calc(0.84 * var(--bw)), 212px); --sc-w: max(23px, calc(2.8 * var(--u)));
   position: absolute; z-index: 3; left: calc(50% + 0.27 * var(--bw) + 0.6 * var(--u)); top: calc(11.6 * var(--u) + 1.05 * var(--bw) - var(--sc-h) / 2 - 34px);
   display: grid; gap: 4px; padding: 5px 8px 7px; color: #f7f3ec; pointer-events: none; }
+.vtc-water-pic.draining > .vtc-suction { left: auto; right: max(calc(0.8 * var(--u)), env(safe-area-inset-right, 0px)); }
 .vtc-suction-title { justify-self: start; padding: 2px 8px; border-radius: 5px; background: #201b25ed; color: #f0e5d5;
   font-size: max(14px, calc(1.6 * var(--u))); font-weight: 700; line-height: 1.2; }
 .vtc-suction-scale { height: var(--sc-h); display: grid; grid-template-rows: 1.25em minmax(0, 1fr) 1.25em; }
