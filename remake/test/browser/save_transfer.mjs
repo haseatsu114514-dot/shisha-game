@@ -1,7 +1,7 @@
 // セーブの書き出し／読み込み・全画面の案内（#2856）。保存形式は変えず、今の保存内容を包んで往復できること。
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const SAVED = { day: 9, money: 31415, phase: "daily", slot: 1 };
 const KEYS = ["suien_remake_save", "suien_remake_slot1", "suien_remake_gallery", "suien_remake_gallery_progress", "suien_remake_cycle"];
@@ -55,6 +55,8 @@ const assertReadableDialog = async page => {
   });
   assert(layout.fits, `dialog must be centered without clipped text: ${JSON.stringify(layout)}`);
 };
+const portraitEntry = new URL(baseURL);
+portraitEntry.searchParams.set("look", "vertical");
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 await suite("save-transfer", async check => {
@@ -130,7 +132,7 @@ await suite("save-transfer", async check => {
     await backup.getByRole("button", { name: "オンラインのセーブを確認" }).waitFor();
     assert.equal(await backup.getByRole("button", { name: "今のセーブをコピー" }).count(), 1);
     assert.equal(await backup.getByRole("button", { name: "コピーしたセーブを読み込む" }).count(), 1);
-  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check("transfer-code-restores-current-save-and-settings-in-empty-profile", async page => {
     const useLocalSaveOnly = context => context.route("**/cloud-save-config.json", route => route.fulfill({ json: {} }));
@@ -206,7 +208,7 @@ await suite("save-transfer", async check => {
     } finally {
       await other.close();
     }
-  }, { reducedMotion: "reduce" });
+  }, { pageEntry: portraitEntry.href, reducedMotion: "reduce" });
 
   await check("export-escape-closes-only-export", async page => {
     await seed(page);
