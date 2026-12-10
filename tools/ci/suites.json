@@ -38,7 +38,7 @@
     },
     {
       "id": "tonari-floor",
-      "title": "tonari floor service (one-person, the in-game part-time job from noon to night): guest wishes, rare visitors' own speech and named orders, mixes built from game flavors with main/sub attributes, timed shuffle, coal tending, care calls, refills, fever, dusk, tutorial, rating and shift boundaries",
+      "title": "tonari floor service (one-person, the in-game part-time job from noon to night): guest wishes, rare visitors' own speech, mood-only orders and favorite-flavor lines, mixes built from game flavors with main/sub attributes, timed shuffle, coal tending, care calls, refills, fever, dusk, tutorial, rating and shift boundaries",
       "kind": "quick",
       "run": ["node --test remake/test/tonari_floor_model.mjs", "node --experimental-vm-modules remake/test/tonari_floor_shift.mjs", "node --test remake/test/floor_venues.mjs"]
     },
@@ -1646,7 +1646,7 @@
     },
     {
       "id": "tonari-floor-browser",
-      "title": "tonari floor service on the real screen: noon-to-night shift flow, step-by-step tutorial (PC/touch), mix list with flavors and shuffle, coal tending, rare visitor's named order, PC/touch controls, no overlapping text, clock stops and LOAD",
+      "title": "tonari floor service on the real screen: noon-to-night shift flow, step-by-step tutorial (PC/touch), mix list with flavors and shuffle, coal tending, rare visitor's mood order and favorite-flavor line, PC/touch controls, no overlapping text, clock stops and LOAD",
       "kind": "browser",
       "weight": 1.6,
       "timeout": 10,

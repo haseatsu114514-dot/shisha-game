@@ -13,7 +13,7 @@ import {
   createFloorNight, floorTick, floorAct, floorTap, floorResult, floorOutlook, floorPlan,
   floorHand, floorMaking, floorOrderWait, floorShuffleLeft, floorShuffleTime, floorCallLine,
   floorVenueTableCount, floorVenueSlots, floorVenueShuffleTime, floorVenueFeverLength, floorVenueLastCall, floorVenuePrice,
-  evaluateMix, rateMix, pickNight, mixName, mixNameParts, mixFullName,
+  evaluateMix, rateMix, pickNight, mixName, mixNameParts, mixFullName, floorFavorite,
 } from "../js/daily/tonari-floor-model.js";
 import {
   PRICE, FLAVORS, MIXES, WISHES, WISH_IDS, HAND_SIZE, VISITORS, CALLS, SERVE_LINES, SEND_LINES, CALL_MISS, mixIdsFor, mixChapter,
@@ -51,15 +51,8 @@ test("店舗データ集約: tonari・mukai・dubai が1か所（FLOOR_VENUES）
     assert.equal(flagVerdict(v.progressFlag), "reset", `${id}: 周回では持ち越さない`);
     for (const g of Object.values(v.guests)) {
       assert.ok(g.party >= 1 && g.party <= 2 && g.look.every((l) => validLooks.has(l)), `${id}.${g.id}: 見た目`);
-      if (g.prefPool) {
-        assert.ok(g.prefPool.length >= 2, `${id}.${g.id}: 名指し候補がある`);
-        const ch = id === "dubai" ? 4 : 3;
-        for (const p of g.prefPool) {
-          assert.ok(WISH_IDS.includes(p.wish) && p.label && !p.quote.endsWith("。"), `${id}.${g.id}: ${p.quote}`);
-          assert.ok(p.has.every((f) => FLAVORS[f]), `${id}.${g.id}: 実在フレーバー`);
-          assert.ok(mixIdsFor(ch).some((m) => rateMix(m, { ...p, pref: { label: p.label, has: p.has } }) === "best"), `${id}.${g.id}: ${p.label} に◎がある`);
-        }
-      }
+      // こだわりの常連も、フレーバーや系統を名指ししない（#5048）
+      assert.ok(!("prefPool" in g), `${id}.${g.id}: 名指しの候補を持たない`);
     }
     for (const n of Object.values(v.nights)) {
       assert.equal(n.cast.length, n.arrive.length, `${id}.${n.id}`);
@@ -281,23 +274,27 @@ test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種�
   for (const who of allNew) {
     const own = [
       who.order.quote, who.refill.quote,
-      ...["best", "good", "off", "miss", "check", "skip", "bye", "byeLow", "mad"].map((k) => who.lines[k]),
+      ...["best", "good", "off", "fav", "miss", "check", "skip", "bye", "byeLow", "mad"].map((k) => who.lines[k]),
       ...["thin", "harsh", "thirsty"].flatMap((k) => [who.lines.calls[k].said, who.lines.calls[k].good]),
     ];
-    assert.equal(own.length, 17, `${who.id}: 17種の台詞`);
+    assert.equal(own.length, 18, `${who.id}: 18種の台詞`);
     for (const line of own) {
       assert.ok(line && !line.endsWith("。") && !mobSays.has(line), `${who.id}: ${line}`);
       quotes.add(line);
     }
     assert.ok(!/大会|本番|優勝|予選|審査員|王族/.test(own.join("")), `${who.id}: 大会・審査・正体のネタバレ無し`);
+    // 気分を言うだけで、フレーバーは名指ししない（#5048）。推しは、気分に合う一台としてその章の店で出せる
+    const labels = Object.values(FLAVORS).flatMap((f) => [f.label, f.full]);
     for (const order of [who.order, who.refill]) {
-      assert.ok(order.label && order.has.length >= 1 && order.has.every((f) => FLAVORS[f]), `${who.id}: ${order.label}`);
+      assert.deepEqual(Object.keys(order), ["wish", "quote"], who.id);
+      assert.ok(WISH_IDS.includes(order.wish) && !labels.some((label) => order.quote.includes(label)), `${who.id}: ${order.quote}`);
       for (const ch of who.chapters) {
-        assert.ok(mixIdsFor(ch).some((id) => rateMix(id, { ...order, pref: { label: order.label, has: order.has } }) === "best"), `${who.id} 第${ch}章: ◎あり`);
+        assert.ok(mixIdsFor(ch).some((id) => rateMix(id, order) === "best"), `${who.id} 第${ch}章: ◎あり`);
+        assert.ok(mixIdsFor(ch).some((id) => floorFavorite(who.id, id) && rateMix(id, order) !== "none"), `${who.id} 第${ch}章: 推しを気分に合う形で出せる`);
       }
     }
   }
-  assert.equal(quotes.size, allNew.length * 17, "新規来店客の台詞がすべて重複しない");
+  assert.equal(quotes.size, allNew.length * 18, "新規来店客の台詞がすべて重複しない");
 
   // 同行者用の注文定義は残す。候補を選ぶときは通常客と同じ章条件を通す。
   for (const heroine of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori"]) {

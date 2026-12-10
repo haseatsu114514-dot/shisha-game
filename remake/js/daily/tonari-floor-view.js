@@ -76,14 +76,14 @@ const recipeNode = (id) => {
     i === flavors.length - 1 && w === words.length - 1 ? el("i.tf-paren", { text: "）", dataset: { side: "close" } }) : null,
   ])))));
 };
-/** 気分（＝属性）の札: 色と印と名前。label を渡すと、名前の代わりにその言葉（本編の人物の名指しの注文）。 */
-function wishChip(id, label = null) {
-  return el("span.tf-wish", { dataset: { wish: id, pref: String(!!label) }, style: { "--c": WISH[id].color } }, [glyph(WISH_ICON[id]), el("span", { text: label || WISH[id].label })]);
+/** 気分（＝属性）の札: 色と印と名前。 */
+function wishChip(id) {
+  return el("span.tf-wish", { dataset: { wish: id }, style: { "--c": WISH[id].color } }, [glyph(WISH_ICON[id]), el("span", { text: WISH[id].label })]);
 }
-/** 客の注文の札。ふつうの客は気分、本編の人物は好きなフレーバーの名指し（色と印は気分のまま。TFL66）。 */
-const orderChip = (order) => wishChip(order.wish, order.pref?.label || null);
+/** 客の注文の札。どの客も気分（本編の人物もフレーバーを名指ししない・#5048）。 */
+const orderChip = (order) => wishChip(order.wish);
 /** 注文の呼び名（読み上げ・見出し）。 */
-const orderLabel = (order) => (order.pref ? order.pref.label : `${WISH[order.wish].label}の気分`);
+const orderLabel = (order) => `${WISH[order.wish].label}の気分`;
 /** ミックスの属性の印: メイン（大きい。その気分の客に ◎）と、サブ（小さい。○）。 */
 function attrBadge(id) {
   const { main, sub } = MIXES[id];
@@ -668,7 +668,7 @@ export function runTonariFloor({
         spot.root.dataset.party = guest ? String(guest.party) : "";
       }
       // 帯: 注文待ちの間だけ、客の気分（色と印と名前）。出したあとは畳む（満足の顔と炭の残りだけを見せる）
-      const reqKey = guest && table.phase === "order" ? `${guest.order.wish}/${guest.order.pref?.label || ""}` : "";
+      const reqKey = guest && table.phase === "order" ? guest.order.wish : "";
       if (spot.reqKey !== reqKey) {
         spot.reqKey = reqKey;
         spot.tagReq.replaceChildren(reqKey ? orderChip(guest.order) : "");
@@ -731,7 +731,7 @@ export function runTonariFloor({
       const order = target ? state.guests[target.guestId].order : null;
       const wish = order?.wish || null;
       const hand = floorHand(state, order);
-      const key = `${state.hand.join(",")}/${wish || ""}/${order?.pref?.label || ""}/${target?.id || ""}`;
+      const key = `${state.hand.join(",")}/${wish || ""}/${target?.id || ""}`;
       if (handList.dataset.key !== key) {
         handList.dataset.key = key;
         side.dataset.target = target ? String(target.id) : "";

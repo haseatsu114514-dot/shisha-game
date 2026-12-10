@@ -1221,26 +1221,26 @@ await suite("tonari-floor", async (check) => {
     const api = (fn, arg) => page.evaluate(({ fn, arg }) => new Function("a", "arg", `return (${fn})(a, arg)`)(C.view.floorTest.api, arg), { fn: fn.toString(), arg });
     await startVisitorOrder(page, "アダム");
     const guest = await api((a) => a.state().guests[a.state().tables[2].guestId]);
-    // その人だけの注文（TFL66）: 気分ではなく、好きなフレーバー（ダブルアップル）を名指しする
-    assert.deepEqual([guest.charId, guest.name, guest.order.wish, guest.order.pref.label], ["adam", "アダム", "fresh", "ダブルアップル"]);
+    // その人だけの注文（TFL66）: その人の口調で気分を言う。フレーバーは名指ししない（#5048）
+    assert.deepEqual([guest.charId, guest.name, guest.order.wish, Object.keys(guest.order)], ["adam", "アダム", "fresh", ["wish", "quote"]]);
     const spot = page.locator('.tf-spot[data-id="3"]');
     assert.equal(await spot.getAttribute("data-rare"), "true");
     assert.match(await spot.locator(".tf-tag-who img").getAttribute("src"), /face_adam/);
-    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 ダブルアップル 3 12");
+    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 刺激系 3 12");
     await page.locator(t("table-3")).click();
     await page.locator(t("sheet")).waitFor();
     assert.equal(await page.locator(".tf-visit-info > b").innerText(), "アダム");
-    assert.equal(await page.locator(".tf-sheet-quote").innerText(), "「……はじめよ。ダブルアップルを。宇宙の原点を、一台」");
-    // ◎はダブルアップルの入った一台だけ。刺激系のメインでも、ダブルアップルが無ければ○
+    assert.equal(await page.locator(".tf-sheet-quote").innerText(), "「……はじめよ。刺激を一台。宇宙の原点に届くやつを」");
+    // 合い方はモブと同じ気分の物差し: 刺激系がメインの一台が◎（ダブルアップルが入っているかは関係ない）
     const marks = await page.locator(".tf-mix-option").evaluateAll((list) => list.map((n) => [n.dataset.mix, n.dataset.rating]));
-    const flavorsOf = await page.evaluate((ids) => Object.fromEntries(ids.map((id) => [id, C.floorData.MIXES[id].flavors])), marks.map(([id]) => id));
-    for (const [id, rating] of marks) assert.equal(rating === "best", flavorsOf[id].includes("double_apple"), id);
+    const mainOf = await page.evaluate((ids) => Object.fromEntries(ids.map((id) => [id, C.floorData.MIXES[id].main])), marks.map(([id]) => id));
+    for (const [id, rating] of marks) assert.equal(rating === "best", mainOf[id] === "fresh", id);
     assert.match(await page.locator(".tf-visit-who img").getAttribute("src"), /face_adam/);
     await page.keyboard.press("Escape");
-    // ぴったりの一台を出すと、その人の言葉で返ってくる
+    // 推し（ダブルアップル）の入った一台を、たまたま出すと、その人の喜ぶ一言で返ってくる（#5048）
     await api((a) => { a.state().hand[0] = "applemint"; a.act({ type: "order", tableId: 3, mix: "applemint" }); });
     await page.evaluate(() => C.until("s.tables[2].phase === 'enjoy'", [3]));
-    assert.deepEqual(await api((a) => { const x = a.state().tables[2]; return [x.grade, x.line]; }), ["best", "……よい。林檎が、まっすぐ立っている"]);
+    assert.deepEqual(await api((a) => { const x = a.state().tables[2]; return [x.grade, x.line]; }), ["best", "……林檎だ。宇宙が、ここにある"]);
     // 炭が尽きても、慣れている来店客からは炭の頼みが来ない。水の頼みと個別台詞は出る
     await api((a) => {
       const s = a.state(), table = s.tables[2];
@@ -1302,11 +1302,11 @@ await suite("tonari-floor", async (check) => {
       await startVisitorOrder(page, expected);
       const spot = page.locator('.tf-spot[data-id="3"]');
       assert.match(await spot.locator(".tf-tag-who img").getAttribute("src"), /face_minto_private/);
-      assert.equal(await spot.locator(".tf-tag-req").innerText(), "ミント");
+      assert.equal(await spot.locator(".tf-tag-req").innerText(), "刺激系", "札は気分（ミントは名指ししない・#5048）");
       await page.locator(t("table-3")).click();
       assert.equal(await page.locator(".tf-visit-info > b").innerText(), expected);
       assert.match(await page.locator(".tf-visit-who img").getAttribute("src"), /face_minto_private/);
-      assert.match(await page.locator(".tf-sheet-quote").innerText(), /ミント/);
+      assert.equal(await page.locator(".tf-sheet-quote").innerText(), "「…今日は、スーッとするのを吸いに来たの」");
       await page.keyboard.press("Escape");
       await page.evaluate(() => C.view.floorTest.api.act({ type: "finish" }));
       assert.equal(await page.locator(t("visitor")).innerText(), `今日は、${expected}が遊びに来た`);

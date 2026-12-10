@@ -162,7 +162,7 @@
 @keyframes fl-pop { 0% { opacity: 0; transform: translateY(0.6rem) scale(0.8); } 12% { opacity: 1; transform: none scale(1.06); } 20% { transform: scale(1); } 84% { opacity: 1; } 100% { opacity: 0; } }
 /* カードの札の大きさ（下の画面の札は、別に大きさを決めている） */
 .fl-table .fl-wish, .fl-table .fl-need, .fl-table .fl-pop:not([data-kind="say"]) { height: 2.1rem; padding: 0 0.8rem 0 0.6rem; font-size: 1.16rem; } .fl-table .fl-wish .ic, .fl-table .fl-need .ic { font-size: 1.3rem; }
-.fl-table .fl-wish.long { height: 2.1rem; white-space: nowrap; font-size: 1.04rem; line-height: 1; } .fl-table .fl-wish.long b { overflow: hidden; text-overflow: ellipsis; word-break: normal; } /* 名指しの長い名前も、1行に（切れる分は下の画面に全部出る） */
+.fl-table .fl-wish.long { height: 2.1rem; white-space: nowrap; font-size: 1.04rem; line-height: 1; } .fl-table .fl-wish.long b { overflow: hidden; text-overflow: ellipsis; word-break: normal; } /* 長い名前も、1行に（切れる分は下の画面に全部出る） */
 /* 来店した客の一言（吹き出し）は、2行まで（上へ伸びる。全文は、席を押すと下の画面に出る） */
 .fl-table .fl-pop[data-kind="say"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; min-height: 2.1rem; padding: 0.25rem 0.7rem; font-size: 1.08rem; text-align: left; }
 .fl-table:has(.fl-pop[data-kind="say"]) .fl-head { left: -1rem; right: -1rem; justify-items: center; } /* 吹き出しの間は、カードより少し広く・まん中に（隣の席の吹き出しとは重ならない幅。VPM35） */
