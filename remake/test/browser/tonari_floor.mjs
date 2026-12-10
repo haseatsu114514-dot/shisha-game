@@ -395,7 +395,7 @@ await suite("tonari-floor", async (check) => {
       assert.deepEqual([await page.locator(t("presets")).getAttribute("data-target"), await page.locator(t("presets")).getAttribute("data-wish")], ["1", g1.order.wish]);
       assert.deepEqual(await page.locator(".tf-preset").evaluateAll((list) => list.map((n) => [n.dataset.mix, n.dataset.rating, n.querySelector(".tf-match")?.textContent || "",
         n.querySelector(".tf-attr").dataset.main, n.querySelector(".tf-attr").dataset.sub, n.querySelectorAll(".tf-attr svg").length])),
-        first.map((m) => [m.id, m.rating, m.rating === "none" ? "" : MARK[m.rating], m.main, m.sub || "", m.sub ? 2 : 1]));
+        first.map((m) => [m.id, m.rating, m.rating === "none" ? "" : MARK[m.rating], m.main, m.main === m.sub ? "" : m.sub, m.main === m.sub ? 1 : 2]));
       // ミックス名の下に、使ったフレーバーを必ず（）で出す（グラム数は出さない）。名前も材料も、札からはみ出さない
       // 1種の物（〜単）は、名前がそのまま中身なので（）は付けない
       const recipes = await page.locator(".tf-preset").evaluateAll((list) => list.map((n) => { const row = n.getBoundingClientRect(), name = n.querySelector(".tf-preset-name").getBoundingClientRect(), node = n.querySelector(".tf-recipe"), rec = (node || n.querySelector(".tf-preset-name")).getBoundingClientRect();
@@ -911,6 +911,7 @@ await suite("tonari-floor", async (check) => {
         ["berries", "flowergarden", "caramelmacchiato", "grapesoda", "nutslatte"],
         ["chai", "tropical", "pinepassion", "earlgrey", "sakuralatte"],
         ["applemint", "caramelapple", "cinnamonapple", "applepie", "apple"],
+        ["mint", "peachmango", "watermelonmint", "chocomint", "doublemint"],
       ];
       for (const hand of hands) {
         await page.evaluate((hand) => { const a = C.view.floorTest.api, s = a.state(); s.hand = hand; if (s.tables[0].phase === "empty") a.tick(4); else a.tick(1); }, hand);
@@ -922,6 +923,16 @@ await suite("tonari-floor", async (check) => {
             inside: nr.top >= row.top - 0.5 && (rr || nr).bottom <= row.bottom + 0.5 && words.every((w) => w.right <= row.right + 0.5) && (!rr || (rr.right <= row.right + 0.5 && nr.bottom <= rr.top + 1)), stamp: words.some((w) => hits(w, stamp)) }; }));
         assert.deepEqual(rows.map((r) => [r.single, r.name, r.recipe]), expected.map((m) => [String(m.single), m.name, m.single ? "" : `（${m.flavors.join("・")}）`]));
         assert(rows.every((r, i) => r.inside && !r.stamp && r.lines <= 2 && r.label.startsWith(expected[i].full)), `右の列の札に収まらない: ${JSON.stringify(rows)}`);
+        if (hand[0] === "mint") {
+          const badges = await page.locator(".tf-preset .tf-attr").evaluateAll((nodes) => nodes.map((n) => [
+            n.dataset.main, n.dataset.sub, n.querySelectorAll(".tf-attr-main, .tf-attr-sub").length, n.getAttribute("aria-label"),
+          ]));
+          assert.deepEqual(badges, [
+            ["fresh", "", 1, "刺激系がメイン"], ["fruit", "", 1, "フルーティがメイン"],
+            ["fruit", "fresh", 2, "フルーティがメイン、刺激系がサブ"], ["sweet", "fresh", 2, "スイートがメイン、刺激系がサブ"],
+            ["fresh", "", 1, "刺激系がメイン"],
+          ]);
+        }
         // 接客の画面の札: 名前の下に材料（1行）。1種の物は名前だけ
         await page.locator(t("table-1")).click();
         await page.locator(t("sheet")).waitFor();

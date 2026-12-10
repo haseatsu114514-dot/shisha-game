@@ -64,7 +64,6 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     // （）に出す名前は、本編のフレーバー名からメーカー名を除いたもの（わたあめ＝コットンキャンディ など、呼び名と違う物もそのまま出す）
     assert.equal(f.full, source.name.split(" ").slice(1).join(" "), `${f.id}: 材料として出す名前は、本編の名前`);
     assert.ok(f.fullParts.join("") === f.full && f.fullParts.every((part) => part.length >= 1 && part.length <= 6), `${f.id}: 狭い札では、6字までの切れ目で折れる`);
-    assert.ok(f.also.every((wish) => WISH_IDS.includes(wish) && wish !== f.family));
   }
   assert.ok(Object.keys(MIXES).length >= 70, "ミックスは、一覧に並びきらない数がある");
   assert.ok(mixIdsFor(1).length >= 60 && mixIdsFor(2).length > mixIdsFor(1).length, "章が進むと、出せるミックスが増える");
@@ -92,13 +91,14 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     assert.deepEqual(mixFlavorParts(id).map((words) => words.join("")), mixFlavorNames(id));
     assert.equal(mixFullName(id), mix.flavors.length === 1 ? name : `${name}（${mixFlavorNames(id).join("・")}）`);
     assert.ok((mix.flavors.length === 1 ? /^[^（）0-9０-９]+単$/ : /^[^（）]+（[^（）0-9０-９]+）$/).test(mixFullName(id)) && !/グラム|[0-9０-９]\s*g/i.test(mixFullName(id)), mixFullName(id));
-    // 属性はメイン一つと、あればサブ一つ。ブルーベリーミントは名前の果物を主役にし、also がメイン
-    const has = (wish) => mix.flavors.some((f) => FLAVORS[f].family === wish || FLAVORS[f].also.includes(wish));
-    const berryFruit = id === "berrymint" && single && mix.flavors[0] === "blueberry_mint"
-      && mix.main === "fruit" && mix.sub === "fresh" && FLAVORS.blueberry_mint.also.includes(mix.main);
-    assert.ok(WISH_IDS.includes(mix.main) && (berryFruit || mix.flavors.some((f) => FLAVORS[f].family === mix.main)), `${name}: メインの属性が材料の系統にある`);
-    assert.ok(mix.sub === null || (WISH_IDS.includes(mix.sub) && mix.sub !== mix.main && has(mix.sub)), `${name}: サブの属性が材料にある`);
-    if (single) assert.equal(mix.main, berryFruit ? "fruit" : FLAVORS[mix.flavors[0]].family, `${name}: 単品の系統がメイン（ブルーベリーミントは果物が主役）`);
+    // 全メニューに、材料の系統から取った2属性がある。
+    const families = mix.flavors.map((f) => FLAVORS[f].family);
+    assert.ok(families.includes(mix.main) && families.includes(mix.sub), `${name}: 二つの属性は材料の系統にある`);
+    if (single || new Set(families).size === 1) {
+      assert.deepEqual([mix.main, mix.sub], [families[0], families[0]], `${name}: 同じ属性が二つ`);
+    } else if (!mix.name) {
+      assert.deepEqual([mix.main, mix.sub], families.slice(0, 2), `${name}: 名前の順に属性が並ぶ`);
+    }
   }
   // フローズンベリー廃止後も、各属性のメインが19件以上ある
   for (const chapter of [1, 2]) for (const wish of WISH_IDS) {
@@ -145,20 +145,24 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
 test("ミックスの属性: メイン＝◎・サブ＝○・ほか＝×。提供した時の満足になる", () => {
   const fruitMintMixes = [
     "lemonmint", "grapemint", "orangemint", "pinemint", "peachmint", "watermelonmint", "cherrymint", "passionmint",
-    "dragonmint", "berrymint", "limemint", "mojito", "suikacooler", "cherrycooler", "oasismint",
+    "dragonmint", "limemint", "mojito", "suikacooler", "cherrycooler", "oasismint",
   ];
   for (const id of fruitMintMixes) {
     assert.deepEqual(mixRatings(id), { fruit: "best", sweet: "none", fresh: "good", deep: "none" }, mixName(id));
   }
   assert.deepEqual(mixRatings("minttea"), { fruit: "none", sweet: "none", fresh: "best", deep: "good" });
-  assert.deepEqual([FLAVORS.double_apple.label, FLAVORS.double_apple.family, FLAVORS.double_apple.also], ["ダブルアップル", "fresh", []]);
-  for (const id of ["apple", "applemint"]) {
+  assert.deepEqual([FLAVORS.double_apple.label, FLAVORS.double_apple.family], ["ダブルアップル", "fresh"]);
+  for (const [id, main, sub] of [
+    ["mint", "fresh", "fresh"], ["doublemint", "fresh", "fresh"], ["berrymint", "fresh", "fresh"],
+    ["peachmango", "fruit", "fruit"], ["mangoorange", "fruit", "fruit"], ["chocomint", "sweet", "fresh"],
+    ["watermelonmint", "fruit", "fresh"], ["milktea", "sweet", "deep"], ["earlgreyorange", "fruit", "deep"],
+    ["caramelapple", "fresh", "sweet"], ["fruittea", "fruit", "deep"],
+  ]) assert.deepEqual([MIXES[id].main, MIXES[id].sub], [main, sub], mixName(id));
+  for (const id of ["apple", "applemint", "cinnamonapple", "mint", "doublemint", "berrymint"]) {
     assert.deepEqual(mixRatings(id), { fruit: "none", sweet: "none", fresh: "best", deep: "none" }, mixName(id));
   }
-  for (const id of ["cinnamonapple", "applepie"]) {
-    assert.deepEqual(mixRatings(id), { fruit: "none", sweet: "good", fresh: "best", deep: "none" }, mixName(id));
-  }
-  assert.deepEqual(mixRatings("caramelapple"), { fruit: "none", sweet: "best", fresh: "good", deep: "none" }, mixName("caramelapple"));
+  assert.deepEqual(mixRatings("applepie"), { fruit: "none", sweet: "good", fresh: "best", deep: "none" });
+  assert.deepEqual(mixRatings("caramelapple"), { fruit: "none", sweet: "good", fresh: "best", deep: "none" }, mixName("caramelapple"));
   assert.equal(mixRatings("icegrape").fresh, "best");
   assert.equal(mixRatings("gingerlemon").fresh, "best");
   assert.deepEqual(mixRatings("honeyginger"), { fruit: "none", sweet: "best", fresh: "good", deep: "none" });
@@ -168,7 +172,7 @@ test("ミックスの属性: メイン＝◎・サブ＝○・ほか＝×。提�
   assert.deepEqual(mixRatings("milktea"), { fruit: "none", sweet: "best", fresh: "none", deep: "good" }, "ミルクティーは先頭のミルクがメイン");
   for (const id of Object.keys(MIXES)) {
     const marks = Object.values(mixRatings(id));
-    assert.deepEqual([marks.filter((r) => r === "best").length, marks.filter((r) => r === "good").length], [1, MIXES[id].sub ? 1 : 0], id);
+    assert.deepEqual([marks.filter((r) => r === "best").length, marks.filter((r) => r === "good").length], [1, MIXES[id].sub !== MIXES[id].main ? 1 : 0], id);
   }
   assert.equal(mixRatings("nothing"), null);
   assert.equal(mixName("lemonmint"), "レモンミント");
@@ -1256,8 +1260,9 @@ test("序盤はやさしい（#5048）: 第1章は客の待ち方・頼み・炭
 });
 
 test("通し: 気分に合う一台を選んで調整に回れば大入り。合わせない・放っておく夜は評価が低い", () => {
-  for (const [night, level] of [["first", 0], ["usual", 1], ["friday", 2], ["rain", 2], ["newcomers", 3], ["full", 5]]) {
-    const quick = playFloorBot({ seed: 11, level, night, pace: 2 }).result;
+  for (const [night, level, pick = "best"] of [["first", 0], ["usual", 1], ["friday", 2], ["rain", 2], ["newcomers", 3, "greedy"], ["full", 5]]) {
+    // 初めてさんの日は、並びに◎がなければ入れ替えてから出す。
+    const quick = playFloorBot({ seed: 11, level, night, pace: 2, pick }).result;
     assert.equal(quick.rank, "S", `${night}: 合う一台を選んで、手際よく回せば大入り（${quick.score}）`);
     assert.equal(quick.left, 0);
     assert.equal(quick.sales, quick.groups.reduce((sum, g) => sum + g.total, 0));
@@ -1266,7 +1271,7 @@ test("通し: 気分に合う一台を選んで調整に回れば大入り。合
     assert.ok(quick.mixes.length >= 1 && quick.mixes[0].avg >= quick.mixes.at(-1).avg);
     const blind = playFloorBot({ seed: 11, level, night, pace: 3, pick: "first" }).result;
     assert.ok(blind.score < quick.score, `${night}: 気分を見ずに出すと下がる（${blind.score}）`);
-    const lazy = playFloorBot({ seed: 11, level, night, pace: 2, tend: false }).result;
+    const lazy = playFloorBot({ seed: 11, level, night, pace: 2, pick, tend: false }).result;
     assert.ok(lazy.score < quick.score && lazy.counts.tendLate >= 1, `${night}: 調整に行かないと下がる（${lazy.score}）`);
     const idle = playFloorBot({ seed: 11, level, night, pace: 16, pick: "first" }).result;
     assert.ok(["B", "C"].includes(idle.rank), `${night}: ほぼ放置（${idle.rank}）`);
