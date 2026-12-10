@@ -13,10 +13,10 @@ const BASE_LOGOS = {
   // 正本（brand/logos/sakutto-gym-logo.png）から、旧名案が残る候補シートを介さずに表示する。
   choizap: { name: "サクッとジム", file: "sakutto-gym", ext: "webp", sheet: [1520, 266], frame: [0, 0, 1520, 266] },
   ch2_ageha: { name: "MELTY PUFF", file: "melty-puff", ext: "webp", sheet: [640, 427], frame: [0, 0, 640, 427] },
-  ch2_kumicho: { name: "侠煙堂", file: "kanzaki", ext: "webp", sheet: [432, 432], frame: [0, 0, 432, 432] },
+  ch2_kumicho: { name: "侠煙堂", file: "kanzaki", ext: "webp", sheet: [489, 432], frame: [0, 0, 489, 432] },
   ch2_rei: { name: "貴方ノ為ノ此ノ煙。", file: "zero", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
 };
-const IRON_SMOKE_ART = { file: "ch3-iron-smoke-map", ext: "webp", sheet: [512, 214] };
+const IRON_SMOKE_ART = { file: "ch3-iron-smoke", ext: "webp", sheet: [640, 266] };
 
 export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch2_shop: { ...BASE_LOGOS.shop, name: "Dr.fookah 柚ヶ谷店" },
@@ -39,11 +39,11 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch3_enmaku: { name: "煙幕", file: "ch3-enmaku", ext: "webp", sheet: [640, 326], frame: [0, 0, 640, 326] },
   ch3_steve: { name: "Smoke & Glory", file: "ch3-smoke-and-glory", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [1, 32, 766, 447] },
   ch3_volk: {
-    name: "Железный Дым（鉄の煙）", ...IRON_SMOKE_ART, frame: [0, 0, 512, 214],
+    name: "Железный Дым（鉄の煙）", backdrop: "light", ...IRON_SMOKE_ART, frame: [0, 0, 640, 266],
     pinArt: { name: "鉄の煙", ...IRON_SMOKE_ART },
   },
   ch3_mukai: { name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [640, 358], frame: [0, 0, 640, 358] },
-  ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], dark: true }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
+  ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], backdrop: "dark" }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
 });
 
 // 日常の地図で章ごとに id を分けた行き先（第3章・第5章の東京、第4章のドバイ）を、同じ店の採用ロゴへつなぐ。
@@ -78,7 +78,8 @@ export function storeLogo(id, { width = 104, height = 60, mapPin = false } = {})
   const art = pinArt || logo;
   const [x, y, w, h] = pinArt ? [0, 0, ...art.sheet] : mapPin && logo.pinFrame ? logo.pinFrame : logo.frame;
   const scale = Math.min(width / w, height / h);
-  const node = el(logo.dark ? "span.store-logo.on-dark" : "span.store-logo", {
+  const selector = logo.backdrop ? `span.store-logo.on-${logo.backdrop}` : "span.store-logo";
+  const node = el(selector, {
     role: "img", "aria-label": `${art.name}のロゴ`, dataset: { storeLogo: id },
     style: { width: `${w * scale}px`, height: `${h * scale}px` },
   });
