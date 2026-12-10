@@ -2125,6 +2125,7 @@ await suite("look_vertical", async (check) => {
     });
     for (const round of [1, 2]) {
       await page.locator(t("vt-care-coal-1")).tap();
+      await page.locator(t("vt-care-confirm")).tap();
       await page.locator(t("vt-care-pull")).tap();
       if (round === 1) {
         await page.evaluate(async () => (await import("./js/core/ui.js")).toast("なる「……っし、出した。お前は？」", { ms: 3200 }));

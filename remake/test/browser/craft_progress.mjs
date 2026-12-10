@@ -240,6 +240,7 @@ await suite("craft-progress", async check => {
         // 既存の炭の交換・吸引を自動操作して結果を取得。実時間20分の待ちはない。
         await page.evaluate(() => { T.session.craftTest.auto = "good"; });
         await page.locator('[data-test="care-coal-1"]').click();
+        await page.locator('[data-test="care-confirm"]').click();
         await page.evaluate(() => window.run);
         assert.equal(await active(page), "care");
         assert.deepEqual(await headerLabels(page), labels);

@@ -55,6 +55,7 @@ try {
     }, { mode, temp });
     if (mode === 'care') {
       await page.locator('[data-test="care-coal-0"]').click();
+      await page.locator('[data-test="care-confirm"]').click();
       await page.locator('[data-test="care-pull"]').click();
     }
     await page.locator('[data-test="pull-stop"]:not([disabled])').waitFor();

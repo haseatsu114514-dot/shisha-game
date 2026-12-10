@@ -760,11 +760,9 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 @keyframes vtc-fire-up { from { filter: grayscale(1) brightness(.35); } to { filter: drop-shadow(0 0 5px #f9874e); } }
 @media (prefers-reduced-motion: reduce) { .vtc-care-firing img { animation: none; } }
 body.reduce-shake .vtc-care-firing img { animation: none; }
-.vtc-care-legend { grid-column: 1/-1; text-align: center; }
-.vtc-care-legend .care-coal-legend { color: #fff4ee; font-size: max(12px,1.3 * var(--u)); }
 .vtc-care-swap-buttons { grid-column: 1/-1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 4px; }
 .vtc-care-swap-buttons button {
-  display: grid; grid-template-rows: 1fr auto auto; justify-items: center; align-items: center;
+  display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center;
   gap: 4px; padding: 5px 3px 8px; border-top-color: #bc9675; overflow-wrap: anywhere;
 }
 .vtc-care-embers { display: flex; align-items: center; justify-content: center; width: 100%; height: clamp(20px,3.8 * var(--u),38px); }
@@ -774,12 +772,26 @@ body.reduce-shake .vtc-care-firing img { animation: none; }
 .vtc-care-controls[data-optional="true"] button { grid-column: span 3; display: grid; justify-items: center; gap: .2em; padding: .55em; }
 .vtc-care-tool { width: clamp(32px,5 * var(--u),52px); color: var(--acc); }
 .vtc-care-tool svg { display: block; width: 100%; fill: currentColor; }
-/* 手元案は交換後の温度を横長の札で比べる。炭かご案は炭をつまむ丸い席に並べる。 */
-.vtc-care-controls[data-look="hands"] .vtc-care-swap-buttons { grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); }
-.vtc-care-controls[data-look="hands"] .vtc-care-swap-buttons button { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
-.vtc-care-controls[data-look="hands"] .care-coal-forecast { grid-column: 1/-1; width: 92%; }
+/* 手元案は炭の数を二段に、炭かご案は丸い席に並べる。 */
+.vtc-care-controls[data-look="hands"] .vtc-care-swap-buttons { grid-auto-flow: row; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.vtc-care-controls[data-look="hands"] .vtc-care-swap-buttons button { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
 .vtc-care-controls[data-look="basket"] .vtc-care-swap-buttons button { background: radial-gradient(ellipse at top,#57402f,#231a20 75%); border-radius: 44% 44% 7px 7px / 22% 22% 7px 7px; }
 .vtc-care-controls[data-look="basket"] .vtc-care-embers img { width: min(38%,32px); }
+
+.vtc-care-swap-buttons button[aria-pressed="true"] {
+  outline: 2px solid #ffda8b; outline-offset: -2px; box-shadow: inset 0 0 14px #df9d4445;
+}
+.vtc-care-controls button[data-key="care-confirm"] {
+  grid-column: 1/-1; justify-self: center; min-width: 48%; border-color: #c6a168; color: #ffe5b0;
+}
+.vtc-th-projected {
+  position: absolute; z-index: 8; inset-inline: 0; border-top: 2px dashed #ffe7a6;
+  filter: drop-shadow(0 1px 2px #1c0e0b); pointer-events: none;
+}
+.vtc-th-projected small {
+  position: absolute; right: calc(100% + 3px); bottom: 1px; border-radius: 3px;
+  padding: 2px 4px; background: #30232d; color: #ffe6ab; white-space: nowrap; font-size: max(11px,1.25 * var(--u));
+}
 
 /* 吸い出し。試作と同じ半円・マウスピース・葉・提供の灯り。 */
 .vtc-pull-controls { --pill:calc(4.6 * var(--u)); --puff:min(calc(14 * var(--u)),calc(var(--cp) * .45)); --pull-button-size:calc(var(--puff) - 2.5 * var(--u)); color:white; text-align:center; }

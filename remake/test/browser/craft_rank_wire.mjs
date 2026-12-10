@@ -347,6 +347,7 @@ await suite('craft-rank-wire', async check => {
     await page.locator('.craft-rank-burst').waitFor({ state: 'detached' });
     if (options.hasTouch) await coals.tap();
     else await coals.click();
+    await page.locator('[data-test="care-confirm"]').click();
     await page.locator('[data-test="care-pull-choice"]').waitFor();
   }, options);
 });

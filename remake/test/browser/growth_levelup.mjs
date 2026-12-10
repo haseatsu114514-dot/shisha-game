@@ -693,6 +693,7 @@ await suite("growth-levelup", async (runCheck) => {
         const n=document.querySelector('[data-test="care-tong"]');if(n&&!window.tongSeen)window.tongSeen={text:n.textContent,fire:n.dataset.fireKeeper};
       });window.tongWatch.observe(document.body,{childList:true,subtree:true});});
       await page.locator(`${t("care-coals")}:not(:has(button[disabled])) ${t("care-coal-2")}`).click();
+      await page.locator('[data-test="care-confirm"]').click();
       await page.waitForFunction(()=>window.tongSeen&&cs.careCoals?.count===2,null,{timeout:20000});
       const seen=await page.evaluate(()=>window.tongSeen);
       assert.equal(seen.fire,fire,label);

@@ -200,6 +200,7 @@ await suite("ch4-staff-work", async check => {
     await page.evaluate(async auto => { (await import("./js/craft/session.js")).craftTest.auto = auto; },
       spec.result === "good" ? "good" : "bad");
     await page.locator(dt(`care-coal-${spec.coals}`)).click();
+    await page.locator('[data-test="care-confirm"]').click();
     await finishNight(page);
     state = await get(page);
     const service = state.flags._ch4.staffWork.service;

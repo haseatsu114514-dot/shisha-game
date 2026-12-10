@@ -17,8 +17,9 @@ export function createThermo(icon) {
   const bar = el("span.vtc-th-bar", [zone, ...platinum, best, danger, dim, now, range]);
   const pointer = el("i.vtc-th-pointer");
   const note = el("small.vtc-th-note");
+  const projected = el("span.vtc-th-projected", { hidden: true }, [el("small", { text: "交換後" })]);
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
-    el("span.vtc-th-tube", [bar, pointer]), note,
+    el("span.vtc-th-tube", [bar, pointer, projected]), note,
   ]);
   let sig = "", glazeSource = null, glaze = null;
 
@@ -36,6 +37,8 @@ export function createThermo(icon) {
     }
     const zoneLive = part(".thermo-zone"), bestLive = part(".thermo-optimal"), dangerLive = part(".thermo-danger"), rangeLive = part(".thermo-range");
     const platinumLive = [...live.querySelectorAll(".thermo-platinum")];
+    const mark = spec.projection && part(".thermo-projected");
+    const target = mark && !mark.hidden ? mark.style.bottom : "";
     const selected = live.dataset.selected !== "false";
     const forecast = spec.mode === "forecast" && !!rangeLive && !rangeLive.hidden;
     const temp = forecast ? (Number(rangeLive.dataset.low) + Number(rangeLive.dataset.high)) / 2
@@ -50,7 +53,7 @@ export function createThermo(icon) {
       : near ? "platinum" : within(d.idealLow, d.idealHigh) ? "ok" : "";
     const label = spec.label || live.getAttribute("aria-label") || "温度計";
     const value = spec.mode === "live" ? live.getAttribute("aria-valuetext") : "";
-    const next = JSON.stringify([spec.mode, selected, live.style.getPropertyValue("--thermo-gradient"), box(zoneLive), box(bestLive), dangerLive?.style.bottom,
+    const next = JSON.stringify([spec.mode, selected, target, live.style.getPropertyValue("--thermo-gradient"), box(zoneLive), box(bestLive), dangerLive?.style.bottom,
       platinumLive.map(box), modeState, forecast ? box(rangeLive) : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
     setFlag(root, "hidden", false);
     if (next === sig) return;
@@ -70,6 +73,8 @@ export function createThermo(icon) {
     if (!danger.hidden) danger.style.bottom = dangerLive.style.bottom;
     place(range, forecast ? rangeLive : null);
     root.style.setProperty("--t", shown ? temp.toFixed(4) : "0");
+    projected.hidden = !target;
+    if (target) projected.style.bottom = target;
     pointer.hidden = !shown;
     now.hidden = dim.hidden = spec.mode !== "live" || !shown;
     root.dataset.state = modeState;

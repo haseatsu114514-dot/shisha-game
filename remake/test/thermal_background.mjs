@@ -1,6 +1,6 @@
 // 実温度の引継ぎ、吸い方・炭による上下、描画・スマホ・低減モード。
 // 序盤は色のない灰色→ぬるいうちに暖かい色→緑は安定・最適温だけ静かな虹、超えるとだんだん火事のように黄色→赤の炎（TH09・TH12・TH13・TH24）。
-// 温度計の一番上で爆発して焦げる（TH06）。ボウルは燃やさない（TH04）。熱管理は「炭を何個焼く？」→焼いておいた炭をトングで持ってきて交換→吸い出しと同じダイヤル（TH14・TH21・TH39・#2213）。冷え切り・フレーバー切れもダメになる（TH19・TH20）。
+// 温度計の一番上で爆発して焦げる（TH06）。ボウルは燃やさない（TH04）。熱管理は「炭を何個入れ替える？」→焼いておいた炭をトングで持ってきて交換→吸い出しと同じダイヤル（TH14・TH21・TH39・#2213）。冷え切り・フレーバー切れもダメになる（TH19・TH20）。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -145,7 +145,7 @@ try {
   assert.equal(await band(), 'fire'); assert.equal(new Set(within).size, 3, 'the fire band does not change gradually');
   assert.deepEqual([...glows].sort((a, b) => a - b), glows, `scene glow does not grow with heat: ${glows}`);
 
-  // 熱管理: 「そろそろ調整の準備をしよう」→「炭を何個焼く？」で個数。温度計はこの時点で出る。焼いておいた炭をトングで持ってきて、
+  // 熱管理: 「そろそろ調整の準備をしよう」→「炭を何個入れ替える？」で個数。温度計はこの時点で出る。焼いておいた炭をトングで持ってきて、
   // 交換した炭で温度が戻る。ダイヤルのゲームが始まると炭が燃え進んで温度が動き続ける。最低1回吸って整え終える。
   const backdropTemp = async () => Number(await page.locator('.thermal-backdrop').getAttribute('data-temperature'));
   // 針が指定の範囲（%）に来た瞬間に吸う。
@@ -160,7 +160,7 @@ try {
   await page.evaluate(() => { cs.pull.temp = .46; window.run = T.care.runCare(cs); });
   await page.waitForSelector('[data-test="care-coals"]');
   assert.match(await page.locator('.care-coals-lead').textContent(), /調整/);
-  assert.match(await page.locator('.care-coals-ask').textContent(), /炭を何個焼く？/);
+  assert.match(await page.locator('.care-coals-ask').textContent(), /炭を何個入れ替える？/);
   assert(await page.locator('.pull-care [data-test="pull-temperature"]').isVisible(), 'thermometer must show while choosing coals');
   assert.equal(await page.locator('.pull-care [data-test="thermo-cold"]').count(), 1);
   // 温度計は切れ目のないグラデーション。適温は管の色そのもの（別の色の板を重ねない）で、真ん中に虹の最適温を挟む。
@@ -181,6 +181,7 @@ try {
   // 交換する炭は焼き直さない（#2213）。焼いておいた炭をトングで持ってきて入れ替えると温度が戻る。
   const chosen = await backdropTemp();
   await page.locator('[data-test="care-coal-2"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
   await page.waitForSelector('[data-test="care-tong"]');
   assert.match(await page.locator('[data-test="care-tong"]').textContent(), /焼いておいた炭を2個、トングで持ってくる/);
   assert.equal(await page.locator('.stove .coal').count(), 0, 'burning the chosen count does not require a second timing game');
@@ -211,6 +212,7 @@ try {
     assert.equal(await page.locator('.care-place').count(), 0);
     const before = await backdropTemp();
     await page.locator(`[data-test="care-coal-${count}"]`).click();
+    await page.locator('[data-test="care-confirm"]').click();
     await page.locator('[data-test="care-pull"]').click();
     await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0, null, { timeout: 15000 });
     return (await backdropTemp()) - before;
@@ -233,6 +235,7 @@ try {
   // TH94・TH95: 左に赤い葉の持ち、右に吸った回数の5つの点。5回で吸えなくなる。3回目から吸いすぎ（葉が1枚ずつ焦げる・疲れ・減点）。
   await page.evaluate(() => { cs.pull.temp = .54; cs.leaf = { hp: 2, max: 5, burn: 0 }; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
   await page.locator('[data-test="care-pull"]').click();
   await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0);
   assert(await page.locator('[data-test="leaf-icon"]').isVisible(), 'the five-leaf life indicator must be visible');
@@ -275,6 +278,7 @@ try {
   // 最後の赤が茶色になって赤0枚になると失敗する。
   await page.evaluate(() => { cs.pull.temp = .54; cs.leaf = { hp: 1, max: 5, burn: 0 }; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
   await page.locator('[data-test="care-pull"]').click();
   await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0);
   await pullAt(45, 55); await pullAt(45, 55); await pullAt(45, 55);
@@ -287,6 +291,7 @@ try {
   // 提供後に炭を替えずに放っておくと冷え切って、その一台はダメになる。
   await page.evaluate(() => { cs.failed = null; cs.pull.temp = .2; Math.random = () => .99; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
   await page.locator('[data-test="care-pull"]').click();
   await page.waitForSelector('.result-card.show', { timeout: 20000 });
   assert.equal(await page.locator('.result-card.show .rc-title').textContent(), 'シーシャが冷え切ってしまった');
@@ -316,6 +321,7 @@ try {
   // 熱管理: 焦げる寸前で炭を3個も替えると、吸わなくても一番上へ届いて画面全体が爆発する。
   await page.evaluate(() => { cs.burnt = false; cs.failed = null; cs.pull = { ...cs.pull, temp: .93 }; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-3"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
   await page.waitForSelector('[data-test="screen-blast"]', { timeout: 8000 });
   await shot('screen-blast');
   await page.waitForSelector('.result-card.show', { timeout: 15000 });

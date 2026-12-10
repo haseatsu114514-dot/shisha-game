@@ -19,8 +19,7 @@ export const careView = {
     const pic = el("div.vtc-care-pic", [art, copy]);
     const ctrl = el("div.vtc-care-controls");
     const firing = el("div.vtc-care-firing", { "aria-hidden": "true" });
-    const legend = el("div.vtc-care-legend", { hidden: true });
-    let panel, sourceLegend = null;
+    let panel;
     let mirrored = [];
     const reserve = el("span.vtc-care-reserve", { "aria-hidden": "true" });
     function lightCoals(count) {
@@ -36,7 +35,7 @@ export const careView = {
     return {
       pic, ctrl,
       coach: (bench) => textOf(bench.querySelector(".bench-title")),
-      thermo: () => ({ node: panel.querySelector(".pull-care .thermo"), mode: "live" }),
+      thermo: () => ({ node: panel.querySelector(".pull-care .thermo"), mode: "live", projection: true }),
       sync(livePanel, bench) {
         panel = livePanel;
         const choice = panel.querySelector(".care-coals");
@@ -54,15 +53,9 @@ export const careView = {
         }
         const message = textOf(choice.querySelector(".care-coals-lead"));
         if (info.textContent !== message) info.textContent = message;
-        const ask = textOf(choice.querySelector(".care-coals-question") || choice.querySelector(".care-coals-ask"));
+        const ask = textOf(choice.querySelector(".care-coals-ask"));
         if (question.textContent !== ask) question.textContent = ask;
         if (question.hidden !== !ask) question.hidden = !ask;
-        const nextLegend = choice.querySelector(".care-coal-legend");
-        if (sourceLegend !== nextLegend) {
-          sourceLegend = nextLegend;
-          legend.hidden = !sourceLegend;
-          legend.replaceChildren(...(sourceLegend ? [sourceLegend.cloneNode(true)] : []));
-        }
         const batch = choice.querySelector('[data-test="care-heating"]')?.dataset.count || "";
         if (firing.dataset.count !== batch) {
           firing.dataset.count = batch;
@@ -84,49 +77,35 @@ export const careView = {
           const buttons = [];
           mirrored = live.map(source => {
             const key = source.dataset.test;
-            const forecast = source.querySelector(".care-coal-forecast");
-            const scale = forecast?.cloneNode(true);
-            const label = source.querySelector(".btn-label");
+            const count = source.matches(".care-coal") ? Number(key.slice("care-coal-".length)) : null;
             let icon;
-            if (scale) {
-              const count = Number(key.slice("care-coal-".length));
+            if (count !== null) {
               icon = el("span.vtc-care-embers", { "aria-hidden": "true" }, Array.from({ length: count },
                 () => el("img", { src: charcoal, alt: "", draggable: "false" })));
-            } else {
+            } else if (key !== "care-confirm") {
               icon = el("span.vtc-care-tool", { html: key === "care-pull" ? portraitTools.mouthpiece : portraitTools.serve });
             }
             const button = el("button", {
               type: "button", dataset: { key, test: `vt-${key}` },
-            }, [icon, scale ? label.cloneNode(true) : textOf(label) || textOf(source), scale]);
-            if (scale) {
-              const count = Number(key.slice("care-coal-".length));
-              for (const event of ["focus", "pointerenter"]) button.addEventListener(event, () => {
-                source.dispatchEvent(new Event(event));
-                lightCoals(count);
-              });
-              for (const event of ["blur", "pointerleave"]) button.addEventListener(event, () => {
-                source.dispatchEvent(new Event(event));
-                lightCoals(reserve.childElementCount);
-              });
-              swaps.append(button);
-            }
+            }, [icon, textOf(source.querySelector(".btn-label")) || textOf(source)]);
+            if (count !== null) swaps.append(button);
             else buttons.push(button);
-            return { source, button, forecast, scale };
+            return { source, button, count };
           });
           if (look === "basket" && ctrl.dataset.optional === "true") {
             const used = session.careCoals?.count || 0;
             Array.from(reserve.children).slice(0, used).forEach(coal => coal.remove());
           }
-          if (swaps.childElementCount) buttons.push(legend, swaps);
+          if (swaps.childElementCount) buttons.unshift(swaps);
           ctrl.replaceChildren(firing, ...buttons);
         }
-        for (const { source, button, forecast, scale } of mirrored) {
+        for (const { source, button, count } of mirrored) {
           setFlag(button, "disabled", source.disabled);
-          if (!scale) continue;
+          if (count === null) continue;
           setAttr(button, "aria-label", source.getAttribute("aria-label"));
-          setData(scale, "burns", forecast.dataset.burns);
-          const end = forecast.style.getPropertyValue("--care-end");
-          if (end !== scale.style.getPropertyValue("--care-end")) scale.style.setProperty("--care-end", end);
+          const pressed = source.getAttribute("aria-pressed");
+          setAttr(button, "aria-pressed", pressed);
+          if (look === "basket" && pressed === "true") lightCoals(count);
         }
       },
     };

@@ -205,6 +205,7 @@ await suite("mix-temperature", async check => {
       await page.evaluate(() => { QA.run = QA.pull.runCare(QA.cs, { round: 1 }); });
       await page.locator('[data-test="care-coals"]').waitFor(); await expectBands(page, preview.t);
       await page.locator('[data-test="care-coal-0"]').click();
+      await page.locator('[data-test="care-confirm"]').click();
       // 大会の調整は交換のあと「吸って調整する？」を挟む（#4884）。0個のまま一口吸って温度を測る。
       await page.locator('[data-test="care-pull"]').click();
       await keep(page);
@@ -334,6 +335,7 @@ await suite("mix-temperature", async check => {
       }, { care, band });
       if (care) {
         await page.locator('[data-test="care-coal-0"]').click();
+        await page.locator('[data-test="care-confirm"]').click();
         await page.locator('[data-test="care-pull"]').click();
       }
       await page.locator('[data-test="pull-stop"]:enabled').waitFor();

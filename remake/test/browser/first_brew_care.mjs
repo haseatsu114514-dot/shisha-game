@@ -39,7 +39,17 @@ async function closeLesson(page) {
   return said.join("\n");
 }
 async function exchange(page, count) {
+  const gauge = page.locator(t("pull-temperature"));
+  const current = await gauge.getAttribute("aria-valuenow");
+  const choices = page.locator(".vtc-care-swap-buttons button");
+  assert.equal(await choices.count(), 5);
+  await choices.nth(4).tap();
   await page.locator(t(`vt-care-coal-${count}`)).tap();
+  await page.locator(`${t(`vt-care-coal-${count}`)}[aria-pressed="true"]`).waitFor();
+  assert.equal(await choices.nth(4).getAttribute("aria-pressed"), "false");
+  assert.equal(await gauge.getAttribute("aria-valuenow"), current);
+  const projected = await page.locator(".vtc-th-projected:visible").evaluate(n => parseFloat(n.style.bottom) / 100);
+  await page.locator(t("vt-care-confirm")).tap();
   await page.locator(t("vt-care-return")).waitFor();
   // 縦の外枠は本編の #stage の外にある。実際の画面内で文字・ボタンの収まりと到達性を測る。
   const boxes = await page.locator(`${t("vt-care-return")}, ${t("vt-care-pull")}, .vtc-care-pic p`).evaluateAll(nodes => nodes.map(node => {
@@ -51,6 +61,7 @@ async function exchange(page, count) {
   assert.equal(boxes.length, 4);
   assert(boxes.every(box => box.fits && box.reachable), JSON.stringify(boxes));
   const temp = await page.locator(t("pull-temperature")).getAttribute("aria-valuenow");
+  assert(Math.abs(Number(temp) - projected) <= .0026, "交換後の温度は温度計の予想線（0.5%刻み）に一致する");
   await page.waitForTimeout(800);
   assert.equal(await page.locator(t("pull-temperature")).getAttribute("aria-valuenow"), temp);
 }
@@ -71,8 +82,8 @@ await suite("first-brew-care", async check => {
     assert.match(lesson, /替えたら戻していい/); assert.doesNotMatch(lesson, /最低1回/);
     // 問いは1回だけ。上の一言はスミさんの指南にする（#4884）。
     const [say, ask] = await page.locator(".vtc-care-pic p").allInnerTexts();
-    assert.match(say, /^スミ「/); assert.doesNotMatch(say, /炭を何個焼く/);
-    assert.equal(ask, "炭を何個焼く？");
+    assert.match(say, /^スミ「/); assert.doesNotMatch(say, /炭を何個入れ替える/);
+    assert.equal(ask, "炭を何個入れ替える？");
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
     await exchange(page, 1);
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-choice-${draw}.png` });

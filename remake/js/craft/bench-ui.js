@@ -69,7 +69,7 @@ export const TUTORIAL_STEP_HELP = Object.freeze({
       "3口目から評価が少し下がり、吸いすぎると葉も傷む",
     ].join("。")}」`,
   },
-  care: { brief: "焼き足す炭の数を選ぶ。試し吸いはそのあと選べる", detail: "スミ「吸われた一台は冷えていく。焼き足す炭の数を決めろ。吸っても、そのまま戻してもいい」" },
+  care: { brief: "炭の数を選び、温度計の点線を見て決定", detail: "スミ「吸われた一台は冷えていく。焼き足す炭の数を決めろ。吸っても、そのまま戻してもいい」" },
 });
 
 export function buildGuide() {

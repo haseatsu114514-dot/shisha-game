@@ -157,11 +157,12 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
       metrics.pullHeat = [];
       metrics.rank = [];
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
-      // E06 案A: 調整の温度は炭で戻す。標準の置き方で2個替え、吸いは確かめの一口にする。
+      // E06 案A: 調整の温度は炭で戻す。通常は2個替え、吸いは確かめの一口にする。
       if (round) {
         await until(() => find(`care-coal-${coalCount}`));
         beforeSwap?.(find);
         find(`care-coal-${coalCount}`).click();
+        find("care-confirm").click();
       }
       if (round) {
         await until(() => find("care-return"));
@@ -368,7 +369,7 @@ for (const charcoal of ["flat_charcoal", "cube_charcoal"]) {
 }
 console.log("PASS E06: measured positive heat cap after flat/cube response, no lower-pull refund");
 
-// The placement preview can be reached by focus and uses the same coal grade as the swap.
+// Coal selection stays pending until confirmed and its prediction uses the actual swap heat.
 for (const grade of ["raw", "just"]) {
   const h = await harness(), cs = fresh(480);
   cs.heat = { picks: Array(3).fill(grade) };
@@ -377,15 +378,20 @@ for (const grade of ["raw", "just"]) {
   await h.run(cs, 1, [.5], 2, {
     beforeSwap(find) {
       const two = find("care-coal-2");
-      two.emit("focus");
-      const standard = h.metrics.preview;
-      assert(standard > h.metrics.temperature);
+      const initial = h.metrics.temperature;
+      assert.equal(h.metrics.preview, initial);
+      const four = find("care-coal-4");
+      four.click();
+      const high = h.metrics.preview;
+      two.click();
       two.emit("blur");
-      assert.equal(h.metrics.preview, null);
-      assert(!find("care-place-inner"));
-      two.emit("pointerenter");
       forecast = h.metrics.preview;
-      assert.equal(forecast, standard);
+      assert(forecast > initial && forecast < high);
+      assert.equal(h.metrics.temperature, initial);
+      assert.equal(h.metrics.coalsUsed, 0);
+      assert.equal(two["aria-pressed"], "true");
+      assert.equal(four["aria-pressed"], "false");
+      assert(!find("care-place-inner"));
     },
     beforePull() { assert(Math.abs(h.metrics.temperature - forecast) < 1e-10); },
   });
@@ -416,4 +422,4 @@ await assisted.run(practice, 0, [.5, .5], 0, { beforePull(find, panel) {
   deep.emit("pointerleave");
   assert.notEqual(assisted.metrics.preview, predicted);
 } });
-console.log("PASS pull previews: graded coal swap matches outcome after placement changes, assisted bounds and deep-pull focus/hover");
+console.log("PASS pull previews: graded coal swap matches outcome after reselecting the coal count, assisted bounds and deep-pull focus/hover");
