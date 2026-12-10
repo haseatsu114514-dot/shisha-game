@@ -28,9 +28,7 @@ for (const [id, k] of Object.entries(KINDS)) {
 
 // 2) CCR04（2026-11-20 オーナー決定）: 冒頭の「なんか、負けられないなあ」と、つむぎ初回の「……猫です」は外し、
 //    序盤はアダム初回の「その顔」へ置き直した
-//    冒頭は、#5016 でスミさんの「……顔に出てるぞ」（hesitate 分岐・相手がはじめの顔に触れた行）だけに置き直した
-assert(!CUES.some((c) => c.dialogue === "ch1_tsumugi_first"), "内容と合わない「……猫です」は外す");
-assert.deepEqual(CUES.filter((c) => c.dialogue === "ch1_opening").map((c) => c.speaker + ":" + c.text), ["sumi:……顔に出てるぞ。まあいい、C.STATIONの受付で登録してこい"], "冒頭の「なんか、負けられないなあ」は外したまま");
+assert(!CUES.some((c) => c.dialogue === "ch1_opening" || c.dialogue === "ch1_tsumugi_first"), "内容と合わない2か所は外す");
 const adamCue = CUES.find((c) => c.dialogue === "ch1_adam_first" && c.kind === "2c");
 assert(adamCue, "序盤はアダム初回の「その顔」");
 assert.equal(adamCue.portraitWidth, 0.60, "アダム初回の帯だけ縦画面の幅60%");
@@ -44,11 +42,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "remake/data/manifes
 for (const cue of CUES) {
   const d = dialogues[cue.dialogue];
   assert(d, `${cue.dialogue} がある`);
-  // 分岐（branches）の行にも置ける（#5016: 冒頭の hesitate）。分岐は本編の行を最後まで流したあとに続く扱いで見る
-  const inMain = (d.lines || []).filter((l) => conversationCutinCue(cue.dialogue, l) === cue);
-  const inBranch = Object.values(d.branches || {}).flat().filter((l) => conversationCutinCue(cue.dialogue, l) === cue);
-  const hits = [...inMain, ...inBranch];
-  const branchOf = inBranch.length ? Object.values(d.branches).find((b) => b.includes(inBranch[0])) : [];
+  const hits = (d.lines || []).filter((l) => conversationCutinCue(cue.dialogue, l) === cue);
   assert.equal(hits.length, 1, `${cue.id} ${cue.dialogue}「${cue.text}」はちょうど1行`);
   const kind = KINDS[cue.kind];
   assert.equal(cue.speaker === "hajime", kind.on === "line", `${cue.id}: 相手の行に出す型は相手の行・はじめの行に出す型ははじめの行`);
@@ -60,7 +54,7 @@ for (const cue of CUES) {
     if (slots.length >= 2) slots.shift();
     slots.push(c);
   };
-  for (const l of [...d.lines, ...branchOf]) {
+  for (const l of d.lines) {
     if (l.type === "hide_portrait" && slots.includes(l.char_id)) slots.splice(slots.indexOf(l.char_id), 1);
     if (l.type) continue;
     if (l.portrait !== false && !NO_PORTRAIT.has(String(l.speaker || ""))) touch(l.speaker);
