@@ -707,6 +707,7 @@ export async function runHoles(cs) {
   };
   settleGrowthPhase(gameState, cs, "holes", res, res.score >= 90);
   cs.holes = res;
+  updateDrawGauge(drawGauge, drawResistance(cs));
   scoreStep(cs, "holes", res.score, "穴あけ");
   refreshBench();
   await sleep(renewal ? 120 : 300);

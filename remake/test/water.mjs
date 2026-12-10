@@ -95,7 +95,7 @@ const load = async relative => {
 const notices = [];
 const confirmations = [];
 const waterSounds = [];
-stub("js/core/audio.js", { SE: { pour: () => waterSounds.push(now) } });
+stub("js/core/audio.js", { SE: { pour: () => waterSounds.push("drain") }, startFaucet: () => { waterSounds.push("open"); return () => waterSounds.push("close"); } });
 stub("js/core/ui.js", { modal: async options => { confirmations.push(options); return false; }, toast: text => notices.push(text), retireScreen: () => {} });
 const model = await load("js/craft/water.js"), view = await load("js/craft/water-view.js");
 const state = await load("js/core/state.js"), tournament = await load("js/chapters/ch2-tournament-state.js");
@@ -201,9 +201,9 @@ await check("a blocked view keeps one animation frame while the wave settles (no
 await check("water sound follows hold and stops on release, cancel and bounds", async () => {
   const m = mounted({ quantity: .5 });
   down(m); assert.equal(waterSounds.length, 1);
-  tick(300); assert.equal(waterSounds.length, 2);
+  tick(300); assert.deepEqual(waterSounds, ["open"]);
   fire(window, "pointerup", { pointerId: 1 });
-  tick(1000); assert.equal(waterSounds.length, 2);
+  tick(1000); assert.deepEqual(waterSounds, ["open", "close"]);
   down(m, "drain"); assert.equal(waterSounds.length, 3);
   m.cancel(); await assert.rejects(m.result, { name: "AbortError" });
   tick(1000); assert.equal(waterSounds.length, 3);
@@ -211,7 +211,7 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
     const before = waterSounds.length;
     const boundary = mounted({ quantity });
     down(boundary, flow); tick(1000);
-    assert.equal(waterSounds.length - before, flow === "pour" ? 2 : 0);
+    assert.equal(waterSounds.length - before, flow === "pour" ? 1 : 0);
     near(boundary.spilled, flow === "pour" ? model.WATER.pour : 0);
     boundary.cancel(); await assert.rejects(boundary.result, { name: "AbortError" });
   }
@@ -261,18 +261,22 @@ await check("clamp, finite defaults and inclusive ideal boundaries", () => {
   assert.equal(model.waterBand(.4799), "low"); assert.equal(model.waterBand(.5201), "high");
   for (const dt of [-1, NaN, Infinity, 0]) assert.equal(model.changeWater(.5, "pour", dt), .5);
 });
-// #4916: 縦の水入れの吸い感の目盛りは、黄色い点線の間（.44〜.56）を下0〜上1に広げ、段の境（1/3・2/3）は waterBand と同じ水量に来る。
-// 点線の外は端に止まり、外にいる側は waterComfort の区分どおり（見せるだけで採点には使わない）。
-await check("suction scale spans the dotted lines and matches the draw bands", () => {
-  const at = q => { const { position, outside } = model.waterDrawScale(q); return [position, outside]; };
-  near(at(.44)[0], 0); near(at(.50)[0], .5); near(at(.56)[0], 1);
-  near(at(.48)[0], 1 / 3); near(at(.52)[0], 2 / 3);
-  for (const q of [.44, .4799, .48, .5, .52, .5201, .56]) {
-    const [position] = at(q), band = model.waterBand(q);
-    assert.equal(position < 1 / 3 - 1e-9 ? "low" : position > 2 / 3 + 1e-9 ? "high" : "ideal", band, `q=${q}`);
+await check("the gauge stays on its end stops and shows the water's position within each band", () => {
+  const at = q => model.waterDrawScale(q);
+  for (const [q, pos] of [[0,0],[.43,0],[.44,0],[.441,1/120],[.45,1/12],[.46,1/6],[.48,1/3],[.5,.5],[.52,2/3],[.56,1],[.78,1],[1,1]]) near(at(q).position, pos);
+  assert.deepEqual([0,.29,.3,.43,.44,.56,.57,1].map(q => at(q).outside), ["none","none","low","low",null,null,"high","high"]);
+  near(at(undefined).position, .5);
+});
+await check("tutorial pouring crosses the lower guide gradually at any frame rate", async () => {
+  for (const frames of [[300], Array(30).fill(10)]) {
+    const m = mounted({ quantity: .43, lightLesson: true });
+    down(m);
+    frames.forEach(tick);
+    const expected = .44 + (.3 - .01 / .108) * .036;
+    near(quantity(m), expected);
+    assert(model.waterDrawScale(quantity(m)).position < 1/12, "still in the bottom quarter of light");
+    m.cancel(); await assert.rejects(m.result, { name: "AbortError" });
   }
-  assert.deepEqual([0, .29, .3, .43, .44, .56, .57, 1].map(q => at(q)), [[0, "none"], [0, "none"], [0, "low"], [0, "low"], [0, null], [1, null], [1, "high"], [1, "high"]]);
-  near(at(undefined)[0], .5); assert.equal(at(undefined)[1], null);
 });
 await check("first entry starts empty; an in-progress real amount is not reset", async () => {
   const fresh = mounted(); near(quantity(fresh), 0); // 開始時（cs.water未設定）はガラスが空。

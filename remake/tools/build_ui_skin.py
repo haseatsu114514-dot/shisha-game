@@ -23,7 +23,6 @@ SLOT = {
 # source_sizeも固定して、別サイズの再生成画像へ古いcropを黙って適用しない。
 SPRITES = {
     "panel": {"source_size": (1254, 1254), "crop": (28, 30, 1227, 1218), "width": 640},
-    "button": {"source_size": (2172, 724), "crop": (48, 166, 2122, 544), "width": 960},
     "map-pin": {"source_size": (1448, 1086), "crop": (19, 165, 1430, 904), "width": 400},
     "heart": {"source_size": (1254, 1254), "crop": (48, 137, 1206, 1188), "width": 96},
     "reward-clean": {"source_size": (2172, 724), "crop": (5, 86, 2168, 633), "width": 800},

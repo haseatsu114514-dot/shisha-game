@@ -17,6 +17,7 @@
 // 動かすのは部品の位置・回転・濃さ（CSS の変形）だけで、絵は描き直さない。動きは1本の requestAnimationFrame で時刻から決める。
 import { el, sleep } from "../core/util.js";
 import { SE, createKujiAudio, warmKujiAudio } from "../core/audio.js";
+import { opticalUrl, showPrizePearl } from "./kuji-optics.js";
 import { openingFor, playOpening } from "./kuji-opening.js";
 import { svg, reducedMotion, calmFlash, H } from "../core/transition-kit.js";
 import { stageParts, ballPart, railPart, grad, BALL, RANK_LIGHT, SHOP, AX, AY, R, BALL_R, EXIT, LAND, REST } from "./garagara-stage.js";
@@ -126,7 +127,7 @@ const MOOD = { S: [1, 0.6, 1], LAST: [1, 0.6, 1], A: [0.8, 0.34, 0.8], B: [0.42,
  * host に全面の層を置いてガラガラを回し、賞の玉を出す。終わると層を外す。
  * rankOrRanks が配列（2つ以上）なら連続で引く演出になり、玉が順に出て手前の玉置きに並ぶ。
  * onHandoff は消え始めに一度呼ぶ（くじの札を下で開いて、重ねながら受け渡す）。SKIP を押した時もすぐ呼ぶ。
- * 1回引きで "LAST"（ラストワン賞）のときは、黒板がラストワン賞の案内に変わり、最初に係の人が鐘を鳴らしてから回す。
+ * 1回引きで "LAST"（ラストワン賞）のときは、係の人が先に鐘を鳴らす。黒板にはどの回もそのくじの品書きを掲示する。
  * 動きを減らす設定では、止まった抽選器と玉だけを短く見せる。
  * look はそのくじの抽選器の見た目（kuji-art.js の KUJI_LOOKS。上の店ほど豪華）、title は黒板に書くくじの名前。
  */
@@ -141,7 +142,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
   const rank = ranks[0];
   const last = !multi && rank === "LAST";
   const top = !multi && isTop(rank);
-  const set = stageParts({ last, look, title, view });
+  const set = stageParts({ look, title, view });
   const balls = ranks.map((r) => ballPart(r));
   const rail = multi ? railPart(ranks.length, narrow ? { span: 540, center: 690 } : {}) : null; // narrow: 縦画面（見える x 340〜1040 の中に玉を並べる）
   const bell = artPart("bell", "kj-bell", bellSketch);
@@ -149,11 +150,14 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
   const ZOOM = multi ? 0.9 : narrow ? 0.94 : 1.04, ZX = AX, ZY = 600, DX = multi ? 60 : 30, DY = multi ? -42 : -6;
   const lay = ([x, y]) => [ZX + (x - ZX) * ZOOM + DX, ZY + (y - ZY) * ZOOM + DY];
   const toLocal = ([x, y]) => [(x - DX - ZX) / ZOOM + ZX, (y - DY - ZY) / ZOOM + ZY];
+  const axle = el("img.kj-axle-inlay", { src: opticalUrl("axle"), alt: "", "aria-hidden": "true" });
   const machine = el("div.kj-machine", { style: { transformOrigin: `${ZX}px ${ZY}px`, transform: `translate(${DX}px, ${DY}px) scale(${ZOOM})` } },
-    [...set.machine, ...balls.map((b) => b.node)]);
+    [...set.machine, axle, ...balls.map((b) => b.node)]);
   set.placeLights(lay([AX, AY]), lay(REST), ZOOM);
   const cam = el("div.kj-cam", [...set.scene, ...set.lights, ...(rail ? [rail.node] : []), machine]);
-  const flood = el("i.kj-award-flood", { "aria-hidden": "true" });
+  const flood = el("div.kj-award-flood", { "aria-hidden": "true" }, [
+    el("img", { src: opticalUrl("optical-caustic"), alt: "" }),
+  ]);
   const flash = el("div.kj-flash", { "aria-hidden": "true" });
   let skipped = false;
   const skip = el("button.kj-skip", { type: "button", text: "SKIP", "aria-label": "演出をとばす", dataset: { test: "kuji-skip" },
@@ -196,25 +200,17 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
     const width = view?.w || node.clientWidth, height = view?.h || node.clientHeight;
     flood.style.setProperty("--kx", `${100 * (x - (view?.x ?? 0)) / width}%`);
     flood.style.setProperty("--ky", `${100 * (y - (view?.y ?? 0)) / height}%`);
-    flood.style.setProperty("--kj-foil", RANK_LIGHT[award][0]);
+    flood.dataset.color = award;
     flood.getAnimations().forEach(animation => animation.cancel());
     flood.animate([{ opacity: 0 }, { opacity: isTop(award) ? 0.74 : 0.38, offset: 0.14 }, { opacity: 0 }],
       { duration: isTop(award) ? 1150 : 700, easing: "ease-out" });
   }
-  function confirmRank(award) {
+  function lightAxle(award) {
+    axle.dataset.color = award;
+    axle.classList.add("on");
     floodFrom(EXIT, award);
-    if (opening.includes(award)) { sounds.play("rise"); return; }
-    const label = award === "LAST" ? "ラストワン賞" : `${award} 賞`;
-    const crest = el("div.kj-confirm", { dataset: { award, calm: String(calm) }, role: "status" }, [
-      el("i.kj-confirm-rays", { "aria-hidden": "true" }),
-      el("span.kj-confirm-rank", { text: label }), el("strong", { text: "確定" }),
-    ]);
-    node.querySelector(".kj-confirm")?.remove();
-    node.append(crest);
-    crest.addEventListener("animationend", event => {
-      if (event.animationName === "kj-confirm-hold") crest.remove();
-    });
-    sounds.play("lock", award === "LAST" ? 0.85 : award === "A" ? 1.16 : 1);
+    if (award === "A") sounds.play("bell", 1.13, .65);
+    else sounds.play(opening.includes(award) ? "rise" : "prism", award === "LAST" ? .86 : 1, .83);
   }
   const poseBell = (x, y, ang) => { bell.style.transform = `translate(${(x - 70).toFixed(1)}px, ${y.toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`; };
   const RAIL_SC = 17 / BALL_R; // 玉置きに並んだ玉の大きさ
@@ -231,6 +227,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
     }
     if (opening.length) {
       await playOpening(node, opening, { sounds, calm, skipped: () => skipped || !node.isConnected });
+      if (!skipped && opening.some(isTop)) axle.classList.add("on");
       if (skipped || !node.isConnected) {
         if (node.isConnected) onHandoff?.();
         return;
@@ -425,7 +422,8 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
         once("stop", T.stop, t, () => sounds.play("rattle", 1.7, .8));
         // 予告: 止まると蓋が白く光り、賞が上がるたびに一段ずつ色が上がる。S賞・ラストワン賞の最後の一段は暗くなって長く溜める
         const stepRank = si >= 0 ? steps[si] : null, stepLight = stepRank ? RANK_LIGHT[stepRank] : ["#ffffff", "#ffffff", "#ffe9c4"];
-        const preGlow = 0.6 * smooth(seg(t, T.stop + 40, HOLD_AT));
+        // 減速の終わりから白い反射を見せ、低い描画レートでも次の青と区別できる長さを取る。
+        const preGlow = 0.6 * smooth(seg(t, T.stop - 190, HOLD_AT));
         set.exitGlow.style.setProperty("--kj-halo", stepLight[0]);
         set.exitGlow.style.opacity = (holding ? 0.6 + 0.4 * clamp((si + 1) / 2) : held || !HOLD ? (HOLD ? 1 : preGlow) * (1 - seg(t, T.pop, T.out + 160)) : preGlow).toFixed(3);
         set.exitGlow.style.transform = `scale(${(1 + (holding ? 0.22 * (si + 1) + 0.5 * pulse : 0)).toFixed(3)})`;
@@ -437,7 +435,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
           fx.ring(hx, hy, { color: c[1], r1: 70 + 34 * i, width: 3 + 1.5 * i, life: 0.4 });
           fx.burst(hx, hy, { n: 8 + 6 * i, colors: c, speed: [90, 260 + 90 * i], spread: Math.PI, gravity: 160, life: [0.3, 0.7], size: [8, 18] });
           fx.stars(hx, hy, { n: 2 + 2 * i, colors: [c[1], c[0]], rx: 40 + 22 * i, ry: 36 + 18 * i, size: [10, 20 + 6 * i], delay: 0.15 });
-          if (i === steps.length - 1 && (top || rank === "A")) confirmRank(rank);
+          if (i === steps.length - 1 && (top || rank === "A")) lightAxle(rank);
           if (finale) { sounds.play("build", .92, .75); auraTint = c[0]; auraFlare = all; flashNow(c[1], 0.3, 260); }
         }));
         if (holding) {
@@ -496,14 +494,14 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
           auraTint = light[0]; auraFlare = all;
           fx.ring(lx, ly + 14, { color: light[0], r1: 220, width: 5, life: 0.7, flat: 0.3, alpha: 0.5 });
           kick(top ? 7 : 3.5, all);
-          flashNow(light[1], top ? 0.7 : 0.35, top ? 460 : 300);
+          flashNow(light[1], top ? 0.40 : 0.27, top ? 460 : 300);
           sounds.play("lock", top ? 1.25 : 1.06, .9);
           if (!top) return;
           floodFrom(LAND, rank);
           sounds.play("crash");
           fx.ring(lx, ly, { color: light[1], r1: 420, width: 7, life: 0.8, alpha: 0.6 });
           fx.burst(lx, ly, { n: 34, colors: [light[1], "#ffffff"], kind: "streak", speed: [320, 820], spread: Math.PI, gravity: 140, life: [0.3, 0.6], size: [1.6, 3.2] });
-          fx.confetti([light[0], light[1], light[2], "#ffffff", "#e9d8b4"], { seconds: 1.6, perSecond: 52 });
+          fx.confetti({ seconds: 1.65, perSecond: 29, silver: rank === "LAST" });
         });
 
         // 止まった玉のまわりのきらめき（上位ほど多い）
@@ -523,7 +521,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
         if (mood[0] > 0.7 && t >= T.land) {
           landDeg += dms * 0.02;
           const d = t - T.land;
-          set.landRays(smooth(seg(d, 0, 160)) * (top ? 0.8 + 0.2 * Math.exp(-d / 420) : 0.4 + 0.25 * Math.exp(-d / 420)) * (0.9 + 0.1 * Math.sin(all * 0.006)),
+          set.landRays(smooth(seg(d, 0, 160)) * (top ? 0.53 + 0.23 * Math.exp(-d / 420) : 0.39 + 0.2 * Math.exp(-d / 420)) * (0.9 + 0.1 * Math.sin(all * 0.006)),
             landDeg, (top ? 1 : 0.7) * (0.55 + 0.45 * outCubic(seg(d, 0, 320))), top ? light[1] : light[0]);
         }
         // 舞台の染まり: 予告の段が上がるたびにその色が差し、落ちた瞬間にいちばん強くなって落ち着く
@@ -537,6 +535,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
         }
         ringBell(all, rings);
         // 札への受け渡し: 白く光って全体がほどけ、その下で賞の札が開く
+        if (top) once("pearl", T.accent - 90, t, () => showPrizePearl(node, rank, onScreen(REST), view, calm));
         once("handoff", T.fade + 60, t, () => {
           flashNow("#ffffff", top ? 0.9 : rank === "A" ? 0.6 : 0.3, 380);
           onHandoff?.();
@@ -644,12 +643,12 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
             const [hx, hy] = onScreen(EXIT);
             fx.burst(hx, hy, { n: hot ? 20 : ball.rank === "A" ? 12 : 5, colors: light, speed: [80, 280], angle: 0.5, spread: 1.2, gravity: 320, life: [0.25, 0.6], size: [8, 16] });
             if (hot) {
-              confirmRank(ball.rank);
+              lightAxle(ball.rank);
               sounds.play("crash", 1.15, .80); flashNow(light[1], 0.55, 320); kick(6, all); pulseAt = all; pulseColor = light[0];
               auraTint = light[0]; auraFlare = all;
               fx.ring(hx, hy, { color: light[1], r1: 150, width: 5, life: 0.5 });
               fx.burst(hx, hy, { n: 24, colors: light, kind: "streak", speed: [240, 560], spread: Math.PI, gravity: 200, life: [0.25, 0.5], size: [1.6, 3] });
-            } else if (ball.rank === "A") { if (!best || best === "A") confirmRank("A"); auraFlare = all - 260; fx.ring(hx, hy, { color: light[1], r1: 80, width: 3, life: 0.35, alpha: 0.7 }); }
+            } else if (ball.rank === "A") { if (!best || best === "A") lightAxle("A"); auraFlare = all - 260; fx.ring(hx, hy, { color: light[1], r1: 80, width: 3, life: 0.35, alpha: 0.7 }); }
           });
           // 当たりの玉は、飛んでいるあいだきらめきを残す
           if (hot && tau < B.land) once(`trail${i}-${Math.floor(tau / 45)}`, 0, 1, () => {
@@ -678,7 +677,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
             fx.stars(sx, sy - 4, { n: Math.round(1 + 9 * mood[0]), colors: [light[1], light[0]], rx: 26 + 40 * mood[0], ry: 26 + 40 * mood[0], size: [8, 24], delay: 0.3 });
             if (ball.rank === "B") return;
             fx.burst(sx, sy, { n: Math.round(22 * mood[0]), colors: light, speed: [80, 340], angle: -Math.PI / 2, spread: 1.3, gravity: 480, life: [0.4, 0.9], size: [8, 18] });
-            if (hot) { fx.confetti([light[0], light[1], light[2], "#ffffff", "#e9d8b4"], { seconds: 1.2, perSecond: 44 }); }
+            if (hot) { fx.confetti({ seconds: 1.35, perSecond: 25, silver: ball.rank === "LAST" }); }
             else sounds.play("rise", 1.3, .65);
           });
         });

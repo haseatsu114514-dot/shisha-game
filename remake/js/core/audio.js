@@ -193,7 +193,7 @@ function loadSeBuffer(file) {
   return seLoads.get(file);
 }
 
-const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END])];
+const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END, "faucet_flow.wav"])];
 // タイトル・メニュー・保存と、初回から鳴りうるボーナス音を先に読む（#3500 D-1）。
 const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
   "card", "save", "reelBigBonus", "reelRegBonus"];
@@ -248,7 +248,7 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
 }
 
 // 福引専用の配布音源。くじタブで先読みし、共通のSE音量・ミュートに乗せる。
-const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, lock: 0.81, rattle: 0.88,
+const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, prism: 0.76, lock: 0.81, rattle: 0.88,
   bell: 0.65, crash: 0.90, fanfare: 0.82, finale: 1 });
 const kujiFile = cue => `kuji/${cue}.mp3`;
 
@@ -829,6 +829,26 @@ function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type =
   src.connect(f).connect(g).connect(seBus);
   src.start(t, offset, dur);
   return src;
+}
+
+/** 長押しした間だけ注水音を流す。読み込み中に離した場合も後から鳴らさない。 */
+export function startFaucet() {
+  let closed = false, voice = null;
+  const turn = opening => {
+    if (!seEnabled()) return;
+    noise({ dur: .11, filter: opening ? 1050 : 1650, sweepTo: opening ? 1800 : 820, q: 3, vol: .08 });
+    tone({ freq: 420, to: 180, type: "triangle", dur: .032, vol: .05, delay: opening ? 0 : .07 });
+  };
+  turn(true);
+  loadSeBuffer("faucet_flow.wav").then(buffer => {
+    if (buffer && !closed) voice = recordedVoice("faucet_flow.wav", { loop: true, gain: .85 });
+  });
+  return () => {
+    if (closed) return;
+    closed = true;
+    voice?.stop(.06);
+    turn(false);
+  };
 }
 
 /** 一口の間だけ録音ループ。止め際は最後の一泡。非表示/消音中は止め、同じ一口だけ再開。 */
