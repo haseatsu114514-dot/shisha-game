@@ -503,7 +503,7 @@ const SAVE_HELP = [
 
 /** 引き継ぎコードを発行するか、読み込むかを選ぶ。 */
 export async function openSaveTransfer({ onlineAction } = {}) {
-  const choice = await modal({ title: "セーブの引き継ぎ", className: "xfer-modal",
+  const choice = await modal({ title: "セーブの引き継ぎ", className: "xfer-modal xfer-handoff-menu",
     body: el("div.xfer-help", [
       el("p", { text: "ふだんは自動でセーブされます。ここは、別のブラウザーや端末で続きを遊ぶときに使います。" }),
       el("p", { text: "同じスマホでも、Xアプリの中で遊んだあとにSafariやChromeで開くと、前のセーブが見えないことがあります。" }),
