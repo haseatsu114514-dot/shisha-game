@@ -361,6 +361,7 @@ export function showTitle(preparedArt = null) {
   const extraItems = extraUnlocked(extraPlayedNow())
     ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
     : [];
+  const galleryItem = item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery");
   const onlineAction = import("./cloud-save.js").then(async cloud => {
     const open = await cloud.titleCloudSaveAction();
     return open ? () => open(dataItem) : null;
@@ -376,7 +377,7 @@ export function showTitle(preparedArt = null) {
     if (current() && !layers.modal.classList.contains("show")) await openSaveTransfer({ onlineAction: openOnline });
   }, "title-save-transfer");
   menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
-    item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery"),
+    galleryItem,
     dataItem,
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
   );
