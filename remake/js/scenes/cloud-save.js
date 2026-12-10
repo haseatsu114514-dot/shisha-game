@@ -6,6 +6,7 @@ import { applySlots, exportSaveText, parseSaveText } from "./save-transfer.js";
 import { CLOUD_SAVE_CONFLICT, CLOUD_SAVE_SESSION_KEY, CLOUD_SAVE_TOO_LARGE, createCloudSaveSync, saveDigest } from "../core/cloud-save-sync.js";
 
 const SYNC_INTERVAL = 60_000;
+const GAME_ROOT = new URL("../../", import.meta.url);
 const close = { label: "閉じる", value: null };
 let configuration;
 let connection;
@@ -15,13 +16,14 @@ let paused = false;
 
 function available() {
   try {
-    return !!crypto.subtle && !new URLSearchParams(location.search).has("trial")
+    const gamePage = [GAME_ROOT.pathname, `${GAME_ROOT.pathname}index.html`].includes(location.pathname);
+    return gamePage && !!crypto.subtle && !new URLSearchParams(location.search).has("trial")
       && localStorage.getItem("suien_debug") !== "1";
   } catch { return false; }
 }
 
 function readConfiguration() {
-  configuration ??= fetch("cloud-save-config.json", { cache: "no-store" })
+  configuration ??= fetch(new URL("cloud-save-config.json", GAME_ROOT), { cache: "no-store" })
     .then(response => response.ok ? response.json() : null)
     .then(config => ["apiKey", "authDomain", "projectId", "appId"].every(key =>
       typeof config?.[key] === "string" && config[key].trim()) ? config : null)
@@ -130,7 +132,7 @@ async function showCloudSave(config, button) {
           : "読み込むときは、クラウド側の進行を確認してください。保存に成功した端末は以後自動で送信します。" }),
       ]),
       options: [
-        ...(local && !same ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
+        ...(local && !same && (!stored || remoteSlots) ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
         ...(remoteSlots && !same ? [{ label: "クラウドから読み込む", value: "restore", test: "cloud-save-restore" }] : []),
         { label: "ログアウト", value: "logout", test: "cloud-save-logout" },
         { ...close, primary: true },
