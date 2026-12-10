@@ -28,6 +28,22 @@
   object-fit: contain;
 }
 
+/* 縦画面では話し手を左に寄せ、図を少し下げて右に添える。 */
+.vt-pic:has(> .vt-diagram:not([hidden])) > .vt-actors {
+  translate: -21% 0;
+}
+.vt-diagram:not([hidden]) {
+  left: 30%;
+  top: 17%;
+  bottom: 29%;
+}
+.vt-diagram > .vt-sd,
+.vt-diagram > .vt-sd .sd-art,
+.vt-diagram > .vt-sd .sd-photo {
+  width: 100%;
+  height: 100%;
+}
+
 /* 部位名は絵に焼き込み済み。ここは読み上げと検査用で、画面には出さない */
 .sd-parts {
   position: absolute;

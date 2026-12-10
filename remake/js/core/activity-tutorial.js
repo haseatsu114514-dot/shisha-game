@@ -167,6 +167,8 @@ export function addActivityTutorial(root, {
       if (!overlay.contains(event.target)) update();
     }, eventOptions);
     const blockKey = (event) => {
+      // デバッグ道具（左下の DBG ボタンとパネル）はゲームの背景操作ではないので、ガイド表示中も止めない（#5093）。
+      if (event.target?.closest?.("[data-test=\"debug-toggle\"], [data-test=\"debug-panel\"]")) return;
       if (!overlay.contains(event.target)) {
         event.preventDefault();
         event.stopImmediatePropagation();

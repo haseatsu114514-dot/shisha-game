@@ -7,12 +7,13 @@ import {
   createFloorNight, floorTick, floorAct, floorTap, floorResult, floorHint, floorBill, floorMaking, floorHand, floorShuffleLeft, floorShuffleTime, floorPlan,
   floorWaitLeft, floorStayLeft, floorCoalLeft, floorTendDue, floorFeverReady, floorFace, floorStage, floorTimeLeft, floorClock,
   floorOutlook, mixName, mixNameParts, mixFlavorNames, mixFlavorParts, mixFullName, mixIsSingle, mixRatings, evaluateMix, pickNight, floorOrderWait, floorFeverLength, floorSlots, FLOOR_TABLE_COUNT,
-  rateMix, floorCallLine, floorDusk, createFloorTutorial, floorTutorialCue, floorVenueShuffleTime, floorFeverTargets,
+  rateMix, floorCallLine, floorDusk, createFloorTutorial, floorTutorialCue, floorVenueShuffleTime, floorFeverTargets, floorFavorite,
 } from "../js/daily/tonari-floor-model.js";
 import {
   PRICE, FLAVORS, MIXES, WISHES, WISH_IDS, HAND_SIZE, GUESTS, UNUSUAL_GUESTS, VISITORS, CALLS, VERBS, NIGHTS, RANKS, MOODS, SERVE_LINES, SEND_LINES, mixIdsFor, mixChapter,
-  TUTORIAL, CALL_MISS, FLOOR_NIGHT_MAX,
+  TUTORIAL, CALL_MISS, FLOOR_NIGHT_MAX, VISITOR_FAVORITES,
 } from "../js/daily/tonari-floor-data.js";
+import { FAVORITE_FLAVORS } from "../js/core/awards-data.js";
 import { playFloorBot, bestMix, floorBotAction } from "./tonari_floor_bot.mjs";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, CHAT_STAFF, CHAT_SPEAKERS, VISITOR_CHATS } from "../js/daily/floor-chats.js";
 import { FLOOR_VENUES, floorVenueRules } from "../js/daily/floor-venues.js";
@@ -63,7 +64,8 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     // （）に出す名前は、本編のフレーバー名からメーカー名を除いたもの（わたあめ＝コットンキャンディ など、呼び名と違う物もそのまま出す）
     assert.equal(f.full, source.name.split(" ").slice(1).join(" "), `${f.id}: 材料として出す名前は、本編の名前`);
     assert.ok(f.fullParts.join("") === f.full && f.fullParts.every((part) => part.length >= 1 && part.length <= 6), `${f.id}: 狭い札では、6字までの切れ目で折れる`);
-    assert.ok(f.also.every((wish) => WISH_IDS.includes(wish) && wish !== f.family));
+    // 配合棚は family と also のジャンルを表示する。
+    assert.ok(f.also.every((wish) => WISH_IDS.includes(wish) && wish !== f.family), f.id);
   }
   assert.ok(Object.keys(MIXES).length >= 70, "ミックスは、一覧に並びきらない数がある");
   assert.ok(mixIdsFor(1).length >= 60 && mixIdsFor(2).length > mixIdsFor(1).length, "章が進むと、出せるミックスが増える");
@@ -91,13 +93,14 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     assert.deepEqual(mixFlavorParts(id).map((words) => words.join("")), mixFlavorNames(id));
     assert.equal(mixFullName(id), mix.flavors.length === 1 ? name : `${name}（${mixFlavorNames(id).join("・")}）`);
     assert.ok((mix.flavors.length === 1 ? /^[^（）0-9０-９]+単$/ : /^[^（）]+（[^（）0-9０-９]+）$/).test(mixFullName(id)) && !/グラム|[0-9０-９]\s*g/i.test(mixFullName(id)), mixFullName(id));
-    // 属性はメイン一つと、あればサブ一つ。ブルーベリーミントは名前の果物を主役にし、also がメイン
-    const has = (wish) => mix.flavors.some((f) => FLAVORS[f].family === wish || FLAVORS[f].also.includes(wish));
-    const berryFruit = id === "berrymint" && single && mix.flavors[0] === "blueberry_mint"
-      && mix.main === "fruit" && mix.sub === "fresh" && FLAVORS.blueberry_mint.also.includes(mix.main);
-    assert.ok(WISH_IDS.includes(mix.main) && (berryFruit || mix.flavors.some((f) => FLAVORS[f].family === mix.main)), `${name}: メインの属性が材料の系統にある`);
-    assert.ok(mix.sub === null || (WISH_IDS.includes(mix.sub) && mix.sub !== mix.main && has(mix.sub)), `${name}: サブの属性が材料にある`);
-    if (single) assert.equal(mix.main, berryFruit ? "fruit" : FLAVORS[mix.flavors[0]].family, `${name}: 単品の系統がメイン（ブルーベリーミントは果物が主役）`);
+    // 全メニューに、材料の系統から取った2属性がある。
+    const families = mix.flavors.map((f) => FLAVORS[f].family);
+    assert.ok(families.includes(mix.main) && families.includes(mix.sub), `${name}: 二つの属性は材料の系統にある`);
+    if (single || new Set(families).size === 1) {
+      assert.deepEqual([mix.main, mix.sub], [families[0], families[0]], `${name}: 同じ属性が二つ`);
+    } else if (!mix.name) {
+      assert.deepEqual([mix.main, mix.sub], families.slice(0, 2), `${name}: 名前の順に属性が並ぶ`);
+    }
   }
   // フローズンベリー廃止後も、各属性のメインが19件以上ある
   for (const chapter of [1, 2]) for (const wish of WISH_IDS) {
@@ -144,20 +147,24 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
 test("ミックスの属性: メイン＝◎・サブ＝○・ほか＝×。提供した時の満足になる", () => {
   const fruitMintMixes = [
     "lemonmint", "grapemint", "orangemint", "pinemint", "peachmint", "watermelonmint", "cherrymint", "passionmint",
-    "dragonmint", "berrymint", "limemint", "mojito", "suikacooler", "cherrycooler", "oasismint",
+    "dragonmint", "limemint", "mojito", "suikacooler", "cherrycooler", "oasismint",
   ];
   for (const id of fruitMintMixes) {
     assert.deepEqual(mixRatings(id), { fruit: "best", sweet: "none", fresh: "good", deep: "none" }, mixName(id));
   }
   assert.deepEqual(mixRatings("minttea"), { fruit: "none", sweet: "none", fresh: "best", deep: "good" });
-  assert.deepEqual([FLAVORS.double_apple.label, FLAVORS.double_apple.family, FLAVORS.double_apple.also], ["ダブルアップル", "fresh", []]);
-  for (const id of ["apple", "applemint"]) {
+  assert.deepEqual([FLAVORS.double_apple.label, FLAVORS.double_apple.family], ["ダブルアップル", "fresh"]);
+  for (const [id, main, sub] of [
+    ["mint", "fresh", "fresh"], ["doublemint", "fresh", "fresh"], ["berrymint", "fresh", "fresh"],
+    ["peachmango", "fruit", "fruit"], ["mangoorange", "fruit", "fruit"], ["chocomint", "sweet", "fresh"],
+    ["watermelonmint", "fruit", "fresh"], ["milktea", "sweet", "deep"], ["earlgreyorange", "fruit", "deep"],
+    ["caramelapple", "fresh", "sweet"], ["fruittea", "fruit", "deep"],
+  ]) assert.deepEqual([MIXES[id].main, MIXES[id].sub], [main, sub], mixName(id));
+  for (const id of ["apple", "applemint", "cinnamonapple", "mint", "doublemint", "berrymint"]) {
     assert.deepEqual(mixRatings(id), { fruit: "none", sweet: "none", fresh: "best", deep: "none" }, mixName(id));
   }
-  for (const id of ["cinnamonapple", "applepie"]) {
-    assert.deepEqual(mixRatings(id), { fruit: "none", sweet: "good", fresh: "best", deep: "none" }, mixName(id));
-  }
-  assert.deepEqual(mixRatings("caramelapple"), { fruit: "none", sweet: "best", fresh: "good", deep: "none" }, mixName("caramelapple"));
+  assert.deepEqual(mixRatings("applepie"), { fruit: "none", sweet: "good", fresh: "best", deep: "none" });
+  assert.deepEqual(mixRatings("caramelapple"), { fruit: "none", sweet: "good", fresh: "best", deep: "none" }, mixName("caramelapple"));
   assert.equal(mixRatings("icegrape").fresh, "best");
   assert.equal(mixRatings("gingerlemon").fresh, "best");
   assert.deepEqual(mixRatings("honeyginger"), { fruit: "none", sweet: "best", fresh: "good", deep: "none" });
@@ -167,7 +174,7 @@ test("ミックスの属性: メイン＝◎・サブ＝○・ほか＝×。提�
   assert.deepEqual(mixRatings("milktea"), { fruit: "none", sweet: "best", fresh: "none", deep: "good" }, "ミルクティーは先頭のミルクがメイン");
   for (const id of Object.keys(MIXES)) {
     const marks = Object.values(mixRatings(id));
-    assert.deepEqual([marks.filter((r) => r === "best").length, marks.filter((r) => r === "good").length], [1, MIXES[id].sub ? 1 : 0], id);
+    assert.deepEqual([marks.filter((r) => r === "best").length, marks.filter((r) => r === "good").length], [1, MIXES[id].sub !== MIXES[id].main ? 1 : 0], id);
   }
   assert.equal(mixRatings("nothing"), null);
   assert.equal(mixName("lemonmint"), "レモンミント");
@@ -270,7 +277,6 @@ test("顔の濃いモブは、慣れた営業で一人だけ普通の客に交�
       nightsWithUnusualGuest++;
       seen.add(guest.art);
       assert.ok(guest.id !== "g1" && guest.id !== "g3" && !guest.pair && !guest.charId);
-      assert.ok(!base.prefPool);
       assert.equal(guest.name, UNUSUAL_GUESTS[guest.art].name);
       assert.equal(guest.order.quote, UNUSUAL_GUESTS[guest.art].wants[base.order.wish]);
       assert.deepEqual(
@@ -883,7 +889,7 @@ test("いまの調子: いま締めたらどの評価かを、見送った組と
   assert.deepEqual([floorOutlook(done).rank, floorOutlook(done).score], [floorResult(done).rank, floorResult(done).score]);
 });
 
-test("レアな来店: 本編の人物は三組目として来て、その人の口調で話し、その人だけの注文をする（TFL65・66）。来なくても同じ一晩", () => {
+test("レアな来店: 本編の人物は三組目として来て、その人の口調で気分を頼む（TFL65・66。名指しはしない・#5048）。推しの一台には喜ぶ。来なくても同じ一晩", () => {
   const base = createFloorNight({ seed: 5, level: 2 });
   assert.equal(base.visitor, null);
   const mobSays = new Set([...WISHES.flatMap((w) => w.say), ...Object.values(SERVE_LINES).flat(), ...SEND_LINES.extend, ...SEND_LINES.bye, SEND_LINES.byeLow, SEND_LINES.mad,
@@ -892,45 +898,53 @@ test("レアな来店: 本編の人物は三組目として来て、その人の
   for (const who of Object.values(VISITORS)) {
     assert.ok(GUESTS[who.id] === undefined && who.chapters.length >= 1 && WISH_IDS.includes(who.order.wish) && WISH_IDS.includes(who.refill.wish), who.id);
     // 口調: 来店から帰るまで、モブの共通の言葉を使わない（台詞なので句点で終えない）
-    const own = [who.order.quote, who.refill.quote, ...["best", "good", "off", "miss", "check", "skip", "bye", "byeLow", "mad"].map((k) => who.lines[k]),
+    const own = [who.order.quote, who.refill.quote, ...["best", "good", "off", "fav", "miss", "check", "skip", "bye", "byeLow", "mad"].map((k) => who.lines[k]),
       ...["thin", "harsh", "thirsty"].flatMap((k) => [who.lines.calls[k].said, who.lines.calls[k].good])];
     for (const line of own) {
       assert.ok(line && !line.endsWith("。") && !mobSays.has(line), `${who.id}: ${line}`);
       quotes.add(line);
     }
     assert.ok(!/大会|本番|優勝|予選/.test(own.join("")), `${who.id}: 大会の前後どちらでも通る言葉`);
-    // 注文: 好きなフレーバーを名指しする（その章の店に、◎になる一台がある）
+    // 注文: モブと同じく気分を言うだけ。フレーバーの名前は言わない（2026-12-08 オーナー「交友キャラでも同様に、指定はしない」・#5048）
+    const labels = Object.values(FLAVORS).flatMap((f) => [f.label, f.full]);
     for (const order of [who.order, who.refill]) {
-      assert.ok(order.label && order.has.length >= 1 && order.has.every((id) => FLAVORS[id]), `${who.id}: ${order.label}`);
-      for (const chapter of who.chapters) assert.ok(mixIdsFor(chapter).some((id) => rateMix(id, { ...order, pref: { label: order.label, has: order.has } }) === "best"), `${who.id} 第${chapter}章`);
+      assert.deepEqual(Object.keys(order), ["wish", "quote"], who.id);
+      assert.ok(!labels.some((label) => order.quote.includes(label)), `${who.id}: 名指ししない（${order.quote}）`);
+      // 推しフレーバーは、気分に合う一台（×でない）として、その章の店で出せる（たまたま出せた時に喜ぶ一言が返る）
+      for (const chapter of who.chapters) assert.ok(mixIdsFor(chapter).some((id) => floorFavorite(who.id, id) && rateMix(id, order) !== "none"), `${who.id} 第${chapter}章`);
     }
     const chapter = who.chapters[0];
     let s = createFloorNight({ seed: 5, level: 2, chapter, visitor: who.id });
     assert.equal(s.visitor, who.id);
     const guest = s.guests.g3;
-    assert.deepEqual([guest.charId, guest.name, guest.party, guest.order.wish, guest.order.quote, guest.order.pref.label],
-      [who.id, who.name, 1, who.order.wish, who.order.quote, who.order.label]);
+    assert.deepEqual([guest.charId, guest.name, guest.party, guest.order],
+      [who.id, who.name, 1, { wish: who.order.wish, quote: who.order.quote }]);
     assert.deepEqual(Object.keys(s.guests), Object.keys(base.guests), "組数と来店の刻みは変わらない");
     assert.deepEqual(s.hand, createFloorNight({ seed: 5, level: 2, chapter }).hand, "ミックスの並びも変わらない");
     s = until(s, (x) => x.tables.some((t) => t.guestId === "g3"), 200);
     const table = s.tables.find((t) => t.guestId === "g3");
-    // 名指しの注文: 好きなフレーバーの入った一台だけが◎。気分が同じでも、入っていなければ○
-    const liked = mixIdsFor(chapter).find((id) => MIXES[id].flavors.some((f) => who.order.has.includes(f)));
-    const sameMood = mixIdsFor(chapter).find((id) => MIXES[id].main === who.order.wish && !MIXES[id].flavors.some((f) => who.order.has.includes(f)));
-    assert.deepEqual([rateMix(liked, guest.order), rateMix(sameMood, guest.order)], ["best", "good"]);
-    assert.equal(rateMix(sameMood, { wish: who.order.wish }), "best", "モブの物差しなら◎の一台も、名指しの注文では○");
-    // 並んでいなければ、山のいちばん上に取り置かれていて、シャッフル一回で並ぶ
-    if (!floorHand(s, guest.order).some((m) => m.rating === "best")) {
-      assert.ok(s.stock && rateMix(s.stock, guest.order) === "best" && s.deck[0] === s.stock);
-      const shuffled = act(s, { type: "shuffle" });
-      assert.ok(floorHand(shuffled, guest.order).some((m) => m.rating === "best") && shuffled.stock === null);
-    }
-    const again = act(s, { type: "shuffle" });
-    assert.ok(floorHand(again, guest.order).some((m) => m.rating === "best"), "取り置き済みでも、すでに手札に出ていても、名指しに応えられる");
+    // 合い方はモブと同じ気分の物差し（メイン◎・サブ○）。推しが入っているかで合い方は変わらない
+    const sameMood = mixIdsFor(chapter).find((id) => MIXES[id].main === who.order.wish && !floorFavorite(who.id, id));
+    assert.equal(rateMix(sameMood, guest.order), "best");
+    assert.ok(mixIdsFor(chapter).every((id) => rateMix(id, guest.order) === rateMix(id, { wish: who.order.wish })));
+    assert.equal(s.stock, undefined, "名指しの一台の取り置きはもう無い");
+    // 推しの入らない◎の一台には、その人の◎の言葉。推しは知らせない
+    let plain = structuredClone(s);
+    plain.hand[0] = sameMood;
+    plain = act(plain, { type: "order", tableId: table.id, mix: sameMood });
+    assert.equal(plain.log.find((e) => e.type === "order").fav, undefined);
+    assert.equal(plain.counts.fav, 0);
+    plain = until(plain, (x) => at(x, table.id).phase === "enjoy", 60);
+    assert.equal(at(plain, table.id).line, who.lines.best);
+    // 推しの入った一台をたまたま出すと、注文に fav が付き（縦画面の評判のボーナス）、その人の喜ぶ一言が返る
+    const liked = mixIdsFor(chapter).find((id) => floorFavorite(who.id, id) && rateMix(id, guest.order) !== "none");
     s.hand[0] = liked;
     s = act(s, { type: "order", tableId: table.id, mix: liked });
+    assert.equal(s.log.find((e) => e.type === "order").fav, true);
+    assert.equal(s.counts.fav, 1, "推しの一台の数（縦画面の見本が評判を数え直す時に使う）");
     s = until(s, (x) => at(x, table.id).phase === "enjoy", 60);
-    assert.equal(at(s, table.id).line, who.lines.best);
+    assert.equal(at(s, table.id).line, who.lines.fav);
+    assert.equal(s.log.find((e) => e.type === "serve").fav, true);
     // 炭が尽きても気遣いの頼みは出ない。自分から調整できる。その人だけの雑談で話しかけてきて（TFL70）、お水の頼みはその人の口調で出る。
     at(s, table.id).nextCall = s.t;
     at(s, table.id).coalAt = s.t;
@@ -968,8 +982,24 @@ test("レアな来店: 本編の人物は三組目として来て、その人の
     assert.equal(paid.log.find((e) => e.type === "bill").line, who.lines.bye);
     assert.equal(paid.results.at(-1).charId, who.id);
   }
-  assert.equal(quotes.size, Object.values(VISITORS).length * 17, "来店客の言葉は、互いにも重ならない");
+  assert.equal(quotes.size, Object.values(VISITORS).length * 18, "来店客の言葉は、互いにも重ならない");
   assert.equal(createFloorNight({ seed: 5, level: 2, visitor: "nobody" }).visitor, null);
+});
+
+test("推しフレーバー（#5048）: 店番に来る本編の人物の全員にあり、data/characters.json・絆の報酬の推しと同じ", () => {
+  const characters = JSON.parse(readFileSync(new URL("../../data/characters.json", import.meta.url), "utf8"));
+  const byId = Object.fromEntries((Array.isArray(characters) ? characters : Object.values(characters)).map((c) => [c.id, c]));
+  const comers = new Set(Object.values(FLOOR_VENUES).flatMap((v) => [...Object.keys(v.visitors || {}), ...Object.keys(v.companionVisitors || {})]));
+  assert.deepEqual([...comers].sort(), Object.keys(VISITOR_FAVORITES).sort(), "店番に来る人と、推しの表が一致する");
+  for (const [id, list] of Object.entries(VISITOR_FAVORITES)) {
+    assert.ok(list.length >= 1 && list.every((fav) => FLAVORS[fav] || MIXES[fav]), `${id}: 本編のフレーバーかミックス`);
+    if (FAVORITE_FLAVORS[id]) assert.ok(list.includes(FAVORITE_FLAVORS[id]), `${id}: 絆の報酬の推し（${FAVORITE_FLAVORS[id]}）と同じ`);
+    else assert.ok(list.some((fav) => MIXES[fav] && mixName(fav) === byId[id].favorite_flavor), `${id}: characters.json の推し（${byId[id].favorite_flavor}）のミックス`);
+  }
+  assert.equal(floorFavorite("adam", "applemint"), true, "材料に推しが入っていれば当たり");
+  assert.equal(floorFavorite("adam", "mint"), false);
+  assert.equal(floorFavorite("yoru", "fruittea"), true, "ミックスそのものが推し（フルーツティー）");
+  assert.equal(floorFavorite(null, "applemint"), false, "モブの客には推しが無い");
 });
 
 test("盤のトップ替え強化は、くつろいだ客のおかわりが増える", () => {
@@ -1031,7 +1061,6 @@ test("盤のフロアを読む: シャッフルが、注文を待つほかの卓
       if (at(s, 3).phase !== "order") s = until(s, (x) => at(x, 3).phase === "order");
       const [o1, o2, o3] = [1, 2, 3].map((id) => wishOf(s, id));
       Object.assign(o1, { wish: "sweet" }); Object.assign(o2, { wish: "deep" }); Object.assign(o3, { wish: "fresh" });
-      for (const o of [o1, o2, o3]) delete o.pref;
       s = act(s, { type: "shuffle", tableId: 2 });
       const hit = (o) => floorHand(s, o).some((m) => m.rating === "best");
       if (hit(o2)) chosen++;
@@ -1064,13 +1093,13 @@ test("盤の売り上手: 歩合が売上の10%→13%。精算の支給額と上
   assert.equal(floorResult(plain).pay.commission, 1234);
 });
 
-test("レアな来店のおかわり: その人のおかわりの注文（名指し）をする。待たせても、その人の言葉で帰る", () => {
+test("レアな来店のおかわり: その人の口調でおかわりの気分を頼む（名指しはしない）。待たせても、その人の言葉で帰る", () => {
   for (const who of Object.values(VISITORS)) {
     const chapter = who.chapters[0];
     let s = createFloorNight({ seed: 5, level: 2, chapter, visitor: who.id });
     s = until(s, (x) => x.tables.some((t) => t.guestId === "g3"), 200);
     const id = s.tables.find((t) => t.guestId === "g3").id;
-    const liked = mixIdsFor(chapter).find((m) => MIXES[m].flavors.some((f) => who.order.has.includes(f)));
+    const liked = mixIdsFor(chapter).find((m) => MIXES[m].main === who.order.wish);
     s.hand[0] = liked;
     s = act(s, { type: "order", tableId: id, mix: liked });
     s = until(s, (x) => at(x, id).phase === "enjoy", 60);
@@ -1085,8 +1114,8 @@ test("レアな来店のおかわり: その人のおかわりの注文（名指
     }
     assert.ok(refill, `${who.id}: おかわりを言い出す`);
     const guest = refill.guests.g3;
-    assert.deepEqual([guest.order.quote, guest.order.pref.label, at(refill, id).line], [who.refill.quote, who.refill.label, who.refill.quote]);
-    if (who.id === "adam") assert.match(guest.order.quote, /ダブルアップルを、もう一台/);
+    assert.deepEqual([guest.order, at(refill, id).line], [{ wish: who.refill.wish, quote: who.refill.quote }, who.refill.quote]);
+    if (who.id === "adam") assert.match(guest.order.quote, /もう一台、刺激のある/);
     const late = until(refill, (x) => at(x, id).phase === "bill", 40);
     assert.equal(at(late, id).line, who.lines.skip, "聞きそびれたら、その人の言葉で会計に回る");
   }
@@ -1233,8 +1262,9 @@ test("序盤はやさしい（#5048）: 第1章は客の待ち方・頼み・炭
 });
 
 test("通し: 気分に合う一台を選んで調整に回れば大入り。合わせない・放っておく夜は評価が低い", () => {
-  for (const [night, level] of [["first", 0], ["usual", 1], ["friday", 2], ["rain", 2], ["newcomers", 3], ["full", 5]]) {
-    const quick = playFloorBot({ seed: 11, level, night, pace: 2 }).result;
+  for (const [night, level, pick = "best"] of [["first", 0], ["usual", 1], ["friday", 2], ["rain", 2], ["newcomers", 3, "greedy"], ["full", 5]]) {
+    // 初めてさんの日は、並びに◎がなければ入れ替えてから出す。
+    const quick = playFloorBot({ seed: 11, level, night, pace: 2, pick }).result;
     assert.equal(quick.rank, "S", `${night}: 合う一台を選んで、手際よく回せば大入り（${quick.score}）`);
     assert.equal(quick.left, 0);
     assert.equal(quick.sales, quick.groups.reduce((sum, g) => sum + g.total, 0));
@@ -1243,7 +1273,7 @@ test("通し: 気分に合う一台を選んで調整に回れば大入り。合
     assert.ok(quick.mixes.length >= 1 && quick.mixes[0].avg >= quick.mixes.at(-1).avg);
     const blind = playFloorBot({ seed: 11, level, night, pace: 3, pick: "first" }).result;
     assert.ok(blind.score < quick.score, `${night}: 気分を見ずに出すと下がる（${blind.score}）`);
-    const lazy = playFloorBot({ seed: 11, level, night, pace: 2, tend: false }).result;
+    const lazy = playFloorBot({ seed: 11, level, night, pace: 2, pick, tend: false }).result;
     assert.ok(lazy.score < quick.score && lazy.counts.tendLate >= 1, `${night}: 調整に行かないと下がる（${lazy.score}）`);
     const idle = playFloorBot({ seed: 11, level, night, pace: 16, pick: "first" }).result;
     assert.ok(["B", "C"].includes(idle.rank), `${night}: ほぼ放置（${idle.rank}）`);

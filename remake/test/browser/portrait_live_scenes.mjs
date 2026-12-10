@@ -296,6 +296,79 @@ await suite("portrait_live_scenes", async check => {
     }
   }, options);
 
+  await check("floor-mix-card-attribute-icons", async page => {
+    await start(page, { chapter: 1 });
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2 });
+    });
+    await floorOpen(page);
+    await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const scene = verticalFloorTest.scene;
+      scene.speed = 0;
+      scene.s.hand.splice(0, 4, "mint", "peachmango", "watermelonmint", "chocomint");
+    });
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    const cards = await page.locator('[data-test="vt-floor"] .fl-opt[data-act="fl-pick"]').evaluateAll((nodes) => nodes.slice(0, 4).map((card) => ({
+      name: card.querySelector(".fl-opt-text b").textContent,
+      icons: [...card.querySelectorAll(".fl-attr img")].map((img) => new URL(img.src).pathname.split("/").at(-1)),
+      label: card.querySelector(".fl-attr").getAttribute("aria-label"),
+    })));
+    assert.deepEqual(cards, [
+      { name: "ミント単", icons: ["attr-fresh.webp"], label: "刺激系がメイン" },
+      { name: "ピーチマンゴー", icons: ["attr-fruit.webp"], label: "フルーティがメイン" },
+      { name: "スイカミント", icons: ["attr-fruit.webp", "attr-fresh-sub.webp"], label: "フルーティがメイン、刺激系がサブ" },
+      { name: "チョコミント", icons: ["attr-sweet.webp", "attr-fresh-sub.webp"], label: "スイートがメイン、刺激系がサブ" },
+    ]);
+  }, options);
+
+  // 本編の人物は推しフレーバーを名指ししない。推しの入った一台をたまたま出せたら、店の評判に＋3（◎＋2に足す）と知らせが出る（#5048）
+  await check("floor-favorite-flavor-adds-reputation", async page => {
+    await start(page, { chapter: 1 });
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      const { state } = await import("./js/core/state.js");
+      state.met = { adam: true };
+      state.flags._floor_rep = { tonari: 10 };
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2, visitor: "adam" });
+    });
+    await floorOpen(page);
+    // アダムだけを先に座らせる（ほかの客は後で来る）
+    await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const scene = verticalFloorTest.scene;
+      if (scene.s.guests.g3.charId !== "adam") throw new Error("アダムが来店する営業が必要");
+      scene.speed = 0;
+      Object.values(scene.s.guests).forEach((g) => { g.arrive = g.id === "g3" ? 1 : 100; });
+      scene.s.upcoming = ["g3", ...Object.keys(scene.s.guests).filter((id) => id !== "g3")];
+    });
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    const got = await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const scene = verticalFloorTest.scene;
+      scene.advance(1);
+      const tableId = scene.s.tables.find((t) => t.guestId === "g3").id;
+      const quote = scene.s.guests.g3.order.quote;
+      scene.select(tableId);
+      scene.doShuffle();
+      scene.advance(scene.s.shuffleAt - scene.s.t);
+      const hand = [...scene.s.hand];
+      const before = scene.repGain;
+      scene.s.hand[0] = "applemint"; // ダブルアップル入り・刺激系がメイン（アダムの気分に◎）
+      scene.perform({ type: "order", tableId, mix: "applemint" });
+      const root = document.querySelector('[data-test="vt-floor"]').shadowRoot;
+      return { quote, hand, gain: scene.repGain - before, logs: [...scene.logs], notice: root.querySelector(".fl-notice").textContent };
+    });
+    assert.doesNotMatch(got.quote, /ダブルアップル|林檎/, "注文ではフレーバーを名指ししない");
+    assert.equal(new Set(got.hand).size, got.hand.length, "アダムの注文でも通常どおり別々の一台が並ぶ");
+    assert.equal(got.gain, 5, "◎＋2に、推しの一台の＋3");
+    assert.ok(got.logs.some((l) => l.includes("アダムの推しの一台！")), JSON.stringify(got.logs));
+    assert.match(got.notice, /推しの一台！.*評判 ＋3/);
+  }, options);
+
   await check("floor-howto-and-tutorial-return-to-the-game", async page => {
     await start(page);
     // 開店前の札の「遊び方」は、本編にチュートリアルを開かせる（同じ一日をやり直す）

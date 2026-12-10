@@ -76,25 +76,26 @@ const recipeNode = (id) => {
     i === flavors.length - 1 && w === words.length - 1 ? el("i.tf-paren", { text: "）", dataset: { side: "close" } }) : null,
   ])))));
 };
-/** 気分（＝属性）の札: 色と印と名前。label を渡すと、名前の代わりにその言葉（本編の人物の名指しの注文）。 */
-function wishChip(id, label = null) {
-  return el("span.tf-wish", { dataset: { wish: id, pref: String(!!label) }, style: { "--c": WISH[id].color } }, [glyph(WISH_ICON[id]), el("span", { text: label || WISH[id].label })]);
+/** 気分（＝属性）の札: 色と印と名前。 */
+function wishChip(id) {
+  return el("span.tf-wish", { dataset: { wish: id }, style: { "--c": WISH[id].color } }, [glyph(WISH_ICON[id]), el("span", { text: WISH[id].label })]);
 }
-/** 客の注文の札。ふつうの客は気分、本編の人物は好きなフレーバーの名指し（色と印は気分のまま。TFL66）。 */
-const orderChip = (order) => wishChip(order.wish, order.pref?.label || null);
+/** 客の注文の札。どの客も気分（本編の人物もフレーバーを名指ししない・#5048）。 */
+const orderChip = (order) => wishChip(order.wish);
 /** 注文の呼び名（読み上げ・見出し）。 */
-const orderLabel = (order) => (order.pref ? order.pref.label : `${WISH[order.wish].label}の気分`);
+const orderLabel = (order) => `${WISH[order.wish].label}の気分`;
 /** ミックスの属性の印: メイン（大きい。その気分の客に ◎）と、サブ（小さい。○）。 */
 function attrBadge(id) {
   const { main, sub } = MIXES[id];
+  const showSub = sub !== main;
   const part = (attr, secondary = false) => {
     const sprite = artUrl(floorArtPath(`attr-${attr}${secondary ? "-sub" : ""}`));
     return el(secondary ? "i.tf-attr-sub" : "i.tf-attr-main", {
       style: { "--c": WISH[attr].color, "--tf-attr-art": `url("${buildVersioned(sprite)}")` },
     }, [glyph(WISH_ICON[attr])]);
   };
-  return el("span.tf-attr", { role: "img", "aria-label": `${WISH[main].label}がメイン${sub ? `、${WISH[sub].label}がサブ` : ""}`, dataset: { main, sub: sub || "" } }, [
-    part(main), sub ? part(sub, true) : null,
+  return el("span.tf-attr", { role: "img", "aria-label": `${WISH[main].label}がメイン${showSub ? `、${WISH[sub].label}がサブ` : ""}`, dataset: { main, sub: showSub ? sub : "" } }, [
+    part(main), showSub ? part(sub, true) : null,
   ]);
 }
 
@@ -668,7 +669,7 @@ export function runTonariFloor({
         spot.root.dataset.party = guest ? String(guest.party) : "";
       }
       // 帯: 注文待ちの間だけ、客の気分（色と印と名前）。出したあとは畳む（満足の顔と炭の残りだけを見せる）
-      const reqKey = guest && table.phase === "order" ? `${guest.order.wish}/${guest.order.pref?.label || ""}` : "";
+      const reqKey = guest && table.phase === "order" ? guest.order.wish : "";
       if (spot.reqKey !== reqKey) {
         spot.reqKey = reqKey;
         spot.tagReq.replaceChildren(reqKey ? orderChip(guest.order) : "");
@@ -731,7 +732,7 @@ export function runTonariFloor({
       const order = target ? state.guests[target.guestId].order : null;
       const wish = order?.wish || null;
       const hand = floorHand(state, order);
-      const key = `${state.hand.join(",")}/${wish || ""}/${order?.pref?.label || ""}/${target?.id || ""}`;
+      const key = `${state.hand.join(",")}/${wish || ""}/${target?.id || ""}`;
       if (handList.dataset.key !== key) {
         handList.dataset.key = key;
         side.dataset.target = target ? String(target.id) : "";
@@ -739,7 +740,7 @@ export function runTonariFloor({
         side.dataset.wish = wish || "";
         side.style.setProperty("--c", wish ? WISH[wish].color : "transparent");
         handList.replaceChildren(...hand.map((mix, i) => el("button.tf-preset", {
-          type: "button", "aria-label": `${mixFullName(mix.id)}、${WISH[mix.main].label}${mix.sub ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${target.id}卓に${APT_MARK[mix.rating]}` : ""}`,
+          type: "button", "aria-label": `${mixFullName(mix.id)}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${target.id}卓に${APT_MARK[mix.rating]}` : ""}`,
           dataset: { ...test(`mix-${i}`), mix: mix.id, main: mix.main, rating: mix.rating || "", single: String(mix.single) }, onclick: () => quickServe(mix.id),
         }, [attrBadge(mix.id), el("span.tf-preset-name", {}, mixSpans(mix.id)), recipeNode(mix.id), mix.rating && mix.rating !== "none" ? el("i.tf-match", { text: APT_MARK[mix.rating] }) : null])));
       }
@@ -995,7 +996,7 @@ export function runTonariFloor({
     // ミックスの札: 左に属性の印（メインが大きく、サブが小さい）、右に、この客との合い方（◎ ○ ×）
     function mixOption(mix, order, onPick, i) {
       return el("button.tf-option.tf-mix-option", { type: "button", onclick: onPick,
-        "aria-label": `${mixFullName(mix.id)}、${WISH[mix.main].label}${mix.sub ? `・${WISH[mix.sub].label}` : ""}、${orderLabel(order)}に${APT_MARK[mix.rating]}`,
+        "aria-label": `${mixFullName(mix.id)}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}、${orderLabel(order)}に${APT_MARK[mix.rating]}`,
         dataset: { ...test(`option-mix-${i}`), mix: mix.id, main: mix.main, rating: mix.rating } }, [
         attrBadge(mix.id), el("span.tf-mix-text", {}, [el("b", { text: mix.name }), recipeNode(mix.id)]), el("i.tf-rate", { text: APT_MARK[mix.rating], dataset: { rating: mix.rating } }),
       ]);

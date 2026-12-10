@@ -207,7 +207,7 @@ async function openingPart() {
     progress.offerDone = true;
     save();
   }
-  await tutorial(progress);
+  if (await tutorial(progress) === false) return false;
   if (!progress.oneesanDone) {
     if (legacyLesson) await play("ch1_tutorial_oneesan", { bg: TONARI });
     else if (await serveFirstBrew(progress) === false) return false;
@@ -308,8 +308,15 @@ async function dailyPart() {
 
 async function tutorial(progress = null) {
   if (!progress || !flag("_tutorial_done")) {
+    const owner = state;
     void warmBenchEntry("tutorial", "water");
-    await play("remake_tutorial_intro", { bg: TONARI });
+    const review = state.cycle > 1 || progress?.tutorialIntroRead || progress?.lectureDone || storySeen("ch1_sumi_basics");
+    const intro = await play(review ? "remake_tutorial_intro_review" : "remake_tutorial_intro", { bg: TONARI });
+    if (intro?.cancelled || state !== owner) return false;
+    if (progress && !progress.tutorialIntroRead) {
+      progress.tutorialIntroRead = true;
+      save();
+    }
     const cs = newSession("tutorial");
     if (progress) cs.onboarding = true;
     if (progress?.firstOrderDone) configureFirstBrew(cs);

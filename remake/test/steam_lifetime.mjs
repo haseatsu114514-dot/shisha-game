@@ -61,11 +61,11 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     './conditions.js': { craftConditions: () => ({ rainy: false }), temperatureAfterSteam: () => .5, steamFocusNote: () => null, rollSteamVariation: () => ({ offset: 0, transfer: 1 }) },
     './steam-forecast.js': { buildSteamTemperature: () => ({ root: new Node(), update: noop }) },
     './steam-climate.js': { steamClimate: () => ({ transfer: 1 }) },
-    './steam-art.js': { buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (_time, x, y) => { metrics.cursor = [x, y]; }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: {} },
+    './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (_time, x, y) => { metrics.cursor = [x, y]; }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: {} },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
     './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildWordCutFx: noop },
-    './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => {
+    './steam-heart.js': { HEART_SIZE: 28, bulletBodyTouches: (b, touches) => touches(b), heartHitRadius: () => 5, heartTouchesBullet: () => {
       const hit = nextBulletHits;
       nextBulletHits = false;
       return hit;

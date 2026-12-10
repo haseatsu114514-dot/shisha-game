@@ -11,6 +11,13 @@ assert(!heartTouchesBullet(b(8, -1), 0, 0, 4), 'The outer heart can overlap with
 assert(!heartTouchesBullet(b(3, 3), 0, 0, 4), 'A rectangle corner outside the circle is safe');
 assert(heartTouchesBullet(b(2.8, 2.8), 0, 0, 4));
 assert(heartTouchesBullet(b(-100, -1, 101, 2), 0, 0, 4), 'Long word edges still hit');
+// 波頭の短冊だけに触れる。大きな外接矩形の空洞は、グレイズでも被弾でもない。
+const crest = { x: 100, y: 200, w: 15, h: 18, cells: [b(0, 9, 5, 8), b(5, 6, 5, 8), b(10, 3, 5, 8)] };
+assert(!heartTouchesBullet(crest, 101, 201, 4));
+assert(heartTouchesBullet(crest, 101, 211, 4));
+assert(heartTouchesBullet(crest, 108, 206, 4));
+assert(!completeBulletGraze(crest, 102, 203, 4, false));
+assert(completeBulletGraze(crest, 102, 175, 4, false));
 for (const focus of [1.1, 1, .75]) {
   let previous = Infinity;
   for (const guts of [0, .25, .5, .75, 1]) {

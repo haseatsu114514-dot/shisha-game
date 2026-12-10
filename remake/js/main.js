@@ -129,16 +129,17 @@ export async function boot() {
       // ゲージはデータ読込の実績（済んだ割合）にだけ追従させる。表示の進捗で起動を止めない。
       try { report(Math.round(p * 100), 100); } catch { /* 表示だけの進捗で起動を止めない */ }
     }, (manifest) => {
-      // 台本と並行して読む分、従来の15秒より長く待てる。途中で代替の絵へ切り替えない。
-      titleArtPromise = prepareTitleArt(pickTitleArt(manifest), 30000);
-      // 起動の漫画を読んでいる間にタイトル曲を準備する。再生はタイトルを開く操作に合わせる。
-      if (!peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach") void preloadBgm("title");
+      // 台本と並行して選んだ絵だけを読み始める。絵の通信が遅くてもタイトルを先に操作できる。
+      titleArtPromise = prepareTitleArt(pickTitleArt(manifest));
     }), fonts, lookReady]);
-    // 抽選した1枚だけをデコードしてから幕を開ける。全候補を起動時にダウンロードしない。
+    // 抽選した1枚の先読みを短時間だけ待つ。全候補を起動時にダウンロードしない。
     [titleArt] = await Promise.all([titleArtPromise ?? prepareTitleArt(), Promise.all([
       imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 3000),
       ...FRAME_ART.map((u) => imageReady(u, 3000, { keep: true })),
     ])]);
+    // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
+    // 漫画を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
+    if (!peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach") void preloadBgm("title");
   }, { label: "ゲームを準備しています…", ...bootComic });
   // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は端末へ書かない（core/state.js useBedtimeSaves）。
   // 自動操作のブラウザ（navigator.webdriver）の検査は、どの時点の保存からも再開できることを調べるため、今までどおり save() のたびに書く。

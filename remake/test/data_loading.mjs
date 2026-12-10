@@ -61,9 +61,16 @@ const all = await loader(async (url, options) => {
   } };
 });
 const progress = [];
+let manifestReceived = false;
 // manifest読込前のPNG経路でも、旧版の顔画像キャッシュを使わない。
 assert.equal(all.img("sprites/characters/ageha/chr_ageha_sad.png"), "../assets/sprites/characters/ageha/chr_ageha_sad.png?v=portrait-standard-20261102");
-await all.loadAll((p) => progress.push(p));
+await all.loadAll((p) => progress.push(p), (manifest) => {
+  assert.equal(requests[0], "data/manifest.json", "Start fetching the title manifest in the first batch");
+  assert.equal(all.DB.manifest, manifest);
+  assert(progress.length < 38, "The title art can start loading before the other boot data is complete");
+  manifestReceived = true;
+});
+assert(manifestReceived);
 // The restored catalog keeps the saved vanilla ID and the lottery reward aligned.
 const vanilla = all.DB.flavorById.vanilla;
 assert.equal(vanilla.maker, "af");

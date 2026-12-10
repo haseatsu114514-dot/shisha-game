@@ -10,6 +10,12 @@
   ],
   "suites": [
     {
+      "id": "cloud-save",
+      "title": "Opt-in cloud saves, offline retry and concurrent writes from two devices",
+      "kind": "quick",
+      "run": ["node --test remake/test/cloud_save.mjs"]
+    },
+    {
       "id": "first-brew-care-4884",
       "title": "First customer adjustment: once, saved craft and outcome dialogue",
       "kind": "quick",
@@ -38,7 +44,7 @@
     },
     {
       "id": "tonari-floor",
-      "title": "tonari floor service (one-person, the in-game part-time job from noon to night): guest wishes, rare visitors' own speech and named orders, mixes built from game flavors with main/sub attributes, timed shuffle, coal tending, care calls, refills, fever, dusk, tutorial, rating and shift boundaries",
+      "title": "tonari floor service (one-person, the in-game part-time job from noon to night): guest wishes, rare visitors' own speech, mood-only orders and favorite-flavor lines, mixes built from game flavors with main/sub attributes, timed shuffle, coal tending, care calls, refills, fever, dusk, tutorial, rating and shift boundaries",
       "kind": "quick",
       "run": ["node --test remake/test/tonari_floor_model.mjs", "node --experimental-vm-modules remake/test/tonari_floor_shift.mjs", "node --test remake/test/floor_venues.mjs"]
     },
@@ -199,7 +205,18 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/craft/flavor-card.js", "remake/js/craft/flavor-card-share.js", "remake/js/core/share-image.js", "remake/js/craft/result-save.js", "remake/js/chapters/ch1.js", "remake/css/look-vertical-result.css", "remake/css/look-vertical-sheet.css", "remake/test/browser/flavor_card.mjs"],
+      "paths": [
+        "remake/js/craft/flavor-card.js",
+        "remake/js/craft/flavor-card-share.js",
+        "remake/js/core/share-image.js",
+        "remake/js/craft/result-save.js",
+        "remake/js/chapters/ch1.js",
+        "remake/css/look-vertical-result.css",
+        "remake/css/look-vertical-sheet.css",
+        "remake/tournament-result-preview.html",
+        "remake/js/tournament-result-preview.js",
+        "remake/test/browser/flavor_card.mjs"
+      ],
       "run": ["node remake/test/browser/flavor_card.mjs"],
       "chrome": "playwright"
     },
@@ -1646,7 +1663,7 @@
     },
     {
       "id": "tonari-floor-browser",
-      "title": "tonari floor service on the real screen: noon-to-night shift flow, step-by-step tutorial (PC/touch), mix list with flavors and shuffle, coal tending, rare visitor's named order, PC/touch controls, no overlapping text, clock stops and LOAD",
+      "title": "tonari floor service on the real screen: noon-to-night shift flow, step-by-step tutorial (PC/touch), mix list with flavors and shuffle, coal tending, rare visitor's mood order and favorite-flavor line, PC/touch controls, no overlapping text, clock stops and LOAD",
       "kind": "browser",
       "weight": 1.6,
       "timeout": 10,
@@ -5819,6 +5836,7 @@
         "remake/css/look-vertical-kuji.css",
         "remake/js/daily/kuji.js",
         "remake/js/daily/shop.js",
+        "remake/js/daily/tonari-floor-data.js",
         "remake/img/ui/vertical-craft/**",
         "remake/js/craft/steps.js",
         "remake/js/craft/timer.js",

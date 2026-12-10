@@ -116,7 +116,27 @@ await suite("save-transfer", async check => {
     }
   });
 
+  await check("online-backup-opens-from-data-instead-of-a-title-row", async page => {
+    await page.route("**/cloud-save-config.json", route => route.fulfill({
+      json: { apiKey: "test", authDomain: "example.invalid", projectId: "test", appId: "test" },
+    }));
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    const titleMenu = page.locator('[data-test="vt-title-menu"]');
+    await titleMenu.waitFor();
+    assert.equal(await titleMenu.getByText("クラウド保存", { exact: true }).count(), 0);
+    await titleMenu.locator('[data-test="vt-title-save-transfer"]').click();
+    const backup = page.getByRole("dialog", { name: "セーブの引き継ぎ" });
+    await backup.getByRole("button", { name: "オンラインのセーブを確認" }).waitFor();
+    assert.equal(await backup.getByRole("button", { name: "今のセーブをコピー" }).count(), 1);
+    assert.equal(await backup.getByRole("button", { name: "コピーしたセーブを読み込む" }).count(), 1);
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   await check("transfer-code-restores-current-save-and-settings-in-empty-profile", async page => {
+    const useLocalSaveOnly = context => context.route("**/cloud-save-config.json", route => route.fulfill({ json: {} }));
+    await useLocalSaveOnly(page.context());
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
     await seed(page);
     await page.evaluate(async () => {
       const { config, saveConfig } = await import("./js/core/state.js");
@@ -124,15 +144,17 @@ await suite("save-transfer", async check => {
       saveConfig();
     });
     const senderSave = await rawOf(page);
-    await openTransfer(page);
-    await page.locator('[data-test="transfer-code-issue"]').click();
-    const code = await page.locator('[data-test="export-text"]').inputValue();
+    await page.locator('[data-test="vt-title-save-transfer"]').click();
+    await page.locator('[data-test="sheet-transfer-code-issue"]').click();
+    assert.equal(await page.locator('[data-test="sheet-export-file"]').count(), 0);
+    assert.equal(await page.locator('[data-test="sheet-export-copy"]').count(), 1);
+    const code = await page.locator('[data-test="sheet-export-text"]').inputValue();
     assert.match(code, /^SUIEN-SAVE2:/);
-    await page.locator('[data-test="export-close"]').click();
-    await page.locator('[data-test="transfer-code-close"]').click();
+    await page.locator('[data-test="sheet-export-close"]').click();
 
     const other = await page.context().browser().newContext({ reducedMotion: "reduce" });
     try {
+      await useLocalSaveOnly(other);
       const recipient = await other.newPage();
       const boot = async () => {
         await recipient.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
@@ -140,11 +162,13 @@ await suite("save-transfer", async check => {
       };
       const configRaw = () => recipient.evaluate(() => localStorage.getItem("suien_remake_config"));
       const preview = async () => {
-        await recipient.locator('[data-test="title-save-transfer"]').click();
-        await recipient.locator('[data-test="transfer-code-import"]').click();
-        await recipient.locator('[data-test="import-text"]').fill(code);
-        await recipient.locator('[data-test="import-go"]').click();
-        await recipient.locator('[data-test="import-confirm"]').waitFor();
+        await recipient.locator('[data-test="vt-title-save-transfer"]').click();
+        await recipient.locator('[data-test="sheet-transfer-code-import"]').click();
+        assert.equal(await recipient.locator('[data-test="sheet-import-pick"]').count(), 0);
+        assert.equal(await recipient.locator('[data-test="sheet-import-file"]').count(), 0);
+        await recipient.locator('[data-test="sheet-import-text"]').fill(code);
+        await recipient.locator('[data-test="sheet-import-go"]').click();
+        await recipient.locator('[data-test="sheet-import-confirm"]').waitFor();
         assert.equal(await recipient.evaluate(() => document.activeElement?.dataset.test), "import-abort");
       };
       await recipient.goto(page.url());
@@ -160,7 +184,7 @@ await suite("save-transfer", async check => {
       await preview();
       assert.deepEqual(await rawOf(recipient), before);
       assert.equal(await configRaw(), settingsBefore);
-      await recipient.locator('[data-test="import-abort"]').click();
+      await recipient.locator('[data-test="sheet-import-abort"]').click();
       assert.deepEqual(await rawOf(recipient), before);
       assert.equal(await configRaw(), settingsBefore);
 
@@ -168,10 +192,10 @@ await suite("save-transfer", async check => {
       await boot();
       await preview();
       const reloaded = recipient.waitForNavigation({ waitUntil: "load" });
-      await recipient.locator('[data-test="import-confirm"]').click();
+      await recipient.locator('[data-test="sheet-import-confirm"]').click();
       await reloaded;
       await boot();
-      assert(await recipient.locator('[data-test="title-continue"]').isEnabled());
+      assert(await recipient.locator('[data-test="vt-title-continue"]').isEnabled());
       const restored = await rawOf(recipient);
       assert.equal(restored.suien_remake_save, senderSave.suien_remake_save);
       assert.deepEqual(JSON.parse(restored.suien_remake_gallery), ["cg_previous_cycle"]);

@@ -247,6 +247,44 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   return voice;
 }
 
+// 福引専用の配布音源。くじタブで先読みし、共通のSE音量・ミュートに乗せる。
+const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, prism: 0.76, lock: 0.81, rattle: 0.88,
+  bell: 0.65, crash: 0.90, fanfare: 0.82, finale: 1 });
+const kujiFile = cue => `kuji/${cue}.mp3`;
+
+export function warmKujiAudio() {
+  if (!audioUnlocked || config.mute || config.muted || !config.seVolume) return;
+  return Promise.all(Object.keys(KUJI_GAIN).map(cue => loadSeBuffer(kujiFile(cue))));
+}
+
+export function createKujiAudio() {
+  const voices = new Map(), requests = new Map();
+  let closed = false;
+  return {
+    play(cue, rate = 1, gain = 1) {
+      if (closed || !seEnabled() || rotateHeld) return;
+      const file = kujiFile(cue);
+      const start = () => {
+        voices.get(cue)?.stop(0.035);
+        const voice = recordedVoice(file, { rate, gain: gain * KUJI_GAIN[cue] });
+        if (voice) voices.set(cue, voice);
+      };
+      if (seBuffers.has(file)) { start(); return; }
+      // タブを経由しない初回でも間に合った音だけを鳴らす。前の場面の音を遅れて出さない。
+      const request = Symbol(), at = performance.now();
+      requests.set(cue, request);
+      loadSeBuffer(file).then(buffer => {
+        if (buffer && !closed && !rotateHeld && requests.get(cue) === request && performance.now() - at < 280) start();
+      });
+    },
+    stop() {
+      closed = true;
+      for (const voice of voices.values()) voice.stop(0.055);
+      voices.clear(); requests.clear();
+    },
+  };
+}
+
 // 裏口の声。録音2種と短い呼び声・トリル・喉鳴りを、その猫の音域で鳴らす。
 export function createTetsukoVoices() {
   const files = ["cat_mew_01.wav", "cat_mew_02.wav", "tetsuko/chirrup.wav", "tetsuko/trill.wav", "tetsuko/rumble.wav"];

@@ -361,9 +361,24 @@ export function showTitle(preparedArt = null) {
   const extraItems = extraUnlocked(extraPlayedNow())
     ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
     : [];
+  const galleryItem = item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery");
+  const onlineAction = import("./cloud-save.js").then(async cloud => {
+    const open = await cloud.titleCloudSaveAction();
+    return open ? () => open(dataItem) : null;
+  }).catch(() => null);
+  const dataItem = item("DATA", "引き継ぎ&バックアップ", async () => {
+    // 接続設定の取得が遅い場合も、端末の引き継ぎは先に使える。
+    let timeout;
+    const openOnline = await Promise.race([
+      onlineAction,
+      new Promise(resolve => { timeout = setTimeout(() => resolve(null), 700); }),
+    ]);
+    clearTimeout(timeout);
+    if (current() && !layers.modal.classList.contains("show")) await openSaveTransfer({ onlineAction: openOnline });
+  }, "title-save-transfer");
   menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
-    item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery"),
-    item("DATA", "引き継ぎ&バックアップ", openSaveTransfer, "title-save-transfer"),
+    galleryItem,
+    dataItem,
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
   );
 
@@ -432,7 +447,8 @@ export function showTitle(preparedArt = null) {
   const requested = performance.now();
   const place = (loaded) => {
     // 幕の終了待ちでrootが未接続のときも、そのrootへ絵を準備する。
-    currentArt = { character: loaded.character, file: loaded.file, url: loaded.url, ready: true };
+    if (revision !== titleRevision) return;
+    currentArt = loaded;
     artNode.dataset.character = loaded.character;
     artNode.dataset.art = loaded.file;
     artNode.style.backgroundImage = `url("${loaded.url}")`;
@@ -449,6 +465,7 @@ export function showTitle(preparedArt = null) {
     artNode.addEventListener("animationend", (e) => {
       if (e.animationName === "title-art-in" && timing._animStart != null) timing.animMs = Math.round(performance.now() - timing._animStart);
     });
+    loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
   };
   if (art.ready) place(art);
   else prepareTitleArt(art).then(place);

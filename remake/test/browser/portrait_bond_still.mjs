@@ -76,3 +76,47 @@ await suite("portrait-bond-still", async check => {
     assert(images.length > 0 && images.every(url => url.endsWith(`/portrait/${cgId}.webp`)));
   }, { viewport: wide, reducedMotion: "reduce", pageEntry: `${baseURL}?look=vertical` });
 });
+
+// #4468（2026-12-09 オーナー「締めくくりスチルをつないで」）: ひより・ましろ・ヌールの締めくくりスチルを、各人の締めくくり場面に
+// 縦専用（portrait_only）の show_cg / hide_cg でつなぎ、縦登録（PORTRAIT_STILLS）した。
+// 出す位置は試作 remake/previews/portrait-stage/stills.mjs（&set=bond）の at の行から。ヌールは分岐の条件より前で閉じる（分岐へ持ち込まない）。
+{
+  const fs = await import("node:fs");
+  const { PORTRAIT_STILLS, portraitStillUrl } = await import("../../js/looks/vertical/stills.js");
+  const read = url => JSON.parse(fs.readFileSync(new URL(url, import.meta.url), "utf8"));
+  const findScene = (data, id) => {
+    let found = null;
+    const walk = node => {
+      if (found) return;
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== "object") return;
+      if (node.dialogue_id === id) { found = node; return; }
+      Object.values(node).forEach(walk);
+    };
+    walk(data);
+    return found;
+  };
+  const cases = [
+    { file: "hiyori", scene: "hiyori_bond_finale", cg: "cg_bond_hiyori", at: "……休演の日。儚くする元気もない日に", until: "だから、そこで判定しないでってば" },
+    { file: "ch3_mashiro", scene: "ch3_mashiro_bond_finale", cg: "cg_bond_mashiro", at: "はじめくんの煙は、力を抜いた時が", until: "また違う一割を見つけてほしいの" },
+    { file: "ch4_desert", scene: "ch4_noor_bond_finale", cg: "cg_bond_noor", at: "毎回、思い出しますよ", until: "毎回、思い出しますよ" },
+  ];
+  for (const { file, scene, cg, at, until } of cases) {
+    const data = findScene(read(`../../../data/dialogue/${file}.json`), scene);
+    assert(data, `${scene}: scene exists`);
+    const lines = data.lines;
+    const showAt = lines.findIndex(line => line.type === "show_cg" && line.cg_id === cg);
+    const hideAt = lines.findIndex((line, i) => i > showAt && line.type === "hide_cg");
+    const firstLine = lines.findIndex(line => typeof line.text === "string" && line.text.includes(at));
+    const lastLine = lines.findIndex(line => typeof line.text === "string" && line.text.includes(until));
+    assert(showAt >= 0 && showAt + 1 === firstLine, `${cg}: shown right before 「${at}」`);
+    assert(hideAt === lastLine + 1, `${cg}: hidden right after 「${until}」`);
+    assert.equal(lines[showAt].portrait_only, true, `${cg}: portrait-only show_cg`);
+    assert.equal(lines[hideAt].portrait_only, true, `${cg}: portrait-only hide_cg`);
+    assert(!lines.slice(showAt, hideAt).some(line => line.type === "condition"), `${cg}: still does not run into a branch condition`);
+    assert(PORTRAIT_STILLS.has(cg), `${cg}: registered in PORTRAIT_STILLS`);
+    assert.match(portraitStillUrl(cg) || "", new RegExp(`cgs/portrait/${cg}\\.webp$`), `${cg}: portrait image is available`);
+    assert(fs.existsSync(new URL(`../../img/cgs/portrait/${cg}.webp`, import.meta.url)), `${cg}: portrait file exists`);
+  }
+  console.log("OK: bond finale stills for Hiyori, Mashiro and Noor are wired and registered (#4468)");
+}

@@ -1058,9 +1058,18 @@
           "text": "思い出さなかったら、怒るからね"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_bond_noor",
+          "portrait_only": true
+        },
+        {
           "speaker": "hajime",
           "face": "smile",
           "text": "毎回、思い出しますよ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "type": "condition",
