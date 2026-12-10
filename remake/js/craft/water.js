@@ -30,12 +30,17 @@ export function waterQuantity(value) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : WATER.neutral;
 }
 
-/** 吸い感の目盛り（黄色い点線の間を下0〜上1）での水位の位置と、点線の外にいる側。見せるだけで採点には使わない。 */
+// ゲージの両端を不足・過量に割り当て、中央は狙える3段を広く見せる。
+export const WATER_SCALE_EDGE = .15;
 export function waterDrawScale(q) {
   const value = waterQuantity(q);
   const band = waterComfort(value).band;
+  const edge = WATER_SCALE_EDGE;
+  const position = value < WATER.low ? edge * value / WATER.low
+    : value > WATER.high ? 1 - edge + edge * (value - WATER.high) / (1 - WATER.high)
+    : edge + (1 - 2 * edge) * (value - WATER.low) / (WATER.high - WATER.low);
   return {
-    position: Math.max(0, Math.min(1, (value - WATER.low) / (WATER.high - WATER.low))),
+    position,
     outside: band === "none" ? "none" : band === "shallow" ? "low" : band === "deep" ? "high" : null,
   };
 }

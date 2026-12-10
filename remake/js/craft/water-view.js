@@ -118,7 +118,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       const disabled = !ready || !!direction;
       if (confirm.disabled !== disabled) confirm.disabled = disabled;
       const line = ready ? (direction ? "そこだ。指を離せ" : "軽めに入った。「決定」を押してくれ")
-        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。矢印の軽い帯で離せば決定だ"
+        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。白線が「軽い」の枠に入ったら離せ"
         : "少しこぼせ。「軽い」で離すと決定だ";
       if (coach && coach.textContent !== line) coach.textContent = line;
     }
