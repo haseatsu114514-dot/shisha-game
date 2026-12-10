@@ -229,6 +229,7 @@
 /* 小窓（縦長のシート）: 設定の行・セーブの枠・規則の紙 */
 .vt-sheet-pane[data-kind="modal"] .rs-head .rs-h, .vt-sheet-pane[data-kind="log"] .rs-head { font-size: calc(var(--d) * 16); line-height: calc(var(--d) * 19); color: var(--r-gold); }
 .vt-sheet-pane .s-modal-body { gap: calc(var(--d) * 5); }
+.vt-sheet-pane[data-kind="modal"] .rs-crop { width: min(100%, calc(var(--d) * 60 * var(--crop-ar, 1))); height: auto; }
 .vt-sheet-pane .s-modal-actions { gap: calc(var(--d) * 4); }
 .vt-sheet-pane .s-modal-actions > .rs-btn { flex: 1 1 0; justify-content: center; }
 .vt-sheet-pane[data-kind="modal"] .rs-body > .s-modal-actions { display: flex; flex-direction: column; }
