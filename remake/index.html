@@ -372,19 +372,21 @@ if ("serviceWorker" in navigator) {
     location.replace(next.href);
   };
 
-  let resumeAfterUpdate;
+  let resumeAfterUpdate, fadeRecoveryBgm;
   // 配信更新で旧版の遅延チャンクが消えると、同じ文書で import を再試行しても失敗する。
   // 専用の復帰画面が拾わなかった失敗だけ、確定済みのオートセーブから文書ごと開き直す。
   const recovery = document.getElementById("module-recovery");
   const reload = recovery.querySelector("button");
+  let recoveryBgmFade;
   // 移動演出などがキーを止めたままでも、復帰ボタンのキー操作はブラウザに任せる。
   for (const type of ["keydown", "keyup"]) {
     window.addEventListener(type, event => { if (recovery.open) event.stopImmediatePropagation(); }, true);
   }
   recovery.addEventListener("cancel", event => event.preventDefault());
-  reload.addEventListener("click", () => {
+  reload.addEventListener("click", async () => {
     reload.disabled = true;
     resumeAfterUpdate({ request: true });
+    await recoveryBgmFade;
     location.reload();
   });
   window.addEventListener("unhandledrejection", event => {
@@ -399,6 +401,7 @@ if ("serviceWorker" in navigator) {
     recovery.querySelector("p").textContent = resumeAfterUpdate()
       ? "読み直すと、最後のオートセーブから再開します。"
       : "通信を確認してから、ゲームを読み直してください。";
+    recoveryBgmFade = fadeRecoveryBgm?.();
     recovery.showModal();
   });
   // 遊んでいる途中で新しい版が出たら、勝手に読み直さず上に知らせるだけ（タブへ戻ったとき）
@@ -444,6 +447,7 @@ if ("serviceWorker" in navigator) {
     const game = await import("./js/main.js");
     await game.boot();
     resumeAfterUpdate = game.resumeAfterUpdate;
+    fadeRecoveryBgm = game.fadeRecoveryBgm;
   })().then(stopWatching, fail);
 })();
 </script>

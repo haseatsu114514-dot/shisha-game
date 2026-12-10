@@ -458,6 +458,13 @@ export function clearScreen() {
 
 const TITLE_BGM_FADE_SEC = 0.3;
 
+/** 復帰の再読み込みで音声要素が消える前に、再生中の曲を短くフェードする。 */
+export async function fadeRecoveryBgm() {
+  stopBgm(0.15);
+  // 最後の音量更新にも1フレーム分の余裕を持たせる。
+  await sleep(180);
+}
+
 /**
  * 画面を煙で覆い、覆った瞬間に mid() を実行してから晴らす（大会の会場入り・タイトルから始める時）。
  * 作り直し（TMG60）: ぼかした丸の重なりをやめ、場面の切り替えと同じ煙のにじみ（smokeCurtain の型）を濃く長くした。

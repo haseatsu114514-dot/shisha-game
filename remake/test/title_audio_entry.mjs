@@ -80,6 +80,33 @@ async function audioFixture({ initiallyRunning = false } = {}) {
   assert.equal(titleTrack.paused, true);
 }
 {
+  const { audio, media, frame } = await audioFixture({ initiallyRunning: true });
+  audio.unlockAudio();
+  audio.playBgm("tonari");
+  frame();
+  const [track] = media;
+  let finishDelay;
+  const ui = await load(await read("../js/core/ui.js"), {
+    stopBgm: audio.stopBgm,
+    sleep: (ms) => {
+      assert.equal(ms, 180);
+      return new Promise(resolve => { finishDelay = resolve; });
+    },
+  });
+  let readyToReload = false;
+  const fading = ui.fadeRecoveryBgm().then(() => { readyToReload = true; });
+  frame(80);
+  assert(track.volume > 0 && track.volume < .5 && !track.paused);
+  assert.equal(readyToReload, false);
+  frame(80);
+  await flush();
+  assert.equal(track.volume, 0);
+  assert.equal(track.paused, true);
+  finishDelay();
+  await fading;
+  assert.equal(readyToReload, true);
+}
+{
   const f = await audioFixture({ initiallyRunning: true });
   f.audio.playBgm("title");
   assert.equal(f.media.length, 0, "a running AudioContext must not fetch title music before a gesture");
