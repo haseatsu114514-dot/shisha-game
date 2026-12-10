@@ -145,7 +145,7 @@ export function createBoardScene(frame) {
     refs.tabs.innerHTML = BOARD_KEYS.map((k) => {
       const count = statCount(k, v.unlocked), ready = peek.canLight ? boardNodes(k).filter((n) => statusOf(n) === "available").length : 0;
       return `<button type="button" class="vb-tab" role="tab" data-act="tab" data-board="${k}" aria-selected="${k === board}" style="--bc:${COLOR[k]}" data-test="vt-board-tab-${k}">
-        <i>${BOARD_HEAD[k]}</i><b>${BOARD_JA[k]}盤</b><span>${count}/${statTotal(k)}</span>${peek.target && NODE_BY_ID[peek.target]?.board === k ? `<em class="aim" aria-label="目標がある">◎</em>` : ready ? `<em aria-label="今灯せるマスがある"></em>` : ""}</button>`;
+        ${image(`img/ui/menu-notebook/${k}.webp`, "", "vb-tab-art")}<b>${BOARD_JA[k]}盤</b><span>${count}/${statTotal(k)}</span>${peek.target && NODE_BY_ID[peek.target]?.board === k ? `<em class="aim" aria-label="目標がある">◎</em>` : ready ? `<em aria-label="今灯せるマスがある"></em>` : ""}</button>`;
     }).join("");
   }
 

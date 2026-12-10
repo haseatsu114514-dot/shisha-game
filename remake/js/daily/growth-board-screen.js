@@ -3,6 +3,7 @@ import { characterArtStem, characterPortraitStyle } from "../core/portrait-resol
 // 盤の面・札・台座・結界・顔は #2129 を正とし、作り直さない。外枠（見出し・タブ・凡例）の紙の色は DUI17。画像が読めない時だけ図形で描く。
 // 盤は能力ごとに3枚（上の札で入れ替え）。道は SVG、マスは HTML のボタン（キーボード・タッチで押せる）。
 // 参拝の場所から開くと灯せる。
+import { imgFileUrl } from "../core/img-file.js";
 import { el, sleep } from "../core/util.js";
 import { layers, modal, gainCard } from "../core/ui.js";
 import { SE, createGrowthBoardAudio } from "../core/audio.js";
@@ -330,7 +331,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
         "aria-label": `${BOARD_JA[k]}盤 ${count}/${statTotal(k)}${ready ? `、今取れるマス ${ready}` : ""}`,
         onclick: () => { board = k; selected = null; armed = null; SE.click?.(); render(); centerOnHub(); },
       }, [
-        el("span.gb-tab-head", { text: BOARD_HEAD[k], "aria-hidden": "true" }),
+        el("img.gb-tab-head.gb-tab-art", { src: imgFileUrl(`ui/menu-notebook/${k}.webp`), alt: "" }),
         el("span.gb-tab-body", [
           el("b", { text: `${BOARD_JA[k]}盤` }), el(`span.gb-tab-count${grew ? ".grew" : ""}`, { text: ` ${count}/${statTotal(k)}` }),
           el("i.gb-tab-line", [el("b", { style: { width: `${Math.round(count / statTotal(k) * 100)}%` } })]),

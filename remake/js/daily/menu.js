@@ -17,7 +17,7 @@ import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
-import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
+import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { flavorStock, ownedFlavorIds } from "./shop.js";
@@ -422,13 +422,13 @@ function growthCards(select, openBoard) {
         el("div.dm-hidane-line", [el("b.dm-big.dm-amber", { text: String(hidane) }), el("span.dm-strong", { text: "火種" })]),
       ]),
     ]),
-    el("section.dm-card.dm-board", [
+    el(openBoard ? "section.dm-card.dm-board.dm-board-choices" : "section.dm-card.dm-board", [
       ...BOARD_KEYS.map((k) => {
         const count = statCount(k, lit), total = statTotal(k) || 1;
         const sums = openBoard ? [] : perkTotals(k, lit).filter((p) => p.sum);
         const row = el(`button.dm-row.dm-board-row.b-${k}`, { type: "button", dataset: { test: `menu-board-${k}` },
           onclick: () => openBoard ? openBoard(k) : select(row, `【${BOARD_JA[k]}】${BOARD_WHERE[k]}`) }, [
-          el("span.dm-board-head", { text: BOARD_HEAD[k], "aria-hidden": "true" }),
+          el("img.dm-board-art", { src: imgFileUrl(`ui/menu-notebook/${k}.webp`), alt: "" }),
           el("span.dm-strong.dm-board-name", { text: BOARD_JA[k] }),
           el("span.dm-board-bar", [
             el("i.dm-gauge", { "aria-hidden": "true" }, [el("b.settled", { style: { width: pct(count / total) } })]),
@@ -563,7 +563,10 @@ function itemsTab(openRecipe, seen) {
   const group = (id, title, cards) => {
     if (!cards.some(Boolean)) return null;
     const section = el("details.dm-item-group", { open: seen[id] ?? id === "shisha" }, [
-      el("summary.dm-btn", { text: title, dataset: { test: `menu-group-${id}` } }), ...cards,
+      el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
+        el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
+        el("span", { text: title }),
+      ]), ...cards,
     ]);
     const summary = section.querySelector("summary");
     summary.setAttribute("aria-expanded", String(section.open));

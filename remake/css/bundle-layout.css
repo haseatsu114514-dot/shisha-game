@@ -210,7 +210,17 @@
 .dmenu .b-sense { --bc: #3f79c0; }
 .dmenu .b-wisdom { --bc: #3e8a4a; }
 .dmenu .dm-board-row { grid-template-columns: 30px 52px minmax(0, 1fr) 72px; column-gap: 12px; padding: 8px 6px; }
-.dmenu .dm-board-head { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; font-size: max(16px, var(--dm-min)); font-weight: 900; color: #fff; background: var(--bc); }
+.dmenu .dm-board-art { width: 30px; height: 30px; object-fit: contain; }
+.dmenu .dm-board-choices {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; border: 0; background: transparent;
+}
+.dmenu .dm-board-choices .dm-board-row {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+  padding: 8px 12px; background: var(--dm-card); border: 1px solid var(--dm-line); border-radius: 5px;
+}
+.dmenu .dm-board-choices .dm-board-art { width: 76px; height: 52px; }
+.dmenu .dm-board-choices .dm-board-bar { width: 80%; }
+
 .dmenu .dm-board-bar { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dmenu .dm-board-row .dm-gauge b.settled { background: color-mix(in srgb, var(--bc) 85%, #fff); }
 .dmenu .dm-board-bar small.dm-sub { font-size: max(18px, var(--dm-min)); font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; }
@@ -321,8 +331,11 @@
 .dmenu .dm-appointments { list-style: none; }
 .dmenu .dm-appointments li { padding-block: 4px; border-bottom: 1px solid var(--dm-line); }
 
-.dmenu .dm-item-group > summary { display: list-item; cursor: pointer; text-align: left; }
+.dmenu .dm-item-group > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
 .dmenu .dm-item-group > .dm-card { margin-top: 8px; }
+.dmenu .dm-group-art { flex: none; width: 42px; height: 34px; object-fit: contain; }
+.dmenu .dm-item-group > summary::after { content: "＋"; margin-inline-start: auto; }
+.dmenu .dm-item-group[open] > summary::after { content: "−"; }
 
 /* ===== css/phone-density.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */
