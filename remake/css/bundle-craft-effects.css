@@ -93,6 +93,7 @@
 .bench[data-art-skin] .dodge.warning[data-side="right"] { border-right-color: #e3c788; box-shadow: inset -28px 0 30px -22px #e3c78899, 0 4px 16px #0007; }
 .bench[data-art-skin] .dodge.warning[data-side="both"] { border-left-color: #e3c788; border-right-color: #e3c788; box-shadow: inset 28px 0 30px -22px #e3c78899, inset -28px 0 30px -22px #e3c78899, 0 4px 16px #0007; }
 .bench[data-art-skin] .dodge.warning[data-side="top"] { border-top-color: #e3c788; box-shadow: inset 0 28px 30px -22px #e3c78899, 0 4px 16px #0007; }
+.bench[data-art-skin] .dodge.warning[data-side="bottom"] { border-bottom-color: #e3c788; box-shadow: inset 0 -28px 30px -22px #e3c78899, 0 4px 16px #0007; }
 .dodge-word, .dodge-thought-echo, .dodge-cut-half { padding: 5px 12px; color: #f5e8ee; background: linear-gradient(90deg, #20182d00, #302039aa 16% 84%, #20182d00); border: 0; border-radius: 0; font-family: "Craft Mincho", var(--font); font-size: 15px; letter-spacing: .07em; box-shadow: none; text-shadow: 0 0 7px #d7a6d25c, 0 2px 2px #000; white-space: nowrap; }
 .dodge-word { z-index: 2; }
 .dodge-word::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 2px; height: 1px; background: linear-gradient(90deg, transparent, #d6b8dc66, transparent); }

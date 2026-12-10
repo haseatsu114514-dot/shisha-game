@@ -99,19 +99,50 @@ const POINT_WAVES = {
   fan:      { spokes: 6, rows: 2 },
   fountain: { spokes: 6, rows: 3 },
   crown:    { spokes: 10, rows: 2 },
-  ring:     { spokes: 16, rows: 2, round: true },
-  lotus:    { spokes: 20, rows: 3, round: true },
+};
+const BLOOMS = {
+  ring:  { outer: 14, inner: 10 },
+  lotus: { outer: 28, inner: 6 },
 };
 
+const PRACTICE_EDGES = ["left", "right", "top", "bottom"];
+const CHAPTER_EDGES = ["left", "right", "bottom", "top", "top", "bottom"];
+
+/** 狙い撃ちも章別では3分の2を上下の辺から出す。上下弾は横へ寝かせず、横移動で抜けられる角度にする。 */
+export function aimedEntry(width, height, hx, hy, chapterWave, random = Math.random) {
+  const edges = chapterWave ? CHAPTER_EDGES : PRACTICE_EDGES;
+  const side = edges[Math.floor(random() * edges.length)];
+  const horizontal = side === "left" || side === "right";
+  let x, y;
+  if (horizontal) {
+    x = side === "left" ? -24 : width + 24;
+    y = between(random, 20, height - 20);
+  } else {
+    x = chapterWave ? clampTo(hx + between(random, -96, 96), 20, width - 20) : between(random, 20, width - 20);
+    y = side === "top" ? -24 : height + 24;
+  }
+  if (chapterWave && Math.hypot(hx - x, hy - y) < 200) {
+    if (horizontal) x = width - x;
+    else y = height - y;
+  }
+  return { x, y, angle: Math.atan2(hy - y, hx - x) };
+}
+
 export function planWave(kind, { width, height, hx, hy, random = Math.random }) {
+  if (Object.hasOwn(BLOOMS, kind)) {
+    // 輪と花は形を保ったまま上下に流れる。二つの模様の間に一本の道を通す。
+    const radius = Math.min(width * .13, height * .18);
+    const halfGap = kind === "ring" ? 52 : 44;
+    const margin = 2 * radius + halfGap + 4;
+    const openingX = clampTo(hx + between(random, -65, 65), margin, width - margin);
+    const fromTop = kind === "lotus" ? random() < .5 : false;
+    return { kind, side: fromTop ? "top" : "bottom", openingX, halfGap, radius };
+  }
   if (Object.hasOwn(POINT_WAVES, kind)) {
-    const { round } = POINT_WAVES[kind];
-    // 扇は端から、輪・花は輪郭が見えるよう盤内の奥から開く。
-    const fromRight = hx < width / 2;
-    const inset = round ? width * .24 : -16;
-    let x = fromRight ? width - inset : inset;
-    const y = height * between(random, .23, .77);
-    if (round && Math.hypot(hx - x, hy - y) < 225) x = fromRight ? width - 28 : 28;
+    // 扇と王冠は上から、噴水は下から。近すぎる辺なら反対側から開く。
+    let y = kind === "fountain" ? height + 20 : -20;
+    if (Math.abs(hy - y) < 200) y = height - y;
+    const x = clampTo(hx + between(random, -.13, .13) * width, 24, width - 24);
     const aim = Math.atan2(hy - y, hx - x);
     const shift = (random() < .5 ? 1 : -1) * Math.min(76, Math.hypot(hx - x, hy - y) * .23);
     const targetX = clampTo(hx - Math.sin(aim) * shift, 24, width - 24);
@@ -184,23 +215,38 @@ function rainCurtain(plan, width, height, speed) {
 }
 
 function pointBloom(plan, speed) {
-  const { kind, x, y, angle } = plan, { spokes, rows, round } = POINT_WAVES[kind];
+  const { kind, x, y, angle } = plan, { spokes, rows } = POINT_WAVES[kind];
   const bullets = [];
   for (let row = 0; row < rows; row++) {
     for (let i = 0; i < spokes; i++) {
-      let offset, scale = .84;
-      if (round) {
-        offset = (i + .5 + (row % 2) * .5) * TAU / spokes - Math.PI;
-        if (Math.abs(offset) < .28) continue; // 全周に共通する、心の方を向いた切れ目
-        if (kind === "lotus") scale += .16 * Math.cos(4 * offset + row * .5);
-      } else {
-        const ray = i - (spokes - 1) / 2;
-        offset = Math.sign(ray) * (.30 + (Math.abs(ray) - .5) * .19);
-        if (kind === "fountain") offset *= 1 + .23 * row;
-        if (kind === "crown") scale += i % 2 ? .15 : -.13;
-      }
+      const ray = i - (spokes - 1) / 2;
+      let offset = Math.sign(ray) * (.30 + (Math.abs(ray) - .5) * .19);
+      if (kind === "fountain") offset *= 1 + .23 * row;
+      const scale = kind === "crown" ? (i % 2 ? .99 : .71) : .84;
       bullets.push({ type: row % 2 ? "spark" : "orb", x, y, angle: angle + offset,
-        speed: speed * scale, delay: row * (round ? .46 : .30) });
+        speed: speed * scale, delay: row * .30 });
+    }
+  }
+  return bullets;
+}
+
+function driftingBlooms(plan, height, speed) {
+  const { kind, radius, openingX, halfGap } = plan;
+  const fromTop = plan.side === "top", angle = fromTop ? Math.PI / 2 : -Math.PI / 2;
+  const centerY = fromTop ? -radius - 18 : height + radius + 18;
+  const bullets = [];
+  for (const sign of [-1, 1]) {
+    const centerX = openingX + sign * (halfGap + radius + 16);
+    for (const [layer, count] of Object.entries(BLOOMS[kind])) {
+      const inner = layer === "inner";
+      for (let i = 0; i < count; i++) {
+        const theta = i * TAU / count;
+        let r = radius;
+        if (kind === "lotus") r *= .69 + .31 * Math.cos(theta * 4);
+        if (inner) r = radius * (kind === "ring" ? .60 : .20);
+        bullets.push({ type: inner ? "spark" : "orb", x: centerX + r * Math.cos(theta),
+          y: centerY + r * Math.sin(theta), angle, speed: speed * .88, delay: sign < 0 ? 0 : .22 });
+      }
     }
   }
   return bullets;
@@ -209,6 +255,7 @@ function pointBloom(plan, speed) {
 /** 予告も発射も同じ弾列を使う。時間差のある波は必ず発射順に返す。 */
 export function waveBullets(plan, { width, height, speed }) {
   if (plan.side === "point") return pointBloom(plan, speed);
+  if (Object.hasOwn(BLOOMS, plan.kind)) return driftingBlooms(plan, height, speed);
   const shots = Object.hasOwn(RAIN_WAVES, plan.kind) ? rainCurtain(plan, width, height, speed)
     : sideCurtain(plan, width, height, speed);
   return shots.sort((a, b) => (a.delay ?? 0) - (b.delay ?? 0));

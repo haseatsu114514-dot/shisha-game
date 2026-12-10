@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { HEART_SIZE } from '../js/craft/steam-heart.js';
 import { slashTouchesBullet, slashAngle, SLASH_RECHARGE_SECONDS } from '../js/craft/steam-slash.js';
 import { installLoadingComicReader } from './browser/loading_reader.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -59,10 +60,10 @@ try {
         extra:getComputedStyle(core,'::after').content,lift:(p.y+p.height/2-k.y-k.height/2)/scale};
     });
     assert.equal(look.white,'rgb(255, 255, 255)');assert(Math.abs(look.width-look.expected)<1&&look.centered);
-    assert(Math.abs(look.artWidth-20)<.1&&Math.abs(look.artHeight-20)<.1, 'Heart artwork should be 20px; the white hit circle keeps its existing radius');
+    assert(Math.abs(look.artWidth-HEART_SIZE)<.1&&Math.abs(look.artHeight-HEART_SIZE)<.1, 'Heart artwork should match the gameplay size; the white hit circle keeps its existing radius');
     assert(look.expected>0&&look.expected<8, 'Good-condition white circle should be smaller than the standard 8px diameter');
     assert.equal(look.extra,'none');assert(Math.abs(look.lift-10)<.2);
-    assert.equal(look.color,look.shield?'rgb(239, 135, 149)':'rgb(112, 215, 237)','Artwork color must match the actual damage state, including hits during asset/font waits');
+    assert.equal(look.color,look.shield?'rgb(255, 93, 115)':'rgb(247, 143, 184)','Artwork color must match the actual damage state, including hits during asset/font waits');
     await shot(page,`controls-${name}`);
     // ノブの見た目の中心を押しても、ハートが勝手に動かない。
     const knob=await page.locator('.dodge-knob').boundingBox();
@@ -130,7 +131,7 @@ try {
       const heart = document.querySelector('.dodge-heart.shield');
       return heart ? getComputedStyle(heart).color : false;
     });
-    assert.equal(await hitColor.jsonValue(),'rgb(239, 135, 149)');
+    assert.equal(await hitColor.jsonValue(),'rgb(255, 93, 115)');
     await shot(page,`heart-hit-${name}`);
     await page.waitForSelector('.result-card.show',{timeout:25000});
     assert.equal(await page.locator('.dodge-slash-fx,.dodge-refresh-fx,.dodge-thought-echo,.dodge-word-cut,.dodge-word,.dodge-object').count(),0);

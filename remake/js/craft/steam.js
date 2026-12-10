@@ -24,7 +24,7 @@ import { buildMentalTrace } from "./mental.js";
 import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildWordCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
 import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
-import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
+import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -450,21 +450,14 @@ export async function runSteamDodge(cs) {
   };
   const spawn = () => {
     if (table.rank && warning && time < warning.due) {
-      // 予告中の雑念は心から離れた上下の縁を横切る。言葉を斬る機会と通常の発生間隔を保つ。
-      const left = hx > W / 2;
-      const y = hy < H / 2 ? H - 26 : 26;
-      addBullet("word", left ? -24 : W + 24, y, left ? 0 : Math.PI, 150 * pace.speedScale);
+      // 予告中は、長い言葉も心から離れた左右の縁を縦に通す。
+      const x = hx < W / 2 ? W - 48 : 48;
+      const fromTop = hy >= H / 2;
+      addBullet("word", x, fromTop ? -24 : H + 24, fromTop ? Math.PI / 2 : -Math.PI / 2, 150 * pace.speedScale);
       return;
     }
-    const side = Math.floor(rand(0, 4));
-    let x = side === 0 ? -24 : side === 1 ? W + 24 : rand(20, W - 20);
-    let y = side === 2 ? -24 : side === 3 ? H + 24 : rand(20, H - 20);
-    // 長い雑念の言葉が画面端の心に重なって生まれないようにする。
-    if (table.rank && Math.hypot(hx - x, hy - y) < 200) {
-      if (side < 2) x = W - x;
-      else y = H - y;
-    }
-    const angle = Math.atan2(hy - y, hx - x), speed = rand(140, 190) * pace.speedScale;
+    const { x, y, angle } = aimedEntry(W, H, hx, hy, table.rank > 0, random);
+    const speed = rand(140, 190) * pace.speedScale;
     const isWord = spawnCount++ % 5 !== 4;
     if (isWord) addBullet("word", x, y, angle, speed * 0.8);
     else {
@@ -585,7 +578,9 @@ export async function runSteamDodge(cs) {
           const plan = planWave(nextWaveKind(), { width: W, height: H, hx, hy, random });
           warning = { ...plan, shots: waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed }), launched: 0, due: time + pace.warn };
           box.classList.add("warning"); box.dataset.wave = warning.kind;
-          box.dataset.side = typeof warning.side === "number" ? (warning.side ? "right" : "left") : warning.side;
+          const side = warning.side;
+          box.dataset.side = side === "point" ? (warning.y < 0 ? "top" : "bottom")
+            : typeof side === "number" ? (side ? "right" : "left") : side;
           nextWave = time + pace.waveEvery;
         }
         if (time >= nextSpawn && time < dur - 0.8) {

@@ -23,13 +23,13 @@ export const BULLET_ART = {
 
 function drawWaveWarning(ctx, warning, width, height) {
   const { side, gap, otherGap, slope = 0, shots } = warning;
-  const vertical = side === "top" || side === "vertical";
+  const vertical = side === "top" || side === "bottom" || side === "vertical";
   if (side !== "point") {
     const lane = vertical ? width / RAIN_LANES : height / SWEEP_LANES;
     const inset = Math.max(...shots.map(shot => Math.abs(shot.drift ?? 0)));
     // 挟み撃ちは左右に共通する隙間だけを示す。
-    const lo = (Math.max(gap, otherGap ?? gap) - 1) * lane + inset;
-    const hi = (Math.min(gap, otherGap ?? gap) + 2) * lane - inset;
+    const lo = warning.openingX != null ? warning.openingX - warning.halfGap : (Math.max(gap, otherGap ?? gap) - 1) * lane + inset;
+    const hi = warning.openingX != null ? warning.openingX + warning.halfGap : (Math.min(gap, otherGap ?? gap) + 2) * lane - inset;
     const shift = slope * height / 2;
     const [ax, ay, bx, by, cx, cy, dx, dy] = vertical
       ? [lo - shift, 0, lo + shift, height, hi + shift, height, hi - shift, 0]
@@ -47,6 +47,16 @@ function drawWaveWarning(ctx, warning, width, height) {
     ctx.arc(x, y, 110, angle + .12, angle - .12, true); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "#ffe0b0b8"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
+  }
+  if (warning.openingX != null) {
+    // 輪・花はすべて縦の平行線になるため、入ってくる辺に実際の並びを点で映す。
+    for (const shot of shots) {
+      const y = shot.y + Math.sin(shot.angle) * shot.speed * (1.1 - shot.delay);
+      ctx.fillStyle = shot.type === "orb" ? "#ffce87bb" : "#deaffbcc";
+      ctx.beginPath(); ctx.arc(shot.x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.setLineDash([]);
+    return;
   }
   // 実際に発射する弾と同じ進路。後発の弾は色と線の間隔を変える。
   for (const shot of shots) {

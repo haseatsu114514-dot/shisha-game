@@ -1,7 +1,7 @@
 // 雑念弾幕: 舞台の難度、種類を使い切る抽選、予告を見てから避けられる通り道。
 // 実行: node remake/test/steam_patterns.mjs
 import assert from 'node:assert/strict';
-import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, createWaveSequence, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
+import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
 const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, WORD_HALF_H = 13.5, OBJECT_HALF = 11;
@@ -35,6 +35,22 @@ assert.deepEqual(steamPace(steamTableFor('practice'), true), { spawnEvery: .85, 
 assert.deepEqual(steamTableFor('practice').waves, { sweep: 1 });
 const chapterWaves = STEAM_TABLES.slice(1).flatMap(table => Object.keys(table.waves));
 assert.equal(new Set(chapterWaves).size, 15, 'each chapter has its own three formations');
+
+// 中央から始めた各章で2種が縦、1種が横。狙い撃ちも上下が各2/6を占める。
+for (const table of STEAM_TABLES.slice(1)) {
+  const plans = Object.keys(table.waves).map(kind => planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .5 }));
+  assert.equal(plans.filter(p => ['top','bottom','vertical','point'].includes(p.side)).length, 2);
+}
+for (const chapterWave of [false, true]) {
+  const counts = { top: 0, bottom: 0, left: 0, right: 0 };
+  for (let i = 0; i < 12; i++) {
+    const { x, y, angle } = aimedEntry(W, H, W/2, H/2, chapterWave, () => (i + .5) / 12);
+    const side = y < 0 ? 'top' : y > H ? 'bottom' : x < 0 ? 'left' : 'right';
+    counts[side]++;
+    if (chapterWave && (side === 'top' || side === 'bottom')) assert(Math.abs(Math.sin(angle)) > 2 * Math.abs(Math.cos(angle)));
+  }
+  assert.deepEqual(counts, chapterWave ? { top: 4, bottom: 4, left: 2, right: 2 } : { top: 3, bottom: 3, left: 3, right: 3 });
+}
 
 // 段が上がるほど密・速・短い予告。救済は同じ表のまま必ず通常より緩い。
 const harder = (a, b) => b.spawnEvery < a.spawnEvery && b.speedScale > a.speedScale && b.waveEvery < a.waveEvery && b.waveSpeed > a.waveSpeed && b.warn <= a.warn;
@@ -141,6 +157,14 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
         const wallSpeed = bullets[0].speed;
         const arrival = pace.warn + Math.max(0, Math.min(hx + 20, W + 20 - hx) - OBJECT_HALF) / wallSpeed;
         assert(reach <= arrival, `${table.id}/${kind}${eased ? '/eased' : ''}: needs ${reach.toFixed(2)}s, wall in ${arrival.toFixed(2)}s`);
+      } else if (kind === 'ring' || kind === 'lotus') {
+        const fromTop = plan.side === 'top';
+        assert(fromTop || plan.side === 'bottom');
+        assert.equal(bullets.length, kind === 'ring' ? 48 : 68);
+        assert(bullets.every(b => (fromTop ? b.y < 0 : b.y > H) && b.angle === (fromTop ? Math.PI/2 : -Math.PI/2)));
+        assert(bullets.every(b => Math.abs(b.x - plan.openingX) >= plan.halfGap + OBJECT_HALF + HIT_R));
+        assert(bullets.some(b => b.type === 'orb') && bullets.some(b => b.type === 'spark'));
+        assert(Math.abs(hx - plan.openingX) < pace.warn * HEART_SPEED, 'opening reachable before either bloom enters');
       } else if (plan.side === 'top' || plan.side === 'vertical') {
         if (plan.side === 'top') assert(bullets.every(b => ['orb','spark'].includes(b.type) && b.angle === Math.PI / 2));
         else {
@@ -166,16 +190,16 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
         assert(reach <= arrival, `${table.id}/${kind} unreachable`);
       } else {
         assert.equal(plan.side, 'point');
-        const round = kind === 'ring' || kind === 'lotus';
         const distance = Math.hypot(hx - plan.x, hy - plan.y);
-        assert(distance >= (round ? 220 : 200), `${table.id}/${kind} fired point-blank`);
+        assert(distance >= 200, `${table.id}/${kind} fired point-blank`);
         const rows = new Set(delays);
-        assert.equal(rows.size, ['lotus', 'fountain'].includes(kind) ? 3 : 2);
+        assert.equal(rows.size, kind === 'fountain' ? 3 : 2);
         assert(bullets.every(b => b.type === ([...rows].indexOf(b.delay) % 2 ? 'spark' : 'orb')));
         // どの段にも同じ角度の抜け道があり、予告中にそこへ移れる（盤外へ避ける必要もない）。
         const offsets = bullets.map(b => b.angle - plan.angle);
         assert(Math.min(...offsets) < -.6 && Math.max(...offsets) > .6);
-        if (round) assert(Math.min(...offsets) < -2.5 && Math.max(...offsets) > 2.5);
+        assert(plan.y < 0 || plan.y > H);
+        assert(Math.abs(Math.sin(plan.angle)) > Math.abs(Math.cos(plan.angle)), 'fan opening must run up or down');
         const nearest = Math.min(...offsets.map(Math.abs));
         assert(nearest >= .26 && 2 * (distance * Math.sin(nearest) - OBJECT_HALF - HIT_R) >= 60);
         const reachable = Array.from({ length: 41 }, (_, i) => i * 4 - 80).some(radial => {
