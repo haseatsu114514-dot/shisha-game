@@ -121,7 +121,7 @@ export function loadBoardArt() {
   }))).then((ok) => ok.every(Boolean)).catch(() => false);
   return artReady;
 }
-export const PLACE_JA = { menu: "業務ノート", kannon: "観音堂", tokyo_shrine: "池の弁天堂", dubai_mosque: "モスクの回廊", dubai_waterside: "モスクの見える水辺", inn_window: "宿の窓辺" };
+export const PLACE_JA = { menu: "メニュー", kannon: "観音堂", tokyo_shrine: "池の弁天堂", dubai_mosque: "モスクの回廊", dubai_waterside: "モスクの見える水辺", inn_window: "宿の窓辺" };
 
 let current = null;
 
@@ -310,7 +310,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
       (() => {
         const full = rebuilding ? "組み直し中（確定まで保存内容は変わらない）"
           : canRespec(original, owner) ? "組み直しは最初の自由行動または日付変更まで"
-          : place === "menu" ? "業務ノートから心得の盤を開いている（時間は進まない）" : canLight ? `${PLACE_JA[place] || "静かな場所"}で内省している（時間は進まない）` : "見るだけ。観音堂などで内省すると灯せる。";
+          : place === "menu" ? "時間は進まない" : canLight ? `${PLACE_JA[place] || "静かな場所"}で内省している（時間は進まない）` : "見るだけ。観音堂などで内省すると灯せる。";
         const short = rebuilding ? "組み直し中" : canRespec(original, owner) ? "組み直せる" : canLight ? "灯せる" : "見るだけ";
         return el("p.gb-place", { dataset: { test: "board-place" }, title: full }, [
           el("span.gb-place-chip", { "aria-hidden": "true", text: short }), el("span.gb-sr", { text: full })]);

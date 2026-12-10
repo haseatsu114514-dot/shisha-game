@@ -4,6 +4,7 @@
 // 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。大会の規則・DAY2の案内は MENU から外した（スロットノートは人間関係タブの図鑑の並びへ移した・2026-12-09）
 // （規則は C.STATION で読める。スロット本体と記録は残す）。常連図鑑・猫図鑑は人間関係タブの中から開く。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
+import { imgFileUrl } from "../core/img-file.js";
 import { el, yen } from "../core/util.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -148,7 +149,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const tabs = new Map();
     let active = initial;
     const panel = el("div.dm-panel", { id: "dm-panel", role: "tabpanel", tabindex: "-1", dataset: { test: "menu-panel" } });
-    const root = el("div.dmenu", { role: "dialog", "aria-modal": "true", "aria-label": "MENU", dataset: { test: "menu", tab: initial } });
+    const root = el("div.dmenu", { role: "dialog", "aria-modal": "true", "aria-label": "メニュー", dataset: { test: "menu", tab: initial } });
 
     const finish = (value) => {
       window.removeEventListener("keydown", onKey, true);
@@ -273,7 +274,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       el("div.dm-backdrop", { "aria-hidden": "true" }),
       el("section.dm-sheet", [
         el("nav.dm-side", [
-          el("h2.dm-title", [el("span", { text: "業務ノート" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
+          el("h2.dm-title", [el("span", { text: "メニュー" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
           tablist,
           awardsButton,
           // 設定（#4871）。見た目はアワードの札にそろえる
@@ -346,13 +347,17 @@ function menuBoardAvailable() {
     (state.chapter > 1 || state.flags?._kannon_growth_intro_done);
 }
 
+function shortcutContents(icon, label) {
+  return [el("img.dm-shortcut-art", { src: imgFileUrl(`ui/menu-notebook/${icon}.webp`), alt: "" }),
+    el("span.dm-shortcut-label", { text: label })];
+}
+
 function agenda() {
   const paper = el("details.dm-agenda", [
-    el("summary.dm-btn", { text: "手帳を開く", "aria-expanded": "false", dataset: { test: "menu-agenda" } }),
+    el("summary.dm-btn.dm-shortcut", { "aria-expanded": "false", dataset: { test: "menu-agenda" } }, shortcutContents("agenda", "手帳")),
   ]);
   paper.addEventListener("toggle", () => {
     const toggle = paper.querySelector("summary");
-    toggle.textContent = paper.open ? "手帳を閉じる" : "手帳を開く";
     toggle.setAttribute("aria-expanded", String(paper.open));
     if (!paper.open || paper.children.length > 1) return;
     const plan = chapterPlanner(state, { nameOf: id => displayName(id, state) });
@@ -373,6 +378,8 @@ function agenda() {
 }
 
 function statusTab(choose, saveOk) {
+  const openBoard = saveOk && menuBoardAvailable() ? choose : null;
+  const fire = hidaneTotal(state.growth);
   // 行をタップした時だけ、何に効くかをここに出す（タップの案内は「?」へ）
   const note = el("p.dm-note", { hidden: true });
   const select = (row, text) => {
@@ -382,16 +389,18 @@ function statusTab(choose, saveOk) {
     note.hidden = false;
   };
   return [
-    el("div.dm-heading", [el("h3", { text: "今日の用事" })]),
     el("div.dm-quick", [
       agenda(),
-      menuBoardAvailable() && saveOk ? el("button.dm-btn", { type: "button", text: `心得の盤を灯す（火種 ${hidaneTotal(state.growth)}）`,
-        dataset: { test: "menu-open-board" }, onclick: () => choose("growth-board") }) : null,
+      openBoard ? el("button.dm-btn.dm-shortcut", { type: "button", "aria-label": `心得の盤を灯す（火種 ${fire}）`,
+        dataset: { test: "menu-open-board" }, onclick: () => openBoard("growth-board") }, [
+        ...shortcutContents("board", "心得の盤"),
+        el("small.dm-fire-count", { text: `火種 ${fire}`, dataset: { test: "menu-hidane" } }),
+      ]) : null,
     ]),
     ...tabHeading("成長の記録", growthEnabled()
-      ? ["経験値がたまると、その場でレベルアップする。", "レベルが上がると火種が届く。灯すと才能・感覚・理論の盤が広がる。", "項目をタップすると、何に効くかが分かる。"]
+      ? ["レベルが上がると火種が届く。", openBoard ? "才能・感覚・理論を選ぶと、その盤と習得した効果を確認できる。" : "項目をタップすると、何に効くかが分かる。"]
       : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
-    ...(growthEnabled() ? growthCards(select, saveOk && menuBoardAvailable() ? choose : null) : [statRows(select)]),
+    ...(growthEnabled() ? growthCards(select, openBoard) : [statRows(select)]),
     note,
   ];
 }
@@ -409,22 +418,21 @@ function growthCards(select, openBoard) {
         el("div.dm-level-line", [el("span.dm-lv", [el("small", { text: "Lv." }), el("b", { text: String(gauge.level) })]), el("span.dm-level-left", { text: left })]),
         el("i.dm-gauge.dm-exp", { "aria-hidden": "true" }, [el("b.today", { style: { width: pct(gauge.now) } }), el("b.settled", { style: { width: pct(gauge.settled) } })]),
       ]),
-      el("section.dm-card.dm-hidane", { dataset: { test: "menu-hidane" } }, [
-        el("div.dm-hidane-line", [el("b.dm-big.dm-amber", { text: String(hidane) }), el("span.dm-strong", { text: "火種" }),
-          hidane > 0 ? el("span.dm-chip.new", { text: "心得の盤に灯せる" }) : null]),
+      openBoard ? null : el("section.dm-card.dm-hidane", { dataset: { test: "menu-hidane" } }, [
+        el("div.dm-hidane-line", [el("b.dm-big.dm-amber", { text: String(hidane) }), el("span.dm-strong", { text: "火種" })]),
       ]),
     ]),
     el("section.dm-card.dm-board", [
       ...BOARD_KEYS.map((k) => {
         const count = statCount(k, lit), total = statTotal(k) || 1;
-        const sums = perkTotals(k, lit).filter((p) => p.sum);
+        const sums = openBoard ? [] : perkTotals(k, lit).filter((p) => p.sum);
         const row = el(`button.dm-row.dm-board-row.b-${k}`, { type: "button", dataset: { test: `menu-board-${k}` },
           onclick: () => openBoard ? openBoard(k) : select(row, `【${BOARD_JA[k]}】${BOARD_WHERE[k]}`) }, [
           el("span.dm-board-head", { text: BOARD_HEAD[k], "aria-hidden": "true" }),
           el("span.dm-strong.dm-board-name", { text: BOARD_JA[k] }),
           el("span.dm-board-bar", [
             el("i.dm-gauge", { "aria-hidden": "true" }, [el("b.settled", { style: { width: pct(count / total) } })]),
-            el("small.dm-sub", { text: sums.length ? sums.map((p) => p.text).join("・") : "まだ灯していない" }),
+            sums.length ? el("small.dm-sub", { text: sums.map((p) => p.text).join("・") }) : null,
           ]),
           el("span.dm-count", { text: `${count} / ${total}` }),
         ]);
@@ -504,11 +512,6 @@ function peopleTab(choose) {
     return el("div.dm-person-item", { role: "listitem" }, [row, detail]);
   });
   return [
-    ...tabHeading("人間関係", [
-      "行をタップすると、直近の思い出と贈り物が分かる。",
-      "♥は親しさ。交流の進み方は相手によって異なる。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は♥5でその節目へ（恋愛・友情のどちらでも受け取れる）。",
-      "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。LIMEの連絡先があれば、友達・恋人になった後も交流は続く。",
-    ], "people"),
     el("section.dm-card.dm-people", { role: "list", dataset: { test: "menu-people" } },
       rows.length ? rows : [el("p.dm-empty", { text: "まだ誰とも親しくなっていない。" })]),
     // 図鑑（#4871 オーナー決定: 常連図鑑は人間関係の中へ。図鑑と収集記録はそのまま）。開いて閉じると、このタブへ戻る
@@ -521,6 +524,11 @@ function peopleTab(choose) {
         // スロットを導入してから表示する（前はシステムタブにあった）
         state.reel?.installed ? el("button.dm-btn.dm-sys", { type: "button", text: "スロットノート", dataset: { test: "menu-reel" }, onclick: () => choose("reel") }) : null,
       ]),
+    ]),
+    el("details.dm-reading-key", [
+      el("summary.dm-btn", { text: "親しさの見方" }),
+      el("p", { text: "♥は親しさ。交流の進み方は相手によって異なる。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は♥5でその節目へ（恋愛・友情のどちらでも受け取れる）。" }),
+      el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。LIMEの連絡先があれば、友達・恋人になった後も交流は続く。" }),
     ]),
   ];
 }
@@ -566,13 +574,6 @@ function itemsTab(openRecipe, seen) {
     return section;
   };
   return [
-    ...tabHeading("持ち物", [
-      "フレーバーは1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。",
-      "炭は1箱（フラット54個・キューブ36個）で、残りの個数が札に出る。家シーシャで3個、大会は炭の配置と調整で使い、足りない分は大会がフラット炭を支給する。",
-      "機材は「使用中」の札が今使っているもの。点線の札は贈り物。",
-      "チェキ・プリはギャラリーで見られる。",
-      recipes.length ? "レシピ帳は名前をタップすると、材料・黄金比・発見日を確認できる。" : null,
-    ], "items"),
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", [
         card("フレーバー", [
@@ -605,6 +606,12 @@ function itemsTab(openRecipe, seen) {
           el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
         ]) : null,
       ]),
+    ]),
+    el("details.dm-reading-key", [
+      el("summary.dm-btn", { text: "在庫・熟練度の見方" }),
+      el("p", { text: "在庫はグラム数、丸い目盛りは熟練度（Lv.5まで）。" }),
+      el("p", { text: "0gになった葉の熟練度は「在庫なしの熟練度」で確認できます。" }),
+      el("p", { text: "チェキ・プリはギャラリーで見られます。" }),
     ]),
   ];
 }
