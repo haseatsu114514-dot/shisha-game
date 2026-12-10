@@ -1,6 +1,6 @@
 // 冒頭の実セーブを途中で読み直し、選んだ練習と必須の接客を完了してから日常へ進む。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 async function setup(page, { load = false, choice = "skip", auto = "good", autoCare = false, pauseAt = null, pauseText = null } = {}) {
   page.setDefaultTimeout(60000);
@@ -115,6 +115,27 @@ await suite("ch1-opening-resume", async check => {
     assert(!reloaded.entries.includes("ch1_sumi_basics"), "the lecture is not replayed after reload");
     assert.deepEqual(resources(reloaded.state), resources(finished.state));
   });
+
+  await check("first-craft-diagram-fits-vertical", async page => {
+    await setup(page, { pauseAt: "remake_tutorial_intro", pauseText: "水を張るボトル" });
+    await page.evaluate(() => {
+      Object.assign(O.core.state.flags, { _tsumugi_contest_research: true,
+        _ch1_opening: { introDone: true, departureDone: true, firstOrderDone: true, offerDone: true } });
+      O.core.save();
+      O.run("resume");
+    });
+    const photo = page.locator('.vt-diagram [data-step="show"] .sd-photo');
+    await photo.waitFor();
+    await page.waitForFunction(() => document.querySelector(".vt-diagram .sd-photo")?.naturalWidth > 0);
+    assert(await photo.evaluate(img => {
+      const image = img.getBoundingClientRect();
+      const art = img.closest(".sd-art").getBoundingClientRect();
+      const name = document.querySelector(".vt-name").getBoundingClientRect();
+      return getComputedStyle(img).objectFit === "contain"
+        && image.top >= art.top - 1 && image.bottom <= art.bottom + 1
+        && image.bottom <= name.top + 1;
+    }), "the full diagram fits above the dialogue, including the water at the bottom");
+  }, { viewport: { width: 390, height: 844 }, pageEntry: new URL("?look=vertical", baseURL).href });
 
   await check("legacy-opening-before-tutorial-choice", async page => {
     await setup(page);
