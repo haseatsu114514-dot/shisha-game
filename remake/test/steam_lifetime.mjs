@@ -9,6 +9,8 @@ import { test } from 'node:test';
 const source = await readFile(new URL('../js/craft/steam.js', import.meta.url), 'utf8');
 const mentalSource = await readFile(new URL('../js/craft/mental.js', import.meta.url), 'utf8');
 const patterns = await import('../js/craft/steam-patterns.js');
+const tides = await import('../js/craft/steam-tides.js');
+const flights = await import('../js/craft/steam-flights.js');
 const mind = await import('../js/craft/steam-mind.js');
 const dodgeField = await import('../js/craft/dodge-field.js');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -26,6 +28,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     }
     append() {} setAttribute(key, value) { this.attrs[key] = value; } remove() {} closest() { return null; }
     querySelector() { return new Node(); }
+    cloneNode() { return new Node(); }
     getBoundingClientRect() { return { left: 0, top: 0, width: 784, height: 414 }; }
   }
   const guide = new Node(), root = new Node(), panel = new Node();
@@ -62,7 +65,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     './conditions.js': { craftConditions: () => ({ rainy: false }), temperatureAfterSteam: () => .5, steamFocusNote: () => null, rollSteamVariation: () => ({ offset: 0, transfer: 1 }) },
     './steam-forecast.js': { buildSteamTemperature: () => ({ root: new Node(), update: noop }) },
     './steam-climate.js': { steamClimate: () => ({ transfer: 1 }) },
-    './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning, level, graze, lightEffects) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning, lightEffects); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { spark: '' } },
+    './steam-art.js': { buildTideSurface: () => ({ node: new Node(), paint: noop }), buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning, level, graze, lightEffects) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning, lightEffects); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { spark: '' } },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
     './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildCrystalCutFx: noop },
@@ -78,6 +81,8 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     } },
     // 難度表と心の状態は DOM を持たない純関数なので実物を使う（#2519）。
     './steam-patterns.js': { ...patterns },
+    './steam-flights.js': flights,
+    './steam-tides.js': tides,
     './steam-mind.js': { ...mind },
     // 縦の盤の大きさ（縦横比は外枠に合わせる）も DOM を持たない純関数なので実物を使う。
     './dodge-field.js': { ...dodgeField },

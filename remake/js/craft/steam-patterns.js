@@ -88,7 +88,9 @@ export function createWaveSequence(table, random = Math.random) {
 
 export const SWEEP_LANES = 9, RAIN_LANES = 12;
 const TAU = 2 * Math.PI;
-export const waveDriftOffset = (drift, age) => drift * Math.sin(age * 3.2);
+const bend = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+// 一列が一度だけ開き、隣の列と交差して元の筋に着地する。画面の端まで小刻みに蛇行させない。
+export const waveDriftOffset = (drift, age) => drift * (bend(age / .7) - 2 * bend((age - .78) / .97) + bend((age - 1.85) / 1.1));
 const between = (random, lo, hi) => lo + random() * (hi - lo);
 const clampTo = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 
@@ -194,13 +196,12 @@ function sideCurtain(plan, width, height, speed) {
     const center = opposite ? plan.otherGap : gap;
     for (let lane = 0; lane <= SWEEP_LANES - 1; lane += kind === "sweep" ? 1 : .5) {
       if (Math.abs(lane - center) < 2) continue;
-      const odd = (Math.floor(lane) + row) % 2;
+      const odd = row % 2;
       let delay = row * .28;
       if (kind === "scallop") delay += .28 * Math.abs(Math.cos(lane * Math.PI / 8));
-      if (kind === "ribbon") delay += odd * .20;
+      if (kind === "ribbon") delay += .12 * Math.abs(lane - 4) / 4;
       if (kind === "pincer") delay = row * .42;
       if (kind === "dunes") delay += .18 * (1 + Math.cos(lane * .9 + row));
-      if (kind === "weave") delay += odd * .12;
       const crystalLane = (kind === "sweep" && lane % 2) || (kind === "pincer" && lane === (center < 4 ? 8 : 0));
       const type = crystalLane ? "crystal" : odd ? "spark" : "orb";
       const shot = { type, x: left ? -20 : width + 20, y: (lane + .5) * height / SWEEP_LANES,
@@ -221,7 +222,7 @@ function rainCurtain(plan, width, height, speed) {
     for (let lane = 0; lane <= RAIN_LANES - 1; lane += .5) {
       if (Math.abs(lane - gap) < 2) continue;
       let delay = row * .36;
-      if (kind === "beads") delay = row * .20 + (Math.floor(lane) % 2) * .38;
+      if (kind === "beads") delay = row * .36 + (Number.isInteger(lane) ? 0 : .18);
       if (kind === "chevron") delay += Math.abs(lane - 5.5) * .085;
       if (kind === "cascade") delay += (row % 2 ? 11 - lane : lane) * .052;
       if (kind === "diagonal") delay = row * .46;
@@ -240,7 +241,7 @@ function pointBloom(plan, speed) {
       const ray = i - (spokes - 1) / 2;
       let offset = Math.sign(ray) * (.30 + (Math.abs(ray) - .5) * .19);
       if (kind === "fountain") offset *= 1 + .23 * row;
-      const scale = kind === "crown" ? (i % 2 ? .99 : .71) : .84;
+      const scale = kind === "crown" ? (Math.floor(Math.abs(ray)) % 2 ? .99 : .71) : .84;
       bullets.push({ type: row % 2 ? "spark" : "orb", x, y, angle: angle + offset,
         speed: speed * scale, delay: row * .30 });
     }
@@ -257,17 +258,39 @@ function driftingBlooms(plan, height, speed) {
     const centerX = openingX + sign * (halfGap + radius + 16);
     for (const [layer, count] of Object.entries(BLOOMS[kind])) {
       const inner = layer === "inner";
+      const orbit = { x: centerX, y: centerY, turn: sign * (inner ? -.56 : kind === "lotus" ? .48 : .32) };
       for (let i = 0; i < count; i++) {
-        const theta = i * TAU / count;
+        const phase = i * TAU / count;
+        const theta = sign < 0 ? Math.PI - phase : phase;
         let r = radius;
         if (kind === "lotus") r *= .69 + .31 * Math.cos(theta * 4);
-        if (inner) r = radius * (kind === "ring" ? .60 : .20);
+        if (inner) r = radius * (kind === "ring" ? .60 : .32);
         bullets.push({ type: inner ? "spark" : "orb", x: centerX + r * Math.cos(theta),
-          y: centerY + r * Math.sin(theta), angle, speed: speed * .88, delay: sign < 0 ? 0 : .22 });
+          y: centerY + r * Math.sin(theta), angle, speed: speed * .88, delay: 0, orbit });
       }
     }
   }
   return bullets;
+}
+
+/** 拍の合間に模様の両岸をなぞる結晶。主模様が決めた切れ目・傾き・発射元を使う。 */
+export function crystalPair(plan, width, height, speed) {
+  return [-1, 1].map(sign => {
+    if (plan.side === "point") {
+      return { x: plan.x, y: plan.y, angle: plan.angle + sign * .68, speed };
+    }
+    if (typeof plan.side === "number" || plan.side === "both") {
+      const left = plan.side === "both" ? plan.leftFirst : plan.side === 0;
+      return { x: left ? -20 : width + 20, y: (plan.gap + .5 + sign * 2) * height / SWEEP_LANES,
+        angle: left ? 0 : Math.PI, speed };
+    }
+    const up = plan.side === "bottom" || (plan.side === "vertical" && sign > 0);
+    const slope = plan.slope || 0, y = up ? height + 20 : -20;
+    const opening = plan.openingX ?? (plan.gap + .5) * width / RAIN_LANES;
+    const clearance = plan.halfGap != null ? plan.halfGap + 18 : 2 * width / RAIN_LANES;
+    const x = opening + sign * clearance + slope * (y - height / 2);
+    return { x, y, angle: up ? Math.atan2(-1, -slope) : Math.atan2(1, slope), speed };
+  });
 }
 
 /** 予告も発射も同じ弾列を使う。時間差のある波は必ず発射順に返す。 */

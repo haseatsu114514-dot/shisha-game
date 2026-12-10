@@ -7,7 +7,7 @@ export function heartHitRadius(gutsTier, focus = 1) {
 /** 波頭の空洞では被弾・グレイズ・斬撃・リフレッシュを起こさない。矩形弾は従来通り一回で判定する。 */
 export function bulletBodyTouches(b, touches) {
   if (!touches(b)) return false;
-  return !b.cells || b.cells.some(c => touches({ x: b.x + c.x, y: b.y + c.y, w: c.w, h: c.h }));
+  return !b.cells || b.cells.some(c => c.h > 0 && touches({ x: b.x + c.x, y: b.y + c.y, w: c.w, h: c.h }));
 }
 
 function touchesRect(b, x, y, radius) {

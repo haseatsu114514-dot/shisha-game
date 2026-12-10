@@ -1,4 +1,6 @@
 // 光線と波頭。予告・描画・接触が同じ盤面座標と形を使う。
+import { buildTideWing } from "./steam-tides.js";
+
 const LASERS = ["twinBeam", "relayBeam", "combBeam", "splitBeam", "latticeBeam"];
 const TIDES = ["tide", "springTide", "breakers", "undertow", "stormTide"];
 const CROSSBARS = ["gateBeam", "stairBeam", "harpBeam", "mirrorBeam", "irisBeam"];
@@ -12,7 +14,8 @@ export function planLineWave(kind, width, hx, random) {
   if (laser < 0 && tide < 0) return null;
   const chapter = 1 + Math.max(laser, tide);
   const halfGap = 66 - chapter * 4;
-  const openingX = Math.max(halfGap + 24, Math.min(width - halfGap - 24, hx + (random() * 2 - 1) * (halfGap + 38)));
+  const margin = halfGap + (laser >= 0 ? 24 : width * .20);
+  const openingX = Math.max(margin, Math.min(width - margin, hx + (random() * 2 - 1) * (halfGap + 38)));
   const alternate = random() < .5;
   const fromBottom = chapter === 2 || (chapter >= 3 && alternate);
   const opposing = swell >= 0 ? chapter === 4 : chapter >= 4;
@@ -74,28 +77,15 @@ function laserShots(plan, width, height) {
 function tideShots(plan, width, height, speed) {
   const { chapter, openingX, halfGap, alternate } = plan, shots = [];
   const count = plan.swell ? [2,2,2,2,3][chapter - 1] : [1,2,2,2,3][chapter - 1];
-  const amplitude = (11 + 2 * chapter) * (alternate ? .75 : 1), thick = 8;
-  const wavelength = [210, 170, 112, 195, 140][chapter - 1] * (alternate ? 1.45 : 1);
+  const velocity = speed * .78;
   for (let row = 0; row < count; row++) {
     const fromTop = plan.side === "vertical" ? (row % 2 === 0) !== alternate : plan.side === "top";
-    const h = 2 * amplitude + thick;
-    for (const [left, right] of [[0, openingX - halfGap], [openingX + halfGap, width]]) {
-      // 細い短冊がつながった一枚の波頭。同じ短冊を発光する輪郭と当たり判定に使う。
-      const cells = [];
-      for (let x = left; x < right; x += 5) {
-        const phase = (x / wavelength + row * .27 + (alternate ? .25 : 0)) * Math.PI * 2;
-        let wave = chapter === 3 ? 2 * Math.abs(Math.sin(phase / 2)) - 1 : Math.sin(phase);
-        if (plan.swell) {
-          if (chapter === 1) wave = Math.cos(phase) * .63;
-          if (chapter === 2) wave = Math.tanh(2 * Math.sin(phase)) / Math.tanh(2);
-          if (chapter === 3) wave = 2 / Math.PI * Math.asin(Math.sin(phase));
-          if (chapter === 4) wave = Math.sin(phase) * Math.cos(phase / 2);
-          if (chapter === 5) wave = Math.sin(phase) * (1 - .25 * row);
-        }
-        cells.push({ x: x - left, y: amplitude * (1 + wave), w: Math.min(5, right - x), h: thick });
-      }
-      shots.push({ type: "tide", cells, x: (left + right) / 2, y: fromTop ? -h / 2 : height + h / 2,
-        w: right - left, h, angle: fromTop ? Math.PI / 2 : -Math.PI / 2, speed: speed * .78, delay: row * (plan.swell ? .32 : .45) });
+    for (const left of [true, false]) {
+      const w = left ? openingX - halfGap : width - openingX - halfGap;
+      const wing = buildTideWing(plan, w, height, fromTop, left, row, velocity);
+      shots.push({ type: "tide", wing, cells: wing.cells, x: left ? w / 2 : width - w / 2,
+        y: fromTop ? -wing.h / 2 : height + wing.h / 2, w, h: wing.h,
+        angle: fromTop ? Math.PI / 2 : -Math.PI / 2, speed: velocity, delay: row * (plan.swell ? .32 : .45) });
     }
   }
   return shots;

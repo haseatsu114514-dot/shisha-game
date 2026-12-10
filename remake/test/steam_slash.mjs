@@ -1,3 +1,4 @@
+import { installSteamGeometry } from './browser/steam_geometry.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,6 +27,7 @@ try {
   for(const [name,viewport,mobile] of [['desktop',{width:1280,height:720},false],['mobile',{width:844,height:390},true]]) {
     const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile});
     await installLoadingComicReader(page);
+    await page.addInitScript(installSteamGeometry);
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(process.env.BASE_URL||'http://127.0.0.1:8123/remake/');
     await page.waitForSelector('[data-test="title-new"]');
@@ -40,8 +42,8 @@ try {
       window.enemies=()=>{
         const m=new DOMMatrix(document.querySelector('.dodge-heart').style.transform),hx=m.e+14,hy=m.f+14;
         return [...document.querySelectorAll('.dodge-word,.dodge-object')].map(node=>{
-          const t=new DOMMatrix(node.style.transform);
-          return {node,x:t.e,y:t.f,w:node.offsetWidth,h:node.offsetHeight,hx,hy};
+          const rect=steamBulletRect(node);
+          return {node,...rect,hx,hy};
         });
       };
     });

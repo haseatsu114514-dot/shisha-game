@@ -1,3 +1,4 @@
+import { installSteamGeometry } from './steam_geometry.mjs';
 // #356: production bullets, controlled RAF/monotonic clock; no edits to #380's refresh suite.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -36,6 +37,7 @@ try {
   for (const [mobile,afterglow,shark] of [[false,false,false],[true,false,false],[false,true,false],[false,false,true]]) {
     const page = await browser.newPage({viewport:mobile?{width:844,height:390}:{width:1280,height:720},hasTouch:mobile,isMobile:mobile,reducedMotion:mobile?'reduce':'no-preference'});
     await installLoadingComicReader(page);
+    await page.addInitScript(installSteamGeometry);
     const errors=[]; page.on('pageerror',e=>errors.push(e.message));
     await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
     await page.waitForSelector('[data-test="title-new"]');
@@ -61,21 +63,14 @@ try {
       window.advance=()=>{now+=20;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(now));};
       window.start=mode=>{window.cs=session.newSession(mode);cs.steamSeconds=600;session.openBench(cs);window.run=steam.runSteamDodge(cs);};
       window.button=()=>document.querySelector('[data-test="dodge-slash"]');
-      const shapes=new WeakMap();
       window.enemies=()=>{
         const m=new DOMMatrix(document.querySelector('.dodge-heart').style.transform);
         return [...document.querySelectorAll('.dodge-object,.dodge-line')].map(node=>{
-          const t=new DOMMatrix(node.style.transform);
-          if(node.matches('.dodge-line.tide')&&!shapes.has(node)){
-            // Read the rectangles in the painted crest (M x y h width v height h -width Z).
-            const path=node.querySelector('path').getAttribute('d');
-            const cells=Array.from(path.matchAll(/M([^ ]+) ([^h]+)h([^v]+)v([^h]+)h[^Z]+Z/g),
-              ([,x,y,w,h])=>({x:Number(x),y:Number(y),w:Number(w),h:Number(h)}));
-            if(!cells.length)throw Error('Missing rendered wave crest');
-            shapes.set(node,cells);
-          }
-          return {node,x:t.e,y:t.f,w:parseFloat(node.style.width)||node.offsetWidth,h:parseFloat(node.style.height)||node.offsetHeight,
-            hx:m.e+14,hy:m.f+14,crystal:node.classList.contains('crystal'),cells:shapes.get(node)};
+          const rect=steamBulletRect(node);
+          const canvas = node.querySelector('canvas');
+          const nearby = rect.x < m.e+180 && rect.x+rect.w > m.e-180 && rect.y < m.f+180 && rect.y+rect.h > m.f-180;
+          return {node,...rect,
+            hx:m.e+14,hy:m.f+14,crystal:node.classList.contains('crystal'),cells:canvas && (nearby ? steamTideCells(canvas,rect) : [])};
         });
       };
       window.inStroke=(b,reach)=>bulletBodyTouches(b,rect=>geometry.slashTouchesBullet(rect,b.hx,b.hy,-Math.PI/2,reach,captureShark?Math.PI/2:undefined));
@@ -137,10 +132,9 @@ try {
       });
       touching = true;
     };
-    // Look one short movement ahead. Incoming projectiles are aimed at the
-    // heart's previous position, so it can stand still until it needs to dodge.
-    const patrol = async () => {
-      const point = await page.evaluate(() => {
+    // Follow the requested target with the forward blade while keeping the heart out of its path.
+    const patrol = async (hunt = false) => {
+      const point = await page.evaluate(hunt => {
         const before = new Map(enemies().map(b => [b.node, b]));
         advance();
         const bullets = enemies().map(b => {
@@ -167,11 +161,19 @@ try {
           const x = Math.max(24,Math.min(760,hx+dx*105));
           const y = Math.max(24,Math.min(390,hy+dy*105));
           // Favor the middle of the board once the next 360 ms of travel are safe.
-          const score = Math.min(clearance,20) - .035*Math.hypot(x-392,y-207) + (!dx&&!dy ? 3 : 0);
+          let targetDistance = 300;
+          if (hunt) for (const b of bullets) {
+            if (hunt === 'crystal' ? !b.crystal : b.crystal || b.w > 40 || b.h > 40) continue;
+            const bladeX = b.x + b.w/2 + b.dx*14;
+            const bladeY = b.y + b.h/2 + b.dy*14 + 52;
+            if (bladeX >= 16 && bladeX <= 768 && bladeY >= 16 && bladeY <= 398)
+              targetDistance = Math.min(targetDistance, Math.hypot(x-bladeX,y-bladeY));
+          }
+          const score = Math.min(clearance,20) - (hunt ? .13*targetDistance : .035*Math.hypot(x-392,y-207)) + (!dx&&!dy ? 3 : 0);
           if (!best || score>best.score) best={x,y,score};
         }
         return best;
-      });
+      }, hunt);
       await aim(point.x, point.y);
     };
     const tick = async count => page.evaluate(count => { for (let i=0; i<count; i++) advance(); }, count);
@@ -183,7 +185,7 @@ try {
     };
     const seekShot = async kind => {
       for (let i=0; i<1000; i+=5) {
-        await patrol();
+        await patrol(kind);
         const state = await page.evaluate(kind => {
           for (let i=0; i<4; i++) {
             if (!frames.size) return 'ended';
@@ -208,22 +210,13 @@ try {
       const ambient = await page.evaluate(async () => {
         const { buildSteamWorld } = await import('./js/craft/steam-art.js');
         const world = buildSteamWorld(390, 414);
-        const thought = world.root.querySelector('.dodge-thought');
-        const bullets = [];
-        const samples = [0, 2.5, 3.45, 4.5, 7].map(time => {
-          world.draw(time, 195, 207, bullets);
-          return { visible: !thought.hidden, opacity: Number(thought.style.opacity) };
-        });
-        return { samples, words: world.root.querySelectorAll('.dodge-thought').length,
-          scenery: world.root.getAttribute('aria-hidden'), bullets: bullets.length,
-          forecast: !!world.root.querySelector('.dodge-forecast') };
+        for (const time of [0, 2.5, 3.45, 7, 14, 19.9]) {
+          world.draw(time, 195, 207, []);
+          if (world.root.textContent.trim() || world.root.querySelector('.dodge-thought,.dodge-forecast')) return false;
+        }
+        return world.root.getAttribute('aria-hidden') === 'true';
       });
-      assert.deepEqual(ambient.samples.map(s => s.visible), [false, true, true, false, false]);
-      assert(ambient.samples[2].opacity > .15 && ambient.samples[2].opacity <= .22);
-      assert.equal(ambient.words, 1);
-      assert.equal(ambient.scenery, 'true');
-      assert.equal(ambient.bullets, 0);
-      assert.equal(ambient.forecast, false);
+      assert(ambient, 'The background remains free of anxiety words and forecast lines throughout play');
     }
     // Visual fixture only: preserve a crystal's own rotation and cut in world stroke direction.
     const rotated=await page.evaluate(async()=>{
@@ -292,15 +285,18 @@ try {
     assert.equal(await page.locator('[data-test="dodge-slash"]').getAttribute('data-cut-words'),refresh.before);
     assert(await page.locator('[data-test="dodge-slash"]').isEnabled());
     assert(Number(await page.locator('[data-test="dodge-refresh"]').getAttribute('data-cooldown'))>6);
-    // Hold a fixed target and let the next aimed projectile hit the heart.
-    const heart = await page.locator('.dodge-heart').evaluate(n => new DOMMatrix(n.style.transform).e + 14);
-    await aim(heart, 207);
+    const trace = page.locator('[data-test="mental-trace"]');
+    const hitsBefore = Number(await trace.getAttribute('data-hits'));
+    const comboBefore = await page.locator('[data-test="dodge-slash"]').getAttribute('data-cut-words');
+    for (let i=0; i<250 && Number(await trace.getAttribute('data-hits')) === hitsBefore; i+=4) {
+      const target = await page.evaluate(() => steamInterceptPoint());
+      if (target) await aim(target.x, target.y);
+      await tick(4);
+    }
     const damage=await page.evaluate(()=>{
-      const before=button().dataset.cutWords,hits=Number(document.querySelector('[data-test="mental-trace"]').dataset.hits);
-      for(let i=0;i<250;i++){advance();if(Number(document.querySelector('[data-test="mental-trace"]').dataset.hits)>hits)break;}
-      return {before,after:button().dataset.cutWords,reach:button().dataset.reach,recharge:button().dataset.recharge,total:button().dataset.totalWordsCut,hitsBefore:hits,hitsAfter:Number(document.querySelector('[data-test="mental-trace"]').dataset.hits)};
+      return {after:button().dataset.cutWords,reach:button().dataset.reach,recharge:button().dataset.recharge,total:button().dataset.totalWordsCut};
     });
-    assert(Number(damage.before)>=6);assert.equal(damage.hitsAfter,damage.hitsBefore+1);assert.equal(damage.after,'0');
+    assert(Number(comboBefore)>=6);assert.equal(Number(await trace.getAttribute('data-hits')),hitsBefore+1);assert.equal(damage.after,'0');
     assert.equal(damage.reach,'80');assert.equal(damage.recharge,'1.8');assert.equal(Number(damage.total),cumulative);
     await page.evaluate(()=>document.fonts.ready);
     await shot(page,`growth-${mobile?'mobile-reduced':'desktop'}`);

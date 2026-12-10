@@ -5,7 +5,7 @@ import { ATTACK_LOCK_REASON, hasAttackTraining } from "./attack-training.js";
 import { el, sleep, clamp, rand, pick } from "../core/util.js";
 import { setText, setAttr, setData, setFlag } from "../core/dom-write.js";
 import { createCraftClock } from "./clock.js";
-import { countdown, shake } from "../core/ui.js";
+import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { tier01, step } from "../core/stats.js";
 import { growthPerks, growthSkill, growthFeature, growthLesson, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
@@ -18,13 +18,15 @@ import { craftConditions, temperatureAfterSteam, steamFocusNote, rollSteamVariat
 import { renewalCraft } from "../core/craft-version.js";
 import { buildSteamTemperature } from "./steam-forecast.js";
 import { steamClimate } from "./steam-climate.js";
-import { buildSteamWorld, tideArt, HEART_ART, BULLET_ART } from "./steam-art.js";
+import { buildSteamWorld, buildTideSurface, HEART_ART, BULLET_ART } from "./steam-art.js";
 import { makingUrl } from "../core/data.js";
 import { buildMentalTrace } from "./mental.js";
 import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildCrystalCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
 import { HEART_SIZE, heartHitRadius, bulletBodyTouches, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
-import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset } from "./steam-patterns.js";
+import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, waveDriftOffset } from "./steam-patterns.js";
+import { updateTideWing } from "./steam-tides.js";
+import { groupWaveShots, advanceFlight } from "./steam-flights.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -172,23 +174,37 @@ export async function runSteamDodge(cs) {
   const shark = hasAttackTraining(state.flags) && growthLesson(state,"M-W7");
   let warmingUp = false;
   let running = false, precise = false, time = 0, nextSpawn = 0.8, nextWave = firstWave;
+  const beat = pace.waveEvery / 8;
+  const subdivision = beat / 4;
+  const pairInterval = subdivision * Math.max(4, Math.round(2 * spawnEvery / subdivision));
+  if (chapterWaves) nextSpawn = Math.ceil(nextSpawn / beat) * beat;
+  let currentPattern = null, phrase = 0;
+  const firstSide = chapterWaves && random() < .5 ? -1 : 1;
   let peakMind = initialMind, clearSeconds = 0;
   let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
   let portraitTimeFill, nextTemperaturePaint = 0;
   const bullets = [], keysDown = new Set();
   const transients = [];
-  const bulletPool = new Map(), fxPool = new Map(), bulletSizes = new Map();
-  let pooledBullets = 0, pooledFx = 0;
+  const flights = new Set();
+  let heartBlink = null;
+  const reduceMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const bulletPool = new Map(), fxPool = new Map(), bulletShapes = new Map();
+  let pooledBullets = 0, pooledFx = 0, tideInk = "#86d6c5";
   // 出現時にレイアウトを読まず、実際のテーマの弾の寸法を開始前にまとめて測る。
   const measureBullets = () => {
     const samples = [...new Set([...OBJECTS, "crystal", ...Object.keys(BULLET_ART)])].map(type =>
       [type, el(`div.dodge-object.${type}`, { "aria-hidden": "true", html: BULLET_ART[type] })]);
     box.append(...samples.map(([, node]) => node));
-    for (const [type, node] of samples) bulletSizes.set(type, { w: node.offsetWidth, h: node.offsetHeight });
+    for (const [type, node] of samples) bulletShapes.set(type, { template: node, w: node.offsetWidth, h: node.offsetHeight });
+    tideInk = globalThis.getComputedStyle?.(box).getPropertyValue("--wave-orb").trim() || tideInk;
     for (const [, node] of samples) node.remove();
   };
-  const recycleBullet = (node, type) => {
+  const recycleBullet = ({ node, type, flight }) => {
     node.remove();
+    if (flight && --flight.count === 0) {
+      flight.node.remove();
+      flights.delete(flight);
+    }
     if (!type || type === "laser" || type === "tide") return;
     const free = bulletPool.get(type) || [];
     if (pooledBullets < 90) { free.push(node); pooledBullets++; }
@@ -278,7 +294,7 @@ export async function runSteamDodge(cs) {
     const cleared = [];
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
-      if (bulletBodyTouches(b, touches)) { cleared.push(b); recycleBullet(b.node, b.type); bullets.splice(i, 1); }
+      if (bulletBodyTouches(b, touches)) { cleared.push(b); recycleBullet(b); bullets.splice(i, 1); }
     }
     return cleared;
   };
@@ -416,26 +432,39 @@ export async function runSteamDodge(cs) {
   ]), { actionSpace: true });
   listen(window, "keyup", (e) => keysDown.delete(direction[e.key]));
 
-  const addBullet = (type, x, y, angle, speed, drift = 0) => {
-    if (bullets.length >= 90) return;
+  const addBullet = (type, x, y, angle, speed, drift = 0, flight = null, born = time) => {
+    const { template, w, h } = bulletShapes.get(type);
     const free = bulletPool.get(type);
     let node;
     if (free?.length) {
       node = free.pop(); pooledBullets--;
       if (!free.length) bulletPool.delete(type);
-    } else node = el(`div.dodge-object.${type}`, { "aria-hidden": "true", html: BULLET_ART[type] });
-    box.append(node);
-    const { w, h } = bulletSizes.get(type);
-    x -= w / 2; y -= h / 2;
-    node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    bullets.push({ node, type, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, drift, age: 0, w, h });
+    } else node = template.cloneNode(true);
+    const b = { node, type, x: x - w / 2, y: y - h / 2, w, h, vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed, speed, drift, age: 0, born, flight };
+    if (flight) {
+      if (!flight.count) {
+        flight.node = el("div.dodge-formation", { "aria-hidden": "true" });
+        flight.age = 0; flight.born = born;
+        flights.add(flight);
+      }
+      b.localX = x - flight.originX; b.localY = y - flight.originY;
+      node.style.transform = `translate(${b.localX - w / 2}px, ${b.localY - h / 2}px)`;
+      flight.node.append(node);
+      flight.count++;
+    } else {
+      node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+      box.append(node);
+    }
+    bullets.push(b);
   };
   const spawn = () => {
-    if (table.rank && warning && !warning.opening && time < warning.due) {
-      // 予告中は、結晶を心から離れた左右の縁を縦に通す。
-      const x = hx < W / 2 ? W - 48 : 48;
-      const fromTop = hy >= H / 2;
-      addBullet("crystal", x, fromTop ? -24 : H + 24, fromTop ? Math.PI / 2 : -Math.PI / 2, 150 * pace.speedScale);
+    // 一斉射は図案を丸ごと出し切り、弾が多い間は追加の結晶を休ませる。
+    if (bullets.length + Math.max(2, pace.objects) > 90) return;
+    if (chapterWaves && currentPattern) {
+      for (const p of crystalPair(currentPattern, W, H, 150 * pace.speedScale)) {
+        addBullet("crystal", p.x, p.y, p.angle, p.speed);
+      }
       return;
     }
     const { x, y, angle } = aimedEntry(W, H, hx, hy, table.rank > 0, random);
@@ -448,15 +477,16 @@ export async function runSteamDodge(cs) {
       for (let i = 0; i < count; i++) addBullet(type, x, y, angle + (i - (count - 1) / 2) * 0.24, speed);
     }
   };
-  const addLine = shot => {
+  const addLine = (shot, born) => {
     const { type, w, h, speed, angle } = shot;
     const x = shot.x - w / 2, y = shot.y - h / 2;
+    const surface = shot.wing ? buildTideSurface(shot.wing, tideInk) : null;
     const node = el(`div.dodge-line.${type}`, { "aria-hidden": "true",
       style: { width: `${w}px`, height: `${h}px`, transform: `translate3d(${x}px,${y}px,0)`,
-        "--beam-angle": w > h ? "0deg" : "90deg" },
-      html: type === "tide" ? tideArt(shot) : "" });
+        "--beam-angle": w > h ? "0deg" : "90deg" } });
+    if (surface) node.append(surface.node);
     box.append(node);
-    bullets.push({ type, node, x, y, w, h, speed, cells: shot.cells, until: shot.hold ? time + shot.hold : undefined,
+    bullets.push({ type, node, x, y, w, h, speed, born, age: 0, cells: shot.cells, wing: shot.wing, surface, until: shot.hold ? born + shot.hold : undefined,
       vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
   };
   let lastShotSound = -Infinity;
@@ -469,8 +499,9 @@ export async function runSteamDodge(cs) {
     const previousCount = bullets.length;
     let shot = plan.shots[plan.launched];
     while (shot && time >= plan.due + (shot.delay ?? 0)) {
-      if (plan.line) addLine(shot);
-      else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.drift);
+      const born = plan.due + (shot.delay || 0);
+      if (plan.line) addLine(shot, born);
+      else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.drift, shot.flight, born);
       shot = plan.shots[++plan.launched];
     }
     if (bullets.length > previousCount) shotSound(plan.line || "volley");
@@ -590,18 +621,24 @@ export async function runSteamDodge(cs) {
         if (time >= nextWave && time < dur - 2) {
           const opening = nextWave === 0 && dur >= 2 * pace.waveEvery;
           const kind = opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
-          const plan = planWave(kind, { width: W, height: H, hx, hy, random });
+          // 切れ目を一節ずつ左右へ渡す。最初の向きだけは回ごとに反転する。
+          const lead = chapterWaves && !opening ? firstSide * (phrase++ % 2 ? -1 : 1) : 0;
+          const cueX = clamp(hx + lead * Math.min(W * .14, 84), 16, W - 16);
+          const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random });
           const { warn, speed } = waveTiming(table, pace, kind);
-          warning = { ...plan, shots: waveBullets(plan, { width: W, height: H, speed }), launched: 0, due: time + warn };
+          currentPattern = plan;
+          const shots = waveBullets(plan, { width: W, height: H, speed });
+          warning = { ...plan, shots: chapterWaves ? groupWaveShots(shots) : shots, launched: 0, due: nextWave + warn };
           box.dataset.wave = warning.kind;
           if (warning.line === "laser") SE.steamFire("charge");
-          nextWave = (opening ? 0 : time) + pace.waveEvery;
+          nextWave += pace.waveEvery;
         }
         if (time >= nextSpawn && time < (chapterWaves ? dur : dur - 0.8)) {
           const previousCount = bullets.length;
           spawn();
           if (bullets.length > previousCount && !warning) shotSound("shot");
-          nextSpawn = time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
+          nextSpawn = chapterWaves ? nextSpawn + pairInterval
+            : time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
         }
         if (warning && time >= warning.due) launchWave(warning);
         inv = Math.max(0, inv - dt); if (heart.classList.contains?.("shield") !== inv > 0) heart.classList.toggle("shield", inv > 0);
@@ -611,23 +648,40 @@ export async function runSteamDodge(cs) {
         if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
         setData(box, "bulletSpeed", afterglow ? SKILL_TUNING.afterglowSpeed : 1);
         const bulletDt = dt * (afterglow ? SKILL_TUNING.afterglowSpeed : 1);
+        for (const flight of flights) {
+          const elapsed = Math.min(dt, Math.max(0, time - flight.born));
+          advanceFlight(flight, afterglow ? elapsed * SKILL_TUNING.afterglowSpeed : elapsed);
+          const shift = `translate3d(${flight.x}px,${flight.y}px,0)`;
+          flight.node.style.transform = flight.turn ? `${shift} rotate(${flight.angle}rad)` : shift;
+          if (!flight.mounted) { box.append(flight.node); flight.mounted = true; }
+        }
         let grazedBullet, grazesThisFrame = 0;
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           if (b.until !== undefined && time >= b.until) {
-            recycleBullet(b.node, b.type); bullets.splice(i, 1); continue;
+            recycleBullet(b); bullets.splice(i, 1); continue;
           }
-          let dx = b.vx * bulletDt, dy = b.vy * bulletDt;
-          if (b.drift && bulletDt > 0) {
-            const drift = waveDriftOffset(b.drift, b.age + bulletDt) - waveDriftOffset(b.drift, b.age);
-            b.age += bulletDt;
-            dx -= b.vy / b.speed * drift;
-            dy += b.vx / b.speed * drift;
-            b.trailX = dx;
-            b.trailY = dy;
+          if (b.flight) {
+            const f = b.flight;
+            b.x = f.x + b.localX * f.cos - b.localY * f.sin - b.w / 2;
+            b.y = f.y + b.localX * f.sin + b.localY * f.cos - b.h / 2;
+          } else {
+            const step = b.born != null && time - b.born < dt ? Math.max(0, time - b.born) * (afterglow ? SKILL_TUNING.afterglowSpeed : 1) : bulletDt;
+            let dx = b.vx * step, dy = b.vy * step;
+            if (b.drift && step > 0) {
+              const drift = waveDriftOffset(b.drift, b.age + step) - waveDriftOffset(b.drift, b.age);
+              b.age += step;
+              dx -= b.vy / b.speed * drift;
+              dy += b.vx / b.speed * drift;
+              b.trailX = dx; b.trailY = dy;
+            }
+            if (b.wing) {
+              b.age += step;
+              if (updateTideWing(b.wing, b.age)) b.surface.paint();
+            }
+            b.x += dx; b.y += dy;
+            if (dx || dy) b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
           }
-          b.x += dx; b.y += dy;
-          if (dx || dy) b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
           if (!inv && heartTouchesBullet(b, hx, hy, hitR)) {
             hits++; inv = STEAM_TUNING.invulnerable;
             // 経過時間の加算と被弾を分け、直前に見えていた位置から同じフレームで減点する。
@@ -640,11 +694,11 @@ export async function runSteamDodge(cs) {
             slashLabel();
             setPlayerMental(cs, cs.dragonCalm ? mental.update(time, hits) : mental.hit(time, hits)); // 龍の煙(M-S7)は蒸らし中の動揺を抑える
             reactAudience(cs, "miss");
-            heart.getAnimations?.().forEach(animation => animation.cancel());
-            if (!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
-              heart.animate?.([{ opacity: 1 }, { opacity: .1 }, { opacity: 1 }], { duration: 900, easing: "steps(6)" });
-            SE.steamHit(); shake(box, 180);
-            recycleBullet(b.node, b.type); bullets.splice(i, 1); continue;
+            heartBlink?.cancel();
+            if (!reduceMotion)
+              heartBlink = heart.animate?.([{ opacity: 1 }, { opacity: .1 }, { opacity: 1 }], { duration: 900, easing: "steps(6)" });
+            SE.steamHit();
+            recycleBullet(b); bullets.splice(i, 1); continue;
           }
           if (completeBulletGraze(b, hx, hy, hitR, inv > 0)) {
             grazedBullet = b;
@@ -652,7 +706,7 @@ export async function runSteamDodge(cs) {
           }
           if ((b.x + b.w < -60 && b.vx <= 0) || (b.x > W + 60 && b.vx >= 0)
             || (b.y + b.h < -60 && b.vy <= 0) || (b.y > H + 60 && b.vy >= 0)) {
-            recycleBullet(b.node, b.type); bullets.splice(i, 1);
+            recycleBullet(b); bullets.splice(i, 1);
           }
         }
         const earnedGraze = !inv && grazesThisFrame > 0;
