@@ -479,6 +479,8 @@
 /* 札の大きな字は「軽くする・普通・重くする」、穴の数は小さく添える。小さくても細字・12px未満にしない（2026-12-09 オーナー「細字はNG」） */
 .bench .ht-option .ht-option-holes { display: block; font-size: max(12px, 0.8em); font-weight: 700; line-height: 1.2; opacity: 0.86; white-space: nowrap; }
 .ht-counts { color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ht-fit[data-fit="good"] { color: #9ee5ba; }
+.ht-fit[data-fit="poor"] { color: #ffb19f; }
 .ht-description { display: flex; flex-wrap: wrap; gap: 0 .8em; }
 .ht-description, .ht-note, .ht-help { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-dim); }
 .ht-help summary { cursor: pointer; color: var(--text); }
