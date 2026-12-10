@@ -480,9 +480,9 @@ export async function openConfig(opts = {}) {
   const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
   const speed = segRow("文字の速さ", "cfg-text-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.textSpeed), (v) => setConfig("textSpeed", Number(v)));
-  const autoSpeed = segRow("AUTO（自動で送る）の速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
+  const autoSpeed = segRow("自動送りの速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.autoSpeed), (v) => setConfig("autoSpeed", Number(v)));
-  const skipMode = segRow("SKIPで飛ばす文", "cfg-skip-mode", [["seen", "読んだ文だけ"], ["all", "すべて"]],
+  const skipMode = segRow("スキップする文章", "cfg-skip-mode", [["seen", "読んだ文だけ"], ["all", "すべて"]],
     config.skipSeenOnly ? "seen" : "all", (v) => setConfig("skipSeenOnly", v === "seen"));
   const reduceShake = el("input", {
     type: "checkbox", dataset: { test: "cfg-reduce-shake" },

@@ -507,7 +507,10 @@ export function createSheetMirror(shell) {
         // タイトルへ戻る（.dm-leave・#4871）はタブから離して、本文の末尾に置く
         head: [], foot: [],
         // チェキの拡大中は、その絵（タップで閉じる）だけ
-        body: sheet.viewer ? src(sheet.viewer, true) : [...(root.dataset.tab === "status" ? src(node(".dm-summary"), true) : []), ...src(panel), ...src(node(".dm-leave"), true)],
+        body: sheet.viewer ? src(sheet.viewer, true) : [
+          ...(root.dataset.tab === "agenda" ? src(node(".dm-summary"), true) : []),
+          ...src(panel), ...(panel?.querySelector(".dm-recipe") ? [] : src(node(".dm-leave"), true)),
+        ],
         identity: sheet.viewer || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,
         keys: [
           // アワードの札（.dm-awards）はタブではなく一覧を開くボタン: 押した状態を持たず、受け取れるご褒美の数を赤丸で出す
@@ -610,7 +613,12 @@ export function createSheetMirror(shell) {
     if (due && (!pressing || performance.now() - pressAt > 1200)) {
       drawn = version;
       render(parts, { fresh, stick: !!parts.stick });
-      if (fresh && kind === "menu") body.scrollTop = Number(sheet.root.querySelector(".dm-panel")?.dataset.portraitScroll) || 0;
+      if (fresh && kind === "menu") {
+        const panel = sheet.root.querySelector(".dm-panel");
+        body.scrollTop = Number(panel?.dataset.portraitScroll) || 0;
+        const recipeControl = panel?.querySelector(':is([data-recipe], [data-test="recipe-back"]):focus');
+        if (recipeControl) body.querySelector(`[data-test="sheet-${CSS.escape(recipeControl.dataset.test)}"]`)?.focus({ preventScroll: true });
+      }
       live = sheet.root;
       identity = parts.identity;
     }

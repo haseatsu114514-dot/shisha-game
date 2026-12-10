@@ -219,6 +219,8 @@
   padding: 8px 12px; background: var(--dm-card); border: 1px solid var(--dm-line); border-radius: 5px;
 }
 .dmenu .dm-board-choices .dm-board-art { width: 76px; height: 52px; }
+.dmenu .dm-board-focus { font-size: max(13px, var(--dm-min)); color: var(--dm-muted); }
+.dmenu .dm-fire-help, .vt-sheet-pane .s-dm-fire-help { margin: 6px 0; color: var(--dm-muted, #645b68); }
 .dmenu .dm-board-choices .dm-board-bar { width: 80%; }
 
 .dmenu .dm-board-bar { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -237,6 +239,11 @@
 }
 .dmenu .dm-person:hover { background: var(--dm-hover); }
 .dmenu .dm-person[aria-expanded="true"] { background: var(--dm-lav-soft); }
+.dmenu .dm-person::after, .vt-sheet-pane .s-dm-person::after {
+  content: ""; flex: none; width: .45em; height: .45em; border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .7;
+}
+.dmenu .dm-person[aria-expanded="true"]::after, .vt-sheet-pane .s-dm-person[aria-expanded="true"]::after { transform: rotate(225deg); }
 .dmenu .dm-face { flex: none; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; object-fit: cover; image-rendering: pixelated; background: #211c2b; border: 2px solid #e2d9c7; }
 .dmenu .dm-face.ph { display: grid; place-items: center; font-size: max(18px, var(--dm-min)); font-weight: 900; color: #fff; background: var(--dm-lav); }
 .dmenu .dm-name { flex: none; width: 132px; overflow-wrap: anywhere; }
@@ -313,23 +320,23 @@
 /* 縦持ち: 能力名と段位を1行目、丸を2行目、効き目の下に「次の段まで」を文字とゲージの1行で。1行 約130px → 約110px */
 
 .dmenu .dm-side { border-right: 1px solid var(--dm-line); overflow-y: auto; }
-.dmenu .dm-side .dm-tab { height: auto; min-height: var(--dm-tap); padding-block: 8px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+.dmenu .dm-side .dm-tab { height: auto; min-height: max(48px, var(--dm-tap)); padding-block: 8px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
 .dmenu .dm-side .dm-awards { border-top: 1px solid var(--dm-line); }
-.dmenu .dm-quick { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; align-items: start; gap: 12px; margin-bottom: 12px; }
-.dmenu .dm-quick .dm-shortcut {
-  position: relative; width: 100%; min-height: 82px; display: flex; align-items: center; justify-content: center; gap: 12px;
-  background: var(--dm-card); color: var(--dm-lav-ink); border: 1px solid var(--dm-line); cursor: pointer;
-}
-.dmenu .dm-grid-2:has(> :only-child) { grid-template-columns: 1fr; }
-.dmenu .dm-fire-count { position: absolute; top: 5px; right: 8px; font-size: max(13px, var(--dm-min)); color: var(--dm-muted); }
-.dmenu .dm-shortcut-art { flex: none; width: 84px; height: 58px; object-fit: contain; }
-.dmenu .dm-shortcut::-webkit-details-marker { display: none; }
+.dmenu .dm-tab .dm-icon img { display: block; width: 1.25em; height: 1.25em; object-fit: contain; }
 .dmenu .dm-reading-key { margin-block: 10px; color: var(--dm-muted); }
 .dmenu .dm-reading-key summary { display: list-item; width: fit-content; cursor: pointer; }
 .dmenu .dm-reading-key p { margin: .5em 0; }
-.dmenu .dm-agenda .dm-empty, .dmenu .dm-appointments { padding: 8px 16px; margin: 0; }
-.dmenu .dm-appointments { list-style: none; }
-.dmenu .dm-appointments li { padding-block: 4px; border-bottom: 1px solid var(--dm-line); }
+.dmenu .dm-agenda-heading, .vt-sheet-pane .s-dm-agenda-heading {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700;
+}
+.dmenu .dm-agenda-art, .vt-sheet-pane .s-dm-agenda-art { width: 46px; height: 38px; object-fit: contain; }
+.dmenu .dm-agenda .dm-empty, .dmenu .dm-appointments { margin: 0; padding: 0; list-style: none; }
+.dmenu .dm-appointment, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-appointment {
+  display: grid; grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr); align-items: baseline;
+  gap: .8em; border-top: 1px solid var(--dm-line, #d4cbd6); padding-block: .7em;
+}
+.dmenu .dm-when, .vt-sheet-pane .s-dm-when { white-space: nowrap; font-weight: 600; color: var(--dm-muted, #645b68); }
+.dmenu .dm-appointment strong, .vt-sheet-pane .s-dm-appointment > :last-child { overflow-wrap: anywhere; }
 
 .dmenu .dm-item-group > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
 .dmenu .dm-item-group > .dm-card { margin-top: 8px; }
@@ -376,6 +383,12 @@
 .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot .rs-crop { height: 38px; }
 .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-type .rs-crop { height: 26px; }
 .dmenu .dm-icon { filter: grayscale(1); }
+
+@media (max-width: 640px) and (orientation: landscape) {
+  .dmenu .dm-sheet { grid-template-columns: 282px minmax(0, 1fr); }
+  .dmenu .dm-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .dmenu .dm-tabs .dm-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 3px; }
+}
 
 /* ===== css/phone-density.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */

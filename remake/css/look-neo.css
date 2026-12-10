@@ -667,7 +667,7 @@
 /* 絵文字の字は箱の外へ送って隠し、インライン SVG を型にしてタブの文字色で塗る（選択中は白になる）。箱の大きさは字の大きさに比例。 */
 :root[data-look="neo"] body:not(:root) .dmenu .dm-tab .dm-icon {
   display: block;
-  align-self: flex-start;
+  align-self: center;
   width: 1.25em;
   height: 1.25em;
   overflow: hidden;
@@ -677,12 +677,16 @@
   -webkit-mask: var(--neo-ico) center / contain no-repeat;
   mask: var(--neo-ico) center / contain no-repeat;
 }
+:root[data-look="neo"] body:not(:root) .dmenu .dm-tab[data-tab="agenda"] .dm-icon {
+  --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='16' rx='2'/%3E%3Cpath d='M7.5 3v4M16.5 3v4M4 10h16'/%3E%3C/svg%3E");
+}
 :root[data-look="neo"] body:not(:root) .dmenu .dm-tab[data-tab="status"] .dm-icon {
-  --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.7'/%3E%3Cpath d='M4.6 20.2c.6-4 3.5-6.3 7.4-6.3s6.8 2.3 7.4 6.3'/%3E%3C/svg%3E");
+  --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14V9M5 15v-4h14v4'/%3E%3Ccircle cx='12' cy='5.5' r='2.5'/%3E%3Cpath d='M2.5 15h5v5h-5zM9.5 15h5v5h-5zM16.5 15h5v5h-5z'/%3E%3C/svg%3E");
 }
 :root[data-look="neo"] body:not(:root) .dmenu .dm-tab[data-tab="people"] .dm-icon {
-  --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.2 4.2h11.6a2.4 2.4 0 0 1 2.4 2.4v7.6a2.4 2.4 0 0 1-2.4 2.4h-6.4l-4.4 3.6v-3.6h-.8a2.4 2.4 0 0 1-2.4-2.4V6.6a2.4 2.4 0 0 1 2.4-2.4z'/%3E%3Cpath d='M8.2 8.8h7.6M8.2 12.2h4.8'/%3E%3C/svg%3E");
+  --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' d='M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'/%3E%3C/svg%3E");
 }
+:root[data-look="neo"] .dm-tab .dm-icon img { visibility: hidden; }
 :root[data-look="neo"] body:not(:root) .dmenu .dm-tab[data-tab="items"] .dm-icon {
   --neo-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.2c0-2.9 2.3-4.7 6-4.7s6 1.8 6 4.7v7.6a1.7 1.7 0 0 1-1.7 1.7H7.7A1.7 1.7 0 0 1 6 18.8z'/%3E%3Cpath d='M9.4 6.8V5.6a2 2 0 0 1 2-2h1.2a2 2 0 0 1 2 2v1.2'/%3E%3Cpath d='M9.2 13.6h5.6v3.4H9.2z'/%3E%3C/svg%3E");
 }

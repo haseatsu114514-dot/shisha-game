@@ -1055,29 +1055,15 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .rs-body {
   gap: calc(1.2 * var(--u)); padding: calc(1.6 * var(--u));
 }
-.vt-shell[data-sheet="menu"] .s-dm-quick {
-  display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; align-items: start; gap: var(--u);
-}
-.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-quick .rs-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  position: relative; width: 100%; min-height: 84px; padding: 6px; color: var(--r-lilac); font-weight: 700;
-  border-radius: 4px; border-color: #b8a8c2; background: var(--r-paper);
-}
-.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-shortcut-art {
-  width: clamp(64px, 20cqw, 96px); height: clamp(44px, 13cqw, 62px); object-fit: contain; border-radius: 0;
-}
-.vt-shell[data-sheet="menu"] .s-dm-fire-count {
-  position: absolute; inset: 4px 5px auto auto; padding: 0 4px; border-radius: 3px;
-  color: #6a4950; background: #f5e9e3; font-size: max(11px, calc(1.15 * var(--u)));
-}
-.vt-shell[data-sheet="menu"] .s-dm-shortcut-label { line-height: 1.25; font-size: max(14px, calc(1.5 * var(--u))); }
 .vt-shell[data-sheet="menu"] .s-dm-reading-key > .rs-btn { font-size: max(13px, calc(1.3 * var(--u))); color: var(--r-dim); }
-.vt-shell[data-sheet="menu"] .s-dm-agenda { min-width: 0; }
+.vt-shell[data-sheet="menu"] .s-dm-agenda { min-width: 0; gap: 8px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-agenda-heading { display: flex; flex-direction: row; align-items: center; gap: 10px; font: 700 max(16px, calc(1.8 * var(--u))) var(--gothic); }
+.vt-shell[data-sheet="menu"] .s-dm-appointments { gap: 0; font-size: max(14px, calc(1.55 * var(--u))); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host :focus-visible { outline-color: var(--r-lilac); }
 /* ノートを開いている間は上に索引、下にアワードと設定を置く。 */
 .vt-shell[data-sheet="menu"] {
   --index-top: max(56px, calc(5.8 * var(--u) + env(safe-area-inset-top, 0px)));
-  --index-height: max(44px, calc(4.8 * var(--u)));
+  --index-height: max(52px, calc(5.2 * var(--u)));
   --tools-height: calc(var(--index-height) + env(safe-area-inset-bottom, 0px) + 8px);
   background: #faf7ef; color: #39323c;
 }
@@ -1086,18 +1072,18 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-sheet="menu"] .vt-ctrl { height: 100%; pointer-events: none; }
 .vt-shell[data-sheet="menu"] .vt-chips {
   position: absolute; inset: var(--index-top) 0 env(safe-area-inset-bottom, 0px);
-  height: auto; padding: 0 12px 4px; display: grid; grid-template-columns: repeat(6, 1fr);
+  height: auto; padding: 0 10px 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: var(--index-height) 1fr var(--index-height); gap: 0 5px; pointer-events: none;
 }
 .vt-shell[data-sheet="menu"] .vt-chip {
-  grid-row: 1; grid-column: span 2; width: 100%; max-width: none; height: 100%;
-  display: flex; justify-content: center; align-items: center; gap: 5px; pointer-events: auto;
+  grid-row: 1; width: 100%; max-width: none; height: 100%;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; pointer-events: auto;
   color: #55475f; background: transparent; box-shadow: none; border: 0; border-radius: 0;
   font-size: clamp(13px, 1.5cqw, 16px); backdrop-filter: none;
 }
 .vt-shell[data-sheet="menu"] .vt-chip.on { background: #e8e1ec; border-bottom: 3px solid #78618a; }
 .vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-config"]) {
-  grid-row: 3; grid-column: span 3; border-top: 1px solid #cec3d2;
+  grid-row: 3; grid-column: span 2; flex-direction: row; gap: 6px; border-top: 1px solid #cec3d2;
 }
 .vt-shell[data-sheet="menu"] .vt-chip em { right: 10%; top: 2px; }
 .vt-shell[data-sheet="menu"] .vt-a {
@@ -1112,7 +1098,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
   inset: calc(var(--index-top) + var(--index-height)) 0 var(--tools-height);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host { inset-block: 0; }
-.vt-shell[data-sheet="menu"] .s-dm-leave { margin-top: calc(2 * var(--u)); border-top: 1px solid var(--r-line); padding-top: var(--u); }
+.vt-shell[data-sheet="menu"] .s-dm-leave { margin-top: auto; padding-top: calc(2 * var(--u)); }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-leave .rs-btn { min-height: 44px; align-self: flex-start; padding-inline: 10px; color: var(--r-dim); background: transparent; border-color: var(--r-line); box-shadow: none; }
+.vt-shell[data-sheet="menu"] .vt-sheet-pane :is(.s-dm-item-group, .s-dm-chips, .s-dm-equip-types, .s-dm-recipe, .s-dm-reading-key) > .rs-btn { min-height: 44px; }
 .vt-shell[data-sheet="menu"] .s-dm-item-group > .rs-btn { width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; font-weight: 700; color: var(--r-lilac); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group > .rs-btn::after { content: "＋"; margin-inline-start: auto; }
 .vt-shell[data-sheet="menu"] .s-dm-item-group:has(> .s-dm-card) > .rs-btn::after { content: "−"; }
@@ -1144,7 +1132,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
   justify-content: center; align-items: center; border: 1px solid #bcb0c6; border-radius: 50%; background: #ebe6ef; box-shadow: none;
   color: var(--r-lilac); font-size: calc(1.35 * var(--u)); font-weight: 700; line-height: 1;
 }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-help::after { content: ""; position: absolute; inset: calc(-0.9 * var(--u)); }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-help::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+}
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-help[aria-expanded="true"] { color: #fff; background: var(--r-lilac); border-color: var(--r-lilac); }
 /* 見出しは藤色の付箋。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-heading { align-items: center; gap: var(--u); margin-top: calc(0.3 * var(--u)); }
@@ -1190,23 +1180,25 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-board-row .s-dm-count { grid-area: count; font-size: calc(1.35 * var(--u)); color: var(--r-text); }
 .vt-shell[data-sheet="menu"] .s-dm-board-art { grid-area: art; width: 32px; height: 32px; object-fit: contain; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-board-choices {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0; border: 0; background: none;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 6px; padding: 0; border: 0; background: none;
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-board-choices .rs-btn.s-dm-board-row {
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "name" "bar" "count";
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "name" "focus" "bar" "count";
   justify-items: center; align-content: center; gap: 4px; padding: 8px; border: 1px solid var(--r-line);
   border-radius: 5px; background: var(--r-paper);
 }
 .vt-shell[data-sheet="menu"] .s-dm-board-choices .s-dm-board-art { width: 72px; height: clamp(42px, 13cqw, 58px); }
+.vt-shell[data-sheet="menu"] .s-dm-board-focus { grid-area: focus; color: var(--r-dim); font-size: max(12px, calc(1.25 * var(--u))); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group .s-dm-group-art { flex: none; width: 38px; height: 32px; object-fit: contain; }
 /* 人間関係: 丸い顔・名前の下にハートと間柄、右に LIME */
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-people { gap: calc(0.7 * var(--u)); padding: calc(0.8 * var(--u)); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-person {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "face name lime" "face status lime";
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "face name lime more" "face status lime more";
   align-items: center; gap: calc(0.2 * var(--u)) calc(1.1 * var(--u)); min-height: calc(5.8 * var(--u)); padding: calc(0.7 * var(--u)) calc(1.2 * var(--u));
   border: 1px solid var(--r-line); border-radius: calc(1.2 * var(--u)); background: #ffffff08; box-shadow: none;
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-person[aria-expanded="true"] { border-color: #b2a0bd; background: #ebe6ef; }
+.vt-shell[data-sheet="menu"] .s-dm-person::after { grid-area: more; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-person .s-dm-face { grid-area: face; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; background: #e1d9e5; box-shadow: 0 0 0 calc(0.18 * var(--u)) #bcb0c6; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-person .s-dm-name { grid-area: name; align-self: end; font-size: calc(1.6 * var(--u)); color: var(--r-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-person .s-dm-person-status { grid-area: status; align-self: start; flex-wrap: nowrap; gap: calc(0.8 * var(--u)); }

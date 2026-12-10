@@ -1250,8 +1250,9 @@ await suite("look_vertical", async (check) => {
     const book = page.locator(".vt-sheet-host .s-dm-agenda");
     const open = async () => {
       await page.locator(t("vt-chip-menu")).tap();
-      await page.locator(t("sheet-menu-agenda")).tap();
-      await book.locator('[aria-expanded="true"]').waitFor();
+      await book.waitFor();
+      assert.equal(await page.locator(t("vt-chip-tab-agenda")).getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator(t("sheet-menu-level")).count(), 0);
     };
     await open();
     assert.match(await book.innerText(), /決まっている予定はありません/);
@@ -1265,6 +1266,7 @@ await suite("look_vertical", async (check) => {
     });
     await open();
     assert.match(await book.innerText(), /つむぎと閉店後に会う/);
+    assert.match(await book.innerText(), /今日・夜/);
     assert.equal(await book.getByText("LIME・返事待ち").count(), 0);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chapter-planner.png` });
     await page.locator(t("vt-a")).tap();
@@ -1274,6 +1276,49 @@ await suite("look_vertical", async (check) => {
       return [state.day, state.slot, state.pendingInvite.sender];
     }), [8, 0, "tsumugi"]);
   }, { ...TALL, pageEntry: entry });
+
+  await check("menu-recipe-return", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, recipes: { sumi_basic: { day: 3 } } });
+      document.body.dataset.screen = "daily";
+      void (await import("./js/daily/menu.js")).openMenu();
+    });
+    const chip = id => page.locator(t(`vt-chip-tab-${id}`));
+    const control = id => page.locator(t(`sheet-${id}`));
+    await control("menu-agenda").waitFor();
+    const tabs = await Promise.all(["agenda", "people", "items", "status"].map(id => chip(id).boundingBox()));
+    assert(tabs.every((r, i) => r.width >= 44 && r.height >= 44 && r.y === tabs[0].y &&
+      (i === 0 || r.x >= tabs[i - 1].x + tabs[i - 1].width - 1)));
+    await chip("items").tap();
+    for (const group of ["shisha", "tools", "recipes"]) {
+      const row = control(`menu-group-${group}`);
+      assert.equal(await row.getAttribute("aria-expanded"), "false");
+      const r = await row.boundingBox();
+      assert(r.height >= 44 && r.y + r.height <= (await chip("config").boundingBox()).y);
+    }
+    await control("menu-group-shisha").tap();
+    await control("menu-equipment-types").tap();
+    await control("menu-group-recipes").tap();
+    const recipe = control("recipe-sumi_basic");
+    await recipe.scrollIntoViewIfNeeded();
+    const body = page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body');
+    const scroll = await body.evaluate(n => n.scrollTop);
+    assert(scroll > 0);
+    await recipe.tap();
+    await control("recipe-detail").waitFor();
+    assert.equal(await body.evaluate(n => n.scrollTop), 0);
+    await chip("config").tap();
+    await control("cfg-close").tap();
+    await control("recipe-detail").waitFor();
+    await control("recipe-back").tap();
+    await recipe.waitFor();
+    assert.equal(await control("menu-group-recipes").getAttribute("aria-expanded"), "true");
+    assert(Math.abs((await body.evaluate(n => n.scrollTop)) - scroll) <= 2);
+    await page.locator(t("vt-a")).tap();
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry });
 
   await check("festa-owner-and-event-on-map", async page => {
     await page.evaluate(async () => {

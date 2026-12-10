@@ -846,6 +846,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(await page.locator(t("hud-status")).count(), 0);
       await tap(t("hud-menu"));
       assert.equal(await page.locator(t("menu-board")).count(), 0);
+      await tap(t("menu-tab-status"));
       await tap(t("menu-board-body"));
       assert.equal(await page.locator(t("growth-board")).count(), 0);
       await tap(t("menu-close"));
