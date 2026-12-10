@@ -20,6 +20,8 @@ export const PORTRAIT_STILLS = new Set([
   // 第5章
   "cg_ch5_sumi_pulls_chair", "cg_ch5_doctor_yunomi", "cg_ch5_tsumugi_serves_hajime", "cg_ch5_adam_two_bowls", "cg_ch5_shisha_9000",
   "cg_ch5_regular_hose_lap", "cg_ch5_cocreation_notes", "cg_ch5_party_toast",
+  // つむぎが店先の黒板を描く朝（ch5_tsumugi_full_house。縦だけの絵・portrait_only。2026-12-03 オーナー採用の黒板B、#4656 の原画 asset_sources/main-stills-4647/tsumugi-approved/chalk-b.png、#4647）。
+  "cg_ch5_tsumugi_chalkboard",
   // 告白・結末
   "cg_minto_confession", "cg_tsumugi_confession", "cg_ageha_confession", "cg_mashiro_confession", "cg_rio_confession",
   "cg_hiyori_confession", "cg_samechan_confession", "cg_ending_tonari_night",
