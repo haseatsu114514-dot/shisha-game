@@ -250,7 +250,7 @@ html:root[data-ui-theme="paper"] .gb-hidane i { filter: drop-shadow(0 0 1px #382
 html:root[data-ui-theme="paper"] .gb-wallet { background: var(--paper); border: 1px solid var(--paper-line); }
 html:root[data-ui-theme="paper"] .gb-hidane.zero { opacity: .55; }
 /* 盤の部品の絵（GB04・SBD123。盤の絵が読めた時だけ）: 選んでいない札は紙の見出し札、選んでいる札は黒いガラス、丸いボタンは紙の丸、見出しの下に飾り罫。
-   上の border の指定が絵（border-image）を消すので、ここに書く。新版（look-neo-board.css）は夜紫の部品を使う。 */
+   上の border の指定が絵（border-image）を消すので、ここに書く。 */
 html:root[data-ui-theme="paper"] .gboard.has-art .gb-tab { border-color: transparent; background: none; border-image: url(../img/ui/growth_board/tab_off.webp) 26 40 6 fill / 13px 20px 3px stretch; }
 html:root[data-ui-theme="paper"] .gboard.has-art .gb-tab.on { border-color: transparent; background: none; border-image: url(../img/ui/growth_board/tab_on.webp) 30 40 0 fill / 15px 20px 0 stretch;
   box-shadow: 0 -4px 12px -4px var(--c); }

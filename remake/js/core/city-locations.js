@@ -8,7 +8,7 @@ export const CH2_CITY_EN = "YUZUGAYA";
 export const CH2_SENTO_NAME = "湯処 柚の庭";
 
 /**
- * 今いる街。HUD の街の札（daily/hud.js）と、左右の余白の縦書きの帯（core/side-area.js）が同じものを出す。
+ * 今いる街。HUD の街の札（daily/hud.js）が出す。
  * 第2章・第5章と出発前の準備期間は flags._ch2_region。第5章は東京にも泊まれる（#2033）。第3章の東京・第4章のドバイも同じ印（VOL03）。
  */
 export function currentCity(value) {

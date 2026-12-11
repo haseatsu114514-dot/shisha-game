@@ -463,12 +463,8 @@ body[data-screen="tonari-floor"] #hud { visibility: hidden; }
 }
 .tf-preset-box { position: relative; display: grid; min-height: 0; }
 .tf-actions { display: grid; }
-/* 親指ボタンの出る端末では、二つのボタンは画面外の右へ移る（下の「画面外の右」）。列はミックスの一覧だけになる */
-.tonari-floor[data-gutter="true"] .tf-presets { grid-template-rows: minmax(0, 1fr); }
 .tf-presets:has(.tf-shuffle-notice:not([hidden])) { grid-template-rows: auto minmax(0, 1fr) auto; }
-.tonari-floor[data-gutter="true"] .tf-presets:has(.tf-shuffle-notice:not([hidden])) { grid-template-rows: auto minmax(0, 1fr); }
 .tf-shuffle-notice { margin: 0; padding: 6px 8px; border-radius: 8px; background: #fff1c4; color: #39251b; font-size: var(--tf-text); font-weight: 700; line-height: 1.35; }
-.tonari-floor[data-gutter="true"] .tf-actions { display: none; }
 .tf-preset-list { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 5px; min-height: 0; }
 .tf-preset {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: 2px 4px; min-height: var(--tf-tap); padding: 2px 4px 2px 4px;
@@ -1058,63 +1054,6 @@ body[data-screen="tonari-floor"] #hud { visibility: hidden; }
   .tf-confetti { display: none; }
 }
 
-/* ---- 画面外の右（親指ボタンの所。会話の SKIP・次へ の位置）に置いた、シャッフルとフィーバー（TFL54） ----
-   2026-11-20 オーナー「フィーバーとかシャッフルボタンは画面外の右側の、普段はオートとかスキップとかあるような画面外UIにボタンとして置いて」。
-   置き場所は js/core/side-area.js の sideSlot（親指ボタンの出る端末＝横に余白のあるスマホだけ）。層はステージと同じ倍率で縮むので、寸法はステージ上の px。
-   字は実寸 9.5px を下回らない（side-area.css の LIME と同じ）。上がフィーバー、親指にいちばん近い下の端がシャッフル */
-.side-slot[data-slot="floor"] { grid-template-rows: auto auto; justify-items: start; }
-.side-slot[data-slot="floor"]:not([data-mode="live"]) { visibility: hidden; }
-.side-slot :is(.tf-shuffle, .tf-bonus) {
-  box-sizing: border-box; width: 96px; margin: 0; pointer-events: auto; cursor: pointer; touch-action: manipulation;
-  font-family: var(--font); font-size: max(17px, calc(9.5px / var(--k, 1))); font-weight: 800; line-height: 1; letter-spacing: 0;
-  border-image: none; background: var(--tf-pad-image) center / 100% 100% no-repeat;
-  -webkit-tap-highlight-color: transparent;
-}
-.side-slot :is(.tf-shuffle, .tf-bonus):focus-visible { outline: 3px solid #fff1af; outline-offset: 3px; }
-.side-slot :is(.tf-shuffle, .tf-bonus):active:not(:disabled) { translate: 0 3px; }
-.side-slot .tf-shuffle {
-  --tf-pad-image: url("../img/ui/tonari-floor/pad-shuffle.webp");
-  position: relative; height: 88px; display: grid; grid-template-rows: auto auto; /* 中身は絵の面（下の厚み 約6px より上）のまん中に（TFL57・58） */
-  place-items: center; place-content: center; gap: 4px; padding: 0 4px 6px; color: #2a1a08;
-}
-.side-slot .tf-shuffle:disabled { --tf-pad-image: url("../img/ui/tonari-floor/pad-shuffle-off.webp"); }
-.side-slot .tf-shuffle-main { display: contents; }
-.side-slot .tf-shuffle-main > span { scale: 0.9 1; }
-.side-slot .tf-shuffle-emblem { width: 32px; height: 32px; }
-.side-slot .tf-shuffle-cost { font-size: max(15px, calc(8.5px / var(--k, 1))); }
-.side-slot .tf-shuffle-cost .tf-icon { width: 16px; height: 16px; }
-.side-slot .tf-shuffle[data-wait="true"] { color: #fff1c4; }
-.side-slot .tf-shuffle[data-wait="true"] .tf-shuffle-cost {
-  position: absolute; top: calc(50% + 1px); left: 50%; translate: -50% -50%; width: 56px; height: 56px; /* 輪と秒数は、押し込まれた絵（厚み無し）の面のまん中（TFL59） */
-  display: grid; place-items: center; gap: 0; font-size: max(28px, calc(14px / var(--k, 1)));
-  background: url("../img/ui/tonari-floor/wait-ring.webp") center / contain no-repeat;
-}
-.side-slot .tf-shuffle[data-wait="true"] .tf-shuffle-cost::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: conic-gradient(#ffd98a var(--p, 0%), transparent 0);
-  mask: radial-gradient(circle closest-side, transparent 78%, #000 79% 95%, transparent 96%);
-}
-.side-slot .tf-shuffle[data-wait="true"] .tf-shuffle-cost .tf-icon { display: none; }
-.side-slot .tf-shuffle[data-wait="true"] .tf-shuffle-unit { font-size: 0.62em; }
-.side-slot .tf-bonus {
-  --tf-pad-image: url("../img/ui/tonari-floor/pad-fever.webp");
-  height: 118px; grid-template-areas: "head" "status" "gauge";
-  align-content: start; justify-items: center; padding: 12px 10px 10px; color: #fff1c4;
-}
-.side-slot .tf-bonus-head { flex-direction: column; gap: 4px; }
-.side-slot .tf-bonus-head b { text-align: center; font-size: inherit; color: #c7ad97; scale: 0.9 1; } /* 絵の内側の枠に掛からない幅に */
-.side-slot .tf-bonus-gauge { width: 100%; height: 9px; }
-.side-slot .tf-bonus[data-fever="ready"] { --tf-pad-image: url("../img/ui/tonari-floor/pad-fever-ready.webp"); }
-.side-slot .tf-bonus[data-fever="ready"]:not(:disabled) { filter: drop-shadow(0 0 3px #ffd98a) drop-shadow(0 0 10px #ffb45acc); }
-.side-slot .tf-bonus[data-fever="ready"]:disabled { filter: saturate(0.78) brightness(0.9); animation: none; }
-.side-slot .tf-bonus[data-fever="ready"] .tf-bonus-lamp { background-image: url("../img/ui/tonari-floor/lamp-on.webp"); background-color: #c9742a; }
-.side-slot .tf-bonus[data-fever="on"] { --tf-pad-image: url("../img/ui/tonari-floor/pad-fever-on.webp"); filter: drop-shadow(0 0 3px #d9c2ff) drop-shadow(0 0 12px #b592ffaa); }
-.side-slot .tf-bonus[data-fever="on"] .tf-bonus-lamp { background-image: url("../img/ui/tonari-floor/lamp-fever.webp"); background-color: #8a6ad0; }
-.side-slot .tf-bonus:is([data-fever="ready"], [data-fever="on"]) .tf-bonus-head b { color: #fff1c4; }
-.side-slot .tf-bonus[data-fever="ready"]:disabled .tf-bonus-head b { color: #d8c29e; }
-@media (prefers-reduced-motion: reduce) { .side-slot .tf-bonus[data-fever="ready"]:not(:disabled) { animation: none; } }
-
-
 /* ---- 昼から夜まで通しの店番（本編のバイト・TFL62）: 営業の半ばで日が暮れたら、夜の店内の絵をゆっくり灯す ---- */
 .tf-room img.tf-room-night { opacity: 0; transition: opacity 2.4s ease, filter 1.2s ease; }
 .tonari-floor[data-dusk="true"] .tf-room img.tf-room-night { opacity: 1; }
@@ -1122,11 +1061,10 @@ body[data-screen="tonari-floor"] #hud { visibility: hidden; }
 /* ---- チュートリアル（TFL64）: スミさんの言葉は通常のログの代わりに出し、フィーバーの押し所は空ける。 ---- */
 .tonari-floor[data-tutorial="true"] :is(.tf-ticker, .tf-clock) { visibility: hidden; }
 .tf-coach {
-  position: absolute; left: var(--tf-pad-l); right: calc(var(--tf-pad-r) + var(--tf-side) + 10px); bottom: 10px; z-index: 6;
+  position: absolute; left: var(--tf-pad-l); right: calc(var(--tf-pad-r) + var(--tf-side) + var(--tf-fever-width) + 22px); bottom: 10px; z-index: 6;
   display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 10px;
   background: #0e0913eb; border: 2px solid #e7c27a; border-radius: 14px; box-shadow: 0 4px 14px #000a;
 }
-.tonari-floor[data-gutter="false"] .tf-coach { right: calc(var(--tf-pad-r) + var(--tf-side) + var(--tf-fever-width) + 22px); }
 .tonari-floor:is([data-mode="panel"], [data-mode="pause"]) .tf-coach { visibility: hidden; }
 .tf-coach > img { width: 48px; height: 48px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; box-shadow: 0 0 0 2px #e7c27a; }
 .tf-coach-body { flex: 1 1 auto; min-width: 0; }

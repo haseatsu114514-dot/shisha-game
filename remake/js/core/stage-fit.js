@@ -4,7 +4,7 @@
 // 全てこの部品を使い、ページごとに別の当て方を作らない。
 const PHONE_DENSITY_K = 0.62;
 
-// 当て直しの通知。左右の余白の層（core/side-area.js・YHK）が、余白の幅と倍率を知るのに使う。
+// 当て直しの通知。斧投げ（minigames/axe.js）が倍率を知るのに使う。
 const fitListeners = new Set();
 /** 画面を当て直すたびに fn({ stage, k, region }) を呼ぶ。戻り値は解除の関数。 */
 export function onStageFit(fn) {

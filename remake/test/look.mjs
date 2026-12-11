@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { LOOKS, BASE_LOOK, PLAYER_DEFAULT_LOOK, LOOK_VERSION, LOOK_CHAPTERS, defaultLook, normalizeLook, effectiveLook, migrateLook } from "../js/core/look.js";
 
-assert.deepEqual(LOOKS.map((look) => look.id), ["neo", "classic", "vertical"]);
+assert.deepEqual(LOOKS.map((look) => look.id), ["classic", "vertical"], "新版（neo）は削除した（VSO02）");
 assert.equal(BASE_LOOK, "classic", "何も重ねない素の様式は旧版");
 assert.equal(PLAYER_DEFAULT_LOOK, "vertical", "プレイヤーの既定は縦画面（LK24。2026-11-27 オーナー「縦画面をメインにする」）");
 assert.equal(LOOK_VERSION, 4);
-assert.equal(LOOK_CHAPTERS.neo, null, "新版はすべての章（LK13）");
+assert.deepEqual(Object.keys(LOOK_CHAPTERS), ["vertical"]);
 assert.equal(LOOK_CHAPTERS.vertical, null, "縦画面はすべての章（VPN17。第1章から作り、日常パートを第2章以降へ広げた）");
 
 // 自動操作と、回帰テスト用サーバーが付ける印を別々に切り替える。
@@ -44,6 +44,8 @@ for (const { id } of LOOKS) {
   assert.equal(asAutomation(() => normalizeLook(id)), "vertical");
   assert.equal(asFixture(() => normalizeLook(id)), id);
 }
+// 削除した新版（neo）の値は、回帰テストの舞台でも素の様式へ戻す
+assert.equal(asFixture(() => normalizeLook("neo")), "classic");
 
 for (const chapter of [undefined, 1, 2, 3, 4, 5]) {
   for (const { id } of LOOKS) {

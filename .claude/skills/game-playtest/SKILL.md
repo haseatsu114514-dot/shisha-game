@@ -51,7 +51,7 @@ Use this skill to test browser games the way players experience them: through bo
 - keyboard, pointer, and pause-state handling
 - actual scaled text and touch-target size, rather than only logical stage coordinates
 - the approved game layout in the vertical look (`?look=vertical`) at 390×844, with a shorter portrait viewport when relevant
-- landscape is no longer used: do not capture landscape screenshots or show them to the owner. If a scene has no vertical version yet, report that instead (AGENTS.md「画面は縦画面で見る・見せる」). Existing automated tests that run in landscape stay as they are
+- landscape mode was discarded (VSO02): do not capture landscape screenshots, show them to the owner, or report landscape-only layout problems. If a scene has no vertical version yet, report that instead (AGENTS.md「検証・PR・マージ」). Existing automated tests that drive the 1280×720 source stage stay as compatibility checks
 - actual iPhone/Safari checks only when that device/browser was used; label Chromium emulation accurately
 
 ## Reporting Standard

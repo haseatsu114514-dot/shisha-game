@@ -769,15 +769,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .bench-appearance-button:not([hidden]) ~ .craft-rank,
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top:has(> .bench-appearance-button:not([hidden])) > .craft-rank { margin-left: 0 !important; }
 
-/* ---------------------------------------------------------------- 余白に親指ボタンがある時（PHN19・<html data-side-pad="on">）
-   「?」・手応えは右の余白の上、外観を選ぶは左の余白の下（めったに使わない）、ランクは右の余白の下へ大きく出す
-   （js/core/side-area.js・css/side-area.css）。上の帯には場の名前と工程だけを残す。
-   元のボタンとランクは消さずに見えなくするだけ。外観のボタンは帯の流れから外し、右の端に重ねて置く */
-html[data-density="phone"][data-side-pad="on"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top { padding-right: 16px !important; }
-html[data-density="phone"][data-side-pad="on"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-top > .bench-appearance-button {
-  position: absolute !important; top: calc((var(--ph-rail) - var(--ph-tap)) / 2) !important; right: 16px !important; margin: 0 !important;
-}
-
 /* ================================================================ 舞台（右）・熱の柱・左下の一言 */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-right { top: var(--ph-top) !important; bottom: 12px !important; left: 410px !important; right: 16px !important; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-head { top: 4px !important; right: 12px !important; left: auto !important; width: var(--ph-tap) !important; height: var(--ph-tap) !important; }

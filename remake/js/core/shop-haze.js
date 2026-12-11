@@ -34,8 +34,8 @@ export function hazeLevel(background, screen = "", tint = "", now = timeOfDay())
 
 /**
  * 漂う煙を出してよい端末か。自動操作のブラウザ（navigator.webdriver）は既定で出さない: 既存のブラウザ検査は
- * 背景や画面の見た目・寸法を測っていて、ずっと動く層が増えると結果がぶれるため（余白の core/side-area.js・
- * 見た目の様式の core/look.js と同じ線引き）。漂う煙の検査は localStorage の "suien_shop_haze" を "on" にして明示する
+ * 背景や画面の見た目・寸法を測っていて、ずっと動く層が増えると結果がぶれるため（見た目の様式の core/look.js と
+ * 同じ線引き）。漂う煙の検査は localStorage の "suien_shop_haze" を "on" にして明示する
  * （test/browser/smoke_breath.mjs）。"off" にすると、遊ぶ端末でも止められる。
  */
 function hazeAllowed() {

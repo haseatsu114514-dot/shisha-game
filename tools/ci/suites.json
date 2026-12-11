@@ -91,12 +91,6 @@
       "run": ["node remake/test/stage_fit_3173.mjs"]
     },
     {
-      "id": "side-area-rules",
-      "title": "左右の余白（YHK）: 余白の幅の段・縦書きの帯に出す言葉・画面の当て直しの通知",
-      "kind": "quick",
-      "run": ["node remake/test/side_area.mjs"]
-    },
-    {
       "id": "bg-day-variants",
       "title": "第3章の東京の4店の昼の版（BGU06）: 時間帯が「昼」と明示された時だけ昼の絵を使い、渡さない呼び出し・夜は今までの絵",
       "kind": "quick",
@@ -1673,7 +1667,6 @@
         "remake/js/daily/tonari.js",
         "remake/test/tonari_floor_bot.mjs",
         "remake/test/tonari_floor_guide.mjs",
-        "remake/js/core/side-area.js",
         "remake/test/browser/tonari_floor.mjs"
       ],
       "run": [
@@ -4314,15 +4307,6 @@
       "chrome": "playwright"
     },
     {
-      "id": "neo-light-swap",
-      "title": "新版: 表情が替わる間も立ち絵の光の層が消えない（型は新しい表情の絵をデコードしてから替える・LD08）",
-      "kind": "browser",
-      "weight": 0.5,
-      "timeout": 3,
-      "paths": ["remake/js/looks/neo.js", "remake/css/look-neo.css", "remake/js/vn/engine.js", "remake/test/browser/neo_light_swap.mjs"],
-      "run": ["node remake/test/browser/neo_light_swap.mjs"]
-    },
-    {
       "id": "phone-density",
       "title": "Phone density standard on landscape touch: common parts keep real text >= 11px and taps >= 38px; edge parts stay outside a simulated notch; desktop unchanged (#2851, #3001)",
       "kind": "browser",
@@ -4863,7 +4847,7 @@
     },
     {
       "id": "mobile-dialogue",
-      "title": "In-game paper dialogue frame and nameplate on phone",
+      "title": "In-game paper dialogue frame and nameplate on the 1280x720 source stage (phone landscape cases removed with landscape mode, VSO02)",
       "kind": "browser",
       "weight": 0.6,
       "timeout": 5,
@@ -5015,15 +4999,6 @@
       "paths": ["remake/css/craft-phone.css", "remake/css/craft*.css", "remake/css/phone-density.css", "remake/css/phone-layout.css", "remake/css/wide-craft.css", "remake/css/bundles.json", "remake/js/core/stage-fit.js", "remake/js/craft/**", "remake/test/browser/craft_phone_layout.mjs", "remake/test/browser/craft_phone_audit.mjs"],
       "run": ["node remake/test/browser/craft_phone_layout.mjs"],
       "chrome": "playwright"
-    },
-    {
-      "id": "side-area",
-      "title": "左右の余白（YHK）: 煙と縁・縦書きの帯・親指ボタン（会話の AUTO／SKIP／LOG／次へ、地図の LIME／MENU、シーシャ作りの「?」・外観とランク＝PHN19）。主流のスマホの置き場所、モーダルの下では効かないこと、狭い画面・PC・DS風・設定「ぼかしだけ」・自動操作の既定は今までどおり。試遊ページ7つは煙と縁だけ",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": ["remake/js/core/side-area.js", "remake/css/side-area.css", "remake/css/craft-phone.css", "remake/js/craft/rank-hud.js", "remake/js/appearance/bench.js", "remake/js/core/stage-fit.js", "remake/js/main.js", "remake/js/vn/engine.js", "remake/js/daily/hud.js", "remake/js/core/city-locations.js", "remake/js/scenes/title.js", "remake/css/look-neo.css", "remake/axe-throw.html", "remake/camel-race.html", "remake/desert-ride.html", "remake/ichidai.html", "remake/trpg-preview.html", "remake/trpg-campaign-preview.html", "remake/craft-preview.html", "remake/js/axe-throw-page.js", "remake/js/camel-race-page.js", "remake/js/desert-ride-page.js", "remake/js/ichidai-page.js", "remake/js/trpg/preview.js", "remake/js/trpg/campaign-preview.js", "remake/js/craft/preview.js", "remake/test/browser/side_area.mjs"],
-      "run": ["node remake/test/browser/side_area.mjs"]
     },
     {
       "id": "trial-stage-fit-3076",
@@ -5687,81 +5662,6 @@
       ],
       "run": [
         "node remake/test/browser/portrait_bond_still.mjs"
-      ]
-    },
-    {
-      "id": "look-neo",
-      "title": "新版: 第1〜5章の会話の帯と操作の札・地図とHUD・MENU・場面カード・モーダル・タイトル・ショップ・LIME・レベルアップ・ギャラリーの収まりと、旧版へ戻した時に痕跡が残らないこと",
-      "kind": "browser",
-      "weight": 7,
-      "timeout": 16,
-      "paths": [
-        "remake/css/look-neo.css",
-        "remake/css/look-neo-art.css",
-        "remake/js/looks/**",
-        "remake/js/core/look.js",
-        "remake/css/vn.css",
-        "remake/css/phone-density.css",
-        "remake/css/daily.css",
-        "remake/css/daily-menu.css",
-        "remake/css/settings.css",
-        "remake/css/ui-paper.css",
-        "remake/css/store-logos.css",
-        "remake/css/facility-icons.css",
-        "remake/js/vn/engine.js",
-        "remake/js/daily/map.js",
-        "remake/js/daily/hud.js",
-        "remake/js/daily/menu.js",
-        "remake/js/scenes/title.js",
-        "remake/js/scenes/saves.js",
-        "remake/js/core/ui.js",
-        "remake/css/ch2-preview.css",
-        "remake/css/ch3-wayfinding.css",
-        "remake/js/core/chapter-card.js",
-        "remake/js/chapters/ch3-map.js",
-        "remake/js/chapters/ch3-wayfinding.js",
-        "remake/css/shop.css",
-        "remake/js/daily/shop.js",
-        "remake/js/daily/shop-display.js",
-        "remake/js/daily/phone.js",
-        "remake/js/daily/levelup.js",
-        "remake/js/scenes/gallery.js",
-        "remake/test/browser/look_neo.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/look_neo.mjs"
-      ]
-    },
-    {
-      "id": "look-neo-more",
-      "title": "新版: 心得の盤（夜紫の面・旧版と同じ並び・灯す→決定・案内）と、店の人の一言・章のクリア・リザルト・古い STATUS のタブ・大会の MENU が読める見た目で、テーマ7種で同じ・旧版へ戻せること",
-      "kind": "browser",
-      "weight": 2.6,
-      "timeout": 8,
-      "paths": [
-        "remake/css/look-neo-board.css",
-        "remake/css/look-neo-art.css",
-        "remake/css/look-neo.css",
-        "remake/js/looks/**",
-        "remake/js/core/look.js",
-        "remake/css/daily.css",
-        "remake/css/ui-paper.css",
-        "remake/css/result.css",
-        "remake/css/venue-host.css",
-        "remake/css/axe-throw.css",
-        "remake/css/ch2-tournament.css",
-        "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/growth-board-tutorial.js",
-        "remake/js/daily/axe-bar.js",
-        "remake/js/daily/dj-club.js",
-        "remake/js/daily/status.js",
-        "remake/js/core/venue-host.js",
-        "remake/js/scenes/result.js",
-        "remake/js/chapters/ch1.js",
-        "remake/test/browser/look_neo_more.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/look_neo_more.mjs"
       ]
     },
     {

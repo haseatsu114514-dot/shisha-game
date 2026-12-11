@@ -1,10 +1,8 @@
-// 様式ごとの部品の出し入れ。現行だけで遊ぶ端末には、新版のコードを読み込ませない。
+// 様式ごとの部品の出し入れ。縦画面の部品は、縦画面になった時だけ読み込む（回帰テストの舞台＝素の様式では読み込まない）。
 // 各部品は setActive(on) を公開する。on=false では自分が足した要素・監視・クラスをすべて片付け、現行の画面へ戻す。
-import { withMinigameStyles } from "../minigames/minigame-styles.js";
-import { BASE_LOOK, LOOK_EVENT, currentLook, defaultLook } from "../core/look.js";
+import { LOOK_EVENT, currentLook } from "../core/look.js";
 
 const loaders = {
-  neo: () => import("./neo.js"),
   vertical: () => import("./vertical.js"),
 };
 const loaded = new Map();
@@ -33,7 +31,5 @@ export function installLooks() {
   if (installed) return;
   installed = true;
   document.addEventListener(LOOK_EVENT, (event) => apply(event.detail.look));
-  // 回帰用の画面だけは、あとで Neo へ即時に切り替える。起動ゲートで揃えておく。
-  const ready = apply(currentLook());
-  return defaultLook() === BASE_LOOK ? Promise.all([ready, withMinigameStyles("look-neo")]) : ready;
+  return apply(currentLook());
 }

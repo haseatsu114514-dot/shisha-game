@@ -14,7 +14,6 @@ import { state as gameState } from "../core/state.js";
 import { displayName, faceIconUrl } from "../core/data.js";
 import { namedGuestAlias } from "./floor-guest-draw.js";
 import { buildVersioned } from "../core/asset-version.js";
-import { sideSlot, releaseSideSlot } from "../core/side-area.js";
 import {
   createFloorNight, floorTick, floorAct, floorTap, floorOrderTarget, floorHint, floorResult, floorUrgency, floorWaitLeft,
   floorStayLeft, floorCoalLeft, floorTendDue, floorMaking, floorHand, floorShuffleLeft, floorTimeLeft, floorStage, floorBill, floorFeverReady,
@@ -402,8 +401,6 @@ export function runTonariFloor({
       document.removeEventListener("visibilitychange", onVisibility);
       host.removeEventListener("keydown", onKey);
       if (floorTest.api?.host === host) floorTest.api = null;
-      document.removeEventListener("sidepadchange", placeActions);
-      if (shuffleButton.parentElement !== actions) releaseSideSlot("floor");
       retire(host);
       // 営業の画面のままなら片付ける（本編のHUDが戻る）。LOAD などで別の画面に替わっていれば触らない。
       if (mount) host.remove();
@@ -420,26 +417,7 @@ export function runTonariFloor({
       host.dataset.mode = next;
       const blocked = next !== "live";
       for (const node of [spotsBox, top, side, bottom]) node.inert = blocked;
-      placeActions();
     }
-    // シャッフルとフィーバーのボタンは、親指ボタンの出る端末（横に余白のあるスマホ）では、画面外の右（会話の SKIP・次へ の所）に置く
-    // （2026-11-20 オーナー「フィーバーとかシャッフルボタンは画面外の右側の、普段はオートとかスキップとかあるような画面外UIにボタンとして置いて」・TFL54）。
-    // 余白の無い端末では、シャッフルを右の列、フィーバーを下の帯に出す。同じボタンを移すので表示の更新はそのまま効く。
-    function placeActions() {
-      if (!active) return;
-      const slot = host.isConnected ? sideSlot("floor", host) : null;
-      if (slot) {
-        if (bonusButton.parentElement !== slot) slot.replaceChildren(bonusButton, shuffleButton); // 親指にいちばん近い下の端に、よく押すシャッフル
-        slot.dataset.mode = mode;
-        slot.inert = mode !== "live";
-      } else if (shuffleButton.parentElement !== actions) {
-        releaseSideSlot("floor");
-        actions.append(shuffleButton);
-        bottom.append(bonusButton);
-      }
-      host.dataset.gutter = String(!!slot);
-    }
-    document.addEventListener("sidepadchange", placeActions);
     // ---- 時計（営業の時間。止まっている間も、画面の動きは CSS が進める） ----
     function clock() {
       if (!alive()) return cancel();
@@ -812,7 +790,7 @@ export function runTonariFloor({
       const feverReady = floorFeverReady(state);
       const feverCanUse = !feverOn && feverReady && state.tables.some((x) => x.phase === "enjoy");
       host.dataset.fever = feverOn ? "on" : feverReady ? "ready" : "";
-      bonusButton.dataset.fever = host.dataset.fever; // 画面外の右に置いた時の見た目用（host の外なので、ボタン自身に持たせる）
+      bonusButton.dataset.fever = host.dataset.fever; // ボタン自身の見た目用（下の帯の絵・tonari-floor.css）
       bonusButton.dataset.usable = String(feverOn || feverCanUse);
       bonusButton.disabled = !feverOn && !feverCanUse;
       const filled = state.fever / floorFeverMax * 100;

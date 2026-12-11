@@ -185,7 +185,7 @@ for (const base of [70, 80, 90]) {
   assert.equal(normalizeCraftVersion("nonsense"), "renewal");
   assert.equal(craftVersionFrom({ craftVersion: "sakurai" }, ""), "sakurai");
   assert.equal(craftVersionFrom({ craftVersion: "sakurai" }, "?craft=renewal"), "renewal");
-  assert.equal(craftVersionFrom({}, "?craft=sakurai&look=neo"), "sakurai");
+  assert.equal(craftVersionFrom({}, "?craft=sakurai&look=vertical"), "sakurai");
   assert.equal(craftVersionFrom({ craftVersion: "renewal" }, "?craft=oops"), "renewal");
   assert.equal(renewalCraft({ craftVersion: "sakurai" }), false);
   assert.equal(renewalCraft({}), true, "版の無い一台（古いSAVE・部品だけのテスト）はリニューアル");
@@ -195,7 +195,7 @@ for (const base of [70, 80, 90]) {
   assert.equal(voteStyleFrom({ craftVersion: "sakurai" }, ""), "sakurai");
   assert.equal(voteStyleFrom({ craftVersion: "renewal" }, "?craft=sakurai"), "sakurai");
   assert.equal(voteStyleFrom({ craftVersion: "renewal" }, "?vote=sakurai"), "sakurai");
-  assert.equal(voteStyleFrom({ craftVersion: "sakurai" }, "?vote=classic&look=neo"), "classic");
+  assert.equal(voteStyleFrom({ craftVersion: "sakurai" }, "?vote=classic&look=vertical"), "classic");
   assert.equal(voteStyleFrom({ craftVersion: "sakurai" }, "?vote=oops"), "sakurai");
 }
 

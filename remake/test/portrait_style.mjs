@@ -187,7 +187,7 @@ function el(selector,attrs={},children=[]) {
 }
 const configCtx = vm.createContext({config:state.config,document:{body:{dataset:{screen:'vn'}}},el,
  saveConfig(){saves++;},applyVolumes(){},createUiThemeSelect(){return {};},
- LOOKS:[{id:'classic',label:'現行'},{id:'neo',label:'新版'}],DISABLED_LOOKS:['neo'],normalizeLook(v){return v||'classic';},setLook(){},
+ LOOKS:[{id:'classic',label:'旧版'},{id:'vertical',label:'縦画面'}],normalizeLook(v){return v||'classic';},setLook(){},
  comicLoadingRequired:loading.comicLoadingRequired,
  fullscreenButton(){return null;},saveTransferRow(){return {};},
  modal(args){modalArgs=args;return Promise.resolve(true);}});

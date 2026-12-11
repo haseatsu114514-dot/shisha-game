@@ -12,8 +12,8 @@ import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity } from "../../daily/phone.js";
 import { playAffinityCard } from "./affinity-notice.js";
 const SKIP_TAGS = new Set(["script", "style", "svg", "canvas", "video", "audio", "iframe", "template", "noscript", "rt", "rp", "dialog"]);
-// 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）。新版（looks/neo）が現行の画面に足す飾り（neo- で始まるクラス）も写さない
-const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost, [class^='neo-'], [class*=' neo-']";
+// 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）
+const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost";
 const INTERACTIVE = "button, a[href], [role='button'], [role='tab'], [role='radio'], [role='switch'], summary";
 // くじの景品の絵（daily/kuji-prize-art.js の窓の中の台・機材の絵）も、切り抜いた窓のまま写す
 const CROP = ".shop-product-art, .store-logo, .kj-art-img";

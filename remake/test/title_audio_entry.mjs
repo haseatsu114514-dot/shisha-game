@@ -186,7 +186,7 @@ const title = await load(await read("../js/scenes/title.js"), {
   openSaveTransfer: () => new Promise(resolve => transferCloses.push(resolve)),
   pickTitleArt: () => ({ ready: true, file: `art-${++picks}`, character: `character-${picks}`, url: "test" }),
   createUiThemeSelect: () => el("select"),
-  LOOKS: [{ id: "classic", label: "現行" }, { id: "neo", label: "新版" }], DISABLED_LOOKS: ["neo"], normalizeLook: (value) => value || "classic", setLook() {},
+  LOOKS: [{ id: "classic", label: "旧版" }, { id: "vertical", label: "縦画面" }], normalizeLook: (value) => value || "classic", setLook() {},
   VOTE_SETTING_OPTIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion,
   config: {},
 }, { document: { body }, performance: { now: () => 0 }, window: {} });

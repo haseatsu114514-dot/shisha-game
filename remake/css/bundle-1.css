@@ -1389,7 +1389,7 @@ html:root[data-density="phone"] #screen[data-screen="tonari"] > .sub-menu.drill-
 .big-choice:hover { border-color: var(--gold); transform: translateX(6px); }
 .big-choice:disabled { opacity: .5; cursor: not-allowed; }
 .big-choice:disabled:hover { border-color: rgba(232, 194, 122, 0.35); transform: none; }
-html:root[data-ui-theme="paper"]:not([data-look="neo"]) .big-choice:disabled:hover { border-color: var(--lavender-line); }
+html:root[data-ui-theme="paper"] .big-choice:disabled:hover { border-color: var(--lavender-line); }
 .sub-back { margin-top: 18px; }
 html:root[data-density="phone"] #screen[data-screen="tonari"] > .sub-menu { --sub-menu-top: 156px; }
 html:root[data-density="phone"] #screen[data-screen="tonari"] .sub-menu :is(.sub-lead, .big-choice small, .sub-back) {
@@ -2927,7 +2927,7 @@ html:root[data-density="phone"] body:not(:root) .gfx-cutin-count { font-size: 16
 
 /* ---------------------------------------------------------------- 盤の部品を絵に（GB04・SBD123。asset_sources/ui/growth-board-20261111/）
    盤の絵が全部読めた時（has-art）だけ。読めない時は上の CSS の形のまま。箱の大きさと位置は変えず、絵を border-image／background で敷く。
-   紙の見た目（ui-paper.css）と新版（look-neo-board.css）は、札の縁の指定（border）が絵の指定を消すので、それぞれの中にも同じ絵を書く。 */
+   紙の見た目（ui-paper.css）は、札の縁の指定（border）が絵の指定を消すので、その中にも同じ絵を書く。 */
 /* 盤の札: 選んでいる札は黒いガラス（下の盤とつながる）、ほかは同じ札を暗くしたもの。盤の色は上の縁の光で */
 .gboard.has-art .gb-tab { border-color: transparent; background: none; border-image: url(../img/ui/growth_board/tab_dim.webp) 30 40 0 fill / 15px 20px 0 stretch; }
 .gboard.has-art .gb-tab.on { border-color: transparent; background: none; border-image: url(../img/ui/growth_board/tab_on.webp) 30 40 0 fill / 15px 20px 0 stretch;
@@ -2976,9 +2976,8 @@ html:root[data-density="phone"] body:not(:root) .gboard :is(.gb-title, .gb-hub-t
 html:root[data-density="phone"] body:not(:root) .gboard .gb-side-foot { --foot-bg: #0a0610; position: sticky; bottom: 0; z-index: 1; flex: none; display: flex; flex-direction: column; gap: 3px; margin-inline: -4px; padding: 4px; border-top: 1px solid rgba(244, 210, 122, 0.35); background: var(--foot-bg); }
 html:root[data-density="phone"] body:not(:root) .gboard .gb-side > .gb-side-foot > .gb-side-actions { margin-top: 0; background: none; }
 html:root[data-density="phone"] body:not(:root) .gboard .gb-side[data-more="true"] > .gb-side-foot::before { content: ""; position: absolute; inset: auto 0 100%; height: 24px; background: linear-gradient(transparent, color-mix(in srgb, var(--foot-bg) 85%, transparent)); pointer-events: none; }
-/* 紙の盤（既定のUIデザイン）では枠も紙の色にする。暗い帯が紙の説明の上に載って見えないように。字は紙の上の色のまま
-   （新版の盤は夜紫の面なので、暗い枠のまま） */
-html:root[data-ui-theme="paper"]:not([data-look="neo"])[data-density="phone"] body:not(:root) .gboard .gb-side-foot { --foot-bg: var(--paper); border-top-color: var(--paper-line); }
+/* 紙の盤（既定のUIデザイン）では枠も紙の色にする。暗い帯が紙の説明の上に載って見えないように。字は紙の上の色のまま */
+html:root[data-ui-theme="paper"][data-density="phone"] body:not(:root) .gboard .gb-side-foot { --foot-bg: var(--paper); border-top-color: var(--paper-line); }
 html:root[data-density="phone"] body:not(:root) .gboard .gb-art { height: 84px; }
 html:root[data-density="phone"] body:not(:root) .gboard .gb-art span { font-size: 44px; }
 html:root[data-density="phone"] body:not(:root) .gboard .gb-art-icon { width: 64px; height: 64px; }

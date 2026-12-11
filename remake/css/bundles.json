@@ -163,21 +163,6 @@
    "defer": "craft-stage"
   },
   {
-   "out": "bundle-side.css",
-   "files": [
-    "side-area.css"
-   ]
-  },
-  {
-   "out": "bundle-neo.css",
-   "files": [
-    "look-neo.css",
-    "look-neo-board.css",
-    "look-neo-art.css"
-   ],
-   "defer": "look-neo"
-  },
-  {
    "out": "bundle-2.css",
    "files": [
     "loading.css",

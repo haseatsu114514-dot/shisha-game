@@ -19,8 +19,7 @@ import { imgFileUrl } from "./core/img-file.js";
 import { warmInBackground } from "./core/loading-prefetch.js";
 import { withLoading, comicLoadingRequired, preferLoadingComic, primeLoadingArt, warmNextLoadingComic } from "./core/loading.js";
 import { gameLoadingOptions } from "./core/loading-context.js";
-import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
-import { initSideArea } from "./core/side-area.js";
+import { vnTest, enableSeenLinePersistence, enableLogReload } from "./vn/engine.js";
 import { installSaveFailedNotice } from "./core/save-failed-notice.js";
 import { installAutosaveNotice } from "./core/autosave-notice.js";
 import { installStaleModuleRecovery } from "./core/stale-module-recovery.js";
@@ -77,8 +76,6 @@ export async function boot() {
   if (cfg.look !== oldLook || cfg.lookVersion !== oldVersion) saveConfig();
   initLook({ look: cfg.look, chapter: () => (document.body.dataset.screen === "title" ? 1 : state?.chapter || 1) });
   const lookReady = installLooks();
-  // 左右の余白（煙と縁・縦書きの帯・親指ボタン。YHK）。設定と見た目の様式が決まってから作る。
-  initSideArea({ stage: $("#stage"), advance: tapAdvance });
   // 設定「揺れ・閃光を減らす」を CSS からも見えるようにする（場面の演出の閃光を省く・#2688 F11）
   document.body.classList.toggle("reduce-shake", !!cfg.reduceShake);
   const growthParam = new URLSearchParams(location.search).get("growth");

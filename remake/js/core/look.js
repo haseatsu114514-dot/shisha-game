@@ -1,8 +1,8 @@
-// 本編の見た目は「縦画面」。未移植の場面は vertical.js の場面判定で扱う。
-// 旧版・Neo の描画を選べるのは、旧表示の回帰を確認するブラウザテストだけ。
+// 本編の見た目は「縦画面」だけ。横画面の見た目は廃止した（2026-12-11 オーナー「横画面モードはもう使わないので破棄して」・VSO02）。
+// 素の様式（classic）は、縦画面が写し元にする裏の舞台（#stage・1280×720）そのもの。選べるのは回帰テストの舞台だけで、見た目の改修対象ではない。
+// 未移植の場面は vertical.js の場面判定で扱う。新版（neo）は削除した（VSO02）。
 // 効いている様式は <html data-look="…">、選んだ様式は <html data-look-choice="…">。切り替わるたびに document へ "lookchange" を送る。
 export const LOOKS = Object.freeze([
-  { id: "neo", label: "新版" },
   { id: "classic", label: "旧版" },
   { id: "vertical", label: "縦画面" },
 ]);
@@ -11,10 +11,10 @@ export const BASE_LOOK = "classic";
 /** 本編は全章で縦対応の場面を優先する。 */
 export const PLAYER_DEFAULT_LOOK = "vertical";
 export const LOOK_VERSION = 4;
-/** 様式ごとに効く章。null はすべての章。新版は LK13（2026-11-11「新版を広げる」）で全章。
+/** 様式ごとに効く章。null はすべての章。
  * 縦画面（煙の舞台・VPN01）は第1章から作り、VPN17（2026-11-27 オーナー「マップとか会話とか日常パートは良い感じなのでその辺の二章以降を進めといて」）で全章に広げた。
  * まだ縦にしていない場面（シーシャ作り・大会・店番・ミニゲーム）は、どの章でも回転案内のまま。 */
-export const LOOK_CHAPTERS = Object.freeze({ neo: null, vertical: null });
+export const LOOK_CHAPTERS = Object.freeze({ vertical: null });
 export const LOOK_EVENT = "lookchange";
 
 // serve_preview.py --test-source-stage がテスト用の HTML にだけ付ける印。
@@ -39,7 +39,7 @@ export function effectiveLook(value, chapter) {
   return !chapters || chapters.includes(chapter ?? 1) ? id : BASE_LOOK;
 }
 
-/** 以前の様式を選んでいた端末も縦版へ移す。ほかの設定やプレイ記録には触れない。 */
+/** 以前の様式（旧版・削除した新版を含む）を選んでいた端末も縦版へ移す。ほかの設定やプレイ記録には触れない。 */
 export function migrateLook(config) {
   config.look = config.look === PLAYER_DEFAULT_LOOK ? PLAYER_DEFAULT_LOOK : defaultLook();
   config.lookVersion = LOOK_VERSION;
