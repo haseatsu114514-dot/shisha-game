@@ -5,8 +5,8 @@ import vm from "node:vm";
 const config = { bgmVolume: .6, seVolume: .5 }, elements = [], frames = [];
 let now = 0;
 class Audio {
-  constructor(url) { this.src = url; this.volume = 0; elements.push(this); }
-  play() { return Promise.resolve(); } pause() { this.paused = true; }
+  constructor(url) { this.src = url; this.volume = 0; this.paused = true; this.readyState = 4; elements.push(this); }
+  play() { this.paused = false; return Promise.resolve(); } pause() { this.paused = true; }
   addEventListener() {}
 }
 class AudioContext {
@@ -99,3 +99,20 @@ step(1500);
 assert.equal(elements.length, beforeSilentTracks + 1);
 assert.equal(elements.at(-1).src, "/bgm_dubai.mp3");
 assert.equal(elements.at(-1).volume, .4);
+
+// SKIP can finish a scene with temporary music while the previous track is still fading.
+const city = elements.at(-1);
+city.currentTime = 42;
+audio.playBgm("sweets_or_sweets"); step(96);
+const theme = elements.at(-1);
+const cityVolume = city.volume;
+const beforeRestore = elements.length;
+audio.playBgm("bgm_dubai", { resumeFading: true });
+assert.equal(elements.length, beforeRestore, "restore the fading track without starting a second copy");
+assert.equal(city.currentTime, 42);
+assert.equal(city.volume, cityVolume, "resume the fade from the current volume");
+step(1500);
+await Promise.resolve();
+assert.equal(city.paused, false, "the interrupted fade does not pause the restored track");
+assert.equal(city.volume, .4);
+assert.equal(theme.paused, true);

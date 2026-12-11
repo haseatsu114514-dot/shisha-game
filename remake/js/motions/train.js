@@ -2,7 +2,7 @@
 import { SE } from "../core/audio.js";
 import { state } from "../core/state.js";
 import { W, H, svg, stageSvg, move } from "../core/transition-kit.js";
-import { sleep, nextFrame } from "../core/util.js";
+import { el, sleep, nextFrame } from "../core/util.js";
 import { MONO } from "../core/mg-kit.js";
 import { stagePlay, backdrop } from "./stage.js";
 import { frameOf } from "../core/motion-frame.js";
@@ -102,10 +102,10 @@ function crowdRow(baked, scale, order, x0, available, overlap = 30) {
   const panels = order.map(([i, flip], n) => {
     if (!available.has(CROWD[i])) return null;
     const x = x0 + n * (w - overlap);
-    const img = svg("image", { href: baked.get(CROWD[i]) ?? CROWD[i], x: 0, y: 0, width: w, height: h, preserveAspectRatio: "none" });
+    const img = svg("image", { href: baked?.get(CROWD[i]) ?? CROWD[i], x: 0, y: 0, width: w, height: h, preserveAspectRatio: "none" });
     if (flip) img.setAttribute("transform", `translate(${w} 0) scale(-1 1)`);
     const bob = svg("g", {}, [img]);
-    return { g: svg("g", { transform: `translate(${x.toFixed(1)} ${TOP})` }, [bob]), bob, left: x, right: x + w };
+    return { g: svg("g", { transform: `translate(${x.toFixed(1)} ${TOP})` }, [bob]), bob };
   });
   return panels.filter(Boolean);
 }
@@ -121,8 +121,19 @@ function costumePassengers(P) {
   });
 }
 
-/** 車内の絵（横幅 SPAN）。揺れの更新に使う部品も返す。look.glow: 窓の光の濃さ、baked: bakeFor の焼き絵 */
-function carriage(P, id, passengers, available, look = {}, baked = { front: new Map(), back: new Map(), guest: null }) {
+/** 揺らさない列には、元の画像のまま同じ3点の階調を一括で適用する。 */
+function crowdTint(id, ink, tone, light) {
+  const stops = [ink, tone, light].map(hexRgb);
+  const channels = ["R", "G", "B"].map((channel, i) => svg(`feFunc${channel}`, {
+    type: "table", tableValues: stops.map((stop) => stop[i] / 255).join(" "),
+  }));
+  return svg("filter", { id, "color-interpolation-filters": "sRGB", x: 0, y: 0, width: 1, height: 1 }, [
+    svg("feComponentTransfer", {}, channels),
+  ]);
+}
+
+/** 車内の絵（横幅 SPAN）。揺れの更新に使う部品も返す。look.glow: 窓の光の濃さ、baked: a の焼き絵 */
+function carriage(P, id, passengers, available, look = {}, baked = null) {
   const body = [];
   const front = (H + 40 - TOP) / CH; // 手前の列: 絵の下端が画面の下より少し下
   const edge = `${SLANT},-60 ${SPAN},-60 ${SPAN - SLANT},${H + 80} 0,${H + 80}`;
@@ -132,6 +143,8 @@ function carriage(P, id, passengers, available, look = {}, baked = { front: new 
   body.push(svg("defs", {}, [
     svg("clipPath", { id: `${id}-car` }, [svg("polygon", { points: edge })]),
     svg("clipPath", { id: `${id}-win` }, wins.map((w) => w.cloneNode())),
+    baked ? null : crowdTint(`${id}-front`, P.ink, P.front, P.rim),
+    baked ? null : crowdTint(`${id}-back`, P.bg, P.back, P.mid),
     svg("linearGradient", { id: `${id}-fade`, x1: 0, y1: 0, x2: 0, y2: 1 }, [
       svg("stop", { offset: 0.6, "stop-color": P.bg, "stop-opacity": 0 }),
       svg("stop", { offset: 1, "stop-color": P.bg, "stop-opacity": 0.7 }),
@@ -156,10 +169,10 @@ function carriage(P, id, passengers, available, look = {}, baked = { front: new 
   for (let x = 90; x < SPAN; x += 150) straps.push(strap(P, x));
   for (const st of straps) body.push(st.g);
   // 奥の列（小さく暗く）→ 手前の列。絵の組み合わせと反転を変えて、同じ人が並ばないようにする
-  const back = crowdRow(baked.back, front * 0.78, [[1, true], [2, false], [0, true], [1, false]], -260, available);
-  const near = crowdRow(baked.front, front, [[0, false], [1, false], [2, false]], 0, available);
+  const back = crowdRow(baked?.back, front * 0.78, [[1, true], [2, false], [0, true], [1, false]], -260, available);
+  const near = crowdRow(baked?.front, front, [[0, false], [1, false], [2, false]], 0, available);
   const panels = [...back, ...near];
-  body.push(...back.map((p) => p.g));
+  body.push(svg("g", baked ? {} : { filter: `url(#${id}-back)` }, back.map((p) => p.g)));
   if (passengers.halloween) body.push(...costumePassengers(P));
   if (passengers.cameo) {
     const portrait = PRIVATE_PASSENGERS[passengers.cameo];
@@ -167,14 +180,19 @@ function carriage(P, id, passengers, available, look = {}, baked = { front: new 
     const scale = 740 / height;
     // 群衆と同じ頭の高さ・同じ揺れ。顔を描かず、髪型や持ち物の輪郭でさりげなく見せる。
     const poseX = 1660 - (left + width / 2) * scale;
-    const guest = svg("g", { class: "train-guest" }, [svg("image", {
-      href: baked.guest ?? passengers.url, x: poseX, y: 145 - top * scale,
+    if (!baked) body.push(svg("defs", {}, [svg("filter", { id: `${id}-guest`, "color-interpolation-filters": "sRGB" }, [
+      svg("feFlood", { "flood-color": P.back }), svg("feComposite", { in2: "SourceAlpha", operator: "in" }),
+    ])]));
+    const attrs = { class: "train-guest" };
+    if (!baked) attrs.filter = `url(#${id}-guest)`;
+    const guest = svg("g", attrs, [svg("image", {
+      href: baked?.guest ?? passengers.url, x: poseX, y: 145 - top * scale,
       width: 896 * scale, height: 1200 * scale,
     })]);
     body.push(guest);
-    panels.push({ bob: guest, left: poseX, right: poseX + 896 * scale });
+    panels.push({ bob: guest });
   }
-  body.push(...near.map((p) => p.g));
+  body.push(svg("g", baked ? {} : { filter: `url(#${id}-front)` }, near.map((p) => p.g)));
   // 足元へ向かって暗く
   body.push(svg("rect", { x: 0, y: 0, width: SPAN, height: H + 80, fill: `url(#${id}-fade)` }));
   // 先頭と最後尾: 人の切れ目を見せないよう暗がりへ溶かし、斜めの切り口に光の線を2本
@@ -184,7 +202,7 @@ function carriage(P, id, passengers, available, look = {}, baked = { front: new 
     body.push(svg("line", { x1: SLANT + x0, y1: -60, x2: x0, y2: H + 80, stroke: P.rim, "stroke-width": w, opacity: o }));
     body.push(svg("line", { x1: SPAN - x0, y1: -60, x2: SPAN - SLANT - x0, y2: H + 80, stroke: P.rim, "stroke-width": w, opacity: o }));
   }
-  const people = panels.map((p, i) => ({ bob: p.bob, left: p.left, right: p.right, phase: i * 1.7, amp: 2 + (i % 3) }));
+  const people = panels.map((p, i) => ({ bob: p.bob, phase: i * 1.7, amp: 2 + (i % 3) }));
   return { g: svg("g", { "clip-path": `url(#${id}-car)` }, body), straps, people, lights };
 }
 
@@ -195,11 +213,13 @@ const jolt = (t) => JOLTS.reduce((y, j) => (t > j && t < j + 0.3 ? y + 2 * Math.
 
 /** tone を渡す旧呼出も紫に統一。halloween/cameo は演出確認にも使える。 */
 export async function a(mid, opts = {}) {
+  const owner = state;
   const P = MONO_TRAIN;
   const prep = await prepare(opts);
   if (!prep) return;
   const { passengers, available, images } = prep;
   const baked = await bakeFor(P, passengers, available, images);
+  if (state !== owner) return;
   await stagePlay("train", async (node) => {
     node.style.opacity = "0";
     const car = carriage(P, `mo-train-${++serial}`, passengers, available, {}, baked);
@@ -259,7 +279,7 @@ const X1 = -SLANT - 330; // 滑り込み終えた位置（左上の角まで覆�
 const DRIFT = 1000, VD = 0.62; // 乗っている間の流れ（最初 VD px/ms で、DRIFT 進んだ所で止まる。最後尾の切り口を画面に入れない）
 const XEND = -SPAN - 160; // 左の画面外（最後尾の切り口と影まで抜ける）
 const BEAM = 760; // 日差しの帯の間隔
-const POSE_PAD = 80; // 画面外判定の余裕。揺れと吊り革の幅を含む。
+const EDGE_PAD = 160; // 車端の影まで車両の合成層に入れる。
 
 /** 3次エルミート補間（滑り込みの終わりの速さを、乗っている間の流れの速さにそろえる） */
 function hermite(u, p0, p1, m0, m1) {
@@ -267,42 +287,55 @@ function hermite(u, p0, p1, m0, m1) {
   return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1;
 }
 
-/** 昼の日差しの1周期タイル（#3653）: 帯のグラデーション×縦フェード×斜めのずれは画素ごとに
- * 決まるので、旧マスク＋グラデーションと等価な不透明度を canvas へ焼く。
- * α = 帯の濃さ（位相は下へ行くほど左へずらす）× 縦フェード。帯は y<100 には無い（旧 flow の範囲）。 */
-const SUN_TILE_H = H + 140; // 旧マスクの縦幅（y: -60 〜 H+80）
-function sunTileUrl(light) {
-  const [r, g, b] = hexRgb(light);
-  return bakeCanvas(`sun|${light}`, BEAM, SUN_TILE_H, (ctx, w, h) => {
-    const im = ctx.createImageData(w, h), d = im.data;
-    const prof = (o) => (o < 0.1 || o > 0.44 ? 0 : o < 0.27 ? 0.42 * ((o - 0.1) / 0.17) : 0.42 * (1 - (o - 0.27) / 0.17));
-    for (let j = 0; j < h; j++) {
-      const y = j - 60;
-      const fy = j / h;
-      const fade = fy <= 0.16 ? 1 : fy >= 0.95 ? 0 : 1 - (fy - 0.16) / 0.79;
-      if (!fade || y < 100) continue;
-      for (let x = 0; x < w; x++) {
-        const o = ((((x + (180 / 690) * y) % BEAM) + BEAM) % BEAM) / BEAM;
-        const a = prof(o) * fade;
-        if (!a) continue;
-        const i = (j * w + x) * 4;
-        d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = Math.round(a * 255);
-      }
+const SUN_TILE_H = H + 140;
+let sunTile = null;
+/** 窓から差す斜めの光を、1周期の小さな絵として作る。 */
+function daylightTile(color) {
+  if (sunTile) return sunTile;
+  const canvas = el("canvas", { width: BEAM / 2, height: SUN_TILE_H / 2 });
+  const ctx = canvas.getContext("2d");
+  const { width, height } = canvas;
+  const image = ctx.createImageData(width, height);
+  const [r, g, b] = hexRgb(color);
+  for (let j = 80; j < height * 0.95; j++) {
+    const fade = Math.min(1, (0.95 - j / height) / 0.79);
+    const shift = (180 / 690) * (j - 30) + width;
+    for (let i = 0; i < width; i++) {
+      const phase = ((i + shift) % width) / width;
+      const light = Math.max(0, 1 - Math.abs(phase - 0.27) / 0.17);
+      const p = (j * width + i) * 4;
+      image.data[p] = r;
+      image.data[p + 1] = g;
+      image.data[p + 2] = b;
+      image.data[p + 3] = light * fade * 0.42 * 255;
     }
-    ctx.putImageData(im, 0, 0);
-  });
+  }
+  ctx.putImageData(image, 0, 0);
+  sunTile = canvas;
+  return canvas;
 }
 
-/** 昼: 窓から差す斜めの日差し。焼いたタイルを pattern で繰り返して外の景色の速さで流す
- * （旧実装の全面マスク＋screen は毎フレーム再計算されて重かった・#3653） */
-function daylight(P, id, sunUrl) {
-  const defs = svg("defs", {}, [
-    svg("pattern", { id: `${id}-sunpat`, patternUnits: "userSpaceOnUse", x: 0, y: -60, width: BEAM, height: SUN_TILE_H }, [
-      svg("image", { href: sunUrl, x: 0, y: -60, width: BEAM, height: SUN_TILE_H }),
-    ]),
-  ]);
-  const flow = svg("rect", { x: -BEAM, y: -60, width: SPAN + BEAM * 2, height: SUN_TILE_H, fill: `url(#${id}-sunpat)` });
-  return { g: svg("g", { "clip-path": `url(#${id}-car)` }, [defs, svg("g", { style: "mix-blend-mode: screen" }, [flow])]), flow };
+/** 日差しは、車内の絵と別の合成層でタイルを横に流す。 */
+function daylight(color, scale) {
+  const clip = el("div", { style: {
+    position: "absolute", top: "0", left: `${EDGE_PAD * scale}px`,
+    width: `${SPAN * scale}px`, height: "100%", pointerEvents: "none",
+    clipPath: `polygon(${SLANT * scale}px 0, 100% 0, ${(SPAN - SLANT) * scale}px 100%, 0 100%)`,
+  } });
+  const source = daylightTile(color);
+  const flow = el("div", { style: {
+    display: "flex", height: "100%", width: "max-content", willChange: "transform",
+  } });
+  const count = Math.ceil(SPAN / BEAM) + 1;
+  for (let i = 0; i < count; i++) {
+    const tile = el("canvas", { width: source.width, height: source.height, style: { width: `${BEAM * scale}px`, height: "100%" } });
+    tile.getContext("2d").drawImage(source, 0, 0);
+    flow.append(tile);
+  }
+  clip.append(flow);
+  flow.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-BEAM * scale}px)` }],
+    { duration: (BEAM / 520) * 1000, iterations: Infinity });
+  return clip;
 }
 
 /** 夜: 天井の車内灯の帯と、その下へ落ちる白い光（流れない） */
@@ -311,11 +344,11 @@ function cabinLight(P, id) {
     svg("stop", { offset: 0, "stop-color": P.light, "stop-opacity": 0.3 }),
     svg("stop", { offset: 1, "stop-color": P.light, "stop-opacity": 0 }),
   ]);
-  return { g: svg("g", { "clip-path": `url(#${id}-car)` }, [
+  return svg("g", { "clip-path": `url(#${id}-car)` }, [
     svg("defs", {}, [grad]),
     svg("rect", { x: 0, y: -60, width: SPAN, height: 460, fill: `url(#${id}-lamp)`, style: "mix-blend-mode: screen" }),
     svg("rect", { x: 0, y: 10, width: SPAN, height: 13, rx: 6, fill: P.light, opacity: 0.92 }),
-  ]), flow: null };
+  ]);
 }
 
 /** 車両の前後の切り口の外に落ちる影（前の場面・行き先の絵の上に車両の厚みを出す） */
@@ -368,25 +401,24 @@ export async function c(mid, opts = {}) {
   if (!prep) return;
   const tone = opts.tone === "day" || opts.tone === "night" ? opts.tone : state?.slot ? "night" : "day";
   const P = TONE[tone];
-  const baked = await bakeFor(P, prep.passengers, prep.available, prep.images);
-  const sun = tone === "day" ? await sunTileUrl(P.light) : null;
   await stagePlay("train", async (node) => {
     node.dataset.tone = tone;
     const id = `mo-train-${++serial}`;
-    const car = carriage(P, id, prep.passengers, prep.available, { glow: tone === "day" ? 0.5 : 0.42 }, baked);
-    const light = tone === "day" ? daylight(P, id, sun) : cabinLight(P, id);
-    const art = stageSvg([...edgeShadows(id), car.g, light.g]);
-    art.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    const car = carriage(P, id, prep.passengers, prep.available, { glow: tone === "day" ? 0.5 : 0.42 });
+    const art = stageSvg([...edgeShadows(id), car.g, tone === "night" ? cabinLight(P, id) : null]);
+    art.setAttribute("viewBox", `${-EDGE_PAD} -60 ${SPAN + EDGE_PAD * 2} ${H + 140}`);
+    art.style.overflow = "hidden";
     // 縦画面の縦の舞台（720×H・VPO10）: 車内の絵（1280×720）を画面の高さいっぱい（k 倍）に置き、横は真ん中を見せる。
     // 車両は同じ道のり（舞台の座標）を同じ時間で走るので、見える幅が狭いぶん、近くを走り抜ける車両のように見える
     const { W: FW, H: FH, portrait } = frameOf(node);
     const k = portrait ? FH / H : 1;
-    if (portrait) Object.assign(art.style, { inset: "auto", left: `${((FW - W * k) / 2).toFixed(1)}px`, top: "0px", width: `${(W * k).toFixed(1)}px`, height: `${(H * k).toFixed(1)}px` });
-    // 車両全体の移動と揺れはルートSVGの合成層へ。中のSVG座標で毎フレーム
-    // 動かすと、光や乗客まで広くラスタライズし直してフレームが落ちていた（#3653）。
-    art.style.transformOrigin = `${(W / 2) * k}px ${(H + 220) * k}px`;
-    art.style.willChange = "transform";
-    node.append(art);
+    // 車内はひとつの絵として揺らす。SVG内の部品を動かすと車両全体が再描画される。
+    const train = el("div", { style: {
+      position: "absolute", left: `${(FW - W * k) / 2 - EDGE_PAD * k}px`, top: `${-60 * k}px`,
+      width: `${(SPAN + EDGE_PAD * 2) * k}px`, height: `${(H + 140) * k}px`,
+      transformOrigin: `${(W / 2 + EDGE_PAD) * k}px ${(H + 280) * k}px`, willChange: "transform",
+    } }, [art, tone === "day" ? daylight(P.light, k) : null]);
+    node.append(train);
     // 位置は時刻から決める（描画が遅れても、覆い終える時刻と走り去る時刻はずれない）
     const t0 = performance.now();
     let phase = "in", tRide = 0, tOut = 0, pE = 0, vE = 0, acc = 0;
@@ -398,25 +430,8 @@ export async function c(mid, opts = {}) {
     };
     const render = (now = performance.now()) => {
       const t = (now - t0) / 1000;
-      const beat = (t / 1.2) * Math.PI * 2;
-      const sway = 0.16 * Math.sin(beat);
-      const x = xAt(now);
-      art.style.transform = `translate3d(0,${(jolt(t) * k).toFixed(2)}px,0) rotate(${sway.toFixed(3)}deg) translateX(${(x * k).toFixed(1)}px)`;
-      // 画面外の部品は更新しない。切り口付近の揺れ・吊り革の幅を余白に含める。
-      const left = -x - POSE_PAD, right = -x + W + POSE_PAD;
-      for (let i = 0; i < car.straps.length; i++) {
-        const st = car.straps[i];
-        if (st.x < left || st.x > right) continue;
-        const angle = -sway * 4 + 2.5 * Math.sin(beat - 1.1 + i * 0.35);
-        st.g.setAttribute("transform", `rotate(${angle.toFixed(2)} ${st.x} ${RAIL_Y})`);
-      }
-      const passengerJolt = jolt(t - 0.04) * 0.4;
-      for (const p of car.people) {
-        if (p.right < left || p.left > right) continue;
-        p.bob.setAttribute("transform", `translate(0 ${(p.amp * 0.5 * Math.sin(t * 7.5 + p.phase) + passengerJolt).toFixed(2)})`);
-      }
-      car.lights.setAttribute("transform", `translate(${(-((t * 1100) % 820)).toFixed(1)} 0)`);
-      light.flow?.setAttribute("transform", `translate(${(-((t * 520) % BEAM)).toFixed(1)} 0)`);
+      const sway = 0.16 * Math.sin((t / 1.2) * Math.PI * 2);
+      train.style.transform = `translate3d(0,${(jolt(t) * k).toFixed(2)}px,0) rotate(${sway.toFixed(3)}deg) translateX(${(xAt(now) * k).toFixed(1)}px)`;
     };
     let frameId = 0;
     const frame = () => { render(); frameId = requestAnimationFrame(frame); };
