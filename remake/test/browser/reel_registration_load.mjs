@@ -28,7 +28,15 @@ async function advanceDialogue(page, touch) {
   if (await page.locator('#vn.active').isVisible()) {
     await page.waitForFunction(() => !document.querySelector('#vn.active')
       || document.querySelector('#vn.active .vn-next.show')
+      || document.querySelector('dialog.station-judge-tablet[open]')
       || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length));
+  }
+  // 受付では会長が店頭タブレット（審査員・大会規則）を向け、「閉じる」まで会話が止まる。
+  const tablet = page.locator('[data-test="close-station-judge-tablet"]');
+  if (await tablet.isVisible()) {
+    await tap(page, '[data-test="close-station-judge-tablet"]', touch);
+    await page.locator('dialog.station-judge-tablet').waitFor({ state: 'detached' });
+    return;
   }
   const choices = page.locator('.vn-choice:visible');
   if (await choices.count()) {
