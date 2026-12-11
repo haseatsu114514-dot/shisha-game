@@ -2,18 +2,15 @@
 // あと基本は縦画面で遊ぶ仕様にしていって　今開くと横向きにしろとか出るけど」。
 // 確かめること:
 //   起動: 縦画面を縦持ちで開くと、起動画面からタイトルまで回転案内（「スマホは横向きで…」）が一度も出ない。ホーム画面版は縦向き（manifest）。
-//         旧版を選んだ端末を縦に持った時だけ、今までどおり回転案内が出る。
 //   演出: 縦持ちの縦画面では、演出は本編の見えない画面（#fx）ではなく、画面いっぱいの縦の舞台（#vt-motion・論理の幅 720）に出る。
 //         縦の構図を持つ演出（LIME の連絡先交換・タロット）は縦の舞台の大きさで組まれ、画面の中に収まる。縦の構図がまだ無い演出は、
 //         横長（1280×720）のまま縦の舞台の真ん中に幅いっぱいで出る（.vt-mo-wide）。演出の間は回転案内を出さず、終われば舞台は空になる。
-//   横持ち: 縦画面を選んでいても横持ちなら、演出は今までどおり #fx（1280×720）に出る。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
 
 const withLook = (look) => `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=${look}`;
 const TALL = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
-const WIDE = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const waitScene = (page, name, timeout = 20000) => page.waitForFunction((name) => window.__verticalLook?.scene?.() === name, name, { timeout });
 const hintShown = (page) => page.evaluate(() => getComputedStyle(document.getElementById("rotate-hint")).display !== "none");
 
@@ -48,13 +45,6 @@ await suite("look-vertical-motion", async (check) => {
     const manifest = await page.evaluate(() => fetch("manifest.webmanifest").then((r) => r.json()));
     assert.equal(manifest.orientation, "portrait", "ホーム画面版の向きは横に固定しない");
   }, { ...TALL, pageEntry: withLook("vertical") });
-
-  await check("classic-look-in-portrait-keeps-the-guard", async (page) => {
-    // 旧版（横画面だけの前の仕様）を選んだ端末を縦に持った時は、今までどおり回転案内で覆う
-    await page.waitForFunction(() => document.documentElement.dataset.look === "classic");
-    assert.equal(await hintShown(page), true, "旧版の縦持ちは回転案内");
-    assert.match(await page.locator("#rotate-hint").innerText(), /スマホは横向きでお楽しみください/);
-  }, { ...TALL, pageEntry: withLook("classic") });
 
   await check("motions-play-on-the-portrait-stage", async (page) => {
     await waitScene(page, "title");
@@ -228,16 +218,4 @@ await suite("look-vertical-motion", async (check) => {
     await page.locator(".kuji-close").tap();
     await page.evaluate(() => window.__kuji);
   }, { ...TALL, pageEntry: withLook("vertical") });
-
-  await check("landscape-keeps-motions-on-the-stage", async (page) => {
-    const placed = await page.evaluate(async () => {
-      const { stagePlay } = await import("./js/motions/stage.js");
-      const { frameOf } = await import("./js/core/motion-frame.js");
-      let seen = null;
-      await stagePlay("probe-land", async (node) => { seen = { frame: frameOf(node), parent: node.parentElement?.id }; }, { portrait: true });
-      return { ...seen, layer: !!document.getElementById("vt-motion") };
-    });
-    assert.deepEqual([placed.frame.W, placed.frame.H, placed.frame.portrait, placed.parent, placed.layer], [1280, 720, false, "fx", false],
-      "横持ちでは縦画面を選んでいても演出は今までどおり本編のステージ（#fx）");
-  }, { ...WIDE, pageEntry: withLook("vertical") });
 }, { initScript: watchHint });

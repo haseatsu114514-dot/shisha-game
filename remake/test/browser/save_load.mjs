@@ -2,6 +2,14 @@
 import assert from "node:assert/strict";
 import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
 
+const PORTRAIT = {
+  pageEntry: new URL("?look=vertical", baseURL).href,
+  pageReadySelector: '[data-test="vt-title-new"]',
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+};
+
 async function prepare(page) {
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js");
@@ -45,7 +53,8 @@ await suite("save-load", async check => {
     });
     await page.route("**/build.json?*", route => route.fulfill({ json: { build: latestBuild } }));
     await page.reload();
-    await page.locator('[data-test="title-new"]').click();
+    await page.locator(".vt-tt-ready").waitFor();
+    await page.locator('[data-test="vt-title-new"]').click();
     await page.waitForFunction(() => document.body.dataset.screen !== "title" && !!localStorage.getItem("suien_remake_save"));
     assert.equal(await page.locator("#update-note").count(), 0, "更新を検出する前に帯を出さない");
     latestBuild = "bbbbbbb";
@@ -58,7 +67,7 @@ await suite("save-load", async check => {
     await page.waitForURL(url => url.searchParams.get("v") === latestBuild);
     await page.waitForFunction(() => !document.querySelector("#boot") &&
       !!document.body.dataset.screen && document.body.dataset.screen !== "title" && window.__remake?.state?.day === 1);
-  }, { serviceWorkers: "block" });
+  }, { ...PORTRAIT, serviceWorkers: "block" });
 
   await check("removed-deployment-chunk-offers-autosave-recovery", async page => {
     const entry = new URL(baseURL);
@@ -115,38 +124,39 @@ await suite("save-load", async check => {
     ignoreFailedResource: failure => /^404 .*\/js-aaaaaaa\/bundle\/chunk-removed\.js$/.test(failure) });
 
   await check("title-sees-autosave-from-another-tab", async page => {
-    const resume = page.locator('[data-test="title-continue"]');
+    await page.locator(".vt-tt-ready").waitFor();
+    const resume = page.locator('[data-test="vt-title-continue"]');
     assert(await resume.isDisabled());
     const writer = await page.context().newPage();
     try {
       await writer.goto(page.url());
-      await writer.locator('[data-test="title-new"]').waitFor();
+      await writer.locator('[data-test="vt-title-new"]').waitFor();
       const saved = await writer.evaluate(async () => {
         const core = await import("./js/core/state.js");
         Object.assign(core.newGame(), { day: 7, phase: "daily" });
         core.save();
         return localStorage.getItem(core.SAVE_SLOTS[0].key);
       });
-      await page.locator('[data-test="title-continue"]:enabled').waitFor();
-      assert.match(await resume.locator(".ti-note").innerText(), /DAY 7/);
-      await page.locator('[data-test="title-new"]').click();
-      await page.locator('[data-test="cancel-new"]').click();
+      await page.locator('[data-test="vt-title-continue"]:enabled').waitFor();
+      assert.match(await resume.locator(".vt-tt-note").innerText(), /DAY 7/);
+      await page.locator('[data-test="vt-title-new"]').click();
+      await page.locator('[data-test="vt-cancel-new"]').click();
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), saved);
 
-      await page.locator('[data-test="title-new"]').click();
+      await page.locator('[data-test="vt-title-new"]').click();
       const newer = await writer.evaluate(async () => {
         const core = await import("./js/core/state.js");
         core.state.day = 8;
         if (!core.save()) throw new Error("The other tab could not save DAY 8");
         return localStorage.getItem(core.SAVE_SLOTS[0].key);
       });
-      await page.locator('[data-test="confirm-new"]').click();
-      await page.getByText(/別のタブでオートセーブが更新されました/).waitFor();
+      await page.locator('[data-test="vt-confirm-new"]').click();
+      await page.locator('[data-test="vt-notices"]').getByText(/別のタブでオートセーブが更新されました/).waitFor();
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), newer);
     } finally {
       await writer.close();
     }
-  });
+  }, PORTRAIT);
 
   await check("legacy-save-is-migrated-only-when-auto-is-empty", async page => {
     await prepare(page);
@@ -160,15 +170,16 @@ await suite("save-load", async check => {
       (await import("./js/scenes/title.js")).showTitle();
       return raw;
     });
-    const resume = page.locator('[data-test="title-continue"]');
-    assert.match(await resume.locator(".ti-note").innerText(), /DAY 6/);
+    const resume = page.locator('[data-test="vt-title-continue"]:enabled');
+    await page.locator(".vt-tt-ready").waitFor();
+    assert.match(await resume.locator(".vt-tt-note").innerText(), /DAY 6/);
     await resume.click();
-    await page.locator("#screen .map:not(.done)").waitFor();
+    await page.locator('.vt-shell[data-scene="map"]').waitFor();
     assert.deepEqual(await page.evaluate(() => {
       const { core } = QA;
       return [core.readSlot(core.SAVE_KEY).money, localStorage.getItem(core.SAVE_SLOTS[1].key)];
     }), [45678, old]);
-  });
+  }, PORTRAIT);
 
   await check("continue-prefers-auto-and-keeps-the-same-save-log", async page => {
     await prepare(page);
@@ -251,7 +262,7 @@ await suite("save-load", async check => {
     for (const { key, expected, actual } of result.comparisons) assert.deepEqual(actual, expected, key);
     assert.equal(JSON.parse(result.config).textSpeed, 4);
     assert.equal(result.unrelated, "keep"); assert.equal(result.session, "session-keep");
-  });
+  }, PORTRAIT);
 
   await check("legacy-migration-auto-and-manual", async page => {
     await prepare(page);
@@ -304,7 +315,7 @@ await suite("save-load", async check => {
     assert.deepEqual(s.romance, {}); assert.deepEqual(s.relationshipMemories, []);
     assert(s.reel.installed); assert.equal(s.reel.seed, 4321);
     assert(result.automaticSourcePreserved && result.manualSourcePreserved);
-  });
+  }, PORTRAIT);
 
   await check("missing-and-invalid-json", async page => {
     await prepare(page);
@@ -321,7 +332,7 @@ await suite("save-load", async check => {
       return { outcomes, unchanged: before === JSON.stringify(core.state) };
     });
     assert(result.outcomes.every(value => value === null)); assert(result.unchanged);
-  });
+  }, PORTRAIT);
 
   await check("future-autosave-is-kept-and-legacy-is-not-selected", async page => {
     await prepare(page);

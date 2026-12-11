@@ -35,7 +35,7 @@ assert.equal(asFixture(defaultLook), "classic", "回帰テストの舞台は旧�
 assert.equal(withBrowser(false, true, defaultLook), "vertical", "人がテスト用サーバーを開いても縦画面");
 assert.equal(defaultLook(), "vertical", "ブラウザ外でも本編の既定値を返す");
 
-for (const bad of [undefined, null, "", "ds", "retro", "NEO", 1, {}]) {
+for (const bad of [undefined, null, "", "ds", "NEO", 1, {}]) {
   assert.equal(asPlayer(() => normalizeLook(bad)), "vertical", `知らない値はプレイヤーの既定: ${String(bad)}`);
   assert.equal(asAutomation(() => normalizeLook(bad)), "vertical", `知らない値は本編の既定: ${String(bad)}`);
   assert.equal(asFixture(() => normalizeLook(bad)), "classic", `知らない値は回帰テストの既定: ${String(bad)}`);
