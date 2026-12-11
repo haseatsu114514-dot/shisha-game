@@ -47,7 +47,7 @@ async function axeThrow(page) {
   // 2026-11-13: 狙いは的のタップで横→縦の針を止める（投げる時だけ上へ弾く）
   await stanceAt(page); await axePhase(page, "power");
   // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、適正の速さで弾く
-  await flickFromHandle(page, { power: .62 });
+  await flickFromHandle(page);
   await axePhase(page, "result"); await page.locator(t('axe-action') + ':not([disabled])').click();
 }
 

@@ -85,8 +85,8 @@ export async function preloadTrpgAssets(resources, scenario, { signal } = {}) {
   if (signal?.aborted) throw signal.reason || new DOMException("Aborted", "AbortError");
 }
 
-export async function loadTrpgShelf({ signal } = {}) {
-  const shared = await loadTrpgClubResources({ signal });
+export async function loadTrpgShelf({ signal, shared = null } = {}) {
+  shared ||= await loadTrpgClubResources({ signal });
   return { ...shared, scenarios: shared.catalog.scenarios.map(({ id, shelf }) => ({ id, ...shelf })) };
 }
 

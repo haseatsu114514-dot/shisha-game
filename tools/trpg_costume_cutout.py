@@ -5,7 +5,7 @@
 「証明写真の札」に見える（TRF19・オーナー 2026-11-12）。台紙を抜いて人物だけにし、札として見せたい所
 （行動宣言・キャラ作成・表紙・キャラクターシート）は CSS で台紙の色を敷く。
 
-  台紙つきの原画: asset_sources/trpg-costumes/backing/<シナリオ>/<絵>.webp   （ここが元。消さない）
+  原画: asset_sources/trpg-costumes/backing/<シナリオ>/<絵>.webp   （台紙つき、または最初から透過）
   ゲームで使う絵: remake/img/ui/trpg/costumes/<シナリオ>/<絵>.webp           （この道具が書き出す）
   抜くすき間の点: tools/trpg_costume_cutout_gaps.json                         （人が絵を見て決める）
 
@@ -70,6 +70,19 @@ def has_backing(image):
         return True
     w, h = image.size
     return all(image.getpixel(xy)[3] > 0 for xy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
+
+
+def fit_transparent(image):
+    """生成時から透過の原画を、既存の役衣装と同じ画面・足元に揃える。"""
+    bounds = image.getchannel("A").point(lambda alpha: 255 if alpha >= 16 else 0).getbbox()
+    if not bounds:
+        raise ValueError("透過原画に人物がありません")
+    figure = image.crop(bounds)
+    scale = min(784 / figure.width, 1078 / figure.height)
+    figure = figure.resize((round(figure.width * scale), round(figure.height * scale)), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", (896, 1200))
+    canvas.alpha_composite(figure, ((canvas.width - figure.width) // 2, 1139 - figure.height))
+    return canvas
 
 
 def spread_within(seed, mask):
@@ -378,14 +391,24 @@ def main():
         points = [[tuple(point) for point in marks.get(name, [])] for marks in (gaps, rims, wide)]
         flat = name.replace("/", "__")[:-5]
         try:
-            if args.survey:
+            if not has_backing(image):
+                if any(points):
+                    raise ValueError("透過原画に台紙を抜く点が指定されています")
+                if args.survey:
+                    print(f"{name}: 透過原画")
+                    continue
+                result = fit_transparent(image)
+                alpha = result.getchannel("A").histogram()
+                info = {"figure": 1 - alpha[0] / sum(alpha), "points": 0, "removed": 0}
+            elif args.survey:
                 os.makedirs(args.survey, exist_ok=True)
                 found = survey(image, *points)
                 if found:
                     survey_sheet(image, found).save(os.path.join(args.survey, flat + ".png"))
                 print(f"{name}: 候補 {len(found)} か所  " + " ".join(f"{item['kind']}[{item['x']},{item['y']}]" for item in found))
                 continue
-            result, info = cutout(image, *points)
+            else:
+                result, info = cutout(image, *points)
         except ValueError as error:
             failed += 1
             print(f"NG   {name}: {error}")
