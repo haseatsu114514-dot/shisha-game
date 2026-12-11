@@ -107,7 +107,7 @@ await suite("ch1-story-feedback", async check => {
       };
       return { talent: await play("_op_praise_talent"), report: await play("_op_praise_report"), none: await play(null) };
     });
-    const ECHO = "……そこを見たか", SAW = "顔も見ていたのを、見てました";
+    const ECHO = "……そこを見たか", SAW = "会長が二回吸う";
     // 才能ルートを実際に選んだ時だけ、スミの一言が「次は顔を見ろ」から「そこを見たか」へ変わる
     assert(r.talent.some(t => t.includes(ECHO)) && r.talent.some(t => t.includes(SAW)));
     // 報酬ルート・記録なし（旧セーブ）では反応を捏造しない
