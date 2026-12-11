@@ -10,13 +10,13 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { layers, showScreen, setBg, enterScene, imageReady, chapterTitle, toast, withScenePreparation, withSceneLoading } from "../core/ui.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
 import { showHud } from "../daily/hud.js";
+import { cueMove } from "../daily/map.js";
 import { openMenu } from "../daily/menu.js";
 import { openLime, unreadCount } from "../daily/phone.js";
 import { play } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { MAP, STATION, STOPS, ROOMS, loadChapterTwoDialogues, loadPreparationDialogues } from "./ch2-city-data.js";
 import { trainRide } from "../core/scene-motions.js";
-import { cueTransition } from "../core/transitions.js";
 import { currentBgm, playBgm, preloadBgm } from "../core/audio.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { advanceToChapterTwo, dayOneProgress, cityVisits, recordCityVisit } from "./ch2-progress.js";
@@ -134,7 +134,10 @@ async function scene(id, background, dialogue = id, place = null) {
   const bgm = background?.includes("bg_tonari_inside") ? "tonari" : CITY_BGM;
   const startBgm = prepareSceneBgm(owner, bgm);
   if (background) {
-    if (place) cueTransition("place", { spotId: place.id, label: place.name, area: CH2_CITY_NAME });
+    if (place) {
+      const shield = layers.screen.querySelector(`[data-test="${test(`pin-${place.id}`)}"] .shield`);
+      cueMove(shield, { id: place.id, label: place.name, area: CH2_CITY_NAME, storeLogo: place.shopId || `ch2_${place.id}` });
+    }
     await withScenePreparation(enterScene(background));
   }
   if (!current(owner)) return false;
@@ -234,12 +237,19 @@ function greetingWithoutFarewell(id) {
 async function visit(stop) {
   const owner = session;
   const delivering = deliveryPending(state, stop.id);
+  const deliveryRoom = delivering ? ROOMS[stop.id] : undefined;
+  if (delivering) {
+    const ready = await withScenePreparation(imageReady(deliveryRoom, 15000));
+    if (!current(owner)) return;
+    if (!ready) { renderStop(stop, true); return; }
+  }
   const tracked = DELIVERY_STOPS.includes(stop.id);
   // 顔合わせ挨拶。初対面なら台詞中で名乗り（set_flag _met_）、面識済みなら短い再会。
   // 完読まで面識を確定しない（SKIP/LOAD/中断で面識だけ先に付くのを防ぐ）。
   const restore = tracked ? snapshotDeliveryIdentity(state, stop.id) : null;
   const greeting = `ch2_city_${stop.id}`;
-  if (!await scene(greeting, undefined, delivering ? greetingWithoutFarewell(greeting) : greeting)) { restore?.(); return; }
+  // 配達では、地図から店の入口へ移ってから最初の挨拶を読む（第1章の配達と同じ流れ）。
+  if (!await scene(greeting, deliveryRoom, delivering ? greetingWithoutFarewell(greeting) : greeting, delivering ? stop : null)) { restore?.(); return; }
   // 完読したので面識と名前表示を確定する（台詞の set_flag が失われても整合させる保険・idempotent）。
   if (tracked) confirmDeliveryIdentity(state, stop.id);
   recordCityVisit(state, stop.id); save();
@@ -248,27 +258,16 @@ async function visit(stop) {
     if (!current(owner)) return;
     state.flags._ch2_rules_read = true; save();
   }
-  // 配達の受け渡しは店内で読む（2026-11-15 オーナー指示・#3652。#1706 の店頭受け渡しを改める）。
-  // 挨拶は店頭のまま、受け渡しだけ店内の絵（ROOMS）へ替える。この後の店内の場面と同じ絵なので流れは切れない。
+  // 挨拶から受け渡し、店内の会話まで同じ背景で続ける。
   // 街の遊び場の紹介（ボドゲカフェ・水族館・銭湯）は初日に続けて読まず、DAY2以降にその店へ初めて通った時に読む（VOL13・ch2-preparation.js）。
   if (delivering) {
-    if (!await scene(`remake_ch2_delivery_${stop.id}`, ROOMS[stop.id])) return;
+    if (!await scene(`remake_ch2_delivery_${stop.id}`, deliveryRoom)) return;
     finishChapterTwoDelivery(state, stop.id); save();
-  }
-  // J05: 配達で来たら、そのまま店内へ入って店主と話す（「店内をのぞく」は出さない）。
-  // 室内の絵が間に合わないときだけ、通常訪問と同じ店頭カード（再読み込みできる）に落とす。
-  if (delivering && ROOMS[stop.id]) {
-    const ready = await withScenePreparation(imageReady(ROOMS[stop.id], 15000));
-    if (!current(owner)) return;
-    if (ready) {
-      if (!await scene(`ch2_city_${stop.id}_inside`, ROOMS[stop.id], undefined, stop)) return;
-      state.flags[`_ch2_city_inside_${stop.id}`] = true; save();
-      // あげはのプリクラは入口の機械なので、店内に入ってから撮る。
-      if (stop.id === "ageha" && !await offerAgehaPurikura(ROOMS.ageha)) return;
-      if (!await mapBackground()) return;
-      renderMap();
-      return;
-    }
+    if (!await scene(`ch2_city_${stop.id}_inside`, deliveryRoom)) return;
+    state.flags[`_ch2_city_inside_${stop.id}`] = true; save();
+    if (stop.id === "ageha" && !await offerAgehaPurikura(deliveryRoom)) return;
+    if (await mapBackground()) renderMap();
+    return;
   }
   if (stop.id === "ageha" && !await offerAgehaPurikura(ROOMS.ageha)) return;
   if (ROOMS[stop.id]) renderStop(stop);
@@ -276,15 +275,18 @@ async function visit(stop) {
 }
 
 function renderStop(stop, failed = false) {
+  const delivering = deliveryPending(state, stop.id);
   session.scene = "stop";
+  showHud(false);
   showScreen("ch2-stop", el("main.ch2-shell.ch2-stop", { dataset: { test: test("stop"), stop: stop.id } }, [el("div.ch2-stop-card.panel", [
     el("p.ch2-kicker", { text: "第2章・DAY1 / 配達" }),
     storeLogo((stop.shopId || `ch2_${stop.id}`), { width: 240, height: 140 }),
     el("h1", { text: stop.sceneLabel || stop.name }),
-    el("p", { text: "少し中を見せてもらうか、次の場所へ向かおう。" }),
-    failed ? el("p.ch2-room-warning", { role: "status", text: "室内を読み込めませんでした。再読み込みするか、地図へ戻れます。" }) : null,
+    failed ? el("p.ch2-room-warning", { role: "status", text: "室内を読み込めませんでした。再読み込みするか、地図へ戻れます。" })
+      : el("p", { text: "少し中を見せてもらうか、次の場所へ向かおう。" }),
     el("div.ch2-actions", [
       button(failed ? "室内を再読み込み" : "店内をのぞく", "inside", async () => {
+        if (delivering) return visit(stop);
         const owner = session;
         const ready = await withScenePreparation(imageReady(ROOMS[stop.id], 15000));
         if (!current(owner)) return;
@@ -370,16 +372,34 @@ function renderMap() {
   for (const stop of stops) {
     const done = deliveries?.done?.[stop.id];
     const blocked = stop.id === "station" && !canReturn;
-    const logo = stop.id === "station" ? null : storeLogo(ROOMS[stop.id] ? (stop.shopId || `ch2_${stop.id}`) : stop.id, { width: 68, height: 42 });
-    const pin = el(`button.spot-pin.${stop.id === "station" ? "pin-station" : "pin-store"}${logo ? ".branded" : ""}`, { type: "button", style: { left: `${stop.x}%`, top: `${stop.y}%` },
-      dataset: { test: test(stop.id === "station" ? "station" : `pin-${stop.id}`), read: String(visited.has(stop.id)), spot: stop.id },
-      "aria-pressed": "false", "aria-label": `${stop.name}${deliveryPending(state, stop.id) ? "・配達先" : ""}`,
+    const isStation = stop.id === "station";
+    const isHall = stop.id === "c_station";
+    const isDeliveryShop = !!ROOMS[stop.id];
+    const spotId = isDeliveryShop ? (stop.shopId || `ch2_${stop.id}`) : isHall ? "ch2_tournament_hall" : stop.id;
+    const logo = isStation ? null : storeLogo(isHall ? "c_station" : spotId, { width: 82, height: 46 });
+    const category = {
+      station: "travel", c_station: "venue", ch2_shop: "shop", ch2_c_station: "shisha",
+      ch2_aquarium: "aquarium", ch2_sento: "bath", trpg_bar: "game",
+    }[stop.id] || "shisha";
+    const pending = deliveryPending(state, stop.id);
+    const objective = pending ? "配達先" : isHall && !visited.has(stop.id) ? "会場未確認" : "";
+    const pin = el(`button.spot-pin.${isStation ? "pin-station" : "pin-store"}${logo ? ".branded" : ""}`, { type: "button", style: { left: `${stop.x}%`, top: `${stop.y}%` },
+      dataset: {
+        test: test(isStation ? "station" : `pin-${stop.id}`),
+        read: String(visited.has(stop.id)), spot: spotId, storeSign: !!logo, destinationType: category,
+        ...(stop.dayOneDesc ? { summary: stop.dayOneDesc } : {}),
+        ...(objective ? { objective, objectiveOrder: pending ? 1 : 2 } : {}),
+      },
+      "aria-pressed": "false", "aria-label": objective ? `${stop.name}・${objective}` : stop.name,
       onclick: () => selected === stop && !blocked ? go(stop) : select(stop, pin) }, [
-      el("div.shield", [el("span.ico", [stop.id === "station"
-        ? el("span.train-icon", { html: TRAIN_ICON_SVG })
-        : logo || el("span", { text: stop.glyph || (stop.id === "c_station" ? "会" : ""), "aria-hidden": "true" })])]),
+      el("div.pin-visual", [el("div.shield", [
+        objective ? el("i.evt-badge", { text: "!", "aria-label": objective }) : null,
+        el("div.ico", [isStation
+          ? el("span.pin-symbol", { html: TRAIN_ICON_SVG })
+          : logo || el("span", { text: stop.glyph || (isHall ? "会" : ""), "aria-hidden": "true" })]),
+      ])]),
       el("span.sub-label", { text: stop.name }),
-      el("small.pin-status", { text: deliveryPending(state, stop.id) ? "配達先" : done ? "お届け済み" : visited.has(stop.id) ? "確認済み" : stop.outing ? "教えてもらった場所" : "" }),
+      el("small.pin-status", { text: pending ? "配達先" : done ? "お届け済み" : visited.has(stop.id) ? "確認済み" : stop.outing ? "教えてもらった場所" : "" }),
     ]);
     if (stop.id === nextStop) pin.classList.add("guide");
     if (blocked) {
@@ -396,7 +416,7 @@ function renderMap() {
     acceptChapterTwoDeliveries(state); save();
     if (await mapBackground()) renderMap();
   }));
-  const root = el("main.map.ch2-shell.ch2-map.ch2-map-main", { class: session.mapAvailable ? "" : "is-map-missing", dataset: { test: test("map"), phase: session.mapAvailable ? "ready" : "unavailable" } }, [
+  const root = el("main.map.ch2-shell.ch2-map.ch2-map-main", { class: session.mapAvailable ? "" : "is-map-missing", dataset: { test: test("map"), region: "widehanga", phase: session.mapAvailable ? "ready" : "unavailable" } }, [
     el("div.map-pins", { "aria-label": `${CH2_CITY_NAME}の行き先` }, pins), info,
     el("aside.map-notice.ch2-route-note", [el("strong", { text: "進み具合" }), el("span", { text: progressText(), dataset: { test: test("route-progress") } })]),
   ]);
