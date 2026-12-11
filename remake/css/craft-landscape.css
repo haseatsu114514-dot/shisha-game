@@ -1,4 +1,7 @@
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */
+/* 「現在」「予想」の凡例は縦画面の目盛り専用。 */
+.bench-right > .draw-feel-gauge > .draw-gauge-key { display: none; }
+
 /* スマホ横持ち専用。stage倍率とPC設計は保持。
    setupは現行機材gridがある場合だけ。水入れ/FOIL/HEAT等は対象外。
    mixはlist/side内部だけ。外枠・ヘルプ・温度計は既存のまま。 */

@@ -294,6 +294,7 @@
         "asset_sources/ui/craft-stage-20261110/stage_src.css",
         "remake/css/craft-stage.css",
         "remake/css/craft-phone.css",
+        "remake/css/craft-landscape.css",
         "remake/css/wide-craft.css",
         "remake/test/browser/craft_phone_text.mjs"
       ],
