@@ -33,7 +33,7 @@ import { assistEffect } from "./retry-assist-level.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
-import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull } from "./flavor-life.js";
+import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
 import { actualExpressionCard } from "./flavor-guide.js";
@@ -1008,18 +1008,23 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     // 交換アニメーションと同じ加熱を、最後まで進めた位置で予告する。
     const exchangeTemperature = (from, add, progress = 1) => clamp(from + add * progress, 0, 1);
     const swapDestination = (n) => n ? exchangeTemperature(coreTemp, addedHeat(n)) : coreTemp;
+    // 一気に大きく温度を上げる交換は葉を傷める（2026-12-11 オーナー。flavor-life.js の swapJumpFrom）
+    const swapLeafDamage = (n) => n ? leafDamageForSwap(cs, addedHeat(n)) : 0;
     let selected = 0;
     const selectCount = (n) => {
       selected = n;
       swapButtons.forEach((button, index) => setAttr(button, "aria-pressed", String(index === n)));
       const temp = swapDestination(n);
-      thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${temperatureWord(temp)[0]}`);
+      const leafNote = swapLeafDamage(n) > 0 ? "・葉が傷む" : "";
+      const word = isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${word}${leafNote}`, n ? word : "");
     };
     const swapButtons = options.map(n => {
       const temp = swapDestination(n);
-      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${temperatureWord(temp)[0]}`}` : "0個。温度は今のまま";
+      const hurts = swapLeafDamage(n) > 0;
+      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${temperatureWord(temp)[0]}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : "0個。温度は今のまま";
       return el("button.btn.care-coal", { type: "button", "aria-label": label, title: label,
-        dataset: { test: `care-coal-${n}` }, onclick: () => selectCount(n),
+        dataset: { test: `care-coal-${n}`, ...(hurts ? { leafDamage: "1" } : {}) }, onclick: () => selectCount(n),
       }, [el("span.btn-label", { text: `${n}個` })]);
     });
     let pick;
@@ -1082,6 +1087,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     choice.replaceChildren(el("p.care-coals-lead", { text: "焼きたての炭に入れ替えた。熱が戻ってくる" }));
     SE.coalPlace();
     const from = coreTemp, add = addedHeat(coals), started = gameClock.now();
+    const leafHit = leafDamageForSwap(cs, add);
     const exchangeTime = handlingFactor(cs, "exchangeTime");
     const dur = (autoSkill() ? 200 : 1400) * exchangeTime;
     for (;;) {
@@ -1093,6 +1099,17 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (isBurnt(T)) { fail("burnt"); break; }
       if (k >= 1) break;
       await new Promise(requestAnimationFrame);
+    }
+    // 一気に上がった熱で葉が傷む。吸いすぎと同じく、傷んだ分だけ適温帯を取り直す
+    if (!abandoned && !failed && leafHit > 0) {
+      applyLeafDamage(cs.leaf, leafHit);
+      bands = temperatureBands(cs); ideal = bands.ideal;
+      setBenchLeaf(cs, true);
+      SE.hit(); shake(undefined, 380);
+      choice.replaceChildren(el("p.care-coals-lead", { dataset: { test: "care-leaf-hit" }, text: "一気に熱が上がって、葉が傷んだ" }));
+      render();
+      if (cs.leaf.hp <= 0) fail("leaf");
+      else await sleep(autoSkill() ? 40 : 900);
     }
     choice.remove();
     choosing = false;

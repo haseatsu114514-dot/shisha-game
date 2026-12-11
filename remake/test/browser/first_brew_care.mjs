@@ -48,7 +48,10 @@ async function exchange(page, count) {
   await page.locator(`${t(`vt-care-coal-${count}`)}[aria-pressed="true"]`).waitFor();
   assert.equal(await choices.nth(4).getAttribute("aria-pressed"), "false");
   assert.equal(await gauge.getAttribute("aria-valuenow"), current);
-  const projected = await page.locator(".vtc-th-projected:visible").evaluate(n => parseFloat(n.style.bottom) / 100);
+  // 行き先（金の針・矢印・「替えたらここ」・VCA11）は替える時だけ。0個（今のまま）は出さず、温度は今のまま
+  const projected = count ? await page.locator(".vtc-th-projected:visible").evaluate(n => parseFloat(n.style.bottom) / 100) : Number(current);
+  if (count) assert.match(await page.locator(".vtc-th-projected:visible").innerText(), /替えたらここ\s*\S+/);
+  else assert.equal(await page.locator(".vtc-th-projected:visible, .vtc-th-ghost:visible").count(), 0, "0個では行き先を出さない");
   await page.locator(t("vt-care-confirm")).tap();
   await page.locator(t("vt-care-return")).waitFor();
   // 縦の外枠は本編の #stage の外にある。実際の画面内で文字・ボタンの収まりと到達性を測る。
