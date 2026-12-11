@@ -1,5 +1,6 @@
 // ろくろ（陶芸のミニゲーム・remake/previews/rokuro/）を実際のブラウザで: 縦の板が画面に収まる、はじめの札と「？」の遊び方、
 // 手で芯出しを進められる、立体（WebGL）の手と道具の絵・2D に戻した時も遊べる、本編から開いた時（iframe・?embed=1）に「これにする」で結果を1回だけ送って閉じる、画像が読める。
+// 合図とゲージはパッドの外（押す指で隠れない所）に出し、工程の目安・仕上げの流れ・結果の工程ごとの点を読める（Issue #5149）。
 // サーバーを8123で起動後: node remake/test/browser/rokuro_preview.mjs（ARTIFACT_DIR に画面を保存）
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -70,6 +71,13 @@ try {
     await page.mouse.click(pedal.x + pedal.width / 2, pedal.y + pedal.height * 0.15);
     assert((await snap(page)).pedal > 0.75, 'ペダルの上を押すと速く回る');
     await page.locator('#coach').filter({ hasText: '押す・離す' }).waitFor();
+    // 読む所（合図・ゲージ）は押す所（パッド）の外。押している指の下で「押す」が「離す」に変わらない
+    const cue = await page.locator('#cue').boundingBox();
+    assert(cue.y + cue.height <= pad.y + 1, `合図の帯はパッドの上 ${JSON.stringify({ cue, pad })}`);
+    assert.equal(await page.locator('#pad #pad-word, #pad .gauge').count(), 0, '合図とゲージをパッドの中に置かない');
+    assert(await page.locator('#cue .gauge').isVisible(), '芯出しのゲージは合図の帯に出す');
+    assert.equal(await page.locator('#coach-why').getAttribute('data-chip'), '目安', '工程の成功の目安を出す');
+    assert.match(await page.locator('#coach-why').innerText(), /ぶれ/);
     await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
     const waitForCue = word => page.waitForFunction(cue =>
       document.getElementById('board').dataset.step !== 'center' || document.getElementById('pad-word').textContent === cue,
@@ -122,6 +130,11 @@ try {
     assert.equal(shown.grade, 'S');
     assert.match(shown.name, /^雲窯の(筒|平)ハガル$/);
     for (const [id, ok] of shown.images) assert(ok, `画像が読めない: ${id}`);
+    // 適温の幅には比べる基準、評価には工程ごとの点（重み付き）、性能は形で決まること
+    assert.equal(await frame.locator('#res-width-base').textContent(), '標準 ×1.00');
+    assert.match(await frame.locator('#res-why').textContent(), /性能は形で決まり、評価では変わらない/);
+    assert.deepEqual(await frame.locator('#res-steps li small').allTextContents(), ['芯出し', 'くぼみ', '挽き上げ', '形', '糸切り']);
+    assert.match(await frame.locator('#res-score-head').textContent(), /^評価S（\d+点）/);
     assert.deepEqual(await page.evaluate(() => window.__messages), [], '「これにする」の前は何も送らない');
     assert.deepEqual([await frame.locator('#res-tier-name').textContent(), await frame.locator('#res-tier-text').textContent()],
       ['初級', 'クリア！ 中級が開いた'], '結果の札に段とクリア');
@@ -164,7 +177,12 @@ try {
       }
     });
     await page.locator('#finishing').waitFor({ state: 'visible' });
+    // 糸切りのあとは見るだけの仕上げ。操作の欄をしまい、流れの札でいまの段を示す
+    assert(await page.locator('.controls').isHidden(), '仕上げの間は操作の欄を出さない');
+    assert(await page.locator('.finish-auto').isVisible(), '操作がいらないことを出す');
+    assert.equal(await page.locator('#finish-flow li.now').getAttribute('data-stage'), 'holes');
     await page.locator('#finishing[data-finishing-stage="kiln"]').waitFor();
+    assert.equal(await page.locator('#finish-flow li.now').getAttribute('data-stage'), 'kiln');
     assert(await page.locator('#finish-count').isHidden(), '窯焼きには穴のカウンターを出さない');
     await until(page, '結果の札', s => s.phase === 'result');
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5', '焼き上がりまでに5つの穴を開ける');
@@ -200,6 +218,25 @@ try {
     const s = await snap(page);
     assert.equal(s.tier, 'normal');
     assert.deepEqual(s.sessionClears, ['easy']);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  // 小さいスマホ（320×568）: 結果の札が空いた高さを使い、「これにする」を押しやすい大きさにする。メグルの一言にかからない
+  {
+    const context = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true });
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(page_url('mute=1&tier=easy&pilot=auto&shape=hira&rate=6'));
+    await until(page, '結果の札', s => s.phase === 'result');
+    const box = await page.evaluate(() => {
+      const r = id => document.querySelector(id).getBoundingClientRect();
+      return { keep: r('#keep'), again: r('#again'), card: r('#result'), talk: r('.talk'), steps: r('#res-steps') };
+    });
+    assert(box.keep.height >= 40 && box.again.height >= 40, `ボタンは40px以上 ${JSON.stringify(box.keep)}`);
+    assert(box.keep.bottom <= 568 && box.card.bottom <= box.talk.top + 1, `札はメグルの一言の上に収まる ${JSON.stringify(box)}`);
+    assert(box.steps.bottom <= box.keep.top, '工程ごとの点はボタンの上');
+    await page.screenshot({ path: `${out}/small-result.png` });
     assert.deepEqual(errors, []);
     await context.close();
   }

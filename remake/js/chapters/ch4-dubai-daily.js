@@ -2,13 +2,13 @@
 // オーナー「3も4も14日」）。日付・昼夜・体力・睡眠・天気・LIMEの受信箱・地図・育成（上限90）・寝る前の家シーシャは
 // 日常ループが持つ。ドバイDAY1〜12がこの日常、DAY13は前夜祭と前夜（ch4.js の今までの「前夜」の流れ）、DAY14が世界大会。
 // ここはドバイだけの部分:
-//   - 行き先: スーク・FESTA・中心地のカフェ・路地裏のカフェ（約束の後）・龍龍水煙所（王煙楼の店）・なると会う・公式練習会場・
+//   - 行き先: スーク・FESTA・カフェ・ランタン・路地裏のカフェ（約束の後）・龍龍水煙館（王煙楼の店）・なると会う・公式練習会場・
 //     クリーク沿い・Dr.fookah ドバイ店・モスク（火種がある時・見学時間）・宿
-//   - 龍龍水煙所: 王煙楼の店がドバイに出した店。ほかの章のライバルの店と同じく、通うと好感度と段階の会話が進む（ch4-longlong.js）
+//   - 龍龍水煙館: 王煙楼の店がドバイに出した店。ほかの章のライバルの店と同じく、通うと好感度と段階の会話が進む（ch4-longlong.js）
 //   - 必須の出会い（FESTAの太陽・スークの出会い・路地裏の約束）は、期限の夜までに寄らなければその夜に読む
 //   - 再訪の会話は data/dialogue/ch4_dubai_daily.json から巡回して読む
 //   - スミさんからの夜の電話（#3097 計画 4-1）: DAY7 の時差の電話を読んだ後の夜に宿で休むと、休む場面の代わりに一本ずつ読む
-//   - 中心地のカフェ・路地裏のカフェは、来店のたびに現地のメニューから一台頼んで味わう（ch4-dubai-cafe.js。2026-11-02
+//   - カフェ・ランタン・路地裏のカフェは、来店のたびに現地のメニューから一台頼んで味わう（ch4-dubai-cafe.js。2026-11-02
 //     オーナー「カフェで吸えたりとかにしよう」）。ドバイで一台吸う来店は現地の相場をきりよく（2026-11-02 オーナー「シーシャは6000 カフェは3000 できりよくいく」）:
 //     専門店（FESTA）6,000円・カフェ（中心地・路地裏）3,000円。調べた相場（1ディルハム≒43.5円）は
 //     専門のラウンジ 100〜150ディルハム、モール・中心地のカフェ 65〜75ディルハム、下町の小さなカフェ 30〜70ディルハム
@@ -119,9 +119,9 @@ export const DUBAI_DAILY_IDS = Object.freeze([
 
 const read = id => chapterFourProgress(state).read[id] === true;
 const DUBAI_SHIFT_KEY = "dubai:center_cafe_shift";
-/** 中心地のカフェのシフト（店番・Issue #4254）が解禁されているか（初回訪問 ch4_dubai_cafe の読了後）。 */
+/** カフェ・ランタンのシフト（店番・Issue #4254）が解禁されているか（初回訪問 ch4_dubai_cafe の読了後）。 */
 export const dubaiShiftUnlocked = (value = state) => chapterFourProgress(value).read.ch4_dubai_cafe === true;
-/** 中心地のカフェのシフトに今入れるか（解禁済み・昼から2コマ）。 */
+/** カフェ・ランタンのシフトに今入れるか（解禁済み・昼から2コマ）。 */
 export const dubaiShiftOpen = (value = state) => dubaiShiftUnlocked(value) && value.slot === 0;
 const dubaiDay = (value = state) => Math.max(1, value.day - chapterFourProgress(value).startDay + 1);
 const innToolCareDue = () => dubaiDay() >= 2 && !read("ch4_inn_tool_care");
@@ -138,8 +138,8 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.souq, id: "ch4_dubai_souq", place: "souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: CH4_PLACE_BG.souq, stamina: -10, stat: "insight", desc: "スパイスの匂いが立つ市場。歩くたびに、違うものが目に入る。屋台で軽いものも買える。" }),
   // ドバイのライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。
-  // FESTA は初めて太陽に会う場面（期限の夜にもここで読む ch4_festa）の後から、龍龍水煙所は王煙楼に会った後から休む。
-  // 中心地のカフェ（昼のシフト）・路地裏のカフェ（約束の場面）は休まない
+  // FESTA は初めて太陽に会う場面（期限の夜にもここで読む ch4_festa）の後から、龍龍水煙館は王煙楼に会った後から休む。
+  // カフェ・ランタン（昼のシフト）・路地裏のカフェ（約束の場面）は休まない
   spot({ ...DUBAI_MAP_PLACES.festa, id: "ch4_dubai_festa", place: "festa", area: "大会会場の出張ブース", theme: "rival", glyph: "煙",
     closedOn: 3, closedFrom: festaMet,
     face: "da_silva", teacher: "da_silva", preview: CH4_PLACE_BG.festa, cost: 6000, stamina: -12, stat: "charm", desc: "手拍子と炭の匂いのする、太陽の店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
@@ -147,8 +147,8 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
     preview: CH4_PLACE_BG.center_cafe, cost: 3000, stamina: -10, stat: "sense", desc: "立派なカフェ。現地のメニューから一台頼んで、給仕と客の作法も見る。一台3,000円（約70ディルハム）。夜がにぎわう。" }),
   spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch4_dubai_alley", place: "alley_cafe", area: "路地の奥", theme: "store", glyph: "茶",
     preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ。現地のメニューから一台頼んで吸う。一台3,000円（約70ディルハム）。夜は常連が集まる。" }),
-  // 龍龍水煙所（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
-  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
+  // 龍龍水煙館（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
+  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙館", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
     face: LONGLONG_CHAR, freshnessKey: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
     closedOn: 5, closedFrom: value => !!value?.met?.[LONGLONG_CHAR],
     desc: "中国の水煙の老舗が、世界大会に合わせて出した店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
@@ -170,7 +170,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
 const festaBondDue = () => read("ch4_festa") ? nextDubaiBondStory(state, "da_silva", "festa", affinityLevel("da_silva")) : null;
 
 function spotHasNew(entry) {
-  if (chainStageAt(state, entry.place)) return true; // 通いの続きの次の段（chapters/visit-chains.js。中心地のカフェ・宿）
+  if (chainStageAt(state, entry.place)) return true; // 通いの続きの次の段（chapters/visit-chains.js。カフェ・ランタン・宿）
   // 訪問時と同じ初回条件・巡回記録を見る。一巡後は会話を続けても新着にはしない。
   if (entry.place === "festa" && festaBondDue()) return true;
   if (["souq", "festa", "center_cafe", "alley_cafe"].includes(entry.place))
@@ -199,7 +199,7 @@ const spotNow = entry => {
     const visitHint = innDayCallHint()?.short;
     return visitHint ? { ...current, visitHint } : current;
   }
-  // 中心地のカフェ: 初回訪問後は昼のシフト（店番・2コマ）も選べる。所持金が一台分に足りない昼でもシフト目的で入れるよう地図の利用料を 0 にする。
+  // カフェ・ランタン: 初回訪問後は昼のシフト（店番・2コマ）も選べる。所持金が一台分に足りない昼でもシフト目的で入れるよう地図の利用料を 0 にする。
   if (current?.place === "center_cafe" && dubaiShiftUnlocked(state)) {
     const shiftNote = dubaiShiftOpen(state)
       ? `昼はシフト（店番・2コマ・${floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission)}）にも入れる。`
@@ -494,7 +494,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   if (entry.place === "inn") { const chain = await visitInnChain(owner, staminaGuard); if (chain) return chain; }
   // 読了・LOADなどで地図の無料表示が古くなっても、通常の一台を無料にしない。
   if (entry.place === "longlong") entry = spotNow(CH4_DUBAI_SPOTS.find(spot => spot.place === "longlong"));
-  // 中心地のカフェ: 初回訪問後は「客として一台吸う」か「シフトに入る（店番・2コマ）」を選ぶ（Issue #4254）。
+  // カフェ・ランタン: 初回訪問後は「客として一台吸う」か「シフトに入る（店番・2コマ）」を選ぶ（Issue #4254）。
   if (entry.place === "center_cafe" && dubaiShiftUnlocked(state)) {
     const baseCafe = CH4_DUBAI_SPOTS.find(spot => spot.place === "center_cafe");
     const customerCost = baseCafe.cost || 0;
@@ -503,7 +503,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
     const doneToday = state.visitedDay?.dubai_cafe_shift === state.day;
     const shiftAvailable = canShift && !doneToday;
     const pick = await modal({
-      title: "中心地のカフェ",
+      title: "カフェ・ランタン",
       className: "dubai-cafe-choice",
       body: "現地のメニューから一台吸うか、店のシフト（店番）に入るか。",
       options: [
@@ -608,7 +608,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   // 太陽: 来店ごとに通いの小会話と同じ +8（IR23）。段階の会話を読んだ来店は、ほかの店の段階と同じ +16
   if (entry.place === "festa") gainAffinity("da_silva", visitAffinity(festaBond ? "story" : "talk"));
   if (entry.place === "naru") gainAffinity("naru", 5);
-  // 龍龍水煙所: ほかの章のライバルの店と同じ値（段階の会話 +16・通いの小会話 +8。core/stats.js の visitAffinity）
+  // 龍龍水煙館: ほかの章のライバルの店と同じ値（段階の会話 +16・通いの小会話 +8。core/stats.js の visitAffinity）
   if (longlong) gainAffinity(LONGLONG_CHAR, visitAffinity(longlong.kind === "story" ? "story" : "talk"));
   // 心得の盤の授業（SPEC 2.6・SBD50）: 会いに行った店で、灯した授業があれば相談して話を聞く（FESTA＝太陽）。
   // 路地裏のカフェの日常の会話で話すのは店員で、シェイクの授業は大会で名を明かすまで伏せる。シェイクへの相談は第5章の屋敷（ch5-dubai.js）。
@@ -617,7 +617,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
 }
 
 /**
- * 中心地のカフェのシフト（店番・Issue #4254）。
+ * カフェ・ランタンのシフト（店番・Issue #4254）。
  * 昼から夜までの2コマ（体力40）。基本給（第4章 21,000円）＋売上の歩合10%＋手当。中断・LOADで巻き戻す。
  */
 async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds } = {}) {
@@ -831,7 +831,7 @@ async function readCafeChain(entry, due, owner) {
 }
 
 /**
- * 通いの続きの宿の段: 中心地のカフェで知った「ボウルだけ替える」吸い方を、持ってきた台で試す（1行動・体力10・技術）。
+ * 通いの続きの宿の段: カフェ・ランタンで知った「ボウルだけ替える」吸い方を、持ってきた台で試す（1行動・体力10・技術）。
  * 道具の手入れ（DAY2）・前日リハーサル・試作の講評の途中はそちらが先。「いつもの宿」を選ぶと null（休む・試作などの、いつもの宿へ）。
  */
 async function visitInnChain(owner, staminaGuard) {

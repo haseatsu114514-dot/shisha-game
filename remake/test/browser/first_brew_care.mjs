@@ -71,8 +71,8 @@ await suite("first-brew-care", async check => {
     assert.match(lesson, /替えたら戻していい/); assert.doesNotMatch(lesson, /最低1回/);
     // 問いは1回だけ。上の一言はスミさんの指南にする（#4884）。
     const [say, ask] = await page.locator(".vtc-care-pic p").allInnerTexts();
-    assert.match(say, /^スミ「/); assert.doesNotMatch(say, /炭を何個変える/);
-    assert.equal(ask, "炭を何個変える？");
+    assert.match(say, /^スミ「/); assert.doesNotMatch(say, /炭を何個[変替]える/);
+    assert.equal(ask, "炭を何個替える？");
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
     await exchange(page, 1);
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-choice-${draw}.png` });

@@ -54,7 +54,8 @@ export const isLoading = () => !!document.querySelector("#boot:not(.done), .load
 export function scenePreparation() {
   const notice = document.querySelector("#fx > .vn-loading, #stage > .vn-loading, #screen > .bench:not(.done) > .craft-loading");
   if (notice || document.querySelector('#stage[aria-busy="true"], #screen > .bench:not(.done)[aria-busy="true"]')) {
-    return { kind: "loading", label: notice?.textContent.trim() || "" };
+    // map: 地図を開く前の待ち（daily/map.js の chooseSpot）。覆いは前の背景を出さない（VMC03）
+    return { kind: "loading", label: notice?.textContent.trim() || "", map: notice?.dataset.test === "map-loading" };
   }
   return null;
 }

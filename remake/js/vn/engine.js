@@ -635,7 +635,7 @@ function finish(cancelled = false) {
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
   releaseDuck(r);
-  if (r.bgmSwitched) playBgm(r.bgmBefore);
+  if (r.bgmSwitched) playBgm(r.bgmBefore, { resumeFading: true });
   r.resolve({ id: r.id, visited: r.visited, ...(cancelled ? { cancelled: true } : {}) });
 }
 

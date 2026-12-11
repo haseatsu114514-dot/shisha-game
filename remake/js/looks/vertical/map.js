@@ -8,6 +8,7 @@ import { FIT_DAYS } from "../../core/illness.js";
 import { kilnPiece } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
+import { tallMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
@@ -25,25 +26,17 @@ import("../../daily/spots.js").then((module) => { spotsModule = module; }).catch
 const spotDef = (id) => { try { return spotsModule?.spotById(id) || null; } catch { return null; } };
 const MAP_ASPECT = 16 / 9;
 const CROSS_AXIS_WEIGHT = 2.5;
+// 寄った表示で、16:9 の地図の高さを地図の箱の何割に収めるか（camera）
+const FOCUSED_HEIGHT = 0.68;
 // 縦画面の地図は、章ごとに 1:1 で描き直した正方形の絵（#4888）を使い、全体表示で上下を空けない（MSV07）。
 // 橙須は共通背景から正方形。他の街はここで16:9から切り替える。ピンは正方形の絵の百分率（map-places.js の SQUARE_PINS）で、昼と夜は同じ構図・同じ座標。
 // その地域に正方形の座標が無い行き先が一つでもある時（第5章だけの行き先など）は、16:9 の絵と従来の座標のまま出す。
-const TALL_MAPS = [
-  [/bg_osu_map_(?:tall_)?(day|night)\.(webp|png)(?=$|[?#])/, "bg_osu_map_tall_$1.$2"],
-  [/bg_widehanga_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_widehanga_map_tall_$1.$2"],
-  [/bg_tokyo_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_tokyo_map_tall_$1.$2"],
-  // ドバイは昼（bg_dubai_map）と、夜の行動枠の夕景（bg_dubai_map_dusk）
-  [/bg_dubai_map\.(webp|png)(?=$|[?#])/, "bg_dubai_map_tall_day.$1"],
-  [/bg_dubai_map_dusk\.(webp|png)(?=$|[?#])/, "bg_dubai_map_tall_dusk.$1"],
-];
 // 正方形の縦横比（16:9 × 56.25% ＝ 1）。全体表示の広げ方の計算に使う
 const TALL_BAND = { top: 21.875, span: 56.25 };
 // 正方形の全体表示は画面の箱いっぱいに広げ、はみ出す左右は片側この割合まで切る（ピンの看板は横10〜90%に収まる）
 const TALL_CROP = 0.065;
-const tallMap = (url) => {
-  const hit = url && TALL_MAPS.find(([pattern]) => pattern.test(url));
-  return hit ? url.replace(hit[0], hit[1]) : "";
-};
+// 正方形の絵の名前の対応表は daily/map-art.js（本編の地図の先読みと共通）
+const tallMap = tallMapUrl;
 /** 地図に出るピンがすべて正方形の座標を持つか（隠れているピンも含める。出てくる演出の途中で絵を替えない）。 */
 const squareCovers = (pins, region) => pins.length > 0
   && pins.every(pin => squarePinPosition(region, pin.dataset.spot, pin.dataset.destinationType));
@@ -168,6 +161,7 @@ function readPins(source, square = false) {
       area: def?.area || "",
       cost: Number(pin.dataset.cost) || 0,
       category: pin.dataset.destinationType || (pin.classList.contains("pin-station") ? "travel" : "place"),
+      summary: pin.dataset.summary || "",
       storeSign: pin.dataset.storeSign === "true",
       objective: pin.dataset.objective || "",
       objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
@@ -206,6 +200,7 @@ export function createMapScene(frame) {
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
   let cardPin = null, sheetSig = "", actionSig = "", lastLiveSel = null;
+  const cursorGauges = new WeakMap(); // 看板ごとの、矢印の上端の高さと上の表示の下端（markCursorRoom）
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
   let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null;
   let revealSpot = null, revealPosition = null, poppingPin = null;
@@ -260,8 +255,9 @@ export function createMapScene(frame) {
     const w = tracking && viewBox ? viewBox.w : view.clientWidth;
     const h = tracking && viewBox ? viewBox.h : view.clientHeight;
     if (!w || !h) return;
-    // 寄った表示の建物の大きさは、16:9 の地図を縦78%に収めた時のまま（正方形の絵はその上下に続く）
-    const focusedHeight = Math.max(w / MAP_ASPECT, h * 0.78);
+    // 寄った表示の建物の大きさは、16:9 の地図を縦68%に収めた時の大きさ（正方形の絵はその上下に続く）。
+    // 2026-12-11 オーナー「デフォルトのマップの寄りを若干引いて」で 78% → 68%（看板も地図と同じ割合で小さくなる・VMC02）
+    const focusedHeight = Math.max(w / MAP_ASPECT, h * FOCUSED_HEIGHT);
     const mw = focusedHeight * MAP_ASPECT;
     const mh = overview || band ? mw / mapAspect() : focusedHeight;
     const spot = focus || current();
@@ -292,7 +288,21 @@ export function createMapScene(frame) {
     view.classList.toggle("overview", overview);
     markUnder();
   }
-  mapImg.addEventListener("load", () => { if (overview && view.isConnected) camera(false); });
+  mapImg.addEventListener("load", () => {
+    view.classList.remove("map-loading");
+    if (overview && view.isConnected) camera(false);
+  });
+  mapImg.addEventListener("error", () => view.classList.remove("map-loading"));
+
+  /**
+   * 地図の絵を替える（昼⇔夜・別の街）。新しい絵が読めるまで前の絵は出さずに待ち、読めたら薄く出す（VMC03）。
+   * 前は新しい絵が届くまで前の時間帯・前の街の地図が残り、今の地図のピンが古い地図の上に並んでいた。
+   */
+  function showMapArt(src) {
+    if (!src || mapImg.getAttribute("src") === src) return;
+    mapImg.src = src;
+    view.classList.toggle("map-loading", !(mapImg.complete && mapImg.naturalWidth));
+  }
 
   /** 上の表示の下に入ったピンは薄くする（重なって読みにくくならないように）。 */
   function markUnder() {
@@ -307,6 +317,37 @@ export function createMapScene(frame) {
     const { y, mh, scale, w } = viewBox;
     const py = y + mh * scale * parseFloat(node.style.top) / 100;
     node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < w * 0.2);
+    markCursorRoom(node, py);
+  }
+
+  /**
+   * 選んでいる看板の上で弾む矢印（VMC01）が、上の表示（章・日付・お金の帯）に隠れる時は、看板の下から上向きに指す（地図の上端の店）。
+   * 動いている途中の見た目ではなく、行き着く先の位置（viewBox）と、変形を含まない寸法から測る。
+   */
+  function markCursorRoom(node, py) {
+    const arrow = node.querySelector(".vt-pin-arrow");
+    if (!arrow) return;
+    let below = false;
+    if (node.getAttribute("aria-current") === "true") {
+      // 寸法は看板と表示の大きさが同じ間は変わらないので、測るのは選んだ時と寄る・全体を替えた時だけ（指で地図をずらす間は測らない）
+      const key = `${viewBox.overview}|${viewBox.w}x${viewBox.h}`;
+      let gauge = cursorGauges.get(node);
+      if (gauge?.key !== key) {
+        node.classList.remove("cursor-below"); // 上に出した時の位置を測る
+        const body = arrow.closest(".vt-pin-body"), height = body.offsetHeight;
+        // look-vertical.css の倍率: 選んでいる施設の絵の拡大（寄り 1.22・全体 1.1）と、全体表示の看板の縮小（0.62）
+        const grow = body.querySelector(":scope > .vt-pin-sign.facility") ? (viewBox.overview ? 1.1 : 1.22) : 1;
+        const shrink = viewBox.overview ? 0.62 : 1;
+        // 矢印の上端（弾んで上がった分 0.2 も含む）を、看板の根もと（ピンの点）からの高さにする
+        const lift = arrow.parentElement.offsetTop + arrow.offsetTop - arrow.offsetHeight * 0.2;
+        const top = node.classList.contains("has-art") ? 0.08 * height + (lift - height) * grow : lift - height / 2;
+        const hud = frame.hud.getBoundingClientRect(), box = view.getBoundingClientRect();
+        gauge = { key, top: top * shrink, limit: hud.height > 0 ? hud.bottom - box.top : -Infinity };
+        if (hud.height > 0 && height > 0) cursorGauges.set(node, gauge); // 上の表示がまだ出ていない時は、次に動いた時に測り直す
+      }
+      below = py + gauge.top < gauge.limit;
+    }
+    if (node.classList.contains("cursor-below") !== below) node.classList.toggle("cursor-below", below);
   }
 
   function face(person, className = "span.vt-ava") {
@@ -401,6 +442,8 @@ export function createMapScene(frame) {
       }, [
         el("i.vt-pin-ring"),
         el("span.vt-pin-body", [
+          // 選んでいる行き先の目印（VMC01）: 看板の四隅の角と、上で弾む下向きの矢印。選んでいる時だけ CSS で出す
+          el("i.vt-pin-cursor", { "aria-hidden": "true" }, [el("i.vt-pin-arrow")]),
           signOf(pin, mapK),
           people || badge ? el("span.vt-pin-status", { "aria-hidden": "true" }, [people, badge]) : null,
           pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
@@ -420,7 +463,7 @@ export function createMapScene(frame) {
     if (!pin) { name.replaceChildren(); card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
-    const summary = facilitySummary(pin.category);
+    const summary = pin.summary || facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     name.dataset.category = pin.category;
     name.replaceChildren(
@@ -607,17 +650,20 @@ export function createMapScene(frame) {
       }).catch(() => {});
     }
     if (map !== lastMap) { lastMap = map; sel = lastLiveSel = null; }
-    // 地図の絵（本編の背景の層。昼夜で替わる）。縦画面用の正方形の絵があり、出るピンがすべてその座標を持てば替える
+    // 地図の絵（昼夜・地域で替わる）。縦画面用の正方形の絵があり、出るピンがすべてその座標を持てば替える。
+    // 絵の名前は本編の地図が出すはずの絵（data-backdrop）から読む。本編の背景の層は、遅い回線で絵が間に合わないと
+    // 空のまま地図が開くので、それを待たずにこちらで読み込む（VMC03）
     const bg = liveBackground();
     const url = bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "";
+    const art = map.dataset.backdrop || url;
     const allPins = Array.from(map.querySelector(".map-pins")?.children || []);
     // 橙須はピンの準備中も正方形。未登録のピンだけ spotPosition の既定位置に任せる。
-    const tall = region === "home" || squareCovers(allPins, region) ? tallMap(url) : "";
+    const tall = region === "home" || squareCovers(allPins, region) ? tallMap(art) : "";
     if ((tall ? TALL_BAND : null) !== band) {
       band = tall ? TALL_BAND : null;
       sourcePins = [];
     }
-    if ((tall || url) && mapImg.getAttribute("src") !== (tall || url)) mapImg.src = tall || url;
+    showMapArt(tall || art);
     frame.setAmbient(url);
     const source = allPins.filter(pin => pin.style.visibility !== "hidden");
     // 選択のクラスが変わるだけなら、看板の採寸や複製は繰り返さない。
