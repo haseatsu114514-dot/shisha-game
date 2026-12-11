@@ -654,13 +654,13 @@ await suite('ch2-tournament',async check=>{
     // #929: あげはは消えない。悔しさと祝福を両立し、店での次の一台を約束する
     assert.doesNotMatch(afterText,/理由は、聞かないで|扉の向こうへ消えた/);assert.match(afterText,/おめでと、ハジメっち/);assert.match(afterText,/次は、うちの店ね/);
     assert.match(afterText,/スジの通った一台/);
-    const tasteless = afterText.indexOf('今日の一台の味は、一口も思い出せないのに');
-    assert(tasteless > afterText.indexOf('スジの通った一台'), '優勝後も味覚が戻っていない');
+    // 味が遠いことの伏線（#5001 で2行を「煙は出ても、味も、苺の香りも少し遠い。」の1行に畳んだ）
+    assert.match(afterText,/味も、苺の香りも少し遠い/);
     // #1653: 優勝時だけ、結果カードの前に決着の間を置く
     assert.match(afterText,/県代表の座は──/);assert(afterText.indexOf('県代表の座は──')<afterText.indexOf('スジの通った一台'));
     // #929: 章の最後に、はじめのいない店であげはの心の声。読了を記録し、再読込で繰り返さない
     assert.match(afterText,/こんなの、ずるいよ/);assert(s.flags._ch2_read_ch2_tournament_ageha_heart);
-    assert(afterText.indexOf('こんなの、ずるいよ') > tasteless);
+    assert(afterText.indexOf('こんなの、ずるいよ')>afterText.indexOf('味も、苺の香りも少し遠い'));
     assert.match(afterText,/おめでとうの文字が届いていた/);
     // #1653 ⑦: 祝福は実際のLIMEで届き、ありがとうは選んだ返信として履歴に残る。第1章の応援文は第2章で届かない
     const congrats=s.inbox.find(i=>i.id==='ch2_congrats_minto');

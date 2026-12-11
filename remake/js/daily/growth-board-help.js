@@ -128,7 +128,7 @@ export async function openBoardHelp({ page = "flow" } = {}) {
   next.addEventListener("click", () => go(index + 1));
   draw();
   await modal({
-    title: "心得の盤の見方", className: "gboard-help",
+    title: "育成の見方", className: "gboard-help",
     body: el("div.gh", { dataset: { test: "board-help-pages" } }, [dots, el("div.gh-head", [title, el("div.gh-nav", [prev, next])]), body]),
     options: [{ label: "閉じる", value: true, primary: true, test: "board-help-close" }],
   });

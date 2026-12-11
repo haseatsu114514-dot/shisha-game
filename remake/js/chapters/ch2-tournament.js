@@ -75,7 +75,7 @@ function menuButton(owner) {
 }
 const openMenu = createChapterMenu({
   current: live, test: id, title: "県大会 MENU", body: "途中の工程は、その工程の始めから再開できます。",
-  showConfig: false, rulesAvailable: () => true, rulesLabel: "大会の規則",
+  rulesAvailable: () => true, rulesLabel: "大会の規則",
   onLeave: owner => owner.continueRoot?.cleanupContinue(),
 });
 function hud(owner, visible = false) {

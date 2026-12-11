@@ -4,7 +4,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { suite, assertFits, baseURL, storageSnapshot } from "./support.mjs";
-import { STORE_LOGOS } from "../../js/core/store-logos.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const evidence = path.join(root, "docs/qa/ch2-preview");
@@ -78,8 +77,14 @@ async function visit(page, id, { double = false, touch = false, inside = false }
     await assertFits(page, `${test("inside")}, ${test("back-map")}`);
     const shopId = id === "kuraudo" ? "ch2_rei" : `ch2_${id}`;
     const logo = page.locator(`[data-store-logo="${shopId}"] img`);
-    const size = await logo.evaluate(async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; });
-    assert.deepEqual(size, STORE_LOGOS[shopId].sheet, shopId);
+    // 採用ロゴの実物が読めている（代わりの絵ではない）。寸法は店ごとの定義（store-logos.js の sheet。#5137 で店ごとに変わった）
+    const size = await logo.evaluate(async (img, shopId) => {
+      await img.decode();
+      const { STORE_LOGOS } = await import("./js/core/store-logos.js");
+      return { natural: [img.naturalWidth, img.naturalHeight], sheet: STORE_LOGOS[shopId]?.sheet };
+    }, shopId);
+    assert(size.sheet?.every(n => n > 0), `store logo is defined: ${shopId}`);
+    assert.deepEqual(size.natural, size.sheet, `${shopId} logo is the adopted image`);
     await assertFits(page, `[data-store-logo="${shopId}"]`);
     await screenshot(page, `${touch ? 'touch' : 'desktop'}-logo-${id}.png`);
     const next = page.locator(test(inside ? "inside" : "back-map"));

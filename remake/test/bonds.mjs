@@ -646,7 +646,7 @@ try {
     const steps = await import("./js/craft/steps.js");
     const cs = session.newSession("rehearsal");
     session.openBench(cs, { steps: [["setup", "SETUP"]] });
-    const choosing = steps.stepSetup(cs);
+    const choosing = steps.pickEquipment(session.stepPanel("setup", "機材 ハガル"), cs, "bowl");
     const option = await window.T.waitFor('[data-test="opt-suyaki_tsumugi"]');
     const offered = !!option;
     option.click();
@@ -655,8 +655,7 @@ try {
     for (let i = 0; i < 100 && !finished; i++) {
       await new Promise((r) => setTimeout(r, 50));
     }
-    await choosing;
-    const equipped = cs.equip.bowl;
+    const equipped = await choosing;
     const status = await import("./js/daily/status.js");
     const opened = status.openStatus();
     await window.T.waitFor('[data-tab="items"]');

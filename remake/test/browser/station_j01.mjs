@@ -56,7 +56,7 @@ for (const [name, options] of [['pc',{}],['touch',{viewport:{width:844,height:39
  await suite(`station-j01-${name}`,async check=>{
   const hit = (page, id) => name === 'touch' ? page.locator(t(id)).tap() : page.locator(t(id)).click();
   const loadRoundTrip = async page => {
-   await hit(page,'hud-menu'); await hit(page,'menu-tab-system');
+   await hit(page,'hud-menu');
    await Promise.all([page.waitForEvent('load'),hit(page,'menu-title')]);
    await hit(page,'title-continue');
    await page.locator('#screen .map:not(.done)').waitFor();

@@ -265,12 +265,13 @@ await suite("ch1-tournament", async check => {
       Object.assign(T.core.state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true, _coal_mix_unlocked: true });
       T.core.state.owned.push("cube_charcoal");
       T.core.state.coalStock = { ...T.core.state.coalStock, cube_charcoal: 36 }; // 炭は在庫の個数で持つ（COAL01）。キューブ炭を1箱
+      cs.equip.charcoal = "cube_charcoal";
       window.placement = T.steps.stepPlace(cs);
     });
     await page.locator('[data-test="opt-four"]').click();
-    await page.locator('[data-test="opt-mixed"]').click();
     await page.evaluate(() => window.placement);
-    assert.deepEqual(await page.evaluate(() => cs.coalTypes), ["cube_charcoal", "flat_charcoal", "flat_charcoal", "flat_charcoal"]);
+    assert.equal(await page.locator('[data-test="opt-mixed"]').count(), 0);
+    assert.deepEqual(await page.evaluate(() => cs.coalTypes), Array(4).fill("cube_charcoal"));
     await page.evaluate(async () => {
       T.session.craftTest.auto = "good";
       await T.heat.runHeat(cs);
@@ -291,9 +292,8 @@ await suite("ch1-tournament", async check => {
     assert.equal(data.picks, 4);
     assert.equal(data.history.length, 2);
     assert.equal(JSON.stringify(data.history[0]), data.first, "Second care overwrote first care");
-    // 置いた4個のうち1個はキューブ。2回目までの冷却は各炭の倍率の平均で決まる。
-    const mixedCooling = (3 + .92) / 4;
-    assert(Math.abs(data.history[1].startTemp - Math.max(.14, data.history[0].temp - .075 * mixedCooling)) < 1e-9);
+    const cubeCooling = .92;
+    assert(Math.abs(data.history[1].startTemp - Math.max(.14, data.history[0].temp - .075 * cubeCooling)) < 1e-9);
     assert.equal(data.parts.care1, data.history[0].score);
     assert.equal(data.parts.care2, data.history[1].score);
     assert(data.arcade.care1 && data.arcade.care2);

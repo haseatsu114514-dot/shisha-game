@@ -104,8 +104,10 @@ async function watchMusic(page) {
     const vn = await import('./js/vn/engine.js');
     const previous = vn.hooks.onLine;
     window.__ch2SceneMusic = [];
+    window.__ch2SceneMusicLast = {};
     vn.hooks.onLine = (id, line) => {
       previous?.(id, line);
+      window.__ch2SceneMusicLast[id] = audio.currentBgm();
       if (window.__ch2SceneMusic.at(-1)?.id !== id) {
         const bg = document.querySelector('#bg .bg-img:last-child')?.dataset.sceneBg;
         window.__ch2SceneMusic.push({ id, key: audio.currentBgm(), bg });
@@ -214,7 +216,10 @@ await suite('ch2-main', async check => {
     assert.equal(await musicOf(page), 'bgm_yuzugaya', 'Chapter 2 city must replace tournament aftermath music');
     const music = await page.evaluate(() => window.__ch2SceneMusic);
     assert.equal(music.find(row => row.id === 'remake_ch2_departure')?.key, 'tonari');
-    assert.equal(music.find(row => row.id === 'ch2_city_arrival')?.key, 'bgm_yuzugaya');
+    // 到着の1行目は、街の曲の読み込みが間に合わなければ前の曲のまま始まる（ch2.js の prepareSceneBgm は曲を待たずに会話を出す）。
+    // 電車の演出が軽くなり（#5150）、早送りでは電車の間に読み込む時間が無い。到着の場面の中で街の曲へ替わることを確かめる。
+    assert(['tonari', 'bgm_yuzugaya'].includes(music.find(row => row.id === 'ch2_city_arrival')?.key), 'Arrival starts on the departure track or the city track');
+    assert.equal(await page.evaluate(() => window.__ch2SceneMusicLast.ch2_city_arrival), 'bgm_yuzugaya', 'The arrival scene itself switches to the city track');
     const value = await page.evaluate(() => window.__remake.state);
     assert.equal(value.chapter, 2); assert.equal(value.day, 15); assert.equal(value.phase, 'daily');
     assert.equal(value.flags._ch1_cleared, true);

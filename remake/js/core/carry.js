@@ -396,7 +396,7 @@ export const FLAG_EXACT_RULES = [
   ["_city_guest_day", "progression"],
   ["_coal_cube_learned", "unlock"], // キューブ炭の授業（M-W1）
   ["_coal_four_unlocked", "unlock"], // 炭の4点置き（M-W2）
-  ["_coal_mix_unlocked", "unlock"], // フラット炭とキューブ炭の混ぜ置き（M-W2）
+  ["_coal_mix_unlocked", "unlock"], // 旧版の解放記録。現行の炭選びでは参照しない。
   ["_cold_pending", "pending"],
   ["_confession_due", "pending"],
   ["_confession_go", "person"],

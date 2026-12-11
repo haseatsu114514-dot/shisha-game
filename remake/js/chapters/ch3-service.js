@@ -17,8 +17,8 @@ export async function adjustChapterThreeService({ isCurrent = () => true } = {})
   cs.venueLabel = "MUKAI";
   cs.audienceIds = [];
   cs.lessonHelp = { care: {
-    brief: "焼いてあった炭で、一度だけ熱を整える",
-    detail: "先に炭の置き方を選ぼう。外寄りは弱く、内寄りは強く熱が入る。交換する個数を押したら、一口吸って熱を確かめよう。味はましろが確認する。",
+    brief: "炭を焼き足して、一度だけ熱を整える",
+    detail: "温度計を見て焼き足す個数を選ぼう。交換後はそのまま戻すか、一口吸って確かめよう。味はましろが確認する。",
   } };
   cs.eventTitle = "MUKAI";
   cs.eventNote = "店の一台を、一度だけ調整する";

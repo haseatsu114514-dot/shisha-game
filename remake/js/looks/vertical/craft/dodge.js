@@ -44,7 +44,7 @@ export const dodgeView = {
     }
     return { pic, ctrl, spots,
       coach: () => "ハートを動かして、雑念をよけよう",
-      thermo: () => null,
+      thermo: () => ({ node: source?.querySelector(".thermo"), mode: "live", showRange: true, note: "蒸らし後" }),
       sync(panel) {
         const report = panel.querySelector(":scope > .result-card:not(.done) .rc-report");
         const text = report?.dataset.status || "";

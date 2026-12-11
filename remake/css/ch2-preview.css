@@ -139,8 +139,6 @@ html:root body.ch2-main #stage #screen .ch2-map-main .map-info > h2.mi-banner {
 .ch2-main .ch2-map-main .mi-desc { font-size: 16px; }
 .ch2-main .ch2-map-main .mi-foot { margin-bottom: 12px; }
 .ch2-main .ch2-map-main .spot-pin .sub-label { max-width: 240px; }
-/* 初日の「!」は看板の外で脈打つ。小画面でも拡大した印までピンの幅に収める。 */
-.ch2-map-main .spot-pin[data-objective] { min-width: calc(96px + 2 * var(--evt-d)); }
 .ch2-main .ch2-route-note { top: auto; left: 18px; bottom: 18px; transform: none; display: grid; gap: 8px; width: 330px; padding: 18px 22px; white-space: normal; }
 .ch2-main .ch2-route-note strong { font-size: 18px; color: var(--gold-hi); }
 .ch2-main .ch2-route-note span { font-size: 15px; }
@@ -166,8 +164,11 @@ html:root body.ch2-main #stage #screen .ch2-map-main .map-info > h2.mi-banner {
 /* 自分でらくがきした写真（VPO22）: 落書き無しの写真の上に、落書きの SVG（写真の画素 640×1080）を重ねる */
 /* 下から: 選んだコマの背景（.pkd-backdrop）→ グリーンバックで抜いた写真（枠つき）→ 落書き（.pkd-layer）。どれも写真の画素 640×1080 の座標（VPO24） */
 .purikura-photo.purikura-photo-doodle > :is(.pkd-backdrop, .pkd-photo, .pkd-layer) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
-.map .spot-pin[data-test^="pin-ch2_"] .evt-badge { top: 4px; right: 4px; }
-.map .spot-pin[data-test^="pin-ch2_"] { min-width: 100px; }
+/* 第2章の地図の「!」は看板の右上の内側に置き、ピンは看板が収まる幅を取る（ロゴの短い店はピンの幅が看板とほぼ同じで、
+   「!」を外へ伸ばしたり看板が幅を超えたりするとピンからはみ出す）。初日の地図（ch2.js の ch2-main-pin-）も DAY2 以降の地図（pin-ch2_）と
+   同じにする（#5150 で初日の地図にも「!」を出し、#5137 で侠煙堂のロゴが短くなった）。 */
+.map .spot-pin:is([data-test^="pin-ch2_"], [data-test^="ch2-main-pin-"]) .evt-badge { top: 4px; right: 4px; }
+.map .spot-pin:is([data-test^="pin-ch2_"], [data-test^="ch2-main-pin-"]) { min-width: 100px; }
 
 .shop-paper .shop-head h2.shop-brand { display: flex; align-items: center; gap: 12px; }
 .trpg-campaign-header .store-logo { display: block; margin-bottom: 6px; }

@@ -130,7 +130,7 @@ export async function runSteamDodge(cs) {
     el("span.refresh-emblem", { "aria-hidden": "true" }, [controlArt("steam_precision_simple.png")]),
     el("span.precision-copy", [el("span.refresh-copy", { text: "精密" }), precisionState]),
   ]);
-  const thermometer = buildSteamTemperature(cs);
+  const thermometer = buildSteamTemperature(cs, seconds);
   const heatJitter = cs.steamVariation ?? rollSteamVariation();
   // 心の重圧は舞台の格・直前の炭・救済から。演出だけに使い、採点と温度へは渡さない。
   const stagePressure = cs.mode === "tournament" || stage === cs.stage ? STEAM_STAGES[stage].pressure : 0;
