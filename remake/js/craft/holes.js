@@ -3,7 +3,7 @@
 // 押している長さで刺し加減が変わり、穴の大きさに差が出る（#2937 案5）。
 // 最初の穴を基準に位置と大きさの再現精度を採点。実際の穴数・リング配置を後工程の熱へ渡す。
 import { updateDrawGauge } from "./draw-gauge.js";
-import { drawFeel, drawResistance, lightDrawLesson } from "./draw-feel.js";
+import { drawFeel, drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
@@ -18,10 +18,9 @@ import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, circularAngleDistance, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
-  bowlFoilFit, effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
+  effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE, needleHalfArc, needleOffset, referenceDegrees, pressDepth, pressLimit } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel, templateName } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
-import { equipSpecOf } from "./temperature-model.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { holePatternMark } from "./choice-marks.js";
 import { renewalCraft } from "../core/craft-version.js";
@@ -62,13 +61,15 @@ function previousFoil(cs, templates) {
 
 async function chooseTemplate(panel, cs, freshPhases) {
   const lightLesson = lightDrawLesson(cs);
+  const currentDraw = drawResistance({ ...cs, holes: null });
+  const lighten = lightLesson && drawLabel(currentDraw) !== "軽い";
   // Saved sessions keep their captured choices and selected legacy layout.
   const available = cs.availableHoleTemplateIds || availableHoleTemplates().map(template => template.id);
   const templates = HOLE_TEMPLATES.filter(template => available.includes(template.id) || template.id === cs.holeTemplateId);
   let selected = templates.find((template) => template.id === cs.holeTemplateId)
     || templates.find((template) => template.id === DEFAULT_HOLE_TEMPLATE) || templates[0];
   const previous = lightLesson ? null : previousFoil(cs, templates.filter(template => available.includes(template.id)));
-  if (lightLesson && autoSkill()) selected = templates.find(template => template.id === LIGHT_HOLE_TEMPLATE) || selected;
+  if (lighten && autoSkill()) selected = templates.find(template => template.id === LIGHT_HOLE_TEMPLATE) || selected;
   let recalled = !!previous && !!cs.preparation.reuseFoil;
   if (recalled) selected = previous.template;
   const redo = new Set();
@@ -76,14 +77,12 @@ async function chooseTemplate(panel, cs, freshPhases) {
   const counts = el("div.ht-counts", { dataset: { test: "hole-template-counts" } });
   const note = el("small.ht-note");
   const lesson = lightLesson ? el("p.ht-lesson-coach", { role: "status" }) : null;
-  const drawStat = el("span.ht-draw"), heatStat = el("span.ht-heat"), fitStat = el("span.ht-fit");
-  const stats = el("div.ht-description", { role: "status" }, [drawStat, heatStat, fitStat]);
-  const bowlType = equipSpecOf(cs.equip?.bowl)?.bowlType;
-  const bowlLabel = { phunnel: "ファンネル", straight: "ストレート" }[bowlType];
+  const drawStat = el("span.ht-draw"), heatStat = el("span.ht-heat");
+  const stats = el("div.ht-description", { role: "status" }, [drawStat, heatStat]);
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const choices = templates.map((template) => {
     // 大きく「軽くする／普通／重くする」、下に小さく穴の数（初心者は吸いの重さで選べる・2026-12-09 オーナー指示）
-    const button = el("button.btn.ht-option", { "aria-label": templateName(template), dataset: { test: `hole-template-${template.id}`, recommended: String(lightLesson && template.id === LIGHT_HOLE_TEMPLATE) } }, [
+    const button = el("button.btn.ht-option", { "aria-label": templateName(template), dataset: { test: `hole-template-${template.id}`, recommended: String(lighten && template.id === LIGHT_HOLE_TEMPLATE) } }, [
       illustrated ? holePatternMark(ringsForTemplate(template)) : null,
       el("span.btn-label", { text: template.feel || template.label }),
       template.feel ? el("small.ht-option-holes", { text: template.label }) : null,
@@ -105,7 +104,7 @@ async function chooseTemplate(panel, cs, freshPhases) {
   const help = el("details.ht-help", [
     el("summary", { text: "配置と熱の回り方" }),
     illustrated ? counts : null,
-    el("p", { text: "穴が少ないほど熱がこもる。外周に寄せるとファンネルは熱が安定し、ストレートは熱が偏りやすい" }),
+    el("p", { text: "穴が少ないほど熱がこもる。穴の数と配置で熱の回り方が変わる" }),
     illustrated ? note : null,
   ]);
   const title = el("b.ht-title", { text: illustrated ? "穴の配置" : "穴あけテンプレート" });
@@ -117,8 +116,9 @@ async function chooseTemplate(panel, cs, freshPhases) {
   ]));
   function updateStart() {
     if (lesson) {
-      start.disabled = selected.id !== LIGHT_HOLE_TEMPLATE;
-      lesson.textContent = start.disabled ? "軽めの注文だったな。今日は穴を多くして「軽くする」でいくぞ"
+      start.disabled = lighten && selected.id !== LIGHT_HOLE_TEMPLATE;
+      lesson.textContent = !lighten ? "今は軽い。「普通」の配置ならそのままだ"
+        : start.disabled ? "軽めの注文だったな。今日は穴を多くして「軽くする」でいくぞ"
         : "それでいこう。外周から順に、同じ加減で開けるぞ";
     }
     startLabel.textContent = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
@@ -184,10 +184,7 @@ async function chooseTemplate(panel, cs, freshPhases) {
     // 吸い感は、水と詰め方に穴を加えた完成の見込み（左上の吸い感の目盛りと同じ。穴だけで見ると目盛りと食い違った）
     drawStat.textContent = `吸い感：${drawFeel({ ...cs, holes })}`;
     heatStat.textContent = `熱：${warmup > 1.015 ? "上がりやすい" : warmup < .985 ? "上がりにくい" : "標準"}`;
-    const fit = bowlFoilFit(holes, bowlType);
-    fitStat.dataset.fit = fit > 0 ? "good" : fit < 0 ? "poor" : "neutral";
-    fitStat.textContent = `相性：${fit > 0 ? "＋" : fit < 0 ? "−" : "標準"}${bowlLabel ? `（${bowlLabel}）` : ""}`;
-    updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), drawResistance({ ...cs, holes: null }),
+    updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), currentDraw,
       drawResistance({ ...cs, holes }));
   }
   draw();
@@ -755,8 +752,7 @@ export async function runHoles(cs) {
       "ズレた穴も開いた穴として残り、間隔と熱の回り方に影響する",
       `穴の大きさ：浅い ${res.holeSizes.shallow}・小 ${res.holeSizes.small}・少し大きい ${res.holeSizes.wide}・大きい ${res.holeSizes.large}`,
       res.holeSizes.shallow && !depthFirst ? shallowAdvice : "",
-      bowlFoilFit(res, equipSpecOf(cs.equip?.bowl)?.bowlType) < 0 ? "ストレートに合わせ、外周と内側に穴を分けると熱が偏りにくい"
-        : res.outerEven > 0.8 ? "外周がきれいに揃った。熱が全体に回りそうだ" : "",
+      res.outerEven > 0.8 ? "外周がきれいに揃った。熱が全体に回りそうだ" : "",
     ],
   });
 

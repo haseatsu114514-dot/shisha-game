@@ -20,7 +20,7 @@ const ART = imgFileUrl("ui/vertical-craft/");
 // inner＝ガラスの内側（底 y=755 から受け口のすぐ下 y=209 まで）。
 // drain＝こぼす時の最大の傾き（度）。注ぐ時はまっすぐ。
 // rim＝受け口の穴の手前の縁（水流はここから下は受け口の陰）
-const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 340], mouth: [270, 32], rim: 50, drain: -48,
+const BOTTLE = { w: 540, h: 800, cx: 270, base: 755, top: 209, pivot: [270, 340], mouth: [270, 32], rim: 50, drain: 38,
   inner: "M185 209 L187 223 L186 237 L183 251 L179 265 L173 279 L166 293 L157 307 L146 321 L135 335 L123 349 L114 363 L105 377 L99 391 L93 405 L89 419 L86 433 L84 447 L83 461 L83 475 L83 489 L83 503 L83 517 L82 531 L81 545 L79 559 L77 573 L72 587 L66 601 L58 615 L45 629 L30 643 L20 657 L21 671 L19 685 L20 699 L24 713 L31 727 L44 741 L63 755 L477 755 L496 741 L508 727 L515 713 L519 699 L520 685 L518 671 L520 657 L509 643 L495 629 L482 615 L473 601 L467 587 L463 573 L460 559 L458 545 L457 531 L457 517 L457 503 L457 489 L457 475 L456 461 L455 447 L453 433 L450 419 L446 405 L441 391 L434 377 L426 363 L416 349 L405 335 L393 321 L383 307 L373 293 L366 279 L360 265 L356 251 L354 237 L353 223 L354 209Z" };
 // 流し台の手前の縁より上に見える内底から、ガラスの肩までを水位の表示範囲にする。
 const visibleBase = 680;
@@ -207,7 +207,7 @@ export const waterView = {
       if (scale.dataset.zone !== zone) scale.dataset.zone = zone;
     }
     // 傾きの行き先（度）: こぼす間は本編の排水の強さと同じ傾き、どちらも押していない間はまっすぐ（0）。
-    const targetAngle = (flow, tilt) => flow === "drain" ? -8 + (BOTTLE.drain + 8) * tilt : 0;
+    const targetAngle = (flow, tilt) => flow === "drain" ? 8 + (BOTTLE.drain - 8) * tilt : 0;
     function step(dt, now, { level: wl, flow, tilt }) {
       const N = 28, margin = BOTTLE.w * .5, DX = (BOTTLE.w + 2 * margin) / (N - 1), still = !!motion?.matches;
       const pouring = flow === "pour", draining = flow === "drain";
@@ -286,13 +286,12 @@ export const waterView = {
       attr(S.fxClip, "height", (tiltPoint(BOTTLE.mouth[0], BOTTLE.rim, ang)[1] + 900).toFixed(1));
       // こぼす間は、傾けたボトルの口の右の縁から、流し台の底へ水が流れ落ちる
       const overflowing = pouring && wl >= 1;
-      if (overflowing || draining && wl > 0 && ang < -4) {
-        const side = overflowing ? 1 : -1;
-        const [lipX, lipY] = tiltPoint(BOTTLE.mouth[0] + side * 98, BOTTLE.rim - 10, ang);
+      if (overflowing || draining && wl > 0 && ang > 4) {
+        const [lipX, lipY] = tiltPoint(BOTTLE.mouth[0] + 98, BOTTLE.rim - 10, ang);
         const height = Math.max(1, BOTTLE.h - lipY);
         const width = overflowing ? 7 : 3 + 6 * tilt;
         const sway = still ? 0 : 2 * Math.sin(now / 110);
-        attr(S.spill, "transform", `translate(${lipX.toFixed(1)} ${lipY.toFixed(1)}) scale(${side} 1)`);
+        attr(S.spill, "transform", `translate(${lipX.toFixed(1)} ${lipY.toFixed(1)})`);
         attr(S.spill, "d", `M0 0 Q25 7 ${26 + sway} ${height / 2} L${26 + sway} ${height} h${-width} Q24 12 0 ${width}Z`);
       } else attr(S.spill, "d", "");
       // 泡としぶき

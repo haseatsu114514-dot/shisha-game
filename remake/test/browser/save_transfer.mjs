@@ -67,6 +67,7 @@ await suite("save-transfer", async check => {
     const originBefore = await rawOf(page);
     const other = await page.context().browser().newContext();
     try {
+      await other.route("**/cloud-save-config.json", route => route.fulfill({ json: {} }));
       const recipient = await other.newPage();
       const boot = async p => { await p.locator('[data-test="title-new"]').waitFor({ timeout: 30000 }); };
       await recipient.goto(url);
@@ -148,6 +149,8 @@ await suite("save-transfer", async check => {
     const senderSave = await rawOf(page);
     await page.locator('[data-test="vt-title-save-transfer"]').click();
     await page.locator('[data-test="sheet-transfer-code-issue"]').click();
+    // タイトルの引き継ぎシートが発行画面に切り替わってから、コピー専用か検査する。
+    await page.locator('[data-test="sheet-export-copy"]').waitFor({ state: "visible" });
     assert.equal(await page.locator('[data-test="sheet-export-file"]').count(), 0);
     assert.equal(await page.locator('[data-test="sheet-export-copy"]').count(), 1);
     const code = await page.locator('[data-test="sheet-export-text"]').inputValue();
@@ -314,7 +317,7 @@ await suite("save-transfer", async check => {
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();
       const guide = await page.locator('[data-test="save-storage-guide"]').textContent();
-      for (const phrase of ["同じ配布リンク", "アカウントは不要", "自動では移りません", "シークレットモード", "ファイルを保存", "ホーム画面版"]) {
+      for (const phrase of ["同じ配布リンク", "アカウントは不要", "Xアプリの中", "SafariやChrome", "前のセーブが表示されないことがあります", "今のセーブをコピー", "コピーしたセーブを読み込む", "貼り付け", "別の「書き出し」と「読み込み」", "シークレットモード"]) {
         assert(guide.includes(phrase), phrase);
       }
       await assertSizes(page, `${TOP} .modal-actions button`);

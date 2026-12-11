@@ -1,6 +1,7 @@
 // 組み直しの機会と仮状態。保存・UI・旧5能力を直接書き換えない。
 import { BOARD_KEYS } from "./growth-board-data.js";
 import { NODE_BY_ID } from "./growth-board-layout.js";
+import { foldSpareColor } from "./growth-color.js";
 import { chapterThreeScenes } from "../chapters/ch3-scenes.js";
 import { nextTokyoFreeTime } from "./tokyo-clock.js";
 
@@ -58,6 +59,8 @@ export function prepareRespec(g, s) {
     delete draft.paid[id];
   }
   draft.nodes = draft.nodes.filter(id => NODE_BY_ID[id]?.kind === "lesson");
+  // 前の決まりでふつうのマスに払った色の火は、色のマスの数を超える分だけ火種に替えて返す（SBD169）
+  foldSpareColor(draft);
   draft.target = null;
   draft.litSince = Object.fromEntries(BOARD_KEYS.map(key => [key, 0]));
   return { base: allocation(g), growth: draft };

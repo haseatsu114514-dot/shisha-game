@@ -45,9 +45,10 @@ export const HELP_PAGES = Object.freeze([
   { id: "fire", title: "火種", build: () => el("div", [
     el("ul.gh-list", [
       row(fire("any"), HIDANE_NAME.any, "白いマス（能力・スキル・人のマス）に使える。色のマスには使えない"),
-      row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色のマス」を灯す火。どの色でも灯せる"),
+      row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色のマス」だけに使う。どの色でも灯せる"),
     ]),
-    el("p.gh-note", { text: "払う時は火種が先。色の火は、まだ灯していない色のマスの数ぶんを取っておき、余った分をその色の盤のマスに使う。" }),
+    // 火種はふつうのマス、色の火は色のマスだけ（2026-12-11 SBD169）。色の火が使い道なく余らないよう、持てる数を決めてある（core/growth-color.js）
+    el("p.gh-note", { text: "色の火は、まだ灯していない色のマスの数まで持てる。超える分は火種でもらう。" }),
     el("p.gh-note", { text: `色の火は各色${COLOR_LIMIT}個まで。それより後の報酬は火種になる。くじの色の火は、通常の箱のラストワン賞で一度だけ。` }),
     el("h4.gh-sub", { text: "もらえる時" }),
     el("ul.gh-gains", [
@@ -86,14 +87,14 @@ export const HELP_PAGES = Object.freeze([
   ]))) },
   { id: "states", title: "マスの状態", build: () => el("ul.gh-list", [
     row(sample("stat", "lit"), "灯した", "盤の色に光る"),
-    row(sample("stat", "pending"), "仮置き", "「決定」を押すまでは戻せる"),
+    row(sample("stat", "pending"), "組み直しで灯した", "組み直しの「決定」で確定する"),
     row(sample("stat", "ready"), "今灯せる", "明滅して、上に小さな火"),
     row(sample("stat", "far"), "道がまだ", "線でつながった隣を先に灯す。どの道から進んでもいい"),
     row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "まだ灯せない・影絵", "まだ会っていない／♥が足りない"),
   ]) },
   { id: "how", title: "操作", build: () => el("ul.gh-list.gh-plain", [
     row(el("span.gh-key", { text: "1" }), "マスを押す", "右に、灯すと何が変わるかが出る"),
-    row(el("span.gh-key", { text: "2" }), "「灯す」→「決定」", "選んだマスをもう一度押しても灯る。最後にまとめて決める"),
+    row(el("span.gh-key", { text: "2" }), "「灯す」", "その場で灯って身につく。選んだマスをもう一度押しても灯る"),
     row(el("span.gh-key", { text: "◎" }), "目標にする", "欲しいマスに印。「目標まで灯す」で道をまとめて"),
     row(el("span.gh-key", { text: "→" }), "近い目的地", "何も選んでいない時、右に近いスキルが3つ"),
     row(el("span.gh-key", { text: "＋" }), "拡大・移動", "− 全体 ＋ と、ドラッグ・スクロール"),
