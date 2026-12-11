@@ -52,7 +52,7 @@ const SQUARE_PINS = {
   },
   // 第2章（柚ヶ谷）。ボドゲカフェは駅前から右下の小さな商店へ（#4888 オーナー）
   widehanga: {
-    station: [22, 20], ch2_c_station: [84, 18], ch2_aquarium: [20, 50], ch2_shop: [54, 52], ch2_ageha: [80, 46],
+    station: [22, 20], ch2_c_station: [84, 18], ch2_tournament_hall: [78, 28], ch2_aquarium: [20, 50], ch2_shop: [54, 52], ch2_ageha: [80, 46],
     ch2_sento: [20, 68], ch2_kumicho: [79, 66], ch2_rei: [54, 78], rojiura_cinema: [36, 84], trpg_bar: [87, 80],
   },
   // 第3章（東京）。ch3_tokyo_／ch5_tokyo_ を外した名前で引く。奥の部屋は mukai の並びの小さな建物

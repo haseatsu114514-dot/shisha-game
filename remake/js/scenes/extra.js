@@ -144,7 +144,7 @@ async function play(id, pick, progress) {
     Object.assign(host.style, { position: "absolute", inset: "0", zIndex: "100", background: "#100d18" });
     stage.append(host);
   }
-  stopBgm(0);
+  stopBgm(0.3);
   try { await START[id](host, controller.signal, pick, progress); }
   catch (error) { console.error(`[extra] ${id} を開始できませんでした`, error); toast("遊びを始められませんでした。もう一度お試しください"); }
   finally { controller.abort(); host.remove(); }

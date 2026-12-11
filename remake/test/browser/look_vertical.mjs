@@ -245,11 +245,12 @@ await suite("look_vertical", async (check) => {
   await check("judge-vote-reorders-and-can-hold", async (page) => {
     await page.evaluate(() => { void window.__remake.dev.show("vote-1"); });
     const ballot = page.locator("dialog.judge-ballot[open]");
-    const cards = ballot.locator(".ballot-paper li");
-    const order = () => cards.evaluateAll(items => items.map(item => item.dataset.contestant));
+    const lanes = ballot.locator(".ballot-lane");
+    const order = () => lanes.evaluateAll(items => items.map(item => item.dataset.contestant));
+    const cells = ballot.locator(".ballot-tank .ballot-cell");
     async function checkPortrait() {
-      await ballot.locator(".ballot-comment:visible").waitFor();
-      const { stageShare, faceShare, eyeX, spaceBelowEyes, judge } = await ballot.evaluate(async dialog => {
+      await ballot.locator(".ballot-comment:not(.pending) .ballot-glass").waitFor();
+      const { stageShare, faceShare, eyeX, nameBelowEyes, judge } = await ballot.evaluate(async dialog => {
         const { faceFrame, portraitInfo } = await import("./js/core/data.js");
         const judge = dialog.dataset.judge;
         const portrait = portraitInfo(judge, "normal");
@@ -261,18 +262,22 @@ await suite("look_vertical", async (check) => {
         return { judge, stageShare: rect(".ballot-stage").height / dialog.clientHeight,
           faceShare: faceSize / Math.min(bust.width, bust.height),
           eyeX: (image.x + image.width * eye[0] / 896 - bust.x) / bust.width,
-          spaceBelowEyes: (rect(".ballot-title").top - eyeY) / faceSize };
+          nameBelowEyes: (rect(".ballot-name").top - eyeY) / faceSize };
       });
       assert(stageShare >= .499 && faceShare >= .35 && faceShare <= .41, "上半分に審査員を胸元まで映す");
-      assert(spaceBelowEyes >= 1.2, "名前帯の上に肩と胸元が見える余白を取る");
+      assert(nameBelowEyes >= .5, "名前と一言の帯は口元より下に置き、顔にかからない");
       assert(Math.abs(eyeX - ({ uezono: .50, dr_charcoal: .53, sensu: .52 }[judge])) < .01,
         "博士と会長は姿勢に合わせて目元を少し右に置く");
     }
     await checkPortrait();
     const firstOrder = await order();
+    // 持ち点のゲージ: 10目盛りのうち、投じた分だけ消える。
+    assert.equal(await cells.count(), 10);
+    assert.equal(await ballot.locator(".ballot-tank .available").count(), 8, "上園は2点を投じた");
     const lamp = ballot.locator(".tournament-live");
     const pulse = await lamp.evaluateHandle(node => node.getAnimations({ subtree: true })
       .find(animation => animation.animationName === "tournament-live-pulse"));
+    assert.equal(await ballot.locator(".ballot-next-label").innerText(), "次の審査員へ");
     await ballot.locator(".ballot-next").tap();
     await checkPortrait();
     assert(await lamp.evaluate((node, pulse) => node.getAnimations({ subtree: true }).includes(pulse), pulse),
@@ -281,12 +286,16 @@ await suite("look_vertical", async (check) => {
     const secondOrder = await order();
     assert.notEqual(firstOrder[0], "hajime");
     assert.equal(secondOrder[0], "hajime", "博士の票ではじめが前の選手を追い抜く");
+    assert(await ballot.locator('.ballot-lane[data-contestant="hajime"] .ballot-crown').evaluate(node => getComputedStyle(node).opacity === "1"),
+      "首位の顔に冠が乗る");
     await ballot.locator(".ballot-next").tap();
     await checkPortrait();
     assert.equal(await ballot.getAttribute("data-judge"), "sensu");
-    assert.match(await ballot.locator(".ballot-balance").innerText(), /見送り.*10 点/);
-    assert.equal(await ballot.locator(".ballot-chips .available").count(), 10);
+    await ballot.locator(".ballot-hold:visible").waitFor();
+    assert.equal(await ballot.locator(".ballot-hold").innerText(), "見送り");
+    assert.equal(await ballot.locator(".ballot-tank .available").count(), 10, "見送った持ち点はゲージに残る");
     assert.deepEqual(await order(), secondOrder, "見送りで順位が動かない");
+    assert.equal(await ballot.locator(".ballot-next-label").innerText(), "集計へ");
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert(await lamp.evaluate(node => getComputedStyle(node, "::before").animationName === "none"
       && getComputedStyle(node, "::before").opacity === "1"), "動きを減らす設定ではLIVEランプが点灯する");
@@ -299,18 +308,19 @@ await suite("look_vertical", async (check) => {
     assert(await next.isDisabled());
     const ballot = page.locator("dialog.judge-ballot[open]");
     assert.equal(await ballot.getAttribute("data-judge"), "uezono");
-    await ballot.locator(".ballot-comment:visible").waitFor();
-    const comment = await ballot.locator(".ballot-comment p").innerText();
+    const said = ballot.locator(".ballot-comment:not(.pending) .ballot-glass");
+    await said.waitFor();
+    const comment = await said.locator("p").innerText();
     assert.match(comment, /課題の葉が67％、残りは清涼系/);
     assert.doesNotMatch(comment, /レモン|ミント/);
-    const cells = ballot.locator(".ballot-paper li:visible");
-    const readScores = () => cells.evaluateAll(items => Object.fromEntries(items.map(item =>
-      [item.dataset.contestant, Number(item.querySelector("strong b").textContent)])));
-    const chips = ballot.locator(".ballot-chips i");
-    const available = ballot.locator(".ballot-chips i.available");
-    assert.equal(await chips.count(), 10);
-    assert.equal(await available.count(), 4);
-    assert.match(await ballot.locator(".ballot-balance").innerText(), /8 → 4 点/);
+    const lanes = ballot.locator(".ballot-lane:visible");
+    const readScores = () => lanes.evaluateAll(items => Object.fromEntries(items.map(item =>
+      [item.dataset.contestant, Number(item.querySelector(".ballot-score").textContent)])));
+    const cells = ballot.locator(".ballot-tank .ballot-cell");
+    const available = ballot.locator(".ballot-tank .ballot-cell.available");
+    assert.equal(await cells.count(), 10);
+    assert.equal(await available.count(), 4, "持ち点8から4点を投じ、ゲージに4目盛り残る");
+    assert.equal(await ballot.locator(".ballot-tank .ballot-cell.cast").count(), 4);
     const { baseVotes, picks } = await page.evaluate(() => window.__remake.state.tournament.voteAttempt);
     const expected = { ...baseVotes };
     const add = ({ points }) => {
@@ -318,25 +328,43 @@ await suite("look_vertical", async (check) => {
     };
     Object.values(picks[0]).forEach(add);
     add(picks[1].uezono);
-    assert.equal(await cells.count(), 4);
+    assert.equal(await lanes.count(), 4);
     assert.deepEqual(await readScores(), expected);
+    const gauges = () => lanes.evaluateAll(items => items.map(item => {
+      const gauge = item.querySelector(".ballot-gauge"), scale = Number(getComputedStyle(gauge).getPropertyValue("--scale"));
+      const segs = [...gauge.querySelectorAll(".ballot-seg")];
+      return { score: Number(item.querySelector(".ballot-score").textContent),
+        points: segs.reduce((sum, seg) => sum + Number(seg.style.getPropertyValue("--n")), 0),
+        filled: segs.reduce((sum, seg) => sum + seg.getBoundingClientRect().width, 0) / gauge.getBoundingClientRect().width,
+        expected: Number(item.querySelector(".ballot-score").textContent) / scale };
+    }));
+    // ゲージの伸びが落ち着いてから測る。
+    await page.waitForTimeout(400);
+    assert((await gauges()).every(({ score, points, filled, expected }) => points === score && Math.abs(filled - expected) < .02),
+      "ゲージの区切りの合計が得点と一致し、満点（--scale）に対する割合で伸びる");
+    assert(await lanes.evaluateAll(items => {
+      const at = items.map(item => item.getBoundingClientRect());
+      return Math.abs(at[0].top - at[1].top) < 1 && Math.abs(at[2].top - at[3].top) < 1 && at[2].top > at[0].bottom - 1 && at[1].left > at[0].right - 1;
+    }), "出場者の札は2列×2段に並ぶ");
     await ballot.locator(".ballot-next").tap();
     assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
     assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
     assert.equal(await available.count(), 7);
-    await ballot.locator(".ballot-comment:visible").waitFor();
+    await said.waitFor();
     assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);
     assert.deepEqual(await readScores(), expected);
     const sorted = Object.values(await readScores());
     assert.deepEqual(sorted, [...sorted].sort((a, b) => b - a));
-    assert.deepEqual(await cells.locator(".ballot-place").allTextContents(), sorted.map(n => (1 + sorted.filter(s => s > n).length) + "位"));
-    assert(await cells.evaluateAll(items => items.every(item => {
-      const place = item.querySelector(".ballot-place"), rank = place.querySelector("b"), face = item.querySelector("img");
-      return Number.parseFloat(getComputedStyle(rank).fontSize) >= 20 && rank.textContent === item.dataset.rank
-        && face.alt.trim().length > 0 && item.textContent === place.textContent + item.querySelector("strong").textContent
-        && place.getBoundingClientRect().right <= face.getBoundingClientRect().left + 1;
-    })), "入れ替わった札は順位と得点を表示し、顔の代替テキストで選手を識別できる");
+    assert.deepEqual(await lanes.evaluateAll(items => items.map(item => item.dataset.rank)),
+      sorted.map(n => String(1 + sorted.filter(s => s > n).length)));
+    assert(await lanes.evaluateAll(items => items.every(item => {
+      const score = item.querySelector(".ballot-score"), face = item.querySelector("img");
+      const name = face.alt.trim();
+      return Number.parseFloat(getComputedStyle(score).fontSize) >= 20 && name.length > 0
+        && item.getAttribute("aria-label") === `${name} ${score.textContent}点 ${item.dataset.rank}位`
+        && face.getBoundingClientRect().right <= score.getBoundingClientRect().left;
+    })), "入れ替わった列は顔・メダル・得点で見せ、読み上げでは選手名・得点・順位が分かる");
     await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);
@@ -1310,7 +1338,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
     const dragon = page.locator('.vt-pin[data-spot="ch4_dubai_longlong"] .vt-pin-sign.logo img');
     await dragon.evaluate(image => image.decode());
-    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong-map-seal\.webp$/);
+    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong\.webp$/);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
@@ -1757,6 +1785,40 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(() => window.sequence);
   }, { ...SHORT, pageEntry: entry });
 
+  await check("lime-bubbles-wrap-at-phrases", async (page) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      const { openLime } = await import("./js/daily/phone.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 1, day: 10, slot: 0, phase: "daily" });
+      s.met.sumi = true;
+      s.contacts.push("sumi");
+      const msg = structuredClone(DB.lime.find(m => m.id === "L22"));
+      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+        read: false, done: false, replyState: "waiting", log: [] }];
+      showScreen("map");
+      void openLime({ sender: "sumi" });
+    });
+    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
+    await bubble.waitFor();
+    const result = await bubble.evaluate(async node => {
+      await document.fonts.ready;
+      const chunk = [...node.childNodes].find(part => part.nodeType === Node.TEXT_NODE && part.data === "やつが");
+      const range = document.createRange();
+      if (chunk) range.selectNodeContents(chunk);
+      return {
+        lines: range.getClientRects().length,
+        softBreaks: node.querySelectorAll("wbr").length,
+        overflows: node.scrollWidth > node.clientWidth + 1,
+      };
+    });
+    assert(result.softBreaks > 0, "the portrait sheet preserves phrase break opportunities");
+    assert.equal(result.lines, 1, "やつが stays on one line");
+    assert.equal(result.overflows, false);
+  }, { ...TALL, pageEntry: entry });
+
   await check("tonari-menu-lime-and-menu-sheets", async (page) => {
     await setupDaily(page, { talk: true });
     const home = await assertPadHome(page, "map");
@@ -1966,7 +2028,7 @@ await suite("look_vertical", async (check) => {
 
   await check("intro-cutin-poster-pulls-back-on-short-screens", async (page) => {
     // #4830（2026-12-05 オーナー「ブラウザだとドアップすぎる」）: アドレスバーのあるブラウザのような縦の短い画面（390×664）でも、
-    // 人物は上の空きに合わせて引き（頭は上の空きの高さの4割程度）、名前帯（11.6単位）と下の一言の欄は少し低い。
+    // 人物は上の空きに合わせて引き（頭は上の空きの高さの4割程度）、名前帯（9.2単位）と下の一言の欄は少し低い。
     // 胴の切れ目は名前帯の裏に隠れ、名前・ふりがな・2行目の小さい名前は帯の中、一言とフレーバーは下の欄に収まる。縦長の画面に戻すと、今までの0.86倍まで。
     await waitScene(page, "title");
     await page.evaluate(async () => {
@@ -1981,13 +2043,17 @@ await suite("look_vertical", async (check) => {
       const art = root.querySelector(".vt-cv-art"), band = root.querySelector(".vt-cv-band"), say = root.querySelector(".vt-cv-say");
       const k = px(art, "width") / Number(root.style.getPropertyValue("--fw") || 52) / u;
       return { u, k, band: px(band, "height") / u, figure: px(root.querySelector(".vt-cv-figure"), "height") / u,
-        hidden: (px(art, "top") + px(art, "width") - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
+        gap: (px(say, "top") - px(band, "top") - px(band, "height")) / u,
+        artSize: [art.naturalWidth, art.naturalHeight],
+        hidden: (art.offsetTop + art.offsetHeight - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
     });
-    for (const id of ["tsumugi", "dr_charcoal", "kuraudo"]) {
+    for (const id of ["minto", "tsumugi", "dr_charcoal", "kuraudo"]) {
       await page.evaluate((id) => import("./js/vn/intro.js").then(({ playIntro }) => { window.introRun = playIntro(id); }), id);
       await page.locator(`.vt-cv:not([hidden])[data-char="${id}"] .vt-cv-name`).waitFor({ timeout: 20000 });
       const short = await measure();
-      assert(Math.abs(short.band - 11.6) < 0.05, `${id}: the name band is a little lower ${JSON.stringify(short)}`);
+      assert(Math.abs(short.band - 9.2) < 0.05, `${id}: the diagonal name band is 9.2 units high ${JSON.stringify(short)}`);
+      assert(Math.abs(short.gap - 3) < 0.05, `${id}: leave three units between the ribbon and the quote`);
+      if (id === "minto") assert.deepEqual(short.artSize, [1024, 1088], "use the portrait with the complete hair tips");
       assert(short.k * 24.4 <= short.figure * 0.42, `${id}: the head takes about 40% of the space above the band ${JSON.stringify(short)}`);
       assert(short.hidden >= 1.7, `${id}: the cut at the bottom of the figure stays behind the band ${JSON.stringify(short)}`);
       assert(short.sayFits, `${id}: the line and the favourite flavour fit under the band ${JSON.stringify(short)}`);
@@ -2261,6 +2327,11 @@ await suite("look_vertical", async (check) => {
       && new URL(document.querySelector(".vtc-pack-vessel .art").style.backgroundImage.slice(5, -2), document.baseURI).pathname.endsWith("/img/ui/making/bowl_packed_airy.webp"));
     const info = await page.evaluate(() => ({ shell: document.querySelector('[data-test="vt-pack-info"] b').textContent, live: document.querySelector("#screen .pack-caption b").textContent }));
     assert.deepEqual(info, { shell: "ふんわり", live: "ふんわり" });
+    const draw = page.locator(".vtc > .draw-feel-gauge");
+    assert.equal(await draw.getAttribute("data-current"), "0");
+    assert.equal(await draw.getAttribute("data-forecast"), "-1");
+    assert.equal(await draw.locator(".draw-gauge-value").textContent(), "普通→軽い");
+    assert(await draw.locator(".draw-gauge-key").isVisible());
     // 「？」で本編の説明を開くと、同じスポットライトで見せる。画面の大きさが変わると抜く所と吹き出しを置き直す。「やってみる」で本編の説明を閉じる
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
@@ -2344,6 +2415,45 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-timer-start")).tap();
     await page.waitForFunction(() => window.timerDone === true || window.vtCraftError);
     assert.deepEqual(await page.evaluate(() => window.vtCraftError || { seconds: window.vtCraft.steamSeconds, min: window.vtCraft.steamMin }), { seconds: 190, min: 190 / 60 });
+  }, { ...TALL, pageEntry: entry });
+
+  await check("craft-rainy-day-shows-the-humidity-chip", async (page) => {
+    // RNY02（2026-12-11）: 雨の日の一台は、工程の並びの下に「雨 湿気で熱が入りにくい」の札を出し、蒸らし時間のスミさんは長めに蒸らせと言う。
+    // 晴れの日は札を出さず、いつもの一言のまま。札は工程の並び・ランクと重ならない
+    const open = async (rainy) => {
+      await page.reload();
+      await waitScene(page, "title");
+      await page.evaluate(async (rainy) => {
+        localStorage.setItem("suien_step_intro", "off");
+        const core = await import("./js/core/state.js");
+        Object.assign(core.newGame(), { phase: "daily", chapter: 1, day: 5, slot: 0 });
+        (await import("./js/core/ui.js")).clearScreen();
+        const { newSession, openBench } = await import("./js/craft/session.js");
+        const cs = newSession("practice");
+        cs.environment = { ...cs.environment, rainy };
+        openBench(cs, {});
+        (await import("./js/craft/timer.js")).runSteamTimer(cs).catch((error) => { window.vtCraftError = String(error.stack || error); });
+      }, rainy);
+      await page.locator(`${t("vt-craft")}[data-step="timer"]`).waitFor();
+      await page.waitForFunction((say) => document.querySelector(".vtc-telop")?.textContent.includes(say) || window.vtCraftError,
+        rainy ? "いつもより長めに蒸らせ" : "迷ったら5分");
+      return page.evaluate(() => {
+        const box = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
+        const chip = document.querySelector('[data-test="vt-craft-weather"]');
+        return { error: window.vtCraftError || null, shown: !chip.hidden, text: chip.textContent, label: chip.getAttribute("aria-label"),
+          chip: box(chip), steps: box(document.querySelector(".vtc-steps")), rank: box(document.querySelector(".vtc-rank")) };
+      });
+    };
+    const dry = await open(false);
+    assert.equal(dry.error, null);
+    assert.equal(dry.shown, false, "a dry day has no rain chip");
+    const wet = await open(true);
+    assert.equal(wet.error, null);
+    assert.equal(wet.shown, true, "a rainy day shows the rain chip");
+    assert.equal(wet.text, "雨湿気で熱が入りにくい");
+    assert.equal(wet.label, "雨の日。湿気で熱が入りにくい");
+    assert(wet.chip.top >= wet.steps.bottom - 0.5, `the chip sits below the step row: ${JSON.stringify(wet)}`);
+    assert(wet.chip.right <= wet.rank.left || wet.chip.top >= wet.rank.bottom, `the chip clears the rank: ${JSON.stringify(wet)}`);
   }, { ...TALL, pageEntry: entry });
 
   /** 作業台を開いて、本編の工程の関数を走らせる（自動の craftTest は使わない）。終わると window.vtStepDone、失敗は window.vtCraftError。 */
@@ -2434,6 +2544,7 @@ await suite("look_vertical", async (check) => {
       window.firstMixSession = cs;
     });
     const rank = page.locator(t("vt-craft-rank"));
+    await page.getByRole("button", { name: "注水スタート" }).tap();
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
     assert.equal(await rank.isHidden(), true);
     await holdShell(page, "vt-water-pour", 0, async () => {
@@ -3049,29 +3160,67 @@ await suite("look_vertical", async (check) => {
   await check("first-water-coaching-while-pouring", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", setup: { onboarding: true, orderDraw: "軽い" } });
+    const briefing = page.locator(t("vt-craft-tut"));
+    await briefing.waitFor();
+    assert.equal(await briefing.getAttribute("data-target"), "waterStart");
+    assert.equal(await briefing.locator(".vtc-keyword").first().textContent(), "「軽い」");
+    assert(await page.locator(".vtc-suction-goal").isVisible());
+    for (const viewport of [{ width: 320, height: 568 }, TALL.viewport]) {
+      await page.setViewportSize(viewport);
+      const arrow = await page.locator(".vtc-suction-goal").boundingBox();
+      assert(arrow && arrow.x + arrow.width <= viewport.width, "the target frame stays on screen");
+    }
+    assert(await page.locator(t("vt-craft-intro")).isHidden());
+    assert.equal(await page.locator(t("water-pour")).count(), 0);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-light-briefing.png` });
+    await briefing.getByRole("button", { name: "注水スタート" }).tap();
+    await page.locator(t("vt-craft-intro")).waitFor();
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
     const coach = page.locator(".vtc-say-text");
     const confirm = page.locator(t("vt-water-ok"));
     const level = async () => Number(await page.locator(t("water-meter")).getAttribute("aria-valuenow"));
-    assert.equal(await coach.innerText(), "お姉さんは軽めだ。矢印まで長押しで注げ");
+    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ");
     assert.equal(await confirm.isDisabled(), true);
-    // #4916: 「矢印」は吸い感の目盛りの「軽い」の段を指す
-    const arrow = await page.evaluate(() => {
+    // 注文の黄枠は軽い帯の上下に一致し、白線だけが水量に従って動く。
+    const targetBand = await page.evaluate(() => {
       const goal = document.querySelector('[data-test="vt-water-suction"] .vtc-suction-goal').getBoundingClientRect();
       const light = document.querySelector('[data-test="vt-water-suction"] .vtc-suction-seg[data-band="low"]').getBoundingClientRect();
-      return { shown: goal.width > 0 && goal.height > 0, y: goal.top + goal.height / 2, top: light.top, bottom: light.bottom };
+      return { top: goal.top - light.top, bottom: goal.bottom - light.bottom };
     });
-    assert(arrow.shown && arrow.y > arrow.top && arrow.y < arrow.bottom, `the gold arrow points at the light band: ${JSON.stringify(arrow)}`);
+    assert(Math.abs(targetBand.top) < 1 && Math.abs(targetBand.bottom) < 1, JSON.stringify(targetBand));
+    for (const viewport of [SHORT.viewport, TALL.viewport]) {
+      await page.setViewportSize(viewport);
+      // 再発した台詞を同じ吹き出しへ流す。折り返した後も「矢印」が同じ行に載る。
+      const original = await page.locator(".water-coach").textContent();
+      const former = "お姉さんは軽めだ。矢印まで長押しで注げ";
+      await page.locator(".water-coach").evaluate((node, line) => { node.textContent = line; }, former);
+      await page.waitForFunction(line => document.querySelector(".vtc-say-text")?.textContent === line, former);
+      const wordFits = await coach.evaluate(node => [...node.childNodes].some(part => {
+        const at = part.textContent.indexOf("矢印");
+        if (at < 0) return false;
+        const range = document.createRange();
+        range.setStart(part, at); range.setEnd(part, at + 2);
+        return range.getClientRects().length === 1 && node.scrollWidth <= node.clientWidth + 1;
+      }));
+      assert(wordFits, `矢印 should fit on one line at ${viewport.height}px`);
+      await page.locator(".water-coach").evaluate((node, line) => { node.textContent = line; }, original);
+    }
+    if (process.env.SHOTS) {
+      await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
+      await page.screenshot({ path: `${process.env.SHOTS}/water-empty-lines.png` });
+    }
     await holdShell(page, "vt-water-pour", 400);
     const shallow = await level();
+    assert(await page.locator(".vtc-suction").evaluate(node => Number(node.style.getPropertyValue("--suction-pos")) === 0 && node.dataset.zone === "short"));
     assert(shallow > 0 && shallow < 44, `the first short pour stays below the light band: ${shallow}`);
-    assert.equal(await coach.innerText(), "お姉さんは軽めだ。矢印まで長押しで注げ");
+    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ");
     assert.equal(await confirm.isDisabled(), true);
     await holdShell(page, "vt-water-pour", 0, async () => {
       await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) > 64);
     });
-    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "水が多い。短くこぼして矢印まで戻せ");
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "少しこぼせ。「軽い」で離すと決定だ");
     assert.equal(await confirm.isDisabled(), true);
+    assert(await page.locator(".vtc-suction").evaluate(node => Number(node.style.getPropertyValue("--suction-pos")) === 1 && node.dataset.out === "high"));
     await page.locator(t("vt-water-drain")).evaluate(button => {
       button.addEventListener("pointerdown", event => {
         button.__testHeldPointer = { pointerId: event.pointerId, pointerType: event.pointerType, isPrimary: event.isPrimary };
@@ -3104,8 +3253,10 @@ await suite("look_vertical", async (check) => {
     assert.equal(draining.disabled, true, "even the correct level cannot be confirmed while draining");
     const ready = await level();
     assert(ready >= 44 && ready < 48, `draining returns to the light band: ${ready}`);
-    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "軽めに入った。その水量で決めよう");
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "軽めに入った。「決定」を押してくれ");
     assert.equal(await confirm.isDisabled(), false);
+    assert.equal(await page.locator(".vtc-suction").getAttribute("data-zone"), "low");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-light-lines.png` });
     await confirm.tap();
     await page.waitForFunction(() => window.vtStepDone);
     const water = await page.evaluate(() => window.vtCraft.water);
@@ -3113,7 +3264,7 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry });
 
   // #4873: 注ぐ・こぼすを離してボトルがまっすぐに戻ったら、水面も水平（左右の高さが同じ）になり、軸の位置の高さが水量どおり
-  // （青い水面＝点線の水位の線）で止まる。以前は水面の傾き・波が 6〜7 秒ゆれ続け、まっすぐなのに目安の線とずれて見えた。
+  // で止まる。以前は水面の傾き・波が 6〜7 秒ゆれ続け、まっすぐなのに目安の線とずれて見えた。
   await check("water-surface-flat-when-bottle-straight", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", setup: { onboarding: true, water: 0.3 } });
@@ -3122,7 +3273,8 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
     const surface = () => page.evaluate(() => {
       const ys = [...document.querySelector(".vtc-w-surf").getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
-      const level = document.querySelector(".vtc-w-level").getPointAtLength(0).y;
+      const q = Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100;
+      const level = 680 - q * 471;
       return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
@@ -3151,13 +3303,6 @@ await suite("look_vertical", async (check) => {
     await page.waitForTimeout(600);
     const later = await surface();
     assert(later.spread === rest.spread && later.angle === rest.angle && Math.abs(later.offset - rest.offset) < 1e-6, `and it stays put: ${JSON.stringify(later)}`);
-    // 「普通」の帯の中央は水量0.50の高さ。最初の金縁のボトル（2026-12-09 に戻した）の内側は底755・上209（SVGの座標）。
-    const aim = await page.locator('.vtc-w-band[data-band="ideal"]').evaluate(band => Number(band.getAttribute("y")) + Number(band.getAttribute("height")) / 2);
-    assert(Math.abs(aim - 427.4) < 1e-6, `the ordinary band is centered at q=0.50: ${aim}`);
-    const level = await page.evaluate(() => Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100);
-    const surfaceY = await page.evaluate(() => document.querySelector(".vtc-w-level").getPointAtLength(0).y);
-    // 水量 1% あたり 6.552（waterY = 底 − 水量×(底−上)×1.2）。
-    assert(Math.abs((aim - surfaceY) / 6.552 - (level - 0.5) * 100) < 0.01, `ordinary band is at q=0.50 and the surface at q=${level}`);
   }, { ...TALL, pageEntry: entry });
 
   await check("craft-water-in-the-shell", async (page) => {
@@ -3174,10 +3319,10 @@ await suite("look_vertical", async (check) => {
     const waterLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const waterSpots = [
       { target: ".vtc-bottle", say: "煙は水をくぐって冷える", live: waterLive },
-      { target: ".vtc-w-band", say: "黄色い点線の間で、下から軽い・普通・重いの順だ", live: waterLive },
+      { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が右のゲージだ。下から軽い・普通・重いの順だ", live: waterLive },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "注ぐのは長押し。大会では手際も見られてる。一度で止めろ", live: waterLive },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "満タンで注ぎ続けるとあふれるぞ。こぼした分もあふれた分も減点だ", live: waterLive },
-      { target: ".vtc > .draw-feel-gauge", say: "水で決めた吸い感は、詰め方と穴あけでも動くぞ", live: waterLive, last: true },
+      { target: ".vtc-suction", say: "水で決めた吸い感は、詰め方と穴あけでも動くぞ", live: waterLive, last: true },
     ];
     const waterButtons = () => page.evaluate(() => ["drain", "pour", "ok"].map((key) => document.querySelector(`[data-test="vt-water-${key}"]`).disabled));
     for (const [i, spot] of waterSpots.entries()) {
@@ -3215,16 +3360,24 @@ await suite("look_vertical", async (check) => {
     const suction = () => page.evaluate(() => {
       const scale = document.querySelector('[data-test="vt-water-suction"]'), box = (node) => node.getBoundingClientRect();
       const now = box(scale.querySelector(".vtc-suction-now")), out = scale.querySelector(".vtc-suction-out");
-      const segs = Object.fromEntries([...scale.querySelectorAll(".vtc-suction-seg")].map((seg) => [seg.dataset.band, box(seg)]));
+      const segments = [...scale.querySelectorAll(".vtc-suction-seg")];
+      const segs = Object.fromEntries(segments.map(seg => [seg.dataset.band, box(seg)]));
+      const fill = Object.fromEntries(segments.map(seg => [seg.dataset.band, new DOMMatrix(getComputedStyle(seg, "::after").transform).d]));
       const nowY = now.top + now.height / 2;
-      return { zone: scale.dataset.zone, out: out.hidden ? "" : out.textContent, pos: Number(scale.style.getPropertyValue("--suction-pos")),
+      return { fill, idealHeight: segs.ideal.height, idealDepth: segs.ideal.bottom - nowY, zone: scale.dataset.zone, out: out.hidden ? "" : out.textContent, pos: Number(scale.style.getPropertyValue("--suction-pos")),
         at: Object.keys(segs).find((band) => nowY >= segs[band].top - 1.5 && nowY <= segs[band].bottom + 1.5) || "",
         names: [...scale.querySelectorAll(".vtc-suction-name")].map((name) => [name.textContent, Number(getComputedStyle(name).fontWeight)]),
         digits: /\d/.test(scale.textContent), right: box(scale).right, shell: box(document.querySelector('[data-test="vt-craft"]')).right };
     });
     const empty = await suction();
-    assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["low", "ステムに届かない", 0, "low"], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
+    const guide = page.locator(".vtc-w-line2");
+    const guideMarks = () => guide.evaluate(node => [node.getBBox().y, node.getBBox().height, getComputedStyle(node).stroke]);
+    const fixed = await guideMarks();
+    assert(Math.abs(fixed[0] - (680 - .56 * 471)) < .01 && Math.abs(fixed[1] - .12 * 471) < .01, "yellow lines mark the two draw limits");
+    assert.equal(fixed[2], "rgb(255, 220, 114)");
+    assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["short", "少ない", 0, "low"], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
     assert.deepEqual(empty.names.map(([name]) => name), ["重い", "普通", "軽い"]);
+    assert.deepEqual(empty.fill, { high: 0, ideal: 0, low: 0 });
     assert(empty.names.every(([, weight]) => weight >= 700) && !empty.digits && empty.right <= empty.shell, JSON.stringify(empty));
     const iconReach = await page.locator(".vtc-water-ctrl .vtc-tool").evaluateAll(icons => icons.map(icon => {
       const button = icon.closest("button").getBoundingClientRect(), art = icon.getBoundingClientRect();
@@ -3238,6 +3391,17 @@ await suite("look_vertical", async (check) => {
     await holdShell(page, "vt-water-pour", 0, async () => {
       await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "pour"
         && document.querySelector('[data-test="vt-water-pour"]').classList.contains("pressing"));
+      await page.waitForFunction(() => !!document.querySelector(".fx .vtc-w-stream")?.getAttribute("d"));
+      const geometry = await page.evaluate(() => {
+        const sink = document.querySelector(".vtc-sink").getBoundingClientRect();
+        const svg = document.querySelector(".vtc-bottle-svg.fx");
+        const stream = svg.querySelector(".vtc-w-stream").getBBox();
+        const origin = new DOMPoint(stream.x + stream.width / 2, stream.y).matrixTransform(svg.getScreenCTM());
+        return { dx: origin.x - (sink.left + sink.width * 573 / 1152), dy: origin.y - (sink.top + sink.height * 168 / 1010),
+          rotation: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
+      });
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-under-faucet.png` });
+      assert(Math.abs(geometry.dx) < 2 && Math.abs(geometry.dy) < 2 && geometry.rotation === 0, JSON.stringify(geometry));
       await page.waitForFunction(() => document.querySelector('[data-test="vt-water-pic"]').dataset.zone === "ideal");
     });
     await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
@@ -3247,15 +3411,16 @@ await suite("look_vertical", async (check) => {
     assert.equal(await level(), poured, "the water stops when the button is let go");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-water-pic"]').dataset.zone
       === document.querySelector('#screen [data-test="water-step"]').dataset.zone);
-    assert.equal(await page.locator('.vtc > .draw-feel-gauge .draw-gauge-value').textContent(), "普通");
+    assert(await page.locator('.vtc > .draw-feel-gauge').isHidden());
     assert.equal(await page.locator(t("water-meter")).getAttribute("aria-valuetext"), "吸い感　普通");
-    assert.deepEqual(await page.locator(".vtc-w-band").evaluateAll(bands => bands.map(band => band.dataset.band)), ["low", "ideal", "high"]);
-    assert.equal(await page.locator('.vtc-w-band[data-band="ideal"]').evaluate(band => getComputedStyle(band).fill), "rgba(169, 233, 229, 0.675)");
-    assert.equal(await page.locator(".vtc-w-line2").evaluate(line => getComputedStyle(line).stroke), "rgb(255, 220, 114)");
+    assert.deepEqual(await guideMarks(), fixed, "the bottle markings stay put as the water rises");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-water-suction"]').dataset.zone === "ideal");
     const ordinary = await suction();
     assert.deepEqual([ordinary.out, ordinary.at], ["", "ideal"], `the line rides in the ordinary band: ${JSON.stringify(ordinary)}`);
-    assert(Math.abs(ordinary.pos - (poured / 100 - .44) / .12) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
+    assert.equal(ordinary.fill.low, 1);
+    assert.equal(ordinary.fill.high, 0);
+    assert(Math.abs(ordinary.fill.ideal * ordinary.idealHeight - ordinary.idealDepth) < 1, "color ends at the waterline");
+    assert(Math.abs(ordinary.pos - ((poured / 100 - .44) / .12)) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
     // 短押しと長押しで、水量とボトルの傾きの両方が変わる。
     const angle = () => page.locator(".vtc-glass").evaluate(glass => parseFloat(glass.style.transform.slice(7)));
     let shortAngle, longAngle;
@@ -3344,6 +3509,19 @@ await suite("look_vertical", async (check) => {
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
     assert.equal(choose.now, "pack");
     assert.equal(choose.coach, "配置を選んで、始めろ");
+    const draw = page.locator(".vtc > .draw-feel-gauge");
+    for (const [pattern, expected, label] of [
+      ["outer12", "1.5", "普通→重い"], ["outer12-middle16-inner8", "-1.5", "普通→軽い"],
+    ]) {
+      await page.locator(`.vtc-ht-card[data-live="hole-template-${pattern}"]`).tap();
+      await page.locator(`.vtc > .draw-feel-gauge[data-forecast="${expected}"]`).waitFor();
+      assert.equal(await draw.getAttribute("data-current"), "0");
+      assert.equal(await draw.locator(".draw-gauge-value").textContent(), label);
+      const markers = await draw.locator(".draw-gauge-track > i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left + node.offsetWidth / 2));
+      assert(Math.sign(markers[1] - markers[0]) === Math.sign(Number(expected)), `the forecast is on the correct side of current: ${markers}`);
+    }
+    await page.locator('.vtc-ht-card[data-live="hole-template-outer12-middle12"]').tap();
+    await page.locator('.vtc > .draw-feel-gauge[data-forecast="0"]').waitFor();
     // 配置の札が見える間の同じ説明は、アルミへのフォールバックではなく札そのものを照らす。
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
@@ -3441,6 +3619,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(result.next, "確認して次の工程へ");
     assert.equal(result.drawn, 24, "the holes stay on the foil during the result");
     assert.equal(result.count, "開けた穴 24/24", "the count shows every hole");
+    assert.equal(await draw.getAttribute("data-forecast"), "", "only the actual draw remains in the result");
     await assertCraftShell(page, "holes result");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
@@ -3553,9 +3732,20 @@ await suite("look_vertical", async (check) => {
       const { HEAT_TUNING } = await import("./js/craft/heat_logic.js");
       const [low, high] = HEAT_TUNING.readyRange;
       const ready = (low + high) / 2 * 1.25;
-      window.heatNow = 1000 + (ready - .05) * 1000;
       return { ready, gap: HEAT_TUNING.readyGap };
     });
+    const stages = [
+      [.68, ".vtc-c-hot", "coal_flat_glowing.webp"],
+      [.89, ".vtc-c-dust", "coal_flat_dust.webp"],
+    ];
+    for (const [progress, layer, sprite] of stages) {
+      await page.evaluate(time => { window.heatNow = time; }, 1000 + ready * progress * 1000);
+      await page.waitForFunction(({ layer, sprite }) => {
+        const img = document.querySelector(`[data-test="vt-heat-coal-0"] ${layer}`);
+        return img?.src.endsWith(sprite) && img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) >= .99;
+      }, { layer, sprite });
+    }
+    await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready - .05) * 1000);
     await page.waitForFunction(() => {
       const coal = document.querySelector('[data-test="vt-heat-coal-0"]');
       return coal?.dataset.phase === "pre" && Number(coal.style.getPropertyValue("--red")) > 0;
@@ -3570,6 +3760,8 @@ await suite("look_vertical", async (check) => {
       await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready + gap * i + .02) * 1000);
       const coal = page.locator(t(`vt-heat-coal-${i}`));
       await coal.and(page.locator(".vtc-coal.pikan")).waitFor();
+      const ash = coal.locator(".vtc-c-ash");
+      assert(await ash.evaluate(img => img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) >= .99));
       assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "none");
       assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-lit")).animationName), "vtc-coal-flash");
       await coal.tap();

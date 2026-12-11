@@ -20,6 +20,12 @@ async function visit(page, id = workshop) {
   await page.locator(dt("pin-" + id)).click();
   await page.locator(dt("map-go")).click();
 }
+// 工房の iframe は、ガイドの準備が済むまで inert（押しても届かない）。遅い端末では、
+// 先に押すと「←」や「これにする」が捨てられるので、受け付けるようになってから操作する。
+async function playRokuro(page) {
+  await page.locator(dt("rokuro-play")).click();
+  await page.locator(`${dt("rokuro-frame")}:not([inert])`).waitFor({ timeout: 60000 });
+}
 const mapAt = (page, day, slot) => page.waitForFunction(([day, slot]) => window.__remake?.state?.day === day
   && window.__remake.state.slot === slot && document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_park"]')
   && !document.querySelector("#modal.show"), [day, slot], { timeout: 30000 });
@@ -41,11 +47,11 @@ await suite("rokuro-workshop", async check => {
     await guide.waitFor();
     assert.match(await guide.getAttribute("aria-label"), /瀬戸メグル/);
     const hole = guide.locator(dt("activity-tutorial-hole"));
-    for (let step = 0; step < 7; step++) {
+    for (let step = 0; step < 8; step++) {
       // 初級はペダルを出さない。どの段も、見えている操作を照らす（動きの途中の幅で通らないよう、置いた結果を見る）
       assert.equal(await hole.getAttribute("data-empty"), "false", `${step + 1}段目の照らす所が画面に無い`);
       assert.doesNotMatch(await guide.getAttribute("data-target") ?? "", /pedal/, "初級ではペダルを照らさない");
-      if (step < 6) await guide.locator(dt("activity-tutorial-next")).tap();
+      if (step < 7) await guide.locator(dt("activity-tutorial-next")).tap();
     }
     assert((await hole.boundingBox())?.width > 10);
     assert.equal((await snap()).time, 0, "メグルの説明中はろくろの持ち時間を使わない");
@@ -100,7 +106,7 @@ await suite("rokuro-workshop", async check => {
     await mapAt(page, 34, 0);
     await visit(page);
     await page.locator('.cutin[data-char="meguru"]').waitFor();
-    await page.locator(dt("rokuro-play")).click();
+    await playRokuro(page);
     const frame = page.frameLocator(dt("rokuro-frame"));
     await frame.locator("#exit").click();
     await mapAt(page, 34, 0);
@@ -116,7 +122,7 @@ await suite("rokuro-workshop", async check => {
       return route.fulfill({ status: 302, headers: { location: url.href } });
     }, { times: 1 });
     await visit(page);
-    await page.locator(dt("rokuro-play")).click();
+    await playRokuro(page);
     // 自動操縦（pilot=auto・rate=4）の所要時間は端末の描画速度で大きく変わる（1コマの進み幅に上限があり、
     // 低速な端末では実時間比で遅れる）。30秒では CI の低速ランナーで結果に届かないことがある（#4752 の切り分け）。
     await frame.locator("#keep").click({ timeout: 90000 });
@@ -203,7 +209,7 @@ await suite("rokuro-workshop", async check => {
       s.growth = { ...s.growth, playTiers: { rokuro: { cleared: ["easy", "normal"] } } };
       window.kilnVisit = visitWorkshop();
     });
-    await page.locator(dt("rokuro-play")).click();
+    await playRokuro(page);
     const src = await page.locator(dt("rokuro-frame")).getAttribute("src");
     const query = new URL(src, "http://x").searchParams;
     assert.equal(query.get("tiers"), "easy,normal,hard", "中級までクリア済みなら上級まで選べる");
@@ -238,7 +244,7 @@ await suite("rokuro-workshop", async check => {
     assert.equal(poor.flags._rokuro_plays, undefined);
 
     await page.evaluate(() => { window.__remake.state.money = 3000; window.kilnVisit = window.visitKiln(); });
-    await page.locator(dt("rokuro-play")).click();
+    await playRokuro(page);
     const frame = page.frameLocator(dt("rokuro-frame"));
     await frame.locator("#start").waitFor();
     const result = { type: "rokuro-result", version: 2, shape: "tsutsu", grade: "S", score: 98, evenness: .9, tier: "hard", clears: ["hard"] };
@@ -246,7 +252,7 @@ await suite("rokuro-workshop", async check => {
     await frame.locator("#exit").click();
     assert.equal(await page.evaluate(() => window.kilnVisit), false, "結果は工房のフレームからだけ受け取る");
     await page.evaluate(() => { window.kilnVisit = window.visitKiln(); });
-    await page.locator(dt("rokuro-play")).click();
+    await playRokuro(page);
     await frame.locator("#start").waitFor();
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
     assert.equal(await page.evaluate(() => window.kilnVisit), false);
