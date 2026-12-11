@@ -634,7 +634,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-map-pan.tracking { transition: transform 0.125s cubic-bezier(0.22, 0.65, 0.35, 1); }
 .vt-map.revealing .vt-map-pan { transition-duration: 0.34s; }
 .vt-map-pan.no-anim { transition: none; }
-.vt-map-img { width: 100%; height: 100%; }
+.vt-map-img { width: 100%; height: 100%; transition: opacity 0.25s ease-out; }
+/* 地図の絵が替わる間（昼⇔夜・別の街・遅い回線）は、前の地図を出さずに暗い地図の台で待ち、読めたら薄く出す（VMC03） */
+.vt-map.map-loading .vt-map-img { opacity: 0; transition: none; }
+.vt-map.map-loading .vt-map-pan::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, #3a2d55 0, #1d1529 55%, #110c18 100%); animation: vt-map-wait 1.2s ease-in-out infinite alternate; }
+@keyframes vt-map-wait { from { opacity: 0.55; } to { opacity: 1; } }
 .vt-map:not(.overview) .vt-map-img { mask-image: linear-gradient(#000 86%, transparent); }
 .vt-map-pins { position: absolute; inset: 0; }
 .vt-map.overview .vt-map-pan { box-shadow: 0 0 0 4px #ffffff59, 0 30px 60px #000c; }
@@ -728,7 +733,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   .vt-map .vt-map-pan { transition: none; }
   .vt-pin.reveal-pop :is(.vt-pin-body, .vt-pin-ring) { animation: none; }
   /* 動きを減らす設定では、目印は動かさずに出したままにする */
-  .vt-pin[aria-current="true"]::before, .vt-pin-cursor::before, .vt-pin-arrow { animation: none; }
+  .vt-pin[aria-current="true"]::before, .vt-pin-cursor::before, .vt-pin-arrow, .vt-map.map-loading .vt-map-pan::before { animation: none; }
   .vt-pin[aria-current="true"]:not(.guide, .reveal-pop) .vt-pin-ring { animation: none; opacity: 0.85; }
 }
 @keyframes vt-ring { 0% { opacity: 0.9; transform: scale(0.45); } 100% { opacity: 0; transform: scale(1.3); } }
