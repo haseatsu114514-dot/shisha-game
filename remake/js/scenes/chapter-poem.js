@@ -5,7 +5,7 @@
 //        絵の指定が無い・壊れていて読めない詩だけは、詩だけを全面に出す。
 //        縦書きの各行を右から順に浮かべ、連の区切りは列の余白で示す。
 //        全文が出たら、タップ／Enter／Space または時間経過で章タイトルへ進む。
-import { SE, silenceBgm } from "../core/audio.js";
+import { SE, bgmDuckLevel, duckBgm, silenceBgm } from "../core/audio.js";
 import { DB } from "../core/data.js";
 import { el, nextFrame, sleep } from "../core/util.js";
 import { layers, clearScreen, imageReady, withSceneLoading } from "../core/ui.js";
@@ -79,6 +79,8 @@ export function poemLineNodes(text = "") {
 
 // 時間の決まり（ms）。全文が出てから字数に応じた読書時間を確保する。
 const FADE_IN = 700;
+const BGM_FADE_MS = 250;
+const OUTGOING_BGM_FADE_MS = 800; // 直前に stopBgm() した曲も、この間に消え切る。
 const FADE_OUT = 900;
 const PANEL_BEAT = 1200;
 const LINE_BEAT = 1350;
@@ -98,15 +100,24 @@ const holdFor = (lines) => HOLD_BASE + HOLD_PER_CHAR * lines.reduce((sum, line) 
  * 読了の保存は呼び出し元が行う（章タイトルと同じ titleSeen の判定に乗せ、再開時に繰り返さない）。
  */
 export async function playChapterPoem(key, options = {}) {
-  const releaseBgm = silenceBgm({ ui: true });
+  if (options.owner && options.current && !options.current(options.owner)) return false;
+  const previousDuck = bgmDuckLevel();
+  duckBgm(0, BGM_FADE_MS);
+  const fadeDone = sleep(OUTGOING_BGM_FADE_MS).then(nextFrame);
+  let releaseBgm;
+  const quiet = async signal => {
+    await fadeDone;
+    if (!signal.aborted) releaseBgm = silenceBgm({ ui: true });
+  };
   try {
-    return await showChapterPoem(key, options);
+    return await showChapterPoem(key, options, quiet);
   } finally {
-    releaseBgm();
+    releaseBgm?.();
+    if (bgmDuckLevel() === 0) duckBgm(previousDuck, BGM_FADE_MS);
   }
 }
 
-async function showChapterPoem(key, { owner = null, current = () => true } = {}) {
+async function showChapterPoem(key, { owner = null, current = () => true }, quiet) {
   const id = CHAPTER_POEM_IDS[key];
   if (!id) throw new Error(`巻頭ポエムの指定が不正です: ${key}`);
   const poem = DB.dialogues[id];
@@ -204,6 +215,8 @@ async function showChapterPoem(key, { owner = null, current = () => true } = {})
     fitOrientation();
     void card.offsetWidth;
     if (vnTest.turbo) {
+      await Promise.race([quiet(signal), aborted]);
+      if (signal.aborted) return false;
       card.classList.add("show", "turbo");
       panel?.classList.add("on");
       for (const line of body.children) line.classList.add("on");
@@ -211,7 +224,7 @@ async function showChapterPoem(key, { owner = null, current = () => true } = {})
     } else {
       await nextFrame();
       card.classList.add("show");
-      await wait(FADE_IN);
+      await Promise.all([wait(FADE_IN), Promise.race([quiet(signal), aborted])]);
       if (panel && !signal.aborted && !fast) {
         panel.classList.add("on");
         await wait(PANEL_BEAT);

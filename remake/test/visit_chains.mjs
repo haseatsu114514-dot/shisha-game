@@ -43,7 +43,7 @@ const save = (extra = {}) => ({ chapter: 3, day: 40, slot: 0, phase: "daily", fl
   assert.equal(chainStageAt(taiyo, "ch5_dubai_taiyo")?.stage.id, "ch5_chain_flag_1");
   assert.equal(chainStageAt(taiyo, "ch5_dubai_sheikh"), null, "屋敷のシェイクには無い");
   assert.equal(chainStageAt({ ...taiyo, chapter: 4 }, "ch5_dubai_taiyo"), null, "第5章の外では開かない");
-  // 第4章の龍龍水煙所（#4010）: 小会話3本の後。第4章のドバイの間だけ。壊れた記録は0本として読む
+  // 第4章の龍龍水煙館（#4010）: 小会話3本の後。第4章のドバイの間だけ。壊れた記録は0本として読む
   const wang = save({ chapter: 4, flags: { _ch4_longlong: { read: {}, talks: 2 } } });
   assert.equal(chainStageAt(wang, "longlong"), null, "小会話2本では開かない");
   wang.flags._ch4_longlong.talks = 3;
