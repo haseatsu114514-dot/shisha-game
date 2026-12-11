@@ -177,12 +177,13 @@ function portraitOutlineAllowed() {
   try { flag = localStorage.getItem("suien_portrait_outline"); } catch { /* 読めない環境は既定 */ }
   if (flag === "on") return true;
   if (flag === "off") return false;
-  return navigator.webdriver !== true;
+  return globalThis.navigator?.webdriver !== true;
 }
 
 function buildDom() {
   // 会話の立ち絵の輪郭と影（vn.css の --p-outline）。外すかどうかは portraitOutlineAllowed。
-  document.documentElement.dataset.portraitOutline = portraitOutlineAllowed() ? "on" : "off";
+  const outlineDataset = document.documentElement?.dataset;
+  if (outlineDataset) outlineDataset.portraitOutline = portraitOutlineAllowed() ? "on" : "off";
   // 設定のコードは会話の準備中に読み、タップ時は同じイベント内でモーダルを開く。
   // クリック後の遅延importで、本文を送るタップの上にモーダルを遅れて重ねない。
   settingsReady = import("../scenes/title.js").then(module => { openVnConfig = module.openConfig; });
