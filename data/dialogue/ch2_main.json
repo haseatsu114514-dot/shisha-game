@@ -396,7 +396,7 @@
           {
             "speaker": "kumicho",
             "face": "normal",
-            "text": "夜分にすまねえ。神崎煙草店の神崎でさ"
+            "text": "夜分にすまねえ。侠煙堂の神崎でさ"
           },
           {
             "type": "set_flag",
@@ -1566,6 +1566,21 @@
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "記録と比べただけです。理由までは、数字に出ません"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "smile",
+          "text": "やさしく言いますね。……もう一口だけ、測らせてください"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……一度だけ、のはずだったのに）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "もう一口吸う。やっぱり、甘さは来ない。博士の膝の上で、機械が小さく鳴った。"
         },
         {
           "speaker": "",

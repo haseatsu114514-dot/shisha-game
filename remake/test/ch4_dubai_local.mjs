@@ -29,7 +29,7 @@ for (const [id, cost] of [["ch4_dubai_festa", 6000], ["ch4_dubai_cafe", 3000], [
   assert(desc.includes(`一台${priceText(cost)}`), `${id} の説明に ${priceText(cost)}`);
 }
 assert.match(read("../js/chapters/ch5-dubai.js"), /id: "ch5_dubai_alley"[^}]*cost: 3000,[^}]*desc: "[^"]*一台3,000円（約70ディルハム）/, "第5章の路地裏のカフェも同じ書き方");
-// 中心地のカフェの最初の場面: はじめが現地の値段を円に直す
+// カフェ・ランタンの最初の場面: はじめが現地の値段を円に直す
 assert(spots.ch4_dubai_cafe.lines.some(line => line.speaker === "hajime" && line.text.includes(`一台${dirhamOf(3000)}ディルハム、3,000円くらい`)));
 assert.match(dailySource, /お金が足りない（\$\{priceText\(entry\.cost\)\}）/, "足りない時の値段もディルハムを添える");
 
@@ -137,7 +137,7 @@ assert.match(dailySource, /「マルハバ」/, "屋台の店主のあいさつ"
 assert.match(dailySource, /\.\.\.CAFE_TASTE_IDS, \.\.\.NIGHT_SCENE_IDS, \.\.\.STALL_SCENE_IDS/);
 
 // ---- 店員のあいさつ（マルハバ＝ようこそ・こんにちは／シュクラン＝ありがとう） --------------------------------
-assert.match(main.ch4_dubai_cafe_revisit.lines.find(line => line.speaker === "cafe_staff").text, /^マルハバ。/, "中心地のカフェの店員");
+assert.match(main.ch4_dubai_cafe_revisit.lines.find(line => line.speaker === "cafe_staff").text, /^マルハバ。/, "カフェ・ランタンの店員");
 // 台詞の長さ（1台詞48字・選択肢の外の文字。dialogue-edit スキル）
 for (const id of [...NIGHT_SCENE_IDS, ...STALL_SCENE_IDS]) for (const line of daily[id].lines) {
   assert(fullwidth(line.text) <= 48, `${id}: ${line.text}`);

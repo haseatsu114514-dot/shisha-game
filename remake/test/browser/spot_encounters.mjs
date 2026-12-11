@@ -338,7 +338,8 @@ await suite("spot-encounters", async check => {
         recipe: E.core.state.flags._note_recipe_hint_apple_pie };
     });
     assert(r.first.some(t => t.includes("この袋、どこで")));
-    assert(r.first.some(t => t.includes("在庫切れ")) && r.first.some(t => t.includes("さっぱりしたい")));
+    assert(r.first.some(t => t.includes("在庫は、ダブルアップル")), "Adam tells the visitor which flavor is in stock");
+    assert(r.first.some(t => t.includes("さっぱりしたい")));
     assert(r.first.some(t => t.includes("メニューを見ず")));
     assert(r.second.some(t => t.includes("今は十種類")) && r.second.some(t => t.includes("熱の入り方")));
     assert(r.second.some(t => t.includes("ミントなど、数種類")));
