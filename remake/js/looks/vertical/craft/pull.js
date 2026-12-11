@@ -22,8 +22,9 @@ export const pullView = {
   ],
   create() {
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
-    const pic = el("div.vtc-pull-art", ["hold", "rest"].map((pose, i) =>
-      el("img." + pose, { src: new URL(i ? "craft-pull-hajime-exhale.webp" : "craft-pull-hajime.webp", art).href, alt: "" })));
+    // 調整を吸わずに戻した結果では、ホースをくわえた絵ではなく、炭焼きと同じトングを持つ立ち姿（stand）にする
+    const pic = el("div.vtc-pull-art", [["hold", "craft-pull-hajime"], ["rest", "craft-pull-hajime-exhale"], ["stand", "craft-coal-hajime"]].map(([pose, file]) =>
+      el("img." + pose, { src: new URL(`${file}.webp`, art).href, alt: "" })));
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
@@ -107,6 +108,9 @@ export const pullView = {
         panel = next;
         const play = panel.querySelector(".pull-play");
         if (!play) return;
+        const unpulled = panel.dataset.step === "care" && !!panel.querySelector(":scope > .result-card")
+          && play.querySelector(".pull-count")?.dataset.pulls === "0";
+        if (pic.classList.contains("unpulled") !== unpulled) pic.classList.toggle("unpulled", unpulled);
         const dial = play.querySelector(".pull-dial > svg");
         if (sourceDial !== dial) {
           sourcePlay?.removeEventListener("pull-exhale", exhale);

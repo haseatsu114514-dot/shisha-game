@@ -42,7 +42,7 @@ const VERTICAL_PROPS = {
 const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale", "ui-bowl-empty", "ui-bowl-partial-brown", "ui-bowl-partial", "ui-bowl-normal-brown", "ui-bowl-normal"],
   heat: ["craft-coal-hajime"],
-  pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
+  pull: ["craft-pull-hajime", "craft-pull-hajime-exhale", "craft-coal-hajime"], // 調整を吸わずに戻した結果は炭焼きの立ち姿
 };
 function verticalCraftAssetUrls(step) {
   const doc = globalThis.document;

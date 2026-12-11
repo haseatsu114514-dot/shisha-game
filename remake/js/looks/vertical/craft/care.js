@@ -7,9 +7,14 @@ import { sessionAtBench } from "../../../craft/session.js";
 import { portraitTools } from "./art.js";
 import { textOf } from "../frame.js";
 
+// 説明のスポットライト: 温度（冷えていく・温度計を見て）の段は右の温度計を、ほかの段は下の操作を明るく抜く
+const THERMO_LINE = /温度|冷え/;
+
 export const careView = {
   id: "care", step: "care", intro: true,
   match: panel => !!panel.querySelector(".care-coals"),
+  tutorial: ({ lines, extras }) => [...lines.map(say => ({ say })), ...extras]
+    .map(line => ({ target: THERMO_LINE.test(line.say) ? "thermo" : "ctrl", ...line })),
   create({ relay }) {
     const info = el("p"), question = el("p");
     let lastSpeaker;
@@ -17,15 +22,25 @@ export const careView = {
     const utensil = el("img", { alt: "", draggable: false });
     const coals = el("div.vtc-care-coals");
     const subject = el("div.vtc-care-subject", [utensil, coals]);
+    // 葉の持ち（本編の .leaf-icon を写す）。一気に替えて葉が傷んだのが見え、残った赤い葉が最後の点になることにもつながる
+    const life = el("span.vtc-care-life", { role: "img", dataset: { test: "vt-care-life" } });
+    let leafSignature = "";
     const pic = el("div.vtc-care-pic", [
       el("div.vtc-care-art", { "aria-hidden": "true" }, [hero, subject]),
+      life,
       el("div.vtc-care-dialogue", [info, question]),
     ]);
     const ctrl = el("div.vtc-care-controls");
     let panel, mirrored = [], artKey = "";
     return {
       pic, ctrl,
-      coach: bench => textOf(bench.querySelector(".bench-title")),
+      // スミさんの一言は工程名（「調整 1回目」）ではなく、いま見る所を言う。炭の数は温度計の「交換後」の線で決める。
+      // 選んだ数が一気に温度を上げて葉を傷める数（本編のボタンの data-leaf-damage）なら、そう言う
+      coach: () => {
+        const choice = panel?.querySelector(".care-coals");
+        if (choice?.dataset.test === "care-pull-choice") return "吸えば温度を少し動かせる";
+        return choice?.querySelector('.care-coal[aria-pressed="true"]')?.dataset.leafDamage ? "一気に替えると葉が傷む" : "「交換後」の線で決めろ";
+      },
       thermo: () => ({ node: panel.querySelector(".pull-care .thermo"), mode: "live", projection: true }),
       sync(livePanel, bench) {
         panel = livePanel;
@@ -44,6 +59,16 @@ export const careView = {
           utensil.src = imgFileUrl(equipment);
           const charcoal = imgFileUrl(shape === "flat" ? "ui/making/coal_flat_just.webp" : "ui/making/coal_just.webp");
           coals.replaceChildren(...Array.from({ length: 4 }, () => el("img", { src: charcoal, alt: "", draggable: false, hidden: true })));
+        }
+        const leaves = panel.querySelector(".pull-play .leaf-icon");
+        const stages = leaves ? [...leaves.children].map(node => node.dataset.stage).join(",") : "";
+        if (stages !== leafSignature) {
+          leafSignature = stages;
+          life.replaceChildren(...Array.from(leaves?.children || [], node =>
+            el("span.flavor-leaf", { "aria-hidden": "true", dataset: { stage: node.dataset.stage } }, [
+              el("img.leaf-skin", { src: imgFileUrl("ui/making/ui_mockup_flavor_leaf.webp"), alt: "" }),
+            ])));
+          setAttr(life, "aria-label", leaves?.getAttribute("aria-label") || "");
         }
         const lead = choice.querySelector(".care-coals-lead");
         const sourceIcon = lead?.querySelector(".care-speaker-icon");

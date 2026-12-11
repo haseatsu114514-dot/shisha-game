@@ -19,7 +19,17 @@ export const LEAF_DAMAGE = Object.freeze({
   longSteamFrom: 480,    // ここ（8分）までは長時間蒸らしのダメージ増がない。
   longSteamTo: 600,      // 10分で蒸らしダメージ倍率が最大。
   longSteamMult: 1.5,    // 10分蒸らしでの過吸いダメージ倍率。
+  // 調整の炭替え（2026-12-11 オーナー「一気に4個変えても大幅に温度は上がるので、大幅な変化は葉っぱへのダメージになる」）。
+  // 交換で上がる温度（0〜1の物差し）が swapJumpFrom 以上なら吸いすぎ1回分、そこから swapJumpPerStep 上がるごとにもう1回分、葉を傷める。
+  // 目安（標準の焼き炭の上がり幅: 2個≈0.10・3個≈0.20・4個≈0.27）: 3個までは傷まず、4個で吸いすぎ1回分（赤い葉が1枚茶色になる）。
+  // 焼けのいい炭で上がり幅が大きいと、3個でも傷むことがある。配合の体力・詰め方・蒸らしの長さは過吸いと同じく効く。
+  swapJumpFrom: 0.22,
+  swapJumpPerStep: 0.1,
 });
+
+// 葉を守った加点（2026-12-11 オーナー「葉っぱのダメージを受けすぎず余ってると、最後に点数になる」）。
+// 吸い出しまで終えた一台で、残った赤い葉1枚ごとに perRedLeaf 点を総合に足す（5枚残しで最大 1.5）。数値は仮で、実プレイで調整する前提。
+export const LEAF_KEEP_BONUS = Object.freeze({ perRedLeaf: 0.3 });
 
 export function ensureFlavorLife(cs) {
   cs.leaf ??= { hp: LEAF_MAX, max: LEAF_MAX, burn: 0 };
@@ -88,6 +98,20 @@ export function leafDamagePerPull(cs, flavorById = DB.flavorById) {
   const packDamage = cs?.pack === "firm" ? .85 : cs?.pack === "fluffy" ? 1.15 : 1;
   return LEAF_DAMAGE.perOverPull * packDamage / life * steamDamageMult(cs) * (1 - (growthPerks(state)?.leaf || 0) / 100)
     * (growthSkill(state, "K17") ? 1 - SKILL_TUNING.leaf : 1);
+}
+
+/** 調整の炭替えで温度が rise だけ一気に上がったときの葉のダメージ（段階数）。小さな上げ幅は 0。大きいと吸いすぎ1回分ずつ。 */
+export function leafDamageForSwap(cs, rise, flavorById = DB.flavorById) {
+  const over = (Number.isFinite(rise) ? rise : 0) - LEAF_DAMAGE.swapJumpFrom;
+  if (over < 0) return 0;
+  return (1 + Math.floor(over / LEAF_DAMAGE.swapJumpPerStep)) * leafDamagePerPull(cs, flavorById);
+}
+
+/** 残った赤い葉の数と、葉を守った加点。吸い出しを終えていない・失敗した・チュートリアルの一台は 0。 */
+export function leafKeepBonus(cs) {
+  if (!cs?.leaf || !cs.pullDone || cs.failed || cs.mode === "tutorial") return { red: 0, bonus: 0 };
+  const red = flavorLeafStages(cs.leaf).filter((stage) => stage === "red").length;
+  return { red, bonus: red * LEAF_KEEP_BONUS.perRedLeaf };
 }
 
 /** 止めた針位置の小さなズレ。roll は [-1,1]。ダメージが少ないうちはほぼ0で、増えるほど少しずつ広がる。 */

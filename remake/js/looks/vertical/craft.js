@@ -178,13 +178,6 @@ export function createCraftScene(frame) {
     el("img", { src: SUMI_FACE, alt: "", draggable: "false" }), el("span.vtc-say", [sayText]),
   ]);
   const help = el("button.vtc-help", { type: "button", text: "?", "aria-label": "操作の説明", dataset: { test: "vt-craft-help" } });
-  // 大会中の規則の読み返し（#4871 オーナー指示 2026-12-09）。本編の .bench-top の「大会の規則」（.bench-rules）は縦画面では見えないので、
-  // 工程の並びの下に置き、本編のボタンへ中継する。大会（mode tournament）のときだけ出す
-  const rules = el("button.vtc-rules", { type: "button", text: "大会の規則", hidden: true, dataset: { test: "vt-craft-rules" } });
-  rules.addEventListener("click", () => {
-    const live = bench?.querySelector('[data-test="bench-rules"]');
-    if (live) relayTap(live);
-  });
   const ctrl = el("div.vtc-ctrl", { dataset: { test: "vt-craft-ctrl" } });
   const body = el("div.vtc-body", [el("div.vtc-telop", [coach, help]), ctrl]);
   // 本編の「?」の説明（工程の初回の「操作の説明」も同じ）を、スミさんの説明のスポットライトで見せる。最後の段の「やってみる」は本編の
@@ -231,7 +224,7 @@ export function createCraftScene(frame) {
     ]),
   ]);
   let introTimer = 0;
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rules, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion, countMotion;
@@ -497,7 +490,6 @@ export function createCraftScene(frame) {
     if (!bench || !view) return;
     syncIntro();
     syncSteps();
-    rules.hidden = bench.dataset.mode !== "tournament" || !bench.querySelector('[data-test="bench-rules"]');
     syncRank();
     view.sync(panel, bench);
     const say = view.coach(bench);

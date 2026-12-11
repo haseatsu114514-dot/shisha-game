@@ -465,14 +465,21 @@
 .vtc-heat-ctrl .vtc-stove { position: absolute; inset: auto; left: 50%; bottom: calc(1.4 * var(--u)); width: calc((var(--cp) - 0.6 * var(--u)) * 1.5); aspect-ratio: 1536 / 1024; transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 calc(3.4 * var(--u))); mask-image: linear-gradient(180deg, transparent, #000 calc(3.4 * var(--u))); }
 /* 炭選びの間だけコンロの手前に操作の列を空ける。 */
-.vtc-coal-plan { --plan-row: clamp(46px, 6.5 * var(--u), 62px); }
+/* 下の段（--plan-key）の下に、画面の下の安全域（ホームバー）を足す */
+.vtc-coal-plan { --plan-key: clamp(46px, 6.5 * var(--u), 62px); --plan-row: calc(var(--plan-key) + var(--safe-b, 0px)); }
 .vtc-coal-plan .vtc-stove { bottom: var(--plan-row); width: min(100%, calc((var(--cp) - var(--plan-row)) * 1.5)); }
-.vtc-coal-actions { position: absolute; inset: auto 3% 0; min-height: var(--plan-row); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
-.vtc-coal-choices { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 5px; }
-.vtc-coal-actions button { min-height: 44px; border: 1px solid #927355; border-radius: 7px; background: #231a25f5; color: #f9ecda; font: 700 clamp(15px, 2 * var(--u), 20px)/1.2 var(--mincho); cursor: pointer; }
-.vtc-coal-choices button { min-width: 0; display: flex; justify-content: center; align-items: center; gap: 3px; padding: 2px 4px; }
-.vtc-coal-choices [aria-pressed="true"] { border-color: #ffdfa2; background: #56392c; box-shadow: inset 0 0 0 1px #ffdfa2; }
-.vtc-coal-actions > button { padding: 0 .95em; background: linear-gradient(110deg, #f4ddb1, #e4ba81); color: #2b1c22; }
+/* 数のボタンは調整（.vtc-care-rail）と同じ丸い数字を線でつなぎ、右に調整の「決定」と同じ金の「焼く」を置く（1段に収める） */
+.vtc-coal-actions { position: absolute; inset: auto 4% 0; min-height: var(--plan-key); padding-bottom: var(--safe-b, 0px); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(12px, 2.4 * var(--u), 22px); }
+.vtc-coal-choices { position: relative; isolation: isolate; display: flex; align-items: center; gap: clamp(14px, 2.6 * var(--u), 24px); }
+.vtc-coal-choices::before { content: ""; position: absolute; z-index: -1; left: 20%; right: 20%; top: 50%; height: 2px; background: linear-gradient(90deg, #94775f, #f6d296, #94775f); }
+.vtc-coal-choices button { width: min(calc(var(--plan-key) - 6px), clamp(48px, 6.4 * var(--u), 70px)); aspect-ratio: 1; display: flex; align-items: baseline; justify-content: center; align-content: center; flex-wrap: wrap; gap: 2px; padding: 0;
+  color: #ecdfcd; border-radius: 50%; border: 1px solid #8c7765; background: #211b26; cursor: pointer; }
+.vtc-coal-choices b { font: 600 clamp(24px, 3.2 * var(--u), 37px)/1 Georgia, serif; }
+.vtc-coal-choices small { font-size: 12px; }
+.vtc-coal-choices [aria-pressed="true"] { outline: 2px solid #ffe1a6; outline-offset: 2px; border-color: #edc688; background: #68472f; color: #fff2d3; box-shadow: 0 0 15px #e5943d55; }
+.vtc-coal-actions > button { min-height: min(48px, var(--plan-key)); padding: 0 .95em; border-radius: 7px; border: 1px solid #d9b278; background: linear-gradient(110deg, #f4ddb1, #e4ba81); color: #2b1c22;
+  font: 700 clamp(17px, 2 * var(--u), 22px)/1.4 var(--mincho); cursor: pointer; }
+.vtc-coal-actions button:focus-visible { outline: 3px solid #f8efdc; outline-offset: -4px; }
 .vtc-coal-plan .vtc-coal { pointer-events: none; }
 .vtc-stove > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #000b) brightness(0.8); transition: filter 0.6s; pointer-events: none; }
 .vtc-stove.on > img { filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #000b) brightness(1); }
@@ -716,8 +723,11 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-scale-digits { text-shadow:0 0 .4em #3dff8f; }
 .vtc-pull-art { position:absolute; top:calc(4.8 * var(--u)); left:50%; width:calc(34 * var(--u)); aspect-ratio:798/1200; transform:translateX(-50%); }
 .vtc-pull-art img { position:absolute; inset:0; width:100%; height:100%; }
-.vtc-pull-art .rest, .vtc-pull-art.exhaling .hold { visibility:hidden; }
+.vtc-pull-art .rest, .vtc-pull-art .stand, .vtc-pull-art.exhaling .hold { visibility:hidden; }
 .vtc-pull-art.exhaling .rest { visibility:visible; }
+/* 調整を吸わずに戻した結果: ホースをくわえない立ち姿（炭焼きのトングを持つはじめ） */
+.vtc-pull-art.unpulled img { visibility:hidden; }
+.vtc-pull-art.unpulled .stand { visibility:visible; }
 .vtc-pull-smoke { position:absolute; left:55%; top:28.7%; width:calc(58.5 * var(--u)); aspect-ratio:16/9; transform:translate(-34%, -62%); pointer-events:none; }
 .vtc-pull-life, .vtc-pull-actions [data-test="vt-pull-serve"] { position:absolute; bottom:var(--low); min-height:var(--pill); display:flex; align-items:center; gap:.45em; padding:0 .85em; border:1px solid #a98b72; border-radius:99px; background:#231929; }
 .vtc-pull-life { left:var(--edge); color:#e7dcaa; }
@@ -754,7 +764,8 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-care-subject { position: absolute; width: 75%; left: 6%; bottom: 26%; filter: drop-shadow(2px 12px 9px #0a0618a8); }
 .vtc-care-subject > img { display: block; width: 100%; }
 .vtc-care-pic[data-look="counter"] .vtc-care-subject { width: 46%; left: 37%; bottom: 23%; }
-.vtc-care-pic[data-look="stove"] .vtc-care-subject { width: 112%; left: -16%; bottom: 23%; mask-image: linear-gradient(0deg,transparent,#000 13% 84%,transparent); }
+/* コンロの丸い受け皿（絵の横8〜92%）を、左端から右の温度計の手前までに収める（左で切れず、温度計に隠れない） */
+.vtc-care-pic[data-look="stove"] .vtc-care-subject { width: 98%; left: -7%; bottom: 23%; mask-image: linear-gradient(0deg,transparent,#000 13% 84%,transparent); }
 .vtc-care-pic[data-look="stove"] .vtc-care-coals { inset: 16% 19% 22%; }
 .vtc-care-pic[data-look="basket"] .vtc-care-subject { width: min(86%,48cqh); left: 1%; bottom: 25%; }
 .vtc-care-coals { position: absolute; left: 9%; right: 22%; top: 10%; bottom: 29%; }
@@ -765,6 +776,13 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-care-coals img:nth-child(3) { bottom: 0; left: 3%; transform: rotate(5deg); }
 .vtc-care-coals img:nth-child(4) { bottom: -2%; right: 4%; transform: rotate(-8deg); }
 .vtc-care-coals[data-count="1"] img:first-child { left: 30%; top: 20%; }
+/* 葉の持ち: 左上（工程の札の下）に、吸い出しの葉の列（.vtc-pull-life）と同じ札で出す */
+.vtc-care-life { position: absolute; z-index: 2; left: var(--u); top: max(calc(6.4 * var(--u)), calc(env(safe-area-inset-top, 0px) + 5.1 * var(--u)));
+  min-height: calc(3.6 * var(--u)); display: flex; align-items: center; gap: calc(.22 * var(--u)); padding-inline: calc(.95 * var(--u));
+  border: 1px solid #a98b72; border-radius: 99px; background: #231929e6; }
+.vtc-care-life:empty { display: none; }
+.vtc-care-life .flavor-leaf { width: calc(1.85 * var(--u)); height: calc(1.85 * var(--u)); }
+.vtc-care-life .leaf-skin { width: 100%; height: 100%; object-fit: contain; }
 .vtc-care-dialogue { position: absolute; inset: auto 19% 5% 0; padding: 9px 14px 13px 6%; background: linear-gradient(90deg,#130f1bf5 18%,#17121ee0 80%,transparent); }
 .vtc-care-dialogue p { margin: 0; color: #f9eeeb; font: 500 clamp(15px,1.65 * var(--u),19px)/1.5 var(--font); text-shadow: 0 1px 2px #120c16; }
 .vtc-care-dialogue p:has(.care-speaker-icon) span { padding: .45em .7em; border: 1px solid #e7cc9c55; border-radius: .9em .9em .9em .2em; background: #191323eb; }
@@ -1016,12 +1034,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 }
 .vtc-dodge-outcome::after { inset: 1%; border-style: dashed; opacity: .4; box-shadow: none; }
 .vtc-dodge-outcome[hidden] { display: none; }
-
-/* 大会中の「大会の規則」（#4871 オーナー指示 2026-12-09）。右上、制作ランクの下に置く（左上は工程の並びと吸い感）。色は既存の札に合わせる */
-.vtc-rules { position: absolute; z-index: 5; right: var(--u); top: max(calc(6.4 * var(--u)), calc(env(safe-area-inset-top, 0px) + 5.1 * var(--u)));
-  min-height: max(36px, calc(3.6 * var(--u))); padding: 0 calc(1.4 * var(--u)); border: 1px solid #d6c3ec80; border-radius: calc(1.2 * var(--u));
-  color: #f1e8ff; background: #251b35e6; font: 700 max(13px, calc(1.4 * var(--u))) / 1.2 var(--gothic); cursor: pointer; }
-.vtc-rules[hidden] { display: none; }
 
 /* 調整結果は仕上がりを見出しにし、炭と吸い出しの記録をその下で読む。 */
 .vtc-result[data-step^="care"] { padding: 0 4% max(12px,var(--safe-b)); }
