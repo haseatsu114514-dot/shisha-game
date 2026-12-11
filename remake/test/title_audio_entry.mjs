@@ -218,7 +218,10 @@ function el(selector, attrs = {}, children = []) {
   return node;
 }
 const title = await load(await read("../js/scenes/title.js"), {
-  el, bgUrl: () => "title-bg", layers: { hud: { classList: { remove: k => hudClasses.delete(k) } } },
+  el, bgUrl: () => "title-bg", layers: {
+    hud: { classList: { remove: k => hudClasses.delete(k) } },
+    modal: { classList: { contains: () => false } },
+  },
   showScreen: name => { body.dataset.screen = name; renders++; },
   peekResumeSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
   playBgm: k => events.push(k), stopBgm: fade => events.push(`stop:${fade}`),
@@ -234,7 +237,7 @@ const title = await load(await read("../js/scenes/title.js"), {
   LOOKS: [{ id: "classic", label: "現行" }, { id: "neo", label: "新版" }], DISABLED_LOOKS: ["neo"], normalizeLook: (value) => value || "classic", setLook() {},
   VOTE_SETTING_OPTIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion,
   config: {},
-}, { document: { body }, performance: { now: () => 0 }, window: {} });
+}, { document: { body }, performance: { now: () => 0 }, window: {}, setTimeout, clearTimeout });
 const art = { ready: true, file: "test", character: "test", url: "test" };
 const show = () => { buttons = new Map(); title.showTitle(art); };
 const click = async id => { buttons.get(id).onclick(); await new Promise(resolve => setImmediate(resolve)); };
