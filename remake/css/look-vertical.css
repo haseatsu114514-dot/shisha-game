@@ -1284,9 +1284,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-scene="board"] :is(.vt-pic, .vt-veil, .vt-telop) { visibility: hidden; }
 .vb-top { position: relative; z-index: 5; padding: max(calc(1.1 * var(--u)), env(safe-area-inset-top, 0px)) calc(1.2 * var(--u)) calc(0.8 * var(--u)); }
 .vb-view { position: relative; overflow: hidden; touch-action: none; cursor: grab; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--bc) 16%, #120c1d) 0, #0b0812 70%); box-shadow: inset 0 calc(1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000, inset 0 calc(-1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000; }
-.vb-card { position: relative; height: calc(12.1 * var(--u)); margin: calc(0.6 * var(--u)) calc(1.2 * var(--u)) calc(0.8 * var(--u)); display: flex; flex-direction: column; gap: calc(0.3 * var(--u)); padding: calc(0.8 * var(--u)) calc(1.3 * var(--u)) calc(0.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299, #0e0a18cc); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff3d; overflow: hidden; }
+.vb-card { position: relative; height: calc(10.6 * var(--u)); margin: calc(0.6 * var(--u)) calc(1.2 * var(--u)) calc(0.8 * var(--u)); display: flex; flex-direction: column; gap: calc(0.3 * var(--u)); padding: calc(0.8 * var(--u)) calc(1.3 * var(--u)) calc(0.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299, #0e0a18cc); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff3d; overflow: hidden; }
 .vb[data-far="true"] :is(.vb-tag, .vb-star) { display: none; }
-.vb-sheet, .vb-result { position: absolute; z-index: 30; inset: 0; display: grid; place-items: center; padding: calc(1.6 * var(--u)); background: #0b0812cc; -webkit-backdrop-filter: blur(calc(0.4 * var(--u))); backdrop-filter: blur(calc(0.4 * var(--u))); animation: vb-fade 0.25s ease-out; }
+.vb-sheet, .vb-result { position: absolute; z-index: 30; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: calc(1.6 * var(--u)); background: #0b0812cc; -webkit-backdrop-filter: blur(calc(0.4 * var(--u))); backdrop-filter: blur(calc(0.4 * var(--u))); animation: vb-fade 0.25s ease-out; }
 .vb-sheet[hidden], .vb-result[hidden] { display: none; }
 /* はじめての案内（本編の盤の吹き出しを写す） */
 .vb-tut { position: absolute; z-index: 6; left: calc(1.2 * var(--u)); right: calc(1.2 * var(--u)); top: calc(1 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.4 * var(--u)) calc(1 * var(--u)); border: calc(0.12 * var(--u)) solid #f1d79a99; border-radius: calc(1.6 * var(--u)); background: #120c1df2; box-shadow: 0 calc(1 * var(--u)) calc(2.4 * var(--u)) #000c; pointer-events: none; animation: vt-rise 0.3s var(--ease-out); }
@@ -1390,14 +1390,36 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vb-name small { flex: none; height: calc(1.9 * var(--u)); padding: 0 calc(0.6 * var(--u)); display: grid; place-items: center; border-radius: calc(0.6 * var(--u)); font-size: calc(1.06 * var(--u)); font-weight: 700; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; color: #1a1228; background: var(--bc); }
 .vb-name b { flex: 1 1 0; min-width: 0; font-size: calc(1.8 * var(--u)); line-height: 1.3; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vb-name b.fit1 { font-size: calc(1.58 * var(--u)); } .vb-name b.fit2 { font-size: calc(1.38 * var(--u)); letter-spacing: 0; }
-.vb-state { grid-column: 2 / 4; grid-row: 2; min-width: 0; margin: 0; font-size: calc(1.2 * var(--u)); line-height: 1.35; color: #ffffffa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vb-state.fit1 { font-size: calc(1.08 * var(--u)); letter-spacing: -0.01em; }
-.vb-state.s-available { color: var(--gold); } .vb-state.s-pending { color: #ffe08a; } .vb-state.s-short { color: #ffb9a8; } .vb-state.s-unlocked { color: var(--bc); }
-.vb-effect, .vb-note { flex: none; position: relative; margin: 0; letter-spacing: 0.01em; word-break: auto-phrase; line-break: strict; }
-.vb-effect { margin-top: calc(0.2 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.4; color: var(--gold); }
-.vb-note { font-size: calc(1.26 * var(--u)); line-height: 1.45; color: #e6dff0; }
-.vb-effect.vb-small { font-size: calc(1.28 * var(--u)); } .vb-note.vb-small { font-size: calc(1.18 * var(--u)); }
-.vb-effect.vb-paged, .vb-note.vb-paged { padding-right: calc(2.6 * var(--u)); } .vb-effect.vb-paged::after, .vb-note.vb-paged::after { content: ""; position: absolute; right: calc(0.5 * var(--u)); bottom: calc(0.7 * var(--u)); width: calc(0.8 * var(--u)); height: calc(0.8 * var(--u)); border: solid var(--acc); border-width: 0 calc(0.22 * var(--u)) calc(0.22 * var(--u)) 0; transform: rotate(45deg); animation: vt-bob 1.2s ease-in-out infinite; }
+/* 状態の札（SBD167）: どのマスも「状態の一語・払う火・次にすること」を同じ並び・同じ色で */
+.vb-state { grid-column: 2 / 4; grid-row: 2; min-width: 0; height: calc(2.2 * var(--u)); display: flex; align-items: center; gap: calc(0.5 * var(--u)); white-space: nowrap; }
+.vb-chip { flex: none; height: calc(1.9 * var(--u)); padding: 0 calc(0.7 * var(--u)); display: grid; place-items: center; border-radius: calc(1 * var(--u)); font-size: calc(1.14 * var(--u)); font-weight: 800; letter-spacing: 0.02em; line-height: 1; color: #f0eaf8; background: #ffffff1c; box-shadow: inset 0 0 0 calc(0.1 * var(--u)) #ffffff4d; }
+.vb-chip.t-ready { color: #1a1228; background: #fff; box-shadow: 0 0 calc(0.8 * var(--u)) #ffffff80; }
+.vb-chip.t-lit { color: #1a1228; background: var(--bc); box-shadow: none; }
+.vb-chip.t-pending { color: #2a1a06; background: #ffe08a; box-shadow: none; }
+.vb-chip.t-short { color: #ffc2b4; background: #ff8a5c24; box-shadow: inset 0 0 0 calc(0.1 * var(--u)) #ffb9a88c; }
+.vb-chip.t-heart { color: #ffbcd0; background: #ff8fb024; box-shadow: inset 0 0 0 calc(0.1 * var(--u)) #ffb3c88c; }
+.vb-chip.t-lock { color: #ffffffa6; background: #ffffff10; box-shadow: inset 0 0 0 calc(0.1 * var(--u)) #ffffff2b; }
+.vb-price { flex: none; display: flex; align-items: center; gap: calc(0.1 * var(--u)); font-size: calc(1.36 * var(--u)); font-weight: 800; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
+.vb-price img { width: calc(1.8 * var(--u)); height: calc(1.8 * var(--u)); object-fit: contain; } .vb-price > .vb-image-fallback { font-size: calc(1.2 * var(--u)); }
+.vb-price.k-body b { color: #ffab8a; } .vb-price.k-sense b { color: #9fd6ff; } .vb-price.k-wisdom b { color: #9feec0; }
+.vb-hint { min-width: 0; display: flex; align-items: center; gap: calc(0.15 * var(--u)); overflow: hidden; text-overflow: ellipsis; font-size: calc(1.14 * var(--u)); color: #ffffffb3; }
+.vb-hint .vb-price { font-size: calc(1.16 * var(--u)); } .vb-hint .vb-price img { width: calc(1.45 * var(--u)); height: calc(1.45 * var(--u)); }
+/* 詳しく: 札の全文・効く場面・♥の条件・この盤の合計を開く */
+.vb-more { position: relative; margin-left: auto; flex: none; height: calc(2 * var(--u)); padding: 0 calc(0.8 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1 * var(--u)); font-size: calc(1.16 * var(--u)); font-weight: 700; color: #f0eaf8; background: #ffffff14; }
+.vb-more::after { content: ""; position: absolute; inset: calc(-0.8 * var(--u)) calc(-0.3 * var(--u)); }
+.vb-more:active { transform: scale(0.96); }
+.vb-effect, .vb-note, .vb-para { flex: none; position: relative; margin: 0; letter-spacing: 0.01em; word-break: auto-phrase; line-break: strict; }
+.vb-effect { margin-top: calc(0.1 * var(--u)); font-size: calc(1.36 * var(--u)); font-weight: 700; line-height: 1.4; color: var(--gold); }
+.vb-note { font-size: calc(1.24 * var(--u)); line-height: 1.45; color: #e6dff0; }
+.vb-effect.vb-small { font-size: calc(1.26 * var(--u)); } .vb-note.vb-small { font-size: calc(1.16 * var(--u)); }
+.vb-effect.vb-paged, .vb-note.vb-paged, .vb-para.vb-paged { padding-right: calc(2.6 * var(--u)); } .vb-effect.vb-paged::after, .vb-note.vb-paged::after, .vb-para.vb-paged::after { content: ""; position: absolute; right: calc(0.5 * var(--u)); bottom: calc(0.7 * var(--u)); width: calc(0.8 * var(--u)); height: calc(0.8 * var(--u)); border: solid var(--acc); border-width: 0 calc(0.22 * var(--u)) calc(0.22 * var(--u)) 0; transform: rotate(45deg); animation: vt-bob 1.2s ease-in-out infinite; }
+/* 詳しくの札 */
+.vb-detail { gap: calc(1 * var(--u)); }
+.vb-detail .vb-card-head { margin-bottom: calc(0.4 * var(--u)); }
+.vb-para { font-size: calc(1.5 * var(--u)); line-height: 1.5; color: #f1ecf9; }
+.vb-para.eff { font-weight: 700; color: var(--gold); }
+.vb-para.dim { font-size: calc(1.3 * var(--u)); color: #ffffffb3; }
+.vb-para.vb-small { font-size: calc(1.36 * var(--u)); } .vb-para.dim.vb-small { font-size: calc(1.2 * var(--u)); }
 .vb-btn { height: calc(5 * var(--u)); padding: 0 calc(1 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.6 * var(--u)); font-size: calc(1.62 * var(--u)); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; color: #f0eaf8; background: #ffffff17; box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff29; transition: transform 0.1s; }
 .vb-btn:active { transform: scale(0.97); }
 .vb-btn.primary { color: #2a1a06; border-color: #fff3cf; background: linear-gradient(180deg, #ffe9b0, #e9b85a); box-shadow: 0 calc(0.4 * var(--u)) calc(1 * var(--u)) #0008, 0 0 calc(1.6 * var(--u)) #ffcf6b59, inset 0 calc(0.1 * var(--u)) 0 #fff9; }

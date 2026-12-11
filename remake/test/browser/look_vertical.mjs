@@ -1882,6 +1882,18 @@ await suite("look_vertical", async (check) => {
     // 丸ボタン: カーソルのマス（紋のすぐ上・今灯せる）を灯す（仮置き）。本編の盤にも仮置きが入る
     await page.waitForFunction(() => /灯す|はめる|教わる/.test(document.querySelector('[data-test="vt-a"]')?.textContent || ""));
     const first = await cursor();
+    // 選んだマスの札（SBD165〜167）: 状態は短い札（今灯せる）と払う火、何が起きるかは1行。全文は「詳しく」で開き、盤へ戻れる
+    assert.equal(await page.locator(`${t("vt-board-state")} .vb-chip`).textContent(), "今灯せる");
+    assert.equal(await page.locator(`${t("vt-board-state")} .vb-price`).count(), 1, "the card shows the fire it costs");
+    assert.equal(await page.locator(".vb-card .vb-effect br").count(), 0, "the effect is one line");
+    await page.locator(t("vt-board-detail")).tap();
+    await page.locator(t("vt-board-detail-sheet")).waitFor();
+    for (const para of await page.locator(`${t("vt-board-detail-sheet")} .vb-para`).all()) {
+      assert((await para.locator("br").count()) <= 1, "each paragraph of the detail is two lines at most");
+    }
+    await page.locator('.vb-sheet [data-act="sheet-close"]').tap();
+    await page.locator(t("vt-board-detail-sheet")).waitFor({ state: "detached" }).catch(() => {});
+    assert(await page.locator(".vb-sheet").evaluate((node) => node.hidden), "the detail closes back to the board");
     await pressA(page);
     await page.waitForFunction((id) => document.querySelector(`#fx .gb-node[data-test="board-node-${id}"]`)?.dataset.status === "pending", first);
     await page.locator(`.vb-node.s-pending[data-id="${first}"]`).waitFor({ state: "attached" });

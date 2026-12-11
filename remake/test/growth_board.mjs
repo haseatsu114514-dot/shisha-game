@@ -21,6 +21,15 @@ for (const k of board.BOARD_KEYS) {
     assert.equal(Math.abs(ax - bx) + Math.abs(ay - by), 1, "線は上下左右の隣だけ（斜めなし）");
   }
 }
+// 縦の盤の札に出す一行（SBD166）: スキル・人のマス・✦は short を持ち、全角21字まで（札の幅で1行に収まる）
+for (const n of Object.values(N).filter((n) => n.kind === "skill" || n.kind === "lesson")) {
+  assert(n.short && n.short.length <= 21, `${n.id} の一行（short）が21字まで: ${n.short}`);
+}
+for (const [k, f] of Object.entries(board.FEATURES)) assert(f.short && f.short.length <= 21, `✦ ${k} の一行`);
+for (const n of Object.values(N).filter((n) => n.kind === "stat" || n.kind === "gate")) {
+  const p = board.perkOf(n);
+  if (p) assert(p.short && p.short.length <= 24, `${n.id} の恩恵の一行: ${p.short}`);
+}
 assert.notDeepEqual(board.LAYOUTS.body.edges, board.LAYOUTS.sense.edges, "盤によって形が違う");
 assert.notDeepEqual(board.LAYOUTS.sense.edges, board.LAYOUTS.wisdom.edges);
 // 3枚の形はそれぞれ違う（SBD64）: どの2枚を比べても、置き場所の違うマスが多い

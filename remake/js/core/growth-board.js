@@ -24,7 +24,9 @@ export function perkOf(node) {
   const tier = node.kind === "gate" ? GATE_TIER : PERK_TIERS[node.band] || PERK_TIERS[1];
   const notable = node.notable ? NOTABLES[node.notable] : null;
   const mult = perkMultiplier(node);
-  return { ...perk, tier: node.kind === "gate" ? "gate" : node.band, tierName: tier.name, notable, text: perk.text.replace(/\{([\d.]+)\}/g, (_, v) => fmtNum(Number(v) * mult)) };
+  const fill = (text) => text.replace(/\{([\d.]+)\}/g, (_, v) => fmtNum(Number(v) * mult));
+  // short: 縦の盤の札に出す一行（注のかっこを外した形。無い恩恵は text と同じ。SBD166）
+  return { ...perk, tier: node.kind === "gate" ? "gate" : node.band, tierName: tier.name, notable, text: fill(perk.text), short: fill(perk.short || perk.text) };
 }
 
 // 盤の言葉は少なく（2026-12-04 オーナー「台座とか極みとかはいらない」「授業って言葉も使わず」SBD163）:
