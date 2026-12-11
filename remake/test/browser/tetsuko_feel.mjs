@@ -95,7 +95,7 @@ await suite("tetsuko-feel", async check => {
     assert.match(await page.locator(".tt-line").innerText(), /変わった猫が来てもおかしくないさ/);
     await page.getByRole("button", { name: "ダブアポにりんごをひとかけあげる" }).tap();
     assert.match(await get("caption").textContent(), /目を細めて、しゃくっとかじった/);
-    assert.match(await page.locator(".tt-line").innerText(), /はじめ[\s\S]*なんか、アダムみたいだな/);
+    assert.match(await page.locator(".tt-line").innerText(), /はじめ[\s\S]*なんか、アダムさんみたいだな/);
     await get("guest-double_apple").tap();
     assert.match(await get("caption").textContent(), /てつこに真ん中を空け/);
     await get("book").tap();

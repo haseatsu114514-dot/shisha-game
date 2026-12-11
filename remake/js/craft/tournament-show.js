@@ -282,6 +282,7 @@ export function voteCeremony(o) {
   const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
   if (o.ballot && host?.isConnected && gifts.length && verticalPortraits() && showMode() !== "off") {
     return showJudgeBallots({ host, gifts: ballots, contestants, rankBefore, rankAfter, tieBreak: o.tieBreak, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
+      before, base, judges,
       budget: JUDGE_BUDGET, remainingOf: judge => JUDGE_BUDGET - givenBy(before, judge),
       colorOf: judge => JUDGE_LOOK[judge]?.color || "#d6bd94" });
   }

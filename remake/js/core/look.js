@@ -13,7 +13,7 @@ export const PLAYER_DEFAULT_LOOK = "vertical";
 export const LOOK_VERSION = 4;
 /** 様式ごとに効く章。null はすべての章。
  * 縦画面（煙の舞台・VPN01）は第1章から作り、VPN17（2026-11-27 オーナー「マップとか会話とか日常パートは良い感じなのでその辺の二章以降を進めといて」）で全章に広げた。
- * まだ縦にしていない場面（シーシャ作り・大会・店番・ミニゲーム）は、どの章でも回転案内のまま。 */
+ * シーシャ作りは vertical/craft/、店番は vertical/floor.js に縦画面の操作がある。 */
 export const LOOK_CHAPTERS = Object.freeze({ vertical: null });
 export const LOOK_EVENT = "lookchange";
 
