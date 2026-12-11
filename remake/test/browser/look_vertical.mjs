@@ -2307,6 +2307,13 @@ await suite("look_vertical", async (check) => {
     assert.equal(view.pressed, "normal");
     assert.equal(view.pack, "normal");
     assert(view.bowl.endsWith("/img/ui/making/bowl_packed_normal.webp"), view.bowl);
+    for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      const clearance = await page.locator(".vtc-pack .vtc-card").evaluateAll(cards => cards.map(card =>
+        card.querySelector("b").getBoundingClientRect().top - card.querySelector(".pack-vessel-art").getBoundingClientRect().bottom));
+      assert(clearance.every(gap => gap >= 0), `packing labels clear the bowl art at ${viewport.height}px: ${clearance}`);
+    }
+    await page.setViewportSize(TALL.viewport);
     // 詰め方の画面では温度計を出さず、空いた分でハガルを中央へ置く（加熱・蒸らしの温度計はそのまま）
     const packLayout = await page.evaluate(() => {
       const thermo = document.querySelector('[data-test="vt-craft-thermo"]');
@@ -2536,11 +2543,12 @@ await suite("look_vertical", async (check) => {
       const { configureFirstBrew } = await import("./js/chapters/first-brew.js");
       const { TUTORIAL_STEPS } = await import("./js/chapters/ch1.js");
       const { stepWater } = await import("./js/craft/water-view.js");
-      const { stepMix } = await import("./js/craft/steps.js");
+      const { stepMix, stepPack } = await import("./js/craft/steps.js");
       const cs = configureFirstBrew(newSession("tutorial"));
       cs.onboarding = true;
       await openBench(cs, { steps: TUTORIAL_STEPS, entryStep: "water" }).ready;
       window.firstMix = stepWater(cs).then(() => stepMix(cs));
+      window.firstPack = window.firstMix.then(() => stepPack(cs));
       window.firstMixSession = cs;
     });
     const rank = page.locator(t("vt-craft-rank"));
@@ -2561,6 +2569,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-select-mint")).waitFor();
     assert.equal(await page.locator(".vtc-scale-digits").innerText(), "0.0g");
     assert.equal(await rank.isHidden(), true);
+    assert(await page.locator(".vtc > .draw-feel-gauge").isHidden(), "the draw gauge starts at packing");
     assert.equal(await page.locator(".vtc-steps > [data-step=water].done").count(), 1);
     await page.evaluate(() => document.fonts.ready);
 
@@ -2612,6 +2621,16 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-ok")).tap();
     await page.evaluate(() => window.firstMix);
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 12);
+    await finishSpots(page);
+    const packConfirm = page.locator(`${t("vt-pack-ok")}:not([disabled])`);
+    await packConfirm.waitFor();
+    const packDraw = page.locator(".vtc > .draw-feel-gauge");
+    assert(await packDraw.isVisible());
+    assert.equal(await packDraw.getAttribute("data-feel"), "軽い");
+    assert.equal(await page.locator(t("vt-pack-card-normal")).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".vtc-pack .vtc-card.recommended").count(), 0);
+    await packConfirm.tap();
+    await page.evaluate(() => window.firstPack);
 
     // 店の練習で候補が多いときも、横送りで最後の札まで触れる。
     await page.evaluate(async () => {
@@ -3432,8 +3451,18 @@ await suite("look_vertical", async (check) => {
     await holdShell(page, "vt-water-drain", 0, async () => {
       await page.waitForFunction(() => Number(document.querySelector('#screen [data-test="water-step"]').dataset.tilt) >= 62);
       longAngle = await angle();
+      const spill = await page.locator(".vtc-w-spill").evaluate(path => {
+        const matrix = path.transform.baseVal.consolidate()?.matrix;
+        const width = path.getBBox().width;
+        const gauge = path.closest(".vtc-water-pic").querySelector(".vtc-suction-bands");
+        return { mouth: matrix?.e, right: matrix?.a * width, upright: path.ownerSVGElement.viewBox.baseVal.width / 2,
+          gap: gauge.getBoundingClientRect().left - path.getBoundingClientRect().right };
+      });
+      assert(spill.mouth > spill.upright && spill.right > 0, `water falls to the right of the tilted mouth: ${JSON.stringify(spill)}`);
+      assert(spill.gap > 0, `the gauge leaves the spill visible: ${JSON.stringify(spill)}`);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-spills-right.png` });
     });
-    assert(longAngle < shortAngle - 3, `the bottle tilts farther toward the drain: ${shortAngle}° → ${longAngle}°`);
+    assert(shortAngle > 0 && longAngle > shortAngle + 3, `the bottle tilts farther right: ${shortAngle}° → ${longAngle}°`);
     await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
     const drained = await level();
     assert(short < poured && short - drained > (poured - short) * 2, `drain ramps up: ${poured} → ${short} → ${drained}`);
