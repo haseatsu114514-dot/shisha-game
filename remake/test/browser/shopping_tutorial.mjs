@@ -81,6 +81,12 @@ await suite('shopping-tutorial',async check=>{
   await art.waitFor();
   await art.evaluate(img => img.decode());
   assert.equal(await art.isVisible(), true);
+  const packageAspect = await art.evaluate(img => {
+   const { width, height } = img.getBoundingClientRect();
+   return { width, height, expected: img.naturalWidth / img.naturalHeight };
+  });
+  assert(Math.abs(packageAspect.width / packageAspect.height - packageAspect.expected) < .03,
+   `the package art keeps its proportions: ${JSON.stringify(packageAspect)}`);
   assert(await close.evaluate(button => {
    const r = button.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
    return button === hit || button.contains(hit);

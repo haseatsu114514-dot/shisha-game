@@ -105,8 +105,8 @@ export const holesView = {
 
     // ---- 配置選び
     const cards = el("div.vtc-ht-cards", { role: "group", "aria-label": "穴の配置" });
-    const infoDraw = el("span"), infoHeat = el("span"), infoFit = el("span");
-    const info = el("div.vtc-packinfo.vtc-ht-info", { role: "status", "aria-live": "polite", dataset: { test: "vt-holes-info" } }, [infoDraw, infoHeat, infoFit]);
+    const infoDraw = el("span"), infoHeat = el("span");
+    const info = el("div.vtc-packinfo.vtc-ht-info", { role: "status", "aria-live": "polite", dataset: { test: "vt-holes-info" } }, [infoDraw, infoHeat]);
     const start = el("button.vtc-ok.vtc-ht-ok", { type: "button", "aria-label": "この配置で穴あけを始める", dataset: { test: "vt-holes-start" } }, [el("span.vtc-ok-t", { text: "決定" })]);
     const choose = el("div.vtc-ht", [cards, info, start]);
     // ---- 穴あけ
@@ -397,11 +397,9 @@ export const holesView = {
             card.classList.toggle("recommended", item.recommended);
             card.setAttribute("aria-pressed", String(item.on));
           });
-          for (const [node, selector] of [[infoDraw, ".ht-draw"], [infoHeat, ".ht-heat"], [infoFit, ".ht-fit"]]) {
-            const stat = one(selector), label = textOf(stat);
+          for (const [node, selector] of [[infoDraw, ".ht-draw"], [infoHeat, ".ht-heat"]]) {
+            const label = textOf(one(selector));
             if (node.textContent !== label) node.textContent = label;
-            const fit = stat?.dataset.fit;
-            if (fit && node.dataset.fit !== fit) node.dataset.fit = fit;
           }
           const go = one('[data-test="hole-start"]');
           start.disabled = !explaining && !live(go);

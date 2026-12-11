@@ -189,6 +189,11 @@ const baseCraftState = {
   care: { score: 60 },
   pack: "normal",
 };
+const outerOnlyCup = { ...baseCraftState, holes: { ...baseCraftState.holes, outer: 12, middle: 0, total: 12 } };
+const phunnelCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "hagal_80beat" } });
+const straightCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "suyaki_hagal" } });
+assert.equal(phunnelCup.heatStability, straightCup.heatStability, "outer holes contribute equally to heat stability across bowl types");
+assert.equal(phunnelCup.duration, straightCup.duration, "foil placement contributes equally to duration across bowl types");
 const shishaResults = {};
 for (const [maker, [fid]] of Object.entries(sampleByMaker)) {
   const cs = { ...baseCraftState, mix: { [fid]: 12 } };
