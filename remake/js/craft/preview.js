@@ -1,5 +1,5 @@
 // 本編と同じ工程を、保存済みのゲームを読み書きせず試す入口。
-// ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は機材選びから調整2回目までの通しの一台（CRN・P0）。
+// ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は装備中の機材で立ち上げから調整2回目までの通しの一台（CRN・P0）。
 // ?mode=rehearsal|tournament で場面（ランク・ライバルの小窓の出方）を切り替える（既定はリハーサル。pack〜heat・water は従来どおりレッスン）。
 // ?step=steam&chapter=1〜5 で章ごとの弾幕を、&attack=1 で習得済みのアタックを試せる。
 import { loadAll } from "../core/data.js";
@@ -16,6 +16,7 @@ import { newSession, openBench, stepPanel } from "./session.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "./steps.js";
 import { stepWater } from "./water-view.js";
 import { runHoles, HOLES_TUNING } from "./holes.js";
+import { COAL_UNLOCK } from "./coals.js";
 import { runHeat } from "./heat.js";
 import { runSteamDodge, STEAM_TUNING } from "./steam.js";
 import { ATTACK_UNLOCK } from "./attack-training.js";
@@ -95,7 +96,8 @@ export async function boot() {
   // 通しの一台は持ち込みの葉を用意しておく（ショップを通らないため）
   state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
-  const cs = step === "care" ? newCarePracticeSession() : newSession(mode);
+  const cs = step === "care" ? newCarePracticeSession(query.get("mode") === "tournament" ? "tournament" : "tutorial") : newSession(mode);
+  if (step === "care" && ["counter", "stove", "basket"].includes(query.get("careLook"))) cs.carePreviewLook = query.get("careLook");
   const firstOrder = mode === "tutorial" && query.get("order") === "first";
   if (firstOrder) configureFirstBrew(Object.assign(cs, { onboarding: true }));
   if (step === "steam" || step === "water-setup") {
@@ -133,7 +135,7 @@ export async function boot() {
   await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
-  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes", "heat", "steam"].includes(step)
+  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes", "heat", "steam", "pull", "care"].includes(step)
     ? await import("../looks/vertical.js") : null;
   if (vertical) {
     document.documentElement.dataset.look = "vertical";
@@ -153,8 +155,15 @@ export async function boot() {
       return;
     }
     if (step === "heat") {
+      if (query.get("plan") === "1") {
+        for (const flag of Object.values(COAL_UNLOCK)) state.flags[flag] = true;
+        state.coalStock = { flat_charcoal: 4, cube_charcoal: 4 };
+        await stepPlace(cs);
+      }
       await runHeat(cs);
-      endCard("炭焼き、おつかれさま。", [["フラット炭でもう一度", "craft-preview.html?step=heat"], ["キューブ炭で試す", "craft-preview.html?step=heat&charcoal=cube"]]);
+      const replay = new URLSearchParams(query);
+      replay.delete("charcoal");
+      endCard("炭焼き、おつかれさま。", query.get("plan") === "1" ? [["もう一度", location.search]] : [["フラット炭でもう一度", `?${replay}`], ["キューブ炭で試す", `?${replay}&charcoal=cube`]]);
       return;
     }
     if (step === "steam") {

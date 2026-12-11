@@ -229,6 +229,7 @@ await suite("ch1-practice", async run => {
         if (round === 1) await page.screenshot({ path: `${shots}/${device}-care-menu.png` });
         await page.evaluate(() => P.craft.craftTest.auto = "good");
         await select(page, '[data-test="care-coal-1"]', touch);
+        await page.locator('[data-test="care-confirm"]').click();
         await page.evaluate(() => P.running);
       }
       const result = await page.evaluate(() => ({ history: P.cs.careHistory, pullDone: P.cs.pullDone, pull: P.cs.pull, score: P.cs.arcade.parts }));

@@ -85,7 +85,8 @@ await suite("mix-temperature", async check => {
       QA.cs.staffPractice = true;
       QA.core.state.owned.push("hagal_80beat", "rokuro_wan");
       QA.cs.rokuroPieces = { wan: { grade: "S", warped: false } };
-      QA.run = QA.steps.stepSetup(QA.cs).then(() => QA.steps.stepMix(QA.cs));
+      const { stepPanel } = await import("./js/craft/session.js");
+      QA.run = QA.steps.pickEquipment(stepPanel("setup", "機材 ハガル"), QA.cs, "bowl").then(() => QA.steps.stepMix(QA.cs));
     });
     const selector = id => page.locator(`[data-test="vt-${id}"]`);
     const add = id => selector(`mix-select-${id}`);
@@ -205,6 +206,7 @@ await suite("mix-temperature", async check => {
       await page.evaluate(() => { QA.run = QA.pull.runCare(QA.cs, { round: 1 }); });
       await page.locator('[data-test="care-coals"]').waitFor(); await expectBands(page, preview.t);
       await page.locator('[data-test="care-coal-0"]').click();
+      await page.locator('[data-test="care-confirm"]').click();
       // 大会の調整は交換のあと「吸って調整する？」を挟む（#4884）。0個のまま一口吸って温度を測る。
       await page.locator('[data-test="care-pull"]').click();
       await keep(page);
@@ -332,7 +334,11 @@ await suite("mix-temperature", async check => {
         await QA.session.openBench(cs).ready;
         QA.run = care ? QA.pull.runCare(cs) : QA.pull.runPull(cs);
       }, { care, band });
-      if (care) await page.locator('[data-test="care-coal-0"]').click();
+      if (care) {
+        await page.locator('[data-test="care-coal-0"]').click();
+        await page.locator('[data-test="care-confirm"]').click();
+        await page.locator('[data-test="care-pull"]').click();
+      }
       await page.locator('[data-test="pull-stop"]:enabled').waitFor();
       await page.locator(".pull-state").filter({ hasText: band === "low" ? /適温・低/ : /適温・高/ }).waitFor();
       await assertFits(page, ".pull-read");

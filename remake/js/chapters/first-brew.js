@@ -124,11 +124,11 @@ export async function serveFirstBrew(progress) {
     // 説明の鍵は工程（care）。既定の「最低1回吸って」ではなく、吸いは任意だと伝える。
     cs.lessonHelp = { ...cs.lessonHelp, care: {
       brief: "炭を替えて熱を戻す。吸って確かめるかは、そのあと決める",
-      detail: "スミ「吸われた一台は冷えていく。温度計を見て、替える炭の数と置き方を決めろ。替えたら戻していい。迷ったら一口吸え」",
+      detail: "スミ「吸われた一台は冷えていく。温度計を見て、焼き足す炭の数を決めろ。替えたら戻していい。迷ったら一口吸え」",
     } };
     openBench(cs, { steps: [["care1", "調整"]], entryStep: "care" });
     // 調整はこの1回だけなので、題は回数を付けない「調整」。
-    try { await runCare(cs, { round: 1, optionalPull: true, title: "調整" }); }
+    try { await runCare(cs, { round: 1, title: "調整" }); }
     catch (error) { if (state !== owner) return false; throw error; }
     if (state !== owner) return false;
     const expression = mixExpression(cs, cs.care.temp);

@@ -74,11 +74,19 @@ assert.deepEqual(core.cleanCoalStock({ flat_charcoal: 5.5, cube_charcoal: -1, bo
 assert.deepEqual(core.cleanCoalStock(null), {});
 assert.deepEqual(core.cleanCoalStock([1, 2]), {});
 
-// 4. 家シーシャは3個。安い通常の炭から、種類をまたいで使う（PRO は大会のために残す）。足りなければ何も使わない。
+// 4. 家シーシャは3個。一種類を3個そろえて使う。足りなければ何も使わない。
 s = core.newGame();
 s.coalStock = { flat_charcoal: 1, cube_charcoal: 1, dense_flat_charcoal: 5 };
-assert.deepEqual(coal.useHomeCoals(s), { flat_charcoal: 1, cube_charcoal: 1, dense_flat_charcoal: 1 });
-assert.deepEqual({ ...s.coalStock }, { dense_flat_charcoal: 4 });
+s.equip.charcoal = "dense_flat_charcoal";
+assert.deepEqual(coal.useHomeCoals(s), { dense_flat_charcoal: 3 });
+assert.deepEqual({ ...s.coalStock }, { flat_charcoal: 1, cube_charcoal: 1, dense_flat_charcoal: 2 });
+assert.equal(coal.homeCoalsReady(s), false, "別の種類を合計して3個にしない");
+s.coalStock = { cube_charcoal: 4 };
+assert.equal(coal.useHomeCoals(s), null, "別の形の炭で代替しない");
+s.coalStock.flat_charcoal = 3;
+s.equip.charcoal = "cube_charcoal";
+assert.deepEqual(coal.useHomeCoals(s), { cube_charcoal: 3 });
+assert.deepEqual(s.coalStock, { flat_charcoal: 3, cube_charcoal: 1 });
 s.coalStock = { dense_cube_charcoal: 2 };
 assert.equal(coal.useHomeCoals(s), null, "2個では家シーシャをしない");
 assert.deepEqual({ ...s.coalStock }, { dense_cube_charcoal: 2 }, "足りない時は減らさない");
@@ -104,13 +112,13 @@ assert.deepEqual({ ...s.coalStock }, { flat_charcoal: 1 });
 s.flavorStock = {};
 assert.equal(home.homeShishaCoalShort(s), false, "葉も無い夜は炭のせいにしない");
 
-// 6. 大会: 置く炭・交換する炭を手持ちから1個ずつ使い、足りない分は支給のフラット炭（在庫は減らない）。
+// 6. 大会: 置く炭・交換する炭を手持ちから1個ずつ使い、足りない分は同じ形の通常炭（在庫は減らない）。
 s = core.newGame();
 s.coalStock = { dense_cube_charcoal: 2 };
 assert.deepEqual(coal.useTournamentCoals(["dense_cube_charcoal", "dense_cube_charcoal", "dense_cube_charcoal"], s),
-  { types: ["dense_cube_charcoal", "dense_cube_charcoal", SUPPLIED_COAL], supplied: 1 });
-assert.deepEqual({ ...s.coalStock }, {});
-assert.deepEqual(coal.useTournamentCoals(["cube_charcoal"], s), { types: [SUPPLIED_COAL], supplied: 1 }, "手持ちが無くても大会は続く");
+  { types: Array(3).fill("cube_charcoal"), supplied: 3 });
+assert.deepEqual({ ...s.coalStock }, { dense_cube_charcoal: 2 });
+assert.deepEqual(coal.useTournamentCoals(["cube_charcoal"], s), { types: ["cube_charcoal"], supplied: 1 }, "不足しても一台の形は変えない");
 assert.deepEqual(coal.useTournamentCoals([], s), { types: [], supplied: 0 });
 
 // 7. 前のセーブ（スキーマ31まで）: 持っていた炭は1種類につき1箱分の個数。持っていなかった炭は0個。
