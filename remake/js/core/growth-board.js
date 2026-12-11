@@ -65,8 +65,8 @@ export const featuresOf = (board, unlocked) => boardNodes(board).filter((n) => n
   .map((n) => ({ ...FEATURES[n.feature], key: n.feature, node: n.id, on: unlocked.has(n.id) }));
 
 /**
- * 灯しても上積みが無い時の一文（#1801 U2・OVERLAPS）。node と同じ効果のマスが確定（習得済み）か仮置きにあれば返す。無ければ null。
- * 灯した後の node 自身には出さない。g は確定した盤、unlocked は確定＋仮置き（replay の結果）。
+ * 灯しても上積みが無い時の一文（#1801 U2・OVERLAPS）。node と同じ効果のマスが灯してあれば返す。無ければ null。
+ * 灯した後の node 自身には出さない。g は確定した盤、unlocked は灯した＋組み直しの下書き（replay の結果）。
  */
 export function overlapNote(node, g, unlocked) {
   if (!node || g.nodes.includes(node.id)) return null;
@@ -74,7 +74,7 @@ export function overlapNote(node, g, unlocked) {
   for (const o of OVERLAPS) {
     if (o.node !== node.id && o.node !== node.feature) continue;
     const by = NODES.filter((n) => n.id === o.by || n.feature === o.by);
-    const have = by.some((n) => g.nodes.includes(n.id)) ? "習得済み" : by.some((n) => unlocked.has(n.id)) ? "仮置き中" : null;
+    const have = by.some((n) => g.nodes.includes(n.id) || unlocked.has(n.id)) ? "習得済み" : null;
     if (!have) continue;
     return o.only ? `${o.only}では、${have}の${label(o.by)}と同じ効果。重ねても増えない`
       : `同じ効果の${label(o.by)}を${have}。重ねても増えない`;
@@ -132,51 +132,30 @@ export function lessonLock(node, unlocked, s = state) {
 }
 
 /**
- * 払い方（1.9。2026-10-30 #1801 の引継ぎ B「色の火種で詰まらない」）。払えなければ null。
- * - 能力のマス・スキルは **万能を先に** 使う。足りない分だけ、その盤の色を使う。ただし、まだ越えていない
- *   関門の数（ctx.reserve）ぶんの色は残す（色を普通のマスに使い切って関門を越えられなくならないように）。
- * - 関門は色つきの火種1つ。その盤の色を先に、無ければほかの色でもよい。受け取りが上限に届いて
- *   もう色が来ない時（ctx.capped）だけ、万能1つでも越えられる（総量は増やさない）。
+ * 払い方（1.9。2026-12-11 オーナー「2も適応」SBD169）。払えなければ null。
+ * - 白い火種は、ふつうのマス（能力のマス・スキル・人のマス）だけに使う。
+ * - 色の火は、ひし形の色のマスだけに使う。その盤の色を先に、無ければほかの色でもよい（色が行き違っても詰まらない）。
+ *   受け取りが上限に届いてもう色が来ない時（ctx.capped）だけ、白い火種1つでも色のマスを灯せる（総量は増やさない）。
+ * 色の火は、まだ灯していない色のマスの数より多くは持たない（core/growth-color.js）ので、余って使えなくなることはない。
  */
-const spareColor = (hidane, ctx) => Math.max(0, BOARD_KEYS.reduce((n, b) => n + (hidane[b] || 0), 0) - (ctx.reserve || 0));
-
-/** このマスに今使える火種の数。通常マスは未点灯の台座ぶんを引き、上限後は他盤の色も数える。 */
+/** このマスに今使える火の数（ふつうのマスは白い火種、色のマスはいちばん多い色の火） */
 export function spendableHidane(node, hidane, ctx = {}) {
   if (!node.cost) return 0;
-  if (node.kind === "gate") return Math.max(
-    ...BOARD_KEYS.map((b) => hidane[b] || 0), ctx.capped ? hidane.any || 0 : 0,
-  );
-  const free = spareColor(hidane, ctx);
-  return (hidane.any || 0) + (ctx.capped ? free : Math.min(hidane[node.board] || 0, free));
+  if (node.kind !== "gate") return hidane.any || 0;
+  return Math.max(...BOARD_KEYS.map((b) => hidane[b] || 0), ctx.capped ? hidane.any || 0 : 0);
 }
 
 export function paymentFor(node, hidane, ctx = {}) {
   if (!node.cost) return {};
   if (spendableHidane(node, hidane, ctx) < node.cost) return null;
-  if (node.kind === "gate") {
-    const color = [node.board, ...BOARD_KEYS.filter((b) => b !== node.board)].find((b) => (hidane[b] || 0) >= node.cost);
-    if (color) return { [color]: node.cost };
-    return ctx.capped && (hidane.any || 0) >= node.cost ? { any: node.cost } : null;
-  }
-  const pay = {};
-  let left = node.cost;
-  const any = Math.min(left, hidane.any || 0);
-  if (any) { pay.any = any; left -= any; }
-  let free = spareColor(hidane, ctx);
-  const own = Math.min(left, hidane[node.board] || 0, free);
-  if (own) { pay[node.board] = own; left -= own; free -= own; }
-  // もう火種が来ない時だけ、ほかの盤の色でも払える（色の行き違いで最後のマスが取れなくならないように）
-  if (ctx.capped) for (const b of BOARD_KEYS) {
-    if (b === node.board || left <= 0) continue;
-    const n = Math.min(left, hidane[b] || 0, free);
-    if (n) { pay[b] = n; left -= n; free -= n; }
-  }
-  return left > 0 ? null : pay;
+  if (node.kind !== "gate") return { any: node.cost };
+  const color = [node.board, ...BOARD_KEYS.filter((b) => b !== node.board)].find((b) => (hidane[b] || 0) >= node.cost);
+  if (color) return { [color]: node.cost };
+  return ctx.capped && (hidane.any || 0) >= node.cost ? { any: node.cost } : null;
 }
-/** 払い方の前提: まだ越えていない関門の数と、受け取りが上限に届いたか */
-export function payContext(g, unlocked) {
-  const reserve = NODES.filter((n) => n.kind === "gate" && !unlocked.has(n.id)).length;
-  return { reserve, capped: (g.earned || 0) >= BOARD_TOTAL };
+/** 払い方の前提: 受け取りが上限に届いたか（届いた後だけ、白い火種でも色のマスを灯せる） */
+export function payContext(g) {
+  return { capped: (g.earned || 0) >= BOARD_TOTAL };
 }
 const spend = (hidane, pay) => { for (const [k, n] of Object.entries(pay)) hidane[k] -= n; };
 
@@ -186,21 +165,21 @@ function reachable(node, unlocked, s, g) {
 }
 
 /**
- * 仮置きを順に積み直す。払えない・つながらない・錠が閉じた仮置きは外す。
- * 戻り値: { pending: [ids], unlocked: Set（確定＋仮置き）, hidane: 残り, pays: id -> 払い方 }
+ * 灯すマスの並びを順に積む（灯す前の確かめ・組み直しの下書き）。払えない・つながらない・錠が閉じたマスは外す。
+ * 戻り値: { pending: [ids], unlocked: Set（灯した＋並び）, hidane: 残り, pays: id -> 払い方 }
  */
 export function replay(g, pendingIds, s = state) {
   const unlocked = new Set(g.nodes);
   const hidane = Object.fromEntries(HIDANE_KEYS.map((k) => [k, g.hidane[k] || 0]));
   const kept = [], pays = {};
   let rest = pendingIds.filter((id) => NODE_BY_ID[id] && !unlocked.has(id));
-  // 仮置きの順に関係なく、つながった順に積む（途中を外すと先が外れる）
+  // 並びの順に関係なく、つながった順に積む（途中を外すと先が外れる）
   for (let progress = true; progress && rest.length;) {
     progress = false;
     for (const id of rest) {
       const node = NODE_BY_ID[id];
       if (!reachable(node, unlocked, s, g)) continue;
-      const pay = paymentFor(node, hidane, payContext(g, unlocked));
+      const pay = paymentFor(node, hidane, payContext(g));
       if (!pay) continue;
       spend(hidane, pay);
       unlocked.add(id);
@@ -210,11 +189,11 @@ export function replay(g, pendingIds, s = state) {
     }
     rest = rest.filter((id) => !unlocked.has(id));
   }
-  return { pending: kept, unlocked, hidane, pays, ctx: payContext(g, unlocked) };
+  return { pending: kept, unlocked, hidane, pays, ctx: payContext(g) };
 }
 
 /**
- * マスの状態（6.2）: unlocked | pending | available | short | far（まだつながっていない）
+ * マスの状態（6.2）: unlocked | pending（組み直しの下書きで灯したマス）| available | short | far（まだつながっていない）
  * | sealed（授業の錠。会っていない・その章まで来ていない・♥が足りない）。章で閉じる「locked」は SBD159 で無くした。
  */
 export function nodeStatus(node, g, view, s = state) {
@@ -225,10 +204,14 @@ export function nodeStatus(node, g, view, s = state) {
   return paymentFor(node, view.hidane, view.ctx) ? "available" : "short";
 }
 
-/** 仮置きを確定する。払った種類を記録し（組み直しで同じ種類に戻すため）、確定したマスを返す */
-export function commitPending(pendingIds, s = state) {
+/**
+ * マスを灯す（2026-12-11 オーナー「仮置きと決定はなくす」SBD168）。灯したその場で確定し、払った種類を記録する
+ * （組み直しで同じ種類に戻すため）。つながらない・払えない・錠が閉じたマスは飛ばす。戻り値＝灯したマス。
+ * 組み直しの下書き（growth-respec.js）は、組み直しを決めた時にここで灯し直す。
+ */
+export function lightNodes(ids, s = state) {
   const g = ensureGrowth(s);
-  const view = replay(g, pendingIds, s);
+  const view = replay(g, ids, s);
   for (const id of view.pending) {
     const node = NODE_BY_ID[id];
     g.nodes.push(id);
@@ -241,6 +224,8 @@ export function commitPending(pendingIds, s = state) {
   if (view.pending.some((id) => NODE_BY_ID[id]?.kind === "lesson")) ensureGrowth(s);
   return view.pending.map((id) => NODE_BY_ID[id]);
 }
+/** 前の名前（組み直しの確定・古い検査が呼ぶ）。lightNodes と同じ */
+export const commitPending = lightNodes;
 
 // ---------------------------------------------------------------- 目標（2.4）
 
@@ -280,7 +265,7 @@ function pathsFrom(board, unlocked) {
   };
 }
 
-/** 「目標まで灯す」: 道の手前から、火種と授業の錠が許すところまで仮置きに足す */
+/** 「目標まで灯す」: 道の手前から、火種と授業の錠が許すところまでの並び（灯すマス）を返す */
 export function pendingTowards(g, pending, id, s = state) {
   const view = replay(g, pending, s);
   const next = [...view.pending];

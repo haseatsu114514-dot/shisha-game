@@ -315,20 +315,17 @@ assert.equal(board.statRatio("body", five), 3 / board.statTotal("body"));
   for (const p of board.perkTotals("body", all)) assert.equal(p.sum, p.max, `${p.key}: 全部灯すと最大`);
 }
 
-// 払い方: その盤の色の火種を先に、足りない分を万能で（1.9）
-assert.deepEqual(board.paymentFor(N.K03, { any: 3, body: 1 }), { any: 3, body: 1 }, "万能を先に、足りない分を色で");
-assert.deepEqual(board.paymentFor(N.K03, { any: 9, body: 9 }), { any: 4 }, "万能が足りれば色は使わない");
-assert.equal(board.paymentFor(N.K03, { any: 1, sense: 9 }), null, "ほかの色は使えない");
+// 払い方（SBD169）: 白い火種はふつうのマスだけ、色の火は色のマスだけ
+assert.deepEqual(board.paymentFor(N.K03, { any: 4, body: 1 }), { any: 4 }, "スキルは白い火種で払う");
+assert.equal(board.paymentFor(N.K03, { any: 3, body: 9 }), null, "色の火はふつうのマスに使えない");
+assert.equal(board.paymentFor(N.K03, { any: 3, body: 9 }, { capped: true }), null, "上限の後も、色の火はふつうのマスに使えない");
+assert.equal(board.paymentFor(N.K03, { any: 1, sense: 9 }), null, "ほかの色も使えない");
 assert.equal(board.paymentFor(N["M-S1"], {}), null, "人のマスも火種1が要る（SBD163）");
 assert.deepEqual(board.paymentFor(N["M-S1"], { any: 1 }), { any: 1 });
-// 色の予約: まだ越えていない関門の数ぶんの色は、普通のマスに使わない（#1801 引継ぎ B）
-assert.deepEqual(board.paymentFor(N.K03, { any: 2, body: 3 }, { reserve: 1 }), { any: 2, body: 2 }, "色3のうち1は関門用に残す");
-assert.equal(board.paymentFor(N.K03, { any: 2, body: 3 }, { reserve: 2 }), null, "色3のうち2を残すと4に足りない");
-assert.deepEqual(board.paymentFor(N.K03, { any: 0, body: 4 }, { reserve: 0 }), { body: 4 });
-assert.equal(board.paymentFor(N.B1, { any: 0, body: 1, sense: 1 }, { reserve: 2 }), null, "色は全部関門の予約");
-assert.equal(board.spendableHidane(N.B3, { any: 0, body: 2, sense: 0, wisdom: 0 }, { reserve: 12 }), 0, "不足表示にも使う数は予約後の0");
-assert.equal(board.spendableHidane(N.B3, { any: 0, body: 0, sense: 13, wisdom: 0 }, { reserve: 12, capped: true }), 1, "上限後は予約を越えた他盤の色が使える");
-assert.deepEqual(board.paymentFor(N.B3, { any: 0, body: 0, sense: 13, wisdom: 0 }, { reserve: 12, capped: true }), { sense: 1 });
+assert.equal(board.spendableHidane(N.B3, { any: 0, body: 2, sense: 0, wisdom: 0 }), 0, "不足表示も白い火種だけを数える");
+assert.equal(board.spendableHidane(N.B3, { any: 3, body: 2 }), 3);
+assert.equal(board.spendableHidane(N.BG1, { any: 3, body: 0, sense: 2 }), 2, "色のマスは色の火を数える");
+assert.equal(board.spendableHidane(N.BG1, { any: 3 }, { capped: true }), 3, "上限の後だけ白い火種も数える");
 // 関門: 色つきの火種でだけ越える。その盤の色が先、無ければほかの色（SBD53）
 assert.deepEqual(board.paymentFor(N.BG1, { any: 9, body: 1, sense: 1 }), { body: 1 });
 assert.deepEqual(board.paymentFor(N.BG1, { any: 9, sense: 1 }), { sense: 1 }, "ほかの色でも越えられる");
@@ -339,9 +336,9 @@ assert.equal(board.nodeLabel(N.BG1), "才能の色のマス");
 
 // 確定: 払った種類を記録し、火種を減らす。節目の色のために灯した数を数える
 g.hidane = { any: 2, body: 1, sense: 0, wisdom: 0 };
-const committed = board.commitPending([B, B2]);
+const committed = board.lightNodes([B, B2]);
 assert.deepEqual(committed.map((n) => n.id), [B, B2]);
-assert.deepEqual(g.paid, { [B]: { any: 1 }, [B2]: { any: 1 } }, "万能を先に使う");
+assert.deepEqual(g.paid, { [B]: { any: 1 }, [B2]: { any: 1 } }, "白い火種で払う");
 assert.equal(growth.hidaneTotal(g), 1);
 assert.equal(g.litSince.body, 2);
 assert.equal(status(B), "unlocked");
@@ -636,7 +633,7 @@ growth.setGrowthPreview(false);
 assert.equal(attack.canStudyAttack(), true, "盤が無効なら今のまま");
 assert.equal(coal.canStudyCubeCoals(), true);
 
-console.log("[growth board] PASS: v13 ring-tree boards (loops, forked perks, 3 notables, toll skills on loops), heart lessons deep (ch1 behind a skill at 6-7, later at the far end beyond a gate; v14), heart-free lessons near and farther by chapter, no steps (perk totals + ✦ squares), bands near×1/mid×2/beyond-gate×3, gates by colored hidane, 22 person squares (1 hidane, learned on lighting; SBD163), chapter reach + gate-free ch1 skills, 3 equal boards of 67 + person squares (223 total, about 70% of the 201 non-person squares in run 1), 3 unique side skills (K25-K27; v15), 3 floor-shift side skills (K28-K30; v16), connect rules, replay, color-first payment, target path, lesson locks + flags, v2 refund, save/load, stats untouched, tonari lessons gated");
+console.log("[growth board] PASS: v13 ring-tree boards (loops, forked perks, 3 notables, toll skills on loops), heart lessons deep (ch1 behind a skill at 6-7, later at the far end beyond a gate; v14), heart-free lessons near and farther by chapter, no steps (perk totals + ✦ squares), bands near×1/mid×2/beyond-gate×3, gates by colored hidane, 22 person squares (1 hidane, learned on lighting; SBD163), chapter reach + gate-free ch1 skills, 3 equal boards of 67 + person squares (223 total, about 70% of the 201 non-person squares in run 1), 3 unique side skills (K25-K27; v15), 3 floor-shift side skills (K28-K30; v16), connect rules, replay, white-for-plain and color-for-gate payment, target path, lesson locks + flags, v2 refund, save/load, stats untouched, tonari lessons gated");
 
 // 組み直し: 実際の経路と支払を使う保存fixture。獲得ペースの通し証明とは分ける。
 const respec = await import("../js/core/growth-respec.js");

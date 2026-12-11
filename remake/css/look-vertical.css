@@ -1295,7 +1295,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vb-tut p { margin: 0; font-size: calc(1.4 * var(--u)); line-height: 1.55; color: #f1ecf9; word-break: auto-phrase; }
 .vb-tut small { display: block; margin-top: calc(0.4 * var(--u)); font-size: calc(1.2 * var(--u)); color: #ffe2a6; }
 .vb-pend { bottom: calc(0.9 * var(--u)); }
-@media (prefers-reduced-motion: reduce) { .vb-node .vb-base, .vb-lines line, .vb-hub img, .vb-rays, .vb-node[aria-pressed="true"]::after, .vb-pend { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .vb-node .vb-base, .vb-lines line, .vb-hub img, .vb-rays, .vb-node[aria-pressed="true"]::after, .vb-pend, .vb-node.fresh { animation: none !important; } .vb-pop { display: none; } }
 .vb-head { display: flex; align-items: center; gap: calc(0.7 * var(--u)); height: calc(4 * var(--u)); }
 .vb-back { flex: none; height: calc(3.8 * var(--u)); display: flex; align-items: center; gap: calc(0.1 * var(--u)); padding: 0 calc(1.1 * var(--u)) 0 calc(0.5 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(2 * var(--u)); font-size: calc(1.36 * var(--u)); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; color: #f0eaf8; background: #120c1dbf; box-shadow: 0 calc(0.4 * var(--u)) calc(1 * var(--u)) #0006, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; }
 .vb-back .ic { font-size: calc(2 * var(--u)); } .vb-back:active { transform: scale(0.96); }
@@ -1327,6 +1327,10 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vb-lines line.lit { stroke: var(--bc); stroke-width: 0.5; filter: drop-shadow(0 0 calc(0.4 * var(--u)) var(--bc)); }
 @keyframes vb-dash { to { stroke-dashoffset: -1.6; } }
 .vb-nodes { position: absolute; inset: 0; }
+/* 灯した時に、増えた分（＋8% など）がマスの上へ浮かんで消える（SBD168。灯すとその場で確定する合図） */
+.vb-pops { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.vb-pop { position: absolute; transform: translate(-50%, -50%); font-size: calc(1.5 * var(--u)); font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; color: #ffe9b0; text-shadow: 0 0 calc(0.3 * var(--u)) #000, 0 0 calc(0.9 * var(--u)) var(--bc), 0 0 calc(0.2 * var(--u)) #000; animation: vb-pop 1.1s var(--ease-out) both; }
+@keyframes vb-pop { 0% { opacity: 0; transform: translate(-50%, -40%) scale(0.6); } 22% { opacity: 1; transform: translate(-50%, -150%) scale(1.15); } 70% { opacity: 1; transform: translate(-50%, -190%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -230%) scale(1); } }
 .vb-hub { position: absolute; width: calc(5.6 * var(--u)); height: calc(5.6 * var(--u)); margin: calc(-2.8 * var(--u)) 0 0 calc(-2.8 * var(--u)); display: grid; place-items: center; pointer-events: none; }
 .vb-hub img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 calc(1 * var(--u)) var(--bc)); animation: vb-hub 3.2s ease-in-out infinite alternate; }
 .vb-hub b { position: relative; font-family: var(--mincho); font-size: calc(2.2 * var(--u)); line-height: 1; color: #fff; text-shadow: 0 0 calc(1 * var(--u)) var(--bc), 0 0 calc(0.3 * var(--u)) #000; }

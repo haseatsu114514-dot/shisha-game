@@ -1,12 +1,13 @@
 // 縦画面「煙の舞台」: 心得の盤。見た目は試作の縦の盤（remake/previews/portrait-stage/growth.mjs・growth.css・VPM04・VPM15）と同じ:
 //   上＝地図へ戻る・題・レベル・手持ちの火種と、盤の札3枚／真ん中＝盤（大きく見せて一画面に全部は出さない。選んでいるマスにカーソル、
 //   十字キーで隣のマスへ動くと盤がついてくる。指でずらす・つまんで拡大・「全体」「まとめ」）／その下＝選んでいるマスの札。
-//   十字キーと丸ボタンは、外枠の下画面（どの場面でも同じ位置・VPN09）。丸ボタン＝選んでいるマスでできること（灯す・決定・目標）。
+//   十字キーと丸ボタンは、外枠の下画面（どの場面でも同じ位置・VPN09）。丸ボタン＝選んでいるマスでできること（灯す・目標。組み直しの間は決定）。
 //   2026-12-11（SBD164〜165）から、マスの大きさと間隔・選んでいるマスの札は試作と違う（マスを小さく離し、札を短く低くした）。
-// 盤の中身（灯したマス・仮置き・火種・払い方・章で開く所・授業の錠）は本編の盤の画面（daily/growth-board-screen.js）が持っている。
-// ここは本編の盤の「読み取りと操作の口」（boardControl）から状態を読んで描き、押した・灯した・決定したは本編の盤の関数へ渡す
-// （払い方・仮置き・決定・保存・音・はじめての案内・決定の知らせは本編のまま）。本編の盤は演出の層に見えないまま開いている。
-// 盤の上に出る確かめ（決定しますか？）・見方の小窓は、シートの写し（vertical/sheet-mirror.js）で重ねる。はじめての案内は吹き出しで写す。
+//   2026-12-11（SBD168）から、「灯す」でその場で灯って保存される（仮置きと「決定」は無い）。閉じる時に、この盤で灯した分のまとめの札を出す。
+// 盤の中身（灯したマス・組み直しの下書き・火種・払い方・章で開く所・授業の錠）は本編の盤の画面（daily/growth-board-screen.js）が持っている。
+// ここは本編の盤の「読み取りと操作の口」（boardControl）から状態を読んで描き、押した・灯した・閉じたは本編の盤の関数へ渡す
+// （払い方・保存・音・はじめての案内・閉じた後の知らせ・組み直しは本編のまま）。本編の盤は演出の層に見えないまま開いている。
+// 盤の上に出る確かめ（組み直しを決定しますか？）・見方の小窓は、シートの写し（vertical/sheet-mirror.js）で重ねる。はじめての案内は吹き出しで写す。
 import { el } from "../../core/util.js";
 import { state } from "../../core/state.js";
 import {
@@ -57,7 +58,9 @@ const shortPerkValue = (text) => /[＋−][\d.]+(?:%|ポイント)?/.exec(text |
 const fmtPerk = (text, sum) => text.replace(/[\d.]+/, fmtNum(sum));
 const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, state));
 const CHEVRON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
-const STATUS_WORD = { unlocked: "灯してある", pending: "仮置き中", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
+// 灯したマスに火が入る動きの長さ（CSS の .vb-node.fresh と同じ）
+const FRESH_MS = 600;
+const STATUS_WORD = { unlocked: "灯してある", pending: "組み直しで灯した", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
 
 let screenModule = null;
 const loadScreen = () => screenModule ? Promise.resolve(screenModule)
@@ -86,6 +89,7 @@ export function createBoardScene(frame) {
       <div class="vb-plane" style="background-image:url(${art("board_glass")})">
         <svg class="vb-lines" aria-hidden="true"></svg>
         <div class="vb-nodes"></div>
+        <div class="vb-pops" aria-hidden="true"></div>
       </div>
       <div class="vb-pend" data-slot="pend" hidden></div>
       <div class="vb-tut" data-slot="tut" hidden></div>
@@ -94,7 +98,7 @@ export function createBoardScene(frame) {
     <div class="vb-sheet" data-slot="sheet" hidden></div>
     <div class="vb-result" data-slot="result" hidden></div>`;
   const q = (selector) => root.querySelector(selector);
-  const refs = { view: q('[data-slot="view"]'), plane: q(".vb-plane"), lines: q(".vb-lines"), nodes: q(".vb-nodes"), wallet: q('[data-slot="wallet"]'),
+  const refs = { view: q('[data-slot="view"]'), plane: q(".vb-plane"), lines: q(".vb-lines"), nodes: q(".vb-nodes"), pops: q(".vb-pops"), wallet: q('[data-slot="wallet"]'),
     lv: q('[data-slot="lv"]'), tabs: q('[data-slot="tabs"]'), card: q('[data-slot="card"]'), pend: q('[data-slot="pend"]'), tut: q('[data-slot="tut"]'),
     sheet: q('[data-slot="sheet"]'), result: q('[data-slot="result"]') };
   // 盤の上の小窓（確かめ・見方）の写し
@@ -108,6 +112,8 @@ export function createBoardScene(frame) {
 
   let ctl = null, peek = null, v = null, board = "body", cursor = null, cam = null, overview = false, sheet = false, sig = "", lastBoard = null;
   let drag = null, pinch = null, moved = false;
+  // 灯したばかりのマス（id → 灯した時刻）。描き直しても火の入る動きが最初からやり直しにならないよう、経った分だけ先へ進めて描く
+  const fresh = new Map();
   const pointers = new Map();
   const u = () => (frame.root.clientWidth || 390) / 39; // 1単位の px
   const statusOf = (node) => (node && ctl ? ctl.statusOf(node.id) : null);
@@ -146,7 +152,7 @@ export function createBoardScene(frame) {
     const info = gaugeInfo(peek.g);
     refs.lv.innerHTML = `<small>Lv</small><b>${info?.level ?? 1}</b>`;
     refs.lv.setAttribute("aria-label", `レベル${info?.level ?? 1}`);
-    // 手持ちの火種（仮置きの分を引いた残り）
+    // 手持ちの火種（組み直しの間は、下書きで灯した分を引いた残り）
     refs.wallet.innerHTML = HIDANE_KEYS.map((k) => `<span class="vb-fire${v.hidane[k] ? "" : " zero"}" style="--fire:${COLOR[k]}" aria-label="${HIDANE_NAME[k]} ${v.hidane[k] || 0}">${image(art(`hidane_${k}`), HIDANE_NAME[k].slice(0, 1))}<b>${v.hidane[k] || 0}</b></span>`).join("");
     refs.tabs.innerHTML = BOARD_KEYS.map((k) => {
       const count = statCount(k, v.unlocked), ready = peek.canLight ? boardNodes(k).filter((n) => statusOf(n) === "available").length : 0;
@@ -163,7 +169,7 @@ export function createBoardScene(frame) {
     const on = (id) => lit(id) || stOf[id] === "pending";
     refs.plane.style.width = `${(PLANE_W * k).toFixed(1)}px`; refs.plane.style.height = `${(PLANE_H * k).toFixed(1)}px`;
     refs.lines.setAttribute("viewBox", `0 0 ${PLANE_W} ${PLANE_H}`);
-    // 線: 紋から隣へ、マスからマスへ。灯した道は盤の色、仮置きの道は金の点線
+    // 線: 紋から隣へ、マスからマスへ。灯した道は盤の色、組み直しで灯した道は金の点線
     const [hx, hy] = planeXY(board, 0, 0);
     const seg = (a, b, x1, y1, x2, y2) => `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="${lit(a) && lit(b) ? "lit" : on(a) && on(b) ? "pending" : ""}"/>`;
     const lines = [];
@@ -190,8 +196,9 @@ export function createBoardScene(frame) {
       else if (lock) tag = `<span class="vb-tag heart">♥${lock.heartNow}/${node.need}</span>`;
       else if (st === "available") tag = `<span class="vb-tag now">今</span>`;
       const veiled = hiddenSkill(node) || (node.kind === "lesson" && !known);
-      return `<button type="button" class="vb-node k-${kind} s-${st}${node.notable ? " notable" : ""}" data-act="node" data-id="${node.id}" aria-pressed="${cursor === node.id}"
-          style="left:${px(x)};top:${px(y)}" aria-label="${esc(ctl?.nodeTitle(node.id) || node.id)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${node.id}">
+      const age = fresh.has(node.id) ? Date.now() - fresh.get(node.id) : Infinity, glow = age < FRESH_MS;
+      return `<button type="button" class="vb-node k-${kind} s-${st}${node.notable ? " notable" : ""}${glow ? " fresh" : ""}" data-act="node" data-id="${node.id}" aria-pressed="${cursor === node.id}"
+          style="left:${px(x)};top:${px(y)}${glow ? `;animation-delay:${-age}ms` : ""}" aria-label="${esc(ctl?.nodeTitle(node.id) || node.id)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${node.id}">
         <i class="vb-base"></i>${image(nodeIcon(node), nodeGlyph(node), "vb-ico")}
         ${veiled ? `<b class="vb-q">?</b>` : ""}${node.feature ? `<b class="vb-star">✦</b>` : ""}
         ${st === "unlocked" ? `<em class="vb-mark">✓</em>` : st === "pending" ? `<em class="vb-mark plus">＋</em>` : ""}
@@ -201,7 +208,7 @@ export function createBoardScene(frame) {
     }).join("");
   }
 
-  /** そのマスを目標にできるか（まだ灯していない・仮置きでない・誰の授業か分かっている）。 */
+  /** そのマスを目標にできるか（まだ灯していない・組み直しで灯していない・誰の授業か分かっている）。 */
   const canTarget = (node, st) => !peek.g.nodes.includes(node.id) && st !== "pending" && !(node.kind === "lesson" && !lessonKnown(node, peek.g));
 
   /** 丸ボタンの働き（選んでいるマスでできる、いちばん主なこと）。 */
@@ -209,14 +216,11 @@ export function createBoardScene(frame) {
     const node = NODE_BY_ID[cursor];
     if (!node || !peek) return { text: "", label: "マスを選ぶ", run: null };
     const st = statusOf(node), id = node.id;
-    if (st === "available" && peek.canLight) {
-      const text = "灯す";
-      return { text, label: `${text}（仮置き）`, run: () => { if (peek.selected !== id) ctl.tap(id); ctl.light(id); } };
-    }
-    if (peek.pending.length || peek.rebuilding) return { text: "決定", label: `決定（${peek.pending.length}つ灯す）`, run: () => decide() };
+    if (st === "available" && peek.canLight) return { text: "灯す", label: "灯す", run: () => lightBy(() => { if (peek.selected !== id) ctl.tap(id); ctl.light(id); }) };
+    if (peek.rebuilding) return { text: "決定", label: `組み直しを決定（${peek.pending.length}つ灯す）`, run: () => decide() };
     if (canTarget(node, st)) {
       if (peek.target !== id) return { text: "目標", label: "目標にする", run: () => ctl.toggleTarget(id) };
-      if (peek.canLight && pendingTowards(peek.g, peek.pending, id).length > peek.pending.length) return { text: "灯す", label: "目標まで灯す（仮置き）", run: () => ctl.towards(id) };
+      if (peek.canLight && pendingTowards(peek.g, peek.pending, id).length > peek.pending.length) return { text: "灯す", label: "目標まで灯す", run: () => lightBy(() => ctl.towards(id)) };
       return { text: "解除", label: "目標をやめる", run: () => ctl.toggleTarget(id) };
     }
     return { text: st === "unlocked" ? "済" : "", label: STATUS_WORD[st] || "", run: null };
@@ -234,7 +238,7 @@ export function createBoardScene(frame) {
    */
   function stateChips(node, st) {
     if (st === "unlocked") return { word: node.kind === "lesson" ? "身についた" : "灯した", tone: "lit" };
-    if (st === "pending") return { word: "仮置き", tone: "pending", hint: "「決定」で確定" };
+    if (st === "pending") return { word: "組み直し中", tone: "pending", hint: "「決定」で確定" };
     if (node.kind === "lesson" && !lessonKnown(node, peek.g)) return { word: "まだ会っていない", tone: "lock" };
     if (hiddenSkill(node)) return { word: "まだ現れていない", tone: "lock" };
     if (st === "available") {
@@ -266,7 +270,7 @@ export function createBoardScene(frame) {
   }
 
   /**
-   * 選んでいるマスの札（2026-12-11 SBD165・SBD166 で簡潔に）。上の段＝小さな絵・種類・名前・目標（仮置きなら やめる）、
+   * 選んでいるマスの札（2026-12-11 SBD165・SBD166 で簡潔に）。上の段＝小さな絵・種類・名前・目標（組み直しで灯したマスなら やめる）、
    * その下に状態の札（今灯せる／道がまだ／♥3/5 など）と払う火・「詳しく」。その下に、何が起きるかの一行（金の字。✦や色のマスは2行目に一言）。
    * 全文・効く場面・♥の条件・この盤の合計は「詳しく」で開く札に出す。札の高さは決まっていて、盤の見える広さが動かない。
    */
@@ -356,16 +360,16 @@ export function createBoardScene(frame) {
     }
   }
 
-  /** 仮置きがある間に、盤の下に浮かぶ「取り消す・決定」。 */
+  /** 組み直しの間だけ、盤の下に浮かぶ「取り消す・決定」（ふだんは灯したその場で確定するので出さない。SBD168）。 */
   function renderPend() {
     const n = peek.pending.length, key = `${n}|${peek.rebuilding}`;
-    refs.pend.hidden = !n && !peek.rebuilding;
+    refs.pend.hidden = !peek.rebuilding;
     if (refs.pend.dataset.key === key) return;
     refs.pend.dataset.key = key;
-    refs.pend.innerHTML = n || peek.rebuilding ? `<button type="button" class="vb-pill" data-act="reset" data-test="vt-board-reset">取り消す</button><button type="button" class="vb-pill gold" data-act="decide" data-test="vt-board-decide">決定（${n}）</button>` : "";
+    refs.pend.innerHTML = peek.rebuilding ? `<button type="button" class="vb-pill" data-act="reset" data-test="vt-board-reset">取り消す</button><button type="button" class="vb-pill gold" data-act="decide" data-test="vt-board-decide">決定（${n}）</button>` : "";
   }
 
-  /** 盤のまとめの札: その盤の恩恵の合計（仮置きを含む）と、近い目的地（押すとそのマスへ）。 */
+  /** 盤のまとめの札: その盤の恩恵の合計（組み直しで灯した分を含む）と、近い目的地（押すとそのマスへ）。 */
   function renderSheet() {
     if (sheet === "detail") { renderDetail(); return; }
     const totals = perkTotals(board, v.unlocked), base = perkTotals(board, new Set(peek.g.nodes));
@@ -389,25 +393,70 @@ export function createBoardScene(frame) {
       <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button></div>`;
   }
 
-  /** 決定: 本編の盤で決定する（保存と知らせは本編）。盤が閉じるまでの間、灯した数と増えた能力の札を出す。 */
-  function decide() {
-    const committed = peek.pending.map((id) => NODE_BY_ID[id]).filter(Boolean);
-    const before = new Set(peek.g.nodes), after = new Set([...before, ...committed.map((n) => n.id)]);
-    if (committed.length) {
-      const rows = [];
-      for (const b of BOARD_KEYS) {
-        if (!committed.some((n) => n.board === b && (n.kind === "stat" || n.kind === "gate"))) continue;
-        const was = perkTotals(b, before), now = perkTotals(b, after);
-        for (const p of now) {
-          const delta = p.sum - (was.find((x) => x.key === p.key)?.sum || 0);
-          if (delta > 0.001) rows.push(`<li>${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<span>${esc(p.name)}</span><b>${shortPerkValue(fmtPerk(p.text, delta))}</b></li>`);
-        }
+  /** 増えた能力の行（絵・名前・増えた量）。before＝灯す前のマス、after＝灯した後のマス */
+  function gainRows(lit, before, after) {
+    const rows = [];
+    for (const b of BOARD_KEYS) {
+      if (!lit.some((n) => n.board === b && (n.kind === "stat" || n.kind === "gate"))) continue;
+      const was = perkTotals(b, before), now = perkTotals(b, after);
+      for (const p of now) {
+        const delta = p.sum - (was.find((x) => x.key === p.key)?.sum || 0);
+        if (delta > 0.001) rows.push({ p, value: shortPerkValue(fmtPerk(p.text, delta)) });
       }
-      refs.result.innerHTML = `<div class="vb-result-card" style="--bc:${COLOR[committed[0].board]}">${image(art("burst_rays"), "", "vb-rays")}
-        <small>LIGHT UP</small><strong>火を<b>${committed.length}</b>つ灯した</strong>${rows.length ? `<ul class="vb-gains">${rows.join("")}</ul>` : ""}</div>`;
-      refs.result.hidden = false;
     }
+    return rows;
+  }
+
+  /** 灯した数と増えた能力の札（盤が閉じるまでの間に出す。本編の盤のまとめの札は見えない層に出ている） */
+  function showResult(lit, before) {
+    if (!lit.length) return;
+    const after = new Set([...before, ...lit.map((n) => n.id)]);
+    const rows = gainRows(lit, before, after).map(({ p, value }) => `<li>${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<span>${esc(p.name)}</span><b>${value}</b></li>`);
+    refs.result.innerHTML = `<div class="vb-result-card" style="--bc:${COLOR[lit[0].board]}">${image(art("burst_rays"), "", "vb-rays")}
+      <small>LIGHT UP</small><strong>火を<b>${lit.length}</b>つ灯した</strong>${rows.length ? `<ul class="vb-gains">${rows.join("")}</ul>` : ""}</div>`;
+    refs.result.hidden = false;
+  }
+
+  /** 組み直しを決定する（保存と知らせは本編）。盤が閉じるまでの間、灯した数と増えた能力の札を出す。 */
+  function decide() {
+    showResult(peek.pending.map((id) => NODE_BY_ID[id]).filter(Boolean), new Set(peek.g.nodes));
     ctl.decide();
+  }
+
+  /** 盤を閉じる。この盤で灯したマスがあれば、閉じるまでの間にまとめの札を出す（組み直しの間は本編が「決定しますか？」を聞く） */
+  function closeBoard() {
+    if (!peek.rebuilding && !peek.finishing) {
+      const lit = (peek.lit || []).map((id) => NODE_BY_ID[id]).filter(Boolean);
+      showResult(lit, new Set(peek.g.nodes.filter((id) => !peek.lit.includes(id))));
+    }
+    ctl.close();
+  }
+
+  /**
+   * 灯す（本編の盤で灯すとその場で保存される。SBD168）。灯ったマスに火が入り、増えた分が小さく浮かぶ。
+   * 目標まで灯す時は、紋に近い順に少しずつずらして浮かべる。
+   */
+  function lightBy(run) {
+    const before = new Set(peek.g.nodes);
+    run();
+    if (!pull()) return;
+    const lit = peek.g.nodes.filter((id) => !before.has(id)).map((id) => NODE_BY_ID[id]).filter(Boolean);
+    if (!lit.length) return;
+    const now = Date.now(), k = u();
+    for (const n of lit) fresh.set(n.id, now);
+    setTimeout(() => { for (const n of lit) if (fresh.get(n.id) === now) fresh.delete(n.id); }, FRESH_MS);
+    refs.pops.replaceChildren();
+    const have = new Set(before);
+    lit.forEach((n, i) => {
+      const [x, y] = planeXY(n.board, n.gx, n.gy), was = new Set(have);
+      have.add(n.id);
+      const gain = n.kind === "stat" || n.kind === "gate" ? gainRows([n], was, have)[0]?.value : "";
+      const text = gain || (n.kind === "skill" || n.kind === "lesson" ? "覚えた" : "");
+      if (!text) return;
+      const pop = el("b.vb-pop", { text, style: { left: `${(x * k).toFixed(1)}px`, top: `${(y * k).toFixed(1)}px`, animationDelay: `${i * 120}ms` } });
+      pop.addEventListener("animationend", () => pop.remove());
+      refs.pops.append(pop);
+    });
   }
 
   /* ── 盤の見える位置（カーソルを追う・指でずらす・つまんで拡大・全体） ── */
@@ -523,7 +572,7 @@ export function createBoardScene(frame) {
     else if (act === "target") ctl.toggleTarget(id);
     else if (act === "reset") ctl.reset();
     else if (act === "decide") decide();
-    else if (act === "leave") ctl.close();
+    else if (act === "leave") closeBoard();
     refresh();
   });
 
@@ -662,7 +711,7 @@ export function createBoardScene(frame) {
       if (!ctl) return;
       if (id === "tutorial-skip") tutorialButton(false)?.click();
       else if (id === "help") ctl.help();
-      else if (id === "close") ctl.close();
+      else if (id === "close") closeBoard();
       else if (id === "sum") { sheet = sheet === "sum" ? false : "sum"; refs.sheet.hidden = !sheet; if (sheet) renderSheet(); }
       else if (id === "zoom") { overview = !overview; home(); }
       padState();
