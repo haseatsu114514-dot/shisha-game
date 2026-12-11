@@ -107,15 +107,15 @@ await suite("ch1-story-feedback", async check => {
       };
       return { talent: await play("_op_praise_talent"), report: await play("_op_praise_report"), none: await play(null) };
     });
-    const ECHO = "……そこを見たか", SAW = "二回吸ったの、見てました";
+    const ECHO = "……そこを見たか", SAW = "顔も見ていたのを、見てました";
     // 才能ルートを実際に選んだ時だけ、スミの一言が「次は顔を見ろ」から「そこを見たか」へ変わる
     assert(r.talent.some(t => t.includes(ECHO)) && r.talent.some(t => t.includes(SAW)));
     // 報酬ルート・記録なし（旧セーブ）では反応を捏造しない
     assert(!r.report.some(t => t.includes(ECHO)) && !r.report.some(t => t.includes(SAW)));
     assert(!r.none.some(t => t.includes(ECHO)) && !r.none.some(t => t.includes(SAW)));
     // 現行の祝いの流れは、才能ルートでも保たれる
-    assert(r.talent.some(t => t.includes("グラスが鳴った")) && r.talent.some(t => t.includes("浮かれて見えました")));
-    assert(r.none.some(t => t.includes("グラスが鳴った")));
+    assert(r.talent.some(t => t.includes("グラスを持つスミさんの手")) && r.talent.some(t => t.includes("浮かれて見えました")));
+    assert(r.none.some(t => t.includes("グラスを持つスミさんの手")));
   });
   await check("celebration-preserves-interview-and-tsumugi-action", async page => {
     await setup(page);
@@ -127,7 +127,7 @@ await suite("ch1-story-feedback", async check => {
       return { lines: F.lines(), flags: F.core.state.flags };
     });
     assert(r.flags.interview_honest);
-    assert(r.lines.some(t => t.includes("グラスが鳴った")));
+    assert(r.lines.some(t => t.includes("グラスを持つスミさんの手")));
     assert(r.lines.some(t => t.includes("そこまで見ていなかった")));
     assert(r.lines.some(t => t.includes("浮かれて見えました")));
     assert(!r.lines.some(t => t.includes("忘れちゃいけない") || t.includes("意味をまだ半分も")));
