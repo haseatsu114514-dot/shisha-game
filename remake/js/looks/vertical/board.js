@@ -187,11 +187,13 @@ export function createBoardScene(frame) {
       const st = stOf[node.id], [x, y] = planeXY(board, node.gx, node.gy);
       const known = lessonKnown(node, peek.g), perk = perkOf(node);
       const kind = node.peak ? "peak" : node.kind;
-      // マスの下の短い札: 能力＝増える量、スキル＝火種の数、授業＝今の段（♥・今・相談）
+      // マスの下の短い札: 能力＝増える量、スキル＝火種の数、人のマス＝今の段（♥・今）。
+      // 灯したマス（組み直しで灯したマスも）には出さない（2026-12-11 オーナー「解放した後にマスの下に数字出るのは難しそうに見えるのでいらない」SBD170）
       let tag = "";
-      const lock = lessonLock(node, v.unlocked);
-      if (node.kind === "stat" || node.kind === "gate") tag = st === "unlocked" ? "" : `<span class="vb-tag">${shortPerkValue(perk?.text)}</span>`;
-      else if (node.kind === "skill") tag = st === "unlocked" || hiddenSkill(node) ? "" : `<span class="vb-tag cost">${image(art("hidane_any"), "火")}${node.cost}</span>`;
+      const lock = lessonLock(node, v.unlocked), lit = st === "unlocked" || st === "pending";
+      if (lit) tag = "";
+      else if (node.kind === "stat" || node.kind === "gate") tag = `<span class="vb-tag">${shortPerkValue(perk?.text)}</span>`;
+      else if (node.kind === "skill") tag = hiddenSkill(node) ? "" : `<span class="vb-tag cost">${image(art("hidane_any"), "火")}${node.cost}</span>`;
       else if (!known) tag = "";
       else if (lock) tag = `<span class="vb-tag heart">♥${lock.heartNow}/${node.need}</span>`;
       else if (st === "available") tag = `<span class="vb-tag now">今</span>`;
@@ -433,8 +435,8 @@ export function createBoardScene(frame) {
   }
 
   /**
-   * 灯す（本編の盤で灯すとその場で保存される。SBD168）。灯ったマスに火が入り、増えた分が小さく浮かぶ。
-   * 目標まで灯す時は、紋に近い順に少しずつずらして浮かべる。
+   * 灯す（本編の盤で灯すとその場で保存される。SBD168）。灯ったマスに火が入る。スキル・人のマスは「覚えた」が小さく浮かぶ
+   * （灯したマスに数字は出さない。増えた量は閉じる時のまとめの札で見る。SBD170）。目標まで灯す時は、紋に近い順に少しずつずらす。
    */
   function lightBy(run) {
     const before = new Set(peek.g.nodes);
@@ -446,14 +448,10 @@ export function createBoardScene(frame) {
     for (const n of lit) fresh.set(n.id, now);
     setTimeout(() => { for (const n of lit) if (fresh.get(n.id) === now) fresh.delete(n.id); }, FRESH_MS);
     refs.pops.replaceChildren();
-    const have = new Set(before);
     lit.forEach((n, i) => {
-      const [x, y] = planeXY(n.board, n.gx, n.gy), was = new Set(have);
-      have.add(n.id);
-      const gain = n.kind === "stat" || n.kind === "gate" ? gainRows([n], was, have)[0]?.value : "";
-      const text = gain || (n.kind === "skill" || n.kind === "lesson" ? "覚えた" : "");
-      if (!text) return;
-      const pop = el("b.vb-pop", { text, style: { left: `${(x * k).toFixed(1)}px`, top: `${(y * k).toFixed(1)}px`, animationDelay: `${i * 120}ms` } });
+      if (n.kind !== "skill" && n.kind !== "lesson") return;
+      const [x, y] = planeXY(n.board, n.gx, n.gy);
+      const pop = el("b.vb-pop", { text: "覚えた", style: { left: `${(x * k).toFixed(1)}px`, top: `${(y * k).toFixed(1)}px`, animationDelay: `${i * 120}ms` } });
       pop.addEventListener("animationend", () => pop.remove());
       refs.pops.append(pop);
     });

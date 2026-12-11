@@ -1928,7 +1928,7 @@ await suite("look_vertical", async (check) => {
     await page.locator('.vb-sheet [data-act="sheet-close"]').tap();
     await page.locator(t("vt-board-detail-sheet")).waitFor({ state: "detached" }).catch(() => {});
     assert(await page.locator(".vb-sheet").evaluate((node) => node.hidden), "the detail closes back to the board");
-    // 灯した時に浮かぶ増えた分（.vb-pop は1秒ほどで消えるので、出た時に控える）
+    // 灯した時に浮かぶ札（.vb-pop は1秒ほどで消えるので、出た時に控える）。能力のマスには数字を浮かべない（SBD170）
     await page.evaluate(() => {
       window.__vbPops = [];
       new MutationObserver((records) => { for (const r of records) for (const n of r.addedNodes) if (n.classList?.contains("vb-pop")) window.__vbPops.push(n.textContent); })
@@ -1939,7 +1939,9 @@ await suite("look_vertical", async (check) => {
     await page.locator(`.vb-node.s-unlocked[data-id="${first}"]`).waitFor({ state: "attached" });
     assert((await nodes()).includes(first), "the square is saved as soon as it is lit");
     const pops = await page.evaluate(() => window.__vbPops);
-    assert(pops.length === 1 && /^[＋−][\d.]+(?:%|pt)?$/.test(pops[0]), `the gain floats up from the lit square ${JSON.stringify(pops)}`);
+    assert.deepEqual(pops, [], "no number floats up from a lit square");
+    assert.equal(await page.locator(`.vb-node[data-id="${first}"] .vb-tag`).count(), 0, "a lit square has no number under it");
+    assert.equal(await page.locator(`.vb-node[data-id="${first}"].fresh`).count(), 1, "the lit square catches fire");
     assert.equal(await page.locator(t("vt-board-decide")).count(), 0, "no decide button outside respec");
     // 十字キーで隣のマスへ（カーソルが動き、本編の盤でも同じマスを選ぶ）
     for (const dir of ["up", "left", "right", "down"]) {
