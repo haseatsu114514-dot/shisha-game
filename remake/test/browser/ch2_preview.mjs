@@ -77,13 +77,14 @@ async function visit(page, id, { double = false, touch = false, inside = false }
     await assertFits(page, `${test("inside")}, ${test("back-map")}`);
     const shopId = id === "kuraudo" ? "ch2_rei" : `ch2_${id}`;
     const logo = page.locator(`[data-store-logo="${shopId}"] img`);
-    // ロゴは店ごとに絵の大きさが違う（#5137）。登録された原寸の絵が読まれたことを確かめる
-    const [natural, sheet] = await logo.evaluate(async (img, key) => {
+    // 採用ロゴの実物が読めている（代わりの絵ではない）。寸法は店ごとの定義（store-logos.js の sheet。#5137 で店ごとに変わった）
+    const size = await logo.evaluate(async (img, shopId) => {
       await img.decode();
       const { STORE_LOGOS } = await import("./js/core/store-logos.js");
-      return [img.naturalWidth, STORE_LOGOS[key].sheet[0]];
+      return { natural: img.naturalWidth, sheet: STORE_LOGOS[shopId]?.sheet?.[0] };
     }, shopId);
-    assert.equal(natural, sheet);
+    assert(size.sheet > 0, `store logo is defined: ${shopId}`);
+    assert.equal(size.natural, size.sheet, `${shopId} logo is the adopted image`);
     await assertFits(page, `[data-store-logo="${shopId}"]`);
     await screenshot(page, `${touch ? 'touch' : 'desktop'}-logo-${id}.png`);
     const next = page.locator(test(inside ? "inside" : "back-map"));

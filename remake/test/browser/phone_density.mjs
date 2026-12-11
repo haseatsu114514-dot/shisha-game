@@ -420,6 +420,7 @@ await suite("phone-density", async check => {
   }, { viewport: { width: 1280, height: 720 } });
 
   // PC（1280×720）では規格が立たず、共通部品の寸法は従来どおり。
+  // ボタンの上下の余白は base.css の .btn（12px 20px）・.btn.small（7px 14px）。金の飾り枠用の 13px 21px・8px 15px は #5131 で飾り枠ごと外した。
   await check("desktop-unchanged", async page => {
     const read = () => page.evaluate(() => {
       const css = (sel, ...props) => { const s = getComputedStyle(document.querySelector(sel)); return props.map(p => s[p]).join(" "); };

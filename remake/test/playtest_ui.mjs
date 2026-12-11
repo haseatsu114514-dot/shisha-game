@@ -189,7 +189,9 @@ try {
     // このプローブは未読の場面を SKIP で進める前提。U-08 で既定が「既読のみ」になったため、ここだけ従来の前提に戻す（#4214）。
     T.core.config.skipSeenOnly = false;
     T.core.newGame(); Object.assign(T.core.state, { phase: "daily", day: 4, stamina: 70 });
-    Object.assign(T.core.state.flags, { _intro_sumi: true, _intro_customer: true, _ev_kuraudo_cameo: true, _ev_reviewer_cameo: true, _ev_uezono_cameo: true });
+    // DAY4 のシフト後のお使い（あげはの初登場・tonari.js afterShiftErrand）も、カメオと同じく済ませておく。
+    // 初登場のカットインは SKIP を止める仕様（#4875）なので、残すとここで SKIP が切れて上がりの画面まで進まない。
+    Object.assign(T.core.state.flags, { _intro_sumi: true, _intro_customer: true, _ev_kuraudo_cameo: true, _ev_reviewer_cameo: true, _ev_uezono_cameo: true, _ev_ageha_cameo: true });
     // バイトは店番（TFL62）になり、旧シフトの抽選の接客（DB.baito）と今日の注文（shift-order-*）は廃止された（TFL63）。
     // 店番の画面はこの検査の対象外なので、ブラウザ検査の既定（support.mjs）と同じくすぐ早じまいにする。
     localStorage.setItem("suien_floor", "instant");
