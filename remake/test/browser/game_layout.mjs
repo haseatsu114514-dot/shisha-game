@@ -139,7 +139,7 @@ try {
         assert.equal(after.runs.at(-1).adjustments,2);assert.equal(after.runs.at(-1).success,true);
         assert.deepEqual(after.runs.at(-1).mix,{double_apple:10,lemon:2});
         await p.screenshot({path:path.join(dir,`${device}-result.png`)});
-        await activate(p,"hud-menu",touch);await activate(p,"menu-tab-system",touch);
+        await activate(p,"hud-menu",touch);
         const navigation=p.waitForNavigation({waitUntil:"load"});
         await activate(p,"menu-title",touch);await navigation;
         const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("suien_remake_save")));

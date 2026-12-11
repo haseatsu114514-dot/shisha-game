@@ -37,7 +37,7 @@ export const tutorialPending = (s) => !switchedOff() && !!s?.flags && !s.flags[T
  * place: "above" は吹き出しを部品の上に出す（下にある紋などを隠さないため）。文は1行ずつ、全角24字前後まで。
  */
 export const TUTORIAL_STEPS = Object.freeze([
-  { id: "intro", title: "心得の盤", target: '[data-test="board-viewport"]',
+  { id: "intro", title: "育成", target: '[data-test="board-viewport"]',
     text: ["レベルが上がると、火種がたまる。", "火種をマスに灯して、力を伸ばそう。"] },
   // 財布は粒の絵と数だけ（SBD116）。どの粒が何かをここで伝える。
   // 火種はふつうのマスだけ、色の火はひし形の色のマスだけ（SBD169。火種で色のマスを灯せるのは受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。

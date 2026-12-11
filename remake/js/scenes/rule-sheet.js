@@ -15,28 +15,28 @@ const regionalGuestAnnounced = () => tournamentFinished(state, 2) || state?.chap
 export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced = regionalGuestAnnounced() } = {}) {
   const regulation = chapter === state?.chapter ? regulationFor({ mode: "tournament" }) : REGULATION[chapter];
   const tournament = { 1: "SMOKE CROWN CUP", 2: "県大会", 3: "全国大会", 4: "HAZE: GRAND SMOKE" }[chapter] || "大会";
-  const challenge = chapter === 3 && regulation?.label
-    ? `${regulation.label}。甘み・苦み・後味の調整で一台に仕上げる。`
-    : regulation?.label || "大会の課題を確認する。";
+  const challenge = regulation?.label || (chapter === 4 ? "自由課題（最高の一台）" : "大会の課題を確認する。");
   const stock = chapter === 4
-    ? "出発前に持ち込み申請した方針の葉は大会が預かり、当日は好きなだけ使える。ほかの葉は自分の在庫から持ち込む。事前に練習した葉ほど、本番で手に馴染む。"
-    : "課題の葉は大会が用意し、当日は好きなだけ使える。ほかの葉は自分の在庫から持ち込む。事前に買って練習した葉ほど、本番で手に馴染む。";
-  const article = (number, title, ...body) => el("section.rule-article", [
-    el("h3", { text: `第${number}条　${title}` }), ...body.map(text => el("p", { text })),
-  ]);
+    ? "申請した葉は使い放題。ほかの葉は自分の在庫から持ち込む。"
+    : "課題の葉は大会が用意し、好きなだけ使える。ほかの葉は自分の在庫から持ち込む。";
+  const article = (title, text) => el("section.rule-article", [el("h3", { text: title }), el("p", { text })]);
   const judging = chapter === 1 ? [ch1Judging()] : laterJudging(chapter, guestAnnounced);
+  const legacyScore = chapter === 1 && judging[0] === "一台の総合点で順位を決める。";
+  const summary = legacyScore ? judging[0] : chapter === 1
+    ? ch1JudgingSummary()
+    : "準備・提供・二度の調整で投票。総得票で順位が決まる。";
   return el("article.rule-sheet", { dataset: { test: "rule-sheet", chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, [
     el("p.rule-sheet-eyebrow", { text: tournament }),
-    el("h2", { text: "競技規則" }),
-    el("p.rule-sheet-lead", { text: chapter === 2
-      ? `苺${regulation.min}g以上で一台を提供し、同じ台を2回調整する。`
-      : chapter === 3 ? `支給チョコ${regulation.min}g以上／提供後に調整2回／投票${CH3_SPEND.length}回`
-      : "出場前に確認する項目" }),
-    article("一", "課題", challenge),
-    article("二", "材料", stock),
-    article("三", "一台の進行", "一台を制作し、吸い出して提供する。その後も同じ一台を二度調整する。"),
-    judging ? article("四", "審査", ...judging) : null,
-    el("p.rule-sheet-foot", { text: "大会運営委員会" }),
+    article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge),
+    article("材料", stock + "事前に練習した葉ほど手に馴染む。"),
+    el("section.rule-article", [el("h3", { text: "一台の進行" }),
+      el("ol.rule-course", ["制作", "提供", "調整", "再調整"].map(text => el("li.rule-stop", { text }))),
+    ]),
+    judging && article("審査", summary),
+    judging && !legacyScore && el("details.rule-fine-print", [
+      el("summary", { text: "投票の細則" }), el("h3", { text: "第四条　審査" }),
+      ...judging.map(text => el("p", { text })),
+    ]),
   ]);
 }
 
@@ -49,6 +49,12 @@ const formNote = "挑戦ごとにライバルの調子と比較票を回す卓�
 const allocationRule = (useComparison, useForm) => useComparison
   ? `1点なら最高評価の台へ。2点以上なら、1点を別の台への比較票とし、残りを最高評価の台へ入れる。審査員が持ち回りで見る台が次点の評価から${COMPARISON_MARGIN}点以内ならその台へ、それより差があれば次点へ入れる。${useForm ? formNote : ""}`
   : "各回は1位に「その回の点−1」、2位に1点。";
+function ch1JudgingSummary() {
+  const attempt = state?.chapter === 1 ? state.tournament?.voteAttempt : null;
+  const pace = !attempt || attempt.personalBallots ? "どこで何点入れるかは審査員次第。" : "各回の配点は固定。";
+  const scope = (attempt ? isSakuraiVotes(attempt) : voteStyleFrom(config) === "sakurai") ? "その回に仕上げた工程" : "その回までに仕上げた工程";
+  return `審査員3人が各10点。${pace}${scope}を見て投票し、総得票で順位が決まる。千須の最後の1点はもう一口吸いたい一台へ。`;
+}
 function ch1Judging() {
   const tournament = state?.chapter === 1 ? state.tournament : null;
   const attempt = tournament?.voteAttempt;
@@ -90,7 +96,7 @@ function laterJudging(chapter, guestAnnounced) {
     const judges = chapterThreeJudges(progress?.craft ? progress : undefined);
     const uezono = judges.includes("uezono");
     return [
-      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}はその回までの出来栄えを比べる。綾取の柑橘にはエミルが${emil.citrus}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
+      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}はその回までの出来栄えを比べる。綾取の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
       `試喫順は挑戦ごと、審査員と回ごとに決まり、綾取は先になりやすい。提供以降、水を挟まず綾取の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。綾取の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
       ...(uezono ? ["上園は提供時の香りも見る。水を挟まず綾取の直後に吸った台は評価が1点下がる。"] : []),
       allocation(CH3_SPEND, progress, judges.length),

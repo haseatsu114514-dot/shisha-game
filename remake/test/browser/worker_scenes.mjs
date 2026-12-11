@@ -210,7 +210,7 @@ await suite("worker-scenes", async check => {
   await check("slow-image-before-heat", async page => {
     await init(page);
     let release; const held = new Promise(resolve => { release = resolve; });
-    await page.route("**/img/ui/making/hajime_heat_scene.webp", async route => { await held; await route.continue(); });
+    await page.route("**/img/ui/vertical-craft/craft-coal-hajime.webp", async route => { await held; await route.continue(); });
     try {
       await page.evaluate(async () => {
         window.cs = T.session.newSession("drill"); T.session.openBench(cs);
@@ -231,7 +231,7 @@ await suite("worker-scenes", async check => {
       const native = HTMLImageElement.prototype.decode;
       const held = new Promise(resolve => { window.releaseDecode = resolve; });
       HTMLImageElement.prototype.decode = function () {
-        if (this.classList.contains("worker-action") && /hajime_heat_scene/.test(this.src)) return held.then(() => native.call(this));
+        if (this.classList.contains("worker-action") && /craft-coal-hajime/.test(this.src)) return held.then(() => native.call(this));
         return native.call(this);
       };
       window.cs = T.session.newSession("drill"); T.session.openBench(cs);

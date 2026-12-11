@@ -80,7 +80,7 @@ async function openMenu(page) {
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js");
     if (core.state?.phase !== "daily") Object.assign(core.newGame(), { phase: "daily", day: 5, slot: 0, money: 12800, stamina: 100 });
-    window.PD = (await import("./js/daily/menu.js")).openMenu({ tab: "system", canSave: () => false });
+    window.PD = (await import("./js/daily/menu.js")).openMenu({ canSave: () => false });
   });
   await page.locator('[data-test="menu-close"]').waitFor();
   await settle(page);
@@ -420,6 +420,7 @@ await suite("phone-density", async check => {
   }, { viewport: { width: 1280, height: 720 } });
 
   // PC（1280×720）では規格が立たず、共通部品の寸法は従来どおり。
+  // ボタンの上下の余白は base.css の .btn（12px 20px）・.btn.small（7px 14px）。金の飾り枠用の 13px 21px・8px 15px は #5131 で飾り枠ごと外した。
   await check("desktop-unchanged", async page => {
     const read = () => page.evaluate(() => {
       const css = (sel, ...props) => { const s = getComputedStyle(document.querySelector(sel)); return props.map(p => s[p]).join(" "); };
@@ -434,7 +435,7 @@ await suite("phone-density", async check => {
     });
     await openMap(page);
     assert.deepEqual(await read(), {
-      density: null, btn: "18px auto 13px", desc: "block 15px", small: "15px 8px", menu: "40px 14px", lime: "48px 48px",
+      density: null, btn: "18px auto 12px", desc: "block 15px", small: "15px 7px", menu: "40px 14px", lime: "48px 48px",
     });
     await openConversation(page);
     const vn = await page.evaluate(() => {

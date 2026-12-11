@@ -253,7 +253,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ plannerContext = null, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
+function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -750,7 +750,6 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       ]) : null,
       info,
     ]);
-    root.plannerContext = plannerContext;
     // 出すはずの地図の絵。背景の層が読み込みの時間切れで空のままでも、縦画面の地図はこれを読んで自分で出す（VMC03）
     if (initialUrl) root.dataset.backdrop = initialUrl;
     if (region) root.dataset.region = region.id;

@@ -1671,20 +1671,15 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .bench-right .thermo .pull-read :is(.pull-state, .pull-drift) { font-size: var(--ph-sub) !important; line-height: 1.4 !important; white-space: nowrap !important; }
 
 /* ================================================================ 調整: 炭の交換を選ぶ
-   上に一言（1〜2行）、置き方の3つの札、下に交換する数の4枚の札（炭の絵）。 */
+   上に一言、下に焼く個数の札。 */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .pull-main > .care-coals {
   position: absolute !important; inset: 0 !important; height: auto !important; margin: 0 !important; padding: 14px 18px 16px calc(var(--ph-sub) * 2 + 22px) !important; /* 左は柱の印（「攻め」2字）の置き場 */
-  display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto auto minmax(0, 1fr) !important; gap: 8px !important; align-content: stretch;
+  display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) !important; gap: 8px !important; align-content: stretch;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals > .care-coals-lead { margin: 0 0 0 max(0px, calc(60px - var(--ph-sub) * 2)) !important; font-size: var(--ph-sub) !important; line-height: 1.36 !important; color: var(--ph-ink); }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals > .care-places { display: grid !important; grid-template-columns: auto repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; align-items: center; margin: 0 !important; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals .care-places-label { font-size: var(--ph-sub) !important; color: var(--ph-gold); white-space: nowrap; padding-right: 6px; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals .care-place {
-  width: auto !important; min-width: 0 !important; height: var(--ph-tap) !important; min-height: 0 !important; margin: 0 !important; padding: 0 10px !important; align-items: center !important; justify-content: center !important;
-}
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals .care-place .btn-label { font-size: var(--ph-text) !important; line-height: 1.1 !important; white-space: nowrap; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals > .care-coals-ask { margin: 2px 0 0 !important; font-size: max(28px, calc(15px / var(--k, 1))) !important; font-weight: 700; line-height: 1.4 !important; color: #fff; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals > .care-coal-btns { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; grid-auto-flow: column; gap: 10px !important; min-height: 0; margin: 0 !important; }
+html[data-density="phone"] body.craft-stage #stage #screen .bench .care-coals > .care-confirm { min-height: max(var(--ph-tap),calc(44px / var(--k, 1))) !important; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals .care-coal { width: auto !important; min-width: 0 !important; height: 100% !important; min-height: var(--ph-tap) !important; margin: 0 !important; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .care-coals .care-coal .btn-label { font-size: var(--ph-text) !important; line-height: 1.1 !important; white-space: nowrap; }
 

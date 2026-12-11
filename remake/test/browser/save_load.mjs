@@ -209,7 +209,6 @@ await suite("save-load", async check => {
 
     const returnToTitle = async () => {
       await button("hud-menu").click();
-      await button("menu-tab-system").click();
       await Promise.all([page.waitForEvent("load"), button("menu-title").click()]);
       await button("title-new").waitFor({ timeout: 30000 });
       await page.locator("#boot").waitFor({ state: "detached" });
@@ -412,7 +411,7 @@ await suite("save-load", async check => {
       assert.deepEqual(await progress(), before, "choosing another pin is also free");
     };
     await assertBlocked();
-    await press('[data-test="hud-menu"]'); await press('[data-test="menu-tab-system"]');
+    await press('[data-test="hud-menu"]');
     assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
     await Promise.all([page.waitForEvent("load"), press('[data-test="menu-title"]')]);
     await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });
@@ -436,8 +435,13 @@ await suite("save-load", async check => {
     const stateHandle = await page.evaluateHandle(async () => (await import("./js/core/state.js")).state);
     // Observe the real fixed scene before its completion and overnight transition.
     await page.locator('.mo[data-motion="sketch"]').waitFor();
-    await page.waitForFunction(state => state.flags._ev_tsumugi_sketch
-      && state.flags._tsumugi_contest_submitted, stateHandle);
+    const sceneText = page.locator("#vn.active .vn-text");
+    const submitted = state => state.flags._ev_tsumugi_sketch && state.flags._tsumugi_contest_submitted;
+    for (let i = 0; i < 120 && !await stateHandle.evaluate(submitted); i++) {
+      if (await sceneText.isVisible()) await page.keyboard.press("Enter");
+      await page.waitForTimeout(150);
+    }
+    await page.waitForFunction(submitted, stateHandle);
     await page.waitForFunction(state => state.day === 12 && state.slot === 0
       && !!document.querySelector("#screen .map:not(.done)"), stateHandle);
     await stateHandle.dispose();

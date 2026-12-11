@@ -3,6 +3,7 @@ import { characterArtStem, characterPortraitStyle } from "../core/portrait-resol
 // 盤の面・札・台座・結界・顔は #2129 を正とし、作り直さない。外枠（見出し・タブ・凡例）の紙の色は DUI17。画像が読めない時だけ図形で描く。
 // 盤は能力ごとに3枚（上の札で入れ替え）。道は SVG、マスは HTML のボタン（キーボード・タッチで押せる）。
 // 参拝の場所から開くと灯せる。
+import { imgFileUrl } from "../core/img-file.js";
 import { el, sleep } from "../core/util.js";
 import { layers, modal, gainCard } from "../core/ui.js";
 import { SE, createGrowthBoardAudio } from "../core/audio.js";
@@ -121,7 +122,7 @@ export function loadBoardArt() {
   }))).then((ok) => ok.every(Boolean)).catch(() => false);
   return artReady;
 }
-export const PLACE_JA = { kannon: "観音堂", tokyo_shrine: "池の弁天堂", dubai_mosque: "モスクの回廊", dubai_waterside: "モスクの見える水辺", inn_window: "宿の窓辺" };
+export const PLACE_JA = { menu: "メニュー", kannon: "観音堂", tokyo_shrine: "池の弁天堂", dubai_mosque: "モスクの回廊", dubai_waterside: "モスクの見える水辺", inn_window: "宿の窓辺" };
 
 let current = null;
 
@@ -133,7 +134,7 @@ let current = null;
 export const boardControl = () => current?.control || null;
 
 /** 盤を開き、閉じるまで待つ。onExit は確定内容と同じ保存境界で呼ぶ。戻り値=確定したマス。 */
-export function openBoard({ place = null, onExit = null } = {}) {
+export function openBoard({ place = null, board: initialBoard = null, onExit = null } = {}) {
   if (current) return current.done;
   if (!Object.hasOwn(PLACE_JA, place)) place = null;
   // 閉じたら焦点を返す所（MENU のボタンなど。#1801 U4）
@@ -141,7 +142,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
   const owner = state, original = ensureGrowth();
   // はじめて灯せる時は、最初の火種を渡して案内する（growth-board-tutorial.js・台帳 SBD）
   const hadStarter = !!owner?.flags?.[STARTER_FLAG];
-  const starterGiven = place ? grantStarterHidane(owner, original) : 0;
+  const starterGiven = place && place !== "menu" ? grantStarterHidane(owner, original) : 0;
   // 説明中の再読み込みでも、受け取った火種は一度だけ。灯したマスは灯したその場で保存する（SBD168）。
   if (place && !hadStarter && owner.flags[STARTER_FLAG]) save();
   let stopTutorial = () => {};
@@ -152,7 +153,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
   let pending = [];
   // この盤を開いてから灯したマス（閉じた時のまとめの札・知らせ・戻り値）
   const litHere = [], openedNodes = new Set(original.nodes);
-  let board = boardOfTarget() || BOARD_KEYS[0];
+  let board = BOARD_KEYS.includes(initialBoard) ? initialBoard : boardOfTarget() || BOARD_KEYS[0];
   let selected = null;
   // 自分で押して選んだマス（SBD133）。同じマスをもう一度押すと灯す。自動で選ばれたマスは一度押して中身を見てから
   let armed = null;
@@ -186,7 +187,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
   side.addEventListener("scroll", markMore, { passive: true });
   if (typeof ResizeObserver === "function") new ResizeObserver(markMore).observe(side);
   const footer = el("div.gb-footer");
-  const root = el(`div.gboard${canLight ? ".can-light" : ".view-only"}`, { role: "dialog", "aria-modal": "true", "aria-label": "心得の盤", dataset: { test: "growth-board", mode: canLight ? "light" : "view" } }, [
+  const root = el(`div.gboard${canLight ? ".can-light" : ".view-only"}`, { role: "dialog", "aria-modal": "true", "aria-label": "育成", dataset: { test: "growth-board", mode: canLight ? "light" : "view" } }, [
     header,
     el("div.gb-main", [el("div.gb-left", [tabs, boardWrap]), side]),
     footer,
@@ -303,7 +304,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
   function renderHeader() {
     const info = gaugeInfo(g);
     header.replaceChildren(
-      el("h2.gb-title", { text: "心得の盤" }),
+      el("h2.gb-title", { text: "育成" }),
       el("div.gb-level", [
         el("b", { text: `Lv.${info.level}` }),
         el("i.gb-gauge", [el("b", { style: { width: `${Math.round(info.now * 100)}%` } })]),
@@ -313,7 +314,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
       (() => {
         const full = rebuilding ? "組み直し中（確定まで保存内容は変わらない）"
           : canRespec(original, owner) ? "組み直しは最初の自由行動または日付変更まで"
-          : canLight ? `${PLACE_JA[place] || "静かな場所"}で内省している（時間は進まない）` : "見るだけ。観音堂などで内省すると灯せる。";
+          : place === "menu" ? "時間は進まない" : canLight ? `${PLACE_JA[place] || "静かな場所"}で内省している（時間は進まない）` : "見るだけ。観音堂などで内省すると灯せる。";
         const short = rebuilding ? "組み直し中" : canRespec(original, owner) ? "組み直せる" : canLight ? "灯せる" : "見るだけ";
         return el("p.gb-place", { dataset: { test: "board-place" }, title: full }, [
           el("span.gb-place-chip", { "aria-hidden": "true", text: short }), el("span.gb-sr", { text: full })]);
@@ -333,7 +334,7 @@ export function openBoard({ place = null, onExit = null } = {}) {
         "aria-label": `${BOARD_JA[k]}盤 ${count}/${statTotal(k)}${ready ? `、今取れるマス ${ready}` : ""}`,
         onclick: () => { board = k; selected = null; armed = null; SE.click?.(); render(); centerOnHub(); },
       }, [
-        el("span.gb-tab-head", { text: BOARD_HEAD[k], "aria-hidden": "true" }),
+        el("img.gb-tab-head.gb-tab-art", { src: imgFileUrl(`ui/menu-notebook/${k}.webp`), alt: "" }),
         el("span.gb-tab-body", [
           el("b", { text: `${BOARD_JA[k]}盤` }), el(`span.gb-tab-count${grew ? ".grew" : ""}`, { text: ` ${count}/${statTotal(k)}` }),
           el("i.gb-tab-line", [el("b", { style: { width: `${Math.round(count / statTotal(k) * 100)}%` } })]),
