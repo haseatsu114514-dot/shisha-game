@@ -1723,7 +1723,7 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
   const careBeforeApple = [session.turns, session.joy, session.treatDay];
   const firstApple = offerVisitorApple(session);
   assert.match(firstApple.text, /りんごをひとかけ/);
-  assert.match(firstApple.thought, /なんか、アダムみたい/);
+  assert.match(firstApple.thought, /なんか、アダムさんみたい/);
   assert.equal(offerVisitorApple(session), null);
   assert.deepEqual([session.turns, session.joy, session.treatDay], careBeforeApple);
   assert.match(visitorTrick(session, "double_apple"), /てつこに真ん中を空け/);
