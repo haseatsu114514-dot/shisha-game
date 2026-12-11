@@ -470,7 +470,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert(chains.chainFinished(state, "ch5_sheikh_pair"));
 }
 
-// ---- 第4章のドバイ: 中心地のカフェ → 宿 → カフェ ------------------------------------------------------------------
+// ---- 第4章のドバイ: カフェ・ランタン → 宿 → カフェ ------------------------------------------------------------------
 {
   const cafeOrders = [];
   let innPick = "chain";
@@ -495,7 +495,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     quietTurn: (id, pool) => ({ id: pool[0], key: `_spot_turn_${id}`, count: 0 }),
     companionTimeOpen: () => false, // 同行した恋人と過ごせる日（BLC08・companion-time.js）。この試験では開かない
     chainStageAt: chains.chainStageAt, chainVisitDue, playChainStage,
-    // 龍龍水煙所（王煙楼の店。#4010 の通いの続き）は本物の決まりで動かす
+    // 龍龍水煙館（王煙楼の店。#4010 の通いの続き）は本物の決まりで動かす
     LONGLONG_CHAR: longlongRules.LONGLONG_CHAR, LONGLONG_BG: longlongRules.LONGLONG_BG, nextLonglongVisit: longlongRules.nextLonglongVisit,
     longlongHasNew: longlongRules.longlongHasNew, recordLonglongVisit: longlongRules.recordLonglongVisit, bondAfterNext: () => null,
   });
@@ -549,7 +549,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   await perform(cafe);
   assert.deepEqual(played.slice(-2), ["ch4_cafe_talk_c", "taste_mint"], "終わった後は再訪の会話の続き");
 
-  // 龍龍水煙所（#4010）: 段階を読み終え、小会話を3本読んだ後の小会話の番に、通いの続きを読む（代金はいつもの来店・巡回は進めない）
+  // 龍龍水煙館（#4010）: 段階を読み終え、小会話を3本読んだ後の小会話の番に、通いの続きを読む（代金はいつもの来店・巡回は進めない）
   const longlong = CH4_DUBAI_SPOTS.find(entry => entry.place === "longlong");
   for (const id of longlongRules.LONGLONG_IDS) DB.dialogues[id] = DB.dialogues[id] || stub(id);
   state.flags._ch4_longlong = { read: Object.fromEntries(longlongRules.LONGLONG_IDS.slice(0, 5).map(id => [id, true])), talks: 2 };

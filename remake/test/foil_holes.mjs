@@ -132,15 +132,12 @@ const bigger = { ...few, holes: { ...few.holes, holeSizes: { large: 12 } } };
 assert(conditions.temperatureAfterSteam(bigger) < conditions.temperatureAfterSteam(few));
 assert.equal(logic.foilHeatProfile({ skipped: true, total: 0 }).retention, 1);
 assert.equal(logic.foilHeatProfile(undefined).retention, 1);
-const foilFit = (layout, bowl) => logic.foilHeatProfile(layout.holes, bowl).stability;
-assert.equal(foilFit(outerOnly, "phunnel") - foilFit(outerOnly), 8);
-assert.equal(foilFit(outerOnly, "straight") - foilFit(outerOnly), -8);
-assert.equal(foilFit(airy, "straight"), foilFit(airy, "phunnel"));
-assert.equal(logic.bowlFoilFit({ ...few.holes, skipped: true }, "phunnel"), 0);
+assert.equal(logic.foilHeatProfile(outerOnly.holes).stability, 4);
+assert.equal(logic.foilHeatProfile(mixed.holes).stability, 0);
+assert.equal(logic.foilHeatProfile({ ...few.holes, skipped: true }).stability, 0);
 const model = (await load("temperature-model.js")).namespace;
 assert.equal(model.equipSpecOf("hagal_80beat").bowlType, "phunnel");
 assert.equal(model.equipSpecOf("silicone_bowl").bowlType, "phunnel");
-assert.equal(foilFit(outerOnly, model.equipSpecOf("silicone_bowl").bowlType) - foilFit(outerOnly), 8);
 assert.equal(model.equipSpecOf("suyaki_samechan").bowlType, "straight");
 assert.equal(model.equipSpecOf("rokuro_hira").bowlType, "straight");
 assert(conditions.heatDelta({ ...outerOnly, environment: { rainy: true } }, .1) < conditions.heatDelta(outerOnly, .1));
@@ -173,7 +170,7 @@ let probe = await start(); jab(); jab();
 assert.equal(visualHoles.length, 2); assert.equal(visualHoles.at(-1).dots.length, 2);
 assert.deepEqual(visualHoles.at(-1).target, visualHoles.at(-1).dots.at(-1));
 assert.equal(visualHoles.at(-1).cs, probe.cs); assert.equal(probe.cs.holes, null);
-// 初回の軽めの注文では、比較はできるが中心入り36穴でだけ開始する。
+// 初回の軽めの注文で現状が「普通」なら、中心入り36穴へ案内する。
 const firstOrder = await start(null, "outer12", "tutorial", undefined, false, { onboarding: true, orderDraw: "軽い" });
 assert(find("hole-start").disabled);
 fire("hole-template-outer12-middle16-inner8");
@@ -185,6 +182,20 @@ for (const ring of templates.ringsForTemplate(templates.HOLE_TEMPLATES.find(temp
 }
 await firstOrder.running;
 assert.equal(firstOrder.cs.holes.total, 36);
+
+// 水と詰め方ですでに軽いときは、普通の穴配置で進める。
+const lightOrder = await start(null, "outer12-middle12", "tutorial", undefined, false, {
+  onboarding: true, orderDraw: "軽い", water: .46,
+});
+assert.equal(find("hole-start").disabled, false);
+assert.equal(find(`hole-template-${templates.LIGHT_HOLE_TEMPLATE}`).dataset.recommended, "false");
+fire("hole-start"); await settle();
+for (const count of [12, 12]) {
+  await punchCircle(count);
+  await advance();
+}
+await lightOrder.running;
+assert.equal(lightOrder.cs.holes.total, 24);
 
 // 外周24穴: 選択前は時計が動かず、未完成ではクリック・Enterの全経路を拒否。
 let active = await start(); assert.match(find("hole-depth-hint").text, /最初の穴と同じ押し加減/);

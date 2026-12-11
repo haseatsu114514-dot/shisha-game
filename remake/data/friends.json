@@ -1105,7 +1105,7 @@
     "kumicho": {
       "stat": "guts",
       "call": "神崎さん",
-      "place": "神崎煙草店",
+      "place": "侠煙堂",
       "bg": "bg_ryuji_shop.png",
       "invite": {
         "messages": [
@@ -2537,7 +2537,7 @@
     "master_hookah": {
       "stat": "insight",
       "call": "王煙楼さん",
-      "place": "龍龍水煙所",
+      "place": "龍龍水煙館",
       "bg": "bg_longlong_shop.png",
       "chats": [
         {

@@ -44,6 +44,9 @@ export async function suite(name, run, {
     const { pageEntry = entry, pageReadySelector = readySelector, ignoreFailedResource = () => false, ...contextOptions } = options;
     const caseBrowser = browser || await launch();
     const context = await caseBrowser.newContext({ viewport: { width: 1280, height: 720 }, ...contextOptions });
+    // 普通のブラウザ回帰で本番のゲスト保存を起動させない。
+    await context.route(/\/cloud-save-config\.json(?:\?.*)?$/, route =>
+      route.fulfill({ json: {} }));
     const page = await context.newPage();
     if (readLoadingComics) await installLoadingComicReader(page);
     if (acknowledgeGrowth) await installGrowthAcknowledger(page);

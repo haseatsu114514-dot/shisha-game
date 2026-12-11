@@ -1,6 +1,6 @@
 // 様式「縦画面」（煙の舞台・C案。js/looks/vertical.js・要望台帳 VPN）: 縦持ちで、本編を縦の外枠に写して遊ぶ（第1章から作り、VPN17 で全章へ）。
 // 確かめること: タイトル→会話（本編の会話の箱が縦のテロップと同じ比の幅になり、2行ずつ送れる）、返事の中継、
-// 地図（左右で隣の店・一覧・決定で店に入る）、tonari の行動選び、LIME・MENU のシート、心得の盤（縦の外枠へ移して十字キーと丸ボタンで灯す・決定）、
+// 地図（左右で隣の店・一覧・決定で店に入る）、tonari の行動選び、LIME・MENU のシート、心得の盤（縦の外枠へ移して十字キーと丸ボタンで灯す）、
 // 登場カットインの縦のポスター、シーシャ作りの詰め方・蒸らし時間は縦の作る場面（外枠の札・ボタンを本編へ中継して工程が進む・VPN30。
 // 本編の操作の説明はスミさんの説明のスポットライトで、段ごとに指す所を明るく抜く・VPN32）、
 // 水入れ・穴あけ・炭焼きも縦の作る場面（外枠の長押しを本編のボタンへ pointerdown／pointerup で中継し、炭は押した瞬間に本編の炭を取る。
@@ -245,11 +245,12 @@ await suite("look_vertical", async (check) => {
   await check("judge-vote-reorders-and-can-hold", async (page) => {
     await page.evaluate(() => { void window.__remake.dev.show("vote-1"); });
     const ballot = page.locator("dialog.judge-ballot[open]");
-    const cards = ballot.locator(".ballot-paper li");
-    const order = () => cards.evaluateAll(items => items.map(item => item.dataset.contestant));
+    const lanes = ballot.locator(".ballot-lane");
+    const order = () => lanes.evaluateAll(items => items.map(item => item.dataset.contestant));
+    const cells = ballot.locator(".ballot-tank .ballot-cell");
     async function checkPortrait() {
-      await ballot.locator(".ballot-comment:visible").waitFor();
-      const { stageShare, faceShare, eyeX, spaceBelowEyes, judge } = await ballot.evaluate(async dialog => {
+      await ballot.locator(".ballot-comment:not(.pending) .ballot-glass").waitFor();
+      const { stageShare, faceShare, eyeX, nameBelowEyes, judge } = await ballot.evaluate(async dialog => {
         const { faceFrame, portraitInfo } = await import("./js/core/data.js");
         const judge = dialog.dataset.judge;
         const portrait = portraitInfo(judge, "normal");
@@ -261,18 +262,22 @@ await suite("look_vertical", async (check) => {
         return { judge, stageShare: rect(".ballot-stage").height / dialog.clientHeight,
           faceShare: faceSize / Math.min(bust.width, bust.height),
           eyeX: (image.x + image.width * eye[0] / 896 - bust.x) / bust.width,
-          spaceBelowEyes: (rect(".ballot-title").top - eyeY) / faceSize };
+          nameBelowEyes: (rect(".ballot-name").top - eyeY) / faceSize };
       });
       assert(stageShare >= .499 && faceShare >= .35 && faceShare <= .41, "上半分に審査員を胸元まで映す");
-      assert(spaceBelowEyes >= 1.2, "名前帯の上に肩と胸元が見える余白を取る");
+      assert(nameBelowEyes >= .5, "名前と一言の帯は口元より下に置き、顔にかからない");
       assert(Math.abs(eyeX - ({ uezono: .50, dr_charcoal: .53, sensu: .52 }[judge])) < .01,
         "博士と会長は姿勢に合わせて目元を少し右に置く");
     }
     await checkPortrait();
     const firstOrder = await order();
+    // 持ち点のゲージ: 10目盛りのうち、投じた分だけ消える。
+    assert.equal(await cells.count(), 10);
+    assert.equal(await ballot.locator(".ballot-tank .available").count(), 8, "上園は2点を投じた");
     const lamp = ballot.locator(".tournament-live");
     const pulse = await lamp.evaluateHandle(node => node.getAnimations({ subtree: true })
       .find(animation => animation.animationName === "tournament-live-pulse"));
+    assert.equal(await ballot.locator(".ballot-next-label").innerText(), "次の審査員へ");
     await ballot.locator(".ballot-next").tap();
     await checkPortrait();
     assert(await lamp.evaluate((node, pulse) => node.getAnimations({ subtree: true }).includes(pulse), pulse),
@@ -281,12 +286,16 @@ await suite("look_vertical", async (check) => {
     const secondOrder = await order();
     assert.notEqual(firstOrder[0], "hajime");
     assert.equal(secondOrder[0], "hajime", "博士の票ではじめが前の選手を追い抜く");
+    assert(await ballot.locator('.ballot-lane[data-contestant="hajime"] .ballot-crown').evaluate(node => getComputedStyle(node).opacity === "1"),
+      "首位の顔に冠が乗る");
     await ballot.locator(".ballot-next").tap();
     await checkPortrait();
     assert.equal(await ballot.getAttribute("data-judge"), "sensu");
-    assert.match(await ballot.locator(".ballot-balance").innerText(), /見送り.*10 点/);
-    assert.equal(await ballot.locator(".ballot-chips .available").count(), 10);
+    await ballot.locator(".ballot-hold:visible").waitFor();
+    assert.equal(await ballot.locator(".ballot-hold").innerText(), "見送り");
+    assert.equal(await ballot.locator(".ballot-tank .available").count(), 10, "見送った持ち点はゲージに残る");
     assert.deepEqual(await order(), secondOrder, "見送りで順位が動かない");
+    assert.equal(await ballot.locator(".ballot-next-label").innerText(), "集計へ");
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert(await lamp.evaluate(node => getComputedStyle(node, "::before").animationName === "none"
       && getComputedStyle(node, "::before").opacity === "1"), "動きを減らす設定ではLIVEランプが点灯する");
@@ -299,18 +308,19 @@ await suite("look_vertical", async (check) => {
     assert(await next.isDisabled());
     const ballot = page.locator("dialog.judge-ballot[open]");
     assert.equal(await ballot.getAttribute("data-judge"), "uezono");
-    await ballot.locator(".ballot-comment:visible").waitFor();
-    const comment = await ballot.locator(".ballot-comment p").innerText();
+    const said = ballot.locator(".ballot-comment:not(.pending) .ballot-glass");
+    await said.waitFor();
+    const comment = await said.locator("p").innerText();
     assert.match(comment, /課題の葉が67％、残りは清涼系/);
     assert.doesNotMatch(comment, /レモン|ミント/);
-    const cells = ballot.locator(".ballot-paper li:visible");
-    const readScores = () => cells.evaluateAll(items => Object.fromEntries(items.map(item =>
-      [item.dataset.contestant, Number(item.querySelector("strong b").textContent)])));
-    const chips = ballot.locator(".ballot-chips i");
-    const available = ballot.locator(".ballot-chips i.available");
-    assert.equal(await chips.count(), 10);
-    assert.equal(await available.count(), 4);
-    assert.match(await ballot.locator(".ballot-balance").innerText(), /8 → 4 点/);
+    const lanes = ballot.locator(".ballot-lane:visible");
+    const readScores = () => lanes.evaluateAll(items => Object.fromEntries(items.map(item =>
+      [item.dataset.contestant, Number(item.querySelector(".ballot-score").textContent)])));
+    const cells = ballot.locator(".ballot-tank .ballot-cell");
+    const available = ballot.locator(".ballot-tank .ballot-cell.available");
+    assert.equal(await cells.count(), 10);
+    assert.equal(await available.count(), 4, "持ち点8から4点を投じ、ゲージに4目盛り残る");
+    assert.equal(await ballot.locator(".ballot-tank .ballot-cell.cast").count(), 4);
     const { baseVotes, picks } = await page.evaluate(() => window.__remake.state.tournament.voteAttempt);
     const expected = { ...baseVotes };
     const add = ({ points }) => {
@@ -318,25 +328,43 @@ await suite("look_vertical", async (check) => {
     };
     Object.values(picks[0]).forEach(add);
     add(picks[1].uezono);
-    assert.equal(await cells.count(), 4);
+    assert.equal(await lanes.count(), 4);
     assert.deepEqual(await readScores(), expected);
+    const gauges = () => lanes.evaluateAll(items => items.map(item => {
+      const gauge = item.querySelector(".ballot-gauge"), scale = Number(getComputedStyle(gauge).getPropertyValue("--scale"));
+      const segs = [...gauge.querySelectorAll(".ballot-seg")];
+      return { score: Number(item.querySelector(".ballot-score").textContent),
+        points: segs.reduce((sum, seg) => sum + Number(seg.style.getPropertyValue("--n")), 0),
+        filled: segs.reduce((sum, seg) => sum + seg.getBoundingClientRect().width, 0) / gauge.getBoundingClientRect().width,
+        expected: Number(item.querySelector(".ballot-score").textContent) / scale };
+    }));
+    // ゲージの伸びが落ち着いてから測る。
+    await page.waitForTimeout(400);
+    assert((await gauges()).every(({ score, points, filled, expected }) => points === score && Math.abs(filled - expected) < .02),
+      "ゲージの区切りの合計が得点と一致し、満点（--scale）に対する割合で伸びる");
+    assert(await lanes.evaluateAll(items => {
+      const at = items.map(item => item.getBoundingClientRect());
+      return Math.abs(at[0].top - at[1].top) < 1 && Math.abs(at[2].top - at[3].top) < 1 && at[2].top > at[0].bottom - 1 && at[1].left > at[0].right - 1;
+    }), "出場者の札は2列×2段に並ぶ");
     await ballot.locator(".ballot-next").tap();
     assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
     assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
     assert.equal(await available.count(), 7);
-    await ballot.locator(".ballot-comment:visible").waitFor();
+    await said.waitFor();
     assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);
     assert.deepEqual(await readScores(), expected);
     const sorted = Object.values(await readScores());
     assert.deepEqual(sorted, [...sorted].sort((a, b) => b - a));
-    assert.deepEqual(await cells.locator(".ballot-place").allTextContents(), sorted.map(n => (1 + sorted.filter(s => s > n).length) + "位"));
-    assert(await cells.evaluateAll(items => items.every(item => {
-      const place = item.querySelector(".ballot-place"), rank = place.querySelector("b"), face = item.querySelector("img");
-      return Number.parseFloat(getComputedStyle(rank).fontSize) >= 20 && rank.textContent === item.dataset.rank
-        && face.alt.trim().length > 0 && item.textContent === place.textContent + item.querySelector("strong").textContent
-        && place.getBoundingClientRect().right <= face.getBoundingClientRect().left + 1;
-    })), "入れ替わった札は順位と得点を表示し、顔の代替テキストで選手を識別できる");
+    assert.deepEqual(await lanes.evaluateAll(items => items.map(item => item.dataset.rank)),
+      sorted.map(n => String(1 + sorted.filter(s => s > n).length)));
+    assert(await lanes.evaluateAll(items => items.every(item => {
+      const score = item.querySelector(".ballot-score"), face = item.querySelector("img");
+      const name = face.alt.trim();
+      return Number.parseFloat(getComputedStyle(score).fontSize) >= 20 && name.length > 0
+        && item.getAttribute("aria-label") === `${name} ${score.textContent}点 ${item.dataset.rank}位`
+        && face.getBoundingClientRect().right <= score.getBoundingClientRect().left;
+    })), "入れ替わった列は顔・メダル・得点で見せ、読み上げでは選手名・得点・順位が分かる");
     await ballot.locator(".ballot-skip").tap();
     await next.and(page.locator(":enabled")).waitFor();
     assert.equal(await page.locator(".sd-row").count(), 4);
@@ -1356,7 +1384,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
     const dragon = page.locator('.vt-pin[data-spot="ch4_dubai_longlong"] .vt-pin-sign.logo img');
     await dragon.evaluate(image => image.decode());
-    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong-map-seal\.webp$/);
+    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong\.webp$/);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
@@ -1803,6 +1831,40 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(() => window.sequence);
   }, { ...SHORT, pageEntry: entry });
 
+  await check("lime-bubbles-wrap-at-phrases", async (page) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      const { openLime } = await import("./js/daily/phone.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 1, day: 10, slot: 0, phase: "daily" });
+      s.met.sumi = true;
+      s.contacts.push("sumi");
+      const msg = structuredClone(DB.lime.find(m => m.id === "L22"));
+      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+        read: false, done: false, replyState: "waiting", log: [] }];
+      showScreen("map");
+      void openLime({ sender: "sumi" });
+    });
+    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
+    await bubble.waitFor();
+    const result = await bubble.evaluate(async node => {
+      await document.fonts.ready;
+      const chunk = [...node.childNodes].find(part => part.nodeType === Node.TEXT_NODE && part.data === "やつが");
+      const range = document.createRange();
+      if (chunk) range.selectNodeContents(chunk);
+      return {
+        lines: range.getClientRects().length,
+        softBreaks: node.querySelectorAll("wbr").length,
+        overflows: node.scrollWidth > node.clientWidth + 1,
+      };
+    });
+    assert(result.softBreaks > 0, "the portrait sheet preserves phrase break opportunities");
+    assert.equal(result.lines, 1, "やつが stays on one line");
+    assert.equal(result.overflows, false);
+  }, { ...TALL, pageEntry: entry });
+
   await check("tonari-menu-lime-and-menu-sheets", async (page) => {
     await setupDaily(page, { talk: true });
     const home = await assertPadHome(page, "map");
@@ -1931,13 +1993,36 @@ await suite("look_vertical", async (check) => {
     // 盤の札の数と火種は本編の盤と同じ
     const wallet = await page.locator(".vb-fire b").allTextContents();
     assert.deepEqual(wallet, ["3", "0", "0", "0"], "the wallet shows three white fire");
-    // 丸ボタン: カーソルのマス（紋のすぐ上・今灯せる）を灯す（仮置き）。本編の盤にも仮置きが入る
+    // 丸ボタン: カーソルのマス（紋のすぐ上・今灯せる）を灯す。その場で確定して保存される（SBD168。仮置きと「決定」は無い）
     await page.waitForFunction(() => /灯す|はめる|教わる/.test(document.querySelector('[data-test="vt-a"]')?.textContent || ""));
     const first = await cursor();
+    // 選んだマスの札（SBD165〜167）: 状態は短い札（今灯せる）と払う火、何が起きるかは1行。全文は「詳しく」で開き、盤へ戻れる
+    assert.equal(await page.locator(`${t("vt-board-state")} .vb-chip`).textContent(), "今灯せる");
+    assert.equal(await page.locator(`${t("vt-board-state")} .vb-price`).count(), 1, "the card shows the fire it costs");
+    assert.equal(await page.locator(".vb-card .vb-effect br").count(), 0, "the effect is one line");
+    await page.locator(t("vt-board-detail")).tap();
+    await page.locator(t("vt-board-detail-sheet")).waitFor();
+    for (const para of await page.locator(`${t("vt-board-detail-sheet")} .vb-para`).all()) {
+      assert((await para.locator("br").count()) <= 1, "each paragraph of the detail is two lines at most");
+    }
+    await page.locator('.vb-sheet [data-act="sheet-close"]').tap();
+    await page.locator(t("vt-board-detail-sheet")).waitFor({ state: "detached" }).catch(() => {});
+    assert(await page.locator(".vb-sheet").evaluate((node) => node.hidden), "the detail closes back to the board");
+    // 灯した時に浮かぶ札（.vb-pop は1秒ほどで消えるので、出た時に控える）。能力のマスには数字を浮かべない（SBD170）
+    await page.evaluate(() => {
+      window.__vbPops = [];
+      new MutationObserver((records) => { for (const r of records) for (const n of r.addedNodes) if (n.classList?.contains("vb-pop")) window.__vbPops.push(n.textContent); })
+        .observe(document.querySelector(".vb-pops"), { childList: true });
+    });
     await pressA(page);
-    await page.waitForFunction((id) => document.querySelector(`#fx .gb-node[data-test="board-node-${id}"]`)?.dataset.status === "pending", first);
-    await page.locator(`.vb-node.s-pending[data-id="${first}"]`).waitFor({ state: "attached" });
-    await page.locator(t("vt-board-decide")).waitFor();
+    await page.waitForFunction((id) => document.querySelector(`#fx .gb-node[data-test="board-node-${id}"]`)?.dataset.status === "unlocked", first);
+    await page.locator(`.vb-node.s-unlocked[data-id="${first}"]`).waitFor({ state: "attached" });
+    assert((await nodes()).includes(first), "the square is saved as soon as it is lit");
+    const pops = await page.evaluate(() => window.__vbPops);
+    assert.deepEqual(pops, [], "no number floats up from a lit square");
+    assert.equal(await page.locator(`.vb-node[data-id="${first}"] .vb-tag`).count(), 0, "a lit square has no number under it");
+    assert.equal(await page.locator(`.vb-node[data-id="${first}"].fresh`).count(), 1, "the lit square catches fire");
+    assert.equal(await page.locator(t("vt-board-decide")).count(), 0, "no decide button outside respec");
     // 十字キーで隣のマスへ（カーソルが動き、本編の盤でも同じマスを選ぶ）
     for (const dir of ["up", "left", "right", "down"]) {
       await pad(page, dir);
@@ -1952,8 +2037,9 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => document.querySelector('#fx [data-test="board-tab-sense"]')?.getAttribute("aria-selected") === "true");
     await page.locator(t("vt-board-tab-body")).tap();
     await page.waitForFunction(() => document.querySelector('#fx [data-test="board-tab-body"]')?.getAttribute("aria-selected") === "true");
-    // 決定 → 盤が閉じて地図へ。灯したマスが保存されている
-    await page.locator(t("vt-board-decide")).tap();
+    // 地図へ戻る → この盤で灯した数のまとめの札を出してから、盤が閉じて地図へ。灯したマスが保存されている
+    await page.locator(t("vt-board-close")).tap();
+    assert.match(await page.locator(".vb-result-card").textContent(), /火を\s*1\s*つ灯した/);
     await page.waitForFunction(() => !document.querySelector(".gboard"), null, { timeout: 15000 });
     await waitScene(page, "map");
     const litAfter = await nodes();
@@ -2307,6 +2393,13 @@ await suite("look_vertical", async (check) => {
     assert.equal(view.pressed, "normal");
     assert.equal(view.pack, "normal");
     assert(view.bowl.endsWith("/img/ui/making/bowl_packed_normal.webp"), view.bowl);
+    for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      const clearance = await page.locator(".vtc-pack .vtc-card").evaluateAll(cards => cards.map(card =>
+        card.querySelector("b").getBoundingClientRect().top - card.querySelector(".pack-vessel-art").getBoundingClientRect().bottom));
+      assert(clearance.every(gap => gap >= 0), `packing labels clear the bowl art at ${viewport.height}px: ${clearance}`);
+    }
+    await page.setViewportSize(TALL.viewport);
     // 詰め方の画面では温度計を出さず、空いた分でハガルを中央へ置く（加熱・蒸らしの温度計はそのまま）
     const packLayout = await page.evaluate(() => {
       const thermo = document.querySelector('[data-test="vt-craft-thermo"]');
@@ -2417,6 +2510,45 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await page.evaluate(() => window.vtCraftError || { seconds: window.vtCraft.steamSeconds, min: window.vtCraft.steamMin }), { seconds: 190, min: 190 / 60 });
   }, { ...TALL, pageEntry: entry });
 
+  await check("craft-rainy-day-shows-the-humidity-chip", async (page) => {
+    // RNY02（2026-12-11）: 雨の日の一台は、工程の並びの下に「雨 湿気で熱が入りにくい」の札を出し、蒸らし時間のスミさんは長めに蒸らせと言う。
+    // 晴れの日は札を出さず、いつもの一言のまま。札は工程の並び・ランクと重ならない
+    const open = async (rainy) => {
+      await page.reload();
+      await waitScene(page, "title");
+      await page.evaluate(async (rainy) => {
+        localStorage.setItem("suien_step_intro", "off");
+        const core = await import("./js/core/state.js");
+        Object.assign(core.newGame(), { phase: "daily", chapter: 1, day: 5, slot: 0 });
+        (await import("./js/core/ui.js")).clearScreen();
+        const { newSession, openBench } = await import("./js/craft/session.js");
+        const cs = newSession("practice");
+        cs.environment = { ...cs.environment, rainy };
+        openBench(cs, {});
+        (await import("./js/craft/timer.js")).runSteamTimer(cs).catch((error) => { window.vtCraftError = String(error.stack || error); });
+      }, rainy);
+      await page.locator(`${t("vt-craft")}[data-step="timer"]`).waitFor();
+      await page.waitForFunction((say) => document.querySelector(".vtc-telop")?.textContent.includes(say) || window.vtCraftError,
+        rainy ? "いつもより長めに蒸らせ" : "迷ったら5分");
+      return page.evaluate(() => {
+        const box = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
+        const chip = document.querySelector('[data-test="vt-craft-weather"]');
+        return { error: window.vtCraftError || null, shown: !chip.hidden, text: chip.textContent, label: chip.getAttribute("aria-label"),
+          chip: box(chip), steps: box(document.querySelector(".vtc-steps")), rank: box(document.querySelector(".vtc-rank")) };
+      });
+    };
+    const dry = await open(false);
+    assert.equal(dry.error, null);
+    assert.equal(dry.shown, false, "a dry day has no rain chip");
+    const wet = await open(true);
+    assert.equal(wet.error, null);
+    assert.equal(wet.shown, true, "a rainy day shows the rain chip");
+    assert.equal(wet.text, "雨湿気で熱が入りにくい");
+    assert.equal(wet.label, "雨の日。湿気で熱が入りにくい");
+    assert(wet.chip.top >= wet.steps.bottom - 0.5, `the chip sits below the step row: ${JSON.stringify(wet)}`);
+    assert(wet.chip.right <= wet.rank.left || wet.chip.top >= wet.rank.bottom, `the chip clears the rank: ${JSON.stringify(wet)}`);
+  }, { ...TALL, pageEntry: entry });
+
   /** 作業台を開いて、本編の工程の関数を走らせる（自動の craftTest は使わない）。終わると window.vtStepDone、失敗は window.vtCraftError。 */
   const runCraftStep = (page, { module, fn, mode = "tutorial", setup = null }) => page.evaluate(async ({ module, fn, mode, setup }) => {
     try { localStorage.removeItem("suien_step_intro"); } catch {}
@@ -2497,11 +2629,12 @@ await suite("look_vertical", async (check) => {
       const { configureFirstBrew } = await import("./js/chapters/first-brew.js");
       const { TUTORIAL_STEPS } = await import("./js/chapters/ch1.js");
       const { stepWater } = await import("./js/craft/water-view.js");
-      const { stepMix } = await import("./js/craft/steps.js");
+      const { stepMix, stepPack } = await import("./js/craft/steps.js");
       const cs = configureFirstBrew(newSession("tutorial"));
       cs.onboarding = true;
       await openBench(cs, { steps: TUTORIAL_STEPS, entryStep: "water" }).ready;
       window.firstMix = stepWater(cs).then(() => stepMix(cs));
+      window.firstPack = window.firstMix.then(() => stepPack(cs));
       window.firstMixSession = cs;
     });
     const rank = page.locator(t("vt-craft-rank"));
@@ -2522,6 +2655,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-select-mint")).waitFor();
     assert.equal(await page.locator(".vtc-scale-digits").innerText(), "0.0g");
     assert.equal(await rank.isHidden(), true);
+    assert(await page.locator(".vtc > .draw-feel-gauge").isHidden(), "the draw gauge starts at packing");
     assert.equal(await page.locator(".vtc-steps > [data-step=water].done").count(), 1);
     await page.evaluate(() => document.fonts.ready);
 
@@ -2573,6 +2707,16 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-ok")).tap();
     await page.evaluate(() => window.firstMix);
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 12);
+    await finishSpots(page);
+    const packConfirm = page.locator(`${t("vt-pack-ok")}:not([disabled])`);
+    await packConfirm.waitFor();
+    const packDraw = page.locator(".vtc > .draw-feel-gauge");
+    assert(await packDraw.isVisible());
+    assert.equal(await packDraw.getAttribute("data-feel"), "軽い");
+    assert.equal(await page.locator(t("vt-pack-card-normal")).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".vtc-pack .vtc-card.recommended").count(), 0);
+    await packConfirm.tap();
+    await page.evaluate(() => window.firstPack);
 
     // 店の練習で候補が多いときも、横送りで最後の札まで触れる。
     await page.evaluate(async () => {
@@ -3398,8 +3542,18 @@ await suite("look_vertical", async (check) => {
     await holdShell(page, "vt-water-drain", 0, async () => {
       await page.waitForFunction(() => Number(document.querySelector('#screen [data-test="water-step"]').dataset.tilt) >= 62);
       longAngle = await angle();
+      const spill = await page.locator(".vtc-w-spill").evaluate(path => {
+        const matrix = path.transform.baseVal.consolidate()?.matrix;
+        const width = path.getBBox().width;
+        const gauge = path.closest(".vtc-water-pic").querySelector(".vtc-suction-bands");
+        return { mouth: matrix?.e, right: matrix?.a * width, upright: path.ownerSVGElement.viewBox.baseVal.width / 2,
+          gap: gauge.getBoundingClientRect().left - path.getBoundingClientRect().right };
+      });
+      assert(spill.mouth > spill.upright && spill.right > 0, `water falls to the right of the tilted mouth: ${JSON.stringify(spill)}`);
+      assert(spill.gap > 0, `the gauge leaves the spill visible: ${JSON.stringify(spill)}`);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-spills-right.png` });
     });
-    assert(longAngle < shortAngle - 3, `the bottle tilts farther toward the drain: ${shortAngle}° → ${longAngle}°`);
+    assert(shortAngle > 0 && longAngle > shortAngle + 3, `the bottle tilts farther right: ${shortAngle}° → ${longAngle}°`);
     await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
     const drained = await level();
     assert(short < poured && short - drained > (poured - short) * 2, `drain ramps up: ${poured} → ${short} → ${drained}`);

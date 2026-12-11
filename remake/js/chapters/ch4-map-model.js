@@ -11,7 +11,7 @@ const place = (id, label, x, y) => Object.freeze({ id, label, x, y });
 export const DUBAI_MAP_PLACES = Object.freeze({
   souq: place("souq", "スーク", 19, 53),
   festa: place("festa", "FESTA", 87, 38),
-  center_cafe: place("center_cafe", "中心地のカフェ", 88, 56),
+  center_cafe: place("center_cafe", "カフェ・ランタン", 88, 56),
   alley_cafe: place("alley_cafe", "路地裏のカフェ", 30, 78),
   inn: place("inn", "宿", 12, 33),
   mosque: place("mosque", "風の回廊モスク", 6, 41),

@@ -1027,15 +1027,16 @@ await suite("growth-levelup", async (runCheck) => {
       await tap(t("board-close"));
       await board.waitFor({ state: "detached" });
 
-      // 観音堂で内省 → 灯せる。目標まで灯す → 決定
+      // 観音堂で内省 → 灯せる。目標まで灯す（その場で確定。SBD168）→ 閉じる
       await page.evaluate(() => { window.lit = null; void import("./js/core/growth.js").then((g) => g.openGrowthBoard({ place: "kannon" })).then((r) => { window.lit = r; }); });
       await board.waitFor();
       assert.equal(await board.getAttribute("data-mode"), "light");
       assert.match(await page.locator(t("board-place")).innerText(), /観音堂で内省/);
       assert.match(await page.locator(t("board-preview")).innerText(), /早寝早起き/, "目標のマスが選ばれた状態で開く");
       await tap(t("board-towards"));
-      const pend = await page.locator('[data-status="pending"]').count();
-      assert.ok(pend >= 1 && pend <= 4, `火種4の分だけ道を仮置き（${pend}）`);
+      const pend = await page.evaluate(() => __remake.state.growth.nodes.length);
+      assert.ok(pend >= 1 && pend <= 4, `火種4の分だけ道を灯す（${pend}）`);
+      assert.equal(await page.locator('[data-status="pending"]').count(), 0, "仮置きは無い");
       await tap(t("board-tab-wisdom"));
       assert.equal(await page.locator(t("board-node-K01")).count(), 1, "札で理論盤へ");
       await assertFits(page, '[data-test="board-decide"], [data-test="board-close"], [data-test="board-tab-body"], [data-test="board-tab-wisdom"]');
@@ -1493,14 +1494,15 @@ await suite("growth-levelup", async (runCheck) => {
     // 最初のマスは才能の B2（眠り）。#4255 で2マス分を集約し、一つ灯すと近くの1マス（＋6%・SBD160）の2倍の＋12%。
     assert.match(total, /の合計：.*＋0%（端数は次の睡眠へ） → .*＋12%（端数は次の睡眠へ）/, `いま→灯すと（近くの眠り B2 は＋12%。#4255）: ${total}`);
     await page.locator(t("board-light")).click();
-    await page.locator(t(`board-node-${first}`)).click(); // 仮置きで隣へ選択が進むので戻す
-    assert.match(await page.locator(t("board-perk-total")).innerText(), /仮置き中/);
+    await page.locator(t(`board-node-${first}`)).click(); // 灯すと隣へ選択が進むので戻す
+    assert.equal(await page.locator(`${t(`board-node-${first}`)}[data-status="unlocked"]`).count(), 1, "灯すとその場で確定する");
+    assert.equal(await page.locator(t("board-perk-total")).count(), 0, "灯したマスに「灯すと」の合計は出さない");
     await page.locator(t("board-decide")).click();
     await page.waitForSelector(t("growth-board"), { state: "detached" });
     await page.locator(".gain-card").first().waitFor({ timeout: 10000 });
     const card = await page.locator(".gain-card").first().innerText();
     const unit = /＋([\d.]+)/.exec(perk)?.[1];
-    assert(unit && card.includes(`＋${unit}`), `決定のカードに増えた恩恵（${unit}）: ${card}`);
+    assert(unit && card.includes(`＋${unit}`), `閉じた時のカードに増えた恩恵（${unit}）: ${card}`);
     const hudAfter = await page.locator(t("hud-target")).innerText();
     assert.notEqual(hudAfter, hudBefore, "目標までの火種が減る");
   }, { viewport: { width: 1331, height: 760 } });

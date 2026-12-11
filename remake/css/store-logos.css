@@ -26,6 +26,7 @@
 /* 地図へ寄る移動（TMG46）: 白い札をやめ、光の中にロゴだけを出す。白い文字のロゴだけは暗いにじみを敷いて読めるようにする */
 .store-arrival.bare .store-arrival-card { background: none; border: 0; box-shadow: none; }
 .store-arrival.bare .store-arrival-card:has(.store-logo.on-dark) { background: radial-gradient(closest-side, #1f1a29f0 55%, #1f1a2900); }
+.store-arrival.bare .store-arrival-card:has(.store-logo.on-light) { background: #fffdf7; }
 
 /* Face positions follow the shield, independently of the caption width. */
 .spot-pin .pin-visual { position: relative; }

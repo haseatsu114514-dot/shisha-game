@@ -405,6 +405,15 @@
       "run": ["node remake/test/browser/vn_speaker_atomic_2190.mjs"]
     },
     {
+      "id": "portrait-outline",
+      "title": "会話の立ち絵は絵のまま（POL01）: 輪郭と足元の影（#5095 の drop-shadow）を付けず、聞き手だけ少し暗い（横画面の会話。縦画面は別の層 .vt-actor）",
+      "kind": "browser",
+      "weight": 0.5,
+      "timeout": 3,
+      "paths": ["remake/js/vn/engine.js", "remake/css/vn.css", "remake/test/browser/portrait_outline.mjs"],
+      "run": ["node remake/test/browser/portrait_outline.mjs"]
+    },
+    {
       "id": "vn-typed-html",
       "title": "Typewriter draws only added characters (same DOM as sliceHtml) and keeps the per-second rate (#3500)",
       "kind": "browser",

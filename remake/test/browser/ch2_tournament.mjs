@@ -627,7 +627,7 @@ await suite('ch2-tournament',async check=>{
     await page.locator(t('ready')).waitFor();
     const texts=await page.evaluate(()=>window.__texts.join('\n'));
     assert.match(texts,/名前を聞くのは初めて/);assert.match(texts,/「貴方ノ為ノ此ノ煙。」のクラウド/);
-    assert.match(texts,/神崎煙草店の神崎竜二でさ/);
+    assert.match(texts,/侠煙堂の神崎竜二でさ/);
     assert.match(texts,/今日は、いち職人として来た。文句なら、俺の煙に言いな/);
     assert.doesNotMatch(texts,/昔は組を張って|足は洗った/);
     const entryTrace=await page.evaluate(()=>window.__trace);
@@ -653,12 +653,14 @@ await suite('ch2-tournament',async check=>{
     const afterText=await page.evaluate(async()=>(await import('./js/vn/engine.js')).backlog().map(l=>l.text).join('\n'));
     // #929: あげはは消えない。悔しさと祝福を両立し、店での次の一台を約束する
     assert.doesNotMatch(afterText,/理由は、聞かないで|扉の向こうへ消えた/);assert.match(afterText,/おめでと、ハジメっち/);assert.match(afterText,/次は、うちの店ね/);
-    assert.match(afterText,/スジの通った一台/);assert.match(afterText,/味の輪郭は戻らない/);
+    assert.match(afterText,/スジの通った一台/);
+    // 味が遠いことの伏線（#5001 で2行を「煙は出ても、味も、苺の香りも少し遠い。」の1行に畳んだ）
+    assert.match(afterText,/味も、苺の香りも少し遠い/);
     // #1653: 優勝時だけ、結果カードの前に決着の間を置く
     assert.match(afterText,/県代表の座は──/);assert(afterText.indexOf('県代表の座は──')<afterText.indexOf('スジの通った一台'));
     // #929: 章の最後に、はじめのいない店であげはの心の声。読了を記録し、再読込で繰り返さない
     assert.match(afterText,/こんなの、ずるいよ/);assert(s.flags._ch2_read_ch2_tournament_ageha_heart);
-    assert(afterText.indexOf('こんなの、ずるいよ')>afterText.indexOf('味の輪郭は戻らない'));
+    assert(afterText.indexOf('こんなの、ずるいよ')>afterText.indexOf('味も、苺の香りも少し遠い'));
     assert.match(afterText,/おめでとうの文字が届いていた/);
     // #1653 ⑦: 祝福は実際のLIMEで届き、ありがとうは選んだ返信として履歴に残る。第1章の応援文は第2章で届かない
     const congrats=s.inbox.find(i=>i.id==='ch2_congrats_minto');
@@ -679,7 +681,7 @@ await suite('ch2-tournament',async check=>{
   await check('touch-known-loss-retry-and-preserved-consumption',async page=>{
     await seed(page,{known:true,auto:'bad'});await page.locator(t('start')).tap();await phone(page,true);await page.locator(t('ready')).waitFor();
     const text=await page.evaluate(()=>window.__texts.join('\n'));assert.match(text,/神崎さんだ/);assert.match(text,/また会ったな/);assert(!text.includes('名前を聞くのは初めて'));
-    assert.match(text,/神崎煙草店の神崎竜二でさ/);
+    assert.match(text,/侠煙堂の神崎竜二でさ/);
     assert.match(text,/今日は、いち職人として来た。文句なら、俺の煙に言いな/);
     assert.doesNotMatch(text,/昔は組を張って|足は洗った/);
     const before=await get(page);const loss=await playAttempt(page,true);assert(loss.flags._ch2_tournament.result.rank>1);

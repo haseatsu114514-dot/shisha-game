@@ -190,7 +190,7 @@ const adoptedStills = [
   ["cg_ch3_mashiro_star_cups", 3, "mashiro", "カップのいて座"],
   ["cg_ch2_rio_water", 2, "rio", "答えを待つグラス"],
   ["cg_ch5_samechan_credits", 5, "other", "最後の背びれ"],
-  ["cg_ch2_kanzaki_id_check", 2, "other", "神崎煙草店の年齢確認"],
+  ["cg_ch2_kanzaki_id_check", 2, "other", "侠煙堂の年齢確認"],
   ["cg_ch2_sofa_wet_cloth", 2, "other", "焦げ跡と濡れ布"],
   ["cg_ch2_ageha_lesson", 2, "ageha", "あげはの吸い方講座"],
   ["cg_ch2_naru_score_sheet", 2, "naru", "光る採点表"],
