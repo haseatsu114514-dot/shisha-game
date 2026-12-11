@@ -26,7 +26,7 @@ export function heatPracticeOf(picks = []) {
 
 function holesPractice(holes) {
   if (holes?.holeSizes?.shallow > 0) return "次の練習：浅い穴を減らすため、針を押してから少し待って離そう。";
-  if (holes && holes.sizeStab < Math.min(holes.evenness, holes.precision)) return "次の練習：穴の大きさをそろえるため、最初と同じ長さで針を離そう。";
+  if (holes && holes.sizeStab < Math.min(holes.evenness, holes.precision)) return "次の練習：穴の大きさを揃えるため、最初と同じ長さで針を離そう。";
   return "次の練習：穴あけは、針が目印に重なったところで押そう。";
 }
 

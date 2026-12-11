@@ -263,7 +263,10 @@ export function createCoverScene(frame, own) {
     // タイトルから本編を待つ間は、背景の右寄りにあるシーシャを縦の絵に収める。
     // 会話の絵が幕の下で先に見える時から、会話と同じ切り抜きで描く。
     const url = mirrorBackground(bg, titleLoading ? { focusX: 80 } : dialogueBackgroundOptions());
-    frame.setAmbient(url);
+    // 地図を開く前の待ちでは、前の背景（夜に替わる前の昼の地図・前の街の地図など）を出さず、暗い幕に一言だけ出す（VMC03）
+    const mapWait = !!state.preparation?.map;
+    bg.hidden = mapWait;
+    frame.setAmbient(mapWait ? "" : url);
     const label = state.preparation?.label;
     const read = label ? [{ text: label, size: 0 }] : cutin || title || titlePending || gap ? [] : readLines(roots.filter((node) => !node.matches(".cutin")));
     const pics = cutin || title || titlePending || gap ? [] : readArt(roots);

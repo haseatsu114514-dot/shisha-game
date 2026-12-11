@@ -41,11 +41,18 @@ export function namedGuestChapterAllows(owner, id) {
 }
 
 /**
+ * 雨の営業に、本編の人物が遊びに来やすくなる分（百分率。いつもの20に足す。2026-12-11 オーナー「雨でも来るのは常連」・RNY01）。
+ * 雨の営業になるのは、雨の日で、三回目（これまでの回数 nights が2）からの店番（tonari-floor-model.js の pickNight）。
+ */
+export const RAIN_VISITOR_BONUS = 15;
+
+/**
  * 店舗固有の出勤・滞在時期と本編での解禁は別々に調べる。
  * 同行者は現地にいる既存ルートのみ。好感度判定は二重にしないが、章・除外条件は共通。
+ * rainy＝その店に雨の営業があり、今日が雨か（来る条件は変えず、来やすさだけ上げる）。
  */
 export function drawNamedGuest(owner, seed, nights, visitors, bonus = 0, {
-  affinityLevel = () => 0, extraVisitorIds = [], companionVisitors, seenGuests,
+  affinityLevel = () => 0, extraVisitorIds = [], companionVisitors, seenGuests, rainy = false,
 } = {}) {
   if (nights < 1 || !owner) return null;
   const able = new Set();
@@ -62,7 +69,8 @@ export function drawNamedGuest(owner, seed, nights, visitors, bonus = 0, {
   }
   if (!able.size) return null;
   const roll = ((seed >>> 5) ^ Math.imul((owner.day || 0) + 1, 0x9e3779b1)) >>> 0;
-  return roll % 100 < 20 + bonus ? weightedGuest([...able], (roll >>> 8) / 16777216, id => namedGuestWeight(id, seenGuests)) : null;
+  const rain = rainy && nights >= 2 ? RAIN_VISITOR_BONUS : 0;
+  return roll % 100 < 20 + bonus + rain ? weightedGuest([...able], (roll >>> 8) / 16777216, id => namedGuestWeight(id, seenGuests)) : null;
 }
 
 /**
