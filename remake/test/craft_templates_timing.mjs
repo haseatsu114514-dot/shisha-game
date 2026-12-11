@@ -73,7 +73,9 @@ try {
     assert.equal(await page.locator('[data-test="hole-template-counts"]').textContent(), "外周12・中周12");
     await capture(page, `templates-mixed-${name}`);
     await page.locator(".ht-help summary").click();
-    assert.match(await page.locator(".ht-help").textContent(), /ファンネルは熱が安定し、ストレートは熱が偏りやすい/);
+    const help = await page.locator(".ht-help").textContent();
+    assert.match(help, /穴が少ないほど熱がこもる。穴の数と配置で熱の回り方が変わる/);
+    assert.doesNotMatch(help, /ファンネル|ストレート/);
     await insidePanel(page, [".ht-preview", ".ht-side"]);
     await page.locator(".ht-help summary").click();
     await page.evaluate(() => { __remake.craftTest.auto = "good"; });
