@@ -30,7 +30,7 @@ export const ENTRANCE_CARDS = Object.freeze({
   ],
   4: [
     { id: "naru", ring: "孤高の探求者", note: "なるとまた同じ舞台だ。あの甘さ、今日はどう来るかな" },
-    { id: "master_hookah", ring: "龍龍水煙所の宗師", note: "王さん、客席を見てる。もう吸う人の息を見てるのか" },
+    { id: "master_hookah", ring: "龍龍水煙館の宗師", note: "王さん、客席を見てる。もう吸う人の息を見てるのか" },
     { id: "sheikh", ring: "世界王者", note: "あれだけ歓声が上がっても、王者は自分の間で歩くんだな" },
     { id: "hajime", ring: "日本を背負う職人", note: "ここまで来た。俺の一台、吸ってもらおう" },
   ],
