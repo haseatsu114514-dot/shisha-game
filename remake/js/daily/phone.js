@@ -616,8 +616,8 @@ function limeFace(account) {
   const known = id && id !== "???" && (state.met[id] || id === "sumi");
   // お仕事用は営業姿、私用は私服の顔（名前 limeName と揃える）
   const url = known ? faceIconUrl(account !== id ? PRIVATE_ACCOUNTS[id].face : id) : null;
-  // 採用済みカスタムアイコンはお仕事用アカウントだけに使う（私用は正体保護のため従来どおり）
-  const custom = known && account === id ? customLimeIconUrl(id) : null;
+  // 仕事用・私用で別のアイコンを使い、面識のないアカウントは頭文字を出す。
+  const custom = known ? customLimeIconUrl(account) : null;
   return { known, url, custom };
 }
 
