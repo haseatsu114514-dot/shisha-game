@@ -1310,7 +1310,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
     const dragon = page.locator('.vt-pin[data-spot="ch4_dubai_longlong"] .vt-pin-sign.logo img');
     await dragon.evaluate(image => image.decode());
-    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong-map-seal\.webp$/);
+    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong\.webp$/);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
@@ -1756,6 +1756,40 @@ await suite("look_vertical", async (check) => {
     assert(portrait.y < name.y && portrait.width > SHORT.viewport.width * .9, "national entrant uses the full-width portrait composition");
     await page.evaluate(() => window.sequence);
   }, { ...SHORT, pageEntry: entry });
+
+  await check("lime-bubbles-wrap-at-phrases", async (page) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      const { openLime } = await import("./js/daily/phone.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 1, day: 10, slot: 0, phase: "daily" });
+      s.met.sumi = true;
+      s.contacts.push("sumi");
+      const msg = structuredClone(DB.lime.find(m => m.id === "L22"));
+      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+        read: false, done: false, replyState: "waiting", log: [] }];
+      showScreen("map");
+      void openLime({ sender: "sumi" });
+    });
+    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
+    await bubble.waitFor();
+    const result = await bubble.evaluate(async node => {
+      await document.fonts.ready;
+      const chunk = [...node.childNodes].find(part => part.nodeType === Node.TEXT_NODE && part.data === "やつが");
+      const range = document.createRange();
+      if (chunk) range.selectNodeContents(chunk);
+      return {
+        lines: range.getClientRects().length,
+        softBreaks: node.querySelectorAll("wbr").length,
+        overflows: node.scrollWidth > node.clientWidth + 1,
+      };
+    });
+    assert(result.softBreaks > 0, "the portrait sheet preserves phrase break opportunities");
+    assert.equal(result.lines, 1, "やつが stays on one line");
+    assert.equal(result.overflows, false);
+  }, { ...TALL, pageEntry: entry });
 
   await check("tonari-menu-lime-and-menu-sheets", async (page) => {
     await setupDaily(page, { talk: true });
@@ -2375,6 +2409,45 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-timer-start")).tap();
     await page.waitForFunction(() => window.timerDone === true || window.vtCraftError);
     assert.deepEqual(await page.evaluate(() => window.vtCraftError || { seconds: window.vtCraft.steamSeconds, min: window.vtCraft.steamMin }), { seconds: 190, min: 190 / 60 });
+  }, { ...TALL, pageEntry: entry });
+
+  await check("craft-rainy-day-shows-the-humidity-chip", async (page) => {
+    // RNY02（2026-12-11）: 雨の日の一台は、工程の並びの下に「雨 湿気で熱が入りにくい」の札を出し、蒸らし時間のスミさんは長めに蒸らせと言う。
+    // 晴れの日は札を出さず、いつもの一言のまま。札は工程の並び・ランクと重ならない
+    const open = async (rainy) => {
+      await page.reload();
+      await waitScene(page, "title");
+      await page.evaluate(async (rainy) => {
+        localStorage.setItem("suien_step_intro", "off");
+        const core = await import("./js/core/state.js");
+        Object.assign(core.newGame(), { phase: "daily", chapter: 1, day: 5, slot: 0 });
+        (await import("./js/core/ui.js")).clearScreen();
+        const { newSession, openBench } = await import("./js/craft/session.js");
+        const cs = newSession("practice");
+        cs.environment = { ...cs.environment, rainy };
+        openBench(cs, {});
+        (await import("./js/craft/timer.js")).runSteamTimer(cs).catch((error) => { window.vtCraftError = String(error.stack || error); });
+      }, rainy);
+      await page.locator(`${t("vt-craft")}[data-step="timer"]`).waitFor();
+      await page.waitForFunction((say) => document.querySelector(".vtc-telop")?.textContent.includes(say) || window.vtCraftError,
+        rainy ? "いつもより長めに蒸らせ" : "迷ったら5分");
+      return page.evaluate(() => {
+        const box = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
+        const chip = document.querySelector('[data-test="vt-craft-weather"]');
+        return { error: window.vtCraftError || null, shown: !chip.hidden, text: chip.textContent, label: chip.getAttribute("aria-label"),
+          chip: box(chip), steps: box(document.querySelector(".vtc-steps")), rank: box(document.querySelector(".vtc-rank")) };
+      });
+    };
+    const dry = await open(false);
+    assert.equal(dry.error, null);
+    assert.equal(dry.shown, false, "a dry day has no rain chip");
+    const wet = await open(true);
+    assert.equal(wet.error, null);
+    assert.equal(wet.shown, true, "a rainy day shows the rain chip");
+    assert.equal(wet.text, "雨湿気で熱が入りにくい");
+    assert.equal(wet.label, "雨の日。湿気で熱が入りにくい");
+    assert(wet.chip.top >= wet.steps.bottom - 0.5, `the chip sits below the step row: ${JSON.stringify(wet)}`);
+    assert(wet.chip.right <= wet.rank.left || wet.chip.top >= wet.rank.bottom, `the chip clears the rank: ${JSON.stringify(wet)}`);
   }, { ...TALL, pageEntry: entry });
 
   /** 作業台を開いて、本編の工程の関数を走らせる（自動の craftTest は使わない）。終わると window.vtStepDone、失敗は window.vtCraftError。 */
