@@ -528,7 +528,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……そうか"
+          "text": "俺も、すごいと思った人の真似から始めた。……たぶん、今も"
         },
         {
           "speaker": "",
@@ -1248,22 +1248,22 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……やっぱり、言います。笑わないで、くださいね"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "私、煙に色が見えるんです。子どもの頃から"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……変わってるって、思いますよね"
+          "text": "……煙に色が見えるって言ったら、笑いますか"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "思わないよ。……ねえ、今日の俺の煙は、何色だった？"
+          "text": "笑わないよ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……よかった。私、子どもの頃から見えるんです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……ねえ、今日の俺の煙は、何色だった？"
         },
         {
           "type": "show_cg",
@@ -2871,6 +2871,11 @@
           "speaker": "tsumugi",
           "face": "normal",
           "text": "……はい。ラベンダーの紫に、桃のピンク。混ざって、きれい"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……今、好きな色です"
         },
         {
           "speaker": "hajime",

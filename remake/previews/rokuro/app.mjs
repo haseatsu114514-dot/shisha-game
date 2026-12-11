@@ -79,7 +79,12 @@ function renderTiers() {
     name.textContent = TIER_LABEL[t] + (clearedTier(t) ? ' ✓' : '');
     note.textContent = tierIsOpen(t) ? TIER_HINT[t] : tierLockNote(t);
     b.append(name, note);
-    b.addEventListener('click', () => { tier = t; renderTiers(); });
+    b.addEventListener('click', () => {
+      tier = t;
+      renderTiers();
+      // はじめの札で選び直したら、メグルの案内で照らす合図・目安もその段のものにする
+      if (phase === 'intro') { s = createThrow(tier); scheduleFrame(); }
+    });
     return b;
   }));
   const gift = embedded ? (clearedTier('hard') ? '上級はクリア済み' : '上級を初めてクリアすると白火1つ') : '';
@@ -121,6 +126,7 @@ const LINES = {
   B: 'ちゃんと器になった。／指の跡が残ってて、いい',
   C: '癖があるねえ。／僕なら、棚の真ん中に置く',
   finish: 'ここからは窯番の出番。／土より気難しいんだよ、窯は',
+  dry: 'ろくろはおしまい。／ここからは僕の仕事、見てて',
 };
 const THROW_DEMO = 'https://www.youtube.com/watch?v=rLcj-9tmnww';
 const HOLE_DEMO = 'https://www.lakesidepottery.com/HTML%20Text/Tips/making-large-hookah-bowl-tutorial.htm#:~:text=When%20clay%20is%20leather-hard';
@@ -130,6 +136,8 @@ const GUIDE = {
     diagram: '横と上から土を支えて回転の中心にそろえる図',
     input: '押す・離すで力を金の帯に',
     easyInput: 'ぶれが消えるまで長押し',
+    check: '土のぶれが止まると次へ',
+    easyCheck: 'ゲージが満ちて、ぶれが消えると次へ',
     demo: 317,
   },
   open: {
@@ -137,6 +145,8 @@ const GUIDE = {
     diagram: '親指を中心に沈め、底の厚みを残して横へ広げる図',
     input: '長押し → 金の帯で離す',
     easyInput: '長押し →「離す」の合図',
+    check: '深さが金の帯の中で離すと、底が残る',
+    easyCheck: '深さが金の帯に入ると「離す」が出る',
     demo: 477,
   },
   pull: {
@@ -144,6 +154,8 @@ const GUIDE = {
     diagram: '内と外から壁を挟み、両方の指を一緒に上げる断面図',
     input: '金の輪を下から上へ ×3',
     easyInput: '下から上へなぞる ×2',
+    check: '白い線（指）を金の輪に重ねるほど高い点',
+    easyCheck: '矢印の先まで指を離さなければ成功',
     demo: 523,
   },
   shape: {
@@ -151,6 +163,8 @@ const GUIDE = {
     diagram: '内側から壁を支え、外側にコテを当てて口の広さを変える図',
     input: '押して左右へ → 離して決定',
     easyInput: '好きな形をタップ',
+    check: '金色になった形で指を離すと決まる',
+    easyCheck: '形で詰める量とくせが決まる。評価では変わらない',
     demo: 708,
   },
   cut: {
@@ -158,6 +172,8 @@ const GUIDE = {
     diagram: '張った糸を器の底に沿わせ、水平に引く図',
     input: 'ペダルを戻す → タップ',
     easyInput: 'タップで切る',
+    check: '回転が止まってから切ると、底がねじれない',
+    easyCheck: '回転が止まってから、糸が底を通る',
     demo: 1154,
   },
 };
@@ -177,6 +193,10 @@ const PRACTICE_TIPS = {
   shape: '狙う形の印に合わせて指を離す',
   cut: '回転が止まってから糸を引く',
 };
+/** 形を選ぶ理由。性能は形だけで決まる（評価と段は器の記録）。本編の機材の札（looks/vertical/craft/equipment.js）と同じ中身を短く */
+const SHAPE_EFFECT = { tsutsu: '量が多い。熱がこもり冷めにくい', wan: '示温釉の色で温度がいちばん読める', hira: '適温の幅が広め。すぐ冷める' };
+/** 適温の幅の比べる基準（はじめのシリコンボウル。temperature-model.js の EQUIP_WIDTH_FACTORS.bowl.silicone_bowl） */
+const BASE_WIDTH = 1;
 const PAD_WORDS = { open: '沈める', pull: '下から上へ', shape: '', cut: 'タップで切る' };
 // 帯の端に届く少し前に合図し、指を動かす余裕を作る。帯は段で違う（s.cfg.center）
 const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c.sweet) / 2, release: (c.sweet + c.band[1]) / 2 }; };
@@ -245,10 +265,13 @@ function coachHtml() {
   if (s.done) return '成形完了';
   if (s.needRelease && input.press) return 'いったん指を離そう';
   if (s.tier === 'easy') {
-    const purpose = GUIDE[s.step].purpose;
-    if (s.step === 'open' && s.depth >= s.cfg.open.ideal) return '指を離す';
-    if (s.step === 'shape') return '形を選ぶ';
-    return s.step === 'pull' ? `${purpose}（${s.pulls.length + 1}/${s.cfg.pull.count}）` : purpose;
+    switch (s.step) {
+      case 'center': return 'パッドを<em>長押し</em>して土をおさえる';
+      case 'open': return s.depth >= s.cfg.open.ideal ? '<em>指を離す</em>' : 'パッドを<em>長押し</em>して親指を沈める';
+      case 'pull': return `丸から矢印の先まで<em>なぞる</em>（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
+      case 'shape': return '形を<em>選ぶ</em>';
+      case 'cut': return 'パッドを<em>タップ</em>して糸を引く';
+    }
   }
   if (offTime > 0.8) {
     if (s.step === 'cut') return '<em>ペダルを戻す</em>';
@@ -334,6 +357,7 @@ function handle(events) {
       case 'done':
         lastResult = throwResult(s);
         tierNews = clearNews(lastResult);
+        later('dry', () => s.done && phase === 'play', 900);
         break;
     }
   }
@@ -366,8 +390,11 @@ function updateUI() {
   setOnce('coach', coachHtml(), v => { $('coach').innerHTML = v; $('coach').classList.toggle('warn', /いったん|ペダル|回転を/.test(v)); });
   const currentShape = s.step === 'shape' ? nearestShape(s.shapeX) : null;
   const shape = currentShape ? SHAPES[currentShape] : null;
-  const purpose = s.done || easy ? '' : shape ? `詰める量 ${shape.capacity}g　${shape.quirk}` : GUIDE[s.step].purpose;
-  setOnce('coachWhy', purpose, v => { $('coach-why').textContent = v; });
+  const check = s.done ? '5工程おわり。次は工房の仕上げ（見るだけ）'
+    : shape && !easy ? `${shape.label} ${shape.capacity}g：${SHAPE_EFFECT[currentShape]}`
+      : easy ? GUIDE[s.step].easyCheck : GUIDE[s.step].check;
+  const chip = s.done ? '次' : shape && !easy ? '形' : '目安';
+  setOnce('coachWhy', `${chip}|${check}`, () => { $('coach-why').textContent = check; $('coach-why').dataset.chip = chip; });
   const [lo, hi] = SPEED_BANDS[s.step];
   const pedal = $('pedal');
   const pad = $('pad');
@@ -386,12 +413,12 @@ function updateUI() {
     if (show && focusPad) $('easy-shapes').querySelector('button').focus({ preventScroll: true });
   });
   pad.classList.toggle('down', input.press && phase === 'play');
-  setOnce('release', !!(s.needRelease && input.press), v => pad.classList.toggle('release', v));
+  setOnce('release', !!(s.needRelease && input.press), v => $('cue').classList.toggle('release', v));
   let word = s.needRelease && input.press ? 'いったん離す' : PAD_WORDS[s.step] ?? '';
   const openReady = easy && s.step === 'open' && !s.needRelease && s.depth >= s.cfg.open.ideal;
   setOnce('openReady', openReady, ready => board.toggleAttribute('data-open-ready', ready));
   const cue = centerCue(), centerRelease = !easy && s.step === 'center' && input.press && s.pressure >= cue.release;
-  setOnce('centerRelease', centerRelease, v => pad.classList.toggle('center-release', v));
+  setOnce('centerRelease', centerRelease || openReady, v => $('cue').classList.toggle('center-release', v));
   if (s.step === 'center') {
     if (input.press) word = centerRelease ? '離す' : '押したまま';
     else word = s.pressure > cue.press ? '待つ' : '押す';
@@ -399,17 +426,23 @@ function updateUI() {
   if (shape) word = `◀ ${shape.label} ▶`;
   if (s.step === 'cut' && s.speed > SPEED_BANDS.cut[1] + 0.02) word = '止めてから';
   if (easy && !(s.needRelease && input.press)) {
-    if (s.step === 'center') word = input.press ? 'そのまま' : 'ここを長押し';
-    if (s.step === 'open') word = openReady ? '離す' : input.press ? 'そのまま' : 'ここを長押し';
+    if (s.step === 'center') word = input.press ? 'そのまま' : '長押し';
+    if (s.step === 'open') word = openReady ? '離す' : input.press ? 'そのまま' : '長押し';
     if (s.step === 'pull') word = '下から上へ';
     if (s.step === 'cut') word = s.cutQueued ? '回転が止まるまで' : 'タップで切る';
   }
-  if (s.done) word = '';
+  if (s.done) word = '操作はここまで';
   setOnce('word', word, v => { $('pad-word').textContent = v; });
-  if (s.step === 'center') {
-    setStyle($('gauge'), '--p', (easy ? 1 - s.wobble : s.pressure).toFixed(3));
-    setOnce('over', s.pressure > 0.86, v => $('gauge').classList.toggle('over', v));
-    setOnce('settling', easy && s.centerHalf, v => $('gauge').classList.toggle('settling', v));
+  if (s.step === 'center' || s.step === 'open') {
+    const gauge = $('gauge'), open = s.step === 'open', c = open ? s.cfg.open : s.cfg.center;
+    setOnce('gaugeBand', `${s.step},${s.tier}`, () => {
+      gauge.style.setProperty('--lo', String(open ? c.target[0] : c.band[0]));
+      gauge.style.setProperty('--hi', String(open ? c.target[1] : c.band[1]));
+      gauge.style.setProperty('--burst', String(open ? c.pierce : c.burst));
+    });
+    setStyle(gauge, '--p', (open ? s.depth : easy ? 1 - s.wobble : s.pressure).toFixed(3));
+    setOnce('over', open ? s.depth > c.target[1] : s.pressure > 0.86, v => gauge.classList.toggle('over', v));
+    setOnce('settling', (easy && !open && s.centerHalf) || (open && s.depth >= c.target[0] && s.depth <= c.target[1]), v => gauge.classList.toggle('settling', v));
   }
   if (s.step === 'pull') {
     const guide = $('pull-guide');
@@ -447,6 +480,22 @@ function heatFrame(now) {
   else { updateHeatArt(); scheduleFrame(); }
 }
 
+/** 工程ごとの点を、評価の重みと一緒に並べる（いちばん総合点を落とした工程に印） */
+function showSteps(result, weakest, perfect) {
+  $('res-score-head').textContent = `評価${result.grade}（${result.score}点）＝5工程の点の重み付き合計`;
+  $('res-steps').replaceChildren(...STEPS.map(name => {
+    const li = document.createElement('li'), label = document.createElement('small'), score = document.createElement('b'), weight = document.createElement('span');
+    li.dataset.step = name;
+    if (!perfect && name === weakest) li.dataset.weakest = 'true';
+    label.textContent = STEP_LABELS[name];
+    score.textContent = `${mark(result.steps[name])}${result.steps[name]}`;
+    weight.textContent = `${Math.round(WEIGHTS[name] * 100)}%`;
+    li.append(label, score, weight);
+    li.setAttribute('aria-label', `${STEP_LABELS[name]} ${result.steps[name]}点（評価の${Math.round(WEIGHTS[name] * 100)}%）`);
+    return li;
+  }));
+}
+
 function showPractice(result) {
   // いちばん総合点を落とした工程を一つだけ見せる。
   const loss = name => (100 - result.steps[name]) * WEIGHTS[name];
@@ -455,14 +504,16 @@ function showPractice(result) {
   let tip = PRACTICE_TIPS[weakest];
   if (weakest === 'center' && result.collapses) tip = '力が金の帯を越える前に指を離す';
   if (weakest === 'pull' && weakestPull) tip = PULL_TIPS[weakestPull.issue];
-  $('res-practice-step').textContent = perfect ? '全工程が整った' : `次は${STEP_LABELS[weakest]}`;
+  $('res-practice-step').textContent = perfect ? '全工程が100点' : `次は${STEP_LABELS[weakest]}`;
   $('res-practice-score').textContent = perfect ? '' : `${result.steps[weakest]}点`;
   $('res-practice-tip').textContent = perfect ? '' : tip;
+  showSteps(result, weakest, perfect);
 }
 
 function showResult() {
   if (!lastResult || phase !== 'finishing') return;
   $('finishing').hidden = true;
+  finishStage('result');
   for (const region of guideBackground) region.inert = false;
   phase = 'result';
   board.dataset.phase = phase;
@@ -477,7 +528,9 @@ function showResult() {
   $('res-name').textContent = h.name;
   $('res-capacity').textContent = `${h.capacity}g`;
   $('res-width').textContent = `×${h.widthFactor.toFixed(2)}`;
+  $('res-width-base').textContent = `標準 ×${BASE_WIDTH.toFixed(2)}`;
   $('res-quirk').textContent = h.quirk;
+  $('res-why').textContent = `${SHAPE_EFFECT[r.shape]}。性能は形で決まり、評価では変わらない`;
   $('res-tier-name').textContent = TIER_LABEL[r.tier];
   $('res-tier-text').textContent = tierNews;
   $('res-tier').dataset.cleared = String(r.cleared);
@@ -487,7 +540,6 @@ function showResult() {
   $('keep').disabled = false;
   sfx.play('result', r.grade);
   say(r.grade, { force: true });
-  setTimeout(() => { if (phase === 'result') say('finish', { force: true }); }, 2600);
   if ($('howto').hidden) $('keep').focus({ preventScroll: true });
   scheduleFrame();
 }
@@ -608,6 +660,7 @@ for (const button of document.querySelectorAll('[data-easy-shape]')) {
   const shape = SHAPES[button.dataset.easyShape];
   button.querySelector('small').textContent = `${shape.capacity}g`;
   button.querySelector('span').textContent = shape.quirk;
+  button.querySelector('em').textContent = SHAPE_EFFECT[button.dataset.easyShape];
   button.addEventListener('click', () => {
     if (phase === 'play' && s.tier === 'easy' && s.step === 'shape') input.shapeChoice = button.dataset.easyShape;
   });
@@ -728,16 +781,41 @@ const FINISH_DURATION = 8300;
 const FINISH_HOLD = 950;
 const KILN_DURATION = 2550;
 
+const FINISH_STAGES = ['throw', 'holes', 'kiln', 'result'];
+function finishStage(stage) {
+  const now = FINISH_STAGES.indexOf(stage);
+  for (const li of $('finish-flow').children) {
+    const i = FINISH_STAGES.indexOf(li.dataset.stage);
+    li.classList.toggle('done', i < now);
+    li.classList.toggle('now', i === now);
+    if (i === now) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+  }
+}
+const FINISH_TEXT = {
+  dry: ['半乾きの器', '乾かしてから、底に煙の通り道を抜く'],
+  punch: ['通気穴を抜く', '筒の抜き型を刺して、底の土を抜く'],
+  punched: ['通気穴が5つ開いた', '次は窯で焼く'],
+  kiln: ['窯で焼く', '示温釉が焼けて、熱で色が変わる器になる'],
+};
+function finishText(key) {
+  const [caption, note] = FINISH_TEXT[key];
+  $('finish-caption').textContent = caption;
+  $('finish-note').textContent = note;
+}
+
 function startFinishing() {
   phase = 'finishing';
   board.dataset.phase = phase;
+  finishStage('holes');
   finishElapsed = finishCue = last = 0;
   for (const region of guideBackground) region.inert = true;
   $('res-cool').src = art(lastResult.hagal.art.cool);
   $('res-hot').src = art(lastResult.hagal.art.hot);
   firedViewer.show(lastResult.shape);
   $('finishing').dataset.finishingStage = 'holes';
-  $('finish-caption').textContent = '半乾きの土';
+  finishText('dry');
+  delete lastUI.finishCaption;
   $('finish-scene').setAttribute('aria-label', '半乾きの器の底に、筒状の道具を通して通気穴を開ける');
   $('finish-count').hidden = false;
   $('finish-count').textContent = '0 / 5';
@@ -757,7 +835,9 @@ function finishFrame(now) {
   if (kilnElapsed >= 0) {
     if ($('finishing').dataset.finishingStage !== 'kiln') {
       $('finishing').dataset.finishingStage = 'kiln';
-      $('finish-caption').textContent = '窯焼きの見本';
+      finishStage('kiln');
+      finishText('kiln');
+      say('finish', { force: true });
       $('finish-count').hidden = true;
       $('finish-scene').setAttribute('aria-label', '窯に入れた器を焼く様子');
       delete lastUI.kilnPicture;
@@ -779,10 +859,10 @@ function finishFrame(now) {
     counter.textContent = `${count} / 5`;
     counter.setAttribute('aria-valuenow', String(count));
   });
-  const caption = progress < PUNCH_START ? '半乾きの土' : progress < PUNCH_COMPLETE ? '通気穴を開ける' : '穴あけ完了';
+  const caption = progress < PUNCH_START ? 'dry' : progress < PUNCH_COMPLETE ? 'punch' : 'punched';
   let picture = progress;
   if (reduced) picture = progress >= PUNCH_COMPLETE ? 1 : FINISH_STILLS.findLast(time => time <= progress);
-  setOnce('finishCaption', caption, value => { $('finish-caption').textContent = value; });
+  setOnce('finishCaption', caption, finishText);
   setOnce('finishPicture', picture, value => drawFinishing($('finish-scene'), value, lastResult.shape, { reduced, night }));
   scheduleFrame();
 }
@@ -824,7 +904,7 @@ function frame(now) {
   sfx.update(playing && !s.done ? s.speed : 0, touch, s.step);
   if (playing && s.done) {
     fx.afterCut = (fx.afterCut ?? 0) + real;
-    if (fx.afterCut >= (reduced ? 0.25 : 1.2)) return startFinishing();
+    if (fx.afterCut >= (reduced ? 0.6 : 2)) return startFinishing();
   }
   if (playing) scheduleFrame();
 }
