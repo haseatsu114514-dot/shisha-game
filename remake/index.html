@@ -171,7 +171,12 @@
 #boot.is-failed :is(.loading-card, .loading-status, .loading-proceed) { display: none; }
 #boot.is-failed .loading-gauge { margin-top: 16px; }
 #boot .boot-msg { margin: 8px 0 0; }
-#boot .boot-retry { margin: 8px 0; }
+#boot .boot-retry {
+  margin: 8px 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
 #module-recovery {
   box-sizing: border-box;
   width: min(24rem, calc(100% - 2rem));

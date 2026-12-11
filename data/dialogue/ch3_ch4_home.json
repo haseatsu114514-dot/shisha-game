@@ -766,7 +766,7 @@
     },
     {
       "dialogue_id": "ch3_prep_kumicho",
-      "comment": "#3097 PR-I（計画 3-3）。東京へ発つ前の準備3日、神崎煙草店の来店で一度だけ（daily/spots.js の CHAPTER_TALKS・chapters/ch2-preparation.js の visitPreparationSpot）。盃の喩えを「映画の話だ」でごまかす癖と、「火の前じゃ、礼儀が先ですわ」。県大会の日に持ち点の表を見ていた話は第5章（ch2_kumicho_after_ch2）まで言わない。素性・味の話には触れない。",
+      "comment": "#3097 PR-I（計画 3-3）。東京へ発つ前の準備3日、侠煙堂の来店で一度だけ（daily/spots.js の CHAPTER_TALKS・chapters/ch2-preparation.js の visitPreparationSpot）。盃の喩えを「映画の話だ」でごまかす癖と、「火の前じゃ、礼儀が先ですわ」。県大会の日に持ち点の表を見ていた話は第5章（ch2_kumicho_after_ch2）まで言わない。素性・味の話には触れない。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_ch2_kumicho_entry.webp"
       },
@@ -804,7 +804,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "神崎煙草店の暖簾をくぐると、神崎さんが炭の箱を棚へ戻していた。"
+          "text": "侠煙堂の暖簾をくぐると、神崎さんが炭の箱を棚へ戻していた。"
         },
         {
           "type": "condition",

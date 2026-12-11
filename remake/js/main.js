@@ -131,10 +131,10 @@ export async function boot() {
       // ゲージはデータ読込の実績（済んだ割合）にだけ追従させる。表示の進捗で起動を止めない。
       try { report(Math.round(p * 100), 100); } catch { /* 表示だけの進捗で起動を止めない */ }
     }, (manifest) => {
-      // 台本と並行して読む分、従来の15秒より長く待てる。途中で代替の絵へ切り替えない。
-      titleArtPromise = prepareTitleArt(pickTitleArt(manifest), 30000);
+      // 台本と並行して選んだ絵だけを読み始める。絵の通信が遅くてもタイトルを先に操作できる。
+      titleArtPromise = prepareTitleArt(pickTitleArt(manifest));
     }), fonts, lookReady]);
-    // 抽選した1枚だけをデコードしてから幕を開ける。全候補を起動時にダウンロードしない。
+    // 抽選した1枚の先読みを短時間だけ待つ。全候補を起動時にダウンロードしない。
     [titleArt] = await Promise.all([titleArtPromise ?? prepareTitleArt(), Promise.all([
       imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 3000),
       ...FRAME_ART.map((u) => imageReady(u, 3000, { keep: true })),

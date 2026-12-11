@@ -1605,7 +1605,17 @@
         {
           "speaker": "noor",
           "face": "surprise",
-          "text": "それ、私の台詞！ ……もう、悔しい！"
+          "text": "それ、私の台詞！ 負けた！ ……もう一回！"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "私が勝つまで、今日は帰さないからね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "もう日が落ちますよ。帰りも運転するんですよね？"
         },
         {
           "speaker": "noor",

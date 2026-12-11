@@ -1,5 +1,5 @@
 // 第5章の最初の来店で一度だけ読む会話（N3・chapters/ch5-first-talks.js）を、実際の地図の来店で確かめる。
-// 柚ヶ谷: 神崎煙草店の最初の来店は第2章の後日談（世界大会の後の版）→ 貴方ノ為ノ此ノ煙。 の最初の来店はクラウドの会話 → 次の日の神崎の店は
+// 柚ヶ谷: 侠煙堂の最初の来店は第2章の後日談（世界大会の後の版）→ 貴方ノ為ノ此ノ煙。 の最初の来店はクラウドの会話 → 次の日の神崎の店は
 // 第5章の小会話（昼のあいさつ＋巡回）。地元: EDEN の最初の来店は任意場面「二つのダブルアップル」、次の日のEDENがアダムの会話。
 // 代金・好感度（第5章の通い +5）・回数は元の店の来店と同じ。
 import assert from "node:assert/strict";
@@ -123,7 +123,7 @@ await suite("ch5-home-talks", async check => {
     await seed(page, { met: { kumicho: true, kuraudo: true }, affinity: { kumicho: 30, kuraudo: 30 } });
     await mapReady(page, { day: 51, slot: 0 });
     await travelToCity(page, "widehanga");
-    // 1. 昼の神崎煙草店: 第2章の後日談（世界大会の後の版）を一度だけ。代金・好感度は第5章の通いと同じ。
+    // 1. 昼の侠煙堂: 第2章の後日談（世界大会の後の版）を一度だけ。代金・好感度は第5章の通いと同じ。
     let before = await get(page);
     await visit(page, "ch2_kumicho");
     await mapReady(page, { day: 51, slot: 1, region: "widehanga" });
@@ -131,7 +131,7 @@ await suite("ch5-home-talks", async check => {
     let text = await logText(page);
     assert.match(text, /炭より先に持ち点の表を見てなすった/, "Kanzaki says he saw through the Chapter 2 win");
     assert.match(text, /世界から、よく戻りなすった/);
-    assert.doesNotMatch(text, /昼の神崎煙草店/, "the one-time talk has its own arrival, no day greeting");
+    assert.doesNotMatch(text, /昼の侠煙堂/, "the one-time talk has its own arrival, no day greeting");
     assert.equal(state.flags.ch2_kumicho_after_ch2_done, true);
     assert.equal(state.money, before.money - 3000, "the usual 3,000 yen");
     assert.equal(state.affinity.kumicho, before.affinity.kumicho + 5, "the Chapter 5 regular visit +5");
@@ -149,14 +149,14 @@ await suite("ch5-home-talks", async check => {
     assert.equal(state.affinity.kuraudo, before.affinity.kuraudo + 5);
     assert.equal(state.flags._ch2_talks?.kuraudo, (before.flags._ch2_talks?.kuraudo || 0) + 1);
     assert.equal(state.flags._ch2_region, "home", "the night ends at home");
-    // 3. 次の日の神崎煙草店は、昼のあいさつと第5章の小会話。後日談は読み直さない。
+    // 3. 次の日の侠煙堂は、昼のあいさつと第5章の小会話。後日談は読み直さない。
     await travelToCity(page, "widehanga");
     before = await get(page);
     await visit(page, "ch2_kumicho");
     await mapReady(page, { day: 52, slot: 1, region: "widehanga" });
     state = await get(page);
     text = await logText(page);
-    assert.match(text, /昼の神崎煙草店/, "back to the usual day greeting");
+    assert.match(text, /昼の侠煙堂/, "back to the usual day greeting");
     assert.match(text, /そこのと座り比べてくんな/, "the first of the new recurring talks");
     assert.doesNotMatch(text, /持ち点の表|世界から、よく戻りなすった/, "the aftermath is read once");
     assert.equal(state.money, before.money - 3000);

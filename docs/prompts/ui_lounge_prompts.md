@@ -1,6 +1,6 @@
 # ラウンジUI生成プロンプト（2026-10-03）
 
-画像生成ツールで作った7枚の原本は `assets/ui/lounge/` に保存。文字・数値・塗りの割合は実行時に重ねる。透過背景を指定し、原本の色は画像編集で加工しない。採用した6枚の切り出し・縮小・WebP化は `python3 remake/tools/build_ui_skin.py`。能力アイコン案は比較用として原本とプロンプトを保存。2026-10-04のオーナー指定「漢字と■でやってた1個目のUIが好き」に合わせ、ゲーム内は角ゴシックの漢字＋四角い生成枠を採用する。
+画像生成ツールで作った原本は `assets/ui/lounge/` に保存。文字・数値・塗りの割合は実行時に重ねる。透過背景を指定し、原本の色は画像編集で加工しない。採用素材の切り出し・縮小・WebP化は `python3 remake/tools/build_ui_skin.py`。能力アイコン案は比較用として原本とプロンプトを保存。2026-10-04のオーナー指定「漢字と■でやってた1個目のUIが好き」に合わせ、ゲーム内は角ゴシックの漢字＋四角い生成枠を採用する。
 
 地図の看板は初版の金縁・青紫の面を、オーナーの色味の指摘に合わせて画像生成ツールで再編集した。編集の参照は初版の空の看板と差し替え前の地図画面。採用原本は白〜銀の縁・無彩色の面。最新の役割別配色の指示に合わせ、実行時は墨色の共通面にスチール（ライバル店）・アイボリー（家／tonari）・石墨（その他）・茶（ショップ）の低彩度アクセントを重ねる。
 
@@ -14,18 +14,6 @@
 NG: 文字/ロゴ/UI/数字の焼き込み（数値はゲーム側UIで出すので画像に入れない）、watermark。
 
 Create ONE new production-ready UI skin sprite for an urban Japanese shisha visual novel, not a full screen mockup. A perfectly front-facing square ink-black / deep plum lacquer panel with a very delicate double aged-brass / champagne-gold rim. Quiet mature boutique lounge mood, tiny pixel-painterly tactile grain, restrained smoked swirls engraved INSIDE ONLY the four corner plates. Sharp refined stepped/chamfered corners, thin frame, not rounded web cards. Center 85% is very dark and nearly uniform for bright Japanese text, absolutely no objects or markings inside. Corners occupy no more than 9% of the width so this image can be nine-sliced into dialogue boxes, HUD date panels, inventory windows and reward cards. All four edges must be straight and thin, with no large protruding decorations. Subtle warm specular highlights and tiny material irregularities make it hand-painted game UI, NOT CSS gradients. No medieval motifs, no gears, no heraldry, no jewels, no fantasy ornament. Target PNG 1024x1024, panel nearly fills canvas with only 10px transparent outer padding. The panel interior is opaque for readability, outside silhouette completely transparent. No baked text, logo, digits, arrows, icons, gauges, hearts, watermark or labels. Asset destination assets/ui/lounge/panel.png; runtime copy remake/img/ui/lounge/panel.webp.
-```
-
-## assets/ui/lounge/button.png
-
-```text
-スタイル: 薄暗いシーシャラウンジの空気。`assets/backgrounds/bg_eden_shop.png` 程度の2Dドット絵〜ピクセルペインター調で、輪郭・影・質感に細かいドット感を残す。リアル写真調や滑らかすぎる3D調は避ける。シーシャ台の先端は小さい凸型の金属ポストにし、凹んだカップ型・ボウル一体型・大きな先端パーツにしない。手・腕は細身で中性的、明るいピーチ系の同一肌色に統一する。
-配色: 黒〜濃紫の闇に、琥珀／金（#f4d27a系）の暖色ネオンが差す。煙のかすみ。
-視点: 作りパートは一人称（プレイヤーの手元を上から見下ろす角度）。
-出力: PNG・透過指定のものは背景完全透過。@2x（実寸の2倍）で。指定なき限り 1280×720 基準。
-NG: 文字/ロゴ/UI/数字の焼き込み（数値はゲーム側UIで出すので画像に入れない）、watermark。
-
-Create ONE new production-ready front-facing horizontal rectangular game UI button skin, not a screen mockup. Aspect ratio exactly 4:1, target PNG 1536x384. An ink-black/deep-plum lacquer label plate, nearly flat but visibly hand-painted with fine pixel-painterly grain and subtle worn highlights. Thin refined aged-brass/champagne-gold double outline. Very restrained engraved smoke curl confined to each end cap (endcap width under 7%). The central 85% is dark quiet uncluttered empty space, suitable for bright Japanese choice labels. Same skin will be nine-sliced into small controls, wider choices, name tags and title commands. Rectangular finely chamfered corners, no web pill silhouette. Front view, no perspective, no casts or shadows extending outside shape, no lighting glow outside. Almost fills canvas with 8px transparent outer margin. Panel interior is opaque, outside silhouette fully transparent. Modern Japanese night lounge, not medieval or steampunk. No baked text, logo, digits, icons, gauges, hearts, arrows, watermark or labels. Asset destination assets/ui/lounge/button.png; runtime copy remake/img/ui/lounge/button.webp.
 ```
 
 ## assets/ui/lounge/map-pin.png

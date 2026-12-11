@@ -1,5 +1,5 @@
 // 店番ゲーム（フロア営業）の店舗定義（Issue #4254）。
-// tonari・東京 mukai・ドバイ中心地のカフェの差分（卓数・舞台・単価・基本給・難易度・客層・営業の種類・レア来店・評価）を
+// tonari・東京 mukai・ドバイのカフェ・ランタンの差分（卓数・舞台・単価・基本給・難易度・客層・営業の種類・レア来店・評価）を
 // このファイル 1 か所の純粋なデータ定義（FLOOR_VENUES）に集約する。
 // レイアウト未定の間は全店舗とも stage: "classic"・tableCount: 5（tonari と同じ配置）を暫定で使い、
 // 後から専用レイアウトや卓数・単価・基本給を差し替える時も、ここの値を変えるだけで切り替えられるようにする。
@@ -127,9 +127,10 @@ export const MUKAI_NIGHTS = Object.freeze({
   rush: night("rush", ["昼の波", "仕事帰りの波"], ["短い客が次々に入る", "仕事帰りの客が続けて入る"], 240,
     [3, 7, 10, 39, 70, 100, 129, 158],
     ["after_work", "office", "critic", "office", "after_work", "coffee_lover", "office", "night_pair"]),
-  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの長居と常連が多い", 240,
-    [3, 9, 14, 53, 95, 138],
-    ["remote", "coffee_lover", "night_pair", "critic", "new_tokyo", "night_pair"]),
+  // 雨の営業（RNY01）: 客は六人と少なめ（いつもは九人）。雨宿りに来るのは常連（コーヒー好き）・シーシャ通・作業の長居の客
+  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの常連が来る。六人ほど", 240,
+    [3, 9, 53, 95, 138],
+    ["coffee_lover", "remote", "critic", "night_pair", "coffee_lover"]),
   keen_day: night("keen_day", "常連の集まる日", "香りへのこだわりが強い常連が多い", 240,
     [3, 8, 12, 49, 87, 124, 162],
     ["coffee_lover", "critic", "after_work", "coffee_lover", "remote", "critic", "night_pair"]),
@@ -202,7 +203,7 @@ export const MUKAI_RANKS = Object.freeze([
   Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "東京の波は速いからな。まあ、慣れるまで焦るな" }),
 ]);
 
-// ---- ドバイ中心地のカフェ（第4章・将来の第5章拡張用）のデータ ----
+// ---- ドバイのカフェ・ランタン（第4章・将来の第5章拡張用）のデータ ----
 // 現地の常連・VIP も、気分を言うだけでフレーバーや系統は名指ししない（#5048。前は prefPool で名指しした）。
 
 export const DUBAI_GUESTS = Object.freeze(Object.fromEntries([
@@ -471,8 +472,8 @@ export const FLOOR_VENUES = Object.freeze({
 
   dubai: freezeObj({
     id: "dubai",
-    name: "中心地のカフェ",
-    subtitle: "ドバイ・中心地のカフェ営業",
+    name: "カフェ・ランタン",
+    subtitle: "ドバイ・カフェ・ランタン営業",
     progressFlag: "_dubai_floor",
     stage: "classic", // 暫定で tonari と同じ配置。後からドバイ専用の舞台を追加すれば差し替えられる
     bgm: "bgm_dubai",

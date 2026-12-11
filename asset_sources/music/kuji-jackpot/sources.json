@@ -91,6 +91,17 @@
       "source_audio_sha256": "86da5178b0c29781c74d0d342b647ca3a630ef0e039d6fad99fed150c51fe0e4",
       "start_seconds": 0.19,
       "ffmpeg_filter": "anull,atrim=duration=2.85,afade=t=in:d=0.004,afade=t=out:st=2.530:d=0.32"
+    },
+    {
+      "file": "prism.mp3",
+      "title": "Achievement Sparkle",
+      "credit": "Soundza / SoundKit",
+      "source": "https://soundza.com/sound/achievement-sparkle",
+      "download": "https://raw.githubusercontent.com/soundza/soundkit/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/registry/soundza/sounds/achievement-sparkle.ts",
+      "license_declaration": "https://github.com/soundza/soundkit/blob/c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4/LICENSE-AUDIO",
+      "source_audio_sha256": "8f2cd6064db57e5bceea7188050ea50760be33b5214f4f513f489bc36a60b213",
+      "start_seconds": 0,
+      "ffmpeg_filter": "atrim=duration=1.34,afade=t=in:d=0.006,afade=t=out:st=1.13:d=0.21"
     }
   ]
 }

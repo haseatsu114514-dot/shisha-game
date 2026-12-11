@@ -35,6 +35,9 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
+  on("save-persisted", () => {
+    import("../scenes/cloud-save.js").then(m => m.afterLocalSave()).catch(() => {});
+  });
   try {
     if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") {
       import("../scenes/cloud-save.js").then(m => m.resumeCloudSave()).catch(() => {});
@@ -413,7 +416,7 @@ export function refreshWeather() {
 
 /** 画面を差し替える。name は CSS の data-screen（見た目の切替）とテスト用 */
 let screenRevision = 0;
-export function showScreen(name, node, { ready = null } = {}) {
+export function showScreen(name, node, { ready = null, onShown } = {}) {
   const host = layers.screen;
   const revision = ++screenRevision;
   const commit = () => {
@@ -421,8 +424,8 @@ export function showScreen(name, node, { ready = null } = {}) {
     host.dataset.screen = name;
     host.replaceChildren(node || el("div"));
     document.body.dataset.screen = name;
-    if (name === "title") import("../scenes/cloud-save.js").then(m => m.mountCloudSave(node)).catch(() => {});
     refreshWeather();
+    onShown?.();
   };
   // CSS の失敗は呼び手の準備ゲートが扱う。待ちがある画面だけ、揃ってから差し替える。
   const show = ready ? () => ready.then(commit, () => {}) : commit;

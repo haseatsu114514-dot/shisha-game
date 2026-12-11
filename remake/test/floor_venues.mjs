@@ -1,4 +1,4 @@
-// 店番ゲーム（フロア営業）の店舗拡大（tonari / mukai / ドバイ中心地のカフェ・Issue #4254）の自動検査。
+// 店番ゲーム（フロア営業）の店舗拡大（tonari / mukai / ドバイのカフェ・ランタン・Issue #4254）の自動検査。
 // 実行: node --test remake/test/floor_venues.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,7 +18,7 @@ import {
 import {
   PRICE, FLAVORS, MIXES, WISHES, WISH_IDS, HAND_SIZE, VISITORS, CALLS, SERVE_LINES, SEND_LINES, CALL_MISS, mixIdsFor, mixChapter,
 } from "../js/daily/tonari-floor-data.js";
-import { drawNamedGuest, namedGuestAlias, namedGuestWeight, weightedGuest } from "../js/daily/floor-guest-draw.js";
+import { RAIN_VISITOR_BONUS, drawNamedGuest, namedGuestAlias, namedGuestWeight, weightedGuest } from "../js/daily/floor-guest-draw.js";
 import { STAGES, currentStage } from "../js/daily/tonari-floor-stage.js";
 import { classifyFlag, flagVerdict } from "../js/core/carry.js";
 import { playFloorBot, bestMix } from "./tonari_floor_bot.mjs";
@@ -328,6 +328,19 @@ test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種�
   }
   assert.ok(baseCount >= 15 && bonusCount > baseCount, `mukai の floorRare が効く（${baseCount} → ${bonusCount}）`);
   assert.equal(floorVenueVisitor(mOwner, "mukai", 123, 0, 50, { affinityLevel: () => 5 }), null, "初回営業には来店しない");
+  // 雨の営業（三回目から）は、なじみの顔が寄りやすい（RNY01）。二回目まではいつも通り
+  assert.equal(RAIN_VISITOR_BONUS, 15);
+  let dry = 0, wet = 0, wetEarly = 0, dryEarly = 0;
+  for (let day = 1; day <= 200; day++) {
+    mOwner.day = day;
+    const o = { affinityLevel: () => 0 };
+    if (floorVenueVisitor(mOwner, "mukai", day * 31, 2, 0, o)) dry++;
+    if (floorVenueVisitor(mOwner, "mukai", day * 31, 2, 0, { ...o, rainy: true })) wet++;
+    if (floorVenueVisitor(mOwner, "mukai", day * 31, 1, 0, o)) dryEarly++;
+    if (floorVenueVisitor(mOwner, "mukai", day * 31, 1, 0, { ...o, rainy: true })) wetEarly++;
+  }
+  assert.ok(wet > dry + 10, `雨の営業は名あり客が来やすい（${dry} → ${wet}）`);
+  assert.equal(wetEarly, dryEarly, "雨の営業にならない二回目までは、雨でも来やすさは同じ");
   // ドバイのレア来店客の会話が floorCallLine で反映される
   let ds = createFloorNight({ venue: "dubai", seed: 5, level: 2, chapter: 5, visitor: "da_silva" });
   assert.equal(ds.visitor, "da_silva");

@@ -4,7 +4,7 @@
 // 別便の応援（恋人・ましろ）がいれば、前夜祭より先に到着の場面を読み、到着した恋人を前夜に誘えること。
 // 到着したサメちゃん・ひよりとは、前夜祭の前に夕方を任意で一度過ごせること（IR18）。
 // カフェでは現地のメニューから一台頼んで味わい、吸いながら現地の文化の話を聞く（2026-11-02 オーナー「カフェで吸えたりとかにしよう」）。
-// 龍龍水煙所（王煙楼の店）は最初から地図にあり、通うと段階の会話が進む。先に店で会っていれば前夜祭は顔見知りの分岐。
+// 龍龍水煙館（王煙楼の店）は最初から地図にあり、通うと段階の会話が進む。先に店で会っていれば前夜祭は顔見知りの分岐。
 // 街の手触り（2026-11-02 オーナー「2以外は採用」）: 昼の屋外は暑さで体力を多めに使い、カフェ・専門店は夜がにぎわう（夜の一行・
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
@@ -113,7 +113,7 @@ await suite("ch4-dubai-daily", async check => {
     await dubaiMap(page);
     for (const id of spots)
       assert.equal(await page.locator(`${dt(`pin-${id}`)} .evt-badge.story`).count(), 1, `${id}: new revisit after first scene`);
-    // 中心地のカフェ（#2020 D）とスーク（#3745 のスパイスの段）は、再訪の会話を一巡した後に通いの続き
+    // カフェ・ランタン（#2020 D）とスーク（#3745 のスパイスの段）は、再訪の会話を一巡した後に通いの続き
     // （chapters/visit-chains.js）の段が新しく出る
     const chained = ["ch4_dubai_cafe", "ch4_dubai_souq"];
     await prepare(true);
@@ -363,8 +363,8 @@ await suite("ch4-dubai-daily", async check => {
     assert.notEqual(state.flags._ch4.read.ch4_stranger_first, true, "The market meeting waits for its own deadline");
   });
 
-  // 中心地のカフェ: 最初の場面の後に現地のメニューから一台（グレープミント）。路地裏のカフェ: 吸いながら聞く文化の話は、
-  // 先に一台（ミント）頼んでから。翌日の中心地のカフェ: 再訪の会話の後におまかせ（まだ頼んでいないダブルアップル）。
+  // カフェ・ランタン: 最初の場面の後に現地のメニューから一台（グレープミント）。路地裏のカフェ: 吸いながら聞く文化の話は、
+  // 先に一台（ミント）頼んでから。翌日のカフェ・ランタン: 再訪の会話の後におまかせ（まだ頼んでいないダブルアップル）。
   // カフェはどちらも一台3,000円（同じ行き先は一日一度）。
   await check("cafes-serve-a-local-shisha-and-talk-about-local-culture", async page => {
     await seed(page, (value, progress) => {
@@ -380,7 +380,7 @@ await suite("ch4-dubai-daily", async check => {
     await dubaiMap(page, { day: 51, slot: 0 });
     let state = await get(page);
     const money = state.money;
-    // 昼: 中心地のカフェ（初めて）。最初の場面 → メニュー → グレープミント。
+    // 昼: カフェ・ランタン（初めて）。最初の場面 → メニュー → グレープミント。
     await go(page, "ch4_dubai_cafe");
     await page.locator(dt("cafe-order-grape_mint")).click();
     await dubaiMap(page, { day: 51, slot: 1 });
@@ -397,7 +397,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.deepEqual(state.flags._ch4_cafe_orders, { grape_mint: 1, mint: 1 });
     assert.equal(state.flags._ch4_dubai_talks.alley_cafe, 2, "The clay bowl talk was read");
     assert.equal(state.money, money - 6000, "One shisha at the alley cafe is 3,000 yen too");
-    // 翌日の昼: もう一度中心地のカフェ。再訪の会話（窓際の席）の後に、おまかせ → まだ頼んでいないダブルアップル。
+    // 翌日の昼: もう一度カフェ・ランタン。再訪の会話（窓際の席）の後に、おまかせ → まだ頼んでいないダブルアップル。
     await go(page, "ch4_dubai_cafe");
     await page.locator(dt("dubai-cafe-customer")).click();
     await page.locator(dt("cafe-order-omakase")).click();
@@ -409,7 +409,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(state.money, money - 9000, "Three cafe visits at 3,000 yen");
   });
 
-  // 昼のスーク: 暑さで体力を多めに使い（-15）、屋台でシャワルマ（500円・体力+12）。夜の中心地のカフェ: 初めての夜は短い場面
+  // 昼のスーク: 暑さで体力を多めに使い（-15）、屋台でシャワルマ（500円・体力+12）。夜のカフェ・ランタン: 初めての夜は短い場面
   // （スポット固有の場面の経験値）→ 店員の「マルハバ」→ 一台。翌日の昼のクリーク沿いは夜ほど休まらず（+12）、二度目の夜は一行だけ。
   await check("daytime-heat-souq-stall-and-lively-cafe-nights", async page => {
     await seed(page, (value, progress) => {
@@ -443,7 +443,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(state.money, money - 500, "A shawarma is 500 yen");
     assert.equal(state.stamina, 60 - 15 + 12, "The midday souq takes 15, the shawarma gives back 12");
     assert((await backlog(page)).some(text => text.startsWith("回る肉の塊を")));
-    // 夜の中心地のカフェ（初めての夜）
+    // 夜のカフェ・ランタン（初めての夜）
     await go(page, "ch4_dubai_cafe");
     await page.locator(dt("dubai-cafe-customer")).click();
     await page.locator(dt("cafe-order-grape_mint")).click();
@@ -452,7 +452,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.deepEqual(state.flags._ch4_dubai_nights, { center_cafe: 1 });
     assert.equal(state.money, money - 500 - 3000);
     let lines = await backlog(page);
-    const nightLine = "夜の中心地のカフェは、テラスの席までほとんど埋まっていた。";
+    const nightLine = "夜のカフェ・ランタンは、テラスの席までほとんど埋まっていた。";
     const nightMore = "客の入りは、日付が変わるころまで途切れないらしい。店員が、空いた席を探して回っている。";
     assert(lines.includes(nightLine) && lines.includes(nightMore), "The first night is the short night scene");
     assert(lines.includes("マルハバ。前と同じ、窓際のお席でよろしいですか"), "The staff greets with marhaba");
@@ -500,7 +500,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(state.flags._ch4.day, 13);
     assert.equal(state.day, 61);
     assert.match(await page.locator(dt("ch4-eve")).innerText(), /DAY 13・前夜/);
-    // 龍龍水煙所で会っていなければ、前夜祭は今までどおりの初登場（名前だけ聞いていた）。
+    // 龍龍水煙館で会っていなければ、前夜祭は今までどおりの初登場（名前だけ聞いていた）。
     await page.locator(dt("ch4-continue")).click();
     await page.locator(`${dt("ch4-eve")}[data-scene="ch4_stranger_third"]`).waitFor({ timeout: 60000 });
     const lines = await backlog(page);
@@ -588,7 +588,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(eve.flags._ch4.day, 13);
   });
 
-  // 龍龍水煙所: 最初から地図にあり、初来店で王煙楼が名乗る（面識・一台6,000円・好感度）。SAVE/LOAD をはさんでも
+  // 龍龍水煙館: 最初から地図にあり、初来店で王煙楼が名乗る（面識・一台6,000円・好感度）。SAVE/LOAD をはさんでも
   // 段階は増えも減りもせず、翌日の来店で次の段階（水烟袋）へ進む（同じ行き先は一日一度）。
   await check("longlong-shop-is-open-from-the-start-and-advances-like-a-rival-shop", async page => {
     await seed(page, (value, progress) => {
@@ -671,7 +671,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal((await get(page)).money, money);
   });
 
-  // 先に龍龍水煙所で会っていれば（面識）、前夜祭の王煙楼は顔見知りとして迎え、初対面の地の文・名乗りを繰り返さない。
+  // 先に龍龍水煙館で会っていれば（面識）、前夜祭の王煙楼は顔見知りとして迎え、初対面の地の文・名乗りを繰り返さない。
   await check("eve-reception-greets-wang-as-an-acquaintance-after-the-shop", async page => {
     await seed(page, (value, progress) => {
       const p = value.flags._ch4;
@@ -679,7 +679,7 @@ await suite("ch4-dubai-daily", async check => {
       for (const id of ["ch4_dubai_souq", "ch4_stranger_first", "ch4_festa", "ch4_inn_tool_care", "ch4_stranger_second"]) p.read[id] = true;
       p.firstDay = 1;
       value.day = p.startDay + 11; value.slot = 1; p.day = 12;
-      // 龍龍水煙所に一度通った（初来店で名乗った）保存
+      // 龍龍水煙館に一度通った（初来店で名乗った）保存
       value.flags._ch4_longlong = { read: { ch4_longlong_first: true }, talks: 0 };
       value.flags._met_master_hookah = true; value.flags._intro_master_hookah = true;
       value.met.master_hookah = true;

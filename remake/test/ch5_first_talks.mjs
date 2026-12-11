@@ -1,5 +1,5 @@
 // 第5章の最初の来店で一度だけ読む会話（N3・chapters/ch5-first-talks.js）の判定と台本。
-// アダム（EDEN）・クラウド（貴方ノ為ノ此ノ煙。）・神崎（神崎煙草店。第2章の後日談 ch2_kumicho_after_ch2 を世界大会の後に書き直したもの）。
+// アダム（EDEN）・クラウド（貴方ノ為ノ此ノ煙。）・神崎（侠煙堂。第2章の後日談 ch2_kumicho_after_ch2 を世界大会の後に書き直したもの）。
 // 実際の来店（代金・好感度・既読の付け方）は remake/test/browser/ch5_home_talks.mjs が確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -119,7 +119,7 @@ for (const [id, talk] of Object.entries(CH5_FIRST_TALKS)) {
   assert.match(all, /世界/);
   assert.match(all, /県大会/);
   assert.match(all, /持ち点の表/);
-  assert.doesNotMatch(all, /大会が終わって、神崎煙草店に立ち寄った|五厘/, "the old post-Chapter-2 version is gone");
+  assert.doesNotMatch(all, /大会が終わって、侠煙堂に立ち寄った|五厘/, "the old post-Chapter-2 version is gone");
   // 旧ID（初対面版）は、同じ後日談へ進むだけ。
   const alias = scenesOf("ch2_kumicho").ch2_kumicho_after_ch2_firstshop;
   assert.deepEqual(alias.lines, [{ type: "jump", next_id: "ch2_kumicho_after_ch2" }]);

@@ -146,11 +146,12 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   };
 
   const paint = (c, progress) => {
-    // 着火画像は startBurn から重ね始め、取り頃の始まり（progress=1）で完全に重ねる。
-    const b = HEAT_TUNING.startBurn;
+    // 未着火の炭から始め、赤熱画像が現れる前に着火画像を重ね切る。
     const put = (name, value) => { if (c.node.style.getPropertyValue?.(name) !== value) c.node.style.setProperty(name, value); };
-    put("--red", clamp(b + (1 - b) * progress, 0, 1).toFixed(3));
+    put("--red", clamp((progress - .08) / .36, 0, 1).toFixed(3));
     put("--hot", clamp((progress - .44) / .22, 0, 1).toFixed(3));
+    // 全面が赤熱したあと、薄い灰を重ねてから取り頃の炭に移す。
+    put("--dust", clamp((progress - .72) / .16, 0, 1).toFixed(3));
     put("--ash", clamp((progress - .83) / .17, 0, 1).toFixed(3));
     put("--white", clamp((progress - 1.12) / .34, 0, 1).toFixed(3));
   };

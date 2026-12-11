@@ -421,7 +421,16 @@ export function showTitle(preparedArt = null) {
     globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1650); // 行の登場（0.85s + 段差 + 0.34s）が終わるまで待つ
   }
   debugTapToggle(root.querySelector(".title-ver"));
-  showScreen("title", root);
+  showScreen("title", root, {
+    onShown: () => {
+      import("./cloud-save.js").then(async cloud => {
+        const open = await cloud.titleCloudSaveAction();
+        if (!open || !current() || !root.isConnected) return;
+        const row = item("CLOUD", "クラウド保存", () => { void open(row); }, "cloud-save");
+        menu.append(row);
+      }).catch(() => {});
+    },
+  });
   const brand = root.querySelector(".title-brand");
   const fallback = el("strong.title-logo-fallback", { text: "水煙前線 — EN:CODE", hidden: true });
   brand.append(fallback);
@@ -432,7 +441,8 @@ export function showTitle(preparedArt = null) {
   const requested = performance.now();
   const place = (loaded) => {
     // 幕の終了待ちでrootが未接続のときも、そのrootへ絵を準備する。
-    currentArt = { character: loaded.character, file: loaded.file, url: loaded.url, ready: true };
+    if (revision !== titleRevision) return;
+    currentArt = loaded;
     artNode.dataset.character = loaded.character;
     artNode.dataset.art = loaded.file;
     artNode.style.backgroundImage = `url("${loaded.url}")`;
@@ -449,6 +459,7 @@ export function showTitle(preparedArt = null) {
     artNode.addEventListener("animationend", (e) => {
       if (e.animationName === "title-art-in" && timing._animStart != null) timing.animMs = Math.round(performance.now() - timing._animStart);
     });
+    loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
   };
   if (art.ready) place(art);
   else prepareTitleArt(art).then(place);
