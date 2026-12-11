@@ -1310,7 +1310,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await doorstep.evaluate(image => image.naturalWidth), 384);
     const dragon = page.locator('.vt-pin[data-spot="ch4_dubai_longlong"] .vt-pin-sign.logo img');
     await dragon.evaluate(image => image.decode());
-    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong-map-seal\.webp$/);
+    assert.match(await dragon.getAttribute("src"), /\/ch4-longlong\.webp$/);
     const pin = page.locator('.vt-pin[data-spot="ch4_dubai_festa"]');
     const [face, badge, logo] = await pin.evaluate(node => [".vt-pin-faces", ".vt-pin-badge.event", ".vt-pin-art"]
       .map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));

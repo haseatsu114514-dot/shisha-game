@@ -1,4 +1,4 @@
-// 店番ゲーム（フロア営業）の本編シフト共通ランナー（mukai・ドバイ中心地のカフェ共用。Issue #4254）。
+// 店番ゲーム（フロア営業）の本編シフト共通ランナー（mukai・ドバイのカフェ・ランタン共用。Issue #4254）。
 // 画面の呼び出し・手当計算・心得の盤（floorRare / floorTop / floorMatch と店番のスキル。SBD157）・進み具合の保存・日当支給・中断/LOAD時の巻き戻しを揃える。
 // tonari.js の既存境界テスト（remake/test/tonari_floor_shift.mjs）に影響させないため、別モジュールとして切り出している。
 import { CHARM_BONUS } from "../core/stat-step-tables.js";

@@ -1,5 +1,5 @@
 import "./ch4_longlong_free.mjs";
-// 龍龍水煙所のドバイの店（2026-11-02 オーナー「ドバイ編でマスターフーカーの店に行けたり」「普通に他の章のライバルと同じ扱い」）。
+// 龍龍水煙館のドバイの店（2026-11-02 オーナー「ドバイ編でマスターフーカーの店に行けたり」「普通に他の章のライバルと同じ扱い」）。
 // 段階の会話の順・必要ハート・好感度のつり合い（5回で♥5）・記録・周回、台本（名乗り・面識・大会後の分岐・人物の決まり）、
 // 前夜祭の面識の分岐（交流の時系列ルール）。実際の画面の流れは remake/test/browser/ch4_dubai_daily.mjs。
 // node remake/test/ch4_longlong.mjs
@@ -146,8 +146,8 @@ assert.deepEqual(reception.metadata, { forced_event: true, flavor_lesson: { lych
 
 // ---- ドバイの地図・代金・読み込み --------------------------------------------------------------
 const daily = read("../js/chapters/ch4-dubai-daily.js");
-assert.match(daily, /id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙所"[^}]*x: 59, y: 45[^}]*face: LONGLONG_CHAR[^}]*cost: 6000, stamina: -12, stat: "insight"/,
-  "龍龍水煙所は最初から地図に出て、一台6,000円（専門店）");
+assert.match(daily, /id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙館"[^}]*x: 59, y: 45[^}]*face: LONGLONG_CHAR[^}]*cost: 6000, stamina: -12, stat: "insight"/,
+  "龍龍水煙館は最初から地図に出て、一台6,000円（専門店）");
 assert.match(daily, /readDialogues\("ch4_longlong", LONGLONG_LOAD_IDS\)/);
 assert.match(daily, /finaleAtVisit\(LONGLONG_CHAR\)/);
 assert.match(daily, /playFinale\(LONGLONG_CHAR/);

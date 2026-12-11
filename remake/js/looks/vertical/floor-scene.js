@@ -204,7 +204,7 @@ export class FloorScene {
         { caption: "フィーバー", shot: "fever" },
         { caption: "雨の日（開店前。客は少なめ・湿気で炭が早く弱る・おかわりが出やすい・◎で評判＋3）", shot: "intro", shift: "rain" },
         { caption: "東京・mukai（夜の営業）", shot: "live", shift: "mukai" },
-        { caption: "ドバイ・中心地のカフェ", shot: "live", shift: "dubai" },
+        { caption: "ドバイ・カフェ・ランタン", shot: "live", shift: "dubai" },
         { caption: "盤のスキルあり（開店前に、効いている心得）", shot: "intro", shift: "skilled" },
         { caption: "盤のスキルあり（ミックス案が6つ・フィーバーが3卓に）", shot: "fever", shift: "skilled" },
         { caption: "精算（1枚め・評価と売上）", shot: "result" },
