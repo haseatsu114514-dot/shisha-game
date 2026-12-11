@@ -141,13 +141,18 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "水をくぐると煙が冷えて、吸いやすくなる。害のほうにどこまで効くかは……諸説あるな",
+          "text": "水をくぐると煙が冷えて、口や喉に当たる熱の刺激がやわらぐ",
           "diagram": "bubble"
         },
         {
           "speaker": "salaryman",
           "face": "normal",
-          "text": "……そこで冷えるんですね"
+          "text": "……軽く吸える、ってことですか"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "喉で感じる熱さの話だ。水が深いと、吸う力は余計に要る"
         },
         {
           "speaker": "sumi",
@@ -162,6 +167,36 @@
           "diagram": "hide"
         },
         {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……水を通した煙にも、害はあるんですか"
+        },
+        {
+          "speaker": "sumi",
+          "face": "serious",
+          "text": "たばこだからな。水を通った煙にも、有害な成分は残る"
+        },
+        {
+          "speaker": "sumi",
+          "face": "serious",
+          "text": "炭からも一酸化炭素が出る。吸い込んで中毒になることもある"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "頭痛やめまいが出ることもある。店をやってりゃ他人事じゃねえ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "まあ、仕組みは俺も米国心臓協会の声明で読んだ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "害の話は、米国のCDCが出してる『Hookahs』だ"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "（客の質問にも、ちゃんと理屈まで返してる）"
@@ -170,11 +205,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "まず、今ここにある一台を見ろ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "熱が高すぎれば焦げてイガイガする。低すぎれば煙が出ねえ"
         },
         {
           "speaker": "sumi",

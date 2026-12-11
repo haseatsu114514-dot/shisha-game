@@ -39,7 +39,14 @@ await suite("debug-tools", async check => {
         const play = page.locator(t("trpg-play-ordinary-cup"));
         assert.ok(await play.isEnabled(), "night debug has an actual playable story");
         await play.click();
-        await page.locator(t("trpg-skip")).click(); // 初回の店長の説明は残し、ここでは表紙へ進める
+        // 初回の案内は、縦画面ではスポットライトのガイドが先に出る。出ていれば読み飛ばし、店長の説明（会話）なら従来どおりスキップで表紙へ進める
+        const vnSkip = page.locator(t("trpg-skip"));
+        const appeared = await Promise.race([
+          page.locator(t("activity-tutorial")).waitFor({ timeout: 30000 }).then(() => "guide", () => null),
+          vnSkip.waitFor({ timeout: 30000 }).then(() => "vn", () => null),
+        ]);
+        if (appeared === "guide") await page.locator(t("activity-tutorial-skip")).click();
+        else await vnSkip.click();
         await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
       }
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), '{"debugSentinel":true}', id);

@@ -43,6 +43,51 @@ const timeline = async page => (await page.evaluate(() => window.TL.slice().sort
 const tokens = async page => (await timeline(page)).map(entry => entry.token).filter((token, i, all) => token !== all[i - 1]);
 
 await suite("chapter-poems", async check => {
+  await check("poem-fades-playing-and-outgoing-bgm", async page => {
+    await page.mouse.click(4, 4);
+    await page.evaluate(async () => {
+      const audio = await import("./js/core/audio.js");
+      const { playChapterPoem } = await import("./js/scenes/chapter-poem.js");
+      const { vnTest } = await import("./js/vn/engine.js");
+      const NativeAudio = window.Audio;
+      const muted = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "muted");
+      const changes = [];
+      let track;
+      window.Audio = new Proxy(NativeAudio, { construct(target, args) {
+        track = new target(...args);
+        Object.defineProperty(track, "muted", { ...muted, set(value) {
+          if (value) changes.push(this.volume);
+          muted.set.call(this, value);
+        } });
+        return track;
+      } });
+      try {
+        await audio.preloadBgm("tonari");
+        audio.playBgm("tonari");
+      } finally {
+        window.Audio = NativeAudio;
+      }
+      vnTest.turbo = true;
+      window.poemBgm = {
+        track, changes,
+        play: stopFirst => {
+          changes.length = 0;
+          if (stopFirst) audio.stopBgm();
+          return playChapterPoem(2);
+        },
+      };
+    });
+    const audible = () => page.waitForFunction(() =>
+      !poemBgm.track.paused && !poemBgm.track.muted && poemBgm.track.volume > 0.45);
+    await audible();
+    assert.equal(await page.evaluate(() => poemBgm.play(false)), true);
+    assert.deepEqual(await page.evaluate(() => poemBgm.changes), [0], "the playing track fades before it is muted");
+    await audible();
+    assert.equal(await page.evaluate(() => poemBgm.play(true)), true);
+    assert.deepEqual(await page.evaluate(() => poemBgm.changes), [], "an outgoing track finishes fading before silence");
+    assert.equal(await page.evaluate(() => poemBgm.track.paused), true);
+  });
+
   await check("portrait-poem-rotates-with-the-full-text", async page => {
     await page.evaluate(async () => {
       const poem = await import("./js/scenes/chapter-poem.js");

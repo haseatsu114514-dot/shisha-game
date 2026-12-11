@@ -607,7 +607,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "うん。……ほとんど、もらいものなんだ",
+          "text": "俺の手つき、ほとんど誰かにもらったものなんだ。だから、大事にしてる",
           "portrait": "hajime",
           "portrait_face": "smile"
         },
@@ -1264,6 +1264,22 @@
         {
           "speaker": "",
           "face": "",
+          "text": "お会計で、あの常連さんが鞄を肩に掛けた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_normal",
+          "text": "……今日のミント、強すぎませんでしたか",
+          "portrait": false
+        },
+        {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……顔に出ないだけで、ちゃんと、うまいと思ってますよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "閉店後。椅子を上げ終えて、カウンターに突っ伏した。"
         },
         {
@@ -1382,6 +1398,11 @@
           "text": "翌朝。開店前に、黒板の前でチョークを握った。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_tsumugi_chalkboard",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "窓辺で眠る、葉っぱの耳の猫。その尻尾の煙を、今日のおすすめの三行に巻きつけた。"
@@ -1390,6 +1411,10 @@
           "speaker": "",
           "face": "",
           "text": "隅に、小さく書き足す。『はじめての方も、どうぞ』。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
@@ -1800,6 +1825,11 @@
           "text": "……知ってます"
         },
         {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "教えたことは、もうお前のもんだ。直して、次に渡せ"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ノートを、引き出しに戻した。たぶん、もう渡さない。"
@@ -1907,6 +1937,11 @@
           "speaker": "dr_charcoal",
           "face": "serious",
           "text": "作り手が今日を読めた日だけの話です。調子で煙が変わるのを、不平等だと思う"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "名人の日も、ひどい日も、同じ一台が出る。そんな道具が作りたい"
         },
         {
           "speaker": "dr_charcoal",
@@ -2064,7 +2099,12 @@
         {
           "speaker": "sensu",
           "face": "serious",
-          "text": "あの晩の席を、どこの夜にも置きたい。だから、博士の側に立つ"
+          "text": "帰れる店を、全国に増やす。それが私の選んだ勝負だ"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "だから、博士と組んだ"
         },
         {
           "speaker": "hajime",
@@ -2594,6 +2634,11 @@
           "speaker": "dr_charcoal",
           "face": "smile",
           "text": "気温、湿度、吸う速さも見ています。言われる前に、直せる"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "最適解を出力しました。『もう一口』の確率は、算出中です"
         },
         {
           "speaker": "",
@@ -3240,6 +3285,16 @@
           "text": "もちろん。俺には分からないところ、教えてください"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "味をうまく言えないときは、そのままでいいですか"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "『なんか違う』も消さずに。あとで名前がつきます"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "博士が葉をほぐし、ボウルへ落としていく。量りの数字は、一度も見なかった。"
@@ -3286,6 +3341,11 @@
           "speaker": "",
           "face": "",
           "text": "隣で、9000が二人の手元を見ていた。今日の一台も、記録に加わる。"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "学習を継続します。……次の対戦相手は、昨日の私です"
         },
         {
           "type": "hide_cg"
@@ -3833,7 +3893,7 @@
     },
     {
       "dialogue_id": "ch5_wang_tonari_visit",
-      "comment": "#4010 第5章、王煙楼が日本に寄って tonari の一台を吸う（段階3 ch4_longlong_fourth の「いつか日本へ寄ったら、tonariの一台も吸ってみたいね」と、第5章のLIME lime_wang_08「tonariへ寄る日を、そろそろ考えよう」の回収）。王煙楼のLIMEの誘い lime_wang_tonari_visit（連絡先は段階3で交換するので、約束を聞いた人にだけ届く）を受けると、昼の tonari で読む（daily/calendar.js の約束の再生。reminder_spot: tonari）。締めくくり（専用ハガル）を読んだかは前提にしない。日本の店で覚えた言葉の順（bond_after_master_hookah_4「いらっしゃい」「ごゆっくり」・ch4_longlong_visit_f「お疲れさまでした」）を、言われる側・言う側を入れ替えて回収する（読んでいなくても、本人の一言で通じる）。水煙袋の紙の火種（段階1 ch4_longlong_second「その日まで息を細くしておきなさい」）を、はじめの息で立てる。スミさんとは初対面の職人どうしで、旧友・師弟にしない（会釈と短い言葉だけ）。王煙楼は格言で語らず、炭の置き方と手で見せる。シェイクとの師弟・大会の勝敗・ライチには触れない。時間帯は言わない（飛行機が夜、は予定の話）。",
+      "comment": "#4010 第5章、王煙楼が日本に寄って tonari の一台を吸う（段階3 ch4_longlong_fourth の「いつか日本へ寄ったら、tonariの一台も吸ってみたいね」と、第5章のLIME lime_wang_08「tonariへ寄る日を、そろそろ考えよう」の回収）。王煙楼のLIMEの誘い lime_wang_tonari_visit（連絡先は段階3で交換するので、約束を聞いた人にだけ届く）を受けると、昼の tonari で読む（daily/calendar.js の約束の再生。reminder_spot: tonari）。締めくくり（専用ハガル）を読んだかは前提にしない。日本の店で覚えた言葉の順（bond_after_master_hookah_4「いらっしゃい」「ごゆっくり」・ch4_longlong_visit_f「お疲れさまでした」）を、言われる側・言う側を入れ替えて回収する（読んでいなくても、本人の一言で通じる）。水煙袋の紙の火種（段階1 ch4_longlong_second「その日まで息を細くしておきなさい」）を、はじめの息で立てる。スミさんとは初対面の職人どうしで、旧友・師弟にしない（会釈と短い言葉だけ）。王煙楼は格言で語らず、炭の置き方と手で見せる。シェイクとの師弟・大会の勝敗・ライチには触れない。時間帯は言わない（飛行機が夜、は予定の話）。博士は試作の貸出機を引き取りに立ち寄る。器具を試す会話は、勝負を予約したかどうかに触れない。",
       "lines": [
         {
           "speaker": "",
@@ -3943,6 +4003,66 @@
           "speaker": "master_hookah",
           "face": "smile",
           "text": "そうか。なら、いい店だ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "扉が開いた。試作の熱管理器具を引き取りに、博士が来た。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "預かっていた器具を棚から下ろすと、王煙楼は蓋の下の小さな画面をのぞいた。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "炭を少し離したら、ここに出るのかな。試しても？"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "ええ。よければ、今の一台で"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "器具を載せ替え、王煙楼が炭を外へずらした。少し遅れて、画面の数字が下がる。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "……さっきより甘い。たまたまかな"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "smile",
+          "text": "偶然ですか。では、もう一度だけ偶然をお願いします"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "炭を元の位置へ戻し、数字が落ち着くのを待って、同じだけずらした。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "今度もだ。数字のあとに、甘さが来る"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "私の若い頃にはない道具だ。少し……長く貸してくれ"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "smile",
+          "text": "では、使い終わったら感想を。引き取りは、そのあとで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士が出ていくと、王煙楼は画面を見ながら、残りの煙をゆっくり吸った。"
         },
         {
           "speaker": "",
@@ -4414,6 +4534,16 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "おはようございます。今日は、よろしくお願いします"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "人と勝負するのは、初めてですか"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "前例を検索しました。あなたが一件目です"
         },
         {
           "speaker": "dr_charcoal",

@@ -38,12 +38,20 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（バイト歴3ヶ月。常連さんの好みも、ちょっとずつ頭に入ってきた）"
+          "text": "（バイト歴3ヶ月。常連さんの好みも、ちょっとずつ頭に入ってきた）",
+          "portrait": "hajime",
+          "portrait_face": "normal"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（……うん、悪くないんじゃないかな、俺）"
+          "text": "（……うん、悪くないんじゃないかな、俺）",
+          "portrait": "hajime",
+          "portrait_face": "smile"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "hajime"
         },
         {
           "type": "sfx",
@@ -53,7 +61,7 @@
           "speaker": "",
           "face": "",
           "text": "トングで炭をつかむ。赤く焼けた角が、指先の向こうに見える。",
-          "shot": "coal"
+          "shot": "room"
         },
         {
           "speaker": "",

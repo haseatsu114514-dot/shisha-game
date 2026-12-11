@@ -23,6 +23,7 @@ import { withLoading, comicLoadingRequired } from "./loading.js";
 import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
+export const CLOUD_SAVE_SESSION_KEY = "suien_cloud_save_enabled";
 export const layers = {};
 
 export function initLayers() {
@@ -34,6 +35,14 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
+  on("save-persisted", () => {
+    import("../scenes/cloud-save.js").then(m => m.afterLocalSave()).catch(() => {});
+  });
+  try {
+    if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") {
+      import("../scenes/cloud-save.js").then(m => m.resumeCloudSave()).catch(() => {});
+    }
+  } catch { /* 端末の保存が使えない場合も画面は開ける。 */ }
   // 報酬カード（旧版の Persona 風カードを踏襲）。ステはステ色の漢字バッジ、好感度は顔＋ハート
   on("stat-gain", ({ key, total, name, starUp: stepped, star: currentStep }) => {
     const fx = stepped ? DB.statusTexts?.statTierFx?.[key]?.[currentStep - 1] : "";
@@ -407,7 +416,7 @@ export function refreshWeather() {
 
 /** 画面を差し替える。name は CSS の data-screen（見た目の切替）とテスト用 */
 let screenRevision = 0;
-export function showScreen(name, node, { ready = null } = {}) {
+export function showScreen(name, node, { ready = null, onShown } = {}) {
   const host = layers.screen;
   const revision = ++screenRevision;
   const commit = () => {
@@ -416,6 +425,7 @@ export function showScreen(name, node, { ready = null } = {}) {
     host.replaceChildren(node || el("div"));
     document.body.dataset.screen = name;
     refreshWeather();
+    onShown?.();
   };
   // CSS の失敗は呼び手の準備ゲートが扱う。待ちがある画面だけ、揃ってから差し替える。
   const show = ready ? () => ready.then(commit, () => {}) : commit;

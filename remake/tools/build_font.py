@@ -4,7 +4,7 @@
     pip install fonttools brotli
     python3 remake/tools/build_font.py <元フォントのあるフォルダ>
       （フォルダに NotoSansJP[wght].ttf（可変フォント）と、補完用の
-        ZenKakuGothicNew-Medium.ttf / -Bold.ttf を置く。
+        ZenKakuGothicNew-Bold.ttf を置く。
         入手元: https://github.com/google/fonts/tree/main/ofl/notosansjp ・
                 https://github.com/google/fonts/tree/main/ofl/zenkakugothicnew
                 いずれも SIL OFL 1.1）
@@ -17,8 +17,8 @@ Noto Sans JP が持たない字（キリル文字など、ヴォルクのロシ�
 以前の本文フォントだった Zen Kaku Gothic New から字形を補い、別ファイルの
 補完フェイスとして CSS の unicode-range で割り当てる
 （端末のフォールバックに頼ると機種で見た目が変わるため）。
-太さは可変フォントを 500 / 700 に固定した2段で、800〜900 の指定は CSS 側で
-700 のフェイスが受ける（重さ対策）。
+本文と起動用の Medium はファイル名を保ち、字形は 600 に固定する。
+通常UIの過去の 400・500 指定でも同じ太さになる。Bold は 600〜900 の範囲を残す。
 """
 import sys
 from pathlib import Path
@@ -29,7 +29,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "remake" / "fonts"
-WEIGHTS = (("Medium", 500), ("Bold", 700))
+WEIGHTS = (("Medium", 600), ("Bold", (600, 700, 900)))
 FEATURES = ["kern", "liga", "ccmp", "locl", "mark", "mkmk"]
 # Noto Sans JP に無いことが分かっている字（℃・記号・キリル）。実際の補完は
 # サブセット後の欠けを計算して行うため、この一覧は保証対象の明示用。
@@ -105,14 +105,14 @@ def main():
         for name, wght in WEIGHTS:
             inst_path = tmp / f"NotoSansJP-{name}.ttf"
             vf = TTFont(str(var_path))
-            instantiateVariableFont(vf, {"wght": wght})
+            instantiateVariableFont(vf, {"wght": wght}, inplace=True)
             vf.save(str(inst_path))
             sub_path = tmp / f"NotoSansJP-{name}.woff2"
             # フォントに無い字を subset へ渡すと fontTools が落ちる字種があるため、
             # 実在する字だけを渡し、欠けは下の補完で埋める
             noto_cmap = TTFont(str(inst_path)).getBestCmap()
             cmap = subset_font(inst_path, [c for c in base_unicodes if c in noto_cmap], sub_path)
-            donor_path = src / f"ZenKakuGothicNew-{name}.ttf"
+            donor_path = src / "ZenKakuGothicNew-Bold.ttf"
             donor_cmap = TTFont(str(donor_path)).getBestCmap()
             missing = [c for c in sorted(base_unicodes) if c not in cmap and c in donor_cmap]
             dst = OUT / f"NotoSansJP-{name}.woff2"

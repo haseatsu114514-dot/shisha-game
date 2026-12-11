@@ -751,6 +751,7 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
     writtenCheckpoint = checkpoint;
     if (target === state) pendingRaw = null;
     noteSaveResult(true);
+    try { emit("save-persisted"); } catch { /* 保存は完了している */ }
     return { raw, saved: true, turned: turned && !fresh };
   } catch {
     /* プライベートウィンドウ等で失敗しても遊べるようにする（画面には一度だけ知らせる） */

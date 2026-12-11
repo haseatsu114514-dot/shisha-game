@@ -20,7 +20,7 @@
 
 正本は `data/characters.json`（`faris`・`khalil`）と `brand/character_profiles.md`。既存のシェイク（路地裏の旅人）の正体・公開タイミングには一切触れない。大会の予告・結果にも触れない（大会前後どちらで読んでも成立。`remake/test/ch4_camel_race.mjs` が語句を検査）。
 
-台本 `data/dialogue/ch4_camel_race.json`（9場面）:
+台本 `data/dialogue/ch4_camel_race.json`（19場面）
 
 | 段階 | 場面 | 内容 |
 |---|---|---|
@@ -28,7 +28,10 @@
 | 1→2 | `ch4_camel_invite`（翌日以降） | 利き手の話→叔父の「ラクダに気づかれる前に合図を出せ」→誘い。はじめは人が乗ると思っている→今はロボット騎手 |
 | 2 | `ch4_camel_watch`（その翌日以降の昼） | 本番観戦。並走する車・リモコン・声・ムチ。進路は操縦しない。子どもの騎手の時代に軽く触れる→練習レースの操作を借りる |
 | 初回結果 | `ch4_camel_result_win` / `_place` / `_last` | 1位／2〜3位／4位 |
-| 3 | `ch4_camel_replay` → `_replay_best` / `_replay_usual` | 再挑戦の前後 |
+| 再訪の朝 | `ch4_camel_replay` | `playArrival("camel_track")` で読む朝の会話のうちの一本。他の朝の会話は `data/dialogue/venue_arrivals.json` |
+| 再訪の結果 | `ch4_camel_replay_best` と `_b`・`_c`／`ch4_camel_replay_usual` と `_b`〜`_d` | 自己ベスト更新の有無と通算完走数で巡回 |
+| 一度きりの結果 | `ch4_camel_name`／`ch4_camel_master` | 通算3回完走で名前の由来、上級の初認定で房飾り。どちらも条件を満たすと房飾りを優先する |
+| 再訪の結果のあと | `ch4_camel_stable_a`〜`_c` | 通常の結果の会話を読み終えたあと、レース後の待ち時間の会話を順番に1本ずつ読む |
 
 ## 3. ミニゲーム仕様（`remake/js/minigames/`）
 
@@ -52,7 +55,8 @@
 
 ## 4. 本編への接続（`remake/js/chapters/ch4-camel-progress.js`・`ch4-camel-race.js`）
 
-- 保存: `flags._ch4_camel = { stage, meetDay, inviteDay, watched, plays, lastPlayDay, best }`。日付は**通算の `value.day` で相対に**比べる（章内 DAY の決め打ちなし）。
+- `flags._ch4_camel` に `stage`、`meetDay`、`inviteDay`、`watched`、`plays`、`lastPlayDay`、`best`、`cups` を保存する。練習の自己ベストがあれば `practiceBest` に入る。日付の判定には通算の `value.day` を使う。
+- 大会ごとの認定・自己ベストは `flags._camel_cups` にも保存する。名前と房飾りの会話の既読は `_camel_name_done` と `_camel_master_done`、レース後の待ち時間の会話の読了本数は `_camel_stable_turn` に持つ。
 - 地図: `ch4-map-model.js` が `camelRaceDestination(value)` を1件足す（Dr.fookah ドバイ店の次・宿の前）。ラベル・目的・押せない理由は段階で変わる。
 - **昼の行動を使う**のはレース（段階2・3）だけ。`value.slot === 0` のときだけ押せ、完走で `slot = 1`。会話の段階（0・1）は時間を使わない。1日1回（`lastPlayDay`）。
 - **従来の初回完走報酬は維持**: `paidAction` の `consumed`（経験値 = `core/growth.js` の自由行動1回分・はじめての場所・相手）と、心得の盤の「遊びのご褒美」`PLAY_REWARDS` `camel-finish`（感覚の火種1つ・寝る前の精算で一度だけ）。能力値を直接足す旧方式は使わない。再プレイの経験値は従来どおり増やさない。中級認定の追加火種は下記の一度きり。
@@ -75,7 +79,7 @@
 
 | ID | 素材 | 用途 | サイズ・透過 |
 |---|---|---|---|
-| CR-BG01 | `bg_dubai_camel_track_morning.png` | 見学・結果の会話の背景（今は `bg_dubai_map` を流用） | 1280×720・不透過 |
+| CR-BG01 | `bg_dubai_camel_track_morning.png` | 見学・結果・再訪の会話の背景。レース画面にも使用 | 1280×720・不透過 |
 | CR-SP01 | ファーリス立ち絵 通常／笑顔／驚き／熱弁／ウインク | 会話 | 896×1200 に収まる人物1300px以上・マゼンタ背景→透過 |
 | CR-SP02 | ハリール立ち絵 通常／笑顔 | 会話 | 同上 |
 | CR-GM01 | ラクダ（側面・4コマの走り）＋ロボット騎手（別レイヤー） | レース画面の自分・AI（色替え） | 各 512×384・透過 PNG |

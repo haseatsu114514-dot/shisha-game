@@ -45,6 +45,11 @@
         },
         {
           "speaker": "mashiro",
+          "face": "smile",
+          "text": "結論、蒸らそっかぁ"
+        },
+        {
+          "speaker": "mashiro",
           "face": "yawn",
           "text": "……ふぁ。ごめんね。待つ時間って、僕、すぐ眠くなっちゃうの"
         },
@@ -631,8 +636,13 @@
         },
         {
           "speaker": "mashiro",
-          "text": "好きなのは重いの。得意なのはブラックティー。それは別の話だよぉ",
+          "text": "好みは重い葉。でも、軽いのがおいしい日は、ちゃんとそう言うよぉ",
           "face": "normal"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "得意なのはブラックティー。好きな葉とは別の話だよぉ"
         },
         {
           "speaker": "mashiro",
@@ -834,6 +844,11 @@
           "text": "ほかの葉を消さない量、これでずっと探してたの"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_bond_mashiro",
+          "portrait_only": true
+        },
+        {
           "speaker": "mashiro",
           "face": "normal",
           "text": "はじめくんの煙は、力を抜いた時がいちばんいいから。その時に使ってね"
@@ -847,6 +862,10 @@
           "speaker": "mashiro",
           "face": "smile",
           "text": "大事だから。[pause]はじめくんの手で、また違う一割を見つけてほしいの"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -1951,7 +1970,7 @@
         {
           "speaker": "mashiro",
           "face": "smile",
-          "text": "ふふ。じゃあ、これはお客さん用の重いやつにしよっかな"
+          "text": "重めを、のんびり。ふふ、お客さんにはこっちにしよっかな"
         },
         {
           "speaker": "mashiro",
@@ -2445,6 +2464,16 @@
           "speaker": "mukai_master",
           "face": "normal",
           "text": "ましろもな"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "じゃあ、試飲のラテはどのくらい甘くする？"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "normal",
+          "text": "……ラテは甘いので頼む。大人だからな"
         },
         {
           "speaker": "",

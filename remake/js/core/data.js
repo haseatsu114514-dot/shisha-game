@@ -137,6 +137,7 @@ export const loadLoverEvents = dialogueLoader("lover_events", () => { DB.loverEv
 export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   globalThis.performance?.setResourceTimingBufferSize?.(1000);
   const jobs = [
+    ["manifest", "data/manifest.json"], // タイトル絵の取得を、初回のデータ取得から並行して進める。
     ["characters", `${ROOT}data/characters.json`],
     ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
     ["flavors", `${ROOT}data/flavors.json`],
@@ -150,7 +151,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["casualLime", "data/casual_lime.json"],
     ["statusTexts", "data/status_texts.json"],
     ["broadcast", "data/broadcast.json"],
-    ["manifest", "data/manifest.json"],
     ["gallery", "data/gallery.json"],
     ["choiceHints", "data/choice-hints.json"],
     ...DIALOGUE_FILES.map((f) => [`dlg:${f}`, `${ROOT}data/dialogue/${f}.json`]),
@@ -305,6 +305,9 @@ export function img(rel) {
 
 // 旧ファイル名 → 最新版（参照だけ差し替える）
 const BG_ALIASES = {
+  // 橙須は起動時の先読み・移動中の背景・帰郷場面も正方形の昼夜画に統一する。
+  "bg_osu_map_day.png": "bg_osu_map_tall_day.png",
+  "bg_osu_map_night.png": "bg_osu_map_tall_night.png",
   "tonari_day.png": "bg_tonari_inside_day.png",
   "tonari_night.png": "bg_tonari_inside_night.png",
   "eden.png": "bg_eden_shop.png",

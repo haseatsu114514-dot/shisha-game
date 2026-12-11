@@ -13,7 +13,7 @@
 //   評判（VPM20・VPM27）: ◎を出すと＋2、○を出すと＋1。**店の評判として、営業をまたいで積み上がる**（ゲージは無い。数字だけ）。
 //     積み上がった評判が多いほど、客が増える（25ごとに一人。3人まで）。10からは、本編の人物（レア客）が遊びに来る。
 //   フィーバーは、切れるまで終了できない（VPM27）。
-//   アダムのダブルアップル（VPM28。ネタ）: アダムの注文を選んでシャッフルすると、ミックス案がすべてダブルアップルになる。出した後は、もとの並びへ戻る。
+//   アダムのダブルアップル（VPM28。試作専用）: アダムの注文を選んでシャッフルすると、ミックス案がすべてダブルアップルになる。出した後は、もとの並びへ戻る。
 //   ミックス案（VPM21）: はじめは4つ。心得の盤で6つまで開く（未解放枠は鍵の札）。本編の規則の handSize を、店の差し替えで渡す。
 //   ケアの手（VPM24）: 「炭を替える」「炭を下ろす」を「温度調整」ひとつにした。「あとで」は無い。
 // 会計の客が出たら、チリーンと鳴らす（VPM13。音はこの一つだけ）。
@@ -93,6 +93,7 @@ const FLOOR_NODES = [...NODES.filter((n) => FLOOR_PERK_KEYS.includes(n.perk) && 
 // ── 試作だけの決まり（本編の規則は変えていない） ──
 const HAND_BASE = 4, HAND_MAX = 6;                // ミックス案: はじめ4つ、心得の盤で6つまで（VPM21）
 const REP_GAIN = { best: 2, good: 1 };             // 評判: ◎＝＋2、○＝＋1（VPM20）
+const REP_FAV = 3;                               // 本編の人物の推しフレーバーの一台を、たまたま出せた時の上乗せ（2026-12-08 オーナー「評判にボーナスが付く」・#5048）
 const REP_STEP = 25, REP_RARE = 10;             // 店の評判（積み上げ。VPM27）: 25ごとに客がもう一人（取ってある人数まで）。10から、本編の人物（レア客）が来る
 const REP_KEY = "portrait-stage/floor-rep";     // 試作だけの保存先（この端末のブラウザ。本編のセーブには触れない）
 const REP_SAMPLE = 48;                          // 見本一覧に並べる時の、はじめの評判
@@ -144,7 +145,7 @@ const FLOOR_COACH = {
   tonari: { id: "sumi", name: "スミ" },
   mukai: { id: "mukai_master", name: "ムカイ", lines: {
     hello: "うちでの段取りを見ておこう。客が来たら、空いた卓に座る",
-    wish: "札の色と印が注文の目印だ。常連は香りを名指しすることもある",
+    wish: "札の色と印が注文の目印だ。こだわりの常連は◎を待っている",
     tend: "2卓の炭が減ってる。呼ばれる前に卓を押して整えよう",
     done: "これで一通りだ。急ぐ時ほど、卓の様子をよく見よう",
   } },
@@ -180,7 +181,8 @@ const MEDAL = { S: "medal-s", A: "medal-a", B: "medal-b", C: "medal-c" };
 /** 属性の印（メイン＝大きい角丸、サブ＝右下に重なる小さい丸）。絵は本編の印（remake/img/ui/tonari-floor/attr-*.webp）。 */
 const attrHtml = (art, id) => {
   const { main, sub } = MIXES[id];
-  return `<span class="fl-attr" role="img" aria-label="${WISH[main].label}がメイン${sub ? `、${WISH[sub].label}がサブ` : ""}"><img src="${art(`attr-${main}`)}" alt="">${sub ? `<img class="sub" src="${art(`attr-${sub}-sub`)}" alt="">` : ""}</span>`;
+  const showSub = sub !== main;
+  return `<span class="fl-attr" role="img" aria-label="${WISH[main].label}がメイン${showSub ? `、${WISH[sub].label}がサブ` : ""}"><img src="${art(`attr-${main}`)}" alt="">${showSub ? `<img class="sub" src="${art(`attr-${sub}-sub`)}" alt="">` : ""}</span>`;
 };
 
 export class FloorScene {
@@ -190,7 +192,7 @@ export class FloorScene {
     options: { name: "shift", default: "usual", values: Object.fromEntries(Object.entries(FLOOR_SHIFTS).map(([id, shift]) => [id, shift.name])) },
     gallery: {
       title: "店番（tonari のフロア営業）",
-      note: "本編の店番（バイト）を縦へ。ルール・数値・客・ミックス・台詞は本編のものを使い、画面を縦に組んだ。上半分は tonari のフロアの絵（この画面に合わせて作った絵）で、席ごとに横長のカードを置く。下は選んだ席の専用の画面（ミックス案は2列×3段）。試作だけの決まり: 店の評判（◎＋2・○＋1で積み上がり、客が増える）・ミックス案は4つから（盤で6つまで）・ケアは温度調整を入れた4つの手・フィーバーは切れるまで・アダムのダブルアップル。",
+      note: "本編の店番（バイト）を縦へ。ルール・数値・客・ミックス・台詞は本編のものを使い、画面を縦に組んだ。上半分は tonari のフロアの絵（この画面に合わせて作った絵）で、席ごとに横長のカードを置く。下は選んだ席の専用の画面（ミックス案は2列×3段）。試作だけの決まり: 店の評判（◎＋2・○＋1、本編の人物の推しの一台は＋3で積み上がり、客が増える）・ミックス案は4つから（盤で6つまで）・ケアは温度調整を入れた4つの手・フィーバーは切れるまで・アダムのダブルアップル。",
       shots: [
         { caption: "開店前", shot: "intro" },
         { caption: "営業中（下は、選んでいる卓の客と、ミックス案）", shot: "live" },
@@ -464,7 +466,7 @@ export class FloorScene {
     if (shot === "result" || shot === "result2") {
       run(() => false);
       this.s = s; this.salesShown = s.sales; this.mode = "result"; this.resultPage = shot === "result2" ? 1 : 0;
-      this.repGain = s.counts.best * REP_GAIN.best + s.counts.good * REP_GAIN.good;
+      this.repGain = s.counts.best * REP_GAIN.best + s.counts.good * REP_GAIN.good + (s.counts.fav || 0) * REP_FAV;
       this.rep = this.repStart + this.repGain;
       return;
     }
@@ -487,7 +489,7 @@ export class FloorScene {
       if (next !== s) s = floorTick(next, 6);
     }
     this.s = s; this.salesShown = s.sales;
-    this.repGain = s.counts.best * REP_GAIN.best + s.counts.good * REP_GAIN.good;
+    this.repGain = s.counts.best * REP_GAIN.best + s.counts.good * REP_GAIN.good + (s.counts.fav || 0) * REP_FAV;
     this.rep = this.repStart + this.repGain;
     const first = (kind) => s.tables.find((t) => floorTap(s, t.id) === kind)?.id;
     if (shot === "order") { this.sel = first("order") || 1; this.openPanel("order", this.sel, { quiet: true }); }
@@ -672,9 +674,14 @@ export class FloorScene {
         case "order":
           this.servedOnce = true; // 下の画面の見出しの説明は、ここまで（#4646 A5）
           this.log(`${e.tableId}卓　${e.refill ? "おかわりに" : ""}${mixName(e.mix)}を仕込みはじめた`);
-          this.addRep(e.tableId, REP_GAIN[e.rating] || 0); // 評判（VPM20）: ◎＋2・○＋1
+          this.addRep(e.tableId, (REP_GAIN[e.rating] || 0) + (e.fav ? REP_FAV : 0)); // 評判（VPM20）: ◎＋2・○＋1。推しの一台は＋3（#5048）
+          if (e.fav) { // 客は名指ししないので、推しが入っていたのは、たまたま。気づけるように知らせる
+            const who = this.guestName(s.guests[s.tables[e.tableId - 1].guestId]);
+            this.log(`${e.tableId}卓　${who}の推しの一台！ 評判にボーナス`);
+            if (!this.tutorial && !this.phone.fixed) this.notice("推しの一台！", `${who}の好きな香り。評判 ＋${REP_FAV}`);
+          }
           if (this.adam?.table === e.tableId) this.adamRestore(); // アダムに出したら、ミックス案はもとへ戻る
-          if (e.refill) this.notice("トップ替え、いただきました！", `おかわり ＋${yen(PRICE.top)}`);
+          if (e.refill && !e.fav) this.notice("トップ替え、いただきました！", `おかわり ＋${yen(PRICE.top)}`); // 推しの一台と重なったら、推しの知らせを出す
           break;
         case "shuffle": this.log(`ミックスを入れ替える（${seconds(e.ticks)}秒かかる）`); break;
         case "shuffleDone": this.log("新しいミックスが並んだ"); this.adamApply(); break;
@@ -724,10 +731,10 @@ export class FloorScene {
 
   /* ── 画面の書き換え ── */
 
-  /** 気分（＝属性）の札: 色と印と名前。本編の人物は、名前の代わりに名指しのフレーバー。 */
+  /** 気分（＝属性）の札: 色と印と名前。本編の人物も気分（フレーバーは名指ししない・#5048）。 */
   wishChip(order, { refill = false } = {}) {
-    const w = WISH[order.wish], label = order.pref?.label || w.label;
-    // 名指しの長い名前（ダブルアップル・スプリングウォーター など）は、札の幅に収まるよう2行に折る
+    const w = WISH[order.wish], label = w.label;
+    // 長い名前は、札の幅に収まるよう2行に折る
     return `<span class="fl-wish${[...label].length > 6 ? " long" : ""}" style="--c:${w.color}">${refill ? `<i class="fl-again">${this.kit.icon("top")}</i>` : ""}${this.kit.icon(WISH_ICON[w.id])}<b>${this.kit.esc(label)}</b></span>`;
   }
 
@@ -802,7 +809,7 @@ export class FloorScene {
     const whoKey = guest ? guest.id : "";
     if (k.who !== whoKey) { k.who = whoKey; spot.who.innerHTML = guest ? this.guestImg(guest) : ""; }
     // 上の辺の札: 注文待ちの間は客の気分（色と印と名前）、それ以外は今の様子か用件
-    const wantKey = !guest ? "" : table.phase === "order" ? `w/${guest.order.wish}/${guest.order.pref?.label || ""}/${table.refill}` : `h/${want[0]}/${want[1]}/${want[2]}`;
+    const wantKey = !guest ? "" : table.phase === "order" ? `w/${guest.order.wish}/${table.refill}` : `h/${want[0]}/${want[1]}/${want[2]}`;
     if (k.want !== wantKey) {
       k.want = wantKey;
       // 用件の無い様子は、言葉を出さず色と印だけ（言葉は読み上げに残す。#4646 A2）
@@ -861,12 +868,12 @@ export class FloorScene {
       sub = adam ? "アダムの前では、ダブルアップル一択" : live ? `${table.id}卓に出す一台を、押して選ぶ` : order ? `${table.id}卓の注文との合い方` : "";
       // 操作の説明は、その営業で初めて一台を出すまで（#4646 A5）。出した後は、押す印・注文の印と卓の番号だけ（説明は読み上げに残す）
       if (sub && !adam && this.servedOnce) subHtml = `${icon(live ? "tap" : "order")}${table.id}卓${live ? "へ" : ""}`;
-      key = `${kind}/${adam}/${s.hand.join(",")}/${order?.wish || ""}/${order?.pref?.label || ""}/${table.id}/${this.coach?.index ?? ""}/${!!subHtml}`;
+      key = `${kind}/${adam}/${s.hand.join(",")}/${order?.wish || ""}/${table.id}/${this.coach?.index ?? ""}/${!!subHtml}`;
       html = () => list.map((mix, i) => {
         const ok = !live || !this.coach || this.coachExpects({ type: "order", tableId: table.id, mix: mix.id }); // チュートリアル: 今の段でやる一つだけを押せる
         const len = [...mix.name].length;
         return `<button class="fl-opt" data-act="fl-pick" data-i="${i}" data-rating="${mix.rating || ""}" data-len="${len >= 11 ? "xxl" : len >= 10 ? "xl" : len >= 9 ? "l" : len >= 8 ? "m" : len >= 7 ? "s" : ""}"
-          aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
+          aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
           ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・<wbr>")}</small>`}</span>
           ${mix.rating ? `<i class="fl-opt-rate" data-rating="${mix.rating}"><svg viewBox="0 0 24 24" aria-hidden="true">${RATE_SVG[mix.rating]}</svg></i>` : ""}</button>`;
       }).join("") + Array.from({ length: HAND_MAX - list.length }, () => `<span class="fl-opt fl-opt-locked" role="img" aria-label="ミックス案の枠。未解放">
@@ -946,7 +953,7 @@ export class FloorScene {
       if (guest && said?.guestId === guest.id) { lead = quoted(said.text); sight = false; } else lead = this.stateLine(table);
     }
     const key = [table.id, table.phase, guest?.id || "", tap, need, asking, want[1], want[2], total, lead, stage?.id || "", table.mix || "", shuffling, glow,
-      guest?.order.wish || "", guest?.order.pref?.label || "", table.refill, table.make?.active ?? ""].join("/");
+      guest?.order.wish || "", table.refill, table.make?.active ?? ""].join("/");
     who.dataset.guestFrame = this.guestFrame(guest);
     if (who.dataset.key === key) return;
     who.dataset.key = key;
@@ -1013,7 +1020,7 @@ export class FloorScene {
     if (bump && !this.phone.fixed) { r.root.dataset.bump = "false"; void r.root.offsetWidth; r.root.dataset.bump = "true"; }
   }
 
-  /* ── アダムのダブルアップル（VPM28。ネタ）: アダムの注文を選んでシャッフルすると、入れ替えが済んだ時に、ミックス案がすべてダブルアップルになる。
+  /* ── アダムのダブルアップル（VPM28。試作専用）: アダムの注文を選んでシャッフルすると、入れ替えが済んだ時に、ミックス案がすべてダブルアップルになる。
      アダムに出したら（または帰ったら）、もとの並び（その時のシャッフルで並んだもの）へ戻る。本編の規則は変えていない（並んでいる案を、試作の側で差し替えるだけ） ── */
 
   adamApply() {
@@ -1207,7 +1214,7 @@ export class FloorScene {
 
   doShuffle() {
     const id = this.panel?.id ?? this.sel, target = this.s.tables[id - 1];
-    const forAdam = target.phase === "order" && this.s.guests[target.guestId]?.charId === "adam";
+    const forAdam = !this.main && target.phase === "order" && this.s.guests[target.guestId]?.charId === "adam";
     if (!this.perform({ type: "shuffle", tableId: this.sel })) { this.nudge(this.el.querySelector(".fl-chip-shuffle")); return; }
     this.adam = forAdam ? { table: id, saved: null } : null; // アダムの注文を選んでシャッフルしたら、入れ替えが済んだ時にダブルアップルだけになる（VPM28）
     // 入れ替えには時間がかかるので、聞いている画面はいったん閉じて、店の時間を流す（その間に、ほかの卓を見られる）。済んだら、同じ卓の注文へ戻る

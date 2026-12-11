@@ -375,7 +375,7 @@ async function openExportDialog(entry, { skipped, asCode }) {
     keep: async () => { toast(await copyText(text, area) ? "コピーしました" : "コピーできません。表示された文字列を長押しで選んでください"); } };
   await modal({ title: asCode ? "引き継ぎコードの発行" : "セーブの書き出し", focusTest: asCode ? "export-copy" : undefined,
     body: el("div.xfer-help", [
-      el("p", { text: asCode ? "コードをコピーしてゲームの外に保管してください。" : "機種変更やサイトデータの削除に備えて、ファイルを保管してください。" }),
+      el("p", { text: asCode ? "今の画面を閉じる前にコードをコピーして、メモなどに保管してください。移動先で「コードを読み込む」を選んで貼り付けます。" : "機種変更やサイトデータの削除に備えて、ファイルを保管してください。" }),
       entry.key !== SAVE_KEY ? el("p", { text: `書き出す枠：${entry.label}（${entry.s.day}日目）` }) : null,
       skipped.length ? el("p", { text: `読み取れなかった枠は含みません：${skipped.join("、")}` }) : null,
       area,
@@ -496,8 +496,9 @@ async function openImportWith(text) {
 
 const SAVE_HELP = [
   "同じ配布リンクを同じブラウザで開くと、自動保存した1プレイ分の続きから遊べます。アカウントは不要です。",
-  "別の端末やブラウザには自動では移りません。シークレットモードを閉じたり、サイトデータを削除したりすると消えます。",
-  "引っ越す前に「書き出し」→「ファイルを保存」。移行先で「読み込み」→「ファイルを選ぶ」。iPhoneのホーム画面版への移行にも使えます。",
+  "別の端末やブラウザーには自動では移りません。Xなどのアプリ内ブラウザーからSafariやChromeに移るときや、ホーム画面版で遊ぶときは、移る前に引き継いでください。",
+  "元の画面で「引き継ぎコード」→「コードを発行」→「コピー」。移動先で「コードを読み込む」を選んで貼り付けます。ファイルで持ち運ぶこともできます。",
+  "シークレットモードを閉じる前やサイトデータを削除する前にも、コードかファイルを控えてください。",
 ];
 
 /**
@@ -518,7 +519,7 @@ export async function openSaveTransfer() {
   await modal({ title: "引き継ぎ&バックアップ", className: "xfer-modal",
     body: el("div.xfer-help.xfer-hub", { dataset: { test: "save-transfer" } }, [
       section("引き継ぎコード（機種変更・データ削除に）",
-        "コードを控えておくと、機種変更やサイトデータの削除後も、保存したところから遊べます。最新の進行は、セーブしてから発行してください。", [
+        "元の画面でセーブしてからコードを発行し、閉じる前にコピーしてください。移動先で「コードを読み込む」を選んで貼り付けます。", [
           button("コードを発行", "transfer-code-issue", () => { openExport({ asCode: true }); }),
           button("コードを読み込む", "transfer-code-import", () => { openImport({ asCode: true }); }),
         ], "save-transfer-code"),

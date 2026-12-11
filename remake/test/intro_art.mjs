@@ -12,6 +12,10 @@ const browser = await chromium.launch({ headless: true,
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
+  const wideMaps = [];
+  page.on("request", request => {
+    if (/\/bg_osu_map_(day|night)\.(webp|png)$/.test(new URL(request.url()).pathname)) wideMaps.push(request.url());
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
   await page.waitForSelector('[data-test="title-new"]');
@@ -193,8 +197,9 @@ try {
       T.mapTask = T.map.chooseSpot();
     }, slot);
     await page.waitForSelector(`.map[data-night="${!!slot}"]`);
-    await page.waitForFunction((tod) => [...document.querySelectorAll("#bg > div")].some((node) => node.style.backgroundImage.includes(`bg_osu_map_${tod}.webp`) && node.classList.contains("show")), tod);
+    await page.waitForFunction((tod) => [...document.querySelectorAll("#bg > div")].some((node) => node.style.backgroundImage.includes(`bg_osu_map_tall_${tod}.webp`) && node.classList.contains("show")), tod);
     await page.waitForFunction(() => !document.querySelector(".scene-curtain") && getComputedStyle(document.querySelector("#bg > div:last-child")).opacity === "1");
+    assert.deepEqual(wideMaps, [], "先読みや移動中にも橙須の横長地図を要求しない");
     for (const pin of pins) {
       const position = await page.locator(`.map [data-spot="${pin.id}"]`).evaluate((node) => ({ x: parseFloat(node.style.left), y: parseFloat(node.style.top) }));
       const moved = { cafe: { x: 72, y: 45 }, kannon: { x: 18, y: 57 }, choizap: { x: 20, y: 24 }, minto: { x: 32, y: 59 }, rest: { x: 89, y: 44 } }; // minto は MAP04〜07 で観音堂から離した現行座標

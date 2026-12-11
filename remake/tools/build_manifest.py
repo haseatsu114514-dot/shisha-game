@@ -152,11 +152,18 @@ def portraits(character_ids=None, base=None, style=None):
 
 
 def handdrawn_portraits():
-    """新版と共通の枠を使うゲーム用 WebP。実際にある差分だけを登録する。"""
+    """新版と共通の枠を使うゲーム用 WebP。実際にある差分だけを登録する。
+
+    例外: はじめは 2026-12-10 に NB3 で作り直した新版（character_variants/new/hajime）が
+    正本になったため、handdrawn 経由の振り分けから外す（2026-12-11 オーナー決定）。
+    handdrawn 側のファイル自体は過去参照用に残す。
+    """
     base = OUT.parent.parent / "img/sprites/character_variants/new/handdrawn"
     entries = {}
     for path in sorted(base.glob("*/chr_*.webp")):
         stem = path.parent.name
+        if stem == "hajime":
+            continue
         entries.setdefault(stem, []).append(path.stem.removeprefix(f"chr_{stem}_"))
     return actor_keys(entries)
 
