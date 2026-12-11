@@ -2049,6 +2049,11 @@
           "face": "axe_laugh"
         },
         {
+          "speaker": "hiyori",
+          "text": "……儚いのも、好きなんだけどね",
+          "face": "axe_laugh"
+        },
+        {
           "speaker": "hajime",
           "text": "さっきの静かな感じも、今の笑い方も、ひよりさんなんですね"
         },
@@ -2198,7 +2203,7 @@
       "lines": [
         {
           "speaker": "hiyori",
-          "text": "お茶でも……。次は、斧投げじゃなくても誘っていいかな……？",
+          "text": "次は、斧投げじゃなくて……お茶でも、誘っていいかな……？",
           "face": "normal",
           "inner": "誘えた"
         },
