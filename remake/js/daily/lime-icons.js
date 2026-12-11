@@ -5,6 +5,7 @@
 //       asset_sources/lime-icons-picker-20261030（Issue #1768 の選別で決定した15人分。1人1枚）
 //       asset_sources/picker-refill-20261030（ヴォルク。補充分から採用、256pxに縮小）
 //       asset_sources/lime-icons-20261111（Issue #3420、2026-11-12 オーナー採用の6人）
+//       asset_sources/lime-icons-20261211（なる・あげは・みんと・ひよりの比較候補）
 import { img } from "../core/data.js";
 
 const CUSTOM_LIME_ICONS = {
@@ -16,16 +17,15 @@ const CUSTOM_LIME_ICONS = {
   mukai_master: "mukai_master-b.png",
 
   adam: "adam-b.png",
-  minto: "minto-b.png",
+  minto: "minto-selfie.png",
   tsumugi: "tsumugi-a.png",
-  ageha: "ageha-a.png",
+  ageha: "ageha-purikura.png",
   dr_charcoal: "dr_kemuri-b.png",
-  hiyori: "hiyori-a.png",
+  hiyori: "hiyori-profile.png",
   kumicho: "kumicho-b.png",
-  uezono: "maezono-08.png", // 私服セットの08番をお仕事用アカウントに使う
   mashiro: "mashiro-b.png",
   sensu: "sui-a.png",
-  naru: "naru-private.png", // 私服案をお仕事用アカウントに使う（なるに私用アカウントは無い）
+  naru: "naru-baking.png",
   pakki: "pakki-a.png",
   kuraudo: "rei-b.png",
   rio: "rio-a.png",

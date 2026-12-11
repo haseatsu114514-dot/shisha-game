@@ -556,6 +556,7 @@ export function spotDetailLabel(spot) {
 }
 
 export function hasContact(id) {
+  if (id === "uezono") return false; // 上園とは取材や大会で会い、LIME は交換しない。
   if (state.contacts.includes(id)) return true;
   if (state.flags[`_lime_contact_${id}`] || storyCount(id) >= (LIME_EXCHANGE[id] || 99)) {
     state.contacts.push(id);
