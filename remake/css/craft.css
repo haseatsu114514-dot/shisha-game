@@ -501,6 +501,7 @@
 .coal-sprite > .art { position: absolute; left: 0; bottom: 0; pointer-events: none; image-rendering: auto; }
 .c-red { opacity: var(--red, 0); }
 .c-hot { opacity: var(--hot, 0); }
+.c-dust { opacity: var(--dust, 0); }
 .c-ash { opacity: var(--ash, 0); }
 .c-white { opacity: var(--white, 0); }
 .coal-corners { position: absolute; inset: 0; border: 2px solid #ddd7c077; border-radius: 5px; pointer-events: none; mask-image: linear-gradient(#000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)), linear-gradient(90deg, #000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)); mask-composite: intersect; }
@@ -1576,6 +1577,9 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
   background: #191722ed; color: #f7f3ec; pointer-events: none; line-height: 1.15;
 }
 .draw-feel-gauge[hidden] { display: none; }
+/* 「現在／予想」の札は縦画面で予想がある時だけ出す（look-vertical-craft.css）。それ以外は出さない
+   （横画面のゲージは幅119pxで札の場所が無く、継承の小さな字のまま並んでいた）。 */
+.draw-gauge-key { display: none; }
 .draw-gauge-label { white-space: nowrap; color: #c1d4d2; font-size: 12px; font-weight: 700; }
 .draw-gauge-value { white-space: nowrap; text-align: right; font-size: 12px; }
 .draw-gauge-track { position: relative; grid-column: 1 / -1; margin: 1px 4px; height: 6px; border-radius: 3px; background: linear-gradient(to right, #527277 32%, #24202a 32% 34%, #74737a 34% 66%, #24202a 66% 68%, #826377 68%); }

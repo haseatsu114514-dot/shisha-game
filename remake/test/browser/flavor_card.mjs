@@ -393,9 +393,18 @@ try {
       await previewEntry.click();
       const previewDialog = page.getByRole("dialog", { name: "カードを作る" });
       await previewDialog.locator('[data-test="flavor-card-preview"][src^="data:image/png"]').waitFor({ timeout: 15000 });
+      const savePreview = previewDialog.getByRole("button", { name: "画像で保存", exact: true });
+      const sharePreview = previewDialog.getByRole("button", { name: "Xで共有", exact: true });
+      const compact = { width: 320, height: 568 };
+      for (const size of [viewport, compact]) {
+        await page.setViewportSize(size);
+        assert(inside(await previewDialog.boundingBox(), size), `preview dialog fits ${size.width}px`);
+        assert(inside(await savePreview.boundingBox(), size), `preview save button fits ${size.width}px`);
+        assert(inside(await sharePreview.boundingBox(), size), `preview share button fits ${size.width}px`);
+      }
       const [download] = await Promise.all([
         page.waitForEvent("download"),
-        previewDialog.getByRole("button", { name: "画像で保存", exact: true }).click(),
+        savePreview.click(),
       ]);
       assert.deepEqual(pngSize(await readFile(await download.path())), [1200, 760]);
       await previewDialog.getByRole("button", { name: "閉じる", exact: true }).click();

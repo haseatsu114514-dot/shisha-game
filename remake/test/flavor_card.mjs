@@ -91,11 +91,14 @@ test("only the white paper template exists and unknown ids fall back to it", () 
 test("handwriting jitter is stable and does not slant characters", () => {
   assert.deepEqual(handJitter("ミント", 3), handJitter("ミント", 3));
   assert.notDeepEqual(handJitter("ミント", 3), handJitter("レモン", 3));
-  for (const j of handJitter("ダブルアップル", 7)) {
+  const strokes = handJitter("ダブルアップル", 7);
+  assert.ok(new Set(strokes.map(j => j.pressure)).size > 1, "letters have a slight change in ink weight");
+  for (const j of strokes) {
     assert.equal(j.rotate, 0, "no rotation slant");
-    assert.ok(Math.abs(j.dy) <= 0.02);
+    assert.ok(Math.abs(j.dy) <= 0.055);
     assert.ok(Math.abs(j.scale - 1) <= 0.02);
     assert.ok(Math.abs(j.dx) <= 0.02);
+    assert.ok(j.pressure >= 0.78 && j.pressure <= 1.22);
   }
 });
 
@@ -136,6 +139,8 @@ test("long names, grams, Tonari logo, and faint game logo fit inside the card wi
   assert.ok(gameLogo.w * gameLogo.h < tonariLogo.w * tonariLogo.h * 0.25, "game logo is much smaller than Tonari logo");
   const ruleWidths = new Set(layout.rules.map(rule => rule.x2 - rule.x1));
   assert.equal(ruleWidths.size, 1, "left and right rules share one length");
+  assert.equal(layout.fieldRules.length, 2, "date and maker have writing lines");
+  assert.ok(layout.fieldRules.every(rule => rule.y1 < layout.rules[0].y1));
 });
 
 test("renderer paints table, card, cropped Tonari logo, faint game logo, grams, and level pen text per template", () => {
@@ -145,13 +150,18 @@ test("renderer paints table, card, cropped Tonari logo, faint game logo, grams, 
     fillStyle: "", strokeStyle: "", font: "", globalAlpha: 1, filter: "none",
     textAlign: "left", textBaseline: "top", lineWidth: 1, lineCap: "butt",
     measureText: text => ({ width: Array.from(text).length * 28 }),
-    fillRect: () => calls.push(["table", ctx.fillStyle]),
+    createLinearGradient() {
+      const stops = [];
+      return { stops, addColorStop: (offset, color) => stops.push([offset, color]) };
+    },
+    fillRect: () => calls.push(["fillRect", ctx.fillStyle]),
     fill: () => calls.push(["fill", ctx.fillStyle]),
     drawImage: (img, sx, sy, sw, sh, dx, dy, dw, dh) =>
       calls.push(["image", { img, sx, sy, sw, sh, dx, dy, dw, dh, alpha: ctx.globalAlpha, filter: ctx.filter }]),
     fillText: text => calls.push(["text", text, ctx.font, ctx.globalAlpha]),
-    strokeText: () => calls.push(["strokeText"]),
+    strokeText: () => calls.push(["strokeText", ctx.lineWidth]),
     stroke() {}, beginPath() {}, moveTo() {}, lineTo() {}, arcTo() {}, closePath() {}, bezierCurveTo() {},
+    clip: () => calls.push(["clip"]),
     save() { stack.push({ fillStyle: ctx.fillStyle, strokeStyle: ctx.strokeStyle, font: ctx.font, globalAlpha: ctx.globalAlpha, filter: ctx.filter }); },
     restore() { Object.assign(ctx, stack.pop() || {}); },
     translate() {},
@@ -160,7 +170,7 @@ test("renderer paints table, card, cropped Tonari logo, faint game logo, grams, 
     transform: (...args) => calls.push(["transform", ...args]),
   };
   const canvas = { getContext: () => ctx };
-  const data = buildFlavorCardData({ mix: { mint: 2.5, double_apple: 9.5 }, flavors, event: "SMOKE CROWN CUP" });
+  const data = buildFlavorCardData({ mix: { mint: 2.5, double_apple: 9.5 }, flavors, event: "SMOKE CROWN CUP", dayText: "DAY14(土)" });
   const tonariImg = { naturalWidth: 2172, naturalHeight: 724 };
   const gameImg = { naturalWidth: 800, naturalHeight: 300 };
   for (const template of FLAVOR_CARD_TEMPLATES) {
@@ -175,11 +185,15 @@ test("renderer paints table, card, cropped Tonari logo, faint game logo, grams, 
     }), canvas);
     assert.equal(canvas.width, 1200);
     assert.equal(canvas.height, 760);
-    assert.deepEqual(calls[0], ["table", template.table]);
-    assert.ok(calls.some(call => call[0] === "fill" && call[1] === template.card));
+    assert.deepEqual(calls[0][1].stops, [[0, template.tableLight], [1, template.table]]);
+    assert.ok(calls.some(call => call[0] === "fill" && call[1] === template.edge));
+    const clip = calls.findIndex(call => call[0] === "clip");
+    assert.ok(clip > 0);
+    assert.deepEqual(calls[clip + 1][1].stops, [[0, template.paperLight], [0.56, template.card], [1, template.paperShade]]);
     assert.equal(calls.some(call => call[0] === "transform"), false, "no synthetic italic skew");
     assert.equal(calls.some(call => call[0] === "rotate" && call[1] !== 0), false, "no non-zero rotation");
-    assert.equal(calls.some(call => call[0] === "strokeText"), true, "pen text is thickened with a fine stroke");
+    const inkWidths = calls.filter(call => call[0] === "strokeText").map(call => call[1]);
+    assert.ok(new Set(inkWidths).size > 1 && inkWidths.every(width => width > 0 && width < 2));
     const images = calls.filter(call => call[0] === "image").map(call => call[1]);
     assert.equal(images.length, 2);
     const [tonariDraw, gameDraw] = images;
@@ -192,7 +206,7 @@ test("renderer paints table, card, cropped Tonari logo, faint game logo, grams, 
     assert.equal(calls.some(call => call[0] === "fill" && call[1] === "#f4ecdc"), false, "no plate under the Tonari logo");
     const textCalls = calls.filter(call => call[0] === "text");
     const joined = textCalls.map(call => call[1]).join("");
-    for (const part of ["AH ダブルアップル", "10g", "AH ミント", "3g", "はじめ", "DAY:", "made:", "MIXED FLAVOR"]) {
+    for (const part of ["AH ダブルアップル", "10g", "AH ミント", "3g", "はじめ", "DAY:14(土)", "made:", "MIXED FLAVOR"]) {
       assert.ok(joined.includes(part), part);
     }
     assert.ok(!joined.includes("Hajime"), "no signature");

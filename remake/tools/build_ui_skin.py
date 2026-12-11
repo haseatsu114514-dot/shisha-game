@@ -23,7 +23,6 @@ SLOT = {
 # source_sizeも固定して、別サイズの再生成画像へ古いcropを黙って適用しない。
 SPRITES = {
     "panel": {"source_size": (1254, 1254), "crop": (28, 30, 1227, 1218), "width": 640},
-    "button": {"source_size": (2172, 724), "crop": (48, 166, 2122, 544), "width": 960},
     "map-pin": {"source_size": (1448, 1086), "crop": (19, 165, 1430, 904), "width": 400},
     "heart": {"source_size": (1254, 1254), "crop": (48, 137, 1206, 1188), "width": 96},
     "reward-clean": {"source_size": (2172, 724), "crop": (5, 86, 2168, 633), "width": 800},
@@ -323,7 +322,7 @@ def build_craft_paper():
 KUJI_SOURCES = ROOT / "asset_sources/ui/kuji-gacha-20261111/processed"
 KUJI_OUT = ROOT / "remake/img/ui/kuji"
 KUJI_PARTS = {
-    # 胴: 軸（原画の中心）を中心にした正方形。六角の外接半径481px → 枠308pxで150px。
+    # 胴: 軸（原画の中心）を中心にした正方形。八角の外接半径481px → 枠308pxで150px。
     "garagara-drum": {"source_size": (1024, 1024), "crop": (17, 17, 1005, 1005), "width": 616},
     # 脚: 軸受けの中心(512,129)・足先の下端992。枠は box で [375, 265.6, 330, 337.3]（軸は上から26.4px）。
     "garagara-frame": {"source_size": (1024, 1024), "crop": (50, 55, 974, 1000), "width": 660},
@@ -495,13 +494,6 @@ def kuji_materials(name, pixels):
         region = np.asarray(Image.fromarray((wood * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(7))) / 255.0
         region = step(region, 0.42, 0.58)
         steel, wood = steel + wood * (1 - region), wood * region
-        # 軸頭（半径72px）と玉の出口の蓋は真鍮（穴などの暗い所は鉄の階調で黒く残す）。軸頭のまわりの輪は鉄
-        radius = np.hypot(xx - 511.5, yy - 511.5)
-        metal = (radius < 72) | ((xx > 700) & (xx < 802) & (yy > 648) & (yy < 750))
-        lit = step(high, 0.10, 0.20)
-        brass, steel, wood = np.where(metal, lit, brass), np.where(metal, 1 - lit, steel), np.where(metal, 0, wood)
-        ring = (radius >= 72) & (radius < 99)
-        steel, wood = np.where(ring, 1 - brass, steel), np.where(ring, 0, wood)
     elif name == "garagara-frame":
         # 軸受けの芯（半径46px）だけ真鍮。ほかは全部鉄（鉄の角の擦れた暖色を真鍮にしない）
         core = np.hypot(xx - 512, yy - 129) < 46

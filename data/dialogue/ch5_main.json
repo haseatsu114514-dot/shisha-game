@@ -607,7 +607,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "うん。……ほとんど、もらいものなんだ",
+          "text": "俺の手つき、ほとんど誰かにもらったものなんだ。だから、大事にしてる",
           "portrait": "hajime",
           "portrait_face": "smile"
         },
@@ -1264,6 +1264,22 @@
         {
           "speaker": "",
           "face": "",
+          "text": "お会計で、あの常連さんが鞄を肩に掛けた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "baito_normal",
+          "text": "……今日のミント、強すぎませんでしたか",
+          "portrait": false
+        },
+        {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……顔に出ないだけで、ちゃんと、うまいと思ってますよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "閉店後。椅子を上げ終えて、カウンターに突っ伏した。"
         },
         {
@@ -1382,6 +1398,11 @@
           "text": "翌朝。開店前に、黒板の前でチョークを握った。"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_tsumugi_chalkboard",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "窓辺で眠る、葉っぱの耳の猫。その尻尾の煙を、今日のおすすめの三行に巻きつけた。"
@@ -1390,6 +1411,10 @@
           "speaker": "",
           "face": "",
           "text": "隅に、小さく書き足す。『はじめての方も、どうぞ』。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
@@ -1911,6 +1936,11 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
+          "text": "名人の日も、ひどい日も、同じ一台が出る。そんな道具が作りたい"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
           "text": "世界大会の動画は、ご覧になりましたか"
         },
         {
@@ -2064,7 +2094,12 @@
         {
           "speaker": "sensu",
           "face": "serious",
-          "text": "あの晩の席を、どこの夜にも置きたい。だから、博士の側に立つ"
+          "text": "帰れる店を、全国に増やす。それが私の選んだ勝負だ"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "だから、博士と組んだ"
         },
         {
           "speaker": "hajime",
@@ -2594,6 +2629,11 @@
           "speaker": "dr_charcoal",
           "face": "smile",
           "text": "気温、湿度、吸う速さも見ています。言われる前に、直せる"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "最適解を出力しました。『もう一口』の確率は、算出中です"
         },
         {
           "speaker": "",
@@ -3240,6 +3280,16 @@
           "text": "もちろん。俺には分からないところ、教えてください"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "味をうまく言えないときは、そのままでいいですか"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "『なんか違う』も消さずに。あとで名前がつきます"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "博士が葉をほぐし、ボウルへ落としていく。量りの数字は、一度も見なかった。"
@@ -3274,6 +3324,21 @@
           "text": "……今、リコリスの甘さが出てきました"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "たまたま、かもしれないですけど"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "smile",
+          "text": "偶然ですか。では、もう一度だけ偶然をお願いします"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "トングが炭を戻し、同じだけずらす。少し遅れて、また甘さが来た。"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "博士が胸ポケットのペンを抜いた。画面の数字と、俺の言葉を、メモに並べて書く。"
@@ -3286,6 +3351,11 @@
           "speaker": "",
           "face": "",
           "text": "隣で、9000が二人の手元を見ていた。今日の一台も、記録に加わる。"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "学習を継続します。……次の対戦相手は、昨日の私です"
         },
         {
           "type": "hide_cg"
@@ -3947,6 +4017,16 @@
         {
           "speaker": "",
           "face": "",
+          "text": "王煙楼は、炭にかぶせたHMDの蓋を、しばらく眺めていた。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "私の若い頃にはなかった道具だ。少し……長く貸してくれ"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "一台が細くなった頃、王煙楼は鞄から細い金属の道具を出した。"
         },
         {
@@ -4414,6 +4494,16 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "おはようございます。今日は、よろしくお願いします"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "人と勝負するのは、初めてですか"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "前例を検索しました。あなたが一件目です"
         },
         {
           "speaker": "dr_charcoal",

@@ -201,6 +201,7 @@ await suite("ch1-opening-resume", async check => {
     await setup(page, { choice: "practice", auto: null });
     await page.evaluate(() => O.run("new"));
     const pour = page.locator('[data-test="water-pour"]');
+    await page.locator('.bench-guide[open] [data-test="bench-guide-close"]').click();
     await pour.waitFor();
     assert.equal(await page.locator(".bench-title").textContent(), "水入れ");
     assert.match(await page.locator('[data-test="water-coach"]').innerText(), /長押し/);

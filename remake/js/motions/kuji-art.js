@@ -4,6 +4,7 @@
 // 絵を採用したら、下の KUJI_ART に「名前: { url }」を1行足す（置き場所と大きさは部品ごとに決まっていて、絵は枠に収めて表示する）。
 // 依頼文と部品ごとの決まりは asset_sources/ui/kuji-gacha-20261111/prompts.md と README.md。
 import { el } from "../core/util.js";
+import { warmKujiOptics } from "./kuji-optics.js";
 
 const img = (name) => new URL(`../../img/ui/kuji/${name}.webp`, import.meta.url).href;
 
@@ -85,5 +86,5 @@ export function warmKujiArt(look = "walnut") {
       ...["card-s", "card-a", "card-b", "card-c", "card-last", "burst", "sparkle", "rail", "gift", "banner"].map(img)];
     warmed.set(key, Promise.all(urls.map((url) => new Promise((done) => { const pic = new Image(); pic.decoding = "async"; pic.onload = pic.onerror = done; pic.src = url; }))));
   }
-  return warmed.get(key);
+  return Promise.all([warmed.get(key), warmKujiOptics()]);
 }

@@ -27,9 +27,16 @@ export function pickTitleArt(manifest = DB.manifest) {
   return { ...art, url: assetUrl(`ui/title_arts/${art.file}`) };
 }
 
-export async function prepareTitleArt(art = pickTitleArt(), timeoutMs = 15000) {
-  if (await imageReady(art.url, timeoutMs)) return { ...art, ready: true };
+async function prepareFallback() {
   const backup = fallback();
-  await imageReady(backup.url, 15000);
+  await imageReady(backup.url, 1200);
   return { ...backup, ready: true };
+}
+
+export async function prepareTitleArt(art = pickTitleArt(), timeoutMs = 3500) {
+  if (await imageReady(art.url, timeoutMs)) return { ...art, ready: true };
+  const pending = imageReady.pending(art.url);
+  if (!pending) return prepareFallback();
+  // メニューは先に出し、遅れて届く絵は背景で描画する。代替絵は通信失敗のときだけ読む。
+  return { ...art, ready: true, fallbackOnFailure: pending.then(loaded => loaded ? null : prepareFallback()) };
 }

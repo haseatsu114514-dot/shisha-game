@@ -55,7 +55,6 @@ function readCutin(host) {
     graphic: host.dataset.art === "graphic",
     motion: host.dataset.motion || "sharp",
     color: cs.getPropertyValue("--accent").trim() || cs.getPropertyValue("--ci").trim() || "#c3b0ff",
-    secondary: cs.getPropertyValue("--secondary").trim() || "#ffffff",
     shadow: cs.getPropertyValue("--portrait-bg").trim() || "#0b0812",
     art: host.querySelector("img.ci-portrait")?.currentSrc || host.querySelector("img.ci-portrait")?.src || "",
     bg: host.querySelector("img.ci-art-background")?.currentSrc || host.querySelector("img.ci-art-background")?.src || "",
@@ -152,10 +151,10 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    // 名前帯を低くしたぶん（#4830）、字の上限も少し下げる（ふりがな・2行目の小さい名前ごと帯の中に収める）
+    // 2段の名前は副名のぶんだけ小さくする。ふりがなの余白は CSS で確保する。
     const size = Math.min(card.subName ? 5.8 : 6.9, 39.5 / Math.max(1, len));
     poster.dataset.m = card.motion;
-    poster.style.cssText = `--ci:${card.color};--ci2:${card.secondary};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
+    poster.style.cssText = `--ci:${card.color};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
     // 人物の配置（単位 --u の数）。実際の大きさは画面の縦の長さに合わせて css/look-vertical.css の .vt-cv-art が引く
     const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;
     if (frame) {
@@ -166,7 +165,6 @@ export function createCoverScene(frame, own) {
     poster.dataset.char = card.id;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);
     poster.replaceChildren(...[ // 無い物（null）は除く
-      el("i.vt-cv-flash"),
       card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
       el("i.vt-cv-veil"),
       card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
@@ -253,6 +251,7 @@ export function createCoverScene(frame, own) {
     }
     if (cutin) {
       if (cutin !== posterHost) {
+        poster.toggleAttribute("data-brief", cutin.hasAttribute("data-brief"));
         renderPoster(readCutin(cutin));
         posterHost = cutin;
       }
@@ -264,7 +263,10 @@ export function createCoverScene(frame, own) {
     // タイトルから本編を待つ間は、背景の右寄りにあるシーシャを縦の絵に収める。
     // 会話の絵が幕の下で先に見える時から、会話と同じ切り抜きで描く。
     const url = mirrorBackground(bg, titleLoading ? { focusX: 80 } : dialogueBackgroundOptions());
-    frame.setAmbient(url);
+    // 地図を開く前の待ちでは、前の背景（夜に替わる前の昼の地図・前の街の地図など）を出さず、暗い幕に一言だけ出す（VMC03）
+    const mapWait = !!state.preparation?.map;
+    bg.hidden = mapWait;
+    frame.setAmbient(mapWait ? "" : url);
     const label = state.preparation?.label;
     const read = label ? [{ text: label, size: 0 }] : cutin || title || titlePending || gap ? [] : readLines(roots.filter((node) => !node.matches(".cutin")));
     const pics = cutin || title || titlePending || gap ? [] : readArt(roots);

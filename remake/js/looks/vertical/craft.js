@@ -20,7 +20,8 @@ import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
-import { createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
+import { paginateForBox } from "../../vn/layout.js";
+import { showSpeechLines, createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
 import { waterView } from "./craft/water.js";
 import { mixView } from "./craft/mix.js";
@@ -77,6 +78,8 @@ const STEP_ICONS = {
   serve: '<circle cx="12" cy="6.6" r="1.4" class="f"/><path d="M4.2 17.3a7.8 7.8 0 0 1 15.6 0z"/><path d="M2.6 20.2h18.8"/>',
   care: '<path d="M3.5 18h17M5.5 18a6.5 6.5 0 0 1 13 0M12 9v2.5"/><circle cx="12" cy="7.6" r="1.3"/>',
 };
+// 雨の日の札の傘（24×24 の線画）
+const RAIN_ICON = '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>';
 export const craftIcon = (paths, viewBox = "0 0 24 24") => `<svg class="vtc-ic" viewBox="${viewBox}" aria-hidden="true">${paths}</svg>`;
 
 /** 写してよい作業台（表示中で、上に小窓・読み込み・操作する覆いが無い）。無ければ null。 */
@@ -168,6 +171,11 @@ export function createCraftScene(frame) {
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
     rankBox, rankMeter,
   ]);
+  // 雨の日の札（2026-12-11 オーナー・RNY02）: 雨の日の一台は、湿気で熱が入りにくい（蒸らしと吸い出しの温度の上がり方が遅い。
+  // craft/steam-climate.js・conditions.js）。本編の作業台の数値はそのままで、縦の画面ではこの札で知らせる。雨でない日は出さない
+  const weather = el("span.vtc-weather", { hidden: true, role: "img", "aria-label": "雨の日。湿気で熱が入りにくい", dataset: { test: "vt-craft-weather" } }, [
+    el("span", { html: craftIcon(RAIN_ICON) }), el("b", { text: "雨" }), el("small", { text: "湿気で熱が入りにくい" }),
+  ]);
   const thermo = createThermo(craftIcon);
   const drawGauge = createDrawGauge();
   const sayText = el("span.vtc-say-text");
@@ -221,7 +229,7 @@ export function createCraftScene(frame) {
     ]),
   ]);
   let introTimer = 0;
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion, countMotion;
@@ -232,7 +240,7 @@ export function createCraftScene(frame) {
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
   const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
-  intro.addEventListener("animationend", (event) => { if (event.animationName === "vtc-intro-leave") hideIntro(); });
+  intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
     const summary = liveGuide()?.querySelector(":scope > summary");
     if (summary) relayTap(summary);
@@ -439,7 +447,7 @@ export function createCraftScene(frame) {
 
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
-    if (!bench || introducedBenches.has(bench)) return;
+    if (!bench || panel?.dataset.lightBriefing === "true" || introducedBenches.has(bench)) return;
     introducedBenches.add(bench);
     clearTimeout(introTimer);
     intro.hidden = true;
@@ -461,6 +469,10 @@ export function createCraftScene(frame) {
     if (url !== ambientUrl) { ambientUrl = url; frame.setAmbient(url); }
   }
 
+  function fitCoach() {
+    if (!coachText) sayText.replaceChildren();
+    else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
+  }
   function sync() {
     bench = liveBench();
     const nextDef = viewFor(bench);
@@ -476,12 +488,17 @@ export function createCraftScene(frame) {
     syncIntro();
     syncSteps();
     syncRank();
+    const rainy = !!sessionAtBench(bench)?.environment?.rainy;
+    if (weather.hidden === rainy) weather.hidden = !rainy;
     view.sync(panel, bench);
     const say = view.coach(bench);
-    if (say !== coachText) { coachText = say; sayText.textContent = say; }
+    if (say !== coachText) {
+      coachText = say;
+      fitCoach();
+    }
     thermo.sync(view.thermo?.(bench) || null);
     const source = bench.querySelector(".draw-feel-gauge");
-    const hideDraw = !source || source.hidden;
+    const hideDraw = viewDef === waterView || !source || source.hidden;
     if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
     if (!hideDraw) {
       const { current, forecast } = source.dataset;
@@ -516,7 +533,7 @@ export function createCraftScene(frame) {
     },
     leave() { hideIntro(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
-    relayout() { backgroundDirty = true; spotlight.relayout(); },
+    relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},
   };
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { suite, assertFits, storageSnapshot } from "./support.mjs";
+import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
 
 const evidence = process.env.COMPARISON_DIR || fileURLToPath(new URL("../../../docs/qa/ch2-main/", import.meta.url));
 fs.mkdirSync(evidence, { recursive: true });
@@ -106,7 +106,10 @@ async function watchMusic(page) {
     window.__ch2SceneMusic = [];
     vn.hooks.onLine = (id, line) => {
       previous?.(id, line);
-      if (window.__ch2SceneMusic.at(-1)?.id !== id) window.__ch2SceneMusic.push({ id, key: audio.currentBgm() });
+      if (window.__ch2SceneMusic.at(-1)?.id !== id) {
+        const bg = document.querySelector('#bg .bg-img:last-child')?.dataset.sceneBg;
+        window.__ch2SceneMusic.push({ id, key: audio.currentBgm(), bg });
+      }
     };
   });
 }
@@ -148,6 +151,40 @@ async function screenshot(page, name) {
 }
 
 await suite('ch2-main', async check => {
+  await check('first-day-portrait-map-uses-shared-store-signs', async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import('./js/core/state.js');
+      const { advanceToChapterTwo, dayOneProgress } = await import('./js/chapters/ch2-progress.js');
+      const { acceptChapterTwoDeliveries } = await import('./js/chapters/ch2-deliveries.js');
+      const { resumeChapterTwo } = await import('./js/chapters/ch2.js');
+      const value = newGame();
+      Object.assign(value, { phase: 'cleared', day: 14 });
+      advanceToChapterTwo(value);
+      value.flags._vertical_map_tutorial_done = true;
+      dayOneProgress(value).stage = 'map';
+      acceptChapterTwoDeliveries(value);
+      await resumeChapterTwo();
+    });
+    const map = page.locator('.vt-map[data-region="widehanga"]');
+    await map.waitFor();
+    await page.waitForFunction(() => {
+      const image = document.querySelector('.vt-map[data-region="widehanga"] .vt-map-img');
+      return image?.src.endsWith('bg_widehanga_map_tall_day.webp') && image.naturalWidth > 0 && image.naturalWidth === image.naturalHeight;
+    });
+    for (const id of ['ch2_shop', 'ch2_ageha', 'ch2_kumicho', 'ch2_rei', 'ch2_c_station', 'ch2_tournament_hall']) {
+      const sign = map.locator(`.vt-pin[data-spot="${id}"] .vt-pin-sign.logo`);
+      assert.equal(await sign.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 250, 240)', id);
+    }
+    assert.equal(await page.locator('.vt-dest-type').textContent(), 'シーシャ屋');
+    assert.equal(await page.locator('.vt-map-objective').textContent(), '配達先');
+    await page.waitForFunction(() => {
+      const preview = document.querySelector('.vt-dest-photo');
+      return preview?.src.endsWith('bg_ch2_ageha_entry.webp') && preview.naturalWidth > 0;
+    });
+  }, {
+    pageEntry: `${baseURL}${baseURL.includes('?') ? '&' : '?'}look=vertical`,
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  });
   await check('specified-dialogue-music-restores-the-scene-track', async page => {
     await page.mouse.click(1, 1); // 実操作で既存AudioContextを解放する。
     await page.evaluate(async () => {
@@ -212,9 +249,12 @@ await suite('ch2-main', async check => {
     assert.equal(await musicOf(page), 'bgm_yuzugaya');
     for (const id of ['ch2_aquarium', 'ch2_sento', 'trpg_bar']) assert.equal(await page.locator(test(`pin-${id}`)).count(), 0, 'A meeting is not a spot introduction');
     for (const id of ['ageha', 'kuraudo', 'c_station', 'kumicho']) await visit(page, id, id !== 'c_station', true);
-    for (const id of ['ageha', 'kuraudo', 'kumicho']) {
-      const music = await page.evaluate(() => window.__ch2SceneMusic);
-      assert.equal(music.find(row => row.id === `ch2_city_${id}_inside`)?.key, 'bgm_yuzugaya');
+    const scenes = await page.evaluate(() => window.__ch2SceneMusic);
+    for (const [id, asset] of Object.entries({ ageha: 'ageha', kuraudo: 'rei', kumicho: 'kumicho' })) {
+      const bg = `bg_ch2_${asset}_entry.png`;
+      assert.equal(scenes.find(row => row.id === `ch2_city_${id}`)?.bg, bg, 'The first greeting line starts at the store');
+      assert.equal(scenes.find(row => row.id === `remake_ch2_delivery_${id}`)?.bg, bg, 'The handoff continues at the same store');
+      assert.equal(scenes.find(row => row.id === `ch2_city_${id}_inside`)?.key, 'bgm_yuzugaya');
     }
     // VOL13: 街の遊び場の紹介は初日に続けて読まず、DAY2以降にその店へ初めて通った時に読む（ch2_daily で確認）
     for (const id of ['ch2_aquarium', 'ch2_sento', 'trpg_bar']) assert.equal(await page.locator(test(`pin-${id}`)).count(), 0, 'Deliveries do not read the city introductions');

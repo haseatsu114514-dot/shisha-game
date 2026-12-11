@@ -16,6 +16,8 @@ const ALLOWED = [
   { file: "remake/css/vn.css", selector: ".vn-text", reason: "会話の本文は vn/text.js の autoWrap が改行を入れる" },
   { file: "remake/css/craft.css", selector: ".audience-note", reason: "審査員の一言は craft/audience.js が autoWrap で改行を入れる（シーシャ作りは保留中）" },
   { file: "remake/css/daily.css", selector: ".xfer-text", reason: "セーブの引っ越しの英数字の文字列。どこで折れてもよい" },
+  { file: "remake/css/daily.css", selector: ".lime-bubble", reason: "LIME の本文は vn/text.js が文節の境界に <wbr> を入れる" },
+  { file: "remake/css/look-vertical-sheet.css", selector: ".vt-sheet-pane .s-lime-bubble", reason: "縦画面の LIME は元の吹き出しの <wbr> をシートに写す" },
   { file: "remake/css/daily-menu.css", selector: ".dm-flavor-name", reason: "フレーバー名を一語として保つ（overflow-wrap: anywhere で溢れだけ防ぐ）" },
   { file: "remake/css/look-vertical.css", selector: ".vt-choice b.vt-ph", reason: "縦画面の返事は looks/vertical/talk.js が phraseChunks で文節ごとに <wbr> を入れる（Safari は auto-phrase 非対応・#4716）" },
 ];

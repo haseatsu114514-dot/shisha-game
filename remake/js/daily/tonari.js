@@ -509,7 +509,7 @@ async function serveFloor(owner, signal, getAllowances) {
   if (!current()) return null;
   const floorPerks = growthFloorPerks(owner);
   const visitor = drawNamedGuest(owner, seed, progress.nights, view.FLOOR_VISITORS, floorPerks?.floorRare || 0, {
-    affinityLevel, seenGuests: readGalleryProgress().floorGuests,
+    affinityLevel, seenGuests: readGalleryProgress().floorGuests, rainy: isRainy(), // 雨の営業は、なじみの顔が寄りやすい（RNY01）
   });
   // 第5章は、つむぎがスタッフとして店にいる日（出張の日は除く）。雑談の一部がつむぎの話になる（TFL69）
   const staff = owner.chapter >= 5 && tsumugiAtTonari(owner) ? "tsumugi" : null;

@@ -15,9 +15,9 @@ const manifest = { portraitVariants: { new: {
 } } };
 const resolved = (folder, face, extra = {}) => ({ folder, face, style: 'new', rel: `sprites/x/${folder}_${face}.png`, h: .5, b: 0, ax: .5, aspect: .7, topOverhang: 0, ...extra });
 
-const fallbackBackgrounds = ['bg_title.png', 'bg_osu_map_day.png',
+const fallbackBackgrounds = ['bg_title.png', 'bg_osu_map_tall_day.png', 'bg_osu_map_tall_night.png',
   'bg_axe_lane.png', 'bg_axe_lane_aim.png', 'bg_axe_lane_aim_ready.png'];
-const backgrounds = ['bg_street_day.png', 'bg_street_night.png', ...fallbackBackgrounds];
+const backgrounds = ['bg_osu_map_day.png', 'bg_osu_map_night.png', 'bg_street_day.png', 'bg_street_night.png', ...fallbackBackgrounds];
 data.useManifest({ backgrounds, webp: backgrounds.map(name => `backgrounds/${name}`),
   portraits: { tsumugi: { faces: ['normal', 'smile'], h: .8, b: 0, ax: .5, aspect: .75 } },
   portraitVariants: { new: { tsumugi: manifest.portraitVariants.new.tsumugi } } });
@@ -36,6 +36,15 @@ test('first launch uses current art for backgrounds and portraits', () => {
   data.setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
   assert.doesNotMatch(data.portraitInfo('tsumugi', 'normal', 'new').src, /\/dot\//);
   assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/bg_street_day.webp');
+});
+
+test('Tosu preload and scene references resolve directly to square art', () => {
+  for (const time of ['day', 'night']) {
+    const id = 'bg_osu_map_' + time;
+    const expected = 'img/backgrounds/bg_osu_map_tall_' + time + '.webp';
+    assert.equal(data.bgUrl(id), expected);
+    assert.equal(data.sceneBg('res://assets/backgrounds/' + id + '.png', time).url, expected);
+  }
 });
 
 test('legacy background settings adopt the new default and keep other preferences', () => {

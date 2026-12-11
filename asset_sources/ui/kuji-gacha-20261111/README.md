@@ -8,6 +8,7 @@
 ## 原画の記録
 
 原画は `raw/`（生成の記録は `raw/GENERATION.md`。依頼は Issue #3228、納品は PR #3251）。透明の清書・寸法合わせをした後処理版は `processed/`（#3313・記録は `processed/PROCESSING.md`）。
+胴・脚・台・ハンドル・受け皿と5色の玉は、自作のBlenderモデルから書き出した透過画像を使用。木目と照明を画像に焼き込み、回転と排出はゲーム側で動かす。
 採用版の正本は `processed/` のPNGで、`assets/ui/` へは複製しない（同じ絵をLFSに二重に置かない）。
 配信用の WebP は `python3 remake/tools/build_ui_skin.py kuji` で `processed/` から部品の枠に合わせて切り出して作る（切り出しと大きさは同ファイルの `KUJI_PARTS`）。
 
@@ -61,7 +62,7 @@
 
 | 部品（`KUJI_ART` の名前） | 原画 | 枠（left, top, 幅×高さ） | 合わせる点 |
 |---|---|---|---|
-| `drum` | `garagara-drum` | 軸を中心に 308×308 | 六角の外接半径が150（左右の角が枠の端から4内側）。軸頭が枠の中心。回すのは CSS の回転。厚みは同じ六角を右上へ7枚ずらして重ねて出している（`.kj-drum-side`） |
+| `drum` | `garagara-drum` | 軸を中心に 308×308 | 八角の外接半径が150。軸頭が枠の中心。回すのは CSS の回転。厚みは同じ八角を右上へ7枚ずらして重ねて出している（`.kj-drum-side`） |
 | `frame` | `garagara-frame` | 375, 274, 330×330 | 軸受けの中心が枠の上から18・左右の中央。足の先が枠の下端近く。奥の脚は同じ絵を暗くして右上へずらす（`.kj-frame-far`） |
 | `base` | `garagara-base` | 320, 560, 440×64 | 板の幅が約424。原画は3:2なので、切り出してから枠に合わせる |
 | `handle` | `garagara-handle` | 400, 152, 280×280（中心が軸） | 軸の円の中心が枠の中心、握りの中心が軸から右へ104。切り出し後に軸が中心へ来るよう余白を足す |
@@ -81,3 +82,19 @@
 | `gift` | `.kj-gift`（絵の無い景品の包み）。中の `<i>` 3つは消す |
 | `banner` | `.kj-banner`（S賞の「大当たり」の帯の地）。字はそのまま |
 | `sparkle` | `motions/kuji-fx.js` の `star`（十字のきらめき）を、この絵の加算描画に替える |
+
+## 縦画面のガラスの予告・箔・上位賞の札
+
+抽選前に映す真鍮の軸には30枚のカットガラスがはまっている。琥珀色は期待度の予告。虹が一周するS賞、逆に回って銀紫に変わるラストワン賞では、同じ軸が回転中の抽選器にも見える。着地後に接写する金の玉と黒真珠、5種類を各6方向から撮影した箔は同じBlenderの撮影シーンで作った。札の箔押しは別の版で描いてある。店の景品名や説明はゲームのデータを読む。
+
+リポジトリのルートから次のコマンドで撮り直せる。Blender 4.3、Python 3、Pillow、NumPyを使う。
+
+```sh
+src=asset_sources/ui/kuji-gacha-20261111/optics
+mkdir -p /tmp/kuji-studio
+KUJI_BLEND=/tmp/kuji-studio/optics.blend blender -b -P "$src/render.py" -- /tmp/kuji-studio
+python3 "$src/pack.py" /tmp/kuji-studio remake/img/ui/kuji
+python3 "$src/engraving.py" remake/img/ui/kuji
+```
+
+`projection.json` は真鍮の輪の画面座標を記録する。接写用カメラを動かすときは `remake/js/motions/kuji-opening.js` の中心・投影軸と、`pack.py` が出力する切り出しの左上も合わせる。

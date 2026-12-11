@@ -1711,7 +1711,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           const short = session.wallet.balance < meal.price;
           return choice(meal.id, meal.name + "　" + (meal.price ? yen(meal.price) : "無料") + (short ? "（残高不足）" : ""),
             usual && meal.id === "usual", short);
-        }), el("small", { text: "所持金 " + yen(session.wallet.balance) + "　上等な餌ほど似顔猫が寄りやすい" })]);
+        }), el("small", { text: "所持金 " + yen(session.wallet.balance) + "　上等なごはんほど、みんなに似た猫が来やすい" })]);
     }
     function setFood(menu) {
       const choice = menu?.querySelector("input:checked")?.value;

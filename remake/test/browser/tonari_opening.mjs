@@ -19,7 +19,7 @@ async function setup(page) {
     const opening = await import("./js/scenes/tonari-opening.js");
     core.newGame();
     core.config.textSpeed = 4;
-    // 炭カットの原寸と描画を現行（非ドット）アートで検証する。ドット差し替えは dot_art.mjs が担当。
+    // 冒頭の立ち絵と背景を現行（非ドット）アートで検証する。ドット差し替えは dot_art.mjs が担当。
     core.config.dotBackgrounds = false;
     // このスイートは未読の場面もSKIPで進める前提。SKIP既定が既読のみ（#4214 U-08）になったため、検査では「全部」に設定する。
     core.config.skipSeenOnly = false;
@@ -173,16 +173,10 @@ await suite("tonari-opening", async check => {
           // #3812: 店内の絵は寄ったり引き戻したりしない（退店後の席 empty も店内の引きのまま）。
           assert.equal(await page.locator(".tonari-opening .to-room").evaluate(node => getComputedStyle(node).transform), "none",
             `The room must not zoom on the ${cue} cut`);
-          if (["coal", "bowl", "hose", "empty", "lamps"].includes(cue)) {
+          if (["bowl", "hose", "empty", "lamps"].includes(cue)) {
             await page.screenshot({ path: path.join(captures, `${label}-${cue}.png`) });
           }
-          if (cue === "coal") {
-            const coal = page.locator("img.to-coal");
-            assert.equal(await coal.count(), 1);
-            assert(await coal.evaluate(image => image.complete && image.naturalWidth > 1280
-              && image.src.endsWith("bg_tonari_opening_coal.webp")), "Adopted single-image coal cut did not decode");
-            assert.equal(await page.locator(".to-hand, .to-ember").count(), 0, "Old composite remained");
-            await assertFits(page, "img.to-coal");
+          if (cue === "bowl") {
             // LOGは冒頭のカットや本文を進めず、閉じた後に同じ場面へ戻る。
             await page.locator('[data-test="vn-log"]').click();
             await page.locator(".vn-log.show").waitFor();
@@ -207,10 +201,11 @@ await suite("tonari-opening", async check => {
         // 長い既存の内心は同じ台詞の2ページ目に進む。onLineはページ送りでは再発火しない。
         await page.waitForFunction(before => O531.lines.length > before.count || document.querySelector(".vn-text").textContent !== before.text, before);
       }
-      assert.deepEqual(await page.evaluate(() => O531.cues), ["room", "lamps", "room", "coal", "bowl", "customer", "hose", "depart", "empty", "room"]);
+      assert.deepEqual(await page.evaluate(() => O531.cues), ["room", "lamps", "room", "room", "bowl", "customer", "hose", "depart", "empty", "room"]);
+      await page.waitForFunction(() => document.querySelector(".vn-next.show") && document.querySelector(".vn-text")?.textContent.includes("おう、はじめ"));
       await page.evaluate(() => { O531.vn.vnTest.turbo = true; });
       await page.keyboard.press("Enter");
-      await page.waitForFunction(() => O531.done);
+      await page.waitForFunction(() => O531.done, null, { timeout: 55000 });
       await assertClean(page);
       // 次の会話にも前のフックが届く。手元の絵は出ない。
       await page.evaluate(() => O531.vn.play({ dialogue_id: "__after_opening", lines: [{ speaker: "", text: "次の場面。" }] }));
@@ -229,8 +224,8 @@ await suite("tonari-opening", async check => {
       return style.animationName === "none" && style.transitionDuration === "0s";
     })));
     await page.locator('[data-test="vn-skip"]').click();
-    await page.locator(".vn-choices.show").waitFor();
-    assert(await page.evaluate(() => ["coal", "bowl", "hose", "empty"].every(cue => O531.cues.includes(cue))));
+    await page.locator(".vn-choices.show").waitFor({ timeout: 55000 });
+    assert(await page.evaluate(() => ["bowl", "hose", "empty"].every(cue => O531.cues.includes(cue))));
     await page.evaluate(() => O531.controller.abort());
     await page.waitForFunction(() => O531.done);
     assert(await page.evaluate(() => O531.result.cancelled));
@@ -253,21 +248,51 @@ await suite("tonari-opening", async check => {
     await assertClean(page);
   });
 
-  await check("missing-coal-keeps-dialogue-playable", async page => {
+  await check("portrait-hajime-self-introduction-and-room", async page => {
     await setup(page);
-    await page.route("**/bg_tonari_opening_coal.webp", route => route.fulfill({ status: 200, contentType: "image/png", body: "invalid image" }));
+    const coalRequests = [];
+    page.on("request", request => {
+      if (request.url().includes("bg_tonari_opening_coal.")) coalRequests.push(request.url());
+    });
     await page.evaluate(() => {
       const source = O531.data.DB.dialogues.ch1_opening;
-      O531.launch({ dialogue: { ...source, lines: source.lines.filter(line => line.shot === "coal"), branches: {} } });
+      const start = source.lines.findIndex(line => line.text?.includes("バイト歴3ヶ月"));
+      const end = source.lines.findIndex(line => line.shot === "bowl");
+      O531.launch({ dialogue: { ...source, lines: source.lines.slice(start, end + 1), branches: {} } });
     });
-    await page.locator("#vn.active").waitFor();
-    assert.equal(await page.locator(".tonari-opening").getAttribute("data-shot"), "room");
-    assert.equal(await page.locator(".to-coal").count(), 0);
+    const opening = page.locator(".vt-opening.tonari-opening");
+    const text = page.locator('[data-test="vt-text"]');
+    const next = page.locator("#vn .vn-next.show");
+    const advance = async () => {
+      await next.waitFor({ state: "attached" });
+      const before = await text.textContent();
+      await page.locator('[data-test="vt-a"]').tap();
+      await page.waitForFunction(previous => document.querySelector('[data-test="vt-text"]')?.textContent !== previous, before);
+    };
+    const assertFace = async face => {
+      const actor = page.locator(`.vt-actor[data-id="hajime"][data-face="${face}"]:not(.leave)`);
+      await actor.waitFor();
+      assert(await actor.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+    };
+
+    await next.waitFor({ state: "attached" });
+    assert.match(await text.textContent(), /バイト歴3ヶ月/);
+    await assertFace("normal");
+    // 入力を開いた時の保護時間を過ぎてから、自己紹介の2行を読む。
     await page.waitForTimeout(350);
-    await page.keyboard.press("Enter");
+    while (!(await text.textContent()).includes("悪くないんじゃないかな")) await advance();
+    await assertFace("smile");
+    while (!(await text.textContent()).includes("トングで炭をつかむ")) await advance();
+    await page.locator('.vt-actor[data-id="hajime"]').waitFor({ state: "detached" });
+    assert.equal(await opening.getAttribute("data-shot"), "room");
+    assert.equal(await page.locator(".to-coal").count(), 0);
+    assert.deepEqual(coalRequests, []);
+
+    await page.evaluate(() => O531.controller.abort());
     await page.waitForFunction(() => O531.done);
+    await opening.waitFor({ state: "detached" });
     await assertClean(page);
-  });
+  }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check("preview-start-stop-replay-preserves-storage", async page => {
     await page.evaluate(() => {
@@ -278,13 +303,14 @@ await suite("tonari-opening", async check => {
     const before = await storageSnapshot(page);
     await page.goto(new URL("opening-preview.html", page.url()).href);
     await page.waitForFunction(() => !document.getElementById("opening-play").disabled);
-    for (const shot of ["hose", "coal"]) {
+    assert.equal(await page.locator('#opening-from option[value="coal"]').count(), 0);
+    for (const shot of ["hose", "bowl"]) {
       await page.selectOption("#opening-from", shot);
       await page.click("#opening-play");
       await page.locator(`.tonari-opening[data-shot="${shot}"]`).waitFor();
-      if (shot === "coal") {
+      if (shot === "bowl") {
         await page.locator('[data-test="vn-auto"]').click();
-        await page.locator('.tonari-opening[data-shot="bowl"]').waitFor({ timeout: 15000 });
+        await page.locator('.tonari-opening[data-shot="customer"]').waitFor({ timeout: 15000 });
       }
       await page.click("#opening-stop");
       await page.waitForFunction(() => !document.getElementById("opening-play").disabled);
