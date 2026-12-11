@@ -230,6 +230,10 @@
 /* 小窓（縦長のシート）: 設定の行・セーブの枠・規則の紙 */
 .vt-sheet-pane[data-kind="modal"] .rs-head .rs-h, .vt-sheet-pane[data-kind="log"] .rs-head { font-size: calc(var(--d) * 16); line-height: calc(var(--d) * 19); color: var(--r-gold); }
 .vt-sheet-pane .s-modal-body { gap: calc(var(--d) * 5); }
+.vt-sheet-pane[data-kind="modal"]:has([data-test="sheet-lemon-gift-close"]) .rs-crop {
+  width: min(100%, calc(var(--d) * 60 * var(--crop-ar, 1)));
+  height: auto;
+}
 .vt-sheet-pane .s-modal-actions { gap: calc(var(--d) * 4); }
 .vt-sheet-pane .s-modal-actions > .rs-btn { flex: 1 1 0; justify-content: center; }
 .vt-sheet-pane[data-kind="modal"] .rs-body > .s-modal-actions { display: flex; flex-direction: column; }
@@ -291,6 +295,11 @@
 }
 .vt-sheet-host .vt-sheet-pane .rs-foot > .rs-btn.s-xfer-action {
   min-height: max(44px, calc(4.4 * var(--u)));
+}
+/* DATA だけは、縦画面の操作名を折り返しで分断しない。 */
+:root:has(#modal.show .xfer-handoff-menu) .vt-sheet-host .vt-sheet-pane[data-kind="modal"] .rs-foot > .rs-btn.s-xfer-action,
+.vt-sheet-pane .s-xfer-hub .s-xfer-section:first-child .s-xfer-btns > .rs-btn {
+  flex-basis: 100%;
 }
 
 /* 店の生成りの紙と紫の差し色（shop.css）を、縦の見出し・商品カード・会計に使う。売り場から開く商品の説明（data-tone="shop"）も同じ色 */

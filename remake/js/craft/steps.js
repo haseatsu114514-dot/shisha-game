@@ -1,6 +1,6 @@
 import { equipmentFamilyName, matchingEquipmentStyle } from "./equipment-style.js";
 import { updateDrawGauge } from "./draw-gauge.js";
-import { drawResistance, lightDrawLesson } from "./draw-feel.js";
+import { drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
 // 選ぶ工程: 機材・配合・詰め・炭の配置・蒸らし時間。
 import { el, sleep, clamp } from "../core/util.js";
@@ -652,6 +652,8 @@ export async function stepPack(cs) {
   await waitBenchReady(cs, "pack");
   if (state !== owner) throw new DOMException("Packing owner changed", "AbortError");
   const lightLesson = lightDrawLesson(cs);
+  const currentDraw = drawResistance(cs);
+  const lighten = lightLesson && drawLabel(currentDraw) !== "軽い";
   const panel = stepPanel("pack", "パッキング", lessonHint(cs, "pack", "空気の通り道を作る。詰め方で抜けと熱の入り方が変わる"));
   if (!await explainStepOnce(cs, "pack")) return;
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
@@ -661,7 +663,7 @@ export async function stepPack(cs) {
     { value: "firm", label: "デンスパック", surface: "密に詰める・重い吸い心地",
       desc: "温まりにくい・葉が長持ち" },
   ];
-  let selected = lightLesson && autoSkill() ? options[0] : options.find(o => o.value === cs.pack) || options[1];
+  let selected = lighten && autoSkill() ? options[0] : options.find(o => o.value === cs.pack) || options[1];
   // 選択肢の副文と下の注記は、スマホでは画面に出さず「?」で読む（#2862・ミニゲーム共通のUI方針）。PCは画面にも残す。
   benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [
     el("ul", options.map(o => el("li", [el("b", { text: o.label }), el("span", { text: o.surface })]))),
@@ -695,20 +697,21 @@ export async function stepPack(cs) {
     temperatureHint,
   ]);
   const choices = options.map(option => el("button.pack-choice", {
-    type: "button", dataset: { test: `opt-${option.value}`, recommended: String(lightLesson && option.value === "fluffy") },
+    type: "button", dataset: { test: `opt-${option.value}`, recommended: String(lighten && option.value === "fluffy") },
     onclick: () => { selected = option; SE.select(); draw(); },
   }, [illustrated ? packingMark(option.value) : null, el("b", { text: option.label }), el("small", { text: option.surface })]));
   function draw() {
     if (lesson) {
-      confirm.disabled = selected.value !== "fluffy";
-      lesson.textContent = confirm.disabled ? "軽めの注文だ。葉に隙間を残す「ふんわり」を選べ"
+      confirm.disabled = lighten && selected.value !== "fluffy";
+      lesson.textContent = !lighten ? "今は軽い。完成予想を見て選べ"
+        : confirm.disabled ? "軽めの注文だ。葉に隙間を残す「ふんわり」を選べ"
         : "それだ。ふんわりなら空気が通りやすい";
     }
     vessel.dataset.pack = selected.value;
     vessel.setAttribute("aria-label", `${DB.equipById[cs.equip.bowl]?.name || "ハガル"}：${selected.label}。${selected.surface}`);
     vessel.replaceChildren(packingBowlPreview(cs, selected.value));
     const effect = renewalCraft(cs) ? configEffectLabel("pack", selected.value) : ""; // 完成品への効果の札はリニューアルだけ（CRN16）
-    updateDrawGauge(drawGauge, drawResistance(cs), drawResistance({ ...cs, pack: selected.value }));
+    updateDrawGauge(drawGauge, currentDraw, drawResistance({ ...cs, pack: selected.value }));
     caption.replaceChildren(...[el("b", { text: selected.label }), el("p", { text: selected.desc }),
       effect && el("small.pack-effect", { text: `完成品：${effect}`, dataset: { test: "pack-effect" } })].filter(Boolean));
     choices.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === selected)));

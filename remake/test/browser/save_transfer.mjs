@@ -1,7 +1,7 @@
 // セーブの書き出し／読み込み・全画面の案内（#2856）。保存形式は変えず、今の保存内容を包んで往復できること。
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const SAVED = { day: 9, money: 31415, phase: "daily", slot: 1 };
 const KEYS = ["suien_remake_save", "suien_remake_slot1", "suien_remake_gallery", "suien_remake_gallery_progress", "suien_remake_cycle"];
@@ -55,6 +55,8 @@ const assertReadableDialog = async page => {
   });
   assert(layout.fits, `dialog must be centered without clipped text: ${JSON.stringify(layout)}`);
 };
+const portraitEntry = new URL(baseURL);
+portraitEntry.searchParams.set("look", "vertical");
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 await suite("save-transfer", async check => {
@@ -65,6 +67,7 @@ await suite("save-transfer", async check => {
     const originBefore = await rawOf(page);
     const other = await page.context().browser().newContext();
     try {
+      await other.route("**/cloud-save-config.json", route => route.fulfill({ json: {} }));
       const recipient = await other.newPage();
       const boot = async p => { await p.locator('[data-test="title-new"]').waitFor({ timeout: 30000 }); };
       await recipient.goto(url);
@@ -116,7 +119,30 @@ await suite("save-transfer", async check => {
     }
   });
 
+  await check("online-backup-opens-from-data-instead-of-a-title-row", async page => {
+    await page.route("**/cloud-save-config.json", route => route.fulfill({
+      json: { apiKey: "test", authDomain: "example.invalid", projectId: "test", appId: "test" },
+    }));
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    const titleMenu = page.locator('[data-test="vt-title-menu"]');
+    await titleMenu.waitFor();
+    assert.equal(await titleMenu.getByText("クラウド保存", { exact: true }).count(), 0);
+    await titleMenu.locator('[data-test="vt-title-save-transfer"]').click();
+    const backup = page.getByRole("dialog", { name: "引き継ぎ&バックアップ" });
+    await backup.getByRole("button", { name: "オンラインのセーブを確認" }).waitFor();
+    assert.equal(await backup.getByRole("button", { name: "今のセーブをコピー" }).count(), 1);
+    assert.equal(await backup.getByRole("button", { name: "コピーしたセーブを読み込む" }).count(), 1);
+    await page.keyboard.press("Escape");
+    await backup.waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#modal.show").count(), 0, "Escape must close DATA without opening online backup");
+  }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   await check("transfer-code-restores-current-save-and-settings-in-empty-profile", async page => {
+    const useLocalSaveOnly = context => context.route("**/cloud-save-config.json", route => route.fulfill({ json: {} }));
+    await useLocalSaveOnly(page.context());
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
     await seed(page);
     await page.evaluate(async () => {
       const { config, saveConfig } = await import("./js/core/state.js");
@@ -124,15 +150,19 @@ await suite("save-transfer", async check => {
       saveConfig();
     });
     const senderSave = await rawOf(page);
-    await openTransfer(page);
-    await page.locator('[data-test="transfer-code-issue"]').click();
-    const code = await page.locator('[data-test="export-text"]').inputValue();
+    await page.locator('[data-test="vt-title-save-transfer"]').click();
+    await page.locator('[data-test="sheet-transfer-code-issue"]').click();
+    // タイトルの引き継ぎシートが発行画面に切り替わってから、コピー専用か検査する。
+    await page.locator('[data-test="sheet-export-copy"]').waitFor({ state: "visible" });
+    assert.equal(await page.locator('[data-test="sheet-export-file"]').count(), 0);
+    assert.equal(await page.locator('[data-test="sheet-export-copy"]').count(), 1);
+    const code = await page.locator('[data-test="sheet-export-text"]').inputValue();
     assert.match(code, /^SUIEN-SAVE2:/);
-    await page.locator('[data-test="export-close"]').click();
-    await page.locator('[data-test="transfer-code-close"]').click();
+    await page.locator('[data-test="sheet-export-close"]').click();
 
     const other = await page.context().browser().newContext({ reducedMotion: "reduce" });
     try {
+      await useLocalSaveOnly(other);
       const recipient = await other.newPage();
       const boot = async () => {
         await recipient.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
@@ -140,11 +170,13 @@ await suite("save-transfer", async check => {
       };
       const configRaw = () => recipient.evaluate(() => localStorage.getItem("suien_remake_config"));
       const preview = async () => {
-        await recipient.locator('[data-test="title-save-transfer"]').click();
-        await recipient.locator('[data-test="transfer-code-import"]').click();
-        await recipient.locator('[data-test="import-text"]').fill(code);
-        await recipient.locator('[data-test="import-go"]').click();
-        await recipient.locator('[data-test="import-confirm"]').waitFor();
+        await recipient.locator('[data-test="vt-title-save-transfer"]').click();
+        await recipient.locator('[data-test="sheet-transfer-code-import"]').click();
+        assert.equal(await recipient.locator('[data-test="sheet-import-pick"]').count(), 0);
+        assert.equal(await recipient.locator('[data-test="sheet-import-file"]').count(), 0);
+        await recipient.locator('[data-test="sheet-import-text"]').fill(code);
+        await recipient.locator('[data-test="sheet-import-go"]').click();
+        await recipient.locator('[data-test="sheet-import-confirm"]').waitFor();
         assert.equal(await recipient.evaluate(() => document.activeElement?.dataset.test), "import-abort");
       };
       await recipient.goto(page.url());
@@ -160,7 +192,7 @@ await suite("save-transfer", async check => {
       await preview();
       assert.deepEqual(await rawOf(recipient), before);
       assert.equal(await configRaw(), settingsBefore);
-      await recipient.locator('[data-test="import-abort"]').click();
+      await recipient.locator('[data-test="sheet-import-abort"]').click();
       assert.deepEqual(await rawOf(recipient), before);
       assert.equal(await configRaw(), settingsBefore);
 
@@ -168,10 +200,10 @@ await suite("save-transfer", async check => {
       await boot();
       await preview();
       const reloaded = recipient.waitForNavigation({ waitUntil: "load" });
-      await recipient.locator('[data-test="import-confirm"]').click();
+      await recipient.locator('[data-test="sheet-import-confirm"]').click();
       await reloaded;
       await boot();
-      assert(await recipient.locator('[data-test="title-continue"]').isEnabled());
+      assert(await recipient.locator('[data-test="vt-title-continue"]').isEnabled());
       const restored = await rawOf(recipient);
       assert.equal(restored.suien_remake_save, senderSave.suien_remake_save);
       assert.deepEqual(JSON.parse(restored.suien_remake_gallery), ["cg_previous_cycle"]);
@@ -182,7 +214,7 @@ await suite("save-transfer", async check => {
     } finally {
       await other.close();
     }
-  }, { reducedMotion: "reduce" });
+  }, { pageEntry: portraitEntry.href, reducedMotion: "reduce" });
 
   await check("export-escape-closes-only-export", async page => {
     await seed(page);
@@ -288,7 +320,7 @@ await suite("save-transfer", async check => {
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();
       const guide = await page.locator('[data-test="save-storage-guide"]').textContent();
-      for (const phrase of ["同じ配布リンク", "アカウントは不要", "自動では移りません", "シークレットモード", "ファイルを保存", "ホーム画面版"]) {
+      for (const phrase of ["同じ配布リンク", "アカウントは不要", "Xアプリの中", "SafariやChrome", "前のセーブが表示されないことがあります", "今のセーブをコピー", "コピーしたセーブを読み込む", "貼り付け", "別の「書き出し」と「読み込み」", "シークレットモード"]) {
         assert(guide.includes(phrase), phrase);
       }
       await assertSizes(page, `${TOP} .modal-actions button`);
