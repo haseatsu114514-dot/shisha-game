@@ -611,7 +611,7 @@ export function applyVolumes() {
   // 曲の切替後もフェード中の旧曲は鳴っている。無音設定を即座に反映し、
   // 予約済みのフレームが音量を戻さないようフェードごと終了する。
   if (muted || !(Number(config.bgmVolume) > 0)) {
-    for (const a of retiringBgm) {
+    for (const a of retiringBgm.keys()) {
       elFades.get(a)?.(false);
       a.volume = 0;
       a.pause();
@@ -632,12 +632,13 @@ export function setRainAmbience(mode = null) {
 
 function stopRain() {
   if (!rainLoop) return;
-  rainLoop.gain.gain.setValueAtTime(0, ctx.currentTime);
-  rainLoop.source.stop();
-  rainLoop.source.disconnect();
-  rainLoop.filter.disconnect();
-  rainLoop.gain.disconnect();
+  const { source, filter, gain } = rainLoop;
   rainLoop = null;
+  source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+  // 早送りで雨のない場面へ移っても、波形の途中で音を切らない。
+  const now = ctx.currentTime;
+  gain.gain.setTargetAtTime(0, now, .02);
+  source.stop(now + .14);
 }
 
 function syncRain() {
@@ -1416,9 +1417,17 @@ export function createContinueAudio({ enabled = true } = {}) {
 
 let currentKey = null;
 let currentEl = null;
-const retiringBgm = new Set();
+const retiringBgm = new Map(); // 再生要素 → 曲のキー
 let synthStop = null;
 let pendingBgm = null;
+
+function fadingBgm(key) {
+  let previous = null;
+  for (const [audio, fadingKey] of retiringBgm) {
+    if (fadingKey === key && !audio.paused && audio.volume > 0 && audio.readyState >= 3) previous = audio;
+  }
+  return previous;
+}
 
 // 実ファイルが無い曲の代用: key → 合成パターン
 const SYNTH_FALLBACK = {
@@ -1697,7 +1706,7 @@ export function preloadBgm(key) {
   return entry.ready;
 }
 
-export function playBgm(key) {
+export function playBgm(key, { resumeFading = false } = {}) {
   // 取得・復号の失敗で要素を手放した曲は、同じキーでも次の要求で再試行する。
   if (key === currentKey && currentEl && !preparedBgm.has(bgmUrl(key))) return;
   stopBgm(0.6);
@@ -1708,6 +1717,15 @@ export function playBgm(key) {
   const c = ensureCtx();
   // タイトル曲は起動中に先読みしても、最初の操作までは再生しない。
   if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }
+  // 短い会話を SKIP して元の曲に戻るときは、消えかけの曲を同じ位置と音量から戻す。
+  const previous = resumeFading && fadingBgm(key);
+  if (previous) {
+    retiringBgm.delete(previous);
+    currentEl = previous;
+    resetBgmTempo();
+    fadeEl(previous, () => bgmLevel(key), 600);
+    return;
+  }
   const url = bgmUrl(key);
   if (url) {
     const packed = url.endsWith(".bgm");
@@ -1797,7 +1815,7 @@ export function silenceBgm({ ui = false } = {}) {
     for (const voice of seVoices) if (isUiSe(voice.file)) voice.stop();
   }
   if (currentEl) currentEl.muted = true;
-  for (const a of retiringBgm) a.muted = true;
+  for (const a of retiringBgm.keys()) a.muted = true;
   bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
   if (bgmBus) bgmBus.gain.value = 0;
   let released = false;
@@ -1807,7 +1825,7 @@ export function silenceBgm({ ui = false } = {}) {
     if (ui) uiSilences--;
     if (--bgmSilences) return;
     if (currentEl) currentEl.muted = false;
-    for (const a of retiringBgm) a.muted = false;
+    for (const a of retiringBgm.keys()) a.muted = false;
     bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
     if (bgmBus) bgmBus.gain.value = config.mute || config.muted || bgmPaused ? 0 : config.bgmVolume * bgmDuck;
   };
@@ -1830,14 +1848,17 @@ export function duckBgm(level = 1, ms = 150) {
 }
 
 export function stopBgm(fadeSec = 0.8) {
+  const key = currentKey;
   currentKey = null;
   pendingBgm = null;
   if (currentEl) {
     const a = currentEl;
     currentEl = null;
-    retiringBgm.add(a);
+    retiringBgm.set(a, key);
     fadeEl(a, 0, fadeSec * 1000).then((finished) => {
-      if (finished) { a.pause(); releasePacked(a.src); }
+      if (!finished) return;
+      a.pause();
+      releasePacked(a.src);
       retiringBgm.delete(a);
     });
   }

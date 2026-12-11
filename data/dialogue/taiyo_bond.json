@@ -342,6 +342,11 @@
           "text": "うまく、いかなかった。でも煙は、言葉いらねえ。輪を吐けば、笑う"
         },
         {
+          "speaker": "da_silva",
+          "face": "smile",
+          "text": "つらい日ほど、デカい煙！ 煙の中だけは、全部、お祭りだ"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "太陽は口をすぼめて、煙のない輪を一つ、天井へ吐いてみせた。"
@@ -764,6 +769,16 @@
         {
           "speaker": "da_silva",
           "face": "smile",
+          "text": "拍手、一人ぶん足りない。作ったお前のぶんだ！"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ホースを受け取って、俺も一つだけ手を叩いた。"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "smile",
           "text": "次、俺が休むとき。その卓、空けといてくれよ"
         },
         {
@@ -1128,6 +1143,11 @@
           "text": "最高の歓迎だ！ なら、椅子と水も、忘れんなよ"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_bond_taiyo",
+          "portrait_only": true
+        },
+        {
           "speaker": "hajime",
           "face": "smile",
           "text": "はい。椅子は、ちゃんと回しておきます"
@@ -1136,6 +1156,10 @@
           "speaker": "",
           "face": "",
           "text": "太陽が大きく一つ、手を叩いた。回廊の奥から、ばらばらの手拍子が返ってきた。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ]
     }

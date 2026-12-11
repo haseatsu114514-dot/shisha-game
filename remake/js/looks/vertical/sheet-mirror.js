@@ -69,7 +69,7 @@ function describe(src) {
     // 飾りは写さない。ただしゲージ（幅で量を見せる帯）は写す
     return src.querySelector("[style*='width']") ? { kind: "gauge" } : null;
   }
-  if (tag === "br") return { kind: "br" };
+  if (tag === "br" || tag === "wbr") return { kind: tag };
   if (src.style.getPropertyValue("--v")) return { kind: "gauge" };
   if (tag === "img") return { kind: "img" };
   if (tag === "textarea") return { kind: "area" };
@@ -153,7 +153,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
       case "area": return el("textarea", { oninput: (event) => relayText(src, event.target.value) });
       case "crop": return el("span", {}, [el("img", { alt: "", draggable: "false", decoding: "async" })]);
       case "img": return el("img", { alt: "", draggable: "false", decoding: "async" });
-      case "br": return document.createElement("br");
+      case "br": case "wbr": return document.createElement(spec.kind);
       case "gauge": case "pips": case "inl": return document.createElement("span");
       case "meter": return el("span", {}, [el("i.rs-fill")]);
       case "svg": return document.createElement("span");

@@ -4,10 +4,10 @@
 // 手と道具の絵（2026-12-03 オーナー「リアルで本格的にろくろをやってるような体験」。続けて「腕がなんかリアルすぎる」で、ゲームの絵柄（アニメ調の塗り）に描き直した。
 // 原画と指示文は asset_sources/ui/rokuro-pov-20261203/）は、
 // 座った自分の目から見た手。どの絵も前腕が絵の下の辺から入るので、前腕が画面の外の肩へ向くように回して置き、下の辺を画面の外まで伸ばす。
-//   芯出し: 両手で土の脇を包む（左手の絵を反転して右手）／穴あけ: 両手の親指を真ん中に沈める
+//   芯出し: 両手で土の脇を包む（左手の絵を反転して右手）／くぼみ: 両手の親指を真ん中に沈める
 //   挽き上げ: 外の手を壁に沿わせ、断面図で内側から支える指も示す
 //   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
-//   穴あけと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
+//   くぼみと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
 import { OPEN, PULL, wallProgress } from './model.mjs';
 import { ART, pullWallY, radiusAt } from './render.mjs';
 import { drawPullSection } from './guide-diagram.mjs';
@@ -132,7 +132,7 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
   const contacts = [];
   const pressing = s.wasPress && !s.needRelease;
 
-  // 工程が変わった: 穴あけと挽き上げの始めに水を足す。糸を引いた時から数える
+  // 工程が変わった: くぼみと挽き上げの始めに水を足す。糸を引いた時から数える
   if (fx.lastStep !== s.step) {
     if (s.step === 'open' || s.step === 'pull') { fx.sponge = 0; fx.spongeInterrupted = false; fx.wet = 1; }
     fx.toolAlpha = reduced ? 1 : 0.25;

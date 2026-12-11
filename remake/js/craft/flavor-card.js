@@ -32,8 +32,10 @@ export const FLAVOR_CARD_MAKER_ABBR = Object.freeze({
 // 紙の色・インク・欄の文字色。テンプレートは「白い紙」1種だけ（2026-12-07 オーナー決定。色違い・柄違い・暗い紙は全て没）。
 // watermarkFilter / watermarkAlpha は左下に小さく置くゲームロゴ透かし用の調整。
 export const FLAVOR_CARD_TEMPLATES = Object.freeze([
-  { id: "paper", label: "白い紙", table: "#3b2b20", card: "#f6f1e4", ink: "#1c1f2a", accent: "#3a7cc2", rule: "#2b2b2b", edge: "#d9cfb8",
-    tonariPlate: "", watermarkAlpha: 0.28, watermarkFilter: "brightness(0.2) contrast(1.15)" },
+  { id: "paper", label: "白い紙", table: "#2b2420", tableLight: "#504338", card: "#f7f5ee",
+    paperLight: "#fdfbf6", paperShade: "#eeeae0", edge: "#cec7b8",
+    ink: "#263447", print: "#3f3a35", accent: "#53687c", rule: "#77746d",
+    tonariPlate: "", watermarkAlpha: 0.22, watermarkFilter: "brightness(0.2) contrast(1.15)" },
 ]);
 
 export const flavorCardTemplate = id => FLAVOR_CARD_TEMPLATES.find(template => template.id === id) || FLAVOR_CARD_TEMPLATES[0];
@@ -85,22 +87,26 @@ export function buildFlavorCardData({ mix = {}, flavors = {}, event = "", date =
   return { event: String(event || ""), day: dayText ? String(dayText) : flavorCardDay(date), made: maker, rows, note: [...FLAVOR_CARD_NOTE] };
 }
 
-/** 決まった揺らぎ（同じ文字列なら毎回同じ配置）にするための小さな乱数。
- *  文字の斜め・回転は付けず（rotate は 0）、手書き感は同梱ペン字フォント（Suien Hand）の字形で出す。 */
-export function handJitter(text, count) {
-  let seed = 2166136261;
-  for (const char of String(text)) seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
-  const next = () => {
+function cardRandom(seed) {
+  return () => {
     seed = (seed + 0x6d2b79f5) >>> 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296 - 0.5;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** 同じ文字列なら毎回同じ位置に置く。ペン字は立てたまま、字送り・基線・筆圧を少しずつ変える。 */
+export function handJitter(text, count) {
+  let seed = 2166136261;
+  for (const char of String(text)) seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
+  const next = cardRandom(seed);
   return Array.from({ length: count }, () => ({
     rotate: 0,
-    dy: next() * 0.03,
-    scale: 1 + next() * 0.02,
-    dx: next() * 0.02,
+    dy: (next() - 0.5) * 0.11,
+    scale: 0.98 + next() * 0.04,
+    dx: (next() - 0.5) * 0.036,
+    pressure: 0.78 + next() * 0.44,
   }));
 }
 
@@ -112,7 +118,7 @@ const MAX_ROWS = 6;
 export function layoutFlavorCard(data, measure) {
   const width = 1200, height = 760;
   const card = { x: 40, y: 40, w: 1120, h: 680 };
-  const texts = [], rules = [];
+  const texts = [], rules = [], fieldRules = [];
   const fit = (text, size, maxWidth, font) => {
     const w = measure(text, size, font);
     return w > maxWidth ? Math.max(12, Math.floor(size * maxWidth / w)) : size;
@@ -122,19 +128,25 @@ export function layoutFlavorCard(data, measure) {
     texts.push({ kind, text, x, y, size: fit(text, size, maxWidth, kind), maxWidth, ...extra });
   };
   const cx = card.x, cy = card.y;
-  put("print", FLAVOR_CARD_HEADER, cx + 56, cy + 52, 40, 560, { ls: 12 });
-  put("label", "DAY:", cx + 664, cy + 62, 24, 84);
-  put("hand", data.day, cx + 762, cy + 48, 38, 302);
-  put("label", "made:", cx + 664, cy + 118, 24, 84);
-  put("hand", data.made, cx + 762, cy + 104, 38, 302);
+  put("print", FLAVOR_CARD_HEADER, cx + 56, cy + 62, 33, 464, { ls: 3 });
+  const fieldX = cx + 758;
+  const fields = [
+    { label: "DAY:", value: String(data.day || "").replace(/^DAY(?=\d)/, ""), line: cy + 96 },
+    { label: "made:", value: data.made, line: cy + 151 },
+  ];
+  for (const { label, value, line } of fields) {
+    put("label", label, cx + 666, line - 31, 21, 82);
+    put("hand", value, fieldX + 9, line - 46, 36, 280);
+    fieldRules.push({ x1: fieldX, y1: line, x2: cx + 1064, y2: line });
+  }
   const rows = data.rows.length > MAX_ROWS
     ? [...data.rows.slice(0, MAX_ROWS - 1), { brand: "", name: `ほか${data.rows.length - MAX_ROWS + 1}種`, grams: null }]
     : data.rows;
   // 左に4行、あふれた分（5個目以降）は右の2行へ（右下は Tonari ロゴの場所）。罫線の長さは左右で揃える。
   // 使わない行は実物と同じ空の罫線で残す。
   const columns = [
-    { x: cx + 56, w: 472, lines: [248, 342, 436, 530], size: 40, gramsSize: 34, gramsMax: 100 },
-    { x: cx + 592, w: 472, lines: [248, 342], size: 36, gramsSize: 32, gramsMax: 88 },
+    { x: cx + 56, w: 472, lines: [237, 333, 429, 525], size: 42, gramsSize: 36, gramsMax: 100 },
+    { x: cx + 592, w: 472, lines: [237, 333], size: 40, gramsSize: 36, gramsMax: 100 },
   ];
   let index = 0;
   for (const { x, w, lines, size, gramsSize, gramsMax } of columns) {
@@ -148,19 +160,19 @@ export function layoutFlavorCard(data, measure) {
       const labelMax = grams ? w - gramsMax - 40 : w - 24;
       if (label) {
         const labelSize = fit(label, size, labelMax, "hand");
-        texts.push({ kind: "hand", text: label, x: x + 12, y: y - labelSize - 12, size: labelSize, maxWidth: labelMax, row: true });
+        texts.push({ kind: "hand", text: label, x: x + 9, y: y - labelSize - 8, size: labelSize, maxWidth: labelMax, row: true });
       }
       if (grams) {
         const gSize = fit(grams, gramsSize, gramsMax, "grams");
-        texts.push({ kind: "grams", text: grams, x: x + w - 12, y: y - gSize - 12, size: gSize, maxWidth: gramsMax, align: "right", row: true });
+        texts.push({ kind: "grams", text: grams, x: x + w - 14, y: y - gSize - 10, size: gSize, maxWidth: gramsMax, align: "right", row: true });
       }
     }
   }
-  const tonariLogo = { x: cx + 592, y: cy + 368, w: 472, h: 284 };
+  const tonariLogo = { x: cx + 802, y: cy + 396, w: 262, h: 229 };
   data.note.forEach((text, i) => put("print", text, tonariLogo.x + tonariLogo.w / 2, cy + 588 + i * 30, 22, tonariLogo.w, { align: "center" }));
   // ゲームロゴは左下隅に小さく薄く（透かし・クレジット扱い）。
-  const gameLogo = { x: cx + 56, y: cy + 594, w: 168, h: 48 };
-  return { width, height, card, texts, rules, logo: tonariLogo, tonariLogo, gameLogo };
+  const gameLogo = { x: cx + 56, y: cy + 614, w: 144, h: 36 };
+  return { width, height, card, texts, rules, fieldRules, logo: tonariLogo, tonariLogo, gameLogo };
 }
 
 const fontOf = (kind, size) => kind === "hand" || kind === "grams" ? `400 ${size}px ${HAND_FONT}`
@@ -170,24 +182,27 @@ function drawHand(ctx, item, color) {
   const chars = Array.from(item.text);
   const jitter = handJitter(item.text, chars.length);
   ctx.font = fontOf(item.kind, item.size);
-  const widths = chars.map((char, i) => ctx.measureText(char).width * (0.99 + jitter[i].dx));
+  const widths = chars.map((char, i) => ctx.measureText(char).width * (1 + jitter[i].dx));
   const total = widths.reduce((sum, w) => sum + w, 0);
-  let x = item.align === "right" ? item.x - total : item.align === "center" ? item.x - total / 2 : item.x;
+  const fit = Math.min(1, item.maxWidth / total);
+  let x = item.align === "right" ? item.x - total * fit : item.x;
   ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineJoin = "round";
+  ctx.textBaseline = "alphabetic";
   chars.forEach((char, i) => {
     const j = jitter[i];
+    const width = widths[i] * fit;
     ctx.save();
-    ctx.translate(x + widths[i] / 2, item.y + item.size / 2 + j.dy * item.size);
-    if (j.rotate) ctx.rotate(j.rotate);
-    ctx.scale(j.scale, j.scale);
+    ctx.translate(x + width / 2, item.y + item.size + j.dy * item.size);
+    ctx.scale(j.scale * fit, j.scale);
     ctx.textAlign = "center";
-    ctx.fillText(char, 0, -item.size / 2);
-    // Yomogi は細いので、同じ色の細い輪郭を重ねて少し太らせる。
-    ctx.strokeStyle = color;
-    ctx.lineWidth = item.size * 0.06;
-    ctx.strokeText(char, 0, -item.size / 2);
+    ctx.globalAlpha = 0.94 + (j.pressure - 1) * 0.12;
+    ctx.fillText(char, 0, 0);
+    ctx.lineWidth = item.size * 0.034 * j.pressure;
+    ctx.strokeText(char, 0, 0);
     ctx.restore();
-    x += widths[i];
+    x += width;
   });
 }
 
@@ -199,6 +214,48 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+function drawPaper(ctx, card, theme) {
+  const { x, y, w, h } = card;
+  ctx.save();
+  ctx.shadowColor = "rgba(10, 7, 5, 0.54)";
+  ctx.shadowBlur = 21;
+  ctx.shadowOffsetY = 9;
+  ctx.fillStyle = theme.edge;
+  roundRect(ctx, x, y + 2, w, h, 6);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRect(ctx, x, y, w, h, 6);
+  ctx.clip();
+  const light = ctx.createLinearGradient(x, y, x + w, y + h);
+  light.addColorStop(0, theme.paperLight);
+  light.addColorStop(0.56, theme.card);
+  light.addColorStop(1, theme.paperShade);
+  ctx.fillStyle = light;
+  ctx.fillRect(x, y, w, h);
+
+  // 細かな紙の繊維をうっすら入れる。同じ紙の表面を毎回使い、文字と罫線には掛けない。
+  ctx.fillStyle = "#645746";
+  ctx.globalAlpha = 0.075;
+  const next = cardRandom(4793);
+  for (let i = 0; i < 6800; i++) {
+    ctx.fillRect(x + next() * w, y + next() * h, 0.4 + next() * 1.7, 0.55);
+  }
+  ctx.restore();
+}
+
+function drawRules(ctx, rules, color, lineWidth) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  for (const rule of rules) {
+    ctx.moveTo(rule.x1, rule.y1);
+    ctx.lineTo(rule.x2, rule.y2);
+  }
+  ctx.stroke();
 }
 
 function resolveImageSource(asset) {
@@ -236,7 +293,7 @@ function drawTonariLogo(ctx, tonariLogo, box, theme) {
   }
   ctx.save();
   ctx.font = `700 48px ${PRINT_FONT}`;
-  ctx.fillStyle = theme.id === "night" ? theme.accent : theme.ink;
+  ctx.fillStyle = theme.print;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("tonari", box.x + box.w / 2, box.y + box.h / 2, box.w);
@@ -275,58 +332,28 @@ export function renderFlavorCard(canvas, data, { template = "paper", tonariLogo 
   canvas.width = layout.width;
   canvas.height = layout.height;
   const { card } = layout;
-  ctx.fillStyle = theme.table;
+  const table = ctx.createLinearGradient(0, 0, layout.width, layout.height);
+  table.addColorStop(0, theme.tableLight);
+  table.addColorStop(1, theme.table);
+  ctx.fillStyle = table;
   ctx.fillRect(0, 0, layout.width, layout.height);
-  ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetY = 8;
-  ctx.fillStyle = theme.card;
-  roundRect(ctx, card.x, card.y, card.w, card.h, 14);
-  ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = theme.edge;
-  ctx.lineWidth = 2;
-  roundRect(ctx, card.x, card.y, card.w, card.h, 14);
-  ctx.stroke();
-  // 実物のショップカードらしい細い内枠。
-  ctx.save();
-  ctx.strokeStyle = theme.rule;
-  ctx.globalAlpha = 0.24;
-  ctx.lineWidth = 1;
-  roundRect(ctx, card.x + 12, card.y + 12, card.w - 24, card.h - 24, 9);
-  ctx.stroke();
-  ctx.restore();
-  ctx.strokeStyle = theme.rule;
-  ctx.globalAlpha = 0.72;
-  ctx.lineWidth = 2;
-  for (const rule of layout.rules) {
-    ctx.beginPath();
-    ctx.moveTo(rule.x1, rule.y1);
-    ctx.lineTo(rule.x2, rule.y2);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
+  drawPaper(ctx, card, theme);
+  drawRules(ctx, layout.fieldRules, theme.rule, 1);
+  drawRules(ctx, layout.rules, theme.rule, 1.45);
   drawTonariLogo(ctx, tonariLogo, layout.tonariLogo, theme);
   drawGameLogo(ctx, gameLogo || logo, layout.gameLogo, theme);
   ctx.textBaseline = "top";
   for (const item of layout.texts) {
-    if (item.kind === "hand" || item.kind === "grams") {
-      ctx.globalAlpha = 0.94;
-      drawHand(ctx, item, theme.ink);
-      ctx.globalAlpha = 1;
-      continue;
-    }
     ctx.save();
-    ctx.font = fontOf(item.kind, item.size);
-    if ("letterSpacing" in ctx) ctx.letterSpacing = item.ls ? `${item.ls}px` : "0px";
-    ctx.fillStyle = item.kind === "label" ? theme.accent : theme.ink;
-    ctx.textAlign = item.align || "left";
-    if (item.rotate) {
-      ctx.translate(item.x, item.y);
-      ctx.rotate(item.rotate);
-      ctx.fillText(item.text, 0, 0, item.maxWidth);
-    } else ctx.fillText(item.text, item.x, item.y, item.maxWidth);
+    if (item.kind === "hand" || item.kind === "grams") {
+      drawHand(ctx, item, theme.ink);
+    } else {
+      ctx.font = fontOf(item.kind, item.size);
+      if ("letterSpacing" in ctx) ctx.letterSpacing = item.ls ? `${item.ls}px` : "0px";
+      ctx.fillStyle = item.kind === "label" ? theme.accent : theme.print;
+      ctx.textAlign = item.align || "left";
+      ctx.fillText(item.text, item.x, item.y, item.maxWidth);
+    }
     ctx.restore();
   }
   return canvas;

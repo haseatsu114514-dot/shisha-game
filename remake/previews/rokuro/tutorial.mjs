@@ -9,20 +9,22 @@ const howto = document.getElementById("howto");
 const PEDAL_STEPS = [
   { target: "#lamps", text: "光ってる札が、今の工程。土が器になるまで、この順で手を入れていこう" },
   { target: ".pedal-track", text: "左でろくろを回すよ。上ほど速い。白い針を金の帯の中に入れて" },
-  { target: "#pad", text: "まずは芯出し。右のパッドが「押す」「離す」って言うから、それに合わせて" },
-  { target: '#lamps [data-step="open"]', text: "穴あけはパッドを押して、金の線で離す。底は残してね" },
+  { target: "#cue", text: "芯出しは、この帯の「押す」「離す」に合わせて右のパッドを押して" },
+  { target: '#lamps [data-step="open"]', text: "くぼみは長押しで沈めて、深さが金の帯に入ったら離す。底は残してね" },
   { target: '#lamps [data-step="pull"]', text: "挽き上げは、金の輪を指で下から上へ。指をつけたまま、三回ね" },
   { target: '#lamps [data-step="shape"]', text: "形は、押したまま左右に動かして選ぶ。離すと決まるよ" },
   { target: '#lamps [data-step="cut"]', text: "最後は左のペダルを下げて、ろくろを止める。右をタップして糸を引こう" },
+  { target: ".coach", text: "迷ったら上を見て。することと、うまくいった目安が出てるから" },
 ];
 const EASY_STEPS = [
   PEDAL_STEPS[0],
   { target: "#pad", text: "ろくろは僕が回しておくね。手を使うのは、下のパッドだけ" },
-  { target: "#pad", text: "まずは芯出し。土のぶれが消えるまで、パッドを長押しね" },
-  { target: '#lamps [data-step="open"]', text: "穴あけも長押し。「離す」の合図で指を離してね" },
+  { target: "#cue", text: "芯出しは、帯のゲージが満ちるまで下のパッドを長押しね" },
+  { target: '#lamps [data-step="open"]', text: "くぼみも長押し。帯に「離す」が出たら指を離してね" },
   { target: '#lamps [data-step="pull"]', text: "挽き上げは、指で下から上へなぞる。二回ね" },
-  { target: '#lamps [data-step="shape"]', text: "形は、出てきた札から好きなのをタップすればいいよ" },
+  { target: '#lamps [data-step="shape"]', text: "形は、出てきた札から選んで。形で器のくせが変わるよ" },
   { target: '#lamps [data-step="cut"]', text: "最後はタップで糸を引いて、器を切り離そう" },
+  { target: ".coach", text: "迷ったら上を見て。することと、うまくいった目安が出てるから" },
 ];
 const steps = [];
 /** 選んでいる難しさに合わせて、メグルの説明を入れ替える。 */

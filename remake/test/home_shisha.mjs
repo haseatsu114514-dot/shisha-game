@@ -419,9 +419,11 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const { goldenLabel } = await import("../js/craft/steps.js");
   const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
     .replace(/^export /gm, "");
-  let pending = [], saves = 0;
+  let pending = [], saves = 0, rainyNight = false;
   const flow = vm.runInNewContext(`${source}\n({ runHomeShisha });`, {
     get state() { return core.state; }, DB, HOME_GRAMS: home.HOME_GRAMS, HOME_STAMINA: home.HOME_STAMINA,
+    // 雨の夜（RNY02）: 天気は外から決める。作りパートの上乗せの判定と倍率は本物を使う
+    isRainy: () => rainyNight, homeRainBonus: home.homeRainBonus, HOME_RAIN_MASTERY: home.HOME_RAIN_MASTERY,
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
     // 炭は消耗品（COAL01）: 家シーシャは3個。足りない夜の知らせと、確認に出す残りの個数は本物の在庫を読む
@@ -499,6 +501,31 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     await advance("home-recipe-confirm-ok", true); assert.equal(await interrupted, false);
     assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
+  // 雨の夜（RNY02）: 作り方を選ぶ小窓に、湿気で熱が入りにくいこと・作りパートで適温に仕上げると熟練度が多めに育つことを添える。晴れの夜は出さない
+  const rainText = /雨の夜は湿気で熱が入りにくい。作りパートまでで適温に仕上げると、熟練度が多めに育つ。/;
+  for (const rainy of [false, true]) {
+    rainyNight = rainy;
+    const night = start();
+    assert.equal(rainText.test(text(pending[0].body)), rainy, `雨の注記は雨の夜だけ（${rainy}）`);
+    await advance("home-shisha-skip", null); assert.equal(await night, false);
+  }
+  rainyNight = false;
+}
+// 雨の夜の一台（RNY02・RNY03）: 作りパートまで作り、吸い出しを適温で出せた雨の夜だけ、熟練度が1.5倍育つ。会話に「雨の夜はうまい気がする」を一言
+{
+  const done = { pullDone: true, failed: false, pull: { inZone: true } };
+  assert.equal(home.HOME_RAIN_MASTERY, 1.5);
+  assert.equal(home.homeRainBonus(true, done), true, "雨の夜に適温で出せた");
+  assert.equal(home.homeRainBonus(false, done), false, "晴れの夜は上乗せなし");
+  assert.equal(home.homeRainBonus(true, { ...done, pull: { inZone: false } }), false, "適温を外したら上乗せなし");
+  assert.equal(home.homeRainBonus(true, { ...done, failed: "burnt" }), false, "失敗した一台は上乗せなし");
+  assert.equal(home.homeRainBonus(true, null), false, "配合だけ（作りパートなし）は上乗せなし");
+  const rainLine = "（雨の夜は、なんだかうまい気がする。……気のせいかな）";
+  const said = (opts) => home.homeShishaDialogue({ mix: { mint: 12 }, research: null }, rig.homeRig(newGame()) || { id: "home_rig_set" }, () => 0, opts).lines.map((l) => l.text);
+  assert(said({ rainy: true }).includes(rainLine), "雨の夜は一言足す");
+  assert(!said({ rainy: false }).includes(rainLine), "晴れの夜は言わない");
+  assert(!said({ rainy: true, distant: true }).includes(rainLine), "味が遠い間は言わない");
+  assert([...rainLine].length <= 48, "48字以内");
 }
 // つむぎの人のマスは灯した時に身につく（SBD163）・その夜に使ったラベンダーだけ。無料の一服をEXPへ換算しない。
 {
@@ -514,4 +541,4 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   state.day++;state.stamina=20;stats.addStamina(20,{sleep:true});assert.equal(state.stamina,40,"翌晩へ効き目を持ち越さない");
   growth.setGrowthPreview(false);
 }
-console.log("[home shisha] PASS: rigs, offer rules, recipe confirmation, stock/stamina/LOAD boundaries, 12g/24 stamina/no slot, mastery only, safety lines");
+console.log("[home shisha] PASS: rigs, offer rules, recipe confirmation, stock/stamina/LOAD boundaries, 12g/24 stamina/no slot, mastery only, safety lines, rainy night");
