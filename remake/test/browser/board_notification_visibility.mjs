@@ -107,12 +107,13 @@ await suite("board-notification-visibility", async check => {
       const id = (await node.getAttribute("data-test")).replace("board-node-", "");
       await node.click(); await page.locator('[data-test="board-light"]').click();
       const lit = page.locator(`[data-test="board-node-${id}"]`);
-      assert.equal(await lit.getAttribute("data-status"), "pending");
-      assert.equal(await lit.locator(".gb-node-state").innerText(), "+");
+      // 灯すとその場で確定する（SBD168）。やめる・取り消すは無く、下の札は「閉じる」だけ
+      assert.equal(await lit.getAttribute("data-status"), "unlocked");
+      assert.equal(await lit.locator(".gb-node-state").innerText(), "✓");
       assert.match(await lit.getAttribute("class"), /lit-now/);
-      await lit.click(); await page.locator('[data-test="board-undo"]').click();
-      assert.equal(await lit.locator(".gb-node-state").count(), 0);
-      await lit.click(); await page.locator('[data-test="board-light"]').click();
+      await lit.click();
+      assert.equal(await page.locator('[data-test="board-undo"]').count(), 0);
+      assert.equal(await page.locator('[data-test="board-decide"]').innerText(), "閉じる");
       await page.locator('[data-test="board-decide"]').click();
       await page.evaluate(async id => {
         await visibilityTest.done;
