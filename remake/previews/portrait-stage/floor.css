@@ -400,6 +400,11 @@
 .fl-repnote b { font-size: 1.6rem; color: var(--gold); }
 .fl-repnote .fl-repkey { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: 1.5rem; font-weight: 700; white-space: nowrap; color: #ffffffd9; }
 .fl-repnote .fl-repkey img { width: 2.5rem; height: 2.5rem; } .fl-repnote .fl-repkey .ic { font-size: 1.9rem; color: #ffffffd9; } .fl-repnote .fl-repkey i { font-style: normal; opacity: 0.6; } .fl-repnote em { margin-left: 0.8rem; padding: 0.1rem 0.7rem; border-radius: 1rem; font-style: normal; font-size: 1.16rem; font-weight: 700; color: #2a1a06; background: #ffd84d; }
+/* 開店前の札: 雨の営業の決まり（RNY01・RNY02）。傘の印と「雨の日」、効き目は短い札を折り返して並べる */
+.fl-rainnote { margin: 0.2rem 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.6rem; max-width: 100%; font-size: 1.2rem; line-height: 1.3; color: #dcefff; }
+.fl-rainnote .ic { flex: none; font-size: 2.2rem; color: #9fd0ff; }
+.fl-rainnote b { font-size: 1.5rem; color: #cfe8ff; margin-right: 0.2rem; }
+.fl-rainnote span { padding: 0.2rem 0.8rem; border-radius: 1rem; font-weight: 700; white-space: nowrap; color: #e8f4ff; background: #6fa8dc33; box-shadow: inset 0 0 0 0.1rem #9fd0ff55; }
 /* 開店前の札: 効いている心得の盤（VPM19）。盤と同じ線画のアイコン・スキル名・店番での数字 */
 .fl-perks { width: 100%; display: grid; gap: 0.6rem; margin-top: 0.2rem; padding-top: 1rem; border-top: 0.1rem solid #f1d79a40; }
 .fl-perks > small { justify-self: center; font-size: 1.2rem; letter-spacing: 0.24em; color: #f1d79a; }

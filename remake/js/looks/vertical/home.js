@@ -187,9 +187,12 @@ export function createHomeScene(frame) {
     const name = el("b.vth-rig", { text: textOf(live.querySelector("b")), dataset: { test: "vt-home-rig" } });
     const lead = el("p.vth-lead", { text: textOf(live.querySelector("p")) });
     const note = el("p.vth-note", { text: textOf(live.querySelector("small")) });
+    // 雨の夜の注記（RNY02。本編の .home-shisha-rain）: 湿気で熱が入りにくいが、作りパートで適温に仕上げると熟練度が多めに育つ
+    const rainLive = live.querySelector(".home-shisha-rain");
+    const rain = rainLive ? el("p.vth-note.vth-rain", { text: textOf(rainLive), dataset: { test: "vt-home-rain" } }) : null;
     const actions = actionButtons(box);
     for (const a of actions) if (a.live.dataset.test === "home-shisha-skip") a.button.classList.add("vth-quiet");
-    panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [name, lead, note, notebookSection()]),
+    panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [name, lead, note, rain, notebookSection()].filter(Boolean)),
       el("div.vth-actions", actions.map((a) => a.button)));
     return { sync() { for (const a of actions) a.button.disabled = !usable(a.live); } };
   }

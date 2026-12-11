@@ -127,9 +127,10 @@ export const MUKAI_NIGHTS = Object.freeze({
   rush: night("rush", ["昼の波", "仕事帰りの波"], ["短い客が次々に入る", "仕事帰りの客が続けて入る"], 240,
     [3, 7, 10, 39, 70, 100, 129, 158],
     ["after_work", "office", "critic", "office", "after_work", "coffee_lover", "office", "night_pair"]),
-  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの長居と常連が多い", 240,
-    [3, 9, 14, 53, 95, 138],
-    ["remote", "coffee_lover", "night_pair", "critic", "new_tokyo", "night_pair"]),
+  // 雨の営業（RNY01）: 客は六人と少なめ（いつもは九人）。雨宿りに来るのは常連（コーヒー好き）・シーシャ通・作業の長居の客
+  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの常連が来る。六人ほど", 240,
+    [3, 9, 53, 95, 138],
+    ["coffee_lover", "remote", "critic", "night_pair", "coffee_lover"]),
   keen_day: night("keen_day", "常連の集まる日", "香りへのこだわりが強い常連が多い", 240,
     [3, 8, 12, 49, 87, 124, 162],
     ["coffee_lover", "critic", "after_work", "coffee_lover", "remote", "critic", "night_pair"]),
