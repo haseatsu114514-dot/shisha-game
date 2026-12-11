@@ -1,3 +1,4 @@
+import { installSteamGeometry } from './browser/steam_geometry.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,6 +27,7 @@ try {
   for(const [name,viewport,mobile] of [['desktop',{width:1280,height:720},false],['mobile',{width:844,height:390},true]]) {
     const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile});
     await installLoadingComicReader(page);
+    await page.addInitScript(installSteamGeometry);
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(process.env.BASE_URL||'http://127.0.0.1:8123/remake/');
     await page.waitForSelector('[data-test="title-new"]');
@@ -40,8 +42,8 @@ try {
       window.enemies=()=>{
         const m=new DOMMatrix(document.querySelector('.dodge-heart').style.transform),hx=m.e+14,hy=m.f+14;
         return [...document.querySelectorAll('.dodge-word,.dodge-object')].map(node=>{
-          const t=new DOMMatrix(node.style.transform);
-          return {node,x:t.e,y:t.f,w:node.offsetWidth,h:node.offsetHeight,hx,hy};
+          const rect=steamBulletRect(node);
+          return {node,...rect,hx,hy};
         });
       };
     });
@@ -134,12 +136,31 @@ try {
     assert.equal(await hitColor.jsonValue(),'rgb(255, 93, 115)');
     await shot(page,`heart-hit-${name}`);
     await page.waitForSelector('.result-card.show',{timeout:25000});
-    assert.equal(await page.locator('.dodge-slash-fx,.dodge-refresh-fx,.dodge-thought-echo,.dodge-word-cut,.dodge-word,.dodge-object').count(),0);
+    assert.equal(await page.locator('.dodge-slash-fx,.dodge-refresh-fx,.dodge-thought-echo,.dodge-crystal-cut,.dodge-word,.dodge-object').count(),0);
     assert(await button.isDisabled());
     const result=await page.evaluate(()=>({...cs.steam}));
     assert(result.slashesUsed>=5);assert.equal(result.refreshesUsed,mobile?0:1);assert.equal(result.score,Math.max(0,100-result.hits*14));
     await page.close();
     console.log(`[slash] PASS: ${name} real bullets, bounded/no-heal strike, forward fixed while moving in four directions, cooldown, white hit circle, raised neutral knob, distinct hit color and end cleanup`);
   }
+  const portrait = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await installLoadingComicReader(portrait);
+  portrait.on('pageerror', e => errors.push(e.message));
+  const base = process.env.BASE_URL || 'http://127.0.0.1:8123/remake/';
+  await portrait.goto(new URL('craft-preview.html?step=steam&mode=tournament&chapter=1&steamSeconds=600&look=vertical', base).href);
+  await portrait.locator('.dodge').waitFor();
+  await portrait.evaluate(() => { Math.random = () => .98; }); // 最初の章の導入枠は割り門。
+  const bar = portrait.locator('.dodge-line.light-bar').first();
+  const painted = await bar.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {padding:parseFloat(style.padding), borderImage:style.borderImageSource,
+      widthError:Math.abs(node.offsetWidth - parseFloat(node.style.width)),
+      heightError:Math.abs(node.offsetHeight - parseFloat(node.style.height))};
+  });
+  assert.equal(painted.padding, 0);
+  assert.equal(painted.borderImage, 'none', '光板にメニューの飾り枠が被らない');
+  assert(painted.widthError < 1 && painted.heightError < 1, '表示した矩形が接触判定の寸法に合う');
+  await portrait.close();
+  console.log('[steam portrait] PASS: painted light bar fits its collision rectangle');
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}
