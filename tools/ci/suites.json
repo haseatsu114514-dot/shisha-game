@@ -410,7 +410,7 @@
       "kind": "browser",
       "weight": 0.5,
       "timeout": 3,
-      "paths": ["remake/js/main.js", "remake/css/vn.css", "remake/test/browser/portrait_outline.mjs"],
+      "paths": ["remake/js/vn/engine.js", "remake/css/vn.css", "remake/test/browser/portrait_outline.mjs"],
       "run": ["node remake/test/browser/portrait_outline.mjs"]
     },
     {

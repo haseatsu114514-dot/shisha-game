@@ -123,7 +123,7 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
   -webkit-user-drag: none;
 }
 .portrait.active { filter: var(--p-outline); translate: 0 -3px; }
-/* 輪郭と影を外す端末（自動操作のブラウザの既定・main.js の portraitOutlineAllowed）。明るさを変えない値に置き換え、
+/* 輪郭と影を外す端末（自動操作のブラウザの既定・vn/engine.js の portraitOutlineAllowed）。明るさを変えない値に置き換え、
    話し手・聞き手の明るさの差は残す。 */
 html[data-portrait-outline="off"] .portrait { --p-outline: brightness(1); }
 .portrait[data-pos="left"] { left: 30%; }

@@ -1,5 +1,5 @@
 // 会話の立ち絵の輪郭と影（#5095 実写背景×立ち絵の馴染ませB案・vn.css の --p-outline）。
-// 輪郭は drop-shadow を9枚重ねて描くため、GPUのない自動操作のブラウザでは既定で外す（main.js の portraitOutlineAllowed）。
+// 輪郭は drop-shadow を9枚重ねて描くため、GPUのない自動操作のブラウザでは既定で外す（vn/engine.js の portraitOutlineAllowed）。
 // 遊ぶ端末の見た目は変えない。ここでは localStorage の "suien_portrait_outline" を "on" にして輪郭そのものを確かめ、
 // 既定（自動操作のブラウザ）では外れること、どちらでも話していない人だけ暗くすることを確かめる。
 // 輪郭が掛かるのは横画面の会話の立ち絵（.vn-portraits > img.portrait）だけ。縦画面は人物を別の層（.vt-actor）に描き、

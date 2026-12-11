@@ -165,7 +165,24 @@ export const vnTest = { turbo: false, choose: null }; // テスト用: 瞬時表
 /** 選択肢が出た直後、Enter/Space で選ばない時間（送りの連打で先頭を選ばないため。矢印で選び直した後は効かない） */
 const CHOICE_KEY_GUARD_MS = 450;
 
+/**
+ * 会話の立ち絵に輪郭と影を付けてよい端末か（#5095 実写背景×立ち絵の馴染ませB案）。輪郭は drop-shadow を9枚重ねて描くため、
+ * GPUのない自動操作のブラウザ（navigator.webdriver）では立ち絵のある行ごとに描画が重くなり、文字送りの始まりが1秒以上遅れて、
+ * ブラウザ検査全体も約1.8倍遅くなった。既定で外す（見た目だけで、配置・寸法は変わらない。煙の core/shop-haze.js・余白の
+ * core/side-area.js と同じ線引き）。輪郭の検査は localStorage の "suien_portrait_outline" を "on" にして明示する。
+ * "off" にすると、遊ぶ端末でも止められる。会話を出すページ（本編・各試遊ページ）はどれも buildDom を通るので、ここで決める。
+ */
+function portraitOutlineAllowed() {
+  let flag = null;
+  try { flag = localStorage.getItem("suien_portrait_outline"); } catch { /* 読めない環境は既定 */ }
+  if (flag === "on") return true;
+  if (flag === "off") return false;
+  return navigator.webdriver !== true;
+}
+
 function buildDom() {
+  // 会話の立ち絵の輪郭と影（vn.css の --p-outline）。外すかどうかは portraitOutlineAllowed。
+  document.documentElement.dataset.portraitOutline = portraitOutlineAllowed() ? "on" : "off";
   // 設定のコードは会話の準備中に読み、タップ時は同じイベント内でモーダルを開く。
   // クリック後の遅延importで、本文を送るタップの上にモーダルを遅れて重ねない。
   settingsReady = import("../scenes/title.js").then(module => { openVnConfig = module.openConfig; });
