@@ -682,12 +682,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "その隅に、炭を置く前の俺の手が、小さく描き込まれている。"
+          "text": "その隅に、炭を置く俺の手が、小さく描き込まれている。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "横に「置く前に一度止まる」と、短いメモが添えてあった。"
+          "text": "横に「音を立てずに置く」と、短いメモが添えてあった。"
         },
         {
           "speaker": "hajime",
@@ -747,12 +747,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はじめさんが、炭を置く前に、手を止めた時も"
+          "text": "はじめさんが、炭をそっと置いた時も"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……迷ってる手のほうが、描きたくなります"
+          "text": "……音が、静かで。その手が、残ってしまって"
         },
         {
           "speaker": "tsumugi",
@@ -1251,19 +1251,19 @@
           "text": "……煙に色が見えるって言ったら、笑いますか"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "笑わないよ"
+        },
+        {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "私、子どもの頃から見えるんです"
+          "text": "……よかった。私、子どもの頃から見えるんです"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "笑わないよ。……ねえ、今日の俺の煙は、何色だった？"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……よかった"
+          "text": "……ねえ、今日の俺の煙は、何色だった？"
         },
         {
           "type": "show_cg",
