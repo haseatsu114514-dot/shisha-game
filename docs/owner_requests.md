@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-11 会話の立ち絵のまわりの黒い輪郭はいらない（POL01）
+
+オーナー「立ち絵の輪郭ってなに　詳しく知りたい　基本は立ち絵そのままで良かったはず」→ 比較画像を見て「やりすぎなぐらい周りが黒くなっててこれいらない」（2026-12-11）。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| POL01 | ✅ 本PR | **会話の立ち絵は絵のまま出す** → #5095（2026-12-10「実写背景×立ち絵の馴染ませB案」）で、会話の立ち絵（`.portrait`）のふちに約2pxの濃い紫黒の線（drop-shadow を8方向に重ねたもの）と足元の影が付いていた。これを外し、#5095 の前と同じ「話し手はそのまま・聞き手は少し暗く」だけに戻した。縦画面（`.vt-actor`）にはもともと輪郭は無く、足元の影1枚のままで見た目は変わらない。輪郭が付いていたのは横画面の会話（縦画面の裏でも動いている）で、drop-shadow 9枚の描画が重く、ブラウザ検査の時間切れの原因にもなっていた（店の入口が出るまで 9.8秒 → 6.3秒）。#5095 の最終版は背景のぼかしを入れていないので、背景は変わらない（`css/vn.css`・`css/base.css` の注記、生成した `bundle-1.css`・`bundle-base.css`）。確認: 横画面 1280×720 と縦画面 390×844 の tonari の会話（スミさん・みんと）を前後で撮った |
+
 ## 2026-12-11 地図で今どこを選んでいるかわかりづらい・寄りすぎ・読み込み中に昔の地図が出る（VMC01〜VMC04）
 
 オーナー「マップを開いていてカーソルで移動する時、今現在自分がどこにいるのかわかりづらく感じた。わかりやすくして。一応軽く紫の波紋は出てるもののわかりずらい」（2026-12-11）。
