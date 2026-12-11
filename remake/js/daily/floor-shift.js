@@ -83,10 +83,12 @@ export async function runVenueFloorShift({
     const seed = venueShiftSeed(owner, v.id);
     const progress = floorVenueProgress(owner, v);
     const floorPerks = growthFloorPerks(owner);
+    const rainy = v.nightPool?.rain ? isRainy() : false; // 雨の営業がある店（tonari・mukai）の雨の日
     const visitor = floorVenueVisitor(owner, v, seed, progress.nights, floorPerks?.floorRare || 0, {
       affinityLevel,
       extraVisitorIds,
       seenGuests: readGalleryProgress().floorGuests,
+      rainy, // 雨の営業は、なじみの顔が寄りやすい（RNY01）
     });
     const isDusk = dusk ?? !!v.entry.dusk;
     const isNight = night ?? (isDusk ? false : owner.slot >= 1);
@@ -117,7 +119,7 @@ export async function runVenueFloorShift({
         getAllowances: () => getAllowances().total,
         visitor,
         floorPerks,
-        rainy: v.nightPool?.rain ? isRainy() : false,
+        rainy,
         night: isNight,
         dusk: isDusk,
         art: dayArt,

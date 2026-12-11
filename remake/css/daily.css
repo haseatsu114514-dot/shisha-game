@@ -1416,6 +1416,7 @@ html:root[data-density="phone"] .sleep-recovery:not(.mo-portrait) .sleep-label {
 .home-shisha-setup { display: flex; align-items: center; gap: 1em; padding: 1em; color: #fff3de; border-radius: 10px; background: linear-gradient(90deg, #1e1421ab, #201622ed), url("../img/backgrounds/bg_home_night.webp") center / cover; }
 .home-shisha-setup img { width: 24%; height: clamp(70px, 17vh, 140px); object-fit: contain; }
 .home-shisha-setup p { margin: .5em 0; }
+.home-shisha-setup .home-shisha-rain { display: block; margin-top: .4em; color: #bfe0ff; } /* 雨の夜の注記（RNY02） */
 .home-shisha-dialog .home-mix { display: grid; gap: 8px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
 .home-shisha-dialog .home-mix-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 3.2em 44px 3.2em; align-items: center; gap: 8px; }
 .home-shisha-dialog .home-mix-ratio { color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }

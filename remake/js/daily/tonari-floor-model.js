@@ -28,6 +28,14 @@ const FEVER = Object.freeze({ cost: 100, max: 300, care: 10, tend: 8, best: 14, 
 const FANS = Object.freeze({ max: 3, good: 2, ok: 1, low: 0, mad: -2, left: -3 });
 const DRINK_CHANCE = Object.freeze({ max: 0.7, good: 0.4, ok: 0.1, low: 0, mad: 0 });
 const EXTEND_CHANCE = Object.freeze({ max: 0.35, good: 0.1, ok: 0, low: 0, mad: 0 });
+// 雨の営業（2026-12-11 オーナー・RNY01・RNY02）: 客は少ないが、雨宿りで長居する客は追加ドリンク（drink 倍・drinkCap まで）とおかわり
+// （extend を足す）を頼みやすく、追加ドリンクの上限も drinks 杯多い（客単価が上がる）。湿気で炭が早く弱るので、調整までの間隔が coal 倍に縮む。
+// 営業の種類が雨の営業（id "rain"）の時だけ効く（はじめの二回の店番は、雨の日でも雨の営業にしない・pickNight）。
+export const FLOOR_RAIN = Object.freeze({ drink: 1.4, drinkCap: 0.9, drinks: 1, extend: 0.25, coal: 0.85 });
+/** 雨の営業か（客足・単価・炭の持ちが変わる営業）。 */
+export const floorRainNight = (s) => s?.night === "rain";
+/** 雨の日の営業か（雨の雑談を出す）。雨の営業のほか、はじめの二回の店番が雨の日に当たった時も。 */
+const floorRainy = (s) => !!s?.rainy || floorRainNight(s);
 const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 const venueOf = (s) => (s?.venueOverride ? floorVenue(s.venueOverride) : floorVenue(s?.venue));
 const rulesOf = (s) => floorVenueRules(s?.venueOverride || s?.venue, s?.chapter);
@@ -199,7 +207,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
       guests[id] = {
         id, kind: kindId, art: kind.party > 1 ? `${kindId}-${"ab"[j]}` : kindId, pair: kind.party > 1 ? ids[1 - j] : null,
         name: byTime(kind.name, daytime && !(duskAt !== null && def.arrive[i] >= duskAt)), party: 1, stay: kind.stay, rank: kind.rank, trait: kind.trait,
-        drinksMax: kind.drinks, look: [kind.look[j] || kind.look[0]], arrive: def.arrive[i], order: makeOrder(random, kind),
+        drinksMax: kind.drinks + (def.id === "rain" ? FLOOR_RAIN.drinks : 0), look: [kind.look[j] || kind.look[0]], arrive: def.arrive[i], order: makeOrder(random, kind),
         ...(kind.wantRich ? { wantRich: true } : {}),
         ...(kind.callsPerStay ? { callsPerStay: kind.callsPerStay } : {}),
         ...(kind.fastThirsty ? { fastThirsty: true } : {}),
@@ -224,6 +232,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     venue: v.id,
     ...(typeof venue === "object" && venue ? { venueOverride: structuredClone(venue) } : {}),
     seed: Number(seed) >>> 0, level, chapter, night: def.id, title: byTime(def.title, daytime), daytime: !!daytime, dusk: duskAt,
+    rainy: !!rainy || def.id === "rain",
     floorPerks: floorPerksOf(floorPerks),
     visitor: visitorAllowed && guests.g3?.charId ? who.id : null,
     staff: staff && CHAT_STAFF[staff] ? staff : null,
@@ -309,7 +318,8 @@ function chatOrder(key, length) {
 /**
  * 次に出す雑談を選ぶ。同じ一覧の話は、出しきるまで繰り返さない（出しきったら、直前の一つを除いて最初から）。
  * やりこむ人が同じ話を何度も見ないよう、回した回数（level）ごとに、決まった並びの続きから出す（TFL75。保存は増やさない）。
- * 昼だけ・夜だけの話（at）は、その時間帯にだけ出す。つむぎが働く日は、ふつうの客の雑談の一部がつむぎの話になる。
+ * 昼だけ・夜だけの話（at）は、その時間帯にだけ出す。雨の日だけ・雨でない日だけの話（weather "rain" / "dry"）は、その天気の日にだけ出す（RNY03）。
+ * つむぎが働く日は、ふつうの客の雑談の一部がつむぎの話になる。
  */
 function pickChat(s, guest) {
   const turn = (s.chatTurns = (s.chatTurns || 0) + 1);
@@ -318,7 +328,8 @@ function pickChat(s, guest) {
   else if (s.staff && CHAT_STAFF[s.staff]?.length && hash32(s.seed ^ 0x5bd1e995, turn) % 100 < STAFF_CHAT_PERCENT) key = `staff:${s.staff}`;
   const list = chatList(s, key);
   const when = !s.daytime || floorDusk(s) ? "night" : "day";
-  const fits = list.map((c, i) => (!c.at || c.at === when ? i : -1)).filter((i) => i >= 0);
+  const weather = floorRainy(s) ? "rain" : "dry";
+  const fits = list.map((c, i) => ((!c.at || c.at === when) && (!c.weather || c.weather === weather) ? i : -1)).filter((i) => i >= 0);
   if (!fits.length) return null;
   const seen = (s.chatSeen ??= {});
   let used = seen[key] || [];
@@ -406,7 +417,8 @@ function earn(s, table, key, amount) {
 /** 炭を整えた（調整・炭に関わる頼み・おかわり）。次の調整までの間隔を数え直す。 */
 function resetCoal(s, table, scale = 1) {
   const r = rulesOf(s);
-  table.coalSpan = Math.max(8, Math.round((r.coal + r.coalPerLast * mixLast(table.mix)) * scale));
+  const damp = floorRainNight(s) ? FLOOR_RAIN.coal : 1; // 雨の営業は、湿気で炭が早く弱る（RNY02）
+  table.coalSpan = Math.max(8, Math.round((r.coal + r.coalPerLast * mixLast(table.mix)) * scale * damp));
   table.coalAt = s.t + table.coalSpan;
 }
 const coalLeft = (s, table) => clamp((table.coalAt - s.t) / table.coalSpan, 0, 1);
@@ -632,13 +644,15 @@ function tickOnce(s) {
     // 追加ドリンク: 居心地が良いほど頼みやすい（客ごとの上限まで）
     if (s.t >= table.drinkAt) {
       table.drinkAt = s.t + r.drink;
-      if (table.extra < guest.drinksMax && roll(s) < DRINK_CHANCE[floorStage(table.mood).id]) addDrink(s, table, "time");
+      const drinkChance = DRINK_CHANCE[floorStage(table.mood).id];
+      const chance = floorRainNight(s) ? Math.min(FLOOR_RAIN.drinkCap, drinkChance * FLOOR_RAIN.drink) : drinkChance; // 雨宿りの長居は、追加を頼みやすい
+      if (table.extra < guest.drinksMax && roll(s) < chance) addDrink(s, table, "time");
     }
     if (!table.call && s.t >= table.stayEnd) {
       // 居心地の良い客は、自分からおかわり（トップ替え）を頼むことがある。一卓に一度まで
       // おかわりも、客が吸いたい気分を言い、並んだミックスから選んで出す（2026-11-25 オーナー指示）。閉店で聞きそびれた分は、それまでの会計で帰る
       const baseChance = EXTEND_CHANCE[floorStage(table.mood).id];
-      const chance = baseChance > 0 ? baseChance + s.floorPerks.floorTop / 100 : 0;
+      const chance = baseChance > 0 ? baseChance + s.floorPerks.floorTop / 100 + (floorRainNight(s) ? FLOOR_RAIN.extend : 0) : 0;
       if (!table.extended && s.length - s.t >= r.top + 10 && roll(s) < chance) {
         const who = resolveVenueVisitor(v, guest.charId);
         guest.order = who ? personalOrder(who.refill) : makeOrder(() => roll(s), guest); // 本編の人物は、その人のおかわり（TFL66）
