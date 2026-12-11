@@ -1,6 +1,6 @@
 // 縦画面の作る場面: 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）。上の絵＝トングを持つはじめ（コンロが点くと下から熱の明かり。
 // 取った炭はコンロから消え、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。炭がフラッシュしたらタッチして取る。
-// 本編の runHeat（craft/heat.js。画面は heat_view.js の buildHeatView）の画面を読んで描く: 炭の数と焼け具合（本編の炭の --red・--ash）、
+// 本編の runHeat（craft/heat.js。画面は heat_view.js の buildHeatView）の画面を読んで描く: 炭の数と焼け具合（本編の炭の各段階の透過度）、
 // 取り頃の光（.pikan）、取った炭（.picked と data-phase）、判定の文字（.heat-feedback の .stamp）、自動で落ちた炭（取り出し結果の行）、
 // 始まったか（.heat の aria-busy）。炭を押すと本編のその炭へ中継する（本編と同じく押した瞬間に取る）。焼ける速さ・取り頃・採点は本編のまま。
 // チュートリアルの初回の説明（本編は炭を出す前に開く）の間は、説明が指すコンロの上に、まだ焼いていない炭を見せる（押しても何も起きない）。
@@ -76,15 +76,19 @@ export const heatView = {
         const [x, y] = spots[i] || spots.at(-1);
         // 炭の絵は本編の炭と同じもの（本編は背景の絵で描く。フラットとキューブ）
         const art = (cls, file) => cssUrl(live?.querySelector(cls)?.style.backgroundImage) || `${MAKING}${file}`;
-        const cold = art(".c-cold", "heat_flat_cold.webp"), lit = art(".c-red", "heat_flat_lit.webp");
+        const layers = [el("img.vtc-c-cold", { src: art(".c-cold", "heat_flat_cold.webp"), alt: "", draggable: "false" })];
+        for (const [source, target] of [["red", "lit"], ["hot", "hot"], ["dust", "dust"], ["ash", "ash"], ["white", "white"]]) {
+          const src = cssUrl(live?.querySelector(`.c-${source}`)?.style.backgroundImage);
+          if (src) layers.push(el(`img.vtc-c-${target}`, { src, alt: "", draggable: "false" }));
+        }
         const button = el("button.vtc-coal", { type: "button", "aria-label": live?.getAttribute("aria-label") || `炭 ${i + 1}`,
           style: { left: `${x * 100}%`, top: `${y * 100}%` }, dataset: { i: String(i), test: `vt-heat-coal-${i}` } }, [
-          el("i.vtc-c-seat"), el("img.vtc-c-cold", { src: cold, alt: "", draggable: "false" }), el("img.vtc-c-lit", { src: lit, alt: "", draggable: "false" }),
+          el("i.vtc-c-seat"), ...layers,
         ]);
         // 本編と同じく、押した瞬間に取る（離すまで待たない）。キーボードの決定でも取れる
         button.addEventListener("pointerdown", (event) => { if (event.button === 0) { event.preventDefault(); pick(i); } });
         button.addEventListener("click", (event) => { if (event.detail === 0) pick(i); });
-        return { button, live, cold, lit, taken: false, red: null, ash: null, phase: null, pikan: null };
+        return { button, live, taken: false, phase: null, pikan: null };
       });
       stove.replaceChildren(stove.firstElementChild, ...coals.map((coal) => coal.button));
     }
@@ -121,9 +125,10 @@ export const heatView = {
       coals.forEach((coal, i) => {
         const { live, button } = coal;
         if (coal.taken) return;
-        const red = live.style.getPropertyValue("--red"), ash = live.style.getPropertyValue("--ash");
-        if (coal.red !== red) { coal.red = red; button.style.setProperty("--red", red); }
-        if (coal.ash !== ash) { coal.ash = ash; button.style.setProperty("--ash", ash); }
+        for (const name of ["--red", "--hot", "--dust", "--ash", "--white"]) {
+          const opacity = live.style.getPropertyValue(name);
+          if (button.style.getPropertyValue(name) !== opacity) button.style.setProperty(name, opacity);
+        }
         if (coal.phase !== live.dataset.phase) { coal.phase = live.dataset.phase; button.dataset.phase = coal.phase; }
         const pikan = live.classList.contains("pikan");
         if (coal.pikan !== pikan) { coal.pikan = pikan; button.classList.toggle("pikan", pikan); }
