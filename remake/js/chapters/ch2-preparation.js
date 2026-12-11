@@ -74,6 +74,8 @@ const unknownDescriptions = {
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
   ...stop, id: (stop.shopId || `ch2_${stop.id}`), charId: stop.id, kind: "rival", region: "widehanga",
   label: stop.name, area: CH2_CITY_NAME, closedOn: CH2_CLOSED_ON[stop.id],
+  // 自由行動の施設ピンは絵の下に状態の札が付く。県大会ホールとMELTY PUFFの押せる範囲を左右に分ける。
+  ...(stop.id === "ageha" ? { x: 76, y: 58 } : {}),
   ...(stop.id === "kumicho" ? { extraClosedDay: ryujiShopClosedForMelty } : {}),
   theme: "store", glyph: "煙", cost: VISIT_COST, stamina: -16, desc: descriptions[stop.id],
   unknownDesc: unknownDescriptions[stop.id],

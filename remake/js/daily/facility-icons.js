@@ -9,7 +9,7 @@ const single = (file, label, [width, height], badge) => Object.freeze({ badge: O
   sheetSize: Object.freeze([width, height]), rect: Object.freeze([0, 0, width, height]) });
 // Half-open crops with two source pixels of breathing room. Badge anchors touch an opaque right-side contour.
 export const FACILITY_ICONS = Object.freeze({
-  tournament_hall: single('map-tournament-hall.svg', '県大会ホール', [64, 64], [58, 11]),
+  tournament_hall: single('map-tournament-hall.svg', '県大会ホール', [64, 64], [60, 12]),
   rojiura_cinema: Object.freeze({ badge: Object.freeze([476, 170]), label: '路地裏シネマ', src: CINEMA_ICON,
     sheetSize: Object.freeze([512, 512]), rect: Object.freeze([0, 0, 512, 512]) }),
   kannondo: Object.freeze({ badge: Object.freeze([743, 244]), label: '観音堂', rect: Object.freeze([21, 87, 815, 561]) }),

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { suite, assertFits, baseURL, storageSnapshot } from "./support.mjs";
+import { STORE_LOGOS } from "../../js/core/store-logos.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const evidence = path.join(root, "docs/qa/ch2-preview");
@@ -77,7 +78,8 @@ async function visit(page, id, { double = false, touch = false, inside = false }
     await assertFits(page, `${test("inside")}, ${test("back-map")}`);
     const shopId = id === "kuraudo" ? "ch2_rei" : `ch2_${id}`;
     const logo = page.locator(`[data-store-logo="${shopId}"] img`);
-    assert.equal(await logo.evaluate(async img => { await img.decode(); return img.naturalWidth; }), 768);
+    const size = await logo.evaluate(async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; });
+    assert.deepEqual(size, STORE_LOGOS[shopId].sheet, shopId);
     await assertFits(page, `[data-store-logo="${shopId}"]`);
     await screenshot(page, `${touch ? 'touch' : 'desktop'}-logo-${id}.png`);
     const next = page.locator(test(inside ? "inside" : "back-map"));
@@ -91,6 +93,7 @@ async function mapLayout(page) {
   // button rectangles separately so decoration cannot hide real text clipping.
   await page.locator(`${test("map")}[data-phase="ready"]`).waitFor();
   await assertFits(page, [".ch2-pin-title", ".ch2-pin-caption", ".ch2-pin-num", test("day"), test("night"), test("progress")].join(","));
+  await page.locator(`${test("pin-c_station")} [data-facility="tournament_hall"] img`).evaluate(img => img.decode());
   const textContained = await page.locator(".ch2-pin").evaluateAll(nodes => nodes.map(node => {
     const outer = node.getBoundingClientRect();
     return { name: node.textContent, contained: [...node.children].every(child => {
@@ -270,6 +273,9 @@ await suite("ch2-preview", async check => {
     const before = await seedAndOpen(page);
     await launch(page);
     await visit(page, "c_station");
+    const hall = page.locator(test("pin-c_station"));
+    assert.equal(await hall.getAttribute("aria-disabled"), "true");
+    assert.equal(await hall.locator(".ch2-pin-caption").textContent(), "今は用がない");
     await page.locator(test("station")).click();
     await page.locator(test("end")).waitFor();
     assert.deepEqual(await progress(page), ["c_station"]);

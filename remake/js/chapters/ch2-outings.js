@@ -20,7 +20,7 @@ export const CITY_SHOP = { id: "ch2_shop", kind: "shop", label: `Dr.fookah ${CH2
 
 export const CITY_HALL = Object.freeze({
   id: "ch2_tournament_hall", label: "県大会ホール", kind: "venue", region: "widehanga",
-  x: 85, y: 26, theme: "stadium", facilityIcon: "tournament_hall", unavailable: "今は用がない",
+  x: 92, y: 26, theme: "stadium", facilityIcon: "tournament_hall", unavailable: "今は用がない",
 });
 
 export const CITY_CHAIN = { id: "ch2_c_station", label: "C.STATION", name: `C.STATION ${CH2_CITY_NAME}店`, kind: "outing", region: "widehanga", area: "大手チェーンの支店", theme: "stadium", glyph: "C", x: 46, y: 54,

@@ -27,6 +27,9 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
    if (fail) await page.locator('[data-test="ch2-main-pin-ageha"] .store-logo.missing').waitFor();
    else await page.locator('[data-test="ch2-main-pin-ageha"] img').waitFor();
    assert.equal(await page.locator('[data-test="ch2-main-pin-ch2_aquarium"], [data-test="ch2-main-pin-ch2_sento"], [data-test="ch2-main-pin-trpg_bar"]').count(),0);
+   const hall=page.locator('[data-test="ch2-main-pin-c_station"][data-spot="ch2_tournament_hall"]');
+   assert.equal(await hall.locator('.store-logo').count(),0);
+   await hall.locator('[data-facility="tournament_hall"] img').evaluate(img=>img.decode());
    const info=await page.locator('.ch2-map-main .spot-pin').evaluateAll(nodes=>nodes.map(n=>{
     const img=n.querySelector('.store-logo img'), shield=n.querySelector('.shield');
     return {id:n.dataset.spot, branded:n.classList.contains('branded'), logo:n.querySelector('.store-logo')?.dataset.storeLogo,
@@ -41,7 +44,7 @@ for (const [device, options] of [['pc',{viewport:{width:1280,height:720}}],['tou
    assert.equal(await pin.getAttribute('aria-pressed'),'true');
    await page.screenshot({path:path.join(shots,`${device}-${fail?'failed-selected':'selected'}.png`)});
    if(fail) {
-    for (const [id, name] of [['ageha','MELTY PUFF'],['kumicho','侠煙堂'],['kuraudo','貴方ノ為ノ此ノ煙。'],['c_station','C.STATION'],['ch2_shop','Dr.fookah 柚ヶ谷店'],['ch2_c_station','C.STATION 柚ヶ谷店']]) {
+    for (const [id, name] of [['ageha','MELTY PUFF'],['kumicho','侠煙堂'],['kuraudo','貴方ノ為ノ此ノ煙。'],['ch2_shop','Dr.fookah 柚ヶ谷店'],['ch2_c_station','C.STATION 柚ヶ谷店']]) {
      const missing=page.locator(`[data-test="ch2-main-pin-${id}"] .store-logo.missing`);
      await missing.waitFor(); assert.equal(await missing.innerText(),name);
     }

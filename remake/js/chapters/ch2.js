@@ -173,6 +173,8 @@ async function continueDayOne() {
     if (!current(owner)) return;
     const stage = progress().stage;
     if (stage === "departure") {
+      // 高速送りでは乗車演出を省くため、出発の会話より先に到着先の曲を準備する。
+      void preloadBgm(CITY_BGM);
       if (!progress().titleSeen) {
         await setBg(bgUrl("bg_tonari_inside", "day"), { instant: true });
         if (!await playChapterPoem(2, { owner, current })) return; // 章タイトルの前の巻頭ポエム
@@ -188,7 +190,6 @@ async function continueDayOne() {
         acceptChapterTwoDeliveries(state); save();
       }
       // 電車で隣町へ。暗転中に駅前へ替える（駅前の絵が読めないときは昼の地図）。
-      void preloadBgm(CITY_BGM);
       await trainRide(async () => {
         const ready = await imageReady(STATION, 15000);
         if (current(owner)) await setBg(ready ? STATION : MAP.day, { instant: true });
@@ -329,7 +330,7 @@ function renderMap() {
   let selected = null;
   const pins = [];
   const outingStops = knownCityOutings(state).map(spot => ({ ...spot, name: spot.label, outing: true }));
-  const stops = [...STOPS.map(stop => ({ ...stop, ...(stop.id === "c_station" ? { x: CITY_HALL.x, y: CITY_HALL.y } : stop.id === "ageha" ? { y: 50 } : {}) })), CITY_SHOP, ...outingStops, { id: "station", name: "駅へ戻る", x: 15, y: 34 }];
+  const stops = [...STOPS.map(stop => ({ ...stop, ...(stop.id === "c_station" ? { y: CITY_HALL.y } : stop.id === "ageha" ? { y: 50 } : {}) })), CITY_SHOP, ...outingStops, { id: "station", name: "駅へ戻る", x: 15, y: 34 }];
   const progressText = () => deliveries?.accepted
     ? `配達 ${delivered} / 3 ・ 会場 ${visited.has("c_station") ? "確認済み" : "未確認"}`
     : `挨拶 ${visited.size} / ${STOPS.length}`;

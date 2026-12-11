@@ -71,7 +71,8 @@
 .ch2-pin.read { border-color: #efd0a0; }
 .ch2-pin.read::after { border-color: #efd0a0; }
 .ch2-pin.read .ch2-pin-num { color: #efd0a0; }
-.ch2-pin.c-station { width: 215px; }
+.ch2-pin.c-station { width: 215px; grid-template-columns: 34px 1fr; }
+.ch2-pin.c-station .ch2-pin-num { width: 100%; line-height: 0; }
 .ch2-pin.c-station .ch2-pin-title { font-size: 18px; }
 .ch2-pin.ageha { width: 215px; }
 .ch2-pin.ageha .ch2-pin-title { font-size: 18px; }
@@ -138,6 +139,8 @@ html:root body.ch2-main #stage #screen .ch2-map-main .map-info > h2.mi-banner {
 .ch2-main .ch2-map-main .mi-desc { font-size: 16px; }
 .ch2-main .ch2-map-main .mi-foot { margin-bottom: 12px; }
 .ch2-main .ch2-map-main .spot-pin .sub-label { max-width: 240px; }
+/* 初日の「!」は看板の外で脈打つ。小画面でも拡大した印までピンの幅に収める。 */
+.ch2-map-main .spot-pin[data-objective] { min-width: calc(96px + 2 * var(--evt-d)); }
 .ch2-main .ch2-route-note { top: auto; left: 18px; bottom: 18px; transform: none; display: grid; gap: 8px; width: 330px; padding: 18px 22px; white-space: normal; }
 .ch2-main .ch2-route-note strong { font-size: 18px; color: var(--gold-hi); }
 .ch2-main .ch2-route-note span { font-size: 15px; }
