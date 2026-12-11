@@ -2,6 +2,7 @@
 //   上＝地図へ戻る・題・レベル・手持ちの火種と、盤の札3枚／真ん中＝盤（大きく見せて一画面に全部は出さない。選んでいるマスにカーソル、
 //   十字キーで隣のマスへ動くと盤がついてくる。指でずらす・つまんで拡大・「全体」「まとめ」）／その下＝選んでいるマスの札。
 //   十字キーと丸ボタンは、外枠の下画面（どの場面でも同じ位置・VPN09）。丸ボタン＝選んでいるマスでできること（灯す・決定・目標）。
+//   2026-12-11（SBD164〜165）から、マスの大きさと間隔・選んでいるマスの札は試作と違う（マスを小さく離し、札を短く低くした）。
 // 盤の中身（灯したマス・仮置き・火種・払い方・章で開く所・授業の錠）は本編の盤の画面（daily/growth-board-screen.js）が持っている。
 // ここは本編の盤の「読み取りと操作の口」（boardControl）から状態を読んで描き、押した・灯した・決定したは本編の盤の関数へ渡す
 // （払い方・仮置き・決定・保存・音・はじめての案内・決定の知らせは本編のまま）。本編の盤は演出の層に見えないまま開いている。
@@ -25,12 +26,14 @@ const image = (src, glyph = "", cls = "") =>
 // 盤の色（本編 daily/growth-fx.js の HIDANE_COLOR と同じ意味: 紅・蒼・翠・白金）
 const COLOR = { any: "#ffe9b8", body: "#ff8a5c", sense: "#6fc3ff", wisdom: "#6fe0a0" };
 // 盤の方眼: 1マスの間隔（単位 u＝スマホの幅 39 の 1）と、盤の縁の余白（マス）。座標は紋からのずれ（HUB_AT を足すと方眼の座標）
-const CELL = 5.6, EDGE = 0.95;
+// 2026-12-11 オーナー「盤が細かすぎてみずらい…マスを少し小さくして離す」（SBD164）: 間隔を 5.6→7.2 に広げ、マスは CSS で約2割小さくした
+// （初期表示で、マスどうしの隙間が約1.3u→約3.4u。横に約5マス）
+const CELL = 7.2, EDGE = 0.8;
 const PLANE_W = (GRID.w * 2 + EDGE * 2) * CELL, PLANE_H = (GRID.h + EDGE * 2) * CELL;
 const hubXY = (board) => HUB_AT[board].split(",").map(Number);
 const planeXY = (board, gx, gy) => { const [hx, hy] = hubXY(board); return [(gx + hx + GRID.w + EDGE) * CELL, (gy + hy + GRID.h + EDGE) * CELL]; };
-// 盤の見える大きさ: 初期表示は横に約6マス分。ピンチでさらに寄れる。
-const DEFAULT_ZOOM = 1.16, ZOOM_MAX = 1.9;
+// 盤の見える大きさ: 初期表示は横に約5マス分。ピンチでさらに寄れる。
+const DEFAULT_ZOOM = 1.06, ZOOM_MAX = 1.9;
 const HEADING = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 /** その盤で、はじめにカーソルを置くマス: 紋のすぐ上（無ければ紋の隣）。 */
 const startNode = (board) => { const sides = boardNodes(board).filter((n) => n.links.includes(HUB)); return (sides.find((n) => n.gx === 0 && n.gy === -1) || sides[0])?.id || null; };
@@ -216,46 +219,50 @@ export function createBoardScene(frame) {
     return { text: st === "unlocked" ? "済" : "", label: STATUS_WORD[st] || "", run: null };
   }
 
-  /** 選んでいるマスの札。左に絵と小さな押す所（目標・やめる）、右に名前・今の状態・効果の一行・説明。 */
+  /**
+   * 選んでいるマスの札（2026-12-11 SBD165 で簡潔に）。上の段＝小さな絵・種類・名前・目標（仮置きなら やめる）と、その下に今の状態。
+   * その下に全幅で、効果（金の字）と添え書き（効く場面・♥・金のマスの説明など）。札の高さは決まっていて、盤の見える広さが動かない。
+   * 前は左の列に大きな絵と目標の札を置き、能力のマスには「この盤の合計」も添えていた（合計は「まとめ」で見る）。
+   */
   function renderCard() {
     const node = NODE_BY_ID[cursor];
     if (!node) { refs.card.innerHTML = ""; return; }
     const st = statusOf(node), perk = perkOf(node), known = lessonKnown(node, peek.g);
-    let kind = "", name, text, sub = "";
+    let kind = "", name, effect = "", note = "";
     if (node.kind === "stat") {
       kind = perk?.notable ? "金のマス" : "";
       name = perk?.notable ? perk.notable.name : perk?.name;
-      sub = perk?.text || "";
-      const total = perkTotals(node.board, v.unlocked).find((p) => p.key === node.perk);
-      text = perk?.notable ? perk.notable.text : node.feature ? `✦ 灯すと「${FEATURES[node.feature].text}」` : total ? `この盤の合計：${shortPerkValue(total.text) || total.text}` : "";
+      effect = perk?.text || "";
+      note = perk?.notable ? perk.notable.text : node.feature ? `✦ 灯すと「${FEATURES[node.feature].text}」` : "";
     } else if (node.kind === "gate") {
       kind = "色のマス"; name = perk?.name || "色のマス";
-      text = `${HIDANE_NAME[node.board]}で灯すと先へ進めて、このマスの能力が手に入る`; sub = perk?.text || "";
+      effect = perk?.text || ""; note = `${HIDANE_NAME[node.board]}で灯すと、先へ進める`;
     } else if (node.kind === "skill") {
       const hidden = hiddenSkill(node);
-      kind = "スキル"; name = hidden ? "？？？" : node.name; text = hidden ? "物語が進むと盤に現れる" : node.text; sub = hidden ? "" : `効く場面：${node.scene}・火種${node.cost}`;
+      kind = "スキル"; name = hidden ? "？？？" : node.name;
+      effect = hidden ? "" : node.text; note = hidden ? "物語が進むと盤に現れる" : `効く場面：${node.scene}・火種${node.cost}`;
     } else if (!known) {
-      kind = "人のマス"; name = "？？？"; text = "まだ出会っていない誰かと仲良くなると、ここが灯せるらしい";
+      kind = "人のマス"; name = "？？？"; note = "まだ出会っていない誰かと仲良くなると、ここが灯せるらしい";
     } else {
-      kind = `${whoName(node.who)}のスキル`; name = node.name; text = node.text; sub = node.need ? `♥${node.need}で灯せる・火種${node.cost}・灯したらすぐ身につく` : `火種${node.cost}・灯したらすぐ身につく`;
+      kind = `${whoName(node.who)}のスキル`; name = node.name; effect = node.text;
+      note = node.need ? `♥${node.need}で灯せる・火種${node.cost}` : `火種${node.cost}`;
     }
     const side = st === "pending" ? `<button type="button" class="vb-side" data-act="undo" data-test="vt-board-undo">やめる</button>`
       : canTarget(node, st) ? `<button type="button" class="vb-side aim" data-act="target" aria-pressed="${peek.target === node.id}" aria-label="${peek.target === node.id ? "目標をやめる" : "目標にする"}" data-test="vt-board-target"><i>◎</i>目標</button>` : "";
     refs.card.innerHTML = `
-      <div class="vb-card-side k-${node.peak ? "peak" : node.kind} s-${st}">
+      <div class="vb-card-head k-${node.peak ? "peak" : node.kind} s-${st}">
         <span class="vb-art">${image(nodeIcon(node), nodeGlyph(node))}${(node.kind === "lesson" && !known) || hiddenSkill(node) ? "<b>?</b>" : ""}</span>
-        ${side}
-      </div>
-      <div class="vb-card-main">
         <div class="vb-name">${kind ? `<small>${esc(kind)}</small>` : ""}<b>${esc(name || "")}</b></div>
+        ${side}
         <p class="vb-state s-${st}">${esc(ctl.stateText(node.id))}</p>
-        ${sub ? `<p class="vb-sub" data-fit>${esc(sub)}</p>` : ""}
-        ${text ? `<p class="vb-text" data-fit>${esc(text)}</p>` : ""}
-      </div>`;
+      </div>
+      ${effect ? `<p class="vb-effect" data-fit data-max="${note ? 2 : 3}">${esc(effect)}</p>` : ""}
+      ${note ? `<p class="vb-note" data-fit>${esc(note)}</p>` : ""}`;
     fitTexts();
   }
 
-  /** 札の文は本編の組版で折る（効果と説明は、それぞれ2行まで・合わせて3行まで。収まらない時は字を一段小さく、それでも余る文は押すと続き）。 */
+  /** 札の文は本編の組版で折る（効果と添え書きは、それぞれ2行まで・合わせて3行まで。添え書きが無い時は効果が3行まで。
+   * 収まらない時は字を一段小さく、それでも余る文は押すと続き）。 */
   function fitTexts() {
     const card = refs.card;
     for (const [sel, steps] of [[".vb-name b", ["fit1", "fit2"]], [".vb-state", ["fit1"]]]) {
@@ -266,13 +273,13 @@ export function createBoardScene(frame) {
     }
     let left = 3;
     for (const node of card.querySelectorAll("[data-fit]")) {
-      const text = node.dataset.full ?? node.textContent, lines = Math.max(1, Math.min(2, left));
+      const text = node.dataset.full ?? node.textContent, lines = Math.max(1, Math.min(Number(node.dataset.max) || 2, left));
       node.dataset.full = text;
       node.classList.remove("vb-small", "vb-paged", "vb-fitted");
       node.textContent = text;
       if (!text || !node.clientWidth) continue;
       let pages = paginateForBox(text, node, undefined, lines);
-      const oneLine = node.classList.contains("vb-sub") && pages.length === 1 && pages[0].includes("\n");
+      const oneLine = node.classList.contains("vb-effect") && pages.length === 1 && pages[0].includes("\n");
       if (pages.length > 1 || oneLine) {
         node.classList.add("vb-small");
         const smaller = paginateForBox(text, node, undefined, lines);
