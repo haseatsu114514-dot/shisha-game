@@ -207,6 +207,7 @@ export function createMapScene(frame) {
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
   let cardPin = null, sheetSig = "", actionSig = "", lastLiveSel = null;
+  const cursorGauges = new WeakMap(); // 看板ごとの、矢印の上端の高さと上の表示の下端（markCursorRoom）
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
   let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null;
   let revealSpot = null, revealPosition = null, poppingPin = null;
@@ -308,6 +309,37 @@ export function createMapScene(frame) {
     const { y, mh, scale, w } = viewBox;
     const py = y + mh * scale * parseFloat(node.style.top) / 100;
     node.classList.toggle("under", node.dataset.spot !== (revealSpot || sel) && py < w * 0.2);
+    markCursorRoom(node, py);
+  }
+
+  /**
+   * 選んでいる看板の上で弾む矢印（VMC01）が、上の表示（章・日付・お金の帯）に隠れる時は、看板の下から上向きに指す（地図の上端の店）。
+   * 動いている途中の見た目ではなく、行き着く先の位置（viewBox）と、変形を含まない寸法から測る。
+   */
+  function markCursorRoom(node, py) {
+    const arrow = node.querySelector(".vt-pin-arrow");
+    if (!arrow) return;
+    let below = false;
+    if (node.getAttribute("aria-current") === "true") {
+      // 寸法は看板と表示の大きさが同じ間は変わらないので、測るのは選んだ時と寄る・全体を替えた時だけ（指で地図をずらす間は測らない）
+      const key = `${viewBox.overview}|${viewBox.w}x${viewBox.h}`;
+      let gauge = cursorGauges.get(node);
+      if (gauge?.key !== key) {
+        node.classList.remove("cursor-below"); // 上に出した時の位置を測る
+        const body = arrow.closest(".vt-pin-body"), height = body.offsetHeight;
+        // look-vertical.css の倍率: 選んでいる施設の絵の拡大（寄り 1.22・全体 1.1）と、全体表示の看板の縮小（0.62）
+        const grow = body.querySelector(":scope > .vt-pin-sign.facility") ? (viewBox.overview ? 1.1 : 1.22) : 1;
+        const shrink = viewBox.overview ? 0.62 : 1;
+        // 矢印の上端（弾んで上がった分 0.2 も含む）を、看板の根もと（ピンの点）からの高さにする
+        const lift = arrow.parentElement.offsetTop + arrow.offsetTop - arrow.offsetHeight * 0.2;
+        const top = node.classList.contains("has-art") ? 0.08 * height + (lift - height) * grow : lift - height / 2;
+        const hud = frame.hud.getBoundingClientRect(), box = view.getBoundingClientRect();
+        gauge = { key, top: top * shrink, limit: hud.height > 0 ? hud.bottom - box.top : -Infinity };
+        if (hud.height > 0 && height > 0) cursorGauges.set(node, gauge); // 上の表示がまだ出ていない時は、次に動いた時に測り直す
+      }
+      below = py + gauge.top < gauge.limit;
+    }
+    if (node.classList.contains("cursor-below") !== below) node.classList.toggle("cursor-below", below);
   }
 
   function face(person, className = "span.vt-ava") {
@@ -402,6 +434,8 @@ export function createMapScene(frame) {
       }, [
         el("i.vt-pin-ring"),
         el("span.vt-pin-body", [
+          // 選んでいる行き先の目印（VMC01）: 看板の四隅の角と、上で弾む下向きの矢印。選んでいる時だけ CSS で出す
+          el("i.vt-pin-cursor", { "aria-hidden": "true" }, [el("i.vt-pin-arrow")]),
           signOf(pin, mapK),
           people || badge ? el("span.vt-pin-status", { "aria-hidden": "true" }, [people, badge]) : null,
           pin.lesson ? el("em.vt-pin-lesson", { text: pin.lesson }) : null,
