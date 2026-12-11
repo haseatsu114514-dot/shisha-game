@@ -4,7 +4,7 @@ import { state } from "../core/state.js";
 import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLesson, growthCritical, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 // 吸い出し（CLAUDE.md: 最低2回・3回までは無傷・それ以上は葉が痩せる。やめ時は自分で選ぶ）
 // 左右に振れる針を止めた位置で、上げ吸い／キープ／下げ吸い。中央の細い帯が「ジャスト」。
-// 熱管理（大会のR3・調整）も同じ針のゲーム。「炭を何個変える？」で個数を選び、交換した炭で温度が戻ってから、
+// 熱管理（大会のR3・調整）も同じ針のゲーム。「炭を何個替える？」で個数を選び、交換した炭で温度が戻ってから、
 // 大会と最初の接客では、交換後に吸わず戻すこともできる。吸う場合は3回目からフレーバーが傷む（#4884・TH21・TH22・TH39）。
 // 温度計の一番上で焦げ、熱管理で冷え切り、赤い葉が0枚になると、その一台はダメになる（TH82）。一度に吸えるのは5回まで（TH94）。
 // 吸いすぎ・過熱での吸い出しは、はじめの体力も削って疲れ（針が速く、成功帯が狭い）が付く（TH29）。
@@ -1004,7 +1004,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       ? `${context.waiting}、再び炭が消耗して温度が下がってきた。もう一度整えよう`
       : `${cs.mode==="tournament" || cs.serviceRecipient ?"提供して":"試し吸いから"}約20分。${context.waiting}炭が消耗し、温度が下がってきた。調整しよう`)
       + "。", el("span.care-coals-calm", { text: calm })]);
-    // 会話つきの調整（#4884）: 煙が軽くなったと声がかかり、炭を見に行く。問いは下の「炭を何個変える？」に任せる。
+    // 会話つきの調整（#4884）: 煙が軽くなったと声がかかり、炭を見に行く。問いは下の「炭を何個替える？」に任せる。
     // 「時間が止まる」の一文は、下の説明（?）に残す。
     const talk = cs.mode === "tournament" ? cs.careRound > 1
       ? `${context.recipient}「また煙が軽くなってきました」はじめ「もう一度、炭を見ます」`
@@ -1083,7 +1083,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     ]);
     const choice = el("div.care-coals", { dataset: { test: "care-coals" } }, [lead,
       el("div.care-places", { role: "group", "aria-label": "炭の置き方" }, [el("span.care-places-label", { text: "置き方" }), ...placeButtons]),
-      el("p.care-coals-ask", [el("span.care-coals-question", { text: "炭を何個変える？" }), legend]),
+      el("p.care-coals-ask", [el("span.care-coals-question", { text: "炭を何個替える？" }), legend]),
       el("div.care-coal-btns", swapButtons)]);
     main.append(choice);
     render();

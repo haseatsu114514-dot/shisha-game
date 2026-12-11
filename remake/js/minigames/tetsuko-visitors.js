@@ -8,7 +8,7 @@ export const VISITORS = Object.freeze([
   { id: "black", calls: [3, 0], pitch: 0.76, comment: "さっきまであんなに遠くにいたのに。俺がよそ見するの、待ってたな。", name: "ぬきあし", coat: "黒猫", likes: ["scratcher", "bed"], memo: "目が合うと固まる。よそを向くと、いつの間にか隣にいる。", hint: "爪とぎを置いて、静かにしていると……。" },
   { id: "kitten", calls: [2, 0], pitch: 1.35, comment: "てつこは右手、こっちは左手。向かい合って練習したのかな。", name: "こまね", coat: "サバトラ", likes: ["tunnel", "ball"], memo: "てつこのまねが日課。伸びる前足は、いつも左右が逆。", hint: "いつもの子が、誰かを連れてくるかも。" },
   { id: "white", calls: [2, 3], pitch: 1.24, comment: "顔を洗ってる途中で片目だけこっちを見る。見てませんよ、どうぞごゆっくり。", name: "しらたま", coat: "白猫", likes: ["cushion", "bed"], memo: "顔を洗うたびに、白い前足の向こうからこちらを見る。",
-    greeting: "白猫のしらたまがまるい足をそろえて座った。", trick: "しらたまが丸い前足で、耳からほっぺへすうっと顔を洗った。", hint: "やわらかい寝床に、白い毛が一本。" },
+    greeting: "白猫のしらたまが丸い前足をそろえて座った。", trick: "しらたまが丸い前足で、耳からほっぺへすうっと顔を洗った。", hint: "やわらかい寝床に、白い毛が一本。" },
   { id: "mackerel", calls: [4, 0], pitch: 0.81, comment: "半分だけ転がって、そのまま寝た。そこがいちばん気持ちいいのか。", name: "ごろん", coat: "キジトラ", likes: ["tunnel", "scratcher"], memo: "ひと回りするつもりが、仰向けになるとそのまま寝てしまう。",
     greeting: "キジトラのごろんが足を伸ばして、のんびり寝そべった。", trick: "ごろんが背中でころんと転がった。お腹を出したところで、もう満足そうだ。", hint: "爪とぎの横が、猫一匹ぶん空いている。" },
   { id: "double_apple", calls: [1, 3], pitch: 0.82, observation: "赤い頬と緑のしっぽ。りんごをふたつ並べてみたくなるな。", comment: "赤いほっぺと緑のしっぽ。ずいぶん行儀よく俺の手を見てる。", name: "ダブアポ", friend: "adam", coat: "赤りんごと青りんごのぶち", likes: ["ball", "cushion"],
@@ -27,10 +27,10 @@ export const VISITORS = Object.freeze([
   { id: "blueberry", calls: [4, 3], pitch: 0.72, observation: "片目しか開けてないのに、てつこが来たのはちゃんと分かってる。", comment: "寝てると思ったのに、てつこの分だけ場所を空けた。凛想さんも、こういうの黙ってやるんだよな。", name: "ベリー", friend: "rio", coat: "濃紺の背に青紫の胸、半分閉じた青灰色の目", likes: ["bed", "cushion"],
     memo: "こちらを見る時もまぶたは半分。てつこが来た時だけ、しっぽで隣を空ける。", trick: "ベリーが片目だけ開けた。しっぽが少しずれて、てつこの場所ができた。",
     greeting: "濃紺の猫が寝そべっている。目が合うと、青紫のしっぽだけ動いた。", hint: "やわらかい寝床の隅に、長い毛が一本。" },
-  { id: "lavender", calls: [0, 3], pitch: 1.12, observation: "箱の角が浮いてた。俺より先に気づいて、前足で押さえてくれた。", comment: "浮いてた箱の角、俺は気づかなかったよ。そこだけそっと直すの、つむぎさんみたいだ。", name: "パープル", friend: "tsumugi", coat: "白い顔に紫の片ぶち、紫と白の毛並みに花びらの斑", likes: ["box", "scratcher"],
+  { id: "lavender", calls: [0, 3], pitch: 1.12, observation: "箱の角が浮いてた。俺より先に気づいて、前足で押さえてくれた。", comment: "浮いてた箱の角、俺は気づかなかったよ。そこだけそっと直すの、つむぎちゃんみたいだ。", name: "パープル", friend: "tsumugi", coat: "白い顔に紫の片ぶち、紫と白の毛並みに花びらの斑", likes: ["box", "scratcher"],
     memo: "箱の角が少し浮いていると、前足でそっと押さえる。きちんと収まるまで離さない。", trick: "パープルが浮いた箱の角を押さえている。手を離して、もう一度ながめた。",
     greeting: "白い鼻先が箱からのぞいた。紫の背に、白い花びらみたいなぶちがある。", hint: "ちょっと歪んだ箱を、じっと見ている子がいる。" },
-  { id: "peach", calls: [3, 2], pitch: 1.07, observation: "まだ呼んでないのに振り向いた。俺の息、聞こえたのかな。", comment: "呼ぼうと息を吸っただけで振り向いた。ひよりにも、こういうとこはかなわない。", name: "ネロ", friend: "hiyori", coat: "桃色と白の短毛、鼻の横の点と高く跳ねた赤茶のしっぽ", likes: ["cushion", "ball"],
+  { id: "peach", calls: [3, 2], pitch: 1.07, observation: "まだ呼んでないのに振り向いた。俺の息、聞こえたのかな。", comment: "呼ぼうと息を吸っただけで振り向いた。ひよりさんにも、こういうとこはかなわない。", name: "ネロ", friend: "hiyori", coat: "桃色と白の短毛、鼻の横の点と高く跳ねた赤茶のしっぽ", likes: ["cushion", "ball"],
     memo: "戸口で振り向いて、赤茶のしっぽを高く上げる。呼ぶ前にこちらに気づいている。", trick: "ネロがふいに振り向いた。こちらが手を振ると、しっぽの先が一度だけ弾んだ。",
     greeting: "桃色の背をしたネロが、しっぽを高く上げて戸口から振り向いた。", hint: "座布団の端に、桃色の短い毛がついている。" },
   { id: "spring", calls: [2, 1], pitch: 1.3, observation: "青い耳が引っ込んだと思ったら、下から白い前足が出てきた。そっちか！", comment: "青い耳が引っ込んだと思ったら、下から白い前足！　サメちゃん、そっちから来たか。", name: "ジョーズ", friend: "samechan", coat: "墨色の額に青いひと筋、波のような白い頬", likes: ["tunnel", "box"],
@@ -44,7 +44,7 @@ export const visitorById = id => VISITORS.find(cat => cat.id === id);
 export function visitorComment(cat, yard) {
   if (cat.friend && !yard.familiar.has(cat.friend)) return cat.observation;
   const record = yard.record;
-  return cat.id === "double_apple" && record.appleDay ? "りんごをひとかじりして、満足そうに目を細めた。……なんか、アダムみたいだな。" : cat.comment;
+  return cat.id === "double_apple" && record.appleDay ? "りんごをひとかじりして、満足そうに目を細めた。……なんか、アダムさんみたいだな。" : cat.comment;
 }
 export const regularVisitor = count => count >= 2;
 
@@ -112,7 +112,7 @@ export function offerVisitorApple(session) {
   record.appleDay = session.day;
   return {
     text: "りんごをひとかけ差し出すと、ダブアポは目を細めて、しゃくっとかじった。",
-    thought: first ? session.yard.familiar.has("adam") ? "……なんか、アダムみたいだな" : "りんごをかじる時、先に目を閉じるんだな" : null,
+    thought: first ? session.yard.familiar.has("adam") ? "……なんか、アダムさんみたいだな" : "りんごをかじる時、先に目を閉じるんだな" : null,
   };
 }
 
