@@ -34,22 +34,23 @@ await suite("board-tutorial", async (check) => {
     assert.equal(await hidane(page), 3);
     assert.equal(await earned(page), 3);
     assert.deepEqual(await flags(page), { starter: true, done: false });
-    assert.match(await page.locator(t("board-tutorial")).textContent(), /1 \/ 10/, "案内は10手順（マスの形・右のパネルを足した。SBD116）");
+    assert.match(await page.locator(t("board-tutorial")).textContent(), /1 \/ 9/, "案内は9手順（マスの形・右のパネルを足した SBD116。「決定」の手順は無くした SBD168）");
     await page.locator(t("board-tutorial-next")).click(); // 盤
     // 火種（#1801 U5）: 色のマス（旧 台座。SBD163）は色の火だけなので、火種は「ひし形のマスを除き」どの盤のマスにも使える
     const wallet = await page.locator(t("board-tutorial")).textContent();
     assert.match(wallet, /火種は、ひし形のマスを除き、どの盤のマスにも使える。/);
-    assert.match(wallet, /色つきの火は、ひし形の色のマスを灯す火。/);
+    assert.match(wallet, /色つきの火は、ひし形の色のマスだけに使う。/);
     for (let n = 0; n < 3; n++) await page.locator(t("board-tutorial-next")).click(); // 火種・3枚の盤・マスの形
-    // 光っているマスを押す → 「灯す」を押す（どちらも押すと次へ進む）
+    // 光っているマスを押す → 「灯す」を押す（どちらも押すと次へ進む）。灯すとその場で確定して保存する（SBD168）
     const target = await page.locator(".gb-node.s-available").first().getAttribute("data-test");
     await page.locator(t(target)).click();
     await page.locator(".gb-light").click();
-    await page.locator(`${t(target)}[data-status="pending"]`).waitFor();
+    await page.locator(`${t(target)}[data-status="unlocked"]`).waitFor();
+    assert.equal(await page.evaluate(() => window.T.core.state.growth.nodes.length), 1, "灯したその場で確定する");
+    assert.match(await page.locator(t("board-tutorial")).textContent(), /灯したマスは、その場で身につく。/);
     await page.locator(t("board-tutorial-next")).click(); // 続けて灯す
     assert.match(await page.locator(t("board-tutorial")).textContent(), /近い目的地/, "右のパネルの案内");
     await page.locator(t("board-tutorial-next")).click(); // 右のパネル
-    await page.locator(t("board-tutorial-next")).click(); // 決定
     assert.match(await page.locator(t("board-tutorial")).textContent(), /絵つきの見方/);
     await page.locator(t("board-tutorial-done")).click(); // 絵つきの見方 → 灯しはじめる
     assert.equal(await page.locator(t("board-tutorial")).count(), 0);
@@ -99,16 +100,16 @@ await suite("board-tutorial", async (check) => {
     await page.locator(".gb-light").waitFor();
     await expectFocus(/^board-light$/, "light: the light button");
     await page.keyboard.press("Enter");
-    await page.locator('.gb-node[data-status="pending"]').first().waitFor();
-    // 続けて灯す・右のパネル・決定 → 絵つきの見方の「灯しはじめる」
-    for (let n = 0; n < 3; n++) { await expectFocus(/^board-tutorial-next$/, `after lighting ${n + 1}`); await page.keyboard.press("Enter"); }
+    await page.locator(t("board-tutorial")).filter({ hasText: "続けて灯す" }).waitFor();
+    // 続けて灯す・右のパネル → 絵つきの見方の「灯しはじめる」
+    for (let n = 0; n < 2; n++) { await expectFocus(/^board-tutorial-next$/, `after lighting ${n + 1}`); await page.keyboard.press("Enter"); }
     await expectFocus(/^board-tutorial-done$/, "last step");
     await page.keyboard.press("Enter");
     assert.equal(await page.locator(t("board-tutorial")).count(), 0);
     assert.deepEqual(await flags(page), { starter: true, done: true });
     await expectFocus(/^board-tab-/, "After the tutorial, focus goes back to the board tab");
     for (let n = 0; n < 5; n++) { await page.keyboard.press("Shift+Tab"); await expectFocus(/./, `Shift+Tab ${n + 1}`); }
-    assert.equal(await page.locator('.gb-node[data-status="pending"]').count(), 1, "The square lit by keyboard is still provisional");
+    assert.equal(await page.evaluate(() => window.T.core.state.growth.nodes.length), 1, "The square lit by keyboard is confirmed at once");
   });
 
   await check("late-first-opening-respects-the-remaining-capacity", async (page) => {
@@ -140,4 +141,4 @@ await suite("board-tutorial", async (check) => {
     assert.equal(await page.locator(t("board-tutorial")).count(), 0);
     assert.equal(await earned(page), CAP);
   });
-}, { boardTutorial: true, acknowledgeGrowth: false }); // 盤を自分で操作する（自動で「決定」を押さない）
+}, { boardTutorial: true, acknowledgeGrowth: false }); // 盤を自分で操作する（自動で閉じない）
