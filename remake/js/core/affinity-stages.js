@@ -49,7 +49,7 @@ export const ch2VisitReady = (flags, entry, chapterDay) => !entry.after || !!fla
 export const MASHIRO_AFFINITY_SCENES = ["ch3_mashiro_play_1", "ch3_mashiro_play_2", "ch3_mashiro_practice", "ch3_mashiro_play_3", "ch3_mashiro_black_tea"];
 export const mashiroScenesRead = flags => MASHIRO_AFFINITY_SCENES.every(scene => !!flags?.[`_ch3_read_${scene}`]);
 // 第4章の王煙楼（2026-11-02 オーナー「マスターフーカーの店に行けたり」「普通に他の章のライバルと同じ扱い」）。
-// 龍龍水煙所のドバイの店（DAY1〜12）。必要ハートに届いた最古の未読を一訪問一本読み、5本で♥5に届く。
+// 龍龍水煙館のドバイの店（DAY1〜12）。必要ハートに届いた最古の未読を一訪問一本読み、5本で♥5に届く。
 // 既読は flags._ch4_longlong.read（chapters/ch4-longlong.js）。
 export const LONGLONG_VISIT_STORIES = Object.freeze([
   { scene: "ch4_longlong_first", heart: 0 },

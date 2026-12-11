@@ -31,6 +31,8 @@ await suite("title-arts", async (check) => {
       failImage();
       await page.unroute(pattern);
     }
+  }, {
+    ignoreFailedResource: failure => /^net::ERR_FAILED https?:\/\/[^ ]+\/slow-title-art-test\.png$/.test(failure),
   });
 
   await check("boot-and-random", async page => {

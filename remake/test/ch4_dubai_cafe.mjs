@@ -100,7 +100,7 @@ assert(TALKS_AFTER_ORDER.includes("ch4_alley_talk_c"));
 assert.match(daily.ch4_alley_talk_c.lines[0].text, /^吸い終えるころには/);
 // 場面の中で吸う回（約束の一台・あの男の葉）には注文を重ねない
 assert.deepEqual([...SMOKED_IN_SCENE], ["ch4_stranger_second", "ch4_alley_cafe_quiet"]);
-// 中心地のカフェの最初の場面は、店を出る選択肢で終わらない（そのまま一台頼む）
+// カフェ・ランタンの最初の場面は、店を出る選択肢で終わらない（そのまま一台頼む）
 const firstCafe = json("../../data/dialogue/ch4_spots.json").dialogues.find(d => d.dialogue_id === "ch4_dubai_cafe");
 assert(!firstCafe.lines.some(line => line.type === "choice"), "ch4_dubai_cafe は一台頼む前に店を出ない");
 // 読み込みの一覧に文化の会話と味わいが入っている

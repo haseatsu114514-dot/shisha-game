@@ -8,6 +8,7 @@ import {
   floorWaitLeft, floorStayLeft, floorCoalLeft, floorTendDue, floorFeverReady, floorFace, floorStage, floorTimeLeft, floorClock,
   floorOutlook, mixName, mixNameParts, mixFlavorNames, mixFlavorParts, mixFullName, mixIsSingle, mixRatings, evaluateMix, pickNight, floorOrderWait, floorFeverLength, floorSlots, FLOOR_TABLE_COUNT,
   rateMix, floorCallLine, floorDusk, createFloorTutorial, floorTutorialCue, floorVenueShuffleTime, floorFeverTargets, floorFavorite,
+  floorRainNight, FLOOR_RAIN,
 } from "../js/daily/tonari-floor-model.js";
 import {
   PRICE, FLAVORS, MIXES, WISHES, WISH_IDS, HAND_SIZE, GUESTS, UNUSUAL_GUESTS, VISITORS, CALLS, VERBS, NIGHTS, RANKS, MOODS, SERVE_LINES, SEND_LINES, mixIdsFor, mixChapter,
@@ -587,6 +588,7 @@ test("雑談の台本: 味・趣味・何気ない話・愚痴をたっぷり。
     assert.ok(!/大会|本番|優勝|予選|審査|決勝/.test(`${row.said}${row.reply}${row.sight}`), `大会の前後どちらでも通る: ${row.said}`);
     assert.ok(!row.by || CHAT_SPEAKERS[row.by], row.by);
     assert.ok(!row.at || ["day", "night"].includes(row.at), row.at);
+    assert.ok(!row.weather || ["rain", "dry"].includes(row.weather), `${row.said}: ${row.weather}`);
   }
   // モブの共通の言葉（頼み・提供・見送り）とも重ならない
   const mob = [...Object.entries(CALLS).filter(([k]) => k !== "chatty").flatMap(([, c]) => c.lines.flatMap((l) => [l.said, l.good])), ...CALL_MISS];
@@ -612,8 +614,8 @@ test("雑談の台本: 味・趣味・何気ない話・愚痴をたっぷり。
 
 test("雑談: その店の話から選び、出しきるまで同じ話を繰り返さない。昼だけ・夜だけの話は、その時間にだけ出る", () => {
   const byLine = new Map([...FLOOR_VENUES.tonari.chats, ...CHAT_MUKAI, ...CHAT_DUBAI].map((c) => [c.said, c]));
-  // 夜の営業: 昼だけの話は出ない。出しきるまで、同じ話は出ない
-  const nightFits = FLOOR_VENUES.tonari.chats.filter((c) => c.at !== "day");
+  // 夜の営業: 昼だけの話は出ない。出しきるまで、同じ話は出ない（雨でない日なので、雨の日だけの話も出ない・RNY03）
+  const nightFits = FLOOR_VENUES.tonari.chats.filter((c) => c.at !== "day" && c.weather !== "rain");
   let s = serveFirst(createFloorNight({ seed: 11, level: 3, night: "usual" }));
   s.upcoming = [];
   const { s: after, shown } = chatRounds(s, nightFits.length + 3);
@@ -1259,6 +1261,66 @@ test("序盤はやさしい（#5048）: 第1章は客の待ち方・頼み・炭
   assert.ok(sum(easy, "left") < sum(late, "left") / 2, `帰ってしまう組が半分未満（${sum(easy, "left")} < ${sum(late, "left")}）`);
   assert.ok(sum(easy, "score") / easy.length > sum(late, "score") / late.length + 5,
     `満足の平均が5以上高い（${Math.round(sum(easy, "score") / easy.length)} > ${Math.round(sum(late, "score") / late.length)}）`);
+});
+
+test("雨の営業（RNY01）: 客は六人と少なめで、常連・こだわりの客が多い。はじめの二回の店番は雨でも変えない", () => {
+  for (const venue of ["tonari", "mukai"]) {
+    const v = FLOOR_VENUES[venue];
+    const heads = (night) => night.cast.reduce((n, kind) => n + v.guests[kind].party, 0);
+    const keen = (night) => night.cast.reduce((n, kind) => n + (v.guests[kind].rank === "keen" ? v.guests[kind].party : 0), 0) / heads(night);
+    assert.equal(heads(v.nights.rain), 6, `${venue}: 雨の営業は六人`);
+    assert.ok(heads(v.nights.rain) < heads(v.nights.usual), `${venue}: いつもより少ない（${heads(v.nights.rain)} < ${heads(v.nights.usual)}）`);
+    assert.ok(keen(v.nights.rain) >= 0.5 && keen(v.nights.rain) > keen(v.nights.usual), `${venue}: 常連・こだわりの客が半分以上`);
+    assert.ok(v.nights.rain.cast.every((kind) => v.guests[kind].stay !== "short"), `${venue}: 雨宿りの客は短く帰らない`);
+    assert.ok(v.nights.rain.arrive.every((t) => t <= v.nights.rain.length - 60), `${venue}: 終わり60刻み前までに来る`);
+    assert.match(v.nights.rain.forecast, /六人/, `${venue}: 予報で客の少なさを言う`);
+  }
+  assert.equal(FLOOR_VENUES.dubai.nightPool.rain, null, "ドバイに雨の営業は無い");
+  // 雨の営業になるのは、雨の日の三回目からの店番。はじめの二回は雨でも同じ営業（雨の雑談だけ出る）
+  const first = createFloorNight({ level: 0, rainy: true }), second = createFloorNight({ level: 1, rainy: true }), wet = createFloorNight({ level: 2, rainy: true });
+  assert.deepEqual([first.night, second.night, wet.night], ["first", "usual", "rain"]);
+  assert.deepEqual([first.rainy, second.rainy, wet.rainy], [true, true, true]);
+  assert.deepEqual([floorRainNight(first), floorRainNight(second), floorRainNight(wet)], [false, false, true]);
+  assert.equal(createFloorNight({ level: 2 }).rainy, false, "雨でない日");
+  assert.equal(createFloorNight({ level: 2, night: "rain" }).rainy, true, "雨の営業は、それだけで雨の日");
+});
+
+test("雨の営業（RNY01・RNY02）: 湿気で炭が早く弱り、雨宿りの客は追加ドリンクとおかわりを頼みやすい", () => {
+  // 炭: 同じ卓・同じ一台を、雨の営業と雨でない営業で整え直すと、雨の方が調整までの間隔が短い（0.85倍）
+  let wet = serveFirst(createFloorNight({ seed: 11, level: 3, night: "rain" }));
+  let dry = { ...structuredClone(wet), night: "usual" };
+  while (!floorTendDue(wet, 1)) { wet = floorTick(wet); dry = floorTick(dry); }
+  assert.ok(floorTendDue(dry, 1), "整える頃合いは同じ時に来る（その前の炭は同じ）");
+  wet = act(wet, { type: "tend", tableId: 1 }); dry = act(dry, { type: "tend", tableId: 1 });
+  const [wetSpan, drySpan] = [at(wet, 1).coalSpan, at(dry, 1).coalSpan];
+  assert.ok(wetSpan < drySpan && Math.abs(wetSpan - drySpan * FLOOR_RAIN.coal) <= 1, `湿気で炭が早く弱る（${wetSpan} < ${drySpan}）`);
+  // 単価: 同じ客の並び・同じ手際で、雨の営業の方が追加ドリンクとおかわりが多く、客ひとりあたりの売上が高い
+  const copy = { id: "tonari", nights: { ...NIGHTS, copy: { ...NIGHTS.rain, id: "copy" } } };
+  const sum = (rows, key) => rows.reduce((n, r) => n + key(r), 0);
+  const plays = (night, venue) => Array.from({ length: 24 }, (_, i) => playFloorBot({ seed: 300 + i, level: 3, night, ...(venue ? { venue } : {}), pace: 2 }).result);
+  const [rain, plain] = [plays("rain"), plays("copy", copy)];
+  const extra = (rows) => sum(rows, (r) => r.counts.drink + r.counts.extend);
+  assert.ok(extra(rain) > extra(plain) * 1.15, `追加ドリンクとおかわりが増える（${extra(rain)} > ${extra(plain)}）`);
+  const perGuest = (rows) => sum(rows, (r) => r.sales) / sum(rows, (r) => r.came);
+  assert.ok(perGuest(rain) > perGuest(plain), `客単価が上がる（${Math.round(perGuest(rain))} > ${Math.round(perGuest(plain))}）`);
+  assert.ok(rain.every((r) => ["S", "A"].includes(r.rank) && r.left === 0) && rain.filter((r) => r.rank === "S").length >= rain.length - 2,
+    "手際よく回せば、炭が早く弱ってもほぼ大入り");
+  assert.ok(rain.every((g) => g.groups.every((row) => row.total > 0)), "誰も帰らない");
+});
+
+test("雨の雑談（RNY03）: 雨の日だけの話は雨の日にだけ、晴れの話は雨でない日にだけ出る。「雨の日はおいしい」は言い切らない", () => {
+  const rainOnly = CHAT_COMMON.filter((c) => c.weather === "rain");
+  assert.ok(rainOnly.length >= 5 && rainOnly.every((c) => c.topic === "taste"), "どの店でも通る、雨の日の味の話");
+  assert.ok(rainOnly.some((c) => /おいしい|うまい/.test(c.said)), "雨の日はおいしい気がする、という客がいる");
+  assert.ok(rainOnly.some((c) => /気のせい|確かめた人は、まだいない/.test(c.reply)), "本当かどうかは言い切らない");
+  const shown = (rainy) => {
+    const s = serveFirst(createFloorNight({ seed: 11, level: 3, night: "usual", rainy }));
+    s.upcoming = [];
+    return chatRounds(s, 160).shown.map((c) => FLOOR_VENUES.tonari.chats.find((row) => row.said === c.said));
+  };
+  const [wetDay, dryDay] = [shown(true), shown(false)];
+  assert.ok(wetDay.some((c) => c.weather === "rain") && wetDay.every((c) => c.weather !== "dry"), "雨の日: 雨の話が出て、晴れの話は出ない");
+  assert.ok(dryDay.some((c) => c.weather === "dry") && dryDay.every((c) => c.weather !== "rain"), "雨でない日: 雨の話は出ない");
 });
 
 test("通し: 気分に合う一台を選んで調整に回れば大入り。合わせない・放っておく夜は評価が低い", () => {

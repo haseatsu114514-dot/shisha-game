@@ -136,138 +136,353 @@
   .ch2-contest-actions .btn { font-size: calc(16px / var(--page-scale)); }
 }
 
-/* 審査員の投票中継。会場→人物→持ち点と得点盤を一枚の縦構図に収める。 */
+/* 審査員の投票中継（#4695）。前後の会場会話・作る場面と同じ「煙の舞台」の様式でそろえる。
+   上に会場と審査員（会話と同じ名前の行とテロップで話す）、右にその人の持ち点の10目盛りのゲージ、
+   下に出場者の札（2列×2段。顔・得点・ゲージ）。順位は札の並びと顔の縁（金・銀・銅）と首位の冠で見せ、数字は札の得点だけにする。 */
 dialog.judge-ballot {
-  --night: #080f1d;
-  --rail: #7599bb;
-  --ice: #eaf5ff;
-  --panel: linear-gradient(110deg,#263b52,#122136 53%,#192a3c);
-  --cut: polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);
+  --deep: #0b0812;
+  --lav: #c3b0ff;
+  --gold: #ffe2a6;
+  --mincho: "Suien Name", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   position: fixed; inset: 0; margin: auto; padding: 0; border: 0;
   width: min(var(--game-width), 62dvh, 560px); height: 100dvh; max-width: none; max-height: none;
   box-sizing: border-box; overflow: hidden; pointer-events: auto; text-align: left;
-  background: var(--night); color: var(--ice); font-family: var(--font); line-height: 1.4;
+  background: var(--deep); color: #f3eefa; font-family: var(--font); line-height: 1.4;
   container-type: size; color-scheme: dark;
 }
-.judge-ballot::backdrop { background: #090e15; }
-.judge-ballot[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.judge-ballot::backdrop { background: #07050c; }
+.judge-ballot[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.judge-ballot > * { --u: calc(100cqw / 39); }
 .judge-ballot [hidden] { display: none !important; }
 .judge-ballot .ballot-scene {
-  isolation: isolate; position: relative; display: grid; grid-template-rows: minmax(52cqh,1fr) minmax(0,max-content);
-  min-height: 0; overflow: hidden;
-  background: linear-gradient(to top, var(--night) 18%, #122235 42%, transparent 74%),
-    linear-gradient(115deg, #0b162bb3, #17112230 55%, #14122270), var(--venue) center top / auto 70% no-repeat, #141f2c;
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); min-height: 0; overflow: hidden;
+  background: linear-gradient(180deg, transparent 40%, #120c1d 68%, var(--deep)), var(--venue) center top / auto 74% no-repeat, #150d22;
 }
-.ballot-stage { display: flex; flex-direction: column; min-height: 0; }
+
+/* ---- 上の帯: 会場会話の LIVE の札と同じ金の細線。右に審査員の顔の並び（いま話す人に縁の色）。 */
+.ballot-stage { isolation: isolate; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .ballot-header {
-  z-index: 2; flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px;
-  padding: max(6px,env(safe-area-inset-top)) 4cqw 5px; border-bottom: 1px solid #889fb575;
-  background: linear-gradient(100deg,#0d192a 8%,#111e34e8 54%,#1422399e), url('../img/ui/tournament-show/result-foil.webp') right 43% / cover;
+  z-index: 3; display: flex; align-items: center; gap: var(--u);
+  padding: max(calc(.7 * var(--u)), env(safe-area-inset-top)) calc(1.2 * var(--u)) calc(.7 * var(--u));
+  background: linear-gradient(180deg, #0b0812e6, #0b081200);
 }
-.ballot-broadcast { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font: italic 800 clamp(16px,4.7cqw,24px)/1.15 Arial,sans-serif; letter-spacing: .03em; }
-.ballot-broadcast .tournament-live { margin: 0; padding: 4px 8px; background: #bc384b; font: 800 12px/1 Arial,sans-serif; letter-spacing: .09em; }
-.ballot-progress { grid-column: 2; grid-row: 2; display: flex; gap: 3px; transform: skewX(-24deg); }
-.ballot-progress i { width: 16px; height: 4px; background: #425369; }
-.ballot-progress i.lit { background: var(--ink-accent); }
-.ballot-round { grid-column: 1; grid-row: 2; display: flex; align-items: center; gap: 8px; color: #e0e8f1; font: 700 clamp(12px,3.4cqw,17px)/1.3 var(--font); }
-.ballot-round span { padding: 2px 6px; color: #d9e9fb; border: 1px solid #7599bb70; font: 700 10px/1.2 Arial,sans-serif; letter-spacing: .09em; }
-.ballot-hero { isolation: isolate; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.ballot-broadcast {
+  min-width: 0; display: flex; align-items: center; gap: calc(.8 * var(--u)); padding: calc(.45 * var(--u)) calc(2.2 * var(--u)) calc(.45 * var(--u)) calc(.9 * var(--u));
+  margin-left: calc(-1.2 * var(--u));
+  background: linear-gradient(90deg, #150d22f2, #2a1638e6 72%, #2a163800); border-top: 1px solid #e3bd6e; border-bottom: 1px solid #e3bd6e88;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.6 * var(--u)) 100%, 0 100%);
+}
+.ballot-broadcast .tournament-live { margin: 0; padding: calc(.2 * var(--u)) calc(.6 * var(--u)); font-size: calc(1.1 * var(--u)); vertical-align: 0; }
+.ballot-event {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: calc(1.3 * var(--u)); font-weight: 900; font-style: italic; letter-spacing: .08em;
+  background: var(--ts-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ballot-round {
+  flex: none; display: flex; align-items: center; gap: calc(.5 * var(--u)); padding-left: calc(.8 * var(--u)); border-left: 1px solid #e3bd6e88;
+  font-size: calc(1.25 * var(--u)); font-weight: 700; letter-spacing: .04em; white-space: nowrap; color: #f6f1fa;
+}
+.ballot-round-pips { display: flex; gap: calc(.22 * var(--u)); }
+.ballot-round-pips b { width: calc(.55 * var(--u)); aspect-ratio: 1; rotate: 45deg; border: 1px solid #e3bd6e99; }
+.ballot-round-pips b.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 calc(.4 * var(--u)) #f6d68e99; }
+/* 審査員の並び（顔）。絵の右上に、いま話す人へ縁の色。 */
+.ballot-progress {
+  z-index: 2; position: absolute; top: calc(4.2 * var(--u) + env(safe-area-inset-top)); right: calc(1.2 * var(--u));
+  display: flex; gap: calc(.45 * var(--u)); margin: 0; padding: calc(.35 * var(--u)); list-style: none;
+  border-radius: calc(2 * var(--u)); background: #0b0812a6; box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+.ballot-progress li {
+  position: relative; display: grid; place-items: center; width: calc(3 * var(--u)); aspect-ratio: 1; overflow: hidden;
+  border-radius: 50%; background: #2a1d38; box-shadow: 0 0 0 1px #ffffff40; opacity: .45; filter: grayscale(.6);
+  transition: opacity .3s, box-shadow .3s, filter .3s;
+}
+.ballot-progress li img { width: 100%; height: 100%; object-fit: cover; }
+.ballot-progress li b { font-size: calc(1.3 * var(--u)); }
+.ballot-progress li.lit { opacity: .8; filter: none; }
+.ballot-progress li[aria-current] { opacity: 1; filter: none; box-shadow: 0 0 0 calc(.2 * var(--u)) var(--c), 0 0 calc(1 * var(--u)) var(--c); }
+
+/* ---- 絵: 立ち絵（目の位置で寄せる。投票の検査が測る構図は旧版と同じ） */
+.ballot-hero { position: relative; min-height: 0; overflow: hidden; }
 .ballot-hero .ballot-bust { container-type: size; position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: none; }
 .ballot-hero .ballot-bust img { animation: ballot-arrive .52s ease-out both; transform-origin: center top; }
 .ballot-bust[data-who="dr_charcoal"] { --ballot-eye-x: 53%; }
 .ballot-bust[data-who="sensu"] { --ballot-eye-x: 52%; }
-.ballot-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg,var(--night),#0d182a40 12%,transparent 26%); }
-.ballot-title {
-  z-index: 1; position: absolute; bottom: 2%; left: 0; max-width: 92%; display: flex; align-items: baseline; gap: 7px; padding: 4px 6cqw 6px 4cqw;
-  border-left: 4px solid var(--ink-accent); clip-path: polygon(0 0,100% 0,calc(100% - 17px) 100%,0 100%);
-  background: linear-gradient(105deg,#0a1728f5,#162a40dd 73%,#172a4070);
+.ballot-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #120c1d 0%, #120c1d99 14%, transparent 34%); }
+
+/* ---- 持ち点のゲージ（絵の右）。10目盛りを下から積み、投じた分は上から消えて光の粒が飛ぶ。 */
+.ballot-purse {
+  z-index: 2; position: absolute; right: calc(1.6 * var(--u)); top: calc(9 * var(--u) + env(safe-area-inset-top));
+  display: grid; justify-items: center; pointer-events: none;
 }
-.ballot-speaker-role { display: block; color: var(--ink-accent); font: 700 12px/1.2 var(--font); letter-spacing: .12em; }
-.judge-ballot .ballot-title h1 { margin: 0; color: #eff7ff; font: 700 clamp(20px,6cqw,32px)/1.17 "Suien Name",serif; letter-spacing: .025em; }
-.ballot-index { position: absolute; z-index: 1; top: 4%; right: 5cqw; display: flex; align-items: baseline; gap: 3px; padding: 2px 8px 4px; border-bottom: 2px solid var(--ink-accent); background: #0a1626cc; color: #eff7ff; }
-.ballot-index b { font: italic 800 clamp(24px,6.6cqw,34px)/1 Arial,sans-serif; font-variant-numeric: tabular-nums; }
-.ballot-index small { color: #bdcfe0; font: 700 10px/1 Arial,sans-serif; }
-.ballot-verdict { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 3px 4cqw 0; box-sizing: border-box; }
-.ballot-rack {
-  padding: 5px 9px 8px; border: 1px solid #5b778e; border-top-color: #9ab2c4;
-  background: linear-gradient(115deg,#21334a,#0d1928 65%); box-shadow: inset 0 -2px #070e17;
+.ballot-tank {
+  --cell: calc(1.5 * var(--u));
+  display: flex; flex-direction: column-reverse; gap: calc(.24 * var(--u)); width: calc(2.5 * var(--u)); padding: calc(.35 * var(--u));
+  border: 1px solid #ffffff4d; border-radius: calc(1 * var(--u)); background: #0b0812cc; box-shadow: 0 calc(.3 * var(--u)) var(--u) #000a, inset 0 1px 0 #ffffff26;
 }
-.ballot-rack-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
-.ballot-rack-caption small {
-  color: #c0d3e5; font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1.25; letter-spacing: .02em;
+.ballot-cell { display: block; height: var(--cell); border-radius: calc(.3 * var(--u)); background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff26; transition: background .25s, box-shadow .25s, opacity .25s; }
+.ballot-cell.available {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000));
+  box-shadow: 0 0 calc(.5 * var(--u)) color-mix(in srgb, var(--c) 60%, transparent), inset 0 1px 0 #ffffff80;
 }
-.ballot-balance { color: #ffe3a1; font: 700 clamp(13px,3.8cqw,18px)/1.2 var(--font); font-variant-numeric: tabular-nums; }
-.ballot-chips {
-  display: grid; grid-template-columns: repeat(5,1fr) 5px repeat(5,1fr); align-items: center; justify-items: center;
-  gap: 2px; padding: 3px 4px 4px; border-radius: 4px; background: #0a1421; box-shadow: inset 0 2px 3px #020811,0 1px #547088;
-}
-.ballot-chips i {
-  isolation: isolate; position: relative; display: grid; place-items: center; width: 100%; max-width: 38px; aspect-ratio: 1.08;
-  border-radius: 50%; background: #152335; box-shadow: inset 0 2px 3px #060b12,0 1px 0 #536378;
-}
-.ballot-chips i:nth-child(6) { grid-column: 7; }
-.ballot-token {
-  position: absolute; inset: 0 0 2px; border: 1px solid #f1dda8; border-radius: 50%; opacity: 0;
-  background: repeating-conic-gradient(from -12deg,#e4dcba 0deg 18deg,#354c6b 19deg 59deg,#9baabc 60deg);
-  box-shadow: inset 0 1px 1px #fff9,0 1px #716747,0 2px #455366,0 3px 2px #020815;
-}
-.ballot-token::before {
-  content: ""; position: absolute; inset: 15%; border: 1px solid #e0c591; border-radius: 50%;
-  background: linear-gradient(145deg,#506887,#17283f 57%,#354d67); box-shadow: 0 0 0 1px #172638;
-}
-.ballot-token::after {
-  content: ""; position: absolute; inset: 32% 28% 29%;
-  background: linear-gradient(155deg,#fff2c3 35%,#e0ac56 92%);
-  clip-path: polygon(0 13%,29% 41%,50% 0,72% 41%,100% 13%,85% 79%,15% 79%,15% 90%,85% 90%,82% 100%,18% 100%);
-}
-.ballot-chips .available .ballot-token { opacity: 1; }
-.ballot-chips .cast .ballot-token { animation: ballot-spend .4s ease-out; }
-.ballot-paper { margin: 5px 0 0; padding: 6px 8px 8px; border-top: 2px solid var(--rail); clip-path: var(--cut); color: var(--ice); background: var(--panel); }
-.ballot-score-heading { display: flex; align-items: center; gap: 8px; color: #ccdef0; font: 700 12px/1.2 var(--font); letter-spacing: .12em; }
-.ballot-score-heading::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg,#71899f90,transparent); }
-.ballot-paper ul { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); list-style: none; padding: 0; margin: 4px 0 0; }
-.ballot-paper li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 2px; text-align: center; }
-.ballot-standing { display: flex; align-items: center; justify-content: center; gap: clamp(2px,.8cqw,5px); }
-.ballot-place { color: #d2dfec; font: 700 clamp(12px,3.2cqw,15px)/1 var(--font); white-space: nowrap; }
-.ballot-place b { font: italic 800 clamp(20px,5.5cqw,28px)/1 Arial,sans-serif; font-variant-numeric: tabular-nums; }
-.ballot-paper li[data-rank="1"] .ballot-place { color: #ffdc97; }
-.ballot-paper li + li { border-inline-start: 1px solid #92b3ce44; }
-.ballot-paper li img { width: 30px; height: 30px; object-fit: contain; background: radial-gradient(ellipse closest-side,#b7d2e066,transparent); }
-.ballot-paper li strong { display: flex; align-items: baseline; gap: 3px; margin-top: auto; font: italic 800 clamp(24px,7cqw,38px)/1 Arial,sans-serif; font-variant-numeric: tabular-nums; }
-.ballot-paper li em { color: #b7c8dc; font: 700 11px/1 var(--font); }
-.ballot-paper b.scored { color: var(--ink-accent); animation: ballot-score-in .4s ease-out; }
-.ballot-comment {
-  margin: 7px 0 8px; padding: 7px 11px; border-left: 3px solid var(--ink-accent); clip-path: var(--cut);
-  background: linear-gradient(105deg,#1a2a3d,#101c2d); animation: ballot-comment-in .28s ease-out both;
-}
-.ballot-comment.pending { visibility: hidden; animation: none; }
-.ballot-comment small { display: block; color: var(--ink-accent); font: 700 11px/1.3 var(--font); letter-spacing: .13em; }
-.judge-ballot .ballot-comment p { margin: 4px 0 0; color: #f2f6fb; font: 500 clamp(16px,4.4cqw,22px)/1.5 var(--font); text-wrap: pretty; }
-.ballot-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4cqw max(9px,env(safe-area-inset-bottom)); border-top: 1px solid #56708988; background: #0c1625; }
-.ballot-actions button { cursor: pointer; min-height: 44px; font: 700 14px/1.3 var(--font); }
-.ballot-skip { padding: 0 6px; border: 0; color: #bdcedf; background: transparent; }
-.ballot-next { padding: 0 22px; border: 1px solid #9bc9e4; border-left: 4px solid var(--ink-accent); color: white; background: linear-gradient(110deg,#2a4761,#1a3049); clip-path: var(--cut); }
-.ballot-actions button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
-.ballot-next:focus-visible { outline: none; box-shadow: inset 0 -3px var(--ink-accent); border-color: #d4eeff; background: linear-gradient(110deg,#375976,#243f59); }
-@keyframes ballot-spend { from { opacity: 1; filter: none; transform: translateY(0); } 45% { opacity: .94; transform: translateY(-4px); } to { opacity: 0; transform: translateY(-6px); } }
-@keyframes ballot-arrive { from { opacity: .3; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
-@keyframes ballot-score-in { from { color: white; transform: scale(1.24); } to { transform: scale(1); } }
-@keyframes ballot-comment-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .ballot-hero .ballot-bust img, .ballot-paper b.scored, .ballot-chips .cast .ballot-token, .ballot-comment { animation: none; }
+.ballot-cell.cast { transition: none; }
+.ballot-hold {
+  position: absolute; right: calc(100% + .6 * var(--u)); top: 0;
+  padding: calc(.2 * var(--u)) calc(.9 * var(--u)); border: 1px solid #ffffff3a; border-radius: var(--u);
+  font-size: calc(1.15 * var(--u)); font-weight: 700; letter-spacing: .12em; white-space: nowrap; color: #efe8f8; background: #120c1dcc;
+  animation: vt-ballot-rise .3s ease-out both;
 }
 
-@container (max-height: 640px) {
-  .ballot-header { gap: 2px; padding-block: max(4px,env(safe-area-inset-top)) 3px; }
-  .judge-ballot .ballot-scene { grid-template-rows: minmax(50cqh,1fr) minmax(0,max-content); }
-  .ballot-rack { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 6px; padding: 3px 6px; }
-  .ballot-rack-caption { flex-direction: column; gap: 0; margin: 0; }
-  .ballot-chips { grid-template-columns: repeat(5,1fr) 2px repeat(5,1fr); gap: 1px; }
-  .ballot-paper { margin-top: 3px; padding: 3px 5px; }
-  .ballot-paper ul { margin-top: 2px; }
-  .ballot-paper li img { width: 20px; height: 20px; }
-  .ballot-paper li strong { gap: 1px; font-size: 21px; }
-  .ballot-actions { padding-block: 3px max(4px,env(safe-area-inset-bottom)); }
-  .ballot-comment { margin: 3px 0; padding-block: 4px; }
-  .judge-ballot .ballot-comment p { margin-top: 2px; font-size: 15px; line-height: 1.35; }
+/* 光の粒: 審査員の色の小さな光。持ち点のゲージから出場者のゲージの先端へ飛ぶ。 */
+.ballot-orb {
+  position: fixed; z-index: 10; width: calc(1.5 * var(--u, 10px)); height: calc(1.5 * var(--u, 10px)); margin: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 22%, color-mix(in srgb, var(--c) 70%, #fff) 40%, var(--c) 62%, transparent 72%);
+  box-shadow: 0 0 calc(1 * var(--u, 10px)) var(--c);
 }
+
+/* ---- 名前の行とテロップ（会話と同じ）。一言は票が入ってから出す。 */
+.ballot-comment {
+  z-index: 2; position: absolute; left: calc(1.2 * var(--u)); right: calc(1.2 * var(--u)); bottom: calc(.6 * var(--u));
+  display: grid; pointer-events: none;
+}
+.ballot-name {
+  display: flex; align-items: baseline; gap: var(--u); margin: 0 calc(.4 * var(--u)) calc(.8 * var(--u)) calc(.8 * var(--u));
+  text-shadow: 0 calc(.2 * var(--u)) var(--u) #000, 0 0 calc(.4 * var(--u)) #000;
+}
+.ballot-name small { flex: none; font-size: calc(1.2 * var(--u)); font-weight: 700; letter-spacing: .14em; color: var(--ink-accent); }
+.ballot-name b { font-family: var(--mincho); font-size: calc(2.6 * var(--u)); font-weight: 400; letter-spacing: .1em; line-height: 1.2; white-space: nowrap; }
+.ballot-name::after { content: ""; flex: 1; height: 1px; align-self: center; background: linear-gradient(90deg, var(--ink-accent), transparent); opacity: .85; }
+.ballot-glass {
+  position: relative; padding: calc(1.3 * var(--u)) calc(1.8 * var(--u)) calc(1.4 * var(--u));
+  border: 1px solid #ffffff30; border-radius: calc(1.9 * var(--u));
+  background: linear-gradient(180deg, #1e163299 0%, #0e0a18cc 100%);
+  -webkit-backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5);
+  box-shadow: 0 calc(1.6 * var(--u)) calc(3.2 * var(--u)) #000a, inset 0 1px 0 #ffffff3d;
+  animation: vt-ballot-rise .32s cubic-bezier(.16, 1, .3, 1) both;
+}
+.judge-ballot .ballot-glass p {
+  margin: 0; font-size: calc(1.8 * var(--u)); font-weight: 600; line-height: 1.6; letter-spacing: .03em;
+  text-wrap: pretty; word-break: auto-phrase; text-shadow: 0 1px calc(.4 * var(--u)) #000a;
+}
+.ballot-comment.pending .ballot-glass { display: none; }
+
+/* ---- 出場者の札: 2列×2段。顔（順位の縁）・得点・ゲージ。並び（左上が首位）がそのまま順位。 */
+.ballot-board { position: relative; z-index: 1; padding: calc(.4 * var(--u)) calc(1.2 * var(--u)) calc(.6 * var(--u)); }
+.ballot-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(.6 * var(--u)); margin: 0; padding: 0; list-style: none; }
+.ballot-lane {
+  --face: calc(4.8 * var(--u));
+  --h: calc(1.1 * var(--u));
+  --ring: #6f5f86;
+  position: relative; display: grid; grid-template-columns: var(--face) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: calc(1 * var(--u)); row-gap: calc(.55 * var(--u)); align-items: center;
+  padding: calc(.75 * var(--u)) calc(1.1 * var(--u)) calc(.75 * var(--u)) calc(.75 * var(--u));
+  border: 1px solid #ffffff1c; border-radius: calc(1.8 * var(--u)); background: #1a122266;
+}
+.ballot-lane[data-rank="1"] { --ring: #f6d68e; }
+.ballot-lane[data-rank="2"] { --ring: #d7dce6; }
+.ballot-lane[data-rank="3"] { --ring: #d99a66; }
+.ballot-lane.me { border-color: #e3bd6e99; background: linear-gradient(135deg, #e3bd6e2e, #2a163866 70%); box-shadow: 0 0 calc(1.2 * var(--u)) #f6d68e22; }
+.ballot-lane.hit::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 calc(.15 * var(--u)) var(--hit-c), 0 0 calc(1.4 * var(--u)) var(--hit-c);
+  animation: ballot-hit .5s ease-out both;
+}
+.ballot-face {
+  grid-row: 1 / span 2; position: relative; display: grid; place-items: center; width: var(--face); height: var(--face); border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #3a2a4c, #1d1428); box-shadow: 0 0 0 calc(.22 * var(--u)) var(--ring), 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #000a;
+  transition: box-shadow .35s;
+}
+.ballot-face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.ballot-face > b { font-family: var(--mincho); font-size: calc(2 * var(--u)); }
+.ballot-crown {
+  position: absolute; left: 50%; top: calc(-1.25 * var(--u)); width: calc(2.4 * var(--u)); translate: -50% 0; rotate: -12deg;
+  fill: #f6d68e; stroke: #6b4a12; stroke-width: 2.4; filter: drop-shadow(0 calc(.15 * var(--u)) calc(.2 * var(--u)) #000c);
+  opacity: 0; scale: .4; transition: opacity .3s, scale .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+.ballot-crown svg { display: block; width: 100%; overflow: visible; }
+.ballot-lane[data-rank="1"] .ballot-crown { opacity: 1; scale: 1; }
+.ballot-score {
+  grid-column: 2; grid-row: 1; justify-self: end; align-self: end;
+  font-family: var(--mincho); font-size: calc(2.6 * var(--u)); font-weight: 400; line-height: 1;
+  font-variant-numeric: tabular-nums; color: #f3eefa; text-shadow: 0 1px calc(.4 * var(--u)) #000;
+}
+.ballot-lane.me .ballot-score, .ballot-lane[data-rank="1"] .ballot-score { color: var(--gold); }
+.ballot-lane > .ballot-gauge { grid-column: 2; grid-row: 2; align-self: start; }
+.ballot-plus {
+  position: absolute; left: calc(var(--face) + 1.9 * var(--u)); top: calc(1 * var(--u));
+  font-size: calc(1.7 * var(--u)); font-weight: 900; font-style: italic; color: var(--c); text-shadow: 0 0 calc(.5 * var(--u)) #000, 0 1px 0 #000;
+  animation: ballot-plus 1.1s ease-out both; pointer-events: none;
+}
+
+/* 得点のゲージ（中継・集計の板・順位表で共通）。区切りは審査員の色で、満点（--scale）で端に届く。細い刻みは5点ごと。 */
+.ballot-gauge {
+  position: relative; display: flex; width: 100%; height: var(--h, calc(1.1 * var(--u))); overflow: hidden;
+  border-radius: 999px; background: #ffffff10; box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #ffffff12;
+}
+.ballot-gauge::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(500% / var(--scale) - 1px), #0b081299 calc(500% / var(--scale) - 1px) calc(500% / var(--scale)));
+}
+.ballot-seg {
+  flex: none; display: block; width: calc(var(--n) / var(--scale) * 100%); height: 100%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 72%, #000) 100%);
+  box-shadow: inset -1px 0 0 #0b081266; transition: width .3s cubic-bezier(.2, .8, .2, 1);
+}
+.ballot-seg:last-child { box-shadow: inset -1px 0 0 #0b081266, 0 0 calc(.6 * var(--u)) color-mix(in srgb, var(--c) 70%, transparent); }
+
+/* ---- 下: 早送りは補助ボタン（SKIP）と同じ札、次へは作る場面の「提供」と同じ金縁の札。 */
+.ballot-actions {
+  --u: calc(100cqw / 39);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--u);
+  padding: calc(.6 * var(--u)) calc(1.2 * var(--u)) max(calc(1.2 * var(--u)), env(safe-area-inset-bottom));
+  background: var(--deep);
+}
+.ballot-actions button { cursor: pointer; font-family: var(--font); -webkit-tap-highlight-color: transparent; }
+.ballot-skip {
+  display: inline-flex; align-items: center; gap: calc(.5 * var(--u)); min-height: 44px; height: calc(4.3 * var(--u)); padding: 0 calc(1.6 * var(--u));
+  border: 1px solid #ffffff2b; border-radius: calc(1.4 * var(--u)); background: #ffffff14; color: #e7e0f2;
+  font-size: calc(1.2 * var(--u)); font-weight: 700; letter-spacing: .08em;
+}
+.ballot-skip i { width: calc(1.2 * var(--u)); height: calc(1 * var(--u)); background: currentColor; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
+.ballot-next {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: calc(.9 * var(--u));
+  min-width: calc(17 * var(--u)); min-height: 48px; height: calc(5.4 * var(--u)); padding: 0 calc(2.4 * var(--u)) 0 calc(2.8 * var(--u));
+  border: calc(.2 * var(--u)) solid #e2c281; border-radius: calc(2.7 * var(--u)); color: #fff;
+  background: radial-gradient(ellipse at 50% 0%, #6a5a64, #3c3239 70%);
+  box-shadow: 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a99, inset 0 1px 0 #ffffff40, inset 0 calc(-.3 * var(--u)) 0 #0005;
+  font-family: var(--mincho); font-size: calc(2 * var(--u)); letter-spacing: .1em; text-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #0b0812;
+  transition: translate .26s cubic-bezier(.3, 1.6, .5, 1), scale .26s cubic-bezier(.3, 1.6, .5, 1), opacity .2s;
+}
+.ballot-next i { width: calc(1 * var(--u)); height: calc(1 * var(--u)); border: solid #f6d68e; border-width: calc(.24 * var(--u)) calc(.24 * var(--u)) 0 0; rotate: 45deg; }
+.ballot-next[data-kind="vote"] { opacity: .55; }
+.ballot-next[data-kind="vote"] i { animation: none; }
+.ballot-next:not([data-kind="vote"]) i { animation: ballot-nudge 1.2s ease-in-out infinite; }
+.ballot-next[data-kind="last"] { border-color: #ffe9b8; box-shadow: 0 0 calc(1.4 * var(--u)) #f6d68e66, 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a99, inset 0 1px 0 #ffffff40; }
+.ballot-next:active { translate: 0 calc(.3 * var(--u)); scale: .96; transition-duration: .06s; }
+.ballot-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@keyframes ballot-arrive { from { opacity: .3; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes vt-ballot-rise { from { opacity: 0; transform: translateY(calc(1 * var(--u))); } }
+@keyframes ballot-hit { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ballot-plus { 0% { opacity: 0; transform: translateY(calc(.6 * var(--u))) scale(.7); } 25% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-1.4 * var(--u))); } }
+@keyframes ballot-nudge { 50% { translate: calc(.35 * var(--u)) 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ballot-hero .ballot-bust img, .ballot-glass, .ballot-hold, .ballot-next i, .ballot-lane.hit::after { animation: none; }
+  .ballot-seg { transition: none; }
+}
+
+/* 背の低い画面（SE など）: 絵を詰め、列と文字を一段小さくする。 */
+@container (max-height: 660px) {
+  .judge-ballot .ballot-lane { --face: calc(4 * var(--u)); --h: calc(1 * var(--u)); padding-block: calc(.55 * var(--u)); }
+  .judge-ballot .ballot-lanes { gap: calc(.45 * var(--u)); }
+  .judge-ballot .ballot-score { font-size: calc(2.2 * var(--u)); }
+  .judge-ballot .ballot-tank { --cell: calc(1.1 * var(--u)); width: calc(2.1 * var(--u)); }
+  .judge-ballot .ballot-name { margin-bottom: calc(.5 * var(--u)); }
+  .judge-ballot .ballot-name b { font-size: calc(2.2 * var(--u)); }
+  .judge-ballot .ballot-glass { padding: calc(.9 * var(--u)) calc(1.4 * var(--u)); }
+  .judge-ballot .ballot-glass p { font-size: calc(1.6 * var(--u)); line-height: 1.5; }
+  .judge-ballot .ballot-next { height: calc(4.6 * var(--u)); }
+}
+
+/* 集計の板・順位表のゲージは縦画面だけ。横画面の板では票の帯のまま。 */
+.vote-stack > .ballot-gauge { display: none; }
+
+/* 中間投票の板（第1章・投票の中継の後の集計）。中継と同じゲージ・顔の縁で見せ、説明の文と速報は出さない。
+   紙面は640幅を縮めて映すので、中継と同じ比（幅39で1）の --u を紙面の幅から取る。 */
+:root[data-vt-tournament] #stage .standings.tournament-board {
+  --u: calc(640px / 39);
+  --h: calc(1.3 * var(--u));
+  --face: calc(5 * var(--u));
+  --gold: #ffe2a6;
+  --mincho: "Suien Name", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  display: flex; flex-direction: column; gap: calc(1.4 * var(--u));
+  width: calc(100% - 2.4 * var(--u)); height: auto; max-height: calc(100% - var(--head) - var(--foot));
+  padding: calc(2 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u));
+  border: 1px solid #ffffff30; border-radius: calc(1.9 * var(--u)); clip-path: none;
+  background: linear-gradient(180deg, #1e1632f5 0%, #0e0a18fa 100%);
+  box-shadow: 0 calc(1.6 * var(--u)) calc(3.2 * var(--u)) #000a, inset 0 1px 0 #ffffff3d;
+
+  &::before { inset: 0 18% auto; height: 1px; background: linear-gradient(90deg, transparent, #e3bd6e, transparent); }
+  &::after { display: none; }
+  > .ts-round-mark, > .ts-board-glow { display: none; }
+  .tournament-heading { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(.3 * var(--u)); padding: 0; border: 0; background: none; text-align: center; }
+  .tournament-eyebrow { display: flex; align-items: center; gap: calc(.6 * var(--u)); font-size: calc(1.2 * var(--u)); letter-spacing: .14em; color: #e3cf9f; }
+  .tournament-eyebrow .tournament-live { margin: 0; font-size: calc(1.05 * var(--u)); }
+  .tournament-heading h1 { margin: 0; font-family: var(--mincho); font-size: calc(3 * var(--u)); font-style: normal; font-weight: 400; letter-spacing: .16em; }
+  .tournament-heading p { display: none; }
+
+  .sd-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1.4 * var(--u)); margin: 0; }
+  .sd-board { gap: 0; padding: 0; }
+  .judge-legend { display: none; }
+  .sd-rows { display: flex; flex-direction: column; gap: calc(.6 * var(--u)); }
+  .sd-row, .sd-row.me {
+    --ring: #6f5f86;
+    display: grid; grid-template-columns: var(--face) minmax(0, 1fr) calc(4 * var(--u)); align-items: center; gap: calc(1.2 * var(--u));
+    min-height: calc(var(--face) + .8 * var(--u)); padding: 0 calc(1.1 * var(--u)) 0 calc(.5 * var(--u));
+    border: 1px solid #ffffff1c; clip-path: none; filter: none;
+    border-radius: calc(var(--face) / 2 + .4 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u)) calc(var(--face) / 2 + .4 * var(--u));
+    background: #1a122266; box-shadow: none;
+  }
+  .sd-row.me { border-color: #e3bd6e99; background: linear-gradient(90deg, #e3bd6e2e, #2a163866 60%); box-shadow: 0 0 calc(1.2 * var(--u)) #f6d68e22; }
+  .sd-row[data-rank="1"] { --ring: #f6d68e; }
+  .sd-row[data-rank="2"] { --ring: #d7dce6; }
+  .sd-row[data-rank="3"] { --ring: #d99a66; }
+  .sd-rank { display: none; }
+  .sd-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sd-face {
+    position: relative; width: var(--face); height: var(--face); overflow: visible; border: 0; border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #3a2a4c, #1d1428);
+    box-shadow: 0 0 0 calc(.24 * var(--u)) var(--ring), 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #000a;
+  }
+  .sd-face img { border-radius: 50%; }
+  .sd-row[data-rank="1"] .sd-face::after {
+    content: ""; position: absolute; left: 50%; top: calc(-1.4 * var(--u)); width: calc(2.6 * var(--u)); aspect-ratio: 80 / 54; translate: -50% 0; rotate: -12deg;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -24 80 54'%3E%3Cg fill='%23f6d68e' stroke='%236b4a12' stroke-width='2.4'%3E%3Cpath d='M-34 22L-39 -9L-21 6L-11 -20L0 2L11 -20L21 6L39 -9L34 22Z'/%3E%3Crect x='-35' y='20' width='70' height='9' rx='2.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 calc(.15 * var(--u)) calc(.2 * var(--u)) #000c);
+  }
+  .sd-bar.vote-stack { height: auto; padding: 0; overflow: visible; transform: none; border-radius: 0; background: none; box-shadow: none; }
+  .sd-bar.vote-stack > b { display: none; }
+  .sd-points { justify-self: end; font-family: var(--mincho); font-size: calc(2.5 * var(--u)); font-style: normal; font-weight: 400; line-height: 1; color: #f3eefa; }
+  .sd-points small { display: none; }
+  .sd-row:is(.me, [data-rank="1"]) .sd-points { color: var(--gold); }
+
+  /* 審査員: 顔と、手元に残る持ち点の10目盛り（中継の持ち点のゲージと同じ。使った分は空）。名前・残りの数・見る所の文は出さない。 */
+  .judge-panel { display: grid; grid-template-columns: repeat(var(--judges, 3), minmax(0, 1fr)); gap: calc(.8 * var(--u)); }
+  .judge-panel:has(> :nth-child(4)) { --judges: 4; }
+  .judge-chip, .judge-chip.held {
+    display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(.7 * var(--u));
+    padding: calc(1 * var(--u)) calc(.6 * var(--u)); border: 1px solid #ffffff1c; border-radius: calc(1.4 * var(--u)); background: #1a122266;
+  }
+  .judge-chip::before, .judge-chip.held::after { display: none; }
+  .judge-chip .judge-face { grid-row: auto; width: calc(4 * var(--u)); height: calc(4 * var(--u)); border: 0; box-shadow: 0 0 0 calc(.2 * var(--u)) var(--c); }
+  .judge-chip :is(.judge-name, .judge-left, .judge-focus, .judge-pick, .judge-deduction) { display: none; }
+  .judge-pips { display: flex; flex-direction: row-reverse; justify-content: center; gap: calc(.18 * var(--u)); width: 100%; }
+  .judge-pips b, .judge-chip.held .judge-pips b {
+    flex: 1 1 0; max-width: calc(1 * var(--u)); height: calc(1.2 * var(--u)); margin: 0; border-radius: calc(.25 * var(--u)); transform: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000));
+    box-shadow: 0 0 calc(.4 * var(--u)) color-mix(in srgb, var(--c) 50%, transparent);
+  }
+  .judge-pips b.on { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1f; }
+
+  .sd-status {
+    align-self: center; display: flex; align-items: center; gap: calc(.7 * var(--u)); width: fit-content; margin: 0; padding: calc(.45 * var(--u)) calc(1.4 * var(--u));
+    border: 1px solid #ffffff1f; border-radius: calc(2 * var(--u)); background: #ffffff0d; font-size: calc(1.35 * var(--u)); color: #dcd3e6;
+  }
+  .sd-status > :last-child { margin-left: 0; color: var(--gold); }
+  .sd-status .craft-evaluation { font-size: calc(1.6 * var(--u)); }
+  .sd-recognition {
+    margin: 0; padding: 0 calc(1 * var(--u)); border: 0; background: none; text-align: center;
+    font-size: calc(1.6 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: pretty;
+  }
+  .sd-feed { display: flex; justify-content: flex-end; margin: 0; padding: 0; overflow: visible; background: none; border: 0; }
+  .sd-feed :is(.sd-feed-tag, .sd-feed-lines) { display: none; }
+  .sd-feed .btn {
+    width: auto; min-width: calc(15 * var(--u)); min-height: calc(5.4 * var(--u)); margin: 0; padding: 0 calc(2.6 * var(--u));
+    border: calc(.2 * var(--u)) solid #e2c281; border-radius: calc(2.7 * var(--u)); color: #fff;
+    background: radial-gradient(ellipse at 50% 0%, #6a5a64, #3c3239 70%);
+    box-shadow: 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a99, inset 0 1px 0 #ffffff40, inset 0 calc(-.3 * var(--u)) 0 #0005;
+    font-family: var(--mincho); font-size: calc(2.1 * var(--u)); font-weight: 400; letter-spacing: .12em; text-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #0b0812;
+  }
+  .sd-feed .btn[disabled] { opacity: .5; }
+}
+/* 集計の板・順位表のゲージ（投票の中継の .ballot-gauge と同じ）。 */
+:root:is([data-vt-tournament], [data-vt-result]) #stage .vote-stack > .ballot-gauge { display: flex; }

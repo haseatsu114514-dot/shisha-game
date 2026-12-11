@@ -305,6 +305,9 @@ export function img(rel) {
 
 // 旧ファイル名 → 最新版（参照だけ差し替える）
 const BG_ALIASES = {
+  // 橙須は起動時の先読み・移動中の背景・帰郷場面も正方形の昼夜画に統一する。
+  "bg_osu_map_day.png": "bg_osu_map_tall_day.png",
+  "bg_osu_map_night.png": "bg_osu_map_tall_night.png",
   "tonari_day.png": "bg_tonari_inside_day.png",
   "tonari_night.png": "bg_tonari_inside_night.png",
   "eden.png": "bg_eden_shop.png",
