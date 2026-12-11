@@ -22,6 +22,7 @@ import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
 import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTrip, stationArrival } from "./station-travel.js";
+import { tallMapUrl, otherTimeMapUrl } from "./map-art.js";
 
 const DESTINATION_TYPES = {
   rest: "home", kannon: "temple", c_station: "shisha", ch2_c_station: "shisha", shishark: "shisha",
@@ -155,8 +156,41 @@ export async function chooseSpot(opts = {}) {
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
   const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);
-  await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…")]);
-  return await openMap(opts, url, backdrop);
+  // 縦画面の覆いは、この印のある待ちの間は前の背景（前の時間帯の地図など）を出さない（VMC03）
+  await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…", { test: "map-loading" })]);
+  lastBackdrop = url;
+  const chosen = await openMap(opts, url, backdrop);
+  warmNextMaps(lastBackdrop);
+  return chosen;
+}
+
+// 最後に開いた地図の絵（駅で地域を移った時は、移った先の絵）
+let lastBackdrop = "";
+let nextMapsRun = 0;
+
+/**
+ * 次に地図を開く時の絵を、行き先の場面の裏で先に読む（VMC04）。地図の絵は昼と夜（ドバイは夕景）で替わり、
+ * 替わった最初の1回は絵を読む間「マップを準備しています…」が出ていた。同じ地域のもう一方の時間帯の絵を
+ * （縦画面では、縦の地図が出す正方形の絵も）1枚ずつ読んでおく。読み終えた絵は imageReady が覚えていて、次はすぐ出る。
+ */
+function warmNextMaps(url) {
+  const other = otherTimeMapUrl(url);
+  if (!other) return;
+  const portrait = document.documentElement?.dataset.vt === "on";
+  const urls = [...new Set([other, portrait ? tallMapUrl(other) : ""])].filter((u) => u && !imageReady.isReady(u));
+  if (!urls.length) return;
+  const run = ++nextMapsRun;
+  const warm = async () => {
+    for (const u of urls) {
+      if (run !== nextMapsRun) return;
+      await imageReady(u, null);
+    }
+  };
+  // 行き先の場面（背景・立ち絵）の読み込みと回線を取り合わないよう、少し待ってから手の空いた時に読む
+  setTimeout(() => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(() => void warm(), { timeout: 4000 });
+    else void warm();
+  }, 2500);
 }
 
 /** 行き先の場面を「移動」の幕で開く。押したピンの位置と、看板に出ている行き先の名前を渡す（core/transition-moves.js） */
@@ -266,6 +300,7 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       ++backdropRevision;
       mapStatus.hidden = true;
       const url = backgroundOf(region) || bgUrl(`bg_osu_map_${tod}`);
+      lastBackdrop = root.dataset.backdrop = url;
       const task = setBg(url, { fast: true, mapBackdrop: true });
       await task;
       if (state === owner && root.isConnected && !root.classList.contains("done")) recoverBackdrop(url, task);
@@ -716,6 +751,8 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       info,
     ]);
     root.plannerContext = plannerContext;
+    // 出すはずの地図の絵。背景の層が読み込みの時間切れで空のままでも、縦画面の地図はこれを読んで自分で出す（VMC03）
+    if (initialUrl) root.dataset.backdrop = initialUrl;
     if (region) root.dataset.region = region.id;
     renderPins();
     showScreen("map", root);
