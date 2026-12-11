@@ -141,6 +141,8 @@ await suite("save-transfer", async check => {
     const senderSave = await rawOf(page);
     await page.locator('[data-test="vt-title-save-transfer"]').click();
     await page.locator('[data-test="sheet-transfer-code-issue"]').click();
+    // タイトルの引き継ぎシートが発行画面に切り替わってから、コピー専用か検査する。
+    await page.locator('[data-test="sheet-export-copy"]').waitFor({ state: "visible" });
     assert.equal(await page.locator('[data-test="sheet-export-file"]').count(), 0);
     assert.equal(await page.locator('[data-test="sheet-export-copy"]').count(), 1);
     const code = await page.locator('[data-test="sheet-export-text"]').inputValue();
