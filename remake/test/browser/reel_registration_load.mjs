@@ -261,12 +261,11 @@ await suite('reel-registration-load', async check => {
     assert.deepEqual(await snapshot(page), beforeRules);
     await tap(page, '[data-test="day2-guide-close"]', touch);
     await noonMapNext(page, touch);
+    // DAY2の案内は MENU から外した（#4820・#4871）。MENU には出ない
     await tap(page, '[data-test="hud-menu"]', touch);
-    await tap(page, '[data-test="menu-tab-system"]', touch);
-    await tap(page, '[data-test="menu-day2-guide"]', touch);
-    await guide.waitFor();
-    assert.deepEqual(await guide.locator('p').allTextContents(), descriptions);
-    await tap(page, '[data-test="day2-guide-close"]', touch);
+    await page.locator('[data-test="menu-close"]').waitFor();
+    assert.equal(await page.locator('[data-test="menu-day2-guide"]').count(), 0);
+    await tap(page, '[data-test="menu-close"]', touch);
     assert(await page.locator('.map:not(.done)').isVisible());
   }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 

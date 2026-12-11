@@ -103,6 +103,7 @@ await suite("setup-continuation", async check => {
       s.appearance = { handle: "saved-handle", mouthpiece: "saved-mouthpiece" };
       window.alternative = Object.values(DB.equipById).find(e => e.type === "bowl" && !s.owned.includes(e.id)).id;
       s.owned.push(alternative);
+      s.equip.bowl = alternative;
       window.before = structuredClone({ appearance: s.appearance, owned: s.owned, stats: s.stats, money: s.money });
       session.craftTest.auto = null;
       ui.clearScreen();
@@ -111,8 +112,7 @@ await suite("setup-continuation", async check => {
       window.running = (async () => { await steps.stepSetup(S.cs); await stepWater(S.cs); await steps.stepMix(S.cs); })();
     }, touch);
     const alternative = await page.evaluate(() => alternative);
-    const equipment = page.locator(`[data-test="opt-${alternative}"]`);
-    if (touch) await equipment.tap(); else await equipment.click();
+    assert.equal(await page.locator(`[data-test="opt-${alternative}"]`).count(), 0);
     await waitForSetupContinuation(page, { touch });
     await assertFits(page, '[data-test="water-confirm"]');
     await confirmWaterSetup(page, { touch });

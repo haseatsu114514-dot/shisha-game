@@ -89,6 +89,7 @@ await suite("craft-materials", async check => {
           const steps = await import("./js/craft/steps.js"), ui = await import("./js/core/ui.js");
           const s = core.newGame(); s.chapter = 5;
           s.owned.push("hagal_80beat", "suyaki_hagal");
+          s.equip.bowl = bowl;
           ui.clearScreen(); session.craftTest.auto = null;
           window.F = { core, steps, session, cs: session.newSession("tournament") };
           F.cs.orderFlavorIds = ["double_apple"];
@@ -96,7 +97,7 @@ await suite("craft-materials", async check => {
           F.beforeStock = JSON.stringify(s.flavorStock);
           F.running = (async () => { await steps.stepSetup(F.cs); await steps.stepMix(F.cs); })();
         }, bowl);
-        await click(page, `[data-test="opt-${bowl}"]`, touch);
+        assert.equal(await page.locator(`[data-test="opt-${bowl}"]`).count(), 0);
         const plus = '[data-test="mix-plus-double_apple"]', minus = '[data-test="mix-minus-double_apple"]';
         const ok = page.locator('[data-test="mix-ok"]');
         await ok.waitFor();

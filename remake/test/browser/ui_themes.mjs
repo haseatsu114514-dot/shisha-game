@@ -348,7 +348,6 @@ await suite("ui-themes-config",async check=>{
       await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = false; });
       const savedBefore = await page.evaluate(() => localStorage.getItem("suien_remake_save"));
       await press('[data-test="hud-menu"]');
-      await press('[data-test="menu-tab-system"]');
       await assertFits(page, '.dmenu .dm-sys');
       await press('[data-test="menu-config"]');
       await page.locator("#modal.show .cfg").waitFor();
@@ -361,6 +360,8 @@ await suite("ui-themes-config",async check=>{
       assert.equal(await page.locator("html").getAttribute("data-ui-theme"), "paper");
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), savedBefore, "MENU config must not overwrite save");
       await press('[data-test="cfg-close"]');
+      // 設定を閉じると MENU へ戻る（#4871）。MENU も閉じる
+      await press('[data-test="menu-close"]');
       await page.locator("#modal.show").waitFor({ state: "hidden" });
 
       await page.evaluate(async () => {

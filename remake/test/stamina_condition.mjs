@@ -60,7 +60,7 @@ async function frame(time) { now = time; const waiting = [...frames.values()]; f
 const bench = el("div.bench");
 const mocks = {
   "core/util.js": { el, sleep: async () => {}, clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)), rand: (lo, hi) => (lo + hi) / 2, pick: (pool) => pool[0] },
-  "core/ui.js": { countdown: async () => {}, flash() {}, shake() {} },
+  "core/ui.js": { countdown: async () => {}, imageReady: async () => true, modal: async () => null, flash() {}, shake() {} },
   "core/state.js": { state: { flags: {} }, hasAffinity, cleanCoalStock, config: { statEffectColors: true } }, // cleanCoalStock: 炭の在庫（COAL01・core/coal-stock.js が読む）
   "core/audio.js": { SE: new Proxy({}, { get: () => () => {} }), startBubbling() {} },
   "core/stats.js": { tier01: () => 0, step: () => 1 },

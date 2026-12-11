@@ -2,6 +2,7 @@
 // node remake/test/steam_temperature.mjs（ブラウザ不要）
 import assert from 'node:assert/strict';
 import { temperatureAfterSteam, steamTemperatureRange, pullFocusFromSteam, STEAM_LIMIT, OPTIMAL } from '../js/craft/conditions.js';
+import { evaluateCoalTiming, heatPowerFromPicks } from '../js/craft/heat_logic.js';
 import { steamEnvironment, steamForecastProfile } from '../js/craft/steam-climate.js';
 
 const dry = { rainy: false, ambientC: 23 };
@@ -9,6 +10,14 @@ const wet = { rainy: true, ambientC: 23 };
 const base = { heat: { heatPower: 50 }, holes: { total: 24, minimumComplete: true }, place: 'three', pack: 'normal', steamSeconds: 480, environment: dry };
 const finish = (cs, variation = 0) => temperatureAfterSteam(cs, cs.steamSeconds, variation);
 const variations = [{ offset: -.065, transfer: .9 }, { offset: 0, transfer: 1 }, { offset: .065, transfer: 1.1 }];
+
+// 実際の取り出し時刻だけを変え、同じ台・同じタイマーの実温度と予想帯を比べる。
+const burnAt = time => ({ ...base, heat: { picks: Array(3).fill(evaluateCoalTiming(time, 5, .5).phase) } });
+const raw = burnAt(1), just = burnAt(5.25), late = burnAt(9);
+assert(finish(raw) < finish(late) && finish(late) < finish(just));
+assert(temperatureAfterSteam(raw, 240) < temperatureAfterSteam(just, 240));
+assert(steamTemperatureRange(raw, 480).high < steamTemperatureRange(just, 480).high);
+assert.equal(finish(just), finish({ ...base, heat: { heatPower: heatPowerFromPicks(just.heat.picks) } }));
 
 assert.deepEqual(steamEnvironment(true, 3, 2026), steamEnvironment(true, 3, 2026));
 const day = steamEnvironment(false, 3, 2026), night = steamEnvironment(false, 3, 2026, 'night');
