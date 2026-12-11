@@ -638,7 +638,7 @@ function avatar(account, small = false) {
   return el(`span.${cls}.blank`, { text: [...name][0] || "？" });
 }
 
-const text = (raw) => formatHtml(hooks.interpolate ? hooks.interpolate(String(raw)) : String(raw));
+const text = (raw) => formatHtml(hooks.interpolate ? hooks.interpolate(String(raw)) : String(raw), { phraseWrap: true });
 
 // ================================================================ 受信箱（オーナー指定: 朝は通知だけ・読みたい時に開く）
 // 朝に届いたメッセージは state.inbox に積むだけ。HUD の LIME アイコンに未読件数を出し、
