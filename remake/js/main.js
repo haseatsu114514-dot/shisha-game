@@ -43,6 +43,20 @@ try { const q = new URLSearchParams(location.search).get("debug"); if (q !== nul
 /** 廃止したDS風表示の選択（"normal"/"ds"）を保存していたキー。起動時に消す。 */
 export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
 
+/**
+ * 会話の立ち絵に輪郭と影を付けてよい端末か（#5095 実写背景×立ち絵の馴染ませB案）。輪郭は drop-shadow を9枚重ねて描くため、
+ * GPUのない自動操作のブラウザ（navigator.webdriver）では会話の場面ごとに描画が重くなり、ブラウザ検査全体が約1.8倍遅くなった。
+ * 既定で外す（見た目だけで、配置・寸法は変わらない。煙の core/shop-haze.js・余白の core/side-area.js と同じ線引き）。
+ * 輪郭の検査は localStorage の "suien_portrait_outline" を "on" にして明示する。"off" にすると、遊ぶ端末でも止められる。
+ */
+function portraitOutlineAllowed() {
+  let flag = null;
+  try { flag = localStorage.getItem("suien_portrait_outline"); } catch { /* 読めない環境は既定 */ }
+  if (flag === "on") return true;
+  if (flag === "off") return false;
+  return navigator.webdriver !== true;
+}
+
 export function resumeAfterUpdate({ request = false } = {}) {
   const canResume = state && document.body.dataset.screen !== "title" &&
     new URLSearchParams(location.search).get("trial") !== "trpg" && !!peekSave()?.day;
@@ -79,6 +93,8 @@ export async function boot() {
   const lookReady = installLooks();
   // 左右の余白（煙と縁・縦書きの帯・親指ボタン。YHK）。設定と見た目の様式が決まってから作る。
   initSideArea({ stage: $("#stage"), advance: tapAdvance });
+  // 会話の立ち絵の輪郭と影（vn.css の --p-outline）。外すかどうかは portraitOutlineAllowed。
+  document.documentElement.dataset.portraitOutline = portraitOutlineAllowed() ? "on" : "off";
   // 設定「揺れ・閃光を減らす」を CSS からも見えるようにする（場面の演出の閃光を省く・#2688 F11）
   document.body.classList.toggle("reduce-shake", !!cfg.reduceShake);
   const growthParam = new URLSearchParams(location.search).get("growth");
