@@ -1122,10 +1122,10 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   assert.equal(TETSUKO_VOICE_LEVEL, 3);
   assert.equal(tetsukoThought(before, openingReaction(before)), "");
   const greet = heard(after, { kind: "open" });
-  assert.ok(greet.has("来た。となり、あけといた"), "肉球3つのあいさつに、最初の一文が残る");
+  assert.ok(greet.has("来た。隣、あけといた"), "肉球3つのあいさつに、最初の一文が残る");
   assert.ok(greet.size >= 3, "肉球3つでも、あいさつの言い回しが複数ある");
   const sulk = heard(after, act(after, "pet", { zone: "tail" }));
-  assert.ok([...sulk].some(line => line.includes("さわるな")));
+  assert.ok([...sulk].some(line => line.includes("触るな")));
   const lap = heard(after, { kind: "watch", pose: "lap" });
   assert.ok(lap.has("あったかい。きみ、しばらく動くな"));
   assert.equal(tetsukoThought(after, { kind: "watch", line: { speaker: "mashiro", text: "おいで" } }), "");

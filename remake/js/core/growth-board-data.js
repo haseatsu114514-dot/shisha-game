@@ -99,13 +99,13 @@ export const OVERLAPS = [
  */
 export const NOTABLES = {
   friendly: { board: "body", name: "人懐こい", text: "交流した時の好感度が少し上がりやすい（初対面の固定分は除く）", bonus: 2 },
-  spotlight: { board: "body", name: "舞台映え", text: "人柄の恩恵（好感度の伸び）が同じ帯の通常マスの2倍になる。", bonus: 2 },
-  ironsleep: { board: "body", name: "不眠の体", text: "眠った時の体力の回復が増える", bonus: 2 },
+  spotlight: { board: "body", name: "舞台映え", text: "人柄の恩恵（好感度の伸び）が同じ帯の通常マスの2倍になる", bonus: 2 },
+  ironsleep: { board: "body", name: "不眠の体", text: "寝た時の体力の回復が増える", bonus: 2 },
   fire_eye: { board: "sense", name: "火の目", text: "蒸らしで雑念に当たりにくくなる", bonus: 2 },
   smoke_breath: { board: "sense", name: "煙の呼吸", text: "リフレッシュの範囲が一回り広い", bonus: 2 },
   hairbreadth: { board: "sense", name: "紙一重", text: "リフレッシュで広い範囲の雑念を消せる", bonus: 2 },
   leaf_eye: { board: "wisdom", name: "葉の目利き", text: "吸いすぎた時の葉の傷みが小さくなる", bonus: 2 },
-  golden_tongue: { board: "wisdom", name: "黄金の舌", text: "舌の恩恵（フレーバー熟練度の伸び）が同じ帯の通常マスの2倍になる。", bonus: 2 },
+  golden_tongue: { board: "wisdom", name: "黄金の舌", text: "舌の恩恵（フレーバー熟練度の伸び）が同じ帯の通常マスの2倍になる", bonus: 2 },
   long_coal: { board: "wisdom", name: "長持ちの炭", text: "炭の熱が長く持つ", bonus: 2 },
 };
 /**
@@ -153,7 +153,7 @@ export const SQUARE_PERKS = {
   wisdom: {
     base: { glyph: "基", name: "基礎", text: "作りのゲージ ＋{2}% ゆっくり・葉が傷みにくく（−{2}%）・経験値 ＋{3}%" },
     perks: {
-      gauge: { glyph: "段", name: "段取り", text: "作りのゲージが ＋{3}% ゆっくり" },
+      gauge: { glyph: "段", name: "段取り", text: "作りのゲージ ＋{3}% ゆっくり" },
       leaf: { glyph: "葉", name: "葉", text: "吸いすぎても葉が傷みにくく（−{2}%）" },
       tongue: { glyph: "舌", name: "舌", text: "フレーバーの熟練度の伸び ＋{2}%" },
       coal: { glyph: "炭", name: "炭の持ち", text: "炭の熱が下がりにくく（＋{2}%）" },
