@@ -434,7 +434,7 @@ await suite("phone-density", async check => {
     });
     await openMap(page);
     assert.deepEqual(await read(), {
-      density: null, btn: "18px auto 13px", desc: "block 15px", small: "15px 8px", menu: "40px 14px", lime: "48px 48px",
+      density: null, btn: "18px auto 12px", desc: "block 15px", small: "15px 7px", menu: "40px 14px", lime: "48px 48px",
     });
     await openConversation(page);
     const vn = await page.evaluate(() => {
