@@ -358,7 +358,7 @@ export const EXTRA_GUESTS = Object.freeze({
       fresh: "スーッとするの。少しだけ目が覚めるやつ",
       deep: "落ち着く香りで。今日は急がないから",
     },
-    lines: { best: "ん、いい香り。……私、こういうの好き", bye: "またね。のんびりしに来るから" },
+    lines: { best: "ん…いい香り。……私、こういうの好き", bye: "またね。のんびりしに来るから" },
   },
   takanashi: {
     catalogId: "extra-takanashi", weight: 8,
@@ -384,7 +384,7 @@ export const EXTRA_GUESTS = Object.freeze({
       fresh: "スーッとするやつ。炭替えは任せてな",
       deep: "落ち着く香りで。……何考えてるかは内緒やで",
     },
-    lines: { best: "お、ええやん。ボクの好み分かってるやん", bye: "ほな、また来るわ。楽しみにしとく" },
+    lines: { best: "お…ええやん。ボクの好み分かってるやん", bye: "ほな、また来るわ。楽しみにしとく" },
   },
   ksick: {
     catalogId: "extra-ksick", weight: 8,
