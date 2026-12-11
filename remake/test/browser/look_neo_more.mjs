@@ -3,7 +3,7 @@
 //   1. css/look-neo-board.css の全規則が :root[data-look="neo"] の中にある（旧版の見た目に触れない）。
 //   2. 見出し・盤の札・右の説明・下の帯・丸い札・ボタンが暗い面と明るい文字になり、紙の絵（ui/paper）を使わない。
 //      並び・寸法・文は旧版と同じ（面の色と線だけを替えた）。押せる大きさは旧版以上。1280×720 と横持ちスマホの両方。
-//   3. マスを選ぶ→灯す→決定、見方の窓、はじめての案内が、新版でもそのまま使える。
+//   3. マスを選ぶ→灯す（その場で確定）→閉じる、見方の窓、はじめての案内が、新版でもそのまま使える。
 //   4. 盤の面の中（マス・道・紋）の描き方は旧版と同じ。
 //   5. 配色テーマ7種のどれでも同じ見た目。旧版へ戻すと、計算済みスタイルが最初から旧版の時と一致する。
 // 絵の部品（css/look-neo-art.css・LK19）:
@@ -194,7 +194,7 @@ async function boardLook(page, { phone }) {
     assert(neo[key].height >= 44 - .5 && neo[key].real >= classic[key].real - (key === "decide" ? 2 : .5) && (phone || neo[key].real >= 44 - .5), `${key} の押せる大きさ ${JSON.stringify(neo[key])}`);
   }
 
-  // 3. マスを選ぶ → 灯す → 決定。
+  // 3. マスを選ぶ → 灯す（その場で確定。SBD168）→ 閉じる。
   const before = await page.evaluate(() => ({ any: window.lookBoard.core.state.growth.hidane.any, nodes: window.lookBoard.core.state.growth.nodes.length }));
   await press(page, page.locator(".gb-node.s-available").first());
   await page.locator(".gb-light").waitFor();
@@ -204,12 +204,12 @@ async function boardLook(page, { phone }) {
   assert(picked.light.height >= 44 - .5 && picked.aim.height >= 44 - .5, "右の説明のボタンの押せる大きさ");
   assert(await page.locator(".gb-side").evaluate((node) => node.scrollHeight <= node.clientHeight + 1), "マスの説明とボタンが、右の説明の面に送らずに収まる");
   await press(page, page.locator(".gb-light"));
-  await page.locator(".gb-node.s-pending").waitFor();
-  assert.match(await page.locator(t("board-decide")).textContent(), /決定（1）/);
+  await page.waitForFunction((n) => window.lookBoard.core.state.growth.nodes.length === n, before.nodes + 1);
+  assert.equal(await page.locator(t("board-decide")).textContent(), "閉じる", "灯したらそのまま閉じる（決定は無い）");
   await press(page, page.locator(t("board-decide")));
   await page.locator(t("growth-board")).waitFor({ state: "detached" });
   const after = await page.evaluate(() => ({ any: window.lookBoard.core.state.growth.hidane.any, nodes: window.lookBoard.core.state.growth.nodes.length }));
-  assert.equal(after.nodes, before.nodes + 1, "決定でマスが1つ灯る");
+  assert.equal(after.nodes, before.nodes + 1, "灯すとマスが1つ灯る");
   assert.equal(after.any, before.any - 1, "火種が1つ減る");
 
   // 見方の窓（モーダル）も夜紫の面。閉じられる。
@@ -445,7 +445,7 @@ await suite("look-neo-more", async (check) => {
     for (let n = 0; n < 3; n++) await page.locator(t("board-tutorial-next")).click();
     await page.locator(".gb-node.s-available").first().click();
     await page.locator(".gb-light").click();
-    await page.locator(".gb-node.s-pending").waitFor();
+    await page.locator(".gb-node.s-unlocked").waitFor();
   }, { pageEntry: NEO });
 
   await check("board-same-in-every-ui-theme", async (page) => {

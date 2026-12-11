@@ -116,7 +116,7 @@ export async function resumeCloudSave() {
 }
 
 function errorMessage(error) {
-  if (error.message === CLOUD_SAVE_CONFLICT) return "セーブが更新されています。タイトルの「クラウド保存」から、残すデータを選んでください。";
+  if (error.message === CLOUD_SAVE_CONFLICT) return "セーブが更新されています。タイトルの「引き継ぎ＆バックアップ」→「オンラインのセーブを確認」から、残すデータを選んでください。";
   if (error.message === CLOUD_SAVE_TOO_LARGE) return "セーブがクラウドの容量上限を超えています。端末のセーブは引き継ぎ画面から書き出せます。";
   if (error.message === "cloud-save-invalid-remote") return "クラウドにあるセーブを読み込めませんでした。";
   if (["auth/popup-blocked", "auth/disallowed-useragent", "auth/operation-not-supported-in-this-environment"].includes(error.code)) {
@@ -157,11 +157,11 @@ async function showCloudSave(config, button) {
       const login = await modal({
         title: "クラウド保存",
         body: guestUid
-          ? "ゲストで遊んでいます。ブラウザーを替える前に引き継ぎコードを控えるか、復元に使うGoogleアカウントを連携できます。"
-          : "Google アカウントでログインすると、進行をクラウドに保存し、別の端末から読み込めます。",
+          ? "このブラウザーで自動保存された進行を確認できます。新しい端末でも同じ進行で遊ぶには、今のうちにGoogleを連携するか、セーブをコピーしておいてください。"
+          : "以前Googleで保存したセーブは、同じGoogleアカウントでログインすると読み込めます。",
         options: [
           ...(hasLocalSave || guestUid ? [{ label: guestUid ? "Googleアカウントを連携" : "Googleでバックアップ", value: "backup", primary: true, test: "cloud-save-backup" }] : []),
-          guestUid ? { label: "ゲストの保存を確認", value: "guest", test: "cloud-save-guest" }
+          guestUid ? { label: "自動保存の状況を見る", value: "guest", test: "cloud-save-guest" }
             : { label: hasLocalSave ? "ログインして確認" : "Google でログイン", value: "login", primary: !hasLocalSave, test: "cloud-save-login" },
           close,
         ],

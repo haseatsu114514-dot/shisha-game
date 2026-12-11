@@ -98,7 +98,7 @@ await suite("board-phone-text", async (check) => {
     assert.match(await panel.innerText(), /最大体力\s*＋12/);
     assert.deepEqual((await page.evaluate(paymentLine)).covered, []);
     await page.locator(t("board-light")).tap();
-    assert.equal(await node.getAttribute("data-status"), "pending");
+    assert.equal(await node.getAttribute("data-status"), "unlocked");
   }, { ...phone, reducedMotion: "reduce" });
 
   // #3987 実プレイ: DAY3 に感覚の「かわし」(S1) を灯し、DAY7 の観音堂で「火加減」(S4) を選ぶと、844×390 で
@@ -274,17 +274,13 @@ await suite("board-phone-text", async (check) => {
       await page.mouse.up();
       const after = await viewport.evaluate((node) => [node.scrollLeft, node.scrollTop]);
       assert(after.some((value, i) => Math.abs(value - before[i]) > 5), `${mode}: pan did not move`);
-      await page.locator(t("board-light")).evaluate((node) => node.click());
-      await page.locator(t(id)).evaluate((node) => node.click());
-      await page.locator(t("board-undo")).waitFor();
-      await page.locator(t("board-undo")).evaluate((node) => node.click());
-      await page.locator(t("board-light")).waitFor();
+      // 灯すとその場で確定して保存する（SBD168）
       if (mode === "max") await page.locator(t("board-light")).evaluate((node) => node.click());
       await page.locator(t("board-decide")).evaluate((node) => node.click());
       await page.locator(t("growth-board")).waitFor({ state: "detached" });
       if (mode === "max") {
         const committed = await page.evaluate(async (nodeId) => (await import("./js/core/growth.js")).ensureGrowth((await import("./js/core/state.js")).state).nodes.includes(nodeId.slice("board-node-".length)), id);
-        assert(committed, "max: decision should save the lit node");
+        assert(committed, "max: lighting should save the node");
       }
     }
   }, { ...phone, reducedMotion: "reduce" });
