@@ -41,11 +41,11 @@ await suite("rokuro-workshop", async check => {
     await guide.waitFor();
     assert.match(await guide.getAttribute("aria-label"), /瀬戸メグル/);
     const hole = guide.locator(dt("activity-tutorial-hole"));
-    for (let step = 0; step < 7; step++) {
+    for (let step = 0; step < 8; step++) {
       // 初級はペダルを出さない。どの段も、見えている操作を照らす（動きの途中の幅で通らないよう、置いた結果を見る）
       assert.equal(await hole.getAttribute("data-empty"), "false", `${step + 1}段目の照らす所が画面に無い`);
       assert.doesNotMatch(await guide.getAttribute("data-target") ?? "", /pedal/, "初級ではペダルを照らさない");
-      if (step < 6) await guide.locator(dt("activity-tutorial-next")).tap();
+      if (step < 7) await guide.locator(dt("activity-tutorial-next")).tap();
     }
     assert((await hole.boundingBox())?.width > 10);
     assert.equal((await snap()).time, 0, "メグルの説明中はろくろの持ち時間を使わない");
