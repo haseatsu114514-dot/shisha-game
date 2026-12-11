@@ -168,6 +168,7 @@ function readPins(source, square = false) {
       area: def?.area || "",
       cost: Number(pin.dataset.cost) || 0,
       category: pin.dataset.destinationType || (pin.classList.contains("pin-station") ? "travel" : "place"),
+      summary: pin.dataset.summary || "",
       storeSign: pin.dataset.storeSign === "true",
       objective: pin.dataset.objective || "",
       objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
@@ -420,7 +421,7 @@ export function createMapScene(frame) {
     if (!pin) { name.replaceChildren(); card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
-    const summary = facilitySummary(pin.category);
+    const summary = pin.summary || facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     name.dataset.category = pin.category;
     name.replaceChildren(
