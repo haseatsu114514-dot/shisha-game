@@ -1,8 +1,8 @@
 // 縦画面の投票中継。票は確定済みの差分を読むだけで、集計と保存は大会側が所有する。
 // 見せ方（#4695）: 文字と数字で説明せず、絵で読ませる。
-// ・審査員の持ち点は、絵の右に積んだメダルの山。投じた分だけ山から飛び、出場者の列に並ぶ。
-// ・出場者の得点は、顔の右に並ぶメダルの列（審査員ごとの縁の色）。順位は列の並びと顔の縁（金・銀・銅）、首位に冠。
-// ・審査員の一言は、会話と同じ名前の行とテロップで話す。数字は列の端の得点だけ。
+// ・審査員の持ち点は、絵の右の10目盛りのゲージ。投じた分だけ目盛りが消え、光の粒が出場者のゲージへ飛ぶ。
+// ・出場者は2列×2段の札（顔・得点・審査員ごとの色で伸びるゲージ）。順位は札の並びと顔の縁（金・銀・銅）、首位に冠。
+// ・審査員の一言は、会話と同じ名前の行とテロップで話す。数字は札の得点だけ。
 import { el } from "../core/util.js";
 import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
@@ -13,7 +13,7 @@ import { feedbackLine, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
 import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
-import { BALLOT_BASE_COLOR as BASE_COLOR, ballotCoin as coin, coinScale } from "./tournament-graphics.js";
+import { gaugeOf, gaugeScale, gaugeSegment } from "./tournament-graphics.js";
 
 const ROUNDS = ["準備の審査", "提供の審査", "調整の審査", "最終審査"];
 /** 首位の顔に乗せる冠。 */
@@ -51,9 +51,9 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const motion = !still;
 
-  // 列の長さの基準。序盤は短く、出そろうほど伸びる（首位が最後に端まで届く）。
+  // ゲージの長さの基準。序盤は短く、出そろうほど伸びる（首位が最後に端まで届く）。
   const finalScore = id => initialScore(id) + gifts.reduce((sum, { to }) => sum + (to.find(gift => gift.id === id)?.points || 0), 0);
-  const scale = coinScale(contestants.map(finalScore), judges.length, budget);
+  const scale = gaugeScale(contestants.map(finalScore), judges.length, budget);
 
   const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票", dataset: { round: String(round) } });
   dialog.style.setProperty("--scale", String(scale));
@@ -75,10 +75,10 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     ]),
   ]);
 
-  // ---- 絵: 審査員の立ち絵・持ち点のメダルの山・名前の行とテロップ
+  // ---- 絵: 審査員の立ち絵・持ち点のゲージ・名前の行とテロップ
   const hero = el("div.ballot-hero");
-  const stack = el("div.ballot-stack", { "aria-hidden": "true" });
-  const purse = el("div.ballot-purse", [stack, el("span.ballot-hold", { text: "見送り", hidden: true })]);
+  const tank = el("div.ballot-tank", { "aria-hidden": "true" });
+  const purse = el("div.ballot-purse", [tank, el("span.ballot-hold", { text: "見送り", hidden: true })]);
   const role = el("small.ballot-role");
   const speaker = el("b");
   const nameRow = el("div.ballot-name", [role, speaker]);
@@ -87,23 +87,19 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const comment = el("div.ballot-comment.pending", { "aria-live": "polite" }, [nameRow, glass]);
   const stage = el("div.ballot-stage", [header, hero, progress, purse, comment]);
 
-  // ---- 出場者の列
+  // ---- 出場者の札（2列×2段。並びがそのまま順位）
   const lanes = new Map();
   const items = rankBefore.map(({ id, rank }) => {
     const face = faceIconUrl(id);
-    const pile = el("span.ballot-pile");
-    for (const giver of ["base", ...judges]) {
-      const points = giver === "base" ? base[id] || 0 : before[giver]?.[id] || 0;
-      for (let n = 0; n < points; n++) pile.append(coin(giver === "base" ? BASE_COLOR : colorOf(giver)));
-    }
+    const gauge = gaugeOf(before, id, judges, base, colorOf);
     const score = el("b.ballot-score");
     const crown = el("i.ballot-crown", { "aria-hidden": "true", html: CROWN });
     const item = el(`li.ballot-lane${id === "hajime" ? ".me" : ""}`, { dataset: { contestant: id, rank: String(rank) } }, [
       el("span.ballot-face", [face ? el("img", { src: face, alt: nameOf(id), decoding: "async" }) : el("b", { text: [...nameOf(id)][0] || "", "aria-label": nameOf(id) }), crown]),
-      el("span.ballot-track", [pile]),
       score,
+      gauge,
     ]);
-    const lane = { id, score: initialScore(id), node: item, pile, number: score, crown };
+    const lane = { id, score: initialScore(id), node: item, gauge, seg: null, number: score, crown };
     lanes.set(id, lane);
     paintScore(lane);
     return item;
@@ -142,16 +138,15 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     resolve();
   }
 
-  // ---- 持ち点の山
+  // ---- 持ち点のゲージ（下から積む10目盛り）
   function fillPurse(judge, left) {
-    const color = colorOf(judge);
-    stack.replaceChildren(...Array.from({ length: budget }, (_, i) => coin(color, i < left ? ".available" : "")));
-    stack.style.setProperty("--left", String(left));
+    tank.style.setProperty("--c", colorOf(judge));
+    tank.replaceChildren(...Array.from({ length: budget }, (_, i) => el(`i.ballot-cell${i < left ? ".available" : ""}`)));
     purse.dataset.left = String(left);
   }
-  /** 山の上から n 枚を外す（飛び立つ元の矩形を返す）。 */
+  /** 上から n 目盛りを消す（光の粒が飛び立つ元の矩形を返す）。 */
   function takeFromPurse(n) {
-    const available = [...stack.querySelectorAll(".available")];
+    const available = [...tank.querySelectorAll(".available")];
     return available.slice(available.length - n).reverse().map(node => {
       const rect = node.getBoundingClientRect();
       node.classList.remove("available");
@@ -160,32 +155,36 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     });
   }
 
-  // ---- メダルが飛ぶ
-  function flyCoin(from, to, color, delay) {
-    const size = from.width;
-    const token = coin(color, ".ballot-flight");
-    token.style.cssText += `;left:${from.left}px;top:${from.top}px;width:${size}px;height:${size}px`;
+  // ---- 光の粒が飛ぶ（持ち点のゲージの目盛り → 出場者のゲージの先端）
+  function flyOrb(from, to, color, delay) {
+    const token = el("i.ballot-orb", { style: { "--c": color } });
     dialog.append(token);
-    const dx = to.left + to.width / 2 - (from.left + size / 2), dy = to.top + to.height / 2 - (from.top + size / 2);
-    const lift = Math.min(0, dy) - 46, end = Math.max(.45, Math.min(1, to.height / size));
+    const size = token.getBoundingClientRect().width || 14;
+    const x0 = from.left + from.width / 2 - size / 2, y0 = from.top + from.height / 2 - size / 2;
+    token.style.left = `${x0}px`;
+    token.style.top = `${y0}px`;
+    const dx = to.left + to.width / 2 - (x0 + size / 2), dy = to.top + to.height / 2 - (y0 + size / 2);
+    const lift = Math.min(0, dy) - 46;
     const animation = token.animate([
-      { transform: "translate(0, 0) scale(1)", opacity: 1, easing: "cubic-bezier(.25,.7,.4,1)" },
-      { transform: `translate(${dx * .45}px, ${lift}px) scale(1.15)`, offset: .42, easing: "cubic-bezier(.55,0,.85,.55)" },
-      { transform: `translate(${dx}px, ${dy}px) scale(${end})`, opacity: 1 },
-    ], { duration: 520, delay, fill: "both" });
+      { transform: "translate(0, 0) scale(.6)", opacity: 0, easing: "cubic-bezier(.25,.7,.4,1)" },
+      { transform: "translate(0, 0) scale(1.2)", opacity: 1, offset: .12 },
+      { transform: `translate(${dx * .45}px, ${lift}px) scale(1)`, offset: .45, easing: "cubic-bezier(.55,0,.85,.55)" },
+      { transform: `translate(${dx}px, ${dy}px) scale(.55)`, opacity: 1 },
+    ], { duration: 560, delay, fill: "both" });
     const landed = animation.finished.then(() => true, () => false).finally(() => { token.remove(); flights.delete(flight); });
     const flight = Object.assign(landed, { cancel() { animation.cancel(); token.remove(); } });
     flights.add(flight);
     return flight;
   }
-  /** 列で n 枚目のメダルが着く位置（CSS の .ballot-pile と同じ並べ方: 1枚の幅で、満点で列の端に届く間隔）。 */
+  /** ゲージで n 点目の先端の位置（CSS の .ballot-seg と同じく、満点 --scale で端に届く）。 */
   function slotOf(lane, n) {
-    const track = lane.pile.getBoundingClientRect(), size = track.height;
-    const stepX = (track.width - size) / Math.max(1, scale - 1);
-    return { left: track.left + stepX * n, top: track.top, width: size, height: size };
+    const track = lane.gauge.getBoundingClientRect(), size = track.height;
+    const x = track.left + track.width * Math.min(1, (n + 1) / scale);
+    return { left: x - size, top: track.top, width: size, height: size };
   }
   function land(lane, color) {
-    lane.pile.append(coin(color, motion ? ".new" : ""));
+    if (!lane.seg) lane.gauge.append(lane.seg = gaugeSegment(color));
+    lane.seg.style.setProperty("--n", String(Number(lane.seg.style.getPropertyValue("--n")) + 1));
     lane.score += 1;
     paintScore(lane);
     if (!motion) return;
@@ -204,7 +203,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
 
   function reorder() {
     const entries = [...lanes.values()];
-    const oldY = new Map(entries.map(lane => [lane.id, lane.node.getBoundingClientRect().top]));
+    const oldAt = new Map(entries.map(lane => { const r = lane.node.getBoundingClientRect(); return [lane.id, [r.left, r.top]]; }));
     const order = index === gifts.length - 1 ? rankAfter : [...entries]
       .sort((a, b) => b.score - a.score || tieBreak(a.id, b.id))
       .map(({ id, score }, i) => ({ id, rank: chapter === 1 ? 1 + entries.filter(rival => rival.score > score).length : i + 1 }));
@@ -217,10 +216,11 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     if (!motion) return false;
     let moved = false;
     for (const lane of entries) {
-      const dy = oldY.get(lane.id) - lane.node.getBoundingClientRect().top;
-      if (Math.abs(dy) < 1) continue;
+      const now = lane.node.getBoundingClientRect(), [x, y] = oldAt.get(lane.id);
+      const dx = x - now.left, dy = y - now.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
       moved = true;
-      lane.node.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.2,.8,.2,1)" });
+      lane.node.animate([{ transform: `translate(${dx}px, ${dy}px)`, zIndex: 2 }, { transform: "none", zIndex: 2 }], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)" });
     }
     if (moved) SE.whoosh?.();
     return moved;
@@ -257,11 +257,11 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       const lane = lanes.get(gift.id);
       if (!lane) continue;
       popPlus(lane, gift.points, color, motion ? k * 90 + 420 : 0);
-      const first = lane.pile.childElementCount;
+      const first = lane.score;
       for (let n = 0; n < gift.points; n++) {
         if (!motion) { land(lane, color); continue; }
-        // 同じ列に続けて届くメダルは、一つ前の隣へ並べる。
-        const flight = flyCoin(from[k] || from[from.length - 1] || stack.getBoundingClientRect(), slotOf(lane, first + n), color, k * 90);
+        // 同じ札に続けて届く粒は、ゲージの一つ先の目盛りへ。
+        const flight = flyOrb(from[k] || from[from.length - 1] || tank.getBoundingClientRect(), slotOf(lane, first + n), color, k * 90);
         landings.push(flight.then(arrived => {
           if (!arrived || phase !== "vote") return;
           land(lane, color);
@@ -295,7 +295,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     fillPurse(judge, remainingOf(judge));
     purse.querySelector(".ballot-hold").hidden = true;
     for (const lane of lanes.values()) {
-      lane.pile.querySelectorAll(".new").forEach(node => node.classList.remove("new"));
+      lane.seg = null;
       lane.node.classList.remove("hit");
     }
     comment.classList.add("pending");
@@ -319,7 +319,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     });
   }
   function hurry() {
-    // 飛んでいる途中のメダルは、その場で着いたことにする。
+    // 飛んでいる途中の光の粒は、その場で着いたことにする。
     for (const flight of [...flights]) flight.cancel();
   }
   function advance() {

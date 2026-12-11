@@ -63,7 +63,7 @@
   inset: auto 0 26px; text-align: center; color: #d6c7ac; font: 700 13px/1.4 var(--font);
   letter-spacing: .12em;
 }
-/* 順位表。投票の中継・中間投票の板と同じ紫の舞台・顔の縁・メダルの列で見せ、数字と説明の文は最小にする。
+/* 順位表。投票の中継・中間投票の板と同じ紫の舞台・顔の縁・得点のゲージで見せ、数字と説明の文は最小にする。
    --u は投票の中継と同じく画面幅の39分の1（左右の余白 --pad の分を足して戻す）。 */
 #stage .result-table {
   --pad: 19px;
@@ -127,13 +127,12 @@
 }
 #stage .judge-legend { gap: calc(1.1 * var(--u)); font: 600 calc(1.2 * var(--u))/1.5 var(--font); color: #dcd3e6; }
 #stage .judge-legend i {
-  width: calc(1.3 * var(--u)); height: calc(1.3 * var(--u)); transform: none; border-radius: 50%;
-  background: url('../img/ui/tournament-show/vote-token.webp') center / 112% no-repeat, #c9973a;
-  box-shadow: 0 0 0 calc(.14 * var(--u)) var(--c);
+  width: calc(1.6 * var(--u)); height: calc(.9 * var(--u)); transform: none; border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 72%, #000));
 }
 #stage .rt-rows { width: 100%; height: auto; display: grid; margin: 0; gap: calc(.6 * var(--u)); }
 #stage .rt-row, #stage .rt-row.me {
-  --face: calc(5 * var(--u)); --h: calc(2.3 * var(--u)); --ring: #6f5f86;
+  --face: calc(5 * var(--u)); --h: calc(1.3 * var(--u)); --ring: #6f5f86;
   display: grid; grid-template-columns: var(--face) minmax(0, 1fr) auto; grid-template-areas: "face bar pt"; grid-template-rows: auto;
   align-items: center; gap: calc(1.2 * var(--u)); min-height: calc(var(--face) + .8 * var(--u));
   padding: 0 calc(1.1 * var(--u)) 0 calc(.5 * var(--u)); border: 1px solid #ffffff1c;
@@ -157,8 +156,7 @@
   filter: drop-shadow(0 calc(.15 * var(--u)) calc(.2 * var(--u)) #000c);
 }
 #stage .rt-row .rt-bar.vote-stack {
-  grid-area: bar; display: flex; height: auto; padding: calc(.25 * var(--u)) 0; overflow: visible; transform: none;
-  border-radius: calc(1.4 * var(--u)); background: linear-gradient(90deg, #ffffff0d, #ffffff05); box-shadow: inset 0 1px 2px #0008;
+  grid-area: bar; display: flex; height: auto; padding: 0; overflow: visible; transform: none; border-radius: 0; background: none; box-shadow: none;
 }
 #stage .rt-row .rt-bar > b { display: none; }
 #stage .rt-pt {

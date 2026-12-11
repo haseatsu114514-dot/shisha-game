@@ -247,7 +247,7 @@ await suite("look_vertical", async (check) => {
     const ballot = page.locator("dialog.judge-ballot[open]");
     const lanes = ballot.locator(".ballot-lane");
     const order = () => lanes.evaluateAll(items => items.map(item => item.dataset.contestant));
-    const stack = ballot.locator(".ballot-stack .ballot-coin");
+    const cells = ballot.locator(".ballot-tank .ballot-cell");
     async function checkPortrait() {
       await ballot.locator(".ballot-comment:not(.pending) .ballot-glass").waitFor();
       const { stageShare, faceShare, eyeX, nameBelowEyes, judge } = await ballot.evaluate(async dialog => {
@@ -271,9 +271,9 @@ await suite("look_vertical", async (check) => {
     }
     await checkPortrait();
     const firstOrder = await order();
-    // 手元のメダルの山: 持ち点10枚の受け皿のうち、投じた分だけ山から消える。
-    assert.equal(await stack.count(), 10);
-    assert.equal(await ballot.locator(".ballot-stack .available").count(), 8, "上園は2点を投じた");
+    // 持ち点のゲージ: 10目盛りのうち、投じた分だけ消える。
+    assert.equal(await cells.count(), 10);
+    assert.equal(await ballot.locator(".ballot-tank .available").count(), 8, "上園は2点を投じた");
     const lamp = ballot.locator(".tournament-live");
     const pulse = await lamp.evaluateHandle(node => node.getAnimations({ subtree: true })
       .find(animation => animation.animationName === "tournament-live-pulse"));
@@ -293,7 +293,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await ballot.getAttribute("data-judge"), "sensu");
     await ballot.locator(".ballot-hold:visible").waitFor();
     assert.equal(await ballot.locator(".ballot-hold").innerText(), "見送り");
-    assert.equal(await ballot.locator(".ballot-stack .available").count(), 10, "見送ったメダルは山に残る");
+    assert.equal(await ballot.locator(".ballot-tank .available").count(), 10, "見送った持ち点はゲージに残る");
     assert.deepEqual(await order(), secondOrder, "見送りで順位が動かない");
     assert.equal(await ballot.locator(".ballot-next-label").innerText(), "集計へ");
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -316,11 +316,11 @@ await suite("look_vertical", async (check) => {
     const lanes = ballot.locator(".ballot-lane:visible");
     const readScores = () => lanes.evaluateAll(items => Object.fromEntries(items.map(item =>
       [item.dataset.contestant, Number(item.querySelector(".ballot-score").textContent)])));
-    const coins = ballot.locator(".ballot-stack .ballot-coin");
-    const available = ballot.locator(".ballot-stack .ballot-coin.available");
-    assert.equal(await coins.count(), 10);
-    assert.equal(await available.count(), 4, "持ち点8から4点を投じ、山に4枚残る");
-    assert.equal(await ballot.locator(".ballot-stack .ballot-coin.cast").count(), 4);
+    const cells = ballot.locator(".ballot-tank .ballot-cell");
+    const available = ballot.locator(".ballot-tank .ballot-cell.available");
+    assert.equal(await cells.count(), 10);
+    assert.equal(await available.count(), 4, "持ち点8から4点を投じ、ゲージに4目盛り残る");
+    assert.equal(await ballot.locator(".ballot-tank .ballot-cell.cast").count(), 4);
     const { baseVotes, picks } = await page.evaluate(() => window.__remake.state.tournament.voteAttempt);
     const expected = { ...baseVotes };
     const add = ({ points }) => {
@@ -330,9 +330,22 @@ await suite("look_vertical", async (check) => {
     add(picks[1].uezono);
     assert.equal(await lanes.count(), 4);
     assert.deepEqual(await readScores(), expected);
-    assert(await lanes.evaluateAll(items => items.every(item =>
-      item.querySelectorAll(".ballot-pile .ballot-coin").length === Number(item.querySelector(".ballot-score").textContent))),
-    "列のメダルの数が得点と一致する");
+    const gauges = () => lanes.evaluateAll(items => items.map(item => {
+      const gauge = item.querySelector(".ballot-gauge"), scale = Number(getComputedStyle(gauge).getPropertyValue("--scale"));
+      const segs = [...gauge.querySelectorAll(".ballot-seg")];
+      return { score: Number(item.querySelector(".ballot-score").textContent),
+        points: segs.reduce((sum, seg) => sum + Number(seg.style.getPropertyValue("--n")), 0),
+        filled: segs.reduce((sum, seg) => sum + seg.getBoundingClientRect().width, 0) / gauge.getBoundingClientRect().width,
+        expected: Number(item.querySelector(".ballot-score").textContent) / scale };
+    }));
+    // ゲージの伸びが落ち着いてから測る。
+    await page.waitForTimeout(400);
+    assert((await gauges()).every(({ score, points, filled, expected }) => points === score && Math.abs(filled - expected) < .02),
+      "ゲージの区切りの合計が得点と一致し、満点（--scale）に対する割合で伸びる");
+    assert(await lanes.evaluateAll(items => {
+      const at = items.map(item => item.getBoundingClientRect());
+      return Math.abs(at[0].top - at[1].top) < 1 && Math.abs(at[2].top - at[3].top) < 1 && at[2].top > at[0].bottom - 1 && at[1].left > at[0].right - 1;
+    }), "出場者の札は2列×2段に並ぶ");
     await ballot.locator(".ballot-next").tap();
     assert.equal(await ballot.getAttribute("data-judge"), "dr_charcoal");
     assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");

@@ -19,7 +19,7 @@ import { SENSU_BAR } from "./score.js";
 import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
-import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, coinPile, coinScale } from "./tournament-graphics.js";
+import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeOf, gaugeScale } from "./tournament-graphics.js";
 import { tournamentResultReason } from "./tournament-result-reason.js";
 import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
   localPoint, showMoves, showMode, resultSplash } from "./tournament-show.js";
@@ -98,10 +98,10 @@ export function ch1LiveStandings(attempt) {
 const JUDGE_IDS = JUDGES.map((j) => j.id);
 const judgeName = (id) => JUDGES.find((j) => j.id === id)?.label || displayName(id, state);
 const voteStack = (table, id, cls, upto) => stackOf(table, id, cls, JUDGE_IDS, upto);
-/** 票の帯に、縦画面で帯の代わりに見せるメダルの列を添える（横画面では大きさを持たず見えない）。 */
-const voteCoins = (table, id, cls, base) => {
+/** 票の帯に、縦画面で帯の代わりに見せる得点のゲージを添える（横画面では大きさを持たず見えない）。 */
+const voteGauge = (table, id, cls, base) => {
   const stack = voteStack(table, id, cls);
-  stack.append(coinPile(table, id, JUDGE_IDS, base || {}));
+  stack.append(gaugeOf(table, id, JUDGE_IDS, base || {}));
   return stack;
 };
 const judgePanel = (table, held, extra = null) => panelOf(table, JUDGE_IDS, { held, name: judgeName, face: (j) => faceOf(j, ".judge-face"), extra });
@@ -140,7 +140,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
   }, [el("span.btn-label", { text: "次へ" })]);
   next.disabled = true;
   const board = el("div.standings.tournament-board", { dataset: { test: "standings", round }, role: "status",
-    style: { "--scale": String(coinScale(Object.values(values), JUDGES.length)) } }, [
+    style: { "--scale": String(gaugeScale(Object.values(values), JUDGES.length)) } }, [
     el("i.ts-board-glow", { "aria-hidden": "true" }), el("b.ts-round-mark", { "aria-hidden": "true" }, [el("small", { text: "ROUND" }), String(round)]),
     header(`SMOKE CROWN CUP ／ ROUND ${round}`, "中間投票", sakurai ? sakurai.sub : attempt?.voteAttempt?.baseVotes
       ? "審査員3人が各10点を工程ごとに配分 · 全員に基礎票1点"
@@ -153,7 +153,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
           el("span.sd-rank.rank-medal", { text: String(rankOf(id, values)) }),
           faceOf(id, ".sd-face"),
           el("span.sd-name", { text: nameOf(id) }),
-          voteCoins(table, id, "sd-bar", attempt?.voteAttempt?.baseVotes),
+          voteGauge(table, id, "sd-bar", attempt?.voteAttempt?.baseVotes),
           el("b.sd-points", [String(values[id]), el("small", { text: "pt" })]),
         ]))),
       ]),
@@ -541,7 +541,7 @@ export async function resultTable(cs, rank, attempt = null) {
     const rows = order.map((id, i) => el(`div.rt-row${id === "hajime" ? ".me" : ""}`, { style: { "--i": String(3 - i) }, dataset: { id, rank: String(attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)) } }, [
       el("span.rt-rank.rank-medal", { text: `${attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)}位` }), faceOf(id, ".rt-face"),
       el("span.rt-name", [nameOf(id), el("small.rt-votes", { text: `上園 ${table.uezono[id] || 0} · 博士 ${table.dr_charcoal[id] || 0} · 千須 ${table.sensu[id] || 0}${baseVotes?.[id] ? ` · 基礎 ${baseVotes[id]}` : ""}` })]),
-      voteCoins(table, id, "rt-bar", baseVotes), el("span.rt-pt", [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
+      voteGauge(table, id, "rt-bar", baseVotes), el("span.rt-pt", [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
     ]));
     const evaluation = (score) => {
       const review = evaluationOf(score || 0);
@@ -578,7 +578,7 @@ export async function resultTable(cs, rank, attempt = null) {
       el("span.btn-label", { text: rank === 1 ? "表彰のあとへ" : "……結果を受け止める" }),
     ]);
     const screen = el("div.result-table", { dataset: { test: "tournament-result", rank, ...(actionsInFooter ? { craftVersion: "sakurai" } : {}) },
-      style: { "--scale": String(coinScale(Object.values(t), JUDGES.length)) } }, [
+      style: { "--scale": String(gaugeScale(Object.values(t), JUDGES.length)) } }, [
       el("i.rt-rays", { "aria-hidden": "true" }),
       el("div.rt-hero", [
         el("span.rt-emblem", { "aria-hidden": "true", dataset: { rank } }, [el("b", { text: String(rank) }), el("small", { text: ["ST", "ND", "RD", "TH"][rank - 1] || "TH" })]),

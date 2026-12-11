@@ -137,8 +137,8 @@
 }
 
 /* 審査員の投票中継（#4695）。前後の会場会話・作る場面と同じ「煙の舞台」の様式でそろえる。
-   上に会場と審査員（会話と同じ名前の行とテロップで話す）、右にその人の持ち点のメダルの山、
-   下に出場者の列（顔とメダルの並び）。順位は列の並びと顔の縁（金・銀・銅）と首位の冠で見せ、数字は列の端の得点だけにする。 */
+   上に会場と審査員（会話と同じ名前の行とテロップで話す）、右にその人の持ち点の10目盛りのゲージ、
+   下に出場者の札（2列×2段。顔・得点・ゲージ）。順位は札の並びと顔の縁（金・銀・銅）と首位の冠で見せ、数字は札の得点だけにする。 */
 dialog.judge-ballot {
   --deep: #0b0812;
   --lav: #c3b0ff;
@@ -209,45 +209,35 @@ dialog.judge-ballot {
 .ballot-bust[data-who="sensu"] { --ballot-eye-x: 52%; }
 .ballot-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #120c1d 0%, #120c1d99 14%, transparent 34%); }
 
-/* ---- 持ち点のメダルの山（絵の右）。残っている分だけ積み、投じた分は上から飛び立つ。 */
+/* ---- 持ち点のゲージ（絵の右）。10目盛りを下から積み、投じた分は上から消えて光の粒が飛ぶ。 */
 .ballot-purse {
-  --coin: calc(3.4 * var(--u));
-  --rise: calc(.62 * var(--u));
-  z-index: 2; position: absolute; right: calc(1.6 * var(--u)); top: 46%;
-  display: grid; justify-items: center; gap: calc(.4 * var(--u)); pointer-events: none;
+  z-index: 2; position: absolute; right: calc(1.6 * var(--u)); top: calc(9 * var(--u) + env(safe-area-inset-top));
+  display: grid; justify-items: center; pointer-events: none;
 }
-.ballot-stack { position: relative; width: var(--coin); height: calc(var(--coin) + var(--rise) * 9); }
-.ballot-stack::after {
-  content: ""; position: absolute; left: 50%; bottom: calc(-.5 * var(--u)); width: 150%; height: calc(1.2 * var(--u)); translate: -50% 0;
-  border-radius: 50%; background: radial-gradient(closest-side, #000c, transparent); z-index: -1;
+.ballot-tank {
+  --cell: calc(1.5 * var(--u));
+  display: flex; flex-direction: column-reverse; gap: calc(.24 * var(--u)); width: calc(2.5 * var(--u)); padding: calc(.35 * var(--u));
+  border: 1px solid #ffffff4d; border-radius: calc(1 * var(--u)); background: #0b0812cc; box-shadow: 0 calc(.3 * var(--u)) var(--u) #000a, inset 0 1px 0 #ffffff26;
 }
-.ballot-stack .ballot-coin { position: absolute; left: 0; width: var(--coin); height: var(--coin); opacity: 0; transition: opacity .2s; }
-.ballot-stack .ballot-coin:nth-child(1) { bottom: 0; }
-.ballot-stack .ballot-coin:nth-child(2) { bottom: calc(var(--rise) * 1); }
-.ballot-stack .ballot-coin:nth-child(3) { bottom: calc(var(--rise) * 2); }
-.ballot-stack .ballot-coin:nth-child(4) { bottom: calc(var(--rise) * 3); }
-.ballot-stack .ballot-coin:nth-child(5) { bottom: calc(var(--rise) * 4); }
-.ballot-stack .ballot-coin:nth-child(6) { bottom: calc(var(--rise) * 5); }
-.ballot-stack .ballot-coin:nth-child(7) { bottom: calc(var(--rise) * 6); }
-.ballot-stack .ballot-coin:nth-child(8) { bottom: calc(var(--rise) * 7); }
-.ballot-stack .ballot-coin:nth-child(9) { bottom: calc(var(--rise) * 8); }
-.ballot-stack .ballot-coin:nth-child(10) { bottom: calc(var(--rise) * 9); }
-.ballot-stack .ballot-coin.available { opacity: 1; }
-.ballot-stack .ballot-coin.cast { opacity: 0; transition: none; }
+.ballot-cell { display: block; height: var(--cell); border-radius: calc(.3 * var(--u)); background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff26; transition: background .25s, box-shadow .25s, opacity .25s; }
+.ballot-cell.available {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000));
+  box-shadow: 0 0 calc(.5 * var(--u)) color-mix(in srgb, var(--c) 60%, transparent), inset 0 1px 0 #ffffff80;
+}
+.ballot-cell.cast { transition: none; }
 .ballot-hold {
-  position: absolute; right: calc(100% + .6 * var(--u)); top: calc(.6 * var(--u));
+  position: absolute; right: calc(100% + .6 * var(--u)); top: 0;
   padding: calc(.2 * var(--u)) calc(.9 * var(--u)); border: 1px solid #ffffff3a; border-radius: var(--u);
   font-size: calc(1.15 * var(--u)); font-weight: 700; letter-spacing: .12em; white-space: nowrap; color: #efe8f8; background: #120c1dcc;
   animation: vt-ballot-rise .3s ease-out both;
 }
 
-/* メダル: 大会の票のメダルの絵に、審査員の色の縁（--c）。 */
-.ballot-coin {
-  display: block; box-sizing: border-box; border-radius: 50%;
-  background: url('../img/ui/tournament-show/vote-token.webp') center / 112% no-repeat, #c9973a;
-  box-shadow: 0 0 0 calc(.18 * var(--u)) var(--c, #f6d68e), 0 calc(.18 * var(--u)) calc(.3 * var(--u)) #000b;
+/* 光の粒: 審査員の色の小さな光。持ち点のゲージから出場者のゲージの先端へ飛ぶ。 */
+.ballot-orb {
+  position: fixed; z-index: 10; width: calc(1.5 * var(--u, 10px)); height: calc(1.5 * var(--u, 10px)); margin: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 22%, color-mix(in srgb, var(--c) 70%, #fff) 40%, var(--c) 62%, transparent 72%);
+  box-shadow: 0 0 calc(1 * var(--u, 10px)) var(--c);
 }
-.ballot-coin.ballot-flight { position: fixed; z-index: 10; margin: 0; pointer-events: none; }
 
 /* ---- 名前の行とテロップ（会話と同じ）。一言は票が入ってから出す。 */
 .ballot-comment {
@@ -275,29 +265,29 @@ dialog.judge-ballot {
 }
 .ballot-comment.pending .ballot-glass { display: none; }
 
-/* ---- 出場者の列: 顔（順位の縁）・メダルの並び・得点。並びがそのまま順位。 */
+/* ---- 出場者の札: 2列×2段。顔（順位の縁）・得点・ゲージ。並び（左上が首位）がそのまま順位。 */
 .ballot-board { position: relative; z-index: 1; padding: calc(.4 * var(--u)) calc(1.2 * var(--u)) calc(.6 * var(--u)); }
-.ballot-lanes { display: grid; gap: calc(.5 * var(--u)); margin: 0; padding: 0; list-style: none; }
+.ballot-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(.6 * var(--u)); margin: 0; padding: 0; list-style: none; }
 .ballot-lane {
-  --face: calc(4.6 * var(--u));
-  --h: calc(2 * var(--u));
+  --face: calc(4.8 * var(--u));
+  --h: calc(1.1 * var(--u));
   --ring: #6f5f86;
-  position: relative; display: grid; grid-template-columns: var(--face) minmax(0, 1fr) calc(3.6 * var(--u)); align-items: center; gap: calc(1.1 * var(--u));
-  min-height: calc(var(--face) + .8 * var(--u)); padding: 0 calc(1 * var(--u)) 0 calc(.5 * var(--u));
-  border: 1px solid #ffffff1c; border-radius: calc(var(--face) / 2 + .4 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u)) calc(var(--face) / 2 + .4 * var(--u));
-  background: #1a122266;
+  position: relative; display: grid; grid-template-columns: var(--face) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: calc(1 * var(--u)); row-gap: calc(.55 * var(--u)); align-items: center;
+  padding: calc(.75 * var(--u)) calc(1.1 * var(--u)) calc(.75 * var(--u)) calc(.75 * var(--u));
+  border: 1px solid #ffffff1c; border-radius: calc(1.8 * var(--u)); background: #1a122266;
 }
 .ballot-lane[data-rank="1"] { --ring: #f6d68e; }
 .ballot-lane[data-rank="2"] { --ring: #d7dce6; }
 .ballot-lane[data-rank="3"] { --ring: #d99a66; }
-.ballot-lane.me { border-color: #e3bd6e99; background: linear-gradient(90deg, #e3bd6e2e, #2a163866 60%); box-shadow: 0 0 calc(1.2 * var(--u)) #f6d68e22; }
+.ballot-lane.me { border-color: #e3bd6e99; background: linear-gradient(135deg, #e3bd6e2e, #2a163866 70%); box-shadow: 0 0 calc(1.2 * var(--u)) #f6d68e22; }
 .ballot-lane.hit::after {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
   box-shadow: inset 0 0 0 calc(.15 * var(--u)) var(--hit-c), 0 0 calc(1.4 * var(--u)) var(--hit-c);
   animation: ballot-hit .5s ease-out both;
 }
 .ballot-face {
-  position: relative; display: grid; place-items: center; width: var(--face); height: var(--face); border-radius: 50%;
+  grid-row: 1 / span 2; position: relative; display: grid; place-items: center; width: var(--face); height: var(--face); border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #3a2a4c, #1d1428); box-shadow: 0 0 0 calc(.22 * var(--u)) var(--ring), 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #000a;
   transition: box-shadow .35s;
 }
@@ -310,24 +300,34 @@ dialog.judge-ballot {
 }
 .ballot-crown svg { display: block; width: 100%; overflow: visible; }
 .ballot-lane[data-rank="1"] .ballot-crown { opacity: 1; scale: 1; }
-.ballot-track { min-width: 0; padding: calc(.25 * var(--u)) 0; border-radius: calc(1.4 * var(--u)); background: linear-gradient(90deg, #ffffff0d, #ffffff05); box-shadow: inset 0 1px 2px #0008; }
-/* メダルは1枚の幅で並び、満点（--scale 枚）でちょうど列の端に届く間隔で重ねる。投票の進行（judge-ballot.js の slotOf）も同じ式で着地点を決める。 */
-.ballot-pile { display: flex; align-items: center; height: var(--h); margin-inline: calc(.25 * var(--u)); }
-.ballot-pile .ballot-coin {
-  flex: none; width: var(--h); height: var(--h);
-  margin-right: calc((100% - var(--h)) / max(1, var(--scale) - 1) - var(--h));
-}
-.ballot-pile .ballot-coin.new { animation: ballot-coin-in .32s cubic-bezier(.3, 1.6, .5, 1) both; }
 .ballot-score {
-  justify-self: end; font-family: var(--mincho); font-size: calc(2.3 * var(--u)); font-weight: 400; line-height: 1;
+  grid-column: 2; grid-row: 1; justify-self: end; align-self: end;
+  font-family: var(--mincho); font-size: calc(2.6 * var(--u)); font-weight: 400; line-height: 1;
   font-variant-numeric: tabular-nums; color: #f3eefa; text-shadow: 0 1px calc(.4 * var(--u)) #000;
 }
 .ballot-lane.me .ballot-score, .ballot-lane[data-rank="1"] .ballot-score { color: var(--gold); }
+.ballot-lane > .ballot-gauge { grid-column: 2; grid-row: 2; align-self: start; }
 .ballot-plus {
-  position: absolute; right: calc(4.4 * var(--u)); top: 50%; translate: 0 -50%;
-  font-size: calc(1.6 * var(--u)); font-weight: 900; font-style: italic; color: var(--c); text-shadow: 0 0 calc(.5 * var(--u)) #000, 0 1px 0 #000;
+  position: absolute; left: calc(var(--face) + 1.9 * var(--u)); top: calc(1 * var(--u));
+  font-size: calc(1.7 * var(--u)); font-weight: 900; font-style: italic; color: var(--c); text-shadow: 0 0 calc(.5 * var(--u)) #000, 0 1px 0 #000;
   animation: ballot-plus 1.1s ease-out both; pointer-events: none;
 }
+
+/* 得点のゲージ（中継・集計の板・順位表で共通）。区切りは審査員の色で、満点（--scale）で端に届く。細い刻みは5点ごと。 */
+.ballot-gauge {
+  position: relative; display: flex; width: 100%; height: var(--h, calc(1.1 * var(--u))); overflow: hidden;
+  border-radius: 999px; background: #ffffff10; box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #ffffff12;
+}
+.ballot-gauge::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(500% / var(--scale) - 1px), #0b081299 calc(500% / var(--scale) - 1px) calc(500% / var(--scale)));
+}
+.ballot-seg {
+  flex: none; display: block; width: calc(var(--n) / var(--scale) * 100%); height: 100%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 72%, #000) 100%);
+  box-shadow: inset -1px 0 0 #0b081266; transition: width .3s cubic-bezier(.2, .8, .2, 1);
+}
+.ballot-seg:last-child { box-shadow: inset -1px 0 0 #0b081266, 0 0 calc(.6 * var(--u)) color-mix(in srgb, var(--c) 70%, transparent); }
 
 /* ---- 下: 早送りは補助ボタン（SKIP）と同じ札、次へは作る場面の「提供」と同じ金縁の札。 */
 .ballot-actions {
@@ -362,20 +362,20 @@ dialog.judge-ballot {
 
 @keyframes ballot-arrive { from { opacity: .3; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 @keyframes vt-ballot-rise { from { opacity: 0; transform: translateY(calc(1 * var(--u))); } }
-@keyframes ballot-coin-in { from { scale: 1.6; filter: brightness(1.8); } to { scale: 1; filter: none; } }
 @keyframes ballot-hit { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ballot-plus { 0% { opacity: 0; transform: translateY(calc(.6 * var(--u))) scale(.7); } 25% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-1.4 * var(--u))); } }
 @keyframes ballot-nudge { 50% { translate: calc(.35 * var(--u)) 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .ballot-hero .ballot-bust img, .ballot-pile .ballot-coin.new, .ballot-glass, .ballot-hold, .ballot-next i, .ballot-lane.hit::after { animation: none; }
+  .ballot-hero .ballot-bust img, .ballot-glass, .ballot-hold, .ballot-next i, .ballot-lane.hit::after { animation: none; }
+  .ballot-seg { transition: none; }
 }
 
 /* 背の低い画面（SE など）: 絵を詰め、列と文字を一段小さくする。 */
 @container (max-height: 660px) {
-  .judge-ballot .ballot-lane { --face: calc(3.7 * var(--u)); --h: calc(1.7 * var(--u)); }
-  .judge-ballot .ballot-lanes { gap: calc(.35 * var(--u)); }
-  .judge-ballot .ballot-score { font-size: calc(2 * var(--u)); }
-  .judge-ballot .ballot-purse { --coin: calc(2.8 * var(--u)); --rise: calc(.5 * var(--u)); top: 40%; }
+  .judge-ballot .ballot-lane { --face: calc(4 * var(--u)); --h: calc(1 * var(--u)); padding-block: calc(.55 * var(--u)); }
+  .judge-ballot .ballot-lanes { gap: calc(.45 * var(--u)); }
+  .judge-ballot .ballot-score { font-size: calc(2.2 * var(--u)); }
+  .judge-ballot .ballot-tank { --cell: calc(1.1 * var(--u)); width: calc(2.1 * var(--u)); }
   .judge-ballot .ballot-name { margin-bottom: calc(.5 * var(--u)); }
   .judge-ballot .ballot-name b { font-size: calc(2.2 * var(--u)); }
   .judge-ballot .ballot-glass { padding: calc(.9 * var(--u)) calc(1.4 * var(--u)); }
@@ -383,14 +383,14 @@ dialog.judge-ballot {
   .judge-ballot .ballot-next { height: calc(4.6 * var(--u)); }
 }
 
-/* 集計の板のメダルの列は縦画面だけ。横画面の板では票の帯のまま（列は大きさを持たない）。 */
-.vote-stack > .ballot-pile { display: none; }
+/* 集計の板・順位表のゲージは縦画面だけ。横画面の板では票の帯のまま。 */
+.vote-stack > .ballot-gauge { display: none; }
 
-/* 中間投票の板（第1章・投票の中継の後の集計）。中継と同じ列・メダル・顔の縁で見せ、説明の文と速報は出さない。
+/* 中間投票の板（第1章・投票の中継の後の集計）。中継と同じゲージ・顔の縁で見せ、説明の文と速報は出さない。
    紙面は640幅を縮めて映すので、中継と同じ比（幅39で1）の --u を紙面の幅から取る。 */
 :root[data-vt-tournament] #stage .standings.tournament-board {
   --u: calc(640px / 39);
-  --h: calc(2.3 * var(--u));
+  --h: calc(1.3 * var(--u));
   --face: calc(5 * var(--u));
   --gold: #ffe2a6;
   --mincho: "Suien Name", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
@@ -439,16 +439,13 @@ dialog.judge-ballot {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -24 80 54'%3E%3Cg fill='%23f6d68e' stroke='%236b4a12' stroke-width='2.4'%3E%3Cpath d='M-34 22L-39 -9L-21 6L-11 -20L0 2L11 -20L21 6L39 -9L34 22Z'/%3E%3Crect x='-35' y='20' width='70' height='9' rx='2.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
     filter: drop-shadow(0 calc(.15 * var(--u)) calc(.2 * var(--u)) #000c);
   }
-  .sd-bar.vote-stack {
-    height: auto; padding: calc(.25 * var(--u)) 0; overflow: visible; transform: none; border-radius: calc(1.4 * var(--u));
-    background: linear-gradient(90deg, #ffffff0d, #ffffff05); box-shadow: inset 0 1px 2px #0008;
-  }
+  .sd-bar.vote-stack { height: auto; padding: 0; overflow: visible; transform: none; border-radius: 0; background: none; box-shadow: none; }
   .sd-bar.vote-stack > b { display: none; }
   .sd-points { justify-self: end; font-family: var(--mincho); font-size: calc(2.5 * var(--u)); font-style: normal; font-weight: 400; line-height: 1; color: #f3eefa; }
   .sd-points small { display: none; }
   .sd-row:is(.me, [data-rank="1"]) .sd-points { color: var(--gold); }
 
-  /* 審査員: 顔と、手元に残るメダル（使った分は空の受け皿）。名前・残りの数・見る所の文は出さない。 */
+  /* 審査員: 顔と、手元に残る持ち点の10目盛り（中継の持ち点のゲージと同じ。使った分は空）。名前・残りの数・見る所の文は出さない。 */
   .judge-panel { display: grid; grid-template-columns: repeat(var(--judges, 3), minmax(0, 1fr)); gap: calc(.8 * var(--u)); }
   .judge-panel:has(> :nth-child(4)) { --judges: 4; }
   .judge-chip, .judge-chip.held {
@@ -458,13 +455,13 @@ dialog.judge-ballot {
   .judge-chip::before, .judge-chip.held::after { display: none; }
   .judge-chip .judge-face { grid-row: auto; width: calc(4 * var(--u)); height: calc(4 * var(--u)); border: 0; box-shadow: 0 0 0 calc(.2 * var(--u)) var(--c); }
   .judge-chip :is(.judge-name, .judge-left, .judge-focus, .judge-pick, .judge-deduction) { display: none; }
-  .judge-pips { display: flex; flex-direction: row-reverse; justify-content: center; gap: 0; width: 100%; padding-left: calc(.42 * var(--u)); }
+  .judge-pips { display: flex; flex-direction: row-reverse; justify-content: center; gap: calc(.18 * var(--u)); width: 100%; }
   .judge-pips b, .judge-chip.held .judge-pips b {
-    flex: none; width: calc(1.3 * var(--u)); height: calc(1.3 * var(--u)); margin-left: calc(-.42 * var(--u)); border-radius: 50%;
-    background: url('../img/ui/tournament-show/vote-token.webp') center / 112% no-repeat, #c9973a;
-    box-shadow: 0 0 0 calc(.12 * var(--u)) var(--c), 0 calc(.1 * var(--u)) calc(.2 * var(--u)) #000b;
+    flex: 1 1 0; max-width: calc(1 * var(--u)); height: calc(1.2 * var(--u)); margin: 0; border-radius: calc(.25 * var(--u)); transform: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000));
+    box-shadow: 0 0 calc(.4 * var(--u)) color-mix(in srgb, var(--c) 50%, transparent);
   }
-  .judge-pips b.on { background: #ffffff0f; box-shadow: inset 0 0 0 1px #ffffff26; }
+  .judge-pips b.on { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1f; }
 
   .sd-status {
     align-self: center; display: flex; align-items: center; gap: calc(.7 * var(--u)); width: fit-content; margin: 0; padding: calc(.45 * var(--u)) calc(1.4 * var(--u));
@@ -487,11 +484,5 @@ dialog.judge-ballot {
   }
   .sd-feed .btn[disabled] { opacity: .5; }
 }
-/* 集計の板・順位表のメダルの列（投票の中継の .ballot-pile と同じ並べ方）。 */
-:root:is([data-vt-tournament], [data-vt-result]) #stage .vote-stack > .ballot-pile { display: flex; align-items: center; width: 100%; height: var(--h); margin-inline: calc(.25 * var(--u)); }
-:root:is([data-vt-tournament], [data-vt-result]) #stage .vote-stack > .ballot-pile > .ballot-coin {
-  flex: none; display: block; width: var(--h); height: var(--h); border-radius: 50%;
-  margin-right: calc((100% - var(--h)) / max(1, var(--scale) - 1) - var(--h));
-  background: url('../img/ui/tournament-show/vote-token.webp') center / 112% no-repeat, #c9973a;
-  box-shadow: 0 0 0 calc(.18 * var(--u)) var(--c, #f6d68e), 0 calc(.18 * var(--u)) calc(.3 * var(--u)) #000b;
-}
+/* 集計の板・順位表のゲージ（投票の中継の .ballot-gauge と同じ）。 */
+:root:is([data-vt-tournament], [data-vt-result]) #stage .vote-stack > .ballot-gauge { display: flex; }
