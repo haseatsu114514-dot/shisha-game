@@ -221,3 +221,11 @@ html:root body.ch2-main #stage #screen .ch2-map-main .map-info > h2.mi-banner {
 /* 名所も写る引きの構図。ポーズ・スタンプ・台紙は撮影時と共通。 */
 .pb-sheet[data-theme^="nagoya-"] .pb-cast img { height:76%; object-fit:contain; }
 .pb-sheet .pb-cast[data-count="3"] img { width:62%; margin:0 -12%; }
+
+/* 専用写真がない相手と撮ったときの2コマ。選んだ背景の矩形と同じ位置に人物を置く。 */
+.pkd-portraits > .purikura-people { position: absolute; inset: 1.11% 1.875% auto; height: 48.15%; overflow: hidden; }
+.pkd-portraits > .purikura-people + .purikura-people { top: 50.74%; }
+.pks-photo .pkd-portraits .purikura-person img,
+.purikura-photo.purikura-photo-real .pkd-portraits .purikura-person img {
+  width: auto; max-width: none; height: 210%; top: -9%; object-fit: fill;
+}

@@ -226,10 +226,14 @@ await suite('ch2-daily',async check=>{
     });
     for(const overlap of overlaps)assert(overlap.area<1,`Station covers another control: ${JSON.stringify(overlap)}`);
     // 既存3店舗と用品店、紹介済みTRPGバー。
-    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(),5);
+    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(),6);
     assert.deepEqual((await page.locator('.spot-pin').evaluateAll(nodes=>nodes.map(n=>n.dataset.test))).sort(),
-      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','pin-trpg_bar','station-open'].sort());
-    await settled(page);await page.locator(t('pin-ch2_rei')).click();
+      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','pin-ch2_tournament_hall','pin-trpg_bar','station-open'].sort());
+    await settled(page);
+    await page.locator(t('pin-ch2_tournament_hall')).dblclick();
+    assert.equal(await page.locator(t('map-why')).textContent(), '今は用がない');
+    assert.equal(await page.locator('.map-info .mi-go:enabled').count(), 0);
+    await page.locator(t('pin-ch2_rei')).click();
     await page.locator('.mi-preview:not(.loading)').waitFor();
     const preview=await page.locator('.mi-preview').evaluate(async node=>{
       const src=node.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];

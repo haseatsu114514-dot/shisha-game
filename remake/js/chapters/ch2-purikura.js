@@ -5,8 +5,8 @@ import { buyKeepsake } from "../core/keepsakes.js";
 import { addMoney } from "../core/stats.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { DB, displayName } from "../core/data.js";
-import { purikuraPhoto } from "../core/purikura-photo.js";
-import { PURIKURA_PHOTOS, purikuraKey } from "../core/purikura-data.js";
+import { purikuraDoodleSource, purikuraPhoto } from "../core/purikura-photo.js";
+import { PURIKURA_PHOTOS } from "../core/purikura-data.js";
 import { modal } from "../core/ui.js";
 import { spotPeople } from "../daily/spot-people.js";
 import { play } from "../vn/engine.js";
@@ -51,7 +51,7 @@ export async function offerAgehaPurikura(background, spot = { id: "ch2_ageha", k
 /**
  * 撮った相手の写真（core/purikura-data.js）から、まだ撮っていない1枚。そろった後は同じ相手の写真から（PFC18）。
  * 恋人と撮る時は恋人の距離感の写真（lover）から、それ以外は友達の写真から選ぶ。恋人の写真がまだ無い相手は友達の写真（PFC19）。
- * 絵の無い相手（審査員など）は null で、立ち絵の顔を並べた写真のまま。撮った絵は履歴の cg に残り、ギャラリーにも出る。
+ * 専用の絵の無い相手は null で、立ち絵の顔を並べた写真のまま。撮った絵は履歴の cg に残り、ギャラリーにも出る。
  */
 export function pickPurikuraPhoto(partner, { rand = Math.random, save: s = state } = {}) {
   const all = PURIKURA_PHOTOS.filter(p => p.with === partner && (p.slot === undefined || p.slot === s.slot));
@@ -77,7 +77,7 @@ export function purikuraGuests(spot, extra = []) {
 
 /**
  * 2回目からの撮影の「自分でらくがき」（VPO22・2026-11-28 オーナー「自分でスマホのキーボードで文字入れたり好きにやれるようにもしたい」）。
- * グリーンバックで抜いた写真（core/purikura-data.js の purikuraKey）がある撮影だけ。背景を選び、描く（VPO24）。描く画面は、選んだ時だけ読み込む（daily/purikura-studio.js）。
+ * 背景を選び、描く（VPO24）。描く画面は、選んだ時だけ読み込む（daily/purikura-studio.js）。
  * 返す値: 描いた落書き（core/purikura-doodle.js）、おまかせに戻したら null、撮影の途中で場面が変わったら false。
  */
 async function drawDoodle(photo, title, mode, initial, live, signal) {
@@ -141,15 +141,16 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     if (!await read(scene)) return false;
     const cg = ryuji ? "cg_ryuji_purikura" : pick?.cg || null;
     const title = mode === "solo" ? (firstSolo ? "一人で初挑戦！" : "今日のソロぷり") : pick?.trio ? "3人ぷり☆" : "今日のプリクラ";
-    // 受け取る前に、おまかせの落書き（今の写真）を見てから「自分でらくがき」もできる（VPO22・落書き無しの写真がある撮影だけ。初めてのギャルプリは今のまま）
-    const clean = purikuraKey(cg);
+    // 初回のイベントとは別に、撮った相手を問わず受け取り前に自分で落書きできる。
+    const nameFor = id => displayName(id === "minto" ? "oneesan" : id, state);
+    const clean = purikuraDoodleSource(cg, people, nameFor);
     let doodle = null, received;
     for (;;) {
-      received = await modal({ title, signal, body: purikuraPhoto(cg, people, mode, id => displayName(id === "minto" ? "oneesan" : id, state), { doodle }), options: [
+      received = await modal({ title, signal, body: purikuraPhoto(cg, people, mode, nameFor, { doodle }), options: [
         { label: "受け取る（400円）", value: true, test: "purikura-receive", primary: true },
-        ...(clean ? [{ label: doodle ? "らくがきし直す" : "自分でらくがき", value: "doodle", test: "purikura-doodle-self" }] : []),
+        { label: doodle ? "らくがきし直す" : "自分でらくがき", value: "doodle", test: "purikura-doodle-self" },
       ] });
-      if (!live() || received !== "doodle" || !clean) break;
+      if (!live() || received !== "doodle") break;
       const drawn = await drawDoodle(clean, title, mode, doodle, live, signal);
       if (drawn === false) return false;
       doodle = drawn;
