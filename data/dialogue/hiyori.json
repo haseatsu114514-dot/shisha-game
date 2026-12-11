@@ -813,9 +813,9 @@
         },
         {
           "speaker": "hiyori",
-          "text": "……今日のは、少しだけ本当。少しだけね",
+          "text": "……少し、疲れちゃった",
           "face": "sad",
-          "inner": "言っちゃった。儚い女の口から、本当のやつが出た"
+          "inner": "ここは本当。儚いのは演出"
         },
         {
           "speaker": "hajime",
@@ -2045,7 +2045,12 @@
         },
         {
           "speaker": "hiyori",
-          "text": "……あー、もう無理だ。儚いのも好きなんだけど、投げると全部忘れちゃう",
+          "text": "……斧は、儚さを置いてから投げるの。全力で",
+          "face": "axe_laugh"
+        },
+        {
+          "speaker": "hiyori",
+          "text": "……儚いのも、好きなんだけどね",
           "face": "axe_laugh"
         },
         {
@@ -2198,8 +2203,9 @@
       "lines": [
         {
           "speaker": "hiyori",
-          "text": "……次は、斧投げじゃなくても誘っていいかな……？",
-          "face": "normal"
+          "text": "次は、斧投げじゃなくて……お茶でも、誘っていいかな……？",
+          "face": "normal",
+          "inner": "誘えた"
         },
         {
           "speaker": "hiyori",
@@ -2720,6 +2726,12 @@
           "speaker": "hiyori",
           "text": "今日ね、仕事を定時で切り上げられたの。急ぎじゃない分は、明日の私に預けてきた",
           "face": "smile"
+        },
+        {
+          "speaker": "hiyori",
+          "text": "その時はね、『お先に失礼します……』って",
+          "face": "smile",
+          "inner": "するぞ。今日は本当にするぞ"
         },
         {
           "speaker": "hajime",
