@@ -176,6 +176,7 @@
   color: var(--r-ink);
 }
 .vt-sheet-pane .s-lime-row.s-me .s-lime-bubble { background: #bfe8b0; }
+.vt-sheet-pane .s-lime-bubble { line-break: strict; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .vt-sheet-pane .s-typing .s-lime-bubble::after { content: "…"; }
 .vt-sheet-pane .s-lime-note { align-self: center; color: var(--r-dim); text-align: center; }
 .vt-sheet-pane .s-lime-note.s-day { padding: 0 calc(var(--d) * 6); border: calc(var(--d) * 1) solid var(--r-line); }

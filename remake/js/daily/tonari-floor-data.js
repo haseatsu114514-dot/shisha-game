@@ -533,8 +533,10 @@ export const NIGHTS = Object.freeze({
     ["first", "reader", "train", "walkers", "worker", "nose"]),
   friday: night("friday", ["昼休みの波", "終電前の夜"], ["昼休みの短い客が続く", "終電までの短い客が続く"], 240, [3, 7, 10, 51, 85, 119, 153],
     ["train", "worker", "talkers", "worker", "students", "train", "nose"]),
-  rain: night("rain", ["雨の昼下がり", "雨の夜"], "雨で、長居の客が多い", 240, [3, 8, 12, 60, 111, 162],
-    ["reader", "walkers", "elder", "first", "friends", "worker"]),
+  // 雨の営業（2026-12-11 オーナー「雨だと客足が少し遠のく」・RNY01）: 客は六人と少なめ（いつもは八人）。雨でも来るのは常連（年配の方。
+  // 縦画面では「常連の方」）・香り好き・読書の長居の客。長居でドリンクとおかわりが出やすく、湿気で炭が早く弱る（tonari-floor-model.js の FLOOR_RAIN）
+  rain: night("rain", ["雨の昼下がり", "雨の夜"], "雨で客は六人ほど。常連が多い", 240, [3, 10, 58, 108, 158],
+    ["elder", "reader", "nose", "walkers", "elder"]),
   newcomers: night("newcomers", "初めてさんの日", "初めての客が多い", 240, [3, 8, 12, 60, 102, 145],
     ["first", "students", "first", "reader", "students", "worker"]),
   full: night("full", "満席の日", "卓がずっと埋まりそうだ", 240, [3, 7, 10, 14, 17, 77, 115, 153],

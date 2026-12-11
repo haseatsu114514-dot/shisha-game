@@ -147,7 +147,7 @@ assert.deepEqual(limeIds.slice(samechanOpening, storyLimeStart), [
   "lime_outing_samechan_1", "lime_after_outing_samechan", "lime_outing_rio_1", "lime_after_outing_rio",
   "lime_outing_hiyori_1", "lime_after_outing_hiyori", "lime_hiyori_charm", "lime_hiyori_peach", "lime_hiyori_dream",
 ]);
-// 第3〜5章の物語のLIME（東京・ドバイ・帰郷後。#2024）は L01 の直前に残る。王煙楼（龍龍水煙所で交換）の9通と第5章の tonari への誘い（#4010）・太陽（FESTAで交換）の6通、
+// 第3〜5章の物語のLIME（東京・ドバイ・帰郷後。#2024）は L01 の直前に残る。王煙楼（龍龍水煙館で交換）の9通と第5章の tonari への誘い（#4010）・太陽（FESTAで交換）の6通、
 // ヌールの帰国後の時差の2通（第5章の地元・恋人だけ）もここ
 assert.deepEqual(limeIds.slice(storyLimeStart, numberedLimeStart), [
   "lime_ch3_sumi_tokyo_settle", "lime_ch4_sumi_settle", "lime_ch4_tsumugi_counter", "lime_ch4_mashiro_mukai",
