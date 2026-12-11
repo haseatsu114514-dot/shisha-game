@@ -278,7 +278,8 @@ await suite("save-transfer", async check => {
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();
       const guide = await page.locator('[data-test="save-storage-guide"]').textContent();
-      for (const phrase of ["同じ配布リンク", "アカウントは不要", "自動では移りません", "シークレットモード", "ファイルを保存", "ホーム画面版"]) {
+      // 案内は #5125 で引き継ぎコード中心に書き換えた（移る前に引き継ぐ・コードの手順・ファイルでも運べる）
+      for (const phrase of ["同じ配布リンク", "アカウントは不要", "移る前に引き継いでください", "引き継ぎコード", "ファイルで持ち運ぶ", "シークレットモード", "ホーム画面版"]) {
         assert(guide.includes(phrase), phrase);
       }
       await assertSizes(page, ".xfer-box .modal-actions button");
