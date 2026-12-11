@@ -1016,7 +1016,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       swapButtons.forEach((button, index) => setAttr(button, "aria-pressed", String(index === n)));
       const temp = swapDestination(n);
       const leafNote = swapLeafDamage(n) > 0 ? "・葉が傷む" : "";
-      thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${temperatureWord(temp)[0]}${leafNote}`);
+      const word = isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${word}${leafNote}`, n ? word : "");
     };
     const swapButtons = options.map(n => {
       const temp = swapDestination(n);

@@ -803,8 +803,28 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-care-controls [data-key="care-return"] { background: #28202e; color: #f6e5d0; }
 .vtc-care-tool { width: 32px; height: 32px; }
 .vtc-care-tool svg { width: 100%; height: 100%; fill: currentColor; }
-.vtc-th-projected { position: absolute; z-index: 8; inset-inline: 0; border-top: 2px dashed #ffe7a6; filter: drop-shadow(0 1px 2px #1c0e0b); pointer-events: none; }
-.vtc-th-projected small { position: absolute; right: calc(100% + 3px); bottom: 1px; border-radius: 3px; padding: 2px 4px; background: #30232d; color: #ffe6ab; white-space: nowrap; font-size: max(12px,1.4 * var(--u)); }
+/* 調整の炭替えの行き先（VCA11）: 今の白い針から金の針まで、上へ流れる点線でつなぐ。上がる分の管を明るくし、
+   行き先の線の左に「替えたらここ」と温度の言葉の札。焦げる行き先は赤（--goal）。動きを減らす設定では流れを止める */
+.vtc-thermo { --goal: #ffd36b; }
+.vtc-thermo[data-goal="burn"] { --goal: #ff5a3c; }
+.vtc-th-projected { position: absolute; z-index: 8; inset-inline: 0; border-top: 2px dashed var(--goal); filter: drop-shadow(0 1px 2px #1c0e0b); pointer-events: none; }
+.vtc-th-projected small { position: absolute; right: calc(100% + 1.9 * var(--u)); top: -1px; transform: translateY(-50%); display: grid; justify-items: end; gap: 1px;
+  border: 1px solid var(--goal); border-radius: 4px; padding: 3px 6px; background: #241a24f2; color: #ffe6ab; white-space: nowrap; line-height: 1.15; font-size: max(12px,1.4 * var(--u)); }
+.vtc-th-projected small b { color: var(--goal); font-weight: 800; }
+.vtc-th-rise { position: absolute; left: 0; right: 0; z-index: 3; bottom: calc(var(--t) * 100%); height: calc((var(--p) - var(--t)) * 100%);
+  background: linear-gradient(0deg, #ffffff1f, #ffffff8c); box-shadow: inset 0 0 0 calc(0.25 * var(--u)) var(--goal); }
+.vtc-th-ghost { position: absolute; z-index: 7; left: calc(-1.5 * var(--u)); bottom: calc(var(--p) * 100%); width: 0; height: 0; margin-bottom: calc(-1.05 * var(--u));
+  border: calc(1.05 * var(--u)) solid transparent; border-left: calc(1.6 * var(--u)) solid var(--goal); border-right: 0;
+  filter: drop-shadow(0 0 calc(0.1 * var(--u)) #120a10) drop-shadow(0 0 calc(0.6 * var(--u)) var(--goal)); }
+.vtc-th-stem { position: absolute; z-index: 6; left: calc(-1.05 * var(--u)); width: max(3px, 0.6 * var(--u)); bottom: calc(var(--t) * 100% + 1.2 * var(--u));
+  height: max(0px, calc((var(--p) - var(--t)) * 100% - 3.4 * var(--u))); border-radius: 2px;
+  background: repeating-linear-gradient(0deg, var(--goal) 0 6px, transparent 6px 10px); filter: drop-shadow(0 0 1px #120a10) drop-shadow(0 0 1px #120a10);
+  animation: vtc-th-stem-rise 0.8s linear infinite; }
+.vtc-th-stem::after { content: ""; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: 0; height: 0;
+  border: calc(0.75 * var(--u)) solid transparent; border-bottom: calc(1 * var(--u)) solid var(--goal); border-top: 0; }
+.vtc-th-stem[data-short] { visibility: hidden; }
+@keyframes vtc-th-stem-rise { to { background-position: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .vtc-th-stem { animation: none; } }
 
 /* 吸い出し。試作と同じ半円・マウスピース・葉・提供の灯り。 */
 .vtc-pull-controls { --pill:calc(4.6 * var(--u)); --puff:min(calc(14 * var(--u)),calc(var(--cp) * .45)); --pull-button-size:calc(var(--puff) - 2.5 * var(--u)); color:white; text-align:center; }

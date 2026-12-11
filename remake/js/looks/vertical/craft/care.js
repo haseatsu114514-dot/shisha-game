@@ -34,13 +34,15 @@ export const careView = {
     let panel, mirrored = [], artKey = "";
     return {
       pic, ctrl,
-      // スミさんの一言は工程名（「調整 1回目」）ではなく、いま見る所を言う。炭の数は温度計の「交換後」の線で決める。
+      // スミさんの一言は工程名（「調整 1回目」）ではなく、いま見る所を言う。炭の数は温度計の行き先（金の針と矢印・VCA11）で決める。
       // 選んだ数が一気に温度を上げて葉を傷める数（本編のボタンの data-leaf-damage）なら、そう言う。傷んだ直後は次の替え方を言う
       coach: () => {
         const choice = panel?.querySelector(".care-coals");
         if (choice?.dataset.test === "care-pull-choice") return "吸えば温度を少し動かせる";
         if (choice?.querySelector('[data-test="care-leaf-hit"]')) return "替えるなら少しずつだ";
-        return choice?.querySelector('.care-coal[aria-pressed="true"]')?.dataset.leafDamage ? "一気に替えると葉が傷む" : "「交換後」の線で決めろ";
+        const pressed = choice?.querySelector('.care-coal[aria-pressed="true"]');
+        if (pressed?.dataset.leafDamage) return "一気に替えると葉が傷む";
+        return pressed && pressed.dataset.test !== "care-coal-0" ? "矢印の先が替えた後の温度" : "数を選ぶと上がる先が出る";
       },
       thermo: () => ({ node: panel.querySelector(".pull-care .thermo"), mode: "live", projection: true }),
       sync(livePanel, bench) {
