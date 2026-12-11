@@ -2695,6 +2695,11 @@
         },
         {
           "speaker": "sumi",
+          "face": "normal",
+          "text": "教えたことは、もうお前のもんだ。直して、次に渡せ"
+        },
+        {
+          "speaker": "sumi",
           "face": "thinking",
           "text": "自分の店を持つなら、人を見る目も、休みの回し方もいる"
         },
