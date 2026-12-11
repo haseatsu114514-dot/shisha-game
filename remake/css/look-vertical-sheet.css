@@ -294,6 +294,10 @@
 .vt-sheet-host .vt-sheet-pane .rs-foot > .rs-btn.s-xfer-action {
   min-height: max(44px, calc(4.4 * var(--u)));
 }
+/* DATA だけは、縦画面の操作名を折り返しで分断しない。 */
+:root:has(#modal.show .xfer-handoff-menu) .vt-sheet-host .vt-sheet-pane[data-kind="modal"] .rs-foot > .rs-btn.s-xfer-action {
+  flex-basis: 100%;
+}
 
 /* 店の生成りの紙と紫の差し色（shop.css）を、縦の見出し・商品カード・会計に使う。売り場から開く商品の説明（data-tone="shop"）も同じ色 */
 .vt-shell .vt-sheet-host:is([data-kind="shop"], [data-tone="shop"]) {
