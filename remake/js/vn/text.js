@@ -414,8 +414,11 @@ const shiverRows = (s) => s.replace(/\[shiver\]([\s\S]*?)(\[\/shiver\]|$)/g,
   (_, body, close) => `[shiver]${body.replaceAll("\n", "[/shiver]\n[shiver]")}${close}`);
 
 /** [imp]…[/imp] 等を span に。改行は <br>。[pause] は文字送りの側で扱い、表示には出さない */
-export function formatHtml(raw) {
-  let t = escapeHtml(shiverRows(String(raw)).replaceAll("[pause]", ""));
+export function formatHtml(raw, { phraseWrap = false } = {}) {
+  const value = shiverRows(String(raw)).replaceAll("[pause]", "");
+  let t = phraseWrap
+    ? value.split("\n").map(line => phraseChunks(line).map(escapeHtml).join("<wbr>")).join("\n")
+    : escapeHtml(value);
   for (const tag of TAGS) t = t.replaceAll(`[${tag}]`, `<span class="tx-${tag}">`).replaceAll(`[/${tag}]`, "</span>");
   return t.replace(/\n/g, "<br>");
 }

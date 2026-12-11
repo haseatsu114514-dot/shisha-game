@@ -1,6 +1,6 @@
 // 実温度の引継ぎ、吸い方・炭による上下、描画・スマホ・低減モード。
 // 序盤は色のない灰色→ぬるいうちに暖かい色→緑は安定・最適温だけ静かな虹、超えるとだんだん火事のように黄色→赤の炎（TH09・TH12・TH13・TH24）。
-// 温度計の一番上で爆発して焦げる（TH06）。ボウルは燃やさない（TH04）。熱管理は「炭を何個入れ替える？」→焼いておいた炭をトングで持ってきて交換→吸い出しと同じダイヤル（TH14・TH21・TH39・#2213）。冷え切り・フレーバー切れもダメになる（TH19・TH20）。
+// 温度計の一番上で爆発して焦げる（TH06）。ボウルは燃やさない（TH04）。熱管理は「炭を何個替える？」→焼いておいた炭をトングで持ってきて交換→吸い出しと同じダイヤル（TH14・TH21・TH39・#2213）。冷え切り・フレーバー切れもダメになる（TH19・TH20）。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -145,7 +145,7 @@ try {
   assert.equal(await band(), 'fire'); assert.equal(new Set(within).size, 3, 'the fire band does not change gradually');
   assert.deepEqual([...glows].sort((a, b) => a - b), glows, `scene glow does not grow with heat: ${glows}`);
 
-  // 熱管理: 「そろそろ調整の準備をしよう」→「炭を何個入れ替える？」で個数。温度計はこの時点で出る。焼いておいた炭をトングで持ってきて、
+  // 熱管理: 「そろそろ調整の準備をしよう」→「炭を何個替える？」で個数。温度計はこの時点で出る。焼いておいた炭をトングで持ってきて、
   // 交換した炭で温度が戻る。ダイヤルのゲームが始まると炭が燃え進んで温度が動き続ける。最低1回吸って整え終える。
   const backdropTemp = async () => Number(await page.locator('.thermal-backdrop').getAttribute('data-temperature'));
   // 針が指定の範囲（%）に来た瞬間に吸う。
@@ -160,7 +160,7 @@ try {
   await page.evaluate(() => { cs.pull.temp = .46; window.run = T.care.runCare(cs); });
   await page.waitForSelector('[data-test="care-coals"]');
   assert.match(await page.locator('.care-coals-lead').textContent(), /調整/);
-  assert.match(await page.locator('.care-coals-ask').textContent(), /炭を何個入れ替える？/);
+  assert.match(await page.locator('.care-coals-ask').textContent(), /炭を何個替える？/);
   assert(await page.locator('.pull-care [data-test="pull-temperature"]').isVisible(), 'thermometer must show while choosing coals');
   assert.equal(await page.locator('.pull-care [data-test="thermo-cold"]').count(), 1);
   // 温度計は切れ目のないグラデーション。適温は管の色そのもの（別の色の板を重ねない）で、真ん中に虹の最適温を挟む。

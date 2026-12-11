@@ -13,8 +13,9 @@ class PreviewServer(ThreadingHTTPServer):
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, test_source_stage=False, **kwargs):
+    def __init__(self, *args, test_source_stage=False, test_no_cloud_save=False, **kwargs):
         self.test_source_stage = test_source_stage
+        self.test_no_cloud_save = test_no_cloud_save
         super().__init__(*args, **kwargs)
 
     def is_game_code(self):
@@ -24,6 +25,12 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         }
 
     def send_head(self):
+        if self.test_no_cloud_save and urlsplit(self.path).path == "/remake/cloud-save-config.json":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            return BytesIO(b"{}")
         if self.test_source_stage and urlsplit(self.path).path in {"/remake/", "/remake/index.html"}:
             path = Path(self.translate_path("/remake/index.html"))
             if path.is_file():
@@ -51,11 +58,15 @@ def main():
     parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--directory", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--test-source-stage", action="store_true", help="Serve the source-stage fixture for browser regression tests")
+    parser.add_argument("--test-no-cloud-save", action="store_true", help="Serve an empty cloud-save config for browser regression tests")
     args = parser.parse_args()
     directory = args.directory.resolve()
     if not directory.is_dir():
         parser.error(f"Directory does not exist: {directory}")
-    handler = partial(PreviewHandler, directory=str(directory), test_source_stage=args.test_source_stage)
+    handler = partial(
+        PreviewHandler, directory=str(directory),
+        test_source_stage=args.test_source_stage, test_no_cloud_save=args.test_no_cloud_save,
+    )
     with PreviewServer(("127.0.0.1", args.port), handler) as server:
         print(f"Remake preview: http://127.0.0.1:{args.port}/", flush=True)
         try:

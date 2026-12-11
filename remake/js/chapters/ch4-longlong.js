@@ -1,4 +1,4 @@
-// 龍龍水煙所のドバイの店（2026-11-02 オーナー「ドバイ編でマスターフーカーの店に行けたり」「普通に他の章のライバルと同じ扱い」）。
+// 龍龍水煙館のドバイの店（2026-11-02 オーナー「ドバイ編でマスターフーカーの店に行けたり」「普通に他の章のライバルと同じ扱い」）。
 // 王煙楼の店（中国伝統の水煙文化の老舗。本店は中国のまま）が、世界大会に合わせてドバイに出している店。第4章ドバイの
 // 日常（DAY1〜12）の地図に最初から出る。ほかの章のライバルの店と同じく、来店（専門店の一台6,000円）で好感度と能力が少し上がり、
 // 通うと段階の会話が進む（必要ハートは core/affinity-stages.js の LONGLONG_VISIT_STORIES・5本で♥5）。段階を読み終えた後は
@@ -19,7 +19,7 @@ export const LONGLONG_IDS = Object.freeze([...LONGLONG_VISIT_STORIES.map(entry =
 /** 締めくくり（♥5の次の来店。段階列には入れず、daily/bonds.js から読む）。 */
 export const LONGLONG_FINALE = "ch4_longlong_bond_finale";
 export const LONGLONG_LOAD_IDS = Object.freeze([...LONGLONG_IDS, LONGLONG_FINALE]);
-/** 龍龍水煙所のドバイの店内。 */
+/** 龍龍水煙館のドバイの店内。 */
 export const LONGLONG_BG = "bg_longlong_shop";
 
 export function longlongRecord(value) {

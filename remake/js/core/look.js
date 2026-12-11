@@ -1,4 +1,4 @@
-// 本編の見た目は「縦画面」。未移植の場面は vertical.js の場面判定で扱う。
+// 本編の見た目は「縦画面」。縦の外枠に写す場面は vertical.js で判定する。
 // 旧版・Neo の描画を選べるのは、旧表示の回帰を確認するブラウザテストだけ。
 // 効いている様式は <html data-look="…">、選んだ様式は <html data-look-choice="…">。切り替わるたびに document へ "lookchange" を送る。
 export const LOOKS = Object.freeze([
@@ -13,7 +13,7 @@ export const PLAYER_DEFAULT_LOOK = "vertical";
 export const LOOK_VERSION = 4;
 /** 様式ごとに効く章。null はすべての章。新版は LK13（2026-11-11「新版を広げる」）で全章。
  * 縦画面（煙の舞台・VPN01）は第1章から作り、VPN17（2026-11-27 オーナー「マップとか会話とか日常パートは良い感じなのでその辺の二章以降を進めといて」）で全章に広げた。
- * まだ縦にしていない場面（シーシャ作り・大会・店番・ミニゲーム）は、どの章でも回転案内のまま。 */
+ * シーシャ作りは vertical/craft/、店番は vertical/floor.js に縦画面の操作がある。 */
 export const LOOK_CHAPTERS = Object.freeze({ neo: null, vertical: null });
 export const LOOK_EVENT = "lookchange";
 

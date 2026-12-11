@@ -400,7 +400,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   dense_cube_charcoal: Object.freeze({
     id: "dense_cube_charcoal", type: "charcoal", widthFactor: 0.96, power: 1.13, response: 1.12, burnRisk: 7.5, smokeBonus: 6,
     warmup: "強い（火力×1.13・煙量+6）", responseLabel: "強め（吸引で熱が上がりやすい）",
-    summary: "キューブ炭の上位版（PRO）。火力・煙量・焦げリスクはキューブと同じで、適温帯はキューブより少し広い（×0.96）。熱が長持ちし、短い蒸らしでも温まりやすい。",
+    summary: "キューブ炭の上位版（PRO）。火力・煙量・焦げリスクはキューブと同じで、適温帯はキューブ（×0.94）より少し広い（×0.96）。熱が長持ちし、短い蒸らしでも温まりやすい。",
   }),
 });
 

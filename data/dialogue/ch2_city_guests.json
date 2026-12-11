@@ -307,7 +307,7 @@
         {
           "speaker": "kumicho",
           "face": "smile",
-          "text": "……違えねえ。どっちも、急かしちゃいけねえんですわ"
+          "text": "……違えねえ。ととのった後の一服ほど、スジの通ったもんはねえですわ"
         },
         {
           "speaker": "",
@@ -433,6 +433,11 @@
           "speaker": "customer",
           "face": "normal",
           "text": "ごほっ……ああ、すまんね。ありがとう"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……むせたなら、水。話すのは、そのあとでいい"
         },
         {
           "speaker": "hajime",

@@ -24,7 +24,7 @@ import {
   createFloorNight, createFloorTutorial, floorTick, floorAct, floorTap, floorTutorialCue, floorHint, floorResult,
   floorUrgency, floorWaitLeft, floorTendDue, floorHand, floorShuffleLeft, floorTimeLeft, floorStage,
   floorFeverReady, floorOutlook, floorPlan, floorCallLine, floorDusk, floorBill, mixName, mixFlavorNames, mixIsSingle,
-  floorFeverMax, floorFeverCost, FLOOR_TICK_MS,
+  floorFeverMax, floorFeverCost, floorRainNight, FLOOR_TICK_MS,
 } from "../../daily/tonari-floor-model.js";
 import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
@@ -82,6 +82,7 @@ export const FLOOR_SHIFTS = {
   first: { name: "はじめて", opts: { level: 0, kind: "first" } },
   full: { name: "満席の日", opts: { level: 6, kind: "full" } },
   skilled: { name: "盤のスキルあり", opts: { level: 6, kind: "full", skills: true } },
+  rain: { name: "雨の日", opts: { level: 3, kind: "rain", visitor: true } },
   mukai: { name: "東京・mukai", opts: { venue: "mukai", level: 2, kind: "usual", visitor: true } },
   dubai: { name: "ドバイ・カフェ", opts: { venue: "dubai", level: 2, kind: "usual", visitor: true } },
   tutorial: { name: "遊び方", opts: { tutorial: true } },
@@ -94,6 +95,7 @@ const FLOOR_NODES = [...NODES.filter((n) => FLOOR_PERK_KEYS.includes(n.perk) && 
 const HAND_BASE = 4, HAND_MAX = 6;                // ミックス案: はじめ4つ、心得の盤で6つまで（VPM21）
 const REP_GAIN = { best: 2, good: 1 };             // 評判: ◎＝＋2、○＝＋1（VPM20）
 const REP_FAV = 3;                               // 本編の人物の推しフレーバーの一台を、たまたま出せた時の上乗せ（2026-12-08 オーナー「評判にボーナスが付く」・#5048）
+const REP_RAIN = 1;                              // 雨の営業の◎の上乗せ（◎＝＋3。2026-12-11 オーナー・RNY01）: 雨でも来てくれた常連を満足させると、評判が上がりやすい
 const REP_STEP = 25, REP_RARE = 10;             // 店の評判（積み上げ。VPM27）: 25ごとに客がもう一人（取ってある人数まで）。10から、本編の人物（レア客）が来る
 const REP_KEY = "portrait-stage/floor-rep";     // 試作だけの保存先（この端末のブラウザ。本編のセーブには触れない）
 const REP_SAMPLE = 48;                          // 見本一覧に並べる時の、はじめの評判
@@ -128,6 +130,7 @@ const FL_ICONS = {
   shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
   anger: '<path d="M9.400 2.600c.400 3.900-2.200 6.500-6.800 6.800M14.600 2.600c-.400 3.900 2.200 6.500 6.800 6.800M9.400 21.400c.400-3.900-2.200-6.500-6.800-6.800M14.600 21.400c-.400-3.900 2.200-6.500 6.800-6.800"/>',
   star: '<path d="M12 3l2.700 5.600 6.100.800-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.800z" class="f"/>',
+  rain: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>',
   back: '<path d="M10 6l-6 6 6 6M4 12h16"/>',
   fans: '<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.600 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',
   wishFruit: '<path d="M12 8.200c-1.700-1.300-4.700-1.100-6.100 1.100-1.600 2.500-.600 6.800 1.700 9.300 1.300 1.500 2.900 1.600 4.400.700 1.500.900 3.100.800 4.400-.700 2.300-2.500 3.300-6.800 1.700-9.300-1.400-2.200-4.400-2.400-6.100-1.100z" class="f"/><path d="M12 8.200c0-2.200 1-3.900 3.200-4.800"/>',
@@ -199,8 +202,9 @@ export class FloorScene {
         { caption: "注文を聞く（ミックス案から、押して出す）", shot: "order" },
         { caption: "頼みを聞く（4つの手から。選ぶと判定）", shot: "care" },
         { caption: "フィーバー", shot: "fever" },
+        { caption: "雨の日（開店前。客は少なめ・湿気で炭が早く弱る・おかわりが出やすい・◎で評判＋3）", shot: "intro", shift: "rain" },
         { caption: "東京・mukai（夜の営業）", shot: "live", shift: "mukai" },
-        { caption: "ドバイ・中心地のカフェ", shot: "live", shift: "dubai" },
+        { caption: "ドバイ・カフェ・ランタン", shot: "live", shift: "dubai" },
         { caption: "盤のスキルあり（開店前に、効いている心得）", shot: "intro", shift: "skilled" },
         { caption: "盤のスキルあり（ミックス案が6つ・フィーバーが3卓に）", shot: "fever", shift: "skilled" },
         { caption: "精算（1枚め・評価と売上）", shot: "result" },
@@ -323,8 +327,9 @@ export class FloorScene {
     const venue = { id: this.venue.id, rules: { handSize: this.handSize, seatPick: "random" }, nights: { ...this.venue.nights, [def.id]: plan }, guests };
     // 昼から夜まで通しの店（tonari・ドバイ）は、営業の半ばで日が暮れる。夜だけの店（mukai）は、はじめから夜
     const night = this.nightOnly();
+    // rainy＝雨の日（雨の雑談を出す。雨の営業は、それだけで雨の日）
     const s = createFloorNight({ venue, seed, level: opts.level, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
-      night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
+      rainy: !!main?.rainy, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
     const ids = Object.keys(s.guests), extras = ids.slice(-extra.length);
     const rare = ids.find((id) => s.guests[id].charId) || null;
     this.held = { rare, guests: rare ? extras.slice(1) : extras };
@@ -466,7 +471,7 @@ export class FloorScene {
     if (shot === "result" || shot === "result2") {
       run(() => false);
       this.s = s; this.salesShown = s.sales; this.mode = "result"; this.resultPage = shot === "result2" ? 1 : 0;
-      this.repGain = s.counts.best * REP_GAIN.best + s.counts.good * REP_GAIN.good + (s.counts.fav || 0) * REP_FAV;
+      this.repGain = this.repTotal(s);
       this.rep = this.repStart + this.repGain;
       return;
     }
@@ -489,7 +494,7 @@ export class FloorScene {
       if (next !== s) s = floorTick(next, 6);
     }
     this.s = s; this.salesShown = s.sales;
-    this.repGain = s.counts.best * REP_GAIN.best + s.counts.good * REP_GAIN.good + (s.counts.fav || 0) * REP_FAV;
+    this.repGain = this.repTotal(s);
     this.rep = this.repStart + this.repGain;
     const first = (kind) => s.tables.find((t) => floorTap(s, t.id) === kind)?.id;
     if (shot === "order") { this.sel = first("order") || 1; this.openPanel("order", this.sel, { quiet: true }); }
@@ -674,7 +679,7 @@ export class FloorScene {
         case "order":
           this.servedOnce = true; // 下の画面の見出しの説明は、ここまで（#4646 A5）
           this.log(`${e.tableId}卓　${e.refill ? "おかわりに" : ""}${mixName(e.mix)}を仕込みはじめた`);
-          this.addRep(e.tableId, (REP_GAIN[e.rating] || 0) + (e.fav ? REP_FAV : 0)); // 評判（VPM20）: ◎＋2・○＋1。推しの一台は＋3（#5048）
+          this.addRep(e.tableId, this.repFor(e.rating) + (e.fav ? REP_FAV : 0)); // 評判（VPM20）: ◎＋2・○＋1（雨の営業の◎は＋3）。推しの一台は＋3（#5048）
           if (e.fav) { // 客は名指ししないので、推しが入っていたのは、たまたま。気づけるように知らせる
             const who = this.guestName(s.guests[s.tables[e.tableId - 1].guestId]);
             this.log(`${e.tableId}卓　${who}の推しの一台！ 評判にボーナス`);
@@ -986,6 +991,16 @@ export class FloorScene {
 
   /* ── 評判（VPM20・VPM27。試作だけの決まり）: ◎○を出すと上がる。店の評判として、営業をまたいで積み上がる（ゲージは無い）。
      積み上がった評判で、客が増える（25ごとに一人）・本編の人物が来る（10から）。営業の途中で届いた時は、取っておいた客がその場で来る ── */
+
+  /** 一台を出した時の評判（推しの上乗せは別）。雨の営業の◎は、REP_RAIN だけ多い（RNY01） */
+  repFor(rating, s = this.s) {
+    return (REP_GAIN[rating] || 0) + (rating === "best" && floorRainNight(s) ? REP_RAIN : 0);
+  }
+
+  /** 営業の途中から開いた見本の評判（出した数から数え直す）。 */
+  repTotal(s) {
+    return s.counts.best * this.repFor("best", s) + s.counts.good * this.repFor("good", s) + (s.counts.fav || 0) * REP_FAV;
+  }
 
   addRep(tableId, gain) {
     if (!gain || this.tutorial) return;
@@ -1405,6 +1420,7 @@ export class FloorScene {
         // 予報は「今日の予報：」の見出しを客の印に替えて1行に（#4646 A4。見出しは読み上げに残す）
         : `<p class="fl-forecast fl-forecast-today" aria-label="今日の予報：${esc(this.plan.forecast)}" data-len="${[...this.plan.forecast].length >= 16 ? "l" : ""}">${icon("guest")}<span>${esc(this.plan.forecast)}</span></p>`}
       <p class="fl-wishes" aria-label="客の気分は、${WISHES.map((w) => w.label).join("・")}の4つ">${WISHES.map((w) => this.wishKey(w)).join("")}</p>
+      ${this.tutorial ? "" : this.rainNoteHtml()}
       ${this.tutorial ? "" : this.repNoteHtml()}
       ${this.perksHtml()}
     </section>`;
@@ -1415,9 +1431,21 @@ export class FloorScene {
     const guests = Math.min(3, Math.floor(this.repStart / REP_STEP)), rare = this.repStart >= REP_RARE;
     const effect = [guests ? `客足 ＋${guests}` : "", rare ? "レア客が来るかも" : ""].filter(Boolean).join("・");
     // 増え方は文で書かず、満足の顔の印と数で見せる（◎の顔 ＋2・○の顔 ＋1 → 客足が増える。2026-12-02 オーナー「文字が多すぎになるのは避けたい　アイコンとかでわかりやすく」）
-    const key = `<span class="fl-repkey" aria-label="◎で＋${REP_GAIN.best}、○で＋${REP_GAIN.good}。積み上がるほど、お客さんが増える">`
-      + `<img src="${this.art(MOOD_ART.max)}" alt="">＋${REP_GAIN.best}<img src="${this.art(MOOD_ART.good)}" alt="">＋${REP_GAIN.good}<i>→</i>${this.kit.icon("guest")}＋</span>`;
+    const best = this.repFor("best"), good = this.repFor("good");
+    const key = `<span class="fl-repkey" aria-label="◎で＋${best}、○で＋${good}。積み上がるほど、お客さんが増える">`
+      + `<img src="${this.art(MOOD_ART.max)}" alt="">＋${best}<img src="${this.art(MOOD_ART.good)}" alt="">＋${good}<i>→</i>${this.kit.icon("guest")}＋</span>`;
     return `<p class="fl-repnote">${this.kit.icon("star")}<span><b>店の評判 ${this.repStart}</b>${effect ? `<em>${effect}</em>` : ""}${key}</span></p>`;
+  }
+
+  /**
+   * 開店前の札: 雨の営業の決まり（2026-12-11 オーナー・RNY01・RNY02）。客が少ないのは予報の行で伝え、ここは効き目だけを短い札で並べる
+   * （湿気で炭が早く弱る・長居でおかわりとドリンクが出やすい・◎の評判が＋1）。雨の営業でなければ出さない。
+   */
+  rainNoteHtml() {
+    if (!floorRainNight(this.s)) return "";
+    const chips = ["湿気で炭が早く弱る", "おかわりが出やすい", `◎で評判＋${this.repFor("best")}`];
+    return `<p class="fl-rainnote" aria-label="雨の日。${chips.join("。")}">${this.kit.icon("rain")}<b>雨の日</b>`
+      + `${chips.map((text) => `<span>${this.kit.esc(text)}</span>`).join("")}</p>`;
   }
 
   /** 開店前の札に並べる、効いている心得の盤（VPM19）。何も灯していなければ出さない。アイコンは盤と同じ絵。 */
