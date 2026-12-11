@@ -34,6 +34,32 @@ export function voteStack(table, contestant, cls, judges, upto = judges.length) 
   })));
 }
 
+/** 基礎票のメダルの縁の色（審査員の色と重ならない薄い藤色）。 */
+export const BALLOT_BASE_COLOR = "#cfc4e6";
+
+/** 票のメダル1枚（縦画面の投票の中継と集計の板）。color は縁の色（審査員の色）。 */
+export const ballotCoin = (color, cls = "") => el(`i.ballot-coin${cls}`, { style: { "--c": color } });
+
+/**
+ * メダルの列の長さの基準（満点で列の端に届く枚数）。序盤は短く、出そろうほど伸び、首位が最後に端まで届く。
+ * 投票の中継と、その後の集計の板・順位表（縦画面）で同じ値を使う。
+ */
+export const coinScale = (totals, judgeCount, budget = JUDGE_BUDGET) =>
+  Math.max(Math.ceil((judgeCount * budget) / 2), ...totals, 1);
+
+/**
+ * 集計の板・順位表（縦画面）の得点の列。基礎票と審査員ごとのメダルを、投票の中継と同じ順・同じ色で並べる。
+ * 票の帯（.vote-stack）の中に置き、縦画面の CSS だけが帯の代わりに見せる。
+ */
+export function coinPile(table, contestant, judges, base = {}) {
+  const pile = el("span.ballot-pile", { "aria-hidden": "true" });
+  for (let n = 0; n < (base[contestant] || 0); n++) pile.append(ballotCoin(BALLOT_BASE_COLOR));
+  for (const judge of judges) {
+    for (let n = 0; n < (table[judge]?.[contestant] || 0); n++) pile.append(ballotCoin(look(judge).color));
+  }
+  return pile;
+}
+
 /** 審査員の札の「投入 N ／ 残り M」。票が入る演出（tournament-show.js）でも同じ文を使う。 */
 export const judgeLeftText = (used, waiting = false) =>
   waiting ? `${JUDGE_BUDGET}点を保留中` : used >= JUDGE_BUDGET ? `全${JUDGE_BUDGET}点 投入済み` : `投入 ${used} ／ 残り ${JUDGE_BUDGET - used}`;
