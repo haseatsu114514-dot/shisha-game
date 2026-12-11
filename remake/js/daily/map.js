@@ -160,7 +160,7 @@ export async function chooseSpot(opts = {}) {
 }
 
 /** 行き先の場面を「移動」の幕で開く。押したピンの位置と、看板に出ている行き先の名前を渡す（core/transition-moves.js） */
-function cueMove(shield, spot) {
+export function cueMove(shield, spot) {
   if (!spot) return;
   const stage = document.getElementById("stage");
   const s = stage?.getBoundingClientRect();

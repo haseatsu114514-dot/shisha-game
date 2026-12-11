@@ -207,8 +207,9 @@ try {
         assert.equal(sample.phase, phase);
         assert.equal(sample.storedPhase, phase);
         assert.equal(sample.count, `${i + 1} / ${count}`);
-        assert.equal(sample.originals.length, 5);
-        assert.equal(new Set(sample.originals).size, 5, "着火・全面赤熱・灰の広がりを別々の画像で描く");
+        assert.equal(sample.originals.length, 6);
+        assert.equal(new Set(sample.originals).size, 6, "着火・全面赤熱・灰の広がりを別々の画像で描く");
+        assert(sample.originals.some(image => /coal(?:_flat)?_dust\.(?:png|webp)/.test(image)), "灰が乗り始めた段階の絵を含む");
         assert.deepEqual(sample.originals, sample.stored, "回収しても同じ炭素材を保持する");
         assert.equal(sample.rating, grade[0]);
         assert.equal(sample.stamps, 1, "連続評価は差し替えられる");

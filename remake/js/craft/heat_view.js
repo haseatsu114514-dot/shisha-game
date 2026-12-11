@@ -16,7 +16,7 @@ export const coalSpriteFiles = type => {
   const shape = coalShape(type);
   const coal = shape === "flat" ? "coal_flat" : "coal";
   return { cold: `heat_${shape}_cold.png`, lit: `heat_${shape}_lit.png`, hot: `${coal}_glowing.png`,
-    ash: `${coal}_just.png`, white: `${coal}_white.png` };
+    dust: `${coal}_dust.png`, ash: `${coal}_just.png`, white: `${coal}_white.png` };
 };
 // 寄りのコンロ（ui-stove-zoom）のコイル上。個数選びと炭焼きで共有する。
 export const STOVE_ZOOM_SPOTS = {
@@ -44,6 +44,7 @@ export function buildHeatView(types, { count = 3, compact = false } = {}) {
       artImg(files.cold, coalWidth, "c-cold"),
       artImg(files.lit, coalWidth, "c-red"),
       artImg(files.hot, coalWidth, "c-hot"),
+      artImg(files.dust, coalWidth, "c-dust"),
       artImg(files.ash, coalWidth, "c-ash"),
       artImg(files.white, coalWidth, "c-white"),
     ]);
@@ -82,6 +83,7 @@ export function buildHeatView(types, { count = 3, compact = false } = {}) {
       left: x * 100 + "%", top: y * 100 + "%",
       "--red": c.node.style.getPropertyValue("--red"),
       "--hot": c.node.style.getPropertyValue("--hot"),
+      "--dust": c.node.style.getPropertyValue("--dust"),
       "--ash": c.node.style.getPropertyValue("--ash"),
       "--white": c.node.style.getPropertyValue("--white"),
     }, dataset: { test: "stored-coal-" + index, phase: timing.phase } }, [sprite]);

@@ -804,7 +804,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const { z, delta } = action;
     const isJust = !runawayLanding && action.isJust;
     const [justFrom, justTo] = justBounds(z);
-    const timing = rainbowLanding ? landed : at;
+    const timing = mode.drift || rainbowLanding ? landed : at;
     const critical = isJust && growthCritical(state, timing - (justFrom + justTo) / 2, justTo - justFrom, { tutorial });
     drawing = true;
     delete play.dataset.lessonAdvice;
