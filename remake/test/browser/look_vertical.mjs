@@ -3631,9 +3631,20 @@ await suite("look_vertical", async (check) => {
       const { HEAT_TUNING } = await import("./js/craft/heat_logic.js");
       const [low, high] = HEAT_TUNING.readyRange;
       const ready = (low + high) / 2 * 1.25;
-      window.heatNow = 1000 + (ready - .05) * 1000;
       return { ready, gap: HEAT_TUNING.readyGap };
     });
+    const stages = [
+      [.68, ".vtc-c-hot", "coal_flat_glowing.webp"],
+      [.89, ".vtc-c-dust", "coal_flat_dust.webp"],
+    ];
+    for (const [progress, layer, sprite] of stages) {
+      await page.evaluate(time => { window.heatNow = time; }, 1000 + ready * progress * 1000);
+      await page.waitForFunction(({ layer, sprite }) => {
+        const img = document.querySelector(`[data-test="vt-heat-coal-0"] ${layer}`);
+        return img?.src.endsWith(sprite) && img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) >= .99;
+      }, { layer, sprite });
+    }
+    await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready - .05) * 1000);
     await page.waitForFunction(() => {
       const coal = document.querySelector('[data-test="vt-heat-coal-0"]');
       return coal?.dataset.phase === "pre" && Number(coal.style.getPropertyValue("--red")) > 0;
@@ -3648,6 +3659,8 @@ await suite("look_vertical", async (check) => {
       await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready + gap * i + .02) * 1000);
       const coal = page.locator(t(`vt-heat-coal-${i}`));
       await coal.and(page.locator(".vtc-coal.pikan")).waitFor();
+      const ash = coal.locator(".vtc-c-ash");
+      assert(await ash.evaluate(img => img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) >= .99));
       assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "none");
       assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-lit")).animationName), "vtc-coal-flash");
       await coal.tap();

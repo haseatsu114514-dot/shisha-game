@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-10 09:13 UTC",
+ "generated": "2026-12-11 00:31 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -841,7 +841,9 @@
   "bowl_packed_phunnel_firm.png",
   "bowl_packed_phunnel_normal.png",
   "coal_cold.png",
+  "coal_dust.png",
   "coal_flat_cold.png",
+  "coal_flat_dust.png",
   "coal_flat_glowing.png",
   "coal_flat_just.png",
   "coal_flat_red.png",
@@ -2524,6 +2526,48 @@
    0.9641,
    1.0
   ],
+  "bowl_empty_rokuro_hira.png": [
+   0.1715,
+   0.0455,
+   0.827,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_hira_hot.png": [
+   0.1834,
+   0.0455,
+   0.8166,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_tsutsu.png": [
+   0.2671,
+   0.0455,
+   0.7321,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_tsutsu_hot.png": [
+   0.2576,
+   0.0455,
+   0.7424,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan.png": [
+   0.1722,
+   0.0455,
+   0.8278,
+   0.9537,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan_hot.png": [
+   0.1826,
+   0.0455,
+   0.8166,
+   0.9545,
+   1.0
+  ],
   "bowl_empty_saku.png": [
    0.1667,
    0.0478,
@@ -2650,6 +2694,13 @@
    0.9727,
    1.0
   ],
+  "coal_dust.png": [
+   0.084,
+   0.0195,
+   0.916,
+   0.9766,
+   1.0
+  ],
   "coal_flat_cold.png": [
    0.0879,
    0.1289,
@@ -2657,18 +2708,25 @@
    0.8691,
    1.0
   ],
+  "coal_flat_dust.png": [
+   0.084,
+   0.127,
+   0.916,
+   0.875,
+   1.0
+  ],
   "coal_flat_glowing.png": [
-   0.0879,
-   0.1289,
-   0.9121,
-   0.8691,
+   0.084,
+   0.127,
+   0.916,
+   0.873,
    1.0
   ],
   "coal_flat_just.png": [
-   0.0879,
-   0.1289,
-   0.9121,
-   0.8691,
+   0.082,
+   0.125,
+   0.918,
+   0.875,
    1.0
   ],
   "coal_flat_red.png": [
@@ -2679,24 +2737,24 @@
    1.0
   ],
   "coal_flat_white.png": [
-   0.0879,
-   0.1289,
-   0.9121,
-   0.8691,
+   0.082,
+   0.125,
+   0.918,
+   0.875,
    1.0
   ],
   "coal_glowing.png": [
-   0.0879,
-   0.0254,
-   0.9102,
-   0.9727,
+   0.084,
+   0.0195,
+   0.9141,
+   0.9766,
    1.0
   ],
   "coal_just.png": [
-   0.0879,
-   0.0254,
-   0.9102,
-   0.9727,
+   0.082,
+   0.0195,
+   0.918,
+   0.9766,
    1.0
   ],
   "coal_red.png": [
@@ -2707,10 +2765,10 @@
    1.0
   ],
   "coal_white.png": [
-   0.0879,
-   0.0254,
-   0.9102,
-   0.9727,
+   0.082,
+   0.0195,
+   0.918,
+   0.9766,
    1.0
   ],
   "cold_open_back.png": [
@@ -2847,10 +2905,10 @@
    1.0
   ],
   "heat_cube_lit.png": [
-   0.0879,
-   0.0254,
-   0.9102,
-   0.9727,
+   0.0859,
+   0.0215,
+   0.9141,
+   0.9766,
    1.0
   ],
   "heat_flat_cold.png": [
@@ -2861,10 +2919,10 @@
    1.0
   ],
   "heat_flat_lit.png": [
-   0.0879,
-   0.1289,
-   0.9121,
-   0.8691,
+   0.0859,
+   0.127,
+   0.9141,
+   0.873,
    1.0
   ],
   "heat_stove.png": [
@@ -3027,48 +3085,6 @@
    0.6922,
    0.9825,
    0.5
-  ],
-  "bowl_empty_rokuro_hira.png": [
-   0.1715,
-   0.0455,
-   0.827,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_hira_hot.png": [
-   0.1834,
-   0.0455,
-   0.8166,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_tsutsu.png": [
-   0.2671,
-   0.0455,
-   0.7321,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_tsutsu_hot.png": [
-   0.2576,
-   0.0455,
-   0.7424,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_wan.png": [
-   0.1722,
-   0.0455,
-   0.8278,
-   0.9537,
-   1.0
-  ],
-  "bowl_empty_rokuro_wan_hot.png": [
-   0.1826,
-   0.0455,
-   0.8166,
-   0.9545,
-   1.0
   ]
  },
  "bgm": [
@@ -4133,7 +4149,9 @@
   "ui/making/bowl_packed_phunnel_firm.png",
   "ui/making/bowl_packed_phunnel_normal.png",
   "ui/making/coal_cold.png",
+  "ui/making/coal_dust.png",
   "ui/making/coal_flat_cold.png",
+  "ui/making/coal_flat_dust.png",
   "ui/making/coal_flat_glowing.png",
   "ui/making/coal_flat_just.png",
   "ui/making/coal_flat_red.png",

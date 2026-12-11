@@ -151,6 +151,8 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     const put = (name, value) => { if (c.node.style.getPropertyValue?.(name) !== value) c.node.style.setProperty(name, value); };
     put("--red", clamp(b + (1 - b) * progress, 0, 1).toFixed(3));
     put("--hot", clamp((progress - .44) / .22, 0, 1).toFixed(3));
+    // 全面が赤熱したあと、薄い灰を重ねてから取り頃の炭に移す。
+    put("--dust", clamp((progress - .72) / .16, 0, 1).toFixed(3));
     put("--ash", clamp((progress - .83) / .17, 0, 1).toFixed(3));
     put("--white", clamp((progress - 1.12) / .34, 0, 1).toFixed(3));
   };
