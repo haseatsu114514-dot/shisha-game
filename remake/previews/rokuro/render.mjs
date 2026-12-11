@@ -110,7 +110,7 @@ export function pullWallY(p, t) {
   return lerp(floor, h, 0.06 + 0.86 * clamp01(t));
 }
 
-/** 土の塊のあいだ（芯出し・穴あけ）は脚が無い。挽き上げで寄せるハガルの脚の値を先に入れておく（工程が変わっても値が飛ばないように） */
+/** 土の塊のあいだ（芯出し・くぼみ）は脚が無い。挽き上げで寄せるハガルの脚の値を先に入れておく（工程が変わっても値が飛ばないように） */
 const LUMP = Object.freeze({ neck: 0, stem: PULLED.stem, Rn: PULLED.Rn, Rc: PULLED.Rc });
 
 /** 高さ y（0〜h）での外側の半径 */
