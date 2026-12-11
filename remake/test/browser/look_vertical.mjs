@@ -1757,6 +1757,40 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(() => window.sequence);
   }, { ...SHORT, pageEntry: entry });
 
+  await check("lime-bubbles-wrap-at-phrases", async (page) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      const { openLime } = await import("./js/daily/phone.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 1, day: 10, slot: 0, phase: "daily" });
+      s.met.sumi = true;
+      s.contacts.push("sumi");
+      const msg = structuredClone(DB.lime.find(m => m.id === "L22"));
+      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+        read: false, done: false, replyState: "waiting", log: [] }];
+      showScreen("map");
+      void openLime({ sender: "sumi" });
+    });
+    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
+    await bubble.waitFor();
+    const result = await bubble.evaluate(async node => {
+      await document.fonts.ready;
+      const chunk = [...node.childNodes].find(part => part.nodeType === Node.TEXT_NODE && part.data === "やつが");
+      const range = document.createRange();
+      if (chunk) range.selectNodeContents(chunk);
+      return {
+        lines: range.getClientRects().length,
+        softBreaks: node.querySelectorAll("wbr").length,
+        overflows: node.scrollWidth > node.clientWidth + 1,
+      };
+    });
+    assert(result.softBreaks > 0, "the portrait sheet preserves phrase break opportunities");
+    assert.equal(result.lines, 1, "やつが stays on one line");
+    assert.equal(result.overflows, false);
+  }, { ...TALL, pageEntry: entry });
+
   await check("tonari-menu-lime-and-menu-sheets", async (page) => {
     await setupDaily(page, { talk: true });
     const home = await assertPadHome(page, "map");
