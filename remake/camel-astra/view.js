@@ -5,12 +5,10 @@ const icons = {
   pause: '<path d="M8 5v14m8-14v14" stroke-width="4"/>',
   back: '<path d="M14 5l-7 7 7 7"/>',
   next: '<path d="M10 5l7 7-7 7"/>',
-  go: '<path d="M5 5l6 7-6 7m9-14 6 7-6 7" stroke-width="3"/>',
   voice: '<path d="M3 9h5l11-6v17L8 14H3zM7 14l2 7h4l-2-6M8 9v5m14-5v5"/>',
   whip: '<path d="M2 21l8-8 2 2-8 8zm9-7C20 3 5 2 4 8s18 4 17-6"/>',
   flag: '<path d="M4 21V4c6-5 10 4 16-1v11c-6 5-10-4-16 1"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1"/>',
-  bolt: '<path d="M14 2 4 14h7l-1 8 10-13h-7Z" fill="currentColor"/>',
 };
 const icon = (name) =>
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
@@ -35,41 +33,44 @@ export const view = `
         <div><strong class="level"></strong><span class="record"></span></div>
         <button class="next" aria-label="難易度を上げる">${icon("next")}</button>
       </div>
-      <button class="primary start">レース開始 ${icon("go")}</button>
+      <button class="primary start">レース開始 </button>
       <button class="help">${icon("help")} 遊び方</button>
     </div>
   </section>
   <section class="race">
-    <canvas aria-label="ドバイの砂漠を走るハビーバとカマル、並走する車"></canvas>
+    <canvas aria-label="4頭で競走するハビーバ、カマル、リーフ、サブールと、車から追うはじめ"></canvas>
     <div class="hud">
-      <div class="place"><b>1</b>位 <span>/ 2</span></div>
+      <div class="place"><b>1</b>位<span>/4</span></div>
       <div class="left">残り <strong></strong> m</div>
       <button class="pause round" aria-label="一時停止">${icon("pause")}</button>
-      <div class="progress"><i></i>${icon("flag")}</div>
+      <div class="progress"><i></i><span></span><span></span><span></span>${icon("flag")}</div>
       <div class="gap"></div><div class="chrono"></div>
     </div>
     <div class="banner" role="status"><span></span><div><i></i></div></div>
+    <div class="cutin">
+      <div>主人公　<b>はじめ</b></div>
+      <strong>車から無線でハビーバに指示を出そう！</strong>
+    </div>
     <div class="judge" role="status"></div>
     <div class="dashboard">
       <div class="meters">
-        <div class="breath">${icon("bolt")}スタミナ <b></b></div>
+        <div class="breath">スタミナ <b></b></div>
         <div class="bar"><i></i></div>
-        <div class="speed"><b></b> km/h</div>
       </div>
       <div class="controls">
-        <button class="voice"><i>${icon("voice")}</i><strong>声掛け</strong><span>輪が重なったら</span></button>
-        <button class="whip"><i>${icon("whip")}</i><strong>ムチ</strong><span>長押しで加速</span></button>
+        <button class="voice"><i></i><strong>声掛け</strong><span>輪が重なったら</span></button>
+        <div class="speed"><i></i><b></b>km/h</div>
+        <button class="whip"><strong>ムチ</strong><span>長押しで加速</span></button>
       </div>
     </div>
   </section>
   <section class="sheet rules">
     <div class="card">
-      <div class="kicker">DUBAI &nbsp; ◆ &nbsp; 800 M</div>
       <h2>遊び方</h2>
-      <p>車から赤いゼッケンのハビーバに指示を出し、カマルより先にゴールしよう。</p>
-      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>背中の輪が小さくなり、白い輪と重なる瞬間に１回タップ。加速してスタミナも回復！</div></div>
-      <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押す間だけ加速。スタミナが20を切ると減速するので、早めに離そう。残り200mで効果アップ！</div></div>
-      <div class="tip"><i>${icon("flag")}</i><div><strong>競り合いは３秒勝負</strong><br>声掛けとムチで前に出よう。競り勝つほどカマルの終盤の伸びが鈍る。</div></div>
+      <p>車の後席にいるのが主人公のはじめ。<br>無線で赤の１番、ハビーバを先頭に！</p>
+      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>背中の輪が白い輪と重なる瞬間に１回タップ。加速してスタミナも回復！</div></div>
+      <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押す間だけ加速。スタミナが20を切る前に離そう。残り200mで効果アップ！</div></div>
+      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>２頭に寄ったら声とムチで前へ。競り勝つほど終盤の伸びが増す。</div></div>
       <button class="primary close">戻る</button>
     </div>
   </section>
@@ -85,10 +86,11 @@ export const view = `
     <div class="card">
       <div class="kicker result-level"></div><h2></h2>
       <div class="margin"></div>
-      <div class="time"></div><div class="best"></div>
+      <div class="times"><div class="time"></div><div class="best"></div></div>
+      <ol class="order"></ol>
       <div class="stats"><div>声掛け成功<b></b></div><div>最大コンボ<b></b></div><div>競り勝ち<b></b></div></div>
       <p class="advice"></p>
-      <button class="primary retry">もう一度走る ${icon("go")}</button>${back}
+      <button class="primary retry">もう一度走る </button>${back}
     </div>
   </section>
 </div>`;

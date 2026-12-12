@@ -1,9 +1,67 @@
-// 疾走の1周期。地面を蹴る足は後ろへ、空中の足は関節を折って前へ運ぶ。
-// 胴と首は別の支点、手前と奥の脚は別の位相。布と馬具の細部は最初に焼く。
+// 1完歩を12等分。接地中の2区間は砂と同じ速さで後ろへ滑らせ、
+// 離地後は前脚を折りたたみ、後脚を蹴り伸ばしてから腹の下へ送る。
+// 距離（m）を基準にするので加速しても位相が飛ばない。
+const STRIDE = 8.8;
+export const PIXELS_PER_METER = 36 / 0.65;
+const REACH = (STRIDE * PIXELS_PER_METER) / 12;
 const TAU = 2 * Math.PI;
 const ink = "#421f31",
   gold = "#ffd368",
   light = "#fff2b5";
+
+// 各点は足首の前後位置、地面からの持ち上げ量、下肢の折り具合、足裏の角度。
+const frontPath = [
+  [REACH, 0, 0.13, 0],
+  [0, 0, 0.09, 0],
+  [-REACH, 0, 0.1, 0],
+  [-64, 16, 0.25, 0.8],
+  [-62, 32, 0.69, 1.48],
+  [-50, 43, 0.95, 1.9],
+  [-28, 49, 0.97, 1.95],
+  [-8, 47, 0.98, 1.8],
+  [12, 39, 0.93, 1.4],
+  [39, 34, 0.52, 0.78],
+  [62, 29, 0.31, 0.12],
+  [63, 13, 0.18, -0.15],
+];
+const hindPath = [
+  [REACH, 0, 0.38, 0],
+  [0, 0, 0.34, 0],
+  [-REACH, 0, 0.24, 0],
+  [-64, 16, 0.16, 0.72],
+  [-73, 30, 0.14, 1.4],
+  [-64, 36, 0.21, 1.61],
+  [-41, 37, 0.31, 1.43],
+  [-19, 34, 0.45, 1.1],
+  [4, 30, 0.61, 0.78],
+  [32, 29, 0.84, 0.4],
+  [54, 26, 0.81, 0.1],
+  [57, 10, 0.66, -0.05],
+];
+
+function interpolate(path, frame, part) {
+  const i = Math.floor(frame),
+    t = frame - i;
+  const a = path[i][part],
+    b = path[(i + 1) % 12][part];
+  if (i < 2) return a + (b - a) * t;
+  // 接地 / 離地の接線を接地中の直線に揃える。
+  const start = i === 2 ? a - path[1][part] : (b - path[i - 1][part]) / 2;
+  const end = i === 11 ? path[1][part] - b : (path[(i + 2) % 12][part] - a) / 2;
+  return a + (b - a) * t * t * (3 - 2 * t) + t * (1 - t) * ((1 - t) * start - t * end);
+}
+
+// 2本の骨が目標まで届くように、肘・膝の位置を余弦定理で解く。
+// 伸びきる手前で緩く曲げを残し、向きが反転するのを防ぐ。
+function joint(ax, ay, bx, by, first, second, side) {
+  const x = bx - ax,
+    y = by - ay,
+    d = x * x + y * y;
+  const along = (first * first - second * second + d) / (2 * d);
+  const bend = (first * first) / d - along * along;
+  const across = side * Math.sqrt(bend < 0.018 ? 0.018 * Math.exp(bend / 0.018 - 1) : bend);
+  return [ax + along * x + across * y, ay + along * y - across * x];
+}
 
 function paint(width, height, draw) {
   const sheet = document.createElement("canvas");
@@ -28,14 +86,15 @@ function paint(width, height, draw) {
   return sheet;
 }
 
-export function createCamel(rival) {
-  const fur = rival ? "#b3623b" : "#f1a34c";
-  const sun = rival ? "#ef9a52" : "#ffdc85";
-  const mid = rival ? "#803f3b" : "#c26432";
-  const shade = rival ? "#542b39" : "#883e30";
-  const cloth = rival ? "#057585" : "#d92134";
-  const edge = rival ? "#52ffe5" : "#ff6146";
-  const fold = rival ? "#073956" : "#811331";
+// 毛色とゼッケンを揃えて奥のレーンでも見分けやすくする。
+const coats = [
+  ["#f1a34c", "#ffdc85", "#c26432", "#883e30", "#d92134", "#ff6146", "#811331"],
+  ["#b3623b", "#ef9a52", "#803f3b", "#542b39", "#057585", "#52ffe5", "#073956"],
+  ["#ffe0aa", "#fff5d9", "#cd9464", "#b07351", "#2852c6", "#6fbcff", "#192672"],
+  ["#975137", "#ce7545", "#773230", "#4d2230", "#8223a4", "#ea82ff", "#4f1465"],
+];
+export function createCamel(index = 0) {
+  const [fur, sun, mid, shade, cloth, edge, fold] = coats[Number(index)];
   const body = paint(184, 130, (p, c) => {
     p(
       "M53 78 C53 56 70 54 83 52 Q104 19 119 33 Q132 40 145 57 C181 61 171 101 158 108 Q153 113 146 110 Q120 119 93 110 L79 104 Q51 103 53 78Z",
@@ -62,7 +121,7 @@ export function createCamel(rival) {
     c.font = "italic 900 26px sans-serif";
     c.textAlign = "center";
     c.fillStyle = ink;
-    c.fillText(rival ? "2" : "1", 106, 72);
+    c.fillText(String(Number(index) + 1), 106, 72);
     // スピーカーと通信機
     p("M92 39 L95 14 L119 14 L125 38Z", ink, ink, 2);
     p("M99 16 L118 16 L121 32 L98 31Z", "#ffeac0");
@@ -94,35 +153,63 @@ export function createCamel(rival) {
     p("M62 22 Q54 19 43 35", null, sun, 2);
   });
 
-  function leg(c, phase, front, near, bounce, motion) {
-    const a = phase * TAU;
-    const x = front ? 149 : 70,
-      y = (front ? 85 : 80) + bounce;
-    const step = Math.sin(a);
-    const bend = Math.max(0, -Math.cos(a));
-    const reach = (near ? 6 : -6) - motion * step * 66;
-    const lift = motion * (24 * step * step + 49 * bend);
-    const footX = x + reach,
-      footY = 184 - lift;
-    const angle = front ? 1 : -1;
-    const kneeX = x + reach * 0.46 + angle * (4 + 27 * bend * motion);
-    const kneeY = y + (footY - y) * 0.54 + motion * 13 * bend;
-    const ankleX = footX - 6 - motion * bend * angle * 11;
-    const ankleY = footY - 12;
-    const segment = (ax, ay, bx, by, w, e) => {
+  function leg(c, phase, front, near, rise, pitch, motion) {
+    const path = front ? frontPath : hindPath;
+    const frame = (phase - Math.floor(phase)) * 12;
+    const anchor = front ? 151 : 69;
+    const x = anchor + (near ? 1 : -2);
+    const y = (front ? 83 : 80) + rise + (anchor - 110) * pitch;
+    const ankleX =
+      anchor + (front ? 0 : -2) + (near ? 7 : -10) * (1 - motion) + motion * interpolate(path, frame, 0);
+    const ankleY = 174 - motion * interpolate(path, frame, 1);
+    const fold = (front ? 0.05 : 0.32) * (1 - motion) + interpolate(path, frame, 2) * motion;
+    const angle = motion * interpolate(path, frame, 3);
+    const side = front ? -1 : 1;
+    const upper = front ? 18 + motion * 8 : 25 + motion * 4;
+    const reach = Math.hypot(ankleX - x, ankleY - y);
+    const lower = 77 - Math.max(0, upper + 77 - reach) * fold;
+    const [elbowX, elbowY] = joint(x, y, ankleX, ankleY, upper, lower, side);
+    const [kneeX, kneeY] = joint(elbowX, elbowY, ankleX, ankleY, 40, 37, -side);
+
+    // 足裏は蹴り出しで爪先から離れ、着地直前に水平へ。
+    c.save();
+    c.translate(ankleX, ankleY);
+    c.rotate(angle);
+    c.beginPath();
+    c.moveTo(-3, 0);
+    c.quadraticCurveTo(-3, 6, 0, 9);
+    c.bezierCurveTo(0, 14, 2, 14, 13, 13);
+    c.quadraticCurveTo(21, 11, 10, 7);
+    c.lineTo(3, -1);
+    c.closePath();
+    c.fillStyle = near ? mid : shade;
+    c.fill();
+    c.strokeStyle = ink;
+    c.lineWidth = 2.6;
+    c.stroke();
+    c.beginPath();
+    c.moveTo(2, 12);
+    c.lineTo(14, 11);
+    c.lineWidth = 3;
+    c.stroke();
+    c.restore();
+
+    function link(ax, ay, bx, by, base, tip) {
       const dx = bx - ax,
         dy = by - ay,
-        len = Math.hypot(dx, dy) || 1;
-      const u = dy / len,
-        v = -dx / len;
+        len = Math.hypot(dx, dy);
+      const nx = dy / len,
+        ny = -dx / len;
+      const mx = (ax + bx) / 2,
+        my = (ay + by) / 2;
       c.beginPath();
-      c.moveTo(ax - u * w, ay - v * w);
-      c.quadraticCurveTo((ax + bx) / 2 - u * e, (ay + by) / 2 - v * e, bx - u * e, by - v * e);
-      c.lineTo(bx + u * e, by + v * e);
-      c.lineTo(ax + u * w, ay + v * w);
-      c.closePath();
+      c.moveTo(ax - nx * base, ay - ny * base);
+      c.quadraticCurveTo(mx - nx * (base - 0.8), my - ny * (base - 0.8), bx - nx * tip, by - ny * tip);
+      c.quadraticCurveTo(bx - ny * tip * 1.7, by + nx * tip * 1.7, bx + nx * tip, by + ny * tip);
+      c.quadraticCurveTo(mx + nx * tip, my + ny * tip, ax + nx * base, ay + ny * base);
+      c.quadraticCurveTo(ax + ny * base * 1.7, ay - nx * base * 1.7, ax - nx * base, ay - ny * base);
       c.strokeStyle = ink;
-      c.lineWidth = 3.6;
+      c.lineWidth = 3;
       c.stroke();
       c.fillStyle = near ? mid : shade;
       c.fill();
@@ -130,60 +217,87 @@ export function createCamel(rival) {
         c.beginPath();
         c.moveTo(ax, ay);
         c.lineTo(bx, by);
-        c.lineTo(ax + u * w, ay + v * w);
+        c.quadraticCurveTo(mx + nx * tip, my + ny * tip, ax + nx * base, ay + ny * base);
         c.fillStyle = fur;
         c.fill();
       }
-    };
-    segment(kneeX, kneeY, ankleX, ankleY, 4.8, 2.4);
-    segment(ankleX, ankleY, footX, footY, 3.7, 3);
-    segment(x, y, kneeX, kneeY, 12, 4.8);
+    }
+    link(kneeX, kneeY, ankleX, ankleY, 4, 3);
+    link(elbowX, elbowY, kneeX, kneeY, 6.6, 4.5);
+    link(x, y, elbowX, elbowY, front ? 10 : 13, 7);
+    // 関節で線が分かれないように毛並みを重ねる。
     c.beginPath();
-    c.ellipse(footX + 4, footY, 9, 4.2, -0.12 + motion * 0.85 * bend, 0, TAU);
-    c.fillStyle = ink;
-    c.fill();
-    c.beginPath();
-    c.arc(kneeX, kneeY, 4.6, 0, TAU);
+    c.arc(kneeX, kneeY, 4.7, 0, TAU);
+    c.moveTo(elbowX + 7.1, elbowY);
+    c.arc(elbowX, elbowY, 7.1, 0, TAU);
     c.fillStyle = near ? mid : shade;
-    c.fill();
-    c.beginPath();
-    c.arc(x, y, 12, 0, TAU);
-    c.fillStyle = near ? fur : shade;
     c.fill();
     if (near) {
       c.beginPath();
-      c.arc(x + 1, y, 10, -1.6, -0.18);
+      c.arc(x, y, front ? 10.5 : 13.5, 0, TAU);
+      c.fillStyle = fur;
+      c.fill();
+      c.beginPath();
+      c.moveTo(elbowX + 5, elbowY);
+      c.quadraticCurveTo((x + elbowX) * 0.5 + 6, (y + elbowY) * 0.5, x + 8, y);
+      c.lineTo(x + 1, y);
+      c.lineTo(elbowX + 1, elbowY);
+      c.fillStyle = fur;
+      c.fill();
+      c.beginPath();
+      c.arc(x, y, front ? 9 : 12, -1.7, -0.5);
+      c.moveTo(kneeX + 2, kneeY);
+      c.lineTo(kneeX + 2 + (ankleX - kneeX) * 0.64, kneeY + (ankleY - kneeY) * 0.64);
       c.strokeStyle = sun;
-      c.lineWidth = 2;
+      c.lineWidth = 1.5;
       c.stroke();
     }
   }
 
   return (c, x, ground, scale, meters, speed, t, boost, voice) => {
-    const phase = meters / 6.8 + (rival ? 0.3 : 0);
-    const motion = Math.min(1, speed / 14);
-    const bounce = 5 * Math.sin(phase * TAU * 2) * motion + Math.sin(t * 4);
+    const phase = meters / STRIDE + index * 0.28;
+    const motion = Math.min(1, speed / 13);
+    const a = phase * TAU;
+    const rise =
+      motion * (3.3 * Math.cos(2 * a - 1.32) + 2.4 * Math.cos(a - 2.01)) +
+      (1 - motion) * Math.sin(t * 3 + index) * 1.1;
+    const pitch = 0.076 * motion * Math.sin(a - 2.14);
     c.save();
     c.translate(x, ground);
     c.scale(scale, scale);
     c.translate(-128, -188);
     c.lineCap = c.lineJoin = "round";
-    leg(c, phase + 0.14, true, false, bounce, motion);
-    leg(c, phase + 0.63, false, false, bounce, motion);
+    // 蹴り出しを後脚から前脚へ、左右で少しずつずらす。
+    leg(c, phase + 0.885, false, false, rise, pitch, motion);
+    leg(c, phase + 0.465, true, false, rise, pitch, motion);
     c.save();
-    c.translate(0, bounce);
+    c.translate(110, 85 + rise);
+    c.rotate(pitch);
+    c.translate(-110, -85);
+    const swish = 9 * Math.sin(a - 0.5) * motion;
+    const tail = 85 + swish + (1 - motion) * 13;
     c.beginPath();
     c.moveTo(58, 66);
-    c.bezierCurveTo(40, 60, 34, 92 + 12 * Math.sin(phase * TAU), 7, 75 + 8 * Math.sin(phase * TAU));
+    c.bezierCurveTo(40, 60, 34, 86 + swish, 7, tail);
     c.strokeStyle = ink;
     c.lineWidth = 6;
     c.stroke();
     c.strokeStyle = mid;
     c.lineWidth = 3;
     c.stroke();
+    c.beginPath();
+    c.moveTo(12, tail);
+    c.quadraticCurveTo(3, tail - 7, -6, tail + 2);
+    c.quadraticCurveTo(6, tail + 6, 12, tail);
+    c.fillStyle = shade;
+    c.fill();
+    c.strokeStyle = ink;
+    c.lineWidth = 1.5;
+    c.stroke();
     c.drawImage(body, 0, 0, 184, 130);
+    c.save();
     c.translate(140, 82);
-    c.rotate(0.065 * motion * Math.sin(phase * TAU + 0.9) + (boost ? 0.055 : 0) - voice * 0.09);
+    c.rotate(-pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09);
     c.drawImage(neck, -6, -82, 120, 126);
     c.beginPath();
     c.moveTo(63, -48);
@@ -212,14 +326,12 @@ export function createCamel(rival) {
     c.fillStyle = gold;
     c.fill();
     c.restore();
-    leg(c, phase + 0.48, false, true, bounce, motion);
-    leg(c, phase, true, true, bounce, motion);
     if (boost) {
       const a = t * 22,
         end = 95 - 49 * Math.cos(a);
       c.beginPath();
-      c.moveTo(98, 23 + bounce);
-      c.quadraticCurveTo(end, 19 + bounce - 39 * Math.sin(a), end - 24, 21 + bounce - 32 * Math.sin(a - 0.5));
+      c.moveTo(98, 23);
+      c.quadraticCurveTo(end, 19 - 39 * Math.sin(a), end - 24, 21 - 32 * Math.sin(a - 0.5));
       c.lineWidth = 3;
       c.strokeStyle = ink;
       c.stroke();
@@ -227,6 +339,9 @@ export function createCamel(rival) {
       c.strokeStyle = light;
       c.stroke();
     }
+    c.restore();
+    leg(c, phase, false, true, rise, pitch, motion);
+    leg(c, phase + 0.58, true, true, rise, pitch, motion);
     c.restore();
   };
 }

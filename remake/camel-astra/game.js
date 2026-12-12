@@ -67,6 +67,8 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
     ".bar i",
     ".breath b",
     ".speed b",
+    ".speed i",
+    ".cutin",
     ".dashboard",
     ".voice span",
     ".whip span",
@@ -90,9 +92,9 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
   }
   function select(n) {
     level = (n + levels.length) % levels.length;
-    const best = Number(read("best" + level));
+    const best = Number(read("four.best" + level));
     set($(".level"), levels[level]);
-    set($(".record"), best ? "自己ベスト  " + timeText(best) : "ハビーバ  vs  カマル");
+    set($(".record"), best ? "自己ベスト  " + timeText(best) : "ドバイ  •  ４頭立て");
   }
   function change(next) {
     screen = shell.dataset.screen = next;
@@ -127,12 +129,29 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
     change("paused");
   }
   function results() {
-    const record = Number(read("best" + level));
+    const record = Number(read("four.best" + level));
     const best = !record || s.t < record;
-    if (best) save("best" + level, s.t);
+    if (best) save("four.best" + level, s.t);
     set($(".result-level"), "DUBAI  •  " + LENGTH + " m  /  " + levels[level]);
-    set($(".result h2"), s.won ? "優勝！" : "２着");
-    set($(".margin"), Math.abs(s.margin).toFixed(2) + " m 差で" + (s.won ? "カマルに勝利" : "カマルが先着"));
+    set($(".result h2"), s.won ? "優勝！" : s.rank + "着");
+    const other = s.rivals.find((r) => r.rank === (s.won ? 2 : 1));
+    const margin = Math.abs(s.margin);
+    const difference = margin < 0.005 ? "鼻差" : margin.toFixed(2) + " m 差";
+    set($(".margin"), other.name + (s.won ? "に" : "と") + difference + (s.won ? "で勝利" : ""));
+    const rows = s.order.map((id, i) => {
+      const runner = s.rivals.find((r) => r.id === id);
+      const row = document.createElement("li");
+      row.dataset.id = id;
+      const rank = document.createElement("b"),
+        label = document.createElement("strong"),
+        time = document.createElement("span");
+      set(rank, i + 1 + "着");
+      set(label, runner ? runner.name : "ハビーバ");
+      set(time, timeText(runner ? runner.finishedAt : s.t));
+      row.append(rank, label, time);
+      return row;
+    });
+    $(".order").replaceChildren(...rows);
     set($(".time"), timeText(s.t));
     set($(".best"), best ? "自己ベスト更新！" : "自己ベスト  " + timeText(record));
     const values = [
@@ -154,7 +173,8 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
     change("result");
     audio.play(s.won ? "victory" : "result");
     onFinish({
-      rank: s.won ? 1 : 2,
+      rank: s.rank,
+      order: [...s.order],
       level,
       time: s.t,
       margin: s.margin,
@@ -181,7 +201,12 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
         if (!motion.matches) judge.animate([{ scale: "1.35" }, { scale: "1" }], { duration: 180 });
       }
       if (event === "win" || event === "lose" || event === "final") {
-        message = event === "win" ? "競り勝ち！" : event === "lose" ? "カマルが前へ" : "ラストスパート！";
+        message =
+          event === "win"
+            ? "競り勝ち！"
+            : event === "lose"
+              ? s.rivals.find((r) => r.id === s.lastDuelId).name + "が前へ"
+              : "ラストスパート！";
         showUntil = s.t + 1.22;
       }
       if (event === "finish") change("finish");
@@ -192,18 +217,21 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
     const delta = s.cue ? s.cue.at - s.t : Infinity;
     const visible = s.cue && delta <= s.cue.lead;
     const hit = Math.abs(delta) <= PERFECT;
-    const gap = s.distance - s.rivalDistance;
-    set(hud[".place b"], gap >= 0 ? 1 : 2);
+    const leader = s.rivals.find((r) => r.rank === (s.rank === 1 ? 2 : 1));
+    const gap = s.done ? s.margin : s.distance - leader.distance;
+    set(hud[".place b"], s.rank);
     set(hud[".left strong"], Math.max(0, Math.ceil(LENGTH - s.distance)));
     set(
       hud[".gap"],
-      Math.abs(gap) < 0.1 ? "横並び" : Math.abs(gap).toFixed(1) + " m " + (gap > 0 ? "リード" : "ビハインド"),
+      Math.abs(gap) < 0.1 ? "横並び" : (s.rank === 1 ? "２位と " : "先頭と ") + Math.abs(gap).toFixed(1) + " m 差",
     );
+    hud[".cutin"].hidden = countdown < 0.72;
+    hud[".speed i"].style.transform = "rotate(" + (-90 + (Math.min(s.speed * 3.6, 110) * 180) / 110) + "deg)";
     set(hud[".chrono"], timeText(s.t));
     fill(hud[".progress i"], s.distance / LENGTH);
     set(hud[".speed b"], Math.round(s.speed * 3.6));
     set(hud[".breath b"], Math.ceil(s.stamina));
-    fill(hud[".bar i"], s.stamina / 100);
+    hud[".bar i"].style.width = s.stamina + "%";
     hud[".dashboard"].classList.toggle("low", s.stamina < 20 || s.exhausted);
     boost.classList.toggle("active", s.boosting);
     boost.classList.toggle("locked", s.exhausted);
@@ -213,7 +241,7 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
     );
     voice.classList.toggle("hit", hit);
     voice.style.setProperty("--visible", visible ? 1 : 0);
-    if (visible) voice.style.setProperty("--ring", 1 + (delta / s.cue.lead) * 0.65);
+    if (visible) voice.style.setProperty("--ring", 1 + (delta / s.cue.lead) * 0.45);
     set(hud[".voice span"], hit ? "今だ！" : "輪が重なったら");
     const big = countdown > 0 || s.t < 0.57;
     banner.classList.toggle("big", big);
@@ -228,7 +256,7 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
           : s.t < 0.57
             ? "GO!"
             : s.duel
-              ? "競り合い"
+              ? s.rivals.find((r) => r.id === s.duel.id).name + "と競り合い"
               : s.t < showUntil
                 ? message
                 : s.final
@@ -236,7 +264,7 @@ export function mountRace(host, { onFinish = () => {} } = {}) {
                   : "",
     );
     judge.hidden = s.t >= gradeUntil || s.done;
-    track.draw(s, dt, Math.max(0, (pulseUntil - s.t) / 0.38), motion.matches, finishTime);
+    track.draw(s, dt, Math.max(0, (pulseUntil - s.t) / 0.38), motion.matches, finishTime, countdown >= 0.72);
   }
   function tick(now) {
     // カウント終了やゴールで change が先に次のフレームを予約したら二重に回さない。

@@ -1,4 +1,4 @@
-import { createCamel } from "./camel.js";
+import { createCamel, PIXELS_PER_METER } from "./camel.js";
 import { createCar } from "./car.js";
 import { LENGTH, PERFECT, GOOD } from "./model.js";
 
@@ -6,6 +6,12 @@ const W = 390;
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
+
+// 鼻先の差は接戦時に大きく、6mを超えたら圧縮して4頭を長く画角に収める。
+function offset(meters) {
+  const near = clamp(meters, -6, 6);
+  return near * 11 + (meters - near) * 6.5;
+}
 
 function tile(width, height, paint) {
   const sheet = document.createElement("canvas");
@@ -78,12 +84,13 @@ function band(c, sheet, y, height, offset, width = sheet.width / 2) {
 function dust(c, x, y, meters, power) {
   c.save();
   c.translate(x, y);
+  const opacity = c.globalAlpha;
   for (let i = 0; i < 32; i++) {
     const age = mod(i * 0.619 + meters * 0.154, 1);
     const dx = -age * 148 + (i % 6) * 15 - 35,
       dy = -age * (8 + (i % 8) * 6);
     c.fillStyle = i % 3 ? "#ffdfa0" : "#fff0ab";
-    c.globalAlpha = power * (1 - age) * (i % 3 ? 0.42 : 0.75);
+    c.globalAlpha = opacity * power * (1 - age) * (i % 3 ? 0.42 : 0.75);
     if (i % 3) {
       c.beginPath();
       c.ellipse(dx, dy, age * 30 + 2, age * 16 + 1, 0, 0, tau);
@@ -93,27 +100,32 @@ function dust(c, x, y, meters, power) {
   c.restore();
 }
 
-function marker(c, x, y, color, name) {
-  x = clamp(x, 38, 352);
+function marker(c, x, y, color, name, passenger = false) {
+  if (!passenger) x = clamp(x, 38, 352);
   c.save();
   c.translate(x, y);
-  c.fillStyle = "#24172ef2";
-  c.fill(new Path2D("M-35 -10H36L31 10H4L0 15L-4 10H-39Z"));
+  const plate = new Path2D("M-36 0L-28 -10H29L36 0L29 10H-28Z");
+  c.fillStyle = "#0c142df5";
+  c.fill(plate);
+  c.strokeStyle = "#ffcf76";
+  c.lineWidth = 1.2;
+  c.stroke(plate);
   c.fillStyle = color;
-  c.fill(new Path2D("M-35 -10H-29L-33 10H-39Z"));
+  c.fill(new Path2D("M-34 0L-28 -7L-24 0L-28 7Z"));
   c.fillStyle = "white";
   c.font = '700 12px "Suien Gothic", sans-serif';
   c.textAlign = "center";
   c.textBaseline = "middle";
-  c.fillText(name, 0, -0.5);
+  c.fillText(name, 2, -0.5);
   c.restore();
 }
 
-function timing(c, x, y, delta, lead) {
+function timing(c, x, y, delta, lead, scale) {
   const hit = Math.abs(delta) <= PERFECT;
   const radius = 23 + (delta / lead) * 32;
   c.save();
   c.translate(x, y);
+  c.scale(scale, scale);
   c.fillStyle = hit ? "#fff59980" : "#160e3440";
   c.beginPath();
   c.arc(0, 0, 23, 0, tau);
@@ -142,15 +154,17 @@ export function createTrack(canvas) {
   const c = canvas.getContext("2d", { alpha: false });
   const sky = new Image();
   sky.src = new URL("./sunset.webp", import.meta.url);
-  const camel = createCamel(false),
-    rival = createCamel(true),
-    car = createCar();
+  const runners = [0, 1, 2, 3].map(createCamel);
+  const car = createCar();
+  const colors = ["#ff5448", "#37e6cd", "#669eff", "#d488ff"];
   const trees = tile(900, 110, palms),
     fence = tile(450, 72, rail),
     dirt = tile(480, 300, sand);
   let h,
     zoom = 0,
     lag = 0,
+    lastDistance = 0,
+    sandOffset = 0,
     asphalt,
     track;
   function resize() {
@@ -167,33 +181,41 @@ export function createTrack(canvas) {
     ["#964333", "#633140", "#412035", "#201c32"].forEach((v, i) => asphalt.addColorStop(i / 3, v));
   }
   resize();
-  function draw(s, dt, voice, reduced, finishTime) {
+  function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
     const d = s.distance;
     if (!s.t) {
       zoom = 0;
       lag = 0;
+      lastDistance = 0;
+      sandOffset = 0;
     }
     zoom = clamp(zoom + dt * (s.duel ? 1 / 0.65 : -1 / 0.55), 0, 1);
     const focus = zoom * zoom * (3 - 2 * zoom);
+    const mix = (from, to) => from + (to - from) * focus;
+    const pair = s.duel?.id ?? s.lastDuelId;
     if (!s.done && s.t) lag += (clamp((s.speed - 18) * 2, -8, 14) - lag) * (1 - Math.exp(-dt * 5));
-    const scale = (1 + 0.29 * focus) * Math.min(1, h / 820);
-    const gap = d - s.rivalDistance;
-    const offset = clamp(gap, -8, 8) * 11 + (gap - clamp(gap, -8, 8)) * 17;
-    const me = 194 + clamp(offset * 0.51, -66, 52) + lag;
-    // 同距離なら奥の小さなラクダの鼻先も手前と揃える。
-    const other = me - offset + 116 * (0.81 - 0.67) * scale;
-    const far = h * (0.439 - 0.023 * focus),
-      near = h * (0.603 + 0.023 * focus);
-    const horizon = h * (0.31 - 0.058 * focus);
-    const road = h * (0.647 + 0.013 * focus);
-    const carX = 166 + Math.sin(s.t * 1.3) * 16 - lag * 1.4,
-      carY = h * 0.757;
-    const scroll = d * 36;
+    const scale = Math.min(1, h / 822);
+    const k = mix(0.572, 1.012) * scale;
+    const pack = s.rivals.reduce((sum, r) => sum + clamp(d - r.distance, -8, 8), 0) / 3;
+    const opponent = s.rivals.find((r) => r.id === pair);
+    const gap = mix(pack, opponent ? d - opponent.distance : pack);
+    const me = 181 + clamp(gap * 6, -51, 46) + lag;
+    const near = h * mix(0.61, 0.626);
+    const horizon = h * mix(0.255, 0.26);
+    const road = h * mix(0.646, 0.659);
+    const carX = 165 + Math.sin(s.t * 1.3) * 16 - lag * 1.4,
+      carY = h * 0.752;
+    const carW = Math.min(221, h * mix(0.245, 0.21));
+    // 砂はズーム中も手前の足裏と同じ距離だけ流す。車道は車の縮尺のまま。
+    sandOffset += (d - lastDistance) * PIXELS_PER_METER * k;
+    lastDistance = d;
+    const scroll = sandOffset - me + 181;
+    const roadScroll = d * 47;
     // 景色は奥から順に異なる速度で動く。画面は縦の実寸から毎回構成する。
     c.fillStyle = "#e9824d";
     c.fillRect(0, 0, W, h);
-    const skyH = h * 0.33;
+    const skyH = Math.max(234, h * 0.28);
     if (sky.naturalWidth)
       c.drawImage(sky, 195 - skyH - (d / LENGTH - 0.5) * 64, horizon - skyH, skyH * 2, skyH + 2);
     band(c, trees, horizon - 97, 100, d * 3);
@@ -207,9 +229,13 @@ export function createTrack(canvas) {
     c.save();
     c.globalAlpha = 0.4;
     c.fillStyle = "#fff5bf";
-    for (let x = -mod(scroll, 113); x < W; x += 113) c.fillRect(x, far + 16, 65, 2);
+    for (let lane = 0; lane < 3; lane++) {
+      const lineY = h * mix(0.365 + lane * 0.082, 0.428);
+      c.globalAlpha = lane === 1 ? 0.42 : 0.42 * (1 - focus);
+      for (let x = -mod(scroll, 113); x < W; x += 113) c.fillRect(x, lineY, 65, 1.6);
+    }
     c.restore();
-    const finish = me + 116 * 0.81 * scale + (LENGTH - d) * 11;
+    const finish = me + 116 * k + offset(LENGTH - d);
     if (finish < W + 24) {
       c.fillStyle = "#fffcde";
       c.fillRect(finish - 5, horizon, 10, road - horizon);
@@ -225,24 +251,60 @@ export function createTrack(canvas) {
       c.fillText("FINISH", finish - 45, horizon - 52);
     }
 
-    function run(draw, x, y, k, meters, speed, boost, player) {
+    function run(draw, x, y, k, meters, speed, boost, index, name) {
       c.fillStyle = "#8e362c7a";
       c.beginPath();
       c.ellipse(x - 24, y, 112 * k, 7 * k, 0, 0, tau);
       c.fill();
-      if (!reduced) dust(c, x - 66 * k, y, meters, Math.min(1, speed / 18) * (boost ? 1.2 : 0.8));
-      draw(c, x, y, k, meters, speed, s.t, boost, player ? voice : 0);
-      if (!s.done && x > -36 && x < W + 36)
-        marker(
-          c,
-          x - Math.max(87, 106 * k),
-          y - 127 * k,
-          player ? "#ff5448" : "#29e7d0",
-          player ? "ハビーバ" : "カマル",
-        );
+      if (!reduced && speed) {
+        c.save();
+        c.translate(x - 66 * k, y);
+        c.scale(k, k);
+        dust(c, 0, 0, meters, Math.min(1, speed / 18) * (boost ? 1.2 : 0.8));
+        c.restore();
+      }
+      draw(c, x, y, k, meters, speed, s.t, boost, index === 0 ? voice : 0);
+      if (!s.done) {
+        // 画面の左端では名札が胴体を隠す前に鼻先の右へ回す。
+        const behind = x - (40 + 69 * k);
+        const ahead = x + 40 + 118 * k;
+        marker(c, behind >= 25 ? behind : ahead, y - 117 * k, colors[index], name);
+      }
     }
-    run(rival, other, far, 0.67 * scale, s.rivalDistance, s.rivalSpeed, s.final || !!s.duel, false);
-    run(camel, me, near, 0.81 * scale, d, s.speed, s.boosting, true);
+    // 4頭の順位は鼻先で示す。レーンは固定し、競り合い中だけ相手を
+    // 奥の中央へ移す。ほかの2頭はフェードしてから寄り、引いてから戻す。
+    const nose = me + 116 * k;
+    const crowdAlpha = Math.max(0, 1 - focus * 3);
+    function rivalLane(r, i) {
+      const paired = r.id === pair;
+      if (!paired && !crowdAlpha) return;
+      const size = (0.393 + i * 0.021) * scale;
+      const z = paired ? mix(size, 0.831 * scale) : size;
+      const y = h * (paired ? mix(0.341 + i * 0.081, 0.413) : 0.341 + i * 0.081);
+      const dx = r.distance - d;
+      // 大差がついた場合のみカメラの外に出る。
+      const lead = offset(dx);
+      const x = nose + lead - 116 * z;
+      if (x < -120 || x > W + 120) return;
+      c.save();
+      if (!paired) c.globalAlpha = crowdAlpha;
+      run(
+        runners[i + 1],
+        x,
+        y,
+        z,
+        r.distance,
+        r.speed,
+        (!!s.duel && paired) || (s.final && r.speed > 21),
+        i + 1,
+        r.name,
+      );
+      c.restore();
+    }
+    if (!intro) {
+      s.rivals.forEach(rivalLane);
+      run(runners[0], me, near, k, d, s.speed, s.boosting, 0, "ハビーバ");
+    }
     c.save();
     c.translate(0, road);
     c.fillStyle = asphalt;
@@ -250,20 +312,32 @@ export function createTrack(canvas) {
     c.fillStyle = "#ffd384";
     c.fillRect(0, 1, W, 3);
     c.fillStyle = "#e1965c";
-    for (let x = -mod(scroll * 1.31, 128); x < W; x += 128) c.fillRect(x, h * 0.092, 77, 4);
+    for (let x = -mod(roadScroll, 128); x < W; x += 128) c.fillRect(x, h * 0.092, 77, 4);
     c.globalAlpha = 0.28;
-    band(c, dirt, 0, 140, scroll * 1.31, 850);
+    band(c, dirt, 0, 140, roadScroll, 850);
     c.restore();
-    car(c, carX, carY, Math.min(228, h * (0.258 - 0.041 * focus)), d, s.boosting, voice > 0);
+    car(c, carX, carY, carW, d, s.boosting, voice > 0);
+    // はじめは運転席ではなく後席。車が前後しても名前と矢印は窓を指す。
+    c.save();
+    c.translate(carX - 0.18 * carW, carY - 0.382 * carW);
+    c.beginPath();
+    c.moveTo(-7, -4);
+    c.lineTo(0, 3);
+    c.lineTo(7, -4);
+    c.fillStyle = "#ffdf65";
+    c.fill();
+    marker(c, 0, -14, "#ffda4c", "はじめ", true);
+    c.restore();
     const cue = s.cue;
-    if (cue && s.t >= cue.at - cue.lead) timing(c, me - 16 * scale, near - 134 * scale, cue.at - s.t, cue.lead);
+    if (cue && s.t >= cue.at - cue.lead)
+      timing(c, me - 20 * k, near - 165 * k, cue.at - s.t, cue.lead, mix(0.78, 1));
     if (voice > 0) {
       c.save();
       c.globalAlpha = voice;
       c.strokeStyle = "#fffdd8";
       c.lineWidth = 4;
       c.beginPath();
-      c.arc(me - 16 * scale, near - 134 * scale, 22 + 38 * (1 - voice), 0, tau);
+      c.arc(me - 20 * k, near - 165 * k, 22 + 38 * (1 - voice), 0, tau);
       c.stroke();
       c.restore();
     }

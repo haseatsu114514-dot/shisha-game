@@ -6,15 +6,37 @@ export const PERFECT = 0.13;
 export const GOOD = 0.35;
 const EPSILON = 1e-9; // 固定刻みを加算したときの判定端の丸め誤差。
 
+// 先行、追い込み、一定のペース。描画のレーン順は最後まで変えない。
+const profiles = [
+  { id: "kamal", name: "カマル", start: 19.5, early: 1.2, kick: -0.21, phase: 0 },
+  { id: "reef", name: "リーフ", start: 17.9, early: -1.3, kick: 0.23, phase: 2 },
+  { id: "sabur", name: "サブール", start: 18.7, early: 0, kick: 0, phase: 4 },
+];
+
 export function createRace(level = 1, seed = 1) {
+  // 調子の抽選で声掛けの乱数列を変えない。
+  const draw = { seed: Math.imul(seed, 0x9e3779b1) };
+  const rivals = profiles.map((profile, i) => ({
+    ...profile,
+    form: (random(draw) - 0.5) * 0.58,
+    speed: 0,
+    distance: 0,
+    finishedAt: null,
+    rank: i + 2,
+    margin: null,
+    duels: 0,
+    losses: 0,
+  }));
   return {
     level,
     seed: seed >>> 0,
     t: 0,
     distance: 0,
-    rivalDistance: 0,
+    rivals,
+    order: ["player", ...rivals.map((r) => r.id)],
+    rank: 1,
+    finishedAt: null,
     speed: 0,
-    rivalSpeed: 0,
     stamina: 100,
     held: false,
     boosting: false,
@@ -27,6 +49,7 @@ export function createRace(level = 1, seed = 1) {
     combo: 0,
     bestCombo: 0,
     duel: null,
+    lastDuelId: null,
     nextDuel: 2.75,
     duelWins: 0,
     duelLosses: 0,
@@ -93,34 +116,98 @@ function stamina(s, dt) {
   }
 }
 
-function rivalPace(s) {
-  // カマルは並走中に粘る。競り負けるたびに消耗し、最後の直線で足が鈍る。
-  const gap = s.distance - s.rivalDistance;
-  const wave = Math.sin(s.t * 1.2) * 0.5;
-  if (s.final) return 21.8 + s.level * 1.3 + wave - s.duelWins * 0.55;
-  if (s.t < 2.75) return 18.8;
-  if (s.duel) return 19.7 + s.level * 0.85 + 0.15 * gap;
-  return 19.2 + s.level * 0.57 + wave + Math.max(-1.6, Math.min(2.6, gap * 0.54));
+function rivalPace(s, r) {
+  const gap = s.distance - r.distance;
+  const wave = Math.sin(s.t * 1.2 + r.phase) * 0.5;
+  // 競り負けた相手は消耗する。最後の直線では位置に関係なく残した力で走る。
+  if (r.distance >= LENGTH - FINAL) return 21.15 + s.level * 1.3 + r.kick + r.form + wave - r.losses * 0.3;
+  if (s.t < 2.75) return r.start;
+  if (s.duel?.id === r.id) return 19.7 + s.level * 0.85 + 0.15 * gap + r.form;
+  const pace = 19.2 + s.level * 0.57 + r.early * (1 - r.distance / LENGTH) + r.form;
+  return pace + wave + Math.max(-1.6, Math.min(2.6, gap * 0.54));
+}
+
+function advanceRival(s, r, dt) {
+  r.speed += ((rivalPace(s, r) - r.speed) * dt) / 0.42;
+  return (LENGTH - r.distance) / r.speed;
+}
+
+// 画面は自分がゴールした瞬間で止め、後続だけコピーで走り切らせる。
+function finishRivals(s, dt) {
+  for (const r of s.rivals) {
+    if (r.finishedAt !== null) continue;
+    const clock = { ...s };
+    const runner = { ...r };
+    let remaining;
+    while ((remaining = advanceRival(clock, runner, dt)) > dt) {
+      runner.distance += runner.speed * dt;
+      clock.t += dt;
+    }
+    r.finishedAt = clock.t + remaining;
+  }
 }
 
 function duel(s) {
-  const gap = s.distance - s.rivalDistance;
   if (!s.duel) {
-    if (s.t >= s.nextDuel && Math.abs(gap) <= 3 && s.distance < LENGTH - 100) {
-      s.duel = { start: s.t, end: s.t + 3 };
+    if (s.t < s.nextDuel || s.distance >= LENGTH - 100) return;
+    // 横並びならまだ競っていない相手を優先。決着まで同じ2頭を追う。
+    let target = null;
+    let best = Infinity;
+    for (const r of s.rivals) {
+      const gap = Math.abs(s.distance - r.distance);
+      if (gap > 3) continue;
+      const cost = gap + r.duels * 0.75 + (r.id === s.lastDuelId ? 1.5 : 0);
+      if (cost < best) {
+        best = cost;
+        target = r;
+      }
+    }
+    if (target) {
+      target.duels++;
+      s.duel = { id: target.id, start: s.t, end: s.t + 3 };
       s.events.push("duel");
     }
-  } else if (s.t >= s.duel.end || Math.abs(gap) >= 5) {
-    if (gap > 0) {
-      s.duelWins++;
-      s.events.push("win");
-    } else {
-      s.duelLosses++;
-      s.events.push("lose");
-    }
-    s.duel = null;
-    s.nextDuel = s.t + 5.5;
+    return;
   }
+  const r = s.rivals.find((r) => r.id === s.duel.id);
+  const gap = s.distance - r.distance;
+  // 寄り切った瞬間にカメラが引かないよう、差が開いても最低1.2秒は追う。
+  if (s.t < s.duel.start + 1.2 || (s.t < s.duel.end && Math.abs(gap) < 5)) return;
+  if (gap > 0) {
+    s.duelWins++;
+    r.losses++;
+    s.events.push("win");
+  } else {
+    s.duelLosses++;
+    s.events.push("lose");
+  }
+  s.lastDuelId = r.id;
+  s.duel = null;
+  s.nextDuel = s.t + 5.5;
+}
+
+// ゴール後の追い越しで順位が変わらないよう、通過した時刻を優先する。
+function ahead(a, b) {
+  if (a.finishedAt !== null || b.finishedAt !== null)
+    return (a.finishedAt ?? Infinity) < (b.finishedAt ?? Infinity);
+  return a.distance > b.distance;
+}
+
+function standings(s) {
+  s.rank = 1;
+  for (let i = 0; i < s.rivals.length; i++) {
+    const r = s.rivals[i];
+    r.rank = 1;
+    if (ahead(r, s)) s.rank++;
+    else r.rank++;
+    for (let j = 0; j < i; j++) {
+      const other = s.rivals[j];
+      if (ahead(r, other)) other.rank++;
+      else r.rank++;
+    }
+  }
+  s.order[s.rank - 1] = "player";
+  for (const r of s.rivals) s.order[r.rank - 1] = r.id;
 }
 
 export function step(s, dt) {
@@ -129,23 +216,32 @@ export function step(s, dt) {
   const boost = s.boosting ? (s.final ? 4.9 : 3.6) : 0;
   // 残り20からは足が重くなる。使い切ると30まで回復するのを待つ。
   const fatigue = Math.max(0, 20 - s.stamina) * 0.11;
-  const target = 18 + boost + s.surge - fatigue;
+  // 競り勝った回数だけ最後の直線で伸びる。
+  const target = 18 + boost + s.surge - fatigue + (s.final ? s.duelWins * 0.3 : 0);
   s.speed += ((target - s.speed) * dt) / 0.36;
-  s.rivalSpeed += ((rivalPace(s) - s.rivalSpeed) * dt) / 0.42;
   s.surge *= Math.exp(-dt / 0.72);
 
-  // 先着した瞬間の距離差を記録。先に抜けたカマルもゴール後は走り続ける。
   const playerTime = (LENGTH - s.distance) / s.speed;
   const finished = playerTime <= dt;
-  const rivalTime = (LENGTH - s.rivalDistance) / s.rivalSpeed;
-  const first = Math.min(playerTime, rivalTime);
-  if (s.margin === null && first <= dt) {
-    s.margin = s.distance - s.rivalDistance + first * (s.speed - s.rivalSpeed);
+  const elapsed = Math.min(dt, playerTime);
+  for (const r of s.rivals) {
+    const rivalTime = advanceRival(s, r, dt);
+    if (r.finishedAt === null) {
+      if (rivalTime <= elapsed) r.finishedAt = s.t + rivalTime;
+      if (finished || r.finishedAt !== null) {
+        // 各相手との着差はどちらかが先にゴールした瞬間の距離差。自分が先なら正。
+        r.margin = s.distance - r.distance + Math.min(elapsed, rivalTime) * (s.speed - r.speed);
+      }
+    }
+    r.distance += r.speed * elapsed;
   }
-  dt = Math.min(dt, playerTime);
-  s.distance += s.speed * dt;
-  s.rivalDistance += s.rivalSpeed * dt;
-  s.t += dt;
+  s.distance += s.speed * elapsed;
+  s.t += elapsed;
+  if (finished) {
+    s.finishedAt = s.t;
+    finishRivals(s, dt);
+  }
+  standings(s);
   if (!s.final && s.distance >= LENGTH - FINAL) {
     s.final = true;
     s.events.push("final");
@@ -153,7 +249,7 @@ export function step(s, dt) {
   if (s.cue) {
     // ゴール直前、輪が重なる前に走り抜けてしまう合図は出さない。
     const appear = s.cue.at - s.cue.lead;
-    if (s.t - dt < appear && s.t >= appear && LENGTH - s.distance < 26 * (s.cue.lead + PERFECT)) {
+    if (s.t - elapsed < appear && s.t >= appear && LENGTH - s.distance < 26 * (s.cue.lead + PERFECT)) {
       s.cue = null;
     } else if (s.t > s.cue.at + GOOD + EPSILON) {
       judge(s, "miss");
@@ -162,7 +258,8 @@ export function step(s, dt) {
   duel(s);
   if (finished) {
     s.done = true;
-    s.won = s.margin > 0;
+    s.won = s.rank === 1;
+    s.margin = s.rivals.find((r) => r.rank === (s.won ? 2 : 1)).margin;
     s.held = s.boosting = false;
     s.cue = null;
     s.events.push("finish");
