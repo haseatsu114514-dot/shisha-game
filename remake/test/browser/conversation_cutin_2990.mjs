@@ -5,13 +5,13 @@
 // #3417: 同じ型の別場面（第2〜5章へ広げた置き場など）も、実際の台本の再生で出て次の行で片付くことを1件ずつ確かめる。
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
 
 const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : null;
 
 /** 置き場の行の少し前から本物の台本を再生し、カットインの層の出入りを時刻つきで記録する。id は案の番号か CUES の添字 */
-async function start(page, id, { textSpeed = 4 } = {}) {
-  await page.evaluate(async ({ id, textSpeed }) => {
+async function start(page, id, { textSpeed = 4, lead = 6 } = {}) {
+  await page.evaluate(async ({ id, textSpeed, lead }) => {
     const core = await import("./js/core/state.js"), ui = await import("./js/core/ui.js"), data = await import("./js/core/data.js");
     const vn = await import("./js/vn/engine.js"), intro = await import("./js/vn/intro.js"), cut = await import("./js/vn/conversation-cutin.js");
     core.newGame();
@@ -31,7 +31,7 @@ async function start(page, id, { textSpeed = 4 } = {}) {
     // 初登場カットインに入らないよう、出てくる人物は面識あり・紹介済みにしておく
     for (const l of dlg.lines) for (const who of [l.speaker, l.portrait]) if (typeof who === "string" && who && who !== "hajime") { core.markMet(who); intro.markIntroSeen(who); }
     // fromLine より前の set_flag は再生されないので、置いた行の手前の状態だけ先に揃える
-    const from = Math.max(0, at - 6);
+    const from = Math.max(0, at - lead);
     for (const l of dlg.lines.slice(0, from)) {
       if (l.type === "set_flag" && l.flag) {
         core.state.flags[l.flag] = true;
@@ -41,7 +41,7 @@ async function start(page, id, { textSpeed = 4 } = {}) {
     }
     window.cutinQA = { core, vn, cue, events: [], controller: new AbortController(), openedAt: performance.now() };
     const layer = () => document.querySelector(".vn-cutin-layer");
-    vn.play(cue.dialogue, { fromLine: Math.max(0, at - 6), toLine: at + 2, signal: cutinQA.controller.signal });
+    vn.play(cue.dialogue, { fromLine: from, toLine: at + 2, signal: cutinQA.controller.signal });
     await new Promise((r) => requestAnimationFrame(r));
     new MutationObserver((records) => {
       for (const rec of records) {
@@ -59,7 +59,7 @@ async function start(page, id, { textSpeed = 4 } = {}) {
         if (rec.type === "attributes" && rec.target.classList?.contains("vn-cutin") && rec.target.classList.contains("leave")) cutinQA.events.push({ t: performance.now(), type: "leave", cue: rec.target.dataset.cue });
       }
     }).observe(layer(), { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-  }, { id, textSpeed });
+  }, { id, textSpeed, lead });
 }
 /** 行を送りながら、置き場の行の文を出し終えるまで進める */
 async function waitAdvanceReady(page) {
@@ -106,6 +106,34 @@ const decodes = (page, src) => page.evaluate((src) => new Promise((r) => { const
 const firstAdd = (page) => page.evaluate(() => cutinQA.events.find((e) => e.type === "add"));
 
 await suite("conversation-cutin-2990", async (check) => {
+  for (const [width, height, reducedMotion] of [[390, 844, "no-preference"], [320, 568, "reduce"]]) {
+    await check(`縦画面の驚きは名前の上で一度だけ（${width}）`, async (page) => {
+      await page.evaluate(() => {
+        window.jumps = 0;
+        document.addEventListener("animationstart", e => {
+          if (e.animationName === "vn-cutin-start" && e.target.closest(".vt-cutin")) window.jumps++;
+        });
+      });
+      await start(page, "2c", { lead: 0 });
+      const band = page.locator(".vt-cutin-band");
+      await band.waitFor();
+      const result = await band.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        const name = document.querySelector(".vt-name").getBoundingClientRect();
+        const mark = node.querySelector(".vn-cutin-startle");
+        return { gap: name.top - box.bottom, left: box.left, width: box.width,
+          motion: getComputedStyle(mark).animationName, taps: getComputedStyle(node).pointerEvents };
+      });
+      assert(result.gap > 0 && Math.abs(result.left) < 1 && Math.abs(result.width - width * .6) < 1, JSON.stringify(result));
+      assert.equal(result.taps, "none");
+      assert.equal(result.motion, reducedMotion === "reduce" ? "none" : "vn-cutin-startle");
+      await band.waitFor({ state: "detached" });
+      assert.equal(await page.evaluate(() => window.jumps), reducedMotion === "reduce" ? 0 : 1, "退場で驚きを再生しない");
+      await page.evaluate(() => cutinQA.controller.abort());
+    }, { viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion,
+      pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`, pageReadySelector: '[data-test="vt-title-new"]' });
+  }
+
   for (const id of ["2a", "2c", "5", "5b", "4m", "3"]) {
     await check(`${id}：置いた行で出て、片付く`, async (page) => {
       await start(page, id);

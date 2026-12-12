@@ -22,7 +22,7 @@ export const ART = {
 // band は寄りの帯（名前の行のすぐ上）、eyes は全幅の目元の帯。
 // 帽子も帯の中に収める（2026-11-20 オーナー「収めるで」。それまでは帽子だけ帯の上の線より手前に出していた）
 // 大きさは試作の0.85倍（2026-11-20 オーナー「今ウインドウが大きいのでカットインの少し小さく」。元は寄りの帯 500×250・目元の帯の高さ 190）
-const BAND = { x: 0, w: 425, h: 212, poly: "0,22 425,0 384,197 0,212", accent: "435,2 394,199", face: [223, 149], head: 146 };
+const BAND = { x: 0, w: 425, h: 212, poly: "0,22 425,0 384,197 0,212", accent: "259,2 434,-7 390,204 280,208", face: [223, 149], head: 146 };
 // 出す位置は1つにそろえる（2026-11-20 オーナー「カットインは出す位置を統一したい」「下よりなやつが好き」）:
 // 寄りの帯は、相手の行もはじめの行も、新版の名前の行のすぐ上（下端 y476）。
 // 目元の帯は、オーナー「もう少し下げて中央へ」で y142→y220 へ下げ、顔を画面の左右の真ん中に置いた。
@@ -122,11 +122,22 @@ export function createConversationCutin(layer, { document = globalThis.document,
     node = null;
   };
   const div = (cls) => { const n = document.createElement("div"); n.className = cls; return n; };
-  const line = (svg, cls, points) => {
-    const p = document.createElementNS(SVG, "polyline");
+  const stroke = (svg, cls, points, tag = "polyline") => {
+    const p = document.createElementNS(SVG, tag);
     p.setAttribute("class", cls);
-    p.setAttribute("points", points);
+    p.setAttribute(tag === "path" ? "d" : "points", points);
     svg.append(p);
+  };
+  // 寄りの帯の空きに煙の曲線、斜辺にタイトルと同じ菱形。顔の左右にだけ反応の印を置く。
+  const bandDetails = (svg, cue) => {
+    stroke(svg, "vn-cutin-smoke", "M0 137 C55 88 73 188 135 133 C83 198 42 117 0 170 Z M0 164 Q52 132 92 161 Q47 142 0 185 Z M303 94 C344 46 364 110 414 30 C374 128 344 61 303 94 Z", "path");
+    stroke(svg, "vn-cutin-pin", "M416 77 L424 99 407 119 399 97 Z", "path");
+    stroke(svg, "vn-cutin-gem", "M415 87 L419 98 408 110 404 98 Z", "path");
+    if (cue.art === "flustered") {
+      stroke(svg, "vn-cutin-startle", "M124 82 L89 49 106 41 Z M113 96 L57 78 65 60 Z M110 111 L70 120 68 105 Z", "path");
+    } else if (cue.art === "grateful") {
+      stroke(svg, "vn-cutin-sparks", "M86 57 Q89 79 102 81 Q89 83 86 105 Q83 83 70 81 Q83 79 86 57 Z M112 48 l4 9 8 3 -8 3 -4 9 -4 -9 -8 -3 8 -3 Z M343 108 l5 14 10 4 -10 4 -5 14 -5 -14 -10 -4 10 -4 Z", "path");
+    }
   };
   const artImage = (cue, src) => {
     const a = conversationCutinArt(cue), image = document.createElement("img");
@@ -151,12 +162,7 @@ export function createConversationCutin(layer, { document = globalThis.document,
     if (bg) backdrop.style.backgroundImage = bg;
     clip.append(backdrop, div("vn-cutin-tint"));
     if (f.wide) for (const i of [0, 1, 2, 3]) { const s = div(`vn-cutin-streak s${i}`); clip.append(s); }
-    else {
-      const halo = div("vn-cutin-halo");
-      halo.style.setProperty("--hx", `${f.face[0]}px`);
-      halo.style.setProperty("--hy", `${f.face[1] + (kind.drop || 0)}px`);
-      clip.append(halo);
-    }
+    else clip.append(div("vn-cutin-halo"));
     const image = artImage(cue, src);
     image.onerror = () => { if (node === n) clear(); };
     clip.append(image, div("vn-cutin-shade"), div("vn-cutin-sheen"));
@@ -166,10 +172,11 @@ export function createConversationCutin(layer, { document = globalThis.document,
     svg.setAttribute("viewBox", `0 0 ${f.w} ${f.h}`);
     svg.setAttribute("aria-hidden", "true");
     const edge = f.edge || f.poly;
-    line(svg, "vn-cutin-glow", edge);
-    line(svg, "vn-cutin-edge", edge);
-    if (f.accent) line(svg, "vn-cutin-accent", f.accent);
-    if (f.inner) line(svg, "vn-cutin-inner", f.inner);
+    stroke(svg, "vn-cutin-glow", edge);
+    stroke(svg, "vn-cutin-edge", edge);
+    if (f.accent) stroke(svg, "vn-cutin-accent", f.accent);
+    if (f.inner) stroke(svg, "vn-cutin-inner", f.inner);
+    if (!f.wide) bandDetails(svg, cue);
     n.append(svg);
     if (kind.dim) {
       const dim = div("vn-cutin-dim");
