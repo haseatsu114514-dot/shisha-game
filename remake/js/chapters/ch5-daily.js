@@ -30,13 +30,14 @@ import { TOKYO, TOKYO_SPOTS, TO_TOKYO_SPOT, performTokyoSpot, inTokyo, tokyoNigh
   chapterFiveTokyoPin, tokyoSpotsNow, preloadTokyoScenes } from "./ch5-tokyo.js";
 import { DUBAI, DUBAI_SPOTS, TO_DUBAI_SPOT, performDubaiSpot, inDubai, dubaiNight, dubaiWakeBackground, chapterFiveDubaiPin,
   chapterFiveDubaiLeisureSpots, chapterFiveDubaiLeisureById, preloadNoorScenes, dubaiBondHasNew, chapterFiveDubaiRoamerSpots } from "./ch5-dubai.js";
-import { chapterFiveShops, chapterFiveCityShops, chapterFiveShopById, performChapterFiveShop, chapterFiveShowroom,
+import { chapterFiveShops, chapterFiveCityShops, chapterFiveShopById, chapterFiveShopHasNew, performChapterFiveShop, chapterFiveShowroom,
   chapterFiveTonariTalks, performChapterFiveTonariTalk } from "./ch5-shops.js";
 import { chapterFiveCateringSpot, performCateringSpot, deliverCateringMorning, settleCateringWork, cateringBusyContacts, finishCateringSeason } from "./ch5-catering.js";
 import { introduceCateringBusiness } from "./ch5-catering-origin.js";
 import { CATERING_SPOT_ID, isTsumugiCateringAway } from "./ch5-catering-model.js";
 import { noteShopStamp, shopStampsShortcut } from "./ch5-shop-stamps.js";
 import { chainStageAt } from "./visit-chains.js";
+import { inviteShortcut, inviteAtShop } from "./ch5-invite.js";
 import { noorRestCall } from "./ch5-noor-calls.js";
 import {
   chapterFiveProgress, chapterFiveFreeRemaining, chapterFiveRead, chapterFiveTimeoutPending,
@@ -82,7 +83,7 @@ const HIDDEN_SPOTS = Object.freeze(["naru", "minto", "shishark", "c_station", "t
  */
 export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
   // 指定の時間帯に読める章の会話だけ、既存の「！」で案内する。普通のtonariの新着表示はそのまま。
-  const tonariNew = tonariDue || chapterFiveTonariTalks().some(talk => chainStageAt(state, talk.id));
+  const tonariNew = tonariDue || chapterFiveTonariTalks().some(talk => talk.hasNew?.(state) || chainStageAt(state, talk.id));
   const showroom = chapterFiveShowroom(state);
   const local = [...allSpots("home").filter(spot => !HIDDEN_SPOTS.includes(spot.id)), ...chapterFiveShops()]
     .map(spot => withChainNotice(spot, spot.id === "tonari" && tonariNew
@@ -91,7 +92,7 @@ export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
     chapterFiveCateringSpot()].filter(Boolean);
 }
 
-const withChainNotice = (spot, also = false) => also || chainStageAt(state, spot.id) ? { ...spot, hasNew: () => true } : spot;
+const withChainNotice = (spot, also = false) => also || chapterFiveShopHasNew(spot) || chainStageAt(state, spot.id) ? { ...spot, hasNew: () => true } : spot;
 
 /** 次に tonari で読む場面（並びの順・時間帯が合うときだけ）。無ければ null＝いつもの tonari。 */
 export function dueTonariScene(value = state) {
@@ -120,7 +121,7 @@ export function chapterFiveDailyDefinition(io) {
     // 店めぐり帳: 行き先の行動を終えたら判子（帳面の店だけ）。帳面は右上の LIME の一番上の行から開く
     afterSpot: spot => { noteShopStamp(spot); settleCateringWork({ throughDay: state.day, throughSlot: state.slot }); },
     withLovers: () => cateringBusyContacts(), // 朝の配信除外だけ。同行者や恋愛状態は変更しない
-    limeShortcuts: () => [shopStampsShortcut()],
+    limeShortcuts: () => [shopStampsShortcut(), inviteShortcut()],
     tournamentName: "博士との勝負",
     // 博士への連絡は、tonari の閉店後の練習と試作を終えてから（2026-11-20 オーナー。chapterFiveCallOpen）。その後は急がせない
     get undatedNote() {
@@ -134,7 +135,7 @@ export function chapterFiveDailyDefinition(io) {
     mapOptions: () => {
       settleCateringWork(); // 約束の行動で枠が進んだ場合も、次の地図の前に精算
       return ({
-      regionId: currentRegion(),
+      regionId: currentRegion(), inviteAtShop,
       regions: [
         { id: "home", label: `地元・${HOME_CITY_NAME}`, background: () => bgUrl(`bg_osu_map_${timeOfDay()}`), spots: () => chapterFiveHomeSpots({ tonariDue: !!dueTonariScene() }) },
         { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: chapterFiveCitySpots },
@@ -212,20 +213,18 @@ export function chapterFiveCitySpots() {
   return [...cityRegularSpots(), ...chapterFiveCityShops(), CH5_CITY_SHOP, trpgSpot(), ...allSpots("widehanga")].filter(Boolean).map(spot => withChainNotice(spot));
 }
 
-/** 今日の恋人のデートの約束（地元の店で会う）。無ければ null。 */
+/** 今日のデート・一服の約束。無ければ null。 */
 const todaysDate = () => {
   const invite = state.pendingInvite;
-  return invite && /^date_/.test(invite.event) && (invite.day ?? state.day) === state.day ? invite : null;
+  return invite && /^(date|friend)_/.test(invite.event) && (invite.day ?? state.day) === state.day ? invite : null;
 };
 
-/**
- * 東京・ドバイへ発つ前に、今日の恋人との約束を確かめる。行くなら約束を別の日に改める（地元のデートは遠くではできない）。
- * true＝そのまま出発してよい。
- */
+const travelGoal = spot => spot.id === TO_DUBAI_SPOT.id ? "ドバイ" : spot.id === TO_TOKYO_SPOT.id ? "東京" : "地元";
+// 東京・ドバイとの往復で、今日の一服やデートを別の日に改めるか、発つ前に確かめる。
 async function confirmTravelWithDate(spot, invite) {
   if (!invite) return true;
   const name = displayName(invite.sender, state, { context: "private" });
-  const city = spot.id === TO_DUBAI_SPOT.id ? "ドバイ" : "東京";
+  const city = travelGoal(spot);
   const go = await modal({ title: "今日の約束", body: `今日は${name}と会う約束がある。<br>${city}へ行くなら、約束は別の日に改めることになる。`,
     options: [
       { label: "やめておく", value: false, test: "ch5-date-stay", primary: true },
@@ -235,13 +234,13 @@ async function confirmTravelWithDate(spot, invite) {
 }
 
 async function performChapterFiveSpot(spot, io, options = {}) {
-  if ([TO_TOKYO_SPOT.id, TO_DUBAI_SPOT.id].includes(spot.id)) {
+  if ([TO_TOKYO_SPOT.id, TO_DUBAI_SPOT.id, "ch5_dubai_home", "ch5_tokyo_home"].includes(spot.id)) {
     const invite = todaysDate(), owner = state;
     if (!await confirmTravelWithDate(spot, invite) || state !== owner) return { used: false, exerted: false };
-    const dubai = spot.id === TO_DUBAI_SPOT.id;
+    const dubai = spot.id === TO_DUBAI_SPOT.id || spot.id === "ch5_dubai_home";
     const result = await (dubai ? performDubaiSpot : performTokyoSpot)(spot, options);
     if (result?.used && invite && state === owner && state.pendingInvite === invite) {
-      rescheduleInvitation(invite, `${dubai ? "ドバイ" : "東京"}へ出かけることになり、約束を別の日に改めることにした`);
+      rescheduleInvitation(invite, `${travelGoal(spot)}へ移動することになり、約束を別の日に改めることにした`);
     }
     return result;
   }
@@ -279,7 +278,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     if (!await io.readAndCommit(scene.id)) return { used: false, exerted: false };
     if (scene.id === PRACTICE) await runPrep(io);
     // 恋人のましろは、この訪問の後に未読の節目を一つだけ読む（#2024 A2。末尾の続きは ch5.js の readScene が足す）。
-    if (scene.id === MASHIRO_VISIT && (state.lovers || []).includes("mashiro")) await io.readLoverMilestone?.("mashiro");
+    if (scene.id === MASHIRO_VISIT && !state.flags._story_shuraba_unresolved && (state.lovers || []).includes("mashiro")) await io.readLoverMilestone?.("mashiro");
     return { used: true, exerted: false };
   }
   if (spot.id === "adam" && !chapterFiveRead(state, "ch5_free_eden_adam")

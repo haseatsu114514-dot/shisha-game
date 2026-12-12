@@ -9,6 +9,7 @@ import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { settleGrowth } from "../core/growth.js";
 import { SE } from "../core/audio.js";
+import { portraitMotion } from "../core/motion-frame.js";
 import { addFlavorStock, FLAVOR_BOX_GRAMS } from "./shop.js";
 import { isCoal, addCoalBoxes } from "../core/coal-stock.js";
 import { RIO_AWAY_DAY, KUJI_TICKET_MAX, SHOP_TICKET_YEN, kujiTicketsPerDraw } from "../core/rules.js";
@@ -148,18 +149,71 @@ function shortPrizes(list, rest) {
   return groups;
 }
 
-/** どんな物が当たるか（GCH20・GCH22）: S賞の下の A・B・C賞とラストワン賞を、賞の玉の色ごとに1行で（名前と残りの玉の数）。
- * S賞（大当たり）は上のバナーに大きく出す。一画面に収めるため、景品の絵は並べない */
+/** 賞ごとの明細。陳列中の箱だけを読み、引き途中の旧箱でも景品と残りの数を一致させる。 */
+function showLineup(box, initial) {
+  const rest = leftOf(box);
+  const ranks = RANKS.filter(rank => box.prizes.some(p => p.rank === rank));
+  const catalog = el("div.kuji-catalog");
+  const tabs = ranks.map(rank => el("button.kuji-catalog-tab", {
+    dataset: { test: `kuji-catalog-${rank}` }, onclick: () => select(rank),
+  }, [ballImg(rank), `${rank}賞`]));
+  function select(rank) {
+    SE.select();
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(ranks[i] === rank)));
+    catalog.className = `kuji-catalog rank-${rank}`;
+    const items = box.prizes.flatMap((p, i) => {
+      if (p.rank !== rank) return [];
+      const contents = p.flavors?.map(({ id, grams }) => `${DB.flavorById[id]?.name || id} ${grams}g`).join("・");
+      return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
+        el("span.kuji-lineup-art", [prizeArt(p, 96)]),
+        el("div.kuji-catalog-copy", [
+          el("b", { text: p.name }),
+          contents ? el("small", { text: contents }) : null,
+          el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
+        ]),
+      ]);
+    });
+    catalog.replaceChildren(...items);
+  }
+  select(initial);
+  modal({ title: "景品ラインナップ", className: "shop-dialog",
+    body: el("div.kuji-catalog-page", [el("div.kuji-catalog-tabs", tabs), catalog]),
+    options: [{ label: "閉じる", value: null, primary: true, test: "kuji-lineup-close" }] });
+}
+
+/** 縦画面の景品カード。残っている品から最大3種を表紙にして、売り切れた賞も明細を開ける。 */
+function lineupCard(g, box, rank, list, rest, names, header) {
+  const available = list.filter(({ i }) => rest[i]);
+  const samples = (available.length ? available : list).slice(0, 3);
+  const groups = available.length ? names.filter(n => !n.out) : names;
+  const first = groups[0].name;
+  // 表紙は2行。詰め合わせの内訳、機材の正式名などは明細で読む。
+  const label = groups.length === 1 ? first
+    .replace("お試しフレーバー", "お試し\nフレーバー")
+    .replace(/セット（(各.+)）$/, "\n$1")
+    .replace(/（(\d+g)）$/, "\n$1")
+    : samples[0].p.type === "stand" ? "シーシャ台・機材"
+    : `${first.replace(/（.*$/, "")} ほか`;
+  return el("button.kuji-lineup", {
+    dataset: { test: `kuji-${g.id}-lineup-${rank}` },
+    onclick: () => showLineup(box, rank),
+  }, [
+    ...header,
+    el("span.kuji-lineup-art", samples.map(({ p }) => prizeArt(p, 72))),
+    el("span.kuji-prize-names", { text: label }),
+  ]);
+}
+
+/** S賞は上の舞台に、A〜C賞は賞ごとに並べる。ラストワン賞は条件のみ。 */
 function prizeRows(g, box, rest) {
   const rows = RANKS.slice(1).filter((rank) => box.prizes.some((p) => p.rank === rank)).map((rank) => {
     const list = box.prizes.map((p, i) => ({ p, i })).filter(({ p }) => p.rank === rank);
     const left = list.reduce((n, { i }) => n + rest[i], 0), total = list.reduce((n, { p }) => n + p.count, 0);
     const names = shortPrizes(list, rest);
-    return el(`li.kuji-prize.rank-${rank}${left ? "" : ".is-out"}`, { dataset: { rank } }, [
-      ballImg(rank), el("b.kuji-prize-rank", { text: `${rank}賞` }),
-      el("span.kuji-prize-left", { text: `${left}/${total}` }),
-      el("span.kuji-prize-names", nameList(names.map((x) => x.name), names.map((x) => x.out))),
-    ]);
+    const header = [ballImg(rank), el("b.kuji-prize-rank", { text: `${rank}賞` }), el("span.kuji-prize-left", { text: `${left}/${total}` })];
+    const content = portraitMotion() ? [lineupCard(g, box, rank, list, rest, names, header)]
+      : [...header, el("span.kuji-prize-names", nameList(names.map((x) => x.name), names.map((x) => x.out)))];
+    return el(`li.kuji-prize.rank-${rank}${left ? "" : ".is-out"}`, { dataset: { rank } }, content);
   });
   // ラストワン賞は中身を伏せたまま、もらえる条件だけ短く（2026-12-03 オーナー「()での説明周りくどい」）
   if (box.lastOne) {
@@ -179,7 +233,7 @@ const SHOP_LABEL = { home: "本店", widehanga: "柚ヶ谷店", tokyo: "東京�
 /**
  * ガチャ画面のバナー（GCH18）。見出し（PICK UP・くじの名前・1回の値段・「?」）、S賞の景品の絵、S賞の帯、玉の残りのゲージ。
  * S賞はソシャゲの当たりのように目立たせる（GCH24・2026-12-04 オーナー「一等を目立たせたい ソシャゲのあたりみたいに」）:
- * 絵は光の筋・虹色の後光・きらめきの前に大きく置き、帯は金の札に「大当たり」の印（引いた時の札と同じ言葉）。
+ * 縦画面では宮殿の夜景とランタンの前に台を置き、「大当たり」の帯からも明細を開ける。
  * 色は店の抽選器の見た目（data/kuji.json の machine）に合わせる（kuji-look-walnut など。縦画面の写しにも効くようクラスで持つ）。
  * help は最初のくじの「?」（見出しの横に小さく置く・#2958）。
  */
@@ -213,10 +267,14 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
     el("span.kuji-price", { text: `1回 ${yen2(price)}` }),
     help,
   ].filter(Boolean));
+  const hero = el("div.kuji-hero", [el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art].filter(Boolean));
+  // S賞の台と帯はひと続きのボタン。案内や残数ゲージには重ねない。
+  const display = portraitMotion() && tops.length ? [el("button.kuji-display", {
+    dataset: { test: `kuji-${g.id}-lineup-S` }, onclick: () => showLineup(box, "S"),
+  }, [hero, ribbon])] : [hero, ribbon];
   return el(`div.kuji-banner${empty ? ".is-empty" : ""}`, [
     head,
-    el("div.kuji-hero", [el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art].filter(Boolean)),
-    ribbon,
+    ...display,
     note,
     old ? el("small.kuji-oldbox", { text: `次の入れ替えから${g.boxSize}玉${price !== g.price ? `・1回${yen(g.price)}` : ""}` }) : null,
     gauge,
@@ -395,6 +453,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
     // バナー → 当たる物 → 回数と引くボタン（縦画面で入りきらない時は、回数と引くボタンが下端に貼りつく）
     rows.push(el(`div.shop-row.kuji-row.kuji-look-${machineOf(g).look}${empty ? ".is-empty" : ""}`, { dataset: { test: `kuji-row-${g.id}` } }, [
       banner(g, box, { name, price, left, size, empty, refillIn: Math.max(1, refill - (state.day - box.emptyDay)), old, shop, help }),
+      portraitMotion() ? el("div.kuji-heading", { text: "景品ラインナップ" }) : null,
       prizeRows(g, box, leftOf(box)),
       el("div.kuji-actions", [countRow, el(`div.kuji-draws${passButton ? ".two" : ""}`, [passButton, moneyButton].filter(Boolean))].filter(Boolean)),
     ]));

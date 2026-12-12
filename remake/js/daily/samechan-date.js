@@ -30,7 +30,7 @@ export function samechanDateGap() {
 }
 
 /** inviteなしは共通playDateの実モジュール検証口。通常ゲームはcalendarからinvite/costを渡す。 */
-export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = false } = {}) {
+export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = false, venueOpen = null } = {}) {
   const no = { done: false, spent: 0 };
   if (!samechanDateReady() || playing || isPlaying()
     || invite && (invite.event !== "date_samechan" || invite.sender !== "samechan" || (invite.day ?? state.day) !== state.day)) return no;
@@ -41,7 +41,7 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
     return { done: true, spent: 0 }; // 同じ読了を料金や報酬へ再換算しない。
   }
   if (spendableMoney(state) < cost) return no;
-  const venue = dateVenue("samechan", old?.stamp === stamp ? old.venue : null);
+  const venue = dateVenue("samechan", old?.stamp === stamp ? old.venue : null, venueOpen);
   const choiceFlags = { a: `_samechan_date_${stamp}_a`, b: `_samechan_date_${stamp}_b` };
   const choice = state.flags[choiceFlags.a] ? "a" : state.flags[choiceFlags.b] ? "b" : null;
   const owner = state, startDay = state.day, startSlot = state.slot;
@@ -59,7 +59,7 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
       if (state !== owner || !result || result.cancelled) return false;
       const selected = state.flags[choiceFlags.a] ? "optA" : state.flags[choiceFlags.b] ? "optB" : null;
       // 話題のデートは選んだ方、いつものデート（選択肢なし・LDS01）は店ごとに決まった能力
-      const stat = dateStat("samechan", selected);
+      const stat = dateStat("samechan", selected, state, venue);
       if (!stat) return false;
       addMoney(-cost, { shishaShop: true });
       addStamina(-10);
@@ -68,7 +68,7 @@ export async function playSamechanDate({ invite = null, cost = 0, advanceSlot = 
       return true;
     }, { ...invitationGrowth("date_samechan"), exp: { key: "samechan", person: "samechan", bond: true } });
     if (!done || state !== owner) return no;
-    advanceDateTopic("samechan"); // 次のデートは次の回（話題・いつものデート。#4030・LDS01）。読み終えた時だけ
+    advanceDateTopic("samechan", state, venue); // 完読した店と次の話題を一緒に記録
     state.lastDate.samechan = state.day;
     state.flags._samechan_last_date_chapter = state.chapter;
     if (advanceSlot) state.slot = Math.min(2, state.slot + 1);

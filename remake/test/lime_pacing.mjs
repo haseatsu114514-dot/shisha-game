@@ -309,4 +309,115 @@ function checkRulesQuiet(rows) {
   assert.match(calendar, /bond: bondInvitation\(inv\.event, inv\.sender\)/, "誘いの精算が絆の印を渡す");
   console.log("[LM11] PASS invitations from lovers and finale friends: no freshness decay, x1.5 EXP, not counted as a shop visit");
 }
+
+
+// 第5章の「こちらから誘う」。本番の連絡先・地域・日程・履歴を使い、確定前の照会と読了を区別する。
+{
+  const { inviteView, inviteAtShop } = await import("../js/chapters/ch5-invite.js");
+  const { relationshipStatus } = await import("../js/daily/relationship-status.js");
+  const fresh = (region = "home") => {
+    const s = core.newGame();
+    Object.assign(s, { chapter: 5, phase: "daily", day: 71, slot: 0, money: 3400 });
+    Object.assign(s.flags, { _elapsed_calendar: true, _ch2_region: region, _ch5: { startDay: 66, stage: 2, part: "free" } });
+    return s;
+  };
+  // 友人LIMEの名簿にいない二人にも専用の案内はある。一服への誘いは出さない。
+  const remote = fresh();
+  contact(remote, "sheikh", "noor"); friend(remote, 50, "sheikh", "noor");
+  assert.equal(relationshipStatus("sheikh").label, "友達・手紙で交流");
+  assert.match(relationshipStatus("sheikh").hint, /手紙/);
+  assert.equal(relationshipStatus("noor").label, "友達");
+  assert.match(relationshipStatus("noor").hint, /カフェ・オアシス/);
+  assert.deepEqual(inviteView().contacts(), []);
+  const friends = Object.entries(DB.friends.friends).filter(([, f]) => f.invite && f.hangouts?.length);
+  assert.equal(friends.length, 16);
+  for (const [id, f] of friends) {
+    const s = fresh(f.region === "widehanga" ? "home" : f.region);
+    contact(s, id); friend(s, 50, id);
+    const before = JSON.stringify(s);
+    const view = inviteView();
+    assert.deepEqual(view.contacts(), [id]);
+    assert.match(view.summary(id), /1行動/);
+    assert.ok(relationshipStatus(id).hint);
+    assert.equal(JSON.stringify(s), before, `${id} 一覧・人間関係の表示だけでは書き込まない`);
+    view.onAction(id, "invite"); view.onAction(id, "invite");
+    assert.equal(s.inbox.length, 1);
+    assert.equal(s.inbox[0].msg.messages.at(-1).text, f.invite.confirm);
+    assert.equal(s.pendingInvite.event, `friend_${id}`);
+    assert.equal(s.pendingInvite.originId, s.inbox[0].originId);
+    assert.equal(s.money, 3400); assert.ok(!s.friendHangouts?.[id]);
+    assert.match(relationshipStatus(id).hint, /会う約束/);
+    assert.deepEqual(inviteView().contacts(), []);
+  }
+  for (const id of ["rio", "minto", "tsumugi", "ageha", "hiyori", "samechan"]) {
+    const s = fresh(); contact(s, id); lover(s, 44, id);
+    const view = inviteView();
+    assert.deepEqual(view.contacts(), [id]);
+    if (id !== "samechan") assert.match(view.summary(id), /初デート.*無料/);
+    view.onAction(id, "invite");
+    assert.equal(s.pendingInvite.event, id === "samechan" ? "date_samechan" : `date_first_${id}`);
+    assert.ok(s.inbox[0].msg.messages.at(-1).text);
+    assert.ok(!s.loverEventsSeen.includes(`lover_${id}_lv1`));
+  }
+  const legacy = fresh();
+  legacy.flags._lime_contact_adam = true; friend(legacy, 30, "adam");
+  const before = JSON.stringify(legacy);
+  assert.equal(typeof inviteAtShop({ charId: "adam" }), "function");
+  assert.equal(inviteAtShop({ id: "tonari" }), null);
+  assert.deepEqual(inviteView().contacts(), ["adam"]);
+  assert.equal(JSON.stringify(legacy), before, "連絡先の印だけある保存では地図と一覧の表示で書き換えない");
+  const s = fresh();
+  contact(s, "kuraudo", "adam", "mashiro", "noor", "tsumugi");
+  friend(s, 44, "kuraudo", "adam"); lover(s, 44, "mashiro", "noor", "tsumugi");
+  assert.deepEqual(inviteView().contacts(), ["tsumugi", "kuraudo", "adam"]);
+  assert.equal(inviteAtShop({ id: "tonari" }), null, "恋人は友達用の一服に混ぜない");
+  assert.match(relationshipStatus("tsumugi").hint, /絆Lv2.*初デート/);
+  s.trpg.shifts = [{ id: "tsumugi", chapter: 5, day: 71, slot: 1, busy: true }];
+  assert.deepEqual(inviteView().contacts(), ["kuraudo", "adam"]);
+  s.trpg.shifts = [];
+  s.flags._story_shuraba_unresolved = true;
+  assert.deepEqual(inviteView().contacts(), ["kuraudo", "adam"]);
+  delete s.flags._story_shuraba_unresolved;
+  s.slot = 1;
+  assert(!inviteView().contacts().includes("kuraudo"), "過ぎた昼には約束しない");
+  s.slot = 0; s.money--;
+  const view = inviteView();
+  assert.match(view.summary("kuraudo"), /3,400円.*往復.*不足/);
+  assert.deepEqual(view.actions("kuraudo"), []);
+  view.onAction("kuraudo", "invite"); assert.ok(!s.pendingInvite);
+  s.money++; s.inbox.push({ day: s.day, msg: { sender: "adam", type: "invitation" } });
+  assert.deepEqual(inviteView().contacts(), []);
+  s.inbox[0].done = true; s.inbox[0].read = true;
+  assert(!inviteView().contacts().includes("adam"), "断った相手を同じ日に誘い直さない");
+  view.onAction("kuraudo", "invite");
+  assert.equal(s.pendingInvite.slot, 0);
+  assert.ok(core.save({ force: true }));
+  const loaded = core.load();
+  assert.deepEqual(loaded.pendingInvite, s.pendingInvite);
+  assert.deepEqual(inviteView().contacts(), []);
+  phone.completeInvitation(loaded.pendingInvite);
+  loaded.pendingInvite = null;
+  assert.equal(loaded.inbox.at(-1).completed, true);
+  assert.deepEqual(inviteView().contacts(), [], "約束の後は同日にもう一人を誘わない");
+  const other = fresh("tokyo");
+  contact(other, "kuraudo", "steve"); friend(other, 46, "kuraudo", "steve");
+  assert.deepEqual(inviteView().contacts(), ["steve"]);
+  other.flags._ch2_region = "home";
+  view.onAction("kuraudo", "invite");
+  assert.equal(other.inbox.length, 0, "LOAD前の操作を別の保存へ書かない");
+  console.log("[LIME] PASS ch5 outgoing invites: 16 friends / 6 dates, time, fare, place, pending, completion, LOAD");
+}
+
+// 初回配信の印も受信箱も無い交際済みの保存。出会った頃の挨拶や仕事用の勧誘で私用のデートを塞がない。
+for (const id of ["tsumugi", "minto"]) {
+  const s = core.newGame();
+  Object.assign(s, { chapter: 1, phase: "daily", slot: 0, day: 4, money: 30000 });
+  contact(s, id);
+  lover(s, 3, id);
+  s.loverEventsSeen = [`lover_${id}_lv1`];
+  if (id === "minto") Object.assign(s.flags, { _minto_identity_revealed: true, _minto_name_known: true });
+  phone.deliverMorning();
+  phone.deliverMorning();
+  assert.deepEqual(s.inbox.filter(i => i.msg.sender === id).map(i => i.msg.accept_event), [`date_${id}`]);
+}
 console.log("[lime pacing] PASS");

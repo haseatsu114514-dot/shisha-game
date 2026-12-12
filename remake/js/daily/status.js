@@ -219,6 +219,8 @@ function peopleTab() {
     const face = faceIconUrl(id);
     const lover = (state.lovers || []).includes(id);
     const relation = relationshipStatus(id);
+    // 友達・恋人の絆や次に会う方法は、メニューで個人の詳細を開いたときに見せる。
+    const settled = lover || relation.label.startsWith("友達");
     // 直近の交流の思い出を前面に。無い人は中立のまま（反復する♥説明は全体ガイドへ集約）
     const memory = recentMemoryEcho(id);
     const hearts = heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), {
@@ -233,12 +235,12 @@ function peopleTab() {
           state.contacts.includes(id) ? el("span.pp-lime", { text: "LIME" }) : null,
         ]),
         memory ? el("p.pp-memory", { text: memory }) : null,
-        !lover && relation.label !== "友達" && relation.hint ? el("p.pp-next", { text: relation.hint }) : null,
+        !settled && relation.hint ? el("p.pp-next", { text: relation.hint }) : null,
       ]),
     ]);
   });
   return el("div.st-people", [
-    el("p.pp-guide", { text: "♥は親しさ。交流の進み方は相手によって異なる。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は♥5でその節目へ（恋愛・友情のどちらでも受け取れる）。恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。LIMEの連絡先があれば、友達・恋人になった後も交流は続く。" }),
+    el("p.pp-guide", { text: "♥は親しさ。交流の進み方は相手によって異なる。♥3で恋愛か友情を選び、どちらでも♥5で贈り物をもらえる相手がいる。「恋愛ルート」は交際前。付き合うと「恋人」に変わる。絆と次の会い方はメニューの「人間関係」で名前を開いて確認しよう。" }),
     ...(rows.length ? rows : [el("p", { text: "まだ誰とも親しくなっていない。" })]),
   ]);
 }

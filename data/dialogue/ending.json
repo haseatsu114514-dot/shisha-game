@@ -160,6 +160,9 @@
     },
     {
       "dialogue_id": "ending_relationship_pending",
+      "metadata": {
+        "private_scene": true
+      },
       "lines": [
         {
           "speaker": "",
@@ -174,10 +177,49 @@
         {
           "speaker": "",
           "face": "",
-          "text": "返事を急がせず、会って話せる日を尋ねた。"
+          "text": "話したいと伝えて、返事を待った。次に話す日を決めるのは、俺じゃない。"
         }
       ],
-      "comment": "エンディング後。複数交際または未解決の話が残る場合。同席者が揃わない時も、謝罪済み・許されたことにはしない。"
+      "comment": "打ち上げの修羅場の後に恋人が一人だけ増えた時は、その人にも電話で打ち明け、返事を待つ。二人以上増えた時は直前の修羅場で打ち明け済み。",
+      "branches": {
+        "disclose": [
+          {"speaker": "", "face": "", "text": "閉店後、打ち上げのあとに付き合い始めた人に、俺から電話をかけた。"},
+          {"speaker": "hajime", "face": "serious", "text": "……付き合い始めた時、俺には他にも恋人がいました"},
+          {"speaker": "hajime", "face": "sad", "text": "今も、まだ話がついていません。黙っていて、本当にごめんなさい"}
+        ],
+        "late_tsumugi": [
+          {"speaker": "tsumugi", "face": "normal", "text": "……私が、はいって言う前に、聞きたかったです"},
+          {"speaker": "tsumugi", "face": "normal", "text": "明日、お店で会っても、返事は聞かないでください"}
+        ],
+        "late_minto": [
+          {"speaker": "minto", "face": "ura_sad", "text": "……私、今、うっかり大丈夫って言いかけた"},
+          {"speaker": "minto", "face": "ura_normal", "text": "大丈夫じゃないよ、はじめくん。今日は切るね"}
+        ],
+        "late_rio": [
+          {"speaker": "rio", "face": "serious", "text": "……君と付き合うかどうか、私が決める時に必要な話だったよ"},
+          {"speaker": "rio", "face": "normal", "text": "考える時間をちょうだい。次は私からかける"}
+        ],
+        "late_ageha": [
+          {"speaker": "ageha", "face": "sad", "text": "待って。うちが好きって言った時、もう？"},
+          {"speaker": "ageha", "face": "normal", "text": "……ごめん、やっぱ待って。今それ以上聞けない"}
+        ],
+        "late_mashiro": [
+          {"speaker": "mashiro", "face": "sad", "text": "……僕、今、何も言えそうにないなぁ"},
+          {"speaker": "mashiro", "face": "normal", "text": "次に話す日、僕が決めてもいい？"}
+        ],
+        "late_samechan": [
+          {"speaker": "samechan", "face": "normal", "text": "……コロちゃん。今は、ちと黙っておれ"},
+          {"speaker": "samechan", "face": "normal", "text": "お主に何と返すか、わしが自分で考えるのじゃ"}
+        ],
+        "late_hiyori": [
+          {"speaker": "hiyori", "face": "sad", "text": "……相談に乗る側だったら、いくらでも言えるのにね"},
+          {"speaker": "hiyori", "face": "normal", "text": "私のことだから。少し、時間をください"}
+        ],
+        "late_noor": [
+          {"speaker": "noor", "face": "normal", "text": "ハジメ。私、ちゃんと聞こえてるよ"},
+          {"speaker": "noor", "face": "normal", "text": "……今は、話せないだけ。もう一度かけるかは、私が決めるね"}
+        ]
+      }
     },
     {
       "dialogue_id": "epilogue_minto",
@@ -422,7 +464,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "mukaiの定休日。ましろちゃんは、道具箱を開けずに座っていた。"
+          "text": "休みを合わせて、東京へ来た。mukaiの定休日。ましろちゃんの道具箱は閉じたままだ。"
         },
         {
           "speaker": "mashiro",
@@ -457,7 +499,7 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "うん。……じゃあ明日、買い置きも一緒に選ぼ"
+          "text": "うん。……じゃあ、帰りの電車までに、買い置きのお茶も一緒に選ぼ"
         },
         {
           "speaker": "",
@@ -484,6 +526,23 @@
     },
     {
       "dialogue_id": "epilogue_rio",
+      "comment": "lover_rio_lv5 で二人の先のことを話した後だけ指輪の話をする。未読のときは、次の休みの約束。",
+      "branches": {
+        "early": [
+          {"speaker": "", "face": "", "text": "ショールームを閉めたあと、凛想さんが小さな紙を差し出した。"},
+          {"speaker": "hajime", "face": "normal", "text": "試香紙にしては、数字が書いてありますね"},
+          {"speaker": "rio", "face": "normal", "text": "来月の、私の休み。君と合う日、ある？"},
+          {"speaker": "", "face": "", "text": "シフトを開いて、重なった日を一つずつ読み上げた。三つ目で、凛想さんが笑った。"},
+          {"speaker": "rio", "face": "smile", "text": "よかった。一日くらいは、朝から会いたくて"},
+          {"speaker": "hajime", "face": "smile", "text": "じゃあ、朝ご飯から。何がいいですか？"},
+          {"speaker": "rio", "face": "smug", "text": "厚いトースト。バターが溶けてるうちに、蜂蜜をたっぷり"},
+          {"speaker": "hajime", "face": "normal", "text": "……お腹、空いてきました"},
+          {"speaker": "", "face": "", "text": "凛想さんのお腹が、小さく鳴った。"},
+          {"speaker": "rio", "face": "normal", "text": "……今の、聞こえた？"},
+          {"speaker": "hajime", "face": "smile", "text": "夕飯も、一緒にどうですか"},
+          {"speaker": "rio", "face": "smile", "text": "うん。そっちは、今すぐ"}
+        ]
+      },
       "lines": [
         {
           "speaker": "",
@@ -732,7 +791,13 @@
     },
     {
       "dialogue_id": "epilogue_noor",
-      "comment": "DSR20 ヌールの後日談。恋人がヌール一人の時だけ（selectStoryEnding）。ヌールが日本へ来て、今度ははじめがガイドをする（ch4_noor_cafe_4 の約束）。大会の結果には触れない。能力値は上げない。 #4010（#4017）で増補: 「一日一か所」のあとに、一か所目を聞かれたはじめが何も思いつかず tonari の床を指す（ch4_noor_cafe_4 の「ハジメが『ここ』って指す場所がいい」の回収）と、遠距離のテレビ電話の画面の端にいつも映っていたキッチンタイマー（画面の外は、こうなってた）。二か所目は明日、迷ったら二人で迷う（ch4_noor_cafe_4 の「先に迷うガイド」の呼応）。スミさんは黙って炭を起こす人のまま。",
+      "branches": {
+        "morning_call": [
+          {"speaker": "hajime", "face": "smile", "text": "今日は俺だけ、五時間も先に進んでませんよ"},
+          {"speaker": "noor", "face": "smile", "text": "覚えててくれたの？ 私がパンを焼いて、ハジメはもうお昼を食べてた朝"}
+        ]
+      },
+      "comment": "DSR20 ヌールの後日談。恋人がヌール一人の時だけ（selectStoryEnding）。ヌールが日本へ来て、今度ははじめがガイドをする（ch4_noor_cafe_4 の約束）。大会の結果には触れない。能力値は上げない。 #4010（#4017）で増補: 「一日一か所」のあとに、一か所目を聞かれたはじめが何も思いつかず tonari の床を指す（ch4_noor_cafe_4 の「ハジメが『ここ』って指す場所がいい」の回収）と、目の前で一緒に待てるキッチンタイマー。朝のテレビ電話の「ハジメの一日、私より五時間も先に進んでる」は実際に読んでいれば返す。二か所目は明日、迷ったら二人で迷う（ch4_noor_cafe_4 の「先に迷うガイド」の呼応）。スミさんは黙って炭を起こす人のまま。",
       "metadata": {
         "private_scene": true
       },
@@ -850,22 +915,28 @@
         {
           "speaker": "noor",
           "face": "surprise",
-          "text": "あ、このタイマー"
+          "text": "ねえ、このタイマー、何に使うの？"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "キッチンタイマーですか？ 蒸らしに使ってるやつです"
+          "text": "蒸らしの時間を計るんです。これが鳴るまで、ちょっと待ちます"
         },
         {
           "speaker": "noor",
           "face": "smile",
-          "text": "テレビ電話の時、画面の端にいつも映ってた子。こんなに小さかったんだ"
+          "text": "じゃあ、鳴るまで私もここに座ってていい？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "id": "noor_wait_together",
+          "text": "もちろん。一緒に待ちましょう"
         },
         {
           "speaker": "noor",
           "face": "normal",
-          "text": "……画面の外は、こうなってたんだね"
+          "text": "……ふふ。今日は、二人の時計が一緒だね"
         },
         {
           "speaker": "",

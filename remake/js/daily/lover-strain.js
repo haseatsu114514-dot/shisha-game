@@ -113,8 +113,8 @@ const reunionGate = (id) => ({
   dialogue_id: `remake_strain_reunion_gate_${id}`,
   metadata: { private_scene: true },
   lines: [
-    { speaker: "", text: `（……${name(id)}と友達に戻ってから、ずいぶん経った）` },
-    { speaker: "", text: "（それでも、まだ、あの夜のことを考えてしまう）" },
+    { speaker: "", text: `（……${name(id)}と友達に戻った、あの夜のことを考えてしまう）` },
+    { speaker: "", text: "（今度は、俺からちゃんと話したい）" },
     { type: "choice", id: "strain_reunion_gate", prompt: "再告白について聞かれている", choices: [
       { text: "もう一度、気持ちを伝える", next: "go" },
       { text: "……今は、やめておく", next: "wait" },
@@ -127,7 +127,7 @@ const reunionGate = (id) => ({
 });
 
 /**
- * 一日の終わりに呼ぶ（別れ話が無かった夜）。友達に戻った相手に、章をまたいだ後、こちらから一度だけやり直しを申し込める。
+ * 一日の終わりに呼ぶ（別れ話が無かった夜）。次の章か、第5章で別れた場合は二週間後から一度だけやり直しを申し込める。
  * 見送れば数日後にもう一度考える。申し込めば、その人の場面を読んで恋人に戻る（絆の段・読んだ場面は前のまま）。
  * @returns 一拍か場面を読んだか
  */

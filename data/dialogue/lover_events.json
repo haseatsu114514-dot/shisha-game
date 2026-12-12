@@ -1045,17 +1045,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "玄関に入った瞬間、背中がドアに当たった。栞さんの片手が、俺の耳の横の木に突かれている。"
+          "text": "玄関のドアを閉めたところで、栞さんが俺の耳の横に片手をついた。"
         },
         {
           "speaker": "minto",
           "face": "ura_smug",
-          "text": "……やっと捕まえた。今日、何回、私のLIME既読スルーしたか数えてた？"
+          "text": "……おかえり。ねえ、今日は私から甘えてもいい？"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "三回……いや、二回。忙しくて"
+          "text": "もちろん、……ここで、ですか？"
         },
         {
           "type": "show_cg",
@@ -1065,12 +1065,12 @@
         {
           "speaker": "minto",
           "face": "ura_smug",
-          "text": "言い訳は、お姉さんには通じません"
+          "text": "うん。靴を脱ぐまで待てなかったの"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "顔が近い。ミントの匂いと、いつもより低い声。逃げ場は、ドアしかなかった。"
+          "text": "顔が近い。ミントの匂いと、いつもより低い声。俺も、そっと栞さんの腰に手を回した。"
         },
         {
           "speaker": "hajime",
@@ -1689,7 +1689,8 @@
       "dialogue_id": "lover_rio_lv2_b",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_fookah_showroom.png",
-        "private_scene": true
+        "private_scene": true,
+        "hometown": true
       },
       "lines": [
         {
@@ -1823,7 +1824,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "来週の出張日を教わって、凛想さんとカレンダーを見比べた。"
+          "text": "次の出張日を教わって、凛想さんとカレンダーを見比べた。"
         },
         {
           "speaker": "rio",
@@ -1886,29 +1887,35 @@
     {
       "dialogue_id": "lover_rio_lv3_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street_night.png",
-        "private_scene": true
+        "bg": "res://assets/backgrounds/bg_home_night.png",
+        "private_scene": true,
+        "hometown": true
       },
       "lines": [
         {
           "speaker": "",
           "face": "",
-          "text": "新作のポーチを試すと言われて、凛想さんのショールームに寄った。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "奥の試着用カーテンの前で、声がした。"
+          "text": "出張帰りの凛想さんを迎えに行った。俺の部屋の玄関で、彼女がスーツケースを開く。"
         },
         {
           "speaker": "rio",
           "face": "normal",
-          "text": "ちょうどいいところに。そこの紙袋、取って。サイズ違いを持ってきた"
+          "text": "はじめくん、シャワー借りていい？ 飛行機、長かったから"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "どうぞ。タオル、出しておきますね"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "紙袋を持ってカーテンを開けた。同時に、中から凛想さんが顔を出した。"
+          "text": "シャワーの音がやんだ。玄関のカーテンの向こうで、紙の音がした。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "はじめくん。ちょっと、こっちに来て"
         },
         {
           "type": "show_cg",
@@ -1918,37 +1925,47 @@
         {
           "speaker": "",
           "face": "",
-          "text": "バスローブ姿で、髪にタオル。襟元が、少しだけ開いていた。"
+          "text": "缶を並べた棚の前で、凛想さんがカーテンを開けた。頭にタオルを巻いて、白いバスローブ姿だ。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "はい、お土産。君の分、先に渡したくて"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "すみません。声が近かったので、てっきり"
-        },
-        {
-          "speaker": "rio",
-          "face": "normal",
-          "text": "……データ、取れた？"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "取ってません。目も閉じます"
-        },
-        {
-          "speaker": "rio",
-          "face": "smug",
-          "text": "閉じなくていい。見られて困るものは、着てない。……耳が熱いのは、湯気のせい"
+          "text": "……ありがとうございます。ちょっと、びっくりして"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "凛想さんは襟を直しながら、表情ひとつ変えなかった。耳だけが、はっきり赤かった。"
+          "text": "差し出された紙袋を受け取ると、凛想さんが首をかしげた。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "眼鏡が曇ってても分かるよ。耳、真っ赤"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "凛想さんも、ですよ"
         },
         {
           "speaker": "rio",
           "face": "normal",
-          "text": "はじめくん。紙袋、こっちに渡して。……カーテンの内側に、入る気はある？"
+          "text": "私のは、湯気のせい"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんは眼鏡を少しずらして、俺の顔をまじまじと見た。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "……うん。やっぱり、声だけじゃ足りなかった"
         },
         {
           "type": "hide_cg",
@@ -1956,13 +1973,18 @@
         },
         {
           "speaker": "hajime",
-          "face": "surprise",
-          "text": "ないです。今日は、まだ"
+          "face": "smile",
+          "text": "おかえりなさい、凛想さん"
         },
         {
           "speaker": "rio",
           "face": "smile",
-          "text": "……今日は、まだ。覚えておく"
+          "text": "ただいま。もう少し、こっちに寄って"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "腰に回された腕に力が入った。俺の頬に、まだ温かいタオルが触れた。"
         }
       ]
     },
@@ -2035,6 +2057,81 @@
         }
       ],
       "comment": "既存の絆読了・報酬を維持。営業中の接客とは分けた私的な時間として、二人の希望と距離を具体的に描く。"
+    },
+    {
+      "dialogue_id": "lover_rio_lv4_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_cafe_day.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "駅前の豆屋で、ブルーベリーの香りがするというコーヒーを二つ頼んだ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんが砂糖の袋を二本並べた。どちらにも、小さな字で何か書き込んでいる。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "好きなほうを引いて。今日の予定、くじで決めよう"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "じゃあ、右で"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "渡された袋を裏返すと、「一時、映画」と書いてあった。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "お昼を食べてから行けば、ちょうどいいね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "もう一つは？"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "二時から、同じ映画"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……選べるの、時間だけですか"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "だって、君と観たいのは決まってるもの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……左に替えてもいいですか。ここで、もう一杯飲みたいです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんは左の袋を裏返した。「二時、映画」の横に、小さな丸がついていた。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "……正解。私も、もう少しここで喋ってたかった"
+        }
+      ]
     },
     {
       "dialogue_id": "lover_rio_lv5",
@@ -2155,6 +2252,91 @@
         }
       ],
       "comment": "既存の絆読了・報酬を維持。営業中の接客とは分けた私的な時間として、二人の希望と距離を具体的に描く。"
+    },
+    {
+      "dialogue_id": "lover_rio_lv5_b",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home_shisha_night.png",
+        "private_scene": true,
+        "hometown": true
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺の部屋で、ブルーベリーとカルダモンの一台を作った。机には、重ねた試香紙が二枚。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "……面白い。紙だと私のほうが強かったのに"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんがゆっくり煙を吐いて、もう一度、試香紙を鼻に近づけた。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "煙だと、君が先に来る"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺、先に着いて、待ってますからね"
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "駅で？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "ええ。改札から凛想さんが出てくるの、結構好きなんです"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "私も、改札の手前で一回、立ち止まるよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "どうしてですか"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "私を探してる君の顔、見たいから"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんが試香紙の端に「改札」と書いて、ペンを俺に渡した。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……ここに、二文字足してもいいですか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "書き足した紙を見せると、凛想さんは、声に出して読んだ。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "「改札の前」。うん、二人ともいるね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんはもう一枚にも同じ名前を書いた。一枚ずつ、俺と彼女の財布にしまった。"
+        }
+      ]
     },
     {
       "dialogue_id": "lover_ageha_lv1",
@@ -2896,14 +3078,14 @@
     {
       "dialogue_id": "lover_mashiro_lv1",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_home_night.png",
+        "bg": "res://assets/backgrounds/bg_mukai_attic.png",
         "private_scene": true
       },
       "lines": [
         {
           "speaker": "",
           "face": "",
-          "text": "休みの夜。ソファに並んで、ましろちゃんの選んだ映画を観ていた。"
+          "text": "休みの夜。mukaiの屋根裏のソファに並んで、ましろちゃんの選んだ映画を観ていた。"
         },
         {
           "speaker": "",

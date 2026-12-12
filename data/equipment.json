@@ -711,7 +711,7 @@
       "capacity": 18,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "自分で挽いた、店には並ばない器。深い筒に熱がこもり、蒸らしで早く温まって冷めにくいが、適温の幅は狭い。熱で藍から朱に変わる示温釉。"
+      "description": "底に5つの穴を開けた自作のストレート。直熱系のアマバーストと相性がよい。深い筒に熱がこもり、蒸らしで早く温まって冷めにくいが、適温の幅は狭い。熱で藍から朱に変わる示温釉。"
     },
     {
       "id": "rokuro_wan",
@@ -728,7 +728,7 @@
       "capacity": 15,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "自分で挽いた、店には並ばない器。丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい。適温の幅はやや狭め。"
+      "description": "底に5つの穴を開けた自作のストレート。直熱系のアマバーストと相性がよい。丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい。適温の幅はやや狭め。"
     },
     {
       "id": "rokuro_hira",
@@ -745,7 +745,58 @@
       "capacity": 13,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "自分で挽いた、店には並ばない器。浅く口が開いて、ひと口ごとに熱が大きく動き、すぐ冷める。熱で藍から朱に変わる示温釉。"
+      "description": "底に5つの穴を開けた自作のストレート。直熱系のアマバーストと相性がよい。浅く口が開いて、ひと口ごとに熱が大きく動き、すぐ冷める。熱で藍から朱に変わる示温釉。"
+    },
+    {
+      "id": "rokuro_tsutsu_phunnel",
+      "type": "bowl",
+      "family": "phunnel",
+      "finish": "indigo",
+      "name": "雲窯の筒ファンネル",
+      "chapter_min": 3,
+      "buy_price": 0,
+      "sell_price": 0,
+      "price": 0,
+      "value": "rokuro_tsutsu_phunnel",
+      "art": "rokuro_tsutsu_phunnel",
+      "capacity": 18,
+      "not_for_sale": true,
+      "unsellable": true,
+      "description": "中央に1つ穴を開けた自作のファンネル。80beatと同じく保温系のタヌキッシュリッドと相性がよい。深い筒に熱がこもり、蒸らしで早く温まって冷めにくいが、適温の幅は狭い。熱で藍から朱に変わる示温釉。"
+    },
+    {
+      "id": "rokuro_wan_phunnel",
+      "type": "bowl",
+      "family": "phunnel",
+      "finish": "green",
+      "name": "雲窯の椀ファンネル",
+      "chapter_min": 3,
+      "buy_price": 0,
+      "sell_price": 0,
+      "price": 0,
+      "value": "rokuro_wan_phunnel",
+      "art": "rokuro_wan_phunnel",
+      "capacity": 15,
+      "not_for_sale": true,
+      "unsellable": true,
+      "description": "中央に1つ穴を開けた自作のファンネル。80beatと同じく保温系のタヌキッシュリッドと相性がよい。丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい。適温の幅はやや狭め。"
+    },
+    {
+      "id": "rokuro_hira_phunnel",
+      "type": "bowl",
+      "family": "phunnel",
+      "finish": "brick",
+      "name": "雲窯の平ファンネル",
+      "chapter_min": 3,
+      "buy_price": 0,
+      "sell_price": 0,
+      "price": 0,
+      "value": "rokuro_hira_phunnel",
+      "art": "rokuro_hira_phunnel",
+      "capacity": 13,
+      "not_for_sale": true,
+      "unsellable": true,
+      "description": "中央に1つ穴を開けた自作のファンネル。80beatと同じく保温系のタヌキッシュリッドと相性がよい。浅く口が開いて、ひと口ごとに熱が大きく動き、すぐ冷める。熱で藍から朱に変わる示温釉。"
     },
     {
       "id": "kumogama_phunnel",

@@ -521,9 +521,11 @@
           "next_false": "other"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "あんちゃん。炭は裏まで見ますぜ"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "after_cup",
+          "next_false": "before_cup"
         },
         {
           "speaker": "hajime",
@@ -565,6 +567,20 @@
         }
       ],
       "branches": {
+        "before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "あんちゃん。炭は裏まで見ますぜ"
+          }
+        ],
+        "after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "兄弟。炭は裏まで見ますぜ"
+          }
+        ],
         "strawberry_gentle": [
           {
             "speaker": "hajime",

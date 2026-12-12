@@ -19,8 +19,10 @@ export const AGEHA_CONFESSION_DAY_AFTER_WIN = 3;
 /** ♥5の下限ポイント（core/stats.js の AFFINITY_RANK_PTS[5] と同じ値。ch3_aftermath.mjs が一致を確認する）。 */
 export const AGEHA_HEART_MAX_PTS = 66;
 
-/** 告白の返事で着地済みか（恋人／友達のまま）。旧セーブの成立済みの関係もそのまま着地扱い。 */
-export const confessionLanded = (value, id) => (value?.lovers || []).includes(id) || !!value?.flags?.[`_friend_${id}`];
+/** 返事で着地済みか。ましろは質問より先にお茶に行けるが、すでに友情を選んでいれば再度の告白は出さない。 */
+export const confessionLanded = (value, id) => (value?.lovers || []).includes(id) || !!value?.flags?.[`_friend_${id}`]
+  || value?.finales?.[id]?.route === "friend"
+  || Object.values(value?.romanceChoices || {}).some(answer => answer?.char === id && answer.value === 0);
 
 /** ♥3の分岐で恋愛寄りに答えたか。未回答・友情寄り・友達のままで着地した保存は恋愛と推測しない。 */
 export function agehaRomanceChosen(value) {

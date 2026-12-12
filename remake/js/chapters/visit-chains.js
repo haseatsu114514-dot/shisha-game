@@ -107,11 +107,12 @@ export const VISIT_CHAINS = Object.freeze({
       stage({ id: "ch4_chain_spice_3", place: "souq" }),
     ]),
   }),
-  // 第4章のドバイ（#4010）。龍龍水煙館（王煙楼の店）の小会話を3本読むと開く（段階の会話・締めくくりが読める来店はそちらが先。
+  // 第4章のドバイ（#4010）。龍龍水煙館（王煙楼の店）の小会話3本、または♥5の締めくくりで開く（段階の会話・締めくくりが読める来店はそちらが先。
   // ch4-dubai-daily.js）。毎日茶だけ飲む本店の街の客に、はじめが明日の茶を選ぶ → 後日、その茶を淹れる。
   ch4_longlong_tea: Object.freeze({
     chapter: 4,
-    opens: value => count(plain(value?.flags?._ch4_longlong) ? value.flags._ch4_longlong.talks : 0) >= 3,
+    opens: value => value?.finales?.master_hookah?.route === "friend"
+      || count(plain(value?.flags?._ch4_longlong) ? value.flags._ch4_longlong.talks : 0) >= 3,
     stages: Object.freeze([
       stage({ id: "ch4_chain_tea_1", place: "longlong", choice: "tea_pick", picks: ["home", "here"] }),
       stage({ id: "ch4_chain_tea_2", place: "longlong" }),

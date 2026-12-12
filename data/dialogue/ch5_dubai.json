@@ -51,10 +51,16 @@
       ]
     },
     {
+      "dialogue_id": "ch5_dubai_leave",
+      "lines": [
+        { "speaker": "", "face": "", "text": "シェイクが用意してくれた車に荷物を積んだ。" },
+        { "speaker": "", "face": "", "text": "空港へ向かう車の窓から、屋敷の門が小さくなっていくのを見ていた。" }
+      ]
+    },
+    {
       "dialogue_id": "ch5_dubai_back",
       "lines": [
-        { "speaker": "", "face": "", "text": "迎えの車で空港へ送ってもらい、東京行きの便に乗った。" },
-        { "speaker": "", "face": "", "text": "屋敷の門が、後ろの窓の中で小さくなっていった。噴水の音は、もう聞こえない。" },
+        { "speaker": "", "face": "", "text": "搭乗口で切符を見せて、東京行きの便に乗った。" },
         { "speaker": "", "face": "", "text": "座席に身を預けると、荷物は来た時と変わらないのに、肩の力だけが少し抜けていた。" },
         { "speaker": "", "face": "", "text": "雲を抜けると、暗い海の縁に、小さな灯りが細く並んでいる。" },
         { "speaker": "", "face": "", "text": "ずっと探していた形に、やっと会えた気がした。" },
@@ -64,7 +70,7 @@
     {
       "dialogue_id": "ch5_dubai_arrival",
       "lines": [
-        { "speaker": "", "face": "", "text": "空港を出ると、迎えの車が待っていた。運転手は名前を確かめただけで、何も聞かなかった。" },
+        { "speaker": "", "face": "", "text": "空港から車に揺られて、シェイクの屋敷に着いた。" },
         { "speaker": "", "face": "", "text": "屋敷の門をくぐる。中庭の噴水の向こうで、シェイクが手を上げた。" },
         { "speaker": "sheikh", "face": "smile", "text": "よく来た。王者も、ここでは客だ" },
         { "speaker": "hajime", "face": "smile", "text": "お招き、ありがとうございます" },
@@ -363,6 +369,24 @@
       ]
     },
     {
+      "dialogue_id": "ch5_noor_dunes_cheese",
+      "lines": [
+        { "speaker": "", "face": "", "text": "板を置くと、ヌールさんが包みを二つ、膝に載せた。" },
+        { "speaker": "noor", "face": "smile", "text": "はい。電話で頼まれた、チーズたっぷりのほう" },
+        { "speaker": "hajime", "face": "smile", "text": "……本当に、端からはみ出してますね" },
+        { "speaker": "noor", "face": "smile", "text": "今日は画面越しじゃないから、ちゃんと受け取ってね" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_dunes_honey",
+      "lines": [
+        { "speaker": "", "face": "", "text": "板を置くと、ヌールさんが包みを二つ、膝に載せた。" },
+        { "speaker": "noor", "face": "smile", "text": "はちみつ、少しのほうがハジメの分。電話でそう言ってたでしょ？" },
+        { "speaker": "hajime", "face": "surprise", "text": "ヌールさんのほう、包み紙まで染みてますよ" },
+        { "speaker": "noor", "face": "smile", "text": "ふふ、こっちも一口いる？" }
+      ]
+    },
+    {
       "dialogue_id": "ch5_noor_lover_welcome",
       "comment": "#4010 第5章、恋人のヌール（ドバイに住む）の出迎え。ほかの恋人の第4章「別便の到着」（ch4_*_dubai_girlfriend）に当たる場面で、今度はヌールがはじめを迎える側。ヌールが恋人の保存で、第5章にドバイへ着いた時に一度だけ（chapters/ch5-dubai.js の goToDubai。決まりは ch4-desert-progress.js の noorLoverSceneDue）。lover_noor_lv2 の「日本の時計、ホームに出しておいた」を受け、はじめがいる間は日本の時計を消す（時差ゼロ）。lover_noor_lv5 の「夜の線」・キスは使わない。シェイク・大会・味覚には触れない。表情は normal / smile / surprise に加えて新版の sad / serious / blush（#4640 HSC09。横画面で現行の画風を選んだ時は通常の顔）。",
       "metadata": { "private_scene": true },
@@ -371,7 +395,7 @@
         { "speaker": "", "face": "", "text": "紙には大きく「ハジメ」。その下に、小さな星が一つ。" },
         { "speaker": "noor", "face": "smile", "text": "ハジメ！ こっち！ ……ガイドの札、自分の恋人に使うの初めて" },
         { "speaker": "hajime", "face": "surprise", "text": "ヌールさん。迎えに来てくれたんですか" },
-        { "speaker": "noor", "face": "normal", "text": "当たり前でしょ。屋敷の迎えより先に着くの、大変だったんだから" },
+        { "speaker": "noor", "face": "normal", "text": "当たり前でしょ。屋敷の人にも、今日は私が送るって言ってあるの" },
         { "speaker": "", "face": "", "text": "ヌールさんは紙をたたんで、上着のポケットにしまった。" },
         { "speaker": "", "face": "", "text": "たたんだ紙の角が、ポケットから少しはみ出している。" },
         { "speaker": "noor", "face": "normal", "text": "ねえ、これ見て" },
@@ -386,11 +410,11 @@
     },
     {
       "dialogue_id": "ch5_noor_lover_night",
-      "comment": "#4010 第5章、恋人のヌールの夜。ほかの恋人の第4章「到着の夕方」（ch4_*_dubai_evening）に当たる。出迎え（ch5_noor_lover_welcome）を読んだ後、ドバイで迎える夜に一度だけ（chapters/ch5-dubai.js の dubaiNight）。屋敷の門の前まで車で送ってもらう。遠距離では声しか届かないことを、手の甲を叩く一度の手で見せる。ドバイの夜は日本の夜中（時差五時間）。lover_noor_lv5 の「夜の線」・キスは使わない。表情は normal / smile / surprise に加えて新版の sad / serious / blush（#4640 HSC09。横画面で現行の画風を選んだ時は通常の顔）。",
+      "comment": "#4010 第5章、恋人のヌールの夜。ほかの恋人の第4章「到着の夕方」（ch4_*_dubai_evening）に当たる。出迎え（ch5_noor_lover_welcome）を読んだ後、ドバイで迎える夜に一度だけ（chapters/ch5-dubai.js の dubaiNight）。屋敷の門まで会いに来たヌールと車内で話す。遠距離では声しか届かないことを、手の甲を叩く一度の手で見せる。ドバイの夜は日本の夜中（時差五時間）。lover_noor_lv5 の「夜の線」・キスは使わない。表情は normal / smile / surprise に加えて新版の sad / serious / blush（#4640 HSC09。横画面で現行の画風を選んだ時は通常の顔）。",
       "metadata": { "private_scene": true },
       "lines": [
-        { "speaker": "", "face": "", "text": "夜、屋敷の門の前まで、ヌールさんの車が送ってくれた。" },
-        { "speaker": "", "face": "", "text": "エンジンを切っても、ヌールさんはしばらく降りなかった。" },
+        { "speaker": "", "face": "", "text": "夜、屋敷の門の前で、ヌールさんの車のライトが二回またたいた。" },
+        { "speaker": "", "face": "", "text": "俺が助手席に座ると、ヌールさんはエンジンを切った。" },
         { "speaker": "noor", "face": "normal", "text": "……日本だと、今、何時？" },
         { "speaker": "hajime", "face": "normal", "text": "夜中の、二時くらいです" },
         { "speaker": "noor", "face": "smile", "text": "じゃあ、いつもならハジメは寝てて、私はお盆を持って走ってる時間" },
@@ -435,7 +459,7 @@
         { "speaker": "", "face": "", "text": "ヌールさんは札を高く掲げて、ロビーの真ん中で一回だけ振った。もう、隣にいるのに。" },
         { "speaker": "hajime", "face": "surprise", "text": "もう、見つけてもらってますよ" },
         { "speaker": "noor", "face": "smile", "text": "知ってる。掲げたかっただけ" },
-        { "speaker": "noor", "face": "normal", "text": "父がね、札を見て笑ってた。「二つ目の星は、店の壁に貼るのか」って" },
+        { "speaker": "noor", "face": "normal", "text": "今朝、父に聞かれたの。「星が二つになったら、店の壁に貼るのか」って" },
         { "speaker": "hajime", "face": "smile", "text": "貼るんですか" },
         { "speaker": "noor", "face": "smile", "text": "貼らない。これは、ハジメが持って帰る札だから" },
         { "speaker": "noor", "face": "normal", "text": "日本の時計、また消すね……時差、ゼロ" }

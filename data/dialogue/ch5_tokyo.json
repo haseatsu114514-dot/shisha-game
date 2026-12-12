@@ -635,6 +635,49 @@
         { "speaker": "hajime", "face": "normal", "text": "置いてみないと分からない日もあるね" },
         { "speaker": "mashiro", "face": "smile", "text": "うん。空いてる方に、今度は缶も置こうかな" }
       ]
+    },
+    {
+      "dialogue_id": "ch5_ayatori_bond_finale",
+      "metadata": { "bond_finale": "ayatori" },
+      "lines": [
+        { "speaker": "", "face": "", "text": "煙幕のカウンターに、紙が一枚伏せてあった。" },
+        { "speaker": "ayatori", "face": "smile", "text": "今日は僕が当てる番。君の第一声、ここに書いといた" },
+        { "speaker": "hajime", "face": "normal", "text": "……お茶、いただけますか" },
+        { "speaker": "", "face": "", "text": "綾取が紙をめくった。「何を隠してるんですか」。" },
+        { "speaker": "ayatori", "face": "normal", "text": "外れ。どうしてお茶？" },
+        { "speaker": "hajime", "face": "smile", "text": "湯呑みが二つ。綾取さんも飲みたいのかなって" },
+        { "speaker": "ayatori", "face": "normal", "text": "……うわ。そっちは当たってる" },
+        { "speaker": "", "face": "", "text": "湯呑みの間に、綾取が布包みを置いた。今度こそ聞いた。" },
+        { "speaker": "hajime", "face": "normal", "text": "何を隠してるんですか" },
+        { "speaker": "ayatori", "face": "smile", "text": "遅いよ。もうバツつけちゃった" },
+        { "speaker": "", "face": "", "text": "布の中に、飴色に焼けた素焼きのハガル。柑橘のあとに紅茶が香った。" },
+        { "speaker": "hajime", "face": "normal", "text": "アールグレイだ。綾取さん、これ……" },
+        { "speaker": "ayatori", "face": "normal", "text": "福岡から持ってきたんだ。君に使ってほしい" },
+        { "speaker": "ayatori", "face": "normal", "text": "柑橘が先で、茶があと。僕が詰めると、ずっとその順番なんだよね" },
+        { "speaker": "hajime", "face": "normal", "text": "俺が詰めたら、どうなりますかね" },
+        { "speaker": "ayatori", "face": "smile", "text": "それ！ 当てたいんだよ、僕は" },
+        { "type": "condition", "condition_type": "contact", "char_id": "ayatori", "next_false": "lime_exchange" },
+        { "speaker": "", "face": "", "text": "綾取はノートに一行書いて、すぐに閉じた。" },
+        { "speaker": "hajime", "face": "smile", "text": "今度、ここで答え合わせしましょう。一台、俺に作らせてください" },
+        { "type": "show_cg", "cg_id": "cg_bond_ayatori", "portrait_only": true },
+        { "speaker": "ayatori", "face": "normal", "text": "うん、……ああ、また外れだ" },
+        { "speaker": "hajime", "face": "surprise", "text": "まだ何も詰めてませんよ" },
+        { "speaker": "ayatori", "face": "smile", "text": "「いつか感想送ります」って書いちゃった" },
+        { "speaker": "", "face": "", "text": "ページをめくる指が止まった。欄の隅に、小さく「友達」と書いてあった。" },
+        { "speaker": "ayatori", "face": "normal", "text": "ここだけ、丸もらえる？" },
+        { "speaker": "hajime", "face": "smile", "text": "はい。ペン、貸してください" },
+        { "speaker": "", "face": "", "text": "俺はそこに、二重丸をつけた。" },
+        { "type": "hide_cg", "portrait_only": true },
+        { "type": "apply", "stats": {"insight": 2} }
+      ],
+      "branches": {
+        "lime_exchange": [
+          { "speaker": "hajime", "face": "normal", "text": "連絡先、交換しませんか。配合は秘密ですけど" },
+          { "speaker": "ayatori", "face": "smile", "text": "じゃあ、僕の予想も秘密で" },
+          { "type": "set_flag", "flag": "_lime_contact_ayatori" },
+          { "speaker": "", "face": "", "text": "連絡先を交換した。" }
+        ]
+      }
     }
   ]
 }

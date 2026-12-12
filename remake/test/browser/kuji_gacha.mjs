@@ -49,6 +49,54 @@ await suite("kuji-gacha", async check => {
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
     pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical",
   };
+  await check("kuji-shop-lineup", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const state = newGame();
+      Object.assign(state, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiTickets: 3 });
+      state.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    await tap(page, "sheet-shop-tab-kuji");
+    await tap(page, "sheet-kuji-g1000-less");
+    const count = page.locator('[data-test="sheet-kuji-g1000-count"]');
+    await count.filter({ hasText: "2連" }).waitFor();
+    const { prizes, lastOne } = await page.evaluate(() => window.__remake.state.kuji.g1000);
+    const secret = lastOne.name.replace(/^ラストワン賞・/, "");
+    const row = page.locator(".vt-sheet-pane .s-kuji-row");
+    assert.match(await row.locator(".s-kuji-lastone").innerText(), /シークレット/);
+    assert.equal(await row.locator(".s-rank-LAST button").count(), 0);
+    assert(!(await row.innerText()).includes(secret), "ラストワン賞は中身を伏せる");
+    for (const rank of ["S", "A", "B", "C"]) {
+      const card = row.locator(`[data-test="sheet-kuji-g1000-lineup-${rank}"]`);
+      if (rank !== "S") await card.locator(".s-kuji-lineup-art img").first().waitFor();
+      await card.tap();
+      const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
+      await catalog.waitFor();
+      const items = catalog.locator(".s-kuji-catalog-item");
+      const expected = prizes.filter(p => p.rank === rank);
+      assert.equal(await items.count(), expected.length);
+      for (const { name, count: total } of expected) {
+        const item = items.filter({ hasText: name });
+        assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
+        await item.locator(".s-kuji-lineup-art :is(img, .s-kj-gift)").first().waitFor();
+      }
+      assert(!(await catalog.innerText()).includes(secret));
+      const next = rank === "S" ? "C" : "S";
+      await tap(page, `sheet-kuji-catalog-${next}`);
+      await catalog.locator(".s-kuji-catalog-item").filter({ hasText: prizes.find(p => p.rank === next).name }).waitFor();
+      assert.equal(await items.count(), prizes.filter(p => p.rank === next).length);
+      await tap(page, "sheet-kuji-lineup-close");
+      assert.equal(await count.innerText(), "2連", "詳細を閉じても選んだ回数を保つ");
+    }
+    assert.deepEqual(await page.evaluate(() => {
+      const { money, kujiTickets, kuji } = window.__remake.state;
+      return [money, kujiTickets, kuji.g1000.drawn];
+    }), [50000, 3, 0], "景品を見ただけではお金・くじ券・玉は減らない");
+  }, portrait);
+
   await check("kuji-glass-single", async page => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
     for (const rank of ["C", "LAST"]) {

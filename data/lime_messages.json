@@ -1146,7 +1146,7 @@
         },
         {
           "text": "ゆっくり休んでください",
-          "response": "おう。あんちゃんも、休む日は休みなせえ",
+          "response": "おう。そっちも、休む日は休みなせえ",
           "affinity": 1
         }
       ]
@@ -1202,7 +1202,7 @@
         },
         {
           "sender": "kumicho",
-          "text": "客に褒められて、裏で鼻をすすってやがった。あんちゃんにも礼を言っといてくれとさ"
+          "text": "客に褒められて、裏で鼻をすすってやがった。あの時のお礼を伝えてくれとさ"
         }
       ],
       "replies": [
@@ -1266,7 +1266,7 @@
         },
         {
           "sender": "kumicho",
-          "text": "だが、あんちゃんの煙を楽しみにしてるのは本当でさ"
+          "text": "だが、どんな煙が出てくるか、楽しみにしてるのは本当でさ"
         }
       ],
       "replies": [
@@ -3764,6 +3764,7 @@
       "id": "lime_ch5_ayatori_title",
       "sender": "ayatori",
       "chapter": 5,
+      "overseas_guest": false,
       "trigger_condition": "ch5_started",
       "trigger_day": 2,
       "region": "home",
@@ -3796,9 +3797,46 @@
       ]
     },
     {
+      "id": "lime_ch5_ayatori_title_guest",
+      "sender": "ayatori",
+      "chapter": 5,
+      "overseas_guest": true,
+      "trigger_condition": "ch5_started",
+      "trigger_day": 2,
+      "region": "home",
+      "type": "chat",
+      "messages": [
+        {
+          "sender": "ayatori",
+          "text": "煙幕に戻って、決勝の録画を見直したよ"
+        },
+        {
+          "sender": "ayatori",
+          "text": "会場じゃ、君の手元を見るのに夢中でね。自分の顔が映ってたのに気づかなかった"
+        },
+        {
+          "sender": "ayatori",
+          "text": "優勝おめでとう。あの時の熱の入れ方、今度聞かせて"
+        }
+      ],
+      "replies": [
+        {
+          "text": "どんな顔してました？",
+          "response": "君と同じ顔。二人とも、眉間にしわが寄ってた",
+          "affinity": 1
+        },
+        {
+          "text": "今度、煙幕に行かせてください",
+          "response": "いいよ。伏せたままの一台、用意しとく",
+          "affinity": 2
+        }
+      ]
+    },
+    {
       "id": "lime_ch5_kumicho_title",
       "sender": "kumicho",
       "chapter": 5,
+      "overseas_guest": false,
       "trigger_condition": "ch5_started",
       "trigger_day": 3,
       "region": "home",
@@ -3807,11 +3845,48 @@
       "messages": [
         {
           "sender": "kumicho",
-          "text": "あんちゃん、世界一の知らせ、こっちにも届いてやすぜ"
+          "text": "世界一の知らせ、こっちにも届いてやすぜ"
         },
         {
           "sender": "kumicho",
-          "text": "店の前を通る連中まで、あんちゃんの名を口にしてやしてね"
+          "text": "店の前を通る連中まで、優勝の話をしてやしてね"
+        },
+        {
+          "sender": "kumicho",
+          "text": "柚ヶ谷に来るついでがありゃ、一服つけていきなせえ"
+        }
+      ],
+      "replies": [
+        {
+          "text": "近いうちに伺います",
+          "response": "おう。炭を起こして待ってやす",
+          "affinity": 2
+        },
+        {
+          "text": "なんだか照れますね",
+          "response": "照れるこたぁねえ。胸を張りなせえ",
+          "affinity": 1
+        }
+      ]
+    },
+    {
+      "id": "lime_ch5_kumicho_title_guest",
+      "sender": "kumicho",
+      "chapter": 5,
+      "overseas_guest": true,
+      "trigger_condition": "ch5_started",
+      "trigger_day": 3,
+      "region": "home",
+      "exclude_flag": "ch2_kumicho_after_ch2_done",
+      "type": "chat",
+      "messages": [
+        {
+          "sender": "kumicho",
+          "text": "兄弟、世界一の卓、いい眺めでやしたぜ"
+        },
+        {
+          "sender": "kumicho",
+          "text": "店に戻ったら、若いのが代わる代わる土産話をせがみやしてね"
         },
         {
           "sender": "kumicho",
@@ -3835,6 +3910,7 @@
       "id": "lime_ch5_kuraudo_title",
       "sender": "kuraudo",
       "chapter": 5,
+      "overseas_guest": false,
       "trigger_condition": "ch5_started",
       "trigger_day": 5,
       "region": "home",
@@ -3853,6 +3929,38 @@
         {
           "text": "十分、伝わりました",
           "response": "……そう。なら、よかった",
+          "affinity": 2
+        },
+        {
+          "text": "今度、お店に行きます",
+          "response": "……うん。流す曲、選んどく",
+          "affinity": 1
+        }
+      ]
+    },
+    {
+      "id": "lime_ch5_kuraudo_title_guest",
+      "sender": "kuraudo",
+      "chapter": 5,
+      "overseas_guest": true,
+      "trigger_condition": "ch5_started",
+      "trigger_day": 5,
+      "region": "home",
+      "type": "chat",
+      "messages": [
+        {
+          "sender": "kuraudo",
+          "text": "……改めて、優勝おめでとう"
+        },
+        {
+          "sender": "kuraudo",
+          "text": "決勝の拍手、客席で録っとけばよかった。店のスピーカーで、聴かせたかった"
+        }
+      ],
+      "replies": [
+        {
+          "text": "あの音、俺も覚えてます",
+          "response": "……うん。あれ、半分くらい俺かも",
           "affinity": 2
         },
         {

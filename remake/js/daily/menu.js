@@ -602,7 +602,7 @@ function peopleTab(choose, seen) {
     const fillDetail = () => {
       if (detail.childElementCount) return;
       const memory = recentMemoryEcho(id);
-      const hint = !lover && relation.label !== "友達" && relation.hint;
+      const hint = relation.hint;
       const gifts = owned.filter(e => e.gift?.from === id).map(e => e.name);
       if (memory) detail.append(el("p.dm-memory", { text: memory }));
       if (hint) detail.append(el("p.dm-hint", { text: hint }));
@@ -647,8 +647,9 @@ function peopleTab(choose, seen) {
       ]),
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
+      state.chapter === 5 ? el("p", { text: "第5章で初めて迎える節目は、ヌールを除いて友達になる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
       el("p", { text: "♥は親しさ。交流の進み方は相手によって異なる。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は♥5でその節目へ（恋愛・友情のどちらでも受け取れる）。" }),
-      el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。LIMEの連絡先があれば、友達・恋人になった後も交流は続く。" }),
+      el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。交際後はデートやLIMEで絆がLv5まで深まる。" }),
     ]),
   ];
 }

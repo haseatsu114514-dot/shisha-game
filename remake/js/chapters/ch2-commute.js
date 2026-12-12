@@ -72,11 +72,12 @@ export async function readMorningStationCommute({ to }) {
   if (state === owner && result && !result.cancelled) save();
 }
 
-/** 映画の約束は柚ヶ谷で待ち合わせる。往路を先に保存し、中断後は現地から再開する。 */
+/** 映画・一服の約束は待ち合わせの街へ。往路を先に保存し、中断後は現地から再開する。 */
 export async function travelToLocalInvitation(destination) {
   if (!destination) return true;
   if ((destination.region || "home") === "home") return returnCityHome();
-  if (destination.id !== "rojiura_cinema" || state.flags._ch2_region === "widehanga") return true;
+  if (state.flags._ch2_region === "widehanga") return true;
+  if (destination.id !== "rojiura_cinema" && !(destination.region === "widehanga" && destination.id?.startsWith("friend_"))) return true;
   const owner = state;
   const trip = prepareStationTrip(owner, regions, "widehanga");
   if (!trip?.commit(owner, { persist: save })) return false;

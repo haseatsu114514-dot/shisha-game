@@ -1,5 +1,5 @@
 // 全工程で共有するゲーム内の実効温度帯。位置と許容幅を独立に計算する。
-import { SHAPES, SHAPE_IDS, hagalSpec, rokuroShape } from "../core/rokuro.js";
+import { ROKURO_FAMILIES, SHAPE_IDS, hagalSpec, rokuroFamily, rokuroKey, rokuroShape } from "../core/rokuro.js";
 import { DB } from "../core/data.js";
 import { flavorFamily, mixMasteryProfile } from "../core/flavor-mastery.js";
 import { leafDamageRatio, LEAF_DAMAGE } from "./flavor-life.js";
@@ -229,9 +229,13 @@ export function flavorMakerProblems(items) {
   });
 }
 
+// 形ごとの熱特性は同じ。器の構造による違いは本編共通のHMDとの相性で反映する。
+const rokuroSpecs = ROKURO_FAMILIES.flatMap(family =>
+  SHAPE_IDS.map(shape => hagalSpec({ family, shape, grade: "C" })));
+
 export const EQUIP_WIDTH_FACTORS = Object.freeze({
   bowl: Object.freeze({
-    ...Object.fromEntries(SHAPE_IDS.map(shape => ["rokuro_" + shape, SHAPES[shape].widthFactor])),
+    ...Object.fromEntries(rokuroSpecs.map(spec => [spec.id, spec.widthFactor])),
     silicone_bowl: 1.00, hagal_80beat: 1.08, nightside_premier_hagal: 1.12, kumogama_phunnel: 1.10,
     suyaki_hagal: 0.90, suyaki_minto: 0.90, suyaki_adam: 0.90, suyaki_naru: 0.90,
     suyaki_sumi: 0.90, suyaki_tsumugi: 0.90, suyaki_rio: 0.90, suyaki_hiyori: 0.90, suyaki_samechan: 0.90,
@@ -313,10 +317,10 @@ export const EQUIP_CATEGORY_GUIDE = Object.freeze({
 
 const flatThreePower = coalWarmth({ equip: { charcoal: "flat_charcoal" } }).power;
 export const EQUIP_THERMAL_SPECS = Object.freeze({
-  ...Object.fromEntries(SHAPE_IDS.map(shape => {
-    const spec = hagalSpec({ shape, grade: "C" });
-    return [spec.id, Object.freeze({ ...spec, type: "bowl", bowlType: "straight", warmup: `容量${spec.capacity}g`, hold: `示温釉・${spec.quirk}`,
-      summary: `自分で挽いた雲窯の器。熱で藍から朱へ色が移る示温釉で、蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める。${spec.quirkNote}。` })];
+  ...Object.fromEntries(rokuroSpecs.map(spec => {
+    const structure = spec.family === "phunnel" ? "中央1穴のファンネル" : "底に5穴あるストレート";
+    return [spec.id, Object.freeze({ ...spec, type: "bowl", bowlType: spec.family, warmup: `容量${spec.capacity}g`, hold: `示温釉・${spec.quirk}`,
+      summary: `自分で挽いた${structure}。熱で藍から朱へ色が移る示温釉で、蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める。${spec.quirkNote}。` })];
   })),
   silicone_bowl: Object.freeze({
     id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,
@@ -419,8 +423,10 @@ export function handlingFactor(cs, key) {
 
 export function equipSpecOf(id, pieces) {
   const shape = rokuroShape(id);
-  if (shape && pieces?.[shape]) {
-    const spec = hagalSpec({ shape, grade: pieces[shape].grade, tier: pieces[shape].tier, warped: pieces[shape].warped });
+  if (shape && pieces) {
+    const family = rokuroFamily(id);
+    const piece = pieces[rokuroKey(shape, family)];
+    const spec = piece && hagalSpec({ family, shape, grade: piece.grade, tier: piece.tier, warped: piece.warped });
     if (spec) return { ...EQUIP_THERMAL_SPECS[id], ...spec };
   }
   if (EQUIP_THERMAL_SPECS[id]) return EQUIP_THERMAL_SPECS[id];

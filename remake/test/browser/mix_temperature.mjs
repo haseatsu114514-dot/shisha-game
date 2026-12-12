@@ -83,8 +83,8 @@ await suite("mix-temperature", async check => {
       addFlavorStock("white_gummy_bear", 12);
       addFlavorStock("death_by_ice", 12);
       QA.cs.staffPractice = true;
-      QA.core.state.owned.push("hagal_80beat", "rokuro_wan");
-      QA.cs.rokuroPieces = { wan: { grade: "S", warped: false } };
+      QA.core.state.owned.push("hagal_80beat", "rokuro_wan", "rokuro_wan_phunnel");
+      QA.cs.rokuroPieces = { wan: { grade: "S", warped: false }, wan_phunnel: { grade: "B", warped: false } };
       const { stepPanel } = await import("./js/craft/session.js");
       QA.run = QA.steps.pickEquipment(stepPanel("setup", "機材 ハガル"), QA.cs, "bowl").then(() => QA.steps.stepMix(QA.cs));
     });
@@ -92,11 +92,15 @@ await suite("mix-temperature", async check => {
     const add = id => selector(`mix-select-${id}`);
     const comparison = selector("gear-compare");
     await comparison.locator("summary").waitFor();
+    assert.equal(await page.locator('[data-test="opt-rokuro_wan"] .equipment-family').innerText(), "ストレート");
+    assert.equal(await page.locator('[data-test="opt-rokuro_wan_phunnel"] .equipment-family').innerText(), "ファンネル");
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     assert.match(await comparison.locator("li").filter({ hasText: "80beat" }).textContent(), /一口で ＋12 → 15%/);
     // 雲窯の器は評価で広さが変わらない（2026-12-02 RKR14。椀は ×0.96 で、店のハガルより狭い）
-    assert.match(await comparison.locator("li").filter({ hasText: "雲窯の椀" }).textContent(), /適温の幅 1.04 → 1倍/);
+    for (const name of ["雲窯の椀ハガル", "雲窯の椀ファンネル"]) {
+      assert.match(await comparison.locator("li").filter({ hasText: name }).textContent(), /適温の幅 1.04 → 1倍/);
+    }
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();

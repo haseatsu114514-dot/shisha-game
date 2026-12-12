@@ -118,37 +118,34 @@ async function runReverseCase() {
   console.log("[reel-visuals] PASS reverse: frozen, staggered backwards with holds, then 777");
 }
 
-async function runLockCase(press) {
-  output.textContent = `検証中: 第一停止 ${press ? "入力" : "自動"}`;
+async function runLockCase(tap) {
+  output.textContent = `検証中: 第一停止後の間 ${tap ? "タップあり" : "操作なし"}`;
   force("big", "lock");
-  const [first, second, third] = document.querySelectorAll(".rw-stop");
-  check(first && !first.disabled && second.disabled && third.disabled, "第一停止だけが押せる状態になっていない");
-  if (press) first.click();
-  await waitFor(() => document.querySelector(".reel-widget.stop-buttons-locked"), press ? 1000 : 3000);
+  check(!document.querySelector(".rw-stop, .rc-push"), "自動停止にボタンが残っている");
+  await waitFor(() => document.querySelector(".reel-widget.stop-lights-locked"), 3000);
   const reels = smallReels();
+  const middleLight = document.querySelector(".reel-widget .rw-rail i:nth-child(2)");
+  const dimmed = getComputedStyle(middleLight).color;
   const left = pos(reels[0], 26);
   const moving = reels.slice(1).map(strip => strip.getAnimations()[0]);
   const startTimes = moving.map(animation => animation?.currentTime);
-  check(first.disabled && second.disabled && third.disabled, "停止ボタンがロックされていない");
   check(symbolAt(reels[0])?.classList.contains("sym-seven"), "第一停止で左に7が止まらない");
-  second.click();
-  third.click();
+  if (tap) { reels[1].click(); reels[2].click(); }
   await sleep(400);
   check(pos(reels[0], 26) === left && moving.every((animation, i) => animation?.currentTime > startTimes[i]) &&
     !document.querySelector(".rw-lamp.lit"), "告知前に左が動いたか、中・右の回転が止まった");
-  await waitFor(() => !second.disabled);
-  check(document.querySelector('.lamp-lit[data-lamp-pattern="rainbow"]') && third.disabled &&
+  await waitFor(() => document.querySelector('.lamp-lit[data-lamp-pattern="rainbow"]'));
+  check(getComputedStyle(middleLight).color !== dimmed, "虹ランプの点灯で停止灯が復帰しない");
+  check(!document.querySelector(".stop-lights-locked") &&
     document.querySelectorAll(".rw-strip.spinning").length === 2, "中・右が回転したまま虹ランプが光らない");
-  if (press) second.click();
-  await waitFor(() => !third.disabled);
+  await waitFor(() => !reels[1].classList.contains("spinning"));
   check(reels[2].classList.contains("spinning") && symbolAt(reels[1])?.classList.contains("sym-seven") &&
     pos(reels[0], 26) === left, "第三停止を待つ間に左・中の7が揃わない");
-  if (press) third.click();
   await waitFor(() => document.querySelector(".rc-board.done.landed"));
-  check(!first.isConnected && !document.querySelector(".rc-strip.spinning"), "揃いのあとに停止ボタンか回転が残っている");
+  check(!document.querySelector(".rw-stop, .rc-push, .rc-strip.spinning"), "揃いのあとに停止ボタンか回転が残っている");
   check(smallReels().every(strip => symbolAt(strip)?.classList.contains("sym-seven")), "ロック解除後に7が揃わない");
   await waitFor(() => !document.querySelector(".rc-board"));
-  console.log(`[reel-visuals] PASS stop buttons: ${press ? "manual" : "automatic"}, middle/right spin until rainbow, then 777`);
+  console.log(`[reel-visuals] PASS automatic stops: ${tap ? "taps ignored" : "no input"}, middle/right spin until rainbow, then 777`);
 }
 
 function colorPreview() {

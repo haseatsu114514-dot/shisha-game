@@ -475,8 +475,10 @@ export function hasNewEvent(spot) {
   }
   // 章の側の行き先（第3章の東京など）は、自分で新しい話があるかを返せる。
   if (typeof spot.hasNew === "function") return !!spot.hasNew();
-  if (spot.kind === "tonari") return state.visitedDay.tonari_baito !== state.day && hasNewStory("sumi")
-    || state.visitedDay.tonari_customer !== state.day && tsumugiAtTonari(state) && hasNewStory("tsumugi")
+  if (spot.kind === "tonari") return state.slot === 0 && state.visitedDay.tonari_baito !== state.day
+    && (hasNewStory("sumi") || finaleAtVisit("sumi", 1) || bondAfterNext(state, "sumi")?.kind === "story")
+    || state.visitedDay.tonari_customer !== state.day && tsumugiAtTonari(state)
+      && (hasNewStory("tsumugi") || bondAfterNext(state, "tsumugi")?.kind === "story")
     || hiyoriAtTonari();
   if (spot.kind === "shop") return !rioUnavailable(state) && hasNewStory("rio");
   if (spot.charId === "samechan") {
@@ -556,11 +558,11 @@ export function spotDetailLabel(spot) {
   return category ? `${spot.label}（${category}）` : spot.label;
 }
 
-export function hasContact(id) {
+export function hasContact(id, { remember = true } = {}) {
   if (id === "uezono" || id === "sensu") return false; // 上園・千須会長とは大会などで会い、LIME は交換しない。
   if (state.contacts.includes(id)) return true;
   if (state.flags[`_lime_contact_${id}`] || storyCount(id) >= (LIME_EXCHANGE[id] || 99)) {
-    state.contacts.push(id);
+    if (remember) state.contacts.push(id);
     return true;
   }
   return false;
@@ -892,7 +894,11 @@ export async function restAtHome(spot, { fullDay = false, call = null } = {}) {
   const rain = rainy ? chapterRainScene("rest", state, DB.dialogues, true) : null;
   const result = await play(callId || (fullDay ? "remake_rest_day" : rain || turn?.id || REST_SCENES[0]));
   if (state !== owner || !result || result.cancelled) return;
-  if (callId) call.done?.(owner);
+  if (callId) {
+    const reply = call.followUp ? await play(call.followUp) : null;
+    if (state !== owner || call.followUp && (!reply || reply.cancelled)) return;
+    call.done?.(owner, reply);
+  }
   if (turn) owner.flags[turn.key] = turn.count + 1;
   if (owner.chapter === 2) {
     if (!owner.flags._ch2_rest_taken) {

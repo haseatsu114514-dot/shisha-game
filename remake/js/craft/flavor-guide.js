@@ -2,6 +2,7 @@ import { equipmentFamilyName } from "./equipment-style.js";
 // 葉の情報は熟練度で分かっていく（買ったばかりはざっくり。craft/flavor-knowledge.js・2026-12-04 FMI01〜03）。強さと品質、素材と仕上がりを分ける。
 import { drawFeel } from "./draw-feel.js";
 import { state } from "../core/state.js";
+import { rokuroShape } from "../core/rokuro.js";
 import { DB } from "../core/data.js";
 import { floralLayers } from "../core/growth-effects.js";
 import { el, clamp } from "../core/util.js";
@@ -122,10 +123,12 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
 }
 
 // 文言は現行の計算に効く性能に限る。HMDの未接続の温まり方・蓄熱は説明しない。
+const ROKURO_USE = {
+  tsutsu: ["最大18g。深い筒に熱がこもり、適温の幅は狭め", "蒸らしで早く温まり、冷めにくい"],
+  wan: ["最大15g。適温の幅はやや狭め", "示温釉の色がいちばん読みやすい"],
+  hira: ["最大13g。浅く口が開き、適温の幅はふつう", "ひと口で熱が大きく動き、すぐ冷める"],
+};
 const EQUIPMENT_USE = {
-  rokuro_tsutsu: ["最大18g。深い筒に熱がこもり、適温の幅は狭め", "蒸らしで早く温まり、冷めにくい"],
-  rokuro_wan: ["最大15g。適温の幅はやや狭め", "示温釉の色がいちばん読みやすい"],
-  rokuro_hira: ["最大13g。浅く口が開き、適温の幅はふつう", "ひと口で熱が大きく動き、すぐ冷める"],
   silicone_bowl: ["12gの葉を使う基本の器", "容量を増やしたい時は別の器へ"],
   hagal_80beat: ["最大15g。葉を増やして厚みを出す", "多く詰めるほど蒸らしは長め"],
   nightside_premier_hagal: ["最大15g。温度を合わせやすい器", "多く詰めるほど蒸らしは長め"],
@@ -148,7 +151,7 @@ export function equipmentUse(item) {
   if (item?.type === "homeware" && Number.isFinite(item.home_xp)) {
     return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}（卓上台は6）`, caution: "店や大会で作る一台の点数は変わらない" };
   }
-  const [use, caution] = EQUIPMENT_USE[item?.id] || (String(item?.id || "").startsWith("suyaki_")
+  const [use, caution] = ROKURO_USE[rokuroShape(item?.id)] || EQUIPMENT_USE[item?.id] || (String(item?.id || "").startsWith("suyaki_")
     ? ["大容量。使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
     : [item?.description || "", ""]);
   return { use, caution };
