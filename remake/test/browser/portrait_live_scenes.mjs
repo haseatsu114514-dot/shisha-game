@@ -260,14 +260,12 @@ await suite("portrait_live_scenes", async check => {
     });
     await floorOpen(page);
     const floor = button(page, "vt-floor");
-    const history = floor.locator(".fl-history");
-    const readHistory = async (...lines) => {
-      await floor.locator('[data-act="fl-history"]:visible').first().tap();
-      await history.waitFor();
-      const text = await history.textContent();
-      for (const line of lines) assert.ok(line && text.includes(line), `会話に「${line}」が残る`);
-      await floorAct(page, "fl-history-close");
-      await history.waitFor({ state: "hidden" });
+    const next = floor.locator('.fl-next[data-act="fl-table"]');
+    const quote = floor.locator(".fl-quote");
+    const checkBand = async title => {
+      const band = floor.locator('.fl-band[data-on="true"]');
+      assert.ok((await band.textContent()).includes(title), title);
+      assert.ok(await band.evaluate(el => el.getAnimations({ subtree: true }).length > 0), `${title}の演出`);
     };
     const lines = await page.evaluate(async () => {
       const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
@@ -280,12 +278,13 @@ await suite("portrait_live_scenes", async check => {
         relax: floorSmallTalk(scene.s, guest, "relax"), bye: floorSmallTalk(scene.s, guest, "bye") };
     });
     await floorAct(page, "fl-start");
+    await checkBand("営業開始！");
     await floorLive(page);
+    assert.equal(await floor.locator(".fl-history, .fl-journal, [data-act=fl-history]").count(), 0);
     await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
-    await floor.locator('.fl-next[data-act="fl-table"]').tap();
-    assert.ok((await floor.locator(".fl-quote").textContent()).includes(lines.order));
-    await readHistory(lines.welcome, lines.order);
-    assert.equal(await floor.locator(".phone").getAttribute("data-fl-mode"), "panel");
+    assert.ok(lines.welcome && (await quote.textContent()).includes(lines.welcome));
+    await next.tap();
+    assert.ok((await quote.textContent()).includes(lines.order));
     await floor.locator('.fl-opt[data-rating="best"]').first().tap();
     const mood = await page.evaluate(() => {
       const scene = window.floorScene;
@@ -293,36 +292,51 @@ await suite("portrait_live_scenes", async check => {
       scene.advance(table().make.left);
       return table().mood;
     });
-    // 直近の一言から、本人の来店時の話に戻れる。読んでいる間は営業中でも時計が止まる。
-    await floor.locator(".fl-recent [data-act=fl-read]").first().tap();
-    await history.waitFor();
-    assert.equal(await history.locator("select").inputValue(), "g1");
-    assert.ok((await history.locator("ol").textContent()).includes(lines.welcome));
-    await page.evaluate(() => {
-      const scene = window.floorScene, before = scene.s.t;
-      scene.speed = 1;
-      scene.tick(scene.lastAt + 1000);
-      scene.speed = 0;
-      if (scene.s.t !== before) throw new Error("会話帳を読んでいる間に時間が経過した");
-    });
-    await page.keyboard.press("Escape");
-    await history.waitFor({ state: "hidden" });
+    const recent = await floor.locator(".fl-recent").textContent();
+    assert.ok(recent.includes(lines.welcome) && recent.includes(lines.order), "直近の声を店内で読める");
     await floor.locator(".fl-check-in").tap();
-    assert.ok((await floor.locator(".fl-quote").textContent()).includes(lines.relax));
+    assert.ok(lines.relax && (await quote.textContent()).includes(lines.relax));
     assert.equal(await floor.locator('[data-act="fl-check-in"]:enabled').count(), 0);
     const id = await page.evaluate(before => {
       const scene = window.floorScene, table = scene.s.tables[scene.sel - 1];
       if (table.mood <= before) throw new Error("声をかけると機嫌がよくなる");
-      table.extended = true; // おかわりの抽選を終えた状態で会計へ
-      table.stayEnd = scene.s.t + 1;
+      // 閉店11秒前に話しかけてもらい、残り1秒で会計する。
+      scene.s.length = scene.s.t + 23;
+      table.stayEnd = scene.s.length - 1;
+      table.nextCall = scene.s.t + 1;
+      table.wants = [{ type: "chatty", at: table.nextCall }];
       scene.advance(1);
       return table.id;
     }, mood);
+    await next.tap();
+    assert.deepEqual(await floor.locator(".fl-opt-text b").allTextContents(), ["温度", "お水", "吸い方", "会話"]);
+    await floor.getByRole("button", { name: "会話する", exact: true }).tap();
+    const reply = await page.evaluate(() => window.floorScene.s.log.find(e => e.type === "care")?.reply);
+    await floorLive(page);
+    assert.ok(reply && (await floor.locator(".fl-recent").textContent()).includes(reply), "会話の返事が残る");
+    const countdown = floor.locator(".fl-countdown b");
+    await page.evaluate(() => window.floorScene.advance(2));
+    assert.ok(await countdown.isVisible());
+    assert.equal(await countdown.textContent(), "10");
+    const dial = floor.locator(".fl-countdown");
+    assert.equal(await dial.getAttribute("data-last"), "false");
+    assert.ok(await dial.evaluate(el => {
+      const d = el.getBoundingClientRect();
+      return [...el.closest(".phone").querySelectorAll(".fl-table, .fl-service")].every(node => {
+        const box = node.getBoundingClientRect();
+        return d.right <= box.left || d.left >= box.right || d.bottom <= box.top || d.top >= box.bottom;
+      });
+    }), "残り秒が卓や操作の列に重ならない");
+    await page.evaluate(() => window.floorScene.advance(19));
+    assert.equal(await countdown.textContent(), "1");
+    assert.equal(await dial.getAttribute("data-last"), "true");
     await floor.locator(`.fl-table[data-id="${id}"][data-need="bill"]`).tap();
+    await checkBand("営業終了！");
     await floor.locator('[data-act="fl-result-next"]').waitFor();
-    assert.ok((await floor.locator(".fl-farewell").textContent()).includes(lines.bye));
-    await readHistory(lines.welcome, lines.order, lines.relax, lines.bye);
-  }, { ...options, viewport: { width: 320, height: 568 } });
+    assert.equal(await floor.locator(".fl-result").getAttribute("data-rank"), "S");
+    assert.ok(lines.bye && (await floor.locator(".fl-farewell").textContent()).includes(lines.bye));
+    assert.equal(await floor.locator('[data-act="fl-history"], [data-act="fl-read"]').count(), 0);
+  }, { ...options, viewport: { width: 320, height: 568 }, reducedMotion: "no-preference" });
 
   await check("floor-guest-frames-follow-guest-type-and-acquaintance", async page => {
     await start(page, { chapter: 1 });

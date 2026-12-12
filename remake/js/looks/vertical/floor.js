@@ -11,7 +11,7 @@ import { FloorScene } from "./floor-scene.js";
 import { esc, plain, ICONS, icon } from "./stage-kit.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { floorResult } from "../../daily/tonari-floor-model.js";
-import { state } from "../../core/state.js";
+import { config, state } from "../../core/state.js";
 import { DB } from "../../core/data.js";
 import { hasMetCharacter } from "../../core/title-art-unlock.js";
 import { showScreen, clearScreen } from "../../core/ui.js";
@@ -102,6 +102,7 @@ export async function runVerticalFloor({
     let done = false, raf = 0, scene = null;
     const phone = {
       el, fixed: false, extOpts: {},
+      seVolume: () => config.mute || config.muted ? 0 : config.seVolume,
       loadRep: (id) => floorRep(owner, id),
       saveRep: (id, rep) => { pendingRep = { id, rep }; },
       seenGuests: readGalleryProgress().floorGuests,
@@ -126,17 +127,16 @@ export async function runVerticalFloor({
       scene?.relayout?.();
     };
     // マウスで押した卓や、矢印で移る前のボタンを Enter で再び押さないようにする。
-    // Tab で選んだボタンと会話帳の操作はブラウザに任せる。
+    // Tab で選んだボタンの操作はブラウザに任せる。
     const blurButton = () => {
       if (root.activeElement?.matches("button")) root.activeElement.blur();
     };
     const onClick = (event) => {
-      if (event.detail > 0 && !scene.refs.history.open) blurButton();
+      if (event.detail > 0) blurButton();
       scene.onClick(event);
     };
     const onKey = (event) => {
-      // 会話帳ではブラウザの選択欄・スクロール・Escをそのまま使う。
-      if (done || !scene || scene.refs.history.open) return;
+      if (done || !scene) return;
       const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
       if (dir) { event.preventDefault(); blurButton(); scene.move(dir); return; }
       if (event.key === "Enter" || event.key === " ") {

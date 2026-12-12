@@ -4,7 +4,7 @@
 // 十字キーと丸ボタンは置かない（2026-11-27 オーナー「縦レイアウトは必ず十字ボタンや決定ボタンはいらない　その分を専用UIに」・VPM07）。
 // 卓のボックスを押すと、下の画面がその卓のものに替わる（オーナー「卓をタップすると下画面がそれに応じたUIになる感じがいいかも」）:
 //   上から、その卓の客と一言／店内の声かミックス案（2列。頼みを聞いている間は、4つの手に替わる）／シャッフル・フィーバー・休止。
-//   注文と頼みを聞いている間や、会話帳を開いている間は、店の時間が止まる（本編の「接客の画面」と同じ）。炭の調整・会計は、押したらその場で済む（本編と同じ）。
+//   注文と頼みを聞いている間は、店の時間が止まる（本編の「接客の画面」と同じ）。炭の調整・会計は、押したらその場で済む（本編と同じ）。
 // 上の画面（画面の上半分ほど）は、tonari のフロアの絵（カウンターの中から見た店内。この画面に合わせて作った正方形の絵。VPM25・VPM26）。
 //   席は、奥の壁に沿って3つ、手前の左右に内向きで2つ。客は、席ごとの横長のカード（顔・気分や用件の札・残り秒か満足の顔）で出す。
 //   用件があるカードには「押す」の印（指の印と、聞く・整える・会計）が出て、上の画面を押せば進むと分かる（VPM26）。空いた席は、番号の小さな札だけ。
@@ -16,7 +16,7 @@
 //   アダムのダブルアップル（VPM28。試作専用）: アダムの注文を選んでシャッフルすると、ミックス案がすべてダブルアップルになる。出した後は、もとの並びへ戻る。
 //   ミックス案（VPM21）: はじめは4つ。心得の盤で6つまで開く（未解放枠は鍵の札）。本編の規則の handSize を、店の差し替えで渡す。
 //   ケアの手（VPM24）: 「炭を替える」「炭を下ろす」を「温度調整」ひとつにした。「あとで」は無い。
-// 会計の客が出たら、チリーンと鳴らす（VPM13。音はこの一つだけ）。
+// 開店・閉店のチャイムと、会計を待つ客の卓上ベル（VPM13）。
 // 本編の進行・所持金・保存には触れない（試作として開いた時）。
 // 本編の縦画面の店番（2026-12-02 #4639）も、この画面を使う: remake/js/looks/vertical/floor.js が `main`（店・seed・回数・章・遊びに来る人・心得の盤・昼夜・
 //   一緒に立つ人・チュートリアル）を渡して開き、店の評判はセーブに、結果は本編の精算（floorResult）に返す。試作だけの決まりも、そのまま本編の決まりになる。
@@ -28,6 +28,7 @@ import {
 } from "../../daily/tonari-floor-model.js";
 import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
+import { careIllustration, venueMark } from "./floor-illustrations.js";
 import { floorSmallTalk } from "../../daily/floor-small-talk.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
 // 心得の盤の効き目（VPM19・SBD157）: 1台表示で縦の盤に灯したマス（phone.boardPlay）を本編と同じ式（growthFloorPerks）で読み、店番に効かせる
@@ -45,9 +46,9 @@ const WISH = Object.fromEntries(WISHES.map((w) => [w.id, w]));
 const seconds = (ticks) => Math.ceil(ticks * FLOOR_TICK_MS / 1000);
 const yen = (n) => `${Math.round(n).toLocaleString("ja-JP")}円`;
 const quoted = (text) => (text.startsWith("（") ? text : `「${text}」`);
-/** 雑談の返しを言った人（はじめ・つむぎ）の名前。 */
+/** 会話の返しを言った人（はじめ・つむぎ）の名前。 */
 const talker = (by) => CHAT_SPEAKERS[by] || CHAT_SPEAKERS.hajime;
-const BAND_MS = 1500; // 画面を横切る帯（営業開始・フィーバー・営業終了）が出ている長さ。本編と同じ
+const BAND_MS = 1850; // 一斉に看板が開いて閉じるまで。営業の残り時間には含めない。
 const ARRIVAL_LABEL_TICKS = 6;
 const SALES_STEP = 10000;
 /** 店番専用に切り直した顔がある人物（img/ui/tonari-floor/visitors/<charId>.webp。#4989） */
@@ -101,10 +102,9 @@ const REP_STEP = 25, REP_RARE = 10;             // 店の評判（積み上げ�
 const REP_KEY = "portrait-stage/floor-rep";     // 試作だけの保存先（この端末のブラウザ。本編のセーブには触れない）
 const REP_SAMPLE = 48;                          // 見本一覧に並べる時の、はじめの評判
 const ADAM_MIX = "apple";                        // アダムのダブルアップル（VPM28）: ダブルアップル単
-// ケアの手（VPM24）: 温度調整＝本編の「炭を替える」「炭を下ろす」を一つにしたもの。ほかの3つは本編の名前のまま
-// 見える文言は短い語（#4646 A1）。読み上げ（aria-label）には元の文（label）を残す
-const CARE_SHORT = { heat: "温度", water: "お水", teach: "吸い方", chat: "雑談" };
-const CARE = [{ id: "heat", label: "温度調整" }, ...["water", "teach", "chat"].map((id) => ({ id, label: VERBS.find((v) => v.id === id).label }))].map((c) => ({ ...c, short: CARE_SHORT[c.id] }));
+// 温度は「炭を替える」「炭を下ろす」をひとつにする。読上げでは操作の全文を伝える。
+const CARE = Object.entries({ heat: "温度", water: "お水", teach: "吸い方", chat: "会話" })
+  .map(([id, short]) => ({ id, short, label: id === "heat" ? "温度調整" : VERBS.find((v) => v.id === id).label }));
 
 // 記号（24×24。本編 remake/js/daily/tonari-floor-art.js の GLYPHS と同じ形）
 const FL_ICONS = {
@@ -273,7 +273,7 @@ export class FloorScene {
     const fast = main ? 1 : Number(new URLSearchParams(location.search).get("fast")) || 1;
     Object.assign(this, { mode: "intro", sel: 1, panel: null, pausePick: 0, speed: 1, fast, carry: 0, lastAt: 0, coach: null, band: false,
       salesShown: 0, salesMark: 0, lastOutlook: null, outlookAt: -99, lastCalled: false, duskShown: false, feverSalesAt: 0, resultPage: 0,
-      back: {}, logs: [], lineLog: "", said: {}, voices: [], showHand: false, reopen: 0, rep: this.repStart, repGain: 0, adam: null, recentArrival: null });
+      back: {}, logs: [], lineLog: "", said: {}, voices: [], voiceNo: 0, departure: {}, farewell: null, showHand: false, reopen: 0, rep: this.repStart, repGain: 0, adam: null, recentArrival: null });
     this.plan = floorPlan(this.s);
     this.preload();
   }
@@ -328,7 +328,7 @@ export class FloorScene {
     const venue = { id: this.venue.id, rules: { handSize: this.handSize, seatPick: "random" }, nights: { ...this.venue.nights, [def.id]: plan }, guests };
     // 昼から夜まで通しの店（tonari・ドバイ）は、営業の半ばで日が暮れる。夜だけの店（mukai）は、はじめから夜
     const night = this.nightOnly();
-    // rainy＝雨の日（雨の雑談を出す。雨の営業は、それだけで雨の日）
+    // rainy＝雨の日（雨の会話を出す。雨の営業は、それだけで雨の日）
     const s = createFloorNight({ venue, seed, level: opts.level, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
       rainy: !!main?.rainy, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
     const ids = Object.keys(s.guests), extras = ids.slice(-extra.length);
@@ -349,7 +349,7 @@ export class FloorScene {
   /** 客の顔・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
   preload() {
     const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL),
-      "mix-locked", ...CARE.map(({ id }) => `care-${id}`)].map((name) => this.art(name));
+      "mix-locked"].map((name) => this.art(name));
     for (const guest of Object.values(this.s.guests)) {
       if (guest.charId) continue;
       const m = this.guestImg(guest).match(/src="([^"]+)"/); if (m) urls.push(m[1]); // 実際に出す1枚だけ
@@ -365,7 +365,8 @@ export class FloorScene {
 
   destroy() {
     this.dead = true;
-    this.refs?.history.close();
+    this.actx?.close().catch(() => {});
+    this.actx = null;
     this.coachLayout?.disconnect();
     for (const id of this.timers) clearTimeout(id);
     this.timers.clear();
@@ -397,13 +398,17 @@ export class FloorScene {
             <i class="fl-outlook" role="img" aria-label="いまの調子: まだ分からない">${this.venue.ranks.filter((r) => r.min > 0).map((r) => `<u style="left:${r.min}%"></u>`).join("")}<i></i></i></span>
         </span>
       </div>
-      <div class="fl-tables" role="group" aria-label="全${this.rules.tableCount}卓">${tables}</div>
+      <div class="fl-tables" role="group" aria-label="全${this.rules.tableCount}卓">${tables}
+        <div class="fl-countdown" hidden role="timer" aria-label="閉店まで"><small>閉店まで</small><b></b><span>秒</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="10"/></svg>
+        </div>
+      </div>
       <nav class="fl-service" aria-label="店内">
         <div class="fl-next-slot"></div>
         <b class="fl-chain"></b>
-        <button class="fl-journal" data-act="fl-history">${icon("talk")}会話帳</button>
+        <span class="fl-sign">${venueMark(this.venue.id)}${this.venue.id === "dubai" ? "ドバイ" : esc(this.venue.name)}</span>
       </nav>
-      <div class="fl-band" data-on="false"></div>
+      <div class="fl-band" data-on="false" role="status"></div>
       <div class="fl-notice" data-on="false"></div>
       <i class="fl-flash"></i>
       <div class="body fl-body">
@@ -427,30 +432,23 @@ export class FloorScene {
       <svg class="fl-spotlight" aria-hidden="true" preserveAspectRatio="none" hidden>
         <path fill-rule="evenodd"></path><rect></rect>
       </svg>
-      <div class="fl-layer" data-slot="layer"></div>
-      <dialog class="fl-history" aria-label="今日の会話帳">
-        <header>${icon("talk")}今日の会話帳<small>時間停止中</small><button data-act="fl-history-close" autofocus>閉じる</button></header>
-        <select aria-label="お客さんを選ぶ"></select>
-        <ol></ol>
-      </dialog>`;
+      <div class="fl-layer" data-slot="layer"></div>`;
   }
 
   mount() {
     const { el } = this, q = (sel) => el.querySelector(sel);
+    el.dataset.venue = this.venue.id;
     this.refs = {
       room: q(".fl-room"), tables: [...el.querySelectorAll(".fl-table")].map((root) => ({ root, want: root.querySelector(".fl-want"), fx: root.querySelector(".fl-fx"),
         who: root.querySelector(".fl-who"), cell: root.querySelector(".fl-cell"), cue: root.querySelector(".fl-cue"), count: root.querySelector(".fl-count"), keys: {} })),
       clock: q(".fl-clock b"), timebar: q(".fl-timebar i"), sales: q(".fl-sales b"), outlook: q(".fl-outlook"),
       band: q(".fl-band"), notice: q(".fl-notice"), flash: q(".fl-flash"), line: q(".fl-line"),
       coach: q(".fl-coach"), coachText: q(".fl-coach .say-text"), deck: q(".fl-deck"), who: q(".fl-guest"), rows: q(".fl-rows"), head: q(".fl-mixhead"), busy: q(".fl-busy"), next: q(".fl-next-slot"), chain: q(".fl-chain"),
-      rank: q(".fl-rank"), history: q(".fl-history"),
+      rank: q(".fl-rank"), countdown: q(".fl-countdown"),
       spotlight: q(".fl-spotlight"),
       rep: { root: q(".fl-rep"), num: q(".fl-rep b") },
       acts: q('[data-slot="acts"]'), layer: q('[data-slot="layer"]'),
     };
-    const history = this.refs.history;
-    history.querySelector("select").onchange = (e) => this.drawHistory(e.target.value);
-    history.onclose = () => { this.lastAt = performance.now(); };
     if (this.nightOnly()) { this.duskShown = true; this.refs.room.dataset.dusk = "true"; } // 夜だけの店（mukai）・夜のシフトは、はじめから夜の絵
     if (this.shot) this.pose(this.shot);
     this.renderActs();
@@ -523,7 +521,7 @@ export class FloorScene {
     if (this.dead) return;
     const dt = Math.min(1000, now - (this.lastAt || now));
     this.lastAt = now;
-    if (this.phone.fixed || this.mode !== "live" || this.band || this.refs.history.open || document.hidden) return;
+    if (this.phone.fixed || this.mode !== "live" || this.band || document.hidden) return;
     if (this.coach && !this.coach.step.wait) return; // チュートリアルは、待つ段だけ時間が流れる（少し速く）
     this.carry += dt * (this.coach ? 2 : this.speed) * this.fast;
     let steps = 0;
@@ -599,23 +597,24 @@ export class FloorScene {
     if (line && line.textContent !== this.lineLog) line.textContent = this.lineLog;
   }
 
-  /* ── 音（会計の客が出た時の「チリーン」だけ。VPM13）。この試作に本編の音の仕組みは無いので、ここで鳴らす ── */
+  /* ── 音（開店・閉店の合図と会計ベル）。この試作に本編の音の仕組みは無いので、ここで鳴らす ── */
 
   /** 最初に画面を押した時に、音を鳴らせるようにする（ブラウザは、押す前の音を止める）。 */
   unlockAudio() {
     if (this.phone.fixed) return;
     try {
       this.actx ||= new (window.AudioContext || window.webkitAudioContext)();
-      if (this.actx.state === "suspended") this.actx.resume();
+      if (this.actx.state === "suspended") this.actx.resume().catch(() => {});
     } catch { this.actx = null; }
   }
 
   /** 卓上ベルの「チリーン」: 短く打つ音のあとに、高い澄んだ音が伸びる。 */
-  chime() {
+  chime(cue = "bill") {
     const ctx = this.actx;
-    if (!ctx || this.phone.fixed || ctx.state !== "running") return;
+    // iOS などではタップしたフレームに resume が完了しないことがある。
+    if (!ctx || this.phone.fixed || ctx.state === "closed") return;
     const t = ctx.currentTime, out = ctx.createGain();
-    out.gain.value = 0.2;
+    out.gain.value = 0.2 * (this.phone.seVolume?.() ?? 1);
     out.connect(ctx.destination);
     const ring = (freq, at, dur, vol) => {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -626,6 +625,12 @@ export class FloorScene {
       osc.connect(gain).connect(out);
       osc.start(t + at); osc.stop(t + at + dur + 0.05);
     };
+    if (cue !== "bill") {
+      // 開店は上り、閉店は下りのチャイム。看板の文字に合わせて鳴らす。
+      const phrase = cue === "open" ? [659, 988, 1319] : [1047, 784, 523];
+      phrase.forEach((note, i) => ring(note, .14 + i * .14, 1, .45));
+      return;
+    }
     ring(2093, 0, 0.1, 0.5);          // チ
     ring(2637, 0.08, 1.4, 0.9);       // リーン
     ring(2637 * 2.005, 0.08, 1.0, 0.28); // わずかにずらした倍音（鈴のうなり）
@@ -644,32 +649,24 @@ export class FloorScene {
     if (guestId && text) this.said[id] = { guestId, text };
   }
 
-  /** 来店から見送りまでを、卓を使い回しても本人ごとにたどれるようにする。保存はこの営業中だけ。 */
-  voiceHtml(row, link = false) {
+  /** 選択中の客と重なる分を含め、直近の三言だけ残す。卓が空いた後の一言は次の来客まで。 */
+  addVoice(guestId, table, label, text, staff = null) {
+    if (this.tutorial || !guestId || !text) return;
+    const row = { guestId, table, label, text, staff };
+    this.voices.push(row);
+    if (this.voices.length > 3) this.voices.shift();
+    this.voiceNo++;
+    if (label === "退店" || label === "お見送り") this.departure[table] = row;
+    if (label === "お見送り") this.farewell = row;
+  }
+
+  voiceHtml(row) {
     const { esc } = this.kit;
     const guest = this.s.guests[row.guestId];
     const name = row.staff ? talker(row.staff) : this.guestName(guest);
     const image = row.staff ? `<img src="${this.face(row.staff)}" alt="">` : this.guestImg(guest);
-    const open = link ? `<button data-act="fl-read" data-id="${row.guestId}" aria-label="${esc(name)}の会話を読む"></button>` : "";
     return `<li class="fl-voice" data-staff="${!!row.staff}">
-      ${image}<div><b>${row.table}卓　${esc(name)}</b><small>${row.label}</small><p>${esc(row.text)}</p></div>${open}</li>`;
-  }
-
-  drawHistory(id) {
-    const list = this.refs.history.querySelector("ol");
-    list.innerHTML = this.voices.filter((row) => !id || row.guestId === id).map((row) => this.voiceHtml(row)).join("");
-    list.scrollTop = id ? 0 : list.scrollHeight;
-  }
-
-  openHistory(guestId = "") {
-    if (this.band || this.coach || this.panel?.locked || !this.voices.length) return;
-    const { history } = this.refs;
-    const ids = [...new Map(this.voices.map((v) => [v.guestId, v.table]))];
-    history.querySelector("select").innerHTML = `<option value="">全員の会話（${this.voices.length}件）</option>`
-      + ids.map(([id, table]) => `<option value="${id}">${table}卓　${this.kit.esc(this.guestName(this.s.guests[id]))}</option>`).join("");
-    history.querySelector("select").value = guestId;
-    history.showModal();
-    this.drawHistory(guestId);
+      ${image}<div><b>${row.table}卓　${esc(name)}</b><small>${row.label}</small><p>${esc(row.text)}</p></div></li>`;
   }
 
   /** 急ぎの卓を残り時間順に案内。注文を聞けない入替中にも、会計・ケア・炭の調整は進められる。 */
@@ -702,8 +699,6 @@ export class FloorScene {
     if (!this.panel && pending?.left != null) next.querySelector("small").textContent = pending.left ? `あと${seconds(pending.left)}秒` : "急いで";
     chain.textContent = s.streak ? `◎ ${s.streak}連続` : `${s.tables.filter((t) => t.guestId).length} / ${this.rules.tableCount}卓`;
     chain.dataset.hot = String(s.streak >= 2);
-    const journal = this.el.querySelector(".fl-journal");
-    journal.disabled = !this.voices.length || !!this.panel?.locked;
   }
 
   /** まん中の札（ラストオーダー・トップ替え）。 */
@@ -715,10 +710,18 @@ export class FloorScene {
     this.noticeTimer = this.later(() => { notice.dataset.on = "false"; }, 1400);
   }
 
-  /** 画面を横切る帯（営業開始・フィーバー・営業終了）。出ている間は、卓の札と手応えの言葉を出さず、時間も止める。 */
+  /** 営業開始・フィーバー・営業終了の看板。出ている間は、卓の札と手応えの言葉を出さず、時間も止める。 */
   cutin(title, sub, kind = "", then = null) {
     const { band } = this.refs;
-    band.innerHTML = `<i></i><b>${this.kit.esc(title)}</b>${sub ? `<small>${this.kit.esc(sub)}</small>` : ""}`;
+    const { esc } = this.kit;
+    const duration = this.reduce ? 1150 : BAND_MS;
+    band.style.setProperty("--band-time", `${duration}ms`);
+    band.innerHTML = `<div class="fl-banner">
+      <div class="fl-crest">${venueMark(this.venue.id)}<span>${esc(this.venue.name)}</span></div>
+      <b>${[...title].map((letter, i) => `<span style="--i:${i}">${esc(letter)}</span>`).join("")}</b>
+      <small>${esc(sub)}</small>
+      </div><div class="fl-sparks" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>`;
+    if (kind === "open" || kind === "close") this.chime(kind);
     band.dataset.kind = kind;
     band.dataset.on = "false"; void band.offsetWidth; band.dataset.on = "true";
     this.band = true;
@@ -727,7 +730,7 @@ export class FloorScene {
     this.bandTimer = this.later(() => {
       band.dataset.on = "false"; this.band = false; this.el.dataset.band = "false"; this.lastAt = performance.now();
       then?.();
-    }, this.phone.fixed ? 0 : BAND_MS);
+    }, this.phone.fixed ? 0 : duration);
   }
 
   play(events) {
@@ -736,11 +739,10 @@ export class FloorScene {
       const guest = e.guestId ? s.guests[e.guestId] : null;
       const name = this.guestName(guest);
       const welcome = e.type === "arrive" && !this.tutorial ? floorSmallTalk(s, guest, "welcome") : "";
-      const voice = (label, text, staff = null) => {
-        if (!this.tutorial && guest && text) this.voices.push({ guestId: guest.id, table: e.tableId, label, text, staff });
-      };
+      const voice = (label, text, staff) => this.addVoice(e.guestId, e.tableId, label, text, staff);
       switch (e.type) {
         case "arrive":
+          delete this.departure[e.tableId];
           voice("来店", welcome);
           voice("注文", e.line);
           if (!this.tutorial && !this.phone.fixed) this.recentArrival = { name, until: s.t + ARRIVAL_LABEL_TICKS };
@@ -790,14 +792,14 @@ export class FloorScene {
           this.say(e.tableId, e.line);
           break;
         case "call":
-          // 身振りで察する店では、答えるまで会話帳にも正解を出さない。
+          // 身振りで察する店では、答えるまで店内の声にも正解を出さない。
           if (s.hint === "said") voice("お願い", e.dialogue.said);
           this.log(e.coal ? `${e.tableId}卓　炭を見てほしそうです` : `${e.tableId}卓で、お客さんの様子が変わりました`); break;
         case "care":
           if (s.hint !== "said") voice("お願い", e.said);
           voice("お返事", e.line, e.by && e.reply ? e.by : null);
           if (e.ok) { this.hit(e.tableId, "good"); this.pop(e.tableId, "いいケア", "best"); } else { this.hit(e.tableId, "off"); this.pop(e.tableId, "ちがった…", "off"); }
-          // 雑談（客の話しかけ → はじめかつむぎの返しの二回。TFL72）: 返しは店の側の言葉なので名前を添え、客の最後の一言は話しかけのまま
+          // 会話（客の話しかけ → はじめかつむぎの返しの二回。TFL72）: 返しは店の側の言葉なので名前を添え、客の最後の一言は話しかけのまま
           if (e.reply) { this.log(`${e.tableId}卓　${talker(e.by)}${quoted(e.reply)}`); this.remember(e.tableId, e.said); }
           else this.say(e.tableId, e.line);
           break;
@@ -813,7 +815,7 @@ export class FloorScene {
         case "bill": {
           this.hit(e.tableId, "coin");
           this.pop(e.tableId, `＋${yen(e.total)}`, "coin");
-          // 会計を確定した時点で卓は空く。直前の客の顔と言葉を会話帳に残す。
+          // 会計を確定した時点で卓は空く。片付け中も顔と見送りの言葉を出す。
           const bye = (["good", "max"].includes(e.stage) && floorSmallTalk(s, guest, "bye")) || e.line;
           voice("お見送り", bye);
           if (bye) this.log(`${e.tableId}卓　${name}${quoted(bye)}`);
@@ -824,7 +826,7 @@ export class FloorScene {
           for (const row of s.results) {
             if (row.by !== "close" || !row.grade || !["good", "max"].includes(row.stage)) continue;
             const text = floorSmallTalk(s, s.guests[row.guestId], "bye");
-            if (text && !this.tutorial) this.voices.push({ guestId: row.guestId, table: row.tableId, label: "お見送り", text });
+            this.addVoice(row.guestId, row.tableId, "お見送り", text);
           }
           break;
         case "feverReady": this.log("フィーバーが使えます"); break;
@@ -972,11 +974,11 @@ export class FloorScene {
     this.noMatch = !!order && list.every((mix) => mix.rating === "none");
     let key, html, sub = "";
     if (kind === "voices") {
-      key = `voices/${this.voices.length}/${table.id}/${table.phase}/${spoken}`;
+      key = `voices/${this.voiceNo}/${table.id}/${table.phase}/${spoken}`;
       html = () => {
         // 選択中の客の吹き出しと同じ一言は繰り返さない。
         const lines = this.voices.filter(otherLine);
-        return `<ol class="fl-recent">${lines.slice(-2).map((v) => this.voiceHtml(v, true)).join("")}</ol>`;
+        return `<ol class="fl-recent">${lines.slice(-2).map((v) => this.voiceHtml(v)).join("")}</ol>`;
       };
     } else if (kind === "care") {
       sub = s.hint === "said" ? "ひと言に合う接客を選ぼう" : "しぐさを見て、どうする？";
@@ -984,7 +986,7 @@ export class FloorScene {
       html = () => this.panelOptions().map(({ care, action }, i) => {
         const ok = !this.coach || this.coachExpects(action); // チュートリアル: 今の段でやる一つだけを押せる
         return `<button class="fl-opt" data-act="fl-pick" data-i="${i}" aria-label="${care.label}"${ok ? "" : " disabled"}${this.coach && ok ? ` data-coach="true"` : ""}>
-          <span class="fl-opt-icon"><img src="${this.art(`care-${care.id}`)}" alt=""></span><span class="fl-opt-text"><b>${care.short}</b></span></button>`;
+          <span class="fl-opt-icon">${careIllustration(care.id)}</span><span class="fl-opt-text"><b>${care.short}</b></span></button>`;
       }).join("");
     } else {
       const live = kind === "mix"; // 注文を聞いている間だけ、押して出せる
@@ -1065,7 +1067,7 @@ export class FloorScene {
     const call = tap === "care" ? floorCallLine(s, table.id) : null;
     const sight = call && s.hint !== "said";
     // 会計を選ぶと卓はすぐ空くので、送り出した人の声を片付け中も残す。
-    const goodbye = table.phase === "cool" && this.voices.findLast((v) => v.table === table.id);
+    const goodbye = table.phase === "cool" && this.departure[table.id];
     const speaker = guest || (goodbye && s.guests[goodbye.guestId]);
     const text = call ? (sight ? call.sight : call.said)
       : table.phase === "order" && asking ? table.line || guest.order.quote
@@ -1191,7 +1193,16 @@ export class FloorScene {
     this.syncService();
     r.clock.textContent = floorTimeLeft(s);
     r.timebar.style.width = `${Math.max(0, 100 - (s.t / s.length) * 100).toFixed(1)}%`;
-    const leftTicks = s.length - s.t, leftSec = Math.ceil(leftTicks / 2);
+    const leftTicks = s.length - s.t, leftSec = seconds(leftTicks);
+    // 空いている中央にだけ出す。注文や休止中は実時間を数えず、営業の時計と一緒に止める。
+    const dial = r.countdown;
+    dial.hidden = !!this.coach || s.done || leftSec <= 0 || leftSec > 10;
+    if (!dial.hidden && dial.dataset.second !== String(leftSec)) {
+      dial.dataset.second = String(leftSec);
+      dial.dataset.last = String(leftSec <= 3);
+      dial.style.setProperty("--seconds", leftSec);
+      dial.querySelector("b").replaceWith(Object.assign(document.createElement("b"), { textContent: String(leftSec) }));
+    }
     Object.assign(this.el.dataset, { late: String(leftTicks <= 60), final: String(leftSec <= 10 && !s.done), flMode: this.mode, coach: String(!!this.coach) });
     if (r.sales.dataset.value !== String(s.sales)) {
       if (r.sales.dataset.value !== undefined) { r.sales.dataset.bump = "false"; void r.sales.offsetWidth; r.sales.dataset.bump = "true"; }
@@ -1269,8 +1280,7 @@ export class FloorScene {
     const pause = act("fl-pause", "pause", "休止", "sub small");
     let html;
     if (mode === "intro") html = `${this.tutorial || (this.main && !this.main.offerTutorial) ? "" : act("fl-howto", "help", "遊び方", "sub")}${act("fl-start", "", this.tutorial ? "はじめる" : "開店する", "primary")}`;
-    else if (mode === "result") html = (this.voices.length ? act("fl-history", "talk", "会話帳", "sub") : "")
-      + act("fl-result-next", "", this.resultPage === 0 ? "次へ" : "シフトを終える", "primary");
+    else if (mode === "result") html = act("fl-result-next", "", this.resultPage === 0 ? "営業記録と日当を見る" : "シフトを終える", "primary");
     else if (mode === "pause") html = "";
     else if (this.coach?.step.talk) {
       const step = this.coach.step;
@@ -1366,11 +1376,8 @@ export class FloorScene {
     const act = hit.dataset.act;
     this.keyNav = false;
     this.unlockAudio();
-    if (act === "fl-history-close") this.refs.history.close();
-    else if (this.refs.history.open || this.band) return true;
-    else if (act === "fl-history") this.openHistory();
-    else if (act === "fl-read") this.openHistory(hit.dataset.id);
-    else if (act === "fl-back") this.leavePanel();
+    if (this.band) return true;
+    if (act === "fl-back") this.leavePanel();
     else if (act === "fl-view") { this.showHand = !this.showHand; this.syncDeck(); }
     else if (act === "fl-check-in" && this.mode === "live") {
       const tableId = Number(hit.dataset.id);
@@ -1413,12 +1420,11 @@ export class FloorScene {
   }
 
   move(dir) {
-    if (this.refs.history.open) return;
     this.keyNav = true; // 矢印キーで選んでいる間だけ、選んでいる札に枠を出す
     if (this.mode === "panel") {
-      if (this.panel.locked || (dir !== "up" && dir !== "down")) return;
+      if (this.panel.locked) return;
       const n = this.panelOptions().length;
-      this.panel.cursor = (this.panel.cursor + (dir === "down" ? 1 : n - 1)) % n;
+      this.panel.cursor = (this.panel.cursor + (dir === "down" || dir === "right" ? 1 : n - 1)) % n;
       this.syncCursor();
       return;
     }
@@ -1442,9 +1448,8 @@ export class FloorScene {
 
   /** PC のキー（矢印＝卓を選ぶ／一覧の札を選ぶ、Enter＝進める）のほか: F＝フィーバー、S＝シャッフル、Esc＝休止／接客の画面を閉じる（本編の PC 操作と同じ）。 */
   onKey(key) {
-    if (this.refs.history.open) return false;
+    if (this.band) return false;
     const k = key.toLowerCase();
-    if (k === "h") { this.openHistory(); return true; }
     if (k === "f") { this.useFever(); return true; }
     if (k === "s" && (this.mode === "live" || this.panel?.kind === "order")) { this.doShuffle(); return true; }
     if (key === "Escape") {
@@ -1456,8 +1461,8 @@ export class FloorScene {
 
   /** Enter（PC）: 選んでいる卓の用件を進める。用件が無ければ、はじめの心の声が指す卓へ移る。 */
   pressA() {
-    if (this.refs.history.open || this.band) return;
-    if (this.mode === "intro") return this.start();
+    if (this.band) return;
+    if (this.mode === "intro") { this.unlockAudio(); return this.start(); }
     if (this.mode === "panel") return this.choose();
     if (this.mode === "pause") return this.pauseChoose();
     if (this.mode === "result") return this.resultNext();
@@ -1528,7 +1533,7 @@ export class FloorScene {
     this.refs.rows.children[panel.cursor]?.setAttribute("data-picked", "true");
     who.querySelector(".fl-guest-mark").innerHTML = `<img src="${this.art(care.ok ? "verdict-best" : "verdict-bad")}" alt="">`;
     const quote = who.querySelector(".fl-quote");
-    // 雑談に応えた時は、吹き出しを店の側の返し（名前つき）に替え、読む間を少し長く取る（TFL72）
+    // 会話に応えた時は、吹き出しを店の側の返し（名前つき）に替え、読む間を少し長く取る（TFL72）
     const text = care.reply ? `${talker(care.by)}${quoted(care.reply)}` : care.line ? quoted(care.line) : "";
     if (text) { quote.dataset.sight = "false"; quote.textContent = text; }
     this.verdictTimer = this.later(() => { if (this.panel?.locked && this.mode === "panel") this.closePanel(); }, care.reply ? 2000 : 1000);
@@ -1539,9 +1544,9 @@ export class FloorScene {
   introHtml() {
     const { esc, icon } = this.kit;
     return `<section class="fl-intro" role="dialog" aria-label="${esc(this.plan.title)}">
-      <img class="fl-orn" src="${this.art("deco-ornament")}" alt="">
+      <div class="fl-orn">${venueMark(this.venue.id)}</div>
       <p class="fl-eyebrow">${this.venue.subtitle}</p>
-      <h2 class="fl-title" style="background-image:url(${this.art("deco-ribbon")})"><span>${esc(this.tutorial ? "段取りのおさらい" : this.plan.title)}</span></h2>
+      <h2 class="fl-title"><span>${esc(this.tutorial ? "段取りのおさらい" : this.plan.title)}</span></h2>
       ${this.tutorial ? `<p class="fl-forecast">${esc(this.instructor.name)}と、一通りやってみる</p>`
         // 予報は「今日の予報：」の見出しを客の印に替えて1行に（#4646 A4。見出しは読み上げに残す）
         : `<p class="fl-forecast fl-forecast-today" aria-label="今日の予報：${esc(this.plan.forecast)}" data-len="${[...this.plan.forecast].length >= 16 ? "l" : ""}">${icon("guest")}<span>${esc(this.plan.forecast)}</span></p>`}
@@ -1598,7 +1603,7 @@ export class FloorScene {
     if (this.phone.fixed) return;
     if (this.tutorial) { this.startTutorial(); return; }
     this.setMode("live");
-    this.cutin("営業開始", this.plan.title);
+    this.cutin("営業開始！", this.plan.title, "open");
     this.select(1);
   }
 
@@ -1637,7 +1642,7 @@ export class FloorScene {
     clearTimeout(this.verdictTimer);
     this.panel = null; this.pauseKind = null;
     this.setMode("closing");
-    this.cutin("営業終了", this.s.closing === "early" ? "早じまい" : "おつかれさまでした", "close", () => {
+    this.cutin("営業終了！", this.s.closing === "early" ? "早じまい" : "おつかれさまでした", "close", () => {
       this.resultPage = 0;
       this.setMode("result");
       this.countUp();
@@ -1668,29 +1673,36 @@ export class FloorScene {
   resultHtml() {
     const s = this.s, { icon, esc } = this.kit, result = floorResult(s, 0), pay = result.pay;
     const drinks = result.groups.reduce((sum, row) => sum + Math.round((row.drink || 0) / PRICE.drink), 0);
-    const head = `<p class="fl-eyebrow ribbon" style="background-image:url(${this.art("deco-ribbon")})"><span>${this.venue.name}・${esc(result.title)}・本日の精算</span></p>`;
+    const head = `<header class="fl-receipt-head">${venueMark(this.venue.id)}<b>${esc(this.venue.name)}</b>
+      <span>${this.resultPage === 0 ? "本日の精算" : "営業記録"}</span><small>${this.resultPage + 1} / 2</small></header>`;
     if (this.resultPage === 0) {
-      const farewell = this.voices.findLast((v) => v.label === "お見送り");
-      const items = [["チャージ", yen(result.items.charge)], ["シーシャ", yen(result.items.shisha)], [`ドリンク ${drinks}杯`, yen(result.items.drink)], ["トップ替え", yen(result.items.top)],
-        ["お客さん", `${result.served}／${result.came}人`], ["店の評判", `${this.rep}（＋${this.repGain}）`, "rep"]];
+      const { farewell } = this;
+      const items = [["チャージ", result.items.charge], ["シーシャ", result.items.shisha], [`ドリンク ${drinks}杯`, result.items.drink], ["トップ替え", result.items.top]];
+      const highlights = [["接客", `${result.served} / ${result.came}`, "人"], ["最高連続 ◎", result.streak, "回"], ["店の評判", `＋${this.repGain}`, `（計${this.rep}）`]];
       return `<section class="fl-result" data-rank="${result.rank}" role="dialog" aria-label="本日の精算">${head}
-        <div class="fl-medal"><img src="${this.art(MEDAL[result.rank])}" alt=""><b>${result.stamp}</b></div>
+        <div class="fl-award">
+          <div class="fl-medal"><img src="${this.art(MEDAL[result.rank])}" alt=""><b>${result.rank}</b></div>
+          <div class="fl-award-text"><small>${esc(result.title)}</small><h2>${esc(result.stamp)}</h2>
+            <label>満足度 <b>${result.score}</b> / 100</label>
+            <div class="fl-score"><i style="width:${result.score}%"></i></div>
+          </div>
+        </div>
         <div class="fl-total"><small>店の売上</small><b>${result.sales.toLocaleString("ja-JP")}</b><small>円</small></div>
-        <dl class="fl-items">${items.map(([name, value, tone = ""]) => `<div data-tone="${tone}"><dt>${tone ? icon(tone === "rep" ? "star" : "fans") : ""}${name}</dt><dd>${value}</dd></div>`).join("")}</dl>
-        <p class="fl-stages">${MOODS.filter((m) => result.stages[m.id]).map((m) => `<span aria-label="${m.label} ${result.stages[m.id]}人"><img src="${this.art(MOOD_ART[m.id])}" alt=""><b>${result.stages[m.id]}</b></span>`).join("")}</p>
-        ${farewell ? `<ol class="fl-farewell">${this.voiceHtml(farewell, true)}</ol>` : ""}
+        <dl class="fl-items">${items.map(([name, value]) => `<div><dt>${name}</dt><dd>${yen(value)}</dd></div>`).join("")}</dl>
+        <dl class="fl-highlights">${highlights.map(([name, value, unit]) => `<div><dt>${name}</dt><dd>${value}<small>${unit}</small></dd></div>`).join("")}</dl>
+        ${result.came ? `<p class="fl-stages">${MOODS.filter((m) => result.stages[m.id]).map((m) => `<span aria-label="${m.label} ${result.stages[m.id]}人"><img src="${this.art(MOOD_ART[m.id])}" alt=""><b>${result.stages[m.id]}</b></span>`).join("")}</p>` : ""}
+        ${farewell ? `<ol class="fl-farewell">${this.voiceHtml(farewell)}</ol>` : ""}
         ${result.visitor ? `<p class="fl-visitor">今日は、${esc(s.guests.g3.name)}が遊びに来た</p>` : ""}
-        ${result.rank === "S" ? `<div class="fl-confetti" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : ""}
-        <i class="fl-pages"><i class="on"></i><i></i></i>
+        ${["S", "A"].includes(result.rank) ? `<div class="fl-confetti" aria-hidden="true">${Array.from({ length: result.rank === "S" ? 22 : 12 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : ""}
       </section>`;
     }
     const counts = [
-      ["add", "いい調整", result.counts.tend, "回"],
-      ["talk", "いいケア", result.counts.care, "回"],
+      ["add", "炭の調整", result.counts.tend, "回"],
+      ["talk", "接客成功", result.counts.care, "回"],
       ["glass", "追加ドリンク", result.counts.drink, "杯"],
       ["top", "おかわり", result.counts.extend, "人"],
       ["lamp", "フィーバー", result.fevers, "回"],
-      ["star", "ぴったり連続", result.streak, "回"],
+      ["star", "ぴったり", result.counts.best, "回"],
     ];
     return `<section class="fl-result page2" data-rank="${result.rank}" role="dialog" aria-label="本日の精算">${head}
       <h3 class="fl-sub">好評だったミックス</h3>
@@ -1699,7 +1711,6 @@ export class FloorScene {
       <dl class="fl-counts" aria-label="営業の記録">${counts.map(([name, label, value, unit]) => `<div><dt>${label}</dt><dd>${icon(name)}<b>${value}<small>${unit}</small></b></dd></div>`).join("")}</dl>
       <div class="coach fl-boss">${this.view.boss ? `<img src="${this.face(this.view.boss)}" alt="${esc(this.venue.boss.name)}">` : ""}<span class="say"><span class="say-text">${esc(result.comment)}</span></span></div>
       <p class="fl-pay"><span>基本給 <b>${yen(pay.base)}</b></span><span>歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span><strong>支給額 <b>${yen(pay.total)}</b></strong></p>
-      <i class="fl-pages"><i></i><i class="on"></i></i>
     </section>`;
   }
 
