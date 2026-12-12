@@ -884,7 +884,8 @@ await suite("desert-ride", async check => {
     await page.waitForFunction(() => window.__desertRide.fx.orbs > 0, null, { timeout: 5000 });
     assert.equal(await ride(page, () => window.__desertRide.fx.curveCue), false, "the arrows go away once carving");
     await page.waitForFunction(() => document.querySelector('[data-test="desert-gauge"]').dataset.gain === "on", null, { timeout: 5000 });
-    await page.waitForFunction(() => { const g = window.__desertRide.game; if (Math.abs(g.x) > 0.6) { g.x = 0; g.vx = 0; } return g.stats.carves >= 1; });
+    // 1回目の加点は0.4秒でゲージ約0.04。0.05を超えることは2回目の加点後に確かめる。
+    await page.waitForFunction(() => { const g = window.__desertRide.game; if (Math.abs(g.x) > 0.6) { g.x = 0; g.vx = 0; } return g.stats.carves >= 2; });
     const carved = await ride(page, () => { const g = window.__desertRide.game; window.__desertRide.setInput(false, false); return { gauge: g.gauge, event: g.events.some(e => e.kind === "carve" && e.points > 0), falls: g.falls }; });
     // カービングの演出（2026-11-25）: 切り込むほど熱が上がり、刻みごとに上がっていく音と金の輪
     const carveFx = await ride(page, () => ({ heat: window.__desertRide.fx.carveHeat, chain: window.__desertRide.fx.carveChain, cues: window.__desertRide.soundLevels().cues }));
@@ -1013,6 +1014,8 @@ await suite("desert-ride", async check => {
     assert.match(await level("easy").innerText(), /✓/);
     await level("normal").click();
     assert.equal(await level("normal").getAttribute("aria-pressed"), "true");
+    // 選択は iframe から postMessage で届く。親の段の記録に反映されてから検査する。
+    await page.waitForFunction(() => window.__remake.state.growth.playTiers.desert.last === "normal");
     assert.equal((await get(page)).growth.playTiers.desert.last, "normal", "the chosen tier is remembered in the save");
     await finish("race", "good");
     assert.match(await result(), /中級/);
