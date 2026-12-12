@@ -1,11 +1,12 @@
 // スタッフロールの検証（#517）。第5章の完了カード（章末レーダー）→スタッフロール→タイトル、
 // 初回は飛ばせない・一度見た端末では2回目から飛ばせる、動きを減らす設定でも最後まで進む、
 // PC・スマホ横で文字が画面の外へはみ出さない、を実UIと実saveで確かめる。
-// 初回を流し終えたら真エンドとして周回（NEXT CYCLE）が開く（#1228）。勝敗は問わず、流す前は開かない。
+// 初回を流し終えたら「つづきから」に「クリア後のデータ」が増える（#1228）。勝敗は問わず、流す前は開かない。
 // 恋人が2人以上なら、スタッフロールの後に修羅場→一人ずつの話し直しを読んでからタイトルへ（IR32）。途中のLOAD・旧保存も確かめる。
 // 締め（初回のスタッフロールの直後か、話し直しを全部読んだ後）と見直しの後にはリザルト（#2902）を一度出す。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
+import { readTenYears } from "./ten_years.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null"));
@@ -54,12 +55,24 @@ async function openSlot(page, turbo = true) {
   await page.reload();
   await page.locator(dt("title-continue")).click();
   await arm(page, turbo);
-
 }
 async function loadSlot(page, turbo = true) {
   await openSlot(page, turbo);
   await page.locator(dt("ch5-complete")).waitFor({ timeout: 60000 });
 }
+// 初回のスタッフロール後は、同じ保存の再開と次の周回を「つづきから」で選べる。
+async function openContinueChoices(page) {
+  await page.locator(dt("title-continue")).click({ timeout: 30000 });
+  assert.equal(await page.locator(dt("title-next-cycle")).count(), 0);
+  await page.locator(dt("continue-resume")).waitFor();
+  assert.match(await page.locator(dt("continue-cleared")).innerText(), /クリア後のデータ/);
+}
+async function resumeAfterRoll(page, turbo = true) {
+  await openContinueChoices(page);
+  await page.locator(dt("continue-resume")).click();
+  await arm(page, turbo);
+}
+const nextCycleNote = "タイトルの「つづきから」で「クリア後のデータ」を選ぶと、2周目をはじめられます。";
 const scene = id => `${dt("ch5-scene")}[data-scene="${id}"]`;
 const talk = id => `shuraba_talk_${id}`;
 // 会話を開いたところ（自動送りを止めて）でロードし、読みかけの場面を確定しないことを確かめる。
@@ -67,7 +80,8 @@ async function loadMidRead(page) {
   await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = false; });
   await page.locator(dt("ch5-continue")).click();
   await page.locator("#vn.active").waitFor();
-  await openSlot(page);
+  await page.reload();
+  await resumeAfterRoll(page);
 }
 
 await suite("staff-roll", async check => {
@@ -85,6 +99,7 @@ await suite("staff-roll", async check => {
       skip: document.querySelectorAll('[data-test="staff-roll-skip"]').length,
     }));
     assert.deepEqual(shown, { skippable: "no", skip: 0 });
+    await readTenYears(page);
     // 流し終えたらリザルト。プレイ時間（保存の playMs に、開いてからの分が足される）と保存済みの記録だけを出す。
     await page.locator(dt("result")).waitFor({ timeout: 30000 });
     const result = await readResult(page);
@@ -96,7 +111,6 @@ await suite("staff-roll", async check => {
     // リザルトからタイトルへ戻る。保存と端末の両方に「見た」が残り、真エンドとして次の周回が開く。
     await page.locator(dt("result-next")).click();
     await page.locator(dt("title-new")).waitFor({ timeout: 30000 });
-    await page.locator(dt("title-next-cycle")).waitFor();
     const saved = await get(page);
     assert.equal(saved.flags._ch5_staff_roll_done, true);
     assert.equal(saved.flags._ch5.part, "cleared");
@@ -109,10 +123,11 @@ await suite("staff-roll", async check => {
     assert.equal(cycle.carryPackage.fromCycle, 1);
     assert(saved.playMs >= PLAY_MS && saved.playMs < PLAY_MS + 10 * 60000, `Play time keeps counting: ${saved.playMs}`);
     // 見終えた保存を開くと、完了カードから見直せる（いつでも飛ばせて、カードへ戻る）。
-    await loadSlot(page, false);
+    await resumeAfterRoll(page, false);
+    await page.locator(dt("ch5-complete")).waitFor({ timeout: 60000 });
     await page.locator(dt("ch5-complete-title")).waitFor();
     const note = await page.locator(`${dt("ch5-complete")} .ch2-contest-note`).textContent();
-    assert(note.includes("タイトルの NEXT CYCLE から、2周目をはじめられます。"), note);
+    assert(note.includes(nextCycleNote), note);
     assert.equal((await cycleMeta(page)).trueEnds.length, 1, "Reopening the same run does not add a true end");
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("staff-roll-skip")).click();
@@ -127,16 +142,20 @@ await suite("staff-roll", async check => {
     await seed(page, { won: false });
     await loadSlot(page);
     const note = await page.locator(`${dt("ch5-complete")} .ch2-contest-note`).textContent();
-    assert(!note.includes("NEXT CYCLE"), note);
+    assert.doesNotMatch(note, /NEXT CYCLE|クリア後のデータ/);
     assert.equal(await cycleMeta(page), null);
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("result")).waitFor({ timeout: 30000 });
     assert.equal((await readResult(page)).match, "敗北");
+    assert.equal(await page.locator(dt("ending-cycle")).count(), 0);
     await page.locator(dt("result-next")).click();
-    await page.locator(dt("title-next-cycle")).waitFor({ timeout: 30000 });
+    await openContinueChoices(page);
     const saved = await get(page);
     assert.equal(saved.flags._ch5.won, false);
     assert.deepEqual((await cycleMeta(page)).trueEnds.map(end => end.cycleId), [saved.cycleId]);
+    await page.locator(dt("continue-cancel")).click();
+    await page.locator(dt("continue-cleared")).waitFor({ state: "detached" });
+    assert.deepEqual(await get(page), saved, "Cancelling leaves the finished run intact");
   });
 
   await check("a-save-that-finished-the-roll-earlier-opens-the-next-cycle-from-the-end-card", async page => {
@@ -145,14 +164,15 @@ await suite("staff-roll", async check => {
     assert.equal(await cycleMeta(page), null);
     await loadSlot(page, false);
     const note = await page.locator(`${dt("ch5-complete")} .ch2-contest-note`).textContent();
-    assert(note.includes("タイトルの NEXT CYCLE から、2周目をはじめられます。"), note);
+    assert(note.includes(nextCycleNote), note);
     const saved = await get(page);
     const cycle = await cycleMeta(page);
     assert.equal(cycle.unlocked, true);
     assert.deepEqual(cycle.trueEnds.map(end => end.cycleId), [saved.cycleId]);
     // タイトルから2周目を始めると、オートセーブが新しい周回の第1章になる（恋人は引き継がない）。
     await page.locator(dt("ch5-complete-title")).click();
-    await page.locator(dt("title-next-cycle")).click();
+    await openContinueChoices(page);
+    await page.locator(dt("continue-cleared")).click();
     await page.locator(dt("cycle-start")).click();
     await page.locator(dt("cycle-overwrite")).click();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null")?.cycle === 2);
@@ -206,6 +226,7 @@ await suite("staff-roll", async check => {
     assert.match(await page.locator(dt("ch5-scene")).innerText(), /閉店後のtonari/);
     assert.deepEqual((await get(page)).flags._ch5.postEnding.unresolved, [], "Everyone talked before the closing");
     await page.locator(dt("ch5-continue")).click();
+    await readTenYears(page);
     // 締めまで読み終えたらリザルト。恋人は二人とも残る。
     await page.locator(dt("result")).waitFor({ timeout: 30000 });
     const result = await readResult(page);
@@ -220,9 +241,9 @@ await suite("staff-roll", async check => {
     assert.deepEqual(saved.lovers, lovers, "Nobody is dumped or forgiven by the talk");
     for (const key of ["money", "stats", "day", "slot", "stamina", "phase"]) assert.deepEqual(saved[key], start[key], key);
     assert.deepEqual(saved.flags._ch5.finaleScenes, start.flags._ch5.finaleScenes, "The finale is not rewritten");
-    await page.locator(dt("title-next-cycle")).waitFor();
     // 読み終えた保存は完了カードから。修羅場は繰り返さない。
-    await loadSlot(page);
+    await resumeAfterRoll(page);
+    await page.locator(dt("ch5-complete")).waitFor({ timeout: 60000 });
     await page.locator(dt("ch5-complete-title")).waitFor();
   });
 
@@ -299,6 +320,48 @@ await suite("staff-roll", async check => {
     assert.equal((await get(page)).flags._ch5.read.shuraba_sumi_cover, undefined, "Not read twice");
   });
 
+  await check("vertical-ten-years-resume-and-next-cycle", async page => {
+    await seed(page, { seen: true, done: true });
+    const tap = id => page.locator(dt(id)).tap();
+    const resume = async () => {
+      await page.reload();
+      await page.locator(".vt-tt-ready").waitFor();
+      await tap("vt-title-continue");
+    };
+    // 接続前に勝っていた保存。完了カードから読める。
+    await resume();
+    await tap("ch5-ten-years");
+    await page.locator(dt("ten-years")).waitFor();
+    const lines = await page.evaluate(async () => (await import("./js/core/data.js")).DB.dialogues.ending_ten_years.lines);
+    const gallery = lines.findIndex(line => line.cue === "gallery");
+    for (let i = 0; i < gallery; i++) await tap("ten-years-next");
+    await page.locator('.ten-years[data-picture="gallery"]').waitFor();
+    await resume();
+    await page.locator('.ten-years[data-picture="gallery"]').waitFor();
+    for (let i = gallery; i < lines.length; i++) await tap("ten-years-next");
+    await tap("ending-cycle");
+    await tap("sheet-cycle-cancel");
+    await tap("ending-cycle");
+    await tap("sheet-cycle-start");
+    await tap("vt-cycle-overwrite-cancel");
+    const previous = await get(page);
+    assert.equal(previous.chapter, 5);
+    assert.equal(previous.flags._ch5.tenYears, lines.length);
+    await resume();
+    await tap("ending-cycle");
+    await tap("sheet-cycle-start");
+    await tap("vt-cycle-overwrite");
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save"))?.flags?._ch1_opening);
+    const next = await get(page);
+    assert.equal(next.cycle, 2);
+    assert.equal(next.chapter, 1);
+    assert.equal(next.money, previous.money);
+    assert.notEqual(next.cycleId, previous.cycleId);
+    assert.equal(next.flags._ch5, undefined);
+    assert.equal((await cycleMeta(page)).highestCycleStarted, 2);
+  }, { pageEntry: `${baseURL}?look=vertical&verticalOnly=1`, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+
   await check("first-roll-ignores-keys-and-clicks-until-it-ends", async page => {
     await seed(page);
     const started = await page.evaluate(async () => {
@@ -357,6 +420,7 @@ await suite("staff-roll", async check => {
     await page.locator(dt("ch5-complete-credits")).click();
     assert.equal(await page.locator(dt("staff-roll")).getAttribute("data-skippable"), "yes");
     await page.keyboard.press("Escape");
+    await readTenYears(page);
     await page.locator(dt("result-next")).click({ timeout: 30000 });
     await page.locator(dt("title-new")).waitFor({ timeout: 30000 });
     assert.equal((await get(page)).flags._ch5_staff_roll_done, true, "A skipped roll still counts as watched");

@@ -6,7 +6,8 @@ import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // 第5章では、地元にいる日にLIMEからこちらも恋人をデートに誘える。
 // 2人以上と付き合うと、うしろめたさが積もり、大会当日に修羅場が起きる。
 // 文面の正本: 告白=data/dialogue/confession.json、節目=lover_events.json、LIME・デート=remake/data/lover.json
-import { DB, callName, loadConfessionDialogue } from "../core/data.js";
+import { DB, loadConfessionDialogue } from "../core/data.js";
+import { loverCallName } from "../core/romance-hesitation.js";
 import { state, save } from "../core/state.js";
 import { chapterDay, departurePrep } from "../core/chapter-clock.js";
 import { gainAffinity, releaseLoveAffinity, prepareLoveAffinity, privateBondScope, addStamina, AFFINITY_RANK_PTS } from "../core/stats.js";
@@ -28,8 +29,9 @@ const L = () => DB.lover || {};
 const dayTotal = relationshipDayTotal;
 const friendFlag = id => `_friend_${id}`;
 export const isLover = (id) => (state.lovers || []).includes(id);
-// 告白・デート・恋人の節目は仕事を離れた私的な場面（みんとは本名を聞いた後なら「栞さん」と呼ぶ）
-const privateCall = (id) => callName(id, state, { context: "private" });
+// 告白前の心の声は、表示名でなく私的な呼び方（つむぎちゃん／凛想さん／ひよりさん等）で統一する。
+// 迷いの場面（core/romance-hesitation.js）と共有する loverCallName を使う（#5272）。
+const privateCall = (id) => loverCallName(id, state);
 
 /** この章から先に初めて届いた締めくくりでは告白しない（下の romanceRouteOpen。ヌールだけ例外・2026-11-07）。 */
 export const NO_CONFESSION_FINALE_CHAPTER = 5;
@@ -151,6 +153,31 @@ let confessionPlaying = null;
 export const confessionHeld = (value = state) => !!departurePrep(value) || awayFromHome(value);
 
 /**
+ * ひよりの告白が、締めくくり（「続きは、帰り道で聞かせて」）の夜にそのまま続くか（#5259）。
+ * now: 締めくくりと同じ章・同じ日で、今夜の同行者がひより。later: それ以外（日付だけで「さっき」にしない）。
+ * unrecorded: 締めくくりの章・日の記録がない旧保存（過去の約束を引用しない入り）。
+ */
+export function hiyoriConfessionTiming(companion, value = state) {
+  const finale = value?.finales?.hiyori;
+  if (!Number.isFinite(finale?.day) || !Number.isFinite(finale?.chapter)) return "unrecorded";
+  return finale.day === value.day && finale.chapter === (value.chapter || 1) && companion === "hiyori" ? "now" : "later";
+}
+
+/**
+ * ひよりの告白の入りの三行（id が hiyori_walk_open_ で始まる行）を、後日（walk_later）・記録なし（walk_unrecorded）の枝に替えた台本。
+ * 直後（now）と、台本が揃わない時は null（台本のまま読む）。読み込んだ台本は書き換えない。
+ */
+export function hiyoriConfessionScript(source, timing) {
+  const branch = { later: "walk_later", unrecorded: "walk_unrecorded" }[timing];
+  const replacement = branch && source?.branches?.[branch];
+  if (!replacement?.length || !Array.isArray(source.lines)) return null;
+  const open = line => typeof line?.id === "string" && line.id.startsWith("hiyori_walk_open_");
+  const first = source.lines.findIndex(open);
+  if (first < 0) return null;
+  return { ...source, lines: [...source.lines.slice(0, first), ...replacement, ...source.lines.slice(first).filter(line => !open(line))] };
+}
+
+/**
  * 一日の終わり（夜の行動と固定イベントの後）に呼ぶ。恋愛ルートで告白を待つ相手がいれば告白イベントを始める。
  * 予約（_confession_due）は締めくくりの直後に入るが、再生の前にもルートを確かめ直す。
  * 旧セーブに残った予約だけ（好感度MAXの自動予約）では告白しない。
@@ -241,7 +268,9 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
     state.flags._minto_name_known = true;
     save();
   }
-  await play(`confession_${id}`, { ...(DB.dialogues[`confession_${id}`]?.metadata?.bg ? {} : { bg: STREET }), romanceWarningGuilt: true });
+  // ひよりの告白の入り（#5259）: 締めくくりの章・日と今夜の同行者で「さっきの続き」か「後日」かを分ける。
+  const script = id === "hiyori" ? hiyoriConfessionScript(DB.dialogues.confession_hiyori, hiyoriConfessionTiming(companion)) : null;
+  await play(script || `confession_${id}`, { ...(DB.dialogues[`confession_${id}`]?.metadata?.bg ? {} : { bg: STREET }), romanceWarningGuilt: true });
   if (!current()) return false;
   if (id === "samechan" && isLover(id)) await playSamechanMilestone();
   if (!current()) return false;

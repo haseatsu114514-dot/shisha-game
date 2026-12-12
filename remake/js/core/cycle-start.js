@@ -4,6 +4,8 @@ import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
+import { growthEnabled } from "./growth-mode.js";
+import { NODES, BOARD_TOTAL_COST } from "./growth-board-layout.js";
 
 // §3.5: 自己ベスト best は知識・記録系として knowledge に含める。
 const GROUP_KEYS = {
@@ -77,6 +79,13 @@ export function startNextCycle(pkg, options = {}) {
   next.cycleId = newCycleId();
   next.cycleStartStats = structuredClone(Object.fromEntries(STAT_KEYS.map(key => [key, next.stats[key]])));
   next.statsAtChapterStart = structuredClone(next.cycleStartStats);
+  // 盤の成長は旧5能力に表れない。持ち込んだマスの火種の割合をここで固定し、
+  // 周回中にマスを灯したり、組み直したりしても相手の強さは変えない。
+  if (growthEnabled() && Array.isArray(next.growth?.nodes)) {
+    const lit = new Set(next.growth.nodes);
+    const cost = NODES.reduce((sum, node) => sum + (lit.has(node.id) ? node.cost : 0), 0);
+    next.carryOptions.startBoardRatio = cost / BOARD_TOTAL_COST;
+  }
   setState(next);
   if (next.growth?.respec) syncRespecOpportunity(next.growth, next);
   // §3.4-4: maxStamina はグローバル state の根性を読むため、差し替えの後で計算する。

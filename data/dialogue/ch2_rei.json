@@ -524,6 +524,7 @@
     },
     {
       "dialogue_id": "ch2_kuraudo_third",
+      "comment": "2026-12-12 オーナー「クラウドの爆煙エピソードを盛り込みたい」（BKE01）: 常連の「爆煙の堕天使」の後に、二つ名の由来（開店したての頃の写真が「#爆煙の堕天使」で回った）と、本家の爆煙で店が真っ白になり通りから「火事！？」と言われる騒ぎを足した。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_ch2_rei_entry.webp"
       },
@@ -629,9 +630,146 @@
           "text": "……少し煙ってるくらいが、ちょうどいい"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "その呼び名って、自分で付けたんですか"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "sad",
+          "text": "……付けてない。勝手に付いた"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "付けたのは俺ら常連。開店したての頃の写真があってさ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の席の常連が、スマホの画面をこちらへ向けた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店の赤いライトを背に、クラウドが煙を吐いている写真だ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "光に透けた煙が、背中から左右へ広がっている。羽を広げたみたいだ。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "「#爆煙の堕天使」で上げたら、すごい勢いで回ってさ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "気づいたら、店の呼び名になってた"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "sad",
+          "text": "……煙を見せたかっただけだ。羽は、たまたま"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "でも、ぴったりだと思います"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "せっかくだし、本家の爆煙も見せてやってよ"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "surprise",
+          "text": "……今か"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クラウドは炭を一つ足して、いつもより長く熱を入れた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "目を閉じて深く吸い、天井へ向けて、ゆっくり吐く。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "次の瞬間、店の中が真っ白になった。",
+          "fx": "flash"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（CDの棚も、舞台も、奥の席の常連も見えない……！）"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "堕天使、どこ行った！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "クラウドさん？ どこですか"
+        },
+        {
           "speaker": "kuraudo",
           "face": "normal",
-          "text": "……今日は何を聞きに来た"
+          "text": "……ここだ。一歩も動いてない"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "誰かが入口の扉を開けた。白い煙が、通りへごっそり流れ出ていく。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "外から「え、火事！？」と声がした。",
+          "fx": "shake"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クラウドがカウンターを飛び出し、扉の外へ何度も頭を下げる。"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "surprise",
+          "text": "……ちがいます。煙は出てますが、火事じゃないです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "換気扇を全開にして、店の中がやっと見えてきた。戻ってきたクラウドの耳が赤い。"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "sad",
+          "text": "……少し煙ってるくらい、と言った。今のは、少しじゃなかった"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "二枚目の写真、撮れたわ。羽、前よりでかいぞ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（由来の半分は、たぶん事故だ。……でも、確かに羽に見えた）"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……今日は、ほかに何を聞きに来た"
         },
         {
           "speaker": "hajime",

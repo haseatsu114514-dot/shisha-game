@@ -96,6 +96,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     "./heat.js": { HEAT_GRADES },
     "./heat_logic.js": { replacementCoals },
     "./conditions.js": conditions,
+    "./score.js": await import("../js/craft/score.js"),
     "./fx.js": { impact: noop, exhale: async () => false, smokeRing: () => false },
     "./art.js": art,
     "./thermometer.js": { buildThermometer: () => ({ root: new Node(), update: noop, preview: value => { metrics.preview = value; }, pop: noop }) },
@@ -127,8 +128,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
   const source = fs.readFileSync(new URL("../js/craft/pull.js", import.meta.url), "utf8");
   const mod = new vm.SourceTextModule(source, { context });
   await mod.link(spec => {
-    // 救済の段（WIN13）も本物を使う。この一台は救済なし。
-    if (["./pull-draw.js", "./stage-layout.js", "./retry-assist-level.js", "./runaway-cells.js"].includes(spec)) {
+    if (["./pull-draw.js", "./stage-layout.js", "./runaway-cells.js"].includes(spec)) {
       const source = fs.readFileSync(new URL(`../js/craft/${spec}`, import.meta.url), "utf8");
       return new vm.SourceTextModule(source, { context });
     }
@@ -183,7 +183,10 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
         }
       }
       await until(() => find("pull-stop") && !find("pull-stop").disabled);
-      beforePull?.(find, panel);
+      if (beforePull) await beforePull(find, panel, ms => {
+        const end = now + ms;
+        return until(() => now >= end);
+      });
       for (const target of positions) {
         await until(() => !find("pull-stop").disabled && Math.abs(Number(panel.querySelector(".pg-needle").dataset.pos) / 100 - target) < .015);
         const before = metrics.temperature;
@@ -231,6 +234,41 @@ for (const { grade, hits } of [{ grade: "early", hits: 0 }, { grade: "just", hit
   }
 }
 console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four runaway cells");
+
+// 本番の吸い出しの終了時に試喫のための一台を固定する。後から届く調整結果では更新しない。
+{
+  const h = await harness({ tournament: true }), cs = fresh(480);
+  Object.assign(cs, { mode: "tournament", chapter: 1, tastingVersion: 1,
+    holes: { skipped: true, outerEven: 1 }, mixInfo: { score: 90, total: 12, intensity: 5 } });
+  await h.run(cs, 0, [.5, .5]);
+  const served = JSON.parse(JSON.stringify(cs.pull.tasting));
+  assert(Number.isFinite(served.craftQuality) && Number.isFinite(served.duration));
+  assert(Number.isFinite(cs.pull.thermal));
+  await h.run(cs, 1, [], 1, { skipPull: true });
+  assert(Number.isFinite(cs.careHistory[0].thermal));
+  assert.deepEqual(cs.pull.tasting, served);
+  assert.equal(cs.careHistory[0].tasting, undefined);
+}
+
+// 同じ炭と器なら、針を止めるまでの同じ2秒間に落ちる熱は難易度に左右されない。
+for (const count of [0, 2]) {
+  const samples = [];
+  for (const level of [0, 1, 2]) {
+    const h = await harness({ tournament: true, noWobble: true });
+    const cs = Object.assign(fresh(480), { mode: "tournament", chapter: 1, pull: { temp: .5 }, pullDone: true,
+      retryAssist: level > 0, retryAssistLevel: level });
+    await h.run(cs, 1, [.5], count, {
+      async beforePull(_find, _panel, advance) {
+        const start = h.metrics.temperature;
+        await advance(2000);
+        assert(h.metrics.temperature < start, "試し吸いの待機中も冷える");
+        samples.push([start, h.metrics.temperature]);
+      },
+    });
+  }
+  assert.deepEqual(samples[1], samples[0], "イージーでも冷え方は同じ");
+  assert.deepEqual(samples[2], samples[0], "ベリーイージーでも冷え方は同じ");
+}
 
 // #4884: 全章の大会は2回の調整を維持し、各回の吸いは任意。同じ温度・葉・在庫の実計算を通す。
 for (const chapter of [1, 2, 3, 4, 5]) {

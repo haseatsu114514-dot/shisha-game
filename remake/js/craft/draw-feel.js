@@ -24,3 +24,6 @@ export function drawMatchBonus(judge, round, craft) {
   if (!craft?.waterResult?.drawFeel || craft.failed || !preference?.draw || round !== preference.round) return 0;
   return drawFeel(craft) === preference.draw ? 2 : 0;
 }
+
+/** 最終評価だけの試合（FVO）。途中の回が無いので、各審査員の吸い心地の好みは最後の一回でまとめて見る。 */
+export const finalDrawBonus = (judge, craft) => drawMatchBonus(judge, JUDGE_TASTING[judge]?.round, craft);

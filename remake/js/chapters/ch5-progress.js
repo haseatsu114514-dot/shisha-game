@@ -16,7 +16,7 @@
 //                → 観客の挙手の合計で勝敗 →（勝ち）余韻／（負け・同数）そのまま後日談へ
 //   aftermath  : 勝負のあと・前半（勝敗で台本が分かれる＋千須への返事）→ 後半（検品札〜一緒に作る一台）→ tonari へ戻る
 //   finale     : ending の場面（開始 → 賄い →（恋人が一人ならその人の後日談）→ 日常 → 鉄仮面さんの名乗り）→ cleared
-//   cleared    : スタッフロール（#517）を最後まで流したら _ch5_staff_roll_done → 周回を解放してタイトルへ。以後の再開は完了カード
+//   cleared    : スタッフロール（#517）を最後まで流したら _ch5_staff_roll_done → 周回を解放。勝利時は話し直しの後で十年後（tenYears）→ リザルトで次の周回かタイトルへ
 //     post-ending: 恋人が2人以上なら、スタッフロールの後に修羅場→一人ずつの話し直しを読んでからタイトルへ（IR32。postEnding）
 //
 // 会場のSMOKE LABと客席は ch5_main.json。二杯目の前の振り返りは会話エンジンが既読の交流から選ぶ。
@@ -434,6 +434,8 @@ export function chapterFiveProgress(value) {
   // スタッフロールの後の並び（IR32）。旧保存・決める前には無い。決めるのはスタッフロールを流し終えた後だけ。
   check(progress.postEnding === undefined || (progress.part === "cleared"
     && value.flags[CH5_CREDITS_FLAG] === true && isValidPostEnding(progress.postEnding)), "_ch5.postEnding / part / credits");
+  check(progress.tenYears === undefined || (progress.part === "cleared" && progress.won === true
+    && value.flags[CH5_CREDITS_FLAG] === true && integer(progress.tenYears, 0, Infinity)), "_ch5.tenYears / win / credits");
   // 試作の記録は任意（旧保存には無い）。あるときは「閉店後の練習」の読了後に限る。
   check(progress.prep === undefined || (!!progress.prep && typeof progress.prep === "object"
     && PREP_TRIAL_IDS.includes(progress.prep.trial)
@@ -758,6 +760,9 @@ export function chapterFiveCreditsPending(value) {
 export function recordChapterFiveCredits(value) {
   if (!chapterFiveCreditsPending(value)) return false;
   value.flags[CH5_CREDITS_FLAG] = true;
+  // 勝利時のみ。話し直しがあればそちらを先に読む。旧保存は完了カードから任意で読める。
+  const progress = chapterFiveProgress(value);
+  if (progress.won) progress.tenYears = 0;
   return true;
 }
 
@@ -796,9 +801,19 @@ export function chapterFiveRelationshipDialogue(value, source) {
     return { ...source, lines: source.branches.after_conflict };
   if (id === "epilogue_rio" && !value.loverEventsSeen?.includes("lover_rio_lv5"))
     return { ...source, lines: source.branches.early };
-  if (id === "epilogue_noor" && Number.isInteger(value.flags?._ch5_noor_calls?.ch5_noor_call_morning))
-    return { ...source, lines: source.lines.flatMap(line => line.id === "noor_wait_together"
-      ? [line, ...source.branches.morning_call] : [line]) };
+  // 後日談に、本人との初デート（Lv1）を実際に読んだ保存だけ、その日の記憶を返す一言を挟む（#5260）。未読・旧保存では現稿。
+  const firstDate = who => !!value.loverEventsSeen?.includes(`lover_${who}_lv1`);
+  const after = (lines, anchor, extra) => extra?.length ? lines.flatMap(line => line.id === anchor ? [line, ...extra] : [line]) : lines;
+  if (id === "epilogue_tsumugi" && firstDate("tsumugi"))
+    return { ...source, lines: after(source.lines, "tsumugi_walk_hands", source.branches?.first_date_turn) };
+  if (id === "epilogue_minto" && firstDate("minto"))
+    return { ...source, lines: after(source.lines, "minto_take_hand", source.branches?.first_date_hands) };
+  if (id === "epilogue_noor") {
+    let lines = source.lines;
+    if (Number.isInteger(value.flags?._ch5_noor_calls?.ch5_noor_call_morning)) lines = after(lines, "noor_wait_together", source.branches.morning_call);
+    if (firstDate("noor")) lines = after(lines, "noor_trace_grain", source.branches.seven_two);
+    return lines === source.lines ? source : { ...source, lines };
+  }
   if (id === CH5_POST_ENDING.pending && Array.isArray(value.flags?.[PARTY_CONFLICT_FLAG])) {
     // 反応済みが記録されている保存だけ。追加が二人以上なら直前の修羅場で打ち明けている。
     const { present, unresolved } = chapterFivePostEndingContext({ heroine_ids: Object.keys(CH5_CONFLICT_SCENES) }, value);

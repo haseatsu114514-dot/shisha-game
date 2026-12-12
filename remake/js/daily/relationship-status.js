@@ -152,7 +152,13 @@ export function relationshipStatus(id) {
   if (confessionStatusOpen(id)) {
     const wait = state.finales?.[id]?.waitUntil ?? (!state.flags._confession_due || state.flags._confession_due === id ? state.flags._confession_wait : 0);
     if (id === "mashiro") return summary("romance", "告白を選べる", "寄り道から、休日にましろの部屋でお茶をする日へ。");
-    if (id === "noor") return summary("romance", "告白を選べる", "次の砂丘（ツアー代なし）で、滑ったあとの夕日の時間へ。");
+    if (id === "noor") {
+      // 修羅場が未解決の間は砂丘の招待が無効（ch4-desert-progress.js の noorConfessionWaiting）で告白へ進めない。
+      // 約束の有無と実行可否を分け、保留中は告白も無料も予告しない（#5266）。
+      if (state.flags._story_shuraba_unresolved)
+        return summary("romance", "夕日の約束は保留中", "今は砂丘で競走だけできる。まず、あの日のことを話し直そう");
+      return summary("romance", "告白を選べる", "次の砂丘（ツアー代なし）で、滑ったあとの夕日の時間へ。");
+    }
     // 出発前の準備・東京・ドバイでは帰り道の告白を始めない（romance.js の confessionHeld・IR33）
     return summary("romance", "告白を選べる", confessionHeld()
       ? "出発前と遠出のあいだは胸にしまっておく。帰ってから、夜の帰り道で伝えられる。"

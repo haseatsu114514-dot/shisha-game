@@ -19,7 +19,11 @@ newGame();
 
 // 1. usesFoil: ロートスは既定で飛ばし、レッスン・ドリル・任意トグル・他HMDでは行う
 // ロートスプラスHMD（VOL08・第3章〜）もロートス型なのでアルミを張らない。
-assert.deepEqual(FOIL_FREE_HMS, ["lotos_hagal", "lotos_plus"]);
+assert.deepEqual(FOIL_FREE_HMS, ["lotos_hagal", "lotos_plus", "aurora_lotos"]);
+const aurora = { mode: "tournament", equip: { hms: "aurora_lotos" } };
+assert.equal(usesFoil(aurora), false, "極光ロートスも直載せできる");
+assert.equal(usesFoil({ ...aurora, foilOptIn: true }), true);
+assert.equal(usesFoil({ ...aurora, mode: "drill" }), true);
 assert.equal(usesFoil({ mode: "tournament", equip: { hms: "lotos_plus" } }), false, "ロートスプラスも既定でアルミを飛ばす");
 assert.equal(usesFoil({ mode: "drill", equip: { hms: "lotos_plus" } }), true, "ドリルは必ず穴あけ");
 const lotos = (mode, extra = {}) => ({ mode, equip: { hms: "lotos_hagal" }, ...extra });

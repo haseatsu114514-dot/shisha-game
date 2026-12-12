@@ -350,7 +350,7 @@ await suite("first-brew", async check => {
       }
       T.core.save(); T.core.load();
       return { offered, losses: T.core.state.tournament.losses };
-    }), { offered: [false, false, true], losses: 3 });
+    }), { offered: [true, true, true], losses: 3 });
     await page.evaluate(() => { window.choice = T.assist.chooseRetryAssist(T.core.state.tournament); });
     await page.locator('[data-test="retry-assist-yes"]').click();
     assert.equal(await page.evaluate(() => choice), true);
@@ -371,7 +371,7 @@ await suite("first-brew", async check => {
     assert(windows.easiest.slow > windows.easier.slow && windows.easiest.window > windows.easier.window);
   });
 
-  await check("third-recorded-loss-continue-retry", async page => {
+  await check("first-recorded-loss-continue-retry", async page => {
     await init(page);
     // 外部BGMの通信はテストしない。小さな有効WAVを返し、実際のCONTINUEを動かす。
     const wav = Buffer.alloc(16044);
@@ -383,8 +383,8 @@ await suite("first-brew", async check => {
     await page.evaluate(async () => {
       const s = T.core.state;
       Object.assign(s, { phase: "tournament", day: 14 });
-      Object.assign(s.tournament, { attempts: 3, losses: 2, lastLossAttempt: 2 });
-      // devGameOver is a read-only preview; record the third loss through the
+      Object.assign(s.tournament, { attempts: 1, losses: 0, lastLossAttempt: 0 });
+      // devGameOver is a read-only preview; record the first loss through the
       // production helper before exercising the real CONTINUE/retry controls.
       T.assist.recordTournamentLoss(s.tournament);
       const { TSUMUGI_STORY } = await import("./js/chapters/tsumugi-story.js");
@@ -396,7 +396,7 @@ await suite("first-brew", async check => {
     });
     await page.locator('[data-test="retry"]').click();
     await page.locator('[data-test="retry-assist-yes"]').waitFor({ timeout: 15000 });
-    assert.equal(await page.evaluate(() => T.core.state.tournament.losses), 3);
+    assert.equal(await page.evaluate(() => T.core.state.tournament.losses), 1);
     await shot(page, "continue-assist-question");
     await page.locator('[data-test="retry-assist-yes"]').click();
     await page.locator('.bench[data-mode="tournament"]').waitFor({ timeout: 45000 });

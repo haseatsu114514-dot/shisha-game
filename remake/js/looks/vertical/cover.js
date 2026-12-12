@@ -4,8 +4,7 @@
 // 名前・二つ名・一言・好きなフレーバー・色・絵は、本編が出したカットイン（vn/intro-art.js の .cutin.art-intro）からそのまま読む。
 // 章タイトル（タイトルコール）は VPN27 の形: 上にゲームタイトル（本編のタイトルのロゴ）、真ん中に章タイトルの絵、下の空きに章の情報。
 // どの章かは本編の章タイトル（core/ui.js chapterTitle の .chapter-card）から読み、章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
-// 出し方（2026-12-01 オーナー「出現の仕方とかなんかしょぼい」）: 光の線が横に走り（0〜0.5秒）、そこから絵が上下に開いて白く光る（0.5秒・効果音の「ドン」）、
-// ロゴに光が走り、章の名前が一字ずつ浮かぶ（1.05秒〜・効果音の鈴）。後ろに煙と火の粉。時刻は効果音 cue/chapter_call.wav と同じ（css/look-vertical.css の .vt-ct）。
+// 風で章番号、打音で絵、鈴で章題（cue/chapter_call.wav に合わせた時刻は css/look-vertical.css の .vt-ct）。
 import { stageParked } from "../../core/portrait-mode.js";
 import { MOTIONS } from "../../vn/intro-art.js";
 import { graphicIntro } from "../../vn/intro-graphic.js";
@@ -78,9 +77,6 @@ const TITLE_LOGO = imgFileUrl("ui/ui_title_logo_rich.webp");
  * 白地の絵（第1章）は、同じ絵をぼかした背景を敷かない（灰色ににごるため）。上下の白い余白を暗い画面へ溶かし、光の帯のように見せる。
  */
 const TITLE_LIGHT = new Set([1]);
-/** 火の粉（下から上がる小さな光）。位置・大きさ・速さ・遅れは毎回同じ（並びがちらつかないように固定）。 */
-const EMBERS = [[8, 2.2, 6.4, 0.6], [17, 1.4, 7.6, 2.9], [26, 1.8, 5.8, 1.4], [37, 1.2, 8.2, 4.1], [46, 2, 6.8, 0.2], [55, 1.4, 7.2, 3.3],
-  [63, 1.7, 6, 1.9], [72, 1.2, 8, 4.6], [81, 2.1, 6.6, 1.1], [90, 1.5, 7.4, 2.5]];
 
 /** 覆いの中の章タイトル（本編の .chapter-title-shield の .chapter-card、第1章は専用の演出 .ch1-title-motion）。無ければ null。 */
 function readChapterTitle(roots) {
@@ -206,17 +202,15 @@ export function createCoverScene(frame, own) {
     const art = title.art ? el("img.vt-ct-art", { src: title.art, alt: "", draggable: "false" }) : null;
     call.replaceChildren(...[ // 置かない物（null）は除く（replaceChildren は null を「null」という文字にしてしまう）
       title.art && !light ? el("img.vt-ct-amb", { src: title.art, alt: "", draggable: "false" }) : null,
-      // 煙（下から立ちのぼる薄いもや）と火の粉
-      el("div.vt-ct-smoke", { "aria-hidden": "true" }, [el("i"), el("i"), el("i"), el("i")]),
-      el("div.vt-ct-embers", { "aria-hidden": "true" }, EMBERS.map(([x, size, sec, delay]) =>
-        el("i", { style: `--x:${x}%;--s:${size};--t:${sec}s;--d:${delay}s` }))),
-      // 3段の中身（絵が開く瞬間に、この段だけ小さく揺らす。下地は動かさないので画面の端が見えない）
       el("div.vt-ct-in", [
         el("div.vt-ct-head", { "aria-hidden": "true" }, [el("div.vt-ct-mark", { style: `--logo:url("${TITLE_LOGO}")` }, [
           el("img.vt-ct-logo", { src: TITLE_LOGO, alt: "", draggable: "false" })])]),
         art ? el("div.vt-ct-pic", [art]) : el("div.vt-ct-pic.empty"),
-        // 絵の上に重ねる枠: 横に走る光の線と、そこから上下へ開いて絵の縁に残る金の線
-        el("div.vt-ct-frame", { "aria-hidden": "true" }, [el("i.vt-ct-slash"), el("i.vt-ct-edge.top"), el("i.vt-ct-edge.bottom")]),
+        // 一拍だけ章番号を読ませる。左右の線が合うと上下の縁になって開く。
+        el("div.vt-ct-frame", { "aria-hidden": "true" }, [
+          el("div.vt-ct-slash", [el("span", { text: title.no })]),
+          el("i.vt-ct-edge.top"), el("i.vt-ct-edge.bottom"),
+        ]),
         el("div.vt-ct-copy", { "aria-hidden": "true" }, [
           el("div.vt-ct-en", { text: `CHAPTER ${title.chapter}` }),
           // 章の名前は一字ずつ浮かぶ（字の順は --i）
@@ -229,7 +223,15 @@ export function createCoverScene(frame, own) {
       el("i.vt-ct-flash", { "aria-hidden": "true" }),
     ].filter(Boolean));
     // 絵を読み終えたら動き出す（本編が絵を先に読んでいるので、ふつうはすぐ。読めない時も 1.2 秒で文字だけ出す）
-    const go = () => { if (call.contains(art) || !art) call.dataset.ready = "1"; };
+    const go = () => {
+      if (art && !call.contains(art)) return;
+      if (art && !art.naturalWidth) {
+        // 第1章の正方形が壊れていても、読み込み失敗のアイコンを残さない。
+        art.parentElement.classList.add("empty");
+        art.remove();
+      }
+      call.dataset.ready = "1";
+    };
     if (!art) { go(); return; }
     const timer = setTimeout(go, 1200);
     const done = () => { clearTimeout(timer); go(); };

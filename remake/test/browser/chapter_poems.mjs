@@ -114,6 +114,58 @@ await suite("chapter-poems", async check => {
     assert.equal(await card.count(), 0);
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce", pageEntry: baseURL + "?look=vertical" });
 
+  // 通常起動では外枠の背後の舞台を描かない。第2章以降の詩も、横書きの写しに替わらずコマと縦書きで読めること。
+  await check("portrait-ch2-poem-to-title", async page => {
+    const requests = new Set();
+    page.on("request", request => {
+      const file = new URL(request.url()).pathname.split("/").pop();
+      if (/^ch2-title(?:-square)?\.webp$/.test(file)) requests.add(file);
+    });
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { chapterTitleEntry } = await import("./js/core/chapter-title-art.js");
+      const { chapterTitle } = await import("./js/core/ui.js");
+      const { playChapterPoem } = await import("./js/scenes/chapter-poem.js");
+      Object.assign(newGame(), { phase: "daily", chapter: 2, day: 15 });
+      document.body.dataset.screen = "none";
+      window.reading = playChapterPoem(2).then(read => read && chapterTitle(chapterTitleEntry(2)));
+    });
+    const card = page.locator(POEM + ":popover-open");
+    const lines = card.locator(".cp-line.on");
+    await lines.first().waitFor();
+    assert.deepEqual([...requests], ["ch2-title-square.webp"], "詩の間に縦用の章絵を先読みする");
+    assert.equal(await card.locator(".cp-body").evaluate(el => getComputedStyle(el).writingMode), "vertical-rl");
+    assert.ok(await card.locator(".cp-panel img").evaluate(img => {
+      const r = img.getBoundingClientRect();
+      return img.naturalWidth > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === img;
+    }), "漫画のコマが手前に表示される");
+    for (let i = 1; i < 6; i++) {
+      assert.equal(await lines.count(), i);
+      await page.waitForTimeout(350); // 各行の誤タップ防止時間を待つ
+      if (i % 2) await card.tap();
+      else await page.keyboard.press("Enter");
+      await lines.nth(i).waitFor();
+    }
+    await page.locator(POEM + '[data-phase="holding"]').waitFor();
+    const panel = await card.locator(".cp-panel").boundingBox();
+    const body = await card.locator(".cp-body").boundingBox();
+    const next = await card.locator(".cp-next").boundingBox();
+    assert.ok(body.x >= 0 && body.x + body.width <= 320 && body.y >= panel.y + panel.height && body.y + body.height <= next.y);
+    await page.waitForTimeout(350);
+    await card.tap();
+    const title = page.locator('.vt-ct[data-chapter="2"][data-ready="1"]');
+    await title.waitFor();
+    assert.equal(await card.count(), 0);
+    assert.deepEqual([...requests], ["ch2-title-square.webp"]);
+    await page.waitForTimeout(2100);
+    const art = await title.locator(".vt-ct-art").boundingBox();
+    const copy = await title.locator(".vt-ct-copy").boundingBox();
+    assert.equal(await title.locator(".vt-ct-name").textContent(), "才能の壁");
+    assert.ok(art.height > 0 && art.y + art.height <= copy.y + 1 && copy.y + copy.height <= 568, "章絵と題字は重ならずに収まる");
+    await page.evaluate(() => window.reading);
+  }, { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true,
+    pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
+
   await check("new-game-cold-open-then-ch1-poem-then-title", async page => {
     page.setDefaultTimeout(60000);
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });

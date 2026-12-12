@@ -198,29 +198,33 @@ await suite("ch3-full-flow", async check => {
     await page.locator(t("entry")).waitFor();
     await page.locator(t("start")).click();
     await page.locator(t("ready")).waitFor();
+    // 提供の掛け合いで自動の制作を止め、吸い出しの前で開き直す。
+    await page.evaluate(async () => {
+      const { hooks } = await import("./js/vn/engine.js");
+      const { craftTest } = await import("./js/craft/session.js");
+      const prev = hooks.onLine;
+      hooks.onLine = (id, line) => { prev?.(id, line); if (id === "tournament_craft_3_serve") craftTest.auto = null; };
+    });
     await page.locator(t("craft-start")).click();
-    for (let round = 1; round <= 3; round++) {
-      await page.locator(t("votes")).waitFor();
-      state = await get(page);
-      assert.equal(state.flags._ch3_tournament.voted, round);
-      assert.equal(state.flags._ch3_tournament.history.length, 0);
-      if (round === 1) {
-        // リロード跨ぎ(2): 大会の投票中に実セーブ→ロード。投票が二重に進まない。
-        const first = structuredClone(state.flags._ch3_tournament.votes);
-        await page.reload();
-        await page.locator(dt("title-continue")).click();
-        await arm(page);
-        await page.locator(t("votes")).waitFor();
-        const resumed = await get(page);
-        assert.equal(resumed.flags._ch3_tournament.voted, 1, "The first poll must not run twice after LOAD");
-        assert.deepEqual(resumed.flags._ch3_tournament.votes, first);
-      }
-      const previousBoard = await page.locator(t("votes")).elementHandle();
-      await page.locator(t("continue")).click();
-      await page.waitForFunction(board => !board.isConnected, previousBoard);
-      await previousBoard.dispose();
+    // 最終評価だけの試合（FVO02）は途中の板を出さない。最初の回は票なしで閉じる。
+    await page.locator(".pull-play").waitFor();
+    state = await get(page);
+    assert.equal(state.flags._ch3_tournament.voted, 1);
+    assert.equal(state.flags._ch3_tournament.history.length, 0);
+    assert.equal(await page.locator(t("votes")).count(), 0, "No mid-round board in a final-only match");
+    {
+      // リロード跨ぎ(2): 大会の制作中に実セーブ→ロード。回が二重に進まない。
+      const first = structuredClone(state.flags._ch3_tournament.votes);
+      await page.reload();
+      await page.locator(dt("title-continue")).waitFor();
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")).flags._ch3_tournament);
+      assert.equal(saved.voted, 1, "The first round must not run twice after LOAD");
+      assert.deepEqual(saved.votes, first);
+      await arm(page);
+      await page.locator(dt("title-continue")).click();
     }
-    await page.locator(t("result")).waitFor();
+    await page.locator(t("result")).waitFor({ timeout: 120000 });
+    assert.deepEqual((await get(page)).flags._ch3_tournament.roundVotes.slice(0, 3), [null, null, null]);
     state = await get(page);
     const result = state.flags._ch3_tournament.result;
     assert.equal(state.flags._ch3_tournament.voted, 4);

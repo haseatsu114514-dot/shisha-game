@@ -328,7 +328,8 @@ def build_cast() -> None:
 
 def build_world() -> None:
     for tone in ("day", "night"):
-        save(load(GAME / "backgrounds" / f"bg_osu_map_{tone}.webp").convert("RGB"), f"world/map-{tone}.webp", quality=80)
+        # ゲームの地図は 2560x1440（縦画面で拡大して歩くため）。サイトでは幅800px前後で見せるので、高精細の画面でも足りる1600へ縮める
+        save(fit_width(load(GAME / "backgrounds" / f"bg_osu_map_{tone}.webp").convert("RGB"), 1600), f"world/map-{tone}.webp", quality=80)
     previews, logos = spot_previews(), store_logos()
     for name, spot in SHOPS.items():
         file, (x, y, w, h) = logos[spot]

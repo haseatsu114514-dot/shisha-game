@@ -23,6 +23,9 @@ export function tournamentResultReason(rows, { rounds, quality, beforeLast } = {
       : `持ち点は同点。同点時の判定で${result}。`;
   }
 
+  // 最終評価だけの試合（FVO）: 途中の回は票なし（null）で、最後の一回だけ。
+  if (Array.isArray(rounds) && rounds.length === ROUNDS.length && rounds.slice(0, -1).every(round => round === null) && rounds.at(-1))
+    return won ? `最後の投票で、2位に${margin}点差をつけた。` : `最後の投票で、首位に${margin}点及ばなかった。`;
   // 途中から記録を始めた旧セーブでは、全工程を比較できる時だけ決め手を挙げる。
   let swing = 0, decidingRound;
   if (ROUNDS.every((_, i) => rounds?.[i])) {

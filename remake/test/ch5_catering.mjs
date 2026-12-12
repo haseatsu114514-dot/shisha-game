@@ -199,7 +199,7 @@ const jobSave = (fit, fields = {}) => {
   v.slot = entry.slot;
   return { v, entry, index: entry.options.findIndex(o => o.fit === fit) };
 };
-for (const [fit, want] of Object.entries({ best: 40, ok: 20, off: 0 })) {
+for (const [fit, want] of Object.entries({ best: 10, ok: 5, off: 0 })) {
   const { v, entry, index } = jobSave(fit);
   let calls = 0;
   const result = M.settleCatering(v, index, n => { calls += 1; return grantKujiTickets(n, "delivery", v); }, payTo(v));
@@ -276,7 +276,7 @@ assert.equal(M.cateringServedTotal(save({ flags: { [M.CATERING_FLAG]: { served: 
   assert.deepEqual(hits.filter(f => !allowed.includes(f)), [], "ほかの仕組み（心得の盤・大会・エンディング・進行）から参照しない");
 }
 
-console.log("[ch5 catering] PASS: data, schedule (ch5 free days, home, one at a time), reply/job expiry, fit → tickets (40/20/0) + payout, NG+ resets requests, #2455");
+console.log("[ch5 catering] PASS: data, schedule (ch5 free days, home, one at a time), reply/job expiry, fit → tickets (10/5/0) + payout, NG+ resets requests, #2455");
 
 
 await import("./ch5_catering_delegation.mjs");
@@ -296,6 +296,7 @@ await import("./ch5_catering_delegation.mjs");
   localStorage.setItem(SAVE_KEY, JSON.stringify(s));
   const loaded = load();
   assert(loaded, "委託予約を持つセーブをロードできる");
+  assert.equal(M.cateringDelegation(loaded).payout, 12500, "予約時に案内した委託額をロード後も維持する");
   assert.equal(loaded.trpg.shifts[0].cateringMsg, "migration-request", "移行は委託の出所を残す");
   assert.equal(loaded.trpg.shifts[0].busy, true);
   assert.deepEqual(loaded.trpg.shifts[1], existing, "移行後も元の予定を保持する");
@@ -305,6 +306,17 @@ await import("./ch5_catering_delegation.mjs");
   assert(M.closeCatering(loaded));
   assert.deepEqual(loaded.trpg.shifts, [existing], "移行後の取消も委託由来だけを除く");
   assert.equal(tsumugiAtTonari(loaded), true, "取消後は元の在店へ戻る");
+  // 半額への改定前にすでに委託した予約には payout 欄がない。旧条件で精算する。
+  delete s.flags[M.CATERING_FLAG].offer.payout;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+  const legacy = load();
+  assert.equal(M.cateringDelegation(legacy).payout, 25000);
+  legacy.day++;
+  legacy.slot = 2;
+  const before = legacy.money;
+  assert.equal(M.settleDelegatedCatering(legacy, { pay: payTo(legacy) }).paid, 25000);
+  assert.equal(M.settleDelegatedCatering(legacy, { pay: payTo(legacy) }), null);
+  assert.equal(legacy.money, before + 25000);
 }
 
 // 事業の相談は同じ周回だけ既読。既存の導入flag familyを使い、NG+へ持ち越さない。
