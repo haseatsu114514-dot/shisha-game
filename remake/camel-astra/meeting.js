@@ -6,11 +6,11 @@ const lessons = [
   [
     "車から指示を出そう",
     "hajime.webp",
-    "あなたは後部座席のはじめ。運転はハリールに任せて、無線で赤の１番・ハビーバを先頭に導こう。",
+    "後部座席のはじめが、無線で赤の１番・ハビーバに指示を出すよ。運転はハリールに任せよう。",
   ],
   [
     "輪が重なったら声掛け",
-    "suv.webp",
+    "../img/ui/camel_race/ui/howto-voice.webp",
     "背中の輪と白い輪が重なる瞬間に、左の「声掛け」を１回。うまく合うと加速して、スタミナも回復する。",
   ],
   [
@@ -21,15 +21,15 @@ const lessons = [
   [
     "競り合いと仕掛けどき",
     "../img/ui/camel_race/ui/howto-tactics.webp",
-    "相手は後半に仕掛けてくる。ムチで加速中に声掛けでPERFECTを出すと、さらに加速！ 競り勝つほど終盤に伸びる。",
+    "２頭が大きく映ったら勝負！ ムチで加速しながら、輪が重なる瞬間に声を掛けると「超加速」が決まるよ。",
   ],
 ];
 
-export function meeting(node, { $, assets, action, change, start }, options) {
+export function meeting(node, { $, assets, action, change, start, train }, options) {
   const { cups, cupRecords = {}, best, story, allowRetry = true } = options;
   const open = new Set(cups ?? CAMEL_CUPS.map((cup) => cup.id));
   const records = new Map();
-  let page = 0;
+  let page = 0, illustrations;
   // 既存の大会章と説明イラストはスロットでレース画面に差し込む。
   function picture(slot, path, test) {
     const image = new Image();
@@ -37,9 +37,46 @@ export function meeting(node, { $, assets, action, change, start }, options) {
     image.dataset.test = test;
     image.alt = "";
     image.src = assets(path);
-    node.append(image);
     return image;
   }
+  function lesson(index) {
+    page = index;
+    // 説明を開いたときにだけ４枚を読み、ページを戻っても同じ絵を使う。
+    illustrations ??= lessons.map(([, file]) => picture("lesson", file, "camel-tutorial-art"));
+    const [title, , description] = lessons[page];
+    $(".guide").dataset.test = "camel-tutorial";
+    $(".page").textContent = "チュートリアル　" + (page + 1) + " / " + lessons.length;
+    Array.from($(".dots").children).forEach((dot, i) => dot.classList.toggle("on", i <= page));
+    $(".guide h2").textContent = title;
+    $(".guide p").textContent =
+      page === 0 && story
+        ? "後部座席のはじめが、無線で赤の１番・ハビーバに指示を出すよ。操作練習だけなら昼の行動は使わないよ。"
+        : description;
+    const last = page === lessons.length - 1;
+    $(".read").textContent = last ? "操作を試す" : "次へ";
+    $(".rewind").hidden = page === 0;
+    $(".skip").hidden = last;
+    node.querySelector('[slot="lesson"]')?.remove();
+    node.append(illustrations[page]);
+    change("guide");
+  }
+  function closeGuide() {
+    delete $(".guide").dataset.test;
+    node.querySelector('[slot="lesson"]')?.remove();
+  }
+  action(".learn", () => lesson(0));
+  action(".read", () => (page + 1 < lessons.length ? lesson(page + 1) : train()));
+  action(".rewind", () => lesson(page - 1));
+  action(".skip", train);
+  action(".return-title", () => change("title"));
+  action(".again", train);
+  action(".practice", () => start(0));
+  $(".notice").textContent = story
+    ? "ここまでの練習は記録されません。練習レースを完走して戻ると、昼の１行動を使います。"
+    : "次は４頭で走る、1000 m の練習レース。";
+  // 単体版ではタイトル上のコース切り替えを使う。本編の大会記録とは共有しない。
+  if (!options.onExit) return { closeGuide };
+
   const buttons = CAMEL_CUPS.map((cup, index) => {
     const button = document.createElement("button");
     button.dataset.test = "camel-cup";
@@ -59,7 +96,7 @@ export function meeting(node, { $, assets, action, change, start }, options) {
       cup.length +
       " m</b><span></span>";
     $(".events").append(button);
-    picture(cup.id, "../img/ui/camel_race/world/cup-" + cup.id + ".webp", "camel-cup-badge");
+    node.append(picture(cup.id, "../img/ui/camel_race/world/cup-" + cup.id + ".webp", "camel-cup-badge"));
     records.set(cup.id, cupRecords[cup.id]?.best?.total ?? (best?.cup === cup.id ? best.total : null));
     action('[data-cup="' + cup.id + '"]', () => start(index));
     return button;
@@ -78,24 +115,12 @@ export function meeting(node, { $, assets, action, change, start }, options) {
     });
     change("cups");
   }
-  function lesson() {
-    const [title, file, description] = lessons[page];
-    $(".guide").dataset.test = "camel-tutorial";
-    $(".page").textContent = "HOW TO PLAY   /   0" + (page + 1);
-    $(".guide h2").textContent = title;
-    $(".guide p").textContent = description;
-    $(".read").textContent = page === lessons.length - 1 ? "練習レース開始" : "次へ";
-    node.querySelector('[slot="lesson"]')?.remove();
-    picture("lesson", file, "camel-tutorial-art");
-    change("guide");
-  }
-  function practice() {
-    delete $(".guide").dataset.test;
-    node.querySelector('[slot="lesson"]')?.remove();
-    start(0);
-  }
-  action(".read", () => (++page < lessons.length ? lesson() : practice()));
-  action(".skip", practice);
+  $(".pick").hidden = true;
+  $(".club").hidden = false;
+  $(".leave").hidden = false;
+  $(".start span").textContent = "レースを選ぶ";
+  if (options.tutorial) $(".learn").autofocus = true;
+  action(".start", choose);
   action(".choose", choose);
   $(".cost").textContent = story
     ? "完走して戻ると昼の１行動を使います。再挑戦は同じ昼のうちに何度でもできます。"
@@ -107,7 +132,7 @@ export function meeting(node, { $, assets, action, change, start }, options) {
     $(".paused .retry").hidden = true;
   }
   return {
-    open: options.tutorial ? lesson : choose,
+    closeGuide,
     record(run) {
       const { cup, total } = run;
       const before = records.get(cup);

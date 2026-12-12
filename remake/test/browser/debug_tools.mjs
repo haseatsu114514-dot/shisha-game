@@ -612,14 +612,53 @@ await suite("debug-tools", async check => {
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "title"
       && window.__bgmElements.some(a => a.src.endsWith("/title.mp3") && !a.paused && a.volume > 0));
 
-    // Camel race: starts bgm_camel_race on race start and restores title when closed via its own button.
+    // ラクダはWeb Audioで演奏する。効果音を切り、足音や発走音だけでは成功しないようにする。
+    const camelMusic = await page.evaluateHandle(async () => {
+      const { config } = await import("./js/core/state.js");
+      const volume = config.seVolume;
+      config.seVolume = 0;
+      const connect = AudioNode.prototype.connect;
+      const music = {
+        notes: new Set(),
+        restore() {
+          AudioNode.prototype.connect = connect;
+          config.seVolume = volume;
+        },
+      };
+      AudioNode.prototype.connect = function (...args) {
+        const result = connect.apply(this, args);
+        if (args[0] === this.context.destination && document.querySelector('[data-test="camel-game"]')) {
+          music.meter = this.context.createAnalyser();
+          connect.call(this, music.meter);
+        }
+        if (this instanceof AudioBufferSourceNode && this.context === music.meter?.context
+          && document.querySelector('[data-test="camel-game"]')?.dataset.phase === "race") {
+          this.addEventListener("ended", () => music.notes.add(this.buffer), { once: true });
+        }
+        return result;
+      };
+      return music;
+    });
     await page.locator(t("debug-minigame-camel")).click();
-    await page.locator(t("camel-tutorial-skip")).click();
-    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_camel_race"
-      && window.__bgmElements.some(a => a.src.startsWith("blob:") && !a.paused && a.volume > 0));
+    await page.locator(t("camel-title")).waitFor({ timeout: 30000 });
+    await waitTitleStopped();
+    await page.locator(t("camel-start")).click();
+    await page.locator(`${t("camel-cup")}[data-cup="practice"]`).click();
+    await page.locator(`${t("camel-game")}[data-phase="race"]`).waitFor();
+    // 異なる2音以上を鳴らし終え、出力にも実際に波形が出ている。
+    await page.waitForFunction(({ notes, meter }) => {
+      if (notes.size < 2 || meter.context.state !== "running") return false;
+      const samples = new Float32Array(meter.fftSize);
+      meter.getFloatTimeDomainData(samples);
+      return samples.some(sample => Math.abs(sample) > 0.001);
+    }, camelMusic);
+    await camelMusic.evaluate(music => music.restore());
+    assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null, "the race uses its own Web Audio music");
     await waitTitleStopped();
     await page.locator(t("camel-close")).click();
     await page.locator(t("camel-pause-quit")).click();
+    await page.waitForFunction(music => music.meter.context.state === "closed", camelMusic);
+    await camelMusic.dispose();
     await waitTitleRestored();
 
     // DESERT RIDE: starts bgm_ethnic12 in practice and restores title when leaving via its own buttons.

@@ -11,7 +11,7 @@ let loading;
 export function loadCamelArt() {
   if (!loading) {
     loading = Promise.all(
-      ["suv.webp", "sunset.webp", "hajime.webp", "dusk.webp", "cover.webp"].map((name) => {
+      ["suv.webp", "sunset.webp", "hajime.webp", "dusk.webp", "cover.webp", "title.webp"].map((name) => {
         const image = new Image();
         image.src = assets(name);
         return image.decode();
