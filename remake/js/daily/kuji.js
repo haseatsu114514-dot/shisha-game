@@ -160,6 +160,20 @@ const rankItems = (box, rank) => box.prizes.flatMap((p, i) => {
   return [{ p, i, gear, kind }];
 });
 
+// 葉は箱の控えにある実際のg数を店の通常価格で換算する。引き途中の旧箱も当時の量のまま。
+function flavorValueText(prize) {
+  const leaves = prize.flavors || (prize.flavorId ? [{ id: prize.flavorId, grams: prize.grams ?? FLAVOR_BOX_GRAMS }] : []);
+  if (!leaves.length) return "";
+  let weight = 0, value = 0;
+  for (const { id, grams } of leaves) {
+    const price = DB.flavorById[id]?.price;
+    if (!price || !grams) return "";
+    weight += grams;
+    value += price * grams / FLAVOR_BOX_GRAMS;
+  }
+  return (leaves.length > 1 ? `合計${weight}g・` : "") + yen2(value) + "相当";
+}
+
 /** 賞ごとの明細。陳列中の箱だけを読み、引き途中の旧箱でも景品と残りの数を一致させる。 */
 function showLineup(box, initial) {
   const rest = leftOf(box);
@@ -176,7 +190,7 @@ function showLineup(box, initial) {
     const items = list.map(({ p, i, gear, kind }) => {
       const coal = isCoal(p.equipId);
       const price = gear && forSale(gear, state.chapter) && gear.buy_price > 0
-        ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : "";
+        ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : flavorValueText(p);
       const contents = gear ? equipmentUse(gear).use
         : p.flavors?.map(({ id, grams }) => `${DB.flavorById[id]?.name || id} ${grams}g`).join("・");
       const owned = gear && !coal && state.owned.includes(gear.id);

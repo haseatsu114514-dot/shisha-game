@@ -33,6 +33,7 @@ const SHELVES = {
 };
 SHELVES.dubai = [...new Set([...SHELVES.home, ...SHELVES.widehanga, ...listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS')])];
 const shelfOf = (shop, chapter) => new Set((SHELVES[shop] || []).filter(id => (flavors[id]?.chapter_min || 1) <= chapter));
+const leafGrams = p => p.flavorId ? (p.grams ?? 50) : p.flavors ? p.flavors.reduce((n, leaf) => n + leaf.grams, 0) : 0;
 const valueOf = p => p.flavorId ? leafValue(p.flavorId, p.grams ?? 50)
   : p.flavors ? p.flavors.reduce((n, leaf) => n + leafValue(leaf.id, leaf.grams), 0)
   : p.equipId ? gearValue(p) * (isCoal(p.equipId) ? p.boxes ?? 1 : 1) : p.sell;
@@ -49,18 +50,19 @@ const cashBackOf = p => {
   return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
 };
 // 2026-11-11 に1回の値段を1ランクずつ下げ（KJ15）、中身も値段に合わせ（KJ17）、箱の枚数を40枚前後にそろえた（KJ18・
-// オーナー「くじ自体が多すぎる気がしないでもない」→ 推奨で決定）。v6では箱の大きさを保ち、A賞に制作で使う機材を追加。
+// オーナー「くじ自体が多すぎる気がしないでもない」→ 推奨で決定）。v7はv6の定価換算をほぼ保って詰め合わせを機材に振り替える。
 // price＝1回の値段、was＝値下げ前（引き途中の旧箱はこの値段のまま）。
+// v6 は振り替え前の箱の定価換算。bundle は箱全体に入る詰め合わせの合計g数（単品は除く）。
 const EXPECTED = {
   // GCH28（2026-12-04 オーナー「くじが高くなるほどB賞以下も豪華にしたい」）: B賞・C賞の葉を値段に合わせて増やした
   // COAL06（2026-12-04 オーナー「炭とかも当たるようにしていいかも」）: A賞に炭の箱。PRO は第3章の東京店のくじから（第2章の機材くじの高密度フラット炭は外した）
   // KJC01・KJC02（2026-12-04 オーナー「くじのフレーバーはその店で売っている葉だけ」「C賞はマイナスでいいから、その分上位の賞で元が取れるように」）
-  g1000: { box: 40, total: 31040, cash: 7500, price: 500, was: 1000 },
-  g3000: { box: 40, total: 111850, cash: 29800, price: 1000, was: 3000 },
-  g5000: { box: 40, total: 279800, cash: 83100, price: 3000, was: 5000 },
-  g10000: { box: 45, total: 569600, cash: 179800, price: 5000, was: 10000 },
+  g1000: { box: 40, v6: 31040, bundle: 0, total: 31190, cash: 8500, price: 500, was: 1000 },
+  g3000: { box: 40, v6: 111850, bundle: 300, total: 111600, cash: 30800, price: 1000, was: 3000 },
+  g5000: { box: 40, v6: 279800, bundle: 450, total: 279650, cash: 86100, price: 3000, was: 5000 },
+  g10000: { box: 45, v6: 569600, bundle: 520, total: 568800, cash: 179200, price: 5000, was: 10000 },
   // 第5章の限定台くじ（KJ05）: S賞はくじ限定の台3種（非売品なので景品評価＝元の特注台の中古評価150,000円で数える）
-  g20000: { box: 30, total: 895000, cash: 96400, s: 3, price: 10000, was: 20000 },
+  g20000: { box: 30, v6: 895000, bundle: 600, total: 896000, cash: 106400, s: 3, price: 10000, was: 20000 },
 };
 assert.deepEqual(Object.keys(data.grades), Object.keys(EXPECTED), '本店の箱から、新しい街ほど上位のくじを値段の順に並べる（旧500円の箱は廃止・KJ11）');
 for (const [id, g] of Object.entries(data.grades)) {
@@ -74,6 +76,15 @@ for (const [id, g] of Object.entries(data.grades)) {
   const cost = g.price * g.boxSize;
   const total = g.prizes.reduce((n, p) => n + valueOf(p) * p.count, 0);
   assert.equal(total, want.total, `${id}: 定価換算`);
+  // ラストワン賞を除いた箱の平均。額面と、重複・売却で戻る現金は分けて検査する。
+  assert(Math.abs(total - want.v6) <= want.v6 * .005, `${id}: 1回あたりの定価換算がv6の±0.5%以内`);
+  const bundles = g.prizes.filter(p => p.flavors);
+  assert.equal(bundles.reduce((n, p) => n + p.count, 0), want.bundle ? 2 : 0, `${id}: 詰め合わせの口数`);
+  assert.equal(bundles.reduce((n, p) => n + leafGrams(p) * p.count, 0), want.bundle, `${id}: 詰め合わせの総量`);
+  for (const p of bundles) {
+    const amount = p.flavors[0].grams;
+    assert(p.flavors.every(f => f.grams === amount) && p.name.includes(`各${amount}g`) && p.desc.includes(`各${amount}g`), p.name);
+  }
   // (3) くじで損はしない: 定価換算は箱の総額以上。
   assert(total >= cost, `${id}: 定価換算 ${total} < 箱の総額 ${cost}`);
   assert(g.prizes.every(p => p.type !== 'consumable' && (p.type !== 'flavor' || p.flavorId || p.flavors)), 'No no-op filler awards');
@@ -97,10 +108,9 @@ for (const [id, g] of Object.entries(data.grades)) {
   }
   // 箱の大きさ: S賞が出るまでの枚数をそろえる（30〜45枚。値下げ前に枚数を増やした 60・55・70枚の箱はやめた）。
   assert(g.boxSize >= 30 && g.boxSize <= 45, `${id}: 箱は30〜45枚（${g.boxSize}）`);
-  console.log(`[kuji balance] ${id}: ¥${g.price} x ${g.boxSize}, S=${want.s ?? 1}/${g.boxSize}, value=${total} (${(total / cost * 100).toFixed(2)}%), cash back=${cash} (${(cash / cost * 100).toFixed(1)}%)`);
+  console.log(`[kuji balance] ${id}: ¥${g.price} x ${g.boxSize}, S=${want.s ?? 1}/${g.boxSize}, average=¥${(total / g.boxSize).toFixed(2)}, value=${total} (${(total / cost * 100).toFixed(2)}%), cash back=${cash} (${(cash / cost * 100).toFixed(1)}%)`);
 }
 // GCH28: 高いくじほどB賞以下が豪華。B賞1玉の葉の量と、ハズレ（C賞）1玉の葉の量は、値段の順に増える（同じ量では並ばない）。
-const leafGrams = p => p.flavorId ? (p.grams ?? 50) : p.flavors ? p.flavors.reduce((n, leaf) => n + leaf.grams, 0) : 0;
 const byPrice = Object.values(data.grades).sort((a, b) => a.price - b.price);
 for (const rank of ['B', 'C']) {
   const grams = byPrice.map(g => Math.min(...g.prizes.filter(p => p.rank === rank).map(leafGrams)));
@@ -115,8 +125,7 @@ for (const g of Object.values(data.legacyGrades)) assert.equal(g.prizes.reduce((
 for (const [id, g] of Object.entries(data.legacyGrades)) {
   assert(g.prizes.every(p => p.type !== 'flavor' || p.flavorId || (Array.isArray(p.flavors) && p.flavors.length > 0)), `${id}: 旧箱に付与できない flavor 景品がある`);
 }
-// C1 の確定内容: 旧箱 g1000「人気フレーバー詰め合わせ」は現行と同名品に揃え、ぶどう+ローズ各50g。
+// C1 の確定内容: 旧箱の詰め合わせはぶどう+ローズ各50gを保つ。v7の本店はA賞を機材に置き換えた。
 const legacySet = data.legacyGrades.g1000.prizes.find(p => p.name === '人気フレーバー詰め合わせ');
-const currentSet = data.grades.g1000.prizes.find(p => p.name === '人気フレーバー詰め合わせ');
 assert.deepEqual(legacySet.flavors, [{ id: 'grape', grams: 50 }, { id: 'rose', grams: 50 }]);
-assert.deepEqual(legacySet.flavors, currentSet.flavors);
+assert(data.grades.g1000.prizes.filter(p => p.rank === 'A').every(p => p.type === 'equip'));

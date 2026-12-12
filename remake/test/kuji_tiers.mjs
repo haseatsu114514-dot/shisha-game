@@ -156,11 +156,11 @@ function setup(owned = []) {
 }
 // 各店のA賞のハガルとHMDは、制作に使える機材として受け取れる。重複時は店の買い取り額だけ戻る。
 const tools = {
-  g1000: ["hagal_80beat", "tanukish_lid"],
-  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal"],
-  g5000: ["moon_phunnel", "crown_lid", "lotos_plus"],
-  g10000: ["obsidian_straight", "aurora_lotos"],
-  g20000: ["obsidian_straight", "aurora_lotos", "moon_phunnel", "crown_lid", "lotos_plus"],
+  g1000: ["hagal_80beat", "amber_amaburst", "tanukish_lid"],
+  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal", "amber_amaburst"],
+  g5000: ["moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
+  g10000: ["obsidian_straight", "aurora_lotos", "moon_phunnel", "flare_amaburst"],
+  g20000: ["celestial_phunnel", "aurora_lotos", "obsidian_straight", "moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
 };
 for (const [grade, ids] of Object.entries(tools)) {
   const prizes = kuji.grades[grade].prizes.filter(p => p.rank === "A" && ["bowl", "hms"].includes(equipment[p.equipId]?.type));
@@ -191,9 +191,15 @@ assert.equal(t.grant(kuji.grades.g5000.lastOne), 1500, "売れない大会公式
 assert.equal(t.grant(kuji.grades.g3000.lastOne), 3000, "ナイトサイドは中古買い取り額");
 assert.equal(t.state.money, 4500);
 t = setup();
+const dubaiLast = kuji.grades.g10000.lastOne;
+assert.equal(dubaiLast.equipId, "celestial_phunnel");
+assert.equal(t.grant(dubaiLast), null);
+assert.deepEqual(t.state.owned, ["celestial_phunnel"]);
+assert.equal(t.grant(dubaiLast), 7000);
+t = setup();
 const set = kuji.grades.g10000.prizes.find(p => p.flavors);
 assert.equal(t.grant(set), null);
-assert.deepEqual({ ...t.state.flavorStock }, { lychee: 100, cardamom: 100, honey: 100, rose: 100 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各100g。KJC01 でドバイ店の棚の葉に）");
+assert.deepEqual({ ...t.state.flavorStock }, { lychee: 65, cardamom: 65, honey: 65, rose: 65 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各65g。KJC01 でドバイ店の棚の葉に）");
 assert.deepEqual(t.state.goods, [], "葉を小物にしない");
 // 炭の箱（COAL06）: 持っていても何度でも在庫に加わり、お金にはならない
 t = setup(["dense_flat_charcoal"]);

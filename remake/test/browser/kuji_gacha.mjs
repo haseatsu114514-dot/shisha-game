@@ -51,6 +51,7 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core
 // 東京の上級機材くじ。景品が増減しても、同じ台・機材・葉を指定する。
 const S = "stand_walnut", A = "lotos_plus", B = "B", C = "lime";
 const otherLeaves = ["biscuit", "biscuit", "pistachio", "mountain_mist"];
+const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は2口。6枚目はA賞の紅蓮
 
 await suite("kuji-gacha", async check => {
   const portrait = {
@@ -86,6 +87,12 @@ await suite("kuji-gacha", async check => {
       const items = catalog.locator(".s-kuji-catalog-item");
       const expected = prizes.filter(p => p.rank === rank);
       assert.equal(await items.count(), expected.length);
+      if (rank === "A") {
+        const amber = items.filter({ hasText: "琥珀アマバースト" });
+        assert.match(await amber.innerText(), /HMD.*定価 ¥5,000/s);
+        await amber.locator(".s-kuji-lineup-art img").waitFor();
+        assert.doesNotMatch(await catalog.innerText(), /詰め合わせ/);
+      }
       for (const { name, count: total } of expected) {
         const item = items.filter({ hasText: name });
         assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
@@ -125,6 +132,10 @@ await suite("kuji-gacha", async check => {
     assert.match(await bowl.innerText(), /定価 ¥22,000/);
     assert.match(await lid.innerText(), /熱安定\+6/);
     assert.match(await lid.innerText(), /定価 ¥26,000/);
+    await tap(page, "sheet-kuji-catalog-B");
+    const bundle = item("東京の葉 3種セット");
+    assert.match(await bundle.innerText(), /合計225g・¥7,575相当/);
+    assert.match(await bundle.innerText(), /残り\s*2\/2/);
     await tap(page, "sheet-kuji-lineup-close");
     await stack(page, "g5000", ["moon_phunnel"]);
     await tap(page, "sheet-kuji-g5000");
@@ -428,7 +439,7 @@ await suite("kuji-gacha", async check => {
   });
   await check("ten-pull-flip-all", async page => {
     await setup(page);
-    await stack(page, "g5000", [S, B, C, C, B, ...otherLeaves, B]);
+    await stack(page, "g5000", tokyoTen);
     await drawN(page, "g5000", 10);
     await tap(page, "kuji-skip");
     // 結果のボタンは、くじの木と真鍮の見た目（共通の紙とラベンダーのボタンのままにしない。LK22）
@@ -438,6 +449,7 @@ await suite("kuji-gacha", async check => {
     await tap(page, "kuji-flip-all");
     await page.locator(".kuji-multi-panel.kj-complete").waitFor();
     assert.equal(await page.locator(".kuji-short.kuji-facedown").count(), 0);
+    assert.match(await page.locator(".kuji-short.rank-A .kuji-name").innerText(), /紅蓮アマバースト/);
     assert.equal(await page.locator('[data-test="kuji-showcase"]').count(), 0, "すべてめくるはS賞の見せ場も飛ばす");
     await page.locator(".kuji-multi-panel .kj-done").click();
     await gone(page, "kuji-multi-reveal");
@@ -485,7 +497,7 @@ await suite("kuji-gacha", async check => {
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   await check("reduced-motion", async page => {
     await setup(page);
-    await stack(page, "g5000", [S, B, C, C, B, ...otherLeaves, B]);
+    await stack(page, "g5000", tokyoTen);
     await tap(page, "kuji-g5000");
     // 止まった抽選器を短く見せてから札。粒子と SKIP は出さない
     await page.locator(".mo-garagara").waitFor();
@@ -499,6 +511,7 @@ await suite("kuji-gacha", async check => {
     await page.locator(".kuji-multi-panel.kj-in").waitFor();
     await page.locator(".kuji-multi-panel.kj-complete").waitFor();
     assert.equal(await page.locator(".kuji-short").count(), 5);
+    assert((await saved(page)).owned.includes("flare_amaburst"));
     await page.locator(".kuji-multi-panel .kj-done").click();
     await gone(page, "kuji-multi-reveal");
   }, { reducedMotion: "reduce" });

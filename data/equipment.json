@@ -828,6 +828,19 @@
       "description": "ロートスHMDの上位モデル。ボウルに直接のせて使い、アルミは張らない。厚い蓋で熱がぶれにくい。"
     },
     {
+      "id": "amber_amaburst",
+      "type": "hms",
+      "family": "straight",
+      "finish": "amber",
+      "name": "琥珀アマバースト",
+      "chapter_min": 1,
+      "buy_price": 5000,
+      "sell_price": 1000,
+      "price": 5000,
+      "value": "amber_amaburst",
+      "description": "アマバーストの高火力はそのままに、適温の幅を標準まで広げた直熱系。熱安定に2を加える。"
+    },
+    {
       "id": "frost_silicone",
       "type": "bowl",
       "family": "silicone",
@@ -894,6 +907,20 @@
       "value": "obsidian_straight",
       "capacity": 20,
       "description": "容量20gのストレート。適温の幅が基準より6%広く、温度がぶれにくい。たっぷり詰めて濃さと持ちを伸ばせる。"
+    },
+    {
+      "id": "celestial_phunnel",
+      "type": "bowl",
+      "family": "phunnel",
+      "finish": "celadon",
+      "name": "天穹ファンネル",
+      "chapter_min": 4,
+      "buy_price": 35000,
+      "sell_price": 7000,
+      "price": 35000,
+      "value": "celestial_phunnel",
+      "capacity": 19,
+      "description": "容量19g。適温の幅が基準より18%広く、月白よりも冷めにくい。最初の調整で提供時の適温に寄せると香りが残る。"
     },
     {
       "id": "aurora_lotos",

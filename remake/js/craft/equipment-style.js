@@ -28,11 +28,13 @@ const FINISHES = new Map(Object.entries({
   indigo: "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)",
   green: "sepia(.56) saturate(1.4) hue-rotate(78deg)",
   brick: "saturate(1.2) brightness(1.2)",
+  amber: "grayscale(1) sepia(1) saturate(4.1) hue-rotate(-14deg) brightness(1.07)",
   frost: "grayscale(1) sepia(.84) saturate(3) hue-rotate(151deg) brightness(1.85)",
   vermilion: "sepia(1) saturate(5) hue-rotate(-34deg) brightness(.96)",
   moon: "grayscale(1) sepia(.56) saturate(2.3) hue-rotate(182deg) brightness(1.45)",
   crown: "grayscale(1) sepia(1) saturate(2.6) brightness(1.05) contrast(1.08)",
   obsidian: "grayscale(1) sepia(.56) saturate(2.5) hue-rotate(215deg) brightness(.68) contrast(1.12)",
+  celadon: "grayscale(1) sepia(.65) saturate(2.1) hue-rotate(101deg) brightness(1.32)",
   aurora: "grayscale(1) sepia(.76) saturate(2.2) hue-rotate(127deg) brightness(1.04)",
   gift: "sepia(.35) saturate(.78) brightness(1.08)",
 }));

@@ -176,12 +176,17 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
     paint();
     return JSON.parse(JSON.stringify(state.kuji[grade]));
   },
-  // v5の本店は、制作機材2種の代わりに小物のクリアパイプとミントが1つずつ多い。
-  previousHomeBox:drawn=>{
-    const g=DB.kuji.grades.g1000, prizes=structuredClone(g.prizes).filter(p=>p.equipId!=='tanukish_lid');
-    prizes[prizes.findIndex(p=>p.equipId==='hagal_80beat')]={rank:'A',name:'クリアパイプ（中級機）',type:'goods',sell:2000,count:1};
-    prizes.find(p=>p.rank==='C'&&p.flavorId==='mint').count=15;
-    state.kuji.g1000={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)),drawn,emptyDay:null,price:g.price,version:5,prizes,lastOne:structuredClone(g.lastOne)};
+  // v6以前の本店は琥珀の代わりに詰め合わせがあり、B賞のミントは50g。
+  previousHomeBox:(drawn,version=5)=>{
+    const g=DB.kuji.grades.g1000, prizes=structuredClone(g.prizes).filter(p=>p.equipId!=='amber_amaburst');
+    const set=structuredClone(DB.kuji.legacyGrades.g1000.prizes.find(p=>p.flavors));
+    prizes.splice(prizes.findIndex(p=>p.boxes),0,{...set,rank:'A',count:1});
+    Object.assign(prizes.find(p=>p.rank==='B'),{name:'AH ミント（50g）',grams:50,desc:'ミント50g。'});
+    if(version===5){
+      prizes.splice(prizes.findIndex(p=>p.equipId==='hagal_80beat'),2,{rank:'A',name:'クリアパイプ（中級機）',type:'goods',sell:2000,count:1});
+      prizes.find(p=>p.rank==='C'&&p.flavorId==='mint').count=15;
+    }
+    state.kuji.g1000={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)),drawn,emptyDay:null,price:g.price,version,prizes,lastOne:structuredClone(g.lastOne)};
     paint(); old=root.querySelector('[data-test="kuji-g1000"]');
     return snapshot();
   },
@@ -338,7 +343,7 @@ try {
     await run("K.prepare({grade:'g3000'})");
     const fresh = await run("K.olderContents('g3000', 0)");
     // meta.version 5（COAL06・KJC01・KJC02）: 柚ヶ谷のハズレは1回1,000円の7割までの20g、A賞に炭の箱
-    assert.equal(fresh.version, 6, "未開封の前の版の箱は今の中身に入れ替わる");
+    assert.equal(fresh.version, 7, "未開封の前の版の箱は今の中身に入れ替わる");
     assert.deepEqual(fresh.prizes.filter(p => p.rank === 'C').map(p => p.grams), [20, 20, 20], "ハズレは20g");
     assert(fresh.prizes.some(p => p.equipId === 'cube_charcoal' && p.boxes === 2), "炭の箱が入る");
     assert.equal(fresh.price, 1000); assert.equal(fresh.drawn, 0); assert.equal(fresh.order.length, 40);
@@ -351,9 +356,9 @@ try {
   {
     await run("K.prepare()");
     const fresh = (await run("K.previousHomeBox(0)")).state.kuji.g1000;
-    assert.equal(fresh.version, 6);
+    assert.equal(fresh.version, 7);
     assert.equal(fresh.order.length, 40);
-    assert.deepEqual(fresh.prizes, JSON.parse(data).grades.g1000.prizes, "未開封のv5箱は機材入りのv6箱に更新");
+    assert.deepEqual(fresh.prizes, JSON.parse(data).grades.g1000.prizes, "未開封のv5箱は機材入りのv7箱に更新");
     const before = (await run("K.previousHomeBox(1)")).state;
     assert.equal(before.kuji.g1000.version, 5);
     await run("K.click(); K.finish()");
@@ -365,6 +370,20 @@ try {
     console.log("PASS v5 home box: untouched → new gear, in progress → old goods after save/load");
   }
   {
+    await run("K.prepare()");
+    const fresh = (await run("K.previousHomeBox(0,6)")).state.kuji.g1000;
+    assert.equal(fresh.version, 7);
+    assert.deepEqual(fresh.prizes, JSON.parse(data).grades.g1000.prizes);
+    const before = (await run("K.previousHomeBox(3,6)")).state;
+    assert.equal(before.kuji.g1000.version, 6);
+    await run("K.click(); K.finish()");
+    const after = (await run("K.load()")).state;
+    assert.deepEqual(after.kuji.g1000, { ...before.kuji.g1000, drawn: 4 });
+    for (const id of ["grape", "rose"]) assert.equal(after.flavorStock[id], (before.flavorStock[id] || 0) + 50);
+    assert(!after.owned.includes("amber_amaburst"));
+    console.log("PASS v6 home box: untouched → new gear, in progress → original 50g set after save/load");
+  }
+  {
     // 柚ヶ谷の先頭3枚はステンレスの台、所持済みの氷晶シリコンボウル、未所持の紅蓮アマバースト。
     await run("K.prepare({grade:'g3000',money:5000,owned:['frost_silicone']}); K.batch('g3000', 3)");
     await run("K.finishBatch()");
@@ -374,7 +393,7 @@ try {
     for (const id of ["stand_stainless", "frost_silicone", "flare_amaburst"]) {
       assert.equal(state.owned.filter(gear => gear === id).length, 1, `${id}: 読み込み後も1つ所持`);
     }
-    console.log("PASS v6 equipment: new HMD and duplicate bowl after save/load");
+    console.log("PASS v7 equipment: new HMD and duplicate bowl after save/load");
   }
   for (const count of [5, 10]) {
     const before = await run("K.prepare({grade:'g1000'})");
@@ -382,6 +401,8 @@ try {
     const bought = await run("K.snapshot()");
     assert.equal(bought.state.kuji.g1000.drawn, count);
     assert.equal(bought.state.money, before.state.money - 500 * count);
+    assert(bought.state.owned.includes("amber_amaburst"));
+    if (count === 10) assert.equal(bought.state.flavorStock.mint, (before.state.flavorStock.mint || 0) + 4 * 40);
     assert.equal(bought.saves, 1, "the purchase is saved before the reveal");
     assert.equal((await run("K.batchResults()")).length, count);
     await run("K.finishBatch()");
