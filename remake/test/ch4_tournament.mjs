@@ -5,7 +5,7 @@ import { DB } from "../js/core/data.js";
 import { advanceToChapterFour, CH4_PROLOGUE, completeChapterFourScene, chapterFourTournamentOutcome,
   chapterFourAfterDefeat, CH4_PRIZE } from "../js/chapters/ch4-progress.js";
 import { chapterFourResultScript } from "../js/chapters/ch4-morning.js";
-import { chapterFourMatch, startChapterFourCraft, beginChapterFourStep, finishChapterFourStep,
+import { chapterFourMatch, startChapterFourCraft as startCurrentChapterFourCraft, beginChapterFourStep, finishChapterFourStep,
   recoverChapterFourStep, resetChapterFourCraft, CH4_JUDGES, CH4_CONTESTANTS, CH4_RIVAL_CURVE, chapterFourJudges, chapterFourStandings,
   CH4_RULES_VERSION, CH4_SPEND, CH4_LEGACY_SPEND, CH4_LEGACY_RIVAL_CURVE, CH4_V3_RIVAL_CURVE, CH4_VOTE_AFTER_STEPS, chapterFourRetryContext } from "../js/chapters/ch4-tournament-state.js";
 import { liftRivalScore, setRivalScoreObserver } from "../js/core/ngplus-difficulty.js";
@@ -16,6 +16,13 @@ const { regulationFor } = await import("../js/craft/steps.js");
 const { chapterFourReviewLines, chapterFourCraftAdvice, chapterFourFinalDialogue, chapterFourDefeatDialogue, chapterFourCustomerLines, chapterFourPlanTaste } = await import("../js/chapters/ch4-verdict.js");
 const { temperatureBands } = await import("../js/craft/temperature-model.js");
 delete globalThis.document;
+// 新しい一台は最終評価だけで決める（FVO03）。途中の票を入れる規則は、FVO03より前に始めた試合の保存がそのまま使う。
+// この検査の多くは途中の票の規則を見るので、始めた試合を旧規則へ戻す（最終評価だけの試合は下の FVO03 の節で見る）。
+function startChapterFourCraft(value, cs) {
+  const p = startCurrentChapterFourCraft(value, cs);
+  if (p && p.finalOnly) { delete p.finalOnly; p.comparisonBallot = true; }
+  return p;
+}
 const read = file => JSON.parse(fs.readFileSync(new URL(`../../data/${file}.json`, import.meta.url)));
 DB.flavorById = Object.fromEntries(read("flavors").flavors.map(row => [row.id, row]));
 DB.equipById = Object.fromEntries(read("equipment").equipment.map(row => [row.id, row]));
@@ -609,5 +616,63 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const badVotes = structuredClone(chapterFourMatch(value));
   assert.throws(() => finishChapterFourStep(value, cs), /持ち点/);
   assert.deepEqual(chapterFourMatch(value), badVotes, "One malformed judge cannot partially commit the others");
+}
+// 最終評価だけの試合（FVO03・2026-12-12 オーナー「中間で点数を入れるのはやめます。最終評価で決定にします」）:
+// 新しい一台は途中の3回に票を入れず、最後に各審査員が4台を最終評価の順に並べて 4・3・2・1 点を配る。
+{
+  const value = entry(), cs = craft(96);
+  const p = startCurrentChapterFourCraft(value, cs);
+  assert.equal(p.finalOnly, true);
+  assert.equal(p.comparisonBallot, false);
+  for (let step = 1; step <= 11; step++) {
+    beginChapterFourStep(value);
+    const c = structuredClone(cs);
+    if (step === 11) finalize(c);
+    finishChapterFourStep(value, c);
+    assert.equal(p.voted, CH4_VOTE_AFTER_STEPS.filter(boundary => boundary <= step).length, `step ${step} advances the round`);
+    if (step < 11) for (const judge of CH4_JUDGES)
+      assert(CH4_CONTESTANTS.every(id => p.votes[judge][id] === 0 && p.judged[judge][id] === 0), `step ${step}: no points before the final`);
+  }
+  assert.deepEqual(p.roundVotes.slice(0, 3), [null, null, null]);
+  for (const judge of CH4_JUDGES) {
+    assert.equal(CH4_CONTESTANTS.reduce((sum, id) => sum + p.votes[judge][id], 0), 10);
+    assert.deepEqual(CH4_CONTESTANTS.map(id => p.judged[judge][id]).sort((a, b) => b - a), [4, 3, 2, 1], `${judge} ranks the four cups once`);
+  }
+  assert.equal(p.result.win, true);
+  assert.deepEqual(p.result.rows.map(row => row.id), chapterFourStandings({ ...p, votes: p.judged }).map(row => row.id));
+  const [top, next] = p.result.rows;
+  assert(top.points - next.points >= 1 && top.points - next.points <= 3, "The shown votes stay a close race");
+  assert.deepEqual(chapterFourMatch(JSON.parse(JSON.stringify(value))), p, "Null mid rounds keep their shape through a save");
+  // 最後の回の前に票が入っている保存は、一部の票も確定せずに拒否する。
+  const broken = entry(), bc = craft(96); startCurrentChapterFourCraft(broken, bc);
+  for (let i = 0; i < 10; i++) { beginChapterFourStep(broken); finishChapterFourStep(broken, bc); }
+  beginChapterFourStep(broken); finalize(bc); chapterFourMatch(broken).votes.sensu.naru += 1;
+  const held = structuredClone(chapterFourMatch(broken));
+  assert.throws(() => finishChapterFourStep(broken, bc), /持ち点/);
+  assert.deepEqual(chapterFourMatch(broken), held);
+  // 途中の回の出来は票にしない: 途中の回の相手の調子（保存の quality）を書き換えても、最後の票は変わらない。
+  const a = entry(), b = entry(), ac = craft(93), bcs = craft(93);
+  startCurrentChapterFourCraft(a, ac); startCurrentChapterFourCraft(b, bcs);
+  for (let step = 1; step <= 11; step++) {
+    for (const [v, c] of [[a, ac], [b, bcs]]) {
+      beginChapterFourStep(v);
+      const copy = structuredClone(c);
+      if (step === 11) finalize(copy);
+      finishChapterFourStep(v, copy);
+    }
+    if (step < 11) chapterFourMatch(b).quality = { hajime: 0, naru: 100, master_hookah: 100, sheikh: 100 };
+  }
+  assert.deepEqual(chapterFourMatch(a).votes, chapterFourMatch(b).votes);
+  // 負けて再挑戦した一台も、最終評価だけで決める。
+  const lost = entry(), lc = craft(45); startCurrentChapterFourCraft(lost, lc);
+  for (let step = 1; step <= 11; step++) {
+    beginChapterFourStep(lost); const copy = structuredClone(lc);
+    if (step === 11) finalize(copy);
+    finishChapterFourStep(lost, copy);
+  }
+  assert.equal(chapterFourMatch(lost).result.win, false);
+  assert(resetChapterFourCraft(lost));
+  completeChapterFourScene(lost, "ch4_tournament_start");
+  assert.equal(startCurrentChapterFourCraft(lost, craft()).finalOnly, true);
 }
 console.log("PASS: Chapter 4 real scores, old/new rules, final recovery/collapse, votes, failure/retry, rollback and feedback");

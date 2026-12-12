@@ -89,18 +89,37 @@ for (const style of ["classic", "sakurai"]) {
 for (const [chapter, rules] of [[2, chapterTwo], [3, chapterThree]]) {
   const state = Object.assign(newState(), { chapter, weatherSeed: 1 });
   const start = rules.startAttempt(state, { ...session(), chapter });
-  function pointsFor(value) {
+  assert.equal(start.finalOnly, true);
+  function pointsFor(value, finalOnly) {
     const p = clone(start);
+    if (!finalOnly) {
+      delete p.finalOnly;
+      p.comparisonBallot = true;
+    }
     Object.assign(p.craft.pull.tasting, { aroma: value, smoke: value, draw: value,
       duration: value, heatStability: value, burnRisk: 100 - value });
     for (let r = 0; r < 3; r++) assert(rules.castVotes(p, r, 85));
+    if (finalOnly) {
+      assert.deepEqual(p.roundVotes, [null, null, null]);
+      for (const row of Object.values(p.votes)) assert.equal(sum(row), 0);
+      assert.deepEqual(p.judged, p.votes);
+    }
     const restored = clone(p);
-    assert(rules.castVotes(restored, 3, 85));
-    assert(rules.castVotes(p, 3, 85));
+    // 最終投票だけの試合では本番同様に完成品の総合点を使う。途中投票の旧方式は従来の固定点でも比較する。
+    const performance = finalOnly ? p.craft.total : 85;
+    assert(rules.castVotes(restored, 3, performance));
+    assert(rules.castVotes(p, 3, performance));
+    assert.deepEqual(restored.tastingPlan, p.tastingPlan);
+    assert.deepEqual(restored.judged, p.judged);
     assert.deepEqual(restored.votes, p.votes);
+    if (finalOnly) {
+      for (const row of Object.values(p.judged)) assert.deepEqual(Object.values(row).sort(), [1, 2, 3, 4]);
+    }
     for (const row of Object.values(p.votes)) assert.equal(sum(row), 10);
     return Object.values(p.judged).reduce((n, row) => n + row.hajime, 0);
   }
-  assert(pointsFor(85) > pointsFor(20));
+  for (const finalOnly of [true, false]) {
+    assert(pointsFor(85, finalOnly) > pointsFor(20, finalOnly), `第${chapter}章 finalOnly=${finalOnly}`);
+  }
 }
 console.log("PASS: tasting, specialist scores, heat recovery, flavor evolution, saved ballots and vote budgets");

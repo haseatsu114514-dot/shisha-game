@@ -223,6 +223,7 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
       const cs = saved(craft);
       Object.assign([cs.pull, ...cs.careHistory][JUDGE_TASTING[judge].round - 1], temperature);
       const comment = ballot(judge, cs), review = judgeDeductionReason(cs, judge);
+      assert.equal(ballotTastingComment(judge, 4, cs, [], true), comment);
       assert.equal(review.item === null, temperature.inZone);
       assert(comment.length <= 24 && review.text.length <= 22);
       assert.doesNotMatch(comment, /[。！？].|\n/u, "The ballot displays just the first sentence");
@@ -246,6 +247,7 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
   const liked = { ...craft, ...drawCup };
   assert.equal(ballot("emil", liked, forHajime), DB.broadcast.judgeBallot.emil.drawMatch);
   assert.equal(ballot("emil", liked, [{ id: "naru", points: 1 }]), ballot("emil"));
+  assert.equal(ballotTastingComment("da_silva", 4, liked, forHajime, true), DB.broadcast.judgeBallot.da_silva.drawMatch);
   for (const legacy of [{ ...craft, tastingVersion: undefined }, { ...craft, pull: round() },
     { ...craft, pull: { ...craft.pull, failed: "leaf" } }]) {
     assert.equal(ballot("uezono", legacy), null);

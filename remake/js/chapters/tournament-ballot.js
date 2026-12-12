@@ -80,6 +80,8 @@ export function rivalScores(scores, form, share = 1) {
 
 /** 審査の票での差から、見せる票の隣の順位との差。 */
 export const closeRaceGap = diff => diff <= 0 ? 0 : Math.min(3, 1 + Math.floor(diff / 8));
+/** 最終評価だけの試合（FVO）。4・3・2・1 点の差は小さいので、差 1〜2 → 1点、3〜4 → 2点、5以上 → 3点にする。 */
+export const finalOnlyGap = diff => diff <= 0 ? 0 : Math.min(3, Math.ceil(diff / 2));
 
 /**
  * 見せる票の一回分を配る。
@@ -87,13 +89,14 @@ export const closeRaceGap = diff => diff <= 0 ? 0 : Math.min(3, 1 + Math.floor(d
  * judged: 審査の票の今の合計（基礎票を含む） / shown: 見せる票の今の合計（基礎票を含む・この回の前）
  * plan: [{ judge, amount, prefer: [その審査員がこの回に高く見た順の id] }]
  * fixed: この回に別に入る点（第1章の千須の最後の1点）。shown には含めず、並びの計算には含める
+ * gapOf: 審査の票の差から見せる差を決める関数（既定は closeRaceGap）
  * 返り値: { judge: { first, second, points } }。配れない時（最後の回で順位を合わせきれない時）は null
  */
-export function closeRaceRound({ order, judged, shown, plan, final = false, fixed = {} }) {
+export function closeRaceRound({ order, judged, shown, plan, final = false, fixed = {}, gapOf = closeRaceGap }) {
   const total = plan.reduce((n, row) => n + row.amount, 0);
   const now = id => (shown[id] || 0) + (fixed[id] || 0);
   const gaps = order.slice(0, -1).map((id, i) => {
-    const gap = closeRaceGap(judged[id] - judged[order[i + 1]]);
+    const gap = gapOf(judged[id] - judged[order[i + 1]]);
     return final ? Math.max(1, gap) : gap;
   });
   // 下の順位から、上が必要な差だけ上回るように最低限を積む。
@@ -122,15 +125,23 @@ export function closeRaceRound({ order, judged, shown, plan, final = false, fixe
     const base = (sum - order.reduce((n, id) => n + offsets[id], 0)) / order.length;
     return Object.fromEntries(order.map(id => [id, base + offsets[id]]));
   })();
-  while (left > 0) {
+  // 首位は、2位との差が求める差（最後の回は1点以上）を超えない時だけ入れる。
+  const topRoom = () => order.length < 2 || v[order[0]] + 1 - v[order[1]] <= Math.max(want[0], final ? 1 : 0);
+  const pickWith = (gapOf, top) => {
     let pick = null, best = -Infinity;
     order.forEach((id, i) => {
+      if (i === 0 && !top) return;
       // 上の台との差が必要な差より小さくならない時だけ入れられる。
-      if (i > 0 && v[order[i - 1]] - (v[id] + 1) < want[i - 1]) return;
+      if (i > 0 && v[order[i - 1]] - (v[id] + 1) < gapOf(i - 1)) return;
       const lack = ideal[id] - v[id];
       if (lack > best + 1e-9) { pick = id; best = lack; }
     });
-    v[pick ?? order[0]]++;
+    return pick;
+  };
+  while (left > 0) {
+    // 求める差を保てる台が無い時は、並び（最後の回は同点なし）だけを保って下の台へ入れ、首位だけが離れすぎないようにする。
+    const pick = pickWith(i => want[i], topRoom()) ?? pickWith(i => Math.min(want[i], final ? 1 : 0), false) ?? order[0];
+    v[pick]++;
     left--;
   }
   // 台ごとに入れる点を、審査員の持ち点へ割り振る。各審査員は自分が高く見た台から入れる。
@@ -174,7 +185,7 @@ export function closeRaceVotes(p, { judges, contestants, picks, prefer, amounts,
   const judgedTotals = voteTotals(p.judged, judges, contestants, p.baseVotes);
   for (const [id, n] of Object.entries(fixed)) judgedTotals[id] += n;
   const shown = closeRaceRound({
-    order: rank(p.judged), judged: judgedTotals, final, fixed,
+    order: rank(p.judged), judged: judgedTotals, final, fixed, gapOf: p.finalOnly ? finalOnlyGap : closeRaceGap,
     shown: voteTotals(p.votes, judges, contestants, p.baseVotes),
     plan: judges.map(judge => ({ judge, amount: amounts[judge], prefer: prefer[judge] })),
   });
@@ -190,4 +201,34 @@ export function closeRaceVotes(p, { judges, contestants, picks, prefer, amounts,
     const ranked = Object.keys(points).filter(id => points[id] > 0).sort((a, b) => points[b] - points[a]);
     return [judge, { first: ranked[0] ?? null, second: ranked[1] ?? null, points }];
   }));
+}
+
+// ---------------------------------------------------------------- 最終評価だけで決める（FVO）
+// 2026-12-12 オーナー「中間で点数を入れるのはやめます。もう最終評価で決定にします。
+// 中間でやったとしてもそこから挽回できる要素があまりないから」。
+// 新しく始めた試合（progress.finalOnly）は、途中の回に票を入れない。最後に各審査員が4台を最終評価の順に並べ、
+// 持ち点10点を上から 4・3・2・1 で配る（審査の票）。見せる票は接戦の配り方（VBD04）で同じ順位に配る。
+export const FINAL_ONLY_POINTS = Object.freeze([4, 3, 2, 1]);
+
+/** 審査員が上から並べた順（order）へ、持ち点 amount を 4・3・2・1 で配る。10点に満たない時は下の台から減らす。 */
+export function finalOnlyPick(order, amount = 10) {
+  const points = FINAL_ONLY_POINTS.slice(0, order.length);
+  let over = points.reduce((sum, n) => sum + n, 0) - amount;
+  for (let i = points.length - 1; i >= 0 && over > 0; i--) {
+    const cut = Math.min(points[i], over);
+    points[i] -= cut; over -= cut;
+  }
+  const picked = {};
+  order.forEach((id, i) => { if (points[i] > 0) picked[id] = points[i]; });
+  return { first: order[0] ?? null, second: points[1] > 0 ? order[1] ?? null : null, points: picked };
+}
+
+/** 最終評価だけの試合の途中の回。票は入れず、工程が進んだことだけを残す（保存の境界と再開の位置は今までどおり）。 */
+export function passFinalOnlyRound(p, round, rounds) {
+  if (!p?.finalOnly || round >= rounds - 1) return false;
+  if ("lastVotes" in p) p.lastVotes = null; // 第2・3章の「この回の票」。第4章は持たない。
+  // 途中の回は票なし（null）として残す。JSON保存の前後で同じ形にする。
+  (p.roundVotes ||= [])[round] = null;
+  p.voted++;
+  return true;
 }

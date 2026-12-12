@@ -5,6 +5,7 @@
 // - 審査の票は、接戦の配り方より前の試合の票と同じ（勝率・調整は変わらない）。
 // - 各審査員の持ち点は、回ごとも合計も同じ。全員に基礎票が残る。
 // - 1位と2位の差は1〜3点（同点にしない）。
+// 第2・3章は、途中の回にも票が入る旧方式と、最終評価だけで決める新しい試合（FVO・4・3・2・1点）の両方を比べる。
 import assert from "node:assert/strict";
 import { closeRaceRound, closeRaceGap, closeRaceVotes } from "../js/chapters/tournament-ballot.js";
 import { beginCh1Votes, castCh1Votes, CH1_JUDGES } from "../js/craft/ch1-votes.js";
@@ -33,6 +34,7 @@ function compare(label, close, legacy, rows, legacyRows, judges) {
 }
 function sameSpend(label, closeRounds, legacyRounds, judges) {
   for (const [round, picks] of legacyRounds.entries()) for (const judge of judges) {
+    if (!picks) { assert(!closeRounds[round], `${label}: ${round}回目は票なし`); continue; } // 最終評価だけの試合の途中の回
     assert.equal(sum(closeRounds[round][judge].points), sum(picks[judge].points), `${label}: ${round}回目の持ち点（${judge}）`);
   }
 }
@@ -102,14 +104,16 @@ for (let n = 0; n < 240; n++) {
   assert.equal(close.votes.sensu.hajime, close.beforeLast.sensu.hajime + 1, "千須の最後の1点ははじめへ");
 }
 
-// 第2章・第3章
-for (const [chapter, model] of [[2, ch2], [3, ch3]]) {
+// 第2章・第3章（途中の回にも票が入る旧方式と、最終評価だけの試合・FVO）
+for (const [chapter, model] of [[2, ch2], [3, ch3]]) for (const finalOnly of [false, true]) {
   for (let n = 0; n < 240; n++) {
     const base = 70 + random() * 30, weatherSeed = Math.floor(random() * 0xffffffff);
     const qualities = Array.from({ length: 4 }, () => clamp(base + (random() - .5) * 16));
     const play = closeRace => {
       const value = { chapter, day: 42, weatherSeed, flags: {} };
       const p = model.startAttempt(value, { careHistory: [] });
+      if (!finalOnly) { delete p.finalOnly; p.comparisonBallot = true; }
+      assert.equal(!!p.finalOnly, finalOnly, `第${chapter}章の新しい試合は最終評価だけ`);
       if (!closeRace) { delete p.closeRace; delete p.judged; }
       qualities.forEach((quality, round) => assert(model.castVotes(p, round, quality)));
       return p;
