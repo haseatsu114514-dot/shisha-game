@@ -47,6 +47,12 @@
   border: 1px solid #ffe2a74d; border-radius: 99px; background: #0b0812b8; color: var(--gold);
   font: 600 calc(1.45 * var(--u)) / 1.2 var(--mincho); letter-spacing: .12em; }
 .vth-chip svg { width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
+.vth-inspect { left: auto; right: calc(1.4 * var(--u)); min-height: calc(3.5 * var(--u)); cursor: pointer; }
+.vth-inspect[aria-pressed="true"] { background: #efcc8e; color: #321d11; }
+.vth-detail { position: absolute; inset: calc(5 * var(--u)) 0 calc(10 * var(--u)); pointer-events: none; }
+.vth-detail > svg { width: 100%; height: 100%; }
+.vth-pic:has(.vth-detail > svg) .vth-room { filter: brightness(.48) blur(calc(.6 * var(--u))); }
+.vth-detail:not(:empty) + .vth-caption .vth-lead { font-size: calc(1.6 * var(--u)); }
 
 /* 12gの目盛り: 真鍮の盆の縁に12の札が輪になって並び、真ん中にボウル */
 .vth-dial { position: absolute; inset: calc(4.4 * var(--u)) 0 calc(1.4 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.7 * var(--u)); }
@@ -58,9 +64,16 @@
 .vth-cell { fill: #24140a2e; stroke: #3a210d8c; stroke-width: .9; transition: fill .18s ease, filter .18s ease; }
 .vth-cell.on { stroke: #1d0f06b3; stroke-width: 1.1; filter: drop-shadow(0 0 2px #fff2c866); }
 .vth-dial[data-full="true"] .vth-ring { filter: drop-shadow(0 0 calc(.6 * var(--u)) #ffd28a99); }
-.vth-bowls { position: absolute; inset: 20%; }
-.vth-bowl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
-.vth-bowl:first-child { opacity: 1; }
+.vth-bowls { position: absolute; inset: 18%; pointer-events: none; filter: drop-shadow(0 .3em .35em #19070499); }
+.vth-bowls .mix-vessel-art { position: absolute; inset: 50% auto auto 50%; width: max-content; height: max-content;
+  transform: translate(-50%, -50%) scale(var(--fit, 0)); transition: opacity .2s ease; }
+.vth-bowls .art { image-rendering: auto; }
+/* Blenderの葉入り原画の葉面に合わせ、中央の突起も下の器の色を残す。 */
+.vth-bowls [data-leaves="straight"] { clip-path: ellipse(37% 11% at 50% 23%); }
+.vth-bowls [data-leaves="silicone"] { clip-path: ellipse(38% 11% at 50% 23%);
+  mask-image: radial-gradient(ellipse 14% 7% at 50% 23%, transparent 94%, black 106%); }
+.vth-bowls [data-leaves="phunnel"] { clip-path: ellipse(40% 14% at 50% 24%);
+  mask-image: radial-gradient(ellipse 16% 8% at 50% 23%, transparent 94%, black 106%); }
 .vth-dial-info { display: flex; flex-direction: column; align-items: center; gap: calc(.6 * var(--u)); }
 /* 絵の場所が横長（背の低い画面・葉が多い時）は、目盛りを左に大きく、合計と割合を右に並べる */
 @container vthpic (min-aspect-ratio: 8 / 5) {
@@ -286,7 +299,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .vth-glow { animation: none; }
-  .vth-pic, .vth-room, .vth-cell, .vth-bowl, .vth-leaf::before { transition: none; }
+  .vth-pic, .vth-room, .vth-cell, .vth-bowls .mix-vessel-art, .vth-leaf::before { transition: none; }
 }
 
 /* 窓辺での一口。左手前にはじめ、右奥に手持ちの台。星は頭の上の夜空へ。 */

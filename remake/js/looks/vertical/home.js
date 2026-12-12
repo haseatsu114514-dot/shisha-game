@@ -22,14 +22,12 @@ import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
-import { flavorColor } from "../../craft/art.js";
+import { flavorColor, mixBowlPreview } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock, ownedFlavorIds } from "../../daily/shop.js";
 import { HOME_GRAMS as GRAMS, splitHomeLeaves, mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
 import { relayTap, textOf } from "./frame.js";
 
-const BOWL_ART = new URL("previews/portrait-stage/img/", document.baseURI); // 縦の作る場面（craft/mix.js）と同じボウルの絵
-const RED_LEAVES = new Set(["double_apple", "blueberry", "strawberry", "grape", "watermelon", "cherry", "raspberry", "cassis"]);
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.9A8.2 8.2 0 1 1 9.1 4.4a6.6 6.6 0 0 0 10.5 10.5z" fill="currentColor"/></svg>';
 
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
@@ -127,18 +125,21 @@ function createDial() {
     svg.append(path);
     cells.push(path);
   }
-  const bowls = ["empty", "partial-brown", "partial", "normal-brown", "normal"].map((name) =>
-    el("img.vth-bowl", { src: new URL(`ui-bowl-${name}.webp`, BOWL_ART).href, alt: "", draggable: "false" }));
+  // 制作と同じBlender素材の空の器と葉入りの器を重ねる。口の位置や雲窯の形は共通の絵に任せる。
+  const bowls = el("div.vth-bowls", { role: "img", dataset: { test: "vt-home-bowl" } });
+  // 幅120pxで描くと一番背の高いシリコンの高さが164px。目盛りと同じ比率で縮める。
+  const fit = new ResizeObserver(([entry]) => bowls.style.setProperty("--fit", entry.contentRect.height / 164));
   const count = el("b.vth-count");
   const unit = el("small", { text: `／${GRAMS}g` });
   const legend = el("div.vth-legend", { dataset: { test: "vt-home-legend" } });
   const root = el("div.vth-dial", { dataset: { test: "vt-home-dial" } }, [
-    el("div.vth-dial-face", [el("i.vth-tray", { "aria-hidden": "true" }), svg, el("div.vth-bowls", bowls)]),
+    el("div.vth-dial-face", [el("i.vth-tray", { "aria-hidden": "true" }), svg, bowls]),
     el("div.vth-dial-info", [el("div.vth-total", { dataset: { test: "vt-home-total" } }, [count, unit]), legend]),
   ]);
   let sig = "";
   function paint(entries) {
-    const next = JSON.stringify(entries);
+    const bowl = state.equip?.bowl || "silicone_bowl";
+    const next = bowl + JSON.stringify(entries);
     if (next === sig) return;
     sig = next;
     const order = entries.flatMap(([id, g]) => Array(g).fill(id));
@@ -150,25 +151,39 @@ function createDial() {
     const total = order.length;
     count.textContent = String(total);
     root.dataset.full = String(total === GRAMS);
-    const red = order.filter((id) => RED_LEAVES.has(id)).length / (total || 1);
-    const clamp = (v) => Math.max(0, Math.min(1, v));
-    const partial = clamp(total / 3), full = clamp((total - 6) / 6);
-    [1, partial * (1 - red), partial * red, full * (1 - red), full * red].forEach((a, i) => { bowls[i].style.opacity = a.toFixed(2); });
+    if (bowls.dataset.bowl !== bowl) {
+      const session = { equip: { bowl } };
+      const packed = mixBowlPreview(session, GRAMS, 120);
+      // 限定色の器では、釉薬の色補正が刻み葉にかからないように葉の部分だけを重ねる。
+      const art = packed.firstElementChild;
+      if (art.style.filter) {
+        art.style.filter = "";
+        art.dataset.leaves = DB.equipById[bowl].family;
+      }
+      bowls.replaceChildren(mixBowlPreview(session, 0, 120), packed);
+      bowls.dataset.bowl = bowl;
+    }
+    bowls.dataset.grams = String(total);
+    bowls.setAttribute("aria-label", `${DB.equipById[bowl]?.name || "ハガル"}　葉${total}g`);
+    bowls.lastElementChild.style.opacity = Math.sqrt(total / GRAMS);
     const percents = mixPercents(Object.fromEntries(entries));
     legend.replaceChildren(...entries.map(([id]) => el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [
       el("i"), el("span", { text: leafName(id) }), el("b", { text: `${percents[id]}%` }),
     ])));
   }
-  return { root, paint };
+  return { root, paint, enter: () => fit.observe(bowls), leave: () => fit.disconnect() };
 }
 
 export function createHomeScene(frame) {
   const room = el("div.vth-room", { dataset: { test: "vt-home-room" } });
   const glow = el("i.vth-glow", { "aria-hidden": "true" });
   const chip = el("div.vth-chip", { html: `${MOON}<b>寝る前の家シーシャ</b>` });
+  const inspect = el("button.vth-chip.vth-inspect", { type: "button", "aria-pressed": "false",
+    dataset: { test: "vt-home-inspect" }, html: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><b>装備を見る</b>' });
+  const detail = el("div.vth-detail", { dataset: { test: "vt-home-detail" }, "aria-hidden": "true" });
   const caption = el("div.vth-caption");
   const dial = createDial();
-  const pic = el("div.vth-pic", { dataset: { test: "vt-home-pic" } }, [room, glow, dial.root, chip, caption]);
+  const pic = el("div.vth-pic", { dataset: { test: "vt-home-pic" } }, [room, glow, dial.root, chip, inspect, detail, caption]);
   const panel = el("div.vth-panel", { dataset: { test: "vt-home-panel" } });
   const root = el("div.vth", { dataset: { test: "vt-home" } }, [pic, el("div.vth-body", [panel])]);
 
@@ -176,7 +191,7 @@ export function createHomeScene(frame) {
 
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
-    const sig = `${url}|${(state?.owned || []).join(",")}`;
+    const sig = `${url}|${(state?.owned || []).join(",")}|${state?.equip?.bowl}|${state?.equip?.hms}`;
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
@@ -224,10 +239,30 @@ export function createHomeScene(frame) {
   function setupView() {
     picks.clear();
     const live = box.querySelector(".home-shisha-setup");
-    const name = el("b.vth-rig", { text: textOf(live.querySelector("b")), dataset: { test: "vt-home-rig" } });
-    const lead = el("p.vth-lead", { text: textOf(live.querySelector("p")) });
+    const rigName = textOf(live.querySelector("b")), question = textOf(live.querySelector("p"));
+    const name = el("b.vth-rig", { text: rigName, dataset: { test: "vt-home-rig" } });
+    const lead = el("p.vth-lead", { text: question });
     const note = el("p.vth-note", { text: textOf(live.querySelector('[data-test="home-shisha-cost"]')) });
     caption.replaceChildren(name, lead);
+    // 小さな卓上台でも、今の台と同じ絵のハガルとヒーマネを寄って見られる。
+    inspect.onclick = event => {
+      event.stopPropagation();
+      const rig = room.querySelector("[data-home-rig]");
+      const [bowl, hms] = rig?.querySelectorAll("[data-equipment]") || [];
+      if (!bowl || !hms) return;
+      const zoom = !detail.firstChild;
+      inspect.setAttribute("aria-pressed", String(zoom));
+      inspect.lastElementChild.textContent = zoom ? "全体を見る" : "装備を見る";
+      name.textContent = zoom ? DB.equipById[bowl.dataset.equipment].name : rigName;
+      lead.textContent = zoom ? DB.equipById[hms.dataset.equipment].name : question;
+      detail.replaceChildren();
+      if (!zoom) return;
+      const closeup = rig.cloneNode(true);
+      const side = bowl.width.baseVal.value;
+      const left = bowl.x.baseVal.value - side / 2;
+      closeup.setAttribute("viewBox", `${left} ${bowl.y.baseVal.value} ${side * 2} ${side * 1.14}`);
+      detail.append(closeup);
+    };
     const actions = actionButtons(box);
     const primary = actions.find(a => a.live.dataset.test === "home-shisha-mix");
     const skip = actions.find(a => a.live.dataset.test === "home-shisha-skip");
@@ -379,6 +414,10 @@ export function createHomeScene(frame) {
   }
 
   function mount() {
+    detail.replaceChildren();
+    inspect.hidden = mode !== "setup";
+    inspect.setAttribute("aria-pressed", "false");
+    inspect.lastElementChild.textContent = "装備を見る";
     view = mode === "setup" ? setupView() : mode === "mix" ? mixView() : mode === "recipes" ? recipesView() : mode === "confirm" ? confirmView() : null;
     root.dataset.mode = mode;
     if (mode !== "mix") delete root.dataset.shelf;
@@ -403,13 +442,14 @@ export function createHomeScene(frame) {
     layout: "full", // 下画面（十字キーと丸ボタン）を出さず、葉の棚と札を画面いっぱいに置く
     enter() {
       frame.over.append(root);
+      dial.enter();
       frame.over.hidden = false;
       frame.setHud("none");
       frame.setAccent("#ffc978");
       box = null; mode = ""; roomSig = "";
       sync();
     },
-    leave() { box = null; mode = ""; view = null; panel.replaceChildren(); delete root.dataset.shelf; },
+    leave() { dial.leave(); box = null; mode = ""; view = null; panel.replaceChildren(); delete root.dataset.shelf; },
     sync,
     dir() {}, a() {}, chip() {}, tap() {},
   };

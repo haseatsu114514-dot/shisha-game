@@ -4447,7 +4447,8 @@ await suite("look_vertical", async (check) => {
       const core = await import("./js/core/state.js");
       const s = core.newGame();
       Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, money: 30000, stamina: 100 });
-      s.owned.push("home_rig_set");
+      s.owned.push("home_rig_set", "moon_phunnel", "crown_lid");
+      Object.assign(s.equip, { bowl: "moon_phunnel", hms: "crown_lid" });
       s.flavorStock = { double_apple: 30, mint: 20, lemon: 18, lime: 12 };
       s.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       s.equip.charcoal = "cube_charcoal";
@@ -4468,6 +4469,15 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     assert.equal(await page.locator(t("vt-home-room")).getAttribute("data-scene-bg"), "bg_home_shisha_night.png", "the room is the window-side table");
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
+    const mounted = async selector => page.locator(`${selector} [data-home-rig] image`).evaluateAll(els =>
+      els.map(el => [el.getAttribute("href").split("/").pop(), el.dataset.equipment || "", !!el.style.filter]));
+    const gear = [["hagal_80beat.webp", "moon_phunnel", true], ["tanukish_lid.webp", "crown_lid", true]];
+    assert.deepEqual(await mounted(t("vt-home-room")), [["served_tabletop.webp", "", false], ...gear]);
+    await page.locator(t("vt-home-inspect")).tap();
+    assert.deepEqual(await mounted(t("vt-home-detail")), [["served_tabletop.webp", "", false], ...gear]);
+    assert.match(await page.locator(".vth-caption").innerText(), /月白ファンネル[\s\S]*金環リッド/);
+    await page.locator(t("vt-home-inspect")).tap();
+    assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     // HSN09: 下は夜の机の上の研究ノートの頁。近かった組み合わせの気づきと、見つけたレシピの数（レシピの名前は出さない）
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
     assert.match(research, /見つけたレシピ2/);
@@ -4490,6 +4500,9 @@ await suite("look_vertical", async (check) => {
     await pick("lemon").tap();
     await page.locator(t("vt-home-shisha-mix")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    const packed = page.locator(`${t("vt-home-bowl")}[data-bowl="moon_phunnel"][data-grams="12"] .mix-vessel-art:last-child .art`);
+    assert.match(await packed.evaluate(el => el.style.backgroundImage), /bowl_packed_phunnel_normal\.webp/);
+    assert.equal(await packed.evaluate(el => getComputedStyle(el).filter), "none", "釉薬の色は刻み葉に適用しない");
     assert.match(await page.locator(t("vt-home-mastery")).textContent(), /ミント \+3.*レモン \+3/);
     await page.locator(t("vt-home-leaf-lime")).tap();
     await page.locator(`${t("vt-home-fill")}[data-mode="share"]`).tap();
@@ -4518,6 +4531,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
     assert.equal(await page.locator('#modal.show [data-test="home-recipe-confirm"]').count(), 1);
     assert.equal(await page.locator(`${t("vt-home-dial")}[data-full="true"]`).count(), 1, "the recipe fills all 12 cells");
+    await packed.waitFor();
     await page.locator(t("vt-home-recipe-confirm-back")).tap();
     await page.locator(t("vt-home-shisha-mix")).waitFor();
 
@@ -4563,7 +4577,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-mastery")).count(), 0, "ひと口吸う間は星を待つ");
     await page.waitForFunction(() => document.querySelector("#bg > :last-child")?.dataset.sceneBg === "bg_home_shisha_night.png", null, { timeout: 20000 });
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
-    assert.match(await page.locator('.vt-pic [data-home-rig="home_rig_set"] image').getAttribute("href"), /\/served\/served_tabletop\.webp$/);
+    assert.deepEqual(await mounted(".vt-pic"), [["held_tabletop.webp", "", false], ...gear], "手に取った吸い口を卓に残さず、装備は維持");
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
     assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 4 });

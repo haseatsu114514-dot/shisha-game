@@ -5,6 +5,8 @@ import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
 import { pickHomeRigId } from "./home-rig-pick.js";
+import { rokuroShape } from "./rokuro.js";
+import { equipmentBaseArt, equipmentFinish } from "../craft/equipment-style.js";
 
 // Blenderの透過PNG原寸と不透明部分の外接矩形。背景・ショップ・くじで同じ絵を使う。
 function standArt(file, width, crop) {
@@ -47,6 +49,16 @@ const HOME_SHISHA_TABLE = { x: 640, y: 502 };
 const HOME_SHISHA_HEIGHT = { home_rig_set: 212, home_rig_pro: 378, stand_walnut: 344, stand_stainless: 360, stand_custom: 330 };
 const isHomeShisha = (url) => sceneFile(url) === HOME_SHISHA_BG;
 const isHomeScene = (url) => isHome(url) || isHomeShisha(url);
+const servingUrl = name => imgFileUrl(`ui/served/${name}.webp`);
+function mountedPart(slot, fallback) {
+  const item = DB.equipById?.[state?.equip?.[slot]];
+  // 色違いは店や制作と同じ仕上げ。雲窯の器は一つずつ釉薬まで描かれている。
+  if (item?.type !== slot) return { slot, id: fallback, image: servingUrl(fallback) };
+  const pottery = slot === "bowl" && rokuroShape(item.id);
+  return { slot, id: item.id, image: servingUrl(pottery ? item.id : equipmentBaseArt(item)),
+    finish: pottery ? "" : equipmentFinish(item) };
+}
+
 function homeShishaProps(available) {
   const id = pickHomeRigId(state?.owned || []);
   const prop = HOME_SCENE_PROPS.find((p) => p.owned === id);
@@ -56,9 +68,19 @@ function homeShishaProps(available) {
   // ホースが左右非対称なので、横の余白を残し、台の軸を天板の中心に置く。
   const stem = { home_rig_set: "tabletop", home_rig_pro: "pro" }[id] || id;
   const width = stem === "tabletop" ? 862 : 632;
-  const [top, height] = { tabletop: [30, 924], pro: [21, 947], stand_walnut: [22, 945], stand_stainless: [21, 947] }[stem] || [23, 943];
-  return [{ owned: id, ...HOME_SHISHA_TABLE, h, image: imgFileUrl(`ui/served/served_${stem}.webp`),
-    size: [width, 1000], crop: [0, top, width, height], ratio: width / height }];
+  // Blenderの正射影を再現。受け皿から7cm上を中心に、20cm角の器とヒーマネを重ねる。
+  // asset_sources/blender-rigs/render.py の皿の高さ(cm)と、ホース手前までの画像の下端(px)。
+  const [tray, bottom] = { tabletop: [30, 954], pro: [52, 966], stand_walnut: [53, 967], stand_stainless: [56, 968] }[stem] || [51, 966];
+  const px = 1000 / (tray + 18.7);
+  const target = (tray + 12.7) / 2 - 1.55;
+  const size = 20 * px;
+  const top = 500 - (tray + 7 - target) * Math.cos(Math.PI / 18) * px - size / 2;
+  // 背の高いリッドも切れないよう、部品の上端から台の接地点までを見せる。
+  const height = bottom - top;
+  return [{ owned: id, ...HOME_SHISHA_TABLE, h, image: servingUrl(`served_${stem}`), held: servingUrl(`held_${stem}`),
+    size: [width, 1000], crop: [0, top, width, height], ratio: width / height,
+    head: [(width - size) / 2, top, size, size],
+    parts: [mountedPart("bowl", "silicone_bowl"), mountedPart("hms", "lotos_hagal")] }];
 }
 
 // C.STATION の店内（bg_c_station_day / bg_c_station_night）には台を重ねない（#3818）。
@@ -224,10 +246,13 @@ function propsFor(url, { homeRigs = true } = {}) {
   return (SCENE_PROPS[sceneFile(url)] || []).filter((p) => available.has(p.file));
 }
 const propUrl = p => p.image || img(`ui/scene_props/${p.file}`);
+const homeRigKey = props => props.flatMap(p => [p.owned, ...(p.parts || []).map(part => part.id)]).join(",");
 export function sceneArtUrls(url, options) {
   if (!url) return [];
   const film = cinemaFilm(url);
-  return [...new Set([url, ...propsFor(url, options).map(propUrl), ...(film ? cinemaScenes(film) : [])])];
+  const images = propsFor(url, options).flatMap(p => p.parts
+    ? [propUrl(p), p.held, ...p.parts.map(propUrl)] : [propUrl(p)]);
+  return [...new Set([url, ...images, ...(film ? cinemaScenes(film) : [])])];
 }
 
 /** 背景と台を一枚としてcoverする。横長のマッププレビューも同じ切り取りになる。 */
@@ -236,17 +261,17 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   delete host.dataset.sceneBg;
   delete host.dataset.homeScene;
   delete host.dataset.homeRigs;
+  const props = propsFor(url, { homeRigs });
   // 制作画面の家背景は所持品が変わっても台を足さないので、再描画の対象にしない。
   if (isHomeScene(url) && homeRigs) {
     host.dataset.homeScene = url;
-    host.dataset.homeRigs = propsFor(url).map((p) => p.owned).join(",");
+    host.dataset.homeRigs = homeRigKey(props);
   }
   host.style.backgroundImage = url ? `url("${url}")` : "none";
   // 絵の名前はいつも data-scene-bg にも書く。時間帯の色（css/look-neo.css）はこの名前で判定する。
   // inline の style を :has() で見ると、ページ内のどの style の書き換えでもページ全体の見た目を計算し直すことになり、
   // 針や炭が動くたびに毎フレーム重くなる（CRN・穴あけの重さ）。
   if (url) host.dataset.sceneBg = sceneFile(url);
-  const props = propsFor(url, { homeRigs });
   const film = cinemaFilm(url);
   if (!props.length && !film) return;
   const file = sceneFile(url);
@@ -294,6 +319,14 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
       for (const [k, v] of Object.entries({ x: p.x - width / 2, y: p.y - p.h, width, height: p.h, viewBox: p.crop.join(" ") })) node.setAttribute(k, String(v));
       const art = picture(propUrl(p), 0, 0, ...p.size);
       node.append(art);
+      if (p.held) art.dataset.held = p.held;
+      for (const part of p.parts || []) {
+        const layer = picture(part.image, ...p.head);
+        layer.dataset.slot = part.slot;
+        layer.dataset.equipment = part.id;
+        if (part.finish) layer.style.filter = part.finish;
+        node.append(layer);
+      }
       if (p.owned) {
         node.dataset.homeRig = p.owned;
         // 自室の床置き台は右壁のそば。縦でも台が見える範囲を写す。
@@ -324,7 +357,7 @@ function refreshHomeArt() {
     refreshQueued = false;
     document.querySelectorAll("[data-home-scene]").forEach((host) => {
       const url = host.dataset.homeScene;
-      const rigs = propsFor(url).map((p) => p.owned).join(",");
+      const rigs = homeRigKey(propsFor(url));
       if (rigs !== host.dataset.homeRigs) renderSceneArt(host, url);
     });
   });

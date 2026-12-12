@@ -110,12 +110,17 @@ await suite("home-rig-backgrounds", async check => {
     await page.locator('.vt-bgimg [data-home-rig="home_rig_set"]').waitFor();
     const ids = ["home_rig_pro", "stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty",
       "stand_custom_tosu", "stand_custom_engraved", "home_rig_set"];
+    const bowls = ["rokuro_wan", "rokuro_tsutsu", "rokuro_hira", "rokuro_tsutsu_phunnel", "rokuro_wan_phunnel",
+      "rokuro_hira_phunnel", "suyaki_hagal", "silicone_bowl"];
     for (const served of [true, false]) for (const id of ids) {
-      await page.evaluate(async ({ id, served }) => {
-        HQ.core.state.owned = [...HQ.core.STARTER_EQUIPMENT, id];
+      const index = ids.indexOf(id);
+      const bowl = bowls[index], hms = ["lotos_hagal", "tanukish_lid", "amaburst_hms"][index % 3];
+      await page.evaluate(async ({ id, served, bowl, hms }) => {
+        HQ.core.state.owned = [...HQ.core.STARTER_EQUIPMENT, id, bowl, hms];
+        Object.assign(HQ.core.state.equip, { bowl, hms });
         const file = served ? HQ.art.HOME_SHISHA_BG : "bg_home_night.png";
         await HQ.ui.setBg(HQ.data.img(`backgrounds/${file}`), { instant: true });
-      }, { id, served });
+      }, { id, served, bowl, hms });
       // 縦の会話に実際に写した台を調べる。右壁の床置き台も画面内に収まる。
       const rig = page.locator(`.vt-bgimg [data-home-rig="${id}"]`);
       await rig.waitFor();
@@ -126,7 +131,14 @@ await suite("home-rig-backgrounds", async check => {
         const rect = node.getBoundingClientRect();
         const caption = document.querySelector(".vt-telop .vt-glass").getBoundingClientRect();
         const room = HQ.ui.layers.bg.lastElementChild;
+        const parts = await Promise.all([...node.querySelectorAll("[data-equipment]")].map(async part => {
+          const url = part.getAttribute("href");
+          return { url, id: part.dataset.equipment, original: (await HQ.measure(url)).size,
+            x: +part.getAttribute("x"), y: +part.getAttribute("y"), size: dimensions(part) };
+        }));
+        const held = image.dataset.held;
         return { src, actual: await HQ.measure(src), visible: dimensions(node), preloads: HQ.art.sceneArtUrls(room.dataset.homeScene),
+          parts, held, active: held ? await HQ.measure(held) : null,
           inFrame: rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= caption.top,
           scene: { size: dimensions(image), box: node.getAttribute("viewBox").split(" ").map(Number) } };
       });
@@ -137,8 +149,24 @@ await suite("home-rig-backgrounds", async check => {
       assert(result.inFrame, `${file} 縦画面で台詞欄に重ならずに収まる`);
       const [w, h] = result.actual.size, [x, y, cw, ch] = result.actual.box;
       assert(x > 0 && y > 0 && x + cw < w && y + ch < h, `${file} 四辺の余白`);
-      // ホース付きは台の軸を合わせるため横の余白を残す。
-      const box = served ? [0, y, w, ch] : result.actual.box;
+      // ホース付きは台の軸を合わせるため横の余白を残し、装備の上からホースの下までを写す。
+      assert.deepEqual(result.parts.map(p => p.id), served ? [bowl, hms] : []);
+      if (served) {
+        assert(result.held.endsWith(`/ui/served/held_${stem}.webp`) && result.preloads.includes(result.held));
+        assert.deepEqual(result.active.size, [w, h], "手持ちと卓上の縮尺は同じ");
+        assert.equal(result.active.box[0], 0, "持ち上げたホースは左の立ち絵に隠れるところまで続く");
+        assert.equal(result.active.box[1], y, "吸うときもハガルの受け口は動かない");
+        for (const part of result.parts) {
+          assert(result.preloads.includes(part.url) && part.url.endsWith(`/ui/served/${part.id}.webp`));
+          assert.deepEqual(part.original, [640, 640]);
+          assert.equal(part.size[0], part.size[1]);
+          assert(Math.abs(part.x + part.size[0] / 2 - w / 2) < 0.01, "取り付け位置は台の軸上");
+          assert(part.y < y && part.y + part.size[1] > y);
+          assert.equal(part.y, result.parts[0].y);
+        }
+      }
+      const top = served ? result.parts[0].y : y;
+      const box = served ? [0, top, w, y + ch - top] : result.actual.box;
       assert.deepEqual(result.scene, { size: [w, h], box }, `${file} 原寸と透過余白`);
       const [width, height] = result.visible;
       assert(height > 0 && Math.abs(width / height - box[2] / box[3]) < 1e-6, `${file} 台を歪めない`);
