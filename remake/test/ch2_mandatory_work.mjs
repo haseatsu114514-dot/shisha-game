@@ -1,5 +1,6 @@
 // DAY3の質問とDAY6の分担は、選択・実作業・本編読了を混同しない。
 // 既存ch2_night_pacingからも実行する。node --experimental-vm-modules remake/test/ch2_mandatory_work.mjs
+import { pickHomeRigId } from "../js/core/home-rig-pick.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -72,6 +73,7 @@ async function play(id) {
 }
 
 const modules = new Map([
+  ["remake/js/core/home-rig-pick.js", fixed({ pickHomeRigId })],
   ["remake/js/core/state.js", statePort],
   ["remake/js/core/data.js", fixed({ DB: { dialogues }, bgUrl: id => id })],
   ["remake/js/core/ui.js", fixed({ imageReady: async () => true, setBg: async () => {} })],
