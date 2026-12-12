@@ -19,14 +19,14 @@ async function raceOnDunes(page) {
   });
 }
 async function chooseDubaiSpot(page, pin) {
-  const vertical = page.locator(dt(`vt-pin-${pin}`));
-  await vertical.waitFor();
-  const selected = vertical.locator("..");
-  if (await selected.getAttribute("aria-current") !== "true") {
-    await vertical.dispatchEvent("click");
-    await page.locator(`[data-spot="${pin}"][aria-current="true"]`).waitFor({ state: "attached" });
+  // 章の進行テストは、本編の行き先の札を使う。縦画面でも同じ行き先が動く。
+  const liveMap = page.locator('.map:not(.done):not([data-revealing="true"])[data-region="dubai"]');
+  const target = liveMap.locator(dt(`pin-${pin}`));
+  await target.waitFor({ state: "attached" });
+  if (!(await target.evaluate(node => node.classList.contains("sel")))) {
+    await target.dispatchEvent("click");
   }
-  await page.locator(dt("vt-a")).dispatchEvent("click");
+  await liveMap.locator(dt("map-go")).dispatchEvent("click");
 }
 async function finishDunes(page) {
   const ride = page.frameLocator(dt("sandboard-frame"));
@@ -1208,7 +1208,7 @@ await suite("ch5-full-flow", async check => {
       assert(!ids.includes(id), `${id} is not read in Chapter 5`);
     assert(await page.locator(".hud").isVisible(), "The daily HUD comes back after the race");
     // 夜は走れない（理由を出して押せない）。客間で寝て翌朝もドバイ
-    await page.locator(dt("vt-pin-ch4_dubai_camel")).dispatchEvent("click");
+    await page.locator(dt("pin-ch4_dubai_camel")).dispatchEvent("click");
     await page.locator('.map-info[aria-label*="今日はもう走った"], .map-info[aria-label*="レースは朝"]').waitFor({ state: "attached" });
     assert.equal(await page.locator(dt("map-go")).count(), 0, "No race at night");
     await visit("ch5_dubai_guest");
@@ -1395,7 +1395,7 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.met.faris, true);
     assert.equal(state.money, start.money);
     assert(said.includes("いらっしゃいませ") && !said.includes("日本に帰ったんじゃ"), `a first meeting, not a reunion: ${said.join(" / ")}`);
-    await page.locator(dt("vt-pin-ch4_dubai_camel")).dispatchEvent("click");
+    await page.locator(dt("pin-ch4_dubai_camel")).dispatchEvent("click");
     assert.match(await page.locator(".map-info").getAttribute("aria-label"), /六時に店の前で待ち合わせ/);
     assert.equal(await page.locator(dt("map-go")).count(), 0, "The race is tomorrow morning");
     // 昼: カフェ・オアシスでヌールと出会う（第5章の書き出し・♥1ちょうど・一台の代金）
