@@ -9,7 +9,7 @@ const base=process.env.BASE_URL||'http://127.0.0.1:8123/remake/';
 const url=new URL('previews/dj/index.html?set=1',base.endsWith('/')?base:base+'/').href;
 const out=path.resolve(process.env.ARTIFACT_DIR||'docs/qa/dj-prototype-1064');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_EXECUTABLE_PATH?{executablePath:process.env.CHROME_EXECUTABLE_PATH}:{})});
-const results=[],near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,`${a} != ${b}`);
+const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,`${a} != ${b}`);
 const snap=p=>p.evaluate(async()=>(await import('./app.mjs')).snapshot());
 const diagnostics=async(p,errors)=>({rafFrames:await p.evaluate(()=>window.__djTestFrames),clock:(await snap(p)).clock,errors});
 const until=async(p,key,ready,errors,timeout=5000,step=50)=>{
@@ -195,7 +195,8 @@ async function holdEffects(page,touch,errors) {
  }
  await cdp?.detach();
 }
-try{
+async function checkLayouts(){
+ const results=[];
  for(const kind of ['pc','touch','reduced']){
   const context=await browser.newContext({viewport:screens[kind],hasTouch:kind!=='pc',isMobile:kind!=='pc',reducedMotion:kind==='reduced'?'reduce':'no-preference'});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -442,6 +443,10 @@ try{
   await page.screenshot({path:path.join(out,`visual-${kind}.png`),fullPage:true});
   results.push({kind,ready,started,entered,mixed,done,picked,passed:true,limits:'Real WebAudio/UI only; physical listening/capture excluded'});await context.close();
  }
+ return results;
+}
+async function checkPerformance(){
+ const results=[];
  // Release the suggested effect on the signal, then deliberately miss the
  // first entry. The next count, clicks and recording must aim at beat 32.
  {
@@ -588,6 +593,12 @@ try{
   assert.match(await page.locator('#coaching').innerText(),/左の ▶ を押して/);
   assert.deepEqual(errors,[]);results.push({kind:'whole-set',result:s.result,goal,passed:true});await context.close();
  }
+ return results;
+}
+try{
+ // Each case owns its browser context, audio clock and capture files. Run
+ // two at a time to keep six real-time sets within the three-minute limit.
+ const results=(await Promise.all([checkLayouts(),checkPerformance()])).flat();
  fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({url,results},null,2));console.log('DJ set PC/touch/reduced WebAudio/UI PASS; no physical listening/video claim');
 }catch(error){
  const detail=String(error.stack||error).replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');
