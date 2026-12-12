@@ -22,7 +22,8 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "watch", name: "見守る", text: "何もしないでいると、隣で見守ったことになる。" }),
   ]) }),
   Object.freeze({ title: "ほかの道具", rows: Object.freeze([
-    Object.freeze({ icon: "photo", name: "撮影", text: "てつこはハート3つで撮れる。黒猫は直接タップ。" }),
+    Object.freeze({ icon: "photo", name: "撮影", text: "ハート3つで撮影。黒猫は直接タップ。" }),
+    Object.freeze({ icon: "save", name: "写真の保存", text: "白い丸で撮って「画像を保存」で端末へ。" }),
     Object.freeze({ icon: "decor", name: "もようがえ", text: "物を置く。置いた物は、タップでてつこを誘える。" }),
     Object.freeze({ icon: "book", name: "てつこ手帳", text: "しぐさと写真が残る。探すしぐさも選べる。" }),
     Object.freeze({ icon: "catalog", name: "猫図鑑", text: "遊びに来た猫の記録。金の星はレア猫のしるし。" }),

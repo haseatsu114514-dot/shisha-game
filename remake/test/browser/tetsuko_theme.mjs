@@ -323,6 +323,55 @@ await suite("tetsuko-theme", async check => {
     assert.equal(await shortcut.count(), 0, "同じ日はもう裏口の選択肢が出ない");
   }, { ...portraitPhone, reducedMotion: "reduce" });
 
+  await check("tetsuko-portrait-wraps-visitor-talk-at-phrases", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene() === "title");
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { clearScreen } = await import("./js/core/ui.js");
+      const { openTetsukoTime, tetsukoVisitKey } = await import("./js/minigames/tetsuko-time.js");
+      const value = Object.assign(newGame(), { chapter: 3, phase: "daily", day: 36, slot: 0, met: { mashiro: true, minto: true } });
+      value.flags._ch3_outings = { tetsuko: 1 };
+      value.flags._tetsuko_time = { visitors: { visits: {}, foodDay: 34, meal: "bonito", servings: 4 } };
+      localStorage.setItem("suien_activity_tutorial_tetsuko_time_portrait", "1");
+      clearScreen();
+      void openTetsukoTime({ value, visitKey: tetsukoVisitKey(value) });
+    });
+    await startTetsuko(page);
+    // 置きごはんで初めての来客。ましろの「て／つこちゃん」が起きた両方の幅で、実際に描いた行を読む。
+    for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      await page.waitForFunction(width => Math.abs(document.querySelector(".tt-yard").getBoundingClientRect().width - width) < 1, viewport.width);
+      const { talk, narration, fits } = await page.locator(".tt-caption").evaluate(caption => {
+        function rows(selector) {
+          const walker = document.createTreeWalker(caption.querySelector(selector), NodeFilter.SHOW_TEXT);
+          const lines = new Map(), range = document.createRange();
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            for (let i = 0; i < node.length; i++) {
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const y = Math.round(range.getBoundingClientRect().top);
+              lines.set(y, (lines.get(y) || "") + node.data[i]);
+            }
+          }
+          return [...lines.values()];
+        }
+        const box = caption.getBoundingClientRect();
+        const guests = [...document.querySelectorAll(".tt-visitor")];
+        return { talk: rows(".tt-line-text"), narration: rows(".tt-text"),
+          fits: caption.scrollWidth <= caption.clientWidth && box.bottom <= document.querySelector(".tt-dock").getBoundingClientRect().top &&
+            guests.every(guest => guest.getBoundingClientRect().bottom <= box.top) };
+      });
+      assert.equal(talk.join(""), "「ほら、ボスの風格に引かれて来たよぉ。てつこちゃんに気に入られると、もっと増えるの」");
+      assert(talk.some(row => row.includes("てつこちゃん")), talk.join("/"));
+      for (const rows of [talk, narration]) {
+        assert.equal(rows.length, 2, rows.join("/"));
+        assert(!rows.some(row => /^[、。！？）」っゃゅょぁぃぅぇぉー]/.test(row) || /[「（]$/.test(row)), rows.join("/"));
+      }
+      assert(fits, `来客・文章・操作帯が重ならず、文章が枠内に収まる（${viewport.width}px）`);
+    }
+  }, { ...portraitPhone, viewport: { width: 320, height: 568 }, reducedMotion: "reduce" });
+
   await check("tetsuko-theme-opens-like-a-new-game-and-never-blocks-taps", async page => {
     await seed(page);
     assert.equal(await hudVisibility(page), "visible", "The daily HUD is on the map");
@@ -523,6 +572,10 @@ await suite("tetsuko-theme", async check => {
     assert.deepEqual(await shot.boundingBox(), initialShot, "The shutter stays in place as the cat moves");
     if (phone) await shot.tap();
     else await page.keyboard.press("p");
+    await get("camera").waitFor();
+    if (phone) await get("shutter").tap();
+    else await page.keyboard.press("p");
+    await get("camera-done").click();
     assert(!await shot.evaluate(node => node.classList.contains("ready")), "The same moment does not ask for a photo twice");
     assert.equal(await page.locator(".tt-toast").getAttribute("data-kind"), "photo", "Photo toast confirms the shot");
     // 手帳から次の遊びを選ぶと、てつこのおねだり（吹き出し）がその手がかりになり、もようがえが呼ばれる。
@@ -553,6 +606,8 @@ await suite("tetsuko-theme", async check => {
     assert.match(await get("caption").textContent(), /顔だけ/);
     assert.equal(await screen.getAttribute("data-wish"), "", "Putting the box out answered her wish");
     await get("photo").click();
+    await get("shutter").click();
+    await get("camera-done").click();
     // 説明中・手帳中の遅延した捕獲や自律行動が、写真や状態をすり替えない。
     await get("help").click();
     const caption = await get("caption").textContent();

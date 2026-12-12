@@ -11,6 +11,8 @@
 // 本編の入口・確定（回復12・来訪1回）は ch3_tokyo_daily.mjs、専用テーマと基本画面の文字は tetsuko_theme.mjs が見る。
 // ここは画面を直接開く（本編の道のりを通らない短い検査）。確定は、同じ確定点 settleTetsukoTime をページの中で呼んで確かめる。
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { baseURL, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
@@ -71,6 +73,103 @@ async function showTools(page) {
   if (!await photo.isVisible()) await page.locator(dt("tetsuko-more")).click();
   await photo.waitFor();
 }
+// 手帳の記録だけでなく、実際の写真が表示されてから「完了」で庭に戻る。
+async function takePicture(page, { keyboard = false, touch = false } = {}) {
+  const camera = page.locator(dt("tetsuko-camera"));
+  const shutter = page.locator(dt("tetsuko-shutter"));
+  await camera.waitFor();
+  await shutter.waitFor();
+  if (keyboard) await page.keyboard.press("p");
+  else if (touch) await shutter.tap();
+  else await shutter.click();
+  const preview = camera.locator("img" + dt("tetsuko-camera-preview"));
+  await preview.waitFor();
+  assert.deepEqual(await preview.evaluate(async img => {
+    await img.decode();
+    return [img.naturalWidth, img.naturalHeight];
+  }), [1080, 1440]);
+  return preview;
+}
+async function finishPicture(page) {
+  await page.locator(dt("tetsuko-camera-done")).click();
+  await page.locator(dt("tetsuko-camera")).waitFor({ state: "hidden" });
+}
+
+// 画面サイズに依存せず、表示された絵を小さく読んで構図の変化を比較する。
+function pictureSample(source) {
+  const sample = document.createElement("canvas");
+  sample.width = 18;
+  sample.height = 24;
+  const ctx = sample.getContext("2d");
+  ctx.drawImage(source, 0, 0, sample.width, sample.height);
+  return sample.toDataURL();
+}
+
+async function checkCamera(page, phone) {
+  const get = id => page.locator(dt("tetsuko-" + id));
+  const press = button => phone ? button.tap() : button.click();
+  const camera = get("camera");
+  const start = await hud(page);
+  await press(get("photo"));
+  await camera.waitFor();
+  if (phone) await get("camera-close").tap();
+  else await page.keyboard.press("Escape");
+  await camera.waitFor({ state: "hidden" });
+  assert(await get("photo").isEnabled(), "開いて閉じただけのしぐさはまだ撮れる");
+  assert.equal(await page.locator('.tt-toast[data-kind="photo"]').count(), 0);
+  assert.deepEqual(await hud(page), start);
+
+  if (phone) await get("photo").tap();
+  else await page.keyboard.press("p");
+  await camera.waitFor();
+  const finder = camera.locator("canvas" + dt("tetsuko-viewfinder"));
+  await finder.waitFor();
+  const grid = get("camera-grid");
+  const wasOn = await grid.getAttribute("aria-pressed");
+  await press(grid);
+  assert.equal(await grid.getAttribute("aria-pressed"), String(wasOn !== "true"));
+  await press(grid);
+  assert.equal(await grid.getAttribute("aria-pressed"), wasOn);
+  for (const zoom of ["1", "1.5", "2"]) {
+    const button = get("zoom-" + zoom);
+    await press(button);
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+  }
+  const beforeDrag = await finder.evaluate(pictureSample);
+  const box = await finder.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .68, box.y + box.height * .62, { steps: 6 });
+  await page.mouse.up();
+  assert.notEqual(await finder.evaluate(pictureSample), beforeDrag, "ドラッグで構図が変わる");
+
+  const preview = await takePicture(page, { keyboard: !phone, touch: phone });
+  const first = await preview.evaluate(pictureSample);
+  assert(!await get("shutter").isVisible(), "プレビュー中は二重に撮影できない");
+  for (const kind of ["pet", "time-back", "book", "pantry-open", "cat"]) {
+    assert(await get(kind).evaluate(node => !!node.closest("[inert]")), "プレビュー中は操作できない: " + kind);
+  }
+  await press(get("camera-retake"));
+  await finder.waitFor();
+  await press(get("zoom-1"));
+  const next = await takePicture(page, { touch: phone });
+  assert.notEqual(await next.evaluate(pictureSample), first, "撮り直しに新しい構図が反映される");
+  const [download] = await Promise.all([page.waitForEvent("download"), press(get("camera-save"))]);
+  assert.equal(await download.failure(), null);
+  assert.match(download.suggestedFilename(), /\.png$/i);
+  const png = await readFile(await download.path());
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1440]);
+  assert.equal(png.subarray(-8, -4).toString("ascii"), "IEND");
+  const digest = await next.evaluate(async img => {
+    const data = await (await fetch(img.currentSrc)).arrayBuffer();
+    return [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))];
+  });
+  assert.deepEqual([...createHash("sha256").update(png).digest()], digest, "保存されたPNGは撮り直したプレビューと同一");
+  assert.deepEqual(await hud(page), start, "構図を変えて保存してもハートと残り回数は変わらない");
+  await finishPicture(page);
+}
+
 // 上の札の数字: ごきげん（0〜100）・ハートの数・ハートの枠・付き合ってくれる残りの回数。
 const hud = page => page.evaluate(() => {
   const joy = document.querySelector('[data-test="tetsuko-joy"]').dataset, turns = document.querySelector('[data-test="tetsuko-turns"]').dataset;
@@ -197,6 +296,9 @@ await suite("tetsuko-feel", async run => {
     await page.locator('[data-test="tetsuko-time-screen"][data-gathering="true"]').waitFor();
     await showTools(page);
     await get("photo").tap();
+    await takePicture(page, { touch: true });
+    await finishPicture(page);
+    assert.match(await get("caption").textContent(), /てつこを囲む猫たちを、手帳の一枚に残した/);
     await get("book").tap();
     await get("book-switch").tap();
     await get("card-gathering").tap();
@@ -256,6 +358,9 @@ await suite("tetsuko-feel", async run => {
     await get("buy-temari").tap();
     await get("slot-floor").tap(); await get("panel-close").tap();
     assert(await page.locator('.tt-slot[data-slot="floor"] .tt-prop[data-skin="temari"]').count());
+    const temari = page.locator('.tt-slot[data-slot="floor"] .tt-prop[data-skin="temari"] .tt-prop-front');
+    assert(await temari.evaluate(node => node.offsetWidth > 0 && getComputedStyle(node).backgroundImage.includes("prop_temari.webp")),
+      "買った手まりの絵が実際に床に出ている");
     await get("pantry-open").tap(); await get("food-fish").check();
     assert.match(await get("pantry").innerText(), /所持金 300円/);
     await get("pantry-confirm").tap();
@@ -281,6 +386,21 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(settled.visitors.told, ["mint"]);
   }, { viewport: small, reducedMotion: "reduce" });
 
+  await check("tetsuko-camera-black-cat", async page => {
+    await open(page, { day: 35 });
+    const target = page.locator(dt("tetsuko-photo-black-cat"));
+    await target.tap();
+    await page.keyboard.press("Escape");
+    assert(await target.isVisible(), "シャッターを切る前なら黒猫はまだ戸口にいる");
+    await target.tap();
+    assert.equal(await page.locator(dt("tetsuko-zoom-2")).getAttribute("aria-pressed"), "true");
+    await takePicture(page, { touch: true });
+    await finishPicture(page);
+    assert(await target.isHidden(), "撮った黒猫は立ち去る");
+    const { result } = await leaveAndSettle(page);
+    assert.deepEqual(result.album.map(photo => photo.moment), ["black_cat"]);
+  }, { viewport: small, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+
   for (const phone of [false, true]) await check(`tetsuko-shutter-and-captions-${phone ? "phone" : "desktop"}`, async page => {
     const shot = page.locator(dt("tetsuko-photo"));
     const note = page.locator(".tt-toast");
@@ -291,6 +411,7 @@ await suite("tetsuko-feel", async run => {
     assert(await shot.isVisible() && await shot.isDisabled(), "The shutter is visible even before there is a moment");
     await page.keyboard.press("p");
     assert.equal(await note.count(), 0, "No photo without a moment");
+    assert(!await page.locator(dt("tetsuko-camera")).isVisible());
     const empty = await leaveAndSettle(page);
     assert.equal(empty.result.meaningful, false);
     assert.equal(empty.settled.committed, false, "Leaving immediately earns no visit reward");
@@ -326,6 +447,7 @@ await suite("tetsuko-feel", async run => {
     await press(shot);
     await page.waitForFunction(() => /カメラを向けると/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent));
     assert.equal(await page.locator('.tt-toast[data-kind="photo"]').count(), 0, "No photo while she is shy");
+    assert(!await page.locator(dt("tetsuko-camera")).isVisible());
     assert.deepEqual(await hud(page), before, "Being shy costs no hearts and no turns");
     assert(await shot.isDisabled(), "The moment is gone after she turns away");
     // おやつでハートが3つになる。もう一度しぐさを見せてもらうと、撮れる。
@@ -338,7 +460,7 @@ await suite("tetsuko-feel", async run => {
     }
     assert.equal(await shot.getAttribute("data-shy"), "false", "With three hearts she lets you shoot");
     assert(!(await shot.locator(".tt-shot-need").isVisible()));
-    await press(shot);
+    await checkCamera(page, phone);
     await page.locator('.tt-toast[data-kind="photo"]').waitFor();
     const { result } = await leaveAndSettle(page);
     assert(result.album.length === 1 && ["box_over_bed", "box_peek", "odd_sleep"].includes(result.album[0].moment), "The photo is kept");
@@ -460,6 +582,8 @@ await suite("tetsuko-feel", async run => {
     await showTools(page);
     await page.waitForFunction(() => document.querySelector('[data-test="tetsuko-photo"]')?.matches(':enabled[data-shy="false"]'));
     await get("photo").click();
+    await takePicture(page);
+    await finishPicture(page);
     await page.locator('.tt-toast[data-kind="photo"]').waitFor();
     // 手帳に、とっておきを見た通算の回数（前の3回＋今回）と、なかよしの肉球・節目のしるしが出る。
     await get("book").click();
@@ -681,6 +805,8 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await get("cat").getAttribute("data-face"), "sleep");
     await showTools(page);
     await get("photo").click();
+    await takePicture(page);
+    await finishPicture(page);
     await page.locator('.tt-toast[data-kind="photo"]').waitFor();
     assert.match(await page.locator('.tt-toast[data-kind="photo"] .tt-thumb img').getAttribute("src"), /scene_lap_nap\.webp/, "The photo of the lap nap uses the same picture");
     await get("pet").click();

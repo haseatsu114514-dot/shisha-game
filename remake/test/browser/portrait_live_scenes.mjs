@@ -765,6 +765,37 @@ await suite("portrait_live_scenes", async check => {
     await button(page, "tetsuko-time-screen").waitFor({ state: "detached" });
   }, { ...options, viewport: { width: 320, height: 568 } });
 
+  await check("tetsuko-paws-rest-on-furniture", async page => {
+    // ご機嫌ななめの朝は普段の座り姿でベンチにいる。誘う前から座布団に乗る。
+    await start(page, { chapter: 3, day: 34, slot: 0 });
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const t = await import("./js/minigames/tetsuko-time.js");
+      state.flags._ch3_outings = { tetsuko: 5 };
+      state.flags._tetsuko_time = { props: { bench: "cushion", floor: "scratcher", bed: "box" } };
+      window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
+    });
+    await startTetsuko(page, { guide: true });
+    await button(page, "activity-tutorial").waitFor();
+    for (const size of [tall, { width: 320, height: 568 }]) {
+      await page.setViewportSize(size);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const rect = selector => page.locator(selector).boundingBox();
+      const mat = await rect('.tt-slot[data-prop="cushion"] .tt-prop-back');
+      const paws = await rect(".tt-cat");
+      const board = await rect('.tt-slot[data-prop="scratcher"] .tt-prop-back');
+      const box = await rect('.tt-slot[data-prop="box"] .tt-prop-back');
+      const yard = await rect(".tt-yard");
+      const seat = (mat.y + mat.height - yard.y) / yard.height;
+      assert(seat > .57 && seat < .60, "座布団の底辺が裏口のベンチに載る");
+      const level = (paws.y + paws.height - mat.y) / mat.height;
+      assert(level > .5 && level < .85 && Math.abs(paws.x + paws.width / 2 - mat.x - mat.width / 2) < 1,
+        "てつこの足が座布団の中央に載り、下まで沈まない");
+      assert(board.x >= yard.x && board.x + board.width <= box.x && box.x + box.width <= yard.x + yard.width,
+        "爪とぎと箱が別々の足場になり、箱の端まで画面に収まる");
+    }
+  }, options);
+
   await check("tetsuko-stock-between-daily-visits", async page => {
     await start(page, { chapter: 3, day: 34, money: 1000, met: { minto: true } });
     const tap = id => button(page, "tetsuko-" + id).tap();
