@@ -2557,6 +2557,9 @@
       "timeout": 10,
       "paths": [
         "remake/js/scenes/staff-roll.js",
+        "remake/js/scenes/ten-years.js",
+        "remake/test/browser/ten_years.mjs",
+        "remake/img/ending/*",
         "remake/css/staff-roll.css",
         "remake/js/scenes/result.js",
         "remake/css/result.css",

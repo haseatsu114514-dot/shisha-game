@@ -285,7 +285,7 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   const statsRow = fx.modalCalls[0].args.body.children.find(row => row.children.includes(statsInput));
   const [statsLabel, statsNote] = statsRow.children[0].children;
   assert.equal(statsLabel, "能力・経験値・心得の盤");
-  assert.match(statsNote.children[1], /引き継ぐと大会の相手も強くなります（第3・4章）/);
+  assert.equal(statsNote.children[1], "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。");
   itemsInput.checked = false;
   itemsInput.onchange({ target: itemsInput });
   fx.modalCalls[0].resolve(true);

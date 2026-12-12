@@ -88,7 +88,7 @@ export function startPackageFromMeta(meta) {
 }
 
 const CYCLE_GROUPS = [
-  ["stats", "能力・経験値・心得の盤", "引き継ぐと大会の相手も強くなります（第3・4章）。"],
+  ["stats", "能力・経験値・心得の盤", "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。"],
   ["money", "所持金"],
   ["items", "所持品", "好感度でもらった贈り物も含みます。"],
   ["knowledge", "知識・記録"],

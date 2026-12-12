@@ -5,6 +5,7 @@
 // 1本のセーブで実UI・実saveだけで通す。自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
+import { readTenYears } from "./ten_years.mjs";
 import { travelToCity, stationFares } from "./station_helpers.mjs";
 
 const dt = name => `[data-test="${name}"]`;
@@ -395,6 +396,7 @@ await suite("ch5-full-flow", async check => {
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("staff-roll")).waitFor();
     assert.equal(await page.locator(dt("staff-roll")).getAttribute("data-skippable"), "no");
+    await readTenYears(page);
     await page.locator(dt("result-next")).click({ timeout: 30000 }); // スタッフロールの後のリザルト（#2902）からタイトルへ
     await page.locator(dt("title-continue")).click({ timeout: 30000 });
     assert.equal(await page.locator(dt("title-next-cycle")).count(), 0);
@@ -1687,8 +1689,8 @@ await suite("ch5-full-flow", async check => {
       "手のひらの鍵束が、思ったより重かった。",
       "いらっしゃいませ"].map(text => lines.lastIndexOf(text));
     assert(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), `finale order: ${order}`);
-    // 最後は、半年後の自分の店の「いらっしゃいませ」（2026-11-27 オーナー「自分の店を持てるようになるとこで終わりたい」）
-    assert.equal(order.at(-1), lines.length - 1, "The story ends on the first welcome of Hajime's own shop");
+    // 最後は、半年後、tonari を継いだ朝の「いらっしゃいませ」（STK72 を #5275 で tonari の継承に組み直し）
+    assert.equal(order.at(-1), lines.length - 1, "The story ends on Hajime's first welcome as the owner of tonari");
     assert.equal(order[5], order[4] + 1, "The name scene follows the daily scene without a break");
   });
 });
