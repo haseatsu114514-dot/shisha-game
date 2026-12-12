@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
 import { assertAxeStuck, flick, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { turnToTrpgBook } from "./trpg_start.mjs";
 
 const tall = { width: 390, height: 844 }, wide = { width: 844, height: 390 };
 const button = (page, id) => page.locator(`[data-test="${id}"]`);
@@ -138,7 +139,10 @@ await suite("portrait_live_scenes", async check => {
     await group.waitFor();
     if (await group.getAttribute("aria-expanded") === "false") await group.tap();
     await sheet.getByRole("button", { name: /炭.*フラット/ }).tap();
-    await sheet.getByRole("button", { name: /キューブ炭/ }).tap();
+    const cube = button(page, "sheet-opt-cube_charcoal");
+    await cube.tap();
+    assert.equal(await cube.getAttribute("aria-pressed"), "true");
+    await button(page, "vt-loadout-ok").tap();
     await sheet.getByRole("button", { name: /炭.*キューブ/ }).waitFor();
     await page.locator(".vt-a").filter({ hasText: "ゲームへ戻る" }).tap();
     await page.evaluate(async () => {
@@ -901,8 +905,10 @@ await suite("portrait_live_scenes", async check => {
       (await import("./js/scenes/trpg-room.js")).openTrpgRoom(() => {});
     });
     await native(page, "trpg");
+    // 縦は横開きの本（しおりは出さない）。本の下の矢印でめくって、その本を開く
     const tab = button(page, "trpg-tab-ordinary-cup");
-    await tab.tap();
+    assert(!await tab.isVisible(), "the bookmark tabs are not shown on the vertical shelf");
+    await turnToTrpgBook(page, "trpg-book-ordinary-cup");
     await page.waitForFunction(() => document.querySelector('[data-test="trpg-tab-ordinary-cup"]')?.getAttribute("aria-current") === "true");
     await rotate(page, "trpg");
     assert.equal(await tab.getAttribute("aria-current"), "true");

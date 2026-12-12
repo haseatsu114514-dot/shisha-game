@@ -344,13 +344,21 @@
         { "speaker": "noor", "face": "smile", "text": "写真の車も、私が運転してるの。かっこいいでしょ" },
         { "speaker": "hajime", "face": "surprise", "text": "え、この坂を？" },
         { "speaker": "noor", "face": "normal", "text": "砂は、慌てなければ待ってくれる。……で、ハジメは観光？" },
-        { "speaker": "hajime", "face": "normal", "text": "知り合いに招かれて、遊びに来たんです。日本では、シーシャの店で働いてて" },
+        { "type": "choice", "prompt": "旅の目的について聞かれている", "id": "ch5_noor_purpose", "choices": [{ "text": "遊びに来たと言う", "next": "purpose_visit" }, { "text": "シーシャの勉強だと言う", "next": "purpose_study" }] },
         { "speaker": "noor", "face": "surprise", "text": "シーシャのお店の人！ 父が聞いたら喜ぶよ。毎晩、奥の席で吸ってるから" },
         { "speaker": "noor", "face": "smile", "text": "日本のお店の話、今度聞かせて。息抜きしたくなったら、また吸いに来て" },
         { "speaker": "hajime", "face": "smile", "text": "はい、また来ます" },
         { "speaker": "noor", "face": "smile", "text": "約束！ ……あ、今の顔、ちょっとカワイイ" },
         { "speaker": "hajime", "face": "surprise", "text": "（……からかわれてる。たぶん）" }
-      ]
+      ],
+      "branches": {
+        "purpose_visit": [
+          { "speaker": "hajime", "face": "normal", "text": "知り合いに招かれて、遊びに来たんです。日本では、シーシャの店で働いてて" }
+        ],
+        "purpose_study": [
+          { "speaker": "hajime", "face": "normal", "text": "半分は、シーシャの勉強です。日本で、シーシャの店をやってて" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_noor_cafe_again",
@@ -363,10 +371,19 @@
         { "speaker": "hajime", "face": "normal", "text": "すみません。……あの頃は、バタバタしてて" },
         { "speaker": "noor", "face": "smile", "text": "ふふ、許す。また来てくれたから" },
         { "speaker": "noor", "face": "smile", "text": "座って座って。父のおまかせでいい？" },
-        { "speaker": "hajime", "face": "smile", "text": "お願いします" },
+        { "type": "choice", "prompt": "注文について聞かれている", "id": "ch5_noor_order", "choices": [{ "text": "おまかせで頼む", "next": "order_father" }, { "text": "ダブルアップルを頼む", "next": "order_apple" }] },
         { "speaker": "", "face": "", "text": "奥の席から、ヌールさんのお父さんが、こちらへ軽くカップを上げた。" },
         { "speaker": "noor", "face": "smile", "text": "話したいこと、たまってるんだから。また明日も来てね" }
-      ]
+      ],
+      "branches": {
+        "order_father": [
+          { "speaker": "hajime", "face": "smile", "text": "お願いします" }
+        ],
+        "order_apple": [
+          { "speaker": "hajime", "face": "normal", "text": "ダブルアップルを。扉を開けた時から、気になってて" },
+          { "speaker": "noor", "face": "smile", "text": "父と同じ。あれ、父の毎晩のやつだよ" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_noor_dunes_cheese",

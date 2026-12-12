@@ -4,7 +4,8 @@ import { el, sleep, yen } from "../core/util.js";
 import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard } from "../core/ui.js";
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
-import { addMoney, addStamina, gainAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { addMoney, addStamina, gainAffinity, affinityLevel, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
 import { DB, bgUrl, displayName } from "../core/data.js";
@@ -693,6 +694,9 @@ async function takeAction() {
     return;
   }
   const spotOwner = state, saveGate = { release: null };
+  // 地元・柚ヶ谷・帰国後とも、地図から店へ行く時だけ。第5章の通い店は相手を talkWith に持つ。
+  const battleInvite = spot.kind === "rival"
+    ? battlePromiseAtVisit(spotOwner, spot.id, affinityLevel(spot.charId || spot.talkWith), DB.dialogues) : null;
   let outcome;
   try {
     outcome = await paidAction(() => performSpotAction(spot, saveGate), {
@@ -703,6 +707,14 @@ async function takeAction() {
   } finally { saveGate.release?.(); }
   const { value: { used, exerted, slotsUsed = 1 }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
+  // 一度の来店の結び。別の行動・報酬にはせず、約束を読み終えた時だけ来店と一緒に保存する。
+  if (battleInvite) {
+    const { charId, dialogue } = battleInvite;
+    const bg = spot.previewUrl || spot.bgUrl || bgRef(VISIT_BG[charId]);
+    const result = await play(dialogue, { bg });
+    if (state !== spotOwner) return;
+    if (result && !result.cancelled) (spotOwner.flags._battle_promises ||= {})[charId] = true;
+  }
   state.visitedDay[spot.id] = state.day;
   // 章が足す、行き先の行動を終えた後の記録（第5章の店めぐり帳の判子など）。保存は下の afterAction が行う
   chapterDef.afterSpot?.(spot);

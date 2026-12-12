@@ -17,6 +17,31 @@ import { chapterFourMapModel, DUBAI_MAP_PLACES } from "../js/chapters/ch4-map-mo
 import { OVERSEAS_HEROINES, OVERSEAS_GUESTS, chooseOverseasCompanion } from "../js/core/overseas-companion.js";
 
 const readData = name => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url)));
+// 本筋の夜の台本で、選んだ答えを後の場面へ返すための記録（#5225）。立てる・読むだけで、報酬や進行は変えない。
+const STORY_RECORD_FLAGS = new Set(["_ch4_gold_coal", "_ch4_meal_honest"]);
+/** 台本を、2択（と記録の条件）で選べる道ごとの一本道に開く。分岐を読み終えたら元の並びへ戻る。 */
+function scenePaths(row, recordFlags = new Set()) {
+  const walk = (lines, start) => {
+    let paths = [start];
+    for (const line of lines) {
+      if (line.type === "choice") {
+        assert.match(line.prompt, /について聞かれている$/, `${row.dialogue_id}: the choice says what is being asked`);
+        assert.equal(line.choices.length, 2, `${row.dialogue_id}: a two-way answer`);
+        paths = paths.flatMap(path => line.choices.flatMap(choice => {
+          const branch = row.branches?.[choice.next];
+          assert(branch?.length > 0, `${row.dialogue_id}: ${choice.next} has lines`);
+          return walk(branch, path);
+        }));
+      } else if (line.type === "condition" && line.condition_type === "flag" && recordFlags.has(line.flag)) {
+        paths = paths.flatMap(path => [line.next_true, line.next_false].flatMap(next => next ? walk(row.branches[next], path) : [path]));
+      } else if (!(line.type === "set_flag" && recordFlags.has(line.flag))) {
+        paths = paths.map(path => [...path, line]);
+      }
+    }
+    return paths;
+  };
+  return walk(row.lines, []);
+}
 const manifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url)));
 
 // 場面表の全IDが台本に実在し、本文がある。
@@ -574,8 +599,12 @@ console.log("PASS: Chapter 4 runner state keeps the Dubai days, mandatory scenes
   for (const entry of CH4_STORY_NIGHTS) {
     assert.equal(CH4_SCENE_BG[entry.id], entry.bg, entry.id);
     const row = rows.find(item => item.dialogue_id === entry.id);
-    assert(row.lines.every(line => line.type === "sfx" || (typeof line.text === "string" && !line.type)), `${entry.id}: no rewards or state commands`);
-    assert(!/シェイク|ナジュム|王煙楼|太陽|千須|エミル/.test(row.lines.map(line => line.text).join("")), `${entry.id}: no early reveal of the other players or judges`);
+    // 台本の2択（#5225）は、選べる道ごとに同じ条件を確かめる。どの道も報酬・状態の命令を持たない。
+    // 例外は、答えを後の場面へ返すための章内の記録（STORY_RECORD_FLAGS）を立てる・読むことだけ。
+    for (const path of scenePaths(row, STORY_RECORD_FLAGS)) {
+      assert(path.every(line => line.type === "sfx" || (typeof line.text === "string" && !line.type)), `${entry.id}: no rewards or state commands`);
+      assert(!/シェイク|ナジュム|王煙楼|太陽|千須|エミル/.test(path.map(line => line.text).join("")), `${entry.id}: no early reveal of the other players or judges`);
+    }
   }
   const before = readData("story_routes").chapters["4"].before_eve;
   assert.deepEqual(before.slice(before.indexOf("ch4_opening") + 1, before.indexOf("ch4_opening") + 1 + CH4_STORY_NIGHTS.length),

@@ -147,9 +147,9 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章の地図（既定は DAY5 の昼）を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
+async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false, battle = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered }) => {
+  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered, battle }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
@@ -169,6 +169,12 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
+    if (battle) {
+      s.flags._ch1_mid = { naruMatch: true, feedbackRead: true };
+      s.flags._battle_promises = { naru: true };
+      s.affinity.naru = 34;
+      s.story.naru = s.visits.naru = 3;
+    }
     // 既読と未読の行を同じ一覧で確かめる。新しい既読の行は履歴の表示にも使う。
     if (talk) s.inbox.push(
       { id: "vt-unread", originId: "vt-unread", day: 4, chapter: 1, read: false, done: false, log: [],
@@ -182,7 +188,7 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { day, slot, talk, mapTutorial, awardTutorial, registered });
+  }, { day, slot, talk, mapTutorial, awardTutorial, registered, battle });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -1063,8 +1069,10 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry });
 
   await check("battle-vs-on-map", async (page) => {
-    await setupDaily(page, { day: 8 });
+    await setupDaily(page, { day: 8, battle: true });
     const badge = page.locator(t("vt-battle"));
+    await page.locator('.vt-pin[data-spot="minto"] .vt-pin-hit').evaluate(node => node.click());
+    assert.equal(await badge.isVisible(), false, "♥3でも店で約束する前は出ない");
     const pin = page.locator('.vt-pin[data-spot="naru"]');
     if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
     await badge.waitFor();
@@ -1084,11 +1092,19 @@ await suite("look_vertical", async (check) => {
       const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
       return { day, slot, stamina, money };
     });
+    await manual(page);
     const before = await progress();
+    const duel = page.locator('.battle-vs[data-count="2"]');
     for (const response of ["やめる", "挑む"]) {
       await badge.tap();
       await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
+      if (response === "挑む") {
+        await duel.waitFor();
+        assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+        await duel.tap();
+      }
       await waitScene(page, "map");
+      assert.equal(await duel.count(), 0);
       assert.deepEqual(await progress(), before);
       assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
     }
@@ -2163,13 +2179,25 @@ await suite("look_vertical", async (check) => {
       s.met.sumi = true;
       s.contacts.push("sumi");
       const msg = structuredClone(DB.lime.find(m => m.id === "L22"));
-      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+      // 前日に返事を済ませたやりとり（自分の吹き出しが1つ）
+      const past = structuredClone(DB.lime.find(m => m.sender === "sumi" && m.id !== "L22"));
+      s.inbox = [{ id: past.id, originId: past.id, day: s.day - 1, chapter: s.chapter, msg: past,
+        read: true, done: true, replyState: "done", log: [{ me: true, text: "わかりました" }] },
+      { id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
         read: false, done: false, replyState: "waiting", log: [] }];
       showScreen("map");
       void openLime({ sender: "sumi" });
     });
     const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
     await bubble.waitFor();
+    // 自分の吹き出しは必ず右（本物のLINEと同じ。2026-12-12 オーナー「左寄せになるのはバグ」）
+    const mine = page.locator(".vt-sheet-host .s-lime-row.s-me .s-lime-bubble").filter({ hasText: "わかりました" });
+    await mine.waitFor();
+    const sides = await mine.evaluate(node => {
+      const row = node.closest(".s-lime-row").getBoundingClientRect(), box = node.getBoundingClientRect();
+      return { left: box.left - row.left, right: row.right - box.right };
+    });
+    assert(sides.right < sides.left && sides.right < 24, `my bubble sits on the right: ${JSON.stringify(sides)}`);
     const result = await bubble.evaluate(async node => {
       await document.fonts.ready;
       const chunk = [...node.childNodes].find(part => part.nodeType === Node.TEXT_NODE && part.data === "やつが");
@@ -2902,7 +2930,8 @@ await suite("look_vertical", async (check) => {
 
   await check("craft-rainy-day-shows-the-humidity-chip", async (page) => {
     // RNY02（2026-12-11）: 雨の日の一台は、工程の並びの下に「雨 湿気で熱が入りにくい」の札を出し、蒸らし時間のスミさんは長めに蒸らせと言う。
-    // 晴れの日は札を出さず、いつもの一言のまま。札は工程の並び・ランクと重ならない
+    // 晴れの日は札を出さず、いつもの一言のまま。札は工程の並び・ランクと重ならない。
+    // 2026-12-12 オーナー「ずっと出てると邪魔なのでシーシャメイクスタートの時に少し出る」: 札は導入が去ってから数秒だけ出て消え、同じ一台ではもう出ない
     const open = async (rainy) => {
       await page.reload();
       await waitScene(page, "title");
@@ -2920,23 +2949,33 @@ await suite("look_vertical", async (check) => {
       await page.locator(`${t("vt-craft")}[data-step="timer"]`).waitFor();
       await page.waitForFunction((say) => document.querySelector(".vtc-telop")?.textContent.includes(say) || window.vtCraftError,
         rainy ? "いつもより長めに蒸らせ" : "迷ったら5分");
+      if (rainy) await page.waitForFunction(() => !document.querySelector('[data-test="vt-craft-weather"]').hidden || window.vtCraftError, null, { timeout: 8000 });
       return page.evaluate(() => {
         const box = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
         const chip = document.querySelector('[data-test="vt-craft-weather"]');
         return { error: window.vtCraftError || null, shown: !chip.hidden, text: chip.textContent, label: chip.getAttribute("aria-label"),
+          introGone: document.querySelector('[data-test="vt-craft-intro"]').hidden,
           chip: box(chip), steps: box(document.querySelector(".vtc-steps")), rank: box(document.querySelector(".vtc-rank")) };
       });
     };
     const dry = await open(false);
     assert.equal(dry.error, null);
     assert.equal(dry.shown, false, "a dry day has no rain chip");
+    await page.waitForTimeout(2500);
+    assert.equal(await page.locator(t("vt-craft-weather")).isHidden(), true, "a dry day never flashes the rain chip");
     const wet = await open(true);
     assert.equal(wet.error, null);
     assert.equal(wet.shown, true, "a rainy day shows the rain chip");
+    assert.equal(wet.introGone, true, "the rain chip waits for the SHISHA MAKE START intro to leave");
     assert.equal(wet.text, "雨湿気で熱が入りにくい");
     assert.equal(wet.label, "雨の日。湿気で熱が入りにくい");
     assert(wet.chip.top >= wet.steps.bottom - 0.5, `the chip sits below the step row: ${JSON.stringify(wet)}`);
     assert(wet.chip.right <= wet.rank.left || wet.chip.top >= wet.rank.bottom, `the chip clears the rank: ${JSON.stringify(wet)}`);
+    // 少し出たら消え、同じ一台の間はもう出ない（スミさんの一言は残る）
+    await page.locator(t("vt-craft-weather")).waitFor({ state: "hidden", timeout: 8000 });
+    await page.waitForTimeout(1500);
+    assert.equal(await page.locator(t("vt-craft-weather")).isHidden(), true, "the rain chip does not come back for the same shisha");
+    assert.match(await page.locator(".vtc-telop").textContent(), /いつもより長めに蒸らせ/);
   }, { ...TALL, pageEntry: entry });
 
   /** 作業台を開いて、本編の工程の関数を走らせる（自動の craftTest は使わない）。終わると window.vtStepDone、失敗は window.vtCraftError。 */
