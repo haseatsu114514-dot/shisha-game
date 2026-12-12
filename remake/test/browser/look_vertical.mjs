@@ -242,8 +242,29 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator("#rotate-hint").isVisible(), false);
   }, { ...TALL, pageEntry: entry });
 
-  await check("judge-vote-reorders-and-can-hold", async (page) => {
-    await page.evaluate(() => { void window.__remake.dev.show("vote-1"); });
+  // 接戦補正のある新規試合と、補正導入前の試合（博士の票で首位交代）の両方を確認する。
+  for (const closeRace of [true, false]) await check(closeRace ? "judge-vote-close-race-and-hold" : "judge-vote-reorders-and-can-hold", async (page) => {
+    if (closeRace) {
+      await page.evaluate(() => { void window.__remake.dev.show("vote-1"); });
+    } else {
+      await page.evaluate(async () => {
+        const core = await import("./js/core/state.js");
+        const { clearScreen } = await import("./js/core/ui.js");
+        const { withMinigameStyles } = await import("./js/minigames/minigame-styles.js");
+        const { sampleCraft } = await import("./js/craft/tournament-show-dev.js");
+        const { beginCh1Votes } = await import("./js/craft/ch1-votes.js");
+        const { showStandings } = await import("./js/craft/result.js");
+        core.newGame();
+        const { state } = core;
+        Object.assign(state, { phase: "tournament", day: 14 });
+        clearScreen();
+        await withMinigameStyles(["tournament", "craft-effects"]);
+        const cs = sampleCraft(false), attempt = state.tournament;
+        attempt.rulesVersion = 2;
+        beginCh1Votes(attempt, { closeRace: false });
+        void showStandings(1, cs.total, cs, attempt);
+      });
+    }
     const ballot = page.locator("dialog.judge-ballot[open]");
     const lanes = ballot.locator(".ballot-lane");
     const order = () => lanes.evaluateAll(items => items.map(item => item.dataset.contestant));
@@ -284,8 +305,8 @@ await suite("look_vertical", async (check) => {
       "審査員が交代しても同じLIVEランプの明滅が続く");
     await pulse.dispose();
     const secondOrder = await order();
-    assert.notEqual(firstOrder[0], "hajime");
-    assert.equal(secondOrder[0], "hajime", "博士の票ではじめが前の選手を追い抜く");
+    assert.equal(firstOrder[0], closeRace ? "hajime" : "naru", "上園の投票後の先頭");
+    assert.equal(secondOrder[0], "hajime", closeRace ? "はじめが首位を保つ" : "博士の票ではじめが前の選手を追い抜く");
     assert(await ballot.locator('.ballot-lane[data-contestant="hajime"] .ballot-crown').evaluate(node => getComputedStyle(node).opacity === "1"),
       "首位の顔に冠が乗る");
     await ballot.locator(".ballot-next").tap();

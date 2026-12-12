@@ -1,4 +1,4 @@
-import { portraitOnly } from "../core/portrait-mode.js";
+import { portraitOnly, stageParked } from "../core/portrait-mode.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -1139,7 +1139,7 @@ async function showLine(line) {
   // 心の声の薄墨（#2828 採用7）: 「（」で始まる行は誰の行でも薄墨・少し小さく出し、文字送りの音を鳴らさない。
   r.innerVoice = /^（/.test(stripTags(text));
   dom.box.classList.toggle("has-inner", !!inner);
-  r.pages = dialoguePages(text, inner, dom.text, dom.inner);
+  r.pages = dialoguePages(text, inner, dom.text, dom.inner, { useCssWidth: stageParked() });
   r.pageIdx = 0;
   if (!NO_PORTRAIT.has(speaker) && Object.hasOwn(r.slots, speaker)) {
     r.spoken.add(speaker);
