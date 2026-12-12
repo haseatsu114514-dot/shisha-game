@@ -41,6 +41,22 @@ export function romanceIntent(value, dialogueId, line, choice, dialogues = {}) {
   return null;
 }
 
+/**
+ * 別れた相手とやり直す前の一拍（#5259）。ほかに交際相手がいる時だけ、全員を思い出してから二択にする。
+ * 独身なら null（現稿の二択のまま）。呼称は loverCallName（本名を知らないみんとを先取りしない）。
+ * @param targetCall やり直す相手を、はじめが私的に呼ぶ名前
+ */
+export function reunionHesitation(value, target, targetCall) {
+  const others = otherLovers(value, target);
+  if (!others.length) return null;
+  return {
+    lines: [...others.map(id => inner(`……${loverCallName(id, value)}の顔が浮かんだ`)),
+      inner(`${targetCall}に、今度はちゃんと向き合うって、俺、言えるのか`)],
+    choices: [{ text: "今は、やめておく", next: "wait" }, { text: "それでも、もう一度付き合ってほしいと伝える", next: "go" }],
+    go: [inner("……付き合ってる人がいることは、言わないでおく")],
+  };
+}
+
 /** 全員の呼称を順番通りに。長い場合も名前を省略せず、名前の途中では区切らない。 */
 export function apologyLines(names) {
   if (!names.length) return [];
