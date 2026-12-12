@@ -108,9 +108,6 @@
 .vth-lead { margin: calc(.4 * var(--u)) 0 0; font: 700 calc(2 * var(--u)) / 1.5 var(--mincho); letter-spacing: .09em; }
 .vth-note { margin: 0; color: var(--ink); font-size: calc(1.35 * var(--u)); font-weight: 700; line-height: 1.55; }
 .vth[data-mode="confirm"] .vth-note { margin-top: var(--u); color: var(--ink-blue); }
-.vth-extra { display: flex; gap: calc(.7 * var(--u)); }
-.vth-extra .vth-action { flex: 1 1 0; min-width: 0; min-height: calc(6.5 * var(--u)); line-height: 1.25; }
-.vth-extra small { display: block; font-size: max(10px, calc(1.11 * var(--u))); font-weight: 600; letter-spacing: 0; margin-top: .3em; color: #59310f; }
 .vth[data-mode="setup"] .vth-pic { mask-image: linear-gradient(#000 0 90%, transparent); }
 .vth-singles { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: calc(.3 * var(--u)); margin: auto 0; }
 .vth-singles > b { display: flex; align-items: center; gap: var(--u); font: 700 calc(1.35 * var(--u)) var(--mincho); color: var(--gold); letter-spacing: .1em; }
@@ -124,8 +121,6 @@
 .vth-pick small { position: absolute; top: 0; right: 4%; font-size: 1em; color: var(--gold); text-shadow: 0 1px 4px #0d0803; }
 .vth-pick > span:not(.shop-product-art) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
 .vth-singles + .vth-actions { margin-top: 0; }
-/* 雨の夜の注記（RNY02）: 青みの字で、ほかの注記と見分ける */
-.vth-note.vth-rain { color: var(--ink-blue); font-weight: 700; }
 .vth-head b { display: block; font: 700 calc(1.75 * var(--u)) / 1.3 var(--mincho); color: #5a2f10; letter-spacing: .06em; }
 .vth-head p { margin: calc(.25 * var(--u)) 0 0; color: var(--ink-soft); font-size: calc(1.25 * var(--u)); line-height: 1.5; }
 
@@ -286,4 +281,29 @@
 @media (prefers-reduced-motion: reduce) {
   .vth-glow { animation: none; }
   .vth-pic, .vth-room, .vth-cell, .vth-bowl, .vth-leaf::before { transition: none; }
+}
+
+/* 窓辺での一口。左手前にはじめ、右奥に手持ちの台。星は頭の上の夜空へ。 */
+.vth-hajime {
+  position: absolute; pointer-events: none; left: 28%; top: 24%;
+  height: 103%; aspect-ratio: 798 / 1200; transform: translateX(-50%);
+}
+.vth-hajime img { position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: brightness(.94) sepia(.12) drop-shadow(.3em .6em .9em #06051782); }
+.vth-hajime[data-phase="inhale"] img:nth-child(2),
+.vth-hajime[data-phase="exhale"] img:first-child { visibility: hidden; }
+/* 二つの絵の口の位置は同じ。煙の升目の (28%, 62%) が唇に来る。 */
+.vth-breath { position: absolute; left: 55%; top: 28.7%; width: 177%; aspect-ratio: 16 / 9; transform: translate(-28%, -62%); }
+.vth-breath canvas { filter: blur(calc(.21 * var(--u))) brightness(1.08); }
+.vth-hajime:not(.still) { animation: vth-inhale 1.5s ease-in-out both; }
+.vth-hajime:not(.still)[data-phase="exhale"] { animation: vth-exhale 2.3s ease-out both; }
+.vth-hajime[data-paused] { animation-play-state: paused !important; }
+@keyframes vth-inhale {
+  from { opacity: 0; translate: 0 .8%; }
+  25% { opacity: 1; }
+  to { translate: 0 -1.2%; }
+}
+@keyframes vth-exhale {
+  from { translate: 0 -1.2%; }
+  to { translate: 0 1%; }
 }

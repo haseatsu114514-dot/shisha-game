@@ -28,6 +28,7 @@ import { createScrollCues } from "./vertical/scroll-cues.js";
 import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
 import { createCraftScene, craftOpen } from "./vertical/craft.js";
+import { createHomeBreath } from "./vertical/home-breath.js";
 import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
 import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
@@ -155,12 +156,14 @@ function start() {
   let holdSince = 0, pressable = false, gap = false, noneSince = 0, hold = false, coverBlocked = false;
 
   let preparation = null;
+  const homeBreath = createHomeBreath(frame.picture);
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
   // 会話で熟練度と好感度が同時に育った場合も、同じ空き帯で一枚ずつ見せる。
   const offMastery = on("vertical-mastery", (notice) => affinity.enqueue(notice));
   const offState = on("state-replaced", () => {
     affinity.clear();
+    homeBreath.clear();
     scenes.sheet.clearAffinity();
     wake();
   });
@@ -179,6 +182,7 @@ function start() {
     root.toggleAttribute("data-vt-result", next === "tournamentResult");
     root.toggleAttribute("data-vt-interlude", next === "interlude");
     root.toggleAttribute("data-vt-clear", next === "chapterClear");
+    if (next === "home") homeBreath.preload();
     if (next !== "cover") holdSince = 0; // 覆いを待つ時間は、覆いに入るたびに数え直す（前の転換から数えると、すぐ待ちすぎと判断してしまう）
     if (scene && !scene.native) {
       root.dataset.vtShell = "on";
@@ -309,7 +313,7 @@ function start() {
       const picture = frame.picture.getBoundingClientRect();
       const telop = frame.telop.getBoundingClientRect();
       const unit = picture.width / 39;
-      // 窓辺の一服は立ち絵がなく、下に台がある。夜空の余白に表示する。
+      // 窓辺の一服は、はじめの顔と台を避けて夜空の余白に表示する。
       if (activeDialogueId() === "home_shisha_night" && unit) {
         return { y: picture.top + 10 * unit, dialogue: true };
       }
@@ -347,8 +351,11 @@ function start() {
       scrollCues.sync(!!root.dataset.vtLoading || !!preparation || isCovering());
     }
     const inLime = sceneName === "sheet" && scene.kind === "lime";
-    const ready = (affinity.pending || inLime) && affinityReady();
-    const placement = ready && affinity.pending && !inLime ? affinityPlacement() : null;
+    const atHome = activeDialogueId() === "home_shisha_night";
+    const ready = (atHome || affinity.pending || inLime) && affinityReady();
+    if (!atHome && homeBreath.active) homeBreath.clear();
+    const breathingIn = atHome && homeBreath.sync(now, ready && sceneName === "vn");
+    const placement = ready && affinity.pending && !inLime && !breathingIn ? affinityPlacement() : null;
     const visible = affinity.sync(placement);
     frame.root.toggleAttribute("data-affinity-notice", visible && !placement.dialogue);
     if (inLime) scenes.sheet.syncAffinity(ready);
@@ -415,6 +422,7 @@ function start() {
     if (stopped) return;
     if (document.hidden) {
       cancelAnimationFrame(frameId); frameId = 0; clearTimeout(timer); timer = 0;
+      if (homeBreath.active) homeBreath.pause();
       affinity.sync(null);
       scenes.sheet.syncAffinity(false);
       return;
@@ -440,6 +448,7 @@ function start() {
       offMastery();
       offState();
       offKeyboard();
+      homeBreath.clear();
       affinity.clear();
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);

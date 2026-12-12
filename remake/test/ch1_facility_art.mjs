@@ -29,7 +29,6 @@ await suite("ch1-facility-art", async check => {
           const ui = await import("./js/core/ui.js"), engine = await import("./js/vn/engine.js");
           core.newGame();
           core.config.dotBackgrounds = false;
-          core.config.photoBackgrounds = "off"; // 既存の施設アートの原寸を検証する。
           Object.assign(core.state, { phase: "daily", day: 4, slot: time === "day" ? 0 : 1, weatherSeed: 2 });
           core.state.met[speaker] = true; core.state.flags[`_intro_${speaker}`] = true;
           core.config.textSpeed = 4; ui.clearScreen();
@@ -58,7 +57,6 @@ await suite("ch1-facility-art", async check => {
         const ui = await import("./js/core/ui.js"), engine = await import("./js/vn/engine.js"), wx = await import("./js/daily/weather.js");
         core.newGame();
         core.config.dotBackgrounds = false;
-        core.config.photoBackgrounds = "off"; // 同上（現行アートの雨表現を検証）
         Object.assign(core.state, { phase: "daily", day: 4, slot: time === "day" ? 0 : 1, weatherSeed: 1 });
         core.state.met.naru = true; core.state.flags._intro_naru = true; core.config.textSpeed = 4;
         ui.clearScreen(); const art = data.sceneBg("bg_c_station", time);

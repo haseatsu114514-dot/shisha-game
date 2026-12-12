@@ -206,10 +206,19 @@ learnFlavorStory(s,lesson,DB.flavorById);assert.equal(s.flavorMastery.spring_wat
 for(let i=0;i<7;i++)gainFlavorExperience(s,{spring_water:12},6,DB.flavorById);
 assert.equal(masteryLevel(s,'spring_water'),5);assert.equal(masteryBonus(s,{spring_water:12},DB.flavorById),8);
 
-// Daily budgets at initial guts: light day +6, shisha day -18, light day with full home crafting -18.
+// Daily budgets at initial guts: light day +6, shisha day -18. A bedtime session only consumes leaves.
 const cafe=SPOTS.find(x=>x.id==='cafe'),temple=SPOTS.find(x=>x.id==='kannon'),shop=SPOTS.find(x=>x.id==='naru');
-for(const [costs,delta] of [[[cafe.stamina,temple.stamina],6],[[shop.stamina,shop.stamina],-18],[[cafe.stamina,temple.stamina,-24],-18]]){
- s=core.newGame();s.stamina=70;for(const cost of costs)addStamina(cost);addStamina(14);assert.equal(s.stamina,70+delta);
+for (const [costs, delta] of [[[cafe.stamina, temple.stamina], 6], [[shop.stamina, shop.stamina], -18]]) {
+  for (const atHome of [false, true]) {
+    s = core.newGame(); s.stamina = 70;
+    for (const cost of costs) addStamina(cost);
+    if (atHome) {
+      s.flavorStock = { lemon: 12 };
+      assert(applyHomeShisha({ lemon: 12 }, { id: "home_rig_set" }, s));
+    }
+    addStamina(14);
+    assert.equal(s.stamina, 70 + delta);
+  }
 }
 s=core.newGame();s.flavorStock={lemon:50};s.stamina=80;
 assert(applyHomeShisha({lemon:12},{id:'home_rig_set'},s));assert.equal(s.stamina,80);assert.equal(s.flavorStock.lemon,38);assert.equal(masteryLevel(s,'lemon'),2);

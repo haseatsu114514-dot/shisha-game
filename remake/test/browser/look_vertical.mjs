@@ -4463,6 +4463,7 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "home");
     await page.locator(t("vt-home-shisha-mix")).waitFor();
     assert.equal(await page.locator(".vth-coal select").count(), 0);
+    assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 0, "炭も体力も十分ある日も制作には進まない");
     assert.equal(await page.locator(t("vt-shell")).getAttribute("data-layout"), "full");
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     assert.equal(await page.locator(t("vt-home-room")).getAttribute("data-scene-bg"), "bg_home_shisha_night.png", "the room is the window-side table");
@@ -4534,6 +4535,9 @@ await suite("look_vertical", async (check) => {
       assert(fit.okBottom <= fit.height && !fit.overlap, `${viewport.height}px: ${JSON.stringify(fit)}`);
     }
     await ok.tap();
+    const breath = page.locator(t("vt-home-breath"));
+    await page.locator(`${t("vt-home-breath")}[data-phase="inhale"]`).waitFor();
+    assert.equal(await page.locator(t("vt-mastery")).count(), 0, "ひと口吸う間は星を待つ");
     await page.waitForFunction(() => document.querySelector("#bg > :last-child")?.dataset.sceneBg === "bg_home_shisha_night.png", null, { timeout: 20000 });
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
@@ -4541,7 +4545,14 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 4 });
     assert.equal(await page.evaluate(() => __remake.state.stamina), 100);
     assert.deepEqual(await page.evaluate(() => __remake.state.flavorMastery), { mint: 3, double_apple: 2, lemon: 1 });
-    await page.locator(t("vt-mastery")).waitFor();
+    await breath.locator(".vth-breath canvas").waitFor();
+    assert.equal(await breath.getAttribute("data-phase"), "exhale");
+    assert(await breath.locator("img").evaluateAll(images => images.length === 2 && images.every(image => image.naturalWidth > 0)));
+    const notice = page.locator(t("vt-mastery"));
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /ミント[\s\S]*[+]3[\s\S]*ダブルアップル[\s\S]*[+]2/);
+    const [card, figure] = await Promise.all([notice.boundingBox(), breath.boundingBox()]);
+    assert(card.y + card.height <= figure.y, "星ははじめの顔より上に表示");
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
   }, { ...TALL, pageEntry: entry });
 

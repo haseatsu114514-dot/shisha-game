@@ -21,7 +21,6 @@ async function setup(page) {
     core.config.textSpeed = 4;
     // 冒頭の立ち絵と背景を現行（非ドット）アートで検証する。ドット差し替えは dot_art.mjs が担当。
     core.config.dotBackgrounds = false;
-    core.config.photoBackgrounds = "off";
     // このスイートは未読の場面もSKIPで進める前提。SKIP既定が既読のみ（#4214 U-08）になったため、検査では「全部」に設定する。
     core.config.skipSeenOnly = false;
     core.state.flags._intro_hajime = core.state.flags._intro_sumi = true;

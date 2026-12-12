@@ -1,7 +1,5 @@
 // 制作の表示だけ。練習・レッスン・リハーサルに架空の客や審査員を置かない。
 export function craftContext(cs) {
-  if (cs.mode === "home") return { title: "仕上がりの確認", summary: "自分で吸って今夜の味を確かめよう",
-    recipient: "自分", returned: "今夜の味を確かめられた", waiting: "試し吸いを続けるうちに" };
   if (cs.serviceRecipient) return { title: "提供", summary: `${cs.serviceRecipient}へ戻し、吸った様子を確かめよう`,
     recipient: cs.serviceRecipient, returned: `${cs.serviceRecipient}へ戻せた`, waiting: "お客さんが吸ううちに" };
   const practice=cs.mode==="drill"||cs.mode==="rehearsal"||!!cs.practiceKind;

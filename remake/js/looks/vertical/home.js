@@ -3,12 +3,12 @@
 // これまでは汎用のシート（sheet-mirror.js）に写していて、葉の一覧の行が折れて読みにくく、絵も台の切り抜きだけだった。
 // 本編の小窓（#modal の .modal-box.home-shisha-dialog）の今の段を読み、縦の画面に組み直す:
 //   上の絵 … 窓辺のローテーブルと今夜の台（core/scene-art.js の HOME_SHISHA_BG。この後の会話の背景と同じ絵）
-//   今夜の一服（setup）  … 台の名前・一言・使う物と、作り方の札（葉を選んで作る・レシピ帳から作る・今日は寝る）
+//   今夜の一服（setup）  … 台の名前・一言・使う物と、選択肢（葉を選んで作る・レシピ帳から選ぶ・今日は寝る）
 //   葉を詰める（mix）    … 絵の上にボウルと12gの目盛り（1gごとに葉の色で埋まる）と配合の割合、下に葉の箱の棚（押すと1g）、
 //                          選んだ葉の −／＋ と「これで吸う」「やめる」
 //   レシピ帳（recipes）  … 作れるレシピの札（材料の色の点と割合の数・黄金比の印）
 //   レシピの確認（confirm）… 目盛りにレシピどおりの配合を出し、使う葉と残り・熟練度の見込み
-// 押した操作は本編の小窓のボタンへ中継する（葉・体力の消費、判定、保存は本編のまま。ここは表示と中継だけ）。
+// 押した操作は本編の小窓のボタンへ中継する（葉の消費、判定、保存は本編のまま。ここは表示と中継だけ）。
 // 見た目は css/look-vertical-home.css（look-vertical.css から読む）。
 //
 // 2026-12-04 オーナー「あとまだUIとかがCSSくさいから↑のコンセプト（リラックスと研究）でAPIとか挟んで見た目整えて」（HSN09）:
@@ -201,7 +201,7 @@ export function createHomeScene(frame) {
     ]);
   }
 
-  /** 今夜の一服: 台の名前と一言、作り方の札。 */
+  /** 今夜の一服: 台の名前と一言、選択肢。 */
   function setupView() {
     single = null;
     const live = box.querySelector(".home-shisha-setup");
@@ -209,22 +209,14 @@ export function createHomeScene(frame) {
     const lead = el("p.vth-lead", { text: textOf(live.querySelector("p")) });
     const note = el("p.vth-note", { text: textOf(live.querySelector('[data-test="home-shisha-cost"]')) });
     caption.replaceChildren(name, lead);
-    // 雨の夜の注記（RNY02。本編の .home-shisha-rain）: 湿気で熱が入りにくいが、作りパートで適温に仕上げると熟練度が多めに育つ
-    const rainLive = live.querySelector(".home-shisha-rain");
-    const rain = rainLive ? el("p.vth-note.vth-rain", { text: textOf(rainLive), dataset: { test: "vt-home-rain" } }) : null;
     const actions = actionButtons(box);
     const primary = actions.find(a => a.live.dataset.test === "home-shisha-mix");
     const skip = actions.find(a => a.live.dataset.test === "home-shisha-skip");
-    const extra = actions.filter(a => a !== primary && a !== skip);
+    const recipe = actions.find(a => a.live.dataset.test === "home-shisha-recipe");
     skip.button.classList.add("vth-quiet");
-    const craft = extra.find(a => a.live.dataset.test === "home-shisha-craft");
-    const cost = live.querySelector('[data-test="home-shisha-craft-cost"]');
-    if (craft && cost) craft.button.append(el("small", { text: textOf(cost) }));
-    const recipe = extra.find(a => a.live.dataset.test === "home-shisha-recipe");
-    if (recipe) recipe.button.append(el("small", { text: "覚えた配合を使う" }));
-    panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [note, notebookSection(), rain]),
+    panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [note, notebookSection()]),
       singleShelf(primary.live),
-      el("div.vth-actions", [primary.button, extra.length ? el("div.vth-extra", extra.map(a => a.button)) : null, skip.button]));
+      el("div.vth-actions", [primary.button, recipe?.button, skip.button]));
     return { sync() { for (const a of actions) a.button.disabled = !usable(a.live); } };
   }
 
@@ -339,7 +331,7 @@ export function createHomeScene(frame) {
     });
     if (back) back.button.classList.add("vth-quiet");
     panel.replaceChildren(el("div.vth-page.vth-page-list", [
-      el("div.vth-head", [el("b", { text: "レシピ帳から作る" }), el("p", { text: textOf(box.querySelector(".modal-body")) })]),
+      el("div.vth-head", [el("b", { text: "レシピ帳から選ぶ" }), el("p", { text: textOf(box.querySelector(".modal-body")) })]),
       el("div.vth-recipes", { dataset: { test: "vt-home-recipes" } }, cards)]), el("div.vth-actions", [back?.button]));
     return { sync() { for (const a of actions) a.button.disabled = !usable(a.live); } };
   }

@@ -26,6 +26,8 @@ async function offer(page) {
     void (await import("./js/daily/home-shisha.js")).runHomeShisha().then(value => { homeDone = value; });
   });
   await page.locator(t("home-shisha-mix")).waitFor();
+  assert.equal(await page.locator(t("home-shisha-craft")).count(), 0, "作りパートへの入口はない");
+  assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /作りパート|適温|炭|体力/);
 }
 
 await suite("home-shisha", async check => {
@@ -180,11 +182,8 @@ await suite("home-shisha", async check => {
 
       await offer(page);
       assert.match(await page.locator(".home-shisha-dialog").innerText(), /寝る前の家シーシャ/);
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /体力\s*[+＋−-]?\d/);
       assert.match(await page.locator(t("home-shisha-cost")).innerText(), /12g.*熟練度/);
-      assert.match(await page.locator(t("home-shisha-craft-cost")).innerText(), /炭.*3個.*体力/);
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /大きく減る/);
-      assert.equal(await page.locator(t("home-shisha-craft")).count(), 1);
+      assert.equal(await page.locator(t("home-shisha-craft-cost")).count(), 0);
       await hit("home-shisha-mix");
       await hit("home-plus-lemon"); await hit("home-mix-cancel"); await hit("home-shisha-skip");
       await page.waitForFunction(() => homeDone === false);
@@ -309,12 +308,10 @@ await suite("home-shisha", async check => {
       for (const [before, after, health] of [[25,25,"red"],[50,50,"yellow"],[51,51,"green"],[80,45,"yellow"],[10,40,"yellow"],[40,70,"green"]]) {
         const result = await page.evaluate(({before,after}) => {
           H.core.state.stamina=before; H.stats.addStamina(after-before); H.hud.updateHud();
-          return { health: document.querySelector('.hud-stamina').dataset.health, offered: !!H.home.homeShishaOffer(),
-            craft: !!H.home.homeShishaOffer(H.core.state, { craft: true }) };
+          return { health: document.querySelector('.hud-stamina').dataset.health, offered: !!H.home.homeShishaOffer() };
         }, {before,after});
-        assert.deepEqual(result, { health, offered: true, craft: health === "green" });
+        assert.deepEqual(result, { health, offered: true });
         await offer(page);
-        assert.equal(await page.locator(t("home-shisha-craft")).count(), health === "green" ? 1 : 0);
         await hit("home-shisha-skip"); await page.waitForFunction(()=>homeDone===false);
       }
       // 実保存APIで黄色の別セーブをLOADし、緑の旧誘いを押しても消費しない。
@@ -324,7 +321,7 @@ await suite("home-shisha", async check => {
       await hit("home-shisha-mix"); await page.waitForFunction(()=>homeDone===false);
       assert.deepEqual(await page.evaluate(()=>structuredClone(H.core.state)),loaded);
       assert.equal(await page.locator(t("home-shisha-mix")).count(), 0, "LOAD前の誘いは閉じる");
-      assert.equal(await page.evaluate(() => H.home.homeShishaOffer(H.core.state, { craft: true })), null);
+      assert.equal(await page.evaluate(() => H.home.homeShishaOffer()?.id), "home_rig_set", "LOAD先も体力不問");
       assert.equal(loaded.owned.filter(id=>id==="home_rig_set").length,1);
       const loadedResources = await snapshot(page);
       // 体力・炭ともゼロでも一服できる。単品の選択画面・感想に「配合」と表示しない。

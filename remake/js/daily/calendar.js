@@ -1194,7 +1194,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   const homeOwner = state;
   await showSumiRigAtHome();
   if (state !== homeOwner) return;
-  // 夜の行動を終え、余力があるときだけ家シーシャを選べる。大会前夜は聞かない。
+  // 夜の行動を終え、自分の台と葉12gがあれば家シーシャを選べる。大会前夜は聞かない。
   // 家に台が無い泊まり先（第5章の東京の屋根裏）では聞かない。
   if (chapterDef.homeShisha?.() !== false && await runHomeShisha({ eve: tournamentEve() })) await bannersIdle();
   delete state.flags._home_trial_plan; // 予約方式の旧セーブを読んだ場合も持ち越さない

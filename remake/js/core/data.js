@@ -6,7 +6,6 @@
 import { portraitStyle } from "./portrait-style.js";
 import { characterArtStem, characterPortraitStyle, resolvePortrait } from "./portrait-resolver.js";
 import { applyDotPortrait, dotBackgroundRel } from "./dot-art.js";
-import { photoBackgroundRel } from "./photo-art.js";
 
 const ROOT = "../";
 // 章の追加台本は必要になった時だけ読み、起動や他章の通信を増やさない。
@@ -362,9 +361,6 @@ export function sceneBg(ref, time) {
     else if (list.includes(overcast)) name = overcast;
   }
   const tint = timeOfDay === "night" && !name.endsWith("_night.png") && !BG_NO_NIGHT_TINT.has(name) ? "night" : null;
-  // 写真風背景（デバッグ切替）が有効ならドット絵より先に判定する。写真の無い場所は通常の絵へ戻る。
-  const photo = photoBackgroundRel(name, photoArt());
-  if (photo) return { url: `img/${photo}`, tint };
   const dot = dotArt()?.backgrounds === true ? dotBackgroundRel(name) : null;
   return { url: dot ? `img/${dot}` : img(`backgrounds/${name}`), tint };
 }
@@ -372,10 +368,6 @@ export function sceneBg(ref, time) {
 // 本編の起動時に main.js が端末設定の読取関数を登録する。
 let dotArt = () => null;
 export function setDotArtSource(read) { dotArt = typeof read === "function" ? read : () => null; }
-
-// 写真風背景のモード（"off"／"photo"／"blur"／"anime"）の読取関数も同じ場所で持つ。
-let photoArt = () => "off";
-export function setPhotoArtSource(read) { photoArt = typeof read === "function" ? read : () => "off"; }
 
 export const bgUrl = (ref, timeOfDay) => sceneBg(ref, timeOfDay).url;
 

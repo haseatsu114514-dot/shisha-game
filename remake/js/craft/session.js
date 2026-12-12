@@ -63,8 +63,8 @@ const RIVAL_FACE_DELAY_MS = 1200;
  */
 
 
-export const MODE_LABEL = { tutorial: "LESSON", drill: "PRACTICE", rehearsal: "REHEARSAL", tournament: "SMOKE CROWN CUP", home: "HOME SHISHA" };
-const MODE_NOTE = { tutorial: "レッスン", drill: "練習モード", rehearsal: "リハーサル", tournament: "大会", home: "寝る前の一台" };
+export const MODE_LABEL = { tutorial: "LESSON", drill: "PRACTICE", rehearsal: "REHEARSAL", tournament: "SMOKE CROWN CUP" };
+const MODE_NOTE = { tutorial: "レッスン", drill: "練習モード", rehearsal: "リハーサル", tournament: "大会" };
 
 // 自主練のメニュー（本番のミニゲームを単体で回す）
 export const DRILLS = {
@@ -609,7 +609,6 @@ function renderFatigue() {
  * 体力が体調の境界を割れば、その一台の残りは悪い方の体調で作る。
  */
 export function strainBench(cs, stamina = 4) {
-  if (cs.mode === "home") return true; // 家の消費は HOME_STAMINA 一回だけ。工程は続ける。
   if (cs.mode === "tutorial" || bench && (bench.cs!==cs || bench.owner!==state)) return false;
   const rate = growthSkill(state, "K08") ? SKILL_TUNING.strain : 1;
   const progress = (cs.strainRemainder || 0) + rate;
