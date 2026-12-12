@@ -1,25 +1,39 @@
-/* 瞑想中のはじめを中心に、星盤が心の状態を映す。光弾は最前面のcanvas。 */
-.as-mind {
-  --mind: var(--mint);
-  display: grid;
-  grid-template-rows: 11% .35% minmax(0, 1fr) min(26%, 19rem);
-  width: 100%;
-  height: 100%;
-  padding: 0 1.2rem 2rem;
-  text-align: center;
-  background: linear-gradient(#0e0d1c00, #0e0d1c9c 75%, #101321);
+/* 試遊の雑念よけ。縦版の盤の寸法決定も同じ枠を測るため、見えない測定用の .vtc にも適用する。 */
+.vtc[data-step="dodge"] {
+  --astra-top: calc(max(1.3 * var(--u), env(safe-area-inset-top, 0px)) + 14.9 * var(--u));
+  --action-size: min(10.5 * var(--u), var(--cp) * .39);
+  /* 右のボタン2段・段の隙間と「？」の一列分を盤の下に残す。 */
+  --astra-end: calc(var(--safe-b) + var(--low) + 2 * var(--action-size) + 5.8 * var(--u));
+  --astra-gold: #ffce84;
 }
-.as-mind[data-mood="clear"] { --mind: #96dbff; }
-.as-mind[data-mood="unsteady"] { --mind: var(--gold); }
-.as-mind[data-mood="shaken"] { --mind: var(--rose); }
-.as-mind-stats {
+.vtc[data-step="dodge"] > .vtc-pic {
+  height: calc(100% - var(--astra-end) + var(--u));
+  background: radial-gradient(ellipse at 50% 28%, #302838, #101321 62%, #100c19);
+}
+.vtc[data-step="dodge"] .vtc-dodge-arena {
+  inset: var(--astra-top) calc(1.2 * var(--u)) var(--u);
+  overflow: visible;
+}
+.vtc[data-step="dodge"] .vtc-count {
+  top: calc((var(--astra-top) + 100% - var(--astra-end)) / 2 - 3.25 * var(--u));
+}
+
+/* 残り時間は本編の時計の文字を読みやすい書体で表示する。 */
+.vtc[data-step="dodge"] .astra-status {
+  position: absolute;
+  inset: auto 0 100%;
+  height: calc(6.2 * var(--u));
   display: grid;
   grid-template-columns: 1fr 1.25fr 1fr;
   align-items: center;
+  color: #fff4df;
+  font-weight: 700;
+  text-align: center;
   line-height: 1.15;
+  pointer-events: none;
 }
-.as-mind-stats > div { position: relative; }
-.as-mind-stats > div:nth-child(2)::before, .as-mind-stats > div:nth-child(2)::after {
+.astra-status > div { position: relative; }
+.astra-status > div:nth-child(2)::before, .astra-status > div:nth-child(2)::after {
   content: "";
   position: absolute;
   height: 90%;
@@ -28,243 +42,172 @@
   top: 5%;
   background: linear-gradient(transparent, #ffe3aeaa, transparent);
 }
-.as-mind-stats > div:nth-child(2)::after { right: 0; left: auto; }
-.as-mind-stats small {
+.astra-status > div:nth-child(2)::after { right: 0; left: auto; }
+.astra-status small {
   display: block;
-  margin-bottom: .35rem;
-  color: var(--gold);
-  font-size: 1.2rem;
+  margin-bottom: calc(.28 * var(--u));
+  color: var(--astra-gold);
+  font-size: calc(1.2 * var(--u));
   letter-spacing: .16em;
 }
-.as-mind-stats time {
-  display: block;
-  font: 700 3.45rem/1 var(--roman);
+.astra-status b { font-size: calc(1.9 * var(--u)); }
+.astra-status b[data-level="steady"] { color: #89efda; }
+.astra-status b[data-level="clear"] { color: #96dbff; }
+.astra-status b[data-level="unsteady"] { color: var(--astra-gold); }
+.astra-status b[data-level="shaken"] { color: #ff846e; }
+.vtc[data-step="dodge"] .astra-status .dodge-timer {
+  position: static;
+  width: auto;
+  height: auto;
+  transform: none;
+  opacity: 1 !important; /* カウント中も盤外の時計は隠さない */
+  color: inherit;
+  font: 700 calc(3.25 * var(--u))/1 Georgia, "Times New Roman", serif;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 1rem #ffc58957;
+  text-shadow: 0 0 var(--u) #ffc58957;
 }
-.as-mind-stats b { color: var(--mind); font-size: 1.9rem; }
-.as-mind-stats > div:last-child b { color: var(--paper); }
-.as-mind-time { background: #ffffff33; }
-.as-mind-time i {
-  display: block;
-  height: 100%;
-  transform-origin: 0 50%;
-  background: var(--gold);
-  box-shadow: 0 0 1rem #ffbb6acc;
+.astra-status .clock-art { display: none; }
+.astra-status .clock-value { position: static; width: auto; height: auto; clip-path: none; }
+.vtc[data-step="dodge"][data-result="on"] .astra-status { visibility: hidden; }
+.vtc[data-step="dodge"] .vtc-dodge-time {
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: visible;
+  background: #ffffff33;
 }
-.as-mind-space {
-  display: grid;
-  place-items: center;
-  container-type: size;
-  /* 計器の列を盤外に確保。光弾をよけられる範囲は全て見せる。 */
-  margin: 1rem 0 0 5.1rem;
-}
-.as-mind-board {
-  position: relative;
-  width: min(100cqw, calc(100cqh * var(--ratio)));
-  aspect-ratio: var(--ratio);
-}
-.as-mind-field {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  isolation: isolate;
+.vtc[data-step="dodge"] .vtc-dodge-time i { background: var(--astra-gold); box-shadow: 0 0 13px #ffbb6acc; }
+
+/* 星盤と人物は本編の軌跡・予告より奥。光る縁に当たり判定はない。 */
+.vtc[data-step="dodge"] .dodge {
+  --mind: #89efda;
   outline: 1px solid #cbb88399;
-  background: radial-gradient(ellipse at 50% 33%, #58659a7d 0%, #1428545e 45%, #16102720 80%),
-    url("../img/ui/making/steam_mind_world.webp") center / cover;
-  box-shadow: 0 0 1.5rem #080412;
+  box-shadow: 0 0 20px #080412;
 }
-.as-mind-field::before, .as-mind-field::after {
+.vtc[data-step="dodge"] .dodge[data-mental="clear"] { --mind: #96dbff; }
+.vtc[data-step="dodge"] .dodge[data-mental="unsteady"] { --mind: var(--astra-gold); }
+.vtc[data-step="dodge"] .dodge[data-mental="shaken"] { --mind: #ff846e; }
+.vtc[data-step="dodge"] .dodge::before {
+  inset: 0;
+  color: var(--astra-gold);
+  border: none;
+  border-radius: 0;
+  --tip: linear-gradient(currentColor, currentColor);
+  background: var(--tip) left top / 6% 3px, var(--tip) right top / 6% 3px,
+    var(--tip) left bottom / 6% 3px, var(--tip) right bottom / 6% 3px,
+    var(--tip) left top / 3px 6%, var(--tip) right top / 3px 6%,
+    var(--tip) left bottom / 3px 6%, var(--tip) right bottom / 3px 6%;
+  background-repeat: no-repeat;
+}
+.vtc[data-step="dodge"] .dodge-world-layers { container-type: size; }
+.vtc[data-step="dodge"] .dodge-world-layers::after {
   content: "";
   position: absolute;
   inset: 0;
-  pointer-events: none;
-}
-.as-mind-field::before {
-  color: var(--gold);
-  --tip: linear-gradient(currentColor, currentColor);
-  background: var(--tip) left top / 6% 2px, var(--tip) right top / 6% 2px,
-    var(--tip) left bottom / 6% 2px, var(--tip) right bottom / 6% 2px,
-    var(--tip) left top / 2px 6%, var(--tip) right top / 2px 6%,
-    var(--tip) left bottom / 2px 6%, var(--tip) right bottom / 2px 6%;
-  background-repeat: no-repeat;
-}
-.as-mind-field::after {
-  box-shadow: inset 0 0 5rem var(--mind);
+  box-shadow: inset 0 0 75px var(--mind);
   opacity: .2;
-  transition: box-shadow .3s;
 }
-.as-mind-field img {
+.vtc[data-step="dodge"] .dodge-world-art::after {
+  content: "";
   position: absolute;
-  left: 50%;
-  top: 6%;
-  height: 245%;
-  width: auto;
-  max-width: none;
-  transform: translate(-58%, -12%);
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 33%, #58659a7d 0%, #1428545e 45%, #16102720 80%);
+}
+.vtc[data-step="dodge"] :is(.dodge-world-sky, .dodge-mental) { opacity: .22; }
+.vtc[data-step="dodge"] .dodge-mist { display: none; }
+.vtc[data-step="dodge"] .dodge-hajime-bg {
   opacity: .67;
-  mask-image: linear-gradient(black 25%, transparent 48%);
-  pointer-events: none;
+  filter: none;
 }
-.as-mind-halo {
+.vtc[data-step="dodge"] .dodge-hajime-bg img {
+  top: 6%;
+  height: min(266cqh, 302cqw);
+  width: auto;
+  transform: translate(-58%, -12%);
+  mask-image: linear-gradient(black 25%, transparent 48%);
+}
+.astra-dial {
   position: absolute;
-  width: 88%;
+  width: min(88cqw, 89cqh);
   aspect-ratio: 1;
-  left: 6%;
-  top: 38%;
-  transform: translateY(-50%);
+  left: 50%;
+  top: max(38cqh, min(47cqw, 44cqh));
+  translate: -50% -50%;
   border-radius: 50%;
   background: radial-gradient(circle, #8e81c333 33%, #ffcf9155 45%, #efbd6f22 55%, transparent 70%);
-  box-shadow: inset 0 0 0 1px #ffde974d, 0 0 0 1.5rem #d7984e0b;
+  box-shadow: inset 0 0 0 1px #ffde974d, 0 0 0 20px #d7984e0b;
 }
-.as-mind-halo::before {
+.astra-dial::before {
   content: "";
   position: absolute;
   inset: -3%;
   border-radius: 50%;
   border: 1px solid #facc8e77;
 }
-.as-mind-halo .dial {
+.astra-dial svg {
+  position: absolute;
+  inset: -9.5%;
   width: 119%;
   height: 119%;
   opacity: .61;
   mask-image: radial-gradient(circle, transparent 42%, black 54%);
   color: #ffda91;
 }
-.as-mind-field canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  z-index: 1;
-}
-.as-mind-temp {
-  position: absolute;
-  inset: 0 auto 0 -4.3rem;
-  width: 3.5rem;
-  display: flex;
-  flex-direction: column;
-  border-radius: 1.75rem;
-  isolation: isolate;
-  pointer-events: none;
-  color: var(--paper);
-  box-shadow: 0 0 0 .22rem #101120, 0 0 0 .32rem #b99868, 0 .5rem 1.2rem #100920aa;
-  background: linear-gradient(0deg, #4e92c9, #404971 42%, #915066 72%, #eb6447);
-}
-.as-mind-temp b {
-  display: grid;
-  place-items: center;
-  height: min(10%,3.4rem);
-  font-size: 1.5rem;
-  text-shadow: 0 1px 3px #1a1827;
-}
-.as-mind-temp b:first-child { border-bottom: 1px solid #ffe2b894; }
-.as-mind-temp b:last-child { border-top: 1px solid #d4f1ff95; }
-.as-mind-temp > div { position: relative; flex: 1; }
-.as-mind-temp > div::after {
+
+/* ハートの白い芯の寸法と雑念の実体は本編のまま。 */
+.vtc[data-step="dodge"] .dodge-heart { color: #ff517a; filter: none; }
+.vtc[data-step="dodge"] .dodge-heart svg { scale: 1.35; filter: drop-shadow(0 1px 2px #240415); }
+.vtc[data-step="dodge"] .dodge-heart::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, transparent 0 calc(10% - 1px), #16143157 calc(10% - 1px) 10%),
-    linear-gradient(90deg, #160f2845, transparent 10%, #ffffff50 21%, transparent 38%, transparent 78%, #19183850);
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.6px solid #fff4cdab;
 }
-.as-mind-temp span { position: absolute; inset-inline: 0; background: var(--mint); }
-.as-mind-temp span.ideal { border-block: 2px solid #efffff; }
-.as-mind-temp span.near { background: #ffe8a7; }
-.as-mind-temp span.rainbow {
-  background: linear-gradient(90deg, #ec7897, #ffd164, #90ef9d, #57dcf4, #b692ff);
-  box-shadow: 0 0 .8rem #fff6;
-  outline: 1px solid white;
+.vtc[data-step="dodge"]:has(.dodge-precision[aria-pressed="true"]) .dodge-heart::before {
+  outline: 2px solid #89efda;
+  outline-offset: 5px;
 }
-.as-mind-temp span.forecast {
+.vtc[data-step="dodge"] .dodge-heart.shield { color: #f74334; }
+.vtc[data-step="dodge"] .dodge-heart.shield::before { border-color: #ff948a; }
+.vtc[data-step="dodge"] .dodge-core { box-shadow: 0 0 0 1.7px #621731; }
+.vtc[data-step="dodge"] .dodge-object:not(.clock) {
   background: none;
-  inset-inline: -.22rem;
-  border: .2rem dashed white;
-  filter: drop-shadow(0 .1rem .2rem #1c1018);
+  clip-path: none;
+  filter: none;
 }
-.as-mind-temp i {
-  position: absolute;
-  z-index: 1;
-  inset-inline: -.26rem;
-  background: var(--gold);
-  height: .35rem;
-  border-radius: .2rem;
-  box-shadow: 0 0 0 .14rem var(--ink), 0 0 .65rem #ffbd77;
-  transform: translateY(50%);
-}
-.as-mind-temp i::before {
+.vtc[data-step="dodge"] .dodge-object:not(.clock) svg { display: none; }
+.vtc[data-step="dodge"] .dodge-object:not(.clock)::before {
   content: "";
   position: absolute;
-  left: -1.15rem;
+  width: 56px;
+  height: 56px;
+  left: 50%;
   top: 50%;
-  transform: translateY(-50%);
-  border-left: 1.3rem solid var(--gold);
-  border-block: .85rem solid transparent;
-  filter: drop-shadow(0 1px 1px #101020);
+  translate: -50% -50%;
+  background: var(--gem) center/contain no-repeat;
 }
-.as-mind-deck {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
+.vtc[data-step="dodge"] .dodge-object.orb { --gem: var(--astra-orb); }
+.vtc[data-step="dodge"] .dodge-object.spark { --gem: var(--astra-spark); }
+.vtc[data-step="dodge"] .dodge-object.crystal { --gem: var(--astra-crystal); }
+.vtc[data-step="dodge"] .dodge-object.coal { --gem: var(--astra-coal); }
+.vtc[data-step="dodge"] .dodge-object.smoke { --gem: var(--astra-smoke); }
+
+/* 盤を広げた分、ヘルプだけを下へ。説明のスポットライト・操作部品は本編のもの。 */
+.vtc[data-step="dodge"] .vtc-body { pointer-events: none; }
+.vtc[data-step="dodge"] .vtc-telop { position: static; }
+.vtc[data-step="dodge"] .vtc-help {
+  right: calc(1.2 * var(--u));
+  bottom: calc(var(--astra-end) - 4.2 * var(--u));
+  pointer-events: auto;
 }
-.as-mind-deck > strong { font: 700 1.95rem var(--serif); color: var(--gold); }
-.as-mind-deck > span { font-size: 1.38rem; }
-.as-mind-deck:has(.primary) {
-  display: grid;
-  grid-template-rows: 1fr 1fr 5.6rem;
-  gap: .5rem;
-  padding-inline: .8rem;
-  justify-content: stretch;
+.vtc[data-step="dodge"] .dodge-action { pointer-events: auto; }
+
+/* アタック解放時だけ、スティックの中心の高さを保って左の空きに収める。 */
+.vtc[data-step="dodge"] .vtc-dodge-input:has(.dodge-slash[data-locked=false]) .dodge-pad {
+  --pad-original: min(23 * var(--u), var(--cp) - var(--low) - 2 * var(--u));
+  --pad-size: calc(100% - 2 * var(--edge) - 2 * var(--action-size) - 1.6 * var(--u));
+  width: var(--pad-size);
+  bottom: calc(var(--low) + var(--pad-original) / 2);
+  translate: 0 50%;
 }
-.as-mind-deck > strong { align-self: end; }
-.as-mind-deck > strong + span { align-self: start; }
-.as-mind-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .36rem;
-  width: 100%;
-  touch-action: none;
-}
-.as-mind-pad, .as-mind-controls button span {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  aspect-ratio: 1;
-  background: radial-gradient(ellipse at 50% 8%, #57516a, #242038 55%, #15122a);
-  box-shadow: inset 0 0 0 1px #e6c077, inset 0 0 0 .4rem #080612,
-    inset 0 0 0 .47rem #cba87880, 0 .2em .6em #0009;
-}
-.as-mind-pad {
-  width: 11rem;
-  background: repeating-conic-gradient(#ffdca2aa 0deg 3deg, transparent 3deg 45deg),
-    radial-gradient(circle, #15152a 60%, #322b3c);
-  touch-action: none;
-}
-.as-mind-pad i {
-  width: 47%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 43% 25%, #ffeabd, #b2834b 66%, #6f523a);
-  border: 1px solid #ffe3b5;
-  box-shadow: 0 .38em .9em #000, inset 0 0 0 .3em #785931, inset 0 0 0 .4em #ffcb8b;
-}
-.as-mind-controls button {
-  display: grid;
-  justify-items: center;
-  gap: .4rem;
-  width: 7.25rem;
-  padding: 0;
-  color: var(--gold);
-  touch-action: none;
-}
-.as-mind-controls button.as-mind-refresh { width: 8.7rem; color: var(--mint); }
-.as-mind-controls button.as-mind-slash { color: var(--rose); }
-.as-mind-controls button span { width: 6.85rem; }
-.as-mind-controls button[aria-pressed="true"] span { background: #9c6139; }
-.as-mind-controls button svg { width: 55%; }
-.as-mind-controls button b { font-size: 1.2rem; white-space: nowrap; }
-.as-mind-controls button:disabled { opacity: .78; }
-.as-mind-controls button:disabled span { opacity: .48; }
