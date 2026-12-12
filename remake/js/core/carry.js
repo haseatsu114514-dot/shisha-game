@@ -280,7 +280,7 @@ export const FLAG_EXACT_RULES = [
   ["_tonari_floor", "progression"], // tonari フロア営業: 回した回数・最高の評価・店のファンの合計。シフトの記録 _shift_mix_* と同じく周回で持ち越さない
   ["_mukai_floor", "progression"], // mukai フロア営業（第3・5章東京）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
   ["_floor_rep", "progression"], // 縦画面の店番の店の評判（店ごと・#4639）。店の進み具合と同じく周回で持ち越さない
-  ["_dubai_floor", "progression"], // ドバイ中心地のカフェ フロア営業（第4章ドバイ）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
+  ["_dubai_floor", "progression"], // ドバイのカフェ・ランタン フロア営業（第4章ドバイ）: 回した回数・最高の評価・店のファンの合計。周回で持ち越さない
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
   ["_ch3_naru_party_ready", "progression"],
@@ -338,7 +338,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch4_inn_trial", "progression"], // ドバイの宿での試作結果・講評の読了・実施日（ch4-dubai-daily.js）
   ["_visit_chains", "progression"], // 通いの続きの小さな出来事（第3〜5章・段の既読と選んだ答え。chapters/visit-chains.js）。周回では持ち越さない
   ["_ch4_dubai_nights", "progression"], // ドバイの夜がにぎわう店に夜に行った回数（店ごと・ch4-dubai-local.js）。周回では持ち越さない
-  ["_ch4_longlong", "progression"], // 龍龍水煙所のドバイの店の段階の既読・通いの回数（ch4-longlong.js）
+  ["_ch4_longlong", "progression"], // 龍龍水煙館のドバイの店の段階の既読・通いの回数（ch4-longlong.js）
   ["_ch4_desert", "progression"],
   ["_ch4_evening", "progression"],
   ["_ch4_prep", "progression"],
@@ -396,7 +396,7 @@ export const FLAG_EXACT_RULES = [
   ["_city_guest_day", "progression"],
   ["_coal_cube_learned", "unlock"], // キューブ炭の授業（M-W1）
   ["_coal_four_unlocked", "unlock"], // 炭の4点置き（M-W2）
-  ["_coal_mix_unlocked", "unlock"], // フラット炭とキューブ炭の混ぜ置き（M-W2）
+  ["_coal_mix_unlocked", "unlock"], // 旧版の解放記録。現行の炭選びでは参照しない。
   ["_cold_pending", "pending"],
   ["_confession_due", "pending"],
   ["_confession_go", "person"],
@@ -528,7 +528,7 @@ export const FLAG_EXACT_RULES = [
   ["_lime_contact_kumicho", "person"],
   ["_lime_contact_ayatori", "person"],
   ["_lime_contact_mashiro", "person"],
-  ["_lime_contact_master_hookah", "person"], // 王煙楼。龍龍水煙所の段階会話で交換する（第4章ドバイ）
+  ["_lime_contact_master_hookah", "person"], // 王煙楼。龍龍水煙館の段階会話で交換する（第4章ドバイ）
   ["_lime_contact_da_silva", "person"], // 太陽。FESTAの段階会話で交換する（第4章ドバイ）
   ["_lime_contact_minto", "person"],
   ["_lime_contact_naru", "person"],

@@ -4,7 +4,7 @@ import { el } from "../core/util.js";
 export const SLASH_REACH = 80;
 export const SLASH_HALF_ANGLE = Math.PI * 2 / 9;
 export const SLASH_RECHARGE_SECONDS = 1.8;
-// #356: オーナー承認済み案A。被弾までに続けて斬った言葉のコンボを数える。
+// #356: オーナー承認済み案A。被弾までに続けて斬った結晶のコンボを数える。
 export function slashProfile(wordsCut = 0) {
   if (wordsCut >= 6) return { tier: 2, reach: 100, recharge: 1.2, next: null };
   if (wordsCut >= 3) return { tier: 1, reach: 90, recharge: 1.5, next: 6 };
@@ -20,7 +20,7 @@ const SLASH_CURVE = [
 ];
 const SLASH_PATH = SLASH_CURVE.map(([p0, p1, p2, p3], i) => `${i ? "" : `M${p0.join(" ")}`}C${p1.join(" ")} ${p2.join(" ")} ${p3.join(" ")}`).join("");
 
-// 扇形と弾の実寸矩形の交差。長い言葉も、触れた端だけで切れる。
+// 扇形と弾の実寸矩形の交差。端が刃に触れた弾も切れる。
 export function slashTouchesBullet(b, hx, hy, angle, reach = SLASH_REACH, halfAngle = SLASH_HALF_ANGLE) {
   const left = b.x - hx, right = left + b.w, top = b.y - hy, bottom = top + b.h;
   const dx = Math.cos(angle), dy = Math.sin(angle), edge = Math.cos(halfAngle);
@@ -88,7 +88,7 @@ export function buildSlashFx(x, y, angle, reach = SLASH_REACH, hit = false, tier
     </svg>` });
 }
 
-/** 刃の近い位置の接線で文字を二分する。文字自体の回転はローカル座標へ戻す。 */
+/** 刃の近い位置の接線で結晶を二分する。結晶自体の回転はローカル座標へ戻す。 */
 export function wordCutGeometry(b, hx, hy, angle, reach = SLASH_REACH, rotation = 0) {
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const c = Math.cos(angle), s = Math.sin(angle);
@@ -122,16 +122,16 @@ export function wordCutGeometry(b, hx, hy, angle, reach = SLASH_REACH, rotation 
   return { normal, halves };
 }
 
-// 元の文字列と回転を保ち、切断面に垂直な方向へ判定のない破片を離す。
-export function buildWordCutFx(b, hx, hy, angle, reach = SLASH_REACH, reusable = null) {
-  const node = reusable || el("div.dodge-word-cut", { "aria-hidden": "true" }, [
-    el("span.dodge-cut-half.upper"), el("span.dodge-cut-half.lower"),
+// 結晶の形と回転を保ち、切断面に垂直な方向へ判定のない破片を離す。
+export function buildCrystalCutFx(b, hx, hy, angle, reach = SLASH_REACH, reusable = null) {
+  const node = reusable || el("div.dodge-crystal-cut", { "aria-hidden": "true" }, [
+    el("span.dodge-cut-half.upper", { html: b.node.innerHTML }), el("span.dodge-cut-half.lower", { html: b.node.innerHTML }),
   ]);
-  return updateWordCutFx(node, b, hx, hy, angle, reach);
+  return updateCrystalCutFx(node, b, hx, hy, angle, reach);
 }
 
-// 切断する言葉ごとに形だけ書き換え、二つの破片は使い回す。
-function updateWordCutFx(node, b, hx, hy, angle, reach = SLASH_REACH) {
+// 切断する結晶ごとに形だけ書き換え、二つの破片は使い回す。
+function updateCrystalCutFx(node, b, hx, hy, angle, reach = SLASH_REACH) {
   const matrix = new DOMMatrix(b.node.style.transform || "none");
   const cut = wordCutGeometry(b, hx, hy, angle, reach, Math.atan2(matrix.b, matrix.a));
   const polygon = points => `polygon(${points.map(([x, y]) => `${(x * 100 / b.w).toFixed(3)}% ${(y * 100 / b.h).toFixed(3)}%`).join(",")})`;
@@ -143,7 +143,6 @@ function updateWordCutFx(node, b, hx, hy, angle, reach = SLASH_REACH) {
   cut.halves.forEach((points, i) => {
     const sign = i ? -1 : 1;
     const half = node.children[i];
-    half.textContent = b.node.textContent;
     half.style.clipPath = polygon(points);
     half.style.setProperty("--cut-x", `${cut.normal.x * sign * 20}px`);
     half.style.setProperty("--cut-y", `${cut.normal.y * sign * 20}px`);

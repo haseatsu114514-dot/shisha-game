@@ -510,12 +510,11 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
     gauge.updateBands();
     b.panel.before(gauge.root);
   } else b.preheat?.root.remove();
-  if (["setup", "water", "mix", "pack", "holes"].includes(presentationStep)) {
+  if (["pack", "holes"].includes(presentationStep)) {
     b.drawGauge ??= createDrawGauge();
     b.panel.before(b.drawGauge);
     b.drawGauge.hidden = false;
-    const waitingForWater = id === "setup" && !Number.isFinite(b.cs.water);
-    updateDrawGauge(b.drawGauge, waitingForWater ? null : drawResistance(b.cs));
+    updateDrawGauge(b.drawGauge, drawResistance(b.cs));
   } else if (b.drawGauge) b.drawGauge.hidden = true;
   b.worker.setStep(presentationStep);
   renderFatigue();

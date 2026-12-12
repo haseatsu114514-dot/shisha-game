@@ -35,7 +35,7 @@ await suite("craft-progress", async check => {
       const model = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");
       const session = await import("./js/craft/session.js");
-      const { stepSetup } = await import("./js/craft/steps.js");
+      const { pickEquipment } = await import("./js/craft/steps.js");
       model.newGame(); model.state.chapter = 1; model.state.day = 14;
       const bowls = Object.values(DB.equipById).filter(item => item.type === "bowl").map(item => item.id);
       model.state.owned = [...new Set([...model.state.owned, ...bowls, "tanukish_lid"])];
@@ -43,7 +43,8 @@ await suite("craft-progress", async check => {
       gearCS.craftVersion = "sakurai";
       const { CRAFT_STEPS } = await import("./js/craft/practice.js");
       await session.openBench(gearCS, { steps: CRAFT_STEPS }).ready;
-      window.gearRun = stepSetup(gearCS);
+      const panel = session.stepPanel("setup", "機材 ハガル");
+      window.gearRun = pickEquipment(panel, gearCS, "bowl").then(id => { gearCS.equip.bowl = id; });
     });
     const panel = page.locator(".bench[data-step='setup'] .bench-panel");
     const compare = page.locator('[data-test="setup-compare"]');
@@ -233,13 +234,15 @@ await suite("craft-progress", async check => {
         assert(!/回目/.test(await page.locator('.bench-progress').getAttribute("aria-label")));
         const lead = await page.locator('.care-coals-lead').textContent();
         // 大会は審査員の声かけから炭を見に行く（#4884）。
-        assert.match(lead, round === 1 ? /^審査員「少し煙が軽くなってきました」はじめ「炭を見ます/ : /^審査員「また煙が軽くなってきました」/);
+        assert.equal(await page.locator(".care-coals-lead").getAttribute("data-speaker"), "審査員");
+        assert.equal(lead, round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。");
         await fits(page);
         await assertFits(page, '.care-coals-lead, .care-coals-ask, .care-coal');
         await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-care${round}.png` });
         // 既存の炭の交換・吸引を自動操作して結果を取得。実時間20分の待ちはない。
         await page.evaluate(() => { T.session.craftTest.auto = "good"; });
         await page.locator('[data-test="care-coal-1"]').click();
+        await page.locator('[data-test="care-confirm"]').click();
         await page.evaluate(() => window.run);
         assert.equal(await active(page), "care");
         assert.deepEqual(await headerLabels(page), labels);
@@ -285,7 +288,7 @@ await suite("craft-progress", async check => {
     ]) {
       await page.evaluate(([id,title,lessonStep]) => T.session.stepPanel(id,title,"作業の説明", {lessonStep}), [id,title,lessonStep]);
       await assertCraftProgress(page);
-      if (lessonStep === "timer" || id === "place") assert.equal(await page.locator(".craft-route-stop.now .bench-phase-step").innerText(), lessonStep === "timer" ? "蒸らし時間" : "炭の配置");
+      if (lessonStep === "timer" || id === "place") assert.equal(await page.locator(".craft-route-stop.now .bench-phase-step").innerText(), lessonStep === "timer" ? "蒸らし時間" : "焼く炭の数");
     }
     const guide = page.locator(".bench-guide"), ledger = guide.locator(".rig-record");
     assert(!await ledger.isVisible());

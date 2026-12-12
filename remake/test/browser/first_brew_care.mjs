@@ -39,7 +39,20 @@ async function closeLesson(page) {
   return said.join("\n");
 }
 async function exchange(page, count) {
+  const gauge = page.locator(t("pull-temperature"));
+  const current = await gauge.getAttribute("aria-valuenow");
+  const choices = page.locator(".vtc-care-rail button");
+  assert.equal(await choices.count(), 5);
+  await choices.nth(4).tap();
   await page.locator(t(`vt-care-coal-${count}`)).tap();
+  await page.locator(`${t(`vt-care-coal-${count}`)}[aria-pressed="true"]`).waitFor();
+  assert.equal(await choices.nth(4).getAttribute("aria-pressed"), "false");
+  assert.equal(await gauge.getAttribute("aria-valuenow"), current);
+  // 行き先（金の針・矢印・「替えたらここ」・VCA11）は替える時だけ。0個（今のまま）は出さず、温度は今のまま
+  const projected = count ? await page.locator(".vtc-th-projected:visible").evaluate(n => parseFloat(n.style.bottom) / 100) : Number(current);
+  if (count) assert.match(await page.locator(".vtc-th-projected:visible").innerText(), /替えたらここ\s*\S+/);
+  else assert.equal(await page.locator(".vtc-th-projected:visible, .vtc-th-ghost:visible").count(), 0, "0個では行き先を出さない");
+  await page.locator(t("vt-care-confirm")).tap();
   await page.locator(t("vt-care-return")).waitFor();
   // 縦の外枠は本編の #stage の外にある。実際の画面内で文字・ボタンの収まりと到達性を測る。
   const boxes = await page.locator(`${t("vt-care-return")}, ${t("vt-care-pull")}, .vtc-care-pic p`).evaluateAll(nodes => nodes.map(node => {
@@ -51,6 +64,7 @@ async function exchange(page, count) {
   assert.equal(boxes.length, 4);
   assert(boxes.every(box => box.fits && box.reachable), JSON.stringify(boxes));
   const temp = await page.locator(t("pull-temperature")).getAttribute("aria-valuenow");
+  assert(Math.abs(Number(temp) - projected) <= .0026, "交換後の温度は温度計の予想線（0.5%刻み）に一致する");
   await page.waitForTimeout(800);
   assert.equal(await page.locator(t("pull-temperature")).getAttribute("aria-valuenow"), temp);
 }
@@ -71,8 +85,9 @@ await suite("first-brew-care", async check => {
     assert.match(lesson, /替えたら戻していい/); assert.doesNotMatch(lesson, /最低1回/);
     // 問いは1回だけ。上の一言はスミさんの指南にする（#4884）。
     const [say, ask] = await page.locator(".vtc-care-pic p").allInnerTexts();
-    assert.match(say, /^スミ「/); assert.doesNotMatch(say, /炭を何個変える/);
-    assert.equal(ask, "炭を何個変える？");
+    assert.equal(await page.locator(".vtc-care-dialogue .care-speaker-icon").getAttribute("alt"), "スミさん");
+    assert.equal(say, "温度を見て、炭を足せ。"); assert.doesNotMatch(say, /炭を何個替える/);
+    assert.equal(ask, "炭を何個替える？");
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
     await exchange(page, 1);
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-choice-${draw}.png` });
@@ -113,7 +128,9 @@ await suite("first-brew-care", async check => {
       // 交換の前に、審査員（第5章はお客さん）から声がかかる。
       await page.locator(t(`vt-care-coal-${count}`)).waitFor();
       const say = (await page.locator(".vtc-care-pic p").allInnerTexts())[0];
-      assert.match(say, new RegExp(`^${chapter === 5 ? "お客さん" : "審査員"}「${round === 1 ? "少し" : "また"}煙が軽くなってきました」はじめ「`));
+      const speaker = page.locator(".vtc-care-dialogue .care-speaker-icon");
+      assert.equal(await speaker.getAttribute(chapter === 5 ? "aria-label" : "alt"), chapter === 5 ? "お客さん" : "審査員");
+      assert.equal(say, round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。");
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
       await exchange(page, count);
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });

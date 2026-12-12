@@ -499,8 +499,9 @@ export function isClosedBase(spot) {
  * 定休日（day % 7 が closedOn の日）か。closedFrom（保存を受け取る関数）がある店は、それが true になってから定休日を取る
  * （ドバイの FESTA は初めて太陽に会う場面の後から。期限の夜の場面と重ねない）。
  */
-export const isClosedDay = (spot, save = state) => spot?.closedOn !== undefined && (save?.day ?? 0) % 7 === spot.closedOn
-  && (typeof spot.closedFrom !== "function" || !!spot.closedFrom(save));
+export const isClosedDay = (spot, save = state) => !!spot?.extraClosedDay?.(save)
+  || (spot?.closedOn !== undefined && (save?.day ?? 0) % 7 === spot.closedOn
+    && (typeof spot.closedFrom !== "function" || !!spot.closedFrom(save)));
 // 早じまい（2026-11-28 オーナー「ライバルは定休日とか早じまいした日に、よその店で居合わせる」）。
 // 店主がよその店へ居合わせに出た夜だけ閉める。判定は daily/roamers.js が登録する（循環importを避ける）。
 let earlyClosure = () => false;
@@ -556,6 +557,7 @@ export function spotDetailLabel(spot) {
 }
 
 export function hasContact(id) {
+  if (id === "uezono" || id === "sensu") return false; // 上園・千須会長とは大会などで会い、LIME は交換しない。
   if (state.contacts.includes(id)) return true;
   if (state.flags[`_lime_contact_${id}`] || storyCount(id) >= (LIME_EXCHANGE[id] || 99)) {
     state.contacts.push(id);

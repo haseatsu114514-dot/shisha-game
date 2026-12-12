@@ -11,6 +11,7 @@
 //   どの工程にも共通の、始まりの 3・2・1・GO!（core/ui.js の countdown）と工程の結果の札（craft/common.js の resultCard）もここで写す。
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
 //   live-stage.js が本編の要素を縦に配置する。
+import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
@@ -28,6 +29,7 @@ import { mixView } from "./craft/mix.js";
 import { pullView } from "./craft/pull.js";
 import { packView } from "./craft/pack.js";
 import { holesView } from "./craft/holes.js";
+import { coalCountView } from "./craft/coal-plan.js";
 import { heatView } from "./craft/heat.js";
 import { careView } from "./craft/care.js";
 import { timerView } from "./craft/timer.js";
@@ -51,7 +53,7 @@ import { timerView } from "./craft/timer.js";
  *   tutorial     … 説明のスポットライトの段（無くてよい。書き方は craft/tutorial.js の冒頭）。
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
-const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
+const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -60,8 +62,8 @@ const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"]; // 本編の制作ラン�
 // 工程の結果の札（common.js の resultCard。パネルの中の .result-card）は作る場面の上に写す
 const FX_BLOCKERS = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
-// 導入「SHISHA MAKE START」を見せ終えた作業台（一台につき一度。小窓などで作る場面を離れて戻っても繰り返さない・#4841）
-const introducedBenches = new WeakSet();
+// 導入「SHISHA MAKE START」は制作の一台につき一度（#4841）。作業台を描き直しても繰り返さない。
+const introducedSessions = new WeakSet();
 // css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
 const INTRO_MS = 1400;
 // 導入の火の粉（上の金の線から上がる小さな光・#4914）。線の上の位置（%）・大きさ・遅れ（秒）・横の流れ（u）は毎回同じ
@@ -78,6 +80,8 @@ const STEP_ICONS = {
   serve: '<circle cx="12" cy="6.6" r="1.4" class="f"/><path d="M4.2 17.3a7.8 7.8 0 0 1 15.6 0z"/><path d="M2.6 20.2h18.8"/>',
   care: '<path d="M3.5 18h17M5.5 18a6.5 6.5 0 0 1 13 0M12 9v2.5"/><circle cx="12" cy="7.6" r="1.3"/>',
 };
+// 雨の日の札の傘（24×24 の線画）
+const RAIN_ICON = '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>';
 export const craftIcon = (paths, viewBox = "0 0 24 24") => `<svg class="vtc-ic" viewBox="${viewBox}" aria-hidden="true">${paths}</svg>`;
 
 /** 写してよい作業台（表示中で、上に小窓・読み込み・操作する覆いが無い）。無ければ null。 */
@@ -169,6 +173,11 @@ export function createCraftScene(frame) {
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
     rankBox, rankMeter,
   ]);
+  // 雨の日の札（2026-12-11 オーナー・RNY02）: 雨の日の一台は、湿気で熱が入りにくい（蒸らしと吸い出しの温度の上がり方が遅い。
+  // craft/steam-climate.js・conditions.js）。本編の作業台の数値はそのままで、縦の画面ではこの札で知らせる。雨でない日は出さない
+  const weather = el("span.vtc-weather", { hidden: true, role: "img", "aria-label": "雨の日。湿気で熱が入りにくい", dataset: { test: "vt-craft-weather" } }, [
+    el("span", { html: craftIcon(RAIN_ICON) }), el("b", { text: "雨" }), el("small", { text: "湿気で熱が入りにくい" }),
+  ]);
   const thermo = createThermo(craftIcon);
   const drawGauge = createDrawGauge();
   const sayText = el("span.vtc-say-text");
@@ -222,7 +231,7 @@ export function createCraftScene(frame) {
     ]),
   ]);
   let introTimer = 0;
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", rankMotion, countMotion;
@@ -233,6 +242,11 @@ export function createCraftScene(frame) {
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
   const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  intro.addEventListener("animationstart", event => {
+    if (intro.hidden) return;
+    const firstLetter = event.animationName === "vtc-intro-letter" && event.target.matches(".vtc-intro-word > :first-child");
+    if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact({ brief: true });
+  });
   intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
     const summary = liveGuide()?.querySelector(":scope > summary");
@@ -379,6 +393,7 @@ export function createCraftScene(frame) {
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     shownResult = { card, title, evaluation, next, disabled, lines };
+    setData(result, "step", panel.dataset.step || "");
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;
@@ -440,8 +455,10 @@ export function createCraftScene(frame) {
 
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
-    if (!bench || panel?.dataset.lightBriefing === "true" || introducedBenches.has(bench)) return;
-    introducedBenches.add(bench);
+    if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
+    const cs = bench && sessionAtBench(bench);
+    if (!cs || panel?.dataset.lightBriefing === "true" || introducedSessions.has(cs)) return;
+    introducedSessions.add(cs);
     clearTimeout(introTimer);
     intro.hidden = true;
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
@@ -481,6 +498,8 @@ export function createCraftScene(frame) {
     syncIntro();
     syncSteps();
     syncRank();
+    const rainy = !!sessionAtBench(bench)?.environment?.rainy;
+    if (weather.hidden === rainy) weather.hidden = !rainy;
     view.sync(panel, bench);
     const say = view.coach(bench);
     if (say !== coachText) {

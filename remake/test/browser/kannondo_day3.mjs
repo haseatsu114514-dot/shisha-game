@@ -105,11 +105,12 @@ async function useTutorial(page, press, label) {
   await assertFits(page, ".gb-tutorial-bubble, .gb-light");
   await screenshot(page, `day3-${label}-light.png`);
   await press(t("board-light"));
-  await page.locator(`${t(eligible)}[data-status="pending"]`).waitFor();
-  for (let i = 0; i < 3; i++) await press(t("board-tutorial-next"));
+  // 灯すとその場で確定して保存する（SBD168）。案内は 続けて灯す・右のパネル・絵つきの見方
+  await page.locator(`${t(eligible)}[data-status="unlocked"]`).waitFor();
+  for (let i = 0; i < 2; i++) await press(t("board-tutorial-next"));
   await press(t("board-tutorial-done"));
   await press(t("board-decide"));
-  // The actual close boundary saves both the node and the visit.
+  // Lighting saved the node; the close boundary saves the visit.
   await page.locator(map).waitFor();
   return eligible.replace(/^board-node-/, "");
 }

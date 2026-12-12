@@ -81,7 +81,7 @@ await suite('craft-phone-layout', async check => {
     assert.equal(await page.evaluate(() => document.documentElement.dataset.density), 'phone');
 
     // 機材（器 → HMD → 炭）: 絵つきの札。上に一式の名前と「性能を見比べる」
-    await start('() => QA.steps.stepSetup(QA.cs)');
+    await start('async () => { for (const slot of ["bowl", "hms", "charcoal"]) QA.cs.equip[slot] = await QA.steps.pickEquipment(QA.S.stepPanel("setup", "機材"), QA.cs, slot); }');
     await page.locator(t('setup-compare')).waitFor();
     assert(await page.locator('.opt-grid .opt .opt-art').first().isVisible(), '機材の札に商品の絵が出る');
     await clean('機材: 器');
@@ -107,10 +107,8 @@ await suite('craft-phone-layout', async check => {
     await start('() => QA.steps.stepMix(QA.cs)');
     await page.locator(t('mix-ok')).waitFor();
     const drawGauge = page.locator('.bench-right > .draw-feel-gauge');
-    assert(await drawGauge.isVisible(), '水で決めた吸い感を配合の中で読める');
+    assert(await drawGauge.isHidden(), '配合では吸い感を表示しない');
     const waterDraw = await page.evaluate(() => QA.cs.waterResult.drawFeel);
-    assert.equal(await drawGauge.locator('.draw-gauge-value').textContent(), waterDraw, '吸い感の表示が確定した水入れの結果と一致する');
-    assert.equal(await drawGauge.getAttribute('aria-label'), `現在の吸い感　${waterDraw}`, '読み上げでも確定した吸い感を確認できる');
     assert.equal(await page.locator('#toasts .water-level').isVisible(), false, '水位の知らせが工程レールを覆わない');
     await clean('配合: 空');
     if (grown) { // 一覧の頭は1行。記憶を開いても葉の行を押し下げない
@@ -149,6 +147,9 @@ await suite('craft-phone-layout', async check => {
     // 詰め方
     await start('() => QA.steps.stepPack(QA.cs)');
     await page.locator(t('pack-confirm')).waitFor();
+    assert(await drawGauge.isVisible(), '詰め方から吸い感を表示する');
+    assert.equal(await drawGauge.getAttribute('data-feel'), waterDraw, '現在の吸い感が確定した水入れの結果と一致する');
+    assert.match(await drawGauge.getAttribute('aria-label'), new RegExp(`^現在の吸い感　${waterDraw}。完成予想　`), '読み上げで現在の吸い感と完成予想を確認できる');
     await clean('詰め方'); await page.locator(t('pack-confirm')).tap();
 
     // 穴あけ: 配置選び → 刺している間（押せる方のボタンだけが出る）
@@ -175,8 +176,7 @@ await suite('craft-phone-layout', async check => {
     await page.locator(t('opt-triangle')).waitFor();
     await clean('炭の配置'); await page.locator(t('opt-triangle')).tap();
     await settle(300);
-    const combo = page.locator(t('opt-same'));
-    if (await combo.count()) { await clean('炭の組み合わせ'); await combo.tap(); }
+    assert.equal(await page.locator('[data-test="opt-same"], [data-test="opt-mixed"]').count(), 0);
     await start('() => QA.heat.runHeat(QA.cs)');
     await page.locator(t('coal-0')).waitFor();
     assert(await page.locator('.heat-collected-label').isVisible(), '炭壺の数字に何を数えるかが付いている');

@@ -21,6 +21,7 @@ import { temperatureBands, makerMixProfile, equipSpecOf } from "./temperature-mo
 import { bowlAromaBonus } from "./temperature-records.js";
 import { coalWarmth } from "./coals.js";
 import { waterComfort } from "./water.js";
+import { leafKeepBonus } from "./flavor-life.js";
 
 const WATER_TASTE_FACTOR = .5;
 
@@ -97,7 +98,7 @@ export function computeShisha(cs) {
   const drawW = cs.waterResult?.drawFeel ? 0 : waterComfort(cs.water).drawW;
   const draw = clamp(baseDraw + maker.bonuses.draw + drawW, 0, 100);
   const smoke = clamp(baseDraw * 0.45 + c.heatPower * 0.35 + (fourFx.smoke || 0) + opening * 6 + coal.smokeBonus + maker.bonuses.smoke, 0, 100);
-  const baseHeatStability = h.outerEven * 45 + c.heatStability * 0.38 + care.score * 0.12 + hms + foilHeatProfile(h, equipSpecOf(cs.equip?.bowl)?.bowlType).stability;
+  const baseHeatStability = h.outerEven * 45 + c.heatStability * 0.38 + care.score * 0.12 + hms + foilHeatProfile(h).stability;
   const heatStability = clamp(baseHeatStability + maker.bonuses.heatStability, 0, 100);
   const safePulls = 3 + (maker.safePullsBonus || 0);
   const extraPulls = Math.max(0, (p.pulls || 3) - safePulls);
@@ -132,6 +133,9 @@ export function bonusOf(cs = null) {
   if (grape) { b += grape; notes.push(`グレープの王道・受け止め +${grape.toFixed(1)}`); }
   if (cs?.mode === "tournament" && !cs.failed && cs.pullDone && cs.pull?.smokeRings > 0 && growthSkill(state,"K21")) { b += SKILL_TUNING.smokeRing; notes.push("スモークリングの余韻"); }
   if(cs&&cs.mode!=="tutorial"&&!cs.failed){
+    // 葉を守った: 吸い出し・調整で葉を傷めすぎず、赤い葉が残っているほど総合に足す（2026-12-11 オーナー）
+    const kept = leafKeepBonus(cs);
+    if (kept.bonus > 0) { b += kept.bonus; notes.push(`葉を守った（赤い葉${kept.red}枚） +${kept.bonus.toFixed(1)}`); }
     if(floralLayers(state,cs,DB.flavorById).length){
       const layers=(cs.careHistory||[]).slice(0,2).filter(c=>!c.failed&&Number.isFinite(c.score)).length;
       if(layers){b+=layers*LESSON_TUNING.flowerLayer;notes.push(`花を重ねる・調整で${layers}層の香りが立った`);}

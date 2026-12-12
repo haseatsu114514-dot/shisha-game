@@ -285,9 +285,10 @@ await suite("ch5-full-flow", async check => {
       // 自動操作が次の工程へ進む前に、提供カードと二度の調整案内を拾う。
       const observer = new MutationObserver(() => {
         const summary = document.querySelector('.bench:not(.done)[data-step="serve"] .rc-summary > p');
-        const lead = document.querySelector('.bench:not(.done) .care-coals-lead')?.firstChild?.textContent;
+        const voice = document.querySelector('.bench:not(.done) .care-coals-lead[data-speaker="お客さん"]');
+        const lead = voice?.textContent;
         if (summary) served.add(summary.textContent);
-        if (lead?.includes("煙が軽くなってきました")) care.add(lead);
+        if (lead?.includes("煙が軽くなりました")) care.add(lead);
       });
       observer.observe(document.body, { childList: true, subtree: true });
       return () => { observer.disconnect(); return { served: [...served], care: [...care] }; };
@@ -298,8 +299,8 @@ await suite("ch5-full-flow", async check => {
     await copy.dispose();
     assert.deepEqual(labels.served, ["お客さんへシーシャを提供した。しばらく吸ってもらおう"]);
     assert.equal(labels.care.length, 2, "Both post-service care rounds show the recipient");
-    assert.match(labels.care[0], /^お客さん「少し煙が軽くなってきました」/);
-    assert.match(labels.care[1], /^お客さん「また煙が軽くなってきました」/);
+    assert.match(labels.care[0], /^少し煙が軽くなりました。$/);
+    assert.match(labels.care[1], /^また煙が軽くなりました。$/);
     state = await get(page);
     const cup = state.flags._ch5.secondCup;
     assert(cup && cup.total > 0, "The made cup is recorded");

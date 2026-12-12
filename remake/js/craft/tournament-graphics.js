@@ -34,6 +34,45 @@ export function voteStack(table, contestant, cls, judges, upto = judges.length) 
   })));
 }
 
+/** 基礎票のゲージの色（審査員の色と重ならない薄い藤色）。 */
+export const BALLOT_BASE_COLOR = "#cfc4e6";
+
+/**
+ * 得点のゲージの長さの基準（満点で端に届く点数）。序盤は短く、出そろうほど伸び、首位が最後に端まで届く。
+ * 縦画面の投票の中継と、その後の集計の板・順位表で同じ値を使う（CSS の --scale）。
+ */
+export const gaugeScale = (totals, judgeCount, budget = JUDGE_BUDGET) =>
+  Math.max(Math.ceil((judgeCount * budget) / 2), ...totals, 1);
+
+/** ゲージの一区切り（n 点ぶん、color の色）。幅は CSS が --n / --scale で決める。 */
+export const gaugeSegment = (color, n = 0) => el("i.ballot-seg", { style: { "--c": color, "--n": String(n) } });
+
+/**
+ * 縦画面の得点のゲージ。基礎票と審査員ごとの点を、投票の中継と同じ順・同じ色の区切りで並べる。
+ * 集計の板・順位表では票の帯（.vote-stack）の中に置き、縦画面の CSS だけが帯の代わりに見せる。
+ */
+export function gaugeOf(table, contestant, judges, base = {}, colorOf = judge => look(judge).color) {
+  const gauge = el("span.ballot-gauge", { "aria-hidden": "true" });
+  if (base[contestant]) gauge.append(gaugeSegment(BALLOT_BASE_COLOR, base[contestant]));
+  for (const judge of judges) {
+    const n = table[judge]?.[contestant] || 0;
+    if (n) gauge.append(gaugeSegment(colorOf(judge), n));
+  }
+  return gauge;
+}
+
+/**
+ * 第2〜4章の持ち点の板の票の帯。中にゲージ（基礎票込み）を持ち、縦画面だけがゲージで見せる。
+ * 長さの基準は板（.ch2-contest-board）の --scale（contestScale）。
+ */
+export function contestStack(table, contestant, judges, base = {}) {
+  const stack = voteStack(table, contestant, "ch2-contest-stack", judges);
+  stack.append(gaugeOf(table, contestant, judges, base));
+  return stack;
+}
+/** 持ち点の板のゲージの長さの基準（rows＝並びの { points }）。投票の中継と同じ値。 */
+export const contestScale = (rows, judges) => ({ "--scale": String(gaugeScale(rows.map(row => row.points), judges.length)) });
+
 /** 審査員の札の「投入 N ／ 残り M」。票が入る演出（tournament-show.js）でも同じ文を使う。 */
 export const judgeLeftText = (used, waiting = false) =>
   waiting ? `${JUDGE_BUDGET}点を保留中` : used >= JUDGE_BUDGET ? `全${JUDGE_BUDGET}点 投入済み` : `投入 ${used} ／ 残り ${JUDGE_BUDGET - used}`;

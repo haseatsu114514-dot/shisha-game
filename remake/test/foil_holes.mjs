@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
+import { artHeight } from "../js/craft/art.js";
 const craftRoot = new URL("../js/craft/", import.meta.url);
 let now = 1000, nextFrame = 1, frames = new Map(), keymap = null, panel = null, automated = null;
 const stamps = [], delayed = [], results = [], visualHoles = [];
@@ -35,12 +36,13 @@ const values = {
   "data.js": { DB: { flavorById: {} } },
   "state.js": { state: null },
   "effect-visual.js": { effectBadge: () => null, effectLine: () => null, effectVisible: () => false, senseBand: () => null, effectTier: () => 0 },
-  "art.js": { artImg: () => el("div.art") },
+  "art.js": { artImg: () => el("div.art"), artHeight },
   "steps.js": { stepVent: async () => { throw new Error("Foil drill must not enter the vent step"); } },
   "audio.js": { SE: Object.fromEntries(["foilPunch", "perfect", "good", "miss", "just", "whoosh"].map((name) => [name, (...args) => { seCalls.push(name); seArgs.push([name, ...args]); }])) },
   "session.js": { benchRoot: () => null, waitBenchReady: async () => {}, explainTutorialStep: async () => true, stepPanel: () => { panel ||= new Element("div.panel"); panel.replaceChildren(); return panel; }, refreshBench: () => {}, tickerSay: () => {}, reactAudience: () => {}, scoreStep: () => {},
     setBenchRankProgress: () => {}, setBenchHoleAction: (cs, event) => visualHoles.push({ cs, ...event }) },
-  "common.js": { gradeOf: (score) => score >= 90 ? "S" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : "D", autoSkill: () => automated,
+  "common.js": { timingLabel: () => { throw new Error("Foil drill must not score charcoal"); },
+    gradeOf: (score) => score >= 90 ? "S" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : "D", autoSkill: () => automated,
     skill: { slow: () => 1, window: () => 1 }, resultCard: async (_, data) => results.push(data), keys: (map) => { keymap = map; return () => { keymap = null; }; }, popStamp: (_, text, kind) => stamps.push({ text, kind }) },
 };
 const context = vm.createContext({ Math, Promise, console, window: fakeWindow, performance: { now: () => now },
@@ -130,15 +132,12 @@ const bigger = { ...few, holes: { ...few.holes, holeSizes: { large: 12 } } };
 assert(conditions.temperatureAfterSteam(bigger) < conditions.temperatureAfterSteam(few));
 assert.equal(logic.foilHeatProfile({ skipped: true, total: 0 }).retention, 1);
 assert.equal(logic.foilHeatProfile(undefined).retention, 1);
-const foilFit = (layout, bowl) => logic.foilHeatProfile(layout.holes, bowl).stability;
-assert.equal(foilFit(outerOnly, "phunnel") - foilFit(outerOnly), 8);
-assert.equal(foilFit(outerOnly, "straight") - foilFit(outerOnly), -8);
-assert.equal(foilFit(airy, "straight"), foilFit(airy, "phunnel"));
-assert.equal(logic.bowlFoilFit({ ...few.holes, skipped: true }, "phunnel"), 0);
+assert.equal(logic.foilHeatProfile(outerOnly.holes).stability, 4);
+assert.equal(logic.foilHeatProfile(mixed.holes).stability, 0);
+assert.equal(logic.foilHeatProfile({ ...few.holes, skipped: true }).stability, 0);
 const model = (await load("temperature-model.js")).namespace;
 assert.equal(model.equipSpecOf("hagal_80beat").bowlType, "phunnel");
 assert.equal(model.equipSpecOf("silicone_bowl").bowlType, "phunnel");
-assert.equal(foilFit(outerOnly, model.equipSpecOf("silicone_bowl").bowlType) - foilFit(outerOnly), 8);
 assert.equal(model.equipSpecOf("suyaki_samechan").bowlType, "straight");
 assert.equal(model.equipSpecOf("rokuro_hira").bowlType, "straight");
 assert(conditions.heatDelta({ ...outerOnly, environment: { rainy: true } }, .1) < conditions.heatDelta(outerOnly, .1));
@@ -171,7 +170,7 @@ let probe = await start(); jab(); jab();
 assert.equal(visualHoles.length, 2); assert.equal(visualHoles.at(-1).dots.length, 2);
 assert.deepEqual(visualHoles.at(-1).target, visualHoles.at(-1).dots.at(-1));
 assert.equal(visualHoles.at(-1).cs, probe.cs); assert.equal(probe.cs.holes, null);
-// 初回の軽めの注文では、比較はできるが中心入り36穴でだけ開始する。
+// 初回の軽めの注文で現状が「普通」なら、中心入り36穴へ案内する。
 const firstOrder = await start(null, "outer12", "tutorial", undefined, false, { onboarding: true, orderDraw: "軽い" });
 assert(find("hole-start").disabled);
 fire("hole-template-outer12-middle16-inner8");
@@ -183,6 +182,20 @@ for (const ring of templates.ringsForTemplate(templates.HOLE_TEMPLATES.find(temp
 }
 await firstOrder.running;
 assert.equal(firstOrder.cs.holes.total, 36);
+
+// 水と詰め方ですでに軽いときは、普通の穴配置で進める。
+const lightOrder = await start(null, "outer12-middle12", "tutorial", undefined, false, {
+  onboarding: true, orderDraw: "軽い", water: .46,
+});
+assert.equal(find("hole-start").disabled, false);
+assert.equal(find(`hole-template-${templates.LIGHT_HOLE_TEMPLATE}`).dataset.recommended, "false");
+fire("hole-start"); await settle();
+for (const count of [12, 12]) {
+  await punchCircle(count);
+  await advance();
+}
+await lightOrder.running;
+assert.equal(lightOrder.cs.holes.total, 24);
 
 // 外周24穴: 選択前は時計が動かず、未完成ではクリック・Enterの全経路を拒否。
 let active = await start(); assert.match(find("hole-depth-hint").text, /最初の穴と同じ押し加減/);

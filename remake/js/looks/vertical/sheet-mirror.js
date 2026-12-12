@@ -69,7 +69,7 @@ function describe(src) {
     // 飾りは写さない。ただしゲージ（幅で量を見せる帯）は写す
     return src.querySelector("[style*='width']") ? { kind: "gauge" } : null;
   }
-  if (tag === "br") return { kind: "br" };
+  if (tag === "br" || tag === "wbr") return { kind: tag };
   if (src.style.getPropertyValue("--v")) return { kind: "gauge" };
   if (tag === "img") return { kind: "img" };
   if (tag === "textarea") return { kind: "area" };
@@ -153,7 +153,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
       case "area": return el("textarea", { oninput: (event) => relayText(src, event.target.value) });
       case "crop": return el("span", {}, [el("img", { alt: "", draggable: "false", decoding: "async" })]);
       case "img": return el("img", { alt: "", draggable: "false", decoding: "async" });
-      case "br": return document.createElement("br");
+      case "br": case "wbr": return document.createElement(spec.kind);
       case "gauge": case "pips": case "inl": return document.createElement("span");
       case "meter": return el("span", {}, [el("i.rs-fill")]);
       case "svg": return document.createElement("span");
@@ -504,9 +504,13 @@ export function createSheetMirror(shell) {
       return {
         tall: false,
         status: [[text(node(".dm-title > span")) || "MENU", text(node(".dm-cycle"))].filter(Boolean).join(" ・ "), text(active?.querySelector(".dm-label"))],
+        // タイトルへ戻る（.dm-leave・#4871）はタブから離して、本文の末尾に置く
         head: [], foot: [],
         // チェキの拡大中は、その絵（タップで閉じる）だけ
-        body: sheet.viewer ? src(sheet.viewer, true) : [...src(node(".dm-summary"), true), ...src(panel)],
+        body: sheet.viewer ? src(sheet.viewer, true) : [
+          ...(root.dataset.tab === "agenda" ? src(node(".dm-summary"), true) : []),
+          ...src(panel), ...(panel?.querySelector(".dm-recipe") ? [] : src(node(".dm-leave"), true)),
+        ],
         identity: sheet.viewer || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,
         keys: [
           // アワードの札（.dm-awards）はタブではなく一覧を開くボタン: 押した状態を持たず、受け取れるご褒美の数を赤丸で出す
@@ -609,6 +613,12 @@ export function createSheetMirror(shell) {
     if (due && (!pressing || performance.now() - pressAt > 1200)) {
       drawn = version;
       render(parts, { fresh, stick: !!parts.stick });
+      if (fresh && kind === "menu") {
+        const panel = sheet.root.querySelector(".dm-panel");
+        body.scrollTop = Number(panel?.dataset.portraitScroll) || 0;
+        const recipeControl = panel?.querySelector(':is([data-recipe], [data-test="recipe-back"]):focus');
+        if (recipeControl) body.querySelector(`[data-test="sheet-${CSS.escape(recipeControl.dataset.test)}"]`)?.focus({ preventScroll: true });
+      }
       live = sheet.root;
       identity = parts.identity;
     }

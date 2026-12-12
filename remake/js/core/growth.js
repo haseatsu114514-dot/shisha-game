@@ -14,6 +14,7 @@ import { GROWTH_BOARD, growthEnabled, PREVIEW_KEY } from "./growth-mode.js";
 import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNING, LESSON_TUNING } from "./growth-effects.js";
 import { masteryHooks } from "./flavor-mastery.js";
 import { syncRespecOpportunity, closeRespecOpportunity } from "./growth-respec.js";
+import { colorRoom, foldSpareColor } from "./growth-color.js";
 import { KUJI_LIMITED_GRADES } from "./rules.js";
 import { syncPlayMastery, masteryRecord, masteryLine, PLAY_MASTERY } from "./play-mastery.js";
 import { syncPlayTiers, tierCleared, TIER_GAMES, TIER_LABEL } from "./play-tiers.js";
@@ -43,7 +44,7 @@ export const BOARD_VERSION = 16; // 16: 店番のスキル3つ（売り上手・
  */
 export const HIDANE_PER_LEVEL = 2;
 export const hidaneForLevel = () => HIDANE_PER_LEVEL;
-export const COLOR_LIMIT = 5; // 1系統4台座と予備1つ。各系統の累計は周回をまたいで保つ。
+export const COLOR_LIMIT = 5; // 1系統4台座と予備1つ。各系統の累計は周回をまたいで保つ。手持ちの色の火は、まだ灯していない色のマスの数まで（growth-color.js・SBD169）
 export const COLORED_GIFT = 2;      // 各章の大会の色つきの火種（1.5）
 /**
  * 節目のレベルと♥5の贈り物は「色の火1＋火種1」（2026-11-11 オーナーが推奨を採用。SBD109）。
@@ -89,8 +90,6 @@ const BOARD_IDS = BOARD_NODE_IDS;
 const VALID_IDS = new Set([...Object.values(BOARD_IDS).flat(), ...LESSONS.map((l) => l.id)]);
 /** 盤の火種で灯すマスが全部灯っているか（受け取りの上限とは別。#1801 引継ぎ B4） */
 const boardAllLit = (g) => Object.values(BOARD_IDS).every((ids) => ids.every((id) => g.nodes.includes(id)));
-/** その盤に、火種で灯せる未解放のマスが残っているか */
-const boardHasRoom = (g, board) => BOARD_IDS[board].some((id) => !g.nodes.includes(id));
 
 export function newGrowth() {
   return {
@@ -200,6 +199,8 @@ export function ensureGrowth(s = state) {
     delete g.paid[id];
   }
   g.nodes = strings(g.nodes).filter((id) => VALID_IDS.has(id));
+  // 色の火は色のマスにだけ使う（SBD169）。灯していない色のマスより多い分は、前のセーブでも火種に替える
+  foldSpareColor(g);
   // 章が変わって最初に読んだ時の盤と Lv を残す（章の途中で灯す前に必ずここを通る）
   const chapterNow = Math.max(1, Math.floor(num(s.chapter, 1)));
   if (!g.chapterStart || typeof g.chapterStart !== "object" || g.chapterStart.chapter !== chapterNow || !Array.isArray(g.chapterStart.nodes)) {
@@ -328,18 +329,15 @@ export function noteLit(g, board, cost) {
  */
 export function giveColored(g, board, n = COLORED_GIFT) {
   const give = Math.max(0, Math.min(n, BOARD_TOTAL - g.earned));
-  const kind = board === "any" || boardHasRoom(g, board) ? board : "any";
+  // 色の火は色のマスにだけ使う（SBD169）。灯していない色のマスより多くは渡さず、火種で渡す
+  const kind = board === "any" || colorRoom(g) >= give ? board : "any";
   g.hidane[kind] += give;
   g.earned += give;
   return { kind, n: give };
 }
 
-/** 埋まった盤の色つきの火種は万能に変える（1.9「持っている間に埋まれば万能に」） */
-export function foldFullBoards(g) {
-  for (const board of BOARD_KEYS) {
-    if (g.hidane[board] > 0 && !boardHasRoom(g, board)) { g.hidane.any += g.hidane[board]; g.hidane[board] = 0; }
-  }
-}
+/** 色のマスの数より多い色の火は火種に替える（色の火は色のマスにだけ使う。SBD169） */
+export const foldFullBoards = (g) => { foldSpareColor(g); };
 
 export const hidaneTotal = (g = state?.growth) => g ? HIDANE_KEYS.reduce((n, k) => n + (g.hidane?.[k] || 0), 0) : 0;
 /** まだレベルにしていない分（経験値が入ったその場で上げるので、ふだんは0。古いセーブを読んだ直後だけ残る） */
@@ -610,7 +608,7 @@ function giveSet(g, set) {
     if (same) same.n += n; else parts.push({ kind, n });
   };
   for (const [kind, n] of Object.entries(set)) {
-    const color = kind !== "any" && boardHasRoom(g, kind) ? Math.min(n, Math.max(0, COLOR_LIMIT - g.colorIssued[kind])) : 0;
+    const color = kind !== "any" ? Math.min(n, Math.max(0, COLOR_LIMIT - g.colorIssued[kind]), colorRoom(g)) : 0;
     if (color > 0) {
       const gift = giveColored(g, kind, color);
       g.colorIssued[kind] += gift.n;
@@ -626,12 +624,12 @@ function giveFlexibleColor(g, preferred, n) {
   const colors = [preferred, ...BOARD_KEYS.filter((k) => k !== preferred)
     .sort((a, b) => g.colorIssued[a] - g.colorIssued[b])];
   const gift = {};
+  let room = colorRoom(g);
   for (const kind of colors) {
-    if (!boardHasRoom(g, kind)) continue;
-    const count = Math.max(0, Math.min(n, COLOR_LIMIT - g.colorIssued[kind]));
+    const count = Math.max(0, Math.min(n, COLOR_LIMIT - g.colorIssued[kind], room));
     if (!count) continue;
     gift[kind] = count;
-    n -= count;
+    n -= count; room -= count;
     if (!n) break;
   }
   return giveSet(g, { ...gift, any: n });
@@ -800,12 +798,12 @@ export async function reflectAtSpot(spotId, options) {
  * 盤の画面を開き、閉じるまで待つ。大会の当日は開かない。
  * 内省の場所から開いた時だけ灯せる。
  */
-export async function openGrowthBoard({ place = null, onExit = null } = {}) {
+export async function openGrowthBoard({ place = null, board = null, onExit = null } = {}) {
   if (!growthEnabled() || !state || state.phase === "tournament") return null;
   const owner = state;
   const { openBoard } = await import("../daily/growth-board-screen.js");
   if (state !== owner || !growthEnabled()) return null;
-  return openBoard({ place, onExit });
+  return openBoard({ place, board, onExit });
 }
 
 // ---------------------------------------------------------------- ゲージ（6.1a）
