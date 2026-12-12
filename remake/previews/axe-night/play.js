@@ -300,12 +300,17 @@ export class Play {
     }
     this.setPhase("result");
     this.settled = false;
-    this.board.impact(shot, 0);
+
     if (!this.board.reduced && shot.stuck) {
-      const r = shot.score >= 6 ? 6 : 3;
+      const r = shot.score >= 6 ? 4 : 2;
       this.$(".board").animate(
-        [{ transform: `translateX(${r}px) scale(1.025)` }, { transform: `translateX(-${r}px)` }, { transform: "none" }],
-        155
+        [
+          { transform: `translateY(${r}px) scale(0.984)` },
+          { transform: `translateY(-${r}px) scale(1.014)`, offset: 0.32 },
+          { transform: "translateY(1px)", offset: 0.65 },
+          { transform: "none" },
+        ],
+        { duration: 210, easing: "ease-out" }
       );
     }
   }
@@ -326,8 +331,9 @@ export class Play {
     }
     if (this.phase === "result") {
       if (!this.settled) {
-        this.board.impact(this.pending, this.elapsed);
-        this.settled = this.elapsed >= 560;
+        const contact = this.pending.stuck && !this.board.reduced ? 45 : 0;
+        this.board.impact(this.pending, Math.max(0, this.elapsed - contact));
+        this.settled = this.elapsed >= contact + 560;
       }
       if (this.session.match && this.elapsed >= (this.actor === "player" ? 1400 : 1750)) this.next();
     }

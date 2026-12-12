@@ -1,9 +1,10 @@
+import { viewOf, hatchet, drawHatchet } from "./hatchet.js";
 import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../../js/minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../../js/minigames/axe-equipment.js";
 
 // Both canvases share the same square in portrait. One board unit = outer scoring radius.
 const R = 134,
-  ink = "#271529",
+  ink = "#241820",
   cyan = "#47f7ff";
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
@@ -54,7 +55,7 @@ function timber(c, lane) {
   c.save();
   c.fillStyle = ink;
   c.fillRect(-w - 6, -h - 6, 2 * w + 12, 2 * h + 15);
-  c.fillStyle = "#7f3640";
+  c.fillStyle = "#59271a";
   c.fillRect(-w - 3, -h - 3, 2 * w + 6, 2 * h + 8);
   c.beginPath();
   c.rect(-w, -h, 2 * w, 2 * h);
@@ -96,8 +97,8 @@ function timber(c, lane) {
       c.save();
       c.scale(d, e);
       c.translate(-w, -h);
-      path(c, "M0 0H58L43 15H15V43L0 58Z", "#512743", ink, 3);
-      path(c, "M1 1H54L49 6H6V45L1 50Z", "#aa7080");
+      path(c, "M0 0H58L43 15H15V43L0 58Z", "#413639", ink, 3);
+      path(c, "M1 1H54L49 6H6V45L1 50Z", "#94775a");
       disk(c, 9, 9, 5, "#d3a38d", ink, 2);
       line(c, 7, 11, 11, 7, ink, 2);
       c.restore();
@@ -165,19 +166,6 @@ function paint(c, history, game, called, sudden) {
   }
 }
 
-function drawAxe(c, gear) {
-  path(c, "M32 -8L42 -8Q40 47 52 96L39 100Q28 45 32 -8Z", gear.handle, ink, 3);
-  path(c, "M33 7H36Q35 41 42 74L38 67Z", "#ffd581");
-  path(c, "M33 55L46 52L53 96L38 101Z", gear.grip, ink, 3);
-  for (let i = 0; i < 5; i++) line(c, 35 + i * 1.1, 62 + i * 7, 47 + i * 1.1, 58 + i * 7, "#ecd2b276", 2);
-  path(c, "M0 -14Q20 -6 49 -8V7L28 9Q16 12 1 19Q-4 1 0 -14Z", gear.head || "#5c526f", ink, 3);
-  path(c, "M1 -12L14 -8Q9 0 14 12L1 17Q-2 0 1 -12Z", gear.blade || "#ffe6d5");
-  path(c, "M2 -12L46 -7L23 -4L6 -5L0 10Z", "white");
-  path(c, "M1 17L25 3L45 1V6L29 7Z", "#372846");
-  line(c, 32, -5, 32, 6, "#baa6cf", 2);
-  line(c, 42, 86, 50, 84, "#ffb32e", 4);
-}
-
 export class Board {
   constructor(root) {
     const canvas = root.querySelector("canvas");
@@ -185,18 +173,14 @@ export class Board {
     this.base = canvas.getContext("2d");
     this.fx = canvas.nextElementSibling.getContext("2d");
     this.wood = document.createElement("canvas");
-    this.axe = document.createElement("canvas");
     const scale = Math.min(2, window.devicePixelRatio || 1);
     for (const c of [this.base, this.fx, this.wood.getContext("2d")]) {
-      c.canvas.width = c.canvas.height = Math.round(390 * scale);
-      c.translate(c.canvas.width / 2, c.canvas.height / 2);
+      // Allow the lower handle to pass in front of the frame and behind the dialogue.
+      c.canvas.width = Math.round(390 * scale);
+      c.canvas.height = Math.round((c === this.fx ? 468 : 390) * scale);
+      c.translate(c.canvas.width / 2, c.canvas.width / 2);
       c.scale(scale, scale);
     }
-    this.axe.width = 140;
-    this.axe.height = 246;
-    const a = this.axe.getContext("2d");
-    a.scale(2, 2);
-    a.translate(8, 18);
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
@@ -206,18 +190,17 @@ export class Board {
       timber(this.wood.getContext("2d"), lane);
       this.lane = lane;
     }
-    if (this.gear !== game.gearId) {
-      this.gear = game.gearId;
-      const c = this.axe.getContext("2d");
-      c.clearRect(-8, -18, 70, 123);
-      drawAxe(c, AXE_EQUIPMENT[this.gear]);
+    const gearId = game.actor === "opponent" ? "house" : game.gearId;
+    if (this.gear !== gearId) {
+      this.gear = gearId;
+      this.mesh = hatchet(AXE_EQUIPMENT[gearId], R * BLADE.halfLength);
     }
     this.base.drawImage(this.wood, -195, -195, 390, 390);
     paint(this.base, history, game, called, sudden);
     this.clear();
   }
   clear() {
-    this.fx.clearRect(-196, -196, 392, 392);
+    this.fx.clearRect(-196, -196, 392, 470);
   }
   tappedKill(x, y) {
     const box = this.surface.getBoundingClientRect();
@@ -264,59 +247,58 @@ export class Board {
   }
 
   flight(shot, t) {
-    const c = this.fx;
     this.clear();
-    const [x, y] = point(shot.landing.x, shot.landing.y);
     if (this.reduced) return;
-    c.save();
-    const u = 1 - t;
-    c.translate(x * t + u * 92 - 80 * t * u, y * t + u * 195 - 370 * t * u);
-    c.scale(1 + u * 1.6, 1 + u * 1.6);
-    c.rotate((-u * shot.rotation * Math.PI) / 180);
-    for (let j = 2; j >= 1; j--) {
-      c.save();
-      c.rotate(-j * 0.32);
-      c.globalAlpha = 0.18 / j;
-      c.drawImage(this.axe, -8, -18, 70, 123);
-      c.restore();
-    }
-    c.drawImage(this.axe, -8, -18, 70, 123);
-    c.restore();
+    const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
+    drawHatchet(this.fx, this.mesh, viewOf(shot, R, progress), Math.max(0, 1 - (1 - progress) * 4));
   }
 
   impact(shot, ms) {
     const c = this.fx;
     this.clear();
     const [x, y] = point(shot.landing.x, shot.landing.y);
-    const t = this.reduced ? 1 : Math.min(ms / 560, 1);
-    const color = shot.called ? cyan : shot.score === 6 ? "#ff3454" : "#ffd351";
+    const t = this.reduced ? 1 : Math.min(1, ms / 520);
+    const h = R * BLADE.halfLength;
+    const accent = shot.called ? cyan : shot.score === 6 ? "#f14222" : "#ffd462";
     c.save();
     c.translate(x, y);
-    if (t < 1) {
-      c.globalAlpha = 1 - t;
-      disk(c, 0, 0, 16 + 82 * t, null, color, (1 - t) * 9);
-      disk(c, 0, 0, 10 + 64 * t, null, "white", 3);
-      for (let j = 0; j < 26; j++) {
-        const a = 2.4 * j,
-          d = 12 + t * (50 + ((j * 37) % 97));
-        const dx = Math.cos(a),
-          dy = Math.sin(a),
-          v = t * t * 90;
-        line(c, dx * d, dy * d + v, dx * (d + 11), dy * (d + 11) + v, ["#fff", "#ad5639", color][j % 3], 2 + (j % 4));
+    if (shot.stuck) {
+      // Contact stays on the scoring line while the handle settles.
+      c.save();
+      c.scale(0.44, 1);
+      disk(c, 0, 0, h + 3, "#31120550");
+      c.restore();
+      line(c, -1, -h - 2, 0, h + 2, "#511909", 4);
+      line(c, -2, -h, -2, h, "#ffecb1", 1.35);
+      for (const d of [-1, 1]) {
+        line(c, 0, d * h, -4, d * (h + 5), "#612e16", 1.6);
+        line(c, -4, d * (h + 5), -5, d * (h + 10), "#773f21", 0.9);
       }
-      c.globalAlpha = 1;
-    }
-    if (shot.stuck || t < 1) {
-      if (!shot.stuck) {
-        c.translate(0, t * t * 430);
-        c.rotate(t * 5);
-      } else {
-        if (x > 60) c.scale(-1, 1);
-        c.rotate(0.14 * Math.sin(ms * 0.065) * (1 - t) ** 3);
-        line(c, 0, -17, 0, 19, ink, 6);
+      if (t < 0.6 && shot.score) {
+        c.globalAlpha = 1 - t / 0.6;
+        disk(c, 0, 0, 12 + 124 * t, null, accent, 4 - 4 * t);
+        disk(c, 0, 0, 22 + 132 * t, null, "#fff7dd", 1.2);
       }
-      c.drawImage(this.axe, -8, -18, 70, 123);
     }
     c.restore();
+    if (shot.stuck || t < 1) {
+      drawHatchet(c, this.mesh, viewOf(shot, R, 1, this.reduced ? 1200 : ms), shot.stuck ? 1 : 1 - t);
+    }
+    if (shot.stuck && t < 1) {
+      c.save();
+      c.translate(x, y);
+      c.globalAlpha = (1 - t) ** 1.4;
+      for (let j = 0; j < 22; j++) {
+        const a = 2.4 * j,
+          d = t * (70 + ((j * 43) % 100));
+        c.save();
+        c.translate(Math.cos(a) * d, Math.sin(a) * d + 104 * t * t - 39 * t);
+        c.rotate(a + 8 * t);
+        c.scale(0.38 + (j % 4) * 0.28, 0.52 + (j % 3) * 0.24);
+        path(c, "M-6 0L-1 -2L7 1L-2 3Z", ["#c87b32", "#ffc263", "#ffebae"][j % 3], "#612c0d", 1);
+        c.restore();
+      }
+      c.restore();
+    }
   }
 }

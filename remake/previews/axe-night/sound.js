@@ -127,7 +127,11 @@ export function createSound() {
       case "hit":
       case "bull":
       case "kill":
-        note(t, "noise", 3900, .43, .1, 440, .001);
+        // Short wood crack, then the lower resonance of the plank.
+        note(t, "noise", 3400, .42, .074, 580, .001);
+        note(t + .008, "triangle", 350, .13, .083, 183);
+        note(t + .032, "noise", 620, .25, .16, 244);
+        note(t + .074, "sine", 121, .16, .21, 89);
         note(t, "sine", 187, .38, .34, 53);
         note(t + .012, "triangle", 465, .16, .18, 235);
         if (name === "bull") chime([81, 85], .074, .13);

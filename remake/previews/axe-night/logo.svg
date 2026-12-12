@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 395 212">
   <defs>
     <linearGradient id="gold" x2="0" y2="1">
-      <stop stop-color="#fff"/><stop offset=".38" stop-color="#fff4bb"/><stop offset=".4" stop-color="#ffde42"/><stop offset="1" stop-color="#ff9813"/>
+      <stop stop-color="#fff"/><stop offset=".38" stop-color="#d3e0e9"/><stop offset=".4" stop-color="#a0b0b3"/><stop offset="1" stop-color="#f9f2df"/>
     </linearGradient>
     <linearGradient id="flame" x2="0" y2="1">
-      <stop stop-color="#fff698"/><stop offset=".18" stop-color="#ffc828"/><stop offset=".52" stop-color="#ff8215"/><stop offset=".54" stop-color="#ff5c19"/><stop offset="1" stop-color="#ff2358"/>
+      <stop stop-color="#fff698"/><stop offset=".18" stop-color="#ffc828"/><stop offset=".52" stop-color="#ff8215"/><stop offset=".54" stop-color="#ff5c19"/><stop offset="1" stop-color="#c32f0a"/>
     </linearGradient>
     <path id="axe" fill-rule="evenodd" d="M41 84 80 7H129L135 84H102L102 71H79L73 84ZM87 53H102L101 23Z M125 7H162L173 28L190 7H229L193 45L214 84H177L166 62L148 84H110L145 44Z M228 7H311L305 27H254L252 36H297L292 53H248L246 64H300L293 84H211Z"/>
     <path id="rush" fill-rule="evenodd" d="M18 159 34 81H113L124 92L116 124L100 132L111 159H75L68 135H56L51 159ZM59 116H87L90 101H62Z M128 81H160L148 137H174L186 81H218L204 148L190 159H124L115 146Z M211 139H265L267 131L221 123L214 114L219 92L233 81H311L303 101H252L250 108L294 115L302 125L297 147L281 159H206Z M313 81H345L339 109H363L369 81H401L385 159H353L359 131H335L329 159H297Z"/>
@@ -12,18 +12,18 @@
     <path id="star" d="M0 -24 4 -5 17 0 4 4 0 24 -4 4 -17 0 -4 -5Z"/>
   </defs>
   <g transform="translate(7 36) rotate(-5) scale(.95 .89)">
-    <path fill="#ff2959" d="M-5 16H225L396 -5L323 42L400 30L318 72L399 65L355 133L386 186L289 173L25 193L76 157L-11 151L128 87L-6 74L113 46Z"/>
+    <path fill="#e9470a" d="M-5 16H225L396 -5L323 42L400 30L318 72L399 65L355 133L386 186L289 173L25 193L76 157L-11 151L128 87L-6 74L113 46Z"/>
     <path fill="#ffc022" d="M0 0L116 32L64 34ZM403 14L336 71H295ZM401 167L321 150L337 137ZM0 183L50 147L99 158Z"/>
-    <g fill="#1a0c2b" stroke-linejoin="round">
-      <use href="#mark" stroke="#ff5576" stroke-width="19" y="10"/>
-      <use href="#mark" stroke="#1a0c2b" stroke-width="17" y="9"/>
-      <use href="#mark" stroke="#1a0c2b" stroke-width="16"/>
-      <use href="#mark" stroke="#b22244" stroke-width="5" y="5"/>
+    <g fill="#190d0b" stroke-linejoin="round">
+      <use href="#mark" stroke="#fd8b24" stroke-width="19" y="10"/>
+      <use href="#mark" stroke="#190d0b" stroke-width="17" y="9"/>
+      <use href="#mark" stroke="#190d0b" stroke-width="16"/>
+      <use href="#mark" stroke="#8a2409" stroke-width="5" y="5"/>
     </g>
     <use href="#axe" fill="url(#gold)" stroke="#fff9be" stroke-width="2"/>
-    <use href="#rush" fill="url(#flame)" stroke="#21102b" stroke-width="11" paint-order="stroke"/>
+    <use href="#rush" fill="url(#flame)" stroke="#24110a" stroke-width="11" paint-order="stroke"/>
     <use href="#rush" fill="none" stroke="#ffef9c" stroke-width="2"/>
-    <g fill="#24132e"><path d="M3 117L58 123H3ZM203 144L154 148H206ZM276 60L319 55L320 62ZM95 31L61 27L60 33ZM323 92L373 95L383 89Z"/></g>
+    <g fill="#28160e"><path d="M3 117L58 123H3ZM203 144L154 148H206ZM276 60L319 55L320 62ZM95 31L61 27L60 33ZM323 92L373 95L383 89Z"/></g>
     <use href="#star" x="306" y="9" fill="white"/>
     <use href="#star" x="33" y="91" fill="white"/>
     <use href="#star" x="354" y="153" fill="#fff3a9"/>

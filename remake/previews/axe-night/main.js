@@ -13,19 +13,16 @@ let muted = false;
 function home() {
   game.innerHTML = `<section class="screen home">
     <div class="topbar">
-      <div class="brand"><b>AXE</b> THROWING BAR</div>
       <button class="square" data-action="sound" aria-label="サウンド">${icon(muted ? "mute" : "sound")}</button>
     </div>
     <div class="cover">
-      <img class="hero" src="${portrait("hiyori", "axe_throw")}" alt="ひより">
+      <img class="hero" src="hajime.webp" alt="斧投げに挑むはじめ">
       <h1 class="logo"><img src="logo.svg" alt="AXE RUSH"><span>斧投げ</span></h1>
     </div>
     <div class="menu">
-      <button class="playbtn primary" data-mode="league">${icon("trophy")}<span>10投チャレンジ<small>SCORE ATTACK</small></span>${icon("arrow")}</button>
-      <div class="pair">
-        <button class="playbtn" data-mode="practice">${icon("target")}<span>3投練習<small>PRACTICE</small></span></button>
-        <button class="playbtn" data-mode="versus">${icon("swords")}<span>対戦<small>VERSUS</small></span></button>
-      </div>
+      <button class="playbtn primary" data-mode="league"><i></i><span>10投チャレンジ<small>SCORE ATTACK</small></span>${icon("arrow")}</button>
+      <button class="playbtn" data-mode="practice"><i></i><span>3投練習<small>PRACTICE</small></span>${icon("arrow")}</button>
+      <button class="playbtn" data-mode="versus"><i></i><span>対戦<small>VERSUS</small></span>${icon("arrow")}</button>
       <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("arrow")}</button>
     </div>
   </section>`;
