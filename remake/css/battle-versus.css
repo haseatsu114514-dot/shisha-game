@@ -1,0 +1,128 @@
+/* 縦の入場画面（幅640）。斜めの境界は電撃の始点と終点に合わせる。 */
+.entrance.battle-vs {
+  position: absolute; inset: 0; isolation: isolate; overflow: hidden; container-type: size;
+  background: #0d0717; color: white; pointer-events: auto; touch-action: manipulation; cursor: pointer; outline: none;
+}
+.battle-vs > * { position: absolute; pointer-events: none; }
+.vs-fighter {
+  --side: -1; --tint: #3daaff; --head: min(46cqw, 24cqh);
+  inset: 0;
+  --split: polygon(0 0, 100% 0, 100% 45.78%, 0 54.22%);
+}
+.vs-fighter:nth-child(2) {
+  --side: 1; --tint: #ff3e87;
+  --split: polygon(0 54.22%, 100% 45.78%, 100% 100%, 0 100%);
+}
+.vs-plane { position: absolute; inset: 0; background: #161026; clip-path: var(--split); }
+.vs-back {
+  position: absolute; left: 0; top: 0; width: 100%; height: 55%;
+  background-size: cover; background-position: 74% center;
+}
+.vs-back::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 45% 35%, transparent 10%, #0b021348 85%),
+    radial-gradient(#120d235c 1.5px, transparent 2px) 0 0 / 7px 7px,
+    linear-gradient(125deg, transparent 40%, var(--tint));
+  opacity: .58;
+}
+.vs-head {
+  position: absolute; top: 16%; left: 32%; width: var(--head); aspect-ratio: 1;
+  filter: drop-shadow(5px 1px #fff) drop-shadow(-8px 0 var(--tint));
+}
+.vs-art { position: absolute; max-width: none; mask-image: linear-gradient(black 76%, transparent); }
+.vs-plane::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(transparent 19%, #08041344 31%, #0b0516ed 53%, transparent 54%);
+}
+.vs-caption {
+  position: absolute; right: 5%; bottom: 60%; z-index: 1;
+  display: grid; justify-items: center; transform: rotate(-6deg);
+  filter: drop-shadow(0 5px 1px #0d0717);
+}
+.vs-name {
+  position: relative; transform: skewX(-9deg); white-space: nowrap; letter-spacing: -.04em;
+  font: 900 min(15cqw, 62cqw / var(--letters)) / 1.25 var(--font);
+  paint-order: stroke fill; -webkit-text-stroke: .095em #0f091b; text-shadow: .035em .045em var(--tint);
+}
+.vs-name::before {
+  content: ""; position: absolute; inset: 16% -10% -7%; z-index: -1;
+  background: linear-gradient(0deg, var(--tint) 8%, #11091dea 9%);
+  clip-path: polygon(0 17%, 27% 8%, 18% 2%, 95% 0, 89% 10%, 100% 6%, 93% 76%, 98% 72%, 90% 95%, 15% 100%, 3% 96%, 14% 87%, 0 89%, 6% 76%);
+}
+.vs-affiliation { display: flex; align-items: center; margin-top: 9px; filter: drop-shadow(0 2px 0 #0b0418); }
+.vs-shop {
+  padding: 7px 22px 8px 26px; margin-left: -16px; background: #14101f;
+  border-block: 2px solid #ffd884; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+  font-size: 27px; line-height: 1.15; font-weight: 700; white-space: nowrap;
+}
+.vs-shop span { margin-left: .24em; }
+.vs-shield {
+  position: relative; z-index: 1; width: 100px; height: 86px; display: grid; place-items: center;
+  background: linear-gradient(130deg,#af6922,#fff5cb 34%,#d7932c 57%,#fff5bc 80%,#bd701d);
+  clip-path: polygon(50% 0, 100% 13%, 94% 71%, 80% 87%, 50% 100%, 20% 87%, 6% 71%, 0 13%);
+}
+.vs-shield::before, .vs-shield::after { content: ""; position: absolute; inset: 4px; background: #241326; clip-path: inherit; }
+.vs-shield::after { inset: 7px; background: #fff8ea; z-index: -1; }
+.vs-shield::before { z-index: -2; }
+.vs-insignia { font: italic 900 34px/1 var(--font); color: #23153a; letter-spacing: -.08em; }
+[data-id="sheikh"] .vs-insignia {
+  width: 48px; height: 34px; background: #251932;
+  clip-path: polygon(0 5%, 27% 40%, 50% 0, 73% 40%, 100% 5%, 86% 90%, 14% 90%);
+}
+.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-head { left: 68%; top: 69%; }
+.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-caption { left: 5%; right: auto; bottom: 6%; }
+.battle-vs[data-count="2"] [data-id="shisha_9000"] .vs-name { font-size: 9cqw; }
+.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-plane::after { background: linear-gradient(transparent 72%, #0b0516eb); }
+.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-back,
+.battle-vs[data-count="4"] .vs-fighter:nth-child(n+3) .vs-back { top: 45%; }
+.battle-vs[data-count="4"] .vs-fighter { --head: min(33cqw, 18cqh); }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(1) { --split: polygon(0 0, 54.22% 0, 50% 50%, 0 54.22%); }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(2) { --split: polygon(54.22% 0, 100% 0, 100% 45.78%, 50% 50%); }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(3) { --tint: #ff8339; --split: polygon(0 54.22%, 50% 50%, 45.78% 100%, 0 100%); }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(4) { --side: 1; --tint: #48eccd; --split: polygon(50% 50%, 100% 45.78%, 100% 100%, 45.78% 100%); }
+.battle-vs[data-count="4"] .vs-back { width: 56%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(even) .vs-back { left: 44%; }
+.battle-vs[data-count="4"] .vs-head { left: 26%; top: 14%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(even) .vs-head { left: 75%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(n+3) .vs-head { top: 69%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(n+3) .vs-plane::after { background: linear-gradient(transparent 73%, #0b0516f7 98%); }
+.battle-vs[data-count="4"] .vs-caption { left: 1%; width: 47%; bottom: 59%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(even) .vs-caption { left: 52%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(n+3) .vs-caption { bottom: 3.6%; left: -.4%; }
+.battle-vs[data-count="4"] .vs-name { font-size: min(10.3cqw, 41cqw / var(--letters)); }
+.battle-vs[data-count="4"] .vs-shop { font-size: 21px; padding: 7px 16px 7px 18px; text-align: center; }
+.battle-vs[data-count="4"] .vs-affiliation { margin-top: 2px; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(4) .vs-caption { left: 50.5%; }
+.battle-vs[data-count="4"] .vs-shield { width: 88px; height: 76px; }
+.battle-vs[data-count="4"] .store-logo { scale: .9; }
+.vs-fighter:is([data-id="kuraudo"], [data-id="steve"]) .vs-shop span { display: block; margin: 2px 0 0; color: #ffdc87; }
+.vs-fighter[data-id="kuraudo"] .vs-shop { letter-spacing: -.055em; }
+.vs-fighter[data-id="shisha_9000"] .vs-head { --head: min(43cqw, 21cqh); }
+.vs-volts { inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 10px #b570ff); }
+.vs-mark {
+  z-index: 2; width: min(56cqw, 29cqh); left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 360 / 254;
+  display: grid; place-items: center; font: italic 900 22cqw/1 var(--font); color: #ffdc87; text-shadow: 6px 7px #11091d;
+  filter: drop-shadow(0 6px 0 #090711) drop-shadow(0 0 22px #ff2d67);
+}
+.vs-mark > img { width: 100%; display: block; }
+.battle-vs[data-count="4"] .vs-mark { width: min(48cqw, 24cqh); }
+.battle-vs:not([data-mode="still"]) .vs-plane { animation: vs-in .34s cubic-bezier(.14,.72,.21,1) backwards; }
+.battle-vs:not([data-mode="still"]) .vs-fighter:nth-child(even) .vs-plane { animation-delay: 65ms; }
+.battle-vs:not([data-mode="still"]) .vs-fighter:nth-child(3) .vs-plane { animation-delay: 115ms; }
+.battle-vs:not([data-mode="still"]) .vs-fighter:nth-child(4) .vs-plane { animation-delay: 165ms; }
+.battle-vs:not([data-mode="still"]) .vs-caption { animation: vs-print .22s .32s backwards; }
+.battle-vs:not([data-mode="still"]) .vs-volts { animation: vs-strike .16s .39s backwards; }
+.battle-vs:not([data-mode="still"]) .vs-mark { animation: vs-slam .23s .36s backwards; }
+.battle-vs[data-mode="full"] .vs-head { animation: vs-close 3.4s ease-out both; }
+.battle-vs[data-mode="full"] .vs-mark { animation: vs-slam .23s .36s backwards, vs-jolt .2s .5s; }
+.battle-vs[data-mode="full"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  z-index: 3; background: radial-gradient(ellipse 78% 33%, #fff, transparent); opacity: 0; animation: vs-flare .24s .44s;
+}
+@keyframes vs-in { from { transform: translateX(calc(100% * var(--side))); } }
+@keyframes vs-print { from { scale: 1.5; opacity: 0; } }
+@keyframes vs-strike { from { opacity: 0; scale: .01; } }
+@keyframes vs-slam { from { scale: 3; rotate: -16deg; opacity: 0; } 50% { scale: .85; opacity: 1; } }
+@keyframes vs-jolt { 20%,60% { transform: translate(6px,-4px); } 40%,80% { transform: translate(-5px,4px); } }
+@keyframes vs-close { from { scale: .96; } to { scale: 1.06; } }
+@keyframes vs-flare { 10% { opacity: .84; } }

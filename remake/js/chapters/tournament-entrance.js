@@ -1,5 +1,6 @@
 // 大会の入場カットイン（ライバル → 主人公）。第1章の entrance() を共有部品にしたもの（#2031）。
 // 保存には触れない演出だけの部品。自動で送られる。
+import { playBattleVersus } from "./battle-versus.js";
 import { realName } from "../core/data.js";
 import { el, sleep } from "../core/util.js";
 import { layers, imageReady } from "../core/ui.js";
@@ -102,6 +103,12 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
       card.classList.add("in");
       me ? SE.fanfare() : SE.select();
       await sleep(auto ? 80 : 2800);
+    }
+    // 名乗りと前夜の一言を最後まで見せてから、同じ出場者で一枚の対戦画面にする。
+    if (!auto && cards.length === 4 && host.isConnected) {
+      const ids = cards.map(c => c.face || c.id);
+      // 最後に登場した主人公を左上に置き、ライバルは入場順のまま。
+      await playBattleVersus([ids.at(-1), ...ids.slice(0, -1)], host);
     }
   } finally {
     host.remove();

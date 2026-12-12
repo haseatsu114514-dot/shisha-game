@@ -10,6 +10,22 @@
   ],
   "suites": [
     {
+      "id": "battle-versus",
+      "title": "縦のVS演出（なるとの勝負・4人の入場・SHISHA-9000戦）",
+      "kind": "browser",
+      "weight": 0.6,
+      "timeout": 3,
+      "paths": [
+        "remake/js/chapters/battle-versus.js",
+        "remake/js/chapters/tournament-entrance.js",
+        "remake/js/core/lightning.js",
+        "remake/css/battle-versus.css",
+        "remake/img/ui/tournament-show/versus.svg",
+        "remake/test/browser/battle_versus.mjs"
+      ],
+      "run": ["node remake/test/browser/battle_versus.mjs"]
+    },
+    {
       "id": "cloud-save",
       "title": "Opt-in cloud saves, offline retry and concurrent writes from two devices",
       "kind": "quick",
