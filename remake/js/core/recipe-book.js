@@ -16,11 +16,38 @@ export function recordRecipe(save, recipe, { day = save?.day, via = "home" } = {
 /** 配合を直接教わる会話のメモ。第3章以降の「試してから返す」ヒントは対象外。 */
 export const recipeGiftNote = recipe => recipe?.gift ? recipe.hint_note || `idea_${recipe.id}` : null;
 export const returnFlag = recipe => `_recipe_return_${recipe.id}`;
+export const sceneRecipeNote = recipe => recipe.scene_unlock ? `recipe_scene_${recipe.id}` : null;
+export const sceneRecipeRead = (save, recipe) => !!save?.flags?.[`_note_${sceneRecipeNote(recipe)}`];
+
+/** 解禁前も配合は自由。会話の記録がある時だけ、紐づいたレシピを見つけられる。 */
+export function recipeUnlocked(save, recipe) {
+  return !!recipe && (!recipe.scene_unlock || sceneRecipeRead(save, recipe) || !!save?.recipes?.[recipe.id]);
+}
+
+/** 会話が終わった時点でメモを確定。隠しレシピは、解禁後に試作して初めて記帳する。 */
+export function completeRecipeNote(save, recipe, note, day = save.day) {
+  save.flags[`_note_${note}`] = true;
+  if (recipe.memo_after?.note === note || recipe.scene_unlock === "research") return null;
+  return recordRecipe(save, recipe, { day, via: recipe.scene_unlock === "memory" ? "memory" : "social" });
+}
+
+export function recipeMemoAfter(save, recipe) {
+  const after = recipe.memo_after;
+  return after && (save.flags?.[`_note_${after.note}`] || readInOldSave(save, after.legacy_read)) ? after.text : "";
+}
+
+function readInOldSave(save, path, expected = true) {
+  return !!path && path.split(".").reduce((value, key) => value?.[key], save) === expected;
+}
 
 /** 読み終えた交流の記録から旧セーブの不足分を補う。日付が分からない場合は空欄にする。 */
 export function restoreSocialRecipes(save, recipes) {
-  if (!save?.flags) return;
+  if (!save?.flags || !Array.isArray(recipes)) return;
   for (const r of recipes) {
+    const scene = sceneRecipeNote(r);
+    if (scene && (sceneRecipeRead(save, r) || readInOldSave(save, r.legacy_read, r.legacy_value))) {
+      completeRecipeNote(save, r, scene, null);
+    }
     const note = recipeGiftNote(r);
     if ((note && save.flags[`_note_${note}`]) || (r.find && save.flags[returnFlag(r)])) {
       recordRecipe(save, r, { day: null, via: "social" });

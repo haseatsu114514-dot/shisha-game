@@ -2993,6 +2993,10 @@
           "speaker": "",
           "face": "",
           "text": "つむぎはそれ以上は聞かずに、ペンを取った。タブレットの猫の耳に、薄いピンクが一枚足された。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_pink_cat_ear"
         }
       ],
       "branches": {

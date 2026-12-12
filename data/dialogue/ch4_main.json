@@ -3839,6 +3839,10 @@
           "speaker": "",
           "face": "",
           "text": "煙が二筋、並んで天井へ昇っていく。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_winner_makes_the_next"
         }
       ],
       "branches": {

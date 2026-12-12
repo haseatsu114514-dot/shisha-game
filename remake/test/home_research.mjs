@@ -2,6 +2,7 @@
 // node remake/test/home_research.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { completeRecipeNote, recipeMemoAfter, restoreSocialRecipes, sceneRecipeNote } from "../js/core/recipe-book.js";
 
 globalThis.document ||= { addEventListener() {}, querySelector() { return null; } };
 globalThis.window ||= {};
@@ -146,6 +147,37 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   s.flags._note_idea_melty_summer = true;
   assert.equal(research.recipeMemoKnown(s, recipe("melty_summer")), true);
   assert.equal(research.recipeMemoKnown(s, recipe("peach_sorbet")), true, "an old-save entry keeps its memo");
+}
+
+// 思い出に出会うまで自由配合。隠しレシピは分岐を読んでから近い比率で発見する。
+{
+  const s = newGame();
+  const hidden = recipe("my_own_bowl");
+  const mix = { cardamom: 1, dragonfruit: 4, vanilla: 5, black_tea: 2 };
+  assert.equal(evaluateMix({ mode: "tournament", mix, equip: {} }).recipe, null);
+  assert.equal(research.settleResearch(s, mix), null);
+  assert.equal(research.discoverRecipe(s, mix, { via: "tournament" }), null);
+  assert.equal(completeRecipeNote(s, hidden, sceneRecipeNote(hidden)), null);
+  assert.equal(s.recipes[hidden.id], undefined);
+  assert.equal(research.settleResearch(s, mix)?.recipe.id, hidden.id);
+  assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).score, 90);
+  assert.equal(research.recipeMemoKnown(s, hidden), true);
+
+  const rio = recipe("before_the_gate");
+  assert.equal(research.settleResearch(s, rio.ratio), null);
+  assert.equal(completeRecipeNote(s, rio, sceneRecipeNote(rio)), rio);
+  const received = s.recipes[rio.id];
+  s.day += 1;
+  assert.equal(completeRecipeNote(s, rio, sceneRecipeNote(rio)), null);
+  assert.equal(s.recipes[rio.id], received);
+
+  const water = recipe("a_glass_of_water");
+  s.flags._ch2_read_ch2_tsumugi_color = true;
+  restoreSocialRecipes(s, DB.recipes);
+  assert.deepEqual(s.recipes[water.id], { day: null, memory: true });
+  assert.equal(recipeMemoAfter(s, water), "");
+  completeRecipeNote(s, water, water.memo_after.note);
+  assert.equal(recipeMemoAfter(s, water), "今日は、俺のほうから。");
 }
 
 // 一服の流れ: 見つけたら会話に一言、近い時は「もう少し○○を」。味が遠い章（第2章の味覚不調）は研究しない。

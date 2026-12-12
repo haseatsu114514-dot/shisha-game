@@ -12,7 +12,10 @@ const t = id => `[data-test="${id}"]`;
 const recipes = JSON.parse(fs.readFileSync(new URL("../../../data/recipes.json", import.meta.url), "utf8")).recipes;
 const flavors = JSON.parse(fs.readFileSync(new URL("../../../data/flavors.json", import.meta.url), "utf8")).flavors;
 const flavorById = Object.fromEntries(flavors.map(flavor => [flavor.id, flavor]));
-const leafName = id => String(flavorById[id]?.short_name || flavorById[id]?.name || id).split(" ").pop();
+const leafName = id => {
+  const flavor = flavorById[id] || flavors.find(f => f.family === id);
+  return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
+};
 const snapshot = page => page.evaluate(() => {
   const s = __remake.state;
   return structuredClone({ owned: s.owned, equip: s.equip, money: s.money, stats: s.stats,
@@ -29,8 +32,7 @@ async function offer(page) {
 
 await suite("home-shisha", async check => {
   await check("all-discovered-recipe-details", async page => {
-    // 氷レモネードは 2026-12-04 に没（HSN07）。既存18件と仮の3件
-    assert.equal(recipes.length, 21, "18 existing recipes and 3 provisional mixes");
+    assert.equal(recipes.length, 39, "21 existing recipes and 18 scene recipes");
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");

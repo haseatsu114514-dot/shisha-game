@@ -127,12 +127,16 @@ await suite("recipe-finds", async check => {
     await page.evaluate(async () => {
       const s = R.core.newGame();
       Object.assign(s, { day: 8, phase: "daily" });
-      const stories = ["ch1_adam", "ch1_minto", "ch1_rio", "ch2_ageha_story"];
-      R.scenes = await Promise.all(stories.map(async file => {
+      const gifts = [
+        ["ch1_adam", "recipe_hint_apple_pie"], ["ch1_minto", "recipe_hint_peach_sorbet"],
+        ["ch1_rio", "recipe_hint_perfume"], ["ch2_ageha_story", "idea_melty_summer"],
+      ];
+      R.scenes = await Promise.all(gifts.map(async ([file, note]) => {
         const { dialogues } = await (await fetch(`../data/dialogue/${file}.json`)).json();
-        return dialogues.find(d => d.lines.some(l => l.type === "note"));
+        const dialogue = dialogues.find(d => d.lines.some(l => l.note_id === note));
+        return { dialogue, fromLine: dialogue.lines.findIndex(l => l.note_id === note) };
       }));
-      R.playFromNote = (scene, signal) => R.engine.play(scene, { fromLine: scene.lines.findIndex(l => l.type === "note"), signal });
+      R.playFromNote = ({ dialogue, fromLine }, signal) => R.engine.play(dialogue, { fromLine, signal });
       // アダムのメモの直後、次の行が出てから中断する。読了前には記録しない。
       R.controller = new AbortController();
       R.engine.vnTest.turbo = false;
@@ -160,6 +164,50 @@ await suite("recipe-finds", async check => {
     assert.equal(result.noted, true);
     const gift = { day: 8, social: true };
     assert.deepEqual(result.recipes, { apple_pie: gift, peach_sorbet: gift, perfume: gift, melty_summer: { day: 23, social: true } });
+  }, portrait);
+
+  await check("scene-recipes-follow-the-read-branches", async page => {
+    await prepareDirect(page);
+    const result = await page.evaluate(async () => {
+      const { core, engine } = R;
+      const s = core.newGame();
+      const { discoverRecipe, settleResearch } = await import("./js/daily/home-research.js");
+      const { recipeMemoAfter } = await import("./js/core/recipe-book.js");
+      const dialogue = async (file, id) => {
+        const { dialogues } = await (await fetch(`../data/dialogue/${file}.json`)).json();
+        return dialogues.find(d => d.dialogue_id === id);
+      };
+      const rio = await dialogue("lover_events", "lover_rio_lv5_b");
+      const recovery = await dialogue("ch3_main", "ch3_abyss_recovery");
+      const water = await dialogue("ch2_isolation", "ch2_tsumugi_color");
+      const interview = await dialogue("ch5_main", "ch5_tsumugi_interview");
+      const mix = { cardamom: 1, dragonfruit: 4, vanilla: 5, black_tea: 2 };
+      const before = discoverRecipe(s, { blueberry: 10, cardamom: 2 }, { via: "tournament" });
+      Object.assign(s, { day: 12, phase: "daily" });
+      await engine.play(rio);
+      const rioEntry = s.recipes.before_the_gate;
+      Object.assign(s, { chapter: 2, day: 27 });
+      await engine.play(water);
+      const waterEntry = s.recipes.a_glass_of_water;
+      Object.assign(s, { chapter: 3, day: 39 });
+      await engine.play(recovery);
+      const wrongBranch = settleResearch(s, mix);
+      s.flags._stk_ch3_names_blacked = true;
+      await engine.play(recovery);
+      const automatic = !!s.recipes.my_own_bowl;
+      const found = settleResearch(s, mix)?.recipe.id;
+      Object.assign(s, { chapter: 5, day: 63 });
+      await engine.play(interview);
+      core.save();
+      const restored = core.load();
+      const memo = recipeMemoAfter(restored, R.data.DB.recipes.find(r => r.id === "a_glass_of_water"));
+      return { before, rioEntry, waterEntry, wrongBranch, automatic, found, memo, hiddenEntry: restored.recipes.my_own_bowl };
+    });
+    assert.deepEqual(result, {
+      before: null, rioEntry: { day: 12, social: true }, waterEntry: { day: 27, memory: true },
+      wrongBranch: null, automatic: false, found: "my_own_bowl", memo: "今日は、俺のほうから。",
+      hiddenEntry: { day: 39, home: true },
+    });
   }, portrait);
 
   await check("every-chain-reads-hint-then-return-once-without-resources", async page => {

@@ -10,7 +10,7 @@
 // レシピを足すときは flavors と ratio を書けば見つかる。
 // 気づき（near・pair）は研究ノート（flags._home_research）に残し、見つけたら消す。周回では持ち越さない（core/carry.js）。
 import { DB } from "../core/data.js";
-import { recordRecipe, RESEARCH_FLAG } from "../core/recipe-book.js";
+import { recipeUnlocked, sceneRecipeRead, recordRecipe, RESEARCH_FLAG } from "../core/recipe-book.js";
 import { flavorFamilyGrams } from "../craft/score.js";
 
 /** 制作・家・大会とも、目安からの差を各系統の割合（ポイント）で判定する。 */
@@ -83,7 +83,7 @@ export function researchNotes(save) {
 export function discoverRecipe(save, mix, { day = save?.day, via = "home", recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
-  if (ratioFit(recipe, mix, flavorById)?.level !== "found") return null;
+  if (!recipeUnlocked(save, recipe) || ratioFit(recipe, mix, flavorById)?.level !== "found") return null;
   return recordRecipe(save, recipe, { day, via });
 }
 
@@ -94,7 +94,7 @@ export function discoverRecipe(save, mix, { day = save?.day, via = "home", recip
 export function settleResearch(save, mix, { day = save?.day, recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
-  if (!recipe || save.recipes?.[recipe.id]) return null;
+  if (!recipeUnlocked(save, recipe) || save.recipes?.[recipe.id]) return null;
   const fit = ratioFit(recipe, mix, flavorById);
   if (!fit) return null;
   if (fit.level === "found") {
@@ -119,6 +119,7 @@ export const selfFound = (entry) => !!(entry?.home || entry?.tournament);
  */
 export function recipeMemoKnown(save, recipe) {
   if (!recipe) return false;
+  if (recipe.scene_unlock) return sceneRecipeRead(save, recipe);
   const entry = save?.recipes?.[recipe.id];
   if (!selfFound(entry) && !entry?.social) return true;
   const flags = save.flags || {};

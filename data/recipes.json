@@ -1,5 +1,5 @@
 {
-  "_comment": "配合レシピ帳。flavors は系統の組（順不同・他の系統が混ざると成立しない）。ratio は割合の目安（キーは flavors の系統ID、正の整数比、12gで作れる比）。家シーシャと大会で、各系統が目安の±10ポイント以内なら発見。店の練習などでは記帳しない。gift は交流で教わるレシピ。該当メモ（hint_note、なければ idea_<id>）を通って読了すると記帳。find のある一台は相手に返す会話の読了時に記帳。impression は講評で個人的に連想するもの。末尾3件（south_breeze・peach_afternoon・moonlit_duet）は仮の名前と配合。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ。2026-12-04 に氷レモネードを没にして、今は無い・HSN07）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
+  "_comment": "配合レシピ帳。flavors は系統の組（順不同・他の系統が混ざると成立しない）。ratio は割合の目安（キーは flavors の系統ID、正の整数比、12gで作れる比）。家シーシャと大会で、各系統が目安の±10ポイント以内なら発見。店の練習などでは記帳しない。gift は交流で教わるレシピ。該当メモ（hint_note、なければ idea_<id>）を通って読了すると記帳。find のある一台は相手に返す会話の読了時に記帳。impression は講評で個人的に連想するもの。south_breeze・peach_afternoon・moonlit_duet は仮の名前と配合。scene_unlock（social／memory／research）は対応する note（recipe_scene_<id>）の読了で解禁。交流・思い出はその場で記帳し、research は解禁後に近い比率を試して発見する。legacy_read は過去セーブで読了を確認できるパス（真偽値 true または legacy_value）。memo_after は後の会話の note で追記する文。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ。2026-12-04 に氷レモネードを没にして、今は無い・HSN07）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
   "recipes": [
     {
       "id": "sumi_basic",
@@ -205,6 +205,165 @@
       "flavors": ["double_apple", "coconut"],
       "ratio": {"double_apple": 1, "coconut": 1},
       "memo": "ダブルアップルとココナッツを同じだけ。今日はどちらが先に香るだろう。"
+    },
+    {
+      "id": "summer_noon",
+      "name": "夏の昼専用",
+      "scene_unlock": "social",
+      "flavors": ["grapefruit", "mint", "honey"],
+      "ratio": {"grapefruit": 8, "mint": 3, "honey": 1},
+      "memo": "みんとさんの新作。グレープフルーツとミントに、蜂蜜をほんの少し。"
+    },
+    {
+      "id": "pink_cat_ear",
+      "name": "耳だけピンク",
+      "scene_unlock": "memory",
+      "flavors": ["lavender", "peach"],
+      "ratio": {"lavender": 9, "peach": 3},
+      "memo": "ラベンダーにピーチを少し。あのとき、つむぎちゃんは猫の耳にだけ色を足した。",
+      "legacy_read": "flags._tsumugi_pink_smoke_done"
+    },
+    {
+      "id": "before_the_gate",
+      "name": "改札の前",
+      "scene_unlock": "social",
+      "flavors": ["blueberry", "cardamom"],
+      "ratio": {"blueberry": 10, "cardamom": 2},
+      "memo": "凛想さんが「改札」、俺が「の前」。同じ名前の試香紙を一枚ずつ財布にしまった。"
+    },
+    {
+      "id": "let_me_say_it",
+      "name": "先に言うの、禁止",
+      "scene_unlock": "social",
+      "flavors": ["white_gummy_bear", "red_gummy_bear"],
+      "ratio": {"white_gummy_bear": 10, "red_gummy_bear": 2},
+      "memo": "しろくまを多めに、あかくまは少し。あげはが言う前に配合の意図を口にして、止められた。"
+    },
+    {
+      "id": "kuraudo_yes",
+      "name": "イエス",
+      "scene_unlock": "social",
+      "flavors": ["cassis", "cherry", "black_tea"],
+      "ratio": {"cassis": 6, "cherry": 4, "black_tea": 2},
+      "memo": "クラウドさんの一台。言えなかった「愛してる」の感じを混ぜた、と教えてくれた。",
+      "legacy_read": "flags._ch2_read_ch2_kuraudo_second"
+    },
+    {
+      "id": "can_on_the_shelf",
+      "name": "棚から取らなかった缶",
+      "scene_unlock": "social",
+      "flavors": ["lime", "vanilla", "cinnamon"],
+      "ratio": {"lime": 6, "vanilla": 5, "cinnamon": 1},
+      "memo": "俺には一口目からコーラを思わせた。綾取さんは、同じ三つで違う答えを聞くのも楽しんでいた。",
+      "impression": "コーラ"
+    },
+    {
+      "id": "last_draw",
+      "name": "最後のひと吸い",
+      "scene_unlock": "memory",
+      "flavors": ["vanilla", "chocolate"],
+      "ratio": {"vanilla": 7, "chocolate": 5},
+      "memo": "なるさんと詰めたチョコとバニラ。最後のひと吸いまで覚えていたくて、俺の目安を書いた。",
+      "legacy_read": "flags._ch2_read_ch2_naru_warm"
+    },
+    {
+      "id": "last_point",
+      "name": "最後の1点",
+      "scene_unlock": "memory",
+      "flavors": ["lemon", "honey"],
+      "ratio": {"lemon": 11, "honey": 1},
+      "memo": "課題のレモンに、あの日の最後の1点を思い出してハニーを少しだけ。",
+      "legacy_read": "flags._ch1_cleared"
+    },
+    {
+      "id": "a_glass_of_water",
+      "name": "コップ一つぶん",
+      "scene_unlock": "memory",
+      "flavors": ["spring_water", "lavender"],
+      "ratio": {"spring_water": 8, "lavender": 4},
+      "memo": "あのとき、何色って言おうとしたんだろう。",
+      "legacy_read": "flags._ch2_read_ch2_tsumugi_color",
+      "memo_after": {"note": "recipe_water_returned", "text": "今日は、俺のほうから。", "legacy_read": "flags._ch5.read.ch5_tsumugi_interview"}
+    },
+    {
+      "id": "night_of_liars",
+      "name": "嘘つきたちの夜",
+      "scene_unlock": "memory",
+      "flavors": ["grape", "double_apple"],
+      "ratio": {"grape": 6, "double_apple": 6},
+      "memo": "今夜は、両方入ってるって先に言った。",
+      "legacy_read": "flags._ch3_tournament_won"
+    },
+    {
+      "id": "winner_makes_the_next",
+      "name": "勝った方が作る",
+      "scene_unlock": "memory",
+      "flavors": ["lemon", "honey", "cardamom"],
+      "ratio": {"lemon": 10, "honey": 1, "cardamom": 1},
+      "memo": "あの日のレモンとハニーに、スミさんのカルダモン。写真はもう、引き出しにしまわなくていい。",
+      "legacy_read": "flags._ch4.read.ch4_two_tables"
+    },
+    {
+      "id": "third_bowl_at_the_shop",
+      "name": "三本目は、店で",
+      "scene_unlock": "memory",
+      "flavors": ["double_apple", "cola"],
+      "ratio": {"double_apple": 9, "cola": 3},
+      "memo": "二本の勝負のあとで考えた配合。ダブルアップルに、博士の好きなコーラ。今度は、どっちに手を挙げるか聞かなくていい。",
+      "legacy_read": "flags._ch5.read.ch5_doctor_cocreation"
+    },
+    {
+      "id": "paper_cup_toast",
+      "name": "紙コップで乾杯",
+      "scene_unlock": "memory",
+      "flavors": ["black_tea", "milk", "cardamom"],
+      "ratio": {"black_tea": 6, "milk": 5, "cardamom": 1},
+      "memo": "スークで飲んだカラクを思い出す配合。隣の人と紙コップを掲げて、それで通じた。",
+      "impression": "カラクチャイ"
+    },
+    {
+      "id": "baklava_for_later",
+      "name": "おあずけのバクラヴァ",
+      "scene_unlock": "memory",
+      "flavors": ["pistachio", "biscuit", "honey"],
+      "ratio": {"pistachio": 5, "biscuit": 5, "honey": 2},
+      "memo": "金のスークで、なるさんと店先を通った。あの日は匂いだけ。今度はゆっくり座って、二人で。",
+      "impression": "蜜をかけた焼き菓子",
+      "legacy_read": "flags._ch4_tour.with",
+      "legacy_value": "naru"
+    },
+    {
+      "id": "half_each_on_monday",
+      "name": "月曜の夜、半分こ",
+      "scene_unlock": "memory",
+      "flavors": ["biscuit", "black_tea", "earlgrey"],
+      "ratio": {"biscuit": 6, "black_tea": 3, "earlgrey": 3},
+      "memo": "半分ずつの絵を合わせた朝。次は月曜の夜、お茶を持って煙幕へ。"
+    },
+    {
+      "id": "until_the_song_ends",
+      "name": "この曲が終わるまで",
+      "scene_unlock": "memory",
+      "flavors": ["cappuccino", "chocolate"],
+      "ratio": {"cappuccino": 9, "chocolate": 3},
+      "memo": "レコード店への出張で出した一台。針が盤の端に届くまで、誰も次を頼まなかった。"
+    },
+    {
+      "id": "third_violet",
+      "name": "三人目の紫",
+      "scene_unlock": "social",
+      "flavors": ["lavender", "mint"],
+      "ratio": {"lavender": 10, "mint": 2},
+      "memo": "つむぎちゃんのラベンダーと、少しだけミント。あの日、俺は吸うほうの席に座っていた。",
+      "legacy_read": "flags._ch5.read.ch5_tsumugi_makes_for_hajime"
+    },
+    {
+      "id": "my_own_bowl",
+      "name": "俺の一台",
+      "scene_unlock": "research",
+      "flavors": ["cardamom", "dragonfruit", "vanilla", "black_tea"],
+      "ratio": {"cardamom": 1, "dragonfruit": 5, "vanilla": 4, "black_tea": 2},
+      "memo": "スミさん、神崎さん、なるさん。一番下にましろちゃん。四人の名前を、今度は消さずに混ぜてみた。"
     }
   ]
 }

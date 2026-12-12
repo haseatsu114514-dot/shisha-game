@@ -202,6 +202,10 @@
           "speaker": "",
           "face": "",
           "text": "コップを両手で持った。指先が冷えてから、ようやく一口飲んだ。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_water_returned"
         }
       ]
     },
@@ -3585,6 +3589,10 @@
           "text": "最後に、博士がホースを受け取った。長く吸って、ゆっくり吐く。"
         },
         {
+          "type": "note",
+          "note_id": "recipe_scene_third_bowl_at_the_shop"
+        },
+        {
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "……味は、まだ遠いです。でも、手は覚えていました"
@@ -6090,6 +6098,10 @@
           "speaker": "hajime",
           "face": "smile",
           "text": "（……自分の店を持ったら、こういう日を何度も作りたい）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_third_violet"
         }
       ]
     },

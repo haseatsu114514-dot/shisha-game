@@ -24,6 +24,7 @@ import { flavorStock, addFlavorStock, ownedFlavorIds, flavorPackageArt, equipmen
 import { runSteamTimer } from "./timer.js";
 import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas.js";
 import { discoverRecipe, recipeForMix, ratioFit } from "../daily/home-research.js";
+import { recipeUnlocked } from "../core/recipe-book.js";
 import { tasteDistant } from "../daily/taste-distant.js";
 import { availableCoalLayouts, coalCount, coalTypes, hasCoalTraining, applyCoalTraining } from "./coals.js";
 import { coalStock, coalChoices, isCoal, useTournamentCoals } from "../core/coal-stock.js";
@@ -250,7 +251,7 @@ export function evaluateMix(cs) {
   const notes = [];
   let score = total > 0 ? MIX_BASE_SCORE : 0;
   const candidate = recipeForMix(mix);
-  const recipe = ratioFit(candidate, mix)?.level === "found" ? candidate : null;
+  const recipe = recipeUnlocked(state, candidate) && ratioFit(candidate, mix)?.level === "found" ? candidate : null;
   const cardamom = flavorFamilyGrams(mix, "cardamom");
   if (growthLesson(state, "M-W6") && cardamom > 0 && cardamom / total <= .2) {
     score += LESSON_TUNING.mix; notes.push("カルダモンの一つまみ。全体の2割以内に収めた");

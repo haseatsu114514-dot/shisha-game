@@ -357,6 +357,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     assert.doesNotMatch(text, /舌|吐息|全裸|裸|下着|(?<!牛)乳|股|脱がせ/, `${id}: non-explicit (着衣・タオルまで)`);
     for (const line of scene.lines) {
       if (line.type === "show_cg" || line.type === "hide_cg") { assert.equal(line.portrait_only, true, `${id}: stills are portrait_only`); continue; }
+      if (id === "lover_rio_lv5_b" && line.type === "note" && line.note_id === "recipe_scene_before_the_gate") continue;
       assert.ok(["", who, "hajime"].includes(line.speaker), `${id}: speaker ${line.speaker}`);
     }
     // 台詞の文末に句点を付けない

@@ -241,7 +241,8 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
 /** 研究の手応え（HSN05・HSN06）。見つけた・近い・組み合わせは合っている、の一言。全角48字以内・手動改行なし */
 export function researchLines(research, mix = {}) {
   if (!research?.recipe) return [];
-  const names = Object.keys(mix).filter((id) => mix[id] > 0).map(leafName).join("と");
+  const leaves = Object.keys(mix).filter((id) => mix[id] > 0);
+  const names = leaves.length <= 3 ? leaves.map(leafName).join("と") : "重ねた香り";
   const say = (text, face = "normal") => ({ speaker: "hajime", face, text });
   if (research.level === "found") {
     return [say(`（……これだ。${names}がひとつの味にまとまった）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")];
