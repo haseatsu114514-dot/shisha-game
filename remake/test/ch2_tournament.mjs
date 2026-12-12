@@ -83,6 +83,7 @@ for(const [quality,expected] of [[98,1],[20,4]]) {
   const moneyBefore = v.money;
   recordResult(v,quality);
   assert.equal(v.money, moneyBefore + (expected === 1 ? CH2_PRIZE : 0), 'prize only on a win');
+  assert.equal(t.prizeReceived, expected === 1 ? CH2_PRIZE : undefined, 'receipt for the winner only');
   recordResult(v,quality);
   assert.equal(v.money, moneyBefore + (expected === 1 ? CH2_PRIZE : 0), 'prize is paid once');
 }

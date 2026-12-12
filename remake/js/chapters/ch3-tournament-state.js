@@ -9,8 +9,8 @@ import { initialBaseVotes } from "./tournament-base-votes.js";
 import { payTournamentPrize } from "./tournament-prize.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 
-// 新規優勝のみ: 第1章50,000円／第2章100,000円／第3章150,000円／第4章300,000円／第5章は賞金なし。
-export const CH3_PRIZE = 150000;
+// 新たに優勝したときの賞金。受け取り済みの旧セーブは当時の入金額を保つ。
+export const CH3_PRIZE = 200000;
 
 // HAZE: NATIONAL TOKYO。県大会とは別の一試合・一台・四人同時の保存状態。
 export const CONTESTANTS = Object.freeze(["hajime", "ayatori", "steve", "volk"]);

@@ -515,20 +515,22 @@ for (const dialogue of files.ch4_spots.filter(row => ["ch4_dubai_souq", "ch4_dub
   assert.equal(prizeSave.money, 1000 + CH4_PRIZE, "The prize is paid once");
   assert.equal(progress.prizeReceived, CH4_PRIZE);
 }
-for (const oldPaid of [false, true]) {
+for (const [oldPaid, oldReceipt] of [[false, undefined], [true, undefined], [true, 120000], [true, 300000]]) {
   const cappedSave = clearedSave();
   advanceToChapterFour(cappedSave);
   delete cappedSave.flags._ch4.routeVersion;
   const progress = chapterFourProgress(cappedSave);
   Object.assign(progress, { part: "tournament", day: CH4_TOURNAMENT_DAY, stage: CH4_PROLOGUE.length });
   cappedSave.phase = "tournament";
-  cappedSave.money = oldPaid ? 201000 : 999900;
+  cappedSave.money = oldPaid ? 1000 + (oldReceipt ?? 200000) : 999900;
+  const before = cappedSave.money;
   completeChapterFourScene(cappedSave, "ch4_tournament_start");
   progress.match = { result: { win: true } };
   if (oldPaid) progress.prizePaid = true;
+  if (oldReceipt != null) progress.prizeReceived = oldReceipt;
   assert.equal(completeChapterFourScene(cappedSave, "ch4_final"), true);
-  assert.equal(cappedSave.money, oldPaid ? 201000 : 999999);
-  assert.equal(progress.prizeReceived, oldPaid ? undefined : 99);
+  assert.equal(cappedSave.money, oldPaid ? before : 999999);
+  assert.equal(progress.prizeReceived, oldPaid ? oldReceipt : 99);
   const saved = JSON.parse(JSON.stringify(cappedSave));
   progress.part = "tournament";
   assert.equal(completeChapterFourScene(cappedSave, "ch4_final"), true);

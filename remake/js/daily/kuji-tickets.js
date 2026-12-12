@@ -1,7 +1,7 @@
 // くじ券（GCH25・2026-12-04 オーナー「無料券とくじ券は同じです　くじ券で3連(6枚消費)とかにしたい」）。
-// どのくじにも、1枚500円分として使える（1回500円のくじは1枚・1,000円なら2枚・10,000円の限定台くじなら20枚で1回。core/rules.js の kujiTicketsPerDraw）。
+// どのくじにも、1枚500円分として使える（1回500円のくじは1枚・1,000円なら2枚・20,000円の限定台くじなら40枚で1回。core/rules.js の kujiTicketsPerDraw）。
 // もらえる所: アワードの報酬（core/award-rewards.js）・Dr.fookah での買い物（1回の会計の5,000円ごとに1枚。daily/shop.js）・
-// 持っている限定の台が当たった時（daily/kuji.js）・第5章の寄り道（出張シーシャの依頼・各地の店めぐり帳）。周回（NG+）へ持ち越す（core/carry.js）。
+// 券付き景品・持っている限定の台が当たった時（daily/kuji.js）・第5章の寄り道（出張シーシャの依頼・各地の店めぐり帳）。周回（NG+）へ持ち越す（core/carry.js）。
 // 心得の盤・大会・エンディングの条件には使わない（#2455）。保存は呼び出し側が行う。
 import { state } from "../core/state.js";
 import { KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX } from "../core/rules.js";

@@ -665,7 +665,9 @@ await suite("ch4-full-flow", async check => {
     assert.equal((await get(page)).money, before.money + 300000, "First place pays the Chapter 4 prize once");
     await loadSlot(page);
     await page.locator(scene("ch4_result")).waitFor({ timeout: 60000 });
-    assert.equal((await get(page)).money, before.money + 300000, "LOAD must not pay the prize twice");
+    const loaded = await get(page);
+    assert.equal(loaded.money, before.money + 300000, "LOAD must not pay the prize twice");
+    assert.equal(loaded.flags._ch4.prizeReceived, 300000, "LOAD keeps the credited amount");
   }, { reducedMotion: "reduce" });
 });
 

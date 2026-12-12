@@ -676,6 +676,7 @@ await suite('ch2-tournament',async check=>{
     assert.deepEqual(resumed.flags._ch2_tournament.craft.tournamentStory.seen,['opening','packed','waiting','interlude_pull','serve','interlude1','interlude2','interlude3','tasting','preresult']);
     await page.locator(t('continue')).click();await phone(page);await page.locator(t('complete')).waitFor();
     let s=await get(page);assert(s.flags._ch2_tokyo_invitation);assert(s.flags._ch2_taste_distant);assert(!s.flags.ch2_taste_recovered);assert.equal(s.phase,'cleared');assert.equal(s.day,28);assert.equal(s.slot,1);
+    assert.match(await page.locator(t('prize')).textContent(), /優勝賞金 100,000円/);
     // 初期所持金23,456円 + 第2章優勝賞金100,000円。
     for(const key of ['tournament','lovers','loverSince','lastDate','contacts','keepsakes','relationshipMemories','money','stats'])assert.deepEqual(s[key],key==='money'?before.money+100000:before[key],key);
     assert.deepEqual(s.inbox[0],before.inbox[0]);assert.equal(s.inbox.filter(i=>i.id.startsWith('ch2_tournament_sumi_')).length,2);

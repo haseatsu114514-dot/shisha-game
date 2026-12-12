@@ -1986,13 +1986,13 @@ await suite("look_vertical", async (check) => {
   // GCH18〜GCH24: くじタブはソシャゲのガチャ画面。バナー（PICK UP・名前・値段 → S賞＝大当たりの絵と帯 → 玉の残り）→ 当たる物（賞ごとに1行）→ 回数と引くボタン。
   // 390×844 では、スクロールしないで全部見える（2026-12-03 オーナー「スクロールしなくて一画面でわかるように」）。
   // 中身がいちばん多い第5章の限定台くじ（S賞3種・くじ券あり・券とお金のボタンが2つ）で確かめる。回数は − ＋ で選び、くじ券で3連を引く
-  // （くじ券は1枚500円分なので、1回10,000円の限定台くじは1回20枚・GCH25）。
+  // （くじ券は1枚500円分なので、1回20,000円の限定台くじは1回40枚）。
   await check("kuji-tab-gacha-banner-fits-one-screen", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const { openShop } = await import("./js/daily/shop.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 300000, kujiTickets: 60 });
+      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 300000, kujiTickets: 120 });
       s.flags._kuji_seen = true;
       void openShop({ direct: true });
     });
@@ -2005,18 +2005,18 @@ await suite("look_vertical", async (check) => {
     const count = page.locator(t("sheet-kuji-g20000-count"));
     await draw.waitFor();
     const row = page.locator(".vt-sheet-pane .s-kuji-row");
-    assert.match(await row.innerText(), /限定台くじ[\s\S]*1回 ¥10,000[\s\S]*大当たり[\s\S]*S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 3\/3[\s\S]*玉の残り\s*30\/30/);
+    assert.match(await row.innerText(), /限定台くじ[\s\S]*1回 ¥20,000[\s\S]*大当たり[\s\S]*S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 3\/3[\s\S]*玉の残り\s*30\/30/);
     // S賞（大当たり）: 限定の台3種の絵と、その横に名前
     assert.equal(await row.locator(".s-kuji-pickup-item img").count(), 3, "S賞の台3種の絵がバナーに並ぶ");
     assert.deepEqual(await row.locator(".s-kuji-pickup-name").allInnerTexts(), ["MELTY PUFF柄の特注台", "橙須限定色の特注台", "名入れの特注台（逢縁）"]);
     // 当たる物: A・B・C賞とラストワン賞。ラストワン賞は括弧の説明なしの短い一行
     assert.deepEqual(await row.locator(".s-kuji-prize .s-kuji-prize-rank").allInnerTexts(), ["A賞", "B賞", "C賞", "ラストワン賞"]);
     assert.equal(await row.locator(".s-kuji-prize.s-rank-LAST .s-kuji-prize-names").innerText(), "最後の1玉を引いた人にもう1つ");
-    // 回数: 最初は持っているくじ券で引ける回数（60枚で3連）。券の札（枚数だけ）とボタン2つ
+    // 回数: 最初は持っているくじ券で引ける回数（120枚で3連）。券の札（枚数だけ）とボタン2つ
     assert.equal(await count.innerText(), "3連");
-    assert.equal((await page.locator(t("sheet-kuji-pass-g20000")).innerText()).replace(/\s+/g, ""), "くじ券60枚");
+    assert.equal((await page.locator(t("sheet-kuji-pass-g20000")).innerText()).replace(/\s+/g, ""), "くじ券120枚");
     assert.deepEqual(await page.locator(".vt-sheet-pane .s-kuji-draws .rs-btn").allInnerTexts().then(all => all.map(s => s.replace(/\s+/g, ""))),
-      ["くじ券で3連60枚使う", "3連引く¥30,000"]);
+      ["くじ券で3連120枚使う", "3連引く¥60,000"]);
     const layout = () => page.evaluate(() => {
       const body = document.querySelector(".vt-sheet-pane .rs-body");
       const view = body.getBoundingClientRect();
@@ -2050,11 +2050,35 @@ await suite("look_vertical", async (check) => {
     for (const part of ["count", "draws"]) assert(inside(low[part], low.view), `${part} は低い画面でも開いてすぐ見える ${JSON.stringify(low)}`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-664.png` });
     await page.setViewportSize(TALL.viewport);
-    // 縦画面の写しの「くじ券で3連」を押すと、元のボタンが動き、くじ券が60枚減る（お金は使わない）。
+    // A賞のうち4種とB賞だけ、景品ラインナップの明細にくじ券20枚の特典を載せる。
+    await page.locator(t("sheet-kuji-g20000-lineup-A")).tap();
+    const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
+    const items = catalog.locator(".s-kuji-catalog-item");
+    const bonus = "くじ券20枚付き";
+    await items.filter({ hasText: "天穹ファンネル" }).waitFor();
+    assert.equal(await items.filter({ hasText: bonus }).count(), 4);
+    for (const name of ["ロートスプラスHMD", "紅蓮アマバースト", "フラット炭PRO（6箱）", "キューブ炭PRO（6箱）"]) {
+      assert((await items.filter({ hasText: name }).innerText()).includes(bonus), `${name}に${bonus}`);
+    }
+    await page.locator(t("sheet-kuji-catalog-B")).tap();
+    const bundle = items.filter({ hasText: "本店の葉 5種セット（各60g）" });
+    assert((await bundle.innerText()).includes(bonus), "B賞のセットにもくじ券20枚付き");
+    for (const [rank, name] of [["C", "AH バニラ"], ["S", "MELTY PUFF柄の特注台"]]) {
+      await page.locator(t(`sheet-kuji-catalog-${rank}`)).tap();
+      await items.filter({ hasText: name }).waitFor();
+      assert.equal(await items.filter({ hasText: bonus }).count(), 0, `${rank}賞は特典の対象外`);
+    }
+    await page.locator(t("sheet-kuji-lineup-close")).tap();
+    // 先頭3玉を紅蓮・B賞・C賞に揃える。3連の支払いは120枚、特典は20枚が2口。
+    await page.evaluate(() => {
+      const box = window.__remake.state.kuji.g20000;
+      const priority = box.prizes.map(p => p.equipId === "flare_amaburst" ? 0 : p.rank === "B" ? 1 : p.rank === "C" ? 2 : 3);
+      box.order.sort((a, b) => priority[a] - priority[b]);
+    });
     await ticket.tap();
-    await page.waitForFunction(() => window.__remake.state.kujiTickets === 0);
+    await page.waitForFunction(() => window.__remake.state.kuji.g20000.drawn === 3);
+    assert.equal(await page.evaluate(() => window.__remake.state.kujiTickets), 40);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 300000);
-    assert.equal(await page.evaluate(() => window.__remake.state.kuji.g20000.drawn), 3);
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
 
   // くじ券（アワードの報酬・Dr.fookah の買い物のサービスなど）を持っている時は、ほかのくじでも回数の段に券の札（枚数だけ）と「くじ券で◯連」。
