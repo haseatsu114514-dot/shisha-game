@@ -1,29 +1,29 @@
 // 砂丘での二人の呼び方は ch4_desert.json に合わせる。左がヌール、右がなる。
 const calls = {
-  start: ["ハジメ、手加減しないよ！", "はじめ、勝負だ！"],
-  startFast: ["今日の砂、速いでしょ？", "おっ、板が走るな！"],
-  bolt: ["あっ、それも拾うの？", "よく拾ったな！"],
-  extended: ["えっ、まだ加速するの？", "そこでつなぐか！"],
-  flow: ["そこ、私も狙ってた！", "その砂、よく滑るだろ？"],
-  boost: ["わっ、ハジメが本気だ！", "ここまで取っといたのか！"],
-  trick: ["くるっときれいに回ったね！", "おっ、いい回転だ！"],
-  double: ["目、回ってない？", "今の、あとで教えろよ！"],
-  land: ["着地、私より上手かも！", "膝、うまく使ったな！"],
-  near: ["ひゃっ、すれすれ！", "今の、わざと寄せたのか？"],
-  smash: ["岩まで吹っ飛んだ！", "岩ごとかよ！"],
-  recover: ["もう立てたの？　速い！", "よし、戻ってきたな！"],
-  fall: ["大丈夫？　焦らないで！", "慌てんな、まだいける！"],
-  passed: ["あっ、抜いたなー！", "くっそ、そこで抜くか！"],
-  pass: ["お先に、ハジメ！", "そこ、空いてたぜ！"],
-  ahead: ["私を置いてく気？", "くっそ、いい滑りだな！"],
-  behind: ["ほら、追いついてみて！", "追いついてこいよ！"],
-  close: ["ふふ、いい勝負だね！", "並ぶと燃えるな！"],
-  hill: ["この坂、私のお気に入り！", "もう一本滑りてえな！"],
-  fun: ["ハジメ、楽しいでしょ？", "ははっ、楽しいなこれ！"],
-  sand: ["口、閉じて！　砂入るよ！", "……口に砂、入った"],
-  finishAhead: ["まだ追いつけるもん！", "まだだ、追い抜くぞ！"],
-  finishBehind: ["先に着いちゃうよー！", "最後まで気は抜かねえよ"],
-  finishClose: ["やだ、負けたくない！", "絶対に負けねえ！"],
+  start: [["ハジメ、手加減しないよ！", "serious"], ["はじめ、勝負だ！", "excited"]],
+  startFast: [["今日の砂、速いでしょ？", "smile"], ["おっ、板が走るな！", "smile"]],
+  bolt: [["あっ、それも拾うの？", "surprise"], ["よく拾ったな！", "smile"]],
+  extended: [["えっ、まだ加速するの？", "surprise"], ["そこでつなぐか！", "surprise"]],
+  flow: [["そこ、私も狙ってた！", "serious"], ["その砂、よく滑るだろ？", "normal"]],
+  boost: [["わっ、ハジメが本気だ！", "surprise"], ["ここまで取っといたのか！", "serious"]],
+  trick: [["くるっときれいに回ったね！", "smile"], ["おっ、いい回転だ！", "smile"]],
+  double: [["目、回ってない？", "normal"], ["今の、あとで教えろよ！", "smile"]],
+  land: [["着地、私より上手かも！", "blush"], ["膝、うまく使ったな！", "normal"]],
+  near: [["ひゃっ、すれすれ！", "surprise"], ["今の、わざと寄せたのか？", "surprise"]],
+  smash: [["岩まで吹っ飛んだ！", "surprise"], ["岩ごとかよ！", "surprise"]],
+  recover: [["もう立てたの？　速い！", "smile"], ["よし、戻ってきたな！", "excited"]],
+  fall: [["大丈夫？　焦らないで！", "sad"], ["慌てんな、まだいける！", "serious"]],
+  passed: [["あっ、抜いたなー！", "surprise"], ["くっそ、そこで抜くか！", "serious"]],
+  pass: [["お先に、ハジメ！", "smile"], ["そこ、空いてたぜ！", "smile"]],
+  ahead: [["私を置いてく気？", "sad"], ["くっそ、いい滑りだな！", "smile"]],
+  behind: [["ほら、追いついてみて！", "normal"], ["追いついてこいよ！", "excited"]],
+  close: [["ふふ、いい勝負だね！", "blush"], ["並ぶと燃えるな！", "excited"]],
+  hill: [["この坂、私のお気に入り！", "smile"], ["もう一本滑りてえな！", "smile"]],
+  fun: [["ハジメ、楽しいでしょ？", "smile"], ["ははっ、楽しいなこれ！", "excited"]],
+  sand: [["口、閉じて！　砂入るよ！", "serious"], ["……口に砂、入った", "sad"]],
+  finishAhead: [["まだ追いつけるもん！", "serious"], ["まだだ、追い抜くぞ！", "serious"]],
+  finishBehind: [["先に着いちゃうよー！", "smile"], ["最後まで気は抜かねえよ", "normal"]],
+  finishClose: [["やだ、負けたくない！", "serious"], ["絶対に負けねえ！", "serious"]],
 };
 
 // 先頭の走行距離で間を空け、抜きつ抜かれつや技の直後を優先する。
@@ -31,7 +31,7 @@ const windows = [0, .13, .32, .51, .7, .88];
 
 export function createChatter() {
   const said = new Set();
-  let voice, index, next, until, text, pending, lead;
+  let voice, index, next, until, text, expression, pending, lead;
 
   function reset(g) {
     voice = g.rival?.who === "naru" ? 1 : 0;
@@ -90,10 +90,10 @@ export function createChatter() {
     pending = null;
     said.add(key);
     index++;
-    text = calls[key][voice];
+    [text, expression] = calls[key][voice];
     until = g.t + 1.9;
     next = g.t + 5;
     return text;
   }
-  return { reset, event, line };
+  return { reset, event, line, get expression() { return expression; } };
 }

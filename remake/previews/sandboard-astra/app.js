@@ -152,7 +152,7 @@ function tick(now) {
   else {
     // Give a first-time rider time to read and act on short practice windows.
     const assist = g.course.practice && (canJumpBig(g) || canRecover(g) ||
-      (g.airKind === "big" && g.air <= .5 && g.landingPress === null));
+      (g.airKind === "big" && g.air <= .5));
     accumulator += elapsed * (assist ? .4 : 1);
     const input = {left:false,right:false};
     for (const key of held.values()) input[key] = true;
