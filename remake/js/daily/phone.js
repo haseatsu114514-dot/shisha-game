@@ -359,10 +359,12 @@ export function morningMessages(opts = {}) {
     opts.tournamentDay || again ? "must" : storyPaceClass(m), { expiring: m.trigger_condition === "lime_exchanged" });
   }
   // 物語の約束がある朝はデートを出さず、記念日も約束を伴わない文面にする。
-  // 恋人になる前から残った♥3の外出だけは、デートのない朝に回す。
+  // 交際前から残った♥3の外出と、栞の仕事用の来店案内はデートのない朝に回す。
   // 未読・同行中・大事な話題がある相手を先に外す。選んだ後に外すと、ほかの人の順番まで止まる。
   const meet = m => m?.type === "invitation" && !isWorkInvite(m);
-  const occupied = cands.some(c => meet(c.m) && !(isLover(c.m.sender) && /^outing_/.test(c.m.accept_event) && !c.m.priority))
+  const canWait = m => isLover(m.sender) && !m.priority && !m.origin_id
+    && (/^outing_/.test(m.accept_event) || m.id === "lime_minto_day4");
+  const occupied = cands.some(c => meet(c.m) && !canWait(c.m))
     || inbox.some(i => i.day === state.day && meet(i.msg));
   const exclude = [...blocked, ...cands.filter(c => c.m.priority > 0).map(c => c.m.sender)];
   const lovers = loverMessages({ ...opts, exclude, carryMorning: true, invitations: !occupied && opts.invitations !== false });
@@ -569,9 +571,9 @@ export function deliverLimeMessage(m) {
 const FIRST_LIME_ID = "lime_tsumugi_first";
 const FIRST_LIME_FALLBACK_DAY = 3;
 const firstLime = () => DB.lime.find((m) => m.id === FIRST_LIME_ID);
-/** まだ一通も届いていない第1章か（受信箱のある旧セーブには届けない） */
+/** まだ一通も届いていない第1章か。既に交際中のつむぎから初対面の挨拶を届け直さない。 */
 const firstLimeWaiting = () => state.chapter === 1
-  && !state.flags._first_lime_sent && !(state.inbox || []).length && !!firstLime();
+  && !state.flags._first_lime_sent && !(state.inbox || []).length && !isLover("tsumugi") && !!firstLime();
 
 /** 最初のLIMEを届ける。戻り値=届いた件数（0か1） */
 export function deliverFirstLime() {

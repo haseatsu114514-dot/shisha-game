@@ -399,4 +399,17 @@ function checkRulesQuiet(rows) {
   assert.equal(other.inbox.length, 0, "LOAD前の操作を別の保存へ書かない");
   console.log("[LIME] PASS ch5 outgoing invites: 16 friends / 6 dates, time, fare, place, pending, completion, LOAD");
 }
+
+// 初回配信の印も受信箱も無い交際済みの保存。出会った頃の挨拶や仕事用の勧誘で私用のデートを塞がない。
+for (const id of ["tsumugi", "minto"]) {
+  const s = core.newGame();
+  Object.assign(s, { chapter: 1, phase: "daily", slot: 0, day: 4, money: 30000 });
+  contact(s, id);
+  lover(s, 3, id);
+  s.loverEventsSeen = [`lover_${id}_lv1`];
+  if (id === "minto") Object.assign(s.flags, { _minto_identity_revealed: true, _minto_name_known: true });
+  phone.deliverMorning();
+  phone.deliverMorning();
+  assert.deepEqual(s.inbox.filter(i => i.msg.sender === id).map(i => i.msg.accept_event), [`date_${id}`]);
+}
 console.log("[lime pacing] PASS");
