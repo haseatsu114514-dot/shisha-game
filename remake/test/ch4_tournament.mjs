@@ -75,6 +75,9 @@ function drive(value, cs, { failAt = -1, failureKind = "burnt" } = {}) {
 function useLegacyRules(p, version) {
   p.rulesVersion = version;
   p.votes = Object.fromEntries(chapterFourJudges(p).map(judge => [judge, p.votes[judge]]));
+  // 旧版の試合は、接戦の配り方（VBD04）より前。審査の票と見せる票を分けていない。
+  delete p.closeRace;
+  delete p.judged;
 }
 // No fixed victory or prize from the opening; a complete real-scored run wins and pays only once.
 {
@@ -125,17 +128,21 @@ function useLegacyRules(p, version) {
   divergent.careHistory[1].score = 96;
   const p = drive(entry(), divergent);
   assert.equal(p.result.rulesVersion, CH4_RULES_VERSION);
-  assert(new Set(CH4_JUDGES.map(j => JSON.stringify(p.votes[j]))).size > 1, "審査員別の重みが実票に出る");
+  // 審査の票（順位を決める票）。接戦の配り方（VBD04）で見せる票は、この順位のまま差を詰める。
+  assert(new Set(CH4_JUDGES.map(j => JSON.stringify(p.judged[j]))).size > 1, "審査員別の重みが実票に出る");
   const agreed = drive(entry(), craft(100));
   for (const judge of CH4_JUDGES) {
     const expected = agreed.roundVotes.reduce((sum, r) => {
       const spend = Object.values(r[judge].points).reduce((a, b) => a + b, 0);
       return sum + (spend >= 2 ? spend - 1 : spend);
     }, 0);
-    assert.equal(agreed.votes[judge].hajime, expected, "満点の一台が各審査員の本命票を得る");
+    assert.equal(agreed.judged[judge].hajime, expected, "満点の一台が各審査員の本命票を得る");
   }
   assert.equal(agreed.result.rows[0].id, "hajime");
   assert(agreed.result.rows.slice(1).every(row => row.points > 1), "他3人にも比較票が入る");
+  assert.deepEqual(agreed.result.rows.map(row => row.id), chapterFourStandings({ ...agreed, votes: agreed.judged }).map(row => row.id));
+  const [top, next] = agreed.result.rows;
+  assert(top.points - next.points >= 1 && top.points - next.points <= 3, "満点の一台でも見せる票は接戦");
 }
 // Poor complete craft loses; burnt/cold/leaf failure cannot be promoted to a completed victory.
 for (const [failAt, failureKind] of [[-1, null], [8, "burnt"], [9, "cold"], [10, "leaf"]]) {
