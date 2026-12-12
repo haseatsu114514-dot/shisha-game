@@ -146,7 +146,8 @@ await suite("save-transfer", async check => {
     assert.equal(await page.locator("#modal.show").count(), 0, "Escape must close DATA without opening online backup");
     await titleMenu.locator('[data-test="vt-title-save-transfer"]').click();
     await backup.getByRole("button", { name: "オンラインのセーブを確認" }).click();
-    await backup.locator('[data-test="sheet-cloud-save-login"]').waitFor();
+    // DATA のシートを閉じた後、ログインは通常の選択肢として表示される。
+    await page.locator('[data-test="vt-menu-choices"] [data-test="vt-cloud-save-login"]').waitFor();
   }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check("transfer-code-restores-current-save-and-settings-in-empty-profile", async page => {
