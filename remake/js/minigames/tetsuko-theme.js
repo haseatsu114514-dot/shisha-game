@@ -9,8 +9,8 @@
 
 import { hasUi } from "./tetsuko-art.js";
 
-const W = 1280, H = 720;
-/** 外枠の寸法（1280×720 の px）。窓は inset の位置で角を丸めて切り抜き、切り口の厚みの分だけ内側から裏口が見える。 */
+const W = 640, H = 1136;
+/** 外枠の寸法（縦長の SVG 原寸）。窓は inset の位置で角を丸めて切り抜き、切り口の厚みの分だけ内側から裏口が見える。 */
 export const FRAME = Object.freeze({ inset: 14, radius: 22, edge: 6 });
 /** 演出の長さ。CSS の animation（1.2s）より少し長く、終わったら演出の層を外す。 */
 export const INTRO_MS = 1400;
@@ -80,11 +80,11 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   function aim() {
     if (!host || !card) return;
     const box = host.getBoundingClientRect(), at = logo.getBoundingClientRect();
-    const k = box.width / W;
+    const k = box.width / host.offsetWidth;
     if (!k || !at.width) return;
     const cx = (at.left - box.left + at.width / 2) / k, cy = (at.top - box.top + at.height / 2) / k;
-    card.style.setProperty("--tt-to-x", `${Math.round(cx - W / 2)}px`);
-    card.style.setProperty("--tt-to-y", `${Math.round(cy - H * 0.46)}px`);
+    card.style.setProperty("--tt-to-x", `${Math.round(cx - intro.offsetWidth / 2)}px`);
+    card.style.setProperty("--tt-to-y", `${Math.round(cy - intro.offsetHeight * 0.46)}px`);
   }
   return {
     nodes: [logo, frame, intro].filter(Boolean),

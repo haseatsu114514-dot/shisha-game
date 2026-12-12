@@ -13,6 +13,8 @@ import { chapterThreeMapModel } from "../js/chapters/ch3-map-model.js";
 import { classifyFlag } from "../js/core/carry.js";
 import { AFFINITY_RANK_PTS } from "../js/core/stats.js";
 import { availableOptionalScenes, commitOptionalRead } from "../js/chapters/ch3-story-wiring.js";
+import { tetsukoBackdoorText } from "../js/minigames/tetsuko-shop.js";
+import { visitorBookEntry } from "../js/minigames/tetsuko-visitors.js";
 
 function departure({ member = false, legacy = false } = {}) {
   const value = newState();
@@ -183,6 +185,27 @@ function nextWindow(value) {
   assert.equal(list.find(item => item.id === "park_walk").ok, true);
   assert.equal(list.find(item => item.id === "tetsuko").ok, true, "The cat rests you, so tiredness must not lock her");
   assert.equal(claimChapterThreeOuting(value, window.id, "mukai_help"), null);
+}
+
+// 第3章と第5章で同じ買い置きを見る。入口とMENUを開くだけなら、来客も食数も確定しない。
+{
+  const visitors = { foodDay: 34, meal: "bonito", servings: 4 };
+  const value = { chapter: 3, day: 33, flags: { _tetsuko_time: { visitors } } };
+  assert.match(tetsukoBackdoorText(value), /ベンチ/);
+  assert.equal(visitorBookEntry(value).record.servings, 4);
+  value.day++;
+  assert.match(tetsukoBackdoorText(value), /もう一匹/);
+  Object.assign(value, { chapter: 5, day: 80 });
+  assert.match(tetsukoBackdoorText(value), /もう一匹/);
+  assert.deepEqual(visitors, { foodDay: 34, meal: "bonito", servings: 4 });
+  value.flags._tetsuko_time.visitors = { foodDay: 34, richFood: true };
+  assert.equal(visitorBookEntry(value).record.servings, 1, "食数のない旧セーブは一皿");
+  assert.match(tetsukoBackdoorText(value), /もう一匹/);
+  value.flags._tetsuko_time.visitors = { foodDay: 80 };
+  assert.equal(visitorBookEntry(value), null, "無料の小皿だけでは図鑑は開かない");
+  assert.match(tetsukoBackdoorText(value), /ベンチ/);
+  value.flags._tetsuko_time.visitors = { visits: { mint: 1 } };
+  assert.equal(visitorBookEntry(value).selected, "mint", "三毛に会っていなくても会った猫から開く");
 }
 
 // てつこ（#1993）: mukaiの裏口で毎回選べる。体力だけ少し戻し、能力・お金は付かない。背景は裏口（街の道）。

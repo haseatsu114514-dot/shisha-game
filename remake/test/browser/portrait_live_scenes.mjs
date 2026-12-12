@@ -663,6 +663,96 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await tab.getAttribute("aria-current"), "true");
   }, options);
 
+  await check("tetsuko-stock-between-daily-visits", async page => {
+    await start(page, { chapter: 3, day: 34, money: 1000, met: { minto: true } });
+    const tap = id => button(page, "tetsuko-" + id).tap();
+    const visit = async days => {
+      await page.evaluate(async days => {
+        const { state } = await import("./js/core/state.js");
+        const t = await import("./js/minigames/tetsuko-time.js");
+        state.day += days;
+        window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
+      }, days);
+      await native(page, "tetsuko");
+    };
+    const leave = async () => {
+      await tap("time-back");
+      await tap("quit-confirm");
+      return page.evaluate(async () => {
+        const { state } = await import("./js/core/state.js");
+        const { settleTetsukoTime } = await import("./js/minigames/tetsuko-time.js");
+        const result = await window.catVisit;
+        const settlement = settleTetsukoTime(state, result);
+        const duplicate = settleTetsukoTime(state, result);
+        const { servings, visits } = state.flags._tetsuko_time.visitors;
+        return { money: state.money, slot: state.slot, day: state.day, servings, visits, settlement, duplicate };
+      });
+    };
+    await visit(0);
+    await button(page, "activity-tutorial-skip").tap();
+    await tap("pantry-open");
+    assert(await button(page, "tetsuko-food-tuna").isDisabled());
+    await tap("food-fish");
+    await tap("pantry-close");
+    await tap("pantry-open");
+    assert(await button(page, "tetsuko-leave-food").isChecked());
+    await tap("food-bonito");
+    await tap("pantry-confirm");
+    assert.match(await button(page, "tetsuko-pantry-open").innerText(), /あと4食/);
+    await tap("pantry-open");
+    assert.match(await button(page, "tetsuko-pantry-stock").innerText(), /あと4回分/);
+    await tap("pantry-close");
+    const first = await leave();
+    assert.equal(first.money, 200);
+    assert.equal(first.servings, 4);
+    assert.equal(first.day, 34);
+    assert.equal(first.slot, 1);
+    assert.deepEqual(first.settlement, { committed: false, memoriesSaved: true });
+    assert.deepEqual(first.duplicate, { committed: false });
+    // 日常を何日進めても、次にのぞく時の一食だけ。知っているみんとに似た子と会える。
+    await visit(6);
+    const guest = button(page, "tetsuko-guest-mint");
+    await guest.waitFor();
+    assert.equal(await guest.getAttribute("data-meal"), "true");
+    assert.match(await guest.innerText(), /ハッカ/);
+    await guest.tap();
+    await page.locator('.tt-visitor[data-meal="true"][data-trick]').waitFor();
+    const second = await leave();
+    assert.equal(second.visits.mint, 1);
+    assert.equal(second.servings, 3);
+    assert.equal(second.money, 200);
+    assert.equal(second.day, 40);
+    assert.equal(second.slot, 1);
+    assert.deepEqual(second.duplicate, { committed: false });
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("tetsuko-ch5-mukai-keeps-ch3-stock", async page => {
+    await start(page, { chapter: 5, day: 80, money: 2000, met: { minto: true, mashiro: true } });
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      localStorage.setItem("suien_activity_tutorial_tetsuko_time", "1");
+      Object.assign(state.flags, {
+        _ch2_region: "tokyo", _ch3_outings: { tetsuko: 5 }, _tetsuko_name_known: true,
+        _tetsuko_time: { playedDay: 38, visitors: { visits: { calico: 1 }, foodDay: 39, servings: 3, meal: "bonito" } },
+      });
+      const { performTokyoSpot, tokyoSpotsNow } = await import("./js/chapters/ch5-tokyo.js");
+      window.mukaiTrip = performTokyoSpot(tokyoSpotsNow().find(spot => spot.id === "ch5_tokyo_mukai"));
+    });
+    const choice = button(page, "vt-tokyo-mukai-tetsuko");
+    await choice.tap();
+    await native(page, "tetsuko");
+    await button(page, "tetsuko-guest-mint").tap();
+    await button(page, "tetsuko-time-back").tap();
+    await button(page, "tetsuko-quit-confirm").tap();
+    const after = await page.evaluate(async () => {
+      const result = await window.mukaiTrip;
+      const { state } = await import("./js/core/state.js");
+      const visitors = state.flags._tetsuko_time.visitors;
+      return { result, money: state.money, slot: state.slot, servings: visitors.servings, visits: visitors.visits.mint };
+    });
+    assert.deepEqual(after, { result: { used: false, exerted: false }, money: 2000, slot: 1, servings: 2, visits: 1 });
+  }, options);
+
   await check("tetsuko-open-and-close-notebook", async page => {
     await start(page);
     await page.evaluate(async () => {

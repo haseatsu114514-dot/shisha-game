@@ -160,10 +160,17 @@ await suite("portrait-games", async check => {
       await guide.locator('[data-test="activity-tutorial-skip"]').tap();
       await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("cat")]);
-      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("time-back")], { tap: 44 });
+      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("pantry-open"), t("time-back")], { tap: 44 });
       const yard = await page.locator(".tt-yard").boundingBox();
-      const zoom = await page.locator(".tt-yard").evaluate(node => Number(node.style.getPropertyValue("--cam-k")));
-      assert(zoom >= 1 && zoom <= 1.05, "通常時は鉄虎と周囲が一緒に見える引きの構図");
+      for (const selector of [t("time-screen"), ".tt-yard", ".tt-cam-play", ".tt-cam-set"]) {
+        const size = await page.locator(selector).evaluate(node => {
+          const box = node.getBoundingClientRect();
+          return { width: box.width, x: box.left, logical: node.offsetWidth, transform: getComputedStyle(node).transform };
+        });
+        assert.equal(size.logical, 640, selector + " は縦の舞台の幅で計算する");
+        assert(Math.abs(size.width - page.viewportSize().width) <= 1 && Math.abs(size.x) <= 1, selector + " は左右を切らない");
+        assert.equal(size.transform, "none", selector + " は拡大や追従をしない");
+      }
       assert(yard.height >= page.viewportSize().height * .75, "裏口の絵が縦画面の4分の3を占める");
       for (const button of await page.locator(".tt-dock .tt-act").all()) {
         const rect = await button.boundingBox(), label = await button.locator(".tt-act-label").boundingBox(), icon = await button.locator(".tt-act-token").boundingBox();
@@ -443,6 +450,9 @@ await suite("portrait-games", async check => {
     await guide.waitFor({ state: "hidden" });
     await page.locator(`${t("result")}[data-filled="1"]`).waitFor({ timeout: 120000 });
     await boxesInside(page, [t("result"), t("result-paws"), t("result-ember-60")]);
+    const card = await page.locator(t("result")).boundingBox(), shutter = await page.locator(t("photo")).boundingBox();
+    assert(shutter.y + shutter.height <= card.y + 1, "the gift card leaves the farewell photo button clear");
+    assert(await page.locator(t("pantry-open")).isEnabled(), "food can still be left after the last turn");
     assert(Number(await page.locator(t("result")).getAttribute("data-gain")) >= 2, "going home always adds to the bond");
   }, { ...PHONE, pageEntry: frame("tetsuko.html?shot=end&bond=58&mood=grumpy"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
 
