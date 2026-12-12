@@ -189,6 +189,7 @@ await suite("hobby-gear", async check => {
     await frame.waitFor();
     assert.equal(new URL(await frame.getAttribute("src")).searchParams.get("phones"), "1");
     const inside = page.frameLocator(t("dj-frame"));
+    await inside.locator("#title-start").click();
     await inside.locator("#set-gear").waitFor();
     assert.equal(await inside.locator("#set-gear").innerText(), "ヘッドホン：▶の判定が¼拍広い（PERFECT 1.5倍）");
     await page.evaluate(() => G.abort.abort());

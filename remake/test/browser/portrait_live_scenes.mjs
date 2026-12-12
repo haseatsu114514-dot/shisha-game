@@ -643,6 +643,7 @@ await suite("portrait_live_scenes", async check => {
     const guide = frame.locator('[data-test="activity-tutorial"][data-activity="dj"]');
     const skip = guide.locator('[data-test="activity-tutorial-skip"]');
     const playing = frame.locator('#deck-a[data-playing="true"]');
+    await frame.locator("#title-tutorial").tap();
     await guide.waitFor();
     await expectPortrait();
     assert.equal(await guide.getAttribute("data-speaker"), "yoru");

@@ -527,6 +527,8 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
 #stage[data-portrait-scene="dj"] {
   inset: 0; width: var(--vt-width); height: 100dvh;
   margin-inline: auto; transform: none;
+  /* SET 選択時に親がスクロールしていても、DJ の戻るボタンを画面外へ押し出さない。 */
+  overflow: clip;
 }
 #stage[data-portrait-scene="floor"] .tonari-floor { --tf-pad-l: 10px; --tf-pad-r: 10px; --tf-side: 0px; }
 #stage[data-portrait-scene="floor"] .tf-stage { top: 90px; transform: none; }
