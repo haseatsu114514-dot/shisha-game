@@ -404,6 +404,13 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_party_sumi_cover", "progression"], // 打ち上げの修羅場の後にスミさんの締めを読んだ（chapters/ch5-party.js・#4690）
   ["_ch5_shop_talks", "progression"],
   ["_ch5_catering", "progression"], // 第5章の出張シーシャの依頼（次に届く日・今の依頼・作った回数。chapters/ch5-catering-model.js）。くじ券そのものは kujiTickets（GCH25 から持ち越す）
+  // 第5章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch5_face_evening", "progression"], // 新人編の初日、はじめの猫の顔を「閉店前は、だいたい」と答えた（三人目の場面で返る）
+  ["_ch5_face_kept", "progression"], // 同じく、描き直そうかと聞いて「そのままでいい」と言われた
+  ["_ch5_cat_timer", "progression"], // ノートの名前で、つむぎが好きな猫にタイマーの横の猫を選んだ（勝負の朝の黒板で返る）
+  ["_ch5_cat_dragon", "progression"], // 同じく、龍の煙を尻尾にした猫を選んだ
+  ["_ch5_doctor_smoke", "progression"], // C.STATIONで博士に「むせない台」のことを言った（勝負の後の共作で返る）
+  ["_ch5_doctor_light", "progression"], // 同じく、器具の青い光のことを聞いた
   ["_ch5_shop_stamps", "progression"], // 第5章の店めぐり帳（判子を押した店・受け取ったくじ券・帳面を開いた印。chapters/ch5-shop-stamps-model.js）。周回では白紙から
   ["_mukai_shift_day", "progression"],
   ["_mashiro_time", "person"],

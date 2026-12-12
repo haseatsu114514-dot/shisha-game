@@ -13,22 +13,40 @@
         { "speaker": "naru", "face": "normal", "text": "前は甘さだけで押してた。今は、二口目に客が息をつけるところを作ってる" },
         { "speaker": "hajime", "face": "normal", "text": "……吸ってる人の速さ、まだ数えてるんだ" },
         { "speaker": "naru", "face": "smile", "text": "癖になった。……お前も、まだ数えてんだろ" },
-        { "speaker": "hajime", "face": "smile", "text": "……ばれてた" }
-      ]
+        { "type": "choice", "prompt": "数える癖について聞かれている", "id": "ch5_naru_count", "choices": [{ "text": "ばれてたと言う", "next": "count_caught" }, { "text": "なるの真似だと言う", "next": "count_copy" }] }
+      ],
+      "branches": {
+        "count_caught": [
+          { "speaker": "hajime", "face": "smile", "text": "……ばれてた" }
+        ],
+        "count_copy": [
+          { "speaker": "hajime", "face": "smile", "text": "……なるの真似だよ" },
+          { "speaker": "naru", "face": "smile", "text": "真似なら、もっとうまくやれ。顔に出てんだよ" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_naru_shop_b",
       "lines": [
         { "speaker": "", "face": "", "text": "閉店前のKEMURIYA。なるが、カウンターを拭きながら顔を上げた。" },
         { "speaker": "naru", "face": "normal", "text": "博士との勝負、準備はどうだ？" },
-        { "speaker": "hajime", "face": "normal", "text": "もう少し、試しておきたいことがあるんだ" },
+        { "type": "choice", "prompt": "勝負の準備について聞かれている", "id": "ch5_naru_ready", "choices": [{ "text": "試したいことがあると言う", "next": "ready_try" }, { "text": "まだ少し怖いと言う", "next": "ready_afraid" }] },
         { "speaker": "naru", "face": "serious", "text": "急かすやつがいたら言え。俺が代わりに文句を言ってやる" },
         { "speaker": "hajime", "face": "smile", "text": "なるがいちばん、急かしそうだけど" },
         { "speaker": "naru", "face": "smile", "text": "……否定はしねえ" },
         { "speaker": "naru", "face": "normal", "text": "閉店後なら、台は空いてる。練習するなら使え" },
         { "speaker": "hajime", "face": "smile", "text": "……それ、急かしてない？" },
         { "speaker": "naru", "face": "smile", "text": "貸すだけだ。使うかどうかは、お前が決めろ" }
-      ]
+      ],
+      "branches": {
+        "ready_try": [
+          { "speaker": "hajime", "face": "normal", "text": "もう少し、試しておきたいことがあるんだ" }
+        ],
+        "ready_afraid": [
+          { "speaker": "hajime", "face": "normal", "text": "……正直、ちょっと怖い" },
+          { "speaker": "naru", "face": "serious", "text": "怖えうちは、手が勝手に確かめに行く。悪くねえ" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_naru_shop_c",
@@ -104,8 +122,19 @@
         { "speaker": "", "face": "", "text": "そのチョコミントを頼んで、席で待った。しばらくして、みんとが一台運んできた。" },
         { "speaker": "", "face": "", "text": "一口目はチョコで、三口目でもミントは尖らない。奥に、少しだけ苦みが残った。" },
         { "speaker": "hajime", "face": "normal", "text": "三口目まで、ちゃんとチョコが前にいる" },
-        { "speaker": "minto", "face": "smile", "text": "でしょ？ 苦いとこは宿題♡ 感想、正直にね。世界一の舌でしょ？" }
-      ]
+        { "speaker": "minto", "face": "smile", "text": "でしょ？ 苦いとこは宿題♡ 感想、正直にね。世界一の舌でしょ？" },
+        { "type": "choice", "prompt": "チョコミントについて聞かれている", "id": "ch5_minto_chocomint", "choices": [{ "text": "苦みは残していいと言う", "next": "choco_keep" }, { "text": "ミントを少し前にと言う", "next": "choco_mint" }] }
+      ],
+      "branches": {
+        "choco_keep": [
+          { "speaker": "hajime", "face": "normal", "text": "奥の苦み、残していいと思う。チョコの甘さが締まるから" },
+          { "speaker": "minto", "face": "smile", "text": "え、そこ褒めるんだ。……じゃあ、宿題が一個減った♡" }
+        ],
+        "choco_mint": [
+          { "speaker": "hajime", "face": "normal", "text": "三口目のあとに、ミントがもう少し欲しいかな" },
+          { "speaker": "minto", "face": "wink", "text": "りょーかいっ。次は、ミントを一歩前に出しとく♡" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_minto_shop_c",

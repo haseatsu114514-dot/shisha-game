@@ -463,10 +463,19 @@
           "portrait_face": "surprise"
         },
         {
-          "speaker": "tsumugi",
-          "face": "baito_evil",
-          "text": "閉店前は、だいたい",
-          "portrait": false
+          "type": "choice",
+          "prompt": "猫の顔について聞かれている",
+          "id": "ch5_tsumugi_face",
+          "choices": [
+            {
+              "text": "閉店前はだいたい、と言う",
+              "next": "face_evening"
+            },
+            {
+              "text": "描き直そうかと聞く",
+              "next": "face_kept"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -478,7 +487,40 @@
           "face": "",
           "text": "ノートの後ろには、注文だけ書いて、まだ猫にできていないページが溜まっていった。"
         }
-      ]
+      ],
+      "branches": {
+        "face_evening": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_evil",
+            "text": "閉店前は、だいたい",
+            "portrait": false
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch5_face_evening"
+          }
+        ],
+        "face_kept": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_normal",
+            "text": "……描き直しましょうか",
+            "portrait": false
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "いや、そのままでいい。……たぶん、当たってる",
+            "portrait": "hajime",
+            "portrait_face": "smile"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch5_face_kept"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_tsumugi_lessons",
@@ -617,6 +659,28 @@
           "text": "描き終えたページを見た。猫が、六匹並んでいる。"
         },
         {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "つむぎちゃんは、どの猫が好き？",
+          "portrait": "hajime",
+          "portrait_face": "smile"
+        },
+        {
+          "type": "choice",
+          "prompt": "好きな猫について聞かれている",
+          "id": "ch5_tsumugi_cat",
+          "choices": [
+            {
+              "text": "タイマーの横で寝る猫",
+              "next": "cat_timer"
+            },
+            {
+              "text": "龍の煙を尻尾にした猫",
+              "next": "cat_dragon"
+            }
+          ]
+        },
+        {
           "speaker": "tsumugi",
           "face": "baito_normal",
           "text": "……じゃあ、はじめさんの猫は、どれですか",
@@ -671,6 +735,30 @@
             "speaker": "",
             "face": "",
             "text": "名前のいくつかには、一度黒く塗って、書き直した跡があった。"
+          }
+        ],
+        "cat_timer": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_normal",
+            "text": "……タイマーの横の子です。急がなくていいって、顔なので",
+            "portrait": false
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch5_cat_timer"
+          }
+        ],
+        "cat_dragon": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_normal",
+            "text": "……龍の尻尾の子です。一回待つのは、私にもできそうなので",
+            "portrait": false
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch5_cat_dragon"
           }
         ]
       }
@@ -871,10 +959,19 @@
           "text": "カウンターの反対の端に、白衣の人がいた。手元にも、同じ青い光がある。"
         },
         {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……むせないんですね。ここの台",
-          "portrait": false
+          "type": "choice",
+          "prompt": "器具について聞かれている",
+          "id": "ch5_tsumugi_device",
+          "choices": [
+            {
+              "text": "むせない台のことを言う",
+              "next": "device_smoke"
+            },
+            {
+              "text": "青い光のことを聞く",
+              "next": "device_light"
+            }
+          ]
         },
         {
           "speaker": "???",
@@ -1003,7 +1100,33 @@
           "portrait": "dr_charcoal",
           "portrait_face": "smile"
         }
-      ]
+      ],
+      "branches": {
+        "device_smoke": [
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……むせないんですね。ここの台",
+            "portrait": false
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch5_doctor_smoke"
+          }
+        ],
+        "device_light": [
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……あの青い光は、何ですか",
+            "portrait": false
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch5_doctor_light"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_tsumugi_look_first",
@@ -1084,15 +1207,19 @@
           "text": "返事をする前に、二人を見た。並んだ肩が、少し上がっている。"
         },
         {
-          "speaker": "tsumugi",
-          "face": "baito_normal",
-          "text": "大丈夫です。甘いのと、すっきりしたの、どっちが好きですか",
-          "portrait": false
-        },
-        {
-          "speaker": "customer",
-          "face": "normal",
-          "text": "甘いの、かな。でも、むせたら恥ずかしくて"
+          "type": "choice",
+          "prompt": "注文について聞かれている",
+          "id": "ch5_tsumugi_first_order",
+          "choices": [
+            {
+              "text": "甘いか、すっきりか聞く",
+              "next": "ask_taste"
+            },
+            {
+              "text": "普段の飲み物を聞く",
+              "next": "ask_drink"
+            }
+          ]
         },
         {"speaker": "", "face": "", "text": "水を二つ運んだ。グラスを置くと、まだ固かったお客さんの指が、ようやく開いた。"},
         {
@@ -1183,7 +1310,35 @@
           "face": "",
           "text": "ノートの新しいページに、猫を二匹描いた。今度は、顔から描けた。"
         }
-      ]
+      ],
+      "branches": {
+        "ask_taste": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_normal",
+            "text": "大丈夫です。甘いのと、すっきりしたの、どっちが好きですか",
+            "portrait": false
+          },
+          {
+            "speaker": "customer",
+            "face": "normal",
+            "text": "甘いの、かな。でも、むせたら恥ずかしくて"
+          }
+        ],
+        "ask_drink": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_normal",
+            "text": "大丈夫です。喫茶店だと、いつも何を飲みますか",
+            "portrait": false
+          },
+          {
+            "speaker": "customer",
+            "face": "normal",
+            "text": "ココア、かな。でも、むせたら恥ずかしくて"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_tsumugi_full_house",
@@ -1551,6 +1706,13 @@
           "portrait_face": "surprise"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch5_face_evening",
+          "next_true": "face_evening_echo",
+          "next_false": "face_kept_check"
+        },
+        {
           "speaker": "tsumugi",
           "face": "baito_smile",
           "text": "じゃあ、ラベンダーにします。少しだけ、ミントを足して",
@@ -1658,7 +1820,33 @@
           "face": "normal",
           "text": "（……休みの日は、つむぎちゃんが開ける）"
         }
-      ]
+      ],
+      "branches": {
+        "face_evening_echo": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_smile",
+            "text": "閉店前でもないのに、ノートの猫と同じ顔です",
+            "portrait": false
+          }
+        ],
+        "face_kept_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch5_face_kept",
+            "next_true": "face_kept_echo"
+          }
+        ],
+        "face_kept_echo": [
+          {
+            "speaker": "tsumugi",
+            "face": "baito_normal",
+            "text": "描き直さなくて、よかったです。あの猫のままです",
+            "portrait": false
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_shop_hands",
@@ -1680,14 +1868,19 @@
           "text": "差し出されたスマホの中で、俺が炭を置いていた。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……こうして見ると、手、遅いですね"
-        },
-        {
-          "speaker": "salaryman",
-          "face": "smile",
-          "text": "遅くていいんですよ。……いつもの置き方です"
+          "type": "choice",
+          "prompt": "大会の動画について聞かれている",
+          "id": "ch5_shop_video",
+          "choices": [
+            {
+              "text": "手が遅いと言う",
+              "next": "video_slow"
+            },
+            {
+              "text": "照れくさいと言う",
+              "next": "video_shy"
+            }
+          ]
         },
         {
           "speaker": "hajime",
@@ -1844,7 +2037,33 @@
           "face": "smile",
           "text": "勝ったあとってのは、そういうもんだ。そのうち、次の注文が来る"
         }
-      ]
+      ],
+      "branches": {
+        "video_slow": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……こうして見ると、手、遅いですね"
+          },
+          {
+            "speaker": "salaryman",
+            "face": "smile",
+            "text": "遅くていいんですよ。……いつもの置き方です"
+          }
+        ],
+        "video_shy": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……自分の手って、見ると照れますね"
+          },
+          {
+            "speaker": "salaryman",
+            "face": "smile",
+            "text": "照れなくていいですよ。……いつもの置き方です"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_opening",
@@ -3386,6 +3605,13 @@
             "text": "……店先で会った人の一行もあります。C.STATIONで、二口目の咳の話をしてくれた"
           },
           {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch5_doctor_light",
+            "next_true": "met_light",
+            "next_false": "met_smoke_check"
+          },
+          {
             "speaker": "dr_charcoal",
             "face": "normal",
             "text": "あの一行も、9000の中にあります"
@@ -3394,6 +3620,28 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（……つむぎちゃんの、あの日の昼だ）"
+          }
+        ],
+        "met_light": [
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "器具の青い光を、まっすぐ聞いてきた人でした"
+          }
+        ],
+        "met_smoke_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch5_doctor_smoke",
+            "next_true": "met_smoke"
+          }
+        ],
+        "met_smoke": [
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "むせない台だと、すぐに気づいた人でした"
           }
         ]
       },
@@ -3688,9 +3936,19 @@
           "text": "なんか、顔が硬いね"
         },
         {
-          "speaker": "hajime",
-          "face": "serious",
-          "text": "今度、ちょっと大きい勝負があって"
+          "type": "choice",
+          "prompt": "硬い顔について聞かれている",
+          "id": "ch5_mashiro_face",
+          "choices": [
+            {
+              "text": "勝負のことを話す",
+              "next": "face_match"
+            },
+            {
+              "text": "いつもどおりだと言う",
+              "next": "face_usual"
+            }
+          ]
         },
         {
           "speaker": "mashiro",
@@ -3715,6 +3973,30 @@
           {"speaker": "", "face": "", "text": "扉に手をかけたまま、ましろちゃんが一度だけ振り返った。"},
           {"speaker": "mashiro", "face": "normal", "text": "そのお茶、勝負のない日に飲んでね"},
           {"speaker": "", "face": "", "text": "扉が閉まった。お茶の袋を、みんなの湯呑みの隣に置いた。"}
+        ],
+        "face_match": [
+          {
+            "speaker": "hajime",
+            "face": "serious",
+            "text": "今度、ちょっと大きい勝負があって"
+          }
+        ],
+        "face_usual": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……そう？ いつもどおりだよ"
+          },
+          {
+            "speaker": "mashiro",
+            "face": "smile",
+            "text": "ふうん。はじめくん、ごまかす時は手を見るよね"
+          },
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "……今度、ちょっと大きい勝負があって"
+          }
         ]
       },
       "comment": "出典: NEW-TEXT.md §3。接続済み（ch5-progress.js CH5_FREE_SCENES／ch5-daily.js dueTonariScene）。日程決定前の自由行動で、tonariの並びの最初に、昼の訪問時に一度読む。訪問は日常ループの1行動を使う（Q11）。本文に博士と9000の知識を足さず、ましろの一人称は僕。恋人の場合の末尾の続きは chapterFiveLoverEcho、未読の節目は ch5-daily.js 側で扱う（#2024 A2）。背景は現在tonari昼。入口の鈴などの演出想定は仮置きとして保持。"
@@ -3842,9 +4124,19 @@
           "text": "……来たか、同志よ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "博士と勝負することになりました。ダブルアップルだけで"
+          "type": "choice",
+          "prompt": "来た理由について聞かれている",
+          "id": "ch5_eden_reason",
+          "choices": [
+            {
+              "text": "勝負のことを話す",
+              "next": "eden_match"
+            },
+            {
+              "text": "ダブルアップルを頼む",
+              "next": "eden_teach"
+            }
+          ]
         },
         {
           "speaker": "adam",
@@ -3913,7 +4205,33 @@
           "face": "",
           "text": "次に差し出されたのは、水の入ったグラスだった。今日は、飲み干してから店を出た。"
         }
-      ]
+      ],
+      "branches": {
+        "eden_match": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "博士と勝負することになりました。ダブルアップルだけで"
+          }
+        ],
+        "eden_teach": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……ダブルアップルを、教えてください"
+          },
+          {
+            "speaker": "adam",
+            "face": "serious",
+            "text": "……何があった"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "博士と勝負します。ダブルアップルだけで"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_wang_tonari_visit",
@@ -3985,14 +4303,19 @@
           "text": "君の一台が、終わるまで。飛行機は、まだ先だからね"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "じゃあ、tonariのいつもの葉で作ります。常連さんが、いちばんよく頼むやつです"
-        },
-        {
-          "speaker": "master_hookah",
-          "face": "normal",
-          "text": "いい。旅の客には、その店のいつものがいい"
+          "type": "choice",
+          "prompt": "作る一台について聞かれている",
+          "id": "ch5_wang_flavor",
+          "choices": [
+            {
+              "text": "いつもの葉で作る",
+              "next": "wang_usual"
+            },
+            {
+              "text": "ミントを足すか聞く",
+              "next": "wang_mint"
+            }
+          ]
         },
         {
           "type": "sfx",
@@ -4027,6 +4350,13 @@
           "speaker": "master_hookah",
           "face": "smile",
           "text": "そうか。なら、いい店だ"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_wang_honest",
+          "next_true": "wang_honest_echo",
+          "next_false": "wang_check_check"
         },
         {
           "speaker": "",
@@ -4113,7 +4443,60 @@
           "face": "",
           "text": "カウンターに、燃え残った火種の紙が一本残っていた。それを、手帳のあいだに挟んだ。"
         }
-      ]
+      ],
+      "branches": {
+        "wang_usual": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "じゃあ、tonariのいつもの葉で作ります。常連さんが、いちばんよく頼むやつです"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "normal",
+            "text": "いい。旅の客には、その店のいつものがいい"
+          }
+        ],
+        "wang_mint": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "長旅でしたよね。ミントを、少し足しますか"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "いや。旅の客には、その店のいつものがいい"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……じゃあ、tonariのいつもので作ります"
+          }
+        ],
+        "wang_honest_echo": [
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "待たせる方だと言っていたね。今日の炭は、私の息を待っていた"
+          }
+        ],
+        "wang_check_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch4_wang_check",
+            "next_true": "wang_check_echo"
+          }
+        ],
+        "wang_check_echo": [
+          {
+            "speaker": "master_hookah",
+            "face": "normal",
+            "text": "隣の台で確かめた手だ。店では、もっと静かだね"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_second_cup_result_afterglow",
@@ -4417,14 +4800,19 @@
           "text": "水は"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……向こうにありますよ、たぶん"
-        },
-        {
-          "speaker": "sumi",
-          "face": "serious",
-          "text": "たぶんで行くな"
+          "type": "choice",
+          "prompt": "水について聞かれている",
+          "id": "ch5_match_water",
+          "choices": [
+            {
+              "text": "向こうにあると答える",
+              "next": "water_there"
+            },
+            {
+              "text": "入れ忘れたと言う",
+              "next": "water_forgot"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -4658,6 +5046,13 @@
             "text": "『本日休業』。その横で、葉っぱの耳の猫がトングを握って、前を向いている。"
           },
           {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch5_cat_timer",
+            "next_true": "cat_timer_board",
+            "next_false": "cat_dragon_check"
+          },
+          {
             "speaker": "hajime",
             "face": "surprise",
             "text": "……早いね"
@@ -4696,6 +5091,62 @@
             "speaker": "hajime",
             "face": "smile",
             "text": "……いってきます"
+          }
+        ],
+        "water_there": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……向こうにありますよ、たぶん"
+          },
+          {
+            "speaker": "sumi",
+            "face": "serious",
+            "text": "たぶんで行くな"
+          }
+        ],
+        "water_forgot": [
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "……あ。入れてないです"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "だと思った"
+          }
+        ],
+        "cat_timer_board": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "足元では、タイマーの横の猫が寝そべっていた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（……急ぐな、ってことか）"
+          }
+        ],
+        "cat_dragon_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch5_cat_dragon",
+            "next_true": "cat_dragon_board"
+          }
+        ],
+        "cat_dragon_board": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "黒板の隅で、龍の煙を尻尾にした猫が丸くなっていた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（……一回、待て。王煙楼さんの猫だ）"
           }
         ]
       }
