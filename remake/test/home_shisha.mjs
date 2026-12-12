@@ -370,6 +370,7 @@ const dialogueFor = (mix, taste = "great", distant = false) => home.homeShishaDi
 const textLines = (d) => d.lines.filter((l) => typeof l.text === "string");
 const thoughts = (d) => textLines(d).filter((l) => l.speaker === "hajime").map((l) => l.text);
 const impression = (mix) => thoughts(dialogueFor(mix))[0];
+const verdict = /美味|おいし|うまい|旨い|まずい|普通に吸える|もう一歩|イマイチ|黄金比|点|[0-9]|多すぎ|少なすぎ|配合/;
 for (const flavor of flavors) {
   const mix = { [flavor.id]: 12 };
   const d = dialogueFor(mix);
@@ -377,13 +378,16 @@ for (const flavor of flavors) {
   assert(thoughts(d)[0].includes(name), flavor.id);
   assert(!/確かめたい/.test(thoughts(d)[0]), `${flavor.id}: 現行の葉には具体的な感想がある`);
   assert.deepEqual(dialogueFor(mix, "meh"), d, "点数で出来栄え感想へ戻さない");
-  for (const l of textLines(d)) assert(!/美味しい|普通に吸える|もう一歩|イマイチ|点|[0-9]|多すぎ|少なすぎ|配合/.test(l.text), l.text);
+  for (const l of textLines(d)) assert.doesNotMatch(l.text, verdict);
 }
 const lemonMint = dialogueFor({ lemon: 9, mint: 3, rose: 0 });
 assert.match(textLines(lemonMint)[0].text, /吸.*煙を吐く.*肩の力が抜けた/, "ひと口吸ってくつろぐまでを一つの場面で見せる");
-assert.match(thoughts(lemonMint)[0], /レモン.*酸味/);
-assert.match(thoughts(lemonMint)[1], /ミント.*清涼感/);
-assert.equal(thoughts(lemonMint).length, 3, "使った葉だけを一言ずつ振り返ってから就寝");
+assert.match(thoughts(lemonMint)[0], /レモン.*酸味.*ミント.*清涼感.*重なる/);
+assert.match(thoughts(lemonMint)[1], /覚えた.*寝よう/);
+assert.equal(thoughts(lemonMint).length, 2, "香りの重なりをひと言で振り返ってから就寝");
+assert.deepEqual(thoughts(dialogueFor({ rose: 1, mint: 3, lemon: 8 })), thoughts(lemonMint), "多く使った二つの葉に絞る");
+assert.match(impression({ mint: 7, absal_mint: 5 }), /同じミント.*清涼感.*苦み/);
+assert.match(impression({ bombshell: 12 }), /ヒノキ.*木の香り/);
 assert.match(impression({ double_apple: 12 }), /アニス/);
 assert.match(impression({ dobaj_double_apple: 12 }), /クリーミー/);
 assert.match(impression({ dobaj_mint: 12 }), /甘/);
@@ -396,6 +400,12 @@ assert.equal(Object.hasOwn(state, "mix"), false, "感想のためのSAVEフィ�
 
 // 場面の台本: 全角48字以内・手動改行なし・心の声は（）で閉じる
 const width = (t) => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? .5 : 1), 0);
+for (const a of flavors) for (const b of flavors) {
+  if (a.id === b.id) continue;
+  const thought = impression({ [a.id]: 8, [b.id]: 4 });
+  assert(width(thought) <= 48 && !thought.includes("\n"), thought);
+  assert.doesNotMatch(thought, verdict);
+}
 for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, rig.PRO_RIG]) for (const pick of [0, .5, .99]) for (const distant of [false, true]) {
   const d = home.homeShishaDialogue({ taste, mix: Object.fromEntries(flavors.map(f => [f.id, 1])) }, { id }, () => pick, { distant });
   for (const l of textLines(d)) {
@@ -445,7 +455,6 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
 {
   const core = await import("../js/core/state.js");
   const shop = await import("../js/daily/shop.js");
-  const { goldenLabel } = await import("../js/craft/steps.js");
   const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
     .replace(/^export /gm, "");
   let pending = [], saves = 0, rainyNight = false;
@@ -460,7 +469,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     flavorStock: shop.flavorStock,
     el: (tag, attrs = {}, children = []) => ({ tag, ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
     modal: opts => new Promise(resolve => pending.push({ ...opts, resolve })),
-    save: () => { saves++; saveGame(); }, toast() {}, goldenLabel,
+    save: () => { saves++; saveGame(); }, toast() {},
     notifyMastery: (gains) => notices.push(gains.map(g => [g.id, g.xp - g.beforeXp])),
     play: async (scene) => {
       const saved = JSON.parse(store.get(SAVE_KEY));
@@ -563,7 +572,8 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     await confirm();
     await advance("home-recipe-confirm-ok", true);
     assert.equal(await night, true);
-    assert.equal(scenes[0].lines.some(line => line.text?.includes("雨の夜")), rainy);
+    assert.equal(scenes[0].lines.some(line => line.text?.includes("雨音")), rainy);
+    for (const line of textLines(scenes[0])) assert.doesNotMatch(line.text, verdict);
     assert.deepEqual(state.flavorMastery, { double_apple: 4, mint: 2 });
     assert.deepEqual(state.flavorStock, { double_apple: 12, mint: 10, absal_mint: 26 });
     assert.equal(state.stamina, 63);
@@ -572,9 +582,10 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
 }
 // 雨の夜の一言（RNY03）は、晴れや味覚不調のときには出さない。
 {
-  const rainLine = "（雨の夜は、なんだかうまい気がする。……気のせいかな）";
+  const rainLine = "（雨音を聞いてると、落ち着くな。そろそろ寝よう）";
   const said = (opts) => home.homeShishaDialogue({ mix: { mint: 12 }, research: null }, rig.homeRig(newGame()) || { id: "home_rig_set" }, () => 0, opts).lines.map((l) => l.text);
-  assert(said({ rainy: true }).includes(rainLine), "雨の夜は一言足す");
+  assert(said({ rainy: true }).includes(rainLine), "雨の夜は雨音でくつろぐ");
+  assert.equal(said({ rainy: true }).length, said({ rainy: false }).length, "雨の日も台詞を増やさない");
   assert(!said({ rainy: false }).includes(rainLine), "晴れの夜は言わない");
   assert(!said({ rainy: true, distant: true }).includes(rainLine), "味が遠い間は言わない");
   assert([...rainLine].length <= 48, "48字以内");

@@ -333,7 +333,7 @@ await suite("home-shisha", async check => {
       await page.evaluate(async()=>{const vn=await import("./js/vn/engine.js");vn.hooks.onLine=(_id,line)=>homeLines.push(line.text);__remake.vnTest.turbo=true;});
       await hit("home-mix-ok"); await page.waitForFunction(()=>homeDone===true);
       assert.doesNotMatch((await page.evaluate(()=>homeLines)).join(" "),/配合/);
-      assert.match((await page.evaluate(()=>homeLines)).join(" "),/この味の感触/);
+      assert.match((await page.evaluate(()=>homeLines)).join(" "), /肩の力が抜けた.*ミント.*清涼感.*寝よう/);
       assert.deepEqual(await snapshot(page), { ...loadedResources, stamina: 0, coalStock: {}, flavorStock: { mint: 18 }, flavorMastery: { mint: 6 } });
     }, options);
   }

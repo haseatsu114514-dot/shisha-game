@@ -337,12 +337,12 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const url = cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
   const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? Number(art?.dataset.focusX || 50);
   const black = !node || node.classList.contains("black");
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const boxSig = art && focusX !== 50 ? `${host.clientWidth}x${host.clientHeight}` : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");

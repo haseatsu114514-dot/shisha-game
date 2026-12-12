@@ -147,9 +147,9 @@ await suite('ch1-feedback', async check => {
       await page.evaluate(() => F.running);
       const result = await page.evaluate(() => ({ lines: F.vn.backlog().map(l => l.text), s: F.core.state,
         saved: JSON.parse(localStorage.getItem(F.core.SAVE_KEY)) }));
-      // #1081 D07（7b51a7bd0）: 家シーシャの感想は出来の評価（美味しい／イマイチ）ではなく、
-      // 銘柄ごとの気づきに変わった。ミント単体ではミントの気づきが出て、旧い評価文は出ない。
-      assert(result.lines.some(t => /冴えのある清涼感/.test(t))); assert(!result.lines.some(t => /イマイチ|美味しい/.test(t)));
+      // 家でゆっくり一服して、ミントの特徴に気づく。雨の夜も出来の評価は出ない。
+      assert.match(result.lines.join(" "), /肩の力が抜けた.*ミント.*すっと抜ける清涼感.*寝よう/);
+      assert.doesNotMatch(result.lines.join(" "), /イマイチ|美味|おいし|うまい|黄金比/);
       assert.equal(result.s.flavorStock.mint, 38); assert.equal(result.s.stamina, 80); assert.equal(result.s.flavorMastery.mint, 6);
       assert.equal(result.s.slot, 0); assert.equal(result.saved.flavorStock.mint, 38);
     }, options);

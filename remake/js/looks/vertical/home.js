@@ -3,10 +3,10 @@
 // これまでは汎用のシート（sheet-mirror.js）に写していて、葉の一覧の行が折れて読みにくく、絵も台の切り抜きだけだった。
 // 本編の小窓（#modal の .modal-box.home-shisha-dialog）の今の段を読み、縦の画面に組み直す:
 //   上の絵 … 窓辺のローテーブルと今夜の台（core/scene-art.js の HOME_SHISHA_BG。この後の会話の背景と同じ絵）
-//   今夜の一服（setup）  … 台の名前・一言・使う物と、選択肢（葉を選んで作る・レシピ帳から選ぶ・今日は寝る）
+//   今夜の一服（setup）  … 台の名前・一言・使う物と、選択肢（葉を選んでミックス・レシピ帳から選ぶ・今日は寝る）
 //   葉を詰める（mix）    … 絵の上にボウルと12gの目盛り（1gごとに葉の色で埋まる）と配合の割合、下に葉の箱の棚（押すと1g）、
 //                          選んだ葉の −／＋ と「これで吸う」「やめる」
-//   レシピ帳（recipes）  … 作れるレシピの札（材料の色の点と割合の数・黄金比の印）
+//   レシピ帳（recipes）  … 作れるレシピの札（材料の色の点と割合の数）
 //   レシピの確認（confirm）… 目盛りにレシピどおりの配合を出し、使う葉と残り・熟練度の見込み
 // 押した操作は本編の小窓のボタンへ中継する（葉の消費、判定、保存は本編のまま。ここは表示と中継だけ）。
 // 見た目は css/look-vertical-home.css（look-vertical.css から読む）。
@@ -23,11 +23,11 @@ import { state } from "../../core/state.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
 import { flavorColor } from "../../craft/art.js";
+import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock, ownedFlavorIds } from "../../daily/shop.js";
-import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
+import { HOME_GRAMS as GRAMS, splitHomeLeaves, mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
 import { relayTap, textOf } from "./frame.js";
 
-const GRAMS = 12; // 家シーシャの葉（daily/home-shisha.js の HOME_GRAMS）。本編の合計の表示から読み直す
 const BOWL_ART = new URL("previews/portrait-stage/img/", document.baseURI); // 縦の作る場面（craft/mix.js）と同じボウルの絵
 const RED_LEAVES = new Set(["double_apple", "blueberry", "strawberry", "grape", "watermelon", "cherry", "raspberry", "cassis"]);
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.9A8.2 8.2 0 1 1 9.1 4.4a6.6 6.6 0 0 0 10.5 10.5z" fill="currentColor"/></svg>';
@@ -39,8 +39,8 @@ const gramsText = (mix) => Object.entries(mix || {}).filter(([, g]) => g > 0).ma
 
 /** 研究ノートの気づき（近い: 足す・控える、組み合わせだけ: まだ先がある）。レシピの名前は出さない。 */
 function noteHint(note) {
-  if (note.level === "near" && note.short) return `${leafName(note.short)}をもう少し足したら、化けそう`;
-  if (note.level === "near" && note.long) return `${leafName(note.long)}を少し控えたら、化けそう`;
+  if (note.level === "near" && note.short) return `${leafName(note.short)}をもう少し足したら、どう変わるかな`;
+  if (note.level === "near" && note.long) return `${leafName(note.long)}を少し控えたら、どう変わるかな`;
   return "この組み合わせには、まだ先がありそう";
 }
 
@@ -154,8 +154,9 @@ function createDial() {
     const clamp = (v) => Math.max(0, Math.min(1, v));
     const partial = clamp(total / 3), full = clamp((total - 6) / 6);
     [1, partial * (1 - red), partial * red, full * (1 - red), full * red].forEach((a, i) => { bowls[i].style.opacity = a.toFixed(2); });
-    legend.replaceChildren(...entries.map(([id, g]) => el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [
-      el("i"), el("span", { text: leafName(id) }), el("b", { text: `${Math.round(g * 100 / (total || 1))}%` }),
+    const percents = mixPercents(Object.fromEntries(entries));
+    legend.replaceChildren(...entries.map(([id]) => el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [
+      el("i"), el("span", { text: leafName(id) }), el("b", { text: `${percents[id]}%` }),
     ])));
   }
   return { root, paint };
@@ -181,29 +182,47 @@ export function createHomeScene(frame) {
     renderSceneArt(room, url);
   }
 
-  // 単品なら缶から直接、12gを入れた配合画面へ。確定まで消費しない。
-  let single = null;
-  function singleShelf(primary) {
-    const ids = ownedFlavorIds().filter(id => flavorStock(id) >= GRAMS);
-    if (!ids.length) return null;
-    return el("div.vth-singles", [
-      el("b", { text: "ひとつの味を深める" }),
-      el("div.vth-picks", ids.map(id => el("button.vth-pick", {
-        type: "button", dataset: { test: `vt-home-single-${id}` },
-        "aria-label": `${leafName(id)}だけで${GRAMS}gを選ぶ`,
+  // 気になる葉をいくつか選んでから、次の画面で1gずつ量を変えられる。
+  const picks = new Set();
+  function blendShelf(primary) {
+    const ids = ownedFlavorIds().filter(id => flavorStock(id) > 0);
+    const title = el("b", { dataset: { test: "vt-home-selection" }, "aria-live": "polite" });
+    const buttons = ids.map(id => {
+      const badge = el("small");
+      const button = el("button.vth-pick", {
+        type: "button", dataset: { test: `vt-home-pick-${id}` },
+        style: { "--leaf": flavorColor(id) },
         onclick(event) {
           event.stopPropagation();
-          if (!usable(primary)) return;
-          single = id;
-          relay(primary);
+          if (!usable(primary.live)) return;
+          if (picks.has(id)) picks.delete(id);
+          else if (picks.size < GRAMS) picks.add(id);
+          refresh();
         },
-      }, [packageArt(id, 5.2), el("span", { text: leafName(id) }), el("small", { text: `★${masteryLevel(state, id, DB.flavorById)}` })]))),
-    ]);
+      }, [packageArt(id, 5.2), el("span", { text: leafName(id) }), badge]);
+      return { id, button, badge };
+    });
+    function refresh() {
+      const mix = splitHomeLeaves(picks, flavorStock);
+      const total = Object.values(mix).reduce((sum, n) => sum + n, 0);
+      title.textContent = !picks.size ? (ids.length > 1 ? "ミックスする葉を選ぶ（複数可）" : "今夜の葉を選ぶ")
+        : `${picks.size}種類　${total}g ／ ${GRAMS}g${total < GRAMS ? "　あと" + (GRAMS - total) + "g" : ""}`;
+      primary.button.textContent = picks.size ? "分量と熟練度を確認" : textOf(primary.live);
+      for (const { id, button, badge } of buttons) {
+        const grams = mix[id];
+        button.disabled = !grams && picks.size === GRAMS;
+        button.setAttribute("aria-pressed", String(!!grams));
+        button.setAttribute("aria-label", `${leafName(id)}　${grams ? grams + "g 選択中" : "残り" + flavorStock(id) + "g"}`);
+        badge.textContent = grams ? `${grams}g` : `★${masteryLevel(state, id, DB.flavorById)}`;
+      }
+    }
+    refresh();
+    return el("div.vth-blend", [title, el("div.vth-picks", buttons.map(b => b.button))]);
   }
 
   /** 今夜の一服: 台の名前と一言、選択肢。 */
   function setupView() {
-    single = null;
+    picks.clear();
     const live = box.querySelector(".home-shisha-setup");
     const name = el("b.vth-rig", { text: textOf(live.querySelector("b")), dataset: { test: "vt-home-rig" } });
     const lead = el("p.vth-lead", { text: textOf(live.querySelector("p")) });
@@ -215,7 +234,7 @@ export function createHomeScene(frame) {
     const recipe = actions.find(a => a.live.dataset.test === "home-shisha-recipe");
     skip.button.classList.add("vth-quiet");
     panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [note, notebookSection()]),
-      singleShelf(primary.live),
+      blendShelf(primary),
       el("div.vth-actions", [primary.button, recipe?.button, skip.button]));
     return { sync() { for (const a of actions) a.button.disabled = !usable(a.live); } };
   }
@@ -268,14 +287,17 @@ export function createHomeScene(frame) {
     for (const item of rows) item.tile.onclick = (event) => { event.stopPropagation(); select(item); relay(item.plus); };
     minus.onclick = (event) => { event.stopPropagation(); relay(chosen?.minus); };
     plus.onclick = (event) => { event.stopPropagation(); relay(chosen?.plus); };
+    const share = ids => box.querySelector(".home-mix").dispatchEvent(new CustomEvent("home-share", { detail: ids }));
     fill.onclick = (event) => {
       event.stopPropagation();
-      if (usable(chosen?.plus)) chosen.row.dispatchEvent(new Event("home-fill"));
+      if (!usable(chosen?.plus)) return;
+      if (fill.dataset.mode === "share") share([...rows.filter(r => r.grams).map(r => r.id), chosen.id]);
+      else chosen.row.dispatchEvent(new Event("home-fill"));
     };
-    const preset = rows.find(row => row.id === single);
-    single = null;
-    select(preset || rows[0]);
-    if (preset) preset.row.dispatchEvent(new Event("home-fill"));
+    const initial = [...picks];
+    select(rows.find(row => row.id === initial.at(-1)) || rows[0]);
+    if (initial.length) share(initial);
+    picks.clear();
     return {
       dial: true,
       sync() {
@@ -289,7 +311,7 @@ export function createHomeScene(frame) {
           r.stars.setAttribute("aria-label", `熟練度${level}`);
         }
         const remaining = GRAMS - rows.reduce((sum, row) => sum + row.grams, 0);
-        const prediction = textOf(source) || "使った量に応じて上がる";
+        const prediction = textOf(source) || "ミックスした葉の量に応じて分配";
         if (forecast.textContent !== prediction) forecast.textContent = prediction;
         progress.classList.toggle("ready", remaining === 0);
         if (chosen) {
@@ -298,18 +320,22 @@ export function createHomeScene(frame) {
           const stock = flavorStock(chosen.id) - chosen.grams;
           const n = Math.min(remaining, stock);
           selInfo.textContent = `残り${stock}g　★${level}${level === 5 ? " MAX" : ""}`;
-          fill.textContent = n ? `＋${n}g` : remaining ? "残り0g" : "満杯";
-          fill.setAttribute("aria-label", `${leafName(chosen.id)}をまとめて${n}g足す`);
-          fill.disabled = !usable(chosen.plus) || !n;
+          const canShare = !remaining && !chosen.grams && stock > 0 && rows.filter(r => r.grams).length < GRAMS;
+          fill.dataset.mode = canShare ? "share" : "fill";
+          fill.textContent = canShare ? "混ぜる" : n ? `＋${n}g` : remaining ? "残り0g" : "満杯";
+          fill.setAttribute("aria-label", canShare ? `${leafName(chosen.id)}を加えて均等に分ける`
+            : n ? `${leafName(chosen.id)}をまとめて${n}g足す` : fill.textContent);
+          fill.disabled = !usable(chosen.plus) || !(n || canShare);
           amount.textContent = `${chosen.grams}g`;
           minus.disabled = !usable(chosen.minus) || !chosen.grams;
-          plus.disabled = fill.disabled;
+          plus.disabled = !usable(chosen.plus) || !n;
         }
         for (const a of actions) a.button.disabled = !usable(a.live);
         const entries = rows.filter((r) => r.grams > 0).map((r) => [r.id, r.grams]);
         dial.paint(entries);
         const found = mixMemo(Object.fromEntries(entries));
-        memo.textContent = found?.text || (remaining ? hintText : "12gそろった。使う葉を確認しよう。");
+        memo.textContent = fill.dataset.mode === "share" ? "「混ぜる」でこの葉も加えて、12gを均等に分けます。"
+          : found?.text || (remaining ? hintText : "12gそろった。量は葉を選んで＋と−で調整できる。");
         if (found) memo.dataset.kind = found.kind; else delete memo.dataset.kind;
       },
     };
@@ -323,10 +349,9 @@ export function createHomeScene(frame) {
       const recipe = (DB.recipes || []).find((r) => `home-recipe-${r.id}` === live.dataset.test);
       button.classList.add("vth-recipe");
       const weights = recipe?.golden || recipe?.ratio || {};
-      button.replaceChildren(...[el("b", { text: textOf(live) }), el("span.vth-recipe-leaves", (recipe?.flavors || []).map((id) =>
+      button.replaceChildren(el("b", { text: textOf(live) }), el("span.vth-recipe-leaves", (recipe?.flavors || []).map((id) =>
         el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: leafName(id) }),
-          weights[id] ? el("b", { text: String(weights[id]) }) : null].filter(Boolean)))),
-      recipe?.golden ? el("small.vth-golden", { text: "黄金比" }) : null].filter(Boolean));
+          weights[id] ? el("b", { text: String(weights[id]) }) : null].filter(Boolean)))));
       return button;
     });
     if (back) back.button.classList.add("vth-quiet");

@@ -26,7 +26,7 @@ const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
 export function dialogueBackgroundOptions() {
   const dialogueId = activeDialogueId();
   // 夜の窓辺は左手前にはじめを置き、右に台を見せる。
-  if (dialogueId === "home_shisha_night") return { dialogueId, focusX: 35 };
+  if (dialogueId === "home_shisha_night") return { dialogueId, focusX: 39 };
   // 提供と二回の調整の直後は、場面を開く行で舞台の四台を見せる。
   const wideTournamentStage = CH1_TOURNAMENT_WIDE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
   return { dialogueId, wideTournamentStage };

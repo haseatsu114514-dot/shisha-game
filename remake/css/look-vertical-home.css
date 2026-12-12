@@ -65,9 +65,9 @@
 /* 絵の場所が横長（背の低い画面・葉が多い時）は、目盛りを左に大きく、合計と割合を右に並べる */
 @container vthpic (min-aspect-ratio: 8 / 5) {
   .vth-dial { flex-direction: row; gap: calc(1.6 * var(--u)); padding: 0 calc(1.6 * var(--u)); }
-  .vth-dial-face { height: 92%; }
-  .vth-dial-info { align-items: flex-start; }
-  .vth-legend { flex-direction: column; align-items: flex-start; max-width: none; }
+  .vth-dial-face { height: 92%; flex: none; }
+  .vth-dial-info { align-items: flex-start; min-width: 0; }
+  .vth-dial-info .vth-legend { justify-content: flex-start; max-width: 100%; max-height: calc(7.6 * var(--u)); }
 }
 /* 合計は真鍮の銘板 */
 .vth-total { display: flex; align-items: baseline; gap: calc(.2 * var(--u)); border: solid transparent; border-width: calc(.55 * var(--u)) calc(1.2 * var(--u));
@@ -109,18 +109,25 @@
 .vth-note { margin: 0; color: var(--ink); font-size: calc(1.35 * var(--u)); font-weight: 700; line-height: 1.55; }
 .vth[data-mode="confirm"] .vth-note { margin-top: var(--u); color: var(--ink-blue); }
 .vth[data-mode="setup"] .vth-pic { mask-image: linear-gradient(#000 0 90%, transparent); }
-.vth-singles { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: calc(.3 * var(--u)); margin: auto 0; }
-.vth-singles > b { display: flex; align-items: center; gap: var(--u); font: 700 calc(1.35 * var(--u)) var(--mincho); color: var(--gold); letter-spacing: .1em; }
-.vth-singles > b::before, .vth-singles > b::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #ebbd7677); }
-.vth-singles > b::after { transform: rotate(180deg); }
+.vth-blend { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: calc(.3 * var(--u)); margin: auto 0; }
+.vth-blend > b { display: flex; align-items: center; gap: var(--u); font: 700 calc(1.35 * var(--u)) var(--mincho); color: var(--gold); letter-spacing: .1em; }
+.vth-blend > b::before, .vth-blend > b::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #ebbd7677); }
+.vth-blend > b::after { transform: rotate(180deg); }
 .vth-picks { display: flex; justify-content: safe center; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #e6c79d66 transparent; }
+/* 手持ちが多い日は、次の箱を少しのぞかせて横に続くことを示す。 */
+.vth-picks:has(> .vth-pick:nth-child(5)) .vth-pick { flex-basis: 22.5%; }
 .vth .shop-product-art { font-size: var(--u); width: 100%; height: auto; }
 .vth-pick { position: relative; flex: 0 0 25%; grid-template-columns: minmax(0, 1fr); min-width: 0; display: grid; justify-items: center; align-items: end; gap: .25em; padding: .3em 0;
   border: 0; background: transparent; line-height: 1.25; font-size: max(10px, calc(1.18 * var(--u))); color: #ffedcf; }
+.vth-pick[aria-pressed="true"] { color: #fff5d5;
+  background: radial-gradient(ellipse at 50% 56%, color-mix(in srgb, var(--leaf) 32%, transparent), transparent 68%);
+  box-shadow: inset 0 -2px var(--leaf); }
+.vth-pick[aria-pressed="true"] small { background: #281806; border: 1px solid #e3b261; border-radius: 1em; padding: .12em .4em; font-weight: 700; }
+.vth-pick:disabled { opacity: .48; }
 .vth-pick:active { background: radial-gradient(#ffa04e52, transparent 70%); }
 .vth-pick small { position: absolute; top: 0; right: 4%; font-size: 1em; color: var(--gold); text-shadow: 0 1px 4px #0d0803; }
 .vth-pick > span:not(.shop-product-art) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
-.vth-singles + .vth-actions { margin-top: 0; }
+.vth-blend + .vth-actions { margin-top: 0; }
 .vth-head b { display: block; font: 700 calc(1.75 * var(--u)) / 1.3 var(--mincho); color: #5a2f10; letter-spacing: .06em; }
 .vth-head p { margin: calc(.25 * var(--u)) 0 0; color: var(--ink-soft); font-size: calc(1.25 * var(--u)); line-height: 1.5; }
 
@@ -243,7 +250,6 @@
 .vth-action.vth-recipe:active:not(:disabled) { background: #f0c98a40; }
 .vth-recipe > b { font: 700 calc(1.5 * var(--u)) / 1.3 var(--mincho); color: #5a2f10; }
 .vth-recipe-leaves { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(.35 * var(--u)); }
-.vth-golden { grid-row: 1; grid-column: 2; padding: .05em .5em; border: 1.5px solid #a3402acc; border-radius: 99px; color: #a3402a; font-size: calc(1 * var(--u)); font-weight: 700; transform: rotate(-4deg); }
 
 /* レシピの確認 */
 .vth-uses { margin: calc(.7 * var(--u)) 0 0; padding: 0; list-style: none; display: grid; gap: calc(.4 * var(--u)); }
@@ -270,9 +276,9 @@
   .vth[data-mode="confirm"] { --pic: 36%; }
   .vth-caption { padding-bottom: calc(3.6 * var(--u)); }
   .vth-lead { font-size: calc(1.7 * var(--u)); }
-  .vth-singles > b { font-size: max(11px, calc(1.4 * var(--u))); }
+  .vth-blend > b { font-size: max(11px, calc(1.4 * var(--u))); }
   .vth-pick { padding-block: .2em; }
-  .vth-singles { gap: 0; }
+  .vth-blend { gap: 0; }
   .vth[data-mode="setup"] .vth-panel { gap: calc(.65 * var(--u)); }
   .vth[data-mode="mix"][data-shelf="large"] { --pic: 37%; }
   .vth-action { min-height: calc(4.6 * var(--u)); }

@@ -4476,8 +4476,31 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /home-lab\/desk\.webp/);
     assert.match(await page.locator(t("vt-home-page")).evaluate((node) => getComputedStyle(node).borderImageSource), /home-lab\/notebook\.webp/);
 
-    // 単品の近道も確定前は無消費。少し戻してから残りだけを足せる。
-    await page.locator(t("vt-home-single-lemon")).tap();
+    // 入口で複数選べる。満杯から別の葉を混ぜ直しても、確定前は無消費。
+    const pick = id => page.locator(t(`vt-home-pick-${id}`));
+    await pick("mint").tap();
+    await pick("lemon").tap();
+    for (const id of ["mint", "lemon"]) {
+      assert.equal(await pick(id).getAttribute("aria-pressed"), "true");
+      assert.match(await pick(id).textContent(), /6g/);
+    }
+    await pick("lemon").tap();
+    assert.equal(await pick("lemon").getAttribute("aria-pressed"), "false");
+    assert.match(await pick("mint").textContent(), /12g/);
+    await pick("lemon").tap();
+    await page.locator(t("vt-home-shisha-mix")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    assert.match(await page.locator(t("vt-home-mastery")).textContent(), /ミント \+3.*レモン \+3/);
+    await page.locator(t("vt-home-leaf-lime")).tap();
+    await page.locator(`${t("vt-home-fill")}[data-mode="share"]`).tap();
+    await page.waitForFunction(() => /ミント \+2.*レモン \+2.*ライム \+2/.test(document.querySelector('[data-test="vt-home-mastery"]')?.textContent));
+    assert.equal(await page.locator(`${t("vt-home-legend")} b`).evaluateAll(nodes =>
+      nodes.reduce((sum, node) => sum + parseInt(node.textContent, 10), 0)), 100, "3等分でも合計100%");
+    for (const id of ["mint", "lemon", "lime"]) assert.match(await page.locator(t(`vt-home-leaf-${id}`)).textContent(), /4g$/);
+    await page.locator(t("vt-home-mix-cancel")).tap();
+    // 単品でも少し戻してから残りだけを足せる。
+    await pick("lemon").tap();
+    await page.locator(t("vt-home-shisha-mix")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     assert.match(await page.locator(t("vt-home-mastery")).textContent(), /レモン \+6 ★1→★2/);
     await page.locator(t("vt-home-minus")).tap();
@@ -4540,6 +4563,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-mastery")).count(), 0, "ひと口吸う間は星を待つ");
     await page.waitForFunction(() => document.querySelector("#bg > :last-child")?.dataset.sceneBg === "bg_home_shisha_night.png", null, { timeout: 20000 });
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
+    assert.match(await page.locator('.vt-pic [data-home-rig="home_rig_set"] image').getAttribute("href"), /\/served\/served_tabletop\.webp$/);
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
     assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 4 });

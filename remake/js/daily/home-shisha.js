@@ -14,14 +14,14 @@ import { modal, toast } from "../core/ui.js";
 import { play, vnTest } from "../vn/engine.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
 import { markNotedMixTried } from "./cafe-ideas.js";
-import { evaluateMix, goldenLabel } from "../craft/steps.js";
+import { evaluateMix } from "../craft/steps.js";
 import { mixPercents } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
 import { tasteDistant } from "./taste-distant.js";
-import { settleResearch } from "./home-research.js";
+import { HOME_GRAMS, settleResearch, splitHomeLeaves } from "./home-research.js";
 import { isRainy } from "./weather.js";
 
-export const HOME_GRAMS = 12;
+export { HOME_GRAMS };
 // 窓辺のローテーブルの寄り。その夜に使う台を天板の真ん中に置く（core/scene-art.js の HOME_SHISHA_BG）
 export const HOME_BG = "res://assets/backgrounds/bg_home_shisha_night.png";
 
@@ -110,94 +110,108 @@ const INTROS = {
   stand_walnut: ["くるみ材の台で、ゆっくり吸う。", "灯りを落として、ひと口吸う。"],
   stand_custom: ["特注の台で、ゆっくり吸う。", "特注の台で、静かにひと口吸う。"],
 };
-// data/flavors.json の説明に沿った一口の気づき。技法・温度・分量の講評はしない。
-// 銘柄固有の味はfamilyでまとめず、同系統でも別の感想にする。
-const FLAVOR_IMPRESSIONS = {
-  white_gummy_bear: "パイナップルみたいな、やわらかい甘さなんだ",
-  red_gummy_bear: "ベリーの甘酸っぱさがあるんだな",
-  cola: "スパイスと柑橘がコーラらしく香るんだな",
-  raspberry: "甘さだけじゃなく、酸味もはっきりしてる",
-  cassis: "黒い実の酸味と渋みがぎゅっと詰まってる",
-  pistachio: "青い香ばしさに、穏やかな甘さがある",
-  gum_cinnamon: "ガムの甘さにシナモンの刺激が重なるんだ",
-  bombshell: "ベリーと花の香りが重なるんだな",
-  white_musk: "白い花みたいな香りがやわらかく残る",
-  dark_earlgrey: "紅茶の香りがはっきり立つんだな",
-  siga: "葉巻みたいな重い香りなんだな",
-  nightside_blast_mint: "鋭い清涼感があるんだな",
-  mint: "冴えのある清涼感なんだな",
-  double_apple: "アニスとリコリスが重なると、りんごみたいに香るんだな",
-  blueberry: "ブルーベリーの果実らしい香りなんだな",
-  strawberry: "想像した苺の甘さとは違う。繊細な味なんだ",
-  vanilla: "厚みのある、丸い甘さなんだな",
-  pineapple: "明るいパイナップルの香りが立つんだな",
-  coconut: "甘い余韻が長く残るんだな",
-  mango: "トロピカルな甘みが広がるんだな",
-  nightside_earlgrey: "ベルガモットの紅茶香が長く残るんだな",
-  nightside_earlgrey_release: "ベルガモットの紅茶香がするんだな",
-  grape: "熟したぶどうみたいな甘さなんだな",
-  rose: "薔薇の華やかな香りが残るんだな",
-  peach: "やわらかい桃の甘みが広がるんだな",
-  orange: "柑橘の酸味と果実の甘さがあるんだな",
-  lemon: "きりっとした酸味なんだな",
-  watermelon: "みずみずしい果汁みたいな味なんだな",
-  guava: "独特の甘酸っぱさがあるんだな",
-  dragonfruit: "見た目より穏やかな甘みなんだな",
-  kiwi: "酸味がはっきりしてるんだな",
-  melon: "濃厚な甘みがあるんだな",
-  banana: "クリーミーな甘さなんだな",
-  lychee: "上品な甘みに、ほのかな花の香りがある",
-  cool_mint: "ひときわ強い清涼感なんだな",
-  peppermint_shake: "ミントの冷たさにミルクみたいな甘さもある",
-  ice_grape: "ぶどうの甘酸っぱさと冷たさが重なるんだな",
-  ice_lemon: "レモンの酸味に冷涼感が重なるんだな",
-  death_by_ice: "突き抜けるような冷涼感なんだな",
-  blueberry_mint: "ベリーの果実感にミントの清涼感もある",
-  frozen_citrus: "柑橘の酸味と冷涼感が重なるんだな",
-  cardamom: "独特のスパイスの香りなんだな",
-  cinnamon: "温かみのあるスパイスの香りなんだな",
-  clove: "重厚なスパイスの香りなんだな",
-  basil: "青い爽やかさとスパイス感があるんだな",
-  anise: "ダブルアップルにも使われる、独特の香りだ",
-  licorice: "独特の甘苦さが残るんだな",
-  nutmeg: "ほんのり甘いスパイスの香りなんだな",
-  black_pepper: "ピリッとした辛みがあるんだな",
-  ginger: "じんわりした生姜の辛みなんだな",
-  lavender: "やさしく残るハーブの香りなんだな",
-  jasmine: "上品な花の香りなんだな",
-  chamomile: "穏やかなハーブの甘みなんだな",
-  sakura: "桜餅みたいな甘い香りなんだな",
-  lily: "凛とした百合の花の香りなんだな",
-  white_rose: "やわらかい薔薇の甘い香りが残るんだな",
-  violet_rose: "深みのある薔薇の香りなんだな",
-  gardenia: "濃密で甘い花の香りなんだな",
-  chocolate: "甘さとビターな香りがあるんだな",
-  dark_chocolate: "苦みの奥に甘さがあるんだな",
-  caramel: "焦がし砂糖みたいな濃い甘さなんだな",
-  cotton_candy: "綿菓子みたいなふわっとした甘さなんだな",
-  mountain_mist: "レモンとライムの軽い酸味なんだな",
-  popcorn: "香ばしさと甘さが一緒に来るんだな",
-  hazelnut: "ナッツの香ばしさに、ほのかな甘みもある",
-  cappuccino: "ミルクの甘さとコーヒーの苦みが重なるんだ",
-  coffee: "焙煎した豆の深い苦みなんだな",
-  espresso: "ぎゅっと凝縮した苦みと香りなんだな",
-  black_tea: "紅茶の渋みと落ち着いた香りなんだな",
-  absal_earlgrey: "ベルガモットの柑橘香に紅茶の渋みもある",
-  lemon_tea: "落ち着いた紅茶の香りにレモンの酸味もある",
-  dobaj_double_apple: "クリーミーでやわらかい甘さなんだな",
-  absal_double_apple: "アニスとリコリスがはっきり香るんだな",
-  dobaj_mint: "キャンディみたいな甘い清涼感なんだな",
-  absal_mint: "清涼感の奥にハーブの苦みもあるんだな",
-  afsahr_strawberry: "華やかな苺の香りが立つんだな",
-  spring_water: "香水みたいな香りに、爽やかな後味もある",
-  grapefruit: "皮のほろ苦さが、酸味のあとに残るんだな",
-  honey: "とろりとした蜂蜜の甘さが広がるんだな",
-  milk: "まろやかな甘さが、煙をやわらかくするんだな",
-  cherry: "濃い赤い実の甘酸っぱさなんだな",
-  passion_fruit: "華やかな酸味と南国の香りが強いんだな",
-  lime: "レモンより青くて、後味が短いんだな",
-  biscuit: "焼いた小麦の香ばしさに、バターの甘さがある",
+// data/flavors.json に沿った香りの覚え書き。同じ系統でも、銘柄による違いを残す。
+const FLAVOR_NOTES = {
+  white_gummy_bear: "パインに似た甘さ",
+  red_gummy_bear: "ベリーの甘酸っぱさ",
+  cola: "柑橘とスパイスの香り",
+  raspberry: "くっきりした酸味",
+  cassis: "深い甘酸っぱさ",
+  pistachio: "青い香ばしさ",
+  gum_cinnamon: "甘さの奥の刺激",
+  bombshell: "森を思わせる木の香り",
+  white_musk: "白い花の余韻",
+  dark_earlgrey: "はっきりした紅茶の香り",
+  siga: "葉巻のような重い香り",
+  nightside_blast_mint: "鋭い清涼感",
+  mint: "すっと抜ける清涼感",
+  double_apple: "アニスとリコリスの香り",
+  blueberry: "くっきりした果実感",
+  strawberry: "ほのかな甘さ",
+  vanilla: "丸みのある甘さ",
+  pineapple: "明るい果実の香り",
+  coconut: "長く続く甘い余韻",
+  mango: "南国の果実の甘み",
+  nightside_earlgrey: "ベルガモットの余韻",
+  nightside_earlgrey_release: "ベルガモットの香り",
+  grape: "熟したぶどうの甘さ",
+  rose: "華やかな花の香り",
+  peach: "やわらかな甘み",
+  orange: "甘みの中の酸味",
+  lemon: "きりっとした酸味",
+  watermelon: "みずみずしい果汁感",
+  guava: "独特の甘酸っぱさ",
+  dragonfruit: "穏やかな甘み",
+  kiwi: "はっきりした酸味",
+  melon: "濃い甘み",
+  banana: "クリーミーな甘さ",
+  lychee: "ほのかな花の香り",
+  cool_mint: "強い清涼感",
+  peppermint_shake: "ミルクの甘み",
+  ice_grape: "冷たい甘酸っぱさ",
+  ice_lemon: "冷たい酸味",
+  death_by_ice: "突き抜ける冷たさ",
+  blueberry_mint: "涼しい果実感",
+  frozen_citrus: "冷たい柑橘の香り",
+  cardamom: "独特のスパイスの香り",
+  cinnamon: "温かみのある香り",
+  clove: "重いスパイスの香り",
+  basil: "青く爽やかな香り",
+  anise: "ダブルアップルに似た香り",
+  licorice: "後に残る甘苦さ",
+  nutmeg: "ほんのり甘い香り",
+  black_pepper: "ぴりっとした辛み",
+  ginger: "じんわり残る辛み",
+  lavender: "やさしいハーブの香り",
+  jasmine: "上品な花の香り",
+  chamomile: "穏やかなハーブの甘み",
+  sakura: "桜餅に似た香り",
+  lily: "凛とした百合の香り",
+  white_rose: "やわらかい花の甘み",
+  violet_rose: "濃い花の香り",
+  gardenia: "濃い花の甘み",
+  chocolate: "甘さとほろ苦さ",
+  dark_chocolate: "苦みの奥の甘さ",
+  caramel: "焦がし砂糖の甘さ",
+  cotton_candy: "ふわっとした甘さ",
+  mountain_mist: "柑橘の軽い酸味",
+  popcorn: "甘い香ばしさ",
+  hazelnut: "ナッツの香ばしさ",
+  cappuccino: "ミルクの甘みと豆の苦み",
+  coffee: "焙煎した豆の苦み",
+  espresso: "ぎゅっと濃い苦み",
+  black_tea: "紅茶の渋み",
+  absal_earlgrey: "柑橘の香りと渋み",
+  lemon_tea: "紅茶に混じる酸味",
+  dobaj_double_apple: "クリーミーな甘さ",
+  absal_double_apple: "強いアニスの香り",
+  dobaj_mint: "飴みたいな甘さ",
+  absal_mint: "ハーブの苦み",
+  afsahr_strawberry: "華やかな苺の香り",
+  spring_water: "香水に似た香り",
+  grapefruit: "皮のほろ苦さ",
+  honey: "とろりとした甘さ",
+  milk: "まろやかな甘さ",
+  cherry: "濃い甘酸っぱさ",
+  passion_fruit: "華やかな酸味",
+  lime: "青く鋭い酸味",
+  biscuit: "小麦の香ばしさ",
 };
+
+// 二つの香りをひと言で振り返れるよう、長い表現は短くする。
+const MIX_NOTES = { mint: "清涼感", lemon: "酸味", double_apple: "アニスの香り", blueberry: "果実感", peach: "甘み" };
+function flavorThought(mix) {
+  const [first, second] = Object.keys(mix || {}).filter(id => Number.isFinite(mix[id]) && mix[id] > 0)
+    .sort((a, b) => mix[b] - mix[a]);
+  if (!first || !FLAVOR_NOTES[first]) return "（この香り、またゆっくり確かめたいな）";
+  const a = leafName(first);
+  if (!second || !FLAVOR_NOTES[second]) return `（${a}って、${FLAVOR_NOTES[first]}があるんだな）`;
+  const b = leafName(second);
+  const note = MIX_NOTES[first] || FLAVOR_NOTES[first], other = MIX_NOTES[second] || FLAVOR_NOTES[second];
+  if (a === b) return `（同じ${a}でも、${note}と${other}。違いが分かってきた）`;
+  if (note === other) return `（${a}にも${b}にも、${note}があるんだな）`;
+  return `（${a}の${note}に、${b}の${other}が重なるな）`;
+}
 // 味覚不調の判定は daily/taste-distant.js（大会での配合の発見・HSN10 と共通）。ここからも読めるよう出し直す
 export { tasteDistant };
 
@@ -205,19 +219,15 @@ export { tasteDistant };
 export function homeShishaDialogue(result, rig, random = Math.random, { distant = false, rainy = false } = {}) {
   // くじ限定の台（KJ05）は元の台（base）の地の文を使う
   const intros = INTROS[rig.id] || INTROS[DB.equipById?.[rig.id]?.base] || INTROS.home_rig_set;
-  const impressions = distant ? ["（……香りが遠い。今は味の輪郭をうまく受け取れない）"]
-    : Object.entries(result.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0)
-      .map(([id]) => `（${leafName(id)}。${FLAVOR_IMPRESSIONS[id] || "どんな味か、またゆっくり確かめたい"}）`);
   const intro = intros[Math.floor(random() * intros.length)];
   const lines = [{ speaker: "", face: "", text: intro + "煙を吐くと、肩の力が抜けた。" },
-    ...(impressions.length ? impressions : ["（今夜の味を、またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
-  if (!distant) lines.push(...researchLines(result.research, result.mix));
-  // 雨の夜は、味が違う気がする（RNY03。本当かどうかは言い切らない）
-  if (rainy && !distant) lines.push({ speaker: "hajime", face: "normal", text: "（雨の夜は、なんだかうまい気がする。……気のせいかな）" });
+    { speaker: "hajime", face: "normal", text: distant ? "（……まだ香りが遠いな。今夜は水の音を聞いていよう）" : flavorThought(result.mix) }];
+  if (!distant) lines.push(...researchLines(result.research));
   lines.push({ type: "sfx", id: "crackle" });
   lines.push({ speaker: "hajime", face: "normal", text: distant
-    ? "（また香りを感じられる日に。片付けたら今日は寝よう）"
-    : "（この味の感触、覚えておこう。片付けたら今日は寝よう）" });
+    ? "（ふう……。少しのんびりできたな。そろそろ寝よう）"
+    : rainy ? "（雨音を聞いてると、落ち着くな。そろそろ寝よう）"
+    : "（ふう……。またひとつ覚えたな。そろそろ寝よう）" });
   // 会話の間だけ夜の曲に替え、終わったら元の曲へ戻る。味覚不調の章は ch2 の既存曲に合わせる
   const bgm = distant ? "bgm_taste_distant" : "kansetsu_shomei_to_black_coffee";
   // 背景は窓辺の卓の寄りで、台は会話の帯より上の天板に置いてある（#2447 item10 の持ち上げ lift_scene_props は要らない）
@@ -225,18 +235,17 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
 }
 
 /** 研究の手応え（HSN05・HSN06）。見つけた・近い・組み合わせは合っている、の一言。全角48字以内・手動改行なし */
-export function researchLines(research, mix = {}) {
+export function researchLines(research) {
   if (!research?.recipe) return [];
-  const names = Object.keys(mix).filter((id) => mix[id] > 0).map(leafName).join("と");
   const say = (text, face = "normal") => ({ speaker: "hajime", face, text });
   if (research.level === "found") {
-    return [say(`（……これだ。${names}がひとつの味にまとまった）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")];
+    return [say(`（「${research.recipe.name}」か。この組み合わせ、書いておこう）`, "smile")];
   }
   if (research.level === "near") {
-    return [research.short ? say(`（${leafName(research.short)}をもう少し足したら、化けそうな気がする）`)
-      : say(`（${leafName(research.long)}を少し控えたら、化けそうな気がする）`)];
+    return [research.short ? say(`（次は${leafName(research.short)}をもう少し足したら、どう変わるかな）`)
+      : say(`（次は${leafName(research.long)}を少し控えたら、どう変わるかな）`)];
   }
-  return [say(`（${names}。この組み合わせには、まだ先がありそうだ）`)];
+  return [say("（この組み合わせ、今度は割合を変えて試してみよう）")];
 }
 
 /** 自分で配合する（合計12gちょうど）。決めたら mix、やめたら null */
@@ -273,7 +282,13 @@ async function chooseMix(rig) {
     const ok = document.querySelector('[data-test="home-mix-ok"]');
     if (ok) ok.disabled = total() !== HOME_GRAMS;
   };
-  const body = el("div.home-mix", [el("p", { text: "葉をタップして1gずつ。合わせて12g選ぼう。" }), ...rows.map((r) => r.row), totalLine, preview]);
+  const body = el("div.home-mix", [el("p", { text: "葉をタップして1gずつ。何種類でも合計12gまで。" }), ...rows.map((r) => r.row), totalLine, preview]);
+  body.addEventListener("home-share", ({ detail }) => {
+    const leaves = detail.filter(id => ids.includes(id));
+    for (const id of Object.keys(mix)) delete mix[id];
+    Object.assign(mix, splitHomeLeaves(leaves, flavorStock));
+    redraw();
+  });
   const picked = modal({ title: "家シーシャ", className: "home-shisha-dialog", body, options: [
     { label: "この葉で一服", value: true, primary: true, test: "home-mix-ok" },
     { label: "戻る", value: false, test: "home-mix-cancel" },
@@ -340,10 +355,10 @@ export async function runHomeShisha({ eve = false } = {}) {
         rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
         el("div", [el("b", { text: rig.name }), el("p", { text: "今夜は、どの香りにしよう。" }),
           el("small", { dataset: { test: "home-shisha-cost" },
-            text: `葉${HOME_GRAMS}gで、好きな味の熟練度を育てよう。` })]),
+            text: `葉は合計${HOME_GRAMS}g。使った量に応じて熟練度が上がる。` })]),
       ]),
       options: [
-        { label: "葉を選んで一服", value: "mix", primary: true, test: "home-shisha-mix" },
+        { label: "自分で分量を決める", value: "mix", primary: true, test: "home-shisha-mix" },
         ...(canRecipe ? [{ label: "レシピ帳から", value: "recipe", test: "home-shisha-recipe" }] : []),
         { label: "今日は寝る", value: null, test: "home-shisha-skip" },
       ] });
@@ -355,7 +370,6 @@ export async function runHomeShisha({ eve = false } = {}) {
   // 消費・実施済み印・成長を、会話や再読み込みを挟む前に一括で保存する。
   if (!result) return false;
   save();
-  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
   if (result.research?.level === "found") toast(`📖 レシピ帳に書き加えた「${result.research.recipe.name}」`, { kind: "good", se: "page" });
   // 縦画面では、ひと口吸って煙を吐いたところでこの通知を見せる。
   notifyMastery(result.masteryGains, result.mix);
