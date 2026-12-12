@@ -446,7 +446,6 @@
   .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-reroll-choice :is(strong, small) { font-size: calc(13 * var(--roll-unit)); }
 }
 @container game-window (orientation: portrait) and (max-width: 600px) {
-  body:has(.trpg-roll-stage) #trpg-rotate { display: none; }
   .trpg-root.trpg-cinematic .trpg-modal.trpg-roll-stage { padding: 75px 60px; }
   .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-scene { min-height: 300px; }
   .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-die { width: 200px; height: 200px; padding: 30px; }

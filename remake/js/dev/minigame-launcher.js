@@ -1,5 +1,5 @@
 // The debug menu calls the current game implementations directly. Results live only in memory.
-import { preparePortraitMinigameStyles, withMinigameStyles } from "../minigames/minigame-styles.js";
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { withSceneLoading } from "../core/ui.js";
 import { config, newState } from "../core/state.js";
 import { bgmDuckLevel, duckBgm, playBgm, requestedBgm, stopBgm } from "../core/audio.js";
@@ -72,7 +72,7 @@ const GAMES = [
   { id: "trpg", label: "ボドゲカフェ（TRPG）", start: async (host, signal) => {
     const [{ mountTrpgTrial }, resources] = await withSceneLoading(Promise.all([
       import("../trpg/trial.js"), import("../trpg/index.js").then(m => m.loadTrpgShelf({ signal })),
-      withMinigameStyles("trpg", signal), preparePortraitMinigameStyles("trpg"),
+      withMinigameStyles("trpg", signal),
     ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");

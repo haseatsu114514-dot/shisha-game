@@ -452,9 +452,10 @@ await suite("side-area-trial-pages", async check => {
     await check(`${file}-desktop-16x9`, async page => {
       await page.locator(".side").first().waitFor({ state: "attached" });
       // 1280×720 の窓は 16:9 ちょうどで余白が無い。ただし制作の試遊ページは上のナビ（52px）のぶん舞台が縮み、左右に約46pxの余白ができる
-      const narrow = file === "craft-preview.html";
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.side), narrow ? "narrow" : "off");
-      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".side")].map((n) => getComputedStyle(n).display)), narrow ? ["block", "block"] : ["none", "none"]);
+      // TRPG はどの窓でも中央に縦長の卓を出すため、横に広い窓なら左右に余白ができる。
+      const side = file.startsWith("trpg-") ? "wide" : file === "craft-preview.html" ? "narrow" : "off";
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.side), side);
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".side")].map((n) => getComputedStyle(n).display)), side === "off" ? ["none", "none"] : ["block", "block"]);
     }, trialEntry(file));
   }
 

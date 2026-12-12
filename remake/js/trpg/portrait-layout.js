@@ -1,45 +1,13 @@
 export function mountPortraitTable(stage, host) {
   const events = new AbortController(), signal = events.signal;
-  // 段の進み（見出しの「1/7 話を聞く」）を、段の名前と7つの点で見せる（VPG17。「1/7」の字は点で分かる。読み上げは本編の見出しのまま）。
-  // 見出しの字は本編が書き換えるので、隣に点の列を置き、字だけを CSS で隠す（本編の DOM の中身には触れない）。
-  const STEP = /^(\d+)\/(\d+)\s+(.+)$/;
-  function syncStep() {
-    const node = host.querySelector('[data-test="trpg-heading-step"]');
-    if (!node) return;
-    const match = STEP.exec(node.textContent.trim());
-    let track = node.nextElementSibling?.classList.contains("p-step") ? node.nextElementSibling : null;
-    if (!match) { track?.remove(); node.classList.remove("p-step-source"); return; }
-    const [, at, of, label] = match;
-    if (!track) {
-      track = Object.assign(document.createElement("span"), { className: "p-step" });
-      track.setAttribute("aria-hidden", "true");
-      node.after(track);
-    }
-    const key = `${at}/${of} ${label}`;
-    if (track.dataset.key === key) return;
-    track.dataset.key = key;
-    const name = Object.assign(document.createElement("b"), { textContent: label });
-    const pips = Object.assign(document.createElement("span"), { className: "p-step-pips" });
-    for (let i = 1; i <= Number(of); i++) pips.append(Object.assign(document.createElement("i"), { className: i < Number(at) ? "done" : i === Number(at) ? "now" : "" }));
-    track.replaceChildren(name, pips);
-    node.classList.add("p-step-source");
-  }
-  // 調べる場面で、横長の絵の外側に同じ絵をぼかして敷く（trpg.css の --scene-art。VPG20）。今の部屋の絵を写すだけで、本編の DOM には触れない。
-  function syncSceneArt() {
-    const img = host.querySelector(".trpg-room > img");
-    const src = img?.currentSrc || img?.src || "";
-    if (host.dataset.sceneArt === src) return;
-    host.dataset.sceneArt = src;
-    if (src) host.style.setProperty("--scene-art", `url("${src.replace(/"/g, "%22")}")`);
-    else host.style.removeProperty("--scene-art");
-  }
   // 調べる場面（VPG23→VPG27）: 部屋の絵を、画面の上から下の段（見る範囲の切り替え・相談）の上まで、縦いっぱいに大きく見せる（上下に空きを残さない）。
   // 横長の絵は縦に収まらないので、左・中・右の3つの範囲に分けて見せ、◀ ▶・範囲の札・絵を横に払うので切り替える（2026-11-27 オーナー「三分割していいかも　その代わり余白は上下埋まるように」）。
   // 3つの範囲は、印のある所を覆うように置き、どの印もどれかの範囲で丸ごと見える（入りきらない時だけ、絵を少し小さくする）。
   // 調べる印は絵と一緒に動き、今の範囲に無い印は隠す（ほかの範囲の札に、そこでしか見えない「まだ調べていない数」）。
   // 本編の DOM には触れない: 印の位置（本編が style の left/top に % で書く）を CSS の変数に写し、見ている範囲は #stage の data-pan に立てる。
   const PANES = ["left", "center", "right"], PANE_LABEL = { left: "左", center: "中", right: "右" };
-  const EX_BOTTOM = 200; // 絵の下に置く段（切り替え 84・相談 80・間）の高さ
+  const EX_BOTTOM = 200; // 絵の下に置く段（切り替え 88・相談 88・間）の高さ
+  const EX_ACTION = 100; // 手がかりが3つそろうと、相談の下に見立てを置く
   const MARK = 46; // 印（丸 80px）の半分と少し: この幅が範囲の中に入れば「丸ごと見える」
   const panNav = document.createElement("nav");
   panNav.className = "p-pan";
@@ -100,7 +68,7 @@ export function mountPortraitTable(stage, host) {
     const spots = [...room.querySelectorAll(".trpg-spot")].map(spot => ({ spot, sx: parseFloat(spot.style.left), sy: parseFloat(spot.style.top) }))
       .filter(({ sx, sy }) => Number.isFinite(sx) && Number.isFinite(sy));
     // 絵の高さ: 画面の上から下の段の上まで。印が3つの範囲に収まらない時だけ、少しずつ小さくする
-    let exH = Math.max(600, stage.clientHeight - EX_BOTTOM), layout = null;
+    let exH = Math.max(600, stage.clientHeight - EX_BOTTOM - (room.querySelector('[data-test="trpg-interpret"]') ? EX_ACTION : 0)), layout = null;
     for (let tries = 0; tries < 12; tries++) {
       layout = paneLayout(spots.map(({ sx }) => sx / 100 * exH * ratio), exH * ratio);
       if (layout.fits) break;
@@ -158,13 +126,11 @@ export function mountPortraitTable(stage, host) {
   function sync() {
     frame = 0;
     stage.style.setProperty("--rs-k", String(Math.min(640 / 720, (stage.clientHeight - 110) / 1300)));
-    syncStep();
-    syncSceneArt();
     syncExplore();
   }
   const queue = () => { if (!frame) frame = requestAnimationFrame(sync); };
   const observer = new MutationObserver(queue);
-  observer.observe(host, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "data-phase", "disabled"] });
+  observer.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-phase", "disabled"] });
   const resize = new ResizeObserver(queue);
   resize.observe(stage);
   sync();
@@ -174,12 +140,8 @@ export function mountPortraitTable(stage, host) {
     resize.disconnect();
     cancelAnimationFrame(frame);
     panNav.remove();
-    for (const node of host.querySelectorAll(".p-step")) node.remove();
-    for (const node of host.querySelectorAll(".p-step-source")) node.classList.remove("p-step-source");
     delete stage.dataset.exploring;
     delete stage.dataset.pan;
-    delete host.dataset.sceneArt;
-    host.style.removeProperty("--scene-art");
     for (const prop of ["--rs-k", "--ex-h", "--ex-ar", "--pan-x"]) stage.style.removeProperty(prop);
   };
 }

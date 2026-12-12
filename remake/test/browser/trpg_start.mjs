@@ -1,5 +1,19 @@
 import assert from "node:assert/strict";
 
+/** 画面の外にある調査地点は、実際の範囲ボタンで表示してから操作する。 */
+export async function revealTrpgSpot(page, selector) {
+  const spot = page.locator(selector).filter({ visible: true }).first();
+  const panes = page.locator(".p-pan-side");
+  // しおりから戻った直後は、卓より先に本棚が消える。範囲の初期化が終わってから押す。
+  await page.locator('#stage[data-exploring="true"] .p-pan').waitFor();
+  for (const pane of await panes.all()) {
+    if (await spot.isVisible()) return spot;
+    if (await pane.getAttribute("aria-pressed") !== "true") await pane.click();
+  }
+  assert(await spot.isVisible(), `No reachable investigation spot matches ${selector}`);
+  return spot;
+}
+
 /** Open the story through its cover and finish the optional picture book. */
 export async function startTrpgStory(page, keyboard = false) {
   const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);

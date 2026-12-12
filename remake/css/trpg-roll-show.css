@@ -406,13 +406,7 @@ html:root .trpg-root .trpg-roll-show[data-cutin="true"] .trpg-rs-plus { opacity:
 html:root .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts]:not([data-parts=""]) > small { max-width: 112px; white-space: pre-line; overflow: visible; line-height: 1.1; text-align: center; }
 html:root .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts]:not([data-parts=""]) > b { font-size: 36px; }
 
-/* ======== スキルは劇場の中で選ぶ（VPG29 → 2026-11-27 オーナー決定で横の本編も既定。roll-show.js の showRollChoice） ========
-   劇場と同じ幕・見出し・目標・サイコロの上に、選ぶ札を置いて押されるまで待つ。投げる前＝「スキルを使う？」（仲間の助力）、
-   出目が出た後＝「振り直す？」（1個目・2個目）。どちらも「使わずに振る／このまま続ける」で先へ。札の見た目は縦の試作
-   （previews/portrait-stage/frame/trpg.css）に合わせ、横の 1280×720 の舞台では、サイコロを少し小さく上へ寄せ、その下に
-   式（出目＋出目＋補正＝合計）と評価の一言、問いかけ、札と「このまま」の1列。押す所はどれも舞台の 148px の高さで、
-   スマホ横持ち（844×390・舞台は約0.54倍）でも、縦持ちのまま開いた時（390×844・約0.3倍）でも実寸 44px 以上。
-   縦の試作は位置と大きさを trpg.css で上書きする。 */
+/* 判定前の助力と、失敗後の振り直し。札とサイコロの縦配置は trpg-layout.css と trpg-check.css。 */
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing { cursor: default; }
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing :is(.trpg-rs-head, .trpg-rs-goal, .trpg-rs-die) { opacity: 1; }
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-lines { opacity: .14; }

@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
+import { settledPreview } from "./trpg_layout.mjs";
+import { revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const base = new URL("trpg-preview.html", process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
+const base = new URL("trpg-preview.html?harness=1", process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/trpg-experience");
 const group = process.env.TRPG_EXPERIENCE_GROUP || "";
 assert(["", "ordinary", "shark"].includes(group), "Choose the ordinary or shark experience group");
@@ -24,7 +25,7 @@ async function hit(page, test) {
 async function dialogue(page) {
   for (let n = 0; n < 60; n++) {
     if (!await control(page, "trpg-next").isVisible()) return;
-    await hit(page, "trpg-next");
+    await hit(page, await control(page, "trpg-skip").isVisible() ? "trpg-skip" : "trpg-next");
   }
   throw new Error("Dialogue did not terminate");
 }
@@ -185,7 +186,7 @@ async function interviewStep(page) {
     const topic = page.locator('[data-test^="trpg-topic-"]:not([disabled]):not(.selected)').first();
     if (!await topic.count()) break;
     if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await topic.tap(); else await topic.click();
-    for (let i = 0; i < 40 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+    await dialogue(page);
   }
   const done = page.locator('[data-test="trpg-interview-done"]');
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await done.tap(); else await done.click();
@@ -199,11 +200,11 @@ async function twistStep(page) {
   if (touch) await open.tap(); else await open.click();
   const card = page.locator('[data-test^="trpg-approach-"]').first();
   if (touch) await card.tap(); else await card.click();
-  for (let i = 0; i < 40 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+  await dialogue(page);
   await rollTrpgCheck(page); // 振り直せる出目は、劇場の中の「振り直す？」で「このまま続ける」
   const settle = page.locator('[data-test="trpg-settle"]');
   if (touch) await settle.tap(); else await settle.click();
-  for (let i = 0; i < 60 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+  await dialogue(page);
 }
 async function settle(page) {
   await hit(page, "trpg-settle");
@@ -241,9 +242,11 @@ async function begin(page, { keyboard = false } = {}) {
   await interviewStep(page);
   assert.equal((await state(page)).phase, "explore");
   await currentStep(page);
+  await page.waitForSelector('#stage[data-exploring="true"]');
   await cinematicScene(page);
 }
 async function inspect(page, id, { focus = false } = {}) {
+  await revealTrpgSpot(page, `[data-test="trpg-spot-${id}"]`);
   await hit(page, "trpg-spot-" + id);
   await dialogue(page);
   if (focus) assert.equal(await page.evaluate(() => document.activeElement.dataset.test), "trpg-spot-" + id,
@@ -255,18 +258,16 @@ async function hotspots(page, keyboard) {
   if (keyboard) {
     await page.mouse.move(2, 2);
     await page.locator(".trpg-root").focus();
-    await page.waitForFunction(() => {
-      const label = document.querySelector('[data-test="trpg-spot-menu"] span'), style = getComputedStyle(label);
-      return !label.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-        || Number(style.opacity) < .05;
-    });
-    await page.keyboard.press("Tab");
-    await control(page, "trpg-spot-menu").focus();
+    // Portrait labels are readable even without hover or keyboard focus.
+    const spot = await revealTrpgSpot(page, '[data-test="trpg-spot-menu"]');
     await page.waitForFunction(() => {
       const label = document.querySelector('[data-test="trpg-spot-menu"] span');
       return label.checkVisibility({ opacityProperty: true, visibilityProperty: true })
         && Number(getComputedStyle(label).opacity) > .95;
     });
+    await page.keyboard.press("Tab");
+    await spot.focus();
+    assert(await spot.evaluate(n => document.activeElement === n));
     assert.match(await control(page, "trpg-spot-menu").getAttribute("aria-label"), /メニュー/);
   }
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
@@ -354,7 +355,8 @@ async function ordinary(page, keyboard) {
   for (const id of ["menu", "window", "bag"]) await inspect(page, id, { focus: keyboard });
   assert(await control(page, "trpg-interpret").isEnabled());
   await page.keyboard.press("Tab");
-  await control(page, "trpg-spot-counter").focus();
+  const counter = await revealTrpgSpot(page, '[data-test="trpg-spot-counter"]');
+  await counter.focus();
   await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-test="trpg-spot-counter"] span')).opacity) > .95);
   assert(await page.evaluate(() => {
     const action = document.querySelector('[data-test="trpg-interpret"]').getBoundingClientRect();
@@ -519,7 +521,7 @@ async function shark(page, correct) {
 }
 async function run(label, params, options, body) {
   if (group && !label.startsWith(group)) return;
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
   await context.addInitScript(() => {
     const get = Storage.prototype.getItem;
     localStorage.setItem("suien_remake_save", '{"sentinel":"existing-save"}');
@@ -542,6 +544,7 @@ async function run(label, params, options, body) {
   try {
     await page.goto(url.href);
     await page.waitForFunction(() => window.__trpg?.ready === true);
+    await settledPreview(page);
     await body(page);
     assert.deepEqual(errors, []);
     const storage = await page.evaluate(() => ({ touches: window.__storageTouches,
@@ -562,15 +565,15 @@ async function run(label, params, options, body) {
 try {
   await run("ordinary-keyboard-pc", { seed: "9", traveler: "quiet" }, {}, page => ordinary(page, true));
   await run("ordinary-touch-reduced-motion", { seed: "9", traveler: "quiet" }, {
-    viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
+    viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
   }, page => ordinary(page, false));
   await run("shark-insight-correct", { scenario: "shark-last-order", seed: "9", traveler: "scent" }, {}, page => shark(page, true));
   await run("shark-insight-hidden", { scenario: "shark-last-order", seed: "9", traveler: "vibration" }, {}, page => shark(page, false));
   for (const [label, scenario] of [["ordinary", "ordinary-cup"], ["shark", "shark-last-order"]])
     await run(label + "-portrait-roll-resources-and-paused-effects", { scenario, seed: "9" }, { hasTouch: true }, async page => {
       await startTrpgStory(page); await dialogue(page); await declare(page);
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.waitForFunction(() => Math.abs(Number(document.getElementById("stage").style.getPropertyValue("--k")) - 390 / 1280) < 1e-9);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await settledPreview(page);
       const reachable = test => control(page, test).evaluate(n => { const r = n.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.x >= 0 && r.right <= innerWidth + 1 && r.y >= 0 && r.bottom <= innerHeight + 1 && !!h && n.contains(h); });
       await hit(page, "trpg-roll");
       // 振り直せる出目は、劇場を閉じずに劇場の中で「振り直す？」（2026-11-27 オーナー決定）。縦持ちの画面でも札は見えて押せる

@@ -1,0 +1,178 @@
+/* 縦画面のボドゲカフェ。名簿を開いたときだけ本棚の場所を使う。 */
+#stage :is(.trpg-campaign, .trpg-club-dialog) {
+  --cafe-tap: max(80px, calc(45px / var(--k, 1)));
+  --cafe-copy: max(24px, calc(12px / var(--k, 1)));
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-meta > .trpg-button {
+  min-width: var(--cafe-tap);
+  min-height: var(--cafe-tap);
+  grid-auto-flow: column;
+  grid-auto-columns: min-content;
+  justify-content: center;
+}
+#stage .trpg-campaign[data-view="shelf"] > .trpg-campaign-header .store-logo {
+  display: inline-block;
+  width: 106px !important;
+  height: 82px !important;
+}
+#stage .trpg-campaign[data-view="shelf"] > .trpg-campaign-header .store-logo.missing {
+  display: grid;
+  width: 132px !important;
+  place-content: center;
+  font-size: 22px;
+  white-space: nowrap;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-members > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--cafe-tap);
+  padding-inline: 16px;
+  font-size: var(--cafe-copy);
+  font-weight: 700;
+  color: var(--tt-brass-hi);
+  border: 1px solid var(--tt-brass);
+  border-radius: 12px;
+  background: var(--tt-button);
+  cursor: pointer;
+}
+#stage .trpg-members > summary::-webkit-details-marker { display: none; }
+#stage .trpg-members > summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: translateY(-3px) rotate(45deg);
+}
+#stage .trpg-members[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+#stage .trpg-campaign:has(.trpg-members[open]) > :is(.trpg-campaign-side, .trpg-campaign-books) { visibility: hidden; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-member-list {
+  position: absolute;
+  inset: calc(36px + var(--cafe-tap)) 20px 24px;
+  z-index: 4;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: var(--cafe-copy);
+  white-space: normal;
+  text-align: left;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-member-list > * { flex: none; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-party {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person {
+  padding: 12px 16px;
+  gap: 16px;
+  border-radius: 14px;
+}
+#stage .trpg-member-list > small { font-size: var(--cafe-copy); }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person .trpg-campaign-face { zoom: 1.6; border-radius: 50%; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person > div { display: grid; gap: 6px; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person strong { font-size: 28px; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person small {
+  display: block;
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  white-space: normal;
+  font-size: var(--cafe-copy);
+  text-align: left;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person[data-member="true"] > div {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person[data-member="true"] small:first-of-type { text-align: right; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person small + small { grid-column: 1 / -1; font-weight: 500; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-person .trpg-button {
+  width: auto;
+  min-width: var(--cafe-tap);
+  border-radius: 12px;
+  padding-inline: 24px;
+  background: var(--tt-brass-plate);
+  color: #271c0f;
+  text-shadow: none;
+  font-size: var(--cafe-copy);
+  min-height: var(--cafe-tap);
+}
+/* ランク2から付く成長点は、マイダイスの隣でランク名の下に置く。 */
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side .trpg-campaign-club:has(.trpg-campaign-club-growth) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 4px;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-club-rank { grid-row: span 2; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side .trpg-campaign-club-growth {
+  padding: 0 8px;
+  font-size: var(--cafe-copy);
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-club-growth > span { display: none; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side .trpg-campaign-gear .gear-offer,
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side .trpg-button,
+#stage .trpg-campaign:not([data-view="shelf"]) .trpg-button,
+#stage .trpg-club-actions .trpg-button { min-height: var(--cafe-tap); font-size: var(--cafe-copy); }
+#stage .trpg-campaign .trpg-club-proposal p.trpg-club-line,
+#stage .trpg-campaign .trpg-club-line small { font-size: var(--cafe-copy); }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side > :is(.trpg-campaign-notice:not(:empty), .trpg-day-trial) {
+  grid-column: 1 / -1;
+  order: -1;
+  display: block;
+  font-size: var(--cafe-copy);
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side:has(.trpg-campaign-notice:not(:empty), .trpg-day-trial) .venue-host,
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side:has(.trpg-day-trial) .trpg-campaign-notice,
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side .trpg-day-trial > p { display: none; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side .trpg-day-trial:not(:has(.trpg-trial-score)) {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-side .trpg-day-trial h2 { font-size: var(--cafe-copy); }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > h2 { font-size: max(32px, calc(16px / var(--k, 1))); }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book .trpg-campaign-book-copy :is(p, small, strong) { font-size: var(--cafe-copy); }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art { height: min(26%, calc(35.8% - 104px)); }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-bookmark) :is(.trpg-campaign-book-tagline, .trpg-campaign-memory),
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-book-cast[data-ok="false"]) .trpg-campaign-book-time { display: none; }
+
+/* 招待中の一人を大きく見せ、最後に選ぶ二つの操作を同じ高さに並べる。 */
+#stage .trpg-club-dialog { grid-template-columns: minmax(0, 1fr); padding: 24px; }
+#stage .trpg-club-dialog-card { width: 100%; max-height: 100%; overflow-y: auto; padding: 30px; border-radius: 22px; }
+#stage .trpg-club-dialog :is(.trpg-kicker, small) { font-size: var(--cafe-copy); }
+#stage .trpg-club-dialog h2 { font-size: 36px; }
+#stage .trpg-club-conversation { flex-direction: column; gap: 16px; }
+#stage .trpg-club-conversation > div:last-child { width: 100%; }
+#stage .trpg-club-conversation p { font-size: 30px; line-height: 1.55; }
+#stage .trpg-club-portrait {
+  width: min(100%, 460px);
+  height: clamp(260px, calc(var(--stage-h) * .36), 490px);
+  background: radial-gradient(ellipse at 50% 74%, #bd965844, transparent 70%);
+  mask-image: linear-gradient(#000 85%, transparent);
+}
+#stage .trpg-club-actions .trpg-button { flex: 1; }
+#stage .trpg-club-actions .trpg-button:first-child,
+#stage .trpg-trial-actions .trpg-button:first-child { background: var(--tt-brass-plate); color: #271c0f; font-weight: 700; text-shadow: none; }
+
+/* 昼の七つの灯り・振り返り・試遊設定。 */
+#stage .trpg-campaign:not([data-view="shelf"]) { padding: 32px 24px; gap: 22px; overflow-y: auto; touch-action: pan-y; }
+#stage .trpg-campaign:not([data-view="shelf"]) > * { flex-shrink: 0; }
+#stage .trpg-campaign:not([data-view="shelf"]) .trpg-campaign-header { flex-direction: column; align-items: stretch; }
+#stage .trpg-campaign:not([data-view="shelf"]) .trpg-campaign-header :is(.store-logo, .trpg-kicker, .trpg-campaign-meta > span) { display: none; }
+#stage .trpg-campaign:not([data-view="shelf"]) .trpg-campaign-meta > button { flex: 1; padding: 8px; }
+#stage .trpg-campaign:not([data-view="shelf"]) :is(.trpg-campaign-notice, .venue-host-copy p, .trpg-day-trial p, .trpg-tryout-preset small, .trpg-kicker) { font-size: var(--cafe-copy); }
+#stage .trpg-campaign:not([data-view="shelf"]) :is(.trpg-tryout-preset strong, .venue-host-copy strong, .trpg-day-trial h2) { font-size: 28px; }
+#stage .trpg-campaign:not([data-view="shelf"]) h1 { margin: 0; font-size: 38px; }
+#stage .trpg-campaign .trpg-tryout-presets { grid-template-columns: 1fr; gap: 16px; margin: 8px 0; }
+#stage .trpg-campaign .trpg-tryout-preset { padding: 20px; gap: 10px; }
+#stage .trpg-campaign .trpg-trial-score { justify-content: center; font-size: 36px; padding: 40px 0; }
+#stage .trpg-campaign .trpg-trial-die { font-size: 80px; }
+#stage .trpg-campaign .trpg-trial-actions { flex-direction: column; gap: 14px; }
+#stage .trpg-campaign .trpg-tryout-actions .trpg-button { flex: 1; }

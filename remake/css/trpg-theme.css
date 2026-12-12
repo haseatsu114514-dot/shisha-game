@@ -4,7 +4,7 @@
    UIデザインの設定（data-ui-theme）には依存しない。色・面・縁と開幕の演出が中心。寸法はファイル末尾の「スマホ寸法」（#2839）だけで決める。進行・当たり判定は変えない。
    素材は既存の remake/img/ui/trpg/（deep-teal-felt・walnut-brass-frame）を再利用し、新しい画像は追加しない。
    html:root を前に付け、trpg.css 本体（読み込み順では後）や trpg-stage.css の同じ選択子より確実に勝たせる。 */
-:is(.trpg-screen, #trpg-app, .trpg-root, .trpg-club-dialog, .trpg-entrance, #trpg-rotate) {
+:is(.trpg-screen, #trpg-app, .trpg-root, .trpg-club-dialog, .trpg-entrance) {
   --tt-felt: #0e2c2d; --tt-felt-deep: #081d1f; --tt-felt-lift: #1b4442;
   --tt-walnut: #2f1c10; --tt-walnut-mid: #4a2e1a; --tt-walnut-hi: #7a5232;
   --tt-brass: #d2ae66; --tt-brass-hi: #f4dda4; --tt-brass-deep: #8c6a30; --tt-brass-line: #d2ae6680;
@@ -273,9 +273,6 @@ html:root .trpg-root.trpg-cinematic .trpg-stage-action .trpg-button:disabled { o
 /* メモのふせんは番号だけを大きく（題は調査メモで読む）。 */
 .trpg-root.trpg-cinematic .trpg-stage-pockets .trpg-table-clue { display: grid; place-items: center; font-size: 18px; line-height: 1; background: repeating-linear-gradient(180deg, transparent 0 9px, #b9a77e55 9px 10px), #efe3c4; }
 
-/* ---------------------------------------------------------------- 横向きの案内（試遊ページ） */
-html:root #trpg-rotate { color: var(--tt-brass-hi); background: var(--tt-felt-ground); }
-
 /* ---------------------------------------------------------------- 開幕（js/trpg/entrance.js）
    深緑のフェルトの幕が閉じた状態で始まり、真鍮の札と象牙のダイスが置かれてから、幕が上下に開く。操作は塞がない。 */
 .trpg-entrance { position: absolute; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; contain: strict; }
@@ -451,27 +448,7 @@ html:root .trpg-root .trpg-inline-help-body :is(span, .trpg-declare-rule) { font
 html:root .trpg-root .trpg-inline-help > summary { font-size: max(24px, var(--tt-min)); }
 html:root .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-modal-actions .trpg-button { font-size: max(20px, var(--tt-min)); }
 
-/* ---------------------------------------------------------------- ボドゲカフェの棚（本編の campaign）: ワイドとスマホ（#2729・2026-11-08 オーナー指示「プレイしやすく」）
-   ワイドステージ（#2861）: TRPGの画面（#screen の中の .trpg-screen）をステージの左右いっぱいに広げ、左右に街の別の絵が見えないようにする。
-   棚は額縁がもともと左右の端にあるので、中身もそこまで伸ばして仲間の札と本の列を横に広げる（左右のノッチ＝safe-area は避ける）。
-   卓・表紙（cinematic）は調べる地点が絵の比率に合わせて置いてあるので中央1280のまま、左右はフェルトの地でつなぐ。
-   スマホ規格（html[data-density="phone"]・phone-density.css の変数）: 英字の飾り見出し・作者の行・店の場所の小見出しは外し、
-   本文・名前・札の文字を --phone-text / --phone-sub、押す所を --phone-tap にする。中身が増えた分は棚全体を縦スクロールにする。 */
-#stage[data-wide] .trpg-screen { inset: 0 calc(-1 * var(--stage-gutter, 0px)); }
-#stage[data-wide] .trpg-screen > .trpg-root:not(.trpg-campaign) { inset: 0 var(--stage-gutter, 0px); }
-/* 卓（物語の場面）も横いっぱいに（2026-11-08 オーナー「TRPG がワイドになっていない」）。部屋の絵と調べる場所の印は同じ箱
-   （幅 --stage-w・高さ 幅×9/16）に載せて同じ倍率で拡大するので、印は絵からずれない。上下にはみ出す分は、view.js が場面ごとに
-   上から切る量 --room-crop を決める（どの印も上の帯と画面の下端にかからない範囲で、できるだけ上下均等）。 */
-#stage[data-wide] .trpg-screen > .trpg-root.trpg-cinematic { inset: 0; }
-#stage[data-wide] .trpg-root.trpg-cinematic .trpg-room {
-  bottom: auto; height: calc(var(--stage-w) * 9 / 16);
-  top: calc(-1 * var(--room-crop, calc((var(--stage-w) * 9 / 16 - 720px) / 2)));
-}
-#stage[data-wide] .trpg-root.trpg-cinematic .trpg-header {
-  left: max(34px, calc(var(--stage-safe-l, 0px) + 16px)); right: max(34px, calc(var(--stage-safe-r, 0px) + 16px));
-}
-#stage[data-wide] .trpg-root.trpg-campaign { padding-left: max(48px, calc(var(--stage-safe-l, 0px) + 24px)); padding-right: max(48px, calc(var(--stage-safe-r, 0px) + 24px)); }
-
+/* ボドゲカフェの棚。スマホの文字とタップ領域。 */
 html:root[data-density="phone"] .trpg-root.trpg-campaign { gap: 12px; padding-top: 34px; padding-bottom: 34px; overflow-y: auto; overscroll-behavior: contain; }
 html:root[data-density="phone"] .trpg-root.trpg-campaign > * { flex-shrink: 0; }
 html:root[data-density="phone"] .trpg-campaign-header { align-items: center; }

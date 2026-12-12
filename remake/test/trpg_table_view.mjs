@@ -469,7 +469,7 @@ for (const [width, height, size] of [[1280, 720, '12px'], [1001, 720, '12px'], [
 }
 
 // Exercise the real preview resize callback and existing readiness predicate.
-// No DOM layout/rendering: the stage-width port models only scale reflection.
+// No DOM layout/rendering: reflect the stage's portrait dimensions and scale.
 test('seat rail measurement waits for preview resize outputs', async () => {
   const browserTest = await readFile(new URL('./browser/trpg_tabletop.mjs', import.meta.url), 'utf8');
   const seatLoop = browserTest.slice(browserTest.indexOf('// Adopted table presentation:'), browserTest.indexOf('// Reach the real preparation check'));
@@ -478,41 +478,49 @@ test('seat rail measurement waits for preview resize outputs', async () => {
   const previewSource = await readFile(new URL('../js/trpg/preview.js', import.meta.url), 'utf8');
   const listeners = {}, styles = new Map();
   const stage = { style: { setProperty: (k, v) => styles.set(k, v), getPropertyValue: k => styles.get(k), removeProperty: k => styles.delete(k) },
-    dataset: {}, getBoundingClientRect: () => ({ width: 1280 * Number(styles.get('--k')) }) };
-  const rotate = { hidden: true };
-  const port = vm.createContext({ URL, URLSearchParams,
-    innerWidth: 1280, innerHeight: 720,
-    document: { documentElement: { dataset: {} }, getElementById: id => id === 'stage' ? stage : id === 'trpg-rotate' ? rotate : {}, querySelector: () => null },
+    dataset: {}, clientWidth: 640, get clientHeight() { return parseInt(styles.get('--stage-h'), 10); },
+    getBoundingClientRect() {
+      const k = Number(styles.get('--k')), width = this.clientWidth * k, left = (port.innerWidth - width) / 2;
+      return { width, height: this.clientHeight * k, left, right: left + width };
+    } };
+  const port = vm.createContext({ URL, URLSearchParams, setTimeout() {},
+    innerWidth: 390, innerHeight: 844, visualViewport: undefined,
+    document: { documentElement: { dataset: {} }, getElementById: id => id === 'stage' ? stage : id === 'trpg-app' ? {} : null },
     // The preview fits with the game's shared core/stage-fit.js, which reads the window's size.
     window: { addEventListener: (event, fn) => { listeners[event] = fn; }, get innerWidth() { return port.innerWidth; },
       get innerHeight() { return port.innerHeight; }, get visualViewport() { return port.visualViewport; } },
     matchMedia: () => ({ matches: reducedMotion }), location: { href: 'https://example.invalid/remake/trpg-preview.html', search: '' }, history: { replaceState() {} } });
   const preview = new vm.SourceTextModule(previewSource, { context: port });
+  const layout = new vm.SourceTextModule(await readFile(new URL('../js/trpg/preview-layout.js', import.meta.url), 'utf8'), { context: port });
   const stageFit = new vm.SourceTextModule(await readFile(new URL('../js/core/stage-fit.js', import.meta.url), 'utf8'), { context: port });
-  await preview.link(specifier => specifier.endsWith('core/stage-fit.js') ? stageFit
-    // 左右の余白の煙と縁（YHK12）。この検査は画面当ての倍率だけを見るので、層は作らない
-    : specifier.endsWith('core/side-area.js') ? new vm.SyntheticModule(['initSideArea'], function () { this.setExport('initSideArea', () => {}); }, { context: port })
-    : new vm.SyntheticModule(['mountTrpgCollection'], function () {
-      this.setExport('mountTrpgCollection', () => ({ snapshot() {}, audioSnapshot() {}, loaded: true }));
-    }, { context: port }));
+  const stub = (name, fn = () => {}) => new vm.SyntheticModule([name], function () { this.setExport(name, fn); }, { context: port });
+  const imports = {
+    './trial-redirect.js': new vm.SyntheticModule([], () => {}, { context: port }),
+    './collection.js': stub('mountTrpgCollection', () => ({ loaded: true })),
+    './preview-layout.js': layout,
+    '../core/stage-fit.js': stageFit,
+    '../core/side-area.js': stub('initSideArea'),
+    './portrait-layout.js': stub('mountPortraitTable'),
+  };
+  await preview.link(specifier => imports[specifier]);
   await preview.evaluate();
   const { settledPreview } = await import('./browser/trpg_layout.mjs');
   let readiness;
   await settledPreview({ waitForFunction: async predicate => { readiness = predicate; } });
   const ready = () => vm.runInContext('(' + readiness.toString() + ')()', port);
-  // Browser global visualViewport is optional, so explicitly model its absence.
-  port.visualViewport = undefined;
+  assert.equal(stage.dataset.portraitScene, 'trpg');
+  assert.equal(Number(styles.get('--k')), 390 / 640);
   assert.equal(ready(), true);
-  port.innerWidth = 844; port.innerHeight = 390;
+  port.innerHeight = 740;
+  assert.equal(ready(), false, 'the old stage height is stale even when the width stays the same');
+  listeners.resize();
+  assert.equal(stage.clientHeight, Math.round(740 * 640 / 390));
+  assert.equal(ready(), true);
+  port.innerWidth = 768; port.innerHeight = 1024;
   assert.equal(ready(), false, 'new viewport with old scale must not be measured');
   listeners.resize();
-  assert.equal(Number(styles.get('--k')), 390 / 720);
-  assert.equal(ready(), true, 'real fit callback supplies the expected scale');
-  port.innerWidth = 390; port.innerHeight = 844;
-  assert.equal(ready(), false);
-  listeners.resize();
-  assert.equal(Number(styles.get('--k')), 390 / 1280);
-  assert.equal(rotate.hidden, false);
+  assert.equal(Number(styles.get('--k')), 1024 * 39 / 66 / 640);
+  assert(stage.clientHeight > stage.clientWidth);
   assert.equal(ready(), true);
 });
 
@@ -824,7 +832,8 @@ test('Hiyori’s expressive GM dialogue resolves the matching crop, while her se
         assert.match(seat.getAttribute('src'), /chr_hiyori_normal\.webp$/);
         const crops = (await load(new URL('../js/trpg/face-crops.js', import.meta.url))).namespace;
         for (const [img, expression] of [[seat, 'normal'], [dock, 'smile']]) {
-          const expected = crops.faceIconStyle('hiyori', 'new', manifest, expression);
+          const expected = img === seat ? crops.faceIconStyle('hiyori', 'new', manifest, expression)
+            : (await load(new URL('../js/trpg/presentation.js', import.meta.url))).namespace.portraitBoxStyle(manifest, 'hiyori', { face: expression, fitStandingPortrait: true });
           assert.equal(img.style.width, expected.width);
           assert.equal(img.style.transform, expected.transform);
         }
