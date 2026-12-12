@@ -35,7 +35,8 @@ console.log("OK: all seven romance dates have complete data and Mashiro's voice 
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
 // これまでの64本に、つむぎの閉店後のLv2追加場面（#4689）を加えて65本。
 // さらに、つむぎの空いていた Lv1・Lv5 の追加場面（#4592「タブレット越し」「ユニットバスのドア」）で67本。
-assert.equal(milestones.length, 67);
+// 凛想は駅の豆屋（Lv4）と二人の香りの命名（Lv5）でさらに2本。
+assert.equal(milestones.length, 69);
 for (const id of ["tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"]) {
   for (let level = 1; level <= 5; level++) {
     const scene = milestones.find(scene => scene.dialogue_id === `lover_${id}_lv${level}`);
@@ -176,8 +177,8 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   }
   const mashiroTopics = JSON.stringify(data.dates.mashiro.topics);
   assert.doesNotMatch(mashiroTopics, /わたし|私|はじめさん/, "Mashiro's topics keep her voice");
-  assert.match(readFileSync(new URL("../js/daily/romance.js", import.meta.url), "utf8"), /if \(state !== owner \|\| !result \|\| result\.cancelled\) return false;\s*state\.lastDate\[id\] = state\.day;\s*advanceDateTopic\(id\)/);
-  assert.match(readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8"), /advanceDateTopic\("samechan"\)/);
+  assert.match(readFileSync(new URL("../js/daily/romance.js", import.meta.url), "utf8"), /if \(state !== owner \|\| !result \|\| result\.cancelled\) return false;\s*state\.lastDate\[id\] = state\.day;\s*advanceDateTopic\(id, state, venue\)/);
+  assert.match(readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8"), /advanceDateTopic\("samechan", state, venue\)/);
   console.log("OK: date topics rotate through seven conversations per lover (#4030)");
 }
 
@@ -272,9 +273,33 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   if (before) setState(before);
   // サメちゃんの流れ: 選択肢の無い回は、店ごとの能力で確定する（選ばないと確定しないのは話題のデートだけ）
   const samechanFlow = readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8");
-  assert.match(samechanFlow, /const stat = dateStat\("samechan", selected\);\s*if \(!stat\) return false;/);
+  assert.match(samechanFlow, /const stat = dateStat\("samechan", selected, state, venue\);\s*if \(!stat\) return false;/);
   assert.match(samechanFlow, /earnStat\(stat, 2\)/);
   console.log("OK: everyday dates follow the full topic cycle (short, short, topic) without repeating back to back (LDS01)");
+}
+
+// 通常・短い場面とも、休業中の店と直前の店を外す。中断からの再開だけは元の店を維持する。
+{
+  const { newGame } = await import("../js/core/state.js");
+  const { dateVenue, datePlan, advanceDateTopic, dateStat } = await import("../js/daily/date-scene.js");
+  for (const id of Object.keys(data.shortDates)) {
+    const save = newGame();
+    save.loveLevel[id] = 5;
+    let previous;
+    for (let n = 0; n < 42; n++) {
+      save.day = 80 + n * 5;
+      const venue = dateVenue(id);
+      assert.notEqual(venue.id, previous);
+      assert.notEqual(({ kemurikusa: 3, eden: 5, pepermint: 6 })[venue.id], save.day % 7);
+      assert.notEqual(dateVenue(id, null, () => false).id, "kemurikusa");
+      assert.equal(dateVenue(id, null, () => false).id, "hideaway");
+      assert.equal(dateVenue(id, venue.id, () => false).id, venue.id);
+      if (datePlan(id).kind === "short") assert.equal(dateStat(id, null, save, venue), data.shortDates[id][venue.id].stat);
+      advanceDateTopic(id, save, venue);
+      previous = venue.id;
+    }
+  }
+  console.log("OK: date venues respect closed days and the last visit, including short dates");
 }
 
 // ---- 恋人Lv5の節目（ドキドキ強化）: 初キスは各ヒロイン一度きり／サメちゃんの「はじめ」は一度だけ／ひよりの髪ほどき ----
@@ -321,6 +346,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     // 第3弾: 露出のある場面（栞・ましろ・サメちゃん・ひより・ヌール）と、素直にかわいい場面（凛想・あげは）
     lover_minto_lv5_b: "minto", lover_mashiro_lv3_b: "mashiro", lover_samechan_lv4_b: "samechan",
     lover_hiyori_lv4_b: "hiyori", lover_noor_lv4_b: "noor", lover_rio_lv2_b: "rio", lover_ageha_lv4_b: "ageha",
+    lover_rio_lv4_b: "rio", lover_rio_lv5_b: "rio",
   };
   for (const [id, who] of Object.entries(extra)) {
     const scene = dialogues.find(entry => entry.dialogue_id === id);
@@ -336,6 +362,19 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     // 台詞の文末に句点を付けない
     assert.ok(!scene.lines.some(line => /。$/.test(line.speaker ? line.text : "")), `${id}: no sentence-final 。 in speech`);
   }
+  const milestone = id => dialogues.find(entry => entry.dialogue_id === id);
+  assert.doesNotMatch(sceneText(milestone("lover_minto_lv3_b")), /既読スルー|言い訳/);
+  for (const [lv, bg] of [[2, "fookah_showroom"], [3, "home_night"], [4, "cafe_day"], [5, "home_shisha_night"]]) {
+    const scene = milestone(`lover_rio_lv${lv}_b`);
+    assert.equal(scene.metadata.hometown, true);
+    assert.equal(scene.metadata.bg, `res://assets/backgrounds/bg_${bg}.png`);
+    assert.ok(assetExists(scene.metadata.bg.replace("res://", "")));
+    assert.doesNotMatch(sceneText(scene), /大会|優勝|予選|決勝/);
+  }
+  assert.match(sceneText(milestone("lover_rio_lv3_b")), /出張帰り[\s\S]*おかえりなさい/);
+  assert.doesNotMatch(sceneText(milestone("lover_rio_lv3_b")), /ポーチ|試着|眼鏡を取って|かける前/);
+  assert.match(sceneText(milestone("lover_rio_lv3_b")), /カーテン[\s\S]*バスローブ[\s\S]*紙袋[\s\S]*眼鏡を少しずらして/);
+  assert.match(sceneText(milestone("lover_rio_lv5_b")), /ブルーベリーとカルダモン[\s\S]*「改札の前」/);
   const tsumugiClose = dialogues.find(entry => entry.dialogue_id === "lover_tsumugi_lv2_b");
   assert.deepEqual(tsumugiClose.lines.filter(line => line.speaker === "tsumugi" && line.face === "evil").map(line => line.text), [
     "……あと、三十秒だけ",

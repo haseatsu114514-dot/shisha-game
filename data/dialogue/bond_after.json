@@ -1045,17 +1045,29 @@
     },
     {
       "dialogue_id": "bond_after_hiyori_2",
-      "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。ひよりは他店の相席（daily/hiyori.js の visitHiyoriAtShop）と、約束した店（playHiyoriHangout）で読むので、どの店でも・偶然でも約束でも通る書き出しにする。店主の名前を出さない。inner は本人の本心（プレイヤーにだけ見える）。斧の正体を知った後（締めくくりの前提）。一台を出すより店が一日ちゃんと回るほうが好きだった総務の目（character_profiles）。",
-      "metadata": {"private_scene": true},
+      "comment": "初期の相席は他店、第5章の仕事帰りはtonari。総務の目で棚までの歩数を数える。既読は共通。",
+      "metadata": { "private_scene": true },
       "lines": [
-        {"speaker": "", "face": "", "text": "ひよりさんは煙を吐きながら、店の奥を目で追っていた。"},
-        {"speaker": "hiyori", "face": "sad", "text": "……あの棚、三歩ぶん遠い。毎回、ああやって往復してるの", "inner": "総務の血が騒ぐ。動線、引き直したい"},
-        {"speaker": "hajime", "face": "normal", "text": "店の人に、言います？"},
-        {"speaker": "hiyori", "face": "surprise", "text": "言わない言わない！ よその店だよ！"},
-        {"speaker": "hiyori", "face": "normal", "text": "……でも、tonariだったら言ってた。スミさん、すぐ棚を動かしてくれるから"},
-        {"speaker": "hajime", "face": "smile", "text": "tonariの棚、今もひよりさんがいた頃のままですよ"},
-        {"speaker": "hiyori", "face": "smile", "text": "……知ってる。この前、数えたもん", "inner": "あの店、ちゃんと回ってる。えらい"}
-      ]
+        { "speaker": "", "face": "", "text": "ひよりさんは煙を吐きながら、店の奥を目で追っていた。" },
+        { "type": "condition", "condition_type": "tournament_finished", "tournament_chapter": 4, "next_true": "tonari", "next_false": "other_shop" }
+      ],
+      "branches": {
+        "tonari": [
+          { "speaker": "hiyori", "face": "normal", "text": "……あの棚、今でも三歩で届くね", "inner": "ここに座ると、つい数えちゃう" },
+          { "speaker": "hajime", "face": "normal", "text": "ひよりさんがいた頃と同じですか？" },
+          { "speaker": "hiyori", "face": "smile", "text": "うん。私が遠いって言ったら、スミさんがその場で動かしてくれたの" },
+          { "speaker": "hajime", "face": "smile", "text": "俺、あの棚のおかげでずいぶん楽してます" },
+          { "speaker": "hiyori", "face": "smile", "text": "……よし。じゃあ、今日はもう数えない", "inner": "あの頃の私、いい仕事したなあ" }
+        ],
+        "other_shop": [
+          { "speaker": "hiyori", "face": "sad", "text": "……あの棚、三歩ぶん遠い。毎回、ああやって往復してるの", "inner": "総務の血が騒ぐ。動線、引き直したい" },
+          { "speaker": "hajime", "face": "normal", "text": "店の人に、言います？" },
+          { "speaker": "hiyori", "face": "surprise", "text": "言わない言わない！ よその店だよ！" },
+          { "speaker": "hiyori", "face": "normal", "text": "……でも、tonariだったら言ってた。スミさん、すぐ棚を動かしてくれるから" },
+          { "speaker": "hajime", "face": "smile", "text": "tonariの棚、今もひよりさんがいた頃のままですよ" },
+          { "speaker": "hiyori", "face": "smile", "text": "……知ってる。この前、数えたもん", "inner": "あの店、ちゃんと回ってる。えらい" }
+        ]
+      }
     },
     {
       "dialogue_id": "bond_after_hiyori_3",

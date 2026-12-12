@@ -32,6 +32,13 @@
           "text": "俺はムカイ。うちも皿洗いからだ。分からないことは聞いてくれ"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_farewell_watch",
+          "next_true": "eyes_watch_memory",
+          "next_false": "eyes_ask_check"
+        },
+        {
           "speaker": "mukai_master",
           "face": "normal",
           "text": "……座ってくれ。先に、豆を挽く"
@@ -56,9 +63,19 @@
           "text": "長い一日だったろう。……砂糖は、そこだ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "いえ、このままで。いただきます"
+          "type": "choice",
+          "prompt": "コーヒーの砂糖について聞かれている",
+          "id": "ch3_mukai_sugar",
+          "choices": [
+            {
+              "text": "このままで、いただきます",
+              "next": "sugar_black"
+            },
+            {
+              "text": "砂糖を、一つもらいます",
+              "next": "sugar_one"
+            }
+          ]
         },
         {
           "speaker": "hajime",
@@ -183,7 +200,58 @@
           "type": "remember",
           "memory_id": "mashiro_pace"
         }
-      ]
+      ],
+      "branches": {
+        "eyes_ask_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_farewell_ask",
+            "next_true": "eyes_ask_memory"
+          }
+        ],
+        "eyes_watch_memory": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（最初は口より目を使え。スミさんは、そう言ってた）"
+          }
+        ],
+        "eyes_ask_memory": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（聞いていいかって、スミさんにも聞いたんだ。ここでも、聞いていいんだな）"
+          }
+        ],
+        "sugar_black": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "いえ、このままで。いただきます"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_coffee_black"
+          }
+        ],
+        "sugar_one": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……じゃあ、一つだけ。いただきます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ムカイさんは、自分のカップにも砂糖を二つ落とした。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_coffee_sugar"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_double_apple_incident",
@@ -521,9 +589,19 @@
           "text": "ホースを受け取り、浅く一口だけ吸った。味が分からなくても、分かったふりは、もうしない。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……今日のは、少し、あったかい感じがする"
+          "type": "choice",
+          "prompt": "今日の一台について聞かれている",
+          "id": "ch3_first_cup_word",
+          "choices": [
+            {
+              "text": "温かさを、言葉にする",
+              "next": "word_warm"
+            },
+            {
+              "text": "煙の重さを、言葉にする",
+              "next": "word_heavy"
+            }
+          ]
         },
         {
           "speaker": "mashiro",
@@ -617,6 +695,20 @@
           {
             "speaker": "",
             "text": "昼、吸わずに座っていた席は、夜にはいつもの客席へ戻っていた。"
+          }
+        ],
+        "word_warm": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……今日のは、少し、あったかい感じがする"
+          }
+        ],
+        "word_heavy": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……今日のは、煙が少し、重い感じがする"
           }
         ]
       }
@@ -868,12 +960,14 @@
         {
           "speaker": "",
           "face": "",
-          "text": "最初の夜は、「あったかい」としか言えなかった。ましろは「それでいい」とだけ言った。"
+          "text": "最初の夜は、「あったかい」としか言えなかった。ましろは「それでいい」とだけ言った。",
+          "id": "ch3_first_words"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "次の夜は「重い」。その次は「少し、甘い気がする」。言えない夜は、お茶だけ飲んだ。"
+          "text": "次の夜は「重い」。その次は「少し、甘い気がする」。言えない夜は、お茶だけ飲んだ。",
+          "id": "ch3_first_words_next"
         },
         {
           "speaker": "",
@@ -956,7 +1050,21 @@
           "face": "",
           "text": "味が分からなかった日にも、ここには席があった。明日また迷っても、帰っていい。"
         }
-      ]
+      ],
+      "branches": {
+        "words_heavy_first": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "最初の夜は、「重い」としか言えなかった。ましろは「それでいい」とだけ言った。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "次の夜は「あったかい」。その次は「少し、甘い気がする」。言えない夜は、お茶だけ飲んだ。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_rest_before_recovery",

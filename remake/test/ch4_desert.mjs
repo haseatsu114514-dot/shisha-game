@@ -447,6 +447,10 @@ test("the ♥5 café visit is Noor's finale; a romantic answer makes the next du
   const dunes = desertDailySpots(value, day + 1)[1];
   assert.match(dunes.desc, /ヌールとの約束/); assert.match(dunes.desc, /ツアー代はいらない/);
   assert.equal(dunes.hasNew(), true);
+  value.flags._story_shuraba_unresolved = true;
+  assert.equal(desertOutingStatus(value, day + 1).invited, false, "期間中に告白の約束を消化しない");
+  delete value.flags._story_shuraba_unresolved;
+  assert.equal(desertOutingStatus(value, day + 1).invited, true, "話し直した後に約束の砂丘へ行ける");
   // 付き合う（恋人）／友達のまま、どちらでも告白は終わり、次からは相場のツアー代
   value.lovers = ["noor"];
   assert.equal(noorConfessionWaiting(value), false);

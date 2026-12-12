@@ -149,8 +149,9 @@ await suite("portrait-games", async check => {
     // てつこといっしょ: 上にてつこ、下に道具。なでると反応が返る
     await check(`tetsuko-time-portrait-layout-${suffix}`, async page => {
       const t = name => `[data-test="tetsuko-${name}"]`;
+      await page.locator(t("start")).tap();
       // 初回は ましろ の説明が先に出る。読み飛ばしてから操作する（説明の既読はゲームの保存とは別）。
-      const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+      const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time_portrait"]');
       await guide.waitFor();
       assert.equal(await page.locator(t("intro")).count(), 0, "the opening animation finishes before the cat is highlighted");
       const [hole, highlightedCat] = await Promise.all([guide.locator('[data-test="activity-tutorial-hole"]').boundingBox(), page.locator(t("cat")).boundingBox()]);
@@ -159,6 +160,7 @@ await suite("portrait-games", async check => {
       "the first step lights up the cat on the bench or floor");
       await guide.locator('[data-test="activity-tutorial-skip"]').tap();
       await guide.waitFor({ state: "hidden" });
+      await page.locator(t("more")).tap();
       await boxesInside(page, [t("cat")]);
       await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("pantry-open"), t("time-back")], { tap: 44 });
       const yard = await page.locator(".tt-yard").boundingBox();
@@ -221,29 +223,62 @@ await suite("portrait-games", async check => {
       const touch = !!options.hasTouch, press = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
       const guide = page.locator('[data-test="activity-tutorial"][data-activity="dj"]');
       await boxesInside(page, ["#dj-title", "#title-set", "#title-label"]);
-      await boxesInside(page, ["#title-start", "#title-tutorial"], { tap: 44 });
+      await boxesInside(page, ["#title-start", "#title-tutorial", "#title-library"], { tap: 44 });
       assert(await guide.isHidden());
       await press("#title-tutorial");
       await guide.waitFor();
       assert.equal(await guide.getAttribute("data-speaker"), "yoru");
-      assert.equal(await guide.getAttribute("data-count"), "6");
-      for (const target of ["#play-a", "#play-b", "#crossfader", ".channels", ".pads", ".heat"]) {
+      const targets = ["#dj-rhythm", "#play-a", "#play-b", ".xtrack", ".channels", ".pads", "#platter-a", ".heat"];
+      assert.equal(await guide.getAttribute("data-count"), String(targets.length));
+      for (const target of targets) {
         await page.waitForFunction(selector => {
           const spot = document.querySelector('[data-test="activity-tutorial-hole"]').getBoundingClientRect();
           const control = document.querySelector(selector).getBoundingClientRect();
           return spot.left <= control.left + 1 && spot.right >= control.right - 1 && spot.top <= control.top + 1 && spot.bottom >= control.bottom - 1;
         }, target);
         await boxesInside(page, ["[data-test='activity-tutorial-hole']", ".vtc-tut-coach"]);
+        const coach = await guide.locator(".vtc-tut-coach").boundingBox(), control = await page.locator(target).boundingBox();
+        assert(coach.y + coach.height <= control.y || control.y + control.height <= coach.y, `ヨルの説明が ${target} を隠さない`);
+        if (target === "#dj-rhythm") {
+          const rhythm = guide.locator("#dj-rhythm");
+          assert.deepEqual(await rhythm.locator(".rhythm-bar b:visible").allTextContents(), ["1", "2", "3", "4", "1", "2", "3", "4"]);
+          assert.match(await guide.innerText(), /４拍で１小節/);
+          assert.notEqual(await rhythm.getAttribute("data-mode"), "sound", "音の見本は自動再生しない");
+          await boxesInside(page, ["#rhythm-listen"], { tap: 44 });
+          await press("#rhythm-listen");
+          await guide.locator(touch ? '#dj-rhythm[data-mode="silent"]' : '#dj-rhythm[data-mode="sound"]').waitFor();
+          await rhythm.locator('.rhythm-bar b[aria-current="step"]').waitFor();
+          if (!touch) {
+            await rhythm.locator(".rhythm-bar").last().locator('b[aria-current="step"]').waitFor();
+            await guide.locator('#dj-rhythm[data-mode="idle"]').waitFor();
+            assert.equal(await rhythm.locator("b.played").count(), 8);
+          }
+        } else {
+          assert.equal(await guide.locator("#dj-rhythm").count(), 0);
+          if (target === ".channels") {
+            assert.match(await guide.innerText(), /「戻す」か「進める」を長押し/);
+            assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
+          } else if (target === ".pads") {
+            assert.match(await guide.innerText(), /光ったら長押し、０で離そう/);
+          } else if (target === ".heat") {
+            assert.match(await guide.innerText(), /聴き比べ[\s\S]*リクエスト[\s\S]*チャレンジ/);
+          } else if (target === "#platter-a") {
+            assert.match(await guide.innerText(), /前後にこす[\s\S]*３点/);
+            assert(await page.locator("#platter-a.scratch-example").isVisible());
+          }
+        }
         await press(target === ".heat" ? '[data-test="activity-tutorial-go"]' : '[data-test="activity-tutorial-next"]');
       }
       await guide.waitFor({ state: "hidden" });
       assert(await page.locator("#dj-title").isHidden());
+      assert.equal(await page.locator(".scratch-example, #dj-rhythm").count(), 0);
       assert(await page.locator("#play-a").evaluate(el => !el.closest("[inert]")));
+      assert.equal(await page.evaluate(async () => (await import("./app.mjs")).snapshot().state), "not-started");
       await page.evaluate(() => document.fonts.ready);
       await boxesInside(page, ["#help", "#restart"], { tap: 44 });
       assert.equal(await page.locator("html").getAttribute("data-layout"), "portrait");
       const controls = ["platter-a", "platter-b", "play-a", "play-b", "nudge-back", "nudge-fwd", "crossfader"];
-      const displays = ["dj-stage", "coaching", "wave-a", "wave-b", "led-quantize", "led-autoeq", "beat"];
+      const displays = ["dj-stage", "coaching", "wave-a", "wave-b", "beat"];
       // カウント中でも1フレームで全部の位置を読む。押した時の縁の動きは許し、中心と操作範囲を見る。
       const layout = async initial => {
         const rects = await page.evaluate(ids => Object.fromEntries(ids.map(id => {
@@ -267,37 +302,46 @@ await suite("portrait-games", async check => {
       const { "dj-stage": stage, "platter-a": a, "platter-b": b, "nudge-back": back, "nudge-fwd": fwd, beat, crossfader: fader } = initial;
       assert(stage.height > stage.width, "the DJ stage is portrait without a layout parameter");
       assert(a.right <= b.left && Math.abs(a.top - b.top) <= 1, "the two platters sit side by side");
+      assert(initial["play-a"].width >= stage.width * .18 && initial["play-b"].width >= stage.width * .18, "both play buttons are large");
+      assert.equal(await page.locator(".point.play:visible").getAttribute("id"), "point-play-a");
       assert(a.bottom <= fader.top && b.bottom <= fader.top && fader.width > fader.height, "one horizontal crossfader below both platters");
       assert(back.right <= beat.left + 1 && fwd.left >= beat.right - 1, "the nudge buttons flank the beat meter");
       assert(back.bottom <= fader.top && fwd.bottom <= fader.top, "both nudge buttons sit above the crossfader");
-      for (const lamp of [initial["led-quantize"], initial["led-autoeq"]]) {
-        for (const button of [back, fwd]) assert(lamp.bottom <= button.top + 1 || lamp.top >= button.bottom - 1 ||
-          lamp.right <= button.left + 1 || lamp.left >= button.right - 1, "the lamps stay outside the buttons");
-      }
+      assert.equal(await page.locator("#led-quantize, #led-autoeq").count(), 0);
+      assert.deepEqual(await page.locator("#pulse i:visible").allTextContents(), ["1", "2", "3", "4"]);
+      assert(await page.locator("#beat").evaluate(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1));
       assert(await page.locator("#nudge-back").isDisabled() && await page.locator("#nudge-fwd").isDisabled(), "nothing to fix before the mix");
+      assert.equal(await page.locator(".nudge:visible").count(), 0);
 
       await press("#play-a");
       await page.waitForFunction(() => document.getElementById("deck-a").dataset.playing === "true", null, { timeout: 30000 });
       await page.waitForFunction(() => !document.getElementById("point-play-b").hidden, null, { timeout: 60000 });
+      assert.equal(await page.locator(".point.play:visible").getAttribute("id"), "point-play-b");
+      assert.match(await page.locator("#coaching").innerText(), /右の ▶/);
       await layout(initial);
       await press("#play-b");
       await page.waitForFunction(() => !document.getElementById("guide").hidden && !document.getElementById("nudge-back").disabled, null, { timeout: 30000 });
       assert(await page.locator("#nudge-fwd").isEnabled());
+      assert.equal(await page.locator(".nudge:visible").count(), 0, "the buttons stay out of sight while the beat matches");
       await layout(initial);
 
-      // 入れた曲が先へ走ったら ◀ が光る。押し続けると、その皿が左回り（戻す向き）に回って拍が戻る。
-      assert.equal(await page.evaluate(() => window.__dj.slip(0.22)), true);
+      // 早い曲は「戻す」、遅い曲は「進める」。光る側を長押しすると、入れた皿がその向きに回る。
+      const ahead = suffix !== "short";
+      const button = ahead ? "#nudge-back" : "#nudge-fwd", label = ahead ? "戻す" : "進める";
+      assert.equal(await page.evaluate(amount => window.__dj.slip(amount), ahead ? 0.22 : -0.22), true);
       await page.waitForFunction(() => document.getElementById("beat").dataset.state === "off", null, { timeout: 8000 });
       await layout(initial);
-      assert.equal(await page.locator("#nudge-back.go").count(), 1, "the button that fixes it glows");
-      assert.equal(await page.locator("#nudge-fwd.go").count(), 0);
-      assert.match((await page.locator("#coaching:visible, #coach-sub:visible").allInnerTexts()).join(" "), /光る\s*◀/, "the navi shows the highlighted direction");
+      assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
+      assert.equal(await page.locator(".nudge.go").textContent(), label, "only the button that fixes it glows");
+      assert((await page.locator("#coaching").innerText()).includes("「" + label + "」"));
+      assert.equal(await page.locator("#action-text").innerText(), "「" + label + "」を長押し！");
       const spin = () => page.evaluate(() => Number.parseFloat(document.getElementById("platter-b").style.getPropertyValue("--spin")) || 0);
       const before = await spin();
       let fixed;
-      if (touch) fixed = await hold(page, "#nudge-back", 2500, () => window.__dj.fx.fixes);
+      if (touch) fixed = await hold(page, button, 2500, () => window.__dj.fx.fixes);
       else {
-        await page.mouse.move(back.x + back.width / 2, back.y + back.height / 2);
+        const target = ahead ? back : fwd;
+        await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
         await page.mouse.down();
         await page.waitForTimeout(2500);
         fixed = await page.evaluate(() => window.__dj.fx.fixes);
@@ -305,10 +349,11 @@ await suite("portrait-games", async check => {
       }
       assert(fixed > 0, "holding the button brings the track back in time");
       const after = await spin();
-      assert(after < before - 30, `the incoming platter turned back (counter-clockwise): ${before} -> ${after}`);
+      assert((ahead ? before - after : after - before) > 30, "the incoming platter turned in the correction direction");
+      assert.equal(await page.locator(".nudge:visible").count(), 0, "the correction controls disappear when the tracks match");
       assert.notEqual(await page.locator("#beat").getAttribute("data-state"), "off", "the beat meter is out of the slip");
       await layout(initial);
-    }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=1`, pageReadySelector: "#title-start" });
+    }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=${options.hasTouch ? 1 : 0}`, pageReadySelector: "#title-start" });
   }
 
   // ボドゲカフェの調べる場面（VPG23→VPG27）: 部屋の絵を、画面の上から下の段の上まで縦いっぱいに見せ（上下に空きを残さない）、
@@ -434,7 +479,7 @@ await suite("portrait-games", async check => {
     const t = name => `[data-test="tetsuko-${name}"]`;
     // 説明が出ている間は一日の進行が止まるため、先に読み飛ばす。
     // 終わりの場面ではスポットライトが動き続けてボタンが安定せず、上に被さる要素もあるため、直接クリックを送る。
-    const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+    const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time_portrait"]');
     await guide.waitFor();
     await guide.locator('[data-test="activity-tutorial-skip"]').evaluate(button => button.click());
     await guide.waitFor({ state: "hidden" });

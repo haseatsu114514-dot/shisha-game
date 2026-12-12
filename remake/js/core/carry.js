@@ -165,6 +165,9 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_city_visit_kumicho", "person"],
   ["_ch2_city_visit_kuraudo", "person"],
   ["_ch2_cleared", "progression"],
+  ["_ch2_clinic_asked_deadline", "progression"], // 耳鼻科で大会までに戻るかを聞いた（ch2_ent_clinic）。夜にスミさんへ伝える一行で返す
+  ["_ch2_clinic_promised", "progression"], // DAY5に受診をスミさんへ約束した（ch2_slump_taste）。耳鼻科の書き出しで返す
+  ["_ch2_clinic_resisted", "progression"], // DAY5に「でも、大会が……」と返した（ch2_slump_taste）。耳鼻科の書き出しで返す
   ["_ch2_coal_role_coals", "progression"],
   ["_ch2_coal_role_plate", "progression"],
   // #3097 PR-B: 行き帰りの電車の小品（chapters/ch2-commute.js）。読んだ日と各回の既読。window_sent は写真をつむぎへ送った（後日の LIME の条件）
@@ -186,8 +189,12 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_eve_done", "progression"],
   ["_ch2_followup_done", "progression"],
   ["_ch2_halloween_active", "progression"],
+  ["_ch2_kanzaki_rule_alone", "progression"], // 神崎の「炭替えは二人で」に一人で回すと返した（ch2_kumicho_greeting）。DAY6の炭替えで返す
+  ["_ch2_kanzaki_rule_ask", "progression"], // 同じく「疲れてる日は声をかける」と返した
   ["_ch2_kumicho_public_reveal", "person"],
   ["_ch2_last_yuzugaya_day", "progression"],
+  ["_ch2_light_heat_first", "progression"], // DAY6の軽めの一台を温度から見た（ch2_title_customer_back）。県大会の作業台で返す
+  ["_ch2_light_smoke_first", "progression"], // 同じく煙の量から見た
   ["_ch2_morning_departed", "progression"],
   ["_ch2_stay_local_since", "progression"],
   ["_ch2_naru_hurt", "person"],
@@ -196,6 +203,8 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_naru_warm_done", "person"],
   ["_ch2_naru_warm_flavor", "person"],
   ["_ch2_no_audience", "progression"],
+  ["_ch2_notebook_pocket", "progression"], // DAY4の満席の手伝いで、ノートをポケットに差した（ch2_full_house_help）
+  ["_ch2_notebook_shelf", "progression"], // 同じく棚に置いたまま手伝った
   ["_ch2_prep_rehearsal_result", "progression"], // 第2章の最後の通しの講評（chapters/ch2-craft-prep.js）。大会の加点にはしない
   ["_ch2_preparation_started", "progression"],
   ["_ch2_preview_seen", "progression"],
@@ -228,6 +237,8 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_revisit_done", "progression"],
   ["_ch2_rules_read", "progression"],
   ["_ch2_samechan_judge", "progression"],
+  ["_ch2_score_guest_deleted", "progression"], // スマホの採点表の「客」を消した（ch2_phone_score_sheet）。県大会の講評のあとで返す
+  ["_ch2_score_guest_kept", "progression"], // 同じく空欄のまま残した
   ["_ch2_scout_seen", "progression"],
   ["_ch2_scout_tasting", "progression"],
   ["_ch2_strawberry_sample_given", "progression"],
@@ -243,6 +254,15 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_vibes_understood", "progression"],
   ["_ch3_aftermath", "progression"],
   ["_ch3_cleared", "progression"],
+  // 第3章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch3_coffee_black", "progression"], // mukai初日のコーヒーをブラックで飲んだ → 大会後のラテ
+  ["_ch3_coffee_sugar", "progression"], // 同じく砂糖を一つ入れた
+  ["_ch3_farewell_ask", "progression"], // 出発前夜「口より目」に、分からない時は聞くと答えた → mukai到着・帰郷後の報告
+  ["_ch3_farewell_watch", "progression"], // 同じく、見てくると答えた
+  ["_ch3_memo_ash", "progression"], // 東京の店でノートの温度の隣に灰の色を書いた → 鉄の煙
+  ["_ch3_memo_time", "progression"], // 同じく吸っていた時間を書いた
+  ["_ch3_sumi_croquette", "progression"], // 耳鼻科の帰りにスミの分もコロッケにした → 出発前夜
+  ["_ch3_sumi_menchi", "progression"], // 同じくスミの分をメンチカツにした
   ["_ch3_delivery_ayatori", "person"],
   ["_ch3_delivery_offer", "progression"],
   ["_ch3_delivery_return", "progression"],

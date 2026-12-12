@@ -151,8 +151,9 @@ assert.deepEqual(limeIds.slice(samechanOpening, storyLimeStart), [
 // ヌールの帰国後の時差の2通（第5章の地元・恋人だけ）もここ
 assert.deepEqual(limeIds.slice(storyLimeStart, numberedLimeStart), [
   "lime_ch3_sumi_tokyo_settle", "lime_ch4_sumi_settle", "lime_ch4_tsumugi_counter", "lime_ch4_mashiro_mukai",
-  "lime_ch4_ageha_melty", "lime_ch4_ayatori_stream", "lime_ch4_ayatori_steve_note", "lime_ch4_sumi_eve", "lime_ch5_ayatori_title", "lime_ch5_kumicho_title",
-  "lime_ch5_kuraudo_title", ...Array.from({ length: 9 }, (_, i) => `lime_wang_0${i + 1}`), "lime_wang_tonari_visit", ...Array.from({ length: 6 }, (_, i) => `lime_taiyo_0${i + 1}`),
+  "lime_ch4_ageha_melty", "lime_ch4_ayatori_stream", "lime_ch4_ayatori_steve_note", "lime_ch4_sumi_eve",
+  ...["ayatori", "kumicho", "kuraudo"].flatMap(id => [`lime_ch5_${id}_title`, `lime_ch5_${id}_title_guest`]),
+  ...Array.from({ length: 9 }, (_, i) => `lime_wang_0${i + 1}`), "lime_wang_tonari_visit", ...Array.from({ length: 6 }, (_, i) => `lime_taiyo_0${i + 1}`),
   "lime_noor_after_sunset", "lime_noor_missed_call", "lime_noor_noon_call", "lime_mashiro_glass_cloth",
 ]);
 // 番号付きの増量分は番号順でひとまとまり。L21（スミさんの灰捨て）は #4823 の作り直しで廃止され、つむぎの初LIME（lime_tsumugi_first）に置き換わった。
@@ -160,7 +161,7 @@ assert.deepEqual(limeIds.slice(numberedLimeStart, numberedLimeStart + 42), Array
 assert.deepEqual(JSON.parse(JSON.stringify(all.DB.limeTemplates)), realJSON("../data/lime_messages.json").templates);
 assert(limeIds.includes("lime_tsumugi_note_day5"));
 assert(limeIds.includes("lime_tsumugi_note_day10"));
-assert.equal(all.DB.lime.length, 241); // 139 + 王煙楼8・アダム2・クラウド2（好感度キャラのLIMEをそろえる）+ 太陽6（RVE03）+ 王煙楼の大会後1（RVE07）+ スティーブ×綾取の後日1（#3468 C案）+ ヌールの帰国後の時差2 + ひよりの夢の話1（SPC11）+ 神崎・クラウドの♥3の外出の誘いと後日4（#3097） + サメちゃん・スミさん（鉄仮面さん）の第2章の後日2（#3097 PR-I） + 行き帰りの電車の小品の後日2（スミさん・つむぎ・#3097 PR-B） + 王煙楼の第5章の tonari への誘い1（#4010） + 綾取・スティーブ・ヴォルクの♥3の外出の誘いと後日6（#3097 PR-H） + 第2〜5章の雑談60（#3097） + サメちゃんの全国大会の中継の朝と優勝の後2（#4688 案C）
+assert.equal(all.DB.lime.length, 244); // 139 + 王煙楼8・アダム2・クラウド2（好感度キャラのLIMEをそろえる）+ 太陽6（RVE03）+ 王煙楼の大会後1（RVE07）+ スティーブ×綾取の後日1（#3468 C案）+ ヌールの帰国後の時差2 + ひよりの夢の話1（SPC11）+ 神崎・クラウドの♥3の外出の誘いと後日4（#3097） + サメちゃん・スミさん（鉄仮面さん）の第2章の後日2（#3097 PR-I） + 行き帰りの電車の小品の後日2（スミさん・つむぎ・#3097 PR-B） + 王煙楼の第5章の tonari への誘い1（#4010） + 綾取・スティーブ・ヴォルクの♥3の外出の誘いと後日6（#3097 PR-H） + 第2〜5章の雑談60（#3097） + サメちゃんの全国大会の中継の朝と優勝の後2（#4688 案C） + ドバイ観戦後の祝辞3
 assert(!all.DB.lime.some(m => m.accept_event === "__hiyori_shop__"));
 assert.equal(all.DB.samechan.lime, undefined);
 assert.equal(all.DB.characters.tsumugi.id, "tsumugi");

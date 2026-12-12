@@ -20,6 +20,8 @@ import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
+import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
+import { modal, toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -192,12 +194,32 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
+  // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
+  const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
+    dataset: { test: "vt-shop-invite" }, onclick: event => {
+      event.stopPropagation();
+      void current()?.invite?.();
+    } });
   // C.STATION の札の「大会の規則」（#4871 オーナー指示 2026-12-09）: 大会の規則は MENU から外したので、C.STATION を選んだ時にここで読み返す。
   // 登録前は出さない（規則を受け取る前に読ませない）。行動・所持金・体力は使わない
   const rulesButton = el("button.vt-rules-btn", { type: "button", text: "大会の規則", hidden: true, dataset: { test: "vt-cstation-rules" }, onclick: (event) => {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
+  // ライバルの店の札の「バトルを挑む」（Issue #5161・試作。?battle=1 の時だけ。daily/battle-trial.js）。
+  // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
+  // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
+  const battleSub = el("span.vt-battle-label");
+  const battleNew = el("span.vt-battle-new", { text: "NEW", hidden: true });
+  const battleButton = el("button.vt-battle-btn", { type: "button", hidden: true, dataset: { test: "vt-battle" }, onclick: (event) => {
+    event.stopPropagation();
+    void challenge();
+  } }, [
+    el("span.vt-battle-ink", { "aria-hidden": "true" }, [
+      el("span.vt-battle-vs", { text: "VS" }),
+      battleSub, battleNew,
+    ]),
+  ]);
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const tutorial = createMapTutorial(frame, { name, card });
@@ -470,15 +492,17 @@ export function createMapScene(frame) {
     const pin = current();
     if (cardPin === pin) return;
     cardPin = pin;
+    renderBattle(pin);
     if (!pin) { name.replaceChildren(); card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
     const summary = pin.summary || facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
+    const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
     name.replaceChildren(
       el("b", { text: pin.name }),
-      el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
+      battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
@@ -495,9 +519,42 @@ export function createMapScene(frame) {
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
       ...(price ? [price] : []),
-      rulesButton,
+      rulesButton, inviteButton,
     );
+    inviteButton.hidden = !pin.invite;
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
+  }
+
+  /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  function renderBattle(pin) {
+    const entry = pin && battleEntry(state, pin);
+    battleButton.hidden = !entry;
+    if (!entry) return;
+    battleButton.disabled = !entry.enabled;
+    battleButton.dataset.rival = entry.charId;
+    battleNew.hidden = !(entry.fresh && entry.enabled);
+    battleSub.textContent = entry.enabled ? "挑む" : entry.reason;
+    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
+  }
+
+  // 本体の勝負はまだ無い（試作）。確かめの小窓で中身の見通しだけ見せ、挑んでも日・体力・お金・保存は変えない。
+  async function challenge() {
+    const pin = current();
+    const entry = battleEntry(state, pin);
+    if (!entry?.enabled || revealSpot || listOpen) return;
+    SE.select?.();
+    markBattleSeen(entry.charId);
+    battleNew.hidden = true;
+    const who = entry.name || "店の主";
+    const go = await modal({
+      title: `${who}にバトルを挑む`,
+      body: "常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。",
+      options: [
+        { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
+        { label: "やめる", value: false, test: "vt-battle-cancel" },
+      ],
+    });
+    if (go) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
   }
 
   function renderPhoto() {
@@ -526,6 +583,8 @@ export function createMapScene(frame) {
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
 
   function renderSheet() {
+    if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
+    if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     sheet.hidden = !listOpen;
     if (!listOpen) return;
     const rows = [...ordered].sort(byObjective);
@@ -762,6 +821,7 @@ export function createMapScene(frame) {
     enter() {
       frame.picture.dataset.kind = "map";
       frame.picture.append(view);
+      battleButton.hidden = true;
       frame.telop.append(unlock, guide, actions, name, card);
       frame.over.append(sheet);
       frame.over.hidden = false;

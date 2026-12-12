@@ -10,6 +10,8 @@ const readText = file => fs.readFileSync(new URL(file, root), "utf8");
 const readJson = file => JSON.parse(readText(file));
 const M = await import("../js/chapters/ch5-noor-calls.js");
 const { DB } = await import("../js/core/data.js");
+const { newGame } = await import("../js/core/state.js");
+const { bond } = await import("../js/core/stats.js");
 
 const save = (over = {}, flags = {}) => ({ chapter: 5, phase: "daily", day: 51, slot: 0, lovers: ["noor"],
   ...over, flags: { _ch2_region: "home", ...flags } });
@@ -27,6 +29,8 @@ for (const region of ["tokyo", "dubai", "widehanga"]) {
 }
 assert.equal(M.noorCallId(save({}, { _ch2_region: undefined })), "ch5_noor_call_morning", "現在地の記録が無い保存は地元");
 assert.equal(M.noorCallId(save({}, { _story_shuraba_unresolved: true })), null, "修羅場が未解決の間は届かない");
+assert.equal(M.noorCallId(save({}, { _cold_pending: true })), null, "体調不良で休む日に電話を予告しない");
+assert.equal(M.noorCallId(save({ restDay: { chapter: 5, day: 51, illnessHealth: "red" } })), null);
 assert.equal(M.noorCallId(null), null);
 
 // ---- 一度きり・間隔・順番 ----
@@ -43,8 +47,19 @@ M.recordNoorCall(value, "ch5_noor_call_dusk");
 value.day += M.NOOR_CALL_GAP;
 assert.equal(M.noorCallId(value, { night: true }), "ch5_noor_call_father_cup", "夜の二本目は夕日の後");
 M.recordNoorCall(value, "ch5_noor_call_father_cup");
-value.day += 30;
-assert.equal(M.noorCallId(value), null); assert.equal(M.noorCallId(value, { night: true }), null, "三本とも一度きり");
+value.day += 4;
+assert.equal(M.noorCallId(value), null); assert.equal(M.noorCallId(value, { night: true }), null, "近況は5日目から");
+value.day++;
+const cycle = ["ch5_noor_call_toast", "ch5_noor_call_window", "ch5_noor_call_wind", "ch5_noor_call_tea"];
+for (const id of [...cycle, ...cycle]) {
+  const night = /window|tea/.test(id);
+  assert.equal(M.noorCallId(value, { night }), id, "最初の三本を繰り返さず昼・夜の近況を順に読む");
+  assert(M.recordNoorCall(value, id));
+  assert.equal(M.recordNoorCall(value, id), false, "既読を重ねない");
+  value.day += M.NOOR_REPEAT_GAP;
+}
+value.flags._story_shuraba_unresolved = true;
+assert.equal(M.noorCallId(value), null, "短い近況も話し直すまでは届かない");
 assert.equal(M.recordNoorCall(value, "ch4_home_call_adam_apple"), false, "ほかの場面は記録しない");
 assert.equal(M.recordNoorCall({}, "ch5_noor_call_dusk"), false);
 // 昼の電話を読まないまま夜に休む人にも、夜の電話は届く（昼の一本が夜の二本を止めない）
@@ -58,17 +73,48 @@ assert.equal(await M.noorRestCall(save()), null, "台本が読めなければ今
 assert.equal(fetched.length, 1); assert.match(fetched[0], /data\/dialogue\/ch5_noor_calls\.json$/);
 const file = readJson("data/dialogue/ch5_noor_calls.json");
 globalThis.fetch = async () => ({ ok: true, json: async () => file });
-const call = await M.noorRestCall(save(), { night: false });
+const owner = Object.assign(newGame(), save(), { lovePts: { noor: 9 }, loveLevel: { noor: 1 } });
+owner.stamina = 1;
+assert.equal(M.noorCallId(owner), null, "体力が低く体調が赤い間も届かない");
+owner.stamina = 100;
+DB.loverEventsLoaded = true;
+const call = await M.noorRestCall(owner, { night: false });
 assert.equal(call?.id, "ch5_noor_call_morning");
 for (const id of M.NOOR_CALL_IDS) assert(DB.dialogues[id]?.lines?.length, `${id} を読み込む`);
-const owner = save();
-call.done(owner);
+assert.equal(call.done(owner), true);
+assert.equal(call.done(owner), false);
+assert.equal(owner.lovePts.noor + owner.loveCarry.noor, 11.5, "最後まで読んだ時にだけデートの半分の絆");
+assert.equal(bond.private, false, "通常の休みに私的な絆の判定を持ち越さない");
 assert.deepEqual(owner.flags[M.NOOR_CALL_FLAG], { ch5_noor_call_morning: 51 }, "done は読み終えた保存へ記録する");
 assert.equal(await M.noorRestCall(save({ lovers: [] })), null);
+owner.day += M.NOOR_CALL_GAP;
+const halfRead = await M.noorRestCall(owner, { night: true });
+const swapped = Object.assign(newGame(), save());
+assert.equal(halfRead.done(owner), false);
+assert.equal(halfRead.done(swapped), false);
+assert.equal(owner.lovePts.noor + owner.loveCarry.noor, 11.5);
+assert.equal(swapped.flags[M.NOOR_CALL_FLAG], undefined);
 
 // ---- 台本 ----
 const scenes = new Map(file.dialogues.map(scene => [scene.dialogue_id, scene]));
 assert.deepEqual([...scenes.keys()].sort(), [...M.NOOR_CALL_IDS].sort(), "台本と一覧が一致する");
+for (const pick of ["ch5_noor_pick_cheese", "ch5_noor_pick_honey"]) {
+  const s = Object.assign(newGame(), save({ day: 60 }, { [M.NOOR_CALL_FLAG]: {
+    ch5_noor_call_morning: 51, ch5_noor_call_dusk: 53, ch5_noor_call_father_cup: 55,
+  } }));
+  const toast = await M.noorRestCall(s);
+  assert.equal(toast.followUp, "ch5_noor_pick_filling");
+  const question = scenes.get(toast.followUp).lines.find(line => line.type === "choice");
+  assert(question.choices.some(choice => choice.next_id === pick) && scenes.has(pick));
+  assert(toast.done(s, { visited: [toast.followUp, pick] }));
+  assert.equal(s.flags[M.NOOR_CALL_FLAG].filling, pick);
+  s.day += M.NOOR_REPEAT_GAP;
+  assert(M.recordNoorCall(s, "ch5_noor_call_wind"));
+  s.day += M.NOOR_REPEAT_GAP;
+  assert.equal((await M.noorRestCall(s)).followUp, null, "次の電話で聞き直さない");
+  s.flags[M.NOOR_CALL_FLAG].filling = "done";
+  assert.equal((await M.noorRestCall(s)).followUp, null, "砂丘で話した後も聞き直さない");
+}
 // 表情は立ち絵の目録（quick の CI は assets/ を取得しないので、remake/data/manifest.json を見る）
 const portraits = readJson("remake/data/manifest.json").portraits;
 // ヌールの照れ（blush）は #4659 で入る新バージョンだけの表情。目録に無い間は、会話は通常の顔に戻る（core/portrait-resolver.js）

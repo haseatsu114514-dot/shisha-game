@@ -40,7 +40,7 @@
               "romance": 1
             },
             {
-              "text": "「描けない日も、ここでゆっくりしていって」",
+              "text": "「友達なんだから、ここでゆっくりしていって」",
               "next": "seat",
               "romance": 0
             }
@@ -1045,9 +1045,11 @@
       },
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "閉店間際のtonari。最後の客席に、つむぎだけが残っていた。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "seat_after",
+          "next_false": "seat_before"
         },
         {
           "speaker": "tsumugi",
@@ -1290,7 +1292,21 @@
             "text": "コンテストの絵とは、別の一枚です。……今日、描きたくなって"
           }
         ],
-        "finale_no_contest": []
+        "finale_no_contest": [],
+        "seat_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "閉店間際のtonari。最後の客席に、つむぎだけが残っていた。"
+          }
+        ],
+        "seat_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "閉店間際のtonari。テーブルを拭き終えたつむぎが、いつもの席から俺を呼んだ。"
+          }
+        ]
       }
     },
     {

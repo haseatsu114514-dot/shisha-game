@@ -86,14 +86,19 @@
           "text": "向こうの店の物の場所は、もう覚えたか"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "まだ半分くらいです。ムカイさん、聞けば教えてくれるんですけど"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "なら、聞け。黙って探すより早い"
+          "type": "choice",
+          "prompt": "店の物の場所について聞かれている",
+          "id": "ch3_call_sumi_places",
+          "choices": [
+            {
+              "text": "まだ半分。聞けば教えてもらえる",
+              "next": "places_ask"
+            },
+            {
+              "text": "黙って探して、覚えてます",
+              "next": "places_search"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -110,7 +115,33 @@
           "face": "",
           "text": "通話が切れた。耳の奥に、換気扇の低い音が少しだけ残っていた。"
         }
-      ]
+      ],
+      "branches": {
+        "places_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "まだ半分くらいです。ムカイさん、聞けば教えてくれるんですけど"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "なら、聞け。黙って探すより早い"
+          }
+        ],
+        "places_search": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "まだ半分くらいです。自分で探して、覚えてます"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "探すのもいい。けど、今の俺みたいに、聞いたほうが早い日もある"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_home_call_adam_exit",
@@ -739,29 +770,19 @@
           "text": "はじめくんのいる所って、どんな感じ？"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "高架下の商店街です。上を電車が通るたびに、店の窓が少し鳴ります"
-        },
-        {
-          "speaker": "minto",
-          "face": "surprise",
-          "text": "窓が鳴るの！？ 何それ、かわいい"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "かわいい、ですかね"
-        },
-        {
-          "speaker": "minto",
-          "face": "normal",
-          "text": "かわいいよ〜。じゃあ枠の上の方に、電車の線を一本入れよっと"
-        },
-        {
-          "speaker": "minto",
-          "face": "normal",
-          "text": "写真、一枚送って。上を電車が通ってるとこ"
+          "type": "choice",
+          "prompt": "東京っぽいものについて聞かれている",
+          "id": "ch3_call_minto_tokyo",
+          "choices": [
+            {
+              "text": "電車で窓が鳴ることを話す",
+              "next": "tokyo_train"
+            },
+            {
+              "text": "黄色い看板のパン屋を話す",
+              "next": "tokyo_bakery"
+            }
+          ]
         },
         {
           "speaker": "hajime",
@@ -778,7 +799,63 @@
           "face": "",
           "text": "通話が切れた。ちょうど電車が通って、奥の部屋の窓が小さく鳴った。"
         }
-      ]
+      ],
+      "branches": {
+        "tokyo_train": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "高架下の商店街です。上を電車が通るたびに、店の窓が少し鳴ります"
+          },
+          {
+            "speaker": "minto",
+            "face": "surprise",
+            "text": "窓が鳴るの！？ 何それ、かわいい"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "かわいい、ですかね"
+          },
+          {
+            "speaker": "minto",
+            "face": "normal",
+            "text": "かわいいよ〜。じゃあ枠の上の方に、電車の線を一本入れよっと"
+          },
+          {
+            "speaker": "minto",
+            "face": "normal",
+            "text": "写真、一枚送って。上を電車が通ってるとこ"
+          }
+        ],
+        "tokyo_bakery": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "駅前に、黄色い看板のパン屋があります。着いた日の目印にしました"
+          },
+          {
+            "speaker": "minto",
+            "face": "surprise",
+            "text": "目印のパン屋さん！？ 何それ、かわいい"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "かわいい、ですかね"
+          },
+          {
+            "speaker": "minto",
+            "face": "normal",
+            "text": "かわいいよ〜。じゃあ枠の角に、黄色い看板を入れよっと"
+          },
+          {
+            "speaker": "minto",
+            "face": "normal",
+            "text": "写真、一枚送って。看板が入ってるとこ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_home_call_sumi_pudding",
@@ -993,14 +1070,19 @@
           "text": "ああ。ここで待ち合わせる人、よく見ます"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "座ってるところ、描き足すの？"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "いえ、線を一本残します。どっちに動いたか、分かるように"
+          "type": "choice",
+          "prompt": "空いた席の絵について聞かれている",
+          "id": "ch3_call_empty_seat",
+          "choices": [
+            {
+              "text": "座ってる人を描き足すか聞く",
+              "next": "seat_add"
+            },
+            {
+              "text": "空いたまま描くのか聞く",
+              "next": "seat_empty"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1042,7 +1124,33 @@
           "face": "",
           "text": "ここの床にも二本、脚が行ったり来たりした跡があった。"
         }
-      ]
+      ],
+      "branches": {
+        "seat_add": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "座ってるところ、描き足すの？"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "いえ、線を一本残します。どっちに動いたか、分かるように"
+          }
+        ],
+        "seat_empty": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "空いたまま、描いておくの？"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "はい。線を一本だけ残します。どっちに動いたか、分かるように"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_home_call_ageha_curtain",
@@ -1089,14 +1197,19 @@
           "text": "でも洗濯ばさみで留めたら、中で開け方が分かんないって"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "引くとこに、片方だけ目印をつけるとか"
-        },
-        {
-          "speaker": "ageha",
-          "face": "normal",
-          "text": "待って。うち、でっかい星のクリップ持ってるわ"
+          "type": "choice",
+          "prompt": "カーテンの留め方について聞かれている",
+          "id": "ch3_call_curtain",
+          "choices": [
+            {
+              "text": "引くところに目印をつける",
+              "next": "curtain_mark"
+            },
+            {
+              "text": "中に、開け方の札を貼る",
+              "next": "curtain_sign"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1148,7 +1261,38 @@
           "face": "",
           "text": "通話が切れたあと、星のクリップを持った手の写真が届いた。"
         }
-      ]
+      ],
+      "branches": {
+        "curtain_mark": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "引くとこに、片方だけ目印をつけるとか"
+          },
+          {
+            "speaker": "ageha",
+            "face": "normal",
+            "text": "待って。うち、でっかい星のクリップ持ってるわ"
+          }
+        ],
+        "curtain_sign": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "中に、開け方を書いた札を貼るとか"
+          },
+          {
+            "speaker": "ageha",
+            "face": "normal",
+            "text": "札かー。字が小さいと、誰も読まないんだよね"
+          },
+          {
+            "speaker": "ageha",
+            "face": "normal",
+            "text": "……あ、待って。でっかい星のクリップならあるわ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_home_call_hiyori_umbrella",

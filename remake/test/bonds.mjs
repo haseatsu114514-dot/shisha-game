@@ -700,10 +700,10 @@ try {
     const friendNote = (day, sender, type = "chat") => ({ id: `_friend_${type === "chat" ? "chat" : "inv"}_${sender}_d${day}`, originId: `_friend_${type === "chat" ? "chat" : "inv"}_${sender}_d${day}`,
       day, read: true, done: true, replyState: "replied", log: [], msg: { id: `_friend_x_${sender}_d${day}`, sender, type, messages: ["……"] } });
     try {
-      // なる: 締めくくり（友情）→ 4日あけて雑談 → 4日あけてシーシャのお誘い（定休日は午後）
-      const state = fresh({ met: { naru: true, adam: true }, contacts: ["naru", "adam"], story: { naru: 6 }, affinity: { naru: 80 }, slot: 0, day: 2 });
+      // なる: 締めくくり（友情）→ 3日あけて雑談 → 4日あけてシーシャのお誘い（定休日は午後）
+      const state = fresh({ met: { naru: true, adam: true }, contacts: ["naru", "adam"], story: { naru: 6 }, affinity: { naru: 80 }, slot: 0, day: 3 });
       await spots.visitChar("naru");
-      const timeline = run(state, 3, 11);
+      const timeline = run(state, 4, 11);
       const inviteText = JSON.stringify(state.inbox.find((i) => i.msg.type === "invitation" && i.msg.sender === "naru").msg.messages);
       // 3人と友人になっても重ならない: 友人のLIMEは全員で2日に1通・長く連絡のない相手から順。お誘いは全員で6日に1回・雑談のあとだけ
       const trio = fresh({ met: { naru: true, adam: true }, contacts: ["sumi", "naru", "adam"], day: 1,
@@ -728,7 +728,7 @@ try {
       fallback.inbox.push(friendNote(5, "naru"));
       const fixedNight = friendIds(phone.morningMessages({ fixedNight: () => true }));
       // 朝に届く友人のLIMEは1通まで（なる・アダムが同時に当番なら、長く連絡のないアダムから）
-      fresh({ met: { naru: true, adam: true }, contacts: ["naru", "adam"], day: 9, lastBaitoDay: 9,
+      fresh({ met: { naru: true, adam: true }, contacts: ["naru", "adam"], day: 7, lastBaitoDay: 7,
         finales: { naru: { day: 2, chapter: 1, route: "friend" }, adam: { day: 1, chapter: 1, route: "friend" } } });
       const oneMorning = friendIds(phone.morningMessages({ fixedNight: () => false }));
       // 第2章の地元日常でも、友人の雑談・お誘いと4日以上シフトを空けたスミさんの連絡が届く。
@@ -782,12 +782,12 @@ try {
       DB.lime = original;
     }
   });
-  // 1人なら: 締めくくりの4日後に雑談、さらに4日後にお誘い（10 % 7 === 3 はKEMURIYAの定休日＝午後）
+  // 1人なら: 締めくくりの3日後に雑談、さらに4日後にお誘い（10 % 7 === 3 はKEMURIYAの定休日＝午後）
   assert.deepEqual(friendsLime.timeline, { 6: ["naru:chat:-"], 10: ["naru:invitation:noon"] });
   assert(friendsLime.inviteText.includes("お店がお休み") && friendsLime.inviteText.includes("一服しようぜ"), friendsLime.inviteText);
   // 3人: 2日に1通・連日や同じ朝に重ならない・同じ相手は4日以上あく・お誘いは雑談のあとで全員で6日に1回
   assert.deepEqual(friendsLime.rotation, {
-    5: ["sumi:chat:-"], 7: ["naru:chat:-"], 9: ["adam:chat:-"], 11: ["sumi:invitation:night"], 13: ["naru:chat:-"],
+    4: ["sumi:chat:-"], 6: ["naru:chat:-"], 8: ["adam:chat:-"], 10: ["sumi:invitation:night"], 12: ["naru:chat:-"],
   }, JSON.stringify(friendsLime.rotation));
   // バイトの誘いとは重なってよい／人と会う物語の誘いとは重ねない（雑談に切り替える）
   assert(friendsLime.withBaito.includes("sumi:invitation") && friendsLime.withBaito.includes("naru:invitation")

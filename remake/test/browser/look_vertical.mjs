@@ -146,14 +146,14 @@ async function assertPadHome(page, label, home = null) {
   return box;
 }
 
-/** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
+/** 第1章の地図（既定は DAY5 の昼）を、本物の日常ループ（runDaily）で出す。 */
+async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial, registered }) => {
+  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
-    Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
-    Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
+    Object.assign(s, { phase: "daily", chapter: 1, day, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
+    Object.assign(s.flags, { [`_morning_${day}`]: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
     // はじめてのアワードの案内は award-tutorial-first-award だけで出す
@@ -182,7 +182,7 @@ async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, a
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { slot, talk, mapTutorial, awardTutorial, registered });
+  }, { day, slot, talk, mapTutorial, awardTutorial, registered });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -1062,6 +1062,42 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-award-tutorial")).count(), 0, "the tutorial shows only once");
   }, { ...TALL, pageEntry: entry });
 
+  await check("battle-vs-on-map", async (page) => {
+    await setupDaily(page, { day: 8 });
+    const badge = page.locator(t("vt-battle"));
+    const pin = page.locator('.vt-pin[data-spot="naru"]');
+    if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+    await badge.waitFor();
+    assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
+    const checkPosition = async () => {
+      const type = page.locator(".vt-map-place .vt-dest-type");
+      assert.equal(await type.innerText(), "シーシャ屋");
+      const box = await badge.boundingBox(), label = await type.boundingBox();
+      const gap = box.x - label.x - label.width;
+      assert(box.height >= 48 && box.x + box.width <= page.viewportSize().width, "VS fits with a full tap target");
+      assert(gap > 0 && gap < 12 && Math.abs(box.y + box.height / 2 - label.y - label.height / 2) < 1, "VS right next to the shop type");
+    };
+    await checkPosition();
+    assert(await badge.locator(".vt-battle-new").isVisible());
+    assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
+    const progress = () => page.evaluate(async () => {
+      const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
+      return { day, slot, stamina, money };
+    });
+    const before = await progress();
+    for (const response of ["やめる", "挑む"]) {
+      await badge.tap();
+      await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
+      await waitScene(page, "map");
+      assert.deepEqual(await progress(), before);
+      assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
+    await page.setViewportSize(TALL.viewport);
+    await checkPosition();
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
+
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
     await assertFits(page, "map");
@@ -1506,6 +1542,81 @@ await suite("look_vertical", async (check) => {
     }), [8, 0, "tsumugi"]);
   }, { ...TALL, pageEntry: entry });
 
+  await check("menu-folds-and-equipment", async page => {
+    const saved = await page.evaluate(async () => {
+      const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", day: 5, stamina: 60, recipes: { sumi_basic: { day: 3 } } });
+      s.pendingInvite = { day: 6, slot: 0, sender: "sumi", event: "__sumi_baito__" };
+      s.owned.push("suyaki_minto");
+      save({ force: true, quiet: true });
+      document.body.dataset.screen = "daily";
+      void (await import("./js/daily/menu.js")).openMenu({ canSave: () => false });
+      return localStorage.getItem(SAVE_KEY);
+    });
+    assert(saved);
+    const menu = id => page.locator(t(`sheet-menu-${id}`));
+    const tab = id => page.locator(t(`vt-chip-tab-${id}`));
+    const body = page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body');
+    await menu("agenda").waitFor();
+    const cover = await menu("cover").boundingBox();
+    const index = await tab("agenda").boundingBox();
+    const vitals = await menu("vitals").boundingBox();
+    assert(cover.y + cover.height <= index.y + 1 && index.y + index.height <= vitals.y + 1, "表紙・タブ・体力は重ならない");
+    assert.match(await menu("cover").innerText(), /あと9日/);
+    assert(await body.evaluate(el => el.scrollHeight <= el.clientHeight + 1), "小さい縦画面でも予定が1件なら手帳全体が見える");
+    const meter = menu("vitals").getByRole("meter");
+    assert.equal(await meter.getAttribute("aria-valuenow"), "60");
+    await menu("condition-help").tap();
+    assert.match(await menu("condition").innerText(), /60 \/ /);
+    await menu("condition-help").tap();
+    await menu("condition").waitFor({ state: "hidden" });
+    assert.match(await menu("agenda").innerText(), /tonariのシフト/);
+    await menu("schedule").tap();
+    await menu("agenda").getByText("tonariのシフト").waitFor({ state: "hidden" });
+    await tab("items").tap();
+    await menu("cover").waitFor({ state: "hidden" });
+    await menu("group-shisha").waitFor();
+    assert.equal(await page.locator(t("menu-equipment")).count(), 0, "閉じた分類の中身はまだ作らない");
+    await tab("agenda").tap();
+    assert.equal(await menu("schedule").getAttribute("aria-expanded"), "false");
+    await menu("schedule").tap();
+    await menu("loadout").tap();
+    const change = await menu("change").boundingBox(), area = await body.boundingBox();
+    assert(change.y >= area.y && change.y + change.height <= area.y + area.height + 1, "開いた装備の操作が画面内に届く");
+    await menu("change").tap();
+    await menu("slot-bowl").waitFor();
+    assert.equal(await tab("items").getAttribute("aria-pressed"), "true");
+    await menu("slot-bowl").tap();
+    await menu("gear-back").tap();
+    await menu("slot-bowl").waitFor();
+    await menu("slot-bowl").tap();
+    await page.locator(t("sheet-opt-suyaki_minto")).tap();
+    await menu("slot-bowl").waitFor();
+    assert.match(await menu("slot-bowl").innerText(), /みんと/);
+    assert.equal(await page.evaluate(async () => {
+      const { flushPendingSave, SAVE_KEY } = await import("./js/core/state.js");
+      flushPendingSave();
+      return localStorage.getItem(SAVE_KEY);
+    }), saved, "保存できない場面での装備変更は直前のセーブを書き換えない");
+    assert.equal(await page.locator(".dmenu .dm-equip-catalog").count(), 0);
+    await menu("equipment-types").tap();
+    await body.locator(".s-dm-equip-catalog").first().waitFor();
+    assert.equal(await body.locator(".s-dm-equip-type").count(), 6);
+    await tab("status").tap();
+    await menu("board-wisdom").tap();
+    const note = await body.locator(".s-dm-board > .s-dm-note").boundingBox();
+    const statusArea = await body.boundingBox();
+    assert(note.y >= statusArea.y && note.y + note.height <= statusArea.y + statusArea.height + 1, "選んだ能力の直後に説明が見える");
+    await menu("board-wisdom").tap();
+    await menu("perks").tap();
+    await body.locator(".s-dm-perk").first().waitFor();
+    assert.equal(await body.locator(".s-dm-perk").count(), 3);
+    assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await pressA(page);
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
   await check("menu-recipe-return", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
@@ -1517,7 +1628,7 @@ await suite("look_vertical", async (check) => {
     const chip = id => page.locator(t(`vt-chip-tab-${id}`));
     const control = id => page.locator(t(`sheet-${id}`));
     await control("menu-agenda").waitFor();
-    // 開く動き（下からせり上がる）が終わってから、行とタブの位置を測る。
+    // 表示が落ち着いてから行とタブの位置を測る。
     await page.locator(".vt-sheet-host").evaluate(node => Promise.all(node.getAnimations({ subtree: true })
       .filter(animation => Number.isFinite(animation.effect?.getTiming().iterations)).map(animation => animation.finished)));
     const tabs = await Promise.all(["agenda", "people", "items", "status"].map(id => chip(id).boundingBox()));
@@ -1839,6 +1950,8 @@ await suite("look_vertical", async (check) => {
       const { openPurikuraStudio } = await import("./js/daily/purikura-studio.js");
       void openPurikuraStudio({ photo: purikuraKey("cg_purikura_ageha_gyarupi") });
     });
+    await page.locator(t("pks-start")).tap();
+    await page.locator(t("pks-shoot")).tap();
     const tools = page.locator("#vt-motion .pks-tool-panels");
     const hints = page.locator(".vt-scroll-cues.over-motion");
     await page.locator(t("pks-tab-stamp")).tap();
@@ -1848,7 +1961,7 @@ await suite("look_vertical", async (check) => {
     // 台を持っていない時、このタブの選択肢は短い画面にも収まる。
     await page.locator(t("pks-tab-rig")).tap();
     await hints.locator(".vt-scroll-cue").waitFor({ state: "detached" });
-  }, { ...SHORT, pageEntry: entry });
+  }, { ...SHORT, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   // GCH18〜GCH24: くじタブはソシャゲのガチャ画面。バナー（PICK UP・名前・値段 → S賞＝大当たりの絵と帯 → 玉の残り）→ 当たる物（賞ごとに1行）→ 回数と引くボタン。
   // 390×844 では、スクロールしないで全部見える（2026-12-03 オーナー「スクロールしなくて一画面でわかるように」）。
@@ -2129,7 +2242,7 @@ await suite("look_vertical", async (check) => {
     const indexTab = await page.locator(t("vt-chip-tab-people")).boundingBox();
     const configTab = await page.locator(t("vt-chip-tab-config")).boundingBox();
     assert(indexTab.y + indexTab.height <= notebook.y + 1 && notebook.y + notebook.height <= configTab.y,
-      "業務ノートの索引と設定は本文に重ならない");
+      "メニューのタブと設定は本文に重ならない");
     assert.equal(await page.locator(t("vt-a")).getAttribute("aria-label"), "ゲームへ戻る");
     // 常連図鑑（#4982）: MENU のチップから開き、縦の舞台でも崩れず、閉じると MENU へ戻る
     // 図鑑は人間関係タブの中（#4871）。いまは人間関係タブを開いている
@@ -2330,9 +2443,10 @@ await suite("look_vertical", async (check) => {
       window.sceneRun = play("ch1_naru_first", { bg: "res://assets/backgrounds/kemurikusa.png" });
     });
     await waitScene(page, "vn");
-    // なるの名乗りまで送ると、登場カットインが縦のポスター（案A）で出る
+    // なるの名乗りから一閃の入場・退場までを確認する。
     for (let i = 0; i < 60 && !(await page.locator(".vt-cv:not([hidden])").count()); i++) {
-      if (await scene(page) === "vn") await pressA(page).catch(() => {});
+      // 場面を確認してからタップするまでにボタンが隠れる場合、復帰を待つと演出を見逃す。
+      if (await scene(page) === "vn") await page.locator(t("vt-a")).tap({ timeout: 500 }).catch(() => {});
       await page.waitForTimeout(200);
     }
     await page.locator(".vt-cv:not([hidden]) .vt-cv-name").waitFor();
@@ -2343,6 +2457,17 @@ await suite("look_vertical", async (check) => {
     assert.match(poster.name, /鳴切/);
     assert.equal(poster.quote, poster.live, "the line is read from the engine's cut-in");
     assert(poster.tag.length > 0);
+    const entrance = await page.locator(".vt-cv:not([hidden])").evaluate(root => {
+      window.introExit = null;
+      const observer = new MutationObserver(() => {
+        if (!root.classList.contains("out")) return;
+        window.introExit = getComputedStyle(root).animationName;
+        observer.disconnect();
+      });
+      observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+      return [".vt-cv-window", ".vt-cv-figure", ".vt-cv-band"].map(sel => getComputedStyle(root.querySelector(sel)).animationName);
+    });
+    assert.deepEqual(entrance, ["vt-cv-slit", "vt-cv-figure", "vt-cv-band"]);
     // ふりがなは漢字の真上（#4716）: ブラウザの ruby 要素を使わず、漢字の箱の中央に置く。傾き（skewX）のずれも戻すので、
     // ふりがなの中央と漢字の中央の横のずれは字の1割未満。ふりがなは帯の内側（帯の縁にかけない）
     await page.waitForTimeout(1200); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
@@ -2362,6 +2487,7 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(rubies.map((r) => [r.base, r.ruby]), [["鳴切", "なるぎれ"], ["亮太", "りょうた"]]);
     for (const ruby of rubies) assert(Math.abs(ruby.dx) < 0.1 && ruby.above && ruby.inBand, `the reading sits right above its kanji inside the band ${JSON.stringify(ruby)}`);
     await waitScene(page, "vn", 15000);
+    assert.equal(await page.evaluate(() => window.introExit), "vt-cv-out");
   }, { ...TALL, pageEntry: entry });
 
   await check("intro-cutin-poster-pulls-back-on-short-screens", async (page) => {

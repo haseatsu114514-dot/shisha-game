@@ -13,11 +13,13 @@ import {
 } from "./tonari-floor-data.js";
 import { floorVenue, floorVenueRules, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
 import { CHAT_STAFF, STAFF_CHAT_PERCENT } from "./floor-chats.js";
+import { floorSmallTalk } from "./floor-small-talk.js";
 import { weightedGuest } from "./floor-guest-draw.js";
 
 export const FLOOR_TABLE_COUNT = TONARI_RULES.tableCount;
 /** 1刻みの実時間（ミリ秒）。画面の時計と検査で同じ値を使う。 */
 export const FLOOR_TICK_MS = 500;
+const CHECK_IN_GAP = 8000 / FLOOR_TICK_MS; // 自分から声をかけたら、次の客までは店全体で8秒
 
 // 既定（tonari）の長さ・係数。実際の営業中は state の店舗定義と章（floorVenueRules。序盤の tonari はゆるめる・#5048）を読む。
 const T = TONARI_RULES;
@@ -237,7 +239,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     visitor: visitorAllowed && guests.g3?.charId ? who.id : null,
     staff: staff && CHAT_STAFF[staff] ? staff : null,
     hint: level >= r.sightAt ? "sight" : "said",
-    t: 0, length: def.length, done: false, closing: null, rolls: 0,
+    t: 0, length: def.length, done: false, closing: null, rolls: 0, checkInAt: 0,
     guests, upcoming: Object.keys(guests), came: 0,
     tables: Array.from({ length: r.tableCount }, (_, i) => emptyTable(i + 1)),
     hand: deck.slice(0, handSize), deck: deck.slice(handSize), shuffleAt: 0, shuffles: 0,
@@ -340,7 +342,9 @@ function pickChat(s, guest) {
     if (!open.length) open = fits;
   }
   const order = chatOrder(key, list.length);
-  const start = (Math.max(0, s.level || 0) * CHAT_STRIDE) % order.length;
+  // 本編の人物は一度の来店で一話。8本の台本を8つずつ進めると、毎回同じ話から始まってしまう。
+  const stride = key.startsWith("visitor:") ? 1 : CHAT_STRIDE;
+  const start = (Math.max(0, s.level || 0) * stride) % order.length;
   let index = open[0];
   for (let k = 0; k < order.length; k++) {
     const i = order[(start + k) % order.length];
@@ -480,7 +484,11 @@ function openCall(s, table, type, { coal = false } = {}) {
   const variant = nextCallLineIndex(s, type, CALLS[type].lines.length);
   const chat = type === "chatty" ? pickChat(s, guestAt(s, table)) : null; // 雑談は、その店・その人・一緒に働く人の話から選ぶ
   table.call = { type, since: s.t, until: s.t + r.call, coal, variant, ...(chat ? { chat } : {}) };
-  note(s, { type: "call", tableId: table.id, call: type, coal });
+  note(s, { type: "call", tableId: table.id, guestId: table.guestId, call: type, coal, dialogue: floorCallLine(s, table.id) });
+}
+
+function noteBillReady(s, table) {
+  note(s, { type: "billReady", tableId: table.id, guestId: table.guestId, line: table.line });
 }
 
 /** 仕込みが終わった一台を出す（自動）。ここで評価が決まる。 */
@@ -524,7 +532,7 @@ function serve(s, table) {
   s.streak = result.rating === "best" ? s.streak + 1 : 0;
   s.bestStreak = Math.max(s.bestStreak, s.streak);
   if (result.grade === "best") gain(s, FEVER.best + FEVER.streakStep * Math.min(FEVER.streakCap, s.streak - 1)); else if (result.grade === "good") gain(s, FEVER.good);
-  note(s, { type: "serve", tableId: table.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill, ...(fav ? { fav: true } : {}) });
+  note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill, ...(fav ? { fav: true } : {}) });
 }
 
 function addDrink(s, table, why) {
@@ -577,8 +585,8 @@ function tickOnce(s) {
       if (table.refill && s.t - table.since >= orderWait(s)) {
         // おかわりを聞いてもらえなかった客は、あきらめて会計にする（怒って帰りはしないが、居心地は下がる）
         Object.assign(table, { phase: "bill", refill: false, since: s.t, mood: clamp(table.mood + r.mood.careLate), line: ownLine(s, guest, "skip") || "……やっぱり、お会計で" });
-        note(s, { type: "refillMissed", tableId: table.id });
-        note(s, { type: "billReady", tableId: table.id });
+        note(s, { type: "refillMissed", tableId: table.id, guestId: guest.id });
+        noteBillReady(s, table);
         continue;
       }
       if (s.t - table.since >= orderWait(s)) {
@@ -661,10 +669,10 @@ function tickOnce(s) {
         // おかわりの前置きと気分の一言は、文として区切る（「〜いきたいな。フルーツ系が吸いたいな」。「？」で終わる前置きはそのまま続ける。VPM35）
         const lead = lineFor(s, v.sendLines.extend, table.id);
         table.line = who ? guest.order.quote : `${lead}${/[？！…]$/.test(lead) ? "" : "。"}${guest.order.quote}`;
-        note(s, { type: "extend", tableId: table.id, line: table.line, wish: guest.order.wish });
+        note(s, { type: "extend", tableId: table.id, guestId: guest.id, line: table.line, wish: guest.order.wish });
       } else {
         Object.assign(table, { phase: "bill", since: s.t, line: ownLine(s, guest, "check") || "お会計、お願いします" });
-        note(s, { type: "billReady", tableId: table.id });
+        noteBillReady(s, table);
       }
     }
   }
@@ -698,10 +706,19 @@ export function floorTap(s, tableId) {
   }
 }
 
+/** 自分から声をかけられる一般客か。頼みや炭が先。left は次に声をかけられるまでの刻み。 */
+export function floorCheckIn(s, tableId) {
+  const table = tableOf(s, tableId);
+  if (s.done || s.tutorial || table?.phase !== "enjoy" || table.fever || table.call || tendDue(s, table)) return null;
+  const guest = guestAt(s, table);
+  if (!guest || guest.checkedIn || !floorSmallTalk(s, guest, "relax")) return null;
+  return { left: Math.max(0, (s.checkInAt ?? 0) - s.t) };
+}
+
 /**
  * 操作を一つ確定する。できない操作は同じ state を返す（画面は何も進めない）。
  * action: { type: "order", tableId, mix: ミックスID（並んでいる中から） } / { type: "shuffle", tableId?: 選択中の卓 } / { type: "tend", tableId }
- *   / { type: "care", tableId, verb } / { type: "bill", tableId } / { type: "fever" } / { type: "feverStop" } / { type: "finish" }
+ *   / { type: "care", tableId, verb } / { type: "checkIn", tableId } / { type: "bill", tableId } / { type: "fever" } / { type: "feverStop" } / { type: "finish" }
  */
 export function floorAct(state, action) {
   if (!action || state.done) return state;
@@ -757,12 +774,23 @@ export function floorAct(state, action) {
       note(s, { type: "tend", tableId: table.id });
       break;
     }
+    case "checkIn": {
+      if (floorCheckIn(s, action.tableId)?.left !== 0) return state;
+      table.line = floorSmallTalk(s, guest, "relax");
+      guest.checkedIn = true; // 卓が入れ替われば別の客。おかわりは同じ客のまま
+      s.checkInAt = s.t + CHECK_IN_GAP;
+      table.mood = clamp(table.mood + 6);
+      note(s, { type: "checkIn", tableId: table.id, guestId: guest.id, line: table.line });
+      break;
+    }
     case "care": {
       if (!can("care")) return state;
       const call = CALLS[table.call.type];
       const { type, coal } = table.call;
       const ok = action.verb === call.verb;
       const chat = chatAt(s, table.call.chat);
+      // しぐさから察する店でも、答えた後は会話帳から客の言葉を読める。
+      const said = floorCallLine(s, table.id).said;
       table.call = null;
       table.nextCall = s.t + r.callGap;
       if (coal) resetCoal(s, table, ok ? 1 : 0.6);
@@ -778,8 +806,8 @@ export function floorAct(state, action) {
         s.counts.careMiss += 1;
       }
       // 雑談に応えた時は、会話（客の話しかけと、はじめかつむぎの返し）を画面に渡す。line は返し
-      note(s, { type: "care", tableId: table.id, call: type, ok, line: table.line,
-        ...(ok && chat ? { said: chat.said, reply: chat.reply, by: chat.by || "hajime" } : {}) });
+      note(s, { type: "care", tableId: table.id, guestId: guest.id, call: type, ok, said, line: table.line,
+        ...(ok && chat ? { reply: chat.reply, by: chat.by || "hajime" } : {}) });
       // 雑談がはずむと、もう一杯頼みたくなる
       if (ok && type === "chatty" && table.extra < guest.drinksMax && roll(s) < 0.6) addDrink(s, table, "chat");
       break;
@@ -790,7 +818,7 @@ export function floorAct(state, action) {
       const line = low ? ownLine(s, guest, "byeLow") || v.sendLines.byeLow : ownLine(s, guest, "bye") || lineFor(s, v.sendLines.bye, table.id);
       const paid = settle(s, table);
       if (paid.mood >= 65) gain(s, FEVER.send);
-      note(s, { type: "bill", tableId: table.id, ...paid, line });
+      note(s, { type: "bill", tableId: table.id, guestId: guest.id, ...paid, line });
       break;
     }
     case "fever": {
@@ -1021,7 +1049,7 @@ export function floorTutorialCue(state, cue, tableId = null) {
   else if (cue === "coal" && table?.phase === "enjoy") table.coalAt = s.t + Math.floor(table.coalSpan * 0.3);
   else if (cue === "bill" && table?.phase === "enjoy") {
     Object.assign(table, { phase: "bill", since: s.t, call: null, line: "お会計、お願いします" });
-    note(s, { type: "billReady", tableId: table.id });
+    noteBillReady(s, table);
   } else if (cue === "fever" && !floorFeverReady(s)) {
     s.fever = FEVER.cost;
     note(s, { type: "feverReady" });

@@ -6,6 +6,13 @@
       "comment": "2-2（SPC28・2026-11-15 オーナー採用「耳鼻科の受診を単独の場面に」）。DAY6の朝に読み、その日の昼の行動を使う（ch2-story.js の readChapterTwoDayScene。第3章の準備の再診と同じ扱い）。DAY5の夜に味が遠くなった（_ch2_taste_distant）保存だけ。正本（brand/story_and_structure.md「味の不調と受診」）どおり、原因は断定されず経過を見る。検査で分からないことを心因性と説明しない。吸って確かめ続けるのをやめ、眠りと食事と再相談を生活に入れる。医師は立ち絵のない人なので、言葉は地の文の「」で書く。夜の ch2_lingering_smell（スミさんに伝える）へ続く。報酬なし。",
       "lines": [
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_clinic_resisted",
+          "next_true": "went_anyway",
+          "next_false": "promise_check"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "昼前、駅の近くの耳鼻科へ行った。"
@@ -56,9 +63,24 @@
           "text": "「原因は、今日の検査だけでは決められません。急がずに、経過を見ましょう」。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……仕事で、毎日シーシャの味を見てるんです。確かめ続けたほうがいいですか"
+          "speaker": "",
+          "face": "",
+          "text": "「ほかに、気になることはありますか」。"
+        },
+        {
+          "type": "choice",
+          "prompt": "気になることについて聞かれている",
+          "id": "ch2_clinic_question",
+          "choices": [
+            {
+              "text": "味を確かめ続けていいか聞く",
+              "next": "ask_taste"
+            },
+            {
+              "text": "大会までに戻るか聞く",
+              "next": "ask_deadline"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -90,7 +112,59 @@
           "face": "normal",
           "text": "（今夜、スミさんに話そう。言われたことを、そのまま）"
         }
-      ]
+      ],
+      "branches": {
+        "promise_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch2_clinic_promised",
+            "next_true": "went_promised"
+          }
+        ],
+        "went_anyway": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "行かずに済ませるつもりだった。朝になっても、舌の真ん中は何も拾わなかった。"
+          }
+        ],
+        "went_promised": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんに、診てもらうと言った。だから朝のうちに、受付の時間を調べた。"
+          }
+        ],
+        "ask_taste": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……仕事で、毎日シーシャの味を見てるんです。確かめ続けたほうがいいですか"
+          }
+        ],
+        "ask_deadline": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……もうすぐ、シーシャの大会があるんです。それまでに、戻りますか"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "「いつまでに、とは言えません。焦るほど、眠りも食事も崩れやすいので」。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……仕事でも、毎日味を見てるんです"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_clinic_asked_deadline"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_naru_lunch",
@@ -297,6 +371,21 @@
           "text": "え、何。ハジメっち、なんでむせてんの？"
         },
         {
+          "type": "choice",
+          "prompt": "むせた理由について聞かれている",
+          "id": "ch2_ageha_lesson_cough",
+          "choices": [
+            {
+              "text": "水が変なところに入っただけです",
+              "next": "cough_water"
+            },
+            {
+              "text": "……言い方の問題です",
+              "next": "cough_words"
+            }
+          ]
+        },
+        {
           "speaker": "ageha",
           "face": "normal",
           "text": "吸い方の話だけど？ 太く、長く、奥まで、ゆっくり。煙の話"
@@ -332,7 +421,33 @@
           "face": "normal",
           "text": "（味は遠いのに、こういうのだけ、すぐ分かる）"
         }
-      ]
+      ],
+      "branches": {
+        "cough_water": [
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "……水が、変なところに入っただけです"
+          },
+          {
+            "speaker": "ageha",
+            "face": "smile",
+            "text": "ふーん？ 水、そんなに勢いよく飲んだの？"
+          }
+        ],
+        "cough_words": [
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "……言い方の問題です"
+          },
+          {
+            "speaker": "ageha",
+            "face": "surprise",
+            "text": "言い方？ うち、何か変なこと言った？"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_full_house_help",
@@ -374,12 +489,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "預けていたノートは、カウンターの下の棚にあった。少し迷って、エプロンのポケットに差す。"
+          "text": "預けていたノートは、カウンターの下の棚にあった。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（帰ってから、開けばいい）"
+          "type": "choice",
+          "prompt": "預けていたノートについて聞かれている",
+          "id": "ch2_full_house_notebook",
+          "choices": [
+            {
+              "text": "エプロンのポケットに差しておく",
+              "next": "note_pocket"
+            },
+            {
+              "text": "棚に置いたまま、手を貸す",
+              "next": "note_shelf"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -407,16 +532,66 @@
           "text": "スミさんは炭を載せる前に、一度だけ客の顔を見る。どの卓でも、同じだった。"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "かがむたびに、ポケットのノートの角が脇腹に当たる。"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_notebook_pocket",
+          "next_true": "note_corner",
+          "next_false": "note_glance"
         },
         {
           "speaker": "",
           "face": "",
           "text": "閉店が近づくと、客は一組ずつ帰っていった。"
         }
-      ]
+      ],
+      "branches": {
+        "note_pocket": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "少し迷って、エプロンのポケットに差す。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（帰ってから、開けばいい）"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_notebook_pocket"
+          }
+        ],
+        "note_shelf": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "手を伸ばしかけて、やめた。ノートは棚に置いたまま、立ち上がる。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（閉めるまでは、店の手だ）"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_notebook_shelf"
+          }
+        ],
+        "note_corner": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "かがむたびに、ポケットのノートの角が脇腹に当たる。"
+          }
+        ],
+        "note_glance": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "伝票を取りにかがむたび、棚のノートの背が目の端に入った。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_morning_notes",
@@ -573,9 +748,19 @@
           "text": "最後に、「客」と打ちかけた。"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "何を書く欄なのか、自分でも分からない。その一字を消して、保存した。"
+          "type": "choice",
+          "prompt": "「客」の欄について聞かれている",
+          "id": "ch2_score_sheet_guest",
+          "choices": [
+            {
+              "text": "一字を消して、保存する",
+              "next": "guest_delete"
+            },
+            {
+              "text": "空欄のまま、残しておく",
+              "next": "guest_keep"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -620,6 +805,28 @@
             "speaker": "",
             "face": "",
             "text": "最後の行は、何日か前のままだった。"
+          }
+        ],
+        "guest_delete": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "何を書く欄なのか、自分でも分からない。その一字を消して、保存した。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_score_guest_deleted"
+          }
+        ],
+        "guest_keep": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "何を書く欄なのか、自分でも分からない。消さずに、空欄のまま保存した。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_score_guest_kept"
           }
         ]
       }

@@ -143,7 +143,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
         if (current()) toast("会話を読み込めませんでした。もう一度お試しください");
         return false;
       }
-    } else if (owner.lovers?.includes(DESERT_GUIDE)) await prepareLoveAffinity([DESERT_GUIDE], { signal });
+    } else if (!owner.flags._story_shuraba_unresolved && owner.lovers?.includes(DESERT_GUIDE)) await prepareLoveAffinity([DESERT_GUIDE], { signal });
     if (!current()) return false;
     const [{ runSandboard }, { DESERT_BG, DESERT_DUSK_BG }] = await Promise.all([
       import("../minigames/sandboard.js"), import("../minigames/desert-ride-art.js")]);
@@ -153,8 +153,10 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
     if (!beginDesertOuting(owner, day)) return false;
     if (status.price) addMoney(-status.price);
     // ヌールと一緒に過ごす外出なので、好感度も少し上がる（雑談と同じ +8）
-    const restorePrivate = (owner.lovers || []).includes(DESERT_GUIDE) ? privateBondScope() : null;
-    try { gainAffinity(DESERT_GUIDE, visitAffinity("talk")); } finally { restorePrivate?.(); }
+    if (!owner.flags._story_shuraba_unresolved) {
+      const restorePrivate = (owner.lovers || []).includes(DESERT_GUIDE) ? privateBondScope() : null;
+      try { gainAffinity(DESERT_GUIDE, visitAffinity("talk")); } finally { restorePrivate?.(); }
+    }
     save(); changed = true;
     showScreen("none", null);
     const before = desertRecords(owner);
@@ -209,6 +211,17 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
     if (firstNaruWin && !await read(DESERT_SCENES.naruFirstWin, bgUrl(DESERT_BG))) return changed;
     // ヌールに3回目に勝った日は、夕日の写真をもらう（一区切り・SPC26。勝ち数で一度だけ決まるので既読の旗は要らない）
     if (thirdWin && !await read(DESERT_SCENES.raceThirdWin, bgUrl(DESERT_BG))) return changed;
+    // 修羅場が未解決の間も競走はできる。二人きりの夕日と絆の節目は話し直してから。
+    if (owner.flags._story_shuraba_unresolved) return changed;
+    // 第5章のテレビ電話で選んだパン。滑った後に一度だけ。選ばなかった保存では何も挟まない。
+    const calls = owner.flags._ch5_noor_calls;
+    const picnic = calls?.filling === "ch5_noor_pick_cheese" ? "ch5_noor_dunes_cheese"
+      : calls?.filling === "ch5_noor_pick_honey" ? "ch5_noor_dunes_honey" : null;
+    if (owner.chapter === 5 && picnic && owner.lovers?.includes(DESERT_GUIDE) && DB.dialogues[picnic]?.lines?.length) {
+      if (!await read(picnic, bgUrl(DESERT_DUSK_BG))) return changed;
+      calls.filling = "done";
+      save();
+    }
     if (confessionDay) {
       const { romanceRouteOpen } = await import("../daily/romance.js");
       if (current() && romanceRouteOpen(DESERT_GUIDE)) {

@@ -236,6 +236,9 @@ await suite("ch1-tournament", async check => {
       if (await page.locator('.loading-gate.is-ready').isVisible()) {
         await page.keyboard.press("Enter");
       }
+      // 入場カードの後の対戦画面（#5206）は、プレイヤーと同じくタップで閉じる。
+      const versus = page.locator('.entrance.battle-vs');
+      if (await versus.isVisible()) await versus.click();
       const water = page.locator('.bench [data-test="water-confirm"]');
       if (await water.isVisible()) {
         await water.click({ timeout: Math.max(1, deadline - Date.now()) });

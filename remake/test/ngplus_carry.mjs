@@ -34,6 +34,21 @@ assert.equal(carry.flagVerdict("seenDemo"), "carry");
 const root = new URL("../../", import.meta.url);
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
+// 友情を選んだ記録と自主来店の印は、今の周回にだけ残る。
+{
+  const s = newState();
+  const records = { _friend_mashiro: "person", _spot_guide_minto: "progression" };
+  for (const [key, category] of Object.entries(records)) {
+    s.flags[key] = true;
+    assert.equal(carry.classifyFlag(key), category);
+  }
+  const pkg = buildCarryPackage(s);
+  for (const key of Object.keys(records)) {
+    assert.equal(s.flags[key], true);
+    assert.equal(key in pkg.flags, false);
+  }
+}
+
 // ---------------------------------------------------------------- A. SCHEMA 33 と後方互換
 {
   assert.equal(SCHEMA, 33);

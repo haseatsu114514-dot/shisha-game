@@ -12,7 +12,6 @@ const gameScenes = {
   ".desert-ride": "desert",
   ".sandboard-frame": "sandboard",
   ".dj-frame": "dj",
-  ".rokuro-frame": "rokuro",
   ".tonari-floor": "floor",
   ".trpg-root": "trpg",
   ".tetsuko-time": "tetsuko",

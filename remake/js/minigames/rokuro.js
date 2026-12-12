@@ -17,7 +17,13 @@ export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolu
     frame.title = "雲窯 東京工房のろくろ体験";
     frame.allow = "autoplay";
     frame.inert = true;
-    Object.assign(frame.style, { position: "absolute", inset: "0", width: "100%", height: "100%", border: "0", zIndex: "60", background: "#211b18" });
+    // 本編は縦の画面に直接開く。#stage の非表示・拡縮や、入店前のスクロール位置を引き継がない。
+    // iframe にもノッチの余白が伝わる端末があるため、本編では親だけで確保する。デバッグは専用の枠に置く。
+    const fullscreen = host === document.body;
+    Object.assign(frame.style, { inset: "0", width: "100%", height: "100%", border: "0", background: "#0c101a" }, fullscreen ? {
+      position: "fixed", zIndex: "1500", boxSizing: "border-box",
+      padding: "env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)",
+    } : { position: "absolute", zIndex: "60" });
     let accepted = null, done = false;
     function finish(result) {
       if (done) return;
@@ -43,10 +49,9 @@ export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolu
       frame.focus({ preventScroll: true });
     }
     frame.addEventListener("load", () => {
-      // 入店前のフォーカスで舞台が動くと、ろくろの上端や「戻る」が画面外に出る。
-      frame.closest("#stage")?.scrollTo({ left: 0, top: 0, behavior: "instant" });
       const doc = frame.contentDocument;
       if (!doc?.getElementById("board")) { ready(); return; }
+      if (fullscreen) doc.documentElement.dataset.safeFrame = "";
       // ガイドを工房のフレーム内で動かし、その画面の向き・座標で操作を照らす。
       const tutorial = doc.createElement("script");
       tutorial.type = "module";
