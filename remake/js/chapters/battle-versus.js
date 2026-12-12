@@ -2,7 +2,7 @@
 import { el, rand } from "../core/util.js";
 import { realName } from "../core/data.js";
 import { layers, imageReady } from "../core/ui.js";
-import { SE, SYNTH_SE } from "../core/audio.js";
+import { createVersusAudio } from "../core/audio.js";
 import { STORE_LOGOS, storeLogo, storeLogoUrl } from "../core/store-logos.js";
 import { bolt } from "../core/lightning.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
@@ -18,7 +18,20 @@ const SHOPS = {
 // 東京の店は看板の和名。店舗のない二人には王冠と研究室の紋を付ける。
 const LABELS = { volk: "鉄の煙", sheikh: "ドバイ王族", shisha_9000: "SMOKE LAB" };
 
-function fighter(id) {
+// VS の顔合わせ用。原画の幅を100とした [頭の中心X, 中心Y, 頭頂〜顎の高さ]。
+// 帽子・髪飾り・ひげは高さに含めない。縦長のみんとも Y は幅基準で測る。
+// 登場ポスター側の「手・衣装まで入れる」ための倍率や下端の補正はここには掛けない。
+const HEADS = {
+  hajime: [56, 26, 42], naru: [47, 19, 30], adam: [49, 20.8, 30.5], minto: [51, 28.3, 38.5],
+  ageha: [52, 26.8, 35.5], kumicho: [51, 23, 39], kuraudo: [52, 14.5, 23],
+  ayatori: [50, 24.5, 35], steve: [54, 17.5, 24], volk: [56.5, 17.8, 26.5],
+  master_hookah: [50, 23.8, 30.5], sheikh: [49, 22.8, 22.5], shisha_9000: [54, 26, 41.5],
+};
+
+// 左上から入場順。輪郭・名前の下線・放電を一人ずつ同じ色にする。
+const COLORS = ["#169cff", "#ff197d", "#ff9d10", "#00efa1"];
+
+function fighter(id, index, delay) {
   const art = graphicIntro(id, "vertical-poster");
   const shop = SHOPS[id];
   const name = id === "master_hookah" ? "王 煙楼" : realName(id);
@@ -27,15 +40,16 @@ function fighter(id) {
     : el("i.vs-insignia", { text: id === "sheikh" ? "" : "SL" });
   const affiliation = label && el("div.vs-affiliation", [
     el("span.vs-shield", { "aria-hidden": "true" }, [emblem]),
-    el("span.vs-shop", [label, id === "sheikh" ? null : el("span", { text: "所属" })]),
+    el("span.vs-shop", { text: label }),
   ]);
-  // 登場絵の共通の頭の位置 (268,156)、高さ280を基準に、胸から上までを切り取る。
-  const f = art?.frame;
-  const portrait = f && el("img.vs-art", {
+  const [x, y, height] = HEADS[id] || [50, 25, 40];
+  const portrait = art && el("img.vs-art", {
     src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
-    style: { width: `${100 * f.width / 280}%`, left: `${100 * (f.left - 268) / 280}%`, top: `${100 * (f.top - 156) / 280}%` },
+    style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
   });
-  const panel = el("div.vs-fighter", { dataset: { id } }, [
+  const panel = el("div.vs-fighter", {
+    dataset: { id }, style: { "--tint": COLORS[index], "--arrival": `${delay}ms` },
+  }, [
     el("div.vs-plane", [
       el("div.vs-back", { style: { backgroundImage: art?.background ? `url("${art.background}")` : "" } }),
       el("div.vs-head", [portrait]),
@@ -48,56 +62,58 @@ function fighter(id) {
   return { panel, urls: [art?.portrait, art?.background, storeLogoUrl(shop)] };
 }
 
-// 交点から四方へ走る白い芯と色の違う枝。全画面を明滅させず、放電の形だけを更新する。
-function discharge(canvas, four, full) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const cx = canvas.width / 2, cy = canvas.height / 2;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.globalCompositeOperation = "lighter";
-  ctx.lineJoin = "round";
+// 二人戦は左右、四人戦は上・右・左・下に一本ずつ。画面分割の傾きと同じ終点を結ぶ。
+// 芯が途切れないように白を最後に引き、細い枝と外側の光を各選手の色で描く。
+function discharge(ctx, four, strength) {
+  const cx = ctx.canvas.width / 2, cy = ctx.canvas.height / 2;
+  const ends = four ? [[27, -cy], [cx, -54], [-cx, 54], [-27, cy]] : [[cx, -54], [-cx, 54]];
   const stroke = (path, color, width) => {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.stroke(path);
   };
-  const strand = (a, b, amplitude) => {
-    const path = new Path2D();
-    for (const [x, y] of bolt(...a, ...b, amplitude, 7)) path.lineTo(x, y);
-    return path;
+  const trace = (path, points) => {
+    path.moveTo(...points[0]);
+    for (const [x, y] of points) path.lineTo(x, y);
   };
-  const ends = [[cx, -54], [-cx, 54]];
-  if (four) ends.push([27, -cy], [-27, cy]);
+  ctx.clearRect(-cx, -cy, cx * 2, cy * 2);
   for (const [i, end] of ends.entries()) {
-    const color = i % 2 ? "#ff298e" : "#22abff";
-    const spine = bolt(0, 0, ...end, four ? 24 : 46, 9);
+    const color = COLORS[i];
+    const spine = bolt(0, 0, ...end, four ? 21 : 39, 9);
     const core = new Path2D(), forks = new Path2D();
-    for (const [x, y] of spine) core.lineTo(x, y);
-    forks.addPath(strand([0, 0], end, four ? 38 : 75));
-    for (let j = 1; j < spine.length; j += 9) {
+    trace(core, spine);
+    trace(forks, bolt(0, 0, ...end, four ? 46 : 75, 7));
+    for (let j = 3; j < spine.length; j += 9) {
       const [x, y] = spine[j];
-      forks.addPath(strand([x, y], [x + rand(-78, 78), y + rand(-95, 95)], 22));
+      trace(forks, bolt(x, y, x + rand(-60, 60), y + rand(-90, 90), 23, 7));
     }
-    stroke(core, color + "35", 36);
-    stroke(core, color + "80", 17);
-    stroke(core, color, 9);
-    stroke(core, "#ffffff", 4);
-    stroke(forks, color + "80", 5);
-    stroke(forks, "#fff5ff", 1.5);
+    stroke(core, color + "29", 58 * strength);
+    stroke(core, color + "5c", 30 * strength);
+    stroke(core, color, 12 * strength);
+    stroke(forks, color + "9e", 6);
+    stroke(forks, color, 3);
+    stroke(forks, "#ffffffcc", 1.1);
+    stroke(core, "#ffffff", 4 * strength);
   }
-  if (full) {
-    const sparks = new Path2D();
-    for (let i = 0; i < 74; i++) {
-      const angle = rand(0, Math.PI * 2), r = rand(94, 380), end = r + rand(3, 38);
-      sparks.moveTo(Math.cos(angle) * r, Math.sin(angle) * r * .68);
-      sparks.lineTo(Math.cos(angle) * end, Math.sin(angle) * end * .68);
-    }
-    stroke(sparks, "#ff5e1166", 5);
-    stroke(sparks, "#ffde80", 2);
+}
+
+// 衝突時は中央から大きく、その後は放電音に合わせて短く火花を飛ばす。
+function sparks(ctx, four, impact) {
+  const radius = impact ? 390 : 255;
+  for (let i = 0; i < (impact ? 90 : 32); i++) {
+    const angle = rand(0, Math.PI * 2), r = rand(92, radius);
+    const x = Math.cos(angle), y = Math.sin(angle) * .68;
+    const end = r + rand(4, impact ? 60 : 25);
+    ctx.beginPath();
+    ctx.moveTo(x * r, y * r);
+    ctx.lineTo(x * end, y * end);
+    ctx.strokeStyle = COLORS[(four && y > 0 ? 2 : 0) + (x > 0 ? 1 : 0)];
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = "#fff8c5";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
   }
-  ctx.restore();
 }
 
 export const playDuel = rival => playBattleVersus(["hajime", rival]);
@@ -106,26 +122,37 @@ export async function playBattleVersus(ids, entrance) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, full = mode === "full", still = mode === "still";
-  const cast = ids.map(fighter);
+  const impact = four ? 670 : 520, duration = still ? 1800 : four ? 3700 : 3200;
+  const arrivals = ids.map((_, i) => i * (four ? 105 : 145));
+  const cast = ids.map((id, i) => fighter(id, i, arrivals[i]));
   const urls = [MARK, ...cast.flatMap(p => p.urls)].filter(Boolean);
-  await Promise.all([tournamentStylesReady(), ...urls.map(url => imageReady(url, 700))]);
-  if (entrance && !entrance.isConnected) return;
+  const audio = still ? null : createVersusAudio();
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
-  const node = el("div.entrance.battle-vs", { dataset: { mode, count: ids.length }, tabindex: "-1" }, [
+  const node = el("div.entrance.battle-vs", {
+    dataset: { mode, count: ids.length }, tabindex: "-1",
+    style: { "--impact": `${impact}ms`, "--exit": `${duration - 240}ms` },
+  }, [
     ...cast.map(p => p.panel), canvas,
     el("div.vs-mark", [
       el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
     ]),
   ]);
-  if (entrance) entrance.replaceWith(node);
-  else layers.fx.append(node);
   const events = new AbortController();
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   let nextArc;
   try {
+    await Promise.all([tournamentStylesReady(), ...urls.map(url => imageReady(url, 700))]);
+    if (entrance && !entrance.isConnected) return;
+    if (entrance) entrance.replaceWith(node);
+    else layers.fx.append(node);
     node.focus({ preventScroll: true });
-    discharge(canvas, four, full);
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.lineJoin = "round";
+      discharge(ctx, four, 1);
+    }
     await new Promise(resolve => {
       const skip = e => {
         if (e.type === "keydown" && ![" ", "Enter", "Escape"].includes(e.key)) return;
@@ -135,19 +162,33 @@ export async function playBattleVersus(ids, entrance) {
       };
       node.addEventListener("click", skip, { signal: events.signal });
       window.addEventListener("keydown", skip, { capture: true, signal: events.signal });
-      later(resolve, still ? 1800 : four ? 3200 : 2700);
-      if (!still) SE.whoosh();
-      if (!full) return;
-      const arc = () => {
+      later(resolve, duration);
+      if (still) return;
+
+      arrivals.forEach((ms, i) => later(() => audio.entrance(i), ms));
+      later(() => audio.exit(), duration - 240);
+      // 動きを抑えた設定では、光と稲妻は静止させる。
+      const strike = (initial = false) => {
         if (!node.isConnected) return resolve();
-        discharge(canvas, four, true);
-        nextArc = setTimeout(arc, rand(70, 115));
+        if (initial) audio.clash();
+        else audio.arc();
+        if (!full || !ctx) return;
+        clearTimeout(nextArc);
+        discharge(ctx, four, initial ? 1.7 : 1.25);
+        sparks(ctx, four, initial);
+        const flicker = () => {
+          if (!node.isConnected) return resolve();
+          discharge(ctx, four, rand(.8, 1.05));
+          nextArc = setTimeout(flicker, rand(78, 118));
+        };
+        nextArc = setTimeout(flicker, 108);
       };
-      later(() => { SE.hit(); arc(); }, 440);
-      for (const delay of [440, 750, 1430, 2080]) later(() => SYNTH_SE.crackle(), delay);
+      later(() => strike(true), impact);
+      if (full) for (const ms of [375, 1030, 1680, ...(four ? [2320] : [])]) later(strike, impact + ms);
     });
   } finally {
     events.abort();
+    audio?.stop();
     clearTimeout(nextArc);
     for (const timer of timers) clearTimeout(timer);
     node.remove();

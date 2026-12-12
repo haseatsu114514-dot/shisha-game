@@ -1,6 +1,6 @@
 // 縦の対戦画面。章の入口から呼び、演出のあいだは制作・一台目の読了が進まないことも確かめる。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { assertFits, baseURL, suite } from "./support.mjs";
 import { seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -14,6 +14,13 @@ async function lineup(page, ids) {
   await page.waitForFunction(() => [...document.querySelectorAll(".battle-vs img")].every(img => img.naturalWidth > 0));
   assert.equal(await players.locator(".vs-art").count(), ids.length);
   assert.equal(await players.locator(".vs-shop").count(), ids.length);
+  assert.doesNotMatch(await page.locator(vs).innerText(), /所属/);
+  const panels = await players.evaluateAll(nodes => nodes.map(n => ({
+    head: n.querySelector(".vs-head").offsetWidth,
+    color: getComputedStyle(n).getPropertyValue("--tint"),
+  })));
+  assert(panels.every(p => p.head > 0 && p.head === panels[0].head && p.color));
+  assert.equal(new Set(panels.map(p => p.color)).size, ids.length);
   assert.equal(await players.locator(".store-logo:not(.missing)").count(), ids.filter(id => !["sheikh", "shisha_9000"].includes(id)).length);
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
@@ -45,6 +52,24 @@ await suite("battle-versus", async check => {
     await page.evaluate(() => window.entranceDone);
     assert.equal(await page.locator(".entrance").count(), 0);
   }, tall);
+
+  await check("four-store-labels-on-small-screen", async page => {
+    await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
+    for (const chapter of [1, 2, 3, 4]) {
+      const ids = await page.evaluate(async chapter => {
+        const { ENTRANCE_CARDS } = await import("./js/chapters/tournament-entrance.js");
+        const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
+        const ids = ["hajime", ...ENTRANCE_CARDS[chapter].filter(c => c.id !== "hajime").map(c => c.id)];
+        window.versusDone = playBattleVersus(ids);
+        return ids;
+      }, chapter);
+      await lineup(page, ids);
+      await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.versusDone);
+      assert.equal(await page.locator(vs).count(), 0);
+    }
+  }, { ...short, reducedMotion: "reduce" });
 
   await check("machine-before-first-cup", async page => {
     await seedChapterFive(page);

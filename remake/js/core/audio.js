@@ -224,7 +224,7 @@ function warmSe() {
   }).finally(() => { seWarm = null; });
 }
 
-function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {}) {
+function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, destination = seBus } = {}) {
   if (!seEnabled() || (uiSilences && isUiSe(file)) || !seBuffers.has(file)) return null;
   const source = ctx.createBufferSource(), output = ctx.createGain();
   const level = RECORDED_SE_GAIN[file] ?? 1;
@@ -233,7 +233,7 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   source.playbackRate.value = rate;
   output.gain.setValueAtTime(loop ? 0 : gain * level, ctx.currentTime);
   if (loop) output.gain.linearRampToValueAtTime(gain * level, ctx.currentTime + .04);
-  source.connect(output).connect(seBus);
+  source.connect(output).connect(destination);
   const voice = { file, source, output, level, stop(fade = 0) {
     if (!seVoices.has(voice)) return;
     output.gain.cancelScheduledValues(ctx.currentTime);
@@ -797,7 +797,7 @@ function tone({ freq = 440, to = null, type = "sine", dur = 0.12, vol = 0.25, de
   o.stop(t + dur + 0.02);
 }
 
-function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type = "bandpass", sweepTo = null }) {
+function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type = "bandpass", sweepTo = null, destination = null }) {
   const c = ensureCtx();
   if (!c) return;
   const t = c.currentTime + delay;
@@ -827,7 +827,7 @@ function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type =
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol * synthGain, t + Math.min(0.04, dur / 3));
   g.gain.exponentialRampToValueAtTime(0.0001 * synthGain, t + dur);
-  src.connect(f).connect(g).connect(seBus);
+  src.connect(f).connect(g).connect(destination || seBus);
   src.start(t, offset, dur);
   return src;
 }
@@ -1385,6 +1385,66 @@ SE.foilPunch = (info) => {
 export function playSe(id, ...args) {
   const key = String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
   (SE[key] || SE[id] || (() => {}))(...args);
+}
+
+// VSの一枚ごとに風が左右から中心へ。太鼓と雷は中央に残し、火花と退場の風だけまた外へ散らす。
+// 放電はサンドボードと同じ自作音。読み込みを待たず、間に合わなければその場で合成する。
+export function createVersusAudio() {
+  const thunder = `desert_ride/${DESERT_SE.thunder}`;
+  const sparks = DESERT_ZAPS.map(id => `desert_ride/${DESERT_SE[id]}`);
+  const voices = [], winds = [];
+  let closed = false, arcIndex = 0;
+  const active = () => !closed && seEnabled() && !rotateHeld;
+  if (active()) [INTRO_AIR, INTRO_DRUM, thunder, ...sparks].forEach(loadSeBuffer);
+  function pan(from, to, seconds) {
+    const panner = ctx.createStereoPanner?.();
+    if (!panner) return seBus;
+    panner.pan.setValueAtTime(from, ctx.currentTime);
+    panner.pan.linearRampToValueAtTime(to, ctx.currentTime + seconds);
+    panner.connect(seBus);
+    return panner;
+  }
+  function play(file, gain, rate, destination = seBus) {
+    const voice = recordedVoice(file, { gain, rate, destination });
+    if (voice) voices.push(voice);
+    return voice;
+  }
+  return {
+    entrance(index) {
+      if (!active()) return;
+      const side = index % 2 ? 1 : -1, rate = 1.25 + index * .19;
+      const destination = pan(side * .92, 0, .23 / rate);
+      play(INTRO_AIR, .37, rate, destination);
+      winds.push(noise({ filter: 950 * rate, sweepTo: 240, dur: .26 / rate, vol: .30, destination }));
+    },
+    clash() {
+      if (!active()) return;
+      play(INTRO_DRUM, .65, .89);
+      winds.push(noise({ filter: 440, sweepTo: 56, type: "lowpass", dur: .44, vol: .82 }));
+      if (!play(thunder, .46, 1.03)) {
+        for (const delay of [0, .043, .115]) winds.push(noise({ filter: 4500, sweepTo: 650, dur: .13, vol: .33, delay }));
+      }
+    },
+    arc() {
+      if (!active()) return;
+      const i = arcIndex++, destination = pan(0, i % 2 ? -.68 : .68, .11);
+      if (!play(sparks[i % sparks.length], .32, .94 + Math.random() * .17, destination)) {
+        winds.push(noise({ filter: 5900, sweepTo: 1350, dur: .085, vol: .21, destination }));
+      }
+    },
+    exit() {
+      if (!active()) return;
+      for (const side of [-1, 1]) {
+        winds.push(noise({ filter: 1700 + side * 500, sweepTo: 6100, dur: .22, vol: .24, destination: pan(0, side, .13) }));
+      }
+    },
+    stop() {
+      closed = true;
+      for (const voice of voices) voice.stop(.012);
+      for (const source of winds) source.stop();
+      voices.length = winds.length = 0;
+    },
+  };
 }
 
 /** CONTINUE専用SE。既存AudioContext/設定を共有し、離脱時は予約済みの音も止める。 */

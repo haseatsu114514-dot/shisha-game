@@ -106,6 +106,34 @@ async function boot({ fail = false, deferred = false } = {}) {
   console.log("PASS steam: distinct PCM, sample reuse and cleanup, autoplay/mute/visibility and no network");
 }
 
+{
+  const { audio, config, sources } = await boot();
+  audio.unlockAudio({ warm: false });
+  await audio.preloadSe();
+  const vs = audio.createVersusAudio();
+  config.mute = true;
+  vs.entrance(0);
+  assert.equal(sources.length, 0);
+  config.mute = false;
+  vs.entrance(0);
+  vs.entrance(1);
+  vs.clash();
+  const beforeArc = sources.length;
+  vs.arc();
+  const winds = sources.filter(s => s.buffer.file === "ui_whoosh.wav");
+  assert.equal(winds.length, 2);
+  assert(winds[0].playbackRate.value < winds[1].playbackRate.value);
+  assert(sources.some(s => s.buffer.file === "cue_drum.wav"));
+  assert(sources.slice(beforeArc).some(s => !s.buffer.file), "synthesis covers lightning while loading");
+  const playing = sources.length;
+  vs.stop();
+  assert(sources.every(s => s.stops.length), "skip stops recordings and scheduled noise");
+  vs.arc();
+  vs.exit();
+  assert.equal(sources.length, playing, "late cues stay silent after skip");
+  console.log("PASS VS: entrances, impact, mute and skip");
+}
+
 const loaded = await boot();
 assert.equal(await loaded.audio.preloadSe(), false);
 loaded.audio.SE.click();
