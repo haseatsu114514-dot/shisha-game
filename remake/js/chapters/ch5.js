@@ -78,11 +78,15 @@ const NEWCOMER_CUE = "second_cup_newcomer";
 const NEWCOMER_TSUMUGI_CUE = "second_cup_newcomer_tsumugi";
 const NEWCOMER_TSUMUGI_SOURCES = Object.freeze(["ch5_tsumugi_look_first", "ch5_tsumugi_serving"]);
 const HELD_CUES = [ADJUST_CUE, NEWCOMER_CUE, NEWCOMER_TSUMUGI_CUE];
-// 調整の区分（naruTastingCategory と同じ土台）→ 制作直後の地の文。steady / unknown は台本の本文のまま。
+// 調整の区分（naruTastingCategory と同じ土台）→ 制作直後の地の文。steady / unknown は台本の本文のまま。failed は FAILED_LINES。
 const ADJUST_LINES = {
   recovered: "一度、熱が揺れた。炭を一つ離して、戻す。客がもう一度ホースを持つまで、待った。",
   offband: "炭を動かした。それでも最後まで、熱は落ち着ききらなかった。客は黙って、ホースを持った。",
-  failed: "煙が、途中で荒れた。客は一口だけ吸って、ホースを置いた。",
+};
+// 失敗した一台の地の文（#5257）。提供の前（吸い出しまで）に崩れた時は客の前へ出さず、提供の後の調整で崩れた時は客が置いたホースを待つ。
+const FAILED_LINES = {
+  beforeServe: "俺はホースを置いた。これじゃ、あの席に持っていけない。",
+  afterServe: "客がホースを置いた。俺は、もう一度その手が伸びるのを待った。",
 };
 
 const { button, perform } = createChapterActions({ current, test, logName: "[ch5]", renderError });
@@ -567,9 +571,11 @@ async function craftSecondCup(owner) {
   // 吸い出しの画面離脱は負けにしない。記録を残さず二本目の前へ戻す。
   if (!cs.failed && await runPull(cs) === false) { if (current(owner)) await renderStage(owner); return; }
   if (!current(owner)) return;
+  let served = false;
   if (!cs.failed) {
     // 提供直後のひと口。実配合と提供時の温度から（第1章と同じ部品）。
     if (!await playLines(owner, "ch5_second_cup_served", servedEvaluationLines(cs))) return;
+    served = true;
     for (const round of [1, 2]) {
       openBench(cs, { steps: CRAFT_STEPS });
       await waitBenchReady(cs);
@@ -588,7 +594,8 @@ async function craftSecondCup(owner) {
   awardTournamentExp(chapterFiveMatchOutcome(state) === "win" ? 1 : 2, cs);
   save();
   const held = DB.dialogues[CH5_MATCH_SCENES.beforeSecond]?.lines || [];
-  const text = ADJUST_LINES[category] || held.find(line => line.cue === ADJUST_CUE)?.text;
+  const text = failed ? FAILED_LINES[served ? "afterServe" : "beforeServe"]
+    : ADJUST_LINES[category] || held.find(line => line.cue === ADJUST_CUE)?.text;
   // 調整の行に続けて、初めて会う客に尋ねる行を台本のまま読む。提供できなかった一台では読まない（先に吸ってもらえない）。
   const newcomer = held.filter(line => line.cue === NEWCOMER_CUE);
   const borrowed = held.filter(line => line.cue === NEWCOMER_TSUMUGI_CUE);

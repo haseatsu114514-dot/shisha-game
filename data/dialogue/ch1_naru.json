@@ -1452,19 +1452,11 @@
           "text": "出発前に、KEMURIYAへ寄った。しばらく消えていた看板の灯りが、点いている。"
         },
         {
-          "speaker": "naru",
-          "face": "normal",
-          "text": "おう。約束の一台か"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "それはドバイのあと。開けたって聞いたから"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "冷やかしかよ。……座れ。一台、出す"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_naru_reply_meal",
+          "next_true": "meal",
+          "next_false": "cup"
         },
         {
           "speaker": "",
@@ -1520,7 +1512,54 @@
           "type": "set_flag",
           "flag": "ch1_naru_after_return_done"
         }
-      ]
+      ],
+      "comment": "第3章の報告（ch3_naru_reconcile）で「帰ったら、一緒に飯を」を選んで読み終えた保存（_ch3_naru_reply_meal）だけ、看板の後を二人で食べる場面にする（#5257）。「約束の一台を」を選んだ保存と、記録のない保存は cup（現稿）。",
+      "branches": {
+        "meal": [
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "おう。腹、減ってるか"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "うん。今日は飯から、だろ？"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "焼き目のついたサンドが二つ。俺がひと口かじると、なるも自分の分をかじった。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……バナナ、ずいぶん熟れてる。うまいな、これ"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "だろ。いいとこまで待ったんだよ"
+          }
+        ],
+        "cup": [
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "おう。約束の一台か"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "それはドバイのあと。開けたって聞いたから"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "冷やかしかよ。……座れ。一台、出す"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch1_naru_after_return_firstshop",

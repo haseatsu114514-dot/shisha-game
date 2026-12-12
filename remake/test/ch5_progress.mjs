@@ -870,6 +870,13 @@ for (const scenes of [
   unresolved.lovers = ["minto"];
   unresolved.flags._story_shuraba_unresolved = true;
   assert.deepEqual(ending(unresolved), COMMON, "An unresolved conflict keeps the normal ending");
+  // ending_daily_smoke（#5257）: 「軽めにできる？」の常連に、葉をほぐす → 吸い出しまで済ませて出す → 吸う間を見て炭を離す、の順。
+  {
+    const daily = files.ending.find(row => row.dialogue_id === "ending_daily_smoke").lines.map(line => line.text);
+    const steps = ["いつもの袋を開けて、教わった手つきで葉をほぐす。", "ゆっくり蒸らし、吸い出しを済ませて、客の前に置いた。",
+      "一口目から、次の一口までが、今日は少し長い。炭を一つ離した。", "……ああ、これ。やっぱり、ここ来ると落ち着く"].map(text => daily.indexOf(text));
+    assert(steps.every((index, i) => index > 0 && (i === 0 || index === steps[i - 1] + 1)), `daily smoke order: ${steps}`);
+  }
   // ending_normal: ペンを止めた理由（STK11）と、tonari の名前の由来の一往復。鉄仮面さんの名乗りと最後の画は変えない。
   const endingLines = id => files.ending.find(row => row.dialogue_id === id).lines.map(line => [line.speaker || "", line.text]);
   const normal = endingLines("ending_normal");
