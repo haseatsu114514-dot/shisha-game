@@ -333,7 +333,7 @@ await suite("growth-levelup", async (runCheck) => {
       window.homeCore=await import("./js/core/state.js");window.homeVn=await import("./js/vn/engine.js");window.homeModule=await import("./js/daily/home-shisha.js");
       window.startHome=()=>{homeCore.newGame();const s=homeCore.state;Object.assign(s,{phase:"daily",day:3,slot:1,stamina:100});s.stats.guts=100;s.owned.push("home_rig_set");s.flavorStock={lemon:100,lime:100};s.flavors=["lemon","lime"];s.recipes.lime_second_puff={day:1};homeVn.vnTest.turbo=false;window.homeUiRun=homeModule.runHomeShisha();};startHome();
     });
-    // 体力の数値は画面に出さない（FML07）。レシピを選んだ後に、使う葉と体調の変化を確かめてから吸う（main の P18）
+    // 体力の数値は画面に出さない（FML07）。レシピを選んだ後に、使う葉と熟練度の見込みを確かめてから吸う（main の P18）
     assert.doesNotMatch(await page.locator(".modal-body").innerText(),/\d+→\d+|消費/);
     await page.locator(t("home-shisha-recipe")).click();const recipe=page.locator(t("home-recipe-lime_second_puff"));
     await recipe.waitFor();await assertFits(page,t("home-recipe-lime_second_puff"));
@@ -342,10 +342,11 @@ await suite("growth-levelup", async (runCheck) => {
     await page.locator(t("home-recipe-confirm-ok")).waitFor();
     const confirmText=await page.locator(t("home-recipe-confirm")).innerText();
     assert.match(confirmText,/レモン：9g使用 → 残り91g/);assert.match(confirmText,/ライム：3g使用 → 残り97g/);assert.doesNotMatch(confirmText,/体力\s*\d/);
+    assert.match(confirmText,/熟練度.*レモン \+4\.5.*ライム \+1\.5/);
     assert.deepEqual(await page.evaluate(()=>({stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina})),{stock:{lemon:100,lime:100},stamina:100},"確認するまで何も使わない");
     await page.locator(t("home-recipe-confirm-ok")).click();
     const applied=await page.evaluate(async()=>{await homeUiRun;return {stock:homeCore.state.flavorStock,stamina:homeCore.state.stamina,day:homeCore.state.day,slot:homeCore.state.slot};});
-    assert.deepEqual(applied,{stock:{lemon:91,lime:97},stamina:82,day:3,slot:1});
+    assert.deepEqual(applied,{stock:{lemon:91,lime:97},stamina:100,day:3,slot:1});
     // 確認の間に別のセーブへ替わったら、古い確認では何も使わない
     await page.evaluate(()=>startHome());await page.locator(t("home-shisha-recipe")).click();await recipe.waitFor();await recipe.click();
     await page.locator(t("home-recipe-confirm-ok")).waitFor();

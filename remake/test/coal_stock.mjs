@@ -1,5 +1,5 @@
 // COAL01〜06（2026-12-04 オーナー「家シーシャや大会では炭を消費する」）: 炭は1箱ずつ買って個数で減る消耗品。
-// 1箱の個数・始めの在庫・前のセーブの移行・家シーシャの3個・大会の支給・くじの箱・周回の持ち越しを確かめる。
+// 1箱の個数・始めの在庫・前のセーブの移行・家シーシャの作りパートの3個・大会の支給・くじの箱・周回の持ち越しを確かめる。
 // node remake/test/coal_stock.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -29,7 +29,7 @@ const { forSale, newRelease } = await import("../js/daily/shop.js");
 
 // 1. 1箱の個数は実物の1kg箱の半分（COAL03）。炭は4種で、どれも売れない消耗品（COAL04）。
 assert.deepEqual({ ...COAL_BOX_PIECES }, { flat_charcoal: 54, cube_charcoal: 36, dense_flat_charcoal: 54, dense_cube_charcoal: 36 });
-assert.equal(HOME_SHISHA_COALS, 3, "家シーシャは3個");
+assert.equal(HOME_SHISHA_COALS, 3, "家シーシャの作りパートは3個");
 assert.equal(SUPPLIED_COAL, "flat_charcoal", "大会の支給はランクの低いフラット炭");
 const charcoals = DB.equipment.filter((e) => e.type === "charcoal" && !e.deprecated).map((e) => e.id).sort();
 assert.deepEqual(charcoals, Object.keys(COAL_BOX_PIECES).sort(), "equipment.json の炭と1箱の個数の表が一致する");
@@ -74,7 +74,7 @@ assert.deepEqual(core.cleanCoalStock({ flat_charcoal: 5.5, cube_charcoal: -1, bo
 assert.deepEqual(core.cleanCoalStock(null), {});
 assert.deepEqual(core.cleanCoalStock([1, 2]), {});
 
-// 4. 家シーシャは3個。一種類を3個そろえて使う。足りなければ何も使わない。
+// 4. 家シーシャの作りパートは3個。一種類を3個そろえて使う。足りなければ何も使わない。
 s = core.newGame();
 s.coalStock = { flat_charcoal: 1, cube_charcoal: 1, dense_flat_charcoal: 5 };
 s.equip.charcoal = "dense_flat_charcoal";
@@ -88,29 +88,38 @@ s.equip.charcoal = "cube_charcoal";
 assert.deepEqual(coal.useHomeCoals(s), { cube_charcoal: 3 });
 assert.deepEqual(s.coalStock, { flat_charcoal: 3, cube_charcoal: 1 });
 s.coalStock = { dense_cube_charcoal: 2 };
-assert.equal(coal.useHomeCoals(s), null, "2個では家シーシャをしない");
+assert.equal(coal.useHomeCoals(s), null, "2個では作りパートに進めない");
 assert.deepEqual({ ...s.coalStock }, { dense_cube_charcoal: 2 }, "足りない時は減らさない");
 
-// 5. 家シーシャの本体: 炭が3個ないと聞かず、作ると3個減る。炭だけが足りない夜を区別できる。
+// 5. 葉だけで一服できる。作りパートを選んだ時だけ、炭3個を確認して使う。
 s = core.newGame();
 s.owned.push(rig.SUMI_RIG);
 s.flavorStock = { lemon: 50, mint: 50 };
 s.owned.push("lemon", "mint");
-const offered = home.homeShishaOffer(s);
-assert(offered, "炭も葉もあれば聞く");
+const craft = { craft: true };
+const offered = home.homeShishaOffer(s, craft);
+assert(offered, "炭も葉もあれば作りパートを選べる");
 s.coalStock = { flat_charcoal: 2 };
-assert.equal(home.homeShishaOffer(s), null, "炭が2個では聞かない");
-assert.equal(home.homeShishaCoalShort(s), true, "炭だけが足りない夜");
-assert.equal(home.applyHomeShisha({ lemon: 9, mint: 3 }, offered, s), null, "炭が足りなければ作れない");
-assert.equal(s.flavorStock.lemon, 50, "作れない時は葉も減らさない");
+assert.deepEqual(home.homeShishaOffer(s), offered, "炭が2個でも葉だけなら選べる");
+assert.equal(home.homeShishaOffer(s, craft), null, "炭が2個では作りパートは選べない");
+const beforeRefusal = JSON.stringify(s);
+assert.equal(home.applyHomeShisha({ lemon: 9, mint: 3 }, offered, s, craft), null, "確認後に炭が減ったら開始しない");
+assert.equal(JSON.stringify(s), beforeRefusal, "作れない時は消費も成長もない");
 s.coalStock = { flat_charcoal: 4 };
-assert.equal(home.homeShishaCoalShort(s), false);
-const result = home.applyHomeShisha({ lemon: 9, mint: 3 }, offered, s);
+assert.deepEqual(home.homeShishaOffer(s, craft), offered);
+const result = home.applyHomeShisha({ lemon: 9, mint: 3 }, offered, s, craft);
 assert(result, "炭が3個あれば作れる");
 assert.deepEqual(result.coals, { flat_charcoal: 3 }, "使った炭の内訳");
 assert.deepEqual({ ...s.coalStock }, { flat_charcoal: 1 });
+assert.deepEqual(s.flavorMastery, {}, "作りパートは完成まで熟練度を保留する");
+s.day++;
+assert(home.homeShishaOffer(s));
+assert(home.applyHomeShisha({ lemon: 9, mint: 3 }, offered, s));
+assert.deepEqual({ ...s.coalStock }, { flat_charcoal: 1 }, "葉だけの一服では炭を使わない");
+assert.deepEqual(s.flavorMastery, { lemon: 4.5, mint: 1.5 });
+s.day++;
 s.flavorStock = {};
-assert.equal(home.homeShishaCoalShort(s), false, "葉も無い夜は炭のせいにしない");
+assert.equal(home.homeShishaOffer(s), null, "葉が無い夜は聞かない");
 
 // 6. 大会: 置く炭・交換する炭を手持ちから1個ずつ使い、足りない分は同じ形の通常炭（在庫は減らない）。
 s = core.newGame();
@@ -158,4 +167,4 @@ for (const [id, g] of Object.entries(kuji.grades)) for (const p of g.prizes.filt
 }
 assert(Object.values(kuji.grades).every((g) => g.prizes.some((p) => coal.isCoal(p.equipId))), "どのくじにも炭の箱が入る");
 
-console.log("[coal stock] PASS: box sizes, starting stock, migration, home 3 coals, tournament supply, NG+ carry, kuji boxes");
+console.log("[coal stock] PASS: box sizes, starting stock, migration, home leaf-only and craft (3 coals), tournament supply, NG+ carry, kuji boxes");

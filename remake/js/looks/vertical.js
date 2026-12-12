@@ -17,7 +17,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { createFrame } from "./vertical/frame.js";
 import { installVerticalKeyboard } from "./vertical/keyboard.js";
 import { createAffinityNotices } from "./vertical/affinity-notice.js";
-import { refreshPortraits } from "../vn/engine.js";
+import { activeDialogueId, refreshPortraits } from "../vn/engine.js";
 import { createTalkScene } from "./vertical/talk.js";
 import { createMapScene } from "./vertical/map.js";
 import { createMenuScene } from "./vertical/menu.js";
@@ -157,6 +157,8 @@ function start() {
   let preparation = null;
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
+  // 会話で熟練度と好感度が同時に育った場合も、同じ空き帯で一枚ずつ見せる。
+  const offMastery = on("vertical-mastery", (notice) => affinity.enqueue(notice));
   const offState = on("state-replaced", () => {
     affinity.clear();
     scenes.sheet.clearAffinity();
@@ -307,6 +309,10 @@ function start() {
       const picture = frame.picture.getBoundingClientRect();
       const telop = frame.telop.getBoundingClientRect();
       const unit = picture.width / 39;
+      // 窓辺の一服は立ち絵がなく、下に台がある。夜空の余白に表示する。
+      if (activeDialogueId() === "home_shisha_night" && unit) {
+        return { y: picture.top + 10 * unit, dialogue: true };
+      }
       const bottom = telop.top - 0.7 * unit;
       // 通常の立ち絵の顔は絵の上半分に収まる。長い選択肢などで空き帯がなければ待つ。
       if (!unit || bottom - 7.8 * unit < picture.top + picture.height * 0.52) return null;
@@ -431,6 +437,7 @@ function start() {
       observer.disconnect();
       scrollCues.stop();
       offAffinity();
+      offMastery();
       offState();
       offKeyboard();
       affinity.clear();

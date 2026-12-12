@@ -1,4 +1,4 @@
-// 家の一服を実DOMで操作し、葉・体力・能力端数と保存復帰を検証する。
+// 家の一服を実DOMで操作し、葉・熟練度・炭・体力・能力端数と保存復帰を検証する。
 // 起動: python3 remake/tools/serve_preview.py --port 8123 --test-source-stage
 // 原本の舞台を操作する回帰。通常プレビューの縦画面では、写しが原本のタブを覆う。
 import assert from "node:assert/strict";
@@ -16,7 +16,8 @@ const leafName = id => String(flavorById[id]?.short_name || flavorById[id]?.name
 const snapshot = page => page.evaluate(() => {
   const s = __remake.state;
   return structuredClone({ owned: s.owned, equip: s.equip, money: s.money, stats: s.stats,
-    statXp: s.statXp, flavorStock: s.flavorStock, stamina: s.stamina, slot: s.slot });
+    statXp: s.statXp, flavorStock: s.flavorStock, flavorMastery: s.flavorMastery,
+    coalStock: s.coalStock, stamina: s.stamina, slot: s.slot });
 });
 async function offer(page) {
   await page.evaluate(async () => {
@@ -180,9 +181,10 @@ await suite("home-shisha", async check => {
       await offer(page);
       assert.match(await page.locator(".home-shisha-dialog").innerText(), /寝る前の家シーシャ/);
       assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /体力\s*[+＋−-]?\d/);
-      assert.match(await page.locator(".home-shisha-dialog").innerText(), /体力を使う/);
+      assert.match(await page.locator(t("home-shisha-cost")).innerText(), /12g.*熟練度/);
+      assert.match(await page.locator(t("home-shisha-craft-cost")).innerText(), /炭.*3個.*体力/);
       assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /大きく減る/);
-      assert.match(await page.locator(".home-shisha-dialog").innerText(), /配合だけ|作りパートまで/);
+      assert.equal(await page.locator(t("home-shisha-craft")).count(), 1);
       await hit("home-shisha-mix");
       await hit("home-plus-lemon"); await hit("home-mix-cancel"); await hit("home-shisha-skip");
       await page.waitForFunction(() => homeDone === false);
@@ -196,19 +198,21 @@ await suite("home-shisha", async check => {
       assert(await page.locator(t("home-mix-ok")).isEnabled());
       assert.equal(await page.locator(t("home-ratio-lemon")).textContent(), "75%");
       assert.equal(await page.locator(t("home-ratio-mint")).textContent(), "25%");
+      assert.equal(await page.locator(t("home-mix-mastery")).textContent(), "レモン +4.5 ／ ミント +1.5");
+      assert.deepEqual(await snapshot(page), before, "見込みの表示中はまだ消費も成長もない");
       await assertFits(page, ".home-mix-row button, .home-shisha-dialog .modal-actions button");
       await page.screenshot({ path: `${out}/home-shisha-${label}-mix.png` });
       // 画面操作は実入力。決定後の短い会話だけをturboで送る。
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
       await hit("home-mix-ok"); await page.waitForFunction(() => homeDone === true);
       const after = await snapshot(page);
-      // 体力-24は根性で軽くなる。根性30＝10段の3段目（STATUS-P1）で -22.67 → 80から57。
-      assert.deepEqual(after, { ...before, flavorStock: { ...before.flavorStock, lemon: 11, mint: 17 }, stamina: 57, statXp: {} });
+      assert.deepEqual(after, { ...before, flavorStock: { ...before.flavorStock, lemon: 11, mint: 17 },
+        flavorMastery: { lemon: 4.5, mint: 1.5 } });
       await page.evaluate(async () => {
         const core = await import("./js/core/state.js"); core.load(); core.save(); core.load();
         window.repeatOffer = (await import("./js/daily/home-shisha.js")).homeShishaOffer();
       });
-      assert.deepEqual(await snapshot(page), after, "Reload must preserve the half point and consumption");
+      assert.deepEqual(await snapshot(page), after, "Reload must preserve mastery and consumption");
       assert.equal(await page.evaluate(() => repeatOffer), null, "Same night cannot be smoked twice after LOAD");
 
       // レモン＋ミントはどのレシピの組み合わせでもない（氷レモネードは没・HSN07）。レシピ帳にも研究ノートにも載らない
@@ -229,8 +233,8 @@ await suite("home-shisha", async check => {
       assert.match(await page.locator(t("home-recipe-leaf-lemon")).innerText(), /9g使用 → 残り2g/);
       assert.match(await page.locator(t("home-recipe-leaf-lime")).innerText(), /3g使用 → 残り7g/);
       await hit("home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
-      assert.deepEqual(await snapshot(page), { ...after, flavorStock: { ...after.flavorStock, lemon: 2, lime: 7 }, stamina: 34,
-        stats: before.stats, statXp: {} });
+      assert.deepEqual(await snapshot(page), { ...after, flavorStock: { ...after.flavorStock, lemon: 2, lime: 7 },
+        flavorMastery: { lemon: 9, mint: 1.5, lime: 1.5 } });
     }, options);
   }
 
@@ -254,8 +258,8 @@ await suite("home-shisha", async check => {
     await choose();
     assert.match(await page.locator(t("home-recipe-leaf-absal_mint")).innerText(), /アフサール ミント：4g使用 → 残り26g/);
     assert.match(await page.locator(t("home-recipe-leaf-double_apple")).innerText(), /8g使用 → 残り12g/);
-    assert.match(await page.locator(t("home-recipe-condition")).innerText(), /体調：好調 → 通常/);
-    assert.doesNotMatch(await page.locator(t("home-recipe-condition")).innerText(), /\d/);
+    assert.match(await page.locator(t("home-recipe-mastery")).innerText(), /熟練度.*ダブルアップル\s*\+4.*ミント\s*\+2/);
+    assert.doesNotMatch(await page.locator(t("home-recipe-confirm")).innerText(), /体力|体調|炭/);
     await assertFits(page, '[data-test="home-recipe-confirm"] p, [data-test="home-recipe-confirm"] li, .home-shisha-dialog .modal-actions button');
     await page.screenshot({ path: `${out}/home-recipe-confirmation-1180.png` });
     assert.deepEqual(await snapshot(page), before); assert.deepEqual(await storageSnapshot(page), storage);
@@ -286,7 +290,7 @@ await suite("home-shisha", async check => {
     await choose();
     await page.evaluate(() => { __remake.vnTest.turbo = true; });
     await hit("home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
-    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, absal_mint: 26 }, stamina: 39 });
+    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, absal_mint: 26 }, flavorMastery: { double_apple: 4, mint: 2 } });
   }, { viewport: { width: 1180, height: 740 } });
 
   // #1081 D04-D06: HUDの現在色・回復後・誘い中LOAD・単品の文言。
@@ -305,11 +309,13 @@ await suite("home-shisha", async check => {
       for (const [before, after, health] of [[25,25,"red"],[50,50,"yellow"],[51,51,"green"],[80,45,"yellow"],[10,40,"yellow"],[40,70,"green"]]) {
         const result = await page.evaluate(({before,after}) => {
           H.core.state.stamina=before; H.stats.addStamina(after-before); H.hud.updateHud();
-          return {health:document.querySelector('.hud-stamina').dataset.health, offered:!!H.home.homeShishaOffer()};
+          return { health: document.querySelector('.hud-stamina').dataset.health, offered: !!H.home.homeShishaOffer(),
+            craft: !!H.home.homeShishaOffer(H.core.state, { craft: true }) };
         }, {before,after});
-        assert.deepEqual(result,{health,offered:health==="green"});
-        if (health === "green") { await offer(page); await hit("home-shisha-skip"); await page.waitForFunction(()=>homeDone===false); }
-        else assert.equal(await page.evaluate(()=>H.home.runHomeShisha()),false);
+        assert.deepEqual(result, { health, offered: true, craft: health === "green" });
+        await offer(page);
+        assert.equal(await page.locator(t("home-shisha-craft")).count(), health === "green" ? 1 : 0);
+        await hit("home-shisha-skip"); await page.waitForFunction(()=>homeDone===false);
       }
       // 実保存APIで黄色の別セーブをLOADし、緑の旧誘いを押しても消費しない。
       await page.evaluate(()=>{H.core.state.stamina=50;H.core.saveToSlot("suien_remake_slot1");H.core.state.stamina=80;});
@@ -317,11 +323,12 @@ await suite("home-shisha", async check => {
       const loaded = await page.evaluate(()=>{H.core.loadFromSlot("suien_remake_slot1");return structuredClone(H.core.state);});
       await hit("home-shisha-mix"); await page.waitForFunction(()=>homeDone===false);
       assert.deepEqual(await page.evaluate(()=>structuredClone(H.core.state)),loaded);
-      assert.equal(await page.evaluate(()=>H.home.runHomeShisha()),false);
-      assert.equal(await page.locator(t("home-shisha-mix")).count(),0);
+      assert.equal(await page.locator(t("home-shisha-mix")).count(), 0, "LOAD前の誘いは閉じる");
+      assert.equal(await page.evaluate(() => H.home.homeShishaOffer(H.core.state, { craft: true })), null);
       assert.equal(loaded.owned.filter(id=>id==="home_rig_set").length,1);
-      // 単品でも選択画面・感想に「配合」と表示しない。
-      await page.evaluate(()=>{H.core.state.stamina=80;window.homeLines=[];
+      const loadedResources = await snapshot(page);
+      // 体力・炭ともゼロでも一服できる。単品の選択画面・感想に「配合」と表示しない。
+      await page.evaluate(()=>{H.core.state.stamina=0; H.core.state.coalStock={}; window.homeLines=[];
         __remake.vnTest.turbo=true;});
       await offer(page); await hit("home-shisha-mix");
       assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(),/配合/);
@@ -330,14 +337,15 @@ await suite("home-shisha", async check => {
       await hit("home-mix-ok"); await page.waitForFunction(()=>homeDone===true);
       assert.doesNotMatch((await page.evaluate(()=>homeLines)).join(" "),/配合/);
       assert.match((await page.evaluate(()=>homeLines)).join(" "),/この味の感触/);
+      assert.deepEqual(await snapshot(page), { ...loadedResources, stamina: 0, coalStock: {}, flavorStock: { mint: 18 }, flavorMastery: { mint: 6 } });
     }, options);
   }
 
   // 実ページの再読み込み→CONTINUEを通し、一服の前・会話中・会話後を検査する。
-  // 卓上台と大会台の両方で整数Pへの繰越しを含め、保存済み消費と報酬を照合する。
-  for (const [label, rig, growth, options] of [
-    ["pc", "home_rig_set", .5, {}],
-    ["touch", "home_rig_pro", .75, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
+  // 卓上台と大会台の両方で熟練度の端数を含め、保存済み消費と報酬を照合する。
+  for (const [label, rig, mastery, options] of [
+    ["pc", "home_rig_set", 6, {}],
+    ["touch", "home_rig_pro", 7.5, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
   ]) for (const timing of ["before", "during", "after"]) {
     await check(`${label}-${timing}-dialogue-reload`, async page => {
       const hit = async id => label === "touch" ? page.locator(t(id)).tap() : page.locator(t(id)).click();
@@ -369,8 +377,8 @@ await suite("home-shisha", async check => {
         } else await page.waitForFunction(() => homeDone === true);
       }
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
-      const expected = timing === "before" ? before : { ...before, stamina: 57,
-        flavorStock: { lemon: 11, lime: 17 }, stats: before.stats, statXp: before.statXp };
+      const expected = timing === "before" ? before : { ...before, flavorStock: { lemon: 11, lime: 17 },
+        flavorMastery: { lemon: mastery * .75, lime: mastery * .25 } };
       const savedResources = Object.fromEntries(Object.keys(before).map(key => [key, saved[key]]));
       const continueSave = async () => {
         await page.reload();

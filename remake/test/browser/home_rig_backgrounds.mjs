@@ -130,7 +130,7 @@ await suite("home-rig-backgrounds", async check => {
       for (const key of ["money", "flavorStock", "stats", "statXp"]) {
         assert.deepEqual(after[key], await page.evaluate(key => HQ.beforeNight[key], key), key);
       }
-      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "黄色の夜に家シーシャの誘いを追加しない");
+      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "葉のない夜に家シーシャの誘いを追加しない");
       const entered = await page.evaluate(() => HQ.entered);
       assert(entered.includes("remake_homecoming_2"));
       assert(entered.indexOf("remake_homecoming_2") < entered.indexOf("ch1_sumi_home_rig_homecoming"));

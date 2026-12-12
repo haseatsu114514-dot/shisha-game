@@ -1,4 +1,4 @@
-// Issue #638: 家シーシャ（寝る前の一服）。行動の枠を使わないちょい足し・一番低い能力・台による伸び・葉12g・体力 −6。
+// Issue #638: 家シーシャ（寝る前の一服）。葉12gで熟練度を得る。作りパートの時だけ炭と体力も使う。
 // node remake/test/home_shisha.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -229,9 +229,16 @@ state.stamina = 80;
 assert.equal(home.homeShishaOffer(), null, "葉が12g未満");
 state.flavorStock = { lemon: 9, mint: 3, double_apple: 0 };
 assert.equal(home.homeShishaOffer()?.id, rig.SUMI_RIG);
-assert.equal(home.homeShishaOffer(state, { eve: true }), null, "大会前夜は聞かない");
+for (const craft of [false, true]) {
+  assert.equal(home.homeShishaOffer(state, { eve: true, craft }), null, "大会前夜は聞かない");
+  for (const mix of [{ mint: 12 }, { mint: 3, lemon: 8 }, { mint: 3, lemon: 10 }, { lemon: 9, unknown: 3 }, { mint: NaN, lemon: 9 }]) {
+    const before = JSON.stringify(state);
+    assert.equal(home.applyHomeShisha(mix, rig.homeRig(), state, { craft }), null);
+    assert.equal(JSON.stringify(state), before, "不足・合計違い・不正な葉の指定では消費も成長もない");
+  }
+}
 
-// #1081 D05: HUDと同じ現在残量の色。病気の制作補正とは分ける。
+// #1081 D05: 作りパートだけHUDの体力が緑の時に選べる。葉だけなら体力不問。
 {
   const { maxStamina, addStamina } = await import("../js/core/stats.js");
   const { conditionForRatio } = await import("../js/core/condition.js");
@@ -240,7 +247,8 @@ assert.equal(home.homeShishaOffer(state, { eve: true }), null, "大会前夜は�
     const max = maxStamina();
     for (const ratio of [0, .25, .2501, .5, .5001, 1]) {
       state.stamina = max * ratio;
-      assert.equal(!!home.homeShishaOffer(), conditionForRatio(ratio).health === "green", `guts=${guts} ratio=${ratio}`);
+      assert(home.homeShishaOffer(), "葉だけなら体力不問");
+      assert.equal(!!home.homeShishaOffer(state, { craft: true }), conditionForRatio(ratio).health === "green", `guts=${guts} ratio=${ratio}`);
     }
   }
   state.stats.guts = 30;
@@ -248,9 +256,9 @@ assert.equal(home.homeShishaOffer(state, { eve: true }), null, "大会前夜は�
   for (const [before, after, expected] of [[.7,.45,false],[.1,.4,false],[.4,.7,true]]) {
     state.stamina = Math.round(max * before);
     addStamina(Math.round(max * after) - state.stamina);
-    assert.equal(!!home.homeShishaOffer(), expected, `${before}→${after}`);
+    assert.equal(!!home.homeShishaOffer(state, { craft: true }), expected, `${before}→${after}`);
     saveGame(); state = loadGame();
-    assert.equal(!!home.homeShishaOffer(), expected, "LOAD後も現在の色で判定");
+    assert.equal(!!home.homeShishaOffer(state, { craft: true }), expected, "LOAD後も現在の色で判定");
   }
   state.stamina = 80;
 }
@@ -275,6 +283,18 @@ for (const flavor of flavors) for (const mode of ["home", "drill", "rehearsal", 
   if (mode === "tournament") assert.equal(info.regOk, (flavor.family || flavor.id) === "lemon", "第1章の課題はレモン");
 }
 state = newGame(); state.owned.push(rig.SUMI_RIG); state.flavorStock = { mint: 50 }; state.stamina = 80;
+// 見込みは詰めた分だけ。銘柄が違っても同じ味の経験値をまとめ、上限を越えて表示しない。
+{
+  const preview = (mix) => home.homeMasteryPreview(mix, rig.homeRig());
+  const before = JSON.stringify(state);
+  assert.deepEqual(preview({}), []);
+  assert.deepEqual(preview({ mint: 3 }), ["ミント +1.5"]);
+  assert.deepEqual(preview({ mint: 8, absal_mint: 4 }), ["ミント +6 ★1→★2"]);
+  assert.equal(JSON.stringify(state), before, "見込みを更新しても経験値や在庫は変わらない");
+  const capped = { ...state, flavorMastery: { mint: 59.75, lemon: 60 } };
+  assert.deepEqual(home.homeMasteryPreview({ mint: 6, lemon: 6 }, rig.homeRig(), capped), ["ミント +0.25 ★4→★5", "レモン MAX"]);
+  assert.deepEqual(capped.flavorMastery, { mint: 59.75, lemon: 60 });
+}
 const singleMix = { mint: 12 };
 const single = home.applyHomeShisha(singleMix, rig.homeRig());
 assert.equal(single.taste, "great");
@@ -288,8 +308,26 @@ assert.equal(home.tasteOf({ recipe: null, score: 88 }), "fine");
 assert.equal(home.tasteOf({ recipe: null, score: 68 }), "meh");
 
 // 作りパートでは消費と研究を先に確定し、熟練度だけ完成まで保留する。
-state = newGame(); state.owned.push(rig.SUMI_RIG); state.flavorStock = { double_apple: 20, mint: 20 }; state.stamina = 80;
-const deferred = home.applyHomeShisha({ double_apple: 8, mint: 4 }, rig.homeRig(), state, { grantMastery: false });
+state = newGame(); state.owned.push(rig.SUMI_RIG); state.flavorStock = { double_apple: 20, mint: 20 };
+state.stats.guts = 30;
+const originalMix = { double_apple: 8, mint: 4 };
+state.stamina = 0;
+const exhausted = JSON.stringify(state);
+assert.equal(home.applyHomeShisha(originalMix, rig.homeRig(), state, { craft: true }), null);
+assert.equal(JSON.stringify(state), exhausted, "体力不足で作りパートを始められない時は何も消費しない");
+state.stamina = 80;
+for (const invalid of [{ double_apple: 8.5, mint: 3.5 }, { double_apple: 12, mint: 0 }]) {
+  const before = JSON.stringify(state);
+  assert.equal(home.applyHomeShisha(invalid, rig.homeRig()), null);
+  assert.equal(JSON.stringify(state), before, "正の整数グラム以外は使えない");
+}
+const stale = structuredClone(state), snapshot = JSON.stringify(state);
+assert.equal(home.applyHomeShisha(originalMix, rig.homeRig(), stale), null);
+assert.equal(JSON.stringify(state), snapshot, "別のセーブから今の在庫を消費しない");
+assert.equal(JSON.stringify(stale), snapshot);
+const deferred = home.applyHomeShisha(originalMix, rig.homeRig(), state, { craft: true });
+assert.equal(state.stamina, 57, "作りパートは体力24を使う（根性30で軽減）");
+assert.deepEqual(state.coalStock, { flat_charcoal: 51 }, "作りパートの炭は3個");
 assert(deferred?.research?.level === "found", "作りパートでも研究を行う");
 assert.deepEqual(deferred.masteryGains, []);
 assert.deepEqual(state.flavorMastery, {}, "完成前に熟練度を付けない");
@@ -300,7 +338,7 @@ const staminaAtBench = state.stamina;
 assert.equal(strainBench({ mode: "home" }), true, "家の工程は続行できる");
 assert.equal(state.stamina, staminaAtBench, "工程で体力を追加消費しない");
 
-// 一服: 葉12g・体力24（根性で軽減）・行動枠不変。組み合わせと割合が目安に合えばレシピ帳に載る（HSN05）。熟練度のみ、能力成長なし
+// 一服: 葉12g・体力と炭と行動枠は不変。組み合わせと割合が目安に合えばレシピ帳に載る（HSN05）。熟練度のみ、能力成長なし
 state = newGame();
 state.stats = { technique: 20, sense: 12, guts: 30, charm: 14, insight: 25 };
 state.statXp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
@@ -311,7 +349,8 @@ const slotBefore = state.slot;
 const statsBefore = structuredClone({stats:state.stats,xp:state.statXp});
 const r1 = home.applyHomeShisha({ double_apple: 8, mint: 4 }, rig.homeRig());
 assert.deepEqual(state.flavorStock, { double_apple: 12, mint: 16 });
-assert.equal(state.stamina, 57);
+assert.equal(state.stamina, 80);
+assert.deepEqual(state.coalStock, { flat_charcoal: 54 });
 assert.equal(state.slot, slotBefore, "行動の枠は使わない");
 assert.equal(r1.taste, "great");
 assert.equal(r1.info.golden, null, "黄金比のレシピは今は無い（氷レモネードは没・HSN07）");
@@ -322,6 +361,9 @@ assert.equal(state.flags._tried_mix_notes, undefined, "聞いていない配合�
 assert.deepEqual({stats:state.stats,xp:state.statXp},statsBefore,"レシピ発見を含め、家ではステータスは育たない");
 assert.deepEqual(state.flavorMastery,{double_apple:4,mint:2});
 assert.equal(home.homeShishaOffer(), null, "同じ日に二度は聞かない");
+const once = JSON.stringify(state);
+assert.equal(home.applyHomeShisha({ mint: 12 }, rig.homeRig(), state, { craft: true }), null);
+assert.equal(JSON.stringify(state), once, "作り方を変えても同じ日の消費と成長は一度だけ");
 saveGame();
 const savedHomeState = JSON.parse(store.get(SAVE_KEY));
 state = loadGame();
@@ -412,10 +454,9 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
 }
 // P18: 本物の選択フローと消費APIで、確認前・取消・資源変更・LOADの境界を検査する。
 {
-  const core = await import("../js/core/state.js"), stats = await import("../js/core/stats.js");
+  const core = await import("../js/core/state.js");
   const shop = await import("../js/daily/shop.js");
   const coal = await import("../js/core/coal-stock.js");
-  const { conditionForRatio } = await import("../js/core/condition.js");
   const { goldenLabel } = await import("../js/craft/steps.js");
   const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
     .replace(/^export /gm, "");
@@ -426,12 +467,12 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     isRainy: () => rainyNight, homeRainBonus: home.homeRainBonus, HOME_RAIN_MASTERY: home.HOME_RAIN_MASTERY,
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
-    // 炭は消耗品（COAL01）: 家シーシャは3個。足りない夜の知らせと、確認に出す残りの個数は本物の在庫を読む
-    homeShishaCoalShort: home.homeShishaCoalShort, HOME_SHISHA_COALS: coal.HOME_SHISHA_COALS,
+    homeMasteryPreview: home.homeMasteryPreview,
+    HOME_SHISHA_COALS: coal.HOME_SHISHA_COALS,
     homeCharcoal: coal.homeCharcoal, coalStock: coal.coalStock,
     homeRigFile: (await import("../js/core/scene-art.js")).homeRigFile, img: path => path,
     homeShishaDialogue: home.homeShishaDialogue, tasteDistant: home.tasteDistant,
-    flavorStock: shop.flavorStock, staminaAfter: stats.staminaAfter, maxStamina: stats.maxStamina, conditionForRatio,
+    flavorStock: shop.flavorStock,
     el: (tag, attrs = {}, children = []) => ({ tag, ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
     modal: opts => new Promise(resolve => pending.push({ ...opts, resolve })),
     save: () => { saves++; saveGame(); }, toast() {}, notifyMastery() {}, goldenLabel, play: async () => ({}),
@@ -442,9 +483,9 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     assert(prompt?.options.some(option => option.test === test), `Expected ${test}`);
     prompt.resolve(value); await new Promise(setImmediate);
   };
-  const start = () => {
+  const start = (patch = {}) => {
     pending = []; saves = 0;
-    state = newGame(); Object.assign(state, { phase: "daily", day: 9, slot: 2, stamina: 63 });
+    state = newGame(); Object.assign(state, { phase: "daily", day: 9, slot: 2, stamina: 63, ...patch });
     state.stats.guts = 0; state.owned.push(rig.SUMI_RIG);
     state.flavorStock = { double_apple: 20, mint: 10, absal_mint: 30 };
     state.recipes.sumi_basic = { day: 1 };
@@ -454,16 +495,18 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     await advance("home-shisha-recipe", "recipe");
     await advance("home-recipe-sumi_basic", "sumi_basic");
     assert.match(text(pending[0].body), /12g.*ダブルアップル：8g使用 → 残り12g.*アフサール ミント：4g使用 → 残り26g/);
-    assert.match(text(pending[0].body), /体調：好調 → 通常/);
-    assert.match(text(pending[0].body), /炭は3個（残り54個 → 51個）/, "炭の個数も確認に出す");
-    assert.doesNotMatch(text(pending[0].body), /体力\s*\d|63|39/);
+    assert.match(text(pending[0].body), /熟練度.*ダブルアップル\s*\+4.*ミント\s*\+2/);
+    assert.doesNotMatch(text(pending[0].body), /体調|炭|体力/);
   };
-  const enough = start(), expectedAfter = stats.staminaAfter(home.HOME_STAMINA);
+  const enough = start();
+  assert(pending[0].options.some(o => o.test === "home-shisha-craft"), "体力と炭があれば作りパートも選べる");
+  assert.match(text(pending[0].body), /炭.*3個.*体力/);
   const original = JSON.stringify(state);
   await confirm(); assert.equal(JSON.stringify(state), original, "確認するまで何も消費しない"); assert.equal(saves, 0);
   await advance("home-recipe-confirm-ok", true); assert.equal(await enough, true);
   assert.deepEqual(state.flavorStock, { double_apple: 12, mint: 10, absal_mint: 26 }, "確認した実銘柄だけを消費する");
-  assert.equal(state.stamina, expectedAfter); assert.equal(state.flags._home_shisha_day, "1:9");
+  assert.equal(state.stamina, 63); assert.deepEqual(state.coalStock, { flat_charcoal: 54 });
+  assert.equal(state.flags._home_shisha_day, "1:9");
   assert.deepEqual(state.flavorMastery, { double_apple: 4, mint: 2 }, "熟練度は従来どおり系統へ付与する");
   const saved = JSON.stringify(loadGame()); assert.equal(await flow.runHomeShisha(), false); assert.equal(JSON.stringify(core.state), saved);
 
@@ -471,13 +514,24 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   await confirm(); await advance("home-recipe-confirm-back", false); await advance("home-shisha-skip", null);
   assert.equal(await cancelled, false); assert.equal(JSON.stringify(state), beforeCancel); assert.equal(saves, 0);
 
-  const strong = start(); state.stats.guts = 100; state.stamina = 100;
-  await advance("home-shisha-recipe", "recipe"); await advance("home-recipe-sumi_basic", "sumi_basic");
-  assert.equal(conditionForRatio((100 + home.HOME_STAMINA) / stats.maxStamina()).label, "通常");
-  assert.match(text(pending[0].body), /体調：好調 → 好調/, "固定24ではなく根性補正後の体調を表示する");
-  await advance("home-recipe-confirm-back", false); await advance("home-shisha-skip", null); assert.equal(await strong, false);
+  for (const patch of [{ stamina: 0 }, { coalStock: {} }, { stamina: 0, coalStock: {} }]) {
+    const simple = start(patch);
+    assert(!pending[0].options.some(o => o.test === "home-shisha-craft"), "体力か炭が足りない時は作りパートを出さない");
+    assert(pending[0].options.some(o => o.test === "home-shisha-mix"));
+    await confirm();
+    await advance("home-recipe-confirm-ok", true);
+    assert.equal(await simple, true);
+    assert.equal(state.stamina, patch.stamina ?? 63); assert.deepEqual(state.coalStock, patch.coalStock ?? { flat_charcoal: 54 });
+    assert.deepEqual(state.flavorMastery, { double_apple: 4, mint: 2 });
+  }
+  const noExtras = start(); await confirm();
+  state.stamina = 0; state.coalStock = {};
+  await advance("home-recipe-confirm-ok", true);
+  assert.equal(await noExtras, true, "確認後に体力や炭が減っても、葉だけの一服はできる");
+  assert.equal(state.stamina, 0); assert.deepEqual(state.coalStock, {});
+  assert.deepEqual(state.flavorMastery, { double_apple: 4, mint: 2 });
 
-  for (const change of [s => { s.flavorStock.double_apple = 3; }, s => { s.flavorStock.absal_mint += 1; }, s => { s.stamina -= 1; }]) {
+  for (const change of [s => { s.flavorStock.double_apple = 3; }, s => { s.flavorStock.absal_mint += 1; }]) {
     const changed = start(); await confirm(); change(state); const before = JSON.stringify(state);
     await advance("home-recipe-confirm-ok", true); await advance("home-shisha-skip", null);
     assert.equal(await changed, false); assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
@@ -503,7 +557,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
   // 雨の夜（RNY02）: 作り方を選ぶ小窓に、湿気で熱が入りにくいこと・作りパートで適温に仕上げると熟練度が多めに育つことを添える。晴れの夜は出さない
-  const rainText = /雨の夜は湿気で熱が入りにくい。作りパートまでで適温に仕上げると、熟練度が多めに育つ。/;
+  const rainText = /雨の夜は湿気で熱が入りにくい。作りパートで適温に仕上げると、熟練度が多めに育つ。/;
   for (const rainy of [false, true]) {
     rainyNight = rainy;
     const night = start();
@@ -542,4 +596,4 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   state.day++;state.stamina=20;stats.addStamina(20,{sleep:true});assert.equal(state.stamina,40,"翌晩へ効き目を持ち越さない");
   growth.setGrowthPreview(false);
 }
-console.log("[home shisha] PASS: rigs, offer rules, recipe confirmation, stock/stamina/LOAD boundaries, 12g/24 stamina/no slot, mastery only, safety lines, rainy night");
+console.log("[home shisha] PASS: rigs, offer rules, recipe confirmation, stock/stamina/LOAD boundaries, 12g only, optional craft costs, no slot, mastery only, safety lines, rainy night");

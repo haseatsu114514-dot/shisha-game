@@ -4452,6 +4452,17 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /home-lab\/desk\.webp/);
     assert.match(await page.locator(t("vt-home-page")).evaluate((node) => getComputedStyle(node).borderImageSource), /home-lab\/notebook\.webp/);
 
+    // 単品の近道も確定前は無消費。少し戻してから残りだけを足せる。
+    await page.locator(t("vt-home-single-lemon")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    assert.match(await page.locator(t("vt-home-mastery")).textContent(), /レモン \+6 ★1→★2/);
+    await page.locator(t("vt-home-minus")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="false"]`).waitFor();
+    await page.locator(t("vt-home-fill")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    await page.locator(t("vt-home-mix-cancel")).tap();
+    assert.equal(await page.evaluate(() => __remake.state.flavorStock.lemon), 18);
+    assert.deepEqual(await page.evaluate(() => __remake.state.flavorMastery), {});
     // レシピ帳 → レシピの確認 → 戻る（本編の戻るへ中継）
     await page.locator(t("vt-home-shisha-recipe")).tap();
     await page.locator(t("vt-home-recipes")).waitFor();
@@ -4486,8 +4497,9 @@ await suite("look_vertical", async (check) => {
     assert.equal((await page.locator('#modal.show .home-mix-row[data-flavor="lemon"] .home-mix-g').textContent()).trim(), "1g");
     await page.locator(t("vt-home-plus")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    assert.match(await page.locator(t("vt-home-mastery")).textContent(), /ミント \+3.*ダブルアップル \+2.*レモン \+1/);
     // 背の低い画面でも、選んだ葉の段と吸うボタンが画面に収まり、目盛りと割合が重ならない
-    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+    for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       await page.waitForTimeout(450);
       const fit = await page.evaluate(() => {
@@ -4503,7 +4515,10 @@ await suite("look_vertical", async (check) => {
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
-    assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 1 });
+    assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 4 });
+    assert.equal(await page.evaluate(() => __remake.state.stamina), 100);
+    assert.deepEqual(await page.evaluate(() => __remake.state.flavorMastery), { mint: 3, double_apple: 2, lemon: 1 });
+    await page.locator(t("vt-mastery")).waitFor();
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
   }, { ...TALL, pageEntry: entry });
 
