@@ -286,9 +286,20 @@ await suite("portrait_live_scenes", async check => {
         assert.equal(await floor.locator(".fl-rows > .fl-opt").count(), 6);
         assert.equal(await choices.count(), 4 + nodes.length);
         assert.equal(await locked.count(), 2 - nodes.length);
-        assert.ok(await locked.evaluateAll(list => list.every(el =>
-          el.innerText.includes("盤") && el.tabIndex < 0 && !el.matches("[data-act], :enabled, :has([data-act], :enabled)"))),
-          "鍵の枠には盤の案内があり、押せない");
+        for (let slot = 5 + nodes.length; slot <= 6; slot++) {
+          const label = floor.getByRole("img", { name: new RegExp(`${slot}枠目.*未解放`) });
+          assert.equal(await locked.and(label).count(), 1, `${slot}枠目は読み上げで未解放と分かる`);
+        }
+        assert.ok(await locked.evaluateAll(list => {
+          const lock = document.createElement("template");
+          lock.innerHTML = window.floorScene.kit.icon("lock");
+          return list.every(el => {
+            const icon = el.querySelector(":scope > svg:only-child");
+            return !el.innerText.trim() && icon?.isEqualNode(lock.content.firstElementChild) &&
+              icon.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+              el.tabIndex < 0 && !el.matches("[data-act], :enabled, :has([data-act], :enabled)");
+          });
+        }), "未解放の枠には鍵の印だけが見え、押せない");
         return choices.evaluateAll(cards => cards.map(card => {
           const name = card.querySelector(".fl-opt-text b").textContent;
           const box = card.getBoundingClientRect(), rate = card.querySelector(".fl-opt-rate").getBoundingClientRect();

@@ -39,7 +39,7 @@ import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
-import { floorGuestVisit, mobPortrait, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
+import { MOB_ART, assignMobPortraits, floorGuestVisit, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
 
 const WISH = Object.fromEntries(WISHES.map((w) => [w.id, w]));
@@ -271,6 +271,7 @@ export class FloorScene {
     this.held = { rare: null, guests: [] };
     this.repStart = this.tutorial ? 0 : this.loadRep(); // 店の評判（これまでに積んだ分）
     this.s = this.tutorial ? this.makeTutorial() : this.makeNight(seed, opts);
+    this.portraits = new Map();
     // ?fast=8 で店の時間を速める（動きの確認用。遊ぶ時は使わない）
     const fast = main ? 1 : Number(new URLSearchParams(location.search).get("fast")) || 1;
     Object.assign(this, { mode: "intro", sel: 1, panel: null, pausePick: 0, speed: 1, fast, carry: 0, lastAt: 0, coach: null, band: false,
@@ -350,12 +351,18 @@ export class FloorScene {
 
   /** 客の顔・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
   preload() {
-    const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL)].map((name) => this.art(name));
+    const urls = new Set([...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL)].map((name) => this.art(name)));
     for (const guest of Object.values(this.s.guests)) {
       if (guest.charId) continue;
-      const m = this.guestImg(guest).match(/src="([^"]+)"/); if (m) urls.push(m[1]); // 実際に出す1枚だけ
+      const src = this.guestImg(guest).match(/src="([^"]+)"/)?.[1];
+      if (!src) continue;
+      // 同じ絵を引いた客がいる時だけ、その客種の別の顔も先に読んでおく。
+      if (urls.has(src)) {
+        for (const face of MOB_ART[this.venue.id]?.[guest.art || guest.kind] || []) urls.add(mobUrl(face.idle));
+      }
+      urls.add(src);
     }
-    this.preloaded = urls.map((src) => Object.assign(new Image(), { src }));
+    this.preloaded = [...urls].map((src) => Object.assign(new Image(), { src }));
   }
 
   later(fn, ms) {
@@ -517,6 +524,7 @@ export class FloorScene {
       if (next !== s) s = floorTick(next, 6);
     }
     this.s = s; this.salesShown = s.sales;
+    assignMobPortraits(s, this.phone.seenGuests, this.portraits);
     this.repGain = this.repTotal(s);
     this.rep = this.repStart + this.repGain;
     const first = (kind) => s.tables.find((t) => floorTap(s, t.id) === kind)?.id;
@@ -765,6 +773,7 @@ export class FloorScene {
 
   play(events) {
     const s = this.s;
+    if (events.some((e) => e.type === "arrive")) assignMobPortraits(s, this.phone.seenGuests, this.portraits);
     for (const e of events) {
       const guest = e.guestId ? s.guests[e.guestId] : null;
       const name = this.guestName(guest);
@@ -777,7 +786,7 @@ export class FloorScene {
           voice("注文", e.line);
           if (!this.tutorial && !this.phone.fixed) this.recentArrival = { name, until: s.t + ARRIVAL_LABEL_TICKS };
           if (!this.tutorial && this.phone.onArrival && guest) {
-            const record = floorGuestVisit(this.venue.id, s.seed, guest, this.phone.seenGuests);
+            const record = this.guestRecord(guest);
             if (record) this.phone.onArrival(record);
           }
           // 客は好きな席に座る（VPM40）ので、選んでいる席が空いている間に客が来たら、その客の席を選ぶ（下の画面が空席のままにならないように）
@@ -888,8 +897,13 @@ export class FloorScene {
     return `<span class="fl-wishkey" style="--c:${w.color}"><i>${this.kit.icon(WISH_ICON[w.id])}</i><small>${this.kit.esc(w.label)}</small></span>`;
   }
 
+  /** 卓、店内の声、来店図鑑に同じ顔と呼び名を使う。開店前の読み込みは元の抽選で行う。 */
+  guestRecord(guest) {
+    return this.portraits.get(guest.id) ?? floorGuestVisit(this.venue.id, this.s.seed, guest, this.phone.seenGuests);
+  }
+
   guestName(guest) {
-    return mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests)?.name ?? guest?.name ?? "";
+    return guest ? this.guestRecord(guest)?.name ?? guest.name ?? "" : "";
   }
 
   /** 客の顔の枠（#4985）。気分や卓の状態とは分け、上の卓と下の客欄で同じ色を使う。 */
@@ -907,7 +921,7 @@ export class FloorScene {
     const key = guest.art || guest.kind;
     const unusual = unusualMobUrl(key);
     if (unusual) return `<img src="${unusual}" alt="">`;
-    const portrait = mobPortrait(this.venue.id, this.s.seed, guest, this.phone.seenGuests);
+    const portrait = this.guestRecord(guest);
     if (portrait) return `<img src="${mobUrl(portrait.idle)}" alt="">`;
     return `<img src="${this.art(`guest-${key}`)}" alt="">`;
   }
@@ -1033,12 +1047,8 @@ export class FloorScene {
           <span class="fl-opt-note">${WISH[mix.main].label}<small>${seconds(this.rules.make[mix.flavors.length])}秒</small></span>
           ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・")}</small>`}</span>
           ${mix.rating ? `<i class="fl-opt-rate" data-rating="${mix.rating}"><svg viewBox="0 0 24 24" aria-hidden="true">${RATE_SVG[mix.rating]}</svg></i>` : ""}</button>`;
-      }).join("") + Array.from({ length: HAND_MAX - list.length }, (_, i) => {
-        const slot = list.length + i + 1;
-        const need = slot - HAND_BASE;
-        return `<span class="fl-opt fl-opt-locked" role="img" aria-label="${slot}枠目。心得の盤で店番スキルを${need}つ取ると解放">
-          ${icon("lock")}<span><b>心得の盤で解放</b><small>店番スキル ${this.handSize - HAND_BASE} / ${need}</small></span></span>`;
-      }).join("");
+      }).join("") + Array.from({ length: HAND_MAX - list.length }, (_, i) =>
+        `<span class="fl-opt fl-opt-locked" role="img" aria-label="ミックス${list.length + i + 1}枠目は未解放">${icon("lock")}</span>`).join("");
     }
     if (deck.dataset.key !== key) {
       deck.dataset.key = key;

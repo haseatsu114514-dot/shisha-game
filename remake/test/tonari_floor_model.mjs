@@ -20,7 +20,7 @@ import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, CHAT_STAFF, CHAT_SPEA
 import { floorSmallTalk } from "../js/daily/floor-small-talk.js";
 import { FLOOR_VENUES, floorVenueRules } from "../js/daily/floor-venues.js";
 import { OVERSEAS_HEROINES } from "../js/core/overseas-companion.js";
-import { MOB_ART } from "../previews/portrait-stage/mob-art.mjs";
+import { MOB_ART, assignMobPortraits, mobPortrait } from "../previews/portrait-stage/mob-art.mjs";
 
 const at = (s, id) => s.tables[id - 1];
 const act = (s, action) => {
@@ -259,6 +259,54 @@ test("縦画面の一般客は店ごとに30の顔があり、全種類に顔が
     assert.equal(files.length, 30, venue);
     assert.equal(new Set(files).size, files.length, venue);
   }
+});
+
+test("同じ顔を引いた一般客は後から来た人だけ同じ客種の別の顔にする。退店しても会話の顔は固定", () => {
+  const seen = {};
+  const start = createFloorNight({ seed: 3, level: 2, daytime: true, dusk: true, seenGuests: seen,
+    venue: { id: "tonari", rules: { seatPick: "random", handSize: 4 } } });
+  const s = floorTick(start, 12);
+  assert.equal(s.night, "newcomers");
+  assert.equal(at(s, 2).guestId, "g1");
+  assert.equal(at(s, 4).guestId, "g4");
+  const original = (id) => mobPortrait(s.venue, s.seed, s.guests[id], seen);
+  assert.equal(original("g1"), original("g4"), "この営業では2卓と4卓の元の抽選が重なる");
+  const before = structuredClone(s);
+  const portraits = new Map();
+  assignMobPortraits(s, seen, portraits);
+  assert.deepEqual(s, before, "顔を決めても営業の状態・注文・抽選は変えない");
+  for (const id of ["g1", "g2", "g3"]) assert.equal(portraits.get(id), original(id));
+  assert.notEqual(portraits.get("g1").idle, portraits.get("g4").idle);
+  assert.ok(MOB_ART.tonari.first.includes(portraits.get("g4")));
+  const steps = new Map();
+  assignMobPortraits(floorTick(start, 3), seen, steps);
+  assignMobPortraits({ ...s, tables: [...s.tables].reverse() }, seen, steps);
+  assert.deepEqual(steps, portraits, "時間の進め方や卓順で変わらない");
+  const later = floorTick(s, floorOrderWait(s) - 9);
+  assert.equal(at(later, 2).guestId, null);
+  assert.equal(at(later, 4).guestId, "g4");
+  assignMobPortraits(later, seen, steps);
+  assert.deepEqual(steps, portraits, "先客が帰っても着席中の顔と過去の声は変わらない");
+});
+
+test("同じ客種の顔が尽きた時だけ同じ店の別の顔を使う。専用の顔は対象外", () => {
+  for (const [venue, kind] of [["tonari", "first"], ["mukai", "office"], ["dubai", "souq_shopper"]]) {
+    const own = MOB_ART[venue][kind];
+    const guests = Array.from({ length: own.length + 1 }, (_, i) => ({ id: `g${i + 1}`, kind, art: kind, arrive: 1 }));
+    const s = { venue, seed: 7, guests: Object.fromEntries(guests.map((g) => [g.id, g])),
+      tables: guests.map((g) => ({ guestId: g.id })) };
+    const portraits = new Map();
+    assignMobPortraits(s, { [own[0].id]: own[0].name }, portraits);
+    const faces = [...portraits.values()];
+    assert.equal(new Set(faces.map((face) => face.idle)).size, guests.length);
+    assert.ok(own.every((face) => faces.includes(face)));
+    assert.ok(faces.every((face) => Object.values(MOB_ART[venue]).flat().includes(face)));
+    assert.ok(guests.every((g) => g.kind === kind && g.art === kind));
+  }
+  const portraits = new Map();
+  const guests = { g1: { id: "g1", kind: "first", charId: "adam" }, g2: { id: "g2", kind: "first", art: "plague_mask" } };
+  assignMobPortraits({ venue: "tonari", guests, tables: [{ guestId: "g1" }, { guestId: "g2" }] }, {}, portraits);
+  assert.equal(portraits.size, 0);
 });
 
 test("顔の濃いモブは、慣れた営業で一人だけ普通の客に交ざる", () => {
