@@ -4,6 +4,7 @@
 import { el } from "../../core/util.js";
 import { mirrorBackground, textOf, shown, placeOf, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
+import { getVerticalTitle } from "../../scenes/title.js";
 import { SE } from "../../core/audio.js";
 
 /** いま写す画面と、その中の部品の読み方。 */
@@ -45,6 +46,8 @@ function wordsOf(menu) {
  */
 function titleDialogArt(menu) {
   if (menu?.kind !== "dialog" || document.body.dataset.screen !== "title") return "";
+  const direct = getVerticalTitle();
+  if (direct) return direct.artUrl;
   const art = document.querySelector("#screen > .title .title-art.ready");
   return art ? cssUrl(getComputedStyle(art).backgroundImage) : "";
 }
