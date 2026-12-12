@@ -296,8 +296,9 @@ export function showTitle(preparedArt = null) {
   const refresh = () => { if (current()) { keepCursor = true; showTitle(); } };
   titleLive = current;
   layers.hud.classList.remove("show");
-  // 共通の静止背景はギャラリーの角や場面転換で見えるため、どちらでも用意する。
-  setBg(bgUrl("bg_title"), { instant: true });
+  // 共通の静止背景はギャラリーの角や場面転換で見える（紫タイル廃止・B案）。タイトル専用の絵はタイトル画面の中だけに閉じ、
+  // 裏の共通背景には暗色＋紋様を使う。
+  setBg(null, { instant: true, common: true });
   playBgm("title");
   const item = (en, ja, run, test, disabled = false, note = "") => ({ en, ja, run, test, disabled, note });
   const loadGame = async (initialSlot) => {
