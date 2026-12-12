@@ -1261,8 +1261,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
           ? { label: "（今日はもう別の約束がある）", disabled: true }
           : { label: `${go}（行動${slots}回${cost ? `・${yen(cost)}${fare ? (cost > fare ? "（往復運賃込み）" : "（往復の電車代）") : "必要"}${affordable ? "" : "・所持金不足"}` : date || /^friend_/.test(m.accept_event) ? "・無料" : ""}）`, text: go, go: true, disabled: !affordable, wrap: !!cost },
         { text: no, go: false },
-        ...(date && !forced ? [{ text: "別の日にしよう", postpone: true }] : []),
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
+        ...(date && !forced ? [{ text: "別の日にしよう", postpone: true }] : []),
       ],
       conflicts ? `${hint}。承諾すると、ほかの返事待ちの誘い${conflicts}件に、自動で断りの返信を送る` : hint,
     );

@@ -613,6 +613,8 @@ test('another day is a confirmed reply without a booking, a rejection or strain'
   const run = f.run();
   const option = f.picks[0].options.find(o => o.text === '別の日にしよう');
   assert.ok(option && !option.later, 'different from leaving the reply for later');
+  assert.equal(f.picks[0].options[2].later, true, 'keep the existing third choice for a pending reply');
+  assert.equal(f.picks[0].options[3], option);
   f.picks[0].resolve(option);
   await f.finish(); await run;
   assert.equal(f.item.result, 'postponed');
