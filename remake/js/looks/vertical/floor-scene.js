@@ -348,8 +348,7 @@ export class FloorScene {
 
   /** 客の顔・満足の顔・判定の印・メダルを先に読んでおく（替わる瞬間に、窓が空にならないように）。 */
   preload() {
-    const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL),
-      "mix-locked"].map((name) => this.art(name));
+    const urls = [...Object.values(MOOD_ART), "verdict-best", "verdict-bad", ...Object.values(MEDAL)].map((name) => this.art(name));
     for (const guest of Object.values(this.s.guests)) {
       if (guest.charId) continue;
       const m = this.guestImg(guest).match(/src="([^"]+)"/); if (m) urls.push(m[1]); // 実際に出す1枚だけ
@@ -380,10 +379,13 @@ export class FloorScene {
     const instructorFace = instructor.id === "cafe_staff" ? icon("guest") : `<img src="${this.face(instructor.id)}" alt="">`;
     const tables = this.seats.map(({ x, y, row }, i) => `<button class="fl-table" data-act="fl-table" data-id="${i + 1}" data-phase="empty" data-row="${row}" style="--x:${x}%;--y:${y}%">
         <span class="fl-head"><span class="fl-want"></span><span class="fl-fx"></span></span>
-        <span class="fl-box"><i class="fl-burst"></i><span class="fl-who"></span>
-          <span class="fl-side"><span class="fl-cell"></span><span class="fl-cue"></span></span>
-          <i class="fl-patience"></i><i class="fl-anger">${icon("anger")}</i></span>
-        <i class="fl-no"><span>${i + 1}</span></i><span class="fl-count"></span>
+        <span class="fl-box"><i class="fl-burst"></i>
+          <i class="fl-no"><span>${i + 1}</span><i class="fl-anger">${icon("anger")}</i></i>
+          <span class="fl-who"></span>
+          <span class="fl-side"><span class="fl-cell"></span><span class="fl-count"></span></span>
+          <i class="fl-patience"></i>
+        </span>
+        <span class="fl-cue"></span>
       </button>`).join("");
     return `
       <img class="amb" src="${this.roomDay}" alt="">
@@ -935,7 +937,7 @@ export class FloorScene {
         : `<span class="fl-need" data-tone="${want[2]}" data-quiet="${!want[3]}">${icon(want[0])}<b>${want[1]}</b></span>`;
     }
     // 右の上の行: 注文待ちは残り秒、仕込み中は器の印と残り秒（順番待ちは時計の印だけ）、提供後は満足の顔（言葉は出さない。顔の印で分かる）。
-    // 頼み・会計を待たせている残り秒は、カードの右下の角の赤い札
+    // 頼みと会計の残り秒は、機嫌の下の赤い札に表示する。
     const left = floorWaitLeft(s, table.id);
     const making = table.phase === "prep" && table.make.active;
     const fraction = table.phase !== "prep" ? 1 - urgency : making ? 1 - table.make.left / table.make.total : 0;
@@ -1001,17 +1003,21 @@ export class FloorScene {
         return `<button class="fl-opt" style="--flavor:${WISH[mix.main].color}" data-act="fl-pick" data-i="${i}" data-rating="${mix.rating || ""}" data-len="${len >= 11 ? "xxl" : len >= 10 ? "xl" : len >= 9 ? "l" : len >= 8 ? "m" : len >= 7 ? "s" : ""}"
           aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
           <span class="fl-opt-note">${WISH[mix.main].label}<small>${seconds(this.rules.make[mix.flavors.length])}秒</small></span>
-          ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・<wbr>")}</small>`}</span>
+          ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・")}</small>`}</span>
           ${mix.rating ? `<i class="fl-opt-rate" data-rating="${mix.rating}"><svg viewBox="0 0 24 24" aria-hidden="true">${RATE_SVG[mix.rating]}</svg></i>` : ""}</button>`;
-      }).join("") + Array.from({ length: list.length % 2 }, () => `<span class="fl-opt fl-opt-locked" role="img" aria-label="ミックス案の枠。未解放">
-          <img src="${this.art("mix-locked")}" alt=""></span>`).join("");
+      }).join("") + Array.from({ length: HAND_MAX - list.length }, (_, i) => {
+        const slot = list.length + i + 1;
+        const need = slot - HAND_BASE;
+        return `<span class="fl-opt fl-opt-locked" role="img" aria-label="${slot}枠目。心得の盤で店番スキルを${need}つ取ると解放">
+          ${icon("lock")}<span><b>心得の盤で解放</b><small>店番スキル ${this.handSize - HAND_BASE} / ${need}</small></span></span>`;
+      }).join("");
     }
     if (deck.dataset.key !== key) {
       deck.dataset.key = key;
       deck.dataset.kind = kind;
       deck.dataset.adam = String(kind !== "care" && !!this.adam?.saved);
       rows.innerHTML = html();
-      deck.dataset.compact = String(list.length > 4);
+      deck.dataset.slots = String(list.length);
       head.firstElementChild.textContent = kind === "voices" ? "店内の声" : kind === "care" ? "どう応える？" : "ミックス";
       head.querySelector("small").textContent = sub;
       const view = head.querySelector("button");

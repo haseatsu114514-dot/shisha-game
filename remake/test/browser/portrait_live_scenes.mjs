@@ -231,9 +231,16 @@ await suite("portrait_live_scenes", async check => {
       const scene = verticalFloorTest.scene;
       Object.values(scene.s.guests).slice(0, 5).forEach((guest) => { guest.arrive = scene.s.t + 1; });
       scene.advance(3);
+      // 動きを減らしても、空席の大きな番号から着席中の番号へ0.01秒で切り替わる。
+      await Promise.all([...scene.el.querySelectorAll(".fl-no")].flatMap(el => el.getAnimations().map(a => a.finished)));
     });
     const cards = await page.locator('[data-test="vt-floor"] .fl-table').evaluateAll(nodes => nodes.map(node => {
       const box = node.querySelector(".fl-box").getBoundingClientRect();
+      for (const selector of [".fl-who", ".fl-no"]) {
+        const r = node.querySelector(selector).getBoundingClientRect();
+        if (!r.width || !r.height || r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom)
+          throw new Error(`${node.dataset.id}卓の${selector}が枠外: ${JSON.stringify({ box, r })}`);
+      }
       return { id: node.dataset.id, phase: node.dataset.phase, box: { left: box.left, top: box.top, right: box.right, bottom: box.bottom } };
     }));
     assert.equal(cards.filter(card => card.phase !== "empty").length, 5, JSON.stringify(cards));
@@ -251,6 +258,49 @@ await suite("portrait_live_scenes", async check => {
     }
     await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
   }, options);
+
+  await check("floor-board-mix-slots-through-shuffle", async page => {
+    await start(page, { chapter: 1 });
+    const floor = button(page, "vt-floor");
+    for (const nodes of [[], ["K27"], ["K27", "K28"]]) {
+      await page.evaluate(async nodes => {
+        const { state } = await import("./js/core/state.js");
+        const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+        state.growth = { ...state.growth, nodes };
+        window.floorAbort = new AbortController();
+        void runTonariFloor({ seed: 7, chapter: 1, level: 2, signal: window.floorAbort.signal });
+      }, nodes);
+      await floorOpen(page);
+      await page.evaluate(async () => {
+        const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+        window.floorScene = verticalFloorTest.scene;
+        window.floorScene.speed = 0;
+      });
+      await floorAct(page, "fl-start");
+      await floorLive(page);
+      await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
+      await floor.locator('.fl-next[data-act="fl-table"]').tap();
+      const hand = async () => {
+        const choices = floor.locator('.fl-opt[data-act="fl-pick"]:visible:enabled');
+        const locked = floor.locator(".fl-opt-locked:visible");
+        assert.equal(await floor.locator(".fl-rows > .fl-opt").count(), 6);
+        assert.equal(await choices.count(), 4 + nodes.length);
+        assert.equal(await locked.count(), 2 - nodes.length);
+        assert.ok(await locked.evaluateAll(list => list.every(el =>
+          el.innerText.includes("盤") && el.tabIndex < 0 && !el.matches("[data-act], :enabled, :has([data-act], :enabled)"))),
+          "鍵の枠には盤の案内があり、押せない");
+        return choices.locator(".fl-opt-text b").allTextContents();
+      };
+      const before = await hand();
+      await floorAct(page, "fl-shuffle");
+      await page.evaluate(() => {
+        const scene = window.floorScene;
+        scene.advance(scene.s.shuffleAt - scene.s.t);
+      });
+      assert.notDeepEqual(await hand(), before, "ミックスだけが入れ替わる");
+      await page.evaluate(() => window.floorAbort.abort());
+    }
+  }, { ...options, viewport: { width: 320, height: 568 } });
 
   await check("floor-guest-conversation-through-checkout", async page => {
     await start(page, { chapter: 1 });
