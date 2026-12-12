@@ -82,6 +82,12 @@ const cloud = page => page.evaluate(() => ({
   session: localStorage.getItem("suien_cloud_save_enabled"),
 }));
 
+/** タイトルの「引き継ぎ＆バックアップ」→「オンラインのセーブを確認」を縦画面で押す。 */
+async function openCloudFromTitle(page) {
+  await page.locator('[data-test="vt-title-menu"] [data-test="vt-title-save-transfer"]').click();
+  await page.locator('[data-test="vt-sheet-pane"]').getByRole("button", { name: "オンラインのセーブを確認" }).click();
+}
+
 // 送るのを待つ間（セーブから3秒後に1回）より長く待ってから、何も起きていないことを確かめる
 const settle = page => page.waitForTimeout(4500);
 
@@ -159,10 +165,7 @@ await suite("cloud-save-browser", async check => {
     await reload(page);
     await saveTwice(page);
     await page.waitForFunction(key => localStorage.getItem(key) === null, SESSION_KEY);
-    await page.evaluate(async () => {
-      const open = await (await import("./js/scenes/cloud-save.js")).titleCloudSaveAction();
-      void open(document.querySelector('[data-test="title-save-transfer"]'));
-    });
+    await openCloudFromTitle(page);
     await page.locator('[data-test="vt-cloud-save-backup"]').filter({ hasText: "Googleアカウントを連携" }).click();
     await page.locator('[data-test="vt-telop"]').getByText("クラウドに保存しました。").waitFor();
     let after = await cloud(page);
@@ -184,11 +187,7 @@ await suite("cloud-save-browser", async check => {
     await saveTwice(page);
     await settle(page);
     assert.deepEqual(sdk, []);
-    // タイトルの「引き継ぎ＆バックアップ」→「オンラインのセーブを確認」と同じ入口を開く
-    await page.evaluate(async () => {
-      const open = await (await import("./js/scenes/cloud-save.js")).titleCloudSaveAction();
-      void open(document.querySelector('[data-test="title-save-transfer"]'));
-    });
+    await openCloudFromTitle(page);
     // 縦画面のシートに写ったボタンを押す（本編の小窓はその裏で動く）
     await page.locator('[data-test="vt-cloud-save-backup"]').click();
     await page.locator('[data-test="vt-telop"]').getByText("クラウドに保存しました。").waitFor();
