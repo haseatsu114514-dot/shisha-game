@@ -643,35 +643,36 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "sheet");
   }, { ...WIDE, pageEntry: entry });
 
-  // #5186: 横タイトルなしで起動し、保存の変化・確かめ・設定を縦のボタンとキーで扱う。
+  // #5186: 縦の外枠が表示中の場面は、共通舞台の二重描画を止める。
+  async function assertStageParked(page) {
+    const layout = await page.evaluate(() => {
+      const stage = document.getElementById("stage");
+      return [stage.getClientRects().length, stage.getAnimations({ subtree: true }).length];
+    });
+    assert.deepEqual(layout, [0, 0], "共通層ではレイアウトとアニメを起動しない");
+  }
+
   await check("vertical-game-without-stage-rendering", async page => {
-    const parked = async () => {
-      const layout = await page.evaluate(() => {
-        const stage = document.getElementById("stage");
-        return [stage.getClientRects().length, stage.getAnimations({ subtree: true }).length];
-      });
-      assert.deepEqual(layout, [0, 0], "共通層ではレイアウトとアニメを起動しない");
-    };
     await waitScene(page, "title");
-    await parked();
+    await assertStageParked(page);
     assert.equal(await page.locator("#screen .title-menu").count(), 0);
     await setupDaily(page);
-    await parked();
+    await assertStageParked(page);
     assert.equal(await page.locator("#screen .spot-pin, #hud button.hud-menu").count(), 0);
     await page.locator(t("vt-chip-menu")).tap();
     await waitScene(page, "sheet");
-    await parked();
+    await assertStageParked(page);
     await page.keyboard.press("Escape");
     await waitScene(page, "map");
     await openMapList(page);
     await page.locator(t("vt-row-tonari")).tap();
     await pressA(page);
     await waitScene(page, "menu");
-    await parked();
+    await assertStageParked(page);
     assert.equal(await page.locator("#screen .big-choice").count(), 0);
     await page.locator(t("vt-chip-back")).tap();
     await waitScene(page, "map");
-    await parked();
+    await assertStageParked(page);
     assert.equal(await page.evaluate(() => window.dailyError || ""), "");
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
@@ -2803,6 +2804,22 @@ await suite("look_vertical", async (check) => {
     window.vtStepDone = false;
     (await import(module))[fn](cs).then(() => { window.vtStepDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
   }, { module, fn, mode, setup });
+  const assertNoWorkerScene = async page => {
+    assert.equal(await page.locator("#screen .bench-worker, #screen .thermal-backdrop, #screen .panel-smoke").count(), 0);
+    await assertStageParked(page);
+  };
+  await check("vertical-water-without-worker-scene", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater" });
+    await waitScene(page, "craft");
+    await page.locator(t("vt-craft-tut")).waitFor();
+    await assertNoWorkerScene(page);
+    await finishSpots(page);
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    await assertNoWorkerScene(page);
+    assert.equal(await page.evaluate(() => window.vtCraftError || ""), "");
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("first-steam-dodge-guide-fits-in-portrait", async (page) => {
     await waitScene(page, "title");
     await runCraftStep(page, {
@@ -3686,7 +3703,7 @@ await suite("look_vertical", async (check) => {
     // 説明を閉じると本編が水入れの部品を出し、外枠のボタンが押せるようになる
     if (await page.locator("html[data-vt-only]").count()) {
       await page.locator(`#screen ${t("water-pour")}`).waitFor({ state: "attached" });
-      assert.equal(await page.locator(".bench-worker, .thermal-backdrop, .bench-panel-smoke").count(), 0);
+      await assertNoWorkerScene(page);
       assert.equal(await page.locator("#stage").isVisible(), false);
     } else await page.locator(`#screen ${t("water-pour")}`).waitFor();
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
