@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loverCallName } from '../js/core/romance-hesitation.js';
 import { chapterFiveTalkIds } from '../js/chapters/ch5-talks.js';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const sourceRoot = process.env.AFFINITY_SOURCE_ROOT || root;
@@ -21,6 +22,7 @@ async function fixture() {
   const db = { friends: clone(friendData), dialogues: Object.fromEntries(data.flatMap(d => d.dialogues || []).map(d => [d.dialogue_id,d])), equipById: {}, flavorById: {}, characters: {}, lime: limeData.messages, limeTemplates: clone(limeData.templates) };
   const context = vm.createContext({ console, AbortController, setTimeout: fn => { timers.set(++serial,fn); return serial; }, clearTimeout: id => timers.delete(id), localStorage: { getItem: k => memory.get(k) ?? null, setItem: (k,v) => memory.set(k,v), removeItem: k => memory.delete(k) } });
   const known = {
+    loverCallName,
     chapterFiveTalkIds, CH5_FIRST_TALKS: {}, PREPARATION_SPOTS: [], consultLessons() {}, chainVisitDue: () => null, recordChapterFiveTalk() {},
     MAX_MONEY: 999999, TOURNAMENT_DAY: 14, DB: db, callName: String, relationshipDayTotal: () => 8,
     loadConfessionDialogue: () => loadConfession(),

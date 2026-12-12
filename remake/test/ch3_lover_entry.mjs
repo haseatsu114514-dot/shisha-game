@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loverCallName } from '../js/core/romance-hesitation.js';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const realPaths = ['core/travel-budget.js', 'core/chapter-save.js', 'core/state.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','core/chapter-clock.js','daily/date-scene.js','daily/romance.js','daily/samechan-bonds.js','daily/samechan-date.js','chapters/lover-entry.js'];
 const read = rel => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url)));
@@ -21,6 +22,7 @@ async function fixture() {
   let core;
   let playResult = () => ({ visited: [] });
   const known = {
+    loverCallName,
     MAX_MONEY: 999999, TOURNAMENT_DAY: 14, DB: db, callName: String, emit() {},
     clamp: (v,a,b) => Math.max(a,Math.min(b,v)), hiyoriFirstMeetingReady: () => true,
     play: async scene => { plays.push(typeof scene === 'string' ? scene : scene.dialogue_id); return playResult(scene); },
