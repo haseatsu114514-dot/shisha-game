@@ -18,6 +18,16 @@ async function raceOnDunes(page) {
     await route.fulfill({ response, body: source + '\nimport { botStep } from "./race.js"; const pilot = {};' });
   });
 }
+async function chooseDubaiSpot(page, pin) {
+  const vertical = page.locator(dt(`vt-pin-${pin}`));
+  await vertical.waitFor();
+  const selected = vertical.locator("..");
+  if (await selected.getAttribute("aria-current") !== "true") {
+    await vertical.dispatchEvent("click");
+    await page.locator(`[data-spot="${pin}"][aria-current="true"]`).waitFor();
+  }
+  await page.locator(dt("vt-a")).dispatchEvent("click");
+}
 async function finishDunes(page) {
   const ride = page.frameLocator(dt("sandboard-frame"));
   const start = ride.locator('[data-do="race"]');
@@ -1111,13 +1121,7 @@ await suite("ch5-full-flow", async check => {
         && !document.querySelector("#modal.show");
     }, [day, slot], { timeout: 60000 });
     // 新しく現れた行き先は地図の登場演出の間は選べないので、「ここへ行く」が出るまで選び直す
-    const visit = async pin => {
-      for (let i = 0; i < 40 && !(await page.locator(dt("map-go")).isVisible().catch(() => false)); i++) {
-        await page.locator(dt(`pin-${pin}`)).click();
-        await page.waitForTimeout(250);
-      }
-      await page.locator(dt("map-go")).click();
-    };
+    const visit = pin => chooseDubaiSpot(page, pin);
     const pins = async () => Object.fromEntries(await Promise.all(["ch4_dubai_camel", "ch4_dubai_dunes", "ch4_dubai_tour_desk"]
       .map(async id => [id, await page.locator(dt(`pin-${id}`)).count()])));
     // 読んだ会話と、吹き出しに出た言い回しを集める（どの分岐を読んだか）
@@ -1288,11 +1292,7 @@ await suite("ch5-full-flow", async check => {
       }).observe(document.body, { subtree: true, childList: true, characterData: true });
     });
     const before = await get(page);
-    for (let i = 0; i < 40 && !(await page.locator(dt("map-go")).isVisible().catch(() => false)); i++) {
-      await page.locator(dt("pin-ch4_dubai_dunes")).click();
-      await page.waitForTimeout(250);
-    }
-    await page.locator(dt("map-go")).click();
+    await chooseDubaiSpot(page, "ch4_dubai_dunes");
     await finishDunes(page);
     await page.waitForFunction(() => {
       const s = window.__remake?.state;
@@ -1481,7 +1481,7 @@ await suite("ch5-full-flow", async check => {
     await visitPin(page, "ch5_dubai_guest");
     await chapterFiveDubaiMap(page, 61, 0);
     before = await get(page);
-    await visitPin(page, "ch4_dubai_dunes");
+    await chooseDubaiSpot(page, "ch4_dubai_dunes");
     await finishDunes(page);
     await chapterFiveDubaiMap(page, 61, 1);
     state = await get(page);
