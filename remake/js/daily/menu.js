@@ -10,7 +10,7 @@ import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { DB, displayName, faceIconUrl } from "../core/data.js";
 import { state, save, STAT_KEYS, STAT_JA } from "../core/state.js";
-import { step, RANK_LABELS, affinityLevel, currentCondition } from "../core/stats.js";
+import { step, RANK_LABELS, affinityLevel, currentCondition, maxStamina } from "../core/stats.js";
 import { nextStepProgress } from "../core/stat-progress.js";
 import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "../core/chapter-clock.js";
 import { cycleBadgeText } from "../core/cycle-display.js";
@@ -63,6 +63,27 @@ function tabHeading(title, lines, id) {
     } });
   return [el("div.dm-heading", [el("h3", { text: title }), help]), tip];
 }
+// 初めて開くときだけ一覧と画像を作る。設定やレシピから戻るときは、スクロール位置を戻す前に開いていた分を作る。
+function menuDetails(selector, summary, seen, key, contents, initiallyOpen = false) {
+  const section = el(selector, { open: seen[key] ?? initiallyOpen }, [summary]);
+  const sync = () => {
+    seen[key] = section.open;
+    summary.setAttribute("aria-expanded", String(section.open));
+    if (section.open && !summary.nextElementSibling) section.append(...contents().filter(Boolean));
+  };
+  // toggle は次のタスクまで届かない。タップと同じ描画で中身と開閉表示を更新する。
+  summary.addEventListener("click", event => {
+    event.preventDefault();
+    section.open = !section.open;
+    sync();
+  });
+  section.addEventListener("toggle", () => {
+    if (summary.getAttribute("aria-expanded") !== String(section.open)) sync();
+  });
+  sync();
+  return section;
+}
+
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10}%`;
 const pips = (n, total, label) => el("span.dm-pips", { role: "img", "aria-label": label },
   Array.from({ length: total }, (_, i) => el(`i${i < n ? ".on" : ""}`, { "aria-hidden": "true" })));
@@ -247,18 +268,23 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       const chosen = await picked;
       if (!host.isConnected || state !== owner) return;
       owner.equip[type] = chosen;
-      save();
+      // 営業中など保存できない場面では、装備を反映して次の保存を待つ。
+      if (saveOk) save();
       back();
     };
 
     const render = (id) => {
       if (id === "people") return peopleTab(choose, seen);
-      if (id === "status") return statusTab(choose, saveOk);
+      if (id === "status") return statusTab(choose, saveOk, seen);
       if (id === "items") {
         const recipe = seen.recipe && state.recipes?.[seen.recipe] && DB.recipes.find(r => r.id === seen.recipe);
         return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen);
       }
-      return [agenda()];
+      return [agenda(seen), loadout(seen, () => {
+        SE.uiDecide?.();
+        seen.shisha = true;
+        show("items", { focus: true });
+      })];
     };
 
     const tablist = el("div.dm-tabs", { role: "tablist", "aria-label": "メニューのタブ", "aria-orientation": "vertical" },
@@ -361,11 +387,13 @@ function summary() {
   const finalDay = chapterFinalDay(state);
   const left = chapterDaysLeft(state);
   const night = state.slot >= 1;
-  const slot = state.phase === "tournament" ? "大会当日" : state.slot >= 2 ? "帰宅" : `${night ? "夜" : "昼"}${isRainy() ? "・雨" : ""}`;
+  const rain = state.phase !== "tournament" && state.slot < 2 && isRainy();
+  const slot = state.phase === "tournament" ? "大会当日" : state.slot >= 2 ? "帰宅" : `${night ? "夜" : "昼"}${rain ? "・雨" : ""}`;
   const now = currentCondition();
-  const item = (label, value, cls = "", extra = null) => el(`span.dm-sum${cls}`, [el("small", { text: label }), value, extra]);
+  const capacity = maxStamina();
+  const item = (label, value, cls, ...extra) => el(`span.dm-sum${cls}`, [el("small.dm-caption", { text: label }), value, ...extra]);
   const tip = el("p.dm-health-tip", { id: "dm-health-tip", hidden: true, dataset: { test: "menu-condition" } }, [
-    el("b", { text: `体力 ${now.label}` }),
+    el("b", { text: `体力 ${state.stamina} / ${capacity}（${now.label}）` }),
     ` ── ${now.hint}。眠ると回復し、外出すると行き先に応じて疲れる。バーは最大体力に対する残量、色は基礎体力に対する残量を示す。`,
   ]);
   const help = el("button.dm-help", { type: "button", text: "?", "aria-label": "体力の説明", "aria-expanded": "false", "aria-controls": "dm-health-tip",
@@ -375,27 +403,32 @@ function summary() {
       tip.hidden = !open;
       help.setAttribute("aria-expanded", String(open));
     } });
+  const day = chapterDay(state);
   return el("div.dm-summary", { dataset: { test: "menu-summary" } }, [
-    item("DAY", el("b", [String(chapterDay(state)), finalDay === null ? null : el("small", { text: `/${finalDay}` })])),
-    el("span.dm-sum.dm-slot", { text: slot }),
-    item(chapterGoalLabel(state), el("b.dm-amber", { text: left === null ? "未定" : `あと${left}日` })),
-    item("体力", el("b", { text: now.label }), `.dm-health.h-${now.health}`, help),
-    item("所持金", el("b", { text: yen(state.money) })),
-    tip,
+    el("div.dm-cover", { dataset: { test: "menu-cover" } }, [
+      el("span.dm-chapter", { text: `第${state.chapter}章` }),
+      item("DAY", el("b.dm-date", [String(day), finalDay === null ? null : el("small.dm-limit", { text: `/${finalDay}` })]), day >= 10 ? ".dm-day.dm-double" : ".dm-day"),
+      el(rain ? "span.dm-sum.dm-slot.dm-rain" : "span.dm-sum.dm-slot", { text: slot }),
+      item(chapterGoalLabel(state), el("b.dm-amber", left === null ? ["未定"] : ["あと", el("span.dm-days-left", { text: String(left) }), "日"]), ".dm-goal"),
+    ]),
+    el("div.dm-vitals", { dataset: { test: "menu-vitals" } }, [
+      item("体力", el("b.dm-condition", { text: now.label }), `.dm-health.h-${now.health}`, help,
+        el("span.dm-energy", { role: "meter", "aria-label": "体力", "aria-valuemin": 0, "aria-valuemax": capacity, "aria-valuenow": state.stamina })),
+      item("所持金", el("b.dm-balance", { text: yen(state.money) }), ".dm-money"),
+      tip,
+    ]),
   ]);
 }
 
-// ---------------------------------------------------------------- ステータス
+// ---------------------------------------------------------------- 手帳
 
-function menuBoardAvailable() {
-  return growthEnabled() && state.phase === "daily" &&
-    (state.chapter > 1 || state.flags?._kannon_growth_intro_done);
-}
-
-function agenda() {
+function agenda(seen) {
   const plan = chapterPlanner(state, { nameOf: id => displayName(id, state) });
   const rows = [];
-  const row = (when, label) => el("li.dm-appointment", [el("span.dm-when", { text: when }), el("strong", { text: label })]);
+  const row = (date, label, time = "") => el("li.dm-appointment", [
+    el("span.dm-when", [date, time ? el("span.dm-time", { text: `・${time}` }) : null]),
+    el("strong", { text: label }),
+  ]);
   for (const day of plan.days) {
     const date = day.today ? "今日" : day.date === state.day + 1 ? "明日" : `${day.number}日目`;
     const bookings = new Map();
@@ -407,19 +440,50 @@ function agenda() {
         bookings.set(entry.label, bookings.has(entry.label) ? "昼〜夜" : time);
       }
     }
-    for (const [label, time] of bookings) rows.push(row(`${date}・${time}`, label));
+    for (const [label, time] of bookings) rows.push(row(date, label, time));
     if (day.goal && state.chapter === 1 && state.flags?._c_station_registered) rows.push(row(date, `大会「${plan.goal}」`));
   }
-  return el("section.dm-card.dm-agenda", { dataset: { test: "menu-agenda" } }, [
-    el("h3.dm-agenda-heading", [
-      el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/agenda.webp"), alt: "" }),
-      el("span", { text: "これからの予定" }),
-    ]),
+  const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-schedule" } }, [
+    el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/agenda.webp"), alt: "" }),
+    el("span", { text: "これからの予定" }),
+    el("small.dm-group-count", { text: `${rows.length}件` }),
+  ]);
+  const section = menuDetails("details.dm-card.dm-agenda", heading, seen, "schedule", () => [
     rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません。" }),
+  ], true);
+  section.dataset.test = "menu-agenda";
+  return section;
+}
+
+/** 手帳では使用中の三点だけ。変更は持ち物と同じ装備欄で行う。 */
+function loadout(seen, goToItems) {
+  const slots = Object.entries({ ...EQUIPMENT_SLOTS, charcoal: "炭" });
+  const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-loadout" } }, [
+    el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/shisha.webp"), alt: "" }),
+    el("span", { text: "使用中の装備" }),
+    el("small.dm-group-count", { text: "詳細" }),
+  ]);
+  return menuDetails("details.dm-card.dm-loadout", heading, seen, "loadout", () => [
+    ...slots.map(([type, label]) => {
+      const item = DB.equipById[state.equip?.[type]];
+      return el("div.dm-gear-line", [
+        item ? equipmentProductArt(item.id, 36) : el("span"),
+        el("small", { text: label }),
+        el("b", { text: item ? coalChipText(item) : "未装着" }),
+      ]);
+    }),
+    el("button.dm-btn.dm-change", { type: "button", text: "装備を変更", dataset: { test: "menu-change" }, onclick: goToItems }),
   ]);
 }
 
-function statusTab(choose, saveOk) {
+// ---------------------------------------------------------------- 育成
+
+function menuBoardAvailable() {
+  return growthEnabled() && state.phase === "daily" &&
+    (state.chapter > 1 || state.flags?._kannon_growth_intro_done);
+}
+
+function statusTab(choose, saveOk, seen) {
   const openBoard = saveOk && menuBoardAvailable() ? choose : null;
   // 行をタップした時だけ、何に効くかをここに出す（タップの案内は「?」へ）
   const note = el("p.dm-note", { hidden: true, id: "dm-ability-effect" });
@@ -440,7 +504,7 @@ function statusTab(choose, saveOk) {
     ...tabHeading(openBoard ? "育てる能力を選ぶ" : "能力の効果を見る", growthEnabled()
       ? ["レベルが上がると火種が増えます。", openBoard ? "火種でマスを灯すと、その能力が伸びます。" : "能力を選ぶと、どんな効果があるか読めます。"]
       : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
-    ...(growthEnabled() ? growthCards(select, openBoard) : [statRows(select)]),
+    ...(growthEnabled() ? growthCards(select, openBoard, seen) : [statRows(select)]),
     note,
     openBoard && state.growth?.target ? el("button.dm-btn", { type: "button", text: "目標のマスを開く",
       dataset: { test: "menu-open-board" }, onclick: () => openBoard("growth-board") }) : null,
@@ -448,7 +512,7 @@ function statusTab(choose, saveOk) {
 }
 
 /** 心得の盤を使う時（SPEC 6.1）: Lv と EXP、火種、才能・感覚・理論の横ゲージ。三角・五角形のグラフは出さない（DUI03・04） */
-function growthCards(select, openBoard) {
+function growthCards(select, openBoard, seen) {
   const g = state.growth && typeof state.growth === "object" ? state.growth : null; // 見るだけ。無ければ作らない
   const gauge = g ? gaugeAt(g.level, g.settledXp, g.xp) : gaugeAt(1, 0, 0);
   const hidane = hidaneTotal(g);
@@ -470,22 +534,28 @@ function growthCards(select, openBoard) {
     el(openBoard ? "section.dm-card.dm-board.dm-board-choices" : "section.dm-card.dm-board", [
       ...BOARD_KEYS.map((k) => {
         const count = statCount(k, lit), total = statTotal(k) || 1;
-        const sums = openBoard ? [] : perkTotals(k, lit).filter((p) => p.sum);
         const row = el(`button.dm-row.dm-board-row.b-${k}`, { type: "button", dataset: { test: `menu-board-${k}` },
           "aria-expanded": openBoard ? null : "false", "aria-controls": openBoard ? null : "dm-ability-effect",
           onclick: () => openBoard ? openBoard(k) : select(row, `【${BOARD_JA[k]}】${BOARD_WHERE[k]}`) }, [
           el("img.dm-board-art", { src: imgFileUrl(`ui/menu-notebook/${k}.webp`), alt: "" }),
           el("span.dm-strong.dm-board-name", { text: BOARD_JA[k] }),
-          openBoard ? el("small.dm-board-focus", { text: focus[k] }) : null,
+          el("small.dm-board-focus", { text: focus[k] }),
           el("span.dm-board-bar", [
             el("i.dm-gauge", { "aria-hidden": "true" }, [el("b.settled", { style: { width: pct(count / total) } })]),
-            sums.length ? el("small.dm-sub", { text: sums.map((p) => p.text).join("・") }) : null,
           ]),
           el("span.dm-count", { text: `${count} / ${total} マス` }),
         ]);
         return row;
       }),
     ]),
+    menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "能力の詳細", dataset: { test: "menu-perks" } }),
+      seen, "perks", () => BOARD_KEYS.map(k => {
+        const effects = perkTotals(k, lit).filter(p => p.sum).map(p => p.text);
+        return el("div.dm-perk", [
+          el("b", { text: BOARD_JA[k] }),
+          el("span", { text: effects.length ? effects.join("・") : BOARD_WHERE[k] }),
+        ]);
+      })),
   ];
 }
 
@@ -528,20 +598,24 @@ function peopleTab(choose, seen) {
     const relation = relationshipStatus(id);
     const face = faceIconUrl(id);
     const name = displayName(id, state);
-    const memory = recentMemoryEcho(id);
-    const hint = !lover && relation.label !== "友達" && relation.hint ? relation.hint : null;
-    const gifts = owned.filter((e) => e.gift?.from === id).map((e) => e.name);
-    const detail = el("div.dm-person-detail", { id: `dm-person-detail-${id}`, hidden: seen.person !== id, dataset: { test: `menu-person-detail-${id}` } }, [
-      memory ? el("p.dm-memory", { text: memory }) : null,
-      hint ? el("p.dm-hint", { text: hint }) : null,
-      gifts.length ? el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }) : null,
-      !memory && !hint && !gifts.length ? el("p.dm-hint", { text: "まだ思い出は少ない。" }) : null,
-    ]);
+    const detail = el("div.dm-person-detail", { id: `dm-person-detail-${id}`, hidden: seen.person !== id, dataset: { test: `menu-person-detail-${id}` } });
+    const fillDetail = () => {
+      if (detail.childElementCount) return;
+      const memory = recentMemoryEcho(id);
+      const hint = !lover && relation.label !== "友達" && relation.hint;
+      const gifts = owned.filter(e => e.gift?.from === id).map(e => e.name);
+      if (memory) detail.append(el("p.dm-memory", { text: memory }));
+      if (hint) detail.append(el("p.dm-hint", { text: hint }));
+      if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));
+      if (!detail.childElementCount) detail.append(el("p.dm-hint", { text: "まだ思い出は少ない。" }));
+    };
+    if (!detail.hidden) fillDetail();
     const row = el(`button.dm-person${lover ? ".lover" : ""}`, {
       type: "button", "aria-expanded": String(seen.person === id), "aria-controls": detail.id, dataset: { test: `menu-person-${id}`, person: id, relation: relation.kind },
       onclick: () => {
         const open = row.getAttribute("aria-expanded") !== "true";
         seen.person = open ? id : null;
+        if (open) fillDetail();
         row.closest(".dm-people").querySelectorAll(".dm-person").forEach((r) => {
           const on = r === row && open;
           r.setAttribute("aria-expanded", String(on));
@@ -572,8 +646,7 @@ function peopleTab(choose, seen) {
         state.reel?.installed ? el("button.dm-btn.dm-sys", { type: "button", text: "スロットノート", dataset: { test: "menu-reel" }, onclick: () => choose("reel") }) : null,
       ]),
     ]),
-    el("details.dm-reading-key", [
-      el("summary.dm-btn", { text: "親しさの見方" }),
+    menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
       el("p", { text: "♥は親しさ。交流の進み方は相手によって異なる。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は♥5でその節目へ（恋愛・友情のどちらでも受け取れる）。" }),
       el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。LIMEの連絡先があれば、友達・恋人になった後も交流は続く。" }),
     ]),
@@ -594,7 +667,8 @@ function flavorRow(f) {
 
 const EQUIPMENT_SLOTS = { bowl: "ハガル", hms: "ヒーマネ" };
 
-function equipmentContents(owned, openGear, seen) {
+function equipmentContents(openGear, seen) {
+  const owned = (state.owned || []).map(id => DB.equipById[id]).filter(Boolean);
   const equip = state.equip || {};
   const bowl = DB.equipById[equip.bowl], hms = DB.equipById[equip.hms];
   const charcoal = DB.equipById[equip.charcoal];
@@ -609,30 +683,25 @@ function equipmentContents(owned, openGear, seen) {
     el("b", { text: type === "charcoal" ? coalChipText(item) || "未装着" : item ? equipmentFamilyName(item) || item.name : "未装着" }),
     item && equipmentFamilyName(item) ? el("span.dm-equip-model", { text: item.name }) : null,
   ]);
-  const types = el("details.dm-equip-types", { open: seen.equipmentTypes || false }, [
+  const types = menuDetails("details.dm-equip-types",
     el("summary.dm-btn", { text: "機材の種類・所持状況", dataset: { test: "menu-equipment-types" } }),
-    ...Object.entries(EQUIPMENT_SLOTS).map(([type, label]) => el("div.dm-equip-family", [
-      el("b", { text: label }),
-      el("div.dm-equip-catalog", EQUIPMENT_STYLES.map(style => {
-        const items = owned.filter(item => item.type === type && equipmentStyle(item) === style);
-        return el("div.dm-equip-type", [
-          equipmentProductArt(style[type], 32),
-          el("b", { text: style[type + "Name"] }),
-          el("div.dm-equip-models", items.length ? items.map(item => el("small.dm-equip-model", {
-            dataset: { test: `menu-equip-${item.id}` },
-            text: equip[type] === item.id ? `${item.name}（使用中）` : item.name,
-          })) : [el("small.dm-equip-model", { text: "未所持" })]),
-        ]);
-      })),
-    ])),
-    gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
-  ]);
-  const summary = types.querySelector("summary");
-  summary.setAttribute("aria-expanded", String(types.open));
-  types.addEventListener("toggle", () => {
-    seen.equipmentTypes = types.open;
-    summary.setAttribute("aria-expanded", String(types.open));
-  });
+    seen, "equipmentTypes", () => [
+      ...Object.entries(EQUIPMENT_SLOTS).map(([type, label]) => el("div.dm-equip-family", [
+        el("b", { text: label }),
+        el("div.dm-equip-catalog", EQUIPMENT_STYLES.map(style => {
+          const items = owned.filter(item => item.type === type && equipmentStyle(item) === style);
+          return el("div.dm-equip-type", [
+            equipmentProductArt(style[type], 32),
+            el("b", { text: style[type + "Name"] }),
+            el("div.dm-equip-models", items.length ? items.map(item => el("small.dm-equip-model", {
+              dataset: { test: `menu-equip-${item.id}` },
+              text: equip[type] === item.id ? `${item.name}（使用中）` : item.name,
+            })) : [el("small.dm-equip-model", { text: "未所持" })]),
+          ]);
+        })),
+      ])),
+      gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
+    ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
     pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}` }) : null,
@@ -652,49 +721,39 @@ function itemsTab(openRecipe, openGear, seen) {
   const known = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
   const emptyFlavors = known.filter((f) => !(flavorStock(f.id) > 0));
-  const equipment = (state.owned || []).map((id) => DB.equipById[id]).filter(Boolean);
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
   const recipes = DB.recipes.filter((r) => state.recipes?.[r.id]);
   const later = triedLater(state, DB.recipes);
   const ramune = ownedRamune(state);
-  const onlyShisha = !gear.length && !ramune.length && !recipes.length && !later.length;
+  const toolsCount = gear.length + ramune.length;
+  const recipeCount = recipes.length + later.length;
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
-  const group = (id, title, cards) => {
-    if (!cards.some(Boolean)) return null;
-    const section = el("details.dm-item-group", { open: seen[id] ?? (id === "shisha" && onlyShisha) }, [
-      el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
-        el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
-        el("span", { text: title }),
-      ]), ...cards,
-    ]);
-    const summary = section.querySelector("summary");
-    summary.setAttribute("aria-expanded", String(section.open));
-    section.addEventListener("toggle", () => {
-      seen[id] = section.open;
-      summary.setAttribute("aria-expanded", String(section.open));
-    });
-    return section;
-  };
+  const group = (id, title, count, cards) => menuDetails("details.dm-item-group",
+    el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
+      el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
+      el("span", { text: title }),
+      el("span.dm-group-count", { text: count }),
+    ]), seen, id, cards, id === "shisha" && !toolsCount && !recipeCount);
   return [
     el("div.dm-col.dm-items", [
-      group("shisha", "シーシャ用品", [
-        card("装備", equipmentContents(equipment, openGear, seen), "menu-equipment"),
+      group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
+        card("装備", equipmentContents(openGear, seen), "menu-equipment"),
         card("フレーバー", [
           el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
-          emptyFlavors.length ? el("details", [el("summary.dm-btn", { text: "在庫なしの熟練度" }),
-            el("div.dm-flavors.dm-flavors-empty", { dataset: { test: "menu-flavors-empty" } }, emptyFlavors.map(flavorRow))]) : null,
+          emptyFlavors.length ? menuDetails("details", el("summary.dm-btn", { text: "在庫なしの熟練度" }),
+            seen, "emptyFlavors", () => [el("div.dm-flavors.dm-flavors-empty", { dataset: { test: "menu-flavors-empty" } }, emptyFlavors.map(flavorRow))]) : null,
         ], "menu-flavors"),
       ]),
-      group("tools", "回復・遊びの道具", [
+      toolsCount ? group("tools", "回復・遊びの道具", `${toolsCount}種`, () => [
         ramune.length ? card("回復アイテム", [
           el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id]))),
         ], "menu-ramune") : null,
         gear.length ? card("遊びの道具", [
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,
-      ]),
-      group("recipes", "レシピ", [
+      ]) : null,
+      recipeCount ? group("recipes", "レシピ", `${recipeCount}件`, () => [
         recipes.length ? card("レシピ帳", [
           el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
             type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },
@@ -703,10 +762,9 @@ function itemsTab(openRecipe, openGear, seen) {
         later.length ? card("試したい配合", [
           el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
         ]) : null,
-      ]),
+      ]) : null,
     ]),
-    el("details.dm-reading-key", [
-      el("summary.dm-btn", { text: "在庫・熟練度の見方" }),
+    menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "在庫・熟練度の見方" }), seen, "itemHelp", () => [
       el("p", { text: "在庫はグラム数、丸い目盛りは熟練度（Lv.5まで）。" }),
       el("p", { text: "0gになった葉の熟練度は「在庫なしの熟練度」で確認できます。" }),
       el("p", { text: "チェキ・プリはギャラリーで見られます。" }),
