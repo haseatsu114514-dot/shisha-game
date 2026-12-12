@@ -254,6 +254,15 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_vibes_understood", "progression"],
   ["_ch3_aftermath", "progression"],
   ["_ch3_cleared", "progression"],
+  // 第3章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch3_coffee_black", "progression"], // mukai初日のコーヒーをブラックで飲んだ → 大会後のラテ
+  ["_ch3_coffee_sugar", "progression"], // 同じく砂糖を一つ入れた
+  ["_ch3_farewell_ask", "progression"], // 出発前夜「口より目」に、分からない時は聞くと答えた → mukai到着・帰郷後の報告
+  ["_ch3_farewell_watch", "progression"], // 同じく、見てくると答えた
+  ["_ch3_memo_ash", "progression"], // 東京の店でノートの温度の隣に灰の色を書いた → 鉄の煙
+  ["_ch3_memo_time", "progression"], // 同じく吸っていた時間を書いた
+  ["_ch3_sumi_croquette", "progression"], // 耳鼻科の帰りにスミの分もコロッケにした → 出発前夜
+  ["_ch3_sumi_menchi", "progression"], // 同じくスミの分をメンチカツにした
   ["_ch3_delivery_ayatori", "person"],
   ["_ch3_delivery_offer", "progression"],
   ["_ch3_delivery_return", "progression"],

@@ -568,14 +568,19 @@
           "text": "炭を一つ減らす。重さは熱で支える"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "前と同じ手順じゃないんですね"
-        },
-        {
-          "speaker": "volk",
-          "face": "normal",
-          "text": "前回は、前回の条件だった。同じにする理由がない"
+          "type": "choice",
+          "prompt": "炭を減らす理由について聞かれている",
+          "id": "ch3_volk_coal_less",
+          "choices": [
+            {
+              "text": "前と手順が違う理由を聞く",
+              "next": "volk_why"
+            },
+            {
+              "text": "炭を減らして重さが足りるか聞く",
+              "next": "volk_enough"
+            }
+          ]
         },
         {
           "speaker": "volk",
@@ -661,7 +666,33 @@
             "volk": 2
           }
         }
-      ]
+      ],
+      "branches": {
+        "volk_why": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "前と同じ手順じゃないんですね"
+          },
+          {
+            "speaker": "volk",
+            "face": "normal",
+            "text": "前回は、前回の条件だった。同じにする理由がない"
+          }
+        ],
+        "volk_enough": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "炭を減らして、重さは足りるんですか"
+          },
+          {
+            "speaker": "volk",
+            "face": "normal",
+            "text": "足りる。暑い部屋で炭を増やすと、重さより先に熱が来る"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_volk_third",
@@ -760,9 +791,11 @@
           "face": "normal"
         },
         {
-          "speaker": "hajime",
-          "text": "俺もメモの書き方、変えてみます。温度の隣に、相手の時間を",
-          "face": "normal"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_memo_time",
+          "next_true": "memo_time_said",
+          "next_false": "memo_ash_check"
         },
         {
           "speaker": "volk",
@@ -810,6 +843,26 @@
           "face": "normal"
         },
         {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "帰る前に聞く。今日の一台は、どうだった"
+        },
+        {
+          "type": "choice",
+          "prompt": "今日の記録について聞かれている",
+          "id": "ch3_volk_today_line",
+          "choices": [
+            {
+              "text": "冷たさが、最後まで揃ってました",
+              "next": "volk_even"
+            },
+            {
+              "text": "途中で一度、休みたくなりました",
+              "next": "volk_rest"
+            }
+          ]
+        },
+        {
           "type": "apply",
           "affinity": {
             "volk": 2
@@ -818,7 +871,63 @@
             "sense": 3
           }
         }
-      ]
+      ],
+      "branches": {
+        "memo_ash_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_memo_ash",
+            "next_true": "memo_ash_said",
+            "next_false": "memo_plain"
+          }
+        ],
+        "memo_time_said": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺も、温度の隣に相手の時間を書いてます。東京の店で、教わって"
+          }
+        ],
+        "memo_ash_said": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺は温度の隣に、灰の色を書いてました。……相手の時間も、書いてみます"
+          }
+        ],
+        "memo_plain": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺もメモの書き方、変えてみます。温度の隣に、相手の時間を"
+          }
+        ],
+        "volk_even": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "冷たさの角が、最後まで揃ってました"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ヴォルクは今日の行に、「揃っていた」とだけ書いた。"
+          }
+        ],
+        "volk_rest": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "途中で一度、休みたくなりました。熱くはなかったです"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ヴォルクは今日の行に、「休憩。熱くはない」とだけ書いた。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_volk_fourth",
