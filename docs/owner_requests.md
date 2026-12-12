@@ -9,6 +9,15 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-12 クラウドの爆煙エピソード（BKE01〜BKE02）
+
+オーナー「あとはクラウドの爆煙エピソードを盛り込みたい　ゲーム内に」。確認への回答（2026-12-12）: 中身は「由来＋騒ぎの両方」、置き場所は「3回目の来店を広げる」
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| BKE01 | ✅ 本PR | **第2章・クラウドの店の3回目の来店（`ch2_kuraudo_third`）に爆煙の回を足す** → 常連の「出た、爆煙の堕天使の本気」の後、はじめが呼び名の由来を聞く。常連が開店したての頃の写真（店の赤いライトを背に、煙が羽のように広がる）を見せ、「#爆煙の堕天使」で広まったと話す。本家の爆煙を頼まれたクラウドの一服で店が真っ白になり（白い閃光）、扉を開けると通りから「え、火事！？」（画面の揺れ）。クラウドは外へ頭を下げ、戻って「少し煙ってるくらい、と言った。今のは、少しじゃなかった」。そのまま元の「……今日は、ほかに何を聞きに来た」へ続く。大会の前後どちらで読んでも成り立つ |
+| BKE02 | ✅ 本PR | **正本に由来を記録** → `brand/character_profiles.md` のクラウドの節。二つ名は常連が付けた（本人ではない）。縦画面（390×844）で該当の27行を再生し、どの台詞も1ページ2行以内・語の途中で折れないことを確かめた |
+
 ## 2026-12-12 公式サイトの画像を最新に（PSI01〜PSI03）
 
 オーナー「公式サイトの画像も最新に直して」
