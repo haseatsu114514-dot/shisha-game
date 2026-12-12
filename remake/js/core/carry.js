@@ -655,6 +655,8 @@ export const FLAG_EXACT_RULES = [
   ["_private_night_char", "progression"],
   ["_private_night_day", "progression"],
   ["_kuraudo_melty_greeting", "person"],
+  ["_kuraudo_moonflower_listen", "person"], // ♥1「月光花」で「サビ以外も聴く」を選んだ（#5258）
+  ["_kuraudo_moonflower_scene", "person"], // ♥1「月光花」で「夜の景色が浮かんだ」を選んだ（#5258）
   ["_kuraudo_purikura_after", "person"],
   ["_kuraudo_trpg_introduced", "person"],
   ["_rest_after_tournament", "progression"],

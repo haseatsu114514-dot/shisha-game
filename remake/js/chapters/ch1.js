@@ -32,6 +32,7 @@ import { deliverLimeMessage, morningMessages, openLime } from "../daily/phone.js
 import { chapterGrowthChart } from "../daily/status.js";
 import { onDialogueEnter } from "../daily/romance.js";
 import { recordRomanceChoice, bondCondition } from "../daily/bonds.js";
+import { tasteDistant } from "../daily/taste-distant.js";
 import { storySeen, storyCount } from "../daily/spots.js";
 import { recordCg } from "../scenes/gallery.js";
 import { newSession, openBench, tickerSay, waitBenchReady, warmBenchEntry, runDrill } from "../craft/session.js";
@@ -82,7 +83,9 @@ export function setupHooks() {
     .replace(/\{tsumugiFollowers\}/g, typeof DB.characters.tsumugi?.art_sns?.followers === "number" ? `${DB.characters.tsumugi.art_sns.followers / 10000}万` : "たくさん")
     .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "記憶と気配の交差");
   // 交友の締めくくり: lover / romance_open。story_seen は固有会話を読んだか（約束・既知の話の分岐）
-  hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue) : bondCondition(line);
+  // taste_distant は物語の味覚不調の間か（daily/taste-distant.js。#5258）
+  hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue)
+    : line.condition_type === "taste_distant" ? tasteDistant() : bondCondition(line);
   hooks.onChoice = (dialogueId, choiceId, branch, nextId, choice, line) => {
     // 途中の質問・締めくくりの最後の質問（choice.romance＝隠し恋愛値。選択肢 id ごとに一度だけ）
     recordRomanceChoice(line, choice);
@@ -91,6 +94,13 @@ export function setupHooks() {
       && ["draft_window", "draft_hands"].includes(branch)) {
       state.flags._tsumugi_contest_draft_window = branch === "draft_window";
       state.flags._tsumugi_contest_draft_hands = branch === "draft_hands";
+      save();
+    }
+    // クラウドの♥1「月光花」の実回答。♥2で選んだ一枚を渡す時の返事を出し分ける（#5258）。旧セーブの読了からは補わない。
+    if (dialogueId === "ch2_kuraudo_second" && choiceId === "ch2_kuraudo_moonflower"
+      && ["moon_scene", "moon_listen"].includes(branch)) {
+      state.flags._kuraudo_moonflower_scene = branch === "moon_scene";
+      state.flags._kuraudo_moonflower_listen = branch === "moon_listen";
       save();
     }
     // 後日の反応は、実際に選んだ接し方とDAY2の読了だけを根拠にする。

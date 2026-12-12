@@ -1198,7 +1198,7 @@
     },
     {
       "dialogue_id": "remake_ch2_kuraudo_revisit",
-      "comment": "候補A13。既存 remake_ch2_kuraudo_revisit（♥2の再訪）の改稿案。IDは維持。#952どおり『約束どおり一枚選んでおき、店で流す前に聴いてほしい』を残し、渡すまでの躊躇を厚くする。感想を頼むのは、クラウドが自分から願う場面として着地させる。本名や私生活の顔には触れない。",
+      "comment": "候補A13。既存 remake_ch2_kuraudo_revisit（♥2の再訪）の改稿案。IDは維持。#952どおり『約束どおり一枚選んでおき、店で流す前に聴いてほしい』を残し、渡すまでの躊躇を厚くする。感想を頼むのは、クラウドが自分から願う場面として着地させる。本名や私生活の顔には触れない。#5258: 「俺に、ですか？」への返事（kuraudo_revisit_reply。記録なしの文）は、♥1（ch2_kuraudo_second）の実回答で branches の reply_scene（夜の景色 _kuraudo_moonflower_scene）／reply_listen（サビ以外も _kuraudo_moonflower_listen）の文に替える（core/affinity-stages.js の kuraudoRevisitScript。段階会話は条件の行を持てないため）。誘いは最後の「その夜に来たら」の一度に絞った。",
       "lines": [
         {
           "speaker": "",
@@ -1221,8 +1221,9 @@
           "face": "surprise"
         },
         {
+          "id": "kuraudo_revisit_reply",
           "speaker": "kuraudo",
-          "text": "……前に、ほかの話も聞きたいって言ってたから",
+          "text": "……キミに聴かせたくて、選んだ",
           "face": "normal"
         },
         {
@@ -1267,17 +1268,12 @@
         },
         {
           "speaker": "kuraudo",
-          "text": "ここに置いてく。かける夜に、来て",
+          "text": "ここに置いてく",
           "face": "normal"
         },
         {
           "speaker": "kuraudo",
           "text": "……この人たち、音を減らして、間を広げてる",
-          "face": "normal"
-        },
-        {
-          "speaker": "kuraudo",
-          "text": "……かける夜は、キミに聴いてほしかった",
           "face": "normal"
         },
         {
@@ -1325,7 +1321,23 @@
           "text": "クラウドは、もう縁には触れなかった。",
           "face": ""
         }
-      ]
+      ],
+      "branches": {
+        "reply_scene": [
+          {
+            "speaker": "kuraudo",
+            "text": "……夜の景色が浮かんだって言ったろ。今度は、明け方",
+            "face": "normal"
+          }
+        ],
+        "reply_listen": [
+          {
+            "speaker": "kuraudo",
+            "text": "……サビ以外も、って。これ、一曲目の出だしがいい",
+            "face": "normal"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "remake_ch2_ageha_repeat_e",
