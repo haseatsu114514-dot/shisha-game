@@ -108,8 +108,8 @@ async function ride(load, mid, opts, scene = null) {
   else await mid?.();
 }
 
-/** 在来線。暗転して走行音を鳴らし、暗い間に行き先を描画する。 */
-export async function trainRide(mid) {
+/** 在来線。縦の車窓で覆っている間に背景を交換する。絵を用意できない場合も、暗転と走行音で続行。 */
+export async function trainRide(mid, opts = {}) {
   if (omitMotion() || window.__remake?.vnTest?.turbo) { await mid?.(); return; }
   const owner = state;
   const node = el("div.scene-curtain", {
@@ -119,6 +119,15 @@ export async function trainRide(mid) {
   const mounted = mountMotion(node, { portrait: true });
   const release = holdCover();
   try {
+    if (mounted.frame.portrait) {
+      const tone = opts.tone ?? (owner?.slot ? "night" : "day");
+      const to = opts.to ?? (opts.from === "widehanga" ? "home" : "widehanga");
+      try {
+        const mod = await Promise.race([import("../motions/local-train.js"), sleep(400)]);
+        if (state !== owner) return;
+        if (mod) node.append(mod.localTrain({ tone, to, height: mounted.frame.H }));
+      } catch (e) { console.warn("車窓を省略します", e); }
+    }
     await move(node, [{ opacity: 0 }, { opacity: 1 }], 180, { easing: "ease" });
     // タイマーが描画より先に終わっても、背景を替える前に黒で覆う。
     node.style.opacity = "1";
@@ -129,6 +138,7 @@ export async function trainRide(mid) {
     await Promise.all([mid?.(), sleep(rideMs)]);
     await move(node, [{ opacity: 1 }, { opacity: 0 }], 220, { easing: "ease" });
   } finally {
+    node.getAnimations({ subtree: true }).forEach(a => a.cancel());
     mounted.remove();
     release();
   }
