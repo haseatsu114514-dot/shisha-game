@@ -149,8 +149,9 @@ await suite("portrait-games", async check => {
     // てつこといっしょ: 上にてつこ、下に道具。なでると反応が返る
     await check(`tetsuko-time-portrait-layout-${suffix}`, async page => {
       const t = name => `[data-test="tetsuko-${name}"]`;
+      await page.locator(t("start")).tap();
       // 初回は ましろ の説明が先に出る。読み飛ばしてから操作する（説明の既読はゲームの保存とは別）。
-      const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+      const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time_portrait"]');
       await guide.waitFor();
       assert.equal(await page.locator(t("intro")).count(), 0, "the opening animation finishes before the cat is highlighted");
       const [hole, highlightedCat] = await Promise.all([guide.locator('[data-test="activity-tutorial-hole"]').boundingBox(), page.locator(t("cat")).boundingBox()]);
@@ -159,6 +160,7 @@ await suite("portrait-games", async check => {
       "the first step lights up the cat on the bench or floor");
       await guide.locator('[data-test="activity-tutorial-skip"]').tap();
       await guide.waitFor({ state: "hidden" });
+      await page.locator(t("more")).tap();
       await boxesInside(page, [t("cat")]);
       await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("pantry-open"), t("time-back")], { tap: 44 });
       const yard = await page.locator(".tt-yard").boundingBox();
@@ -434,7 +436,7 @@ await suite("portrait-games", async check => {
     const t = name => `[data-test="tetsuko-${name}"]`;
     // 説明が出ている間は一日の進行が止まるため、先に読み飛ばす。
     // 終わりの場面ではスポットライトが動き続けてボタンが安定せず、上に被さる要素もあるため、直接クリックを送る。
-    const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
+    const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time_portrait"]');
     await guide.waitFor();
     await guide.locator('[data-test="activity-tutorial-skip"]').evaluate(button => button.click());
     await guide.waitFor({ state: "hidden" });

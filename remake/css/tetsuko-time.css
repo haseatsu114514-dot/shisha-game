@@ -45,8 +45,8 @@
 .tt-prop > i { position: absolute; display: block; }
 .tt-prop-back { z-index: 2; } .tt-prop-front { z-index: 3; }
 .tt-slot.holding .tt-prop-front { z-index: 6; }
-/* ベンチの上は少し小さく（transform だと重なり順が閉じるので zoom） */
-.tt-slot[data-slot="bench"] .tt-prop { zoom: .82; }
+/* 小物の倍率は猫の足場と共通（transform だと重なり順が閉じるので zoom） */
+.tt-slot .tt-prop { zoom: var(--slot-zoom, 1); }
 /* 段ボール箱 */
 .tt-prop[data-prop="box"] .tt-prop-back { left: -120px; bottom: 116px; width: 240px; height: 30px; background: #6d4b2a; border-radius: 3px 3px 0 0;
   box-shadow: inset 0 6px 10px rgba(0, 0, 0, .45); }
@@ -96,8 +96,8 @@
 .tetsuko-time[data-art-props~="box"] .tt-prop[data-prop="box"] > .tt-prop-front { display: block; background: url("../img/ui/tetsuko/prop_box_front.webp") center bottom / contain no-repeat; }
 .tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > :is(.tt-prop-back, .tt-prop-front) { left: calc(var(--aw) / -2); bottom: 0; width: var(--aw); height: var(--ah); border: 0; border-radius: 0; box-shadow: none; clip-path: none; background: none; }
 .tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > :is(.tt-prop-back, .tt-prop-front)::before, .tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > :is(.tt-prop-back, .tt-prop-front)::after { display: none; }
-.tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > .tt-prop-back { display: block; background: url("../img/ui/tetsuko/prop_ball.webp") center bottom / contain no-repeat; }
-.tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > .tt-prop-front { display: none; }
+.tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > .tt-prop-back { display: none; }
+.tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > .tt-prop-front { display: block; background: url("../img/ui/tetsuko/prop_ball.webp") center bottom / contain no-repeat; }
 .tetsuko-time[data-art-props~="cushion"] .tt-prop[data-prop="cushion"] > :is(.tt-prop-back, .tt-prop-front) { left: calc(var(--aw) / -2); bottom: 0; width: var(--aw); height: var(--ah); border: 0; border-radius: 0; box-shadow: none; clip-path: none; background: none; }
 .tetsuko-time[data-art-props~="cushion"] .tt-prop[data-prop="cushion"] > :is(.tt-prop-back, .tt-prop-front)::before, .tetsuko-time[data-art-props~="cushion"] .tt-prop[data-prop="cushion"] > :is(.tt-prop-back, .tt-prop-front)::after { display: none; }
 .tetsuko-time[data-art-props~="cushion"] .tt-prop[data-prop="cushion"] > .tt-prop-back { display: block; background: url("../img/ui/tetsuko/prop_cushion.webp") center bottom / contain no-repeat; }
@@ -141,7 +141,7 @@
 /* ---- てつこ（下端の中央を基準に、居場所ごとの位置と大きさ） */
 .tt-cat { --x: 50%; --y: 79%; --s: 1; position: absolute; left: var(--x); top: var(--y); z-index: 4; width: 270px; height: 280px; padding: 0; margin: 0;
   border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: none; transform: translate(-50%, -100%) scale(var(--s)); transform-origin: 50% 100%;
-  transition: left .9s ease-in-out, top .9s ease-in-out, transform .9s ease-in-out; -webkit-tap-highlight-color: transparent; }
+  -webkit-tap-highlight-color: transparent; }
 .tt-cat:focus-visible { outline: 3px solid #ffe2a6; outline-offset: 4px; border-radius: 24px; }
 .tt-guest-cat { position: absolute; z-index: 5; right: 21%; top: 66%; width: 124px; transform: translateY(-100%); padding: 0; border: 0;
   background: none; cursor: pointer; }
@@ -154,7 +154,9 @@
 .tt-cat[data-at="bed"], .tt-cat[data-at="slot-bed"] { --s: .81; }
 .tt-cat[data-at="front"] { --s: 1.03; }
 /* 箱の中では少し小さく（箱の幅に収める） */
-.tt-cat[data-inside="box"] { --s: .9; }
+.tt-cat[data-inside="box"] { --s: .78; }
+.tt-cat[data-inside="scratcher"] { --s: .73; }
+.tt-cat[data-inside="ball"] { --s: .86; }
 .tt-cat[data-inside="box"][data-at="slot-bench"] { --s: .76; }
 .tt-cat[data-inside="box"], .tt-cat[data-inside="bed"], .tt-cat[data-inside="tunnel"] { z-index: 5; }
 .tetsuko-time[data-tool="hand"] .tt-cat { cursor: grab; }
@@ -163,9 +165,7 @@
 /* しぐさの絵（1024×768・体が地面に触れる線 y=736・中心 x=512。立ち絵と同じ縮尺＝枠の 0.754 倍）。届いた物だけ表示 */
 .tt-cat-pose { position: absolute; left: -251px; top: -275px; width: 772px; height: auto; max-width: none; pointer-events: none; }
 .tt-cat[data-art]:not([data-art=""]) .tt-cat-frame { opacity: 0; }
-/* 歩く（居場所を移る間だけ、小さく弾む） */
-.tt-cat[data-walk] .tt-cat-frame, .tt-cat[data-walk] .tt-cat-pose { animation: tt-trot .3s ease-in-out 3; }
-@keyframes tt-trot { 50% { translate: 0 -10px; } }
+.tetsuko-time .tt-cat[data-walk] .tt-cat-shadow { display: block; transition: none; }
 /* 喉の音（なでて気を許している時・膝の上）: 胸元から広がる細い波 */
 .tt-purr { position: absolute; left: 50%; top: 58%; width: 0; height: 0; z-index: 8; pointer-events: none; }
 .tt-purr i { position: absolute; left: -46px; top: -30px; width: 92px; height: 60px; border-radius: 50%; border: 2px solid rgba(255, 236, 205, .85); border-left-color: transparent; border-bottom-color: transparent; opacity: 0; }
@@ -173,13 +173,52 @@
 .tetsuko-time[data-purr="1"] .tt-purr i:nth-child(2) { animation-delay: .25s; }
 .tetsuko-time[data-purr="1"] .tt-purr i:nth-child(3) { animation-delay: .5s; }
 @keyframes tt-purr { 0% { opacity: .9; transform: translate(40px, -10px) scale(.6); } 100% { opacity: 0; transform: translate(90px, -40px) scale(1.4); } }
-.tt-cat-shadow { position: absolute; left: 14%; right: 14%; bottom: -8px; height: 26px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .38), rgba(0, 0, 0, 0) 70%); }
+.tt-cat-shadow { position: absolute; left: 14%; right: 14%; bottom: -8px; height: 26px; border-radius: 50%; background: radial-gradient(ellipse, #261509ad 10%, transparent 72%); }
 .tt-cat-frame { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 100%; transition: translate .5s ease, transform .35s ease, scale .2s ease; }
-/* 5表情は同じ切り出し枠（元絵 896×1200 の x278〜636・y786〜1158）。どの表情も同じ位置に重ねる */
-.tt-cat-img { position: absolute; left: -77.65%; top: -205.6%; width: 250.28%; height: auto; max-width: none; opacity: 0; transition: opacity .18s ease, translate .5s ease; pointer-events: none; }
+/* 5表情は同じ切り出し枠（元絵 896×1200 の x278〜636・y777〜1149）。どの表情も同じ位置に重ねる */
+.tt-cat-img, .tt-title-cat > img { position: absolute; left: -77.65%; top: -209.25%; width: 250.28%; height: auto; max-width: none; opacity: 0; transition: opacity .18s ease, translate .5s ease; pointer-events: none; }
 .tt-cat[data-face="normal"] .tt-cat-img[data-face="normal"], .tt-cat[data-face="smile"] .tt-cat-img[data-face="smile"],
 .tt-cat[data-face="serious"] .tt-cat-img[data-face="serious"], .tt-cat[data-face="surprise"] .tt-cat-img[data-face="surprise"],
 .tt-cat[data-face="sleep"] .tt-cat-img[data-face="sleep"] { opacity: 1; }
+/* 座り絵（896×1200）の首は (460,928)、しっぽは (332,1086) でつながる。
+   通常の座り絵だけ、この二か所を少しずつ動かす。寝姿、カメラ、動作軽減時は一枚絵。 */
+.tt-cat-head, .tt-cat-tail { display: none; }
+.tetsuko-time:not([data-panel="camera"]) .tt-cat[data-art=""]:not([data-walk], [data-scene="lap"]) .tt-parts .tt-cat-img {
+  clip-path: polygon(0 78.2%, 44.4% 78.2%, 46% 76.5%, 56.5% 77.4%, 58% 78.2%, 100% 78.2%, 100% 100%, 0 100%,
+    0 91%, 40% 91%, 40% 88.7%, 40.8% 87.3%, 41.5% 85.8%, 41.5% 84%, 0 84%);
+}
+.tetsuko-time:not([data-panel="camera"]) .tt-cat[data-art=""]:not([data-walk], [data-scene="lap"]) .tt-parts :is(.tt-cat-head, .tt-cat-tail) {
+  display: block; position: absolute; left: -77.65%; top: -209.25%; width: 250.28%; aspect-ratio: 896 / 1200;
+  translate: 0 var(--sink, 0px); transition: translate .5s ease; pointer-events: none; background: var(--portrait) 0 0 / 100% 100%;
+}
+.tt-cat-head { clip-path: polygon(0 0, 100% 0, 100% 78.2%, 57.5% 78.2%, 54% 79.3%, 46% 78.7%, 0 78.4%);
+  transform-origin: 51.3% 77.3%; animation: tt-listen 9.5s ease-in-out infinite; }
+.tt-cat-tail { clip-path: polygon(0 83%, 41.5% 83%, 41.5% 85.8%, 40.8% 87.3%, 40% 88.7%, 40.5% 91.7%, 0 92.5%);
+  transform-origin: 37.1% 90.5%; animation: tt-flick 5.8s ease-in-out infinite; }
+.tt-cat[data-face="normal"] .tt-cat-head::after { content: ""; position: absolute; inset: 0;
+  background: var(--soft-eyes) 0 0 / 100% 100%;
+  clip-path: polygon(47.2% 69.1%, 52.4% 69.8%, 58.6% 71.8%, 58.6% 75.1%, 54% 74.5%, 53% 72.7%, 47.2% 72.7%);
+  animation: tt-slow-blink 10.4s ease-in-out infinite; }
+@keyframes tt-slow-blink {
+  0%, 27%, 32%, 76%, 83%, 100% { opacity: 0; }
+  27.8%, 31%, 77%, 81% { opacity: 1; }
+}
+@keyframes tt-listen {
+  0%, 12%, 47%, 65%, 100% { transform: none; }
+  22%, 36% { transform: rotate(-5deg) translateY(2px); }
+  72%, 78% { transform: rotate(2.5deg); }
+}
+@keyframes tt-flick {
+  0%, 19%, 43%, 79%, 100% { transform: none; }
+  30% { transform: rotate(-13deg); }
+  39%, 92% { transform: rotate(4deg); }
+  85% { transform: rotate(-7deg); }
+}
+.tetsuko-time[data-tool="toy"] .tt-parts .tt-cat-head { animation: none; rotate: var(--gaze, 0deg); transition: rotate .18s ease; }
+.tt-cat[data-press="1"] .tt-cat-head { animation: tt-nuzzle .9s ease-in-out infinite; }
+.tetsuko-time[data-purr="1"] .tt-cat-tail { animation: tt-flick 1.7s ease-in-out infinite; }
+@keyframes tt-nuzzle { 50% { transform: rotate(-6deg) translateY(-4px); } }
+
 .tt-cat[data-flip="true"] .tt-cat-frame { scale: -1 1; }
 .tt-cat[data-pose="low"] .tt-cat-frame { transform: scale(1.05, .9); }
 .tt-cat[data-pose="paw"] .tt-cat-frame { transform: rotate(-5deg) translateX(-6px); }
@@ -226,10 +265,6 @@
   background: url("../img/ui/tetsuko/prop_teaser_tip.webp") center top / contain no-repeat; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .2)); transform-origin: 50% 10%; }
 .tetsuko-time[data-art-props~="teaser"] .tt-toy-stick { top: -6px; height: 12px; border-radius: 0; background: url("../img/ui/tetsuko/prop_teaser_stick.webp") 0 50% / 100% 100% no-repeat; }
 
-/* 写真を撮った時の小さな光 */
-.tetsuko-time::after { content: ""; position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #fff; opacity: 0; }
-.tetsuko-time[data-flash="1"]::after { animation: tt-flash .45s ease-out; }
-@keyframes tt-flash { 0% { opacity: .75; } 100% { opacity: 0; } }
 
 /* ---- 紙の部品（共通）: 生成りの紙・ラベンダーの細い縁・琥珀の差し色。絵が届いた部品は [data-art-ui~=…] で画像に替える */
 .tt-paper { background: var(--tt-paper); border: 2px solid var(--tt-lav); border-radius: 14px; box-shadow: 0 3px 0 rgba(105, 73, 126, .25), 0 8px 18px rgba(0, 0, 0, .22); }
@@ -387,10 +422,7 @@
 .tt-detail-hint { font-size: 14px; color: var(--tt-lav); }
 .tt-book-close { position: absolute; right: 30px; bottom: 26px; min-width: 110px; min-height: 52px; }
 
-/* ---- 写真: シャッターの光と、手帳へ飛ぶ小さな写真 */
-.tetsuko-time::after { content: ""; position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #fff; opacity: 0; }
-.tetsuko-time[data-flash="1"]::after { animation: tt-flash .45s ease-out; }
-@keyframes tt-flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+/* ---- 写真: 手帳へ飛ぶ小さな写真 */
 .tt-fly { position: absolute; z-index: 31; width: 96px; padding: 6px 6px 16px; margin: -60px 0 0 -54px; background: #fffdf8; box-shadow: 0 6px 14px rgba(0, 0, 0, .3); pointer-events: none;
   transition: left .8s cubic-bezier(.4, 0, .2, 1), top .8s cubic-bezier(.4, 0, .2, 1), transform .8s ease, opacity .8s ease; transform: rotate(-6deg); }
 .tt-fly .tt-thumb { width: 84px; height: 84px; }
@@ -399,18 +431,14 @@
 /* 動きを減らす設定: 移動・揺れ・浮かぶ演出を止める（反応の文と表情は同じ） */
 .tetsuko-time[data-reduced="true"] *, .tetsuko-time[data-reduced="true"]::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .tetsuko-time *, .tetsuko-time::after { animation: none !important; transition: none !important; }
+  .tetsuko-time * { animation: none !important; transition: none !important; }
 }
 
 
 /* 手帳の「このしぐさを探す」（選ぶと、次のおねだりがそのしぐさの手がかりになる） */
 .tetsuko-time .tt-seek { font-size: max(22px, calc(11.5px / var(--k, 1))); min-height: max(72px, calc(40px / var(--k, 1))); margin-top: 10px; }
 .tt-yard, .tt-cat { touch-action: none; }
-.tt-cat { transition-duration: var(--travel-ms, 900ms); transition-timing-function: cubic-bezier(.25,.1,.25,1); }
 .tt-cam { transition-duration: var(--travel-ms, 900ms); transition-timing-function: cubic-bezier(.25,.1,.25,1); }
-/* 足運びに合わせて小さく揺れる。 */
-.tetsuko-time .tt-cat[data-walk] .tt-cat-frame, .tetsuko-time .tt-cat[data-walk] .tt-cat-pose { animation: tt-soft-step .28s ease-in-out infinite; }
-@keyframes tt-soft-step { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 .tetsuko-time[data-reduced="true"] .tt-cat, .tetsuko-time[data-reduced="true"] .tt-cam { transition: none; }
 .tetsuko-time[data-reduced="true"] .tt-cat-frame, .tetsuko-time[data-reduced="true"] .tt-cat-pose { animation: none; }
 :root .tetsuko-time .tt-seek { padding: 10px 22px; border: 3px solid var(--tk-ink); border-radius: 14px; background: var(--tk-cream); color: var(--tk-ink); box-shadow: var(--tk-drop); }
@@ -555,9 +583,9 @@
   background: url("../img/ui/tetsuko/prop_tunnel_tail.webp") left bottom / contain no-repeat; transform-origin: 6% 94%; }
 .tetsuko-time[data-art-props~="tunnel_tail"] .tt-slot.holding .tt-prop[data-prop="tunnel"] > .tt-prop-tail { animation: tt-tail-art 1.8s ease-in-out infinite; }
 @keyframes tt-tail-art { 0%, 100% { rotate: 0deg; } 50% { rotate: -9deg; } }
-/* 背景原画の横40%の位置にあるベンチを、庭の左の座面に合わせる。 */
+/* 原画の横44.1%にあるベンチの右端を固定する。縦横比が変わっても座面の長さを保つ。 */
 .tt-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  object-position: calc(40% - 96px) center; pointer-events: none; user-select: none; }
+  object-position: calc(44.1% + 14px) center; pointer-events: none; user-select: none; }
 /* 撮った写真: 裏口の絵を背にする（背景の絵は JS が style で入れる。ベンチと地面のあたりを写す）。少しだけ色を締めて「写真」らしく */
 .tt-thumb[data-photo="1"] { background-color: #6b5a4c; background-size: cover; background-position: 30% 78%; }
 .tt-thumb[data-photo="1"] img { filter: saturate(1.08) contrast(1.04); }
@@ -699,14 +727,16 @@
 .tt-visitor { --seat: -116px; --from: -75px; position: absolute; left: var(--seat); bottom: 2px;
   width: 112px; height: 120px; object-fit: contain; object-position: bottom; transform: translateX(-50%);
   filter: drop-shadow(0 3px 2px #30221655); animation: tt-guest-in .7s ease-out both; }
-.tt-visitor[data-seat="1"] { --seat: 123px; --from: 75px; bottom: -6px; }
+.tt-visitor[data-seat="1"] { --pass: -95px; --seat: 123px; --from: 75px; bottom: -6px; }
 .tt-visitor[data-seat="2"] { --seat: 71px; --from: 60px; bottom: 78px; width: 84px; height: 95px; }
 .tt-visitor[data-guest="kitten"] { width: 79px; height: 82px; }
 .tt-visitor[data-leaving] { animation: tt-guest-out .6s ease-in both; }
-@keyframes tt-guest-in { from { opacity: 0; translate: var(--from) -6px; } }
-@keyframes tt-guest-out { to { opacity: 0; translate: var(--from) -6px; } }
-.tt-visitor-tracks { left: 29%; top: 81%; width: 52px; height: 28px; z-index: 2;
-  background: url("../img/ui/tetsuko/ui_tk_fx_paw.webp") center / contain repeat-x; opacity: .65; transform: rotate(-18deg); }
+@keyframes tt-guest-in { from { opacity: 0; translate: var(--from) 0; } }
+@keyframes tt-guest-out { to { opacity: 0; translate: var(--from) 0; } }
+.tt-visitor-tracks { left: 29%; top: 81%; width: 52px; height: 30px; z-index: 2; color: #492c24; opacity: .48; transform: rotate(-20deg); }
+.tt-visitor-tracks svg { width: 24px; height: 24px; fill: currentColor; }
+.tt-visitor-tracks svg:first-child { translate: 0 7px; rotate: -14deg; }
+.tetsuko-time[data-tod="night"] .tt-visitor-tracks { color: #ffc99a; }
 .tetsuko-time[data-reduced="true"] .tt-visitors { transition: none; }
 .tetsuko-time[data-reduced="true"] .tt-visitor { animation: none; }
 .tt-visitor-tab { min-height: 40px; white-space: nowrap; }
@@ -768,7 +798,7 @@
 }
 @keyframes tt-curl-up { 45%, 75% { transform: scale(.94,.89) rotate(-3deg); } }
 @keyframes tt-nibble { 55% { transform: translateY(2px) rotate(2deg) scaleY(.97); } }
-@keyframes tt-return-pass { 50% { transform: translateX(calc(-.7 * var(--seat))) rotate(200deg); } 100% { opacity: 0; } }
+@keyframes tt-return-pass { 50% { transform: translateX(var(--pass, 95px)) rotate(200deg); } 100% { opacity: 0; } }
 .tetsuko-time[data-reduced="true"] .tt-visitor[data-guest] > img,
 .tetsuko-time[data-reduced="true"] .tt-pass-ball { animation: none; transition: none; translate: none; }
 
