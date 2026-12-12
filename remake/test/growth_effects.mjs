@@ -439,6 +439,8 @@ function savedBoundaryVote(rounds, version) {
   // 接戦の配り方（VBD04）より前の保存。
   delete progress.closeRace;
   delete progress.judged;
+  // 最終評価だけで決める試合（FVO02）より前の保存。
+  delete progress.finalOnly;
   progress.rulesVersion = version;
   if (version === 1) {
     delete progress.rulesVersion;
@@ -456,13 +458,13 @@ assert.deepEqual(savedBoundaryVote([80, 84, 80, 84], 1), { rank: 1, points: 11 }
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 85], 3), { rank: 2, points: 10 });
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 87], 3), { rank: 1, points: 12 });
 
-// seed 6 の新規挑戦は、同じ出来の差で審査員別の配分と比較票を含めて13票から18票に増え、逆転する。
+// seed 6 の新規挑戦は最終評価だけで決める（FVO02）。最後の出来が89から91へ2上がると、審査の票が14から17に増え、逆転する。
 const currentBoundary = createCh3TournamentEvaluate({ performanceOf: scenario => ({ rounds: [83, 88, 83, scenario.final] }) });
-const currentWithout = currentBoundary({ id: "without", final: 85 }, 6, { p: 0 });
-const currentWith = currentBoundary({ id: "with", final: 87 }, 6, { p: 0 });
+const currentWithout = currentBoundary({ id: "without", final: 89 }, 6, { p: 0 });
+const currentWith = currentBoundary({ id: "with", final: 91 }, 6, { p: 0 });
 assert.equal(currentWithout.rank, 2);
 assert.equal(currentWith.rank, 1);
-// 画面の票は接戦に詰めて配る（VBD04）。審査の票は今までどおり13票と18票。
+// 画面の票は接戦に詰めて配る（VBD04）。審査の票（4・3・2・1点と基礎票）は14票と17票。
 function judgedHajime(final) {
   const value = { chapter: 3, day: 42, weatherSeed: 6, flags: {} };
   const progress = legacyTournament.startAttempt(value, { careHistory: [] });
@@ -470,8 +472,8 @@ function judgedHajime(final) {
   assert(progress.closeRace);
   return progress.baseVotes.hajime + Object.values(progress.judged).reduce((sum, row) => sum + row.hajime, 0);
 }
-assert.equal(judgedHajime(85), 13);
-assert.equal(judgedHajime(87), 18);
+assert.equal(judgedHajime(89), 14);
+assert.equal(judgedHajime(91), 17);
 assert(currentWith.votes.hajime > currentWithout.votes.hajime);
 console.log("[grape lesson] PASS: family/unique-most, learned/off/failure, +2 once/cap/SAVE/LOAD, legacy/current C3 vote totals and rank boundaries",JSON.stringify(voteImpact));
 {

@@ -49,10 +49,18 @@ await suite("tournament-rules", async check => {
     assert.match(rules.third, /ドバジ チョコレート.*4g以上.*大会支給/s);
     assert(!/私物持ち込み/.test(rules.third), "No brought-in wording once the challenge leaf is supplied");
     assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*その回までに仕上げた工程/);
-    for (const sheet of [rules.second, rules.third, rules.fourth]) {
+    for (const sheet of [rules.fourth]) {
       assert.match(sheet, /第四条　審査.*各10点.*どこで何点入れるかは審査員次第.*比較票.*基礎票1点/);
       assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最終回の出来栄え/);
     }
+    // 第2・3章の新しい試合は最終評価だけで決める（FVO01・FVO02）。試合中の旧セーブは開始時の方式のまま。
+    for (const sheet of [rules.second, rules.third]) {
+      assert.match(sheet, /途中の票はなし.*一度だけ投票/);
+      assert.match(sheet, /第四条　審査.*各10点.*途中の回には入れず.*4・3・2・1点.*基礎票1点/);
+      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最後の出来栄え/);
+      assert.doesNotMatch(sheet, /比較票|どこで何点入れるか/);
+    }
+    assert.match(rules.legacyThird, /準備・提供・二度の調整で投票.*どこで何点入れるかは審査員次第/);
     // #4753 で第2章の審査席はサメちゃん・チャコール博士・千須。上園は旧セーブの試合だけ
     assert.match(rules.secondBefore, /ゲスト審査員は大会当日発表.*チャコール博士.*千須/);
     assert.doesNotMatch(rules.secondBefore, /サメちゃん|あげはに2点/);

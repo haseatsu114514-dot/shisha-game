@@ -280,7 +280,8 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
  assert.match(ch1,/playLive\(\{ \.\.\.judging, lines: judgingLines \}, venue\(\)\);\s*\/\/[^\n]*\n\s*await playTournamentEvent\(cs, "preresult", venue\("[^"]*", \{ context: \{ win: true \} \}\)\);\s*await resultCountdown/);
  // 第2〜4章の合間の掛け合いの前にアイキャッチ（TSH11）。中身は tournament-show.js の intervalCard。
  for (const file of ['ch2-tournament.js','ch3-tournament.js']) {
-  assert.match(src(file),/const rows = p\.step >= 9 && p\.voted \? standings\(p\) : \[\]/,file);
+  // 最終評価だけで決める試合（FVO）は、結果発表まで順位の札を出さない。
+  assert.match(src(file),/const rows = p\.step >= 9 && p\.voted && !p\.finalOnly \? standings\(p\) : \[\]/,file);
   assert.match(src(file),/card: intervalCard\(event, rows\)/,file);
  }
  assert.match(src('ch4-tournament.js'),/const publishedRows = p\.step >= 9 && p\.voted \? rows : \[\]/);

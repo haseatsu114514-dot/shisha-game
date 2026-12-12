@@ -24,7 +24,7 @@ export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced =
   const legacyScore = chapter === 1 && judging[0] === "一台の総合点で順位を決める。";
   const summary = legacyScore ? judging[0] : chapter === 1
     ? ch1JudgingSummary()
-    : "準備・提供・二度の調整で投票。総得票で順位が決まる。";
+    : finalOnlyMatch(chapterMatch(chapter), chapter) ? FINAL_ONLY_SUMMARY : "準備・提供・二度の調整で投票。総得票で順位が決まる。";
   return el("article.rule-sheet", { dataset: { test: "rule-sheet", chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, [
     el("p.rule-sheet-eyebrow", { text: tournament }),
     article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge),
@@ -70,6 +70,16 @@ function ch1Judging() {
   return `${pacing(!attempt || attempt.personalBallots, roundPoints)}${rule}千須は最終回の持ち点から1点を残し、もう一口吸いたい一台へ入れる。${evaluation}`;
 }
 
+// 最終評価だけで決める試合（FVO・2026-12-12）。試合前は新しい方式、試合中は開始時の方式で説明する。
+const FINAL_ONLY_CHAPTERS = new Set([2, 3]);
+const chapterMatch = chapter => chapter === 2 ? state?.flags?._ch2_tournament
+  : chapter === 3 ? state?.flags?._ch3_tournament : chapter === 4 && state?.chapter === 4 ? state.flags?._ch4?.match : null;
+const finalOnlyMatch = (match, chapter) => FINAL_ONLY_CHAPTERS.has(chapter) && (!match?.craft || !!match.finalOnly);
+const FINAL_ONLY_SUMMARY = "途中の票はなし。二度目の調整まで吸ってから一度だけ投票し、総得票で順位が決まる。";
+const finalOnlyAllocation = judges =>
+  `審査員${judges}人が各10点を持つ。途中の回には入れず、二度目の調整まで吸ってから、4台を上から並べて4・3・2・1点を入れる。挑戦ごとにライバルの調子が変わる。新しい試合では全出場者に基礎票1点が入る。`;
+const finalOnlyStandings = order =>
+  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら好みなどの補正を加える前の最後の出来栄え、そこも同じなら審査と同じ順で決める。`;
 const allocation = (spend, match, judges) =>
   `${pacing(!match?.craft || match.personalBallots, spend.join("・"), judges)}${allocationRule(!match?.craft || match.comparisonBallot, !match?.craft || match.rivalForm)}新しい試合では全出場者に基礎票1点が入る。`;
 const standings = order =>
@@ -84,23 +94,24 @@ function laterJudging(chapter, guestAnnounced) {
     const guestRule = guestAnnounced || guest !== "samechan"
       ? `${CH2_JUDGE_PROFILES[guest].label}はあげはに${ageha}点、クラウドに${kuraudo}点、`
       : "ゲスト審査員は大会当日発表。";
+    const finalOnly = finalOnlyMatch(progress, 2);
     return [
-      `その回までの出来栄えを比べる。${guestRule}${CH2_JUDGE_PROFILES[doctor].label}は神崎竜二に${CH2_JUDGE_BIAS[doctor].kumicho}点、${CH2_JUDGE_PROFILES[chair].label}はクラウドに${CH2_JUDGE_BIAS[chair].kuraudo}点を評価に加える。`,
-      allocation(CH2_SPEND, progress, judges.length),
-      standings("あげは・はじめ・神崎竜二・クラウド"),
+      `${finalOnly ? "最後に仕上がった一台の出来栄えを比べる。" : "その回までの出来栄えを比べる。"}${guestRule}${CH2_JUDGE_PROFILES[doctor].label}は神崎竜二に${CH2_JUDGE_BIAS[doctor].kumicho}点、${CH2_JUDGE_PROFILES[chair].label}はクラウドに${CH2_JUDGE_BIAS[chair].kuraudo}点を評価に加える。`,
+      finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH2_SPEND, progress, judges.length),
+      (finalOnly ? finalOnlyStandings : standings)("あげは・はじめ・神崎竜二・クラウド"),
     ];
   }
   if (chapter === 3) {
     const { emil, dr_charcoal } = CH3_JUDGE_PROFILES;
     const progress = state?.flags?._ch3_tournament;
     const judges = chapterThreeJudges(progress?.craft ? progress : undefined);
-    const uezono = judges.includes("uezono");
+    const uezono = judges.includes("uezono"), finalOnly = finalOnlyMatch(progress, 3);
     return [
-      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}はその回までの出来栄えを比べる。綾取の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
-      `試喫順は挑戦ごと、審査員と回ごとに決まり、綾取は先になりやすい。提供以降、水を挟まず綾取の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。綾取の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
+      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}は${finalOnly ? "最後の" : "その回までの"}出来栄えを比べる。綾取の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
+      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、綾取は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、綾取は先になりやすい。提供以降、"}水を挟まず綾取の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。綾取の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
       ...(uezono ? ["上園は提供時の香りも見る。水を挟まず綾取の直後に吸った台は評価が1点下がる。"] : []),
-      allocation(CH3_SPEND, progress, judges.length),
-      standings("はじめ・綾取・スティーブ・ヴォルク"),
+      finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH3_SPEND, progress, judges.length),
+      (finalOnly ? finalOnlyStandings : standings)("はじめ・綾取・スティーブ・ヴォルク"),
     ];
   }
   if (chapter === 4) {
