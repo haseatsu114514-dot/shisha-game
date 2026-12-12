@@ -103,7 +103,7 @@ const START = {
   },
   // ラクダは、出られる大会と自己ベストをセーブから渡し、大会はゲームの中の札で選ぶ
   camel: async (host, signal, _pick, progress) => {
-    const { runCamelRace } = await import("../minigames/camel-race.js");
+    const { runCamelRace } = await import("../minigames/camel-chase.js");
     if (signal.aborted) return;
     const { cups, record } = progress?.camel || { cups: ["practice", "rookie"], record: { cups: {} } };
     return runCamelRace({ host, signal, tutorial: false, cups, best: record.best || null,

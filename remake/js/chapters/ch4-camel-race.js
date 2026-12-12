@@ -1,11 +1,11 @@
 // 第4章ドバイ編・任意イベント「ラクダレース」（CAMEL RACE）の訪問の流れ（会話→レース→結果の会話・保存・報酬）。
-// 進み具合・行き先・記録の純粋関数は ch4-camel-progress.js（地図の計算が DOM 無しで読めるように分けた）。遊びの本体は minigames/camel-race.js。
+// 進み具合・行き先・記録の純粋関数は ch4-camel-progress.js（地図の計算が DOM 無しで読めるように分けた）。遊びの本体は minigames/camel-chase.js。
 import { state, save } from "../core/state.js";
 import { grantAward } from "../core/awards.js";
 import { paidAction } from "../core/stats.js";
 import { toast } from "../core/ui.js";
 import { growthEnabled } from "../core/growth.js";
-import { runCamelRace, loadCamelArt } from "../minigames/camel-race.js";
+import { runCamelRace, loadCamelArt } from "../minigames/camel-chase.js";
 import { playArrival } from "../daily/venue-arrivals.js";
 import { CAMEL_SCENES, CAMEL_STAGES, camelRaceRecord, camelRaceDestination, recordCamelRaceResult, consumeCamelRaceDaytime,
   advanceCamelRaceStage, resultSceneFor, availableCamelCups, camelTalkAfterRace, camelResultTalk,
@@ -54,7 +54,7 @@ export async function visitCamelRace({ read, signal = null, isCurrent = () => tr
   const test = typeof window !== "undefined" ? window.__remake?.camelTest : null;
   const { value: outcome } = await paidAction(async () => {
     void import("../core/extra-games.js").then((m) => m.recordExtraPlay("camel")).catch(() => {}); // タイトルの EXTRA（EXT01）
-    const result = await runCamelRace({ host, signal, tutorial: camel.plays === 0, best: camel.best, allowRetry: true,
+    const result = await runCamelRace({ host, signal, story: true, tutorial: camel.plays === 0, best: camel.best, allowRetry: true,
       cups: availableCamelCups(value), cupRecords: { ...camel.cups, ...(camel.practiceBest ? { practice: { best: camel.practiceBest } } : {}) }, pilot: test?.pilot ?? null, timeScale: test?.timeScale ?? 1, ...(options || {}) });
     if (!result.completed || !result.best || !isCurrent() || state !== value) return { completed: false };
     // 総合最高点だけでなく、全完走を順に確定。大会ごとの認定を取り落とさない。

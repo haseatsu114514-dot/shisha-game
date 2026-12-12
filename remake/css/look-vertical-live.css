@@ -5,6 +5,8 @@
   --stage-gutter: 0px;
   --portrait-pad: 22px;
 }
+/* 大会をすぐに選んだとき、背後のタイトル幅へフォーカスが舞台をスクロールさせない。 */
+#stage[data-portrait-scene="camel-chase"] { overflow: clip; }
 #stage[data-portrait-scene] #hud { display: none; }
 #stage[data-portrait-scene] #screen > .chapter-clear {
   position: absolute; inset: 0; width: auto; height: auto; max-height: none;
