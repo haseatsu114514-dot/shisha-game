@@ -49,6 +49,7 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       delete progress.baseVotes; // 旧保存には基礎票も無い。
       delete progress.votes.uezono; // 旧保存には版4で増えた上園の審査席も無い。
       delete progress.closeRace; delete progress.judged; // 接戦の配り方（VBD04）より前の保存。
+      delete progress.finalOnly; // 最終評価だけで決める試合（FVO02）より前の保存。
       for (let round = 0; round < 4; round++) {
         tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p);
         if (p === 0) digest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
@@ -79,6 +80,7 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       delete progress.personalBallots;
       delete progress.votes.uezono; // 版2の途中保存には上園の審査席も無い。
       delete progress.closeRace; delete progress.judged; // 接戦の配り方（VBD04）より前の保存。
+      delete progress.finalOnly; // 最終評価だけで決める試合（FVO02）より前の保存。
       for (let round = 0; round < 4; round++) {
         assert(tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p));
         if (p === 0) currentDigest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
@@ -169,11 +171,14 @@ function ch2Match(carry) {
 }
 const ch2Initial = ch2Match(initial);
 equal(ch2Match(disabled), ch2Initial);
-equal(ch2Initial.quality, { ...ch2Tournament.RIVAL_QUALITY, hajime: 91 });
+// 最終評価だけの試合（FVO01）は、旧方式と同じ優勝率にそろえる差を、周回の上乗せの後に足す。
+const ch2Shift = ch2Tournament.CH2_FINAL_RIVAL_SHIFT;
+equal(ch2Initial.quality, { ...Object.fromEntries(Object.entries(ch2Tournament.RIVAL_QUALITY)
+  .map(([id, base]) => [id, base + ch2Shift])), hajime: 91 });
 const ch2Carried = ch2Match(enabled);
 equal(ch2Carried.quality, {
   ...Object.fromEntries(Object.entries(ch2Tournament.RIVAL_QUALITY)
-    .map(([id, base]) => [id, liftRivalScore(base, enabled, 2)])),
+    .map(([id, base]) => [id, liftRivalScore(base, enabled, 2) + ch2Shift])),
   hajime: 91,
 });
 equal(ch2Tournament.standings(ch2Initial)[0].id, "hajime");

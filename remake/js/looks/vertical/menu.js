@@ -104,12 +104,14 @@ export function createMenuScene(frame) {
       glass.hidden = !words.lead;
       choices.replaceChildren(...list.map((button, index) => {
         const label = button.run ? button.label : textOf(button.querySelector("b")) || textOf(button);
-        const sub = button.run ? button.sub : textOf(button.querySelector("small"));
+        // 説明の頭の「【新しい話】」は、題の横の小さな印にして説明から外す（2026-12-12 オーナー「2択にしては説明が長すぎる」）
+        const said = (button.run ? button.sub : textOf(button.querySelector("small"))) || "", fresh = said.startsWith("【新しい話】");
+        const sub = fresh ? said.slice("【新しい話】".length) : said;
         const test = button.run ? button.test : button.dataset.test;
         return el(`button.vt-choice${(button.primary || button.classList?.contains("primary")) ? ".primary" : ""}`, {
           type: "button", style: { "--i": String(index) }, "aria-disabled": usable(button) ? null : "true",
-          dataset: { index: String(index), test: `vt-${test || `option-${index}`}` },
-        }, [el("i"), el("span", [el("b", { text: label }), sub ? el("small", { text: sub }) : null])]);
+          dataset: { index: String(index), test: `vt-${test || `option-${index}`}`, ...(fresh ? { new: "story" } : {}) },
+        }, [el("i"), el("span", [el("b", { text: label }, fresh ? [el("em.vt-choice-new", { text: "新しい話" })] : []), sub ? el("small", { text: sub }) : null])]);
       }));
       renderPick();
     }

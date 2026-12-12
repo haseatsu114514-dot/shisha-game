@@ -12,6 +12,8 @@
  * `--assist 1|2` plays every run with that retry-assist level (WIN13: 1 = イージー after three losses, 2 = ベリーイージー after six), through the
  * same skill.slow / skill.window the bench uses; the steam dodge easing is not modelled (hits use the same input).
  * `--craft-ranks` also models water-level error, post-hit recovery and extra draws.
+ * Chapters 2 and 3 play the current final-only votes (FVO: every judge ranks the four cups once at the end);
+ * `--mid-votes` replays the older per-round votes that saves started before 2026-12-12 keep.
  * Uses the game's mix, heat, steam, temperature and final scoring. The Gaussian input
  * model is an explicit approximation of human operation, not a frame simulation.
  */
@@ -37,6 +39,8 @@ const seedStart = option('--seed', 1);
 const chapter = option('--chapter', 1);
 assert([1, 2, 3, 4, 5].includes(chapter), '--chapter must be 1 through 5');
 assert(!(chapter !== 1 && voteStyle !== 'classic'), '--votes sakurai is Chapter 1 only');
+// 2026-12-12 FVO: new matches decide every vote at the final evaluation. `--mid-votes` replays the older per-round votes.
+const finalOnly = !process.argv.includes('--mid-votes');
 const assistLevel = option('--assist', 0);
 assert(Number.isInteger(assistLevel) && assistLevel >= 0 && assistLevel <= 2, '--assist must be 0, 1 or 2');
 assert(Number.isSafeInteger(samples) && samples > 0, '--n must be a positive integer');
@@ -226,6 +230,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     // ch4-tournament.js と同じ: 11工程を begin/finish で確定し、8工程目（蒸らし）の後・提供の後・調整1・調整2の後に票が入る。
     const value={chapter:4,cycle:1,weatherSeed:seed,flags:{_ch4:{part:'tournament',read:{ch4_tournament_start:true}}}};
     assert(ch4State.startChapterFourCraft(value,cs));
+    if(!finalOnly){const m=value.flags._ch4.match;delete m.finalOnly;m.comparisonBallot=true;}
     const finish=()=>{ch4State.beginChapterFourStep(value);ch4State.finishChapterFourStep(value,cs);};
     for(let step=0;step<8;step++) finish();
     cs.pull=finishThermal(0);cs.pullDone=true;cs.servedQuality=score.computeShisha(cs).craftQuality;finish();
@@ -237,7 +242,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   } else if(chapter===2||chapter===3) {
     // ch2/ch3-tournament.js と同じ: 蒸らしの後・提供の後・調整1の後・調整2の後に、それまでの工程の平均（最後は総合）で投票する。
     const tv=chapter===2?ch2Votes:ch3Votes;
-    const p={personalBallots:true,comparisonBallot:true,closeRace:true,votes:Object.fromEntries(tv.JUDGES.map(j=>[j,Object.fromEntries(tv.CONTESTANTS.map(c=>[c,0]))])),voted:0,baseVotes:Object.fromEntries(tv.CONTESTANTS.map(c=>[c,1]))};
+    const p={personalBallots:true,comparisonBallot:!finalOnly,closeRace:true,finalOnly,votes:Object.fromEntries(tv.JUDGES.map(j=>[j,Object.fromEntries(tv.CONTESTANTS.map(c=>[c,0]))])),voted:0,baseVotes:Object.fromEntries(tv.CONTESTANTS.map(c=>[c,1]))};
     p.rivalForm=drawRivalForm(Object.keys(tv.RIVAL_QUALITY),seed,chapter,1);
     if(chapter===3) Object.assign(p,{rulesVersion:ch3Votes.TOURNAMENT_RULES_VERSION,tastingPlan:ch3Votes.buildTastingPlan(Math.floor(rng()*0x100000000))});
     const cast=(round,quality)=>chapter===2?tv.castVotes(p,round,quality):tv.castVotes(p,round,quality,null,0);

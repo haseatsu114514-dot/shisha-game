@@ -21,8 +21,13 @@ const EASE = {
   out: "cubic-bezier(.16,1,.3,1)", back: "cubic-bezier(.2,1.6,.4,1)", soft: "cubic-bezier(.3,.7,.4,1)",
   rise: "cubic-bezier(.2,.6,.4,1)", fall: "cubic-bezier(.55,0,.9,.45)", slam: "cubic-bezier(.7,0,1,.6)",
 };
-// ダイスの止まる場所（ステージ 1280×720 の座標・中心）と大きさ。
-const REST = [[430, 300], [790, 300]], SIZE = 300;
+// 縦の卓（720×1300）のダイス中心。演出中に寄るときの支点も同じ位置を使う。
+const REST = [[172, 432], [548, 432]], SIZE = 300;
+// CSS で卓を画面に合わせた後の実寸から静止画の解像度を決める。回転中は描画面を小さく保つ。
+function dieResolution(fitBox) {
+  const unit = fitBox.getBoundingClientRect?.().width / (fitBox.offsetWidth || 1) || 1;
+  return Math.max(1, Math.min(1.6, unit * (globalThis.devicePixelRatio || 1)));
+}
 const MEGA = { success: "SUCCESS", critical: "CRITICAL!!", mixed: "PARTIAL", trouble: "MISS", fumble: "FUMBLE" };
 const CONFETTI = {
   success: ["#ffd76a", "#fff3c9", "#7fe0b0", "#ff6f7d", "#fff", "#f2a83a"],
@@ -49,15 +54,12 @@ export function preloadSkillLogo() {
   skillLogoRequested = true;
   preloadLogo("skill");
 }
-// 評価の絵は、出た瞬間に読み始めるとデコードで1フレーム止まる。出目で決まった1枚だけ、振る前に読んでおく。
 const live = host => typeof document?.createElement === "function" && typeof host?.animate === "function" && host.isConnected !== false;
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** 劇場を出せるか（動きを減らす設定・簡易DOMでは出さない）。出せない時、呼び出し側は今までどおり卓の窓で選ばせる。 */
 export function rollShowReady(host) { return live(host) && !calm(); }
-// スマホ（横持ち・data-density="phone"）では、紙吹雪と火花の数を半分にし、評価時のぼかしを省く。
-// iPhone では演出の山場（クリティカル等）で描画が限界を超えてページごと落ちることがあるための軽量化で、
-// 見せ場の流れと PC の見た目は変えない。影と全面フィルター側の軽量化は trpg-roll-show.css の phone 上書き。
-const phoneLite = () => typeof document !== "undefined" && document.documentElement?.dataset?.density === "phone";
+// 縦の卓をスマホで遊ぶときは粒子の数と全画面の合成を抑える。
+const phoneLite = () => document.documentElement?.dataset?.density === "phone" || globalThis.matchMedia?.("(pointer: coarse)").matches;
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
@@ -84,7 +86,7 @@ export function playRollShow(host, show) {
   const tone = special === "critical" || special === "fumble" ? special : grade;
   const still = !!document.body?.classList.contains("reduce-shake");
   const lite = phoneLite();
-  const count = n => lite ? Math.ceil(n / 2) : n;
+  const count = n => Math.ceil(n / (lite ? 4 : 2));
   const sound = kind => { try { show.sound?.(kind); } catch { /* 音が出なくても演出は続ける */ } };
   const animations = [], timers = [];
   let frameId = null;
@@ -211,26 +213,24 @@ export function playRollShow(host, show) {
   host.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onHide);
   host.append(node);
-  preloadLogo(tone);
-  // 幕（ステージの単位）が 1280×720 より小さい時は、枠ごと縮めて画面の外へ出さない。
-  const fit = Math.min(1, (node.clientWidth || 1280) / 1280, (node.clientHeight || 720) / 720);
-  if (fit < 1) fitBox.style.transform = `scale(${fit})`;
   after(320, () => { armed = true; });
 
   // ---- 立体のダイス（TRF36・dice3d.js） ----
   // 最後の姿勢（出目の面がこちらを向く）から、軸まわりに何回転かさせた姿勢で投げ、着地でちょうど最後の姿勢に戻す。
   // Canvas が使えない環境では null のまま、これまでの絵（d20-rest／d20-tumble）で見せる。
-  const pixelRatio = (typeof devicePixelRatio === "number" ? devicePixelRatio : 1) * (node.getBoundingClientRect?.().width / (node.offsetWidth || 1) || 1) * fit;
+  const pixelRatio = dieResolution(fitBox);
+  const movingRatio = lite ? Math.min(.85, pixelRatio * .78) : 1;
   const solids = dieNodes.map((die, i) => {
     const d3 = createD20(die.querySelector(".trpg-rs-d3"));
     if (!d3) {
       die.querySelector(".trpg-rs-spin").prepend(el("span.trpg-rs-body"));
       return null;
     }
-    d3.resize(SIZE, pixelRatio);
+    d3.resize(SIZE, movingRatio);
     die.dataset.render = "3d";
-    const solid = { d3, R: restPose(dice[i]), axis: randomAxis(), turns: (i ? -1 : 1) * Math.PI * (6 + Math.random() * 3), progress: () => 1 };
-    d3.draw(pose(solid.R, solid.axis, solid.turns));
+    const solid = { d3, R: restPose(dice[i]), axis: randomAxis(), turns: (i ? -1 : 1) * Math.PI * (5 + Math.random() * 2), lastPaint: -Infinity, progress: () => 1 };
+    solid.angle = solid.turns;
+    d3.draw(pose(solid.R, solid.axis, solid.turns), { fast: true });
     return solid;
   });
 
@@ -246,6 +246,11 @@ export function playRollShow(host, show) {
   }
   function blink(colors, ms = 360, peak = .85) {
     if (still) return;
+    if (lite) {
+      flash.style.background = colors.at(-1);
+      animate(flash, [{ opacity: peak * .55 }, { opacity: 0 }], { duration: ms, easing: "ease-out", fill: "none" });
+      return;
+    }
     const frames = colors.map((color, n) => ({ background: color, opacity: n === colors.length - 1 ? 0 : peak * (1 - n / colors.length * .5), offset: n / (colors.length - 1) }));
     animate(flash, frames, { duration: ms, easing: "linear", fill: "none" });
   }
@@ -281,16 +286,20 @@ export function playRollShow(host, show) {
     if (hot) die.dataset.glow = "critical"; else if (cold) die.dataset.glow = "fumble";
     const solid = solids[i];
     if (solid) {
+      solid.d3.resize(SIZE, pixelRatio);
       solid.d3.tone(hot ? "critical" : cold ? "fumble" : "ivory");
       solid.d3.draw(solid.R);
       solid.atRest = true;
-      if (!quiet) animate(die.querySelector(".trpg-rs-d3"), [{ filter: "brightness(1.9)" }, { filter: "brightness(1)" }], { duration: big ? 420 : 300, easing: "ease-out", fill: "none" });
+      if (!quiet && !lite && !still) animate(die.querySelector(".trpg-rs-d3"), [{ filter: "brightness(1.9)" }, { filter: "brightness(1)" }], { duration: big ? 420 : 300, easing: "ease-out", fill: "none" });
     }
     if (quiet) return;
     const num = die.querySelector(".trpg-rs-num");
-    animate(num, [{ opacity: 0, filter: "brightness(3) blur(3px)" }, { opacity: 1, filter: "brightness(1.8) blur(0px)", offset: .35 }, { opacity: 1, filter: "brightness(1) blur(0px)" }],
+    if (!solid) animate(num, [{ opacity: 0, filter: "brightness(3) blur(3px)" }, { opacity: 1, filter: "brightness(1.8) blur(0px)", offset: .35 }, { opacity: 1, filter: "brightness(1) blur(0px)" }],
       { duration: big ? 420 : 320, easing: "ease-out" });
-    animate(die.querySelector(".trpg-rs-spin"), [{ scale: "1.22 .78" }, { scale: ".92 1.1", offset: .45 }, { scale: "1 1" }], { duration: 260, easing: EASE.soft, fill: "none" });
+    // 着地後は確定した出目を一度だけ描き、軽い揺れ戻しは同じ面を合成して見せる。
+    if (!still) animate(die.querySelector(".trpg-rs-spin"), [
+      { scale: "1.12 .88", rotate: "-4deg" }, { scale: ".97 1.04", rotate: "2deg", offset: .4 }, { scale: "1 1", rotate: "0deg" },
+    ], { duration: 300, easing: EASE.soft, fill: "none" });
     animate(die.querySelector(".trpg-rs-ring"), [{ opacity: 1, scale: ".3" }, { opacity: 0, scale: hot ? "3.6" : big ? "2.8" : "2.1" }],
       { duration: hot ? 760 : 480, easing: EASE.out });
     sparks(die, count(hot ? 22 : big ? 14 : 9), hot ? ["#ffe08a", "#fff", "#ffb84a"] : cold ? ["#8ea2c4", "#c9d6ee"] : ["#fff3c9", "#ffd76a"], hot ? [160, 320] : [110, 220]);
@@ -313,7 +322,7 @@ export function playRollShow(host, show) {
   // ---- 1. 幕と見出し ----
   if (!show.seamless) {
     animate(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "linear" });
-    animate(node.querySelector(".trpg-rs-veil"), [{ clipPath: "polygon(0 0, 0 0, -30% 100%, -30% 100%)" }, { clipPath: "polygon(0 0, 130% 0, 100% 100%, -30% 100%)" }], { duration: 300, easing: EASE.out });
+    if (!lite) animate(node.querySelector(".trpg-rs-veil"), [{ clipPath: "polygon(0 0, 0 0, -30% 100%, -30% 100%)" }, { clipPath: "polygon(0 0, 130% 0, 100% 100%, -30% 100%)" }], { duration: 300, easing: EASE.out });
   }
   animate(lines, [{ opacity: 0 }, { opacity: .32, offset: .3 }, { opacity: .14 }], { duration: 900, easing: "ease-out" });
   animate(head, [{ opacity: 0, transform: "translateX(-120px) skewX(-20deg)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: 80, easing: EASE.out });
@@ -349,15 +358,18 @@ export function playRollShow(host, show) {
     })), { duration: end });
     animate(die, [{ opacity: 0 }, { opacity: 1 }], { duration: 80, composite: "replace" });
     if (die.dataset.render !== "3d") animate(die.querySelector(".trpg-rs-spin"), spins.map(([t, r]) => ({ offset: t / end, rotate: r + "deg" })), { duration: end, easing: "linear" });
-    animate(die.querySelector(".trpg-rs-shadow"), points.map(([t, , y, s]) => ({ offset: t / end, opacity: Math.max(.08, .6 + y / 500), scale: String(Math.max(.4, 1 - Math.abs(y) / 420) * s), translate: `0 ${-y}px` })), { duration: end });
+    animate(die.querySelector(".trpg-rs-shadow"), points.map(([t, , y, s]) => ({
+      offset: t / end, opacity: Math.max(.08, .78 - Math.abs(y) / 180),
+      scale: String(Math.max(.4, 1 - Math.abs(y) / 160)), translate: `0 ${Math.max(0, -y) / s}px`,
+    })), { duration: end });
   }
   // 先に止まる1個: 左下の手前から投げ込まれ、跳ねて止まる。
-  const firstRest = 880;
+  const firstRest = 760;
   if (thrown === null) {
     const side = first === 0 ? -1 : 1;
-    fly(first, [[0, side * 820, 320, 1.9], [300, side * 300, -220, 1.36], [540, 0, 0, 1], [660, 0, -70, 1.06], [770, 0, 0, 1], [830, 0, -12, 1.01], [firstRest, 0, 0, 1]],
-      [[0, side * -980], [540, side * -140], [770, side * -18], [firstRest, 0]]);
-    after(540, () => { shake(6, 220, 1); sound("die"); });
+    fly(first, [[0, side * 405, 410, 1.48], [245, side * 66, -30, 1.16], [420, -side * 22, 0, 1], [540, -side * 12, -42, 1.06], [650, 0, 0, 1], [710, 0, -10, 1.01], [firstRest, 0, 0, 1]],
+      [[0, side * -980], [420, side * -140], [650, side * -18], [firstRest, 0]]);
+    after(420, () => { shake(6, 220, 1); sound("die"); });
     after(firstRest, () => reveal(first));
   } else {
     // 振り直し: 残した1個は目を見せたまま卓にいて、少し沈んでいる。
@@ -370,8 +382,8 @@ export function playRollShow(host, show) {
   {
     const side = last === 0 ? -1 : 1;
     // 着地の後 90ms は動かさない（止め）。それから小さく跳ねて落ち着く。
-    fly(last, [[0, side * 860, 340, 1.95], [380, side * 320, -230, 1.45], [hoverAt, side * 70, -190, 1.3],
-      [hoverAt + hover / 2, side * 40, -205, 1.32], [hoverAt + hover, side * 15, -195, 1.34], [hoverAt + hover + 110, 0, -235, 1.42], [slamAt, 0, 0, 1],
+    fly(last, [[0, side * 480, 540, 1.65], [380, side * 38, 94, 1.25], [hoverAt, -side * 14, -16, 1.17],
+      [hoverAt + hover / 2, -side * 23, -36, 1.2], [hoverAt + hover, -side * 17, -20, 1.18], [hoverAt + hover + 110, -side * 10, -42, 1.2], [slamAt, 0, 0, 1],
       [slamAt + 90, 0, 0, 1], [slamAt + 190, 0, -30, 1.03], [slamAt + 290, 0, 0, 1]],
     [[0, side * 1100], [380, side * 420], [hoverAt, side * 150], [hoverAt + hover, side * 60], [slamAt, 0], [slamAt + 290, 0]]);
     // 立体のダイスの回り方: 宙では速く、「ため」の間はゆっくり、叩きつけでまた速くなって、着地の瞬間に出目の面で止まる。
@@ -380,18 +392,14 @@ export function playRollShow(host, show) {
       solids[last].progress = t => t <= hoverAt ? .55 * (1 - (1 - t / hoverAt) ** 2)
         : t <= h1 ? .55 + .1 * (t - hoverAt) / hover
         : t < slamAt ? .65 + .35 * (1 - (1 - (t - h1) / (slamAt - h1)) ** 1.5) : 1;
-      solids[last].landAt = slamAt;
     }
     // 宙で「ため」ている間は、コマ送りもゆっくり（スローモーション）。叩きつける直前に速さが戻る。
     after(hoverAt, () => { if (dieNodes[last].dataset.state === "tumbling") dieNodes[last].dataset.state = "hover"; });
     after(hoverAt + hover, () => { if (dieNodes[last].dataset.state === "hover") dieNodes[last].dataset.state = "tumbling"; });
   }
 
-  if (solids[first]) {
-    if (thrown === null) {
-      solids[first].progress = t => t >= firstRest ? 1 : 1 - (1 - t / firstRest) ** 2.4;
-      solids[first].landAt = firstRest;
-    } else solids[first].progress = () => 1;
+  if (solids[first] && thrown === null) {
+    solids[first].progress = t => t >= firstRest ? 1 : 1 - (1 - t / firstRest) ** 2.4;
   }
   // 投げ込みからの経過時間で回す。performance.now と rAF の時刻はデバッグの倍速にも一緒に追従する。
   if (solids.some(Boolean)) {
@@ -402,15 +410,15 @@ export function playRollShow(host, show) {
       const t = Math.max(0, now - t0);
       let moving = false;
       for (const solid of solids) {
-        if (!solid) continue;
-        const e = Math.min(1, Math.max(0, solid.progress(t)));
-        let theta = solid.turns * (1 - e), axis = solid.axis;
-        const after = solid.landAt != null ? t - solid.landAt : -1;
-        if (after >= 0 && after < 360) { theta = .1 * Math.sin(after / 360 * Math.PI * 3) * (1 - after / 360); axis = [1, 0, 0]; }
-        if (e < 1 || (after >= 0 && after < 360)) moving = true;
-        // 先に止まったダイスと、振り直しで残したダイスは同じ絵を保つ。
-        if (theta || !solid.atRest) solid.d3.draw(pose(solid.R, axis, theta), { fast: Math.abs(theta) > 0.35 });
-        solid.atRest = theta === 0;
+        if (!solid || solid.atRest) continue;
+        const theta = solid.turns * (1 - solid.progress(t));
+        if (!theta) continue; // reveal が最後の姿勢を必ず描く
+        moving = true;
+        // 120Hz の画面や回転の止まり際に、ほぼ同じ面を続けて描かない。位置と影は WAAPI で動き続ける。
+        if (t - solid.lastPaint < 15 || Math.abs(theta - solid.angle) < .018) continue;
+        solid.d3.draw(pose(solid.R, solid.axis, theta), { fast: true });
+        solid.angle = theta;
+        solid.lastPaint = t;
       }
       if (moving) frameId = requestAnimationFrame(frame);
     };
@@ -434,7 +442,7 @@ export function playRollShow(host, show) {
     if (!decided) {
       sound("tension");
       node.dataset.phase = "tension";
-      zoom(1.07, hover + 260, `${REST[last][0]}px ${REST[last][1] - 120}px`, "ease-in");
+      zoom(1.035, hover + 260, "50% 34%", "ease-in");
       animate(vignette, [{ opacity: 0 }, { opacity: .9 }], { duration: hover, easing: "ease-in" });
       animate(lines, [{ opacity: .14 }, { opacity: .5 }], { duration: hover, easing: "ease-in" });
       const beats = Math.max(1, Math.floor(hover / 380));
@@ -456,7 +464,7 @@ export function playRollShow(host, show) {
       const from = camScale;
       unzoom();
       camera.style.transformOrigin = `${REST[last][0]}px ${REST[last][1]}px`;
-      zooms.push(animate(camera, [{ scale: String(from) }, { scale: "1.13", offset: .25 }, { scale: ".98", offset: .7 }, { scale: "1" }], { duration: 420, easing: EASE.out, fill: "backwards" }));
+      zooms.push(animate(camera, [{ scale: String(from) }, { scale: "1.055", offset: .25 }, { scale: ".98", offset: .7 }, { scale: "1" }], { duration: 420, easing: EASE.out, fill: "backwards" }));
       after(440, unzoom);
     }
     animate(vignette, [{ opacity: decided ? 0 : .9 }, { opacity: 0 }], { duration: 400, easing: "ease-out" });
@@ -485,12 +493,17 @@ export function playRollShow(host, show) {
   const ease = t => 1 - (1 - t) ** 3, timeAt = p => 1 - Math.cbrt(1 - p);
   const filled = at(total), surge = special === "critical" && total < goal;
   after(meterAt, () => {
+    // つまみの移動距離も卓の座標。毎フレーム left の再配置を避ける。
+    const width = meter.clientWidth;
+    const tipAt = fraction => ({ transform: `translateX(${fraction * width}px)` });
     animate(fill, [{ scale: "0 1" }, { scale: `${filled} 1` }], { duration: meterMs, easing: "cubic-bezier(.33,1,.68,1)" });
-    animate(head2, [{ left: "0%" }, { left: filled * 100 + "%" }], { duration: meterMs, easing: "cubic-bezier(.33,1,.68,1)" });
-    const steps = 14;
+    animate(head2, [tipAt(0), tipAt(filled)], { duration: meterMs, easing: "cubic-bezier(.33,1,.68,1)" });
+    const steps = 14, digits = sumNumber.querySelector(".c");
     for (let n = 1; n <= steps; n++) after(meterMs * n / steps, () => {
       const value = Math.round(lo + (total - lo) * ease(n / steps));
-      sumNumber.replaceChildren(word(n === steps ? total : value, "sum"));
+      const label = String(n === steps ? total : value);
+      if (digits.dataset.c === label) return;
+      digits.dataset.c = digits.textContent = label;
       sum.dataset.zone = value >= goal ? "success" : value >= mixed ? "mixed" : "trouble";
       meter.dataset.zone = sum.dataset.zone;
     });
@@ -511,7 +524,7 @@ export function playRollShow(host, show) {
       after(meterMs + 60, () => {
         meter.dataset.surge = "true";
         animate(fill, [{ scale: `${filled} 1` }, { scale: `${at(shown)} 1` }], { duration: 240, easing: EASE.out });
-        animate(head2, [{ left: filled * 100 + "%" }, { left: at(shown) * 100 + "%" }], { duration: 240, easing: EASE.out });
+        animate(head2, [tipAt(filled), tipAt(at(shown))], { duration: 240, easing: EASE.out });
         after(140, breakFlag);
       });
     }
@@ -541,13 +554,11 @@ export function playRollShow(host, show) {
     }
     // 中央寄せ（CSS の translate: -50% -50%）を保ったまま、右から入って少しずつ流れる。
     animate(verdictMega, [{ opacity: 0, translate: "-30% -50%" }, { opacity: 1, translate: "-50% -50%", offset: .25 }, { opacity: 1, translate: "-53% -50%" }], { duration: 2200, easing: EASE.out });
-    // サイコロは少し退いて、言葉を主役に（合計とゲージは届いたかを見せるので、そのまま）。
-    // スマホではぼかしを省き、暗くするだけにする（ぼかしの再描画が一番重い）。
-    for (const part of [...dieNodes, ...plus, chip, needNode]) {
-      animate(part, lite ? [{ filter: "brightness(1)" }, { filter: "brightness(.5)" }]
-        : [{ filter: "brightness(1) blur(0px)" }, { filter: "brightness(.5) blur(2px)" }], { duration: 260, easing: "ease-out" });
+    // 評価の下の出目は退き、補正と合計は読めるままに。ぼかしなしの合成だけで切り替える。
+    for (const die of dieNodes) {
+      animate(die, [{ opacity: 1, scale: "1" }, { opacity: .22, scale: ".9" }], { duration: 320, easing: EASE.out });
     }
-    dieNodes.forEach(die => animate(die, [{ scale: "1" }, { scale: ".9" }], { duration: 320, easing: EASE.out }));
+    animate(plus[0], [{ opacity: 1 }, { opacity: 0 }], { duration: 180 });
     animate(tint, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
     if (logo) {
       // 動きは slamLogo() が付けた。光と後光だけここで。
@@ -711,7 +722,7 @@ export function showRollChoice(host, opts) {
     el("em.trpg-rs-pick-odds", { text: choice.odds || "" }),
   ]));
   const keep = el("button.trpg-rs-keep", { type: "button", dataset: { test: opts.keep?.test || "trpg-show-keep" }, onclick: finish(() => opts.onKeep()) }, [opts.keep?.text || "このまま"]);
-  // data-picks: 札の数（横の舞台は、札と「このまま」を1列に並べる。trpg-roll-show.css）
+  // 札の数で、縦の卓の顔の大きさを合わせる（trpg-check.css）。
   const panel = el("div.trpg-rs-choose", { role: "group", "aria-label": opts.prompt || "スキル", dataset: { picks: String(cards.length) } }, [el("p.trpg-rs-choose-prompt", { text: opts.prompt || "" }), ...cards, keep]);
   const camera = el("div.trpg-rs-camera", [head, goalNode, ...dieNodes.map(d => d.die), plus, verdict, panel].filter(Boolean));
   const node = el("div.trpg-roll-show.trpg-rs-choosing", { dataset: { phase: "choose", tone, rolled: String(!!dice) } },
@@ -724,10 +735,7 @@ export function showRollChoice(host, opts) {
   function cleanup() { host.removeEventListener("keydown", onKey, true); node.remove(); }
   host.addEventListener("keydown", onKey, true);
   host.append(node);
-  const fit = Math.min(1, (node.clientWidth || 1280) / 1280, (node.clientHeight || 720) / 720);
-  if (fit < 1) node.querySelector(".trpg-rs-fit").style.transform = `scale(${fit})`;
-  // 立体のダイス（劇場と同じ絵）。投げる前は、20の面を少し傾けて置いておく
-  const pixelRatio = (typeof devicePixelRatio === "number" ? devicePixelRatio : 1) * fit;
+  const pixelRatio = dieResolution(node.querySelector(".trpg-rs-fit"));
   dieNodes.forEach(({ die, value }, i) => {
     const d3 = createD20(die.querySelector(".trpg-rs-d3"));
     if (!d3) { die.querySelector(".trpg-rs-spin").prepend(el("span.trpg-rs-body")); return; }

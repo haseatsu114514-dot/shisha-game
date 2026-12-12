@@ -1,5 +1,5 @@
 // 投票の講評。配合、各工程で記録した温度、完成した一台の制作ランクを読む。
-import { drawMatchBonus } from "./draw-feel.js";
+import { drawMatchBonus, finalDrawBonus } from "./draw-feel.js";
 import { DB } from "../core/data.js";
 import { pickFresh } from "../core/util.js";
 import { flavorFamily } from "../core/flavor-mastery.js";
@@ -74,7 +74,9 @@ export function ballotRankComment(judge, grade) {
 }
 
 
-export function ballotDrawComment(judge, round, craft, recipients) {
+export function ballotDrawComment(judge, round, craft, recipients, finalOnly = false) {
   const voted = recipients.some(gift => gift.id === "hajime" && gift.points > 0);
-  return voted && drawMatchBonus(judge, round - 1, craft) ? DB.broadcast.judgeBallot?.[judge]?.drawMatch : null;
+  // 最終評価だけの試合（FVO）は、最後の票で各審査員の好みをまとめて見る。
+  const matched = finalOnly && round === 4 ? finalDrawBonus(judge, craft) : drawMatchBonus(judge, round - 1, craft);
+  return voted && matched ? DB.broadcast.judgeBallot?.[judge]?.drawMatch : null;
 }

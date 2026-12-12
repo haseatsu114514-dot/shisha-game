@@ -1,9 +1,10 @@
-import { drawMatchBonus } from "../craft/draw-feel.js";
+import { drawMatchBonus, finalDrawBonus } from "../craft/draw-feel.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
-import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND,
+  finalOnlyPick, passFinalOnlyRound } from "./tournament-ballot.js";
 import { initialBaseVotes } from "./tournament-base-votes.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 // 第2章の保存境界と持ち点。第1章のstate.tournament/固定逆転票には触れない。
@@ -28,6 +29,9 @@ export const SPEND = STANDARD_SPEND;
 // 2026-11-20（#3916・WIN10）: ふつうの腕前の優勝率を約6割にするため、3人とも77/80/78から+6した
 // （`node remake/tools/balance/measure.mjs --chapter 2 --n 300 --seed 1`）。
 export const RIVAL_QUALITY = { ageha: 83, kumicho: 86, kuraudo: 84 };
+// 最終評価だけで決める試合（FVO01）で、3人の出来に足す差。途中の票があった頃と同じ優勝率（ふつうの腕前で約6割）にそろえる
+// （`node remake/tools/balance/measure.mjs --chapter 2 --n 300 --seed 1`。C1のふつう: 途中の票 171/300 → 174/300。`--mid-votes` で旧方式）。
+export const CH2_FINAL_RIVAL_SHIFT = 1.8;
 
 // 審査員の品質比重・好み比重の正本定義（qualityWeight + prefWeight = 1.0）。
 // maxPrefDelta は設定パラメータではなく、BASE_PREF_SCALE * prefWeight から一意に導出する。
@@ -92,7 +96,8 @@ export function startAttempt(value, craft) {
   p.attempts++;
   Object.assign(p, { stage: "craft", step: 0, craft: copy(craft), rollback: null,
     rivalForm: drawRivalForm(Object.keys(RIVAL_QUALITY), value.weatherSeed, 2, p.attempts),
-    personalBallots: true, comparisonBallot: true, closeRace: true,
+    // 票は最後の一回だけ（FVO01）。比較票は途中の回の仕組みなので使わない。
+    personalBallots: true, comparisonBallot: false, closeRace: true, finalOnly: true,
     votes: Object.fromEntries(judges.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
     judged: Object.fromEntries(judges.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
     baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null });
@@ -113,13 +118,18 @@ export function finishStep(value, craft) {
   return finishTournamentStep(p, craft);
 }
 
-/** 1回投入した点は保存後も戻らない。各審査員の累計を常に10以内にする。 */
+/**
+ * 1回投入した点は保存後も戻らない。各審査員の累計を常に10以内にする。
+ * 最終評価だけの試合（p.finalOnly・FVO01）は、途中の3回は票を入れずに回だけ進め、最後に4台を並べて 4・3・2・1 点を配る。
+ */
 export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
   if (round !== p.voted || round < 0 || round >= SPEND.length) return false;
+  if (passFinalOnlyRound(p, round, SPEND.length)) return true;
+  const shift = p.finalOnly ? CH2_FINAL_RIVAL_SHIFT : 0;
   const quality = Object.fromEntries(Object.entries(rivalScores(RIVAL_QUALITY, p.rivalForm)).map(([id, base]) => {
     const lifted = liftRivalScore(base, carryP, 2);
     observeRivalScore(base, carryP, 2, lifted);
-    return [id, lifted];
+    return [id, lifted + shift];
   }));
   quality.hajime = bounded(performance);
   const lastVotes = {}, judges = chapterTwoJudges(p), prefer = {}, amounts = {};
@@ -128,19 +138,19 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     const hajimeScore = prefByJudge && judge in prefByJudge
       ? evaluateJudgeScore(judge, quality.hajime, prefByJudge[judge])
       : quality.hajime;
-    const drawBonus = drawMatchBonus(judge, round, p.craft);
+    const drawBonus = p.finalOnly ? finalDrawBonus(judge, p.craft) : drawMatchBonus(judge, round, p.craft);
     const scoreOf = (c) => (c === "hajime" ? hajimeScore + drawBonus : quality[c]) + (bias[c] || 0);
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, byChapterTwoTie,
       p.comparisonBallot, p.rivalForm,
     );
-    const amount = judgeSpendPlan(p, judge)[round], row = p.votes[judge];
+    const amount = p.finalOnly ? 10 : judgeSpendPlan(p, judge)[round], row = p.votes[judge];
     const available = 10 - Object.values(row).reduce((sum, n) => sum + n, 0);
     if (available < amount) throw new ChapterSaveError(2, "審査員の持ち点が不足しています", "_ch2_tournament.votes." + judge);
-    // 表示専用（#909）。この回に誰へ何点入れたか。得点・順位の計算には使わない。
-    lastVotes[judge] = roundPick(first, second, amount);
-    amounts[judge] = amount;
     prefer[judge] = [...CONTESTANTS].sort((a, b) => scoreOf(b) - scoreOf(a) || byChapterTwoTie(a, b));
+    // 表示専用（#909）。この回に誰へ何点入れたか。得点・順位の計算には使わない。
+    lastVotes[judge] = p.finalOnly ? finalOnlyPick(prefer[judge], amount) : roundPick(first, second, amount);
+    amounts[judge] = amount;
   }
   p.quality = quality;
   // 接戦の試合（VBD04）は、審査の票で順位を決め、見せる票は差を詰めて配る。

@@ -49,7 +49,7 @@ const DIALOGUE_FILES = [
   "ch1_tsumugi", "ch1_rio", "ch1_ageha", "ch1_spots", "ch1_events", "ch1_incognito",
   "remake_ch1", // リメイク版の進行で使う短い場面（旧版 web/ は読まない）
   "ch1_interval",
-  "ch1_bonds", // 交友の締めくくり（好感度MAX）と途中の恋愛／友情の質問（daily/bonds.js）
+  "ch1_bonds", // 交友の締めくくり（好感度MAX）、途中の恋愛／友情の質問、各章の店主との練習の約束
   "samechan", // 帰り道の出会いと、章2からのシーシャーク
   "craft_inner_voice", // 自主練の作業中・工程終了後のはじめの内心
   "venue_hours", // 店主の案内と街の昼夜差分
