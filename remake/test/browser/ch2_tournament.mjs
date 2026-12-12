@@ -719,13 +719,18 @@ await suite('ch2-tournament',async check=>{
     await page.locator(t('continue')).tap();await page.locator(t('defeat')).waitFor();
     await page.locator(t('retry')).tap();await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
     await page.locator(t('craft-start')).tap();
-    // 最終評価だけの試合（FVO01）は途中の板が無いので、結果の板まで作り切ってから確かめる。
-    await page.locator(t('result')).waitFor({timeout:90000});const retried=await get(page);
-    // 結果まで作り切ったので、記録は負けた一台と再挑戦の一台の2つ。葉の消費は再挑戦の一台分だけ（負けた一台の分は戻る）。
-    assert.equal(retried.flags._ch2_tournament.attempts,2);assert.equal(retried.flags._ch2_tournament.history.length,2);
-    assert.equal(retried.flags._ch2_tournament.history[0].rank,loss.flags._ch2_tournament.result.rank);
+    // 最終評価だけの試合（FVO01）は途中の板が無い。最初の回を吸い終えた瞬間の状態を、そのまま写して確かめる。
+    const retried=await (await page.waitForFunction(()=>{const s=window.__remake?.state,p=s?.flags?._ch2_tournament;
+      return p?.attempts===2&&p.voted>=1&&!p.result&&structuredClone(s);},null,{timeout:90000})).jsonValue();
+    assert.equal(retried.flags._ch2_tournament.history.length,1);
+    assert(Object.values(retried.flags._ch2_tournament.votes).every(row=>Object.values(row).every(n=>n===0)),'No points before the final vote');
     assert.equal(retried.flavorStock.double_apple,before.flavorStock.double_apple-8);
     assert.equal(retried.money,before.money);assert.deepEqual(retried.tournament,before.tournament);
+    // 結果まで作り切ると、記録は負けた一台と再挑戦の一台の2つ。葉は再挑戦の一台分のまま、所持金は優勝賞金の分だけ動く。
+    await page.locator(t('result')).waitFor({timeout:90000});const finished=await get(page),p=finished.flags._ch2_tournament;
+    assert.equal(p.history.length,2);assert.equal(p.history[0].rank,loss.flags._ch2_tournament.result.rank);
+    assert.equal(finished.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(finished.money,before.money+(p.prizeReceived||0));
     await assertFits(page,'.ch2-contest .btn, .ch2-contest-rival');
   },{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   for(const touch of [false,true]) await check(`${touch?'touch-':''}native-mix-manual-save-load-and-single-stock-cost`,async page=>{
