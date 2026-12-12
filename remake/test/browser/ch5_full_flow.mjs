@@ -24,7 +24,7 @@ async function chooseDubaiSpot(page, pin) {
   const selected = vertical.locator("..");
   if (await selected.getAttribute("aria-current") !== "true") {
     await vertical.dispatchEvent("click");
-    await page.locator(`[data-spot="${pin}"][aria-current="true"]`).waitFor();
+    await page.locator(`[data-spot="${pin}"][aria-current="true"]`).waitFor({ state: "attached" });
   }
   await page.locator(dt("vt-a")).dispatchEvent("click");
 }

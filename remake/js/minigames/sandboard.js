@@ -6,7 +6,7 @@ import { SANDBOARD_RULES_VERSION, desertDisplayBests, readResult } from "./deser
 
 export function runSandboard({
   host, signal, tutorial = false, tier = "easy", tiers = ["easy"], cleared = [],
-  rivals = ["noor"], naruSlot = true, reducedMotion = false, bests, legacyBest, tierNotes, onTier, onResult,
+  rivals = ["noor"], naruSlot = true, reducedMotion = !!config.reduceShake, bests, legacyBest, tierNotes, onTier, onResult,
 } = {}) {
   if (!host || signal?.aborted) return Promise.resolve({ results: [], practiced: false });
 
