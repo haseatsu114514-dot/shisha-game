@@ -71,6 +71,7 @@ class Node {
   }
 }
 
+const FRAME_MS = 16;
 async function harness({ learned = false, noWobble = false, lessons = [], auto = null, tournament = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
@@ -142,7 +143,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
   const until = async predicate => {
     for (let step = 0; step < 4000; step++) {
       await flush(); if (predicate()) return;
-      now += 16; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));
+      now += FRAME_MS; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));
     }
     throw Error(`Native pull fixture did not reach the requested state: ${JSON.stringify({ now, frames: frames.size, button: find("pull-stop")?.disabled, pos: panel.querySelector(".pg-needle").dataset.pos, choosing: !!find("care-coal-0") })}`);
   };
@@ -185,7 +186,10 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
         }
       }
       await until(() => find("pull-stop") && !find("pull-stop").disabled);
-      await beforePull?.(find, panel, until);
+      if (beforePull) await beforePull(find, panel, ms => {
+        const end = now + ms;
+        return until(() => now >= end);
+      });
       for (const target of positions) {
         await until(() => !find("pull-stop").disabled && Math.abs(Number(panel.querySelector(".pg-needle").dataset.pos) / 100 - target) < .015);
         const before = metrics.temperature;
@@ -214,9 +218,8 @@ async function needleAt(rig, round = 0) {
   cs.equip.rig = rig;
   if (round) cs.pull = { temp: model.temperatureBands(cs).center };
   let pos;
-  await h.run(cs, round, round ? [.5] : [.5, .5], 1, { async beforePull(find, panel, until) {
-    let ticks = 0;
-    await until(() => ticks++ === 8);
+  await h.run(cs, round, round ? [.5] : [.5, .5], 1, { async beforePull(find, panel, advance) {
+    await advance(8 * FRAME_MS);
     pos = Number(panel.querySelector(".pg-needle").dataset.pos);
   } });
   return pos;

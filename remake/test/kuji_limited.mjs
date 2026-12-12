@@ -231,9 +231,9 @@ assert.equal(t.state.money, 50000, "ほかのくじでもお金は使わない")
 const d = setup({ money: 50000, tickets: 20 }), drawnBox = boxOf(g, "stand_custom_melty");
 await d.draw(g, drawnBox, "ticket");
 assert.equal(drawnBox.drawn, 1);
-assert.equal(d.state.flags._sumi_rig_returned, true, "卓上台を借りる前の当選でも、以後借りない");
 assert.equal(d.state.kujiTickets, 0, "くじ券を20枚使った");
 assert.equal(d.saves, 1, "引いたら1回保存");
+assert.equal(d.state.flags._sumi_rig_returned, true, "卓上台を借りる前の当選でも、以後借りない");
 assert.deepEqual([...d.reveals], [1], "保存してから演出");
 await d.draw(g, drawnBox, "ticket");
 assert.equal(d.saves, 1, "くじ券が足りず引けなければ保存しない");
