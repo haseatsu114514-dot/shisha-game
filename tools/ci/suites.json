@@ -185,6 +185,12 @@
       "run": ["node remake/test/dot_art.mjs"]
     },
     {
+      "id": "photo-art",
+      "title": "Photo-style backgrounds: shop interiors always use the normal art, others keep switching",
+      "kind": "quick",
+      "run": ["node remake/test/photo_art.mjs"]
+    },
+    {
       "id": "portrait-style-browser",
       "title": "Portrait setting on desktop/touch, partial artwork, companions and save isolation",
       "kind": "browser",
