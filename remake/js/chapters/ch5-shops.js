@@ -122,6 +122,11 @@ async function loadShopScenes(entry) {
   if (talk && talk.file !== "ch5_shops") await loadScenes(talk.file, [talk.scene]);
 }
 
+// 自主来店を終えた印（daily/spots.js の visitRival と同じ）。visitChar で来店回数を記録したときはこの印のみ。
+function markHomeVisit(id) {
+  state.flags[`_spot_guide_${id}`] = true;
+}
+
 /** 元の店と同じ来店回数・印。 */
 function recordRegularVisit(entry) {
   const id = entry.talkWith;
@@ -131,7 +136,7 @@ function recordRegularVisit(entry) {
     // 柚ヶ谷の通い訪問の回数（ch2-preparation.js の小会話の巡回）にも数える
     const regular = state.flags._ch2_talks ||= {};
     regular[id] = (regular[id] || 0) + 1;
-  } else state.flags[`_spot_guide_${id}`] = true; // 自主来店を終えた印（daily/spots.js の visitRival と同じ）
+  } else markHomeVisit(id);
 }
 
 const homeFinaleDue = entry => !entry.firstTalk && ["naru", "kumicho", "kuraudo"].includes(entry.talkWith)
@@ -179,7 +184,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
     if (!await visitChar("minto") || state !== owner) return unused;
     addMoney(-entry.cost, { shishaShop: true });
     addStamina(entry.stamina);
-    state.flags._spot_guide_minto = true;
+    markHomeVisit(entry.talkWith);
     await consultLessons("minto", { bg: sceneBg(entry.bg, timeOfDay()).url });
     return { used: true, exerted: true };
   }

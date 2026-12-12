@@ -26,6 +26,7 @@ const STREET = "res://assets/backgrounds/bg_street.png";
 
 const L = () => DB.lover || {};
 const dayTotal = relationshipDayTotal;
+const friendFlag = id => `_friend_${id}`;
 export const isLover = (id) => (state.lovers || []).includes(id);
 // 告白・デート・恋人の節目は仕事を離れた私的な場面（みんとは本名を聞いた後なら「栞さん」と呼ぶ）
 const privateCall = (id) => callName(id, state, { context: "private" });
@@ -63,7 +64,7 @@ export function romanceRouteEligible(id) {
     || !(state.romanceChoices?.bond_q2_samechan?.value > 0))) return false;
   const answers = Object.values(state.romanceChoices || {}).filter((a) => a?.char === id);
   return !!id && finale?.route === "romance" && answers.length > 0 && answers.every((a) => a.value > 0)
-    && !isLover(id) && !state.flags[`_friend_${id}`];
+    && !isLover(id) && !state.flags[friendFlag(id)];
 }
 
 export const romanceRouteOpen = id => romanceRouteEligible(id) && !!DB.dialogues[`confession_${id}`];
@@ -88,8 +89,8 @@ function becomeLovers(id) {
  * 絆の段・記念日の起点・読んだ場面は前のまま。「友達のまま」の印を外して、付き合う処理をもう一度通す
  */
 export function rejoinLover(id) {
-  if (isLover(id) || !state.flags[`_friend_${id}`]) return false;
-  delete state.flags[`_friend_${id}`];
+  if (isLover(id) || !state.flags[friendFlag(id)]) return false;
+  delete state.flags[friendFlag(id)];
   becomeLovers(id);
   return true;
 }
@@ -99,14 +100,14 @@ export function onDialogueEnter(id, dlg) {
   const m = /^confession_(\w+)_(accept|reject)$/.exec(id || "");
   // ましろの寄り道で友情を選んだ後、古い候補や再読から accept の metadata へ来ても上書きしない。
   if ((m?.[1] === "mashiro" || dlg?.metadata?.set_romance === "mashiro") && (isLover("mashiro")
-    || state.flags._friend_mashiro || state.finales?.mashiro?.route === "friend"
+    || state.flags[friendFlag("mashiro")] || state.finales?.mashiro?.route === "friend"
     || Object.values(state.romanceChoices || {}).some(a => a?.char === "mashiro" && a.value === 0))) return;
   if (m) {
     // この新規ルートは正式な締めくくりからだけ成立。既存の友人/恋人を再読で変更しない。
     if (m[1] === "samechan" && !romanceRouteOpen("samechan")) return;
     if (m[1] === "hiyori" && !romanceRouteOpen("hiyori")) return;
     if (m[2] === "accept") becomeLovers(m[1]);
-    else state.flags[`_friend_${m[1]}`] = true; // 友達のまま（以後この告白は出ない）
+    else state.flags[friendFlag(m[1])] = true; // 友達のまま（以後この告白は出ない）
   }
   const r = dlg?.metadata?.set_romance;
   if (r && (r !== "hiyori" || romanceRouteOpen(r))) becomeLovers(r);
