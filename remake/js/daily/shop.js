@@ -10,7 +10,7 @@ import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME,
 import { el, yen, sleep } from "../core/util.js";
 import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
 import { DB, bgUrl, img, makingUrl } from "../core/data.js";
-import { TOURNAMENT_STAND } from "../core/scene-art.js";
+import { TABLETOP_STAND, TOURNAMENT_STAND } from "../core/scene-art.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
@@ -119,8 +119,8 @@ const BOWL_ART = {
 function equipmentArtwork(item) {
   if (!item) return null;
   if (item.type === "charcoal") return SHOP_EQUIPMENT_ART[coalShape(item.id) + "_charcoal"];
-  if (item.id === "home_rig_pro") {
-    const { file, crop, size } = TOURNAMENT_STAND;
+  if (item.id === "home_rig_pro" || item.id === "home_rig_set") {
+    const { file, crop, size } = item.id === "home_rig_pro" ? TOURNAMENT_STAND : TABLETOP_STAND;
     return { url: img(`ui/scene_props/${file}`), box: crop, size };
   }
   const base = DB.equipById[equipmentBaseArt(item)] || item;
