@@ -141,6 +141,12 @@ const EQUIPMENT_USE = {
   cube_charcoal: ["大容量・デンスにも熱を入れやすい", "温度の上がりすぎに注意"],
   kumogama_phunnel: ["最大16g。適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
   lotos_plus: ["アルミ不要の全サイズ対応。熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
+  frost_silicone: ["最大14g。調整中の温度のぶれを30%抑える", "フォースフェクタとフワリの低温向きの葉は適温の低めを狙おう"],
+  flare_amaburst: ["高火力で炭交換が25%短い。熱安定+3", "一口の温度上昇が大きいので過熱に注意"],
+  moon_phunnel: ["最大18g。適温幅が15%広く冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
+  crown_lid: ["全サイズ対応。適温幅+12%・熱安定+6", "熱が長持ちするので炭の足しすぎに注意"],
+  obsidian_straight: ["最大20g。冷めにくく調整中のぶれを25%抑える", "小型のタヌキッシュリッドは使えない"],
+  aurora_lotos: ["一口が穏やかでぶれが少ない。熱安定+8", "温度を大きく上げる時は早めに動こう"],
   dr_kemuri_proto_hmd: ["全サイズ対応。適温幅がやや広く、葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
   dense_flat_charcoal: ["フラット炭より熱が長持ちし、短い蒸らしでも温まる", "炭を選べるのはキューブ炭を覚えてから"],
   dense_cube_charcoal: ["キューブ炭より熱が長持ちし、短い蒸らしでも温まる", "温度の上がりすぎに注意"],
@@ -162,10 +168,23 @@ export function equipmentGuide(item, currentId, pieces) {
   const target = equipSpecOf(item.id, pieces), current = equipSpecOf(currentId, pieces) || target;
   const rows = comparison ? [comparison.rows[0]] : [];
   const family = equipmentFamilyName(item);
-  if (target?.type === "bowl") rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
+  if (target?.type === "bowl") {
+    rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
+    if (!rokuroShape(item.id) && target.capacity > 12) rows.push({ label: "満量時の補正", value: `${target.hold}（12g比）` });
+  }
   if (target?.type === "hms") rows.push(
     { label: "熱の安定", value: `仕上がり補正 +${current.stabilityBonus} → +${target.stabilityBonus}` },
     { label: "対応する器", value: target.fitNote });
+  if (target?.type === "bowl" || target?.type === "hms") {
+    // 組み合わせの相性や葉量が乗る前の、機材単体の差。
+    for (const [key, label] of [
+      ["steamRate", "蒸らしの火力"], ["pullRate", "上げ吸いの反応"], ["coolingRate", "提供後の冷え方"],
+      ["wobbleRate", "調整中のぶれ"], ["exchangeTime", "炭の交換時間"],
+    ]) {
+      const before = current[key] ?? 1, after = target[key] ?? 1;
+      if (before !== after) rows.push({ label, value: `×${before.toFixed(2)} → ×${after.toFixed(2)}` });
+    }
+  }
   if (target?.type === "charcoal") {
     const heat = id => coalWarmth({ equip: { charcoal: id }, place: "triangle" });
     const before = heat(current.id), after = heat(target.id);

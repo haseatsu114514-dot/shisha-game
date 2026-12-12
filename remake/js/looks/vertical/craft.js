@@ -17,6 +17,7 @@ import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
+import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
@@ -392,7 +393,7 @@ export function createCraftScene(frame) {
       : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
-      if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+      if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
     }
     const mark = card.querySelector(".rc-evaluation");
     const title = textOf(card.querySelector(".rc-title")), evaluation = textOf(mark), next = textOf(button), disabled = button.disabled;

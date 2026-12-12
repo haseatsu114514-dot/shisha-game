@@ -49,18 +49,18 @@ const cashBackOf = p => {
   return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
 };
 // 2026-11-11 に1回の値段を1ランクずつ下げ（KJ15）、中身も値段に合わせ（KJ17）、箱の枚数を40枚前後にそろえた（KJ18・
-// オーナー「くじ自体が多すぎる気がしないでもない」→ 推奨で決定）。S賞・A賞の台と機材・ラストワン賞は値下げ前と同じ。
+// オーナー「くじ自体が多すぎる気がしないでもない」→ 推奨で決定）。v6では箱の大きさを保ち、A賞に制作で使う機材を追加。
 // price＝1回の値段、was＝値下げ前（引き途中の旧箱はこの値段のまま）。
 const EXPECTED = {
   // GCH28（2026-12-04 オーナー「くじが高くなるほどB賞以下も豪華にしたい」）: B賞・C賞の葉を値段に合わせて増やした
   // COAL06（2026-12-04 オーナー「炭とかも当たるようにしていいかも」）: A賞に炭の箱。PRO は第3章の東京店のくじから（第2章の機材くじの高密度フラット炭は外した）
   // KJC01・KJC02（2026-12-04 オーナー「くじのフレーバーはその店で売っている葉だけ」「C賞はマイナスでいいから、その分上位の賞で元が取れるように」）
-  g1000: { box: 40, total: 27350, price: 500, was: 1000 },
-  g3000: { box: 40, total: 86250, price: 1000, was: 3000 },
-  g5000: { box: 40, total: 243350, price: 3000, was: 5000 },
-  g10000: { box: 45, total: 519400, price: 5000, was: 10000 },
+  g1000: { box: 40, total: 31040, cash: 7500, price: 500, was: 1000 },
+  g3000: { box: 40, total: 111850, cash: 29800, price: 1000, was: 3000 },
+  g5000: { box: 40, total: 279800, cash: 83100, price: 3000, was: 5000 },
+  g10000: { box: 45, total: 569600, cash: 179800, price: 5000, was: 10000 },
   // 第5章の限定台くじ（KJ05）: S賞はくじ限定の台3種（非売品なので景品評価＝元の特注台の中古評価150,000円で数える）
-  g20000: { box: 30, total: 801000, s: 3, price: 10000, was: 20000 },
+  g20000: { box: 30, total: 895000, cash: 96400, s: 3, price: 10000, was: 20000 },
 };
 assert.deepEqual(Object.keys(data.grades), Object.keys(EXPECTED), '本店の箱から、新しい街ほど上位のくじを値段の順に並べる（旧500円の箱は廃止・KJ11）');
 for (const [id, g] of Object.entries(data.grades)) {
@@ -79,6 +79,7 @@ for (const [id, g] of Object.entries(data.grades)) {
   assert(g.prizes.every(p => p.type !== 'consumable' && (p.type !== 'flavor' || p.flavorId || p.flavors)), 'No no-op filler awards');
   // (1) お金は増えない: 箱を買い切って、売れる物を全部売り、持っている物が当たったときのお金も受け取っても、箱の総額の8割まで。
   const cash = [...g.prizes, g.lastOne].reduce((n, p) => n + cashBackOf(p) * p.count, 0);
+  assert.equal(cash, want.cash, `${id}: 重複時の補償とラストワン賞も含めた換金上限`);
   assert(cash <= cost * 0.8, `${id}: 戻るお金 ${cash} / 箱の総額 ${cost}`);
   assert(g.prizes.reduce((n, p) => n + resaleOf(p) * p.count, 0) < cost, 'Reselling does not create a profitable draw loop');
   // 1枚ずつ見ても、S賞以外で払った値段より高く売れる景品が箱の1割を超えない（ハズレを引き続けてお金が増えない）。

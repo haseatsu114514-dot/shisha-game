@@ -108,11 +108,12 @@ function computeBands(cs, entries, damage, flavorById) {
     ? entries.reduce((sum, [id, w]) => sum + w * MAKER_SPECS[makerOfFlavor(id, flavorById)].widthFactor, 0) : 1;
   const equippedCraft = usesCraftEquipment(cs);
   const bowl = cs?.equip?.bowl;
-  const bowlWidth = equippedCraft ? bowlSpec(bowl)?.widthFactor : EQUIP_WIDTH_FACTORS.bowl[bowl];
+  const vessel = equippedCraft ? bowlSpec(bowl) : null;
+  const bowlWidth = equippedCraft ? vessel?.widthFactor : EQUIP_WIDTH_FACTORS.bowl[bowl];
   // 教材は表示用の装備を切り替える。持ち込み制作でだけ、実際に置いた混合炭の幅を使う。
   const coalWidth = equippedCraft ? coalWarmth(cs).widthFactor : EQUIP_WIDTH_FACTORS.charcoal[cs?.equip?.charcoal];
   const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * (coalWidth ?? 1.04);
-  const delicateShare = bowl === "silicone_bowl" && equippedCraft
+  const delicateShare = vessel?.aroma === "delicate"
     ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
   const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
   const center = .54 * t + SERVING_HEAT_SHIFT;
@@ -237,6 +238,7 @@ export const EQUIP_WIDTH_FACTORS = Object.freeze({
   bowl: Object.freeze({
     ...Object.fromEntries(rokuroSpecs.map(spec => [spec.id, spec.widthFactor])),
     silicone_bowl: 1.00, hagal_80beat: 1.08, nightside_premier_hagal: 1.12, kumogama_phunnel: 1.10,
+    frost_silicone: 1.08, moon_phunnel: 1.15, obsidian_straight: 1.06,
     suyaki_hagal: 0.90, suyaki_minto: 0.90, suyaki_adam: 0.90, suyaki_naru: 0.90,
     suyaki_sumi: 0.90, suyaki_tsumugi: 0.90, suyaki_rio: 0.90, suyaki_hiyori: 0.90, suyaki_samechan: 0.90,
     suyaki_ageha: 0.90, suyaki_kumicho: 0.90, suyaki_rei: 0.90,
@@ -246,6 +248,7 @@ export const EQUIP_WIDTH_FACTORS = Object.freeze({
   hms: Object.freeze({
     lotos_hagal: 1.00, tanukish_lid: 1.08, winkwink_hagal: 1.05, amaburst_hms: 0.88, lotos_plus: 1.04,
     dr_kemuri_proto_hmd: 1.06,
+    flare_amaburst: 1.02, crown_lid: 1.12, aurora_lotos: 1.10,
   }),
   charcoal: Object.freeze({
     flat_charcoal: 1.04, cube_charcoal: 0.94, dense_flat_charcoal: 1.06, dense_cube_charcoal: 0.96,
@@ -324,9 +327,15 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   })),
   silicone_bowl: Object.freeze({
     id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,
-    steamRate: .94, pullRate: .84,
+    steamRate: .94, pullRate: .84, aroma: "delicate",
     warmup: "標準（12g）", hold: "標準（基準）",
     summary: "中央1穴のシリコン製ファンネル。熱が穏やかに入り、適温帯の感覚を掴みやすい。",
+  }),
+  frost_silicone: Object.freeze({
+    id: "frost_silicone", type: "bowl", bowlType: "phunnel", capacity: 14, widthFactor: EQUIP_WIDTH_FACTORS.bowl.frost_silicone,
+    steamRate: .94, pullRate: .84, wobbleRate: .70, aroma: "delicate",
+    warmup: "穏やか（14g）", hold: "味+8・持続+6",
+    summary: "シリコンの穏やかな熱の入り方を保ち、適温幅を8%広げる。低温向きのアメリカ系の葉は、適温の低めで香りが立つ。",
   }),
   hagal_80beat: Object.freeze({
     id: "hagal_80beat", type: "bowl", bowlType: "phunnel", capacity: 15, widthFactor: 1.08,
@@ -342,9 +351,15 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
   kumogama_phunnel: Object.freeze({
     id: "kumogama_phunnel", type: "bowl", bowlType: "phunnel", capacity: 16, widthFactor: 1.10,
-    steamRate: .98, pullRate: .97, coolingRate: .92,
+    steamRate: .98, pullRate: .97, coolingRate: .92, aroma: "firstCare",
     warmup: "やや穏やか（16g）", hold: "高め（味+16・持続+12）",
     summary: "背の高い中央の筒でシロップが葉の下へ落ちにくいファンネル。適温帯が+10%広がり、16gまで詰められる。",
+  }),
+  moon_phunnel: Object.freeze({
+    id: "moon_phunnel", type: "bowl", bowlType: "phunnel", capacity: 18, widthFactor: EQUIP_WIDTH_FACTORS.bowl.moon_phunnel,
+    steamRate: .98, pullRate: .97, coolingRate: .86, aroma: "firstCare",
+    warmup: "やや穏やか（18g）", hold: "味+24・持続+18",
+    summary: "適温幅が15%広く、提供後も温かさが続く。提供と最初の調整を近い適温で終えるほど香りが残る。",
   }),
   suyaki_hagal: Object.freeze({
     id: "suyaki_hagal", type: "bowl", bowlType: "straight", capacity: 20, widthFactor: 0.90,
@@ -352,6 +367,13 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
     fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
     summary: "底に5穴あるストレートハガル。適温帯が10%狭く、芯まで温めると厚みのある味を出せる。",
+  }),
+  obsidian_straight: Object.freeze({
+    id: "obsidian_straight", type: "bowl", bowlType: "straight", capacity: 20, widthFactor: EQUIP_WIDTH_FACTORS.bowl.obsidian_straight,
+    steamRate: .90, pullRate: .90, coolingRate: .72, wobbleRate: .75,
+    warmup: "ゆっくり（20g）", hold: "味+32・持続+24",
+    fitNote: "タヌキッシュリッド装着不可",
+    summary: "20gのストレート。適温幅が基準より6%広く、冷めにくい。調整中の温度のぶれを25%抑える。",
   }),
   lotos_hagal: Object.freeze({
     id: "lotos_hagal", type: "hms", widthFactor: 1.00, stabilityBonus: 2,
@@ -364,6 +386,12 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     fitNote: "全ボウル対応・アルミなし可",
     summary: "ロートスより適温帯が4%広く、熱安定が2高い。",
   }),
+  aurora_lotos: Object.freeze({
+    id: "aurora_lotos", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.aurora_lotos, stabilityBonus: 8,
+    pullRate: .90, wobbleRate: .45,
+    fitNote: "全ボウル対応",
+    summary: "熱安定+8。適温幅が10%広く、ロートスプラスと同じ穏やかな一口で温度のぶれをさらに抑える。",
+  }),
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
     fitNote: "20gのストレートハガルを除くボウル",
@@ -375,11 +403,23 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     fitNote: "全ボウル対応",
     summary: "20gのストレートにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
   }),
+  crown_lid: Object.freeze({
+    id: "crown_lid", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.crown_lid, stabilityBonus: 6,
+    steamRate: .94, pullRate: .94, coolingRate: .80,
+    fitNote: "全ボウル対応",
+    summary: "20gのストレートにも載る保温蓋。適温幅を12%広げ、熱安定+6。炭交換は標準の速さ。",
+  }),
   amaburst_hms: Object.freeze({
     id: "amaburst_hms", type: "hms", widthFactor: 0.88, stabilityBonus: 0,
     steamRate: 1.08, pullRate: 1.15,
     fitNote: "全ボウル対応",
     summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
+  }),
+  flare_amaburst: Object.freeze({
+    id: "flare_amaburst", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.flare_amaburst, stabilityBonus: 3,
+    steamRate: 1.08, pullRate: 1.15, exchangeTime: .75,
+    fitNote: "全ボウル対応",
+    summary: "アマバーストと同じ高火力で、炭の交換時間を25%短縮。適温幅は基準より2%広く、熱安定+3。",
   }),
   dr_kemuri_proto_hmd: Object.freeze({
     id: "dr_kemuri_proto_hmd", type: "hms", widthFactor: 1.06, stabilityBonus: 4,
