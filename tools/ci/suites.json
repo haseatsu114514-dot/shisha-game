@@ -1554,7 +1554,7 @@
         "node --experimental-vm-modules remake/test/hiyori_showroom_806.mjs",
         "node --experimental-vm-modules remake/test/first_meeting_affinity.mjs",
         "node --experimental-vm-modules remake/test/samechan_story.mjs",
-        "node --test remake/test/axe_throw.mjs remake/test/axe_match.mjs remake/test/axe_presentation.mjs remake/test/axe_challenges.mjs remake/test/axe_pull.mjs remake/test/axe_pull_dom.mjs remake/test/axe_equipment.mjs remake/test/axe_pull_input.mjs remake/test/abort_signal.mjs remake/test/axe_drift.mjs",
+        "node --test remake/test/axe_throw.mjs remake/test/axe_match.mjs remake/test/axe_presentation.mjs remake/test/axe_challenges.mjs remake/test/axe_pull.mjs remake/test/axe_pull_dom.mjs remake/test/axe_equipment.mjs remake/test/axe_pull_input.mjs remake/test/abort_signal.mjs remake/test/axe_drift.mjs remake/previews/axe-night/*.test.mjs",
         "node remake/test/roamers_naru.mjs",
         "node --test remake/test/trpg_incarnation_portrait.mjs",
         "node --experimental-vm-modules remake/test/intro_pacing.mjs",
@@ -1746,6 +1746,9 @@
         "remake/js/core/stage-fit.js",
         "remake/js/core/abort-signal.js",
         "remake/js/minigames/**",
+        "remake/js/axe-rush/**",
+        "remake/axe-rush/**",
+        "remake/test/browser/axe_rush.mjs",
         "remake/js/axe-throw-page.js",
         "remake/axe-throw.html",
         "remake/css/axe-throw.css",
@@ -1770,6 +1773,7 @@
         "assets/audio/se/axe_throw/**"
       ],
       "run": [
+        "node remake/test/browser/axe_rush.mjs",
         "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-tap-pull node remake/test/browser/axe_tap_pull.mjs",
         "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-poses node remake/test/browser/axe_throw.mjs",
         "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-versus-poses node remake/test/browser/axe_versus.mjs",

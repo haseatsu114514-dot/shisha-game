@@ -9,7 +9,8 @@ import { imgFileUrl } from "../core/img-file.js";
 import { onStageFit } from "../core/stage-fit.js";
 import { portraitStyle } from "../core/portrait-style.js";
 import { portraitAsset } from "../core/portrait-resolver.js";
-import { svg } from "../core/transition-kit.js";
+import { config } from "../core/state.js";
+import { svg, calmFlash } from "../core/transition-kit.js";
 import { SE, unlockAudio, playAxeSe, preloadAxeSe } from "../core/audio.js";
 import { RINGS, KILLS, CLUSTERS, LINE, BLADE, AIM_RANGE, MODES, DIVISIONS, BOARD, RULESET, gaugeAt, axisAt, resolveThrow, totalOf, gradeOf, killState, canCall, closuresOf, halfOf } from "./axe-model.js";
 import { AXE_FEEL } from "./axe-feel.js";
@@ -134,7 +135,18 @@ export function runAxeThrow(options = {}) {
   const host = options.host === undefined ? document.getElementById("stage") || document.getElementById("axe-app") : options.host;
   const known = host && typeof host === "object" ? starting.get(host) ?? active.get(host) : null;
   if (known) return known;
-  const flow = withMinigameStyles("axe", options.signal, () => startAxeThrow(options));
+  // AXE RUSH owns every in-game visit. The original axe-app page remains a
+  // separate control demo with explicit input modes and its own style sheet.
+  const flow = host?.id === "axe-app" || options.inputMode
+    ? withMinigameStyles("axe", options.signal, () => startAxeThrow(options))
+    : withMinigameStyles("axe-rush", options.signal, async () => {
+        const { mountRush } = await import("../axe-rush/main.js");
+        return mountRush(host, options, {
+          signal: options.signal, extra: options.extra,
+          reducedMotion: options.reducedMotion ?? calmFlash(),
+          se: config.mute || config.muted ? 0 : config.seVolume,
+        });
+      });
   if (!host || typeof host !== "object") return flow;
   starting.set(host, flow);
   const clear = () => { if (starting.get(host) === flow) starting.delete(host); };
