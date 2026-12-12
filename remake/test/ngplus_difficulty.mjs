@@ -48,6 +48,7 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       delete progress.personalBallots;
       delete progress.baseVotes; // 旧保存には基礎票も無い。
       delete progress.votes.uezono; // 旧保存には版4で増えた上園の審査席も無い。
+      delete progress.closeRace; delete progress.judged; // 接戦の配り方（VBD04）より前の保存。
       for (let round = 0; round < 4; round++) {
         tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p);
         if (p === 0) digest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
@@ -77,6 +78,7 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       progress.rulesVersion = 2;
       delete progress.personalBallots;
       delete progress.votes.uezono; // 版2の途中保存には上園の審査席も無い。
+      delete progress.closeRace; delete progress.judged; // 接戦の配り方（VBD04）より前の保存。
       for (let round = 0; round < 4; round++) {
         assert(tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p));
         if (p === 0) currentDigest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
@@ -104,7 +106,8 @@ equal([initial, disabled, enabled], [0, 0, 1]);
 
 function ch1Match(style, craft, carry, legacy = false, personalBallots = true) {
   const attempt = {};
-  beginCh1Votes(attempt, { style, personalBallots });
+  // personalBallots の無い試合は、接戦の配り方（VBD04）より前の保存。
+  beginCh1Votes(attempt, { style, personalBallots, closeRace: personalBallots });
   if (legacy) delete attempt.voteAttempt.comparisonBallot;
   for (let round = 0; round < 4; round++) assert(castCh1Votes(attempt, round, craft, { carryP: carry }));
   return attempt.voteAttempt;

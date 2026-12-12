@@ -1,24 +1,16 @@
-// 斧投げの「上へ弾いて投げる」操作を、本物のマウス・タッチの入力で再現する（結果は注入しない）。
-// 強さは離す直前の上向きの速さで決まるので、CDP の timestamp で入力の時刻を決め、速さを決まった値にする
-// （ゲームは event.timeStamp で速さを測る。Playwright の mouse/touchscreen は時刻を指定できない）。
-import { flickSpeedFor } from "../../js/minigames/axe-pull-model.js";
-
+// 斧投げの「上へスワイプして離す」操作を、マウス・タッチの入力で再現する。
+import assert from "node:assert/strict";
 const STEPS = 5, DURATION = 80;
 
-/** (x, y) から上へ、raw の強さになる速さで弾く。height は斧投げの画面（[data-test="axe-game"]）の高さ（px）。
- *  lean は左右へ流す量（上へ1動く間に横へ lean 動く）。rise を渡すと、速さの代わりにその距離を DURATION で動く。
- *  hold は動かし終えてから離すまでの止まり（ms）。マウスは止めてからボタンを離し、その間は動きの入力が来ない（#4867）。 */
-export async function flick(page, { x, y, height, power = .62, touch = false, lean = 0, rise = null, duration = null, hold = 0 }) {
-  // 上へ動く距離を画面の高さの1〜3割に収める（遅い弾きは時間をかけ、速い弾きは短く。速さは同じ）。画面の外へ出ると中止になる
-  const speed = flickSpeedFor(power);
-  duration ??= rise === null ? Math.min(Math.max(DURATION, Math.ceil(100 / speed)), Math.floor(300 / speed)) : DURATION;
-  const distance = rise ?? flickSpeedFor(power) * height * duration / 1000;
+/** (x, y) から上へ動かす。rise は移動距離（px）、lean は上への移動に対する横の割合。
+ *  duration は動かす間、hold は動かし終えてから離すまでの時間（ms）。 */
+export async function flick(page, { x, y, height, touch = false, lean = 0, rise = Math.max(30, height * .16), duration = DURATION, hold = 0 }) {
   // Playwright の偽の時計（page.clock）が入っている間は、入力の時刻も偽の時計の値になる。その時は1歩ごとに時計を同じだけ進める
   const fakeClock = await page.evaluate(() => !/\[native code\]/.test(String(performance.now)));
   const tick = async () => { if (fakeClock) await page.clock.runFor(duration / STEPS); };
   const cdp = await page.context().newCDPSession(page);
   const t0 = Date.now() / 1000, at = i => t0 + duration / 1000 * i / STEPS;
-  const point = i => ({ x: x + distance * lean * i / STEPS, y: y - distance * i / STEPS });
+  const point = i => ({ x: x + rise * lean * i / STEPS, y: y - rise * i / STEPS });
   try {
     if (touch) {
       await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...point(0), id: 1 }], timestamp: at(0) });
@@ -33,7 +25,7 @@ export async function flick(page, { x, y, height, power = .62, touch = false, le
   } finally { await cdp.detach(); }
 }
 
-/** 右の取っ手（狙いを動かさずに弾く台）から弾く */
+/** 画面下のボタンまたは単体版の取っ手から弾く */
 export async function flickFromHandle(page, options = {}) {
   const grip = await page.locator('[data-test="axe-pull-handle"]').boundingBox();
   const stage = await page.locator('[data-test="axe-game"]').boundingBox();
@@ -41,12 +33,36 @@ export async function flickFromHandle(page, options = {}) {
   await flick(page, { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2, height: stage.height, ...options });
 }
 
+// 同じ狙いを、本編の Canvas と旧単体版の SVG の画面座標に変換する。
+// 単体版の的は中心 (330,245)・半径 164。本編は幅 390 に半径 134。
+function boardPoint(page, at) {
+  return page.locator(".axe-rush .board, .axe-target").evaluate((node, { x, y }) => {
+    if (node instanceof SVGElement) {
+      const point = new DOMPoint(x, y).matrixTransform(node.getScreenCTM());
+      return { x: point.x, y: point.y };
+    }
+    const rect = node.getBoundingClientRect();
+    const scale = rect.width * 134 / (390 * 164);
+    return { x: rect.left + rect.width / 2 + (x - 330) * scale, y: rect.top + rect.height / 2 + (y - 245) * scale };
+  }, at);
+}
+
+// 刺さった判定に加え、手前の Canvas に照準位置の刃が描かれていることも確認する。
+export async function assertAxeStuck(page) {
+  const game = page.locator('[data-test="axe-game"]');
+  assert.equal(await game.getAttribute("data-stuck"), "true", "a valid upward swipe sticks to the board");
+  const drawn = await game.evaluate(node => {
+    const { aimX, aimY } = node.dataset;
+    const ctx = node.querySelector(".board canvas + canvas").getContext("2d");
+    const point = new DOMPoint(134 * Number(aimX), 134 * Number(aimY)).matrixTransform(ctx.getTransform());
+    return Number.isFinite(point.x + point.y) && ctx.getImageData(point.x, point.y, 1, 1).data[3] > 0;
+  });
+  assert(drawn, "the embedded edge is visible at the locked aim");
+}
+
 /** 的の上の点（的の絵の座標 330,245 が中心）に触れて、そのまま弾く */
 export async function flickFromBoard(page, { at = { x: 330, y: 245 }, ...options } = {}) {
-  const p = await page.locator(".axe-target").evaluate((node, at) => {
-    const point = new DOMPoint(at.x, at.y).matrixTransform(node.getScreenCTM());
-    return { x: point.x, y: point.y };
-  }, at);
+  const p = await boardPoint(page, at);
   const stage = await page.locator('[data-test="axe-game"]').boundingBox();
   await flick(page, { ...p, height: stage.height, ...options });
 }
@@ -60,11 +76,8 @@ export async function stanceAt(page, { touch = false, x = .5, y = .5 } = {}) {
   // マキのレッスンの説明（横・縦の止め方）が開いたら、ここで止めて呼んだ側に読ませる
   const coached = () => page.locator('[data-test="axe-coach"]').count().then(n => n > 0);
   const fakeClock = await page.evaluate(() => !/\[native code\]/.test(String(performance.now)));
-  const center = await page.locator(".axe-target").evaluate(node => {
-    // 板の右下（青から離れ、真ん中からも離れた所）。構える前に真ん中近くを触ると宣言の取り消しになるため
-    const point = new DOMPoint(480, 420).matrixTransform(node.getScreenCTM());
-    return { x: point.x, y: point.y };
-  });
+  // 青の宣言や取り消しに触れないよう、的の右下を使う。
+  const center = await boardPoint(page, { x: 480, y: 420 });
   const tap = async () => { if (touch) await page.touchscreen.tap(center.x, center.y); else await page.mouse.click(center.x, center.y); };
   const waitPhase = value => page.waitForFunction(value => document.querySelector('[data-test="axe-game"]')?.dataset.phase === value, value, fakeClock ? { polling: 50 } : undefined)
     .catch(async error => { if (fakeClock && await phase() === value) return; throw error; });

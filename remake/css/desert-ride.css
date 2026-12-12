@@ -46,19 +46,21 @@
 .dr-pop[data-kind="spin"] { font-size: 40px; }
 .dr-pop[data-kind="fall"] { color: #a43828; }
 .dr-pop[data-kind="boost"], .dr-pop[data-kind="perfect"] { color: #a94b0a; }
-.dr-pop.show { animation: dr-feedback .9s linear forwards; }
+.dr-pop.show { opacity: 1; }
+.dr-pop.show > span { animation: dr-feedback .9s linear both; }
 .dr-cutin:empty { display: none; }
 .dr-cutin-band { position: absolute; inset: 0; display: grid; place-items: center; }
 .dr-cutin-words { display: flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1; color: #65321b; }
 .dr-cutin-words b { font-size: 40px; font-weight: 900; }
 .dr-cutin-words span { font-size: 24px; font-weight: 800; letter-spacing: .04em; }
 .dr-cutin-band[data-grade="perfect"] .dr-cutin-words { color: #a94b0a; }
-.dr-cutin.show { animation: dr-feedback 1s linear forwards; }
+.dr-cutin.show > .dr-cutin-band { animation: dr-feedback 1s linear both; }
 @keyframes dr-feedback { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 /* 開始前の3・2・1とGOだけは中央。滑走中の判定には使わない。 */
 .dr-start-pop { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); font-size: 120px; font-weight: 900; color: #fff; text-shadow: 0 4px 18px rgba(90,40,20,.35); opacity: 0; pointer-events: none; }
 .dr-start-pop[data-kind="go"] { color: #ffe27a; font-style: italic; }
-.dr-start-pop.show { animation: dr-feedback .9s linear forwards; }
+.dr-start-pop.show { opacity: 1; }
+.dr-start-pop.show > span { animation: dr-feedback .9s linear both; }
 
 /* ---- 練習の説明 ---- */
 /* 一文だけの小さな案内を空側へ寄せ、コース上部を空ける。 */
@@ -136,8 +138,7 @@
 .dr-race-result[data-won="true"] b { color: #5a1f08; }
 
 /* ---- 動き軽減 ---- */
-@media (prefers-reduced-motion: reduce) { .dr-pop.show { animation: dr-feedback .9s linear forwards; } .dr-gauge i, .dr-progress i { transition: none; } .dr-combo, .dr-gauge i, .dr-touch.dr-boost { animation: none !important; } }
-.desert-ride[data-reduced-motion="true"] .dr-pop.show { animation: dr-feedback .9s linear forwards; }
+@media (prefers-reduced-motion: reduce) { .dr-gauge i, .dr-progress i { transition: none; } .dr-combo, .dr-gauge i, .dr-touch.dr-boost { animation: none !important; } }
 .desert-ride[data-reduced-motion="true"] .dr-gauge i, .desert-ride[data-reduced-motion="true"] .dr-progress i, .desert-ride[data-reduced-motion="true"] .dr-touch { transition: none; }
 .desert-ride[data-reduced-motion="true"] .dr-combo, .desert-ride[data-reduced-motion="true"] .dr-gauge i, .desert-ride[data-reduced-motion="true"] .dr-touch.dr-boost { animation: none !important; }
 

@@ -9,21 +9,21 @@ import { imgFileUrl } from "../core/img-file.js";
 import { onStageFit } from "../core/stage-fit.js";
 import { portraitStyle } from "../core/portrait-style.js";
 import { portraitAsset } from "../core/portrait-resolver.js";
-import { svg } from "../core/transition-kit.js";
+import { config } from "../core/state.js";
+import { svg, calmFlash } from "../core/transition-kit.js";
 import { SE, unlockAudio, playAxeSe, preloadAxeSe } from "../core/audio.js";
-import { RINGS, KILLS, CLUSTERS, LINE, BLADE, POWER, SWAY, AIM_RANGE, MODES, DIVISIONS, BOARD, RULESET, gaugeAt, axisAt, releaseAimAt, resolveThrow, totalOf, gradeOf, killState, canCall, closuresOf, halfOf, liftFor } from "./axe-model.js";
+import { RINGS, KILLS, CLUSTERS, LINE, BLADE, AIM_RANGE, MODES, DIVISIONS, BOARD, RULESET, gaugeAt, axisAt, resolveThrow, totalOf, gradeOf, killState, canCall, closuresOf, halfOf } from "./axe-model.js";
 import { AXE_FEEL } from "./axe-feel.js";
 import { createMatch, takeTurn, turnOf, planOpponent, matchResult, resolveTurn, inSuddenDeath, suddenDeathTarget, DIFFICULTIES } from "./axe-match.js";
 import { COMPANIONS, reaction, matchReaction, portraitFocus } from "./axe-companions.js";
 import { axeRules } from "./axe-rules.js";
 import { TARGET, FLIGHT, flightPose, flightTime, flightDuration, impactPose } from "./axe-flight.js";
 import { createAxe, renderAxe, setAxePalette } from "./axe-geometry.js";
-import { shotFeedback, sessionStats, impactFeedback, contactHold, powerVerdict, declarationCue, killPlaces, clusterPlaces, quiverAt, zoneLabel, haloFor } from "./axe-presentation.js";
+import { shotFeedback, sessionStats, impactFeedback, contactHold, declarationCue, killPlaces, clusterPlaces, quiverAt, zoneLabel, haloFor } from "./axe-presentation.js";
 import { coachDialog } from "./axe-coach.js";
 import { pickChallenges, evaluateChallenges, heatOf, rankOf, titleOf, rankTargets } from "./axe-challenges.js";
 import { attachAxePullInput } from "./axe-pull-input.js";
-import { flickDriftScale } from "./axe-pull-model.js";
-import { AXE_EQUIPMENT, AXE_EQUIPMENT_VERSION, axePower, axeGreenBand } from "./axe-equipment.js";
+import { AXE_EQUIPMENT, AXE_EQUIPMENT_VERSION } from "./axe-equipment.js";
 const active = new WeakMap(), artReady = new Map();
 let instances = 0;
 function decodeArt(url) {
@@ -40,7 +40,7 @@ const ART = { bg: imgFileUrl("backgrounds/bg_axe_lounge_night.webp"), board: img
 const READY_HAND_ART = imgFileUrl("backgrounds/bg_axe_lane_aim_ready.webp");
 // ゲージ・札の絵の部品（#3207・AXR14）と、見出しの板・投げ数の溝・黒板の窓・ランクの丸・帯・木片（#3423・AXQ03）。
 // 木片以外は CSS の border-image で描く。読み込み中に先に解いておき、構えた瞬間や結果の出遅れを防ぐ。
-const UI_ART = ["gauge-frame", "gauge-needle", "button-throw-orange", "button-throw-green", "tag-slate", "tag-slate-blue", "tag-selected", "tag-selected-amber",
+const UI_ART = ["button-throw-orange", "tag-slate", "tag-slate-blue", "tag-selected", "tag-selected-amber",
   "hud-plate", "score-slot", "chalk-window", "rank-medallion", "banner-orange", "banner-green", "wood-chips", "cut-mark"]
   .map(name => imgFileUrl("ui/axe_throw/" + name + ".webp"));
 // 刺さった跡の絵（cut-mark.webp 128×256）。残った投の跡はこの絵を下に敷き、その上に点数を出す。
@@ -96,7 +96,8 @@ const READY_HAND_SILHOUETTE = [
 // Solid plank edges inside the 1254px artwork (alpha 250+, asset_sources/ui/axe-watl-20261101/adoption.json); the transparent margin is not wood.
 const OPAQUE = { left: 69 / 1254, right: 1185 / 1254, top: 61 / 1254, bottom: 1190 / 1254 };
 const PLANK = { left: CX + BOARD.left * R, right: CX + BOARD.right * R, top: CY + BOARD.top * R, bottom: CY + BOARD.bottom * R };
-const cycles = { horizontal: 3600, vertical: 3600, power: 2400 };
+const cycles = { horizontal: 3600, vertical: 3600 };
+const aiming = phase => phase === "horizontal" || phase === "vertical" || phase === "power";
 // The camera frames the scoring area (the 1 ring and the gauge sweep) rather than the whole five planks.
 // #2729 (2026-11-08): framed just outside the gauge sweep (±1.2) so the 1 ring fills about 82% of the view (was 71%).
 const VIEW = { x: CX - 200, y: CY - 200, size: 400 };
@@ -105,7 +106,7 @@ const ZOOM = .2;
 const SERIES = [1, 3];
 // 弾き損ねの理由の札の言葉（2026-11-13 手応えレビュー指摘3）
 const FLICK_MISS = { shallow: ["弾きが浅い", "↑ もう少し上まで弾く"], lean: ["斜めすぎ", "↑ まっすぐ上へ弾く"],
-  down: ["上へ弾いて投げる", "↑ 下ではなく上へ"], hold: ["長めに押す", "押している長さが回転"] };
+  down: ["上へ弾いて投げる", "↑ 下ではなく上へ"] };
 // Where the owner's lesson happens: the first paid throw at the bar, or before hiyori's three throws.
 // Each context swaps only the greeting and the send-off.
 export const LESSON_CONTEXTS = ["first", "event"];
@@ -134,7 +135,18 @@ export function runAxeThrow(options = {}) {
   const host = options.host === undefined ? document.getElementById("stage") || document.getElementById("axe-app") : options.host;
   const known = host && typeof host === "object" ? starting.get(host) ?? active.get(host) : null;
   if (known) return known;
-  const flow = withMinigameStyles("axe", options.signal, () => startAxeThrow(options));
+  // AXE RUSH owns every in-game visit. The original axe-app page remains a
+  // separate control demo with explicit input modes and its own style sheet.
+  const flow = host?.id === "axe-app" || options.inputMode
+    ? withMinigameStyles("axe", options.signal, () => startAxeThrow(options))
+    : withMinigameStyles("axe-rush", options.signal, async () => {
+        const { mountRush } = await import("../axe-rush/main.js");
+        return mountRush(host, options, {
+          signal: options.signal, extra: options.extra,
+          reducedMotion: options.reducedMotion ?? calmFlash(),
+          se: config.mute || config.muted ? 0 : config.seVolume,
+        });
+      });
   if (!host || typeof host !== "object") return flow;
   starting.set(host, flow);
   const clear = () => { if (starting.get(host) === flow) starting.delete(host); };
@@ -177,7 +189,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       grade: completed ? gradeOf(total, maximum) : null, ruleset: RULESET, mode, opponent, division, throwCount: rules.throws * games, maximum,
       challenges: challengeState(shots, completed || bestOf > 1 && gameRecorded), rank: completed ? rankOf(total, maximum) : null,
       title: completed && !tutorial ? titleOf(allShots, maximum) : null, stats: sessionStats(allShots),
-      inputVersion: tapPull ? "gauge-flick-v1" : "gauges-v1", equipment: { id: gearId, version: AXE_EQUIPMENT_VERSION, steady, powerErrorScale: equipment.powerErrorScale },
+      inputVersion: tapPull ? "gauge-flick-v2" : "gauges-v2", equipment: { id: gearId, version: AXE_EQUIPMENT_VERSION, steady },
       ...(tutorial ? { tutorial: true, lessonContext } : {}),
       ...(versus ? { match: { ...matchResult(match), winner: completed ? matchResult(match).winner : null,
         player: structuredClone(match.player), opponent: structuredClone(match.opponent), suddenDeathThrows: structuredClone(match.suddenDeath), difficulty, division, seed: match.seed },
@@ -191,19 +203,18 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // A stage caller can replace #screen while the match overlay is its sibling.
   const callerScreen = (versus || tutorial) && host.id === "stage" ? host.querySelector("#screen") : null;
   const callerContent = callerScreen ? [...callerScreen.childNodes] : [];
-  let phase = "loading", elapsed = 0, stamp = null, frame = 0, lastHudRender = -Infinity, aim = { x: 0, y: 0 }, power = POWER.ideal;
+  let phase = "loading", elapsed = 0, stamp = null, frame = 0, lastHudRender = -Infinity, aim = { x: 0, y: 0 };
   let shots = match?.player || [], pending = null, called = null, lastAction = -Infinity;
   let actor = "player", matchLines = null;
   let portraitKey = null;
   let portraitManifest = null;
   const faceArt = (id, face) => portraitAsset(portraitManifest, id, face, portraitStyle());
   let declareTimer = 0, declareNode = null, declareMarker = null;
-  let held = 0, focusUntil = -1, focusUsed = false, helpPanel = null, coachPanel = null, coachLines = null, quiver = null;
+  let helpPanel = null, coachPanel = null, coachLines = null, quiver = null;
   let spotlight = null;
   const taught = new Set();
   let pauseDialog = null;
-  let pullInput = null, rawPower = 0, windowFocused = true;
-  let lastThrowInput = null;
+  let pullInput = null, windowFocused = true;
   // 接触の止め（ヒットストップ）: この投で板に当たった音を鳴らしたか、止めの間のフレーム数、着弾の揺れの位相（投ごとに変える）
   let contacted = null, holdFrame = 0, shakePhase = [0, 0], missNote = "";
   const T = AXE_FEEL.tempo, C = AXE_FEEL.cue;
@@ -445,14 +456,6 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const crosshair = svg("g", { class: "axe-crosshair" }, [
     svg("path", { class: "axe-crosshair-outline", d: bladeShape, stroke: "#160f0a", "stroke-width": 8, "stroke-linecap": "round", fill: "none", opacity: .8 }),
     svg("circle", { class: "axe-crosshair-outline", r: 3.6, fill: "none", stroke: "#160f0a", "stroke-width": 6, opacity: .8 }), ...crosshairLines]);
-  // 狙いの印（#3639）: 指先でつまんで動かせる二重リング＋上下左右のノッチ＋中心の縦スリット（斧の刃の向き）。
-  // 暗い木目でも沈まないよう暗い下地の輪を敷く。座標・判定は従来どおり aim の位置そのもの。
-  const fixedAim = svg("g", { class: "axe-fixed-aim" }, [
-    svg("circle", { r: 19, fill: "none", stroke: "#160f0a", "stroke-width": 6, opacity: .5 }),
-    svg("circle", { r: 17, fill: "none", stroke: "#fff3dc", "stroke-width": 2.5 }),
-    svg("circle", { r: 7, fill: "none", stroke: "#fff3dc", "stroke-width": 2 }),
-    svg("path", { d: "M0 -22V-13 M0 13V22 M-22 0H-13 M13 0H22", stroke: "#fff3dc", "stroke-width": 2.5, "stroke-linecap": "round" }),
-    svg("path", { d: "M0 -4.5V4.5", stroke: "#fff3dc", "stroke-width": 2, "stroke-linecap": "round" })]);
   // 弾き方の小さな見本（指摘13）: はじめの一投の構えで、狙いの下から指が「上へ弾く」動きを2回だけ見せる。読む代わりに見せる
   const flickHint = svg("g", { class: "axe-flick-hint", opacity: 0, "aria-hidden": "true", "pointer-events": "none", "data-test": "axe-flick-hint" });
   function playFlickHint() {
@@ -463,8 +466,6 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     ]));
   }
   const showsFlickHint = () => tapPull && actor === "player" && phase === "power" && !pullInput?.pulling && (tutorial || !versus && gameIndex === 0 && shots.length === 0);
-  const powerShift = svg("path", { class: "axe-power-shift", fill: "none", stroke: "#aee0c0", "stroke-width": 3 });
-  const releaseDot = svg("circle", { class: "axe-release-dot", r: 4, fill: "#aee0c0" });
   const impactMark = svg("g", { class: "axe-impact-mark", opacity: 0 }, [svg("path", { class: "axe-impact-outline", d: `M0 ${-bladePx}V${bladePx}`, stroke: "#0a0d0e", "stroke-width": 5, "stroke-linecap": "round", opacity: .55 }),
     svg("path", { d: `M0 ${-bladePx}V${bladePx}`, stroke: "#fff5d9", "stroke-width": 2, "stroke-dasharray": "3 3" }),
     svg("circle", { r: 3, fill: "#fff5d9" })]);
@@ -487,7 +488,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const sdBadge = svg("text", { class: "axe-sd-badge", x: CX, y: VIEW.y + 26, "text-anchor": "middle", fill: "#9cecff", "font-size": 22, "font-weight": 900, opacity: 0 }, ["SUDDEN DEATH"]);
   const gaugeLabel = (x, y, text, fill, anchor, step) => svg("text", { class: "axe-gauge-label", "data-gauge": step, x, y, "text-anchor": anchor, fill, "font-size": 22, "font-weight": 900,
     "paint-order": "stroke", stroke: "#140d08", "stroke-width": 4 }, [text]);
-  board.append(zoneHalo, callLight, calledRing, powerShift, releaseDot, contactShadow, impacts, impactMark, trail, ...ghosts, flying, fixedAim, crosshair, flickHint, impactFx,
+  board.append(zoneHalo, callLight, calledRing, contactShadow, impacts, impactMark, trail, ...ghosts, flying, crosshair, flickHint, impactFx,
     ...(tapPull ? [] : [
       gaugeLabel(CX, VIEW.y + VIEW.size - 10, "↔ 横", "#a9dcef", "middle", "horizontal"),
       gaugeLabel(VIEW.x + VIEW.size - 8, CY - 26, "↕ 縦", "#f1c983", "end", "vertical"),
@@ -515,14 +516,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const resultValue = el("strong.axe-result-value", [resultNumber, resultUnit]), resultTip = el("p.axe-result-tip");
   const rankLetter = el("strong"), rankTitle = el("span");
   const rankBadge = el("div.axe-rank", { hidden: true, dataset: { test: "axe-rank" } }, [el("small", { text: "RANK" }), rankLetter, rankTitle]);
-  // 自分が弾いた強さの振り返り（指摘4）: 刺さる範囲（茶）・緑の帯・この投の位置（印）と、向きと量の言葉
-  const powerMark = el("i.axe-power-review-mark"), powerWords = el("span.axe-power-review-text");
-  const powerReview = el("div.axe-power-review", { hidden: true, role: "img", dataset: { test: "axe-power-review" } }, [
-    el("span.axe-power-review-bar", { "aria-hidden": "true" }, [
-      el("i.axe-power-review-stick", { style: { left: POWER.stickMin * 100 + "%", width: (POWER.stickMax - POWER.stickMin) * 100 + "%" } }),
-      el("i.axe-power-review-sweet", { style: { left: POWER.sweetMin * 100 + "%", width: (POWER.sweetMax - POWER.sweetMin) * 100 + "%" } }), powerMark]),
-    powerWords]);
-  const resultCard = el("div.axe-result-card", { hidden: true, dataset: { test: "axe-result" } }, [resultLabel, resultValue, powerReview, rankBadge, resultTip]);
+  const resultCard = el("div.axe-result-card", { hidden: true, dataset: { test: "axe-result" } }, [resultLabel, resultValue, rankBadge, resultTip]);
   const status = el("p.axe-call-status", { dataset: { test: "axe-call-status" } });
   const normalCall = el("button.axe-button", { text: "通常", dataset: { call: "normal" }, onclick: () => selectCall(null) });
   const calls = tapPull ? null : el("div.axe-calls", [normalCall,
@@ -540,7 +534,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     type: "button", dataset: { test: "axe-call-picker" }, onclick: cycleCall,
   }, [callDial, callName, callCount]) : null;
   const cancelCall = tapPull ? el("button.axe-call-cancel", {
-    type: "button", hidden: true, title: "通常投げに戻す", "aria-label": "宣言を取り消して通常投げに戻す",
+    type: "button", hidden: true, title: "宣言を取り消す", "aria-label": "宣言を取り消して通常投げに戻す",
     dataset: { test: "axe-call-cancel" }, onclick: () => selectCall(null),
   }, [svg("svg", { viewBox: "0 0 40 40", "aria-hidden": "true" }, [
     svg("path", { d: "M15 8 5 17l10 9m-8-9h17c12 0 12 15 0 15h-5", fill: "none", stroke: "currentColor", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }),
@@ -551,19 +545,11 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const callVerdict = tapPull ? el("div.axe-call-verdict", { hidden: true, role: "status", dataset: { test: "axe-call-verdict" } }, [
     el("i", { "aria-hidden": "true" }), el("span", [el("small", { text: "キルショット" }), verdictWord]),
   ]) : null;
-  const needle = el("span.axe-needle", { dataset: { test: "axe-needle" } });
   const liveValue = el("strong"), liveReason = el("span.axe-live-reason");
   const liveScore = el("div.axe-live-score", { hidden: true, dataset: { test: "axe-live-score" } }, [el("span.axe-live-label", { text: "今の刃先" }), liveValue, liveReason]);
-  // #2834: 工程は ↔ ↕ ↻ の3チップ。工程名は読み上げ用の文字で残し、チップの下には確定した値だけを出す。
-  const steps = el("ol.axe-steps", { "aria-label": "投げるまでの3段階", dataset: { test: "axe-steps" } },
-    ["① 横", "② 縦", "③ 回転"].map((text, i) => el("li", { dataset: { step: ["horizontal", "vertical", "power"][i] } },
-      [el("span", [el("b", { "aria-hidden": "true", text: ["↔", "↕", "↻"][i] }), el("span.axe-quiet", { text })]), el("strong", { text: "—" })])));
-  const powerLabel = el("span.axe-power-label", { text: "③ 回転（放すタイミング）" });
-  const powerReadout = el("strong.axe-power-readout", { dataset: { test: "axe-power-cue" } });
-  const powerFill = el("span.axe-power-fill");
-  const gauge = el("div.axe-gauge", { role: "img", "aria-label": "回転ゲージ。緑の帯が刃から当たる回転" }, [
-    el("span.axe-stick", { style: { "--from": POWER.stickMin * 100 + "%", "--size": (POWER.stickMax - POWER.stickMin) * 100 + "%" } }),
-    el("span.axe-sweet", { style: { "--from": POWER.sweetMin * 100 + "%", "--size": (POWER.sweetMax - POWER.sweetMin) * 100 + "%" } }), powerFill, needle]);
+  const steps = el("ol.axe-steps", { "aria-label": "狙いの位置", dataset: { test: "axe-steps" } },
+    ["① 横", "② 縦"].map((text, i) => el("li", { dataset: { step: ["horizontal", "vertical"][i] } },
+      [el("span", [el("b", { "aria-hidden": "true", text: ["↔", "↕"][i] }), el("span.axe-quiet", { text })]), el("strong", { text: "—" })])));
   // カプセルの矢印（2026-11-22 オーナー要望「飛ばした軌道の形に矢印が曲がる」）:
   // 引いている間の傾き bend（±1）で軸が二次曲線に曲がり、先端が進む向きへ傾く。bend = 0 は従来のまっすぐな矢印。
   // 矢印の根元はグリップ円の初期位置（静止時の円の上端 y=218）に固定し、円が上昇しても付いていかない
@@ -584,7 +570,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // 中は投げる斧の絵（throwing_axe.webp）。指（マウス）について上がり、離すと上へ弾かれて消える（.axe-puck-fling）。
   // 横画面は今までどおり SVG のカプセルとグリップ（.axe-swipe-grip）で見せ、この円は出さない（css/axe-aim.css）。
   const puckArt = () => el("img", { src: imgFileUrl("ui/axe_throw/throwing_axe.webp"), alt: "", draggable: "false" });
-  const pullHandle = el("button.axe-pull-handle", { type: "button", "aria-label": "○を上へ素早くスワイプして投げる（狙いはそのまま）。Spaceは緑の帯で離す", dataset: { test: "axe-pull-handle" } }, [
+  const pullHandle = el("button.axe-pull-handle", { type: "button", "aria-label": "○を上へスワイプして投げる", dataset: { test: "axe-pull-handle" } }, [
     el("span.axe-flick-seat", { "aria-hidden": "true" }),
     el("span.axe-flick-emblem", { "aria-hidden": "true" }, [
       svg("svg", { viewBox: "0 0 144 300", class: "axe-flick-arrows", fill: "none" }, [
@@ -600,35 +586,32 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       ]),
     ]),
     el("span.axe-flick-puck", { "aria-hidden": "true", dataset: { test: "axe-flick-puck" } }, [puckArt()]),
-    el("span.axe-flick-caption", { "aria-hidden": "true", text: "○を上へスワイプ" }),
+    el("span.axe-flick-caption", { "aria-hidden": "true", text: "○を上へスワイプして投げる" }),
   ]);
-  // swipePx: 引いている間の上への移動（舞台の CSS px）。離した時の○の位置から弾き飛ばす（--axe-puck-from）。rootHeight は舞台の CSS px の高さ
-  let swipeShown = false, arrowBend = 0, swipePx = 0, rootHeight = 0;
+  // rootHeight は舞台の CSS px の高さ。指の移動量を○と軌道の表示に使う。
+  let swipeShown = false, arrowBend = 0, rootHeight = 0;
   pullHandle.addEventListener("animationend", e => {
     if (e.animationName === "axe-swipe-demo" || e.animationName === "axe-puck-demo") pullHandle.dataset.demonstrate = "false";
   }, { signal: lifetime.signal });
-  const green = axeGreenBand(gearId);
-  const pullTrack = el("div.axe-pull-track", [el("i.axe-pull-green", { style: { top: green.min * 100 + "%", height: (green.max - green.min) * 100 + "%" } }), pullHandle]);
-  const timing = el("div.axe-timing", [powerLabel, powerReadout, gauge, ...(tapPull ? [pullTrack] : [])]);
-  const feedback = el("p.axe-feedback", { dataset: { test: "axe-feedback" } });
+  const pullTrack = el("div.axe-pull-track", [pullHandle]);
+  const releasePane = tapPull ? el("div.axe-release-pane", [pullTrack]) : null;
   // #2729 (2026-11-08): the throw button stands on its own below the panel, with an axe on it, so the place to throw reads at a glance.
   const actionLabel = el("span.axe-action-label");
   const action = el("button.axe-button.axe-primary.axe-throw-button", { dataset: { test: "axe-action" }, onclick: act }, [el("span.axe-throw-icon", [axeMark()]), actionLabel]);
-  const steadiness = el("p.axe-steadiness", { dataset: { test: "axe-steadiness" } });
-  const stability = el("div.axe-stability-meter", { role: "meter", "aria-label": "腕の安定", "aria-valuemin": "0", "aria-valuemax": "100" }, [el("i")]);
-  const focusButton = el("button.axe-button", { text: "息を整える · 1回", dataset: { test: "axe-focus" }, onclick: focusAim });
-  function focusAim() {
-    if (actor !== "player" || isPaused() || !cycles[phase] || focusUsed || performance.now() - lastAction < T.guard) return;
-    if (tapPull) root.focus();
-    focusUsed = true; focusUntil = held + SWAY.focusDuration; SE.select(); render();
-  }
-  const reaim = el("button.axe-button.axe-reaim", { text: "構え直す", dataset: { test: "axe-reaim" }, onclick: () => {
-    if (actor === "player" && !isPaused() && performance.now() - lastAction >= T.guard && ["horizontal", "vertical", "power"].includes(phase)) {
-      pullInput?.cancel(); pullInput?.setAim({ x: 0, y: 0 }); rawPower = 0; lastAction = performance.now(); aim = { x: 0, y: 0 }; power = POWER.ideal; held = 0; focusUntil = -1; setPhase("choice");
+  const reaim = el("button.axe-button.axe-reaim", { text: "狙い直す", dataset: { test: "axe-reaim" },
+    "aria-label": "投数を消費せずに狙い直す", onclick: () => {
+      if (actor !== "player" || isPaused() || !aiming(phase) || performance.now() - lastAction < T.guard) return;
+      pullInput?.cancel();
+      lastAction = performance.now(); aim = { x: 0, y: 0 };
+      setPhase("choice");
       if (tapPull && !isPaused()) root.focus();
-    }
-  } });
-  function resetThrow() { pullInput?.cancel(); rawPower = 0; pullInput?.setAim({ x: 0, y: 0 }); aim = { x: 0, y: 0 }; power = POWER.ideal; held = 0; focusUntil = -1; focusUsed = false; impacts.replaceChildren(); quiver = null; }
+    },
+  });
+  function resetThrow() {
+    pullInput?.cancel();
+    aim = { x: 0, y: 0 };
+    impacts.replaceChildren(); quiver = null;
+  }
   function newGame(index) {
     if (index > 0) {
       previousShots.push(...shots);
@@ -649,24 +632,24 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       if (tapPull && !isPaused()) root.focus();
     }
   } });
-  const controls = el("div.axe-controls", [focusButton, reaim]);
+  const controls = el("div.axe-controls", [reaim]);
   const keyhint = el("p.axe-keyhint", { text: "ボタン / 的をタップ" }); // キーの名前は出さない（2026-11-27 オーナー「PC版のスペースとかの表示を全てのゲームから無くす」）
   // The judge's close-up: the same painted board through <use>, the 4in blade and the zone it touched.
   const zoomBlade = svg("g", {}, [svg("path", { stroke: "#160f0a", "stroke-width": 2.6, "stroke-linecap": "round", fill: "none" }),
     svg("path", { stroke: "#fff7e0", "stroke-width": 1.2, "stroke-linecap": "round", fill: "none" })]);
   const zoomView = svg("svg", { class: "axe-zoom-view", viewBox: "0 0 1 1", "aria-hidden": "true" }, [svg("use", { href: "#" + artId }), zoomBlade]);
-  const zoomScore = el("strong"), zoomZone = el("span"), zoomPower = el("span.axe-zoom-power");
-  const zoom = el("figure.axe-zoom", { hidden: true, role: "img", dataset: { test: "axe-zoom" } }, [zoomView, el("figcaption", [zoomScore, zoomZone, zoomPower])]);
+  const zoomScore = el("strong"), zoomZone = el("span");
+  const zoom = el("figure.axe-zoom", { hidden: true, role: "img", dataset: { test: "axe-zoom" } }, [zoomView, el("figcaption", [zoomScore, zoomZone])]);
   // 的に集中する配置（2026-11-10 オーナー指摘「UI配置が悪く斧や的に集中しづらい」「狙いを決める所が常に右にある」）:
-  // 的は中央。狙いの札（通常・青の宣言）は的の上に重ね、構えたら消える。回転ゲージは的のすぐ右に縦で立つ。
+  // 的は中央。狙いの札（通常・青の宣言）は的の上に重ね、構えたら消える。
   // 左は見守りの一言とチャレンジ（投げている間は消える）、右は結果と操作のボタンだけ。
   const throwZone = el("div.axe-throw", { dataset: { test: "axe-throw" } }, [action, retry]);
   const aimPanel = tapPull ? el("div.axe-aim-panel", [callControls]) : null;
   const boardPane = el("div.axe-board-pane", [
     el("p.axe-legend", { text: "赤6 · 5の円 · リング4〜1 · 宣言した青7／8" }), artBoard, board, zoom, calls, status, handFront]),
     side = el("aside.axe-side", { dataset: { test: "axe-side" } }, [matchScore, goals, companionCard]),
-    panel = el("aside.axe-panel", [matchRecords, steps, liveScore, resultCard, note, feedback, steadiness, stability, keyhint, controls, throwZone]);
-  const body = el("div.axe-body", [side, boardPane, aimPanel, timing, panel]);
+    panel = el("aside.axe-panel", [matchRecords, steps, liveScore, resultCard, note, keyhint, controls, throwZone]);
+  const body = el("div.axe-body", [side, boardPane, aimPanel, releasePane, panel]);
   // #2729 (2026-11-08): the per-throw strip shares the sign's row (between the title and the total), so the board gets that row's height.
   if (scorePill) scorePill.append(scoreFigures, scoreboard); else heading.insertBefore(scoreboard, total);
   root.append(heading, body, announcement);
@@ -686,37 +669,24 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   }
   host.append(root);
   if (tapPull) observePullTrackSize();
-  if (tapPull) pullInput = attachAxePullInput({ root, board, handle: pullHandle, signal: lifetime.signal, target: TARGET,
-    // 狙いはゲージで決める。的に触れても狙いは動かさず、投げる時（power）だけ上へ弾く
-    aimOnTouch: false, canAim: () => false,
+  if (tapPull) pullInput = attachAxePullInput({ root, board, handle: pullHandle, signal: lifetime.signal,
     canPull: () => actor === "player" && phase === "power" && !isPaused(),
-    onAim: () => {},
-    onPower: raw => {
-      rawPower = raw; power = axePower(raw, gearId);
+    onGesture: progress => {
       if (pullInput?.pulling) pullHandle.dataset.demonstrate = "false";
-      pullHandle.style.setProperty("--axe-swipe-y", (-190 * (pullInput?.swipeProgress || 0)).toFixed(1) + "px");
-      // 縦画面の○は指と同じだけ上がる（swipeProgress 1 ＝ 画面の高さの3割。台の上端で止めるのは CSS）。離した後の 0 では上書きしない
-      if (pullInput?.pulling) swipePx = (pullInput.swipeProgress || 0) * .30 * (rootHeight || root.clientHeight);
-      pullHandle.style.setProperty("--axe-swipe-px", (pullInput?.pulling ? swipePx : 0).toFixed(1) + "px");
-      render();
+      pullHandle.style.setProperty("--axe-swipe-y", (-190 * progress).toFixed(1) + "px");
+      pullHandle.style.setProperty("--axe-swipe-px", (progress * .30 * (rootHeight || root.clientHeight)).toFixed(1) + "px");
+      if (phase !== "power") return;
+      if (root.dataset.pulling !== String(Boolean(pullInput?.pulling))) render();
+      else renderPullTrack();
     },
-    // tilt: 弾いた向きの傾き（横/縦の速さ比、±1 で 45°）。斜めに弾いた分だけ斧が横へ流れ、着地点が横へずれる
-    // （2026-11-22 オーナー要望）。まっすぐ弾けば 0。狙いの記録（baseAim）は触れた所のまま
-    onRelease: (lean, tilt, source) => {
+    onRelease: (_source, progress) => {
       if (actor !== "player" || phase !== "power" || isPaused()) return;
-      lastThrowInput = source;
       lastAction = performance.now(); unlockAudio(); void preloadAxeSe();
-      // 緑の帯の外で弾くと力んで横へ流れやすい（指摘7・桜井 #236。帯の内外で結果が変わるように）。
-      // 小さい斜めは減衰カーブ（flickDriftScale）で弱める（2026-11-22 アシスト）
-      const inBand = power >= POWER.sweetMin && power <= POWER.sweetMax;
-      const drift = flickDriftScale(tilt) * AXE_FEEL.flick.drift * (inBand ? 1 : AXE_FEEL.flick.leanOutside);
-      const release = releaseAimAt(aim, held, power, shots.length, held < focusUntil, steady);
-      pending = { ...preview({ x: release.x, y: release.y, power, called, drift }), baseAim: { ...aim }, sway: release.sway };
-      root.style.setProperty("--axe-puck-from", swipePx.toFixed(1) + "px");
-      playAxeSe("throw"); setPhase("flight");
+      root.style.setProperty("--axe-puck-from", (progress * .30 * (rootHeight || root.clientHeight)).toFixed(1) + "px");
+      throwAxe();
     },
     // 弾き損ねは理由を札で返す（指摘3・桜井 #104「ノーリアクションを排除せよ」）。触れただけ・戻しただけは黙って取り消す
-    onCancel: reason => { rawPower = 0; if (phase === "power") { power = POWER.ideal; render(); if (reason) flickMissCue(reason); } },
+    onCancel: reason => { if (phase === "power" && reason) flickMissCue(reason); },
   });
   root.addEventListener("keydown", key, { signal: lifetime.signal });
   root.addEventListener("pointerup", event => event.stopPropagation(), { signal: lifetime.signal });
@@ -736,6 +706,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       if (!root.isConnected) return;
       const { height } = root.getBoundingClientRect();
       if (!height) return;
+      if (rootHeight && rootHeight !== root.clientHeight) pullInput?.cancel();
       rootHeight = root.clientHeight;
       const cssScale = height / rootHeight || 1;
       const trackHeight = Math.max(80, Math.min(228, height * .32)) / cssScale + "px";
@@ -786,12 +757,12 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     // 旧ゲージ式は今までどおり7枚。
     // 2026-11-13: 弾いて投げる操作も狙いは横・縦のゲージに戻したので、横・縦の説明を挟む（投げ方だけ上へ弾く）
     const ids = tapPull ? ["welcome", "horizontal", "vertical", "power", "target", "finish"] : LESSON_STEPS;
-    const titles = { welcome: lessonContext === "first" ? "はじめての一投、マキと。" : lessonContext === "event" ? "投げる前に、マキから。" : "マキと、まずは一投。", target: "的と得点、刃が触れた所", horizontal: "① 横の位置を止める", vertical: "② 縦の位置を止める", power: "③ 緑の回転で放す", result: "今の一投を振り返ろう", finish: "レッスン完了" };
+    const titles = { welcome: lessonContext === "first" ? "はじめての一投、マキと。" : lessonContext === "event" ? "投げる前に、マキから。" : "マキと、まずは一投。", target: "的と得点、刃が触れた所", horizontal: "① 横の位置を止める", vertical: "② 縦の位置を止める", power: "③ 狙いを決めて投げる", result: "今の一投を振り返ろう", finish: "レッスン完了" };
     const last = shots.at(-1);
     const key = lessonContext && coachLines[lessonContext + "_" + id] ? lessonContext + "_" + id : id;
     const line = coachLines[tapPull && TAP_LESSON_VARIANTS.includes(key) ? key + "_tap" : key];
     if (tapPull) { titles.power = "③ 上へ弾いて投げる"; titles.target = "今の一投と、刃が触れた所"; }
-    const scoreLine = last ? `今回は${last.score}点。${shotFeedback(last, { inputMode, source: lastThrowInput }).tip}` : "";
+    const scoreLine = last ? `今回は${last.score}点。${shotFeedback(last).tip}` : "";
     const text = tapPull && id === "target" && last ? scoreLine + "\n" + line
       : line + (id === "result" && last ? " " + scoreLine : "");
     const next = () => {
@@ -829,13 +800,8 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         { target: plank, text: "今度は上下に動く針だよ。金の印に重なったら、もう一度タップ" },
       ],
       power: tapPull ? [
-        { target: pullTrack, text: "狙いが決まったら、この帯をまっすぐ上へ弾きな" },
-        { target: pullTrack, text: "速すぎても遅すぎても斧が落ちる。ひと息で弾くよ" },
-      ] : [
-        { target: gauge, text: lines[0] },
-        { target: gauge, text: lines[1] },
-        { target: focusButton, text: "「息を整える」で、1投に1回だけ揺れを抑えられるよ" },
-      ],
+        { target: pullTrack, text: lines[0] },
+      ] : lines.map(text => ({ target: action, text })),
       target: [
         ...(tapPull && last ? [{ target: resultCard, text: scoreLine }] : []),
         ...lines.map((text, i) => ({ target: i === 1 && last?.stuck ? zoom : plank, text })),
@@ -1053,27 +1019,21 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     }
   }
   function preview(input) { return versus ? resolveTurn(match, "player", input) : resolveThrow(input, shots, soloOptions); }
-  // 引いている間の横の流れの見込み（離した時と同式）。予測の刃先・予測線・今の得点に出す
-  function pullDrift() {
-    if (!pullInput?.pulling) return 0;
-    const inBand = power >= POWER.sweetMin && power <= POWER.sweetMax;
-    return flickDriftScale(pullInput.tilt) * AXE_FEEL.flick.drift * (inBand ? 1 : AXE_FEEL.flick.leanOutside);
+  function throwAxe() {
+    pending = { ...preview({ ...aim, called }), baseAim: { ...aim } };
+    playAxeSe("throw");
+    setPhase("flight");
   }
+  function aimNeedle() { return gaugeAt(elapsed * steady, cycles[phase]); }
   function act() {
     if (isPaused() || !["choice", "horizontal", "vertical", "power", "result", "summary", "failed"].includes(phase)
       || cycles[phase] && elapsed < T.guard || performance.now() - lastAction < T.guard) return;
     lastAction = performance.now(); unlockAudio(); void preloadAxeSe();
     if (phase === "failed") loadArt();
-    else if (phase === "choice") { held = 0; SE.select(); setPhase("horizontal"); }
-    else if (phase === "horizontal") { aim.x = axisAt(gaugeAt(elapsed, cycles.horizontal)); playAxeSe("stop"); setPhase("vertical"); }
-    else if (phase === "vertical") { aim.y = axisAt(gaugeAt(elapsed, cycles.vertical)); playAxeSe("stop"); setPhase("power"); }
-    else if (phase === "power") {
-      if (tapPull) return;
-      power = axePower(gaugeAt(elapsed, cycles.power), gearId);
-      const release = releaseAimAt(aim, held, power, shots.length, held < focusUntil, steady);
-      pending = { ...preview({ x: release.x, y: release.y, power, called }), baseAim: { ...aim }, sway: release.sway };
-      playAxeSe("throw"); setPhase("flight");
-    }
+    else if (phase === "choice") { SE.select(); setPhase("horizontal"); }
+    else if (phase === "horizontal") { aim.x = axisAt(aimNeedle()); playAxeSe("stop"); setPhase("vertical"); }
+    else if (phase === "vertical") { aim.y = axisAt(aimNeedle()); playAxeSe("stop"); setPhase("power"); }
+    else if (phase === "power" && !tapPull) throwAxe();
     else if (phase === "result") advanceFromResult();
     else if (phase === "summary") {
       if (series && !seriesWinner()) { newGame(gameIndex + 1); setPhase("choice"); }
@@ -1087,9 +1047,8 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     if (versus && actor === "player" && turnOf(match) === "opponent") {
       actor = "opponent";
       const input = planOpponent(match);
-      pending = { ...resolveTurn(match, "opponent", input), baseAim: { x: input.x, y: input.y },
-        sway: { x: 0, y: 0, amplitude: 0, fatigue: 0, focused: false } };
-      aim = { ...pending.aim }; power = pending.power; called = pending.called;
+      pending = { ...resolveTurn(match, "opponent", input), baseAim: { x: input.x, y: input.y } };
+      aim = { ...pending.aim }; called = pending.called;
       impacts.replaceChildren(); quiver = null; setPhase("opponent-ready");
     } else if (versus ? turnOf(match) === null : shots.length === rules.throws) setPhase("summary");
     else { actor = "player"; called = null; resetThrow(); setPhase("choice"); }
@@ -1135,9 +1094,6 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       else askQuit();
       return;
     }
-    if (event.key.toLowerCase() === "f" && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault(); event.stopPropagation(); if (!event.repeat) focusAim(); return;
-    }
     if (tapPull && [" ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) && phase === "power") return;
     if (event.key === " " || event.key === "Enter") {
       event.stopPropagation();
@@ -1153,51 +1109,27 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     ]);
   }
   function tileMark(shot) { return !shot ? "" : shot.outcome === "killshot" ? "K" : shot.outcome === "bull" ? "●" : !shot.stuck ? "↓" : shot.called ? "×" : ""; }
-  // hud=false は毎フレームの軽い更新: 針と帯の色だけ動かし、読み上げ用の文（毎フレーム変わる％）は 0.1 秒ごとの render() に任せる。
-  function renderPowerMotion(powerActive, hud = true) {
-    const strength = power < POWER.stickMin ? "弱すぎる・落下" : power > POWER.stickMax ? "強すぎる・落下"
-      : power >= POWER.sweetMin && power <= POWER.sweetMax ? "適正" : "刺さる回転";
-    if (tapPull) {
-      pullHandle.disabled = actor !== "player" || phase !== "power" || isPaused();
-      pullHandle.style.backgroundColor = equipment.grip;
-      root.dataset.rawPower = String(rawPower); root.dataset.pulling = String(Boolean(pullInput?.pulling));
-      // カプセルの矢印を、今引いている傾きへなめらかに曲げる（離したらまっすぐへ戻る）。縦の伸縮アニメは CSS 側で維持
-      const bendTarget = pullInput?.pulling ? pullInput.tilt : 0;
-      arrowBend += (bendTarget - arrowBend) * .35;
-      if (Math.abs(bendTarget - arrowBend) < .003) arrowBend = bendTarget;
-      // 矢印はグリップ円の初期位置を起点に固定し、引くほど弧が伸びる（根元は円の上昇に追随しない）
-      const arrowD = flickArrowD(arrowBend, pullInput?.swipeProgress || 0);
-      if (flickArrowPath.getAttribute("d") !== arrowD) flickArrowPath.setAttribute("d", arrowD);
-      root.dataset.flickTilt = String(pullInput?.pulling ? pullInput.tilt : 0);
-    }
-    powerFill.style.transform = "scaleY(" + power + ")";
-    needle.style.transform = "translateY(" + (1 - power) * 100 + "%)";
-    const quality = strength === "適正" ? "sweet" : power < POWER.stickMin || power > POWER.stickMax ? "drop" : "edge";
-    if (timing.dataset.quality !== quality) timing.dataset.quality = quality;
-    if (!hud) return strength;
-    const label = powerActive ? "③ 回転 " + Math.round(power * 100) + "% · " + strength : "③ 回転";
-    if (powerLabel.textContent !== label) powerLabel.textContent = label;
-    const readout = phase !== "power" ? strength : tapPull ? "上へ弾く"
-      : strength === "適正" ? "いま放す！" : power < POWER.sweetMin ? "緑の帯まで待つ" : power <= POWER.stickMax ? "回り気味 · 次の緑で放す" : "回りすぎ · 次の緑で放す";
-    if (powerReadout.textContent !== readout) powerReadout.textContent = readout;
-    const gaugeLabel = label + "。緑は適正、茶色は刺さる範囲";
-    if (gauge.getAttribute("aria-label") !== gaugeLabel) gauge.setAttribute("aria-label", gaugeLabel);
-    const shift = liftFor(power);
-    const shiftText = Math.abs(shift) < .006 ? "回転による上下ずれなし" : "回転の補正 " + (shift > 0 ? "↓ 下" : "↑ 上") + Math.round(Math.abs(shift) * 100) + "%";
-    const feedbackText = powerActive ? shiftText + " · 白い刃先が着地点" : "針から伸びる線で位置を確認";
-    if (feedback.textContent !== feedbackText) feedback.textContent = feedbackText;
-    return strength;
+  function renderPullTrack() {
+    if (!releasePane) return;
+    releasePane.hidden = actor !== "player" || phase !== "power" || isPaused() && !spotlight?.showing;
+    pullHandle.disabled = actor !== "player" || phase !== "power" || isPaused();
+    pullHandle.style.backgroundColor = equipment.grip;
+    root.dataset.pulling = String(Boolean(pullInput?.pulling));
+    // 矢印はグリップ円の初期位置を起点に、指の傾きと移動量に沿って伸びる。
+    const bendTarget = pullInput?.pulling ? pullInput.tilt : 0;
+    arrowBend = pullInput?.pulling ? arrowBend + (bendTarget - arrowBend) * .35 : 0;
+    if (Math.abs(bendTarget - arrowBend) < .003) arrowBend = bendTarget;
+    const arrowD = flickArrowD(arrowBend, pullInput?.swipeProgress || 0);
+    if (flickArrowPath.getAttribute("d") !== arrowD) flickArrowPath.setAttribute("d", arrowD);
+    root.dataset.flickTilt = String(bendTarget);
   }
-  // The moving aim needs every animation frame. Scoreboard, text, portraits and
-  // accessibility labels can follow at a lower rate without making the cursor lag.
-  function renderAimMotion(release, landing, powerActive = phase === "power", hud = true) {
-    root.dataset.timing = String(gaugeAt(elapsed, cycles[phase] || 3200));
-    root.dataset.aimX = String(aim.x); root.dataset.aimY = String(aim.y); root.dataset.power = String(power);
-    root.dataset.held = String(held); root.dataset.focusRemaining = String(Math.max(0, focusUntil - held));
-    root.dataset.releaseX = String(release.x); root.dataset.releaseY = String(release.y);
+  // Update the moving aim every frame. Text and accessibility labels can follow at a lower rate.
+  function renderAimMotion(landing = aim) {
+    root.dataset.timing = cycles[phase] ? String(aimNeedle()) : "";
+    root.dataset.aimX = String(aim.x); root.dataset.aimY = String(aim.y);
+    root.dataset.releaseX = String(aim.x); root.dataset.releaseY = String(aim.y);
     root.dataset.landingX = String(landing.x); root.dataset.landingY = String(landing.y);
     crosshair.setAttribute("transform", `translate(${CX + landing.x * R} ${CY + landing.y * R})`);
-    fixedAim.setAttribute("transform", `translate(${CX + aim.x * R} ${CY + aim.y * R})`);
     xNeedle.setAttribute("transform", `translate(${CX + aim.x * R} 0)`);
     yNeedle.setAttribute("transform", `translate(0 ${CY + aim.y * R})`);
     const goal = actor === "player" && (phase === "horizontal" || phase === "vertical") ? aimTarget() : null;
@@ -1211,27 +1143,17 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       root.dataset.onTarget = String(onGoal);
       for (const [needle, base] of [[xNeedle, "#91cfe6"], [yNeedle, "#e5bd70"]]) { needle.setAttribute("stroke", onGoal ? "#8ff0a4" : base); needle.setAttribute("stroke-width", onGoal ? 5 : 2.5); }
     }
-    if (phase === "power") {
-      const rx = CX + release.x * R, ry = CY + release.y * R, lx = CX + landing.x * R, ly = CY + landing.y * R;
-      // 横の流れがある時は、放す位置から着地点へ曲がる予測線にする（飛行の曲がり方と揃える）。流れが無ければ従来の縦線
-      powerShift.setAttribute("d", Math.abs(lx - rx) < 1 ? `M${rx} ${ry}V${ly}` : `M${rx} ${ry}Q${rx} ${(ry + ly) / 2} ${lx} ${ly}`);
-      releaseDot.setAttribute("cx", rx); releaseDot.setAttribute("cy", ry);
-    }
-    return renderPowerMotion(powerActive, hud);
   }
   function render() {
     lastHudRender = performance.now();
     const focusedButton = document.activeElement?.tagName === "BUTTON" && root.contains(document.activeElement) ? document.activeElement : null;
-    if (phase === "horizontal") aim.x = axisAt(gaugeAt(elapsed, cycles.horizontal));
-    if (phase === "vertical") aim.y = axisAt(gaugeAt(elapsed, cycles.vertical));
-    if (phase === "power" && !tapPull) power = axePower(gaugeAt(elapsed, cycles.power), gearId);
-    const moving = Boolean(cycles[phase]), sd = suddenDeath() || Boolean(versus && match.suddenDeath.length && turnOf(match) === null && phase !== "choice");
+    if (phase === "horizontal") aim.x = axisAt(aimNeedle());
+    if (phase === "vertical") aim.y = axisAt(aimNeedle());
+    const moving = aiming(phase), sd = suddenDeath() || Boolean(versus && match.suddenDeath.length && turnOf(match) === null && phase !== "choice");
     const currentShots = versus ? match[actor] : shots;
     const shown = ["result", "summary"].includes(phase) ? (versus ? latest(actor) : shots.at(-1)) : null;
     const displayedShot = ["flight", "opponent-ready"].includes(phase) ? pending : shown;
-    const driftNow = !displayedShot && tapPull && phase === "power" ? pullDrift() : 0;
-    const release = displayedShot?.aim || releaseAimAt(aim, moving ? held : 0, power, shots.length, moving && held < focusUntil, steady);
-    const landing = displayedShot?.landing || (moving ? { x: release.x + driftNow, y: release.y + (phase === "power" ? liftFor(power) : 0) } : aim);
+    const landing = displayedShot?.landing || aim;
     const throwIndex = Math.min(currentShots.length, rules.throws - 1);
     const currentHalf = halfOf(["result", "summary"].includes(phase) && !sd ? Math.max(0, currentShots.length - 1) : throwIndex, rules.throws);
     root.dataset.actor = actor; root.dataset.playerThrows = String(shots.length);
@@ -1253,39 +1175,35 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     }
     root.dataset.outcome = displayedShot?.outcome || "";
     root.dataset.special = String(Boolean(displayedShot) && impactFeedback(displayedShot).special);
-    root.dataset.focused = String(moving && held < focusUntil);
     root.dataset.paused = String(isPaused()); root.dataset.called = called || "";
     root.dataset.half = String(currentHalf); root.dataset.suddenDeath = String(sd); root.dataset.game = String(gameIndex + 1);
     root.dataset.suddenDeathRounds = String(match?.suddenDeath.length || 0);
     board.dataset.half = String(currentHalf);
     // Secondary readouts stay for screen readers; the board and gauge already show them.
-    for (const node of [powerLabel, feedback, steadiness, keyhint]) node.classList.add("axe-quiet");
+    keyhint.classList.add("axe-quiet");
     note.classList.toggle("axe-quiet", !["choice", "loading", "failed", "opponent-ready"].includes(phase));
-    const powerActive = phase === "power" || Boolean(displayedShot);
-    const strength = renderAimMotion(release, landing, powerActive);
+    renderAimMotion(landing);
+    renderPullTrack();
     const phaseIndex = ["horizontal", "vertical", "power"].indexOf(phase);
     liveScore.hidden = !moving;
     if (moving) {
-      const previewShot = preview({ x: release.x, y: release.y, power: phase === "power" ? power : POWER.ideal, called, drift: driftNow });
+      const previewShot = preview({ ...aim, called });
       root.dataset.previewScore = String(previewShot.score); root.dataset.previewOutcome = previewShot.outcome;
       liveValue.textContent = previewShot.score + "点";
       crosshair.style.color = previewShot.score > 0 ? "#f8fff1" : "#f0a58b";
       const halo = haloFor(previewShot);
       zoneHalo.setAttribute("opacity", halo ? .95 : 0);
       if (halo) { zoneHalo.setAttribute("cx", CX + halo.x * R); zoneHalo.setAttribute("cy", CY + halo.y * R); zoneHalo.setAttribute("r", halo.r * R); zoneHalo.dataset.kind = halo.kind; }
-      liveReason.textContent = previewShot.outcome === "drop" ? previewShot.dropReason === "weak" ? "柄から当たる・落下" : "回りすぎ・落下"
-        : !previewShot.stuck ? "板の外" : called && !previewShot.score ? "宣言した青以外は0点" : previewShot.zone?.kind === "closed" ? "閉じた円 · 0点" : "";
+      liveReason.textContent = !previewShot.stuck ? "板の外" : called && !previewShot.score ? "宣言した青以外は0点" : previewShot.zone?.kind === "closed" ? "閉じた円 · 0点" : "";
     } else { root.dataset.previewScore = ""; root.dataset.previewOutcome = ""; zoneHalo.setAttribute("opacity", 0); }
     const axisText = (value, negative, positive) => Math.abs(value) < .035 ? "中央" : (value < 0 ? negative : positive) + Math.round(Math.abs(value) / 1.2 * 100) + "%";
     for (const [i, step] of [...steps.children].entries()) {
       const locked = Boolean(displayedShot) || phaseIndex > i, live = phaseIndex === i;
       step.dataset.state = live ? "live" : locked ? "locked" : "waiting";
       if (live) step.setAttribute("aria-current", "step"); else step.removeAttribute("aria-current");
-      const value = i === 0 ? axisText(aim.x, "左", "右") : i === 1 ? axisText(aim.y, "上", "下") : Math.round(power * 100) + "%";
+      const value = i === 0 ? axisText(aim.x, "左", "右") : axisText(aim.y, "上", "下");
       step.lastChild.textContent = locked ? "✓ " + value : live ? value : "—";
     }
-    timing.hidden = tapPull ? actor !== "player" || phase !== "power" || isPaused() && !spotlight?.showing : !moving && !displayedShot;
-    timing.dataset.active = String(powerActive); feedback.hidden = ["loading", "failed", "summary"].includes(phase);
     const sdRound = versus ? match.suddenDeath.length : 0;
     const roundNumber = Math.min(currentShots.length + (shown ? 0 : 1), rules.throws);
     round.textContent = sd ? (versus ? (actor === "player" ? "あなた " : rivalName + " ") : "") + "サドンデス " + Math.max(1, sdRound + (phase === "choice" && actor === "player" ? 1 : 0))
@@ -1424,12 +1342,9 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       if (portraitKey) showFace(line.face);
     }
     calledRing.setAttribute("opacity", called && (!tapPull || actor === "player") ? 1 : 0);
-    fixedAim.setAttribute("opacity", moving ? .8 : 0);
     const hint = showsFlickHint();
     flickHint.setAttribute("opacity", hint ? 1 : 0);
     if (hint) flickHint.setAttribute("transform", `translate(${CX + aim.x * R} ${CY + aim.y * R + 58})`);
-    powerShift.setAttribute("opacity", phase === "power" ? 1 : 0);
-    releaseDot.setAttribute("opacity", phase === "power" ? 1 : 0);
     impactMark.setAttribute("transform", `translate(${CX + landing.x * R} ${CY + landing.y * R})`);
     impactMark.setAttribute("opacity", displayedShot ? .85 : 0);
     impactMark.style.color = displayedShot?.score > 0 ? "#fff4cb" : "#ef9f86";
@@ -1449,8 +1364,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       zoom.dataset.scored = String(zoomShot.score > 0);
       const label = zoneLabel(zoomShot);
       zoomScore.textContent = zoomShot.score + "点"; zoomZone.textContent = label;
-      zoomPower.textContent = "回転 " + Math.round(zoomShot.power * 100) + "%";
-      zoom.setAttribute("aria-label", "刃の着地点の拡大。" + zoomShot.score + "点・" + label + "・" + zoomPower.textContent);
+      zoom.setAttribute("aria-label", "刃の着地点の拡大。" + zoomShot.score + "点・" + label);
     }
     if (calls) calls.hidden = phase !== "choice" || sd;
     if (callToggle) {
@@ -1480,33 +1394,16 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         verdictWord.textContent = verdict === "hit" ? "命中" : "外れ";
       }
     }
-    reaim.hidden = !cycles[phase]; retry.hidden = !allowRetry || phase !== "summary" || Boolean(series && !seriesWinner());
-    controls.hidden = steadiness.hidden = !moving;
-    focusButton.disabled = isPaused() || focusUsed || performance.now() - lastAction < T.guard;
-    const remaining = Math.max(0, focusUntil - held);
-    const fatigue = (displayedShot?.sway || release.sway).fatigue;
-    stability.hidden = !moving;
-    stability.dataset.focused = String(remaining > 0);
-    const stabilityValue = remaining > 0 ? remaining / SWAY.focusDuration : 1 - fatigue;
-    stability.style.setProperty("--axe-steady", stabilityValue.toFixed(3));
-    stability.setAttribute("aria-label", remaining > 0 ? "集中の残り時間" : "腕の安定");
-    stability.setAttribute("aria-valuenow", String(Math.round(stabilityValue * 100)));
-    const focusText = remaining > 0 ? "集中中" : focusUsed ? "集中は使用済み" : "息を整える · 1回";
-    const focusCaption = tapPull ? (remaining > 0 ? "集中中" : focusUsed ? "使用済み" : "集中") : focusText;
-    if (focusButton.textContent !== focusCaption) focusButton.textContent = focusCaption;
-    if (tapPull && focusButton.getAttribute("aria-label") !== focusText) focusButton.setAttribute("aria-label", focusText);
-    const steadyText = remaining > 0 ? "集中 · あと" + (remaining / 1000).toFixed(1) + "秒"
-      : "腕の疲れ " + (fatigue < .3 ? "小" : fatigue < .7 ? "中" : "大") + (steady < 1 ? " · マイ斧で揺れ−" + Math.round((1 - steady) * 100) + "%" : " · 白い刃先を見よう");
-    if (steadiness.textContent !== steadyText) steadiness.textContent = steadyText;
+    reaim.hidden = !moving; retry.hidden = !allowRetry || phase !== "summary" || Boolean(series && !seriesWinner());
+    controls.hidden = !moving;
     keyhint.hidden = !moving;
-    keyhint.textContent = phase === "power" ? "緑の帯でタップ" : "的をタップで止める";
-    if (tapPull) keyhint.textContent = phase === "power" ? "的に触れて上へ弾く" : "的をタップで針を止める";
+    keyhint.textContent = phase === "power" ? tapPull ? "上へスワイプして投げる" : "ボタンを押して投げる" : "的をタップで針を止める";
     board.setAttribute("aria-disabled", String(!moving && !(phase === "choice" && actor === "player" && !sd) || actor !== "player" || isPaused()));
-    board.setAttribute("aria-label", moving ? ({ horizontal: "横", vertical: "縦", power: "回転" })[phase] + "ゲージ。タップまたはSpaceで止める" : "斧投げの的。赤6点・5の円・リング4〜1点・宣言した青7／8点。青をタップで宣言");
+    board.setAttribute("aria-label", phase === "power" ? "投げる" : moving ? ({ horizontal: "横", vertical: "縦" })[phase] + "の針。タップで止める" : "斧投げの的。赤6点・5の円・リング4〜1点・宣言した青7／8点。青をタップで宣言");
     if (tapPull) board.setAttribute("aria-label", phase === "power" ? "上へ弾いて投げる" : moving ? ({ horizontal: "横", vertical: "縦" })[phase] + "の針。金の印に重なったらタップで止める" : "的をタップで構える");
     reaim.disabled = retry.disabled = isPaused() || performance.now() - lastAction < T.guard;
     action.disabled = isPaused() || ["loading", "flight", "opponent-ready"].includes(phase) || cycles[phase] && elapsed < T.guard || performance.now() - lastAction < T.guard;
-    const nextAction = { loading: "読み込み中…", failed: "もう一度読み込む", choice: "構える", horizontal: "横を止める", vertical: "縦を止める", power: strength === "適正" ? "いま放す！" : "緑の帯で放す",
+    const nextAction = { loading: "読み込み中…", failed: "もう一度読み込む", choice: "構える", horizontal: "横を止める", vertical: "縦を止める", power: "投げる",
       "opponent-ready": rivalName + "が構えている…", flight: "飛んでいく…", result: versus ? turnOf(match) === "opponent" ? rivalName + "の番へ" : turnOf(match) === null ? "結果を見る" : "あなたの番へ" : shots.length === rules.throws ? "結果を見る" : "次の一投へ",
       summary: series && !seriesWinner() ? "第" + (gameIndex + 2) + "ゲームへ" : "終了" }[phase] || "";
     const label = tapPull && phase === "power" ? "上へ弾いて投げる" : nextAction;
@@ -1515,14 +1412,6 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     const last = shown;
     resultCard.hidden = !["result", "summary"].includes(phase);
     rankBadge.hidden = phase !== "summary" || tutorial;
-    const review = phase === "result" && actor === "player" && last ? powerVerdict(last.power, { inputMode, source: lastThrowInput }) : null;
-    powerReview.hidden = !review;
-    if (review) {
-      powerMark.style.left = Math.max(0, Math.min(100, last.power * 100)) + "%";
-      powerReview.dataset.zone = review.zone;
-      if (powerWords.textContent !== review.short) powerWords.textContent = review.short;
-      powerReview.setAttribute("aria-label", review.text);
-    }
     if (!resultCard.hidden) {
       if (phase === "summary") {
         const stats = sessionStats(shots), totals = versus ? matchResult(match) : null;
@@ -1531,24 +1420,24 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
           : ({ great: "GREAT THROWING", good: "NICE SESSION", again: "KEEP THROWING" })[gradeOf(totalOf(shots), rules.max)];
         resultNumber.textContent = String(countedTotal()); resultUnit.textContent = "/ " + rules.max;
         const goalsDone = challengeState(shots, true).filter(c => c.state === "done").length;
-        resultTip.textContent = "平均 " + stats.average.toFixed(2) + "点/投 · ブル " + stats.bulls + " · キル " + stats.killshots + "/" + stats.calls + " · 落下 " + stats.drops
+        resultTip.textContent = "平均 " + stats.average.toFixed(2) + "点/投 · ブル " + stats.bulls + " · キル " + stats.killshots + "/" + stats.calls
           + (challengeIds.length ? " · チャレンジ " + goalsDone + "/" + challengeIds.length : "");
         rankBadge.dataset.rank = tutorial ? "" : rankOf(totalOf(shots), rules.max);
         rankBadge.dataset.stamped = String(countedTotal() === totalOf(shots));
         rankLetter.textContent = rankBadge.dataset.rank; rankTitle.textContent = tutorial ? "" : "「" + titleOf(shots, rules.max) + "」";
       } else if (last) {
-        const feedbackText = shotFeedback(last, { inputMode, source: lastThrowInput, closed });
+        const feedbackText = shotFeedback(last, { closed });
         resultLabel.textContent = sd ? (last.score ? "SUDDEN DEATH HIT" : "SUDDEN DEATH MISS") : feedbackText.label;
         resultNumber.textContent = "+" + last.score; resultUnit.textContent = "PTS";
         const target = last.zone?.kind === "bull" ? clusterPlaces[last.zone.cluster] + "の赤" : last.zone?.kind === "five" ? zoneLabel(last) : "";
-        resultTip.textContent = actor === "player" ? feedbackText.tip : rivalName + "の一投 · 回転 " + Math.round(last.power * 100) + "%" + (target ? " · " + target : "");
+        resultTip.textContent = actor === "player" ? feedbackText.tip : rivalName + "の一投" + (target ? " · " + target : "");
       }
     }
     drawImpact(displayedShot);
     const nextNote = document.hidden ? "一時停止中" : phase === "loading" ? "準備中…" : phase === "failed" ? "画像を読み込めませんでした。もう一度お試しください。"
       : phase === "choice" ? sd ? "サドンデス。" + killPlaces[called] + "の青へ、1本。" : switching() ? "後半5投。的を交代。閉じた赤と5は再び開く。" : !tutorial && rules.throws > 1 && shots.length === rules.throws - 1 ? lastNote() : "狙いを決めて、構える。" : phase === "horizontal" ? "① 横の位置を止めよう" : phase === "vertical" ? "② 縦の位置を止めよう"
-      : phase === "opponent-ready" ? sd ? rivalName + "のサドンデス" : called ? rivalName + "がキルショットを宣言" : rivalName + "の投擲を見よう" : phase === "power" ? "③ 白い刃先＋緑の回転で放す" : phase === "flight" ? "それっ！"
-      : phase === "result" ? !last ? "" : last.outcome === "drop" ? (last.dropReason === "weak" ? "柄から当たって落下 · 0点" : "回りすぎて落下 · 0点") : last.outcome === "killshot" ? "キルショット！ " + last.score + "点"
+      : phase === "opponent-ready" ? sd ? rivalName + "のサドンデス" : called ? rivalName + "がキルショットを宣言" : rivalName + "の投擲を見よう" : phase === "power" ? "③ 好きなタイミングで投げる" : phase === "flight" ? "それっ！"
+      : phase === "result" ? !last ? "" : last.outcome === "killshot" ? "キルショット！ " + last.score + "点"
       : last.outcome === "killshot-miss" ? (last.stuck ? "宣言した青い的から外れた · 0点" : "板の外 · 0点") : last.score ? (last.outcome === "bull" ? "ど真ん中！ " : "命中！ ") + last.score + "点" : last.zone?.kind === "closed" ? "閉じた円に触れた · 0点" : "的の外 · 0点"
       : "合計 " + totalOf(shots) + " / " + rules.max + "点";
     const inputNote = tapPull && ["choice", "power"].includes(phase) ? phase === "choice" ? "的をタップして構える" : "上へ弾いて投げる" : nextNote;
@@ -1623,7 +1512,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       || callerScreen.childNodes.length !== callerContent.length
       || callerContent.some((node, i) => callerScreen.childNodes[i] !== node))) { cleanup(false); return; }
     const delta = stamp === null ? 0 : Math.min(50, Math.max(0, now - stamp)); stamp = now;
-    if (!isPaused()) { pullInput?.tick(delta); elapsed += delta; if (cycles[phase]) held += delta; }
+    if (!isPaused()) elapsed += delta;
     if (phase === "opponent-ready" && !isPaused() && elapsed >= T.opponentReady) {
       playAxeSe("throw"); setPhase("flight");
     }
@@ -1631,16 +1520,15 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       // A called throw (killshot or sudden death) slows down for its final approach.
       const slow = root.dataset.slowMotion === "true", gear = actor === "player" ? equipment : null;
       // 接触の止め（ヒットストップ・指摘1・桜井 #003・#047）: 板に届いた瞬間、飛ぶ斧を接触の姿のまま止めて見せる。
-      // 刺さった投は強さに応じて 50〜110ms、柄や回りすぎで当たった投は当たった姿を見せてから落とす。止めの間は板を左右に震わせる。
+      // 刺さった投は得点に応じて 50〜110ms 止める。止めの間は板を左右に震わせる。
       // ?feel=freeze:contact なら止めたまま進まない（ヒットポーズと木片の位置合わせ用）。
       const arrive = flightDuration({ stuck: true }, slow);
-      const hold = reducedMotion ? 0 : AXE_FEEL.debug.freeze === "contact" ? Infinity : contactHold(pending);
+      const hold = reducedMotion || !pending.stuck ? 0 : AXE_FEEL.debug.freeze === "contact" ? Infinity : contactHold(pending);
       const touching = !reducedMotion && elapsed >= arrive && elapsed < arrive + hold;
       const display = reducedMotion ? FLIGHT.travel + FLIGHT.fall : touching ? FLIGHT.travel : flightTime(elapsed >= arrive ? elapsed - hold : elapsed, slow);
       const pose = flightPose(pending, display);
       root.dataset.hitstop = String(touching);
       // 当たった音は止めの先頭で鳴らす（音のピークと止めを重ねる。#165）。刺さったら0点でも衝突音、キルショットは刃が鳴る「キィーン」付き。
-      // 柄から当たる・回りすぎは「コンッ」。床に落ちた時の「ガシャン」は下の drop（板の外は跳ね返らない）。
       if (display >= FLIGHT.travel && contacted !== pending) {
         contacted = pending;
         if (pending.called && actor === "player" && !suddenDeath()) {
@@ -1649,7 +1537,6 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
           if (tapPull && !hit) playAxeSe("stop", { rate: .68 });
         }
         if (pending.stuck) playAxeSe(pending.outcome === "killshot" ? "killshot" : "stick", { scored: pending.score > 0, rate: gear?.stickRate || 1 });
-        else if (pending.dropReason !== "off-board") playAxeSe("bounce");
       }
       if (touching) {
         holdFrame++;
@@ -1678,7 +1565,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       if (pose.done && !touching) {
         let shot = pending;
         if (versus) {
-          match = takeTurn(match, actor, { ...shot.aim, power: shot.power, called: shot.called, baseAim: shot.baseAim, sway: shot.sway, drift: shot.drift });
+          match = takeTurn(match, actor, { ...shot.aim, called: shot.called, baseAim: shot.baseAim, drift: shot.drift });
           shots = match.player; shot = latest(actor);
         } else shots.push(shot);
         pending = null; root.dataset.hitstop = "false";
@@ -1721,13 +1608,12 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       // secondary HUD is throttled; its click timing is part of aiming.
       if (now - lastHudRender >= 100 || action.disabled && elapsed >= T.guard && performance.now() - lastAction >= T.guard) render();
       else {
-        if (phase === "horizontal") aim.x = axisAt(gaugeAt(elapsed, cycles.horizontal));
-        if (phase === "vertical") aim.y = axisAt(gaugeAt(elapsed, cycles.vertical));
-        if (phase === "power" && !tapPull) power = axePower(gaugeAt(elapsed, cycles.power), gearId);
-        const release = releaseAimAt(aim, held, power, shots.length, held < focusUntil, steady);
-        const landing = { x: release.x + (phase === "power" && tapPull ? pullDrift() : 0), y: release.y + (phase === "power" ? liftFor(power) : 0) };
-        renderAimMotion(release, landing, phase === "power", false);
+        if (phase === "horizontal") aim.x = axisAt(aimNeedle());
+        if (phase === "vertical") aim.y = axisAt(aimNeedle());
+        renderAimMotion();
       }
+    } else if (phase === "power" && tapPull) {
+      if (!isPaused() && reaim.disabled && now - lastAction >= T.guard) render();
     } else if (!isPaused() && action.disabled && !["loading", "flight", "opponent-ready"].includes(phase)
       && performance.now() - lastAction >= T.guard) render();
     frame = requestAnimationFrame(tick);

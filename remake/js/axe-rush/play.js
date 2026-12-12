@@ -1,0 +1,468 @@
+import {
+  AIM_RANGE,
+  CLUSTERS,
+  DIVISIONS,
+  KILLS,
+  canCall,
+  killState,
+  gaugeAt,
+  axisAt,
+  totalOf,
+  closuresOf,
+} from "../minigames/axe-model.js";
+import { AXE_FEEL } from "../minigames/axe-feel.js";
+import { attachAxePullInput } from "../minigames/axe-pull-input.js";
+import { contactHold, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
+import { heatOf, rankTargets } from "../minigames/axe-challenges.js";
+import { COMPANIONS, reaction, matchReaction } from "../minigames/axe-companions.js";
+import { celebrate } from "./celebrate.js";
+import { wrapSpeech } from "./wrap.js";
+import { Session } from "./session.js";
+import { Board } from "./board.js";
+import { playScreen, icon, portrait } from "./ui.js";
+
+const aiming = (phase) => ["x", "y", "power"].includes(phase);
+const moving = (phase) => phase === "x" || phase === "y";
+const phases = { ready: "choice", x: "horizontal", y: "vertical", cpu: "opponent-ready" };
+const actions = { ready: "構える", x: "横を止める", y: "縦を止める", power: "上へスワイプ", flight: "投げています" };
+const hint = {
+  ready: "青を狙うなら、構える前に宣言",
+  x: "左右に動く白線をタップで止めよう",
+  y: "上下に動く白線をタップで止めよう",
+  power: "的か下のボタンを上へスワイプ",
+};
+const step = { ready: 0, x: 0, y: 1, power: 2, flight: 3, cpu: 3, result: 3 };
+
+export const tiles = (shots, count, active = false) =>
+  Array.from({ length: count }, (_, i) => {
+    const s = shots[i];
+    const style = s?.called ? "blue" : s?.score === 6 ? "red" : active && i === shots.length ? "now" : "";
+    return `<i class="${style}">${s?.score ?? (style ? "◆" : "·")}</i>`;
+  }).join("");
+
+function feedback(shot, bonus) {
+  if (!shot.stuck) return "板の外 ・ 0点" + (bonus ? "　宣言＋1" : "");
+  if (shot.outcome === "killshot-miss") return "宣言した青を外したため 0点";
+  if (shot.closedAdjust) return "閉じた円に命中 ・ " + shot.score + "点";
+  if (shot.score === 8) return "8点　最高の一投！";
+  if (shot.score === 7) return "7点　青に命中！";
+  if (shot.score === 6) return "6点　ブル！";
+  return shot.score + "点";
+}
+
+export class Play {
+  constructor(root, options, { sound, lines, finish }) {
+    this.session = new Session(options);
+    this.root = root;
+    this.sound = sound;
+    this.finish = finish;
+    this.lines = lines;
+    this.autoAdvance = options.autoAdvance !== false;
+    this.life = new AbortController();
+    this.$ = (selector) => root.querySelector(selector);
+    root.innerHTML = playScreen();
+    this.board = new Board(root);
+    this.board.reduced = options.reducedMotion ?? this.board.reduced;
+    root.tabIndex = -1;
+    Object.assign(root.dataset, {
+      test: "axe-game",
+      inputMode: "tap-pull",
+      mode: this.session.mode,
+      gearId: this.session.gearId,
+      division: this.session.division,
+      tutorial: this.session.tutorial,
+      reducedMotion: this.board.reduced,
+      pulling: false,
+      paused: false,
+    });
+    this.needle = this.$(".needle");
+    this.advice = this.$(".advice");
+    this.action = this.$(".action");
+    this.swipeCue = this.$(".swipe-cue");
+    const board = this.$(".board");
+    const on = (el, type, fn) => el.addEventListener(type, fn, { signal: this.life.signal });
+
+    // Attach the swipe listener before the tap listener. The tap locking Y
+    // must never start a swipe on that same pointerdown.
+    this.pull = attachAxePullInput({
+      root,
+      board,
+      handle: this.action,
+      signal: this.life.signal,
+      canPull: () => this.phase === "power" && !this.paused,
+      onGesture: (progress) => {
+        if (this.pull.pulling && this.root.dataset.pulling === "false") {
+          const height = this.root.getBoundingClientRect().height;
+          this.minSwipe = Math.max(16, height * 0.04) / (height * 0.3);
+        }
+        this.root.dataset.pulling = this.pull.pulling;
+        const message = !this.pull.pulling ? "照準固定" : progress < this.minSwipe ? "そのまま上へ" : "離して投げる";
+        if (message !== this.swipeCue.textContent) this.swipeCue.textContent = message;
+      },
+      onRelease: () => {
+        this.input = { ...this.aim, called: this.called };
+        this.pending = this.session.preview(this.input);
+        this.launch();
+      },
+      onCancel: (reason) => {
+        if (this.paused || this.life.signal.aborted) return;
+        this.advice.textContent = reason === "lean" ? "横に流さず、まっすぐ上へ" : "もう少し上へスワイプして離そう";
+      },
+    });
+    for (const el of [this.action, board]) {
+      on(el, "pointerdown", (e) => {
+        if (!e.isPrimary || e.button !== 0 || this.paused || this.phase === "power") return;
+        e.preventDefault();
+        if (el === board && this.phase === "ready" && !this.sudden) {
+          const k = this.board.tappedKill(e.clientX, e.clientY);
+          if (k) {
+            this.declare(this.called === k.id ? null : k.id);
+            return;
+          }
+        }
+        this.press();
+      });
+      on(el, "contextmenu", (e) => e.preventDefault());
+    }
+    on(root, "keydown", (e) => {
+      if (this.paused || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented) return;
+      if (!["Space", "Enter"].includes(e.code)) return;
+      if (e.target !== this.action && e.target !== board && e.target.closest?.("button,select,input,a")) return;
+      e.preventDefault();
+      if (!e.repeat) this.press();
+    });
+    // The launching dialog may still be closing while this instance is built.
+    queueMicrotask(() => {
+      if (!this.life.signal.aborted && !this.paused) root.focus({ preventScroll: true });
+    });
+    this.turn();
+  }
+  destroy() {
+    this.life.abort();
+    cancelAnimationFrame(this.frame);
+  }
+  pause(value) {
+    if (this.paused === value) return;
+    this.paused = value;
+    this.root.dataset.paused = value;
+    if (value) {
+      cancelAnimationFrame(this.frame);
+      this.pull.cancel();
+    } else {
+      this.root.focus({ preventScroll: true });
+      this.stamp = performance.now();
+      this.schedule();
+    }
+  }
+  schedule() {
+    cancelAnimationFrame(this.frame);
+    if (this.paused || this.life.signal.aborted || this.phase === "ready" || this.phase === "power") return;
+    if (this.phase === "result" && this.settled && !this.action.disabled && !this.autoWait) return;
+    this.frame = requestAnimationFrame(() => this.tick());
+  }
+  clock() {
+    const now = performance.now(),
+      delta = now - this.stamp;
+    this.stamp = now;
+    this.elapsed += delta;
+    if (moving(this.phase)) this.aim[this.phase] = axisAt(gaugeAt(this.elapsed * this.session.steady, 3600));
+  }
+  setPhase(phase) {
+    this.phase = phase;
+    if (moving(phase)) this.aim[phase] = axisAt(0);
+    this.root.dataset.phase = phases[phase] || phase;
+    this.root.dataset.timing = "";
+    if (phase !== "ready") this.$(".game-callout")?.remove();
+    this.root.querySelector(".play").dataset.phase = phase;
+    this.elapsed = 0;
+    this.stamp = performance.now();
+    this.render();
+    this.schedule();
+  }
+  turn() {
+    const s = this.session;
+    this.actor = s.actor;
+    this.sudden = s.sudden;
+    this.called = s.forcedCall;
+    this.index = this.actor === "player" ? s.shots.length : s.match.opponent.length;
+    this.pending = null;
+    this.$(".burst").hidden = true;
+    this.$(".board")
+      .getAnimations()
+      .forEach((a) => a.cancel());
+    if (this.actor === "opponent") {
+      this.input = s.plan();
+      this.pending = s.preview(this.input);
+      this.called = this.pending.called;
+      this.setPhase("cpu");
+    } else {
+      if (this.index === 5 || this.sudden || this.index === 9) {
+        this.sound.play("switch");
+        const cue = document.createElement("div");
+        cue.className = "game-callout";
+        cue.innerHTML = this.sudden
+          ? "<small>SUDDEN DEATH</small>同点決着 ・ " + killPlaces[this.called] + "の青"
+          : this.index === 5
+            ? "<small>LANE 02</small>後半 ・ 的を交代！"
+            : "<small>LAST THROW</small>最後の一投";
+        this.$(".lane").append(cue);
+        cue.onanimationend = () => cue.remove();
+      }
+      this.reset();
+    }
+  }
+  reset() {
+    this.$("[data-action=reset]").blur();
+    this.pull.cancel();
+    this.root.focus({ preventScroll: true });
+    this.aim = { x: 0, y: 0 };
+    this.setPhase("ready");
+  }
+  declare(id) {
+    const s = this.session;
+    if (!["ready", "power"].includes(this.phase) || this.sudden || this.pull.pulling) return;
+    if (id && !canCall(id, s.shots, s.rules.throws)) {
+      this.advice.textContent = "この高さの青は宣言できません";
+      return;
+    }
+    this.called = id;
+    this.sound.play(id ? "call" : "tap");
+    this.render();
+  }
+  press() {
+    if (this.paused || this.pull.pulling) return;
+    this.clock();
+    if (this.phase === "ready") {
+      this.sound.play("tap");
+      this.setPhase("x");
+    } else if (this.phase === "result" && this.elapsed >= AXE_FEEL.tempo.resultMin) this.next();
+    else if (moving(this.phase) && this.elapsed >= AXE_FEEL.tempo.guard) {
+      this.sound.play("lock");
+      this.setPhase(this.phase === "x" ? "y" : "power");
+      if (this.phase === "power") this.root.focus({ preventScroll: true });
+    }
+  }
+  launch() {
+    this.root.focus({ preventScroll: true });
+    this.sound.play("throw");
+    this.setPhase("flight");
+  }
+  land() {
+    this.pending = this.session.commit(this.input);
+    const shot = this.pending,
+      burst = this.$(".burst");
+    this.sound.play(!shot.stuck ? "drop" : shot.score >= 7 ? "kill" : shot.score === 6 ? "bull" : "hit");
+    const heat = this.actor === "player" && !this.sudden ? heatOf(this.session.shots) : 0;
+    if (heat >= 2) this.sound.play("combo", heat);
+    celebrate(burst, shot, heat, this.board.reduced);
+    this.settled = false;
+    this.setPhase("result");
+    this.contact = this.board.reduced ? 0 : contactHold(shot);
+    this.autoWait = 0;
+    if (this.autoAdvance && this.session.match && !this.sudden && !this.session.sudden && !this.session.gameOver) {
+      if (this.actor === "opponent") this.autoWait = AXE_FEEL.tempo.autoToPlayer;
+      else if (this.index + 1 < this.session.rules.throws) this.autoWait = AXE_FEEL.tempo.autoToOpponent;
+    }
+    if (!this.board.reduced && shot.stuck) {
+      const r = shot.score >= 6 ? 4 : 2;
+      this.$(".board").animate(
+        [
+          { transform: `translateY(${r}px) scale(0.984)` },
+          { transform: `translateY(-${r}px) scale(1.014)`, offset: 0.32 },
+          { transform: "translateY(1px)", offset: 0.65 },
+          { transform: "none" },
+        ],
+        { duration: 210, easing: "ease-out" }
+      );
+    }
+  }
+  next() {
+    if (this.session.gameOver) {
+      this.pause(true);
+      this.root.dataset.phase = "summary";
+      this.action.disabled = true;
+      delete this.action.dataset.test;
+      this.finish(this.session.result());
+    } else this.turn();
+  }
+  tick() {
+    this.clock();
+    if (moving(this.phase)) this.guide();
+    if (this.phase === "cpu" && this.elapsed >= AXE_FEEL.tempo.opponentReady) this.launch();
+    if (this.phase === "flight") {
+      const duration = this.board.reduced ? 160 : this.called ? 820 : 570;
+      if (this.elapsed >= duration) this.land();
+      else this.board.flight(this.pending, this.elapsed / duration);
+    }
+    if (this.phase === "result") {
+      if (!this.settled) {
+        this.board.impact(this.pending, Math.max(0, this.elapsed - this.contact));
+        this.settled = this.board.reduced || this.elapsed >= this.contact + 560;
+      }
+      if (this.elapsed >= AXE_FEEL.tempo.resultMin && this.action.disabled) this.action.disabled = false;
+      if (this.autoWait && this.elapsed >= this.autoWait) this.next();
+    }
+    this.schedule();
+  }
+  guide() {
+    if (moving(this.phase)) {
+      const value = (this.aim[this.phase] / AIM_RANGE + 1) / 2;
+      this.root.dataset.timing = value;
+      this.needle.style.left = value * 100 + "%";
+    }
+    this.root.dataset.aimX = this.aim.x;
+    this.root.dataset.aimY = this.aim.y;
+    this.board.aim(this.phase, this.aim, this.aim, this.target);
+  }
+  render() {
+    const s = this.session,
+      phase = this.phase,
+      { throws: count } = s.rules;
+    const cpu = this.actor === "opponent",
+      result = phase === "result";
+    const history = cpu ? s.match.opponent : s.shots;
+    const available = KILLS.some((k) => canCall(k.id, history, count));
+    const left = killState(history, count).remaining;
+    const open = closuresOf(history, this.index, count, s.division);
+    this.target =
+      KILLS.find((k) => k.id === this.called) ||
+      CLUSTERS.find((c) => !open.cluster.has(c.id) && !open.bull.has(c.id)) ||
+      CLUSTERS[0];
+    if (phase === "ready" || phase === "cpu" || phase === "power") this.board.draw(history, s, this.called, this.sudden);
+    this.root.dataset.aimX = cpu ? this.pending.aim.x : this.aim.x;
+    this.root.dataset.aimY = cpu ? this.pending.aim.y : this.aim.y;
+    Object.assign(this.root.dataset, {
+      actor: this.actor,
+      playerThrows: s.shots.length,
+      opponentThrows: s.match?.opponent.length || 0,
+      called: this.called || "",
+      stuck: result ? this.pending.stuck : "",
+      outcome: result ? this.pending.outcome : "",
+      suddenDeath: this.sudden,
+    });
+
+    this.$(".total").innerHTML =
+      `<small>${s.match ? "YOU" : "SCORE"}</small><strong>${String(totalOf(s.shots)).padStart(2, "0")}</strong>`;
+    const versus = s.match ? `${COMPANIONS[s.opponent].name} ${totalOf(s.match.opponent)}点` : "";
+    const mode = s.tutorial
+      ? "レッスン"
+      : DIVISIONS[s.division].name + " ・ " + (count < 5 ? "練習" : this.index < 5 ? "前半" : "後半");
+    this.$(".round").innerHTML =
+      `<span>${this.sudden ? "サドンデス" : versus || mode}</span><b>${this.sudden ? killPlaces[this.called] : `${this.index + 1} / ${count} 投`}</b>`;
+    this.$(".slots").innerHTML = tiles(s.shots, count, !result && !cpu);
+    const call = this.$(".call");
+    call.disabled = !["ready", "power"].includes(phase) || this.sudden || !available;
+    call.dataset.on = !!this.called;
+    call.innerHTML = this.called
+      ? icon("diamond") + killPlaces[this.called] + (this.sudden ? " 指定" : result ? " 宣言" : " 宣言中")
+      : `キルショット <b>×${available ? left : 0}</b>`;
+    this.$("[data-action=reset]").disabled = !aiming(phase);
+    this.$(".steps")
+      .querySelectorAll("span")
+      .forEach((node, i) => {
+        node.className = i === step[phase] ? "active" : i < step[phase] ? "done" : "";
+      });
+    const axis = moving(phase);
+    this.$(".rail").classList.toggle("power", !axis);
+    this.needle.hidden = !axis;
+    this.$(".band").hidden = !axis;
+    this.swipeCue.hidden = axis;
+    if (axis) {
+      const center = (this.target[phase] / AIM_RANGE + 1) / 2;
+      const width = phase === "y" ? 0.125 : this.called ? 0.035 : 0.055;
+      const band = this.$(".band");
+      band.style.width = width * 100 + "%";
+      band.style.left = (center - width / 2) * 100 + "%";
+    } else {
+      this.swipeCue.textContent =
+        phase === "power" ? "照準固定" : result ? zoneLabel(this.pending) : phase === "flight" ? "飛行中" : cpu ? "相手の番" : "";
+    }
+    this.action.disabled = phase === "cpu" || phase === "flight" || result;
+    this.action.dataset.test = phase === "power" ? "axe-pull-handle" : "axe-action";
+    let label = actions[phase],
+      tip = hint[phase];
+    if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点、外側7点";
+    if (phase === "ready" && !available && !this.called) tip = "開いている赤い中心を狙おう";
+    if (phase === "cpu" || phase === "flight") {
+      label = cpu ? COMPANIONS[s.opponent].name + "の番" : actions.flight;
+      tip = this.called ? killPlaces[this.called] + " ・ キルショット宣言" : cpu ? "相手の一投に注目" : "";
+    }
+    if (result) {
+      label = s.gameOver ? "結果を見る" : s.actor === "opponent" ? "相手の番へ" : "次の一投へ";
+      tip = feedback(this.pending, !this.sudden && this.index < count - 1);
+      if (cpu) tip = COMPANIONS[s.opponent].name + "　" + tip;
+    }
+    this.advice.textContent = tip;
+    this.action.innerHTML =
+      icon(phase === "power" ? "up" : phase === "ready" ? "play" : aiming(phase) ? "target" : "arrow") + label;
+    this.speak(phase);
+    if (aiming(phase)) this.guide();
+  }
+  speak(phase) {
+    const s = this.session;
+    const context = {
+      last: this.index === s.rules.throws - 1,
+      switching: this.index === 5,
+      heat: heatOf(s.shots),
+      suddenDeath: this.sudden,
+    };
+    const id = s.tutorial ? "maki" : s.opponent;
+    if (!id) {
+      const dialogue = this.$(".dialogue");
+      if (!dialogue.classList.contains("solo")) {
+        dialogue.classList.add("solo");
+        dialogue.innerHTML = "<b></b><p></p>";
+      }
+      const caption = dialogue.querySelector("b");
+      const detail = dialogue.querySelector("p");
+      const goal = s.challenges.find((g) => g.state === "open");
+      const target = rankTargets(totalOf(s.shots), s.rules.max)[0];
+      delete detail.dataset.test;
+      if (moving(phase) && s.steady < 1) {
+        caption.textContent = "装備効果";
+        detail.dataset.test = "axe-steadiness";
+        detail.textContent = "マイ斧で針が" + Math.round((1 - s.steady) * 100) + "%ゆっくり";
+      } else if (goal && phase !== "result") {
+        caption.textContent = "目標";
+        detail.textContent = goal.label + (goal.goal > 1 ? "　" + goal.value + "/" + goal.goal : "");
+      } else {
+        caption.textContent = "ランク";
+        detail.textContent = target ? target.rank + "まであと" + target.need + "点" : "Sランク達成！";
+      }
+      return;
+    }
+    let line;
+    if (s.tutorial) {
+      const lesson = s.lessonContext;
+      const key = {
+        ready: lesson ? lesson + "_welcome_tap" : "welcome_tap",
+        x: "horizontal",
+        y: "vertical",
+        power: "power",
+        flight: "result",
+        result: "result",
+        summary: lesson ? lesson + "_finish" : "finish_tap",
+      }[phase];
+      if (phase === "result") {
+        const tip = this.called ? "宣言した青だけが得点だよ" : "刃が触れた一番高いところだよ";
+        line = { text: "今回は" + this.pending.score + "点！\n" + tip };
+      } else line = { text: this.lines[key] };
+    } else if (s.match) {
+      line = matchReaction(this.lines, phase, s.match, this.actor, this.pending, this.called, {
+        ...context,
+        faces: COMPANIONS[id].faces,
+        versusOnly: id === "adam",
+      });
+    } else {
+      if (phase === "summary") context.grade = s.result().grade;
+      line = reaction(id, phase, s.shots, this.called, context);
+    }
+    const img = this.$(".cut img"),
+      url = portrait(id, line.face);
+    if (img.getAttribute("src") !== url) img.src = url;
+    this.$(".cut").dataset.id = id;
+    this.$(".bubble b").textContent = id === "maki" ? "マキ" : COMPANIONS[id].name;
+    this.$(".bubble p").textContent = wrapSpeech(line.text);
+    return line;
+  }
+}

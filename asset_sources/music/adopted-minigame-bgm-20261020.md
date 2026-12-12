@@ -37,6 +37,8 @@ FFmpeg `ebur128` で、設定音量を掛ける前の Integrated LUFS と True P
 補正後値は入力値に `20 × log10(倍率)` を加えた値。TRPGの倍率は1.0を超えて上げない。`HTMLAudioElement.volume` が1以下になるように、倍率は減衰側だけで使う。
 斧投げの倍率0.79は `remake/js/core/audio.js` の `BGM_GAIN` に1項目だけ追加した（[#573](https://github.com/haseatsu114514-dot/shisha-game/issues/573) に告知）。
 
+斧投げの「Aiming groove」は、元の曲末に約0.42秒の無音があり、繰り返す際に曲が途切れて聞こえた。ゲーム内の音源では、既存の録音から拍の近い5.960秒と90.015秒の前後を重ね、約84秒でつながる輪に編集した。ゲーム用MP3のSHA-256は `db00934fb5fa61d6388c73e37458d3e7c09d6cbf461a97cd9d0c2039618065e6`。曲別倍率は0.79。
+
 ## 検証
 
 ```bash

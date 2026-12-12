@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { KILLS, POWER, RULESET, killState } from "../../js/minigames/axe-model.js";
+import { KILLS, RULESET, killState } from "../../js/minigames/axe-model.js";
 import { planOpponent } from "../../js/minigames/axe-match.js";
-import { Session } from "./session.js";
+import { Session } from "../../js/axe-rush/session.js";
 
-const center = { x: 0, y: 0, power: POWER.ideal };
-const drop = { ...center, power: .2 };
+const center = { x: 0, y: 0 };
+const offBoard = { ...center, drift: 2 };
 function blue(called, offset = 0) {
   const { x, y } = KILLS.find(k => k.id === called);
-  return { x: x + offset, y, power: POWER.ideal, called };
+  return { x: x + offset, y, called };
 }
 
 test("one free lesson and a three-throw practice have separate caps and summaries", () => {
@@ -20,7 +20,7 @@ test("one free lesson and a three-throw practice have separate caps and summarie
   assert.throws(() => lesson.commit(center), RangeError);
 
   const game = new Session({ opponent: "shark", gearId: "gear_hatchet_precision" });
-  const input = { ...blue("upper-left"), baseAim: { x: -.6, y: -.67 }, sway: { focused: true } };
+  const input = blue("upper-left");
   const preview = game.preview(input);
   assert.equal(game.shots.length, 0);
   assert.deepEqual(game.commit(input), preview);
@@ -33,8 +33,12 @@ test("one free lesson and a three-throw practice have separate caps and summarie
   assert.equal(result.rank, "S");
   assert.equal(result.ruleset, RULESET);
   assert.equal(result.stats.killshots, 2);
-  assert.equal(result.equipment.steady, .7);
-  assert.equal(result.throws[0].sway.focused, true);
+  assert.equal(result.inputVersion, "gauge-flick-v2");
+  assert.deepEqual(result.equipment, { id: "gear_hatchet_precision", version: 2, steady: .7 });
+  for (const shot of result.throws) {
+    assert.deepEqual(shot.baseAim, shot.aim);
+    assert.deepEqual(shot.landing, shot.aim);
+  }
   result.throws[0].score = -1;
   assert.equal(game.result().total, 22);
 });
@@ -43,11 +47,11 @@ test("two calls plus a drop bonus, with the opposite row restriction", () => {
   const game = new Session({ mode: "league" });
   assert.equal(game.commit({ ...blue("upper-left"), called: null }).score, 1);
   assert.equal(game.commit({ ...center, called: "lower-right" }).score, 0);
-  game.commit({ ...drop, called: "upper-right" });
+  game.commit({ ...offBoard, called: "upper-right" });
   assert.equal(killState(game.shots, 10).remaining, 1);
   assert.throws(() => game.commit(blue("upper-left")), RangeError);
   assert.equal(game.commit(blue("lower-left", .03)).score, 7);
-  game.commit(drop);
+  game.commit(offBoard);
   assert.throws(() => game.commit(blue("lower-right")), RangeError);
   assert.equal(game.commit(blue("upper-left")).score, 8);
   assert.deepEqual(killState(game.shots, 10).closed, ["lower", "upper"]);
@@ -78,10 +82,47 @@ test("seeded rival follows the main planner and has independent declarations", (
   game.commit(blue("upper-left"));
   const input = game.plan(), shot = game.preview(input);
   assert.equal(game.actor, "opponent");
-  assert.equal(shot.aim.x, planOpponent(game.match).x);
+  assert.deepEqual(input, planOpponent(game.match));
+  assert.deepEqual(shot.baseAim, shot.aim);
   assert.deepEqual(game.commit(input), shot);
   assert.equal(game.actor, "player");
   assert.equal(killState(game.match.opponent, 10).remaining, 2);
+});
+
+test("an easy rival can miss the board and earns an extra call for that player alone", () => {
+  const game = new Session({ mode: "versus", difficulty: "easy", seed: 9 });
+  game.commit(center);
+  const input = game.plan();
+  const preview = game.preview(input);
+  assert.equal(preview.stuck, false);
+  assert.equal(preview.dropReason, "off-board");
+  assert.deepEqual(game.commit(input), preview);
+  assert.equal(killState(game.match.opponent, 10).remaining, 3);
+  assert.equal(killState(game.shots, 10).remaining, 2);
+});
+
+test("cancelling after the last throw does not confirm the score or winner", () => {
+  for (const mode of ["league", "versus"]) {
+    const game = new Session({ mode, seed: 4 });
+    for (let i = 0; i < game.rules.throws; i++) {
+      game.commit(center);
+      if (game.match) game.commit(offBoard);
+    }
+    assert.ok(game.finished);
+    const cancelled = game.result(true);
+    assert.equal(cancelled.completed, false);
+    assert.equal(cancelled.cancelled, true);
+    assert.equal(cancelled.rank, null);
+    assert.equal(cancelled.grade, null);
+    assert.equal(cancelled.title, null);
+    assert.equal(cancelled.total, 60);
+    assert.equal(cancelled.challenges.find(g => g.id === "score-all").state, "open");
+    if (game.match) {
+      assert.equal(cancelled.match.winner, null);
+      assert.equal(cancelled.series.winner, null);
+      assert.equal(game.result().series.winner, "player");
+    }
+  }
 });
 
 test("sudden death forces the same rotating blue for both players, outside the regulation total", () => {
@@ -111,8 +152,8 @@ test("two wins finish a series and cleared goals persist across seeded games", (
   for (const playerWins of [true, false, true]) {
     if (game.gameOver) game.nextGame();
     for (let i = 0; i < 10; i++) {
-      game.commit(playerWins ? center : drop);
-      game.commit(playerWins ? drop : center);
+      game.commit(playerWins ? center : offBoard);
+      game.commit(playerWins ? offBoard : center);
     }
     assert.equal(game.finished, game.series.games.length === 3);
     assert.ok(game.challenges.every(goal => goal.state === "done"));

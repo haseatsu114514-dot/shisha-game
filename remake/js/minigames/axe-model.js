@@ -1,5 +1,5 @@
 // Lounge rules built on the WATL 2026 Hatchet target (worldaxethrowingleague.com/axe-throwing-rules, 2026-10-07).
-// Geometry, scoring and rendering agree. Point scoring from a fixed stance, three gauges and
+// Geometry, scoring and rendering agree. Point scoring from a fixed stance, two aiming gauges and
 // the companion/opponent layer are game adaptations; the target, blade-touch scoring, calls,
 // drop bonus calls, halves and the division closing rules follow the official text.
 export const RULESET = "watl-2026-lounge";
@@ -48,27 +48,14 @@ export const KILLS = [-1, 1].flatMap(y => [-1, 1].map(x => ({
 })));
 /** Clockwise sudden-death rotation, starting upper-left. */
 export const KILL_ROTATION = ["upper-left", "upper-right", "lower-right", "lower-left"];
-/** lift / liftOutside: how far the cut drops (power below ideal) or rises (above) per unit of power, in board units.
- *  Inside the green band it is the gentle .28 of the original game; outside the band it is steeper, so the band the UI asks for
- *  actually pays: a throw at the edge of the stick window lands about 2.8 in off, enough to lose a bull through the 4 in blade
- *  (2026-11-13 手応えレビュー指摘7・桜井 #236). */
-export const POWER = { ideal: .62, sweetMin: .54, sweetMax: .70, stickMin: .42, stickMax: .82, lift: .28, liftOutside: 1.1 };
-/** Vertical shift of the cut for this rotation power: positive is down (under-rotated), negative is up. */
-export function liftFor(power) {
-  const inside = Math.max(POWER.sweetMin, Math.min(POWER.sweetMax, power)), outside = power - inside;
-  return (POWER.ideal - inside) * POWER.lift - outside * POWER.liftOutside;
-}
 /** Five 2x10 planks (46.25 in) by 48 in, centred on the bullseye. Outside is air. */
 export const BOARD = { left: -23.125 * INCH, right: 23.125 * INCH, top: -24 * INCH, bottom: 24 * INCH };
 /** Gauges sweep this far from the centre, so misses into plain wood exist. */
 export const AIM_RANGE = 1.2;
 /** 横流れの縁マグネット（2026-11-22 オーナー要望のアシスト）: drift を持つ投げだけ、着地点が板の左右の外へ
  *  margin 以内ではみ出す時は、外れ幅 × pull だけ内側へ引き戻して刺さる側に倒す。得点圏への引き寄せはしない
- *  （得点は刃の触れた所で決まる正本を守る）。drift の無い投げ（ゲージ・相手）には一切触らない。 */
+ *  （得点は刃の触れた所で決まる）。狙いどおりの投げは補正しない。 */
 export const DRIFT_MAGNET = { margin: .18, pull: .35 };
-/** strain: how much a rotation outside the green band shakes the arm (power off the band by .12, the stick window's edge, sways 1.48x).
- *  Visible on the white blade marker while the power is live (2026-11-13 指摘7: 「帯内＝揺れが収まる」). */
-export const SWAY = { min: .03, max: .11, fatigueStart: 3000, fatigueFull: 16000, focusDuration: 1200, focusScale: .18, strain: 4 };
 export const CALLS = 2;
 export function finite(...values) {
   if (!values.every(Number.isFinite)) throw new RangeError("Finite gauge values required");
@@ -80,26 +67,6 @@ export function gaugeAt(milliseconds, cycle = 3200) {
   return phase <= 1 ? phase : 2 - phase;
 }
 export const axisAt = needle => { finite(needle); return (needle * 2 - 1) * AIM_RANGE; };
-/** Visible, reproducible hand movement. Time is the active stance clock, not wall time.
- *  steady (0.5..1) scales it for the player's own hatchet at the bar (VOL07: 0.9); 1 is the house axe. */
-export function swayAt(milliseconds, power = POWER.ideal, throwIndex = 0, focused = false, steady = 1) {
-  finite(milliseconds, power, throwIndex, steady);
-  if (milliseconds < 0 || power < 0 || power > 1 || !Number.isInteger(throwIndex) || throwIndex < 0 || steady < .5 || steady > 1)
-    throw new RangeError("Invalid stance values");
-  const fatigue = Math.min(1, Math.max(0, (milliseconds - SWAY.fatigueStart) / (SWAY.fatigueFull - SWAY.fatigueStart)));
-  const strain = Math.max(0, POWER.sweetMin - power, power - POWER.sweetMax);
-  const amplitude = (SWAY.min + (SWAY.max - SWAY.min) * fatigue) * (1 + strain * SWAY.strain) * (focused ? SWAY.focusScale : 1) * steady;
-  const t = milliseconds / 1000, offset = throwIndex * 1.73;
-  return { x: amplitude * (.75 * Math.sin(t * 4.7 + offset) + .25 * Math.sin(t * 10.3 + offset)),
-    y: amplitude * (.75 * Math.cos(t * 3.9 + offset) + .25 * Math.sin(t * 8.1 - offset)), amplitude, fatigue, focused };
-}
-export function releaseAimAt(aim, milliseconds, power, throwIndex, focused, steady = 1) {
-  finite(aim.x, aim.y);
-  if (Math.abs(aim.x) > AIM_RANGE || Math.abs(aim.y) > AIM_RANGE) throw new RangeError("Aim out of range");
-  const sway = swayAt(milliseconds, power, throwIndex, focused, steady);
-  const clampAxis = n => Math.max(-AIM_RANGE, Math.min(AIM_RANGE, n));
-  return { x: clampAxis(aim.x + sway.x), y: clampAxis(aim.y + sway.y), sway };
-}
 /** Shortest distance from a point to the vertical cutting edge centred on (x, y). */
 export function bladeDistance(x, y, px, py) {
   const sy = Math.max(y - BLADE.halfLength, Math.min(y + BLADE.halfLength, py));
@@ -166,18 +133,17 @@ export function canCall(id, history, throws) {
  * Resolve one throw. history is this thrower's own resolved shots in the game.
  * options: { division, throws, suddenDeath } — sudden death forces the called target and ignores closures and call limits.
  */
-export function resolveThrow({ x, y, power, called = null, drift = 0 }, history = [], options = {}) {
-  finite(x, y, power, drift);
+export function resolveThrow({ x, y, called = null, drift = 0 }, history = [], options = {}) {
+  finite(x, y, drift);
   const { division = "rec", throws = history.length + 1, suddenDeath = false } = options;
   if (!Object.hasOwn(DIVISIONS, division)) throw new RangeError("Unknown division");
-  if (Math.abs(x) > AIM_RANGE || Math.abs(y) > AIM_RANGE || power < 0 || power > 1)
-    throw new RangeError("Gauge value out of range");
+  if (Math.abs(x) > AIM_RANGE || Math.abs(y) > AIM_RANGE)
+    throw new RangeError("Aim out of range");
   if (suddenDeath ? !KILLS.some(k => k.id === called) : called !== null && !canCall(called, history, throws))
     throw new RangeError("Unavailable Killshot call");
   const index = history.length, half = halfOf(index, throws);
-  // drift: 横方向の流れ（弾いた向きの傾きから来る横速度。axe-pull-model の tilt が源）。
-  // 刃は放した狙いの真っ直ぐ先から横へずれて刺さる。板の内外・得点はすべて着地点（landing）で判定する。
-  const landing = { x: x + drift, y: y + liftFor(power) };
+  // 相手が大きく的を外すときは、狙いから着地点まで横に流れる。板の内外・得点は着地点で判定する。
+  const landing = { x: x + drift, y };
   // 縁マグネット: 横へ流れた投げが板の縁すれすれで落ちる時だけ、少し内側へ引き戻す（DRIFT_MAGNET）。
   if (drift) {
     if (landing.x > BOARD.right && landing.x - BOARD.right <= DRIFT_MAGNET.margin)
@@ -185,10 +151,7 @@ export function resolveThrow({ x, y, power, called = null, drift = 0 }, history 
     else if (landing.x < BOARD.left && BOARD.left - landing.x <= DRIFT_MAGNET.margin)
       landing.x = BOARD.left + (BOARD.left - landing.x) * DRIFT_MAGNET.pull;
   }
-  const onBoard = landing.x >= BOARD.left && landing.x <= BOARD.right && landing.y >= BOARD.top && landing.y <= BOARD.bottom;
-  const validPower = power >= POWER.stickMin && power <= POWER.stickMax;
-  const stuck = validPower && onBoard;
-  const rotation = 360 + (power - POWER.ideal) * 150;
+  const stuck = landing.x >= BOARD.left && landing.x <= BOARD.right && landing.y >= BOARD.top && landing.y <= BOARD.bottom;
   let score = 0, outcome = called ? "killshot-miss" : "miss", zone = { kind: null, cluster: null }, distance = null, closedAdjust;
   if (stuck) {
     if (called) {
@@ -204,9 +167,9 @@ export function resolveThrow({ x, y, power, called = null, drift = 0 }, history 
       outcome = zone.kind === "bull" ? "bull" : score ? "hit" : "miss";
       zone = { kind: zone.kind, cluster: zone.cluster };
     }
-  } else outcome = onBoard ? "drop" : called ? "killshot-miss" : "miss";
-  return { aim: { x, y }, power, called, drift, landing, rotation, stuck, score, outcome, zone, half, distance, ...(closedAdjust ? { closedAdjust } : {}),
-    dropReason: !onBoard ? "off-board" : stuck ? null : power < POWER.stickMin ? "weak" : "rotation" };
+  }
+  return { aim: { x, y }, called, drift, landing, rotation: 360, stuck, score, outcome, zone, half, distance, ...(closedAdjust ? { closedAdjust } : {}),
+    dropReason: stuck ? null : "off-board" };
 }
 export const totalOf = throws => throws.reduce((sum, shot) => sum + shot.score, 0);
 export const gradeOf = (total, max) => total >= max * .7 ? "great" : total >= max * .35 ? "good" : "again";

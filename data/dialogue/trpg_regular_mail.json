@@ -3011,21 +3011,25 @@
     "pages": [
       {
         "image": "../../img/ui/trpg/picturebook/regular-mail/01.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/01-portrait.webp",
         "alt": "大きな月の下に、時計塔と石畳の坂が見える",
         "text": "時計坂の町。大きな月が、坂の石畳を白く照らしている。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/regular-mail/02.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/02-portrait.webp",
         "alt": "詰所の戸口で、夜番が火のともったランタンを手にしている",
         "text": "夜番は詰所の前で、ランタンの火を確かめている。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/regular-mail/03.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/03-portrait.webp",
         "alt": "葉っぱの耳と煙のような尻尾の猫が、封筒をくわえて歩いてくる",
         "text": "石畳に、猫の足音がひとつ。葉っぱの耳の猫が、手紙をくわえてやってきた。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/regular-mail/04.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/04-portrait.webp",
         "alt": "郵便猫ミトンが、ランタンのそばで夜番の足元に座っている",
         "text": "郵便猫ミトンはランタンをひょいとよけ、夜番の足元に座った。"
       }

@@ -551,7 +551,8 @@ await suite('ch2-tournament',async check=>{
     if(final){
       const reason=board.locator(dt('tournament-result-reason'));
       const details=board.locator(t('vote-reason'));
-      assert.equal(await reason.textContent(),'二度目の調整後の投票で、2位より7点多く取った。最終16点差。');
+      // 見せる票は接戦に詰めて配る（VBD04）。審査の票なら「二度目の調整後の投票で、2位より7点多く取った。最終16点差。」
+      assert.equal(await reason.textContent(),'準備の投票で、2位より2点多く取った。最終3点差。');
       assert(await reason.evaluate(node=>parseFloat(getComputedStyle(node).fontSize)>=24),'The result reason is displayed as a larger line');
       assert.equal(await details.evaluate(node=>node.open),false);
       assert.equal(await details.locator('p').first().isVisible(),false);

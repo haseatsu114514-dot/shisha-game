@@ -19,7 +19,7 @@ const KEY = "suien_remake_extra_played";
 const GAMES = ["axe", "trpg", "dj", "camel", "desert"]; // 店番・てつこ・一台勝負はミニゲームとして扱わない
 const ready = (page) => page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
 const openExtra = async (page) => {
-  await page.locator(t("title-extra")).click();
+  await page.locator(t("vt-title-extra")).click();
   await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
 };
 const chips = (page, id) => page.locator(`${t(`extra-chips-${id}`)} .xs-chip`).evaluateAll((ns) => ns.map((n) =>
@@ -62,7 +62,7 @@ await suite("title_extra", async (check) => {
     assert.deepEqual(await page.locator(`${t("extra-pager")} .xs-dot`).evaluateAll((ns) => ns.map((n) => n.textContent)), ["斧投げ", "？？？", "DJ", "？？？", "？？？"]);
     // 遊んだ遊びには題字のロゴ（EXT06）。題字・枠の絵などの部品（EXT07）とロゴの絵が読めている
     assert.deepEqual(await page.locator(".xs-slide:not(.is-locked) .xs-logo").evaluateAll((ns) => ns.map((n) => n.getAttribute("src"))),
-      ["img/ui/axe_throw/logo.webp", "img/ui/dj/logo.webp"]);
+      ["axe-rush/logo.svg", "img/ui/dj/logo.webp"]);
     await page.waitForFunction(() => [...document.querySelectorAll(".xs-slide:not(.is-locked) .xs-logo, .xs-frame-art, .xs-wordmark")]
       .every((n) => n.complete && n.naturalWidth > 0));
     // 最初は遊んだ中の先頭（斧投げ）。枠の写真が読めていて、小さな絵で切り替わる
@@ -77,15 +77,23 @@ await suite("title_extra", async (check) => {
     await page.waitForFunction(() => document.querySelector(".xs-slide.is-current")?.dataset.game === "trpg");
     assert.equal(await page.locator(t("extra-name-trpg")).textContent(), "？？？");
     assert(await page.locator(t("extra-play-trpg")).isDisabled());
-    // 斧投げ（練習）を開いて、「やめる」で画面へ戻る
+    // 練習を開いて中断し、AXE RUSH のタイトルから「戻る」で元のスライドへ。
     await page.locator(t("extra-axe")).click();
     await page.waitForFunction(() => document.querySelector(".xs-slide.is-current")?.dataset.game === "axe");
     await page.locator(t("extra-chip-axe-practice")).click();
     await page.locator(t("extra-play-axe")).click();
     await page.locator(t("extra-host-axe")).waitFor();
     assert(await page.locator(t("extra-screen")).isHidden());
-    await page.locator(t("axe-cancel")).waitFor({ timeout: 20000 });
+    const lobby = page.locator(".axe-rush .home");
+    await lobby.waitFor({ timeout: 20000 });
+    assert.match(await lobby.locator(".hero").getAttribute("alt"), /はじめ/);
+    await lobby.locator('[data-mode="practice"]').click();
+    await page.locator('[data-test="axe-game"][data-mode="practice"][data-phase="choice"]').waitFor();
+    assert.equal(await page.locator(".axe-rush .dialogue.solo").count(), 1);
     await page.locator(t("axe-cancel")).click();
+    await lobby.waitFor();
+    assert.equal((await lobby.locator(t("axe-cancel")).innerText()).trim(), "戻る");
+    await lobby.locator(t("axe-cancel")).click();
     await page.locator(t("extra-host-axe")).waitFor({ state: "detached" });
     await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
     assert.equal(await page.locator(".xs-slide.is-current").getAttribute("data-game"), "axe");

@@ -10,7 +10,7 @@ import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
 import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
 import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
@@ -71,6 +71,7 @@ export function createTalkScene(frame) {
   const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
   const glass = el("div.vt-glass", [text, inner, prompt, next]);
   const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
+  let firstChoice = null, confirmAfter = 0;
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
   choices.addEventListener("click", (event) => {
@@ -294,6 +295,12 @@ export function createTalkScene(frame) {
 
     // 返事
     const list = liveChoices();
+    // 送りと決定は同じ位置。札の直接タップは待たせず、丸ボタンの連打だけを防ぐ。
+    const first = list[0] || null;
+    if (first !== firstChoice) {
+      firstChoice = first;
+      confirmAfter = first && !posters ? performance.now() + CHOICE_KEY_GUARD_MS : 0;
+    }
     const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
     const nextChoices = [ask, ...list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
     if (nextChoices !== choiceSig) {
@@ -352,7 +359,10 @@ export function createTalkScene(frame) {
     const before = pick;
     pick = (pick + by + list.length) % list.length;
     // 十字キーで選んでいる札を動かした時の小さな音（決定の音とは別。#4716 2026-12-04 オーナー「カーソル移動にもちょっとした効果音」）
-    if (pick !== before) SE.uiCursor?.();
+    if (pick !== before) {
+      confirmAfter = 0;
+      SE.uiCursor?.();
+    }
     renderPick();
     sync();
   }
@@ -380,6 +390,7 @@ export function createTalkScene(frame) {
       const shelf = frame.picture.querySelector(":scope > .vn-poster-swipe");
       const home = document.querySelector("#vn .vn-choices.posters.show");
       if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
+      firstChoice = null;
       actors.replaceChildren();
       cg.hidden = true; delete cg.dataset.url;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
@@ -395,7 +406,11 @@ export function createTalkScene(frame) {
     },
     a() {
       const list = liveChoices();
-      if (list.length) { if (usable(list[pick])) list[pick].click(); return; }
+      if (list.length) {
+        if (list[0] !== firstChoice || performance.now() < confirmAfter) return;
+        if (usable(list[pick])) list[pick].click();
+        return;
+      }
       advanceVn();
     },
     chip(id) { document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${id}"]`)?.click(); },
