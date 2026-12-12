@@ -1,18 +1,23 @@
 // 本編と台詞エディタが使う、表示要素の実幅・書体による組版経路。
+import { stageParked } from "../core/portrait-mode.js";
 import { paginate } from "./text.js";
 import { paginateInner } from "./inner.js";
 
 let measurementContext = null;
 export function paginateForBox(text, target, split = paginate, maxLines = 2) {
   measurementContext ||= target.ownerDocument.createElement("canvas").getContext("2d");
-  if (!measurementContext || !target.clientWidth) return split(text, { maxLines });
+  if (!measurementContext) return split(text, { maxLines });
   const style = target.ownerDocument.defaultView.getComputedStyle(target);
+  // 縦の本文と本心は look-vertical.css と同じ幅・書体で改行する。
+  const width = stageParked() && target.matches("#vn .vn-text, #vn .vn-inner")
+    ? parseFloat(style.width) : target.clientWidth;
+  if (!width) return split(text, { maxLines });
   const normal = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const emphasis = `${style.fontStyle} 700 ${style.fontSize} ${style.fontFamily}`;
   const tracking = parseFloat(style.letterSpacing) || 0;
   return split(text, {
     maxLines,
-    maxWidth: target.clientWidth - 4,
+    maxWidth: width - 4,
     measure(value) {
       measurementContext.font = normal;
       const regularWidth = measurementContext.measureText(value).width;
