@@ -170,14 +170,48 @@ function paint(c, history, game, called, sudden) {
 // let the hot fragments arc downwards. No additional canvas or idle timer.
 const star = new Path2D("M0 -12L2 -2L9 0L2 2L0 12L-2 2L-9 0L-2 -2Z");
 const spark = new Path2D("M-1 -3L22 0L0 3L-7 1Z");
-function flare(c, x, y, t, kill) {
+const glints = {
+  4: { count: 8, reach: 0.42, hue: "#ffb641", edge: "#ab480b" },
+  5: { count: 17, reach: 0.72, hue: "#ffce18", edge: "#9f3c06" },
+  6: { count: 28, reach: 0.88, hue: "#ff4120", edge: "#96210a" },
+  kill: { count: 38, reach: 1, hue: cyan, edge: "#084fb9" },
+};
+
+// Each cut tapers towards its tail. Two staggered waves echo the painted
+// target on a bull. Draw them on the existing effects surface behind the axe.
+function wave(c, t, radius, color, arcs) {
+  if (t < 0 || t >= 1) return;
+  const r = 16 + radius * (1 - (1 - t) ** 2);
+  c.save();
+  c.globalAlpha = Math.min(1, (1 - t) * 2);
+  c.rotate(t * 1.9);
+  const step = 2 * Math.PI / arcs;
+  for (let i = 0; i < arcs; i++) {
+    c.beginPath();
+    c.arc(0, 0, r, 0, step * 0.84);
+    c.arc(0, 0, r - (1 - t) * 12, step * 0.84, step * 0.61, true);
+    c.quadraticCurveTo(r * 0.65, r * 0.46, r, 0);
+    c.fillStyle = color;
+    c.fill();
+    c.rotate(step);
+  }
+  c.restore();
+}
+
+function flare(c, x, y, t, score) {
+  const { count, reach, hue, edge } = score >= 7 ? glints.kill : glints[score];
   c.save();
   c.translate(x, y);
   const speed = 1 - (1 - t) ** 3;
-  const hue = kill ? cyan : "#ffd639";
-  const edge = kill ? "#084fb9" : "#ac2410";
   const flash = Math.max(0, 1 - t * 2.35);
-  if (flash) {
+  if (score === 5) wave(c, t * 1.4, 86, "#ffdc38", 5);
+  if (score === 6) {
+    wave(c, t * 1.25, 125, "#e22a12", 6);
+    wave(c, (t - 0.13) * 1.3, 97, "#fff6a7", 6);
+  }
+  if (flash && score >= 5) {
+    c.save();
+    c.scale(reach, reach);
     c.globalAlpha = flash * 0.67;
     disk(c, 0, 0, 34 + speed * 70, "#fff9c3");
     disk(c, 0, 0, 44 + speed * 92, null, hue, 9);
@@ -193,16 +227,17 @@ function flare(c, x, y, t, kill) {
     c.strokeStyle = edge;
     c.lineWidth = 3;
     c.stroke();
+    c.restore();
   }
   c.globalAlpha = Math.min(1, (1 - t) * 3.5);
-  for (let i = 0; i < (kill ? 38 : 19); i++) {
+  for (let i = 0; i < count; i++) {
     const angle = i * 2.4;
-    const distance = 15 + speed * (45 + ((i * 47) % 155));
+    const distance = 15 + reach * speed * (45 + ((i * 47) % 155));
     const glint = i % 3 === 0;
     c.save();
     c.translate(Math.cos(angle) * distance, Math.sin(angle) * distance + t * (128 * t - 55));
     c.rotate(glint ? angle + t * 3 : angle);
-    const k = 0.5 + (i % 4) * 0.26;
+    const k = (0.5 + (i % 4) * 0.26) * (score === 4 ? 0.6 : 1);
     c.scale(k * (glint ? 1 : 2.8 - t * 2.65), k);
     c.fillStyle = glint ? "#fffbe3" : i % 2 ? hue : "#ffcc30";
     c.strokeStyle = i % 2 || glint ? edge : "#862608";
@@ -330,7 +365,7 @@ export class Board {
       }
     }
     c.restore();
-    if (t < 1 && shot.score >= 6) flare(c, x, y, t, shot.score >= 7);
+    if (t < 1 && shot.score >= 4) flare(c, x, y, t, shot.score);
     if (shot.stuck || t < 1) {
       drawHatchet(c, this.mesh, viewOf(shot, R, 1, this.reduced ? 1200 : ms), shot.stuck ? 1 : 1 - t);
     }

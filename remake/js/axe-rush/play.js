@@ -15,7 +15,7 @@ import { attachAxePullInput } from "../minigames/axe-pull-input.js";
 import { contactHold, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
 import { heatOf, rankTargets } from "../minigames/axe-challenges.js";
 import { COMPANIONS, reaction, matchReaction } from "../minigames/axe-companions.js";
-import { celebrate } from "./celebrate.js";
+import { celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 import { Board } from "./board.js";
@@ -251,7 +251,7 @@ export class Play {
     this.pending = this.session.commit(this.input);
     const shot = this.pending,
       burst = this.$(".burst");
-    this.sound.play(!shot.stuck ? "drop" : shot.score >= 7 ? "kill" : shot.score === 6 ? "bull" : "hit");
+    this.sound.play(hitKind(shot));
     const heat = this.actor === "player" && !this.sudden ? heatOf(this.session.shots) : 0;
     if (heat >= 2) this.sound.play("combo", heat);
     celebrate(burst, shot, heat, this.board.reduced);
@@ -264,7 +264,7 @@ export class Play {
       else if (this.index + 1 < this.session.rules.throws) this.autoWait = AXE_FEEL.tempo.autoToOpponent;
     }
     if (!this.board.reduced && shot.stuck) {
-      const r = shot.score >= 6 ? 4 : 2;
+      const r = shot.score >= 7 ? 5 : shot.score >= 5 ? shot.score - 2 : 2;
       this.$(".board").animate(
         [
           { transform: `translateY(${r}px) scale(0.984)` },

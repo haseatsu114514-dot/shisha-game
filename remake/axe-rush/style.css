@@ -1175,12 +1175,24 @@
     transform-origin: center;
     animation: rush-glint 0.62s 0.18s both;
   }
-  .burst.kill:not(.still):before {
+  .burst:not(.still) .rush-crest {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: rush-medal 0.44s 0.09s both;
+  }
+  .burst:not(.still) .rush-wings {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: rush-wings 0.3s 0.06s both;
+  }
+  .burst.five { --flare: #ffee66; }
+  .burst.bull { --flare: #ff4415; }
+  .burst:is(.kill, .bull, .five):not(.still)::before {
     content: "";
     position: absolute;
     inset: 8% -8%;
     z-index: -1;
-    background: radial-gradient(closest-side, #81fff9, #319ceb00);
+    background: radial-gradient(closest-side, var(--flare, #81fff9), transparent);
     animation: rush-flare 0.6s both;
   }
   .ar-field[data-paused="true"] * {
@@ -1303,6 +1315,17 @@
   to {
     rotate: 180deg;
   }
+}
+@keyframes rush-wings {
+  from { scale: 0.48 0.8; }
+  58% { scale: 1.09 1.15; }
+  to { scale: 1; }
+}
+@keyframes rush-medal {
+  from { scale: 0; rotate: -35deg; }
+  38% { scale: 1.22; rotate: 10deg; }
+  70% { scale: 0.93; rotate: -5deg; }
+  to { scale: 1; rotate: 0deg; }
 }
 @keyframes rush-flare {
   0% {

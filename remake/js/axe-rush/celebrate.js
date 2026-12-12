@@ -1,6 +1,9 @@
 // A hand-lettered plank with a stamped brass score. All paths use a 360×122
 // viewBox, including the rivets and the smaller chain hanging from the plank.
 const letters = {
+  F: "M0 0H29V10H11V18H25V28H11V44H0Z",
+  V: "M0 0H11L16 30L21 0H32L23 44H9Z",
+  E: "M0 0H29V10H11V17H25V27H11V34H29V44H0Z",
   K: "M0 0H10V17L19 0H31L19 20L31 44H19L11 27L10 29V44H0Z",
   I: "M1 0H12V44H1Z",
   L: "M0 0H11V34H25V44H0Z",
@@ -37,31 +40,74 @@ const blade = `<g stroke="#120c0a" stroke-linejoin="round" stroke-width="3">
   <path d="M21 65L29 69M24 60L32 64M26 55L34 59" stroke="#482018"/>
 </g>`;
 
+// Stamp the final score, including points downgraded by a closed target.
+// A declared miss never earns the badge or sound for the ring behind it.
+export function hitKind(shot) {
+  if (!shot.stuck) return "drop";
+  if (shot.score >= 7) return "kill";
+  if (shot.score === 6) return "bull";
+  if (shot.score === 5) return "five";
+  return "hit";
+}
+
+const starMedal = `<g stroke-linejoin="round">
+  <path d="M-15 11L-24 37L-10 31L-3 40L3 16L10 38L17 28L29 32L15 7Z" fill="#c84112" stroke="#1e0e09" stroke-width="3"/>
+  <path d="M0 -27L7 -9L27 -8L12 5L17 25L0 14L-17 25L-12 5L-27 -8L-7 -9Z" stroke="#281208" stroke-width="6" fill="url(#rush-gold)"/>
+  <path d="M0 -24L0 0L-25 -7L-7 -8Z M0 0L25 -7L11 5Z M0 0L-15 22L0 12Z" fill="#fff5af"/>
+  <path d="M0 0L0 12L15 22Z M0 0L11 5L15 22Z" fill="#c7540e"/>
+</g>`;
+const bullMedal = `<circle r="25" stroke="#1b0f0a" stroke-width="6" fill="url(#rush-gold)"/>
+  <circle r="21" fill="#a6100e" stroke="#66200b" stroke-width="2"/>
+  <circle r="14" fill="#fffcda"/><circle r="7" fill="#f43318"/>
+  <path d="M-17 -4Q-13 -17 1 -18L-1 -15Q-11 -14 -17 -4" fill="#ffb126"/>`;
+
+// The wings sit outside the board ends. Keep this artwork in local plaque
+// coordinates, so the score, lettering and enamel badge all settle together.
+function crest(bull) {
+  const wing = bull
+    ? "M0 49Q-32 39 -60 2L-34 14L-51 -10Q-15 9 6 11L-12 -6L30 16L27 64Q-16 81 -48 63L-23 58L-61 32Z"
+    : "M8 25L-40 5L-24 29L-42 24L-26 46L-35 46L-11 65L15 62Z";
+  const accent = bull ? "#ef3415" : "#ffd43c";
+  const left = bull ? 26 : 22;
+  const right = bull ? 258 : 238;
+  const side = `<path d="${wing}" stroke="#2b100b" stroke-width="5" fill="${accent}"/>
+      <path d="M17 40L-28 17L-9 38L-29 33L1 53L-19 53L5 62L23 55Z" fill="${bull ? "#ffab12" : "#f6890b"}"/>
+      <path d="M2 32L-24 21L4 43Z" fill="#fff6ab"/>`;
+  return `<g class="rush-wings" stroke-linejoin="round">
+    <g transform="translate(${left} 0)">${side}</g>
+    <g transform="translate(${right} 0) scale(-1 1)">${side}</g>
+  </g>`;
+}
+
 export function celebrate(burst, shot, heat, reduced) {
   const { score, landing, stuck } = shot;
-  const kill = score >= 7;
-  const label = kill ? "KILL SHOT" : score === 6 ? "BULL" : score ? "" : stuck ? "MISS" : "DROP";
+  const kind = hitKind(shot);
+  const kill = kind === "kill", bull = kind === "bull", five = kind === "five";
+  const label = kill ? "KILL SHOT" : bull ? "BULL" : five ? "FIVE" : score ? "" : stuck ? "MISS" : "DROP";
   const scoreText = score ? "+" + score : "";
   const combo = heat >= 2;
-  const color = kill ? "#44faff" : score === 6 ? "#ff6634" : "#ffba42";
-  const span = kill ? 215 : label ? 118 : 34;
+  const color = kill ? "#44faff" : bull ? "#ff632b" : five ? "#ffe546" : "#ffba42";
+  const span = kill ? 215 : bull ? 140 : label ? 118 : 34;
+  const scale = kill ? 1 : bull ? 0.96 : five ? 0.86 : 0.71;
+  const left = kill ? 0 : bull ? 38 : five ? 50 : label ? 78 : 104;
   burst.hidden = false;
-  burst.className = "burst" + (landing.y < 0 ? " low" : "") + (kill ? " kill" : "") + (reduced ? " still" : "");
+  burst.className = "burst " + kind + (landing.y < 0 ? " low" : "") + (reduced ? " still" : "");
   burst.setAttribute("aria-label", [label, scoreText, combo ? heat + " COMBO" : ""].filter(Boolean).join(" "));
   burst.innerHTML = `<svg viewBox="0 0 360 122" aria-hidden="true">
     <defs>
       <linearGradient id="rush-steel" x2="0" y2="1"><stop stop-color="#fffde6"/><stop offset=".48" stop-color="#9aabb6"/><stop offset=".5" stop-color="#526277"/><stop offset="1" stop-color="#ced1c6"/></linearGradient>
-      <linearGradient id="rush-edge" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#fffbe4"/><stop offset=".48" stop-color="${color}"/><stop offset="1" stop-color="${kill ? "#00bdeb" : "#ffac22"}"/></linearGradient>
+      <linearGradient id="rush-edge" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#fffbe4"/><stop offset=".48" stop-color="${color}"/><stop offset="1" stop-color="${kill ? "#00bdeb" : bull ? "#e9140c" : "#ffac22"}"/></linearGradient>
       <linearGradient id="rush-gold" x2=".3" y2="1"><stop stop-color="#fff8ac"/><stop offset=".45" stop-color="#ffc632"/><stop offset="1" stop-color="#ef6509"/></linearGradient>
     </defs>
-    <g transform="translate(180 45) scale(${kill ? 1 : label && score ? 0.84 : 0.71}) translate(-180 -45)">
-    <g class="rush-plank" transform="translate(${kill ? 0 : score && label ? 50 : label ? 78 : 104} 0)">
+    <g transform="translate(180 45) scale(${scale}) translate(-180 -45)">
+    <g class="rush-plank" transform="translate(${left} 0)">
+      ${bull || five ? crest(bull) : ""}
       <path d="M2 46L54 47L3 9L109 32L84 17L${span + 122} 5L${span + 85} 22L${span + 142} 17L${span + 95} 42L${span + 123} 59L164 66L9 86L56 57Z" fill="${color}" stroke="#160f0d" stroke-width="3"/>
       <path d="M28 15L${span + 99} 12L${span + 90} 71L16 78L30 64L11 66L23 52L11 48L30 44L18 31L37 35Z" fill="#4e2111" stroke="#160c08" stroke-width="6"/>
       <path d="M25 20L${span + 85} 15M29 47L${span + 85} 41M39 70L${span + 78} 64" stroke="#a45522" stroke-width="6"/>
       <path d="M27 15L${span + 90} 12M28 74L${span + 79} 68" stroke="#ffbc60" stroke-width="2"/>
       <path d="M39 42L168 37M109 68L${span + 78} 63M94 24L192 20M48 31L126 26" stroke="#2e140e" stroke-width="2"/>
-      ${blade}
+      ${bull || five ? `<g transform="translate(26 41)"><g class="rush-crest">${bull ? bullMedal : starMedal}</g></g>` : blade}
       ${label ? lettering(label, 53, 21, span, 42, score ? "url(#rush-edge)" : "#efd6bd") : ""}
       ${
         score

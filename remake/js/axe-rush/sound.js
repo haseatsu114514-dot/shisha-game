@@ -157,6 +157,7 @@ export function createSound(options = {}) {
         note(t + .28, "sine", 105, .26, .3, 65);
         break;
       case "hit":
+      case "five":
       case "bull":
       case "kill":
         // Short wood crack, then the lower resonance of the plank.
@@ -166,8 +167,17 @@ export function createSound(options = {}) {
         note(t + .074, "sine", 121, .16, .21, 89);
         note(t, "sine", 187, .38, .34, 53);
         note(t + .012, "triangle", 465, .16, .18, 235);
-        if (name === "bull") chime([81, 85], .074, .13);
-        if (name === "kill") {
+        if (name === "five") {
+          // One bright bell, with two shorter, slightly inharmonic partials.
+          note(t + .045, "sine", hz(85), .135, .32);
+          note(t + .045, "sine", 2250, .054, .16);
+          note(t + .045, "sine", 2985, .035, .105);
+        } else if (name === "bull") {
+          // A quick upward accent and a four-note flourish before the combo.
+          note(t + .032, "triangle", 440, .11, .09, 1760, .019);
+          chime([76, 81, 85, 88], .048, .135, .061);
+          note(t + .205, "triangle", hz(69), .095, .17);
+        } else if (name === "kill") {
           // Steel rings out over the wood, then the reward chord blooms.
           note(t + .038, "noise", 5900, .27, .089, 1570, .001);
           note(t + .039, "sine", 1324, .135, .47, 1319);

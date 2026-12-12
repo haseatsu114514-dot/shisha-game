@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { KILLS, RULESET, killState } from "../../js/minigames/axe-model.js";
 import { planOpponent } from "../../js/minigames/axe-match.js";
+import { hitKind } from "../../js/axe-rush/celebrate.js";
 import { Session } from "../../js/axe-rush/session.js";
 
 const center = { x: 0, y: 0 };
@@ -75,6 +76,16 @@ test("red and five closures are per division and reset for the sixth throw", () 
     assert.deepEqual(results.slice(0, 3), scores);
     assert.equal(results[5], 6);
   }
+});
+
+test("the sound and badge follow the awarded score after closures and declarations", () => {
+  const game = new Session({ mode: "league", division: "am" });
+  assert.deepEqual([center, center, center].map(aim => hitKind(game.commit(aim))), ["bull", "five", "hit"]);
+  const missed = new Session({ mode: "practice" }).commit({ ...center, called: "upper-left" });
+  assert.equal(missed.score, 0);
+  assert.equal(hitKind(missed), "hit");
+  assert.equal(hitKind(game.commit(blue("upper-left"))), "kill");
+  assert.equal(hitKind(game.commit(offBoard)), "drop");
 });
 
 test("seeded rival follows the main planner and has independent declarations", () => {
