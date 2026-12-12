@@ -367,6 +367,16 @@ export const FLAG_EXACT_RULES = [
   ["_ch4_sheikh_revealed", "progression"],
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
+  // 第4章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch4_chair_offer", "progression"], // 市場で旅装の男にも椅子を引いた → 大会前夜の路地裏
+  ["_ch4_chair_sit", "progression"], // 同じく、引かれた椅子に座った
+  ["_ch4_gold_coal", "progression"], // スークで金色の箱の炭を一個買った → 宿で割る・帰国後のスミさん
+  ["_ch4_hall_coal_moved", "progression"], // 練習会場で冷房が止まった時、炭を一つ離した → 世界大会の調整の前
+  ["_ch4_hall_waited", "progression"], // 同じく、冷房が戻るまで測った
+  ["_ch4_meal_honest", "progression"], // 出発前の特訓で、夜はまだ残すと答えた → 宿の電話のスミさん
+  ["_ch4_naru_shirt_white", "progression"], // スークで、なるに白の方がらしいと言った → 前夜祭の入口
+  ["_ch4_wang_check", "progression"], // 前夜祭で王煙楼に「明日、確かめてください」と答えた → 大会の朝の控室
+  ["_ch4_wang_honest", "progression"], // 同じく、まだ待たせる方だと答えた
   ["_ch5", "progression"],
   ["_ch5_noor_calls", "progression"], // 第5章の地元の家で休んだ時に読んだ、恋人のヌールのテレビ電話（場面ID→読んだ日。chapters/ch5-noor-calls.js・#4640）。周回では持ち越さない
   ["_ch5_cleared", "progression"],
