@@ -330,3 +330,16 @@ export function dancerPose(beat, reduced = false) {
     left: reduced ? 0 : Math.max(0, Math.sin(phase)) * 4, right: reduced ? 0 : Math.max(0, -Math.sin(phase)) * 4,
     arm: reduced ? 0 : Math.sin(phase) * 3 };
 }
+
+/** An optional flourish. Release a held effect at the start of a bar, once per transition.
+ * The main deck keeps time during ROLL. A skipped entry or a cancelled reservation retains this cue. */
+export function releaseAccent(m, started, now) {
+  const c = m.cue;
+  if (!m.running || !c || c.accent || !Number.isFinite(started)) return 0;
+  const deck = m.decks[c.from], beat = beatAt(deck, now);
+  if ((now - started) * deck.bpm / 60 < .5 || Math.abs(beat - Math.round(beat / 4) * 4) > .35) return 0;
+  c.accent = true;
+  const gain = Math.min(.03, 1 - m.floor);
+  m.floor += gain;
+  return gain;
+}

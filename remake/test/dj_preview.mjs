@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {cancelReserve,createSet,makeDeck,playDeck,pauseMix,resumeMix,beatAt,phaseError,gains,updateSet,nudgeDeck,SYNC_BAND,SNAP_BAND,DRIFT_BEATS,SYNC_FLOOR,SLIP_FLOOR,quality,floorStep,scoreTransition,scoreFromErr,scoreFromRatio,rankFromScore,scoreSet,lowCutDb,LOW_CUT_DB,PHRASE,LEAD,GRACE,FOLLOW_BAND,toward,gradeOf,ENTRY_BANDS,PHONES_ALLOWANCE,dancerPose,guideAt,keyMatch,energyMatch,pickRating,chooseTrack,REQUESTS,PICK_FLOOR,GRADE_FLOOR,RANK_FLOOR,FOLLOW_FLOOR,FLOOR_WARM,FOLLOW_SWEET,MOODS,moodOf,followHint,QUICK_GRID,quickEntry,RANK_LINES} from '../previews/dj/model.mjs';
+import {releaseAccent,cancelReserve,createSet,makeDeck,playDeck,pauseMix,resumeMix,beatAt,phaseError,gains,updateSet,nudgeDeck,SYNC_BAND,SNAP_BAND,DRIFT_BEATS,SYNC_FLOOR,SLIP_FLOOR,quality,floorStep,scoreTransition,scoreFromErr,scoreFromRatio,rankFromScore,scoreSet,lowCutDb,LOW_CUT_DB,PHRASE,LEAD,GRACE,FOLLOW_BAND,toward,gradeOf,ENTRY_BANDS,PHONES_ALLOWANCE,dancerPose,guideAt,keyMatch,energyMatch,pickRating,chooseTrack,REQUESTS,PICK_FLOOR,GRADE_FLOOR,RANK_FLOOR,FOLLOW_FLOOR,FLOOR_WARM,FOLLOW_SWEET,MOODS,moodOf,followHint,QUICK_GRID,quickEntry,RANK_LINES} from '../previews/dj/model.mjs';
 import {FEEL,applyFeelOverrides} from '../previews/dj/feel.mjs';
 import {DJSfx} from '../previews/dj/sfx.mjs';
 import {renderTrack,peakAt} from '../previews/dj/synth.mjs';
 import {DJAudio,TrackLoadError} from '../previews/dj/audio.mjs';
-import {TRACKS,SETS,buildTrackData,buildBufferTrackData,peakAt as fullPeakAt,previewBeat} from '../previews/dj/tracks.mjs';
+import {TRACKS,SETS,OVERVIEWS,buildTrackData,buildBufferTrackData,peakAt as fullPeakAt,previewBeat} from '../previews/dj/tracks.mjs';
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name);}
 const near=(a,b,e=1e-7)=>assert(Math.abs(a-b)<e,`${a} != ${b}`);
 const S1=SETS[0],S2=SETS[1],S3=SETS[2];
@@ -23,6 +23,31 @@ await check('sets: an opening pair plus picks up to count; every track arrives a
  assert.equal(S1.drift,null);assert.deepEqual(S2.drift,{windows:[[6,20]],size:[.1,.16],chance:.25});assert.deepEqual(S3.drift,{windows:[[4,11],[17,25]],size:[.12,.22],chance:.25});
  for(const s of [...SETS,SLIP2,SLIP3])for(const [from,to] of s.drift?.windows||[]){assert(from>=2&&to+DRIFT_BEATS<=PHRASE-2,'a slip settles with beats left to fix it');assert(s.drift.size[0]>SYNC_BAND&&s.drift.size[1]<.5);}
  for(const t of Object.values(TRACKS)){assert.match(t.camelot,/^(1[0-2]|[1-9])[AB]$/);assert(Number.isInteger(t.energy)&&t.energy>=1&&t.energy<=5);}
+});
+await check('standby waveforms: one 160-sample strip per track',()=>{
+ assert.deepEqual(Object.keys(OVERVIEWS).sort(),Object.keys(TRACKS).sort());
+ for(const strip of Object.values(OVERVIEWS))assert.match(strip,/^[0-9a-f]{160}$/);
+});
+await check('beat FX: release on the first beat after a half beat or more, once per transition, with no penalty for missing',()=>{
+ const m=createSet(S1);assert.equal(releaseAccent(m,0,2),0);
+ playDeck(m,0,0);
+ assert.equal(releaseAccent(m,1,1.5),0,'fourth beat');
+ assert.equal(releaseAccent(m,1.99,2),0,'too short');
+ near(m.floor,.5);
+ near(releaseAccent(m,1.75,2),.03);
+ near(m.floor,.53);
+ assert.equal(releaseAccent(m,3,4),0,'no farming');
+ assert(playDeck(m,1,15));assert(cancelReserve(m,1,15.5));
+ assert.equal(releaseAccent(m,15,16),0,'cancelling a reservation keeps the same cue');
+ assert(playDeck(m,1,16));m.mix=1;updateSet(m,32);
+ assert.equal(m.phase,'select');assert.equal(releaseAccent(m,31,32),0);
+ assert(chooseTrack(m,0,32));m.floor=.99;
+ near(releaseAccent(m,33,34.1),.01); // capped at 100
+ near(m.floor,1);
+ const fast=createSet(S3);playDeck(fast,1,1);
+ const head=1+sec(fast.decks[1],4);
+ near(releaseAccent(fast,1,head),.03);
+ pauseMix(fast,head);assert.equal(releaseAccent(fast,head,head+2),0);
 });
 await check('decks: a track plays at its own tempo unless it is brought in at another; BPM rounds to 0.01',()=>{
  const d=makeDeck('danceMonster');assert.deepEqual([d.bpm,d.nativeBpm,d.playing],[120,120,false]);assert.equal(makeDeck('risingTide',120).bpm,120);assert.equal(makeDeck('risingTide',120).nativeBpm,122);assert.equal(makeDeck('danceMonster',121.004).bpm,121);
@@ -344,6 +369,54 @@ class Context{
 const loads=[];
 const loadTrack=async(c,key)=>{loads.push(key);const cfg=TRACKS[key];return {...renderTrack(Object.keys(TRACKS).indexOf(key)%2,c.sampleRate),nativeBpm:cfg.bpm,firstBeat:cfg.firstBeat,beats:32,trimDb:cfg.trimDb};};
 const live=c=>c.sources.filter(s=>!s.stopped);
+class PadContext extends Context{
+ createDelay(){const n=new Node();n.delayTime=new Param();return n;}
+}
+await check('pads: both post-fader meters feed the same half-beat loop; the two decks and cue keep running during ROLL and ECHO',async()=>{
+ for(const index of [0,2]){
+  const a=new DJAudio(PadContext,{setIndex:index,loadTrack});
+  assert.equal(a.setFx('roll'),false);assert.equal(a.deckLevel(0),0);
+  await a.play(0);
+  const c=a.context,A=a.mix.decks[0],p=a.effects,half=Math.round(sec(A,.5)*c.sampleRate)/c.sampleRate;
+  near(p.capture.delayTime.value+p.repeat.delayTime.value,half);
+  near(p.tail.delayTime.value+128/c.sampleRate,half);
+  assert.equal(a.deckLevel(1),0);
+  c.currentTime=sec(A,32);a.update();await a.play(1);a.setMix(.5);
+  for(const [id,v] of a.voices.entries()){
+   assert.deepEqual(v.gain.connections,[v.meter]);assert.deepEqual(v.meter.connections,[p.input]);
+   v.meter.getFloatTimeDomainData=buf=>buf.fill(id ? .125 : -.25);
+  }
+  near(a.deckLevel(0),.25);near(a.deckLevel(1),.125);near(a.level(),0);
+  const voices=live(c);
+  assert(a.setFx('roll'));assert.equal(a.fx,'roll');assert.equal(a.setFx('scratch'),false);
+  assert.deepEqual([p.dry,p.roll,p.write,p.feedback,p.send].map(n=>n.gain.value),[0,1,0,1,0]);
+  assert(p.repeat.connections.includes(p.feedback)&&p.feedback.connections.includes(p.repeat));
+  assert(p.roll.connections.includes(a.output));
+  c.currentTime=sec(A,34.25);a.update();assert(a.setFx(null));assert.equal(a.fx,null);
+  assert.deepEqual([p.dry,p.roll,p.write,p.feedback].map(n=>n.gain.value),[1,0,1,0]);
+  near(beatAt(A,a.now),34.25);near(beatAt(a.mix.decks[1],a.now),2.25);
+  assert(a.setFx('echo'));assert.equal(a.fx,'echo');assert.equal(p.send.gain.value,1);
+  assert(p.echo.connections.includes(a.output)&&p.echo.connections.includes(p.tail)&&p.tail.connections.includes(p.echo));
+  assert(a.setFx(null));assert.equal(p.send.gain.value,0);near(p.echo.gain.value,.5);near(p.dry.gain.value,1);
+  assert(a.setFx('echo'));assert(a.setFx('roll'));assert.equal(p.echo.gain.value,0);assert.equal(a.fx,'roll');
+  assert.deepEqual(live(c),voices);assert.equal(c.sources.length,2);
+  await a.dispose();assert.equal(a.fx,null);assert.equal(p.feedback.connections.length,0);assert.equal(p.tail.connections.length,0);
+ }
+});
+await check('pads: mute, pause, OS interruption, selection and results all clear the effect; resume leaves no buffered loop',async()=>{
+ const a=new DJAudio(PadContext,{loadTrack});await a.play(0);const c=a.context,A=a.mix.decks[0];
+ c.currentTime=1;assert(a.setFx('roll'));a.muted=true;assert.equal(a.fx,null);near(a.output.gain.value,0);assert.equal(a.setFx('echo'),false);
+ a.muted=false;assert(a.setFx('echo'));a.setVolume(0);assert.equal(a.fx,null);a.setVolume(.18);
+ const old=a.effects;assert(a.setFx('roll'));await a.pause();assert.equal(a.fx,null);assert.equal(a.setFx('roll'),false);
+ await a.start();assert.notEqual(a.effects,old);assert.equal(a.fx,null);assert.equal(old.input.connections.length,0);
+ assert(a.setFx('echo'));c.change('interrupted');assert.equal(a.fx,null);await a.start();assert.equal(a.fx,null);
+ c.currentTime=sec(A,32);a.update();await a.play(1);a.setMix(1);assert(a.setFx('roll'));
+ c.currentTime=sec(A,64);assert(a.update().select);assert.equal(a.fx,null);assert.equal(a.setFx('echo'),false);
+ const {id}=a.choose(0),B=a.mix.decks[1],entry=B.at+sec(B,a.mix.cue.start-B.beat);
+ c.currentTime=entry;a.update();await a.play(id);a.setMix(0);assert(a.setFx('echo'));
+ c.currentTime=entry+sec(B,32);assert(a.update().finished);assert.equal(a.fx,null);assert.equal(a.setFx('roll'),false);
+ near(a.effects.echo.gain.value,0);near(a.effects.dry.gain.value,1);await a.dispose();
+});
 await check('sound effects (DJF02): silent without oscillators (no throw); with them, every event builds nodes on its own bus that follows the game volume and mute',async()=>{
  const plain=new DJAudio(Context,{setIndex:0,loadTrack});const quiet=new DJSfx(plain);assert.equal(quiet.play('entry',{grade:'PERFECT'}),false,'no audio context yet');await plain.play(0);assert.equal(quiet.play('entry',{grade:'PERFECT'}),false,'a context without oscillators');assert.equal(quiet.count,0);await plain.dispose();
  const made=[];class P extends Param{exponentialRampToValueAtTime(v,t){this.value=v;this.calls.push([v,t]);}}
@@ -512,7 +585,7 @@ await check('entry: ▶×2, one crossfader, two platters and the beat meter (no 
  const dir=new URL('../previews/dj/',import.meta.url);
  for(const name of ['app.mjs','audio.mjs','model.mjs','tracks.mjs','feel.mjs','sfx.mjs']){const s=fs.readFileSync(new URL(name,dir),'utf8');assert(!/localStorage|sessionStorage|core\/state|daily\/|https?:\/\//.test(s),name);}
  const html=fs.readFileSync(new URL('index.html',dir),'utf8');
- for(const id of ['play-a','play-b','crossfader','platter-a','platter-b','jog-arrows-a','jog-arrows-b','beat','beat-dot','wave-a','wave-b','crowd','floor-fill','restart','guide','combo','pick','request','pick-cards','drop','burst-a','burst-b'])assert(html.includes(`id="${id}"`),id);
+ for(const id of ['play-a','play-b','crossfader','platter-a','platter-b','jog-arrows-a','jog-arrows-b','beat','beat-dot','wave-a','wave-b','fx-roll','fx-echo','crowd','floor-fill','restart','guide','combo','pick','request','pick-cards','drop','burst-a','burst-b'])assert(html.includes(`id="${id}"`),id);
  assert(!/id="eq-[^"]*"[^>]*type=|<input[^>]*eq/i.test(html),'EQ knobs are decorative, not inputs');assert(!/data-nudge|id="assist"|id="tap"|id="judge-btn"|stage-btn/.test(html));assert(html.includes('CC BY 4.0'));
  assert.equal((html.match(/type="?range/g)||[]).length,1,'the crossfader is the only fader');assert(!/id="(sync|pitch-[ab]|lock-[ab])"/.test(html),'DJG: no tempo faders, SYNC or LOCK lamps');
  assert.equal(LEAD,16);assert.equal(GRACE,32);assert.equal(SYNC_BAND,.06);assert.equal(SNAP_BAND,.035);assert.equal(DRIFT_BEATS,3);

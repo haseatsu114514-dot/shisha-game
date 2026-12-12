@@ -68,3 +68,13 @@ export function previewBeat(track, bars = 2) {
  return (track.previewBeat = best);
 }
 export function peakAt(track, sec) {return track.peaks[Math.max(0,Math.min(track.peaks.length-1,Math.floor(sec/track.duration*track.peaks.length)))];}
+
+// Standby strip, independent of the playback zoom. Each hex digit is the RMS of
+// 1/160 of the mono track (FFmpeg, 8 kHz), scaled to the strongest bin of the track.
+export const OVERVIEWS = {
+  danceMonster: '6229755328978984cccdbda9ecbca88a88b98c99c8676774dcca9cbaebaca9bb99b9ad97cbbeb9abccca9da896467996644a976224468986b86856a8775699bbcccdcdbaea9debccbbdecf8685332100',
+  digitalLemonade: 'b8c9c9da8989bb99ccbbba9bdc9dcabcab9c8acabcfbbccbcb99cabceabdcbbadbdccaeacac8bba9becbec6aaa776a7a9779ba9889bbaaa8dc9aa989e8bccbaedecb9ccc9cc9bdccdbaacb9aecad7000',
+  ravingEnergy: 'eedeafeeeefeedefeedefdeeefeeeefedededdededffeedfeeedfeeedefeeefedeefeeeeeedeeeedfeeedfeeeefeecefeeeefeeedfeeeeeddeeeddeeedeeeedfeeedfedeeeeedffeeeeeeeeefed70000',
+  cutAndDry: 'bbbaaabbbbaebbaaabbbbbdbbbbabbbbbebbbbbabbbbbdbbbaabbbbbdbbbbaabbbbebbbbbabbbbbdbbbbbabbbbdabbbaabbbbeabbcbbbcbbcdabbab9abbbecdcdcccddcfccdddccddddfbcdccbbdcde0',
+  risingTide: 'fdbbaccbaacdbabadcabaecbbacdbaaddbaaadbabaecbbacdbbbddbabbcbabbdcabaccbbaddbabcccaaaebabadcbbadccbacdbaacdbabaccbbaecbbaccbaacdbbbadbabaebbbacccbacdbaabdbabb900',
+};
