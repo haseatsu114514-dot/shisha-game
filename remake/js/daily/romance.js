@@ -6,7 +6,8 @@ import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // 第5章では、地元にいる日にLIMEからこちらも恋人をデートに誘える。
 // 2人以上と付き合うと、うしろめたさが積もり、大会当日に修羅場が起きる。
 // 文面の正本: 告白=data/dialogue/confession.json、節目=lover_events.json、LIME・デート=remake/data/lover.json
-import { DB, callName, loadConfessionDialogue } from "../core/data.js";
+import { DB, loadConfessionDialogue } from "../core/data.js";
+import { loverCallName } from "../core/romance-hesitation.js";
 import { state, save } from "../core/state.js";
 import { chapterDay, departurePrep } from "../core/chapter-clock.js";
 import { gainAffinity, releaseLoveAffinity, prepareLoveAffinity, privateBondScope, addStamina, AFFINITY_RANK_PTS } from "../core/stats.js";
@@ -28,8 +29,9 @@ const L = () => DB.lover || {};
 const dayTotal = relationshipDayTotal;
 const friendFlag = id => `_friend_${id}`;
 export const isLover = (id) => (state.lovers || []).includes(id);
-// 告白・デート・恋人の節目は仕事を離れた私的な場面（みんとは本名を聞いた後なら「栞さん」と呼ぶ）
-const privateCall = (id) => callName(id, state, { context: "private" });
+// 告白前の心の声は、表示名でなく私的な呼び方（つむぎちゃん／凛想さん／ひよりさん等）で統一する。
+// 迷いの場面（core/romance-hesitation.js）と共有する loverCallName を使う（#5272）。
+const privateCall = (id) => loverCallName(id, state);
 
 /** この章から先に初めて届いた締めくくりでは告白しない（下の romanceRouteOpen。ヌールだけ例外・2026-11-07）。 */
 export const NO_CONFESSION_FINALE_CHAPTER = 5;

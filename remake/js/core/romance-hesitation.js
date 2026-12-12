@@ -11,6 +11,8 @@ const inner = text => ({ speaker: "hajime", text: `（${text}）`, portrait: fal
 /** 表示名でなく、はじめが私的な会話で呼ぶ名前。本名未取得のみんとを先取りしない。 */
 export function loverCallName(id, value) {
   if (id === "minto") return value?.flags?._minto_name_known ? "栞さん" : "みんとさん";
+  // あげはは交際成立では外さず、初デート（lover_ageha_lv1）で「さん」を外す約束をしてから（#5272）。
+  if (id === "ageha" && (value?.loverEventsSeen || []).includes("lover_ageha_lv1")) return "あげは";
   // 壊れた旧保存のIDを人名として露出しない。相手の存在自体は消さない。
   return CALLS[id] || "あの人";
 }
