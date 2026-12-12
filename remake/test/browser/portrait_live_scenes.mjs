@@ -252,6 +252,78 @@ await suite("portrait_live_scenes", async check => {
     await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
   }, options);
 
+  await check("floor-guest-conversation-through-checkout", async page => {
+    await start(page, { chapter: 1 });
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2, kind: "usual" });
+    });
+    await floorOpen(page);
+    const floor = button(page, "vt-floor");
+    const history = floor.locator(".fl-history");
+    const readHistory = async (...lines) => {
+      await floor.locator('[data-act="fl-history"]:visible').first().tap();
+      await history.waitFor();
+      const text = await history.textContent();
+      for (const line of lines) assert.ok(line && text.includes(line), `会話に「${line}」が残る`);
+      await floorAct(page, "fl-history-close");
+      await history.waitFor({ state: "hidden" });
+    };
+    const lines = await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const { floorSmallTalk } = await import("./js/daily/floor-small-talk.js");
+      const scene = window.floorScene = verticalFloorTest.scene;
+      scene.speed = 0;
+      scene.s.upcoming = ["g1"]; // この一人を見送ると、そのまま精算になる
+      const guest = scene.s.guests.g1;
+      return { order: guest.order.quote, welcome: floorSmallTalk(scene.s, guest, "welcome"),
+        relax: floorSmallTalk(scene.s, guest, "relax"), bye: floorSmallTalk(scene.s, guest, "bye") };
+    });
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
+    await floor.locator('.fl-next[data-act="fl-table"]').tap();
+    assert.ok((await floor.locator(".fl-quote").textContent()).includes(lines.order));
+    await readHistory(lines.welcome, lines.order);
+    assert.equal(await floor.locator(".phone").getAttribute("data-fl-mode"), "panel");
+    await floor.locator('.fl-opt[data-rating="best"]').first().tap();
+    const mood = await page.evaluate(() => {
+      const scene = window.floorScene;
+      const table = () => scene.s.tables[scene.sel - 1];
+      scene.advance(table().make.left);
+      return table().mood;
+    });
+    // 直近の一言から、本人の来店時の話に戻れる。読んでいる間は営業中でも時計が止まる。
+    await floor.locator(".fl-recent [data-act=fl-read]").first().tap();
+    await history.waitFor();
+    assert.equal(await history.locator("select").inputValue(), "g1");
+    assert.ok((await history.locator("ol").textContent()).includes(lines.welcome));
+    await page.evaluate(() => {
+      const scene = window.floorScene, before = scene.s.t;
+      scene.speed = 1;
+      scene.tick(scene.lastAt + 1000);
+      scene.speed = 0;
+      if (scene.s.t !== before) throw new Error("会話帳を読んでいる間に時間が経過した");
+    });
+    await page.keyboard.press("Escape");
+    await history.waitFor({ state: "hidden" });
+    await floor.locator(".fl-check-in").tap();
+    assert.ok((await floor.locator(".fl-quote").textContent()).includes(lines.relax));
+    assert.equal(await floor.locator('[data-act="fl-check-in"]:enabled').count(), 0);
+    const id = await page.evaluate(before => {
+      const scene = window.floorScene, table = scene.s.tables[scene.sel - 1];
+      if (table.mood <= before) throw new Error("声をかけると機嫌がよくなる");
+      table.extended = true; // おかわりの抽選を終えた状態で会計へ
+      table.stayEnd = scene.s.t + 1;
+      scene.advance(1);
+      return table.id;
+    }, mood);
+    await floor.locator(`.fl-table[data-id="${id}"][data-need="bill"]`).tap();
+    await floor.locator('[data-act="fl-result-next"]').waitFor();
+    assert.ok((await floor.locator(".fl-farewell").textContent()).includes(lines.bye));
+    await readHistory(lines.welcome, lines.order, lines.relax, lines.bye);
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
   await check("floor-guest-frames-follow-guest-type-and-acquaintance", async page => {
     await start(page, { chapter: 1 });
     await page.evaluate(async () => {

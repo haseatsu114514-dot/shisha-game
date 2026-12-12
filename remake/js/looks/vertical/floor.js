@@ -125,12 +125,26 @@ export async function runVerticalFloor({
       el.style.height = `${Math.min(h, fu * 92)}px`;
       scene?.relayout?.();
     };
-    const onClick = (event) => scene?.onClick(event);
+    // マウスで押した卓や、矢印で移る前のボタンを Enter で再び押さないようにする。
+    // Tab で選んだボタンと会話帳の操作はブラウザに任せる。
+    const blurButton = () => {
+      if (root.activeElement?.matches("button")) root.activeElement.blur();
+    };
+    const onClick = (event) => {
+      if (event.detail > 0 && !scene.refs.history.open) blurButton();
+      scene.onClick(event);
+    };
     const onKey = (event) => {
-      if (done || !scene) return;
+      // 会話帳ではブラウザの選択欄・スクロール・Escをそのまま使う。
+      if (done || !scene || scene.refs.history.open) return;
       const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
-      if (dir) { event.preventDefault(); scene.move(dir); return; }
-      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); scene.pressA(); return; }
+      if (dir) { event.preventDefault(); blurButton(); scene.move(dir); return; }
+      if (event.key === "Enter" || event.key === " ") {
+        if (root.activeElement?.matches("button:focus-visible")) return;
+        event.preventDefault();
+        scene.pressA();
+        return;
+      }
       if (scene.onKey?.(event.key)) event.preventDefault();
     };
     const tick = (now) => {

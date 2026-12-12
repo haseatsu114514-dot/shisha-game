@@ -8,7 +8,7 @@ import {
   floorWaitLeft, floorStayLeft, floorCoalLeft, floorTendDue, floorFeverReady, floorFace, floorStage, floorTimeLeft, floorClock,
   floorOutlook, mixName, mixNameParts, mixFlavorNames, mixFlavorParts, mixFullName, mixIsSingle, mixRatings, evaluateMix, pickNight, floorOrderWait, floorFeverLength, floorSlots, FLOOR_TABLE_COUNT,
   rateMix, floorCallLine, floorDusk, createFloorTutorial, floorTutorialCue, floorVenueShuffleTime, floorFeverTargets, floorFavorite,
-  floorRainNight, FLOOR_RAIN,
+  floorRainNight, FLOOR_RAIN, floorCheckIn, FLOOR_TICK_MS,
 } from "../js/daily/tonari-floor-model.js";
 import {
   PRICE, FLAVORS, MIXES, WISHES, WISH_IDS, HAND_SIZE, GUESTS, UNUSUAL_GUESTS, VISITORS, CALLS, VERBS, NIGHTS, RANKS, MOODS, SERVE_LINES, SEND_LINES, mixIdsFor, mixChapter,
@@ -17,6 +17,7 @@ import {
 import { FAVORITE_FLAVORS } from "../js/core/awards-data.js";
 import { playFloorBot, bestMix, floorBotAction } from "./tonari_floor_bot.mjs";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, CHAT_STAFF, CHAT_SPEAKERS, VISITOR_CHATS } from "../js/daily/floor-chats.js";
+import { floorSmallTalk } from "../js/daily/floor-small-talk.js";
 import { FLOOR_VENUES, floorVenueRules } from "../js/daily/floor-venues.js";
 import { OVERSEAS_HEROINES } from "../js/core/overseas-companion.js";
 import { MOB_ART } from "../previews/portrait-stage/mob-art.mjs";
@@ -496,11 +497,86 @@ test("調整: 炭の残りが少なくなったら、頼まれる前に自分か
   assert.equal(span("apple"), span("rosejasmine"), "刺激系になったスパイスも花と同じ調整間隔");
 });
 
+test("三店舗の一般客は、来店・声かけ・見送りの三つの短い台詞を持つ。連れの話とは重ならない", () => {
+  for (const { id: venue, guests } of Object.values(FLOOR_VENUES)) {
+    for (const { id: kind, party } of Object.values(guests)) {
+      const g1 = { id: "g1", kind, art: party === 2 ? kind + "-a" : kind };
+      const g2 = { id: "g2", kind, art: party === 2 ? kind + "-b" : kind };
+      const s = { venue, seed: 8, guests: { g1, g2 } };
+      const story = (guest) => ["welcome", "relax", "bye"].map((part) => floorSmallTalk(s, guest, part));
+      const lines = [...story(g1), ...story(g2)];
+      assert.equal(new Set(lines).size, 6, kind);
+      assert.ok(lines.every((line) => line && [...line].length <= 20 && !line.endsWith("。")), kind);
+    }
+  }
+});
+
+test("声かけ: くつろぐ客一人に一度。ほかの卓には8秒後。時刻・抽選・売上・フィーバーを動かさない", () => {
+  let s = createFloorNight({ seed: 4, level: 1, night: "usual" });
+  s.upcoming = ["g1", "g2"];
+  s.guests.g1.arrive = s.guests.g2.arrive = 1;
+  s = floorTick(s);
+  assert.equal(floorCheckIn(s, 1), null, "まだ注文を聞いていない");
+  for (const tableId of [1, 2]) s = act(s, { type: "order", tableId, mix: s.hand[0] });
+  assert.equal(floorCheckIn(s, 1), null, "まだ仕込み中");
+  s = until(s, (x) => [1, 2].every((id) => at(x, id).phase === "enjoy"));
+  assert.deepEqual(floorCheckIn(s, 1), { left: 0 });
+  const before = structuredClone(s);
+  let next = act(s, { type: "checkIn", tableId: 1 });
+  assert.deepEqual(s, before, "元の営業には書き込まない");
+  assert.equal(at(next, 1).mood, at(s, 1).mood + 6);
+  for (const key of ["t", "rolls", "sales", "fever", "fans", "counts"]) assert.deepEqual(next[key], s[key], key);
+  const line = floorSmallTalk(s, s.guests.g1, "relax");
+  assert.ok(line);
+  assert.deepEqual(next.log, [{ type: "checkIn", guestId: "g1", tableId: 1, line }]);
+  assert.equal(at(next, 1).line, line);
+  assert.equal(floorCheckIn(next, 1), null);
+  const gap = 8000 / FLOOR_TICK_MS;
+  assert.deepEqual(floorCheckIn(next, 2), { left: gap });
+  next = floorTick(next, gap - 1);
+  assert.deepEqual(floorCheckIn(next, 2), { left: 1 });
+  assert.equal(floorAct(next, { type: "checkIn", tableId: 2 }), next);
+  next = floorTick(next);
+  assert.deepEqual(floorCheckIn(next, 2), { left: 0 });
+  at(next, 2).mood = 98;
+  assert.equal(at(act(next, { type: "checkIn", tableId: 2 }), 2).mood, 100);
+});
+
+test("声かけ: 頼み・炭・フィーバーと重ねず、練習や専用の台詞がある客、声をかけた客のおかわりは対象外", () => {
+  const blocked = (s) => {
+    assert.equal(floorCheckIn(s, 1), null);
+    assert.equal(floorAct(s, { type: "checkIn", tableId: 1 }), s);
+  };
+  blocked(serveFirst(createFloorTutorial()));
+  const s = serveFirst(createFloorNight({ seed: 5, level: 1, night: "usual", floorPerks: { floorTop: 100 } }));
+  blocked(until(s, (x) => !!at(x, 1).call));
+  blocked(act({ ...s, fever: 100 }, { type: "fever" }));
+  for (const patch of [{ art: "tanned_senpai" }, { charId: "adam" }]) {
+    const special = structuredClone(s);
+    Object.assign(special.guests.g1, patch);
+    blocked(special);
+  }
+  const due = structuredClone(s);
+  at(due, 1).coalAt = s.t + 1;
+  blocked(due);
+  let next = act(s, { type: "checkIn", tableId: 1 });
+  Object.assign(at(next, 1), { mood: 95, stayEnd: next.t + 10, wants: [] });
+  next = floorTick(next, 10);
+  assert.equal(at(next, 1).refill, true);
+  next = act(next, { type: "order", tableId: 1, mix: next.hand[0] });
+  next = until(next, (x) => at(x, 1).phase === "enjoy");
+  assert.ok(next.t >= next.checkInAt);
+  blocked(next);
+});
+
 test("頼み: 5つの手から正しい物で応える。外す・放っておくと満足が下がる", () => {
   let s = serveFirst(createFloorNight({ seed: 7, level: 1, night: "usual" })); // 一組目は初めての方（むせやすい）
   const { mood: penalty } = floorVenueRules("tonari", 1); // 第1章の減り方（外す −6・放っておく −7。#5048）
   s = until(s, (x) => !!at(x, 1).call, 80);
   assert.equal(at(s, 1).call.type, "cough");
+  const call = s.log.find((e) => e.type === "call" && e.tableId === 1);
+  assert.equal(call.guestId, "g1");
+  assert.deepEqual(call.dialogue, floorCallLine(s, 1));
   assert.equal(floorTap(s, 1), "care");
   assert.equal(floorHint(s).kind === "call" || floorHint(s).kind === "order", true);
   const mood = at(s, 1).mood;
@@ -540,6 +616,7 @@ test("頼みの台詞と地の文は、同じ営業内で同じ一文が続か�
       seen.sight.push(call.sight);
       const ok = i % 2 === 0;
       s = act(s, { type: "care", tableId: 1, verb: ok ? verb : verb === "chat" ? "water" : "chat" });
+      assert.equal(s.log.find((e) => e.type === "care").said, call.said, "正解でも外しても、客の頼みを会話帳に渡す");
       seen[ok ? "good" : "miss"].push(at(s, 1).line);
     }
     for (const [kind, shown] of Object.entries(seen)) {
@@ -657,6 +734,18 @@ test("雑談: やりこんでも同じ話が続かない。回した回数ごと
   assert.notDeepEqual(first(1, 7), first(1, 8));
 });
 
+test("雑談: 本編の人物が毎回一話ずつ話すと、営業をまたいで専用の話を一巡する", () => {
+  for (const [venue, chapter, visitor] of [["tonari", 1, "adam"], ["mukai", 3, "steve"], ["dubai", 4, "noor"]]) {
+    const own = FLOOR_VENUES[venue].visitorChats[visitor];
+    const heard = own.map((_, i) => {
+      const s = createFloorNight({ venue, chapter, visitor, seed: 7 + i, level: i + 2, night: "usual" });
+      s.upcoming = ["g3"];
+      return chatRounds(serveFirst(s), 1).shown[0].said;
+    });
+    assert.deepEqual(heard.sort(), own.map((c) => c.said).sort(), visitor);
+  }
+});
+
 test("雑談: つむぎが働く日（第5章の tonari）は、一部がつむぎの話になり、つむぎ本人が返すこともある（TFL69）", () => {
   const staff = CHAT_STAFF.tsumugi;
   const plain = serveFirst(createFloorNight({ seed: 21, level: 3, chapter: 5, night: "usual" }));
@@ -744,6 +833,10 @@ test("おかわり: 客の気分を聞いて選ぶ。聞きそびれたら会計
   assert.ok(at(s, 1).refill && guest.order.wish && at(s, 1).line.includes(guest.order.quote), "おかわりの一言に、吸いたい気分が入る");
   const before = { top: at(s, 1).bill.top };
   const missed = floorTick(s, 60);
+  assert.equal(missed.log.find((e) => e.type === "refillMissed" && e.tableId === 1).guestId, guest.id);
+  const request = missed.log.find((e) => e.type === "billReady" && e.tableId === 1);
+  assert.equal(request.guestId, guest.id);
+  assert.equal(request.line, at(missed, 1).line);
   assert.equal(at(missed, 1).phase === "bill" || at(missed, 1).phase === "cool", true, "聞きそびれたおかわりは、会計に回る");
   assert.ok(!missed.results.some((r) => r.tableId === 1 && r.guestId === guest.id && r.left), "怒って帰りはしない");
   assert.equal(before.top, 0);
@@ -755,6 +848,7 @@ test("会計: ひと押しで受ける。ファンは満足の段で決まる。
   assert.equal(total, PRICE.charge + PRICE.shisha + PRICE.drink * at(s, 1).drinks + floorBill(s, 1).top);
   at(s, 1).mood = 70;
   const plain = act(s, { type: "bill", tableId: 1 });
+  assert.equal(plain.log.find((e) => e.type === "bill").guestId, at(s, 1).guestId, "片付け中に変わっても見送りの客がわかる");
   assert.equal(plain.results.at(-1).total, total);
   assert.equal(plain.fans - s.fans, 2, "満足の客は、ファン＋2");
   assert.equal(at(plain, 1).phase, "cool");
