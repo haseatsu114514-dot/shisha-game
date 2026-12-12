@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="neon" x2=".6" y2="1">
+      <stop stop-color="#75fbff"/><stop offset=".45" stop-color="#a873ff"/><stop offset=".63" stop-color="#fe1677"/><stop offset="1" stop-color="#ffb0f3"/>
+    </linearGradient>
+    <path id="flare" d="M0-35L5-5 32 0 5 5 0 35-5 5-32 0-5-5Z"/>
+    <path id="cloud" d="M114 370C-38 316 23 202 106 208C62 126 181 87 217 128C242 11 419 29 418 148C488 78 569 179 535 221C623 176 661 314 541 356Z"/>
+    <path id="bolt" d="M394 6L255 148 305 146 250 244 418 99 358 105Z"/>
+  </defs>
+  <g fill="none" stroke="url(#neon)">
+    <circle cx="320" cy="330" r="237" stroke-width="4"/>
+    <circle cx="320" cy="330" r="249" stroke-width="15" stroke-dasharray="88 19 45 7 147 32"/>
+    <circle cx="320" cy="330" r="266" stroke-width="6" stroke-dasharray="3 15"/>
+  </g>
+  <path fill="url(#neon)" d="M29 438L156 205 44 109 302 171 526 60 495 195 635 138 492 354 584 529 388 461 204 615 246 484 52 552 169 389Z"/>
+  <path fill="#180c2c" d="M85 250L224 163 499 139 558 358 353 555 127 473Z"/>
+  <use href="#cloud" fill="url(#neon)" stroke="#fff" stroke-width="7"/>
+  <path fill="#341138" d="M92 289Q76 229 150 238Q91 129 235 177Q251 66 350 107Q424 109 398 198Q479 132 506 218L516 311 89 378Z"/>
+  <use href="#bolt" fill="#ff1d92" stroke="#200d35" stroke-width="13" stroke-linejoin="round"/>
+  <use href="#bolt" fill="#fff768" stroke="#fff" stroke-width="4" transform="translate(-9 -4)"/>
+  <path fill="#63fbfe" d="M21 345L173 423 79 357 261 428 169 428 301 535 83 416 146 425ZM623 314L512 466 519 430 364 569 459 421Z"/>
+  <path fill="#ff3188" stroke="#fff" stroke-width="3" d="M335 446L259 534 309 523 254 637 417 486 360 498 420 434Z"/>
+  <path fill="#fff" d="M301 511L334 505 292 584 385 500 335 523 367 476Z"/>
+  <g fill="#fff"><use href="#flare" x="171" y="86"/><use href="#flare" x="531" y="157"/><use href="#flare" x="127" y="481"/><use href="#flare" x="450" y="535"/></g>
+</svg>

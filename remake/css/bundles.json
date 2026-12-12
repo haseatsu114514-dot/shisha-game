@@ -81,7 +81,8 @@
   {
    "out": "bundle-tournament.css",
    "files": [
-    "tournament-show.css"
+    "tournament-show.css",
+    "battle-versus.css"
    ],
    "defer": "tournament"
   },

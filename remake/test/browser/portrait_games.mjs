@@ -222,19 +222,25 @@ await suite("portrait-games", async check => {
     await check(`dj-portrait-dual-deck-${suffix}`, async page => {
       const touch = !!options.hasTouch, press = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
       const guide = page.locator('[data-test="activity-tutorial"][data-activity="dj"]');
+      await boxesInside(page, ["#dj-title", "#title-set", "#title-label"]);
+      await boxesInside(page, ["#title-start", "#title-tutorial"], { tap: 44 });
+      assert(await guide.isHidden());
+      await press("#title-tutorial");
       await guide.waitFor();
       assert.equal(await guide.getAttribute("data-speaker"), "yoru");
-      for (const target of ["#play-a", "#play-b", "#crossfader"]) {
+      assert.equal(await guide.getAttribute("data-count"), "6");
+      for (const target of ["#play-a", "#play-b", "#crossfader", ".channels", ".pads", ".heat"]) {
         await page.waitForFunction(selector => {
           const spot = document.querySelector('[data-test="activity-tutorial-hole"]').getBoundingClientRect();
           const control = document.querySelector(selector).getBoundingClientRect();
           return spot.left <= control.left + 1 && spot.right >= control.right - 1 && spot.top <= control.top + 1 && spot.bottom >= control.bottom - 1;
         }, target);
         await boxesInside(page, ["[data-test='activity-tutorial-hole']", ".vtc-tut-coach"]);
-        await press('[data-test="activity-tutorial-next"]');
+        await press(target === ".heat" ? '[data-test="activity-tutorial-go"]' : '[data-test="activity-tutorial-next"]');
       }
-      await press('[data-test="activity-tutorial-skip"]');
       await guide.waitFor({ state: "hidden" });
+      assert(await page.locator("#dj-title").isHidden());
+      assert(await page.locator("#play-a").evaluate(el => !el.closest("[inert]")));
       await page.evaluate(() => document.fonts.ready);
       await boxesInside(page, ["#help", "#restart"], { tap: 44 });
       assert.equal(await page.locator("html").getAttribute("data-layout"), "portrait");
@@ -304,7 +310,7 @@ await suite("portrait-games", async check => {
       assert(after < before - 30, `the incoming platter turned back (counter-clockwise): ${before} -> ${after}`);
       assert.notEqual(await page.locator("#beat").getAttribute("data-state"), "off", "the beat meter is out of the slip");
       await layout(initial);
-    }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=1`, pageReadySelector: "#play-a" });
+    }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=1`, pageReadySelector: "#title-start" });
   }
 
   // ボドゲカフェの調べる場面（VPG23→VPG27）: 部屋の絵を、画面の上から下の段の上まで縦いっぱいに見せ（上下に空きを残さない）、
@@ -443,7 +449,7 @@ await suite("portrait-games", async check => {
   }, { ...PHONE, pageEntry: frame("tetsuko.html?shot=end&bond=58&mood=grumpy"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
 
   await check("prototype-hosts-the-game-frames", async page => {
-    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="activity-tutorial"][data-activity="camel"]'], ["dj", "#play-a"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
+    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="activity-tutorial"][data-activity="camel"]'], ["dj", "#title-start"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
       await page.goto(`${baseURL}previews/portrait-stage/index.html?view=play&scene=${scene}&bare`, { waitUntil: "load" });
       const host = page.locator(".phone .gm-frame");
       await host.waitFor();

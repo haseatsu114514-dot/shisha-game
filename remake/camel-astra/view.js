@@ -2,6 +2,8 @@ const sound =
   '<path d="M3 9h4l6-5v16l-6-5H3z"/><path class="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/>';
 const icons = {
   sound,
+  book: '<path d="M12 6c-3-2-6-3-10-2v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-4-1-7 0-10 2v15"/><path d="M5 8l4 1m6 0 4-1"/>',
+  race: '<path d="M5 22V3c5-4 9 3 16 0v11c-7 3-11-4-16 0"/><path d="M5 3h4v5H5zm4 5 4 1v5l-4-1zm4-4 4 1v5l-4-1zm4 6 4-1v5l-4 1z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M8 5v14m8-14v14" stroke-width="4"/>',
   back: '<path d="M14 5l-7 7 7 7"/>',
   next: '<path d="M10 5l7 7-7 7"/>',
@@ -48,21 +50,20 @@ const arch = `<svg class="arch" aria-hidden="true" viewBox="0 0 360 156" preserv
 export const view = `
 <div class="shell" data-screen="title">
   <div class="cover"></div>
-  <section class="title">
+  <section class="title" data-test="camel-title">
+    <button class="leave home" hidden>${icon("back")}戻る</button>
+    <button class="help round" aria-label="遊び方">${icon("help")}</button>
     ${toggle}
-    <div class="logo">
-      <div class="kicker"><i></i>DUBAI &nbsp; ◆ &nbsp; HABIBA<i></i></div>
-      <h1 data-text="ラクダレース">ラクダレース</h1>
-      <div class="ribbon">CAMEL RACE</div>
-    </div>
+    <h1 class="logo"><img alt="ラクダレース" data-test="camel-logo"></h1>
     <div class="menu">
       <div class="pick">
         <button class="prev" aria-label="難易度を下げる">${icon("back")}</button>
         <div><strong class="level"></strong><span class="record"></span></div>
         <button class="next" aria-label="難易度を上げる">${icon("next")}</button>
       </div>
-      <button class="primary start">レース開始 </button>
-      <button class="help">${icon("help")} 遊び方</button>
+      <div class="club" hidden><i></i>DUBAI RACING CLUB<i></i></div>
+      <button class="start" data-test="camel-start">${icon("race")}<span>レース開始</span>${icon("next")}</button>
+      <button class="learn" data-test="camel-learn">${icon("book")}チュートリアル${icon("next")}</button>
     </div>
   </section>
   <section class="race">
@@ -95,6 +96,20 @@ export const view = `
         <div class="speed">${skyline}<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#191723" stroke="#9c7969" stroke-width="1.5"/><circle cx="50" cy="50" r="43" fill="none" stroke="#594653"/> ${dial}</svg><i></i><b></b>km/h</div>
         <button class="whip" data-test="camel-signal">${trim}<svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke="#f2e1cb"><path d="M10 44l14-18" stroke-width="8"/><path d="M16 31l7 5M8 40l7 5" stroke="#b98269" stroke-width="2.2"/><path d="M23 28Q35 6 47 7C67 8 49 35 35 32S36 16 49 27L59 39" stroke-width="3.4"/></g><path d="M54 36l5-4 3 13Z" fill="#e4ae7e"/></svg><strong>ムチ</strong><span>長押しで加速</span></button>
       </div>
+    </div>
+  </section>
+  <section class="training" data-test="camel-training">
+    <div class="coach" aria-live="polite">
+      <div class="lesson-id"></div><strong></strong><span></span>
+    </div>
+    <button class="return-title" data-test="camel-training-back">${icon("back")}タイトルへ</button>
+    <div class="summary card" hidden>${arch}
+      <div class="kicker">TRAINING COMPLETE</div>
+      <h2>出走準備、完了！</h2>
+      <div class="skills">${icon("voice")}声掛け<i>✓</i>${icon("whip")}ムチ<i>✓</i>${icon("race")}超加速<i>✓</i></div>
+      <p class="notice"></p>
+      <button class="primary practice" data-test="camel-training-race">練習レースへ</button>
+      <button class="again">もう一度試す</button>
     </div>
   </section>
   <section class="sheet rules">
@@ -134,18 +149,19 @@ export const view = `
       <h2>出走するレース</h2>
       <div class="events"></div>
       <p class="cost"></p>
-      <div class="choices"><button class="help">${icon("help")}遊び方</button><button class="home">戻る</button></div>
+      <div class="choices"><button class="help">${icon("help")}遊び方</button><button class="return-title">タイトルへ</button></div>
     </div>
   </section>
   <section class="sheet guide">
     <div class="card">${arch}
       <div class="kicker page"></div>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h2></h2>
       <slot name="lesson"></slot>
       <p></p>
       <button class="primary read" data-test="camel-tutorial-next"></button>
-      <button class="skip" data-test="camel-tutorial-skip">説明をとばして走る</button>
-      <button class="home">戻る</button>
+      <div class="choices"><button class="rewind">${icon("back")}前へ</button><button class="skip" data-test="camel-tutorial-skip">すぐに操作を試す</button></div>
+      <button class="return-title">タイトルへ</button>
     </div>
   </section>
 </div>`;

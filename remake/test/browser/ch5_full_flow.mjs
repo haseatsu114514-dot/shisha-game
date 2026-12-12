@@ -1154,8 +1154,10 @@ await suite("ch5-full-flow", async check => {
     for (const pin of ["ch4_dubai_camel", "ch4_dubai_dunes"]) assert.equal(await page.locator(`${dt(`pin-${pin}`)} .evt-badge`).count(), 1, `${pin} is new`);
     await listen([]);
     before = await get(page);
-    // 昼: ラクダレース場 → 再会の場面 → 練習レース → 結果 → 同じ日の夜（昼の枠を一度だけ使う）
+    // 昼: ラクダレース場 → 再会の場面 → タイトル → 練習レース → 結果 → 同じ日の夜（昼の枠を一度だけ使う）
     await visit("ch4_dubai_camel");
+    await page.locator(dt("camel-title")).waitFor({ timeout: 60000 });
+    await page.locator(dt("camel-start")).click();
     await page.locator(`[data-test="camel-cup"][data-cup="practice"]`).click({ timeout: 60000 });
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     await page.locator(dt("camel-finish")).click();
@@ -1397,8 +1399,13 @@ await suite("ch5-full-flow", async check => {
     await visitPin(page, "ch5_dubai_guest");
     await chapterFiveDubaiMap(page, 61, 0);
     await visitPin(page, "ch4_dubai_camel");
+    await page.locator(dt("camel-title")).waitFor({ timeout: 90000 });
+    await page.locator(dt("camel-learn")).click();
     await page.locator(dt("camel-tutorial")).waitFor({ timeout: 90000 });
     await page.locator(dt("camel-tutorial-skip")).click();
+    await page.locator(dt("camel-training-back")).click();
+    await page.locator(dt("camel-start")).click();
+    await page.locator('[data-test="camel-cup"][data-cup="practice"]').click();
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     await page.locator(dt("camel-finish")).click();
     await chapterFiveDubaiMap(page, 61, 1);
