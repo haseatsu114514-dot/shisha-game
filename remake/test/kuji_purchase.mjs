@@ -26,8 +26,8 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
   read("../js/core/rules.js"), // くじ券の決まり（GCH25: どのくじにも1枚500円分・上限）は本物を使う
   read("../js/core/coal-stock.js"), // 炭の在庫（COAL01）: くじの炭の箱は在庫に加わる。始めの在庫は state.js が作る
 ]);
-// くじ限定の台（KJ05）だけ実データを渡す（重複でくじ券に替わるかの判定に使う）
-const kujiOnly = Object.fromEntries(JSON.parse(equipment).equipment.filter(e => e.kuji_only).map(e => [e.id, e]));
+// くじ限定の台のくじ券と、機材が重複した時の中古買い取り額を実データで判定する。
+const equipById = Object.fromEntries(JSON.parse(equipment).equipment.map(e => [e.id, e]));
 // 本番の save（引数は版で変わる。#4716 で force が増えた）を persistState に改名し、回数を数える save で包む。頭が見つからなければ止める
 const SAVE_HEAD = /function save\((\{[^)]*\} = \{\})\)/;
 assert.match(strip(core), SAVE_HEAD, "state.js の save の頭が見つからない");
@@ -53,7 +53,7 @@ ${strip(chapterSave)}
 ${coreWithPersist}
 function save(options) { saves++; return persistState(options); }
 ${strip(addMoneySource)}
-const DB = {kuji:${data}, equipById:${JSON.stringify(kujiOnly)}}, displayName = () => 'リン';
+const DB = {kuji:${data}, equipById:${JSON.stringify(equipById)}}, displayName = () => 'リン';
 const layers = {screen:document.querySelector('#screen'), modal:document.querySelector('#modal')};
 const toast = text => notices.push(text), SE = new Proxy({}, {get: () => () => {}}), prizeArt = () => null; // 音と景品の絵はこの検査の対象外
 const createKujiAudio = () => SE; // 購入検査ではくじ専用の play・stop も無音にする
@@ -175,6 +175,15 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
     state.kuji[grade]={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)),drawn,emptyDay:null,price:g.price,version:3,prizes,lastOne:structuredClone(g.lastOne)};
     paint();
     return JSON.parse(JSON.stringify(state.kuji[grade]));
+  },
+  // v5の本店は、制作機材2種の代わりに小物のクリアパイプとミントが1つずつ多い。
+  previousHomeBox:drawn=>{
+    const g=DB.kuji.grades.g1000, prizes=structuredClone(g.prizes).filter(p=>p.equipId!=='tanukish_lid');
+    prizes[prizes.findIndex(p=>p.equipId==='hagal_80beat')]={rank:'A',name:'クリアパイプ（中級機）',type:'goods',sell:2000,count:1};
+    prizes.find(p=>p.rank==='C'&&p.flavorId==='mint').count=15;
+    state.kuji.g1000={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)),drawn,emptyDay:null,price:g.price,version:5,prizes,lastOne:structuredClone(g.lastOne)};
+    paint(); old=root.querySelector('[data-test="kuji-g1000"]');
+    return snapshot();
   },
 };
 </script>`;
@@ -329,7 +338,7 @@ try {
     await run("K.prepare({grade:'g3000'})");
     const fresh = await run("K.olderContents('g3000', 0)");
     // meta.version 5（COAL06・KJC01・KJC02）: 柚ヶ谷のハズレは1回1,000円の7割までの20g、A賞に炭の箱
-    assert.equal(fresh.version, 5, "未開封の前の版の箱は今の中身に入れ替わる");
+    assert.equal(fresh.version, 6, "未開封の前の版の箱は今の中身に入れ替わる");
     assert.deepEqual(fresh.prizes.filter(p => p.rank === 'C').map(p => p.grams), [20, 20, 20], "ハズレは20g");
     assert(fresh.prizes.some(p => p.equipId === 'cube_charcoal' && p.boxes === 2), "炭の箱が入る");
     assert.equal(fresh.price, 1000); assert.equal(fresh.drawn, 0); assert.equal(fresh.order.length, 40);
@@ -338,6 +347,34 @@ try {
     assert.deepEqual(kept.prizes.filter(p => p.rank === 'C').map(p => p.grams), [10, 10, 10]);
     assert.equal(kept.drawn, 2);
     console.log("PASS GCH28 older contents: untouched → new contents, in progress → kept");
+  }
+  {
+    await run("K.prepare()");
+    const fresh = (await run("K.previousHomeBox(0)")).state.kuji.g1000;
+    assert.equal(fresh.version, 6);
+    assert.equal(fresh.order.length, 40);
+    assert.deepEqual(fresh.prizes, JSON.parse(data).grades.g1000.prizes, "未開封のv5箱は機材入りのv6箱に更新");
+    const before = (await run("K.previousHomeBox(1)")).state;
+    assert.equal(before.kuji.g1000.version, 5);
+    await run("K.click(); K.finish()");
+    const after = (await run("K.load()")).state;
+    assert.deepEqual(after.kuji.g1000, { ...before.kuji.g1000, drawn: 2 }, "引き途中のv5箱は残り順・値段・景品を維持");
+    assert.deepEqual(after.goods, [...before.goods, { name: "クリアパイプ（中級機）", sell: 2000 }]);
+    assert.deepEqual(after.owned, before.owned);
+    assert.equal(after.money, before.money - 500);
+    console.log("PASS v5 home box: untouched → new gear, in progress → old goods after save/load");
+  }
+  {
+    // 柚ヶ谷の先頭3枚はステンレスの台、所持済みの氷晶シリコンボウル、未所持の紅蓮アマバースト。
+    await run("K.prepare({grade:'g3000',money:5000,owned:['frost_silicone']}); K.batch('g3000', 3)");
+    await run("K.finishBatch()");
+    const { state } = await run("K.load()");
+    assert.equal(state.kuji.g3000.drawn, 3);
+    assert.equal(state.money, 5000 - 3 * 1000 + 2400, "重複した氷晶シリコンボウルの買い取り額だけ戻る");
+    for (const id of ["stand_stainless", "frost_silicone", "flare_amaburst"]) {
+      assert.equal(state.owned.filter(gear => gear === id).length, 1, `${id}: 読み込み後も1つ所持`);
+    }
+    console.log("PASS v6 equipment: new HMD and duplicate bowl after save/load");
   }
   for (const count of [5, 10]) {
     const before = await run("K.prepare({grade:'g1000'})");

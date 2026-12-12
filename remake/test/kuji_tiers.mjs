@@ -136,9 +136,9 @@ for (const shop of ["home", "widehanga", "tokyo", "dubai"]) for (const chapter o
 assert.deepEqual(["home", "widehanga", "tokyo", "dubai"].map(shop => kuji.grades[visible(4, shop)[0]].price), [500, 1000, 3000, 5000], "新しい街ほど上位のくじ");
 
 // 5. 実際の grant(): 持っていない台・機材は持ち物へ。持っている物は中古買い取りの額をお金で（売れない台は景品評価の半額）。
-const grantSource = source.match(/^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m)?.[0];
+const grantSource = source.match(/^const duplicateCash = [\s\S]*?^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m)?.[0];
 const dupeSource = source.match(/^const withDupe = [^\n]*\n/m)?.[0];
-assert(grantSource && dupeSource, "kuji.js の grant() と withDupe が見つかる");
+assert(grantSource && dupeSource, "kuji.js の duplicateCash・grant()・withDupe が見つかる");
 const { COAL_BOX_PIECES } = await import("../js/core/rules.js");
 function setup(owned = []) {
   const ctx = {
@@ -153,6 +153,28 @@ function setup(owned = []) {
   };
   vm.runInNewContext(`${grantSource}${dupeSource}this.withDupe = withDupe;`, ctx);
   return ctx;
+}
+// 各店のA賞のハガルとHMDは、制作に使える機材として受け取れる。重複時は店の買い取り額だけ戻る。
+const tools = {
+  g1000: ["hagal_80beat", "tanukish_lid"],
+  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal"],
+  g5000: ["moon_phunnel", "crown_lid", "lotos_plus"],
+  g10000: ["obsidian_straight", "aurora_lotos"],
+  g20000: ["obsidian_straight", "aurora_lotos", "moon_phunnel", "crown_lid", "lotos_plus"],
+};
+for (const [grade, ids] of Object.entries(tools)) {
+  const prizes = kuji.grades[grade].prizes.filter(p => p.rank === "A" && ["bowl", "hms"].includes(equipment[p.equipId]?.type));
+  assert.deepEqual(prizes.map(p => p.equipId), ids, `${grade}: A賞のハガルとHMD`);
+  for (const p of prizes) {
+    const e = equipment[p.equipId], ctx = setup();
+    assert.equal(ctx.grant(p), null);
+    assert.deepEqual(ctx.state.owned, [e.id]);
+    assert.equal(ctx.state.money, 0);
+    assert.equal(ctx.grant(p), e.sell_price, `${e.id}: 重複時は店の買い取り額`);
+    assert.deepEqual(ctx.state.owned, [e.id]);
+    assert.equal(ctx.state.money, e.sell_price);
+    assert(e.sell_price < e.buy_price, `${e.id}: 売買でお金を増やせない`);
+  }
 }
 const custom = kuji.grades.g10000.prizes.find(p => p.rank === "S");
 let t = setup();

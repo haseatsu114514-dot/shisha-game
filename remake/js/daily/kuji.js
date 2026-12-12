@@ -10,7 +10,8 @@ import { addMoney } from "../core/stats.js";
 import { settleGrowth } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { portraitMotion } from "../core/motion-frame.js";
-import { addFlavorStock, FLAVOR_BOX_GRAMS } from "./shop.js";
+import { addFlavorStock, FLAVOR_BOX_GRAMS, forSale } from "./shop.js";
+import { equipmentUse } from "../craft/flavor-guide.js";
 import { isCoal, addCoalBoxes } from "../core/coal-stock.js";
 import { RIO_AWAY_DAY, KUJI_TICKET_MAX, SHOP_TICKET_YEN, kujiTicketsPerDraw } from "../core/rules.js";
 import { kujiTickets, grantKujiTickets, spendKujiTickets } from "./kuji-tickets.js";
@@ -67,6 +68,8 @@ function boxOf(g) {
   return b;
 }
 
+const duplicateCash = (gear, prize) => gear && !gear.unsellable && gear.sell_price > 0 ? gear.sell_price : Math.round((prize.sell || 0) * 0.5);
+
 /** 景品を実体化。goods は売れる小物、flavor は手持ちに加わる、台・機材（equipId）は持ち物に入る、consumable（旧箱）は演出のみ。
  * 機材は同じ物を二つ持てないので、持っている物が当たったら中古買い取りの額をお金で渡す（非売品で買い取りの無い台は景品評価の半額）。
  * くじ限定の台（kuji_only・KJ05）は売れないので、持っていたらお金ではなく、そのくじ1回分のくじ券（限定台くじは20枚・GCH25）に替える（上限を超える分は渡さない）。
@@ -81,7 +84,7 @@ function grant(prize, price = 0) {
     if (!state.owned.includes(prize.equipId)) { state.owned.push(prize.equipId); return null; }
     const gear = DB.equipById?.[prize.equipId];
     if (gear?.kuji_only) return { dupTicket: grantKujiTickets(kujiTicketsPerDraw(price), "kuji_dupe") };
-    const cash = gear && !gear.unsellable && gear.sell_price > 0 ? gear.sell_price : Math.round((prize.sell || 0) * 0.5);
+    const cash = duplicateCash(gear, prize);
     if (cash) addMoney(cash);
     return cash;
   }
@@ -149,6 +152,14 @@ function shortPrizes(list, rest) {
   return groups;
 }
 
+// 表紙と明細はボウル・HMDを優先。箱の並びと残数の参照先（i）は変えない。
+const rankItems = (box, rank) => box.prizes.flatMap((p, i) => {
+  if (p.rank !== rank) return [];
+  const gear = DB.equipById?.[p.equipId];
+  const kind = gear?.type === "bowl" ? "ボウル" : gear?.type === "hms" ? "HMD" : "";
+  return [{ p, i, gear, kind }];
+});
+
 /** 賞ごとの明細。陳列中の箱だけを読み、引き途中の旧箱でも景品と残りの数を一致させる。 */
 function showLineup(box, initial) {
   const rest = leftOf(box);
@@ -161,15 +172,26 @@ function showLineup(box, initial) {
     SE.select();
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(ranks[i] === rank)));
     catalog.className = `kuji-catalog rank-${rank}`;
-    const items = box.prizes.flatMap((p, i) => {
-      if (p.rank !== rank) return [];
-      const contents = p.flavors?.map(({ id, grams }) => `${DB.flavorById[id]?.name || id} ${grams}g`).join("・");
+    const list = rankItems(box, rank).sort((a, b) => Number(!!b.kind) - Number(!!a.kind));
+    const items = list.map(({ p, i, gear, kind }) => {
+      const coal = isCoal(p.equipId);
+      const price = gear && forSale(gear, state.chapter) && gear.buy_price > 0
+        ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : "";
+      const contents = gear ? equipmentUse(gear).use
+        : p.flavors?.map(({ id, grams }) => `${DB.flavorById[id]?.name || id} ${grams}g`).join("・");
+      const owned = gear && !coal && state.owned.includes(gear.id);
+      const cash = rest[i] && owned && !gear.kuji_only && duplicateCash(gear, p);
       return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
         el("span.kuji-lineup-art", [prizeArt(p, 96)]),
         el("div.kuji-catalog-copy", [
           el("b", { text: p.name }),
-          contents ? el("small", { text: contents }) : null,
-          el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
+          contents ? el("small.kuji-catalog-contents", { text: contents }) : null,
+          el("div.kuji-catalog-meta", [
+            kind ? el("span.kuji-catalog-kind", { text: kind }) : null,
+            price ? el("span.kuji-catalog-price", { text: price }) : null,
+            el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
+          ]),
+          owned ? el("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
         ]),
       ]);
     });
@@ -181,14 +203,17 @@ function showLineup(box, initial) {
     options: [{ label: "閉じる", value: null, primary: true, test: "kuji-lineup-close" }] });
 }
 
-/** 縦画面の景品カード。残っている品から最大3種を表紙にして、売り切れた賞も明細を開ける。 */
+/** 縦画面の景品カード。ボウル・HMDは2種を大きく見せ、売り切れた賞も明細を開ける。 */
 function lineupCard(g, box, rank, list, rest, names, header) {
   const available = list.filter(({ i }) => rest[i]);
-  const samples = (available.length ? available : list).slice(0, 3);
+  const pool = available.length ? available : list;
+  const gear = pool.filter(item => item.kind);
+  const samples = gear.length ? gear.slice(0, 2) : pool.slice(0, 3);
   const groups = available.length ? names.filter(n => !n.out) : names;
   const first = groups[0].name;
   // 表紙は2行。詰め合わせの内訳、機材の正式名などは明細で読む。
-  const label = groups.length === 1 ? first
+  const label = gear.length && pool.length > 1 ? [...new Set(gear.map(item => item.kind))].join("・") + (gear.length < pool.length ? "\nほか" : "")
+    : groups.length === 1 ? first
     .replace("お試しフレーバー", "お試し\nフレーバー")
     .replace(/セット（(各.+)）$/, "\n$1")
     .replace(/（(\d+g)）$/, "\n$1")
@@ -207,7 +232,7 @@ function lineupCard(g, box, rank, list, rest, names, header) {
 /** S賞は上の舞台に、A〜C賞は賞ごとに並べる。ラストワン賞は条件のみ。 */
 function prizeRows(g, box, rest) {
   const rows = RANKS.slice(1).filter((rank) => box.prizes.some((p) => p.rank === rank)).map((rank) => {
-    const list = box.prizes.map((p, i) => ({ p, i })).filter(({ p }) => p.rank === rank);
+    const list = rankItems(box, rank);
     const left = list.reduce((n, { i }) => n + rest[i], 0), total = list.reduce((n, { p }) => n + p.count, 0);
     const names = shortPrizes(list, rest);
     const header = [ballImg(rank), el("b.kuji-prize-rank", { text: `${rank}賞` }), el("span.kuji-prize-left", { text: `${left}/${total}` })];

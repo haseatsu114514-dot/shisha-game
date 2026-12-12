@@ -23,7 +23,7 @@ const { forSale, equipmentProductArt } = await import("../js/daily/shop.js");
 const { SHOP_EQUIPMENT_ART } = await import("../js/daily/shop-equipment-art.js");
 const rig = await import("../js/daily/home-rig.js");
 const home = await import("../js/daily/home-shisha.js");
-const { EQUIP_WIDTH_FACTORS, EQUIP_THERMAL_SPECS, equipSpecOf, handlingFactor, temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
+const { EQUIP_WIDTH_FACTORS, EQUIP_THERMAL_SPECS, compareEquipment, equipSpecOf, handlingFactor, temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
 const { usesFoil } = await import("../js/craft/holes_logic.js");
 const { coalWarmth, coalTypes } = await import("../js/craft/coals.js");
 const { computeShisha, finalize, giftBowlEffect } = await import("../js/craft/score.js");
@@ -33,7 +33,7 @@ const { outcomeOf } = await import("../js/craft/result.js");
 const { evaluateMix } = await import("../js/craft/steps.js");
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
-const { equipmentUse } = await import("../js/craft/flavor-guide.js");
+const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
 const { mountedBowlArtFile } = await import("../js/craft/art.js");
 
@@ -134,6 +134,12 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
       assert.equal(equipmentProductArt(id).style.filter, undefined, "workshop glazes retain their own rendered colors");
     }
     assert.equal(equipmentProductArt("missing-equipment"), null);
+    const readText = node => node.textContent ?? node.children.map(readText).join("");
+    const comparison = (id, base) => readText(equipmentGuide(DB.equipById[id], base));
+    assert(comparison("flare_amaburst", "amaburst_hms").includes("炭の交換時間×1.00 → ×0.75"));
+    assert(comparison("moon_phunnel", "kumogama_phunnel").includes("満量時の補正味+24・持続+18（12g比）"));
+    assert(comparison("moon_phunnel", "kumogama_phunnel").includes("提供後の冷え方×0.92 → ×0.86"));
+    assert(comparison("aurora_lotos", "lotos_plus").includes("調整中のぶれ×0.65 → ×0.45"));
   } finally {
     globalThis.document = previousDocument;
     if (previousNode === undefined) delete globalThis.Node; else globalThis.Node = previousNode;
@@ -144,7 +150,16 @@ console.log("PASS equipment artwork: 10 basic/pro items, 6 workshop IDs/finishes
 
 
 // 1. 品目: 価格・最初に並ぶ店の章・種類。旧パイプは廃止品のまま（旧セーブの返金処理が毎回のロードで使う）。
+const UPGRADES = {
+  frost_silicone: { type: "bowl", price: 12000, chapter: 2, base: "silicone_bowl", capacity: 14, width: 1.08 },
+  flare_amaburst: { type: "hms", price: 15000, chapter: 2, base: "amaburst_hms", stability: 3, width: 1.02 },
+  moon_phunnel: { type: "bowl", price: 22000, chapter: 3, base: "kumogama_phunnel", capacity: 18, width: 1.15 },
+  crown_lid: { type: "hms", price: 26000, chapter: 3, base: "winkwink_hagal", stability: 6, width: 1.12 },
+  obsidian_straight: { type: "bowl", price: 34000, chapter: 4, base: "suyaki_hagal", capacity: 20, width: 1.06 },
+  aurora_lotos: { type: "hms", price: 40000, chapter: 4, base: "lotos_plus", stability: 8, width: 1.10 },
+};
 const ITEMS = {
+  ...UPGRADES,
   kumogama_phunnel: { type: "bowl", price: 9800, chapter: 2 },
   stand_stainless: { type: "homeware", price: 30000, chapter: 2, xp: 7 },
   lotos_plus: { type: "hms", price: 14000, chapter: 3 },
@@ -157,7 +172,7 @@ for (const [id, want] of Object.entries(ITEMS)) {
   assert.equal(e.type, want.type, `${id} の種類`);
   assert.equal(e.buy_price, want.price, `${id} の価格`);
   assert.equal(e.price, want.price);
-  assert.equal(e.sell_price, want.price / 2, `${id} の買い取りは半額`);
+  assert.equal(e.sell_price, want.price / (UPGRADES[id] ? 5 : 2), `${id} の買い取り価格`);
   assert.equal(e.chapter_min, want.chapter);
   assert(!e.unsellable && !e.deprecated, `${id} は所持・売却できる`);
   for (const stock of [1, 2, 3, 4]) {
@@ -191,8 +206,9 @@ for (const id of [rig.SUMI_RIG, rig.PRO_RIG]) assert(!forSale(DB.equipById[id], 
 // 後半に上位のハガル・HMD・炭が追加される。
 const newAt = stock => DB.equipment.filter(e => forSale(e, stock) && !forSale(e, stock - 1)).map(e => e.id);
 // フラット炭PRO（旧・高密度フラット炭）は第2章から第3章へ移した（COAL05「PROのやつは3章以降から扱う」）
-assert.deepEqual(newAt(2).sort(), ["kumogama_phunnel", "winkwink_hagal"]);
-assert.deepEqual(newAt(3).sort(), ["dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus"]);
+assert.deepEqual(newAt(2).sort(), ["flare_amaburst", "frost_silicone", "kumogama_phunnel", "winkwink_hagal"]);
+assert.deepEqual(newAt(3).sort(), ["crown_lid", "dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus", "moon_phunnel"]);
+assert.deepEqual(newAt(4).sort(), ["aurora_lotos", "obsidian_straight"]);
 
 // 2. 制作の性能は表示と計算が一致し、幅は既存の機材の範囲に収まる。
 assert.equal(EQUIP_WIDTH_FACTORS.bowl.kumogama_phunnel, EQUIP_THERMAL_SPECS.kumogama_phunnel.widthFactor);
@@ -296,6 +312,56 @@ for (const name of ["rough", "unattended"]) {
 const stability = hms => computeShisha({ ...craft(scenarios.careful, { ...STARTER, hms }, LEMON12) }).heatStability;
 assert.equal(stability("lotos_plus") - stability("lotos_hagal"), 2, "熱安定の差は表示の +2");
 
+// くじにも並ぶ上位6種。比較表示と同じ適温幅を実際の一台で試す。
+for (const [id, want] of Object.entries(UPGRADES)) {
+  const item = DB.equipById[id], spec = equipSpecOf(id);
+  assert.equal(item.family, DB.equipById[want.base].family);
+  assert.equal(EQUIP_WIDTH_FACTORS[want.type][id], want.width);
+  assert.equal(spec.widthFactor, want.width);
+  const { rows } = compareEquipment(id, want.base);
+  assert.equal(rows.find(r => r.label === "適温帯の広さ").tone, "easy");
+  const makeCup = piece => craft(scenarios.careful, { ...STARTER, [want.type]: piece }, LEMON12);
+  const base = makeCup(want.base), upgraded = makeCup(id);
+  const before = temperatureBands(base), after = temperatureBands(upgraded);
+  const edge = (before.ideal[1] + after.ideal[1]) / 2;
+  const oldPull = pullResult(edge, 3, 0, before), newPull = pullResult(edge, 3, 0, after);
+  assert(!oldPull.inZone && newPull.inZone && newPull.score > oldPull.score, `${id} で同じ温度が適温に入る`);
+  if (want.type === "bowl") {
+    assert.equal(item.capacity, want.capacity);
+    assert.equal(spec.capacity, want.capacity);
+    assert(equipmentUse(item).use.includes(`${want.capacity}g`));
+    const small = computeShisha(upgraded);
+    assert.deepEqual(small, computeShisha(base), `${id} は同じ葉量・同じ操作精度なら一律加点しない`);
+    const full = computeShisha(craft(scenarios.careful, upgraded.equip, { lemon: want.capacity }));
+    const twelve = computeShisha(craft(scenarios.careful, upgraded.equip, { lemon: 12 }));
+    assert.equal(full.taste - twelve.taste, (want.capacity - 12) * 4);
+    assert.equal(full.duration - twelve.duration, (want.capacity - 12) * 3);
+  } else {
+    assert(equipmentUse(item).use.includes(`熱安定+${want.stability}`));
+    assert.equal(spec.stabilityBonus, want.stability);
+    assert.equal(stability(id) - stability("amaburst_hms"), want.stability);
+  }
+  // どちらにも同じ温度で提供・調整を行い、適温の差が大会の最終点にも届くことを確認。
+  function finishAtEdge(cup, bands, pull) {
+    cup.chapter = want.chapter;
+    cup.pull = { ...cup.pull, temp: edge, ...pull };
+    cup.careHistory = cup.careHistory.map(care => ({ ...care, temp: edge, ...pullResult(edge, 1, 0, bands, 2) }));
+    return finalize(cup).total;
+  }
+  assert(finishAtEdge(upgraded, after, newPull) > finishAtEdge(base, before, oldPull), `${id} の提供・調整・総合点`);
+  if (["frost_silicone", "obsidian_straight", "aurora_lotos"].includes(id)) {
+    assert(handlingFactor(upgraded, "wobbleRate") < handlingFactor(base, "wobbleRate"), item.name);
+  }
+  if (["moon_phunnel", "crown_lid", "obsidian_straight"].includes(id)) {
+    assert(careCoolingRate(upgraded) < careCoolingRate(base), item.name);
+  }
+}
+const flare = gearSample("suyaki_hagal", "flare_amaburst");
+assert.equal(temperatureAfterSteam(flare, 480), temperatureAfterSteam(strong, 480));
+assert.equal(heatDelta(flare, .15), heatDelta(strong, .15));
+assert.equal(handlingFactor(flare, "exchangeTime"), .75);
+assert.equal(handlingFactor(gearSample("obsidian_straight", "crown_lid"), "exchangeTime"), 1);
+
 // 同じ12g・同じ天候・同じ上げ吸いを通す。配合はg比で連続して効き、メーカー名だけでは発動しない。
 const make = (bowl, mix = { white_gummy_bear: 12 }) => ({ mode: "tournament", equip: { ...STARTER, bowl }, mix, steamSeconds: 480 });
 const silicone = make("silicone_bowl"), standard = make("hagal_80beat");
@@ -305,25 +371,29 @@ assert(Math.abs(heatDelta(silicone, -.15)) < Math.abs(heatDelta(standard, -.15))
 const width = cs => temperatureBands(cs).ideal[1] - temperatureBands(cs).ideal[0];
 assert(width(silicone) > width(standard), "得意な低温の葉ではシリコンが80beatより広い");
 assert(width(make("silicone_bowl", { death_by_ice: 12 })) < width(make("hagal_80beat", { death_by_ice: 12 })));
-for (const grams of [0, 1, 3, 6, 12]) {
-  const cup = make("silicone_bowl", { red_gummy_bear: grams, death_by_ice: 12 - grams });
-  const bands = temperatureBands(cup);
-  assert(Math.abs(bands.delicateShare - grams / 12) < 1e-9);
-  assert.equal(bowlAromaBonus(cup), 0, "選ぶだけでは加点しない");
-  cup.pull = { temp: bands.optimal[0], score: 90, inZone: true };
-  assert(Math.abs(bowlAromaBonus(cup) - 4 * grams / 12) < 1e-8);
-  cup.pull.temp = bands.center;
-  assert.equal(bowlAromaBonus(cup), 0);
-  cup.pull = { temp: bands.ideal[0] - .001, score: 65, inZone: false };
-  assert.equal(bowlAromaBonus(cup), 0);
+for (const id of ["silicone_bowl", "frost_silicone"]) {
+  for (const grams of [0, 1, 3, 6, 12]) {
+    const cup = make(id, { red_gummy_bear: grams, death_by_ice: 12 - grams });
+    const bands = temperatureBands(cup);
+    assert(Math.abs(bands.delicateShare - grams / 12) < 1e-9);
+    assert.equal(bowlAromaBonus(cup), 0, "選ぶだけでは加点しない");
+    cup.pull = { temp: bands.optimal[0], score: 90, inZone: true };
+    assert(Math.abs(bowlAromaBonus(cup) - 4 * grams / 12) < 1e-8);
+    cup.pull.temp = bands.center;
+    assert.equal(bowlAromaBonus(cup), 0);
+    cup.pull = { temp: bands.ideal[0] - .001, score: 65, inZone: false };
+    assert.equal(bowlAromaBonus(cup), 0);
+  }
 }
-const cloud = make("kumogama_phunnel");
-cloud.pull = { temp: temperatureBands(cloud).center, score: 100, inZone: true };
-assert.equal(bowlAromaBonus(cloud), 0, "最初の調整が必要");
-cloud.careHistory = [{ ...cloud.pull }];
-assert.equal(bowlAromaBonus(cloud), 4);
-cloud.careHistory[0].inZone = false;
-assert.equal(bowlAromaBonus(cloud), 0);
+for (const id of ["kumogama_phunnel", "moon_phunnel"]) {
+  const cloud = make(id);
+  cloud.pull = { temp: temperatureBands(cloud).center, score: 100, inZone: true };
+  assert.equal(bowlAromaBonus(cloud), 0, "最初の調整が必要");
+  cloud.careHistory = [{ ...cloud.pull }];
+  assert.equal(bowlAromaBonus(cloud), 4);
+  cloud.careHistory[0].inZone = false;
+  assert.equal(bowlAromaBonus(cloud), 0);
+}
 for (const bowl of DB.equipment.filter(e => e.id.startsWith("suyaki_"))) {
   const cup = make(bowl.id);
   assert.equal(width(cup), width(make("suyaki_hagal")), bowl.name);
