@@ -85,6 +85,33 @@ test('portrait and background switches work independently through data.js', () =
   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
 });
 
+test('chapter 1 defaults to photos and reloads explicit photo-style choices', () => {
+  const resolveStreet = () => data.sceneBg('bg_street_day.png', 'day').url;
+  const cfg = loadConfig();
+  data.setPhotoArtSource(() => cfg.photoBackgrounds);
+  try {
+    assert.equal(cfg.photoBackgrounds, 'photo');
+    assert.equal(resolveStreet(), 'img/backgrounds/photo/bg_street_day.webp');
+    assert.equal(data.sceneBg('bg_title.png', 'day').url, 'img/backgrounds/bg_title.webp');
+    for (const [mode, url] of [
+      ['off', 'img/backgrounds/bg_street_day.webp'],
+      ['blur', 'img/backgrounds/photo/bg_street_day.webp'],
+      ['anime', 'img/backgrounds/photo2/bg_street_day.webp'],
+    ]) {
+      cfg.photoBackgrounds = mode;
+      saveConfig();
+      cfg.photoBackgrounds = 'photo';
+      assert.equal(loadConfig().photoBackgrounds, mode);
+      assert.equal(resolveStreet(), url);
+    }
+    storage.set(CONFIG_KEY, JSON.stringify({ photoBackgrounds: 'invalid' }));
+    assert.equal(loadConfig().photoBackgrounds, 'photo');
+  } finally {
+    storage.delete(CONFIG_KEY);
+    data.setPhotoArtSource(null);
+  }
+});
+
 test('dot portrait reuses new-variant placement and folds expressions into normal', () => {
   const p = dot.applyDotPortrait(manifest, resolved('tsumugi', 'smile'));
   assert.equal(p.dot, true);

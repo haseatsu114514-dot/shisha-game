@@ -1,0 +1,157 @@
+// 大会・認定の条件と採点は旧記録と共通。訪問を終えるまでの解放と自己ベストはここで保持する。
+import { CAMEL_CUPS, camelCupQualified, camelMastered, camelExpert } from "../js/minigames/camel-race-model.js";
+import { TIER_LABEL } from "../js/core/play-tiers.js";
+
+const lessons = [
+  [
+    "車から指示を出そう",
+    "hajime.webp",
+    "後部座席のはじめが、無線で赤の１番・ハビーバに指示を出すよ。運転はハリールに任せよう。",
+  ],
+  [
+    "輪が重なったら声掛け",
+    "../img/ui/camel_race/ui/howto-voice.webp",
+    "背中の輪と白い輪が重なる瞬間に、左の「声掛け」を１回。うまく合うと加速して、スタミナも回復する。",
+  ],
+  [
+    "ムチは長押し",
+    "../img/ui/camel_race/ui/howto-whip.webp",
+    "右の「ムチ」を押している間は加速。スタミナが20を切る前に離そう。使い切ると30まで回復するのを待つよ。",
+  ],
+  [
+    "競り合いと仕掛けどき",
+    "../img/ui/camel_race/ui/howto-tactics.webp",
+    "２頭が大きく映ったら勝負！ ムチで加速しながら、輪が重なる瞬間に声を掛けると「超加速」が決まるよ。",
+  ],
+];
+
+export function meeting(node, { $, assets, action, change, start, train }, options) {
+  const { cups, cupRecords = {}, best, story, allowRetry = true } = options;
+  const open = new Set(cups ?? CAMEL_CUPS.map((cup) => cup.id));
+  const records = new Map();
+  let page = 0, illustrations;
+  // 既存の大会章と説明イラストはスロットでレース画面に差し込む。
+  function picture(slot, path, test) {
+    const image = new Image();
+    image.slot = slot;
+    image.dataset.test = test;
+    image.alt = "";
+    image.src = assets(path);
+    return image;
+  }
+  function lesson(index) {
+    page = index;
+    // 説明を開いたときにだけ４枚を読み、ページを戻っても同じ絵を使う。
+    illustrations ??= lessons.map(([, file]) => picture("lesson", file, "camel-tutorial-art"));
+    const [title, , description] = lessons[page];
+    $(".guide").dataset.test = "camel-tutorial";
+    $(".page").textContent = "チュートリアル　" + (page + 1) + " / " + lessons.length;
+    Array.from($(".dots").children).forEach((dot, i) => dot.classList.toggle("on", i <= page));
+    $(".guide h2").textContent = title;
+    $(".guide p").textContent =
+      page === 0 && story
+        ? "後部座席のはじめが、無線で赤の１番・ハビーバに指示を出すよ。操作練習だけなら昼の行動は使わないよ。"
+        : description;
+    const last = page === lessons.length - 1;
+    $(".read").textContent = last ? "操作を試す" : "次へ";
+    $(".rewind").hidden = page === 0;
+    $(".skip").hidden = last;
+    node.querySelector('[slot="lesson"]')?.remove();
+    node.append(illustrations[page]);
+    change("guide");
+  }
+  function closeGuide() {
+    delete $(".guide").dataset.test;
+    node.querySelector('[slot="lesson"]')?.remove();
+  }
+  action(".learn", () => lesson(0));
+  action(".read", () => (page + 1 < lessons.length ? lesson(page + 1) : train()));
+  action(".rewind", () => lesson(page - 1));
+  action(".skip", train);
+  action(".return-title", () => change("title"));
+  action(".again", train);
+  action(".practice", () => start(0));
+  $(".notice").textContent = story
+    ? "ここまでの練習は記録されません。練習レースを完走して戻ると、昼の１行動を使います。"
+    : "次は４頭で走る、1000 m の練習レース。";
+  // 単体版ではタイトル上のコース切り替えを使う。本編の大会記録とは共有しない。
+  if (!options.onExit) return { closeGuide };
+
+  const buttons = CAMEL_CUPS.map((cup, index) => {
+    const button = document.createElement("button");
+    button.dataset.test = "camel-cup";
+    button.dataset.cup = cup.id;
+    const tier = cup.tier || "";
+    const caption = tier ? TIER_LABEL[tier] + " · CUP 0" + index : "PRACTICE";
+    button.innerHTML =
+      '<slot name="' +
+      cup.id +
+      '"></slot><small data-test="camel-cup-tier" data-tier="' +
+      tier +
+      '">' +
+      caption +
+      "</small><strong>" +
+      cup.name +
+      "</strong><b>" +
+      cup.length +
+      " m</b><span></span>";
+    $(".events").append(button);
+    node.append(picture(cup.id, "../img/ui/camel_race/world/cup-" + cup.id + ".webp", "camel-cup-badge"));
+    records.set(cup.id, cupRecords[cup.id]?.best?.total ?? (best?.cup === cup.id ? best.total : null));
+    action('[data-cup="' + cup.id + '"]', () => start(index));
+    return button;
+  });
+  function choose() {
+    CAMEL_CUPS.forEach(({ id }, i) => {
+      const button = buttons[i];
+      const record = records.get(id);
+      button.disabled = !open.has(id);
+      const details = button.disabled
+        ? (i === 2 ? "入門" : "標準") + "大会で３位以内に入ると解放"
+        : record != null
+          ? "自己ベスト  " + record + " 点"
+          : ["操作を練習する", "３位以内で標準大会へ", "３位以内で上級大会へ", "１位・Ｓ評価・連打なしで称号"][i];
+      button.querySelector("span").textContent = details;
+    });
+    change("cups");
+  }
+  $(".pick").hidden = true;
+  $(".club").hidden = false;
+  $(".leave").hidden = false;
+  $(".start span").textContent = "レースを選ぶ";
+  if (options.tutorial) $(".learn").autofocus = true;
+  action(".start", choose);
+  action(".choose", choose);
+  $(".cost").textContent = story
+    ? "完走して戻ると昼の１行動を使います。再挑戦は同じ昼のうちに何度でもできます。"
+    : "ここでの成績は本編の記録には残りません。";
+  $(".paused .home").textContent = "レースをやめる";
+  $(".result .home").textContent = "レースを終える";
+  if (!allowRetry) {
+    $(".result .choices").hidden = true;
+    $(".paused .retry").hidden = true;
+  }
+  return {
+    closeGuide,
+    record(run) {
+      const { cup, total } = run;
+      const before = records.get(cup);
+      const newBest = before != null && total > before;
+      records.set(cup, Math.max(before ?? 0, total));
+      if (newBest) $(".best").dataset.test = "camel-new-best";
+      else delete $(".best").dataset.test;
+      $(".best").textContent = newBest ? "自己ベスト更新" : "ベスト " + records.get(cup) + " 点";
+      if (camelCupQualified(run)) {
+        if (cup === "rookie") open.add("standard");
+        if (cup === "standard") open.add("expert");
+        if (camelExpert(run)) return "上級クリア　称号「砂漠の名調教師」";
+        if (camelMastered(run)) return "中級認定　上級大会に出走できます。";
+        if (cup === "standard") return "中級クリア　上級大会に出走できます。";
+        if (cup === "rookie") return "初級クリア　標準大会に出走できます。";
+        return "上級クリア！";
+      }
+      if (cup !== "practice") return "３位以内で大会クリア。終盤にムチを残そう。";
+      return "入門大会に挑戦できます。";
+    },
+  };
+}

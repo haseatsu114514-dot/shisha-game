@@ -116,7 +116,7 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
   const step = () => steps[index];
   const targetOf = (s) => root.querySelector(s.target) || root.querySelector('[data-test="board-viewport"]');
   // 灯した数は盤の画面が data-lit に書く（この盤を開いてから灯した数）
-  const satisfied = (s) => s.wait === "selected" ? !!root.querySelector(".gb-light")
+  const satisfied = (s) => s.wait === "selected" ? root.dataset.status === "available" || !!root.querySelector(".gb-light")
     : s.wait === "lit" ? Number(root.dataset.lit || 0) > 0 : false;
 
   function place() {

@@ -10,7 +10,7 @@ import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
 import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { dialogueControls, dialogueReplies, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
 import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
@@ -36,21 +36,14 @@ export function accentOf(id) {
   return color ? `color-mix(in srgb, ${color} 70%, #fff)` : DEFAULT_ACC;
 }
 
-/** 本編の会話へ「送る」を中継する。本編は #vn の pointerup で進む（vn/engine.js の buildDom）。 */
-export function advanceVn() {
-  const box = document.querySelector("#vn.active .vn-box");
-  if (!box) return;
-  const init = { bubbles: true, cancelable: true, view: window };
-  box.dispatchEvent(typeof PointerEvent === "function"
-    ? new PointerEvent("pointerup", { ...init, pointerId: 1, pointerType: "touch", isPrimary: true })
-    : new MouseEvent("pointerup", init));
-}
+export const advanceVn = tapAdvance;
 
-const liveChoices = () => [...document.querySelectorAll("#vn .vn-choices.show > .vn-choice")];
+const liveChoices = () => dialogueReplies() || [...document.querySelectorAll("#vn .vn-choices.show > .vn-choice")];
+const choose = (reply) => reply.choose ? reply.choose() : reply.click();
 // 映画館のポスター棚（vn/poster-swipe.js）。縦画面の間は上の絵へ移し、送り・決定は本物の棚のまま使う。
 const liveShelf = () => document.querySelector("#vn .vn-choices.posters.show > .vn-poster-swipe");
 const shelfArrow = (dir) => document.querySelector(`.vt-pic > .vn-poster-swipe .vn-poster-arrow.${dir}`);
-const usable = (button) => button && button.getAttribute("aria-disabled") !== "true" && !button.disabled;
+const usable = (button) => button && !button.disabled && (button.choose || button.getAttribute("aria-disabled") !== "true");
 
 export function createTalkScene(frame) {
   const bg = el("div.vt-bg");
@@ -71,6 +64,7 @@ export function createTalkScene(frame) {
   const prompt = el("p.vt-prompt", { hidden: true, dataset: { test: "vt-prompt" } });
   const glass = el("div.vt-glass", [text, inner, prompt, next]);
   const choices = el("div.vt-choices", { hidden: true, dataset: { test: "vt-choices" } });
+  let firstChoice = null, confirmAfter = 0;
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
   choices.addEventListener("click", (event) => {
@@ -80,7 +74,7 @@ export function createTalkScene(frame) {
     const index = Number(button.dataset.index);
     pick = index;
     const live = liveChoices()[index];
-    if (usable(live)) live.click();
+    if (usable(live)) choose(live);
     else renderPick();
   });
 
@@ -294,19 +288,27 @@ export function createTalkScene(frame) {
 
     // 返事
     const list = liveChoices();
+    // 送りと決定は同じ位置。札の直接タップは待たせず、丸ボタンの連打だけを防ぐ。
+    const first = list[0] || null;
+    if (first !== firstChoice) {
+      firstChoice = first;
+      confirmAfter = first && !posters ? performance.now() + CHOICE_KEY_GUARD_MS : 0;
+    }
     const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
-    const nextChoices = [ask, ...list.map((button) => `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
+    const nextChoices = [ask, ...list.map((button) => button.choose ? JSON.stringify(button) : `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
     if (nextChoices !== choiceSig) {
       choiceSig = nextChoices;
       pick = Math.max(0, list.findIndex(usable));
       choices.replaceChildren(...list.map((source, index) => {
-        const reason = source.querySelector(".vn-choice-reason");
-        const main = [...source.childNodes].filter((node) => node !== reason).map((node) => node.textContent).join("").replace(/\s+/g, " ").trim();
+        const content = source.choose ? el("span", { html: source.html }) : source;
+        const note = content.querySelector(".vn-choice-reason");
+        const reason = source.reason || textOf(note);
+        const main = [...content.childNodes].filter((node) => node !== note).map((node) => node.textContent).join("").replace(/\s+/g, " ").trim();
         const button = el("button.vt-choice", {
           type: "button", style: { "--i": String(index) },
-          dataset: { index: String(index), test: `vt-choice-${index}`, hint: source.matches(".growth-hint") ? "growth" : "" },
+          dataset: { index: String(index), test: `vt-choice-${index}`, hint: (source.hint ?? source.matches(".growth-hint")) ? "growth" : "" },
           "aria-disabled": usable(source) ? null : "true",
-        }, [el("i"), el("span", [el("b.vt-ph", phraseChunks(main).flatMap((chunk, i) => (i ? [el("wbr"), chunk] : [chunk]))), reason ? el("small", { text: textOf(reason) }) : null])]);
+        }, [el("i"), el("span", [el("b.vt-ph", phraseChunks(main).flatMap((chunk, i) => (i ? [el("wbr"), chunk] : [chunk]))), reason ? el("small", { text: reason }) : null])]);
         return button;
       }));
       // 見出しは1行（「〇〇について聞かれている」）。改行があっても行ごとに出す
@@ -323,8 +325,9 @@ export function createTalkScene(frame) {
     frame.root.dataset.choosing = String(choosing);
 
     // 補助ボタン: 本編の操作（LOG・AUTO・SKIP・設定）。
-    const control = (test) => document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
-    const pressed = (test) => control(test)?.getAttribute("aria-pressed") === "true";
+    const commands = dialogueControls();
+    const control = (test) => commands ? commands[test] : document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
+    const pressed = (test) => commands ? commands[test].on : control(test)?.getAttribute("aria-pressed") === "true";
     frame.setChips([
       { id: "vn-log", icon: "log", label: "LOG" },
       { id: "vn-auto", icon: "auto", label: "AUTO", on: pressed("vn-auto") },
@@ -352,7 +355,10 @@ export function createTalkScene(frame) {
     const before = pick;
     pick = (pick + by + list.length) % list.length;
     // 十字キーで選んでいる札を動かした時の小さな音（決定の音とは別。#4716 2026-12-04 オーナー「カーソル移動にもちょっとした効果音」）
-    if (pick !== before) SE.uiCursor?.();
+    if (pick !== before) {
+      confirmAfter = 0;
+      SE.uiCursor?.();
+    }
     renderPick();
     sync();
   }
@@ -380,6 +386,7 @@ export function createTalkScene(frame) {
       const shelf = frame.picture.querySelector(":scope > .vn-poster-swipe");
       const home = document.querySelector("#vn .vn-choices.posters.show");
       if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
+      firstChoice = null;
       actors.replaceChildren();
       cg.hidden = true; delete cg.dataset.url;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
@@ -395,10 +402,18 @@ export function createTalkScene(frame) {
     },
     a() {
       const list = liveChoices();
-      if (list.length) { if (usable(list[pick])) list[pick].click(); return; }
+      if (list.length) {
+        if (list[0] !== firstChoice || performance.now() < confirmAfter) return;
+        if (usable(list[pick])) choose(list[pick]);
+        return;
+      }
       advanceVn();
     },
-    chip(id) { document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${id}"]`)?.click(); },
+    chip(id) {
+      const commands = dialogueControls();
+      if (commands) commands[id]?.run();
+      else document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${id}"]`)?.click();
+    },
     tap() { if (!liveChoices().length) advanceVn(); },
   };
 }

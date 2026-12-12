@@ -19,6 +19,33 @@ const trackEnter = page => page.evaluate(async () => {
 });
 const entered = page => page.evaluate(() => window.__camelEntered.slice());
 const camelTest = (page, options) => page.evaluate(options => { window.__remake.camelTest = options; }, options);
+async function camelTitle(page) {
+  await page.locator(dt("camel-title")).waitFor({ timeout: 60000 });
+  assert(await page.locator(dt("camel-start")).isVisible());
+  assert(await page.locator(dt("camel-learn")).isVisible());
+}
+async function openCups(page) {
+  await camelTitle(page);
+  await page.locator(dt("camel-start")).click();
+  await page.locator(dt("camel-cups")).waitFor();
+}
+const trainingStep = (page, step) => page.locator(`${dt("camel-training")}[data-step="${step}"]`).waitFor();
+// 実技は自動走行を使わず、実際に声を掛け、ムチを押し続けてから離し、競り合いで両方を使う。
+async function finishTraining(page) {
+  await trainingStep(page, "voice");
+  await page.locator(dt("camel-voice")).click();
+  await trainingStep(page, "whip");
+  await page.locator(dt("camel-signal") + ":enabled").hover();
+  await page.mouse.down();
+  await trainingStep(page, "release");
+  await page.mouse.up();
+  await trainingStep(page, "duel");
+  await page.keyboard.down("x");
+  await page.locator(dt("camel-voice") + ":enabled").waitFor();
+  await page.keyboard.press("Space");
+  await page.keyboard.up("x");
+  await trainingStep(page, "done");
+}
 const freeDay = (page, day) => page.locator(dt("ch4-free")).getByRole("heading", { name: new RegExp(`^DAY ${day}・`) }).waitFor();
 
 async function seed(page) {
@@ -85,8 +112,14 @@ await suite("ch4-camel-race", async check => {
     await camelTest(page, { pilot: "none", timeScale: 4 });
     await camel.click();
     await page.waitForFunction(() => window.__remake.state.flags._ch4_camel?.watched === true);
+    await camelTitle(page);
+    await page.locator(dt("camel-learn")).click();
     await page.locator(dt("camel-tutorial")).waitFor({ timeout: 60000 });
     await page.locator(dt("camel-tutorial-skip")).click();
+    await trainingStep(page, "voice");
+    await page.locator(dt("camel-training-back")).click();
+    await openCups(page);
+    await page.locator('[data-test="camel-cup"][data-cup="practice"]').click();
     await page.waitForFunction(() => document.querySelector(".camel-game")?.dataset.phase === "race");
     await page.locator(dt("camel-close")).click();
     await page.locator(dt("camel-pause-quit")).click();
@@ -96,19 +129,23 @@ await suite("ch4-camel-race", async check => {
     assert.equal(state.flags._ch4_camel.stage, 2);
     assert.equal(state.slot, 0, "quitting mid-race spends nothing");
     assert.equal(state.met.khalil, true);
-    // 同じ日にもう一度: 見学は繰り返さず、すぐチュートリアル→レース（自動操作で完走）→結果の会話。
+    // 同じ日にもう一度: 見学は繰り返さず、タイトル→説明と実技→練習レース（自動操作で完走）→結果の会話。
     await camelTest(page, { pilot: "perfect", timeScale: 8 });
     const before = await get(page);
     await camel.click();
     const enteredBefore = (await entered(page)).length;
+    await camelTitle(page);
+    await page.locator(dt("camel-learn")).click();
     await page.locator(dt("camel-tutorial")).waitFor({ timeout: 20000 });
     assert.equal((await entered(page)).length, enteredBefore, "the watched scene must not replay");
     assert.equal(await readTutorial(page), 4, "the how-to has four pages (the fourth is the tactics page)");
+    await finishTraining(page);
+    await page.locator(dt("camel-training-race")).click();
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     const result = await page.locator(dt("camel-result")).evaluate(node => ({ ...node.dataset }));
     assert.equal(result.rank, "1"); assert.equal(result.grade, "S");
     assert.equal(await page.locator(dt("camel-new-best")).count(), 0, "the first run has no previous best");
-    // 記録・消費はリザルトの「終える」の前に確定している（結果の会話を読み切れなくても二重にならない）。
+    // 実技と練習レースを続けても、記録・消費は完走した練習レースの1回分だけ。
     await page.locator(dt("camel-retry")).waitFor();
     await page.locator(dt("camel-finish")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch4_camel?.plays === 1);
@@ -140,8 +177,9 @@ await suite("ch4-camel-race", async check => {
     const replayEnteredBefore = (await entered(page)).length;
     await camel.click();
     await page.locator(dt("camel-game")).waitFor({ timeout: 60000 });
-    assert.equal(await page.locator(dt("camel-tutorial")).count(), 0, "no tutorial after the first run");
+    assert.equal(await page.locator(dt("camel-tutorial")).count(), 0, "the tutorial does not start automatically");
     assert.equal((await entered(page)).length, replayEnteredBefore, "a repeat visit starts directly without dialogue");
+    await openCups(page);
     await page.locator('[data-test="camel-cup"][data-cup="practice"]').click();
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     const second = await page.locator(dt("camel-result")).evaluate(node => ({ ...node.dataset }));
@@ -234,8 +272,9 @@ await suite("ch4-camel-race-daily", async check => {
     const day = state.day;
     await camelTest(page, { pilot: "perfect", timeScale: 8 });
     await go(page, "ch4_dubai_camel");
-    await page.locator(dt("camel-tutorial")).waitFor({ timeout: 60000 });
-    await readTutorial(page);
+    // 初回でもチュートリアルは任意。タイトルから直接大会を選べる。
+    await openCups(page);
+    await page.locator('[data-test="camel-cup"][data-cup="practice"]').click();
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     await page.locator(dt("camel-finish")).click();
     // 昼の枠は一度だけ使い、同じ日の夜の地図へ（日常ループと二重に進めない）。
@@ -264,7 +303,7 @@ await suite("ch4-camel-cups", async check => {
     await camelTest(page, { pilot: "good", timeScale: 8 });
     const before = await get(page);
     await go(page, "ch4_dubai_camel");
-    await page.locator(dt("camel-cups")).waitFor();
+    await openCups(page);
     // 大会の札の紋章（CR-WD08・#3217）は4枚とも読めている。
     await page.waitForFunction(() => [...document.querySelectorAll('[data-test="camel-cup-badge"]')].filter(img => img.complete && img.naturalWidth > 0).length === 4);
     const cup = id => page.locator(`[data-test="camel-cup"][data-cup="${id}"]`);
@@ -274,11 +313,21 @@ await suite("ch4-camel-cups", async check => {
     assert.equal(await cup("standard").isDisabled(), true);
     assert.equal(await cup("expert").isDisabled(), true);
     await page.locator(dt("camel-close")).click();
+    // 再訪時にもタイトルから学び直せる。実技まで終えても、出走せずに帰れば記録も昼の枠も変わらない。
+    await camelTitle(page);
+    await page.locator(dt("camel-learn")).click();
+    await page.locator(dt("camel-tutorial-skip")).click();
+    await finishTraining(page);
+    await page.locator(dt("camel-training-back")).click();
+    await camelTitle(page);
+    await page.locator(dt("camel-close")).click();
     await dubaiMap(page, { slot: 0 });
     const cancelled = await get(page);
     assert.deepEqual(cancelled.flags._ch4_camel, before.flags._ch4_camel);
+    assert.deepEqual(cancelled.flags._camel_cups, before.flags._camel_cups);
     assert.equal(cancelled.slot, before.slot);
     await go(page, "ch4_dubai_camel");
+    await openCups(page);
     await cup("rookie").click();
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     await page.locator(dt("camel-choose-cup")).click();
@@ -288,6 +337,8 @@ await suite("ch4-camel-cups", async check => {
     assert.match(await page.locator(dt("camel-result")).textContent(), /中級認定/);
     await page.locator(dt("camel-choose-cup")).click();
     assert.equal(await cup("expert").isDisabled(), false);
+    await page.locator(dt("camel-close")).click();
+    await camelTitle(page);
     await page.locator(dt("camel-close")).click();
     await dubaiMap(page, { day: before.day, slot: 1 });
     const completed = await get(page);
@@ -329,8 +380,12 @@ await suite("ch4-camel-race-controls", async check => {
     const game = page.locator(dt("camel-game"));
     await page.waitForFunction(() => document.querySelector('[data-test="camel-game"]')?.dataset.phase === "race", null, { timeout: 15000 });
     assert.equal(await game.getAttribute("data-art"), "sprites");
-    assert.equal(await game.getAttribute("data-camel-model"), "blender");
-    assert.equal(await game.getAttribute("data-dust"), "sprites", "the dust art is loaded");
+    const camelFrames = await page.evaluate(() => performance.getEntriesByType("resource")
+      .map(entry => new URL(entry.name).pathname)
+      .filter(path => /\/camel_race\/(?:camel_\d|world\/blender-[^/]+)\.webp$/.test(path))
+      .map(path => path.split("/").at(-1)));
+    assert.deepEqual([...new Set(camelFrames)].sort(), ["camel_1.webp", "camel_2.webp", "camel_3.webp", "camel_4.webp"]);
+    assert.equal(await game.getAttribute("data-dust"), "sprites", "the dust art (CR-WD03) is loaded");
     assert.equal(await game.getAttribute("data-gate"), "sprites", "the start/finish post art (CR-WD01) is loaded");
     assert.equal(await game.getAttribute("data-convoy"), "sprites", "the rival trainers' SUV art (CR-WD05) is loaded");
     assert.equal(await game.getAttribute("data-road"), "sprites", "the service road art (CR-WD04) is loaded");
@@ -374,18 +429,17 @@ await suite("ch4-camel-race-controls", async check => {
     await page.locator(dt("camel-pause-quit")).click();
     await page.locator(dt("camel-menu-quick")).waitFor();
   });
-  // Blender のラクダ・砂煙の素材と、従来の砂煙の絵（CR-WD03）、スタート・ゴールの柱の絵（CR-WD01）、ほかの調教師の車の絵（CR-WD05）、距離板と道の絵（CR-WD02・CR-WD04）、
+  // 砂煙の絵（CR-WD03）とスタート・ゴールの柱の絵（CR-WD01）、ほかの調教師の車の絵（CR-WD05）、距離板と道の絵（CR-WD02・CR-WD04）、
   // リモコンの絵（CR-UI07）が読めない環境: ラクダ・自分の車の絵はそのまま、砂煙は従来のぼかしの円、門は従来の木の柱2本と布の幕に戻り、
   // ほかの車は走らず、距離板と道はコードの描画、操作ボタンは従来の CSS のまま、レースは進む。
-  const optionalArt = /\/ui\/camel_race\/(world\/(blender-(camel|dust)|dust-\d|post-(start|finish)-near|suv-rival-[ab]|marker-board|ground-road)|ui\/remote-[a-z-]+)\.webp/;
+  const dustArt = /\/ui\/camel_race\/(world\/(dust-\d|post-(start|finish)-near|suv-rival-[ab]|marker-board|ground-road)|ui\/remote-[a-z-]+)\.webp/;
   await check("dust-and-gate-fall-back-to-drawn-shapes-without-the-art", async page => {
-    await page.route(optionalArt, route => route.abort());
+    await page.route(dustArt, route => route.abort());
     await page.goto(new URL("camel-race.html?pilot=perfect", baseURL).href);
     await page.locator(dt("camel-menu-quick")).click();
     await page.waitForFunction(() => document.querySelector('[data-test="camel-game"]')?.dataset.phase === "race", null, { timeout: 15000 });
     const game = page.locator(dt("camel-game"));
     assert.equal(await game.getAttribute("data-art"), "sprites");
-    assert.equal(await game.getAttribute("data-camel-model"), "sprites");
     assert.equal(await game.getAttribute("data-dust"), "canvas");
     assert.equal(await game.getAttribute("data-gate"), "canvas");
     assert.equal(await game.getAttribute("data-convoy"), "none");
@@ -396,7 +450,7 @@ await suite("ch4-camel-race-controls", async check => {
     await page.locator(dt("camel-close")).click();
     await page.locator(dt("camel-pause-quit")).click();
     await page.locator(dt("camel-menu-quick")).waitFor();
-  }, { ignoreFailedResource: failure => optionalArt.test(failure) });
+  }, { ignoreFailedResource: failure => dustArt.test(failure) });
   // 始める前のロード（2026-11-11 オーナー「加速すると処理重い。ゲーム開始前に漫画付きロードとか挟んでもいい」）:
   // 絵の読み込みが遅いと、作業台と同じ漫画つきのロード画面が出て、読み終えて進むと（テストは自動で読む）絵がそろった状態で走り出す。
   await check("slow-art-waits-behind-the-comic-loading-screen", async page => {

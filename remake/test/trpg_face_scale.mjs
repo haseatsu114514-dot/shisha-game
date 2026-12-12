@@ -17,11 +17,9 @@ function cropStats(frame) {
 }
 
 test("costume frames cover every wired role with a consistent face scale", () => {
-  assert.equal(frames.length, 125);
   const keys = new Set(frames.map(f => `${f.scenario}/${f.character}/${f.role_id}`));
-  for (const key of COSTUME_KEYS) {
-    assert.ok(keys.has(key), `missing crop for ${key}`);
-  }
+  assert.equal(frames.length, keys.size, "each costume has exactly one crop");
+  assert.deepEqual(keys, COSTUME_KEYS, "every costume key has its matching crop");
   for (const rec of frames) {
     const s = cropStats(rec);
     assert.ok(Math.abs(s.cheek - FACE_FRAC) < 0.03, `${rec.file} cheek frac ${s.cheek}`);

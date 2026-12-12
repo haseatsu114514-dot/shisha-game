@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { goodPointOf, improvementOf, craftReviewLines } from "../js/craft/advice.js";
+import { goodPointOf, goodPointTier, improvementOf, craftReviewLines, GOOD_POINT_LINES } from "../js/craft/advice.js";
 import { temperatureBands } from "../js/craft/temperature-model.js";
 import { LEAF_MAX, LEAF_FAIL_STEPS } from "../js/craft/flavor-life.js";
 
@@ -8,11 +8,12 @@ const served = { temp: bands.ideal[0] + .01, pulls: 2, score: 100 };
 const warm = { temp: bands.ideal[1] - .01, pulls: 1, score: 100 };
 const steady = { pull: served, careHistory: [warm, served] };
 const repeat = "次の練習：同じ手順でもう一台作り、今回の仕上がりを再現しよう。";
-assert.match(goodPointOf(steady), /提供と2回の調整/);
+const good = (kind, label = "", tier = 0) => `今回よかったこと：${GOOD_POINT_LINES[kind][tier].replace("{label}", label)}`;
+assert.equal(goodPointOf(steady), good("steady"));
 const ngReasons = ["配合の指摘1", "配合の指摘2"];
 assert.deepEqual(craftReviewLines({ ...steady, mixInfo: { ngReasons } }).slice(-2), ngReasons);
 const coldFinish = { ...steady, careHistory: [warm, { temp: .1, pulls: 1, score: 10 }] };
-assert.match(goodPointOf(coldFinish), /提供できた/);
+assert.equal(goodPointOf(coldFinish), good("serve"));
 assert.match(improvementOf(coldFinish), /調整2回目.*熱を戻して/);
 const overpull = { ...steady, pull: { ...served, pulls: 5 } };
 assert.match(improvementOf(overpull), /提供.*吸う回数を減らし/);
@@ -109,28 +110,65 @@ console.log("PASS weakest completed stage selects one operational tip for steam,
 
 // #1909: 中程度でも実際の完了記録から控えめに一つ認める。
 const moderate = { holes: { score: 72 }, heat: { score: 81 }, steam: { score: 76 }, pull: { score: 70, temp: .2 }, careHistory: [{ score: 74, temp: .2 }, { score: 75, temp: .2 }] };
-assert.equal(goodPointOf(moderate), "今回よかったこと：今回の工程では、炭焼きの評価が比較的よかった。");
-for (const [key, label] of [["holes", "穴あけ"], ["heat", "炭焼き"], ["steam", "蒸らし"], ["pull", "提供"]]) {
-  assert.match(goodPointOf({ [key]: { score: 74 } }), new RegExp(label));
+// GPR01: 炭焼き（81点）がいちばん高くても、当たり前の工程は褒めない。提供と調整のうち一番よかった回を比べて認める。
+assert.equal(goodPointOf(moderate), "今回よかったこと：2回目の調整で、熱の読みがいちばん良かった。");
+for (const key of ["holes", "heat", "steam"]) {
+  for (const score of [74, 85, 100]) assert.equal(goodPointOf({ [key]: { score } }), "", `GPR01: ${key} alone is a basic step, not praised`);
 }
-assert.match(goodPointOf({ careHistory: [{ score: 73 }, { score: 80 }] }), /2回目の調整の評価/);
-assert.match(goodPointOf({ holes: { score: 80 }, heat: { score: 80 } }), /穴あけの評価/);
+assert.equal(goodPointOf({ pull: { score: 74 } }), good("best", "提供"));
+assert.equal(goodPointOf({ careHistory: [{ score: 73 }, { score: 80 }] }), good("best", "2回目の調整"));
+assert.equal(goodPointOf({ pull: { score: 80 }, careHistory: [{ score: 80 }] }), good("best", "提供"), "Ties keep stage order");
 assert.equal(goodPointOf({ parts: { holes: 100, heat: 100, shisha: 100 } }), "");
 for (const score of [undefined, null, NaN, Infinity, -Infinity, "90", 0, -1]) {
   assert.equal(goodPointOf({ holes: { score }, heat: { score }, steam: { score }, pull: { score }, careHistory: [{ score }, { score }] }), "", `invalid/unperformed score: ${score}`);
 }
 assert.equal(goodPointOf({ holes: { score: 100, skipped: true }, heat: { score: 100, failed: true }, pull: { score: 100, temp: served.temp, failed: "cold" } }), "");
-assert.match(goodPointOf({ ...moderate, pull: served }), /適温に整えて提供できた/);
-assert.match(goodPointOf({ ...moderate, ...steady }), /提供と2回の調整/);
-assert.match(goodPointOf({ ...moderate, careHistory: [{ score: 70 }, served] }), /2回目の調整で適温/);
-assert.match(goodPointOf({ heat: { score: 85 }, holes: { score: 95 } }), /炭をしっかり/);
-assert.match(goodPointOf({ holes: { score: 85 } }), /穴をそろえて/);
-assert.match(goodPointOf({ steam: { score: 85 } }), /集中を保てた/);
+assert.equal(goodPointOf({ ...moderate, pull: served }), good("serve"));
+assert.equal(goodPointOf({ ...moderate, ...steady }), good("steady"));
+assert.equal(goodPointOf({ ...moderate, careHistory: [{ score: 70 }, served] }), good("recovery"), "A missed serve fixed in the last adjustment");
+assert.equal(goodPointOf({ heat: { score: 85 }, holes: { score: 95 } }), "", "GPR01: well-burned coals and even holes are basics");
+assert.equal(goodPointOf({ holes: { score: 85 } }), "");
+assert.equal(goodPointOf({ steam: { score: 85 } }), "");
 console.log("PASS moderate/tied/invalid/incomplete/failed/skipped records and existing success priority");
+
+// GPR01・GPR02: 技術だけを褒め、ランクが高いほど熱量が上がる。どの言い回しも結果カードで2行（本文26字）に収まる。
+{
+  const tiers = [["D", 0], ["C", 0], ["B", 0], ["A", 1], ["S", 2], ["SS", 3], ["SSS", 3]];
+  for (const [rank, tier] of tiers) assert.equal(goodPointTier({ rank }), tier, rank);
+  assert.deepEqual([79.9, 80, 89.9, 90, 99].map(total => goodPointTier({ total })), [0, 1, 1, 2, 2], "Without a saved rank, read the D-S floors");
+  assert.equal(goodPointTier({ rank: "SS", total: 70 }), 3, "The saved rank wins");
+  assert.equal(goodPointTier({}), 0);
+  for (const [kind, lines] of Object.entries(GOOD_POINT_LINES)) {
+    assert.equal(lines.length, 4, kind);
+    for (const [tier, text] of lines.entries()) {
+      for (const label of kind === "best" ? ["提供", "1回目の調整", "2回目の調整"] : [""]) {
+        const body = text.replace("{label}", label);
+        assert([...body].length <= 26, `${kind}/${tier}: ${body}`);
+        assert.doesNotMatch(body, /炭|穴|蒸らし/, `${kind}/${tier}: basics are not praised`);
+        assert.equal(/！$/.test(body), tier >= 2, `${kind}/${tier}: only S and above end excited`);
+        assert.equal(/会場|ほか/.test(body), tier === 3, `${kind}/${tier}: only SS/SSS compares with the other cups`);
+      }
+    }
+    assert.equal(new Set(lines).size, 4, `${kind}: each tier reads differently`);
+  }
+  // 同じ一台でも、ランクが上がるほど熱量の高い言い回しになる。
+  for (const [rank, tier] of tiers) assert.equal(goodPointOf({ ...steady, rank }), good("steady", "", tier));
+  // 全工程の安定: 4工程以上が75点以上・差12点以内（準備の工程も数えるが、準備の工程そのものは褒めない）。
+  const even = { holes: { score: 82 }, heat: { score: 90 }, steam: { score: 85 }, pull: { score: 80, temp: .2 }, careHistory: [{ score: 78, temp: .2 }, { score: 84, temp: .2 }] };
+  assert.equal(goodPointOf({ ...even, rank: "S" }), good("stable", "", 2));
+  assert.equal(goodPointOf({ ...even, heat: { score: 91 } }), good("best", "2回目の調整"), "A wider spread is not stable");
+  assert.equal(goodPointOf({ ...even, careHistory: [{ score: 74, temp: .2 }, { score: 84, temp: .2 }] }), good("best", "2回目の調整"), "A step under 75 is not stable");
+  assert.equal(goodPointOf({ holes: { score: 90 }, heat: { score: 90 }, steam: { score: 90 } }), "", "Three basic steps alone are neither stable nor praised");
+  // 立て直し: それまでの提供か1回目の調整が適温を外していた時だけ「崩れた熱」と言う。
+  assert.equal(goodPointOf({ pull: served, careHistory: [{ temp: .1, pulls: 1, score: 30 }, served], rank: "SSS" }), good("recovery", "", 3));
+  assert.equal(goodPointOf({ pull: { failed: "cold", pulls: 1 }, careHistory: [served, served] }), good("recovery"), "A recorded failure is a miss");
+  assert.equal(goodPointOf({ pull: { score: 74 }, careHistory: [{ score: 70 }, served] }), good("finish"), "Unknown temperatures are not called a collapse");
+}
+console.log("PASS good point praises technique only, tiers by rank and fits two lines");
 
 const sparseCare = [];
 sparseCare[1] = served;
-assert.equal(goodPointOf({ pull: served, careHistory: sparseCare }), "今回よかったこと：2回目の調整で適温に整えられた。", "A missing first adjustment must not count as two successful adjustments");
+assert.equal(goodPointOf({ pull: served, careHistory: sparseCare }), good("finish"), "A missing first adjustment must not count as two successful adjustments, nor as a miss");
 
 // #1909: 第2章以降の結果カード共通の2行。全工程70〜84点でも「よかったこと」が空にならない。
 assert.deepEqual(craftReviewLines(null), []);

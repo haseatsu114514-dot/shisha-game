@@ -29,15 +29,20 @@ let previous = copy(p.votes);
 for (const [round, quality] of [95,30,98,96].entries()) {
   const prior = copy(p.votes);
   assert(castVotes(p, round, quality));
-  // #909: 表示用の「この回の票」は実際の増分と完全に一致する（1位・2位の2人だけ）。
+  // #909: 表示用の「この回の票」は実際の増分と完全に一致する。
+  // 接戦の配り方（VBD04）では、持ち点の多い回は3人以上に入ることがある。first・second は多く入れた順の上の2人。
   for (const judge of JUDGES) {
     const gained = Object.fromEntries(Object.entries(p.votes[judge]).map(([c, n]) => [c, n - prior[judge][c]]).filter(([, n]) => n > 0));
     const last = p.lastVotes[judge];
     assert.deepEqual(last.points, gained);
-    assert.equal(Object.keys(gained).length, Number(!!last.first) + Number(!!last.second));
+    const recipients = Object.keys(gained);
+    assert.equal(!!last.first, recipients.length > 0);
+    assert.equal(!!last.second, recipients.length > 1);
+    if (last.first) assert.equal(gained[last.first], Math.max(...Object.values(gained)));
     if (last.second) {
       assert.notEqual(last.first, last.second);
       assert(last.points[last.first] >= last.points[last.second]);
+      assert.equal(gained[last.second], Math.max(...recipients.filter(id => id !== last.first).map(id => gained[id])));
     }
     if (judge === "sensu" && round === 0) assert.deepEqual(gained, {}, "千須は序盤を見送る");
   }
@@ -85,9 +90,10 @@ for (const [scores, rank, points, text] of [
 ]) {
   const value = newState(); value.chapter = 2; value.weatherSeed = 0; // 通常の調子で講評の文面を固定。
   const attempt = startAttempt(value, { careHistory: [{ score: scores[2] }, { score: scores[3] }] });
-  // 旧セーブで始まった審査も、当時の審査席と配点から同じ講評を返す。
+  // 旧セーブで始まった審査も、当時の審査席と配点から同じ講評を返す（接戦の配り方より前の試合）。
   attempt.votes.uezono = attempt.votes.samechan;
   delete attempt.votes.samechan;
+  delete attempt.closeRace; delete attempt.judged;
   scores.forEach((score, round) => assert(castVotes(attempt, round, score)));
   const result = recordResult(value, scores[3]);
   const saved = tournamentProgress(copy(value));
@@ -113,6 +119,8 @@ function finalDrawBallot(water) {
   const value = newState();
   value.chapter = 2;
   const match = startAttempt(value, { water, waterResult: { drawFeel: water < .44 ? "軽い" : "普通" } });
+  // 審査員ごとの見方を比べる。見せる票を詰める前の配り方（審査の票と同じ）で照合する。
+  delete match.closeRace; delete match.judged;
   match.rivalForm = null;
   match.comparisonBallot = false;
   for (let round = 0; round < 4; round++) assert.equal(castVotes(match, round, 85), true);

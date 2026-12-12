@@ -1,3 +1,4 @@
+import { portraitOnly, stageParked } from "../core/portrait-mode.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -162,8 +163,8 @@ export async function dialogueSequence(run) {
 }
 
 export const vnTest = { turbo: false, choose: null }; // テスト用: 瞬時表示＋自動送り・選択肢の方針
-/** 選択肢が出た直後、Enter/Space で選ばない時間（送りの連打で先頭を選ばないため。矢印で選び直した後は効かない） */
-const CHOICE_KEY_GUARD_MS = 450;
+/** 選択肢が出た直後、Enter/Space・縦画面の丸ボタンで選ばない時間（送りの連打で先頭を選ばないため。矢印で選び直した後は効かない） */
+export const CHOICE_KEY_GUARD_MS = 450;
 
 function buildDom() {
   // 設定のコードは会話の準備中に読み、タップ時は同じイベント内でモーダルを開く。
@@ -181,19 +182,22 @@ function buildDom() {
     next: el("div.vn-next", { text: "▼" }),
     choices: el("div.vn-choices"),
     log: el("div.vn-log"),
-    controls: el("div.vn-controls"),
+    direct: portraitOnly(),
   };
   dom.box = el("div.vn-box", [dom.name, dom.text, dom.inner, dom.next]);
-  const ctl = (label, fn, test) => el("button.vn-ctl", { text: label, dataset: { test }, onclick: (e) => { e.stopPropagation(); fn(); } });
-  dom.autoBtn = ctl("AUTO", () => setAuto(!autoMode), "vn-auto");
-  dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
-  dom.autoBtn.setAttribute("aria-pressed", "false");
-  dom.skipBtn.setAttribute("aria-pressed", "false");
-  dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
-  host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, dom.controls, dom.log);
+  if (!dom.direct) {
+    dom.controls = el("div.vn-controls");
+    const ctl = (label, fn, test) => el("button.vn-ctl", { text: label, dataset: { test }, onclick: (e) => { e.stopPropagation(); fn(); } });
+    dom.autoBtn = ctl("AUTO", () => setAuto(!autoMode), "vn-auto");
+    dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
+    dom.autoBtn.setAttribute("aria-pressed", "false");
+    dom.skipBtn.setAttribute("aria-pressed", "false");
+    dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
+  }
+  host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, ...(dom.controls ? [dom.controls] : []), dom.log);
   cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
-  nameFit = createNameFit(dom.name);
-  host.addEventListener("pointerup", (e) => {
+  if (!dom.direct) nameFit = createNameFit(dom.name);
+  if (!dom.direct) host.addEventListener("pointerup", (e) => {
     if (!running || dom.log.classList.contains("show") || e.target.closest(".vn-ctl, .vn-choices, .vn-log")) return;
     if (performance.now() < running.openLockUntil) return;
     if (autoMode || skipMode) { setAuto(false); setSkip(false); }
@@ -230,6 +234,14 @@ function buildDom() {
           swipe.confirm.focus();
         } else if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
           e.preventDefault(); swipe.confirm.click();
+        }
+        return;
+      }
+      if (running.replies) {
+        // 矢印と決定は縦のカーソルへ渡す。番号キーは同じ選択肢を直接決定する。
+        if (/^[1-3]$/.test(e.key) && !e.repeat && !e.target?.closest?.("input, select, textarea, [contenteditable]")) {
+          e.preventDefault();
+          running.replies[Number(e.key) - 1]?.choose();
         }
         return;
       }
@@ -275,11 +287,24 @@ export function tapAdvance() {
   return true;
 }
 
+// 縦のボタンは会話のコマンドを直接呼ぶ。AUTO と SKIP の状態はキー操作とも共有する。
+export function dialogueControls() {
+  if (!running || !dom?.direct) return null;
+  return {
+    "vn-log": { run: openLog },
+    "vn-auto": { run: () => setAuto(!autoMode), on: autoMode },
+    "vn-skip": { run: () => setSkip(!skipMode), on: skipMode },
+    "vn-config": { run: openSettings },
+  };
+}
+
+export const dialogueReplies = () => running?.waitingChoice ? running.replies : null;
+
 function setAuto(v) {
   if (v) setSkip(false);
   autoMode = v;
-  dom?.autoBtn.classList.toggle("on", v);
-  dom?.autoBtn.setAttribute("aria-pressed", String(v));
+  dom?.autoBtn?.classList.toggle("on", v);
+  dom?.autoBtn?.setAttribute("aria-pressed", String(v));
   clearTimeout(autoTimer);
   if (v) kickAuto();
 }
@@ -289,8 +314,8 @@ function setSkip(v) {
   if (v) { cutin?.clear(); setAuto(false); }
   skipMode = v;
   document.body.classList.toggle("vn-skip", v);
-  dom?.skipBtn.classList.toggle("on", v);
-  dom?.skipBtn.setAttribute("aria-pressed", String(v));
+  dom?.skipBtn?.classList.toggle("on", v);
+  dom?.skipBtn?.setAttribute("aria-pressed", String(v));
   clearTimeout(autoTimer);
   if (v && running?.typing) completeTyping();
   if (v || autoMode) kickAuto();
@@ -1105,7 +1130,7 @@ async function showLine(line) {
     dom.name.style.setProperty("--vn-name-length", String([...name].length));
     dom.name.title = name;
     dom.name.classList.add("show");
-    nameFit.fit();
+    nameFit?.fit();
   } else {
     dom.name.classList.remove("show");
   }
@@ -1114,7 +1139,7 @@ async function showLine(line) {
   // 心の声の薄墨（#2828 採用7）: 「（」で始まる行は誰の行でも薄墨・少し小さく出し、文字送りの音を鳴らさない。
   r.innerVoice = /^（/.test(stripTags(text));
   dom.box.classList.toggle("has-inner", !!inner);
-  r.pages = dialoguePages(text, inner, dom.text, dom.inner);
+  r.pages = dialoguePages(text, inner, dom.text, dom.inner, { useCssWidth: stageParked() });
   r.pageIdx = 0;
   if (!NO_PORTRAIT.has(speaker) && Object.hasOwn(r.slots, speaker)) {
     r.spoken.add(speaker);
@@ -1349,11 +1374,11 @@ function updatePortraits(speaker, face, explicit = false) {
         dom.portraits.querySelector(`img[data-speaker="${oldest}"]`)?.remove();
       }
       r.slots[speaker] = slot;
-      img = el(skipMode || vnTest.turbo ? "img.portrait" : "img.portrait.enter", { alt: "", dataset: { speaker, slot: String(slot) }, draggable: "false" });
+      img = el(dom.direct || skipMode || vnTest.turbo ? "img.portrait" : "img.portrait.enter", { alt: "", dataset: { speaker, slot: String(slot) }, draggable: "false" });
       img.onerror = () => { img.remove(); delete r.slots[speaker]; layoutPortraits(); };
       dom.portraits.append(img);
       // SKIP中は入場のためのフレーム待ちとアニメーションを作らず、名前・本文と一緒に出す。
-      if (!skipMode && !vnTest.turbo) entrance = (async () => {
+      if (!dom.direct && !skipMode && !vnTest.turbo) entrance = (async () => {
         await nextFrame(); await nextFrame();
         if (running !== r || !img.isConnected) return;
         img.classList.remove("enter");
@@ -1362,7 +1387,7 @@ function updatePortraits(speaker, face, explicit = false) {
     }
     img.dataset.face = face || "normal";
     if (img.getAttribute("src") !== info.src) img.src = info.src;
-    frame(img, info);
+    if (!dom.direct) frame(img, info);
   }
   for (const img of dom.portraits.querySelectorAll("img")) img.classList.toggle("active", img.dataset.speaker === speaker);
   layoutPortraits();
@@ -1415,7 +1440,7 @@ function shareCeilingSink(host) {
 function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
-  shareCeilingSink(dom.portraits);
+  if (!dom.direct) shareCeilingSink(dom.portraits);
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;
@@ -1446,6 +1471,23 @@ function showChoices(line) {
   dropPosterShelf();
   if (line.layout === "posters" && line.choices?.length) return showPosterChoices(line);
   const growthHint = growthChoiceIndex(state, r.currentId || r.id, line, DB.choiceHints, r.growthScene);
+  const replies = (line.choices || []).map((c, i) => {
+    const shortfall = c.condition_type === "money" ? Number(c.threshold || 0) - state.money : 0;
+    return {
+      html: formatHtml(c.text || "……"), hint: i === growthHint, disabled: shortfall > 0,
+      reason: shortfall > 0 ? `所持金不足（あと${shortfall.toLocaleString("ja-JP")}円）` : "",
+      choose: () => { if (running === r && shortfall <= 0) pickChoice(line, c); },
+    };
+  });
+  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
+  r.choiceShownAt = performance.now();
+  r.choiceNavigated = false;
+  if (dom.direct) {
+    r.replies = replies;
+    dom.choices.classList.add("show");
+    kickAuto();
+    return;
+  }
   const reasons = [];
   let focused, highlighted;
   const moveSound = (button) => {
@@ -1455,35 +1497,32 @@ function showChoices(line) {
     SE.uiCursor?.();
   };
   const buttons = (line.choices || []).map((c, i) => {
-    const shortfall = c.condition_type === "money" ? Number(c.threshold || 0) - state.money : 0;
-    const hint = i === growthHint ? "会話の気配" : null;
+    const { disabled, html, choose, reason } = replies[i];
+    const hint = replies[i].hint ? "会話の気配" : null;
     const reasonId = `vn-choice-money-reason-${i}`;
     const button = el(`button.vn-choice${i === growthHint ? ".growth-hint" : ""}`, {
-      html: formatHtml(c.text || "……"),
-      "aria-label": shortfall > 0 ? `${c.text || "……"}${hint ? `（${hint}）` : ""}` : hint ? `${c.text}（${hint}）` : null,
-      "aria-describedby": shortfall > 0 ? reasonId : null,
-      "aria-disabled": shortfall > 0 ? "true" : null,
+      html,
+      "aria-label": disabled ? `${c.text || "……"}${hint ? `（${hint}）` : ""}` : hint ? `${c.text}（${hint}）` : null,
+      "aria-describedby": disabled ? reasonId : null,
+      "aria-disabled": disabled ? "true" : null,
       style: { animationDelay: `${i * 45}ms` },
       dataset: { test: `choice-${i}` },
       onfocus: () => {
-        if (shortfall > 0 || focused === button) return;
+        if (disabled || focused === button) return;
         focused = button;
         if (button.matches(":focus-visible")) moveSound(button);
       },
       onpointerenter: (e) => {
-        if (shortfall <= 0 && highlighted !== button && e.pointerType !== "touch" && !e.buttons) moveSound(button);
+        if (!disabled && highlighted !== button && e.pointerType !== "touch" && !e.buttons) moveSound(button);
       },
-      onclick: (e) => { e.stopPropagation(); if (shortfall <= 0) pickChoice(line, c); },
+      onclick: (e) => { e.stopPropagation(); choose(); },
     });
-    reasons.push(shortfall > 0 ? el("span.vn-choice-reason", { id: reasonId, text: `所持金不足（あと${shortfall.toLocaleString("ja-JP")}円）` }) : null);
+    reasons.push(disabled ? el("span.vn-choice-reason", { id: reasonId, text: reason }) : null);
     return button;
   });
   focused = highlighted = buttons.find((button) => button.getAttribute("aria-disabled") !== "true");
-  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
   dom.choices.replaceChildren(...buttons);
   dom.choices.classList.add("show");
-  r.choiceShownAt = performance.now();
-  r.choiceNavigated = false;
   focused?.focus();
   // 選択肢は1行（GUI22）。文言は全角26字以内で書く。差し込みで長くなったときだけ字を縮める
   buttons.forEach((b, i) => {
@@ -1537,6 +1576,11 @@ function autoChoose() {
     if (c) pickChoice(r.choiceLine, c);
     return;
   }
+  if (r.replies) {
+    const idx = vnTest.choose?.(r.id, r.choiceLine.choices.map(c => c.text || "")) || 0;
+    r.replies[Math.max(0, Math.min(r.replies.length - 1, idx | 0))]?.choose();
+    return;
+  }
   const btns = [...dom.choices.querySelectorAll(".vn-choice")];
   const idx = vnTest.choose ? vnTest.choose(r.id, btns.map((b) => b.textContent)) : 0;
   btns[Math.max(0, Math.min(btns.length - 1, idx | 0))]?.click();
@@ -1549,6 +1593,7 @@ function pickChoice(line, c) {
   if (r.owner !== state) return finish(true);
   SE.uiDecide?.();
   r.waitingChoice = false;
+  r.replies = null;
   if (r.posterSwipe) dropPosterShelf();
   dom.choices.classList.remove("show");
   dom.choices.replaceChildren();
@@ -1640,7 +1685,7 @@ function applyChoice(line, c) {
 
 function closeLog() {
   dom.log.classList.remove("show");
-  dom.controls.querySelector('[data-test="vn-log"]')?.focus();
+  dom.controls?.querySelector('[data-test="vn-log"]')?.focus();
   kickAuto();
 }
 
@@ -1690,7 +1735,7 @@ function refreshPortraits() {
     const info = scenePortraitInfo(image.dataset.speaker, image.dataset.face);
     if (!info) continue;
     image.src = info.src;
-    frame(image, info);
+    if (!dom.direct) frame(image, info);
   }
 }
 

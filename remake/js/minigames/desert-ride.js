@@ -54,7 +54,8 @@ const HORIZON = 262;             // 地平線の高さ（路面＝斜面の消�
  * 遠くの砂丘を下げて隠す回避（かつての edgePx 54）は使わない。runout は互換のため残す（edgePx が 0 なら縁の深さは常に 0）。
  */
 const SLOPE = Object.freeze({ edgePx: 0, runout: 260 });
-const CAM = { depth: 1.5, height: 2.0, back: 4.5, meterPerLane: 1.6 }; // 疑似3Dのカメラ（人物の4.5m後ろ・高さ2m。lane 1 = 1.6m）
+// 後方へ引いて、人物の周りと先のコースを広く見せる。lane 1 = 1.6m。
+const CAM = { depth: 1.5, height: 2.533, back: 5.7, meterPerLane: 1.6 };
 /**
  * 人物の足元を、平らな作り（路面の消失線 HORIZON・カメラの高さ CAM.height）と同じ画面の高さ（502px）に置く路面の消失線（px）。
  * 人物は CAM.back m 先に立つので、足元は「消失線 ＋ カメラの高さ × (CAM.depth / CAM.back) × (H / 2)」。カメラを上げたぶん消失線を上げる。
@@ -67,17 +68,17 @@ const groundKeepingRider = height => Math.round(HORIZON + (CAM.height - height) 
  * 平らな作りでは路面の消失線＝遠くの砂丘の足元（HORIZON）なので、路面が平らな台地のまま砂丘へ届いて見えた。
  * 下り坂では、目の高さ（eye: 空と遠くの稜線の境）より下に路面の消失線（ground）を置く。路面は目の高さより下へ続き、
  * その間に坂の下の谷（生成した谷の絵 DESERT_VALLEY_ART）が見える＝見下ろしながら坂を下っている見え方。
- * height は斜面から測ったカメラの高さ（m。平らな作りの 2m より高いほど見下ろす）。valleyWidth は谷の絵（DESERT_VALLEY_ART）を描く幅（px。縦横同じ倍率）。
- * portrait（縦）: 横長の絵の真ん中だけを大きく見せるので、人物は画面の少し下寄り（足元 612px）。
- * landscape（横）: 人物の画面上の高さは平らな作りと同じ（groundKeepingRider。足元 502px。縦と同じ置き方だと 612px で、左右・ジャンプのボタンに近づいた）。
- *   カメラは 2.4m（縦より少し低く。消失線 214px）、目の高さ 108px で、目の高さと路面の消失線の間（谷が見える幅）は縦とほぼ同じ 106px。
+ * height は斜面から測ったカメラの高さ（m）。valleyWidth は谷の絵（DESERT_VALLEY_ART）を描く幅（px。縦横同じ倍率）。
+ * portrait（縦）: 横長の絵の真ん中を切り出す。人物は画面の下寄り（足元 約594px）に置き、下の操作部との間を空ける。
+ * landscape（横）: 人物の足元は平らな作りと同じ高さ（groundKeepingRider。約502px）に置く。
+ *   カメラは 3.04m、路面の消失線は 214px。目の高さ 108px と路面の消失線の間に谷が見える。
  *   空は狭く、路面は広く見える（見下ろしている）。谷の絵は画面の幅いっぱい（並べた継ぎ目を見せない）。
  * valleyHaze は谷にかける空気の濃さ [目の高さ, 斜面の端]（遠いほど白く霞み、低く遠い所にあると分かる）。
  * posts はコースの両端の杭とロープ（路面の区間の点＝SEG m ごと、reach m 先まで。杭の高さ height m）。坂の下へ細く集まる2本の線で、コースの向きと奥行きを見せる。
  */
 const DOWNHILL = Object.freeze({
-  portrait: Object.freeze({ eye: 190, ground: 300, height: 2.6, valleyWidth: 520 }),
-  landscape: Object.freeze({ eye: 108, ground: groundKeepingRider(2.4), height: 2.4, valleyWidth: W * 1.1 }),
+  portrait: Object.freeze({ eye: 190, ground: 300, height: 3.1, valleyWidth: 520 }),
+  landscape: Object.freeze({ eye: 108, ground: groundKeepingRider(3.04), height: 3.04, valleyWidth: W * 1.1 }),
   valleyHaze: Object.freeze([0.5, 0.12]), posts: Object.freeze({ reach: 170, height: 0.85 }),
 });
 const CREST_PIXELS = 44;          // 稜線を越えるまでは、手前の斜面が谷の下半分を隠す
@@ -92,7 +93,7 @@ const FEEL = {
   // 止め（ヒットストップ・秒）。止めの間は規則の時計を進めない（砂煙・輪・文字は動かし続ける）
   stopFall: 0.12, stopSmash: 0.05, stopPerfect: 0.06, stopRecover: 0.08, stopGoal: 0.1,
   // トリック（360 以上）を決めた後のスロー（秒・速さの倍率）
-  slowTrick: 0.5, slowRate: 0.35,
+  slowTrick: 0.22, slowRate: 0.7,
   // 画面の揺れ [横px, 縦px, 秒]。大きさだけでなく揺れ方を変える（小＝縦だけ、中＝横も、大＝大きく長く）。最初が強く、二乗で収まる
   shake: { land: [0, 6, 0.12], landPerfect: [0, 9, 0.16], boost: [4, 3, 0.12], smash: [10, 4, 0.2], recover: [8, 6, 0.24], fall: [14, 10, 0.4], goal: [6, 4, 0.22] },
   // 閃光 [秒, 最初の濃さ]。転倒は最初の flashFallDark[0] 秒だけ暗く落としてから白（明るい砂の上では白だけだと目立たない）
@@ -553,7 +554,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     resize.observe(root);
     resize.observe(canvas);
     let fxShots = [];                       // 一度きりの絵の演出（踏み切りの砂の柱・着地の砂）。人物の足元の点に置く
-    const riderPx = { unit: 120, lift: 0, ground: 0 }; // 人物の 1m の画素と、地面から持ち上げて描いている量、足元の地面の画面の高さ（drawPlayerBody が毎コマ更新）
+    const riderPx = { unit: CAM.depth / CAM.back * (H / 2), lift: 0, ground: 0 }; // 人物の 1m の画素と、地面から持ち上げて描いている量、足元の地面の画面の高さ（drawPlayerBody が毎コマ更新）
     let fxDt = 1 / 60;                      // 砂を出す量の計算に使う、直前のコマの長さ // 速さで広がる視界。back を depth に比例させ、人物の大きさは変えない
     const streaks = Array.from({ length: 80 }, (_, i) => ({ angle: (i / 80) * Math.PI * 2 + Math.random() * 0.1, phase: Math.random(), len: 0.6 + Math.random() * 0.8, w: 1 + Math.random() * 2 }));
     let tut = null, preloadRunId = -1;
@@ -1068,7 +1069,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         el("div.dr-cutin-words", [el("b", { text: `${trick.degrees}°` }), el("span", { text: sub })]),
       ]));
       pop.classList.remove("show"); // 回転中の角度を着地結果で置き換える
-      cutin.classList.remove("show"); void cutin.offsetWidth; cutin.classList.add("show");
+      cutin.classList.add("show"); // 新しく挿した帯がアニメーションを始める。レイアウトを同期で読み直さない。
       cutin.dataset.degrees = String(trick.degrees);
       clearTimeout(cutinTimer);
       cutinTimer = setTimeout(() => { cutin.classList.remove("show"); cutin.replaceChildren(); }, reducedMotion ? 900 : 1000);
@@ -1081,8 +1082,9 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       if (cutin.classList.contains("show") && ["boost", "combo", "jump"].includes(kind)) return;
       const node = kind === "count" || kind === "go" ? startPop : pop;
       if (node === pop) { clearTimeout(cutinTimer); cutin.classList.remove("show"); cutin.replaceChildren(); }
-      node.textContent = text; node.dataset.kind = kind; node.classList.remove("show");
-      void node.offsetWidth; node.classList.add("show");
+      node.replaceChildren(el("span", { text }));
+      node.dataset.kind = kind;
+      node.classList.add("show");
     }
 
     // ---- ブーストの放電（2026-11-11 オーナー「ブーストは溜まるとどんどん放電みたいな演出つけたい」）-----------------
@@ -1322,7 +1324,10 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       const ready = !game.finished && game.gauge >= BOOST.minGauge;
       const fillPercent = Math.floor(100 * (boosting ? game.boostT / BOOST.duration : game.gauge));
       setStyle(hudNodes.gauge, "width", `${fillPercent}%`);
-      if (portrait) hudNodes.gaugeBox.style.setProperty("--arc", `${fillPercent * 2.7}deg`);
+      if (portrait && hudNodes.arcPercent !== fillPercent) {
+        hudNodes.arcPercent = fillPercent;
+        hudNodes.gaugeBox.style.setProperty("--arc", `${fillPercent * 2.7}deg`);
+      }
       setStyle(hudNodes.gaugeMark, "visibility", boosting ? "hidden" : "visible");
       setData(hudNodes.gaugeBox, "state", boosting ? "boost" : ready ? "full" : "");
       setData(root, "gauge", boosting ? "boost" : ready ? "full" : "");
@@ -2540,13 +2545,17 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       const rowH = SAND_ROW_H, k = view.depth * (CAM_H + view.rise) * (H / 2);
       // カメラが傾いていない・揺れていない間は画面外の余白行を描かない（直進・カウントダウン中の無駄な画面外描画を省く）
       const bleed = view.roll || shake.t > 0 ? GROUND_BLEED : 0;
+      // 縦画面は Canvas の中央だけ見せる。傾きと揺れの分は残し、画面外に隠れる砂の画素を合成しない。
+      const left = Math.floor(W / 2 - safeHalf) - bleed;
+      const destW = W - left * 2;
+      const samples = Math.min(SAND_BUF_W, Math.ceil(SAND_BUF_W * destW / (W + bleed * 2)));
       const { b, d, f } = ctx.getTransform();
-      const topOffset = f + Math.min(-b * bleed, b * (W + bleed)) + Math.min(0, d * rowH);
+      const topOffset = f + Math.min(b * left, b * (W - left)) + Math.min(0, d * rowH);
       let bottomY = H + bleed;
       while (topOffset + d * (bottomY - rowH) >= H + 1) bottomY -= rowH;
-      const spanRatio = 1 + bleed * 2 / W, destW = W + bleed * 2;
+      const spanRatio = destW / W;
       const rgbMask = SAND_IS_LE ? 0x00ffffff : 0xffffff00;
-      const dst = buf.u32, maxTexels = SAND_BUF_W * 1.25;
+      const dst = buf.u32, maxTexels = samples * 1.25;
       let seg = 1, count = 0;
       for (let y = bottomY - rowH; y > GROUND_Y + 1 && count < SAND_BUF_H; y -= rowH) {
         const dz = k / (y + rowH / 2 - GROUND_Y);
@@ -2565,10 +2574,10 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         const v = ((Math.floor(z * level.density) % level.size) + level.size) & level.mask;
         const rowOff = v * level.size, src = level.rgb, mask = level.mask;
         let uFp = (u0 * 65536) | 0;
-        const duFp = Math.round((metersAcross * level.density / SAND_BUF_W) * 65536);
+        const duFp = Math.round((metersAcross * level.density / samples) * 65536);
         const aByte = Math.round(alpha * 255), aMask = SAND_IS_LE ? (aByte << 24) : aByte;
         const dstOff = (SAND_BUF_H - 1 - count) * SAND_BUF_W;
-        for (let x = 0; x < SAND_BUF_W; x++) {
+        for (let x = 0; x < samples; x++) {
           dst[dstOff + x] = (src[rowOff + ((uFp >> 16) & mask)] & rgbMask) | aMask;
           uFp += duFp;
         }
@@ -2577,8 +2586,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       if (count > 0) {
         const firstRow = SAND_BUF_H - count;
         const topY = bottomY - count * rowH;
-        buf.ctx.putImageData(buf.img, 0, 0, 0, firstRow, SAND_BUF_W, count);
-        ctx.drawImage(buf.canvas, 0, firstRow, SAND_BUF_W, count, -bleed, topY, destW, count * rowH);
+        buf.ctx.putImageData(buf.img, 0, 0, 0, firstRow, samples, count);
+        ctx.drawImage(buf.canvas, 0, firstRow, samples, count, left, topY, destW, count * rowH);
       }
     }
     let ground = { camZ: 0, camX: 0 };
@@ -3565,33 +3574,32 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
      * half="back" は奥の半分（人物の後ろ）、"front" は手前の半分（人物の前）を描き、輪が人物を巻いて見える。動き軽減では細い輪だけ。
      */
     function drawSpinWhirl(cx, baseY, unit, rot, dir, half) {
-      const front = half === "front", turn = rot * Math.PI * 2;
+      const front = half === "front", circle = Math.PI * 2;
+      const start = front ? 0 : Math.PI, end = start + Math.PI;
+      const turn = rot * circle;
       ctx.save();
       ctx.lineCap = "round";
       for (const [h, rx, ry, w] of [[0.75, 0.95, 0.24, 0.09], [1.35, 0.8, 0.2, 0.07]]) {
-        const y = baseY - unit * h;
+        const y = baseY - unit * h, width = unit * rx, height = unit * ry;
         // 輪の芯（薄く）
         ctx.strokeStyle = `rgba(255,255,255,${front ? 0.22 : 0.14})`; ctx.lineWidth = Math.max(1.5, unit * w * 0.5);
-        ctx.beginPath(); ctx.ellipse(cx, y, unit * rx, unit * ry, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, y, width, height, 0, start, end); ctx.stroke();
         if (reducedMotion) continue;
-        // 回転の向きへ走る明るい弧（3本）。手前の半分と奥の半分で、見えている所だけ描く
+        // 楕円弧を手前と奥で切り分け、3本をひとつのパスで描く。
+        const arcLength = 1.1;
+        ctx.beginPath();
         for (let i = 0; i < 3; i++) {
-          const a0 = (dir * turn * 1.6 + i * (Math.PI * 2 / 3) + h) % (Math.PI * 2), len = 1.1;
-          for (const [width, color] of [[w * 1.8, "rgba(255,255,255,0.22)"], [w, "rgba(255,255,255,0.85)"]]) {
-            ctx.strokeStyle = color; ctx.lineWidth = Math.max(2, unit * width);
-            const from = a0, to = a0 + len * dir;
-            const lo = Math.min(from, to), hi = Math.max(from, to);
-            // 画面の下側（sin>0）が手前、上側が奥
-            const steps = 10; let open = false;
-            ctx.beginPath();
-            for (let k = 0; k <= steps; k++) {
-              const a = lo + (hi - lo) * k / steps, isFront = Math.sin(a) >= 0;
-              if (isFront === front) { const px = cx + Math.cos(a) * unit * rx, py = y + Math.sin(a) * unit * ry; if (!open) { ctx.moveTo(px, py); open = true; } else ctx.lineTo(px, py); }
-              else open = false;
-            }
-            ctx.stroke();
+          const a = dir * turn * 1.6 + i * circle / 3 + h + (dir < 0 ? -arcLength : 0);
+          const lo = (a % circle + circle) % circle;
+          for (const shift of [0, -circle]) {
+            const from = Math.max(start, lo + shift), to = Math.min(end, lo + shift + arcLength);
+            if (to <= from) continue;
+            ctx.moveTo(cx + Math.cos(from) * width, y + Math.sin(from) * height);
+            ctx.ellipse(cx, y, width, height, 0, from, to);
           }
         }
+        ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = Math.max(2, unit * w * 1.8); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = Math.max(2, unit * w); ctx.stroke();
       }
       ctx.restore();
     }

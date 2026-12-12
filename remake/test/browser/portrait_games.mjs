@@ -1,6 +1,6 @@
 // 縦画面の試作: ミニゲームの縦用ページ（remake/previews/portrait-stage/frame/）。
 // 本編のゲームを layout: "portrait" で動かした時に、絵・HUD・押す所が縦の画面に収まり、タッチで動くこと。既定（横）には印が付かないこと。
-// DJ は本体のページ（remake/previews/dj/）が ?layout=portrait で縦になり、次に触る側の皿へ寄ること。
+// DJ は本体のページ（remake/previews/dj/）で両方の皿と横フェーダーを一度に操作できること。
 import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
 import { startTrpgStory, turnToTrpgBook } from "./trpg_start.mjs";
@@ -43,9 +43,9 @@ await suite("portrait-games", async check => {
       await page.evaluate(() => window.__desertRide.start("run", "noor"));
       await page.waitForFunction(() => window.__desertRide.mode === "run" && window.__desertRide.game, null, { timeout: 30000 });
       await page.evaluate(() => window.__desertRide.skipCountdown());
-      // 縦の下り坂の見え方（DSR109）: 人物の足元は画面の少し下寄り（612px）。横に当てた時の調整（横は 502px）で縦は変えない
+      // 引きのカメラでも板は画面の下寄り（約594px）に置き、操作部との間を空ける。
       const stance = await page.evaluate(() => { const r = window.__desertRide; r.redraw(); return r.fx; });
-      assert(stance.downhill && Math.abs(stance.riderGround - 612) < 0.5, `portrait keeps its downhill stance (${stance.riderGround})`);
+      assert(stance.downhill && Math.abs(stance.riderGround - 594) < 0.5, `portrait leaves space between the rider and controls (${stance.riderGround})`);
       // 絵は横長のまま、左右を切って置く（画面より広い）。押す所は絵の下の板に並ぶ
       const view = page.viewportSize(), canvas = await page.locator(".dr-canvas").boundingBox();
       assert(canvas.width > view.width * 1.5 && canvas.x < 0, `the 16:9 picture is cropped at both sides: ${JSON.stringify(canvas)}`);
@@ -152,13 +152,25 @@ await suite("portrait-games", async check => {
       // 初回は ましろ の説明が先に出る。読み飛ばしてから操作する（説明の既読はゲームの保存とは別）。
       const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
       await guide.waitFor();
+      assert.equal(await page.locator(t("intro")).count(), 0, "the opening animation finishes before the cat is highlighted");
+      const [hole, highlightedCat] = await Promise.all([guide.locator('[data-test="activity-tutorial-hole"]').boundingBox(), page.locator(t("cat")).boundingBox()]);
+      assert(hole && highlightedCat && hole.x <= highlightedCat.x + 1 && hole.y <= highlightedCat.y + 1 &&
+        hole.x + hole.width >= highlightedCat.x + highlightedCat.width - 1 && hole.y + hole.height >= highlightedCat.y + highlightedCat.height - 1,
+      "the first step lights up the cat on the bench or floor");
       await guide.locator('[data-test="activity-tutorial-skip"]').tap();
       await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("cat")]);
-      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("time-back")], { tap: 44 });
+      await boxesInside(page, [t("pet"), t("play"), t("brush"), t("treat"), t("help"), t("photo"), t("decor"), t("book"), t("pantry-open"), t("time-back")], { tap: 44 });
       const yard = await page.locator(".tt-yard").boundingBox();
-      const zoom = await page.locator(".tt-yard").evaluate(node => Number(node.style.getPropertyValue("--cam-k")));
-      assert(zoom >= 1 && zoom <= 1.05, "通常時は鉄虎と周囲が一緒に見える引きの構図");
+      for (const selector of [t("time-screen"), ".tt-yard", ".tt-cam-play", ".tt-cam-set"]) {
+        const size = await page.locator(selector).evaluate(node => {
+          const box = node.getBoundingClientRect();
+          return { width: box.width, x: box.left, logical: node.offsetWidth, transform: getComputedStyle(node).transform };
+        });
+        assert.equal(size.logical, 640, selector + " は縦の舞台の幅で計算する");
+        assert(Math.abs(size.width - page.viewportSize().width) <= 1 && Math.abs(size.x) <= 1, selector + " は左右を切らない");
+        assert.equal(size.transform, "none", selector + " は拡大や追従をしない");
+      }
       assert(yard.height >= page.viewportSize().height * .75, "裏口の絵が縦画面の4分の3を占める");
       for (const button of await page.locator(".tt-dock .tt-act").all()) {
         const rect = await button.boundingBox(), label = await button.locator(".tt-act-label").boundingBox(), icon = await button.locator(".tt-act-token").boundingBox();
@@ -174,68 +186,6 @@ await suite("portrait-games", async check => {
       await page.waitForFunction(text => document.querySelector('[data-test="tetsuko-caption"]')?.innerText !== text, before, { timeout: 15000 });
       assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => /^suien/.test(key) && !/board_tutorial|roamers|floor|step_intro|activity_tutorial/.test(key)).length), 0, "the portrait frame writes no game save");
     }, { ...options, pageEntry: frame("tetsuko.html"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
-
-    // DJ は本体のページ（previews/dj）が ?layout=portrait の時だけ縦になる。ブースは横と同じ機材の配置のまま、次に触る側へ寄って拡大する（VPG13）
-    await check(`dj-portrait-zooms-to-the-next-touch-${suffix}`, async page => {
-      const focus = () => page.evaluate(() => document.getElementById("dj-stage").dataset.focus);
-      const guide = page.locator('[data-test="activity-tutorial"][data-activity="dj"]');
-      await guide.waitFor();
-      assert.equal(await guide.getAttribute("data-speaker"), "yoru");
-      const next = guide.locator('[data-test="activity-tutorial-next"]');
-      for (const [target, side] of [["#play-a", "a"], ["#play-b", "b"], ["#crossfader", "wide"]]) {
-        assert.equal(await focus(), side);
-        const control = await page.locator(target).boundingBox();
-        await page.waitForFunction(({ x, y, width, height }) => {
-          const spot = document.querySelector('[data-test="activity-tutorial-hole"]').getBoundingClientRect();
-          return spot.left <= x + 1 && spot.right >= x + width - 1 && spot.top <= y + 1 && spot.bottom >= y + height - 1;
-        }, control);
-        await boxesInside(page, ["[data-test='activity-tutorial-hole']", ".vtc-tut-coach"]);
-        await next.tap();
-      }
-      await guide.locator('[data-test="activity-tutorial-skip"]').tap();
-      await guide.waitFor({ state: "hidden" });
-      /** 窓（画面）の中に、その部品がどれだけ見えているか（0〜1）。 */
-      const seen = id => page.evaluate(id => {
-        const r = document.getElementById(id).getBoundingClientRect(), w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
-        return r.width && r.height ? w * h / (r.width * r.height) : 0;
-      }, id);
-      const settled = () => page.waitForTimeout(800); // 寄る動き
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.layout), "portrait");
-      // ブースの並びは横のまま（左の皿｜真ん中｜右の皿が横一列で、機材の絵も同じ大きさ）
-      const booth = await page.evaluate(() => { const c = document.querySelector(".console"), a = document.getElementById("deck-a"), b = document.getElementById("deck-b"), m = document.querySelector(".mixrow");
-        return { w: c.offsetWidth, h: c.offsetHeight, a: a.offsetLeft, m: m.offsetLeft, b: b.offsetLeft, top: [a.offsetTop, b.offsetTop] }; });
-      assert.deepEqual([booth.w, booth.h], [1256, 432], "the booth keeps its landscape size");
-      assert(booth.a < booth.m && booth.m < booth.b && booth.top[0] === booth.top[1], "decks and mixer stay side by side");
-      assert.equal(await focus(), "a", "before the first play: the left deck");
-      await page.waitForFunction(() => document.getElementById("platter-b").getBoundingClientRect().left >= innerWidth, null, { timeout: 5000 });
-      await settled();
-      await boxesInside(page, ["#play-a", "#help", "#restart"], { tap: 44 });
-      assert(await seen("platter-a") > 0.97, "the left platter fills the window");
-      assert.equal(await page.locator(".p-coach").innerText(), await page.locator("#coaching").innerText(), "the coaching line is mirrored under the floor");
-      await page.locator("#play-a").tap();
-      await page.waitForFunction(() => document.getElementById("deck-a").dataset.playing === "true", null, { timeout: 30000 });
-      await page.waitForFunction(() => document.getElementById("dj-stage").dataset.focus === "b", null, { timeout: 10000 });
-      await settled();
-      await boxesInside(page, ["#play-b"], { tap: 44 });
-      assert(await seen("platter-b") > 0.97 && await seen("platter-a") < 0.05, "the window moved to the right deck");
-      // 早押しは予約（0 で入る）。入ったら、つなぎの間は真ん中（案内とミキサー）へ寄る
-      await page.waitForFunction(() => !document.getElementById("point-play-b").hidden, null, { timeout: 60000 });
-      await page.locator("#play-b").tap();
-      await page.waitForFunction(() => !document.getElementById("guide").hidden, null, { timeout: 30000 });
-      assert.equal(await focus(), "wide", "while mixing: the mixer in the middle");
-      await settled();
-      await boxesInside(page, ["#crossfader"], { tap: 44 });
-      assert(await seen("wave-a") > 0.97 && await seen("crossfader") > 0.99, "the waveforms and the crossfader are in the window");
-      // ズレ直しのボタン（VPG15）: つなぎの最中にズレたら、真ん中に寄ったまま、直す向きのボタンが光り、押し続けると直る
-      assert.equal(await page.evaluate(() => window.__dj.slip(0.22)), true);
-      await page.waitForFunction(() => document.getElementById("beat").dataset.state === "off", null, { timeout: 8000 });
-      await page.waitForTimeout(300);
-      assert.equal(await focus(), "wide", "a slip keeps the window on the mixer");
-      assert.equal(await page.locator("#nudge-back.go").count(), 1, "the button that fixes it glows");
-      await boxesInside(page, ["#nudge-back", "#nudge-fwd"], { tap: 44 });
-      const fixed = await hold(page, "#nudge-back", 2500, () => window.__dj.fx.fixes);
-      assert(fixed > 0, "holding the button brings the track back in time");
-    }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&layout=portrait&mute=1`, pageReadySelector: "#play-a" });
   }
 
   // 短い縦画面では本に収まっていても、舞台の縮小で押す所が44pxを割りやすい。
@@ -262,52 +212,104 @@ await suite("portrait-games", async check => {
     await page.locator('[data-test="trpg-picturebook"]').waitFor();
   }, { ...PHONE, viewport: { width: 320, height: 568 }, pageEntry: frame("trpg.html"), pageReadySelector: '[data-test="trpg-book-spread"]' });
 
-  // 横（既定）: 縦の印は付かず、portrait.css も読まない。ズレ直しのボタン（VPG15）は横にも出る（2026-11-27「横にも出す」）:
-  // ビートメーターのすぐ左右（横フェーダーの真上）にあり、つなぎの間だけ押せる。ズレたら直す向きが光り、押し続けると入れた曲の皿が戻る向きに回って拍が戻る。
-  // 押す所は PC でも、スマホ横持ち（844×390・phone density）でも実寸 44px 以上
-  const LANDSCAPE = [["pc", { viewport: { width: 1280, height: 720 } }, ""], ["phone", { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, "&phone=1"]];
-  for (const [suffix, options, query] of LANDSCAPE) {
-    await check(`dj-landscape-nudge-buttons-${suffix}`, async page => {
+  // DJ は起動時から縦専用。カウント中、つなぎ中、ズレ直し中も同じ位置で両方の皿を操作できる。
+  const djViews = [
+    ["phone", PHONE], ["short", SHORT], ["small", { ...PHONE, viewport: { width: 320, height: 568 } }],
+    ["pc", { viewport: PHONE.viewport }],
+  ];
+  for (const [suffix, options] of djViews) {
+    await check(`dj-portrait-dual-deck-${suffix}`, async page => {
       const touch = !!options.hasTouch, press = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.layout ?? null), null);
-      assert.equal(await page.evaluate(() => document.getElementById("dj-stage").dataset.focus ?? null), null);
-      const stage = await page.evaluate(() => document.getElementById("dj-stage").offsetWidth);
-      assert(stage >= 1280, `landscape stage keeps its width: ${stage}`);
-      assert.equal(await page.evaluate(() => [...document.styleSheets].some(sheet => /portrait\.css/.test(sheet.href || ""))), false, "portrait.css is not loaded");
-      // 置き場所: ビートメーターの左が ◀、右が ▶。どちらも横フェーダーの真上（台座の幅の中）。ランプ（QUANTIZE・AUTO EQ）はその外側に残る
-      const box = selector => page.locator(selector).boundingBox();
-      const [back, fwd, beat, fader, quantize, autoEq] = await Promise.all(["#nudge-back", "#nudge-fwd", "#beat", "#crossfader", "#led-quantize", "#led-autoeq"].map(box));
-      assert(back.x + back.width <= beat.x + 1 && fwd.x >= beat.x + beat.width - 1, `◀ left of the beat meter, ▶ right of it: ${JSON.stringify({ back, fwd, beat })}`);
-      assert(back.y + back.height <= fader.y && fwd.y + fwd.height <= fader.y && back.x >= fader.x - 12 && fwd.x + fwd.width <= fader.x + fader.width + 12, `right above the crossfader: ${JSON.stringify({ back, fwd, fader })}`);
-      assert(quantize.x + quantize.width <= back.x + 1 && autoEq.x >= fwd.x + fwd.width - 1, "the lamps stay outside the buttons");
+      const guide = page.locator('[data-test="activity-tutorial"][data-activity="dj"]');
+      await boxesInside(page, ["#dj-title", "#title-set", "#title-label"]);
+      await boxesInside(page, ["#title-start", "#title-tutorial"], { tap: 44 });
+      assert(await guide.isHidden());
+      await press("#title-tutorial");
+      await guide.waitFor();
+      assert.equal(await guide.getAttribute("data-speaker"), "yoru");
+      assert.equal(await guide.getAttribute("data-count"), "6");
+      for (const target of ["#play-a", "#play-b", "#crossfader", ".channels", ".pads", ".heat"]) {
+        await page.waitForFunction(selector => {
+          const spot = document.querySelector('[data-test="activity-tutorial-hole"]').getBoundingClientRect();
+          const control = document.querySelector(selector).getBoundingClientRect();
+          return spot.left <= control.left + 1 && spot.right >= control.right - 1 && spot.top <= control.top + 1 && spot.bottom >= control.bottom - 1;
+        }, target);
+        await boxesInside(page, ["[data-test='activity-tutorial-hole']", ".vtc-tut-coach"]);
+        await press(target === ".heat" ? '[data-test="activity-tutorial-go"]' : '[data-test="activity-tutorial-next"]');
+      }
+      await guide.waitFor({ state: "hidden" });
+      assert(await page.locator("#dj-title").isHidden());
+      assert(await page.locator("#play-a").evaluate(el => !el.closest("[inert]")));
+      await page.evaluate(() => document.fonts.ready);
+      await boxesInside(page, ["#help", "#restart"], { tap: 44 });
+      assert.equal(await page.locator("html").getAttribute("data-layout"), "portrait");
+      const controls = ["platter-a", "platter-b", "play-a", "play-b", "nudge-back", "nudge-fwd", "crossfader"];
+      const displays = ["dj-stage", "coaching", "wave-a", "wave-b", "led-quantize", "led-autoeq", "beat"];
+      // カウント中でも1フレームで全部の位置を読む。押した時の縁の動きは許し、中心と操作範囲を見る。
+      const layout = async initial => {
+        const rects = await page.evaluate(ids => Object.fromEntries(ids.map(id => {
+          const el = document.getElementById(id);
+          return [id, el.getBoundingClientRect().toJSON()];
+        })), [...controls, ...displays]);
+        const view = page.viewportSize();
+        for (const [id, r] of Object.entries(rects)) {
+          const min = controls.includes(id) ? 44 : 1;
+          assert(r.width >= min && r.height >= min && r.left >= -1 && r.top >= -1 &&
+            r.right <= view.width + 1 && r.bottom <= view.height + 1, `${id} fits with at least ${min}px: ${JSON.stringify(r)}`);
+          if (initial && controls.includes(id)) {
+            const prev = initial[id];
+            assert(Math.abs(r.left + r.right - prev.left - prev.right) <= 2 &&
+              Math.abs(r.top + r.bottom - prev.top - prev.bottom) <= 2, `${id} keeps its center throughout the mix`);
+          }
+        }
+        return rects;
+      };
+      const initial = await layout();
+      const { "dj-stage": stage, "platter-a": a, "platter-b": b, "nudge-back": back, "nudge-fwd": fwd, beat, crossfader: fader } = initial;
+      assert(stage.height > stage.width, "the DJ stage is portrait without a layout parameter");
+      assert(a.right <= b.left && Math.abs(a.top - b.top) <= 1, "the two platters sit side by side");
+      assert(a.bottom <= fader.top && b.bottom <= fader.top && fader.width > fader.height, "one horizontal crossfader below both platters");
+      assert(back.right <= beat.left + 1 && fwd.left >= beat.right - 1, "the nudge buttons flank the beat meter");
+      assert(back.bottom <= fader.top && fwd.bottom <= fader.top, "both nudge buttons sit above the crossfader");
+      for (const lamp of [initial["led-quantize"], initial["led-autoeq"]]) {
+        for (const button of [back, fwd]) assert(lamp.bottom <= button.top + 1 || lamp.top >= button.bottom - 1 ||
+          lamp.right <= button.left + 1 || lamp.left >= button.right - 1, "the lamps stay outside the buttons");
+      }
       assert(await page.locator("#nudge-back").isDisabled() && await page.locator("#nudge-fwd").isDisabled(), "nothing to fix before the mix");
-      // つなぎに入ると押せる
+
       await press("#play-a");
+      await page.waitForFunction(() => document.getElementById("deck-a").dataset.playing === "true", null, { timeout: 30000 });
       await page.waitForFunction(() => !document.getElementById("point-play-b").hidden, null, { timeout: 60000 });
+      await layout(initial);
       await press("#play-b");
       await page.waitForFunction(() => !document.getElementById("guide").hidden && !document.getElementById("nudge-back").disabled, null, { timeout: 30000 });
-      await boxesInside(page, ["#nudge-back", "#nudge-fwd"], { tap: 44 });
-      // 入れた曲が先へ走った: ◀ が光る。押し続けると、その皿が左回り（戻す向き）に回って拍が戻る
+      assert(await page.locator("#nudge-fwd").isEnabled());
+      await layout(initial);
+
+      // 入れた曲が先へ走ったら ◀ が光る。押し続けると、その皿が左回り（戻す向き）に回って拍が戻る。
       assert.equal(await page.evaluate(() => window.__dj.slip(0.22)), true);
       await page.waitForFunction(() => document.getElementById("beat").dataset.state === "off", null, { timeout: 8000 });
-      await page.waitForTimeout(300);
+      await layout(initial);
       assert.equal(await page.locator("#nudge-back.go").count(), 1, "the button that fixes it glows");
       assert.equal(await page.locator("#nudge-fwd.go").count(), 0);
-      assert.match(await page.locator("#coach-sub").innerText(), /光る ◀/, "the navi tells the button works too");
+      assert.match((await page.locator("#coaching:visible, #coach-sub:visible").allInnerTexts()).join(" "), /光る\s*◀/, "the navi shows the highlighted direction");
       const spin = () => page.evaluate(() => Number.parseFloat(document.getElementById("platter-b").style.getPropertyValue("--spin")) || 0);
       const before = await spin();
       let fixed;
       if (touch) fixed = await hold(page, "#nudge-back", 2500, () => window.__dj.fx.fixes);
       else {
-        const b = await box("#nudge-back");
-        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
-        await page.waitForTimeout(2500); fixed = await page.evaluate(() => window.__dj.fx.fixes); await page.mouse.up();
+        await page.mouse.move(back.x + back.width / 2, back.y + back.height / 2);
+        await page.mouse.down();
+        await page.waitForTimeout(2500);
+        fixed = await page.evaluate(() => window.__dj.fx.fixes);
+        await page.mouse.up();
       }
       assert(fixed > 0, "holding the button brings the track back in time");
       const after = await spin();
       assert(after < before - 30, `the incoming platter turned back (counter-clockwise): ${before} -> ${after}`);
       assert.notEqual(await page.locator("#beat").getAttribute("data-state"), "off", "the beat meter is out of the slip");
-    }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=1${query}`, pageReadySelector: "#play-a" });
+      await layout(initial);
+    }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=1`, pageReadySelector: "#title-start" });
   }
 
   // ボドゲカフェの調べる場面（VPG23→VPG27）: 部屋の絵を、画面の上から下の段の上まで縦いっぱいに見せ（上下に空きを残さない）、
@@ -439,11 +441,14 @@ await suite("portrait-games", async check => {
     await guide.waitFor({ state: "hidden" });
     await page.locator(`${t("result")}[data-filled="1"]`).waitFor({ timeout: 120000 });
     await boxesInside(page, [t("result"), t("result-paws"), t("result-ember-60")]);
+    const card = await page.locator(t("result")).boundingBox(), shutter = await page.locator(t("photo")).boundingBox();
+    assert(shutter.y + shutter.height <= card.y + 1, "the gift card leaves the farewell photo button clear");
+    assert(await page.locator(t("pantry-open")).isEnabled(), "food can still be left after the last turn");
     assert(Number(await page.locator(t("result")).getAttribute("data-gain")) >= 2, "going home always adds to the bond");
   }, { ...PHONE, pageEntry: frame("tetsuko.html?shot=end&bond=58&mood=grumpy"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
 
   await check("prototype-hosts-the-game-frames", async page => {
-    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="activity-tutorial"][data-activity="camel"]'], ["dj", "#play-a"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
+    for (const [scene, ready] of [["desert", '[data-test="desert-start"]'], ["camel", '[data-test="activity-tutorial"][data-activity="camel"]'], ["dj", "#title-start"], ["tetsuko", '[data-test="tetsuko-time-screen"]'], ["trpg", '[data-test="trpg-book-spread"]']]) {
       await page.goto(`${baseURL}previews/portrait-stage/index.html?view=play&scene=${scene}&bare`, { waitUntil: "load" });
       const host = page.locator(".phone .gm-frame");
       await host.waitFor();

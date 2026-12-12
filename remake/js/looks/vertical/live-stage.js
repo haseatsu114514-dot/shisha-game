@@ -1,13 +1,13 @@
 // 表示中の本編の層だけを縦長に組む。元のボタン・入力座標・進行中のゲームを維持する。
-import { buildVersioned } from "../../core/asset-version.js";
 import { fitStage } from "../../core/stage-fit.js";
 
-import { followCat, tetsukoPortraitZoom } from "../../minigames/tetsuko-portrait.js";
+import { activatePortraitMinigameStyles } from "../../minigames/minigame-styles.js";
 import { mountPortraitTable } from "../../trpg/portrait-layout.js";
 import { mountPortraitEquipment } from "./craft/equipment.js";
 
 const gameScenes = {
   ".axe-game": "axe",
+  ".camel-game.astra": "camel-chase",
   ".camel-game": "camel",
   ".desert-ride": "desert",
   ".dj-frame": "dj",
@@ -18,7 +18,7 @@ const gameScenes = {
 };
 const selectors = Object.keys(gameScenes);
 const games = selectors.join(", ");
-const styledGames = new Set(["camel", "desert", "trpg", "tetsuko"]);
+const styledGames = new Set(["camel", "desert", "trpg"]);
 let cleanup;
 
 export function livePortraitScene() {
@@ -59,23 +59,16 @@ export function setLivePortraitScene(name) {
   fitStage(stage);
   if (name === "equipment") cleanup = mountPortraitEquipment(stage);
   if (styledGames.has(name)) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = buildVersioned(new URL(`previews/portrait-stage/frame/${name}.css`, document.baseURI).href);
-    link.onload = () => window.dispatchEvent(new Event("resize"));
-    document.head.append(link);
-    const teardown = [];
+    const teardown = [activatePortraitMinigameStyles(name, () => window.dispatchEvent(new Event("resize")))];
     if (name === "trpg") {
       const host = stage.querySelector(".trpg-root").parentElement;
       document.documentElement.dataset.layout = "portrait";
       teardown.push(mountPortraitTable(stage, host));
     }
-    if (name === "tetsuko") teardown.push(followCat(stage.querySelector(".tetsuko-time")));
-    if (name === "camel" || name === "tetsuko") {
+    if (name === "camel") {
       const resize = new ResizeObserver(() => {
         const height = stage.clientHeight;
-        const z = name === "tetsuko" ? tetsukoPortraitZoom(height, stage.getBoundingClientRect().width / 640)
-          : Math.max(.92, Math.min(1.2, (height - 430) / 720));
+        const z = Math.max(.92, Math.min(1.2, (height - 430) / 720));
         stage.style.setProperty("--z", String(z));
       });
       resize.observe(stage);
@@ -85,7 +78,6 @@ export function setLivePortraitScene(name) {
       for (const stop of teardown) stop();
       if (name === "trpg") delete document.documentElement.dataset.layout;
       stage.style.removeProperty("--z");
-      link.remove();
     };
   }
   window.dispatchEvent(new Event("resize"));

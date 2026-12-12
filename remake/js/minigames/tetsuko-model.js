@@ -15,7 +15,7 @@
 import { OUTINGS_FLAG, outingCounts } from "../chapters/ch3-outing-progress.js";
 import { canMeetVisitors, readVisitors, visitorYard, callVisitors } from "./tetsuko-visitors.js";
 
-import { catWallet, readCatShop } from "./tetsuko-shop.js";
+import { catWallet, hasWaitingGuest, readCatShop } from "./tetsuko-shop.js";
 export const TETSUKO_TIME_FLAG = "_tetsuko_time";
 export const RECORD_VERSION = 1;
 export const BLACK_CAT_PHOTO = Object.freeze({ id: "black_cat", name: "裏口の黒猫", memo: "戸の脇でひと休みしていた黒猫。カメラを向けると、じっとこちらを見た。" });
@@ -236,6 +236,13 @@ export function tetsukoPlayedToday(value) {
   const day = Number(value?.day);
   return Number.isFinite(day) && readTetsukoRecord(value).playedDay === day;
 }
+// 最初は店の帰りに紹介される。次の日からは、店で働かない日にもそのまま裏口へ。
+export function tetsukoDropIn(value) {
+  if (!tetsukoVisits(value) || tetsukoPlayedToday(value)) return null;
+  const label = hasWaitingGuest(value) ? "てつことお客さんに会う" : "裏口のてつこに会う";
+  return { label: label + "（時間は進まない）", value: "tetsuko", test: "tokyo-mukai-tetsuko" };
+}
+
 function cleanProps(props) {
   const clean = Object.fromEntries(SLOTS.map(slot => [slot, PROP[props?.[slot]]?.slots.includes(slot) ? props[slot] : null]));
   const seen = new Set();
@@ -1000,7 +1007,7 @@ export function sessionResult(session) {
     album: session.album.map(entry => ({ ...entry, props: { ...entry.props } })),
     treatDay: session.treatDay,
     visitors: readVisitors(session.yard.record),
-    shopping: { purchases: [...session.wallet.purchases], equipped: [...session.wallet.equipped] },
+    shopping: { purchases: [...session.wallet.purchases], equipped: [...session.wallet.equipped], servedMeal: session.yard.servedMeal },
     peaks: session.peaks,
     // この回に伸びる、なかよし（帰る時のハートの数で決まる。上限 VISIT_JOY）。確定点が affection に足す（肉球5つで止まる）。
     care: outcome.gain,

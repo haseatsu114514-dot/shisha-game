@@ -135,7 +135,7 @@ await suite("venue-arrivals", async check => {
       await phase("choice");
       await stanceAt(page);
       await phase("power");
-      await flickFromHandle(page, { touch: false, power: .3 });
+      await flickFromHandle(page, { touch: false });
       await phase("result"); await page.locator(t("axe-action")).click();
     }
     await phase("summary");

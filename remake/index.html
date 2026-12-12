@@ -114,6 +114,7 @@
 <!-- 文字は同梱フォントのみ（remake/fonts/）。外部フォントは読まない＝端末で見た目が変わらない -->
   <link rel="stylesheet" href="css/bundle-base.css">
   <!-- 各ゲームの初回に、この位置で CSS を有効にする。後続の共通スタイルとの優先順も保つ。 -->
+  <template id="styles-axe-rush"><link href="axe-rush/style.css" rel="stylesheet"></template>
   <template id="styles-axe"><link href="css/axe-throw.css" rel="stylesheet"></template>
   <template id="styles-camel-race"><link href="css/camel-race.css" rel="stylesheet"></template>
   <template id="styles-desert-ride"><link href="css/desert-ride.css" rel="stylesheet"></template>
@@ -121,6 +122,7 @@
   <template id="styles-tetsuko">
     <link href="css/tetsuko-time.css" rel="stylesheet">
     <link href="css/tetsuko-theme.css" rel="stylesheet">
+    <link href="css/tetsuko-portrait.css" rel="stylesheet">
   </template>
   <!-- 場面別CSSも元のカスケード位置で展開する。bundles.json が正本。 -->
   <link rel="stylesheet" href="css/bundle-venue.css">
