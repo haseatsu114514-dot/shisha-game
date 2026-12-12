@@ -108,27 +108,53 @@ export function craftReviewLines(cs) {
   return [goodPointOf(cs), improvementOf(cs), ...(cs.mixInfo?.ngReasons || [])].filter(text => typeof text === "string" && text);
 }
 
+// 2026-12-12 オーナー（GPR01・GPR02）「炭をしっかり焼くのはシーシャ作りで当たり前のこと　なのでそういうのは除いて温度管理とか
+// 他の選手と比べると印象に残ったとか、安定してたとかそういう技術を褒められたように感じるコメントのみにして」
+// 「ランクが高いほどテンション高いコメントに」。
+// 炭焼き・穴あけ・蒸らしは褒める対象にしない（全工程の安定を測る時だけ数える）。言い回しは制作ランクの4段
+// （B以下・A・S・SS/SSS）。最上位だけ会場のほかの台と比べて褒める。結果カードで2行に収まる長さ（本文26字まで）。
+export const GOOD_POINT_LINES = Object.freeze({
+  steady: ["提供から最後の調整まで、温度を保てた。", "最後の一口まで、味の輪郭がぶれなかった。",
+    "最後の一口まで温度がぶれない、見事な温度管理！", "温度が最後まで一切ぶれない。会場随一の安定感！"],
+  stable: ["どの工程も崩さず、同じ調子で作り切れた。", "最初から最後まで、手つきに迷いがなかった。",
+    "どの工程も高い精度でそろった、安定の一台！", "全工程が高水準でそろう、ほかを寄せつけない完成度！"],
+  recovery: ["崩れた熱を、最後の調整で立て直せた。", "崩れかけた熱を、最後にきっちり立て直した。",
+    "崩れかけた熱を最後に立て直す、見事な修正力！", "土壇場で熱を完璧に立て直す、会場もうなる腕前！"],
+  finish: ["最後の調整で、熱を適温に整えられた。", "最後の調整で、熱をきっちり合わせてきた。",
+    "最後の一手で熱をぴたりと合わせる、鮮やかな仕上げ！", "最後の一手で熱を完璧に決めた。会場随一の仕上げ！"],
+  serve: ["一口目を、適温で出せた。", "一口目から、温度をぴたりと合わせてきた。",
+    "一口目で温度をぴたりと決める、冴えた提供！", "一口目から温度が完璧。会場でいちばんの立ち上がり！"],
+  // 適温に届かなかった時は、提供と調整のうち一番よかった回を比べて認める（「適温」「成功」とは言わない）。
+  best: ["{label}で、熱の読みがいちばん良かった。", "{label}の熱の読みが、光っていた。",
+    "{label}の熱の読みが、ひときわ光った！", "{label}の熱の読みは、会場でも指折りだった！"],
+});
+/** 褒め方の熱量（0: B以下・不明、1: A、2: S、3: SS・SSS）。確定したランクが無い時は総合点の D〜S の境目で読む。 */
+export function goodPointTier(cs) {
+  const grade = typeof cs?.rank === "string" ? cs.rank
+    : Number.isFinite(cs?.total) ? (cs.total >= 90 ? "S" : cs.total >= 80 ? "A" : "B") : null;
+  return grade === "SS" || grade === "SSS" ? 3 : grade === "S" ? 2 : grade === "A" ? 1 : 0;
+}
+
 /** 実際に完了した工程から一つだけ認める。未記録の成功は推測しない。 */
 export function goodPointOf(cs) {
+  if (!cs) return "";
   const bands = temperatureBands(cs);
   const recorded = result => Number.isFinite(result?.score) && result.score > 0 && !result.failed && !result.skipped;
   const good = result => temperatureStateAtFinish(result, bands) === true;
+  const missed = result => !!result?.failed || temperatureStateAtFinish(result, bands) === false;
   const care = cs.careHistory || [];
-  if (good(cs.pull) && good(care[0]) && good(care[1])) return "今回よかったこと：提供と2回の調整を、適温で仕上げた。";
-  if (care.length >= 2 && good(care[1])) return "今回よかったこと：2回目の調整で適温に整えられた。";
-  if (good(cs.pull)) return "今回よかったこと：適温に整えて提供できた。";
-  if (recorded(cs.heat) && cs.heat.score >= 85) return "今回よかったこと：炭をしっかり焼き、立ち上げの熱を作れた。";
-  if (recorded(cs.holes) && cs.holes.score >= 85) return "今回よかったこと：穴をそろえて空気の通り道を作れた。";
-  if (recorded(cs.steam) && cs.steam.score >= 85) return "今回よかったこと：蒸らしで集中を保てた。";
-  // parts は未実施でも初期値を持つため、完了時に保存される実測結果だけを使う。
+  const tier = goodPointTier(cs);
+  const line = (kind, label = "") => `今回よかったこと：${GOOD_POINT_LINES[kind][tier].replace("{label}", label)}`;
+  if (good(cs.pull) && good(care[0]) && good(care[1])) return line("steady");
+  // 全工程の安定（準備の工程も数える）。4工程以上を記録し、どれも75点以上で差が12点以内。
+  const scores = [cs.holes, cs.heat, cs.steam, cs.pull, care[0], care[1]].filter(recorded).map(result => result.score);
+  if (scores.length >= 4 && Math.min(...scores) >= 75 && Math.max(...scores) - Math.min(...scores) <= 12) return line("stable");
+  if (care.length >= 2 && good(care[1])) return line(missed(cs.pull) || missed(care[0]) ? "recovery" : "finish");
+  if (good(cs.pull)) return line("serve");
   // 同点なら工程順の先頭を選ぶ。低い点を「成功」「適温」と言い換えない。
-  const rounds = [
-    ["穴あけ", cs.holes], ["炭焼き", cs.heat], ["蒸らし", cs.steam],
-    ["提供", cs.pull], ["1回目の調整", care[0]], ["2回目の調整", care[1]],
-  ];
   let best = null;
-  for (const entry of rounds) {
+  for (const entry of [["提供", cs.pull], ["1回目の調整", care[0]], ["2回目の調整", care[1]]]) {
     if (recorded(entry[1]) && (!best || entry[1].score > best[1].score)) best = entry;
   }
-  return best ? `今回よかったこと：今回の工程では、${best[0]}の評価が比較的よかった。` : "";
+  return best ? line("best", best[0]) : "";
 }
