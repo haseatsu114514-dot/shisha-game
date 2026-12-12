@@ -68,21 +68,21 @@ async function tierRow(page) {
     name: node.querySelector(".axe-bar-tier-name").textContent, lock: node.querySelector(".axe-bar-tier-lock")?.textContent || null,
     disabled: node.disabled, pressed: node.getAttribute("aria-pressed") === "true" })));
 }
+const vertical = page => page.evaluate(() => document.documentElement.dataset.vt === "on");
 async function go(page, id) {
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]')); // #796: 新ピンの解錠演出中は選択を受け付けない
-  await hit(page, "pin-" + id); await hit(page, "map-go");
-  await page.locator(t(id === "axe_bar" ? "axe-bar-practice" : "trpg-campaign-notice")).waitFor();
-}
-// 縦画面ではスミの説明を閉じ、表示中の地図から店を選んで決定する。
-async function visitFromPortraitMap(page, id) {
-  if (!await page.evaluate(() => spotCore.state.flags._vertical_map_tutorial_done)) await hit(page, "vt-map-tutorial-skip");
-  await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
-  await hit(page, "vt-chip-wide");
-  await page.locator(".vt-map.overview").waitFor();
-  await hit(page, "vt-pin-" + id);
-  await page.locator(`.vt-pin[data-spot="${id}"][aria-current="true"]`).waitFor({ state: "attached" });
-  await hit(page, "vt-a");
-  if (id === "axe_bar") await page.locator(t("axe-bar-practice")).waitFor();
+  if (await vertical(page)) {
+    // 縦画面ではスミの説明を閉じ、表示中の地図から店を選んで決定する。
+    if (!await page.evaluate(() => spotCore.state.flags._vertical_map_tutorial_done)) await hit(page, "vt-map-tutorial-skip");
+    await hit(page, "vt-chip-wide");
+    await page.locator(".vt-map.overview").waitFor();
+    await hit(page, "vt-pin-" + id);
+    await page.locator(`.vt-pin[data-spot="${id}"][aria-current="true"]`).waitFor({ state: "attached" });
+    await hit(page, "vt-a");
+  } else {
+    await hit(page, "pin-" + id); await hit(page, "map-go");
+  }
+  if (id !== "rest") await page.locator(t(id === "axe_bar" ? "axe-bar-practice" : "trpg-campaign-notice")).waitFor();
 }
 async function phase(page, phase) { await page.waitForFunction(p => document.querySelector('[data-test="axe-game"]')?.dataset.phase === p, phase); }
 // Drive the new default with real board taps and a real mouse/touch drag; never inject scores.
@@ -272,7 +272,7 @@ await suite("play-spots", async runCheck => {
 
   await check("first-play-owner-lesson-then-paid-game", async page => {
     await setup(page, { lessonDone: false }); const before = await value(page);
-    await visitFromPortraitMap(page, "axe_bar"); await hit(page, "axe-bar-practice");
+    await go(page, "axe_bar"); await hit(page, "axe-bar-practice");
     // AXR08: the first paid play starts with Maki's free lesson, before anything is charged.
     const coach = page.locator('[data-test="axe-coach"][data-kind="welcome"]'); await coach.waitFor();
     assert.match(await coach.innerText(), /斧は初めて/);
@@ -286,14 +286,15 @@ await suite("play-spots", async runCheck => {
     const after = await value(page);
     assert.equal(after.money, before.money - 3000); assert.equal(after.records.practice.plays, 1);
     // 昼の地図はバーが閉じている。家で1枠休んで夜の地図から再入店する。
-    await visitFromPortraitMap(page, "rest");
+    await go(page, "rest");
     await page.waitForFunction(() => spotCore.state.slot === 1 || document.querySelector('[data-test="venue-invite-go"]'));
     if (await page.locator(t("venue-invite-go")).count()) {
-      await page.locator(".vt-shell").getByText("そのまま向かう", { exact: true }).click();
+      if (await vertical(page)) await page.locator(".vt-shell").getByText("そのまま向かう", { exact: true }).click();
+      else await hit(page, "venue-invite-go");
       await page.waitForFunction(() => spotCore.state.slot === 1);
     }
     await page.locator(map).waitFor();
-    await visitFromPortraitMap(page, "axe_bar"); await hit(page, "axe-bar-practice");
+    await go(page, "axe_bar"); await hit(page, "axe-bar-practice");
     await page.locator('[data-test="axe-game"][data-tutorial="false"][data-phase="choice"]').waitFor();
     assert.equal(await page.locator('[data-test="axe-coach"]').count(), 0, "The owner's lesson runs only once");
     await hit(page, "axe-cancel"); await page.locator(map).waitFor();
@@ -319,7 +320,7 @@ await suite("play-spots", async runCheck => {
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(label + "-axe-summary-cancel-is-uncommitted", async page => {
       await setup(page); const before = await value(page);
-      await (label === "pc" ? visitFromPortraitMap : go)(page, "axe_bar");
+      await go(page, "axe_bar");
       await hit(page, "axe-bar-practice");
       await finishAxe(page, 3, false);
       assert.deepEqual(await value(page), before, "Scored throws are not a committed venue result before confirmation");

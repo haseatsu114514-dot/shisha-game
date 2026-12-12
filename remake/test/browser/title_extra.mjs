@@ -19,7 +19,8 @@ const KEY = "suien_remake_extra_played";
 const GAMES = ["axe", "trpg", "dj", "camel", "desert"]; // 店番・てつこ・一台勝負はミニゲームとして扱わない
 const ready = (page) => page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
 const openExtra = async (page) => {
-  await page.locator(t("vt-title-extra")).click();
+  const vertical = await page.evaluate(() => document.documentElement.dataset.vt === "on");
+  await page.locator(t(vertical ? "vt-title-extra" : "title-extra")).click();
   await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
 };
 const chips = (page, id) => page.locator(`${t(`extra-chips-${id}`)} .xs-chip`).evaluateAll((ns) => ns.map((n) =>
