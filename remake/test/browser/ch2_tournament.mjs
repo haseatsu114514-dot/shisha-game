@@ -328,6 +328,7 @@ await suite('ch2-tournament',async check=>{
     assert(Number(await page.locator('.go-count').textContent()) < count, '失敗後も元のカウントが進む');
     if (outcome === 'retry') {
       await page.locator(t('retry')).click();
+      await page.locator(dt('retry-assist-no')).click();
       assert.equal(await page.locator(t('defeat')).getAttribute('data-phase'), 'reaction');
       await page.clock.runFor(10000);
       await page.locator(t('ready')).waitFor();
@@ -717,7 +718,8 @@ await suite('ch2-tournament',async check=>{
     assert.doesNotMatch(text,/昔は組を張って|足は洗った/);
     const before=await get(page);const loss=await playAttempt(page,true);assert(loss.flags._ch2_tournament.result.rank>1);
     await page.locator(t('continue')).tap();await page.locator(t('defeat')).waitFor();
-    await page.locator(t('retry')).tap();await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
+    await page.locator(t('retry')).tap();await page.locator(dt('retry-assist-no')).tap();
+    await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
     await page.locator(t('craft-start')).tap();
     // 最終評価だけの試合（FVO01）は途中の板が無い。最初の回を吸い終えた瞬間の状態を、そのまま写して確かめる。
     const retried=await (await page.waitForFunction(()=>{const s=window.__remake?.state,p=s?.flags?._ch2_tournament;
@@ -787,7 +789,7 @@ await suite('ch2-tournament',async check=>{
     assert.deepEqual(restored.flags._ch2_tournament.votes,before.flags._ch2_tournament.votes);
     assert.deepEqual(restored.flavorStock,before.flavorStock);
     assert.equal(restored.stamina,before.stamina);
-    await press(t('retry')); await page.locator(t('ready')).waitFor();
+    await press(t('retry')); await press(dt('retry-assist-no')); await page.locator(t('ready')).waitFor();
     assert.equal((await get(page)).flags._ch2_tournament.attempts,2);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   for (const step of ['pull','care']) for (const touch of [false,true]) await check(`burn-failure-waits-on-result-${step}-${touch?'touch':'pc'}`,async page=>{
@@ -819,7 +821,9 @@ await suite('ch2-tournament',async check=>{
     await page.locator(t('defeat')).waitFor();
     assert.equal(await page.locator('.bench,.result-card').count(),0);
     const retry=page.locator(t('retry'));
-    if(touch) await retry.tap();else await retry.click();
+    const normal=page.locator(dt('retry-assist-no'));
+    if(touch) { await retry.tap(); await normal.tap(); }
+    else { await retry.click(); await normal.click(); }
     await page.locator(t('ready')).waitFor();
     assert.equal((await get(page)).flags._ch2_tournament.losses,1);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
@@ -834,12 +838,14 @@ await suite('ch2-tournament',async check=>{
     }
     await page.locator(t('defeat')).waitFor();
     let s=await get(page);assert(s.flags._ch2_tournament.failure);assert.equal(s.flags._ch2_tournament.history.length,0);
-    await reload(page);await page.locator(t('defeat')).waitFor();await page.locator(t('retry')).click();await page.locator(t('ready')).waitFor();
+    await reload(page);await page.locator(t('defeat')).waitFor();await page.locator(t('retry')).click();
+    await page.locator(dt('retry-assist-no')).click();await page.locator(t('ready')).waitFor();
   });
-  // WIN14: 3敗目からは、再挑戦を押した同じCONTINUE画面で難易度を選ぶ。名前だけ・カウントは止まる・別の窓は出ない。
+  // WIN14: 1敗目からは、再挑戦を押した同じCONTINUE画面で難易度を選ぶ。名前だけ・カウントは止まる・別の窓は出ない。
   for (const touch of [false,true]) await check(`continue-difficulty-in-screen-${touch?'touch':'pc'}`,async page=>{
     const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
-    await seed(page,{stage:'defeat',auto:null,progress:{attempts:3,losses:2,lastLossAttempt:2,failure:'leaf'}});
+    const attempts=touch?1:3;
+    await seed(page,{stage:'defeat',auto:null,progress:{attempts,losses:attempts-1,lastLossAttempt:attempts-1,failure:'leaf'}});
     await page.locator(t('defeat')).waitFor();
     const before=await get(page);
     await press(t('retry'));
@@ -852,8 +858,8 @@ await suite('ch2-tournament',async check=>{
     await page.waitForTimeout(1600);
     assert.equal(await page.locator('.go-count').textContent(),count,'選んでいる間はカウントが止まる');
     const during=await get(page);
-    assert.equal(during.flags._ch2_tournament.attempts,3);
-    assert.equal(during.flags._ch2_tournament.losses,3);
+    assert.equal(during.flags._ch2_tournament.attempts,attempts);
+    assert.equal(during.flags._ch2_tournament.losses,attempts);
     assert.equal(during.flags._ch2_tournament.retryAssist,false);
     assert.equal(during.stamina,before.stamina);assert.deepEqual(during.flavorStock,before.flavorStock);
     await press(dt('retry-assist-no'));await page.locator(t('ready')).waitFor();

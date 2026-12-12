@@ -2350,6 +2350,12 @@
       "run": ["node remake/test/browser/ch4_camel_race.mjs"]
     },
     {
+      "id": "tournament-difficulty",
+      "title": "大会の章別の難易度とイージーの効果",
+      "kind": "quick",
+      "run": ["node remake/test/tournament_difficulty.mjs"]
+    },
+    {
       "id": "tournament-tasting",
       "title": "大会の試喫：工程8割と専門2割、提供から二度の調整、投票と旧保存",
       "kind": "quick",

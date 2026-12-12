@@ -28,10 +28,10 @@ export const TOURNAMENT_RULES_VERSION = 4;
 export const LEGACY_RIVAL_QUALITY = Object.freeze({ ayatori: 82, steve: 80, volk: 84 });
 export const V2_RIVAL_QUALITY = Object.freeze({ ayatori: 86, steve: 85, volk: 88 });
 export const RIVAL_QUALITY = Object.freeze({ ayatori: 84.5, steve: 83.5, volk: 86.5 });
-// 最終評価だけで決める試合（FVO02）で、3人の出来に足す差。途中の票があった頃と同じ優勝率（ふつうの腕前で約5割）にそろえる
-// （`node remake/tools/balance/measure.mjs --chapter 3 --n 300 --seed 1`。C1のふつう: 途中の票 140/300 → 132/300、
-// `--seed 1001 --n 600` で 257 → 264。`--mid-votes` で旧方式）。
+// 最終投票で相手全員の出来に足す点。水位・試喫を含む第3章の初戦は約4割を目安にする。
+// 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH3_FINAL_RIVAL_SHIFT = 3.65;
+const TASTING_RIVAL_SHIFT = 5.25;
 
 const rulesVersion = p => p.rulesVersion === undefined ? 1 : p.rulesVersion;
 export const judgesFor = p => !p || rulesVersion(p) >= 4 ? JUDGES : LEGACY_JUDGES;
@@ -175,7 +175,8 @@ export function tastingEffect(plan, judge) {
  */
 export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
   if (!p || p.result || round !== p.voted || round < 0 || round >= SPEND.length) return false;
-  const judges = judgesFor(p), useRivalForm = rulesVersion(p) >= 3, shift = p.finalOnly ? CH3_FINAL_RIVAL_SHIFT : 0;
+  const judges = judgesFor(p), useRivalForm = rulesVersion(p) >= 3;
+  const shift = !p.finalOnly ? 0 : p.craft?.tastingVersion === 1 ? TASTING_RIVAL_SHIFT : CH3_FINAL_RIVAL_SHIFT;
   const rivals = rivalScores(rivalQuality(p), useRivalForm && p.rivalForm);
   if (!Number.isFinite(performance) || performance < 0 || performance > 100)
     throw new ChapterSaveError(3, "全国大会の工程成績を確認できません", "_ch3_tournament.craft / performance");

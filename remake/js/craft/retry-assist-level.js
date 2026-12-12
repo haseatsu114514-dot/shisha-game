@@ -1,23 +1,23 @@
-// 大会の救済の難易度（WIN13）。3敗でイージー、6敗でベリーイージーも選べる。ライバルの強さは変えない。
+// 大会の救済の難易度（WIN13）。1敗でイージー、6敗でベリーイージーも選べる。ライバルの強さは変えない。
 // 画面（retry-assist.js）と作業台の判定（common.js・holes.js・pull.js）が同じ段を読む。DOM に触れない。
 
-export const RETRY_ASSIST_LOSSES_PER_LEVEL = 3;
+const RETRY_ASSIST_THRESHOLDS = [1, 6];
 /** 0: ノーマル（救済なし）/ 1: イージー / 2: ベリーイージー */
-export const RETRY_ASSIST_MAX_LEVEL = 2;
+export const RETRY_ASSIST_MAX_LEVEL = RETRY_ASSIST_THRESHOLDS.length;
 export const RETRY_ASSIST_NAMES = Object.freeze(["ノーマル", "イージー", "ベリーイージー"]);
 
-// 段ごとの倍率。イージーは導入時（#590）の値のまま。
+// イージーは針と冷え方をゆるめ、炭・吸い出し・穴あけの判定を広げる。
 // slow: 針の遅さ（温度のぶれも割る） / window: 炭・吸い出しの判定の広さ / holesGood: 穴あけの「良」の広さ / cool: 調整中の冷え方
 export const RETRY_ASSIST_EFFECTS = Object.freeze([
   Object.freeze({ slow: 1, window: 1, holesGood: 1, cool: 1 }),
-  Object.freeze({ slow: 1.35, window: 1.5, holesGood: 1.35, cool: .55 }),
+  Object.freeze({ slow: 1.5, window: 1.75, holesGood: 1.5, cool: .5 }),
   Object.freeze({ slow: 3.2, window: 4, holesGood: 3.2, cool: .2 }),
 ]);
 
-/** 負けた回数から、選べるいちばんやさしい段（3敗でイージー・6敗以上でベリーイージー）。 */
+/** 負けた回数から、選べるいちばんやさしい段（1敗でイージー・6敗以上でベリーイージー）。 */
 export function retryAssistLevelFor(losses) {
   const count = Number.isFinite(losses) ? Math.max(0, Math.floor(losses)) : 0;
-  return Math.min(RETRY_ASSIST_MAX_LEVEL, Math.floor(count / RETRY_ASSIST_LOSSES_PER_LEVEL));
+  return RETRY_ASSIST_THRESHOLDS.filter(threshold => count >= threshold).length;
 }
 
 const clampLevel = level => Math.min(RETRY_ASSIST_MAX_LEVEL, Math.max(1, level));

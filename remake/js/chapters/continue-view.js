@@ -81,7 +81,7 @@ export function createContinueView({ script, speaker, character, chapter, lover 
       el("img.go-choice-frame.go-choice-frame-selected", { src: art("neon_retry_frame"), alt: "", "aria-hidden": "true", draggable: "false" })];
   }
   const actions = el("div.end-actions", [retry, quit]);
-  // 3敗目からの「難易度を下げる？」（WIN14）。再挑戦を押した後だけ、同じ画面の中に名前だけの選択肢を出す。
+  // 1敗目からの「難易度を下げる？」（WIN14）。再挑戦を押した後だけ、同じ画面の中に名前だけの選択肢を出す。
   const picker = el("div.go-difficulty", { hidden: true, role: "group", "aria-label": "難易度を下げる？", dataset: { test: "retry-difficulty" } });
   retry.setAttribute("aria-describedby", "continue-return");
   quit.setAttribute("aria-describedby", "continue-return");

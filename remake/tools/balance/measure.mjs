@@ -9,10 +9,11 @@
  * step functions (start → begin/finish ×11), so judge weights, the rival curve and the result are the game's own.
  * `--chapter 5` makes the exhibition's second cup with the supplied double apple 12g (leaf mastery Lv.2, neutral water,
  * the same foil-free rig) and scores the match using the production first- and second-cup votes.
- * `--assist 1|2` plays every run with that retry-assist level (WIN13: 1 = イージー after three losses, 2 = ベリーイージー after six), through the
+ * `--assist 1|2` plays every run with that retry-assist level (WIN13: 1 = イージー after the first loss, 2 = ベリーイージー after six), through the
  * same skill.slow / skill.window the bench uses; the steam dodge easing is not modelled (hits use the same input).
- * `--craft-ranks` also models water-level error, post-hit recovery and extra draws.
- * Chapters 2 and 3 play the current final-only votes (FVO: every judge ranks the four cups once at the end);
+ * Chapters 1–4 include water level and draw preference. `--craft-ranks` also models post-hit recovery and extra draws.
+ * `--profile C2` selects a single development profile for repeated comparisons.
+ * Chapters 2–4 play the current final-only votes (FVO: every judge ranks the four cups once at the end);
  * `--mid-votes` replays the older per-round votes that saves started before 2026-12-12 keep.
  * Uses the game's mix, heat, steam, temperature and final scoring. The Gaussian input
  * model is an explicit approximation of human operation, not a frame simulation.
@@ -166,7 +167,10 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   if (rankBalance) {
     cs.rankSteps = ['setup','mix','holes','heat','steam','pull','care1','care2'];
     cs.rankBoardNodes = boardBuilds[id]?.nodes.length || 0;
-    // 入力モデル。追加の水位誤差は別の乱数列から採り、既存の炭・弾幕の手順を再現できるようにする。
+  }
+  // 本編で水入れがある第1〜4章は、通常の勝率計測でも水位と吸い心地を採点する。
+  // 水位の誤差は別の乱数列にして、他の操作の誤差を変えない。
+  if (chapter <= 4 || rankBalance) {
     const waterRng = mulberry32((fnv("rank-water") ^ seed) >>> 0);
     const scatter = { poor: .095, mid: .035, perfect: .004 }[operation];
     cs.water = clamp(WATER.neutral + scatter * normal(waterRng), 0, 1);
@@ -235,7 +239,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     tied=hajime.points===machine.points;
     attempt.voteAttempt={result:{rank:won?1:2,rows:won?[hajime,machine]:[machine,hajime]}};
   } else if(chapter===4) {
-    // ch4-tournament.js と同じ: 11工程を begin/finish で確定し、8工程目（蒸らし）の後・提供の後・調整1・調整2の後に票が入る。
+    // 本編と同じ11工程を通し、投票の時点は試合の方式に従う。
     const value={chapter:4,cycle:1,weatherSeed:seed,flags:{_ch4:{part:'tournament',read:{ch4_tournament_start:true}}}};
     assert(ch4State.startChapterFourCraft(value,cs));
     if(!finalOnly){const m=value.flags._ch4.match;delete m.finalOnly;m.comparisonBallot=true;}
@@ -248,11 +252,10 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     assert.equal(value.flags._ch4.match.voted,4);
     attempt.voteAttempt={result:{rank:result.rank,rows:result.rows}};
   } else if(chapter===2||chapter===3) {
-    // ch2/ch3-tournament.js と同じ: 蒸らしの後・提供の後・調整1の後・調整2の後に、それまでの工程の平均（最後は総合）で投票する。
+    // 試喫順・ライバルの調子は本編と同じ初戦の値を使い、操作の乱数列とは分ける。
     const tv=chapter===2?ch2Votes:ch3Votes;
-    const p={personalBallots:true,comparisonBallot:!finalOnly,closeRace:true,finalOnly,votes:Object.fromEntries(tv.JUDGES.map(j=>[j,Object.fromEntries(tv.CONTESTANTS.map(c=>[c,0]))])),voted:0,baseVotes:Object.fromEntries(tv.CONTESTANTS.map(c=>[c,1]))};
-    p.rivalForm=drawRivalForm(Object.keys(tv.RIVAL_QUALITY),seed,chapter,1);
-    if(chapter===3) Object.assign(p,{rulesVersion:ch3Votes.TOURNAMENT_RULES_VERSION,tastingPlan:ch3Votes.buildTastingPlan(Math.floor(rng()*0x100000000))});
+    const p=tv.startAttempt({chapter,day:stateModule.state.day,weatherSeed:seed,flags:{}},cs);
+    if(!finalOnly){delete p.finalOnly;p.comparisonBallot=true;}
     p.craft=cs;
     const cast=(round,quality)=>chapter===2?tv.castVotes(p,round,quality):tv.castVotes(p,round,quality,null,0);
     const partial=round=>{
@@ -317,7 +320,10 @@ if (process.argv.includes('--calibrate-poor')) {
     if(wins>=730&&wins<=755) console.log(JSON.stringify({scale:Number(scale.toFixed(3)),wins,coalSigma:config.operations.mid.coalSigma,temperatureSigma:config.operations.mid.temperatureSigma}));
   }
 } else {
-  const selected=boardMode?Object.keys(boardBuilds):process.argv.includes('--star')?['C2','C3']:['C1','C2','C3','C4','C3cap4'];
+  const profile=textOption('--profile', '');
+  const available=boardMode?Object.keys(boardBuilds):process.argv.includes('--star')?['C2','C3']:['C1','C2','C3','C4','C3cap4'];
+  assert(!profile || available.includes(profile), 'unknown profile: '+profile);
+  const selected=profile?[profile]:available;
   const all=[];
   for(const id of selected) for(const operation of ['poor','mid','perfect']) {
     const rows=rowsFor(id,operation), again=rowsFor(id,operation);

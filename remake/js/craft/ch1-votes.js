@@ -23,6 +23,8 @@ export const CH1_WEIGHTS = Object.freeze({
 });
 // 提供以降の共通工程点。穴あけを省く台も同じ分母の取り方で比べる。
 const COMMON_WEIGHTS = [15, 18, 27, 20, 20];
+// 両方式とも第1章の初戦は約6割が目安。桜井式は各回の評価の尺度が違う。
+const RIVAL_SHIFT = { classic: .25, sakurai: 1.47 };
 const emptyVotes = () => Object.fromEntries(CH1_JUDGES.map(j => [j,
   Object.fromEntries(CH1_CONTESTANTS.map(id => [id, 0]))]));
 const byId = (a, b) => CH1_CONTESTANTS.indexOf(a) - CH1_CONTESTANTS.indexOf(b);
@@ -61,9 +63,9 @@ function evaluated(parts, weights, limit) {
   }
   return total / weight;
 }
-function judgeRivals(form, scoreOf, carryP) {
-  const base = Object.fromEntries(Object.keys(CH1_RIVALS).map(id => [id, scoreOf(id)]));
-  const scores = rivalScores(base, form);
+function judgeRivals(p, scoreOf, carryP) {
+  const base = Object.fromEntries(Object.keys(CH1_RIVALS).map(id => [id, scoreOf(id) + (p.rivalShift ?? 0)]));
+  const scores = rivalScores(base, p.rivalForm);
   return Object.fromEntries(Object.entries(scores).map(([id, score]) => [id, liftCh1Rival(score, carryP)]));
 }
 function checkBudget(p, round) {
@@ -85,6 +87,8 @@ export const ch1RoundPoints = (judge, round, progress) => judgeSpendPlan(progres
 export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } = {}) {
   const p = beginCh1Votes(attempt);
   if (p.result || p.voted !== round || round < 0 || round > 3) return false;
+  // 新しい一台で一度だけ決める。旧試合や再開時に補正を追加しない。
+  if (round === 0 && cs.tastingVersion === 1) p.rivalShift = isSakuraiVotes(p) ? RIVAL_SHIFT.sakurai : RIVAL_SHIFT.classic;
   if (isSakuraiVotes(p)) return castSakurai(p, round, cs, carryP, serveBonus);
   const mine = ch1Parts(cs, round), limit = [2, 3, 4, 5][round];
   const bonus = round === 1 ? serveBonus : 0;
@@ -92,7 +96,7 @@ export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } 
   const picks = {}, views = {};
   for (const [judgeIndex, judge] of CH1_JUDGES.entries()) {
     const weights = round && cs.tastingVersion === 1 ? COMMON_WEIGHTS : CH1_WEIGHTS[judge];
-    const scores = judgeRivals(p.rivalForm, id => evaluated(CH1_RIVALS[id], weights, limit), carryP);
+    const scores = judgeRivals(p, id => evaluated(CH1_RIVALS[id], weights, limit), carryP);
     scores.hajime = tastingScore(cs, round, judge, evaluated(mine, weights, limit)) + bonus + drawMatchBonus(judge, round, cs);
     const [first, second] = tournamentBallot(
       CH1_CONTESTANTS, judgeIndex, round, id => scores[id], voteTie,
@@ -144,7 +148,7 @@ function finishCh1Votes(p, cs) {
   p.result = ch1Standings(p, cs.total);
 }
 export function ch1Standings(p, mineTotal) {
-  const base = Object.fromEntries(Object.entries(CH1_RIVALS).map(([id, parts]) => [id, parts.reduce((a, b) => a + b, 0) / parts.length]));
+  const base = Object.fromEntries(Object.entries(CH1_RIVALS).map(([id, parts]) => [id, parts.reduce((a, b) => a + b, 0) / parts.length + (p.rivalShift ?? 0)]));
   const quality = { ...rivalScores(base, p.rivalForm), hajime: mineTotal };
   const points = id => baseVoteOf(p, id) + CH1_JUDGES.reduce((n, j) => n + p.votes[j][id], 0);
   const last = id => CH1_JUDGES.reduce((n, j) => n + (p.finalVotes?.[j]?.[id] || 0), 0);
@@ -256,7 +260,7 @@ function castSakurai(p, round, cs, carryP, serveBonus) {
   checkBudget(p, round);
   const views = {}, picks = {};
   for (const [judgeIndex, judge] of CH1_JUDGES.entries()) {
-    const scores = judgeRivals(p.rivalForm, id => sakuraiRival(id, judge, round, cs.tastingVersion), carryP);
+    const scores = judgeRivals(p, id => sakuraiRival(id, judge, round, cs.tastingVersion), carryP);
     scores.hajime = mine[judge] + drawMatchBonus(judge, round, cs);
     const [first, second] = tournamentBallot(
       CH1_CONTESTANTS, judgeIndex, round, id => scores[id], voteTie,

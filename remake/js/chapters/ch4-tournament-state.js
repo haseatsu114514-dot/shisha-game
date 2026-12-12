@@ -17,10 +17,10 @@ export const CH4_JUDGES = Object.freeze([...LEGACY_JUDGES, "dr_charcoal"]);
 // 版4（2026-11-20 #3916・WIN12「大会自体、7.6.5.3割」）: 版2・版3はふつうの腕前で約6%と厳しすぎたため、
 // 3人の曲線を各回−2.5にして約3割にした（`node remake/tools/balance/measure.mjs --chapter 4 --n 300 --seed 1`）。
 export const CH4_RULES_VERSION = 5;
-// 最終評価だけの試合（FVO03・2026-12-12）で、最後の一回の相手の出来に足す値。途中の票（2・3・2・3点）の試合と
-// 同じ勝率にそろえる（`node remake/tools/balance/measure.mjs --chapter 4 --n 300 --seed 1` と `--mid-votes` の比較）。
-// ふつうの腕前（C1 mid）: 途中の票 47/300 → 最終評価だけ 46/300。--seed 1001 --n 600 では 85 → 90。
+// 最終投票で相手全員の出来に足す点。水位・試喫を含む第4章の初戦は約3割を目安にする。
+// 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH4_FINAL_RIVAL_SHIFT = 1.4;
+const TASTING_RIVAL_SHIFT = .9;
 // 世界大会では元の工程別の実力を4割残す（なるの中盤、シェイクの終盤）。
 export const CH4_RIVAL_FORM_SHARE = 0.6;
 // 穴・熱・提供・調整1・調整2・最終総合。博士は火と、調整後の煙の安定を重く見る。
@@ -115,7 +115,7 @@ function chapterFourCraftStartReady(value, p) {
   return value.flags._ch4.part === "tournament" && !!value.flags._ch4.read.ch4_tournament_start && !p.result;
 }
 
-/** 3敗後の補助は記録済みの敗北だけを数える。旧保存の挑戦回数から敗北を推定しない。 */
+/** 再挑戦の補助は記録済みの敗北だけを数える。旧保存の挑戦回数から敗北を推定しない。 */
 export function chapterFourRetryContext(value) {
   const p = chapterFourMatch(value);
   return { attempts: p.history.length + 1, losses: p.history.filter(entry => entry?.win === false).length,
@@ -268,7 +268,8 @@ export function finishChapterFourStep(value, craft) {
       // 最終評価だけの試合（FVO03）の最後の一回は、相手の台も、はじめと同じく一台の全工程で見る（各回の出来を、審査員ごとの重みで）。
       // その日の調子は全工程に効かせる（工程曲線を4割残すのは途中の空気＝合間の掛け合いだけ）。途中の票を積んでいた頃と同じく、
       // 挑戦ごとに3人の誰もが先頭に立ちうる（最後の回の値だけ・4割を残したままだと、王煙楼が先頭にも2位にも立てない）。
-      rivalRounds = STANDARD_SPEND.map((_, r) => Object.fromEntries(Object.entries(rivalsAt(r, 1)).map(([id, n]) => [id, n + CH4_FINAL_RIVAL_SHIFT])));
+      const shift = craft.tastingVersion === 1 ? TASTING_RIVAL_SHIFT : CH4_FINAL_RIVAL_SHIFT;
+      rivalRounds = STANDARD_SPEND.map((_, r) => Object.fromEntries(Object.entries(rivalsAt(r, 1)).map(([id, n]) => [id, n + shift])));
       quality = Object.fromEntries(Object.keys(rules.curve).map(id =>
         [id, rivalRounds.reduce((sum, row) => sum + row[id], 0) / rivalRounds.length]));
     } else quality = rivalsAt(round);

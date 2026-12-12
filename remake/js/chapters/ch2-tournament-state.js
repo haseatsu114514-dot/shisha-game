@@ -30,9 +30,10 @@ export const SPEND = STANDARD_SPEND;
 // 2026-11-20（#3916・WIN10）: ふつうの腕前の優勝率を約6割にするため、3人とも77/80/78から+6した
 // （`node remake/tools/balance/measure.mjs --chapter 2 --n 300 --seed 1`）。
 export const RIVAL_QUALITY = { ageha: 83, kumicho: 86, kuraudo: 84 };
-// 最終評価だけで決める試合（FVO01）で、3人の出来に足す差。途中の票があった頃と同じ優勝率（ふつうの腕前で約6割）にそろえる
-// （`node remake/tools/balance/measure.mjs --chapter 2 --n 300 --seed 1`。C1のふつう: 途中の票 171/300 → 174/300。`--mid-votes` で旧方式）。
+// 最終投票で相手全員の出来に足す点。水位・試喫を含む第2章の初戦は約5割を目安にする。
+// 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH2_FINAL_RIVAL_SHIFT = 1.8;
+const TASTING_RIVAL_SHIFT = 3.3;
 
 // 審査員の品質比重・好み比重の正本定義（qualityWeight + prefWeight = 1.0）。
 // maxPrefDelta は設定パラメータではなく、BASE_PREF_SCALE * prefWeight から一意に導出する。
@@ -126,22 +127,22 @@ export function finishStep(value, craft) {
 export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
   if (round !== p.voted || round < 0 || round >= SPEND.length) return false;
   if (passFinalOnlyRound(p, round, SPEND.length)) return true;
-  const shift = p.finalOnly ? CH2_FINAL_RIVAL_SHIFT : 0;
-  const quality = Object.fromEntries(Object.entries(rivalScores(RIVAL_QUALITY, p.rivalForm)).map(([id, base]) => {
+  const shift = !p.finalOnly ? 0 : p.craft?.tastingVersion === 1 ? TASTING_RIVAL_SHIFT : CH2_FINAL_RIVAL_SHIFT;
+  const rivals = Object.fromEntries(Object.entries(rivalScores(RIVAL_QUALITY, p.rivalForm)).map(([id, base]) => {
     const lifted = liftRivalScore(base, carryP, 2);
     observeRivalScore(base, carryP, 2, lifted);
     return [id, lifted + shift];
   }));
-  const common = { ...quality, hajime: bounded(performance) };
+  const common = { ...rivals, hajime: bounded(performance) };
   const lastVotes = {}, judges = chapterTwoJudges(p), prefer = {}, amounts = {};
   for (const [judgeIndex, judge] of judges.entries()) {
-    const quality = { ...common, hajime: tastingScore(p.craft, round, judge, common.hajime) };
+    const tasted = tastingScore(p.craft, round, judge, common.hajime);
     const bias = CH2_JUDGE_BIAS[judge];
     const hajimeScore = prefByJudge && judge in prefByJudge
-      ? evaluateJudgeScore(judge, quality.hajime, prefByJudge[judge])
-      : quality.hajime;
+      ? evaluateJudgeScore(judge, tasted, prefByJudge[judge])
+      : tasted;
     const drawBonus = p.finalOnly ? finalDrawBonus(judge, p.craft) : drawMatchBonus(judge, round, p.craft);
-    const scoreOf = (c) => (c === "hajime" ? hajimeScore + drawBonus : quality[c]) + (bias[c] || 0);
+    const scoreOf = (c) => (c === "hajime" ? hajimeScore + drawBonus : common[c]) + (bias[c] || 0);
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, byChapterTwoTie,
       p.comparisonBallot, p.rivalForm,
