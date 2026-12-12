@@ -265,9 +265,15 @@ await suite("ch1-tournament", async check => {
       if (await page.locator('.loading-gate.is-ready').isVisible()) {
         await page.keyboard.press("Enter");
       }
-      // 入場カードの後の対戦画面（#5206）は、プレイヤーと同じくタップで閉じる。
+      // SKIP中でも名乗りの自動送りは通常速。最後の1枚だけタップして、続くVSを別の入力で閉じる。
+      const last = page.locator('.entrance .ent-card.me.in');
+      if (await last.isVisible()) {
+        await last.click({ timeout: Math.max(1, deadline - Date.now()) });
+        await last.waitFor({ state: "detached", timeout: Math.max(1, deadline - Date.now()) });
+      }
+
       const versus = page.locator('.entrance.battle-vs');
-      if (await versus.isVisible()) await versus.click();
+      if (await versus.isVisible()) await versus.click({ timeout: Math.max(1, deadline - Date.now()) });
       const water = page.locator('.bench [data-test="water-confirm"]');
       if (await water.isVisible()) {
         await water.click({ timeout: Math.max(1, deadline - Date.now()) });
