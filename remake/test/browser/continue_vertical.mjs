@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { ENCORE_CUE_SECONDS } from "../../js/chapters/continue-context.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
@@ -37,7 +38,7 @@ async function mount(options) {
 }
 
 // 絵の余白・ポーズが表情ごとに異なるため、画像の中心ではなく顔の中心を実寸で測る。
-async function checkComposition() {
+async function checkComposition(index, seconds) {
   const m = await go.evaluate(async root => {
     const { portraitInfo } = await import("./js/core/data.js");
     const { continueFraming } = await import("./js/chapters/continue-view.js");
@@ -47,12 +48,22 @@ async function checkComposition() {
     const face = continueFraming(portraitInfo(speaker, emotion, portraitStyle));
     const art = image.getBoundingClientRect();
     const bounds = selector => root.querySelector(selector).getBoundingClientRect().toJSON();
+    const caption = root.querySelector(".go-speech-text");
     return { speaker, emotion, count: root.querySelector(".go-count").textContent,
+      cue: root.dataset.cue, last: root.dataset.lastCue, accent: root.dataset.accent,
+      text: caption.textContent, lines: caption.offsetHeight / parseFloat(getComputedStyle(caption).lineHeight),
+      speech: bounds(".go-speech-text"),
       x: art.x + face.cx * art.width, y: art.y + (face.top + face.size / 2) * art.height,
       title: bounds(".encore-logo"), dialogue: bounds(".go-dialogue"),
       retry: bounds(".go-retry"), quit: bounds(".go-quit") };
   });
   const { width, height } = page.viewportSize();
+  assert.equal(m.cue, String(index));
+  assert.equal(m.last, String(index === 13));
+  assert.equal(m.count, String(20 - Math.floor(seconds)));
+  assert.equal(m.accent, String([5, 10, 15].includes(seconds)));
+  assert(m.text && m.lines <= 2.05 && m.speech.top >= m.dialogue.top && m.speech.bottom <= m.dialogue.bottom
+    && m.speech.left >= m.dialogue.left && m.speech.right <= m.dialogue.right, JSON.stringify(m));
   assert(Math.abs(m.x - width / 2) <= 1, JSON.stringify(m));
   assert(m.title.height > 0 && m.title.bottom < m.y && m.y < m.dialogue.top, JSON.stringify(m));
   assert(m.dialogue.bottom <= m.retry.top && m.retry.bottom <= m.quit.top, JSON.stringify(m));
@@ -158,16 +169,21 @@ try {
   await page.clock.runFor(2600);
   assert.deepEqual(await page.evaluate(() => window.continueCalls), [["retry", 2]]);
 
-  // 連敗時の4つの台詞と最後の寄り。演出中の一瞬の揺れを除いて位置を確認する。
+  // 灯火の全14行と最後の寄り。動きを減らす設定で位置と改行を検査する。
+  assert.deepEqual(ENCORE_CUE_SECONDS, [0, 1.3, 2.55, 3.8, 5, 6.8, 8.35, 10, 11.65, 13.35, 15, 16.3, 17.3, 18.3]);
   const lovers = await page.evaluate(async () => Object.keys((await import("./js/chapters/continue-lovers.js")).LOVER_CONTINUE_SCRIPTS));
   for (const viewport of [tall, { width: 320, height: 568 }]) {
     await page.setViewportSize(viewport);
-    for (const variant of [0, ...lovers.map(id => `lover:${id}`)]) {
+    for (const variant of [0, 1, 2, ...lovers.map(id => `lover:${id}`)]) {
       await mount({ variant, reducedMotion: true, context: { chapter: 1, lossOrdinal: 2 } });
-      for (const seconds of [20, 15, 10, 5]) {
-        if (seconds !== 20) await page.clock.fastForward(5000);
-        assert.equal(await count(), String(seconds));
-        await checkComposition();
+      let elapsed = 450; // mount で進めた分
+      for (const [index, seconds] of ENCORE_CUE_SECONDS.entries()) {
+        const target = Math.round(seconds * 1000) + 150;
+        if (index) {
+          await page.clock.fastForward(target - elapsed);
+          elapsed = target;
+        }
+        await checkComposition(index, seconds);
       }
     }
   }

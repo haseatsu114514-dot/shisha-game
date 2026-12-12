@@ -5994,6 +5994,8 @@
       "paths": [
         "remake/css/look-vertical-continue.css",
         "remake/css/continue-encore.css",
+        "remake/js/chapters/continue-context.js",
+        "remake/js/chapters/continue-lovers.js",
         "remake/js/chapters/continue-looks.js",
         "remake/js/looks/vertical.js",
         "remake/js/looks/**",

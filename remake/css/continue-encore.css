@@ -248,8 +248,16 @@
     .encore-motto { animation: light-ink .48s .12s ease-out both; }
     .halo { animation: light-up .75s ease-out; }
   }
+  /* 残り15・10・5秒で少し身を乗り出す。画像の余白に左右されないよう、顔を基準に親を動かす。 */
+  &[data-phase=speaking][data-accent=true] {
+    .go-portrait { animation: light-lean .58s ease-out; }
+    .go-speech-text { animation: light-speak .25s ease-out; }
+  }
+  &[data-phase=speaking] .go-sumi-img.go-beat { animation: light-nod .38s ease-out; }
+  &[data-phase=speaking][data-last-cue=true] .go-portrait { scale: 1.075; }
   &.go-urgent {
     --flame: #ff4809;
+    .go-portrait { scale: 1.04; }
     .go-clock { background: #921813; box-shadow: 0 0 0 3px #ffca76,0 0 40px 8px #ff4005; }
     .go-count { color: white; }
     .go-sumi-img { filter: drop-shadow(0 0 3px #ffcf77) drop-shadow(0 0 18px #ff5c0e); }
@@ -263,6 +271,14 @@
     .go-clock { top: calc(var(--top-margin) + 82px); }
   }
 }
+@keyframes light-lean {
+  32% { transform: translateY(-273px) scale(calc(var(--zoom) * 1.045)); }
+}
+@keyframes light-nod {
+  26% { transform: translateY(10px); }
+  62% { transform: translateY(-3px); }
+}
+@keyframes light-speak { from { translate: 0 9px; scale: .94; } }
 @keyframes light-tick { from { scale: 1.13; } }
 @keyframes light-title { from { opacity: 0; scale: 1.38; } 66% { scale: .96; } }
 @keyframes light-ink { from { clip-path: inset(0 0 100%); } to { clip-path: inset(-20px); } }

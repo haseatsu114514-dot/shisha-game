@@ -7,9 +7,9 @@ export const DEFAULT_CONTINUE_LAYOUT = "manga";
 const CHOICES = [...CONTINUE_LOOKS, "neon"];
 const KEY = "suien_continue_look";
 
-const vertical = () => globalThis.document?.documentElement?.dataset?.look === "vertical";
+export const isVerticalContinue = () => globalThis.document?.documentElement?.dataset?.look === "vertical";
 export function continueLayoutSetting() {
-  if (vertical()) return DEFAULT_CONTINUE_LAYOUT;
+  if (isVerticalContinue()) return DEFAULT_CONTINUE_LAYOUT;
   try {
     const q = new URLSearchParams(location.search).get("continueLook");
     if (CHOICES.includes(q)) localStorage.setItem(KEY, q);
@@ -115,7 +115,7 @@ const BUILD = {
       svg("polygon", { class: "go-manga-fill", points: "801,334 1256,334 1256,508 786,508" }),
       svg("polygon", { class: "go-manga-fill", points: "785,524 1256,524 1256,696 770,696" }),
     ]));
-    if (vertical()) decorateEncore(root, back, fore);
+    if (isVerticalContinue()) decorateEncore(root, back, fore);
     root.querySelector(".go-clock").prepend(el("i.go-manga-burst"));
     root.querySelector(".go-right").prepend(el("span.go-look-name", { text: character, "aria-hidden": "true" }));
   },
