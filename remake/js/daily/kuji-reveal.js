@@ -23,17 +23,9 @@ const hidaneText = (prize) => prize.hidane?.map(({ kind, n }) => `${HIDANE_NAME[
 const ORDER = ["LAST", "S", "A", "B", "C"];
 const bestRank = (results) => ORDER.find((r) => results.some((p) => p.rank === r)) || "C";
 
-/**
- * 縦画面を縦持ちで使っている間は、くじの画面を縦の舞台（core/motion-frame.js・VPO17・VPO20）に出す（今までは回転案内だった）。
- * 縦の構図（VPO20・2026-11-28 オーナー「前の仕様を拡大してるだけに見えるのでちゃんと縦仕様にして　背景作り直すとか」）:
- *   後ろはその店の絵（ぼかして暗く）を画面いっぱいに広げ、カウンターは画面の下の端まで伸ばす。三連窓（動きを減らす設定では黒板）は上の真ん中に、
- *   抽選器はその下に大きく。ガラガラの舞台（1280×720 の座標）は、抽選器と受け皿のまわり（x 340〜1040）が画面の幅いっぱいになる倍率で置き、
- *   舞台の外へもはみ出して描く（css/motions/garagara.css の .vt-kj-stage）。賞の札は縦長の札、連続の結果は2列（端数は最後の1枚を幅いっぱい）。
- * 横の本編は今までどおり #modal。
- */
+// 縦用の描画は幅700の座標で、画面の高さに応じて光・玉受け・題の位置を決める。
+// 既存の光学演出と粒子も同じ範囲で合成する。
 const PORTRAIT_VIEW = { x: 340, w: 700 };
-const PORTRAIT_AXIS_AT = 0.47; // 抽選器の胴の軸を、画面の上から 47% の所に（上に黒板、下にカウンターと玉置き）
-const AXIS_Y = 292; // 抽選器の胴の軸（motions/garagara-stage.js の AY。演出の部品は引く時に読むので、ここに写す）
 function openOverlay(ov) {
   if (!portraitMotion()) {
     layers.modal.replaceChildren(ov);
@@ -52,20 +44,10 @@ function machineHost(ov) {
   const view = { x: PORTRAIT_VIEW.x, y: 0, w: PORTRAIT_VIEW.w, h: 0 };
   function fit() {
     const { W, H } = frameOf(ov), k = W / view.w;
-    const top = H * PORTRAIT_AXIS_AT - AXIS_Y * k;
-    view.y = -top / k;
     view.h = H / k;
-    const drumTop = top + (AXIS_Y - 150) * k;
-    const signScale = Math.max(0.5, Math.min(1.02, (drumTop - 50) / (340 * k)));
-    const signTop = (drumTop - 20 - 340 * signScale * k - top) / k;
-    box.style.transform = `translate(${-view.x * k}px, ${top}px) scale(${k})`;
+    box.style.transform = `translateX(${-view.x * k}px) scale(${k})`;
     for (const key of ["x", "y", "w", "h"]) box.style.setProperty(`--kj-view-${key}`, `${view[key]}px`);
-    box.style.setProperty("--vt-sign-top", `${signTop}px`);
-    box.style.setProperty("--vt-sign-scale", String(signScale));
-    const skipTop = (H - 130 - top) / k;
-    box.style.setProperty("--vt-skip-top", `${skipTop}px`);
-    // 玉置きの下端 y=686 から SKIP まで。短い画面では帯を縮める。
-    box.style.setProperty("--kj-call-scale", String(Math.max(0, Math.min(1, (skipTop - 690) / 206))));
+    box.style.setProperty("--vt-skip-top", `${view.h - 130}px`);
   }
   ov.append(box);
   fit();
@@ -77,8 +59,32 @@ function machineHost(ov) {
 const cardSpot = (host, card) => [640, host.clientHeight / 2, card.offsetWidth / 2, card.offsetHeight / 2];
 
 // 演出の部品は引くときに読み込む（高速送りでは読まない）
-const loadMotion = () => Promise.all([import("../motions/garagara.js"), import("../motions/kuji-fx.js"), import("../motions/garagara-stage.js")])
-  .then(([g, f, s]) => ({ garagara: g.garagara, createFx: f.createFx, light: s.RANK_LIGHT, shopBackdrop: s.shopBackdrop }));
+const loadMotion = () => Promise.all([import("../motions/garagara.js"), import("../motions/kuji-fx.js"),
+  import("../motions/garagara-stage.js"), import("../motions/kuji-night.js")])
+  .then(([g, f, s, night]) => ({ garagara: g.garagara, createFx: f.createFx, light: s.RANK_LIGHT,
+    shopBackdrop: s.shopBackdrop, paintNight: night.paintNight }));
+
+/** 縦の賞札の窓。重ねた花弁と宝石を一度だけ描き、景品の後ろで紋様だけを回す。 */
+function rosette(rank) {
+  const node = el("canvas.kj-rosette", { width: 500, height: 500 });
+  const ctx = node.getContext("2d");
+  if (!ctx) return node;
+  ctx.translate(250, 250);
+  ctx.strokeStyle = rank === "LAST" ? "#d4eaff" : "#ffe098";
+  ctx.fillStyle = rank === "LAST" ? "#aa8bff" : "#fff8ca";
+  const petal = new Path2D("M-59 -138Q-44 -198 0 -235Q44 -198 59 -138M-36 -155L0 -224L36 -155");
+  const jewel = new Path2D("M0 -222L7 -204L0 -186L-7 -204Z");
+  for (const r of [147, 154, 180, 236]) {
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  for (let i = 0; i < 16; i++) {
+    ctx.lineWidth = i % 2 ? 1 : 2;
+    ctx.stroke(petal);
+    ctx.fill(jewel);
+    ctx.rotate(Math.PI / 8);
+  }
+  return node;
+}
 
 /** 景品名は「（50g）」などの括弧の途中で折らない（折るなら括弧の前で） */
 const nameParts = (name) => name.split(/(（[^）]*）)/).filter(Boolean).map((part) => (part.startsWith("（") ? el("span.kj-nowrap", { text: part }) : part));
@@ -88,7 +94,9 @@ function prizeCard(prize, short = false) {
   const dupe = isDupe(prize);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
-    el("div.kj-art", { "aria-hidden": "true" }, [prizeArt(prize, short ? 112 : 232)]),
+    el("div.kj-art", { "aria-hidden": "true" }, [
+      !short && portraitMotion() ? rosette(prize.rank) : null, prizeArt(prize, short ? 112 : 232),
+    ]),
     el("div.kj-body", [
       el("div.kuji-rank", { text: rankWord(prize) }),
       el("div.kuji-name", nameParts(prizeName(prize))),
@@ -107,9 +115,18 @@ function prizeCard(prize, short = false) {
   return card;
 }
 
-/** 札の後ろ: 暗くした店内（kit があれば今の場面の背景を写す）に、賞の色の光 */
-const backdrop = (rank, on = false, kit = null) => el(`div.kj-backdrop${on ? ".on" : ""}`, { "aria-hidden": "true", dataset: { rank } },
-  [...(kit ? [kit.shopBackdrop()] : []), el("i.kj-rays"), el("i.kj-rays.kj-rays-b"), el("i.kj-halo")]);
+/** 抽選器の舞台を引き継ぎ、札の後ろに賞の色の光を重ねる。 */
+function scenery(ov, kit) {
+  const { W, H, portrait } = frameOf(ov);
+  if (!portrait) return kit.shopBackdrop();
+  const width = PORTRAIT_VIEW.w;
+  const sky = el("canvas.kj-prize-night", { width, height: Math.round(H * width / W) });
+  const ctx = sky.getContext("2d");
+  if (ctx) kit.paintNight(ctx, sky.height);
+  return sky;
+}
+const backdrop = (rank, on = false) => el(`div.kj-backdrop${on ? ".on" : ""}`, { "aria-hidden": "true", dataset: { rank } },
+  [el("i.kj-rays"), el("i.kj-rays.kj-rays-b"), el("i.kj-halo")]);
 
 function cardSound(rank, sounds) {
   if (rank === "LAST") sounds.play("finale");
@@ -153,7 +170,7 @@ function revealOne(ov, prize, skip, prev, machine = {}) {
       shown = true;
       prev?.end(); // すぐ SKIP した時も、前の札と重ねて出さない
       ov.dataset.rank = prize.rank;
-      if (kit) back.prepend(kit.shopBackdrop());
+      if (kit) back.prepend(scenery(ov, kit));
       ov.prepend(back, card);
       card.classList.add("reveal");
       back.classList.add("on");
@@ -274,7 +291,8 @@ export function revealMany(results, count, machine = {}) {
       const prizeSounds = createKujiAudio();
       const big = prizeCard(prize);
       big.classList.add("reveal");
-      const glow = backdrop(prize.rank, true, kit);
+      const glow = backdrop(prize.rank, true);
+      if (kit) glow.prepend(scenery(ov, kit));
       const layer = el("div.kj-showcase", { dataset: { rank: prize.rank, test: "kuji-showcase" } }, [glow, big]);
       const end = () => {
         if (!closeShow) return;
@@ -323,7 +341,7 @@ export function revealMany(results, count, machine = {}) {
       kit = loaded;
       panel.classList.remove("kj-wait");
       panel.classList.add("kj-in");
-      if (kit) back.prepend(kit.shopBackdrop());
+      if (kit) back.prepend(scenery(ov, kit));
       back.classList.add("on");
       if (kit && !stillOnly()) {
         fx = kit.createFx(ov, { className: "kj-fx kj-fx-card" });

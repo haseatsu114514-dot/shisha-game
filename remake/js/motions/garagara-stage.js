@@ -283,7 +283,7 @@ function lightLayer(view) {
  * overlays＝手前に重ねる幕（溜めの暗がり・賞の色の染まり・周辺減光）。
  * drum は回す胴（--th に角度を入れる）、handle は一緒に回るハンドル、rig は震えさせる抽選器の束。
  */
-export function stageParts({ look: wanted = "", title, view, marquee } = {}) {
+export function stageParts({ look: wanted = "", title, view } = {}) {
   const look = lookOf(wanted);
   // 胴の厚み: 同じ八角を奥（右上）へ7枚ずらして重ねる
   const sides = [...Array(7)].map((_, i) => el("i.kj-drum-side", { style: { "--i": String(7 - i) } }));
@@ -315,7 +315,7 @@ export function stageParts({ look: wanted = "", title, view, marquee } = {}) {
   const vignette = el("div.kj-vignette", { "aria-hidden": "true" });
   return {
     look, lux: KUJI_LOOKS[look].lux, auraColor: AURA,
-    scene: [shopBackdrop(), toplight, counter, ...(marquee ? [] : [signPart(title)])],
+    scene: [shopBackdrop(), toplight, counter, signPart(title)],
     lights: [light.canvas],
     machine: [rig, el("i.kj-ground.kj-ground-tray"), tray, pillar],
     overlays: [dim, tint, vignette],

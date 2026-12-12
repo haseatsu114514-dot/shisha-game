@@ -5,11 +5,11 @@
    バナーの色は店の抽選器の見た目（s-kuji-look-*）に合わせ、光の筋・きらめき・「大当たり」の帯はくじの演出と同じ描いた絵（img/ui/kuji/）を使う。 */
 
 /* 店の抽選器の見た目ごとの色。kb-1・kb-2＝バナーの地、kb-acc＝縁と字の差し色、kb-glow＝S賞の景品の後ろの光 */
-.vt-sheet-pane .s-kuji-row { --kb-1: #5d3524; --kb-2: #1f110b; --kb-acc: #f1c46c; --kb-glow: #ffb44d; --kb-drum: url("../img/ui/kuji/garagara-drum.webp"); }
-.vt-sheet-pane .s-kuji-row.s-kuji-look-steel { --kb-1: #35516d; --kb-2: #0f1824; --kb-acc: #d6e8f5; --kb-glow: #9fd2ff; --kb-drum: url("../img/ui/kuji/garagara-drum-steel.webp"); }
-.vt-sheet-pane .s-kuji-row.s-kuji-look-brass { --kb-1: #6e1d36; --kb-2: #1e0812; --kb-acc: #f3c95e; --kb-glow: #ffcf66; --kb-drum: url("../img/ui/kuji/garagara-drum-brass.webp"); }
-.vt-sheet-pane .s-kuji-row.s-kuji-look-marble { --kb-1: #13605b; --kb-2: #06201f; --kb-acc: #f6df9b; --kb-glow: #fff0b5; --kb-drum: url("../img/ui/kuji/garagara-drum-marble.webp"); }
-.vt-sheet-pane .s-kuji-row.s-kuji-look-lacquer { --kb-1: #41185a; --kb-2: #07040b; --kb-acc: #f3c95e; --kb-glow: #d98cff; --kb-drum: url("../img/ui/kuji/garagara-drum-lacquer.webp"); }
+.vt-sheet-pane .s-kuji-row { --kb-1: #06717b; --kb-2: #071738; --kb-acc: #f1c46c; --kb-glow: #59ffe4; }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-steel { --kb-1: #35516d; --kb-2: #0f1824; --kb-acc: #d6e8f5; --kb-glow: #9fd2ff; }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-brass { --kb-1: #6e1d36; --kb-2: #1e0812; --kb-acc: #f3c95e; --kb-glow: #ffcf66; }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-marble { --kb-1: #13605b; --kb-2: #06201f; --kb-acc: #f6df9b; --kb-glow: #fff0b5; }
+.vt-sheet-pane .s-kuji-row.s-kuji-look-lacquer { --kb-1: #41185a; --kb-2: #07040b; --kb-acc: #f3c95e; --kb-glow: #d98cff; }
 
 /* 棚の前のひとこと（凛想・店員）: 吹き出し */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-note {
@@ -70,23 +70,21 @@
   background:
     radial-gradient(ellipse at 50% 48%, transparent 24%, #0c061b99 70%, #0c061b 100%) padding-box,
     radial-gradient(ellipse at 52% 48%, var(--kb-1), transparent 72%) padding-box,
-    linear-gradient(150deg, #391858, var(--kb-2) 44%, #271645 72%, #0f091f) padding-box,
+    linear-gradient(150deg, #072445, var(--kb-2) 44%, #16345a 72%, #0f091f) padding-box,
     linear-gradient(130deg, #fff1b7, #ab7637 22%, var(--kb-acc) 39%, #fff7df 54%, #a66b2a 72%, #ffe6a1) border-box;
   box-shadow: inset 0 0 0 2px #0f0618, inset 0 0 0 3px #ffdb864d, 0 calc(.3 * var(--u)) calc(.8 * var(--u)) #2a170f40;
   text-shadow: 0 1px 2px #000a;
 }
-/* 抽選器の胴（その店の見た目の描いた絵）を右上に大きく透かす */
+/* 抽選器の窓枠と同じ菱形の金細工を左右に透かす。 */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-banner::before {
   content: "";
   position: absolute;
   z-index: -2;
-  right: calc(-5.5 * var(--u));
-  top: calc(-1.5 * var(--u));
-  width: calc(17 * var(--u));
-  height: calc(17 * var(--u));
-  background: var(--kb-drum) center / contain no-repeat;
-  opacity: .12;
-  transform: rotate(14deg);
+  inset: 0;
+  background: repeating-linear-gradient(45deg, #ffdc85 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(-45deg, #ffdc85 0 1px, transparent 1px 16px);
+  mask: linear-gradient(90deg, #000, transparent 23% 77%, #000);
+  opacity: .28;
 }
 /* 見出し: PICK UP・くじの名前・1回の値段・「?」 */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-banner-head {
