@@ -59,11 +59,11 @@ export const CH4_CONTEST_MODAL = "ts-contest-modal";
 export function playChapterFourVotes(view, p, { before, rows = chapterFourStandings(p), votes = p.votes, final = false, late = [] } = {}) {
   if (!before) return { moved: false, done: Promise.resolve() };
   return contestCeremony({
-    ballot: { chapter: 4, round: final ? 4 : p.voted, event: "HAZE: GRAND SMOKE", craft: p.craft },
+    ballot: { chapter: 4, round: final ? 4 : p.voted, event: "HAZE: GRAND SMOKE", craft: p.craft, finalOnly: !!p.finalOnly },
     root: view, judges: chapterFourJudges(p), contestants: CH4_CONTESTANTS, votes, before, base: p.baseVotes || {}, rows, quality: p.quality || {},
     buttons: [...(view.closest(".modal-box")?.querySelectorAll(".modal-actions button") || [])],
     late: [...late, view.querySelector(".tournament-result-reason")],
-    sting: { eyebrow: "HAZE: GRAND SMOKE", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final ? "最後の票が入ります" : "審査員の票が入ります" },
+    sting: { eyebrow: "HAZE: GRAND SMOKE", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final && !p.finalOnly ? "最後の票が入ります" : "審査員の票が入ります" },
   });
 }
 

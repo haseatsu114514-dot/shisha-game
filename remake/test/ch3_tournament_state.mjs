@@ -6,7 +6,8 @@ import { newState } from "../js/core/state.js";
 import { CONTESTANTS, JUDGES, SPEND, judgesFor, tournamentProgress, resources, startAttempt,
   beginStep, finishStep, recoverStep, buildTastingPlan, tastingEffect,
   castVotes, standings, recordResult, CH3_PRIZE, TOURNAMENT_RULES_VERSION,
-  LEGACY_RIVAL_QUALITY, V2_RIVAL_QUALITY, RIVAL_QUALITY } from "../js/chapters/ch3-tournament-state.js";
+  LEGACY_RIVAL_QUALITY, V2_RIVAL_QUALITY, RIVAL_QUALITY, CH3_FINAL_RIVAL_SHIFT } from "../js/chapters/ch3-tournament-state.js";
+import { FINAL_ONLY_POINTS } from "../js/chapters/tournament-ballot.js";
 
 const copy = value => JSON.parse(JSON.stringify(value));
 const makeState = () => {
@@ -26,6 +27,9 @@ function legacyRules(p, version) {
   // 接戦の配り方（VBD04）より前の試合。審査の票と見せる票を分けていない。
   delete p.closeRace;
   delete p.judged;
+  // 最終評価だけで決める試合（FVO02）より前の試合。途中の回にも票が入り、比較票を使う。
+  delete p.finalOnly;
+  p.comparisonBallot = true;
   p.tastingPlan = buildTastingPlan(p.tastingSeed, judgesFor(p));
   if (version !== 3) {
     delete p.personalBallots;
@@ -90,6 +94,9 @@ assert.equal(withWater.votes.dr_charcoal.hajime, 0);
 assert.equal(withoutWater.votes.dr_charcoal.hajime, 2);
 
 // 4回の票は各審査員10点。投票の再呼出し、JSON保存・再開でも加算しない。
+// 途中の回にも票が入る旧方式（FVO02 より前に始めた試合）の境界。最終評価だけの試合は末尾で確かめる。
+assert.equal(p.finalOnly, true, "新しい試合は最終評価だけで票を決める");
+delete p.finalOnly; p.comparisonBallot = true;
 let prior = copy(p.votes);
 for (const [round, quality] of [95, 40, 97, 95].entries()) {
   assert.equal(castVotes(p, round, quality), true);
@@ -115,6 +122,7 @@ assert.deepEqual(standings(p).map(row => [row.id, row.rank]),
 
 // 不正な持ち点でも全審査員を一部だけ確定しない。
 const bad = startAttempt(makeState(), craft);
+delete bad.finalOnly; bad.comparisonBallot = true;
 bad.votes.sensu.ayatori = 10;
 const untouched = copy(bad.votes);
 assert.throws(() => castVotes(bad, 0, 90), /持ち点/);
@@ -171,8 +179,13 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
   const fresh = makeState(); fresh.weatherSeed = 0; // 通常の調子で各版の基準値を照合。
   const current = startAttempt(fresh, craft);
   assert.equal(current.rulesVersion, 4);
-  castVotes(current, 0, 84);
-  assert.equal(current.quality.volk, 86.5);
+  for (let round = 0; round < SPEND.length; round++) castVotes(current, round, 84);
+  assert.equal(current.quality.volk, 86.5 + CH3_FINAL_RIVAL_SHIFT, "最終評価だけの試合は旧方式の優勝率へそろえる差を足す");
+  const midState = makeState(); midState.weatherSeed = 0;
+  const midVotes = startAttempt(midState, craft);
+  delete midVotes.finalOnly;
+  castVotes(midVotes, 0, 84);
+  assert.equal(midVotes.quality.volk, 86.5);
   // 版2で始めた試合（2026-11-20以前の途中保存）は、版2の値のまま最後まで進む。
   const v2State = makeState();
   legacyRules(startAttempt(v2State, craft), 2);
@@ -197,6 +210,7 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
   delete current.closeRace; delete current.judged;
   // 接戦の試合（VBD04）も、審査の票は同じ配り方になる。
   const close = startAttempt(makeState(), craft);
+  for (const p of [current, close]) { delete p.finalOnly; p.comparisonBallot = true; }
   for (const p of [v3, current, close]) {
     p.rivalForm = { ayatori: 8, steve: 0, volk: -8 };
     castVotes(p, 0, 85);
@@ -227,7 +241,8 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
     const value = makeState(); value.weatherSeed = 0;
     // 審査員ごとの見方を比べる。見せる票を詰める前の配り方（審査の票と同じ）で照合する。
     const p = startAttempt(value, { ...craft, tournamentStory: { servedAroma } });
-    delete p.closeRace; delete p.judged;
+    delete p.closeRace; delete p.judged; delete p.finalOnly;
+    p.comparisonBallot = true;
     p.tastingPlan[1].uezono.waterAfterSaku = true;
     castVotes(p, 0, 85);
     castVotes(p, 1, 85);
@@ -266,6 +281,52 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
   assert.equal(recordResult(v, 1), result, "A saved winning result is not recomputed");
 }
 console.log("PASS: chapter3 four-person 4x10 voting, conditional citrus, save rollback, retry and honest ranking");
+
+// ---------------------------------------------------------------- 最終評価だけで決める（FVO02）
+// 途中の3回は票を入れずに回だけ進む。最後に4人の審査員が4台を並べ、4・3・2・1 点を配る。試喫の残り香は最後の一口に効く。
+assert(CH3_FINAL_RIVAL_SHIFT > 0 && CH3_FINAL_RIVAL_SHIFT < 5, "旧方式と同じ優勝率へそろえる小さな差");
+for (const quality of [98, 90, 84, 70, 30]) {
+  const v = makeState(), match = startAttempt(v, { careHistory: [{ score: quality }, { score: quality }], total: quality });
+  assert.equal(match.finalOnly, true);
+  assert.equal(match.comparisonBallot, false);
+  for (let round = 0; round < 3; round++) {
+    assert.equal(castVotes(match, round, Math.max(0, quality - 40)), true);
+    assert.equal(match.voted, round + 1);
+    assert.equal(match.lastVotes, null, "途中の回は票を見せない");
+    for (const judge of JUDGES) assert.deepEqual(Object.values(match.votes[judge]), [0, 0, 0, 0], "途中の回に票は入らない");
+    assert.equal(castVotes(match, round, quality), false);
+    assert.equal(tournamentProgress(copy(v)).voted, round + 1, "途中で保存しても同じ回から続く");
+  }
+  assert.throws(() => castVotes(match, 3, NaN), /工程成績/, "最後の回も成績を確かめる");
+  assert.equal(match.voted, 3);
+  assert.equal(castVotes(match, 3, quality), true);
+  for (const judge of JUDGES) {
+    assert.deepEqual(Object.values(match.judged[judge]).sort((a, b) => b - a), [...FINAL_ONLY_POINTS], `${judge}は4・3・2・1点`);
+    assert.equal(Object.values(match.votes[judge]).reduce((a, b) => a + b, 0), 10);
+    assert("tactic" in match.lastVotes[judge], "試喫の残り香は最後の票に記録する");
+  }
+  assert([0, 1, 2].every(round => !match.roundVotes[round]));
+  match.step = 11;
+  const outcome = recordResult(v, quality);
+  assert.equal(outcome.rank, standings({ ...match, votes: match.judged }).find(row => row.id === "hajime").rank);
+  if (outcome.win) {
+    const margin = outcome.rows[0].points - outcome.rows[1].points;
+    assert(margin >= 1 && margin <= 3, "勝つ時は1〜3点差の接戦");
+  }
+  if (quality >= 98) assert.equal(outcome.win, true);
+  if (quality <= 30) assert.equal(outcome.rank, 4);
+}
+{
+  // 最終評価だけの試合の不正な持ち点は、最後の回で全員分を確定しない。
+  const v = makeState(), bad = startAttempt(v, craft);
+  for (let round = 0; round < 3; round++) castVotes(bad, round, 90);
+  bad.votes.sensu.ayatori = 10;
+  const untouched = copy(bad.votes);
+  assert.throws(() => castVotes(bad, 3, 90), /持ち点/);
+  assert.deepEqual(bad.votes, untouched);
+  assert.equal(bad.voted, 3);
+}
+console.log("PASS: chapter3 final-only votes: mid rounds pass without votes, 4 judges deal 4-3-2-1 at the final, legacy rules kept");
 
 // #2031: 賞金の共通化は、章別の結果確定・支払済みフラグ・丸めと上限を変えない。新規支払いは実加算額も記録する。
 // 旧支払ブロックを同じ章モジュールへ戻し、公開recordResultの返却値・例外・全stateを比較する。
