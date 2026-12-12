@@ -58,7 +58,9 @@ export function applyLeafDamage(leaf, amount = 1) {
   if (!leaf || leaf.hp <= 0) return;
   if (!Number.isFinite(leaf.dmg)) leaf.dmg = 0;
   if (!Number.isFinite(leaf.steps)) leaf.steps = 0;
-  leaf.dmg += Math.max(0, Number.isFinite(amount) ? amount : 0);
+  // 吸いすぎ・急な炭替え・暴走を同じ耐久で受ける。耐久指定のない一台は従来どおり。
+  const durability = Number.isFinite(leaf.durability) && leaf.durability > 0 ? leaf.durability : 1;
+  leaf.dmg += Math.max(0, Number.isFinite(amount) ? amount : 0) / durability;
   const target = Math.floor(leaf.dmg);
   while (leaf.steps < target && leaf.hp > 0) { burnFlavorLeaf(leaf); leaf.steps++; }
 }

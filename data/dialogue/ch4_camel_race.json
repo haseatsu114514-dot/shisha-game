@@ -59,14 +59,19 @@
           "text": "日本の店って、どんな感じ？ ここみたいに静か？"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "静かな日もあるし、閉店まで笑い声が止まらない日もあります"
-        },
-        {
-          "speaker": "faris",
-          "face": "normal",
-          "text": "いいな。こっちは夜になると、みんな外のテラスに出る。星を見ながら吸う"
+          "type": "choice",
+          "prompt": "日本の店について聞かれている",
+          "id": "ch4_faris_shop",
+          "choices": [
+            {
+              "text": "日によって違うと話す",
+              "next": "shop_days"
+            },
+            {
+              "text": "常連の二十分を話す",
+              "next": "shop_regular"
+            }
+          ]
         },
         {
           "speaker": "hajime",
@@ -93,7 +98,33 @@
           "face": "",
           "text": "名前を聞いただけで、少しこの街が近くなった気がした。"
         }
-      ]
+      ],
+      "branches": {
+        "shop_days": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "静かな日もあるし、閉店まで笑い声が止まらない日もあります"
+          },
+          {
+            "speaker": "faris",
+            "face": "normal",
+            "text": "いいな。こっちは夜になると、みんな外のテラスに出る。星を見ながら吸う"
+          }
+        ],
+        "shop_regular": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "常連さんが、黙って二十分だけ座っていく店です"
+          },
+          {
+            "speaker": "faris",
+            "face": "normal",
+            "text": "二十分？ こっちは夜になると、みんな外のテラスで星を見ながら吸う"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_camel_invite",

@@ -364,8 +364,8 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     tierRecord: () => ({ cleared: [] }),
     showScreen() {}, layers: { hud: { replaceChildren() {}, classList: { remove() {} } } }, setBg: async () => {},
   }, { "../core/data.js": { bgUrl: id => id }, "../core/extra-games.js": { recordExtraPlay() {} },
-    "../minigames/desert-ride.js": { runDesertRide: async () => ({ results: [] }) },
-    "../minigames/desert-ride-art.js": { loadDesertArt() {}, DESERT_BG: "dunes", DESERT_DUSK_BG: "dusk" },
+    "../minigames/sandboard.js": { runSandboard: async () => ({ results: [] }) },
+    "../minigames/desert-ride-art.js": { DESERT_BG: "dunes", DESERT_DUSK_BG: "dusk" },
     "../daily/romance.js": { playLoverMilestone: async () => duneVisits.push("milestone") } });
   const dubai = await load("chapters/ch5-dubai.js", { chapterFiveTalkIds, ...bondAfter, ...desertRules,
     get state() { return state; }, save() {}, timeOfDay: () => (state.slot ? "night" : "day"), markMet() {}, DB,

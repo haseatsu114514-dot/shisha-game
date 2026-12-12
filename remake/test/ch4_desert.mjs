@@ -862,3 +862,20 @@ test("Naru comes once the top tier is cleared; saves that already met her keep h
   // 壊れた保存でも throw しない
   assert.deepEqual(desertRivals({ desert: "x", growth: { playTiers: { desert: "x" } } }), ["noor"]);
 });
+
+test("the adopted board preserves earlier scores and records the new course separately", () => {
+  const value = { chapter: 4, day: 2, flags: {} };
+  const noor = { won: true, who: "noor", gap: 1 };
+  const old = result(26000, "S", { rulesVersion: 2, tier: "normal", race: noor });
+  recordDesertResult(value, old);
+  const newRace = result(7000, "B", { rulesVersion: 3, tier: "normal", race: noor });
+  assert(recordDesertResult(value, newRace).newBest);
+  assert(!recordDesertResult(value, newRace).newBest);
+  const records = desertRecords(JSON.parse(JSON.stringify(value)));
+  assert.equal(records.bests.normal.score, 26000);
+  assert.equal(records.sandboardBests.normal.score, 7000);
+  assert.equal(records.best.rulesVersion, 3);
+  assert.equal(records.bestRank, "S");
+  assert.equal(records.legacyBest.score, 26000);
+  assert.equal(recordDesertResult(value, old), null);
+});

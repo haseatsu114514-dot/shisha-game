@@ -1020,11 +1020,116 @@
 .vt-sheet-pane .s-log-row > .rs-inl:first-child { color: var(--r-gold); }
 .vt-sheet-pane .s-log-inner { color: var(--r-lilac); }
 
-.vt-sheet-pane .s-dm-loadout-picker .rs-crop { height: 36px; }
-.vt-sheet-pane .s-dm-loadout-picker { display: flex; flex-direction: column; gap: .4em; }
-.vt-sheet-pane .s-dm-loadout-picker .s-opt-grid { order: -2; display: grid; grid-template-columns: minmax(0, 1fr); gap: .35em; }
-.vt-sheet-pane .s-dm-loadout-picker .s-equipment-compare { order: -1; }
-.vt-sheet-pane .s-dm-loadout-picker .s-opt { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: .15em .5em; align-items: center; min-height: 44px; white-space: normal; }
-.vt-sheet-pane .s-dm-loadout-picker .s-opt > * { grid-column: 2; min-width: 0; }
-.vt-sheet-pane .s-dm-loadout-picker .s-opt > .s-opt-art { grid-column: 1; grid-row: 1 / span 4; }
-.vt-sheet-pane .s-dm-loadout-picker .s-opt-badge { color: var(--r-gold); }
+/* 装備欄から開く縦ポスター。初登場の名前帯（.vt-cv-band）と、詰め方・配合の札と決定を使う。
+   作りの CSS は作業台を出すまで読み込まれない。丸いボタンの面取りは外枠と共用。 */
+.vt-shell[data-sheet="menu"][data-layout="full"] .vt-body { display: none; }
+.vt-shell[data-sheet="menu"][data-layout="full"] .vt-sheet-host { border: 0; background: #0b0812; }
+.vt-shell[data-sheet="menu"][data-layout="full"] .vt-sheet-host .rs-body { padding: 0; touch-action: manipulation; }
+.vt-loadout {
+  --accent: #ffda91;
+  --edge: calc(1.4 * var(--u));
+  display: grid;
+  grid-template: auto minmax(calc(14 * var(--u)), 1fr) auto auto auto auto / minmax(0, 1fr);
+  flex: 1 0 auto;
+  isolation: isolate;
+  overflow: clip;
+  padding: max(.5rem, env(safe-area-inset-top)) 0 max(var(--u), var(--safe-b));
+  color: #f8f6ee;
+  background:
+    linear-gradient(#0b0812a6, transparent 27%, #120c1d 57%, #0b0812),
+    url("../img/ui/character_intros/graphic/bg_hajime.webp") 15% top / auto 67% no-repeat;
+  font: 500 max(14px, calc(1.55 * var(--u)))/1.5 var(--gothic);
+}
+.vt-loadout[data-finish="suiha"] { --accent: #90e6d7; }
+.vt-loadout :is(header, footer, .vt-loadout-tools) {
+  display: flex; align-items: center; justify-content: space-between; gap: .6em; padding-inline: var(--edge);
+}
+.vt-loadout header b { font: 700 calc(2.1 * var(--u))/1.2 var(--mincho); letter-spacing: .04em; }
+.vt-loadout header button, .vt-loadout-finishes button {
+  min-height: 44px; padding: 0 .7em; border: 1px solid #ffffff47; border-radius: 1em;
+  background: #120c1de6; font-size: max(13px, calc(1.4 * var(--u))); font-weight: 700;
+}
+.vt-loadout header button:active, .vt-loadout-finishes button:active { background: #483453; }
+.vt-shell[data-sheet="menu"] .vt-loadout button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+
+/* 所持している大会台だけを右に添える。ほかの機材は店と同じ絵の切り抜きと色を保つ。 */
+.vt-loadout-stage {
+  display: flex; min-height: 0; padding: var(--u) var(--edge) 0;
+  background: radial-gradient(ellipse closest-side, #e2caad65, transparent);
+}
+.vt-loadout-art, .vt-loadout-icon { container-type: size; display: grid; place-items: center; }
+.vt-loadout-art { flex: 1; filter: drop-shadow(0 8px 10px #080510aa); }
+.vt-loadout .vt-loadout-model { width: 100%; height: 100%; object-fit: contain; min-height: 0; min-width: 0; }
+.vt-loadout :is(.vt-loadout-art, .vt-loadout-icon) > .rs-crop {
+  height: min(94cqh, 94cqw / var(--crop-ar)); align-self: center;
+}
+.vt-loadout-stand {
+  flex: 0 0 35%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  align-items: center; min-width: 0; padding-bottom: var(--u);
+}
+.vt-loadout-stand span {
+  writing-mode: vertical-rl; padding: .55em .2em; border-inline-start: 2px solid var(--accent);
+  color: #fff6e3; background: #101820de; font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700;
+}
+.vt-loadout-caption { text-align: center; padding-bottom: var(--u); }
+.vt-loadout-band {
+  display: grid; place-items: center; min-height: calc(6 * var(--u)); margin: 0 -8% calc(3 * var(--u));
+  background: #f6f3e9; transform: rotate(-5deg);
+  box-shadow: 0 5px #090e15, 0 10px var(--accent), 0 15px 25px #0009;
+}
+.vt-loadout-name {
+  max-width: 82%; font-size: max(18px, calc(35 * var(--u) / var(--letters, 9))); font-weight: 900;
+  line-height: 1.16; letter-spacing: -.045em; color: #090e15; transform: skewX(-10deg); text-wrap: balance;
+}
+.vt-loadout-spec { color: var(--accent); font-weight: 700; }
+.vt-loadout-note { padding: .2em var(--edge) 0; text-wrap: balance; }
+.vt-loadout-tools { border-top: 1px solid #ffffff2b; padding-block: .35em; min-height: 44px; }
+.vt-loadout-tools > b { margin-right: auto; }
+.vt-loadout-tools > span { font-size: .93em; }
+.vt-loadout-finishes { display: flex; gap: 6px; }
+.vt-loadout-finishes button { min-width: 4.1em; }
+.vt-loadout-finishes [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #120c1d; }
+
+/* 配合の葉と同じ横送り。長い贈り物名と非対応の理由は折り返して残す。 */
+.vt-loadout-cards {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc(12.8 * var(--u)); gap: calc(.8 * var(--u));
+  padding: .5em var(--edge); overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--edge); scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #a78c65 #211627;
+}
+.vt-loadout-cards:not(:has(> :nth-child(3))) { justify-content: center; grid-auto-columns: 46%; }
+.vt-loadout-cards .vt-loadout-card {
+  position: relative; min-width: 0; display: grid; grid-template-rows: calc(7.6 * var(--u)) auto; align-content: start;
+  gap: .3em; padding: .45em .35em; scroll-snap-align: start; text-align: center; overflow-wrap: anywhere;
+  border: 1px solid #ffffff38; border-radius: calc(1.7 * var(--u)); background: #120c1dd9;
+  box-shadow: inset 0 1px #ffffff29; font-size: max(13px, calc(1.45 * var(--u))); line-height: 1.3;
+}
+.vt-loadout-card[aria-pressed="true"] {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, #120c1d);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.vt-loadout-card:disabled { color: #dacee1; cursor: default; }
+.vt-loadout-card:disabled .vt-loadout-icon { opacity: .5; }
+.vt-loadout-badge {
+  grid-row: 1; grid-column: 1; align-self: start; justify-self: start; z-index: 1; border-radius: .4em;
+  background: var(--accent); color: #241509; font-size: 12px; font-weight: 700; padding: .15em .38em;
+}
+.vt-loadout-icon { grid-row: 1; grid-column: 1; }
+.vt-loadout-card:disabled .vt-loadout-badge { align-self: center; background: #371c2bea; color: #ffcfbe; }
+.vt-loadout footer { padding-top: .4em; }
+.vt-loadout footer div {
+  flex: 1; padding: .5em .85em; display: grid; background: #261b2c; border: 1px solid #b99866;
+  border-radius: calc(1.3 * var(--u)); line-height: 1.35;
+}
+.vt-loadout footer span { font-size: .9em; color: #ffe2c2; }
+.vt-loadout footer b { font-size: 1.08em; }
+.vt-loadout .vt-loadout-ok {
+  position: relative; flex: none; width: calc(8.7 * var(--u)); aspect-ratio: 1; border-radius: 50%;
+  background: url("../img/ui/vertical/pad-button.webp") center / cover; color: white;
+  font: 700 calc(2.25 * var(--u)) var(--mincho); text-align: center; text-shadow: 0 2px 6px #0b0812;
+}
+.vt-loadout-ok:disabled { filter: grayscale(1) brightness(.7); }
+@container vtshell (min-aspect-ratio: 39 / 73) {
+  .vt-loadout-cards .vt-loadout-card { grid-template-rows: calc(5.7 * var(--u)) auto; }
+  .vt-loadout .vt-loadout-ok { width: calc(7.2 * var(--u)); }
+  .vt-loadout-band { min-height: calc(5 * var(--u)); }
+}

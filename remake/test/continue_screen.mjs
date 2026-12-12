@@ -121,12 +121,19 @@ try {
         });
         seen.add(await page.locator(".gameover").getAttribute("data-cue"));
         await geometry();
-        const info = await page.locator(".go-sumi-img").evaluate(async image => {
-          // 表情の切替で decode 中に src が変わることがあるため、読み込み完了も待つ。
-          for (let n = 0; n < 3; n++) { try { await image.decode(); break; } catch { await new Promise(r => setTimeout(r, 30)); } }
-          return { complete: image.complete, width: image.naturalWidth, src: image.src };
-        });
-        assert(info.complete && info.width > 0, info.src);
+        // 表情の切替で decode 中に src が変わることがある。停止中のページ時計で再試行を待たない。
+        const portrait = page.locator(".go-sumi-img");
+        for (let n = 0; n < 3; n++) {
+          const info = await portrait.evaluate(async image => {
+            const decoded = await image.decode().then(() => true, () => false);
+            return { decoded, complete: image.complete, width: image.naturalWidth, src: image.src };
+          });
+          if (info.decoded || n === 2) {
+            assert(info.decoded && info.complete && info.width > 0, info.src);
+            break;
+          }
+          await page.waitForTimeout(30);
+        }
         if (await page.locator('[data-test="continue-next"]').isDisabled()) break;
         await page.evaluate(() => document.querySelector('[data-test="continue-next"]').click());
       }
@@ -298,13 +305,17 @@ try {
     if (!url?.includes("backdrop_stage")) throw new Error("Stage backdrop missing");
     const image = new Image(); image.src = url; await image.decode();
   });
-  const echo = async () => page.locator(".go-count-echo").evaluate(el => ({
-    text: el.textContent, height: el.getBoundingClientRect().height,
-    scale: el.closest(".gameover").style.getPropertyValue("--go-count-scale"),
-    opacity: Number(getComputedStyle(el).opacity), transform: getComputedStyle(el).transform,
-    behind: Number(getComputedStyle(el.parentElement).zIndex) < Number(getComputedStyle(document.querySelector(".go-left")).zIndex),
-    inert: getComputedStyle(el.parentElement).pointerEvents === "none"
-  }));
+  const echo = async () => page.locator(".go-count-echo").evaluate(async el => {
+    // page.clock が進めるのは台本の時計。数字の拡大は実時間の CSS 遷移が終わってから測る。
+    await Promise.all(el.getAnimations().filter(a => a.transitionProperty === "transform").map(a => a.finished));
+    return {
+      text: el.textContent, height: el.getBoundingClientRect().height,
+      scale: el.closest(".gameover").style.getPropertyValue("--go-count-scale"),
+      opacity: Number(getComputedStyle(el).opacity), transform: getComputedStyle(el).transform,
+      behind: Number(getComputedStyle(el.parentElement).zIndex) < Number(getComputedStyle(document.querySelector(".go-left")).zIndex),
+      inert: getComputedStyle(el.parentElement).pointerEvents === "none"
+    };
+  });
   const first = await echo();
   assert.equal(first.text, "20");
   assert(first.behind && first.inert && first.opacity > 0 && first.opacity <= .16, "count must be faint and behind the portrait");

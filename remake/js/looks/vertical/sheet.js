@@ -32,7 +32,8 @@ export function createSheetScene(frame) {
     // 十字キーと丸ボタンの段を置かず、その分の高さで商品の札を2列に並べる。売り場の札は写しの見出しの下に出る（sheet-mirror.js）
     const fullShop = inner.kind === "shop" ? !!document.querySelector("#screen > section.shop-paper:not(.shop-entry):not(.done)")
       : inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box.shop-dialog");
-    frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop ? "full" : "";
+    const fullMenu = inner.pane.hasAttribute("data-loadout");
+    frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop || fullMenu ? "full" : "";
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
     const transfer = fullModal && document.querySelector("#modal.show :is(.xfer-handoff-menu, .cycle-options)");
     host.dataset.tone = transfer ? "transfer" : fullShop && inner.kind === "modal" ? "shop" : "";
@@ -43,7 +44,7 @@ export function createSheetScene(frame) {
     })));
     const close = keys.find((key) => key.id === "close");
     frame.setPad({ dirs: ["up", "down"], marks: {}, a: close ? { face: "close", label: inner.kind === "menu" ? "ゲームへ戻る" : "閉じる", text: inner.kind === "menu" ? "ゲームへ戻る" : undefined } : null });
-    frame.setHud(fullModal || fullShop ? "none" : "place", { place: title });
+    frame.setHud(fullModal || fullShop || fullMenu ? "none" : "place", { place: title });
     // はじめてアワードを取った後の案内の②: MENU のアワードの札（award-tutorial.js）
     awardTutorial(frame).syncMenu(inner.kind === "menu");
   }
@@ -65,7 +66,11 @@ export function createSheetScene(frame) {
       const body = host.querySelector(".rs-body");
       if (body) body.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });
     },
-    a() { keys.find((key) => key.id === "close")?.run?.(); },
+    a() {
+      const equip = host.querySelector(".vt-loadout-ok");
+      if (equip) equip.click();
+      else keys.find((key) => key.id === "close")?.run?.();
+    },
     chip(id) { keys.find((key) => key.id === id)?.run?.(); },
     tap() {},
     get kind() { return inner.kind; },

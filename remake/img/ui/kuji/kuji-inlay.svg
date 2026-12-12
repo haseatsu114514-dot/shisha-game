@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 52 44">
+  <g id="side" fill="none" stroke="#803b13" stroke-width="1.3">
+    <path d="M1 20Q11 18 13 3H37M6 18Q19 17 21 6H50M15 16 27 10 39 10"/>
+    <path d="M23 16 29 14 35 16 29 18Z" fill="#fffbdb"/>
+    <circle cx="14" cy="4" r="2" fill="#fffcdd"/>
+  </g>
+  <use xlink:href="#side" transform="translate(0 44) scale(1 -1)"/>
+  <path d="M4 22 14 14 24 22 14 30Z" fill="#fffed2" stroke="#9e5115" stroke-width="1.5"/>
+  <path d="M8 22 14 17 20 22 14 27Z" fill="#b05a14"/>
+  <path d="M24 22H44" stroke="#803b13" stroke-width="1.4"/>
+  <circle cx="46" cy="22" r="2" fill="#803b13"/>
+</svg>
