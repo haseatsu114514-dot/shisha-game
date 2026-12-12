@@ -7,6 +7,7 @@ import { mixMasteryProfile } from "../core/flavor-mastery.js";
 import { steamSecondsOf, steamHeatFor } from "./steam-time.js";
 import { foilHeatProfile } from "./holes_logic.js";
 import { steamClimate } from "./steam-climate.js";
+import { heatPowerFromPicks } from "./heat_logic.js";
 import { coalWarmth } from "./coals.js";
 import { temperatureBands, temperatureFitness, isIdealTemperature, isOptimalTemperature, handlingFactor, usesCraftEquipment } from "./temperature-model.js";
 import { BURST_TEMP, COLD_OUT } from "./temperature-model.js";
@@ -29,7 +30,8 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const { warmup } = foilHeatProfile(cs.holes);
   const coal = coalWarmth(cs);
   const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate");
-  const burn = clamp(.7 + (cs.heat?.heatPower ?? 50) / 100 * .6, .65, 1.3);
+  const heatPower = cs.heat?.heatPower ?? heatPowerFromPicks(cs.heat?.picks);
+  const burn = clamp(.7 + heatPower / 100 * .6, .65, 1.3);
   const pack = cs.pack === "firm" ? .85 : cs.pack === "fluffy" ? 1.08 : 1;
   const grams = cs.mixInfo?.total || Object.values(cs.mix || {}).reduce((a, b) => a + b, 0) || 12;
   const load = clamp(12 / grams, .65, 1.1);

@@ -56,6 +56,8 @@ export function growthChoiceIndex(s, dialogueId, line, hints, optional = false) 
 export const growthFeature = (s, key) => growthEnabled() && Array.isArray(s?.growth?.nodes)
   && s.growth.nodes.some(id => typeof id === "string" && Object.hasOwn(NODE_BY_ID, id) && NODE_BY_ID[id].feature === key);
 
+export const steamRecoveryBonus = s => growthFeature(s, "steamRecovery") ? FEATURES.steamRecovery.bonus : 0;
+
 /** 大一番の胆力は本番の一台だけ。現在体力や日常の体調には書き戻さない。 */
 export function growthCraftCondition(s, mode, condition) {
   if (mode !== "tournament" || !growthSkill(s, "K12")) return condition;

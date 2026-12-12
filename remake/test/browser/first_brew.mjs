@@ -270,6 +270,8 @@ await suite("first-brew", async check => {
     });
     await closeIntro(page);
     await page.locator('[data-test="care-coal-0"]').click();
+    await page.locator('[data-test="care-confirm"]').click();
+    await page.locator('[data-test="care-pull"]').click();
     // Wait for the actual countdown completion; CI frame scheduling can take
     // longer than its nominal duration. Opening help earlier pauses startup.
     await page.waitForFunction(() => !document.querySelector('[data-test="pull-stop"]').disabled);

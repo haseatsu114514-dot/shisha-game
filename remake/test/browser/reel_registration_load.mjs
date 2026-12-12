@@ -28,7 +28,15 @@ async function advanceDialogue(page, touch) {
   if (await page.locator('#vn.active').isVisible()) {
     await page.waitForFunction(() => !document.querySelector('#vn.active')
       || document.querySelector('#vn.active .vn-next.show')
+      || document.querySelector('dialog.station-judge-tablet[open]')
       || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length));
+  }
+  // 受付では会長が店頭タブレット（審査員・大会規則）を向け、「閉じる」まで会話が止まる。
+  const tablet = page.locator('[data-test="close-station-judge-tablet"]');
+  if (await tablet.isVisible()) {
+    await tap(page, '[data-test="close-station-judge-tablet"]', touch);
+    await page.locator('dialog.station-judge-tablet').waitFor({ state: 'detached' });
+    return;
   }
   const choices = page.locator('.vn-choice:visible');
   if (await choices.count()) {
@@ -254,12 +262,11 @@ await suite('reel-registration-load', async check => {
     assert.deepEqual(await snapshot(page), beforeRules);
     await tap(page, '[data-test="day2-guide-close"]', touch);
     await noonMapNext(page, touch);
+    // DAY2の案内は MENU から外した（#4820・#4871）。MENU には出ない
     await tap(page, '[data-test="hud-menu"]', touch);
-    await tap(page, '[data-test="menu-tab-system"]', touch);
-    await tap(page, '[data-test="menu-day2-guide"]', touch);
-    await guide.waitFor();
-    assert.deepEqual(await guide.locator('p').allTextContents(), descriptions);
-    await tap(page, '[data-test="day2-guide-close"]', touch);
+    await page.locator('[data-test="menu-close"]').waitFor();
+    assert.equal(await page.locator('[data-test="menu-day2-guide"]').count(), 0);
+    await tap(page, '[data-test="menu-close"]', touch);
     assert(await page.locator('.map:not(.done)').isVisible());
   }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 

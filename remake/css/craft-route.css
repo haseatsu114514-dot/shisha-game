@@ -211,3 +211,13 @@ html[data-density="phone"] body.craft-stage:not(.game-ds) #stage .result-table[d
 html[data-density="phone"] body.craft-stage:not(.game-ds) #stage .result-table[data-craft-version="sakurai"] .rt-votes {
   min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
 }
+
+.coal-plan-view { display: none; }
+.coal-stove-mark { display: inline-grid; width: 104px; height: 76px; place-items: center; }
+.coal-stove-mark > span { position: relative; display: block; width: 100%; aspect-ratio: 3/2; }
+.coal-stove-mark img { display: block; width: 100%; }
+.coal-stove-mark img + img { position: absolute; width: 24%; transform: translate(-50%,-50%); }
+
+.care-coals-lead:has(.care-speaker-icon), .vtc-care-dialogue p:has(.care-speaker-icon) { display: flex; align-items: center; gap: .65em; }
+.care-speaker-icon { flex: none; width: 2.35em; aspect-ratio: 1; border: 1px solid #d8ad72; border-radius: 50%; background: #21182b; object-fit: cover; }
+.care-speaker-icon.guest { background: radial-gradient(circle at 50% 35%,#ecdabe 17%,transparent 19%),radial-gradient(ellipse at 50% 98%,#ecdabe 32%,transparent 34%),#21182b; }

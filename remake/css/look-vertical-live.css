@@ -509,6 +509,14 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   }
   #stage[data-portrait-scene] .bench-panel { display: flex !important; padding: 10px !important; gap: 12px !important; overflow: auto !important; }
   #stage[data-portrait-scene] .bench .opt-grid { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  #stage[data-portrait-scene="equipment"] .bench:has(.coal-plan-view) { grid-template-rows: auto 0 minmax(0,1fr) !important; }
+  #stage[data-portrait-scene="equipment"] .bench:has(.coal-plan-view) .bench-left { visibility: hidden; }
+  #stage[data-portrait-scene="equipment"] .bench-panel:has(.coal-plan-view) { justify-content: center; }
+  #stage[data-portrait-scene="equipment"] .coal-plan-view { display: grid !important; place-items: center; }
+  #stage[data-portrait-scene="equipment"] .coal-plan-view .coal-stove-mark { width: min(100%, 540px) !important; height: auto !important; }
+  #stage[data-portrait-scene="equipment"] .coal-plan-view + .opt-grid .opt { display: flex !important; flex-direction: column; align-items: center; justify-content: center; min-height: 90px !important; border: 2px solid #a98455; border-radius: 14px; background: linear-gradient(#382b36,#211b28); color: #ffe5b2; }
+  #stage[data-portrait-scene="equipment"] .coal-plan-view + .opt-grid .opt .coal-stove-mark { display: none !important; }
+  #stage[data-portrait-scene="equipment"] .coal-plan-view + .opt-grid .opt:is(:hover,:focus-visible) { border-color: #ffe0a1; background: #513829; }
   #stage[data-portrait-scene] .bench .bench-progress { flex: 1 1 auto !important; }
   #stage[data-portrait-scene] .bench .bench-mode small { display: none !important; }
 }

@@ -44,7 +44,7 @@ export const BOARD_SHAPES = {
   },
   sense: {
     doublePerks: ["-1,0", "5,0"],
-    cells: [["-1,0", "stat", 1, "pull"], ["-2,0", "stat", 1, "heat"], ["-3,0", "stat", 1, "floorTop"], ["1,0", "stat", 1, "breath"], ["2,0", "stat", 1, "dodge", null, "fire_eye"], ["3,0", "stat", 1, "luck"], ["0,-1", "stat", 1, "dodge"], ["0,-2", "stat", 1, "heat", "omen"], ["0,-3", "stat", 1, "dodge"], ["1,-3", "stat", 2, "heat"], ["2,-3", "stat", 2, "breath"], ["3,-3", "stat", 2, "heat"], ["3,-4", "stat", 3, "dodge", "mental"], ["3,-5", "stat", 3, "breath", null, "smoke_breath"], ["2,-5", "stat", 3, "heat", "insurance"], ["1,-5", "stat", 3, "luck"], ["0,-5", "stat", 3, "dodge"], ["5,0", "stat", 2, "pull"], ["6,0", "stat", 2, "floorTop"], ["-2,-2", "stat", 2, "dodge"], ["-2,-3", "stat", 2, "luck"], ["5,-4", "stat", 3, "heat"], ["6,-4", "stat", 3, "heat"], ["4,-6", "stat", 4, "breath"], ["5,-6", "stat", 4, "breath", null, "hairbreadth"], ["4,0", "gate", 2, "pull"], ["-1,-2", "gate", 2, "dodge"], ["4,-4", "gate", 3, "heat"], ["3,-6", "gate", 4, "breath"], ["-3,-1", "spot", 1], ["2,-1", "spot", 1], ["-1,-1", "spot", 1], ["2,-2", "spot", 1], ["1,-2", "spot", 2], ["-2,-1", "spot", 1], ["3,-1", "spot", 1], ["0,-4", "spot", 2], ["2,-4", "spot", 3], ["6,-1", "spot", 2], ["5,-1", "spot", 3], ["-2,-4", "spot", 3], ["-3,-2", "spot", 2], ["6,-3", "spot", 3], ["4,-3", "spot", 4], ["5,-7", "spot", 4], ["2,-7", "spot", 5], ["3,-7", "spot", 4], ["3,-2", "spot", 2]],
+    cells: [["-1,0", "stat", 1, "pull"], ["-2,0", "stat", 1, "heat"], ["-3,0", "stat", 1, "floorTop"], ["1,0", "stat", 1, "breath"], ["2,0", "stat", 1, "dodge", null, "fire_eye"], ["3,0", "stat", 1, "luck"], ["0,-1", "stat", 1, "dodge"], ["0,-2", "stat", 1, "heat", "omen"], ["0,-3", "stat", 1, "dodge", "steamRecovery"], ["1,-3", "stat", 2, "heat"], ["2,-3", "stat", 2, "breath"], ["3,-3", "stat", 2, "heat"], ["3,-4", "stat", 3, "dodge", "mental"], ["3,-5", "stat", 3, "breath", null, "smoke_breath"], ["2,-5", "stat", 3, "heat", "insurance"], ["1,-5", "stat", 3, "luck"], ["0,-5", "stat", 3, "dodge"], ["5,0", "stat", 2, "pull"], ["6,0", "stat", 2, "floorTop"], ["-2,-2", "stat", 2, "dodge"], ["-2,-3", "stat", 2, "luck"], ["5,-4", "stat", 3, "heat"], ["6,-4", "stat", 3, "heat"], ["4,-6", "stat", 4, "breath"], ["5,-6", "stat", 4, "breath", null, "hairbreadth"], ["4,0", "gate", 2, "pull"], ["-1,-2", "gate", 2, "dodge"], ["4,-4", "gate", 3, "heat"], ["3,-6", "gate", 4, "breath"], ["-3,-1", "spot", 1], ["2,-1", "spot", 1], ["-1,-1", "spot", 1], ["2,-2", "spot", 1], ["1,-2", "spot", 2], ["-2,-1", "spot", 1], ["3,-1", "spot", 1], ["0,-4", "spot", 2], ["2,-4", "spot", 3], ["6,-1", "spot", 2], ["5,-1", "spot", 3], ["-2,-4", "spot", 3], ["-3,-2", "spot", 2], ["6,-3", "spot", 3], ["4,-3", "spot", 4], ["5,-7", "spot", 4], ["2,-7", "spot", 5], ["3,-7", "spot", 4], ["3,-2", "spot", 2]],
     edges: [["-1,0", "-2,0"], ["-2,0", "-3,0"], ["1,0", "2,0"], ["2,0", "3,0"], ["0,-1", "0,-2"], ["0,-2", "0,-3"], ["-3,0", "-3,-1"], ["2,0", "2,-1"], ["-1,-1", "-1,0"], ["2,-1", "2,-2"], ["0,-2", "1,-2"], ["-3,-1", "-2,-1"], ["2,-1", "3,-1"], ["0,-3", "1,-3"], ["1,-3", "2,-3"], ["2,-3", "3,-3"], ["3,-3", "3,-4"], ["3,-4", "3,-5"], ["3,-5", "2,-5"], ["2,-5", "1,-5"], ["1,-5", "0,-5"], ["0,-5", "0,-4"], ["0,-4", "0,-3"], ["2,-3", "2,-4"], ["2,-4", "2,-5"], ["3,0", "4,0"], ["4,0", "5,0"], ["5,0", "6,0"], ["6,0", "6,-1"], ["5,0", "5,-1"], ["-1,-1", "-1,-2"], ["-1,-2", "-2,-2"], ["-2,-2", "-2,-3"], ["-2,-3", "-2,-4"], ["-2,-2", "-3,-2"], ["3,-4", "4,-4"], ["4,-4", "5,-4"], ["5,-4", "6,-4"], ["6,-4", "6,-3"], ["4,-4", "4,-3"], ["3,-5", "3,-6"], ["3,-6", "4,-6"], ["4,-6", "5,-6"], ["5,-6", "5,-7"], ["3,-6", "3,-7"], ["3,-3", "3,-2"]],
   },
   wisdom: {
@@ -72,6 +72,7 @@ export const GRID = { w: 6, h: 8 }; // x は −w〜w、y は −h〜0（紋は�
 export const FEATURES = {
   stage: { board: "body", name: "審査員の第一印象", short: "大会の第一印象 ＋0.3点", bonus: 0.3, text: "大会で審査員の第一印象に＋0.3点（人柄の伸びとは別に加点）" },
   omen: { board: "sense", name: "事故の予兆", short: "事故の予兆が見える", text: "事故の予兆（焦げ・熱すぎ・吸いすぎ）が見える" },
+  steamRecovery: { board: "sense", name: "立て直し", short: "蒸らしの被弾後の無敵時間 ＋0.3秒", bonus: 0.3, text: "蒸らしで被弾した後の無敵時間が0.3秒延びる" },
   mental: { board: "sense", name: "弾消しで回復", short: "弾を消すとメンタルも回復", text: "蒸らしで弾を消すと、メンタルも少し回復する" },
   insurance: { board: "sense", name: "一度だけの保険", short: "大会で一度だけ大失敗を防ぐ", text: "大会の一台で一度だけ、大失敗を防ぐ" },
   pairing: { board: "wisdom", name: "配合の相性", short: "配合の相性ヒントが出る", text: "配合の相性ヒントが出る" },
@@ -247,7 +248,7 @@ export const LESSONS = [
     short: "バイトの客足と売上ボーナスが増える", text: "バイトの客足が増え、店からの売上ボーナスが増える", scene: "lesson_minto_calling" },
   { id: "M-S1", cell: "-1,-1", board: "sense", who: "sumi", need: 0, reward: "skill", name: "蒸らしアタック",
     hint: "盤の道が届いたら、スミさんが蒸らしの技を教えてくれる",
-    short: "蒸らしで雑念の言葉を斬れる", text: "蒸らしで雑念の言葉を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
+    short: "蒸らしで雑念の結晶を斬れる", text: "蒸らしで雑念の結晶を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
   { id: "M-S2", cell: "2,-2", board: "sense", who: "adam", need: 5, sig: true, reward: "skill", name: "単体の美学",
     hint: "アダムと仲良くなると、一つの葉で勝負するやり方を教えてもらえそう",
     short: "葉1種だけの「単体で勝負」を選べる", text: "葉1種だけで作る「単体で勝負」を選べる。その葉の熟練度の高さが深みとして評価される", scene: "lesson_adam_single" },
@@ -259,10 +260,10 @@ export const LESSONS = [
     short: "キューブ炭を選べる", text: "キューブ炭を選べる", scene: "ch1_sumi_cube_coals", unlocks: ["_coal_cube_learned"] },
   // 穴あけの「外周24穴」（craft/holes_templates.js）もこの授業で開く（#2020 H。炭を縁に回す置き方と、外周に穴を回す配置を一緒に教わる）。
   // 習得済みの旧セーブは syncLessonFlags が読み込み時にフラグを立てる。
-  { id: "M-W2", cell: "-3,-1", board: "wisdom", who: "sumi", need: 0, ring: 2, reward: "skill", name: "四つ置き・混ぜ置き",
+  { id: "M-W2", cell: "-3,-1", board: "wisdom", who: "sumi", need: 0, ring: 2, reward: "skill", name: "炭の四つ置き",
     hint: "盤の道が届いたら、スミさんが炭と穴の置き方の奥を教えてくれる",
-    short: "炭の四つ置き・混ぜ置き・外周24穴を選べる", text: "炭の四つ置きと、フラット炭とキューブ炭の混ぜ置きを選べる。穴あけで「外周24穴」も選べる",
-    unlocks: ["_coal_four_unlocked", "_coal_mix_unlocked", "_hole_outer24_unlocked"], scene: "lesson_sumi_four" },
+    short: "炭の四つ置き・外周24穴を選べる", text: "同じ炭を四つ使える。穴あけで「外周24穴」も選べる",
+    unlocks: ["_coal_four_unlocked", "_hole_outer24_unlocked"], scene: "lesson_sumi_four" },
   { id: "M-W3", cell: "4,1", board: "wisdom", who: "naru", need: 5, sig: true, reward: "skill", name: "焼き際の見極め",
     hint: "なると仲良くなると、提供する頃合いを話してくれそう",
     short: "琥珀の印で提供すると総合評価が上がる", text: "温度計の琥珀の印に合わせて提供すると、焼き際を見極めた一台として総合評価が少し上がる。味の種類は問わない", scene: "lesson_naru_watch" },

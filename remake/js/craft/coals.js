@@ -1,5 +1,5 @@
 // 初期はフラット／キューブの三角配置。上級配置は交流などの解放フラグで追加する。
-export const COAL_UNLOCK = { cube: "_coal_cube_learned", four: "_coal_four_unlocked", mixed: "_coal_mix_unlocked" };
+export const COAL_UNLOCK = { cube: "_coal_cube_learned", four: "_coal_four_unlocked" };
 export const hasCoalTraining = (flags = {}) => flags[COAL_UNLOCK.cube] === true;
 
 /** 所有品や旧授業から習得を推定しない。setupを通らない自主練も同じ初期条件。 */

@@ -53,7 +53,11 @@ try {
       while (!b.root.isConnected) await new Promise(requestAnimationFrame);
       window.run = mode === 'care' ? T.pull.runCare(cs) : T.pull.runPull(cs);
     }, { mode, temp });
-    if (mode === 'care') await page.locator('[data-test="care-coal-0"]').click();
+    if (mode === 'care') {
+      await page.locator('[data-test="care-coal-0"]').click();
+      await page.locator('[data-test="care-confirm"]').click();
+      await page.locator('[data-test="care-pull"]').click();
+    }
     await page.locator('[data-test="pull-stop"]:not([disabled])').waitFor();
     await page.waitForFunction(() => [...document.querySelectorAll('.bench img[src]')].filter(i => i.getClientRects().length).every(i => i.complete && i.naturalWidth));
     await page.evaluate(() => document.fonts.ready);

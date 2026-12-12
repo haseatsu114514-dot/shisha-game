@@ -22,10 +22,18 @@ async function seed(page, save = SAVED) {
       lifetime: { tournamentWins: 1, tournamentAttempts: 3 } }));
   }, save);
 }
-const openConfig = async (page) => {
-  await page.evaluate(async () => { (await import("./js/scenes/title.js")).openConfig(); });
+// 書き出し／読み込み・引き継ぎコードはタイトルの DATA「引き継ぎ&バックアップ」だけ（#4871 オーナー決定 2026-12-06。設定からは撤去）
+const openTransfer = async (page) => {
+  await page.evaluate(async () => { (await import("./js/scenes/save-transfer.js")).openSaveTransfer(); });
   await page.locator('[data-test="save-export"]').waitFor();
 };
+// 全画面の案内は設定の「画面」に残る
+const openConfig = async (page) => {
+  await page.evaluate(async () => { (await import("./js/scenes/title.js")).openConfig(); });
+  await page.locator('[data-test="cfg-close"]').waitFor();
+};
+// 引き継ぎ&バックアップの小窓の上に重ねて開いた小窓（書き出し・読み込み・説明）
+const TOP = ".xfer-box:not(:has(.xfer-hub))";
 const rawOf = (page) => page.evaluate((keys) => Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])), KEYS);
 // 実寸（画面に出た大きさ）が基準を満たすか。ゲーム全体が縮小表示されるので getBoundingClientRect で測る
 const assertSizes = async (page, selector) => {
@@ -37,7 +45,7 @@ const assertSizes = async (page, selector) => {
   for (const s of sizes) assert(s.h >= 38 && s.w >= 38 && s.font >= 11, `too small: ${JSON.stringify(s)}`);
 };
 const assertReadableDialog = async page => {
-  const layout = await page.locator(".xfer-box").evaluate(async box => {
+  const layout = await page.locator(TOP).evaluate(async box => {
     await Promise.all(box.getAnimations().map(a => a.finished.catch(() => {})));
     const r = box.getBoundingClientRect(), body = box.querySelector(".modal-body");
     const fits = r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
@@ -75,7 +83,7 @@ await suite("save-transfer", async check => {
       assert.deepEqual(await rawOf(recipient), recipientBefore);
       assert.equal(JSON.parse(recipientBefore.suien_remake_save).money, recipientSave.money);
 
-      await openConfig(page);
+      await openTransfer(page);
       await page.locator('[data-test="save-export"]').click();
       const downloadEvent = page.waitForEvent("download");
       await page.locator('[data-test="export-file"]').click();
@@ -84,7 +92,7 @@ await suite("save-transfer", async check => {
       const bytes = await readFile(await download.path());
       assert.match(bytes.toString("utf8"), /^SUIEN-SAVE2:/);
 
-      await openConfig(recipient);
+      await openTransfer(recipient);
       const pick = async () => {
         await recipient.locator('[data-test="save-import"]').click();
         const chooser = recipient.waitForEvent("filechooser");
@@ -139,15 +147,15 @@ await suite("save-transfer", async check => {
       saveConfig();
     });
     const senderSave = await rawOf(page);
-    await page.locator('[data-test="vt-title-save-transfer"]').click();
-    await page.locator('[data-test="sheet-transfer-code-issue"]').click();
-    // タイトルの引き継ぎシートが発行画面に切り替わってから、コピー専用か検査する。
-    await page.locator('[data-test="sheet-export-copy"]').waitFor({ state: "visible" });
-    assert.equal(await page.locator('[data-test="sheet-export-file"]').count(), 0);
-    assert.equal(await page.locator('[data-test="sheet-export-copy"]').count(), 1);
-    const code = await page.locator('[data-test="sheet-export-text"]').inputValue();
+    await openTransfer(page);
+    await page.locator('[data-test="transfer-code-issue"]').click();
+    await page.locator('[data-test="export-copy"]').waitFor({ state: "visible" });
+    assert.equal(await page.locator('[data-test="export-file"]').count(), 0);
+    assert.equal(await page.locator('[data-test="export-copy"]').count(), 1);
+    const code = await page.locator('[data-test="export-text"]').inputValue();
     assert.match(code, /^SUIEN-SAVE2:/);
-    await page.locator('[data-test="sheet-export-close"]').click();
+    await page.locator('[data-test="export-close"]').click();
+    await page.locator('[data-test="transfer-code-close"]').click();
 
     const other = await page.context().browser().newContext({ reducedMotion: "reduce" });
     try {
@@ -207,7 +215,7 @@ await suite("save-transfer", async check => {
 
   await check("export-escape-closes-only-export", async page => {
     await seed(page);
-    await openConfig(page);
+    await openTransfer(page);
     const exportButton = page.locator('[data-test="save-export"]');
     await exportButton.click();
     const dialog = page.locator(".xfer-layer");
@@ -239,11 +247,11 @@ await suite("save-transfer", async check => {
     await dialog.waitFor({ state: "detached" });
     assert(await page.locator('[data-test="save-transfer"]').isVisible());
     assert(await exportButton.evaluate(button => document.activeElement === button));
-    await page.locator('[data-test="cfg-close"]').focus();
+    await page.locator('[data-test="transfer-code-close"]').focus();
     await page.keyboard.press("Tab");
-    assert(await page.locator(".cfg-modal").evaluate(node => node.contains(document.activeElement)));
+    assert(await page.locator(".xfer-box:has(.xfer-hub)").evaluate(node => node.contains(document.activeElement)));
     await page.keyboard.press("Shift+Tab");
-    assert(await page.locator('[data-test="cfg-close"]').evaluate(node => node === document.activeElement));
+    assert(await page.locator('[data-test="transfer-code-close"]').evaluate(node => node === document.activeElement));
   });
 
   await check("retired-slots-are-ignored-on-transfer", async page => {
@@ -273,10 +281,10 @@ await suite("save-transfer", async check => {
     await check(`roundtrip-and-sizes-${label}`, async page => {
       await seed(page);
       const before = await rawOf(page);
-      await openConfig(page);
+      await openTransfer(page);
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-export"]').click();
-      await assertSizes(page, ".xfer-box .modal-actions button");
+      await assertSizes(page, `${TOP} .modal-actions button`);
       await assertReadableDialog(page);
       const text = await page.locator('[data-test="export-text"]').inputValue();
       assert.match(text, /^SUIEN-SAVE2:/);
@@ -296,20 +304,23 @@ await suite("save-transfer", async check => {
     }, { viewport, hasTouch: true });
 
     await check(`save-guide-is-discoverable-${label}`, async page => {
+      // 設定には出さず（#4871）、タイトルの DATA に目的別（引き継ぎコード／ファイル）にまとめる
       await page.locator('[data-test="title-config"]').click();
-      const row = page.locator("[data-test=save-transfer]");
-      // 引っ越しはよく触る音・文字より後の最後のまとまり（#4871）。見出し「セーブの引っ越し」の直後に置く
-      assert.equal(await row.evaluate(node => {
-        const head = node.previousElementSibling;
-        return head?.tagName === "H4" && head.textContent === "セーブの引っ越し" && node.parentElement.lastElementChild === node;
-      }), true);
+      await page.locator('[data-test="cfg-close"]').waitFor();
+      assert.equal(await page.locator('.cfg [data-test="save-export"], .cfg [data-test="save-transfer"]').count(), 0);
+      await page.locator('[data-test="cfg-close"]').click();
+      await page.locator('[data-test="title-save-transfer"]').click();
+      const hub = page.locator("[data-test=save-transfer]");
+      await hub.waitFor();
+      assert.deepEqual(await hub.locator(".xfer-section h4").allTextContents(), ["引き継ぎコード（機種変更・データ削除に）", "ファイルでバックアップ"]);
+      for (const id of ["transfer-code-issue", "transfer-code-import", "save-export", "save-import", "save-transfer-help"]) assert.equal(await hub.locator(`[data-test="${id}"]`).count(), 1, id);
       await assertSizes(page, '[data-test="save-transfer"] button');
       await page.locator('[data-test="save-transfer-help"]').click();
       const guide = await page.locator('[data-test="save-storage-guide"]').textContent();
       for (const phrase of ["同じ配布リンク", "アカウントは不要", "Xアプリの中", "SafariやChrome", "前のセーブが表示されないことがあります", "今のセーブをコピー", "コピーしたセーブを読み込む", "貼り付け", "別の「書き出し」と「読み込み」", "シークレットモード"]) {
         assert(guide.includes(phrase), phrase);
       }
-      await assertSizes(page, ".xfer-box .modal-actions button");
+      await assertSizes(page, `${TOP} .modal-actions button`);
       await assertReadableDialog(page);
     }, { userAgent: iphone, viewport, hasTouch: true });
   }
@@ -317,7 +328,7 @@ await suite("save-transfer", async check => {
   await check("broken-text-is-rejected-and-save-kept", async page => {
     await seed(page);
     const before = await rawOf(page);
-    await openConfig(page);
+    await openTransfer(page);
     const b64 = (o) => "SUIEN-SAVE1:" + Buffer.from(JSON.stringify(o)).toString("base64");
     const bads = ["こわれた文字列", "SUIEN-SAVE1:@@@", "SUIEN-SAVE3:eyJ9",
       b64({ format: "suien-save", version: 1, slots: { suien_remake_slot1: "[1]" } }),
@@ -337,9 +348,9 @@ await suite("save-transfer", async check => {
     const autoKey = "suien_remake_save", manualKey = "suien_remake_slot1";
     await page.evaluate(key => { localStorage.setItem(key, '{"day":12,"schema":99999}'); }, manualKey);
     const before = await rawOf(page);
-    await openConfig(page);
+    await openTransfer(page);
     await page.locator('[data-test="save-export"]').click();
-    assert.doesNotMatch(await page.locator(".xfer-box .modal-body").textContent(), /スロット 1/);
+    assert.doesNotMatch(await page.locator(`${TOP} .modal-body`).textContent(), /スロット 1/);
     const text = await page.locator('[data-test="export-text"]').inputValue();
     const slots = await page.evaluate(async value => (await import("./js/scenes/save-transfer.js")).parseSaveText(value), text);
     assert.deepEqual(slots.map(s => s.key), [autoKey]);
@@ -353,7 +364,7 @@ await suite("save-transfer", async check => {
     await page.evaluate(() => {
       File.prototype.text = () => new Promise((_, reject) => { window.rejectFileRead = reject; });
     });
-    await openConfig(page);
+    await openTransfer(page);
     await page.locator('[data-test="save-import"]').click();
     const input = page.locator('[data-test="import-text"]'), go = page.locator('[data-test="import-go"]');
     await input.fill(text);
@@ -371,7 +382,7 @@ await suite("save-transfer", async check => {
 
   await check("confirm-cancel-keeps-save", async page => {
     await seed(page);
-    await openConfig(page);
+    await openTransfer(page);
     await page.locator('[data-test="save-export"]').click();
     const text = await page.locator('[data-test="export-text"]').inputValue();
     await page.locator('[data-test="export-close"]').click();
@@ -389,10 +400,10 @@ await suite("save-transfer", async check => {
     await seed(page);
     await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("suien_remake_save")); s.chapter = 2; s.day = 18; s.money = 777; localStorage.setItem("suien_remake_slot1", JSON.stringify(s)); });
     const before = await rawOf(page);
-    await openConfig(page);
+    await openTransfer(page);
     await page.locator('[data-test="save-export"]').click();
     await page.locator('[data-test="export-pick-legacy-suien_remake_slot1"]').click();
-    assert.match(await page.locator(".xfer-box .modal-body").textContent(), /書き出す枠：スロット 1（18日目）/);
+    assert.match(await page.locator(`${TOP} .modal-body`).textContent(), /書き出す枠：スロット 1（18日目）/);
     const text = await page.locator('[data-test="export-text"]').inputValue();
     const parsed = await page.evaluate(async v => (await import("./js/scenes/save-transfer.js")).parseSaveText(v), text);
     assert.equal(parsed[0].s.day, 18); assert.equal(parsed[0].s.money, 777);
@@ -407,11 +418,11 @@ await suite("save-transfer", async check => {
       localStorage.setItem("suien_remake_slot1", JSON.stringify(s));
       localStorage.setItem("suien_remake_save", '{"day":5,"schema":99999}');
     });
-    await openConfig(page);
+    await openTransfer(page);
     await page.locator('[data-test="save-export"]').click();
     // 読める枠が旧手動だけなので、選択を挟まず書き出し画面が開く
     const text = await page.locator('[data-test="export-text"]').inputValue();
-    assert.match(await page.locator(".xfer-box .modal-body").textContent(), /読み取れなかった枠は含みません：オートセーブ/);
+    assert.match(await page.locator(`${TOP} .modal-body`).textContent(), /読み取れなかった枠は含みません：オートセーブ/);
     const parsed = await page.evaluate(async v => (await import("./js/scenes/save-transfer.js")).parseSaveText(v), text);
     assert.equal(parsed[0].s.day, 18);
   }, { viewport: { width: 844, height: 390 }, hasTouch: true });
@@ -428,7 +439,7 @@ await suite("save-transfer", async check => {
       let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
       return "SUIEN-SAVE2:" + btoa(bin);
     });
-    await openConfig(page);
+    await openTransfer(page);
     const importPack = async (pickTest) => {
       await page.locator('[data-test="save-import"]').click();
       await page.locator('[data-test="import-text"]').fill(packText);
@@ -445,7 +456,7 @@ await suite("save-transfer", async check => {
     let s = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     assert.equal(s.day, 18); assert.equal(s.money, 777);
     // 同じファイルから今度は AUTO 側を選ぶと、そちらが読み込まれる
-    await openConfig(page);
+    await openTransfer(page);
     await importPack("import-pick-auto");
     assert.match(await page.locator(".xfer-slots").textContent(), /オートセーブ：18日目 → 9日目/);
     await page.evaluate(() => { window.__beforeReload = true; });
