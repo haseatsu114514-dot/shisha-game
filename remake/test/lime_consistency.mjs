@@ -1253,9 +1253,9 @@ function legacySumiBaitoInvite({ tournamentDay = false, fixedNight = null } = {}
   if (!fixed && fixedNight?.(state.day)) return null;
   // 毎回同じ理由にならないよう日付で選ぶ（固定のDAY3とDAY8は別の理由になる）
   const reasons = [
-    "常連の団体が入ってな。人手が足りん",
-    "仕入れの業者と昼が重なってな。手が回らん",
-    "昼に貸切の予約が入った。炭番が一人足りん",
+    "今日は昼から客が重なりそうでな。もう一人欲しい",
+    "昼に仕入れの品が届くんだが、受け取りまで手が回らん",
+    "仕込みがまだ残っててな。店の方を任せたい",
   ];
   return {
     id,
