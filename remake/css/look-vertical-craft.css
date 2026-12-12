@@ -172,6 +172,15 @@
 .vtc-weather > span { display: grid; place-items: center; font-size: calc(1.9 * var(--u)); color: #9fd0ff; }
 .vtc-weather b { font-size: calc(1.4 * var(--u)); font-weight: 700; color: #cfe8ff; }
 .vtc-weather small { font-size: calc(1.15 * var(--u)); font-weight: 700; color: #e8f4ffd9; white-space: nowrap; }
+/* 一台の始まりに一度だけ、左から滑り込んで少し留まり、薄れて消える（2026-12-12 オーナー「ずっと出てると邪魔」）。
+   長さ 3.6s は js/looks/vertical/craft.js の WEATHER_MS と同じ。消すのはこの animationend なので、名前を変える時は js も直す */
+.vtc-weather:not([hidden]) { animation: vtc-weather-flash 3.6s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes vtc-weather-flash {
+  0% { opacity: 0; translate: calc(-3 * var(--u)) 0; }
+  10% { opacity: 1; translate: 0 0; }
+  82% { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 calc(-0.6 * var(--u)); }
+}
 
 /* 制作ランク（試作の案D の置き場所: 右上。絵は本編の D〜SSS） */
 .vt-shell[data-scene="craft"] { --vtc-rank-width: calc(11.2 * var(--u)); --vtc-rank-inset: max(calc(0.6 * var(--u)), env(safe-area-inset-right, 0px)); }
@@ -663,6 +672,9 @@ body.reduce-shake .vtc-intro-flare { display: none; }
   .vtc .vtc-intro :is(.vtc-intro-kicker, .vtc-intro-word span, .vtc-intro-shade) { animation: none; }
   @keyframes vtc-intro-still { 0%, 80% { opacity: 1; } to { opacity: 0; } }
   .vtc *, .vtc *::before, .vtc *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  /* 雨の札は動かさず、同じ長さだけ見せてから消す（animationend で消すので、長さは残す） */
+  .vtc .vtc-weather:not([hidden]) { animation: vtc-weather-still 3.6s linear both !important; }
+  @keyframes vtc-weather-still { 0%, 85% { opacity: 1; } to { opacity: 0; } }
 }
 
 /* 配合のはかり・葉の棚、吸い出しの人物・本編のダイヤル */

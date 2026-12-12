@@ -112,16 +112,16 @@ await suite("portrait-games", async check => {
       await boxesInside(page, ['[data-test="camel-resume"]', '[data-test="camel-restart"]', '[data-test="camel-pause-quit"]'], { tap: 44 });
     }, { ...options, pageEntry: frame("camel.html?skip=1"), pageReadySelector: '[data-test="camel-cups"]' });
 
-    // ボドゲカフェ（TRPG）: 本をめくって物語を選ぶ（TRP11・縦は上下に開く本）→ 表紙 → 卓の会話まで、押す所が縦の画面に収まる（VPG17）
+    // ボドゲカフェ（TRPG）: 本をめくって物語を選ぶ（TRP11・縦は横開きの本の右の頁1枚）→ 表紙 → 卓の会話まで、押す所が縦の画面に収まる（VPG17）
     await check(`trpg-portrait-layout-${suffix}`, async page => {
       const t = name => `[data-test="trpg-${name}"]`;
       assert.equal(await page.evaluate(() => document.documentElement.dataset.layout), "portrait");
       await page.waitForTimeout(1600); // 本棚の幕が上がる
       await boxesInside(page, [t("page-next"), t("campaign-help"), t("bookshelf-open"), t("campaign-close"), t("play-regular-harbor")], { tap: 44 });
-      const book = await page.locator(t("book-spread")).boundingBox();
-      const nextBook = await page.locator(t("page-next")).boundingBox();
-      assert(book.height > book.width * 1.3, `the book opens top to bottom: ${JSON.stringify(book)}`);
-      assert(nextBook.x > book.x + 12 && nextBook.x + nextBook.width < book.x + book.width - 12, "the page arrow stays inside the book frame");
+      const book = await page.locator(t("book-spread")).boundingBox(), arrow = await page.locator(t("page-next")).boundingBox();
+      assert(book.height > book.width * 1.15, `one tall page of a book that opens sideways: ${JSON.stringify(book)}`);
+      assert(arrow.y >= book.y + book.height - 1, "the page arrows sit in one row below the book");
+      assert.equal(await page.locator(".trpg-book-tab:visible").count(), 0, "the vertical shelf shows no bookmark tabs");
       await turnToTrpgBook(page, "trpg-play-ordinary-cup");
       await page.locator(t("play-ordinary-cup")).tap();
       // 初めての卓では、六角サイが表紙の操作を指しながら説明する。
@@ -197,10 +197,11 @@ await suite("portrait-games", async check => {
     await boxesInside(page, actions, { tap: 44 });
     const measurements = await page.locator(actions.join(",")).evaluateAll(buttons => buttons.map(button => {
       const box = button.getBoundingClientRect();
-      const book = button.closest(".trpg-flipbook").getBoundingClientRect();
+      // 縦は横開きの本の右の頁1枚（.trpg-campaign-book が紙面に重なる）
+      const paper = button.closest(".trpg-campaign-book").getBoundingClientRect();
       const cast = button.closest(".trpg-campaign-book").querySelector(".trpg-campaign-book-cast").getBoundingClientRect();
       return {
-        withinPaper: box.top >= book.top + book.height * 0.491 && box.bottom <= book.top + book.height * 0.914,
+        withinPaper: box.top >= paper.top && box.bottom <= paper.bottom && box.left >= paper.left && box.right <= paper.right,
         belowCast: box.top >= cast.bottom,
         receivesInput: button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)),
       };
@@ -208,7 +209,7 @@ await suite("portrait-games", async check => {
     assert.deepEqual(measurements, [
       { withinPaper: true, belowCast: true, receivesInput: true },
       { withinPaper: true, belowCast: true, receivesInput: true },
-    ], "both controls fit on the lower page without covering the cast");
+    ], "both controls fit on the page without covering the cast");
     await page.locator(actions[1]).tap();
     await page.locator('[data-test="trpg-picturebook"]').waitFor();
   }, { ...PHONE, viewport: { width: 320, height: 568 }, pageEntry: frame("trpg.html"), pageReadySelector: '[data-test="trpg-book-spread"]' });

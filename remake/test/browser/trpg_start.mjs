@@ -19,15 +19,26 @@ export async function startTrpgStory(page, keyboard = false) {
 
 /**
  * ボドゲカフェの本選び（見開きの本・TRP11）: 操作の名前（trpg-play-<本> など）から本を割り出し、その頁までめくる。
- * 本の中の操作ではない名前・すでに開いている本なら何もしない。プレイヤーと同じく、上の見出し（しおり）を押してめくる。
+ * 本の中の操作ではない名前・すでに開いている本なら何もしない。プレイヤーと同じく、横では上の見出し（しおり）を押してめくる。
+ * 縦はしおりを出さない（2026-12-12 横開きの本に替えた）ので、本の下の矢印を押して1冊ずつめくる。
  */
 export async function turnToTrpgBook(page, control) {
   const id = /^trpg-(?:play|buy|resume|picturebook|bookmark|memory|book)-(.+)$/.exec(control)?.[1];
   if (!id) return;
   const tab = page.locator(`[data-test="trpg-tab-${id}"]`);
   if (!await tab.count() || await tab.getAttribute("aria-current") === "true") return;
-  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await tab.tap(); else await tab.click();
-  await page.locator(`[data-test="trpg-book-${id}"]:not([hidden]):not([data-flip])`).waitFor();
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  const press = async target => { if (touch) await target.tap(); else await target.click(); };
+  const book = page.locator(`[data-test="trpg-book-${id}"]:not([hidden]):not([data-flip])`);
+  if (await tab.isVisible()) { await press(tab); await book.waitFor(); return; }
+  const tabs = page.locator(".trpg-book-tab");
+  const target = (await tabs.evaluateAll(nodes => nodes.map(node => node.dataset.test))).indexOf(`trpg-tab-${id}`);
+  for (let guard = 0; guard < 20 && await tab.getAttribute("aria-current") !== "true"; guard++) {
+    const at = await tabs.evaluateAll(nodes => nodes.findIndex(node => node.getAttribute("aria-current") === "true"));
+    await press(page.locator(`[data-test="trpg-page-${target > at ? "next" : "prev"}"]`));
+    await page.locator('[data-test="trpg-book-spread"]:not([data-turn])').waitFor();
+  }
+  await book.waitFor();
 }
 
 /**
