@@ -444,9 +444,19 @@
           "text": "……ねぇ、はじめくん。僕ね、はじめくんの煙、好きだよ"
         },
         {
-          "speaker": "hajime",
-          "text": "……ありがとう、ましろちゃん",
-          "face": "normal"
+          "type": "choice",
+          "prompt": "好きな煙について聞かれている",
+          "id": "ch3_practice_smoke",
+          "choices": [
+            {
+              "text": "……ありがとう、と言う",
+              "next": "smoke_thanks"
+            },
+            {
+              "text": "どこが好きか、聞いてみる",
+              "next": "smoke_ask"
+            }
+          ]
         },
         {
           "speaker": "mashiro",
@@ -493,7 +503,23 @@
           "text": "……【技術】と【センス】が上がった。",
           "face": ""
         }
-      ]
+      ],
+      "branches": {
+        "smoke_thanks": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……ありがとう、ましろちゃん"
+          }
+        ],
+        "smoke_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……どこが、好き？"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_mashiro_black_tea",
@@ -1246,19 +1272,19 @@
           "text": "ましろは自分のカップを、こちらのカップから指一本ぶんだけ離して置いた。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "冷えるまで、いてもいいの？"
-        },
-        {
-          "speaker": "mashiro",
-          "face": "surprise",
-          "text": "……え。冷えるまでいるつもり、だったの？"
-        },
-        {
-          "speaker": "mashiro",
-          "face": "smile",
-          "text": "……ふふ。じゃあ、二杯目のお湯も、沸かしておくねぇ"
+          "type": "choice",
+          "prompt": "冷えるまでの時間について聞かれている",
+          "id": "ch3_cup_stay",
+          "choices": [
+            {
+              "text": "冷えるまで、ここにいる",
+              "next": "cup_stay"
+            },
+            {
+              "text": "二杯目のお湯を、先に沸かす",
+              "next": "cup_kettle"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1271,7 +1297,43 @@
             "mashiro": 2
           }
         }
-      ]
+      ],
+      "branches": {
+        "cup_stay": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "冷えるまで、いてもいいの？"
+          },
+          {
+            "speaker": "mashiro",
+            "face": "surprise",
+            "text": "……え。冷えるまでいるつもり、だったの？"
+          },
+          {
+            "speaker": "mashiro",
+            "face": "smile",
+            "text": "……ふふ。じゃあ、二杯目のお湯も、沸かしておくねぇ"
+          }
+        ],
+        "cup_kettle": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "二杯目のお湯、俺が沸かしておくよ"
+          },
+          {
+            "speaker": "mashiro",
+            "face": "surprise",
+            "text": "……え。二杯目まで、いてくれるの？"
+          },
+          {
+            "speaker": "mashiro",
+            "face": "smile",
+            "text": "……ふふ。じゃあ、底を温めるのは僕の番ねぇ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_mashiro_glass_cloth",
@@ -3311,9 +3373,19 @@
           "text": "はじめくん。明日は、もう少し辛くなくても届くかなぁ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "どうだろう。……でも、明日もここで食べたい"
+          "type": "choice",
+          "prompt": "明日のまかないについて聞かれている",
+          "id": "ch3_curry_tomorrow",
+          "choices": [
+            {
+              "text": "明日もここで食べたい",
+              "next": "curry_here"
+            },
+            {
+              "text": "ムカイさんの番も、食べてみたい",
+              "next": "curry_mukai"
+            }
+          ]
         },
         {
           "speaker": "mashiro",
@@ -3335,7 +3407,23 @@
           "face": "normal",
           "text": "（味じゃなくても、届くものはあるんだ）"
         }
-      ]
+      ],
+      "branches": {
+        "curry_here": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "どうだろう。……でも、明日もここで食べたい"
+          }
+        ],
+        "curry_mukai": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "どうだろう。……明日は、ムカイさんの番も食べてみたい"
+          }
+        ]
+      }
     }
   ]
 }

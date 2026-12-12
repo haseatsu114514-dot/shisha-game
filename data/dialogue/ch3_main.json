@@ -355,9 +355,48 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ノートに温度だけ書いていた手を止め、吸っていた時間を隣に書いた。"
+          "text": "ノートに温度だけ書いていた手を止めた。"
+        },
+        {
+          "type": "choice",
+          "prompt": "温度の隣の欄について聞かれている",
+          "id": "ch3_memo_column",
+          "choices": [
+            {
+              "text": "吸っていた時間を書く",
+              "next": "memo_time"
+            },
+            {
+              "text": "灰の色を書く",
+              "next": "memo_ash"
+            }
+          ]
         }
-      ]
+      ],
+      "branches": {
+        "memo_time": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "温度の隣に、吸っていた時間を書いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_memo_time"
+          }
+        ],
+        "memo_ash": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "温度の隣に、炭を替える前の灰の色を書いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_memo_ash"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_abyss_recovery",
@@ -547,7 +586,8 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "前よりは。診てもらいながら、ゆっくりです"
+          "text": "前よりは。診てもらいながら、ゆっくりです",
+          "id": "ch3_work_notes"
         },
         {
           "speaker": "naru",
@@ -671,11 +711,35 @@
         "work_phone_echo": [
           {
             "speaker": "",
-            "text": "水差しを戻し、手を拭いた。分からない味は、今日もましろに頼んだ。"
+            "text": "水差しを戻し、手を拭いた。今日も、ましろと二人で客の台を見た。"
           },
           {
             "speaker": "",
             "text": "味が戻った報告ではない。それでも今なら、自分から声を聞きたかった。"
+          }
+        ],
+        "work_phone_heat": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "店では、分かる熱の変化から先に、お客さんに伝えてます"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "分かるとこから言うのは、ごまかしじゃない"
+          }
+        ],
+        "work_phone_taste": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "店では、分からない味を、同僚に確かめてもらってます"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "頼れる手があるなら、借りとけ"
           }
         ]
       }
@@ -2099,14 +2163,19 @@
           "text": "打ちかけた返事を一度消して、短く送り直した。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "帰ったら、約束の一台を"
-        },
-        {
-          "speaker": "naru",
-          "face": "normal",
-          "text": "もちろん。あと、もうさん付けはいい。同じ目線で話そうぜ"
+          "type": "choice",
+          "prompt": "送り直す返事について聞かれている",
+          "id": "ch3_naru_reply",
+          "choices": [
+            {
+              "text": "帰ったら、約束の一台を",
+              "next": "reply_cup"
+            },
+            {
+              "text": "帰ったら、一緒に飯を",
+              "next": "reply_meal"
+            }
+          ]
         },
         {
           "speaker": "hajime",
@@ -2186,6 +2255,35 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "鞄、見えてました。……俺も、聞けなかった"
+          }
+        ],
+        "reply_cup": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "帰ったら、約束の一台を"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "もちろん。あと、もうさん付けはいい。同じ目線で話そうぜ"
+          }
+        ],
+        "reply_meal": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "帰ったら、一緒に飯を食いましょう。作る前に"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "いいな、飯からだ"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "あと、もうさん付けはいい。同じ目線で話そうぜ"
           }
         ]
       },
@@ -2748,6 +2846,13 @@
           "text": "あと、作れない日は、お茶でいいってことも"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_farewell_watch",
+          "next_true": "eyes_watch_report",
+          "next_false": "eyes_ask_report_check"
+        },
+        {
           "speaker": "sumi",
           "face": "smile",
           "text": "……そうか。なら、明日からここで使え"
@@ -2786,6 +2891,28 @@
             "speaker": "tsumugi",
             "face": "normal",
             "text": "……はい。応募した絵を、見てください"
+          }
+        ],
+        "eyes_ask_report_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_farewell_ask",
+            "next_true": "eyes_ask_report"
+          }
+        ],
+        "eyes_watch_report": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "最初は口より目を使えって。言われたとおり、まず見てきました"
+          }
+        ],
+        "eyes_ask_report": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "分からない時は、ムカイさんに聞きました。聞いても、怒られませんでした"
           }
         ]
       }

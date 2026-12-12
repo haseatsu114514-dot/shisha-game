@@ -792,13 +792,27 @@ console.log("PASS: park day/night rotation, old saves, SAVE/LOAD and duplicate c
       assert.deepEqual(scene.branches[call.next_true], [{ ...before[0], text: before[0].text.replace("あんちゃん", "兄弟") }]);
       lines.splice(index, 1, ...before);
     }
-    assert(lines.length >= 12, `${id}: a full scene, not a stub`);
-    assert(lines.every(line => !line.type && typeof line.text === "string" && line.text.length > 0));
+    // 返事の選択（#5225）は、どちらを選んでも台詞だけの一本道になる。選べる道ごとに同じ条件を確かめる
+    let paths = [[]];
+    for (const line of lines) {
+      if (line.type !== "choice") { paths = paths.map(path => [...path, line]); continue; }
+      assert.match(line.prompt, /について聞かれている$/, `${id}: the choice says what is being asked`);
+      assert.equal(line.choices.length, 2, `${id}: a two-way answer`);
+      paths = paths.flatMap(path => line.choices.map(choice => {
+        const branch = scene.branches[choice.next];
+        assert(branch?.length > 0, `${id}: ${choice.next} has lines`);
+        return [...path, ...branch];
+      }));
+    }
+    for (const path of paths) {
+      assert(path.length >= 12, `${id}: a full scene, not a stub`);
+      assert(path.every(line => !line.type && typeof line.text === "string" && line.text.length > 0));
+      if (id !== "ch3_home_call_sumi_pocket") assert(path.filter(line => line.speaker === from).length >= 4, `${id}: ${from} speaks`);
+      const text = path.map(line => line.text).join("\n");
+      assert.doesNotMatch(text, /大会|ダブルアップル|舌|なるさん/, `${id}: readable before and after the taste returns, apart from the story`);
+      assert.match(text, /スマホ|電話|通話/, `${id}: reads as a call`);
+    }
     assert.equal(scene.metadata, undefined, `${id}: no reward or background override`);
-    if (id !== "ch3_home_call_sumi_pocket") assert(lines.filter(line => line.speaker === from).length >= 4, `${id}: ${from} speaks`);
-    const text = lines.map(line => line.text).join("\n");
-    assert.doesNotMatch(text, /大会|ダブルアップル|舌|なるさん/, `${id}: readable before and after the taste returns, apart from the story`);
-    assert.match(text, /スマホ|電話|通話/, `${id}: reads as a call`);
   }
 }
 console.log("PASS: home calls replace a Tokyo rest one at a time, only from contacts and only before the national tournament");
