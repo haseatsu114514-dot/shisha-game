@@ -1437,11 +1437,20 @@
       },
       "lines": [
         {
-          "type": "condition",
-          "condition_type": "confession_timing",
-          "timing": "later",
-          "next_true": "walk_later",
-          "next_false": "walk_other"
+          "id": "hiyori_walk_open_1",
+          "speaker": "",
+          "text": "tonariを出て、帰り道。ひよりさんが歩幅を少し緩めた。"
+        },
+        {
+          "id": "hiyori_walk_open_2",
+          "speaker": "hajime",
+          "text": "ひよりさん。さっきの話の続き、いいですか"
+        },
+        {
+          "id": "hiyori_walk_open_3",
+          "speaker": "hiyori",
+          "text": "……うん。実は私も、まだ帰りたくなかった……",
+          "face": "love_blush"
         },
         {
           "speaker": "",
@@ -1500,7 +1509,7 @@
           ]
         }
       ],
-      "comment": "#5259: 入りの三行は、締めくくり（hiyori_bond_finale「続きは、帰り道で」）と同じ章・同じ日で今夜の同行者がひよりなら walk_now（現稿）、それ以外は walk_later（後日）、締めくくりの章・日の記録がない旧保存は walk_unrecorded（過去の約束を引用しない）。判定は daily/romance.js の hiyoriConfessionTiming（condition_type confession_timing）。条件フックが無い再生（ギャラリー等）は現稿。",
+      "comment": "#5259: 入りの三行（hiyori_walk_open_1〜3）は、締めくくり（hiyori_bond_finale「続きは、帰り道で」）と同じ章・同じ日で今夜の同行者がひよりなら現稿のまま、それ以外は walk_later（後日）、締めくくりの章・日の記録がない旧保存は walk_unrecorded（過去の約束を引用しない）に替える。判定と差し替えは daily/romance.js の hiyoriConfessionTiming・hiyoriConfessionScript。ギャラリー等で台本をそのまま読む時は現稿。",
       "branches": {
         "walk_later": [
           {
@@ -1514,30 +1523,6 @@
           {
             "speaker": "hiyori",
             "text": "……うん。あの日ね、信号が全部、赤ならいいのにって思ってた",
-            "face": "love_blush"
-          }
-        ],
-        "walk_other": [
-          {
-            "type": "condition",
-            "condition_type": "confession_timing",
-            "timing": "unrecorded",
-            "next_true": "walk_unrecorded",
-            "next_false": "walk_now"
-          }
-        ],
-        "walk_now": [
-          {
-            "speaker": "",
-            "text": "tonariを出て、帰り道。ひよりさんが歩幅を少し緩めた。"
-          },
-          {
-            "speaker": "hajime",
-            "text": "ひよりさん。さっきの話の続き、いいですか"
-          },
-          {
-            "speaker": "hiyori",
-            "text": "……うん。実は私も、まだ帰りたくなかった……",
             "face": "love_blush"
           }
         ],

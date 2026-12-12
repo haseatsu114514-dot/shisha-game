@@ -208,7 +208,11 @@ await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5 
   assert(f.romance.romanceRouteOpen('hiyori'));
   f.setPlay(async input => {
     if (input.dialogue_id === 'remake_confession_gate_hiyori') s.flags._confession_go = true;
-    if (input === 'confession_hiyori') f.romance.onDialogueEnter('confession_hiyori_accept');
+    if ((input?.dialogue_id ?? input) === 'confession_hiyori') {
+      // #5259: 第3章の締めくくりから第5章へ持ち越した告白は「後日」の入り（さっきの続きにしない）
+      assert.equal(input.lines?.[0]?.text, '『少し歩けますか』と送ると、ひよりさんはいつもの通りで待っていてくれた。');
+      f.romance.onDialogueEnter('confession_hiyori_accept');
+    }
     return done;
   });
   assert(await f.romance.maybeConfession(async () => {}));
