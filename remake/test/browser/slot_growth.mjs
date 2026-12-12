@@ -10,6 +10,7 @@ const cases = [
   { name: "gain", before: 80, role: "bell", gain: 15 },
   { name: "boundary", before: 190, role: "bell", gain: 15 },
   { name: "multiple-levels", before: 200, role: "big", actionXp: 250, gain: 500 },
+  { name: "push-reg", before: 80, role: "reg", actionXp: 70, gain: 70, width: 320, height: 568, push: true },
   { name: "max-level", before: "max", role: "bell", gain: 15 },
   { name: "reduced-motion", before: 190, role: "bell", gain: 15, reduced: true },
   { name: "short-portrait", before: 190, role: "bell", gain: 15, height: 664 },
@@ -66,6 +67,25 @@ await suite("slot-growth", async check => {
       window.slotGrowthTask = reel.presentNow().finally(() => { slotGrowthProbe.done = true; });
       return { before, after: before + test.gain, level: growth.levelForExp(before + test.gain), old: growth.levelForExp(before) };
     }, test);
+    if (test.push) {
+      const button = page.getByRole("button", { name: "リール演出を進める" });
+      await page.locator(".rc-board.reach .rc-reach-sign").waitFor();
+      assert.equal(await page.locator(".rc-strip.spinning").count(), 1);
+      const bounds = await button.boundingBox();
+      assert(bounds && bounds.height >= 44 && bounds.width >= 44);
+      const start = Date.now();
+      for (let i = 0; i < 3; i++) {
+        await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      }
+      await page.locator(".rc-board.done.reg").waitFor();
+      assert(Date.now() - start < 2500, "PUSHで右リールの待ちが短縮されない");
+      assert.equal(await button.isVisible(), false);
+      const symbols = await page.locator(".rc-cellr.is-winning > .sym").evaluateAll(nodes => nodes.map(n => n.className));
+      assert.deepEqual(symbols, ["sym sym-seven", "sym sym-seven", "sym sym-bar"]);
+      const exp = await page.locator(".rc-exp-count").boundingBox();
+      const growth = await page.locator(card).boundingBox();
+      assert(exp && growth && exp.y + exp.height < growth.y, "EXPと成長表示の重なり");
+    }
     if (test.gain) {
       await page.locator(`${card}.show`).waitFor();
       assert.equal(await page.locator(`.reel-widget ${card}, .rc-board ${card}`).count(), 0);
@@ -85,7 +105,7 @@ await suite("slot-growth", async check => {
         if (shots && test.name === "boundary") await page.screenshot({ path: `${shots}/390x844-levelup.png` });
       }
       const bounds = await page.locator(card).boundingBox();
-      assert(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 391
+      assert(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= (test.width || 390) + 1
         && bounds.y + bounds.height <= (test.height || 844) + 1, JSON.stringify(bounds));
       const bubble = page.locator('.reel-night .rw-bubble.show');
       if (await bubble.count()) {
@@ -104,8 +124,8 @@ await suite("slot-growth", async check => {
     await page.locator(card).waitFor({ state: "detached" });
     const frames = await page.evaluate(() => slotGrowthProbe.samples.map(s => s.box).filter(Boolean));
     const height = test.height || 844;
-    const outside = frames.find(b => b.x < 0 || b.y < 0 || b.x + b.width > 391 || b.y + b.height > height + 1);
+    const outside = frames.find(b => b.x < 0 || b.y < 0 || b.x + b.width > (test.width || 390) + 1 || b.y + b.height > height + 1);
     assert(!outside, `成長リングが表示中に画面外へずれた: ${JSON.stringify(outside)}`);
     console.log(`[slot-growth] ${test.name}: ${result.samples.length} frames, Lv.${expected.level}`);
-  }, { viewport: { width: 390, height: test.height || 844 }, hasTouch: true, isMobile: true });
+  }, { viewport: { width: test.width || 390, height: test.height || 844 }, hasTouch: true, isMobile: true });
 }, { entry: `${baseURL}?look=vertical`, acknowledgeGrowth: false });

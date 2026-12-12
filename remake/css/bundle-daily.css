@@ -57,7 +57,7 @@
 }
 .rw-face { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .rw-face.txt { display: grid; place-items: center; color: var(--gold); font-weight: 800; font-size: calc(20px * var(--slot-scale, 1)); }
-.rw-lamp .rw-face { opacity: 0.5; transition: opacity 0.2s; }
+.rw-lamp .rw-face { opacity: .38; image-rendering: auto; transition: opacity 0.2s; }
 .rw-lamp.lit {
   border-color: #ffe27a;
   background: radial-gradient(circle at 35% 30%, #ffdf7e, #c98a2a 75%);
@@ -247,7 +247,7 @@
 .rw-stops {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 14px);
   z-index: 3;
   display: flex;
   gap: 4px;
@@ -348,6 +348,113 @@
 @keyframes rw-tension { 25% { transform: translate(0.7px, -0.4px); } 75% { transform: translate(-0.7px, 0.4px); } }
 .reel-widget.bonus-pop .rw-machine { animation: rw-bonus-pop 0.6s cubic-bezier(0.2, 2, 0.4, 1); }
 @keyframes rw-bonus-pop { 40% { transform: scale(1.09); } }
+
+/* 表示倍率の違う2台で、羽飾り・ランプ・停止灯を同じ位置に置く。 */
+:is(.reel-widget, .rc-machine) {
+  --unit: calc(1px * var(--slot-scale));
+  --metal: linear-gradient(#fff8bd, #a45520 25%, #ffdc78 52%, #96511f 84%, #ffe89c);
+}
+.rw-wings {
+  position: absolute;
+  top: calc(-2 * var(--unit));
+  left: -11%;
+  width: 122%;
+  aspect-ratio: 360 / 112;
+  background: url("../img/ui/pakki-slot/puff-wings.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 1px #250520);
+  pointer-events: none;
+}
+.rw-halo {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: var(--metal);
+  box-shadow: 0 0 0 var(--unit) #44132c, inset 0 0 0 var(--unit) #ffdb79;
+}
+.rw-halo::before, .rw-halo::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: calc(2 * var(--unit)) dotted #963f24;
+}
+.rw-halo::after {
+  inset: 2%;
+  border: 0;
+  background: repeating-conic-gradient(#fffcdc 0deg 8deg, transparent 8deg 30deg);
+  mask: radial-gradient(closest-side, transparent 86%, black 87% 96%, transparent 97%);
+  opacity: .46;
+}
+.lamp-lit .rw-wings { filter: drop-shadow(0 0 calc(4 * var(--unit)) var(--pakki-lamp-glow, gold)); }
+.lamp-lit .rw-halo {
+  box-shadow: 0 0 calc(9 * var(--unit)) var(--pakki-lamp-glow, gold), inset 0 0 0 var(--unit) #fffaa0;
+}
+.lamp-lit .rw-halo::before { border-color: #ffffc1; }
+.lamp-lit .rw-halo::after { opacity: 1; }
+.lamp-lit[data-lamp-pattern="rainbow"] .rw-halo { background: conic-gradient(#ff5ec4, #ffad35, #ecff63, #00ffb7, #57e0ff, #a27aff, #ff5ec4); }
+.lamp-lit .rw-lamp-rays { inset: -18%; z-index: -1; }
+.rw-rail {
+  position: absolute;
+  inset: calc(100% - 3 * var(--unit)) 6% auto;
+  display: flex;
+  justify-content: space-around;
+  padding: calc(4 * var(--unit)) 1% calc(2 * var(--unit));
+  background: linear-gradient(#29071c, #690e32 58%, #250621) padding-box, var(--metal) border-box;
+  border: calc(1.5 * var(--unit)) solid transparent;
+  border-radius: 0 0 calc(9 * var(--unit)) calc(9 * var(--unit));
+  box-shadow: 0 var(--unit) 0 #310a21;
+  pointer-events: none;
+}
+.rw-rail i {
+  width: 24%;
+  height: calc(4 * var(--unit));
+  border-radius: calc(2 * var(--unit));
+  background: radial-gradient(circle, currentColor 40%, transparent 60%) left center / 20% 100%;
+  color: #9d353c;
+}
+.rw-machine:has(> :nth-child(1) > .spinning) ~ .rw-rail i:first-child,
+.rw-machine:has(> :nth-child(2) > .spinning) ~ .rw-rail i:nth-child(2),
+.rw-machine:has(> :nth-child(3) > .spinning) ~ .rw-rail i:last-child,
+.braking .rw-rail i:last-child, .reverse-spin .rw-rail i { color: #6efbff; }
+:is(.win-flash, .flash-blue, .done) .rw-rail i {
+  color: var(--bonus-ink, var(--pakki-lamp-core, #bdfcff));
+  filter: drop-shadow(0 0 var(--unit) var(--bonus-light, #ffb63d));
+}
+/* 窓の上下だけを陰にして、回るドラムの曲面と有効ラインを出す。 */
+:is(.rw-reel, .rc-reel)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(#34173077, #58304813 20%, transparent 34% 66%, #51253619 82%, #31112380),
+    linear-gradient(90deg, #360b231f, transparent 10% 90%, #360b231f);
+}
+.rc-cellr.is-winning {
+  background: linear-gradient(transparent, var(--bonus-ink) 40% 60%, transparent);
+  box-shadow: inset 0 0 0 2px var(--bonus-accent);
+}
+.rc-cellr.is-winning .sym {
+  scale: 1.13;
+  filter: drop-shadow(0 2px 3px var(--bonus-light));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reel-widget.lamp-lit .rw-wings { animation: rw-spread .42s cubic-bezier(.2, 1.6, .42, 1); }
+  .lamp-lit .rw-halo::after { animation: rw-rays 2.4s linear infinite; }
+  .reel-widget.lamp-lit .rw-halo::before { animation: rw-impact .54s ease-out; }
+  .rc-cellr.is-winning .sym { animation: rw-hit .52s ease-out; }
+  .rc-reel:nth-child(2) .is-winning .sym { animation-delay: 60ms; }
+  .rc-reel:nth-child(3) .is-winning .sym { animation-delay: 120ms; }
+}
+@keyframes rw-spread { from { scale: .64 .9; } }
+@keyframes rw-impact {
+  from { scale: .82; opacity: 1; }
+  to { scale: 2.4; opacity: 0; }
+}
+@keyframes rw-hit {
+  0% { scale: .86; }
+  38% { scale: 1.25; rotate: -6deg; }
+}
 
 /* パッキーの吹き出し */
 .rw-bubble {
@@ -521,14 +628,14 @@
 @keyframes rc-shake { 20% { transform: translate(-7px, 4px); } 40% { transform: translate(6px, -5px); } 60% { transform: translate(-4px, -3px); } 80% { transform: translate(3px, 5px); } }
 .rc-freeze-label { font-family: var(--font); font-size: 72px; letter-spacing: 0.1em; color: #fff; text-shadow: 0 0 26px rgba(255, 210, 90, 1), 0 0 70px rgba(255, 120, 40, 0.8); animation: rc-title 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes rc-title { from { transform: scale(2.4); opacity: 0; } }
-.rc-dance { display: flex; gap: 18px; }
-.rc-dance .rw-face.big { width: 64px; height: 64px; animation: rc-dance 0.45s infinite alternate; }
-.rc-dance .rw-face.big:nth-child(2) { animation-delay: 0.15s; }
-.rc-dance .rw-face.big:nth-child(3) { animation-delay: 0.3s; }
+.rc-dance { display: flex; gap: 18px; align-items: center; --slot-scale: 1; }
+.rc-dance .sym-pakki { --symbol-size: 82px; animation: rc-dance 0.45s infinite alternate; }
+.rc-dance .sym-pakki:nth-child(2) { animation-delay: 0.15s; }
+.rc-dance .sym-pakki:nth-child(3) { animation-delay: 0.3s; }
 @keyframes rc-dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-16px) rotate(8deg); } }
 .rc-freeze-sub { font-size: 22px; font-weight: 700; letter-spacing: 0.15em; color: #ffd95e; }
 @media (prefers-reduced-motion: reduce) {
-  .rc-glitch, .rc-freeze-text, .rc-freeze.boom, .rc-freeze-label, .rc-dance .rw-face.big { animation: none; }
+  .rc-glitch, .rc-freeze-text, .rc-freeze.boom, .rc-freeze-label, .rc-dance .sym-pakki { animation: none; }
 }
 
 /* ---- 初回のみ: パッキーのアプリ説明 ---- */

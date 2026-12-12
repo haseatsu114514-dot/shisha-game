@@ -763,9 +763,11 @@ function pakkiFace(cls = "") {
 // 小筐体と拡大筐体は同じ部品を使い、CSSの倍率だけで大きさを変える。
 function cabinetParts(lamp, machine) {
   return [
-    el("div.rw-lamp-wrap", [el("span.rw-lamp-rays"), lamp]),
+    el("span.rw-wings", { "aria-hidden": "true" }),
+    el("div.rw-lamp-wrap", [el("span.rw-lamp-rays"), el("span.rw-halo"), lamp]),
     el("span.rw-lever-arm", { "aria-hidden": "true" }, [el("span.rw-lever-pivot")]),
     machine,
+    el("div.rw-rail", { "aria-hidden": "true" }, STRIPS.map(() => el("i"))),
   ];
 }
 
@@ -861,7 +863,7 @@ function pickFresh(pool, key) {
   if (!seen.includes(index)) seen.push(index);
   return pool[index];
 }
-function lampOn(result) {
+function lampOn(result, fast = false) {
   if (!alive()) return;
   const pattern = lampPatternFor(result, state.reel.seed);
   widget.querySelector(".rw-lamp").classList.add("lit");
@@ -869,6 +871,8 @@ function lampOn(result) {
   widget.classList.remove("warm");
   widget.classList.toggle("lamp-premium", pattern === "rainbow");
   widget.dataset.lampPattern = pattern;
+  if (fast) SE.puka();
+  else SE.slotPeka(pattern !== "gold");
 }
 function lampOff() {
   if (!alive()) return;
@@ -1003,7 +1007,7 @@ async function presentSpin(r, fast) {
   lampOff();
   if (!fast) { widget.classList.add("lever-pull"); setTimeout(() => widget?.classList.remove("lever-pull"), 380); }
   if (r.gakkun) { widget.classList.add("gakkun"); setTimeout(() => widget?.classList.remove("gakkun"), 500); }
-  SE.reelLever();
+  SE.slotLever();
   const ss = strips();
   ss.forEach((s) => { s.style.transform = ""; s.classList.add("spinning"); });
   const premium = bigPremiumFor(r, owner.reel.seed);
@@ -1041,7 +1045,7 @@ async function presentSpin(r, fast) {
     setStop(s, shownStops[i]);
     s.classList.add("land");
     setTimeout(() => s.classList.remove("land"), 240);
-    if (!fast) SE.reelStop();
+    if (!fast) SE.slotStop(i);
     if (tension && i === 1) widget.classList.add("tension");
     if (i === 2) widget.classList.remove("tension");
   }
@@ -1129,7 +1133,7 @@ async function afterStop(r, fast, pres, owner) {
       return;
     case "replay":
       if (fast) { await sleep(60); return; }
-      widget?.classList.add("flash-blue"); SE.reelWin();
+      widget?.classList.add("flash-blue"); SE.slotPrize(r.role);
       bubble("リプレイ成立！", 0);
       setTimeout(() => widget?.classList.remove("flash-blue"), 520);
       await sleep(1050);
@@ -1138,7 +1142,7 @@ async function afterStop(r, fast, pres, owner) {
       return;
     case "cherry":
     case "bell": {
-      SE.reelWin();
+      if (!fast) SE.slotPrize(r.role);
       const cherry = r.role === "cherry";
       if (!fast && alive()) {
         flashStoppedSymbols(r);
@@ -1191,7 +1195,6 @@ async function presentPreAnnounce(r) {
   const owner = state;
   const lampStartedAt = performance.now();
   lampOn(r);
-  SE.puka();
   bubble("先プカッ！", 0);
   await sleep(900);
   if (state !== owner) return;
@@ -1226,20 +1229,19 @@ async function presentStopLock(r, owner, reels) {
     if (state !== owner) return;
     setStop(reels[0], line[0]);
     buttons[0].classList.add("is-stopped");
-    SE.reelStop();
+    SE.slotStop(0);
     host.classList.add("stop-buttons-locked");
     SE.pugo();
     await sleep(1350);
     if (state !== owner) return;
     host.classList.remove("stop-buttons-locked");
     lampOn(r);
-    SE.puka();
     for (const i of [1, 2]) {
       await waitForStop(buttons[i], 1200);
       if (state !== owner) return;
       setStop(reels[i], line[i]);
       buttons[i].classList.add("is-stopped");
-      SE.reelStop();
+      SE.slotStop(i);
     }
     owner.reel.shown = line;
   } finally {
@@ -1254,8 +1256,7 @@ async function presentStopLock(r, owner, reels) {
 function peka(r, fast, line, owner) {
   if (state !== owner) return;
   return new Promise((done) => {
-    lampOn(r);
-    SE.puka();
+    lampOn(r, fast);
     bubble(line, 0);
     const waiting = { result: r, done, owner };
     bonusWait = waiting;
@@ -1375,6 +1376,15 @@ function bonusExpBadge(xp, isBig) {
   ]);
 }
 
+// 筐体から飛び散る星。演出専用の固定配置で抽選にも再生時間にも触れない。
+function bonusSparks() {
+  return el("div.rc-sparks", { "aria-hidden": "true" },
+    Array.from({ length: 24 }, (_, i) => el("i", { style: {
+      "--angle": `${i * 15}deg`, "--distance": `${325 + (i * 71) % 335}px`,
+      "--delay": `${(i * 91) % 420}ms`,
+    } })));
+}
+
 async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt, diagonal) {
   const owner = state;
   const portrait = document.documentElement.dataset.look === "vertical";
@@ -1385,7 +1395,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     setTimeout(() => widget?.classList.remove("lever-pull"), 380);
     strips().forEach((st) => { st.style.transform = ""; st.classList.add("spinning"); });
   }
-  if (!alreadyStopped) SE.reelLever();
+  if (!alreadyStopped) SE.slotLever();
   const reels = STRIPS.map((strip) => {
     const st = el("div.rc-strip", { style: { "--loop": `${-BCELL * strip.length}px` } });
     st.innerHTML = strip.concat(strip, strip).map((x) => `<div class="rc-cellr">${SYM[x]()}</div>`).join("");
@@ -1413,6 +1423,11 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
   },
     cabinetParts(lamp, el("div.rw-machine.rc-reels", reels)));
   const board = el(`div.rc-board.${mode}${diagonal ? ".diagonal" : ""}`, [aim, machine, label]);
+  // PUSH は画面タップと同じ早送り。入力しなくても同じ順番・出目で進む。
+  if (portrait && !alreadyStopped) {
+    board.append(el("span.rc-reach-sign", { role: "img", "aria-label": "リーチ！" }),
+      el("button.rc-push", { type: "button", text: "PUSH", "aria-label": "リール演出を進める" }));
+  }
   const cut = el("div.reel-cutin.bonus", { dataset: { bonus } }, [board]);
   // タップは今かかっている待ちだけを解決する。先押しは持ち越さない。
   let advance = null, waitTimer = null;
@@ -1450,17 +1465,21 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       st.classList.remove("spinning");
       st.style.transform = `translateY(${bty(STRIPS[i], line[i])}px)`;
       st.classList.add("land");
-      SE.reelStop();
+      SE.slotStop(i);
     };
     if (!alreadyStopped) {
       await waitStop(650); stop(0);
       await waitStop(420); stop(1);
       aim.textContent = diagonal ? "斜めテンパイ……" : "赤7・赤7……";
       board.classList.add("reach");
+      SE.slotReach();
+      const firstBeat = performance.now();
       SE.heartbeat();
-      await waitStop(750); SE.heartbeat();
+      await waitStop(750);
+      if (performance.now() - firstBeat >= 350) SE.heartbeat();
       await waitStop(750);
       // 最後の右リール: 4コマ手前から、減速しながら止める。
+      board.classList.add("braking");
       const r3 = strips3[2];
       const right = STRIPS[2];
       r3.classList.remove("spinning");
@@ -1473,9 +1492,16 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
         r3.style.transition = "none";
         r3.style.transform = `translateY(${bty(right, line[2])}px)`;
       });
-      SE.reelStop();
+      SE.slotStop(2);
     }
-    board.classList.remove("reach");
+    board.classList.remove("reach", "braking");
+    if (portrait) {
+      // 斜めなら左上・中段・右下、通常なら中段だけに着地の光を当てる。
+      strips3.forEach((strip, i) => {
+        strip.children[STRIPS[i].length + line[i] + (diagonal ? i - 1 : 0)].classList.add("is-winning");
+      });
+      cut.append(bonusSparks());
+    }
     board.classList.add("done", bonus);
     aim.textContent = diagonal ? "斜め7揃い！！" : isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
     labelText.textContent = isBig ? "BIG BONUS" : "REGULAR BONUS";
@@ -1573,7 +1599,6 @@ async function presentReverse(r, owner, reels) {
     host.classList.remove("reverse-spin");
     lampOn(r);
     if (!long) {
-      SE.puka();
       await sleep(640);
       if (state === owner) await new Promise((done) => settleBonus({ result: r, owner, done, mode: "landed" }, false));
       return;
@@ -1582,7 +1607,8 @@ async function presentReverse(r, owner, reels) {
     if (state !== owner) return;
     cut = el("div.reel-cutin.freeze");
     cut.innerHTML = `<div class="rc-freeze boom"><div class="rc-freeze-label">FREEZE BONUS</div><div class="rc-dance"></div><div class="rc-freeze-sub">ぷぷぷぷぷーーっ！！</div></div>`;
-    cut.querySelector(".rc-dance").append(pakkiFace(".big"), pakkiFace(".big"), pakkiFace(".big"));
+    cut.querySelector(".rc-dance").innerHTML = SYM.pakki().repeat(3);
+    cut.append(bonusSparks());
     layers.fx.append(cut);
     SE.freezeBoom(); SE.fanfare();
     await sleep(2400);

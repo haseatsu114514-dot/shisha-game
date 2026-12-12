@@ -1127,7 +1127,60 @@ export const SE = {
   coalSnip: () => { noise({ dur: 0.04, vol: 0.02, filter: 4000 }); tone({ freq: 700, to: 200, type: "triangle", dur: 0.05, vol: 0.005 }); },
   coalPlace: () => tone({ freq: 280, to: 160, type: "triangle", dur: .08, vol: .025 }),
   foilPunch: () => noise({ dur: .06, vol: .02, filter: 4200, q: .6 }),
-  // MOKUMOKUパッキー（日常スロット）
+  // PUFF!PUFF!パッキー専用。レバーの二段の爪音から、停止ごとに高くなる打音へ。
+  slotLever: () => {
+    if (!seEnabled() || rotateHeld) return;
+    noise({ filter: 3100, sweepTo: 1200, dur: .04, vol: .27 });
+    tone({ freq: 310, to: 105, type: "triangle", dur: .09, vol: .19, attack: .002 });
+    tone({ freq: 176, to: 78, type: "square", dur: .065, vol: .086, delay: .043 });
+    noise({ filter: 820, sweepTo: 3900, dur: .2, vol: .14, delay: .045 });
+  },
+  slotStop: (i = 0) => {
+    if (!seEnabled() || rotateHeld) return;
+    const freq = [523, 659, 784][i];
+    noise({ filter: 2700, dur: .023, vol: .22 });
+    tone({ freq: 265, to: 96, type: "triangle", dur: .065, vol: .17, attack: .001 });
+    tone({ freq, type: "square", dur: .081, vol: .064, delay: .009, attack: .002 });
+    tone({ freq: freq * 2, dur: .12, vol: .072, delay: .012 });
+  },
+  // 点灯の一撃に続く「ぷぷぷっ」。プレミアだけ高音のきらめきが追いかける。
+  slotPeka: (premium = false) => {
+    if (!seEnabled() || rotateHeld) return;
+    tone({ freq: 172, to: 54, dur: .24, vol: .29, attack: .002 });
+    tone({ freq: 465, to: 140, type: "square", dur: .063, vol: .077, attack: .001 });
+    noise({ filter: 3800, sweepTo: 500, dur: .085, vol: .23 });
+    [659, 880, 1319].forEach((freq, i) => {
+      const delay = .063 + i * .082;
+      tone({ freq: freq * .65, to: freq, dur: .06, vol: .13, delay });
+      tone({ freq, type: "triangle", dur: i === 2 ? .4 : .14, vol: .16, delay: delay + .024 });
+      tone({ freq: freq * 1.5, dur: .25, vol: .068, delay: delay + .03 });
+    });
+    if (premium) [1760, 2217, 2637, 3520].forEach((freq, i) =>
+      tone({ freq, dur: .27, vol: .085, delay: .31 + i * .045 }));
+  },
+  // テンパイの鼓動の上を駆け上がり、次の鼓動の前で切る。
+  slotReach: () => {
+    if (!seEnabled() || rotateHeld) return;
+    [784, 988, 880, 1109, 988, 1245, 1109, 1397].forEach((freq, i) =>
+      tone({ freq, type: "triangle", dur: .12, vol: .055 + i * .008, delay: .053 + i * .055 }));
+    noise({ filter: 670, sweepTo: 4200, dur: .44, vol: .085, delay: .07 });
+  },
+  slotPrize: (role) => {
+    if (!seEnabled() || rotateHeld) return;
+    if (role === "replay") {
+      [1175, 784, 1175].forEach((freq, i) =>
+        tone({ freq, to: freq * 1.4, dur: .15, vol: .14, delay: i * .09 }));
+    } else if (role === "cherry") {
+      [1047, 1568].forEach((freq, i) =>
+        tone({ freq, type: "triangle", dur: .21, vol: .17, delay: i * .085 }));
+    } else if (role === "bell") {
+      [1175, 1568, 2349].forEach((freq, i) => {
+        tone({ freq, dur: .42, vol: .12, delay: i * .092 });
+        tone({ freq: freq * 2.02, dur: .18, vol: .04, delay: i * .092 });
+      });
+    }
+  },
+  // 設定変更やラクダレースの代用音は従来どおり。
   reelLever: () => { noise({ dur: 0.05, vol: 0.18, filter: 1800 }); tone({ freq: 220, to: 120, type: "square", dur: 0.06, vol: 0.06 }); },
   reelStop: () => { tone({ freq: 520, to: 300, type: "square", dur: 0.04, vol: 0.07 }); noise({ dur: 0.03, vol: 0.1, filter: 2600 }); },
   reelWin: () => { tone({ freq: 1175, type: "triangle", dur: 0.08, vol: 0.12 }); tone({ freq: 1568, type: "triangle", dur: 0.12, vol: 0.1, delay: 0.07 }); },

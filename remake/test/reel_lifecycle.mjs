@@ -28,7 +28,7 @@ async function waitForSpin(task, label) {
 
 async function checkInstallation(label, run, touch = false, preview = false) {
   const context = await browser.newContext({
-    viewport: touch ? { width: 844, height: 390 } : { width: 1280, height: 720 }, hasTouch: touch,
+    viewport: touch ? { width: 320, height: 568 } : { width: 390, height: 844 }, hasTouch: touch,
   });
   const page = await context.newPage(), errors = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -92,7 +92,7 @@ async function checkInstallation(label, run, touch = false, preview = false) {
 }
 
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
