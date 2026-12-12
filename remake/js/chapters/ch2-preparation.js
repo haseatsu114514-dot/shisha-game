@@ -21,7 +21,7 @@ import { dayOneProgress, recordCityVisit } from "./ch2-progress.js";
 import { chapterTwoNights, storyVisitDue, readStoryVisit, readChapterTwoDayScene } from "./ch2-story.js";
 import { craftPrepDue, offerCraftPrep } from "./ch2-craft-prep.js";
 import { agehaStoryScene, agehaLaterScene, AGEHA_BADDAY, AGEHA_LATER_SCENES, chapterTwoDaySceneDue, strawberryTrialReady, syncAgehaVibes } from "./ch2-story-data.js";
-import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady } from "../core/affinity-stages.js";
+import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady, kuraudoRevisitScript } from "../core/affinity-stages.js";
 import { BOND_QUESTIONS, BOND_FINALES, playQuestionVisit, questionVisitDue, finaleAtVisit, playFinale } from "../daily/bonds.js";
 import { consultLessons, gainExp } from "../core/growth.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -263,7 +263,9 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
     if (!await playFinale(id, { bg: ROOMS[id], deferSave: true }) || state !== owner) return { used: false, exerted: false };
   } else {
     // 長い段階会話の旧背景指定（metadata.bg）より、いま居る店の室内を優先する。
-    const result = await play(scene, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
+    // クラウドの♥2は、♥1の実回答で返事の一行だけを替える（#5258）
+    const script = scene === "remake_ch2_kuraudo_revisit" ? kuraudoRevisitScript(dialogue, state.flags) : dialogue;
+    const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
     if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
   }
   // 街の遊び場の紹介は、第2章でその店へ初めて通った回の最後に一度だけ（VOL13）。

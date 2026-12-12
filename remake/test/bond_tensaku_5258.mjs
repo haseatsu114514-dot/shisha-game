@@ -38,17 +38,23 @@ const source = path => readFileSync(new URL(`../js/${path}`, import.meta.url), "
   assert.deepEqual(choice.choices.map(c => c.next), ["moon_scene", "moon_listen"]);
   const revisit = scene("ch2_preparation", "remake_ch2_kuraudo_revisit");
   const at = revisit.lines.findIndex(line => line.text === "俺に、ですか？");
-  const gate = revisit.lines[at + 1];
-  assert.deepEqual([gate.flag, gate.next_true, gate.next_false], ["_kuraudo_moonflower_scene", "reply_scene", "reply_other"]);
-  const other = revisit.branches.reply_other[0];
-  assert.deepEqual([other.flag, other.next_true, other.next_false], ["_kuraudo_moonflower_listen", "reply_listen", "reply_unknown"]);
-  assert.deepEqual([revisit.branches.reply_scene, revisit.branches.reply_listen, revisit.branches.reply_unknown].map(lines => lines[0].text), [
-    "……夜の景色が浮かんだって言ったろ。今度は、明け方", "……サビ以外も、って。これ、一曲目の出だしがいい", "……キミに聴かせたくて、選んだ"]);
+  const reply = revisit.lines[at + 1];
+  assert.deepEqual([reply.id, reply.speaker, reply.text], ["kuraudo_revisit_reply", "kuraudo", "……キミに聴かせたくて、選んだ"], "no record: the script text");
+  // 段階会話は台詞の行だけ（ch2-preparation.js の検査）。条件の行を置かず、返事の一行だけを差し替える。
+  assert(revisit.lines.every(line => !line.type && typeof line.text === "string" && typeof line.face === "string"), "stage scenes stay plain lines");
+  const { kuraudoRevisitScript } = await import("../js/core/affinity-stages.js");
+  const replyFor = flags => kuraudoRevisitScript(revisit, flags).lines[at + 1].text;
+  assert.equal(replyFor({ _kuraudo_moonflower_scene: true }), "……夜の景色が浮かんだって言ったろ。今度は、明け方");
+  assert.equal(replyFor({ _kuraudo_moonflower_listen: true }), "……サビ以外も、って。これ、一曲目の出だしがいい");
+  assert.equal(replyFor({}), "……キミに聴かせたくて、選んだ");
+  assert.equal(kuraudoRevisitScript(revisit, {}), revisit, "no record: the loaded script as is");
+  assert.equal(revisit.lines[at + 1].text, "……キミに聴かせたくて、選んだ", "the loaded script is never modified");
+  assert.match(source("chapters/ch2-preparation.js"), /scene === "remake_ch2_kuraudo_revisit" \? kuraudoRevisitScript\(dialogue, state\.flags\)/);
   const all = JSON.stringify(revisit);
   for (const gone of ["かける夜に、来て", "かける夜は、キミに聴いてほしかった", "前に、ほかの話も聞きたいって言ってたから"]) assert(!all.includes(gone), gone);
   for (const kept of ["……この人たち、音を減らして、間を広げてる", "……そう。それ", "……今度、店で流す。その夜に来たら、感想を聞かせて"])
     assert(texts(revisit.lines).includes(kept), kept);
-  assert(!/恋|好きだ/.test(texts(Object.values(revisit.branches).flat()).join("")), "no romance in the replies");
+  assert(!/恋|好きだ/.test([reply.text, ...texts(Object.values(revisit.branches).flat())].join("")), "no romance in the replies");
 }
 
 // ましろ: 友人の後日談一本目（専用ハガル所持の回だけ）の終わりに二行。
