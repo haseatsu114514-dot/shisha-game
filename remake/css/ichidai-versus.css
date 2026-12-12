@@ -1,0 +1,182 @@
+/* 一台勝負の開幕。縦のコマの境界を電撃が走る。コマの座標は親の幅と高さに対する割合。 */
+.ichi-vs {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  container-type: size;
+  overflow: hidden;
+  outline: none;
+  cursor: pointer;
+  background: #100c1d;
+  color: #fff9e6;
+  font-family: var(--font);
+  --vs-gold: #ffdc93;
+}
+.ichi-vs .p-0 { --ink: #1e1546; --accent: #6ceddc; --enter: -1; }
+.ichi-vs .p-1 { --ink: #301543; --accent: #ddacff; --enter: 1; }
+.ichi-vs .p-2 { --ink: #30112b; --accent: #ff9474; --enter: -1; }
+.ichi-vs .p-3 { --ink: #0c203b; --accent: #77caff; --enter: 1; }
+.ichi-vs-panel {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at var(--x) var(--y), var(--accent), var(--ink) 62%);
+  animation: ichi-vs-enter .34s var(--ease-out) both;
+}
+.ichi-vs-bg {
+  position: absolute;
+  inset: var(--top) 0 auto;
+  height: var(--height);
+  background: 72% center / cover no-repeat;
+  opacity: .78;
+}
+.ichi-vs-art {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  height: auto;
+  max-width: none;
+  opacity: 0;
+  filter: drop-shadow(2px 0 var(--accent)) drop-shadow(0 4px 12px #07051090);
+}
+.ichi-vs-art.is-in { opacity: 1; animation: ichi-vs-art .46s cubic-bezier(.2, 1.08, .38, 1) both; }
+.ichi-vs-panel::after {
+  content: "";
+  position: absolute;
+  inset: var(--top) 0 auto;
+  height: var(--height);
+  background: linear-gradient(180deg, #07061950, transparent 22% 52%, #0d081fea),
+              radial-gradient(ellipse at center, transparent 52%, #08072180);
+}
+
+/* 1対1は相手を上、自分を下に。3人は縦3段、4人は各自のコマを斜めに割る。 */
+.ichi-vs.n-2 .ichi-vs-panel { --head: min(57cqw, 28cqh); --height: 55%; }
+.ichi-vs.n-2 .ichi-vs-panel.p-1 { --x: 61%; --y: 20%; --top: 0%; clip-path: polygon(0 0, 100% 0, 100% 45%, 0 55%); }
+.ichi-vs.n-2 .ichi-vs-panel.p-0 { --x: 36%; --y: 73%; --top: 45%; clip-path: polygon(0 55%, 100% 45%, 100% 100%, 0 100%); }
+.ichi-vs.n-3 .ichi-vs-panel { --head: min(42cqw, 19cqh); --height: 40%; }
+.ichi-vs.n-3 .ichi-vs-panel.p-1 { --x: 68%; --y: 14%; --top: 0%; clip-path: polygon(0 0, 100% 0, 100% 30.3%, 0 36.4%); }
+.ichi-vs.n-3 .ichi-vs-panel.p-2 { --x: 32%; --y: 49%; --top: 30%; clip-path: polygon(0 36.4%, 100% 30.3%, 100% 63.6%, 0 69.7%); }
+.ichi-vs.n-3 .ichi-vs-panel.p-0 { --x: 68%; --y: 81%; --top: 63%; clip-path: polygon(0 69.7%, 100% 63.6%, 100% 100%, 0 100%); }
+.ichi-vs.n-4 .ichi-vs-panel { --head: min(40cqw, 20cqh); --height: 54%; }
+.ichi-vs.n-4 .ichi-vs-panel.p-0 { --x: 26%; --y: 19%; --top: 0%; clip-path: polygon(0 0, 55% 0, 50% 50%, 0 54%); }
+.ichi-vs.n-4 .ichi-vs-panel.p-1 { --x: 76%; --y: 18%; --top: 0%; clip-path: polygon(55% 0, 100% 0, 100% 46%, 50% 50%); }
+.ichi-vs.n-4 .ichi-vs-panel.p-2 { --x: 24%; --y: 72%; --top: 46%; clip-path: polygon(0 54%, 50% 50%, 45% 100%, 0 100%); }
+.ichi-vs.n-4 .ichi-vs-panel.p-3 { --x: 74%; --y: 69%; --top: 46%; clip-path: polygon(50% 50%, 100% 46%, 100% 100%, 45% 100%); }
+
+/* 名札は顔の反対側に置く。長い名前は折り返す。 */
+.ichi-vs-player {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 67%;
+  padding: 1.8cqw 5cqw;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 3px #0c061c;
+  translate: -50% -50%;
+  animation: ichi-vs-enter .32s .12s var(--ease-out) both;
+}
+.ichi-vs-player::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, var(--ink), #10081cde 64%, var(--ink));
+  border-top: 1px solid var(--vs-gold);
+  border-bottom: 3px solid var(--accent);
+  box-shadow: -4px 0 var(--accent), 0 5px 10px #08051788;
+  transform: skewX(-12deg);
+}
+.ichi-vs-player > b {
+  max-width: 100%;
+  min-width: 0;
+  font-size: min(8.2cqw, 4.6cqh);
+  letter-spacing: .045em;
+  font-weight: 900;
+}
+.ichi-vs-player > small { color: var(--accent); font-size: clamp(12px, 3.6cqw, 18px); font-weight: 700; }
+.ichi-vs.n-2 .ichi-vs-player.p-1 { left: 37%; top: 37%; }
+.ichi-vs.n-2 .ichi-vs-player.p-0 { left: 62%; top: 87%; }
+.ichi-vs.n-3 .ichi-vs-player { max-width: 46%; }
+.ichi-vs.n-3 .ichi-vs-player.p-1 { left: 27%; top: 21%; }
+.ichi-vs.n-3 .ichi-vs-player.p-2 { left: 73%; top: 54%; }
+.ichi-vs.n-3 .ichi-vs-player.p-0 { left: 27%; top: 86%; }
+.ichi-vs.n-4 .ichi-vs-player { max-width: 40%; padding-inline: 3cqw; }
+.ichi-vs.n-4 .ichi-vs-player.p-0 { left: 25%; top: 37%; }
+.ichi-vs.n-4 .ichi-vs-player.p-1 { left: 75%; top: 35%; }
+.ichi-vs.n-4 .ichi-vs-player.p-2 { left: 24%; top: 88%; }
+.ichi-vs.n-4 .ichi-vs-player.p-3 { left: 74%; top: 86%; }
+.ichi-vs:is(.n-3, .n-4) .ichi-vs-player > b { font-size: min(6cqw, 3.5cqh); }
+.ichi-vs .ichi-vs-player > b.is-long { font-size: clamp(13px, 4cqw, 22px); }
+.ichi-vs-ring {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  width: min(34cqw, 21cqh);
+  aspect-ratio: 1;
+  background: var(--ink);
+  overflow: hidden;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 24px var(--ink);
+}
+.ichi-vs-face { display: grid; place-items: center; width: 100%; height: 100%; object-fit: cover; font: 900 9cqw var(--font); }
+.ichi-vs.n-3 .ichi-vs-ring { width: min(24cqw, 11cqh); }
+
+/* 電撃は幕の奥、名前と「VS」はその上。 */
+.ichi-vs-bolts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #dca8ff) drop-shadow(0 0 9px #b161ff);
+}
+.ichi-vs:is(.is-clash, .is-still) .ichi-vs-bolts { opacity: var(--zap); }
+.ichi-vs-bolts polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ichi-vs-bolts .is-glow { stroke: #ab73ff; stroke-width: 12; opacity: .62; }
+.ichi-vs-bolts .is-core { stroke: #fffbce; stroke-width: 4; }
+.ichi-vs-bolts .is-glow.is-sub { stroke: #a5fff7; stroke-width: 7; opacity: .4; }
+.ichi-vs-bolts .is-core.is-sub, .ichi-vs-bolts .is-twig, .ichi-vs-bolts .is-arc { stroke: #e4f6ff; stroke-width: 2; }
+.ichi-vs-bolts .is-spark { stroke: var(--vs-gold); stroke-width: 2.5; }
+.ichi-vs-mark {
+  position: absolute;
+  z-index: 3;
+  font-size: min(29cqw, 16cqh);
+  line-height: 1.1;
+  letter-spacing: -.055em;
+  padding: .08em .15em .18em .1em;
+  font-weight: 900;
+  translate: -50% -50%;
+  transform: skewX(-12deg) rotate(-7deg);
+  background: linear-gradient(to bottom, #fba32f 12%, #fffacf 32%, #ffea8c 51%, #df822a 52%, #fff6c8 77%);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: .012em #fff6c9;
+  filter: drop-shadow(.03em .04em #301239) drop-shadow(0 0 .075em #120d21);
+  opacity: 0;
+}
+.ichi-vs.n-3 .ichi-vs-mark { font-size: 18cqw; }
+.ichi-vs.n-4 .ichi-vs-mark { font-size: 22cqw; }
+.ichi-vs.is-clash .ichi-vs-mark { opacity: 1; animation: ichi-vs-strike .38s cubic-bezier(.23, 1.35, .4, 1) both; }
+.ichi-vs-flash { position: absolute; inset: 0; background: #fff3e2; opacity: 0; }
+.ichi-vs.is-clash .ichi-vs-flash { animation: ichi-vs-flash .26s ease-out; }
+.ichi-vs-skip {
+  position: absolute;
+  bottom: max(9px, env(safe-area-inset-bottom));
+  width: 100%;
+  text-align: center;
+  font-size: clamp(12px, 3.4cqw, 16px);
+  font-weight: 700;
+  text-shadow: 0 2px 3px #100721;
+}
+.ichi-vs.is-out { animation: ichi-vs-exit .3s ease-in both; }
+.ichi-vs.is-still * { animation: none; }
+.ichi-vs.is-still .ichi-vs-mark { opacity: 1; }
+@keyframes ichi-vs-enter { from { transform: translateX(calc(var(--enter) * 70cqw)); opacity: 0; } }
+@keyframes ichi-vs-art { from { transform: translateX(calc(var(--enter) * 30cqw)) scale(1.14); opacity: 0; } }
+@keyframes ichi-vs-strike { from { scale: 2; opacity: 0; } }
+@keyframes ichi-vs-flash { from { opacity: .65; } }
+@keyframes ichi-vs-exit { to { scale: 1.05; opacity: 0; } }
