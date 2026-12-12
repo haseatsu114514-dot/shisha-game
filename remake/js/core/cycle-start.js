@@ -2,6 +2,7 @@
 import { state, newState, newCycleId, setState, save, STAT_KEYS, legacyFreeTickets } from "./state.js";
 import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
+import { SUMI_RIG, closeSumiRigLoan } from "./home-rig-pick.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
 
@@ -62,7 +63,11 @@ export function startNextCycle(pkg, options = {}) {
   // flags はパッケージ側で carry 判定済みなので、グループ選択によらず適用する。
   if (Object.hasOwn(pkg, "flags")) next.flags = structuredClone(pkg.flags);
   // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない。
-  if (Array.isArray(next.owned)) next.owned = next.owned.filter((id) => !KUJI_ONLY_EQUIPMENT.includes(id));
+  if (Array.isArray(next.owned)) {
+    // 旧版の引き継ぎに借りた卓上台があっても持ち越さない。自分の台を持ち越した場合は貸出不要。
+    next.owned = next.owned.filter((id) => id !== SUMI_RIG && !KUJI_ONLY_EQUIPMENT.includes(id));
+    closeSumiRigLoan(next);
+  }
   if (next.kuji && typeof next.kuji === "object") for (const grade of KUJI_LIMITED_GRADES) delete next.kuji[grade];
 
   // §3.4-3: 抽出時に落ちた枠も復旧する。既定装備も所持していなければ枠を落とす。

@@ -1,4 +1,4 @@
-// 縦画面「煙の舞台」: シート（全画面 MENU・LIME・小窓（設定・セーブ／ロード・規則の紙・確認の問い）・会話の LOG・店・
+// 縦画面「煙の舞台」: シート（全画面 MENU・LIME・小窓（設定・セーブ／ロード・規則の紙・フレーバーカード・確認の問い）・会話の LOG・店・
 // LIME の初回の案内・章のクリアの画面）。シートの写し（vertical/sheet-mirror.js: 本編の DOM を読み、押す・入力するは本編へ中継）を、
 // 縦の外枠の上半分〜テロップの所に重ねて出す。見た目は css/look-vertical.css が、写しの部品（rs-*）を縦C案の色と字に置き直す。
 // 本体のボタン（MENU のタブ・閉じる・もどる・店の売り場）は補助ボタンの段へ並べる。
@@ -27,7 +27,7 @@ export function createSheetScene(frame) {
     host.dataset.kind = inner.kind || "";
     frame.root.dataset.sheet = inner.kind || "";
     // LIME は試作どおり（VPM07・VPM10・VPN15）スマホのアプリの画面いっぱいに出し、十字キーと丸ボタンは置かない（戻る・閉じるは画面の中）
-    const fullModal = inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box:is(.cfg-modal, .saveload-modal, .xfer-box, .rule-sheet-modal)");
+    const fullModal = inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box:is(.cfg-modal, .saveload-modal, .xfer-box, .rule-sheet-modal, .flavor-card-modal)");
     // 店の1階の売り場と、そこから開く商品の説明（.shop-dialog のシート）も画面いっぱいに出す（#4801「窮屈」）。
     // 十字キーと丸ボタンの段を置かず、その分の高さで商品の札を2列に並べる。売り場の札は写しの見出しの下に出る（sheet-mirror.js）
     const fullShop = inner.kind === "shop" ? !!document.querySelector("#screen > section.shop-paper:not(.shop-entry):not(.done)")

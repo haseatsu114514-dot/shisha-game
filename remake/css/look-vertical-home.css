@@ -1,6 +1,6 @@
 /* 縦画面「煙の舞台」の寝る前の家シーシャ（js/looks/vertical/home.js・要望台帳 HSN01・HSN09）。look-vertical.css から読む（縦画面を使う時だけ）。
    外枠の十字キーと丸ボタンは出さず（data-layout="full"）、画面いっぱいに組む:
-   上＝窓辺のローテーブルと今夜の台（会話の背景と同じ絵）／下＝夜の机の上の研究ノートと札（今夜の一服・葉を詰める・レシピ帳・レシピの確認）。
+   上＝窓辺の卓上台かラグの上の自前の台（会話の背景と同じ絵）／下＝夜の机の上の研究ノートと札（今夜の一服・葉を詰める・レシピ帳・レシピの確認）。
    2026-12-04（HSN09）: 「CSSくさい」と言われた暗い紫の札をやめ、画像生成 API で描いた部品で組み直した（remake/img/ui/home-lab/・
    原画と指示は asset_sources/home-lab-20261204/）。机＝desk、ノートの頁＝notebook（9分割で伸ばす）、札＝plate-kraft／plate-brass、
    棚板＝shelf、つまみ＝knob、12gの目盛りを置く盆＝tray。紙の上の字はインクの色（焦げ茶・研究の気づきは青インク）。
@@ -19,6 +19,8 @@
   background: linear-gradient(180deg, #0b0812 0 34%, #0b0812d9 50%, #120a0880 72%, #0b081266 100%),
     #1a0f0a url("../img/ui/home-lab/desk.webp") 50% 100% / cover no-repeat;
 }
+/* 雨の日は説明が二行増える。研究ノートの先頭も一緒に読める高さを確保する。 */
+.vth[data-mode="setup"]:has(.vth-rain) { --pic: clamp(38%, calc(100% - 46 * var(--u)), 52%); }
 .vth[data-mode="mix"] { --pic: 44%; }
 .vth[data-mode="mix"][data-shelf="large"] { --pic: 50%; }
 .vth[data-mode="mix"][data-shelf="compact"] { --pic: 35%; }
@@ -34,10 +36,14 @@
 .vth-room { position: absolute; inset: 0; z-index: -2; background: 50% 40% / cover no-repeat; transition: filter .35s ease, transform .35s ease; }
 .vth[data-mode="mix"] .vth-room, .vth[data-mode="confirm"] .vth-room { filter: brightness(.38) saturate(.8) blur(calc(.18 * var(--u))); transform: scale(1.05); }
 .vth[data-mode="recipes"] .vth-room { filter: brightness(.7); }
-/* ランプの暖かい光が天板に溜まる（ゆっくり揺らぐ。動きを減らす設定では止める） */
+/* ランプの暖かい光が天板やラグに溜まる（ゆっくり揺らぐ。動きを減らす設定では止める） */
 .vth-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(ellipse 62% 34% at 34% 78%, #ffb86a3d, transparent 70%), radial-gradient(ellipse 40% 22% at 50% 86%, #ff9f5a2e, transparent 72%);
   animation: vth-lamp 5.5s ease-in-out infinite alternate; }
+.vth[data-mode="setup"] .vth-room:has([data-home-rig]:not([data-home-rig="home_rig_set"])) + .vth-glow {
+  background: radial-gradient(ellipse 44% 52% at 15% 34%, #ffb86a35, transparent 69%),
+    radial-gradient(ellipse 39% 24% at 32% 71%, #ff9f5a24, transparent 72%);
+}
 .vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-glow { opacity: .55; animation: none;
   background: radial-gradient(ellipse 46% 40% at 50% 52%, #ffb86a30, transparent 72%); }
 @keyframes vth-lamp { from { opacity: .78; } to { opacity: 1; } }

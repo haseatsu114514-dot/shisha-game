@@ -1,21 +1,70 @@
-// 吸い出しの結果が出るまで、組み上げた一台の絵だけを先に読んでおく。
+// 吸い出しに入ったところで、この一台に必要な三枚だけ先に読み込む。
 import { el } from "../../../core/util.js";
-import { state } from "../../../core/state.js";
+import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
-import { pickHomeRigId, PRO_RIG, SUMI_RIG } from "../../../core/home-rig-pick.js";
+import { rokuroShape } from "../../../core/rokuro.js";
+import { equipmentBaseArt, equipmentFinish } from "../../../craft/equipment-style.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
+import { servingFlavors } from "./serve-flavors.js";
+import { rigModelName } from "./rig-model.js";
+
+// render.py の受け皿の高さ（cm）。特注とその色違いはすべて同じ。
+const trayHeight = { pro: 52, tabletop: 30, stand_stainless: 56, stand_walnut: 53, c_station: 60 };
+
+function component(type, id) {
+  const basic = type === "bowl" ? "silicone_bowl" : "lotos_hagal";
+  const part = DB.equipById[id]?.type === type ? DB.equipById[id] : DB.equipById[basic];
+  const pottery = type === "bowl" && rokuroShape(part.id);
+  const art = pottery ? part.id : equipmentBaseArt(part);
+  return el("img.vtc-serve-" + type, {
+    src: imgFileUrl(`ui/served/${art}.webp`), alt: part.name, draggable: "false",
+    dataset: { equipment: part.id }, style: { filter: pottery ? "" : equipmentFinish(part) || "" },
+  });
+}
 
 export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
-  const home = cs.mode === "home" && pickHomeRigId(state?.owned);
-  const official = cs.mode === "tournament" || cs.previewCup || (cs.mode === "rehearsal" && !cs.practiceKind);
-  const rig = home || (official ? PRO_RIG : null);
-  const name = rig === PRO_RIG ? "pro" : rig === SUMI_RIG ? "tabletop" : rig;
-  const practice = imgFileUrl("ui/scene_props/shisha_c_station.webp");
-  const image = el("img", { alt: "ホースとハガルを取り付けた完成品", draggable: "false" });
-  if (name) image.addEventListener("error", () => { image.src = practice; }, { once: true });
-  image.src = name ? imgFileUrl(`ui/served/served_${name}.webp`) : practice;
-  return image;
+  const name = rigModelName(cs) || "c_station";
+  const bowl = component("bowl", cs.equip?.bowl);
+  const hms = component("hms", cs.equip?.hms);
+  const body = el("img.vtc-serve-body", {
+    src: imgFileUrl(`ui/served/served_${name}.webp`), alt: "完成したシーシャ台", draggable: "false",
+  });
+  // 受け皿から7cm上を中心にした一辺20cmの部品。水平から10度の俯瞰の正射影に合わせる。
+  const tray = trayHeight[name] || 51;
+  const height = tray + 18.7, target = (tray + 12.7) / 2 - 1.55;
+  const aspect = Math.max(42 / height, .632);
+  const center = .5 - (tray + 7 - target) * Math.cos(Math.PI / 18) / height;
+  const model = el("span.vtc-serve-model", { style: {
+    "--aspect": aspect, "--head-center": center * 100 + "%", "--head-size": 2000 / height + "%",
+    "--zoom": height / 23,
+  } }, [body, bowl, hms]);
+  const gear = `${bowl.alt} × ${hms.alt}`;
+  const details = el("span.vtc-serve-equipment", gear);
+  const lens = el("span.vtc-serve-lens", { "aria-hidden": "true",
+    html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>',
+  });
+  const inspect = el("button.vtc-serve-inspect", {
+    type: "button", "aria-label": `機材を拡大　${gear}`, "aria-pressed": "false",
+    dataset: { test: "vt-serve-gear", rig: name },
+    onclick() {
+      const on = inspect.getAttribute("aria-pressed") === "true";
+      inspect.setAttribute("aria-pressed", String(!on));
+      inspect.setAttribute("aria-label", on ? `機材を拡大　${gear}` : "台の全体を見る");
+    },
+  }, [el("span.vtc-serve-photo", [model]), details, lens]);
+
+  // 通信エラー時に部品が浮かないよう完成済みの代替絵を一枚だけ使う。
+  const fallback = () => {
+    body.src = imgFileUrl("ui/scene_props/shisha_c_station.webp");
+    model.replaceChildren(body);
+    inspect.disabled = true;
+    inspect.removeAttribute("aria-pressed");
+    inspect.setAttribute("aria-label", gear);
+    lens.remove();
+  };
+  for (const image of [body, bowl, hms]) image.addEventListener("error", fallback, { once: true });
+  return inspect;
 }
 
 // 金の縁取りと光は画面側で動かす。台の上から煙を出さない。
@@ -41,6 +90,6 @@ export function servingScene(cs, image, serving) {
         style: { left: x + "%", top: y + "%", "--lag": (i * 137) + "ms", "--size": (i % 3 + 1) },
       })),
     ]),
-    blend && el("b.vtc-serve-blend", blend),
+    (serving && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
   ]);
 }

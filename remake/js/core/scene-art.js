@@ -4,27 +4,27 @@ import { state } from "./state.js";
 import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
-import { pickHomeRigId } from "./home-rig-pick.js";
+import { pickHomeRigId, SUMI_RIG } from "./home-rig-pick.js";
 
 // Blenderの透過PNG原寸と不透明部分の外接矩形。背景・ショップ・くじで同じ絵を使う。
 function standArt(file, width, crop) {
   return { file, ratio: crop[2] / crop[3], crop, size: [width, 1120] };
 }
-export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 408, [26, 22, 357, 1066]);
+export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 449, [41, 23, 367, 1060]);
 export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [52, 33, 606, 1025]);
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   ...TOURNAMENT_STAND, x, y, h,
 }));
 
-// x/yは接地点、hは台本体の高さ。特注台とその限定色は同じシルエットでローテーブルに置く。
+// h は横長の自室（1280×720）での高さ。特注台とその限定色の高さは共通。
 const customStand = owned => ({
-  owned, ...standArt(`shisha_home_${owned}.png`, 457, [18, 24, 421, 1059]), x: 700, y: 524, h: 175,
+  owned, ...standArt(`shisha_home_${owned}.png`, 457, [18, 24, 421, 1059]), h: 187,
 });
 const HOME_SCENE_PROPS = [
-  { owned: "home_rig_set", ...TABLETOP_STAND, x: 563, y: 552, h: 126 },
-  { owned: "home_rig_pro", ...TOURNAMENT_STAND, x: 914, y: 563, h: 236 },
-  { owned: "stand_walnut", ...standArt("shisha_home_stand_walnut.png", 442, [27, 23, 388, 1061]), x: 1000, y: 563, h: 197 },
-  { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 369, 1058]), x: 1000, y: 563, h: 215 },
+  { owned: SUMI_RIG, ...TABLETOP_STAND, h: 99 },
+  { owned: "home_rig_pro", ...TOURNAMENT_STAND, h: 218 },
+  { owned: "stand_walnut", ...standArt("shisha_home_stand_walnut.png", 442, [27, 23, 388, 1061]), h: 197 },
+  { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 369, 1058]), h: 208 },
   customStand("stand_custom"),
   customStand("stand_custom_melty"),
   customStand("stand_custom_tosu"),
@@ -37,22 +37,29 @@ export function homeRigFile(id) {
 
 const isHome = (url) => /^bg_home(?:_(?:overcast_)?(?:day|night))?\.png$/.test(sceneFile(url));
 
-// 寝る前の一服（daily/home-shisha.js・2026-12-03 オーナー「家シーシャパートの見た目が簡易的すぎる」）の卓:
-// 窓辺のローテーブルの寄りの絵（台は描いていない。原画は asset_sources/home-shisha-night-20261203/）。
-// その夜に使う台（家シーシャと同じ選び方・home-rig-pick.js）を、天板の真ん中（ランプとノートの間）へ置く。
-// 縦画面で見えるのは横の 415〜865・縦の 0〜540（会話の帯の上）なので、台の底を帯の上に、頭を窓の中に収めた。
-// h は台本体の高さ。卓上台がいちばん小さく、床置きの台は実物の比で高い（特注台をもとにしたくじの台は特注台と同じ）。
+// 寝る前の一服では、ミャアだけを窓辺の机に載せる。自前の台ならラグを敷いた自室へ寄る。
+// 絵と台を同じ座標で切り取るので、背の低い画面や会話へ移っても接地点は動かない。
 export const HOME_SHISHA_BG = "bg_home_shisha_night.png";
-const HOME_SHISHA_TABLE = { x: 640, y: 502 };
-const HOME_SHISHA_HEIGHT = { home_rig_set: 212, home_rig_pro: 378, stand_walnut: 344, stand_stainless: 360, stand_custom: 330 };
 const isHomeShisha = (url) => sceneFile(url) === HOME_SHISHA_BG;
 const isHomeScene = (url) => isHome(url) || isHomeShisha(url);
-function homeShishaProps(available) {
-  const id = pickHomeRigId(state?.owned || []);
-  const prop = HOME_SCENE_PROPS.find((p) => p.owned === id);
-  if (!prop || !available.has(prop.file)) return [];
-  const h = HOME_SHISHA_HEIGHT[id] || HOME_SHISHA_HEIGHT[DB.equipById?.[id]?.base] || HOME_SHISHA_HEIGHT.stand_custom;
-  return [{ ...prop, ...HOME_SHISHA_TABLE, h }];
+const isPhotoRoom = url => /\/backgrounds\/photo2?\//.test(url);
+function roomPlacement(prop, url) {
+  const tabletop = prop.owned === SUMI_RIG;
+  if (isHomeShisha(url)) {
+    if (tabletop) return { ...prop, x: 640, y: 500, h: 170 };
+    const room = url.includes("/dot/") ? imgFileUrl("backgrounds/dot/bg_home_night.webp") : img("backgrounds/bg_home_night.png");
+    return { ...prop, x: 440, y: 602, room, viewBox: "27 252 800 468" };
+  }
+  if (isPhotoRoom(url)) {
+    // 写真背景は縦長（405×720換算）。通常版はベッド脇、アニメ色調版はソファを避けた位置。
+    const anime = url.includes("/photo2/");
+    const night = sceneFile(url) === "bg_home_night.png";
+    const table = !anime ? [237, 449] : night ? [152, 458] : [209, 454];
+    const rug = !anime ? [172, 513] : night ? [257, 506] : [124, 505];
+    const [x, y] = tabletop ? table : rug;
+    return { ...prop, x, y, h: prop.h * .55 };
+  }
+  return tabletop ? { ...prop, x: 564, y: 552 } : { ...prop, x: 468, y: 570 };
 }
 
 // C.STATION の店内（bg_c_station_day / bg_c_station_night）には台を重ねない（#3818）。
@@ -199,28 +206,27 @@ function appendCinemaScreen(svg, film) {
     group.append(flicker);
   }
 }
-// homeRigs:false は制作画面用。作業中は大会用の台だけを見せ、所持品の台を背景に置かない（#873）。
-// 自室に置くのは、いちばん後に手に入れた1台だけ（全台横断。オーナー指示 2026-11-18）。
-// state.owned の並びが入手順なので、最後尾に近い所持品ほど新しい。絵が目録に無い台は数えない。
-function homeProps(available) {
-  const owned = state?.owned || [];
-  let best = null;
-  for (const p of HOME_SCENE_PROPS) {
-    if (!owned.includes(p.owned) || !available.has(p.file)) continue;
-    if (!best || owned.lastIndexOf(p.owned) > owned.lastIndexOf(best.owned)) best = p;
-  }
-  return best ? [best] : [];
-}
+// 作りパート（homeRigs:false）の背景には台を重ねない。装備した台は自室と寝る前の一服の両方に反映。
+// 装備を指定していないとき、自室には最後に手に入れた一台、寝る前には熟練度の伸びが最も大きい一台を置く。
 function propsFor(url, { homeRigs = true } = {}) {
   const available = new Set(DB.manifest.sceneProps || []);
-  if (isHome(url)) return homeRigs ? homeProps(available) : [];
-  if (isHomeShisha(url)) return homeRigs ? homeShishaProps(available) : [];
+  if (isHomeScene(url)) {
+    if (!homeRigs) return [];
+    const items = HOME_SCENE_PROPS.filter(p => available.has(p.file));
+    const owned = (state?.owned || []).filter(id => items.some(p => p.owned === id));
+    const equipped = state?.equip?.rig;
+    const displayed = owned.includes(equipped) ? equipped : owned.at(-1);
+    const id = isHomeShisha(url) ? pickHomeRigId(owned, equipped) : displayed;
+    const prop = items.find(p => p.owned === id);
+    return prop ? [roomPlacement(prop, url)] : [];
+  }
   return (SCENE_PROPS[sceneFile(url)] || []).filter((p) => available.has(p.file));
 }
 export function sceneArtUrls(url, options) {
   if (!url) return [];
   const film = cinemaFilm(url);
-  return [...new Set([url, ...propsFor(url, options).map((p) => img(`ui/scene_props/${p.file}`)), ...(film ? cinemaScenes(film) : [])])];
+  const props = propsFor(url, options);
+  return [...new Set([props[0]?.room || url, ...props.map((p) => img(`ui/scene_props/${p.file}`)), ...(film ? cinemaScenes(film) : [])])];
 }
 
 /** 背景と台を一枚としてcoverする。横長のマッププレビューも同じ切り取りになる。 */
@@ -229,17 +235,17 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   delete host.dataset.sceneBg;
   delete host.dataset.homeScene;
   delete host.dataset.homeRigs;
+  const props = propsFor(url, { homeRigs });
   // 制作画面の家背景は所持品が変わっても台を足さないので、再描画の対象にしない。
   if (isHomeScene(url) && homeRigs) {
     host.dataset.homeScene = url;
-    host.dataset.homeRigs = propsFor(url).map((p) => p.owned).join(",");
+    host.dataset.homeRigs = props.map((p) => p.owned).join(",");
   }
   host.style.backgroundImage = url ? `url("${url}")` : "none";
   // 絵の名前はいつも data-scene-bg にも書く。時間帯の色（css/look-neo.css）はこの名前で判定する。
   // inline の style を :has() で見ると、ページ内のどの style の書き換えでもページ全体の見た目を計算し直すことになり、
   // 針や炭が動くたびに毎フレーム重くなる（CRN・穴あけの重さ）。
   if (url) host.dataset.sceneBg = sceneFile(url);
-  const props = propsFor(url, { homeRigs });
   const film = cinemaFilm(url);
   if (!props.length && !film) return;
   const file = sceneFile(url);
@@ -248,7 +254,9 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.classList.add("scene-art");
-  svg.setAttribute("viewBox", "0 0 1280 720");
+  const room = props[0]?.room || url;
+  const roomWidth = isHomeScene(url) && isPhotoRoom(room) ? 405 : 1280;
+  svg.setAttribute("viewBox", props[0]?.viewBox || `0 0 ${roomWidth} 720`);
   svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
   svg.setAttribute("aria-hidden", "true");
   const picture = (src, x, y, width, height) => {
@@ -257,14 +265,14 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     svg.append(node);
     return node;
   };
-  picture(url, 0, 0, 1280, 720);
+  picture(room, 0, 0, roomWidth, 720);
   if (film) appendCinemaScreen(svg, film);
   // 自室の所持品の影は、平らな楕円だと「貼った」感じが強いので、中心が濃く縁へ消える放射グラデにする（#3418）
   if (props.some((p) => p.owned)) {
     const defs = document.createElementNS(ns, "defs");
     const grad = document.createElementNS(ns, "radialGradient");
     grad.setAttribute("id", "home-prop-shadow");
-    for (const [offset, opacity] of [["0%", "0.34"], ["62%", "0.20"], ["100%", "0"]]) {
+    for (const [offset, opacity] of [["0%", "0.8"], ["62%", "0.38"], ["100%", "0"]]) {
       const stop = document.createElementNS(ns, "stop");
       stop.setAttribute("offset", offset);
       stop.setAttribute("stop-color", "#1a0f08");
@@ -278,8 +286,17 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     const width = p.h * p.ratio;
     const shadow = document.createElementNS(ns, "ellipse");
     for (const [k, v] of Object.entries(p.owned
-      ? { cx: p.x, cy: p.y + 1, rx: width * 0.46, ry: p.h * 0.032, fill: "url(#home-prop-shadow)" }
+      ? { cx: p.x, cy: p.y - width * .04, rx: width * .7, ry: width * .145, fill: "url(#home-prop-shadow)" }
       : { cx: p.x, cy: p.y - 2, rx: width * 0.29, ry: p.h * 0.012, fill: "rgba(0,0,0,0.24)" })) shadow.setAttribute(k, String(v));
+    // 寝る前は左のランプの光で、接地の影から右へ柔らかな影が伸びる。
+    if (file === HOME_SHISHA_BG) {
+      const cast = shadow.cloneNode(false);
+      cast.setAttribute("cx", p.x + width * .48);
+      cast.setAttribute("rx", width * 1.1);
+      cast.setAttribute("transform", `rotate(12 ${p.x} ${p.y})`);
+      cast.setAttribute("opacity", ".56");
+      svg.append(cast);
+    }
     svg.append(shadow);
     let node;
     if (p.crop) {

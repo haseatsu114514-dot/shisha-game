@@ -2,6 +2,11 @@
 export function craftContext(cs) {
   if (cs.mode === "home") return { title: "仕上がりの確認", summary: "自分で吸って今夜の味を確かめよう",
     recipient: "自分", returned: "今夜の味を確かめられた", waiting: "試し吸いを続けるうちに" };
+  if (cs.previewDuel || cs.practiceOrder === "naru_match") {
+    const recipient = cs.previewDuel ? "常連の3人" : "スミさん";
+    return { title: "提供", summary: `${recipient}へシーシャを提供した。二人の味を比べてもらおう`,
+      recipient, returned: `${recipient}へ戻せた`, waiting: "吸い比べるうちに" };
+  }
   if (cs.serviceRecipient) return { title: "提供", summary: `${cs.serviceRecipient}へ戻し、吸った様子を確かめよう`,
     recipient: cs.serviceRecipient, returned: `${cs.serviceRecipient}へ戻せた`, waiting: "お客さんが吸ううちに" };
   const practice=cs.mode==="drill"||cs.mode==="rehearsal"||!!cs.practiceKind;

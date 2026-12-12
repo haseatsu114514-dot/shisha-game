@@ -293,8 +293,13 @@
 .vtc-w-surf { fill: none; stroke: #eaf5f4; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .vtc-w-line2 { fill: none; stroke: #ffdc72; stroke-width: 6; stroke-dasharray: 18 10; filter: drop-shadow(0 0 2px #0b0812) drop-shadow(0 0 5px #0b0812); }
 .vtc-water-loss { position: absolute; z-index: 2; right: calc(1.15 * var(--u)); bottom: calc(10.2 * var(--u)); padding: .28em .57em;
+  white-space: pre-line; text-align: center; line-height: 1.35;
   border: 1px solid #ffab846e; border-radius: 1em; background: #201627eb; color: #ffc3a2; font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
 .vtc-water-loss[hidden] { display: none; }
+/* 短い画面は「少ない」の札と重ならないよう、ランクの下に移す。 */
+@container vtshell (min-aspect-ratio: 39 / 80) {
+  .vtc-water-loss { bottom: auto; top: calc(11.2 * var(--u)); }
+}
 .vtc-w-stream { opacity: 0.8; filter: drop-shadow(0 0 3px #c7d9dea6); } .vtc-w-stream.in { opacity: 1; }
 .vtc-w-spill { fill: #d5e4e7; opacity: 0.74; filter: drop-shadow(0 0 3px #c7d9dea6); }
 .vtc-w-bubbles circle { fill: #ffffff26; stroke: #e8fbff; stroke-width: 1.6; }
@@ -730,6 +735,10 @@ body.reduce-shake .vtc-intro-flare { display: none; }
 .vtc-scale-bowl { opacity:0; transition:opacity .22s; }
 .vtc-scale-base + .vtc-scale-bowl { opacity:1; } /* 初回の同期までは空の器だけを表示する。 */
 .vtc-scale-digits { text-shadow:0 0 .4em #3dff8f; }
+.vtc-pull-rig { position:absolute; left:var(--edge); bottom:calc(100% + 9.5 * var(--u)); max-width:75%; padding:.25em .65em; border-inline-start:2px solid var(--acc);
+  display:flex; flex-wrap:wrap; column-gap:.6em; color:#fff5e8; font-size:max(11px,calc(1.3 * var(--u))); font-weight:700; line-height:1.4;
+  background:linear-gradient(90deg,#1b1428f2,#24172ad9 92%,transparent); pointer-events:none; }
+.vtc-pull-rig b { color:#ffda92; }
 .vtc-pull-art { position:absolute; top:calc(4.8 * var(--u)); left:50%; width:calc(34 * var(--u)); aspect-ratio:798/1200; transform:translateX(-50%); }
 .vtc-pull-art img { position:absolute; inset:0; width:100%; height:100%; }
 .vtc-pull-art .rest, .vtc-pull-art .stand, .vtc-pull-art.exhaling .hold { visibility:hidden; }
@@ -1122,10 +1131,44 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
   background: radial-gradient(ellipse closest-side, #1b0f1d 24%, #361322ec 49%, #713631 80%, #f4bb70 82%, #5a2a2d 84%, #231220 94%, #fdc97a);
   box-shadow: 0 .5cqh #7e4129, 0 .9cqh #32161abc, 0 1.1cqh #cc8845, 0 .5cqh 5cqh #f699387e;
 }
-.vtc-serve-stage img {
-  position: absolute; inset: 5% 3% 1%; width: 94%; height: 94%; object-fit: contain; object-position: center bottom;
+.vtc-serve-inspect {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0;
+  background: none; color: #ffedc7; cursor: zoom-in;
+}
+.vtc-serve-photo {
+  display: grid; justify-items: center; align-items: end;
+  position: absolute; inset: 0 0 1%; overflow: hidden;
   filter: drop-shadow(0 1cqh 1.1cqh #14081799) drop-shadow(0 0 2cqh #ffe0a04d);
 }
+.vtc-serve-model {
+  display: block; position: relative; aspect-ratio: var(--aspect);
+  height: min(94cqh, 94cqw / var(--aspect)); transform-origin: 50% var(--head-center);
+}
+.vtc-serve-model img { position: absolute; pointer-events: none; }
+.vtc-serve-body { inset: 0; height: 100%; width: 100%; }
+.vtc-serve-bowl, .vtc-serve-hms {
+  height: var(--head-size); width: auto; left: 50%; top: var(--head-center); transform: translate(-50%, -50%);
+}
+.vtc-serve-lens {
+  display: grid; place-items: center; position: absolute; top: 5%; right: 5%;
+  width: clamp(34px, 9cqw, 48px); aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid #efc17480; background: #281424aa;
+}
+.vtc-serve-lens svg { width: 56%; }
+.vtc-serve-equipment {
+  display: none; position: absolute; z-index: 1; inset: auto 4% 0; padding: .5em .85em;
+  background: linear-gradient(90deg, transparent, #1a0c1dfa 10% 90%, transparent);
+  color: #fff1cc; font: 700 clamp(13px, 4cqw, 21px)/1.5 var(--mincho);
+  text-wrap: balance; text-shadow: 0 2px 3px #000;
+}
+.vtc-serve-inspect[aria-pressed="true"] { cursor: zoom-out; }
+.vtc-serve-inspect[aria-pressed="true"] .vtc-serve-model {
+  transform: translateY(calc(40cqh - var(--head-center))) scale(var(--zoom));
+}
+.vtc-serve-inspect[aria-pressed="true"] .vtc-serve-equipment { display: block; }
+.vtc-serve-inspect[aria-pressed="true"] .vtc-serve-lens path:last-child,
+.vtc-serve-stage:has([aria-pressed="true"]) .vtc-serve-plinth { visibility: hidden; }
+.vtc-serve-star { pointer-events: none; }
 .vtc-serve-star {
   position: absolute; height: calc(1.35cqh * var(--size)); aspect-ratio: .66;
   background: #ffedb7; clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
@@ -1150,9 +1193,10 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
   box-shadow: inset 0 -3px 0 #c07937, 0 0 18px #eb8f391f;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-serve-stage img { animation: vtc-present .65s var(--ease-out) both; }
+  body:not(.reduce-shake) .vtc-serve-model { transition: transform .36s var(--ease-out); }
+  body:not(.reduce-shake) .vtc-serve-photo { animation: vtc-present .65s var(--ease-out) both; }
   body:not(.reduce-shake) .vtc-serve-stage::after {
-    content: ""; position: absolute; inset: 0; z-index: -1;
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: repeating-conic-gradient(from 4deg, #ffdf8d66, transparent 2deg 11deg, #ffdf8d4d 14deg, transparent 15deg 22.5deg);
     mask-image: radial-gradient(ellipse closest-side, #000 8%, transparent 97%);
     animation: vtc-serve-rays 1.45s ease-out both;
@@ -1180,3 +1224,26 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 @keyframes vtc-light-arch { from { opacity: 0; transform: scale(.78); } 55% { opacity: 1; } }
 @keyframes vtc-title-rise { from { transform: translateY(.8em); opacity: 0; } }
 @keyframes vtc-sparkle { 0%, 100% { opacity: .14; transform: scale(.35); } 38% { opacity: 1; transform: scale(1); } }
+
+/* 提供時のフレーバーカード。白い紙とペン字は開いたカードと揃える。 */
+.vtc-serve-flavors {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .45cqh 4cqw;
+  width: min(87cqw, 420px); margin: 3cqh auto 0; padding: 1.2cqh 4cqw 1.5cqh;
+  background: linear-gradient(125deg, #fdfbf6, #f7f5ee 64%, #eeeae0);
+  border: 1px solid #cec7b8; border-radius: 5px; box-shadow: 0 4px 10px #09041091;
+  color: #263447; text-shadow: none; text-align: left;
+}
+.vtc-serve-flavors-head {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;
+  color: #53687c; font: 600 clamp(11px, 3cqw, 15px)/1.35 var(--font);
+}
+.vtc-serve-flavors-head b { letter-spacing: .13em; color: #3f3a35; }
+.vtc-serve-flavors-head span::after { content: "  ›"; }
+.vtc-serve-flavors-list { font: 400 clamp(14px, 4.4cqw, 21px)/1.46 "Suien Hand", var(--font); -webkit-text-stroke: .035em; }
+.vtc-serve-flavors-list > span { display: flex; align-items: end; justify-content: space-between; gap: .4em; border-bottom: 1px solid #77746d82; }
+.vtc-serve-flavors-list b { font-weight: inherit; white-space: nowrap; }
+.vtc-serve-flavors .store-logo { position: relative; display: grid; place-items: center; overflow: hidden; filter: sepia(.8); font: bold 12px Georgia, serif; }
+.vtc-serve-flavors .store-logo img { position: absolute; max-width: none; max-height: none; }
+.vtc-serve-flavors:active { transform: scale(.985); }
+.vtc-serve-flavors:focus-visible { outline: 2px solid #ffca79; outline-offset: 3px; }

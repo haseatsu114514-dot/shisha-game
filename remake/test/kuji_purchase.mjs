@@ -13,7 +13,7 @@ const strip = source => source
   .replace(/^import .*;\s*$/gm, "")
   .replace(/^export\s*\{[^}]*\};\s*$/gm, "")
   .replace(/^export /gm, "");
-const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, coalStock] = await Promise.all([
+const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, rigPick, coalStock] = await Promise.all([
   read("../js/daily/kuji.js"), read("../js/core/state.js"), read("../js/core/util.js"),
   read("../js/core/stats.js"), read("../../data/kuji.json"), read("../js/core/travel-budget.js"),
   read("../js/core/gallery-progress.js"), read("../js/daily/kuji-tickets.js"), read("../../data/equipment.json"),
@@ -24,6 +24,7 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
   read("../js/core/minto-cheki-data.js"), // gallery-progress.js がチェキの絵の一覧（ALL_MINTO_CHEKIS）を読む（PFC14 から）
   read("../js/core/motion-frame.js"), // kuji-reveal.js が縦の舞台かを見る（VPO17。この検査は横の #modal のまま）
   read("../js/core/rules.js"), // くじ券の決まり（GCH25: どのくじにも1枚500円分・上限）は本物を使う
+  read("../js/core/home-rig-pick.js"),
   read("../js/core/coal-stock.js"), // 炭の在庫（COAL01）: くじの炭の箱は在庫に加わる。始めの在庫は state.js が作る
 ]);
 // くじ限定の台のくじ券と、機材が重複した時の中古買い取り額を実データで判定する。
@@ -40,6 +41,8 @@ ${strip(travelBudget)}
 let moneyEvents = 0, saves = 0, flavorGrants = 0, renders = 0, reentry = null, settlements = 0, notices = [];
 const MAX_MONEY = 999999999, TOURNAMENT_DAY = 14;
 ${strip(rules.match(/export const COAL_BOX_PIECES[\s\S]*?\nexport const kujiTicketsPerDraw[^\n]*\n/)[0])}
+${strip(rules.match(/export const KUJI_ONLY_EQUIPMENT[\s\S]*?export const CUSTOM_STANDS[^\n]*/)[0])}
+${strip(rigPick)}
 const emit = event => {
   if (event === 'money') { moneyEvents++; const callback=reentry; reentry=null; callback?.(); }
 };
@@ -251,10 +254,13 @@ try {
     assert.equal(bought.state.kuji[grade].drawn,1,`${grade}: one ticket`);
     assert.equal(bought.saves,1); assert.equal(bought.moneyEvents,1); assert.equal(bought.overlays,1);
     assert.equal(bought.state.owned.filter(id=>id===top).length,1,`${grade}: S賞の台が持ち物に1つ`);
+    assert(!bought.state.owned.includes("home_rig_set"), "当選確定時に卓上台を返す");
+    assert.equal(bought.state.flags._sumi_rig_returned, true);
     assert.deepEqual(bought.state.kuji[grade].order,before.state.kuji[grade].order);
     await run("K.finish()");
     const finished = await run("K.snapshot()");
     assert.equal(finished.renders,1,"one completion render");
+    assert.equal(finished.notices.filter(text => text.includes("スミさんに返した")).length, 1);
     await run("K.forceOld(); K.forceOld()");
     assert.deepEqual(await run("K.snapshot()"), finished,"old rendered button cannot buy again");
     assert.deepEqual((await run("K.load()")).state,bought.state,"normal purchase survives real SAVE/LOAD");
@@ -423,11 +429,14 @@ try {
     assert.equal(bought.state.kuji.g1000.drawn, count);
     assert.equal(bought.state.money, before.state.money - 500 * count);
     assert(bought.state.owned.includes("amber_amaburst"));
+    assert(!bought.state.owned.includes("home_rig_set"), "まとめ引きの確定時に卓上台を返す");
     if (count === 10) assert.equal(bought.state.flavorStock.mint, (before.state.flavorStock.mint || 0) + 4 * 20);
     assert.equal(bought.saves, 1, "the purchase is saved before the reveal");
     assert.equal((await run("K.batchResults()")).length, count);
     await run("K.finishBatch()");
-    assert.equal((await run("K.snapshot()")).overlays, 0, "batch result closes");
+    const finished = await run("K.snapshot()");
+    assert.equal(finished.overlays, 0, "batch result closes");
+    assert.equal(finished.notices.filter(text => text.includes("スミさんに返した")).length, 1);
     assert.deepEqual((await run("K.load()")).state, bought.state, "batch survives real save/load");
   }
   const beforeLastBatch = await run("K.prepare({grade:'g1000',remaining:3})");

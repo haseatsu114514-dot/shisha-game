@@ -10,6 +10,7 @@ import { el, sleep, rand } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
+import { equippedRigId, pickHomeRigId } from "../core/home-rig-pick.js";
 import { state, timeOfDay, save } from "../core/state.js";
 import { GAME_CRAFT_VERSION, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
@@ -78,6 +79,10 @@ export const DRILLS = {
 export function newSession(mode) {
   // 大会の焦げ経路は高温側の実在する条件を固定する。通常プレイと他の自動操作は同じ抽選を使う。
   const steamVariation = craftTest.auto === "burn" ? { offset: .05, transfer: 1.08 } : rollSteamVariation();
+  // 作り始めたときの台を一台分固定する。レッスンは店の台、ミャアは家でのみ使用。
+  const equip = { ...state.equip };
+  if (mode === "tutorial") delete equip.rig;
+  else equip.rig = mode === "home" ? pickHomeRigId(state.owned, equip.rig) : equippedRigId(state);
   const cs = {
     mode,
     craftVersion: GAME_CRAFT_VERSION,
@@ -90,7 +95,7 @@ export function newSession(mode) {
     steamPrediction: steamForecastProfile(tier01("insight"), steamVariation,
       { readBonus: growthSkill(state, "K14") ? SKILL_TUNING.forecastRead : 0 }),
     masteryAtStart: { ...state.flavorMastery }, // 練習後の成長で、作り終えた一台の評価を変えない
-    equip: { ...state.equip },
+    equip,
     rokuroPieces: { ...state.flags?._rokuro_pieces },
     appearance: { ...state.appearance },
     mix: {},

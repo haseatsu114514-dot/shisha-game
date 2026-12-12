@@ -267,7 +267,7 @@ export function createCraftScene(frame) {
     view?.pic.remove();
     viewDef = nextDef; panel = nextPanel;
     servingArt = nextDef === pullView ? prepareServing(sessionAtBench(bench)) : null;
-    view = nextDef ? nextDef.create(kit) : null;
+    view = nextDef ? nextDef.create({ ...kit, cs: sessionAtBench(bench) }) : null;
     root.dataset.step = nextDef?.id || "";
     coach.classList.remove("quiet");
     coachText = null;

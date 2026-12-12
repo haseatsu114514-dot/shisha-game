@@ -1,3 +1,4 @@
+import { rigPerformance } from "./rig-performance.js";
 import { equipmentFamilyName } from "./equipment-style.js";
 // 葉の情報は熟練度で分かっていく（買ったばかりはざっくり。craft/flavor-knowledge.js・2026-12-04 FMI01〜03）。強さと品質、素材と仕上がりを分ける。
 import { drawFeel } from "./draw-feel.js";
@@ -155,9 +156,8 @@ const EQUIPMENT_USE = {
 };
 
 export function equipmentUse(item) {
-  // 家シーシャの台は制作の性能を持たない。実際に効く熟練度の経験値だけを書く（home-shisha.js）。
   if (item?.type === "homeware" && Number.isFinite(item.home_xp)) {
-    return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}（卓上台は6）`, caution: "店や大会で作る一台の点数は変わらない" };
+    return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}`, caution: rigPerformance(item.id).hint };
   }
   const [use, caution] = ROKURO_USE[rokuroShape(item?.id)] || EQUIPMENT_USE[item?.id] || (String(item?.id || "").startsWith("suyaki_")
     ? ["大容量。使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
@@ -199,8 +199,8 @@ export function equipmentGuide(item, currentId, pieces) {
   }
   return el("div.equipment-guide", [
     family ? el("span.equipment-family", { text: family, dataset: { family: item.family } }) : null,
-    el("p", [el("b", { text: "得意 " }), guide.use]),
-    guide.caution ? el("p", [el("b", { text: "注意 " }), guide.caution]) : null,
+    el("p", [el("b", { text: item.type === "homeware" ? "家での効果 " : "得意 " }), guide.use]),
+    guide.caution ? el("p", [el("b", { text: item.type === "homeware" ? "制作中の効果 " : "注意 " }), guide.caution]) : null,
     comparison ? el("details.flavor-guide-more", [
       el("summary", { text: "装備との詳しい比較" }),
       el("dl.equipment-guide-rows", { dataset: { test: "shop-equip-compare" } }, rows.flatMap(row => [

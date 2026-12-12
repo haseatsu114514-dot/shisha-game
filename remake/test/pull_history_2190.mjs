@@ -1,5 +1,6 @@
 // Real runPull/runCare and production thermal/leaf calculations; DOM, audio and clocks are controlled ports.
 import assert from "node:assert/strict";
+import * as rigPerformance from "../js/craft/rig-performance.js";
 import * as craftVersion from "../js/core/craft-version.js";
 import { HEAT_GRADES, replacementCoals } from "../js/craft/heat_logic.js";
 import { LESSON_TUNING } from "../js/core/growth-effects.js";
@@ -108,6 +109,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },
     "./effect-visual.js": { effectVisible: () => false, effectBadge: noop, effectLine: noop, senseExtra: () => 0, effectTier: () => 0 },
     "./water.js": water,
+    "./rig-performance.js": rigPerformance,
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
     "./audience.js": { audienceFor: () => [] },
@@ -183,7 +185,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
         }
       }
       await until(() => find("pull-stop") && !find("pull-stop").disabled);
-      beforePull?.(find, panel);
+      await beforePull?.(find, panel, until);
       for (const target of positions) {
         await until(() => !find("pull-stop").disabled && Math.abs(Number(panel.querySelector(".pg-needle").dataset.pos) / 100 - target) < .015);
         const before = metrics.temperature;
@@ -205,6 +207,28 @@ const fresh = steamSeconds => {
   cs.steam = { score: 100, temp: model.temperatureBands(cs).ideal[0] + .0001 };
   return cs;
 };
+
+// 台の説明どおり、開始から同じ8コマ後の針を比較する。調整の針には効かない。
+async function needleAt(rig, round = 0) {
+  const h = await harness(), cs = fresh(480);
+  cs.equip.rig = rig;
+  if (round) cs.pull = { temp: model.temperatureBands(cs).center };
+  let pos;
+  await h.run(cs, round, round ? [.5] : [.5, .5], 1, { async beforePull(find, panel, until) {
+    let ticks = 0;
+    await until(() => ticks++ === 8);
+    pos = Number(panel.querySelector(".pg-needle").dataset.pos);
+  } });
+  return pos;
+}
+const standardPos = await needleAt("home_rig_pro");
+assert(standardPos > 0);
+assert.equal(await needleAt(undefined), standardPos);
+assert.equal(await needleAt("stand_walnut"), standardPos);
+assert(Math.abs(await needleAt("stand_stainless") * 1.12 - standardPos) < .02);
+assert(Math.abs(await needleAt("stand_custom") * 1.10 - standardPos) < .02);
+assert.equal(await needleAt("stand_custom", 1), await needleAt("home_rig_pro", 1));
+console.log("PASS 台の操作感: 吸い出しの針だけ装備に応じてゆっくりになる");
 
 // 第3章の焼失経路。広い穴と蒸らしの乱数両端は共通。炭が全部早取りのケースと、
 // 4回被弾した状態で暴走マスを避けて焦げるケースを別々に通す。失敗状態は直接書かない。

@@ -59,8 +59,9 @@ const kuji = read("../../data/kuji.json").grades.g1000;
 assert.equal(kuji.chapterMin, 1, "台が当たるくじは第1章から");
 assert.equal(kuji.prizes.find((p) => p.rank === "S").equipId, rig.PRO_RIG);
 const sumiScene = read("../../data/dialogue/ch1_sumi.json").dialogues.find((d) => d.dialogue_id === rig.RIG_SCENE);
-assert(sumiScene?.lines.some((l) => l.text?.includes("ミャア")), "スミさんがミャアの卓上台を譲る場面");
-assert.equal(sumiScene.lines.find((l) => l.speaker === "sumi").text, "これやる", "スミさんの最初の一言は「これやる」");
+assert(sumiScene?.lines.some((l) => l.text?.includes("ミャア")), "スミさんがミャアの卓上台を貸す場面");
+assert.equal(sumiScene.lines.find((l) => l.speaker === "sumi").text, "これ、貸してやる");
+assert(sumiScene.lines.some(l => l.text?.includes("自分の台が手に入ったら返してくれ")));
 assert.match(sumiScene.lines.map(l => l.text || "").join(" "), /一酸化炭素.*中毒.*命.*窓は少し開けとけ.*閉め切った部屋で炭を焚くと、頭が痛くなる/);
 // 中盤の修行（DAY7 の中間準備）の最後に渡す
 const ch1Source = fs.readFileSync(new URL("../js/chapters/ch1.js", import.meta.url), "utf8");
@@ -173,7 +174,7 @@ assert(loadWith({ flags: { _ev_midcheck: true } }).owned.includes(rig.SUMI_RIG),
 assert(loadWith({ chapter: 2, flags: {} }).owned.includes(rig.SUMI_RIG), "第2章の旧セーブ");
 assert(!loadWith({ story: { sumi: 6 }, flags: {} }).owned.includes(rig.SUMI_RIG), "中間準備の前は渡さない");
 
-// オート／手動の実LOADを通す。差分は承認済みの卓上台1個とschema更新だけ。
+// オート／手動の実LOADを通す。自分の台を持っていれば、貸出の順序を問わず返却済みにする。
 // 所持品・能力・端数・在庫・所持金・装備・進行・関係を丸ごと比べ、再読込で二重付与しない。
 for (const schema of [14, SCHEMA]) for (const [label, patch, grant] of [
   ["before training", { day: 7, flags: { _ch1_mid: { practiceDone: true } } }, false],
@@ -183,7 +184,10 @@ for (const schema of [14, SCHEMA]) for (const [label, patch, grant] of [
   ["chapter two", { chapter: 2, day: 16 }, true],
   ["later chapter", { chapter: 3, day: 30 }, true],
   ["tabletop already owned", { chapter: 2, day: 16, extra: [rig.SUMI_RIG] }, true],
-  ["pro already owned", { chapter: 2, day: 16, extra: [rig.PRO_RIG] }, true],
+  ["pro already owned", { chapter: 2, day: 16, extra: [rig.PRO_RIG] }, false],
+  ["both before training", { day: 2, extra: [rig.SUMI_RIG, rig.PRO_RIG] }, false],
+  ["loan after own rig", { chapter: 3, day: 30, extra: ["stand_stainless", rig.SUMI_RIG] }, false],
+  ["already sold", { chapter: 3, day: 30, flags: { _sumi_rig_returned: true } }, false],
 ]) for (const key of [SAVE_KEY, "suien_remake_slot1"]) {
   const s = newGame();
   const { extra = [], ...fields } = patch;
@@ -202,6 +206,10 @@ for (const schema of [14, SCHEMA]) for (const [label, patch, grant] of [
   if (schema < 16) expected.flags._axe_bar_legacy_access = true; // #577の旧保存互換だけを追加。資源の厳密比較は維持
   if (schema < 25) expected.flags._dense_pack_legacy = true;
   if (grant && !expected.owned.includes(rig.SUMI_RIG)) expected.owned.push(rig.SUMI_RIG);
+  if (extra.includes(rig.PRO_RIG) || extra.includes("stand_stainless")) {
+    expected.flags._sumi_rig_returned = true;
+    expected.owned = expected.owned.filter(id => id !== rig.SUMI_RIG);
+  }
   const loaded = key === SAVE_KEY ? loadGame() : loadFromSlot(key);
   // 手動LOADのみ自動保存日時を更新する。元の手動枠は変更しない。
   const resources = v => { const copy = JSON.parse(JSON.stringify(v)); delete copy.savedAt; return copy; };
@@ -211,6 +219,25 @@ for (const schema of [14, SCHEMA]) for (const [label, patch, grant] of [
   assert.deepEqual(resources(loadGame()), resources(expected), `${label}: saved migrated state reload`);
   assert.deepEqual(resources(loadGame()), resources(expected), `${label}: repeated reload`);
   assert.equal(loaded.owned.filter(id => id === rig.SUMI_RIG).length, grant ? 1 : 0);
+}
+
+// 貸出より先に自分の台を得ても、初夜と中間準備で新たに借りない。最後の自前の台を売っても復活しない。
+{
+  const { sellEquipment } = await import("../js/daily/shop.js");
+  const s = newGame();
+  s.day = 2;
+  s.owned.push("stand_stainless");
+  await rig.giveEarlyHomeRig();
+  assert(!s.owned.includes(rig.SUMI_RIG));
+  assert.equal(s.flags._sumi_rig_received_day, undefined);
+  assert(sellEquipment("stand_stainless"));
+  s.flags._ev_midcheck = true;
+  saveGame();
+  const restored = loadGame();
+  assert.equal(await rig.giveSumiRig(), false);
+  assert.equal(restored.flags._sumi_rig_returned, true);
+  assert.equal(rig.homeRig(), null);
+  assert.equal(rig.sumiRigHomecomingDue(), false);
 }
 
 // 台: 持っていなければ null、両方あれば伸びのいい大会公式モデル

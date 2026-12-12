@@ -8,6 +8,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { el, yen } from "../core/util.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
+import { emit } from "../core/bus.js";
 import { DB, displayName, faceIconUrl } from "../core/data.js";
 import { state, save, STAT_KEYS, STAT_JA } from "../core/state.js";
 import { step, RANK_LABELS, affinityLevel, currentCondition, maxStamina } from "../core/stats.js";
@@ -23,6 +24,8 @@ import { isRainy } from "./weather.js";
 import { EQUIPMENT_STYLES, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
+import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../core/home-rig-pick.js";
+import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
@@ -250,6 +253,39 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       const detail = el("section.dm-card", { hidden: true });
       panel.replaceChildren(backButton("‹ 装備欄に戻る", back, "menu-gear-back"), host, detail);
       restorePosition();
+      const equip = chosen => {
+        if (!host.isConnected || state !== owner) return;
+        if (type === "rig" && !chosen) delete owner.equip.rig;
+        else {
+          if (type === "rig" && !isOwnedRig(owner, chosen)) return;
+          owner.equip[type] = chosen;
+        }
+        // 営業中など保存できない場面では、装備を反映して次の保存を待つ。
+        if (saveOk) save();
+        if (type === "rig") emit("hud"); // 自室で台を替えたら背景も更新する。
+        back();
+      };
+      if (type === "rig") {
+        // 機材と同じ札を縦の装備画面へ渡す。装備ボタンを押すまでは見本を切り替えるだけ。
+        const current = equippedRigId(owner);
+        const options = ownedRigIds(owner.owned).map(id => {
+          const item = DB.equipById[id];
+          const info = rigPerformance(id);
+          return el("button.opt", { type: "button", dataset: { test: `opt-${id}` }, onclick: () => {
+            SE.select();
+            equip(id);
+          } }, [
+            equipmentProductArt(id),
+            id === current ? el("span.opt-badge", { text: owner.equip.rig ? "装備中" : "自動" }) : null,
+            el("b", { text: item.name }),
+            el("span.equipment-family", { text: `${info.label}　／　家での熟練度 ＋${homeRigXp(id)}` }),
+            el("small", { text: info.hint }),
+          ]);
+        });
+        host.append(el("div.opt-grid", options));
+        if (owner.equip.rig) host.append(backButton("自動に戻す", () => equip(null), "menu-rig-auto"));
+        return;
+      }
       const [{ pickEquipment }, { equipmentComparisonRows }] = await Promise.all([
         import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
       ]);
@@ -265,12 +301,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         restorePosition();
         detail.querySelector("button")?.focus({ preventScroll: true });
       });
-      const chosen = await picked;
-      if (!host.isConnected || state !== owner) return;
-      owner.equip[type] = chosen;
-      // 営業中など保存できない場面では、装備を反映して次の保存を待つ。
-      if (saveOk) save();
-      back();
+      equip(await picked);
     };
 
     const render = (id) => {
@@ -455,9 +486,10 @@ function agenda(seen) {
   return section;
 }
 
-/** 手帳では使用中の三点だけ。変更は持ち物と同じ装備欄で行う。 */
+/** 手帳では使用中の機材と自分の台を表示。変更は持ち物と同じ装備欄で行う。 */
 function loadout(seen, goToItems) {
   const slots = Object.entries({ ...EQUIPMENT_SLOTS, charcoal: "炭" });
+  if (ownedRigIds(state.owned).length) slots.push(["rig", "台"]);
   const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-loadout" } }, [
     el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/shisha.webp"), alt: "" }),
     el("span", { text: "使用中の装備" }),
@@ -465,7 +497,7 @@ function loadout(seen, goToItems) {
   ]);
   return menuDetails("details.dm-card.dm-loadout", heading, seen, "loadout", () => [
     ...slots.map(([type, label]) => {
-      const item = DB.equipById[state.equip?.[type]];
+      const item = DB.equipById[type === "rig" ? equippedRigId(state) : state.equip?.[type]];
       return el("div.dm-gear-line", [
         item ? equipmentProductArt(item.id, 36) : el("span"),
         el("small", { text: label }),
@@ -673,8 +705,10 @@ function equipmentContents(openGear, seen) {
   const equip = state.equip || {};
   const bowl = DB.equipById[equip.bowl], hms = DB.equipById[equip.hms];
   const charcoal = DB.equipById[equip.charcoal];
+  const rig = DB.equipById[equippedRigId(state)];
+  const hasRig = isOwnedRig(state, rig?.id);
   const pair = matchingEquipmentStyle(bowl, hms);
-  const other = owned.filter(item => !EQUIPMENT_SLOTS[item.type] || !equipmentStyle(item));
+  const other = owned.filter(item => !isOwnedRig(state, item.id) && (!EQUIPMENT_SLOTS[item.type] || !equipmentStyle(item)));
   const gifts = owned.filter(item => item.gift);
   const slot = (type, item) => el(`button.dm-btn.dm-equip-slot${type === "charcoal" ? ".dm-equip-coal" : ""}`, {
     type: "button", dataset: { test: `menu-slot-${type}` }, onclick: () => openGear(type),
@@ -707,11 +741,18 @@ function equipmentContents(openGear, seen) {
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
     pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}` }) : null,
     slot("charcoal", charcoal),
+    rig ? el("button.dm-btn.dm-equip-slot.dm-equip-rig", {
+      type: "button", disabled: !hasRig, dataset: { test: "menu-slot-rig" }, onclick: () => openGear("rig"),
+    }, [
+      el("small.dm-equip-kind", { text: "台" }), equipmentProductArt(rig.id, 48),
+      el("b", { text: rig.name }),
+      el("small.dm-equip-model", { text: !hasRig ? "大会支給" : equip.rig ? "装備中" : "自動" }),
+    ]) : null,
     types,
     other.length ? el("div.dm-chips", other.map(item => {
       const active = Object.values(equip).includes(item.id);
       return el(`span.dm-chip${active ? ".on" : ""}${item.gift ? ".gift" : ""}`, { dataset: { test: `menu-equip-${item.id}` } },
-        [coalChipText(item), active ? el("small.dm-in-use", { text: "使用中" }) : null]);
+        [coalChipText(item), item.id === SUMI_RIG ? el("small", { text: "家専用" }) : active ? el("small.dm-in-use", { text: "使用中" }) : null]);
     })) : null,
   ];
 }

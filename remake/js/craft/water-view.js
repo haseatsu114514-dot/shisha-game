@@ -298,7 +298,7 @@ export async function stepWater(cs) {
   let view = null, level = null;
   const preview = () => {
     if (level === null) return;
-    const reading = evaluateWater(level, view?.seconds ?? 0, view?.spilled ?? 0);
+    const reading = evaluateWater(level, view?.seconds ?? 0, view?.spilled ?? 0, cs.equip?.rig);
     if (cs.waterRankPreview?.score === reading.score && cs.waterRankPreview.zone === reading.zone) return;
     cs.waterRankPreview = reading;
     refreshBench();
@@ -317,7 +317,7 @@ export async function stepWater(cs) {
     clearInterval(clock);
     delete cs.waterRankPreview;
   }
-  cs.waterResult = evaluateWater(cs.water, view.seconds, view.spilled);
+  cs.waterResult = evaluateWater(cs.water, view.seconds, view.spilled, cs.equip?.rig);
   refreshBench();
   // 確定した水位を左の作業風景のボトル内部へ描く（本編・練習共通）。
   setBenchWater(cs);

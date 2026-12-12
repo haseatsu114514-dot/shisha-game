@@ -52,6 +52,8 @@ assert.deepEqual(["tanukish_lid", "amaburst_hms", "lotos_hagal"].map(id => equip
 assert.equal(DB.equipById.suyaki_hagal.name, "ストレートハガル");
 assert(forSale(DB.equipById.suyaki_hagal, 1));
 for (const type of ["bowl", "hms", "homeware"]) assert(!forSale({ id: "unclassified", type }, 5));
+assert.deepEqual(DB.equipment.filter(e => e.type === "homeware" && forSale(e, 5)).map(e => e.id),
+  ["stand_stainless", "stand_walnut", "stand_custom"], "通常台だけを販売し、非売品や限定品は並べない");
 const gearSample = (bowl, hms, mode = "tournament") => ({
   mode, equip: { bowl, hms, charcoal: "flat_charcoal" }, place: "triangle", steamSeconds: 480, mixInfo: { total: 12 },
 });
@@ -188,7 +190,7 @@ for (const [id, want] of Object.entries(ITEMS)) {
   assert.equal(e.chapter_min, want.chapter);
   assert(!e.unsellable && !e.deprecated, `${id} は所持・売却できる`);
   for (const stock of [1, 2, 3, 4]) {
-    assert.equal(forSale(e, stock), want.type !== "homeware" && stock >= want.chapter, `${id} @ 品揃え${stock}`);
+    assert.equal(forSale(e, stock), stock >= want.chapter, `${id} @ 品揃え${stock}`);
   }
   if (want.xp) assert.equal(e.home_xp, want.xp);
 }
@@ -215,11 +217,11 @@ for (const id of ["pipe_middle", "pipe_high", "pipe_highest"]) {
   assert(DB.equipById[id].deprecated && DB.equipById[id].not_for_sale && !forSale(DB.equipById[id], 99), `${id} は廃止品のまま`);
 }
 for (const id of [rig.SUMI_RIG, rig.PRO_RIG]) assert(!forSale(DB.equipById[id], 99), `${id} は非売品のまま`);
-// 後半に上位のハガル・HMD・炭が追加される。
+// 後半に上位のハガル・HMD・炭とシーシャ台が追加される。
 const newAt = stock => DB.equipment.filter(e => forSale(e, stock) && !forSale(e, stock - 1)).map(e => e.id);
 // フラット炭PRO（旧・高密度フラット炭）は第2章から第3章へ移した（COAL05「PROのやつは3章以降から扱う」）
-assert.deepEqual(newAt(2).sort(), ["flare_amaburst", "frost_silicone", "kumogama_phunnel", "winkwink_hagal"]);
-assert.deepEqual(newAt(3).sort(), ["crown_lid", "dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus", "moon_phunnel"]);
+assert.deepEqual(newAt(2).sort(), ["flare_amaburst", "frost_silicone", "kumogama_phunnel", "stand_stainless", "winkwink_hagal"]);
+assert.deepEqual(newAt(3).sort(), ["crown_lid", "dense_cube_charcoal", "dense_flat_charcoal", "lotos_plus", "moon_phunnel", "stand_custom", "stand_walnut"]);
 assert.deepEqual(newAt(4).sort(), ["aurora_lotos", "celestial_phunnel", "obsidian_straight"]);
 
 // 2. 制作の性能は表示と計算が一致し、幅は既存の機材の範囲に収まる。
@@ -427,7 +429,29 @@ assert.equal(giftBowlEffect(make("suyaki_rei", { cassis: 3 }))?.bonus, 1);
 assert.equal(giftBowlEffect(make("suyaki_rei", { cassis: 2, rose: 10 })), null);
 assert.equal(giftBowlEffect(make("suyaki_samechan", { cassis: 12 })), null);
 
-// 4. 家シーシャの台: 一番伸びる台を使い、経験値は台ごとの値。店や大会の点には効かない。
+// 4. 所持と装備を区別。作り始めた一台にだけ、その時の装備と効果を引き継ぐ。
+{
+  const { newSession } = await import("../js/craft/session.js");
+  const { rigPerformance } = await import("../js/craft/rig-performance.js");
+  const player = core.newGame();
+  player.owned.push(rig.SUMI_RIG);
+  assert.equal(newSession("home").equip.rig, rig.SUMI_RIG);
+  assert.equal(newSession("tournament").equip.rig, rig.PRO_RIG);
+  assert(!player.owned.includes(rig.PRO_RIG), "支給の公式台は持ち帰らない");
+  player.owned.push("stand_walnut", "stand_custom");
+  player.equip.rig = "stand_walnut";
+  const cup = newSession("tournament");
+  assert.equal(newSession("home").equip.rig, "stand_walnut");
+  player.equip.rig = "stand_custom";
+  assert.equal(cup.equip.rig, "stand_walnut", "開始時の台を途中で変えない");
+  assert.equal(newSession("tutorial").equip.rig, undefined, "店の台で行うレッスンには自前の台の効果を持ち込まない");
+  assert.equal(newSession("rehearsal").equip.rig, "stand_custom");
+  for (const item of DB.equipment.filter(e => e.base === "stand_custom")) {
+    assert.equal(rigPerformance(item.id), rigPerformance("stand_custom"), item.name);
+  }
+}
+
+// 装備を指定しない家シーシャは一番伸びる台を使い、経験値は台ごとの値。
 let s = core.newGame();
 assert.equal(rig.homeRig(), null);
 s.owned.push(rig.SUMI_RIG);
@@ -440,7 +464,7 @@ s.owned.push("stand_custom", "stand_walnut");
 assert.deepEqual([rig.homeRig().id, rig.homeRig().xp], ["stand_custom", 9]);
 assert.equal(rig.homeRigXp("kumogama_phunnel"), 0, "台でない機材は経験値0");
 assert.match(equipmentUse(DB.equipById.stand_custom).use, /経験値9/);
-assert.match(equipmentUse(DB.equipById.stand_custom).caution, /点数は変わらない/);
+assert.match(equipmentUse(DB.equipById.stand_custom).caution, /針の往復時間＋10%.*減点−40%/);
 s.stamina = 80; s.slot = 2;
 s.flavorStock = { lemon: 24 };
 const offered = home.homeShishaOffer();
@@ -465,6 +489,38 @@ for (const [id, xp] of [[rig.SUMI_RIG, 6], [rig.PRO_RIG, 7.5]]) {
   const gained = home.applyHomeShisha({ mint: 12 }, rig.homeRig());
   assert(gained);
   assert.equal(value.flavorMastery.mint, xp, `${id} は経験値${xp}`);
+}
+
+// 自分の台を持つまでは大会の支給台。ミャアは家でだけ使えて、手動では選べない。
+{
+  const { equippedRigId, ownedRigIds } = await import("../js/core/home-rig-pick.js");
+  let player = core.newGame();
+  assert.equal(equippedRigId(player), rig.PRO_RIG);
+  assert(!player.owned.includes(rig.PRO_RIG));
+  player.owned.push(rig.SUMI_RIG);
+  assert.equal(equippedRigId(player), rig.PRO_RIG);
+  assert.deepEqual(ownedRigIds(player.owned), []);
+  const models = DB.equipment.filter(e => e.type === "homeware" && e.id !== rig.SUMI_RIG).map(e => e.id);
+  player.owned.push(...models);
+  assert.deepEqual(ownedRigIds([...player.owned, ...models]), models, "購入・くじの台を重複なく選べる");
+  assert.equal(equippedRigId(player), "stand_custom", "未指定なら熟練度の伸びが最大の台");
+  for (const id of models) {
+    player.equip.rig = id;
+    core.save({ force: true, quiet: true });
+    player = core.load();
+    assert.equal(player.equip.rig, id);
+    assert.equal(equippedRigId(player), id);
+    assert.equal(rig.homeRig().id, id, "家でも同じ台を使う");
+    assert.equal(rig.homeRig().xp, DB.equipById[id].home_xp);
+  }
+  player.owned = player.owned.filter(id => id !== "stand_stainless");
+  for (const id of [rig.SUMI_RIG, "stand_stainless", "missing", player.equip.bowl]) {
+    player.equip.rig = id;
+    core.save({ force: true, quiet: true });
+    player = core.load();
+    assert(!Object.hasOwn(player.equip, "rig"), `不正な装備 ${id} は残さない`);
+    assert.equal(equippedRigId(player), "stand_custom");
+  }
 }
 
 console.log(JSON.stringify({ sameOperationTotals: report }, null, 2));
