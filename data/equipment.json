@@ -845,7 +845,7 @@
     {
       "id": "dense_flat_charcoal",
       "type": "charcoal",
-      "name": "フラット炭PRO",
+      "name": "〈残照〉フラット炭PRO",
       "chapter_min": 3,
       "buy_price": 2000,
       "sell_price": 0,
@@ -859,7 +859,7 @@
     {
       "id": "dense_cube_charcoal",
       "type": "charcoal",
-      "name": "キューブ炭PRO",
+      "name": "〈熾火〉キューブ炭PRO",
       "chapter_min": 3,
       "buy_price": 2000,
       "sell_price": 0,

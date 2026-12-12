@@ -86,8 +86,11 @@ function rosette(rank) {
   return node;
 }
 
-/** 景品名は「（50g）」などの括弧の途中で折らない（折るなら括弧の前で） */
-const nameParts = (name) => name.split(/(（[^）]*）)/).filter(Boolean).map((part) => (part.startsWith("（") ? el("span.kj-nowrap", { text: part }) : part));
+/** 売り場と結果の小さい札でも、分量・英語のブランド名・台名の末尾はひとまとまりで折り返す。 */
+export function prizeNameParts(name) {
+  return name.split(/(（[^）]*）|[A-Z]+(?: [A-Z]+)+|モデルの台|削り出しの台)/)
+    .map((part, i) => i % 2 ? el("span.kj-nowrap", { text: part }) : part).filter(Boolean);
+}
 
 /** 賞の札。short は連続の結果に並べる小さい札（玉が載った伏せた札から開く） */
 function prizeCard(prize, short = false) {
@@ -99,7 +102,7 @@ function prizeCard(prize, short = false) {
     ]),
     el("div.kj-body", [
       el("div.kuji-rank", { text: rankWord(prize) }),
-      el("div.kuji-name", nameParts(prizeName(prize))),
+      el("div.kuji-name", prizeNameParts(prizeName(prize))),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
       prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
       // 小さい札の重複は「同」バッジと買い取り額（限定の台はくじ券）だけにして、文字を詰めない（#2835）

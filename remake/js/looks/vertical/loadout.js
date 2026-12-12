@@ -8,8 +8,13 @@ import { PRO_RIG } from "../../core/home-rig-pick.js";
 import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipment-style.js";
 
 const SLOT = { bowl: "ハガル", hms: "ヒーマネ", charcoal: "炭" };
-const MODELS = new Set(["silicone_bowl", "amaburst_hms", PRO_RIG]);
 const FINISHES = { seikan: "星冠", suiha: "翠波" };
+// 星冠と翠波は台の名。各シリーズのハガルとヒーマネにも、絵に合わせた銘を添える。
+const MODELS = new Map([
+  ["silicone_bowl", { seikan: "月白", suiha: "青磁" }],
+  ["amaburst_hms", { seikan: "星火", suiha: "潮騒" }],
+  [PRO_RIG, FINISHES],
+]);
 const modelUrl = (id, finish) => imgFileUrl(`shop/equipment-v2/${id}_${finish}.webp`);
 
 export function createLoadout(grid, mirror) {
@@ -27,6 +32,11 @@ export function createLoadout(grid, mirror) {
     choices.find(c => !c.source.disabled) || choices[0];
   let finish = "seikan";
 
+  function modelName(item) {
+    const name = MODELS.get(item.id)?.[finish];
+    return name ? `〈${name}〉${item.name}` : item.name;
+  }
+
   function picture(choice) {
     const fallback = () => choice.art?.cloneNode(true) || el("span", { text: equipmentFamilyName(choice.item) || "機材" });
     if (!MODELS.has(choice.item.id)) return fallback();
@@ -40,6 +50,7 @@ export function createLoadout(grid, mirror) {
   const hero = el("div.vt-loadout-art");
   // 自宅の台は自動選択。大会台を持っているときだけ展示し、装備候補には加えない。
   const stand = rig && el("img.vt-loadout-model", { alt: "", decoding: "async", draggable: "false" });
+  const standName = rig && el("span", { "aria-hidden": "true" });
   const spec = el("div.vt-loadout-spec");
   const note = el("div.vt-loadout-note");
   const ok = el("button.vtc-ok.vt-loadout-ok", {
@@ -54,6 +65,7 @@ export function createLoadout(grid, mirror) {
     const { item, source } = choice;
     const badge = source.querySelector(".opt-badge")?.textContent;
     choice.icon = el("span.vt-loadout-icon");
+    choice.name = el("b");
     choice.card = el("button.vt-loadout-card", {
       type: "button", disabled: source.disabled, dataset: { test: `sheet-${source.dataset.test}` },
       onclick: () => {
@@ -61,7 +73,7 @@ export function createLoadout(grid, mirror) {
         preview();
       },
     }, [
-      choice.icon, el("b", { text: item.name }),
+      choice.icon, choice.name,
       badge ? el("span.vt-loadout-badge", { text: badge }) : null,
     ]);
     // 持ち物が多いときも初めは装備中の札から見せる。
@@ -88,7 +100,7 @@ export function createLoadout(grid, mirror) {
     ]),
     el("div.vt-loadout-stage", [
       hero,
-      rig ? el("div.vt-loadout-stand", [stand, el("span", { text: rig.name })]) : null,
+      rig ? el("div.vt-loadout-stand", [stand, standName]) : null,
     ]),
     el("div.vt-loadout-caption", { role: "status" }, [
       el("div.vt-loadout-band", [title]), spec, note,
@@ -114,8 +126,8 @@ export function createLoadout(grid, mirror) {
     const pair = type === "bowl" ? matchingEquipmentStyle(item, DB.equipById[gear.hms])
       : type === "hms" && matchingEquipmentStyle(DB.equipById[gear.bowl], item);
     hero.replaceChildren(picture(selected));
-    title.textContent = item.name;
-    title.style.setProperty("--letters", Math.max(9, item.name.length));
+    title.textContent = modelName(item);
+    title.style.setProperty("--letters", Math.max(9, title.textContent.length));
     spec.textContent = [equipmentFamilyName(item), pair && !source.disabled && `組み合わせ効果　${pair.name}`].filter(Boolean).join("　／　");
     note.textContent = source.disabled ? source.querySelector(".opt-badge").textContent : source.querySelector("small")?.firstChild?.textContent;
     ok.setAttribute("aria-label", `${item.name}を装備`);
@@ -124,8 +136,13 @@ export function createLoadout(grid, mirror) {
   function showFinish() {
     view.dataset.finish = finish;
     for (const button of finishes.children) button.setAttribute("aria-pressed", String(button.dataset.finish === finish));
-    if (stand) stand.src = modelUrl(PRO_RIG, finish);
+    if (stand) {
+      stand.src = modelUrl(PRO_RIG, finish);
+      stand.alt = modelName(rig);
+      standName.textContent = `大会公式・${FINISHES[finish]}`;
+    }
     for (const choice of choices) {
+      choice.name.textContent = modelName(choice.item);
       if (!choice.icon.childElementCount || MODELS.has(choice.item.id)) choice.icon.replaceChildren(picture(choice));
     }
     preview();

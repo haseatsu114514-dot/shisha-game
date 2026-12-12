@@ -306,11 +306,12 @@
 .vt-sheet-pane .s-kuji-pickup-art.s-many .s-kuji-pickup-item:not(:nth-child(2)) .rs-crop { height: min(89%, 29cqw / var(--crop-ar, 1)); animation-delay: -2s; }
 .vt-sheet-pane .s-kuji-pickup-name {
   position: absolute;
+  display: block;
+  align-content: center;
   top: calc(100% + 6cqh);
   width: 100%;
   height: var(--kb-caption);
   padding-inline: .35em;
-  justify-content: center;
   color: #fff5d7;
   font-size: var(--kb-mini);
   font-weight: 700;
@@ -318,6 +319,7 @@
   text-align: center;
   text-wrap: balance;
 }
+.vt-sheet-pane .s-kuji-pickup-name .s-kj-nowrap { display: inline-block; }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .s-kuji-banner .s-kuji-top-prize {
   position: relative;
   flex: none;
@@ -335,9 +337,17 @@
   text-shadow: 0 1px 2px #380921;
   white-space: nowrap;
 }
-.vt-sheet-pane .s-kuji-top-tag { font-size: var(--kb-mini); color: #ffe7a8; font-weight: 800; }
+.vt-sheet-pane .s-kuji-top-tag {
+  padding: .28em .75em;
+  font: 800 var(--kb-mini)/1.25 var(--font);
+  letter-spacing: .06em;
+  color: #492210;
+  background: linear-gradient(#fff1be, #ffc768 80%, #d48b3b);
+  text-shadow: 0 1px #fff1be;
+  clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%, 8% 50%);
+}
 .vt-sheet-pane .s-kuji-top-rank {
-  font: italic 900 calc(2.4 * var(--u))/1 var(--mincho);
+  font: 900 calc(2.4 * var(--u))/1 var(--mincho);
   color: #ffe68c;
   text-shadow: 0 2px #80461b, 0 0 6px #ffb22c;
 }
@@ -370,21 +380,13 @@
   text-align: center;
   align-content: center;
   background: url("../img/ui/kuji/kuji-crest.svg") center / contain no-repeat;
-  font: italic 900 calc(1.4 * var(--u))/1 var(--mincho);
-  color: #ffe58d;
-  text-shadow: 0 2px 1px #5a0c10, 0 0 6px #f49d12;
+  font: 900 calc(1.75 * var(--u))/1 var(--mincho);
+  color: #ffefac;
+  text-shadow: 0 2px 1px #5a0c10, 0 0 3px #f49d12;
   filter: drop-shadow(0 2px 4px #080617b3);
-  transform: rotate(-9deg);
 }
 .vt-sheet-pane .s-kuji-banner:not(:has(.s-many)) .s-kuji-top-rank::first-letter {
-  font: italic 900 calc(3.5 * var(--u))/1 Georgia, serif;
-}
-.vt-sheet-pane .s-kuji-banner:not(:has(.s-many)) .s-kuji-top-tag {
-  color: #492210;
-  background: var(--kb-foil);
-  padding: .23em .68em;
-  text-shadow: none;
-  clip-path: polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%, 9% 50%);
+  font-size: calc(3.25 * var(--u));
 }
 .vt-sheet-pane .s-kuji-top-prize.s-is-out { filter: saturate(.25); }
 .vt-sheet-pane .s-kuji-display:has(.s-kuji-top-prize.s-is-out) .s-kuji-pickup-art::before { animation: none; opacity: .24; }
@@ -795,7 +797,7 @@
   .vt-sheet-pane .s-kuji-banner:not(:has(.s-many)) .s-kuji-top-rank {
     bottom: calc(100% + .8 * var(--u));
     width: 23%;
-    font-size: var(--kb-mini);
+    font-size: calc(1.45 * var(--u));
   }
   .vt-sheet-pane .s-kuji-banner:not(:has(.s-many)) .s-kuji-top-rank::first-letter { font-size: calc(2.7 * var(--u)); }
   .vt-sheet-pane .s-kuji-box { padding-block: calc(.34 * var(--u)); }

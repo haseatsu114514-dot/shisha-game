@@ -169,8 +169,8 @@ for (const [id, want] of Object.entries(ITEMS)) {
 const COALS = {
   flat_charcoal: { price: 1000, chapter: 1, pro: false },
   cube_charcoal: { price: 1000, chapter: 1, pro: false },
-  dense_flat_charcoal: { price: 2000, chapter: 3, pro: true, name: "フラット炭PRO" },
-  dense_cube_charcoal: { price: 2000, chapter: 3, pro: true, name: "キューブ炭PRO" },
+  dense_flat_charcoal: { price: 2000, chapter: 3, pro: true, name: "〈残照〉フラット炭PRO" },
+  dense_cube_charcoal: { price: 2000, chapter: 3, pro: true, name: "〈熾火〉キューブ炭PRO" },
 };
 for (const [id, want] of Object.entries(COALS)) {
   const e = DB.equipById[id];

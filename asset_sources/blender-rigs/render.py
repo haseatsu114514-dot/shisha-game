@@ -1,7 +1,10 @@
 """Blender 4.3+ (Cycles, CPU). Run from repo root:
 blender -b -t 4 -P asset_sources/blender-rigs/render.py -- /tmp/rigs [design ...]
 Add RIG_BLEND=1 for individual files. Shisha-Collection.blend includes all
-12 designs in separate scenes. The lettering is Noto Serif CJK Bold (OFL),
+12 designs plus the eight assembled rigs in separate scenes. For the latter
+pass served_pro, served_tabletop, served_stand_custom etc. to this script.
+Encode the denoised served_*.png at quality 92, method 6 in remake/img/ui/served/.
+The lettering is Noto Serif CJK Bold (OFL),
 converted to mesh. Set RIG_FONT to the local TTC path if needed.
 
 After denoise.py, use shisha_home_<name>.png in assets/ui/scene_props,
@@ -25,9 +28,10 @@ import bpy
 from mathutils import Vector
 
 # 造形指示は docs/shisha_reference.md §4.2、実写は siryou の web-refs/images/
-# stand-russian-03（全体と接続）、bowl-silicone-black-01 と hmd-lotus-open-01（形のみ）。
+# stand-russian-03・stand-glassBase-smoke-01・stand-stem-steel-01（全体と接続）、
+# hose-silicone-handle-01、bowl-silicone-black-01 と hmd-lotus-open-01（形のみ）。
 # 人物　なし
-# 場面　自宅・大会・展示は未装着。c_station（導入）・hideaway（隠れ家）は完成品。
+# 場面　自宅・大会・展示は未装着。提供・c_station（練習）・hideaway（隠れ家）は完成品。
 # 台　　各行のガラス、ステム、金具を使用。卓上台のみ小型。
 # HMD　 完成品だけ黒シリコン＋開いたロータス型
 # 炭　　完成品だけHMDの中に角炭2個
@@ -36,7 +40,7 @@ from mathutils import Vector
 # 構図　正面から軽く俯瞰した全身。透過、影はゲーム側。
 # name: tray elevation, neck, finish, enamel, crystal tint, stem finish
 DESIGNS = {
-    "pro": (58, 23, "steel", "17243a", "b4d5e5", "plain"),
+    "pro": (58, 23, "silver", "efb556", "b3e0eb", "classic"),
     "tabletop": (30, 11, "gold", "04bcdc", "193acb", "lotus"),
     "stand_stainless": (56, 22, "steel", "225b7a", "9ce5f4", "cut"),
     "stand_walnut": (53, 21, "gold", "234e45", "d49f64", "wood"),
@@ -49,7 +53,7 @@ DESIGNS = {
     "c_station": (60, 23, "steel", "264f9d", "8cc3ff", "club"),
     "hideaway": (55, 22, "copper", "741935", "ed832d", "club"),
 }
-ALLOYS = {"steel": "d9ebfa", "gold": "ffc265", "rose": "ffb19e", "copper": "ec8f54"}
+ALLOYS = {"steel": "d9ebfa", "silver": "f6ead7", "gold": "ffc265", "rose": "ffb19e", "copper": "ec8f54"}
 
 
 def rgb(color):
@@ -245,10 +249,30 @@ def crystal_cut(h, crystal):
 
 
 def bottle(style, h, tint, metal, dark, accent):
-    clear = style in ("plain", "club", "cut", "wood")
+    clear = style in ("classic", "club", "cut", "wood")
     crystal = glass(tint, 0.18 if clear else 0.49)
     foot = glass(tint, 0.75)
-    if style == "cut":
+    if style == "classic":
+        # A bell foot, pulled-in waist and round shoulders, with a short, straight neck.
+        lathe(
+            "Bell glass",
+            [
+                (0, .01), (0, 8.95), (.18, 9.76), (.48, 10.19), (.86, 10.3),
+                (1.14, 10.23), (1.34, 10.04), (1.78, 9.37), (2.5, 8.66),
+                (3.3, 8.20), (4.5, 8.03), (5.7, 8.22), (7.1, 8.79),
+                (8.4, 9.09), (9.5, 9.14), (10.8, 8.98), (12, 8.57),
+                (13.08, 7.93), (14.09, 6.95), (15.3, 5.34), (16, 4.53),
+                (16.75, 3.97), (17.5, 3.59), (18.5, 3.43), (h, 3.43),
+            ],
+            crystal,
+        )
+        rim(.73, 10.03, .32, foot)
+        for z, r, thickness in [
+            (1.15, 10.2, .135), (1.61, 9.56, .08), (11.33, 8.84, .078),
+            (11.78, 8.67, .13), (17.92, 3.54, .14), (18.38, 3.48, .078),
+        ]:
+            rim(z, r, thickness, accent)
+    elif style == "cut":
         crystal_cut(h, crystal)
         rim(0.55, 7.8, 0.28, foot)
         rim(1.3, 7.16, 0.16, metal)
@@ -287,7 +311,7 @@ def bottle(style, h, tint, metal, dark, accent):
                 metal,
             )
     else:
-        if style in ("plain", "club"):
+        if style == "club":
             shoulder = [
                 (2.1, 9.75),
                 (3, 9.6),
@@ -484,26 +508,29 @@ def stem(style, h, t, metal, dark, accent):
     span = top - bottom
     mid = (top + bottom) / 2
     band(bottom, 1.05, span + 1.6, metal, "Bore")
-    if style in ("plain", "cut"):
-        if style == "plain":
+    if style == "classic":
+        # Turned silver. Leave a quiet length of stem between the three beads.
+        for u, r in ((.17, 2.36), (.47, 3.14), (.81, 2.01)):
+            z = bottom + span * u
             lathe(
-                "Brushed shaft",
-                [
-                    (bottom, 2.02),
-                    (bottom + 1, 1.96),
-                    (bottom + 2.4, 1.48),
-                    (mid, 1.17),
-                    (top - 3, 1.3),
-                    (top - 0.3, 1.83),
-                    (top, 1.87),
-                ],
+                "Turned pearl",
+                [(z + a * r, 1.05 + b * (r - 1.05)) for a, b in [
+                    (-1.51, 0), (-1.23, .2), (-1, .41), (-.78, .43), (-.64, .67),
+                    (-.37, .93), (-.1, 1), (.19, .94), (.44, .76), (.78, .38),
+                    (1.1, .13), (1.48, 0),
+                ]],
                 metal,
             )
-        else:
-            band(bottom + 1, 1.37, span - 2, metal, "Machined sleeve", n=12, smooth=False)
-            for offset in (-5, 5):
-                for dz in (-0.65, 0, 0.65):
-                    band(mid + offset + dz, 1.405, 0.22, dark, "Groove")
+            band(z - r * .15, r + .035, .25, accent)
+            band(z - r, r * .45 + .71, .36, accent)
+            rim(z + .95 * r, 1.19 + (r - 1.5) * .20, .12, accent)
+        band(bottom + .48, 2.16, .32, accent)
+        band(top - .96, 1.55, .66, accent)
+    elif style == "cut":
+        band(bottom + 1, 1.37, span - 2, metal, "Machined sleeve", n=12, smooth=False)
+        for offset in (-5, 5):
+            for dz in (-0.65, 0, 0.65):
+                band(mid + offset + dz, 1.405, 0.22, dark, "Groove")
         for z in (bottom + 0.62, top - 1.05):
             band(z, 2.01, 0.87, dark)
             rim(z + 0.88, 1.95, 0.08, metal)
@@ -703,7 +730,8 @@ def complete(name, h, t, metal, dark, accent):
         bevel = ob.modifiers.new("Glow", "BEVEL")
         bevel.width, bevel.segments, bevel.material = 0.16, 3, 1
     # One continuous line to the rigid handle lying in front of the glass.
-    hose = finish("Hose", "223d91" if name == "c_station" else "992239", 0.04, 0.43)
+    hose_color = {"pro": "50212a", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
+    hose = finish("Hose", hose_color, 0.04, 0.43)
     cable(
         "Hose",
         [
@@ -711,7 +739,7 @@ def complete(name, h, t, metal, dark, accent):
             (8.7, -3, h + 7),
             (13.4, -2, h + 7.4),
             (17.1, 1, h + 3),
-            (15, 5, 10),
+            (15, 5, min(h / 2, 10)),
             (8, 11, 2),
             (-9, 11, 1),
             (-16, 4, 1),
@@ -781,20 +809,32 @@ def studio(scene, height, width, target):
 def render(name, destination):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    t, h, alloy, enamel, tint, style = DESIGNS[name]
+    model = name.removeprefix("served_")
+    t, h, alloy, enamel, tint, style = DESIGNS[model]
+    assembled = style == "club" or name != model
     metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
     dark = finish("Graphite", "191c2a", 0.26, 0.42)
-    accent = finish("Enamel", enamel, 0.3, 0.19)
+    accent = finish("Brass", enamel, .86, .23) if style == "classic" else finish("Enamel", enamel, 0.3, 0.19)
     bottle(style, h, tint, metal, dark, accent)
     heart(h, metal, dark, accent)
     stem(style, h, t, metal, dark, accent)
     tray(t, style, metal, dark, accent)
-    if style == "club":
-        complete(name, h, t, metal, dark, accent)
-        lathe("Water", [(1.1, 0.01), (1.1, 8.52), (5.95, 8.5), (6, 8.4), (6, 0.01)], glass("9cd6e6", 0.25))
-        rim(6, 8.51, 0.11, glass(tint, 0.65))
-    height = t + (12.7 if style == "club" else 3.85)
-    studio(scene, height + 4, (height + 4) * 0.632 if style == "club" else 24, height / 2 - 1.02)
+    if assembled:
+        complete(model, h, t, metal, dark, accent)
+        level, radius = {
+            "classic": (6, 8.13), "lotus": (3.7, 8.12), "cut": (6, 8.46), "wood": (6, 9.24),
+            "club": (6, 8.51),
+        }.get(style, (6, 10.4))
+        r = 8.5 if style == "club" else radius
+        lathe("Water", [(1.1, 0.01), (1.1, 8.52 if style == "club" else min(r, 7.7)),
+                        (level - .05, r), (level, r - .1), (level, 0.01)], glass("9cd6e6", 0.25))
+        rim(level, radius, 0.11, glass(tint, 0.65))
+    height = t + (12.7 if assembled else 3.85)
+    if name != model:
+        # Leave clearance below the forward end of the hose in the portrait render.
+        studio(scene, height + 6, max(42, (height + 6) * .632), height / 2 - 1.55)
+    else:
+        studio(scene, height + 4, (height + 4) * .632 if assembled else 24, height / 2 - 1.02)
     if os.getenv("RIG_BLEND"):
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(destination / (name + ".blend")), compress=True)

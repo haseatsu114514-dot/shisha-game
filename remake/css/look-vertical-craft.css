@@ -1077,3 +1077,106 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-result[data-step^="care"] .vtc-result-lines p:first-child { font: 700 clamp(30px,4 * var(--u),44px)/1.25 var(--mincho); color: #ffdf9d; }
 .vtc-result[data-step^="care"] .vtc-result-lines p:nth-child(2) { border-bottom: 1px solid #bfa58466; padding-bottom: 10px; }
 .vtc-result[data-step^="care"] .vtc-result-next { min-height: 46px; font-size: 18px; }
+
+/* 提供。次へを押すまで、いつもの工程の結果と一緒に完成品を眺められる。 */
+.vtc:has(> .vtc-result:not([hidden]) > .vtc-serve) > .vtc-pic { height: 100%; mask-image: none; }
+.vtc:has(> .vtc-result:not([hidden]) > .vtc-serve) > .vtc-pic > :not(.vtc-bg),
+.vtc:has(> .vtc-result:not([hidden]) > .vtc-serve) > :not(.vtc-pic, .vtc-result) { display: none; }
+.vtc-result:has(> .vtc-serve) {
+  inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  padding: max(var(--safe-t, 0px), 2cqh) 0 max(var(--safe-b), 2cqh);
+  background:
+    radial-gradient(ellipse 79% 50% at 50% 44%, #cd83373b, transparent),
+    linear-gradient(#12091cfa, #210e2060 24%, #27112155 48%, #100a1be8 73%, #120b1afa 84%, #090716);
+}
+.vtc-serve {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0;
+  justify-items: center; text-align: center; color: #ffdf9c;
+}
+.vtc-serve-title { padding-block: 1.7cqh 1.3cqh; filter: drop-shadow(0 3px 6px #160719); }
+.vtc-serve-title small {
+  display: flex; align-items: center; justify-content: center; gap: 3cqw;
+  font: 600 clamp(11px, 3.3cqw, 18px)/1 Georgia, serif; letter-spacing: .25em; text-indent: .25em;
+}
+.vtc-serve-title small::before, .vtc-serve-title small::after {
+  content: ""; width: 12cqw; height: 1px; background: linear-gradient(90deg, transparent, #e4a354);
+}
+.vtc-serve-title small::after { transform: scaleX(-1); }
+.vtc-serve-title strong {
+  display: block; padding: .09em 0 .04em; font: 900 min(11.4cqw, 5.9cqh)/1.35 var(--mincho);
+  text-indent: .08em; letter-spacing: .08em; color: transparent; background: linear-gradient(#ffce71, #fffce2 40%, #ffdb86 77%, #fdad53);
+  background-clip: text; filter: drop-shadow(0 2px #6a3425) drop-shadow(0 0 .35em #fa87305c);
+}
+.vtc-serve-stage {
+  position: relative; isolation: isolate; width: 100%; min-height: 0; container-type: size;
+  background: radial-gradient(ellipse 52% 62% at center, #ffcb8766, #fa8f3633 62%, transparent);
+}
+.vtc-serve-arch {
+  position: absolute; inset: -2% 0 2%; color: #ffdc94; opacity: .8;
+  mask-image: linear-gradient(black 20%, #0009 68%, transparent 98%);
+}
+.vtc-serve-arch svg { height: 100%; width: 100%; }
+.vtc-serve-plinth {
+  position: absolute; left: 50%; bottom: -1%; width: min(89cqw, 94cqh); height: 12%; transform: translateX(-50%);
+  border-radius: 50%; border: 1px solid #ffdf99;
+  background: radial-gradient(ellipse closest-side, #1b0f1d 24%, #361322ec 49%, #713631 80%, #f4bb70 82%, #5a2a2d 84%, #231220 94%, #fdc97a);
+  box-shadow: 0 .5cqh #7e4129, 0 .9cqh #32161abc, 0 1.1cqh #cc8845, 0 .5cqh 5cqh #f699387e;
+}
+.vtc-serve-stage img {
+  position: absolute; inset: 5% 3% 1%; width: 94%; height: 94%; object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(0 1cqh 1.1cqh #14081799) drop-shadow(0 0 2cqh #ffe0a04d);
+}
+.vtc-serve-star {
+  position: absolute; height: calc(1.35cqh * var(--size)); aspect-ratio: .66;
+  background: #ffedb7; clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+}
+.vtc-serve-blend {
+  max-width: 91%; margin: 3cqh 0 1.3cqh; font: 700 clamp(15px, 5cqw, 23px)/1.35 var(--mincho);
+  color: #ffedbf; text-wrap: balance; text-shadow: 0 1px 5px black;
+}
+.vtc-result:has(> .vtc-serve) .vtc-result-card {
+  width: 91%; margin: 1.5cqh auto 0; padding: 1.8cqh 0 0; border: none; border-radius: 0;
+  border-top: 1px solid; border-image: linear-gradient(90deg, transparent, #ffc475a6, transparent) 1;
+  gap: 1.6cqh; background: none; box-shadow: none; text-align: center;
+}
+.vtc-result:has(> .vtc-serve) .vtc-result-head { display: none; }
+.vtc-result:has(> .vtc-serve) .vtc-result-lines {
+  padding: 0 2cqw; font-size: clamp(14px, 3.9cqw, 18px); line-height: 1.55; text-wrap: balance;
+  max-height: 20cqh; overflow-y: auto; color: #fff1dd;
+}
+.vtc-result:has(> .vtc-serve) .vtc-result-next {
+  width: 92%; margin: 0 auto; min-height: max(46px, 6.5cqh); font-size: clamp(16px, 4.5cqw, 22px);
+  border: 1px solid #ffe3a0; color: #30121c; background: linear-gradient(165deg, #ffe7a6, #ffc476 60%, #efa254);
+  box-shadow: inset 0 -3px 0 #c07937, 0 0 18px #eb8f391f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc-serve-stage img { animation: vtc-present .65s var(--ease-out) both; }
+  body:not(.reduce-shake) .vtc-serve-stage::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: repeating-conic-gradient(from 4deg, #ffdf8d66, transparent 2deg 11deg, #ffdf8d4d 14deg, transparent 15deg 22.5deg);
+    mask-image: radial-gradient(ellipse closest-side, #000 8%, transparent 97%);
+    animation: vtc-serve-rays 1.45s ease-out both;
+  }
+  body:not(.reduce-shake) .vtc-serve-arch { animation: vtc-light-arch .85s var(--ease-out) both; }
+  body:not(.reduce-shake) .vtc-serve-title { animation: vtc-title-rise .5s .12s var(--ease-out) both; }
+  body:not(.reduce-shake) .vtc-serve-title strong {
+    background-image: linear-gradient(110deg, transparent 42%, #fff 50%, transparent 58%),
+      linear-gradient(#ffce71, #fffce2 40%, #ffdb86 77%, #fdad53);
+    background-size: 260% 100%, 100% 100%;
+    animation: vtc-title-glint .78s .42s ease-out both;
+  }
+  body:not(.reduce-shake) .vtc-serve-star { animation: vtc-sparkle 2.6s var(--lag) ease-in-out infinite both; }
+}
+@keyframes vtc-serve-rays {
+  from { transform: scale(.3); opacity: 0; }
+  27% { opacity: 1; }
+  to { transform: scale(1.45) rotate(12deg); opacity: 0; }
+}
+@keyframes vtc-title-glint { from { background-position: 100% 0, 0 0; } to { background-position: 0 0, 0 0; } }
+@keyframes vtc-present {
+  from { transform: translateY(5%) scale(.8); opacity: 0; }
+  62% { transform: translateY(-.8%) scale(1.02); opacity: 1; }
+}
+@keyframes vtc-light-arch { from { opacity: 0; transform: scale(.78); } 55% { opacity: 1; } }
+@keyframes vtc-title-rise { from { transform: translateY(.8em); opacity: 0; } }
+@keyframes vtc-sparkle { 0%, 100% { opacity: .14; transform: scale(.35); } 38% { opacity: 1; transform: scale(1); } }

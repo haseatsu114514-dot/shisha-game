@@ -542,6 +542,8 @@
   line-height: 1.35;
   word-break: auto-phrase;
 }
+/* 上位の炭は、銘を添えても「PRO」だけが次の行に残らないようにする。 */
+.vt-sheet-pane [data-test^="sheet-detail-dense_"] .s-shop-main > :first-child { text-wrap: balance; }
 /* 1箱の中身（50g・炭の個数）は、値段の段の右端に小さく出す（元の DOM では名前の後ろの span。数の段の高さが決まっているので、札の下端から置ける）。
    店の経費の札（字が長い）の時だけ、名前の下の段に出す */
 .vt-sheet-pane .s-shop-row.s-product .s-shop-unit {
@@ -860,12 +862,12 @@
 .vt-shell[data-sheet="menu"][data-layout="full"] .vt-body { display: none; }
 .vt-shell[data-sheet="menu"][data-layout="full"] .vt-sheet-host { border: 0; background: #0b0812; }
 .vt-shell[data-sheet="menu"][data-layout="full"] .vt-sheet-host .rs-body { padding: 0; touch-action: manipulation; }
+.vt-shell[data-sheet="menu"] .rs-body > .vt-loadout { flex: 1 0 auto; }
 .vt-loadout {
   --accent: #ffda91;
   --edge: calc(1.4 * var(--u));
   display: grid;
   grid-template: auto minmax(calc(14 * var(--u)), 1fr) auto auto auto auto / minmax(0, 1fr);
-  flex: 1 0 auto;
   isolation: isolate;
   overflow: clip;
   padding: max(.5rem, env(safe-area-inset-top)) 0 max(var(--u), var(--safe-b));
@@ -900,7 +902,8 @@
 }
 .vt-loadout-stand {
   flex: 0 0 35%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
-  align-items: center; min-width: 0; padding-bottom: var(--u);
+  /* 縦長の台に高さを決めさせず、銘が2行になっても装備ボタンまで収める。 */
+  contain: size; align-items: center; min-width: 0; padding-bottom: var(--u);
 }
 .vt-loadout-stand span {
   writing-mode: vertical-rl; padding: .55em .2em; border-inline-start: 2px solid var(--accent);
@@ -942,6 +945,7 @@
   border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, #120c1d);
   box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent);
 }
+.vt-loadout-card > b { text-wrap: balance; }
 .vt-loadout-card:disabled { color: #dacee1; cursor: default; }
 .vt-loadout-card:disabled .vt-loadout-icon { opacity: .5; }
 .vt-loadout-badge {

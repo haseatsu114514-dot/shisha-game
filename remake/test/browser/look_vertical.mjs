@@ -1588,8 +1588,14 @@ await suite("look_vertical", async (check) => {
     await menu("slot-bowl").waitFor();
     assert.equal(await tab("items").getAttribute("aria-pressed"), "true");
     await menu("slot-bowl").tap();
+    const model = page.locator(".vt-loadout-name");
+    assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
+    await page.locator(t("vt-loadout-suiha")).tap();
+    assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
+    assert.equal(await page.locator(t("sheet-opt-silicone_bowl")).locator("b").textContent(), await model.textContent());
     await menu("gear-back").tap();
     await menu("slot-bowl").waitFor();
+    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.equip.bowl), "silicone_bowl", "仕上げ見本は装備を変えない");
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
@@ -2999,9 +3005,13 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   async function rotateBench(page) {
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => !document.documentElement.dataset.vt);
+    // 縦専用の現在は外枠を維持し、横向きの間は操作を回転案内で覆う。
+    await page.waitForFunction(() => document.documentElement.dataset.rotateGuard === "true");
+    assert(await page.locator("#rotate-hint .portrait-required").isVisible());
     await page.setViewportSize(TALL.viewport);
+    await page.waitForFunction(() => !document.documentElement.dataset.rotateGuard);
     await waitScene(page, "craft");
+    await assertCraftShell(page, "rotation");
   }
   const pullSpokes = page => page.locator(".vtc-pull-bands .vtc-pull-lines");
   const assertEvenPullSpokes = async (page, divisions) => {
@@ -3318,10 +3328,8 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(clearances.leaves, [true, true, true, true, true], JSON.stringify(clearances));
     assert.equal(await page.locator(t("vt-craft-rank")).textContent(), "");
     assert(await serve.isDisabled());
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => !document.querySelector(".bench[data-portrait-pull]")
-      && getComputedStyle(document.querySelector(".pull-play")).contentVisibility !== "hidden");
-    await page.setViewportSize(TALL.viewport);
+    await rotateBench(page);
+    assert.equal(await page.locator(".bench[data-portrait-pull]").count(), 1);
     await page.waitForFunction(() => {
       const pointer = document.querySelector(".vtc-pull-pointer");
       if (!pointer || getComputedStyle(document.querySelector(".pull-play")).contentVisibility !== "hidden") return false;
@@ -3342,9 +3350,17 @@ await suite("look_vertical", async (check) => {
     }
     await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供」"));
     assert.match(await serve.innerText(), /提供/);
+    const presentation = page.locator(t("vt-craft-serve"));
+    assert.equal(await presentation.count(), 0);
     await serve.tap();
+    await presentation.waitFor();
+    assert.match(await presentation.innerText(), /シーシャ完成/);
+    assert.match(await presentation.innerText(), /ダブルアップルとミント/);
+    assert.equal(await page.locator(".vtc-pull-art").isVisible(), false);
+    await presentation.locator("img").evaluate(img => img.decode());
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone);
+    await presentation.waitFor({ state: "hidden" });
   }, { ...TALL, pageEntry: entry });
 
   await check("pull-rainbow-guide-indicates-the-next-real-pull", async page => {

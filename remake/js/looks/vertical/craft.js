@@ -27,6 +27,7 @@ import { dodgeView } from "./craft/dodge.js";
 import { waterView } from "./craft/water.js";
 import { mixView } from "./craft/mix.js";
 import { pullView } from "./craft/pull.js";
+import { prepareServing, servingScene } from "./craft/serve.js";
 import { packView } from "./craft/pack.js";
 import { holesView } from "./craft/holes.js";
 import { coalCountView } from "./craft/coal-plan.js";
@@ -237,6 +238,7 @@ export function createCraftScene(frame) {
   let rankGrade = "", rankMotion, countMotion;
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownResult, shownGuide;
+  let servingArt;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
@@ -263,6 +265,7 @@ export function createCraftScene(frame) {
     view?.leave?.();
     view?.pic.remove();
     viewDef = nextDef; panel = nextPanel;
+    servingArt = nextDef === pullView ? prepareServing(sessionAtBench(bench)) : null;
     view = nextDef ? nextDef.create(kit) : null;
     root.dataset.step = nextDef?.id || "";
     coach.classList.remove("quiet");
@@ -375,7 +378,12 @@ export function createCraftScene(frame) {
     const card = panel?.querySelector(":scope > .result-card:not(.done)");
     const button = card?.querySelector(".rc-next");
     if (!card || !button) {
-      if (!result.hidden) { result.hidden = true; shownResult = null; delete root.dataset.result; }
+      if (!result.hidden) {
+        result.hidden = true;
+        shownResult = null;
+        delete root.dataset.result;
+        result.querySelector(".vtc-serve")?.remove();
+      }
       return;
     }
     const report = card.querySelector(".rc-report");
@@ -392,6 +400,14 @@ export function createCraftScene(frame) {
     setData(root, "result", "on");
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
+    if (shownResult?.card !== card) {
+      result.querySelector(".vtc-serve")?.remove();
+      const cs = servingArt && sessionAtBench(bench);
+      // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
+      if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
+        result.prepend(servingScene(cs, servingArt, title === "提供"));
+      }
+    }
     shownResult = { card, title, evaluation, next, disabled, lines };
     setData(result, "step", panel.dataset.step || "");
     const scored = !!report;

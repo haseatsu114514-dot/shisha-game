@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-12 11:51 UTC",
+ "generated": "2026-12-12 12:17 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -3081,7 +3081,7 @@
    0.0637,
    0.0196,
    0.9363,
-   0.9688,
+   0.9714,
    0.3643
   ],
   "ui_craft_button.png": [

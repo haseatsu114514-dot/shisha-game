@@ -10,7 +10,7 @@ import { pickHomeRigId } from "./home-rig-pick.js";
 function standArt(file, width, crop) {
   return { file, ratio: crop[2] / crop[3], crop, size: [width, 1120] };
 }
-export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 408, [25, 22, 358, 1064]);
+export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 408, [26, 22, 357, 1066]);
 export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [52, 33, 606, 1025]);
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   ...TOURNAMENT_STAND, x, y, h,
