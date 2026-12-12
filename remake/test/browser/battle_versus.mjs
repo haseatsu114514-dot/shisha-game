@@ -46,15 +46,18 @@ async function checkLightning(page) {
     const stage = canvas.getBoundingClientRect();
     const sx = canvas.width / stage.width, sy = canvas.height / stage.height;
     const painted = (x, y, w, h) => ctx.getImageData(x, y, w, h).data.some((v, i) => i % 4 === 3 && v);
-    const overlaps = [];
+    const overlaps = [], clipped = [];
     for (const label of canvas.parentElement.querySelectorAll(".vs-name, .vs-affiliation")) {
       const r = label.getBoundingClientRect();
+      if (r.left < stage.left - 1 || r.right > stage.right + 1 || r.top < stage.top - 1 || r.bottom > stage.bottom + 1) {
+        clipped.push(label.textContent);
+      }
       const x = Math.ceil((r.left - stage.left) * sx), y = Math.ceil((r.top - stage.top) * sy);
       if (painted(x, y, Math.floor(r.width * sx) - 1, Math.floor(r.height * sy) - 1)) overlaps.push(label.textContent);
     }
-    return { overlaps, top: painted(0, 0, canvas.width, 4), bottom: painted(0, canvas.height - 4, canvas.width, 4) };
+    return { overlaps, clipped, top: painted(0, 0, canvas.width, 4), bottom: painted(0, canvas.height - 4, canvas.width, 4) };
   });
-  assert.deepEqual(result, { overlaps: [], top: true, bottom: true });
+  assert.deepEqual(result, { overlaps: [], clipped: [], top: true, bottom: true });
 }
 
 await suite("battle-versus", async check => {
@@ -115,6 +118,14 @@ await suite("battle-versus", async check => {
       await lineup(page, ids);
       await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
       await checkLightning(page);
+      // 店名の上下と店章の左右が全員同じ配置に戻っていないか、描画位置で確認する。
+      const tags = await page.locator(".vs-caption").evaluateAll(nodes => nodes.map(node => {
+        const rect = selector => node.querySelector(selector).getBoundingClientRect();
+        const shop = rect(".vs-shop");
+        return { above: shop.top < rect(".vs-name").top, right: rect(".vs-shield").left > shop.left };
+      }));
+      assert.equal(new Set(tags.map(t => t.above)).size, 2);
+      assert.equal(new Set(tags.map(t => t.right)).size, 2);
       await page.keyboard.press("Escape");
       await page.evaluate(() => window.versusDone);
       assert.equal(await page.locator(vs).count(), 0);

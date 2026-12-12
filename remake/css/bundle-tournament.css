@@ -515,11 +515,12 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 }
 .vs-caption {
   position: absolute; right: 5%; bottom: 60%; z-index: 2;
-  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; transform: rotate(-6deg);
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center;
   filter: drop-shadow(0 5px 1px #0d0717);
 }
 .vs-name {
-  position: relative; transform: skewX(-11deg); white-space: nowrap; letter-spacing: -.055em;
+  position: relative; white-space: nowrap; letter-spacing: -.055em;
+  transform: rotate(var(--name-angle, -10deg)) skewX(var(--name-skew, -10deg));
   font: 900 min(18cqw, 54cqw / var(--letters)) / 1.25 var(--font);
   paint-order: stroke fill; -webkit-text-stroke: .11em #0f091b; text-shadow: .04em .055em var(--tint), .08em .12em #0e0718;
 }
@@ -528,11 +529,19 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   background: linear-gradient(174deg, var(--tint) 13%, #10061b 14% 80%, var(--tint) 82%);
   clip-path: polygon(0 17%, 27% 8%, 18% 2%, 95% 0, 89% 10%, 100% 6%, 93% 76%, 98% 72%, 90% 95%, 15% 100%, 3% 96%, 14% 87%, 0 89%, 6% 76%);
 }
-.vs-affiliation { display: flex; align-items: center; margin-top: 9px; filter: drop-shadow(0 2px 0 #0b0418); }
+.vs-affiliation {
+  display: flex; align-items: center; margin-top: 9px; filter: drop-shadow(0 2px 0 #0b0418);
+  transform: rotate(var(--shop-angle, -4deg));
+}
+/* 店章を右に打つときは、帯の切り口と飛び込む向きも反転する。 */
+.vs-fighter:is([data-id="naru"], [data-id="ageha"], [data-id="ayatori"], [data-id="adam"], [data-id="volk"], [data-id="sheikh"]) .vs-affiliation {
+  flex-direction: row-reverse; --shop-slide: -1; --shop-join: 0 -16px 0 0;
+  --shop-edge: polygon(0 0, 100% 0, 100% 100%, 6% 100%);
+}
 .vs-shop {
-  padding: 7px 22px 8px 26px; margin-left: -16px; text-shadow: 0 2px 3px #000;
-  background: linear-gradient(106deg, #10071f 47%, #10071fcf 79%, transparent 125%), var(--tint);
-  border-block: 3px solid #ffdd90; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+  padding: 7px 24px 8px; margin: var(--shop-join, 0 0 0 -16px); text-shadow: 0 2px 3px #000;
+  background: linear-gradient(calc(106deg * var(--shop-slide, 1)), #10071f 47%, #10071fcf 79%, transparent 125%), var(--tint);
+  border-block: 3px solid #ffdd90; clip-path: var(--shop-edge, polygon(0 0, 100% 0, 94% 100%, 0 100%));
   font-size: 32px; letter-spacing: .02em; line-height: 1.15; font-weight: 700; white-space: nowrap;
 }
 .vs-shield {
@@ -565,16 +574,47 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .battle-vs[data-count="4"] .vs-fighter:nth-child(3) .vs-head { left: 25%; top: 71%; }
 .battle-vs[data-count="4"] .vs-fighter:nth-child(4) .vs-head { left: 77%; top: 61.5%; }
 .battle-vs[data-count="4"] .vs-fighter:nth-child(n+3) .vs-plane::after { background: linear-gradient(transparent 73%, #0b0516f7 98%); }
-.battle-vs[data-count="4"] .vs-caption { left: 1.3%; width: 42%; bottom: 54.5%; transform: rotate(-9deg); }
-.battle-vs[data-count="4"] .vs-fighter:nth-child(2) .vs-caption { left: 56.5%; bottom: 63.5%; }
-.battle-vs[data-count="4"] .vs-fighter:nth-child(3) .vs-caption { bottom: 3%; }
-.battle-vs[data-count="4"] .vs-fighter:nth-child(4) .vs-caption { left: 55.5%; bottom: 10%; }
+.battle-vs[data-count="4"] .vs-caption { left: 2%; width: 42%; bottom: 54.3%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(2) .vs-caption { left: 55.3%; bottom: 62.6%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(3) .vs-caption { bottom: 4.2%; }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(4) .vs-caption { left: 55%; bottom: 8.5%; }
 .battle-vs[data-count="4"] .vs-name { font-size: min(13.3cqw, 41cqw / var(--letters)); }
-.battle-vs[data-count="4"] .vs-shop { font-size: 25px; padding: 9px 11px 9px 16px; text-align: center; }
-.battle-vs[data-count="4"] .vs-affiliation { margin-top: 2px; }
+.battle-vs[data-count="4"] .vs-shop { font-size: 25px; padding: 9px 18px; text-align: center; }
+.battle-vs[data-count="4"] .vs-affiliation { margin-top: var(--shop-gap, 2px); }
 .battle-vs[data-count="4"] .vs-shield { width: 96px; height: 84px; }
 .battle-vs[data-count="2"] .store-logo { scale: 1.14; }
-.battle-vs .vs-fighter[data-id="kuraudo"] .vs-shop { font-size: 21px; letter-spacing: -.07em; }
+
+/* 顔・手元に沿わせた名前と店章。角度は一対一にも引き継ぐ。 */
+.vs-fighter[data-id="hajime"] { --name-angle: -13deg; --shop-angle: -2deg; --shop-gap: 13px; }
+.vs-fighter[data-id="hajime"] .vs-affiliation { justify-self: start; margin-left: 3%; }
+.vs-fighter[data-id="naru"] { --name-angle: 5deg; --name-skew: -5deg; --shop-angle: -5deg; --shop-gap: 5px; }
+.vs-fighter[data-id="naru"] .vs-affiliation { justify-self: end; margin-right: 3%; }
+.battle-vs[data-count="4"] [data-id="naru"] .vs-name { font-size: 16cqw; translate: -6% 0; }
+.battle-vs[data-count="4"] .vs-fighter[data-id="naru"] .vs-caption { bottom: 61.4%; }
+.vs-fighter[data-id="ageha"] { --name-angle: -5deg; --shop-angle: 4deg; }
+.vs-fighter[data-id="ayatori"] { --name-angle: 3deg; --name-skew: -5deg; --shop-angle: -8deg; --shop-gap: 14px; }
+.vs-fighter[data-id="ayatori"] .vs-affiliation { justify-self: end; margin-right: 4%; }
+.vs-fighter[data-id="adam"] { --name-angle: -6deg; --shop-angle: 5deg; }
+.vs-fighter[data-id="adam"] .vs-affiliation { justify-self: end; margin-right: 4%; }
+.vs-fighter[data-id="kumicho"] { --name-angle: -7deg; --shop-angle: 3deg; }
+.vs-fighter[data-id="kumicho"] .vs-affiliation { justify-self: start; margin-left: 3%; }
+.vs-fighter[data-id="steve"] { --shop-angle: -3deg; --shop-gap: 8px; }
+.vs-fighter[data-id="master_hookah"] { --name-angle: -4deg; --shop-angle: -9deg; }
+.vs-fighter[data-id="minto"] { --shop-angle: 1deg; --shop-gap: 11px; }
+.vs-fighter[data-id="kuraudo"] { --name-angle: -4deg; --shop-angle: -9deg; }
+.vs-fighter[data-id="volk"] { --name-angle: -12deg; --shop-angle: -1deg; }
+.vs-fighter[data-id="volk"] .vs-affiliation { justify-self: end; margin-right: 6%; }
+.battle-vs[data-count="4"] .vs-fighter[data-id="volk"] .vs-caption { bottom: 14%; }
+.vs-fighter[data-id="sheikh"] { --name-angle: -11deg; --shop-angle: 2deg; --shop-gap: 7px; }
+.vs-fighter[data-id="shisha_9000"] { --name-angle: -7deg; --shop-angle: -11deg; }
+.vs-fighter[data-id="shisha_9000"] .vs-affiliation { justify-self: end; margin-right: 5%; }
+.battle-vs .vs-fighter:is([data-id="adam"], [data-id="kumicho"], [data-id="master_hookah"], [data-id="volk"]) .vs-affiliation {
+  order: -1; margin-top: 0;
+}
+.battle-vs[data-count="4"] :is([data-id="minto"], [data-id="kuraudo"], [data-id="steve"]) .vs-shop { padding-inline: 14px; }
+.battle-vs[data-count="4"] [data-id="kuraudo"] .vs-shop { font-size: 21px; letter-spacing: -.07em; }
+.battle-vs[data-count="4"] [data-id="steve"] .vs-shop { font-size: 23px; letter-spacing: -.015em; }
+
 .vs-volts { z-index: 1; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 8px #fff5); }
 .vs-mark {
   z-index: 2; width: min(56cqw, 29cqh); left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 360 / 254;
@@ -681,9 +721,11 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   transform: skewX(-45deg) rotate(-3deg); opacity: 0;
   animation: vs-slash .38s calc(var(--impact) + .16s);
 }
-.battle-vs[data-count="4"] [data-id="steve"] .vs-shop { font-size: 23px; letter-spacing: -.015em; }
 @keyframes vs-slash { from { scale: 0 2; opacity: 1; } 56% { opacity: 1; } to { scale: 1 .3; } }
-@keyframes vs-shop-in { from { translate: 63% 0; opacity: 0; } 70% { translate: -5% 0; } }
+@keyframes vs-shop-in {
+  from { translate: calc(63% * var(--shop-slide, 1)) 0; opacity: 0; }
+  70% { translate: calc(-5% * var(--shop-slide, 1)) 0; }
+}
 @keyframes vs-badge { from { scale: 2; rotate: -28deg; opacity: 0; } 65% { scale: .88; rotate: 4deg; opacity: 1; } }
 
 /* 四つの会場。対戦に切り替わる前だけ紋・ロゴ・地名を一枚にする。 */

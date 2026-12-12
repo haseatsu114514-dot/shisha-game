@@ -85,9 +85,10 @@ function protectCaptions(ctx, node) {
   const mask = new Path2D();
   mask.rect(0, 0, width, height);
   for (const box of node.querySelectorAll(".vs-caption")) {
-    // 傾けた名札のはみ出しと縁取りを含める。
-    mask.rect((box.offsetLeft - 16) * sx, (box.offsetTop - 28) * sy,
-      (box.offsetWidth + 32) * sx, (box.offsetHeight + 56) * sy);
+    // 名前を中心から最大13度傾けたときの上下の張り出しと縁取り。
+    const padY = Math.ceil(box.offsetWidth / 2 * Math.sin(13 * Math.PI / 180)) + 5;
+    mask.rect((box.offsetLeft - 16) * sx, (box.offsetTop - padY) * sy,
+      (box.offsetWidth + 32) * sx, (box.offsetHeight + 2 * padY) * sy);
   }
   ctx.clip(mask, "evenodd");
 }
