@@ -1,7 +1,5 @@
-// その日の天気（晴れ・くもり・雨）の小さなアイコンと札（CI109）。朝のDAYカード（ui.dayCard）が使う。
+// 夜明けの幕（nightToMorning）と朝のDAYカード（dayCard）で共通の小さな天気の札（CI109・#5270）。
 // 天気は daily/weather.js の weatherOf（くもりは見た目だけ）。
-// 就寝→翌朝の夜明け（core/transitions.js の nightToMorning）は 2026-11-11（TMG47）から図形を使わず、
-// 窓の光・青み・窓の雨で天気を伝える（ここにあった夜明け用の雲・朝日の図形 dawnWeather は外した）。
 import { el } from "../core/util.js";
 import { svg } from "../core/transition-kit.js";
 import { WEATHER_LABEL } from "../daily/weather.js";
