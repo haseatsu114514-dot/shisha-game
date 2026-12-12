@@ -688,7 +688,7 @@ async function runScene(browser, def, size, sizeTag) {
   const started = Date.now();
   try {
     await page.goto(ENTRY, { waitUntil: "load" });
-    await page.locator(t("title-new")).waitFor({ state: "attached", timeout: 60000 });
+    await page.locator(t("vt-title-new")).waitFor({ state: "attached", timeout: 60000 });
     await page.locator("#boot").waitFor({ state: "detached", timeout: 60000 });
     await waitScene(page, "title", 60000);
     await def.run(page, shoot);

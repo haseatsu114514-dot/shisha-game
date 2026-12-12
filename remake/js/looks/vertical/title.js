@@ -1,7 +1,8 @@
 // 縦画面「煙の舞台」: タイトル。見た目は試作のタイトル（remake/previews/portrait-stage/title.mjs・VPM01）と同じ:
 // 人物のキービジュアル（縦長の絵）を画面いっぱいに置き、裾を煙でぼかしてロゴを重ね、下にメニューを置く。
 // 十字キーと丸ボタンは置かない（試作の決まり VPM07。下画面の統一はあとで行う・VPN13）。
-// 絵・ロゴ・メニューの中身（つづきからの章と日付・押せるか）は本編のタイトル（scenes/title.js）が出した物をそのまま読み、押したら本編へ中継する。
+// #5186: verticalTitle=1 では絵・行・操作を本編のデータから直接受け取る。通常起動では従来の横タイトルを読む。
+import { getVerticalTitle } from "../../scenes/title.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { textOf, cssUrl } from "./frame.js";
@@ -29,7 +30,8 @@ export function createTitleScene(frame) {
   const root = el("div.vt-tt", { dataset: { test: "vt-title" } }, [pic, veil, ver, body]);
   let pick = -1, artUrl = "";
   let rows = [], entryTimer = null, skipClick = false;
-  const liveItems = () => [...document.querySelectorAll("#screen > .title .title-menu > .title-item")];
+  let direct = null, renderedRevision = -1;
+  const liveItems = () => direct?.items ?? [...document.querySelectorAll("#screen > .title .title-menu > .title-item")];
   const usable = (node) => !!node && !node.disabled;
 
   function renderPick() {
@@ -60,8 +62,15 @@ export function createTitleScene(frame) {
   ver.addEventListener("click", (event) => {
     event.stopPropagation();
     if (!entryReady()) return;
-    document.querySelector("#screen > .title .title-ver")?.click();
+    if (direct) direct.tapVersion();
+    else document.querySelector("#screen > .title .title-ver")?.click();
   });
+  function choose() {
+    const row = liveItems()[pick];
+    if (!usable(row)) return;
+    if (direct) direct.choose(row);
+    else row.click();
+  }
   items.addEventListener("click", (event) => {
     const node = event.target.closest(".vt-tt-item");
     if (!node || node.disabled) return;
@@ -69,8 +78,7 @@ export function createTitleScene(frame) {
     pick = Number(node.dataset.index);
     renderPick();
     node.classList.remove("is-picked"); void node.offsetWidth; node.classList.add("is-picked");
-    const live = liveItems()[pick];
-    if (usable(live)) live.click();
+    choose();
   });
 
   /** キービジュアルを縦に切り抜く位置: 顔が、絵の場所の上から3割あたりに来るようにする。 */
@@ -85,14 +93,14 @@ export function createTitleScene(frame) {
   }
   art.addEventListener("load", placeArt);
 
-  function createRow(node, index) {
+  function createRow(row, index) {
     const en = el("span.vt-tt-en");
     const note = el("small.vt-tt-note", { hidden: true });
     const ja = el("span.vt-tt-ja");
     const side = el("span.vt-tt-side", [ja, note]);
     const item = el("button.vt-tt-item", {
       type: "button",
-      dataset: { index: String(index), test: `vt-${node.dataset.test}` },
+      dataset: { index: String(index), test: `vt-${row.test}` },
     }, [el("i"), en, side]);
     return { item, en, ja, note };
   }
@@ -102,44 +110,66 @@ export function createTitleScene(frame) {
   }
 
   function syncMenu(list) {
-    const structureChanged = rows.length !== list.length || list.some((node, index) =>
-      rows[index].item.dataset.test !== `vt-${node.dataset.test}`);
+    const structureChanged = rows.length !== list.length || list.some((row, index) =>
+      rows[index].item.dataset.test !== `vt-${row.test}`);
     if (structureChanged) {
       rows = list.map(createRow);
       items.replaceChildren(...rows.map(row => row.item));
       root.style.setProperty("--tt-rows", rows.length);
       placeArt();
     }
-    list.forEach((node, index) => {
+    list.forEach((row, index) => {
       const { item, en, ja, note } = rows[index];
-      if (item.disabled !== node.disabled) item.disabled = node.disabled;
-      setText(en, textOf(node.querySelector(".ti-en")) || textOf(node));
-      setText(ja, textOf(node.querySelector(".ti-ja")));
-      const noteText = textOf(node.querySelector(".ti-note"));
-      setText(note, noteText);
-      note.toggleAttribute("hidden", !noteText);
+      if (item.disabled !== row.disabled) item.disabled = row.disabled;
+      setText(en, row.en);
+      setText(ja, row.ja);
+      // 旧経路の textOf 同様、章と DAY の間の全角空白も半角1つにする。
+      setText(note, row.note.replace(/\s+/g, " ").trim());
+      note.toggleAttribute("hidden", !row.note);
     });
     // 決定を押すだけで本編へ入れるよう、いちばん使う行を選んでおく（セーブがあれば CONTINUE）
     if (!usable(list[pick])) {
-      const resume = list.findIndex(node => node.dataset.test === "title-continue" && usable(node));
+      const resume = list.findIndex(row => row.test === "title-continue" && usable(row));
       pick = resume >= 0 ? resume : Math.max(0, list.findIndex(usable));
     }
     renderPick();
   }
 
-  function sync() {
+  function readLegacyTitle() {
     const live = document.querySelector("#screen > .title");
-    if (!live) return;
-    syncMenu(liveItems());
+    if (!live) return null;
     const artNode = live.querySelector(".title-art");
-    const url = artNode ? cssUrl(getComputedStyle(artNode).backgroundImage) : "";
+    const img = live.querySelector("img.title-logo");
+    return {
+      items: liveItems().map(node => ({
+        test: node.dataset.test, disabled: node.disabled,
+        en: textOf(node.querySelector(".ti-en")) || textOf(node),
+        ja: textOf(node.querySelector(".ti-ja")), note: textOf(node.querySelector(".ti-note")),
+      })),
+      artUrl: artNode ? cssUrl(getComputedStyle(artNode).backgroundImage) : "",
+      logo: img && img.complete && img.naturalWidth ? img.currentSrc || img.src : "",
+      version: textOf(live.querySelector(".title-ver")),
+    };
+  }
+
+  logo.addEventListener("error", () => { logo.hidden = true; });
+  function sync() {
+    // 外枠の定期確認では、データが変わった時だけ縦タイトルを更新する。
+    const next = getVerticalTitle();
+    if (next && next === direct && next.revision === renderedRevision) return;
+    direct = next;
+    renderedRevision = next?.revision;
+    const title = direct ?? readLegacyTitle();
+    if (!title) return;
+    syncMenu(title.items);
+    const url = title.artUrl;
     if (url && url !== artUrl) { artUrl = url; art.src = url; }
     frame.setAmbient(url || bg.src);
-    const img = live.querySelector("img.title-logo");
-    const src = img && img.complete && img.naturalWidth ? img.currentSrc || img.src : "";
-    if (src && logo.getAttribute("src") !== src) logo.src = src;
-    logo.hidden = !src;
-    ver.textContent = textOf(live.querySelector(".title-ver"));
+    if (title.logo && logo.getAttribute("src") !== title.logo) {
+      logo.src = title.logo;
+      logo.hidden = false;
+    } else if (!title.logo) logo.hidden = true;
+    setText(ver, title.version);
     frame.setChips([]);
     frame.setPad({});
     frame.setHud("none");
@@ -159,6 +189,7 @@ export function createTitleScene(frame) {
       } else root.classList.add("vt-tt-ready");
     },
     leave() {
+      direct = null;
       clearTimeout(entryTimer);
       for (const { item } of rows) item.classList.remove("is-picked");
     },
@@ -174,7 +205,7 @@ export function createTitleScene(frame) {
       }
       renderPick();
     },
-    a() { if (skipEntry()) return; const live = liveItems()[pick]; if (usable(live)) live.click(); },
+    a() { if (!skipEntry()) choose(); },
     chip() {},
     tap() {},
   };
