@@ -147,9 +147,9 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章の地図（既定は DAY5 の昼）を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
+async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false, battle = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered }) => {
+  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered, battle }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
     Object.assign(s, { phase: "daily", chapter: 1, day, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
@@ -169,6 +169,12 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
     for (const id of ["minto", "naru", "adam", "tsumugi", "rio"]) s.met[id] = true;
     s.contacts.push("minto", "naru", "tsumugi");
     Object.assign(s.affinity, { minto: 40, sumi: 22, naru: 12, tsumugi: 66 });
+    if (battle) {
+      s.flags._ch1_mid = { naruMatch: true, feedbackRead: true };
+      s.flags._battle_promises = { naru: true };
+      s.affinity.naru = 34;
+      s.story.naru = s.visits.naru = 3;
+    }
     // 既読と未読の行を同じ一覧で確かめる。新しい既読の行は履歴の表示にも使う。
     if (talk) s.inbox.push(
       { id: "vt-unread", originId: "vt-unread", day: 4, chapter: 1, read: false, done: false, log: [],
@@ -182,7 +188,7 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { day, slot, talk, mapTutorial, awardTutorial, registered });
+  }, { day, slot, talk, mapTutorial, awardTutorial, registered, battle });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -1063,8 +1069,10 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry });
 
   await check("battle-vs-on-map", async (page) => {
-    await setupDaily(page, { day: 8 });
+    await setupDaily(page, { day: 8, battle: true });
     const badge = page.locator(t("vt-battle"));
+    await page.locator('.vt-pin[data-spot="minto"] .vt-pin-hit').evaluate(node => node.click());
+    assert.equal(await badge.isVisible(), false, "♥3でも店で約束する前は出ない");
     const pin = page.locator('.vt-pin[data-spot="naru"]');
     if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
     await badge.waitFor();
@@ -1084,11 +1092,19 @@ await suite("look_vertical", async (check) => {
       const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
       return { day, slot, stamina, money };
     });
+    await manual(page);
     const before = await progress();
+    const duel = page.locator('.battle-vs[data-count="2"]');
     for (const response of ["やめる", "挑む"]) {
       await badge.tap();
       await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
+      if (response === "挑む") {
+        await duel.waitFor();
+        assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+        await duel.tap();
+      }
       await waitScene(page, "map");
+      assert.equal(await duel.count(), 0);
       assert.deepEqual(await progress(), before);
       assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
     }

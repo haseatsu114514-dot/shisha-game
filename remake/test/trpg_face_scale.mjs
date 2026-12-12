@@ -28,6 +28,48 @@ test("costume frames cover every wired role with a consistent face scale", () =>
   }
 });
 
+test("costume hair gaps follow the art across portrait sizes without cutting eyes or clothing", async () => {
+  const { bustFrameStyle, clipHairGaps } = await import("../js/trpg/face-crops.js");
+  // Ray through a source pixel center, using the same even-odd rule as the CSS clip.
+  function hidden(face, x, y) {
+    let inside = false;
+    for (const points of face.hair_gaps || []) {
+      for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
+        const y1 = points[i + 1], y2 = points[j + 1];
+        if ((y1 > y) !== (y2 > y) && x < points[i] + (points[j] - points[i]) * (y - y1) / (y2 - y1)) inside = !inside;
+      }
+    }
+    return inside;
+  }
+  for (const frame of frames) {
+    const { face, file, src } = frame;
+    const clip = clipHairGaps({}, face).clipPath;
+    assert.equal(costumeIconStyle(frame).clipPath, clip, file);
+    assert.equal(bustFrameStyle(face, frame.character).clipPath, clip, file);
+    if (!face.hair_gaps) {
+      assert.equal(clip, undefined, file);
+      continue;
+    }
+    assert.match(clip, /^polygon\(evenodd,/);
+    assert.deepEqual(src, [896, 1200], file);
+    for (const points of face.hair_gaps) {
+      assert.ok(points.length >= 6 && points.length % 2 === 0, file);
+      assert.ok(points.every((v, i) => Number.isFinite(v) && v >= 0 && v <= src[i % 2]), file);
+    }
+    for (const eye of [face.eye_l, face.eye_r]) assert.ok(!hidden(face, ...eye), file);
+  }
+  for (const [id, role, paper, keep] of [
+    ["hajime", "apprentice", [[388, 132], [389, 177]], [[457, 159]]],
+    ["adam", "nico", [[349, 132], [392, 220], [500, 183]], [[430, 160]]],
+    ["tsumugi", "luca", [[363, 418], [366, 424], [424, 442], [516, 412]], [[362, 394], [423, 447], [485, 438]]],
+  ]) {
+    const key = resolvedCostumeKey("regular-harbor", id, role);
+    const { face } = frames.find(f => [f.scenario, f.character, f.role_id].join("/") === key);
+    for (const [x, y] of paper) assert.ok(hidden(face, x + 0.5, y + 0.5), `${key} paper ${x},${y}`);
+    for (const [x, y] of keep) assert.ok(!hidden(face, x + 0.5, y + 0.5), `${key} art ${x},${y}`);
+  }
+});
+
 test("TRPG seat portraits share the same cheek scale and eye line in both styles", () => {
   for (const style of ["classic", "new"]) {
     for (const id of CAST) {

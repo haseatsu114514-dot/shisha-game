@@ -266,8 +266,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-cutin[hidden] { display: none; }
 .vt-cutin-band { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .vt-cutin-band > .vn-cutin { left: 0 !important; top: 0 !important; }
-.vt-cutin-dim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 3, 16, .5) 70%, transparent); animation: vn-cutin-fade .16s ease-out both; }
-.vt-cutin-dim.leave { animation: vn-cutin-fade-out .18s ease-in both; }
+/* 寄りの帯の左端は画面端。本文の行数や端末の高さが変わっても名前の上に余白を残す。 */
+.vt-telop > .vt-cutin { inset: auto 0 calc(100% + 1.1 * var(--u)) calc(-1.2 * var(--u)); overflow: visible; }
+.vt-telop .vt-cutin-band { top: auto; bottom: 0; transform-origin: left bottom; }
+.vt-cutin > .vn-cutin-dim { bottom: 0; }
 
 /* ───────── テロップと操作（下から積む） ───────── */
 /* 上画面の下端にテロップ・札・返事、下画面に操作 */
