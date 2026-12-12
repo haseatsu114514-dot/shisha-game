@@ -1,6 +1,8 @@
 /* mukai の裏口。縦の #stage をそのまま使う。--u は端末の1 CSS px。 */
 #stage:has(.tetsuko-time) { overflow: clip; }
 #stage:has(.tetsuko-time) #bg { visibility: hidden; }
+/* 直前のシフトの通知が図鑑や案内に重ならないようにする。 */
+#stage:has(.tetsuko-time:is([data-panel="book"], [data-guide-tools], [data-watch="1"])) #toasts { visibility: hidden; }
 #stage .tetsuko-time {
   --vw: 100cqw; --hh: 100cqh; --u: calc(1px / var(--k, 1));
   --fs: calc(14 * var(--u)); --fs-sub: calc(12 * var(--u)); --pad: calc(9 * var(--u));
@@ -16,12 +18,13 @@
 #stage .tetsuko-time .tt-intro { inset: 0; }
 
 /* 題の札と、裏口で待つてつこ。訪問を始めるまでは道具を出さない。 */
+#stage .tetsuko-time[data-title="1"][data-panel="book"] > :is(.tt-title, .tt-logo),
 #stage .tetsuko-time:not([data-title="1"]) > :is(.tt-title, .tt-logo),
 #stage .tetsuko-time[data-title="1"] :is(.tt-cam-play, .tt-status, .tt-tools, .tt-caption, .tt-dock) { display: none; }
 #stage .tetsuko-time[data-art-ui~="tk_logo"] > .tt-logo {
-  width: min(82%, 57cqh); height: auto; aspect-ratio: 820 / 390; left: 50%; translate: -50% 0; top: 6%;
+  width: min(81%, 52cqh); height: auto; aspect-ratio: 820 / 390; left: 50%; translate: -50% 0; top: 10%;
   padding: 0; filter: drop-shadow(0 6px 8px #36170478); }
-#stage .tetsuko-time .tt-intro-card { width: min(82%, 57cqh); animation-name: tt-portrait-open; }
+#stage .tetsuko-time .tt-intro-card { width: min(81%, 52cqh); animation-name: tt-portrait-open; }
 #stage .tetsuko-time .tt-intro-card .tt-logo { left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 820 / 390; }
 @keyframes tt-portrait-open {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.8) rotate(-4deg); }
@@ -44,14 +47,16 @@
 @keyframes tt-title-breathe { 50% { scale: 1.01 .979; } }
 @keyframes tt-title-smile { 0%, 44%, 89%, 100% { opacity: 0; } 49%, 83% { opacity: 1; } }
 .tt-title-menu { position: absolute; bottom: 6%; left: 50%; translate: -50% 0; display: grid; width: min(86%, 390 * var(--u));
-  grid-template-columns: 1.55fr 1fr; gap: min(2cqh, 14 * var(--u)) calc(10 * var(--u)); }
+  grid-template-columns: 1.35fr 1fr; gap: min(2cqh, 14 * var(--u)) calc(10 * var(--u)); }
 .tt-title-btn { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); box-sizing: border-box;
   min-height: min(9cqh, 54 * var(--u)); padding: 0; border-radius: calc(32 * var(--u)); border: 2px solid #ffefd17a;
   color: #502e1a; background: var(--cream); box-shadow: 0 5px #6a3e24, var(--shade); font: inherit; font-size: var(--fs); white-space: nowrap; cursor: pointer; }
-.tt-title-btn:first-child { grid-column: 1 / -1; min-height: min(10cqh, 64 * var(--u)); font-size: calc(20 * var(--u)); letter-spacing: .06em;
+.tt-title-menu .tt-title-btn:first-child { grid-column: 1 / -1; min-height: min(10cqh, 64 * var(--u)); font-size: calc(20 * var(--u)); letter-spacing: .06em;
   background: linear-gradient(#ffdd93, #ffb15a); box-shadow: inset 0 0 0 4px #ffe2b7, 0 6px #844921, var(--shade); border-color: #703817; }
 .tt-title-btn span { display: inline-flex; }
 .tt-title-btn :is(.tt-ico, .tt-ico-art) { width: 1.38em; height: 1.38em; }
+.tt-title > .tt-title-btn { position: absolute; top: var(--pad); left: var(--pad); min-height: calc(42 * var(--u)); padding-inline: calc(11 * var(--u));
+  font-size: var(--fs-sub); background: #2d1b18bf; color: #fff5e8; box-shadow: var(--shade); }
 .tt-title-btn:active { translate: 0 3px; }
 
 /* 左上は今日の気分と回数だけ、なかよしの記録は手帳へ。 */
@@ -79,12 +84,14 @@
   width: calc(30 * var(--u)); height: calc(23 * var(--u)); background: url("../img/ui/tetsuko/prop_plate_full.webp") center / contain no-repeat; }
 #stage .tetsuko-time .tt-tool[data-test="tetsuko-pantry-open"] img { visibility: hidden; }
 #stage .tetsuko-time .tt-extras { display: none; position: absolute; top: calc(var(--tools-h) + 8 * var(--u)); right: 0;
-  width: calc(var(--vw) - 2 * var(--pad)); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  width: calc(var(--vw) - 2 * var(--pad)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
   padding-block: calc(3 * var(--u)); background: var(--cream); box-shadow: var(--shade); border-radius: calc(16 * var(--u)); }
 #stage .tetsuko-time:is([data-more="1"], [data-result="1"], [data-guide-tools="1"]) .tt-extras { display: grid; }
 #stage .tetsuko-time[data-guide-tools] .tt-caption,
 #stage .tetsuko-time[data-guide-tools=""] .tt-extras { visibility: hidden; }
 #stage .tetsuko-time .tt-extras .tt-tool { background: none; box-shadow: none; padding: 0; }
+#stage .tetsuko-time .tt-extras .tt-tool-label { font-size: min(3.44cqw, var(--fs-sub)); }
+#stage .tetsuko-time .tt-extras .tt-tool.new .tt-tool-ico { translate: calc(-4 * var(--u)) 0; }
 #stage .tetsuko-time .tt-tools .tt-tool:active:not(:disabled) { background: #ffdfa1; }
 #stage .tetsuko-time[data-panel]:not([data-panel=""]) .tt-tools { visibility: hidden; }
 #stage .tetsuko-time .tt-tool:not(.new) .tt-new { display: none; }
@@ -113,16 +120,37 @@
 #stage .tetsuko-time .tt-guest-name { position: absolute; bottom: 100%; left: 50%; translate: -50% 0;
   background: #fff5dfef; color: #5c351c; padding: 3px 12px; border-radius: 22px; font-size: var(--fs-sub);
   font-weight: bold; white-space: nowrap; box-shadow: 0 2px 5px #44210959; }
-#stage .tetsuko-time .tt-visitor:not([data-meal="true"]):not(:focus-visible):not([data-trick]) .tt-guest-name { display: none; }
+#stage .tetsuko-time .tt-visitor:not([data-rare="true"], [data-meal="true"]):not(:focus-visible):not([data-trick]) .tt-guest-name { display: none; }
 #stage .tetsuko-time .tt-wish { top: 12%; }
-#stage .tetsuko-time .tt-pop { translate: -50% -35%; }
+#stage .tetsuko-time .tt-pop { translate: -50% -100%; font-size: min(38px, 21 * var(--u)); }
 #stage .tetsuko-time[data-reduced="false"] .tt-visitor:not([data-trick]) > img { animation: tt-guest-rest 4.8s ease-in-out infinite; }
 #stage .tetsuko-time .tt-visitor[data-seat="1"]:not([data-trick]) > img { animation-delay: -2s; }
 @keyframes tt-guest-rest { 50% { scale: 1.009 .98; } }
 
+/* 来た時だけ上に小さな札を出し、その後も金の星で見つけられるようにする。 */
+#stage .tetsuko-time .tt-visitor[data-rare="true"] .tt-guest-name { display: flex; align-items: center; gap: 5px;
+  background: #ffebad; color: #623411; box-shadow: inset 0 0 0 2px #c27728, var(--shade); }
+#stage .tetsuko-time .tt-visitor[data-rare="true"] .tt-guest-name::before { content: "★"; color: #b66208; font-size: .94em; }
+.tt-rare-arrival { position: absolute; z-index: 19; left: 50%; top: calc(var(--pad) + var(--tools-h) + 9 * var(--u)); translate: -50% 0;
+  display: flex; align-items: center; justify-content: center; gap: calc(7 * var(--u)); width: max-content; max-width: 94%;
+  min-height: calc(44 * var(--u)); border: 2px solid #b27029; border-radius: calc(24 * var(--u));
+  box-shadow: inset 0 0 0 3px #fff4c7, var(--shade); padding: 0 calc(12 * var(--u)) 0 calc(8 * var(--u));
+  color: #542b11; background: linear-gradient(110deg, #ffd171, #fff7dc 62%); font: 700 var(--fs)/1.3 var(--font); cursor: pointer; }
+.tt-rare-arrival img { width: calc(32 * var(--u)); height: calc(32 * var(--u)); object-fit: contain; }
+.tt-rare-arrival b { padding: .2em .5em; border-radius: 1em; background: #88421d; color: #fff3bf; font-size: var(--fs-sub); }
+.tt-rare-arrival i { font: 700 1.5em/1 var(--font); }
+.tetsuko-time[data-more="1"] .tt-rare-arrival { top: calc(132 * var(--u)); }
+@media (max-height: 640px) {
+  .tetsuko-time[data-more="1"] .tt-rare-arrival { right: var(--pad); left: auto; translate: none; min-height: calc(38 * var(--u)); }
+}
+.tt-rare-arrival[hidden], .tetsuko-time:is([data-watch="1"], [data-result="1"], [data-guide-tools], [data-panel]:not([data-panel=""])) .tt-rare-arrival { display: none; }
+.tetsuko-time[data-reduced="false"] .tt-rare-arrival { animation: tt-welcome .42s ease-out; }
+@keyframes tt-welcome { from { opacity: 0; transform: translateY(-8px); } }
+
 /* 眺めている間は操作を一時的に隠す。どこを触っても元の場所に戻せる。 */
 .tt-resume-view { display: none; }
-#stage .tetsuko-time[data-watch="1"] :is(.tt-tools, .tt-status, .tt-caption, .tt-dock, .tt-guest-name, .tt-wish, .tt-ghost, .tt-guest-cat span, .tt-pops, .tt-toy, .tt-fly-heart) { display: none; }
+#stage .tetsuko-time[data-watch="1"] .tt-visitor .tt-guest-name,
+#stage .tetsuko-time[data-watch="1"] :is(.tt-tools, .tt-status, .tt-caption, .tt-dock, .tt-wish, .tt-ghost, .tt-guest-cat span, .tt-pops, .tt-toy, .tt-fly-heart) { display: none; }
 #stage .tetsuko-time[data-watch="1"] .tt-resume-view { display: block; position: absolute; inset: 0; z-index: 45; width: 100%; height: 100%; border: 0; background: none; padding: 0; cursor: pointer; }
 
 /* 発見のお知らせは庭の上方に、声は足元に。初めて会った子が隠れないよう、重ねて積まない。 */
@@ -176,7 +204,7 @@
 #stage :where(.tetsuko-time) .tt-act-sub { font-size: var(--fs-sub); top: 0; }
 
 /* 写真が手帳へ飛ぶ先（手帳のボタン） */
-#stage .tetsuko-time .tt-fly.go { left: 62% !important; top: calc(97 * var(--u)) !important; }
+#stage .tetsuko-time .tt-fly.go { left: 50% !important; top: calc(97 * var(--u)) !important; }
 
 /* もようがえ。上半分の庭で置く場所を選び、下の引き出しから小物を手に取る。 */
 #stage .tetsuko-time[data-panel="decor"] .tt-yard { bottom: 51%; }
@@ -386,3 +414,38 @@
 #stage :where(.tetsuko-time) .tt-visitor-detail { max-height: 100%; overflow-y: auto; }
 #stage :where(.tetsuko-time) .tt-visitor-detail .tt-guest-comment { grid-column: 1 / -1; font-size: var(--fs-sub); line-height: 1.5; margin: 0; }
 #stage dialog[data-test="tetsuko-pause"] { max-height: calc(100dvh - 16px); overflow-y: auto; }
+
+/* 猫図鑑。裏口の手帳と日常の MENU で、出会った数とレアのしるしをそろえる。 */
+.tt-visitor-book { --book-unit: calc(1px / var(--k, 1)); }
+.tt-visitor-book .tt-visitor-progress {
+  display: flex; align-items: center; justify-content: space-between; gap: .4em; flex: none;
+  margin: .25em 0 .45em; font-size: calc(13 * var(--book-unit)); font-weight: 700; line-height: 1.35;
+  white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--tt-ink); }
+.tt-visitor-book .tt-visitor-rare {
+  display: inline-flex; align-items: center; gap: .25em; padding: .1em .55em;
+  border-radius: 1em; background: #ffe7a0; color: #713906; font-weight: 800; white-space: nowrap; }
+.tt-visitor-book h4 .tt-visitor-rare { font-size: .8em; margin-right: .45em; vertical-align: .1em; }
+.tt-visitor-book .tt-visitor-star { color: #954900; line-height: 1; }
+.tt-visitor-book .tt-card[data-rare="true"] > .tt-visitor-star {
+  position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 1.35em; aspect-ratio: 1;
+  font-size: calc(13 * var(--book-unit)); border-radius: 50%; background: #ffdd76; color: #713906;
+  box-shadow: 0 0 0 var(--book-unit) #fff9dd, 0 .12em .25em #6b38053d; }
+.tt-menu-visitor-body .tt-visitor-book .tt-book-head { justify-content: flex-end; }
+.tt-menu-visitor-body .tt-visitor-book .tt-book-head h3 { display: none; }
+#stage .tetsuko-time .tt-visitor-book .tt-page.left .tt-card { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+#stage .tetsuko-time .tt-visitor-book .tt-card b { line-break: anywhere; text-wrap: balance; }
+#stage .tetsuko-time .tt-visitor-book .tt-card .tt-thumb { max-width: 100%; }
+/* 小さな端末では写真の下にも文を回し、毛糸玉やテープに重ならない所まで使う。 */
+#stage .tetsuko-time .tt-visitor-book .tt-page.right { height: 29.5%; overflow: visible; }
+#stage .tetsuko-time .tt-visitor-book .tt-page.right:has([data-continues])::after {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); content: "つづき ↓";
+  pointer-events: none; color: #7b461a; font-size: var(--fs-sub); line-height: 1.2; font-weight: 700; }
+#stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-visitor-detail:has(.tt-polaroid) {
+  display: block; padding: calc(5 * var(--u)) calc(4 * var(--u)); box-sizing: border-box;
+  overscroll-behavior: contain; touch-action: pan-y; scrollbar-color: #ad7649 transparent; scrollbar-width: thin; }
+#stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-polaroid {
+  float: left; margin: 0 calc(12 * var(--u)) calc(5 * var(--u)) 0; width: min(30%, 96 * var(--u));
+  height: auto; aspect-ratio: 230 / 266; padding: 2% 2% 5%; }
+#stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-polaroid > .tt-guest-portrait { display: block; height: 100%; }
+#stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-visitor-detail:has(.tt-polaroid) h4 { margin: 0 0 .25em; }
+#stage .tetsuko-time .tt-visitor-book .tt-guest-comment { margin-top: .35em; }

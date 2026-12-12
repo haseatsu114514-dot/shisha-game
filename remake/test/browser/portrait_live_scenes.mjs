@@ -738,6 +738,8 @@ await suite("portrait_live_scenes", async check => {
     await button(page, "tetsuko-more").tap();
     await button(page, "tetsuko-watch-view").tap();
     await button(page, "tetsuko-time-back").waitFor({ state: "hidden" });
+    assert(await button(page, "tetsuko-rare-arrival").isHidden());
+    assert(await page.locator('.tt-visitor[data-meal="true"] .tt-guest-name').isHidden(), "眺める時はレア猫の名札も隠す");
     // 眺めると庭が広がる。足元も庭と一緒に動き、足あとは2つとも欠けずに残る。
     const yard = await page.locator(".tt-yard").boundingBox();
     const visitor = await page.locator('.tt-visitor[data-meal="true"] img').boundingBox();

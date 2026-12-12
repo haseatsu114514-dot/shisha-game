@@ -12,7 +12,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "teaser", name: "じゃらし", text: "指で動かす。飛びつかれたら、止めても引いてもいい。" }),
     Object.freeze({ icon: "brush", name: "ブラシ", text: "てつこをなぞる。ムカイさんに教わると使える。" }),
     Object.freeze({ icon: "treat", name: "おやつ", text: "てつこに1日1回あげられる。" }),
-    Object.freeze({ icon: "dots", name: "ほか", text: "「撮影」「もようがえ」「てつこ手帳」「眺める」を選べる。" }),
+    Object.freeze({ icon: "dots", name: "ほか", text: "撮影やもようがえ、手帳、猫図鑑、眺めるを選べる。" }),
   ]) }),
   Object.freeze({ title: "画面のしるし", rows: Object.freeze([
     // ごきげん（その日のハート）は上がり下がりする。なかよし（肉球）は来訪をまたいで溜まり、減らない。
@@ -25,6 +25,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "photo", name: "撮影", text: "てつこはハート3つで撮れる。黒猫は直接タップ。" }),
     Object.freeze({ icon: "decor", name: "もようがえ", text: "物を置く。置いた物は、タップでてつこを誘える。" }),
     Object.freeze({ icon: "book", name: "てつこ手帳", text: "しぐさと写真が残る。探すしぐさも選べる。" }),
+    Object.freeze({ icon: "catalog", name: "猫図鑑", text: "遊びに来た猫の記録。金の星はレア猫のしるし。" }),
     Object.freeze({ icon: "tap", name: "眺める", text: "猫と景色だけを眺める。画面のどこをタップしても戻る。" }),
     Object.freeze({ icon: "back", name: "帰る", text: "いつでも日常に戻れる。買い物の精算もこの時に。" }),
   ]) }),
