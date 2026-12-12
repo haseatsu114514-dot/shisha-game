@@ -9,7 +9,7 @@ import { MAX_MONEY } from "../js/core/rules.js";
 import { STAT_JA, hasAffinity } from "../js/core/state.js";
 import { chapterDay, chapterDaysLeft, departurePrep, relationshipElapsedDay } from "../js/core/chapter-clock.js";
 import { chapterFeatureEnabled } from "../js/core/chapter-features.js";
-import { strainOf, STRAIN_SIGN2, tickStrain, syncStrain, strainSignMessage, strainTalkPick, settleStrainTalk } from "../js/core/lover-strain.js";
+import { strainOf, STRAIN_SIGN2, tickStrain, syncStrain, strainSignMessage, strainTalkPick, settleStrainTalk, priorRelationLime } from "../js/core/lover-strain.js";
 const root = new URL("../", import.meta.url);
 const dataRoot = new URL("../../", import.meta.url);
 const db = { lime: JSON.parse(await fs.readFile(new URL("data/lime_messages.json", dataRoot), "utf8")).messages, lover: {}, dialogues: {} };
@@ -61,7 +61,7 @@ const values = {
   // サメちゃんのデート（samechan-date.js）が読む心得の盤。LIMEの検査なので旧しくみ（盤は無効）の代役にする
   "growth.js": { growthEnabled: () => false, awardActionExp: () => 0, gainExp: () => { throw Error("盤無効時のLIMEでEXPを与えない"); } },
   "petit-shuraba.js": { petitAfterDate: async () => false }, // プチ修羅場（デートの後の寄り道）は remake/test/petit_shuraba.mjs
-  "lover-strain.js": { strainOf, STRAIN_SIGN2 },
+  "lover-strain.js": { strainOf, STRAIN_SIGN2, priorRelationLime },
   "gallery-progress.js": { recordRouteLover: noop, recordRouteEvent: noop }, // コレクションのルート記録（恋人成立・閲覧した段階）は remake/test/gallery_route_records.mjs
 };
 const coreFiles = { "stat-step-tables.js": "stat-step-tables.js", "production-stats.js": "stats.js", "condition.js": "condition.js", "affinity-stages.js": "affinity-stages.js", "travel-budget.js": "travel-budget.js", "cinema-discovery.js": "cinema-discovery.js", "romance-hesitation.js": "romance-hesitation.js" };

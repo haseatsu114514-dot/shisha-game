@@ -25,6 +25,7 @@ async function fixture() {
     loverCallName,
     chapterFiveTalkIds, CH5_FIRST_TALKS: {}, PREPARATION_SPOTS: [], consultLessons() {}, chainVisitDue: () => null, recordChapterFiveTalk() {},
     MAX_MONEY: 999999, TOURNAMENT_DAY: 14, DB: db, callName: String, relationshipDayTotal: () => 8,
+    priorRelationLime: item => !!item?.priorRelation,
     loadConfessionDialogue: () => loadConfession(),
     emit: (type,payload) => events.push({type,payload}),
     clamp: (v,a,b) => Math.max(a,Math.min(b,v)),

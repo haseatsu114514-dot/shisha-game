@@ -19,7 +19,8 @@ import { petitPlace } from "./petit-shuraba.js";
 import { reunionHesitation } from "../core/romance-hesitation.js";
 import { tickStrain, syncStrain, strainTalkPick, settleStrainTalk, strainVisit, strainSignMessage,
   strainTalkScenes, joinStrainScenes, STRAIN_SCENES, STRAIN_OUTCOME_FLAGS,
-  strainReunionPick, deferStrainReunion, settleStrainReunion, STRAIN_REUNION_FLAG, STRAIN_REMOTE_IDS } from "../core/lover-strain.js";
+  strainReunionPick, deferStrainReunion, settleStrainReunion, STRAIN_REUNION_FLAG, STRAIN_REMOTE_IDS,
+  priorRelationLime } from "../core/lover-strain.js";
 
 const FILE = "lover_strain";
 const STREET_NIGHT = "res://assets/backgrounds/bg_street_night.png";
@@ -65,7 +66,8 @@ export function strainMorning() {
   let delivered = 0;
   for (const event of events) {
     // 未読が残っている相手からは重ねて届かない（phone.js の morningMessages と同じ決まり）。その朝は独り言だけ
-    if ((state.inbox || []).some(item => !item.read && item.msg?.sender === event.id)) continue;
+    // 復縁より前の交際の未読は区別する（#5271・core の priorRelationLime と同じ決まり）
+    if ((state.inbox || []).some(item => !item.read && item.msg?.sender === event.id && !priorRelationLime(item))) continue;
     const message = strainSignMessage(DB.lover, event.id, event.stage, today);
     if (!message || state.inbox.some(item => item.id === message.id)) continue;
     deliverLimeMessage(message);
