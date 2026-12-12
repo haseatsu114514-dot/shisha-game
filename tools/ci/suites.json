@@ -16,6 +16,22 @@
       "run": ["node --test remake/test/cloud_save.mjs"]
     },
     {
+      "id": "cloud-save-browser",
+      "title": "クラウド保存はGoogleでログインした端末だけ、セーブしたときに送る。起動時・ゲスト・画面に戻った時はFirebaseを読まない（CLS01〜03）",
+      "kind": "browser",
+      "weight": 1,
+      "timeout": 5,
+      "paths": [
+        "remake/cloud-save-config.json",
+        "remake/js/core/cloud-save-firebase.js",
+        "remake/js/core/cloud-save-sync.js",
+        "remake/js/core/ui.js",
+        "remake/js/scenes/cloud-save.js",
+        "remake/test/browser/cloud_save_browser.mjs"
+      ],
+      "run": ["node remake/test/browser/cloud_save_browser.mjs"]
+    },
+    {
       "id": "first-brew-care-4884",
       "title": "First customer adjustment: once, saved craft and outcome dialogue",
       "kind": "quick",

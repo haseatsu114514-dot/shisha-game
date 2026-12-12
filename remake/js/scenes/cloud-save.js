@@ -1,12 +1,15 @@
 import { el } from "../core/util.js";
-import { on } from "../core/bus.js";
 import { CLOUD_SAVE_SESSION_KEY, layers, modal } from "../core/ui.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { anySlotSaved } from "../core/state.js";
 import { applySlots, exportSaveText, parseSaveText } from "./save-transfer.js";
 import { CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE, createCloudSaveSync, saveDigest } from "../core/cloud-save-sync.js";
 
-const SYNC_INTERVAL = 60_000;
+// クラウド保存（#5064）は「使う人だけ・セーブしたときだけ送る」（2026-12-12 オーナー指示・CLS01〜03）。
+// - Firebase を読み込むのは、タイトルの「オンラインのセーブを確認」を開いたときと、Google でログインした端末がセーブしたときだけ。
+//   起動時には読み込まない。名前のないゲスト（匿名ログイン）を作って裏で送ることもしない。
+// - 送るのはセーブの直後だけ。1分ごと・画面に戻るたびの確認はしない。続けてセーブしたときは、落ち着いてから1回にまとめて送る。
+const UPLOAD_DELAY = 3000;
 const GAME_ROOT = new URL("../../", import.meta.url);
 const close = { label: "閉じる", value: null };
 let configuration;
@@ -15,7 +18,9 @@ let opening = false;
 let uploading = false;
 let paused = false;
 let backgroundError = null;
-let guestBackupRequested = false;
+let uploadAgain = false;
+let uploadTimer = 0;
+let retryArmed = false;
 
 function available() {
   try {
@@ -37,23 +42,50 @@ function readConfiguration() {
   return configuration;
 }
 
-async function uploadAfterSave() {
-  if (!available() || !navigator.onLine) return;
-  const config = await readConfiguration();
-  if (config?.guestBackup !== true) return;
-  const { autoUpload } = await connect(config);
-  await autoUpload();
+/** Google でログインした端末か（ログアウト・ゲストのときは消える）。この印がない端末は Firebase を読まない。 */
+function signedIn() {
+  try { return localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1"; } catch { return false; }
 }
 
-export async function afterLocalSave() {
-  if (!available()) return;
-  const firstSave = !guestBackupRequested;
-  if (firstSave) {
-    guestBackupRequested = true;
-    window.addEventListener("online", () => { void uploadAfterSave().catch(() => {}); });
+/** Google でログインしている間だけ印を残す。ゲストを Google に連携したときは onUser が呼ばれないので、ログインの直後にも書く。 */
+function rememberLogin(user) {
+  try {
+    if (user && !user.isAnonymous) localStorage.setItem(CLOUD_SAVE_SESSION_KEY, "1");
+    else localStorage.removeItem(CLOUD_SAVE_SESSION_KEY);
+  } catch { /* ログインは現在のタブで使える。 */ }
+}
 
+/** 通信が切れていて送れなかったときは、つながったときに1回だけ送り直す。 */
+function retryWhenOnline() {
+  if (retryArmed) return;
+  retryArmed = true;
+  window.addEventListener("online", () => {
+    retryArmed = false;
+    afterLocalSave();
+  }, { once: true });
+}
+
+async function uploadNow() {
+  if (!available() || !signedIn()) return;
+  if (!navigator.onLine) {
+    retryWhenOnline();
+    return;
   }
-  if (firstSave || !connection) await uploadAfterSave();
+  const config = await readConfiguration();
+  if (!config) return;
+  try {
+    const { autoUpload } = await connect(config);
+    await autoUpload();
+  } catch {
+    if (!navigator.onLine) retryWhenOnline();
+  }
+}
+
+/** 端末にセーブできたとき（core/ui.js の save-persisted）。続けてセーブしたときは最後の1回だけ送る。 */
+export function afterLocalSave() {
+  if (!available() || !signedIn()) return;
+  clearTimeout(uploadTimer);
+  uploadTimer = setTimeout(() => { void uploadNow(); }, UPLOAD_DELAY);
 }
 
 async function readLocal() {
@@ -68,51 +100,45 @@ function connect(config) {
   connection ??= import("../core/cloud-save-firebase.js").then(async ({ connectCloudSave }) => {
     const firebase = await connectCloudSave(config);
     const sync = createCloudSaveSync({ remote: firebase, readLocal, storage: localStorage, projectId: config.projectId });
+    // 送るのは Google でログインした人だけ。以前のゲスト（匿名）のセーブはクラウドに残し、Google を連携すると同じ所から読める。
     const autoUpload = async () => {
-      if (paused || opening || uploading || !available() || !navigator.onLine) return;
+      if (paused || opening || !available()) return;
+      if (uploading) {
+        uploadAgain = true;
+        return;
+      }
+      const user = firebase.currentUser();
+      if (!user || user.isAnonymous) return;
+      if (!navigator.onLine) {
+        retryWhenOnline();
+        return;
+      }
       uploading = true;
       try {
-        if (!firebase.currentUser() && config.guestBackup === true && guestBackupRequested && anySlotSaved()) {
-          await firebase.signInAsGuest();
-        }
-        const user = firebase.currentUser();
-        if (!user) return;
-        if (user.isAnonymous) {
-          if (config.guestBackup === true) await sync.autoUploadGuest(user.uid);
-        } else {
-          await sync.autoUpload(user.uid);
-        }
+        await sync.autoUpload(user.uid);
       } catch (error) {
-        paused = [CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE].includes(error.message)
-          || error.code === "auth/operation-not-allowed";
+        paused = [CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE].includes(error.message);
         if (paused) backgroundError = error;
-      } finally { uploading = false; }
+        else if (!navigator.onLine) retryWhenOnline();
+      } finally {
+        uploading = false;
+        if (uploadAgain) {
+          uploadAgain = false;
+          void autoUpload();
+        }
+      }
     };
     firebase.onUser(user => {
-      try {
-        if (user) localStorage.setItem(CLOUD_SAVE_SESSION_KEY, "1");
-        else localStorage.removeItem(CLOUD_SAVE_SESSION_KEY);
-      } catch { /* ログインは現在のタブで使える。 */ }
+      rememberLogin(user);
       paused = false;
       backgroundError = null;
-      void autoUpload();
     });
-    setInterval(autoUpload, SYNC_INTERVAL);
-    on("manual-saved", autoUpload);
-    window.addEventListener("online", autoUpload);
-    window.addEventListener("focus", autoUpload);
     return { firebase, sync, autoUpload };
   }).catch(error => {
     connection = null;
     throw error;
   });
   return connection;
-}
-
-export async function resumeCloudSave() {
-  if (!available()) return;
-  const config = await readConfiguration();
-  if (config) await connect(config);
 }
 
 function errorMessage(error) {
@@ -156,24 +182,23 @@ async function showCloudSave(config, button) {
       const hasLocalSave = anySlotSaved();
       const login = await modal({
         title: "クラウド保存",
+        // 以前のゲスト（匿名）のまま残ったクラウドのセーブは、Google を連携すると同じ所から読める（CLS01）
         body: guestUid
-          ? "このブラウザーで自動保存された進行を確認できます。新しい端末でも同じ進行で遊ぶには、今のうちにGoogleを連携するか、セーブをコピーしておいてください。"
+          ? "このブラウザーで以前クラウドに送ったセーブは、Googleアカウントを連携すると、ほかの端末でも読み込めます。"
           : "以前Googleで保存したセーブは、同じGoogleアカウントでログインすると読み込めます。",
         options: [
           ...(hasLocalSave || guestUid ? [{ label: guestUid ? "Googleアカウントを連携" : "Googleでバックアップ", value: "backup", primary: true, test: "cloud-save-backup" }] : []),
-          guestUid ? { label: "自動保存の状況を見る", value: "guest", test: "cloud-save-guest" }
-            : { label: hasLocalSave ? "ログインして確認" : "Google でログイン", value: "login", primary: !hasLocalSave, test: "cloud-save-login" },
+          ...(guestUid ? [] : [{ label: hasLocalSave ? "ログインして確認" : "Google でログイン", value: "login", primary: !hasLocalSave, test: "cloud-save-login" }]),
           close,
         ],
       });
       if (!login || !onTitle() || firebase.currentUser()?.uid !== guestUid) return;
-      if (login !== "guest") {
-        quickBackup = login === "backup";
-        await firebase.signIn();
-        user = firebase.currentUser();
-        if (guestUid && user && guestUid !== user.uid) sync.disconnect(user.uid);
-        if (!user || !onTitle()) return;
-      }
+      quickBackup = login === "backup";
+      await firebase.signIn();
+      user = firebase.currentUser();
+      rememberLogin(user);
+      if (guestUid && user && guestUid !== user.uid) sync.disconnect(user.uid);
+      if (!user || user.isAnonymous || !onTitle()) return;
     }
     const { local, stored } = await sync.inspect(user.uid);
     const remoteSlots = stored ? parseSaveText(stored.payload) ?? undefined : null;
@@ -192,14 +217,14 @@ async function showCloudSave(config, button) {
         el("p", { text: user.email || "Google アカウントでログイン中" }),
         el("p", { text: summary("この端末", local?.slots ?? null) }),
         el("p", { text: summary("クラウド", remoteSlots) }),
-        el("p", { text: same ? "同期済みです。以後のセーブはプレイ中に順次送信します。"
-          : "読み込むときは、クラウド側の進行を確認してください。保存に成功した端末は以後自動で送信します。" }),
+        el("p", { text: same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
+          : "読み込むときは、クラウド側の進行を確認してください。送るか読み込むと、これからはゲームでセーブしたときに送ります。" }),
         ...(!same && backgroundError ? [el("p", { text: errorMessage(backgroundError) })] : []),
       ]),
       options: [
         ...(local && !same && (!stored || remoteSlots) ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
         ...(remoteSlots && !same ? [{ label: "クラウドから読み込む", value: "restore", test: "cloud-save-restore" }] : []),
-        ...(!user.isAnonymous ? [{ label: "ログアウト", value: "logout", test: "cloud-save-logout" }] : []),
+        { label: "ログアウト", value: "logout", test: "cloud-save-logout" },
         { ...close, primary: true },
       ],
     });
