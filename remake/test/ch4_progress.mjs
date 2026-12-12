@@ -10,7 +10,7 @@ import { CH4_PLACE_BG, CH4_SCENE_BG, CH4_SCENE_FILES, CH4_VISITOR_SCENE_FILES, C
   chapterFourSecondAvailable, chapterFourSheikhRevealed, revealChapterFourSheikh,
   chapterFourTournamentOutcome, chapterFourAfterDefeat, recordChapterFourStrategy, CH4_PRIZE,
   CH4_PREP_SCENES, chapterFourPrepPending, departChapterFour, chapterFourDaily, syncChapterFourDay, enterChapterFourEve,
-  chapterFourFirstLoverMilestones,
+  chapterFourFirstLoverMilestones, chapterFourDepartureMemoryLead, chapterFourDepartureMemoryReturn,
   CH4_STORY_NIGHTS, CH4_STORY_FILES, chapterFourStoryNightDue,
   chapterFourEveDay, chapterFourTournamentDay, CH4_DAILY_EVE_DAY, CH4_DAILY_TOURNAMENT_DAY } from "../js/chapters/ch4-progress.js";
 import { chapterFourMapModel, DUBAI_MAP_PLACES } from "../js/chapters/ch4-map-model.js";
@@ -515,20 +515,22 @@ for (const dialogue of files.ch4_spots.filter(row => ["ch4_dubai_souq", "ch4_dub
   assert.equal(prizeSave.money, 1000 + CH4_PRIZE, "The prize is paid once");
   assert.equal(progress.prizeReceived, CH4_PRIZE);
 }
-for (const oldPaid of [false, true]) {
+for (const [oldPaid, oldReceipt] of [[false, undefined], [true, undefined], [true, 120000], [true, 300000]]) {
   const cappedSave = clearedSave();
   advanceToChapterFour(cappedSave);
   delete cappedSave.flags._ch4.routeVersion;
   const progress = chapterFourProgress(cappedSave);
   Object.assign(progress, { part: "tournament", day: CH4_TOURNAMENT_DAY, stage: CH4_PROLOGUE.length });
   cappedSave.phase = "tournament";
-  cappedSave.money = oldPaid ? 201000 : 999900;
+  cappedSave.money = oldPaid ? 1000 + (oldReceipt ?? 200000) : 999900;
+  const before = cappedSave.money;
   completeChapterFourScene(cappedSave, "ch4_tournament_start");
   progress.match = { result: { win: true } };
   if (oldPaid) progress.prizePaid = true;
+  if (oldReceipt != null) progress.prizeReceived = oldReceipt;
   assert.equal(completeChapterFourScene(cappedSave, "ch4_final"), true);
-  assert.equal(cappedSave.money, oldPaid ? 201000 : 999999);
-  assert.equal(progress.prizeReceived, oldPaid ? undefined : 99);
+  assert.equal(cappedSave.money, oldPaid ? before : 999999);
+  assert.equal(progress.prizeReceived, oldPaid ? oldReceipt : 99);
   const saved = JSON.parse(JSON.stringify(cappedSave));
   progress.part = "tournament";
   assert.equal(completeChapterFourScene(cappedSave, "ch4_final"), true);
@@ -889,6 +891,20 @@ console.log("PASS: Chapter 4 runner state keeps the Dubai days, mandatory scenes
   assert.match(reader, /chapterFourFirstLoverMilestones\(state\)/);
   assert.match(reader, /loverMilestonesDue\(ids, \{ home: true \}\)/, "地元で読む（地元が舞台の Lv1 も読める）");
   assert.match(reader, /readLoverMilestone\(id, \{ signal: controller\.signal, home: true \}\)/);
+  // #5259: 出発の朝の初デートは回想と分かる入りから。写真が出てくるあげはは写真、ほかは人物の記憶。朝に戻る一文は最後に一度。
+  assert.deepEqual(chapterFourDepartureMemoryLead("ageha", "あげは", true),
+    ["出発の朝。荷物を閉じる前に、スマホの写真を一枚開いた。", "初めて二人で出かけた日の、あの一枚だ。"]);
+  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", true), ["出発の朝、凛想さんと初デートで夕飯を食べた日のことを思い出した。"]);
+  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", false), ["凛想さんと初デートで夕飯を食べた日のことも、思い出した。"],
+    "二人目からは入りだけを替える");
+  assert.equal(chapterFourDepartureMemoryReturn("ageha"), "画面を消すと、空港へ出る時間だった。");
+  assert.match(chapterFourDepartureMemoryReturn("samechan"), /空港へ出る時間だった。$/);
+  for (const id of ["tsumugi", "minto", "rio", "ageha", "samechan", "hiyori"])
+    for (const text of chapterFourDepartureMemoryLead(id, "相手", true)) assert([...text].length <= 48, text);
+  const ageha = readData("dialogue/lover_events").dialogues.find(row => row.dialogue_id === "lover_ageha_lv1").lines.map(line => line.text).filter(Boolean);
+  assert.equal(ageha.at(-1), "撮った写真は、その日のうちに、あげはの待ち受けになっていた。", "the photo return follows Ageha's last line");
+  assert.match(reader, /chapterFourDepartureMemoryLead\(id, loverCallName\(id, state\), !last\)/);
+  assert.match(reader, /if \(last\) \{\n\s+await play\(narration\("return", \[chapterFourDepartureMemoryReturn\(last\)\]\)/, "return once, after the last memory");
   console.log("PASS: Chapter 4 departure reads unread Lv1 lover milestones before leaving for Dubai (#4440 §B #15)");
 }
 

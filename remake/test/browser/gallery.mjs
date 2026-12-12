@@ -319,6 +319,8 @@ async function portraitLockedGroups() {
     const count = async () => Number((await group.locator(".gal-lock-count").innerText()).match(/\d+/)[0]);
     const before = await count();
     assert(before > 0);
+    assert(await page.locator(".gal-tabs").evaluate(node => node.scrollWidth <= node.clientWidth + 1),
+      "all gallery categories fit without horizontal scrolling");
     assert.equal(await page.locator(".gal-cell.locked").count(), 0);
     assert.equal(await group.locator("ul").isVisible(), false);
     await page.locator(t("gallery-close")).focus();
@@ -336,7 +338,24 @@ async function portraitLockedGroups() {
     assert.equal(await count(), before - 1);
     await page.locator(t("gal-cg_ch1_sumi_training")).tap();
     await page.locator(".gal-viewer.show").waitFor();
+    assert.equal(await page.locator(t("gallery-next")).isVisible(), false, "one work has no next button");
     await page.locator(t("gallery-viewer-close")).tap();
+    await close(page);
+    await page.evaluate(async () => (await import("./js/scenes/gallery.js")).recordCg("cg_ch1_minto_casual_reveal"));
+    await page.locator(t("vt-title-gallery")).tap();
+    await page.locator(t("gallery-character")).selectOption("minto");
+    assert.equal(await page.locator(".gal-cell").count(), 1);
+    assert.match(await page.locator(".gal-progress span").textContent(), / 1 \/ /);
+    assert(await page.locator(t("gal-cg_ch1_minto_casual_reveal")).isVisible());
+    await page.locator(t("gallery-character")).selectOption("");
+    assert.match(await page.locator(".gal-progress span").textContent(), / 2 \/ /);
+    await page.locator(t("gal-cg_ch1_minto_casual_reveal")).tap();
+    await page.locator(t("gallery-next")).tap();
+    assert.match(await page.locator(".gal-viewer img").getAttribute("src"), /cg_ch1_sumi_training/);
+    await page.keyboard.press("ArrowLeft");
+    assert.match(await page.locator(".gal-viewer img").getAttribute("src"), /cg_ch1_minto_casual_reveal/);
+    await page.keyboard.press("Escape");
+    assert(await page.locator(t("gal-cg_ch1_minto_casual_reveal")).evaluate(n => n === document.activeElement));
     await close(page);
     results.push({ name: "portrait-locked-groups", passed: true });
     console.log("PASS: gallery portrait-locked-groups");

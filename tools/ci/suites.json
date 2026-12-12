@@ -1608,7 +1608,8 @@
         "node --experimental-vm-modules remake/test/ch2_followups.mjs",
         "node remake/test/ch2_delivery_identity.mjs",
         "node remake/test/bond_after.mjs",
-      "node remake/test/bond_tensaku_5258.mjs",
+        "node remake/test/bond_tensaku_5258.mjs",
+        "node remake/test/romance_tensaku_5259.mjs",
         "node remake/test/ch2_tournament.mjs",
         "node --experimental-vm-modules remake/test/ch2_lime.mjs",
         "node --experimental-vm-modules remake/test/ch3_tournament_lime.mjs",
@@ -2352,6 +2353,18 @@
       "run": ["node remake/test/browser/ch4_camel_race.mjs"]
     },
     {
+      "id": "tournament-difficulty",
+      "title": "大会の章別の難易度とイージーの効果",
+      "kind": "quick",
+      "run": ["node remake/test/tournament_difficulty.mjs"]
+    },
+    {
+      "id": "tournament-tasting",
+      "title": "大会の試喫：工程8割と専門2割、提供から二度の調整、投票と旧保存",
+      "kind": "quick",
+      "run": ["node remake/test/tournament_tasting.mjs"]
+    },
+    {
       "id": "ch1-votes",
       "title": "Chapter 1 deterministic tournament votes",
       "kind": "quick",
@@ -2558,6 +2571,9 @@
       "timeout": 10,
       "paths": [
         "remake/js/scenes/staff-roll.js",
+        "remake/js/scenes/ten-years.js",
+        "remake/test/browser/ten_years.mjs",
+        "remake/img/ending/*",
         "remake/css/staff-roll.css",
         "remake/js/scenes/result.js",
         "remake/css/result.css",

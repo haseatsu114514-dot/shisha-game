@@ -18,7 +18,7 @@ import { STORY_BGM } from "../core/story-audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 
-// 新規優勝のみ: 第1章50,000円／第2章100,000円／第3章150,000円／第4章300,000円／第5章は賞金なし。
+// 新たに優勝したときの賞金。受け取り済みの旧セーブは当時の入金額を保つ。
 export const CH4_PRIZE = 300000;
 
 // ---- 背景の対応表（1か所に集約）----------------------------------------------------
@@ -332,6 +332,27 @@ export function departChapterFour(value) {
  */
 export const chapterFourFirstLoverMilestones = value => (value?.lovers || [])
   .filter(id => !TOKYO_RESIDENT_IDS.includes(id) && !(value.loverEventsSeen || []).includes(`lover_${id}_lv1`));
+
+// 出発の朝に読む初デートを、朝の続きでなく回想と分かるようにする入り（#5259）。写真が出てくる相手（あげはの待ち受け）は
+// 写真から、ほかは人物の記憶から入る。複数なら入りだけを替え、朝に戻る一文は最後の一度だけ。通常のデートでは挟まない。
+const DEPARTURE_MEMORY = Object.freeze({
+  ageha: { photo: true },
+  rio: { memory: "初デートで夕飯を食べた日" },
+  tsumugi: { memory: "初デートの帰り道を歩いた日" },
+  minto: { memory: "初デートの帰り道を歩いた日" },
+  hiyori: { memory: "初デートで斧を投げに行った日" },
+  samechan: { memory: "初めての帰り道を歩いた日" },
+});
+/** 回想の入りの地の文。call ははじめの私的な呼び方、first はその朝の最初の回想か。 */
+export function chapterFourDepartureMemoryLead(id, call, first) {
+  const memory = DEPARTURE_MEMORY[id] || { memory: "初めて二人で出かけた日" };
+  if (memory.photo) return [first ? "出発の朝。荷物を閉じる前に、スマホの写真を一枚開いた。" : "スマホの写真を、もう一枚開いた。",
+    "初めて二人で出かけた日の、あの一枚だ。"];
+  return [first ? `出発の朝、${call}と${memory.memory}のことを思い出した。` : `${call}と${memory.memory}のことも、思い出した。`];
+}
+/** 最後に読んだ回想のあと、出発の朝へ戻る一文。 */
+export const chapterFourDepartureMemoryReturn = lastId => DEPARTURE_MEMORY[lastId]?.photo
+  ? "画面を消すと、空港へ出る時間だった。" : "思い出から顔を上げると、空港へ出る時間だった。";
 
 /** 保存の形と、part と日付の整合を確認する。不正な保存は throw（状態は変更しない）。 */
 export function chapterFourProgress(value) {

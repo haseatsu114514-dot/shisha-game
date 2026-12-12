@@ -142,7 +142,7 @@ let previousContinueSpeaker = null;
 // 初回はカウント演出だけを見せ、選択期限を設けない。再挑戦以降は20秒で終了する。
 export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRetry, onTitle,
   soundEffects = true, reducedMotion = false, layout = continueLayoutSetting(), background = "stage", context = null, difficulty = 0 } = {}) {
-  // difficulty: 3敗目からの救済で選べるいちばんやさしい段（0: 聞かない・1: イージーまで・2: ベリーイージーまで。WIN14）。
+  // difficulty: 1敗目からの救済で選べるいちばんやさしい段（0: 聞かない・1: イージーまで・2: ベリーイージーまで。WIN14）。
   // 再挑戦を押すとカウントを止めて同じ画面で難易度を選び、選んだ段を onRetry(段) へ渡す。
   // variant: 整数=スミさんの台本番号、"lover:<id>"=その恋人、null=通常（スミさんか恋人を同じ確率で選ぶ）。
   const forced = typeof variant === "string" && variant.startsWith("lover:") ? LOVER_CONTINUE_SCRIPTS[variant.slice(6)] : null;

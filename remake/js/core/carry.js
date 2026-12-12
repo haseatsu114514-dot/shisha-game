@@ -306,6 +306,7 @@ export const FLAG_EXACT_RULES = [
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
   ["_ch3_naru_party_ready", "progression"],
+  ["_ch3_naru_reply_meal", "person"], // 第3章のなるへの報告で「帰ったら、一緒に飯を」を選んで読み終えた。第4章の出発前の来店で一緒に食べる（#5257）
   ["_ch3_pizza_party", "progression"],
   ["_minto_calling_paid", "progression"],
   ["_ch3_prep", "progression"],

@@ -10,7 +10,7 @@ export const KUJI_HIGH = new Set(["S", "A"]);
  * @param prizes 景品（rank を見る）
  * @param lucky くじ運を覚えているか。覚えていなければ order をそのまま返す
  */
-export function luckyOrder(order, prizes, lucky, rate = 0.5, random = Math.random) {
+export function luckyOrder(order, prizes, lucky, rate = 0.2, random = Math.random) {
   if (!lucky) return order;
   const out = order.slice(), half = Math.floor(out.length / 2), high = (i) => KUJI_HIGH.has(prizes[out[i]]?.rank);
   for (let i = half; i < out.length; i++) {

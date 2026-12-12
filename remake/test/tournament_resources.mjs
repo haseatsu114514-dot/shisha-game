@@ -211,7 +211,7 @@ assert.equal(opened, 0, "LOAD during preload cannot attach the old game-over scr
 ownerContext.warmGameOver = async () => {};
 await vm.runInContext("showGameOver()", ownerContext);
 assert.equal(opened, 1);
-assert.equal(retryOptions.difficulty, 2, "3敗目からの難易度は、コンティニュー画面へ渡す");
+assert.equal(retryOptions.difficulty, 2, "選べる難易度は、コンティニュー画面へ渡す");
 await retryOptions.onRetry(2);
 assert.deepEqual(appliedLevels, [2], "画面で選んだ段を、次の一台の記録へ渡す");
 assert.equal(typeof transition, "function");

@@ -16,6 +16,7 @@ import { relationshipElapsedDay } from "../core/chapter-clock.js";
 import { deliverLimeMessage } from "./phone.js";
 import { rejoinLover } from "./romance.js";
 import { petitPlace } from "./petit-shuraba.js";
+import { reunionHesitation } from "../core/romance-hesitation.js";
 import { tickStrain, syncStrain, strainTalkPick, settleStrainTalk, strainVisit, strainSignMessage,
   strainTalkScenes, joinStrainScenes, STRAIN_SCENES, STRAIN_OUTCOME_FLAGS,
   strainReunionPick, deferStrainReunion, settleStrainReunion, STRAIN_REUNION_FLAG, STRAIN_REMOTE_IDS } from "../core/lover-strain.js";
@@ -109,28 +110,30 @@ export async function maybeStrainTalk(beat, { busyNight = false } = {}) {
 }
 
 // やり直しを申し込むかどうか（告白の前の一拍 romance.js の gateScene と同じ形）。申し込むのは、はじめのほうから
-const reunionGate = (id) => ({
-  dialogue_id: `remake_strain_reunion_gate_${id}`,
-  metadata: { private_scene: true },
-  lines: [
-    { speaker: "", text: `（……${name(id)}と友達に戻った、あの夜のことを考えてしまう）` },
-    { speaker: "", text: "（今度は、俺からちゃんと話したい）" },
-    { type: "choice", id: "strain_reunion_gate", prompt: "再告白について聞かれている", choices: [
-      { text: "もう一度、気持ちを伝える", next: "go" },
-      { text: "……今は、やめておく", next: "wait" },
-    ] },
-  ],
-  branches: {
-    go: [{ type: "set_flag", flag: STRAIN_REUNION_FLAG }],
-    wait: [{ speaker: "", text: "（……同じことを繰り返さないと、言い切れるだろうか。もう少し、考えよう）" }],
-  },
-});
+const REUNION_WAIT = { speaker: "", text: "（……同じことを繰り返さないと、言い切れるだろうか。もう少し、考えよう）" };
+const reunionGate = (id) => {
+  // ほかに交際相手がいる時だけ、約束の前に一度立ち止まる（#5259。core/romance-hesitation.js）。独身なら現稿の二択。
+  const pause = reunionHesitation(state, id, name(id));
+  return {
+    dialogue_id: `remake_strain_reunion_gate_${id}`,
+    metadata: { private_scene: true },
+    lines: [
+      ...(pause ? pause.lines : [
+        { speaker: "", text: `（……${name(id)}と友達に戻った、あの夜のことを考えてしまう）` },
+        { speaker: "", text: "（今度は、俺からちゃんと話したい）" },
+      ]),
+      { type: "choice", id: "strain_reunion_gate", prompt: "再告白について聞かれている", choices: pause ? pause.choices : [
+        { text: "もう一度、気持ちを伝える", next: "go" },
+        { text: "……今は、やめておく", next: "wait" },
+      ] },
+    ],
+    branches: {
+      go: [...(pause ? pause.go : []), { type: "set_flag", flag: STRAIN_REUNION_FLAG }],
+      wait: [REUNION_WAIT],
+    },
+  };
+};
 
-/**
- * 一日の終わりに呼ぶ（別れ話が無かった夜）。次の章か、第5章で別れた場合は二週間後から一度だけやり直しを申し込める。
- * 見送れば数日後にもう一度考える。申し込めば、その人の場面を読んで恋人に戻る（絆の段・読んだ場面は前のまま）。
- * @returns 一拍か場面を読んだか
- */
 export async function maybeStrainReunion(beat, { busyNight = false } = {}) {
   if (!state || state.phase !== "daily" || state.slot < 2 || busyNight || isPlaying()) return false;
   const id = strainReunionPick(state);

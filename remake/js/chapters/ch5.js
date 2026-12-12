@@ -14,13 +14,14 @@ import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "
 import { state, save } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, chapterTitle, modal, withSceneLoading, toast } from "../core/ui.js";
 import { sceneMoment } from "../core/scene-motions.js";
-import { play, hooks, vnTest } from "../vn/engine.js";
+import { play, hooks, vnTest, clearLog } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
 import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
-import { shurabaBgm } from "../core/story-audio.js";
+import { shurabaBgm, STORY_BGM } from "../core/story-audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { selectStoryEnding } from "../core/story-routes.js";
 import { playStaffRoll } from "../scenes/staff-roll.js";
+import { playTenYears } from "../scenes/ten-years.js";
 import { playResult } from "../scenes/result.js";
 import { chapterGrowthChart } from "../daily/status.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -78,11 +79,15 @@ const NEWCOMER_CUE = "second_cup_newcomer";
 const NEWCOMER_TSUMUGI_CUE = "second_cup_newcomer_tsumugi";
 const NEWCOMER_TSUMUGI_SOURCES = Object.freeze(["ch5_tsumugi_look_first", "ch5_tsumugi_serving"]);
 const HELD_CUES = [ADJUST_CUE, NEWCOMER_CUE, NEWCOMER_TSUMUGI_CUE];
-// 調整の区分（naruTastingCategory と同じ土台）→ 制作直後の地の文。steady / unknown は台本の本文のまま。
+// 調整の区分（naruTastingCategory と同じ土台）→ 制作直後の地の文。steady / unknown は台本の本文のまま。failed は FAILED_LINES。
 const ADJUST_LINES = {
   recovered: "一度、熱が揺れた。炭を一つ離して、戻す。客がもう一度ホースを持つまで、待った。",
   offband: "炭を動かした。それでも最後まで、熱は落ち着ききらなかった。客は黙って、ホースを持った。",
-  failed: "煙が、途中で荒れた。客は一口だけ吸って、ホースを置いた。",
+};
+// 失敗した一台の地の文（#5257）。提供の前（吸い出しまで）に崩れた時は客の前へ出さず、提供の後の調整で崩れた時は客が置いたホースを待つ。
+const FAILED_LINES = {
+  beforeServe: "俺はホースを置いた。これじゃ、あの席に持っていけない。",
+  afterServe: "客がホースを置いた。俺は、もう一度その手が伸びるのを待った。",
 };
 
 const { button, perform } = createChapterActions({ current, test, logName: "[ch5]", renderError });
@@ -105,8 +110,9 @@ const TSUMUGI_OSHI_SCENE = "ch5_tsumugi_oshi";
 
 /** 必要な台本をすべて確認してから DB に公開する。欠けていれば状態を進めない。 */
 async function loadDialogues() {
-  const files = { ...CH5_SCENE_FILES, ch5_shops: [TSUMUGI_OSHI_SCENE,
-    "ch5_naru_bond_finale", "ch5_kumicho_bond_finale", "ch5_kuraudo_bond_finale"] };
+  const files = { ...CH5_SCENE_FILES, ending: [...CH5_SCENE_FILES.ending, "ending_ten_years"],
+    ch5_shops: [TSUMUGI_OSHI_SCENE,
+      "ch5_naru_bond_finale", "ch5_kumicho_bond_finale", "ch5_kuraudo_bond_finale"] };
   const groups = await Promise.all(Object.entries(files).map(async ([file, ids]) => [ids, await readDialogues(file, ids)]));
   for (const [ids, dialogues] of groups) {
     Object.assign(DB.dialogues, Object.fromEntries(ids.map(id => [id, dialogues[id]])));
@@ -348,6 +354,7 @@ async function renderStage(owner) {
     const due = await preparePostEnding(owner);
     if (!current(owner)) return;
     if (due) return renderPostEnding(owner);
+    if (progress.tenYears !== undefined) return showResult(owner);
   }
   return renderComplete(owner);
 }
@@ -567,9 +574,11 @@ async function craftSecondCup(owner) {
   // 吸い出しの画面離脱は負けにしない。記録を残さず二本目の前へ戻す。
   if (!cs.failed && await runPull(cs) === false) { if (current(owner)) await renderStage(owner); return; }
   if (!current(owner)) return;
+  let served = false;
   if (!cs.failed) {
     // 提供直後のひと口。実配合と提供時の温度から（第1章と同じ部品）。
     if (!await playLines(owner, "ch5_second_cup_served", servedEvaluationLines(cs))) return;
+    served = true;
     for (const round of [1, 2]) {
       openBench(cs, { steps: CRAFT_STEPS });
       await waitBenchReady(cs);
@@ -588,7 +597,8 @@ async function craftSecondCup(owner) {
   awardTournamentExp(chapterFiveMatchOutcome(state) === "win" ? 1 : 2, cs);
   save();
   const held = DB.dialogues[CH5_MATCH_SCENES.beforeSecond]?.lines || [];
-  const text = ADJUST_LINES[category] || held.find(line => line.cue === ADJUST_CUE)?.text;
+  const text = failed ? FAILED_LINES[served ? "afterServe" : "beforeServe"]
+    : ADJUST_LINES[category] || held.find(line => line.cue === ADJUST_CUE)?.text;
   // 調整の行に続けて、初めて会う客に尋ねる行を台本のまま読む。提供できなかった一台では読まない（先に吸ってもらえない）。
   const newcomer = held.filter(line => line.cue === NEWCOMER_CUE);
   const borrowed = held.filter(line => line.cue === NEWCOMER_TSUMUGI_CUE);
@@ -652,18 +662,47 @@ function backToTitle() {
   location.reload();
 }
 
-/**
- * スタッフロールの後のリザルト（#2902）。初回の締め（そのままか、話し直しを全部読んだ後）はタイトルへ、
- * 完了カードからの見直しはカードへ戻る。勝負の結果は保存済みの won と挙手だけを読む。
- */
+/** 話し直しがすべて終わってから十年後へ。スタッフロールだけを見直した場合は従来のリザルトへ。 */
 async function showResult(owner, { toTitle = true } = {}) {
   hud();
   const progress = chapterFiveProgress(state);
   const tally = chapterFiveVoteTally(state);
-  await playResult(state, { match: { won: progress.won, tally: tally?.total || null }, next: toTitle ? "タイトルへ" : "もどる" });
-  if (!current(owner)) return;
-  if (toTitle) return backToTitle();
-  return renderComplete(owner);
+  const match = { won: progress.won, tally: tally?.total || null };
+  if (progress.tenYears !== undefined) {
+    playBgm(STORY_BGM.ending);
+    await playTenYears(DB.dialogues.ending_ten_years.lines, {
+      start: progress.tenYears, current: () => current(owner),
+      bookmark: index => { progress.tenYears = index; save({ quiet: true }); },
+    });
+    if (!current(owner)) return;
+    stopBgm();
+    noteTrueEnd();
+  }
+  while (current(owner)) {
+    // 別のクリアデータを読み込んだ場合は、その周回の持ち物で開始すると誤解させない。
+    const meta = readCycleMeta();
+    const nextCycle = progress.tenYears !== undefined && meta.unlocked && meta.carryPackage?.fromCycleId === state.cycleId
+      ? state.cycle + 1 : 0;
+    const choice = await playResult(state, { match, nextCycle, next: toTitle ? "タイトルへ" : "もどる" });
+    if (!current(owner)) return;
+    if (!choice.startCycle) {
+      delete progress.tenYears;
+      if (toTitle) return backToTitle();
+      return renderComplete(owner);
+    }
+    // タイトルと同じ引き継ぎ選択・上書き確認。取り消しなら読み直さずに選択へ戻る。
+    const [{ openNextCycleOptions }, chapter] = await Promise.all([import("../scenes/title.js"), import("./ch1.js")]);
+    if (!current(owner)) return;
+    const result = await openNextCycleOptions(meta);
+    if (result.started) {
+      owner.active = false;
+      document.body.classList.remove("ch5-intro");
+      clearLog();
+      stopBgm(0);
+      void chapter.startNewGame();
+      return;
+    }
+  }
 }
 
 /**
@@ -680,7 +719,7 @@ async function renderStaffRoll(owner) {
   if (!current(owner)) return;
   if (!first) return showResult(owner, { toTitle: false });
   if (!recordChapterFiveCredits(state)) throw new Error("スタッフロールの記録を確定できません");
-  noteTrueEnd({ justFinished: true }); // 戻った先のタイトルに NEXT CYCLE が出る
+  noteTrueEnd({ justFinished: true }); // タイトルの「つづきから」にクリア後のデータが加わる
   save();
   // 恋人が2人以上なら、タイトルの前にスタッフロールの後の修羅場と話し直し（IR32）。読み終えたらタイトルへ。
   const due = await preparePostEnding(owner);
@@ -768,9 +807,15 @@ function renderComplete(owner) {
   const pending = chapterFiveCreditsPending(state);
   const next = button(owner, pending ? "スタッフロールへ" : "スタッフロールを見る", "complete-credits", () => renderStaffRoll(owner), true);
   const actions = completionActions(owner, button, next, { onTitle: pending ? undefined : backToTitle });
+  if (!pending && chapterFiveProgress(state).won) {
+    actions.push(button(owner, "十年後の後日談を読む", "ten-years", () => {
+      chapterFiveProgress(state).tenYears = 0;
+      return showResult(owner);
+    }));
+  }
   actions.push(...reflectionActions(owner)); // 時間を使わない盤の入口はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
-    `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの NEXT CYCLE から、${nextCycle}周目をはじめられます。` : ""}`, "",
+    `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの「つづきから」で「クリア後のデータ」を選ぶと、${nextCycle}周目をはじめられます。` : ""}`, "",
     // 他の章と同じ比較。淡い面が第5章のはじめ、明るい面がいま。
     [el("div.end-radar", { dataset: { test: test("growth") } }, [
       chapterGrowthChart(state, 300),

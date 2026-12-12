@@ -63,8 +63,30 @@ async function phone(page,touch=false) {
 }
 async function playAttempt(page,touch=false,reloadCare=false) {
   const click=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
+  if(reloadCare) await page.evaluate(async()=>{
+    // 二度目の調整の前の掛け合いで自動操作を止め、そこで開き直す（一度目の調整と票が保存に残るか）。
+    const vn=await import('./js/vn/engine.js'),{craftTest}=await import('./js/craft/session.js'),prev=vn.hooks.onLine;
+    vn.hooks.onLine=(id,line)=>{prev?.(id,line);if(String(id).startsWith('tournament_craft_2_interlude2')){craftTest.auto=null;window.__care2Held=true;}};
+  });
   await click(t('craft-start'));
-  for(let round=1;round<=3;round++) {
+  await page.waitForFunction(()=>window.__remake?.state?.flags?._ch2_tournament?.craft);
+  // 最終評価だけの試合（FVO01）は、途中の票の板を出さずに最後まで作り、結果の板で一度だけ票を見せる。
+  const finalOnly=await page.evaluate(()=>!!window.__remake.state.flags._ch2_tournament.finalOnly);
+  if(finalOnly&&reloadCare){
+    await page.waitForFunction(()=>window.__care2Held&&window.__remake?.state?.flags?._ch2_tournament?.step===10);
+    const s=await get(page),p=s.flags._ch2_tournament;
+    assert.equal(p.craft.careHistory.length,1);assert.equal(p.voted,3);
+    assert(Object.values(p.votes).every(row=>Object.values(row).every(n=>n===0)),'No points before the final vote');
+    assert.equal(await page.locator(t('votes')).count(),0,'No mid-round board');
+    await page.reload();await page.locator(dt('title-continue')).waitFor();
+    await page.evaluate(async()=>{window.__remake.vnTest.turbo=true;window.__remake.vnTest.choose=()=>0;
+      (await import('./js/craft/session.js')).craftTest.auto='good';});
+    await click(dt('title-continue'));
+    await page.waitForFunction(()=>window.__remake?.state?.flags?._ch2_tournament?.craft);
+    const loaded=await get(page);assert.deepEqual(loaded.flags._ch2_tournament.votes,p.votes);
+    assert.deepEqual(loaded.flags._ch2_tournament.craft.careHistory,p.craft.careHistory);
+  }
+  for(let round=1;round<=3&&!finalOnly;round++) {
     await page.locator(t('votes')).waitFor();
     const s=await get(page);assert.equal(s.flags._ch2_tournament.voted,round);
     assert.deepEqual(await page.locator('[data-contestant]').evaluateAll(ns=>ns.map(n=>n.dataset.contestant).sort()),['ageha','hajime','kumicho','kuraudo']);
@@ -86,7 +108,8 @@ async function playAttempt(page,touch=false,reloadCare=false) {
     }
     await click(t('continue'));
   }
-  await page.locator(t('result')).waitFor();
+  await page.locator(t('result')).waitFor({timeout:finalOnly?90000:30000});
+  if(finalOnly)assert.deepEqual(await page.evaluate(()=>window.__remake.state.flags._ch2_tournament.roundVotes.slice(0,3)),[null,null,null]);
   const remnants=await page.locator('#vn .vn-box, #vn .vn-controls').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).visibility));
   assert(remnants.length===2 && remnants.every(value=>value==='hidden'),'Finished dialogue remains visible over tournament result');
   await capture(page,touch?'touch-result':'pc-result');
@@ -305,6 +328,7 @@ await suite('ch2-tournament',async check=>{
     assert(Number(await page.locator('.go-count').textContent()) < count, '失敗後も元のカウントが進む');
     if (outcome === 'retry') {
       await page.locator(t('retry')).click();
+      await page.locator(dt('retry-assist-no')).click();
       assert.equal(await page.locator(t('defeat')).getAttribute('data-phase'), 'reaction');
       await page.clock.runFor(10000);
       await page.locator(t('ready')).waitFor();
@@ -506,10 +530,13 @@ await suite('ch2-tournament',async check=>{
     assert.equal(saved.flags._ch2_tournament.voted,1);
     await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
     await page.locator(t('reload')).click();
-    await page.locator(t('votes')).waitFor();
+    // 最終評価だけの試合（FVO01）は、吸い出しの後に途中の板を出さず、提供の回を票なしで進めて次の工程へ。
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('suien_remake_save'))?.flags?._ch2_tournament?.step===9);
     const retried=await get(page);
     assert.equal(retried.flags._ch2_tournament.step,9);
-    assert.equal(retried.flags._ch2_tournament.voted,1);
+    assert.equal(retried.flags._ch2_tournament.voted,2);
+    assert.equal(await page.locator(t('votes')).count(),0,'No mid-round board in a final-only match');
+    assert.deepEqual(retried.flags._ch2_tournament.votes,before.flags._ch2_tournament.votes,'No points before the final vote');
     assert.equal(retried.flags._ch2_tournament.attempts,before.flags._ch2_tournament.attempts);
     assert.deepEqual(retried.flavorStock,before.flavorStock);
   },{reducedMotion:'reduce'});
@@ -522,6 +549,8 @@ await suite('ch2-tournament',async check=>{
     core.state.weatherSeed=0; // 当日の卓の調子を固定し、結果の票差を毎回同じにする。
     const p=model.startAttempt(core.state,{holes:{score:88},heat:{score:90},pack:'normal',mix:{strawberry:8,mint:4},careHistory:[{score:90},{score:92}],
       total:90,parts:{holes:88,heat:90,shisha:86,care1:90,care2:92}});
+    // 途中の板は、途中の票を持つ旧保存（FVO01より前に始めた試合）だけに出る。結果の板は最終評価だけの試合で見る。
+    if(!final){delete p.finalOnly;p.comparisonBallot=true;}
     const sum=()=>Object.fromEntries(model.CONTESTANTS.map(id=>[id,(p.baseVotes?.[id]||0)+model.JUDGES.reduce((n,judge)=>n+p.votes[judge][id],0)]));
     for(let round=0;round<(final?3:1);round++)model.castVotes(p,round,90);
     const before=sum();
@@ -551,8 +580,8 @@ await suite('ch2-tournament',async check=>{
     if(final){
       const reason=board.locator(dt('tournament-result-reason'));
       const details=board.locator(t('vote-reason'));
-      // 見せる票は接戦に詰めて配る（VBD04）。審査の票なら「二度目の調整後の投票で、2位より7点多く取った。最終16点差。」
-      assert.equal(await reason.textContent(),'準備の投票で、2位より2点多く取った。最終3点差。');
+      // 最終評価だけの試合（FVO01）: 票は最後の一回だけ。見せる票は接戦に詰めて配る（VBD04）。
+      assert.match(await reason.textContent(),/^最後の投票で、2位に[1-3]点差をつけた。$/);
       assert(await reason.evaluate(node=>parseFloat(getComputedStyle(node).fontSize)>=24),'The result reason is displayed as a larger line');
       assert.equal(await details.evaluate(node=>node.open),false);
       assert.equal(await details.locator('p').first().isVisible(),false);
@@ -609,6 +638,8 @@ await suite('ch2-tournament',async check=>{
       const core=await import('./js/core/state.js');
       const model=await import('./js/chapters/ch2-tournament-state.js');
       const p=model.startAttempt(core.state,{holes:{score:20},heat:{score:90},pack:'normal',careHistory:[]});
+      // 票の理由は途中の板だけ。途中の票を持つ旧保存（FVO01より前に始めた試合）で見る。
+      delete p.finalOnly;p.comparisonBallot=true;
       model.castVotes(p,0,55);p.step=9;p.stage='votes';core.save();
       const snapshot=structuredClone(p),stamina=core.state.stamina;
       await (await import('./js/chapters/ch2-tournament.js')).runChapterTwoTournament();
@@ -646,6 +677,7 @@ await suite('ch2-tournament',async check=>{
     assert.deepEqual(resumed.flags._ch2_tournament.craft.tournamentStory.seen,['opening','packed','waiting','interlude_pull','serve','interlude1','interlude2','interlude3','tasting','preresult']);
     await page.locator(t('continue')).click();await phone(page);await page.locator(t('complete')).waitFor();
     let s=await get(page);assert(s.flags._ch2_tokyo_invitation);assert(s.flags._ch2_taste_distant);assert(!s.flags.ch2_taste_recovered);assert.equal(s.phase,'cleared');assert.equal(s.day,28);assert.equal(s.slot,1);
+    assert.match(await page.locator(t('prize')).textContent(), /優勝賞金 100,000円/);
     // 初期所持金23,456円 + 第2章優勝賞金100,000円。
     for(const key of ['tournament','lovers','loverSince','lastDate','contacts','keepsakes','relationshipMemories','money','stats'])assert.deepEqual(s[key],key==='money'?before.money+100000:before[key],key);
     assert.deepEqual(s.inbox[0],before.inbox[0]);assert.equal(s.inbox.filter(i=>i.id.startsWith('ch2_tournament_sumi_')).length,2);
@@ -687,12 +719,21 @@ await suite('ch2-tournament',async check=>{
     assert.doesNotMatch(text,/昔は組を張って|足は洗った/);
     const before=await get(page);const loss=await playAttempt(page,true);assert(loss.flags._ch2_tournament.result.rank>1);
     await page.locator(t('continue')).tap();await page.locator(t('defeat')).waitFor();
-    await page.locator(t('retry')).tap();await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
+    await page.locator(t('retry')).tap();await page.locator(dt('retry-assist-no')).tap();
+    await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
     await page.locator(t('craft-start')).tap();
-    await page.locator(t('votes')).waitFor();const retried=await get(page);
-    assert.equal(retried.flags._ch2_tournament.attempts,2);assert.equal(retried.flags._ch2_tournament.history.length,1);
+    // 最終評価だけの試合（FVO01）は途中の板が無い。最初の回を吸い終えた瞬間の状態を、そのまま写して確かめる。
+    const retried=await (await page.waitForFunction(()=>{const s=window.__remake?.state,p=s?.flags?._ch2_tournament;
+      return p?.attempts===2&&p.voted>=1&&!p.result&&structuredClone(s);},null,{timeout:90000})).jsonValue();
+    assert.equal(retried.flags._ch2_tournament.history.length,1);
+    assert(Object.values(retried.flags._ch2_tournament.votes).every(row=>Object.values(row).every(n=>n===0)),'No points before the final vote');
     assert.equal(retried.flavorStock.double_apple,before.flavorStock.double_apple-8);
     assert.equal(retried.money,before.money);assert.deepEqual(retried.tournament,before.tournament);
+    // 結果まで作り切ると、記録は負けた一台と再挑戦の一台の2つ。葉は再挑戦の一台分のまま、所持金は優勝賞金の分だけ動く。
+    await page.locator(t('result')).waitFor({timeout:90000});const finished=await get(page),p=finished.flags._ch2_tournament;
+    assert.equal(p.history.length,2);assert.equal(p.history[0].rank,loss.flags._ch2_tournament.result.rank);
+    assert.equal(finished.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(finished.money,before.money+(p.prizeReceived||0));
     await assertFits(page,'.ch2-contest .btn, .ch2-contest-rival');
   },{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   for(const touch of [false,true]) await check(`${touch?'touch-':''}native-mix-manual-save-load-and-single-stock-cost`,async page=>{
@@ -721,10 +762,11 @@ await suite('ch2-tournament',async check=>{
     for(let n=0;n<4;n++)await press(dt('mix-plus-afsahr_strawberry'));
     for(let n=0;n<8;n++)await press(dt('mix-plus-double_apple'));
     await assertFits(page,dt('mix-ok'));await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
-    await press(dt('mix-ok'));await page.locator(t('votes')).waitFor();
+    // 最終評価だけの試合（FVO01）は途中の板が無いので、結果の板で票と葉の消費を確かめる。
+    await press(dt('mix-ok'));await page.locator(t('result')).waitFor({timeout:90000});
     s=await get(page);assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
     const snapshot=structuredClone(s.flags._ch2_tournament.votes);
-    await reload(page,touch);await page.locator(t('votes')).waitFor();s=await get(page);assert.deepEqual(s.flags._ch2_tournament.votes,snapshot);
+    await reload(page,touch);await page.locator(t('result')).waitFor();s=await get(page);assert.deepEqual(s.flags._ch2_tournament.votes,snapshot);
     assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   for (const touch of [false,true]) await check(`continue-menu-${touch?'touch':'pc'}`,async page=>{
@@ -748,7 +790,7 @@ await suite('ch2-tournament',async check=>{
     assert.deepEqual(restored.flags._ch2_tournament.votes,before.flags._ch2_tournament.votes);
     assert.deepEqual(restored.flavorStock,before.flavorStock);
     assert.equal(restored.stamina,before.stamina);
-    await press(t('retry')); await page.locator(t('ready')).waitFor();
+    await press(t('retry')); await press(dt('retry-assist-no')); await page.locator(t('ready')).waitFor();
     assert.equal((await get(page)).flags._ch2_tournament.attempts,2);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   for (const step of ['pull','care']) for (const touch of [false,true]) await check(`burn-failure-waits-on-result-${step}-${touch?'touch':'pc'}`,async page=>{
@@ -780,7 +822,9 @@ await suite('ch2-tournament',async check=>{
     await page.locator(t('defeat')).waitFor();
     assert.equal(await page.locator('.bench,.result-card').count(),0);
     const retry=page.locator(t('retry'));
-    if(touch) await retry.tap();else await retry.click();
+    const normal=page.locator(dt('retry-assist-no'));
+    if(touch) { await retry.tap(); await normal.tap(); }
+    else { await retry.click(); await normal.click(); }
     await page.locator(t('ready')).waitFor();
     assert.equal((await get(page)).flags._ch2_tournament.losses,1);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
@@ -795,12 +839,14 @@ await suite('ch2-tournament',async check=>{
     }
     await page.locator(t('defeat')).waitFor();
     let s=await get(page);assert(s.flags._ch2_tournament.failure);assert.equal(s.flags._ch2_tournament.history.length,0);
-    await reload(page);await page.locator(t('defeat')).waitFor();await page.locator(t('retry')).click();await page.locator(t('ready')).waitFor();
+    await reload(page);await page.locator(t('defeat')).waitFor();await page.locator(t('retry')).click();
+    await page.locator(dt('retry-assist-no')).click();await page.locator(t('ready')).waitFor();
   });
-  // WIN14: 3敗目からは、再挑戦を押した同じCONTINUE画面で難易度を選ぶ。名前だけ・カウントは止まる・別の窓は出ない。
+  // WIN14: 1敗目からは、再挑戦を押した同じCONTINUE画面で難易度を選ぶ。名前だけ・カウントは止まる・別の窓は出ない。
   for (const touch of [false,true]) await check(`continue-difficulty-in-screen-${touch?'touch':'pc'}`,async page=>{
     const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
-    await seed(page,{stage:'defeat',auto:null,progress:{attempts:3,losses:2,lastLossAttempt:2,failure:'leaf'}});
+    const attempts=touch?1:3;
+    await seed(page,{stage:'defeat',auto:null,progress:{attempts,losses:attempts-1,lastLossAttempt:attempts-1,failure:'leaf'}});
     await page.locator(t('defeat')).waitFor();
     const before=await get(page);
     await press(t('retry'));
@@ -813,8 +859,8 @@ await suite('ch2-tournament',async check=>{
     await page.waitForTimeout(1600);
     assert.equal(await page.locator('.go-count').textContent(),count,'選んでいる間はカウントが止まる');
     const during=await get(page);
-    assert.equal(during.flags._ch2_tournament.attempts,3);
-    assert.equal(during.flags._ch2_tournament.losses,3);
+    assert.equal(during.flags._ch2_tournament.attempts,attempts);
+    assert.equal(during.flags._ch2_tournament.losses,attempts);
     assert.equal(during.flags._ch2_tournament.retryAssist,false);
     assert.equal(during.stamina,before.stamina);assert.deepEqual(during.flavorStock,before.flavorStock);
     await press(dt('retry-assist-no'));await page.locator(t('ready')).waitFor();

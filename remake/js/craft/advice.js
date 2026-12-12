@@ -1,6 +1,7 @@
 import { temperatureBands, isIdealTemperature, makerMixProfile } from "./temperature-model.js";
 import { recordedTemperatureState, temperatureStateAtFinish } from "./temperature-records.js";
 import { evaluationOf } from "./feedback.js";
+import { tastingAt } from "./tasting.js";
 import { coalCount } from "./coals.js";
 
 // 完了した有限の工程だけを比較する。未実施の0点や未知のキーを助言に使わない。
@@ -99,6 +100,10 @@ export function improvementOf(cs) {
     }
   }
   const canRepeat = recorded && !rounds.some(([, result]) => result?.failed);
+  const last = tastingAt(cs, 3);
+  if (!weakest && last?.heat === "ideal" && last.faded && cs.pack === "fluffy") {
+    return "次に変える一つ：後半も香りを残すなら、次は均等に詰めてみよう。";
+  }
   return weakest?.line || (canRepeat ? "次の練習：同じ手順でもう一台作り、今回の仕上がりを再現しよう。" : "");
 }
 
