@@ -367,6 +367,8 @@ function migrate(s) {
   // 現行schemaで再保存してもこの許可を保持し、新規ゲームには付けない。
   if (oldSchema < 16) s.flags._axe_bar_legacy_access = true;
   if (oldSchema < 25) s.flags._dense_pack_legacy = true;
+  // DAY8だけでVSの導入を補えるのは、夜の予定を延期できなかった保存だけ。本編の既読には触れない。
+  if (oldSchema < 12 && s.chapter === 1 && s.day >= 8 && !s.flags._ch1_mid) s.flags._battle_intro_legacy = true;
   // スキーマ12。古いセーブの延期は空から始め、読了を推測しない。
   const nightIds = new Set();
   s.deferredNightEvents = (Array.isArray(s.deferredNightEvents) ? s.deferredNightEvents : []).filter((entry) => {

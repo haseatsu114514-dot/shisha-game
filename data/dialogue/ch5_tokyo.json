@@ -230,8 +230,19 @@
         { "speaker": "", "face": "", "text": "綾取がノートを開く。優勝の日の欄の隣に、新しい字が一行だけ増えていた。" },
         { "speaker": "ayatori", "face": "smile", "text": "「予想、外れ。本人は、もっと先まで行った」。……世界の後に書くって、約束したからね" },
         { "speaker": "hajime", "face": "normal", "text": "（予想が外れたことを、嬉しそうに書く人だ）" },
-        { "speaker": "ayatori", "face": "smile", "text": "一台どうぞ。今日は、材料を先に見る？ 伏せる？" }
-      ]
+        { "speaker": "ayatori", "face": "smile", "text": "一台どうぞ。今日は、材料を先に見る？ 伏せる？" },
+        { "type": "choice", "prompt": "材料の見せ方について聞かれている", "id": "ch5_saku_leaves", "choices": [{ "text": "先に見せてもらう", "next": "saku_show" }, { "text": "伏せてもらう", "next": "saku_hide" }] }
+      ],
+      "branches": {
+        "saku_show": [
+          { "speaker": "hajime", "face": "normal", "text": "先に見せてください。今日は、答え合わせがしたいんで" },
+          { "speaker": "ayatori", "face": "smile", "text": "了解。じゃあ、全部並べるね" }
+        ],
+        "saku_hide": [
+          { "speaker": "hajime", "face": "smile", "text": "伏せてください。当ててみます" },
+          { "speaker": "ayatori", "face": "smug", "text": "そう来なくちゃ。外したら、ノートに書くからね" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_tokyo_ayatori_b",

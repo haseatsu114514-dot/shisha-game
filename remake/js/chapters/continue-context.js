@@ -46,7 +46,21 @@ export function clearContinueHistory(owner) { histories.delete(owner); }
 /** 短縮した4行を出す秒（20秒のカウントの残り20・15・10・5）。 */
 export const SHORT_CUE_SECONDS = Object.freeze([0, 5, 10, 15]);
 
-export function prepareContinueScript(script, context) {
+// 縦の灯火は前半で呼び止め、中盤は少し間を取り、残り5秒に4つの短い呼びかけを重ねる。
+// 20・15・10・5の節目と、最後に返事を待つ時間は全員で共通。台詞送りは期限に影響しない。
+export const ENCORE_CUE_SECONDS = Object.freeze([
+  0, 1.3, 2.55, 3.8,
+  5, 6.8, 8.35,
+  10, 11.65, 13.35,
+  15, 16.3, 17.3, 18.3,
+]);
+
+export function prepareContinueScript(script, context, { encore = false } = {}) {
+  if (encore) {
+    const lines = script.cues.flatMap(({ follow = [], ...cue }) => [cue, ...follow]);
+    return { ...script, cues: lines.map((line, i) => ({ ...line, at: ENCORE_CUE_SECONDS[i] })) };
+  }
+  // 旧版の比較用プレビュー。
   let cues = script.cues.map(cue => ({ ...cue }));
   // 2敗目以降は4行に短縮する。残す行は台本の short（スミさんは掛け合いの芯）、無ければ [0,2,5,6]。
   // 4行は20秒のカウントに合わせて5秒ごとに出す（残り20・15・10・5。最後の問いかけは残り5秒の追い込みと重なる）。
