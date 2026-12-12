@@ -79,6 +79,18 @@ export function gaugeOf(table, contestant, judges, base = {}, colorOf = judge =>
   return gauge;
 }
 
+/**
+ * 第2〜4章の持ち点の板の票の帯。中にゲージ（基礎票込み）を持ち、縦画面だけがゲージで見せる。
+ * 長さの基準は板（.ch2-contest-board）の --scale（contestScale）。
+ */
+export function contestStack(table, contestant, judges, base = {}) {
+  const stack = voteStack(table, contestant, "ch2-contest-stack", judges);
+  stack.append(gaugeOf(table, contestant, judges, base));
+  return stack;
+}
+/** 持ち点の板のゲージの長さの基準（rows＝並びの { points }）。投票の中継と同じ値。 */
+export const contestScale = (rows, judges) => ({ "--scale": String(gaugeScale(rows.map(row => row.points), judges.length)) });
+
 /** 審査員の札の「投入 N ／ 残り M」。票が入る演出（tournament-show.js）でも同じ文を使う。 */
 export const judgeLeftText = (used, waiting = false) =>
   waiting ? `${JUDGE_BUDGET}点を保留中` : used >= JUDGE_BUDGET ? `全${JUDGE_BUDGET}点 投入済み` : `投入 ${used} ／ 残り ${JUDGE_BUDGET - used}`;
