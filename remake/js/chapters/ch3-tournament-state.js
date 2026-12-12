@@ -9,7 +9,7 @@ import { payTournamentPrize } from "./tournament-prize.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 
 // 新たに優勝したときの賞金。受け取り済みの旧セーブは当時の入金額を保つ。
-export const CH3_PRIZE = 90000;
+export const CH3_PRIZE = 200000;
 
 // HAZE: NATIONAL TOKYO。県大会とは別の一試合・一台・四人同時の保存状態。
 export const CONTESTANTS = Object.freeze(["hajime", "ayatori", "steve", "volk"]);

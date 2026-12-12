@@ -10,7 +10,7 @@ import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js"
 import { payTournamentPrize } from "./tournament-prize.js";
 
 // 新たに優勝したときの賞金。受け取り済みの旧セーブは当時の入金額を保つ。
-export const CH2_PRIZE = 65000;
+export const CH2_PRIZE = 100000;
 export const CONTESTANTS = ["hajime", "ageha", "kumicho", "kuraudo"];
 export const JUDGES = ["samechan", "dr_charcoal", "sensu"];
 const LEGACY_JUDGES = ["uezono", "dr_charcoal", "sensu"];

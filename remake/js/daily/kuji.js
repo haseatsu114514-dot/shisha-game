@@ -52,10 +52,10 @@ function boxOf(g) {
   // 値段と中身を変える前（KJ17・2026-11-11 より前）に作った箱は price を持たない。まだ1枚も引いていなければ今の箱に入れ替え、
   // 引き途中なら、その箱の景品と当時の値段（priceWas）のまま引き切る（安くなった値段で前の中身を引いて、お金が増えないように）。
   // もっと古い箱（景品の控えを持たない12枚・20枚の箱）は今までどおりそのまま残し、値段だけ当時のものにする
-  if (b && b.price == null && b.prizes && g.priceWas && g.priceWas !== g.price && b.drawn === 0) b = null;
-  // 中身を変える前（meta.version が古い）に作った今の値段の箱も、まだ1枚も引いていなければ今の中身に入れ替える
+  if (b && b.price == null && b.prizes && g.priceWas && b.drawn === 0) b = null;
+  // 未開封の旧版を入れ替える。v9で値段が戻った限定台くじは1万円の旧箱も対象。
   // （引き途中なら、その箱の景品のまま引き切る）。景品の控えを後から付けた古い箱（version 1）はそのまま
-  if (b && b.price === g.price && b.prizes && b.drawn === 0 && b.version >= 2 && b.version < (DB.kuji.meta?.version || 0)) b = null;
+  if (b && (b.price === g.price || g.limited) && b.prizes && b.drawn === 0 && b.version >= 2 && b.version < (DB.kuji.meta?.version || 0)) b = null;
   if (!b) { b = state.kuji[g.id] = newBox(g); save(); }
   if (b.price == null) { b.price = g.priceWas || g.price; save(); }
   if (!b.prizes) {
@@ -72,7 +72,7 @@ const duplicateCash = (gear, prize) => gear && !gear.unsellable && gear.sell_pri
 
 /** 景品を実体化。goods は売れる小物、flavor は手持ちに加わる、台・機材（equipId）は持ち物に入る、consumable（旧箱）は演出のみ。
  * 機材は同じ物を二つ持てないので、持っている物が当たったら中古買い取りの額をお金で渡す（非売品で買い取りの無い台は景品評価の半額）。
- * くじ限定の台（kuji_only・KJ05）は売れないので、持っていたらお金ではなく、そのくじ1回分のくじ券（限定台くじは20枚・GCH25）に替える（上限を超える分は渡さない）。
+ * くじ限定の台（kuji_only・KJ05）は売れないので、持っていたらお金ではなく、そのくじ1回分のくじ券（限定台くじの新箱は40枚・GCH25）に替える（上限を超える分は渡さない）。
  * 戻り値はその時に渡した額か { dupTicket: 枚数 }（持っていなかった・機材でない景品は null） */
 function grant(prize, price = 0) {
   // 炭は消耗品（COAL01）。何度当たっても箱（boxes・無ければ1箱）が在庫に加わる
@@ -205,6 +205,7 @@ function showLineup(box, initial) {
             price ? el("span.kuji-catalog-price", { text: price }) : null,
             el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
           ]),
+          p.bonusTickets ? el("span.kuji-catalog-owned", { text: `くじ券${p.bonusTickets}枚付き` }) : null,
           owned ? el("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
         ]),
       ]);
@@ -392,7 +393,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
   const top = stock[0].g;
   // 当たる物の全部の名前（一覧は「お試しの葉 5g」などに短くまとめているので、ここで全部見られる）
   const allPrizes = (box) => RANKS.slice(1).filter((rank) => box.prizes.some((p) => p.rank === rank))
-    .map((rank) => el("p.kuji-detail-prizes", { text: `${rank}賞: ${box.prizes.filter((p) => p.rank === rank).map((p) => p.name).join("・")}` }));
+    .map((rank) => el("p.kuji-detail-prizes", { text: `${rank}賞: ${box.prizes.filter((p) => p.rank === rank).map((p) => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）` : p.name).join("・")}` }));
   const topPrice = stock[0].box.price ?? top.price;
   // くじ券（GCH25）: どのくじにも1枚500円分。もらえる所も書く
   const ticketRule = el("p", { text: `くじ券は、どのくじにも1枚500円分として使える（このくじは1回${kujiTicketsPerDraw(topPrice)}枚）。何枚かあれば、まとめて引ける。`
@@ -422,7 +423,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
     const old = size !== g.boxSize || price !== g.price;
     const name = machineOf(g).title;
     const drawn = box.drawn, order = box.order;
-    // くじ券（GCH19・GCH23・GCH25）: どのくじにも1枚500円分（1回500円のくじは1枚・1,000円なら2枚・限定台くじは20枚。per＝1回に使う枚数）
+    // くじ券（GCH19・GCH23・GCH25）: どのくじにも1枚500円分（1回500円のくじは1枚・1,000円なら2枚・限定台くじの新箱は40枚。per＝1回に使う枚数）
     const pass = { pay: "ticket", name: "くじ券", have: kujiTickets(), per: kujiTicketsPerDraw(price) };
     // pay: "money"＝1回の値段を払う、"ticket"＝くじ券（回数×per 枚を使い、お金は使わない）
     const affordable = (count, pay) => pay === "ticket" ? kujiTickets() >= count * pass.per : budget() >= price * count;
@@ -519,7 +520,11 @@ function takeTicket(g, box, pay = "money") {
     box.emptyDay = state.day;
     box.emptyCycle = state.cycle ?? 1;
   }
-  const shown = withDupe(prize, grant(prize, price));
+  // 箱の控えには触らず、実際に受け取れた券の枚数だけ結果の札にも渡す。
+  const item = withDupe(prize, grant(prize, price));
+  const shown = prize.bonusTickets
+    ? { ...item, bonusReceived: grantKujiTickets(prize.bonusTickets, "kuji_bonus") }
+    : item;
   const extras = (last && box.lastOne ? [box.lastOne] : []).map((ex) => withDupe(ex, grant(ex, price)));
   if (last) {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);

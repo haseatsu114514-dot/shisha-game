@@ -22,7 +22,7 @@ async function openLastStep(page, chapter, level) {
       s.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch2_tokyo_invitation: true,
         _ch2_taste_distant: true, _ch2_read_ch2_tournament_ageha_heart: true, _lime_opened: true, _lime_tut: 1,
         _ch2_tournament: { version: 1, step: 11, stage: "complete", attempts: 1, votes: {}, voted: 4,
-          result: { rank: 1, win: true }, history: [{ rank: 1, total: 88 }], prizePaid: true, prizeReceived: 65000 } };
+          result: { rank: 1, win: true }, history: [{ rank: 1, total: 88 }], prizePaid: true, prizeReceived: 100000 } };
     } else if (chapter === 3) {
       Object.assign(s, { chapter: 3, day: 44, slot: 1, phase: "aftermath" });
       s.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_preview_seen: true,

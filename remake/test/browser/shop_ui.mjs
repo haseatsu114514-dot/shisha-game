@@ -775,8 +775,8 @@ await suite("shop-ui", async check => {
       await capture(page, `kuji-tiers-${platform}`);
     }, options);
   }
-  // KJ05・KJ11: 第5章の本店は、シーシャくじが限定台くじ（1回10,000円）に入れ替わり、くじ券の行が並ぶ。行は横にはみ出さず、持っている限定の台は
-  // このくじ1回分のくじ券（20枚）に替わり、くじ券20枚で1回引ける（GCH25: くじ券は1枚500円分）。
+  // 第5章の本店は限定台くじ（1回20,000円）に入れ替わる。持っている限定の台は
+  // このくじ1回分のくじ券（40枚）に替わる。くじ券は1枚500円分。
   for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-kuji-limited-ch5`, async page => {
       // バナーの見出しのくじの名前と1回の値段（GCH18）
@@ -790,7 +790,7 @@ await suite("shop-ui", async check => {
       await page.evaluate(() => { Object.assign(S.core.state, { chapter: 5, money: 500000, kujiTickets: 0 }); S.open(); });
       await page.locator('[data-test="shop-enter"]').click();
       await page.locator('.shop-tabs').waitFor(); await page.locator('[data-tab="kuji"]').click();
-      assert.deepEqual(await labels(), ["限定台くじ（1回 ¥10,000）"], "第5章の本店は限定台くじ1種類");
+      assert.deepEqual(await labels(), ["限定台くじ（1回 ¥20,000）"], "第5章の本店は限定台くじ1種類");
       assert.deepEqual(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize').evaluateAll(ns => ns.map(n => n.dataset.rank)), ["A", "B", "C", "LAST"], "A・B・C賞＋ラストワン賞");
       assert.match(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize[data-rank="A"]').innerText(), /A賞.*12\/12/s);
       assert.match(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize[data-rank="B"]').innerText(), /B賞.*1\/1.*本店の葉 5種セット（各60g）/s);
@@ -804,7 +804,7 @@ await suite("shop-ui", async check => {
       // くじ券（GCH19・GCH23）: 回数の段に券の形の札で枚数、お金のボタンの横に「くじ券で◯回」（0枚でも出し、押せない）
       const ticketCount = () => pass.innerText();
       assert.match(await ticketCount(), /くじ券\s*0枚/);
-      assert.match(await ticket.innerText(), /くじ券で1回\s*20枚使う/);
+      assert.match(await ticket.innerText(), /くじ券で1回\s*40枚使う/);
       assert(await ticket.isDisabled(), "0枚では押せない");
       await ticket.scrollIntoViewIfNeeded();
       assert.equal(await page.locator('.kuji-row, .kuji-actions').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1).length), 0, "行が横にはみ出さない");
@@ -814,17 +814,18 @@ await suite("shop-ui", async check => {
       await tap(page, 'kuji-help');
       const detail = await page.locator('.modal-box.shop-dialog').innerText();
       assert.match(detail, /MELTY PUFF柄の特注台・橙須限定色の特注台・名入れの特注台（逢縁）/);
-      assert.match(detail, /A賞.*天穹ファンネル.*紅蓮アマバースト/s);
-      assert.match(detail, /このくじ1回分のくじ券（20枚）に替わる/);
-      assert.match(detail, /くじ券は、どのくじにも1枚500円分として使える（このくじは1回20枚）/);
+      assert.match(detail, /A賞.*天穹ファンネル.*紅蓮アマバースト（くじ券20枚付き）/s);
+      assert.match(detail, /B賞.*本店の葉 5種セット（各60g）（くじ券20枚付き）/s);
+      assert.match(detail, /このくじ1回分のくじ券（40枚）に替わる/);
+      assert.match(detail, /くじ券は、どのくじにも1枚500円分として使える（このくじは1回40枚）/);
       assert.match(detail, /Dr\.fookahで買い物をすると、5,000円ごとにサービスで1枚もらえる/);
       await tap(page, 'kuji-help-close');
-      // 箱の先頭を限定の台にして、それを持っておく → お金ではなくくじ券20枚。
+      // 先頭は持っている限定台（40枚に替わる）、次は券の付かないC賞にして支払いだけを見る。
       await page.evaluate(() => {
         const s = S.core.state, box = s.kuji.g20000;
-        const first = box.prizes.findIndex(p => p.equipId === "stand_custom_melty");
-        const rest = [...box.order]; rest.splice(rest.indexOf(first), 1);
-        box.order = [first, ...rest]; s.owned.push("stand_custom_melty");
+        const priority = box.prizes.map(p => p.equipId === "stand_custom_melty" ? 0 : p.rank === "C" ? 1 : 2);
+        box.order.sort((a, b) => priority[a] - priority[b]);
+        s.owned.push("stand_custom_melty");
       });
       await page.locator('[data-tab="sell"]').click();
       assert.match(await page.locator('[data-test="sell-locked-stand_custom_melty"]').locator('..').innerText(), /くじ限定の台なので売れない/);
@@ -832,23 +833,42 @@ await suite("shop-ui", async check => {
       await row.locator('[data-test="kuji-g20000"]').scrollIntoViewIfNeeded(); await tap(page, 'kuji-g20000');
       await page.locator('.kuji-card.reveal').waitFor();
       assert.match(await page.locator('.kuji-card.reveal').innerText(), /S賞[\s\S]*MELTY PUFF柄の特注台/);
-      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので、くじ券を20枚受け取った/);
+      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので、くじ券を40枚受け取った/);
       await capture(page, `kuji-limited-dupe-${platform}`);
       await tap(page, 'kuji-reveal');
       let saved = await savedState();
-      assert.equal(saved.money, 490000, "1回分だけ払い、買い取りのお金は無い");
-      assert.equal(saved.kujiTickets, 20);
+      assert.equal(saved.money, 480000, "1回分だけ払い、買い取りのお金は無い");
+      assert.equal(saved.kujiTickets, 40);
       assert.equal(saved.owned.filter(id => id === "stand_custom_melty").length, 1);
-      assert.match(await ticketCount(), /くじ券\s*20枚/);
-      assert.match(await ticket.innerText(), /くじ券で1回\s*20枚使う/);
+      assert.match(await ticketCount(), /くじ券\s*40枚/);
+      assert.match(await ticket.innerText(), /くじ券で1回\s*40枚使う/);
       await ticket.scrollIntoViewIfNeeded(); await ticket.click();
       await page.locator('.kuji-card.reveal').waitFor(); await tap(page, 'kuji-reveal');
       saved = await savedState();
-      assert.equal(saved.money, 490000, "くじ券で引くとお金は使わない");
+      assert.equal(saved.money, 480000, "くじ券で引くとお金は使わない");
       assert.equal(saved.kujiTickets, 0);
       assert.equal(saved.kuji.g20000.drawn, 2);
       assert(await ticket.isDisabled());
       await capture(page, `kuji-limited-${platform}`);
+      // 1枚足りない場合と、上限の10連をちょうど引ける場合。先ほど並べたC賞はまだ13玉ある。
+      const setTickets = async n => {
+        await page.locator('[data-tab="sell"]').click();
+        await page.evaluate(n => { S.core.state.kujiTickets = n; }, n);
+        await page.locator('[data-tab="kuji"]').click();
+      };
+      await setTickets(39);
+      assert.match(await ticketCount(), /くじ券\s*39枚/);
+      assert.match(await ticket.innerText(), /くじ券で1回\s*40枚使う/);
+      assert(await ticket.isDisabled(), "39枚では引けない");
+      await setTickets(400);
+      assert.match(await ticket.innerText(), /くじ券で10連\s*400枚使う/);
+      assert.match(await row.locator('[data-test="kuji-g20000"]').innerText(), /10連引く\s*¥200,000/);
+      await ticket.scrollIntoViewIfNeeded();
+      await assertFits(page, '[data-test="kuji-row-g20000"] .kuji-actions .btn');
+      await ticket.click();
+      await page.locator('.kuji-multi-panel.kj-complete').waitFor();
+      saved = await savedState();
+      assert.deepEqual([saved.money, saved.kujiTickets, saved.kuji.g20000.drawn], [480000, 0, 12], "10連は400枚使い、所持金はそのまま");
     }, options);
   }
   await run('shortfall-scroll-discard-stale-state', async page => {

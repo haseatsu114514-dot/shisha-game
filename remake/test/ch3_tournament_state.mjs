@@ -140,7 +140,7 @@ assert.equal(p.voted, 0);
 assert.equal(p.defeatRead, false, "A new failed attempt must be able to read its own defeat scene");
 assert.deepEqual(resources(value), resources(before));
 assert.equal(p.history.length, 1);
-assert.equal(CH3_PRIZE, 90000, "decided chapter 3 prize");
+assert.equal(CH3_PRIZE, 200000, "decided chapter 3 prize");
 assert.equal(value.money, before.money + (result.win ? CH3_PRIZE : 0), "prize follows the recorded result and survives retry");
 for (const key of ["tournament", "lovers", "contacts", "inbox", "keepsakes", "relationshipMemories"]) {
   assert.deepEqual(value[key], before[key], key);
@@ -334,7 +334,7 @@ console.log(`PASS: ${prizeCases} chapter2/3 legacy prize comparisons, repeat and
 // Receipt tracks the credited amount at the cap. Old paid saves have no receipt and stay untouched.
 const { payTournamentPrize } = await import("../js/chapters/tournament-prize.js");
 const { CH2_PRIZE } = await import("../js/chapters/ch2-tournament-state.js");
-for (const [amount, formerAmount] of [[CH2_PRIZE, 100000], [CH3_PRIZE, 150000]]) {
+for (const [amount, oldReceipts] of [[CH2_PRIZE, [65000, 100000]], [CH3_PRIZE, [90000, 150000]]]) {
   const capped = { money: MAX_MONEY - 99 }, progress = { prizePaid: false };
   payTournamentPrize(capped, progress, 1, amount);
   assert.equal(capped.money, MAX_MONEY);
@@ -346,8 +346,10 @@ for (const [amount, formerAmount] of [[CH2_PRIZE, 100000], [CH3_PRIZE, 150000]])
   payTournamentPrize(legacy, oldProgress, 1, amount);
   assert.equal(legacy.money, 25000, "old winner gets no retroactive award");
   assert.equal(oldProgress.prizeReceived, undefined, "old receipt remains unknown");
-  const paid = { money: 25000 + formerAmount }, receipt = { prizePaid: true, prizeReceived: formerAmount };
-  payTournamentPrize(paid, receipt, 1, amount);
-  assert.equal(paid.money, 25000 + formerAmount, "a previous payout is never adjusted");
-  assert.equal(receipt.prizeReceived, formerAmount, "keep the original amount for the result screen");
+  for (const formerAmount of oldReceipts) {
+    const paid = { money: 25000 + formerAmount }, receipt = { prizePaid: true, prizeReceived: formerAmount };
+    payTournamentPrize(paid, receipt, 1, amount);
+    assert.equal(paid.money, 25000 + formerAmount, "a previous payout is never adjusted");
+    assert.equal(receipt.prizeReceived, formerAmount, "keep the original amount for the result screen");
+  }
 }

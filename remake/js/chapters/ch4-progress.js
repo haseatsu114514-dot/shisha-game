@@ -19,7 +19,7 @@ import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 
 // 新たに優勝したときの賞金。受け取り済みの旧セーブは当時の入金額を保つ。
-export const CH4_PRIZE = 120000;
+export const CH4_PRIZE = 300000;
 
 // ---- 背景の対応表（1か所に集約）----------------------------------------------------
 // 第4章の場所と場面の背景対応。

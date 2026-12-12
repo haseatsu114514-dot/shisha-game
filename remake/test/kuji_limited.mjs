@@ -47,7 +47,17 @@ const g = kuji.grades.g20000;
 const shopTop = Math.max(...Object.values(kuji.grades).filter(x => !x.limited).map(x => x.price));
 assert.equal(g.chapterMin, 5, "第5章から");
 assert(g.price > shopTop, `いちばん高いくじ（${g.price} > ${shopTop}）`);
-assert.equal(g.label, "限定台くじ（1回10,000円）"); // 値段は1ランク下げた（KJ15）
+assert.equal(kuji.meta.version, 9);
+assert.deepEqual(Object.fromEntries(Object.entries(kuji.grades).map(([id, grade]) => [id, grade.price])),
+  { g1000: 500, g3000: 1000, g5000: 3000, g10000: 5000, g20000: 20000 }, "値上げは限定台くじだけ");
+assert.equal(g.label, "限定台くじ（1回20,000円）");
+const bonusIds = ["lotos_plus", "flare_amaburst", "dense_flat_charcoal", "dense_cube_charcoal"];
+for (const grade of Object.values(kuji.grades)) for (const p of [...grade.prizes, grade.lastOne].filter(Boolean)) {
+  const paysBonus = grade === g && (p.rank === "B" || p.rank === "A" && bonusIds.includes(p.equipId));
+  assert.equal(p.bonusTickets ?? 0, paysBonus ? 20 : 0, `${p.name}: くじ券の付く賞と枚数`);
+}
+assert.deepEqual(g.prizes.filter(p => p.rank === "A" && p.bonusTickets).map(p => p.equipId).sort(), [...bonusIds].sort());
+assert(g.prizes.some(p => p.rank === "B" && p.bonusTickets === 20));
 assert(g.boxSize >= 20 && g.boxSize <= 50, "箱の枚数は既存の箱と同じ幅");
 assert.equal(g.prizes.reduce((n, p) => n + p.count, 0), g.boxSize);
 assert.equal(g.lastOne.secret, true);
@@ -176,12 +186,12 @@ let t = setup({ money: 1000 });
 assert.equal(t.grant(melty), null, "初めての限定の台は持ち物へ");
 assert.deepEqual([...t.state.owned], ["stand_custom_melty"]);
 const dupe = t.grant(melty, g.price);
-assert.deepEqual({ ...dupe }, { dupTicket: 20 }, "持っている限定の台は、このくじ1回分のくじ券（10,000円＝20枚）");
+assert.deepEqual({ ...dupe }, { dupTicket: 40 }, "持っている限定の台は、このくじ1回分のくじ券（20,000円＝40枚）");
 assert.equal(t.state.money, 1000, "お金にしない");
-assert.equal(t.state.kujiTickets, 20);
+assert.equal(t.state.kujiTickets, 40);
 assert.deepEqual([...t.state.owned], ["stand_custom_melty"], "同じ台を二つ持たない");
 const card = t.withDupe(melty, dupe);
-assert.equal(card.dupTicket, 20);
+assert.equal(card.dupTicket, 40);
 assert.equal(card.dupCash, undefined);
 assert.equal(t.withDupe(melty, null), melty);
 assert.equal(t.withDupe(melty, 7000).dupCash, 7000, "ほかの品は従来どおり買い取り額");
@@ -193,25 +203,25 @@ t = setup({ owned: ["stand_walnut"] });
 assert.equal(t.grant(g.prizes.find(p => p.equipId === "stand_walnut"), g.price), 50000, "限定台くじの店の台は従来どおり中古買い取り額");
 assert.equal(t.state.kujiTickets, 0);
 
-// くじ券で引く: 1回の値段の500円ごとに1枚減り（10,000円の限定台くじは20枚）、お金は動かない。足りなければ引かない。
+// くじ券で引く: 1回の値段の500円ごとに1枚減り（20,000円の限定台くじは40枚）、お金は動かない。足りなければ引かない。
 // くじ券はどのくじにも使える（GCH25）。お金で引くのは従来どおり。
 const boxOf = (grade, first) => {
   const order = grade.prizes.flatMap((p, i) => Array(p.count).fill(i));
-  const at = grade.prizes.findIndex(p => p.equipId === first);
+  const at = grade.prizes.findIndex(p => p === first || p.equipId === first);
   if (at >= 0) { order.splice(order.indexOf(at), 1); order.unshift(at); }
   return { order, drawn: 0, emptyDay: null, prizes: structuredClone(grade.prizes), lastOne: structuredClone(grade.lastOne) };
 };
-assert.equal(g.price, 10000, "限定台くじは1回10,000円");
-t = setup({ money: 50000, tickets: 21 });
+assert.equal(g.price, 20000, "限定台くじは1回20,000円");
+t = setup({ money: 50000, tickets: 41 });
 let box = boxOf(g, "stand_custom_engraved");
 let got = t.takeTicket(g, box, "ticket");
 assert.equal(got.prize.equipId, "stand_custom_engraved");
 assert.equal(box.drawn, 1);
-assert.equal(t.state.kujiTickets, 1, "くじ券を20枚使った");
+assert.equal(t.state.kujiTickets, 1, "くじ券を40枚使った");
 assert.equal(t.state.money, 50000, "お金は使わない");
 // 保存は1回分を引く処理の中ではなく、引いたあと演出の前にまとめて行う（#4767: draw / drawMany）
 assert.equal(t.saves, 0, "1回分を引く処理の中では保存しない");
-assert.equal(t.takeTicket(g, box, "ticket"), undefined, "20枚に足りなければ引けない");
+assert.equal(t.takeTicket(g, box, "ticket"), undefined, "40枚に足りなければ引けない");
 assert.equal(box.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "足りない時は減らさない");
 assert.equal(t.state.money, 50000);
@@ -226,10 +236,10 @@ assert.equal(otherBox.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "1,000円のくじは2枚使う");
 assert.equal(t.state.money, 50000, "ほかのくじでもお金は使わない");
 // 画面で1回引く（draw）: 引いたら、結果の演出より先に1回保存する（結果を見てからのロードでは変わらない）
-const d = setup({ money: 50000, tickets: 20 }), drawnBox = boxOf(g, "stand_custom_melty");
+const d = setup({ money: 50000, tickets: 40 }), drawnBox = boxOf(g, "stand_custom_melty");
 await d.draw(g, drawnBox, "ticket");
 assert.equal(drawnBox.drawn, 1);
-assert.equal(d.state.kujiTickets, 0, "くじ券を20枚使った");
+assert.equal(d.state.kujiTickets, 0, "くじ券を40枚使った");
 assert.equal(d.saves, 1, "引いたら1回保存");
 assert.deepEqual([...d.reveals], [1], "保存してから演出");
 await d.draw(g, drawnBox, "ticket");
@@ -242,13 +252,54 @@ assert.equal(t.state.kujiTickets, 0);
 t.state.kujiTickets = 1;
 got = t.takeTicket(g, box);
 assert(got, "お金で引ける");
-assert.equal(t.state.money, 40000, "1回10,000円");
+assert.equal(t.state.money, 30000, "1回20,000円");
 assert.equal(t.state.kujiTickets, 1, "お金で引いてもくじ券は減らない");
 // 引き切った箱にはくじ券を使わない。
 box.drawn = box.order.length;
 t.state.kujiTickets = 40;
 assert.equal(t.takeTicket(g, box, "ticket"), undefined);
 assert.equal(t.state.kujiTickets, 40);
+
+// 追加券は景品と同時に渡す。賞の定義や箱の控えには、今回だけの受取枚数を残さない。
+for (const prize of g.prizes.filter(p => p.bonusTickets)) {
+  const test = setup({ money: 20000 });
+  const pack = boxOf(g, prize), original = structuredClone(pack.prizes);
+  const result = test.takeTicket(g, pack).prize;
+  assert.equal(test.state.money, 0);
+  assert.equal(test.state.kujiTickets, 20, prize.name);
+  assert.equal(result.bonusReceived, 20, prize.name);
+  assert.deepEqual(pack.prizes, original);
+  if (prize.type === "flavor") {
+    for (const leaf of prize.flavors) assert.equal(test.state.flavorStock[leaf.id], leaf.grams);
+  } else if (coalStock.isCoal(prize.equipId)) {
+    assert.equal(coalStock.coalStock(prize.equipId, test.state), prize.boxes * coalStock.coalBoxPieces(prize.equipId));
+  } else {
+    assert.deepEqual(test.state.owned, [prize.equipId]);
+  }
+}
+for (const id of ["lotos_plus", "flare_amaburst"]) {
+  for (const room of [0, 3, 20]) {
+    const test = setup({ money: 20000, tickets: KUJI_TICKET_MAX - room, owned: [id] });
+    const result = test.takeTicket(g, boxOf(g, id)).prize;
+    assert.equal(result.dupCash, equipment[id].sell_price, "重複時は通常の買い取り額も受け取る");
+    assert.equal(test.state.money, equipment[id].sell_price);
+    assert.deepEqual(test.state.owned, [id]);
+    assert.equal(test.state.kujiTickets, KUJI_TICKET_MAX);
+    assert.equal(result.bonusReceived, room, "上限を超えず、結果の札には実際に増えた券だけを渡す");
+  }
+}
+{
+  const test = setup({ money: 19999, tickets: 39 }), pack = boxOf(g, "lotos_plus");
+  assert.equal(test.takeTicket(g, pack, "ticket"), undefined, "当たる券は支払いに使えない");
+  assert.equal(test.takeTicket(g, pack, "money"), undefined);
+  assert.equal(pack.drawn, 0);
+  assert.equal(test.state.money, 19999);
+  assert.equal(test.state.kujiTickets, 39);
+  test.state.kujiTickets = 40;
+  assert.equal(test.takeTicket(g, pack, "ticket").prize.bonusReceived, 20);
+  assert.equal(test.state.kujiTickets, 20, "券で引いても40枚を消費してから20枚を獲得");
+  assert.equal(test.state.money, 19999);
+}
 
 // ---------------------------------------------------------------- 4. SAVE/LOAD: 周回の中ではくじ券・限定の台・箱を保つ。壊れた値は0
 s = core.newGame();
@@ -260,6 +311,13 @@ s = core.load();
 assert.equal(s.kujiTickets, 3, "くじ券はSAVE/LOADで残る");
 assert(s.owned.includes("stand_custom_melty"));
 assert.equal(s.kuji.g20000.drawn, 1);
+{
+  const current = localStorage.getItem(core.SAVE_KEY);
+  const old = { ...JSON.parse(current), schema: 30, kujiTickets: 1 };
+  localStorage.setItem(core.SAVE_KEY, JSON.stringify(old));
+  assert.equal(core.load().kujiTickets, 20, "旧限定券1枚は当時の1万円分。新価格で再評価しない");
+  localStorage.setItem(core.SAVE_KEY, current);
+}
 for (const [raw, want] of [[-2, 0], ["5", 0], [2.5, 0], [500, 500], [1200, 1200], [KUJI_TICKET_HARD_MAX + 1, KUJI_TICKET_HARD_MAX], [undefined, 0]]) {
   const saved = JSON.parse(localStorage.getItem(core.SAVE_KEY));
   if (raw === undefined) delete saved.kujiTickets; else saved.kujiTickets = raw;

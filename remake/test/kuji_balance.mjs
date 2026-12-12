@@ -4,6 +4,7 @@
 // (2) ハズレは1回の値段より安い葉 (3) 定価換算は箱の総額以上（重複なしの換算）。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { KUJI_TICKET_YEN } from '../js/core/rules.js';
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
 const data = read('../../data/kuji.json');
 const flavors = Object.fromEntries(read('../../data/flavors.json').flavors.map(f => [f.id, f]));
@@ -34,9 +35,10 @@ const SHELVES = {
 SHELVES.dubai = [...new Set([...SHELVES.home, ...SHELVES.widehanga, ...listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS')])];
 const shelfOf = (shop, chapter) => new Set((SHELVES[shop] || []).filter(id => (flavors[id]?.chapter_min || 1) <= chapter));
 const leafGrams = p => p.flavorId ? (p.grams ?? 50) : p.flavors ? p.flavors.reduce((n, leaf) => n + leaf.grams, 0) : 0;
-const valueOf = p => p.flavorId ? leafValue(p.flavorId, p.grams ?? 50)
+const itemValue = p => p.flavorId ? leafValue(p.flavorId, p.grams ?? 50)
   : p.flavors ? p.flavors.reduce((n, leaf) => n + leafValue(leaf.id, leaf.grams), 0)
   : p.equipId ? gearValue(p) * (isCoal(p.equipId) ? p.boxes ?? 1 : 1) : p.sell;
+const valueOf = p => itemValue(p) + (p.bonusTickets ?? 0) * KUJI_TICKET_YEN;
 // 売って作れるお金: 小物の売値と、売れる機材の中古買い取り額。
 const resaleOf = p => p.type === 'goods' ? p.sell
   : p.equipId && !equipment[p.equipId].unsellable ? equipment[p.equipId].sell_price : 0;
@@ -49,7 +51,7 @@ const cashBackOf = p => {
   if (e.kuji_only || isCoal(p.equipId)) return 0;
   return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
 };
-// v8は各店のS・A賞と1回の値段を保ち、B・C賞の葉を減らす。比較元のv7もLASTを含めない。
+// v8で葉を減らし、v9は第5章限定台の価格と券だけ調整。比較元のv7もLASTを含めない。
 // price＝現行価格、was＝旧箱の価格、grams＝全葉、bundle＝詰め合わせの合計g数。
 const EXPECTED = {
   g1000: { box: 40, a: 5, b: 5, v7: 31190, oldGrams: 490, grams: 245, bundle: 0, total: 23595, cash: 8500, price: 500, was: 1000 },
@@ -57,7 +59,7 @@ const EXPECTED = {
   g5000: { box: 40, a: 7, b: 2, v7: 279650, oldGrams: 1950, grams: 840, bundle: 240, total: 242880, cash: 86100, price: 3000, was: 5000 },
   g10000: { box: 45, a: 7, b: 2, v7: 568800, oldGrams: 4020, grams: 1410, bundle: 360, total: 478080, cash: 179200, price: 5000, was: 10000 },
   // 限定台は非売品なので、元の特注台の中古評価150,000円で数える。
-  g20000: { box: 30, s: 3, a: 12, b: 1, v7: 896000, oldGrams: 3200, grams: 1000, bundle: 300, total: 819000, cash: 106400, price: 10000, was: 20000 },
+  g20000: { box: 30, s: 3, a: 12, b: 1, v7: 896000, oldGrams: 3200, grams: 1000, bundle: 300, total: 889000, cash: 106400, price: 20000, was: 20000 },
 };
 assert.deepEqual(Object.keys(data.grades), Object.keys(EXPECTED), '本店の箱から、新しい街ほど上位のくじを値段の順に並べる（旧500円の箱は廃止・KJ11）');
 for (const [id, g] of Object.entries(data.grades)) {
@@ -68,13 +70,24 @@ for (const [id, g] of Object.entries(data.grades)) {
     assert.equal(g.prizes.filter(p => p.rank === rank).reduce((n, p) => n + p.count, 0), count, `${id}: ${rank}賞の口数`);
   }
   assert.equal(g.lastOne.secret, true);
-  assert.equal(g.price, want.price, `${id}: 1回の値段（1ランク下げた・KJ15）`);
+  assert.equal(g.price, want.price, `${id}: 1回の値段`);
   assert.equal(g.priceWas, want.was, `${id}: 値下げ前の1回の値段（引き途中の旧箱に使う）`);
   const cost = g.price * g.boxSize;
   const total = g.prizes.reduce((n, p) => n + valueOf(p) * p.count, 0);
   assert.equal(total, want.total, `${id}: 定価換算`);
   // ラストワン賞を除いた箱の平均。額面と、重複・売却で戻る現金は分けて検査する。
   assert(total < want.v7, `${id}: 1回あたりの定価換算がv7より下がる`);
+  const bonus = g.prizes.reduce((n, p) => n + (p.bonusTickets ?? 0) * p.count, 0);
+  assert.equal(bonus, g.limited ? 140 : 0, `${id}: 付属する券の合計`);
+  for (const p of g.prizes) {
+    const eligible = g.limited && ['A','B'].includes(p.rank) && itemValue(p) < g.price;
+    assert.equal(p.bonusTickets ?? 0, eligible ? 20 : 0, `${id}: ${p.name}の付属券`);
+  }
+  if (g.limited) {
+    assert.equal(total - bonus * KUJI_TICKET_YEN, 819000, '現物の価値はv8のまま');
+    assert.equal(cost, 600000, '第4章の賞金だけで箱の半分を引ける');
+    assert(total / cost < 1.5, '限定台の券込み定価換算は箱の価格の150%未満');
+  }
   const grams = g.prizes.reduce((n, p) => n + leafGrams(p) * p.count, 0);
   assert.equal(grams, want.grams, `${id}: 箱全体の葉の量`);
   assert(grams <= want.oldGrams / 2, `${id}: 葉はv7の半分以下`);
@@ -93,6 +106,9 @@ for (const [id, g] of Object.entries(data.grades)) {
   assert(g.prizes.every(p => p.type !== 'consumable' && (p.type !== 'flavor' || p.flavorId || p.flavors)), 'No no-op filler awards');
   // (1) お金は増えない: 箱を買い切って、売れる物を全部売り、持っている物が当たったときのお金も受け取っても、箱の総額の8割まで。
   const cash = [...g.prizes, g.lastOne].reduce((n, p) => n + cashBackOf(p) * p.count, 0);
+  // 現金補償と付属券に加え、限定台の重複券まで全て使っても換金だけでは引き続けられない。
+  const duplicateTicketsValue = g.limited ? want.s * g.price : 0;
+  assert(cash + bonus * KUJI_TICKET_YEN + duplicateTicketsValue <= cost * 0.8, `${id}: 券の額面を加えても8割以下`);
   assert.equal(cash, want.cash, `${id}: 重複時の補償とラストワン賞も含めた換金上限`);
   assert(cash <= cost * 0.8, `${id}: 戻るお金 ${cash} / 箱の総額 ${cost}`);
   assert(g.prizes.reduce((n, p) => n + resaleOf(p) * p.count, 0) < cost, 'Reselling does not create a profitable draw loop');
