@@ -100,11 +100,11 @@ export const CH5_SCENE_BG = Object.freeze({
   ending_normal: "bg_tonari_inside_night",           // 仮置き bg
   epilogue_tsumugi: "bg_tonari_inside_night",        // 仮置き bg
   epilogue_minto: "bg_shiori_room_night",
-  epilogue_rio: "bg_tonari_inside_night",            // 仮置き bg
+  epilogue_rio: "bg_fookah_showroom",
   epilogue_ageha: "bg_ageha_room_night",
-  epilogue_mashiro: "bg_tonari_inside_night",        // 仮置き bg
-  epilogue_samechan: "bg_tonari_inside_night",       // 仮置き bg
-  epilogue_hiyori: "bg_tonari_inside_night",         // 仮置き bg
+  epilogue_mashiro: "bg_mukai_shop_day",
+  epilogue_samechan: "bg_shishark",
+  epilogue_hiyori: "bg_home_night",
   epilogue_noor: "bg_tonari_inside",                 // 台本の「夕方のtonari」
   ending_daily_smoke: "bg_tonari_inside",            // 台本メタデータの指定（bg_tonari_inside）に一致
   ending_salaryman_name: "bg_tonari_inside_night",
@@ -515,13 +515,16 @@ export function chapterFivePrepEcho(value, id) {
 }
 
 // ---- 恋人のましろの来訪（#2024 A2・2026-11-05 オーナー決定 (B)）---------------------------
-// ましろは東京に住むので第5章の地元のデートに誘わず、第5章の東京にも出ない（FIN10）。恋人の節目（lover_events の
-// lover_mashiro_lv*）は、第5章で一度だけ会える tonari の訪問（ch5_free_mashiro_visit）につなぐ。
+// 話し直すまでは、訪問の続きも節目のLIMEも止める。ほかの友人の連絡はそのまま。
+const waitingForTalk = (value, id) => !!value?.flags?._story_shuraba_unresolved && !!value.lovers?.includes(id);
+
+// ましろは東京に住むので、mukaiでの交流（mashiro-time.js）と別に、地元のtonariを一度だけ訪ねる日に
+// 恋人の節目（lover_mashiro_lv*）を思い出す。
 // 恋人のときだけ訪問の末尾に続きを読み（読了の確定は親場面と一緒）、未読の節目があれば思い出す一拍を足す。
 // 節目そのものは読了・確定の後に ch5-daily.js が readLoverMilestone で一つだけ読む。フラグ・保存項目は増やさない。
 /** 場面の末尾に続ける恋人の台本。milestoneDue＝ましろに未読の節目がある（romance.js の loverMilestoneDue）。 */
 export function chapterFiveLoverEcho(value, id, { milestoneDue = false } = {}) {
-  if (id !== "ch5_free_mashiro_visit" || !(value?.lovers || []).includes("mashiro")) return [];
+  if (id !== "ch5_free_mashiro_visit" || !value?.lovers?.includes("mashiro") || waitingForTalk(value, "mashiro")) return [];
   return milestoneDue ? [CH5_MASHIRO_LOVER_ECHO.visit, CH5_MASHIRO_LOVER_ECHO.memory] : [CH5_MASHIRO_LOVER_ECHO.visit];
 }
 
@@ -552,7 +555,7 @@ export function chapterFiveLimeDue(value, milestone, messages, hasContact) {
   const done = new Set((value.inbox || []).filter(item => item?.done).map(item => item.originId || item.id));
   return messages.filter(m => m?.chapter === 5 && m.trigger_condition === CH5_LIME_CONDITION
     && m.milestone === milestone && CH5_FREE_SCENES.some(scene => scene.id === m.after_scene)
-    && progress.read[m.after_scene] === true && !done.has(m.id) && hasContact(m.sender));
+    && progress.read[m.after_scene] === true && !done.has(m.id) && !waitingForTalk(value, m.sender) && hasContact(m.sender));
 }
 
 /** 連絡で先送りを選んだ直後の保存か（復帰時に ch5_timeout を先に消化するための判定）。 */
@@ -773,7 +776,7 @@ const PARTY_SUMI_COVER_FLAG = "_ch5_party_sumi_cover"; // ch5-party.js の PARTY
  * 打ち上げ（ch5-party.js）で修羅場が起きていれば、その席で反応まで読んだ恋人は、修羅場を二度起こさず（PTY04）
  * 未解決として話し直しだけへ進む。打ち上げの後に恋人になった相手（持ち越しの告白・IR33）は反応を読んでいないので
  * 反応済みにはせず、ふつうのスタッフロールの後と同じく「その場の恋人」として数える（#2815。2人以上なら修羅場から、
- * 1人なら反応も話し直しも読まない＝読んでいない反応を話し直しで引用しない）。
+ * 1人なら決意の場面で本人に打ち明ける。読んでいない反応を引用する話し直しには送らない）。
  * 旧保存（反応まで読んだ恋人の記録 _ch5_party_conflict が無い打ち上げ済みの修羅場）は区別できないので、
  * 従来どおり現在の恋人全員を反応済みとする（反応を二度読ませない側に倒す）。
  */
@@ -784,6 +787,27 @@ export function chapterFivePostEndingContext(routes, value) {
   const record = value.flags?.[PARTY_CONFLICT_FLAG];
   const reacted = Array.isArray(record) ? new Set(record) : new Set(lovers);
   return { present: lovers.filter(id => !reacted.has(id)), unresolved: lovers.filter(id => reacted.has(id)) };
+}
+
+/** 保存した読了記録に合わせて本文を選ぶ。場面IDと既読の単位は変えない。 */
+export function chapterFiveRelationshipDialogue(value, source) {
+  const id = source?.dialogue_id;
+  if (id === "ch5_free_mashiro_visit" && waitingForTalk(value, "mashiro"))
+    return { ...source, lines: source.branches.after_conflict };
+  if (id === "epilogue_rio" && !value.loverEventsSeen?.includes("lover_rio_lv5"))
+    return { ...source, lines: source.branches.early };
+  if (id === "epilogue_noor" && Number.isInteger(value.flags?._ch5_noor_calls?.ch5_noor_call_morning))
+    return { ...source, lines: source.lines.flatMap(line => line.id === "noor_wait_together"
+      ? [line, ...source.branches.morning_call] : [line]) };
+  if (id === CH5_POST_ENDING.pending && Array.isArray(value.flags?.[PARTY_CONFLICT_FLAG])) {
+    // 反応済みが記録されている保存だけ。追加が二人以上なら直前の修羅場で打ち明けている。
+    const { present, unresolved } = chapterFivePostEndingContext({ heroine_ids: Object.keys(CH5_CONFLICT_SCENES) }, value);
+    if (unresolved.length && present.length === 1) {
+      const { disclose, [`late_${present[0]}`]: reply } = source.branches;
+      return { ...source, lines: [...disclose, ...reply, ...source.lines] };
+    }
+  }
+  return source;
 }
 
 /** スタッフロールの後に読む並び（{ kind, scenes, unresolved }）。話し直す相手がいなければ空（kind "none"）。 */

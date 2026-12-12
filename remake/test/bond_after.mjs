@@ -61,6 +61,21 @@ assert.equal(bondAfterEligible(save({ finales: { kuraudo: { route: "romance" } }
 assert.equal(bondAfterEligible(save({ finales: { kuraudo: { route: "friend" } }, lovers: ["kuraudo"] }), "kuraudo"), false, "恋人には出さない");
 assert.equal(bondAfterEligible(save({ finales: { kuraudo: { route: "romance" } }, flags: { _friend_kuraudo: true } }), "kuraudo"), true, "後から友人に落ち着いた人は出す");
 assert.equal(bondAfterNext(friendOf("pakki"), "pakki"), null, "締めくくりの無い人は対象外（いつもの来店のまま）");
+// 旧保存の回答と贈り物をそのままに、告白できない第5章の初締めだけ友人交流につなぐ。
+for (const id of ["tsumugi", "minto", "rio", "noor", "mashiro"]) {
+  const s = save({ chapter: 5, finales: { [id]: { route: "romance", chapter: 5 } },
+    romanceChoices: { [`bond_q2_${id}`]: { char: id, value: 1 } }, owned: [`suyaki_${id}`] });
+  const before = structuredClone(s);
+  assert.equal(!!bondAfterNext(s, id), id !== "noor");
+  assert.deepEqual(s, before);
+  s.lovers.push(id);
+  assert.equal(bondAfterEligible(s, id), false, "lovers keep their own route");
+  s.lovers.length = 0;
+  s.finales[id].chapter = 3;
+  assert.equal(bondAfterEligible(s, id), id === "mashiro", "only Mashiro's tea confession expired with chapter 3");
+  s.chapter = 3;
+  assert.equal(bondAfterEligible(s, id), false);
+}
 // 締めくくりのある人は全員、♥5後の5本を持つ（#3693）。daily/bonds.js は画面の部品を読むので、BOND_FINALES の見出しを文字で読む
 {
   const bonds = fs.readFileSync(new URL("../js/daily/bonds.js", import.meta.url), "utf8");

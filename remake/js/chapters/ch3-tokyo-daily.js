@@ -728,6 +728,8 @@ async function readMashiroBond(kind, staminaGuard, owner) {
   if (!done || state !== owner) return unused;
   addStamina(-10);
   if (kind !== "lover") gainAffinity("mashiro", 5);
+  // 友情の返事をした直後から、次の寄り道に告白が残らないようにする。
+  if (kind === "question" || kind === "finale") await refreshOptional();
   return { used: true, exerted: true, exp: personExp("mashiro") };
 }
 

@@ -1,7 +1,7 @@
 // #3097 第1弾: 第2章のtonariのシフト上がりの会話（daily/tonari.js の CH2_SHIFT_TALKS・data/dialogue/ch2_tonari_talks.json）
 // ① 第2章だけ・未読を先頭から一本・一度だけ。条件（章内日・面識・本編の既読・つむぎの在店）を守る
 // ② 台本は全部そろい、読み込み一覧（ch2-city-data.js の CH2_SHIFT_TALK_IDS）と同じ並び
-// ③ 上がりの会話は♥5後の場面が無い日だけ。読み終えたら _talk_seen_<ID>、台本は報酬・恋愛の命令を持たない
+// ③ 上がりの会話は♥5後の未読の場面が無い日だけ。読み終えたら _talk_seen_<ID>、台本は報酬・恋愛の命令を持たない
 // node remake/test/ch2_shift_talks.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -118,9 +118,28 @@ assert.equal(due(save({ day: 20, met: { tsumugi: true }, flags: seen(...ids) }),
 
 // ③ 接続と台本の中身
 const fn = tonari.slice(tonari.indexOf("async function afterShiftSumiTalk"), tonari.indexOf("export function chooseDrill"));
-assert(/const ch2Talk = after \? null : ch2ShiftTalkDue\(state, DB\.dialogues, \{ tsumugiHere: tsumugiAtTonari\(state\) \}\)/.test(fn), "only when no ♥5 after-scene");
-assert(/after\?\.scene \|\| ch2Talk \|\| "remake_sumi_after_shift"/.test(fn), "falls back to the usual line");
-assert(/if \(ch2Talk\) state\.flags\[`_talk_seen_\$\{ch2Talk\}`\] = true/.test(fn), "marked read only after finishing");
+{
+  const state = save(), played = [], recorded = [];
+  let kind = "story", cancelled = false;
+  Object.assign(ctx, { state, DB: { dialogues }, TONARI_BG: "", hasNewStory: () => false, spotFollowupDue: () => false,
+    bondAfterNext: () => kind ? { kind, scene: kind } : null, loadBondAfterScenes: async () => {}, tsumugiAtTonari: () => false,
+    markBondAfterRead: (_, id, after) => { if (after) recorded.push(after.kind); }, axeThrowExposed: () => true,
+    play: async id => { played.push(id); return { cancelled }; } });
+  vm.runInContext(fn + "\nthis.shift = afterShiftSumiTalk;", ctx);
+  assert(await ctx.shift(state, {}));
+  kind = "short"; cancelled = true;
+  assert(!await ctx.shift(state, {}));
+  assert(!state.flags._talk_seen_ch2_shift_talk_fare);
+  cancelled = false;
+  assert(await ctx.shift(state, {}));
+  assert(state.flags._talk_seen_ch2_shift_talk_fare);
+  Object.assign(state.flags, seen(...ids));
+  assert(await ctx.shift(state, {}));
+  kind = null;
+  assert(await ctx.shift(state, {}));
+  assert.deepEqual(played, ["story", "ch2_shift_talk_fare", "ch2_shift_talk_fare", "short", "remake_sumi_after_shift"]);
+  assert.deepEqual(recorded, ["story", "short"]);
+}
 for (const d of file.dialogues) {
   // 大会・審査には触れない。はじめは味の感想を言わない（第2章DAY5以降は味が遠い）
   if (/^ch2_shift_talk_(tsumugi_(ash|backs|hands)|water_line|my_mouthpiece|short_one|early_coal|last_visit)$/.test(d.dialogue_id)) {

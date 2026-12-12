@@ -49,11 +49,17 @@ const POLITE = new Set(["sumi", "sensu", "uezono"]);
 const originId = (item) => item.originId || item.msg?.origin_id || item.id;
 const importantInvite = (m) => m.type === "invitation" && !!m.important;
 const needsResend = (id) => (state.inbox || []).some((item) => originId(item) === id && item.needsResend);
+// 以前「今日は断る」と返した初回の私服の誘いも、第5章の地元で、名乗りを聞くまで再案内する。
+const mintoNameInvite = id => state.chapter === 5 && id === "lime_minto_first_holiday"
+  && !state.flags._minto_name_known && !state.finales?.minto && !isLover("minto");
 const canRetry = (item) => item.result === "expired"
-  || ["conflict_declined", "declined"].includes(item.result) && item.needsResend && item.day < state.day;
+  || ["conflict_declined", "declined"].includes(item.result) && (mintoNameInvite(originId(item))
+    ? state.day - item.day >= 2 : item.needsResend && item.day < state.day);
 
 /** 営業中の私的な約束や、固定イベントとの重複を避ける。時刻を持たない誘いは従来どおり */
 function invitationAvailable(m, { fixedNight = () => false } = {}) {
+  // 東京・ドバイにいる間に届いた一服の約束は、別の街へ移動してからは受けられない。
+  if (m.friend && m.type === "invitation" && m.region && !regionMatches(state, m.region === "widehanga" ? "home" : m.region)) return false;
   const store = storeInvitationSpot(m);
   if (m.accept_event === "__hiyori_shop__" && (!spotById(m.visit_spot) || isClosed(spotById(m.visit_spot))
     || state.flags._hiyori_encounter_day === `${state.chapter}:${state.day}`)) return false;
@@ -83,7 +89,7 @@ function tokyoNoonOpen() {
 }
 
 /** 私的な待ち合わせを配信時に確定。定休日を待つ物語は臨時休暇、仕事後が重なる大事な物語も臨時休暇にする。 */
-function scheduledInvitation(m, opts = {}) {
+export function scheduledInvitation(m, opts = {}) {
   const holidayOnly = m.private_schedule === "holiday_or_temporary";
   if (!holidayOnly && m.private_schedule !== "holiday_or_after_close") return m;
   const day = opts.day ?? state.day;
@@ -134,6 +140,8 @@ export function rescheduleInvitation(invite, note) {
   item.result = "expired";
   item.replyState = "expired";
   item.needsResend = true;
+  // いったん受けた約束を体調や遠出で改めたときは、未返信として扱わない。
+  if (item.msg?.lover && /^date_/.test(invite.event)) item.strain = true;
   (item.log ||= []).push({ note });
   delete state.flags[`_invited_${originId(item)}`];
   if (state.pendingInvite === invite) state.pendingInvite = null;
@@ -176,7 +184,7 @@ function repairLostStoryInvitations() {
 
 export function expireInvitations(opts = {}) {
   // #2090: 対峙のあとは、受付済み・未返信のなるの誘いも約束ごと流れる（休業中の店で一服は再生しない）
-  if (naruRiftActive(state)) {
+  if (state.chapter !== 5 && naruRiftActive(state)) {
     if (state.pendingInvite?.sender === "naru") state.pendingInvite = null;
     for (const item of state.inbox || []) {
       if (item.done || item.msg?.sender !== "naru" || item.msg?.type !== "invitation") continue;
@@ -231,10 +239,12 @@ export function expireInvitations(opts = {}) {
 
 function eligible(m, { tournamentDay = false } = {}) {
   if (state.limeRead.includes(m.id) && !importantInvite(m) && !needsResend(m.id)) return false;
-  if (m.chapter && m.chapter !== state.chapter) return false;
+  const mintoReturn = mintoNameInvite(m.id);
+  if (mintoReturn && state.pendingInvite?.event === m.accept_event) return false;
+  if (m.chapter && m.chapter !== state.chapter && !mintoReturn) return false;
   if (m.region && !regionMatches(state, m.region)) return false; // 届く街（出発前の地元の日と、遠征先の日を分ける）
   if (m.sender === "ageha" && state.chapter === 1) return false; // 第1章では連絡先を知らない
-  if (m.sender === "naru" && naruRiftActive(state)) return false; // #2090 決裂・休業中のなるからは何も届かない
+  if (m.sender === "naru" && state.chapter !== 5 && naruRiftActive(state)) return false; // #2090 第5章は店を再開
   const cond = m.trigger_condition;
   // 大会当日の応援は、本文がある相手のうち連絡先を交換した人から。trigger_flag は応援を言える関係になった印（ひより等）
   if (cond === "tournament_day") return tournamentDay && hasContact(m.sender) && (!m.trigger_flag || !!state.flags[m.trigger_flag]);
@@ -247,7 +257,7 @@ function eligible(m, { tournamentDay = false } = {}) {
   if (m.min_sender_gap_days && (state.inbox || []).some(item => item.msg?.sender === m.sender
     && item.chapter === state.chapter && state.day - item.day < m.min_sender_gap_days)) return false;
   if (!hasContact(m.sender)) return false;
-  if (m.type === "invitation" && state.flags[`_invited_${m.id}`]) return false;
+  if (m.type === "invitation" && state.flags[`_invited_${m.id}`] && !mintoReturn) return false;
   if (m.exclude_flag && state.flags[m.exclude_flag]) return false;
   // ヒロインの恋愛／友情で稿を分ける（LIME増量。ヌールの友情着地でも交換する）
   if (m.route === "friend" || m.route === "romance") {
@@ -276,6 +286,8 @@ function eligible(m, { tournamentDay = false } = {}) {
     && !(state.flags[`_ch3_read_ch3_${m.sender}_lime`] && !state.finales?.[m.sender] && tokyoNoonOpen())) return false;
   // 綾取がドバイへ応援に来た保存（SPC22。core/overseas-companion.js の guests）では、東京の煙幕から配信を見る前提の第4章のLIMEは届かない。
   const guests = state.flags?._overseas_companion?.guests;
+  if (m.overseas_guest != null && !!(Array.isArray(guests) && guests.includes(m.sender)) !== m.overseas_guest) return false;
+  if (m.overseas_guest && state.limeRead.includes(m.id.replace(/_guest$/, ""))) return false;
   if (/^lime_ch4_ayatori_/.test(m.id) && Array.isArray(guests) && guests.includes("ayatori")) return false;
   if (cond === "hiyori_tonari") return hiyoriEventStatus("tonari_return") === "ready";
   if (cond === "story_count") return (state.story[m.sender] || 0) >= (m.trigger_value || 1);
@@ -314,17 +326,6 @@ export function morningMessages(opts = {}) {
     ...(opts.exclude || []), ...(state.flags?._story_shuraba_unresolved ? state.lovers || [] : [])]);
   const cands = [];
   const add = (m, cls, extra = null) => cands.push({ m, cls, ...extra });
-  // 恋人からの LIME。私用アカウントの最初のひとこと・記念日・大会の朝と、デートの誘い（恋人全員で4日に1回まで・LM02）は必ず届く。
-  // 朝のひとことはふだんの雑談として、ほかの連絡と朝の枠を分け合う
-  for (const m of loverMessages({ ...opts, carryMorning: true })) {
-    // 初めての私服の約束など、まだ見ていない大事な話題を同じ相手の定期LIMEで押し流さない。
-    const storyInvite = DB.lime.some((candidate) => candidate.sender === m.sender && candidate.priority > 0
-      && eligible(candidate, opts) && scheduledInvitation(candidate, opts) && invitationAvailable(scheduledInvitation(candidate, opts), opts)
-      && !inbox.some((i) => originId(i) === candidate.id && !canRetry(i)));
-    if (storyInvite) continue;
-    if (blocked.has(m.sender) || delivered.has(m.id) || !invitationAvailable(m, opts)) continue;
-    add(m, String(m.id).startsWith("_lover_morning_") ? "ambient" : "must");
-  }
   // 交友の締めくくりを私的な約束で受け取る誘い（みんと）。休日の午後か仕事後に決め、断っても日を改めて届く
   for (const template of bondInvites(opts)) {
     if (blocked.has(template.sender) || delivered.has(template.id)) continue;
@@ -357,6 +358,19 @@ export function morningMessages(opts = {}) {
       messages: [m.reminder_text || "この前のお誘い、また都合が合えば。", ...(m.messages || [])] } : m,
     opts.tournamentDay || again ? "must" : storyPaceClass(m), { expiring: m.trigger_condition === "lime_exchanged" });
   }
+  // 物語の約束がある朝はデートを出さず、記念日も約束を伴わない文面にする。
+  // 恋人になる前から残った♥3の外出だけは、デートのない朝に回す。
+  // 未読・同行中・大事な話題がある相手を先に外す。選んだ後に外すと、ほかの人の順番まで止まる。
+  const meet = m => m?.type === "invitation" && !isWorkInvite(m);
+  const occupied = cands.some(c => meet(c.m) && !(isLover(c.m.sender) && /^outing_/.test(c.m.accept_event) && !c.m.priority))
+    || inbox.some(i => i.day === state.day && meet(i.msg));
+  const exclude = [...blocked, ...cands.filter(c => c.m.priority > 0).map(c => c.m.sender)];
+  const lovers = loverMessages({ ...opts, exclude, carryMorning: true, invitations: !occupied && opts.invitations !== false });
+  const eligibleLovers = lovers.filter(m => !delivered.has(m.id) && invitationAvailable(m, opts));
+  if (eligibleLovers.some(meet)) {
+    for (let i = cands.length - 1; i >= 0; i--) if (meet(cands[i].m)) cands.splice(i, 1);
+  }
+  cands.unshift(...eligibleLovers.map(m => ({ m, cls: m.id.startsWith("_lover_morning_") ? "ambient" : "must" })));
   // ひよりの再会後のたまの誘い。人と会うほかの誘いとは重ねない（exclusive）
   const hiyori = hiyoriInvite(opts);
   if (hiyori && !blocked.has("hiyori") && !delivered.has(hiyori.id) && invitationAvailable(hiyori, opts)) add(hiyori, "ambient", { exclusive: true });
@@ -395,7 +409,9 @@ function paceMorning(cands, blocked, inbox) {
   const openInvite = !!state.pendingInvite || inbox.some((i) => !i.done && meetInvite(i.msg));
   const rest = cands.filter((c) => c.cls !== "must" && c.cls !== "work").map((c, order) => {
     const wait = c.cls === "ambient" ? overdue(c.m.sender, history) : 0;
-    return { ...c, order, wait, score: urgency(c.cls, wait) };
+    // 初めての挨拶・一服の誘いは、長く待った雑談と同じ優先度。未読や予定の制限は変えない。
+    const firstOrInvite = c.m.friend && (c.m.friendIntro || c.m.type === "invitation");
+    return { ...c, order, wait, score: firstOrInvite ? urgency("ambient", Infinity) : urgency(c.cls, wait) };
   }).sort((a, b) => b.score - a.score || a.order - b.order);
   // ふだんの雑談だけに掛かる決まり（間隔・未読のたまり・人と会う誘いの重なり・返事の要る雑談の重なり）
   const ambientOk = (c, ignoreGap) => history.unread < backlog && (c.wait >= 1 || ignoreGap)
@@ -665,7 +681,7 @@ function nudgeWaitingContacts(opts) {
     const m = latest.msg;
     const source = DB.lime.find((candidate) => candidate.id === id) || m;
     if (!(m.important || source.important) || latest.done || latest.result
-      || source.chapter && source.chapter !== state.chapter
+      || source.chapter && source.chapter !== state.chapter && !mintoNameInvite(id)
       || history.some((item) => completedStoryInvitation(item, source))) continue;
     // 失効した履歴しかない時や、今日は返事できない誘いでは急かさない。
     if (m.type === "invitation" && inviteState(latest, opts) !== "open") continue;
@@ -1235,13 +1251,17 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
     const conflicts = !forced && st === "open" ? conflictingInvites(item, ui.inviteOptions).length : 0;
     // 絆の深い相手（恋人・締めくくりを読んだ相手）からの誘いは、乗った時に入る経験が多い（LM11）
     const bondNote = bondInvitation(m.accept_event, m.sender) ? "絆の深い相手からの誘いは、入る経験が多い。" : "";
-    const hint = st === "busy" ? null : first ? m.hint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}ならできる。断っても嫌われたりはしない` : `${bondNote}返事は今日の${deadline}`;
+    const date = m.lover && /^date_/.test(m.accept_event);
+    const anniversary = date && originId(item).startsWith("_lover_anniv_");
+    const hint = !forced && date ? `返事は今日の${deadline}。${anniversary ? "今日は記念日。都合が悪ければ別の日にしよう" : "断り続けるとすれ違いに。「別の日にしよう」なら安心"}`
+      : st === "busy" ? null : first ? m.hint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
     const pick = await ui.choose(
       [
         st === "busy"
           ? { label: "（今日はもう別の約束がある）", disabled: true }
-          : { label: `${go}（行動${slots}回${cost ? `・${yen(cost)}${fare ? "（往復の電車代）" : "必要"}${affordable ? "" : "・所持金不足"}` : /^friend_/.test(m.accept_event) ? "・無料" : ""}）`, text: go, go: true, disabled: !affordable, wrap: !!cost },
+          : { label: `${go}（行動${slots}回${cost ? `・${yen(cost)}${fare ? (cost > fare ? "（往復運賃込み）" : "（往復の電車代）") : "必要"}${affordable ? "" : "・所持金不足"}` : date || /^friend_/.test(m.accept_event) ? "・無料" : ""}）`, text: go, go: true, disabled: !affordable, wrap: !!cost },
         { text: no, go: false },
+        ...(date && !forced ? [{ text: "別の日にしよう", postpone: true }] : []),
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
       ],
       conflicts ? `${hint}。承諾すると、ほかの返事待ちの誘い${conflicts}件に、自動で断りの返信を送る` : hint,
@@ -1279,6 +1299,16 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
       await ui.bubble(pick.text, true);
       if (alive() && responseMedia) await drawMessage(ui, responseMedia, false, from);
       if (alive() && state === session) ui.note(t);
+    } else if (pick.postpone) {
+      // 予定は作らず、履歴の日付から再提案する。明示した延期は辞退・期限切れに数えない。
+      item.result = "postponed";
+      item.strain = true;
+      const response = DB.lover?.postponeLines?.[m.sender] || "うん、また誘うね";
+      const note = "最短で2日後から、予定が合う日にまた誘ってくれる";
+      item.log.push({ me: false, text: response }, { note });
+      await ui.bubble(pick.text, true);
+      if (alive() && state === session) await ui.bubble(response, false, from);
+      if (alive() && state === session) ui.note(note);
     } else {
       item.result = "declined";
       if (m.retry_on_decline) {
@@ -1487,7 +1517,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
         const account = accountFor(id);
         ui.chat.append(el("button.lime-chat-row", { dataset: { test: `lime-contact-${id}` }, onclick: () => showThread(id) }, [
           el("div.lcr-face", [avatar(account)]),
-          el("div.lcr-main", [el("div.lcr-name", { text: limeName(account) }), el("div.lcr-preview", { text: contactView.summary(id) })]),
+          el("div.lcr-main", [el("div.lcr-name", { text: limeName(account) }), el("div.lcr-preview", { text: contactView.preview?.(id) ?? contactView.summary(id) })]),
         ]));
       }
       if (!contacts.length) ui.chat.append(el("p.lime-empty", { text: contactView.empty }));
@@ -1532,7 +1562,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       onclick: () => { if (!contactView) SE.click(); showList(); },
     });
     if (contactView) {
-      drawHistory(items.filter(item => item.msg?.tokyoVisit), ui);
+      drawHistory(items.filter(contactView.history || (item => item.msg?.tokyoVisit)), ui);
       ui.note(contactView.summary(id));
       const selectAction = actionId => {
         if (!active() || !contactView.contacts().includes(id)) return;
@@ -1589,7 +1619,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   signal?.addEventListener("abort", resolveClose, { once: true });
   if (signal?.aborted) resolveClose();
   else if (story?.sequential && story.items.length) void sleep(420).then(() => showThread(null, 0));
-  else if (!contactView && sender && thread(sender).length) showThread(sender);
+  else if (sender && (contactView ? contactView.contacts().includes(sender) : thread(sender).length)) showThread(sender);
   else showList();
   await closed;
   signal?.removeEventListener("abort", resolveClose);

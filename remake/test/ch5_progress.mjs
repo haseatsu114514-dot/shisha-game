@@ -18,6 +18,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_PROLOGUE, CH5_LEGACY_
   chapterFiveTrueEndReached, CH5_POST_ENDING, CH5_CONFLICT_SCENES, CH5_TALK_SCENES, chapterFivePostEndingContext,
   chapterFivePostEndingPlan, chapterFivePostEndingUndecided, beginChapterFivePostEnding, chapterFivePostEndingNext,
   chapterFivePostEndingUnresolved, completeChapterFivePostEnding, CH5_CALL_SCENES, CH5_MASHIRO_LOVER_ECHO, chapterFiveLoverEcho,
+  chapterFiveRelationshipDialogue,
   CH5_AFTER_MATCH_OPENINGS, CH5_AFTER_MATCH_TAIL, chapterFiveAftermathScene, chapterFiveSceneTail } from "../js/chapters/ch5-progress.js";
 
 const readData = name => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url)));
@@ -26,6 +27,23 @@ const manifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import
 // 場面表の全IDが台本に実在し、本文がある。廃止した夢の前後と振り返りの仮台本は通しの台本にも登録しない。
 const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readData("dialogue/ending").dialogues,
   relationship_conflicts: readData("dialogue/relationship_conflicts").dialogues };
+{
+  const rio = files.ending.find(scene => scene.dialogue_id === "epilogue_rio");
+  const noor = files.ending.find(scene => scene.dialogue_id === "epilogue_noor");
+  const script = (save, source) => chapterFiveRelationshipDialogue(save, source).lines.map(line => line.text).join("\n");
+  // 絆Lvだけ上がった保存では、先の約束まで済ませたことにしない。
+  const save = { lovers: ["rio"], loveLevel: { rio: 5 }, loverEventsSeen: ["lover_rio_lv4"] };
+  assert.match(script(save, rio), /朝ご飯/);
+  assert.doesNotMatch(script(save, rio), /指輪/);
+  save.loverEventsSeen.push("lover_rio_lv5");
+  assert.match(script(structuredClone(save), rio), /指輪のサイズ/);
+  assert.doesNotMatch(script({}, rio), /指輪/, "Changing the read history never modifies the loaded dialogue");
+  assert.doesNotMatch(script({}, noor), /テレビ電話|パンを焼いて|五時間も先/);
+  assert.doesNotMatch(script({ flags: { _ch5_noor_calls: { ch5_noor_call_dusk: 5 } } }, noor), /パンを焼いて/);
+  assert.match(script({ flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } }, noor), /五時間も先[\s\S]*パンを焼いて/);
+  assert.deepEqual([CH5_SCENE_BG.epilogue_rio, CH5_SCENE_BG.epilogue_mashiro, CH5_SCENE_BG.epilogue_hiyori,
+    CH5_SCENE_BG.epilogue_samechan], ["bg_fookah_showroom", "bg_mukai_shop_day", "bg_home_night", "bg_shishark"]);
+}
 files.ch1_sumi = readData("dialogue/ch1_sumi").dialogues;
 const connected = [];
 for (const [file, ids] of Object.entries(CH5_SCENE_FILES)) {
@@ -1140,6 +1158,21 @@ for (const scenes of [
   // #2815: 打ち上げで反応まで読んだ恋人（_ch5_party_conflict）と、その後に恋人になった相手（持ち越しの告白）を区別する。
   const party = (lovers, reacted) => credits(toCleared(lovers,
     { _ch5_after_party: true, _story_shuraba_unresolved: true, _ch5_party_conflict: reacted }));
+  // 打ち上げの後に一人だけ増えた場合、打ち明けとその人の返事を決意の場面で読む。
+  const pending = files.ending.find(scene => scene.dialogue_id === CH5_POST_ENDING.pending);
+  for (const id of routes.heroine_ids) {
+    const others = routes.heroine_ids.filter(other => other !== id);
+    const reacted = others.slice(0, 2);
+    const save = party([...reacted, id], reacted);
+    assert(beginChapterFivePostEnding(save, chapterFivePostEndingPlan(routes, save)));
+    const lines = chapterFiveRelationshipDialogue(structuredClone(save), pending).lines;
+    assert(lines.some(line => line.text?.includes("他にも恋人")));
+    assert.deepEqual([...new Set(lines.map(line => line.speaker).filter(who => who && who !== "hajime"))], [id]);
+    assert.deepEqual(lines.slice(-pending.lines.length), pending.lines);
+    for (const other of [party(reacted, reacted), party([...reacted, id], undefined), party([...reacted, id, others[2]], reacted)]) {
+      assert.equal(chapterFiveRelationshipDialogue(other, pending), pending, "Only a single new lover gets a separate call");
+    }
+  }
   // 地元の恋人だけの修羅場の後、何も増えない: 反応済みの2人の話し直しだけ（反応を二度読まない）。
   {
     const save = party(["tsumugi", "minto"], ["tsumugi", "minto"]);
@@ -1426,6 +1459,14 @@ for (const [base, change] of [
   assert.deepEqual(due(toScheduled(), CH5_LIME_MILESTONES.prep), []);
   assert.deepEqual(due(meet(toScheduled(), "ch5_free_mashiro_visit"), CH5_LIME_MILESTONES.prep), ["lime_ch5_prep_mashiro"]);
   assert.deepEqual(due(meet(toScheduled(), "ch5_free_eden_adam"), CH5_LIME_MILESTONES.prep), ["lime_ch5_prep_adam"]);
+  {
+    const save = meet(toScheduled(), "ch5_free_mashiro_visit", "ch5_free_eden_adam");
+    save.flags._story_shuraba_unresolved = true;
+    save.lovers = ["mashiro", "rio"];
+    assert.deepEqual(due(save, CH5_LIME_MILESTONES.prep), ["lime_ch5_prep_adam"]);
+    save.lovers = ["minto", "rio"];
+    assert.deepEqual(due(save, CH5_LIME_MILESTONES.prep), ["lime_ch5_prep_mashiro", "lime_ch5_prep_adam"]);
+  }
   assert.deepEqual(due(meet(toScheduled(), "ch5_free_mashiro_visit", "ch5_free_eden_adam"), CH5_LIME_MILESTONES.afterMatch), []);
   // 連絡先が無ければ、会っていても届かない。判定は渡された関数だけで、連絡先を追加しない。
   {
@@ -1456,6 +1497,10 @@ for (const [base, change] of [
     assert.deepEqual(due(save, CH5_LIME_MILESTONES.afterMatch), [], "Not between the doctor's two scenes");
     assert.equal(completeChapterFiveScene(save, CH5_AFTERMATH[1].id), true);
     assert.deepEqual(due(save, CH5_LIME_MILESTONES.afterMatch), ["lime_ch5_after_mashiro", "lime_ch5_after_adam"]);
+    const unresolved = structuredClone(save);
+    unresolved.flags._story_shuraba_unresolved = true;
+    unresolved.lovers = ["mashiro", "rio"];
+    assert.deepEqual(due(unresolved, CH5_LIME_MILESTONES.afterMatch), ["lime_ch5_after_adam"]);
     assert.deepEqual(due(save, CH5_LIME_MILESTONES.prep), []);
     assert.equal(completeChapterFiveScene(save, CH5_AFTERMATH[2].id), true);
     assert.deepEqual(due(save, CH5_LIME_MILESTONES.afterMatch), [], "Not after returning to tonari");
@@ -1473,6 +1518,14 @@ for (const [base, change] of [
   assert.deepEqual(chapterFiveLoverEcho(lover, "ch5_free_mashiro_visit"), [CH5_MASHIRO_LOVER_ECHO.visit]);
   assert.deepEqual(chapterFiveLoverEcho(lover, "ch5_free_mashiro_visit", { milestoneDue: true }),
     [CH5_MASHIRO_LOVER_ECHO.visit, CH5_MASHIRO_LOVER_ECHO.memory]);
+  const visit = files.ch5_main.find(row => row.dialogue_id === "ch5_free_mashiro_visit");
+  const unresolved = { lovers: ["mashiro", "rio"], flags: { _story_shuraba_unresolved: true } };
+  assert.deepEqual(chapterFiveLoverEcho(unresolved, visit.dialogue_id, { milestoneDue: true }), []);
+  assert.deepEqual(chapterFiveLoverEcho(unresolved, visit.dialogue_id), []);
+  assert.deepEqual(chapterFiveRelationshipDialogue(unresolved, visit).lines, visit.branches.after_conflict);
+  assert(visit.branches.after_conflict.some(line => line.text.includes("勝負のない日")), "The tea recalled later is still given");
+  assert.equal(chapterFiveRelationshipDialogue(lover, visit), visit);
+  assert.equal(chapterFiveRelationshipDialogue({ ...unresolved, lovers: ["tsumugi", "rio"] }, visit), visit);
   const lines = id => files.ch5_main.find(row => row.dialogue_id === id).lines;
   // 一人称は僕、台詞の文末に句点を付けない。
   for (const id of Object.values(CH5_MASHIRO_LOVER_ECHO)) for (const line of lines(id)) {

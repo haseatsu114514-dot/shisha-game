@@ -318,6 +318,12 @@ const offered = (value) => wiring.availableOptionalScenes(routes, value).map(sce
   assert.equal(entry.confessionAnswer(['confession_mashiro'], 'mashiro'), null, 'no answer when the choice was not reached');
   assert(!offered({...value, lovers: [...value.lovers, 'mashiro']}).includes('confession_mashiro'), 'lover already landed');
   assert(!offered({...value, flags: {...value.flags, _friend_mashiro: true}}).includes('confession_mashiro'), 'friend already landed');
+  for (const key of ['bond_q1_mashiro', 'bond_q2_mashiro']) {
+    const answer = n => ({...value, romanceChoices: {[key]: {char: 'mashiro', value: n}}});
+    assert(!offered(answer(0)).includes('confession_mashiro'), `${key}: friendship closes the tea confession`);
+    assert(offered(answer(1)).includes('confession_mashiro'), `${key}: a romantic answer keeps it open`);
+  }
+  assert(!offered({...value, finales: {mashiro: {route: 'friend'}}}).includes('confession_mashiro'), 'friend finale without legacy answer');
   wiring.commitOptionalRead(value, 'confession_mashiro');
   assert(!offered(value).includes('confession_mashiro'), 'read once only');
   // あげは（#1988）: 第3章の後日談を読み終え、♥3の分岐で恋愛寄り・♥5の保存だけ。未回答・友情・♥4・着地済み・第4章では出さない。

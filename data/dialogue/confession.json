@@ -71,7 +71,7 @@
               "next_id": "confession_minto_accept"
             },
             {
-              "text": "「話してくれてありがとう」と返す（今のままでいる）",
+              "text": "「話してくれてありがとう」と返す（友達のまま）",
               "next_id": "confession_minto_reject"
             }
           ]
@@ -304,7 +304,7 @@
               "next_id": "confession_tsumugi_accept"
             },
             {
-              "text": "「また明日、いつもの席で」と、いつも通りに返す",
+              "text": "「また明日、いつもの席で」と友達のまま別れる",
               "next_id": "confession_tsumugi_reject"
             }
           ]
@@ -1490,7 +1490,7 @@
               "next_id": "confession_hiyori_accept"
             },
             {
-              "text": "「これからも、遊びに誘っていいですか」と聞く",
+              "text": "「友達として、また遊びに誘っていいですか」と聞く",
               "next_id": "confession_hiyori_reject"
             }
           ]
@@ -1597,7 +1597,7 @@
       "lines": [
         {
           "speaker": "hajime",
-          "text": "これからも、遊びに誘っていいですか"
+          "text": "友達として、また遊びに誘っていいですか"
         },
         {
           "speaker": "hiyori",
@@ -1908,4 +1908,3 @@
     }
   ]
 }
-

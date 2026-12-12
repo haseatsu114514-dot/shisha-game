@@ -18,6 +18,7 @@ import { state, save } from "../core/state.js";
 import { affinityLevel, AFFINITY_GATE_CHOICES, releaseAffinity } from "../core/stats.js";
 import { AGEHA_AFFINITY_VISITS, questionComplete, questionDoneKey, CH2_VISIT_STORIES, ch2VisitStoriesDone, mashiroScenesRead, samechanHeartEventsDone } from "../core/affinity-stages.js";
 import { emit } from "../core/bus.js";
+import { friendFinaleReached } from "../core/bond-after.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { play } from "../vn/engine.js";
 import { giftOpen } from "../core/scene-motions.js";
@@ -37,14 +38,14 @@ const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._c
  */
 export const BOND_FINALES = {
   sumi: { dialogue: "ch1_sumi_bond_finale", gift: "suyaki_sumi", night: true },
-  naru: { dialogue: "ch1_naru_bond_finale", gift: "suyaki_naru" },
+  naru: { dialogue: "ch1_naru_bond_finale", homeDialogue: "ch5_naru_bond_finale", gift: "suyaki_naru" },
   adam: { dialogue: "ch1_adam_bond_finale", gift: "suyaki_adam" },
   tsumugi: { dialogue: "ch1_tsumugi_bond_finale", gift: "suyaki_tsumugi", night: true, question: "bond_q2_tsumugi" },
   minto: { dialogue: "ch1_minto_bond_finale", gift: "suyaki_minto", invite: "lime_minto_bond_finale", question: "bond_q2_minto" },
   rio: { dialogue: "ch1_rio_bond_finale", gift: "suyaki_rio", question: "bond_q2_rio" },
   // 第2章の店（柚ヶ谷）で会う。訪問列（CH2_VISIT_STORIES）を読み終えた♥5の次の来店で一度だけ（#2027）
-  kumicho: { dialogue: "ch2_kumicho_bond_finale", gift: "suyaki_kumicho" },
-  kuraudo: { dialogue: "ch2_kuraudo_bond_finale", gift: "suyaki_rei" },
+  kumicho: { dialogue: "ch2_kumicho_bond_finale", homeDialogue: "ch5_kumicho_bond_finale", gift: "suyaki_kumicho" },
+  kuraudo: { dialogue: "ch2_kuraudo_bond_finale", homeDialogue: "ch5_kuraudo_bond_finale", gift: "suyaki_rei" },
   samechan: { dialogue: "samechan_bond_finale", gift: "suyaki_samechan", night: true, question: "bond_q2_samechan" },
   // あげは（#2023）: 第2章のMELTY PUFFで。方向は♥3の答え（bond_q1_ageha）だけで決まり、最後の質問は置かない。
   // 告白は日常の予約ではなく、第3章の帰郷後に ch3-romance-entry.js が出す（laterConfession）。
@@ -54,7 +55,7 @@ export const BOND_FINALES = {
   // 綾取（#2028）: 第3章の煙幕への来店（ch3-tokyo-daily.js）・旧行程の場面カード（chapters/ch3.js）・
   // 大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件はほかの人物と同じ♥5（IR22）。
   // 煙幕には何度でも通えて♥5に届く（AFB02・#2347）ので、仮の♥1（#2281）は外した。
-  ayatori: { dialogue: "ch3_ayatori_bond_finale", gift: "suyaki_saku" },
+  ayatori: { dialogue: "ch3_ayatori_bond_finale", tokyoDialogue: "ch5_ayatori_bond_finale", gift: "suyaki_saku" },
   // ヌール（DSR20）: 第4章ドバイのカフェ・オアシスで（chapters/ch4-desert.js）。店の段階の会話と♥3の問いを読んだ♥5で一度だけ。
   // 告白は次の砂丘（ツアー代なし）の夕日の場面 confession_noor が担うので、夜の帰り道には予約しない。
   noor: { dialogue: "ch4_noor_bond_finale", gift: "suyaki_noor", question: "bond_q2_noor", ownConfession: true },
@@ -124,8 +125,11 @@ export function recordRomanceChoice(line, choice) {
   return true;
 }
 
+const friendOnlyChapter = id => id !== "noor" && state.chapter >= NO_CONFESSION_FINALE_CHAPTER;
+
 /** まだ恋愛に進める相手か（友情寄りの答えも、断った告白もない）。締めくくりの最後の質問を出す条件 */
 export function romanceOpen(id) {
+  if (friendOnlyChapter(id)) return false;
   if (id === "hiyori" && !hiyoriFinaleReady()) return false;
   if (id === "samechan" && (!chapterFeatureEnabled(state.chapter, "samechanRomance")
     || !state.flags[questionDoneKey("samechan")]
@@ -165,12 +169,15 @@ export async function afterStory(dialogueId, { bg = null, signal = null, deferSa
 }
 
 /** 保存済みの実回答から反応へ戻す。友人のvalue:0も回答で、再選択・再加算しない。 */
-function resumeChoice(scene, key, answer) {
-  if (!answer || !scene) return scene;
+function resumeChoice(scene, key, answer, friendOnly = false) {
+  if (!scene || !answer && !friendOnly) return scene;
   const rows = lines => (lines || []).flatMap(line => {
     if (line.type !== "choice" || line.id !== key) return [line];
-    const selected = line.choices.find(c => (c.romance > 0) === (answer.value > 0));
-    return selected ? scene.branches?.[selected.next] || [] : [line];
+    const selected = line.choices.find(c => (c.romance > 0) === (answer?.value > 0));
+    if (!selected) return [line];
+    // 第5章で初めてここまで来た人には、友情の会話として読む。選んでいない回答は記録しない。
+    const reply = friendOnly && !answer ? [{ speaker: "hajime", text: selected.text.replace(/^「|」$/g, "") }] : [];
+    return [...reply, ...(scene.branches?.[selected.next] || [])];
   });
   return { ...scene, lines: rows(scene.lines), branches: Object.fromEntries(Object.entries(scene.branches || {}).map(([k,v]) => [k,rows(v)])) };
 }
@@ -210,7 +217,9 @@ const questionOpen = (id) => {
     && (!answer || answer.char === id && Number.isFinite(answer.value) && answer.value >= 0);
 };
 const hostSeen = (id) => {
-  if (id === "minto") return !!(state.flags._minto_private_done || state.flags._minto_fifth_done);
+  // 名乗りの記録だけ残る旧セーブでは、同じ名乗りを初めから求めず、次の対面で質問の続きへ。
+  if (id === "minto") return !!(state.flags._minto_private_done || state.flags._minto_fifth_done
+    || state.chapter === 5 && state.flags._minto_name_known && state.flags._minto_identity_revealed);
   if (id === "ageha") return !!state.flags[`_ch2_read_${BOND_QUESTIONS.ageha.host}`];
   if (id === "mashiro") return !!state.flags[`_ch3_read_${BOND_QUESTIONS.mashiro.host}`];
   const q = bondQuestion(id);
@@ -233,11 +242,12 @@ export async function playQuestionVisit(id, { bg = null, signal = null, deferSav
   questionsInFlight.set(owner, active); active.add(id);
   try {
     const scene = DB.dialogues[q.dialogue];
-    const script = resumeChoice(scene, q.choice, state.romanceChoices?.[q.choice]);
+    const friendOnly = friendOnlyChapter(id);
+    const script = resumeChoice(scene, q.choice, state.romanceChoices?.[q.choice], friendOnly);
     const result = await play(script, { ...(bg && !scene.metadata?.bg ? { bg } : {}), signal, growthScene: true });
     const answer = state.romanceChoices?.[q.choice];
     if (state !== owner || signal?.aborted || (!result || result.cancelled)
-      || answer?.char !== id || !Number.isFinite(answer.value) || answer.value < 0) return false;
+      || !friendOnly && (answer?.char !== id || !Number.isFinite(answer.value) || answer.value < 0)) return false;
     state.flags[questionDoneKey(id)] = true;
     releaseAffinity(id);
     if (!deferSave) save();
@@ -248,16 +258,21 @@ export async function playQuestionVisit(id, { bg = null, signal = null, deferSav
 // ---------------------------------------------------------------- 締めくくり（好感度MAXイベント）
 
 export const finaleSeen = (id) => !!state.finales?.[id];
-/** 締めくくりの台詞 id。スティーブは第5章の東京では第5章用の書き出し（#2705） */
+/** 大会後の再訪では、前の章の任意の会話を前提にしない第5章専用の場面を読む。 */
 const finaleDialogue = (id) => {
   const def = bondFinale(id);
-  return def?.tokyoDialogue && (state.chapter || 1) >= 5 ? def.tokyoDialogue : def?.dialogue;
+  return state.chapter === 5 ? def?.tokyoDialogue || def?.homeDialogue || def?.dialogue : def?.dialogue;
 };
 /** 締めくくりに要る好感度の段階（既定は♥5＝MAX。heart を持つ相手だけ別） */
 export const finaleHeart = (id) => BOND_FINALES[id]?.heart || 5;
 /** 鉄の煙の再訪三つ（chapters/ch3-story-wiring.js の任意場面。既読は _ch3_read_<id>）。 */
 const VOLK_VISITS = Object.freeze(["ch3_volk_second", "ch3_volk_third", "ch3_volk_fourth", "ch3_volk_fifth", "ch3_volk_revisit"]);
-const storiesDone = (id) => id === "hiyori" ? hiyoriStoriesDone()
+// かつての店の通い話は未読のままにする。地元で再会してから、次の来店で贈り物を受け取る。
+const homeReunionRead = id => id === "naru" ? state.flags._ch5_shop_talks?.naru > 0
+  : id === "kumicho" ? !!state.flags.ch2_kumicho_after_ch2_done
+  : id === "kuraudo" && !!state.flags._talk_seen_ch5_kuraudo_shop;
+const storiesDone = (id) => state.chapter === 5 && bondFinale(id)?.homeDialogue ? homeReunionRead(id)
+  : id === "hiyori" ? hiyoriStoriesDone()
   : id === "mashiro" ? mashiroScenesRead(state.flags) && questionComplete(state, id)
   : id === "samechan"
   ? storyCount(id) >= 3 && !!state.flags._samechan_quiet_seat_done && !!state.flags._samechan_closing_check_done
@@ -265,7 +280,7 @@ const storiesDone = (id) => id === "hiyori" ? hiyoriStoriesDone()
       && state.romanceChoices?.bond_q1_samechan?.char === id)
     && samechanHeartEventsDone(state) // ♥4・♥5の来店会話（#2025）
   // 綾取: LIME交換の寄り道と、助言の後の「答えを返しに行く」外出の両方（ch3-story-wiring.js / ch3-outing-progress.js の保存キーの写し）
-  : id === "ayatori" ? !!state.flags._ch3_read_ch3_ayatori_lime && !!state.flags._lime_contact_ayatori
+  : id === "ayatori" ? (state.chapter || 1) >= 5 || !!state.flags._ch3_read_ch3_ayatori_lime && !!state.flags._lime_contact_ayatori
     && (state.flags._ch3_outings?.enmaku_answer || 0) > 0
     && (["ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply"].every((scene) => !!state.flags[`_ch3_read_${scene}`])
       || !!state.finales?.ayatori)
@@ -315,7 +330,7 @@ const tokyoShopInReach = (feature, lastStage) => {
 /** 第5章の東京にいる間か（chapters/ch5-tokyo.js の inTokyo と同じ判定） */
 const inChapterFiveTokyo = () => state.chapter === 5 && state.flags?._ch2_region === "tokyo";
 const TOKYO_SHOP_REACH = Object.freeze({
-  ayatori: () => tokyoShopInReach("sakuBond", AYATORI_LAST_AFTERMATH_STAGE),
+  ayatori: () => inChapterFiveTokyo() || tokyoShopInReach("sakuBond", AYATORI_LAST_AFTERMATH_STAGE),
   steve: () => inChapterFiveTokyo() || tokyoShopInReach("steveBond", STEVE_LAST_AFTERMATH_STAGE),
   volk: () => inChapterFiveTokyo() || tokyoShopInReach("volkBond", VOLK_LAST_AFTERMATH_STAGE),
 });
@@ -329,7 +344,7 @@ export function finaleDue(id) {
   // MELTY PUFFに通えるのは第2章と、第3章の東京へ発つ前の準備3日だけ（VOL02。東京にいる間は店が地図に無い）
   if (id === "ageha" && !chapterFeatureEnabled(state.chapter, "agehaVisit") && !beforeTokyoDeparture()) return false;
   if (id === "mashiro" && !chapterFeatureEnabled(state.chapter, "mashiroBond")) return false;
-  if (id === "ayatori" && !TOKYO_SHOP_REACH.ayatori()) return false; // 煙幕は第3章の東京にだけある
+  if (id === "ayatori" && !TOKYO_SHOP_REACH.ayatori()) return false; // 第3章の煙幕か、第5章の東京
   if (id === "noor" && ![4, 5].includes(state.chapter)) return false; // カフェ・オアシスは第4章と第5章のドバイ（第5章は 2026-11-07 オーナー決定）
   if (id === "steve" && !TOKYO_SHOP_REACH.steve()) return false;
   if (id === "volk" && !TOKYO_SHOP_REACH.volk()) return false;
@@ -347,15 +362,16 @@ export function finaleDue(id) {
 }
 
 /** 店で会ったときに始めるか（私的な約束で会う相手は除く・閉店後の場面は夜だけ） */
-export const finaleAtVisit = (id) => finaleDue(id) && !BOND_FINALES[id].invite && (!bondFinale(id).night || state.slot >= 1);
+export const finaleAtVisit = (id, slot = state.slot) => finaleDue(id) && !BOND_FINALES[id].invite && (!bondFinale(id).night || slot >= 1);
 export const isFinaleEvent = (dialogueId) => Object.keys(BOND_FINALES).some((id) => {
   const def = bondFinale(id);
-  return (def?.dialogue ?? "") === dialogueId || def?.tokyoDialogue === dialogueId;
+  return (def?.dialogue ?? "") === dialogueId || def?.tokyoDialogue === dialogueId || def?.homeDialogue === dialogueId;
 });
 
 /** 締めくくりを再生し、ルート（恋人／恋愛／友情）を記録して専用ハガルを渡す。一度だけ */
 export async function playFinale(id, { bg = null, deferSave = false, signal = null } = {}) {
-  if (["hiyori", "samechan", "mashiro", "ayatori", "noor", "steve", "volk", "master_hookah", "da_silva", "sheikh"].includes(id) && !finaleDue(id)) return false;
+  if ((state.chapter === 5 && bondFinale(id)?.homeDialogue
+    || ["hiyori", "samechan", "mashiro", "ayatori", "noor", "steve", "volk", "master_hookah", "da_silva", "sheikh"].includes(id)) && !finaleDue(id)) return false;
   const def = bondFinale(id);
   if (!def || finaleSeen(id) || !DB.dialogues[finaleDialogue(id)]) return false;
   const owner = state;
@@ -453,62 +469,133 @@ const friendData = (id) => DB.friends?.friends?.[id];
  * 告白を待つ恋愛ルートの相手は、まだ友人扱いにしない
  */
 export function settledFriend(id) {
-  const f = state.finales?.[id];
-  return !!f && !!friendData(id) && !isLover(id) && (f.route === "friend" || !!state.flags[`_friend_${id}`]);
+  return friendFinaleReached(state, id);
 }
 
-/** 届いた友人のLIME（雑談・お誘い）の履歴。id を渡すとその相手の分だけ */
-const friendSent = (id = null) => (state.inbox || [])
-  .filter((i) => String(i.originId || i.id).startsWith(FRIEND_PREFIX) && (!id || i.msg?.sender === id));
-const lastDay = (items) => Math.max(-99, ...items.map((i) => i.day ?? -99));
+/** 決裂したなるからは、仲直りしてKEMURIYAも再開した第5章に友人の連絡だけ再開する。 */
+function friendContact(id, remember = true) {
+  return !!friendData(id) && settledFriend(id) && (id !== "naru" || state.chapter === 5 || !naruRiftActive(state))
+    && hasContact(id, { remember });
+}
+
+/** 誘われた時もこちらから誘った時も、待ち合わせる街と、読める一服は同じ。 */
+export function friendHangoutRegion(id) {
+  const f = friendData(id);
+  return f?.invite && f.hangouts?.length ? f.region || "home" : null;
+}
+
+export function friendHangoutAvailable(id) {
+  const region = friendHangoutRegion(id);
+  if (!region || state.phase !== "daily" || !chapterFeatureEnabled(state.chapter || 1, "friendDailyLime")) return false;
+  const here = state.flags._ch2_region || "home";
+  // 橙須と柚ヶ谷は電車で往復できる。東京・ドバイでは滞在中の街の相手だけ。
+  const local = place => place === "home" || place === "widehanga";
+  return (local(here) ? local(region) : here === region) && friendContact(id, false);
+}
+
+/** 一緒に過ごした場面は、その周回で実際に読んだ人だけに思い出してもらう。 */
+function friendMemory(id, scene) {
+  const memory = scene.memory;
+  if (!memory) return null;
+  if (id === "adam") {
+    const table = Object.values(state.trpg?.cleared || {})
+      .filter(record => record?.gm === id || record?.participants?.includes?.(id))
+      .sort((a, b) => b.day - a.day)[0];
+    if (!table) return null;
+    return { ...memory, line: memory.line.replace("{ending}", table.endingTitle ? `「${table.endingTitle}」` : "前の卓") };
+  }
+  if (id === "kuraudo" && state.flags._talk_seen_ch3_prep_kuraudo_live) return memory;
+  if (id === "da_silva" && state.flags._ch4?.read?.ch4_festa) return memory;
+  return null;
+}
+
+function nextHangout(id, f) {
+  const index = (state.friendHangouts?.[id] || 0) % f.hangouts.length;
+  return f.hangouts[index];
+}
+
+/** 休日・仕事後の確定は phone.js。受信・辞退だけでは一服の順番を進めない。 */
+export function friendInvite(id) {
+  if (!friendHangoutAvailable(id)) return null;
+  const f = friendData(id);
+  const scene = nextHangout(id, f);
+  const messages = friendMemory(id, scene)?.invite || scene.invite || f.invite.messages;
+  return { id: `${FRIEND_PREFIX}inv_${id}_d${state.day}`, sender: id, type: "invitation", friend: true,
+    region: friendHangoutRegion(id), private_schedule: "holiday_or_after_close", accept_event: `friend_${id}`,
+    accept_text: id === "naru" && state.chapter === 5 ? "行くよ" : f.invite.accept_text,
+    messages: messages.slice(), decline_response: { text: f.invite.decline } };
+}
+
+const lastDay = items => items.reduce((last, item) => Math.max(last, item.day ?? -99), -99);
+
+/** 挨拶や一服の結果はいつもの雑談と入れ替える。返事は不要で、通常の話題を飛ばさない。 */
+function friendChat(id, sent, last) {
+  const f = friendData(id);
+  const previous = sent.at(-1);
+  const hasGift = state.owned.includes(BOND_FINALES[id].gift);
+  // 旧保存で第5章の締めくくりに恋愛の選択肢が出た二人。以前の回答を変えず、最初の雑談で友情を伝える。
+  const finale = state.finales[id];
+  const clarify = f.friendGreeting && state.chapter === 5 && finale.chapter === 5 && finale.route === "romance"
+    && !state.flags[`_friend_${id}`] && !sent.some(i => i.msg.type === "chat");
+  const intro = clarify || !sent.length && state.day - last <= 7;
+  const base = { id: `${FRIEND_PREFIX}chat_${id}_d${state.day}`, sender: id, type: "chat", friend: true, friendIntro: intro };
+  let note;
+  if (clarify) note = f.friendGreeting;
+  else if (intro && hasGift) note = f.greeting;
+  else if (previous?.completed && previous.msg.type === "invitation") {
+    note = f.hangouts?.[state.friendHangouts?.[id] - 1]?.followup;
+  }
+  if (note) return { ...base, friendNote: true, messages: [note] };
+  if (!f.chats?.length) return null;
+  const count = sent.filter(i => i.msg.type === "chat" && !i.msg.friendNote).length;
+  let topic = f.chats[count % f.chats.length];
+  // 贈り物や正体の開示が記録されていない旧セーブでは、先の話をしない。
+  if (topic.requiresGift && !hasGift || topic.requiresIdentity && !state.flags._minto_identity_revealed) {
+    topic = f.chats.find(chat => !chat.requiresGift && !chat.requiresIdentity);
+  }
+  return { ...base, messages: topic.m.slice(),
+    replies: topic.r?.map(reply => reply.reopened && state.chapter === 5 ? { ...reply, text: reply.reopened } : reply) };
+}
+
+// 直前の人以外のうち、未読の一服を残す人から。日が合わなければ phone.js で次の候補を選ぶ。
+function friendPriority(intro, invite, lastSender, unread) {
+  if (intro) return 0;
+  if (!invite) return 4;
+  if (invite.sender === lastSender) return 3;
+  return unread ? 1 : 2;
+}
 
 /**
- * 今朝の友人のLIMEの候補（雑談かシーシャのお誘い）。phone.js が1通だけ採る。
- * 何人と友人になっても重ならないよう、全員で間隔を分け合う（data: remake/data/friends.json）:
- * - 友人のLIMEは全員あわせて globalGapDays 日に1通まで。いちばん長く連絡のない相手から順（同じ相手は gapDays 日以上あける）
- * - お誘いは全員あわせて inviteGapDays 日に1回まで。その相手との雑談のあとだけ（最初の連絡は雑談・お誘いは続けない）。
- *   約束のある日は出さず同じ相手の雑談に（物語・恋人の誘いが届く朝と、時刻の合わない日の切り替えは phone.js。バイトの誘いとは重なってよい）。各章の大会当日を除く
+ * 友達になった後の雑談と一服。第1・2・5章の日常の朝に約束を取り、場面カードの章では雑談だけ。
+ * 友人全体で2日に1通、初回は締めくくりから3日、以降は同じ人から4日あける。誘いは雑談の次に全員で6日おき。
+ * 実際の配信は phone.js が朝に1通だけ選ぶ。先約や固定の夜に重なれば雑談に切り替えられるようにする。
  */
 export function friendMessages({ tournamentDay = false, sceneChapter = false } = {}) {
-  // sceneChapter: 場面カード式の第3〜5章（chapters/friend-entry.js）から。日常の朝の端末は無いので phase は見ない。
-  // お誘いの約束は第1・2章の calendar.js 専用なので、第3章以降は雑談だけ（#2022）。
   if (tournamentDay) return [];
-  // 第5章の自由行動は日常ループ（calendar.js）の朝に届く。お誘いは出さず雑談だけ（#2033）。
-  const chatOnly = sceneChapter || chapterFeatureEnabled(state.chapter, "friendChatOnly");
   if (sceneChapter ? !chapterFeatureEnabled(state.chapter, "friendSceneLime")
     : (state.phase !== "daily" || !chapterFeatureEnabled(state.chapter || 1, "friendDailyLime"))) return [];
   const cfg = DB.friends || {};
-  const gap = cfg.gapDays || 4;
-  const all = friendSent();
+  const all = (state.inbox || []).filter(item => String(item.originId || item.id).startsWith(FRIEND_PREFIX));
   if (state.day - lastDay(all) < (cfg.globalGapDays || 2)) return [];
-  const inviteOk = !state.pendingInvite
-    && state.day - lastDay(all.filter((i) => i.msg?.type === "invitation")) >= (cfg.inviteGapDays || 6);
-  const out = [];
-  const due = Object.keys(BOND_FINALES)
-    .filter((id) => settledFriend(id) && hasContact(id) && !(id === "naru" && naruRiftActive(state))) // #2090
-    .map((id) => {
-      const sent = friendSent(id);
-      return { id, sent, last: Math.max(state.finales[id].day || 0, lastDay(sent)) };
-    })
-    .filter((c) => state.day - c.last >= gap && !c.sent.some((i) => !i.read))
-    .sort((a, b) => a.last - b.last);
-  for (const { id, sent } of due) {
+  const invites = all.filter(i => i.msg?.type === "invitation");
+  const inviteOk = !sceneChapter && !state.pendingInvite && state.day - lastDay(invites) >= (cfg.inviteGapDays || 6);
+  const due = [];
+  for (const id of Object.keys(BOND_FINALES)) {
+    if (!friendContact(id)) continue;
+    const sent = all.filter(i => i.msg?.sender === id);
+    const last = Math.max(state.finales[id].day || 0, lastDay(sent));
+    if (state.day - last < (sent.length ? cfg.gapDays || 4 : cfg.firstChatDays || 3) || sent.some(i => !i.read && i.result !== "expired")) continue;
     const f = friendData(id);
-    const chats = sent.filter((i) => i.msg.type === "chat").length;
-    // 出来事前提の雑談は、前提が揃うまで chats[0] へ退避（TL-01: 素焼き贈呈・正体開示は締めくくりで保証される前提だが、旧セーブ等でも先出ししない防御）
-    let pick = f.chats?.length ? chats % f.chats.length : 0;
-    if ((pick === 2 && ["minto", "tsumugi", "rio", "kumicho", "kuraudo", "mashiro", "samechan", "ayatori", "steve", "volk"].includes(id) && !state.owned.includes(BOND_FINALES[id].gift))
-      || (pick === 1 && id === "adam" && !state.owned.includes("suyaki_adam"))
-      || (pick === 1 && id === "minto" && !state.flags._minto_identity_revealed)) pick = 0;
-    const chat = f.chats?.length ? { id: `${FRIEND_PREFIX}chat_${id}_d${state.day}`, sender: id, type: "chat", friend: true,
-      messages: f.chats[pick].m.slice(), replies: f.chats[pick].r } : null;
-    const invite = f.invite ? { id: `${FRIEND_PREFIX}inv_${id}_d${state.day}`, sender: id, type: "invitation", friend: true,
-      private_schedule: "holiday_or_after_close", accept_event: `friend_${id}`, accept_text: f.invite.accept_text,
-      messages: f.invite.messages.slice(), decline_response: { text: f.invite.decline } } : null;
-    const inviteTurn = !chatOnly && inviteOk && sent.at(-1)?.msg?.type === "chat"; // 雑談→お誘い→雑談…（見送った回は雑談のまま次へ）
-    for (const m of inviteTurn ? [invite, chat] : [chat]) if (m && !state.limeRead.includes(m.id)) out.push(m);
+    const chat = friendChat(id, sent, last);
+    const invite = inviteOk && sent.at(-1)?.msg.type === "chat" ? friendInvite(id) : null;
+    const unread = (state.friendHangouts?.[id] || 0) < (f.hangouts?.length || 0);
+    const rank = friendPriority(chat?.friendIntro, invite, invites.at(-1)?.msg.sender, unread);
+    due.push({ rank, last, invited: invite ? lastDay(sent.filter(i => i.msg.type === "invitation")) : -99, invite, chat });
   }
-  return out;
+  due.sort((a, b) => a.rank - b.rank || a.invited - b.invited || a.last - b.last);
+  // 夜に先約があっても別の人の定休日なら昼に会える。全員の誘いが合わないときだけ、代わりの雑談へ。
+  const candidates = [...due.map(({ invite, chat }) => invite || chat), ...due.filter(c => c.invite).map(c => c.chat)];
+  return candidates.filter(m => m && !state.limeRead.includes(m.id));
 }
 
 export const isFriendEvent = (event) => /^friend_/.test(event || "");
@@ -518,20 +605,22 @@ export const isFriendEvent = (event) => /^friend_/.test(event || "");
  */
 export async function playFriendHangout(id) {
   const f = friendData(id);
-  if (!f) return false;
+  if (!f?.hangouts?.length) return false;
   const owner = state;
-  state.friendHangouts ||= {};
-  const n = state.friendHangouts[id] || 0;
-  const v = f.hangouts[n % f.hangouts.length];
-  const name = f.call || callName(id, state, { context: "private" });
+  const n = state.friendHangouts?.[id] || 0;
+  const v = nextHangout(id, f);
+  const name = id === "naru" && state.chapter === 5 ? "なる" : f.call || callName(id, state, { context: "private" });
+  const memory = friendMemory(id, v);
   const result = await play({
     dialogue_id: `remake_friend_${id}`,
     metadata: { bg: `res://assets/backgrounds/${f.bg}`, private_scene: true },
     lines: [
       { speaker: "", text: `${state.slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}${f.place}で、${name}と一服した。` },
       { speaker: id, face: v.arrive.face, text: v.arrive.text, inner: v.arrive.inner },
-      { speaker: "", text: "1台の煙を、急がずに回す。勝ち負けも、試香の数字もない時間だった。" },
+      ...(memory?.line ? [{ speaker: id, face: "normal", text: memory.line }] : []),
+      { speaker: "", text: v.action?.replace("{name}", name) || "1台の煙を、急がずに回す。勝ち負けも、試香の数字もない時間だった。" },
       { speaker: id, face: v.mid.face, text: v.mid.text, inner: v.mid.inner },
+      ...(v.reply ? [{ speaker: "hajime", face: "normal", text: v.reply }] : []),
       { speaker: id, face: v.close.face, text: v.close.text, inner: v.close.inner },
       { type: "apply", stats: { [f.stat]: 2 } },
     ],
@@ -539,6 +628,7 @@ export async function playFriendHangout(id) {
   if (state !== owner || !result || result.cancelled) return false;
   await shareCatSouvenir(id);
   if (state !== owner) return false;
+  state.friendHangouts ||= {};
   state.friendHangouts[id] = n + 1;
   save();
   return true;

@@ -9,9 +9,11 @@
           "text": "一息ついて、店内を見渡す。"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "奥の席に、常連のつむぎがいた。首にヘッドフォンをかけ、タブレットに絵を描いている。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "seat_after",
+          "next_false": "seat_before"
         },
         {
           "speaker": "",
@@ -139,9 +141,11 @@
           "text": "つむぎは小さくうなずいて、ペンを持ち直した。"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "ひびの入ったタブレットを抱える、寡黙な常連客。今日はあの猫の寝方を、少し覚えた。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "cat_after",
+          "next_false": "cat_before"
         },
         {
           "type": "remember",
@@ -237,6 +241,34 @@
             "face": "normal",
             "text": "いつも描いてる子だ。……この子、猫なの？ 煙なの？"
           }
+        ],
+        "cat_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ひびの入ったタブレットを抱える、寡黙な常連客。今日はあの猫の寝方を、少し覚えた。"
+          }
+        ],
+        "cat_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "休憩を終えたつむぎが、エプロンを結び直した。今日はあの猫の寝方を、少し覚えた。"
+          }
+        ],
+        "seat_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "奥の席に、常連のつむぎがいた。首にヘッドフォンをかけ、タブレットに絵を描いている。"
+          }
+        ],
+        "seat_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "休憩に入ったつむぎが、奥の席でヘッドフォンを首にかけ、タブレットに絵を描いている。"
+          }
         ]
       }
     },
@@ -244,9 +276,11 @@
       "dialogue_id": "ch1_tsumugi_second",
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "今日も、つむぎがいつもの席にいる。タブレットに向かって、黙々とペンを走らせていた。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "seat_after",
+          "next_false": "seat_before"
         },
         {
           "speaker": "",
@@ -393,10 +427,10 @@
         },
         {
           "type": "condition",
-          "condition_type": "flag",
-          "flag": "_tsumugi_contest_research",
-          "next_true": "second_research_known",
-          "next_false": "second_research_new"
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 1,
+          "next_true": "sketch_after",
+          "next_false": "sketch_before"
         }
       ],
       "branches": {
@@ -432,6 +466,51 @@
             "face": "",
             "text": "連絡先を交換した時より、つむぎの言葉が少しだけ長く続いた。"
           }
+        ],
+        "sketch_before": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_tsumugi_contest_research",
+            "next_true": "second_research_known",
+            "next_false": "second_research_new"
+          }
+        ],
+        "sketch_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "つむぎが、今の煙を描いた画面を、もう一度こちらに向けてくれた。"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……さっき、ここが丸くなってたの、見えましたか"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "うん。猫が、尻尾を巻いたみたいだった"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "煙の先に、つむぎが小さな耳を二つ描き足した。"
+          }
+        ],
+        "seat_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "今日も、つむぎがいつもの席にいる。タブレットに向かって、黙々とペンを走らせていた。"
+          }
+        ],
+        "seat_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "客足が落ち着いて、つむぎも一休みだ。いつもの席でタブレットに向かっている。"
+          }
         ]
       }
     },
@@ -439,9 +518,11 @@
       "dialogue_id": "ch1_tsumugi_third",
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "自分の炭を替えに立つと、つむぎがいつもの席でタブレットを傾けていた。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "seat_after",
+          "next_false": "seat_before"
         },
         {
           "type": "condition",
@@ -613,16 +694,32 @@
             "text": "……ああいうの、初めてだったから"
           }
         ],
-        "cb_none": []
+        "cb_none": [],
+        "seat_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "自分の炭を替えに立つと、つむぎがいつもの席でタブレットを傾けていた。"
+          }
+        ],
+        "seat_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "自分の炭を替えに立つと、休憩中のつむぎがいつもの席でタブレットを傾けていた。"
+          }
+        ]
       }
     },
     {
       "dialogue_id": "ch1_tsumugi_fourth",
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "今日のつむぎは、いつもと少し様子が違った。タブレットを机に伏せたまま、シーシャを吸っている。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "seat_after",
+          "next_false": "seat_before"
         },
         {
           "speaker": "",
@@ -849,9 +946,11 @@
         ],
         "open_wait": [
           {
-            "speaker": "",
-            "face": "",
-            "text": "何かある気がして、少し離れた場所でグラスを拭いていた。"
+            "type": "condition",
+            "condition_type": "tournament_finished",
+            "tournament_chapter": 4,
+            "next_true": "wait_after",
+            "next_false": "wait_before"
           },
           {
             "speaker": "",
@@ -891,6 +990,34 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "うん。その時に話そう。……この手、何が気になったの？"
+          }
+        ],
+        "seat_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "今日のつむぎは、いつもと少し様子が違った。タブレットを机に伏せたまま、シーシャを吸っている。"
+          }
+        ],
+        "seat_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "接客を終えたつむぎが、奥の席で一服している。今日はタブレットを机に伏せたままだ。"
+          }
+        ],
+        "wait_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "何かある気がして、少し離れた場所でグラスを拭いていた。"
+          }
+        ],
+        "wait_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "少し離れた席で、自分のグラスに浮かんだ氷を眺めていた。"
           }
         ]
       }
@@ -1211,9 +1338,11 @@
       },
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんに断って、つむぎの一台を作った。預かりの素焼きに、いつものラベンダー。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "break_after",
+          "next_false": "break_before"
         },
         {
           "speaker": "",
@@ -1352,6 +1481,20 @@
             "speaker": "tsumugi",
             "face": "normal",
             "text": "……はじめさん。これからも、煙の色を私に見せてください"
+          }
+        ],
+        "break_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんに断って、つむぎの一台を作った。預かりの素焼きに、いつものラベンダー。"
+          }
+        ],
+        "break_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "つむぎが休憩に入る時間に合わせて、一台作った。預かりの素焼きに、いつものラベンダー。"
           }
         ]
       }
@@ -2818,9 +2961,11 @@
       "comment": "SPC13（2026-11-15 オーナー「つむぎはピンク入れよう共感覚で」）。煙の色を打ち明けた固有会話（ch1_tsumugi_smoke_color）を読み終えたあと、tonariの来店で新しい話が無い時に一度（daily/spots.js）。つむぎは煙の色をそのまま言っているだけで、ピンクの別の意味には最後まで気づかない。はじめが勝手に想像する。色は彼女のその時の受け取り方で、はじめの心を読む力にはしない。大会・恋愛の状態に触れない。",
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんに断って、つむぎの一台を作った。今日はラベンダーに、桃を少しだけ足してみた。"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "break_after",
+          "next_false": "break_before"
         },
         {
           "speaker": "",
@@ -2902,7 +3047,23 @@
           "face": "",
           "text": "つむぎはそれ以上は聞かずに、ペンを取った。タブレットの猫の耳に、薄いピンクが一枚足された。"
         }
-      ]
+      ],
+      "branches": {
+        "break_before": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんに断って、つむぎの一台を作った。今日はラベンダーに、桃を少しだけ足してみた。"
+          }
+        ],
+        "break_after": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "休憩に入るつむぎに、一台作った。今日はラベンダーに、桃を少しだけ足してみた。"
+          }
+        ]
+      }
     }
   ]
 }

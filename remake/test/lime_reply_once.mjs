@@ -68,7 +68,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
   };
   const context = vm.createContext({ console, setTimeout: (fn, ms) => { const id = {}; timers.set(id, { fn, ms }); return id; }, clearTimeout: id => timers.delete(id), requestAnimationFrame: noop, document: {}, Math, Date, Set, Promise });
   const modules = new Map();
-  const phone = new vm.SourceTextModule(source + '\nexport { dayLabel, runItem as testRunItem, receiveItem, scheduledInvitation, messageContent, phoneShell, sumiBaitoInvite };', { context });
+  const phone = new vm.SourceTextModule(source + '\nexport { dayLabel, runItem as testRunItem, receiveItem, messageContent, phoneShell, sumiBaitoInvite };', { context });
   await phone.link(async specifier => {
     const key = specifier.split('/').at(-1);
     if (!modules.has(key)) {
@@ -605,4 +605,21 @@ for (const chapter of [3, 5]) test(`Mukai accepted shift replies with one owned 
   await flush(); await f.finish(); await run;
   assert.equal(f.item.log.filter(line => line.stamp === 'st_mukai_master_ack').length, 1);
   assert.equal(f.media[0].content.asset.owner, 'mukai_master');
+});
+
+test('another day is a confirmed reply without a booking, a rejection or strain', async () => {
+  const f = await fixture({ invitation: true, lover: true });
+  Object.assign(f.item.msg, { accept_event: 'date_first_minto', lover: true });
+  const run = f.run();
+  const option = f.picks[0].options.find(o => o.text === '別の日にしよう');
+  assert.ok(option && !option.later, 'different from leaving the reply for later');
+  f.picks[0].resolve(option);
+  await f.finish(); await run;
+  assert.equal(f.item.result, 'postponed');
+  assert.equal(f.item.replyState, 'replied');
+  assert.equal(f.item.done, true);
+  assert.equal(f.item.strain, true);
+  assert.equal(f.original.pendingInvite, undefined);
+  assert.equal(f.item.log.filter(x => x.me).length, 1);
+  assert.match(f.item.log.at(-1).note, /2日後/);
 });

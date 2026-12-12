@@ -20,8 +20,8 @@
       "dialogue_id": "ch5_naru_shop_b",
       "lines": [
         { "speaker": "", "face": "", "text": "閉店前のKEMURIYA。なるが、カウンターを拭きながら顔を上げた。" },
-        { "speaker": "naru", "face": "normal", "text": "博士との勝負、日はまだ決めてないんだってな" },
-        { "speaker": "hajime", "face": "normal", "text": "うん。準備ができたら、こっちから連絡する" },
+        { "speaker": "naru", "face": "normal", "text": "博士との勝負、準備はどうだ？" },
+        { "speaker": "hajime", "face": "normal", "text": "もう少し、試しておきたいことがあるんだ" },
         { "speaker": "naru", "face": "serious", "text": "急かすやつがいたら言え。俺が代わりに文句を言ってやる" },
         { "speaker": "hajime", "face": "smile", "text": "なるがいちばん、急かしそうだけど" },
         { "speaker": "naru", "face": "smile", "text": "……否定はしねえ" },
@@ -274,7 +274,7 @@
         { "speaker": "", "face": "", "text": "客が席へ戻るのを待って、クラウドがこちらに気づいた。耳が、少し赤い。" },
         { "speaker": "hajime", "face": "smile", "text": "クラウドさん、お客さんと曲の話をしてましたね" },
         { "speaker": "kuraudo", "face": "normal", "text": "……前より、少しだけ出る。言葉が" },
-        { "speaker": "kuraudo", "face": "normal", "text": "世界大会の動画、店で流した。常連と、黙って観た" },
+        { "speaker": "kuraudo", "face": "normal", "text": "こないだ、店で決勝の録画を流した。常連と、黙って観た" },
         { "speaker": "kuraudo", "face": "normal", "text": "最後の調整のあと、キミが手を離してから三秒。……誰も、しゃべらなかった" },
         { "speaker": "hajime", "face": "surprise", "text": "（終わったあとの三秒。クラウドさんが、県大会の日に言ってた）" },
         { "speaker": "kuraudo", "face": "smile", "text": "……いい終わり方だった。曲みたいに" },
@@ -1376,6 +1376,164 @@
         { "speaker": "master_hookah", "face": "normal", "text": "上に何か載せるとふさがる。空のままにしておく" },
         { "speaker": "hajime", "face": "normal", "text": "置いてもいいか、先に分かる形だといいですね" },
         { "speaker": "master_hookah", "face": "smile", "text": "私も、そこを考えていた。次に話す時、また見てくれるかな" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_naru_bond_finale",
+      "metadata": { "bond_finale": "naru" },
+      "lines": [
+        { "speaker": "", "face": "", "text": "KEMURIYAのカウンターで、なるが素焼きのハガルを二つ並べた。" },
+        { "speaker": "naru", "face": "normal", "text": "片方は新品。もう片方は、この店を開けた頃から使ってる" },
+        { "speaker": "hajime", "face": "normal", "text": "目、閉じて当てようか" },
+        { "speaker": "naru", "face": "smile", "text": "やってみろ" },
+        { "speaker": "", "face": "", "text": "手のひらに載った方から、焼き菓子みたいな甘い匂いがした。" },
+        { "speaker": "hajime", "face": "normal", "text": "……これだ。バニラが染みてる" },
+        { "speaker": "naru", "face": "normal", "text": "当たり。じゃ、持って帰れ" },
+        { "speaker": "hajime", "face": "surprise", "text": "え？" },
+        { "speaker": "", "face": "", "text": "目を開けると、なるはもう一つのハガルに葉を詰めていた。" },
+        { "speaker": "naru", "face": "normal", "text": "俺が使ったら、また同じとこに甘さを置くだろ" },
+        { "speaker": "naru", "face": "normal", "text": "お前の一台にしたら、どこに残るのか知りたい" },
+        { "speaker": "hajime", "face": "normal", "text": "それで、自分は新品からやり直すんだ" },
+        { "speaker": "naru", "face": "smile", "text": "おう。そっちも確かめに来いよ" },
+        { "type": "condition", "condition_type": "contact", "char_id": "naru", "threshold": 2, "next_false": "lime_exchange" },
+        { "type": "show_cg", "cg_id": "cg_bond_naru", "portrait_only": true },
+        { "speaker": "hajime", "face": "smile", "text": "今度は俺が作る。ここで、これで。目、閉じて待ってて" },
+        { "speaker": "naru", "face": "normal", "text": "ああ。……片目くらいは開けとくけどな" },
+        { "speaker": "", "face": "", "text": "ハガルを包んでから、差し出された拳に、俺の拳を合わせた。" },
+        { "type": "hide_cg", "portrait_only": true },
+        { "type": "apply", "stats": {"insight": 2} }
+      ],
+      "branches": {
+        "lime_exchange": [
+          { "speaker": "hajime", "face": "normal", "text": "日が決まったら連絡するよ。LIME、交換しとこう" },
+          { "speaker": "naru", "face": "normal", "text": "おう。試した葉は書くなよ" },
+          { "type": "set_flag", "flag": "_lime_contact_naru" },
+          { "speaker": "", "face": "", "text": "連絡先を交換した。" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "ch5_kumicho_bond_finale",
+      "metadata": { "bond_finale": "kumicho" },
+      "lines": [
+        { "speaker": "", "face": "", "text": "侠煙堂。竜の湯呑みが二つ、黒革のソファの前に並んでいる。" },
+        { "speaker": "kumicho", "face": "normal", "text": "おう。今日は俺の一服に付き合っちゃくれませんか" },
+        { "speaker": "", "face": "", "text": "神崎さんがホースを差し出した。ドラゴンフルーツの甘さが、静かに残った。" },
+        { "speaker": "hajime", "face": "smile", "text": "……神崎さん、俺ばっかり吸ってませんか" },
+        { "speaker": "kumicho", "face": "normal", "text": "おっと。待つ方が長えのは、お互い様でさ" },
+        { "type": "show_cg", "cg_id": "cg_bond_kumicho", "portrait_only": true },
+        { "speaker": "", "face": "", "text": "神崎さんも自分の吸い口に替えて、一口。二筋の煙が重なった。" },
+        { "speaker": "kumicho", "face": "normal", "text": "この一台は、俺が店を閉めた後の楽しみでね" },
+        { "speaker": "kumicho", "face": "normal", "text": "たまにゃあ、誰かと分けたくなる" },
+        { "type": "hide_cg", "portrait_only": true },
+        { "speaker": "", "face": "", "text": "二人で茶を飲む間に、炭を下ろしたハガルが冷めた。" },
+        { "speaker": "", "face": "", "text": "神崎さんは素焼きを水で洗い、乾いた布でそっと包んだ。" },
+        { "speaker": "kumicho", "face": "normal", "text": "ドラゴンフルーツばかりで、土まで甘くなった。受け取ってくんな" },
+        { "speaker": "hajime", "face": "surprise", "text": "いいんですか。神崎さんの楽しみが……" },
+        { "speaker": "kumicho", "face": "smile", "text": "これで兄弟の作った煙が吸える。楽しみが一つ増えやした" },
+        { "speaker": "hajime", "face": "normal", "text": "……兄弟？" },
+        { "speaker": "kumicho", "face": "normal", "text": "へい。上も下もねえ、兄弟の盃でさ。まずは五厘" },
+        { "speaker": "hajime", "face": "normal", "text": "五厘から、何分までいけますかね" },
+        { "speaker": "kumicho", "face": "normal", "text": "そいつは、こいつで作った煙を吸ってから決めやす" },
+        { "type": "condition", "condition_type": "contact", "char_id": "kumicho", "next_false": "lime_exchange" },
+        { "speaker": "hajime", "face": "smile", "text": "じゃあ次は、俺が神崎さんを待ちます。ここで一台、作らせてください" },
+        { "speaker": "kumicho", "face": "smile", "text": "おう、兄弟。湯呑みはここに出しときやす" },
+        { "type": "apply", "stats": {"guts": 2} }
+      ],
+      "branches": {
+        "lime_exchange": [
+          { "speaker": "hajime", "face": "normal", "text": "日取りを相談したいので、LIMEを交換しませんか" },
+          { "speaker": "kumicho", "face": "normal", "text": "おう。こいつの出し方は覚えやした" },
+          { "type": "set_flag", "flag": "_lime_contact_kumicho" },
+          { "speaker": "", "face": "", "text": "連絡先を交換した。" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "ch5_kuraudo_bond_finale",
+      "metadata": { "bond_finale": "kuraudo" },
+      "lines": [
+        { "speaker": "", "face": "", "text": "カウンターの端に、青いジャケットのCDが一枚、伏せてあった。" },
+        { "speaker": "kuraudo", "face": "normal", "text": "……曲の途中で止めたくなったら、言って" },
+        { "speaker": "hajime", "face": "normal", "text": "止めるんですか？" },
+        { "speaker": "kuraudo", "face": "normal", "text": "俺、話しかけるのが下手だから。……曲が終わると、次をかけちゃう" },
+        { "speaker": "", "face": "", "text": "イントロが終わる前に、クラウドの指が停止ボタンに触れた。" },
+        { "speaker": "hajime", "face": "smile", "text": "止めてほしいです。今、何か言おうとしましたよね" },
+        { "speaker": "", "face": "", "text": "音が止んだ。クラウドがCDの隣に、素焼きのハガルを置いた。" },
+        { "speaker": "kuraudo", "face": "normal", "text": "店を始めた頃から、カシスだけ詰めてきた、……キミに" },
+        { "speaker": "hajime", "face": "surprise", "text": "こんなに大事なもの、俺がもらっていいんですか" },
+        { "speaker": "kuraudo", "face": "normal", "text": "うん。キミは、曲の途中でも、俺の方を見てる" },
+        { "speaker": "kuraudo", "face": "normal", "text": "……同志、って言うとかっこいいんだけど" },
+        { "speaker": "hajime", "face": "normal", "text": "俺、サビしか知らない曲ばっかりですよ" },
+        { "speaker": "kuraudo", "face": "normal", "text": "だから、……友達に、渡したい" },
+        { "type": "condition", "condition_type": "contact", "char_id": "kuraudo", "next_false": "lime_exchange" },
+        { "type": "show_cg", "cg_id": "cg_bond_kuraudo", "portrait_only": true },
+        { "speaker": "hajime", "face": "smile", "text": "受け取ります。今度は、俺の好きな曲も持ってきていいですか" },
+        { "speaker": "kuraudo", "face": "smile", "text": "……うん。途中で、止めるかも" },
+        { "speaker": "hajime", "face": "smile", "text": "何回でもどうぞ" },
+        { "speaker": "", "face": "", "text": "同じイントロが、もう一度流れた。今度は二人で最後まで聴いた。" },
+        { "type": "hide_cg", "portrait_only": true },
+        { "type": "apply", "stats": {"charm": 2} }
+      ],
+      "branches": {
+        "lime_exchange": [
+          { "speaker": "hajime", "face": "normal", "text": "LIME、交換しませんか。聴いた感想、送りたいです" },
+          { "speaker": "kuraudo", "face": "normal", "text": "……うん。一言でも、長くてもいい" },
+          { "type": "set_flag", "flag": "_lime_contact_kuraudo" },
+          { "speaker": "", "face": "", "text": "連絡先を交換した。" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "ch5_phone_master_hookah_1",
+      "lines": [
+        { "speaker": "", "face": "", "text": "電話の画面に、王煙楼から預かった素焼きを映した。" },
+        { "speaker": "hajime", "face": "normal", "text": "これを使うと、どうしても手がゆっくりになるんです" },
+        { "speaker": "master_hookah", "face": "normal", "text": "君の手を見せてくれるかい" },
+        { "speaker": "", "face": "", "text": "台に触れようとして、ひと呼吸置いた。画面の向こうで、王煙楼が笑った。" },
+        { "speaker": "master_hookah", "face": "smile", "text": "私の息を待っていたね。こんなに遠いのに" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_phone_master_hookah_2",
+      "lines": [
+        { "speaker": "", "face": "", "text": "王煙楼が小さな急須を傾けた。俺も湯呑みを手に取った。" },
+        { "speaker": "master_hookah", "face": "normal", "text": "一台の前に、一杯。客の今日を、茶で聞く" },
+        { "speaker": "hajime", "face": "normal", "text": "お茶で、ですか" },
+        { "speaker": "master_hookah", "face": "normal", "text": "君は、さっきから一口も飲まない。話したいことがあるんだね" },
+        { "speaker": "hajime", "face": "smile", "text": "……はい。ちょっと、長くなりますけど" },
+        { "speaker": "master_hookah", "face": "normal", "text": "なら、もう一杯淹れよう" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_phone_master_hookah_3",
+      "lines": [
+        { "speaker": "", "face": "", "text": "画面の端を煙の龍が横切った。向こうで、小さな歓声が上がる。" },
+        { "speaker": "master_hookah", "face": "normal", "text": "入口から、二人ほどのぞいていたからね" },
+        { "speaker": "hajime", "face": "normal", "text": "お客さん、入ってきました？" },
+        { "speaker": "master_hookah", "face": "smile", "text": "まだだよ。入るかどうかは、あの人たちが決める" },
+        { "speaker": "", "face": "", "text": "画面の隅に、湯気の立つ杯が二つ、もう並んでいた。" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_phone_master_hookah_4",
+      "lines": [
+        { "speaker": "hajime", "face": "normal", "text": "日本の店で覚えた言葉、三つ目は何だったんですか" },
+        { "speaker": "master_hookah", "face": "normal", "text": "「また来ます」。客が言う方の言葉だ" },
+        { "speaker": "master_hookah", "face": "normal", "text": "言われると、うれしかった" },
+        { "speaker": "hajime", "face": "smile", "text": "……また、電話します" },
+        { "speaker": "master_hookah", "face": "smile", "text": "ほら。今も、うれしい" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_phone_master_hookah_5",
+      "lines": [
+        { "speaker": "hajime", "face": "normal", "text": "すみません。今日は、次のお客さんが来るまでしか……" },
+        { "speaker": "master_hookah", "face": "normal", "text": "なら、短い一台の話をしよう" },
+        { "speaker": "master_hookah", "face": "normal", "text": "急ぐ人に長い一台を出すと、客は時計を見る" },
+        { "speaker": "master_hookah", "face": "normal", "text": "時計を見ない長さが、ちょうどいい" },
+        { "speaker": "", "face": "", "text": "扉の鈴が鳴った。王煙楼は片手を上げた。" },
+        { "speaker": "master_hookah", "face": "smile", "text": "ほら。ちょうどいい" }
       ]
     }
   ]
