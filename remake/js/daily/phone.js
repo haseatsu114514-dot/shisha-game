@@ -1191,7 +1191,7 @@ function declineConflictingInvites(acceptedItem, opts = {}) {
  * 1件ぶんのやりとり（未読なら吹き出しを流す→返信・誘いの返事）。
  * 返信を選ぶ前に戻る/閉じるで抜けたら、次に開いたときに選択から再開
  */
-async function runItem(item, ui, accepted, { forced = false, onRead = null } = {}) {
+async function runItem(item, ui, accepted, { forced = false, onRead = null, instant = false } = {}) {
   const session = state;
   const m = item.msg;
   const g = ui.gen;
@@ -1200,7 +1200,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
   if (!item.read) {
     for (const msg of m.messages || []) {
       // { me: true, text } は、はじめが先に送っていた一通（LIMEの誤爆・daily/petit-shuraba.js）。自分の吹き出しで出す
-      await drawMessage(ui, msg, msg?.me === true, from);
+      // instant（開いた時点で既に届いていた過去分）は、打ち込み演出を挟まず履歴と同じ出方で一括表示する
+      await drawMessage(ui, msg, msg?.me === true, from, !instant);
       if (!alive()) break;
     }
     if (!alive()) return; // 読み終える前に戻ったら、既読・報酬を付けない
@@ -1443,6 +1444,10 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   const accepted = [];
   const inbox = () => story?.items ?? state.inbox;
   const thread = account => inbox().filter(item => accountOf(item) === account);
+  // 開いた時点で既に届いていた分は「過去分」: トークを開いたら、リアルタイム受信のように
+  // 時差で1件ずつ流さず、開いた瞬間にまとめて出す（オーナー指摘 2026-12-13）。
+  // 開いた後に届く分と、場面の中で届く物語分（story）は従来どおり1件ずつ流す。
+  const backlog = story ? null : new Set(inbox());
   const title = story?.title ?? (story?.sequential && state.phase === "tournament" ? "大会当日" : `DAY ${chapterDay(state)}`);
   const ui = phoneShell({ time: story?.time ?? clockNow(), title, signal });
   ui.inviteOptions = { fixedNight };
@@ -1591,14 +1596,15 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       ui.chat.append(el("p.lime-tip", { text: "返事は下のボタンから選ぶ。雑談の返事は、届いた日のうちに。", dataset: { test: "lime-tutorial-thread" } }));
       threadTutorial = false;
     }
-    // 既読ぶんは履歴としてすぐ出し、未読・返事待ちを順に流す
+    // 既読ぶんは履歴としてすぐ出す。未読も、開いた時点で届いていた過去分は一括表示し、
+    // 開いた後に届いた分だけを順に流す（返事待ちの操作はどちらも従来どおり）
     if (!item) drawHistory(items.filter((i) => i.read), ui);
     for (const it of items) {
       if (!ui.live(g)) return;
       if (it.read && it.done) continue;
       const previous = items[items.indexOf(it) - 1];
       if (!item && !it.read && (!previous || it.day !== previous.day || it.chapter !== previous.chapter)) ui.note(dayLabel(it), ".day");
-      const result = await runItem(it, ui, accepted, { forced: !!story, onRead: story?.onRead });
+      const result = await runItem(it, ui, accepted, { forced: !!story, onRead: story?.onRead, instant: !!backlog?.has(it) });
       if (active() && it.done) story?.onRead?.();
       if (result === "deferred" && ui.live(g)) { showList(); return; }
     }
