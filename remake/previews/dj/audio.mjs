@@ -1,6 +1,7 @@
-import { createSet, resumeMix, playDeck, pauseMix, beatAt, gains, lowCutDb, mod, updateSet, chooseTrack, nudgeDeck, cancelReserve } from './model.mjs';
+import { createSet, resumeMix, playDeck, pauseMix, beatAt, gains, lowCutDb, mod, clamp, PHRASE, updateSet, chooseTrack, nudgeDeck, cancelReserve, scratchRemaining } from './model.mjs';
 import { TRACKS, SETS, buildBufferTrackData, previewBeat } from './tracks.mjs';
 import { FEEL } from './feel.mjs';
+import { scratchCut, scratchPair, playStroke, crowdSwell } from './scratch.mjs';
 
 const CLIP_BARS = 2, CLIP_SECONDS = 3.5;
 export class TrackLoadError extends Error {}
@@ -17,7 +18,7 @@ async function loadDeck(context, key, signal) {
   return { ...await buildBufferTrackData(buffer, cfg, signal), buffer, trimDb: cfg.trimDb };
 }
 
-function loadClip(context, key, signal, priority) {
+export function loadClip(context, key, signal, priority) {
   return decodeTrack(context, key, new URL(`./clips/${key}.flac`, import.meta.url), signal, priority);
 }
 
@@ -38,6 +39,24 @@ function disconnectVoice(voice) {
   voice.filter?.disconnect();
   voice.gain.disconnect();
   voice.meter?.disconnect();
+}
+
+// Estimate the kick/bass level of one bar, once per transition. Two low-pass
+// stages give a corner near 125 Hz. Avoid copying a whole decoded channel.
+function barBass(track, beat) {
+  const { buffer, beats, nativeBpm, firstBeat } = track;
+  const rate = buffer.sampleRate, seconds = 60 / nativeBpm;
+  const start = Math.round((firstBeat + mod(beat, beats) * seconds) * rate);
+  const samples = new Float32Array(Math.round(4 * seconds * rate));
+  buffer.copyFromChannel(samples, 0, start);
+  const alpha = 1 - Math.exp(-2 * Math.PI * 195 / rate);
+  let a = 0, b = 0, energy = 0;
+  for (let i = 0; i < samples.length; i++) {
+    a += alpha * (samples[i] - a);
+    b += alpha * (a - b);
+    energy += b * b;
+  }
+  return 10 * Math.log10(Math.max(1e-6, energy / samples.length)) + (track.trimDb || 0);
 }
 
 /** The pads act on the stereo mix after the fader and automatic EQ. Neither deck ever stops or seeks. */
@@ -89,14 +108,16 @@ class BeatFx {
 
 export class DJAudio {
   constructor(Context = globalThis.AudioContext, options = {}) {
-    this.set = SETS[options.setIndex ?? 0];
+    const set = SETS[options.setIndex ?? 0];
+    this.set = options.opening ? { ...set, tracks: [...options.opening] } : set;
     this.loadTrack = options.loadTrack || loadDeck;
     this.loadPreview = options.loadPreview || (options.loadTrack ? null : loadClip);
     this.Context = Context; this.mix = createSet(this.set, options.rng || Math.random, { allowance: options.allowance || 0, ...(options.entry || {}) }); this.context = null; this.voices = [null, null];
     this.cache = new Map(); this.clips = new Map(); this.tracks = [null, null];
     this.loading = new AbortController();
     this.retiring = new Set(); this.volume = .18; this._muted = false; this.busy = false; this.disposed = false; this.revision = 0;
-    this.effects = null;
+    this.effects = null; this.bassTrim = 0;
+    this.cut = null; this.swell = null; this.cheerVoice = null;
     this.previewing = null; this.previewGen = 0; // 試聴 (DJK06): the card being listened to, and a counter so a slow load never plays after another card was picked
   }
   get now() { return this.context?.currentTime || 0; }
@@ -108,6 +129,81 @@ export class DJAudio {
     if (!this.effects || !this.mix.running || !this.mix.cue || this.muted || !this.volume || this.context.state !== 'running') return false;
     if (this.fx !== name) this.effects.set(name, this.now);
     return true;
+  }
+  // One-shots and scratch strokes share the music volume/mute and cleanup, but
+  // stay independent of both deck transports, their EQ and the crossfader.
+  effectVoice(buffer) {
+    const source = this.context.createBufferSource(), gain = this.context.createGain();
+    const voice = { source, gain, stopped: false };
+    source.buffer = buffer; source.connect(gain); gain.connect(this.output);
+    this.retiring.add(voice);
+    source.onended = () => {
+      if (voice === this.cheerVoice) this.cheerVoice = null;
+      disconnectVoice(voice); this.retiring.delete(voice);
+    };
+    return voice;
+  }
+  cheer(intensity = 1) {
+    if (!this.mix.running || this.muted || !this.volume || !(intensity > 0) || this.cheerVoice) return false;
+    this.swell ??= crowdSwell(this.context);
+    const voice = this.cheerVoice = this.effectVoice(this.swell);
+    voice.gain.gain.value = Math.min(1, intensity);
+    voice.source.start(this.now);
+    return true;
+  }
+  get scratchVoice() { return this.cut?.touch ?? this.cut?.voices.values().next().value ?? null; }
+  /** A tap plays one out-and-back gesture. A continuous rub can add at most
+   * one more per eighth note, regardless of pointer event frequency. */
+  scratch(speed, deckId) {
+    if (!Number.isFinite(speed) || !speed) { this.releaseScratch(); return false; }
+    const cut = this.cut, now = this.now, m = this.mix;
+    if (!m.running || m.phase !== 'scratch' || this.muted || !this.volume || !cut || cut.deck !== deckId) return false;
+    const master = m.decks[m.master], step = 15 / master.bpm;
+    const deadline = now + scratchRemaining(m, now) * 4 * step;
+    if (deadline - now < .01) return false;
+    const position = beatAt(master, now) * 4;
+    const slot = Math.ceil(position - .08); // catch a touch up to 10 ms after a sixteenth
+    const grid = now + (slot - position) * step;
+    const play = (stroke, at) => {
+      if (deadline - at < .01) return null;
+      const v = this.effectVoice(stroke.sign > 0 ? cut.forward : cut.reverse);
+      cut.voices.add(v);
+      playStroke(v, stroke, at, deadline);
+      return v;
+    };
+    // A quiet, immediate contact fills the wait for the grid. Follow one
+    // genuine reversal at the start of the gesture, without retriggering on jitter.
+    const sign = Math.sign(speed), touch = cut.touch;
+    const turn = touch && !touch.turned && sign !== touch.sign && now - touch.at >= .032 && now < touch.end;
+    if (slot > cut.nextSlot || turn) {
+      if (turn) this.fadeStroke(touch, now);
+      const wait = grid - now;
+      const v = play({ sign, peak: 1.25, level: wait > .03 && !turn ? .47 : .23,
+        duration: Math.min(.095, Math.max(.06, wait + .005)) }, now);
+      cut.touch = Object.assign(v, { sign, at: now, turned: !!turn });
+    }
+    if (slot < cut.nextSlot) return true;
+    cut.nextSlot = slot + 2;
+    const [push, pull] = scratchPair(speed, slot, step);
+    play(push, Math.max(now, grid));
+    play(pull, grid + step);
+    return true;
+  }
+  // Lifting the finger lets the scheduled pair finish. Leaving the bonus,
+  // muting or pausing also cancels strokes which have not started yet.
+  releaseScratch() { if (this.cut) this.cut.touch = null; }
+  fadeStroke(voice, now) {
+    const p = voice.gain.gain, from = p.value;
+    p.cancelScheduledValues(now); p.setValueAtTime(from, now); p.linearRampToValueAtTime(0, now + .006);
+    this.stopVoice(voice, now + .007);
+    this.cut.voices.delete(voice);
+  }
+  stopScratch() {
+    if (!this.cut) return;
+    const now = this.now;
+    for (const voice of this.cut.voices) this.fadeStroke(voice, now);
+    this.cut.touch = null;
+    this.cut.nextSlot = -Infinity;
   }
   async decodeDeck(key) {
     const context = this.context;
@@ -162,7 +258,11 @@ export class DJAudio {
         this.initialResume.catch(() => {});
       }
       // The first attempt may have loaded just one deck. Retry the missing track before starting the set.
-      if (this.mix.phase === 'idle') await Promise.all([this.ensure(0), this.ensure(1)]);
+      if (this.mix.phase === 'idle') {
+        const decks = Promise.all([this.ensure(0), this.ensure(1)]);
+        if (!this.muted && this.volume) this.swell ??= crowdSwell(this.context);
+        await decks;
+      }
       if (deckId !== null) { onAir = this.mix.running; await this.ensure(deckId); onAir = false; }
       await (this.initialResume || this.context.resume()); this.initialResume = null;
       if (this.disposed || revision !== this.revision) {
@@ -172,6 +272,12 @@ export class DJAudio {
       if (this.context.state !== 'running') throw new Error('音声の開始が許可されませんでした。▶を押してください');
       if (deckId === null) resumeMix(this.mix, this.now);
       else if (!playDeck(this.mix, deckId, this.now)) return false;
+      const cue = this.mix.cue;
+      if (deckId === cue?.to && cue.pressed) {
+        const from = this.tracks[cue.from], to = this.tracks[cue.to];
+        this.bassTrim = from.buffer.copyFromChannel && to.buffer.copyFromChannel
+          ? clamp(.4 * (barBass(to, PHRASE / 2) - barBass(from, cue.start + PHRASE / 2 - 4)), -3, 3) : 0;
+      }
       if (!this.effects && this.context.createDelay && this.context.createOscillator) this.effects = new BeatFx(this.context, this.output, this.mix.decks[this.mix.master]);
       for (let id = 0; id < 2; id++) if (this.mix.decks[id].playing && !this.voices[id]) this.spawn(id);
       this.setMix(this.mix.mix); this.setVolume(this.volume);
@@ -198,7 +304,7 @@ export class DJAudio {
     source.playbackRate.value = d.bpm / track.nativeBpm;
     // Automatic low cut (bass swap) tied to the crossfader; skipped when the context has no filters.
     const filter = context.createBiquadFilter ? context.createBiquadFilter() : null;
-    if (filter) { filter.type = 'lowshelf'; filter.frequency.value = 220; filter.gain.value = lowCutDb(this.mix.mix)[id]; source.connect(filter); filter.connect(gain); }
+    if (filter) { filter.type = 'lowshelf'; filter.frequency.value = 220; this.setBass(filter.gain, id, true); source.connect(filter); filter.connect(gain); }
     else source.connect(gain);
     const meter = context.createAnalyser(); meter.fftSize = this.meterData.length;
     gain.connect(meter); meter.connect(this.effects?.input ?? this.output);
@@ -226,9 +332,14 @@ export class DJAudio {
   killVoice(id) {
     const voice = this.voices[id];
     if (voice) { this.stopVoice(voice); disconnectVoice(voice); this.voices[id] = null; }
+    // A cancelled reservation must also cancel the pending cut on the live
+    // deck. At handover, remove any remaining compensation for the blend.
+    const live = this.voices[this.mix.master];
+    if (live?.filter) this.setBass(live.filter.gain, this.mix.master);
   }
   clearVoices() {
     this.effects?.disconnect(); this.effects = null;
+    this.stopScratch(); this.cheerVoice = null;
     for (const voice of [...this.voices, ...this.retiring]) if (voice) {
       this.stopVoice(voice); disconnectVoice(voice);
     }
@@ -242,6 +353,23 @@ export class DJAudio {
     this.output.gain.cancelScheduledValues(this.now); this.output.gain.setValueAtTime(0, this.now);
     await this.context.suspend();
   }
+  // While the fader is near centre, trade bass on the downbeat of bar 5,
+  // even if the player's finger stays still. A hard cut follows the finger.
+  setBass(param, id, initial = false) {
+    const { mix: x, cue, decks, master } = this.mix, now = this.now;
+    const blend = cue?.pressed && x >= .4 && x <= .6;
+    const from = blend && decks[cue.from];
+    const swap = blend && from.at + ((cue.start + cue.end) / 2 - from.beat) * 60 / from.bpm;
+    const owner = blend ? (now < swap ? cue.from : cue.to) : cue?.pressed ? Number(x > .5) : master;
+    // Ease modest, opposite trims in towards centre and out again at the
+    // ends. A breakdown leading into a heavy kick still has a natural lift.
+    const trim = cue?.pressed ? this.bassTrim * Math.min(1, x / .36, (1 - x) / .36) : 0;
+    const level = deck => lowCutDb(x, deck)[id] + (deck !== id ? 0 : id === cue?.from ? trim : -trim);
+    const db = level(owner);
+    if (initial) param.value = db;
+    else { param.cancelScheduledValues(now); param.setTargetAtTime(db, now, .006); }
+    if (blend && now < swap) param.setTargetAtTime(level(cue.to), swap, .005);
+  }
   setMix(value) {
     this.mix.mix = Math.max(0, Math.min(1, Number(value)));
     if (!this.context) return;
@@ -249,14 +377,41 @@ export class DJAudio {
       const p = this.voices[id]?.gain.gain;
       if (p) { p.cancelScheduledValues(this.now); p.setValueAtTime(p.value, this.now); p.linearRampToValueAtTime(g * 10 ** ((this.tracks[id]?.trimDb || 0) / 20), this.now + .012); }
       const f = this.voices[id]?.filter?.gain;
-      if (f) f.setTargetAtTime(lowCutDb(this.mix.mix)[id], this.now, .03);
+      if (f) this.setBass(f, id);
     });
   }
   setVolume(value) {
     this.volume = Math.max(0, Math.min(.5, Number(value)));
-    if (this.muted || !this.volume) this.effects?.set(null, this.now, true);
-    const duck = this.previewing ? FEEL.preview.duck : 1; // 試聴のあいだ、手元で聞こえる今の曲を少し下げる（フロアの曲は流れ続けた扱い）
-    if (this.output) this.output.gain.setTargetAtTime(this.muted || !this.mix.running ? 0 : this.volume * duck, this.now, .012);
+    if (this.muted || !this.volume) {
+      this.effects?.set(null, this.now, true);
+      this.stopScratch(); this.stopVoice(this.cheerVoice, this.now + .04);
+    }
+    if (!this.output) return;
+    const now = this.now, volume = this.muted || !this.mix.running ? 0 : this.volume;
+    const air = this.output.gain, v = this.previewing;
+    // Drop both envelopes on a new selection, volume change or mute. A future
+    // duck from an old card must never turn down the live deck.
+    air.cancelScheduledValues(now);
+    v?.gain.gain.cancelScheduledValues(now);
+    if (!v || !volume || now >= v.until - .15) {
+      air.setTargetAtTime(volume, now, .012);
+      v?.gain.gain.setTargetAtTime(0, now, .008);
+      return;
+    }
+    const ear = v.gain.gain, level = volume * FEEL.preview.level * 10 ** ((TRACKS[v.key].trimDb || 0) / 20);
+    if (now < v.start) air.setTargetAtTime(volume, now, .012);
+    // Hear the two grooves together for two beats, then bring the candidate
+    // forward. Restore the live deck on the audio clock even between frames.
+    if (now < v.blendEnd) {
+      const at = Math.max(now, v.start);
+      air.setTargetAtTime(volume * Math.max(Math.SQRT1_2, FEEL.preview.duck), at, .012);
+      ear.setTargetAtTime(level * Math.SQRT1_2, at, .008);
+    }
+    const solo = Math.max(now, v.blendEnd);
+    air.setTargetAtTime(volume * FEEL.preview.duck, solo, .035);
+    ear.setTargetAtTime(level, solo, .035);
+    air.setTargetAtTime(volume, v.until - .15, .035);
+    ear.setTargetAtTime(0, v.until - .15, .025);
   }
   /** 試聴 (DJK06, #2456 §3): the player listens to a candidate for a few seconds, like a DJ on one ear of the headphones. Its loudest
    *  bars play at the playing tempo on their own path (not the meters), and the music the player hears dips meanwhile. The floor, the
@@ -284,14 +439,20 @@ export class DJAudio {
     }
     if (gen !== this.previewGen || this.disposed || !this.context || this.context.state !== 'running' || !this.mix.running) return false;
     const c = this.context, now = this.now, master = this.mix.decks[this.mix.master];
+    // Measure phase only after decoding. Catch the next beat if it is close,
+    // otherwise start immediately at the same fraction of a beat as the deck.
+    const beat = 60 / master.bpm, rate = master.bpm / cfg.bpm;
+    const phase = mod(beatAt(master, now), 1), wait = (1 - phase) * beat;
+    const start = wait <= .12 ? now + wait : now;
+    if (wait > .12) offset += phase * 60 / cfg.bpm;
+    const duration = Math.min(len, (buffer.duration - offset) / rate);
+    if (!(duration > .2)) return false;
     const source = c.createBufferSource(), gain = c.createGain();
-    source.buffer = buffer; source.playbackRate.value = (master?.bpm || cfg.bpm) / cfg.bpm;
+    source.buffer = buffer; source.playbackRate.value = rate; gain.gain.value = 0;
     source.connect(gain); gain.connect(c.destination);
-    const level = this.muted ? 0 : this.volume * P.level * 10 ** ((cfg.trimDb || 0) / 20);
-    gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(level, now + .06);
-    gain.gain.setValueAtTime(level, now + len - .25); gain.gain.linearRampToValueAtTime(0, now + len);
-    source.start(now, offset, len + .05);
-    const voice = { key, source, gain, until: now + len, stopped: false };
+    const voice = { key, source, gain, start, blendEnd: start + Math.min(2 * beat, duration / 2), until: start + duration, stopped: false };
+    try { source.start(start, offset, duration * rate); }
+    catch { disconnectVoice(voice); return false; }
     source.onended = () => {
       disconnectVoice(voice);
       this.retiring.delete(voice);
@@ -305,12 +466,12 @@ export class DJAudio {
     ++this.previewGen;
     const v = this.previewing; if (!v) return;
     this.previewing = null;
-    const now = this.now;
+    const now = this.now, level = v.gain.gain.value;
     v.gain.gain.cancelScheduledValues(now);
-    v.gain.gain.setValueAtTime(v.gain.gain.value, now);
+    v.gain.gain.setValueAtTime(level, now);
     v.gain.gain.linearRampToValueAtTime(0, now + .03);
     this.retiring.add(v);
-    this.stopVoice(v, now + .04);
+    this.stopVoice(v, now < v.start ? now : now + .04);
     this.setVolume(this.volume);
   }
   applyRate(id) { const t = this.tracks[id]; if (t) this.voices[id]?.source.playbackRate.setValueAtTime(this.mix.decks[id].bpm / t.nativeBpm, this.now); }
@@ -318,18 +479,30 @@ export class DJAudio {
   /** 選曲: load the picked candidate on the empty deck (see model chooseTrack). */
   choose(index) {
     const picked = chooseTrack(this.mix, index, this.now);
-    if (picked) { this.stopPreview(); this.clips.clear(); }
+    if (picked) { this.stopScratch(); this.cut = null; this.stopPreview(); this.clips.clear(); }
     if (picked && this.context) { this.tracks[picked.id] = null; this.ensure(picked.id).catch(() => {}); }
     return picked;
   }
   /** Advance the set and apply what changed to the audio graph. Call every frame. */
-  update() {
-    if (this.previewing && this.now >= this.previewing.until) this.stopPreview(); // the few seconds are over
-    const view = updateSet(this.mix, this.now);
+  update(now = this.now) {
+    if (this.previewing && now >= this.previewing.until) this.stopPreview(); // the few seconds are over
+    const view = updateSet(this.mix, now);
+    if (this.cut && !this.mix.scratch) { this.stopScratch(); this.cut = null; }
+    if (this.cut) for (const voice of this.cut.voices) {
+      if (now < voice.end) continue;
+      if (voice === this.cut.touch) this.cut.touch = null;
+      this.cut.voices.delete(voice);
+      if (this.retiring.has(voice)) this.stopVoice(voice, now);
+    }
     if (view.retuned != null) this.applyRate(view.retuned); // a slip starts or settles: the incoming track runs a little fast or slow (DJG)
     if (view.stopped != null) {
       this.effects?.set(null, this.now, true); // no held pad or echo in selection / results
       const id = view.stopped;
+      const track = this.tracks[id];
+      if (this.mix.scratch && track) {
+        const beat = mod(beatAt(this.mix.decks[id], this.now), track.beats);
+        this.cut = scratchCut(this.context, track, beat, id);
+      }
       this.killVoice(id);
       this.cache.delete(view.transition.from);
       // Keep the outgoing waveform until the deck display changes.
@@ -360,6 +533,7 @@ export class DJAudio {
     this.disposed = true; ++this.revision; this.stopPreview();
     this.loading.abort();
     pauseMix(this.mix, this.now); this.clearVoices();
+    this.cut = null; this.swell = null;
     this.cache.clear(); this.clips.clear(); this.tracks = [null, null];
     this.output?.disconnect(); this.analyser?.disconnect();
     await this.context?.close();
