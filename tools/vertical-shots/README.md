@@ -94,6 +94,17 @@ node shoot_vertical.mjs ./before
 | `--headed` | ブラウザの画面を見せながら撮る（動きを確かめたいとき） |
 | `--no-seed` | 乱数の固定を外す（ふつうは使わない） |
 
+### タイトルだけ横画面を起動しない実験（#5186）
+
+通常起動と `verticalTitle=1` で同じタイトルを撮ります。起動待ちは両方とも縦の「はじめから」ボタンです。
+ほかの場面の出力と混ざらないよう、下の例は専用のサブフォルダを使います。
+
+```bash
+node shoot_vertical.mjs ./before/title --only 01-title,02-title-save,03-title-config,04-title-gallery
+node shoot_vertical.mjs ./after/title --only 01-title,02-title-save,03-title-config,04-title-gallery --base 'http://127.0.0.1:8123/remake/?verticalTitle=1'
+node compare_shots.mjs ./before/title ./after/title --out ./diff/title --threshold 0
+```
+
 ## 6. 変更後（after）を撮って見比べる
 
 1. 変更したブランチを別フォルダに出して、手順 2 と同じく `bash tools/ci/lfs_images.sh fetch` をします。

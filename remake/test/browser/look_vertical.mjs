@@ -643,6 +643,45 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "sheet");
   }, { ...WIDE, pageEntry: entry });
 
+  // #5186: 横タイトルなしで起動し、保存の変化・確かめ・設定を縦のボタンとキーで扱う。
+  await check("vertical-title-without-source-menu", async page => {
+    const ready = () => page.locator(".vt-tt-ready").waitFor();
+    const noSource = async () => {
+      assert.equal(await page.locator("#screen .title, #screen .title-art, #screen .title-menu, #screen button").count(), 0);
+      assert.equal(await page.evaluate(() => window.__titleArtTiming), undefined, "横の絵の登場処理も通らない");
+    };
+    await ready();
+    await noSource();
+    const resume = page.locator(t("vt-title-continue"));
+    assert(await resume.isDisabled());
+    await page.keyboard.press("ArrowUp");
+    await page.locator(`${t("vt-title-config")}[aria-current="true"]`).waitFor();
+    await page.keyboard.press("Enter");
+    await waitScene(page, "sheet");
+    await page.keyboard.press("Escape");
+    await ready();
+    assert.equal(await page.locator(t("vt-title-config")).getAttribute("aria-current"), "true");
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      Object.assign(core.newGame(), { chapter: 1, phase: "daily", day: 7 });
+      core.save();
+      window.dispatchEvent(new StorageEvent("storage", { key: core.SAVE_KEY }));
+    });
+    await resume.getByText(/DAY 7/).waitFor();
+    assert(await resume.isEnabled());
+    assert.equal(await resume.locator(".vt-tt-note").textContent(), "第1章 DAY 7・昼");
+    const art = await page.locator(".vt-tt-art").getAttribute("src");
+    assert(art);
+    await page.locator(t("vt-title-new")).tap();
+    const dialog = page.locator(t("vt-title-dialog-art"));
+    await dialog.waitFor();
+    assert(await dialog.evaluate((node, url) => node.style.backgroundImage.includes(url), art));
+    await page.locator(t("vt-cancel-new")).tap();
+    await ready();
+    await noSource();
+    assert(await resume.isEnabled());
+  }, { ...TALL, pageEntry: `${entry}&verticalTitle=1`, pageReadySelector: t("vt-title-new") });
+
   await check("title-menu-sync-keeps-rows-and-does-not-restart-entry", async (page) => {
     await waitScene(page, "title");
     const menu = page.locator(t("vt-title-menu"));

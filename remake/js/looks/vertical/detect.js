@@ -221,6 +221,10 @@ export function detectState(own = [], vertical = document.documentElement.datase
     return GAP; // 会話の素材待ちの間
   } else {
     const live = screen?.querySelector(":scope > :not(.done)");
+    // 縦専用タイトルには判定用の横メニューも、重なりを調べる横の描画面もない。
+    if (vertical && body.dataset.screen === "title" && live?.hasAttribute("data-vertical-title")) {
+      return { kind: "scene", name: "title" };
+    }
     if (!live || !live.childElementCount && !live.textContent.trim()) return GAP; // 前の画面を片付けて、次が出るまでの間
     if (body.dataset.screen === "map" && live.matches(".map")) {
       // 案内の箱のボタン（駅の行き先・第2章の配達メモなど）は、一覧に写す（vertical/map.js）
