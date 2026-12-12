@@ -288,8 +288,12 @@ try {
     await page.locator('#pad-word').filter({ hasText: /^離す$/ }).waitFor();
     await touch('touchEnd');
     await until(page, '挽き上げ', s => s.step === 'pull');
+    await page.waitForFunction(() => document.getElementById('scene').style.getPropertyValue('--lift-travel'));
+    const distance = await page.locator('#scene').evaluate(el => parseFloat(el.style.getPropertyValue('--lift-travel')));
+    assert(distance >= 64);
     await touch('touchStart', x, y);
-    await touch('touchMove', x, y - 16);
+    await touch('touchMove', x, y - distance / 2);
+    await until(page, '器の下から挽き始めても半分の移動で半分の高さになる', s => Math.abs(s.handY - .5) < .02);
     await touch('touchCancel');
     assert.deepEqual((await snap(page)).pulls, [], 'OSに中断された指は採点しない');
     const pad = await page.locator('#pad').boundingBox();

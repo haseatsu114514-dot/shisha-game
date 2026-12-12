@@ -245,6 +245,8 @@ function fit() {
   const ratio = pixelRatio * w / view.w;
   const pr = fullQuality ? Math.min(2, Math.max(1, ratio)) : Math.min(1.5, ratio);
   view.h = view.w * h / w;
+  view.scale = w / view.w;
+  $('scene').style.setProperty('--span', w + 'px');
   view.pr = pr;
   canvas.width = Math.round(view.w * pr);
   canvas.height = Math.round(view.h * pr);
@@ -649,18 +651,25 @@ function positionHand(event) {
   input.handY = clamp01((bottom - event.clientY) / travel);
 }
 
+// 底から口までの距離を基準にする。浅い器でも細かな調整ができるよう、指の移動には最低幅を持たせる。
+function pullStroke() {
+  const { bottom, top } = pullBounds(view, viewParams, gl3d);
+  return {
+    start: bottom * view.scale,
+    travel: Math.max(64, view.w * view.scale * .215, (bottom - top) * view.scale),
+  };
+}
+
 function touchClay(event) {
   if (!canTouch() || hand || keyHold || event.button !== 0) return;
   const target = event.currentTarget;
   const rect = target.getBoundingClientRect();
   hand = { id: event.pointerId, rect, bottom: rect.bottom, travel: rect.height,
     startX: event.clientX, startY: event.clientY, stage: s.step, depth: s.depth };
-  if (target === $('scene') && s.step === 'pull' && viewParams) {
-    // 途中で背が伸びても同じ速度で挽けるよう、触れた瞬間の器の底と口の距離を使う。
-    const { bottom, top } = pullBounds(view, viewParams, gl3d);
-    const scale = rect.height / view.h;
-    hand.travel = Math.max(64, (bottom - top) * scale);
-    hand.bottom = Math.min(rect.top + bottom * scale, event.clientY + hand.travel * 0.15);
+  if (s.step === 'pull' && viewParams) {
+    // 土が高くなっても、前の回と同じ所から挽ける。上へ動いた分を最初の1pxから反映する。
+    hand.travel = pullStroke().travel;
+    hand.bottom = event.clientY;
   }
   sfx.start();
   target.setPointerCapture(event.pointerId);
@@ -1054,6 +1063,11 @@ function frame(now) {
   } else {
     spawnSlip(fx, view, s, viewParams, dt, reduced);
     draw(view, s, viewParams, fx);
+  }
+  if (playing && s.step === 'pull' && !hand) {
+    const stroke = pullStroke();
+    setStyle($('scene'), '--lift-start', Math.round(stroke.start) + 'px');
+    setStyle($('scene'), '--lift-travel', Math.round(stroke.travel) + 'px');
   }
   updateUI();
   // 水を含んだ壁をこする音も、指の位置と回転に合わせる。

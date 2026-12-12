@@ -65,7 +65,7 @@ export function createThrow(tier = 'normal') {
     tier: t, cfg: TIER_PARAMS[t],
     step: 'center', time: 0, stepTime: 0, speed: 0, angle: 0, wasPress: false, needRelease: false, done: false,
     speedState: 'slow', offBand: {}, scores: {},
-    pressure: 0, overHold: 0, wobble: 1, collapses: 0, centerHalf: false,
+    pressure: 0, centerStart: null, overHold: 0, wobble: 1, collapses: 0, centerHalf: false,
     depth: 0, pierced: false,
     pull: null, pulls: [], guide: 0, handY: 0,
     shapeX: 0, shapeGrab: null, shapeMoved: 0, holdTime: 0, shape: null,
@@ -179,6 +179,8 @@ export function step(s, dt, input = {}) {
 
   switch (s.step) {
     case 'center': {
+      // 最初に土を押さえるまで、手順を読んだり回転を合わせたりする時間は採点に入れない。
+      if (press) s.centerStart ??= s.stepTime;
       // 手を中央に寄せる距離で押す強さを決める。指を止めたら力も安定する。
       const limit = easy ? CENTER.sweet : 1;
       if (press && Number.isFinite(input.squeeze) && (!easy || input.squeeze >= CENTER.sweet)) {
@@ -205,7 +207,7 @@ export function step(s, dt, input = {}) {
       }
       if (!s.centerHalf && s.wobble < 0.5) { s.centerHalf = true; events.push({ type: 'centerHalf' }); }
       if (s.wobble <= CENTER.done) {
-        const score = 100 - s.collapses * 18 - Math.max(0, s.stepTime - CENTER.budget) * 3 - offBandPenalty(s, 'center', 4);
+        const score = 100 - s.collapses * 18 - Math.max(0, s.stepTime - s.centerStart - CENTER.budget) * 3 - offBandPenalty(s, 'center', 4);
         s.wobble = 0;
         s.pressure = 0;
         finishStep(s, 'center', easy ? 100 : score, events);

@@ -399,11 +399,13 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
 // 指を止めると力が安定する。深さは指定したところで止まり、戻しても穴は埋まらない。
 {
   const s = createThrow('normal');
+  run(s, 12, { pedal: mid('center') });
   run(s, 2, { pedal: mid('center'), press: true, squeeze: .61 });
   assert(Math.abs(s.pressure - .61) < .01 && s.wobble < .65);
   run(s, 3, { pedal: mid('center'), press: true, squeeze: .61 });
   assert.equal(s.step, 'open');
   assert.equal(s.depth, 0);
+  assert.equal(s.scores.center, 100, '手順を読む間は減点しない');
   run(s, .6, { pedal: mid('open') });
   run(s, 1.2, { pedal: mid('open'), press: true, dig: .45 });
   assert.equal(s.depth, .45);

@@ -143,7 +143,7 @@ html[data-safe-frame] #viewport {padding:0}
 .motion i::after {left:auto;right:0;top:-.34rem;background:none;width:.64rem;height:.64rem;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);box-shadow:none}
 #board[data-step=center] .motion {left:33%}
 #board[data-step=open] .motion {top:41%;transform:translate(-50%,-50%) rotate(90deg)}
-#board[data-step=pull] .motion {top:65%;transform:translate(-50%,-50%) rotate(-90deg)}
+#board[data-step=pull] .motion {top:var(--lift-start,65%);transform:translate(-50%,-50%) rotate(-90deg)}
 #board[data-step=cut] .motion {left:34%;top:70%}
 #board[data-step=done] .motion,#pad.down ~ .motion {display:none}
 #pad.down ~ .trail {display:block}
@@ -332,10 +332,11 @@ html[data-safe-frame] #viewport {padding:0}
 @media (prefers-reduced-motion:no-preference) {
   .result:not([data-zoom]) .res-image {animation:reveal .38s ease-out both}
   .motion {animation:gesture 2.2s ease-in-out infinite}
-  [data-step=center] .motion {--dx:3.65rem}
-  [data-step=open] .motion {--dy:4.7rem}
-  [data-step=pull] .motion {--dy:-5rem}
-  [data-step=shape] .motion,[data-step=cut] .motion {--dx:5rem}
+  [data-step=center] .motion {--dx:calc(var(--span) * .147)}
+  [data-step=open] .motion {--dy:calc(var(--span) * .279)}
+  [data-step=pull] .motion {--dy:calc(-1 * var(--lift-travel,5rem))}
+  [data-step=shape] .motion {--dx:calc(var(--span) * .234)}
+  [data-step=cut] .motion {--dx:calc(var(--span) * .3)}
   @keyframes gesture {0%,90%,100%{opacity:0}12%,70%{opacity:1}10%{translate:0 0}75%,100%{translate:var(--dx,0) var(--dy,0)}}
   @keyframes reveal {from{opacity:.25;transform:translateY(.7rem) scale(.9)}}
 }
