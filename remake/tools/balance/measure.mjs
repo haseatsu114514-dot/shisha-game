@@ -230,6 +230,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     // ch4-tournament.js と同じ: 11工程を begin/finish で確定し、8工程目（蒸らし）の後・提供の後・調整1・調整2の後に票が入る。
     const value={chapter:4,cycle:1,weatherSeed:seed,flags:{_ch4:{part:'tournament',read:{ch4_tournament_start:true}}}};
     assert(ch4State.startChapterFourCraft(value,cs));
+    if(!finalOnly){const m=value.flags._ch4.match;delete m.finalOnly;m.comparisonBallot=true;}
     const finish=()=>{ch4State.beginChapterFourStep(value);ch4State.finishChapterFourStep(value,cs);};
     for(let step=0;step<8;step++) finish();
     cs.pull=finishThermal(0);cs.pullDone=true;cs.servedQuality=score.computeShisha(cs).craftQuality;finish();

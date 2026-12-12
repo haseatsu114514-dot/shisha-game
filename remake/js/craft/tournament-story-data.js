@@ -95,13 +95,16 @@ export function tournamentStoryDialogue(cs, event, random = Math.random, context
   // なるが先頭と言うのは、実際になるが先頭のときだけ（正本「中間でなるが上回り、はじめが焦りそうになる」）。
   // 持ち点が同じで、その回の出来の差で上に出ているだけなら「先頭に並んだ」と言う（tied）。
   // はじめも同じ持ち点なら「並ばれた」、なるの方が多ければ「前に」と焦りかける（level）。
+  // 最終評価だけの試合（FVO03）は途中の票も順位も無い。なるの一台の出来が上のときだけ、客席の反応で焦りかける。
   else if (event === "interlude1" && chapter === 4) {
-    if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude1_4_naru${context?.tied ? "_tie" : ""}`,
+    if (context?.finalOnly) ids.push(`interlude1_4_final${context.naruAhead ? "_naru" : ""}`);
+    else if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude1_4_naru${context?.tied ? "_tie" : ""}`,
       `interlude1_4_naru_${context?.level ? "level" : "ahead"}`);
     else ids.push(`interlude1_4_${context?.rank === 1 ? "lead" : "chase"}`);
     ids.push("interlude1_4");
   } else if (event === "interlude2" && chapter === 4) {
-    if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude2_4_naru${context?.tied ? "_tie" : ""}`);
+    if (context?.finalOnly) { if (context.naruAhead) ids.push("interlude2_4_final_naru"); }
+    else if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude2_4_naru${context?.tied ? "_tie" : ""}`);
     ids.push("interlude2_4");
   }
   // 第1章の優勝の流れは、ch1_tournament_judging の後にみんととアダムの待ち時間を読む（結果は言わない）。

@@ -71,7 +71,7 @@ function ch1Judging() {
 }
 
 // 最終評価だけで決める試合（FVO・2026-12-12）。試合前は新しい方式、試合中は開始時の方式で説明する。
-const FINAL_ONLY_CHAPTERS = new Set([2, 3]);
+const FINAL_ONLY_CHAPTERS = new Set([2, 3, 4]);
 const chapterMatch = chapter => chapter === 2 ? state?.flags?._ch2_tournament
   : chapter === 3 ? state?.flags?._ch3_tournament : chapter === 4 && state?.chapter === 4 ? state.flags?._ch4?.match : null;
 const finalOnlyMatch = (match, chapter) => FINAL_ONLY_CHAPTERS.has(chapter) && (!match?.craft || !!match.finalOnly);
@@ -118,17 +118,20 @@ function laterJudging(chapter, guestAnnounced) {
     const match = state?.chapter === 4 ? state.flags?._ch4?.match : null;
     const legacy = match?.craft && (match.rulesVersion ?? 1) < 3;
     const judges = chapterFourJudges(match?.craft ? match : undefined);
+    const finalOnly = finalOnlyMatch(match, 4);
     const { sensu, da_silva, emil, dr_charcoal } = CH4_JUDGE_WEIGHTS;
     const doctor = judges.includes("dr_charcoal")
       ? [`博士は炭の温度を${dr_charcoal[1]}、調整1回目を${dr_charcoal[3]}、調整2回目を${dr_charcoal[4]}、ほかの項目を各${dr_charcoal[0]}として見る。`] : [];
     return [
       legacy
         ? "千須・ダ・シルヴァ・エミルは、はじめの台をその回までに仕上げた工程の平均で評価し、最後の回は一台の総合点を見る。"
-        : `はじめの台は、穴あけ・炭の温度・提供・調整1回目・調整2回目・最終総合のうち、その回までに確定した項目で評価する。穴あけを省いた台は、その項目を外す。項目の重みは、千須が最終総合を${sensu[5]}、ダ・シルヴァが炭の温度を${da_silva[1]}、エミルが調整2回目を${emil[4]}とし、ほかの項目は各${sensu[0]}。各項目の点に重みをかけて足し、使った重みの合計で割る。`,
+        : `はじめの台は、穴あけ・炭の温度・提供・調整1回目・調整2回目・最終総合のうち、${finalOnly ? "二度目の調整のあとに全項目で一度だけ評価する" : "その回までに確定した項目で評価する"}。穴あけを省いた台は、その項目を外す。項目の重みは、千須が最終総合を${sensu[5]}、ダ・シルヴァが炭の温度を${da_silva[1]}、エミルが調整2回目を${emil[4]}とし、ほかの項目は各${sensu[0]}。各項目の点に重みをかけて足し、使った重みの合計で割る。`,
       ...doctor,
-      "相手の台には、各回ごとの出来栄えの点を使う。",
-      allocation(CH4_SPEND, match, judges.length),
-      "各回の審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最終回の出来栄え（はじめは一台の総合点）、そこも同じなら各回の審査と同じ順で決める。",
+      finalOnly ? "相手の台には、最後の出来栄えの点を使う。" : "相手の台には、各回ごとの出来栄えの点を使う。",
+      finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH4_SPEND, match, judges.length),
+      finalOnly
+        ? "審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最後の出来栄え（はじめは一台の総合点）、そこも同じなら審査と同じ順で決める。"
+        : "各回の審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最終回の出来栄え（はじめは一台の総合点）、そこも同じなら各回の審査と同じ順で決める。",
     ];
   }
   return null;

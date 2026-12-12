@@ -226,7 +226,7 @@ export function finalOnlyPick(order, amount = 10) {
 /** 最終評価だけの試合の途中の回。票は入れず、工程が進んだことだけを残す（保存の境界と再開の位置は今までどおり）。 */
 export function passFinalOnlyRound(p, round, rounds) {
   if (!p?.finalOnly || round >= rounds - 1) return false;
-  p.lastVotes = null;
+  if ("lastVotes" in p) p.lastVotes = null; // 第2・3章の「この回の票」。第4章は持たない。
   // 途中の回は票なし（null）として残す。JSON保存の前後で同じ形にする。
   (p.roundVotes ||= [])[round] = null;
   p.voted++;

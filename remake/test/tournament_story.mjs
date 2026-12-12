@@ -192,6 +192,25 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
   assert.equal(two.length,base.length+1);assert.deepEqual(two.slice(1),base);assert.equal(two[0].speaker,'pakki');
  }
  assert.equal(lines('interlude2',{rank:2,leader:'sheikh'}),lines('interlude2'));
+ // 最終評価だけの試合（FVO03）: 途中の票も順位も無い。順位・先頭・追う側は言わず、なるの一台の出来が上のときだけ
+ // 客席の反応で焦りかけ、王煙楼の言葉のあとで落ち着く（正本「中盤、なるの甘い香りに客席が振り返り、はじめが焦りそうになる」）。
+ for (const naruAhead of [false,true]) {
+  const ctx={finalOnly:true,naruAhead};
+  for (const event of ['interlude1','interlude2']) {
+   const d=say(event,ctx),text=d.lines.map(l=>l.text).join('\n');
+   assert(d.lines.length>=4&&d.lines.length<=7,`final-only ${event} line count`);
+   assert.doesNotMatch(text,/\d|点|一位|順位|先頭|トップ|リード|追いかける展開|並ばれた|なるが前に/,`final-only ${event} has no standings`);
+   assert.equal(/なる選手の卓/.test(text),naruAhead,`final-only ${event} naruAhead=${naruAhead}`);
+  }
+  const who=say('interlude1',ctx).lines.map(l=>l.speaker);
+  assert.equal(who[0],'pakki');
+  if (naruAhead) { assert.equal(who[1],'hajime'); assert(who.indexOf('master_hookah')<who.lastIndexOf('hajime')); }
+  // 調整1回目の後は、なるの一台が上のときだけパッキーが一言足す（ほかの行は同じ）。
+  const two=say('interlude2',ctx).lines,base=say('interlude2').lines;
+  assert.equal(two.length,base.length+(naruAhead?1:0)); assert.deepEqual(two.slice(naruAhead?1:0),base);
+ }
+ // 最終評価だけの試合で順位の文脈が混ざっても、途中の票の台本へは戻らない。
+ assert.equal(lines('interlude1',{finalOnly:true,naruAhead:true,rank:1,leader:'hajime'}),lines('interlude1',{finalOnly:true,naruAhead:true}));
  // 開幕は第4章の審査員3人がそろい、第3章のエミルの行を繰り返さない。
  assert.deepEqual(speakers('opening').filter(s=>s!=='pakki'),['sensu','emil','da_silva']);
  assert.match(lines('opening'),/誰のための一台/);assert.doesNotMatch(lines('opening'),/古い手順も新しい道具も/);
@@ -284,7 +303,7 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
   assert.match(src(file),/const rows = p\.step >= 9 && p\.voted && !p\.finalOnly \? standings\(p\) : \[\]/,file);
   assert.match(src(file),/card: intervalCard\(event, rows\)/,file);
  }
- assert.match(src('ch4-tournament.js'),/const publishedRows = p\.step >= 9 && p\.voted \? rows : \[\]/);
+ assert.match(src('ch4-tournament.js'),/const publishedRows = p\.step >= 9 && p\.voted && !p\.finalOnly \? rows : \[\]/);
  assert.match(src('ch4-tournament.js'),/card: intervalCard\(event, publishedRows\)/);
  const show=fs.readFileSync(new URL('../js/craft/tournament-show.js',import.meta.url),'utf8');
  for (const event of ['interlude_pull','interlude1','interlude2','interlude3']) assert.match(show,new RegExp(`\\n  ${event}: \\["`),event);

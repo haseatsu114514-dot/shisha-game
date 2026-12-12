@@ -1161,12 +1161,50 @@
       ]
     },
     {
+      "dialogue_id": "tournament_craft_interlude1_4_final",
+      "comment": "FVO03（2026-12-12 オーナー「中間で点数を入れるのはやめます。最終評価で決定にします」） 第4章の最終評価だけの試合。途中の票と順位は無いので、点数・順位を言わない。 提供後、なるの一台がはじめより出来が下のとき（tournament-story-data.js）。",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "excited",
+          "text": "提供、全台完了ッ！ 審査席の手帳は、最後の一口まで閉じたままですッ！"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_interlude1_4_final_naru",
+      "comment": "FVO03（2026-12-12 オーナー「中間で点数を入れるのはやめます。最終評価で決定にします」） 第4章の最終評価だけの試合。途中の票と順位は無いので、点数・順位を言わない。 提供後、なるの一台の出来がはじめより上のとき（正本「中間でなるが上回り、はじめが焦りそうになる」を、票ではなく客席の反応で見せる）。",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "excited",
+          "text": "客席が振り返るのは、なる選手の卓ッ！ 甘い香りが、会場を回ってますッ！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "（なるの台に、客席を持っていかれてる……。次の調整で、炭を寄せないと）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "tournament_craft_interlude2_4_final_naru",
+      "comment": "FVO03（2026-12-12 オーナー「中間で点数を入れるのはやめます。最終評価で決定にします」） 第4章の最終評価だけの試合。途中の票と順位は無いので、点数・順位を言わない。 調整1回目の後も、なるの一台の出来がはじめより上のとき。",
+      "lines": [
+        {
+          "speaker": "pakki",
+          "face": "excited",
+          "text": "なる選手の卓、甘い香りがまだ止まりませんッ！ 勝負は、最後の調整ですッ！"
+        }
+      ]
+    },
+    {
       "dialogue_id": "tournament_craft_interlude1_4",
       "lines": [
         {
           "speaker": "naru",
           "face": "serious",
-          "text": "俺の甘さは、吸い進めてから伸びる。……今の順位で、手は変えない"
+          "text": "俺の甘さは、吸い進めてから伸びる。……だから、ここで手は変えない"
         },
         {
           "speaker": "master_hookah",

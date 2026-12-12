@@ -171,9 +171,9 @@ for (const [quality, careScores] of [[97, [96, 98]], [88, [86, 90]], [72, [70, 7
   assert.equal(result.rank, judgedRank, '見せる票の順位は審査の票どおり');
   const rows = result.rows;
   if (result.rank === 1) assert(rows[0].points - rows[1].points >= 1 && rows[0].points - rows[1].points <= 3, '勝つ時は1〜3点差の接戦');
-  // 決め手は工程別の票が無いので、最終の持ち点の差で言う。
+  // 決め手は工程別の票が無いので、最後の投票の差で言う。
   const reason = tournamentResultReason(rows, { rounds: match.roundVotes, quality: match.quality });
-  if (rows[0].points !== rows[1].points) assert.match(reason, result.rank === 1 ? /^持ち点で2位に\d点差をつけた。$/ : /^首位に持ち点で\d+点及ばなかった。$/);
+  if (rows[0].points !== rows[1].points) assert.match(reason, result.rank === 1 ? /^最後の投票で、2位に\d点差をつけた。$/ : /^最後の投票で、首位に\d+点及ばなかった。$/);
   if (quality >= 97) assert.equal(result.rank, 1);
   if (quality <= 40) assert.equal(result.rank, 4);
 }
