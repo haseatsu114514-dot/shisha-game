@@ -3,19 +3,18 @@
 // - 形は2つ。画面の左端から出る「寄りの帯」（金の細い線・中は今の背景のぼかし。人物は帯の中に収める）と、
 //   大会の決意だけに使う全幅の「目元の帯」。
 // - 出す位置は名前の行のすぐ上の1か所。相手の行（その顔）は、台詞が出切ってから出る。
-// - 絵は ART の4枚。動揺・沈み・受け取るは Codex の専用の絵（原画 asset_sources/conversation-cutin-redesign-20261120/originals/、
-//   ゲーム用への変換は同じフォルダの fit_cutin.py）。決意は 2026-11-28 に同じ依頼文で画像生成APIの専用の絵にした（VPT14。原画 originals/hajime_cutin_resolve.png）。
+// - はじめの帽子は、白い煙の細線2本。4枚とも人物全体を再生成した原画は asset_sources/conversation-cutin-redesign-20261120/redraw/。
 //   差し替えるときは ART の寸法・顔の位置・頭の高さだけを直す（枠と出し方は変えない）。
 // 台本（data/dialogue）は書き換えず、会話ID＋話者＋台詞の全文で行を指す。台詞が変わると出なくなるので、テストで実在を固定している。
 
 export const ART_DIR = "img/ui/conversation_cutin/";
 // 絵ごとの寸法（px）。face は顔の中心、head は帽子のてっぺん〜あごの高さ（どちらも絵の px）。
-// 値は fit_cutin.py が測った値から出す。仮の絵（決意・660×560）は、試作でオーナーに見せた見え方（原画の0.96倍）になる値
+// fit_cutin.py と同じ換算で、両目の中点から顔の中心を、帽子〜あごの長さから表示用の高さを求める。
 export const ART = {
-  flustered: { file: "hajime_flustered.webp", w: 617, h: 731, face: [356, 329], head: 389 }, // 動揺: その顔（軽い）
-  downcast: { file: "hajime_downcast.webp", w: 637, h: 731, face: [409, 384], head: 419 }, // 沈み: その顔（重い）・敗北
-  grateful: { file: "hajime_grateful.webp", w: 658, h: 736, face: [399, 319], head: 369 }, // 受け取る: 絆の締めくくり
-  resolve: { file: "hajime_resolve.webp", w: 870, h: 868, face: [440, 493], head: 573 }, // 決意: 大会の目元の帯（2026-11-28 画像生成APIの専用の絵・VPT14）
+  flustered: { file: "hajime_flustered.webp", w: 620, h: 752, face: [361, 325], head: 384 }, // 動揺: その顔（軽い）
+  downcast: { file: "hajime_downcast.webp", w: 572, h: 593, face: [348, 338], head: 364 }, // 沈み: その顔（重い）・敗北
+  grateful: { file: "hajime_grateful.webp", w: 581, h: 606, face: [361, 315], head: 359 }, // 受け取る: 絆の締めくくり
+  resolve: { file: "hajime_resolve.webp", w: 618, h: 598, face: [310, 329], head: 384 }, // 決意: 大会の目元の帯
 };
 
 // 帯（舞台 1280×720 の座標）。face は顔の中心を置く位置、head は画面での頭の高さ（帯の中の座標）。
