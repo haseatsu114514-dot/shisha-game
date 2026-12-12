@@ -504,9 +504,9 @@ const SAVE_HELP = [
 /**
  * タイトルの DATA「引き継ぎ&バックアップ」（#4871 オーナー決定 2026-12-06: 設定画面から撤去し、タイトルからだけ使う）。
  * 目的別に2つ: 機種変更などは引き継ぎコード、手元に控えるのはファイルの書き出し／読み込み。
- * 各ボタンはこの小窓の上に重ねて開き、閉じるとここへ戻る。保存形式・コードの形式は従来どおり。
+ * コードとファイルの操作はこの小窓に重ねる。オンライン保存だけは閉じてから開く。
  */
-export async function openSaveTransfer() {
+export async function openSaveTransfer({ onlineAction } = {}) {
   const help = () => modal({ title: "セーブの保存と引っ越し", className: "xfer-modal",
     body: el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
     options: [{ label: "閉じる", value: true, primary: true }] });
@@ -516,12 +516,12 @@ export async function openSaveTransfer() {
     el("p", { text: lead }),
     el("span.xfer-btns", buttons),
   ]);
-  await modal({ title: "引き継ぎ&バックアップ", className: "xfer-modal",
+  const choice = await modal({ title: "引き継ぎ&バックアップ", className: "xfer-modal.xfer-handoff-menu", focusTest: "transfer-code-close",
     body: el("div.xfer-help.xfer-hub", { dataset: { test: "save-transfer" } }, [
       section("引き継ぎコード（機種変更・データ削除に）",
-        "コードを控えておくと、機種変更やサイトデータの削除後も、保存したところから遊べます。最新の進行は、セーブしてから発行してください。", [
-          button("コードを発行", "transfer-code-issue", () => { openExport({ asCode: true }); }),
-          button("コードを読み込む", "transfer-code-import", () => { openImport({ asCode: true }); }),
+        "今の画面を閉じる前にセーブして「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選び、貼り付けます。", [
+          button("今のセーブをコピー", "transfer-code-issue", () => { openExport({ asCode: true }); }),
+          button("コピーしたセーブを読み込む", "transfer-code-import", () => { openImport({ asCode: true }); }),
         ], "save-transfer-code"),
       section("ファイルでバックアップ",
         "セーブをファイルや文字列で書き出し、別の端末やホーム画面版で読み込めます。", [
@@ -530,6 +530,11 @@ export async function openSaveTransfer() {
           el("button.btn.small.xfer-btn.xfer-q", { type: "button", text: "？", "aria-label": "セーブの保存と引っ越しの説明", dataset: { test: "save-transfer-help" }, onclick: help }),
         ], "save-transfer-file"),
     ]),
-    options: [{ label: "閉じる", value: null, primary: true, test: "transfer-code-close" }] });
+    options: [
+      ...(onlineAction ? [{ label: "オンラインのセーブを確認", value: "online", primary: true, test: "cloud-save" }] : []),
+      { label: "閉じる", value: null, primary: !onlineAction, test: "transfer-code-close" },
+    ] });
+  // クラウド保存はタイトル上に他の小窓がないときだけ開ける。
+  if (choice === "online") return onlineAction();
 }
 
