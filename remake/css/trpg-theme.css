@@ -1039,7 +1039,7 @@ html:root .trpg-root.trpg-cinematic .trpg-cover-person small[data-part="gm"] { c
 /* 判定のカットイン: 証明写真のような札をやめ、腰から上の人物が帯から頭ひとつ抜けて立つ。絵の無い役（顔の丸）は札のまま。 */
 html:root .trpg-root.trpg-cinematic .trpg-cutin-figure[data-cutout="true"] {
   flex: 0 0 270px; height: 270px; align-self: flex-end; margin-bottom: 12px; border: 0; border-radius: 0; background: none; box-shadow: none;
-  filter: var(--trpg-pawn-edge) drop-shadow(0 8px 14px #000c);
+  filter: drop-shadow(0 6px 8px #0009);
 }
 html:root .trpg-root.trpg-cinematic .trpg-cutin-figure[data-cutout="true"] .trpg-costume { background-color: transparent; }
 

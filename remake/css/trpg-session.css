@@ -166,9 +166,11 @@
   display: grid; place-items: center;
 }
 #stage .trpg-root.trpg-cinematic.trpg-talking .trpg-dock .trpg-npc-figure { width: 270px; height: 330px; }
+/* 会話から選択に切り替えて席を隠した後も、座席の幅を縦の舞台内に収める。 */
+#stage .trpg-root.trpg-cinematic .trpg-table { max-width: calc(100% - 24px); box-sizing: border-box; }
 #stage .trpg-root.trpg-cinematic.trpg-talking .trpg-table {
   position: absolute; inset: auto 12px calc(var(--dock-h) + 12px); z-index: 26; height: var(--seat-h);
-  width: auto; transform: none; translate: none; margin: 0; padding: 0; box-sizing: border-box;
+  width: auto; transform: none; translate: none; margin: 0; padding: 0;
   align-items: end; gap: 10px; pointer-events: auto; border: 0; border-radius: 0; background: none; box-shadow: none;
 }
 /* 演じている人の席も光る。地の文だけは部屋を見せる。 */
@@ -198,6 +200,10 @@
   width: min(580px, calc(var(--stage-h) - 640px)); height: calc(var(--stage-h) - 640px);
   transform: translateX(-50%); pointer-events: none; overflow: hidden;
   mask-image: linear-gradient(#000 60%, transparent 98%);
+}
+/* 聞き込みに移るとき、判定の帯と場面名を進行役の顔と質問の間に置く。 */
+#stage .trpg-root.trpg-cinematic.trpg-idle:has(.trpg-interview-host) :is(.trpg-cutin, .trpg-scene-card) {
+  top: auto; bottom: 576px;
 }
 #stage .trpg-root.trpg-cinematic .trpg-topic { position: relative; padding: 8px 52px 8px 25px; border: 2px solid #daba7c9c; border-radius: 14px; background: linear-gradient(135deg,#143837ee,#0b2224f5); }
 #stage .trpg-root.trpg-cinematic .trpg-topic::after { content: "›"; position: absolute; right: 22px; color: #ffdf9e; font-size: 36px; }

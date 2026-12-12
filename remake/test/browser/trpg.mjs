@@ -407,7 +407,8 @@ try {
           pointer: getComputedStyle(node.closest(".trpg-fx-layer")).pointerEvents, clip: getComputedStyle(node.closest(".trpg-fx-layer")).overflowX,
           scroll: [stage.scrollWidth - stage.clientWidth, stage.scrollLeft],
           cards: [...node.querySelectorAll(".trpg-incarnate-card")].map(card => ({ front: text(card, ".front strong"), back: text(card, ".back strong"),
-            title: text(card, ".back small"), art: card.querySelector(".back .trpg-incarnate-figure .trpg-costume img")?.src || "" })) });
+            title: text(card, ".back small"), art: card.querySelector(".back .trpg-incarnate-figure .trpg-costume img")?.src || "",
+            clip: card.querySelector(".back .trpg-costume img")?.style.clipPath })) });
       } }).observe(document.querySelector(".trpg-root"), { childList: true, subtree: true });
     });
     const staged = kind => page.evaluate(k => window.__staged.filter(entry => entry.kind.includes(k)), kind);
@@ -445,6 +446,9 @@ try {
     assert.equal(incarnation.cards.length, 3);
     assert.equal(incarnation.cards[0].front, "はじめ"); assert.equal(incarnation.cards[0].back, pc.name); assert.equal(incarnation.cards[0].title, pc.title);
     assert.match(incarnation.cards[0].art, /costumes\/ordinary-cup\/hajime_/, "The role side wears the costume art");
+    // この配役のリーフはフードで毛先が覆われており、髪のすき間に台紙がない。
+    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, false],
+      "Clip the apprentice and Pippin, leaving Leaf's hood intact");
     assert.equal(incarnation.hidden, "true"); assert.equal(incarnation.pointer, "none", "The staging never blocks the table");
     assert.equal(incarnation.place, "ゲームマスター ひより", "The story is told by the game master");
     // 物語の中: 語りは立ち絵も印もなく「ゲームマスター」、座席の帯は隠れる。
@@ -464,6 +468,7 @@ try {
     assert.doesNotMatch(seen.npc.art, /trpg-npc-gm/, "The costume is the single role portrait");
     assert.equal(seen.pc.who, pc.name, "A player in role is named by the character"); assert.equal(seen.pc.aside, "はじめ");
     assert.match(seen.pc.art, /costumes\/ordinary-cup\/hajime_/, "and wears the role costume");
+    assert(seen.pc.art.includes(incarnation.cards[0].clip), "The speaker keeps the same hair outline as the role card");
     // 役の姿は札ではなく人物（TRF19）: 台紙の色も縁も無い。絵そのものも台紙を抜いてある（四隅は透明、体は不透明）。
     assert.deepEqual(seen.pc.frame, ["0px", "rgba(0, 0, 0, 0)"], "No card behind the character in role");
     assert.equal(incarnation.cards[0].art, /src="([^"]+)"/.exec(seen.pc.art)[1].replaceAll("&amp;", "&"), "The card shows the same costume as the character in role");
@@ -495,6 +500,7 @@ try {
     assert.match(cut.small, new RegExp("^" + pc.name + " · ")); assert.equal(cut.pointer, "none");
     // カットインの人物は、証明写真のような札ではなく、台紙の無い人物（TRF19）。
     assert.equal(cut.cutout, "true"); assert.match(cut.figure.art, /costumes\/ordinary-cup\/hajime_/);
+    assert(cut.figure.art.includes(incarnation.cards[0].clip), "The critical cut-in keeps the same hair outline as the role card");
     assert.deepEqual([cut.figure.border, cut.figure.back, cut.figure.inner], ["0px", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
     // 帯や札が舞台の外へはみ出しても、舞台の横スクロール幅を増やさない（増えると、押した拍子に舞台ごと横へずれる）。
     assert.equal(cut.clip, "hidden"); assert.deepEqual(cut.scroll, [0, 0], "The staging layer clips what leaves the stage");
