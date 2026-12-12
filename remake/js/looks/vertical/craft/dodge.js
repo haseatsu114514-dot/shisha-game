@@ -34,7 +34,7 @@ export const dodgeView = {
     const pic = el("div.vtc-dodge-arena", [outcome]);
     const ctrl = el("div.vtc-dodge-input");
     const spots = { field: pic, controls: ctrl };
-    let resize, source, board;
+    let resize, source, board, sourceBench;
     const restores = [], icons = [];
     function move(node, parent) {
       const anchor = document.createComment("portrait");
@@ -56,6 +56,8 @@ export const dodgeView = {
         const steam = panel.querySelector(":scope > .steam");
         if (!steam || source === steam) return;
         source = steam;
+        sourceBench = panel.closest(".bench");
+        sourceBench?.setAttribute("data-portrait-dodge", "");
         board = steam.querySelector(".dodge");
         const clock = steam.querySelector(".dodge-timer");
         const controls = steam.querySelector(".dodge-controls");
@@ -98,6 +100,7 @@ export const dodgeView = {
       },
       leave() {
         resize?.disconnect();
+        sourceBench?.removeAttribute("data-portrait-dodge");
         board?.style.removeProperty("transform");
         icons.forEach(n => n.remove());
         restores.reverse().forEach(fn => fn());

@@ -571,7 +571,7 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 .clock-art { display: block; width: 100%; height: 100%; }
 .clock-art svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .clock-art .segment { opacity: 0.1; }
-.clock-art .segment.on { opacity: 0.94; }
+.clock-art .segment:is(.on, [data-clock-lit]) { opacity: 0.94; }
 .clock-art .colon { opacity: 0.85; }
 
 /* ---------------------------------------------------------------- 蒸らし（雑念弾幕） */
