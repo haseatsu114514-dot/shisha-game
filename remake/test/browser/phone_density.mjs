@@ -447,6 +447,9 @@ await suite("phone-density", async check => {
     // #3726 A-2 で大きくした MENU の「?」・送り記号・くじの黒板は、PC では従来の大きさのまま
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".vn-next")).fontSize), "18px");
     await openMenu(page);
+    // 最初の「手帳」には体力の「?」だけがある。「育成」を開き、見出しの「?」も一緒に測る。
+    await page.locator('[data-test="menu-tab-status"]').click();
+    await page.locator('[data-test="menu-help-status"]').waitFor();
     assert.equal(await page.evaluate(() => [...document.querySelectorAll(".dmenu .dm-help")].map(n => { const s = getComputedStyle(n); return `${s.fontSize} ${s.width}`; }).join("|")), "16px 26px|16px 26px");
     await page.locator('[data-test="menu-close"]').click();
     await openKuji(page, "C@g1000");
