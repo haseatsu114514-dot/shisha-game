@@ -75,24 +75,22 @@ async function go(page, id) {
 }
 async function phase(page, phase) { await page.waitForFunction(p => document.querySelector('[data-test="axe-game"]')?.dataset.phase === p, phase); }
 // Drive the new default with real board taps and a real mouse/touch drag; never inject scores.
-async function aimAxe(page, touch = false) {
+async function aimAxe(page, touch = false, aim = .5) {
   assert.equal(await page.locator('[data-test="axe-game"]').getAttribute('data-input-mode'), 'tap-pull');
   // 2026-11-13: 狙いは的のタップで横→縦の針を止める（投げる時だけ上へ弾く）。レッスンの説明が開いたらそこで止まる
-  await stanceAt(page, { touch });
+  await stanceAt(page, { touch, x: aim, y: aim });
   if (!await page.locator('[data-test="axe-coach"]').count()) await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'power');
 }
-async function pullAxe(page, touch = false, power = .62) {
-  // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、power になる速さで弾く（axe_flick_input.mjs）。
-  await flickFromHandle(page, { touch, power });
+async function pullAxe(page, touch = false) {
+  await flickFromHandle(page, { touch });
   await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'result');
-  const actual = Number(await page.locator('[data-test="axe-game"]').getAttribute('data-power'));
-  assert(Math.abs(actual - power) < .06, `actual flick power ${actual} must match the gesture ${power}`);
+  assert(await page.locator('.axe-impacts > g').count() > 0, 'a valid upward swipe sticks to the board');
 }
 async function finishAxe(page, count, confirm = true, aimed = false) {
   const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
   for (let i = 0; i < count; i++) {
-    await phase(page, "choice"); await aimAxe(page, touch);
-    await pullAxe(page, touch, aimed ? .62 : .3);
+    await phase(page, "choice"); await aimAxe(page, touch, aimed ? .5 : .96);
+    await pullAxe(page, touch);
     await hit(page, "axe-action");
   }
   await phase(page, "summary");
@@ -188,7 +186,7 @@ await suite("play-spots", async runCheck => {
     await capture(page, label + "-axe-return");
     assert.deepEqual(after.affinity, before.affinity); assert.deepEqual(after.met, before.met); assert.deepEqual(after.story, before.story);
     for (const key of ["hiyoriFlags", "lovers", "relationshipMemories"]) assert.deepEqual(after[key], before[key]);
-    // #3779 新しい保存の10投は初級（レク）。初級のクリアは10投の B 以上だけで、3投練習・B に届かない10投（弱い投げで全部落とす）は数えない
+    // #3779 新しい保存の10投は初級（レク）。初級のクリアは10投の B 以上だけで、3投練習・B に届かない10投（得点圏の外に当てる）は数えない
     assert.equal(after.records[mode].last.division, "rec");
     const passedB = mode === "league" && after.records.league.last.total / after.records.league.last.maximum >= .45;
     if (aimed && mode === "league") assert(passedB, `Aimed 10 throws reach B at REC (${after.records.league.last.total} points)`);

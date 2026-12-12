@@ -6,7 +6,7 @@ import { CHALLENGES, pickChallenges, evaluateChallenges, heatOf, rankOf, titleOf
 import { COMPANIONS, reaction, matchReaction } from "../js/minigames/axe-companions.js";
 import { createMatch, takeTurn } from "../js/minigames/axe-match.js";
 
-const shot = (x = 0, y = 0, power = .62, called = null, history = []) => resolveThrow({ x, y, power, called }, history);
+const shot = (x = 0, y = 0, called = null, history = []) => resolveThrow({ x, y, called }, history);
 
 test("each session picks one known goal per tier, reproducibly from the seed", () => {
   for (const mode of ["practice", "league", "versus"]) for (let seed = 0; seed < 200; seed++) {
@@ -19,16 +19,16 @@ test("each session picks one known goal per tier, reproducibly from the seed", (
   assert(seen.size > 4, "different seeds give different sets");
 });
 
-test("goals clear on the throw that earns them; end goals wait for the finish and fail on a drop", () => {
-  const bull = shot(), drop = shot(0, 0, .95);
+test("goals clear on the throw that earns them; end goals wait for the finish and fail on a scoreless throw", () => {
+  const bull = shot(), drop = resolveThrow({ x: 0, y: 0, drift: 2 });
   assert.equal(evaluateChallenges(["bull"], [])[0].state, "open");
   assert.equal(evaluateChallenges(["bull"], [bull])[0].state, "done");
-  assert.equal(evaluateChallenges(["no-drop"], [bull])[0].state, "open");
-  assert.equal(evaluateChallenges(["no-drop"], [bull, bull, bull], true)[0].state, "done");
-  assert.equal(evaluateChallenges(["no-drop"], [bull, drop])[0].state, "failed");
-  assert.equal(evaluateChallenges(["sweet-all"], [shot(0, 0, .45)])[0].state, "failed");
+  assert.equal(evaluateChallenges(["score-all"], [bull])[0].state, "open");
+  assert.equal(evaluateChallenges(["score-all"], [bull, bull, bull], true)[0].state, "done");
+  assert.equal(evaluateChallenges(["score-all"], [bull, shot(1.2, 1.2)])[0].state, "failed");
+  assert.equal(Object.hasOwn(CHALLENGES, "sweet-all"), false);
   assert.equal(evaluateChallenges(["bull-3"], [bull], true)[0].state, "failed");
-  const [first] = KILLS, kill = shot(first.x, first.y, .62, first.id);
+  const [first] = KILLS, kill = shot(first.x, first.y, first.id);
   assert.equal(evaluateChallenges(["kill"], [kill])[0].state, "done");
   assert.deepEqual(evaluateChallenges(["run-3x5"], [bull, bull]).map(c => [c.value, c.goal]), [[2, 3]]);
   assert.equal(evaluateChallenges(["total-12"], [bull, bull])[0].state, "done");
@@ -36,7 +36,7 @@ test("goals clear on the throw that earns them; end goals wait for the finish an
   const outer = shot(BULLS[0].x, BULLS[0].y);
   assert.equal(evaluateChallenges(["outer-bull"], [bull])[0].state, "open");
   assert.equal(evaluateChallenges(["outer-bull"], [outer])[0].state, "done");
-  const lower = KILLS[2], killLow = shot(lower.x, lower.y, .62, lower.id, [kill]);
+  const lower = KILLS[2], killLow = shot(lower.x, lower.y, lower.id, [kill]);
   assert.deepEqual(evaluateChallenges(["kill-both"], [kill]).map(c => [c.value, c.goal]), [[1, 2]]);
   assert.equal(evaluateChallenges(["kill-both"], [kill, killLow])[0].state, "done");
   assert.equal(evaluateChallenges(["average-5"], Array(10).fill(bull), true)[0].state, "done");
@@ -51,7 +51,7 @@ test("heat counts the current run of 5+ points; rank and title read the whole se
   const outer = shot(BULLS[0].x, BULLS[0].y), outer2 = shot(BULLS[1].x, BULLS[1].y);
   assert.equal(titleOf([bull, outer, outer2], 22), "パーフェクト6の人");
   assert.equal(titleOf([], 22), "見学者");
-  assert.equal(typeof titleOf([low, shot(0, 0, .95)], 22), "string");
+  assert.equal(typeof titleOf([low, resolveThrow({ x: 0, y: 0, drift: 2 })], 22), "string");
 });
 // 2026-11-13 指摘12: 次のランクまでの残り点を、近い順に
 test("rank targets list the higher ranks nearest first with the points still needed", () => {
@@ -77,15 +77,12 @@ test("companion lines stay in voice, fit one bubble and react to streaks and the
     assert(c.last.includes(reaction(id, "choice", [bull, bull], null, { last: true }).text));
     assert.equal(reaction(id, "summary", [], null, { grade: "great" }).text, c.summary.great);
   }
-  // 2026-11-13 指摘5: 練習相手の一言は操作の種類に依らない（旧ゲージの「横、縦、回転の順」「緑の帯で待つ・止める」を言わない）。落下は理由で選ぶ
+  // 練習相手の一言も、新しい操作に合わせて狙い方を案内する。
   for (const id of ["hiyori", "shark"]) {
-    const c = COMPANIONS[id], words = [...c.before, ...c.drop, ...c.dropWeak, ...c.dropSpin];
+    const c = COMPANIONS[id], words = [...c.before, ...c.drop];
     for (const text of words) assert.doesNotMatch(text, /横、縦|縦、回転|緑の帯|帯に合わせ|止めて|止める/, text);
-    const weak = { outcome: "drop", dropReason: "weak", score: 0 }, spin = { outcome: "drop", dropReason: "rotation", score: 0 };
-    assert(c.dropWeak.includes(reaction(id, "result", [weak], null).text));
-    assert(c.dropSpin.includes(reaction(id, "result", [spin], null).text));
     assert(c.drop.includes(reaction(id, "result", [{ outcome: "drop", score: 0 }], null).text));
-    assert(c.bonus.includes(reaction(id, "result", [weak], null, { bonus: true }).text), "the bonus line still wins");
+    assert(c.bonus.includes(reaction(id, "result", [{ outcome: "drop", score: 0 }], null, { bonus: true }).text), "the bonus line still wins");
   }
   // The first result always uses the first, canonical outcome line.
   assert.match(reaction("shark", "result", [{ outcome: "killshot", score: 8 }], null).text, /小さい的/);
@@ -96,14 +93,14 @@ test("versus lines cover the last throw and big gaps", () => {
   const lines = Object.fromEntries(data.axe_versus.lines.map(line => [line.id, line.text]));
   let match = createMatch();
   for (let i = 0; i < 9; i++) {
-    match = takeTurn(match, "player", { x: 0, y: 0, power: .62 });
-    match = takeTurn(match, "opponent", { x: 0, y: 0, power: .1 });
+    match = takeTurn(match, "player", { x: 0, y: 0 });
+    match = takeTurn(match, "opponent", { x: 0, y: 0, drift: 2 });
   }
   assert.equal(matchReaction(lines, "choice", match, "player").text, lines["player-last"]);
-  match = takeTurn(match, "player", { x: 0, y: 0, power: .62 });
+  match = takeTurn(match, "player", { x: 0, y: 0 });
   assert.equal(matchReaction(lines, "opponent-ready", match, "opponent", {}).text, lines.last);
   let gap = createMatch();
-  gap = takeTurn(gap, "player", { x: 0, y: 0, power: .62 }); gap = takeTurn(gap, "opponent", { x: 0, y: 0, power: .1 });
-  gap = takeTurn(gap, "player", { x: 0, y: 0, power: .62 }); gap = takeTurn(gap, "opponent", { x: 0, y: 0, power: .1 });
+  gap = takeTurn(gap, "player", { x: 0, y: 0 }); gap = takeTurn(gap, "opponent", { x: 0, y: 0, drift: 2 });
+  gap = takeTurn(gap, "player", { x: 0, y: 0 }); gap = takeTurn(gap, "opponent", { x: 0, y: 0, drift: 2 });
   assert.equal(matchReaction(lines, "choice", gap, "player").text, lines["big-behind"]);
 });

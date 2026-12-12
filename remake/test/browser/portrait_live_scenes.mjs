@@ -566,10 +566,9 @@ await suite("portrait_live_scenes", async check => {
     await page.waitForFunction(top => Math.abs(document.querySelector('[data-test="axe-flick-puck"]').getBoundingClientRect().top - top) < 1, rest.y);
     assert.equal(await game.getAttribute("data-phase"), "power");
     // 振って 250ms 止まってから離す
-    await flick(page, { x, y, height: stage.height, power: .62, hold: 250 });
+    await flick(page, { x, y, height: stage.height, hold: 250 });
     await phase("result");
-    const power = Number(await game.getAttribute("data-power"));
-    assert(Math.abs(power - .62) < .06, `a mouse swipe that stops before release keeps its speed: ${power}`);
+    assert.equal(await game.locator(".axe-impacts > g").count(), 1, "a mouse swipe still sticks after waiting before release");
   }, { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
 
   await check("desert-help-rotate-and-return", async page => {
