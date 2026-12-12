@@ -564,7 +564,14 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
 #stage[data-portrait-scene="floor"] .tf-sheet { height: auto; align-self: center; }
 #stage[data-portrait-scene="floor"] .tf-visit { height: 280px; }
 #stage[data-portrait-scene="floor"] .tf-coach { inset: auto 10px 12px; width: auto; z-index: 14; }
-#stage[data-portrait-scene="axe"] .axe-game { display: flex; flex-direction: column; padding: 14px; gap: 10px; overflow: auto; }
+/* 装備選択や結果確定で外枠までスクロールすると再入店時の「マップに戻る」が画面外に出る。
+   スクロールは店のメニュー、またはゲーム内のダイアログに限る。 */
+body:has(#screen > .axe-bar-menu, #stage .axe-rush),
+#stage:has(#screen > .axe-bar-menu) { overflow: clip; }
+/* 所持済みの長い斧名と針の速度を、2段の枠の中で最後まで読める高さにする。 */
+#stage[data-portrait-scene] .sub-menu.axe-bar-menu[data-view="gear"] { height: 94%; }
+#stage[data-portrait-scene] .axe-bar-gear-card > * { flex-shrink: 0; }
+#stage[data-portrait-scene="axe"] .axe-game:not(.axe-rush) { display: flex; flex-direction: column; padding: 14px; gap: 10px; overflow: auto; }
 #stage[data-portrait-scene="axe"] .axe-body { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(360px,1fr) auto auto; gap: 10px; }
 #stage[data-portrait-scene="axe"] .axe-board-pane { position: relative; inset: auto; width: 100%; height: auto; min-height: 360px; grid-area: 1 / 1; }
 #stage[data-portrait-scene="axe"] .axe-panel { position: relative; inset: auto; grid-area: 3 / 1; width: auto; height: auto; max-height: 45cqh; overflow: auto; }

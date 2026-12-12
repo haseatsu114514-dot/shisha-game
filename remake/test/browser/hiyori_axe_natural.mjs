@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { installLoadingComicReader } from './loading_reader.mjs';
-import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '../../../');
@@ -28,7 +28,7 @@ async function aimAxe(page, touch = false) {
 async function pullAxe(page, touch = false) {
   await flickFromHandle(page, { touch });
   await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'result');
-  assert(await page.locator('.axe-impacts > g').count() > 0, 'a valid upward swipe sticks to the board');
+  await assertAxeStuck(page);
 }
 async function boot(page) {
   await page.goto(base);

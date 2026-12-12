@@ -3,37 +3,33 @@ import {
   CLUSTERS,
   DIVISIONS,
   KILLS,
-  POWER,
-  SWAY,
   canCall,
   killState,
   gaugeAt,
   axisAt,
-  releaseAimAt,
   totalOf,
-  liftFor,
   closuresOf,
-} from "../../js/minigames/axe-model.js";
-import { AXE_FEEL } from "../../js/minigames/axe-feel.js";
-import { axePower, axeGreenBand } from "../../js/minigames/axe-equipment.js";
-import { KEYBOARD_HOLD_MS } from "../../js/minigames/axe-pull-input.js";
-import { FLICK, flickRead, flickDriftScale } from "../../js/minigames/axe-pull-model.js";
-import { killPlaces } from "../../js/minigames/axe-presentation.js";
-import { heatOf } from "../../js/minigames/axe-challenges.js";
-import { COMPANIONS, reaction, matchReaction } from "../../js/minigames/axe-companions.js";
+} from "../minigames/axe-model.js";
+import { AXE_FEEL } from "../minigames/axe-feel.js";
+import { attachAxePullInput } from "../minigames/axe-pull-input.js";
+import { contactHold, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
+import { heatOf, rankTargets } from "../minigames/axe-challenges.js";
+import { COMPANIONS, reaction, matchReaction } from "../minigames/axe-companions.js";
+import { celebrate } from "./celebrate.js";
+import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 import { Board } from "./board.js";
 import { playScreen, icon, portrait } from "./ui.js";
 
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
-const sample = (e) => ({ x: e.clientX, y: e.clientY, t: e.timeStamp });
-const inBand = (power) => power >= POWER.sweetMin && power <= POWER.sweetMax;
-const actions = { ready: "構える", x: "横を止める", y: "縦を止める", power: "長押し → 離す", flight: "投げています" };
+const moving = (phase) => phase === "x" || phase === "y";
+const phases = { ready: "choice", x: "horizontal", y: "vertical", cpu: "opponent-ready" };
+const actions = { ready: "構える", x: "横を止める", y: "縦を止める", power: "上へスワイプ", flight: "投げています" };
 const hint = {
   ready: "青を狙うなら、構える前に宣言",
   x: "左右に動く白線をタップで止めよう",
   y: "上下に動く白線をタップで止めよう",
-  power: "緑で離すか、上にフリック",
+  power: "的か下のボタンを上へスワイプ",
 };
 const step = { ready: 0, x: 0, y: 1, power: 2, flight: 3, cpu: 3, result: 3 };
 
@@ -45,17 +41,15 @@ export const tiles = (shots, count, active = false) =>
   }).join("");
 
 function feedback(shot, bonus) {
-  if (!shot.stuck) {
-    const why = { "off-board": "板の外", weak: "回転不足", rotation: "回りすぎ" }[shot.dropReason];
-    return why + " ・ " + Math.round(shot.power * 100) + "%" + (bonus ? "　宣言＋1" : "");
-  }
+  if (!shot.stuck) return "板の外 ・ 0点" + (bonus ? "　宣言＋1" : "");
   if (shot.outcome === "killshot-miss") return "宣言した青を外したため 0点";
   if (shot.closedAdjust) return "閉じた円に命中 ・ " + shot.score + "点";
-  const pct = Math.round(shot.power * 100);
-  return `${shot.score}点　回転 ${pct}% ・ ${inBand(shot.power) ? "ちょうどいい" : shot.power < POWER.ideal ? "弱め" : "強め"}`;
+  if (shot.score === 8) return "8点　最高の一投！";
+  if (shot.score === 7) return "7点　青に命中！";
+  if (shot.score === 6) return "6点　ブル！";
+  return shot.score + "点";
 }
 
-// The same clock drives the guide, fatigue, focus and release. No timers run in menus.
 export class Play {
   constructor(root, options, { sound, lines, finish }) {
     this.session = new Session(options);
@@ -63,54 +57,84 @@ export class Play {
     this.sound = sound;
     this.finish = finish;
     this.lines = lines;
+    this.autoAdvance = options.autoAdvance !== false;
     this.life = new AbortController();
     this.$ = (selector) => root.querySelector(selector);
     root.innerHTML = playScreen();
     this.board = new Board(root);
+    this.board.reduced = options.reducedMotion ?? this.board.reduced;
+    root.tabIndex = -1;
+    Object.assign(root.dataset, {
+      test: "axe-game",
+      inputMode: "tap-pull",
+      mode: this.session.mode,
+      gearId: this.session.gearId,
+      division: this.session.division,
+      tutorial: this.session.tutorial,
+      reducedMotion: this.board.reduced,
+      pulling: false,
+      paused: false,
+    });
     this.needle = this.$(".needle");
     this.advice = this.$(".advice");
     this.action = this.$(".action");
-    this.focusButton = this.$("[data-action=focus]");
+    this.swipeCue = this.$(".swipe-cue");
+    const board = this.$(".board");
     const on = (el, type, fn) => el.addEventListener(type, fn, { signal: this.life.signal });
-    for (const el of [this.action, this.$(".board")]) {
+
+    // Attach the swipe listener before the tap listener. The tap locking Y
+    // must never start a swipe on that same pointerdown.
+    this.pull = attachAxePullInput({
+      root,
+      board,
+      handle: this.action,
+      signal: this.life.signal,
+      canPull: () => this.phase === "power" && !this.paused,
+      onGesture: (progress) => {
+        if (this.pull.pulling && this.root.dataset.pulling === "false") {
+          const height = this.root.getBoundingClientRect().height;
+          this.minSwipe = Math.max(16, height * 0.04) / (height * 0.3);
+        }
+        this.root.dataset.pulling = this.pull.pulling;
+        const message = !this.pull.pulling ? "照準固定" : progress < this.minSwipe ? "そのまま上へ" : "離して投げる";
+        if (message !== this.swipeCue.textContent) this.swipeCue.textContent = message;
+      },
+      onRelease: () => {
+        this.input = { ...this.aim, called: this.called };
+        this.pending = this.session.preview(this.input);
+        this.launch();
+      },
+      onCancel: (reason) => {
+        if (this.paused || this.life.signal.aborted) return;
+        this.advice.textContent = reason === "lean" ? "横に流さず、まっすぐ上へ" : "もう少し上へスワイプして離そう";
+      },
+    });
+    for (const el of [this.action, board]) {
       on(el, "pointerdown", (e) => {
-        if (!e.isPrimary || e.button !== 0 || this.paused) return;
+        if (!e.isPrimary || e.button !== 0 || this.paused || this.phase === "power") return;
         e.preventDefault();
-        if (el !== this.action && this.phase === "ready" && !this.sudden) {
+        if (el === board && this.phase === "ready" && !this.sudden) {
           const k = this.board.tappedKill(e.clientX, e.clientY);
           if (k) {
             this.declare(this.called === k.id ? null : k.id);
             return;
           }
         }
-        if (this.phase === "power") el.setPointerCapture(e.pointerId);
-        this.press(e.pointerId, e);
-      });
-      on(el, "pointermove", (e) => {
-        if (this.hold?.id === e.pointerId) {
-          const samples = this.hold.samples;
-          samples.push(sample(e));
-          if (samples.length > 100) samples.splice(1, 1);
-        }
-      });
-      on(el, "pointerup", (e) => this.release(e.pointerId, e));
-      on(el, "pointercancel", (e) => {
-        if (this.hold?.id === e.pointerId) this.cancelHold();
-      });
-      on(el, "lostpointercapture", (e) => {
-        if (this.hold?.id === e.pointerId) this.cancelHold();
+        this.press();
       });
       on(el, "contextmenu", (e) => e.preventDefault());
     }
-    on(window, "keydown", (e) => {
-      if (this.paused || e.altKey || e.metaKey || e.ctrlKey) return;
-      if (e.code === "KeyF" && !e.repeat) this.focus();
+    on(root, "keydown", (e) => {
+      if (this.paused || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented) return;
       if (!["Space", "Enter"].includes(e.code)) return;
-      if (e.target.closest?.("button[data-action]:focus-visible")) return;
+      if (e.target !== this.action && e.target !== board && e.target.closest?.("button,select,input,a")) return;
       e.preventDefault();
-      if (!e.repeat) this.press(e.code);
+      if (!e.repeat) this.press();
     });
-    on(window, "keyup", (e) => this.release(e.code));
+    // The launching dialog may still be closing while this instance is built.
+    queueMicrotask(() => {
+      if (!this.life.signal.aborted && !this.paused) root.focus({ preventScroll: true });
+    });
     this.turn();
   }
   destroy() {
@@ -120,18 +144,20 @@ export class Play {
   pause(value) {
     if (this.paused === value) return;
     this.paused = value;
+    this.root.dataset.paused = value;
     if (value) {
       cancelAnimationFrame(this.frame);
-      this.cancelHold();
+      this.pull.cancel();
     } else {
+      this.root.focus({ preventScroll: true });
       this.stamp = performance.now();
       this.schedule();
     }
   }
   schedule() {
     cancelAnimationFrame(this.frame);
-    if (this.paused || this.phase === "ready" || this.life.signal.aborted) return;
-    if (this.phase === "result" && !this.session.match && this.elapsed >= 650) return;
+    if (this.paused || this.life.signal.aborted || this.phase === "ready" || this.phase === "power") return;
+    if (this.phase === "result" && this.settled && !this.action.disabled && !this.autoWait) return;
     this.frame = requestAnimationFrame(() => this.tick());
   }
   clock() {
@@ -139,11 +165,13 @@ export class Play {
       delta = now - this.stamp;
     this.stamp = now;
     this.elapsed += delta;
-    if (aiming(this.phase)) this.held += delta;
-    if (this.phase === "x" || this.phase === "y") this.aim[this.phase] = axisAt(gaugeAt(this.elapsed, 3600));
+    if (moving(this.phase)) this.aim[this.phase] = axisAt(gaugeAt(this.elapsed * this.session.steady, 3600));
   }
   setPhase(phase) {
     this.phase = phase;
+    if (moving(phase)) this.aim[phase] = axisAt(0);
+    this.root.dataset.phase = phases[phase] || phase;
+    this.root.dataset.timing = "";
     if (phase !== "ready") this.$(".game-callout")?.remove();
     this.root.querySelector(".play").dataset.phase = phase;
     this.elapsed = 0;
@@ -157,7 +185,6 @@ export class Play {
     this.sudden = s.sudden;
     this.called = s.forcedCall;
     this.index = this.actor === "player" ? s.shots.length : s.match.opponent.length;
-    this.focusUsed = false;
     this.pending = null;
     this.$(".burst").hidden = true;
     this.$(".board")
@@ -186,15 +213,14 @@ export class Play {
   }
   reset() {
     this.$("[data-action=reset]").blur();
-    this.held = 0;
-    this.focusUntil = 0;
-    this.hold = null;
+    this.pull.cancel();
+    this.root.focus({ preventScroll: true });
     this.aim = { x: 0, y: 0 };
     this.setPhase("ready");
   }
   declare(id) {
     const s = this.session;
-    if (this.phase !== "ready" || this.sudden) return;
+    if (!["ready", "power"].includes(this.phase) || this.sudden || this.pull.pulling) return;
     if (id && !canCall(id, s.shots, s.rules.throws)) {
       this.advice.textContent = "この高さの青は宣言できません";
       return;
@@ -203,75 +229,21 @@ export class Play {
     this.sound.play(id ? "call" : "tap");
     this.render();
   }
-  focus() {
-    if (this.paused || this.focusUsed || !aiming(this.phase)) return;
-    this.focusUntil = this.held + SWAY.focusDuration;
-    this.focusUsed = true;
-    this.focusButton.blur();
-    this.sound.play("focus");
-    this.focusButton.disabled = true;
-  }
-  press(id, e) {
-    if (this.paused || this.hold) return;
+  press() {
+    if (this.paused || this.pull.pulling) return;
     this.clock();
     if (this.phase === "ready") {
       this.sound.play("tap");
       this.setPhase("x");
     } else if (this.phase === "result" && this.elapsed >= AXE_FEEL.tempo.resultMin) this.next();
-    else if (this.phase === "power") {
-      this.hold = { id, at: this.elapsed, samples: e ? [sample(e)] : [], height: this.root.clientHeight };
-      this.action.textContent = "緑で離す";
-    } else if (["x", "y"].includes(this.phase) && this.elapsed >= AXE_FEEL.tempo.guard) {
+    else if (moving(this.phase) && this.elapsed >= AXE_FEEL.tempo.guard) {
       this.sound.play("lock");
       this.setPhase(this.phase === "x" ? "y" : "power");
+      if (this.phase === "power") this.root.focus({ preventScroll: true });
     }
-  }
-  cancelHold() {
-    if (!this.hold) return;
-    this.hold = null;
-    this.action.innerHTML = icon("up") + actions.power;
-    this.advice.textContent = hint.power;
-  }
-  readHold() {
-    const { samples, height, at } = this.hold;
-    // Once a drag leaves the tap zone it stays a flick, even if the player
-    // brings it back to cancel. Never turn a cancelled flick into a timed throw.
-    if (samples.some((p) => Math.abs(p.y - samples[0].y) > height * FLICK.tapRise)) {
-      const flick = flickRead(samples, height);
-      return flick.throw || { miss: flick.miss || "shallow" };
-    }
-    return { raw: Math.min(1, (this.elapsed - at) / KEYBOARD_HOLD_MS), tilt: 0 };
-  }
-  inputAt(raw, tilt = 0) {
-    const s = this.session,
-      power = axePower(raw, s.gearId);
-    const { x, y, sway } = releaseAimAt(this.aim, this.held, power, s.shots.length, this.held < this.focusUntil, s.steady);
-    const { drift, leanOutside } = AXE_FEEL.flick;
-    return {
-      x,
-      y,
-      sway,
-      baseAim: { ...this.aim },
-      power,
-      called: this.called,
-      drift: flickDriftScale(tilt) * drift * (inBand(power) ? 1 : leanOutside),
-    };
-  }
-  release(id, e) {
-    if (this.paused || this.hold?.id !== id) return;
-    this.clock();
-    if (e) this.hold.samples.push(sample(e));
-    const { raw, tilt, miss } = this.readHold();
-    this.cancelHold();
-    if (miss || raw < 0.06) {
-      this.advice.textContent = miss === "lean" ? "真上に向かって弾こう" : "長押しして緑で離すか、上に弾こう";
-      return;
-    }
-    this.input = this.inputAt(raw, tilt);
-    this.pending = this.session.preview(this.input);
-    this.launch();
   }
   launch() {
+    this.root.focus({ preventScroll: true });
     this.sound.play("throw");
     this.setPhase("flight");
   }
@@ -280,27 +252,17 @@ export class Play {
     const shot = this.pending,
       burst = this.$(".burst");
     this.sound.play(!shot.stuck ? "drop" : shot.score >= 7 ? "kill" : shot.score === 6 ? "bull" : "hit");
-    burst.hidden = false;
-    burst.className = "burst" + (shot.landing.y < 0 ? " low" : "") + (shot.score >= 7 ? " kill" : "");
-    burst.textContent =
-      shot.score >= 7
-        ? "KILL SHOT +" + shot.score
-        : shot.score === 6
-          ? "BULL +6"
-          : shot.score
-            ? "+" + shot.score
-            : shot.stuck
-              ? "MISS"
-              : "DROP";
-    const heat = heatOf(this.session.shots);
-    if (this.actor === "player" && !this.sudden && heat >= 2) {
-      const streak = document.createElement("small");
-      streak.textContent = heat + " COMBO";
-      burst.append(streak);
-    }
-    this.setPhase("result");
+    const heat = this.actor === "player" && !this.sudden ? heatOf(this.session.shots) : 0;
+    if (heat >= 2) this.sound.play("combo", heat);
+    celebrate(burst, shot, heat, this.board.reduced);
     this.settled = false;
-
+    this.setPhase("result");
+    this.contact = this.board.reduced ? 0 : contactHold(shot);
+    this.autoWait = 0;
+    if (this.autoAdvance && this.session.match && !this.sudden && !this.session.sudden && !this.session.gameOver) {
+      if (this.actor === "opponent") this.autoWait = AXE_FEEL.tempo.autoToPlayer;
+      else if (this.index + 1 < this.session.rules.throws) this.autoWait = AXE_FEEL.tempo.autoToOpponent;
+    }
     if (!this.board.reduced && shot.stuck) {
       const r = shot.score >= 6 ? 4 : 2;
       this.$(".board").animate(
@@ -317,13 +279,16 @@ export class Play {
   next() {
     if (this.session.gameOver) {
       this.pause(true);
+      this.root.dataset.phase = "summary";
+      this.action.disabled = true;
+      delete this.action.dataset.test;
       this.finish(this.session.result());
     } else this.turn();
   }
   tick() {
     this.clock();
-    if (aiming(this.phase)) this.guide();
-    if (this.phase === "cpu" && this.elapsed >= 850) this.launch();
+    if (moving(this.phase)) this.guide();
+    if (this.phase === "cpu" && this.elapsed >= AXE_FEEL.tempo.opponentReady) this.launch();
     if (this.phase === "flight") {
       const duration = this.board.reduced ? 160 : this.called ? 820 : 570;
       if (this.elapsed >= duration) this.land();
@@ -331,35 +296,23 @@ export class Play {
     }
     if (this.phase === "result") {
       if (!this.settled) {
-        const contact = this.pending.stuck && !this.board.reduced ? 45 : 0;
-        this.board.impact(this.pending, Math.max(0, this.elapsed - contact));
-        this.settled = this.elapsed >= contact + 560;
+        this.board.impact(this.pending, Math.max(0, this.elapsed - this.contact));
+        this.settled = this.board.reduced || this.elapsed >= this.contact + 560;
       }
-      if (this.session.match && this.elapsed >= (this.actor === "player" ? 1400 : 1750)) this.next();
+      if (this.elapsed >= AXE_FEEL.tempo.resultMin && this.action.disabled) this.action.disabled = false;
+      if (this.autoWait && this.elapsed >= this.autoWait) this.next();
     }
     this.schedule();
   }
   guide() {
-    const charging = this.phase === "power";
-    const { raw = POWER.ideal, tilt, miss } = this.hold ? this.readHold() : {};
-    const input = this.inputAt(raw, tilt);
-    const value = charging ? (this.hold ? raw : 0) : (this.aim[this.phase] / AIM_RANGE + 1) / 2;
-    this.needle.style.left = value * 100 + "%";
-    const marker = { x: input.x + input.drift, y: input.y + liftFor(input.power) };
-    this.board.aim(this.phase, this.aim, marker, this.target, input.sway.focused);
-    const tag = this.focusButton.lastElementChild;
-    const label = input.sway.focused ? ((this.focusUntil - this.held) / 1000).toFixed(1) + "秒" : this.focusUsed ? "使用済" : "集中";
-    if (tag.textContent !== label) {
-      tag.textContent = label;
-      this.focusButton.dataset.on = input.sway.focused;
+    if (moving(this.phase)) {
+      const value = (this.aim[this.phase] / AIM_RANGE + 1) / 2;
+      this.root.dataset.timing = value;
+      this.needle.style.left = value * 100 + "%";
     }
-    if (miss) {
-      this.advice.textContent = "真上に向かって弾こう";
-    } else if (this.hold) {
-      const pct = Math.round(input.power * 100);
-      const text = `回転 ${pct}%　${inBand(input.power) ? "今、離す！" : input.power < POWER.ideal ? "もう少し" : "強すぎる！"}`;
-      if (text !== this.advice.textContent) this.advice.textContent = text;
-    }
+    this.root.dataset.aimX = this.aim.x;
+    this.root.dataset.aimY = this.aim.y;
+    this.board.aim(this.phase, this.aim, this.aim, this.target);
   }
   render() {
     const s = this.session,
@@ -370,10 +323,23 @@ export class Play {
     const history = cpu ? s.match.opponent : s.shots;
     const available = KILLS.some((k) => canCall(k.id, history, count));
     const left = killState(history, count).remaining;
-    const open = closuresOf(s.shots, this.index, count, s.division);
+    const open = closuresOf(history, this.index, count, s.division);
     this.target =
-      KILLS.find((k) => k.id === this.called) || CLUSTERS.find((c) => !open.cluster.has(c.id) && !open.bull.has(c.id)) || CLUSTERS[0];
-    if (phase === "ready" || phase === "cpu") this.board.draw(history, s, this.called, this.sudden);
+      KILLS.find((k) => k.id === this.called) ||
+      CLUSTERS.find((c) => !open.cluster.has(c.id) && !open.bull.has(c.id)) ||
+      CLUSTERS[0];
+    if (phase === "ready" || phase === "cpu" || phase === "power") this.board.draw(history, s, this.called, this.sudden);
+    this.root.dataset.aimX = cpu ? this.pending.aim.x : this.aim.x;
+    this.root.dataset.aimY = cpu ? this.pending.aim.y : this.aim.y;
+    Object.assign(this.root.dataset, {
+      actor: this.actor,
+      playerThrows: s.shots.length,
+      opponentThrows: s.match?.opponent.length || 0,
+      called: this.called || "",
+      stuck: result ? this.pending.stuck : "",
+      outcome: result ? this.pending.outcome : "",
+      suddenDeath: this.sudden,
+    });
 
     this.$(".total").innerHTML =
       `<small>${s.match ? "YOU" : "SCORE"}</small><strong>${String(totalOf(s.shots)).padStart(2, "0")}</strong>`;
@@ -385,36 +351,34 @@ export class Play {
       `<span>${this.sudden ? "サドンデス" : versus || mode}</span><b>${this.sudden ? killPlaces[this.called] : `${this.index + 1} / ${count} 投`}</b>`;
     this.$(".slots").innerHTML = tiles(s.shots, count, !result && !cpu);
     const call = this.$(".call");
-    call.disabled = phase !== "ready" || this.sudden || !available;
+    call.disabled = !["ready", "power"].includes(phase) || this.sudden || !available;
     call.dataset.on = !!this.called;
     call.innerHTML = this.called
       ? icon("diamond") + killPlaces[this.called] + (this.sudden ? " 指定" : result ? " 宣言" : " 宣言中")
       : `キルショット <b>×${available ? left : 0}</b>`;
-    this.focusButton.disabled = !aiming(phase) || this.focusUsed;
-    this.focusButton.dataset.on = false;
-    this.focusButton.lastElementChild.textContent = this.focusUsed ? "使用済" : "集中";
     this.$("[data-action=reset]").disabled = !aiming(phase);
     this.$(".steps")
       .querySelectorAll("span")
       .forEach((node, i) => {
         node.className = i === step[phase] ? "active" : i < step[phase] ? "done" : "";
       });
-    const axis = phase === "x" || phase === "y",
-      band = this.$(".band");
-    const center = axis ? (this.target[phase] / AIM_RANGE + 1) / 2 : 0;
-    const width = phase === "y" ? 0.125 : this.called ? 0.035 : 0.055;
-    const { min, max } = axis ? { min: center - width / 2, max: center + width / 2 } : axeGreenBand(s.gearId);
+    const axis = moving(phase);
     this.$(".rail").classList.toggle("power", !axis);
-    band.style.width = (max - min) * 100 + "%";
-    band.style.left = min * 100 + "%";
-    // At impact show the resolved power (including gear), on the real scoring band.
-    if (this.pending) {
-      band.style.left = POWER.sweetMin * 100 + "%";
-      band.style.width = (POWER.sweetMax - POWER.sweetMin) * 100 + "%";
-      this.needle.style.left = this.pending.power * 100 + "%";
+    this.needle.hidden = !axis;
+    this.$(".band").hidden = !axis;
+    this.swipeCue.hidden = axis;
+    if (axis) {
+      const center = (this.target[phase] / AIM_RANGE + 1) / 2;
+      const width = phase === "y" ? 0.125 : this.called ? 0.035 : 0.055;
+      const band = this.$(".band");
+      band.style.width = width * 100 + "%";
+      band.style.left = (center - width / 2) * 100 + "%";
+    } else {
+      this.swipeCue.textContent =
+        phase === "power" ? "照準固定" : result ? zoneLabel(this.pending) : phase === "flight" ? "飛行中" : cpu ? "相手の番" : "";
     }
-    this.needle.hidden = phase === "ready" || phase === "cpu";
-    this.action.disabled = phase === "cpu" || phase === "flight";
+    this.action.disabled = phase === "cpu" || phase === "flight" || result;
+    this.action.dataset.test = phase === "power" ? "axe-pull-handle" : "axe-action";
     let label = actions[phase],
       tip = hint[phase];
     if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点、外側7点";
@@ -429,7 +393,8 @@ export class Play {
       if (cpu) tip = COMPANIONS[s.opponent].name + "　" + tip;
     }
     this.advice.textContent = tip;
-    this.action.innerHTML = icon(phase === "power" ? "up" : phase === "ready" ? "play" : aiming(phase) ? "target" : "arrow") + label;
+    this.action.innerHTML =
+      icon(phase === "power" ? "up" : phase === "ready" ? "play" : aiming(phase) ? "target" : "arrow") + label;
     this.speak(phase);
     if (aiming(phase)) this.guide();
   }
@@ -443,21 +408,45 @@ export class Play {
     };
     const id = s.tutorial ? "maki" : s.opponent;
     if (!id) {
-      this.$(".dialogue").hidden = true;
+      const dialogue = this.$(".dialogue");
+      if (!dialogue.classList.contains("solo")) {
+        dialogue.classList.add("solo");
+        dialogue.innerHTML = "<b></b><p></p>";
+      }
+      const caption = dialogue.querySelector("b");
+      const detail = dialogue.querySelector("p");
+      const goal = s.challenges.find((g) => g.state === "open");
+      const target = rankTargets(totalOf(s.shots), s.rules.max)[0];
+      delete detail.dataset.test;
+      if (moving(phase) && s.steady < 1) {
+        caption.textContent = "装備効果";
+        detail.dataset.test = "axe-steadiness";
+        detail.textContent = "マイ斧で針が" + Math.round((1 - s.steady) * 100) + "%ゆっくり";
+      } else if (goal && phase !== "result") {
+        caption.textContent = "目標";
+        detail.textContent = goal.label + (goal.goal > 1 ? "　" + goal.value + "/" + goal.goal : "");
+      } else {
+        caption.textContent = "ランク";
+        detail.textContent = target ? target.rank + "まであと" + target.need + "点" : "Sランク達成！";
+      }
       return;
     }
     let line;
     if (s.tutorial) {
+      const lesson = s.lessonContext;
       const key = {
-        ready: "welcome",
+        ready: lesson ? lesson + "_welcome_tap" : "welcome_tap",
         x: "horizontal",
         y: "vertical",
         power: "power",
         flight: "result",
         result: "result",
-        summary: "finish",
+        summary: lesson ? lesson + "_finish" : "finish_tap",
       }[phase];
-      line = { text: this.lines[key] };
+      if (phase === "result") {
+        const tip = this.called ? "宣言した青だけが得点だよ" : "刃が触れた一番高いところだよ";
+        line = { text: "今回は" + this.pending.score + "点！\n" + tip };
+      } else line = { text: this.lines[key] };
     } else if (s.match) {
       line = matchReaction(this.lines, phase, s.match, this.actor, this.pending, this.called, {
         ...context,
@@ -473,7 +462,7 @@ export class Play {
     if (img.getAttribute("src") !== url) img.src = url;
     this.$(".cut").dataset.id = id;
     this.$(".bubble b").textContent = id === "maki" ? "マキ" : COMPANIONS[id].name;
-    this.$(".bubble p").textContent = line.text;
+    this.$(".bubble p").textContent = wrapSpeech(line.text);
     return line;
   }
 }

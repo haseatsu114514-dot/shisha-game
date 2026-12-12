@@ -1,6 +1,6 @@
 import { viewOf, hatchet, drawHatchet } from "./hatchet.js";
-import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../../js/minigames/axe-model.js";
-import { AXE_EQUIPMENT } from "../../js/minigames/axe-equipment.js";
+import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../minigames/axe-model.js";
+import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
 
 // Both canvases share the same square in portrait. One board unit = outer scoring radius.
 const R = 134,
@@ -166,6 +166,54 @@ function paint(c, history, game, called, sudden) {
   }
 }
 
+// The score is already final. Draw a short ink burst behind the axe, then
+// let the hot fragments arc downwards. No additional canvas or idle timer.
+const star = new Path2D("M0 -12L2 -2L9 0L2 2L0 12L-2 2L-9 0L-2 -2Z");
+const spark = new Path2D("M-1 -3L22 0L0 3L-7 1Z");
+function flare(c, x, y, t, kill) {
+  c.save();
+  c.translate(x, y);
+  const speed = 1 - (1 - t) ** 3;
+  const hue = kill ? cyan : "#ffd639";
+  const edge = kill ? "#084fb9" : "#ac2410";
+  const flash = Math.max(0, 1 - t * 2.35);
+  if (flash) {
+    c.globalAlpha = flash * 0.67;
+    disk(c, 0, 0, 34 + speed * 70, "#fff9c3");
+    disk(c, 0, 0, 44 + speed * 92, null, hue, 9);
+    c.beginPath();
+    for (let i = 0; i < 48; i++) {
+      const angle = (i * Math.PI) / 24;
+      const r = i % 2 ? 35 + speed * 32 : 88 + speed * (38 + ((i * 49) % 94));
+      c.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+    }
+    c.closePath();
+    c.fillStyle = hue;
+    c.fill();
+    c.strokeStyle = edge;
+    c.lineWidth = 3;
+    c.stroke();
+  }
+  c.globalAlpha = Math.min(1, (1 - t) * 3.5);
+  for (let i = 0; i < (kill ? 38 : 19); i++) {
+    const angle = i * 2.4;
+    const distance = 15 + speed * (45 + ((i * 47) % 155));
+    const glint = i % 3 === 0;
+    c.save();
+    c.translate(Math.cos(angle) * distance, Math.sin(angle) * distance + t * (128 * t - 55));
+    c.rotate(glint ? angle + t * 3 : angle);
+    const k = 0.5 + (i % 4) * 0.26;
+    c.scale(k * (glint ? 1 : 2.8 - t * 2.65), k);
+    c.fillStyle = glint ? "#fffbe3" : i % 2 ? hue : "#ffcc30";
+    c.strokeStyle = i % 2 || glint ? edge : "#862608";
+    c.lineWidth = 1.45;
+    c.fill(glint ? star : spark);
+    c.stroke(glint ? star : spark);
+    c.restore();
+  }
+  c.restore();
+}
+
 export class Board {
   constructor(root) {
     const canvas = root.querySelector("canvas");
@@ -205,14 +253,15 @@ export class Board {
   tappedKill(x, y) {
     const box = this.surface.getBoundingClientRect();
     return KILLS.find(
-      (k) => Math.hypot(((x - box.left) * 390) / box.width - 195 - k.x * R, ((y - box.top) * 390) / box.height - 195 - k.y * R) < 24
+      (k) =>
+        Math.hypot(((x - box.left) * 390) / box.width - 195 - k.x * R, ((y - box.top) * 390) / box.height - 195 - k.y * R) < 24
     );
   }
-  aim(phase, aim, marker, target, focused) {
+  aim(phase, aim, marker, target) {
     const c = this.fx;
     this.clear();
     const [x, y] = point(aim.x, aim.y);
-    const color = focused ? cyan : "#ffdc16";
+    const color = "#ffdc16";
     if (phase === "x" || phase === "y") {
       const horizontal = phase === "x";
       c.save();
@@ -239,7 +288,7 @@ export class Board {
     const [u, v] = point(marker.x, marker.y);
     const r = BLADE.halfLength * R;
     line(c, u, v - r, u, v + r, ink, 7);
-    line(c, u, v - r, u, v + r, focused ? cyan : "white", 3.5);
+    line(c, u, v - r, u, v + r, "white", 3.5);
     for (const d of [-1, 1]) {
       line(c, u + d * 6, v, u + d * 13, v, ink, 5);
       line(c, u + d * 6, v, u + d * 13, v, color, 2.6);
@@ -281,6 +330,7 @@ export class Board {
       }
     }
     c.restore();
+    if (t < 1 && shot.score >= 6) flare(c, x, y, t, shot.score >= 7);
     if (shot.stuck || t < 1) {
       drawHatchet(c, this.mesh, viewOf(shot, R, 1, this.reduced ? 1200 : ms), shot.stuck ? 1 : 1 - t);
     }

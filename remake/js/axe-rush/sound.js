@@ -63,19 +63,50 @@ async function groove() {
   return ctx.startRendering();
 }
 
-export function createSound() {
-  let ctx, note, muted = false, paused = false, closed = false;
+const volume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : fallback;
 
-  function startMusic() {
-    if (closed) return;
-    groove().then(buffer => {
+// Both buses use the main game's 0–1 gain scale. Options can be applied
+// before the first gesture without allocating an AudioContext.
+export function createSound(options = {}) {
+  let bgm = volume(options.bgm, 1), se = volume(options.se, 1);
+  let ctx, note, musicBus, effectBus, loop, cancelMusic;
+  let muted = false, paused = false, closed = false;
+
+  function setVolume(next = {}) {
+    bgm = volume(next.bgm, bgm);
+    se = volume(next.se, se);
+    if (!ctx) return;
+    musicBus.gain.setTargetAtTime(bgm, ctx.currentTime, .012);
+    effectBus.gain.setTargetAtTime(se, ctx.currentTime, .012);
+    queueMusic();
+  }
+
+  function queueMusic() {
+    if (!bgm || cancelMusic || loop) return;
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(startMusic, { timeout: 900 });
+      cancelMusic = () => window.cancelIdleCallback(id);
+    } else {
+      const id = setTimeout(startMusic, 150);
+      cancelMusic = () => clearTimeout(id);
+    }
+  }
+
+  async function startMusic() {
+    try {
+      if (closed || !bgm) return;
+      const buffer = await groove();
       if (closed) return;
-      const loop = ctx.createBufferSource();
+      loop = ctx.createBufferSource();
       loop.buffer = buffer;
       loop.loop = true;
-      loop.connect(ctx.destination);
+      loop.connect(musicBus);
       loop.start();
-    }).catch(() => {}); // Effects still work without offline rendering.
+    } catch {
+      // Effects still work without offline rendering.
+    } finally {
+      cancelMusic = null;
+    }
   }
 
   function sync() {
@@ -89,18 +120,23 @@ export function createSound() {
     if (closed || muted || paused || !window.AudioContext) return;
     if (!ctx) {
       try { ctx = new AudioContext(); } catch { return; }
-      note = instruments(ctx.destination);
-      if (window.requestIdleCallback) window.requestIdleCallback(startMusic, { timeout: 900 });
-      else setTimeout(startMusic, 150);
+      musicBus = ctx.createGain();
+      effectBus = ctx.createGain();
+      musicBus.gain.value = bgm;
+      effectBus.gain.value = se;
+      musicBus.connect(ctx.destination);
+      effectBus.connect(ctx.destination);
+      note = instruments(effectBus);
+      queueMusic();
     }
     sync();
   }
 
-  function play(name) {
-    if (!ctx || muted || paused || closed) return;
+  function play(name, count = 2) {
+    if (!ctx || !se || muted || paused || closed) return;
     const t = ctx.currentTime;
-    const chime = (keys, speed, volume) => keys.forEach((key, i) => {
-      const at = t + .025 + i * speed;
+    const chime = (keys, speed, volume, delay = .025) => keys.forEach((key, i) => {
+      const at = t + delay + i * speed;
       note(at, "triangle", hz(key), volume, .48);
       note(at, "sine", hz(key + 12), volume * .32, .26);
     });
@@ -111,10 +147,6 @@ export function createSound() {
       case "call": chime([76, 81, 85], .065, .115); break;
       case "start": chime([57, 64, 69, 73], .075, .14); break;
       case "switch": chime([73, 69, 76], .105, .11); break;
-      case "focus":
-        note(t, "sine", 330, .115, .88, 659, .17);
-        note(t, "noise", 220, .12, .42, 2900, .105);
-        break;
       case "throw":
         note(t, "noise", 460, .43, .39, 4500, .122);
         note(t + .12, "noise", 3600, .33, .225, 295, .025);
@@ -135,21 +167,44 @@ export function createSound() {
         note(t, "sine", 187, .38, .34, 53);
         note(t + .012, "triangle", 465, .16, .18, 235);
         if (name === "bull") chime([81, 85], .074, .13);
-        if (name === "kill") chime([73, 76, 81, 85, 88, 93], .056, .14);
+        if (name === "kill") {
+          // Steel rings out over the wood, then the reward chord blooms.
+          note(t + .038, "noise", 5900, .27, .089, 1570, .001);
+          note(t + .039, "sine", 1324, .135, .47, 1319);
+          note(t + .04, "sine", 2820, .055, .27, 2750);
+          note(t + .041, "sine", 4270, .03, .15, 4140);
+          note(t + .09, "triangle", 110, .215, .46);
+          chime([73, 76, 81, 85, 88, 93], .049, .14, .093);
+          chime([81, 88], .047, .055, .419);
+        }
         break;
+      case "combo": {
+        // Play alongside the hit cue. A climbing pentatonic pair lands
+        // just after the fanfare, even on a consecutive killshot.
+        const keys = [71, 73, 76, 78, 81, 83, 85, 88, 90, 93];
+        const i = Math.max(0, Math.min(keys.length - 2, Math.floor(count) - 2));
+        chime([keys[i], keys[i + 1]], .068, .102, .38);
+        break;
+      }
       case "win": chime([69, 73, 76, 81, 76, 85, 88], .11, .145); break;
       case "lose": chime([69, 64, 61, 54], .16, .115); break;
     }
   }
 
   return {
-    unlock, play,
+    unlock, play, setVolume,
     mute(value) { muted = value; sync(); },
     pause(value) { paused = value; sync(); },
     destroy() {
       if (closed) return;
       closed = true;
+      cancelMusic?.();
+      loop?.stop();
+      loop?.disconnect();
+      musicBus?.disconnect();
+      effectBus?.disconnect();
       ctx?.close().catch(() => {});
+      ctx = note = musicBus = effectBus = loop = cancelMusic = null;
     },
   };
 }

@@ -16,16 +16,17 @@ export function icon(id) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${id === "play" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${id === "pause" ? 5 : 2.3}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[id]}"/></svg>`;
 }
 
+const images = new URL("../../img/", import.meta.url).href;
 export const portrait = (id, face) => {
-  if (id === "maki") return "../../img/ui/face_icons/new/face_maki.webp";
+  if (id === "maki") return images + "ui/face_icons/new/face_maki.webp";
   const key = id === "shark" ? "samechan" : id;
-  return `../../img/sprites/character_variants/new/${key}/chr_${key}_${face}.webp`;
+  return images + `sprites/character_variants/new/${key}/chr_${key}_${face}.webp`;
 };
 
 export function playScreen() {
-  return `<section class="screen play">
+  return `<section class="ar-screen play">
     <header class="hud">
-      <div class="total"></div>
+      <button class="square exit" data-action="quit" data-test="axe-cancel" aria-label="戻る">${icon("arrow")}</button><div class="total"></div>
       <div class="track"><div class="round"></div><div class="slots"></div></div>
       <button class="square" data-action="pause" aria-label="一時停止">${icon("pause")}</button>
     </header>
@@ -40,12 +41,12 @@ export function playScreen() {
     <div class="console">
       <div class="tools">
         <button data-action="call" class="call"></button>
-        <button data-action="focus">${icon("focus")}<span>集中</span></button>
+        <button data-action="help">${icon("help")}遊び方</button>
         <button data-action="reset">${icon("redo")}構え直す</button>
       </div>
-      <div class="steps"><span>❶ 横</span><span>❷ 縦</span><span>❸ 回転</span></div>
+      <div class="steps"><span>❶ 横</span><span>❷ 縦</span><span>❸ 投げる</span></div>
       <div class="legend"><span><i></i>5点</span><span><i></i>6点</span><span><i></i>宣言で7・8点</span></div>
-      <div class="rail"><div class="band"></div><div class="needle"></div></div>
+      <div class="rail"><span class="swipe-cue"></span><div class="band"></div><div class="needle"></div></div>
       <div class="advice" aria-live="polite"></div>
       <button class="playbtn primary action"></button>
     </div>
@@ -53,10 +54,10 @@ export function playScreen() {
 }
 export const titles = { practice: "3投練習", league: "10投チャレンジ", versus: "対戦", lesson: "マキの1投レッスン" };
 export const help = `
-  <h3>横 → 縦 → 回転</h3>
+  <h3>横 → 縦 → 投げる</h3>
   <p>構えたら、白い線が狙いに重なる瞬間に横・縦の順でタップ。黄色の三角は狙いの目安。白い縦棒が着地点の予測です。</p>
-  <p>最後はボタンを押し続け、緑の帯で離します。的かボタンから上に弾いても投げられます。斜めに弾くと横に流れます。</p>
-  <p>回転は54〜70%が理想。42%未満・82%超は落下。時間や力みで揺れが増えるので、1投に1度の「集中」で1.2秒だけ抑えましょう。構え直しても集中は戻りません。</p>
+  <p>照準が決まったら、的か下のボタンから上にスワイプして離します。速さや待ち時間で当たる場所は変わりません。PCではスペースキーでも投げられます。</p>
+  <p>「構え直す」で投数を使わずに狙い直せます。マイ斧を使うと横と縦の針がゆっくり動きます。</p>
   <h3>得点と部門</h3>
   <p>外から1・2・3・4点。5か所の白い円は5点、赤は6点。縦4インチの刃が触れた中で最も高い点になります。黒線は外側の点。板の外や落下は0点。</p>
   <p>レクは赤も白も開いたまま。アマは当てた色が閉じ、閉じた赤は5点、閉じた白は下のリング点。プロは円全体が閉じ、再び触れると0点。10投では5投後にレーンを替え、赤と白を開き直します。</p>

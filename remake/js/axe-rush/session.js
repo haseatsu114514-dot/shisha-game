@@ -1,9 +1,12 @@
 // 入力と演出から独立した進行役。得点判定と対戦の手番は本編に委ねる。
-import { DIVISIONS, MODES, RULESET, gradeOf, resolveThrow, totalOf } from "../../js/minigames/axe-model.js";
-import { createMatch, inSuddenDeath, matchResult, planOpponent, resolveTurn, suddenDeathTarget, takeTurn, turnOf } from "../../js/minigames/axe-match.js";
-import { evaluateChallenges, pickChallenges, rankOf, titleOf } from "../../js/minigames/axe-challenges.js";
-import { AXE_EQUIPMENT, AXE_EQUIPMENT_VERSION } from "../../js/minigames/axe-equipment.js";
-import { sessionStats } from "../../js/minigames/axe-presentation.js";
+import { DIVISIONS, MODES, RULESET, gradeOf, resolveThrow, totalOf } from "../minigames/axe-model.js";
+import { createMatch, inSuddenDeath, matchResult, planOpponent, resolveTurn, suddenDeathTarget, takeTurn, turnOf } from "../minigames/axe-match.js";
+import { evaluateChallenges, pickChallenges, rankOf, titleOf } from "../minigames/axe-challenges.js";
+import { AXE_EQUIPMENT, AXE_EQUIPMENT_VERSION } from "../minigames/axe-equipment.js";
+import { sessionStats } from "../minigames/axe-presentation.js";
+
+// 横・縦を止めた座標がそのまま狙い。対戦相手の板外へのずれだけは判定側が drift で扱う。
+const fixedAim = input => ({ ...input, baseAim: { x: input.x, y: input.y } });
 
 export class Session {
   #solo = [];
@@ -46,24 +49,24 @@ export class Session {
     return this.actor === "player" ? suddenDeathTarget(rounds.length) : rounds.at(-1).target;
   }
   get challenges() {
-    return evaluateChallenges(this.#challengeIds, this.shots, this.gameOver)
+    return this.#goals(this.gameOver);
+  }
+  #goals(settled) {
+    return evaluateChallenges(this.#challengeIds, this.shots, settled)
       .map(goal => this.#cleared.has(goal.id) ? { ...goal, state: "done", value: goal.goal } : goal);
   }
 
   plan() {
     if (!this.match) throw new RangeError("No opponent in solo play");
-    const input = planOpponent(this.match);
-    return { ...input, baseAim: { x: input.x, y: input.y },
-      sway: { x: 0, y: 0, amplitude: 0, fatigue: 0, focused: false } };
+    return planOpponent(this.match);
   }
 
   // 飛行中の表示を先に求める。命中時に commit するまで宣言回数も手番も変えない。
   preview(input) {
     if (this.gameOver) throw new RangeError("Game already finished");
-    if (this.match) return resolveTurn(this.match, this.actor, input);
+    if (this.match) return resolveTurn(this.match, this.actor, fixedAim(input));
     const shot = resolveThrow(input, this.shots, { division: this.division, throws: this.rules.throws });
-    if (input.baseAim) shot.baseAim = { ...input.baseAim };
-    if (input.sway) shot.sway = { ...input.sway };
+    shot.baseAim = { ...shot.aim };
     return shot;
   }
 
@@ -74,7 +77,7 @@ export class Session {
       return shot;
     }
     const actor = this.actor, sudden = this.sudden;
-    this.match = takeTurn(this.match, actor, input);
+    this.match = takeTurn(this.match, actor, fixedAim(input));
     if (this.gameOver) {
       const game = matchResult(this.match), { games, wins, bestOf } = this.series;
       games.push({ game: games.length + 1, ...game });
@@ -91,17 +94,18 @@ export class Session {
   }
 
   // 本編の runAxeThrow と同じ結果形式。延長戦は決着のみに使い、合計や平均は通常投で出す。
-  result() {
+  result(cancelled = false) {
     const { mode, opponent, division, gearId, steady, match, difficulty, lessonContext } = this;
-    const shots = this.#previousShots.concat(this.shots), total = totalOf(shots), completed = this.finished;
+    const shots = this.#previousShots.concat(this.shots), total = totalOf(shots), completed = !cancelled && this.finished;
     const games = 1 + this.#previousShots.length / this.rules.throws, maximum = games * this.rules.max;
     const result = {
       completed, cancelled: !completed, throws: structuredClone(shots), total, ruleset: RULESET,
       mode, opponent, division, throwCount: games * this.rules.throws, maximum,
       grade: completed ? gradeOf(total, maximum) : null, rank: completed ? rankOf(total, maximum) : null,
       title: completed && !this.tutorial ? titleOf(shots, maximum) : null,
-      challenges: this.challenges, stats: sessionStats(shots), inputVersion: "axe-night-v1",
-      equipment: { id: gearId, version: AXE_EQUIPMENT_VERSION, steady, powerErrorScale: AXE_EQUIPMENT[gearId].powerErrorScale },
+      challenges: this.#goals(completed || this.series?.bestOf > 1 && this.gameOver),
+      stats: sessionStats(shots), inputVersion: "gauge-flick-v2",
+      equipment: { id: gearId, version: AXE_EQUIPMENT_VERSION, steady },
     };
     if (this.tutorial) Object.assign(result, { tutorial: true, lessonContext });
     if (match) {
@@ -110,6 +114,7 @@ export class Session {
         player: structuredClone(match.player), opponent: structuredClone(match.opponent),
         suddenDeathThrows: structuredClone(match.suddenDeath) };
       result.series = structuredClone(this.series);
+      if (!completed) result.series.winner = null;
     }
     return result;
   }
