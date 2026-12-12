@@ -18,6 +18,8 @@ import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
+import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
+import { modal, toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -194,6 +196,18 @@ export function createMapScene(frame) {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
+  // ライバルの店の札の「バトルを挑む」（Issue #5161・試作。?battle=1 の時だけ。daily/battle-trial.js）。
+  // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
+  const battleSub = el("small");
+  const battleNew = el("span.vt-battle-new", { text: "NEW", hidden: true });
+  const battleButton = el("button.vt-battle-btn", { type: "button", hidden: true, dataset: { test: "vt-battle" }, onclick: (event) => {
+    event.stopPropagation();
+    void challenge();
+  } }, [
+    el("span.vt-battle-vs", { text: "VS", "aria-hidden": "true" }),
+    el("span.vt-battle-text", [el("b", { text: "バトルを挑む" }), battleSub]),
+    battleNew,
+  ]);
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const tutorial = createMapTutorial(frame, { name, card });
@@ -488,8 +502,44 @@ export function createMapScene(frame) {
       ]),
       ...(price ? [price] : []),
       rulesButton,
+      battleButton,
     );
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
+    renderBattle(pin);
+  }
+
+  /** 札の下の段のバトルのボタン。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  function renderBattle(pin) {
+    const entry = battleEntry(state, pin);
+    battleButton.hidden = !entry;
+    if (!entry) return;
+    battleButton.disabled = !entry.enabled;
+    battleButton.dataset.rival = entry.charId;
+    battleButton.classList.toggle("fresh", entry.fresh && entry.enabled);
+    battleNew.hidden = !(entry.fresh && entry.enabled);
+    battleSub.textContent = entry.enabled ? `${entry.name || "店の主"}と1対1` : entry.reason;
+    battleButton.setAttribute("aria-label", entry.enabled ? `${entry.name || "店の主"}にバトルを挑む` : `バトルを挑む（${entry.reason}）`);
+  }
+
+  // 本体の勝負はまだ無い（試作）。確かめの小窓で中身の見通しだけ見せ、挑んでも日・体力・お金・保存は変えない。
+  async function challenge() {
+    const pin = current();
+    const entry = battleEntry(state, pin);
+    if (!entry?.enabled || revealSpot) return;
+    SE.select?.();
+    markBattleSeen(entry.charId);
+    cardPin = null;
+    renderCard();
+    const who = entry.name || "店の主";
+    const go = await modal({
+      title: `${who}にバトルを挑む`,
+      body: "常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。",
+      options: [
+        { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
+        { label: "やめる", value: false, test: "vt-battle-cancel" },
+      ],
+    });
+    if (go) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
   }
 
   function renderPhoto() {

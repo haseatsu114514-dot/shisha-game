@@ -592,6 +592,12 @@
       "run": ["node remake/test/ch5_catering.mjs"]
     },
     {
+      "id": "battle-trial-5161",
+      "title": "Rival 1-on-1 battle map entry trial (?battle=1): unlock after the DAY7 Naru match or a first shop visit, closed-day and taste-loss reasons, NEW mark, save untouched (#5161)",
+      "kind": "quick",
+      "run": ["node remake/test/battle_trial.mjs"]
+    },
+    {
       "id": "ch5-shop-stamps-mgr",
       "title": "Chapter-5 shop stamp book: shops always on the ch5 maps, one stamp per shop, region/full kuji tickets, no money, NG+ reset and #2455 (MGR)",
       "kind": "quick",
