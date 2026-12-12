@@ -163,6 +163,42 @@ html:root[data-density="phone"] .trpg-picturebook .trpg-picturebook-close {
   width: max(var(--phone-tap, 72px), calc(44px / var(--k, 1)));
   padding: 0;
 }
+/* 縦の絵本は、絵の端まで見せて、文章やページ操作をその上下に置く。 */
+.trpg-picturebook[data-layout="portrait"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 18px 24px 24px;
+}
+.trpg-picturebook[data-layout="portrait"]::after { content: none; }
+.trpg-picturebook[data-layout="portrait"] .trpg-picturebook-header {
+  position: static;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+}
+.trpg-picturebook[data-layout="portrait"] .trpg-picturebook-title { line-height: 1.25; overflow-wrap: anywhere; }
+.trpg-picturebook[data-layout="portrait"] .trpg-picturebook-image {
+  position: static;
+  grid-row: 2;
+  z-index: auto;
+  min-height: 0;
+  object-fit: contain;
+}
+.trpg-picturebook[data-layout="portrait"] .trpg-picturebook-caption {
+  position: static;
+  grid-row: 3;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+  padding: 18px 20px;
+}
+.trpg-picturebook[data-layout="portrait"] .trpg-picturebook-text { line-height: 1.5; }
+.trpg-picturebook[data-layout="portrait"] .trpg-picturebook-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trpg-picturebook-nav) .trpg-button {
+  min-height: max(60px, calc(45px / var(--k, 1)));
+}
 .trpg-overlay { position: absolute; inset: 0; background: #081414c9; display: grid; place-items: center; z-index: 40; padding: 70px; }
 .trpg-modal { position: relative; width: 810px; max-height: 575px; padding: 30px 34px 26px; background: #e4dcc5; color: #263331; border: 1px solid #fbebc7; box-shadow: 0 16px 60px #0008; display: flex; flex-direction: column; }
 .trpg-modal h2 { margin: 0 0 16px; font-size: 28px; font-weight: 700; }

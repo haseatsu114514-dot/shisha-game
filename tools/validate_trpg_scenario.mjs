@@ -21,7 +21,7 @@ function shelfEntry({ version, title, author, collection, duration, presentation
     cast: cast.map(({ id, part, color }) => ({ id, part, color })), campaign: { seats: campaign.seats },
     endings: Object.fromEntries(Object.entries(endings).map(([id, { title }]) => [id, { title }])),
     // 絵本の有無とページ文だけは棚でも要る（「絵本をみる」の表示と読み返し用。画像は開いた時に読む）
-    ...(pictureBook ? { pictureBook: { pages: pictureBook.pages.map(({ image, alt, text }) => ({ image, alt, text })) } } : {}) };
+    ...(pictureBook ? { pictureBook: { pages: pictureBook.pages.map(({ image, portraitImage, alt, text }) => ({ image, portraitImage, alt, text })) } } : {}) };
 }
 if (process.argv[2] === "--update-shelf") {
   for (const book of catalog.scenarios) book.shelf = shelfEntry(read("data/" + book.file));
@@ -195,8 +195,11 @@ function validate(rel) {
       for (const [i, page] of pages.entries()) {
         const where = `pictureBook.pages[${i}]`;
         if (!need(page && typeof page === "object" && !Array.isArray(page), where + " はページのオブジェクト")) continue;
-        if (page.image !== undefined && need(typeof page.image === "string" && page.image.trim(), where + ".image は画像パス")) {
-          need(shipped(page.image), where + ".image の画像 " + page.image + " が存在しない");
+        for (const key of ["image", "portraitImage"]) {
+          const source = page[key];
+          if (source !== undefined && need(typeof source === "string" && source.trim(), `${where}.${key} は画像パス`)) {
+            need(shipped(source), `${where}.${key} の画像 ${source} が存在しない`);
+          }
         }
         const text = typeof page.text === "string" ? page.text.trim() : "";
         if (need(text, where + ".text が空か文字列ではない")) {

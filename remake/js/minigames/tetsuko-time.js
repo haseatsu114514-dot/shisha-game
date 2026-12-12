@@ -1,6 +1,6 @@
 import { openMinigamePause } from "./minigame-pause.js";
 import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
-import { withMinigameStyles } from "./minigame-styles.js";
+import { preparePortraitMinigameStyles, withMinigameStyles } from "./minigame-styles.js";
 import { emit } from "../core/bus.js";
 // 「てつこといっしょ / TETSUKO TIME」（#2454）の画面と本編との確定点。猫の状態・反応・自律行動は tetsuko-model.js。
 //
@@ -272,6 +272,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     import("../core/data.js"),
     import("../core/transition-kit.js"),
     import("../core/activity-tutorial.js"),
+    preparePortraitMinigameStyles("tetsuko"),
   ]);
   if (signal?.aborted || !isCurrent() || tetsukoPlayedToday(value)) return idle;
   const tod = value.slot >= 1 ? "night" : "day";
@@ -345,7 +346,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     // 舞台は2枚の層に分けて同じカメラで寄せる（奥＝裏口の飾り、手前＝小物・猫・じゃらし）。間の .tt-vignette は画面に固定した
     // 周りの陰で、飾りだけを落として猫・小物は暗くしない。.tt-glow は、ごきげんがいっぱいになった時の明かり。
     const camPlay = el("div.tt-cam.tt-cam-play", [...Object.values(slots), lap, plate, pawprints, visitors, cat, toy, ...Object.values(slotHits), pops]);
-    const yard = el("div.tt-yard", [
+    const yard = el("div.tt-yard", { dataset: { opening: "1" } }, [
       el("div.tt-cam.tt-cam-set", { "aria-hidden": "true" }, [
         // 裏口の絵（届いていれば）。ステージの背景のままだと寄せた舞台とずれるので、舞台と一緒に寄せる層に置く。
         backdoor?.url ? el("img.tt-backdrop", { src: backdoor.url, alt: "", draggable: "false", decoding: "async" }) : null,
@@ -408,15 +409,17 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       "aria-label": TETSUKO_TIME.title,
     }, [yard, blackCat, status, tools, caption, dock, drawer, book, help, ...theme.nodes]);
 
+    // トンネルに入っているときは道具を見せる。膝の一枚絵では猫に重ねてある当たり判定を使う。
+    const petSpot = () => cat.dataset.pose === "tunnel" ? dockButtons.pet : cat;
     const tutorialSteps = [
-      { target: cat, text: "てつこちゃん、頭やあごをそっとなでてみてねぇ" },
+      { target: petSpot, text: "てつこちゃん、頭やあごをそっとなでてみてねぇ" },
       { target: dockButtons.play, text: "じゃらしは指で動かせるよ。先っぽを追いかけてくるの" },
       { target: joyBar, text: "ハートは今日のごきげん。嫌がったら、そばで待ってあげてねぇ" },
       { target: turnBar, text: "丸は、てつこちゃんが付き合ってくれる残りの回数だよ" },
       { target: shot, text: `ハートが${PHOTO_HEARTS}つあれば、しぐさを撮らせてくれるよぉ` },
       { target: bookButton, text: "写真や見つけたしぐさは、てつこ手帳に残るよ" },
       { target: backButton, text: "帰る時のハートが多いほど、てつこちゃんと仲良くなれるよぉ" },
-      { target: cat, text: "ふふ、てつこちゃんって、こう見えてボスの器なんだよぉ" },
+      { target: () => cat.dataset.pose === "tunnel" ? null : cat, text: "ふふ、てつこちゃんって、こう見えてボスの器なんだよぉ" },
     ];
 
     // -- 表示の更新
@@ -617,7 +620,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       aimCamera({ cut: true });
       tutorial = addActivityTutorial(host, {
         id: TETSUKO_TIME.id, speaker: "mashiro", name: "ましろ", face: data.faceIconUrl("mashiro", value) ?? undefined,
-        steps: tutorialSteps, mount: layers.screen, signal,
+        steps: tutorialSteps, mount: layers.screen, signal, auto: false,
         onClose: () => {
           noteInput();
           if (session.stage === 0 && !session.turns) {
@@ -629,6 +632,19 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           }
           schedule();
         },
+      });
+      theme.start(host, () => {
+        // 箱とカメラが収まってから、実際に見えている猫に光を当てる。
+        requestAnimationFrame(() => {
+          if (done) return;
+          aimCamera({ cut: true });
+          // 縦の横寄せも反映してから位置を測る。明かりが移動中の猫を追いかけないようにする。
+          requestAnimationFrame(() => {
+            if (done) return;
+            delete yard.dataset.opening;
+            if (panel || !tutorial.open({ once: true })) schedule();
+          });
+        });
       });
     };
     // 舞台の座標 → 画面（1280×720）の座標（手帳へ飛ぶ写真など、舞台の外に出す物の位置）
@@ -1805,13 +1821,11 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     renderJoy();
     showScreen("tetsuko-time", host);
     aimWhenShown();
-    theme.start(host);
     audio.playBgm("bgm_tetsuko_time");
     // 通いはじめの人には、なでる手の手本を少しだけ見せる（触ると消える）。
     if (!reduced && session.sessions < 2) ghostTimer = setTimeout(() => {
-      if (!done && !tutorial?.showing && Date.now() - lastInputAt >= GHOST_MS - 50) ghost.hidden = false;
+      if (!done && !yard.dataset.opening && !tutorial?.showing && Date.now() - lastInputAt >= GHOST_MS - 50) ghost.hidden = false;
     }, GHOST_MS);
     lastInputAt = Date.now();
-    schedule();
   });
 }

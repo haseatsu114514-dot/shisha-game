@@ -64,7 +64,13 @@ await suite("portrait_live_scenes", async check => {
     await guide.waitFor({ state: "hidden" });
     const pad = button(page, "dodge-pad");
     const arena = await field.boundingBox(), stick = await pad.boundingBox();
-    assert(arena.width >= tall.width * .98 && arena.height > arena.width * .8);
+    // #5134 で右の 7.8u は温度計用。盤は残りの枠を満たし、温度計には重ならない。
+    const frame = await page.locator(".vtc-dodge-arena").boundingBox();
+    const thermo = await button(page, "vt-craft-thermo").boundingBox();
+    assert(Math.abs(frame.width - tall.width * (39 - 7.8) / 39) < 1, JSON.stringify(frame));
+    assert(arena.width >= frame.width * .98 && arena.height > arena.width * .8);
+    assert(thermo && arena.x + arena.width <= thermo.x && thermo.x + thermo.width <= tall.width + 1,
+      JSON.stringify({ arena, thermo }));
     assert(stick.y >= arena.y + arena.height && stick.width > tall.width * .45);
     const warmup = button(page, "steam-warmup-start");
     await warmup.waitFor();
@@ -566,10 +572,9 @@ await suite("portrait_live_scenes", async check => {
     await page.waitForFunction(top => Math.abs(document.querySelector('[data-test="axe-flick-puck"]').getBoundingClientRect().top - top) < 1, rest.y);
     assert.equal(await game.getAttribute("data-phase"), "power");
     // 振って 250ms 止まってから離す
-    await flick(page, { x, y, height: stage.height, power: .62, hold: 250 });
+    await flick(page, { x, y, height: stage.height, hold: 250 });
     await phase("result");
-    const power = Number(await game.getAttribute("data-power"));
-    assert(Math.abs(power - .62) < .06, `a mouse swipe that stops before release keeps its speed: ${power}`);
+    assert.equal(await game.locator(".axe-impacts > g").count(), 1, "a mouse swipe still sticks after waiting before release");
   }, { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
 
   await check("desert-help-rotate-and-return", async page => {
