@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-11 00:31 UTC",
+ "generated": "2026-12-12 07:39 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -2525,6 +2525,48 @@
    0.9641,
    1.0
   ],
+  "bowl_empty_rokuro_hira.png": [
+   0.1292,
+   0.0447,
+   0.8732,
+   0.9553,
+   1.0
+  ],
+  "bowl_empty_rokuro_hira_hot.png": [
+   0.1292,
+   0.0447,
+   0.8732,
+   0.9553,
+   1.0
+  ],
+  "bowl_empty_rokuro_tsutsu.png": [
+   0.1699,
+   0.0455,
+   0.8325,
+   0.9553,
+   1.0
+  ],
+  "bowl_empty_rokuro_tsutsu_hot.png": [
+   0.1699,
+   0.0455,
+   0.8325,
+   0.9553,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan.png": [
+   0.1563,
+   0.0455,
+   0.8461,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan_hot.png": [
+   0.1563,
+   0.0455,
+   0.8461,
+   0.9545,
+   1.0
+  ],
   "bowl_empty_saku.png": [
    0.1667,
    0.0478,
@@ -3035,48 +3077,6 @@
    0.6922,
    0.9825,
    0.5
-  ],
-  "bowl_empty_rokuro_hira.png": [
-   0.1715,
-   0.0455,
-   0.827,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_hira_hot.png": [
-   0.1834,
-   0.0455,
-   0.8166,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_tsutsu.png": [
-   0.2671,
-   0.0455,
-   0.7321,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_tsutsu_hot.png": [
-   0.2576,
-   0.0455,
-   0.7424,
-   0.9545,
-   1.0
-  ],
-  "bowl_empty_rokuro_wan.png": [
-   0.1722,
-   0.0455,
-   0.8278,
-   0.9537,
-   1.0
-  ],
-  "bowl_empty_rokuro_wan_hot.png": [
-   0.1826,
-   0.0455,
-   0.8166,
-   0.9545,
-   1.0
   ]
  },
  "bgm": [

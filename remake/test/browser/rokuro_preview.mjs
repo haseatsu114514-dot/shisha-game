@@ -1,6 +1,6 @@
-// ろくろ（陶芸のミニゲーム・remake/previews/rokuro/）を実際のブラウザで: 縦の板が画面に収まる、はじめの札と「？」の遊び方、
+// ろくろ（陶芸のミニゲーム・remake/previews/rokuro/）を実際のブラウザで: 実寸の縦画面が収まる、はじめの札と「？」の遊び方、
 // 手で芯出しを進められる、立体（WebGL）の手と道具の絵・2D に戻した時も遊べる、本編から開いた時（iframe・?embed=1）に「これにする」で結果を1回だけ送って閉じる、画像が読める。
-// 合図とゲージはパッドの外（押す指で隠れない所）に出し、工程の目安・仕上げの流れ・結果の工程ごとの点を読める（Issue #5149）。
+// 合図とゲージは土の上の帯（押す指で隠れない所）に出し、工程の目安・仕上げの流れ・結果の工程ごとの点を読める（Issue #5149）。
 // サーバーを8123で起動後: node remake/test/browser/rokuro_preview.mjs（ARTIFACT_DIR に画面を保存）
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -40,8 +40,16 @@ try {
     await page.goto(page_url('mute=1&tier=normal'));
     await page.locator('#say[data-line=ready]').waitFor();
     const fit = await fits(page);
-    assert(fit.inside && fit.scroll, `縦の板が画面に収まる ${JSON.stringify(fit)}`);
+    assert(fit.inside && fit.scroll, `実寸の縦画面が収まる ${JSON.stringify(fit)}`);
     assert(fit.w > 380, 'スマホの幅いっぱいに使う');
+    assert.equal(await page.locator('#board').evaluate(el => getComputedStyle(el).transform), 'none', '縦画面をそのまま使う');
+    assert.equal(await page.locator('#board').evaluate(el => el.clientHeight), 844);
+    await page.locator('[data-pattern="hira"]').tap();
+    assert.match(await page.locator('#intro-art').getAttribute('src'), /hira\.webp$/);
+    assert.match(await page.locator('#pattern-note').innerText(), /13g/);
+    await page.locator('#glaze-sample').tap();
+    assert.equal(await page.locator('#glaze-sample').getAttribute('aria-pressed'), 'true');
+    await page.locator('#glaze-sample').tap();
     assert(await page.locator('#exit').isHidden(), '← は本編から開いた時だけ');
     assert(await page.locator('#intro').isVisible());
     assert.equal(await page.locator('#say').getAttribute('data-line'), 'ready', '始める前もメグルが一言');
@@ -66,15 +74,15 @@ try {
     await page.screenshot({ path: `${out}/phone-help.png` });
     await page.locator('#howto-close').tap();
     assert(await page.locator('#howto').isHidden());
-    // ペダルを踏んで、パッドの合図だけを見ながら押す・離すを繰り返す。
+    // ペダルを踏んで、画面上の合図だけを見ながら押す・離すを繰り返す。
     const pedal = await page.locator('.pedal-track').boundingBox(), pad = await page.locator('#pad').boundingBox();
     await page.mouse.click(pedal.x + pedal.width / 2, pedal.y + pedal.height * 0.15);
     assert((await snap(page)).pedal > 0.75, 'ペダルの上を押すと速く回る');
     await page.locator('#coach').filter({ hasText: '押す・離す' }).waitFor();
-    // 読む所（合図・ゲージ）は押す所（パッド）の外。押している指の下で「押す」が「離す」に変わらない
+    // 読む所（合図・ゲージ）は押す所（土）の外。押している指の下で「押す」が「離す」に変わらない
     const cue = await page.locator('#cue').boundingBox();
-    assert(cue.y + cue.height <= pad.y + 1, `合図の帯はパッドの上 ${JSON.stringify({ cue, pad })}`);
-    assert.equal(await page.locator('#pad #pad-word, #pad .gauge').count(), 0, '合図とゲージをパッドの中に置かない');
+    assert(cue.y + cue.height <= pad.y + 1, `合図の帯は土より上 ${JSON.stringify({ cue, pad })}`);
+    assert.equal(await page.locator('#pad #pad-word, #pad .gauge').count(), 0, '合図とゲージを土の上に置かない');
     assert(await page.locator('#cue .gauge').isVisible(), '芯出しのゲージは合図の帯に出す');
     assert.equal(await page.locator('#coach-why').getAttribute('data-chip'), '目安', '工程の成功の目安を出す');
     assert.match(await page.locator('#coach-why').innerText(), /ぶれ/);
@@ -188,7 +196,17 @@ try {
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5', '焼き上がりまでに5つの穴を開ける');
     const turntable = page.locator('#res-fired');
     await turntable.waitFor();
-    const glazePixel = () => turntable.evaluate(canvas => Array.from(canvas.getContext('2d').getImageData(144, 144, 1, 1).data));
+    const glazePixel = () => turntable.evaluate(canvas => Array.from(canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data));
+    const normalSize = await turntable.boundingBox();
+    await page.locator('#zoom').click();
+    const large = await turntable.boundingBox();
+    assert(large.width > normalSize.width * 1.5 && large.y + large.height <= 667, '器を拡大できる');
+    assert(await page.locator('#res-steps').isHidden());
+    await page.locator('#overhead').click();
+    assert.equal(await page.locator('#overhead').getAttribute('aria-pressed'), 'true');
+    assert(await turntable.isHidden() && await page.locator('#res-cool').isVisible(), '上から五つの通気穴を見る');
+    await page.locator('#overhead').click();
+    assert(await turntable.isVisible(), '回転表示に戻る');
     const heatLabel = page.locator('#heat-label');
     assert.equal(await heatLabel.innerText(), '常温・藍');
     const [coldRed, , coldBlue, coldAlpha] = await glazePixel();
@@ -199,6 +217,8 @@ try {
     assert(hotAlpha > 0 && hotRed > hotBlue, '温めた見本は朱が見える');
     await page.locator('#heat-toggle').click();
     await heatLabel.filter({ hasText: '常温・藍' }).waitFor();
+    await page.locator('#zoom').click();
+    assert(await page.locator('#res-steps').isVisible());
     assert.equal((await snap(page)).gl, false);
     assert.equal((await snap(page)).tier, 'easy');
     await page.locator('#again').click();
@@ -241,18 +261,75 @@ try {
     await context.close();
   }
 
-  // 3. 横長の画面（PC）でも、縦の板が真ん中に収まる。← で閉じる合図
+  // 3. 夜の工房。スマホを縦にして、実際のタッチで土を直接挽く。自由な順で穴を抜き、焼き上がりまで進める。
   {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const page = await context.newPage();
-    await page.goto(page_url('mute=1&time=night'));
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(page_url('mute=1&time=night&gl=0'));
     await page.locator('#say[data-line=ready]').waitFor();
-    await page.locator('#start').click();
+    await page.locator('#start').tap();
     const fit = await fits(page);
-    assert(fit.inside, `横長でも収まる ${JSON.stringify(fit)}`);
-    assert(fit.h > 700, '高さいっぱいに使う');
+    assert(fit.inside && fit.h === 844 && fit.w === 390, `縦の実寸 ${JSON.stringify(fit)}`);
     assert(await page.evaluate(() => document.getElementById('studio').src.includes('night')), '?time=night で夜の工房');
-    await page.screenshot({ path: `${out}/pc-night.png` });
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: x == null ? [] : [{ x, y, id: 1 }],
+    });
+    const scene = await page.locator('#scene').boundingBox();
+    const x = scene.x + scene.width / 2, y = scene.y + scene.height * .70;
+    await touch('touchStart', x - 70, y);
+    await touch('touchMove', x, y);
+    await until(page, '芯が出る', s => s.step === 'open');
+    assert.equal((await snap(page)).depth, 0);
+    await touch('touchEnd');
+    await touch('touchStart', x, y - 160);
+    await touch('touchMove', x, y - 35);
+    await page.locator('#pad-word').filter({ hasText: /^離す$/ }).waitFor();
+    await touch('touchEnd');
+    await until(page, '挽き上げ', s => s.step === 'pull');
+    await touch('touchStart', x, y);
+    await touch('touchMove', x, y - 16);
+    await touch('touchCancel');
+    assert.deepEqual((await snap(page)).pulls, [], 'OSに中断された指は採点しない');
+    const pad = await page.locator('#pad').boundingBox();
+    for (const [bottom, distance] of [[y, scene.height * .48], [pad.y + pad.height * .9, pad.height * .84]]) {
+      await touch('touchStart', x, bottom);
+      for (let i = 1; i <= 10; i++) await touch('touchMove', x, bottom - distance * i / 10);
+      await touch('touchEnd');
+    }
+    await until(page, '形の札', s => s.step === 'shape');
+    await touch('touchStart', x, y);
+    await touch('touchMove', x + 100, y);
+    await touch('touchEnd');
+    const preview = await snap(page);
+    assert(preview.shapeX > .5 && preview.shape === null, '広げた口を確認してから札を選べる');
+    await page.screenshot({ path: `${out}/phone-night.png` });
+    await page.locator('[data-easy-shape="tsutsu"]').tap();
+    await until(page, '糸切り', s => s.step === 'cut');
+    await touch('touchStart', x - 70, y);
+    await touch('touchMove', x + 70, y);
+    await touch('touchEnd');
+    await until(page, '成形完了', s => s.done);
+    const punch = page.locator('#punch');
+    await punch.waitFor();
+    const r = await punch.boundingBox();
+    assert(Math.abs(r.width - r.height) < 1 && r.width > 290, '半乾きの器を真上から大きく見る');
+    const punchAt = (a, b) => page.touchscreen.tap(r.x + r.width * (.5 + a * .13), r.y + r.height * (.5 + b * .13));
+    await punchAt(1, -1);
+    await punchAt(1, -1);
+    assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '1', '同じ場所を二度抜かない');
+    await punchAt(-1, 1);
+    await page.screenshot({ path: `${out}/phone-punch.png` });
+    await punchAt(0, 0);
+    await punchAt(1, 1);
+    await punchAt(-1, -1);
+    assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5');
+    await page.locator('#finishing[data-finishing-stage="kiln"]').waitFor();
+    await page.locator('#keep').tap();
+    const end = await snap(page);
+    assert(end.kept && end.result.shape === 'tsutsu' && !end.result.twisted, '選んだ器を決定');
+    assert.deepEqual(errors, []);
     await context.close();
   }
 } finally {

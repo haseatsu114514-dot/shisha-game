@@ -78,7 +78,7 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     stopBgm(0.3);
     let result;
     try {
-      result = await runRokuro({ host: document.getElementById("stage"), signal: controller.signal, muted: !!(config.mute || config.muted),
+      result = await runRokuro({ host: document.body, signal: controller.signal, muted: !!(config.mute || config.muted),
         volume: config.seVolume, musicVolume: config.bgmVolume, time,
         tiers: openTiers(owner, "rokuro"), tier: defaultTier(owner, "rokuro"), cleared: tierRecord(owner, "rokuro").cleared });
     } finally {

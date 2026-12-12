@@ -89,7 +89,8 @@ assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
       ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),
       dense_flat_charcoal: SHOP_EQUIPMENT_ART.flat_charcoal.url, dense_cube_charcoal: SHOP_EQUIPMENT_ART.cube_charcoal.url,
-      rokuro_tsutsu: makingUrl("bowl_empty_clay.png"), rokuro_wan: makingUrl("bowl_empty_clay.png"), rokuro_hira: makingUrl("bowl_empty_clay.png"),
+      rokuro_tsutsu: makingUrl("bowl_empty_rokuro_tsutsu.png"), rokuro_wan: makingUrl("bowl_empty_rokuro_wan.png"),
+      rokuro_hira: makingUrl("bowl_empty_rokuro_hira.png"),
     };
     const imageOf = node => node?.tag === "img" ? node : node?.children.map(imageOf).find(Boolean);
     for (const [id, url] of Object.entries(expected)) {
@@ -99,11 +100,9 @@ assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_
       assert.equal(image?.src, url, `${id} must show its own product image`);
       assert(Number.parseFloat(image.style.width) > 0 && Number.parseFloat(image.style.height) > 0, `${id} has a positive image size`);
     }
-    assert.deepEqual(["rokuro_tsutsu", "rokuro_wan", "rokuro_hira"].map(id => equipmentProductArt(id).style.filter), [
-      "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)",
-      "sepia(.56) saturate(1.4) hue-rotate(78deg)",
-      "saturate(1.2) brightness(1.2)",
-    ], "workshop bowls share the straight base and keep their individual finishes");
+    for (const id of ["rokuro_tsutsu", "rokuro_wan", "rokuro_hira"]) {
+      assert.equal(equipmentProductArt(id).style.filter, undefined, "workshop glazes retain their own rendered colors");
+    }
     assert.equal(equipmentProductArt("missing-equipment"), null);
   } finally {
     globalThis.document = previousDocument;

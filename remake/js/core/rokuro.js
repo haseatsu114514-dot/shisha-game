@@ -18,6 +18,11 @@ export const SHAPES = Object.freeze({
     quirk: 'ひと口で熱が動く', quirkNote: '浅く口が開いて、吸うたびに熱が大きく動き、すぐ冷める' }),
 });
 export const SHAPE_IDS = Object.freeze(Object.keys(SHAPES));
+/** 焼き上がり見本・装備・温度計は同じ器の藍と朱を使う。 */
+export function rokuroArt(shape) {
+  if (!SHAPE_IDS.includes(shape)) return null;
+  return { cool: `bowl_empty_rokuro_${shape}.png`, hot: `bowl_empty_rokuro_${shape}_hot.png` };
+}
 export const GRADES = Object.freeze(['C', 'B', 'A', 'S']);
 /** 段のクリアの線（どの段も同じ）。play-tiers.js の TIER_GAMES.rokuro.clear と同じ意味 */
 export const ROKURO_CLEAR_GRADE = 'B';
@@ -48,7 +53,7 @@ export function hagalSpec(result) {
     warped: !!result.warped,
     grade: result.grade,
     tier: tierOf(result.tier),
-    art: { cool: `bowl_empty_rokuro_${result.shape}.png`, hot: `bowl_empty_rokuro_${result.shape}_hot.png` },
+    art: rokuroArt(result.shape),
   };
 }
 

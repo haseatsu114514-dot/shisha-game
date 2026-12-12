@@ -24,6 +24,8 @@ export function autoPedal(step) {
   const [low, high] = SPEED_BANDS[step];
   return step === 'cut' ? 0 : (low + high) / 2;
 }
+// 毎秒 2.2 回転。表示と盤の回転を同じ軸で扱う。
+export const MAX_RPM = 132;
 export const CENTER = Object.freeze({ band: [0.45, 0.78], sweet: 0.615, burst: 0.92, burstHold: 0.5, done: 0.06, rise: 0.5, fall: 0.6, rate: 0.36, budget: 7 });
 export const OPEN = Object.freeze({ target: [0.78, 0.86], ideal: 0.82, pierce: 0.97, rate: 0.32, slow: 0.6, offRate: 0.12 });
 export const PULL = Object.freeze({ count: 3, duration: 1.6, tolerance: 0.12, slack: 0.03, span: 0.2, tapDuration: 0.24, tapTravel: 0.08 });
@@ -100,8 +102,7 @@ function pullIssue(pull, complete, offSpeed, accuracy) {
 
 /** 壁の高さの進み（完了した回数と、進行中の1回の割合）。描画用 */
 export function wallProgress(s) {
-  if (!s.pull) return s.pulls.length;
-  return s.pulls.length + (s.tier === 'easy' ? s.pull.progress : clamp01(s.pull.t / (s.cfg?.pull ?? PULL).duration));
+  return s.pulls.length + (s.pull?.progress ?? s.pull?.rise ?? 0);
 }
 
 function finishStep(s, name, score, events) {
@@ -148,7 +149,8 @@ function stepEasyPull(s, handY, down, up, events) {
 }
 
 /**
- * 1コマ進める。input: { pedal 0〜1, press 押しているか, handX -1〜1（パッドの横）, handY 0〜1（パッドの縦。下が0） }
+ * 1コマ進める。input: { pedal 0〜1, press 押しているか, handX -1〜1（手元の横）, handY 0〜1（手元の縦。下が0） }
+ * squeeze は中心へ寄せた距離、dig は下へ押し込んだ深さ（任意、0〜1）。
  * 初級では形を直接選ぶ shapeChoice（形のID）と、糸切りの入力 cutTap（true）も使える。
  * 戻り値: その間に起きた出来事の配列（stepDone / stepStart / collapse / pierce / shallow / pullStart / pullTap / pullRetry / pullDone / shapeHint / cut / done）
  */
@@ -162,21 +164,30 @@ export function step(s, dt, input = {}) {
   const pedal = easy ? autoPedal(s.step) : clamp01(input.pedal);
   s.speed += (pedal - s.speed) * Math.min(1, dt * 3);
   if (Math.abs(pedal - s.speed) < 1e-4) s.speed = pedal;
-  s.angle = (s.angle + s.speed * dt * Math.PI * 2 * 2.2) % (Math.PI * 2);
+  s.angle = (s.angle + s.speed * dt * Math.PI * 2 * MAX_RPM / 60) % (Math.PI * 2);
   let press = !!input.press;
   if (s.needRelease) { if (press) press = false; else s.needRelease = false; }
   const down = press && !s.wasPress, up = !press && s.wasPress;
   s.wasPress = press;
   const [lo, hi] = SPEED_BANDS[s.step];
   s.speedState = s.speed < lo - 0.02 ? 'slow' : s.speed > hi + 0.02 ? 'fast' : 'ok';
+  // 止まった土の片側を押しても全周の芯は出ない。低速では一周にかかる時間に応じて作業も進む。
+  const turning = s.speed >= 0.05;
   const speedOk = s.speedState === 'ok';
-  if (!speedOk && s.step !== 'cut') s.offBand[s.step] = (s.offBand[s.step] || 0) + dt;
+  if (!speedOk && press && s.step !== 'cut') s.offBand[s.step] = (s.offBand[s.step] || 0) + dt;
   const cfg = s.cfg ?? TIER_PARAMS.normal, CENTER = cfg.center, OPEN = cfg.open, PULL = cfg.pull;
 
   switch (s.step) {
     case 'center': {
-      s.pressure = press ? Math.min(easy ? CENTER.sweet : 1, s.pressure + CENTER.rise * dt) : Math.max(0, s.pressure - CENTER.fall * dt);
-      if (s.pressure > CENTER.burst) {
+      // 手を中央に寄せる距離で押す強さを決める。指を止めたら力も安定する。
+      const limit = easy ? CENTER.sweet : 1;
+      if (press && Number.isFinite(input.squeeze) && (!easy || input.squeeze >= CENTER.sweet)) {
+        const goal = Math.min(limit, clamp01(input.squeeze));
+        s.pressure += (goal - s.pressure) * Math.min(1, dt * 8);
+      } else {
+        s.pressure = press ? Math.min(limit, s.pressure + CENTER.rise * dt) : Math.max(0, s.pressure - CENTER.fall * dt);
+      }
+      if (turning && s.pressure > CENTER.burst) {
         s.overHold += dt;
         if (s.overHold >= CENTER.burstHold) {
           s.collapses += 1;
@@ -187,10 +198,10 @@ export function step(s, dt, input = {}) {
         }
       } else s.overHold = 0;
       const [a, b] = CENTER.band;
-      if (s.pressure >= a && s.pressure <= b) {
+      if (turning && s.pressure >= a && s.pressure <= b) {
         // 帯の真ん中ほど早く落ち着く。回転が足りないと、なかなか芯が出ない
         const sweet = 1 - Math.abs(s.pressure - CENTER.sweet) / ((b - a) / 2) * 0.5;
-        s.wobble = Math.max(0, s.wobble - CENTER.rate * dt * sweet * (speedOk ? 1 : 0.35));
+        s.wobble = Math.max(0, s.wobble - CENTER.rate * dt * sweet * (speedOk ? 1 : s.speed / lo * 0.72));
       }
       if (!s.centerHalf && s.wobble < 0.5) { s.centerHalf = true; events.push({ type: 'centerHalf' }); }
       if (s.wobble <= CENTER.done) {
@@ -202,9 +213,13 @@ export function step(s, dt, input = {}) {
       break;
     }
     case 'open': {
-      if (press) {
-        const rate = speedOk ? OPEN.rate : OPEN.offRate;
-        s.depth = Math.min(easy ? OPEN.ideal : 1, s.depth + rate * dt * (s.depth > 0.6 ? OPEN.slow : 1));
+      if (press && turning) {
+        const rate = speedOk ? OPEN.rate : OPEN.offRate * Math.min(1, s.speed / lo);
+        // 指先が先に下がっても、土は回りながら少しずつ沈む。上へ戻しても穴は埋まらない。
+        const dragged = Number.isFinite(input.dig);
+        const goal = dragged && !easy ? Math.max(s.depth, clamp01(input.dig)) : 1;
+        const advance = rate * dt * (s.depth > 0.6 ? OPEN.slow : 1) * (dragged ? 2.4 : 1);
+        s.depth = Math.min(easy ? OPEN.ideal : 1, goal, s.depth + advance);
         if (s.depth >= OPEN.pierce) {
           s.pierced = true;
           s.depth = OPEN.ideal;
@@ -214,7 +229,7 @@ export function step(s, dt, input = {}) {
         }
       }
       if (up) {
-        if (s.depth >= (easy ? OPEN.ideal : OPEN.target[0])) {
+        if (s.depth >= OPEN.target[0]) {
           finishStep(s, 'open', easy ? 100 : 100 - Math.abs(s.depth - OPEN.ideal) * 500 - offBandPenalty(s, 'open', 4), events);
         } else if (s.depth > 0.3) events.push({ type: 'shallow', depth: round(s.depth) });
       }
@@ -227,13 +242,14 @@ export function step(s, dt, input = {}) {
         stepEasyPull(s, handY, down, up, events);
         break;
       }
-      if (!s.pull && down) {
+      if (!s.pull && down && turning) {
         s.pull = { t: 0, err: 0, bias: 0, off: 0, fast: 0, startY: handY, rise: 0 };
         events.push({ type: 'pullStart', index: s.pulls.length });
       }
       if (s.pull) {
         const pull = s.pull;
         if (press) {
+          if (!turning) break;
           pull.t += dt;
           s.guide = clamp01(pull.t / PULL.duration);
           const offset = handY - s.guide;
@@ -278,7 +294,7 @@ export function step(s, dt, input = {}) {
       }
       const handX = clamp(Number.isFinite(input.handX) ? input.handX : 0, -1, 1);
       if (down) { s.shapeGrab = { x0: handX, s0: s.shapeX }; s.holdTime = 0; s.shapeMoved = 0; }
-      if (press && s.shapeGrab) {
+      if ((press || (easy && up)) && s.shapeGrab && turning) {
         s.holdTime += dt;
         const next = clamp(s.shapeGrab.s0 + (handX - s.shapeGrab.x0) * 1.6, -1, 1);
         s.shapeMoved += Math.abs(next - s.shapeX);
@@ -286,7 +302,10 @@ export function step(s, dt, input = {}) {
       }
       if (up && s.shapeGrab) {
         s.shapeGrab = null;
-        if (s.shapeMoved >= 0.15 && s.holdTime >= 0.3) {
+        if (easy) {
+          // 初級は何度でもコテを当て、口の広がりを見比べてから札で確定する。
+          s.shapeX = SHAPES[nearestShape(s.shapeX)].x;
+        } else if (s.shapeMoved >= 0.15 && s.holdTime >= 0.3) {
           s.shape = nearestShape(s.shapeX);
           const miss = Math.abs(s.shapeX - SHAPES[s.shape].x);
           finishStep(s, 'shape', 100 - miss * cfg.shapeMiss - offBandPenalty(s, 'shape', 5), events);
