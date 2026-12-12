@@ -17,10 +17,12 @@
       "timeout": 3,
       "paths": [
         "remake/js/chapters/battle-versus.js",
+        "remake/js/chapters/tournament-title.js",
+        "assets/audio/se/versus/**",
         "remake/js/chapters/tournament-entrance.js",
         "remake/js/core/lightning.js",
         "remake/css/battle-versus.css",
-        "remake/img/ui/tournament-show/versus.svg",
+        "remake/img/ui/tournament-show/*.svg",
         "remake/test/browser/battle_versus.mjs"
       ],
       "run": ["node remake/test/browser/battle_versus.mjs"]

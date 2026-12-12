@@ -4,10 +4,10 @@ import { playBattleVersus } from "./battle-versus.js";
 import { realName } from "../core/data.js";
 import { el, sleep } from "../core/util.js";
 import { layers, imageReady } from "../core/ui.js";
-import { SE } from "../core/audio.js";
+import { SE, preloadVersusAudio } from "../core/audio.js";
 import { vnTest } from "../vn/engine.js";
 import { introSources } from "../vn/intro.js";
-import { stageLights, tournamentStylesReady } from "../craft/tournament-show.js";
+import { showMode, stageLights, tournamentStylesReady } from "../craft/tournament-show.js";
 
 // 章ごとの入場カード。ring＝二つ名、note＝はじめの心の声。face は人物素材の id（内部名と違う人物だけ）。
 export const ENTRANCE_CARDS = Object.freeze({
@@ -71,6 +71,8 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
   if (styles) await styles;
   const cards = Array.isArray(chapterOrCards) ? chapterOrCards : ENTRANCE_CARDS[chapterOrCards];
   if (!cards?.length || !layers?.fx) return;
+  const chapter = Array.isArray(chapterOrCards) ? null : chapterOrCards;
+  if (chapter && !auto && ["full", "calm"].includes(showMode())) void preloadVersusAudio(chapter);
   const host = el("div.entrance");
   // 初対面の既読や台詞を動かさず、設定で選ばれた人物絵・背景だけを再利用する。
   const tags = cards.map((_, index) => entryTag(index + 1));
@@ -108,7 +110,7 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
     if (!auto && cards.length === 4 && host.isConnected) {
       const ids = cards.map(c => c.face || c.id);
       // 最後に登場した主人公を左上に置き、ライバルは入場順のまま。
-      await playBattleVersus([ids.at(-1), ...ids.slice(0, -1)], host);
+      await playBattleVersus([ids.at(-1), ...ids.slice(0, -1)], host, chapter);
     }
   } finally {
     host.remove();

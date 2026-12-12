@@ -539,7 +539,7 @@ function syncPulls() { activePulls.forEach(pull => pull.sync()); }
 function stopRecordedVoices() { seVoices.forEach(voice => voice.stop()); }
 document.addEventListener?.("visibilitychange", () => {
   syncPulls();
-  if (document.hidden) stopRecordedVoices();
+  if (document.hidden) { stopRecordedVoices(); versusScore?.stop(); }
   syncRain();
 });
 // 縦持ちの回転ガード中（#2941・core/rotate-guard.js が <html data-rotate-guard> と "rotateguardchange" で知らせる）は、
@@ -605,6 +605,7 @@ export function applyVolumes() {
   const muted = config.mute || config.muted;
   if (bgmEnabled() && pendingBgm && !currentEl) playBgm(pendingBgm);
   if (seBus) seBus.gain.value = muted ? 0 : config.seVolume;
+  if (versusScore) versusScore.output.gain.value = muted ? 0 : config.bgmVolume * versusHeadroom();
   bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
   if (bgmBus) bgmBus.gain.value = muted || bgmPaused || bgmSilences ? 0 : config.bgmVolume * bgmDuck;
   if (currentEl) currentEl.volume = bgmLevel(currentKey);
@@ -1387,15 +1388,65 @@ export function playSe(id, ...args) {
   (SE[key] || SE[id] || (() => {}))(...args);
 }
 
-// VSの一枚ごとに風が左右から中心へ。太鼓と雷は中央に残し、火花と退場の風だけまた外へ散らす。
-// 放電はサンドボードと同じ自作音。読み込みを待たず、間に合わなければその場で合成する。
-export function createVersusAudio() {
-  const thunder = `desert_ride/${DESERT_SE.thunder}`;
-  const sparks = DESERT_ZAPS.map(id => `desert_ride/${DESERT_SE[id]}`);
+// 大会名とVSは一続きの短い曲。元の会場曲は再生位置を保って絞り、VSの曲だけをBGM音量で鳴らす。
+// 途中で次の曲に切り替わったときも、古い画面から遅れて元の曲を戻さない。
+let versusScore = null;
+// 音量を両方上げた場合だけ、曲と衝突音の同時ピーク（実測 .80 と .65）に合わせて比率を保ったまま絞る。
+const versusHeadroom = () => 1 / Math.max(1, .80 * config.bgmVolume + .65 * config.seVolume);
+const canScore = () => !versusScore && audioUnlocked && ctx?.state === "running" && !document.hidden && !rotateHeld
+  && bgmEnabled() && !bgmPaused && !bgmSilences;
+
+function playVersusScore(file) {
+  if (!canScore() || !seBuffers.has(file)) return;
+  const previousDuck = bgmDuck;
+  const source = ctx.createBufferSource(), output = ctx.createGain();
+  source.buffer = seBuffers.get(file);
+  output.gain.value = config.bgmVolume * versusHeadroom();
+  source.connect(output).connect(master);
+  source.onended = () => { source.disconnect(); output.disconnect(); };
+  duckBgm(0, 80);
+  // メディア要素の volume を変えられない端末でも元の曲を重ねない。
+  let release;
+  const timer = setTimeout(() => { release = silenceBgm(); }, 85);
+  source.start();
+  const score = {
+    output,
+    stop() {
+      if (versusScore !== score) return;
+      versusScore = null;
+      clearTimeout(timer);
+      release?.();
+      if (bgmDuck === 0) duckBgm(previousDuck, 180);
+      output.gain.setValueAtTime(output.gain.value, ctx.currentTime);
+      output.gain.linearRampToValueAtTime(0, ctx.currentTime + .025);
+      source.stop(ctx.currentTime + .025);
+    },
+  };
+  versusScore = score;
+  return score;
+}
+
+const versusFile = id => `versus/${id}.mp3`;
+const versusMusic = chapter => versusFile(`score-${chapter || "duel"}`);
+
+// 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
+export function preloadVersusAudio(chapter) {
+  const files = seEnabled() && !rotateHeld ? ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])].map(versusFile) : [];
+  if (canScore()) files.unshift(versusMusic(chapter));
+  return Promise.all(files.map(loadSeBuffer));
+}
+
+// 遅い回線では会場曲を続け、効果音はその場で合成する。
+export function createVersusAudio(chapter) {
   const voices = [], winds = [];
-  let closed = false, arcIndex = 0;
+  let closed = false, arcIndex = 0, score;
   const active = () => !closed && seEnabled() && !rotateHeld;
-  if (active()) [INTRO_AIR, INTRO_DRUM, thunder, ...sparks].forEach(loadSeBuffer);
+  let timeout;
+  const ready = Promise.race([
+    preloadVersusAudio(chapter),
+    new Promise(resolve => { timeout = setTimeout(resolve, 600); }),
+  ]).finally(() => clearTimeout(timeout));
+
   function pan(from, to, seconds) {
     const panner = ctx.createStereoPanner?.();
     if (!panner) return seBus;
@@ -1404,31 +1455,43 @@ export function createVersusAudio() {
     panner.connect(seBus);
     return panner;
   }
-  function play(file, gain, rate, destination = seBus) {
-    const voice = recordedVoice(file, { gain, rate, destination });
+  function play(path, gain, rate = 1, destination = seBus) {
+    if (score && score === versusScore) gain *= versusHeadroom();
+    const voice = recordedVoice(path, { gain, rate, destination });
     if (voice) voices.push(voice);
     return voice;
   }
   return {
+    ready,
+    start() {
+      if (closed || score) return;
+      score = playVersusScore(versusMusic(chapter));
+      if (chapter && active() && !play(versusFile("charge"), .48)) {
+        winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
+      }
+    },
+    crest() {
+      if (!active() || !chapter) return;
+      if (!play(versusFile("crest"), .56)) play(INTRO_DRUM, .68, 1.1);
+    },
     entrance(index) {
       if (!active()) return;
-      const side = index % 2 ? 1 : -1, rate = 1.25 + index * .19;
-      const destination = pan(side * .92, 0, .23 / rate);
+      const side = index % 2 ? 1 : -1, rate = .95 + index * .09;
+      const destination = pan(side * .78, 0, .2 / rate);
+      if (play(versusFile("rush"), .32, rate, destination)) return;
       play(INTRO_AIR, .37, rate, destination);
       winds.push(noise({ filter: 950 * rate, sweepTo: 240, dur: .26 / rate, vol: .30, destination }));
     },
     clash() {
-      if (!active()) return;
+      if (!active() || play(versusFile("impact"), .72)) return;
       play(INTRO_DRUM, .65, .89);
       winds.push(noise({ filter: 440, sweepTo: 56, type: "lowpass", dur: .44, vol: .82 }));
-      if (!play(thunder, .46, 1.03)) {
-        for (const delay of [0, .043, .115]) winds.push(noise({ filter: 4500, sweepTo: 650, dur: .13, vol: .33, delay }));
-      }
+      for (const delay of [0, .043, .115]) winds.push(noise({ filter: 4500, sweepTo: 650, dur: .13, vol: .33, delay }));
     },
     arc() {
       if (!active()) return;
       const i = arcIndex++, destination = pan(0, i % 2 ? -.68 : .68, .11);
-      if (!play(sparks[i % sparks.length], .32, .94 + Math.random() * .17, destination)) {
+      if (!play(versusFile("arc"), .28, .9 + Math.random() * .22, destination)) {
         winds.push(noise({ filter: 5900, sweepTo: 1350, dur: .085, vol: .21, destination }));
       }
     },
@@ -1440,6 +1503,7 @@ export function createVersusAudio() {
     },
     stop() {
       closed = true;
+      score?.stop();
       for (const voice of voices) voice.stop(.012);
       for (const source of winds) source.stop();
       voices.length = winds.length = 0;
@@ -1999,6 +2063,7 @@ export function duckBgm(level = 1, ms = 150) {
 }
 
 export function stopBgm(fadeSec = 0.8) {
+  versusScore?.stop();
   const key = currentKey;
   currentKey = null;
   pendingBgm = null;

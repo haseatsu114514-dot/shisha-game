@@ -7,6 +7,7 @@ import { STORE_LOGOS, storeLogo, storeLogoUrl } from "../core/store-logos.js";
 import { bolt } from "../core/lightning.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
 import { showMode, tournamentStylesReady } from "../craft/tournament-show.js";
+import { tournamentTitle } from "./tournament-title.js";
 
 const MARK = "img/ui/tournament-show/versus.svg";
 const SHOPS = {
@@ -55,7 +56,7 @@ function fighter(id, index, delay) {
       el("div.vs-head", [portrait]),
     ]),
     el("div.vs-caption", [
-      el("b.vs-name", { text: name, style: { "--letters": Math.max(4, [...name].length) } }),
+      el("b.vs-name", { text: name, style: { "--letters": [...name].length } }),
       affiliation,
     ]),
   ]);
@@ -118,15 +119,18 @@ function sparks(ctx, four, impact) {
 
 export const playDuel = rival => playBattleVersus(["hajime", rival]);
 
-export async function playBattleVersus(ids, entrance) {
+export async function playBattleVersus(ids, entrance, chapter = null) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, full = mode === "full", still = mode === "still";
-  const impact = four ? 670 : 520, duration = still ? 1800 : four ? 3700 : 3200;
-  const arrivals = ids.map((_, i) => i * (four ? 105 : 145));
+  // 専用曲の一拍は400ms。大会名を一拍目の終わり、VSを二小節の終わりに合わせる。
+  const title = chapter && tournamentTitle(chapter);
+  const lead = title ? (still ? 1800 : 2530) : 0;
+  const impact = lead + (four ? 670 : 520), duration = lead + (still ? 1800 : four ? 3700 : 3200);
+  const arrivals = ids.map((_, i) => lead + i * (four ? 105 : 145));
   const cast = ids.map((id, i) => fighter(id, i, arrivals[i]));
-  const urls = [MARK, ...cast.flatMap(p => p.urls)].filter(Boolean);
-  const audio = still ? null : createVersusAudio();
+  const urls = [MARK, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  const audio = still ? null : createVersusAudio(chapter);
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
     dataset: { mode, count: ids.length }, tabindex: "-1",
@@ -136,13 +140,13 @@ export async function playBattleVersus(ids, entrance) {
     el("div.vs-mark", [
       el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
     ]),
+    title?.card,
   ]);
   const events = new AbortController();
   const timers = [];
-  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   let nextArc;
   try {
-    await Promise.all([tournamentStylesReady(), ...urls.map(url => imageReady(url, 700))]);
+    await Promise.all([tournamentStylesReady(), audio?.ready, ...urls.map(url => imageReady(url, 700))]);
     if (entrance && !entrance.isConnected) return;
     if (entrance) entrance.replaceWith(node);
     else layers.fx.append(node);
@@ -154,6 +158,8 @@ export async function playBattleVersus(ids, entrance) {
       discharge(ctx, four, 1);
     }
     await new Promise(resolve => {
+      // LOADなどで舞台が消えたら、以降の登場音や衝突音を新しい場面に持ち越さない。
+      const later = (fn, ms) => timers.push(setTimeout(() => node.isConnected ? fn() : resolve(), ms));
       const skip = e => {
         if (e.type === "keydown" && ![" ", "Enter", "Escape"].includes(e.key)) return;
         e.stopPropagation();
@@ -163,13 +169,15 @@ export async function playBattleVersus(ids, entrance) {
       node.addEventListener("click", skip, { signal: events.signal });
       window.addEventListener("keydown", skip, { capture: true, signal: events.signal });
       later(resolve, duration);
+      if (title) later(() => title.card.remove(), lead);
       if (still) return;
 
+      audio.start();
+      if (title) later(() => audio.crest(), 400);
       arrivals.forEach((ms, i) => later(() => audio.entrance(i), ms));
       later(() => audio.exit(), duration - 240);
       // 動きを抑えた設定では、光と稲妻は静止させる。
       const strike = (initial = false) => {
-        if (!node.isConnected) return resolve();
         if (initial) audio.clash();
         else audio.arc();
         if (!full || !ctx) return;

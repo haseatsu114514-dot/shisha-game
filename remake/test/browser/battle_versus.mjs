@@ -2,13 +2,26 @@
 import assert from "node:assert/strict";
 import { assertFits, baseURL, suite } from "./support.mjs";
 import { seedChapterFive } from "./look_chapter_seeds.mjs";
+import { TOURNAMENT_PANELS } from "../../js/core/judge-preferences.js";
+import { TOURNAMENT_VENUE_BG } from "../../js/core/tournament-venues.js";
 
 const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const short = { ...tall, viewport: { width: 320, height: 568 } };
 const vs = ".battle-vs";
 
+async function eventTitle(page, chapter) {
+  const event = page.locator(".battle-vs .vs-event");
+  await event.waitFor({ timeout: 10000 });
+  const name = TOURNAMENT_PANELS[chapter].event;
+  assert.equal(await event.locator(".vs-lettering").getAttribute("aria-label"), name);
+  assert.equal(await event.locator(".vs-letter path[d]").count(), name.replaceAll(" ", "").length);
+  assert(await event.locator(".vs-arena").evaluate((n, id) => n.style.backgroundImage.includes(id), TOURNAMENT_VENUE_BG[chapter]));
+  assert(await event.locator(".vs-crest").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+}
+
 async function lineup(page, ids) {
   await page.locator(`html[data-vt-interlude] ${vs}`).waitFor({ timeout: 20000 });
+  assert.equal(await page.locator(".vs-event").count(), 0);
   const players = page.locator(`${vs} .vs-fighter`);
   assert.deepEqual(await players.evaluateAll(nodes => nodes.map(n => n.dataset.id)), ids);
   await page.waitForFunction(() => [...document.querySelectorAll(".battle-vs img")].every(img => img.naturalWidth > 0));
@@ -47,11 +60,25 @@ await suite("battle-versus", async check => {
       window.entranceDone = (await import("./js/chapters/tournament-entrance.js")).playEntrance(1);
     });
     await page.locator(".ent-card.me.in").waitFor({ timeout: 20000 });
+    await eventTitle(page, 1);
+    await page.locator(".vs-event").waitFor({ state: "detached" });
     await lineup(page, ["hajime", "naru", "adam", "minto"]);
     assert.equal(await page.locator(".ent-card").count(), 0);
     await page.evaluate(() => window.entranceDone);
     assert.equal(await page.locator(".entrance").count(), 0);
   }, tall);
+
+  await check("skip-title-before-lineup", async page => {
+    await page.evaluate(async () => {
+      (await import("./js/core/state.js")).newGame();
+      const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
+      window.versusDone = playBattleVersus(["hajime", "naru", "master_hookah", "sheikh"], null, 4);
+    });
+    await eventTitle(page, 4);
+    await page.touchscreen.tap(140, 300);
+    await page.evaluate(() => window.versusDone);
+    assert.equal(await page.locator(".entrance").count(), 0);
+  }, short);
 
   await check("four-store-labels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
@@ -60,9 +87,13 @@ await suite("battle-versus", async check => {
         const { ENTRANCE_CARDS } = await import("./js/chapters/tournament-entrance.js");
         const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
         const ids = ["hajime", ...ENTRANCE_CARDS[chapter].filter(c => c.id !== "hajime").map(c => c.id)];
-        window.versusDone = playBattleVersus(ids);
+        window.versusDone = playBattleVersus(ids, null, chapter);
         return ids;
       }, chapter);
+      await eventTitle(page, chapter);
+      assert.equal(await page.locator(vs).evaluate(n => n.getAnimations({ subtree: true }).length), 0);
+      await assertFits(page, ".vs-crest, .vs-venue");
+      await page.locator(".vs-event").waitFor({ state: "detached" });
       await lineup(page, ids);
       await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
       await page.keyboard.press("Escape");
