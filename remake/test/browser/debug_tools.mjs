@@ -23,6 +23,8 @@ await suite("debug-tools", async check => {
       await openPanel(page);
       await page.locator(t(`debug-minigame-${id}`)).click();
       await page.locator(t(screen)).waitFor({ timeout: 30000 });
+      // DJ・ろくろは読み込みが済むと自分の iframe へフォーカスを移す（dj.js・rokuro.js）。後から移ると、下の Enter が iframe に届いて閉じられないので、移り終わってから操作する
+      if (screen.endsWith("-frame")) await page.waitForFunction(test => document.activeElement?.dataset.test === test, screen, { timeout: 30000 });
       const close = page.locator(t("debug-minigame-close"));
       assert.equal(await close.isVisible(), false, `${id}: no return button is overlaid on the game`);
       assert.equal(await close.evaluate(node => node.parentElement.dataset.test), "debug-panel");

@@ -98,7 +98,7 @@ async function completeLesson(page, { touch = false, captureName = null, freeze 
 async function completeTapPullLesson(page) {
   assert.equal(await game(page).getAttribute("data-input-mode"), "tap-pull");
   assert.match(await coach(page, "welcome").innerText(), /お金も体力も使わない/);
-  assert.match(await coach(page, "welcome").innerText(), /上へ弾いて投げる/);
+  assert.match(await coach(page, "welcome").innerText(), /上へスワイプして投げる/);
   assert.doesNotMatch(await coach(page, "welcome").innerText(), /横、縦、回転/);
   // 2026-11-13: 弾いて投げるレッスンは6枚（あいさつ→横→縦→上へ弾く→今の一投と得点→終わり）。
   // 狙いは横・縦の針を的のタップで止める（オーナー「縦横の軸は最初のに戻してもいい、投げる時だけ」）。得点の決まりは1投目の後
@@ -219,7 +219,7 @@ await suite("axe-lesson", async check => {
     assert.doesNotMatch(await rules.innerText(), /まずこれだけ/);
     await page.locator('[data-test="axe-rules-more"]').click();
     assert.match(await rules.innerText(), /まずこれだけ/); assert.match(await rules.innerText(), /キルショット（青）/);
-    for (const explanation of [/外側の青は7点.*中心は8点/, /その青以外.*0点/, /宣言なしで青に刺さると1のリングの1点/, /1ゲーム2回/, /外れ・落下でも1回/, /左右とも閉じ/, /落下.*宣言が1回増える/, /前半・後半/, /レク.*アマ.*プロ|部門/, /サドンデス/])
+    for (const explanation of [/外側の青は7点.*中心は8点/, /その青以外.*0点/, /宣言なしで青に刺さると1のリングの1点/, /1ゲーム2回/, /外れても1回/, /左右とも閉じ/, /落下.*宣言が1回増える/, /前半・後半/, /レク.*アマ.*プロ|部門/, /サドンデス/])
       assert.match(await rules.innerText(), explanation);
     await page.locator('[data-test="axe-rules-close"]').click();
     await action(page); await stop(page, .5, 3600, "vertical"); await stop(page, .5, 3600, "power");
@@ -251,7 +251,7 @@ await suite("axe-lesson", async check => {
       await action(page); await phase(page, "horizontal"); await guide(page, "horizontal", false, true);
       await stop(page, .5, 3600, "vertical"); await guide(page, "vertical", false, true);
       await stop(page, .5, 3600, "power"); await guide(page, "power", false, true);
-      await stop(page, .62, 2400, "flight"); await page.clock.runFor(1200);
+      await action(page); await phase(page, "flight"); await page.clock.runFor(1200);
       await coach(page, "result").waitFor(); assert.match(await coach(page, "result").innerText(), /丸い窓/);
       await guide(page, "result", false, true); await phase(page, "result"); await action(page);
       await coach(page, "finish").waitFor();

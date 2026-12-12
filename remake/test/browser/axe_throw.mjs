@@ -179,7 +179,7 @@ await suite("axe-throw", async run => {
     await page.goto(new URL('axe-throw.html?input=gauges',page.url()).href);
     await press(page,'[data-test="axe-menu-rules"]',touch);
     const help=page.locator('[data-test="axe-rules-panel"]');await help.waitFor();
-    assert.match(await help.textContent(),/外れ・落下でも1回/);assert.match(await help.textContent(),/外側4か所にも5のリングと赤い6点/);
+    assert.match(await help.textContent(),/外れても1回/);assert.match(await help.textContent(),/外側4か所にも5のリングと赤い6点/);
     assert.match(await help.textContent(),/狙い直す.*投数を使わず/);
     // 2026-11-27 オーナー「文字で説明しすぎずUIやボタンで視覚的に」: 開いた時は図解の4枚だけ。文章のルールは「くわしいルール」を押した時に出て、長い文は窓の中で送れる
     const cards=await help.locator('[data-test="axe-how-card"]').evaluateAll(nodes=>nodes.map(n=>({how:n.dataset.how,title:n.querySelector('.axe-how-title').textContent,note:n.querySelector('.axe-how-note').textContent,
