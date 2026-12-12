@@ -15,7 +15,6 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const norm = a => mul(a, 1 / Math.hypot(...a));
 /** 3x3 の行列（行の配列）。 */
 const mm = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
-const mv = (A, v) => A.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
 const transpose = A => [0, 1, 2].map(i => [0, 1, 2].map(j => A[j][i]));
 /** 軸 a（単位ベクトル）まわりに θ 回す（ロドリゲスの式）。 */
 function axisRot(a, t) {
@@ -65,99 +64,122 @@ export function randomAxis() {
 // 光は正面のやや左上から（出目の面がいちばん明るい）。
 const LIGHT = norm([-0.3, 0.42, 0.86]), HALF = norm(add(LIGHT, [0, 0, 1]));
 const PALETTE = {
-  ivory: { base: [246, 234, 206], shade: [196, 182, 140], edge: "#b8862c", glint: "#f8e3a2", ink: "#3a2608" },
-  critical: { base: [255, 216, 112], shade: [214, 130, 30], edge: "#fff1b8", glint: "#ffffff", ink: "#6a2000" },
+  ivory: { base: [246, 234, 206], shade: [196, 182, 140], edge: "#804712", glint: "#f8e3a2", ink: "#3a2608" },
+  critical: { base: [255, 216, 112], shade: [214, 130, 30], edge: "#b24805", glint: "#ffffff", ink: "#6a2000" },
   fumble: { base: [150, 160, 182], shade: [70, 84, 110], edge: "#4a5a7a", glint: "#c9d6ee", ink: "#0e1830" },
 };
-// 数字の型: 一辺100の正三角形（重心が原点）。小さすぎる文字の大きさは端末によって潰れるので、100倍の座標で描く。
-const CANON = [[0, -57.74], [-50, 28.87], [50, 28.87]];
+// どの面も原点から等距離。透視投影時、カメラ方向への法線成分だけで裏面を除ける。
+const D = 7, VISIBLE = dot(FACES[0].c, FACES[0].n) / D;
+// 30 本の稜線と両側の面を最初に一度だけ引く。
+const EDGES = [];
+for (const [i, { v }] of FACES.entries()) {
+  for (let j = 0; j < 3; j++) {
+    const a = v[j], b = v[(j + 1) % 3];
+    if (a < b) EDGES.push({ a, b, left: i, right: FACES.findIndex((f, k) => k !== i && f.v.includes(a) && f.v.includes(b)) });
+  }
+}
 
-/**
- * canvas に1個のダイスを描く部品。Canvas 2D が使えない環境では null。
- * draw(M) で姿勢 M（3x3）を描く。tone("ivory" | "critical" | "fumble") で色を変える。
- */
+// 回転中は鏡面の強い照りも含めて色見本を引く。静止画ではさらに面の中に明暗を付ける。
+for (const pal of Object.values(PALETTE)) {
+  pal.finishes = Array.from({ length: 64 }, (_, i) => {
+    const k = i / 63;
+    const channels = pal.base.map((v, j) => pal.shade[j] * .42 * (1 - k) + (v * 1.08) * k);
+    return "rgb(" + channels.map(v => Math.min(255, Math.round(v))).join(",") + ")";
+  });
+}
+
+/** 立体のダイスを1個描く。回転中も Canvas と頂点・面の作業領域を使い回す。 */
 export function createD20(canvas) {
   const ctx = canvas?.getContext?.("2d");
   if (!ctx || typeof ctx.setTransform !== "function") return null;
-  let tone = "ivory", scale = 1;
-  const font = getComputedStyle?.(canvas)?.fontFamily || "sans-serif";
+  let pal = PALETTE.ivory, scale = 1;
+  const font = globalThis.getComputedStyle?.(canvas)?.fontFamily || "sans-serif";
+  const points = V.map(() => ({ x: 0, y: 0 }));
+  const depth = new Float32Array(FACES.length);
   function resize(cssSize, pixelRatio) {
-    scale = Math.max(1, Math.min(3, pixelRatio));
-    canvas.width = canvas.height = Math.round(cssSize * scale);
+    scale = Math.max(.65, Math.min(3, pixelRatio));
+    const width = Math.round(cssSize * scale);
+    if (canvas.width !== width || canvas.height !== width) canvas.width = canvas.height = width;
   }
-  // fast: 回転中。面のグラデーションをやめ、ほぼ真横の数字は描かない（止まった絵は今までどおり）。
   function draw(M, { fast = false } = {}) {
-    const W = canvas.width, cx = W / 2, cy = W / 2, D = 7, K = W * 0.42 / RADIUS;
-    const P = V.map(v => {
-      const p = mv(M, v), s = D / (D - p[2]);
-      return { x: cx + p[0] * s * K, y: cy - p[1] * s * K, z: p[2] };
-    });
-    const pal = PALETTE[tone];
+    const W = canvas.width, cx = W / 2, K = W * .435 / RADIUS;
+    const [X, Y, Z] = M;
+    for (let i = 0; i < V.length; i++) {
+      const s = D * K / (D - dot(Z, V[i]));
+      points[i].x = cx + dot(X, V[i]) * s;
+      points[i].y = cx - dot(Y, V[i]) * s;
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, W);
-    ctx.lineJoin = "round";
-    const visible = [];
-    for (const face of FACES) {
-      const n = mv(M, face.n), c = mv(M, face.c);
-      if (dot(n, sub([0, 0, D], c)) <= 0) continue;
-      visible.push({ face, n });
-    }
-    // 面の塗り: 環境光＋拡散光＋鏡面の照り。回転中は単色（グラデーションは毎フレーム作り直すと重い）。
-    for (const { face, n } of visible) {
-      const diffuse = Math.max(0, dot(n, LIGHT)), spec = fast ? 0 : Math.pow(Math.max(0, dot(n, HALF)), 26);
-      const k = 0.56 + 0.42 * diffuse, shadeMix = (1 - diffuse) * 0.45;
-      const rgb = pal.base.map((v, i) => Math.min(255, Math.round((v * (1 - shadeMix) + pal.shade[i] * shadeMix) * k + spec * 55)));
-      const [a, b, c] = face.order.map(i => P[i]);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath();
-      if (fast) {
-        ctx.fillStyle = `rgb(${rgb.join(",")})`;
-      } else {
-        const grad = ctx.createLinearGradient(a.x, a.y, (b.x + c.x) / 2, (b.y + c.y) / 2);
-        grad.addColorStop(0, `rgb(${rgb.map(v => Math.min(255, v + 10)).join(",")})`);
-        grad.addColorStop(1, `rgb(${rgb.map(v => Math.max(0, v - 8)).join(",")})`);
+    ctx.lineJoin = ctx.lineCap = "round";
+    for (let i = 0; i < FACES.length; i++) {
+      const { n, order } = FACES[i], z = dot(Z, n);
+      depth[i] = z;
+      if (z <= VISIBLE) continue;
+      const x = dot(X, n), y = dot(Y, n);
+      const diffuse = Math.max(0, x * LIGHT[0] + y * LIGHT[1] + z * LIGHT[2]);
+      const spec = Math.max(0, x * HALF[0] + y * HALF[1] + z * HALF[2]);
+      const side = z < .94;
+      const level = Math.min(63, Math.round(6 + 30 * diffuse + 12 * z + 16 * spec ** 16));
+      const [a, b, c] = order;
+      const p = points[a], q = points[b], r = points[c];
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.lineTo(r.x, r.y); ctx.closePath();
+      if (fast) ctx.fillStyle = pal.finishes[level];
+      else {
+        const grad = ctx.createLinearGradient(p.x, p.y, (q.x + r.x) / 2, (q.y + r.y) / 2);
+        grad.addColorStop(0, pal.finishes[side ? Math.min(63, level + 8) : 56]);
+        grad.addColorStop(.54, pal.finishes[side ? level : 63]);
+        grad.addColorStop(1, pal.finishes[side ? Math.max(0, level - 10) : 51]);
         ctx.fillStyle = grad;
       }
       ctx.fill();
     }
-    // 数字: 面の三角へ、正三角形の型を当てはめて描く（面と一緒に傾き、縮む）。
-    for (const { face, n } of visible) {
-      const inkAlpha = Math.min(1, (n[2] - 0.5) * 2.1);
-      if (inkAlpha <= 0 || (fast && inkAlpha < 0.55)) continue;
-      const [p0, p1, p2] = face.order.map(i => P[i]);
-      const [c0, c1, c2] = CANON;
-      const dx1 = [c1[0] - c0[0], c1[1] - c0[1]], dx2 = [c2[0] - c0[0], c2[1] - c0[1]];
-      const dp1 = [p1.x - p0.x, p1.y - p0.y], dp2 = [p2.x - p0.x, p2.y - p0.y];
-      const det = dx1[0] * dx2[1] - dx2[0] * dx1[1];
-      const a = (dp1[0] * dx2[1] - dp2[0] * dx1[1]) / det, cc = (dp2[0] * dx1[0] - dp1[0] * dx2[0]) / det;
-      const b = (dp1[1] * dx2[1] - dp2[1] * dx1[1]) / det, d = (dp2[1] * dx1[0] - dp1[1] * dx2[0]) / det;
-      const e = p0.x - (a * c0[0] + cc * c0[1]), f = p0.y - (b * c0[0] + d * c0[1]);
-      ctx.setTransform(a, b, cc, d, e, f);
-      const label = String(face.num), size = label.length > 1 ? 34 : 42;
+    // 稜線全部を1つのパスにし、暗い縁と金属の反射を各1回の stroke で描く。
+    ctx.beginPath();
+    for (const edge of EDGES) {
+      if (depth[edge.left] <= VISIBLE && depth[edge.right] <= VISIBLE) continue;
+      const a = points[edge.a], b = points[edge.b];
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    }
+    ctx.strokeStyle = pal.edge; ctx.lineWidth = W * .019; ctx.stroke();
+    if (fast) ctx.strokeStyle = pal.glint;
+    else {
+      const sheen = ctx.createLinearGradient(0, 0, W * .65, W);
+      [pal.glint, "#fffefa", pal.glint, pal.edge, pal.glint, "#fffefa", pal.glint].forEach((color, n) => sheen.addColorStop(n / 6, color));
+      ctx.strokeStyle = sheen;
+    }
+    ctx.lineWidth = W * .009; ctx.stroke();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = pal.ink;
+    for (let i = 0; i < FACES.length; i++) {
+      const z = depth[i];
+      if (z < (fast ? .75 : .5)) continue;
+      const { num, order } = FACES[i], a = points[order[0]], b = points[order[1]], c = points[order[2]];
+      // 一辺100の正三角形の型を、射影した3頂点に合わせる。高さは 50√3。
+      ctx.setTransform((c.x - b.x) / 100, (c.y - b.y) / 100,
+        ((c.x + b.x) / 2 - a.x) / 86.603, ((c.y + b.y) / 2 - a.y) / 86.603,
+        (a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3);
+      const front = z > .94;
+      ctx.globalAlpha = front ? 1 : Math.min(.66, (z - .5) * 1.5);
+      // 正面だけに菱形の象嵌。側面の文字は小さくして出目を際立たせる。
+      if (!fast && front) {
+        ctx.fillStyle = pal.edge;
+        ctx.beginPath();
+        ctx.moveTo(0, -46); ctx.lineTo(3.3, -37); ctx.lineTo(0, -31); ctx.lineTo(-3.3, -37);
+        ctx.fill(); ctx.fillStyle = pal.ink;
+      }
+      const size = front ? (num > 9 ? 40 : 46) : 29;
       ctx.font = `900 ${size}px ${font}`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      // 正面の面（出目）ほど濃く、斜めを向いた面ほど薄く。小さく描いても出目が読めるように。
-      ctx.globalAlpha = inkAlpha;
-      ctx.fillStyle = pal.ink;
-      ctx.fillText(label, 0, 4);
-      // 6 と 9 は下に線（上下の見分け）。
-      if (face.num === 6 || face.num === 9) ctx.fillRect(-9, 4 + size * 0.42, 18, 2.5);
-      ctx.globalAlpha = 1;
+      const underline = num === 6 || num === 9;
+      ctx.fillText(String(num), 0, underline ? 1 : 4);
+      if (underline) ctx.fillRect(-8, front ? 22 : 17, 16, 2.5);
     }
+    ctx.globalAlpha = 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    // 稜線: 金の縁。外側を太く暗く、内側に細い照り。
-    const edges = new Set();
-    for (const { face } of visible) for (let i = 0; i < 3; i++) {
-      const a = face.v[i], b = face.v[(i + 1) % 3], key = a < b ? a + "-" + b : b + "-" + a;
-      if (edges.has(key)) continue;
-      edges.add(key);
-      ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y);
-      ctx.strokeStyle = pal.edge; ctx.lineWidth = W * 0.014; ctx.stroke();
-      ctx.strokeStyle = pal.glint; ctx.lineWidth = W * 0.005; ctx.stroke();
-    }
   }
   return {
     resize, draw,
-    tone(value) { tone = PALETTE[value] ? value : "ivory"; },
+    tone(value) { pal = PALETTE[value] || PALETTE.ivory; },
     get scale() { return scale; },
   };
 }

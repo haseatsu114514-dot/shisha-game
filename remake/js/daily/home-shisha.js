@@ -395,10 +395,10 @@ export async function runHomeShisha({ eve = false } = {}) {
         rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
         el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
           el("small", { dataset: { test: "home-shisha-cost" },
-            text: `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）と体力を使う。熟練度が育ち、組み合わせしだいでレシピが見つかる。` }),
+            text: `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）を使う。` }),
           // 雨の夜（RNY02）: 湿気で熱が入りにくいが、作りパートで適温に仕上げれば熟練度が多めに育つ
           rainy ? el("small.home-shisha-rain", { dataset: { test: "home-shisha-rain" },
-            text: "雨の夜は湿気で熱が入りにくい。作りパートまでで適温に仕上げると、熟練度が多めに育つ。" }) : null]),
+            text: "雨の夜は湿気で熱が入りにくい。適温に仕上げると、熟練度が多めに育つ。" }) : null]),
       ]),
       options: [
         { label: "葉を選んで作る（配合だけ）", value: "mix", primary: true, test: "home-shisha-mix" },

@@ -2,17 +2,21 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { assertTrpgChoiceFits, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
+import { assertTrpgChoiceFits, revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
-const base = new URL("trpg-preview.html", process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
+const base = new URL("trpg-preview.html?harness=1", process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/trpg");
 fs.mkdirSync(artifacts, { recursive: true });
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 const results = [];
+const PORTRAIT = { width: 390, height: 844 };
+const SHORT = { width: 320, height: 568 };
+const PHONE = { viewport: PORTRAIT, isMobile: true, hasTouch: true };
+const SMALL_PHONE = { ...PHONE, viewport: SHORT };
 
 async function hit(page, selector) {
-  const locator = page.locator(selector);
+  const locator = selector.includes("trpg-spot-") ? await revealTrpgSpot(page, selector) : page.locator(selector);
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await locator.tap();
   else await locator.click();
 }
@@ -20,7 +24,8 @@ async function nextLines(page, keyboard = false) {
   for (let n = 0; n < 60; n++) {
     const next = page.locator('[data-test="trpg-next"]');
     if (!await next.isVisible()) return;
-    if (keyboard) await page.keyboard.press("Enter"); else await hit(page, '[data-test="trpg-next"]');
+    if (keyboard) await page.keyboard.press("Enter");
+    else await hit(page, await page.locator('[data-test="trpg-skip"]').isVisible() ? '[data-test="trpg-skip"]' : '[data-test="trpg-next"]');
   }
   throw new Error("Dialogue did not terminate");
 }
@@ -40,7 +45,7 @@ async function interviewStep(page) {
     const topic = page.locator('[data-test^="trpg-topic-"]:not([disabled]):not(.selected)').first();
     if (!await topic.count()) break;
     if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await topic.tap(); else await topic.click();
-    for (let i = 0; i < 40 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+    await nextLines(page);
   }
   const done = page.locator('[data-test="trpg-interview-done"]');
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await done.tap(); else await done.click();
@@ -54,11 +59,11 @@ async function twistStep(page) {
   if (touch) await open.tap(); else await open.click();
   const card = page.locator('[data-test^="trpg-approach-"]').first();
   if (touch) await card.tap(); else await card.click();
-  for (let i = 0; i < 40 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+  await nextLines(page);
   await rollTrpgCheck(page);
   const settle = page.locator('[data-test="trpg-settle"]');
   if (touch) await settle.tap(); else await settle.click();
-  for (let i = 0; i < 60 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+  await nextLines(page);
 }
 // 助力と振り直しは、劇場を出せる時は劇場の中で、動きを減らす設定では窓で選ぶ（rollTrpgCheck）。どちらも使えたことを判定の記録で確かめる。
 // 劇場の中で選ぶ札が出たら、札が画面の中で押せることも確かめる（onChoice で中身も見られる）。
@@ -86,6 +91,9 @@ async function begin(page, keyboard = false) {
   assert.equal((await page.evaluate(() => __trpg.snapshot())).phase, "interview");
   await interviewStep(page);
   assert.equal((await page.evaluate(() => __trpg.snapshot())).phase, "explore");
+  await page.locator('#stage[data-exploring="true"] .trpg-spot[data-off="false"]').first().waitFor();
+  await page.locator(".trpg-spot").evaluateAll(spots => Promise.all(spots.flatMap(spot =>
+    spot.getAnimations().filter(a => a.transitionProperty === "left").map(a => a.finished))));
   await fits(page);
 }
 async function explore(page, { spots = ["menu", "window", "bag"], hypothesis = "quiet" } = {}) {
@@ -133,11 +141,11 @@ async function fits(page) {
       return !scrolled(n) && (r.left < stage.left - 1 || r.right > stage.right + 1 || r.top < stage.top - 1
         || r.bottom > stage.bottom + 1) || !n.matches(".trpg-spot, .trpg-spot span, .trpg-object-choice, .trpg-object-label, .trpg-object-detail")
           && (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1);
-    }).map(n => ({ text: n.textContent, width: n.clientWidth, scroll: n.scrollWidth }));
+    }).map(n => ({ text: n.textContent, width: n.clientWidth, scroll: n.scrollWidth, rect: n.getBoundingClientRect().toJSON() }));
   });
   assert.deepEqual(clips, [], "Clipped controls or dialogue");
   const overlaps = await page.locator(".trpg-spot").evaluateAll(nodes => {
-    const visible = nodes.filter(n => n.offsetWidth && n.offsetHeight);
+    const visible = nodes.filter(n => n.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
     const result = [];
     for (let i = 0; i < visible.length; i++) for (let j = i + 1; j < visible.length; j++) {
       const a = visible[i].getBoundingClientRect(), b = visible[j].getBoundingClientRect();
@@ -150,7 +158,7 @@ async function fits(page) {
 }
 async function run(label, params, options, body, beforeLoad = null) {
   if (process.env.CASE_FILTER && label !== process.env.CASE_FILTER) return;
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
+  const context = await browser.newContext({ viewport: PORTRAIT, ...options });
   await context.addInitScript(() => {
     const get = Storage.prototype.getItem, set = Storage.prototype.setItem;
     set.call(localStorage, "suien_remake_save", '{"schema":11,"day":8,"sentinel":"existing-player"}');
@@ -217,7 +225,7 @@ try {
   await run("quiet-pc-keyboard", { seed: "9", traveler: "quiet" }, {}, async page => {
     await begin(page, true);
     await page.screenshot({ path: path.join(artifacts, "explore-pc.png") });
-    await page.locator('[data-test="trpg-spot-notebook"]').press("Enter");
+    await (await revealTrpgSpot(page, '[data-test="trpg-spot-notebook"]')).press("Enter");
     await nextLines(page, true);
     await page.locator('[data-test="trpg-compare-notes"]').click();
     assert((await page.locator(".trpg-note-card").first().textContent()).includes("ノート"));
@@ -233,7 +241,7 @@ try {
     assert.equal((await page.evaluate(() => __trpg.snapshot())).teamwork, 2);
   });
   await run("home-touch", { seed: "3", traveler: "home" },
-    { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, async page => {
+    PHONE, async page => {
       await startTrpgStory(page);
       await nextLines(page); await checkRoll(page); await interviewStep(page);
       await explore(page); await finish(page, { aroma: "tea", seat: "shelf", approach: "memory" });
@@ -245,9 +253,9 @@ try {
     assert.equal(await page.locator('[data-test="trpg-ending-title"]').textContent(), "話の始まる一台");
   });
   // 判定に賭けるもの（TRF01〜03）: seed 54 は最初の判定で20が出る。クリティカル → 質問が3つ → 思わぬ来客の成功で準備にGMのヒント。
-  // スマホ横持ちで、ごほうびの札・スキルの札・ヒントの付箋が画面に収まることも一緒に見る。
+  // 縦持ちのスマホで、ごほうびの札・スキルの札・ヒントの付箋が画面に収まることも一緒に見る。
   await run("stakes-critical-question-and-gm-hint", { seed: "54" },
-    { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, async page => {
+    PHONE, async page => {
       const snap = () => page.evaluate(() => __trpg.snapshot());
       const inStage = async selector => page.locator(selector).first().evaluate(n => {
         const stage = document.getElementById("stage").getBoundingClientRect(), r = n.getBoundingClientRect();
@@ -291,7 +299,7 @@ try {
       assert.equal((await snap()).asked.length, 3);
       assert(await topics.nth(3).isDisabled(), "The fourth question stays closed");
       await page.locator('[data-test="trpg-interview-done"]').tap();
-      for (const id of ["menu", "window", "bag"]) { await page.locator('[data-test="trpg-spot-' + id + '"]').tap(); await nextLines(page); }
+      for (const id of ["menu", "window", "bag"]) { await hit(page, '[data-test="trpg-spot-' + id + '"]'); await nextLines(page); }
       await page.locator('[data-test="trpg-interpret"]').tap();
       await page.locator('[data-test="trpg-hypothesis-quiet"]').tap();
       await nextLines(page);
@@ -314,8 +322,8 @@ try {
       assert.equal((await snap()).plan.seat, hints.seat);
     });
   // じっくり調べる（目星・TRF14）: seed 9 は、自分の役（観察3）の出目が 14＋13＋3＝30 で成功。違う見立て2つに付箋が付き、本命だけが残る。
-  // PCとスマホ横持ちで、札・出目の帯・付箋が卓に収まることも一緒に見る。
-  for (const [label, options] of [["closer-look-pc", {}], ["closer-look-touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  // PCと縦持ちのスマホで、札・出目の帯・付箋が卓に収まることも一緒に見る。
+  for (const [label, options] of [["closer-look-pc", {}], ["closer-look-touch", PHONE]]) {
     await run(label, { seed: "9" }, options, async page => {
       const snap = () => page.evaluate(() => __trpg.snapshot());
       const inStage = async selector => page.locator(selector).first().evaluate(n => {
@@ -326,6 +334,10 @@ try {
       for (const id of ["menu", "window", "bag"]) { await hit(page, '[data-test="trpg-spot-' + id + '"]'); await nextLines(page); }
       const heat = (await snap()).heat;
       await hit(page, '[data-test="trpg-interpret"]');
+      const host = page.locator(".trpg-declare-host");
+      assert(await host.locator("img").isVisible(), "The game master stays above the illustrated hypotheses");
+      const hostBounds = await host.boundingBox(), choices = await page.locator(".trpg-hypothesis-stage .trpg-choice-cards").boundingBox();
+      assert(hostBounds.y + hostBounds.height <= choices.y, "The portrait leaves all three cards unobstructed");
       const look = page.locator('[data-test="trpg-search"]');
       assert.equal(await look.textContent(), "じっくり調べる観察 ＋3 · 1回 · 成功 約29%", "The search card shows its own observation roll, without momentum or aid");
       assert.match(await look.getAttribute("aria-label"), /フィンの観察で判定。一度だけ。成功 約\d+%で違う見立てが2つ、ひと手間 約\d+%で1つ分かる/);
@@ -354,7 +366,7 @@ try {
       for (const id of found.ruled) assert(await inStage('[data-test="trpg-ruled-' + id + '"]'), "The tag stays on the stage");
       const [back, result] = await Promise.all(['[data-test="trpg-hypothesis-back"]', '[data-test="trpg-search-result"]'].map(sel =>
         page.locator(sel).evaluate(n => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; })));
-      assert(back.right <= result.left + 1 && Math.abs((back.top + back.bottom) - (result.top + result.bottom)) < 4, "The two sit side by side under the cards");
+      assert(back.bottom <= result.top + 1 && Math.abs((back.left + back.right) - (result.left + result.right)) < 4, "The two are stacked under the cards");
       await page.screenshot({ path: path.join(artifacts, label + ".png") });
       // 開き直しても同じ結果。出目は転がし直さない。
       await hit(page, '[data-test="trpg-hypothesis-back"]'); await hit(page, '[data-test="trpg-interpret"]');
@@ -371,7 +383,7 @@ try {
     });
   }
   await run("discovery-small-touch", { seed: "12", traveler: "quiet" },
-    { viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true }, async page => {
+    SMALL_PHONE, async page => {
       await begin(page); await explore(page);
       await finish(page, { aroma: "spice", seat: "counter", approach: "company" });
       assert.equal(await page.locator('[data-test="trpg-ending-title"]').textContent(), "一緒に見つけた一台");
@@ -395,7 +407,8 @@ try {
           pointer: getComputedStyle(node.closest(".trpg-fx-layer")).pointerEvents, clip: getComputedStyle(node.closest(".trpg-fx-layer")).overflowX,
           scroll: [stage.scrollWidth - stage.clientWidth, stage.scrollLeft],
           cards: [...node.querySelectorAll(".trpg-incarnate-card")].map(card => ({ front: text(card, ".front strong"), back: text(card, ".back strong"),
-            title: text(card, ".back small"), art: card.querySelector(".back .trpg-incarnate-figure .trpg-costume img")?.src || "" })) });
+            title: text(card, ".back small"), art: card.querySelector(".back .trpg-incarnate-figure .trpg-costume img")?.src || "",
+            clip: card.querySelector(".back .trpg-costume img")?.style.clipPath })) });
       } }).observe(document.querySelector(".trpg-root"), { childList: true, subtree: true });
     });
     const staged = kind => page.evaluate(k => window.__staged.filter(entry => entry.kind.includes(k)), kind);
@@ -433,6 +446,9 @@ try {
     assert.equal(incarnation.cards.length, 3);
     assert.equal(incarnation.cards[0].front, "はじめ"); assert.equal(incarnation.cards[0].back, pc.name); assert.equal(incarnation.cards[0].title, pc.title);
     assert.match(incarnation.cards[0].art, /costumes\/ordinary-cup\/hajime_/, "The role side wears the costume art");
+    // この配役のリーフはフードで毛先が覆われており、髪のすき間に台紙がない。
+    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, false],
+      "Clip the apprentice and Pippin, leaving Leaf's hood intact");
     assert.equal(incarnation.hidden, "true"); assert.equal(incarnation.pointer, "none", "The staging never blocks the table");
     assert.equal(incarnation.place, "ゲームマスター ひより", "The story is told by the game master");
     // 物語の中: 語りは立ち絵も印もなく「ゲームマスター」、座席の帯は隠れる。
@@ -452,6 +468,7 @@ try {
     assert.doesNotMatch(seen.npc.art, /trpg-npc-gm/, "The costume is the single role portrait");
     assert.equal(seen.pc.who, pc.name, "A player in role is named by the character"); assert.equal(seen.pc.aside, "はじめ");
     assert.match(seen.pc.art, /costumes\/ordinary-cup\/hajime_/, "and wears the role costume");
+    assert(seen.pc.art.includes(incarnation.cards[0].clip), "The speaker keeps the same hair outline as the role card");
     // 役の姿は札ではなく人物（TRF19）: 台紙の色も縁も無い。絵そのものも台紙を抜いてある（四隅は透明、体は不透明）。
     assert.deepEqual(seen.pc.frame, ["0px", "rgba(0, 0, 0, 0)"], "No card behind the character in role");
     assert.equal(incarnation.cards[0].art, /src="([^"]+)"/.exec(seen.pc.art)[1].replaceAll("&amp;", "&"), "The card shows the same costume as the character in role");
@@ -483,6 +500,7 @@ try {
     assert.match(cut.small, new RegExp("^" + pc.name + " · ")); assert.equal(cut.pointer, "none");
     // カットインの人物は、証明写真のような札ではなく、台紙の無い人物（TRF19）。
     assert.equal(cut.cutout, "true"); assert.match(cut.figure.art, /costumes\/ordinary-cup\/hajime_/);
+    assert(cut.figure.art.includes(incarnation.cards[0].clip), "The critical cut-in keeps the same hair outline as the role card");
     assert.deepEqual([cut.figure.border, cut.figure.back, cut.figure.inner], ["0px", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
     // 帯や札が舞台の外へはみ出しても、舞台の横スクロール幅を増やさない（増えると、押した拍子に舞台ごと横へずれる）。
     assert.equal(cut.clip, "hidden"); assert.deepEqual(cut.scroll, [0, 0], "The staging layer clips what leaves the stage");
@@ -498,7 +516,7 @@ try {
   });
   // Every authored cast name must fit a four-seat rail, including the longest names on a short phone.
   for (const [label, options] of [["gm-faces-and-names-pc", {}],
-    ["gm-faces-and-names-touch", { viewport: { width: 844, height: 340 }, isMobile: true, hasTouch: true }]]) {
+    ["gm-faces-and-names-touch", SMALL_PHONE]]) {
     await run(label, { seed: "9" }, options, async page => {
       await page.evaluate(() => document.fonts.ready);
       const cover = await page.evaluate(() => {
@@ -543,6 +561,22 @@ try {
       assert.deepEqual(report.withOverflow, report.before, "An overflowing seat name cannot move the face row");
       assert(report.names.length >= 10, "Names sampled from every catalog scenario");
       assert.match(report.src, /hiyori/); assert.equal(report.badge, "GM"); assert.equal(report.dockFace, 1);
+      // 席から直接シートを開いても、話している人と読んでいた台詞は変わらない。
+      const line = await page.locator(".trpg-speech p").textContent();
+      await hit(page, 'button.trpg-table-person[data-speaker="adam"]');
+      assert.equal(await page.locator('.trpg-sheet-tabs [aria-pressed="true"]').textContent(), "アダム");
+      await hit(page, '[data-test="trpg-sheets-close"]');
+      assert.equal(await page.locator(".trpg-speech p").textContent(), line);
+      const count = () => page.locator(".trpg-line-count").innerText();
+      assert.match(await count(), /^1 \/ /);
+      await hit(page, ".trpg-speech p");
+      assert.match(await count(), /^2 \/ /);
+      await hit(page, ".trpg-dock .trpg-speaker-art");
+      assert.match(await count(), /^3 \/ /);
+      await hit(page, '[data-test="trpg-log"]');
+      assert.equal(await page.locator(".trpg-log-line .trpg-log-face img").count(), 3);
+      await hit(page, '[data-test="trpg-log-close"]');
+      assert.match(await count(), /^3 \/ /);
     });
   }
 
@@ -605,11 +639,29 @@ try {
     await fits(page);
   });
   await run("shopkeeper-tutorial-and-session-zero", { seed: "6", traveler: "quiet", tutorial: "1" }, {}, async page => {
-    await page.locator('[data-test="trpg-tutorial-panel"]').waitFor();
-    assert(!await page.locator('[data-test="trpg-start"]').isVisible(), "the cover waits for the shopkeeper");
+    const guide = page.locator('[data-test="activity-tutorial"][data-activity="trpg"]');
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-speaker"), "sai");
+    assert(await page.locator('[data-test="trpg-start"]').evaluate(n => !!n.closest("[inert]")), "the cover waits for the shopkeeper");
+    const before = await page.evaluate(() => __trpg.snapshot());
     await fits(page);
-    await nextLines(page);
-    assert.equal(await page.locator('[data-test="trpg-tutorial-panel"]').count(), 0);
+    for (let i = 0; i < 4; i++) await hit(page, '[data-test="activity-tutorial-next"]');
+    await hit(page, '[data-test="activity-tutorial-go"]');
+    await guide.waitFor({ state: "detached" });
+    const door = page.locator('[data-test="trpg-practice"]');
+    await door.waitFor();
+    assert.match(await door.innerText(), /鍵のかかった扉/);
+    await hit(page, '[data-test="trpg-practice-eye"]');
+    await hit(page, '[data-test="trpg-practice-roll"]');
+    // 直前のタップでは飛ばない。最初の出目が出たあとに劇場をタップする。
+    const show = page.locator(".trpg-roll-show");
+    await page.locator('.trpg-roll-show:not([data-phase="throw"])').waitFor();
+    await page.mouse.click(PORTRAIT.width / 2, PORTRAIT.height / 2);
+    await page.locator('[data-test="trpg-practice-result"]').waitFor();
+    await show.waitFor({ state: "detached" });
+    await hit(page, '[data-test="trpg-practice-close"]');
+    await door.waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => __trpg.snapshot()), before, "The practice roll leaves the original table untouched");
     await startTrpgStory(page);
     const first = await page.locator(".trpg-speech p").textContent();
     assert.match(first, /キャラ作り/, "the GM opens session zero");
@@ -620,15 +672,23 @@ try {
     await nextLines(page);
     assert.equal(await page.locator(".trpg-root").evaluate(n => n.textContent.includes("{pc")), false);
   });
-  await run("portrait-touch-hint", { seed: "1" },
-    { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, async page => {
-      assert(await page.locator("#trpg-rotate").isVisible());
-      await page.setViewportSize({ width: 844, height: 390 });
-      await page.locator("#trpg-rotate").waitFor({ state: "hidden" });
+  await run("portrait-touch-resize", { seed: "1" }, PHONE, async page => {
+    for (const size of [PORTRAIT, SHORT]) {
+      await page.setViewportSize(size);
+      await page.waitForFunction(({ width, height }) => {
+        const stage = document.getElementById("stage"), rect = stage.getBoundingClientRect();
+        return stage.clientWidth === 640 && Math.abs(rect.width - width) < 1 && Math.abs(rect.height - height) < 1;
+      }, size);
+      assert.equal(await page.locator("#trpg-rotate").count(), 0);
       await fits(page);
-    });
+      await hit(page, '[data-test="trpg-help"]');
+      await hit(page, '[data-test="trpg-help-close"]');
+    }
+    await startTrpgStory(page);
+    assert(await page.locator('[data-test="trpg-next"]').isVisible());
+  });
   // ダイス劇場（TRF29）: 振ってから評価が出るまでは画面いっぱい。出目・合計・評価は判定の値そのまま。タップで結果の卓へ飛ばせる。
-  for (const [label, options] of [["roll-show-pc", {}], ["roll-show-touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, options] of [["roll-show-pc", {}], ["roll-show-touch", PHONE]]) {
     const choiceSheets = new Set(), verdictLogos = new Set(), diceSprites = new Set();
     await run(label, { seed: "3" }, options, async page => {
       const show = page.locator(".trpg-roll-show");
@@ -656,7 +716,7 @@ try {
       await show.locator('.trpg-rs-verdict[data-logo="true"] .trpg-rs-logo[src*="roll-logos/partial.webp"]').waitFor({ state: "visible" });
       assert.equal(await show.locator(".trpg-rs-logo").evaluate(n => n.naturalWidth > 0), true, "The PARTIAL logo is decoded");
       assert.deepEqual([...verdictLogos], ["partial.webp"], "The first roll requests its actual verdict");
-      // 評価が出るまで待つと、成功しなかった出目は、劇場を閉じずに劇場の中で「振り直す？」を選ぶ（2026-11-27 オーナー決定。横の本編も既定）。
+      // 評価が出るまで待つと、成功しなかった出目は、劇場を閉じずに劇場の中で「振り直す？」を選ぶ（2026-11-27 オーナー決定）。
       // 結果の窓は、選ぶまで下で待つ。窓には振り直しの札を出さない。
       await show.locator('.trpg-rs-sum strong').filter({ hasText: String(pending.dice[0] + pending.dice[1] + pending.bonus) }).waitFor();
       const choose = page.locator(".trpg-roll-show.trpg-rs-choosing");
@@ -680,7 +740,8 @@ try {
       assert.deepEqual(again.dice, rerolled.dice);
       assert.equal(rerolled.rerolled, true);
       await page.waitForTimeout(400);
-      if (options.hasTouch) await page.touchscreen.tap(422, 195); else await page.mouse.click(640, 360);
+      const { width, height } = page.viewportSize();
+      if (options.hasTouch) await page.touchscreen.tap(width / 2, height / 2); else await page.mouse.click(width / 2, height / 2);
       await page.locator('[data-test="trpg-settle"]:not(:disabled)').waitFor();
       assert.equal(await show.count(), 0, "A tap skips to the result");
       // 劇場のあとの結果の卓は、同じ動き・音を繰り返さない。出目は劇場と同じ立体の絵
@@ -808,10 +869,10 @@ try {
   const movies = [
     { label: "shark-scent-pc", profile: "scent", choices: { tool: "citrus", route: "pier", finale: "lure" }, ending: "海へ贈るラストオーダー", seed: 9, options: {} },
     { label: "shark-vibration-touch", profile: "vibration", choices: { tool: "sealed", route: "roof", finale: "silence" }, ending: "世界一静かなエンドロール", seed: 14,
-      options: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
+      options: PHONE },
     { label: "shark-light-pc", profile: "light", choices: { tool: "beacon", route: "channel", finale: "signal" }, ending: "海上プレミア上映", seed: 4, options: {} },
     { label: "shark-sequel-small-touch", profile: "scent", choices: { tool: "beacon", route: "roof", finale: "silence" }, ending: "そして、翌朝の予告編", seed: 5,
-      options: { viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true } },
+      options: SMALL_PHONE },
   ];
   for (const movie of movies) await run(movie.label, { scenario: "shark-last-order", traveler: movie.profile, seed: movie.seed }, movie.options, async page => {
     await begin(page);

@@ -1,27 +1,27 @@
-// TRPGを横持ちで読む・押す（#3199・2026-11-20 の再実測）。本編と同じ画面当て（core/stage-fit.js）で、
-// スマホ横持ち 844×390・Safari のバーが出た 844×340・PC 1280×720 に残っていた
-// 「読めない（実寸 11px 未満）・押せない（39px 未満）・下へ送らないと見えない」所の回帰検査。
+// 縦画面の卓。スマホの標準・小型とPCの縦長ウィンドウで、実寸と押しやすさを確認する。
 // 試遊ページ（trpg-preview.html）と本編（index.html）の使い捨ての状態だけを使い、プレイヤーの保存は開かない。
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, baseURL } from "./support.mjs";
-import { startTrpgStory } from "./trpg_start.mjs";
+import { suite, baseURL, assertFits } from "./support.mjs";
+import { revealTrpgSpot, startTrpgStory } from "./trpg_start.mjs";
 
-const PHONE = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
-const LOW = { width: 844, height: 340 }; // Safari のバーが出た横持ち
-const PC = { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" };
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
+const LOW = { width: 320, height: 568 };
+const PC = { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" };
 const MIN_TEXT = 10.95, MIN_TAP = 38.5; // 規格（css/phone-density.css）: 補足 11.5px・押す所 39px（実寸）
-const preview = query => ({ pageEntry: new URL("trpg-preview.html?" + query, baseURL).href, pageReadySelector: '[data-test="trpg-start"]' });
+const preview = query => ({ pageEntry: new URL("trpg-preview.html?harness=1&" + query, baseURL).href, pageReadySelector: '[data-test="trpg-start"]' });
 const catalog = JSON.parse(fs.readFileSync(new URL("../../../data/trpg_catalog.json", import.meta.url), "utf8"));
 const book = id => JSON.parse(fs.readFileSync(new URL("../../../data/" + catalog.scenarios.find(s => s.id === id).file, import.meta.url), "utf8"));
 
 const control = (page, id) => page.locator(`[data-test="${id}"]`);
 async function hit(page, target) {
-  const locator = typeof target === "string" ? control(page, target) : target;
+  const locator = typeof target !== "string" ? target : target.startsWith("trpg-spot-")
+    ? await revealTrpgSpot(page, `[data-test="${target}"]`) : control(page, target);
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await locator.tap(); else await locator.click();
 }
 async function lines(page) {
-  for (let n = 0; n < 80 && await control(page, "trpg-next").isVisible(); n++) await hit(page, "trpg-next");
+  for (let n = 0; n < 80 && await control(page, "trpg-next").isVisible(); n++)
+    await hit(page, await control(page, "trpg-skip").isVisible() ? "trpg-skip" : "trpg-next");
 }
 async function declare(page) {
   const card = page.locator("button.trpg-approach").first();
@@ -56,8 +56,9 @@ async function resize(page, size) {
   await page.setViewportSize(size);
   // 画面当て（--k と data-density）が新しい大きさに追いつくまで待つ
   await page.waitForFunction(({ width, height }) => {
-    const k = Math.min(width / 1280, height / 720), stage = document.getElementById("stage");
-    return innerWidth === width && innerHeight === height && Math.abs(Number(stage.style.getPropertyValue("--k")) - k) < 1e-6;
+    const k = width / 640, stage = document.getElementById("stage");
+    return innerWidth === width && innerHeight === height && Math.abs(Number(stage.style.getPropertyValue("--k")) - k) < 1e-6
+      && Math.abs(stage.getBoundingClientRect().height - height) < 1;
   }, size);
 }
 
@@ -117,7 +118,7 @@ await suite("trpg-reading", async check => {
     assert(await control(page, "trpg-next").isVisible(), "the usual opening conversation follows the picture book");
   }, { ...PHONE, ...preview("scenario=ordinary-cup") });
 
-  // 試遊の部活提案は、背の低い横画面で2つ目の返事が画面下へ押し出されていた。
+  // 試遊の部活提案は、小さい画面で2つ目の返事が画面下へ押し出されていた。
   const campaignProposal = {
     pageEntry: new URL("trpg-campaign-preview.html?harness=1", baseURL).href,
     pageReadySelector: '[data-test="trpg-club-proposal"]',
@@ -143,14 +144,14 @@ await suite("trpg-reading", async check => {
       `${label}: both responses must fit and be at least 39px without scrolling`);
   }
   await check("club-proposal-phone", async page => {
-    await assertProposalChoicesFit(page, "844x390");
+    await assertProposalChoicesFit(page, "390x844");
     await resize(page, LOW);
-    await assertProposalChoicesFit(page, "844x340");
+    await assertProposalChoicesFit(page, "320x568");
     await hit(page, "trpg-club-choice-people");
     await control(page, "trpg-club-founded").waitFor();
   }, { ...PHONE, ...campaignProposal });
   await check("club-proposal-pc", async page => {
-    await assertProposalChoicesFit(page, "1280x720");
+    await assertProposalChoicesFit(page, "390x844");
     await hit(page, "trpg-club-choice-time");
     await control(page, "trpg-club-founded").waitFor();
   }, { ...PC, ...campaignProposal });
@@ -178,7 +179,13 @@ await suite("trpg-reading", async check => {
     for (const size of [PHONE.viewport, LOW]) {
       await resize(page, size);
       const label = `${size.width}x${size.height}`;
-      await assertReadable(page, '[data-test="trpg-bookshelf-open"]', label + " shelf button", { taps: false });
+      const shelf = control(page, "trpg-bookshelf-open");
+      assert.match(await shelf.getAttribute("aria-label"), /本棚.*過去プレイを再生/);
+      const icon = await shelf.evaluate(n => {
+        const r = n.getBoundingClientRect(), style = getComputedStyle(n, "::before");
+        return { size: Math.min(r.width, r.height), mark: style.maskImage };
+      });
+      assert(icon.size >= MIN_TAP && icon.mark !== "none", label + " shelf icon has a readable symbol and touch target");
       await hit(page, "trpg-campaign-help");
       await assertReadable(page, ".trpg-shelf-help", label + " shop help");
       await hit(page, "trpg-campaign-help-close");
@@ -191,10 +198,10 @@ await suite("trpg-reading", async check => {
       await hit(page, "trpg-bookshelf-close");
       assert.equal(await page.locator(".trpg-shelf-help").count(), 0);
     }
-  }, PHONE);
+  }, { ...PHONE, pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
 
   // 探索: 危機（アンコール・霧晴れ）の数が実寸 7px。上の札は 820px 固定で、長い題の物語では文字が札の外へはみ出した。
-  // 調べる場所の名札は、長いと札の外へはみ出し、画面の端の印（肖像画・回廊）では画面の外へ切れた。シートの役の名前も 844×340 で 10.4px。
+  // 調べる場所の名札は、長いと札の外へはみ出し、画面の端の印（肖像画・回廊）では画面の外へ切れた。シートの役の名前の字も確かめる。
   for (const id of ["moonflower-encore", "mist-kingdom"]) await check("explore-readable-phone-" + id, async page => {
     await toExplore(page);
     for (const size of [PHONE.viewport, LOW]) {
@@ -207,28 +214,52 @@ await suite("trpg-reading", async check => {
           outside: [...cue.children].filter(n => n.checkVisibility()).filter(n => { const b = n.getBoundingClientRect();
             return b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1; }).map(n => n.textContent),
           inStage: r.left >= stage.left - 1 && r.right <= stage.right + 1,
+          gap: document.querySelector(".p-pan-panes").getBoundingClientRect().top - r.bottom,
           risk: risk && parseFloat(getComputedStyle(risk).fontSize) * risk.getBoundingClientRect().width / risk.offsetWidth };
       });
       assert(cue.risk >= MIN_TEXT, `${label}: the pressure count is readable ${JSON.stringify(cue)}`);
       assert(cue.overflow <= 1 && !cue.outside.length && cue.inStage, `${label}: the scene line stays inside its plate ${JSON.stringify(cue)}`);
+      assert(cue.gap >= -1, `${label}: the scene line clears the navigation controls ${JSON.stringify(cue)}`);
       await assertReadable(page, ".trpg-stage-cue", label + " scene line", { taps: false });
-      const labels = await page.locator(".trpg-room.interactive .trpg-spot > span").evaluateAll(nodes => {
-        const stage = document.getElementById("stage").getBoundingClientRect();
-        return nodes.filter(n => n.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(n => { const r = n.getBoundingClientRect();
-          return { text: n.textContent, over: n.scrollWidth - n.clientWidth, inside: r.left >= stage.left - 1 && r.right <= stage.right + 1 }; });
-      });
-      assert.equal(labels.length, book(id).spots.length, `${label}: every place to look at is named on touch`);
-      assert.deepEqual(labels.filter(l => l.over > 1 || !l.inside), [], `${label}: spot names fit their plates and the screen`);
+      // 三つの範囲を巡り、表示された名札はどの範囲でも読め、全地点がどこかで見えること。
+      const labels = [];
+      for (const pane of ["left", "center", "right"]) {
+        await hit(page, "trpg-pan-" + pane);
+        await page.locator(`#stage[data-pan="${pane}"]`).waitFor();
+        labels.push(...await page.locator(".trpg-room.interactive .trpg-spot > span").evaluateAll(nodes => {
+          const stage = document.getElementById("stage").getBoundingClientRect();
+          return nodes.filter(n => n.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(n => {
+            const r = n.getBoundingClientRect();
+            return { id: n.parentElement.dataset.test, text: n.textContent, over: n.scrollWidth - n.clientWidth,
+              inside: r.left >= stage.left - 1 && r.right <= stage.right + 1 };
+          });
+        }));
+      }
+      assert.deepEqual(new Set(labels.map(l => l.id)), new Set(book(id).spots.map(s => "trpg-spot-" + s.id)), `${label}: every place to look at is named on touch`);
+      assert.deepEqual(labels.filter(l => !l.text || l.over > 1 || !l.inside), [], `${label}: spot names fit their plates and the screen`);
       await hit(page, "trpg-sheets");
-      await assertReadable(page, ".trpg-sheet-grid", label + " character sheets", { taps: false });
+      await assertReadable(page, ".trpg-sheet-stage", label + " character sheets");
+      const tabs = page.locator(".trpg-sheet-tabs button"), cards = page.locator(".trpg-sheet-grid .trpg-sheet");
+      const count = await cards.count();
+      assert(count > 1);
+      assert.equal(await tabs.count(), count);
+      for (let index = count - 1; index >= 0; index--) {
+        await hit(page, tabs.nth(index));
+        assert.equal(await tabs.nth(index).getAttribute("aria-pressed"), "true");
+        const visible = await cards.nth(index).evaluate(card => {
+          const grid = card.parentElement.getBoundingClientRect(), r = card.getBoundingClientRect();
+          return Math.abs(grid.left - r.left) < 1 && Math.abs(grid.right - r.right) < 1;
+        });
+        assert(visible, `${label}: the selected player fills the sheet`);
+      }
       await hit(page, "trpg-sheets-close");
     }
   }, { ...PHONE, ...preview(`scenario=${id}&seed=9`) });
-  // PC は名札をポインタを乗せた時に出す。画面の端の印でも、名札は画面の中に収まる。
+  // PC でポインタを乗せても、画面の端の印でも、名札は画面の中に収まる。
   for (const [id, spot] of [["mist-kingdom", "corridor"], ["moonflower-encore", "portrait"]]) await check("edge-spot-name-pc-" + id, async page => {
     await toExplore(page);
     await page.waitForTimeout(400);
-    await control(page, "trpg-spot-" + spot).hover();
+    await (await revealTrpgSpot(page, `[data-test="trpg-spot-${spot}"]`)).hover();
     await page.waitForFunction(id => Number(getComputedStyle(document.querySelector(`[data-test="trpg-spot-${id}"] > span`)).opacity) > .95, spot);
     const name = await page.locator(`[data-test="trpg-spot-${spot}"] > span`).evaluate(n => {
       const r = n.getBoundingClientRect(), stage = document.getElementById("stage").getBoundingClientRect();
@@ -237,21 +268,45 @@ await suite("trpg-reading", async check => {
     assert(name.left >= name.stage[0] - 1 && name.right <= name.stage[1] + 1 && name.over <= 1, `${id}: the name of an edge spot stays on screen ${JSON.stringify(name)}`);
   }, { ...PC, ...preview(`scenario=${id}&seed=9`) });
 
-  // チュートリアルの図: 図の下の説明と GM・PL の札が実寸 8〜9px だった。図は台詞の窓に重ならない。
-  for (const size of [PHONE.viewport, LOW]) await check(`tutorial-diagrams-${size.width}x${size.height}`, async page => {
-    const seen = new Set();
-    for (let n = 0; n < 60 && await control(page, "trpg-next").isVisible(); n++) {
-      const kind = await page.locator(".trpg-tutorial-panel").getAttribute("data-panel").catch(() => null);
-      if (kind && !seen.has(kind)) {
-        seen.add(kind);
-        await assertReadable(page, ".trpg-tutorial-panel", `tutorial ${kind}`, { taps: false });
-        const gap = await page.evaluate(() => document.querySelector(".trpg-speech").getBoundingClientRect().top - document.querySelector(".trpg-tutorial-panel").getBoundingClientRect().bottom);
-        assert(gap >= 0, `tutorial ${kind}: the diagram stays above the dialogue (${gap})`);
-      }
-      await hit(page, "trpg-next");
+  // 本編と同じ縦のスポットライト。サイの説明と、案内先を同時に見られること。
+  for (const size of [PHONE.viewport, LOW]) await check(`tutorial-spotlight-${size.width}x${size.height}`, async page => {
+    const targets = ['.trpg-cover-person:has([data-part="gm"])', '[data-test="trpg-build"]', '[data-test="trpg-sheets"]',
+      '[data-test="trpg-help"]', '[data-test="trpg-start"]'];
+    const guide = control(page, "activity-tutorial");
+    assert.equal(await guide.getAttribute("data-speaker"), "sai");
+    for (const [index, target] of targets.entries()) {
+      await assertReadable(page, ".activity-tutorial", `tutorial ${target}`, { taps: false });
+      const placement = await guide.evaluate((node, target) => {
+        const card = node.querySelector(".vtc-tut-card").getBoundingClientRect();
+        const hole = node.querySelector(".vtc-tut-hole").getBoundingClientRect();
+        const rect = document.querySelector(target).getBoundingClientRect();
+        const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
+        return { spotlight: hole.left <= cx && cx <= hole.right && hole.top <= cy && cy <= hole.bottom,
+          clear: card.top >= rect.bottom || card.bottom <= rect.top, inside: card.top >= 0 && card.bottom <= innerHeight };
+      }, target);
+      assert.deepEqual(placement, { spotlight: true, clear: true, inside: true }, `tutorial ${target}`);
+      await hit(page, index === targets.length - 1 ? "activity-tutorial-go" : "activity-tutorial-next");
     }
-    for (const kind of ["table", "declare", "roll", "aid", "fail"]) assert(seen.has(kind), `tutorial shows the ${kind} diagram`);
-  }, { ...PHONE, viewport: size, ...preview("scenario=ordinary-cup&seed=9&tutorial=1"), pageReadySelector: '[data-test="trpg-tutorial-panel"]' });
+    await guide.waitFor({ state: "detached" });
+    const practice = control(page, "trpg-practice"), label = `practice ${size.width}x${size.height}`;
+    await practice.waitFor();
+    assert.match(await practice.innerText(), /鍵のかかった扉/);
+    await assertReadable(page, '[data-test="trpg-practice"]', label + " choices");
+    await assertFits(page, '[data-test="trpg-practice-eye"], [data-test="trpg-practice-talk"], [data-test="trpg-practice-exit"]');
+    await hit(page, size.width === LOW.width ? "trpg-practice-talk" : "trpg-practice-eye");
+    await control(page, "trpg-practice-roll").waitFor();
+    await assertReadable(page, '[data-test="trpg-practice"]', label + " roll");
+    await assertFits(page, '[data-test="trpg-practice-roll"]');
+    await hit(page, "trpg-practice-roll");
+    await control(page, "trpg-practice-result").waitFor();
+    await assertReadable(page, '[data-test="trpg-practice"]', label + " result");
+    await assertFits(page, '[data-test="trpg-practice-close"]');
+    await hit(page, "trpg-practice-close");
+    await practice.waitFor({ state: "detached" });
+    assert.equal(await phase(page), "cover");
+    await startTrpgStory(page);
+    assert(await control(page, "trpg-next").isVisible());
+  }, { ...PHONE, viewport: size, ...preview("scenario=ordinary-cup&seed=9&tutorial=1"), pageReadySelector: '[data-test="activity-tutorial"]' });
 
   // 判定の卓「判定の詳細」: PC では見通しの表がトレイとスキルの札の下に積まれ、卓の中を下へ送らないと見えなかった。
   async function assertDetailsFit(page, label) {
@@ -296,7 +351,7 @@ await suite("trpg-reading", async check => {
   await check("roll-details-and-ending-low-phone", async page => {
     await toPrepareRoll(page, "shark-last-order");
     assert.match(await control(page, "trpg-odds-success").textContent(), /〜/, "this seed's preparation check shows a range");
-    await assertDetailsFit(page, "shark prepare 844x340");
+    await assertDetailsFit(page, "shark prepare 320x568");
     await hit(page, "trpg-details-toggle");
     await hit(page, "trpg-roll"); await control(page, "trpg-settle").waitFor(); await hit(page, "trpg-settle"); await lines(page);
     const story = book("shark-last-order");
@@ -304,7 +359,7 @@ await suite("trpg-reading", async check => {
     await hit(page, "trpg-serve-open"); await rollAndSettle(page);
     await control(page, "trpg-ending-title").waitFor();
     assert.equal(await phase(page), "ending");
-    await assertReadable(page, ".trpg-ending", "ending 844x340", { taps: false });
+    await assertReadable(page, ".trpg-ending", "ending 320x568", { taps: false });
   }, { ...PHONE, viewport: LOW, ...preview("scenario=shark-last-order&seed=11") });
 
   // キャラ作り「能力を自分で振る」: スマホでは4つ目の能力が箱の下に切れて、中を送らないと押せなかった。
