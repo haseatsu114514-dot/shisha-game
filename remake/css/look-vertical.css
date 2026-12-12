@@ -266,8 +266,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-cutin[hidden] { display: none; }
 .vt-cutin-band { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .vt-cutin-band > .vn-cutin { left: 0 !important; top: 0 !important; }
-.vt-cutin-dim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 3, 16, .5) 70%, transparent); animation: vn-cutin-fade .16s ease-out both; }
-.vt-cutin-dim.leave { animation: vn-cutin-fade-out .18s ease-in both; }
+/* 寄りの帯の左端は画面端。本文の行数や端末の高さが変わっても名前の上に余白を残す。 */
+.vt-telop > .vt-cutin { inset: auto 0 calc(100% + 1.1 * var(--u)) calc(-1.2 * var(--u)); overflow: visible; }
+.vt-telop .vt-cutin-band { top: auto; bottom: 0; transform-origin: left bottom; }
+.vt-cutin > .vn-cutin-dim { bottom: 0; }
 
 /* ───────── テロップと操作（下から積む） ───────── */
 /* 上画面の下端にテロップ・札・返事、下画面に操作 */
@@ -330,6 +332,9 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-choice[aria-disabled="true"], .vt-choice[disabled] { color: #ffffff73; }
 .vt-choice[aria-disabled="true"] small { color: #ff9a8f; }
 .vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
+/* 新しい話がある行動（menu.js が説明の頭の「【新しい話】」を外して付ける小さな印） */
+.vt-choice-new { display: inline-block; margin-left: calc(0.7 * var(--u)); padding: calc(0.1 * var(--u)) calc(0.7 * var(--u)); border-radius: 999px; vertical-align: calc(0.15 * var(--u));
+  font: 800 calc(1.05 * var(--u))/1.3 var(--font, sans-serif); font-style: normal; letter-spacing: .04em; color: #2a1606; background: linear-gradient(180deg, #ffe7a8, #f0b94e); box-shadow: 0 0 calc(0.6 * var(--u)) #f0b94e88; }
 /* 会話の返事の札（#4604 案B・会話UIの色）: 黒い地と黒い影（「黒ぶち」）をやめ、テロップと同じ白の細線と薄いすりガラスにする。
    選んでいる札はメインのUI色（--ui）の細線と、左からその色が淡く差す地、左の ● 印。話し手の色（--acc）は使わない
    （茶系の人物で選んでいる札だけ茶色になり、上下で色が割れて見えた・#4716）。地図・メニューの札（同じ .vt-choice）の地は変えない */
@@ -1528,7 +1533,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lcr-tag { height: calc(2.3 * var(--u)); padding: 0 calc(0.9 * var(--u)); display: grid; place-items: center; border-radius: calc(1.2 * var(--u)); font-size: calc(1.2 * var(--u)); font-weight: 700; line-height: 1; white-space: nowrap; color: #5a6472; background: #f1f3f6; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-unread .s-lcr-tag { color: #fff; background: var(--ln-green); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-row { display: flex; align-items: flex-start; gap: calc(0.9 * var(--u)); }
-.vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-row.s-me { justify-content: flex-end; }
+/* 自分の吹き出しは必ず右（本物のLINEと同じ）。共通の写し（look-vertical-sheet.css）の row-reverse と flex-end が重なると左へ寄るので、向きを戻す */
+.vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-row.s-me { flex-direction: row; justify-content: flex-end; }
 /* 同じ相手から続けて届いた吹き出しは、顔の分だけ下げて1通目とそろえる（本編の空きの顔は写しに来ないので、ここで空ける） */
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-row.s-peer:not(:has(> .s-lime-face:not(.s-gap))) { padding-left: calc(4.7 * var(--u)); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-row.s-peer > .s-lime-face.s-gap { display: none; }

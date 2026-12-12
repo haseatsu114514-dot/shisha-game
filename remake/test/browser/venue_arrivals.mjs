@@ -215,14 +215,14 @@ await suite("venue-arrivals", async check => {
       V.flow = V.open();
     });
     await readScene(page);
-    await page.locator(t("trpg-campaign-notice")).waitFor();
+    await page.locator(t("trpg-day-trial")).waitFor();
     assert.deepEqual(await page.evaluate(() => V.ids()), ["trpg_day_shelf"]);
     assert.match(await hostLine(page), /お決まりになったら/);
     await page.locator(t("trpg-campaign-close")).click(); await page.evaluate(() => V.flow);
     // 夜: 棚の本と顔ぶれで卓を囲める夜は、席へ案内する
     await page.evaluate(() => { V.core.state.slot = 1; V.lines.length = 0; V.flow = V.open(); });
     await readScene(page);
-    await page.locator(t("trpg-campaign-notice")).waitFor();
+    await page.locator(t("trpg-preparation-notice")).waitFor();
     assert.deepEqual(await page.evaluate(() => V.ids()), ["trpg_night_lamp"]);
     assert.match(await hostLine(page), /今夜の一冊と顔ぶれ/);
     await page.locator(t("trpg-campaign-close")).click(); await page.evaluate(() => V.flow);

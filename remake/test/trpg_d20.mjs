@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
+import { practiceRoll } from '../js/trpg/practice.js';
 const source=fs.readFileSync(new URL('../js/trpg/session.js',import.meta.url),'utf8');
 const {TrpgSession,specialOf,DICE}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const scenario=JSON.parse(fs.readFileSync(new URL('../../data/dialogue/trpg_ordinary.json',import.meta.url)));
@@ -28,6 +29,22 @@ function twistDone(s) {
 }
 
 const catalog=JSON.parse(fs.readFileSync(new URL('../../data/trpg_catalog.json',import.meta.url)));
+test("the door practice has two complete routes and uses the table's critical and grade boundaries", () => {
+  const { practice } = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/trpg_tutorial.json', import.meta.url)));
+  assert.deepEqual(practice.choices.map(c => c.stat), ["eye", "talk"]);
+  for (const choice of practice.choices) {
+    for (const [a, b, grade, special] of [[1, 14, "trouble", "fumble"], [7, 9, "mixed", null],
+      [12, 14, "mixed", null], [13, 14, "success", null], [20, 1, "success", "critical"]]) {
+      const values = [a, b];
+      const result = practiceRoll(choice.stat, 3, () => (values.shift() - .5) / DICE.sides);
+      assert.deepEqual(result.dice, [a, b]);
+      assert.equal(result.total, a + b + 3);
+      assert.equal(result.grade, grade);
+      assert.equal(result.special, special);
+      assert(choice[result.grade]?.length);
+    }
+  }
+});
 const counts=(sides,bonus,success,mixed)=>{
   const out={success:0,mixed:0,trouble:0};
   for(let a=1;a<=sides;a++)for(let b=1;b<=sides;b++)out[a+b+bonus>=success?'success':a+b+bonus>=mixed?'mixed':'trouble']++;

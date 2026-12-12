@@ -507,7 +507,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
   // 雨の夜（RNY02）: 作り方を選ぶ小窓に、湿気で熱が入りにくいこと・作りパートで適温に仕上げると熟練度が多めに育つことを添える。晴れの夜は出さない
-  const rainText = /雨の夜は湿気で熱が入りにくい。作りパートまでで適温に仕上げると、熟練度が多めに育つ。/;
+  const rainText = /雨の夜は湿気で熱が入りにくい。適温に仕上げると、熟練度が多めに育つ。/;
   for (const rainy of [false, true]) {
     rainyNight = rainy;
     const night = start();

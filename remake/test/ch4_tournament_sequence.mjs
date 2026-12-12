@@ -22,7 +22,7 @@ const retrySource = fs.readFileSync(new URL("../js/chapters/retry-assist.js", im
 
 async function run({ failure = null, abandon = false, invalidate = false, resume = null, ask = true, loadFails = false,
   storyCancel = null, quality = 96, rulesVersion, assistChoice = false, assistInvalidate = false, staffCancel = false,
-  cheers = [] } = {}) {
+  cheers = [], midVotes = false } = {}) {
   const value = resume || newState();
   if (!resume) {
     value.chapter = 4; value.phase = "tournament"; value.weatherSeed = 0;
@@ -43,6 +43,8 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
     },
     startChapterFourCraft: (value, cs) => {
       const p = match.startChapterFourCraft(value, cs);
+      // 途中の票を入れる規則（FVO03より前に始めた試合の保存）。新しい一台は最終評価だけで決める。
+      if ((midVotes || rulesVersion !== undefined) && p.finalOnly) { delete p.finalOnly; p.comparisonBallot = true; }
       if (rulesVersion !== undefined) {
         p.rulesVersion = rulesVersion;
         p.votes = Object.fromEntries(match.chapterFourJudges(p).map(judge => [judge, p.votes[judge]]));
@@ -150,9 +152,15 @@ assert.equal(success.value.flags._ch4.match.step, 11);
 assert.deepEqual(success.trace.filter(item => ["setup", "water", "mix", "pack", "holes", "place", "heat", "steam-time", "steam", "pull", "care1", "care2"].includes(item)),
   ["setup", "water", "mix", "pack", "holes", "place", "heat", "steam-time", "steam", "pull", "care1", "care2"]);
 assert(success.trace.indexOf("pull") < success.trace.indexOf("ch4_customer_1"));
-// #2031: 提供後に準備票と提供票、調整1回目の後に調整票を見せ、最後の票は結果画面に任せる。
-assert.deepEqual(success.trace.filter(item => String(item).startsWith("standings:")), ["standings:1", "standings:2", "standings:3"]);
-assert(success.trace.indexOf("standings:1") < success.trace.indexOf("ch4_customer_1"));
+// 最終評価だけの試合（FVO03）: 途中の票の板は出さない。票は最後に一度だけ入り、結果画面が見せる。
+assert.deepEqual(success.trace.filter(item => String(item).startsWith("standings:")), []);
+assert.equal(success.value.flags._ch4.match.finalOnly, true);
+assert.deepEqual(success.value.flags._ch4.match.roundVotes.slice(0, 3), [null, null, null]);
+// #2031（途中の票を持つ旧保存）: 提供後に準備票と提供票、調整1回目の後に調整票を見せ、最後の票は結果画面に任せる。
+const midSuccess = await run({ midVotes: true });
+assert.equal(midSuccess.result.win, true);
+assert.deepEqual(midSuccess.trace.filter(item => String(item).startsWith("standings:")), ["standings:1", "standings:2", "standings:3"]);
+assert(midSuccess.trace.indexOf("standings:1") < midSuccess.trace.indexOf("ch4_customer_1"));
 assert(success.trace.indexOf("ch4_customer_1") < success.trace.indexOf("care1"));
 assert(success.trace.indexOf("ch4_customer_2") < success.trace.indexOf("care2"));
 assert.deepEqual(success.value.flags._ch4.match.craft.customerChecks, [true, true]);
@@ -164,6 +172,7 @@ for (const failure of ["pull", "care1", "care2"]) {
   assert.equal(failed.error, undefined);
   assert.equal(failed.result.win, false);
   if (failure === "pull") assert(!failed.trace.some(item => item === "care1" || String(item).startsWith("standings:")));
+  if (failure === "pull") assert(!(await run({ failure, midVotes: true })).trace.some(item => item === "care1" || String(item).startsWith("standings:")));
   if (failure === "care1") assert(!failed.trace.includes("care2"));
 }
 const abandoned = await run({ abandon: true });
@@ -197,17 +206,23 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   // #3060: 開始前の掛け合いは制作の最初の工程・opening の前。
   assert(story(t, "prestart") < story(t, "opening"));
   // #3060: 提供開始の掛け合いは吸い出しの前、結果発表前の掛け合いは二度目の調整の後・結果の前。
-  assert(story(t, "serve") < at(t, "pull") && at(t, "pull") < at(t, "standings:1"));
+  const m = midSuccess.trace;
+  assert(story(t, "serve") < at(t, "pull") && at(t, "pull") < story(t, "interlude1"));
+  assert(story(m, "serve") < at(m, "pull") && at(m, "pull") < at(m, "standings:1"));
   assert(story(t, "interlude_pull") < story(t, "serve"));
   assert(story(t, "preresult") > at(t, "care2") && story(t, "preresult") < at(t, "retire"));
   assert(story(t, "opening") < at(t, "setup"));
   assert(at(t, "pack") < story(t, "packed") && story(t, "packed") < at(t, "holes"));
   assert(at(t, "steam-time") < story(t, "waiting") && story(t, "waiting") < at(t, "steam"));
-  assert(at(t, "standings:2") < story(t, "interlude1") && story(t, "interlude1") < at(t, "ch4_craft_advice_9"));
+  assert(at(m, "standings:2") < story(m, "interlude1") && story(m, "interlude1") < at(m, "ch4_craft_advice_9"));
+  assert(story(t, "interlude1") < at(t, "ch4_craft_advice_9"));
   assert(at(t, "ch4_craft_advice_9") < at(t, "ch4_customer_1"));
-  assert(at(t, "standings:3") < story(t, "interlude2") && story(t, "interlude2") < at(t, "ch4_customer_2"));
-  // 提供後の掛け合いには実際の順位を渡す。炭・調整96の一台は提供後も先頭のまま。
-  assert(t.includes("story:interlude1:1"));
+  assert(at(m, "standings:3") < story(m, "interlude2") && story(m, "interlude2") < at(m, "ch4_customer_2"));
+  assert(at(t, "care1") < story(t, "interlude2") && story(t, "interlude2") < at(t, "ch4_customer_2"));
+  // 途中の票がある試合では、提供後の掛け合いに実際の順位を渡す。炭・調整96の一台は提供後も先頭のまま。
+  assert(m.includes("story:interlude1:1"));
+  // 最終評価だけの試合では順位を渡さない（票が無い）。渡すのは、なるの一台の出来がはじめより上かだけ。
+  assert(t.includes("story:interlude1:-"));
   assert.deepEqual(success.value.flags._ch4.match.craft.tournamentStory.seen, ["prestart", "opening", "packed", "waiting", "interlude_pull", "serve", "interlude1", "interlude2", "preresult"]);
   // 保存から再開しても、読んだ掛け合いは繰り返さない。提供で失敗した一台に調整前の掛け合いは出ない。
   assert.deepEqual(told(resumed.trace), ["interlude1", "interlude2", "preresult"]);
@@ -246,16 +261,16 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
 {
   const average = await run({ quality: 89, rulesVersion: 1 });
   const legacyStrong = await run({ rulesVersion: 1 });
-  const currentStrong = await run({ quality: 100 });
+  const currentStrong = await run({ quality: 100, midVotes: true });
   // 審査員4人の試合でも、なるの中盤のリードから最後の票で逆転する一台がある。
-  const currentContested = await run({ quality: 93.125 });
+  const currentContested = await run({ quality: 93.125, midVotes: true });
   assert.equal(currentContested.result.win, true);
   assert(legacyStrong.trace.includes("story:interlude1:1"), "Legacy strong crafts keep the original story context");
   assert.equal(currentStrong.result.win, true);
   assert.equal(average.result.win, true);
   const told = (r, event) => r.contexts.find(row => row.event === event);
   assert.deepEqual(average.shown.map(rows => rows[0].id), ["hajime", "naru", "naru"]);
-  for (const r of [average, legacyStrong, success, currentStrong, currentContested]) for (const [event, index] of [["interlude1", 1], ["interlude2", 2]]) {
+  for (const r of [average, legacyStrong, midSuccess, currentStrong, currentContested]) for (const [event, index] of [["interlude1", 1], ["interlude2", 2]]) {
     const rows = r.shown[index], me = rows.find(row => row.id === "hajime");
     assert.deepEqual(told(r, event), { event, leader: rows[0].id, rank: me.rank,
       tied: rows[1].points === rows[0].points, level: me.points === rows[0].points }, `${event} is told the standings just shown`);
@@ -272,6 +287,14 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   assert.equal(told(currentStrong, "interlude2").leader, "hajime");
   assert.equal(told(currentContested, "interlude2").leader, "naru", "Current mid-game Naru lead is passed to the story, never a stale fixed rank");
   assert.equal(told(currentContested, "interlude2").rank, 2);
+  // 最終評価だけの試合（FVO03）: 途中の板は無く、掛け合いには「なるの一台の出来が、はじめより上か」だけを渡す
+  // （正本「中盤、なるの甘い香りに客席が振り返り、はじめが焦りそうになる」。票ではなく客席の反応で見せる）。
+  const finalAverage = await run({ quality: 89 }), finalStrong = await run({ quality: 100 });
+  for (const r of [finalAverage, finalStrong]) assert.deepEqual(r.shown, [], "No mid-round board in a final-only match");
+  for (const event of ["interlude1", "interlude2"]) {
+    assert.deepEqual(told(finalAverage, event), { event, finalOnly: true, naruAhead: true }, `${event}: Naru's cup is ahead of an average one`);
+    assert.deepEqual(told(finalStrong, event), { event, finalOnly: true, naruAhead: false }, `${event}: a perfect cup is not behind Naru`);
+  }
 }
 const noAsk = await run({ ask: false });
 assert.deepEqual(noAsk.value.flags._ch4.match.craft.customerChecks, [false, false]);
@@ -291,7 +314,7 @@ assert.equal(grownLoss.value.growth.xp,245);assert.equal(grownLoss.value.growth.
 assert(match.resetChapterFourCraft(grownLoss.value));
 const grownRetry=await run({resume:structuredClone(grownLoss.value)});
 assert.equal(grownRetry.error,undefined);assert.equal(grownRetry.value.growth.xp,525);
-assert(grownRetry.trace.includes("story:opening:1"),"再挑戦は大会の最初からなので、開幕の掛け合いも読み直す");
+assert(grownRetry.trace.some(item => String(item).startsWith("story:opening:")),"再挑戦は大会の最初からなので、開幕の掛け合いも読み直す");
 assert.equal(grownRetry.value.growth.earned,9,"再挑戦は順位の差分だけ。色の火種は完成後に一度、優勝の火種も一度");
 previewStorage.clear();
 // 版2の強化と同時に既存の操作補助を接続。明示的な3敗からだけ、次の一台に適用する。

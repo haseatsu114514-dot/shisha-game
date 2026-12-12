@@ -606,7 +606,15 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (mode.drift) return null; // 調整では温度を補正せず、実際の一口で届く目盛りだけに虹を出す。
     // 白金から、キープと上げ／下げ吸いの刻みの間に虹が落ちることがある。
     // 一番近い一目盛りに限り、吸った後の温度を虹の端に合わせる。
-    if (!nearRainbowSide(start, displayedBands) && !isRainbowTemperature(start, displayedBands)) return null;
+    // 今の温度が白金の外でも、隣り合う2目盛りの行き先が虹をまたぐ（片方は虹の下、もう片方は虹の上）時は同じに扱う。
+    // 両側に白金の目盛りだけが出て、間に虹が無い盤になっていた（2026-12-12 オーナー「虹が近くにあるのにゲージには虹とか金が無く見える」）
+    const landsAt = move => (runawayCells?.includes(Math.round(move.cell.from * cellCount)) ? null : clamp(start + move.heat, 0, 1));
+    const straddles = moves.some((move, i) => {
+      const before = i ? landsAt(moves[i - 1]) : null, after = landsAt(move);
+      if (before === null || after === null || isBurnt(before) || isBurnt(after)) return false;
+      return (before < low && after > high) || (before > high && after < low);
+    });
+    if (!straddles && !nearRainbowSide(start, displayedBands) && !isRainbowTemperature(start, displayedBands)) return null;
     const warming = start < low;
     let correction = null, nearest = Infinity;
     for (const { cell, heat } of moves) {
