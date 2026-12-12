@@ -29,7 +29,7 @@ const values = {
   deliverLimeMessage: msg => { messages.push(msg); current.inbox.push({ id: msg.id, day: current.day, msg, read: false, log: [] }); },
   chapterFiveFreeRemaining: () => [{ id: 'ch5_tsumugi_serving', location: 'tonari' }],
   chapterFiveRead: () => true, chapterFiveProgress: () => current.flags._ch5,
-  noteShopStamp: noop, allSpots: () => [], chapterFiveShops: () => [], chapterFiveTokyoPin: () => null, chapterFiveDubaiPin: () => null,
+  chapterFiveTonariTalks: () => [], noteShopStamp: noop, allSpots: () => [], chapterFiveShops: () => [], chapterFiveTokyoPin: () => null, chapterFiveDubaiPin: () => null,
   inTokyo: () => current.flags._ch2_region === 'tokyo', inDubai: () => current.flags._ch2_region === 'dubai',
   tokyoNight: async () => {}, dubaiNight: async () => {}, returnCityHome: async () => {},
   TOKYO_SPOTS: [], DUBAI_SPOTS: [], CITY_SHOP: {}, MAP: {}, CH5_PREP_TRIALS: [],
@@ -75,6 +75,61 @@ C.deliverCateringMorning();
 assert(messages[0].messages.some(t => /手取り.*円/.test(t)));
 assert(messages[0].replies.some(r => r.action === 'ch5_catering_delegate'));
 assert.equal(current.money, 1000);
+
+// 店内の受付。返事の保留・受注当日の担当変更・先約・二重予約・最終日。
+reset();
+C.deliverCateringMorning();
+const desk = D.chapterFiveDailyDefinition({});
+const action = desk.tonariTalks()[0];
+assert.equal(action.id, C.CATERING_DESK_ID);
+const pending = current.inbox[0];
+choices = ['delegate', null];
+assert.equal((await desk.performTonariTalk(action.id)).used, false);
+assert.equal(pending.read, false);
+assert.equal(M.cateringWaiting(current).msg, pending.id);
+assert.equal(saved, 0);
+choices = ['accept'];
+await desk.performTonariTalk(action.id);
+assert.equal(pending.replyState, 'replied');
+assert.equal(M.cateringJob(current), null);
+assert.equal(M.cateringState(current).offer.until, 45);
+current.inbox.push({ day: 43, msg: { sender: 'tsumugi', type: 'invitation', time_slot: 'night' } });
+current.trpg = { shifts: [{ id: 'tsumugi', chapter: 5, day: 44, slot: 1, busy: true }] };
+choices = ['delegate', 'quiet'];
+assert.equal((await desk.performTonariTalk(action.id)).used, false);
+assert.match(modals.at(-1).body, /3日後の夜/);
+assert.equal(M.cateringDelegation(current).jobDay, 45);
+assert.equal(current.limeRead.filter(id => id === pending.id).length, 1);
+assert.match(pending.log.at(-1).note, /輪の外/);
+assert.equal(current.inbox[1].done, undefined);
+assert.equal(current.trpg.shifts.length, 2);
+assert.deepEqual([current.day, current.slot, current.money, current.stamina, saved], [42, 0, 1000, 100, 2]);
+choices = [null];
+await action.run();
+assert(!modals.at(-1).options.some(o => o.value === 'delegate'));
+assert.equal(current.trpg.shifts.length, 2);
+
+reset(); reserve(); current.day += M.JOB_DAYS; current.slot = 1;
+choices = [null];
+await C.cateringDesk().run();
+assert.match(modals.at(-1).body, /もう終わった/);
+assert(modals.at(-1).options.find(o => o.value === 'delegate').disabled);
+assert.equal(saved, 0);
+current.flags._ch2_region = 'tokyo';
+assert.equal(C.cateringDesk(), null);
+current.flags._ch2_region = 'home'; current.flags._ch5.matchDay = 46;
+assert.equal(C.cateringDesk(), null);
+
+// 伝言の選択中にLOADした場合、どちらの保存にも書き込まない。
+reset(); C.deliverCateringMorning();
+const prior = current;
+choices = ['delegate', 'quiet'];
+onModal = () => { if (modals.length === 2) { current = fresh(); stateModule.setExport('state', current); } };
+assert.equal(await C.cateringDesk().run(), false);
+assert.equal(M.cateringDelegation(prior), null);
+assert.equal(M.cateringDelegation(current), null);
+assert.equal(prior.inbox[0].read, false);
+assert.equal(saved, 0);
 
 // A delegated shift leaves the player's action free and removes Tsumugi only for its actual slot.
 reset();

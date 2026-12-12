@@ -194,6 +194,8 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
+  const shopButton = el("button.vt-shop-action", { type: "button", dataset: { test: "vt-shop-action" },
+    onclick: event => { event.stopPropagation(); void current()?.shopAction?.run(); } });
   // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
   const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
     dataset: { test: "vt-shop-invite" }, onclick: event => {
@@ -496,13 +498,20 @@ export function createMapScene(frame) {
     if (!pin) { name.replaceChildren(); card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
-    const summary = pin.summary || facilitySummary(pin.category);
+    const summary = pin.summary || pin.shopAction?.sub || facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
+    if (pin.shopAction) {
+      const { label, sub, fresh } = pin.shopAction;
+      shopButton.classList.toggle("fresh", !!fresh);
+      shopButton.setAttribute("aria-label", `${label}・${sub}`);
+      shopButton.replaceChildren(el("span", { html: icon("calendar") }), label);
+    }
     name.replaceChildren(
       el("b", { text: pin.name }),
       battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
+      ...(pin.shopAction ? [shopButton] : []),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
@@ -595,6 +604,7 @@ export function createMapScene(frame) {
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
 
   function renderSheet() {
+    if (shopButton.inert !== listOpen) shopButton.inert = listOpen;
     if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     sheet.hidden = !listOpen;
@@ -782,7 +792,8 @@ export function createMapScene(frame) {
     else camera(true);
     renderPins();
     renderSelection();
-    const nextPop = liveReveal?.classList.contains("newly-revealed") ? pinViews.get(revealSpot) : null;
+    const popping = destinations ? liveReveal && !liveReveal.hidden && !!unlockText : liveReveal?.classList.contains("newly-revealed");
+    const nextPop = popping ? pinViews.get(revealSpot) : null;
     if (poppingPin !== nextPop) {
       poppingPin?.classList.remove("reveal-pop");
       nextPop?.classList.add("reveal-pop");
