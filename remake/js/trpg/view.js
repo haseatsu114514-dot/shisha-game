@@ -6,7 +6,7 @@ import { displayName, gmCostumeRole, GMPC_TITLE, isTrpgReading, npcIdFor, npcPor
   portraitAx, portraitHeadTop, sceneUrl, trpgLineKind, trpgRoleName } from "./presentation.js";
 import { incarnationPortrait } from "./incarnation-portrait.js";
 import { costumeUrl, resolvedCostumeKey } from "./costumes.js";
-import { BUST, bustCheekWidth, bustFrameStyle, bustTypicalWidths, costumeIconStyle, faceIconStyle, npcBustStyle, portraitFaceFrame, standingFrameStyle } from "./face-crops.js";
+import { BUST, bustCheekWidth, bustFrameStyle, bustTypicalWidths, clipHairGaps, costumeIconStyle, faceIconStyle, npcBustStyle, portraitFaceFrame, standingFrameStyle } from "./face-crops.js";
 import { createTrpgAudio } from "./audio.js";
 import { checkForecast, declarationChanceLabels, rerollOdds, rollOdds } from "./feedback.js";
 import { playTrpgEntrance } from "./entrance.js";
@@ -111,11 +111,15 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   function pcFigure(seat, playerId, { role = sheets[seat]?.archetype || sheets[seat]?.option || null, shape = "bust", cutIn = false } = {}) {
     const url = costumeUrl(scenario.id, playerId, role);
     if (!url) return playerId !== gm && pcOf(playerId) ? missingCostume() : realFace(playerId);
-    if (shape !== "bust") return el("span.trpg-costume", { dataset: { shape }, style: { backgroundImage: `url("${url}")` } });
-    // Every bust shows the same face size at the same eye line (オーナー 2026-11-11「みんな同じぐらいのバストアップに」):
-    // the measured cheek width and eye line of each costume picture (img/ui/trpg/costumes/frames.json) set the zoom and the offset.
     const key = resolvedCostumeKey(scenario.id, playerId, role);
     const face = costumeFrames?.[key]?.face;
+    if (shape !== "bust") {
+      return el("span.trpg-costume", { dataset: { shape } }, el("img", {
+        src: url, alt: "", style: clipHairGaps({}, face),
+      }));
+    }
+    // Every bust shows the same face size at the same eye line (オーナー 2026-11-11「みんな同じぐらいのバストアップに」):
+    // the measured cheek width and eye line of each costume picture (img/ui/trpg/costumes/frames.json) set the zoom and the offset.
     if (face?.w > 0) {
       return el("span.trpg-costume", { dataset: { shape, framed: "face" } }, el("i", {
         style: { backgroundImage: `url("${url}")`, ...bustFrameStyle(face, playerId, bustTypical[playerId],

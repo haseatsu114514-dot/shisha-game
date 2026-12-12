@@ -106,42 +106,29 @@ export function circleFaceStyle(frame, { face = frame?.face, offset = [0, 0] } =
 export function costumeIconStyle(frame) {
   if (!frame) return null;
   const key = [frame.scenario, frame.character, frame.role_id].join("/");
-  return clipHairGaps(circleFaceStyle(frame, { face: alignedFace(key, "new") || frame.face }), key);
+  return clipHairGaps(circleFaceStyle(frame, { face: alignedFace(key, "new") || frame.face }), frame.face);
 }
 
-// 衣装原画(896×1200)の髪束のすき間に残る台紙。衣装ごとに確認した箇所だけを
-// 描画範囲から外す。色で抜くと白い帽子やハイライトも失うため、輪郭を指定する。
-const HAIR_GAPS = {
-  "ordinary-cup/hajime/apprentice": [
-    [[384,143],[386,133],[395,120],[392,133],[387,140]],
-    [[386,165],[392,154],[391,166]], [[388,176],[391,175],[391,180]],
-    [[401,100],[405,100],[406,104],[402,104]], [[444,73],[444,72],[448,75],[445,76]],
-    [[469,72],[476,66],[475,71]], [[490,60],[496,59],[495,65],[491,63]],
-    [[505,75],[513,77],[514,81],[506,78]], [[518,78],[526,81],[526,85]],
-    [[532,94],[539,95],[535,99]], [[551,122],[557,123],[555,127]],
-    [[554,136],[561,143],[561,148],[557,145]], [[559,156],[565,157],[564,163]],
-    [[555,174],[561,181],[556,181]], [[534,210],[538,204],[538,212]],
-    [[518,223],[528,214],[524,223]], [[411,216],[416,211],[416,216]],
-  ],
-  "ordinary-cup/adam/nico": [
-    [[507,165],[511,169],[511,177],[507,178]], [[497,190],[502,181],[501,189]],
-    [[370,193],[376,200],[371,199]], [[345,168],[349,163],[348,169]],
-  ],
-  "ordinary-cup/tsumugi/luca": [
-    [[513,408],[519,408],[514,416]], [[514,395],[518,402],[515,402]],
-    [[361,414],[366,416],[366,422]], [[505,424],[509,417],[509,423]],
-    [[474,434],[480,425],[479,431]], [[396,438],[403,446],[398,444]],
-  ],
-};
-// evenodd で外枠と各すき間を結ぶ。拡縮はブラウザに任せ、台詞を送るたびの画素処理はしない。
-const hairClips = new Map(Object.entries(HAIR_GAPS).map(([key, gaps]) => {
-  const holes = gaps.map(points => [...points, points[0]].map(([x, y]) =>
-    `${(100 * x / 896).toFixed(4)}% ${(100 * y / 1200).toFixed(4)}%`).join(", ") + ", 0 0");
-  return [key, `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`];
-}));
+// 衣装原画 (896×1200) の毛束の間に残った台紙だけを抜く。frames.json の
+// hair_gaps は輪郭ごとに [x1, y1, x2, y2, ...] の順に並べた原画座標。
+// 服や髪の光沢は残し、話者や表示サイズが変わっても画素の再処理はしない。
+const hairClips = new WeakMap();
 
-function clipHairGaps(style, key) {
-  if (style && hairClips.has(key)) style.clipPath = hairClips.get(key);
+export function clipHairGaps(style, face) {
+  const gaps = face?.hair_gaps;
+  if (!style || !gaps?.length) return style;
+  if (!hairClips.has(gaps)) {
+    const holes = gaps.map(points => {
+      const path = [];
+      for (let i = 0; i < points.length; i += 2) {
+        path.push(`${(100 * points[i] / 896).toFixed(3)}% ${(100 * points[i + 1] / 1200).toFixed(3)}%`);
+      }
+      // 各輪郭を閉じて外枠の始点へ戻る。往復の線は evenodd で打ち消される。
+      return [...path, path[0], "0 0"].join(", ");
+    });
+    hairClips.set(gaps, `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
+  }
+  style.clipPath = hairClips.get(gaps);
   return style;
 }
 
@@ -243,7 +230,7 @@ export function bustFrameStyle(face, id, typical = null,
     horizontalBounds: COSTUME_PORTRAIT_BOUNDS[costumeKey],
     crownTop: face.figtop,
     boxAspect,
-  }), costumeKey);
+  }), face);
 }
 
 /** Frame a standing portrait img inside any rectangular box by eye line and face center. */
