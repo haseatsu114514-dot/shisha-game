@@ -146,14 +146,14 @@ async function assertPadHome(page, label, home = null) {
   return box;
 }
 
-/** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
+/** 第1章の地図（既定は DAY5 の昼）を、本物の日常ループ（runDaily）で出す。 */
+async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ slot, talk, mapTutorial, awardTutorial, registered }) => {
+  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
-    Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
-    Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
+    Object.assign(s, { phase: "daily", chapter: 1, day, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
+    Object.assign(s.flags, { [`_morning_${day}`]: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
     // はじめてのアワードの案内は award-tutorial-first-award だけで出す
@@ -182,7 +182,7 @@ async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false, a
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { slot, talk, mapTutorial, awardTutorial, registered });
+  }, { day, slot, talk, mapTutorial, awardTutorial, registered });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -1062,6 +1062,42 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-award-tutorial")).count(), 0, "the tutorial shows only once");
   }, { ...TALL, pageEntry: entry });
 
+  await check("battle-vs-on-map", async (page) => {
+    await setupDaily(page, { day: 8 });
+    const badge = page.locator(t("vt-battle"));
+    const pin = page.locator('.vt-pin[data-spot="naru"]');
+    if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+    await badge.waitFor();
+    assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
+    const checkPosition = async () => {
+      const type = page.locator(".vt-map-place .vt-dest-type");
+      assert.equal(await type.innerText(), "シーシャ屋");
+      const box = await badge.boundingBox(), label = await type.boundingBox();
+      const gap = box.x - label.x - label.width;
+      assert(box.height >= 48 && box.x + box.width <= page.viewportSize().width, "VS fits with a full tap target");
+      assert(gap > 0 && gap < 12 && Math.abs(box.y + box.height / 2 - label.y - label.height / 2) < 1, "VS right next to the shop type");
+    };
+    await checkPosition();
+    assert(await badge.locator(".vt-battle-new").isVisible());
+    assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
+    const progress = () => page.evaluate(async () => {
+      const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
+      return { day, slot, stamina, money };
+    });
+    const before = await progress();
+    for (const response of ["やめる", "挑む"]) {
+      await badge.tap();
+      await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
+      await waitScene(page, "map");
+      assert.deepEqual(await progress(), before);
+      assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
+    await page.setViewportSize(TALL.viewport);
+    await checkPosition();
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
+
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
     await assertFits(page, "map");
@@ -1839,6 +1875,8 @@ await suite("look_vertical", async (check) => {
       const { openPurikuraStudio } = await import("./js/daily/purikura-studio.js");
       void openPurikuraStudio({ photo: purikuraKey("cg_purikura_ageha_gyarupi") });
     });
+    await page.locator(t("pks-start")).tap();
+    await page.locator(t("pks-shoot")).tap();
     const tools = page.locator("#vt-motion .pks-tool-panels");
     const hints = page.locator(".vt-scroll-cues.over-motion");
     await page.locator(t("pks-tab-stamp")).tap();
@@ -1848,7 +1886,7 @@ await suite("look_vertical", async (check) => {
     // 台を持っていない時、このタブの選択肢は短い画面にも収まる。
     await page.locator(t("pks-tab-rig")).tap();
     await hints.locator(".vt-scroll-cue").waitFor({ state: "detached" });
-  }, { ...SHORT, pageEntry: entry });
+  }, { ...SHORT, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   // GCH18〜GCH24: くじタブはソシャゲのガチャ画面。バナー（PICK UP・名前・値段 → S賞＝大当たりの絵と帯 → 玉の残り）→ 当たる物（賞ごとに1行）→ 回数と引くボタン。
   // 390×844 では、スクロールしないで全部見える（2026-12-03 オーナー「スクロールしなくて一画面でわかるように」）。
