@@ -5,24 +5,24 @@
 // - 動きを減らす設定では演出を出さず、題の札はすぐ見える
 // - ミニゲーム共通の方針（オーナー・2026-11-06）: 基本画面に常に見える文字は題・道具の名前だけ（反応の一行は少しで消える）。
 //   今日の様子は「？」の中。操作と遊び方は「？」を開いた時だけ見え、画面の道具がすべて載っている
-// - 手応えの作り直し（§10・2026-11-11）: 手帳で選んだしぐさが、おねだりの吹き出しになる。撮影は右上のボタンとPキー
+// - 手応えの作り直し（§10・2026-11-11）: 手帳で選んだしぐさが、おねだりの吹き出しになる。撮影は下のボタンとPキー
 //   （§12・2026-11-27: 撮らせてくれるのは、ハートが3つある時。先にごきげんを上げてから撮る）。
 //   おねだり・なでる場所・飛びつき・ごきげん・なかよし・見守りの手応えは tetsuko_feel.mjs（画面を直接開く短い検査）
 // この検査のセーブは、東京の通算 33 日目（のんびりの日）・来訪5回（気を許した段階）・なかよし 0（ハートの枠3つ・付き合ってくれる回数8）。
-// - スマホ横持ち（#2842）: 844×340 で、基本画面・「？」・手帳・もようがえの文字が実寸 11px 以上、押せる所が実寸 38px 以上、
+// - 縦持ちスマホ（#2842）: 320×568 で、基本画面・「？」・手帳・もようがえの文字が実寸 11px 以上、押せる所が実寸 38px 以上、
 //   隣り合う道具の間が 12px（ステージ上）以上
 // 遊び・確定（回復12・来訪1回）は ch3_tokyo_daily.mjs と tetsuko_time.mjs が見る。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const portraitEntry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical`;
-const portraitPhone = { pageEntry: portraitEntry, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const portraitPhone = { pageEntry: portraitEntry, pageReadySelector: dt("vt-title-menu"), viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const LAVENDER = ["rgb(105, 73, 126)", "rgb(247, 243, 237)", "rgb(185, 163, 201)"];
 
-async function seed(page, { visitorRecord = null, portrait = false } = {}) {
+async function seed(page, { visitorRecord = null } = {}) {
   page.setDefaultTimeout(30000);
-  await page.evaluate(async ({ visitorRecord, portrait }) => {
+  await page.evaluate(async ({ visitorRecord }) => {
     const core = await import("./js/core/state.js");
     const progress = await import("./js/chapters/ch3-progress.js");
     const value = core.newGame();
@@ -39,35 +39,29 @@ async function seed(page, { visitorRecord = null, portrait = false } = {}) {
     value.flags._ch3_outings = { tetsuko: 5 };
     if (visitorRecord) value.flags._tetsuko_time = visitorRecord;
     // 縦画面で既に東京まで遊んだセーブ。地図とアワードの初回案内は読み終わっている。
-    if (portrait) Object.assign(value.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+    Object.assign(value.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4 });
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+    localStorage.setItem("suien_activity_tutorial_tetsuko_time", "1");
     core.saveConfig();
     Object.assign(core.state, value);
     core.save();
-  }, { visitorRecord, portrait });
+  }, { visitorRecord });
   await page.reload();
-  if (portrait) {
-    await page.locator("#boot").waitFor({ state: "detached" });
-    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
-    await page.locator(dt("vt-title-continue")).tap();
-  } else {
-    await page.locator(dt("title-continue")).click();
-  }
+  await page.locator("#boot").waitFor({ state: "detached" });
+  await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+  await page.locator(dt("vt-title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
   });
 
-  if (portrait) {
-    await page.locator(dt("sheet-rule-sheet-close")).tap({ timeout: 60000 });
-    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "map" &&
-      document.querySelector('.vt-pin[data-spot="ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), null, { timeout: 60000 });
-  } else {
-    await page.locator(dt("rule-sheet")).waitFor({ timeout: 60000 });
-    await page.locator(dt("rule-sheet-close")).click();
-    await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"),
-      null, { timeout: 60000 });
-  }
+  await page.locator(dt("sheet-rule-sheet-close")).click({ timeout: 60000 });
+  await waitForMap(page);
+}
+
+async function waitForMap(page) {
+  await page.waitForFunction(() => window.__verticalLook?.scene?.() === "map" &&
+    document.querySelector('.vt-pin[data-spot="ch3_tokyo_mukai"]') && !document.querySelector("#modal.show"), null, { timeout: 60000 });
 }
 
 // mukai の手伝いの帰りに裏口へ。画面が付いたら、演出の間に道具の真ん中を押すと何に当たるかを記録しておく。
@@ -75,8 +69,13 @@ async function seed(page, { visitorRecord = null, portrait = false } = {}) {
 async function openTetsuko(page) {
   await page.evaluate(() => {
     window.__tetsukoTheme = null;
-    const names = ["tetsuko-pet", "tetsuko-time-back", "tetsuko-book", "tetsuko-help"];
+    const names = ["tetsuko-pantry-open", "tetsuko-pet", "tetsuko-time-back", "tetsuko-book", "tetsuko-help"];
     const measure = (host, first, frames = 0) => {
+      // 縦ステージへの切替が完了した描画フレームから当たり判定を調べる。
+      if (document.getElementById("stage").dataset.portraitScene !== "tetsuko" && frames < 60) {
+        requestAnimationFrame(() => measure(host, first, frames + 1));
+        return;
+      }
       const top = names.map(name => {
         const node = host.querySelector(`[data-test="${name}"]`);
         const r = node.getBoundingClientRect();
@@ -95,22 +94,22 @@ async function openTetsuko(page) {
     });
     probe.observe(document.body, { childList: true, subtree: true });
   });
-  await page.locator(dt("pin-ch3_tokyo_mukai")).click();
-  await page.locator(dt("map-go")).click();
-  const help = page.locator("#modal.show button", { hasText: "店番ゲームで働く" });
+  await pickMapPin(page, "ch3_tokyo_mukai");
+  await page.locator(dt("vt-a")).click();
+  const help = page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" });
   await help.waitFor();
   await help.click();
   // suite の既定では店番が早じまいになり、そのまま裏口の選択へ進む。
-  await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
+  await page.locator(dt("vt-tokyo-tetsuko-game")).click({ timeout: 60000 });
   const screen = page.locator(dt("tetsuko-time-screen"));
   await screen.waitFor({ timeout: 60000 });
-  await page.waitForFunction(() => window.__tetsukoTheme);
+  await page.waitForFunction(() => window.__tetsukoTheme && document.getElementById("stage").dataset.portraitScene === "tetsuko");
   return screen;
 }
 
-const hudVisibility = page => page.evaluate(() => getComputedStyle(document.querySelector(".hud")).visibility);
-// 基本画面の道具の名前（「？」は記号だけ）。撮影は右上に常設。
-const CONTROLS = ["？", "撮影", "もようがえ", "てつこ手帳", "帰る", "なでる", "じゃらし", "ブラシ", "おやつ"];
+const hudVisibility = async page => await page.locator(dt("vt-hud")).isVisible() ? "visible" : "hidden";
+// 基本画面の道具の名前（「？」は記号だけ）。撮影は下に常設。
+const CONTROLS = ["？", "置きごはん", "撮影", "もようがえ", "てつこ手帳", "帰る", "なでる", "じゃらし", "ブラシ", "おやつ"];
 // 画面の中で見えている文字（題の札・反応の帯・演出・擬音と粒は除く）。読み上げ専用の文字・透明の文字は数えない。
 function visibleTexts() {
   const host = document.querySelector('[data-test="tetsuko-time-screen"]');
@@ -149,19 +148,25 @@ function phoneSizes() {
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
     const node = text.parentElement;
     if (!text.textContent.trim() || node.closest(".tt-logo, .tt-intro, [aria-hidden='true']") || !seen(node)) continue;
-    texts.push({ text: text.textContent.trim().slice(0, 12), px: parseFloat(getComputedStyle(node).fontSize) * k });
+    // showModal はブラウザの最前面に開くため、ステージの縮尺がかからない。
+    const scale = node.closest("dialog:modal") ? 1 : k;
+    texts.push({ text: text.textContent.trim().slice(0, 12), px: parseFloat(getComputedStyle(node).fontSize) * scale });
   }
-  const taps = [...host.querySelectorAll("button")].filter(node => seen(node) && !node.matches(".tt-cat, .tt-slot-hit"))
+  const taps = [...host.querySelectorAll("button, .tt-pantry-menu label")].filter(node => seen(node) && !node.matches(".tt-cat, .tt-slot-hit"))
     .map(node => { const r = node.getBoundingClientRect(); return { name: node.dataset.test || node.textContent.trim(), w: r.width, h: r.height }; });
-  const gapOf = selector => { const css = getComputedStyle(host.querySelector(selector)); return parseFloat(css.columnGap || css.gap); };
-  return { k, texts, taps, gaps: { tools: gapOf(".tt-tools"), dock: gapOf(".tt-dock") } };
+  // 撮影・模様替え・手帳は絶対配置。CSSのgap値ではなく、当たり判定の端同士の距離を測る。
+  const gapOf = ids => {
+    const boxes = ids.map(id => host.querySelector(`[data-test="tetsuko-${id}"]`).getBoundingClientRect());
+    return Math.min(...boxes.slice(1).map((box, i) => (box.left - boxes[i].right) / k));
+  };
+  return { k, texts, taps, gaps: { tools: gapOf(["photo", "decor", "book"]), dock: gapOf(["pet", "play", "brush", "treat"]) } };
 }
 
 await suite("tetsuko-theme", async check => {
   await check("tetsuko-cat-book-menu-reads-old-save-without-consuming-a-visit", async page => {
     // 旧い記録は v / playedDay がなくても、ふれあいに入らずに読む。
     const visitors = { visits: { calico: 2, tuxedo: 1 }, photo: { day: 32, cats: ["calico", "tuxedo"] } };
-    await seed(page, { visitorRecord: { visitors }, portrait: true });
+    await seed(page, { visitorRecord: { visitors } });
     const snapshot = () => page.evaluate(() => {
       const state = window.__remake.state;
       return structuredClone({ day: state.day, slot: state.slot, money: state.money, stamina: state.stamina,
@@ -194,13 +199,68 @@ await suite("tetsuko-theme", async check => {
     assert.equal(await page.locator(dt("tetsuko-time-screen")).count(), 0, "no mini-game session is entered");
   }, portraitPhone);
 
+  await check("tetsuko-cat-book-menu-shows-stock-before-first-visitor", async page => {
+    const visitors = { meal: "bonito", servings: 4, foodDay: 34 };
+    await seed(page, { visitorRecord: { visitors } });
+    await page.locator(dt("vt-chip-menu")).tap();
+    await page.locator(dt("vt-chip-tab-people")).tap();
+    await page.locator(dt("sheet-menu-cat-visitor-book")).tap();
+    const book = page.locator(dt("cat-visitor-book"));
+    const stock = book.locator(dt("cat-visitor-book-meal"));
+    assert.match(await stock.innerText(), /焼きかつおのおやつ.*あと4食/);
+    assert.equal(await book.locator(dt("tetsuko-card-mint")).count(), 0, "訪問前はどの猫かを伏せる");
+    await book.locator(dt("cat-visitor-book-close")).tap();
+    await page.locator(dt("sheet-menu-cat-visitor-book")).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.__remake.state.flags._tetsuko_time.visitors), visitors);
+  }, { ...portraitPhone, viewport: { width: 320, height: 568 } });
+
   await check("tetsuko-cat-book-menu-is-hidden-before-first-visitor", async page => {
-    await seed(page, { portrait: true });
+    await seed(page);
     await page.locator(dt("vt-chip-menu")).tap();
     await page.locator(dt("vt-chip-tab-people")).tap();
     await page.locator(dt("sheet-menu-floor-guest-book")).waitFor();
     assert.equal(await page.locator(dt("menu-cat-visitor-book")).count(), 0);
   }, portraitPhone);
+
+  await check("tetsuko-mukai-shortcut-serves-one-meal-without-using-a-slot", async page => {
+    const visitors = { visits: { calico: 1 }, foodDay: 32, meal: "bonito", servings: 4 };
+    await seed(page, { visitorRecord: { visitors } });
+    const daily = () => page.evaluate(() => {
+      const { day, slot, money, stamina, flags } = window.__remake.state;
+      return { day, slot, money, stamina, shifts: flags._ch3_outings.mukai_help || 0 };
+    });
+    const before = await daily();
+    const openMukai = async () => {
+      await pickMapPin(page, "ch3_tokyo_mukai");
+      await page.locator(dt("vt-a")).tap();
+      await page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" }).waitFor();
+    };
+    await openMukai();
+    const shortcut = page.locator(dt("sheet-tokyo-mukai-tetsuko"));
+    assert.match(await shortcut.innerText(), /てつことお客さんに会う.*時間は進まない/);
+    await shortcut.tap();
+    const guest = page.locator('.tt-visitor[data-meal="true"]');
+    await guest.waitFor();
+    const id = await guest.getAttribute("data-guest");
+    const profile = await page.evaluate(async id => (await import("./js/minigames/tetsuko-visitors.js")).visitorById(id), id);
+    assert(profile.friend, "買い置きのごはんで地元の知り合いに似た猫が来る");
+    assert.equal(await guest.locator(".tt-guest-name").innerText(), profile.name);
+    await page.locator(dt("tetsuko-pantry-open")).tap();
+    assert.match(await page.locator(dt("tetsuko-pantry-stock")).innerText(), /焼きかつおのおやつ.*あと3回分/);
+    await page.locator(dt("tetsuko-pantry-close")).tap();
+    await page.locator(dt("tetsuko-time-back")).tap();
+    await page.locator(dt("tetsuko-quit-confirm")).tap();
+    await waitForMap(page);
+    assert.deepEqual(await daily(), before, "店番も時間の消費もなく、のぞくだけで地図に戻れる");
+    const record = await page.evaluate(() => window.__remake.state.flags._tetsuko_time);
+    assert.equal(record.playedDay, before.day);
+    assert.equal(record.visitors.visits[id], 1, "会った猫が手帳に残る");
+    assert.equal(record.visitors.meal, "bonito");
+    assert.equal(record.visitors.servings, 3, "何日空いても一度の訪問で減るのは一食だけ");
+    assert.equal(record.visitors.foodDay, before.day + 1);
+    await openMukai();
+    assert.equal(await shortcut.count(), 0, "同じ日はもう裏口の選択肢が出ない");
+  }, { ...portraitPhone, reducedMotion: "reduce" });
 
   await check("tetsuko-theme-opens-like-a-new-game-and-never-blocks-taps", async page => {
     await seed(page);
@@ -210,7 +270,7 @@ await suite("tetsuko-theme", async check => {
     assert.equal(probe.hasIntro, true, "The box-opening intro starts with the screen");
     assert.equal(probe.intro, "1");
     assert.equal(probe.introWhileMeasured, "1", "The taps were measured while the intro was still on screen");
-    assert.deepEqual(probe.hits, { "tetsuko-pet": true, "tetsuko-time-back": true, "tetsuko-book": true, "tetsuko-help": true },
+    assert.deepEqual(probe.hits, { "tetsuko-pantry-open": true, "tetsuko-pet": true, "tetsuko-time-back": true, "tetsuko-book": true, "tetsuko-help": true },
       "The intro, the frame and the title plate never take a tap");
     assert.equal(await hudVisibility(page), "hidden", "The daily HUD is hidden while playing with her");
     // 演出は終わると外れる。
@@ -267,31 +327,37 @@ await suite("tetsuko-theme", async check => {
     await page.locator(dt("tetsuko-time-back")).click();
     await page.locator(dt("tetsuko-quit-confirm")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch3_outings?.tetsuko === 6, null, { timeout: 30000 });
-    await page.waitForFunction(() => document.querySelector('.map:not(.done) [data-test="pin-ch3_tokyo_mukai"]'), null, { timeout: 60000 });
+    await waitForMap(page);
     assert.equal(await page.locator(dt("tetsuko-time-screen")).count(), 0);
     assert.equal(await hudVisibility(page), "visible", "The daily HUD comes back after returning");
-  });
+  }, portraitPhone);
 
-  await check("tetsuko-theme-phone-landscape-keeps-readable-text-and-tappable-parts", async page => {
+  await check("tetsuko-theme-phone-portrait-keeps-readable-text-and-tappable-parts", async page => {
     await seed(page);
     await openTetsuko(page);
     const expectSizes = async where => {
       const got = await page.evaluate(phoneSizes);
-      assert(got.k < .5, `The stage is shrunk like a phone held sideways (${got.k})`);
+      assert.equal(got.k, page.viewportSize().width / 640, "The portrait stage matches the phone width");
       assert(got.texts.length > 0, `${where}: some text is visible`);
       for (const text of got.texts) assert(text.px >= 11, `${where}: "${text.text}" is at least 11px on the phone (${text.px.toFixed(1)})`);
       assert(got.taps.length > 0, `${where}: some buttons are visible`);
       for (const tap of got.taps) assert(tap.w >= 38 && tap.h >= 38, `${where}: ${tap.name} is at least 38px on the phone (${tap.w.toFixed(1)}×${tap.h.toFixed(1)})`);
       if (where === "base") {
         // 基本画面の操作ボタンは #4131 の「？」と同じ実寸 54px 基準（小数丸め許容 52px 以上）に拡大する。
-        const main = new Set(["tetsuko-photo", "tetsuko-decor", "tetsuko-book", "tetsuko-time-back", "tetsuko-help", "tetsuko-pet", "tetsuko-play", "tetsuko-brush", "tetsuko-treat"]);
+        const main = new Set(["tetsuko-pantry-open", "tetsuko-photo", "tetsuko-decor", "tetsuko-book", "tetsuko-time-back", "tetsuko-help", "tetsuko-pet", "tetsuko-play", "tetsuko-brush", "tetsuko-treat"]);
+        for (const name of main) assert(got.taps.some(t => t.name === name), `${where}: ${name} is visible`);
         for (const tap of got.taps.filter(t => main.has(t.name))) {
           assert(tap.w >= 52 && tap.h >= 52, `${where}: ${tap.name} reaches the enlarged phone target (${tap.w.toFixed(1)}×${tap.h.toFixed(1)})`);
         }
       }
-      assert(got.gaps.tools >= 12 && got.gaps.dock >= 12, `${where}: neighbouring tools keep 12px apart`);
+      assert(got.gaps.tools >= 12 && got.gaps.dock >= 12, `${where}: neighbouring tools keep 12px apart ${JSON.stringify(got.gaps)}`);
     };
     await expectSizes("base");
+    await page.locator(dt("tetsuko-pantry-open")).tap();
+    await page.locator(dt("tetsuko-pantry")).waitFor();
+    await expectSizes("pantry");
+    await page.locator(dt("tetsuko-pantry-close")).tap();
+    await page.locator(dt("tetsuko-pantry")).waitFor({ state: "hidden" });
     for (const [button, panel] of [["tetsuko-help", "tetsuko-help-panel"], ["tetsuko-book", "tetsuko-book-panel"], ["tetsuko-decor", "tetsuko-decor-panel"]]) {
       await page.locator(dt(button)).click();
       await page.locator(dt(panel)).waitFor();
@@ -302,7 +368,7 @@ await suite("tetsuko-theme", async check => {
     await page.locator(dt("tetsuko-time-back")).click();
     await page.locator(dt("tetsuko-quit-confirm")).click();
     await page.waitForFunction(() => !document.querySelector('[data-test="tetsuko-time-screen"]'), null, { timeout: 30000 });
-  }, { viewport: { width: 844, height: 340 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  }, { ...portraitPhone, viewport: { width: 320, height: 568 }, reducedMotion: "reduce" });
 
   await check("tetsuko-theme-reduced-motion-skips-the-intro", async page => {
     await seed(page);
@@ -315,12 +381,12 @@ await suite("tetsuko-theme", async check => {
     await page.locator(dt("tetsuko-time-back")).click();
     await page.locator(dt("tetsuko-quit-confirm")).click();
     await page.waitForFunction(() => !document.querySelector('[data-test="tetsuko-time-screen"]'), null, { timeout: 30000 });
-  }, { reducedMotion: "reduce" });
+  }, { ...portraitPhone, reducedMotion: "reduce" });
   for (const phone of [false, true]) await check(`tetsuko-discover-choose-place-photograph-${phone ? "phone" : "desktop"}`, async page => {
     await seed(page);
     const screen = await openTetsuko(page);
     const get = id => page.locator(dt(`tetsuko-${id}`));
-    // 一つの短い遊び: ごきげんを上げる（おやつ・ブラシ・なでる）→ 振る→狙う→前足→写真。撮影の札はしぐさにかかわらず右上にある。
+    // 一つの短い遊び: ごきげんを上げる（おやつ・ブラシ・なでる）→ 振る→狙う→前足→写真。撮影の札はしぐさにかかわらず下の道具の列にある。
     const shot = get("photo");
     assert(await shot.isVisible(), "The shutter is visible before playing");
     const initialShot = await shot.boundingBox();
@@ -383,7 +449,7 @@ await suite("tetsuko-theme", async check => {
     await page.waitForTimeout(4200);
     assert.equal(await get("caption").textContent(), caption);
     await page.keyboard.press("Escape");
-    // ごきげんのハートが画面内。横持ちの表示下限は既存の phoneSizes でも確認する。
+    // ごきげんのハートが画面内。縦画面の表示下限は既存の phoneSizes でも確認する。
     const bounds = await get("joy").boundingBox();
     const viewport = page.viewportSize();
     assert(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width + 1 && bounds.y + bounds.height <= viewport.height + 1);
@@ -400,6 +466,7 @@ await suite("tetsuko-theme", async check => {
     assert(record.album.some(entry => entry.moment === "first_paw"));
     assert(record.album.some(entry => entry.moment === "box_peek"));
     assert.equal(record.props.floor, "box");
-  }, phone ? { viewport: { width: 844, height: 340 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" } : {});
+  }, phone ? { ...portraitPhone, viewport: { width: 320, height: 568 }, reducedMotion: "reduce" }
+    : { ...portraitPhone, viewport: { width: 640, height: 1080 }, isMobile: false, hasTouch: false });
 
 });

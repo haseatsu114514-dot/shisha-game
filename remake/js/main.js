@@ -1,4 +1,5 @@
 // 起動: ステージの拡縮 → データ読込 → タイトル。
+import { usePortraitRenderer } from "./core/portrait-mode.js";
 import { installNoZoom } from "./core/no-zoom.js";
 import { installDoubleTapGuard } from "./core/double-tap-guard.js";
 import { installPcMode } from "./core/pc-mode.js";
@@ -58,6 +59,7 @@ export function resumeAfterUpdate({ request = false } = {}) {
 }
 
 export async function boot() {
+  if (usePortraitRenderer()) document.documentElement.dataset.vtOnly = "on";
   initStageFit($("#stage")); // 画面の当て方は共通部品（core/stage-fit.js・#3076）
   installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();

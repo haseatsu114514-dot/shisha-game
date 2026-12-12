@@ -1,3 +1,4 @@
+import { portraitOnly } from "../core/portrait-mode.js";
 import { characterArtStem, characterPortraitStyle } from "../core/portrait-resolver.js";
 // 心得の盤の画面（SPEC 第2版 6.2、ADDENDUM-BOARD-LAYOUT）。盤の最終デザインは #2129（ネオンのラウンジ・SBD79〜90。2026-11-02 オーナー確定）。
 // 盤の面・札・台座・結界・顔は #2129 を正とし、作り直さない。外枠（見出し・タブ・凡例）の紙の色は DUI17。画像が読めない時だけ図形で描く。
@@ -161,6 +162,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   let resolveDone;
   const done = new Promise((r) => { resolveDone = r; });
 
+  const direct = portraitOnly();
   const header = el("div.gb-header");
   const tabs = el("div.gb-tabs", { role: "tablist" });
   const boardSvg = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "gb-svg", "aria-hidden": "true" });
@@ -177,7 +179,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   const viewport = el("div.gb-board", { dataset: { test: "board-viewport" } }, [world]);
   const zoomBar = el("div.gb-zoom", { "aria-label": "盤の倍率" });
   // 盤の上をゆっくり昇る火の粉（飾り）。灯すほど増える（data-level 0〜3）。のぞき窓に重ねるだけで、押す操作は通す
-  const embers = Object.assign(emberField(14), { className: "gfx-embers gb-embers" });
+  const embers = direct ? null : Object.assign(emberField(14), { className: "gfx-embers gb-embers" });
   const boardWrap = el("div.gb-board-wrap", [viewport, embers, zoomBar]);
   const ZOOM_MIN = Math.min(VIEW_W / W, VIEW_H / H), ZOOM_START = 1, ZOOM_MAX = 1.5;
   let zoom = ZOOM_START;
@@ -185,9 +187,9 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   // 説明が下端の枠（支払いの行とボタン）の後ろへ続いている間の印（#3987）。スマホ横では枠の上に影を出して、送れば読めると知らせる
   const markMore = () => { side.dataset.more = String(side.scrollHeight - side.scrollTop - side.clientHeight > 1); };
   side.addEventListener("scroll", markMore, { passive: true });
-  if (typeof ResizeObserver === "function") new ResizeObserver(markMore).observe(side);
+  if (!direct && typeof ResizeObserver === "function") new ResizeObserver(markMore).observe(side);
   const footer = el("div.gb-footer");
-  const root = el(`div.gboard${canLight ? ".can-light" : ".view-only"}`, { role: "dialog", "aria-modal": "true", "aria-label": "育成", dataset: { test: "growth-board", mode: canLight ? "light" : "view" } }, [
+  const root = el(`div.gboard${canLight ? ".can-light" : ".view-only"}`, { role: "dialog", "aria-modal": "true", "aria-label": "育成", dataset: { test: "growth-board", mode: canLight ? "light" : "view" } }, direct ? [] : [
     header,
     el("div.gb-main", [el("div.gb-left", [tabs, boardWrap]), side]),
     footer,
@@ -254,7 +256,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     ), () => [...zoomBar.children].find((b) => !b.disabled));
   }
   // ドラッグで動かす（マウス・ペン）。少し動いたらクリックにしない。指はブラウザのスクロールに任せ、2本指はつまんで倍率
-  {
+  if (!direct) {
     let drag = null, pinch = null;
     viewport.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "touch" || e.button !== 0) return;
@@ -324,6 +326,12 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     );
   }
 
+  function switchBoard(k) {
+    board = k; selected = null; armed = null;
+    SE.click?.();
+    render();
+    if (!direct) centerOnHub();
+  }
   function renderTabs(v) {
     tabs.replaceChildren(...BOARD_KEYS.map((k) => {
       const count = statCount(k, v.unlocked), grew = tabSeen[k] != null && count > tabSeen[k];
@@ -332,7 +340,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
       return el(`button.gb-tab.b-${k}${k === board ? ".on" : ""}`, {
         role: "tab", "aria-selected": String(k === board), dataset: { test: `board-tab-${k}` },
         "aria-label": `${BOARD_JA[k]}盤 ${count}/${statTotal(k)}${ready ? `、今取れるマス ${ready}` : ""}`,
-        onclick: () => { board = k; selected = null; armed = null; SE.click?.(); render(); centerOnHub(); },
+        onclick: () => switchBoard(k),
       }, [
         el("img.gb-tab-head.gb-tab-art", { src: imgFileUrl(`ui/menu-notebook/${k}.webp`), alt: "" }),
         el("span.gb-tab-body", [
@@ -821,6 +829,11 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     return `${payText(paymentFor(node, v.hidane, v.ctx))}で払う`;
   }
 
+  function resetPending() {
+    if (!canLight || !pending.length || finishing) return;
+    pending = []; armed = null; SE.cancel?.(); render();
+  }
+  const decide = () => rebuilding ? finish(true) : close();
   function renderFooter(v) {
     const wallet = el("div.gb-wallet", { dataset: { test: "board-wallet" } }, HIDANE_KEYS.map((k) => el(`span.gb-hidane.k-${k}${v.hidane[k] ? "" : ".zero"}`, {
       title: k === "any" ? `火種（ひし形の色のマス以外に使う${v.ctx.capped ? "。今は色のマスにも" : ""}）`
@@ -837,9 +850,9 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     const actions = [];
     if (rebuilding) actions.push(el("button.btn", { text: "前の形に戻す", dataset: { test: "board-respec-restore" }, onclick: restoreRespec }));
     else if (canRespec(original, owner)) actions.push(el("button.btn", { text: "組み直す", dataset: { test: "board-respec" }, onclick: startRespec }));
-    if (canLight && pending.length) actions.push(el("button.btn.gb-reset", { text: "取り消す", dataset: { test: "board-reset" }, onclick: () => { pending = []; armed = null; SE.cancel?.(); render(); } }));
+    if (canLight && pending.length) actions.push(el("button.btn.gb-reset", { text: "取り消す", dataset: { test: "board-reset" }, onclick: resetPending }));
     actions.push(el("button.btn.primary.gb-decide", {
-      text: rebuilding ? "組み直しを決定" : "閉じる", dataset: { test: "board-decide" }, onclick: () => (rebuilding ? finish(true) : close()),
+      text: rebuilding ? "組み直しを決定" : "閉じる", dataset: { test: "board-decide" }, onclick: decide,
     }));
     // 凡例（マスの状態・種類）は「？」の絵つきの見方へ移した（SBD116）
     footer.replaceChildren(wallet, el("span.gb-footer-gap"), el("div.gb-actions", actions));
@@ -850,6 +863,12 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
       const v = view();
       pending = v.pending;
       renderedView = v;
+      if (direct) {
+        // 縦の盤が control.peek() から描く。チュートリアルは選択と点灯の通知だけを待つ。
+        root.dataset.board = board;
+        root.dataset.status = selected && status(NODE_BY_ID[selected], v) === "available" ? "available" : "";
+        return;
+      }
       renderHeader(); renderTabs(v); renderBoard(v); renderSide(v); renderFooter(v);
     });
   }
@@ -871,6 +890,12 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     render();
   }
   function select(id, sound) {
+    if (direct) {
+      selected = id;
+      if (sound) SE.click?.();
+      root.dataset.status = status(NODE_BY_ID[id], renderedView) === "available" ? "available" : "";
+      return;
+    }
     nodeLayer.querySelector(`[data-test="board-node-${selected}"]`)?.classList.remove("selected");
     selected = id;
     if (sound) SE.click?.();
@@ -928,7 +953,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     const nexts = NODE_BY_ID[id].links.filter((n) => n !== HUB && status(NODE_BY_ID[n], v) === "available");
     render();
     nodeLayer.querySelector(`[data-test="board-node-${id}"]`)?.classList.add("lit-now");
-    lightFx(added, done.trial, was, chain, { fresh: freshReady(ready), aim });
+    if (!direct) lightFx(added, done.trial, was, chain, { fresh: freshReady(ready), aim });
     if (nexts.length === 1) select(nexts[0], false);
   }
   /** 今の盤で今灯せるマス（灯す前後で比べて、新しく開いたマスを光らせる。SBD142） */
@@ -1038,7 +1063,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     armed = null;
     if (done) SE.boardLight?.(before);
     render();
-    if (done) {
+    if (done && !direct) {
       for (const lit of done.added) nodeLayer.querySelector(`[data-test="board-node-${lit}"]`)?.classList.add("lit-now");
       lightFx(done.added, done.trial, was, before, { fresh: freshReady(ready), aim });
     }
@@ -1084,7 +1109,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     }
     // 閉じる時の演出（SBD104・SBD132）: 保存を済ませてから、まとめの札、スキルなどのカットインの順に出す。
     // 組み直しの時だけ、紋から灯したマスへ順に火が走る（ふだんは灯した時にもう火が入っている）。締めの音は演出の締めで鳴らす（出さない時はすぐ）
-    const showFx = owner === state && committed.length && growthEnabled() && !reducedMotion() && root.isConnected;
+    const showFx = !direct && owner === state && committed.length && growthEnabled() && !reducedMotion() && root.isConnected;
     if (owner === state && committed.length && !showFx) SE.boardCommit?.();
     if (showFx) await commitFx(committed, before, { relight: reset });
     // 授業の会話が次の曲を選ぶ前に戻す。LOAD中は以前のセーブの曲を復活させない。
@@ -1199,11 +1224,11 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     stateText: (id) => { const n = NODE_BY_ID[id], v = renderedView || view(); return n ? stateText(n, status(n, v), v) : ""; },
     nodeTitle: (id) => NODE_BY_ID[id] ? nodeTitle(NODE_BY_ID[id]) : "",
     revealOf: (id) => NODE_BY_ID[id] ? revealOf(NODE_BY_ID[id]) : "hidden",
-    setBoard: (k) => { if (k !== board && BOARD_KEYS.includes(k)) part(`board-tab-${k}`)?.click(); },
+    setBoard: (k) => { if (!finishing && k !== board && BOARD_KEYS.includes(k)) switchBoard(k); },
     /** マスを押す（選ぶ。選んだ「今灯せる」マスをもう一度押すと灯す）。ほかの盤のマスなら盤も替える */
     tap: (id) => { const n = NODE_BY_ID[id]; if (!n || finishing) return; if (n.board !== board) { board = n.board; armed = null; render(); } tapNode(id); },
     light: (id) => light(id), unlight: (id) => unlight(id), towards: (id) => towards(id), toggleTarget: (id) => toggleTarget(id),
-    reset: () => part("board-reset")?.click(), decide: () => part("board-decide")?.click(), close: () => close(), help: () => help(),
+    reset: resetPending, decide, close: () => close(), help: () => help(),
   };
   current = { done, owner, control };
   const releaseAudio = createGrowthBoardAudio();
@@ -1212,10 +1237,10 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   document.addEventListener("keydown", onKey, true);
   if (g.target) selected = g.target;
   render();
-  setZoom(ZOOM_START); centerOnHub();
+  if (!direct) { setZoom(ZOOM_START); centerOnHub(); }
   requestAnimationFrame(() => root.classList.add("show"));
   // 灯せる火種を持って開いた時は、紋から光の輪が一度広がる（「ここから振れる」の合図。SBD132）
-  if (canLight && !reducedMotion() && nodeLayer.querySelector(".gb-node.s-available")) {
+  if (!direct && canLight && !reducedMotion() && nodeLayer.querySelector(".gb-node.s-available")) {
     setTimeout(() => {
       if (!root.isConnected || finishing) return;
       const hub = at(0, 0);
@@ -1225,7 +1250,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   }
   if (canLight && tutorialPending(owner)) {
     stopTutorial = startBoardTutorial(root, { starterAmount: hadStarter || (!starterGiven && !renderedView?.ctx?.capped) ? null : starterGiven,
-      canPractice: !!nodeLayer.querySelector(".gb-node.s-available"), capped: !!renderedView?.ctx?.capped,
+      canPractice: direct ? availableCount(board, g, renderedView) > 0 : !!nodeLayer.querySelector(".gb-node.s-available"), capped: !!renderedView?.ctx?.capped,
       onDone: () => {
         if (owner === state) { owner.flags[TUTORIAL_FLAG] = true; save(); }
         // 案内の吹き出しと一緒に消えた焦点は、盤の札へ戻す
@@ -1235,6 +1260,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   // 焦点を盤の中へ（案内があればその「次へ」、無ければ今の盤の札）
   focusHome();
   // 盤の絵が届いたら描き直す。読み終えた印（data-art）は、描き直しの後に触る検査が待つのに使う。
+  if (direct) return done;
   loadBoardArt().then((ok) => {
     if (!root.isConnected) return;
     if (ok) { root.classList.add("has-art"); render(); }

@@ -6,10 +6,13 @@
 // その絵が無いキャラは、顔アイコンと色の面で出す。
 // 先頭が自分。縦の対戦画面に重ね、タップ・クリック・Enter・Space・Esc で飛ばせる。
 // 見た目は css/ichidai-versus.css。規則にも保存にも触れない（見せるだけ）。
+import { bolt } from "../core/lightning.js";
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
 import { faceUrl } from "./ichidai-art.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
+
+export { bolt };
 
 const sfx = (name) => { try { SE[name]?.(); } catch { /* 音は無くても進む */ } };
 const NS = "http://www.w3.org/2000/svg";
@@ -24,21 +27,6 @@ export const VS_LAYOUT = Object.freeze({
 // 登場カットインの人物絵は、頭の高さ280px・顔の中心 (268, 156) にそろえて置かれる（tools/intro_graphic_frames.py）
 const HEAD = [268, 156];
 
-/**
- * 稲妻の折れ線。両端は動かさず、あいだを半分に割るたびに中点を線の左右へ振る（割るほど振れ幅を半分に）。
- * 大きな曲がりと細かいギザギザが両方出て、本物の稲妻らしくなる。disp＝最初の振れ幅、minLen＝これより短くなったら割らない
- */
-export function bolt(x1, y1, x2, y2, disp = 60, minLen = 12) {
-  const out = [[x1, y1]];
-  const split = (ax, ay, bx, by, d) => {
-    const len = Math.hypot(bx - ax, by - ay);
-    if (len < minLen) { out.push([bx, by]); return; }
-    const off = (Math.random() * 2 - 1) * d, mx = (ax + bx) / 2 - ((by - ay) / len) * off, my = (ay + by) / 2 + ((bx - ax) / len) * off;
-    split(ax, ay, mx, my, d / 2); split(mx, my, bx, by, d / 2);
-  };
-  split(x1, y1, x2, y2, disp);
-  return out;
-}
 const points = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 

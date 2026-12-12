@@ -2,7 +2,7 @@
 // （実UIの到達・確定は browser/ch3_tokyo_daily.mjs）。
 // 入口の足場（PR #2521）の「保存を一切変えない」契約は、正ゲーム化で次の新しい契約に置き換えた:
 //   確定点 settleTetsukoTime は、意味のあるふれあいで未確定の訪問キーのときだけ、来訪記録 +1 と _tetsuko_time を書き、
-//   回復 12 を返す（体力の加算は呼び出し側）。#2455 の認定進捗も保存する。能力・お金・好感度・日付・時間帯は書かない。
+//   回復 12 を返す（体力の加算は呼び出し側）。#2455 の認定進捗と買い物の精算も保存する。能力・好感度・日付・時間帯は書かない。
 import assert from "node:assert/strict";
 import { pendingCatSouvenir } from "../js/daily/tetsuko-souvenirs.js";
 import { CAT_DECOR, CAT_MEALS, catMeal, orderCatItem } from "../js/minigames/tetsuko-shop.js";
@@ -14,7 +14,8 @@ import { execFileSync } from "node:child_process";
 import { newState } from "../js/core/state.js";
 import { TOKYO_OUTINGS, OUTINGS_FLAG, hearTetsukoName } from "../js/chapters/ch3-outing-progress.js";
 import { classifyFlag } from "../js/core/carry.js";
-import { TETSUKO_TIME, TETSUKO_STAMINA, TETSUKO_CAMERA, TETSUKO_TOY_VIEW, TETSUKO_LAP_VIEW, TETSUKO_LEAP, WATCH_IDLE_MS, tetsukoCameraFor, tetsukoToyCamera, tetsukoLapCamera, petZoneAt,
+import { yardLayout, localPoint } from "../js/minigames/tetsuko-portrait.js";
+import { TETSUKO_TIME, TETSUKO_STAMINA, WATCH_IDLE_MS, petZoneAt,
   settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday, openTetsukoTime, tetsukoVisitNotice } from "../js/minigames/tetsuko-time.js";
 import {
   TETSUKO_TIME_FLAG, MOODS, MOMENTS, PROPS, SLOTS, ALBUM_LIMIT, BLACK_CAT_PHOTO, PET_REST_STREAK, PLAY_PAW, PLAY_AUTO_CATCH, AUTO_DELAY,
@@ -1471,62 +1472,30 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
   assert.equal(giftUrl("gold"), null);
 }
 
-// 膝の一枚絵の間のカメラ: 絵の中のてつこ（舞台の (640, 440) を真ん中に、幅およそ430px）が、段ボールの外枠の内側に収まる。舞台の外は映さない。
-{
-  const cam = tetsukoLapCamera();
-  assert.equal(cam.k, TETSUKO_LAP_VIEW.zoom);
-  assert.deepEqual(tetsukoLapCamera(NaN), cam, "CSS の --lap-zoom が無ければ、既定の倍率");
-  assert.deepEqual(tetsukoLapCamera(1), { k: 1, x: 0, y: 0 }, "縦の画面（--lap-zoom: 1）は寄せない");
-  assert.equal(tetsukoLapCamera(.4).k, 1, "舞台より引くことはない");
-  assert(cam.k >= 1 && cam.k <= TETSUKO_CAMERA.zoom, "ふだんより寄せすぎない（膝ごと見せる）");
-  assert(cam.x <= 0 && cam.x >= 1280 * (1 - cam.k) && cam.y <= 0 && cam.y >= 720 * (1 - cam.k), "舞台の外は映さない");
-  const { x, y } = TETSUKO_LAP_VIEW.at;
-  const box = { l: cam.x + cam.k * (x - 215), r: cam.x + cam.k * (x + 215), t: cam.y + cam.k * (y - 140), b: cam.y + cam.k * (y + 140) };
-  assert(box.l >= 20 && box.r <= 1260 && box.t >= 20 && box.b <= 700, `膝の上のてつこが画面に収まる ${JSON.stringify(box)}`);
-  const css = fs.readFileSync(new URL("../css/tetsuko-time.css", import.meta.url), "utf8");
-  const lap = css.match(/\.tt-lap\[data-scene\]:not\(\[data-scene=""\]\) \{ left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px;/);
-  assert(lap, "膝の一枚絵の置き場所を CSS から読めた");
-  const [left, top, width, height] = lap.slice(1).map(Number);
-  // 一枚絵は 1400×900 で、猫の体の真ん中が (700, 400)。CSS の置き方と、カメラの狙う点が合っている。
-  assert.equal(Math.round(width * 900 / 1400), height, "絵の縦横比のまま置く");
-  assert.equal(left, x, "絵の真ん中（猫の真ん中）が、カメラの狙う x");
-  assert(Math.abs(top + height * 400 / 900 - y) <= 2, "絵の中の猫の真ん中が、カメラの狙う y");
-  assert(top + height >= 720, "膝は画面の下まで続く（下の端が見えない）");
-}
-
-// TKT17（てつこを主役に）: カメラは寄せて（1.3倍以上）、どの居場所でも、てつこの枠が段ボールの外枠（20px）の内側に収まる。
-// 居場所と大きさは CSS の .tt-cat[data-at] から読む（JS に写さない）。測れない時は引いた全体（zoom 1）。
-{
-  assert(TETSUKO_CAMERA.zoom >= 1.3, "てつこを大きく映す");
-  assert.deepEqual(tetsukoCameraFor({}), { k: 1, x: 0, y: 0 }, "測れなければ引いた全体");
-  const css = fs.readFileSync(new URL("../css/tetsuko-time.css", import.meta.url), "utf8");
-  const spots = [...css.matchAll(/\.tt-cat\[data-at="([^"]+)"\] \{ --x: (\d+)px; --y: (\d+)px; --s: ([\d.]+); \}/g)]
-    .map(([, at, x, y, s]) => ({ at, x: Number(x), y: Number(y), s: Number(s) }));
-  assert(spots.length >= 8, `居場所を CSS から読めた (${spots.length})`);
-  for (const spot of spots) {
-    const cam = tetsukoCameraFor(spot);
-    assert.equal(cam.k, TETSUKO_CAMERA.zoom, `${spot.at}: 寄せて映す`);
-    assert(cam.x <= 0 && cam.x >= 1280 * (1 - cam.k) && cam.y <= 0 && cam.y >= 720 * (1 - cam.k), `${spot.at}: 舞台の外は映さない`);
-    const w = 270 * spot.s, h = TETSUKO_CAMERA.catHeight * spot.s;
-    const box = { l: cam.x + cam.k * (spot.x - w / 2), r: cam.x + cam.k * (spot.x + w / 2), t: cam.y + cam.k * (spot.y - h), b: cam.y + cam.k * spot.y };
-    assert(box.l >= 20 && box.r <= 1260 && box.t >= 20 && box.b <= 700, `${spot.at}: てつこが画面に収まる ${JSON.stringify(box)}`);
+// 縦の庭は画面の横幅そのもの。膝、三つの置き場所、ジャンプの両端、実際のタッチ位置を検査する。
+for (const [width, height] of [[320, 568], [390, 664], [390, 844], [430, 932], [640, 1024]]) {
+  const w = 640, k = width / w, h = (height - 126) / k;
+  const { spots, lapHeight, leap, hand } = yardLayout(w, h);
+  assert.deepEqual(Object.keys(spots), ["bench", "floor", "bed", "front", "lap", ...SLOTS.map(slot => "slot-" + slot)]);
+  for (const [at, point] of Object.entries(spots)) {
+    const scale = at === "lap" ? 1.32 : 1.03;
+    assert(point.x - 135 * scale >= 10 && point.x + 135 * scale <= w - 10, at + " 左右に余白が残る");
+    assert(point.y - 280 * scale >= 0 && point.y <= h, at + " 操作の板に重ならない");
   }
-}
-
-// じゃらしで遊ぶ間のカメラ（§10）: 飛びつく先が見えるよう、てつこを追わずに少し引く。舞台の外は映さない。
-{
-  const cam = tetsukoToyCamera();
-  assert.equal(cam.k, TETSUKO_TOY_VIEW.zoom);
-  assert(cam.k > 1 && cam.k < TETSUKO_CAMERA.zoom, "寄せすぎず、全体よりは近い");
-  assert(cam.x <= 0 && cam.x >= 1280 * (1 - cam.k) && cam.y <= 0 && cam.y >= 720 * (1 - cam.k), "舞台の外は映さない");
-  // 飛びついた先（TETSUKO_LEAP）のどこでも、いちばん横に長いしぐさの絵（跳ぶ・空振り）まで外枠（20px）の内側に映る（端で体が切れない）。
-  // しぐさの絵は 1024×768 の画面を 0.754 倍で出す（CSS の .tt-cat-pose）。絵の中の猫の幅を測って halfWidth と比べる。
-  for (const x of [TETSUKO_LEAP.min, 640, TETSUKO_LEAP.max]) {
-    const box = { l: cam.x + cam.k * (x - TETSUKO_LEAP.halfWidth), r: cam.x + cam.k * (x + TETSUKO_LEAP.halfWidth),
-      t: cam.y + cam.k * (TETSUKO_LEAP.y - TETSUKO_CAMERA.catHeight), b: cam.y + cam.k * TETSUKO_LEAP.y };
-    assert(box.l >= 20 && box.r <= 1260 && box.t >= 20 && box.b <= 700, `飛びついた先 x=${x} で、てつこが画面に収まる ${JSON.stringify(box)}`);
+  const lapCenter = h - lapHeight * 5 / 9;
+  assert(lapHeight * 14 / 9 >= w, "膝は左右まで続く");
+  assert(lapCenter < spots.lap.y && lapCenter > spots.lap.y - 280 * 1.32, "膝の猫をなでられる");
+  assert(lapHeight * 430 / 900 < w - 40, "膝の猫は左右に切れない");
+  assert(hand.x > w && hand.y < h, "じゃらしの手元は庭のすぐ右");
+  assert(leap.max - leap.min >= w * .42, "庭の4割以上を跳び回れる");
+  for (const x of [leap.min, w / 2, leap.max]) {
+    const reach = 232 * leap.s;
+    assert(x - reach >= 10 && x + reach <= w - 10 && leap.y >= 280 * leap.s + 190 && leap.y < h,
+      "いちばん長い飛びつきの絵も空振りも庭に収まる");
+    const node = { offsetWidth: w, getBoundingClientRect: () => ({ left: 8, top: 36, width }) };
+    const point = localPoint(node, 8 + x * k, 36 + leap.y * k);
+    assert(Math.abs(point.x - x) < .01 && Math.abs(point.y - leap.y) < .01, "指の座標が拡縮後の着地点と一致");
   }
-  assert(TETSUKO_LEAP.max - TETSUKO_LEAP.min >= 600, "飛びまわれる幅は十分にある");
 }
 
 // 見守る初回だけの発見を、膝に乗ってくる時や見守った後に案内しない。
@@ -1567,7 +1536,7 @@ assert.equal(discoveryGuide(s,'box_peek').kind,'decor');
 console.log('discovery loop / immediate prop curiosity / removal / stage gates: PASS');
 
 }
-// 初回（様子見）はお世話だけ → 2回目（顔なじみ）から猫集め解禁（小物・ふれあい・ごきげん満タンのいずれでも三毛が初来訪） → 翌日の小皿・小物 → 常連の集会。数えるのは猫ごとに一日一回。
+// 初回（様子見）から次回のごはんを用意できる。2回目からは小物・ふれあい・ごきげん満タンでも三毛が初来訪。数えるのは猫ごとに一日一回。
 {
   assert.equal(VISITOR_UNLOCK_STAGE, 1);
   const value = save({ count: 0, day: 10 });
@@ -1577,8 +1546,10 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
   assert.equal(peakReaction(session).visitorLine, null);
   placeProp(session, "floor", "ball");
   assert.equal(visitorTick(session), null);
-  leaveVisitorFood(session);
-  assert.equal(session.yard.record.foodDay, null);
+  assert(leaveVisitorFood(session));
+  assert.equal(session.yard.record.foodDay, 11);
+  assert.equal(openVisitorYard(session), null, "初日に置いたごはんにその場では来ない");
+  assert.equal(session.yard.guests.length, 0);
 
   // 段階1（顔なじみ・2回目）では「気を許す」やごきげん満タンなしでも、小物を置く・ふれあいで過ごすだけで三毛が初来訪する。
   value.flags[OUTINGS_FLAG].tetsuko = 1;
@@ -1628,7 +1599,7 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
   assert.equal(settleTetsukoTime(value, first).committed, false);
   assert.deepEqual(readTetsukoRecord(value).visitors, { visits: { calico: 1 }, foodDay: 11, appleDay: null, photo: null });
 
-  // 指示6: なかよし（肉球0〜5）に応じて入口の来客率が緩やかに上がる。似顔猫率は置き餌の軸のまま。
+  // 通常の来客率はなかよし（肉球0〜5）に応じて緩やかに上がる。買い置き分は必ず来る。
   for (let level = 0; level <= 5; level++) {
     const bare = createSession(save({ count: 2, record: { affection: level * BOND_STEP, visitors: { visits: { calico: 1 } } } }));
     const withProp = createSession(save({ count: 2, record: { affection: level * BOND_STEP, props: { floor: "box" }, visitors: { visits: { calico: 1 } } } }));
@@ -1636,8 +1607,9 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
     assert(Math.abs(visitorArrivalRate(withProp, null) - (BASE_ARRIVAL + level * BOND_ARRIVAL_STEP + PROP_ARRIVAL_BONUS)) < 1e-9);
     const usual = catMeal("usual");
     assert(Math.abs(visitorArrivalRate(bare, usual) - (usual.arrival + (1 - usual.arrival) * level * BOND_ARRIVAL_STEP)) < 1e-9);
-    assert(visitorArrivalRate(bare, usual) < catMeal("fish").arrival, "なかよし最大でも無料小皿が有料ごちそうの来客率を追い抜かない");
-    assert(visitorArrivalRate(withProp, catMeal("tuna")) <= MAX_ARRIVAL, "上限 98% を超えない");
+    assert(visitorArrivalRate(bare, usual) < visitorArrivalRate(bare, catMeal("fish")), "なかよし最大でも無料小皿が有料ごちそうの来客率を追い抜かない");
+    assert(visitorArrivalRate(withProp, usual) <= MAX_ARRIVAL, "通常の抽選は上限 98% を超えない");
+    for (const meal of CAT_MEALS.filter(item => item.price)) assert.equal(visitorArrivalRate(withProp, meal), 1);
   }
   {
     const sample = affection => {
@@ -1829,10 +1801,110 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
       }
       assert.equal(s.yard.record.meal, undefined);
     }
-    assert(Math.abs(counts.rare / counts.arrives - meal.rare) < .019, meal.name);
-    assert(Math.abs(counts.arrives / 4000 - meal.arrival) < .026, meal.name);
+    if (meal.price) {
+      assert.deepEqual(counts, { arrives: 4000, rare: 4000 }, "旧セーブの有料ごはんでも必ず地元の誰かに似た猫が来る");
+    } else {
+      assert(Math.abs(counts.rare / counts.arrives - meal.rare) < .019, meal.name);
+      assert(Math.abs(counts.arrives / 4000 - meal.arrival) < .026, meal.name);
+    }
   }
   assert.equal(VISITORS.length, 15); assert.equal(new Set(VISITORS.map(c => c.comment)).size, 15);
+}
+// 買い置きは本編の通算日で一度だけ。帰った時の精算まで、料金も食数も保存へは反映しない。
+{
+  const visit = value => createSession(value, { visitKey: tetsukoVisitKey(value) });
+  const settle = (value, session) => settleTetsukoTime(value, { ...sessionResult(session), played: true });
+  const record = value => readTetsukoRecord(value).visitors;
+  assert.deepEqual(CAT_MEALS.map(m => [m.price, m.servings]), [[0, 1], [240, 1], [800, 4], [3200, 20]]);
+  for (const meal of CAT_MEALS.filter(item => item.price)) {
+    const value = save({ day: 83 });
+    value.met = { minto: true };
+    value.contacts = [];
+    const shop = visit(value);
+    assert(leaveVisitorFood(shop, meal.id));
+    assert(!leaveVisitorFood(shop), "無料の皿で買い置きを上書きしない");
+    assert.equal(openVisitorYard(shop), null);
+    assert.equal(record(value).foodDay, null, "LOADや中断で購入は確定しない");
+    assert.equal(value.money, 5000);
+    assert.deepEqual(settle(value, shop), { committed: false, memoriesSaved: true }, "購入だけなら体力を付けずに保存");
+    assert.equal(record(value).servings, meal.servings);
+    assert.equal(record(value).foodDay, 84);
+    assert.equal(settle(value, shop).committed, false);
+    assert.equal(value.money, 5000 - meal.price);
+    assert.equal(tetsukoVisits(value), 0);
+    value.day += 3;
+    // 3章の会話だけの経路で、皿も猫もなくならない。
+    assert(settleTetsukoTime(value, { visitKey: tetsukoVisitKey(value), meaningful: true }).committed);
+    assert.equal(record(value).servings, meal.servings);
+    assert.equal(record(value).meal, meal.id);
+    const seen = new Set();
+    for (let left = meal.servings; left > 0; left--) {
+      value.day += 5;
+      if (left === meal.servings - 1) value.chapter = 5;
+      const s = visit(value);
+      assert(openVisitorYard(s));
+      assert.equal(s.yard.servedMeal, meal.id);
+      const id = s.yard.mealGuest;
+      assert(VISITORS.find(cat => cat.id === id)?.friend);
+      if (left === meal.servings) {
+        assert.equal(id, "mint", "初めてなら、地元で面識のある相手に似た猫を先に");
+        assert(s.yard.guests.some(cat => cat.id === "calico") && s.yard.firstVisitor, "三毛にも会え、手帳が開く");
+      }
+      if (seen.size < 8) assert(!seen.has(id), "八人分の猫に会えるまで初来訪を優先する");
+      seen.add(id);
+      assert.equal(record(value).servings, left, "中断しても食数を失わない");
+      const retry = visit(JSON.parse(JSON.stringify(value)));
+      openVisitorYard(retry);
+      assert.equal(retry.yard.mealGuest, id, "LOADしても同じ子がいる");
+      assert.equal(openVisitorYard(s), null);
+      if (left > 1) assert(!leaveVisitorFood(s, "fish"), "残っている間は買い直さない");
+      assert.deepEqual(settle(value, s), { committed: false, memoriesSaved: true }, "出会いだけでも手帳と食数を保存");
+      assert.equal(record(value).servings ?? 0, left - 1);
+      assert.equal(record(value).foodDay, left > 1 ? value.day + 1 : null);
+      assert.equal(value.money, 5000 - meal.price);
+      assert.equal(tetsukoVisits(value), 1);
+      assert(pendingCatSouvenir(value, "minto"), "地元で本人に話せる");
+      assert.equal(settle(value, s).committed, false);
+      assert.equal(record(value).servings ?? 0, left - 1);
+    }
+    assert.equal(seen.size, Math.min(8, meal.servings));
+    assert.equal(record(value).meal, undefined);
+  }
+  // 旧セーブは一食分。集会になっても、時間を置いても、その子に触れられる。
+  const value = save({ count: 5, day: 108, record: { visitors: { visits: { calico: 2, tuxedo: 2 }, foodDay: 70, richFood: true } } });
+  const session = visit(value);
+  assert.equal(record(value).servings, 1);
+  openVisitorYard(session);
+  session.peakReady = true;
+  peakReaction(session);
+  assert(takeGatheringPhoto(session));
+  assert(session.yard.record.photo.cats.includes(session.yard.mealGuest));
+  for (let i = 0; i < 50; i++) visitorTick(session);
+  assert(visitorTrick(session, session.yard.mealGuest));
+  assert(leaveVisitorFood(session, "bonito"), "最後の一食を出した帰りに補充できる");
+  settle(value, session);
+  assert.equal(record(value).servings, 4);
+  assert.equal(value.money, 4200);
+  // 画面から返る残り食数は信用せず、所持金と確定済みの在庫から再計算。
+  value.day++;
+  const forged = visit(value);
+  openVisitorYard(forged);
+  forged.yard.record.meal = "tuna";
+  forged.yard.record.servings = 999;
+  forged.wallet.purchases = ["tuna"];
+  settle(value, forged);
+  assert.equal(record(value).meal, "bonito");
+  assert.equal(record(value).servings, 3);
+  assert.equal(value.money, 4200);
+  const poor = save({ day: 79 });
+  const purchase = visit(poor);
+  assert(leaveVisitorFood(purchase, "fish"));
+  poor.money = 100;
+  settle(poor, purchase);
+  assert.equal(poor.money, 100);
+  assert.equal(record(poor).foodDay, null);
+  assert.equal(record(poor).meal, undefined);
+  assert.equal(record(poor).servings, undefined);
 }
 console.log("tetsuko time model and settle: ok");
 
