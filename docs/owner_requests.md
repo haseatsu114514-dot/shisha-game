@@ -9,6 +9,17 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-12 クラウドの店はV系好きが集うシーシャ屋（VKS01〜VKS04）
+
+オーナー「クラウドが働いてるのはV系コンカフェではなくてV系好きが集うシーシャ屋です」「これを正本に書き換えて」「あとこの設定が残ってるテキストをゲームから無くして」
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| VKS01 | ✅ 本PR | **正本を書き換える** → `data/characters.json` の kuraudo（所属・説明・画像生成用の英文）、`brand/character_profiles.md`（店舗の行と人物の行）、`brand/story_and_structure.md`（第2章の人物紹介）、`docs/gameplay_agent_reference.md`（人物表）を「V系好きが集うシーシャ屋」に。店員が役を演じる接客や世界観の口上は置かない、と店舗の行に明記 |
+| VKS02 | ✅ 本PR | **ゲーム内の文言から消す** → 第2章の自由行動の地図で、まだ行っていない時の店の説明「CDとギターと薔薇の、V系コンセプト店。」を「V系好きが集う、CDと薔薇のシーシャ屋。」に。所属の文字（会場の案内役の札に出る）も上の正本の変更で直った。台詞・LIME・会話イベントには「コンセプトカフェ」の扱いは残っていなかった（クラウドの台詞・店の地の文を横断検索して確認） |
+| VKS03 | ✅ 本PR | **公式サイトと外向け資料** → `promo/index.html` のキャラ紹介、`docs/marketing/shisha_reviewer_brief.html` の店一覧、`asset_sources/ch2-city/README.md` の店の説明も同じ言い方に |
+| VKS04 | ✅ 本PR | **再発を検知** → `tools/check_legacy_terms.py` に「V系コンセプト」「V系コンカフェ」「visual-kei concept」を追加（要望台帳・archive・素材の生成記録は対象外）。みんとの「ぺぱーみんと」はコンセプトカフェのまま |
+
 ## 2026-12-12 大会の票は最終評価だけで決める（FVO01〜FVO05・Issue #4695）
 
 オーナー「シーシャ作りパートの点数のところは、今中間で点数を入れるような仕様になっていますが、それはやめます。もう最終評価で決定にします。理由としては、中間でやったとしてもそこから挽回できる要素があまりないからです。適用をお願いします」。確認への回答（2026-12-12）: 勝率は「今の勝率に合わせ直す」、途中の演出は「途中は何も出さない」（最後に一度だけ全審査員の票を発表し、途中の掛け合いで点差に触れる台詞は作り方の話に書き換える）。
