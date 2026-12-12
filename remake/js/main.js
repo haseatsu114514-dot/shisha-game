@@ -8,7 +8,7 @@ import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource, setPhotoArtSource } from "./core/data.js";
 import { applyPhotoBgBlur } from "./core/photo-art.js";
-import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
+import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
 import { preloadBgm, unlockAudio } from "./core/audio.js";
@@ -43,6 +43,8 @@ try { const q = new URLSearchParams(location.search).get("debug"); if (q !== nul
 
 /** 廃止したDS風表示の選択（"normal"/"ds"）を保存していたキー。起動時に消す。 */
 export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
+
+export { fadeRecoveryBgm };
 
 export function resumeAfterUpdate({ request = false } = {}) {
   const canResume = state && document.body.dataset.screen !== "title" &&
@@ -179,7 +181,10 @@ export async function boot() {
   installStaleModuleRecovery({
     canResume: () => resumeAfterUpdate(),
     requestResume: () => resumeAfterUpdate({ request: true }),
-    reload: () => location.reload(),
+    reload: async () => {
+      await fadeRecoveryBgm();
+      location.reload();
+    },
   });
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   $("#boot").classList.add("done");

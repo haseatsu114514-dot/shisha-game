@@ -76,7 +76,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
   const stubs = {
     "util.js": { $: () => null, el: () => ({}), sleep: (ms) => new Promise((r) => setTimeout(r, ms)), nextFrame: () => Promise.resolve() },
     "bus.js": { on: () => {}, emit: () => {} },
-    "audio.js": { SE: {}, setRainAmbience: () => {} },
+    "audio.js": { SE: {}, setRainAmbience: () => {}, stopBgm: () => {} },
     "state.js": { state: {}, STAT_KEYS: [], config: {} },
     "transition-kit.js": { reducedMotion: () => false },
     "data.js": { DB: {}, displayName: () => "", faceIconUrl: () => "", allFaceIconUrls: () => FACE_URLS, assetUrl: (u) => u },
