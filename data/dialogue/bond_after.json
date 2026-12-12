@@ -1257,7 +1257,9 @@
         {"speaker": "mashiro", "face": "normal", "text": "……消えてない。ほかの葉が、ちゃんと残ってる"},
         {"speaker": "mashiro", "face": "smile", "text": "僕の一割より、少しだけ少ない。……はじめくんの、力を抜いた量だねぇ"},
         {"speaker": "hajime", "face": "smile", "text": "最初に、ましろちゃんに吸ってほしかった"},
-        {"speaker": "mashiro", "face": "normal", "text": "うん。……ムカイさんには、二番目にあげよっか"}
+        {"speaker": "mashiro", "face": "normal", "text": "うん。……ムカイさんには、二番目にあげよっか"},
+        {"speaker": "", "face": "", "text": "洗って乾かしたハガルの底に、三つの傷。隣に、俺の手で一つ足した。"},
+        {"speaker": "mashiro", "face": "smile", "text": "……ふふ。四つ目、ちょっと大きいねぇ"}
       ]
     },
     {

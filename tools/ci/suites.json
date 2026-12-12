@@ -1608,6 +1608,7 @@
         "node --experimental-vm-modules remake/test/ch2_followups.mjs",
         "node remake/test/ch2_delivery_identity.mjs",
         "node remake/test/bond_after.mjs",
+      "node remake/test/bond_tensaku_5258.mjs",
         "node remake/test/ch2_tournament.mjs",
         "node --experimental-vm-modules remake/test/ch2_lime.mjs",
         "node --experimental-vm-modules remake/test/ch3_tournament_lime.mjs",
