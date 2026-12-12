@@ -185,8 +185,10 @@ try {
           if (await click('[data-test="board-close"]')) continue;
         }
         if (snap.modal) {
+          // 帰宅演出が短い日は、ひよりの会話後に任意の家シーシャが出る。配合中なら「やめる」で戻り、「今日は寝る」を選ぶ。
+          if (await click('[data-test="home-mix-cancel"]') || await click('[data-test="home-shisha-skip"]')) continue;
           if (await click('[data-test="reel-intro"]') || await click('[data-test="drill-finish"]') || await click('[data-test="status-close"]')) continue;
-          await click('#modal .modal-actions button');
+          await click('#modal .modal-actions button:enabled');
           continue;
         }
         if (snap.vn) {
