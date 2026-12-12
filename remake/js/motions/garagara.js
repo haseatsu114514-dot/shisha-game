@@ -22,6 +22,7 @@ import { openingFor, playOpening } from "./kuji-opening.js";
 import { svg, reducedMotion, calmFlash, H } from "../core/transition-kit.js";
 import { stageParts, ballPart, railPart, grad, BALL, RANK_LIGHT, SHOP, AX, AY, R, BALL_R, EXIT, LAND, REST } from "./garagara-stage.js";
 import { artPart } from "./kuji-art.js";
+import { createReels } from "./kuji-reels.js";
 import { createFx } from "./kuji-fx.js";
 
 export { BALL };
@@ -127,7 +128,7 @@ const MOOD = { S: [1, 0.6, 1], LAST: [1, 0.6, 1], A: [0.8, 0.34, 0.8], B: [0.42,
  * host に全面の層を置いてガラガラを回し、賞の玉を出す。終わると層を外す。
  * rankOrRanks が配列（2つ以上）なら連続で引く演出になり、玉が順に出て手前の玉置きに並ぶ。
  * onHandoff は消え始めに一度呼ぶ（くじの札を下で開いて、重ねながら受け渡す）。SKIP を押した時もすぐ呼ぶ。
- * 1回引きで "LAST"（ラストワン賞）のときは、係の人が先に鐘を鳴らす。黒板にはどの回もそのくじの品書きを掲示する。
+ * 1回引きで "LAST"（ラストワン賞）のときは、係の人が先に鐘を鳴らす。縦画面では品書きと三連窓を掲示する。
  * 動きを減らす設定では、止まった抽選器と玉だけを短く見せる。
  * look はそのくじの抽選器の見た目（kuji-art.js の KUJI_LOOKS。上の店ほど豪華）、title は黒板に書くくじの名前。
  */
@@ -142,7 +143,8 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
   const rank = ranks[0];
   const last = !multi && rank === "LAST";
   const top = !multi && isTop(rank);
-  const set = stageParts({ look, title, view });
+  const reels = view && !reduced ? createReels({ title, calm, sounds }) : null;
+  const set = stageParts({ look, title, view, marquee: !!reels });
   const balls = ranks.map((r) => ballPart(r));
   const rail = multi ? railPart(ranks.length, narrow ? { span: 540, center: 690 } : {}) : null; // narrow: 縦画面（見える x 340〜1040 の中に玉を並べる）
   const bell = artPart("bell", "kj-bell", bellSketch);
@@ -163,7 +165,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
   const skip = el("button.kj-skip", { type: "button", text: "SKIP", "aria-label": "演出をとばす", dataset: { test: "kuji-skip" },
     onclick: (e) => { e.stopPropagation(); skipped = true; SE.click(); } });
   const node = el("div.mo-garagara", { dataset: { motion: "garagara", mode: multi ? "multi" : "single", rank: last ? "LAST" : "", look: set.look } },
-    [cam, ...set.overlays, flood, bell, flash, ...(reduced ? [] : [skip])]);
+    [cam, ...set.overlays, flood, bell, reels?.panel, reels?.call, flash, ...(reduced ? [] : [skip])]);
   if (!reduced && !opening.length) node.style.opacity = "0";
   host.append(node);
   const fx = reduced ? null : createFx(node, { view });
@@ -249,6 +251,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
       const flare = Math.exp(-(all - auraFlare) / 480);
       auraDeg += dms * (0.006 + 0.05 * speed + 0.03 * flare);
       set.aura(clamp(smooth(seg(all, 140, 620)) * (0.08 + 0.06 * lux) + 0.7 * speed + extra + 0.6 * flare), auraDeg, 1 + 0.1 * speed + 0.16 * flare, auraTint || set.auraColor);
+      if (reels && !calm) set.drum.style.setProperty("--kj-speed", speed.toFixed(2));
       set.blur(clamp((Math.abs(om) - 260) / 520) * 0.92);
       // 登場: 暗い所に天井の灯りが点く
       const lit = seg(all, 140, 420);
@@ -320,6 +323,13 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
       bell.style.opacity = "0";
     };
     const handoff = () => { if (onHandoff) once("handoff", 0, 1, onHandoff); };
+    // 上位賞の三連が揃った瞬間に、蓋から画面の端へ金属光を飛ばす。
+    function jackpot(x, y, light) {
+      if (!reels || calm) return;
+      fx.burst(x, y, { kind: "streak", n: 82, colors: [...light, "#ff96b2", "#72faff", "#fff"],
+        speed: [800, 2100], spread: Math.PI, gravity: 0, drag: 0.5, size: [1, 4], life: [.35, .72] });
+      fx.ring(x, y, { r1: 720, color: light[1], alpha: .54, width: 6, life: .62 });
+    }
     const OUT = [EXIT[0] + 12, EXIT[1] + 10]; // 蓋から押し出された位置
 
     // ---- 1回引き ----
@@ -383,6 +393,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
       const rings = top ? [...(last ? [80] : []), OFF + warp.real(T.land) - 40] : [];
       const [ax, ay] = lay(REST), [ex, ey] = lay(EXIT);
       const END = OFF + warp.real(T.end);
+      const stops = [1350, 1910, T.pop + HOLD];
       let teaseAcc = 0, twinkleAcc = 0, trailAcc = 0, prevAll = 0, stepPulse = -1e9;
       const t0 = performance.now();
 
@@ -391,6 +402,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
         if (skipped) { handoff(); resolve(); return; }
         const dms = all - prevAll; prevAll = all;
         const raw = all - OFF;
+        reels?.draw(raw, T.ant, stops, rank, light[0]);
         const holding = HOLD > 0 && raw >= HOLD_AT && raw < HOLD_AT + HOLD;
         const held = HOLD > 0 && raw >= HOLD_AT + HOLD;
         const holdK = HOLD ? seg(raw, HOLD_AT, HOLD_AT + HOLD) : 0;
@@ -462,6 +474,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
           const [hx, hy] = onScreen(EXIT);
           fx.ring(hx, hy, { color: light[1], r1: 46 + 60 * mood[0], width: 2 + 3 * mood[0], life: 0.32, alpha: 0.8 });
           fx.burst(hx, hy, { n: top ? 26 : rank === "A" ? 16 : 8, colors: light, speed: [80, 300], angle: 0.5, spread: 1.2, gravity: 320, life: [0.3, 0.7], size: [8, 18] });
+          if (top) jackpot(hx, hy, light);
           if (top || rank === "A") sounds.play("rise", top ? 1.2 : 1, .7);
         });
         impacts.forEach(([at], i) => once(`hit${i}`, at, t, () => sounds.play("rattle", 1.8 + i * .12, .4 / (i + 1))));
@@ -551,13 +564,17 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
     // ---- 連続で引く ----
     const playMulti = () => new Promise((resolve) => {
       const n = ranks.length;
-      const best = ranks.includes("S") ? "S" : ranks.includes("LAST") ? "LAST" : ranks.includes("A") ? "A" : null;
+      const peak = ["LAST", "S", "A", "B", "C"].find(r => ranks.includes(r));
+      const best = isTop(peak) || peak === "A" ? peak : null;
       const bestLight = best ? RANK_LIGHT[best] : null;
       const INT = n > 6 ? 280 : 340; // 玉が出る間隔（1回転で1つ）
       const FIRST = T.spin + 760; // 最初の玉が出る時刻
       const OM = 360 / INT; // 回る速さ（度/ms）
       const popAt = (i) => FIRST + i * INT;
       const LASTPOP = popAt(n - 1);
+      // 連続は一番上の賞の最初の玉と同時に揃える。色と時刻は引いた順から決まる。
+      const hit = popAt(ranks.indexOf(peak));
+      const stops = [Math.min(1350, hit - 680), Math.min(2150, hit - 360), hit];
       const RAMP = T.spin + 400, DECEL = 560;
       const lineAt = (t) => OM * (t - FIRST); // 一定の速さで回るあいだの角度（玉が出る時刻に蓋が右下へ来る）
       const A0 = lineAt(RAMP) - (OM * (RAMP - T.spin)) / 2;
@@ -598,6 +615,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
         const dms = all - prevAll; prevAll = all;
         const inK = seg(all, 0, 420);
         const fadeIn = opening.length ? 1 : smooth(seg(all, 0, 300));
+        reels?.draw(t, T.ant, stops, peak, RANK_LIGHT[peak][0]);
         const hand = smooth(seg(t, END - 320, END));
         // カメラ: 玉が並ぶにつれてじわりと寄り、当たりの玉が出るあいだは蓋と受け皿のあいだへ寄る
         slowK = lerp(slowK, warp.slowAt(all) ? 1 : 0, 1 - Math.exp(-dms / 110));
@@ -644,6 +662,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
             fx.burst(hx, hy, { n: hot ? 20 : ball.rank === "A" ? 12 : 5, colors: light, speed: [80, 280], angle: 0.5, spread: 1.2, gravity: 320, life: [0.25, 0.6], size: [8, 16] });
             if (hot) {
               lightAxle(ball.rank);
+              jackpot(hx, hy, light);
               sounds.play("crash", 1.15, .80); flashNow(light[1], 0.55, 320); kick(6, all); pulseAt = all; pulseColor = light[0];
               auraTint = light[0]; auraFlare = all;
               fx.ring(hx, hy, { color: light[1], r1: 150, width: 5, life: 0.5 });

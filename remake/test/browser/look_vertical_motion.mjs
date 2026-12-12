@@ -119,6 +119,8 @@ await suite("look-vertical-motion", async (check) => {
     const w = await page.evaluate(() => innerWidth), h = await page.evaluate(() => innerHeight);
     assert(Math.abs(stage.x + (340 / 700) * w) <= 2 && stage.width >= w * 1.8, `抽選器のまわり（舞台の x 340〜1040）が画面の幅いっぱい ${JSON.stringify(stage)}`);
     assert.equal(await hintShown(page), false, "くじの間は回転案内を出さない");
+    await page.locator('.kj-marquee[data-hit="C"]').waitFor();
+    assert.equal(await page.locator(".kj-call").textContent(), "", "通常の玉には上位賞の見出しを出さない");
     await page.locator("#vt-motion .kuji-card.reveal").waitFor({ timeout: 20000 });
     await page.waitForTimeout(900);
     const card = await page.locator("#vt-motion .kuji-card.reveal").boundingBox();
@@ -194,6 +196,34 @@ await suite("look-vertical-motion", async (check) => {
     assert.equal(await page.locator("#vt-motion > *").count(), 0);
   }, { ...TALL, pageEntry: withLook("vertical") });
 
+  await check("kuji-reels-ten-draw", async page => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      const stop = SE.reelStop;
+      window.__stops = [];
+      SE.reelStop = () => {
+        window.__stops.push(document.querySelector(".kj-marquee")?.dataset.stops);
+        stop();
+      };
+      window.__kuji = window.__remake.dev.motion("garagara-10S");
+    });
+    await page.locator('.kj-marquee[data-hit="S"]').waitFor({ timeout: 16000 });
+    assert.deepEqual(await page.evaluate(() => window.__stops), ["1", "2", "3"]);
+    assert.equal(await page.locator(".kj-call").textContent(), "JACKPOT");
+    const reels = await page.locator(".kj-marquee").boundingBox();
+    assert(reels.y >= 0 && reels.x >= 0 && reels.x + reels.width <= 320);
+    const skip = page.locator('[data-test="kuji-skip"]');
+    assert((await skip.boundingBox()).height >= 40);
+    await skip.tap();
+    await page.locator(".kuji-flip-all").tap();
+    assert.equal(await page.locator(".kuji-short.kj-open").count(), 10);
+    assert.equal(await page.locator(".kuji-short.rank-S").count(), 1);
+    await page.locator(".kj-done").tap();
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: withLook("vertical") });
+
   await check("kuji-prism-and-foil", async page => {
     await waitScene(page, "title");
     await page.evaluate(async () => {
@@ -210,6 +240,8 @@ await suite("look-vertical-motion", async (check) => {
       window.__kuji = window.__remake.dev.motion("garagara-LAST");
     });
     await page.locator(".kj-opening canvas").waitFor();
+    await page.locator('.kj-marquee[data-hit="LAST"]').waitFor({ timeout: 16000 });
+    assert.equal(await page.locator(".kj-call").textContent(), "LAST ONE");
     const pearl = page.locator('.kj-pearl-shot[data-rank="LAST"] .kj-pearl-product');
     await pearl.waitFor({ timeout: 16000 });
     assert.match(await pearl.getAttribute("src"), /pearl-noir\.webp$/);

@@ -26,7 +26,7 @@ const bestRank = (results) => ORDER.find((r) => results.some((p) => p.rank === r
 /**
  * 縦画面を縦持ちで使っている間は、くじの画面を縦の舞台（core/motion-frame.js・VPO17・VPO20）に出す（今までは回転案内だった）。
  * 縦の構図（VPO20・2026-11-28 オーナー「前の仕様を拡大してるだけに見えるのでちゃんと縦仕様にして　背景作り直すとか」）:
- *   後ろはその店の絵（ぼかして暗く）を画面いっぱいに広げ、カウンターは画面の下の端まで伸ばす。黒板（くじの名前と賞の玉）は上の真ん中に、
+ *   後ろはその店の絵（ぼかして暗く）を画面いっぱいに広げ、カウンターは画面の下の端まで伸ばす。三連窓（動きを減らす設定では黒板）は上の真ん中に、
  *   抽選器はその下に大きく。ガラガラの舞台（1280×720 の座標）は、抽選器と受け皿のまわり（x 340〜1040）が画面の幅いっぱいになる倍率で置き、
  *   舞台の外へもはみ出して描く（css/motions/garagara.css の .vt-kj-stage）。賞の札は縦長の札、連続の結果は2列（端数は最後の1枚を幅いっぱい）。
  * 横の本編は今までどおり #modal。
@@ -62,7 +62,10 @@ function machineHost(ov) {
     for (const key of ["x", "y", "w", "h"]) box.style.setProperty(`--kj-view-${key}`, `${view[key]}px`);
     box.style.setProperty("--vt-sign-top", `${signTop}px`);
     box.style.setProperty("--vt-sign-scale", String(signScale));
-    box.style.setProperty("--vt-skip-top", `${(H - 150 - top) / k}px`);
+    const skipTop = (H - 130 - top) / k;
+    box.style.setProperty("--vt-skip-top", `${skipTop}px`);
+    // 玉置きの下端 y=686 から SKIP まで。短い画面では帯を縮める。
+    box.style.setProperty("--kj-call-scale", String(Math.max(0, Math.min(1, (skipTop - 690) / 206))));
   }
   ov.append(box);
   fit();
@@ -70,8 +73,8 @@ function machineHost(ov) {
   observer.observe(ov);
   return { host: box, opts: { narrow: true, view }, done() { observer.disconnect(); box.remove(); } };
 }
-/** 札が開いた時の粒の中心と札の半分の大きさ（粒の座標は 1280 幅の舞台の真ん中に合わせてある）。縦の舞台では札は縮めて画面の真ん中 */
-const cardSpot = (host) => (host.closest?.(".vt-kj") ? [640, host.clientHeight / 2 - 20, 440 * 0.8, 190 * 0.8] : [640, 330, 440, 190]);
+/** 粒は横1280の舞台の中央を基準に描く。飛び込み中の変形を除いた実際の札の縁に合わせる。 */
+const cardSpot = (host, card) => [640, host.clientHeight / 2, card.offsetWidth / 2, card.offsetHeight / 2];
 
 // 演出の部品は引くときに読み込む（高速送りでは読まない）
 const loadMotion = () => Promise.all([import("../motions/garagara.js"), import("../motions/kuji-fx.js"), import("../motions/garagara-stage.js")])
@@ -159,7 +162,7 @@ function revealOne(ov, prize, skip, prev, machine = {}) {
         // 光の粒は札の後ろ（明るい紙の上に重ねると濁って見える）。札のまわりにだけ見える
         fx = kit.createFx(ov, { className: "kj-fx kj-fx-card" });
         back.after(fx.canvas);
-        twinkle = celebrate(fx, kit.light, prize.rank, ...cardSpot(ov));
+        twinkle = celebrate(fx, kit.light, prize.rank, ...cardSpot(ov, card));
       }
       done(stage);
     };
@@ -289,7 +292,7 @@ export function revealMany(results, count, machine = {}) {
       if (fx) {
         showFx = kit.createFx(layer, { className: "kj-fx kj-fx-card" });
         glow.after(showFx.canvas);
-        twinkle = celebrate(showFx, kit.light, prize.rank, ...cardSpot(layer));
+        twinkle = celebrate(showFx, kit.light, prize.rank, ...cardSpot(layer, big));
       }
     });
     const step = async () => {

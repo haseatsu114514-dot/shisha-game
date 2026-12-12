@@ -64,14 +64,15 @@
   /* hidden ではなく clip（スクロールの箱にしない。中身より低く縮まないように） */
   overflow: clip;
   padding: calc(.6 * var(--u)) calc(.9 * var(--u)) calc(.7 * var(--u));
-  border: calc(.2 * var(--u)) solid var(--kb-acc);
+  border: calc(.2 * var(--u)) solid transparent;
   border-radius: calc(1.1 * var(--u));
   color: #fff;
   background:
-    radial-gradient(ellipse 62% 40% at 50% 42%, color-mix(in srgb, var(--kb-glow) 34%, transparent), transparent 72%),
-    repeating-linear-gradient(118deg, #ffffff0a 0 calc(.25 * var(--u)), transparent calc(.25 * var(--u)) calc(1.6 * var(--u))),
-    linear-gradient(170deg, var(--kb-1), var(--kb-2) 78%);
-  box-shadow: inset 0 0 0 calc(.15 * var(--u)) #0007, inset 0 0 calc(2.4 * var(--u)) #0009, 0 calc(.3 * var(--u)) calc(.8 * var(--u)) #2a170f40;
+    radial-gradient(ellipse at 50% 48%, transparent 24%, #0c061b99 70%, #0c061b 100%) padding-box,
+    radial-gradient(ellipse at 52% 48%, var(--kb-1), transparent 72%) padding-box,
+    linear-gradient(150deg, #391858, var(--kb-2) 44%, #271645 72%, #0f091f) padding-box,
+    linear-gradient(130deg, #fff1b7, #ab7637 22%, var(--kb-acc) 39%, #fff7df 54%, #a66b2a 72%, #ffe6a1) border-box;
+  box-shadow: inset 0 0 0 2px #0f0618, inset 0 0 0 3px #ffdb864d, 0 calc(.3 * var(--u)) calc(.8 * var(--u)) #2a170f40;
   text-shadow: 0 1px 2px #000a;
 }
 /* 抽選器の胴（その店の見た目の描いた絵）を右上に大きく透かす */
@@ -84,7 +85,7 @@
   width: calc(17 * var(--u));
   height: calc(17 * var(--u));
   background: var(--kb-drum) center / contain no-repeat;
-  opacity: .16;
+  opacity: .12;
   transform: rotate(14deg);
 }
 /* 見出し: PICK UP・くじの名前・1回の値段・「?」 */
@@ -96,7 +97,8 @@
   flex-flow: row nowrap;
   align-items: center;
   gap: calc(.7 * var(--u));
-  min-height: calc(2.6 * var(--u));
+  padding: calc(.6 * var(--u)) 0 calc(.9 * var(--u));
+  background: linear-gradient(90deg, transparent, var(--kb-acc), transparent) center bottom / 100% 1px no-repeat;
 }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup {
   flex: none;
@@ -167,54 +169,51 @@
 }
 
 /* ── S賞（大当たり）の絵: 光の筋・虹色の後光・きらめきの前に大きく ── */
-/* 高さはくじの札の余り（flex で伸びる）。最低 6.5u・最大 13u。--hero-h は後光ときらめきの大きさの目安 */
+/* 見出しと帯の間を使い切る。台、文字盤、光の大きさは実際に残った縦横に合わせる。 */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-hero {
-  --hero-h: calc(11 * var(--u));
   position: relative;
+  container-type: size;
   flex: 1 0 0;
   display: flex;
   justify-content: center;
-  box-sizing: border-box;
-  min-height: calc(6.5 * var(--u));
-  max-height: calc(13 * var(--u));
-  margin-block: auto;
-  /* 下は S賞の帯が重なる分だけ空けて、絵の足元が帯に隠れないようにする */
-  padding-bottom: calc(1.4 * var(--u));
+  min-height: calc(9 * var(--u));
+  padding-block: calc(.5 * var(--u)) calc(2 * var(--u));
 }
-/* 虹色の後光（ソシャゲの当たりの輪）。ゆっくり回る */
+/* 刻みを入れた金の文字盤。外周の細い虹色の反射がゆっくり回る */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-hero::before {
   content: "";
   position: absolute;
   z-index: -1;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--hero-h) * 1.25);
-  height: calc(var(--hero-h) * 1.25);
-  margin: calc(var(--hero-h) * -.625) 0 0 calc(var(--hero-h) * -.625);
+  width: min(79cqw, 81cqh);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: conic-gradient(#ff7a7a, #ffd36b, #9dff8a, #6be0ff, #a98bff, #ff7ad9, #ff7a7a);
-  -webkit-mask: radial-gradient(closest-side, #0000 46%, #000 64%, #0000 96%);
-  mask: radial-gradient(closest-side, #0000 46%, #000 64%, #0000 96%);
-  filter: blur(calc(.4 * var(--u)));
-  opacity: .8;
+  background:
+    radial-gradient(closest-side, transparent 85%, #1306197a 87%, transparent 88%, transparent 96%, #ffedb4 97%, transparent 98%),
+    repeating-conic-gradient(#ffe2a8 0deg 1.2deg, transparent 1.2deg 6deg),
+    conic-gradient(#ffe9b6, #fe86c1, #875aff, #79ecfc, #ffefa9, #ffd89f, #ff8f91, #ffe9b6);
+  mask: radial-gradient(closest-side, transparent 78%, #000 79%, transparent 80% 84%, #000 85% 86%, #0005 87% 95%, #000 96% 97%, transparent 98%);
   mix-blend-mode: screen;
-  animation: vt-kuji-spin 9s linear infinite;
+  animation: vt-kuji-spin 54s linear infinite;
 }
-/* きらめき（演出と同じ星の絵）。点いたり消えたりする */
+/* 台を遮らない外周のきらめき */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-hero::after {
   content: "";
   position: absolute;
-  z-index: 2;
   inset: 0;
   pointer-events: none;
   background:
-    url("../img/ui/kuji/sparkle.webp") calc(50% - var(--hero-h) * .62) 22% / calc(2.6 * var(--u)) no-repeat,
-    url("../img/ui/kuji/sparkle.webp") calc(50% + var(--hero-h) * .6) 14% / calc(2 * var(--u)) no-repeat,
-    url("../img/ui/kuji/sparkle.webp") calc(50% + var(--hero-h) * .7) 78% / calc(2.8 * var(--u)) no-repeat,
-    url("../img/ui/kuji/sparkle.webp") calc(50% - var(--hero-h) * .5) 88% / calc(1.8 * var(--u)) no-repeat;
-  animation: vt-kuji-twinkle 1.9s ease-in-out infinite;
+    url("../img/ui/kuji/sparkle.webp") 12% 33% / 13% no-repeat,
+    url("../img/ui/kuji/sparkle.webp") 80% 69% / 14% no-repeat,
+    url("../img/ui/kuji/sparkle.webp") 16% 79% / 6% no-repeat,
+    url("../img/ui/kuji/sparkle.webp") 76% 28% / 8% no-repeat,
+    url("../img/ui/kuji/sparkle.webp") 88% 49% / 4% no-repeat,
+    url("../img/ui/kuji/sparkle.webp") 31% 59% / 4% no-repeat,
+    url("../img/ui/kuji/sparkle.webp") 24% 24% / 3% no-repeat,
+    url("../img/ui/kuji/sparkle.webp") 63% 81% / 6% no-repeat;
+  mix-blend-mode: screen;
+  animation: vt-kuji-twinkle 3.8s ease-in-out infinite;
 }
-@keyframes vt-kuji-twinkle { 0%, 100% { opacity: .35; } 45% { opacity: 1; } }
+@keyframes vt-kuji-twinkle { 0%, 100% { opacity: .54; } 45% { opacity: 1; } }
 /* 店の名前（左上）とラストワン賞の札（右上）は絵の上に重ねる */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-shop {
   position: absolute;
@@ -235,25 +234,38 @@
   position: relative;
   display: flex;
   flex-flow: row nowrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   gap: calc(.8 * var(--u));
-  height: 100%;
+  width: 100%;
+  height: min(82cqh, 89cqw);
 }
-/* 光の筋（後ろでゆっくり回る） */
+/* 抽選器と同じ虹の反射に、店ごとの色の光を重ねる */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art::before {
   content: "";
   position: absolute;
   z-index: -2;
-  left: 50%;
-  top: 50%;
-  width: calc(28 * var(--u));
-  height: calc(28 * var(--u));
-  margin: calc(-14 * var(--u)) 0 0 calc(-14 * var(--u));
-  background: url("../img/ui/kuji/burst.webp") center / contain no-repeat;
+  width: min(146cqw, 160cqh);
+  aspect-ratio: 1;
+  background:
+    url("../img/ui/kuji/optical-caustic.webp") center / 90% no-repeat,
+    url("../img/ui/kuji/burst.webp") center / contain no-repeat,
+    radial-gradient(closest-side, var(--kb-glow), transparent 55%);
+  background-blend-mode: screen;
+  opacity: .78;
   mix-blend-mode: screen;
-  opacity: .95;
-  animation: vt-kuji-spin 48s linear infinite;
+  animation: vt-kuji-spin 42s linear infinite reverse;
+}
+/* 足元の光溜まり */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: -6%;
+  width: min(78cqw, 85cqh);
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #270f2c99, #ffd27780 28%, #ffbc5d23 51%, #ffde909e 63%, transparent 68%, #fff1c852 77%, transparent 80%);
 }
 @keyframes vt-kuji-spin { to { transform: rotate(360deg); } }
 @keyframes vt-kuji-float { 50% { transform: translateY(calc(-.35 * var(--u))); } }
@@ -263,42 +275,46 @@
   align-items: center;
   justify-content: flex-end;
   height: 100%;
-  filter: drop-shadow(0 0 calc(.5 * var(--u)) #fff8d0) drop-shadow(0 0 calc(1.2 * var(--u)) color-mix(in srgb, var(--kb-glow) 80%, #ffd76a)) drop-shadow(0 calc(.3 * var(--u)) calc(.3 * var(--u)) #000a);
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item > :first-child {
+  filter: drop-shadow(0 0 2px #fff1bb) drop-shadow(0 .3em .5em #19081dd9);
   animation: vt-kuji-float 3.6s ease-in-out infinite;
 }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item:nth-child(2) { animation-delay: -1.2s; }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item:nth-child(3) { animation-delay: -2.4s; }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item.s-is-out { opacity: .38; filter: grayscale(1); animation: none; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item:nth-child(2) > :first-child { animation-delay: -1.2s; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item:nth-child(3) > :first-child { animation-delay: -2.4s; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item.s-is-out > :first-child { opacity: .38; filter: grayscale(1); animation: none; }
 /* 絵の窓（写しの rs-crop）は、高さを枠に合わせ、横長の絵は幅で収める（--crop-ar＝幅÷高さ） */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item .rs-crop { height: min(100%, calc(22 * var(--u) / var(--crop-ar, 1))); }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item :is(.s-kj-art-pack, .s-kj-art-fan) { display: flex; align-items: flex-end; height: 100%; }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item .s-kj-gift { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item .s-kj-gift { width: 30cqw; height: 100%; }
 .vt-sheet-pane[data-kind="shop"] .s-kj-gift { background: url("../img/ui/kuji/gift.webp") center bottom / contain no-repeat; }
-/* 限定台くじ（S賞3種）: 3つを横に並べ、それぞれ絵の右に名前を小さく。店の名前とラストワン賞の札は、この時だけ出さない
-   （ラストワン賞は下の当たる物の一覧にある。絵と名前の場所を空ける） */
-.vt-sheet-pane[data-kind="shop"] .s-kuji-banner:has(.s-kuji-pickup-art.s-many) :is(.s-kuji-shop, .s-kuji-lastone) { display: none; }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many { align-items: center; gap: calc(.5 * var(--u)); width: 100%; }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .s-kuji-pickup-item {
-  flex: 1 1 0;
-  flex-flow: row nowrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: calc(.3 * var(--u));
-  min-width: 0;
-  height: 100%;
+/* 限定台くじは台の下に名前を置く。ラストワン賞は下の一覧で案内する。 */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-hero:has(.s-many)::before { translate: 0 calc(-1.9 * var(--u)); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-hero:has(.s-many) :is(.s-kuji-shop, .s-kuji-lastone) { display: none; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many {
+  gap: calc(.4 * var(--u));
+  height: min(96cqh, 84cqw);
+  padding-bottom: calc(3.8 * var(--u));
 }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .s-kuji-pickup-item > :first-child { flex: none; display: flex; align-items: flex-end; height: 100%; }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .s-kuji-pickup-item .rs-crop { height: min(100%, calc(3.2 * var(--u) / var(--crop-ar, 1))); }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .s-kuji-pickup-item .s-kj-gift { width: calc(4 * var(--u)); height: calc(4 * var(--u)); }
-.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-name {
-  flex: 1 1 auto;
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many::after { width: 115%; bottom: calc(3.8 * var(--u) - 6%); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .s-kuji-pickup-item {
+  position: relative;
+  flex: 1 1 0;
   min-width: 0;
-  margin-bottom: calc(.2 * var(--u));
+}
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-art.s-many .rs-crop { height: min(100%, calc(30cqw / var(--crop-ar, 1))); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-name {
+  position: absolute;
+  top: calc(100% + .6 * var(--u));
+  width: 100%;
   color: #fff3cf;
-  font-size: calc(1.05 * var(--u));
+  font-size: max(10px, calc(1.1 * var(--u)));
   font-weight: 700;
-  line-height: 1.2;
-  text-align: left;
+  line-height: 1.25;
+  text-align: center;
+  background: radial-gradient(ellipse, #17091ff5, #17091f9c 61%, transparent 79%);
+  text-wrap: balance;
+  text-shadow: 0 1px 2px #1d0b27, 0 0 4px #1d0b27;
 }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item.s-is-out .s-kuji-pickup-name { text-decoration: line-through; }
 
@@ -414,7 +430,7 @@
 }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-lastcall { animation: vt-kuji-blink 1.6s ease-in-out infinite; }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-refill { color: #ffe4dc; background: #0006; font-weight: 700; }
-@keyframes vt-kuji-blink { 50% { filter: brightness(1.18); } }
+@keyframes vt-kuji-blink { 50% { filter: brightness(1.1); } }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-oldbox { color: #f3dfb9; font-size: calc(1.1 * var(--u)); line-height: 1.3; }
 /* 玉の残りのゲージ */
 .vt-sheet-pane[data-kind="shop"] .s-kuji-box {
@@ -441,8 +457,11 @@
   box-shadow: 0 0 calc(.5 * var(--u)) color-mix(in srgb, var(--kb-glow) 70%, transparent);
 }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-box-count { color: #fff; font-size: calc(1.2 * var(--u)); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* S賞が残っていない時は光も止める */
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner:has(.s-kuji-top-prize.s-is-out) :is(.s-kuji-hero, .s-kuji-pickup-art)::before { opacity: .2; animation: none; }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner:has(.s-kuji-top-prize.s-is-out) :is(.s-kuji-hero, .s-kuji-pickup-art)::after { display: none; }
 /* 売り切れ: 絵を暗く、ゲージの字を目立たせる */
-.vt-sheet-pane[data-kind="shop"] .s-kuji-banner.s-is-empty .s-kuji-hero { opacity: .45; filter: grayscale(.8); }
+.vt-sheet-pane[data-kind="shop"] .s-kuji-banner.s-is-empty .s-kuji-hero { opacity: .7; filter: grayscale(.8); }
 .vt-sheet-pane[data-kind="shop"] .s-kuji-banner.s-is-empty .s-kuji-box-count { color: #ffd0c4; font-size: calc(1.2 * var(--u)); }
 
 /* ── 当たる物（A・B・C賞とラストワン賞。賞の玉の色ごとに1行） ── */
@@ -602,8 +621,11 @@
   text-shadow: none;
 }
 
+body.reduce-shake .vt-sheet-pane[data-kind="shop"] :is(.s-kuji-hero, .s-kuji-top-prize)::after,
+body.reduce-shake .vt-sheet-pane[data-kind="shop"] .s-kuji-lastcall { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .vt-sheet-pane[data-kind="shop"] :is(.s-kuji-hero, .s-kuji-pickup-art, .s-kuji-top-prize)::before,
   .vt-sheet-pane[data-kind="shop"] :is(.s-kuji-hero, .s-kuji-top-prize)::after,
-  .vt-sheet-pane[data-kind="shop"] :is(.s-kuji-pickup-item, .s-kuji-lastcall) { animation: none; }
+  .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item > :first-child,
+  .vt-sheet-pane[data-kind="shop"] .s-kuji-lastcall { animation: none; }
 }
