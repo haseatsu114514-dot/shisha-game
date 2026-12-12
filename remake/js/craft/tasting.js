@@ -1,4 +1,5 @@
 import { JUDGE_TASTING } from "../core/judge-preferences.js";
+import { assistEffect } from "./retry-assist-level.js";
 
 export const blendTasting = (common, specialty) => common * .8 + specialty * .2;
 
@@ -66,5 +67,8 @@ export function tastingScore(cs, round, judge, common) {
   // 得意な時点を過ぎても、その回の出来が専門評価の半分を占める。
   const focus = JUDGE_TASTING[judge].round;
   const specialty = round > focus ? (points(tastingAt(cs, focus)) + points(cup)) / 2 : points(cup);
-  return blendTasting(common, specialty);
+  // 減点の一部だけを審査で大目に見る。元の工程点と専門点、同点判定の出来栄えはそのまま。
+  const { reliefRate, reliefCap } = assistEffect(cs);
+  const relief = cs.failed || common <= 0 || common >= 100 ? 0 : Math.min(reliefCap, (100 - common) * reliefRate);
+  return blendTasting(common + relief, specialty);
 }

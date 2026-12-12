@@ -34,6 +34,25 @@ for (const [id, weights] of Object.entries(SPECIALTIES)) {
   assert.equal(tastingScore({ ...cs, careHistory: [] }, 3, id, 80), 80);
 }
 assert.equal(tastingAt({ ...cs, careHistory: [{ score: 50, inZone: false }] }, 2), null);
+// 再挑戦は、工程の減点から上限までを審査の時だけ戻す。試喫の感想も実測値も変えない。
+for (const [level, rate, cap] of [[1, .2, 2], [2, .3, 4]]) {
+  const assisted = { ...clone(cs), retryAssist: true, retryAssistLevel: level };
+  const saved = clone(assisted);
+  for (const round of [1, 2, 3]) {
+    assert.deepEqual(tastingAt(assisted, round), tastingAt(cs, round));
+    for (const judge of Object.keys(SPECIALTIES)) {
+      for (const [common, relief] of [[0, 0], [60, cap], [95, 5 * rate], [100, 0]]) {
+        const normal = tastingScore(cs, round, judge, common);
+        const easier = tastingScore(assisted, round, judge, common);
+        assert(Math.abs(easier - normal - relief * .8) < 1e-8);
+        assert.equal(tastingScore({ ...assisted, failed: true }, round, judge, common), normal);
+      }
+    }
+  }
+  assert.equal(tastingScore(assisted, 0, "sensu", 70), 70);
+  assert.equal(tastingScore({ ...assisted, tastingVersion: undefined }, 3, "sensu", 70), 70);
+  assert.deepEqual(assisted, saved);
+}
 const flavor = session();
 Object.assign(flavor.pull.tasting, { aroma: 40, taste: 25 });
 assert(tastingScore(flavor, 1, "uezono", 80) < tastingScore(cs, 1, "uezono", 80));

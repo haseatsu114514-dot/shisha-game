@@ -7,10 +7,10 @@ assert.equal(RETRY_ASSIST_MAX_LEVEL, 2);
 assert.deepEqual([...RETRY_ASSIST_NAMES], ["ノーマル", "イージー", "ベリーイージー"]);
 assert.deepEqual([0, 1, 2, 3, 5, 6, 8, 9, 30].map(retryAssistLevelFor), [0, 1, 1, 1, 1, 2, 2, 2, 2]);
 assert.deepEqual([undefined, null, NaN, -3, 3.9].map(retryAssistLevelFor), [0, 0, 0, 0, 1]);
-// ベリーイージーは針がさらに遅く・判定がさらに広く・冷え方がさらに穏やか。
-assert.deepEqual({ ...RETRY_ASSIST_EFFECTS[0] }, { slow: 1, window: 1, holesGood: 1, cool: 1 });
-assert.deepEqual({ ...RETRY_ASSIST_EFFECTS[1] }, { slow: 1.5, window: 1.75, holesGood: 1.5, cool: .5 });
-assert.deepEqual({ ...RETRY_ASSIST_EFFECTS[2] }, { slow: 3.2, window: 4, holesGood: 3.2, cool: .2 });
+// ベリーイージーは針がさらに遅く、判定が広い。試喫時に大目に見る減点も増える。
+assert.deepEqual({ ...RETRY_ASSIST_EFFECTS[0] }, { slow: 1, window: 1, holesGood: 1, reliefRate: 0, reliefCap: 0 });
+assert.deepEqual({ ...RETRY_ASSIST_EFFECTS[1] }, { slow: 1.1, window: 1.15, holesGood: 1.15, reliefRate: .2, reliefCap: 2 });
+assert.deepEqual({ ...RETRY_ASSIST_EFFECTS[2] }, { slow: 3.2, window: 4, holesGood: 3.2, reliefRate: .3, reliefCap: 4 });
 assert.equal(RETRY_ASSIST_EFFECTS.length, RETRY_ASSIST_MAX_LEVEL + 1);
 // その一台の段。段を持たない旧保存の救済はイージー、救済なしは段を持っていても0。範囲外は丸める。
 assert.equal(assistLevelOf(null), 0);

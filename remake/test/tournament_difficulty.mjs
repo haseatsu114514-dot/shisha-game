@@ -16,17 +16,27 @@ function simulate(chapter, level, votes = "classic") {
     return r.wins / r.n;
   };
   assert.equal(rate("perfect"), 1, `第${chapter}章で正確に操作した台が勝ち切れない`);
+  if (level === 1) {
+    const mid = rows.find(row => row.operation === "mid");
+    assert.equal(mid.winMargins.within3, mid.wins, `第${chapter}章の勝利時に2位との表示差が3点を超えた`);
+    assert(mid.lossMargins.median <= 3, `第${chapter}章の敗北時に首位との差が広すぎる`);
+  }
   return rate("mid");
 }
 
 let previous = 1;
-for (const [chapter, target] of [[1, .6], [2, .5], [3, .4], [4, .3]]) {
+let previousEasy = 1;
+for (const [chapter, target, easyTarget] of [[1, .6, .8], [2, .5, .75], [3, .4, .7], [4, .3, .6]]) {
   const normal = simulate(chapter, 0);
   const easy = simulate(chapter, 1);
   assert(Math.abs(normal - target) < .08, `第${chapter}章の勝率 ${normal} が目標 ${target} から離れすぎている`);
   assert(normal < previous, `第${chapter}章で前の大会より勝率が下がらない`);
-  assert(easy > normal + .1 && easy >= .65, `第${chapter}章でイージーの効果が薄い ${easy}`);
+  // イージーでも章を追って手応えが増す。第4章の目安は従来の下限65%から約60%に変更。
+  assert(easy > normal + .1 && easy < previousEasy, `第${chapter}章のイージーの段階が不適切 ${easy}`);
+  assert(Math.abs(easy - easyTarget) < .07, `第${chapter}章のイージー勝率 ${easy} が目安から離れすぎている`);
+  previousEasy = easy;
   previous = normal;
 }
 assert(Math.abs(simulate(1, 0, "sakurai") - .6) < .08);
-console.log("PASS: normal tournament progression, both Chapter 1 styles and optional easier retries");
+assert(Math.abs(simulate(1, 1, "sakurai") - .8) < .07);
+console.log("PASS: normal and easy progression, both Chapter 1 styles, close wins and losses");
