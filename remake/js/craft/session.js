@@ -80,6 +80,7 @@ export function newSession(mode) {
   const steamVariation = craftTest.auto === "burn" ? { offset: .05, transfer: 1.08 } : rollSteamVariation();
   const cs = {
     mode,
+    ...(mode === "tournament" && state.chapter <= 4 ? { tastingVersion: 1 } : {}),
     craftVersion: GAME_CRAFT_VERSION,
     ...(growthLesson(state,"M-B3")?{blindVariance:rand(-LESSON_TUNING.blindSwing,LESSON_TUNING.blindSwing)}:{}),
     chapter: state.chapter,

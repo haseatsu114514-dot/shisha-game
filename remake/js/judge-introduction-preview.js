@@ -23,7 +23,7 @@ const judges = {
   sensu: {
     name: "千須 豪", role: "大会審査員長", type: "総合審査型", icon: "focus", face: "serious", accent: "#edd2a0",
     taste: null,
-    criteria: [["狙いの再現", "focus", 3, "狙いどおりの仕上がり"], ["煙の量", "thin", 2], ["提供速度", "clock", 1, "提供の速さ"]],
+    criteria: [["吸い心地", "focus", 3, "力まずに吸い続けられるか"], ["煙の量", "thin", 1], ["味の持ち", "clock", 3, "最後まで味が残るか"]],
   },
   emil: {
     name: "エミル・ユルマズ", role: "トプハーネの元職人", type: "持続重視型", icon: "clock", face: "normal", accent: "#c6b8f9",

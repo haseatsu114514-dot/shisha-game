@@ -1,6 +1,7 @@
 import { drawMatchBonus } from "../craft/draw-feel.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
+import { tastingScore } from "../craft/tasting.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
 import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
@@ -121,9 +122,10 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     observeRivalScore(base, carryP, 2, lifted);
     return [id, lifted];
   }));
-  quality.hajime = bounded(performance);
+  const common = { ...quality, hajime: bounded(performance) };
   const lastVotes = {}, judges = chapterTwoJudges(p), prefer = {}, amounts = {};
   for (const [judgeIndex, judge] of judges.entries()) {
+    const quality = { ...common, hajime: tastingScore(p.craft, round, judge, common.hajime) };
     const bias = CH2_JUDGE_BIAS[judge];
     const hajimeScore = prefByJudge && judge in prefByJudge
       ? evaluateJudgeScore(judge, quality.hajime, prefByJudge[judge])
@@ -142,7 +144,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     amounts[judge] = amount;
     prefer[judge] = [...CONTESTANTS].sort((a, b) => scoreOf(b) - scoreOf(a) || byChapterTwoTie(a, b));
   }
-  p.quality = quality;
+  p.quality = common;
   // 接戦の試合（VBD04）は、審査の票で順位を決め、見せる票は差を詰めて配る。
   const shown = closeRaceVotes(p, { judges, contestants: CONTESTANTS, picks: lastVotes, prefer, amounts,
     final: round === SPEND.length - 1, rank: judged => standings({ ...p, votes: judged }).map(row => row.id) });

@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { SPECIALTIES, tastingAt, tastingScore } from "../js/craft/tasting.js";
+import { JUDGE_TASTING } from "../js/core/judge-preferences.js";
+import { beginCh1Votes, castCh1Votes, sakuraiMine } from "../js/craft/ch1-votes.js";
+import { newState } from "../js/core/state.js";
+import * as chapterTwo from "../js/chapters/ch2-tournament-state.js";
+import * as chapterThree from "../js/chapters/ch3-tournament-state.js";
+import { chapterFourJudgeQuality } from "../js/chapters/ch4-tournament-state.js";
+import { improvementOf } from "../js/craft/advice.js";
+
+const clone = value => JSON.parse(JSON.stringify(value));
+const sum = values => Object.values(values).reduce((a, b) => a + b, 0);
+const ideal = { score: 95, temp: .54, inZone: true, thermal: 95 };
+const hot = { score: 42, temp: .8, inZone: false, over: true, thermal: 42 };
+const cold = { score: 42, temp: .3, inZone: false, under: true, thermal: 42 };
+const session = () => ({
+  tastingVersion: 1, mode: "tournament", chapter: 1, pack: "normal",
+  mix: { lemon: 10, mint: 2 }, mixInfo: { score: 85 }, holes: { skipped: true },
+  heat: { score: 93 }, stats: { craftQuality: 82 }, servedQuality: 82, total: 90,
+  pull: { ...ideal, tasting: { aroma: 87, taste: 55, smoke: 68, draw: 75, duration: 55,
+    heatStability: 84, burnRisk: 16, craftQuality: 82 } },
+  careHistory: [{ ...ideal }, { ...ideal }],
+});
+const cs = session(), first = tastingAt(cs, 1);
+assert.deepEqual(Object.keys(SPECIALTIES).sort(), Object.keys(JUDGE_TASTING).sort());
+assert.equal(tastingAt(cs, 0), null);
+assert.equal(tastingAt(cs, 4), null);
+for (const [id, weights] of Object.entries(SPECIALTIES)) {
+  assert.equal(sum(weights), 100);
+  const specialty = Object.entries(weights).reduce((n, [k, w]) => n + first[k] * w / 100, 0);
+  assert(Math.abs(tastingScore(cs, 1, id, 80) - (64 + specialty * .2)) < 1e-8);
+  assert.equal(tastingScore(cs, 0, id, 80), 80);
+  assert.equal(tastingScore({ ...cs, tastingVersion: undefined }, 1, id, 80), 80);
+  assert.equal(tastingScore({ ...cs, careHistory: [] }, 3, id, 80), 80);
+}
+assert.equal(tastingAt({ ...cs, careHistory: [{ score: 50, inZone: false }] }, 2), null);
+const flavor = session();
+Object.assign(flavor.pull.tasting, { aroma: 40, taste: 25 });
+assert(tastingScore(flavor, 1, "uezono", 80) < tastingScore(cs, 1, "uezono", 80));
+assert.equal(tastingScore(flavor, 1, "dr_charcoal", 80), tastingScore(cs, 1, "dr_charcoal", 80));
+Object.assign(flavor.pull.tasting, { aroma: 87, taste: 100 });
+Object.assign(flavor.pull, { temp: .59, thermal: 77 });
+assert.deepEqual(tastingAt(flavor, 1), first, "十分な濃さを超えても加点せず、適温内の上下も同格");
+
+const fast = session(), slow = session();
+fast.pack = "fluffy";
+slow.pack = "firm";
+slow.pull.tasting.duration += 10;
+assert(tastingAt(fast, 1).aroma > tastingAt(slow, 1).aroma);
+assert(tastingAt(fast, 3).aroma < tastingAt(slow, 3).aroma);
+assert(tastingAt(fast, 3).faded && !tastingAt(slow, 3).faded);
+assert.match(improvementOf(fast), /均等に詰め/);
+assert(tastingScore(slow, 3, "sensu", 85) > tastingScore(fast, 3, "sensu", 85));
+
+const restored = clone(cs);
+restored.careHistory[0] = hot;
+const hotCup = tastingAt(restored, 2);
+assert(hotCup.draw < first.draw);
+assert(tastingAt(restored, 3).recovered);
+assert(tastingAt(restored, 3).heatStability > hotCup.heatStability);
+assert(tastingScore(restored, 3, "dr_charcoal", 80) > tastingScore(restored, 2, "dr_charcoal", 80));
+restored.careHistory[1] = cold;
+restored.stats.aroma = 0;
+assert(tastingAt(restored, 3).smoke < hotCup.smoke);
+assert.deepEqual(tastingAt(restored, 2), hotCup);
+assert.deepEqual(tastingAt(restored, 1), first, "調整で最初の香りを上書きしない");
+assert.deepEqual(tastingAt({ ...restored, careHistory: [{ ...hot, score: 30, extraPulls: 2 }] }, 2),
+  hotCup, "熱の判定に吸いすぎの減点を重ねない");
+assert.equal(sakuraiMine(cs, 1).uezono, Math.round(100 * tastingScore(cs, 1, "uezono", (5 * 82 + 3 * 95) / 8)) / 100);
+assert.notEqual(sakuraiMine(cs, 2).uezono, sakuraiMine(cs, 2).dr_charcoal);
+for (const name of ["sensu", "dr_charcoal", "da_silva", "emil"]) {
+  assert(chapterFourJudgeQuality(cs, 3, name) > chapterFourJudgeQuality(restored, 3, name));
+}
+for (const style of ["classic", "sakurai"]) {
+  const attempt = {};
+  beginCh1Votes(attempt, { style });
+  for (let r = 0; r < 3; r++) assert(castCh1Votes(attempt, r, cs));
+  const loaded = clone(attempt);
+  assert(castCh1Votes(loaded, 3, clone(cs)));
+  assert(castCh1Votes(attempt, 3, cs));
+  assert(!castCh1Votes(loaded, 3, cs));
+  assert.deepEqual(loaded, attempt);
+  const { votes, lastPoint, result } = loaded.voteAttempt;
+  for (const row of Object.values(votes)) assert.equal(sum(row), 10);
+  assert.equal(lastPoint, "hajime");
+  assert.equal(result.rows.reduce((n, row) => n + row.points, 0), 34);
+}
+// 同じ工程点・対戦相手でも試喫が実際の投票に効く。途中保存で試喫順や票は変えない。
+for (const [chapter, rules] of [[2, chapterTwo], [3, chapterThree]]) {
+  const state = Object.assign(newState(), { chapter, weatherSeed: 1 });
+  const start = rules.startAttempt(state, { ...session(), chapter });
+  function pointsFor(value) {
+    const p = clone(start);
+    Object.assign(p.craft.pull.tasting, { aroma: value, smoke: value, draw: value,
+      duration: value, heatStability: value, burnRisk: 100 - value });
+    for (let r = 0; r < 3; r++) assert(rules.castVotes(p, r, 85));
+    const restored = clone(p);
+    assert(rules.castVotes(restored, 3, 85));
+    assert(rules.castVotes(p, 3, 85));
+    assert.deepEqual(restored.votes, p.votes);
+    for (const row of Object.values(p.votes)) assert.equal(sum(row), 10);
+    return Object.values(p.judged).reduce((n, row) => n + row.hajime, 0);
+  }
+  assert(pointsFor(85) > pointsFor(20));
+}
+console.log("PASS: tasting, specialist scores, heat recovery, flavor evolution, saved ballots and vote budgets");

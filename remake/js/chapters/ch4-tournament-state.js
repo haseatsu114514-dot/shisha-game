@@ -2,6 +2,7 @@
 import { drawMatchBonus } from "../craft/draw-feel.js";
 import { difficultyForRun, liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
+import { tastingScore } from "../craft/tasting.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes, baseVoteOf } from "./tournament-base-votes.js";
@@ -24,6 +25,9 @@ export const CH4_JUDGE_WEIGHTS = Object.freeze({
   emil: Object.freeze([15, 15, 15, 15, 25, 15]),
   dr_charcoal: Object.freeze([10, 25, 10, 20, 25, 10]),
 });
+// 世界大会の基礎点は4席の工程比重を平均。専門点で一人ずつの違いを出す。
+const CH4_COMMON_WEIGHTS = CH4_JUDGE_WEIGHTS.sensu.map((_, i) =>
+  CH4_JUDGES.reduce((sum, id) => sum + CH4_JUDGE_WEIGHTS[id][i], 0) / CH4_JUDGES.length);
 export const CH4_LEGACY_RIVAL_CURVE = Object.freeze({
   naru: Object.freeze([86, 91, 92, 87.5]),
   master_hookah: Object.freeze([87, 87, 87, 87]),
@@ -166,9 +170,11 @@ export function chapterFourJudgeQuality(craft, round, judge) {
     (i !== 0 || !craft.holes?.skipped) && (i < 2 || i <= round + 1 || (i === 5 && round === 3)));
   if (available.some(i => !Number.isFinite(values[i]) || values[i] < 0 || values[i] > 100))
     throw new ChapterSaveError(4, "世界大会の工程成績が不足しています", "_ch4.match.craft / judge quality");
-  const weights = CH4_JUDGE_WEIGHTS[judge];
+  const weights = round && craft.tastingVersion === 1
+    ? CH4_COMMON_WEIGHTS : CH4_JUDGE_WEIGHTS[judge];
   const sum = available.reduce((n, i) => n + weights[i], 0);
-  return available.reduce((n, i) => n + values[i] * weights[i], 0) / sum;
+  const base = available.reduce((n, i) => n + values[i] * weights[i], 0) / sum;
+  return tastingScore(craft, round, judge, base);
 }
 
 export function chapterFourStandings(p) {

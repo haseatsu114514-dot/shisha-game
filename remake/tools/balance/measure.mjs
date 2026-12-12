@@ -141,6 +141,7 @@ function setup(profile, build = null) {
   assert.equal(mastery.masteryLevel(state,task,DB.flavorById),2);
   if(chapter!==5) assert.equal(mastery.masteryLevel(state,'mint',DB.flavorById),1);
   return {mode:'tournament',chapter,condition:condition.STAMINA_CONDITIONS.green,
+    ...(chapter<=4?{tastingVersion:1}:{}),
     ...(chapter===5?{craftVersion:'sakurai',orderFlavorIds:['double_apple'],water:WATER.neutral}:{}),
     equip:{bowl:'silicone_bowl',hms:'lotos_hagal',charcoal:'flat_charcoal'},
     mix:{...mix},pack:'normal',place:'triangle',foilOptIn:false,
@@ -203,12 +204,19 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const extraTry = rankBalance && Math.abs(residual) > .105 ? 1 : 0;
     const pulls = (round === 0 ? 3 : 1) + extraTry;
     const safe=(round===0?3:2)+thermal.makerMixProfile(cs).safePullsBonus;
-    const result={round,temp,pulls,...(rankBalance ? {extraPulls:Math.max(0,pulls-safe)} : {}),...conditions.pullResult(temp,pulls,0,bands,safe)};
+    const result={round,temp,pulls,over:temp>bands.ideal[1],under:temp<bands.ideal[0],
+      ...(rankBalance ? {extraPulls:Math.max(0,pulls-safe)} : {}),...conditions.pullResult(temp,pulls,0,bands,safe)};
     // pull.js と同じ: 桜井式の大会では、攻めの帯の中で終えた一口は温度を満点として扱い、審査に上積みする。
     if(range){result.attack=attackBand.inAttackRange(temp,range);if(result.attack)result.score=Math.max(result.score,attackBand.attackScore(pulls,safe));}
     return result;
   };
   const attempt={};
+  // 提供時の一口は、後の調整で変化する完成品とは別に記録する。
+  const serve=()=>{
+    cs.pull=finishThermal(0);cs.pullDone=true;
+    cs.pull.tasting=score.computeShisha(cs);
+    cs.tournamentStory={seen:[],servedAroma:cs.pull.tasting.aroma};
+  };
   let tied=false;
   if(chapter===5) {
     cs.pull=finishThermal(0);
@@ -228,7 +236,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     assert(ch4State.startChapterFourCraft(value,cs));
     const finish=()=>{ch4State.beginChapterFourStep(value);ch4State.finishChapterFourStep(value,cs);};
     for(let step=0;step<8;step++) finish();
-    cs.pull=finishThermal(0);cs.pullDone=true;cs.servedQuality=score.computeShisha(cs).craftQuality;finish();
+    serve();cs.servedQuality=cs.pull.tasting.craftQuality;finish();
     cs.careHistory=[finishThermal(1)];finish();
     cs.careHistory.push(finishThermal(2));cs.stats=score.computeShisha(cs);score.finalize(cs);finish();
     const result=value.flags._ch4.match.result;
@@ -240,6 +248,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const p={personalBallots:true,comparisonBallot:true,closeRace:true,votes:Object.fromEntries(tv.JUDGES.map(j=>[j,Object.fromEntries(tv.CONTESTANTS.map(c=>[c,0]))])),voted:0,baseVotes:Object.fromEntries(tv.CONTESTANTS.map(c=>[c,1]))};
     p.rivalForm=drawRivalForm(Object.keys(tv.RIVAL_QUALITY),seed,chapter,1);
     if(chapter===3) Object.assign(p,{rulesVersion:ch3Votes.TOURNAMENT_RULES_VERSION,tastingPlan:ch3Votes.buildTastingPlan(Math.floor(rng()*0x100000000))});
+    p.craft=cs;
     const cast=(round,quality)=>chapter===2?tv.castVotes(p,round,quality):tv.castVotes(p,round,quality,null,0);
     const partial=round=>{
       if(round===3) return score.finalize(cs).total;
@@ -249,7 +258,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
       return parts.reduce((sum,value)=>sum+value,0)/(parts.length||1);
     };
     assert.equal(cast(0,partial(0)),true);
-    cs.pull=finishThermal(0);cs.pullDone=true;
+    serve();
     assert.equal(cast(1,partial(1)),true);
     cs.careHistory=[finishThermal(1)];
     assert.equal(cast(2,partial(2)),true);
@@ -257,24 +266,20 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     assert.equal(cast(3,partial(3)),true);
     const rows=tv.standings(p);
     attempt.voteAttempt={result:{rank:rows.find(row=>row.id==='hajime').rank,rows}};
-  } else if(voteStyle==='sakurai') {
-    // 桜井式は各回をその回の工程で決めるので、ch1.js と同じ順で投票する（提供の回は調整前の完成品）。
-    ch1Votes.beginCh1Votes(attempt,{style:'sakurai',rivalForm:drawRivalForm(Object.keys(ch1Votes.CH1_RIVALS),seed,1,1)});
-    assert.equal(ch1Votes.castCh1Votes(attempt,0,cs),true);
-    cs.pull=finishThermal(0);cs.pullDone=true;
-    cs.stats=score.computeShisha(cs);
-    assert.equal(ch1Votes.castCh1Votes(attempt,1,cs,{serveBonus:score.bonusOf(cs).bonus}),true);
-    cs.stats=null;
-    cs.careHistory=[finishThermal(1),finishThermal(2)];
-    score.finalize(cs);
-    for(let round=2;round<4;round++) assert.equal(ch1Votes.castCh1Votes(attempt,round,cs),true);
   } else {
-    cs.pull=finishThermal(0);cs.pullDone=true;
-    ch1Votes.beginCh1Votes(attempt,{rivalForm:drawRivalForm(Object.keys(ch1Votes.CH1_RIVALS),seed,1,1)});
-    const serveBonus=score.bonusOf(cs).bonus;
-    cs.careHistory=[finishThermal(1),finishThermal(2)];
+    // ch1.js と同じく、品質はその回までの調整だけで計算する。
+    ch1Votes.beginCh1Votes(attempt,{style:voteStyle,rivalForm:drawRivalForm(Object.keys(ch1Votes.CH1_RIVALS),seed,1,1)});
+    serve();
+    assert.equal(ch1Votes.castCh1Votes(attempt,0,cs),true);
+    cs.stats=cs.pull.tasting;
+    assert.equal(ch1Votes.castCh1Votes(attempt,1,cs),true);
+    cs.careHistory=[finishThermal(1)];
+    cs.stats=score.computeShisha(cs);
+    assert.equal(ch1Votes.castCh1Votes(attempt,2,cs),true);
+    cs.careHistory.push(finishThermal(2));
+    cs.stats=null;
     score.finalize(cs);
-    for(let round=0;round<4;round++) assert.equal(ch1Votes.castCh1Votes(attempt,round,cs,{serveBonus}),true);
+    assert.equal(ch1Votes.castCh1Votes(attempt,3,cs),true);
   }
   const outcome=attempt.voteAttempt.result;
   assert.equal(cs.foilSkipped,true);

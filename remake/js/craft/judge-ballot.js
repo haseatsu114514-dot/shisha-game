@@ -8,7 +8,7 @@ import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
-import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment } from "./judge-ballot-comment.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment, ballotTastingComment } from "./judge-ballot-comment.js";
 import { feedbackLine, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
@@ -299,8 +299,9 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       lane.node.classList.remove("hit");
     }
     comment.classList.add("pending");
-    // 工程と配合を分担し、最終回では制作ランクにも一言返す。
-    const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
+    // 試喫を重視する回は本人の感想。それ以外では工程、配合、最終回の制作ランクを分担する。
+    const tasting = ballotTastingComment(judge, round, craft, to);
+    const temperature = tasting || (index === processSeat ? ballotTemperatureComment(judge, round, craft) : null);
     const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
     const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
     if (!to.length && judge === "sensu" && round === 1) line.textContent = "……票は、一口吸ってからだ。";

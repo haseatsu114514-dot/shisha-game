@@ -1,6 +1,7 @@
 import { drawMatchBonus } from "../craft/draw-feel.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
+import { tastingScore } from "../craft/tasting.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
 import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
@@ -186,6 +187,11 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       || CONTESTANTS.reduce((sum, id) => sum + row[id], 0) !== spend.slice(0, round).reduce((sum, n) => sum + n, 0)) {
       throw new ChapterSaveError(3, "審査員の持ち点が不足しています", "_ch3_tournament.votes." + judge);
     }
+    // 新しい台では上園の一口目の評価を専門点に含め、香り補正を二重に掛けない。
+    const player = p.craft?.tastingVersion === 1
+      ? tastingScore(p.craft, round, judge, quality.hajime)
+      : judge === "uezono" && Number.isFinite(servedAroma)
+        ? quality.hajime + (servedAroma - quality.hajime) * .15 : quality.hajime;
     // 最初の票は吸い出し・提供前の手元評価。残り香は一口目以降だけ効く。
     const tactic = round === 0 ? null : tastingEffect(plan[judge], judge);
     const drawBonus = drawMatchBonus(judge, round, p.craft);
@@ -193,10 +199,8 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       const pref = id === "hajime" ? boundedPref(prefByJudge?.[judge]) : 0;
       const citrus = id === "ayatori" ? profile.citrus : 0;
       const contrast = id === tactic?.affected ? tactic.delta : 0;
-      // 上園は提供時の香りを15%見る。香りの個別記録がない台では通常の品質点を使う。
-      const aroma = judge === "uezono" && id === "hajime" && Number.isFinite(servedAroma)
-        ? (servedAroma - quality[id]) * 0.15 : 0;
-      return bounded(quality[id] + 20 * profile.prefWeight * pref + citrus + contrast + aroma + (id === "hajime" ? drawBonus : 0));
+      const base = id === "hajime" ? player + drawBonus : quality[id];
+      return bounded(base + 20 * profile.prefWeight * pref + citrus + contrast);
     };
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, tieOrder,

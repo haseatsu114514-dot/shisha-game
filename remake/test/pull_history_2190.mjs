@@ -96,6 +96,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     "./heat.js": { HEAT_GRADES },
     "./heat_logic.js": { replacementCoals },
     "./conditions.js": conditions,
+    "./score.js": await import("../js/craft/score.js"),
     "./fx.js": { impact: noop, exhale: async () => false, smokeRing: () => false },
     "./art.js": art,
     "./thermometer.js": { buildThermometer: () => ({ root: new Node(), update: noop, preview: value => { metrics.preview = value; }, pop: noop }) },
@@ -231,6 +232,21 @@ for (const { grade, hits } of [{ grade: "early", hits: 0 }, { grade: "just", hit
   }
 }
 console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four runaway cells");
+
+// 本番の吸い出しの終了時に試喫のための一台を固定する。後から届く調整結果では更新しない。
+{
+  const h = await harness({ tournament: true }), cs = fresh(480);
+  Object.assign(cs, { mode: "tournament", chapter: 1, tastingVersion: 1,
+    holes: { skipped: true, outerEven: 1 }, mixInfo: { score: 90, total: 12, intensity: 5 } });
+  await h.run(cs, 0, [.5, .5]);
+  const served = JSON.parse(JSON.stringify(cs.pull.tasting));
+  assert(Number.isFinite(served.craftQuality) && Number.isFinite(served.duration));
+  assert(Number.isFinite(cs.pull.thermal));
+  await h.run(cs, 1, [], 1, { skipPull: true });
+  assert(Number.isFinite(cs.careHistory[0].thermal));
+  assert.deepEqual(cs.pull.tasting, served);
+  assert.equal(cs.careHistory[0].tasting, undefined);
+}
 
 // #4884: 全章の大会は2回の調整を維持し、各回の吸いは任意。同じ温度・葉・在庫の実計算を通す。
 for (const chapter of [1, 2, 3, 4, 5]) {

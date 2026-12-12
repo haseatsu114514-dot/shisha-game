@@ -1,4 +1,5 @@
 import { startNaruFinish, recordNaruFinish } from "../core/naru-finish.js";
+import { computeShisha } from "./score.js";
 import { faceIconUrl } from "../core/data.js";
 import { audienceFor } from "./audience.js";
 import { craftContext } from "./context.js";
@@ -1256,9 +1257,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return true;
   }
 
-  let { inZone, optimal, attackBand, attack, score } = evaluatePull();
+  let { inZone, optimal, attackBand, attack, score, thermal } = evaluatePull();
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  if (cs.tastingVersion === 1) cs[mode.store].thermal = thermal;
   if (!mode.drift) {
     cs.pull.rankBonus = rankBonus;
     cs.pull.optimalWidth = bands.optimal[1] - bands.optimal[0];
@@ -1275,6 +1277,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, score, mode.title);
   if (mode.store === "pull") {
     cs.pullDone = true;
+    if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
     const naruFinished = recordNaruFinish(cs, bands, { automatic: !!autoSkill() });
     refreshBench();
     tickerSay(attack ? "パッキー「攻めたーッ！ 帯のギリギリで出してきたーッ！」" : inZone ? "パッキー「きた〜！ 煙の立ち方が変わりましたよ〜♪」" : "パッキー「おっと、ちょっと温度が怪しいか〜！？」");
