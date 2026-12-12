@@ -11,7 +11,7 @@ import { FloorScene } from "./floor-scene.js";
 import { esc, plain, ICONS, icon } from "./stage-kit.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { floorResult } from "../../daily/tonari-floor-model.js";
-import { state } from "../../core/state.js";
+import { config, state } from "../../core/state.js";
 import { DB } from "../../core/data.js";
 import { hasMetCharacter } from "../../core/title-art-unlock.js";
 import { showScreen, clearScreen } from "../../core/ui.js";
@@ -102,6 +102,7 @@ export async function runVerticalFloor({
     let done = false, raf = 0, scene = null;
     const phone = {
       el, fixed: false, extOpts: {},
+      seVolume: () => config.mute || config.muted ? 0 : config.seVolume,
       loadRep: (id) => floorRep(owner, id),
       saveRep: (id, rep) => { pendingRep = { id, rep }; },
       seenGuests: readGalleryProgress().floorGuests,
@@ -125,12 +126,25 @@ export async function runVerticalFloor({
       el.style.height = `${Math.min(h, fu * 92)}px`;
       scene?.relayout?.();
     };
-    const onClick = (event) => scene?.onClick(event);
+    // マウスで押した卓や、矢印で移る前のボタンを Enter で再び押さないようにする。
+    // Tab で選んだボタンの操作はブラウザに任せる。
+    const blurButton = () => {
+      if (root.activeElement?.matches("button")) root.activeElement.blur();
+    };
+    const onClick = (event) => {
+      if (event.detail > 0) blurButton();
+      scene.onClick(event);
+    };
     const onKey = (event) => {
       if (done || !scene) return;
       const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
-      if (dir) { event.preventDefault(); scene.move(dir); return; }
-      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); scene.pressA(); return; }
+      if (dir) { event.preventDefault(); blurButton(); scene.move(dir); return; }
+      if (event.key === "Enter" || event.key === " ") {
+        if (root.activeElement?.matches("button:focus-visible")) return;
+        event.preventDefault();
+        scene.pressA();
+        return;
+      }
       if (scene.onKey?.(event.key)) event.preventDefault();
     };
     const tick = (now) => {

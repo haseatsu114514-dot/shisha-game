@@ -7,6 +7,7 @@
 //     （保存・反映は元の処理がそのまま行う。進行・判定・セーブには触れない）
 //   - 元の CSS は #stage の中でしか効かないので、写しは look-vertical-sheet.css の .vt-sheet-pane の規則だけで組む。
 //     元のクラスは「s-元の名前」として写しに付ける（画面ごとの見た目の調整に使う）
+import { sourceSize, stageParked } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity } from "../../daily/phone.js";
@@ -23,7 +24,7 @@ const PICTO = /(?![♡♥★☆♪])[\u{1F000}-\u{1FAFF}\u{2300}-\u{23FF}\u{2600
 const WORDS = { "\u23F1": "時間" };
 const clean = (value) => String(value || "").replace(/[\u23F1]/gu, (mark) => WORDS[mark]).replace(PICTO, "");
 const text = (node) => clean(node?.textContent || "").replace(/\s+/g, " ").trim();
-const shown = (node) => !!node && node.getClientRects().length > 0;
+
 // 写しに引き継ぐ状態（押している・選んでいる・開いている）
 const STATE_ATTRS = ["aria-pressed", "aria-checked", "aria-selected", "aria-expanded", "aria-current", "data-errand-target"];
 
@@ -54,7 +55,7 @@ function liveSheet() {
 function describe(src) {
   if (src.matches(".lime-affinity-reply")) return { kind: "affinity" };
   // 大きな図（章のクリアの成長のグラフなど）は、色を写した複製で見せる。小さな飾りの図は写さない
-  if (src.localName === "svg" && !src.closest("[aria-hidden='true']") && src.getBoundingClientRect().width >= 60) return { kind: "svg" };
+  if (src.localName === "svg" && !src.closest("[aria-hidden='true']") && (stageParked() ? src.viewBox?.baseVal.width || src.width?.baseVal.value || parseFloat(getComputedStyle(src).width) : src.getBoundingClientRect().width) >= 60) return { kind: "svg" };
   if (src.hidden || SKIP_TAGS.has(src.localName) || src.matches(SKIP)) return null;
   const cs = getComputedStyle(src);
   if (cs.display === "none" || cs.visibility === "hidden") return null;
@@ -267,22 +268,36 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
         let box, url, part;
         if (img) {
           box = img.parentElement;
-          const b = box.getBoundingClientRect(), r = img.getBoundingClientRect();
           url = img.currentSrc || img.src || "";
-          part = b.width && b.height ? { w: b.width, h: b.height, x: r.left - b.left, y: r.top - b.top, iw: r.width, ih: r.height } : null;
+          if (stageParked()) {
+            // 商品は px、ロゴは窓に対する % で切り出し位置を保持している。
+            const frame = getComputedStyle(box), image = getComputedStyle(img);
+            const px = (value, base = 1) => {
+              const n = parseFloat(value) || 0;
+              return Math.trunc((value.endsWith("%") ? n * base / 100 : n) * 64) / 64;
+            };
+            const w = px(frame.width), h = px(frame.height);
+            if (w && h) part = { w, h, x: px(image.left, w), y: px(image.top, h), iw: px(image.width, w), ih: px(image.height, h) };
+          } else {
+            const b = box.getBoundingClientRect(), r = img.getBoundingClientRect();
+            part = b.width && b.height ? { w: b.width, h: b.height, x: r.left - b.left, y: r.top - b.top, iw: r.width, ih: r.height } : null;
+          }
         } else {
           // 背景の絵を切り抜く作り（craft/art.js の artImg）。大きさと位置は CSS の px のまま読む
           box = src.querySelector(".art");
           const cs = getComputedStyle(box);
           const [iw, ih] = cs.backgroundSize.split(" ").map(parseFloat), [x, y] = cs.backgroundPosition.split(" ").map(parseFloat);
           url = /url\((['"]?)(.*?)\1\)/.exec(cs.backgroundImage)?.[2] || "";
-          part = box.offsetWidth && box.offsetHeight && iw && ih ? { w: box.offsetWidth, h: box.offsetHeight, x: x || 0, y: y || 0, iw, ih } : null;
+          const { w, h } = sourceSize(box);
+          part = w && h && iw && ih ? { w, h, x: x || 0, y: y || 0, iw, ih } : null;
         }
         if (!part || !url) { node.hidden = true; return; }
         node.hidden = false;
         setAttr(node, "role", src.getAttribute("role") ? "img" : null);
         setAttr(node, "aria-label", src.getAttribute("aria-label"));
-        const ratio = `${Math.round(part.w * 100) / 100} / ${Math.round(part.h * 100) / 100}`;
+        // 従来の窓は 1280 基準の縮小後に小数第2位へ丸めていた。絵の縁を同じ位置に揃える。
+        const scale = img && stageParked() ? Math.min(document.body.clientWidth / 1280, innerHeight / 720) : 1;
+        const ratio = `${Math.round(part.w * scale * 100) / 100} / ${Math.round(part.h * scale * 100) / 100}`;
         if (node.style.aspectRatio !== ratio) node.style.aspectRatio = ratio;
         // 縦横比の数（幅÷高さ）。正方形の枠に収める所（くじの景品）は、CSS がこれで高さを決める
         const ar = String(Math.round(part.w / part.h * 1000) / 1000);
@@ -452,6 +467,12 @@ export function createSheetMirror(shell) {
   pane.addEventListener("pointerdown", () => { pressing = true; pressAt = performance.now(); });
   for (const type of ["pointerup", "pointercancel", "pointerleave"]) pane.addEventListener(type, () => { pressing = false; });
 
+  // メニュー下端の項目を開いたら、見出しを残しつつ新しい内容を読める所まで送る。
+  let reveal = null;
+  body.addEventListener("click", event => {
+    if (kind === "menu") reveal = event.target.closest('.rs-btn:is(.s-dm-btn, .s-dm-person, .s-dm-row)[aria-expanded="false"]');
+  }, true);
+
   /** 縦長のシートは上画面の上端から下画面の下端まで。MENU は下画面だけ。 */
   function place(tall) {
     const device = shell.top.parentElement;
@@ -500,15 +521,16 @@ export function createSheetMirror(shell) {
     if (sheet.kind === "menu") {
       const tabs = [...root.querySelectorAll(".dm-tab")];
       const panel = node(".dm-panel");
+      const agenda = !sheet.viewer && root.dataset.tab === "agenda";
       const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
       return {
         tall: false,
-        status: [[text(node(".dm-title > span")) || "MENU", text(node(".dm-cycle"))].filter(Boolean).join(" ・ "), text(active?.querySelector(".dm-label"))],
+        status: [[text(node(".dm-title > span")) || "MENU", text(node(".dm-cycle"))].filter(Boolean).join("\n"), text(active?.querySelector(".dm-label"))],
         // タイトルへ戻る（.dm-leave・#4871）はタブから離して、本文の末尾に置く
-        head: [], foot: [],
+        head: agenda ? src(node(".dm-cover"), true) : [], foot: [],
         // チェキの拡大中は、その絵（タップで閉じる）だけ
         body: sheet.viewer ? src(sheet.viewer, true) : [
-          ...(root.dataset.tab === "agenda" ? src(node(".dm-summary"), true) : []),
+          ...(agenda ? src(node(".dm-vitals"), true) : []),
           ...src(panel), ...(panel?.querySelector(".dm-recipe") ? [] : src(node(".dm-leave"), true)),
         ],
         identity: sheet.viewer || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,
@@ -619,6 +641,16 @@ export function createSheetMirror(shell) {
         const recipeControl = panel?.querySelector(':is([data-recipe], [data-test="recipe-back"]):focus');
         if (recipeControl) body.querySelector(`[data-test="sheet-${CSS.escape(recipeControl.dataset.test)}"]`)?.focus({ preventScroll: true });
       }
+      if (!fresh && reveal?.getAttribute("aria-expanded") === "true" && body.contains(reveal)) {
+        const area = body.getBoundingClientRect();
+        const { top } = reveal.getBoundingClientRect();
+        // 能力の説明だけは同じ一覧の次の行に出る。
+        const detail = reveal.matches(".s-dm-row") ? reveal.nextElementSibling : reveal.parentElement;
+        const { bottom } = detail.getBoundingClientRect();
+        if (bottom > area.bottom) body.scrollTop += Math.min(top - area.top, bottom - area.bottom + 8);
+        else if (top < area.top) body.scrollTop += top - area.top;
+      }
+      reveal = null;
       live = sheet.root;
       identity = parts.identity;
     }
@@ -638,6 +670,7 @@ export function createSheetMirror(shell) {
     },
     leave() {
       clearAffinity();
+      reveal = null;
       observer?.disconnect();
       observer = null;
       head.replaceChildren(); body.replaceChildren(); foot.replaceChildren();

@@ -1,7 +1,7 @@
 // 縦試作の入口を経由せず、本編の操作・回転・終了コールバックを確かめる。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
-import { flick, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { assertAxeStuck, flick, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 
 const tall = { width: 390, height: 844 }, wide = { width: 844, height: 390 };
 const button = (page, id) => page.locator(`[data-test="${id}"]`);
@@ -25,16 +25,20 @@ async function rotate(page, name) {
   await native(page, name);
 }
 
-/** 縦画面の○: 台の真ん中の下にあり、中に投げる斧の絵が収まっている（#4867「○の中に斧マーク」） */
-async function puckHoldsTheAxe(page, guide) {
-  const puck = await page.locator('[data-test="axe-flick-puck"]').evaluate(node => {
-    const box = node.getBoundingClientRect(), art = node.querySelector("img"), drawn = art.getBoundingClientRect();
-    return { x: box.x, width: box.width, height: box.height, loaded: art.complete && art.naturalWidth > 0,
-      inside: drawn.top >= box.top && drawn.bottom <= box.bottom && drawn.left >= box.left && drawn.right <= box.right };
-  });
-  assert(puck.loaded && puck.inside, "the axe art is drawn inside the ○");
-  assert(Math.abs(puck.x + puck.width / 2 - (guide.x + guide.width / 2)) < 2, "the ○ sits in the middle of the swipe area");
-  assert(puck.width >= 56 && Math.abs(puck.width - puck.height) < 1, `the ○ is a round target big enough to grab: ${puck.width}px`);
+// AXE RUSH では画面下の横長ボタン全体がスワイプの開始領域。
+async function swipeButton(page) {
+  const handle = button(page, "axe-pull-handle");
+  const guide = await handle.boundingBox();
+  const arrow = await handle.locator("svg").boundingBox();
+  const stage = await button(page, "axe-game").boundingBox();
+  assert(guide.width > stage.width * .85 && guide.height >= 44, "the swipe button reaches both thumbs");
+  assert(Math.abs(guide.x + guide.width / 2 - (stage.x + stage.width / 2)) < 2, "the swipe button is centered");
+  assert(guide.y + guide.height > stage.y + stage.height * .94 && guide.y + guide.height <= stage.y + stage.height + 1);
+  assert(arrow?.width > 0 && arrow.height > 0 && arrow.y >= guide.y && arrow.y + arrow.height <= guide.y + guide.height
+    && arrow.x >= guide.x && arrow.x + arrow.width <= guide.x + guide.width, "the upward gesture icon fits inside the button");
+  assert.match(await handle.innerText(), /上/);
+  assert.equal(await page.locator(".axe-rush .swipe-cue").innerText(), "照準固定");
+  return guide;
 }
 
 await suite("portrait_live_scenes", async check => {
@@ -231,9 +235,16 @@ await suite("portrait_live_scenes", async check => {
       const scene = verticalFloorTest.scene;
       Object.values(scene.s.guests).slice(0, 5).forEach((guest) => { guest.arrive = scene.s.t + 1; });
       scene.advance(3);
+      // 動きを減らしても、空席の大きな番号から着席中の番号へ0.01秒で切り替わる。
+      await Promise.all([...scene.el.querySelectorAll(".fl-no")].flatMap(el => el.getAnimations().map(a => a.finished)));
     });
     const cards = await page.locator('[data-test="vt-floor"] .fl-table').evaluateAll(nodes => nodes.map(node => {
       const box = node.querySelector(".fl-box").getBoundingClientRect();
+      for (const selector of [".fl-who", ".fl-no"]) {
+        const r = node.querySelector(selector).getBoundingClientRect();
+        if (!r.width || !r.height || r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom)
+          throw new Error(`${node.dataset.id}卓の${selector}が枠外: ${JSON.stringify({ box, r })}`);
+      }
       return { id: node.dataset.id, phase: node.dataset.phase, box: { left: box.left, top: box.top, right: box.right, bottom: box.bottom } };
     }));
     assert.equal(cards.filter(card => card.phase !== "empty").length, 5, JSON.stringify(cards));
@@ -251,6 +262,207 @@ await suite("portrait_live_scenes", async check => {
     }
     await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
   }, options);
+
+  await check("floor-board-mix-slots-through-shuffle", async page => {
+    await start(page, { chapter: 1 });
+    const floor = button(page, "vt-floor");
+    for (const nodes of [[], ["K27"], ["K27", "K28"]]) {
+      await page.evaluate(async nodes => {
+        const { state } = await import("./js/core/state.js");
+        const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+        state.growth = { ...state.growth, nodes };
+        window.floorAbort = new AbortController();
+        void runTonariFloor({ seed: 7, chapter: 1, level: 2, signal: window.floorAbort.signal });
+      }, nodes);
+      await floorOpen(page);
+      await page.evaluate(async () => {
+        const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+        window.floorScene = verticalFloorTest.scene;
+        window.floorScene.speed = 0;
+      });
+      await floorAct(page, "fl-start");
+      await floorLive(page);
+      await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
+      await floor.locator('.fl-next[data-act="fl-table"]').tap();
+      const hand = async () => {
+        const choices = floor.locator('.fl-opt[data-act="fl-pick"]:visible:enabled');
+        const locked = floor.locator(".fl-opt-locked:visible");
+        assert.equal(await floor.locator(".fl-rows > .fl-opt").count(), 6);
+        assert.equal(await choices.count(), 4 + nodes.length);
+        assert.equal(await locked.count(), 2 - nodes.length);
+        for (let slot = 5 + nodes.length; slot <= 6; slot++) {
+          const label = floor.getByRole("img", { name: new RegExp(`${slot}枠目.*未解放`) });
+          assert.equal(await locked.and(label).count(), 1, `${slot}枠目は読み上げで未解放と分かる`);
+        }
+        assert.ok(await locked.evaluateAll(list => {
+          const lock = document.createElement("template");
+          lock.innerHTML = window.floorScene.kit.icon("lock");
+          return list.every(el => {
+            const icon = el.querySelector(":scope > svg:only-child");
+            return !el.innerText.trim() && icon?.isEqualNode(lock.content.firstElementChild) &&
+              icon.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+              el.tabIndex < 0 && !el.matches("[data-act], :enabled, :has([data-act], :enabled)");
+          });
+        }), "未解放の枠には鍵の印だけが見え、押せない");
+        return choices.evaluateAll(cards => cards.map(card => {
+          const name = card.querySelector(".fl-opt-text b").textContent;
+          const box = card.getBoundingClientRect(), rate = card.querySelector(".fl-opt-rate").getBoundingClientRect();
+          const inset = Math.min(rate.left - box.left, box.right - rate.right, rate.top - box.top, box.bottom - rate.bottom);
+          if (!rate.width || !rate.height || inset < 5)
+            throw new Error(`${name}の判定が枠に近すぎる: ${JSON.stringify({ box, rate, inset })}`);
+          const [main, sub] = [...card.querySelectorAll(".fl-attr img")].map(el => el.getBoundingClientRect());
+          if (sub && main.right > sub.left) throw new Error(`${name}の2つの属性の印が重なる`);
+          for (const el of card.querySelectorAll(".fl-opt-text b, .fl-attr, .fl-attr img, .fl-opt-note")) {
+            const r = el.getBoundingClientRect();
+            if (rate.left < r.right && r.left < rate.right && rate.top < r.bottom && r.top < rate.bottom)
+              throw new Error(`${name}の判定が名前か属性に重なる: ${JSON.stringify({ rate, r })}`);
+          }
+          return name;
+        }));
+      };
+      const before = await hand();
+      await floorAct(page, "fl-shuffle");
+      await page.evaluate(() => {
+        const scene = window.floorScene;
+        scene.advance(scene.s.shuffleAt - scene.s.t);
+      });
+      assert.notDeepEqual(await hand(), before, "ミックスだけが入れ替わる");
+      await page.evaluate(() => window.floorAbort.abort());
+    }
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("floor-fever-effect-and-remaining-seconds", async page => {
+    await start(page, { chapter: 1 });
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2 });
+    });
+    await floorOpen(page);
+    const floor = button(page, "vt-floor");
+    const duration = await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const { floorFeverCost, floorFeverLength, FLOOR_TICK_MS } = await import("./js/daily/tonari-floor-model.js");
+      const scene = window.floorScene = verticalFloorTest.scene;
+      scene.speed = 0;
+      scene.s.fever = floorFeverCost;
+      return Math.ceil(floorFeverLength * FLOOR_TICK_MS / 1000);
+    });
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
+    await floor.locator('.fl-next[data-act="fl-table"]').tap();
+    await floor.locator('.fl-opt[data-rating="best"]').first().tap();
+    await page.evaluate(() => {
+      const scene = window.floorScene;
+      scene.advance(scene.s.tables[scene.sel - 1].make.left);
+    });
+    await floorAct(page, "fl-fever");
+    await floorLive(page);
+    const effect = floor.locator(".fl-fever-fx"), status = floor.locator(".fl-fever-status");
+    const checkFever = async seconds => {
+      assert.equal(await floor.locator('.phone[data-fever="on"]').count(), seconds ? 1 : 0);
+      assert.equal(await effect.isVisible(), seconds > 0, "フィーバー中だけ演出が見える");
+      assert.equal(await status.isVisible(), seconds > 0, "フィーバー中だけ残り秒数が見える");
+      if (seconds) assert.equal(Number((await status.innerText()).match(/(\d+)\s*秒/)?.[1]), seconds);
+    };
+    await checkFever(duration);
+    const seat = floor.locator(".fl-guest");
+    const face = await seat.locator(".fl-guest-face").boundingBox();
+    for (const selector of [".fl-guest-no", ".fl-guest-mood"]) {
+      const mark = await seat.locator(selector).boundingBox();
+      assert.ok(mark && face && mark.x + mark.width <= face.x, `${selector}が顔に重ならない`);
+    }
+    await page.evaluate(() => window.floorScene.advance(window.floorScene.s.feverLeft - 1));
+    await checkFever(1);
+    await page.evaluate(() => window.floorScene.advance(1));
+    await checkFever(0);
+  }, { ...options, viewport: { width: 320, height: 568 }, reducedMotion: "no-preference" });
+
+  await check("floor-guest-conversation-through-checkout", async page => {
+    await start(page, { chapter: 1 });
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2, kind: "usual" });
+    });
+    await floorOpen(page);
+    const floor = button(page, "vt-floor");
+    const next = floor.locator('.fl-next[data-act="fl-table"]');
+    const quote = floor.locator(".fl-quote");
+    const checkBand = async title => {
+      const band = floor.locator('.fl-band[data-on="true"]');
+      assert.ok((await band.textContent()).includes(title), title);
+      assert.ok(await band.evaluate(el => el.getAnimations({ subtree: true }).length > 0), `${title}の演出`);
+    };
+    const lines = await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const { floorSmallTalk } = await import("./js/daily/floor-small-talk.js");
+      const scene = window.floorScene = verticalFloorTest.scene;
+      scene.speed = 0;
+      scene.s.upcoming = ["g1"]; // この一人を見送ると、そのまま精算になる
+      const guest = scene.s.guests.g1;
+      return { order: guest.order.quote, welcome: floorSmallTalk(scene.s, guest, "welcome"),
+        relax: floorSmallTalk(scene.s, guest, "relax"), bye: floorSmallTalk(scene.s, guest, "bye") };
+    });
+    await floorAct(page, "fl-start");
+    await checkBand("営業開始！");
+    await floorLive(page);
+    assert.equal(await floor.locator(".fl-history, .fl-journal, [data-act=fl-history]").count(), 0);
+    await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
+    assert.ok(lines.welcome && (await quote.textContent()).includes(lines.welcome));
+    await next.tap();
+    assert.ok((await quote.textContent()).includes(lines.order));
+    await floor.locator('.fl-opt[data-rating="best"]').first().tap();
+    const mood = await page.evaluate(() => {
+      const scene = window.floorScene;
+      const table = () => scene.s.tables[scene.sel - 1];
+      scene.advance(table().make.left);
+      return table().mood;
+    });
+    const recent = await floor.locator(".fl-recent").textContent();
+    assert.ok(recent.includes(lines.welcome) && recent.includes(lines.order), "直近の声を店内で読める");
+    await floor.locator(".fl-check-in").tap();
+    assert.ok(lines.relax && (await quote.textContent()).includes(lines.relax));
+    assert.equal(await floor.locator('[data-act="fl-check-in"]:enabled').count(), 0);
+    const id = await page.evaluate(before => {
+      const scene = window.floorScene, table = scene.s.tables[scene.sel - 1];
+      if (table.mood <= before) throw new Error("声をかけると機嫌がよくなる");
+      // 閉店11秒前に話しかけてもらい、残り1秒で会計する。
+      scene.s.length = scene.s.t + 23;
+      table.stayEnd = scene.s.length - 1;
+      table.nextCall = scene.s.t + 1;
+      table.wants = [{ type: "chatty", at: table.nextCall }];
+      scene.advance(1);
+      return table.id;
+    }, mood);
+    await next.tap();
+    assert.deepEqual(await floor.locator(".fl-opt-text b").allTextContents(), ["温度", "お水", "吸い方", "会話"]);
+    await floor.getByRole("button", { name: "会話する", exact: true }).tap();
+    const reply = await page.evaluate(() => window.floorScene.s.log.find(e => e.type === "care")?.reply);
+    await floorLive(page);
+    assert.ok(reply && (await floor.locator(".fl-recent").textContent()).includes(reply), "会話の返事が残る");
+    const countdown = floor.locator(".fl-countdown b");
+    await page.evaluate(() => window.floorScene.advance(2));
+    assert.ok(await countdown.isVisible());
+    assert.equal(await countdown.textContent(), "10");
+    const dial = floor.locator(".fl-countdown");
+    assert.equal(await dial.getAttribute("data-last"), "false");
+    assert.ok(await dial.evaluate(el => {
+      const d = el.getBoundingClientRect();
+      return [...el.closest(".phone").querySelectorAll(".fl-table, .fl-service")].every(node => {
+        const box = node.getBoundingClientRect();
+        return d.right <= box.left || d.left >= box.right || d.bottom <= box.top || d.top >= box.bottom;
+      });
+    }), "残り秒が卓や操作の列に重ならない");
+    await page.evaluate(() => window.floorScene.advance(19));
+    assert.equal(await countdown.textContent(), "1");
+    assert.equal(await dial.getAttribute("data-last"), "true");
+    await floor.locator(`.fl-table[data-id="${id}"][data-need="bill"]`).tap();
+    await checkBand("営業終了！");
+    await floor.locator('[data-act="fl-result-next"]').waitFor();
+    assert.equal(await floor.locator(".fl-result").getAttribute("data-rank"), "S");
+    assert.ok(lines.bye && (await floor.locator(".fl-farewell").textContent()).includes(lines.bye));
+    assert.equal(await floor.locator('[data-act="fl-history"], [data-act="fl-read"]').count(), 0);
+  }, { ...options, viewport: { width: 320, height: 568 }, reducedMotion: "no-preference" });
 
   await check("floor-guest-frames-follow-guest-type-and-acquaintance", async page => {
     await start(page, { chapter: 1 });
@@ -507,46 +719,47 @@ await suite("portrait_live_scenes", async check => {
       void runAxeThrow({ autoAdvance: false });
     });
     await native(page, "axe");
-    const phase = value => page.waitForFunction(v => document.querySelector(".axe-game")?.dataset.phase === v, value);
+    const phase = value => page.waitForFunction(v => document.querySelector('[data-test="axe-game"]')?.dataset.phase === v, value);
     await phase("choice");
-    const cameras = await page.locator(".axe-target-art, .axe-target, .axe-hand-front").evaluateAll(nodes =>
-      nodes.map(svg => {
-        const { a, b, c, d, e, f } = svg.getScreenCTM();
-        return [a, b, c, d, e, f];
-      }));
-    assert.equal(cameras.length, 3);
-    for (const camera of cameras.slice(1)) assert.deepEqual(camera, cameras[0]);
+    const layers = await page.locator(".axe-rush .board canvas").evaluateAll(nodes => nodes.map(canvas => {
+      const { x, y, width, height } = canvas.getBoundingClientRect();
+      return { x, y, width, height, pixels: canvas.width, scale: canvas.width / width };
+    }));
+    assert.equal(layers.length, 2);
+    const [target, fx] = layers;
+    // The effects layer extends below the target for low hits. Its origin, scale and top square must coincide.
+    for (const key of ["x", "y", "width", "pixels", "scale"]) assert.equal(target[key], fx[key], key);
+    assert(target.width > 0 && Math.abs(target.height - target.width) < 1 && fx.height >= target.height);
     const action = button(page, "axe-action");
-    const call = button(page, "axe-call-picker");
-    const board = await page.locator(".axe-board-pane").boundingBox();
+    const call = page.locator(".axe-rush [data-action=call]");
+    const board = await page.locator(".axe-rush .board").boundingBox();
     const primary = await action.boundingBox();
     const kill = await call.boundingBox();
     assert(primary.height >= 44 && kill.height >= 44 && kill.y >= board.y + board.height, "the main controls are below the board with touch-size targets");
     await call.tap();
-    assert(await call.getAttribute("data-target"));
-    await button(page, "axe-call-cancel").tap();
+    await page.locator('[data-kill="upper-left"]').tap();
+    assert.equal(await button(page, "axe-game").getAttribute("data-called"), "upper-left");
+    await call.tap();
+    await page.locator('[data-kill=""]').tap();
+    assert.equal(await button(page, "axe-game").getAttribute("data-called"), "");
     for (const aiming of ["horizontal", "vertical"]) {
       await action.tap();
       await phase(aiming);
       assert(Math.abs((await action.boundingBox()).y - primary.y) < 2, "the aim button stays where the player started");
+      await page.waitForTimeout(300); // allow the 250 ms double-tap guard to expire
     }
     await action.tap();
     await phase("power");
-    const guide = await button(page, "axe-pull-handle").boundingBox();
-    const grip = await button(page, "axe-flick-puck").boundingBox();
+    const guide = await swipeButton(page);
     const powerCall = await call.boundingBox();
-    assert(guide.width > page.viewportSize().width * .85, "the flick area reaches both thumbs");
-    assert(grip.y >= guide.y && grip.y + grip.height <= guide.y + guide.height, "the ○ stays inside the guide");
-    assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the flick area");
-    // #4867「下半分が寂しい」: 操作の列のすぐ下から画面の下までを、○をスワイプする台にする
-    assert(guide.y - (powerCall.y + powerCall.height) < 24 && guide.y + guide.height > page.viewportSize().height * .94, "the swipe area fills the lower screen");
-    await puckHoldsTheAxe(page, guide);
+    assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the swipe area");
+    assert(Math.abs(guide.y - primary.y) < 2, "the swipe starts on the same button that stopped both axes");
     await flickFromHandle(page, { touch: true, x: guide.x + guide.width / 4, y: guide.y + guide.height * .8 });
     await phase("result");
+    await assertAxeStuck(page);
   }, { ...options, viewport: { width: 360, height: 640 } });
 
-  // #4867（オーナー「PC（マウス）だとフリックの勢いが付かない。飛ばないことがある」）: PC の縦画面で、マウスで○を上へスワイプする。
-  // マウスは振ってから止まり、少し遅れてボタンを離す（その間は動きの入力が来ない）。止まっても、振った速さで投げる。
+  // #4867 PC ではマウスを振った後に手を止め、少し遅れてボタンを離しても投げられる。
   await check("axe-pc-mouse-swipe-keeps-its-speed", async page => {
     await start(page);
     await page.evaluate(async () => {
@@ -555,26 +768,28 @@ await suite("portrait_live_scenes", async check => {
     });
     await native(page, "axe");
     const game = page.locator('[data-test="axe-game"]');
-    const phase = value => page.waitForFunction(v => document.querySelector(".axe-game")?.dataset.phase === v, value);
+    const phase = value => page.waitForFunction(v => document.querySelector('[data-test="axe-game"]')?.dataset.phase === v, value);
     await phase("choice");
     await stanceAt(page);
     await phase("power");
-    const guide = await button(page, "axe-pull-handle").boundingBox(), stage = await game.boundingBox();
-    await puckHoldsTheAxe(page, guide);
-    const puck = button(page, "axe-flick-puck"), rest = await puck.boundingBox();
-    const x = rest.x + rest.width / 2, y = rest.y + rest.height / 2;
-    // ○はマウスについて同じだけ上がり、取り消すと元へ戻る
+    const guide = await swipeButton(page), stage = await game.boundingBox();
+    const cue = game.locator(".swipe-cue");
+    const x = guide.x + guide.width / 2, y = guide.y + guide.height / 2;
+    const aim = () => game.evaluate(node => [node.dataset.aimX, node.dataset.aimY]);
+    const locked = await aim();
     await page.mouse.move(x, y); await page.mouse.down();
+    assert.equal(await cue.innerText(), "そのまま上へ");
     await page.mouse.move(x, y - 40, { steps: 4 });
-    const held = await puck.boundingBox();
-    assert(Math.abs(rest.y - held.y - 40) < 3, `the ○ follows the mouse: ${rest.y - held.y}px`);
+    assert.equal(await cue.innerText(), "離して投げる");
     await page.keyboard.press("Escape"); await page.mouse.up();
-    await page.waitForFunction(top => Math.abs(document.querySelector('[data-test="axe-flick-puck"]').getBoundingClientRect().top - top) < 1, rest.y);
+    assert.equal(await cue.innerText(), "照準固定");
     assert.equal(await game.getAttribute("data-phase"), "power");
-    // 振って 250ms 止まってから離す
+    assert.equal(await game.getAttribute("data-player-throws"), "0");
+    assert.deepEqual(await aim(), locked, "cancelling a swipe keeps the locked aim");
     await flick(page, { x, y, height: stage.height, hold: 250 });
     await phase("result");
-    assert.equal(await game.locator(".axe-impacts > g").count(), 1, "a mouse swipe still sticks after waiting before release");
+    assert.equal(await game.getAttribute("data-player-throws"), "1");
+    await assertAxeStuck(page);
   }, { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
 
   await check("desert-help-rotate-and-return", async page => {
@@ -623,31 +838,61 @@ await suite("portrait_live_scenes", async check => {
   await check("dj-rotates-the-running-set", async page => {
     await start(page);
     await page.evaluate(async () => {
-      void (await import("./js/minigames/dj.js")).runDjSet({ host: document.getElementById("stage") });
+      window.djDone = (await import("./js/minigames/dj.js")).runDjSet({ host: document.getElementById("stage") });
     });
     await native(page, "dj");
     const frame = page.frameLocator(".dj-frame");
-    await frame.locator('html[data-layout="portrait"]').waitFor();
+    const expectPortrait = async () => {
+      const bounds = await frame.locator('html[data-layout="portrait"] #dj-stage').boundingBox();
+      const { width, height } = page.viewportSize();
+      assert(bounds.height > bounds.width && bounds.x >= -1 && bounds.y >= -1 &&
+        bounds.x + bounds.width <= width + 1 && bounds.y + bounds.height <= height + 1, JSON.stringify(bounds));
+    };
     const guide = frame.locator('[data-test="activity-tutorial"][data-activity="dj"]');
     const skip = guide.locator('[data-test="activity-tutorial-skip"]');
     const playing = frame.locator('#deck-a[data-playing="true"]');
+    await frame.locator("#title-tutorial").tap();
     await guide.waitFor();
+    await expectPortrait();
     assert.equal(await guide.getAttribute("data-speaker"), "yoru");
     await skip.tap();
     await frame.locator("#play-a").tap();
     await playing.waitFor({ timeout: 30000 });
+    // 縦持ちを促す画面の裏でセットが進まない。戻したら同じ位置から ▶ で再開できる。
+    const snapshot = () => frame.locator("#dj-stage").evaluate(async () => (await import("./app.mjs")).snapshot());
+    let paused;
+    await page.setViewportSize(wide);
+    try {
+      await page.locator("#rotate-hint").waitFor();
+      await frame.locator('#deck-a[data-playing="false"]').waitFor({ state: "attached" });
+      paused = await snapshot();
+      assert.equal(paused.running, false);
+    } finally {
+      await page.setViewportSize(tall);
+    }
+    await native(page, "dj");
+    await expectPortrait();
+    assert.deepEqual((await snapshot()).beats, paused.beats);
+    await frame.locator("#play-a").tap();
+    await playing.waitFor();
+    assert((await snapshot()).beats[0] >= paused.beats[0]);
     await frame.locator("#help").tap();
     await guide.waitFor();
     await playing.waitFor({ state: "hidden" });
     const next = guide.locator('[data-test="activity-tutorial-next"]');
     await next.tap();
     await rotate(page, "dj");
-    await frame.locator('html[data-layout="portrait"]').waitFor();
     await guide.waitFor();
+    await expectPortrait();
     assert.equal(await guide.getAttribute("data-index"), "2");
     await skip.tap();
     await playing.waitFor();
     assert.equal(await page.locator(".dj-frame").count(), 1);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expectPortrait();
+    await frame.locator("#exit").tap();
+    await page.locator(".dj-frame").waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => window.djDone), { results: [] });
   }, options);
 
   await check("trpg-turn-the-page", async page => {
@@ -663,6 +908,192 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await tab.getAttribute("aria-current"), "true");
   }, options);
 
+  async function startTetsuko(page, { guide = false } = {}) {
+    await native(page, "tetsuko");
+    await button(page, "tetsuko-title").waitFor();
+    await button(page, guide ? "tetsuko-title-guide" : "tetsuko-start").tap();
+    await page.locator('[data-test="tetsuko-time-screen"][data-title=""]').waitFor();
+  }
+
+  await check("tetsuko-title-back-keeps-visit-and-food", async page => {
+    await start(page, { chapter: 3, day: 40, met: { minto: true } });
+    const before = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      localStorage.setItem("suien_activity_tutorial_tetsuko_time_portrait", "1");
+      state.flags._ch3_outings = { tetsuko: 5 };
+      state.flags._tetsuko_time = { playedDay: 38, visitors: { visits: { calico: 1 }, foodDay: 39, servings: 3, meal: "bonito" } };
+      return state.flags._tetsuko_time;
+    });
+    const open = () => page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const t = await import("./js/minigames/tetsuko-time.js");
+      window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
+    });
+    await open();
+    await native(page, "tetsuko");
+    await button(page, "tetsuko-title").waitFor();
+    assert(await button(page, "activity-tutorial").isHidden());
+    await button(page, "tetsuko-title-back").tap();
+    const after = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const t = await import("./js/minigames/tetsuko-time.js");
+      const settlement = t.settleTetsukoTime(state, await window.catVisit);
+      return { settlement, record: state.flags._tetsuko_time, available: !t.tetsukoPlayedToday(state) };
+    });
+    assert.deepEqual(after, { settlement: { committed: false }, record: before, available: true });
+
+    // 既読でもタイトルで説明を選ぶと、ましろがもう一度案内する。
+    await open();
+    await startTetsuko(page, { guide: true });
+    const tutorial = button(page, "activity-tutorial");
+    await tutorial.waitFor();
+    assert.equal(await tutorial.getAttribute("data-speaker"), "mashiro");
+    await button(page, "activity-tutorial-skip").tap();
+    await tutorial.waitFor({ state: "hidden" });
+    assert(await button(page, "tetsuko-book").isHidden());
+    await button(page, "tetsuko-more").tap();
+    await button(page, "tetsuko-watch-view").tap();
+    await button(page, "tetsuko-time-back").waitFor({ state: "hidden" });
+    assert(await button(page, "tetsuko-rare-arrival").isHidden());
+    assert(await page.locator('.tt-visitor[data-meal="true"] .tt-guest-name').isHidden(), "眺める時はレア猫の名札も隠す");
+    // 眺めると庭が広がる。足元も庭と一緒に動き、足あとは2つとも欠けずに残る。
+    const yard = await page.locator(".tt-yard").boundingBox();
+    const visitor = await page.locator('.tt-visitor[data-meal="true"] img').boundingBox();
+    assert(visitor && Math.abs(visitor.y + visitor.height - (yard.y + yard.height * .78)) < 3, "来客の足が路地に着く");
+    const tracks = page.locator(".tt-visitor-tracks svg");
+    assert.equal(await tracks.count(), 2);
+    for (const paw of await tracks.all()) {
+      const box = await paw.boundingBox();
+      assert(box && box.width > 0 && box.x >= yard.x && box.x + box.width <= yard.x + yard.width &&
+        box.y >= yard.y && box.y + box.height <= yard.y + yard.height);
+    }
+    await page.touchscreen.tap(160, 210);
+    await button(page, "tetsuko-time-back").tap();
+    await button(page, "tetsuko-quit-confirm").tap();
+    await button(page, "tetsuko-time-screen").waitFor({ state: "detached" });
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("tetsuko-paws-rest-on-furniture", async page => {
+    // ご機嫌ななめの朝は普段の座り姿でベンチにいる。誘う前から座布団に乗る。
+    await start(page, { chapter: 3, day: 34, slot: 0 });
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const t = await import("./js/minigames/tetsuko-time.js");
+      state.flags._ch3_outings = { tetsuko: 5 };
+      state.flags._tetsuko_time = { props: { bench: "cushion", floor: "scratcher", bed: "box" } };
+      window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
+    });
+    await startTetsuko(page, { guide: true });
+    await button(page, "activity-tutorial").waitFor();
+    for (const size of [tall, { width: 320, height: 568 }]) {
+      await page.setViewportSize(size);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const rect = selector => page.locator(selector).boundingBox();
+      const mat = await rect('.tt-slot[data-prop="cushion"] .tt-prop-back');
+      const paws = await rect(".tt-cat");
+      const board = await rect('.tt-slot[data-prop="scratcher"] .tt-prop-back');
+      const box = await rect('.tt-slot[data-prop="box"] .tt-prop-back');
+      const yard = await rect(".tt-yard");
+      const seat = (mat.y + mat.height - yard.y) / yard.height;
+      assert(seat > .57 && seat < .60, "座布団の底辺が裏口のベンチに載る");
+      const level = (paws.y + paws.height - mat.y) / mat.height;
+      assert(level > .5 && level < .85 && Math.abs(paws.x + paws.width / 2 - mat.x - mat.width / 2) < 1,
+        "てつこの足が座布団の中央に載り、下まで沈まない");
+      assert(board.x >= yard.x && board.x + board.width <= box.x && box.x + box.width <= yard.x + yard.width,
+        "爪とぎと箱が別々の足場になり、箱の端まで画面に収まる");
+    }
+  }, options);
+
+  await check("tetsuko-stock-between-daily-visits", async page => {
+    await start(page, { chapter: 3, day: 34, money: 1000, met: { minto: true } });
+    const tap = id => button(page, "tetsuko-" + id).tap();
+    const visit = async days => {
+      await page.evaluate(async days => {
+        const { state } = await import("./js/core/state.js");
+        const t = await import("./js/minigames/tetsuko-time.js");
+        state.day += days;
+        window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
+      }, days);
+      await startTetsuko(page);
+    };
+    const leave = async () => {
+      await tap("time-back");
+      await tap("quit-confirm");
+      return page.evaluate(async () => {
+        const { state } = await import("./js/core/state.js");
+        const { settleTetsukoTime } = await import("./js/minigames/tetsuko-time.js");
+        const result = await window.catVisit;
+        const settlement = settleTetsukoTime(state, result);
+        const duplicate = settleTetsukoTime(state, result);
+        const { servings, visits } = state.flags._tetsuko_time.visitors;
+        return { money: state.money, slot: state.slot, day: state.day, servings, visits, settlement, duplicate };
+      });
+    };
+    await visit(0);
+    await button(page, "activity-tutorial-skip").tap();
+    await tap("pantry-open");
+    assert(await button(page, "tetsuko-food-tuna").isDisabled());
+    await tap("food-fish");
+    await tap("pantry-close");
+    await tap("pantry-open");
+    assert(await button(page, "tetsuko-leave-food").isChecked());
+    await tap("food-bonito");
+    await tap("pantry-confirm");
+    assert.match(await button(page, "tetsuko-pantry-open").innerText(), /あと4食/);
+    await tap("pantry-open");
+    assert.match(await button(page, "tetsuko-pantry-stock").innerText(), /あと4回分/);
+    await tap("pantry-close");
+    const first = await leave();
+    assert.equal(first.money, 200);
+    assert.equal(first.servings, 4);
+    assert.equal(first.day, 34);
+    assert.equal(first.slot, 1);
+    assert.deepEqual(first.settlement, { committed: false, memoriesSaved: true });
+    assert.deepEqual(first.duplicate, { committed: false });
+    // 日常を何日進めても、次にのぞく時の一食だけ。知っているみんとに似た子と会える。
+    await visit(6);
+    const guest = button(page, "tetsuko-guest-mint");
+    await guest.waitFor();
+    assert.equal(await guest.getAttribute("data-meal"), "true");
+    assert.match(await guest.innerText(), /ハッカ/);
+    await guest.tap();
+    await page.locator('.tt-visitor[data-meal="true"][data-trick]').waitFor();
+    const second = await leave();
+    assert.equal(second.visits.mint, 1);
+    assert.equal(second.servings, 3);
+    assert.equal(second.money, 200);
+    assert.equal(second.day, 40);
+    assert.equal(second.slot, 1);
+    assert.deepEqual(second.duplicate, { committed: false });
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("tetsuko-ch5-mukai-keeps-ch3-stock", async page => {
+    await start(page, { chapter: 5, day: 80, money: 2000, met: { minto: true, mashiro: true } });
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      localStorage.setItem("suien_activity_tutorial_tetsuko_time_portrait", "1");
+      Object.assign(state.flags, {
+        _ch2_region: "tokyo", _ch3_outings: { tetsuko: 5 }, _tetsuko_name_known: true,
+        _tetsuko_time: { playedDay: 38, visitors: { visits: { calico: 1 }, foodDay: 39, servings: 3, meal: "bonito" } },
+      });
+      const { performTokyoSpot, tokyoSpotsNow } = await import("./js/chapters/ch5-tokyo.js");
+      window.mukaiTrip = performTokyoSpot(tokyoSpotsNow().find(spot => spot.id === "ch5_tokyo_mukai"));
+    });
+    const choice = button(page, "vt-tokyo-mukai-tetsuko");
+    await choice.tap();
+    await startTetsuko(page);
+    await button(page, "tetsuko-guest-mint").tap();
+    await button(page, "tetsuko-time-back").tap();
+    await button(page, "tetsuko-quit-confirm").tap();
+    const after = await page.evaluate(async () => {
+      const result = await window.mukaiTrip;
+      const { state } = await import("./js/core/state.js");
+      const visitors = state.flags._tetsuko_time.visitors;
+      return { result, money: state.money, slot: state.slot, servings: visitors.servings, visits: visitors.visits.mint };
+    });
+    assert.deepEqual(after, { result: { used: false, exerted: false }, money: 2000, slot: 1, servings: 2, visits: 1 });
+  }, options);
+
   await check("tetsuko-open-and-close-notebook", async page => {
     await start(page);
     await page.evaluate(async () => {
@@ -672,7 +1103,7 @@ await suite("portrait_live_scenes", async check => {
       state.flags._tetsuko_time = { affection: JOY_MAX, gifts: BOND_GIFTS.map(gift => gift.id), peaks: 13 };
       void (await import("./js/minigames/tetsuko-time.js")).openTetsukoTime({ value: state, visitKey: "visit" });
     });
-    await native(page, "tetsuko");
+    await startTetsuko(page);
     await page.setViewportSize({ width: 390, height: 664 });
     // 初回は ましろ の説明が先に出る（他のミニゲームの検査と同じく、読み飛ばしてから操作する）。
     const guide = button(page, "activity-tutorial").filter({ hasText: "ましろ" });
@@ -686,6 +1117,7 @@ await suite("portrait_live_scenes", async check => {
     const close = await closeHelp.boundingBox();
     assert(help.y + help.height <= close.y + 1 && close.y + close.height <= 664, "the help text and close button have separate space");
     await closeHelp.tap();
+    await button(page, "tetsuko-more").tap();
     await button(page, "tetsuko-book").tap();
     const book = button(page, "tetsuko-book-panel");
     assert.match(await book.locator(".tt-book-spread").evaluate(spread => getComputedStyle(spread).backgroundImage), /linear-gradient/,

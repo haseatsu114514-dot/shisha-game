@@ -393,16 +393,47 @@
           "text": "パン代は、今日の一台の代金に入れとくね"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……高いパンですね"
+          "type": "choice",
+          "prompt": "パン代について聞かれている",
+          "id": "ch3_bakery_price",
+          "choices": [
+            {
+              "text": "……高いパンですね",
+              "next": "bread_pricey"
+            },
+            {
+              "text": "半分は、俺が払います",
+              "next": "bread_half"
+            }
+          ]
         },
         {
           "speaker": "",
           "face": "",
           "text": "紙袋の底には、パンくずが少しだけ残っていた。"
         }
-      ]
+      ],
+      "branches": {
+        "bread_pricey": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……高いパンですね"
+          }
+        ],
+        "bread_half": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "半分は、俺が払います"
+          },
+          {
+            "speaker": "ayatori",
+            "face": "smile",
+            "text": "冗談だよ。共犯に、お会計はさせない"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_ayatori_mukai_visit",
@@ -869,9 +900,19 @@
           "text": "一口目だけじゃない。二口目も気持ちよく吸わせるのが、俺の仕事"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "俺は、もう少し吸っていたいです"
+          "type": "choice",
+          "prompt": "二口目の感想について聞かれている",
+          "id": "ch3_steve_second_puff",
+          "choices": [
+            {
+              "text": "もう少し、吸っていたいです",
+              "next": "puff_more"
+            },
+            {
+              "text": "二口目のライムが、まだ残ってます",
+              "next": "puff_lime"
+            }
+          ]
         },
         {
           "speaker": "steve",
@@ -927,7 +968,23 @@
           "type": "remember",
           "memory_id": "steve_wait"
         }
-      ]
+      ],
+      "branches": {
+        "puff_more": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺は、もう少し吸っていたいです"
+          }
+        ],
+        "puff_lime": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "二口目のライムが、まだ口に残ってます"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_emil_workshop",
@@ -2615,14 +2672,19 @@
           "face": "serious"
         },
         {
-          "speaker": "hajime",
-          "text": "じゃあ今日は、俺から送る一行がありませんね",
-          "face": "smile"
-        },
-        {
-          "speaker": "steve",
-          "text": "送れ。「スティーブ、トングを置いた」だ。額に入れる",
-          "face": "smile"
+          "type": "choice",
+          "prompt": "今日の一行について聞かれている",
+          "id": "ch3_steve_line",
+          "choices": [
+            {
+              "text": "送る一行がない、と笑う",
+              "next": "line_none"
+            },
+            {
+              "text": "今の一言を、書き留めていいか聞く",
+              "next": "line_note"
+            }
+          ]
         },
         {
           "type": "apply",
@@ -2630,7 +2692,33 @@
             "steve": 2
           }
         }
-      ]
+      ],
+      "branches": {
+        "line_none": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "じゃあ今日は、俺から送る一行がありませんね"
+          },
+          {
+            "speaker": "steve",
+            "face": "smile",
+            "text": "送れ。「スティーブ、トングを置いた」だ。額に入れる"
+          }
+        ],
+        "line_note": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "今日の一行、俺のノートにも書いていいですか"
+          },
+          {
+            "speaker": "steve",
+            "face": "smile",
+            "text": "書け。LIMEでも送れ。「スティーブ、トングを置いた」だ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_steve_watch",
@@ -3739,21 +3827,52 @@
           "text": "君のこと、黒板に書いていい？「今夜の煙幕、通訳つき」って"
         },
         {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "通訳はしてません。注文を聞いただけです"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "smile",
-          "text": "……じゃあ、「今夜の煙幕、聞き役つき」"
+          "type": "choice",
+          "prompt": "黒板の噂について聞かれている",
+          "id": "ch3_hoarse_board",
+          "choices": [
+            {
+              "text": "通訳はしてない、と笑う",
+              "next": "board_listen"
+            },
+            {
+              "text": "声が戻ってから書いてほしい",
+              "next": "board_later"
+            }
+          ]
         },
         {
           "speaker": "",
           "face": "",
           "text": "綾取は喉に手を当てたまま、黒板には何も書かずに、灯りを落とした。"
         }
-      ]
+      ],
+      "branches": {
+        "board_listen": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "通訳はしてません。注文を聞いただけです"
+          },
+          {
+            "speaker": "ayatori",
+            "face": "smile",
+            "text": "……じゃあ、「今夜の煙幕、聞き役つき」"
+          }
+        ],
+        "board_later": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "書くなら、声が戻ってからにしてください"
+          },
+          {
+            "speaker": "ayatori",
+            "face": "smile",
+            "text": "……じゃあ、明日の黒板に取っておく"
+          }
+        ]
+      }
     }
   ]
 }

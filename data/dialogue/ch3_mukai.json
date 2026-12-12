@@ -702,6 +702,13 @@
           "text": "ムカイさんはハットを壁に掛けて、甘いラテを二つ淹れた。"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_coffee_sugar",
+          "next_true": "sugar_latte",
+          "next_false": "sugar_black_check"
+        },
+        {
           "speaker": "mukai_master",
           "face": "normal",
           "text": "帰るんだろう。地元に"
@@ -732,7 +739,31 @@
           "text": "……【魅力】が少し上がった。"
         }
       ],
-      "comment": "大会後のmukai（#2028 残件3・#1658 ⑥）。ムカイさんが、食事と休みで生活を立て直させる保護者役を見せる。大会後の寄り道（ch3-aftermath-progress.js の CH3_AFTERMATH_DETOURS）から一度だけ。屋根裏と鍵の申し出は第5章の場面にあるので、ここでは言わせない。"
+      "comment": "大会後のmukai（#2028 残件3・#1658 ⑥）。ムカイさんが、食事と休みで生活を立て直させる保護者役を見せる。大会後の寄り道（ch3-aftermath-progress.js の CH3_AFTERMATH_DETOURS）から一度だけ。屋根裏と鍵の申し出は第5章の場面にあるので、ここでは言わせない。",
+      "branches": {
+        "sugar_black_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_coffee_black",
+            "next_true": "black_latte"
+          }
+        ],
+        "sugar_latte": [
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "最初の日、砂糖を一つ入れてたろう。今日は、最初から甘くした"
+          }
+        ],
+        "black_latte": [
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "最初の日は、ブラックだったな。……今日くらいは、甘いのに付き合え"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_mukai_yoru_playlist",
@@ -1289,24 +1320,19 @@
           "text": "（それでも、追い返さなかったんだ）"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "tonariも、閉めたあと、入口の灯りを一つだけ残すんです"
-        },
-        {
-          "speaker": "mukai_master",
-          "face": "normal",
-          "text": "知ってる。夜中に仕入れの相談で寄った時、あそこだけ点いてた"
-        },
-        {
-          "speaker": "mukai_master",
-          "face": "smile",
-          "text": "スミらしい灯りだと思った。本人には言うなよ"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "（スミさんとムカイさん、似てるところがあるのかも）"
+          "type": "choice",
+          "prompt": "閉店後の灯りについて聞かれている",
+          "id": "ch3_sign_tonari",
+          "choices": [
+            {
+              "text": "tonariの灯りの話をする",
+              "next": "light_tell"
+            },
+            {
+              "text": "黙って、看板を見上げる",
+              "next": "light_quiet"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1353,7 +1379,43 @@
           "face": "normal",
           "text": "（灯りって、来なかった夜のぶんも、ちゃんと働いてるんだ）"
         }
-      ]
+      ],
+      "branches": {
+        "light_tell": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "tonariも、閉めたあと、入口の灯りを一つだけ残すんです"
+          },
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "知ってる。夜中に仕入れの相談で寄った時、あそこだけ点いてた"
+          },
+          {
+            "speaker": "mukai_master",
+            "face": "smile",
+            "text": "スミらしい灯りだと思った。本人には言うなよ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "（スミさんとムカイさん、似てるところがあるのかも）"
+          }
+        ],
+        "light_quiet": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "白く灯った看板を、しばらく見上げていた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（tonariの入口の灯りも、閉めたあと一つだけ残ってたな）"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_mukai_breaker",
@@ -1551,14 +1613,19 @@
           "text": "朝いちばんの常連が来るまで、あと二十分。棚の豆は、昨日で使い切っていた。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "今日は、コーヒーはお休みにしますか"
-        },
-        {
-          "speaker": "mukai_master",
-          "face": "normal",
-          "text": "……しない。紙と、太いペンを"
+          "type": "choice",
+          "prompt": "届いた豆について聞かれている",
+          "id": "ch3_beans_offer",
+          "choices": [
+            {
+              "text": "コーヒーを休みにするか聞く",
+              "next": "beans_rest"
+            },
+            {
+              "text": "近くで豆を買ってくると言う",
+              "next": "beans_buy"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1665,7 +1732,33 @@
           "face": "",
           "text": "いつもの深煎りの下に、小さな字で。眠れるほうの豆が、半分だけ。"
         }
-      ]
+      ],
+      "branches": {
+        "beans_rest": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "今日は、コーヒーはお休みにしますか"
+          },
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "……しない。紙と、太いペンを"
+          }
+        ],
+        "beans_buy": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "近くの店で、豆を買ってきましょうか"
+          },
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "……いい。あるもので出す。紙と、太いペンを"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_mukai_ayatori_beans",
@@ -1855,7 +1948,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "渡されたのは、伝票の裏だった。少し考えて、「いつもありがとうございます」とだけ書く。"
+          "text": "渡されたのは、伝票の裏だった。"
+        },
+        {
+          "type": "choice",
+          "prompt": "誕生日の一言について聞かれている",
+          "id": "ch3_birthday_card",
+          "choices": [
+            {
+              "text": "「いつもありがとう」と書く",
+              "next": "card_thanks"
+            },
+            {
+              "text": "「おめでとうございます」と書く",
+              "next": "card_birthday"
+            }
+          ]
         },
         {
           "speaker": "mashiro",
@@ -1947,7 +2055,23 @@
           "face": "",
           "text": "ムカイさんは、伝票の束のいちばん下に、小さく日付を書き足していた。"
         }
-      ]
+      ],
+      "branches": {
+        "card_thanks": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "少し考えて、「いつもありがとうございます」とだけ書く。"
+          }
+        ],
+        "card_birthday": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "少し考えて、「お誕生日、おめでとうございます」とだけ書く。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_mukai_chalkboard",
@@ -1984,9 +2108,19 @@
           "text": "今日の店のこと……"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "少し考えて、「炭は、ゆっくりめ。座る時間は、長めにどうぞ」と書いた。"
+          "type": "choice",
+          "prompt": "黒板に書くことについて聞かれている",
+          "id": "ch3_chalkboard_line",
+          "choices": [
+            {
+              "text": "炭と、座る時間のことを書く",
+              "next": "board_coal"
+            },
+            {
+              "text": "水と、窓際の席のことを書く",
+              "next": "board_water"
+            }
+          ]
         },
         {
           "speaker": "mukai_master",
@@ -2028,7 +2162,23 @@
           "face": "smile",
           "text": "はい。明日の炭のことなら、ちゃんと言えそうです"
         }
-      ]
+      ],
+      "branches": {
+        "board_coal": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "少し考えて、「炭は、ゆっくりめ。座る時間は、長めにどうぞ」と書いた。"
+          }
+        ],
+        "board_water": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "少し考えて、「お水は何杯でも。窓際の席、今日は明るいです」と書いた。"
+          }
+        ]
+      }
     }
   ]
 }

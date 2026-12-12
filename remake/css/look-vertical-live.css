@@ -5,6 +5,8 @@
   --stage-gutter: 0px;
   --portrait-pad: 22px;
 }
+/* 大会をすぐに選んだとき、背後のタイトル幅へフォーカスが舞台をスクロールさせない。 */
+#stage[data-portrait-scene="camel-chase"] { overflow: clip; }
 #stage[data-portrait-scene] #hud { display: none; }
 #stage[data-portrait-scene] #screen > .chapter-clear {
   position: absolute; inset: 0; width: auto; height: auto; max-height: none;
@@ -540,7 +542,13 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   #stage[data-portrait-scene] .bench .bench-mode small { display: none !important; }
 }
 #stage[data-portrait-scene="club"] :is(.sub-menu,.sub-panel) { max-width: 100%; width: 100%; max-height: 100%; overflow-y: auto; }
-#stage[data-portrait-scene="dj"] .dj-frame { width: 100%; height: 100%; inset: 0; }
+/* DJ は iframe が縦の画面幅に合わせて組む。親の 640px への拡縮を外し、タッチと描画の座標をそろえる。 */
+#stage[data-portrait-scene="dj"] {
+  inset: 0; width: var(--vt-width); height: 100dvh;
+  margin-inline: auto; transform: none;
+  /* SET 選択時に親がスクロールしていても、DJ の戻るボタンを画面外へ押し出さない。 */
+  overflow: clip;
+}
 #stage[data-portrait-scene="floor"] .tonari-floor { --tf-pad-l: 10px; --tf-pad-r: 10px; --tf-side: 0px; }
 #stage[data-portrait-scene="floor"] .tf-stage { top: 90px; transform: none; }
 /* 縦の店内画では奥に3卓、手前に2卓を並べ、札・番号・押し所を同じ列に置く。 */
@@ -583,7 +591,14 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
 #stage[data-portrait-scene="floor"] .tf-sheet { height: auto; align-self: center; }
 #stage[data-portrait-scene="floor"] .tf-visit { height: 280px; }
 #stage[data-portrait-scene="floor"] .tf-coach { inset: auto 10px 12px; width: auto; z-index: 14; }
-#stage[data-portrait-scene="axe"] .axe-game { display: flex; flex-direction: column; padding: 14px; gap: 10px; overflow: auto; }
+/* 装備選択や結果確定で外枠までスクロールすると再入店時の「マップに戻る」が画面外に出る。
+   スクロールは店のメニュー、またはゲーム内のダイアログに限る。 */
+body:has(#screen > .axe-bar-menu, #stage .axe-rush),
+#stage:has(#screen > .axe-bar-menu) { overflow: clip; }
+/* 所持済みの長い斧名と針の速度を、2段の枠の中で最後まで読める高さにする。 */
+#stage[data-portrait-scene] .sub-menu.axe-bar-menu[data-view="gear"] { height: 94%; }
+#stage[data-portrait-scene] .axe-bar-gear-card > * { flex-shrink: 0; }
+#stage[data-portrait-scene="axe"] .axe-game:not(.axe-rush) { display: flex; flex-direction: column; padding: 14px; gap: 10px; overflow: auto; }
 #stage[data-portrait-scene="axe"] .axe-body { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(360px,1fr) auto auto; gap: 10px; }
 #stage[data-portrait-scene="axe"] .axe-board-pane { position: relative; inset: auto; width: 100%; height: auto; min-height: 360px; grid-area: 1 / 1; }
 #stage[data-portrait-scene="axe"] .axe-panel { position: relative; inset: auto; grid-area: 3 / 1; width: auto; height: auto; max-height: 45cqh; overflow: auto; }

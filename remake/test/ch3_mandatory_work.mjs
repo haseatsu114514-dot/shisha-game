@@ -58,9 +58,30 @@ for (const rest of ["tea", "sit"]) {
   assert.equal(chapterThreeWork(value).rest, rest);
   const echo = rest === "tea" ? /お茶だけにした/ : /吸わずに座っていた/;
   assert.match(text(chapterThreeWorkDialogue(value, all.ch3_work_without_taste)), echo);
-  for (const shift of ["heat", "taste"])
+  // DAY5の受け持ちは、DAY7の電話の「前よりは」の直後に、選んだほうの一言だけが返る（#5225）。
+  for (const shift of ["heat", "taste"]) {
     assert(recordChapterThreeWorkChoice(value, "ch3_work_without_taste", { ch3_work_role: shift }));
-  assert.match(text(chapterThreeWorkDialogue(value, all.ch3_naru_contact_before_tournament)), /味が戻った報告ではない/);
+    const phone = text(chapterThreeWorkDialogue(value, all.ch3_naru_contact_before_tournament));
+    const [mine, other] = shift === "heat" ? [/分かる熱の変化から先に/, /分からない味を、同僚に/] : [/分からない味を、同僚に/, /分かる熱の変化から先に/];
+    assert.match(phone, /味が戻った報告ではない/);
+    assert.match(phone, mine);
+    assert.doesNotMatch(phone, other);
+    assert(phone.search(/前よりは。診てもらいながら/) < phone.search(mine), `${shift}: the reply follows the question`);
+  }
+  assert.deepEqual(preserved(value), before);
+}
+
+// DAY4の最初の一言（温かさ／重さ）は、DAY10の回想の最初の夜に返る。記録の無い保存は台本どおり（#5225）。
+for (const word of ["warm", "heavy"]) {
+  const value = seed(), before = preserved(value);
+  assert.equal(text(chapterThreeWorkDialogue(value, all.ch3_taste_return)), text(all.ch3_taste_return));
+  assert.equal(recordChapterThreeWorkChoice(value, "ch3_daily_cup_1", { ch3_first_cup_word: "bogus" }), false);
+  assert(recordChapterThreeWorkChoice(value, "ch3_daily_cup_1", { ch3_first_cup_word: word }));
+  assert.equal(chapterThreeWork(value).word, word);
+  const recall = text(chapterThreeWorkDialogue(value, all.ch3_taste_return));
+  assert.match(recall, word === "heavy" ? /最初の夜は、「重い」としか/ : /最初の夜は、「あったかい」としか/);
+  assert.match(recall, word === "heavy" ? /次の夜は「あったかい」/ : /次の夜は「重い」/);
+  assert.equal(recall.match(/最初の夜は/g).length, 1, `${word}: the first night is told once`);
   assert.deepEqual(preserved(value), before);
 }
 

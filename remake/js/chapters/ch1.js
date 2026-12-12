@@ -1,3 +1,4 @@
+import { playDuel } from "./battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 // 第1章「煙がつなぐ街（スモーク・アンド・タイズ）」── SMOKE CROWN CUP 編 の台本。
@@ -602,6 +603,8 @@ async function naruMatch(progress) {
   }
   if (!progress.stockDone) { await prepareFlavorStock(); requireCurrent(); progress.stockDone = true; save(); }
   if (!progress.practiceDone) {
+    await playDuel("naru");
+    requireCurrent();
     beginEvePractice(progress);
     const cs = await runFullPractice({ kind: "midcheck", orderId: "naru_match", note: "なるとの一台勝負（スミさん審査）",
       onStep: (step) => { if (NARU_MATCH_ASIDES[step]) toast(NARU_MATCH_ASIDES[step], { ms: 3200 }); },

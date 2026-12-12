@@ -1,11 +1,13 @@
 // 縦画面「煙の舞台」: 見るだけの覆い（場面転換・日付の札・章タイトル・巻頭の詩・登場カットイン・読み込みの一言など）。
 // 本編の覆い（#fx の中身・暗転の幕）に見えている文字と大きな絵を読み、縦の外枠の中に出す。パッドは消して、触れたら本編へ中継する。
-// 登場カットインは、縦画面で決めた案A「縦のポスター」（VPL22・VPL28）に組み直す: 上に人物、真ん中に斜めの帯と名前、下に一言。
+// 登場カットインは、「一閃」。斜めに絵を開き、人物と名前の帯を両側から入れて一言を出す。
 // 名前・二つ名・一言・好きなフレーバー・色・絵は、本編が出したカットイン（vn/intro-art.js の .cutin.art-intro）からそのまま読む。
 // 章タイトル（タイトルコール）は VPN27 の形: 上にゲームタイトル（本編のタイトルのロゴ）、真ん中に章タイトルの絵、下の空きに章の情報。
 // どの章かは本編の章タイトル（core/ui.js chapterTitle の .chapter-card）から読み、章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
 // 出し方（2026-12-01 オーナー「出現の仕方とかなんかしょぼい」）: 光の線が横に走り（0〜0.5秒）、そこから絵が上下に開いて白く光る（0.5秒・効果音の「ドン」）、
 // ロゴに光が走り、章の名前が一字ずつ浮かぶ（1.05秒〜・効果音の鈴）。後ろに煙と火の粉。時刻は効果音 cue/chapter_call.wav と同じ（css/look-vertical.css の .vt-ct）。
+import { stageParked } from "../../core/portrait-mode.js";
+import { MOTIONS } from "../../vn/intro-art.js";
 import { graphicIntro } from "../../vn/intro-graphic.js";
 import { introQuote } from "./intro-quote.js";
 import { imgFileUrl } from "../../core/img-file.js";
@@ -55,7 +57,6 @@ function readCutin(host) {
     graphic: host.dataset.art === "graphic",
     motion: host.dataset.motion || "sharp",
     color: cs.getPropertyValue("--accent").trim() || cs.getPropertyValue("--ci").trim() || "#c3b0ff",
-    shadow: cs.getPropertyValue("--portrait-bg").trim() || "#0b0812",
     art: host.querySelector("img.ci-portrait")?.currentSrc || host.querySelector("img.ci-portrait")?.src || "",
     bg: host.querySelector("img.ci-art-background")?.currentSrc || host.querySelector("img.ci-art-background")?.src || "",
     name,
@@ -139,6 +140,11 @@ export function createCoverScene(frame, own) {
   /** 本編のステージ中央の一番上の要素へ、タップを中継する（詩の送りなど、覆いがタップを待っている時に詰まらないように）。 */
   function relay() {
     if (holding) return;
+    if (stageParked()) {
+      const front = document.getElementById("fx")?.lastElementChild;
+      if (front) { lastTap = performance.now(); relayTap(front); }
+      return;
+    }
     const stage = document.getElementById("stage");
     const rect = stage?.getBoundingClientRect();
     if (!rect?.width) return;
@@ -151,10 +157,13 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    // 2段の名前は副名のぶんだけ小さくする。ふりがなの余白は CSS で確保する。
-    const size = Math.min(card.subName ? 5.8 : 6.9, 39.5 / Math.max(1, len));
+    // 縁取りと傾きを含めて左右に余白を残す。帯の高さと、ふりがな・副名による上限は CSS で決める。
+    const size = 35.5 / Math.max(1, len);
+    const { hold, out } = MOTIONS[card.motion] || MOTIONS.sharp;
+    const quote = card.line ? introQuote(card.line) : null;
+    const tagSize = Math.min(1.85, 33 / Math.max(1, [...card.title].length));
     poster.dataset.m = card.motion;
-    poster.style.cssText = `--ci:${card.color};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
+    poster.style.cssText = `--ci:${card.color};--name-size:${size.toFixed(2)};--tag-size:${tagSize.toFixed(2)};--cv-hold:${hold}ms;--cv-out:${out}ms`;
     // 人物の配置（単位 --u の数）。実際の大きさは画面の縦の長さに合わせて css/look-vertical.css の .vt-cv-art が引く
     const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;
     if (frame) {
@@ -165,15 +174,19 @@ export function createCoverScene(frame, own) {
     poster.dataset.char = card.id;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);
     poster.replaceChildren(...[ // 無い物（null）は除く
-      card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
-      el("i.vt-cv-veil"),
-      card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
-      el("div.vt-cv-band", [el("i.vt-cv-accent"), card.subName
+      el("div.vt-cv-window", [
+        card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
+        el("i.vt-cv-veil"),
+        card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
+        el("i.vt-cv-screen"),
+      ].filter(Boolean)),
+      el("div.vt-cv-lines", { "aria-hidden": "true" }, Array.from({ length: 6 }, (_, i) => el("i", { style: { "--i": i } }))),
+      el("div.vt-cv-band", [card.subName
         ? el("div.vt-cv-name-stack", [nameHtml(card.name), el("small", { text: card.subName })])
         : nameHtml(card.name)]),
       card.title ? el("div.vt-cv-tag", { text: card.title }) : null,
       el("div.vt-cv-say", [
-        card.line ? introQuote(card.line) : null,
+        quote,
         card.flavor ? el("p.vt-cv-flavor", [el("small", { text: card.flavorLabel }), el("b", { text: card.flavor })]) : null,
       ]),
     ].filter(Boolean));
@@ -255,6 +268,7 @@ export function createCoverScene(frame, own) {
         renderPoster(readCutin(cutin));
         posterHost = cutin;
       }
+      poster.classList.toggle("out", cutin.classList.contains("ci-leaving"));
       poster.hidden = false;
     } else {
       poster.hidden = true;

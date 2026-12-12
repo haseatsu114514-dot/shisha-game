@@ -935,11 +935,19 @@ function invitationSourceMessage(inv) {
 async function travelToInvitation(inv) {
   const owner = state, day = state.day, slot = state.slot;
   const id = invitationVisitSpot(inv, invitationSourceMessage(inv));
-  const destination = chapterDef.spotById?.(id) || spotById(id);
+  const source = invitationSourceMessage(inv);
+  const destination = isFriendEvent(inv.event) && source?.region
+    ? { id: inv.event, region: source.region }
+    : chapterDef.spotById?.(id) || spotById(id);
   if (await chapterDef.beforeInvitation?.(destination) === false
     || state !== owner || state.day !== day || state.slot !== slot || state.pendingInvite !== inv) {
     throw new Error("約束へ向かう移動が中断されました");
   }
+}
+
+function venueOpen(id) {
+  const spot = chapterDef.spotById?.(id) || spotById(id);
+  return !spot || !isClosed(spot);
 }
 
 async function runInvitation(inv, { advanceSlot = false } = {}) {
@@ -949,7 +957,7 @@ async function runInvitation(inv, { advanceSlot = false } = {}) {
       return { done: false, spent: 0 };
     }
     const owner = state;
-    const result = await playSamechanDate({ invite: inv, cost: invitationCost(inv.event), advanceSlot });
+    const result = await playSamechanDate({ invite: inv, cost: invitationCost(inv.event), advanceSlot, venueOpen });
     if (result.done && state === owner) completeInvitation(inv);
     return result;
   }
@@ -1011,7 +1019,7 @@ async function meetInvitation(inv) {
     state.visitedDay[spot.id] = state.day;
     addStamina(-10);
   } else if (/^date_/.test(inv.event)) {
-    if (!await playDate(inv.sender) || state !== owner) return false; // 絆・ステ・体力はデート側で
+    if (!await playDate(inv.sender, { first: inv.event.startsWith("date_first_"), venueOpen }) || state !== owner) return false; // 絆・ステ・体力はデート側で
     // ひよりの feelings_spoken（#1434 決定B）。恋人・絆Lv2以降のデートの帰りに一度だけ。条件は route.events。
     if (inv.sender === "hiyori") await playHiyoriEvent("feelings_spoken");
   } else if (isFriendEvent(inv.event)) {
@@ -1147,7 +1155,7 @@ async function endDay({ returnedToTonari = false } = {}) {
     if (state !== owner) return;
   }
   // 別の約束で人と会った夜に告白は重ねない（予約は残り、落ち着いた夜に回る）
-  // 告白は第1〜3章の物語。第5章（confessions: false）では夜に告白の場面を始めない。
+  // 第5章の地元では、以前の章で保留した告白を再開できる。
   const strainOwner = state;
   const confessed = chapterDef.confessions === false ? false
     : await maybeConfession(beat, { busyNight: metTonight || rested || state.flags._eve_slept === state.day, companion });

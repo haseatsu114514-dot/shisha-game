@@ -130,13 +130,17 @@ export const BOND_AFTER = Object.freeze({
 export const BOND_AFTER_SCENE_IDS = Object.freeze(Object.values(BOND_AFTER)
   .flatMap(item => [...item.scenes.map(scene => scene.id), ...item.shorts]));
 
-/** 締めくくりを友人として迎えた人か（恋人・恋愛ルートは除く）。 */
-export function bondAfterEligible(value, id) {
+/** 締めくくり後の友人交流。旧保存で第5章に初めて恋愛の答えを選べた場合も、
+ * 回答や締めくくりの記録は書き換えず、店の会話と友人LIMEを開く。持ち越しの告白と砂丘のヌールは除く。 */
+export function friendFinaleReached(value, id) {
   const finale = value?.finales?.[id];
-  if (!BOND_AFTER[id] || !finale) return false;
-  if ((value.lovers || []).includes(id)) return false;
-  return finale.route === "friend" || !!value.flags?.[`_friend_${id}`];
+  if (!finale || (value.lovers || []).includes(id)) return false;
+  return finale.route === "friend" || !!value.flags?.[`_friend_${id}`]
+    || finale.route === "romance" && (finale.chapter >= 5 && id !== "noor"
+      || id === "mashiro" && value.chapter > 3); // ましろの休日のお茶は東京の大会前だけ
 }
+
+export const bondAfterEligible = (value, id) => !!BOND_AFTER[id] && friendFinaleReached(value, id);
 
 const readList = (value, id) => {
   const list = value?.flags?.[FLAG]?.[id];

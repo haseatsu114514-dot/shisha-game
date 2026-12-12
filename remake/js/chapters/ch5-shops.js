@@ -1,5 +1,5 @@
 import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
-// 第5章の通い店（#2033 F）。第1・2章の物語の続きが流れる店は、第5章では「通いの小会話」だけで出す。
+// 第5章の通い店（#2033 F）。第1・2章の物語の続きが流れる店は、第5章では帰国後の再会・締めくくりと通いの小会話で出す。
 //   KEMURIYA（なる）: 第4章で再開した店（ch4_naru_dubai_3）。第2章の決裂の判定（naruRiftActive）は LIME・誘いでも
 //     使うので変えず、第5章の地図だけこの通い店で出す（charId を持たせない＝臨時休業の判定に掛からない）。
 //   C.STATION: 大会を運営するチェーン店。世界大会の後の、新しい王者としての来店。
@@ -16,10 +16,11 @@ import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { addMoney, addStamina, earnStat, gainAffinity } from "../core/stats.js";
 import { spendableMoney } from "../core/travel-budget.js";
-import { SPOTS, CHAR_STAT, VISIT_BG, hasNewStory, isClosed } from "../daily/spots.js";
+import { SPOTS, CHAR_STAT, VISIT_BG, hasNewStory, isClosed, visitChar } from "../daily/spots.js";
 import { spotFollowupDue } from "../daily/spot-encounters.js";
 import { tsumugiAtTonari } from "../daily/tsumugi-schedule.js";
 import { PREPARATION_SPOTS } from "./ch2-preparation.js";
+import { finaleAtVisit, playFinale } from "../daily/bonds.js";
 import { consultLessons } from "../core/growth.js";
 import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "./ch5-first-talks.js";
 import { chapterFiveTalkIds } from "./ch5-talks.js";
@@ -121,6 +122,11 @@ async function loadShopScenes(entry) {
   if (talk && talk.file !== "ch5_shops") await loadScenes(talk.file, [talk.scene]);
 }
 
+// 自主来店を終えた印（daily/spots.js の visitRival と同じ）。visitChar で来店回数を記録したときはこの印のみ。
+function markHomeVisit(id) {
+  state.flags[`_spot_guide_${id}`] = true;
+}
+
 /** 元の店と同じ来店回数・印。 */
 function recordRegularVisit(entry) {
   const id = entry.talkWith;
@@ -130,7 +136,26 @@ function recordRegularVisit(entry) {
     // 柚ヶ谷の通い訪問の回数（ch2-preparation.js の小会話の巡回）にも数える
     const regular = state.flags._ch2_talks ||= {};
     regular[id] = (regular[id] || 0) + 1;
-  } else state.flags[`_spot_guide_${id}`] = true; // 自主来店を終えた印（daily/spots.js の visitRival と同じ）
+  } else markHomeVisit(id);
+}
+
+const homeFinaleDue = entry => !entry.firstTalk && ["naru", "kumicho", "kuraudo"].includes(entry.talkWith)
+  && finaleAtVisit(entry.talkWith);
+
+// 帰国後の「おかえり」を聞いたら、関係を結ぶ途中の人だけPEPPERMINTの未読に戻る。
+// 名前を聞く私的な約束と締めくくりは、引き続きLIMEで会う。
+const mintoVisitDue = entry => entry.talkWith === "minto"
+  && !state.finales?.minto && !state.lovers?.includes("minto") && hasNewStory("minto");
+
+/** 地図と来店で同じ店・話し相手を見る。後日談を読み切った後の繰り返しに印は付けない。 */
+export function chapterFiveShopHasNew(spot) {
+  if (state?.chapter !== 5 || !spot) return false;
+  const entry = spot.id === "shop" ? chapterFiveShowroom() : spot.ch5Shop ? spot : regularShop(spot);
+  if (!entry) return false;
+  if (mintoVisitDue(entry)) return true;
+  if (entry.talkWith === "naru" && !state.flags[TALKS_FLAG]?.naru && !state.finales?.naru) return true;
+  return !!entry.firstTalk || homeFinaleDue(entry) || !!chapterFiveShopExtraDue(entry)
+    || bondAfterNext(state, entry.talkWith)?.kind === "story";
 }
 
 const unused = { used: false, exerted: false };
@@ -153,6 +178,26 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   }
   if (staminaGuard && !(await staminaGuard(entry.stamina))) return unused;
   if (state !== owner) return unused;
+  if (mintoVisitDue(entry) && state.flags[TALKS_FLAG]?.minto > 0) {
+    // visitChar が読了・好感度・能力を記録する。通いの巡回や報酬を二重に進めない。
+    playBgm("bgm_rival_shop");
+    if (!await visitChar("minto") || state !== owner) return unused;
+    addMoney(-entry.cost, { shishaShop: true });
+    addStamina(entry.stamina);
+    markHomeVisit(entry.talkWith);
+    await consultLessons("minto", { bg: sceneBg(entry.bg, timeOfDay()).url });
+    return { used: true, exerted: true };
+  }
+  if (homeFinaleDue(entry)) {
+    const bg = entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url;
+    await setBg(bg);
+    if (state !== owner || !await playFinale(entry.talkWith, { bg, deferSave: true }) || state !== owner) return unused;
+    // 通常の一台と同じ精算。贈り物と個別の能力は締めくくりで付くので重ねない。
+    if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
+    addStamina(entry.stamina || -16);
+    if (entry.regular) recordRegularVisit(entry);
+    return { used: true, exerted: true };
+  }
   const talks = state.flags[TALKS_FLAG] || {};
   const extra = entry.firstTalk ? null : chapterFiveShopExtraDue(entry, state);
   // ♥5の締めくくりの後（#3693）: 通いの小会話の代わりに、その人の♥5後の場面（5本）を一度ずつ（core/bond-after.js）。
@@ -205,11 +250,22 @@ function recordShopTalk(owner, place, scene, count) {
   recordChapterFiveTalk(owner, scene);
 }
 
+function wangPhoneAfter(value) {
+  const next = bondAfterNext(value, "master_hookah");
+  return next?.kind === "story" ? next : null;
+}
+
 const TONARI_TALKS = [
   { id: "ch5_tonari_sumi", label: "スミさんと話す", available: () => true },
   { id: "ch5_tonari_tsumugi", label: "つむぎと話す", available: tsumugiAtTonari },
-  { id: "ch5_tonari_master_hookah", label: "王煙楼に電話する", available: value => value.inbox?.some(item =>
-    (item.originId || item.msg?.origin_id || item.id) === "lime_wang_tonari_visit" && item.completed) },
+  // 仕事帰りの相席。第1・2章の店で読んだところから続きを読み、5本の後は短い雑談に戻る。
+  { id: "ch5_tonari_hiyori", label: "ひよりと相席する",
+    available: value => value.slot === 1 && (!value.flags?._ch2_region || value.flags._ch2_region === "home")
+      && value.flags?._hiyori_encounter_day !== `5:${value.day}` && !!bondAfterNext(value, "hiyori"),
+    hasNew: (value = state) => bondAfterNext(value, "hiyori")?.kind === "story" },
+  { id: "ch5_tonari_master_hookah", label: "王煙楼に電話する",
+    hasNew: (value = state) => !!wangPhoneAfter(value), available: value => value.inbox?.some(item =>
+      (item.originId || item.msg?.origin_id || item.id) === "lime_wang_tonari_visit" && item.completed) },
 ];
 
 export function chapterFiveTonariTalks(value = state) {
@@ -221,12 +277,28 @@ export async function performChapterFiveTonariTalk(id) {
   const entry = TONARI_TALKS.find(talk => talk.id === id);
   if (!entry) return null;
   if (owner?.chapter !== 5 || !entry.available(owner)) return unused;
+  if (id === "ch5_tonari_hiyori") {
+    const next = bondAfterNext(owner, "hiyori");
+    try { await loadBondAfterScenes(DB); } catch {
+      toast("会話を読み込めませんでした。地図からもう一度選べます");
+      return unused;
+    }
+    if (state !== owner || !entry.available(owner)) return unused;
+    const { url, tint } = sceneBg("bg_tonari_inside", timeOfDay());
+    await setBg(url, { tint });
+    if (state !== owner || !await readShopScene(owner, next.scene, null)) return unused;
+    markBondAfterRead(owner, "hiyori", next);
+    owner.flags._hiyori_encounter_day = `5:${owner.day}`;
+    return { used: true, exerted: false };
+  }
   const topics = chapterFiveTalkIds(id);
   const count = owner.flags[TALKS_FLAG]?.[id] || 0;
-  const scene = topics[count % topics.length];
-  const chain = await chainVisitDue(id, owner);
+  // 龍龍水煙館で読み残した話だけ電話用の稿で続ける。既読は店と共有し、通常の電話の回数は進めない。
+  const after = id === "ch5_tonari_master_hookah" ? wangPhoneAfter(owner) : null;
+  const scene = after ? after.scene.replace("bond_after_", "ch5_phone_") : topics[count % topics.length];
+  const chain = after ? null : await chainVisitDue(id, owner);
   if (!chain) {
-    try { await loadScenes("ch5_shops", topics); } catch {
+    try { await loadScenes("ch5_shops", after ? [scene] : topics); } catch {
       toast("会話を読み込めませんでした。地図からもう一度選べます");
       return unused;
     }
@@ -239,6 +311,7 @@ export async function performChapterFiveTonariTalk(id) {
   const who = { ch5_tonari_sumi: "sumi", ch5_tonari_tsumugi: "tsumugi" }[id];
   if (who) await shareCatSouvenir(who, { bg: url });
   if (state !== owner) return unused;
-  if (!chain) recordShopTalk(owner, id, scene, count);
+  if (after) markBondAfterRead(owner, "master_hookah", after);
+  else if (!chain) recordShopTalk(owner, id, scene, count);
   return { used: true, exerted: false };
 }

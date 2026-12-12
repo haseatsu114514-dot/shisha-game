@@ -55,25 +55,25 @@ async function seed(page, { region = "home", met = {}, read = {}, affinity = {},
 }
 
 await suite("ch5-home-talks", async check => {
-  // 東京にいる保存を LOAD した直後（まだ何もしていない地図）から、♥5のスティーブ・ヴォルクの店に「!」が付き、MENU の人間関係も
+  // 東京にいる保存を LOAD した直後（まだ何もしていない地図）から、♥5の綾取・スティーブ・ヴォルクの店に「!」が付き、MENU の人間関係も
   // 「次に〜で会うと、特別なイベントへ。」と案内する（締めくくりの台詞は第5章の東京の台詞の中にあるので、再開の時に読んでおく）。
   await check("tokyo-load-shows-rival-finale-badges-and-menu-hints-before-any-action", async page => {
-    await seed(page, { region: "tokyo", met: { steve: true, volk: true, mukai_master: true }, affinity: { steve: 66, volk: 66 },
+    await seed(page, { region: "tokyo", met: { ayatori: true, steve: true, volk: true, mukai_master: true }, affinity: { ayatori: 66, steve: 66, volk: 66 },
       flags: { _ch5_tokyo_van: true, _ch5_tokyo_attic: true } });
     await page.waitForFunction(() => document.querySelector('.map:not(.done):not([data-revealing="true"])[data-region="tokyo"] [data-test=pin-ch5_tokyo_steve]')
       && !document.querySelector("#modal.show"), null, { timeout: 60000 });
-    const badges = await page.evaluate(() => Object.fromEntries(["ch5_tokyo_steve", "ch5_tokyo_volk"].map(id =>
+    const badges = await page.evaluate(() => Object.fromEntries(["ch5_tokyo_saku", "ch5_tokyo_steve", "ch5_tokyo_volk"].map(id =>
       [id, !!document.querySelector(`[data-test=pin-${id}] .evt-badge.story`)])));
-    assert.deepEqual(badges, { ch5_tokyo_steve: true, ch5_tokyo_volk: true }, "the finale pins show '!' right after LOAD");
+    assert.deepEqual(badges, { ch5_tokyo_saku: true, ch5_tokyo_steve: true, ch5_tokyo_volk: true }, "the finale pins show '!' right after LOAD");
     await page.evaluate(async () => { void (await import("./js/daily/status.js")).openStatus(); });
     await page.locator('[data-tab="people"]').click();
-    const hints = await page.evaluate(() => Object.fromEntries(["steve", "volk"].map(id =>
+    const hints = await page.evaluate(() => Object.fromEntries(["ayatori", "steve", "volk"].map(id =>
       [id, document.querySelector(`.pp-row[data-person="${id}"] .pp-next`)?.textContent || ""])));
-    assert.deepEqual(hints, { steve: "次にSmoke & Gloryで会うと、特別なイベントへ。", volk: "次に鉄の煙で会うと、特別なイベントへ。" });
+    assert.deepEqual(hints, { ayatori: "次に煙幕で会うと、特別なイベントへ。", steve: "次にSmoke & Gloryで会うと、特別なイベントへ。", volk: "次に鉄の煙で会うと、特別なイベントへ。" });
     await page.locator('[data-test="status-close"]').click();
     const state = await get(page);
-    assert.deepEqual([state.day, state.slot, state.flags._ch5_tokyo_talks, state.finales?.steve, state.finales?.volk],
-      [51, 0, undefined, undefined, undefined], "nothing was done yet");
+    assert.deepEqual([state.day, state.slot, state.flags._ch5_tokyo_talks, state.finales?.steve, state.finales?.volk, state.finales?.ayatori],
+      [51, 0, undefined, undefined, undefined, undefined], "nothing was done yet");
   });
 
   // ヌールに会った保存を LOAD した直後（カフェ・オアシスにも砂丘にもまだ行っていない地図）から、MENU の人間関係が♥5の締めくくり・
@@ -119,6 +119,23 @@ await suite("ch5-home-talks", async check => {
     untouched(await get(page), "dubai", finales);
   });
 
+  await check("kanzaki-chapter-five-finale-after-reunion", async page => {
+    await seed(page, { met: { kumicho: true }, affinity: { kumicho: 66 }, flags: { ch2_kumicho_after_ch2_done: true } });
+    await mapReady(page, { day: 51, slot: 0 });
+    await travelToCity(page, "widehanga");
+    assert(await page.locator('[data-test="pin-ch2_kumicho"] .evt-badge.story').count(), "締めくくりの印");
+    const before = await get(page);
+    await visit(page, "ch2_kumicho");
+    await mapReady(page, { day: 51, slot: 1, region: "widehanga" });
+    const state = await get(page);
+    assert.match(await logText(page), /兄弟の盃でさ/);
+    assert.equal(state.money, before.money - 3000);
+    assert.equal(state.finales.kumicho.route, "friend");
+    assert.equal(state.owned.filter(x => x === "suyaki_kumicho").length, 1);
+    assert(state.flags._lime_contact_kumicho);
+    assert.equal(state.flags._ch2_read_ch2_kumicho_fifth, undefined, "過去の会話を既読にしない");
+  });
+
   await check("yuzugaya-kanzaki-aftermath-and-kuraudo-talk-read-once", async page => {
     await seed(page, { met: { kumicho: true, kuraudo: true }, affinity: { kumicho: 30, kuraudo: 30 } });
     await mapReady(page, { day: 51, slot: 0 });
@@ -144,7 +161,7 @@ await suite("ch5-home-talks", async check => {
     await mapReady(page, { day: 52, slot: 0 });
     state = await get(page);
     text = await logText(page);
-    assert.match(text, /世界大会の動画、店で流した/, "Cloud's Chapter 5 talk");
+    assert.match(text, /店で決勝の録画を流した/, "Cloud's Chapter 5 talk");
     assert.equal(state.flags._talk_seen_ch5_kuraudo_shop, true);
     assert.equal(state.affinity.kuraudo, before.affinity.kuraudo + 5);
     assert.equal(state.flags._ch2_talks?.kuraudo, (before.flags._ch2_talks?.kuraudo || 0) + 1);

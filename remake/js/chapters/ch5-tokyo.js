@@ -29,6 +29,8 @@ import { runMukaiShift, loadMukaiShift, MUKAI_SHIFT_STAMINA, mukaiShiftPayText }
 import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "./lover-entry.js";
 import { reflectAt } from "../daily/reflection.js";
 import { TOKYO_OUTINGS, TETSUKO_NAME_SCENE, hearTetsukoName, outingDialogueId, outingCounts, OUTINGS_FLAG } from "./ch3-outing-progress.js";
+import { tetsukoDropIn, tetsukoPlayedToday } from "../minigames/tetsuko-model.js";
+import { tetsukoBackdoorText } from "../minigames/tetsuko-shop.js";
 import { consultLessons } from "../core/growth.js";
 import { keepDailyHud } from "../daily/hud.js";
 import { finaleAtVisit, playFinale } from "../daily/bonds.js";
@@ -49,10 +51,10 @@ const ATTIC_BG = "bg_mukai_attic"; // ムカイさんの店の上の屋根裏（
 // 座標は東京の地図（bg_tokyo_map_*）に対する百分率。第3章の TOKYO_MAP_PLACES と同じ位置。
 const spot = fields => Object.freeze({ region: TOKYO, kind: "ch5_tokyo", ...fields });
 /** 第5章の東京の店で迎える♥5の締めくくり（スティーブ #2705・ヴォルク 2026-11-07 オーナー指示「スティーブと揃える」）。 */
-const TOKYO_FINALES = Object.freeze(["steve", "volk"]);
+const TOKYO_FINALES = Object.freeze(["ayatori", "steve", "volk"]);
 /** この来店が♥5の締めくくりになるか（performTokyoSpot の分岐と、地図の利用料 cost の両方がこれを見る）。 */
 const finaleVisit = entry => TOKYO_FINALES.includes(entry.charId) && finaleAtVisit(entry.charId);
-// スティーブ・ヴォルクの店。第5章の締めくくりの来店はいつも代金を取らないので、その間は地図の利用料も0にして、4,000円に
+// 綾取・スティーブ・ヴォルクの店。第5章の締めくくりの来店はいつも代金を取らないので、その間は地図の利用料も0にして、4,000円に
 // 足りない日でも入れる（第3章の ch3-tokyo-daily.js の cost と同じ考え方。第3章は払える日に一台も選べるので、足りない日だけ0）。
 // ふだんの来店は TOKYO_VISIT_COST。
 const rivalSpot = fields => Object.freeze(Object.defineProperty({ region: TOKYO, kind: "ch5_tokyo", ...fields }, "cost", {
@@ -69,7 +71,7 @@ export const TOKYO_SPOTS = Object.freeze([
     talks: chapterFiveTalkIds("ch5_tokyo_volk"), desc: "温度計の立つ店。測ってから、客に聞く。" }),
   // 綾取の煙幕（延長営業・#3676）。第3章の東京の地図の位置（45.3, 49.7）は、第5章だけにある帰りの配送便の札・屋根裏と重なるので、
   // 鉄の煙と公園のあいだの空いた所に置く（PC・スマホ横の両方で、ほかのピンや札と重ならないことを確かめた）。
-  // ♥5の締めくくりは第3章だけなので TOKYO_FINALES には入れない。会っている保存だけ地図に出る（charId）。
+  // 間借りを延長した後の締めくくりは、第3章を逃した人だけ。会っている保存だけ地図に出る（charId）。
   rivalSpot({ id: "ch5_tokyo_saku", charId: "ayatori", label: "煙幕", area: "綾取の店", x: 58, y: 62, theme: "rival", glyph: "煙", face: "ayatori",
     preview: "bg_yohaku_shop", stamina: -16, stat: "insight",
     talks: ["ch5_tokyo_saku", "ch5_tokyo_ayatori_b", "ch5_tokyo_ayatori_c", "ch5_tokyo_saku_d", "ch5_tokyo_saku_e", "ch5_tokyo_saku_f", "ch5_tokyo_saku_g", "ch5_tokyo_saku_h"], desc: "好評につき延長中の間借り店。お茶と、ノートの続き。" }),
@@ -117,7 +119,8 @@ export const chapterFiveTokyoPin = (value = state) => vanPin(TO_TOKYO_SPOT, valu
 // 通いの続き（chapters/visit-chains.js）の段が読める店は「！」。無い時は付けず、いつもの判定（締めくくり等・daily/spots.js）に任せる。
 // 代金（rivalSpot の cost）は読み出しのたびに決まるので、写しも同じ getter を持たせる。
 const chainPin = (entry, value) => (chainStageAt(value, entry.id)
-  || entry.shift && value.met?.mashiro && chainStageAt(value, MASHIRO_PLACE))
+  || entry.charId && bondAfterNext(value, entry.charId)?.kind === "story"
+  || entry.shift && value.met?.mashiro && (bondAfterNext(value, "mashiro")?.kind === "story" || chainStageAt(value, MASHIRO_PLACE)))
   ? Object.freeze(Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(entry), hasNew: { value: () => true, enumerable: true } }))
   : entry;
 /** 東京の地図に出す今の行き先（帰りの配送便は昼だけ）。 */
@@ -128,7 +131,7 @@ export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.filter(entry => entr
 export const inTokyo = (value = state) => value?.flags?._ch2_region === TOKYO;
 const REST_SCENES = ["ch5_tokyo_attic_rest", "ch5_tokyo_attic_rest_b", "ch5_tokyo_attic_rest_c"];
 const SCENES = TOKYO_SPOTS.flatMap(entry => entry.talks || []).concat(["ch5_tokyo_van_first", "ch5_tokyo_go", "ch5_tokyo_back", "ch5_tokyo_arrival", "ch5_tokyo_park_day", ...REST_SCENES,
-  "ch5_tokyo_gym_day", "ch5_tokyo_gym_night", "ch5_steve_bond_finale", "ch5_volk_bond_finale", ...MASHIRO_TALKS]);
+  "ch5_tokyo_gym_day", "ch5_tokyo_gym_night", "ch5_ayatori_bond_finale", "ch5_steve_bond_finale", "ch5_volk_bond_finale", ...MASHIRO_TALKS]);
 // てつこのお世話は第3章の続き（通うほど懐いていく。回数も第3章と同じ記録。ch3-outing-progress.js の stages・loop）
 const TETSUKO = TOKYO_OUTINGS.find(outing => outing.id === "tetsuko");
 // 公園と サクッとジム は、昼・夜それぞれの小品を順番に読む（SPV03。daily/spots.js の quietTurn）。
@@ -150,7 +153,7 @@ const readTurn = turn => { if (turn.key) state.flags[turn.key] = turn.count + 1;
 const CH3_ACTIVITY_SCENES = [...GYM_SCENES.day, ...GYM_SCENES.night].filter(id => id.startsWith("ch3_"));
 const CH3_SCENES = [...PARK_SCENES.day, ...PARK_SCENES.night].filter(id => id.startsWith("ch3_")).concat(TETSUKO.stages, TETSUKO.loop, TETSUKO_NAME_SCENE);
 async function careForTetsuko(owner) {
-  const { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday } = await import("../minigames/tetsuko-time.js");
+  const { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey } = await import("../minigames/tetsuko-time.js");
   if (state !== owner || tetsukoPlayedToday(owner)) return false;
   if (!await hearTetsukoName(owner, id => read(id, "bg_mukai_backdoor", owner)) || state !== owner) return false;
   const visitKey = tetsukoVisitKey(owner);
@@ -275,12 +278,21 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     const loverTime = loverReady && mashiroTimeOpen(state, { milestoneDue: mashiroMilestoneDue() });
     let friendTalk = bondAfterNext(state, "mashiro");
     if (friendTalk?.kind !== "story") friendTalk = null;
-    if (friendTalk && !loverTime) {
+    const cat = tetsukoDropIn(owner);
+    const talk = loverTime ? { label: "ましろちゃんと過ごす（恋人）", value: "lover", test: "tokyo-mukai-lover" }
+      : friendTalk || state.met?.mashiro ? { label: "ましろちゃんと話す", value: friendTalk ? "friend" : "talk", test: "tokyo-mukai-friend" } : null;
+    if (talk || cat) {
       const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
-        { label: "ましろちゃんと話す", value: "friend", test: "tokyo-mukai-friend", primary: true },
+        ...(talk ? [{ ...talk, primary: true }] : []),
         { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
+        ...(cat ? [cat] : []),
         { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
       if (!pick || state !== owner) return { used: false, exerted: false };
+      if (pick === "tetsuko" && cat) {
+        await keepDailyHud(() => visitTetsuko(owner));
+        if (state === owner && tetsukoPlayedToday(owner)) save();
+        return { used: false, exerted: false };
+      }
       if (pick === "friend") {
         try { await loadBondAfterScenes(DB); } catch {
           toast("会話を読み込めませんでした。行動は使っていません");
@@ -293,13 +305,6 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         gainAffinity("mashiro", visitAffinity("talk"));
         return { used: true, exerted: true };
       }
-    }
-    if (loverTime) {
-      const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
-        { label: "ましろちゃんと過ごす（恋人）", value: "lover", test: "tokyo-mukai-lover", primary: true },
-        { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
-        { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
-      if (!pick || state !== owner) return { used: false, exerted: false };
       if (pick === "lover") {
         if (staminaGuard && !(await staminaGuard(MASHIRO_TIME_STAMINA))) return { used: false, exerted: false };
         if (!await spendMashiroTime({ read: scene => read(scene, spot.preview, owner), milestoneDue: mashiroMilestoneDue,
@@ -309,14 +314,6 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         addStamina(MASHIRO_TIME_STAMINA);
         return { used: true, exerted: true };
       }
-    }
-    if (!friendTalk && !loverTime && state.met?.mashiro) {
-      // G3 の追加: ましろと顔見知りで、♥5後の場面も恋人の時間も無い時は、小会話（ch5_tokyo_mashiro*）を巡回して読める。
-      const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
-        { label: "ましろちゃんと話す", value: "talk", test: "tokyo-mukai-friend", primary: true },
-        { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
-        { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
-      if (!pick || state !== owner) return { used: false, exerted: false };
       if (pick === "talk") {
         // G4 の追加: 通いの続き（visit-chains）の段が来ていればそちらを先に読む。段の間は小会話の巡回を進めない。
         const chain = await chainVisitDue(MASHIRO_PLACE, owner);
@@ -337,7 +334,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     await offerTetsuko(owner);
     return { used: true, exerted: true };
   }
-  // スティーブ・ヴォルク: 小会話を巡回して読む。代金は地図の利用料と同じ決まり（締めくくりの来店は0円・rivalSpot の cost）。
+  // 綾取・スティーブ・ヴォルク: 小会話を巡回して読む。代金は地図の利用料と同じ決まり（締めくくりの来店は0円・rivalSpot の cost）。
   const finale = finaleVisit(spot);
   const fee = spot.cost || 0;
   if (fee > spendableMoney(state)) {
@@ -345,7 +342,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     return { used: false, exerted: false };
   }
   if (staminaGuard && !(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
-  // スティーブ・ヴォルクの♥5の締めくくり（#2705・2026-11-07）: 第3章で見ていない人は、店に通って♥5になった次の来店で一度だけ。
+  // 綾取・スティーブ・ヴォルクの♥5の締めくくり（#2705・2026-11-07）: 第3章で見ていない人は、店に通って♥5になった次の来店で一度だけ。
   // 小会話の巡回は進めず、好感度は足さず、代金も取らない（締めくくりは bonds.js の playFinale が記録・専用ハガルを渡す）。
   // ヴォルクの授業の相談（TOKYO_TEACHERS）はこの来店では出さず、次の来店で（締めくくりと授業を一度に重ねない）。
   if (finale) {
@@ -446,7 +443,6 @@ export async function chapterFiveMukaiShift(owner = state, { called = false, hol
 
 /** シフトの帰りに裏口のてつこへ（行動を使わない。体力が少し戻る・VOL11）。1日1回まで。 */
 async function offerTetsuko(owner) {
-  const { tetsukoPlayedToday } = await import("../minigames/tetsuko-time.js");
   if (state !== owner) return;
   if (tetsukoPlayedToday(state)) {
     await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、てつこはベンチで休んでいる。今日はもう遊んだので、また明日にしよう。",
@@ -456,9 +452,12 @@ async function offerTetsuko(owner) {
       ] });
     return;
   }
-  const go = await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、看板猫のてつこがベンチで丸くなっている。",
+  const go = await modal({ title: "裏口のてつこ", body: tetsukoBackdoorText(owner),
     options: [{ label: "てつこといっしょ", value: true, test: "tokyo-tetsuko-yes", primary: true }, { label: "今日はそっとしておく", value: false, test: "tokyo-tetsuko-no" }] });
-  if (!go || state !== owner) return;
+  if (go && state === owner) await visitTetsuko(owner);
+}
+
+async function visitTetsuko(owner) {
   if (!await careForTetsuko(owner)) return;
   addStamina(12);
   toast("てつこに、少し元気をもらった", { kind: "good" });

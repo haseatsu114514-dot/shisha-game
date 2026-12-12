@@ -3660,7 +3660,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……東京から？"
+          "text": "今日は、どうしたの？"
         },
         {
           "speaker": "mashiro",
@@ -3703,6 +3703,20 @@
           "text": "お茶の袋だけ置いて、ましろちゃんは手を振って帰っていった。"
         }
       ],
+      "branches": {
+        "after_conflict": [
+          {"speaker": "", "face": "", "text": "ましろちゃんが、入口のところで立ち止まった。手に紙袋を提げている。"},
+          {"speaker": "mashiro", "face": "normal", "text": "……これ、渡しそびれてた。お店のみんなに"},
+          {"speaker": "", "face": "", "text": "袋の中には、福岡のお茶が入っていた。"},
+          {"speaker": "hajime", "face": "normal", "text": "ありがとう。……ましろちゃん、あの時のこと"},
+          {"speaker": "mashiro", "face": "serious", "text": "今は、ここで話したくないなぁ"},
+          {"speaker": "hajime", "face": "normal", "text": "……うん。ごめん"},
+          {"speaker": "mashiro", "face": "normal", "text": "僕が、ちゃんと話せる日にしようねぇ"},
+          {"speaker": "", "face": "", "text": "扉に手をかけたまま、ましろちゃんが一度だけ振り返った。"},
+          {"speaker": "mashiro", "face": "normal", "text": "そのお茶、勝負のない日に飲んでね"},
+          {"speaker": "", "face": "", "text": "扉が閉まった。お茶の袋を、みんなの湯呑みの隣に置いた。"}
+        ]
+      },
       "comment": "出典: NEW-TEXT.md §3。接続済み（ch5-progress.js CH5_FREE_SCENES／ch5-daily.js dueTonariScene）。日程決定前の自由行動で、tonariの並びの最初に、昼の訪問時に一度読む。訪問は日常ループの1行動を使う（Q11）。本文に博士と9000の知識を足さず、ましろの一人称は僕。恋人の場合の末尾の続きは chapterFiveLoverEcho、未読の節目は ch5-daily.js 側で扱う（#2024 A2）。背景は現在tonari昼。入口の鈴などの演出想定は仮置きとして保持。"
     },
     {
@@ -3739,7 +3753,7 @@
           "text": "紙をたたんで、エプロンのポケットにしまった。"
         }
       ],
-      "comment": "#2024 A2（2026-11-05 オーナー決定 (B)）。ましろが恋人のときだけ、ch5_free_mashiro_visit の末尾に続けて読む（ch5.js の readScene・ch5-progress.js の chapterFiveLoverEcho）。読了の確定は親場面と一緒。関係フラグは増やさず state.lovers だけを見る。お茶は「勝負のない日用」（lime_ch5_prep_mashiro）なので、一緒に飲む約束はしない。FIN10に合わせ、東京で会う約束もしない。一人称は僕。"
+      "comment": "#2024 A2（2026-11-05 オーナー決定 (B)）。ましろが恋人で修羅場が未解決でないときだけ、ch5_free_mashiro_visit の末尾に続けて読む（ch5.js の readScene・ch5-progress.js の chapterFiveLoverEcho）。読了の確定は親場面と一緒。お茶は「勝負のない日用」（lime_ch5_prep_mashiro）なので、一緒に飲む約束はしない。一人称は僕。"
     },
     {
       "dialogue_id": "ch5_free_mashiro_visit_lover_memory",
@@ -3752,10 +3766,10 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（……ましろちゃんと過ごした夜のことを、思い出した）"
+          "text": "（……東京で、ましろちゃんと過ごした時間を思い出した）"
         }
       ],
-      "comment": "#2024 A2。恋人のましろに未読の節目（lover_mashiro_lv*）があるときだけ、ch5_free_mashiro_visit_lover の後に続けて読む。このあと ch5-daily.js が readLoverMilestone('mashiro') で節目を一つだけ再生する。節目の台本は東京（mukai）が舞台なので、第5章の東京にましろを出さない FIN10 と食い違わないよう、tonari で思い出す形でつなぐ（節目の本文・背景は変えない）。"
+      "comment": "#2024 A2。恋人のましろに未読の節目（lover_mashiro_lv*）があるときだけ、ch5_free_mashiro_visit_lover の後に続けて読む。このあと ch5-daily.js が readLoverMilestone('mashiro') で節目を一つだけ再生する。節目は東京で過ごした時間。昼夜を決めず、tonariで思い出す形でつなぐ。"
     },
     {
       "dialogue_id": "ch5_free_first_visitor",

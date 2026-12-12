@@ -1,57 +1,56 @@
-/* DJ — 1280×720 stage like the main game (remake/index.html #stage), scaled by controller-fx.mjs (wider up to 1600 on wide screens, like the main game).
-   2026-11-11 renewal (DJS20〜): 上に フロア（お客さんの反応）288px、下に ブース。ブースは左右に大きなターンテーブル（296px・DJS26）、
-   中央の上に案内と曲の流れ、その下に PITCH・ミキサー（横フェーダー）・PITCH。
-   見た目は絵で作る: 板・ボタン・ランプ・メダルはゲーム共通の夜のUIキット remake/img/ui/craft-night/（シーシャ作り・大会と同じ）、
-   機材まわり（▶・フェーダーの台座・矢印・吹き出し・目印）は remake/img/ui/dj/（asset_sources/ui/dj-renewal-20261111/make_parts.py が描く）。
-   枠線と塗りだけの箱は作らない。色: A = 紫、B = 水色、案内（いま触るところ）= 金、乗れている = ミント。 */
-@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Medium.woff2") format("woff2");font-weight:100 599;font-display:block}
-@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:600 799;font-display:block}
-@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:800 900;font-display:block}
-:root{color-scheme:dark;font-family:"Suien Gothic","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:#efe9f4;background:#07050c;
- --a:#c39bff;--b:#7fe3ff;--ink:#0b0812;--ink2:#151024;--line:#3a2f52;--glow:#b45cf0;--gold:#ffc857;--ok:#aee7d5;--warn:#ff8fc4;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--s:1;accent-color:#b45cf0;
- --kit:url('../../img/ui/craft-night/board.webp');--glass:url('../../img/ui/craft-night/button-glass.webp');--goldbtn:url('../../img/ui/craft-night/button-gold.webp');--strip:url('../../img/ui/craft-night/rank-strip.webp')}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#07050c}
-#dj-viewport{position:fixed;inset:0;overflow:hidden;background:#07050c}
-#dj-stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;display:flex;flex-direction:column;transform:translate(-50%,-50%) scale(var(--s));background:var(--ink)}
-small{font-size:11px;font-weight:700;letter-spacing:.12em;color:#b9aecd}
-p,h2,ol{margin:0}ol{padding:0;list-style:none}
-.a{color:var(--a)}.b{color:var(--b)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-/* buttons: the kit's glass face (nine-slice); gold = the one to press now */
-button{font:inherit;font-weight:700;color:#f1eafa;min-height:44px;padding:0 6px;cursor:pointer;background:none;border:12px solid transparent;border-image:var(--glass) 28 fill / 12px / 0 stretch;
- filter:drop-shadow(0 3px 3px #0009);transition:filter .12s,transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:hover{filter:drop-shadow(0 3px 3px #0009) brightness(1.18)}
-button:active,button.hit{transform:translateY(2px);filter:drop-shadow(0 1px 1px #0009) brightness(.9)}
-button:focus-visible,summary:focus-visible,.platter:focus-visible{outline:3px solid #fff;outline-offset:3px}
-input[type=range]:focus-visible{outline:none}
-.xtrack:has(#crossfader:focus-visible){filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fff)}
-button:disabled{opacity:.45;cursor:default;transform:none}
-button.small{min-height:40px;font-size:13px;white-space:nowrap}
-button.gold{color:#2a1840;border-width:14px;border-image:var(--goldbtn) 36 fill / 14px / 0 stretch}
-/* ── 上: フロア ───────────────────────────────────────────────────────────────── */
-.floor{flex:none;position:relative;height:288px;overflow:hidden;background:#120c1e;container-type:inline-size}
-/* フロア = 主人公（DJ）がブースから見た客席（DJS28・DJS32）。Codex の5枚（Issue #3224）から: 奥に誰もいない店内（floor-room）、
-   手前にシルエットの客の帯（floor-pov-1〜4 = 熱の4段階で差し替え）。2枚は同じ構図の 3:1 の絵で、画面幅に合わせて重ね、絵の高さの 31% から下を映す
-   （100cqw = フロアの幅。絵の高さ = 100cqw / 3）。帯は元の絵の行 180 から下（make_parts.py の BAND_TOP）。
-   観客の帯は、基準の1枚の上に縦の帯7本を重ねたもの。拍に合わせて帯ごとに少しずれて跳ねる（app.mjs の moveCrowd）。
-   動く層には filter を掛けない（毎フレーム掛け直しになって重い）。熱ごとの明るさと照明は絵の側で描き分けてある。 */
+/* SEAM. One upright booth, even in a wide window. All dimensions follow the booth,
+   including the compact game frame and the full-size standalone page. */
+@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Medium.woff2") format("woff2");font-weight:100 599;font-display:swap}
+@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
+:root {
+  color-scheme:dark; color:#f5f5ff; background:#08070c;
+  font:700 16px/1.3 "Suien Gothic","Hiragino Kaku Gothic ProN",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --a:#d592ff; --b:#65e6ff; --gold:#ffcc61; --ok:#70ffd5; --warn:#ff91a7;
+  --hair:#9399b02e;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+[hidden] { display:none!important }
+html,body,p,h2,ol { margin:0; padding:0 }
+html,body { overflow:hidden; overscroll-behavior:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+#dj-viewport {
+  position:fixed; inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:grid; place-items:center; background:radial-gradient(ellipse at 50% 25%,#23182e,transparent 70%); container-type:size;
+}
+#dj-stage {
+  position:relative; width:min(100%,59cqh); height:min(100%,240cqw); container-type:size;
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; overflow:clip; isolation:isolate;
+  background:#101015; box-shadow:0 0 15vmin #000;
+}
+button,summary { padding:0; margin:0; font:inherit; color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation }
+button:disabled { cursor:default }
+button:focus-visible,summary:focus-visible,.platter:focus-visible,.xtrack:has(:focus-visible) { outline:2px solid white; outline-offset:1px }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.a { --accent:var(--a) }
+.b { --accent:var(--b) }
+
+/* Keep the overhead lights, the crowd in the distance and the moving front row in view. */
+.floor { position:relative; flex:1; min-height:0; background:#190d24; isolation:isolate }
+.floor-art { position:absolute; inset:0; overflow:hidden; container-type:size; z-index:-2 }
+.floor-art .room,.band,.band::before { position:absolute; left:50%; translate:-50% 0 }
+.floor-art .room { top:0; width:max(100cqw,300cqh); aspect-ratio:3; background:url('../../img/ui/dj/floor-room.webp') center/cover; transition:filter .6s }
+.band { bottom:-6%; width:max(114cqw,222cqh); aspect-ratio:1600/436; background:linear-gradient(transparent 62%,#0c0716 88%) }
+@container (max-aspect-ratio:2/1) {
+  .band::before { content:""; width:max(119cqw,140cqh); aspect-ratio:inherit; top:-12%; scale:-1 1; transform:translateY(var(--rear-rise,0));
+    background:var(--band) center/cover; opacity:.65; mask-image:linear-gradient(transparent 9%,#000 32% 75%,transparent) }
+  .band .base,.band .strip>b { mask-image:linear-gradient(transparent 12%,#000 28%) }
+}
 .floor{--band:url('../../img/ui/dj/floor-pov-2.webp')}
 .floor:is([data-mood="0"],[data-mood="1"]){--band:url('../../img/ui/dj/floor-pov-1.webp')}
 .floor[data-mood="3"]{--band:url('../../img/ui/dj/floor-pov-3.webp')}
-.floor[data-mood="4"]{--band:url('../../img/ui/dj/floor-pov-4.webp')}
-.floor-art{position:absolute;inset:0;overflow:hidden}
-.floor-art .room{position:absolute;left:0;right:0;top:-132px;height:427px;top:calc(100cqw / 3 * -.31);height:calc(100cqw / 3);background:url('../../img/ui/dj/floor-room.webp') 0 0/100% 100% no-repeat;transition:filter .8s}
+.floor[data-mood="4"],.band.cheering{--band:url('../../img/ui/dj/floor-pov-4.webp')}
 .floor:is([data-mood="0"],[data-mood="1"]) .room{filter:brightness(.55) saturate(.45)}
 .floor[data-mood="2"] .room{filter:brightness(.8) saturate(.9)}
 .floor[data-mood="4"] .room{filter:brightness(1.25) saturate(1.2)}
-.band{position:absolute;left:0;right:0;top:-26px;top:calc(100cqw / 3 * (180 / 724 - .31));aspect-ratio:2172/592}
 .band .base,.band .strip>b{background:var(--band) center/100% 100% no-repeat}
 .band .base{position:absolute;inset:0;will-change:transform}
 .band .strip{position:absolute;top:0;bottom:0;overflow:hidden;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent);mask-image:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent)}
 .band .strip>b{position:absolute;top:0;bottom:0}
-/* 手応え（DJF01・DJF09）: 決まった瞬間は絵を止めて暗く落とし（.hold）、明けた瞬間に揺れる。揺れは出来事で型を変える:
-   drop = 縦にドン（入り）／sway = 横に小さく（フェーダーが8拍続いた）／big = 縦横＋手前へ（S のつなぎ・セット終了）／stumble = 横にがくっ＋一瞬暗い（外した） */
 .floor-art.hold{filter:brightness(var(--hold-dim,.55))}
 .floor-art.shake-drop{animation:shake-drop .4s cubic-bezier(.2,.9,.3,1)}
 .floor-art.shake-sway{animation:shake-sway .34s ease-out}
@@ -61,415 +60,371 @@ button.gold{color:#2a1840;border-width:14px;border-image:var(--goldbtn) 36 fill 
 @keyframes shake-sway{0%{transform:translateX(5px)}30%{transform:translateX(-4px)}60%{transform:translateX(2px)}100%{transform:none}}
 @keyframes shake-big{0%{transform:translate(0,13px) scale(1.035)}14%{transform:translate(-8px,-8px) scale(1.035)}30%{transform:translate(7px,6px) scale(1.02)}48%{transform:translate(-5px,-4px) scale(1.01)}66%{transform:translate(3px,2px)}84%{transform:translate(-1px,-1px)}100%{transform:none}}
 @keyframes shake-stumble{0%{transform:translateX(-9px);filter:brightness(.6) saturate(.6)}25%{transform:translateX(7px)}50%{transform:translateX(-4px);filter:brightness(.8)}75%{transform:translateX(2px)}100%{transform:none}}
-.floor:after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:46px;background:linear-gradient(180deg,transparent,#0b0812);pointer-events:none}
-.floor:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:110px;background:linear-gradient(180deg,#07050ccc,transparent);pointer-events:none}
-#crowd{position:absolute;z-index:1;inset:0;width:100%;height:100%}
-/* フロアの熱: 枠はキットの温度計を横向きにしたもの（透明な窓 = 幅 8.0〜91.6%・高さ 34.4〜65.0%） */
-.heat{position:absolute;z-index:3;left:12px;top:6px;width:430px;height:70px}
-.heat-bar{position:absolute;left:0;top:0;width:254px;height:68px}
-.heat-bar:before{content:"";position:absolute;left:7.6%;top:33%;width:84.6%;height:34%;border-radius:99px;background:#07050c}
-.heat-bar:after{content:"";position:absolute;inset:0;background:url('../../img/ui/dj/heat-frame.webp') center/100% 100% no-repeat;pointer-events:none}
-/* the fill keeps its full width and is cut off by clip-path (DJS33: changing the width every frame re-ran the page layout) */
-#floor-fill{position:absolute;left:8%;top:34.4%;height:30.6%;width:83.6%;border-radius:99px;background:linear-gradient(90deg,#3fd0e8,#b45cf0 150px,#ff5fa8 190px,#ffc857 215px);background-size:254px 100%;box-shadow:0 0 14px #b45cf0cc;
- clip-path:inset(-16px calc((1 - max(var(--f,.5), .04)) * 100%) -16px -16px round 99px);transition:clip-path .3s}
-.floor[data-mood="4"] #floor-fill{box-shadow:0 0 18px #ffc857}
-.floor:is([data-mood="0"],[data-mood="1"]) #floor-fill{filter:saturate(.45);box-shadow:none}
-.heat-goal{position:absolute;z-index:1;left:calc(8% + 83.6% * .8 - 8px);top:10%;width:16px;height:16px;background:url('../../img/ui/dj/chevron.webp') center/contain no-repeat;transform:rotate(90deg);filter:drop-shadow(0 1px 2px #000)}
-.heat-text{position:absolute;left:262px;top:9px;display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:baseline;text-shadow:0 0 8px #000,0 2px 3px #000}
-.heat-text small{grid-column:1/-1;color:#d8cdea}
-.heat-text strong{font-size:25px;font-weight:900;line-height:1.15;letter-spacing:.04em;color:#fff;white-space:nowrap}
-.heat-text output{font:800 17px/1 var(--mono);color:#d8cdea}
-.floor[data-mood="4"] .heat-text strong{color:var(--gold);text-shadow:0 0 14px #f0a64a,0 2px 3px #000}
-.floor[data-mood="3"] .heat-text strong{color:#ffd0ea}
-.floor:is([data-mood="0"],[data-mood="1"]) .heat-text strong{color:#9fb4d6}
-.heat-text strong.pop{animation:pop .5s cubic-bezier(.16,1,.3,1)}
-.heat-delta{position:absolute;left:24px;top:64px;font:900 17px/1 var(--mono);letter-spacing:.02em;white-space:nowrap;text-shadow:0 0 8px #000,0 2px 3px #000;opacity:0;pointer-events:none}
-.heat-delta.up{color:var(--ok)}.heat-delta.down{color:var(--warn)}
-.heat-delta.show{animation:delta 1.7s ease-out}
-@keyframes delta{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
-.floor-hud{position:absolute;z-index:3;right:12px;top:8px;display:flex;align-items:center;gap:8px}
-.set-info{display:flex;align-items:baseline;gap:10px;padding:0 6px;border:12px solid transparent;border-image:var(--strip) 60 fill / 12px / 0 stretch;font-size:13px;font-weight:700;letter-spacing:.06em;color:#d8cdea;white-space:nowrap}
-.set-info b{font-size:15px;color:#fff}
-.set-info .next{color:var(--gold);font-weight:800}
-.set-info .next:empty,.set-info .gear:empty{display:none}
-.set-info .gear{color:#f3d58a}
-#exit[hidden]{display:none}
-#help[aria-pressed=true]{filter:drop-shadow(0 0 6px var(--gold))}
-/* お客さんの声（吹き出し） */
-.voices{position:absolute;z-index:2;inset:0;pointer-events:none}
-.voice{position:absolute;width:238px;height:92px;margin:0;padding:6px 18px 30px;display:grid;place-items:center;text-align:center;font-size:19px;font-weight:800;line-height:1.15;letter-spacing:.02em;color:#2a1840;white-space:nowrap;
- background:url('../../img/ui/dj/bubble.webp') center/100% 100% no-repeat;transform-origin:42% 100%;animation:voice 2.7s cubic-bezier(.16,1,.3,1) both}
-.voice.cold{background-image:url('../../img/ui/dj/bubble-cold.webp');color:#2b2740}
-.voice.big{width:286px;height:110px;font-size:23px;padding-bottom:36px}
-.voice[data-slot="0"]{left:9%;top:112px}.voice[data-slot="1"]{left:calc(50% - 119px);top:92px}.voice[data-slot="2"]{right:8%;top:108px}
-.voice[data-slot="3"]{left:26%;top:82px}.voice[data-slot="4"]{right:25%;top:84px}
-@keyframes voice{0%{opacity:0;transform:scale(.4) translateY(20px)}9%{opacity:1;transform:scale(1.08)}15%{transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
-.count{position:absolute;z-index:4;left:0;right:0;top:66px;text-align:center;font:900 132px/1 var(--mono);color:#fff;text-shadow:0 0 30px var(--gold),0 0 6px #fff,0 4px 6px #000;pointer-events:none}
-.count:empty{display:none}
-.count.beat{animation:count .42s cubic-bezier(.16,1,.3,1)}
-@keyframes count{from{transform:scale(1.5);opacity:.3}to{transform:none;opacity:1}}
-.judge-box{position:absolute;z-index:4;left:0;right:0;bottom:10px;text-align:center;pointer-events:none}
-.judge{font:900 44px/1 var(--mono);letter-spacing:.12em;color:#fff;text-shadow:0 0 20px var(--glow),0 3px 5px #000}
-.judge:empty,.judge-sub:empty{display:none}
-.judge[data-grade="PERFECT"]{color:var(--gold);text-shadow:0 0 22px #f0a64a,0 3px 5px #000}.judge[data-grade="GOOD"]{color:var(--ok)}.judge[data-grade="OK"]{color:#e7d8dd}.judge[data-grade="EARLY"],.judge[data-grade="LATE"]{color:var(--warn)}
-.judge.pop{animation:pop .5s cubic-bezier(.16,1,.3,1)}
-.judge-sub{margin-top:4px;font-size:19px;font-weight:800;letter-spacing:.08em;color:#fff;text-shadow:0 0 8px #000,0 2px 3px #000}
-@keyframes pop{from{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}
-.drop{position:absolute;z-index:3;inset:0;display:grid;place-items:center;font:900 64px/1 var(--mono);letter-spacing:.2em;color:#fff;pointer-events:none;opacity:0}
-.drop.big{animation:drop-big .9s ease-out;background:radial-gradient(circle at 50% 70%,#ffffffcc,#b45cf088 35%,transparent 70%);text-shadow:0 0 24px #b45cf0,0 0 6px #fff}
-.drop.small{animation:drop-small .6s ease-out;background:radial-gradient(circle at 50% 70%,#aee7d566,transparent 60%)}
-.drop.miss{animation:drop-miss .5s ease-out}
-/* セット終了の余韻（DJF06）: 結果の板を出す前に、フロアの真ん中に大きく出して残す */
-.drop.finish{z-index:6;animation:drop-finish .5s cubic-bezier(.16,1,.3,1) both;font-size:72px;letter-spacing:.12em;color:var(--gold);background:radial-gradient(circle at 50% 60%,#ffc85755,#b45cf044 40%,transparent 72%);text-shadow:0 0 26px #f0a64a,0 0 6px #fff,0 4px 6px #000}
-@keyframes drop-finish{0%{opacity:0;transform:scale(1.7)}55%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:none}}
-@keyframes drop-big{0%{opacity:1;transform:scale(1.25)}60%{opacity:.9;transform:none}100%{opacity:0}}
-@keyframes drop-small{0%{opacity:1}100%{opacity:0}}
-@keyframes drop-miss{0%,100%{opacity:0;transform:none}20%{opacity:.6;transform:translateX(-6px);background:#ff5f8a33}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}}
-/* つなぎの結果・選曲の結果（メダルと札） */
-.toast{position:absolute;z-index:8;left:50%;top:84px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:2px 14px 2px 4px;border:14px solid transparent;border-image:var(--strip) 60 fill / 14px / 0 stretch;filter:drop-shadow(0 8px 14px #000c);white-space:nowrap;pointer-events:none}
-.toast:empty{display:none}
-.medal{flex:none;display:grid;place-items:center;width:76px;height:64px;padding-bottom:2px;font:900 34px/1 var(--mono);color:#2a1840;background:url('../../img/ui/craft-night/medal-plain.webp') center/contain no-repeat}
-.medal.r-S{background-image:url('../../img/ui/craft-night/medal-gold.webp')}.medal.r-A{background-image:url('../../img/ui/craft-night/medal-silver.webp')}.medal.r-B{background-image:url('../../img/ui/craft-night/medal-bronze.webp')}
-.medal.r-C,.medal.pick-bad{color:#f1eafa}
-.medal.pick-great{background-image:url('../../img/ui/craft-night/medal-gold.webp')}.medal.pick-good{background-image:url('../../img/ui/craft-night/medal-silver.webp')}
-/* ランクの印は押して付ける（DJF05）: 大きく出て、行きすぎてから収まる */
-.medal.stamp{animation:stamp .34s cubic-bezier(.2,1.4,.4,1) both}
-.medal.wait{visibility:hidden}
-@keyframes stamp{0%{opacity:0;transform:scale(2.5) rotate(-14deg)}55%{opacity:1;transform:scale(.9) rotate(3deg)}100%{transform:none}}
-.toast-label{font-size:20px;font-weight:900;letter-spacing:.08em;color:#fff}
-.toast-parts{display:block;margin-top:3px;font-size:14px;font-weight:700;color:#d8cdea}
-.toast-parts b{color:#fff;font-family:var(--mono)}
-/* 遊び方の板（始める前と「？ 遊び方」） */
-.howto{position:absolute;z-index:6;left:50%;top:78px;transform:translateX(-50%);width:min(1000px,calc(100% - 40px));padding:4px 12px 6px;border:14px solid transparent;border-image:var(--kit) 40 fill / 14px / 0 stretch;filter:drop-shadow(0 10px 20px #000c)}
-.howto[hidden]{display:none}
-.howto h2{font-size:21px;font-weight:900;letter-spacing:.06em;text-align:center;color:#fff}
-.howto ol{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 5px}
-.howto li{display:grid;grid-template-columns:62px 1fr;grid-template-rows:auto 1fr;column-gap:8px;align-items:center;padding:0 2px;border:10px solid transparent;border-image:var(--glass) 28 fill / 10px / 0 stretch}
-.how-pic{grid-row:1/3;width:62px;height:62px;background:center/contain no-repeat}
-.how-pic.p1{background-image:url('../../img/ui/dj/play-a.webp')}
-.how-pic.p2{background-image:url('../../img/ui/dj/play-go.webp')}
-.how-pic.p3{background:url('../../img/ui/dj/chevron.webp') 70% 50%/22px auto no-repeat,url('../../img/ui/dj/fader-cap-silver.webp') 22% 50%/auto 54px no-repeat}
-.how-pic.p4{background-image:url('../../img/ui/dj/bubble.webp')}
-.howto li b{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:900;color:var(--gold)}
-.howto li b span{display:grid;place-items:center;width:26px;height:26px;font:800 14px/1 var(--mono);color:#fff;background:url('../../img/ui/craft-night/step-now.webp') center/contain no-repeat}
-.howto li p{font-size:14px;font-weight:700;line-height:1.3;color:#efe9f4}
-.how-foot{font-size:14px;font-weight:700;text-align:center;color:#d8cdea}
-.how-foot strong{color:var(--gold)}
-/* ── 下: ブース。左右に大きなターンテーブル（356〜366px・DJG）、中央の上に案内と曲の流れ、その下にミキサー ───── */
-.console{flex:1;min-height:0;margin:4px 12px 4px;display:grid;grid-template-columns:var(--deck-w,362px) minmax(0,1fr) var(--deck-w,362px);grid-template-rows:200px minmax(0,1fr);gap:6px 10px;padding:6px 14px;
- background:url('../../img/ui/dj/controller-body-duo.webp') center/100% 100% no-repeat,#16121f}
-.deck,.mixer,.mixrow,.navi{min-height:0;min-width:0}
-/* 中央の上: 案内（いまやること）と曲の流れ */
-.navi{grid-column:2;grid-row:1;position:relative;padding:0 2px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:32px minmax(0,1fr) 82px;gap:3px;border:14px solid transparent;border-image:var(--kit) 40 fill / 14px / 0 stretch}
-.steps{display:flex;align-items:center;gap:2px}
-.steps li{display:flex;align-items:center;gap:5px;padding-right:12px;font-size:14px;font-weight:800;letter-spacing:.04em;color:#8f84a6;white-space:nowrap}
-.steps li i{display:grid;place-items:center;width:32px;height:32px;font:800 15px/1 var(--mono);font-style:normal;color:#b9aecd;background:url('../../img/ui/craft-night/step-next.webp') center/contain no-repeat}
-.steps li.done{color:#b9aecd}.steps li.done i{background-image:url('../../img/ui/craft-night/step-done.webp');color:#efe9f4}
-.steps li.now{color:var(--gold)}.steps li.now i{background-image:url('../../img/ui/craft-night/step-now.webp');color:#fff;filter:drop-shadow(0 0 6px #f0a64a);animation:lamp 1s ease-in-out infinite alternate}
-@keyframes lamp{to{filter:drop-shadow(0 0 12px #ffc857)}}
-.say{min-width:0;display:flex;flex-direction:column;justify-content:center}
-.say:has(#retry-audio:not([hidden])){flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
-#retry-audio{flex:none;font-size:20px}
-.coach{font-size:22px;font-weight:900;line-height:1.25;letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.coach.warn{color:var(--warn)}
-.coach-sub{font-size:14px;font-weight:700;line-height:1.35;color:#cfc4e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.coach-sub:empty{display:none}
-.lane{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;gap:4px;padding-right:38px}
-.lane>div{display:flex;gap:8px;align-items:center;min-height:0;min-width:0}
-.lane b{flex:none;display:grid;place-items:center;width:24px;height:24px;font-size:13px;font-weight:900;color:#150f22;background:url('../../img/ui/craft-night/step-done.webp') center/contain no-repeat}
-.lane b.a{color:var(--a)}.lane b.b{color:var(--b)}
-.lane canvas{flex:1;min-width:0;height:39px;display:block;border-radius:4px}
-.navi>.credits{position:absolute;z-index:4;right:-2px;bottom:0;margin:0}
-.credits details{font-size:11px;line-height:1.8;color:#b6aacb}
-.credits summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;font-size:14px;color:#d8cdea;background:url('../../img/ui/craft-night/step-next.webp') center/contain no-repeat;opacity:.85}
-.credits summary::-webkit-details-marker{display:none}
-.credits details[open] .pop{position:absolute;right:0;bottom:40px;width:540px;max-height:400px;overflow:auto;z-index:9;padding:2px 6px;border:14px solid transparent;border-image:var(--kit) 40 fill / 14px / 0 stretch;filter:drop-shadow(0 10px 20px #000c)}
-.pop p{margin:0 0 6px}.pop a{color:var(--b)}
-/* 左右のデッキ（DJS26・DJS27・DJG）: 大きなターンテーブル（--jog。controller-fx.mjs が画面の幅から決める）を外側の上に置き、
-   ▶ は内側の下の角の受け皿（皿の丸には重ねない）、曲名と BPM は皿の下の細い窓。状態のランプは皿の外側の上の角（円が空ける角）。
-   皿は全面が触れる: 入れた曲の拍がズレた時に回して戻す（ズレている間は縁が脈打ち、上に回す向きの矢印が流れる）。 */
-.deck{--deck:var(--a);position:relative;grid-row:1/3;grid-column:1}
-.deck.b{--deck:var(--b);grid-column:3}
-.deck-indicator{position:absolute;z-index:2;top:0;left:0;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#8f84a6}
-.deck.b .deck-indicator{left:auto;right:0;flex-direction:row-reverse}
-.deck-indicator:before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor}
-.deck[data-playing=true] .deck-indicator{color:var(--deck)}.deck[data-playing=true] .deck-indicator:before{box-shadow:0 0 10px var(--deck),0 0 2px #fff}
-.deck[data-role=empty] .deck-indicator{color:#5d5670}
-.platter{position:absolute;top:0;left:0;width:var(--jog,356px);height:var(--jog,356px);border-radius:50%;display:grid;place-items:center;touch-action:none;cursor:grab;--rim:transparent;
- background:radial-gradient(circle,transparent 61%,var(--rim) 62%,var(--rim) 100%);box-shadow:0 8px 14px #000b;transition:box-shadow .15s}
-.platter:before{content:"";position:absolute;inset:0;border-radius:50%;background:url('../../img/ui/dj/jog-wheel-purple.webp') center/100% 100% no-repeat;transform:rotate(calc(var(--rotation,0deg) + var(--spin,0deg)));will-change:transform}
-.deck.b .platter:before{background-image:url('../../img/ui/dj/jog-wheel-cyan.webp')}
-.deck[data-playing=true] .platter{box-shadow:0 8px 14px #000b,0 0 22px color-mix(in srgb,var(--deck),transparent 40%)}
-.deck[data-role=empty] .platter{filter:brightness(.55) saturate(.4)}
-.platter.touching{cursor:grabbing;--rim:color-mix(in srgb,var(--deck),transparent 65%)}
-.platter.tick{--rim:color-mix(in srgb,var(--deck),transparent 35%)}
-.deck.b .platter{left:auto;right:0}
-.platter.off{--rim:color-mix(in srgb,var(--warn),transparent 45%);animation:jog-off .5s ease-in-out infinite alternate}
-@keyframes jog-off{to{--rim:color-mix(in srgb,var(--gold),transparent 30%);box-shadow:0 8px 14px #000b,0 0 26px #ffc857aa}}
-/* 回す向きの矢印（金色 = いま触るところ）: 皿の上の縁に沿って3つ流れる。.ccw は左回り */
-.jog-arrows{position:absolute;z-index:3;top:10px;left:calc(var(--jog,356px) / 2 - 62px);width:124px;height:46px;display:flex;justify-content:center;align-items:flex-start;gap:6px;pointer-events:none}
-.deck.b .jog-arrows{left:auto;right:calc(var(--jog,356px) / 2 - 62px)}
-.jog-arrows[hidden]{display:none}
-.jog-arrows i{flex:none;width:32px;height:42px;background:url('../../img/ui/dj/chevron.webp') center/contain no-repeat;filter:drop-shadow(0 2px 4px #000c);animation:march .6s linear infinite}
-.jog-arrows i:nth-child(1){transform:translateY(12px) rotate(-26deg)}.jog-arrows i:nth-child(2){animation-delay:.12s}.jog-arrows i:nth-child(3){transform:translateY(12px) rotate(26deg);animation-delay:.24s}
-.jog-arrows.ccw{flex-direction:row-reverse}
-.jog-arrows.ccw i:nth-child(1){transform:translateY(12px) rotate(26deg) scaleX(-1)}.jog-arrows.ccw i:nth-child(2){transform:scaleX(-1)}.jog-arrows.ccw i:nth-child(3){transform:translateY(12px) rotate(-26deg) scaleX(-1)}
-.deck-display{position:relative;z-index:1;width:138px;height:138px;border-radius:50%;overflow:hidden;pointer-events:none;background:var(--art,none) center/cover no-repeat;transform:rotate(calc(var(--rotation,0deg) + var(--spin,0deg)));will-change:transform}
-/* 曲名と BPM の窓（皿の下の細い帯。▶ の受け皿の分だけ内側を空ける） */
-.lcd{position:absolute;left:0;bottom:0;width:calc(100% - 106px);height:calc(100% - var(--jog,356px) - 6px);max-height:56px;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px;
- border:10px solid transparent;border-image:var(--glass) 28 fill / 10px / 0 stretch}
-.deck.b .lcd{left:auto;right:0;flex-direction:row-reverse}
-.track-name{min-width:0;font-size:15px;font-weight:800;line-height:1.1;color:#efe9f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bpm{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bpm output{font:700 19px/1 var(--mono);letter-spacing:-.03em;color:var(--deck);text-shadow:0 0 9px color-mix(in srgb,var(--deck),transparent 45%)}
-.bpm:after{content:"BPM";margin-left:4px;font-size:9px;font-weight:700;letter-spacing:.1em;color:#b9aecd}
-.deck-controls{position:absolute;right:0;bottom:0;width:100px;height:100px;display:grid;place-items:center}
-.deck.b .deck-controls{right:auto;left:0}
-/* 受け皿の絵は台座の絵（deck-strip.webp）の右端の丸いくぼみを切り出して使う */
-.deck-controls:before{content:"";position:absolute;inset:0;background:url('../../img/ui/dj/deck-strip.webp') 100% 50%/320px 100px no-repeat;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 70%);mask-image:radial-gradient(circle,#000 62%,transparent 70%)}
-.deck.b .deck-controls:before{transform:scaleX(-1)}
-/* ▶: 丸いパッド（play-a / play-b）。次に押す側は金（play-go）に光り、入りに向かって輪が縮む */
-.deck-play{position:relative;display:block;width:90px;height:90px;min-height:0;padding:0;border:0;border-image:none;border-radius:50%;font-size:0;color:transparent;overflow:visible;
- background:url('../../img/ui/dj/play-a.webp') center/100% 100% no-repeat;filter:saturate(.8) brightness(.85)}
-.deck.b .deck-play{background-image:url('../../img/ui/dj/play-b.webp')}
-.deck-play:hover{filter:brightness(1.05)}
-.deck-play:active,.deck-play.hit{transform:scale(.96);filter:brightness(.9)}
-.deck-play:disabled{opacity:1;filter:saturate(.3) brightness(.45)}
-.deck-play.nope{animation:nope .26s ease-out}
-@keyframes nope{0%{transform:translateX(-5px)}30%{transform:translateX(5px)}60%{transform:translateX(-3px)}100%{transform:none}}
-.deck-play[aria-pressed=true],.deck-play[aria-pressed=true]:disabled{filter:drop-shadow(0 0 7px var(--deck)) brightness(1.15);transform:scale(.97)}
-.deck .deck-play:is(.cue-soon,.cue-open,.first,.reserved){background-image:url('../../img/ui/dj/play-go.webp');filter:drop-shadow(0 0 9px #f0a64a) brightness(1.1)}
-.deck-play.cue-open{animation:go .3s ease-in-out infinite alternate}
-@keyframes go{to{filter:drop-shadow(0 0 16px #ffc857) brightness(1.35)}}
-/* ▶ を押した場所に返す輪（DJF10）: 判定の色で広がって消える。皿は一度だけ弾む */
-.burst{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:6px solid #fff;opacity:0;pointer-events:none}
-.burst.go{animation:burst .5s cubic-bezier(.1,.8,.3,1)}
-.burst.perfect{border-color:var(--gold);box-shadow:0 0 22px #f0a64a,inset 0 0 14px #f0a64a}.burst.good{border-color:var(--ok);box-shadow:0 0 16px var(--ok)}
-.burst.ok{border-color:#e7d8dd;border-width:4px}.burst:is(.early,.late){border-color:var(--warn);border-width:4px;animation-name:burst-miss}
-@keyframes burst{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(2.3)}}
-@keyframes burst-miss{0%{opacity:.9;transform:scale(1) translateX(-6px)}30%{transform:scale(1.15) translateX(6px)}60%{opacity:.6;transform:scale(1.25) translateX(-3px)}100%{opacity:0;transform:scale(1.3)}}
-.platter.kick{animation:kick .26s cubic-bezier(.2,1.3,.4,1)}
-@keyframes kick{0%{scale:1.04}100%{scale:1}}
-.deck-play:after{content:"";position:absolute;inset:2px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 14px #f0a64a,inset 0 0 8px #f0a64a88;opacity:0;transform:scale(var(--ap,1));pointer-events:none;transition:opacity .15s}
-.deck-play:is(.cue-soon,.reserved):after{opacity:.95}
-/* 中央の下: ミキサー（メーター・ランプ・ビートメーター・横フェーダー）。PITCH の列は DJG で外した */
-.mixrow{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,460px);justify-content:center}
-/* 金色の矢印: いま触るところ */
-.point{position:absolute;z-index:5;width:56px;height:56px;background:url('../../img/ui/dj/arrow.webp') center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 3px 4px #000a)}
-.point[hidden]{display:none}
-.point.play{left:calc(50% - 28px);bottom:100px;transform:rotate(90deg);animation:point-down .55s ease-in-out infinite alternate}
-@keyframes point-down{to{transform:translateY(12px) rotate(90deg)}}
-/* faders: transparent native track, generated cap */
-input[type=range]{-webkit-appearance:none;appearance:none;margin:0;background:transparent;cursor:grab;touch-action:none;accent-color:var(--deck,var(--glow))}
-input[type=range].dragging{cursor:grabbing}
-input[type=range]::-webkit-slider-runnable-track{background:transparent;border:0}
-input[type=range]::-moz-range-track{background:transparent;border:0}
-input[type=range]::-moz-range-progress{background:transparent}
-input[type=range].dragging::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{transform:scale(.95);filter:brightness(1.35) drop-shadow(0 0 7px var(--deck,var(--glow)))}
-input[type=range].dragging::-moz-range-thumb{filter:brightness(1.35)}
-/* mixer: channel meters A / B, QUANTIZE / AUTO EQ lamps, SYNC, the big crossfader. No EQ knobs (DJS29: HI / MID / LOW looked like controls and confused) */
-.mixer{display:flex;flex-direction:column;gap:4px}
-.channels{flex:none;height:52px;display:grid;grid-template-columns:10px minmax(0,1fr) 168px minmax(0,1fr) 10px;align-items:center;gap:8px}
-.meter{flex:none;align-self:stretch;width:10px;border-radius:3px;background:#050409;box-shadow:inset 0 1px 3px #000,0 0 0 1px #4a4266;position:relative;overflow:hidden}
-.meter i{position:absolute;inset:0 2px;clip-path:inset(calc((1 - var(--lvl,0)) * 100%) 0 0 0);background:linear-gradient(0deg,#7fdcf0,#b45cf0 65%,#ff5fa8);
- -webkit-mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 7px)}
-.meter.b i{background:linear-gradient(0deg,#3fd0e8,#7fe3ff 65%,#e6fbff)}
-.led{justify-self:center;display:flex;align-items:center;gap:5px;font:800 10px/1 var(--mono);letter-spacing:.06em;color:#6c6480;white-space:nowrap}
-.led:before{content:"";width:10px;height:10px;border-radius:50%;background:#2b2440;box-shadow:inset 0 1px 2px #000}
-.led.on{color:var(--ok)}.led.on:before{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-/* ビートメーター（DJG）: 2曲の拍のズレ。金の点が真ん中の枠にあれば合っている。ズレると点が左右へ出て、皿を回すと戻る（横フェーダーの「枠に入れる」と同じ見方） */
-.beat{position:relative;height:50px;display:grid;grid-template-rows:13px minmax(0,1fr);justify-items:center;gap:3px}
-.beat small{font:800 10px/1.2 var(--mono);letter-spacing:.08em;color:#8f84a6;white-space:nowrap}
-.beat-track{position:relative;width:100%;border:8px solid transparent;border-image:var(--strip) 60 fill / 8px / 0 stretch}
-.beat-zone{position:absolute;left:calc(50% - 18px);top:-6px;bottom:-6px;width:36px;background:url('../../img/ui/dj/zone.webp') center/100% 100% no-repeat;opacity:.55}
-.beat-dot{position:absolute;left:calc(50% - 10px);top:calc(50% - 10px);width:20px;height:20px;background:url('../../img/ui/craft-night/step-now.webp') center/contain no-repeat;transform:translateX(calc(var(--x,0) * 72px));transition:transform .08s linear;opacity:.35}
-.beat[data-state=lock] small{color:var(--ok)}.beat[data-state=lock] .beat-zone{background-image:url('../../img/ui/dj/zone-ok.webp');opacity:1}.beat[data-state=lock] .beat-dot{opacity:1}
-.beat[data-state=off] small{color:var(--warn);font-size:11px;animation:lamp .3s ease-in-out infinite alternate}.beat[data-state=off] .beat-zone{opacity:1}.beat[data-state=off] .beat-dot{opacity:1;filter:drop-shadow(0 0 6px #ffc857)}
-.beat.snap .beat-zone{animation:beat-snap .4s ease-out}
-@keyframes beat-snap{0%{transform:scale(1.9);filter:brightness(2)}100%{transform:none}}
-#led-autoeq.on{color:var(--a)}#led-autoeq.on:before{background:var(--a);box-shadow:0 0 8px var(--a)}
-/* ズレ直しのボタン（VPG15・2026-11-27 横にも出す）: ビートメーターのすぐ左右（横フェーダーの真上）に ◀（戻す）・▶（進める）。ランプ（QUANTIZE・AUTO EQ）はその外側に残す。
-   皿を回すのと同じ働き（app.mjs の NUDGE）。つなぎの間だけ押せて、ズレた時は直す向きのボタンが金に光る。縦（?layout=portrait）の見た目は portrait.css が持つので、ここは横だけに掛ける */
-html:not([data-layout=portrait]) .channels{grid-template-columns:10px minmax(0,1fr) 48px 168px 48px minmax(0,1fr) 10px;gap:6px}
-html:not([data-layout=portrait]) .nudge{width:48px;height:48px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border-width:8px;border-image:var(--glass) 28 fill / 8px / 0 stretch}
-html:not([data-layout=portrait]) .nudge i{flex:none;width:16px;height:23px;margin:0 -2px;background:url('../../img/ui/dj/chevron.webp') center/contain no-repeat;filter:drop-shadow(0 2px 2px #000a)}
-html:not([data-layout=portrait]) .nudge.back i{transform:scaleX(-1)}
-html:not([data-layout=portrait]) .nudge:disabled{opacity:.35;filter:saturate(.3)}
-html:not([data-layout=portrait]) .nudge.go{border-image:var(--goldbtn) 36 fill / 8px / 0 stretch;filter:drop-shadow(0 0 8px #ffc857);animation:nudge-glow .5s ease-in-out infinite alternate}
-html:not([data-layout=portrait]) .nudge.go i{filter:brightness(.35) drop-shadow(0 0 1px #fff8)}
-@keyframes nudge-glow{to{filter:drop-shadow(0 0 16px #ffc857) brightness(1.12)}}
-.xfade{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;--deck:#ece6dc}
-.mix-label{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 6px}
-.mix-label>b{display:grid;place-items:center;width:30px;height:30px;font-size:16px;font-weight:900;background:url('../../img/ui/craft-night/step-next.webp') center/contain no-repeat}
-.mix-label>b.goal{color:#fff;background-image:url('../../img/ui/craft-night/step-now.webp');filter:drop-shadow(0 0 8px #ffc857)}
-.mix-mid{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
-.fader-hint{font-size:19px;font-weight:900;letter-spacing:.04em;color:var(--gold);text-shadow:0 0 8px #000,0 2px 2px #000}
-.fader-hint.ok{color:var(--ok)}
-.combo{font:800 14px/1 var(--mono);letter-spacing:.08em;color:var(--ok)}
-.combo.hot{color:#ffe2a6;text-shadow:0 0 10px #f0a64a}
-/* コンボの字（DJF04）: 1拍乗るたびに弾み、8・16・24 で大きく明るくなる。4拍以上続いて切れたら、消えずに落ちる */
-.combo{display:inline-block;transform-origin:50% 80%}
-.combo[data-tier="2"]{color:#ffd0e6;text-shadow:0 0 12px #ff8fc4}.combo[data-tier="3"]{color:#fff;text-shadow:0 0 14px #ffc857,0 0 4px #fff}
-.combo.pop{animation:combo-pop .16s ease-out}
-.combo.broken{animation:combo-broken .52s ease-in both;color:var(--warn);text-shadow:none}
-@keyframes combo-pop{0%{transform:scale(1.32)}100%{transform:none}}
-@keyframes combo-broken{0%{transform:translateX(-4px)}15%{transform:translateX(4px)}30%{transform:none;opacity:1}100%{transform:translateY(14px) rotate(6deg);opacity:0}}
-.fader-hint:empty,.combo:empty{display:none}
-/* 横フェーダー: 台座（溝は幅 8.5〜91.5 %・高さ 44 %）の上に、つまみ・光る枠（zone）・向きの矢印 */
-.xtrack{position:relative;height:112px;background:url('../../img/ui/dj/xfader-plate.webp') center/100% 100% no-repeat}
-#crossfader{position:absolute;z-index:2;left:2.4%;width:95.2%;top:12px;height:76px;--deck:#ece6dc}
-#crossfader::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:66px;border:0;border-radius:5px;background:url('../../img/ui/dj/fader-cap-silver.webp') center/contain no-repeat;filter:drop-shadow(0 5px 5px #000c);transition:transform .08s,filter .08s}
-#crossfader::-moz-range-thumb{width:54px;height:66px;border:0;border-radius:5px;background:url('../../img/ui/dj/fader-cap-silver.webp') center/contain no-repeat;filter:drop-shadow(0 5px 5px #000c)}
-#crossfader.dragging::-webkit-slider-thumb,#crossfader:active::-webkit-slider-thumb{filter:brightness(1.25) drop-shadow(0 0 7px #fff8ea)}
-.xfade.go #crossfader::-webkit-slider-thumb{filter:drop-shadow(0 5px 5px #000c) drop-shadow(0 0 9px #ffc857)}
-.guide{position:absolute;z-index:1;left:0;top:6px;height:88px;background:url('../../img/ui/dj/zone.webp') center/100% 100% no-repeat;pointer-events:none;will-change:transform;transition:transform .06s linear}
-.guide[hidden],.fader-arrows[hidden]{display:none}
-.guide.in{background-image:url('../../img/ui/dj/zone-ok.webp')}
-.guide.hit{animation:guide-hit .3s ease-out}
-.guide.miss{animation:guide-miss .3s ease-out}
-@keyframes guide-hit{0%{filter:brightness(1.8)}}
-@keyframes guide-miss{0%{filter:hue-rotate(-70deg) brightness(1.4)}}
-.fader-arrows{position:absolute;z-index:3;left:0;top:28px;height:44px;will-change:transform;display:flex;justify-content:flex-start;align-items:center;gap:1px;pointer-events:none}
-.fader-arrows i[hidden]{display:none}
-.fader-arrows i{flex:none;width:28px;height:38px;background:url('../../img/ui/dj/chevron.webp') center/contain no-repeat;filter:drop-shadow(0 2px 3px #000a);animation:march .75s linear infinite}
-.fader-arrows.left{flex-direction:row-reverse}.fader-arrows.left i{transform:scaleX(-1)}
-.fader-arrows i:nth-child(2){animation-delay:.14s}.fader-arrows i:nth-child(3){animation-delay:.28s}
-@keyframes march{0%,100%{opacity:.25}35%{opacity:1}}
-/* ── 選曲 ─────────────────────────────────────────────────────────────────────── */
-.pick{position:absolute;z-index:7;left:50%;top:190px;transform:translateX(-50%);width:880px;padding:2px 10px 8px;border:14px solid transparent;border-image:var(--kit) 40 fill / 14px / 0 stretch;filter:drop-shadow(0 12px 24px #000d)}
-.pick[hidden]{display:none}
-.pick-title{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;letter-spacing:.08em;color:var(--gold)}
-.pick-title i{display:grid;place-items:center;width:30px;height:30px;font:800 15px/1 var(--mono);font-style:normal;color:#fff;background:url('../../img/ui/craft-night/step-now.webp') center/contain no-repeat}
-.request{position:absolute;right:12px;top:-40px;width:300px;height:116px;padding:10px 12px 40px;display:grid;place-content:center;justify-items:center;text-align:center;font-size:22px;font-weight:900;line-height:1.15;color:#2a1840;white-space:nowrap;background:url('../../img/ui/dj/bubble.webp') center/100% 100% no-repeat}
-.request small{font-size:12px;color:#6a4f86}
-.pick-tip{margin:2px 0 8px;font-size:14px;font-weight:700;color:#cfc4e2}
-.pick-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pick-card{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;align-items:center;min-height:132px;padding:2px 4px;text-align:left;border-width:14px;border-image:var(--glass) 28 fill / 14px / 0 stretch}
-.pick-card:hover,.pick-card:focus-visible{filter:drop-shadow(0 3px 3px #0009) drop-shadow(0 0 8px var(--gold)) brightness(1.12)}
-.pick-art{grid-row:1/5;width:104px;height:104px;border-radius:8px;background:var(--art,none) center/cover no-repeat,#2a2240;box-shadow:0 0 0 2px #e3bd6e88,0 4px 8px #0008}
-.pick-card b{font-size:19px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pick-row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#d8cdea;white-space:nowrap}
-.pick-row>small{flex:none;font-size:12px;letter-spacing:.04em;color:#b9aecd}
-.pick-row.marks{gap:14px;font-size:15px}
-.energy{display:flex;gap:1px}
-.energy i{width:19px;height:19px;background:url('../../img/ui/dj/flame.webp') center/contain no-repeat}
-.energy i.off{filter:grayscale(1) brightness(.4);opacity:.6}
-.pick-row em{font-style:normal;font-weight:900}
-.pick-row em.ok{color:var(--ok)}.pick-row em.ng{color:var(--warn)}
-.pick-meta{font:600 11.5px/1.2 var(--mono);color:#a99fbf}
-/* 試聴 (DJK06): the picked card glows gold; 「♪ 試聴中」 while it plays; この曲にする turns gold once a card is picked */
-.pick-card.chosen{filter:drop-shadow(0 3px 3px #0009) drop-shadow(0 0 10px var(--gold)) brightness(1.1)}
-.pick-ear{position:absolute;right:4px;bottom:0;padding:2px 9px;font-size:13px;font-weight:900;color:#2a1840;background:var(--gold);border-radius:999px;box-shadow:0 0 10px #f0a64a;opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s;pointer-events:none}
-.pick-card.listening .pick-ear{opacity:1;transform:none;animation:ear .6s ease-in-out infinite alternate}
-@keyframes ear{to{box-shadow:0 0 18px #f0a64a}}
-.pick-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
-.pick-hint{margin:0;min-width:0;font-size:14px;font-weight:700;color:#cfc4e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pick-go{flex:none;min-width:200px;min-height:50px;font-size:17px;font-weight:900}
-.pick-go:not(:disabled){color:#2a1840;border-width:14px;border-image:var(--goldbtn) 36 fill / 14px / 0 stretch}
-.pick-go:disabled{opacity:.55;cursor:default}
-/* ── セットの結果 ──────────────────────────────────────────────────────────────── */
-#score-result:not(:empty){position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#07050cc4}
-.result-card{width:720px;padding:4px 14px 10px;border:14px solid transparent;border-image:var(--kit) 40 fill / 14px / 0 stretch;filter:drop-shadow(0 12px 24px #000d)}
-.result-head{display:flex;align-items:center;gap:16px;margin-bottom:6px}
-.result-head .medal{width:112px;height:96px;font-size:52px}
-.result-head small{display:block;font-size:12px}
-.result-total{font:800 22px/1.3 var(--mono);color:#fff}
-.result-mood{font-size:15px;font-weight:800;color:var(--gold)}
-.result-card table{width:100%;font-size:13.5px;border-collapse:collapse}
-.result-card th,.result-card td{padding:5px 8px;text-align:left;border-bottom:1px solid #e3bd6e2e}
-.result-card thead th{font-size:11px;letter-spacing:.06em;color:#b9aecd}
-.result-card td.rank{font:900 17px/1 var(--mono)}
-.r-S{color:#ffe2a6}.r-A{color:#dfe6f2}.r-B{color:#e6b08a}.r-C{color:#ff8fc4}
-.medal.r-S,.medal.r-A,.medal.r-B{color:#2a1840}
-.result-total b{font-size:34px;font-weight:900;letter-spacing:.02em}
-/* 次の目標（DJF07）。点を数え終えて印を押すまでは出さない */
-.result-goal{margin-top:2px;font-size:14px;font-weight:800;color:#efe9f4;opacity:0}
-.result-goal b{font:900 17px/1 var(--mono);color:var(--gold)}.result-goal i{font-style:normal;margin:0 6px;color:#b9aecd}
-.result-card.settled .result-goal{opacity:1;transition:opacity .25s .15s}
-.result-card.settled{animation:card-thump .22s ease-out}
-@keyframes card-thump{0%{transform:scale(1.02)}100%{transform:none}}
-.result-card .advice{margin:10px 0 12px;font-size:15px;font-weight:700;color:#efe9f4}
-.result-actions{display:flex;gap:12px}.result-actions button{flex:1;min-height:50px;font-size:17px;font-weight:900}
-@media (prefers-reduced-motion:reduce){.platter:before,.deck-display{transform:none}button{transition:none}
- .pick-card.listening .pick-ear,.judge.pop,.count.beat,.heat-text strong.pop,.drop.big,.drop.small,.drop.miss,.drop.finish,.floor-art:is(.shake-drop,.shake-sway,.shake-big,.shake-stumble),.burst.go,.platter.kick,.medal.stamp,.combo.pop,.combo.broken,.deck-play.nope,.platter.off,.jog-arrows i,.beat[data-state=off] small,.beat.snap .beat-zone,.result-card.settled,.guide.hit,.guide.miss,.deck-play.cue-open,.steps li.now i,.point,.fader-arrows i{animation:none}
- .jog-arrows i{opacity:1}.beat-dot{transition:none}
- .floor-art.hold{filter:none}.drop.finish{opacity:1}.combo.broken{opacity:.5}.result-card.settled .result-goal{transition:none}
- .fader-arrows i{opacity:1}.guide{transition:none}.voice{animation:voice-still 2.7s both}html:not([data-layout=portrait]) .nudge.go{animation:none}}
-@keyframes voice-still{0%,90%{opacity:1}100%{opacity:0}}
-/* ── phone density (#2841・#2729): ?phone=1 → html[data-density=phone]. 表示だけ。文字は 20px 以上（iPhone 横で実寸 約11px）、押す所は大きく。判定は変えない ── */
-html[data-density=phone] small{font-size:20px;letter-spacing:.02em}
-html[data-density=phone] button.small{min-height:56px;font-size:20px}
-html[data-density=phone] .set-info{font-size:20px;gap:8px}
-html[data-density=phone] .set-info b{font-size:22px}
-html[data-density=phone] .set-info .gear{display:none}
-html[data-density=phone] .heat-bar{width:210px;height:56px}
-html[data-density=phone] #floor-fill{background-size:210px 100%}
-html[data-density=phone] .heat-text{left:216px;top:2px}
-html[data-density=phone] .heat-text small{display:none}
-html[data-density=phone] .heat-text strong{font-size:28px}
-html[data-density=phone] .heat-text output{font-size:20px}
-html[data-density=phone] .heat-delta{top:54px;font-size:20px}
-html[data-density=phone] .voice{font-size:22px;width:270px;height:104px;padding-bottom:34px}
-html[data-density=phone] .voice.big{width:310px;height:120px;font-size:25px}
-html[data-density=phone] .judge-sub{font-size:22px}
-html[data-density=phone] .toast{top:0}
-html[data-density=phone] .toast-parts{font-size:20px}
-html[data-density=phone] .toast-parts .best{display:none}
-html[data-density=phone] .howto{top:70px;width:calc(100% - 24px);padding:0 6px 2px}
-html[data-density=phone] .howto h2{font-size:22px}
-html[data-density=phone] .howto ol{gap:4px;margin:2px 0}
-html[data-density=phone] .howto li{grid-template-columns:50px 1fr;column-gap:6px}
-html[data-density=phone] .how-pic{width:50px;height:50px}
-html[data-density=phone] .howto li b{font-size:20px}
-html[data-density=phone] .howto li b span{display:none}
-html[data-density=phone] .howto li p{font-size:20px;line-height:1.2}
-html[data-density=phone] .how-foot{display:none}
-html[data-density=phone] .steps li{font-size:0;gap:0;padding-right:4px}
-html[data-density=phone] .steps li.now{font-size:20px;gap:5px;padding-right:8px}
-html[data-density=phone] .steps li i{font-size:18px}
-html[data-density=phone] .coach{font-size:27px}
-html[data-density=phone] .coach-sub{font-size:20px}
-html[data-density=phone] .navi{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) 72px;column-gap:14px}
-html[data-density=phone] .lane{grid-column:1/-1}
-html[data-density=phone] .lane canvas{height:34px}
-html[data-density=phone] .lane b{font-size:20px;width:26px;height:26px}
-html[data-density=phone] .credits details,html[data-density=phone] .credits summary{font-size:20px}
-html[data-density=phone] .deck-indicator{font-size:0;letter-spacing:0;gap:0}
-html[data-density=phone] .deck-indicator:before{width:18px;height:18px}
-html[data-density=phone] .track-name{font-size:20px}
-html[data-density=phone] .bpm output{font-size:20px}
-html[data-density=phone] .beat small{font-size:15px}html[data-density=phone] .beat[data-state=off] small{font-size:16px}html[data-density=phone] .beat{grid-template-rows:18px minmax(0,1fr)}
-html[data-density=phone] .lcd{gap:4px;padding:0 10px}
-html[data-density=phone] .bpm:after{display:none}
-html[data-density=phone] .led{font-size:0;gap:0}
-html[data-density=phone] .led:before{width:14px;height:14px}
-/* ズレ直しのボタン（横のスマホ）: 押す所は実寸 44px 以上（844×390 で板の 82px、667×375 で 85px）にして 88px。その段（メーターの段）を 88px に上げ、
-   その分だけ上の案内の板を 28px 低くする（案内の1行・下の一言・2曲の流れは収まる）。横フェーダーの台座と字の段は元の大きさのまま */
-html[data-density=phone]:not([data-layout=portrait]) .console{grid-template-rows:172px minmax(0,1fr)}
-html[data-density=phone]:not([data-layout=portrait]) .channels{height:88px;grid-template-columns:10px minmax(0,1fr) 92px 168px 92px minmax(0,1fr) 10px}
-html[data-density=phone]:not([data-layout=portrait]) .nudge{width:92px;height:88px;border-width:10px;border-image-width:10px}
-html[data-density=phone]:not([data-layout=portrait]) .nudge i{width:24px;height:34px}
-html[data-density=phone] .mix-label>b{font-size:20px;width:34px;height:34px}
-html[data-density=phone] .fader-hint{font-size:22px}
-html[data-density=phone] .combo{font-size:20px}
-html[data-density=phone] #crossfader::-webkit-slider-thumb{width:72px}
-html[data-density=phone] #crossfader::-moz-range-thumb{width:72px}
-html[data-density=phone] .pick{top:150px;width:min(1040px,calc(100% - 24px))}
-html[data-density=phone] .pick-title{font-size:22px}
-html[data-density=phone] .pick-tip{font-size:20px;margin:0 0 4px}
-html[data-density=phone] .request{font-size:24px;width:330px;height:124px}
-html[data-density=phone] .request small{font-size:20px;line-height:1}
-html[data-density=phone] .pick-card b{font-size:23px}
-html[data-density=phone] .pick-row{font-size:20px}
-html[data-density=phone] .pick-row>small{font-size:20px}
-html[data-density=phone] .pick-row.marks{font-size:20px;gap:10px}
-html[data-density=phone] .energy i{width:24px;height:24px}
-html[data-density=phone] .pick-meta{font-size:20px}
-html[data-density=phone] .pick-hint{font-size:20px}
-html[data-density=phone] .pick-go{min-height:60px;font-size:22px;min-width:240px}
-html[data-density=phone] .pick-ear{font-size:18px}
-html[data-density=phone] .result-card{width:min(900px,calc(100% - 24px))}
-html[data-density=phone] .result-card table,html[data-density=phone] .result-card thead th,html[data-density=phone] .result-mood,html[data-density=phone] .result-card .advice{font-size:20px}
-html[data-density=phone] .result-card th,html[data-density=phone] .result-card td{padding:2px 6px}
-html[data-density=phone] .result-goal{font-size:20px}html[data-density=phone] .result-goal b{font-size:22px}
-html[data-density=phone] .result-actions button{min-height:60px;font-size:22px}
+#crowd,.floor::before { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1 }
+.floor::before { content:""; background:linear-gradient(#080611ee,transparent 39%,transparent 58%,#080814 100%) }
+.floor-hud { display:flex; align-items:center; padding:0 1.6cqw; gap:.4cqw; height:max(44px,12cqw) }
+.floor-hud button,summary { display:grid; place-items:center; width:max(44px,10cqw); height:100%; flex:none }
+.floor-hud button:active,summary:active { color:var(--gold) }
+.floor-hud svg { width:5.1cqw; filter:drop-shadow(0 2px 3px #000) }
+.logo { width:23cqw; height:100%; object-fit:cover; margin:0 1cqw; filter:drop-shadow(0 0 5px #a678ff8c) }
+.set-info { display:flex; align-items:baseline; gap:1.6cqw; font:700 3.2cqw var(--mono); white-space:nowrap; text-shadow:0 1px 4px black }
+#set-progress { color:#dbcce8; font-size:2.8cqw; padding-left:1.6cqw; border-left:1px solid #c6b3da88 }
+@container (max-width:350px) { .logo { width:17.5cqw; margin:0; object-fit:contain } }
+#set-gear:not(:empty) { display:block; text-align:center; font-size:2.85cqw; color:#ffe5ad; text-shadow:0 0 4px #000,0 0 6px #000 }
+.credits { margin-left:auto; height:100% }
+details { height:100% }
+summary { list-style:none }
+summary::-webkit-details-marker { display:none }
+.credits .pop { max-height:calc(100cqh - max(44px,12cqw) - 3cqw); overflow:auto; overscroll-behavior:contain; touch-action:pan-y; position:absolute; z-index:8; inset:max(44px,12cqw) 3cqw auto; padding:4cqw; background:#0c0a18fa; font-size:3.2cqw; border:1px solid #585169; border-radius:2cqw }
+.credits .pop p { padding-top:2cqw; font-weight:500 }
+.credits .pop a { color:var(--b) }
+.floor:has(details[open]) { z-index:6 }
+.heat { position:absolute; left:4cqw; right:4cqw; bottom:2cqw; display:flex; gap:2cqw; align-items:center; font-size:3.2cqw; text-shadow:0 1px 4px #000 }
+.heat small { font:900 3.2cqw Arial,sans-serif; letter-spacing:.08em }
+.heat-bar { flex:1; position:relative; background:#393144; height:2.15cqw; border-radius:2px }
+.heat-bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#804bff,#f47dda 55%,#ffb551 84%,#ffff98); clip-path:inset(0 calc(100% - var(--f)*100%) 0 0); transition:clip-path .2s; mask:repeating-linear-gradient(90deg,black 0 3.3%,transparent 3.3% 4%) }
+.heat-goal { position:absolute; left:80%; top:-1.5cqw; border:1cqw solid transparent; border-top-color:var(--gold) }
+#floor-value { font:900 5.1cqw var(--mono); color:#fff }
+#mood { color:#ffdfb0 }
+.heat-delta { position:absolute; bottom:105%; left:0; opacity:0; font-size:3cqw; color:var(--ok); text-shadow:0 1px 4px #000,0 0 5px #000 }
+.heat-delta.down { color:var(--warn) }
+.heat-delta.show { animation:fade-away 1.9s both }
+.voices,.judge-box,.toast,.count,.drop { position:absolute; pointer-events:none; text-align:center }
+.voices { inset:0 }
+.voice { position:absolute; right:3%; top:49%; padding:1.3cqw 2.3cqw; border-radius:2cqw 2cqw 0 2cqw; background:#fff6e9; color:#221127; font-size:3.25cqw; animation:fade-away 1.9s both; box-shadow:0 .4cqw 2cqw #0007 }
+.voice.cold { background:#c3e6ff }
+.floor:has(.toast:not(:empty)) .voice,.voice:not(:last-child) { display:none }
+@keyframes fade-away { 0%,70%{opacity:1} 100%{opacity:0} }
+.count,.drop { inset:50% auto auto 50%; translate:-50% -50%; font:italic 1000 17cqw/1 Arial,sans-serif; text-shadow:0 .7cqw .5cqw #160d21,0 0 4cqw #ffae31; color:#fff5de }
+.count.beat { animation:punch .23s ease-out }
+.drop { font-size:7cqw; top:37%; white-space:nowrap; opacity:0; color:var(--gold) }
+.drop.big { animation:fade-away 1s both }
+.drop.finish { opacity:1; top:50%; font-size:9cqw }
+.judge-box { left:4%; top:42%; text-shadow:0 .4cqw 1cqw #080010,0 0 2cqw black; font-size:3.2cqw }
+.judge { color:#ffdd82; font:italic 1000 5.2cqw Arial,sans-serif }
+.judge.pop,.combo.pop { animation:punch .2s ease-out }
+@keyframes punch { from{scale:1.25} }
+.toast:not(:empty) { inset:50% auto auto 50%; translate:-50% -50%; width:94%; display:flex; justify-content:center; align-items:center; gap:2cqw; padding:1.5cqw; background:linear-gradient(90deg,transparent,#0d0719f2 12% 88%,transparent); font-size:4cqw; text-shadow:0 1px 2px black; z-index:2 }
+.toast-parts { display:block; font-size:3cqw; color:#e5dbfd }
+.best { display:none }
+
+/* Performance cues float between the HUD and the heat meter. Their colour and
+   shape match the one illuminated control, without covering the equipment. */
+.action {
+  --signal:#69f2ff;
+  position:absolute; z-index:3; left:50%; top:50%; translate:-50% -50%; pointer-events:none;
+  display:flex; align-items:center; justify-content:center; gap:2.5cqw; white-space:nowrap;
+  min-width:71cqw; padding:2cqw 7cqw; line-height:1.22; isolation:isolate;
+  filter:drop-shadow(0 .7cqw .7cqw #05020db3); animation:signal-in .2s ease-out;
+}
+.action::before,.action::after {
+  content:""; position:absolute; inset:0; z-index:-1; background:var(--signal);
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+}
+.action::after {
+  inset:.45cqw 1.2cqw; background:linear-gradient(110deg,var(--signal) 0 21%,#0c0a1c 21.5%,#1d1734 74%,#070615 100%);
+}
+.action svg { position:absolute; left:5.6%; width:13%; color:#101125 }
+.action svg>* { display:none }
+.action>div { margin-left:11cqw; text-align:center }
+.action b { display:block; font:italic 1000 3.5cqw/1.2 Arial,"Suien Gothic",sans-serif; letter-spacing:.13em; color:var(--signal) }
+.action strong { display:block; font-size:5.9cqw; font-weight:900; color:white; transform:skewX(-6deg); text-shadow:0 .45cqw #050215; -webkit-text-stroke:.12cqw }
+@keyframes signal-in { from { opacity:.5; transform:translateX(-14%) scale(1.18) } }
+.floor:is([data-action="press"],[data-action="hold"],[data-action="release"]) .action-fx,
+.floor[data-action="scratch"] .action-disc,.floor[data-action="ok"] .action-ok,
+.floor:is([data-action="back"],[data-action="forward"]) .action-move { display:block }
+.floor:is([data-action="back"],[data-action="forward"]) .action { --signal:#ff8c9b }
+.floor[data-action="forward"] .action svg { scale:-1 1 }
+.floor:is([data-action="release"],[data-action="scratch"]) .action { --signal:var(--gold) }
+.floor[data-action="ok"] .action { --signal:var(--ok) }
+.floor[data-action="release"] .action strong { color:var(--signal) }
+.floor:has(.action:not([hidden])) :is(.voice,.judge-box,.drop) { visibility:hidden }
+.floor:has(.toast:not(:empty) + .action:not([hidden])) #set-gear { visibility:hidden }
+.floor:has(.action:not([hidden])) .toast:not(:empty) { top:27% }
+.toast:not(:empty) + .action { top:54% }
+@container (min-aspect-ratio:1/2) {
+  .floor:has(.action:not([hidden])) :is(#set-gear,.heat-delta) { visibility:hidden }
+  .floor:has(.action:not([hidden])) .toast:not(:empty) { top:33%; padding:0; font-size:3.2cqw }
+  .floor:has(.action:not([hidden])) .medal { font-size:6cqw }
+  .floor:has(.action:not([hidden])) .toast-parts { display:none }
+  .toast:not(:empty) + .action { top:60%; padding-block:.9cqw }
+}
+
+/* Console. The display, decks, pads and fader share a single metal faceplate. */
+.console {
+  --wheel:clamp(37.25cqw,21cqh,42cqw); --play:max(52px,18.75cqw); --lcd:10cqw;
+  flex:none; display:grid; padding:0 2.6cqw 2cqw;
+  background:linear-gradient(#090814 0 16.4cqw,transparent 16.4cqw),url('../../img/ui/dj/controller-body-plain.webp') center/100% 100%;
+}
+.navi { display:grid; grid-template-rows:5.8cqw 10.6cqw 14cqw; margin-bottom:1cqw }
+.steps { margin:0 -2.6cqw; display:grid; grid-template-columns:repeat(4,1fr); font-size:3.1cqw; background:#191724 }
+.steps li { list-style:none; display:flex; align-items:center; justify-content:center; gap:1.8cqw; color:#a39cb9; border-top:2px solid #373244 }
+.steps i { font:700 3.35cqw var(--mono) }
+.steps .now { background:linear-gradient(#ffbd3533,#ffbd3506); color:var(--gold); border-color:currentColor }
+.steps .done:not(.now) { color:var(--ok); border-color:currentColor }
+.say { text-align:center; display:grid; align-content:center; gap:.25cqw; position:relative; white-space:nowrap }
+.coach { font-size:4cqw; line-height:1.4; color:#fff5de }
+.coach.warn { color:var(--warn) }
+.coach-sub { font-size:3.1cqw; font-weight:500; color:#cac3dc }
+.say:has(button:not([hidden])) { padding-right:20cqw }
+#retry-audio { position:absolute; right:0; height:90%; top:5%; font-size:3.4cqw; padding:0 3cqw }
+.lane { display:grid; grid-template-rows:repeat(2,minmax(0,1fr)); gap:1px; padding:2px; background:#2c2d39; box-shadow:0 1px #757889,0 -1px #08080a,inset 0 0 0 2px black; border-radius:1.2cqw; overflow:hidden }
+.lane>div { display:grid; grid-template-columns:6cqw 1fr; background:#0a0911 }
+.lane b { display:grid; place-items:center; font:900 3.8cqw Arial; color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,black) }
+.lane canvas { display:block; width:100%; height:100%; min-width:0; min-height:0 }
+.decks { display:grid; grid-template-columns:1fr 1fr; column-gap:5cqw; position:relative }
+.deck { position:relative; display:grid; grid-template-rows:var(--lcd) var(--wheel) var(--play); justify-items:center; align-items:center; row-gap:.55cqw; min-width:0 }
+.lcd { width:100%; height:100%; display:flex; align-items:center; gap:1.7cqw; padding:0 1.4cqw; background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,black),#0d0b13); border:1px solid #08080b; box-shadow:inset 0 1px 3px #000,0 1px #ffffff30; border-radius:1cqw }
+.lcd>div { min-width:0 }
+.channel { font:900 4.8cqw/1 Arial; color:var(--accent) }
+.track-name,.bpm { display:block; white-space:nowrap }
+.track-name { overflow:hidden; text-overflow:ellipsis; font:700 3.4cqw/1.25 Arial,sans-serif; letter-spacing:-.02em }
+.bpm { font:700 2.8cqw/1.25 var(--mono); color:var(--accent) }
+.bpm output { font-size:3.55cqw }
+.platter { position:relative; overflow:clip; width:var(--wheel); height:var(--wheel); border-radius:50%; cursor:grab; touch-action:none; background:#050508; box-shadow:0 .9cqw 1.2cqw #000,0 -.3cqw .3cqw #08070a,0 .1cqw .1cqw .25cqw #494955 }
+.platter::before,.deck-display,.deck-display::before,.needle { position:absolute; inset:0; border-radius:50%; pointer-events:none; content:"" }
+.platter::before { background:var(--wheel-art) center/104% no-repeat }
+.a .platter { --wheel-art:url('../../img/ui/dj/jog-wheel-purple.webp') }
+.b .platter { --wheel-art:url('../../img/ui/dj/jog-wheel-cyan.webp') }
+.deck-display { transform:rotate(calc(var(--rotation,0deg) + var(--spin,0deg))); background:repeating-radial-gradient(circle,transparent 0 1px,#0002 1.5px 2px); clip-path:circle(34%) }
+.deck-display::before { inset:26%; background:var(--art) center/cover; border:1px solid #737085; box-shadow:0 0 0 .7cqw #0e0e13 }
+.needle { inset:14% 49.4% 74%; background:white; border-radius:1px; box-shadow:0 0 1.5cqw var(--accent) }
+.platter.touching { cursor:grabbing; outline:2px solid var(--accent) }
+.platter.off,.platter.kick { box-shadow:0 0 2cqw var(--gold) }
+.platter.kick { animation:flash-in .4s ease-out forwards }
+@keyframes flash-in { from{filter:brightness(1.8)} to{filter:none;box-shadow:0 .9cqw 1cqw #000} }
+.jog-arrows { position:absolute; top:calc(var(--lcd) + var(--wheel)*.53); display:flex; filter:drop-shadow(0 1px 4px #000); pointer-events:none }
+.jog-arrows.ccw { scale:-1 1 }
+.jog-arrows i,.fader-arrows i { display:block; width:4cqw; height:6cqw; background:url('../../img/ui/dj/chevron.webp') center/contain no-repeat; animation:chase .65s infinite alternate }
+.jog-arrows i:nth-child(2),.fader-arrows i:nth-child(2) { animation-delay:.12s }
+.jog-arrows i:last-child,.fader-arrows i:last-child { animation-delay:.24s }
+@keyframes chase { to{opacity:.45} }
+.deck-indicator { position:absolute; right:1.6cqw; top:6.1cqw; font:700 2.38cqw/1 var(--mono); letter-spacing:.04em; color:#c0bfce; text-shadow:0 1px black }
+.deck-indicator::before { content:""; display:inline-block; width:1.4cqw; height:1.4cqw; margin-right:1.4cqw; border-radius:50%; background:#6b6576; box-shadow:0 1px #ffffff40,inset 0 1px 2px #000 }
+.deck[data-playing=true] .deck-indicator { color:var(--accent) }
+.deck[data-playing=true] .deck-indicator::before { background:currentColor; box-shadow:0 0 1.4cqw currentColor }
+.levels { position:absolute; top:calc(var(--lcd) + var(--wheel)*.15); bottom:calc(var(--play) + var(--wheel)*.26); left:50%; translate:-50%; padding:.7cqw; display:flex; gap:.7cqw; background:#07070a; border-radius:1cqw; box-shadow:0 1px #555 }
+.meter { width:1.25cqw; position:relative; background:linear-gradient(#ff515d 0 10%,#ffbc3b 10% 32%,#66ffac 32%); mask:repeating-linear-gradient(0deg,black 0 4.5%,transparent 4.5% 6.25%) }
+.meter i { position:absolute; inset:0; background:#090b0de0; height:calc(100% - var(--lvl,0)*100%); transition:height .11s }
+.deck-controls { position:relative; width:var(--play); height:var(--play); border-radius:50%; box-shadow:0 0 0 2px #07070a,0 .6cqw .8cqw .35cqw #000 }
+.a .deck-controls { justify-self:start; margin-left:1.6cqw; --pad:url('../../img/ui/dj/play-a.webp') }
+.b .deck-controls { justify-self:end; margin-right:1.6cqw; --pad:url('../../img/ui/dj/play-b.webp') }
+.deck-play { position:relative; display:block; width:100%; height:100%; border-radius:inherit; background:var(--pad) center/104%; font-size:0 }
+.deck-play:enabled:is(.cue-soon,.first,.cue-open,.reserved) { --pad:url('../../img/ui/dj/play-go.webp'); box-shadow:0 0 3cqw #ffb228ab }
+.deck-play:enabled:is(.cue-soon,.first,.cue-open,.reserved)::before, .pads button.go:not([aria-pressed=true]), .nudge.go {
+  animation:target-glow .82s ease-in-out infinite alternate;
+}
+.deck-play:enabled:is(.cue-soon,.first,.cue-open,.reserved)::before {
+  content:""; position:absolute; inset:-.35cqw; border-radius:50%; border:.58cqw solid #fff5b6; --signal:#ffbd36; pointer-events:none;
+}
+@keyframes target-glow {
+  from { box-shadow:0 0 1.6cqw var(--signal),inset 0 0 1cqw var(--signal) }
+  to { box-shadow:0 0 1.2cqw white,0 0 4cqw var(--signal),inset 0 0 2.2cqw var(--signal) }
+}
+.deck-play:active,.pads button:active,.nudge:active { filter:brightness(1.4) }
+.deck-play.cue-soon::after,.burst.go { position:absolute; content:""; inset:0; border-radius:50%; border:2px solid var(--gold); transform:scale(var(--ap)); pointer-events:none }
+.deck-play.nope { animation:nope .22s }
+@keyframes nope { 25%,75%{translate:-3px} 50%{translate:3px} }
+.point { position:absolute; top:17%; width:6.6cqw; height:66%; background:url('../../img/ui/dj/arrow.webp') center/contain no-repeat; animation:point .46s ease infinite alternate; pointer-events:none; z-index:2 }
+.a .point { left:100%; rotate:180deg }
+.b .point { right:100% }
+@keyframes point { to{transform:translateX(-16%)} }
+.burst.go { z-index:1; animation:ripple .5s both }
+@keyframes ripple { to{scale:1.5; opacity:0} }
+.pads { position:absolute; width:40cqw; bottom:.8cqw; justify-self:center; display:grid; grid-template-columns:1fr 1fr; gap:.7cqw 2cqw; text-align:center }
+.pad-label { grid-column:1/-1; font:700 2.75cqw/1.1 "Suien Gothic",sans-serif; letter-spacing:.09em; color:#ddddec; text-shadow:0 1px 2px black }
+.pads button,.nudge {
+  border:1px solid #050507; border-radius:1.4cqw; min-height:max(44px,11.7cqw); color:#e6ebfd;
+  background:linear-gradient(#3a3e4a,#23252e 35%,#1b1d24 94%,#0c0e12 95%);
+  box-shadow:0 .45cqw .6cqw .2cqw #05060a,inset 0 .28cqw .2cqw #ffffff48,inset 0 0 1.3cqw #0005;
+  font:900 3.2cqw/1 Arial,sans-serif; letter-spacing:.015em; text-shadow:0 1px 2px black; touch-action:none;
+}
+#fx-flanger { --fx:#d89fff }
+#fx-echo { --fx:#53eaff }
+.pads button::before { content:""; display:block; height:.8cqw; margin:0 18% 1.4cqw; border-radius:4px; background:var(--fx); box-shadow:0 0 1.4cqw var(--fx) }
+.pads button:disabled::before { opacity:.35; box-shadow:none }
+.pads button[aria-pressed=true] { color:var(--fx); box-shadow:inset 0 0 2cqw var(--fx),0 0 1cqw var(--fx); background:#0e0c18 }
+.mixer { margin-top:1.35cqw }
+.channels { display:grid; grid-template-columns:max(52px,18cqw) 43cqw max(52px,18cqw); justify-content:center; align-items:center; text-align:center; gap:1cqw }
+.nudge { font:800 3.7cqw/1 "Suien Gothic",sans-serif; visibility:hidden }
+.channels:has(.go) .nudge,#dj-stage:has(.activity-tutorial) .channels .nudge { visibility:visible }
+.nudge:not(.go) { color:#b2adc6; background:#14131f; box-shadow:inset 0 0 0 1px #414353 }
+
+.nudge:disabled { color:#888994 }
+.pads button.go,.nudge.go {
+  position:relative; --signal:#69f2ff; color:#0c0b1d; text-shadow:none;
+  background:linear-gradient(white,var(--signal) 85%,#317a83); box-shadow:0 0 3cqw var(--signal);
+}
+.pads button.go::before { background:#17293a; box-shadow:none }
+.pads button.go[aria-pressed=true] { --signal:var(--gold); background:#261a23; color:#fff0c3; border-color:var(--gold) }
+.pads button.go[aria-pressed=true]::before { background:var(--gold) }
+.nudge.go { --signal:#ff8c9b; font-size:3.9cqw }
+.pads .go::after,.nudge.go::after {
+  position:absolute; content:""; right:101%; top:19%; width:6cqw; height:62%; pointer-events:none;
+  background:url('../../img/ui/dj/arrow.webp') center/contain no-repeat; animation:point .46s ease infinite alternate;
+}
+.pads #fx-echo.go::after,.nudge.fwd.go::after { left:101%; right:auto; scale:-1 1 }
+#beat { margin:0 1.3cqw; padding:1.1cqw; display:grid; gap:1cqw; background:#0b0c12; border:1px solid black; box-shadow:0 1px #5b5a61,inset 0 .4cqw 1cqw black; border-radius:.9cqw }
+.beat small,#pulse { font:700 3.55cqw/1.2 var(--mono); color:var(--ok) }
+#pulse { display:flex; justify-content:space-around; color:#82879d }
+#pulse i { width:21%; font-style:normal; border-radius:.5cqw }
+#pulse .lit { color:#102033; background:var(--b); box-shadow:0 0 1.25cqw #48f1ff80 }
+#pulse .lit:first-child { background:var(--gold); box-shadow:0 0 1.25cqw #ffbd3980 }
+.beat:not([data-state=off]) small,.beat[data-state=off]:not([data-fx]) #pulse,.beat[data-fx] small { display:none }
+.beat[data-state=off] small { color:var(--warn) }
+.beat-track { position:relative; height:1.75cqw; background:repeating-linear-gradient(90deg,#778199 0 1px,transparent 1px 5%) }
+.beat-zone { position:absolute; left:40%; width:20%; inset-block:-.3cqw; background:#1b513e; border-inline:1px solid var(--ok) }
+.beat-dot { position:absolute; width:1.8cqw; aspect-ratio:1; left:calc(50% + var(--x,0)*48%); translate:-50%; background:var(--gold); border-radius:50%; box-shadow:0 0 1cqw #ffb900 }
+.xfade { position:relative }
+.mix-label { display:flex; align-items:center; margin:0 4cqw; height:6.2cqw }
+.mix-label b { font:900 4.3cqw Arial; color:var(--accent) }
+.mix-label .goal { text-shadow:0 0 2cqw currentColor }
+.mix-mid { flex:1; display:flex; align-items:center; justify-content:center; gap:2cqw; color:var(--gold); white-space:nowrap; font-size:3.4cqw }
+.fader-hint:empty::after { content:"CROSS FADER"; font:700 2.8cqw Arial; letter-spacing:.2em; color:#bbbdc9 }
+.fader-hint.ok { color:var(--ok) }
+.combo { transform-origin:left center; font:bold italic 3.35cqw Arial; color:white }
+.combo.hot { color:var(--gold) }
+.combo[data-tier="2"] { font-size:3.6cqw }
+.combo[data-tier="3"] { font-size:3.9cqw; text-shadow:0 0 1.2cqw #ed9e48 }
+.combo.broken { color:var(--warn); animation:combo-break .52s ease-in forwards }
+@keyframes combo-break { to { opacity:0; translate:0 1.8cqw } }
+.xtrack { position:relative; height:max(52px,15cqw); background:url('../../img/ui/dj/xfader-plate.webp') center/100% 100% no-repeat; border-radius:2cqw; overflow:hidden; box-shadow:0 2px 2px #000 }
+#crossfader {
+  --thumb:44px; position:absolute; inset:0 3%; width:94%; height:100%; padding:0; margin:0;
+  cursor:ew-resize; touch-action:none; appearance:none; background:transparent; outline:0;
+}
+@container (min-width:480px) { #crossfader { --thumb:62px } }
+#crossfader::-webkit-slider-thumb { appearance:none; width:var(--thumb); height:14.5cqw; border:none; background:url('../../img/ui/dj/fader-cap-silver.webp') center/122% 100% no-repeat; filter:drop-shadow(0 .4cqw .5cqw black) brightness(1.35) }
+#crossfader::-moz-range-thumb { width:var(--thumb); height:14.5cqw; border:none; background:url('../../img/ui/dj/fader-cap-silver.webp') center/122% 100% no-repeat; filter:drop-shadow(0 .4cqw .5cqw black) brightness(1.35) }
+.guide,.fader-arrows { position:absolute; left:0; pointer-events:none; display:flex; align-items:center; height:100% }
+.guide { height:84%; top:8%; color:var(--gold); border:2px solid currentColor; border-radius:1.2cqw; background:#ffc84835; box-shadow:0 0 2cqw currentColor, inset 0 0 1.5cqw currentColor }
+.guide.in { color:var(--ok); background:#48ffd835 }
+.fader-arrows.left i { scale:-1 1 }
+/* The idle deck becomes a sampler. Only its gold rim and the bonus counter run down. */
+.deck[data-role=scratch] .platter { box-shadow:0 0 1.4cqw #fffbbe,0 0 4cqw #ffa32b; cursor:ew-resize }
+.deck[data-role=scratch] .platter::after {
+  position:absolute; content:""; inset:0; border-radius:50%; pointer-events:none;
+  background:conic-gradient(#ffe58b var(--left),#382837 0);
+  mask:radial-gradient(circle closest-side,transparent 92%,black 94%);
+}
+.deck[data-role=scratch] .deck-indicator,.deck[data-role=scratch] .track-name { color:var(--gold) }
+.scratch-arrow {
+  position:absolute; top:65%; left:24%; width:52%; color:#fff4cf; filter:drop-shadow(0 2px 2px black);
+  pointer-events:none; animation:scrub .6s ease-in-out infinite alternate
+}
+.platter.touching .scratch-arrow { opacity:.4 }
+@keyframes scrub { from { translate:-14% } to { translate:14% } }
+.scratch-panel { position:absolute; inset:1.4cqw 0 0; z-index:1; display:flex; align-items:center; justify-content:space-between;
+  border-radius:1.6cqw; border:1px solid #916238; padding:0 2cqw 0 4cqw; background:linear-gradient(120deg,#432410,#140e14 66%);
+  box-shadow:inset 0 0 2cqw #000,0 .4cqw .5cqw #000 }
+.scratch-panel:not([hidden]) ~ * { visibility:hidden }
+.scratch-panel button { border:1px solid #997858; border-radius:1.2cqw; background:#352836; font-size:3.9cqw; padding:0 4cqw; min-height:max(44px,12cqw) }
+.scratch-reward { width:52cqw; display:grid; grid-template-columns:1fr auto; align-items:center; gap:.8cqw; color:var(--gold) }
+.scratch-reward strong { font:italic 1000 5.3cqw Arial,sans-serif; letter-spacing:.035em }
+#scratch-score { font-size:5cqw; color:#fff1ce }
+.scratch-lights { grid-column:1/-1; display:flex; gap:1cqw }
+.scratch-lights i { flex:1; height:1.75cqw; background:#58413b; border-radius:2px }
+.scratch-lights .lit { background:#ffe589; box-shadow:0 0 1cqw #ffaf36 }
+#scratch-score.pop { animation:punch .24s ease-out }
+.result-extras { display:flex; gap:3cqw; font-size:3.15cqw; color:var(--gold); white-space:nowrap }
+@container (min-aspect-ratio: 1/2) {
+  .deck-indicator { font-size:2.8cqw }
+  .heat-delta { bottom:90%; left:42% }
+  .floor:has(.toast:not(:empty)) .heat-delta { visibility:hidden }
+  #set-gear:not(:empty) { position:absolute; top:10cqw; width:100%; background:#0b0812cc }
+  .floor:has(.count:not(:empty),.toast:not(:empty),.judge:not(:empty)) #set-gear { opacity:0 }
+  .toast:not(:empty) { top:53%; padding:0 }
+}
+
+/* The tutorial points to the controls even when opened from the results. */
+#dj-stage:has(.activity-tutorial) #score-result { visibility:hidden }
+
+/* Record crate and end of set */
+.pick,#score-result:not(:empty) {
+  position:absolute; grid-area:2 / 1; inset:5.8cqw 0 0; display:grid; align-content:center; z-index:5; padding:4cqw;
+  background:linear-gradient(160deg,#29253c,#100e1c 65%); border-top:1px solid #847797;
+  box-shadow:0 -2cqw 5cqw #0007; text-align:center;
+}
+.pick { background:radial-gradient(ellipse at 25% 50%,#3d2153,transparent 62%),radial-gradient(ellipse at 75% 42%,#0f3847,transparent 62%),#0d0b1b }
+.pick-title { font:700 3cqw var(--mono); color:var(--ok); letter-spacing:.1em }
+#pick-current { font:bold 3.6cqw Arial; color:#fff; letter-spacing:0 }
+.request { font-size:5cqw; margin:2.8cqw 0 1.4cqw }
+.request small { color:#dad3e5; font-size:3.35cqw }
+.pick-tip,.pick-hint { font-size:3.4cqw; font-weight:500; color:#e2dbed }
+.pick-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.4cqw; margin-block:4.5cqw }
+.pick-card {
+  position:relative; padding:1.8cqw 1.5cqw 3cqw; display:flex; align-items:center; flex-direction:column; gap:1.5cqw;
+  background:linear-gradient(#2c263e,#0c0a18); border:1px solid #736785; border-radius:2cqw;
+  text-align:center; font-size:3.4cqw; --perk:#80f5ff; box-shadow:0 1cqw 2cqw #08041170;
+}
+.pick-card[data-route=challenge] { --perk:#ffb4e2 }
+.pick-card.chosen { border-color:var(--gold); box-shadow:0 0 0 .45cqw var(--gold),0 0 3cqw #ffbc4750 }
+.pick-art { position:relative; width:100%; aspect-ratio:1; background:var(--art) center/cover; border-radius:.9cqw; box-shadow:0 1cqw 1.2cqw #0905138a }
+.pick-card b { display:grid; align-items:center; font:bold 3.8cqw/1.1 Arial; height:8.6cqw; max-width:100% }
+.pick-sound { font-size:3.3cqw; color:#dbd6e9 }
+.pick-perk { margin-top:1.6cqw; color:var(--perk); font-size:3.4cqw; width:90%; border-top:1px solid #655f77; padding-top:2cqw; letter-spacing:.08em }
+.pick-card strong { font-size:3.7cqw; font-family:Arial,"Suien Gothic",sans-serif; white-space:nowrap }
+.pick-ear { background:#0c0919e0; position:absolute; left:2cqw; bottom:2cqw; padding:1cqw 1.8cqw; font-size:3.1cqw; border:1px solid #fff8; border-radius:6cqw }
+.listening .pick-ear { color:#1a1324; background:var(--gold) }
+.pick-foot { display:flex; align-items:center; justify-content:space-between; gap:2cqw; min-height:13cqw }
+.pick-hint { text-align:left; overflow-wrap:anywhere }
+.pick-go:enabled { box-shadow:0 0 2.4cqw #ffbd3599,inset 0 -3px #0003 }
+.pick-go,.gold,.result-actions button { flex:none; border-radius:1.4cqw; padding:0 4cqw; min-height:max(44px,12cqw); background:linear-gradient(#ffdfa2,#ffb735); color:#281527; font-size:4cqw; box-shadow:inset 0 -3px #0003 }
+.pick-go:disabled { filter:grayscale(1); opacity:.55 }
+.result-head { display:flex; align-items:center; text-align:left; gap:4cqw; padding:1cqw 1cqw 4cqw; font-size:3.6cqw }
+.result-head small { font:700 4cqw var(--mono); letter-spacing:.07em; color:#d5c4fb }
+.result-total b { font:900 12cqw Arial; letter-spacing:-.05em }
+.result-mood { font-size:3.15cqw }
+.result-goal { color:var(--gold); margin-top:1cqw; font-size:3.35cqw }
+.result-goal i { display:block; font-size:0 }
+.medal { flex:none; display:grid; place-items:center; color:var(--gold); font:italic 1000 10cqw/1 Arial,sans-serif; text-shadow:0 .4cqw #562b5d,0 0 3cqw #ffaf3a77 }
+.r-A { color:#cbf9ff }
+.r-B { color:#ffb67e }
+.r-C { color:#b29dc6 }
+#result-medal { font-size:23cqw; width:25cqw }
+#result-medal.wait { opacity:0 }
+.stamp { animation:punch .35s ease-out }
+.result-card table,.result-card tbody { display:grid; font-size:3.3cqw; gap:1.6cqw }
+.result-card thead { display:none }
+.result-card tr { display:grid; grid-template-columns:15cqw auto 1fr auto auto; align-items:center; padding:2cqw; gap:1cqw; border-block:1px solid var(--hair); background:#08071066 }
+.result-card th { grid-area:1/1; width:5cqw }
+.result-card td:nth-child(2) { grid-area:1/1/2/-1; padding-left:6cqw; text-align:left; font:700 3.65cqw Arial }
+.result-card td:nth-child(3) { color:var(--gold); white-space:nowrap; font-size:2.9cqw }
+.result-card td:nth-child(4) { font:italic bold 3.1cqw Arial }
+.result-card td:nth-child(5)::before { content:"ビート / 入り / フェーダー"; display:block; color:#bdb6cb; font-size:2.6cqw; white-space:nowrap }
+.result-card td:nth-child(6)::after { content:" COMBO"; font:700 2.7cqw var(--mono) }
+.rank { min-width:7cqw; font:bold italic 5cqw Arial }
+.advice { font-size:3.7cqw; margin:4cqw 0; text-wrap:balance }
+/* The longer sets show three transitions plus the personal best and a two-line tip. */
+.result-card:has(tbody tr:nth-child(3)) .result-head { padding-block:0 2cqw }
+.result-card:has(tbody tr:nth-child(3)) tbody { gap:1cqw }
+.result-card:has(tbody tr:nth-child(3)) tr { padding-block:1.35cqw }
+.result-card:has(tbody tr:nth-child(3)) .advice { margin-block:2.5cqw }
+.result-actions { display:flex; justify-content:center; gap:3cqw }
+.result-actions button { width:43cqw }
+#leave { color:#fff; background:#42394f }
+/* The player sees the same countdown beside the signal and on the pad. */
+#action-beats { position:absolute; left:4%; width:14%; text-align:center; color:#110e21; font:italic 1000 10cqw/1 Arial }
+#action-beats:not(:empty) ~ div .fx-timeline {
+  display:block; margin:.6cqw auto 0; width:100%; height:1.2cqw; background:#433550;
+  mask:repeating-linear-gradient(90deg,black 0 23%,transparent 23% 25%);
+}
+.fx-timeline::before { content:""; display:block; height:100%; background:var(--signal); transform-origin:left; transform:scaleX(var(--fill)) }
+.action:has(#action-beats:not(:empty)) svg { visibility:hidden }
+.floor:is([data-action=ready],[data-action=press],[data-action=hold],[data-action=release]) .action b { letter-spacing:.04em; font-size:3.2cqw }
+.floor[data-action=hold] .action { --signal:#ffce68 }
+.floor[data-action=ready] .action { --signal:#ded4f3 }
+.pads button.ready { border-color:var(--fx); color:#fff }
+.pads:has(.go) .pad-label { color:#fff; font-size:3.35cqw; text-shadow:0 0 1.5cqw #72e4ff }
+#floor[data-action=release] + .console .pads button.go { color:#161123; background:#ffdc68; box-shadow:0 0 4cqw #ffbb35 }
+#floor[data-action=release] + .console .pad-label { color:var(--gold) }
+#floor[data-action=release] + .console .pads button.go::before { background:#271b1d }
+#floor[data-action=scratch] + .console .deck[data-role=scratch] .platter::after { filter:brightness(1.2) }
+#xfade.go .guide:not(.in) { box-shadow:0 0 3cqw #ffb63d,inset 0 0 1.6cqw #ffc954 }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none!important; animation-duration:.001s!important; animation-iteration-count:1!important }
+  .voice,.heat-delta.show,.drop.big { animation-duration:1.6s!important }
+}
+@media (orientation:landscape) and (pointer:coarse) {
+  #dj-viewport::after { content:"スマホを縦にして遊んでください"; position:fixed; inset:0; z-index:120; display:grid; place-items:center; background:#0b0812; color:#ffda95 }
+}

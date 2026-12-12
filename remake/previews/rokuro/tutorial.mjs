@@ -7,23 +7,23 @@ const intro = document.getElementById("intro");
 const howto = document.getElementById("howto");
 // 中級・上級はペダルを自分で踏む。初級はペダルを出さず自動で回すので、ペダルの段を照らさない。
 const PEDAL_STEPS = [
-  { target: "#lamps", text: "光ってる札が、今の工程。土が器になるまで、この順で手を入れていこう" },
+  { target: "#lamps", text: "色のついた所が、今の工程。土が器になるまで、この順で手を入れていこう" },
   { target: ".pedal-track", text: "左でろくろを回すよ。上ほど速い。白い針を金の帯の中に入れて" },
-  { target: "#cue", text: "芯出しは、この帯の「押す」「離す」に合わせて右のパッドを押して" },
+  { target: "#cue", text: "芯出しは、この帯の「押す」「離す」に合わせて土に触れて" },
   { target: '#lamps [data-step="open"]', text: "くぼみは長押しで沈めて、深さが金の帯に入ったら離す。底は残してね" },
   { target: '#lamps [data-step="pull"]', text: "挽き上げは、金の輪を指で下から上へ。指をつけたまま、三回ね" },
   { target: '#lamps [data-step="shape"]', text: "形は、押したまま左右に動かして選ぶ。離すと決まるよ" },
-  { target: '#lamps [data-step="cut"]', text: "最後は左のペダルを下げて、ろくろを止める。右をタップして糸を引こう" },
+  { target: '#lamps [data-step="cut"]', text: "最後は左のペダルを下げて、ろくろを止める。底に沿って横に糸を引こう" },
   { target: ".coach", text: "迷ったら上を見て。することと、うまくいった目安が出てるから" },
 ];
 const EASY_STEPS = [
   PEDAL_STEPS[0],
-  { target: "#pad", text: "ろくろは僕が回しておくね。手を使うのは、下のパッドだけ" },
-  { target: "#cue", text: "芯出しは、帯のゲージが満ちるまで下のパッドを長押しね" },
-  { target: '#lamps [data-step="open"]', text: "くぼみも長押し。帯に「離す」が出たら指を離してね" },
+  { target: "#pad", text: "ろくろは僕が回しておくね。手の間の土を、直接さわって" },
+  { target: "#cue", text: "芯出しは、土の端を中心に寄せて押さえる。長押しでもいいよ" },
+  { target: '#lamps [data-step="open"]', text: "くぼみは下へなぞるか長押し。帯に「離す」が出たら指を離してね" },
   { target: '#lamps [data-step="pull"]', text: "挽き上げは、指で下から上へなぞる。二回ね" },
-  { target: '#lamps [data-step="shape"]', text: "形は、出てきた札から選んで。形で器のくせが変わるよ" },
-  { target: '#lamps [data-step="cut"]', text: "最後はタップで糸を引いて、器を切り離そう" },
+  { target: '#lamps [data-step="shape"]', text: "土を左右になぞって口を広げたり、すぼめたり。好きな形の札を押すと決まるよ" },
+  { target: '#lamps [data-step="cut"]', text: "最後は横に糸を引いて、器を切り離そう" },
   { target: ".coach", text: "迷ったら上を見て。することと、うまくいった目安が出てるから" },
 ];
 const steps = [];
@@ -66,7 +66,7 @@ start.addEventListener("click", (event) => {
 
 const replay = el("button.gold.big", {
   type: "button", text: "メグルの案内", dataset: { test: "rokuro-tutorial-replay" },
-  style: { marginTop: "16px" }, onclick: () => explain(),
+  onclick: () => explain(),
 });
 function toggleReplay() { replay.hidden = !portrait.matches; }
 const portrait = matchMedia("(orientation: portrait)");

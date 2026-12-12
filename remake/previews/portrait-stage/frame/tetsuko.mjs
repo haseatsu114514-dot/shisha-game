@@ -1,6 +1,5 @@
-import { followCat, tetsukoPortraitZoom } from "../../../js/minigames/tetsuko-portrait.js";
 // 縦画面の試作: 「てつこといっしょ」を縦の画面で動かす（縦試作の枠 ../index.html?view=play&scene=tetsuko が iframe で読む。単体でも開ける）。
-// 本編の画面（remake/js/minigames/tetsuko-time.js の openTetsukoTime）をそのまま呼ぶ。遊び・判定・台詞・絵・音は本編のまま、並べ方は tetsuko.css。
+// 本編と同じ縦の舞台に openTetsukoTime を呼ぶ。配置や入力の座標系も本編と共通。
 // 本編の画面は本編の層（core/ui.js の layers）とデータ（data/*.json）を使うので、このページでも同じ層を置き、データを読んでから開く。
 // 進行の値は newState() の使い捨て（デバッグ入口と同じ作り方）。来訪の記録・手帳・小物は、このページを開いている間だけ値の中に覚える
 // （確定は本編と同じ settleTetsukoTime。値に書くだけで、保存はしない。本編の保存の関数は呼ばない）。
@@ -10,14 +9,11 @@ import { loadAll } from "../../../js/core/data.js";
 import { initLayers } from "../../../js/core/ui.js";
 import { newState } from "../../../js/core/state.js";
 import { unlockAudio } from "../../../js/core/audio.js";
-import { openTetsukoTime, settleTetsukoTime } from "../../../js/minigames/tetsuko-time.js";
+import { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey } from "../../../js/minigames/tetsuko-time.js";
 import { MOODS, BOND_GIFTS, moodFor, sessionStage } from "../../../js/minigames/tetsuko-model.js";
 import { initPortraitFit, shot, param, tellParent, until } from "./frame.mjs";
 
-const stage = document.getElementById("stage");
-initPortraitFit(stage, ({ k, height }) => {
-  stage.style.setProperty("--z", String(tetsukoPortraitZoom(height, k)));
-});
+initPortraitFit(document.getElementById("stage"));
 // 本編（main.js）と同じく、最初の操作で音を解禁する
 const unlock = () => unlockAudio({ warm: false });
 window.addEventListener("pointerdown", unlock);
@@ -26,26 +22,23 @@ window.addEventListener("keydown", unlock);
 const test = name => `[data-test="tetsuko-${name}"]`;
 const stillScene = new AbortController(); // 止め絵を作り終えたら、動いている画面を閉じる合図
 
-// 画面は来訪のたびに作り直されるので、層に出てきたら、そのつど付ける
-new MutationObserver(() => {
-  const screen = document.querySelector(`${test("time-screen")}:not([data-follow])`);
-  if (screen) { screen.dataset.follow = "1"; followCat(screen); }
-}).observe(document.getElementById("screen"), { childList: true });
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 /** 止め絵の場面を作る（画面のボタンを押して進める。本編の検査と同じ目印 data-test を使う）。 */
 async function pose(name) {
   // 止め絵は指の代わりに合成の入力を送る。合成の入力では「指をつかまえる」処理（setPointerCapture）が使えないので、止め絵の間だけ何もしない物に替える
   Element.prototype.setPointerCapture = () => {};
   await until(() => document.querySelector(test("time-screen")));
-  await wait(1600); // 入った時の箱が開く演出・カメラが寄るのを待つ
+  await until(() => document.querySelector(test("start")));
+  document.querySelector(test("start")).click();
+  await wait(1600); // 入った時の演出を待つ
   if (name === "pet") { // なでる: 3回なでて、ごろごろ
     const cat = document.querySelector(test("cat"));
     for (let i = 0; i < 3; i++) { cat.click(); await wait(650); }
   } else if (name === "toy") { // じゃらしを出して振る
     document.querySelector(test("play")).click();
     await wait(900);
-    const yard = document.querySelector(".tt-yard"), box = yard.getBoundingClientRect(), view = document.documentElement.getBoundingClientRect();
-    const at = i => ({ clientX: view.width * (0.5 + 0.22 * Math.sin(i / 1.6)), clientY: box.top + box.height * 0.62, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true });
+    const yard = document.querySelector(".tt-yard"), box = yard.getBoundingClientRect();
+    const at = i => ({ clientX: box.left + box.width * (0.5 + 0.22 * Math.sin(i / 1.6)), clientY: box.top + box.height * 0.62, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true });
     yard.dispatchEvent(new PointerEvent("pointerdown", at(0)));
     for (let i = 1; i < 22; i++) { yard.dispatchEvent(new PointerEvent("pointermove", at(i))); await wait(70); }
   } else if (name === "decor") { // もようがえ（置き場所が全部見える引いた絵）
@@ -88,17 +81,18 @@ async function play() {
   const mood = MOODS.some(item => item.id === param("mood")) ? param("mood") : "calm";
   let day = 5;
   for (let i = 0; i < 400 && moodFor(day, sessionStage(visits)).id !== mood; i++) day += 1;
-  Object.assign(value, { chapter: 3, phase: "daily", day });
+  Object.assign(value, { chapter: 3, phase: "daily", day, money: 5000 });
   value.flags._ch3_outings = { ...(value.flags._ch3_outings || {}), tetsuko: visits };
   // なかよし（?bond=）と、そこまでに貰っているおみやげ
   const bond = Math.max(0, Math.min(100, Number(param("bond") ?? 46) || 0));
   value.flags._tetsuko_time = { affection: bond, gifts: BOND_GIFTS.filter(gift => gift.at <= bond).map(gift => gift.id) };
   value.met = { ...(value.met || {}), mukai_master: true };
   if (shot) pose(shot).catch(error => console.warn(error));
-  for (let visit = 0; ; visit++) {
-    const visitKey = `portrait:${value.day}:${visit}`;
+  for (;;) {
+    const visitKey = tetsukoVisitKey(value);
     const result = await openTetsukoTime({ value, visitKey, ...(shot ? { signal: stillScene.signal } : {}) });
     if (shot) return; // 止め絵は、作った場面の写しを残して終わり（pose）
+    if (result?.cancelled) { tellParent("leave", { game: "tetsuko" }); continue; }
     settleTetsukoTime(value, result); // 値の中の記録だけを進める（保存はしない）
     value.day += 1; // 同じ日は一度だけなので、次の日にして入口へ戻す
     // 「帰る」: 本編では裏口から店へ戻る。試作では次の日の裏口へ戻し、枠に知らせる

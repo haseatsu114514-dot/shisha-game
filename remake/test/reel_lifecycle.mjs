@@ -10,6 +10,10 @@ const browser = await chromium.launch({
   chromiumSandbox: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}),
 });
+// CI の旧画面検査サーバーでも実際の縦画面で操作する。
+const entry = new URL(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
+entry.searchParams.set("look", "vertical");
+entry.searchParams.set("verticalOnly", "1");
 const statSum = ({ stats }) => Object.values(stats).reduce((a, b) => a + b, 0);
 
 async function waitForSpin(task, label) {
@@ -33,8 +37,8 @@ async function checkInstallation(label, run, touch = false, preview = false) {
   const page = await context.newPage(), errors = [];
   page.on("pageerror", e => errors.push(e.message));
   const boot = async (resume = false) => {
-    await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
-    await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
+    await page.goto(entry.href);
+    await page.locator('[data-test="vt-title-new"]').waitFor({ timeout: 30000 });
     await page.locator("#boot").waitFor({ state: "detached" });
     await page.evaluate(async ({ resume, preview }) => {
       const core = await import("./js/core/state.js"), reel = await import("./js/daily/reel.js");
@@ -95,8 +99,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
-  await page.waitForSelector('[data-test="title-new"]');
+  await page.goto(entry.href);
+  await page.waitForSelector('[data-test="vt-title-new"]');
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js");
     const reel = await import("./js/daily/reel.js");

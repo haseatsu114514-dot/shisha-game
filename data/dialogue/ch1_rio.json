@@ -64,19 +64,34 @@
           "text": "差し出された紙には、試香の感想を返すことと、サンプルの扱いについて書かれていた。"
         },
         {
-          "type": "choice",
-          "prompt": "サインの前について聞かれている",
-          "id": "rio_first_pen",
-          "choices": [
-            {
-              "text": "（流されるな、俺……！）",
-              "next": "pen_rush"
-            },
-            {
-              "text": "（……棚を見ろ。仕事ぶりが出る）",
-              "next": "pen_watch"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（怪しい。圧倒的に怪しい）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……でも、棚のロット管理はものすごく丁寧だ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "待ってください。サインの前に、中身を読ませてもらっても？"
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "どうぞ。そんなに急かしてないでしょ、モルモットくん"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "途中で合わないと思ったら、やめてもいいんですか？"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "もちろん。口に合わないものの感想を、無理にもらっても困るしね"
         },
         {
           "speaker": "rio",
@@ -134,65 +149,6 @@
         }
       ],
       "branches": {
-        "pen_rush": [
-          {
-            "speaker": "hajime",
-            "face": "surprise",
-            "text": "（怪しい。圧倒的に怪しい）"
-          },
-          {
-            "speaker": "hajime",
-            "face": "surprise",
-            "text": "待ってください。サインの前に、中身を読ませてもらっても？"
-          },
-          {
-            "speaker": "rio",
-            "face": "smug",
-            "text": "どうぞ。そんなに急かしてないでしょ、モルモットくん"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "途中で合わないと思ったら、やめてもいいんですか？"
-          },
-          {
-            "speaker": "rio",
-            "face": "normal",
-            "text": "もちろん。口に合わないものの感想を、無理にもらっても困るしね"
-          }
-        ],
-        "pen_watch": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（棚のロット管理、ものすごく丁寧だ。……この人、見た目ほど怪しくない）"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（それに、日本にまだない煙って……正直、めちゃくちゃ気になる）"
-          },
-          {
-            "speaker": "rio",
-            "face": "normal",
-            "text": "……ふぅん。ちゃんと見るとこ見るんだ。君、ますます気に入ったよ"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "このサンプル、店のお客さんにも出すんですか？"
-          },
-          {
-            "speaker": "rio",
-            "face": "serious",
-            "text": "まだ出さない。店に出すのも、まずは君の肺で確かめてからね"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "……分かりました。感想を返すんですね"
-          }
-        ],
         "shop_new_open": [
           {
             "speaker": "",
@@ -322,19 +278,14 @@
           "text": "吸う。知らない香りだ。甘いのに、最後にすっと冷たい何かが通る。"
         },
         {
-          "type": "choice",
-          "prompt": "試香の感想について聞かれている",
-          "id": "rio_monitor_1",
-          "choices": [
-            {
-              "text": "「甘さの後ろに、冷たい金属みたいな香りが残ります」",
-              "next": "r_sharp"
-            },
-            {
-              "text": "「美味しいけど、tonariのお客さんには重いかも」",
-              "next": "r_market"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "甘さの後ろに、冷たい金属みたいな香りが残ります"
+        },
+        {
+          "speaker": "rio",
+          "face": "surprise",
+          "text": "へえ。それ、ベルガモットの裏にメンソールを薄く忍ばせてるの。……普通は気づかないよ"
         },
         {
           "speaker": "rio",
@@ -350,6 +301,16 @@
           "speaker": "",
           "face": "",
           "text": "凛想さんはペンを走らせながら、口の端だけで笑った。笑うと、目尻がやわらぐ人だ。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "……いいモルモット、拾ったかも"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "最後のひと言は、袋に向かって言ったみたいに小さかった。"
         },
         {
           "speaker": "rio",
@@ -406,30 +367,6 @@
         }
       ],
       "branches": {
-        "r_sharp": [
-          {
-            "speaker": "rio",
-            "face": "surprise",
-            "text": "へえ。それ、ベルガモットの裏にメンソールを薄く忍ばせてるの。……普通は気づかないよ"
-          },
-          {
-            "speaker": "rio",
-            "face": "normal",
-            "text": "……いいモルモット、拾ったかも"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "最後のひと言は、袋に向かって言ったみたいに小さかった。"
-          }
-        ],
-        "r_market": [
-          {
-            "speaker": "rio",
-            "face": "normal",
-            "text": "市場目線。毎日店に立ってる人間の感想だ。そういうのが一番高く売れるんだよ、実はね"
-          }
-        ],
         "r_more": [
           {
             "speaker": "rio",
