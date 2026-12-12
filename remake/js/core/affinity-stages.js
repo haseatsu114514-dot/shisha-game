@@ -96,6 +96,12 @@ export const SAMECHAN_HEART_EVENTS = [
 ];
 export const samechanHeartEventDone = (s, event) => settled(s, "samechan") || !!s.flags?.[event.flag];
 export const samechanHeartEventsDone = s => SAMECHAN_HEART_EVENTS.every(event => samechanHeartEventDone(s, event));
+// SHISHARKの開店（#5293・2026-12-12 オーナー「2章から地元の街でさめちゃんスポットで知り合う そして試煙会後に店行けるように」）。
+// 第2章は試煙会（DAY9の夜。chapters/ch2-story-data.js）を読み終えるまで開店準備中で、第3章からは開いている。
+// 試煙会の夜のどちらかの場面を読めば開店とする（サメちゃんの場面は、あげはの試煙会を読んだ保存には足さないため）。
+export const SHISHARK_OPENING_SCENES = Object.freeze(["ch2_samechan_tasting_seats", "remake_ch2_ageha_tasting"]);
+export const shisharkOpen = s => (s?.chapter || 1) >= 3 || s?.chapter === 2
+  && (!!s.flags?._shishark_opened || SHISHARK_OPENING_SCENES.some(id => !!s.flags?.[`_ch2_read_${id}`]));
 // 凛想の♥4・♥5（#2025）。後から足した段階なので、締めくくり・友人・恋人へ着地済みの旧セーブには出さず、読んだものとして扱う。
 export const RIO_LATE_STORIES = ["ch1_rio_fifth", "ch1_rio_sixth"];
 export const visitStorySkipped = (s, id, scene) => id === "rio" && RIO_LATE_STORIES.includes(scene) && settled(s, id);

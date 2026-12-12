@@ -127,7 +127,10 @@ await check('first meeting, followup, cafe introduction, question and missing re
   assert.equal(f.spots.shortNormalVisit(p),false);assert.equal(s.flags._spot_follow_naru,undefined);
 });
 await check('samechan and C.STATION repeat classification preserves pending intros and special events',async f=>{
+  // 開店前（試煙会まで）は店先の初対面か開店待ちだけで、短い通常来店は無い（#5293）
   const s=f.core.state;s.chapter=2;s.met.samechan=true;s.story.samechan=1;
+  assert.equal(f.spots.shortNormalVisit(f.spots.allSpots().find(p=>p.kind==='samechan')),false,'開店前');
+  s.flags._shishark_opened=true;
   const shark=f.spots.allSpots().find(p=>p.kind==='samechan');assert(shark);
   // みんとの開店祝い（REL03）は一度きりの話。読むまでは短い通常来店として扱わない（ひよりの相席を重ねない）。
   if(s.met.minto){assert.equal(f.spots.shortNormalVisit(shark),false);s.flags._spot_seen_samechan_shop_minto_gift=true;}

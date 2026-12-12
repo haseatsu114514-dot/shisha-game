@@ -375,8 +375,11 @@ test("名あり客の章解禁・面識・例外（#4992）", () => {
   };
   assert.deepEqual(allDrawn(makeOwner(1, {}), "tonari", { affinityLevel: () => 0 }), ["minto", "tsumugi"]);
   assert.deepEqual(allDrawn(makeOwner(1), all), ["adam", "minto", "naru", "tsumugi"]);
-  assert.deepEqual(allDrawn({ ...makeOwner(1), phase: "cleared" }, all), ["adam", "hiyori", "minto", "naru", "rio", "samechan", "tsumugi"]);
-  assert.deepEqual(allDrawn(makeOwner(2), "tonari"), ["adam", "ageha", "kumicho", "kuraudo", "minto", "samechan", "tsumugi"]);
+  assert.deepEqual(allDrawn({ ...makeOwner(1), phase: "cleared" }, all), ["adam", "hiyori", "minto", "naru", "rio", "tsumugi"]);
+  // サメちゃんは第2章で出会い、試煙会の次の日にSHISHARKを開いてから来る（#5293）
+  assert.deepEqual(allDrawn(makeOwner(2), "tonari"), ["adam", "ageha", "kumicho", "kuraudo", "minto", "tsumugi"]);
+  assert.deepEqual(allDrawn({ ...makeOwner(2), flags: { _shishark_opened: true } }, "tonari"), ["adam", "ageha", "kumicho", "kuraudo", "minto", "samechan", "tsumugi"]);
+  assert(allDrawn(makeOwner(3), "tonari").includes("samechan"), "第3章からは開店済み");
   assert.deepEqual(allDrawn(makeOwner(3), "mukai"), ["ayatori", "steve", "volk"], "ライバルは第3章に可、ヨル・ましろは章クリア後");
   assert.deepEqual(allDrawn(makeOwner(5), "mukai"), ["ayatori", "mashiro", "steve", "volk", "yoru"]);
   assert.match(resolveVenueVisitor("mukai", "mashiro").order.quote, /お休み/);

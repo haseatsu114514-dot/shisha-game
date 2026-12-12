@@ -9,6 +9,7 @@ import { bondAfterNext } from "../core/bond-after.js";
 import { dubaiTripStatus } from "../chapters/ch5-travel.js";
 import { noorCallId } from "../chapters/ch5-noor-calls.js";
 import { hiyoriFinaleReady } from "../core/hiyori-route.js";
+import { shisharkOpen } from "../core/affinity-stages.js";
 
 const meetingPlace = {
   sumi: "tonari", tsumugi: "tonari", naru: "KEMURIYA", adam: "EDEN",
@@ -203,8 +204,8 @@ export function relationshipStatus(id) {
       return summary("neutral", "交流中", "スミさんやひよりとの交流を、少しずつ深めよう。");
     }
   }
-  if (id === "samechan" && (state.chapter || 1) < 2) {
-    return summary("neutral", "交流中", "今はLIMEで連絡を取り合える。SHISHARKでの交流は第2章から。");
+  if (id === "samechan" && !shisharkOpen(state)) {
+    return summary("neutral", "交流中", "今はLIMEで連絡を取り合える。SHISHARKは第2章の試煙会の次の日に開く。");
   }
 
   const question = bondQuestion(id);

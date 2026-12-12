@@ -11,7 +11,7 @@ const samechanProfile = characters.find(c => c.id === 'samechan');
 assert(samechanProfile);
 const lime = JSON.parse(await fs.readFile(new URL('../../data/lime_messages.json',import.meta.url),'utf8'));
 const manifest = JSON.parse(await read('data/manifest.json'));
-const state = {chapter:1,day:8,phase:'daily',slot:2,flags:{},contacts:[],met:{},story:{},limeRead:[]};
+const state = {chapter:1,day:8,phase:'daily',slot:0,flags:{},contacts:[],met:{},story:{},limeRead:[]};
 const played=[], rewards=[];
 const context=vm.createContext({AbortController,setTimeout,clearTimeout,Promise,Set,
   fetch:async path=>({ok:true,json:async()=>{
@@ -58,7 +58,9 @@ await dataModule.evaluate();
 const data=dataModule.namespace;await data.loadAll();
 assert.equal(data.DB.samechan.spot.label,'SHISHARK');assert.equal(data.DB.characters.samechan.id,'samechan');
 const firstShop = story.dialogues.find(d=>d.dialogue_id==='samechan_shop_first');
+assert.deepEqual(Object.keys(firstShop.branches).sort(),['familiar','met_at_tasting','new_guest','not_familiar'],'店先で会った／試煙会で会った／初めての客（#5293）');
 for (const [name, lines] of Object.entries(firstShop.branches)) {
+  if (lines.every(line=>line.type==='condition')) continue; // 分かれ道だけの枝
   const texts = lines.map(line=>line.text || '');
   const order = texts.findIndex(text=>text.includes('すっとする香りをお願いします'));
   const serving = texts.findIndex(text=>text.includes('一台を運んできた'));
@@ -99,22 +101,37 @@ await samechanModule.link(async spec=>{
  modulePorts.set(spec,mod);return mod;
 });await samechanModule.evaluate();
 const k=samechanModule.namespace;
-assert.equal(k.samechanSpot(),null);
-state.day=7;assert.equal(k.samechanEncounterDue(),false);state.day=8;
-for(const flag of ['hasNightEvent','hasAppointment','hadConfession','athome'])assert.equal(k.samechanEncounterDue({[flag]:true}),false,flag);
-state.flags._private_night_day=8;assert.equal(k.samechanEncounterDue(),false);delete state.flags._private_night_day;
-state.chapter=2;assert.equal(k.samechanEncounterDue(),false,'do not play construction scene after opening');state.chapter=1;
-assert.equal(k.samechanEncounterDue(),true);
-await k.maybeSamechanEncounter();assert.deepEqual(played,['samechan_first_encounter']);
+// #5293: 第1章には出ない。第2章の地元に開店準備中の店先として出て、夜に訪ねると初対面を読む。試煙会を読んだ翌日から店になる。
+assert.equal(k.samechanSpot(),null,'第1章には店先も出ない');assert.equal(k.samechanEncounterDue(),false,'第1章では出会わない');
+assert.equal(k.samechanVisitDialogue(),null);
+state.chapter=2;
+const prep=k.samechanSpot();
+assert.equal(prep.preparing,true);assert.equal(prep.preview,'bg_shishark_preparing_night');assert.equal(prep.cost,0);assert.equal(prep.stamina,0);
+assert.equal(prep.unavailableTag,'昼は工事中','店先の絵は夜だけなので、昼は入れない');
+assert.equal(k.samechanVisitDialogue(),'samechan_first_encounter','開店前は店先の初対面だけ（地図の印）');
+assert.equal(await k.visitSamechan(prep),false);assert.deepEqual(played,[]);
+state.slot=1;
+const night=k.samechanSpot();assert.equal(night.unavailable,undefined);assert.equal(k.samechanEncounterDue(),true);
+state.phase='tournament';assert.equal(k.samechanEncounterDue(),false);state.phase='daily';
+state.flags._samechan_nickname_known=true;assert.equal(k.samechanEncounterDue(),false,'試煙会で先に知り合った保存には出さない');delete state.flags._samechan_nickname_known;
+for(const scene of ['ch2_samechan_tasting_seats','remake_ch2_ageha_tasting']){
+  state.flags[`_ch2_read_${scene}`]=true;
+  assert.equal(k.samechanEncounterDue(),false,'do not play construction scene after opening');assert.equal(k.samechanSpot().preparing,undefined,scene);
+  delete state.flags[`_ch2_read_${scene}`];
+}
+assert.equal(await k.visitSamechan(night),true);assert.deepEqual(played,['samechan_first_encounter']);
 // 場所によらず、本人が登場した時にテーマを鳴らす。
 for(const scene of story.dialogues){assert.equal(scene.metadata?.bgm,'sweets_or_sweets',scene.dialogue_id);assert.equal(scene.metadata?.bgm_on_speaker,'samechan');}
-assert(manifest.bgm.includes('sweets_or_sweets.mp3'));assert.equal(saves,1);
+assert(manifest.bgm.includes('sweets_or_sweets.mp3'));assert.equal(saves,0,'地図の行動として読んだ初対面は、行動の精算と一緒に保存する');
 assert(state.contacts.includes('samechan'));assert(state.met.samechan);assert.equal(data.displayName('samechan',state),'サメちゃん');
-assert.equal(await k.maybeSamechanEncounter(),false);assert.equal(played.length,1);assert.equal(rewards.length,1);
-assert.equal(k.samechanSpot(),null,'第1章では準備中のピンも出さない');
+const waiting=k.samechanSpot();assert.equal(waiting.unavailableTag,'開店準備中');assert.equal(waiting.unavailable,'開店は試煙会の次の日');
+assert.equal(k.samechanVisitDialogue(),null,'会った後は開店を待つ');
+assert.equal(await k.visitSamechan(waiting),false);assert.equal(played.length,1);assert.equal(rewards.length,1);
 assert.equal(await k.visitSamechan(null),false);
 state.limeRead.push(k.SAMECHAN_NICKNAME_TOPIC);k.syncSamechanKnowledge();assert.equal(data.displayName('samechan',state),'サメちゃん');assert(state.met.samechan);
-state.chapter=2;k.syncSamechanKnowledge();const open=k.samechanSpot();assert.equal(open.unavailable,undefined);assert.equal(open.preview,'bg_shishark');assert.equal(state.flags._shishark_opened,true);
+assert.equal(state.flags._shishark_opened,undefined,'試煙会までは開店しない');
+state.flags._ch2_read_ch2_samechan_tasting_seats=true;state.slot=2;
+k.syncSamechanKnowledge();const open=k.samechanSpot();assert.equal(open.unavailable,undefined);assert.equal(open.preview,'bg_shishark');assert.equal(state.flags._shishark_opened,true);
 const contacts=state.contacts;state.contacts=[];delete state.flags._lime_contact_samechan;assert(k.samechanSpot(),'章2では未交換でも店が開く');state.contacts=contacts;
 await k.visitSamechan(open);assert.equal(played.at(-1),'samechan_shop_first');assert.equal(state.story.samechan,1);
 // 来店の好感度はほかの店と同じ（BLC01）: 初来店・段階の会話は16、いつもの来店・感想・不調は8。
@@ -238,8 +255,31 @@ for(const scene of story.dialogues){
   if(row.type==='choice')for(const choice of row.choices)assert(scene.branches[choice.next]);}
 }
 assert(story.dialogues[0].lines.some(l=>l.text==='お主、サメは好きか？'));
-assert(data.DB.lime.find(m=>m.id==='lime_samechan_preparing_thanks').chapter===1);
+// #5293: 出会いは第2章。第1章のLIME（大会の応援・準備中のお礼）は残さない
+assert(data.DB.lime.find(m=>m.id==='lime_samechan_preparing_thanks').chapter===2);
+assert.equal(data.DB.lime.find(m=>m.id==='lime_samechan_preparing_thanks').exclude_flag,'_shishark_opened','開店の後に準備中のお礼を届けない');
+assert(data.DB.lime.find(m=>m.id==='lime_naru_samechan_nickname').chapter===2);
 assert(data.DB.lime.find(m=>m.id==='lime_samechan_opening').chapter===2);
+assert(!data.DB.lime.some(m=>m.chapter===1&&(m.sender==='samechan'||JSON.stringify(m).includes('サメちゃん'))),'第1章のLIMEにサメちゃんを出さない');
+assert(!/大会もおつかれさま/.test(JSON.stringify(data.DB.lime.find(m=>m.id==='lime_samechan_opening'))),'開店は県大会より前（試煙会の次の日）');
+assert(!encounter.lines.some(l=>/帰り道|大会が終わ/.test(l.text||'')),'店先の初対面は第2章の夜の訪問（帰り道・大会後の開店ではない）');
+assert(encounter.lines.some(l=>/試煙会の次の日/.test(l.text||'')),'開店の日（試煙会の次の日）を本人から聞く');
+// 試煙会（ch2_main）: 店先で会っていれば顔見知り、会っていなければ名乗りとLIME交換（#5293）
+{
+  const tasting=JSON.parse(await fs.readFile(new URL('../../data/dialogue/ch2_main.json',import.meta.url),'utf8')).dialogues.find(d=>d.dialogue_id==='ch2_samechan_tasting_seats');
+  const [head]=tasting.lines;
+  assert.deepEqual([head.type,head.flag,head.next_true,head.next_false],['condition','_samechan_nickname_known','met_intro','new_intro']);
+  const intro=tasting.branches.new_intro;
+  assert(!intro.slice(0,intro.findIndex(l=>l.flag==='_samechan_nickname_known')).some(l=>!l.speaker&&/サメちゃん/.test(l.text||'')),'名乗る前の地の文で通称を使わない');
+  const aliasRow=intro.findIndex(l=>l.text==='強いていうなら、サメちゃんと呼ばれておる');
+  assert(aliasRow>=0);assert.equal(intro[aliasRow+1].flag,'_samechan_nickname_known');
+  const tail=tasting.lines.at(-1);
+  assert.deepEqual([tail.type,tail.condition_type,tail.char_id,tail.next_true,tail.next_false],['condition','contact','samechan',undefined,'new_outro'],'連絡先が無い時だけLIMEを交わす');
+  const outro=tasting.branches.new_outro;
+  assert(outro.some(l=>l.flag==='_lime_contact_samechan')&&outro.some(l=>l.flag==='_met_samechan'));
+  assert(!tasting.branches.met_intro.some(l=>/お名前|呼ばれておる/.test(l.text||'')),'顔見知りには名乗り直さない');
+  assert(tasting.lines.some(l=>/明日開くSHISHARK/.test(l.text||'')),'開店は試煙会の次の日');
+}
 assert.equal(samechanProfile.romance_available,true);
-console.log('[SHISHARK] live data load / 4 portraits / construction tint / one-time quiet-night encounter / name knowledge / chapter boundary / visit branches / heart4-5 visits: PASS');
+console.log('[SHISHARK] live data load / 4 portraits / construction tint / chapter-2 shopfront encounter / tasting-night branches / opening after the tasting / name knowledge / visit branches / heart4-5 visits: PASS');
 

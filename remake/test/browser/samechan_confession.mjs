@@ -18,6 +18,7 @@ async function setup(page, restore = false) {
       const s = K.core.newGame();
       Object.assign(s, { chapter: 2, phase: "daily", day: 1, slot: 0, money: 100000 });
       s.flags._intro_samechan = s.flags._samechan_nickname_known = true;
+      s.flags._shishark_opened = true; // SHISHARK opens after the tasting night (#5293)
       s.met.samechan = true; s.contacts.push("samechan");
     }
     K.ch1.setupHooks(); K.vn.vnTest.turbo = true; K.vn.vnTest.choose = () => 0;
@@ -155,6 +156,8 @@ await suite("samechan-confession", async check => {
           const saved = K.core.newState(); Object.assign(saved, { schema: 5, chapter: 2, phase: "daily", day: 1, slot: 1 });
           saved.story.samechan = 40; saved.affinity.samechan = 72; saved.affinityCarry.samechan = 0.6;
           saved.flags._intro_samechan = saved.flags._samechan_nickname_known = true;
+          // 試煙会（DAY9）を読み終えた旧セーブ。SHISHARKはその次の日から開く（#5293）
+          saved.flags._ch2_read_remake_ch2_ageha_tasting = true;
           if (kind === "friend") saved.flags._friend_samechan = true;
           if (kind === "lover") {
             saved.lovers = ["samechan"]; saved.lovePts.samechan = 49; saved.loveLevel.samechan = 4;
