@@ -875,18 +875,21 @@ for (const scenes of [
   const endingLines = id => files.ending.find(row => row.dialogue_id === id).lines.map(line => [line.speaker || "", line.text]);
   const normal = endingLines("ending_normal");
   const at = text => normal.findIndex(([, body]) => body === text);
-  // 賄いの後半はスミさんの出資の話（2026-11-27 オーナー「すみさんが出資して新店を任されて、ついに自分の店を持てる」）。
-  // tonari は、はじめがつむぎに頼む。店の名前は、最後の場面で「今度は、最後まで書けた」
+  // 賄いの後半は、スミさんが tonari を譲る話（2026-11-27 STK72「自分の店を持てる」を、2026-12-12 #5275「はじめの店は tonari を続ける」で組み直し）。
+  // 休みの日は、はじめがつむぎに頼む。店の名前は、最後の場面で『tonari』と「今度は、最後まで書けた」
   const order = ["裏返して、店の名前を書きかけたところで、ペンを止めた。",
     "三ヶ月目に決めた名前は、もう書けなかった。あれは、俺ひとりの城の名前だった。",
     "店はもう、お前が回してる。俺が言うことも、だいぶ減ったな",
     "スミさん。tonariって、どうしてこの名前なんですか",
     "客の隣に座れる店にしたかった……それだけだ",
-    "……で、お前の店の話だ"].map(at);
+    "……で、この店の話だ"].map(at);
   assert(order.every((index, i) => index >= 0 && (i === 0 || index === order[i - 1] + 1)), `ending_normal order: ${order}`);
   assert.deepEqual(order.map(index => normal[index][0]), ["", "", "sumi", "hajime", "sumi", "sumi"]);
-  for (const text of ["半分、俺が出す。残りは、お前の手で返せ", "つむぎちゃんに、頼みます", "なら、名前はそれまでに決めとけ。今度は、書けるだろ"])
+  for (const text of ["次の更新で、ここの契約はお前の名前にする", "店ごと譲る。半分はまけとく。残りは、お前の手で返せ",
+    "つむぎちゃんに、頼みます", "看板は掛け替えていい。名前は、それまでに決めとけ。今度は、書けるだろ"])
     assert(normal.some(([, body]) => body === text), text);
+  // 駅の向こうの新店は出さない（#5275）
+  assert(!files.ending.some(row => row.lines.some(line => /駅の向こう/.test(line.text || ""))), "No new shop across the station");
   assert(!normal.some(([, body]) => body === "tonariは任せた。お前の店の名前は、その先まで取っとけ"), "The old ending line is replaced");
   assert.deepEqual(endingLines("ending_salaryman_name").filter(([speaker]) => speaker).slice(0, 5).map(([, text]) => text), [
     "ダブルアップルにミント少し、ですね", "……今日の、[pause]良かったよ", "……笑いました？",
@@ -914,11 +917,15 @@ for (const scenes of [
     for (const text of ["炭を扱う前に、息を吐くようになったね", "暇だったから", "戸締まり、頼める？ 明日の朝、返して",
       "マスター、俺、ひより、はじめ……それから、お前だ"]) assert(mirror.includes(text), text);
     assert(mirror.includes("スミさんが、昔からそうしてきたように。"));
-    // 物語の最後は、半年後の自分の店の最初の朝。第1章の最初の一文と鍵束の重さを写し、「いらっしゃいませ」で終わる
+    // 物語の最後は、半年後、tonari を継いだ最初の朝（#5275）。第1章の最初の一文と鍵束の重さを写し、「いらっしゃいませ」で終わる
     const shop = mirror.slice(mirror.indexOf("スミさんが、昔からそうしてきたように。") + 1);
-    assert.equal(shop[0], "半年後。駅の向こうの、元は喫茶店だった小さな店。");
-    for (const text of ["買い物メモの裏に、店の名前を書いた。今度は、最後まで書けた。", "手のひらの鍵束が、思ったより重かった。"])
+    assert.equal(shop[0], "半年後。契約書の名前が変わって、最初の朝。");
+    assert.equal(shop[1], "窓から差す光が、カウンターの木目を柔らかく照らしている。", "The first line of Chapter 1 (ch1_main)");
+    for (const text of ["買い物メモの裏に、店の名前を書いた。『tonari』。今度は、最後まで書けた。", "……返さなくていい鍵もある",
+      "手のひらの鍵束が、思ったより重かった。"])
       assert(shop.includes(text), text);
+    const finale = name.lines.slice(name.lines.findIndex(line => line.type === "bg"));
+    assert.equal(finale[0].bg, "res://assets/backgrounds/bg_tonari_inside_day.png", "The last morning is at tonari");
     assert(closing.includes("裏口の閉まる音。手のひらの鍵束が、思ったより重かった。"), "The first chapter's key ring line");
     assert.equal(shop.at(-1), "いらっしゃいませ");
     const met = name.lines.find(line => line.type === "condition" && line.condition_type === "met");

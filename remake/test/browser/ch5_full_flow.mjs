@@ -1684,8 +1684,8 @@ await suite("ch5-full-flow", async check => {
       "手のひらの鍵束が、思ったより重かった。",
       "いらっしゃいませ"].map(text => lines.lastIndexOf(text));
     assert(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), `finale order: ${order}`);
-    // 最後は、半年後の自分の店の「いらっしゃいませ」（2026-11-27 オーナー「自分の店を持てるようになるとこで終わりたい」）
-    assert.equal(order.at(-1), lines.length - 1, "The story ends on the first welcome of Hajime's own shop");
+    // 最後は、半年後、tonari を継いだ朝の「いらっしゃいませ」（STK72 を #5275 で tonari の継承に組み直し）
+    assert.equal(order.at(-1), lines.length - 1, "The story ends on Hajime's first welcome as the owner of tonari");
     assert.equal(order[5], order[4] + 1, "The name scene follows the daily scene without a break");
   });
 });

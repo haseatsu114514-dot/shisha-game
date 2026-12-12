@@ -17,7 +17,7 @@ export async function readTenYears(page) {
     }
     await current.locator("button").click();
   }
-  assert.deepEqual(pictures, ["shop", "gallery", "mint", "sweets", "sea", "shop", "park", "shop"]);
+  assert.deepEqual(pictures, ["tonari", "gallery", "mint", "sweets", "sea", "tonari", "park", "tonari"]);
   await page.locator('[data-test="ending-cycle"]').waitFor();
   assert.equal(await page.locator(".result-cycle-question").textContent(), "2周目に入りますか？");
 }
