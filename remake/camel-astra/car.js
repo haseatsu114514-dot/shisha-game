@@ -5,6 +5,10 @@ const width = 1984,
 export function createCar(assets) {
   const suv = new Image();
   suv.src = assets("suv.webp");
+  // 普段は無線機を下げてレースを見守る。発走前の一枚絵から後席の窓だけを取る。
+  const watching = new Image();
+  watching.src = assets("hajime.webp");
+  const windowFrame = new Path2D("M496 125Q501 119 514 119H846Q856 119 856 132V342H456Z");
   return (c, x, y, w, distance, boost, calling) => {
     const phase = distance * 1.7;
     const scale = w / width;
@@ -19,6 +23,12 @@ export function createCar(assets) {
       // サスペンションの沈み込みをタイヤ半径より十分小さく抑える。
       c.translate(0, 5 * Math.sin(phase) + 2 * Math.sin(phase * 2.3));
       c.drawImage(suv, 0, 0, width, height);
+      if (!calling && watching.naturalWidth) {
+        c.save();
+        c.clip(windowFrame);
+        c.drawImage(watching, 128, 37, 520, 280, 450, 115, 414, 230);
+        c.restore();
+      }
       for (const hub of hubs) {
         c.save();
         c.translate(hub, 656);

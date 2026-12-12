@@ -17,21 +17,52 @@ import { duelLanes } from "../camel-astra/track.js";
     const other = (rival + 1) % 3;
     for (const gap of [-14, -11, -8, 0, 8, 11, 14]) {
       race.rivals[other].distance = race.distance + gap;
+      let previous = start;
       for (let i = 0; i <= 40; i++) {
         const lanes = duelLanes(race, rival, i / 40);
-        for (let j = 1; j < 4; j++) {
-          if (lanes[j].opacity && lanes[j - 1].opacity) assert(lanes[j].foot > lanes[j - 1].foot);
+        for (const [j, lane] of lanes.entries()) {
+          if (j > 0) assert(lane.foot > lanes[j - 1].foot);
+          if (i > 0) assert(lane.size > previous[j].size, "ズーム中は4頭とも拡大");
+          if (j === 3 || j === rival) {
+            assert.equal(lane.opacity, 1);
+          } else {
+            if (i > 0) assert(lane.opacity < previous[j].opacity);
+            const meters = Math.abs(race.rivals[j].distance - race.distance);
+            const opacity = meters <= 8 ? 0.30 : meters === 11 ? 0.15 : 0;
+            assert(Math.abs(lane.opacity - (1 - (1 - opacity) * i / 40)) < 1e-8);
+          }
         }
-        if (Math.abs(gap) <= 8) assert(lanes.every(lane => lane.opacity === 1));
-        if (i === 40) {
-          assert(lanes[3].size > start[3].size && lanes[rival].size > start[rival].size);
-          if (Math.abs(gap) === 14) assert.equal(lanes[other].opacity, 0);
-        }
+        previous = lanes;
       }
       assert.deepEqual(duelLanes(race, rival, 0), start);
     }
     race.rivals[other].distance = race.distance;
   }
+}
+
+// 表情用のスタミナはそれぞれの走りに合わせて消耗・回復する。速度にも着順にも影響させない。
+{
+  const race = createChase();
+  const reference = createChase();
+  assert(race.rivals.every(r => r.stamina === 100));
+  let recovery = false;
+  for (let i = 0; i < 120 * 100 && !race.done; i++) {
+    const previous = race.rivals.map(r => r.stamina);
+    for (const r of reference.rivals) r.stamina = 0;
+    for (const s of [race, reference]) {
+      pilotInput(s, "perfect");
+      step(s, 1 / 120);
+    }
+    race.rivals.forEach((r, j) => {
+      assert(r.stamina >= 0 && r.stamina <= 100);
+      if (r.stamina > previous[j]) recovery = true;
+      assert.equal(r.distance, reference.rivals[j].distance);
+    });
+  }
+  assert(recovery && race.done);
+  assert(race.rivals.every(r => r.stamina < 50));
+  assert.equal(new Set(race.rivals.map(r => Math.round(r.stamina))).size, 3);
+  assert.deepEqual(scoreState(race), scoreState(reference));
 }
 
 // 競り合いでムチ加速中の PERFECT だけが超加速。1つの合図は1回まで。

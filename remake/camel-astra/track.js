@@ -160,27 +160,23 @@ function timing(c, x, y, delta, lead, scale) {
   c.restore();
 }
 
-// 奥からカマル、リーフ、サブール、ハビーバ。足元を手前から順に積むことで
-// どの相手に寄っても、ズームの途中も、レーンを一度も横切らない。
+// 全頭を同じ方向に拡大し、走路の順番を保つ。遠くの相手に寄る時でも
+// 間にいるラクダの縮尺は下げず、主役の輪郭が読めるように透明度を変える。
 export function duelLanes(s, pairIndex, focus) {
   const mix = (a, b) => a + (b - a) * focus;
-  const weights = s.rivals.map((r, i) =>
-    i === pairIndex ? 1 : smooth(clamp((14 - Math.abs(r.distance - s.distance)) / 6, 0, 1)),
-  );
-  const crowd = pairIndex < 0 ? 1 : (weights[0] + weights[1] + weights[2] - 1) / 2;
-  const lanes = [];
-  let foot = 0.632;
-  lanes[3] = { foot: mix(0.617, foot), size: mix(0.572, 0.993 - 0.187 * crowd), opacity: 1 };
-  foot -= 0.191 - 0.036 * crowd;
-  for (let i = 2; i >= 0; i--) {
+  // 相手が手前のレーンにいるほど、奥を走る2頭に余白を空ける。
+  const depth = 2 - pairIndex;
+  const lanes = s.rivals.map((r, i) => {
     const paired = i === pairIndex;
-    lanes[i] = {
-      foot: mix(0.35 + 0.081 * i, foot),
-      size: mix(0.393 + i * 0.021, paired ? 0.838 - 0.208 * crowd : 0.246),
-      opacity: mix(1, weights[i]),
+    const near = smooth(clamp((14 - Math.abs(r.distance - s.distance)) / 6, 0, 1));
+    const normal = 0.393 + i * 0.021;
+    return {
+      foot: mix(0.35 + 0.081 * i, 0.368 + 0.052 * i + depth * (0.024 + 0.005 * i)),
+      size: mix(normal, paired ? 0.755 : normal * 1.4),
+      opacity: paired ? 1 : mix(1, 0.3 * near),
     };
-    foot -= paired ? 0.157 - 0.039 * crowd : 0.049 * weights[i];
-  }
+  });
+  lanes.push({ foot: mix(0.617, 0.634), size: mix(0.572, 0.86), opacity: 1 });
   return lanes;
 }
 
@@ -191,6 +187,10 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   const sky = new Image();
   sky.src = assets("sunset.webp");
   const runners = [0, 1, 2, 3].map(createCamel);
+  // 脚、胴、鞍をまず不透明で合成。パーツの重なりだけが濃くなるのを防ぐ。
+  // 半透明になる2頭には1枚の小さな描画面を使い回す。
+  const layer = document.createElement("canvas");
+  const shade = layer.getContext("2d");
   const car = createCar(assets);
   const convoy = createConvoy();
   const markers = ["#ff5448", "#37e6cd", "#669eff", "#d488ff"].map(createMarker);
@@ -204,7 +204,8 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     sandOffset = 0,
     burstAt = -1,
     asphalt,
-    track;
+    track,
+    vignette;
   function resize() {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
@@ -213,6 +214,14 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     canvas.width = Math.round(W * scale);
     canvas.height = Math.round(h * scale);
     c.setTransform(canvas.width / W, 0, 0, canvas.height / h, 0, 0);
+    const density = Math.min(1.5, scale);
+    layer.width = Math.ceil(W * density);
+    layer.height = Math.ceil(190 * density);
+    shade.setTransform(layer.width / W, 0, 0, layer.height / 190, 0, 0);
+    vignette = c.createRadialGradient(W / 2, h * 0.445, 56, W / 2, h * 0.445, 250);
+    vignette.addColorStop(0, "#ffca6d10");
+    vignette.addColorStop(0.57, "#a548281e");
+    vignette.addColorStop(1, "#350d336e");
     track = c.createLinearGradient(0, h * 0.23, 0, h * 0.68);
     ["#ff9947", "#ffdb85", "#ffb451", "#db6c39", "#993d32"].forEach((v, i) => track.addColorStop(i / 4, v));
     asphalt = c.createLinearGradient(0, 0, 0, h * 0.18);
@@ -240,7 +249,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const pack = s.rivals.reduce((sum, r) => sum + clamp(d - r.distance, -8, 8), 0) / 3;
     const pairIndex = s.rivals.findIndex((r) => r.id === pair);
     const opponent = s.rivals[pairIndex];
-    // レーンの順序はカメラを寄せても常に同じ。競り合う2頭の幅だけ広げる。
+    // 集団の速度に合わせて追走し、競り合う2頭に寄る。
     const lanes = duelLanes(s, pairIndex, focus);
     const k = lanes[3].size * scale;
     const gap = mix(pack, opponent ? d - opponent.distance : pack);
@@ -251,7 +260,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const overflow = Math.max(0, center + 116 * k + lead - (W - 10));
     const me = center - focus * overflow;
     const near = h * lanes[3].foot;
-    const horizon = h * mix(0.273, 0.265);
+    const horizon = h * mix(0.273, 0.245);
     const road = h * mix(0.649, 0.66);
     const carX = 165 + Math.sin(s.t * 1.3) * 16 - lag * 1.4,
       carY = h * 0.752;
@@ -264,7 +273,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     // 景色は奥から順に異なる速度で動く。画面は縦の実寸から毎回構成する。
     c.fillStyle = "#e9824d";
     c.fillRect(0, 0, W, h);
-    const skyH = Math.max(234, h * 0.28);
+    const skyH = Math.max(234, h * 0.28) * mix(1, 1.12);
     if (sky.naturalWidth)
       c.drawImage(sky, 195 - skyH - (d / s.length - 0.5) * 64, horizon - skyH, skyH * 2, skyH + 2);
     band(c, trees, horizon - 104, 96, d * 3);
@@ -305,6 +314,13 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       c.fillText("FINISH", finish - 45, horizon - 52);
     }
 
+    if (focus) {
+      c.save();
+      c.globalAlpha = focus;
+      c.fillStyle = vignette;
+      c.fillRect(0, horizon, W, road - horizon);
+      c.restore();
+    }
     const ringX = me - 20 * k,
       ringY = near - 165 * k;
     function run(draw, x, y, k, meters, speed, boost, index, name) {
@@ -339,52 +355,55 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         }
         c.restore();
       }
-      draw(c, x, y, k, meters, speed, s.t, boost, index === 0 ? voice : 0);
+      const stamina = index === 0 ? s.stamina : s.rivals[index - 1].stamina;
+      if (c.globalAlpha < 1) {
+        shade.clearRect(0, 0, W, 190);
+        draw(shade, x, 170, k, meters, speed, s.t, boost, 0, stamina);
+        c.drawImage(layer, 0, y - 170, W, 190);
+      } else {
+        draw(c, x, y, k, meters, speed, s.t, boost, index === 0 ? voice : 0, stamina);
+      }
       if (!s.done) {
         // 画面の左端では名札が胴体を隠す前に鼻先の右へ回す。
         const behind = x - (40 + 69 * k);
         const ahead = x + 40 + 118 * k;
-        const labelY = y - 117 * k;
+        let labelY = y - 117 * k;
         let labelX = behind >= 25 ? behind : ahead;
-        // 奥の相手に寄るときも、間の走者の名前を声掛けの輪に隠さない。
-        if (index > 0 && behind >= 25 && index !== pairIndex + 1 && focus) {
-          const nearRing = smooth(clamp((98 - Math.abs(labelY - ringY)) / 42, 0, 1));
-          labelX -= focus * nearRing * Math.max(0, behind - (ringX - 91));
-          if (behind - labelX > 1) {
-            c.strokeStyle = "#622a3abd";
-            c.lineWidth = 1.5;
-            c.beginPath();
-            c.moveTo(labelX + 34, labelY);
-            c.lineTo(behind + 39, labelY);
-            c.stroke();
-          }
+        // 半透明の名札は画面の端に寄せ、声掛けの輪や競り相手の顔から離す。
+        if (index > 0 && index !== pairIndex + 1 && focus) {
+          labelX = mix(labelX, behind >= 25 ? 47 : W - 47);
+          if (index - 1 < pairIndex) labelY -= focus * 10 * scale;
+          c.globalAlpha = Math.min(1, c.globalAlpha * (1 + 0.52 * focus));
         }
         markers[index](c, labelX, labelY, name);
       }
     }
     const nose = me + 116 * k;
+    function drawRival(i) {
+      const r = s.rivals[i],
+        lane = lanes[i],
+        z = scale * lane.size;
+      const x = nose + offset(r.distance - d) - 116 * z;
+      if (!lane.opacity || x < -120 || x > W + 120) return;
+      c.save();
+      c.globalAlpha = lane.opacity;
+      run(
+        runners[i + 1],
+        x,
+        lane.foot * h,
+        z,
+        r.distance,
+        r.speed,
+        (!!s.duel && i === pairIndex) || (s.final && r.speed > 21),
+        i + 1,
+        r.name,
+      );
+      c.restore();
+    }
     if (!intro) {
-      for (let i = 0; i < s.rivals.length; i++) {
-        const r = s.rivals[i],
-          lane = lanes[i],
-          z = scale * lane.size;
-        const x = nose + offset(r.distance - d) - 116 * z;
-        if (!lane.opacity || x < -120 || x > W + 120) continue;
-        c.save();
-        c.globalAlpha = lane.opacity;
-        run(
-          runners[i + 1],
-          x,
-          lane.foot * h,
-          z,
-          r.distance,
-          r.speed,
-          (!!s.duel && i === pairIndex) || (s.final && r.speed > 21),
-          i + 1,
-          r.name,
-        );
-        c.restore();
-      }
+      // 競り相手の上に半透明の胴体が重ならないよう、主役の2頭を最後に描く。
+      for (let i = 0; i < s.rivals.length; i++) if (i !== pairIndex) drawRival(i);
+      if (pairIndex >= 0) drawRival(pairIndex);
       run(runners[0], me, near, k, d, s.speed, s.boosting, 0, "ハビーバ");
     }
     c.save();

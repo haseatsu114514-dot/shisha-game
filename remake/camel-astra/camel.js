@@ -166,7 +166,7 @@ export function createCamel(index = 0) {
     p("M21 7Q24 2 29 6", null, edge, 2);
     p("M25 6A3 3 0 1 1 24.99 6Z", gold, ink, 1.6);
   });
-  const neck = paint(120, 126, (p) => {
+  function drawNeck(p, fresh) {
     p(
       "M6 68 Q24 70 37 52 C44 43 48 29 59 21 L55 9 Q64 6 67 16 Q79 10 88 18 L103 20 Q114 23 111 33 Q109 39 91 37 Q83 44 74 40 C70 52 66 75 48 90 Q31 104 6 96",
       fur,
@@ -177,8 +177,10 @@ export function createCamel(index = 0) {
     p("M9 72 Q36 74 56 36 Q50 71 29 81Z M60 26 L60 19 Q78 10 89 21 L105 23 L109 27 Q82 19 60 26Z", sun);
     p("M47 90 Q63 69 71 39 L83 40 L73 41 Q66 78 47 90Z M58 12 L64 18 L61 20Z", shade);
     p("M88 23 Q108 20 110 28 L108 34 L91 36 L84 31Z", sun);
-    p("M98 26 Q102 22 106 27 L102 28Z M97 32 Q104 33 112 30 L110 33Z M68 23 Q75 20 81 24 Q74 35 68 23", ink);
-    p("M73 24 L75 24", null, "white", 1.7);
+    if (fresh) {
+      p("M98 26 Q102 22 106 27 L102 28Z M97 32 Q104 33 112 30 L110 33Z M68 23 Q75 20 81 24 Q74 35 68 23", ink);
+      p("M73 24 L75 24", null, "white", 1.7);
+    }
     p("M62 19 Q64 36 73 43 M68 34 L93 32 M92 20 L96 37", null, ink, 5.8);
     p("M62 19 Q64 36 73 43 M68 34 L93 32 M92 20 L96 37", null, cloth, 3.8);
     p("M65 34 L69 30 L73 34 L69 38Z M94 30 L97 32 L94 35 L91 32Z", gold, shade, 1);
@@ -187,7 +189,76 @@ export function createCamel(index = 0) {
     p("M14 75 L22 73 M18 85 L25 83 M21 94 L27 92", null, gold, 3);
     p("M63 23 Q50 18 43 37 L48 35 L36 48 L47 43 L42 53 L55 39Z", shade);
     p("M62 22 Q54 19 43 35", null, sun, 2);
+  }
+  const neck = paint(120, 126, (p) => drawNeck(p, true));
+  const panting = paint(120, 126, (p) => drawNeck(p, false));
+  const jaw = paint(19, 18, (p) => {
+    p("M1 3L17 1Q13 5 16 11Q15 17 8 16L2 11Z", fur, ink, 2);
+    p("M1 3Q9 5 17 1L16 11L6 12Z", ink);
+    p("M5 10Q10 7 15 11L10 13Z", "#f88474");
   });
+  const sweat = paint(16, 22, (p) => {
+    p("M8 1C7 5 2 9 2 14A6 6 0 0 0 14 14C14 10 10 6 8 1Z", "#61e5ff", "#163866", 2.2);
+    p("M3 14Q9 19 13 11Q14 19 8 19Q4 19 3 14Z", "#168bd8");
+    p("M6 10L5 13", null, "#fff", 2.6);
+  });
+  const puff = paint(25, 18, (p) => {
+    p("M1 2Q15 0 23 9Q14 4 1 6Z M2 9Q14 10 16 17Q10 12 1 13Z", "#fff6da", "#9d4938", 1.2);
+  });
+
+  // 顔と首にだけ疲れを反映する。息を吐くと口が開き、まぶたが重くなる。
+  function expression(c, tired, breath, t) {
+    const lid = tired * (0.8 + breath * 0.2);
+    const air = tired * (0.5 + breath * 0.5);
+    c.save();
+    c.translate(-6, -82);
+    c.fillStyle = c.strokeStyle = ink;
+    c.beginPath();
+    c.moveTo(68, 23 + 3 * lid);
+    c.quadraticCurveTo(75, 20 + 9 * lid, 81, 24 + lid);
+    c.quadraticCurveTo(74, 35 - 5 * lid, 68, 23 + 3 * lid);
+    c.fill();
+    c.lineWidth = 2.3 * lid;
+    c.stroke();
+    c.beginPath();
+    c.moveTo(68, 21);
+    c.quadraticCurveTo(74, 22, 79, 18);
+    c.lineWidth = 2.4 * tired;
+    c.stroke();
+    if (lid < 0.8) {
+      c.beginPath();
+      c.moveTo(73, 24 + 4 * lid);
+      c.lineTo(75, 24 + 4 * lid);
+      c.strokeStyle = "white";
+      c.lineWidth = 1.7 * (1 - lid);
+      c.stroke();
+    }
+    c.beginPath();
+    c.ellipse(102, 26, 4 + air, 1.5 + air, 0.22, 0, TAU);
+    c.fill();
+    c.drawImage(jaw, 95, 30, 19, 4 + 12 * air);
+    const opacity = c.globalAlpha;
+    if (tired > 0.5) {
+      c.globalAlpha = opacity * (2 * tired - 1) * breath;
+      c.drawImage(puff, 114 + 6 * breath, 30, 25, 18);
+    }
+    // 一粒は首を伝い、残りは走る向きと逆に飛ぶ。遠景の透明度を引き継ぐ。
+    const trail = (t * 0.92 + index * 0.39) % 1;
+    c.globalAlpha = opacity * Math.min(1, 2 * tired, 10 * trail, 10 * (1 - trail));
+    c.drawImage(sweat, 46 - 13 * trail, 39 + 18 * trail, 14, 19);
+    for (let i = 0; i < 2; i++) {
+      const age = (t * 1.5 + index * 0.28 + i * 0.5) % 1;
+      const amount = Math.max(0, 2 * tired - i * 0.95);
+      if (!amount) continue;
+      c.save();
+      c.globalAlpha = opacity * Math.min(1, amount) * Math.sin(age * Math.PI);
+      c.translate(49 - 41 * age, 20 - 50 * age * (1 - age) + i * 14);
+      c.rotate(2.15 - 1.25 * age);
+      c.drawImage(sweat, -7, -10, 14, 20);
+      c.restore();
+    }
+    c.restore();
+  }
 
   function leg(c, phase, front, near, rise, pitch, motion) {
     const path = front ? frontPath : hindPath;
@@ -290,7 +361,7 @@ export function createCamel(index = 0) {
     }
   }
 
-  return (c, x, ground, scale, meters, speed, t, boost, voice) => {
+  return (c, x, ground, scale, meters, speed, t, boost, voice, stamina = 100) => {
     const phase = meters / STRIDE + index * 0.28;
     const motion = Math.min(1, speed / 13);
     const a = phase * TAU;
@@ -333,15 +404,34 @@ export function createCamel(index = 0) {
     c.drawImage(body, 0, 0, 184, 130);
     c.save();
     c.translate(140, 82);
-    const nod = -pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09;
+    const spent = Math.min(1, Math.max(0, (80 - stamina) / 75));
+    const tired = spent * spent * (3 - 2 * spent);
+    const breath = tired ? 0.5 + 0.5 * Math.sin(11 * t + 2 * index) : 0;
+    const lift = -pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09;
+    const nod = lift + tired * (0.18 + 0.1 * breath);
+    // 首を下げた分だけ引き、着差を示す鼻先 (106, -51) の水平位置を保つ。
+    const cos = Math.cos(nod),
+      sin = Math.sin(nod);
+    let reach = 1;
+    if (tired) {
+      // 胴の傾き pitch で縦の変位も画面上の横位置に影響する。
+      const noseX = 106 * Math.cos(lift + pitch) + 51 * Math.sin(lift + pitch);
+      const loweredY = 106 * sin - 51 * cos;
+      reach = (noseX + loweredY * Math.sin(pitch)) / ((106 * cos + 51 * sin) * Math.cos(pitch));
+      c.scale(reach, 1);
+    }
     c.rotate(nod);
-    c.drawImage(neck, -6, -82, 120, 126);
+    c.drawImage(tired ? panting : neck, -6, -82, 120, 126);
+    if (tired) expression(c, tired, breath, t);
     c.beginPath();
     c.moveTo(63, -48);
     // 首を振っても手綱の根元は騎手の固定具 (120, 36) から離さない。
-    const cos = Math.cos(nod),
-      sin = Math.sin(nod);
-    c.quadraticCurveTo(26, -35 + 9 * Math.sin(t * 12), -20 * cos - 46 * sin, 20 * sin - 46 * cos);
+    c.quadraticCurveTo(
+      26,
+      -35 + 9 * Math.sin(t * 12),
+      (-20 / reach) * cos - 46 * sin,
+      (20 / reach) * sin - 46 * cos,
+    );
     c.strokeStyle = fold;
     c.lineWidth = 2;
     c.stroke();

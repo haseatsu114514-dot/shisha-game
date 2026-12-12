@@ -20,6 +20,7 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
     ...profile,
     form: (random(draw) - 0.5) * 0.58,
     speed: 0,
+    stamina: 100,
     distance: 0,
     finishedAt: null,
     rank: i + 2,
@@ -203,6 +204,18 @@ function rivalPace(s, r) {
   return pace + wave + Math.max(-1.6, Math.min(2.6, gap * 0.54));
 }
 
+// 表情用の残りの息。先行型ほど早く使い、競り合いや追い上げの後はペースを落とすと戻る。
+// 走りから求めた値を速度に反映すると二重に減速するため、走行・着順の計算には使わない。
+function rivalStamina(s, r, dt) {
+  const distance = r.distance + r.speed * dt;
+  const sprint = Math.max(0, 1 - (s.length - distance) / s.finalFrom);
+  const spent = (60 + r.early * 10) * (distance / s.length) + 17 * sprint + r.losses * 3;
+  const cruise = 19.2 + s.level * 0.57 + r.form;
+  const strain = Math.max(0, r.speed - cruise) * 5 + (s.duel?.id === r.id ? 19 : 0);
+  const target = Math.max(0, 100 - spent - strain);
+  r.stamina += (target - r.stamina) * Math.min(1, dt / 1.25);
+}
+
 function advanceRival(s, r, dt) {
   r.speed += ((rivalPace(s, r) - r.speed) * dt) / 0.42;
   return (s.length - r.distance) / r.speed;
@@ -309,6 +322,7 @@ export function step(s, dt) {
   for (const r of s.rivals) {
     const rivalTime = advanceRival(s, r, dt);
     if (r.finishedAt === null) {
+      rivalStamina(s, r, Math.min(elapsed, rivalTime));
       if (rivalTime <= elapsed) r.finishedAt = s.t + rivalTime;
       if (finished || r.finishedAt !== null) {
         // 各相手との着差はどちらかが先にゴールした瞬間の距離差。自分が先なら正。
