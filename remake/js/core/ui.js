@@ -3,7 +3,7 @@ import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
 import { emit, on } from "./bus.js";
-import { SE, setRainAmbience } from "./audio.js";
+import { SE, setRainAmbience, stopBgm } from "./audio.js";
 import { state, STAT_KEYS, config } from "./state.js";
 import { reducedMotion } from "./transition-kit.js";
 import { DB, displayName, faceIconUrl, allFaceIconUrls, assetUrl } from "./data.js";
@@ -455,6 +455,15 @@ export function clearScreen() {
 
 // ---------------------------------------------------------------- 煙ワイプ（遷移の共通部品・master_spec #20）
 
+const TITLE_BGM_FADE_SEC = 0.3;
+
+/** 復帰の再読み込みで音声要素が消える前に、再生中の曲を短くフェードする。 */
+export async function fadeRecoveryBgm() {
+  stopBgm(0.15);
+  // 最後の音量更新にも1フレーム分の余裕を持たせる。
+  await sleep(180);
+}
+
 /**
  * 画面を煙で覆い、覆った瞬間に mid() を実行してから晴らす（大会の会場入り・タイトルから始める時）。
  * 作り直し（TMG60）: ぼかした丸の重なりをやめ、場面の切り替えと同じ煙のにじみ（smokeCurtain の型）を濃く長くした。
@@ -466,7 +475,10 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
   w.dataset.color = color;
   w.classList.remove("clear");
   w.classList.add("cover", "smoke");
-  if (titleEntry) w.classList.add("resume");
+  if (titleEntry) {
+    w.classList.add("resume");
+    stopBgm(TITLE_BGM_FADE_SEC);
+  }
   const coverMs = titleEntry ? 180 : 700;
   const revealMs = titleEntry ? 300 : 1200;
   const veil = el("div.wipe-smoke");
@@ -500,6 +512,7 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
 
 /** タイトルの NEW GAME 専用。縦画面の表層も覆えるよう body に置き、短く暗転してから開く。 */
 export async function titleStartFade(mid) {
+  stopBgm(TITLE_BGM_FADE_SEC);
   if (reducedMotion()) { await mid?.(); return; }
   const veil = el("div.title-start-fade", { "aria-hidden": "true" });
   document.body.append(veil);
