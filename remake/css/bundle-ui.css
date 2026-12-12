@@ -1052,6 +1052,39 @@
 .result-next { min-width: 220px; align-items: center; font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { .result-screen { animation: none; } }
 
+/* 十年後。縦の一枚絵にそのまま字幕を重ねる。舞台幅は640。 */
+.ten-years, .ten-years img, .ten-years-page {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.ten-years { background: #100e18; overflow: hidden; }
+.ten-years img { object-fit: cover; animation: result-in .65s ease-out both; }
+.ten-years-page {
+  border: none; padding: 0; cursor: pointer; font-family: var(--font); text-align: left;
+  background: linear-gradient(0deg, #0b0812 0%, rgba(11,8,18,.88) 16%, transparent 43%);
+  color: #fff9ef; text-shadow: 0 2px 6px #100c16; touch-action: manipulation;
+}
+.ten-years-caption {
+  position: absolute; bottom: max(6%, env(safe-area-inset-bottom)); left: 7%; right: 7%;
+  display: grid; gap: 16px; font-size: 31px; font-weight: 500; line-height: 1.75;
+  line-break: strict; animation: result-in .22s ease-out both;
+}
+.ten-years-name, .ten-years-more { color: #ffdc9f; font-size: 26px; font-weight: 700; letter-spacing: .09em; }
+.ten-years-name { display: flex; align-items: center; gap: 20px; }
+.ten-years-name::after { content: ""; height: 1px; background: currentColor; width: 74px; }
+.ten-years-more { justify-self: end; font-size: 19px; }
+.ten-years[data-page="0"] .ten-years-caption { font: 700 43px "Suien Title", var(--font); letter-spacing: .1em; }
+#stage[data-portrait-scene] .result-screen .result-cycle-question {
+  border-top: 1px solid var(--panel-edge); padding-top: 24px; width: 100%; font-size: 32px; font-weight: 700;
+}
+#stage[data-portrait-scene] .result-screen .result-choices .btn { min-height: 88px; font-size: 26px; }
+#stage[data-portrait-scene] .result-panel:has(.result-choices) .result-hero-value { font-size: 42px; }
+#stage[data-portrait-scene] .result-panel:has(.result-choices) .result-value { font-size: 28px; }
+.result-choices { display: flex; justify-content: center; gap: 14px; width: 100%; }
+.result-choices .btn { flex: 1; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ten-years img, .ten-years-caption { animation: none; }
+}
+
 /* ===== css/facility-icons.css ===== */
 .facility-icon { display: inline-grid; place-items: center; flex: none; vertical-align: middle; }
 .facility-icon-crop { display: block; position: relative; overflow: hidden; }

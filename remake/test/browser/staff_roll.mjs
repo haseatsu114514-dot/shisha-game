@@ -5,7 +5,8 @@
 // 恋人が2人以上なら、スタッフロールの後に修羅場→一人ずつの話し直しを読んでからタイトルへ（IR32）。途中のLOAD・旧保存も確かめる。
 // 締め（初回のスタッフロールの直後か、話し直しを全部読んだ後）と見直しの後にはリザルト（#2902）を一度出す。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
+import { readTenYears } from "./ten_years.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null"));
@@ -85,6 +86,7 @@ await suite("staff-roll", async check => {
       skip: document.querySelectorAll('[data-test="staff-roll-skip"]').length,
     }));
     assert.deepEqual(shown, { skippable: "no", skip: 0 });
+    await readTenYears(page);
     // 流し終えたらリザルト。プレイ時間（保存の playMs に、開いてからの分が足される）と保存済みの記録だけを出す。
     await page.locator(dt("result")).waitFor({ timeout: 30000 });
     const result = await readResult(page);
@@ -132,6 +134,7 @@ await suite("staff-roll", async check => {
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("result")).waitFor({ timeout: 30000 });
     assert.equal((await readResult(page)).match, "敗北");
+    assert.equal(await page.locator(dt("ending-cycle")).count(), 0);
     await page.locator(dt("result-next")).click();
     await page.locator(dt("title-next-cycle")).waitFor({ timeout: 30000 });
     const saved = await get(page);
@@ -206,6 +209,7 @@ await suite("staff-roll", async check => {
     assert.match(await page.locator(dt("ch5-scene")).innerText(), /閉店後のtonari/);
     assert.deepEqual((await get(page)).flags._ch5.postEnding.unresolved, [], "Everyone talked before the closing");
     await page.locator(dt("ch5-continue")).click();
+    await readTenYears(page);
     // 締めまで読み終えたらリザルト。恋人は二人とも残る。
     await page.locator(dt("result")).waitFor({ timeout: 30000 });
     const result = await readResult(page);
@@ -299,6 +303,48 @@ await suite("staff-roll", async check => {
     assert.equal((await get(page)).flags._ch5.read.shuraba_sumi_cover, undefined, "Not read twice");
   });
 
+  await check("vertical-ten-years-resume-and-next-cycle", async page => {
+    await seed(page, { seen: true, done: true });
+    const tap = id => page.locator(dt(id)).tap();
+    const resume = async () => {
+      await page.reload();
+      await page.locator(".vt-tt-ready").waitFor();
+      await tap("vt-title-continue");
+    };
+    // 接続前に勝っていた保存。完了カードから読める。
+    await resume();
+    await tap("ch5-ten-years");
+    await page.locator(dt("ten-years")).waitFor();
+    const lines = await page.evaluate(async () => (await import("./js/core/data.js")).DB.dialogues.ending_ten_years.lines);
+    const gallery = lines.findIndex(line => line.cue === "gallery");
+    for (let i = 0; i < gallery; i++) await tap("ten-years-next");
+    await page.locator('.ten-years[data-picture="gallery"]').waitFor();
+    await resume();
+    await page.locator('.ten-years[data-picture="gallery"]').waitFor();
+    for (let i = gallery; i < lines.length; i++) await tap("ten-years-next");
+    await tap("ending-cycle");
+    await tap("sheet-cycle-cancel");
+    await tap("ending-cycle");
+    await tap("sheet-cycle-start");
+    await tap("vt-cycle-overwrite-cancel");
+    const previous = await get(page);
+    assert.equal(previous.chapter, 5);
+    assert.equal(previous.flags._ch5.tenYears, lines.length);
+    await resume();
+    await tap("ending-cycle");
+    await tap("sheet-cycle-start");
+    await tap("vt-cycle-overwrite");
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save"))?.flags?._ch1_opening);
+    const next = await get(page);
+    assert.equal(next.cycle, 2);
+    assert.equal(next.chapter, 1);
+    assert.equal(next.money, previous.money);
+    assert.notEqual(next.cycleId, previous.cycleId);
+    assert.equal(next.flags._ch5, undefined);
+    assert.equal((await cycleMeta(page)).highestCycleStarted, 2);
+  }, { pageEntry: `${baseURL}?look=vertical&verticalOnly=1`, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+
   await check("first-roll-ignores-keys-and-clicks-until-it-ends", async page => {
     await seed(page);
     const started = await page.evaluate(async () => {
@@ -357,6 +403,7 @@ await suite("staff-roll", async check => {
     await page.locator(dt("ch5-complete-credits")).click();
     assert.equal(await page.locator(dt("staff-roll")).getAttribute("data-skippable"), "yes");
     await page.keyboard.press("Escape");
+    await readTenYears(page);
     await page.locator(dt("result-next")).click({ timeout: 30000 });
     await page.locator(dt("title-new")).waitFor({ timeout: 30000 });
     assert.equal((await get(page)).flags._ch5_staff_roll_done, true, "A skipped roll still counts as watched");

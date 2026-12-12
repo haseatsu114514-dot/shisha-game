@@ -313,6 +313,38 @@ for (let cycle = 1; cycle <= 3; cycle++) {
 growth.setGrowthPreview(false);
 console.log("growth NG+: PASS (three cycles × five chapters, retained additive perks/lessons/payment, reward reset, SAVE/LOAD, unchanged resources)");
 
+// 通常プレイでは旧5能力が10のままでも、周回開始時の盤に応じて大会の相手が強くなる。
+{
+  const { NODES, BOARD_TOTAL_COST } = await import("../js/core/growth-board-layout.js");
+  const { difficultyForRun, liftRivalScore } = await import("../js/core/ngplus-difficulty.js");
+  const difficulty = s => confirmRunDifficulty(s, difficultyForRun);
+  growth.setGrowthPreview(true);
+  const first = newState();
+  first.growth = growth.newGrowth();
+  first.growth.nodes = ["B1", "K20", "B1", "unknown"];
+  assert.equal(difficulty(first), 0);
+  const carried = buildCarryPackage(first);
+  const second = startNextCycle(carried, { fromCycle: 1 });
+  assert.deepEqual(second.cycleStartStats, initial.stats);
+  const ratio = 3 / BOARD_TOTAL_COST; // B1は火種1、K20は2。重複と存在しないマスは除く。
+  assert.equal(difficulty(second), ratio);
+  second.growth.nodes = NODES.map(n => n.id);
+  save(); core.load();
+  assert.equal(difficulty(core.state), ratio, "周回中の成長・再読込では補正が変わらない");
+  const full = startNextCycle(buildCarryPackage(core.state), { fromCycle: 2 });
+  assert.equal(difficulty(full), 1);
+  for (let chapter = 1; chapter <= 4; chapter++) {
+    const rival = s => liftRivalScore(80, difficulty(s), chapter);
+    assert(rival(first) < rival(second) && rival(second) < rival(full));
+  }
+  assert.equal(difficulty(startNextCycle(carried, { fromCycle: 1, groups: { stats: false } })), 0);
+  for (const key of core.STAT_KEYS) carried.stats[key] = 55;
+  assert.equal(difficulty(startNextCycle(carried, { fromCycle: 1 })), .5, "旧5能力の方が高ければそちらを使う");
+  delete full.carryOptions.startBoardRatio;
+  assert.equal(difficulty(full), 0, "開始時の記録が無い旧セーブは今の盤から補正を推定しない");
+  growth.setGrowthPreview(false);
+}
+
 // 旧セーブの「灯したが相談がまだの授業」は、人のマスとして灯したその場で身についた扱いにする（SBD163）。
 // 周回で好感度が0に戻っても効き目・点灯・支払は外さず、相談の会話は出さない。
 const { NODE_BY_ID } = await import("../js/core/growth-board.js");

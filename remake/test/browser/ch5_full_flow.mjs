@@ -5,6 +5,7 @@
 // 1本のセーブで実UI・実saveだけで通す。自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
+import { readTenYears } from "./ten_years.mjs";
 import { travelToCity, stationFares } from "./station_helpers.mjs";
 
 const dt = name => `[data-test="${name}"]`;
@@ -395,6 +396,7 @@ await suite("ch5-full-flow", async check => {
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("staff-roll")).waitFor();
     assert.equal(await page.locator(dt("staff-roll")).getAttribute("data-skippable"), "no");
+    await readTenYears(page);
     await page.locator(dt("result-next")).click({ timeout: 30000 }); // スタッフロールの後のリザルト（#2902）からタイトルへ
     await page.locator(dt("title-next-cycle")).waitFor({ timeout: 30000 });
     const trueEnd = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null"));

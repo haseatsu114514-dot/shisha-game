@@ -1448,6 +1448,240 @@
           }
         ]
       }
+    },
+    {
+      "dialogue_id": "ending_ten_years",
+      "comment": "9000に勝った周のスタッフロールと話し直しの後。cueで縦の背景を替える。人物は表示しない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あれから、十年。",
+          "cue": "shop"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "世界大会で優勝したの、何年だっけ。トロフィーをひっくり返して、日付を見た。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "駅の向こうに開いた俺のシーシャ屋は、今もなんとか続いてる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昨日は満席。おとといは、雨宿りに来たなるが一人。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "喫茶店の頃からのカウンターは、俺の代でもう二度、塗り直した。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "こないだ、つむぎちゃんの個展に行った。うちの黒板の猫が、壁いっぱいにいた。",
+          "cue": "gallery"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あの絵のコンテストで入選したのをきっかけに、今はアーティストとして絵を描いて暮らしてる。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "はじめさん。あの子、そろそろ描き直しに行ってもいいですか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "えっ。今の、消すの？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……じゃあ、隣にもう一匹"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "コンカフェシーシャの「ぺぱーみんと」は、今や全国に店がある。オーナーはもちろん、みんとだ。",
+          "cue": "mint"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "どの店でも、あのチョコミントのパフェが食べられる。"
+        },
+        {
+          "speaker": "minto",
+          "face": "normal",
+          "text": "はじめくん、聞いて！　みんと、今月の人気投票、二位だったの！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "一位じゃないのに、なんでそんなに嬉しそうなの"
+        },
+        {
+          "speaker": "minto",
+          "face": "normal",
+          "text": "だって、一位の子ね。みんとが一号店で、パフェの作り方から教えたんだよ♡"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるは地元でKEMURIYAをやりながら、お菓子のフレーバーを開発してる。",
+          "cue": "sweets"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "おとといも、雨がやむまで新作のマドレーヌを俺に吸わせてた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あ、これ。貝殻の、ふちのとこだ"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "……わかるか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "うん。ちょっと焦げてて、かりっとしてるとこ"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "……半年かかったんだぞ。その、ふちのとこだけで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるは上機嫌で、傘を忘れて帰った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんはシーシャを引退して、海外に引っ越した。もう何年も会ってない。",
+          "cue": "sea"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "たまに、海の写真が届く。いつも同じベランダから、同じ角度で。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "今日は、船が三隻"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "前の写真を見返した。二隻だった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "……なんか、幸せそうだなあ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "で、今朝。店のポストに、やけに重たい封筒が届いた。",
+          "cue": "shop"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "緑のリンゴと、赤いリンゴ。差出人を見る前に、電話をかけた。"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "届いたか、同志よ。ダブルアップルランドの招待券だ",
+          "cue": "park"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……アダムさん。この、観覧車までリンゴの遊園地、ほんとに造ったんですか？"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "ああ。閉園した遊園地を買い取って、丸ごと造り替えた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "どこにそんなお金が……"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "俺の全財産をはたいた。残りは銀行から借りた。おかげで、会社の借金は38億円だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……俺、普通にお金払って入りますよ"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "招待券は二枚つづりだ。片方をよく見ろ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一枚目は入園無料。二枚目は、次回の入園料が半額。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……二回、来いってことですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "一度では、ただのアップルだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "カレンダーをめくって、次の定休日と、その次の定休日に、リンゴを一つずつ描いた。",
+          "cue": "shop"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店の前で、誰かが立ち止まった。黒板の猫を、指で一匹ずつ数えてる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "『はじめての方も、どうぞ』。その一行は、十年前のままだ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ドアが、少しだけ開いた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "いらっしゃいませ"
+        }
+      ]
     }
   ]
 }

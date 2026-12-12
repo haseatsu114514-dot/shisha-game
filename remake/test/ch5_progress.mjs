@@ -816,6 +816,7 @@ for (const won of [true, false]) {
   assert.equal(ended.flags._ch5.part, "cleared");
   assert.equal(chapterFiveTrueEndReached(ended), false, `Not while the first roll is pending (won: ${won})`);
   assert.equal(recordChapterFiveCredits(ended), true);
+  assert.equal(chapterFiveProgress(ended).tenYears, won ? 0 : undefined);
   assert.equal(chapterFiveTrueEndReached(ended), true, `Reached after the roll (won: ${won})`);
   assert.equal(chapterFiveTrueEndReached(structuredClone(ended)), true, "Read back from the save");
 }
