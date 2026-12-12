@@ -54,7 +54,6 @@
   background: none; border: 0; overflow: visible; padding: 0; min-height: 0;
   gap: calc(.2 * var(--u)); padding-top: calc(2 * var(--u));
 }
-.ap-active:has(.vtc-weather:not([hidden])) :is(.vtc-pull-life,.vtc-count) { margin-top: calc(3.4 * var(--u)); }
 .ap-active .vtc-pull-life::before {
   content: "葉の持ち"; position: absolute; inset: 0 0 auto; font-weight: 700; letter-spacing: .06em;
   color: var(--ap-gold); font-size: calc(1.3 * var(--u)); text-shadow: 0 1px 3px #101020;
