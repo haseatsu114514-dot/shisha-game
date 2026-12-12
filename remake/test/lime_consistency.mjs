@@ -54,13 +54,17 @@ class Element {
   }
   append(...children) { for (const node of children.flat(Infinity).filter(Boolean)) { node.parent = this; this.children.push(node); } }
   replaceChildren(...children) { this.children.forEach((n) => n.parent = null); this.children = []; this.append(...children); }
+  setAttribute(name, value) { (this.attributes ||= {})[name] = String(value); }
+  getAttribute(name) { return this.attributes?.[name] ?? null; }
   remove() { if (this.parent) { this.parent.children = this.parent.children.filter((n) => n !== this); this.parent = null; } }
   querySelectorAll(selector) { return this.children.flatMap((n) => [...(n.classList.contains(selector.slice(1)) ? [n] : []), ...n.querySelectorAll(selector)]); }
   get scrollHeight() { return this.children.length * 20; }
 }
 function el(spec, attrs = {}, children = []) {
   if (Array.isArray(attrs)) { children = attrs; attrs = {}; }
-  const node = new Element(spec); Object.assign(node, attrs); node.append(children); return node;
+  // 本物の el（core/util.js）と同じく、文字列・数の子は文字のノードにする（例: 未読の絞り込みの「未読」＋件数）
+  const kids = [].concat(children).map((c) => typeof c === "string" || typeof c === "number" ? Object.assign(new Element("text"), { textContent: String(c) }) : c);
+  const node = new Element(spec); Object.assign(node, attrs); node.append(kids); return node;
 }
 const layers = Object.fromEntries(["modal", "toasts", "fx"].map((k) => [k, new Element("div")]));
 const context = vm.createContext({ console, clearTimeout, setTimeout: () => {}, requestAnimationFrame: (fn) => fn(), document: { querySelector: () => null }, Math, Date, Set, Promise });
