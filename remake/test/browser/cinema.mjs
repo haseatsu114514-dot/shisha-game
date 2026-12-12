@@ -25,7 +25,7 @@ async function setup(page, { introduced = false, run = false } = {}) {
     };
     const s = C.core.newGame();
     Object.assign(s, { chapter: 2, day: 16, slot: 0, phase: "daily", money: 12000, stamina: 80, weatherSeed: 7 });
-    Object.assign(s.flags, { _morning_16: true, _intro_samechan: true, _samechan_quiet_seat_done: true,
+    Object.assign(s.flags, { _morning_16: true, _intro_samechan: true, _samechan_quiet_seat_done: true, _shishark_opened: true,
       _lime_opened: true, _lime_tut: true, _ch2_preparation_started: true, _ch2_region: run ? "widehanga" : "home" });
     if (introduced) s.flags._samechan_cinema_introduced = true;
     s.flags._vertical_map_tutorial_done = true; // 縦の地図の初回の説明（スポットライト）は map_reveals.mjs の担当。ここでは出さない

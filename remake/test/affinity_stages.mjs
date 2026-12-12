@@ -458,7 +458,8 @@ await check('samechan introduction: cancellation cannot grant846; normal read gi
   const pts=s.affinity.samechan;assert.equal(await f.samechan.playSamechanEncounter(),false);assert.equal(s.affinity.samechan,pts);
 });
 await check('samechan shop cancellation keeps receipt unpaid/unread, retry completes once', async f => {
-  const s=f.core.state;s.chapter=2;s.flags._samechan_first_encounter=true;s.affinity.samechan=9;
+  // 店は試煙会の次の日から開く（#5293）。開店後の来店で確かめる
+  const s=f.core.state;s.chapter=2;s.flags._samechan_first_encounter=true;s.flags._shishark_opened=true;s.affinity.samechan=9;
   const spot={id:'shishark',cost:3000,stamina:-10};const money=s.money;
   f.setPlay(async()=>({cancelled:true}));assert.equal(await f.samechan.visitSamechan(spot),false);
   assert.equal(s.money,money);assert.equal(s.story.samechan||0,0);assert.equal(s.flags._samechan_visit.complete,false);

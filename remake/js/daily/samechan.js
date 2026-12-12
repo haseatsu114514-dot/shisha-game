@@ -1,4 +1,5 @@
-// シーシャークの出会い・第2章からの店。競技のライバル枠とは分ける。
+// シーシャークの出会いと店。競技のライバル枠とは分ける。
+// 第2章の地元の地図に、開店準備中の店先として出る。夜に訪ねると初対面の場面を読み、試煙会（DAY9）を読み終えた翌日から店として通える（#5293）。
 import { DB, sceneBg, loadCinemaDialogue } from "../core/data.js";
 import { state, save, markMet, timeOfDay } from "../core/state.js";
 import { setBg } from "../core/ui.js";
@@ -9,7 +10,7 @@ import { play, isPlaying } from "../vn/engine.js";
 import { finaleAtVisit, playFinale, BOND_FINALES } from "./bonds.js";
 import { maybeRecruitTrpgMember } from "./trpg.js";
 import { CINEMA_INTRO, cinemaIntroductionDue } from "../core/cinema-discovery.js";
-import { SAMECHAN_HEART_EVENTS, samechanHeartEventDone, questionDoneKey } from "../core/affinity-stages.js";
+import { SAMECHAN_HEART_EVENTS, samechanHeartEventDone, questionDoneKey, shisharkOpen } from "../core/affinity-stages.js";
 import { readCinemaIntroduction } from "./cinema.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
@@ -80,6 +81,8 @@ export function samechanVisitAffinityKind(dialogue) {
 /** 旧訪問回数は既存会話にだけ使う。新しい交流と問いかけの既読を推測しない。 */
 export function samechanVisitDialogue() {
   if (!state || (state.chapter || 1) < 2) return null;
+  // 開店前（第2章の試煙会まで）は、まだ会っていなければ店先での初対面だけ。会った後は開店を待つ。
+  if (!shisharkOpen(state)) return samechanEncounterDue() ? "samechan_first_encounter" : null;
   const count = state.story.samechan || 0;
   if (count === 0) return "samechan_shop_first";
   const prepTalk = samechanPrepTalkDue();
@@ -145,22 +148,25 @@ export function syncSamechanKnowledge() {
   if ((state.limeRead || []).includes(SAMECHAN_NICKNAME_TOPIC)) state.flags._samechan_nickname_known = true;
   if (state.flags._samechan_nickname_known || state.flags._samechan_name_known) markMet("samechan");
   if (state.flags._lime_contact_samechan && !state.contacts.includes("samechan")) state.contacts.push("samechan");
-  if (state.chapter >= 2 && state.flags._samechan_first_encounter) state.flags._shishark_opened = true;
+  // 開店の知らせ（LIME lime_samechan_opening）はこの旗で届く。試煙会の翌朝に立つ。
+  if (shisharkOpen(state)) state.flags._shishark_opened = true;
 }
 
-/** 最初の候補はDAY8。忙しい夜や既に家にいる夜は、次の空いた帰り道へ持ち越す。 */
-export function samechanEncounterDue({ hasNightEvent = false, hasAppointment = false, hadConfession = false, athome = false } = {}) {
-  return !!state && state.phase === "daily" && state.chapter === 1 && state.day >= 8
-    && !state.flags._samechan_first_encounter && !hasNightEvent && !hasAppointment && state.flags._private_night_day !== state.day && !hadConfession && !athome;
+/**
+ * 店先での初対面（#5293）。第2章の地元で、開店前（試煙会を読む前）に、まだ会っていない時だけ。
+ * 試煙会で先に知り合った保存（通称を知っている）や、開店後には読まない。
+ */
+export function samechanEncounterDue(value = state) {
+  return !!value && value.phase === "daily" && value.chapter === 2 && !shisharkOpen(value)
+    && !value.flags?._samechan_first_encounter && !value.flags?._samechan_nickname_known
+    && !!DB.dialogues.samechan_first_encounter?.lines?.length;
 }
 
-export async function maybeSamechanEncounter(context = {}) {
-  if (!samechanEncounterDue(context) || !DB.dialogues.samechan_first_encounter) return false;
-  return playSamechanEncounter();
-}
-
-/** 出会いの場面。水が満ちてサメが横切る間に店先の絵へ替え、泡がはじけて会話へ */
-export async function playSamechanEncounter({ signal = null } = {}) {
+/**
+ * 出会いの場面。水が満ちてサメが横切る間に店先の絵へ替え、泡がはじけて会話へ。
+ * deferSave: 地図の行動として読む時は、行動の精算（calendar）と同じ時点で保存する。
+ */
+export async function playSamechanEncounter({ signal = null, deferSave = false } = {}) {
   if (state.flags._samechan_first_encounter || signal?.aborted || encountersInFlight.has(state)) return false;
   const owner = state;
   encountersInFlight.add(owner);
@@ -177,7 +183,7 @@ export async function playSamechanEncounter({ signal = null } = {}) {
     // アカウントの通称を知った後の名前・旧セーブも同じ処理で揃える。
     syncSamechanKnowledge();
     gainAffinity("samechan", 1, { firstMeeting: true }); // 初対面は♥1だけ。端数を次回へ持ち越さない。
-    save();
+    if (!deferSave) save();
     return true;
   } finally { encountersInFlight.delete(owner); }
 }
@@ -186,13 +192,26 @@ export function samechanSpot() {
   if (!state || (state.chapter || 1) < (DB.samechan?.spot?.minChapter || 2)
     || !DB.samechan?.spot) return null;
   const spot = { ...DB.samechan.spot, region: "home" };
-  return spot;
+  if (shisharkOpen(state)) return spot;
+  // 開店準備中の店先（台本 samechan.json の preparing）。店先の絵は夜だけなので、初対面も夜に読む。
+  const preparing = { ...spot, ...(DB.samechan.preparing || {}), preparing: true };
+  if (!samechanEncounterDue()) return { ...preparing, unavailable: preparing.waitWhy || "開店は試煙会の次の日", unavailableTag: preparing.waitTag || "開店準備中" };
+  if (state.slot !== 1) return { ...preparing, unavailable: preparing.dayWhy || "昼は工事中。夜に灯りがつく", unavailableTag: preparing.dayTag || "昼は工事中" };
+  return preparing;
+}
+
+/** 開店準備中の店先を夜に訪ねる（#5293）。読み終えたら行動を使う。料金・体力は使わない。 */
+async function visitPreparingShop(spot, { signal = null } = {}) {
+  if (!spot.preparing || spot.unavailable || !samechanEncounterDue() || state.slot !== 1) return false;
+  refreshPlaceCue("shishark");
+  return playSamechanEncounter({ signal, deferSave: true });
 }
 
 /** 章2のランタイムが接続された時の訪問。地元マップから入店し、読了時に訪問を確定する。 */
 export async function visitSamechan(spot, { signal = null } = {}) {
   if (!spot || spot.id !== "shishark" || spot.unavailable || (state.chapter || 1) < 2
     || visiting || isPlaying() || signal?.aborted) return false;
+  if (spot.preparing || !shisharkOpen(state)) return visitPreparingShop(spot, { signal });
   const stamp = `${state.chapter}:${state.day}:${state.slot}`;
   const receipt = state.flags._samechan_visit;
   const pending = receipt?.stamp === stamp && !!DB.dialogues[receipt.dialogue]?.lines?.length;
