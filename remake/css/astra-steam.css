@@ -32,6 +32,10 @@
   line-height: 1.15;
   pointer-events: none;
 }
+.vtc[data-step="dodge"]:has(.vtc-rank-light[data-grade^="SS"]) .astra-status {
+  background:linear-gradient(transparent,#100f27b8 22% 85%,#100f2733);
+  text-shadow:0 1px 3px #090719;
+}
 .astra-status > div { position: relative; }
 .astra-status > div:nth-child(2)::before, .astra-status > div:nth-child(2)::after {
   content: "";

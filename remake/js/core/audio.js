@@ -164,7 +164,7 @@ const INTRO_DRUM = "axe_throw/cue_drum.wav", INTRO_AIR = "ui_whoosh.wav";
 const seEnabled = () => audioUnlocked && ctx?.state === "running" && !document.hidden
   && !config.mute && !config.muted && Number(config.seVolume) > 0;
 
-function loadSeBuffer(file) {
+export function loadSeBuffer(file) {
   if (seBuffers.has(file)) return Promise.resolve(seBuffers.get(file));
   if (!ctx?.decodeAudioData || typeof fetch !== "function" || Date.now() < (seRetryAt.get(file) || 0)) return Promise.resolve(null);
   if (!seLoads.has(file)) {
@@ -224,7 +224,7 @@ function warmSe() {
   }).finally(() => { seWarm = null; });
 }
 
-function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {}) {
+export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {}) {
   if (!seEnabled() || (uiSilences && isUiSe(file)) || !seBuffers.has(file)) return null;
   const source = ctx.createBufferSource(), output = ctx.createGain();
   const level = RECORDED_SE_GAIN[file] ?? 1;
