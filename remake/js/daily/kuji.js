@@ -15,7 +15,7 @@ import { equipmentUse } from "../craft/flavor-guide.js";
 import { isCoal, addCoalBoxes } from "../core/coal-stock.js";
 import { RIO_AWAY_DAY, KUJI_TICKET_MAX, SHOP_TICKET_YEN, kujiTicketsPerDraw } from "../core/rules.js";
 import { kujiTickets, grantKujiTickets, spendKujiTickets } from "./kuji-tickets.js";
-import { nameParts as prizeNameParts, reveal, revealMany } from "./kuji-reveal.js";
+import { nameParts, reveal, revealMany } from "./kuji-reveal.js";
 import { prizeArt } from "./kuji-prize-art.js";
 import { kujiBallUrl } from "../motions/kuji-art.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
@@ -282,7 +282,7 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
   const many = tops.length > 1;
   // S賞の絵。限定台くじ（KJ05）は3種を並べ、それぞれの下に名前を小さく出す。当たって無くなった景品は薄くする
   const art = el(`div.kuji-pickup-art${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
-    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132), many ? el("small.kuji-pickup-name", prizeNameParts(p.name)) : null])));
+    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132), many ? el("small.kuji-pickup-name", nameParts(p.name)) : null])));
   const sLeft = tops.reduce((n, { i }) => n + rest[i], 0), sTotal = tops.reduce((n, { p }) => n + p.count, 0);
   const ribbon = el(`div.kuji-top-prize${sLeft ? "" : ".is-out"}`, [
     el("span.kuji-top-tag", { text: "大当たり" }),
