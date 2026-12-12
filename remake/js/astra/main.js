@@ -148,7 +148,11 @@ export async function boot() {
     await stepPlace(cs);
     await runHeat(cs);
   }
-  if (withBlend) await stepSteamTime(cs);
+  if (withBlend) {
+    // 配合が決まった一台だけに葉量の耐久を持たせる。吸い出しから調整まで同じ葉を使う。
+    cs.leaf.durability = leafProperties.lifeScale(cs.mixInfo.total);
+    await stepSteamTime(cs);
+  }
   if (withBlend || step === "steam") await runSteamDodge(cs);
   if (step !== "care") await runPull(cs);
   for (const round of [1, 2]) {
