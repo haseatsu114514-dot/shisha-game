@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {scratchStroke,scratchRemaining,finishScratch,releaseAccent,cancelReserve,createSet,makeDeck,playDeck,pauseMix,resumeMix,beatAt,phaseError,gains,updateSet,nudgeDeck,SYNC_BAND,SNAP_BAND,DRIFT_BEATS,SYNC_FLOOR,SLIP_FLOOR,quality,floorStep,scoreTransition,scoreFromErr,scoreFromRatio,rankFromScore,scoreSet,lowCutDb,LOW_CUT_DB,PHRASE,LEAD,GRACE,FOLLOW_BAND,toward,gradeOf,ENTRY_BANDS,PHONES_ALLOWANCE,dancerPose,guideAt,keyMatch,energyMatch,pickRating,chooseTrack,REQUESTS,PICK_FLOOR,GRADE_FLOOR,RANK_FLOOR,FOLLOW_FLOOR,FLOOR_WARM,FOLLOW_SWEET,MOODS,moodOf,followHint,QUICK_GRID,quickEntry,RANK_LINES} from '../previews/dj/model.mjs';
 import {FEEL,applyFeelOverrides} from '../previews/dj/feel.mjs';
+import {beatGrid,padCue} from '../previews/dj/cues.mjs';
 import {DJSfx} from '../previews/dj/sfx.mjs';
 import {renderTrack,peakAt} from '../previews/dj/synth.mjs';
 import {DJAudio,TrackLoadError} from '../previews/dj/audio.mjs';
@@ -27,6 +28,49 @@ await check('sets: an opening pair plus picks up to count; every track arrives a
 await check('standby waveforms: one 160-sample strip per track',()=>{
  assert.deepEqual(Object.keys(OVERVIEWS).sort(),Object.keys(TRACKS).sort());
  for(const strip of Object.values(OVERVIEWS))assert.match(strip,/^[0-9a-f]{160}$/);
+});
+await check('waveforms follow the actual entry, including re-cue, pause, cancellation and a late press on either deck',()=>{
+ for(const from of [0,1]) for(const allowance of [0,PHONES_ALLOWANCE]){
+  const m=createSet(S1,()=>0,{...quickEntry(),allowance}),to=1-from;
+  playDeck(m,from,0);
+  const time=beat=>sec(m.decks[from],beat),grid=b=>beatGrid(m,time(b));
+  assert.equal(grid(20+allowance).head,16);
+  assert.equal(grid(20+allowance+.001).head,32);
+  assert.equal(m.cue.start,16,'display does not move the scoring window');
+  const waiting=grid(29.75);
+  near(waiting.lanes[to].position,-2.25);near(waiting.left,2.25);
+  assert(playDeck(m,to,time(29.75)));assert.deepEqual(grid(29.75),waiting);
+  assert(cancelReserve(m,to,time(30)));near(grid(30).lanes[to].position,-2);
+  updateSet(m,time(32.25));const late=grid(32.25);
+  assert(playDeck(m,to,time(32.25)));assert.deepEqual(grid(32.25),late);
+  near(late.lanes[to].position,.25);near(late.lanes[from].position-late.lanes[from].origin,.25);
+  m.decks[to].beat+=.15;const slipped=grid(35);
+  near(slipped.lanes[to].position,3.15);
+  pauseMix(m,time(35));assert.deepEqual(grid(36),slipped);
+  resumeMix(m,time(38));assert.deepEqual(grid(38),slipped);
+  assert(nudgeDeck(m,to,-.14,time(38)).fixed);near(grid(38).lanes[to].position,3);
+ }
+});
+await check('the optional effect signal follows the pad under the finger and yields to the count-in',()=>{
+ const m=createSet(S1,()=>0,quickEntry());playDeck(m,0,0);
+ const cue=(beat,held)=>padCue(m,beatGrid(m,beat/2),held,beat/2);
+ assert.equal(cue(1),null);
+ assert.deepEqual(cue(4),{kind:'press',pad:'flanger'});
+ const nearBar={name:'flanger',started:3.8/2};
+ assert.equal(cue(4.32,nearBar).kind,'hold','no last-instant release cue');
+ assert.equal(cue(7.66,nearBar).kind,'release','allow the entire next release window');
+ const echo={name:'echo',started:2};
+ assert.deepEqual(cue(4.1,echo),{kind:'hold',pad:'echo',beats:4});
+ assert.equal(cue(7.64,echo).kind,'hold');
+ assert.deepEqual(cue(7.66,echo),{kind:'release',pad:'echo'});
+ assert.equal(cue(8.34,echo).kind,'release');
+ assert.equal(cue(8.36,echo).kind,'hold');
+ assert.equal(cue(12,echo),null);
+ near(releaseAccent(m,echo.started,4),.03);assert.equal(cue(8,echo),null);
+ const r=ride(m);assert(finishScratch(m));assert(chooseTrack(m,0,r.now+3));
+ const next=r.now+4;
+ assert.deepEqual(padCue(m,beatGrid(m,next),null,next),{kind:'press',pad:'echo'});
+ pauseMix(m,next);assert.equal(padCue(m,beatGrid(m,next),null,next),null);
 });
 await check('beat FX: release on the first beat after a half beat or more, once per transition, with no penalty for missing',()=>{
  const m=createSet(S1);assert.equal(releaseAccent(m,0,2),0);

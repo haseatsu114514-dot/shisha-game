@@ -20,6 +20,33 @@ const until=async(p,key,ready,errors,timeout=5000,step=50)=>{
 const hashWaves=p=>p.evaluate(()=>['wave-a','wave-b'].map(id=>{const c=document.getElementById(id);return c.getContext('2d').getImageData(0,0,c.width,c.height).data.reduce((h,b)=>(Math.imul(h,31)+b)>>>0,7);}));
 const screens={pc:{width:432,height:880},touch:{width:390,height:844},reduced:{width:320,height:568}};
 const tutorial='[data-test="activity-tutorial"][data-activity="dj"]';
+async function checkEntryWave(page,head){
+ // Sample both canvases in one turn. The old ▶ badge hid over a beat of PCM.
+ const lane=await page.evaluate(async head=>{
+  const s=(await import('./app.mjs')).snapshot(),w=document.querySelector('#wave-b').width;
+  // remaining is from the painted frame. The audio clock may already have
+  // advanced by the time the test reads pixels on a busy browser.
+  const painted=(s.phase==='cue'?s.cue.start:s.cue.end)-s.remaining;
+  const x0=Math.round(w*.3),flag=x0+(head-painted)*60/s.bpms[0]*(w/7);
+  const rows=['a','b'].map(id=>{
+   const cv=document.querySelector('#wave-'+id),ctx=cv.getContext('2d');
+   const row=ctx.getImageData(0,Math.round(cv.height/2),w,1).data;
+   const edge=ctx.getImageData(0,cv.height-2,w,1).data; // below the triangular pointer
+   const gold=[],cyan=[];
+   for(let x=0;x<w;x++){
+    const [r,g,b]=row.subarray(x*4,x*4+3);
+    if(edge[x*4]===255&&edge[x*4+1]===200&&edge[x*4+2]===87&&Math.abs(x-x0)>2)gold.push(x);
+    if(b>120&&g>100&&g-r>42)cyan.push(x);
+   }
+   return {gold,first:cyan[0]??null,count:cyan.length};
+  });
+  return {flag,a:rows[0],b:rows[1]};
+ },head);
+ const {gold,first,count}=lane.b;
+ assert.deepEqual(lane.a.gold,gold,'both lanes have the same entry line');
+ assert(gold.length===4&&Math.abs(gold.at(-1)-lane.flag)<=.5,JSON.stringify(lane));
+ assert(count>0&&first>=lane.flag-8&&first>=gold.at(-1)&&first<=gold.at(-1)+7,`B begins on the flag: ${JSON.stringify(lane)}`);
+}
 async function checkLibrary(page,press) {
  await press('title-library');
  const covers=page.locator('.library-cover');
@@ -40,6 +67,10 @@ async function checkLibrary(page,press) {
 }
 async function checkScratch(page,kind,press,errors,done) {
  assert.equal(done.phase,'scratch');
+ assert(await page.locator('#floor[data-action="scratch"] #action').isVisible());
+ assert.equal(await page.locator('#action-text').textContent(),'左の皿をこすれ！');
+ const ranks=await page.locator('#toast').boundingBox(),call=await page.locator('#action').boundingBox(),heat=await page.locator('.heat').boundingBox();
+ assert(ranks.y+ranks.height<=call.y+1&&call.y+call.height<=heat.y,'scratch prompt fits between the rank and the floor meter');
  assert.equal(done.scratch.deck,0);assert.equal(done.scratch.points,0);
  assert.equal(await page.locator('#indicator-a').textContent(),'SCRATCH');
  assert(await page.locator('#pick').isHidden());assert(await page.locator('#crossfader').isDisabled());
@@ -195,7 +226,7 @@ try{
     assert(await jog.evaluate(e=>parseFloat(e.style.getPropertyValue('--spin')))>spin+40,'dragging the middle of the platter turns it too');}
    await page.waitForTimeout(120);const after=await snap(page);assert.deepEqual(after.bpms,before.bpms);assert.deepEqual(after.beats,before.beats);assert.deepEqual(after.playing,[false,false]);assert.equal(after.fx.fixes,0);
   }
-  // ▶ A starts the set: A on air, B cued at the next 4-bar line (beat 16 in SET 1: 8 s, DJF03), B's waveform stays still.
+  // ▶ A starts the set. The waiting B recording is drawn at the next 4-bar line (beat 16 in SET 1).
   const retry = page.locator('#retry-audio');
   assert(await retry.isHidden());
   if (kind === 'pc') {
@@ -256,10 +287,9 @@ try{
   assert(await page.locator('#play-b').evaluate(e=>e.classList.contains('cue-soon')||e.classList.contains('cue-open')),'▶ B highlighted before the entry');
   assert(await page.locator('#point-play-b').isVisible(),'gold arrow on ▶ B during the count');
   // DJS29: the waiting track is drawn from the entry flag on (nothing before it), so the player sees where B comes in.
-  const lane=await page.evaluate(async()=>{const s=(await import('./app.mjs')).snapshot(),cv=document.getElementById('wave-b'),c=cv.getContext('2d'),w=cv.width,h=cv.height,row=c.getImageData(0,Math.round(h/2),w,1).data,cyan=[];
-   for(let x=0;x<w;x++){const r=row[x*4],g=row[x*4+1],b=row[x*4+2];if(b>120&&g>100&&r<110)cyan.push(x);}
-   const f=s.cue.from;return{flag:Math.round(w*.3)+(s.cue.start-s.beats[f])*60/s.bpms[f]*(w/7),first:cyan[0]??null,count:cyan.length,w};});
-  assert(lane.count>0&&lane.first>=lane.flag-8,`B is drawn from the entry flag on: ${JSON.stringify(lane)}`);assert.match(await page.locator('#coaching').textContent(),/カウント 0 で、右の ▶/);
+  await checkEntryWave(page,16);
+  assert(await page.locator('#action').isHidden(),'countdown has priority over FX');
+  assert.match(await page.locator('#coaching').textContent(),/カウント 0 で、右の ▶/);
   // PC presses a beat and a half early (#2456 §4: held for the line, 予約); touch and reduced press right on the line.
   await until(page,'head',s=>s.phase==='cue'&&s.remaining<=(kind==='pc'?1.5:.12),errors,4000,5);
   await press('play-b');
@@ -354,6 +384,32 @@ try{
   await page.screenshot({path:path.join(out,`visual-${kind}.png`),fullPage:true});
   results.push({kind,ready,started,entered,mixed,done,picked,passed:true,limits:'Real WebAudio/UI only; physical listening/capture excluded'});await context.close();
  }
+ // Release the suggested effect on the signal, then deliberately miss the
+ // first entry. The next count, clicks and recording must aim at beat 32.
+ {
+  const context=await browser.newContext({viewport:screens.touch}),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url);await page.locator('#title-start').click();await page.locator('#play-a').click();
+  await page.locator('#floor[data-action="press"] #action').waitFor();
+  assert.equal(await page.locator('#action-text').textContent(),'FLANGER を長押し！');
+  assert.equal(await page.locator('.pads .go').getAttribute('id'),'fx-flanger');
+  await page.locator('#fx-flanger').focus();await page.keyboard.down(' ');
+  await page.locator('#floor[data-action="hold"] #action-text',{hasText:'次の「１」で離せ！'}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('#floor[data-action="release"] #action-text')?.textContent==='今、離せ！');
+  await page.keyboard.up(' ');
+  const accent=await until(page,'FX on the first beat',s=>s.cue.accent,errors);
+  assert.equal(accent.effect,null);
+  assert.equal(await page.locator('#action-text').textContent(),'１拍目ぴったり！');
+  const missed=await until(page,'first entry missed',s=>s.beats[0]>21,errors,12000);
+  assert.equal(missed.cue.pressed,null);assert.match(missed.navi,/入りを逃した/);
+  await until(page,'second count-in',s=>s.beats[0]>28.5&&s.fx.ticks>missed.fx.ticks,errors,8000);
+  await checkEntryWave(page,32);
+  await page.locator('#play-b').click();
+  const held=await until(page,'next entry reserved',s=>s.reserved,errors);
+  assert.equal(held.cue.pressed.beat,32);
+  await checkEntryWave(page,32);
+  assert.deepEqual(errors,[]);results.push({kind:'cue',passed:true});await context.close();
+ }
  // DJG: SET 2. The incoming track slips out of time once in the 8 bars: the navi, the arrows on its platter and the beat meter say so, the other platter does
  // nothing, and dragging the platter the way the arrows run brings it back (the fader is driven by script here; the mouse does the turning).
  {
@@ -374,7 +430,12 @@ try{
     await ride(s);if(s.sync?.off){slip=s;break;}assert(s.fader.drifts.length<=1&&!s.fader.fixes);}
    assert.notEqual(s.phase,'select','the slip comes before the 8 bars end');await page.waitForTimeout(15);
   }
-  const ahead=slip.sync.error>0;assert.equal(slip.sync.deck,1);assert.equal(slip.jog,ahead?'b-ccw':'b-cw');assert.match(slip.navi,ahead?/ズレた！ 右の皿を左回りに回そう/:/ズレた！ 右の皿を右回りに回そう/);assert(slip.points.includes('jog-b'));
+  const ahead=slip.sync.error>0;assert.equal(slip.sync.deck,1);assert.equal(slip.jog,ahead?'b-ccw':'b-cw');
+  assert.equal(slip.navi,`ズレた！ 光る ${ahead?'◀':'▶'} で金の点を真ん中へ`);
+  assert.equal(slip.sub,`右の皿を${ahead?'左回り':'右回り'}に回しても直せるよ`);assert(slip.points.includes('jog-b'));
+  assert.equal(await page.locator('#floor').getAttribute('data-action'),ahead?'back':'forward');
+  assert.equal(await page.locator('#action-text').textContent(),`光る ${ahead?'◀':'▶'} を長押し！`);
+  assert.equal(await page.locator('.nudge.go').getAttribute('id'),ahead?'nudge-back':'nudge-fwd');
   assert.equal(await page.locator('#beat').getAttribute('data-state'),'off');assert.match(await page.locator('#beat-label').textContent(),/ズレ/);
   assert(await page.locator('#jog-arrows-b').isVisible(),'arrows on the platter to turn');assert.equal(await page.locator('#jog-arrows-b').evaluate(e=>e.classList.contains('ccw')),ahead);assert(await page.locator('#jog-arrows-a').isHidden());
   assert(await page.locator('#platter-b').evaluate(e=>e.classList.contains('off')));assert(await page.locator('#voices .voice[data-kind=slip]').count()>=1,'a guest notices');
@@ -388,6 +449,8 @@ try{
   for(let t=1;t<=40&&!s.fx.fixes;t++){const a=dir*t*6*Math.PI/180;await page.mouse.move(cx+R*Math.sin(a),cy-R*Math.cos(a));await page.waitForTimeout(40);s=await snap(page);await ride(s);}
   await page.mouse.up();
   const fixed=await until(page,'fixed',x=>x.fx.fixes===1&&x.sync&&!x.sync.off,errors);assert(Math.abs(fixed.sync.error)<.01,'snapped onto the beat');assert.equal(fixed.fader.fixes,1);
+  assert.equal(await page.locator('#action-text').textContent(),'拍がそろった！');
+  assert.equal(await page.locator('.nudge.go').count(),0);
   assert.equal(await page.locator('#beat').getAttribute('data-state'),'lock');assert(await page.locator('#jog-arrows-b').isHidden());assert(await page.locator('#platter-b').evaluate(e=>!e.classList.contains('off')));
   assert.match(await page.locator('#heat-delta').textContent(),/^\+3　ズレを直した$/);assert(await page.locator('#voices .voice[data-kind=fix]').count()>=1);assert(fixed.bpms[1]===fixed.bpms[0],'the tempo is the playing track\'s again');
   for(;;){s=await snap(page);if(s.phase!=='mix')break;await ride(s);await page.waitForTimeout(20);}

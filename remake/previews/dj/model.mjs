@@ -101,7 +101,7 @@ export function createSet(set, rng = Math.random, { allowance = 0, grid = PHRASE
 }
 function nextCue(m, from, now) {
   const beat = beatAt(m.decks[from], now), start = (Math.floor((beat + m.lead) / m.grid) + 1) * m.grid; // the next entry line at least `lead` beats away
-  m.cue = { from, to: 1 - from, start, end: start + PHRASE, pressed: null, missed: 0 };
+  m.cue = { from, to: 1 - from, start, end: start + PHRASE, opened: beat, pressed: null, missed: 0 };
   m.phase = 'cue'; m.fader = null;
 }
 export const GRADE_FLOOR = { PERFECT: .06, GOOD: .03, OK: 0, EARLY: -.06, LATE: -.06 };
@@ -127,6 +127,13 @@ export function gradeOf(errorMs, allowance = 0, bpm = 120) {
 }
 /** How far from the entry line (beats) a ▶ is still taken: the OK band plus the headphones. */
 export const entryReach = m => ENTRY_BANDS.OK + (m.allowance || 0);
+// Keep the last line for judging a late press. The screen and count-in move on
+// as soon as that line can no longer take a press, even before updateSet rolls it.
+export function entryLine(m, beat) {
+  const c = m.cue;
+  if (!c || c.pressed || beat <= c.start + entryReach(m)) return c?.start ?? 0;
+  return c.start + m.grid;
+}
 /** ▶ on a deck. The incoming deck of an open cue comes in on the entry line (early: held for it, late: as if it had been on time);
  *  a ▶ further than the OK band from the nearest line is not taken (false). Anything else starts at once. */
 export function playDeck(m, id, now) {
@@ -370,13 +377,15 @@ export function dancerPose(beat, reduced = false) {
     arm: reduced ? 0 : Math.sin(phase) * 3 };
 }
 
+const FX_HOLD = .5;
+export const FX_WINDOW = .35; // beats
 /** An optional flourish. Release a held effect at the start of a bar, once per transition.
  * Both decks keep time while the effect is held. A skipped entry or a cancelled reservation retains this cue. */
 export function releaseAccent(m, started, now) {
   const c = m.cue;
   if (!m.running || !c || c.accent || !Number.isFinite(started)) return 0;
   const deck = m.decks[c.from], beat = beatAt(deck, now);
-  if ((now - started) * deck.bpm / 60 < .5 || Math.abs(beat - Math.round(beat / 4) * 4) > .35) return 0;
+  if ((now - started) * deck.bpm / 60 < FX_HOLD || Math.abs(beat - Math.round(beat / 4) * 4) > FX_WINDOW) return 0;
   c.accent = true;
   const gain = Math.min(.03, 1 - m.floor);
   m.floor += gain;

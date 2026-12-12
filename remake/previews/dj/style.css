@@ -108,6 +108,48 @@ summary::-webkit-details-marker { display:none }
 .toast-parts { display:block; font-size:3cqw; color:#e5dbfd }
 .best { display:none }
 
+/* Performance cues float between the HUD and the heat meter. Their colour and
+   shape match the one illuminated control, without covering the equipment. */
+.action {
+  --signal:#69f2ff;
+  position:absolute; z-index:3; left:50%; top:50%; translate:-50% -50%; pointer-events:none;
+  display:flex; align-items:center; justify-content:center; gap:2.5cqw; white-space:nowrap;
+  min-width:71cqw; padding:2cqw 7cqw; line-height:1.22; isolation:isolate;
+  filter:drop-shadow(0 .7cqw .7cqw #05020db3); animation:signal-in .2s ease-out;
+}
+.action::before,.action::after {
+  content:""; position:absolute; inset:0; z-index:-1; background:var(--signal);
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+}
+.action::after {
+  inset:.45cqw 1.2cqw; background:linear-gradient(110deg,var(--signal) 0 21%,#0c0a1c 21.5%,#1d1734 74%,#070615 100%);
+}
+.action svg { position:absolute; left:5.6%; width:13%; color:#101125 }
+.action svg>* { display:none }
+.action>div { margin-left:11cqw; text-align:center }
+.action b { display:block; font:italic 1000 3.5cqw/1.2 Arial,"Suien Gothic",sans-serif; letter-spacing:.13em; color:var(--signal) }
+.action strong { display:block; font-size:5.9cqw; font-weight:900; color:white; transform:skewX(-6deg); text-shadow:0 .45cqw #050215; -webkit-text-stroke:.12cqw }
+@keyframes signal-in { from { opacity:.5; transform:translateX(-14%) scale(1.18) } }
+.floor:is([data-action="press"],[data-action="hold"],[data-action="release"]) .action-fx,
+.floor[data-action="scratch"] .action-disc,.floor[data-action="ok"] .action-ok,
+.floor:is([data-action="back"],[data-action="forward"]) .action-move { display:block }
+.floor:is([data-action="back"],[data-action="forward"]) .action { --signal:#ff8c9b }
+.floor[data-action="forward"] .action svg { scale:-1 1 }
+.floor:is([data-action="release"],[data-action="scratch"]) .action { --signal:var(--gold) }
+.floor[data-action="ok"] .action { --signal:var(--ok) }
+.floor[data-action="release"] .action strong { color:var(--signal) }
+.floor:has(.action:not([hidden])) :is(.voice,.judge-box,.drop) { visibility:hidden }
+.floor:has(.toast:not(:empty) + .action:not([hidden])) #set-gear { visibility:hidden }
+.floor:has(.action:not([hidden])) .toast:not(:empty) { top:27% }
+.toast:not(:empty) + .action { top:54% }
+@container (min-aspect-ratio:1/2) {
+  .floor:has(.action:not([hidden])) :is(#set-gear,.heat-delta) { visibility:hidden }
+  .floor:has(.action:not([hidden])) .toast:not(:empty) { top:33%; padding:0; font-size:3.2cqw }
+  .floor:has(.action:not([hidden])) .medal { font-size:6cqw }
+  .floor:has(.action:not([hidden])) .toast-parts { display:none }
+  .toast:not(:empty) + .action { top:60%; padding-block:.9cqw }
+}
+
 /* Console. The display, decks, pads and fader share a single metal faceplate. */
 .console {
   --wheel:clamp(37.5cqw,21cqh,43cqw); --play:max(44px,13cqw); --lcd:10cqw;
@@ -198,7 +240,19 @@ summary::-webkit-details-marker { display:none }
 .channels { display:grid; grid-template-columns:max(46px,14cqw) 43cqw max(46px,14cqw); justify-content:center; align-items:center; text-align:center; gap:1cqw }
 .nudge { font-size:4cqw }
 .nudge:disabled { color:#888994 }
-.nudge.go { color:var(--gold); box-shadow:0 0 2cqw #ffb535,inset 0 0 0 1px var(--gold) }
+.pads button.go,.nudge.go {
+  position:relative; --signal:#69f2ff; color:#0c0b1d; text-shadow:none;
+  background:linear-gradient(white,var(--signal) 85%,#317a83); box-shadow:0 0 3cqw var(--signal);
+}
+.pads button.go::before { background:#17293a; box-shadow:none }
+.pads button.go[aria-pressed=true] { --signal:var(--gold); background:#261a23; color:#fff0c3; border-color:var(--gold) }
+.pads button.go[aria-pressed=true]::before { background:var(--gold) }
+.nudge.go { --signal:#ff8c9b; font-size:5cqw }
+.pads .go::after,.nudge.go::after {
+  position:absolute; content:""; right:103%; top:19%; width:7cqw; height:62%; pointer-events:none;
+  background:url('../../img/ui/dj/arrow.webp') center/contain no-repeat; animation:point .46s ease infinite alternate;
+}
+.pads #fx-echo.go::after,.nudge.fwd.go::after { left:103%; right:auto; scale:-1 1 }
 #beat { margin:0 1.3cqw; padding:1.1cqw; display:grid; gap:1cqw; background:#0b0c12; border:1px solid black; box-shadow:0 1px #5b5a61,inset 0 .4cqw 1cqw black; border-radius:.9cqw }
 .beat small,#pulse { font:700 3.55cqw/1.2 var(--mono); color:var(--ok) }
 #pulse { display:flex; justify-content:space-around; color:#82879d }

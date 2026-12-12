@@ -394,9 +394,9 @@ export class DJAudio {
     return picked;
   }
   /** Advance the set and apply what changed to the audio graph. Call every frame. */
-  update() {
-    if (this.previewing && this.now >= this.previewing.until) this.stopPreview(); // the few seconds are over
-    const view = updateSet(this.mix, this.now);
+  update(now = this.now) {
+    if (this.previewing && now >= this.previewing.until) this.stopPreview(); // the few seconds are over
+    const view = updateSet(this.mix, now);
     if (this.scratchVoice && (!this.mix.scratch || this.now - this.scratchVoice.last > .12)) this.stopScratch();
     if (!this.mix.scratch) this.cut = null;
     if (view.retuned != null) this.applyRate(view.retuned); // a slip starts or settles: the incoming track runs a little fast or slow (DJG)

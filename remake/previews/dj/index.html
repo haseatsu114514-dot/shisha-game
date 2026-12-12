@@ -64,6 +64,15 @@
     <div id="count" class="count" aria-hidden="true"></div>
     <div class="judge-box"><p id="judge" class="judge" aria-live="polite"></p><p id="judge-sub" class="judge-sub" aria-hidden="true"></p></div>
     <div id="toast" class="toast" aria-live="polite"></div>
+    <div id="action" class="action" role="status" aria-atomic="true" hidden>
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="action-disc"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="6"/><path d="M12 24a12 12 0 0 1 12-12m12 12a12 12 0 0 1-12 12"/></g>
+        <path class="action-fx" d="M4 21v6m8-12v18m8-27v36m8-26v16m8-21v26m8-16v6"/>
+        <path class="action-move" d="M25 9 10 24l15 15M39 9 24 24l15 15" stroke-width="6"/>
+        <path class="action-ok" d="m6 25 12 12 24-26" stroke-width="6"/>
+      </svg>
+      <div><b id="action-type"></b><strong id="action-text"></strong></div>
+    </div>
   </section>
   <section class="console" aria-label="DJコントローラー">
     <section class="navi waves" aria-label="次の操作と曲の波形">
