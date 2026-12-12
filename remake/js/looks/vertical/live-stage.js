@@ -10,6 +10,7 @@ const gameScenes = {
   ".axe-game": "axe",
   ".camel-game": "camel",
   ".desert-ride": "desert",
+  ".sandboard-frame": "sandboard",
   ".dj-frame": "dj",
   ".rokuro-frame": "rokuro",
   ".tonari-floor": "floor",

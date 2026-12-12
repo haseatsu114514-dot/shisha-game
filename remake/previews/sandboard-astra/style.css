@@ -31,6 +31,8 @@ canvas,section,.poster,.pit:before,#play:before{position:absolute;inset:0;width:
 .match,.match strong,.match span,.slab span,.levels,.pair,.finisher,.total,.prefs,.guide>div,.stats>div{display:flex;align-items:center}
 .match{position:relative;padding-left:1.5rem;gap:2rem;transform:rotate(-2deg)}
 .match .audio{margin-left:auto;border:0;background:#313b62}
+.match [data-do="exit"]{margin-left:0;width:max(44px,3.8rem);height:max(44px,3.8rem);font:700 2rem Arial}
+.match:has([data-do="exit"]){gap:1rem}
 .match strong{font-size:2.12rem;font-style:italic}
 .match i{font:bold italic 1.68rem Arial;color:var(--yellow);margin-right:.8rem}
 .match span{gap:.7rem;font:900 italic 1.3rem Arial;color:#9db4dd}

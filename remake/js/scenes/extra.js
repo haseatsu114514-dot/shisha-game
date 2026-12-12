@@ -26,7 +26,7 @@ const INFO = {
   desert: { kicker: "SANDBOARD", line: "夕日の砂丘を、ボードで滑り降りる。" },
 };
 /**
- * 枠で見せる実際の画面（3枚ずつ）。斧投げと砂丘は遊び方の写真（実際の画面から撮ったもの）、ほかは EXTRA のために撮ったもの
+ * 枠で見せる実際の画面（3枚ずつ）。斧投げは遊び方の写真（実際の画面から撮ったもの）、ほかは EXTRA のために撮ったもの
  * （img/ui/extra/shots/。撮り方は asset_sources/ui/extra-cards-20261127/shots/capture.mjs）。
  */
 const SHOTS = {
@@ -34,12 +34,12 @@ const SHOTS = {
   trpg: ["extra/shots/trpg-1", "extra/shots/trpg-2", "extra/shots/trpg-3"],
   dj: ["extra/shots/dj-1", "extra/shots/dj-2", "extra/shots/dj-3"],
   camel: ["extra/shots/camel-1", "extra/shots/camel-2", "extra/shots/camel-3"],
-  desert: ["desert_ride_howto/how_boost", "desert_ride_howto/how_jump", "desert_ride_howto/how_spin"],
+  desert: ["extra/shots/sandboard-slope", "extra/shots/sandboard-spin", "extra/shots/sandboard-boost"],
 };
 const shot = (path) => `img/ui/${path}.webp`;
 /** ゲームの題字のロゴ（全部の遊びにある。斧投げ・ボドゲカフェ・DJ は EXT06 で作った。原画は asset_sources/ui/minigame-visuals-20261127/logos/）。 */
 const LOGO = { axe: "img/ui/axe_throw/logo.webp", trpg: "img/ui/trpg/logo.webp", dj: "img/ui/dj/logo.webp",
-  camel: "img/ui/camel_race/ui/logo.webp", desert: "img/ui/desert_ride/logo.webp" };
+  camel: "img/ui/camel_race/ui/logo.webp", desert: "previews/sandboard-astra/mark.svg" };
 /** 画面の部品（EXT07。煙の大理石と金の縁。原画は asset_sources/ui/extra-ui-20261128/）。CSS（css/extra.css）でも同じ絵を使う。 */
 const PART = (name) => `img/ui/extra/parts/${name}.webp`;
 const SHOT_MS = 2800;
@@ -111,13 +111,13 @@ const START = {
   },
   // 砂丘は、開いている段・自己ベスト・来てくれる相手をセーブから渡し、段はゲームの中の札で選ぶ
   desert: async (host, signal, _pick, progress) => {
-    const [{ runDesertRide }, { defaultTier }] = await Promise.all([import("../minigames/desert-ride.js"), import("../core/play-tiers.js")]);
+    const [{ runSandboard }, { defaultTier }] = await Promise.all([import("../minigames/sandboard.js"), import("../core/play-tiers.js")]);
     if (signal.aborted) return;
-    if (!progress?.desert) return runDesertRide({ host, signal, tutorial: false, rivals: ["noor"], tiers: ["easy"], tier: "easy" });
+    if (!progress?.desert) return runSandboard({ host, signal, tutorial: false, rivals: ["noor"], tiers: ["easy"], tier: "easy" });
     const { owner, tiers, rivals, records } = progress.desert;
-    return runDesertRide({ host, signal, tutorial: false, rivals,
+    return runSandboard({ host, signal, tutorial: false, rivals,
       tiers: tiers.filter((t) => t.open).map((t) => t.tier), cleared: tiers.filter((t) => t.cleared).map((t) => t.tier), tier: defaultTier(owner, "desert"),
-      best: records.best, legacyBest: records.legacyBest || null, easyBest: records.easyBest || null, bests: records.bests || null });
+      bests: records.sandboardBests, legacyBest: records.legacyBest || records.best });
   },
 };
 

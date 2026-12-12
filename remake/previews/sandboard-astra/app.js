@@ -1,3 +1,5 @@
+import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
+import { config } from "../../js/core/state.js";
 import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests } from "./race.js";
 import { createWorld } from "./world.js";
 import { createHud } from "./hud.js";
@@ -13,12 +15,16 @@ const hud = createHud(play);
 const sound = createSound();
 const storage = "desert-ride.astra.1";
 const params = new URLSearchParams(location.search);
+const embedded = parent !== window && params.get("embed") === "1";
+const send = (type, data) => parent.postMessage({ type, ...data }, location.origin);
+let runId = 0, note = "";
 const state = {
+  embedded, tiers: levels.slice(0, 3), cleared: [], naruSlot: true,
   best: {}, naru: false, muted: false, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
   level: "normal",
 };
 try {
-  const saved = JSON.parse(localStorage.getItem(storage));
+  const saved = !embedded && JSON.parse(localStorage.getItem(storage));
   state.best = desertDisplayBests({ bests: saved?.best });
   state.naru = saved?.naru === true;
   state.muted = saved?.muted === true;
@@ -27,6 +33,7 @@ try {
   if (levels.includes(choice) && (choice !== "naru" || state.naru)) state.level = choice;
 } catch { /* Private browsing can disable storage. */ }
 function save() {
+  if (embedded) return;
   try { localStorage.setItem(storage,JSON.stringify(state)); } catch { /* Keep the session playable. */ }
 }
 sound.mute(state.muted);
@@ -62,6 +69,7 @@ function pick(different) {
   return pinned || choices[Math.floor(Math.random()*choices.length)];
 }
 async function start(practice, retry = false) {
+  if (!practice && !(state.level === "naru" ? state.naru : state.tiers.includes(state.level))) return;
   const token = ++generation;
   const who = practice ? "practice" : state.level === "naru" ? "naru" : "noor";
   const tier = who === "noor" ? state.level : null;
@@ -78,6 +86,7 @@ async function start(practice, retry = false) {
     world = createWorld(canvas,art);
     g = createGame(course,{ rival,tier });
     coast = freeze = accumulator = 0;
+    note = "";
     countdown = practice ? 0 : (retry ? 1.2 : 2.4);
     beat = countdown / 3;
     hud.reset(g);
@@ -110,12 +119,17 @@ function finish() {
   const duel = result.race;
   record = unlocked = false;
   sound.cue(!duel ? "finish" : duel.won ? "win" : "lose");
-  if (!duel) return;
-  // Same-origin preview host may opt in. Chapter rewards stay outside this page.
-  if (parent !== window) parent.postMessage({ type: "sandboard-astra-result", result }, location.origin);
+  if (!duel) {
+    if (embedded) send("sandboard-practice");
+    return;
+  }
+  if (embedded) {
+    result.rulesVersion = SANDBOARD_RULES_VERSION;
+    send("sandboard-result", { result, run: ++runId });
+  } else if (parent !== window) send("sandboard-astra-result", { result });
   const old = state.best[state.level];
   record = !old || old.score < result.score;
-  unlocked = !state.naru && duel.won && state.level !== "easy" && duel.who === "noor";
+  unlocked = !embedded && !state.naru && duel.won && state.level !== "easy" && duel.who === "noor";
   state.naru ||= unlocked;
   if (record) {
     const {score,rank,rulesVersion} = result;
@@ -125,7 +139,7 @@ function finish() {
 }
 function end() {
   play.hidden = true;
-  show("results", results(result, record, unlocked, !!params.get("course"), g.stats));
+  show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note));
 }
 function render() {
   const rival = g.rival && rivalAt(g.rival,g.rivalClock+coast);
@@ -238,19 +252,22 @@ stage.addEventListener("click",e => {
   if (!action) return;
   sound.unlock();
   if (action !== "sound") sound.cue(action === "home" ? "back" : "select");
-  if (action === "locked") return show("guide",guide(true));
+  if (action === "locked") return show("guide",guide(true,state));
   if (levels.includes(action)) {
-    if (action === "naru" && !state.naru) return;
+    if (!(action === "naru" ? state.naru : state.tiers.includes(action))) return;
+    if (embedded && action !== "naru") send("sandboard-tier", { tier: action });
     state.level = action;
     save(); home();
   } else switch (action) {
+    case "exit": if (embedded) { sound.destroy(); send("sandboard-exit"); } break;
     case "home": home(); break;
     case "race": start(false); break;
     case "challenge": state.level = "naru"; start(false); break;
     case "practice": start(true); break;
     case "retry": start(g.course.practice,true); break;
     case "pause": interrupt(); break;
-    case "help": show("guide",guide(false)); break;
+    case "tier-lock": show("guide",guide(false,state)); break;
+    case "help": show("guide",guide(false,state)); break;
     case "resume": sound.resume(); run(); break;
     case "sound":
     case "motion":
@@ -261,4 +278,30 @@ stage.addEventListener("click",e => {
       else home();
   }
 });
-home();
+if (embedded) {
+  window.addEventListener("message", ({ origin, source, data }) => {
+    if (origin !== location.origin || source !== parent) return;
+    if (data?.type === "sandboard-init" && !mode) {
+      const { tiers, cleared, naruSlot, rivals, bests, legacyBest, tierNotes, reducedMotion, muted, bgmVolume, seVolume } = data;
+      Object.assign(config, { bgmVolume, seVolume });
+      Object.assign(state, { tiers, cleared, naruSlot, legacyBest, tierNotes, best: bests,
+        naru: naruSlot && rivals.includes("naru"), muted, reduced: state.reduced || reducedMotion,
+        level: tiers.includes(data.tier) ? data.tier : tiers[0],
+      });
+      sound.mute(muted);
+      home();
+      if (data.tutorial) start(true);
+    }
+    if (data?.type === "sandboard-progress" && data.run === runId) {
+      state.tiers = data.tiers;
+      state.cleared = data.cleared;
+      unlocked = !state.naru && state.naruSlot && data.rivals.includes("naru");
+      state.naru ||= unlocked;
+      if (state.cleared.includes("hard")) state.tierNotes = null;
+      note = data.note || "";
+      if (mode === "results") end();
+      else if (mode === "home") home();
+    }
+  });
+  send("sandboard-ready");
+} else home();
