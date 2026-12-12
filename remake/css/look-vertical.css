@@ -981,66 +981,108 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 覆いの間も下画面はそのまま（指の位置を変えない）。補助ボタンは空で、十字キーは薄く、丸ボタンは「次へ」 */
 .vt-shell[data-scene="cover"] .vt-telop { visibility: hidden; }
 
-/* 登場カットイン（案A 縦のポスター: 上に人物、真ん中に斜めの帯と名前、下に一言）
-   帯の中心に名前を置き、帯の下端から3単位空けて一言とフレーバーを続ける。人物は上の空きに合わせて引く。
-   --fw・--fl・--ft は人物の配置（幅・左・上。単位 --u）。絵つきの人物は js/looks/vertical/cover.js が vn/intro-graphic.js の vertical から入れる。 */
-.vt-cv { --fw: 52; --fl: -6.5; --ft: 1.5; --band-top: calc(min(58%, 100% - 32.1 * var(--u) - var(--safe-b)) + 1.2 * var(--u)); --band-h: calc(9.2 * var(--u)); --nsz: calc(var(--name-size, 6) * var(--u));
-  position: absolute; inset: 0; z-index: 45; overflow: hidden; isolation: isolate; background: var(--ci-shadow); animation: vt-cv-in 165ms ease-out both; }
-/* パッキーは顔とマイクを持つ手を大きく見せる。 */
-.vt-cv[data-char="pakki"] { --fw: 47; --fl: -4; }
-.vt-cv[hidden] { display: none; }
-.vt-cv-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; }
-.vt-cv-veil { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, transparent 46%, color-mix(in srgb, var(--ci-shadow) 70%, transparent) 62%, color-mix(in srgb, var(--ci-shadow) 30%, #0b0812) 86%); }
-/* 人物の下端は不透明な名前帯の後ろで切る。画像の縦横比や入場の動きに依存しない。 */
-.vt-cv-figure { position: absolute; inset: 0 0 auto; height: calc(var(--band-top) + var(--band-h) / 2); overflow: hidden; container-type: size;
-  mask-image: linear-gradient(black var(--vt-cv-clear), transparent calc(var(--vt-cv-clear) + 12%)); animation: vt-cv-reveal 260ms ease-out 200ms both; }
-@property --vt-cv-clear { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
-/* 人物の引き（#4830）: 配置の1単位を --s の長さで描く（今までは常に --u）。100cqh は上の空き（.vt-cv-figure）の高さ。
-   頭（配置では約24.4単位）を上の空きの4割まで・今までの0.86倍までに縮め、顔の中心（横19.5単位）と頭頂（上2.52単位）を軸にする。縮めたぶん頭の上を少し空ける。
-   ただし絵の下端（--bottom）は名前帯の上端＋2.2単位より上げない（胴の切れ目を帯の裏に隠す）。下端が届かない細い絵（はじめ・チャコール博士・パッキー）は、
-   まず5単位まで下へずらし、それでも届かない分だけ大きくする（ほかの人物よりドアップにしない）。 */
-.vt-cv-art { --bottom: calc(100cqh - var(--band-h) / 2 + 2.2 * var(--u));
-  --s: max(min(0.86 * var(--u), 1.64cqh), calc((var(--bottom) - 7.52 * var(--u)) / (var(--fw) + var(--ft) - 2.52)));
-  position: absolute; z-index: 1; max-width: none; width: calc(var(--fw) * var(--s)); left: calc(19.5 * var(--u) + (var(--fl) - 19.5) * var(--s));
-  top: max(calc(2.52 * var(--u) + (var(--ft) - 2.52) * var(--s) + 3 * max(0px, var(--u) - var(--s))), calc(var(--bottom) - var(--fw) * var(--s))); }
-/* 縦用みんとは元絵の上に64px足した（幅1024px）。髪先の追加分を戻してから顔を帯へ寄せる。 */
-.vt-cv[data-char="minto"] .vt-cv-art[src$="/minto-vertical.webp"] { margin-top: calc(3.8 * var(--u) - var(--fw) * var(--s) / 16); }
-.vt-cv-band { position: absolute; z-index: 2; left: -8%; right: -8%; top: var(--band-top); height: var(--band-h); display: flex; align-items: center; justify-content: center; background: #f6f3e9; box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) #0009; transform: rotate(-5deg); transform-origin: center; animation: vt-cv-wipe 345ms cubic-bezier(.25,.8,.28,1) 185ms both; }
-.vt-cv-accent { position: absolute; left: 0; right: 0; bottom: calc(-1.3 * var(--u)); height: calc(0.8 * var(--u)); background: var(--ci); }
-.vt-cv-name { font-family: var(--gothic); font-size: var(--nsz); font-weight: 900; line-height: 1.05; letter-spacing: -0.05em; white-space: nowrap; color: #090e15; transform: skewX(-10deg) scaleX(0.92); transform-origin: center; animation: vt-cv-type 200ms ease-out 280ms both; }
-/* ふりがな（#4716）: ruby 要素はブラウザで置き方が違うので使わず、漢字の箱（.vt-cv-rb）の中央の真上に置く。
-   名前の上にふりがなの高さぶんの空き（has-ruby の padding-top）を取り、ふりがなと名前をひとまとまりで帯の中央に置く（帯の縁にかけない）。
-   名前は skewX(-10deg) で傾くので、上にあるふりがなはそのままだと右へずれる。そのぶん（高さの差 × tan10° ÷ 横の縮み 0.92）を左へ戻し、漢字の中ほどの真上にそろえる。
-   漢字の字間（-0.05em）とふりがなの字間（0.04em）は末尾にも付くので、箱の中央が字の中央とずれないよう左右の空きでならす。 */
-.vt-cv-name.has-ruby { font-size: min(var(--nsz), calc(5.8 * var(--u))); padding-top: 0.36em; }
-.vt-cv-name-stack .has-ruby { font-size: min(var(--nsz), calc(4.8 * var(--u))); }
-.vt-cv-rb { position: relative; display: inline-block; margin-right: -0.05em; padding-right: 0.05em; }
-.vt-cv-rt { --rt-lift: 0.62; position: absolute; left: 50%; bottom: calc(100% - 0.12em); font-size: 0.27em; font-weight: 700; line-height: 1; letter-spacing: 0.04em; padding-left: 0.04em; white-space: nowrap; color: #2a2e36;
-  transform: translateX(calc(-50% - var(--rt-lift) / 0.27 * 0.1763 / 0.92 * 1em)); pointer-events: none; }
-.vt-cv-name-stack { display: grid; justify-items: center; row-gap: calc(.35 * var(--u)); }
-.vt-cv-name-stack small { font: 700 calc(var(--nsz) * .28)/1.2 var(--gothic); color: #090e15; }
-.vt-cv-gap { display: inline-block; width: 0.3em; }
-.vt-cv-tag { position: absolute; z-index: 3; left: calc(1.8 * var(--u)); top: calc(var(--band-top) - 4.8 * var(--u)); padding: calc(0.4 * var(--u)) calc(1.3 * var(--u)) calc(0.5 * var(--u)); border-left: calc(0.35 * var(--u)) solid var(--ci); font-size: calc(2.25 * var(--u)); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: #f8f6ee; background: #101820ed; transform: rotate(-5deg); animation: vt-cv-in 190ms ease-out 340ms both; }
-.vt-cv-say { position: absolute; z-index: 3; left: calc(1.9 * var(--u)); right: calc(1.9 * var(--u)); top: calc(var(--band-top) + var(--band-h) + 3 * var(--u)); bottom: calc(2 * var(--u) + var(--safe-b)); display: flex; flex-direction: column; justify-content: flex-start; gap: var(--u); container-type: inline-size; }
-.vt-cv-quote { animation: vt-cv-type 230ms ease-out 565ms both; text-wrap: balance; line-break: strict; overflow-wrap: anywhere; text-align: center; margin: 0; font-size: min(calc(2.95 * var(--u)), calc(100cqi / var(--quote-columns, 1))); font-weight: 700; line-height: 1.5; letter-spacing: 0; color: #f8f6ee; text-shadow: 0 calc(0.2 * var(--u)) var(--u) #000a; }
-.vt-cv-phrase { display: block; white-space: nowrap; }
-.vt-cv-flavor { animation: vt-cv-in 220ms ease-out 720ms both; display: flex; justify-content: center; align-items: baseline; gap: .3em var(--u); flex-wrap: wrap; margin: 0; }
-.vt-cv-flavor small { white-space: nowrap; font-size: calc(1.7 * var(--u)); font-weight: 700; color: color-mix(in srgb, var(--ci) 55%, white); } .vt-cv-flavor b { font-size: calc(2.05 * var(--u)); color: #f8f6ee; }
-.vt-cv[data-m="bounce"] .vt-cv-art { transform-origin: 50% 35%; animation: vt-cv-art-bounce 430ms cubic-bezier(.23,.75,.25,1) both; }
-.vt-cv[data-m="soft"] .vt-cv-art { animation: vt-cv-art-soft 420ms var(--ease-out) both; }
-.vt-cv[data-m="sharp"] .vt-cv-art { animation: vt-cv-art-sharp 320ms var(--ease-out) both; }
-@keyframes vt-cv-in { from { opacity: 0; } }
-@keyframes vt-cv-reveal { from { --vt-cv-clear: 54%; } to { --vt-cv-clear: 100%; } }
-@keyframes vt-cv-wipe { from { clip-path: inset(-45% 50% -62%); } to { clip-path: inset(-45% -6% -62%); } }
-@keyframes vt-cv-type { from { opacity: 0; translate: 0 calc(.4 * var(--u)); } }
-@keyframes vt-cv-next { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.4; } }
-@keyframes vt-cv-art-bounce {
-  from { opacity: .24; transform: translateY(calc(1.25 * var(--u))) rotate(-1deg); }
-  68% { opacity: 1; transform: translateY(calc(-.2 * var(--u))) rotate(.15deg); }
-  to { opacity: 1; transform: none; }
+/* 初登場「一閃」。斜めに開く窓、人物、名前、台詞を別々に動かし、静止した後は背景だけを引く。
+   帯の高さは短い画面の9.2単位から縦長の12.7単位まで。下に台詞2行とフレーバーの分を残す。 */
+.vt-cv {
+  --fw: 52; --fl: -6.5; --ft: 1.5;
+  --band-h: clamp(9.2 * var(--u), .24 * var(--shell-h) - 7.56 * var(--u), 12.7 * var(--u));
+  --band-top: min(57.5%, 100% - var(--band-h) - 19 * var(--u) - var(--safe-b));
+  --paper: #fff6de; --ink: #100e17; --tint: color-mix(in srgb, var(--ci) 64%, white);
+  --cv-ease: cubic-bezier(.42,0,.2,1);
+  position: absolute; inset: 0; z-index: 45; overflow: hidden; isolation: isolate;
+  color: var(--paper); background: var(--ink); text-align: center; animation: vt-cv-in 145ms linear both;
 }
-@keyframes vt-cv-art-soft { from { opacity: .25; transform: translateY(var(--u)); } }
-@keyframes vt-cv-art-sharp { from { opacity: .25; transform: translateX(calc(-1.2 * var(--u))); } }
+.vt-cv.out { animation: vt-cv-out var(--cv-out) var(--cv-ease) both; }
+.vt-cv[hidden] { display: none; }
+.vt-cv-window, .vt-cv-bg, .vt-cv-veil, .vt-cv-screen, .vt-cv-lines { position: absolute; inset: 0; }
+.vt-cv-window { animation: vt-cv-slit 440ms var(--cv-ease) both; }
+.vt-cv-bg { width: 100%; height: 100%; object-fit: cover; object-position: 79% 50%; animation: vt-cv-pan var(--cv-hold) var(--ease-out) both; }
+.vt-cv-veil { background: linear-gradient(130deg, transparent 55%, var(--ci)); }
+.vt-cv-screen {
+  background: var(--ink);
+  clip-path: polygon(0 calc(var(--band-top) - .4 * var(--u)), 100% calc(var(--band-top) - 9.6 * var(--u)), 100% 100%, 0 100%);
+}
+.vt-cv-screen::after {
+  content: ""; position: absolute; inset: calc(var(--band-top) - 9.6 * var(--u)) 0 0;
+  background-image: radial-gradient(var(--ci) calc(.085 * var(--u)), transparent calc(.125 * var(--u)));
+  background-size: calc(.62 * var(--u)) calc(.62 * var(--u)); mask-image: linear-gradient(172deg, #0009, transparent 60%);
+}
+.vt-cv-lines { rotate: -9deg; pointer-events: none; }
+.vt-cv-lines i {
+  position: absolute; left: -10%; top: calc(13% + 9% * var(--i)); height: calc(.55% + var(--i) * .15%); width: 120%;
+  background: var(--paper); clip-path: polygon(0 0, 100% 0, 70% 100%, 10% 100%); transform: translateX(135%);
+  animation: vt-cv-streak 360ms var(--cv-ease) calc(60ms + 34ms * var(--i)) both;
+}
+/* 立ち絵の頭の中心を軸に、短い画面ほど引く（#4830）。幅・左・上は intro-graphic.js の人物別の配置。
+   胴の切れ目が見えないよう、絵の下端が帯の後ろに届くところまで寄せる。 */
+.vt-cv-figure { position: absolute; inset: 0 0 auto; height: calc(var(--band-top) + var(--band-h) / 2);
+  overflow: hidden; container-type: size; animation: vt-cv-figure 460ms var(--ease-out) 35ms both; }
+.vt-cv-art { --bottom: calc(100cqh - var(--band-h) / 2 + 2.2 * var(--u));
+  --s: max(min(.86 * var(--u), 1.64cqh), calc((var(--bottom) - 7.52 * var(--u)) / (var(--fw) + var(--ft) - 2.52)));
+  position: absolute; max-width: none; width: calc(var(--fw) * var(--s)); left: calc(19.5 * var(--u) + (var(--fl) - 19.5) * var(--s));
+  top: max(calc(.04 * var(--shell-h) + var(--ft) * var(--s)), calc(var(--bottom) - var(--fw) * var(--s)));
+  filter: drop-shadow(calc(-.62 * var(--u)) calc(.12 * var(--u)) var(--tint)); }
+/* 縦用みんとの髪先を補った64px（幅1024px）を戻す。 */
+.vt-cv[data-char="minto"] .vt-cv-art[src$="/minto-vertical.webp"] { margin-top: calc(1.8 * var(--u) - var(--fw) * var(--s) / 16); }
+.vt-cv-band { position: absolute; left: -6%; right: -6%; top: var(--band-top); height: var(--band-h); display: grid; place-items: center;
+  background: var(--ci); rotate: -7deg; clip-path: polygon(0 0, 96% 4%, 89% 10%, 100% 9%, 97% 95%, 18% 95%, 25% 89%, 0 100%);
+  animation: vt-cv-band 340ms var(--ease-out) 255ms both; }
+.vt-cv-name {
+  --nsz: calc(var(--name-size) * var(--u));
+  font: 900 min(var(--nsz), .65 * var(--band-h))/1.03 "Intro Gothic", var(--gothic); letter-spacing: -.05em; white-space: nowrap;
+  color: var(--paper); -webkit-text-stroke: .065em var(--ink); paint-order: stroke fill; text-shadow: .04em .05em var(--ink); transform: skewX(-9deg);
+}
+/* ふりがなは漢字の箱の中央に重ねる。名前の傾きで右にずれる分を補正する（#4716）。 */
+.vt-cv-name.has-ruby { font-size: min(var(--nsz), .50 * var(--band-h)); padding-top: .29em; }
+.vt-cv-rb { position: relative; display: inline-block; margin-right: -.05em; padding-right: .05em; }
+.vt-cv-rt {
+  position: absolute; left: 50%; bottom: calc(100% - .1em); white-space: nowrap;
+  font: 700 .245em/1 var(--gothic); letter-spacing: .01em; padding: .02em .12em;
+  background: var(--paper); color: var(--ink); -webkit-text-stroke: 0; text-shadow: none;
+  transform: translateX(calc(-50% - .40em)); pointer-events: none;
+}
+.vt-cv-name-stack { display: grid; justify-items: center; gap: calc(.26 * var(--u)); }
+.vt-cv-name-stack .vt-cv-name { font-size: min(var(--nsz), .40 * var(--band-h)); }
+.vt-cv-name-stack small { font: 700 calc(.135 * var(--band-h))/1.15 var(--gothic); color: var(--ink); background: var(--paper); padding: 0 .5em; }
+.vt-cv-gap { display: inline-block; width: .23em; }
+.vt-cv-tag {
+  position: absolute; left: 4%; top: calc(var(--band-top) - 3.8 * var(--u)); rotate: -7deg;
+  padding: .21em .63em; box-shadow: .21em .21em var(--ink); color: var(--ink); background: var(--paper);
+  font: 700 calc(var(--tag-size) * var(--u))/1.3 var(--gothic); white-space: nowrap;
+  animation: vt-cv-tag 295ms var(--ease-out) 350ms both;
+}
+.vt-cv-say {
+  position: absolute; left: 2%; right: 2%; top: calc(var(--band-top) + var(--band-h) + 3 * var(--u)); bottom: calc(1.5 * var(--u) + var(--safe-b));
+  display: grid; grid-template-rows: 1fr auto; padding-bottom: min(2%, .7 * var(--u)); container-type: inline-size;
+}
+.vt-cv-quote {
+  align-self: center; margin: 0; font-size: min(calc(2.46 * var(--u)), calc(100cqi / var(--quote-columns, 14)));
+  font-weight: 700; line-height: 1.55; letter-spacing: 0; text-wrap: balance; line-break: strict; overflow-wrap: anywhere;
+  animation: vt-cv-copy 300ms var(--ease-out) 540ms both;
+}
+.vt-cv-phrase { display: block; white-space: nowrap; }
+.vt-cv-flavor { grid-row: 2; display: grid; justify-items: center; gap: calc(.35 * var(--u)); margin: 0; font-weight: 700; line-height: 1.3; animation: vt-cv-copy 330ms var(--ease-out) 715ms both; }
+.vt-cv-flavor small { font-size: calc(1.54 * var(--u)); color: var(--tint); }
+.vt-cv-flavor small::before, .vt-cv-flavor small::after { content: ""; display: inline-block; width: 2em; height: .11em; margin: 0 .76em .34em; background: currentColor; }
+.vt-cv-flavor b { font-size: calc(1.66 * var(--u)); }
+@keyframes vt-cv-in { from { opacity: 0; } }
+@keyframes vt-cv-slit {
+  from { clip-path: polygon(0 37%, 0 37%, 0 38%, 0 38%); }
+  33% { clip-path: polygon(0 35%, 100% 22%, 100% 36%, 0 49%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes vt-cv-pan { from { transform: translateX(8%) scale(1.2); } to { transform: scale(1.02); } }
+@keyframes vt-cv-figure { from { transform: translateX(-22%) scale(1.32); } 76% { transform: translateX(1.5%) scale(.985); } to { transform: none; } }
+@keyframes vt-cv-streak { from { transform: translateX(-120%); } to { transform: translateX(135%); } }
+@keyframes vt-cv-band { from { transform: translateX(110%); opacity: 0; } }
+@keyframes vt-cv-tag { from { transform: translateX(-90%); opacity: 0; } }
+@keyframes vt-cv-copy { from { transform: translateY(14%); opacity: 0; } }
+@keyframes vt-cv-out { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); opacity: 0; } }
+@keyframes vt-cv-next { 0%, 100% { opacity: .9; } 50% { opacity: .4; } }
+body.reduce-shake .vt-cv-lines { display: none; }
+body.reduce-shake .vt-cv :is(.vt-cv-window, .vt-cv-figure, .vt-cv-band, .vt-cv-tag, .vt-cv-bg) { animation: vt-cv-in 200ms ease-out both; }
+body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in both; }
+@keyframes vt-cv-fade-out { to { opacity: 0; } }
 .vt-cv[data-brief], .vt-cv[data-brief] * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .vt-cv, .vt-cv * { animation: none !important; }
