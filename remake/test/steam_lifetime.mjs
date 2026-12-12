@@ -1,6 +1,7 @@
 // Real steam module; deferred asset/help/countdown/timer and DOM ports isolate lifetime boundaries.
 import assert from 'node:assert/strict';
 import * as craftVersion from '../js/core/craft-version.js';
+import * as steamTime from '../js/craft/steam-time.js';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { test } from 'node:test';
@@ -8,23 +9,28 @@ import { test } from 'node:test';
 const source = await readFile(new URL('../js/craft/steam.js', import.meta.url), 'utf8');
 const mentalSource = await readFile(new URL('../js/craft/mental.js', import.meta.url), 'utf8');
 const patterns = await import('../js/craft/steam-patterns.js');
+const flights = await import('../js/craft/steam-flights.js');
 const mind = await import('../js/craft/steam-mind.js');
 const dodgeField = await import('../js/craft/dodge-field.js');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve(); };
 
-async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], refreshRadius = 90 } = {}) {
+async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], recoveryBonus = 0, refreshRadius = 90, onDraw } = {}) {
   const ready = deferred(), help = deferred(), countdown = deferred(), sleeps = [], frames = new Map();
-  const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [] };
+  const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [], firing: [] };
   const nodes = new Map();
   class Node extends EventTarget {
     constructor() {
       super(); this.style = { setProperty() {} }; this.dataset = {}; this.attrs = {}; this.inert = false;
-      this.classList = { add() {}, remove() {}, toggle() {} };
+      const classes = new Set();
+      this.classList = { contains: key => classes.has(key), add: key => classes.add(key),
+        remove: (...keys) => keys.forEach(key => classes.delete(key)),
+        toggle: (key, value) => value ? classes.add(key) : classes.delete(key) };
       this.offsetWidth = 36; this.offsetHeight = 24;
     }
     append() {} setAttribute(key, value) { this.attrs[key] = value; } remove() {} closest() { return null; }
     querySelector() { return new Node(); }
+    cloneNode() { return new Node(); }
     getBoundingClientRect() { return { left: 0, top: 0, width: 784, height: 414 }; }
   }
   const guide = new Node(), root = new Node(), panel = new Node();
@@ -42,30 +48,30 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   const imports = {
     './effect-visual.js': { effectVisible: () => false, effectBadge: () => null, effectLine: () => null },
     '../core/state.js': { state: owner },
-    '../core/growth-effects.js': { useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, growthSkill: (_state, skill) => skills.includes(skill), growthFeature: () => false, growthLesson: (_state, lesson) => lessons.includes(lesson), LESSON_TUNING: {}, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: {} },
+    '../core/growth-effects.js': { useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, growthSkill: (_state, skill) => skills.includes(skill), growthFeature: () => false, steamRecoveryBonus: () => recoveryBonus, growthLesson: (_state, lesson) => lessons.includes(lesson), LESSON_TUNING: {}, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: {} },
     // 変化時だけ書く部品（#3500）。偽の要素では、書く側の挙動をそのまま写す。
     '../core/dom-write.js': { setText: (node, text) => { node.textContent = text; }, setAttr: (node, name, value) => node.setAttribute(name, value),
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     '../core/util.js': { el: (selector, attrs) => { const node = new Node(); Object.assign(node.dataset, attrs?.dataset); nodes.set(selector, node); return node; }, sleep: ms => { const d = deferred(); sleeps.push({ ms, ...d }); return d.promise; }, clamp: (x, a, b) => Math.max(a, Math.min(b, x)), rand: () => .5, pick: a => a[0] },
     '../core/ui.js': { countdown: () => { metrics.countdown++; return countdown.promise; }, shake: noop },
-    '../core/audio.js': { SE: new Proxy({}, { get: () => noop }) },
+    '../core/audio.js': { SE: new Proxy({ steamFire: (kind, accent = true) => metrics.firing.push({ kind, accent, now }) }, { get: (sounds, key) => sounds[key] || noop }) },
     '../core/stats.js': { tier01: () => 0, step: () => 1 },
     '../core/stat-step-tables.js': { REFRESH_RADII: [refreshRadius], REFRESH_LABELS: ['小さな範囲'], refreshRestoresMental: () => false },
     './session.js': { benchRoot: () => activeRoot, stepPanel: (_step, _title, hint) => { metrics.hint = hint; return panel; }, waitBenchReady: () => ready.promise,
       explainTutorialStep: () => help.promise, refreshBench: noop, reactAudience: noop, setPlayerMental: (_cs, level) => metrics.mental.push(level),
       setBenchTemperature: noop, setBenchRankProgress: (_cs, live) => metrics.rank.push(live), scoreStep: () => metrics.score++ },
     './attack-training.js': { hasAttackTraining: () => false, ATTACK_LOCK_REASON: 'locked' },
-    './steam-time.js': { steamSecondsOf: () => 300, steamDodgeSeconds: () => 30, steamTimeLabel: () => '5min' },
+    './steam-time.js': craft.steamSeconds != null ? steamTime : { steamSecondsOf: () => 300, steamDodgeSeconds: () => 30, steamTimeLabel: () => '5min' },
     './digital-clock.js': { buildDigitalClock: () => ({ root: new Node(), update: noop }) },
     './common.js': { autoSkill: () => manual ? null : 'good', resultCard: async () => { metrics.result++; }, keys: map => { keymap = map; return () => metrics.unkey++; }, popStamp: noop },
     './conditions.js': { craftConditions: () => ({ rainy: false }), temperatureAfterSteam: () => .5, steamFocusNote: () => null, rollSteamVariation: () => ({ offset: 0, transfer: 1 }) },
     './steam-forecast.js': { buildSteamTemperature: () => ({ root: new Node(), update: noop }) },
     './steam-climate.js': { steamClimate: () => ({ transfer: 1 }) },
-    './steam-art.js': { tideArt: () => '', buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (_time, x, y) => { metrics.cursor = [x, y]; }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: {} },
+    './steam-art.js': { buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning, level, graze, lightEffects) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning, lightEffects); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { crystal: '', coal: '', clock: '', smoke: '' } },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
-    './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildWordCutFx: noop },
-    './steam-heart.js': { HEART_SIZE: 28, bulletBodyTouches: (b, touches) => touches(b), heartHitRadius: () => 5, heartTouchesBullet: () => {
+    './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildCrystalCutFx: noop },
+    './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => {
       const hit = nextBulletHits;
       nextBulletHits = false;
       return hit;
@@ -77,10 +83,11 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     } },
     // 難度表と心の状態は DOM を持たない純関数なので実物を使う（#2519）。
     './steam-patterns.js': { ...patterns },
+    './steam-flights.js': flights,
     './steam-mind.js': { ...mind },
     // 縦の盤の大きさ（縦横比は外枠に合わせる）も DOM を持たない純関数なので実物を使う。
     './dodge-field.js': { ...dodgeField },
-    './clock.js': { createCraftClock: () => ({ now: () => now, paused, dispose: () => metrics.clockDisposed++ }) },
+    './clock.js': { createCraftClock: () => ({ now: () => now, get paused() { return paused; }, dispose: () => metrics.clockDisposed++ }) },
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
     '../core/craft-version.js': { ...craftVersion },
   };
@@ -99,6 +106,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   await mod.evaluate();
   const run = mod.namespace.runSteamDodge(cs);
   return { cs, panel, root, guide, metrics, nodes, sleeps, frames, ready, help, countdown, run,
+    setPaused: value => { paused = value; },
     hitNextBullet: () => { nextBulletHits = true; },
     grazeNextBullet: () => { nextBulletGrazes = true; },
     key: (key, repeat = false) => keymap[key]({ repeat }),
@@ -120,6 +128,48 @@ function assertCancelled(h) {
   assert.equal(h.metrics.unkey, 1); assert.equal(h.metrics.abort, 1);
   assert.equal(h.panel.inert, false);
 }
+
+test('10-minute tournament shows a warning on the first frame and keeps spawning through the last second', async () => {
+  const frames = [], seen = new Set();
+  let lastSpawn = 0;
+  const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 1, steamSeconds: 600 },
+    onDraw(time, bullets, warning) {
+      if (!bullets) return;
+      for (const b of bullets) if (!seen.has(b)) { seen.add(b); lastSpawn = time; }
+      frames.push({ time, wave: warning?.kind, bullets: bullets.length });
+    } });
+  await h.startCountdown(); h.countdown.resolve(); await flush();
+  for (let i = 0; h.frames.size && i < 410; i++) h.advanceFrame(50);
+  assert.equal(frames[0].wave, 'passingStars');
+  assert(frames.every(f => f.bullets || f.wave));
+  assert(new Set(frames.map(f => f.wave).filter(Boolean)).size >= 6);
+  const kinds = new Set([...seen].map(b => b.type));
+  assert(kinds.has('crystal'));
+  assert(!kinds.has('word'));
+  const firing = h.metrics.firing.filter(sound => sound.kind !== 'charge');
+  assert(firing.some(sound => sound.kind === 'volley' && sound.accent));
+  assert(firing.some(sound => sound.kind === 'volley' && !sound.accent), 'staggered follow-ups get their own accent');
+  assert(firing.every((sound, i) => i === 0 || sound.now - firing[i - 1].now >= 120));
+  assert(firing.length < seen.size);
+  assert(lastSpawn > 19.2 && lastSpawn < 20);
+  assert(Math.abs(frames.at(-1).time - 20) < .051);
+});
+
+test('only sustained slow frames reduce decorative effects while the wave continues', async () => {
+  let light = false, visible = false;
+  const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 5, steamSeconds: 600 },
+    onDraw(time, bullets, warning, lightEffects) {
+      if (bullets) { light = lightEffects; visible = !!(warning || bullets.length); }
+    } });
+  await h.startCountdown(); h.countdown.resolve(); await flush();
+  h.advanceFrame(50);
+  for (let i = 0; i < 60; i++) h.advanceFrame(16);
+  assert.equal(light, false);
+  for (let i = 0; i < 50; i++) h.advanceFrame(34);
+  assert.equal(light, true);
+  assert.equal(visible, true);
+  h.replaceState(); h.advanceFrame(0); await h.run;
+});
 
 test('unlearned attack announces the lesson on its disabled button', async () => {
   const h = await harness();
@@ -183,6 +233,35 @@ test('collision publishes the settled score at the last displayed progress in bo
     assert.equal(h.cs.steam.score, h.metrics.rank.at(-1).score);
     h.sleeps[0].resolve(); await h.run;
   }
+});
+
+test('damage protection lasts for active play time and the board extension costs no rank progress', async () => {
+  const progress = [];
+  for (const recoveryBonus of [0, .3]) {
+    const h = await harness({ manual: true, paused: false, recoveryBonus,
+      craft: { mode: 'tournament', chapter: 1, steamSeconds: 600 } });
+    await h.startCountdown(); h.countdown.resolve(); await flush();
+    const heart = h.nodes.get('div.dodge-heart');
+    for (let i = 0; i < 200; i++) h.advanceFrame(10);
+    h.hitNextBullet(); h.advanceFrame(10);
+    assert.equal(h.cs.steamLive.hits, 1);
+    assert(heart.classList.contains('shield'), 'visible on the hit frame');
+    h.setPaused(true); h.advanceFrame(5000); h.setPaused(false);
+    for (let i = 0; i < (1.2 + recoveryBonus) * 100 - 1; i++) h.advanceFrame(10);
+    assert(heart.classList.contains('shield'), 'protected through the penultimate frame');
+    h.hitNextBullet(); h.advanceFrame(5);
+    assert.equal(h.cs.steamLive.hits, 1, 'a touching bullet cannot hit early');
+    h.advanceFrame(10);
+    assert.equal(h.cs.steamLive.hits, 2, 'contact hits on the first frame after expiry');
+    for (let i = 0; i < 31; i++) h.advanceFrame(50);
+    assert(!heart.classList.contains('shield') && !heart.classList.contains('shield-dim'));
+    while (h.frames.size) h.advanceFrame(10);
+    await flush();
+    assert.equal(h.cs.steam.hits, 2);
+    progress.push(h.cs.steam.unhitFraction);
+    h.sleeps[0].resolve(); await h.run;
+  }
+  assert(Math.abs(progress[0] - progress[1]) < 1e-6);
 });
 
 test('grazes and refreshes that clear bullets contribute as they happen', async () => {

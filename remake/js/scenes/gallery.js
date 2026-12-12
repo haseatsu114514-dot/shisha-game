@@ -442,7 +442,10 @@ export function openGallery() {
         else if (entry.cg) button.append(thumbnail(cgThumbUrl(entry.cg) || cgUrl(entry.cg)));
         else if (entry.kind === "comic") button.append(thumbnail(entry.pages[0]));
         else if (entry.photo) {
-          const thumb = printedPurikura(entry.photo, photoName); thumb.classList.add("gal-photo-thumb"); button.append(thumb);
+          const thumb = printedPurikura(entry.photo, photoName);
+          thumb.classList.add("gal-photo-thumb");
+          if (thumb.dataset.doodle === "own") thumb.classList.add("gal-doodle-thumb");
+          button.append(thumb);
         }
         else button.append(el("span.gal-media-symbol", { text: "PHOTO" }));
         button.append(el("span.gal-caption", { text: entry.title }));

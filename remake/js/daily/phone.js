@@ -616,8 +616,8 @@ function limeFace(account) {
   const known = id && id !== "???" && (state.met[id] || id === "sumi");
   // お仕事用は営業姿、私用は私服の顔（名前 limeName と揃える）
   const url = known ? faceIconUrl(account !== id ? PRIVATE_ACCOUNTS[id].face : id) : null;
-  // 採用済みカスタムアイコンはお仕事用アカウントだけに使う（私用は正体保護のため従来どおり）
-  const custom = known && account === id ? customLimeIconUrl(id) : null;
+  // 仕事用・私用で別のアイコンを使い、面識のないアカウントは頭文字を出す。
+  const custom = known ? customLimeIconUrl(account) : null;
   return { known, url, custom };
 }
 
@@ -638,7 +638,7 @@ function avatar(account, small = false) {
   return el(`span.${cls}.blank`, { text: [...name][0] || "？" });
 }
 
-const text = (raw) => formatHtml(hooks.interpolate ? hooks.interpolate(String(raw)) : String(raw));
+const text = (raw) => formatHtml(hooks.interpolate ? hooks.interpolate(String(raw)) : String(raw), { phraseWrap: true });
 
 // ================================================================ 受信箱（オーナー指定: 朝は通知だけ・読みたい時に開く）
 // 朝に届いたメッセージは state.inbox に積むだけ。HUD の LIME アイコンに未読件数を出し、
@@ -858,11 +858,6 @@ function inviteState(item, opts = {}) {
   if (!invitationAvailable(m, opts) || state.phase !== "daily" || item.day !== state.day || state.slot > slot) return "expired";
   if (state.pendingInvite) return "busy";
   return "open";
-}
-
-export function plannerInvitations(opts) {
-  return (state.inbox || []).filter(item => !item.done && !item.result && item.msg?.type === "invitation" && inviteState(item, opts) === "open")
-    .map(item => ({ day: item.day, slot: replySlot(item.msg), sender: item.msg.sender }));
 }
 
 /** 通常の店訪問と場所が一致する、有効で返事待ちの誘いのみ対象。 */

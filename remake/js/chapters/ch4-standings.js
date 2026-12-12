@@ -4,7 +4,7 @@ import { faceIconUrl, portraitInfo } from "../core/data.js";
 import { el } from "../core/util.js";
 import { state } from "../core/state.js";
 import { modal } from "../core/ui.js";
-import { voteStack, judgePanel, judgeLegend } from "../craft/tournament-graphics.js";
+import { contestStack, contestScale, judgePanel, judgeLegend } from "../craft/tournament-graphics.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { contestCeremony, tournamentStylesReady } from "../craft/tournament-show.js";
 import { CH4_CONTESTANTS, chapterFourJudges, chapterFourStandings } from "./ch4-tournament-state.js";
@@ -28,6 +28,9 @@ function avatar(id) {
     : el("span.ch2-contest-avatar", { "aria-hidden": "true", text: chapterFourNameOf(id).slice(0, 2) });
 }
 
+// 審査員の札にも顔を出す（第2・3章の板と同じ。縦画面では名前の代わりに顔と持ち点の目盛りで見せる）。
+const judgeFace = id => { const face = avatar(id); face.classList.add("judge-face"); return face; };
+
 export function chapterFourStandingsView(p, { rows = chapterFourStandings(p), notes = null, test = "ch4-standings", final = false } = {}) {
   const judges = chapterFourJudges(p);
   const lead = notes || [NOTES[Math.max(0, Math.min(NOTES.length - 1, p.voted - 1))]];
@@ -36,13 +39,13 @@ export function chapterFourStandingsView(p, { rows = chapterFourStandings(p), no
     reason ? el("div.tournament-result-reason", { text: reason, dataset: { test: "tournament-result-reason" } }) : null,
     ...lead.map(text => el("p.ch2-contest-note", { text })),
     p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
-    el("section.ch2-contest-board", [judgeLegend(judges, chapterFourNameOf), el("ol.ch2-contest-ranking", rows.map(row =>
+    el("section.ch2-contest-board", { style: contestScale(rows, judges) }, [judgeLegend(judges, chapterFourNameOf), el("ol.ch2-contest-ranking", rows.map(row =>
       el(`li.ch2-contest-rival${row.id === "hajime" ? ".me" : ""}`, { dataset: { contestant: row.id, rank: String(row.rank) } }, [
         el("b.rank-medal", { text: String(row.rank) }), avatar(row.id), el("span", { text: chapterFourNameOf(row.id) }),
-        voteStack(p.votes, row.id, "ch2-contest-stack", judges),
+        contestStack(p.votes, row.id, judges, p.baseVotes || {}),
         el("strong", [String(row.points), el("small", { text: "pt" })]),
       ])))]),
-    judgePanel(p.votes, judges, { name: chapterFourNameOf, cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
+    judgePanel(p.votes, judges, { name: chapterFourNameOf, face: judgeFace, cls: ".ch2-contest-judges", craft: final ? p.craft : null }),
   ]);
 }
 

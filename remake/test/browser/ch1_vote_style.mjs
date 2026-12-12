@@ -52,16 +52,16 @@ await suite("ch1-vote-style", async (check) => {
     assert.match(await ruleText(page), /その回までに仕上げた工程/, "リニューアルへ戻すと、いままでの規則");
   });
 
-  await check("venue-menu-rereads-scoring", async (page) => {
+  // 大会の規則は MENU から外した（#4871 オーナー決定 2026-12-06。C.STATION の導線で読む）。会場の MENU にも出ない
+  await check("venue-menu-has-no-rules", async (page) => {
     await startTournament(page, { auto: null });
     await page.locator(t("hud-menu")).click({ timeout: LONG });
-    await page.locator(t("menu-tab-system")).click();
-    await page.locator(t("menu-rules")).click();
-    const rules = page.locator(t("rule-sheet"));
-    assert.match(await rules.innerText(), /審査員3人が各10点.*どこで何点入れるかは審査員次第.*その回までに仕上げた工程/);
-    await page.locator(t("rule-sheet-close")).click();
+    await page.locator(t("menu-close")).waitFor();
+    assert.equal(await page.locator(t("menu-rules")).count(), 0);
+    assert.equal(await page.locator(t("menu-tab-system")).count(), 0);
+    await page.locator(t("menu-close")).click();
     assert(await page.locator(".bench").isVisible());
-    assert.equal((await voteAttempt(page)).voted, 0, "規則の確認で試合の工程を進めない");
+    assert.equal((await voteAttempt(page)).voted, 0, "MENU を開いても試合の工程を進めない");
   });
 
   await check("sakurai-match-attack-band-and-board", async (page) => {

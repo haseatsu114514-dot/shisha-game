@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { scheduleChapterTwoTrpgNight } from "../js/chapters/ch2-progress.js";
-import { kuraudoStickerDue } from "../js/core/ryuji-visit.js";
+import { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY } from "../js/core/ryuji-visit.js";
 import { bondAfterNext, markBondAfterRead } from "../js/core/bond-after.js";
 
 const root = new URL("../../", import.meta.url);
@@ -63,7 +63,7 @@ const mocks = {
   "../daily/shop.js": { openShop: async () => null },
   "./ch2-purikura.js": { offerAgehaPurikura: async () => true },
   // MELTY PUFFでのクラウドの挨拶回の後日（#3468 A案）。判定は実物を使う
-  "../core/ryuji-visit.js": { kuraudoStickerDue },
+  "../core/ryuji-visit.js": { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY },
   // #3693 ♥5後の会話。判定は本物を使い、台本の読み込みは何もしない（このテストの保存は締めくくり前）
   "../core/bond-after.js": { bondAfterNext, markBondAfterRead, loadBondAfterScenes: async () => {} },
   // あげはの♥3の質問（#1988）は affinity_stages.mjs で確認する。ここでは質問が無い通常訪問だけを見る
@@ -76,7 +76,7 @@ const mocks = {
       if (mode === "cancel") return false;
       (state.finales ||= {})[id] = { route: "friend" }; return true;
     } },
-  "./ch2-outings.js": { CITY_OUTINGS: [], CITY_SHOP: { id: "ch2_shop" }, knownCityOutings: () => [], introduceCitySpot: () => false, outingDialogue: () => null, recordOutingVisit: () => {} },
+  "./ch2-outings.js": { CITY_HALL: { id: "ch2_tournament_hall", unavailable: "今は用がない" }, CITY_OUTINGS: [], CITY_SHOP: { id: "ch2_shop" }, knownCityOutings: () => [], introduceCitySpot: () => false, outingDialogue: () => null, recordOutingVisit: () => {} },
   "./ch2-city-data.js": { MAP: { day: "map" }, STOPS: ids.map(id => ({ id, name: id })), ROOMS: Object.fromEntries(ids.map(id => [id, id])) },
   "./ch2-progress.js": { dayOneProgress: () => ({ startDay: 15 }), recordCityVisit: () => {}, scheduleChapterTwoTrpgNight },
   // 地元の店で読む第2章の本編（VOL13）は ch2_story_visits.mjs で確認する
@@ -470,6 +470,17 @@ assert.equal(module.namespace.PREPARATION_SPOTS.find(s => s.charId === "ageha").
 for (const [id, closedOn] of Object.entries(module.namespace.CH2_CLOSED_ON)) {
   assert.equal(Array.from({ length: 12 }, (_, i) => 16 + i).filter(day => day % 7 === closedOn).length, 1, id);
 }
+// 挨拶を逃しても定休日に会える。店は挨拶済みのその日も閉まり、翌日から通常営業に戻る。
+const ryujiSchedule = { chapter: 2, day: 16, slot: 0, met: { ageha: true, kumicho: true },
+  flags: { _ch2_day1: { startDay: 15 }, _ageha_first_purikura: true } };
+assert.equal(ryujiShopClosedForMelty(ryujiSchedule), true);
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, day: 17 }), false);
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, day: 21 }), true);
+ryujiSchedule.flags._ryuji_melty_greeting = true;
+ryujiSchedule.flags._ryuji_melty_visit = "2:16:0";
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, slot: 1 }), true);
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, day: 17 }), false);
+
 console.log("PASS: kumicho/kuraudo small-talk rotation with greetings, ♥5 finale after the visit list, weekly closing day");
 
 // Entering preparation after the initial deliveries must not create TRPG appointments

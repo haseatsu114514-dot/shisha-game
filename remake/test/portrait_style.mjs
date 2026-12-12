@@ -214,7 +214,7 @@ test('settings omit the loading comic preference and players always get comics (
  assert.equal(loading.comicLoadingRequired(),true,'an old saved preference is ignored for players');
 });
 test('settings keep their sections without the developer-facing controls',()=>{
- assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['音','文字と演出','セーブの引っ越し']); // よく触る順・引っ越しは最後（#4871）
+ assert.deepEqual(Array.from(modalArgs.body.children.filter(n=>n.selector==='h4.cfg-heading'),n=>n.text),['音','文字と演出']); // よく触る順。セーブの引っ越しは設定から外し、タイトルの DATA だけ（#4871）
  for(const id of RETIRED_CONTROLS) assert.equal(find(modalArgs.body,id),undefined,id);
  assert.equal(find(modalArgs.body,'cfg-fast-daily'),undefined);
 });
@@ -366,6 +366,9 @@ for(const choice of ['new','classic']) {
  });
 }
 const workerSource=await read('js/craft/worker.js');
+test('retired front-view heat scene stays out of the runtime asset manifest', () => {
+ assert(!JSON.stringify(manifest).includes('hajime_heat_scene'));
+});
 const workerScenesSource=await read('js/craft/worker-scenes.js');
 for(const choice of ['new','classic']) {
  state.config.portraitStyle=choice;
@@ -379,7 +382,7 @@ for(const choice of ['new','classic']) {
   nodes.push(n);return n;
  };
  const ctx=vm.createContext({el:layoutEl,setTimeout,clearTimeout,portraitInfo:(...args)=>{calls.push(args);return data.portraitInfo(...args);},
-  bgUrl:()=>null,makingUrl:()=>null,timeOfDay:()=> 'day',standHeight:()=>20,standArt:()=>layoutEl('img.art'),artImg:()=>layoutEl('img.art'),
+  bgUrl:()=>null,imgFileUrl:path=>path,makingUrl:()=>null,timeOfDay:()=> 'day',standHeight:()=>20,standArt:()=>layoutEl('img.art'),artImg:()=>layoutEl('img.art'),
   buildWorkerHoles:()=>({root:layoutEl('div.holes'),show(){},reset(){},prepare:async()=>{}}),
   imageReady:async url=>{loaded.push(url);return true;},sceneArtUrls:()=>[]});
  vm.runInContext(executable(workerScenesSource),ctx);

@@ -867,7 +867,6 @@
   "hajime_craft_pack.png",
   "hajime_craft_pull.png",
   "hajime_craft_pull_rest.png",
-  "hajime_heat_scene.png",
   "hajime_steam_wait.png",
   "heat_carrier.png",
   "heat_cube_cold.png",
@@ -2834,13 +2833,6 @@
    1.0,
    1.5
   ],
-  "hajime_heat_scene.png": [
-   0.0,
-   0.0,
-   1.0,
-   1.0,
-   0.593
-  ],
   "hajime_steam_wait.png": [
    0.4372,
    0.132,
@@ -4175,7 +4167,6 @@
   "ui/making/hajime_craft_pack.png",
   "ui/making/hajime_craft_pull.png",
   "ui/making/hajime_craft_pull_rest.png",
-  "ui/making/hajime_heat_scene.png",
   "ui/making/hajime_steam_wait.png",
   "ui/making/heat_carrier.png",
   "ui/making/heat_cube_cold.png",
@@ -4397,7 +4388,7 @@
    "src": "img/ui/lime/images/im_kumicho_tools.webp",
    "width": 960,
    "height": 720,
-   "alt": "神崎煙草店の、冷えたトングと整理された炭受け",
+   "alt": "侠煙堂の、冷えたトングと整理された炭受け",
    "preview": "［画像］店の道具",
    "allowed_accounts": null
   },
@@ -6174,7 +6165,7 @@
    },
    "hajime": {
     "box": [
-     389,
+     372,
      54,
      211
     ],

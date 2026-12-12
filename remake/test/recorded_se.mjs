@@ -33,7 +33,10 @@ async function boot({ fail = false, deferred = false } = {}) {
     createBiquadFilter() { return new Node(); }
     createOscillator() { oscillatorCount++; return new Node(); }
     createBufferSource() { return new Node(); }
-    createBuffer(_channels, n) { return { getChannelData: () => new Float32Array(n) }; }
+    createBuffer(_channels, length, sampleRate) {
+      const samples = new Float32Array(length);
+      return { duration: length / sampleRate, getChannelData: () => samples };
+    }
     async decodeAudioData(buffer) { return { file: bytes.get(buffer), duration: 1.28 }; }
     addEventListener() {}
   }
@@ -62,6 +65,45 @@ async function boot({ fail = false, deferred = false } = {}) {
     context: () => audioContext,
     visibility(hidden) { document.hidden = hidden; listeners.get("visibilitychange")(); },
   };
+}
+
+{
+  const { audio, config, sources, requests, visibility } = await boot();
+  audio.SE.steamFire("laser");
+  assert.equal(sources.length, 0, "steam respects autoplay permissions");
+  audio.unlockAudio({ warm: false });
+  audio.SE.prepareSteam();
+  const kinds = ["shot", "volley", "light-bar", "charge", "laser"];
+  for (const kind of kinds) audio.SE.steamFire(kind);
+  audio.SE.steamHit();
+  audio.SE.steamGraze();
+  assert.equal(sources.length, 7, "each layered cue uses one source");
+  const buffers = sources.map(source => source.buffer);
+  assert.equal(new Set(buffers).size, 7);
+  for (const buffer of buffers) {
+    const samples = buffer.getChannelData(0);
+    assert(samples.every(Number.isFinite));
+    const peak = samples.reduce((max, s) => Math.max(max, Math.abs(s)), 0);
+    assert(peak >= .2 && peak < .65, "audible cue with mix headroom");
+    assert(Math.abs(samples[0]) < .001 && Math.abs(samples.at(-1)) < .001, "no hard cut at either end");
+  }
+  const [shot, volley, bar, charge, laser, hit, graze] = buffers;
+  assert(shot.duration < volley.duration && bar.duration > shot.duration);
+  assert(charge.duration > volley.duration && laser.duration > charge.duration);
+  assert(hit.duration > graze.duration);
+  audio.SE.steamFire("volley", false);
+  assert.equal(sources.at(-1).buffer, volley, "follow-up beats reuse the sample");
+  assert(sources.at(-1).playbackRate.value < 1, "follow-up differs from first beat");
+  sources.at(-1).onended();
+  assert(sources.at(-1).disconnected);
+  config.mute = true;
+  audio.SE.steamFire("laser");
+  config.mute = false;
+  visibility(true);
+  audio.SE.steamHit();
+  assert.equal(sources.length, 8, "muted and hidden gameplay remain silent");
+  assert.equal(requests.length, 0, "steam sounds work without downloads");
+  console.log("PASS steam: distinct PCM, sample reuse and cleanup, autoplay/mute/visibility and no network");
 }
 
 const loaded = await boot();

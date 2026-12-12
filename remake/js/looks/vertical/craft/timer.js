@@ -9,6 +9,7 @@
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
+import { sessionAtBench } from "../../../craft/session.js";
 import { textOf } from "../frame.js";
 import { speech } from "./tutorial.js";
 
@@ -117,8 +118,10 @@ export const timerView = {
     return {
       pic, ctrl,
       spots: { timer: ktimer, lcd, dial: [tMin, tSec], presets: presets[0].parentElement, set: [presets[0].parentElement, tMin, tSec], start: tStart },
-      // 大会とリハーサルは、本編も練習の決まった時間を案内しない（craft/session.js の explainStepOnce）
-      coach: (bench) => ["tournament", "rehearsal"].includes(bench.dataset.mode) ? "時間を決めたら、スタートだ" : "時間を決めろ。迷ったら5分",
+      // 大会とリハーサルは、本編も練習の決まった時間を案内しない（craft/session.js の explainStepOnce）。
+      // 雨の日は、湿気で熱が入りにくい（RNY02。蒸らし後の温度が晴れの日より低い）ので、長めに蒸らすよう言う
+      coach: (bench) => sessionAtBench(bench)?.environment?.rainy ? "雨で熱が入りにくい。いつもより長めに蒸らせ"
+        : ["tournament", "rehearsal"].includes(bench.dataset.mode) ? "時間を決めたら、スタートだ" : "時間を決めろ。迷ったら5分",
       thermo: (bench) => {
         const node = panel?.querySelector(".thermo.steam-temperature") || bench.querySelector(".thermo.steam-temperature");
         const range = textOf(panel?.querySelector('[data-test="steam-forecast-text"]'));

@@ -26,7 +26,7 @@ export function heatPracticeOf(picks = []) {
 
 function holesPractice(holes) {
   if (holes?.holeSizes?.shallow > 0) return "次の練習：浅い穴を減らすため、針を押してから少し待って離そう。";
-  if (holes && holes.sizeStab < Math.min(holes.evenness, holes.precision)) return "次の練習：穴の大きさをそろえるため、最初と同じ長さで針を離そう。";
+  if (holes && holes.sizeStab < Math.min(holes.evenness, holes.precision)) return "次の練習：穴の大きさを揃えるため、最初と同じ長さで針を離そう。";
   return "次の練習：穴あけは、針が目印に重なったところで押そう。";
 }
 
@@ -39,14 +39,10 @@ function temperaturePractice(cs, label, result, hot, cold) {
   if (!hot && !cold) return `次に変える一つ：${label}は温度計が適温帯に入ったところで仕上げよう。`;
   if (label === "提供") return `次に変える一つ：提供は${hot ? "下げ吸いを一口して、少し下げて" : "上げ吸いを一口して、少し熱を戻して"}から仕上げよう。`;
   const count = result.coals;
-  const place = result.coalsDetail?.place;
   if (hot && count === 0) return `次に変える一つ：${label}は温度計が適温帯まで下がるのを待ってから、一口吸おう。`;
-  if (hot) return place === "outer" || count === 1
-    ? `次に変える一つ：${label}は少し下げて仕上げられるよう、交換する炭を一つ減らそう。`
-    : `次に変える一つ：${label}は少し下げて仕上げられるよう、交換する炭を外寄りに置こう。`;
-  if (count === coalCount(cs) && place === "inner") return `次に変える一つ：${label}は温度が落ちる前に、味を確かめる一口を始めよう。`;
+  if (hot) return `次に変える一つ：${label}は少し下げて仕上げられるよう、交換する炭を一つ減らそう。`;
   return count === coalCount(cs)
-    ? `次に変える一つ：${label}は少し熱を戻して仕上げられるよう、交換する炭を内寄りに置こう。`
+    ? `次に変える一つ：${label}は温度が落ちる前に、味を確かめる一口を始めよう。`
     : `次に変える一つ：${label}は少し熱を戻して仕上げられるよう、交換する炭を一つ増やそう。`;
 }
 
