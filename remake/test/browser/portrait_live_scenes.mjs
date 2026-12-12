@@ -700,6 +700,102 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await tab.getAttribute("aria-current"), "true");
   }, options);
 
+  async function startTetsuko(page, { guide = false } = {}) {
+    await native(page, "tetsuko");
+    await button(page, "tetsuko-title").waitFor();
+    await button(page, guide ? "tetsuko-title-guide" : "tetsuko-start").tap();
+    await page.locator('[data-test="tetsuko-time-screen"][data-title=""]').waitFor();
+  }
+
+  await check("tetsuko-title-back-keeps-visit-and-food", async page => {
+    await start(page, { chapter: 3, day: 40, met: { minto: true } });
+    const before = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      localStorage.setItem("suien_activity_tutorial_tetsuko_time_portrait", "1");
+      state.flags._ch3_outings = { tetsuko: 5 };
+      state.flags._tetsuko_time = { playedDay: 38, visitors: { visits: { calico: 1 }, foodDay: 39, servings: 3, meal: "bonito" } };
+      return state.flags._tetsuko_time;
+    });
+    const open = () => page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const t = await import("./js/minigames/tetsuko-time.js");
+      window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
+    });
+    await open();
+    await native(page, "tetsuko");
+    await button(page, "tetsuko-title").waitFor();
+    assert(await button(page, "activity-tutorial").isHidden());
+    await button(page, "tetsuko-title-back").tap();
+    const after = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const t = await import("./js/minigames/tetsuko-time.js");
+      const settlement = t.settleTetsukoTime(state, await window.catVisit);
+      return { settlement, record: state.flags._tetsuko_time, available: !t.tetsukoPlayedToday(state) };
+    });
+    assert.deepEqual(after, { settlement: { committed: false }, record: before, available: true });
+
+    // 既読でもタイトルで説明を選ぶと、ましろがもう一度案内する。
+    await open();
+    await startTetsuko(page, { guide: true });
+    const tutorial = button(page, "activity-tutorial");
+    await tutorial.waitFor();
+    assert.equal(await tutorial.getAttribute("data-speaker"), "mashiro");
+    await button(page, "activity-tutorial-skip").tap();
+    await tutorial.waitFor({ state: "hidden" });
+    assert(await button(page, "tetsuko-book").isHidden());
+    await button(page, "tetsuko-more").tap();
+    await button(page, "tetsuko-watch-view").tap();
+    await button(page, "tetsuko-time-back").waitFor({ state: "hidden" });
+    assert(await button(page, "tetsuko-rare-arrival").isHidden());
+    assert(await page.locator('.tt-visitor[data-meal="true"] .tt-guest-name').isHidden(), "眺める時はレア猫の名札も隠す");
+    // 眺めると庭が広がる。足元も庭と一緒に動き、足あとは2つとも欠けずに残る。
+    const yard = await page.locator(".tt-yard").boundingBox();
+    const visitor = await page.locator('.tt-visitor[data-meal="true"] img').boundingBox();
+    assert(visitor && Math.abs(visitor.y + visitor.height - (yard.y + yard.height * .78)) < 3, "来客の足が路地に着く");
+    const tracks = page.locator(".tt-visitor-tracks svg");
+    assert.equal(await tracks.count(), 2);
+    for (const paw of await tracks.all()) {
+      const box = await paw.boundingBox();
+      assert(box && box.width > 0 && box.x >= yard.x && box.x + box.width <= yard.x + yard.width &&
+        box.y >= yard.y && box.y + box.height <= yard.y + yard.height);
+    }
+    await page.touchscreen.tap(160, 210);
+    await button(page, "tetsuko-time-back").tap();
+    await button(page, "tetsuko-quit-confirm").tap();
+    await button(page, "tetsuko-time-screen").waitFor({ state: "detached" });
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("tetsuko-paws-rest-on-furniture", async page => {
+    // ご機嫌ななめの朝は普段の座り姿でベンチにいる。誘う前から座布団に乗る。
+    await start(page, { chapter: 3, day: 34, slot: 0 });
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const t = await import("./js/minigames/tetsuko-time.js");
+      state.flags._ch3_outings = { tetsuko: 5 };
+      state.flags._tetsuko_time = { props: { bench: "cushion", floor: "scratcher", bed: "box" } };
+      window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
+    });
+    await startTetsuko(page, { guide: true });
+    await button(page, "activity-tutorial").waitFor();
+    for (const size of [tall, { width: 320, height: 568 }]) {
+      await page.setViewportSize(size);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const rect = selector => page.locator(selector).boundingBox();
+      const mat = await rect('.tt-slot[data-prop="cushion"] .tt-prop-back');
+      const paws = await rect(".tt-cat");
+      const board = await rect('.tt-slot[data-prop="scratcher"] .tt-prop-back');
+      const box = await rect('.tt-slot[data-prop="box"] .tt-prop-back');
+      const yard = await rect(".tt-yard");
+      const seat = (mat.y + mat.height - yard.y) / yard.height;
+      assert(seat > .57 && seat < .60, "座布団の底辺が裏口のベンチに載る");
+      const level = (paws.y + paws.height - mat.y) / mat.height;
+      assert(level > .5 && level < .85 && Math.abs(paws.x + paws.width / 2 - mat.x - mat.width / 2) < 1,
+        "てつこの足が座布団の中央に載り、下まで沈まない");
+      assert(board.x >= yard.x && board.x + board.width <= box.x && box.x + box.width <= yard.x + yard.width,
+        "爪とぎと箱が別々の足場になり、箱の端まで画面に収まる");
+    }
+  }, options);
+
   await check("tetsuko-stock-between-daily-visits", async page => {
     await start(page, { chapter: 3, day: 34, money: 1000, met: { minto: true } });
     const tap = id => button(page, "tetsuko-" + id).tap();
@@ -710,7 +806,7 @@ await suite("portrait_live_scenes", async check => {
         state.day += days;
         window.catVisit = t.openTetsukoTime({ value: state, visitKey: t.tetsukoVisitKey(state) });
       }, days);
-      await native(page, "tetsuko");
+      await startTetsuko(page);
     };
     const leave = async () => {
       await tap("time-back");
@@ -767,7 +863,7 @@ await suite("portrait_live_scenes", async check => {
     await start(page, { chapter: 5, day: 80, money: 2000, met: { minto: true, mashiro: true } });
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
-      localStorage.setItem("suien_activity_tutorial_tetsuko_time", "1");
+      localStorage.setItem("suien_activity_tutorial_tetsuko_time_portrait", "1");
       Object.assign(state.flags, {
         _ch2_region: "tokyo", _ch3_outings: { tetsuko: 5 }, _tetsuko_name_known: true,
         _tetsuko_time: { playedDay: 38, visitors: { visits: { calico: 1 }, foodDay: 39, servings: 3, meal: "bonito" } },
@@ -777,7 +873,7 @@ await suite("portrait_live_scenes", async check => {
     });
     const choice = button(page, "vt-tokyo-mukai-tetsuko");
     await choice.tap();
-    await native(page, "tetsuko");
+    await startTetsuko(page);
     await button(page, "tetsuko-guest-mint").tap();
     await button(page, "tetsuko-time-back").tap();
     await button(page, "tetsuko-quit-confirm").tap();
@@ -799,7 +895,7 @@ await suite("portrait_live_scenes", async check => {
       state.flags._tetsuko_time = { affection: JOY_MAX, gifts: BOND_GIFTS.map(gift => gift.id), peaks: 13 };
       void (await import("./js/minigames/tetsuko-time.js")).openTetsukoTime({ value: state, visitKey: "visit" });
     });
-    await native(page, "tetsuko");
+    await startTetsuko(page);
     await page.setViewportSize({ width: 390, height: 664 });
     // 初回は ましろ の説明が先に出る（他のミニゲームの検査と同じく、読み飛ばしてから操作する）。
     const guide = button(page, "activity-tutorial").filter({ hasText: "ましろ" });
@@ -813,6 +909,7 @@ await suite("portrait_live_scenes", async check => {
     const close = await closeHelp.boundingBox();
     assert(help.y + help.height <= close.y + 1 && close.y + close.height <= 664, "the help text and close button have separate space");
     await closeHelp.tap();
+    await button(page, "tetsuko-more").tap();
     await button(page, "tetsuko-book").tap();
     const book = button(page, "tetsuko-book-panel");
     assert.match(await book.locator(".tt-book-spread").evaluate(spread => getComputedStyle(spread).backgroundImage), /linear-gradient/,

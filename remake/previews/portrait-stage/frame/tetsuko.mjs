@@ -28,6 +28,8 @@ async function pose(name) {
   // 止め絵は指の代わりに合成の入力を送る。合成の入力では「指をつかまえる」処理（setPointerCapture）が使えないので、止め絵の間だけ何もしない物に替える
   Element.prototype.setPointerCapture = () => {};
   await until(() => document.querySelector(test("time-screen")));
+  await until(() => document.querySelector(test("start")));
+  document.querySelector(test("start")).click();
   await wait(1600); // 入った時の演出を待つ
   if (name === "pet") { // なでる: 3回なでて、ごろごろ
     const cat = document.querySelector(test("cat"));
@@ -90,6 +92,7 @@ async function play() {
     const visitKey = tetsukoVisitKey(value);
     const result = await openTetsukoTime({ value, visitKey, ...(shot ? { signal: stillScene.signal } : {}) });
     if (shot) return; // 止め絵は、作った場面の写しを残して終わり（pose）
+    if (result?.cancelled) { tellParent("leave", { game: "tetsuko" }); continue; }
     settleTetsukoTime(value, result); // 値の中の記録だけを進める（保存はしない）
     value.day += 1; // 同じ日は一度だけなので、次の日にして入口へ戻す
     // 「帰る」: 本編では裏口から店へ戻る。試作では次の日の裏口へ戻し、枠に知らせる

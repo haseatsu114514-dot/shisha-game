@@ -27,6 +27,14 @@ async function loadSlot(page) {
   await arm(page);
 }
 
+async function startTetsuko(page) {
+  await page.locator(dt("tetsuko-title")).waitFor({ timeout: 60000 });
+  await page.locator(dt("tetsuko-start")).click();
+  const screen = page.locator(dt("tetsuko-time-screen") + '[data-title=""]');
+  await screen.waitFor();
+  return screen;
+}
+
 async function seed(page, extraFlags = {}) {
   page.setDefaultTimeout(30000);
   await page.evaluate(async extraFlags => {
@@ -153,8 +161,7 @@ await suite("ch3-tokyo-daily", async check => {
     const mid = await get(page);
     await page.locator(dt("tokyo-tetsuko-game")).click();
     // 初回の段階会話（撫でる／餌の選択は先頭を選ぶ）→ ふれあいの画面。
-    const screen = page.locator(dt("tetsuko-time-screen"));
-    await screen.waitFor({ timeout: 60000 });
+    const screen = await startTetsuko(page);
     assert.equal(await screen.getAttribute("data-stage"), "0", "First visit: still keeping her distance");
     assert.match(await page.locator(dt("tetsuko-mood")).getAttribute("aria-label"), /今日は/);
     assert((await page.locator(dt("tetsuko-caption")).innerText()).trim().length > 0, "She reacts as soon as the screen opens");
@@ -202,8 +209,7 @@ await suite("ch3-tokyo-daily", async check => {
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
-    const screen = page.locator(dt("tetsuko-time-screen"));
-    await screen.waitFor({ timeout: 60000 });
+    const screen = await startTetsuko(page);
     const nameEvent = await page.evaluate(async () => ({
       known: window.__remake.state.flags._tetsuko_name_known,
       heard: (await import("./js/vn/engine.js")).backlog().map(line => line.text).join(" "),
@@ -240,9 +246,9 @@ await suite("ch3-tokyo-daily", async check => {
     await help.waitFor();
     await help.click();
     await page.locator(dt("tokyo-tetsuko-game")).click({ timeout: 60000 });
-    const screen = page.locator(dt("tetsuko-time-screen"));
-    await screen.waitFor({ timeout: 60000 });
+    const screen = await startTetsuko(page);
     // もようがえ: 箱を選ぶと置ける場所が光り、床をタップすると置ける。
+    await page.locator(dt("tetsuko-more")).click();
     await page.locator(dt("tetsuko-decor")).click();
     await page.locator(dt("tetsuko-decor-panel")).waitFor();
     await page.locator(dt("tetsuko-item-box")).click();

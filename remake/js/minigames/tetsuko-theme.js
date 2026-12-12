@@ -53,7 +53,7 @@ function frameSvg() {
  */
 export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   // 題の札。ロゴの絵（tk_logo）が届いていれば、CSS が絵を出して字を見えなくする（字は残る）。
-  // 左上の札は、絵の時は読み上げで題を読む（role="img"）。演出の札は飾りなので読み上げない。
+  // タイトルの札は、絵の時は読み上げで題を読む（role="img"）。演出の札は飾りなので読み上げない。
   const plate = (extra = "", attrs = { "aria-hidden": "true" }) => el(`div.tt-logo${extra}`, attrs, [
     el("i.tt-logo-ear.l"), el("i.tt-logo-ear.r"), el("i.tt-logo-paw"),
     el("b.tt-logo-title", { text: title }), el("small.tt-logo-roman", { text: roman }),
@@ -76,7 +76,7 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
     onIntroEnd = null;
     callback?.();
   }
-  // 真ん中の題が、左上の札の位置へ収まる（札の位置は字の幅で変わるので、出した後に測る）。
+  // 真ん中の題が、タイトルの札の位置へ収まる（札の位置は字の幅で変わるので、出した後に測る）。
   function aim() {
     if (!host || !card) return;
     const box = host.getBoundingClientRect(), at = logo.getBoundingClientRect();

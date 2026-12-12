@@ -776,7 +776,7 @@ async function playTetsukoTime(outing, visitKey, owner) {
   if (stageRead && !await readPlain(outingDialogueId(state, outing), bg, owner)) return;
   if (state !== owner) return;
   const result = await openTetsukoTime({ value: state, visitKey, bg: BG(bg), isCurrent: () => state === owner });
-  if (state !== owner) return;
+  if (state !== owner || result?.cancelled) return;
   // 段階会話を読み終えていれば、画面ですぐ帰っても会話の分は確定する（「少し構っていく」と同じ）。
   settleTetsukoVisit(outing, { ...result, visitKey, meaningful: stageRead || !!result?.meaningful });
 }
