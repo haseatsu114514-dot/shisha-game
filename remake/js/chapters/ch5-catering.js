@@ -10,12 +10,13 @@ import { modal, setBg, toast } from "../core/ui.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { addMoney, addStamina, earnStat } from "../core/stats.js";
-import { deliverLimeMessage, registerLimeReplyAction } from "../daily/phone.js";
+import { setPhoneBadge } from "../daily/hud.js";
+import { deliverLimeMessage, registerLimeReplyAction, unreadCount } from "../daily/phone.js";
 import { cateringBusinessOpen } from "./ch5-catering-origin.js";
 import { grantKujiTickets } from "../daily/kuji-tickets.js";
 import {
   CATERING_SPOT_ID, CATERING_PIN, CATERING_STAMINA, CATERING_SCENE_IDS, JOB_DAYS,
-  cateringState, cateringRequestById, cateringRequestDue, recordCateringOffer, expireCatering, acceptCatering, declineCatering,
+  cateringState, cateringSeason, cateringRequestById, cateringRequestDue, recordCateringOffer, expireCatering, acceptCatering, declineCatering,
   cateringJob, cateringSlotBlock, cateringFit, settleCatering, cateringSceneId, cateringCloseId, cateringServedTotal, cateringDelegation, cateringDelegationBlock, delegateCatering, CATERING_ADVICE,
   settleDelegatedCatering, closeCatering, isTsumugiCateringAway, cateringFirstRoundComplete,
 } from "./ch5-catering-model.js";
@@ -38,7 +39,7 @@ function requestMessage(entry, value) {
     messages: [
       ...(repeat ? [`${entry.place}から、また出張の予約だ。${slotWord(entry)}の会な`, "前と同じ好みで頼みたいそうだ"] : [opening, ...entry.lime]),
       `手取りは${entry.payout.toLocaleString()}円だ`,
-      "自分で行っても、つむぎに任せてもいい。店の段取りは、お前に任せる",
+      "自分で行っても、つむぎに任せてもいい。tonariで直接、段取りを決めてもいいぞ",
       ...(first ? ["自分で届けて喜んでもらえたら、店のくじ券も回す", "何人いても同じだ。目の前の一人に届けてこい"] : []),
       "受けるかどうか、明日までに返事をくれ",
     ],
@@ -102,21 +103,30 @@ function delegationBlocked(value, day, slot) {
     && item.msg.type === "invitation" && (item.msg.time_slot === "night" || item.msg.after_close ? 1 : 0) === slot);
 }
 
-function assignTsumugi(value, msg, advice) {
-  const offer = cateringState(value).offer;
-  const entry = cateringRequestById(offer?.id);
-  if (!entry) return null;
-  for (let day = value.day + 1; day <= (offer.accepted === null ? value.day + JOB_DAYS : offer.until); day++) {
-    const blocked = delegationBlocked(value, day, entry.slot);
-    if (!cateringDelegationBlock(value, day, blocked) && delegateCatering(value, msg, { day, blocked, advice })) return day;
+// LIMEも店も同じ最初の空き枠。画面で案内した日が埋まった場合、別の日へ勝手に振り替えない。
+function firstFreeDay(value, offer, entry) {
+  const until = offer.accepted === null ? value.day + JOB_DAYS : offer.until;
+  for (let day = value.day + 1; day <= until; day++) {
+    if (!cateringDelegationBlock(value, day, delegationBlocked(value, day, entry.slot))) return day;
   }
   return null;
 }
 
+const dayWord = (day, today = state.day) => day === today ? "今日" : day === today + 1 ? "明日" : `${day - today}日後`;
+const when = (day, entry, today) => `${dayWord(day, today)}の${slotWord(entry)}`;
+const payWord = entry => `手取り${entry.payout.toLocaleString()}円`;
+
+function assignTsumugi(offer, entry, day, advice) {
+  if (!day || !delegateCatering(state, offer.msg, { day, blocked: delegationBlocked(state, day, entry.slot), advice: advice.id })) return null;
+  return `つむぎに任せた。${when(day, entry)}、${payWord(entry)}。伝言「${advice.text}」`;
+}
+
 registerLimeReplyAction("ch5_catering_delegate", (item, reply, advice) => {
-  const day = assignTsumugi(state, item.id, advice.id);
-  const entry = cateringRequestById(item.msg?.ch5Catering);
-  if (day !== null) return `つむぎに任せた。伝言「${advice.text}」。${day - state.day}日後の${slotWord(entry)}。手取り${entry.payout.toLocaleString()}円。自分は別の行動を選べる`;
+  const { offer } = cateringState(state);
+  const entry = cateringRequestById(offer?.id);
+  if (!entry || offer.msg !== item.id) return "この依頼は、もう締め切られていた";
+  const note = assignTsumugi(offer, entry, firstFreeDay(state, offer, entry), advice);
+  if (note) return note;
   // 返信ボタンは一度だけなので、委託不可なら本人の受注として残し、地図から選び直せるようにする。
   if (acceptCatering(state, item.id)) return "つむぎの予定が合わなかった。依頼は引き受けて、地図から段取りを選び直す";
   return "この依頼は、もう締め切られていた";
@@ -173,6 +183,97 @@ export function finishCateringSeason() {
   save();
 }
 
+// ---- tonari の出張受付 --------------------------------------------------------------------------------
+// 入店時の章の会話が優先される日も、地図で店を選べば同じ受付を開ける。
+export const CATERING_DESK_ID = "tonari-dispatch";
+const deskOpen = () => cateringSeason(state) && cateringBusinessOpen(state) && (state.flags._ch2_region || "home") === "home";
+export function cateringDesk() {
+  if (!deskOpen()) return null;
+  const { offer } = cateringState(state);
+  const entry = cateringRequestById(offer?.id);
+  const sub = !entry ? "今は依頼なし" : offer.assigned === "tsumugi" ? `${when(offer.jobDay, entry)}・つむぎが担当`
+    : `${entry.title}・${offer.accepted === null ? "返事待ち" : "引受済み"}`;
+  return { id: CATERING_DESK_ID, label: "出張シーシャ", sub, fresh: offer?.accepted === null, run: openCateringDesk };
+}
+
+// 店で決めた場合も、該当するスミさんのトークだけを締めて段取りを残す。
+function recordDeskReply(offer, note) {
+  const item = state.inbox?.find(row => row.id === offer.msg && row.msg?.ch5Catering === offer.id);
+  if (item) {
+    item.read = item.done = true;
+    item.replyState = "replied";
+    state.limeRead ||= [];
+    if (!state.limeRead.includes(item.id)) state.limeRead.push(item.id);
+    (item.log ||= []).push({ note });
+    setPhoneBadge(unreadCount());
+  }
+  save();
+}
+
+const back = { label: "戻る", value: null, test: "catering-cancel" };
+const details = entry => `${entry.place}（${slotWord(entry)}の会）`;
+const delegateOption = (entry, day) => ({
+  label: "つむぎに任せる", value: "delegate", test: "catering-delegate", disabled: !day,
+  badge: day ? payWord(entry) : "",
+  sub: day ? `${when(day, entry)}に出張。自分の行動・体力は使わない` : "期限までに予約できる日がない",
+});
+
+async function askTsumugi(offer, entry, day) {
+  const owner = state;
+  const choice = await modal({ title: "つむぎに伝える一言", body: `${entry.title}。${when(day, entry)}の出張を頼む。${payWord(entry)}。`,
+    options: [
+      ...CATERING_ADVICE.map(option => ({ label: option.text, value: option.id, test: `catering-advice-${option.id}` })),
+      { ...back, test: "catering-advice-back" },
+    ] });
+  const advice = CATERING_ADVICE.find(option => option.id === choice);
+  if (state !== owner || !advice) return false;
+  const note = assignTsumugi(offer, entry, day, advice);
+  if (!note) { toast("予定が変わった。もう一度、依頼を確認しよう"); return false; }
+  recordDeskReply(offer, note);
+  toast(`つむぎに任せた。${when(day, entry)}に出張する`, { kind: "good" });
+  return true;
+}
+
+/** 店では段取りだけ。本人の出発・訪問記録・体力消費は出張先のピンに限る。 */
+async function openCateringDesk() {
+  if (!deskOpen()) return false;
+  const owner = state;
+  const { offer, last } = cateringState(state);
+  if (!offer || state.day > offer.until) {
+    const previous = cateringRequestById(last?.id);
+    const report = previous ? `前回は${last.performer === "tsumugi" ? "つむぎ" : "はじめ"}が「${previous.title}」を担当した。` : "";
+    await modal({ title: "出張シーシャ", body: `${report}今は依頼がない。次の依頼はスミさんからLIMEで届く。`, options: [back] });
+    return false;
+  }
+  const entry = cateringRequestById(offer.id);
+  if (offer.assigned === "tsumugi") {
+    const advice = CATERING_ADVICE.find(option => option.id === offer.advice);
+    const message = advice ? `伝言「${advice.text}」` : "終わったらLIMEで報告が届く。";
+    await modal({ title: entry.title, body: `${when(offer.jobDay, entry)}、${entry.place}へつむぎが出張。${payWord(entry)}。${message}`, options: [back] });
+    return false;
+  }
+  const waiting = offer.accepted === null;
+  const day = firstFreeDay(state, offer, entry);
+  const missed = !waiting && state.day === offer.until && state.slot > entry.slot;
+  const deadline = waiting ? `返事は${dayWord(offer.until)}まで。`
+    : missed ? "今日の会はもう終わった。"
+    : `自分で引き受けた依頼。${offer.accepted === state.day ? "明日から" : ""}${when(offer.until, entry)}までに、地図の「出張シーシャ」へ。`;
+  const choice = await modal({ title: entry.title, body: `${details(entry)}。${deadline}`,
+    options: [
+      delegateOption(entry, day),
+      ...(waiting ? [{ label: "自分で引き受ける", value: "accept", test: "catering-accept",
+        badge: payWord(entry), sub: `明日から${JOB_DAYS}日間の${slotWord(entry)}。1行動・好評でくじ券` }] : []),
+      back,
+    ] });
+  if (state !== owner || !choice) return false;
+  if (choice === "delegate" && day) return askTsumugi(offer, entry, day);
+  if (choice !== "accept" || !acceptCatering(state, offer.msg)) return false;
+  const note = `引き受けた。明日から${JOB_DAYS}日のうちの${slotWord(entry)}に、地図の「出張シーシャ」へ`;
+  recordDeskReply(offer, note);
+  toast(note, { kind: "good" });
+  return true;
+}
+
 // ---- 地図 -----------------------------------------------------------------------------------------------
 /** 地元の地図の「出張シーシャ」（引き受けた翌日から期限まで。時間帯が違えば理由を出して押せない）。無ければ null。 */
 export function chapterFiveCateringSpot(value = state) {
@@ -181,12 +282,14 @@ export function chapterFiveCateringSpot(value = state) {
   if (!entry) return null;
   const spot = { id: CATERING_SPOT_ID, kind: "ch5_catering", label: "出張シーシャ", area: entry.place, ...CATERING_PIN,
     theme: "baito", glyph: "出", preview: entry.bg, stamina: CATERING_STAMINA, catering: entry.id,
-    desc: `${entry.title}（${entry.client}から・${slotWord(entry)}の会）。手取り${entry.payout.toLocaleString()}円。自分で行くか、つむぎに任せる。` };
-  if (booking) return Object.freeze({ ...spot, stamina: 0,
-    desc: `${entry.title}。${booking.jobDay - value.day > 0 ? `${booking.jobDay - value.day}日後` : "今日"}の${slotWord(entry)}はつむぎが担当。手取り${entry.payout.toLocaleString()}円。自分は別の行動を選べる。`,
+    mapSummary: `${entry.title}（${slotWord(entry)}の会）\n${payWord(entry)}`,
+    desc: `${entry.title}（${entry.client}から・${slotWord(entry)}の会）。${payWord(entry)}。自分で行くか、つむぎに任せる。` };
+  if (booking) return Object.freeze({ ...spot, stamina: 0, silentReveal: true,
+    mapSummary: `${entry.title}\n${when(booking.jobDay, entry, value.day)}・つむぎが担当`,
+    desc: `${entry.title}。${when(booking.jobDay, entry, value.day)}はつむぎが担当。${payWord(entry)}。自分は別の行動を選べる。`,
     unavailable: "つむぎに任せている。自分は別の行動を選ぼう", unavailableTag: "つむぎが担当" });
   const block = cateringSlotBlock(entry, value);
-  return Object.freeze(block ? { ...spot, unavailable: block.why, unavailableTag: block.tag } : spot);
+  return Object.freeze(block ? { ...spot, silentReveal: true, unavailable: block.why, unavailableTag: block.tag } : spot);
 }
 
 // ---- 現地 -----------------------------------------------------------------------------------------------
@@ -214,27 +317,16 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
   if (!entry) { toast("この依頼は、もう終わっている"); return unused; }
   const block = cateringSlotBlock(entry, state);
   if (block) { toast(block.why); return unused; }
-  const canDelegate = Array.from({ length: JOB_DAYS }, (_, i) => state.day + i + 1)
-    .some(day => !cateringDelegationBlock(state, day, delegationBlocked(state, day, entry.slot)));
-  const choice = await modal({ title: entry.title,
-    body: `手取り${entry.payout.toLocaleString()}円。自分で向かうなら1行動。つむぎに任せれば、明日以降の空いている枠を予約する。`,
+  const day = firstFreeDay(state, offer, entry);
+  const choice = await modal({ title: entry.title, body: `${details(entry)}。${when(offer.until, entry)}まで。`,
     options: [
-      { label: "自分で向かう", value: "go", test: "catering-go", primary: true },
-      ...(canDelegate ? [{ label: "つむぎに任せる", value: "delegate", test: "catering-delegate" }] : []),
-      { label: "戻る", value: null, test: "catering-cancel" },
+      { label: "自分で向かう", badge: payWord(entry), sub: "1行動・体力を使う。出来に応じてくじ券も", value: "go", test: "catering-go", primary: true },
+      delegateOption(entry, day),
+      back,
     ] });
   if (state !== owner || !choice) return unused;
   if (choice === "delegate") {
-    const advice = await modal({ title: "つむぎに伝える一言", options: [
-      ...CATERING_ADVICE.map(option => ({ label: option.text, value: option.id, test: `catering-advice-${option.id}` })),
-      { label: "戻る", value: null, test: "catering-advice-back" },
-    ] });
-    if (state !== owner || !advice) return unused;
-    const day = assignTsumugi(state, offer.msg, advice);
-    if (day !== null) {
-      save();
-      toast(`つむぎに任せた。${day - state.day}日後の${slotWord(entry)}は、別の行動を選べる`);
-    }
+    if (day) await askTsumugi(offer, entry, day);
     return unused;
   }
   try { await loadCateringScenes(); } catch {

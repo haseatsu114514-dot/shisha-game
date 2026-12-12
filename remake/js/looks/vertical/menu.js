@@ -109,7 +109,11 @@ export function createMenuScene(frame) {
         return el(`button.vt-choice${(button.primary || button.classList?.contains("primary")) ? ".primary" : ""}`, {
           type: "button", style: { "--i": String(index) }, "aria-disabled": usable(button) ? null : "true",
           dataset: { index: String(index), test: `vt-${test || `option-${index}`}` },
-        }, [el("i"), el("span", [el("b", { text: label }), sub ? el("small", { text: sub }) : null])]);
+        }, [el("i"), el("span", [
+          el("b", { text: label }),
+          button.badge ? el("strong.vt-choice-badge", { text: button.badge }) : null,
+          sub ? el("small", { text: sub }) : null,
+        ])]);
       }));
       renderPick();
     }

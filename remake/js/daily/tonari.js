@@ -143,7 +143,7 @@ export function tonariMenu({ talks = [] } = {}) {
         // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう
         strawberryTrialOpen() ? opt("苺を試す（まかない）", "体力を使う・1行動。試煙会の苺で一台。確かめるのは熱だけ", "strawberry", "tonari-strawberry") : null,
         shiftCard,
-        ...talks.map(({ id, label, hasNew }) => opt(label, `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
+        ...talks.map(({ id, label, hasNew, sub }) => opt(label, sub ?? `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
         hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
           ? "夜の寄り道。参加3000円・体力を使う・行動1回。3投を一緒に楽しむ"
           : "参加には3000円と体力が必要。先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,

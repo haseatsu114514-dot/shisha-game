@@ -873,7 +873,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
-          text: o.label,
+          text: o.badge || o.sub ? [o.label, o.badge, o.sub].filter(Boolean).join("　") : o.label,
           ...(o.disabled ? { disabled: true } : {}),
           dataset: { test: o.test || "" },
           onclick: () => confirm(o),
@@ -900,7 +900,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
         title, lead: el("span", { html: keepWords(body) }).textContent,
-        choices: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
     const buttons = [...box.querySelectorAll(".modal-actions button")];

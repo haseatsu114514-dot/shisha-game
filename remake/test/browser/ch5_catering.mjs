@@ -3,8 +3,9 @@
 //    → ぴったりならくじ券+40、合うなら+20（くじ券は1枚500円分・GCH25。手取り入金・行動1回・体力を使う）。
 // 2. 「今回は見送ります」→ 何も減らず、地図にも出ない。次の依頼は数日後。
 // 3. 期限: 引き受けたまま日が過ぎたら、スミさんの「気にすんな」が届いて地図から消える。返事をしないまま締め切られた依頼は、返事のボタンが出ない。
+// 4. 縦の地図の tonari から未返信の依頼をつむぎに任せ、再開後も予約を確かめる。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -46,7 +47,8 @@ async function seed(page, { day = 51, slot = 0, seedValue = 0, flags = {}, inbox
 }
 async function reopen(page, { turbo = true } = {}) {
   await page.reload();
-  await page.locator(dt("title-continue")).click();
+  const portrait = new URL(page.url()).searchParams.get("look") === "vertical";
+  await page.locator(dt(portrait ? "vt-title-continue" : "title-continue")).click();
   await page.evaluate(async turbo => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = turbo; vn.vnTest.choose = () => 0;
@@ -158,6 +160,76 @@ await suite("ch5-catering", async check => {
     assert.equal(state.flags._ch5.part, "free", "the story does not move");
     assert.equal(await page.locator(dt("pin-ch5_catering")).count(), 0, "gone from the map");
   });
+
+  const portrait = { isMobile: true, hasTouch: true, pageReadySelector: dt("vt-title-new"),
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1` };
+  const deskFlags = { _vertical_map_tutorial_done: true, _award_tutorial: 4, _intro_ch5_catering_business: true, _intro_sumi: true };
+  const selectTonari = async page => {
+    const pin = page.locator('.vt-pin[data-spot="tonari"]');
+    await page.waitForFunction(() => window.__verticalLook?.scene() === "map" && !document.querySelector("#modal.show"));
+    if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+    await page.locator(dt("vt-shop-action")).waitFor();
+  };
+
+  await check("tonari-dispatch-from-shop-menu", async page => {
+    // 夜のtonariは本編の昼の訪問が始まらず、店長メニューが開く。昼の会でもその場で予約できる。
+    await seed(page, { slot: 1, seedValue: 3, flags: deskFlags });
+    const tap = name => page.locator(dt(name)).tap();
+    await selectTonari(page);
+    const before = await get(page);
+    await tap("vt-a");
+    await tap("vt-tonari-dispatch");
+    await tap("vt-catering-accept");
+    await selectTonari(page);
+    assert.equal(offerOf(await get(page)).accepted, before.day);
+    await tap("vt-shop-action");
+    await tap("vt-catering-delegate");
+    await tap("vt-catering-advice-taste");
+    await selectTonari(page);
+    const after = await get(page);
+    const booking = offerOf(after);
+    assert.deepEqual([booking.id, booking.assigned, booking.jobDay, booking.advice], ["housewarming", "tsumugi", 52, "taste"]);
+    assert.deepEqual([after.day, after.slot, after.stamina, after.money, after.visitedDay],
+      [before.day, before.slot, before.stamina, before.money, before.visitedDay]);
+    assert.match(await page.locator(dt("vt-dest")).innerText(), /明日の昼・つむぎが担当/);
+  }, { ...portrait, viewport: { width: 390, height: 844 } });
+
+  await check("tonari-dispatch-from-portrait-map", async page => {
+    await seed(page, { flags: deskFlags });
+    const tap = name => page.locator(dt(name)).tap();
+    await selectTonari(page);
+    const before = await get(page), offer = offerOf(before);
+    assert.equal(offer.accepted, null);
+    assert.equal(before.inbox.find(item => item.id === offer.msg).read, false);
+    await tap("vt-shop-action");
+    await tap("vt-catering-delegate");
+    await tap("vt-catering-advice-quiet");
+    await selectTonari(page);
+    const booked = await get(page), item = booked.inbox.find(item => item.id === offer.msg);
+    assert.deepEqual([item.read, item.done, item.replyState], [true, true, "replied"]);
+    assert.equal(booked.limeRead.filter(id => id === item.msg.id).length, 1);
+    assert.equal(await page.locator(dt("vt-chip-lime")).getAttribute("aria-label"), "LIME");
+    assert.equal(await page.locator(dt("vt-map-unlock")).isVisible(), false);
+    const booking = offerOf(booked);
+    assert.deepEqual([booking.assigned, booking.jobDay, booking.advice], ["tsumugi", 52, "quiet"]);
+    const progress = s => [s.day, s.slot, s.stamina, s.money, s.kujiTickets, s.visitedDay];
+    assert.deepEqual(progress(booked), progress(before));
+
+    await reopen(page);
+    await selectTonari(page);
+    await tap("vt-shop-action");
+    await page.locator(dt("vt-catering-cancel")).waitFor();
+    const text = await page.locator(".vt-telop").innerText();
+    assert.match(text, /つむぎ/);
+    assert.match(text, /明日|1日後/);
+    assert.match(text, /夜/);
+    assert.equal(await page.locator(dt("vt-catering-delegate")).count(), 0);
+    await tap("vt-catering-cancel");
+    await selectTonari(page);
+    const after = await get(page);
+    assert.deepEqual(offerOf(after), booking);
+    assert.deepEqual(progress(after), progress(before));
+  }, { ...portrait, viewport: { width: 320, height: 568 } });
 
   await check("delegate-keeps-player-free-and-survives-load", async page => {
     await seed(page, { seedValue: 3 }); // 昼の引っ越し祝い

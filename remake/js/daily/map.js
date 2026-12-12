@@ -620,7 +620,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       const spots = mapSpots().filter(spotVisible);
       mapNotice.textContent = notice || "";
       const reveals = newlyRevealedSpots(state, region?.id || "osu", spots.map(s => ({
-        id: s.id, revealed: isUnlocked(s) && !(!knowsOwner(s) && s.unknownLabel),
+        id: s.id, revealed: !s.silentReveal && isUnlocked(s) && !(!knowsOwner(s) && s.unknownLabel),
       })));
       for (const s of spots) {
       const av = availability(s);
@@ -668,12 +668,21 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
           off: !av.ok && !av.guided || !!guide && guide.pin !== s.id,
           guide: guide?.pin === s.id, closed, locked, storeSign: !!logo || activitySign,
           badge: badge?.textContent || "", hidane: !!badge?.classList.contains("hidane-badge"),
-          lesson: lessonMark?.textContent || "", people: residents, summary: "",
+          lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
           speech: people.length ? speech.replace(`在店：${people.map(p => p.name).join("、")}`, `在店：${residents.map(p => p.name).join("、")}`) : speech,
           x: s.x, y: s.y, artwork: facility || logo,
           hidden: reveals.includes(s.id),
           activate: () => selected === s && av.ok ? go(s) : select(s),
         };
+        // 店の受付は通常の入店と独立。段取りが変わったらLIMEと同じく、行動を使わず地図を更新する。
+        if (!locked && !guide && s.shopAction) pin.shopAction = { ...s.shopAction, run: async () => {
+          if (moving || revealing || state !== owner || root.classList.contains("done")) return;
+          moving = true;
+          try {
+            const changed = await s.shopAction.run();
+            if (changed && state === owner && !root.classList.contains("done")) interruptMap("__lime__");
+          } finally { moving = false; }
+        } };
         const invite = !locked && !guide && inviteAtShop?.(s);
         if (invite) pin.invite = async () => {
           if (moving || revealing || root.classList.contains("done")) return;
