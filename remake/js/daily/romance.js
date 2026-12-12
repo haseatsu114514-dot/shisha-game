@@ -11,8 +11,8 @@ import { state, save } from "../core/state.js";
 import { chapterDay, departurePrep } from "../core/chapter-clock.js";
 import { gainAffinity, releaseLoveAffinity, prepareLoveAffinity, privateBondScope, addStamina, AFFINITY_RANK_PTS } from "../core/stats.js";
 import { emit } from "../core/bus.js";
-import { hiyoriRoute, hiyoriFinaleReady } from "../core/hiyori-route.js";
-import { play, isPlaying } from "../vn/engine.js";
+import { hiyoriRoute, hiyoriFinaleReady, hiyoriConfessionTiming } from "../core/hiyori-route.js";
+import { play, isPlaying, hooks } from "../vn/engine.js";
 import { samechanMilestoneDue, playSamechanMilestone } from "./samechan-bonds.js";
 import { dateScene, dateVenue, relationshipDayTotal, advanceDateTopic } from "./date-scene.js";
 import { playSamechanDate, samechanDateGap, samechanDateReady } from "./samechan-date.js";
@@ -241,7 +241,16 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
     state.flags._minto_name_known = true;
     save();
   }
-  await play(`confession_${id}`, { ...(DB.dialogues[`confession_${id}`]?.metadata?.bg ? {} : { bg: STREET }), romanceWarningGuilt: true });
+  // ひよりの告白の入り（#5259）: 締めくくりの章・日と今夜の同行者で「さっきの続き」か「後日」かを分ける（confession_timing）。
+  const timing = id === "hiyori" ? hiyoriConfessionTiming(companion) : null;
+  const previousCondition = hooks.evalCondition;
+  const timingHook = line => line?.condition_type === "confession_timing" ? line.timing === timing : previousCondition?.(line);
+  hooks.evalCondition = timingHook;
+  try {
+    await play(`confession_${id}`, { ...(DB.dialogues[`confession_${id}`]?.metadata?.bg ? {} : { bg: STREET }), romanceWarningGuilt: true });
+  } finally {
+    if (hooks.evalCondition === timingHook) hooks.evalCondition = previousCondition;
+  }
   if (!current()) return false;
   if (id === "samechan" && isLover(id)) await playSamechanMilestone();
   if (!current()) return false;

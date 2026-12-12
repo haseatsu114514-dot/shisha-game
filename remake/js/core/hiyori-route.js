@@ -89,3 +89,14 @@ export function hiyoriFinaleReady() {
     && !!finale?.gift && !!DB.equipById[finale.gift] && !!DB.dialogues[finale.dialogue]?.lines?.length
     && !DB.dialogues[finale.dialogue].metadata?.preview_only;
 }
+
+/**
+ * ひよりの告白が、締めくくり（「続きは、帰り道で聞かせて」）の夜にそのまま続くか（#5259）。
+ * now: 締めくくりと同じ章・同じ日で、今夜の同行者がひより。later: それ以外（日付だけで「さっき」にしない）。
+ * unrecorded: 締めくくりの章・日の記録がない旧保存（過去の約束を引用しない入り）。
+ */
+export function hiyoriConfessionTiming(companion, value = state) {
+  const finale = value?.finales?.hiyori;
+  if (!Number.isFinite(finale?.day) || !Number.isFinite(finale?.chapter)) return "unrecorded";
+  return finale.day === value.day && finale.chapter === (value.chapter || 1) && companion === "hiyori" ? "now" : "later";
+}
