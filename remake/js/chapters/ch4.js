@@ -51,7 +51,7 @@ import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, CH4_BEACH_GROUP_
   chapterFourBeachCostume, chapterFourBeachGroupCostume, chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachScript,
   chapterFourBeachCloseScene, commitChapterFourBeach } from "./ch4-beach.js";
 import { CH4_EVENING_DIALOGUE_FILES, CH4_EVENING_BG, selectChapterFourEvening, chapterFourEveningPartner,
-  chapterFourEveningRecord } from "./ch4-story-wiring.js";
+  chapterFourEveningRecord, chapterFourNoorStarScript } from "./ch4-story-wiring.js";
 import { CH4_CAMEL_SCENE_FILES, camelSceneBg, visitCamelRace } from "./ch4-camel-race.js";
 import { readChapterFourStaffCheckpoint } from "./ch4-staff-work.js";
 import { CH4_STAFF_IDS } from "./ch4-staff-work-progress.js";
@@ -148,7 +148,8 @@ async function readScene(owner, id, portraitCostume) {
   const craft = chapterFourProgress(state).match?.craft;
   // 結果発表の後ろには、来てくれた人の一言をつなぐ（ch4-morning.js・#3097 第3弾）
   const actual = id === "ch4_final" && craft ? chapterFourFinalDialogue(source, state, craft)
-    : id === "ch4_defeat" && craft ? chapterFourDefeatDialogue(source, state, craft)
+    : id === "ch4_defeat" ? chapterFourNoorStarScript(craft ? chapterFourDefeatDialogue(source, state, craft) : source, state, "loss")
+    : id === "ch4_sensu_old_rival" ? chapterFourNoorStarScript(source, state, "win")
     : id === "ch4_result" ? chapterFourResultScript(source, state, DB.dialogues) : source;
   const dialogue = { ...actual, metadata: { ...source.metadata, bg: "" } };
   const bgm = CH4_SCENE_BGM[id] || CH4_DEFAULT_BGM;
