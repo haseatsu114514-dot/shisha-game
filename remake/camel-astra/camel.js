@@ -93,6 +93,38 @@ const coats = [
   ["#ffe0aa", "#fff5d9", "#cd9464", "#b07351", "#2852c6", "#6fbcff", "#192672"],
   ["#975137", "#ce7545", "#773230", "#4d2230", "#8223a4", "#ea82ff", "#4f1465"],
 ];
+
+// 鞍に固定された部分は胴と一緒に焼き込む。声掛けの輪の中心は (108, 23)。
+function jockey(p, cloth, edge, fold) {
+  const steel = "#405063";
+  // 鞍の締め具、無線機と短いアンテナ
+  p("M86 36L94 30H122L132 39L122 42H91Z", steel, ink, 2.6);
+  p("M90 37H126L123 40H93Z", gold);
+  p("M95 37L97 40M119 37L118 40", null, ink, 2.4);
+  p("M92 24L85 5", null, ink, 2.5);
+  p("M84 4L85 7", null, ink, 4.6);
+  p("M84 4L85 7", null, gold, 2.6);
+  p("M86 21L98 17L103 33L91 36Z", steel, ink, 2);
+  p("M88 22L95 20M90 26L95 24", null, light, 1.5);
+  // 勝負服をかぶせた本体と前向きのスピーカー
+  p("M95 33L98 20Q100 15 109 14L119 17L126 34Q111 39 95 33Z", cloth, ink, 2.5);
+  p("M105 21L114 19L122 24L109 24Z", edge);
+  p("M108 25L119 34L110 35L105 30Z", fold);
+  p("M105 17L118 33M116 18L109 32", null, light, 2.8);
+  p("M111 24L115 26L113 29L110 27Z", gold, fold, 1.2);
+  p("M119 23L128 20L130 31L121 29Z", steel, ink);
+  p("M127 22L128 29", null, light, 1.6);
+  // 丸いヘルメット。小さくなっても明るい天頂と暗いバイザーを残す。
+  p("M102 11Q104 1 114 2Q124 2 124 13L119 19L106 18Z", "#172535", ink, 2.5);
+  p("M101 12Q102 1 113 2Q121 2 124 9L129 11L116 12L111 15Z", cloth, ink, 2);
+  p("M104 9Q107 2 115 4Q110 5 109 9Z", edge);
+  p("M107 6L110 4", null, light, 1.6);
+  p("M114 3Q119 5 120 9L116 10Q116 6 112 3Z", light);
+  p("M103 11L122 9L128 11L115 11L110 14Z", gold);
+  p("M115 13L122 12L118 16L116 16Z", "#9ff8ff");
+  p("M106 12L111 12L112 17L107 18Z", steel, ink, 1.5);
+}
+
 export function createCamel(index = 0) {
   const [fur, sun, mid, shade, cloth, edge, fold] = coats[Number(index)];
   const body = paint(184, 130, (p, c) => {
@@ -122,13 +154,17 @@ export function createCamel(index = 0) {
     c.textAlign = "center";
     c.fillStyle = ink;
     c.fillText(String(Number(index) + 1), 106, 72);
-    // スピーカーと通信機
-    p("M92 39 L95 14 L119 14 L125 38Z", ink, ink, 2);
-    p("M99 16 L118 16 L121 32 L98 31Z", "#ffeac0");
-    p("M93 25 L121 26 L123 33 L94 33Z", cloth);
-    p("M115 18 L127 14 L129 27 L115 24Z", "#556074", ink);
-    p("M99 19 L106 19 M99 22 L106 22 M96 15 L91 2", null, ink, 2);
-    p("M92 35 L124 36", null, gold, 2);
+    jockey(p, cloth, edge, fold);
+  });
+  const arm = paint(34, 18, (p) => {
+    // 肩の回転軸 (25, 9) から先だけを独立して動かす。
+    p("M4 6L21 5L24 12L7 12Z", "#687c92", ink, 2);
+    p("M6 7H19", null, light, 1.6);
+    p("M3 4L8 4L9 13L4 14Z", gold, ink);
+    p("M25 2A7 7 0 1 1 24.99 2Z", cloth, ink, 2);
+    p("M19 10Q25 15 31 10Q25 20 19 10Z", fold);
+    p("M21 7Q24 2 29 6", null, edge, 2);
+    p("M25 6A3 3 0 1 1 24.99 6Z", gold, ink, 1.6);
   });
   const neck = paint(120, 126, (p) => {
     p(
@@ -297,11 +333,15 @@ export function createCamel(index = 0) {
     c.drawImage(body, 0, 0, 184, 130);
     c.save();
     c.translate(140, 82);
-    c.rotate(-pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09);
+    const nod = -pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09;
+    c.rotate(nod);
     c.drawImage(neck, -6, -82, 120, 126);
     c.beginPath();
     c.moveTo(63, -48);
-    c.quadraticCurveTo(26, -35 + 9 * Math.sin(t * 12), -18, -50);
+    // 首を振っても手綱の根元は騎手の固定具 (120, 36) から離さない。
+    const cos = Math.cos(nod),
+      sin = Math.sin(nod);
+    c.quadraticCurveTo(26, -35 + 9 * Math.sin(t * 12), -20 * cos - 46 * sin, 20 * sin - 46 * cos);
     c.strokeStyle = fold;
     c.lineWidth = 2;
     c.stroke();
@@ -326,17 +366,39 @@ export function createCamel(index = 0) {
     c.fillStyle = gold;
     c.fill();
     c.restore();
-    if (boost) {
-      const a = t * 22,
-        end = 95 - 49 * Math.cos(a);
+    // 加速時はサーボが往復し、しなる先端だけが腕より遅れてついてくる。
+    const stroke = t * 17 + index;
+    const angle = 0.12 + (boost ? 0.67 * Math.sin(stroke) : 0.07 * motion * Math.sin(a - 0.6));
+    const tip = boost ? 22 * Math.sin(stroke - 1.1) : 3 * motion * Math.sin(a - 1.4) - 11;
+    c.save();
+    c.translate(103, 26);
+    const gripX = -20 * Math.cos(angle);
+    const gripY = -20 * Math.sin(angle);
+    c.beginPath();
+    c.moveTo(gripX, gripY);
+    c.quadraticCurveTo(1.9 * gripX, 1.9 * gripY, -64 + tip * tip * 0.02, -tip);
+    c.lineWidth = 3;
+    c.strokeStyle = ink;
+    c.stroke();
+    c.lineWidth = 1.4;
+    c.strokeStyle = boost ? light : gold;
+    c.stroke();
+    c.rotate(angle);
+    c.drawImage(arm, -25, -9, 34, 18);
+    c.restore();
+    if (voice > 0) {
+      c.globalAlpha *= voice;
       c.beginPath();
-      c.moveTo(98, 23);
-      c.quadraticCurveTo(end, 19 - 39 * Math.sin(a), end - 24, 21 - 32 * Math.sin(a - 0.5));
-      c.lineWidth = 3;
-      c.strokeStyle = ink;
+      for (let i = 0; i < 2; i++) {
+        const radius = 7 + 7 * i + (1 - voice) * 12;
+        c.moveTo(129 + radius * Math.cos(0.6), 25 - radius * Math.sin(0.6));
+        c.arc(129, 25, radius, -0.6, 0.6);
+      }
+      c.strokeStyle = fold;
+      c.lineWidth = 4.5;
       c.stroke();
-      c.lineWidth = 1.4;
       c.strokeStyle = light;
+      c.lineWidth = 2.5;
       c.stroke();
     }
     c.restore();

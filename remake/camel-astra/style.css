@@ -7,6 +7,7 @@
 :host {
   --w: min(100vw, 100dvh * 39 / 66, 100%);
   --u: calc(min(100vw, 100dvh * 39 / 66) / 39);
+  --star-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath stroke='%23f9cb9a' opacity='.25' fill='none' d='M0 11H27V38M0 27H27V0M11 0V38M27 27H38M27 11H38M0 19L19 0L38 19L19 38ZM0 8L8 0M30 0L38 8M0 30L8 38M30 38L38 30'/%3E%3C/svg%3E");
   --paper: #fff6e7;
   --accent: #edb795;
   --mint: #9ce2d6;
@@ -141,13 +142,13 @@ button:active { filter:brightness(1.1); }
 .place span { padding-left:.7cqw; font:italic bold 4.1cqw Arial,sans-serif; color:#e9d5d1; }
 .left { translate:0 clamp(0px,calc(var(--top) - 5cqh),.9cqh); margin-right:4cqw; white-space:nowrap; font-size:3.8cqw; color:#e9d5d1; }
 .left strong { color:#fff; font-size:9cqw; }
-.progress,.banner div {
+.progress {
   position:relative; height:1.8cqw; border-radius:.6cqw; background:#060b21ce;
   box-shadow:0 0 0 1px #bc8975,inset 0 0 1px 1px #65424d;
 }
 .progress { grid-column:1/-1; margin:1cqw 6cqw 1cqw 0; }
 .progress svg { width:5cqw; position:absolute; right:-6cqw; bottom:-.9cqw; color:#e9bcac; }
-.progress i,.banner i {
+.progress i {
   display:block; height:100%; background:linear-gradient(90deg,#b66b5a,#edb797 98%,white);
   transform-origin:left; border-radius:inherit;
 }
@@ -170,8 +171,41 @@ button:active { filter:brightness(1.1); }
   display:inline-grid; place-items:center; width:76%; height:5.8cqh; letter-spacing:.045em;
   background:linear-gradient(90deg,transparent,#201723ed 14% 86%,transparent);
 }
-.banner div { display:none; width:46%; height:.85cqw; margin:-.55cqh auto 0; }
-.banner.duel div { display:block; }
+/* 競り合い。赤い帯が伸びるほどハビーバが前。名前の左右は追い抜いても固定する。 */
+.duel .gap,.duel .chrono { visibility:hidden; }
+.contest {
+  --away:#319989; --cloth:#195156;
+  position:absolute; top:clamp(11.3cqh,calc(var(--top) + 10.5cqh),13.7cqh); left:4%; width:92%;
+  font-size:min(3.8cqw,1.87cqh); text-align:center; text-shadow:0 .32cqw .6cqw #100d1a;
+  background:linear-gradient(90deg,transparent,#20162bf2 9% 91%, transparent); pointer-events:none;
+}
+.contest[data-rival="sabur"] { --away:#bd8dde; --cloth:#522f65; }
+.contest[data-rival="reef"] { --away:#69acf8; --cloth:#203f73; }
+.match {
+  display:grid; grid-template-columns:1fr 12% 1fr; align-items:center;
+  height:3.8cqh; font-size:1.28em;
+  background:linear-gradient(115deg,#6e252d,#c64e3b 39%,#302033 45% 55%,var(--cloth) 62%,var(--cloth) 90%,#281928);
+  clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%);
+  border-top:.33cqw solid #efbb92; letter-spacing:.06em;
+}
+.match b { font:italic 1000 1.2em/1 Arial,sans-serif; color:#ffdbad; letter-spacing:-.07em; padding-right:.18em; }
+.tug { position:relative; overflow:hidden; background:var(--away); height:.82cqh; margin:0 3.5%; }
+.tug i { display:block; width:200%; margin-left:-50%; height:100%; background:linear-gradient(110deg,#ff774f 49%,#fff8bb 49.7% 50.3%,transparent 51%); }
+.tug::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 49.7%,#311e31 49.7% 50.3%,transparent 50.3%),repeating-linear-gradient(90deg,#28172877 0 .35cqw,transparent .35cqw 5%); }
+.situation { display:grid; grid-template-columns:1fr 1.5fr 1fr; align-items:center; height:3.15cqh; font-variant-numeric:tabular-nums; }
+.situation span:first-child { color:#f7c89a; letter-spacing:.05em; }
+.clock { font-size:.93em; }
+.last .clock { color:#ffb482; }
+.judge strong { display:block; white-space:nowrap; color:#fff1aa;
+  font:900 4.25cqw/1.52 "Suien Gothic",sans-serif; padding:0 2.7cqw 0 4cqw; margin-top:.4cqh;
+  background:linear-gradient(103deg,transparent 9%,#872332 10%,#bd4231 87%,transparent 88%); text-shadow:0 .3cqw .5cqw #51181e; }
+.judge[data-grade=burst] { color:#fff5a5; text-shadow:0 .45cqw .45cqw #913c23,0 0 1.6cqw #fa3d1f; }
+@media (prefers-reduced-motion:no-preference) {
+  .match { animation:meet .23s ease-out; }
+  .last .clock { animation:clockbeat .5s ease-in-out infinite; }
+  @keyframes meet { from { scale:1.2; opacity:.2; } }
+  @keyframes clockbeat { 50% { scale:1.1; color:white; } }
+}
 .banner.big, [data-screen=finish] .banner { font:1000 italic 5.6cqh/1 Arial,sans-serif; color:#ffe0bc; }
 .banner.big span:not(:empty),[data-screen=finish] .banner span:not(:empty) {
   background:linear-gradient(90deg,transparent,#61263cad 30% 70%,transparent); width:58%;
@@ -201,7 +235,7 @@ button:active { filter:brightness(1.1); }
   position:absolute; bottom:0; width:100%; height:24%;
   padding:.65cqh 3.4cqw max(1.4cqh,min(3.6cqh,var(--bottom)));
   display:flex; flex-direction:column; gap:.8cqh;
-  background:linear-gradient(155deg,#392834 0%, #211b27 65%,#18141f);
+  background:linear-gradient(#392834,#271d2ceb 44%,#18141fa3),var(--star-grid) top center / 9.7cqw,#1a1420;
   border-top:.55cqw solid #a07568; box-shadow:0 -1cqw 3cqw #2d11266b;
 }
 .meters { display:flex; align-items:center; gap:3cqw; font-size:3.65cqw; padding:0 1.4cqw; }
@@ -212,21 +246,23 @@ button:active { filter:brightness(1.1); }
   border:.4cqw solid #9e796a; box-shadow:inset 0 0 0 .35cqw #130f1a; background:#16131d; padding:.34cqw;
 }
 .bar::after { position:absolute; content:""; inset:0; background:repeating-linear-gradient(to right,transparent 0 calc(10% - .55cqw),#261c28 calc(10% - .55cqw) 10%); }
-.bar i { display:block; height:100%; background:linear-gradient(90deg,#c68270,#ebba85 44%,#f7d6a2); }
+.bar i { display:block; height:100%; background:linear-gradient(135deg,#ce895a 2%,#eab58f 42%,#ffe3b2); }
 .low .bar i { background:#fd715f; }
 .low .breath b { color:#ff8c77; }
 .controls { display:flex; flex:1; justify-content:space-between; align-items:center; min-height:0; }
 .controls button {
   width:35.6%; height:100%; flex-direction:column; justify-content:center;
   line-height:1; color:#fff8e9; gap:.78cqh; border:1px solid var(--edge);
-  background:linear-gradient(157deg,var(--face), var(--deep));
+  background:linear-gradient(180deg,transparent 0%,var(--face) 36%,var(--deep) 82%,transparent),
+    linear-gradient(140deg,#ffffff19,transparent 55%), var(--star-grid) center/10cqw, var(--deep);
   box-shadow:0 .6cqh var(--base),0 .9cqh 1cqh #100c16, inset 0 .45cqw #fff3eb20;
   border-radius:3.8cqw; margin-bottom:.4cqh;
 }
-.controls button::before {
-  content:""; position:absolute; inset:1.25cqw; border:1px solid var(--edge);
-  opacity:.48; border-radius:2.7cqw; pointer-events:none;
+.controls .inlay {
+  position:absolute; inset:0; width:100%; height:100%; color:#f2cfa4;
+  opacity:.68; pointer-events:none; border-radius:inherit;
 }
+.voice,.whip {text-shadow:0 .4cqw .7cqw #30182d;}
 .voice { --face:#39605f; --deep:#1d4046; --edge:#79a199; --base:#10272a; }
 .whip { --face:#8e5045; --deep:#582f33; --edge:#c08a70; --base:#371c27; }
 .controls strong { font-size:min(5.4cqw,2.8cqh); letter-spacing:.06em; }
@@ -248,6 +284,12 @@ button:active { filter:brightness(1.1); }
 }
 .speed b { display:block; margin-top:49%; color:var(--paper); font-size:6.1cqw; font-style:italic; }
 .speed { isolation:isolate; }
+.speed::before { content:""; position:absolute; inset:1%; border:.45cqw solid #a47d6a; rotate:45deg;
+  z-index:-2; background:#302331; border-radius:26%; box-shadow:0 0 0 .4cqw #241827,inset 0 0 0 .55cqw #422432; }
+.speed .skyline { color:#ac7865; top:auto; bottom:-24%; padding:0 5%; z-index:-2; }
+.controls { position:relative; }
+.bar { border-radius:1.5cqw .3cqw; overflow:hidden; }
+
 
 /* ドバイの夕景を表紙にしたレース記録。 */
 .sheet { background:#130e1ca6; }
@@ -258,6 +300,15 @@ button:active { filter:brightness(1.1); }
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   padding:12cqh 6cqw 2cqh; height:84cqh;
 }
+.card .arch { position:absolute; inset:0 0 auto; width:100%; height:19%; pointer-events:none; opacity:.85; }
+.card::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:var(--star-grid) top center / 10cqw;
+  mask-image:linear-gradient(90deg,#0008,transparent 9% 91%,#0008);
+}
+.card .kicker { display:flex; align-items:center; gap:2cqw; }
+.card .kicker::before,.card .kicker::after { content:""; width:6cqw; height:1.8cqw; background:currentColor;
+  clip-path:polygon(0 50%,70% 40%,85% 0,100% 50%,85% 100%,70% 60%); }
+.card .kicker::after { rotate:180deg; }
 .cups,.guide,.result { background:radial-gradient(ellipse at top,#4f3444,#17111f 62%); }
 .card .kicker { font-size:3cqw; letter-spacing:.17em; color:var(--accent); }
 h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; }
@@ -324,6 +375,8 @@ h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; 
   .banner { font-size:4.6cqw; }
   .banner.big { font-size:10cqw; }
   .dashboard { gap:.6cqh; }
+  .speed .skyline {display:none;}
+  .speed::before {inset:4%;}
   .tip { margin:.85cqh 0; }
   .card button { margin-block:.35cqh; }
   .card p { margin-block:.5cqh; }

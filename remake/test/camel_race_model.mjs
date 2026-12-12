@@ -4,7 +4,59 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
   draftTarget, whipDrain, staminaRecovery, finishMargins, inSpurt,
   gradeOf, GRADES, RANK_POINTS, RIVAL_PROFILES, POLICIES, CAMEL_CUPS, camelMastered, camelExpert } from "../js/minigames/camel-race-model.js";
 
-import { createRace as createChase, step, pilotInput, scoreState } from "../camel-astra/model.js";
+import { createRace as createChase, step, pilotInput, scoreState, call, whip } from "../camel-astra/model.js";
+
+import { duelLanes } from "../camel-astra/track.js";
+
+// 誰に寄っても、奥からカマル、リーフ、サブール、ハビーバ。ズーム途中も交差しない。
+{
+  const race = createChase();
+  const start = duelLanes(race, -1, 0);
+  assert.deepEqual(race.rivals.map(r => r.id), ["kamal", "reef", "sabur"]);
+  for (let rival = 0; rival < 3; rival++) {
+    const other = (rival + 1) % 3;
+    for (const gap of [-14, -11, -8, 0, 8, 11, 14]) {
+      race.rivals[other].distance = race.distance + gap;
+      for (let i = 0; i <= 40; i++) {
+        const lanes = duelLanes(race, rival, i / 40);
+        for (let j = 1; j < 4; j++) {
+          if (lanes[j].opacity && lanes[j - 1].opacity) assert(lanes[j].foot > lanes[j - 1].foot);
+        }
+        if (Math.abs(gap) <= 8) assert(lanes.every(lane => lane.opacity === 1));
+        if (i === 40) {
+          assert(lanes[3].size > start[3].size && lanes[rival].size > start[rival].size);
+          if (Math.abs(gap) === 14) assert.equal(lanes[other].opacity, 0);
+        }
+      }
+      assert.deepEqual(duelLanes(race, rival, 0), start);
+    }
+    race.rivals[other].distance = race.distance;
+  }
+}
+
+// 競り合いでムチ加速中の PERFECT だけが超加速。1つの合図は1回まで。
+{
+  function attempt({ duel = true, held = true, stamina = 100, delay = 0 } = {}) {
+    const race = createChase();
+    race.t = race.cue.at + delay - 1 / 120;
+    if (duel) race.duel = { id: "kamal", start: 1, end: 4 };
+    race.stamina = stamina;
+    whip(race, held);
+    step(race, 1 / 120);
+    race.events.length = 0;
+    call(race);
+    call(race);
+    return race;
+  }
+  const success = attempt();
+  assert.deepEqual(success.events, ["perfect", "breakthrough"]);
+  assert.deepEqual(attempt({ delay: .2 }).events, ["good"]);
+  for (const options of [{ duel: false }, { held: false }, { stamina: 0 }]) {
+    const normal = attempt(options);
+    assert.deepEqual(normal.events, ["perfect"]);
+    assert(normal.surge < success.surge);
+  }
+}
 
 // 本編で使う縦画面のレースから、既存の大会・記録・認定へつなぐ。
 for (const [index, cup] of CAMEL_CUPS.entries()) {

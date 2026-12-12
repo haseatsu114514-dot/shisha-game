@@ -86,7 +86,10 @@ function judge(s, grade) {
     s.combo++;
     s.bestCombo = Math.max(s.bestCombo, s.combo);
     const perfect = grade === "perfect";
-    const kick = (perfect ? 3.2 : 1.75) * (s.duel ? 1.35 : 1);
+    // 同じ輪で二度は発動しない。ムチを離した直後や、息切れ中は対象外。
+    const breakthrough = perfect && s.duel && s.held && s.boosting;
+    if (breakthrough) s.events.push("breakthrough");
+    const kick = (perfect ? 3.2 : 1.75) * (s.duel ? 1.35 : 1) + (breakthrough ? 1.6 : 0);
     s.stamina = Math.min(100, s.stamina + (perfect ? 9 : 5));
     s.speed += kick * 0.55;
     s.surge += kick;
@@ -176,7 +179,8 @@ function stamina(s, dt) {
       s.events.push("empty");
     }
   } else {
-    s.stamina = Math.min(100, s.stamina + 3 * dt);
+    // 空振りを続けるより、いったん離したほうが息は早く戻る。
+    s.stamina = Math.min(100, s.stamina + (s.held ? 1.5 : 3) * dt);
     if (s.exhausted && s.stamina >= 30) {
       s.exhausted = false;
       s.events.push("ready");
@@ -187,10 +191,14 @@ function stamina(s, dt) {
 function rivalPace(s, r) {
   const gap = s.distance - r.distance;
   const wave = Math.sin(s.t * 1.2 + r.phase) * 0.5;
+  // 競り合う相手だけが前半に少し足をため、残り1.5秒で仕掛けてくる。
+  const paired = s.duel?.id === r.id;
+  const counter = paired ? (s.duel.end - s.t <= 1.5 ? 0.85 : -0.9) : 0;
   // 競り負けた相手は消耗する。最後の直線では位置に関係なく残した力で走る。
-  if (r.distance >= s.length - s.finalFrom) return 21.15 + s.level * 1.3 + r.kick + r.form + wave - r.losses * 0.3;
+  if (r.distance >= s.length - s.finalFrom)
+    return 21.15 + s.level * 1.3 + r.kick + r.form + wave - r.losses * 0.3 + counter;
   if (s.t < 2.75) return r.start;
-  if (s.duel?.id === r.id) return 19.7 + s.level * 0.85 + 0.15 * gap + r.form;
+  if (paired) return 19.7 + s.level * 0.85 + 0.15 * gap + r.form + counter;
   const pace = 19.2 + s.level * 0.57 + r.early * (1 - r.distance / s.length) + r.form;
   return pace + wave + Math.max(-1.6, Math.min(2.6, gap * 0.54));
 }

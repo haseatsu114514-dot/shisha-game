@@ -119,7 +119,7 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
   const instrument = (name, pitch, gain, at) => sound(name, pitch, gain * musicVolume, at, band);
   const effect = (name, pitch, gain, at, bus = master) => sound(name, pitch, gain * seVolume, at, bus);
 
-  function music(step, at, duel, final) {
+  function music(step, at, duel, final, progress, near) {
     const bar = Math.floor(step / 16) % 8,
       beat = step % 16;
     const note = MELODY[bar][beat];
@@ -127,20 +127,31 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
       instrument("bass", ROOTS[bar], 0.16, at);
       instrument("drum", beat === 0 ? -3 : 0, beat === 0 ? 0.22 : 0.15, at);
     }
-    if (beat === 3 || beat === 6 || beat === 10 || beat === 14) instrument("rim", 0, 0.08, at);
-    if (duel || final) {
-      if (beat % 4 === 2) instrument("string", ROOTS[bar] - 12, 0.12, at);
-      if (beat === 7 || beat === 13 || beat === 15) instrument("drum", 10, 0.11, at);
+    if (duel) {
+      // 声を合わせる拍は変えず、裏拍から16分へ刻みを詰める。決着の直前だけ間を置く。
+      if (progress > 0.94) return;
+      const stroke = beat % 4;
+      if (stroke === 2) {
+        instrument("string", ROOTS[bar] + (progress < 0.5 ? -12 : -5), 0.12, at);
+        if (near > 0) instrument("drum", -3, 0.14 * near, at);
+      }
+      if ((stroke === 3 && progress > 0.25) || (stroke === 1 && progress > 0.65)) {
+        instrument("rim", -6 + 9 * progress, 0.07 + 0.05 * near, at);
+      }
+    } else {
+      if (beat === 3 || beat === 6 || beat === 10 || beat === 14) instrument("rim", 0, 0.08, at);
+      if (final && beat % 4 === 2) instrument("string", ROOTS[bar] - 12, 0.12, at);
+      if (final && (beat === 7 || beat === 13 || beat === 15)) instrument("drum", 10, 0.11, at);
     }
     if (note != null) {
-      instrument("string", note, 0.17, at);
-      instrument("string", note, 0.037, at + STEP * 3);
-      if (final && beat % 4 === 0) instrument("string", note + 12, 0.07, at);
+      instrument("string", note, duel ? 0.14 : 0.17, at);
+      if (!duel) instrument("string", note, 0.037, at + STEP * 3);
+      if (!duel && final && beat % 4 === 0) instrument("string", note + 12, 0.07, at);
     }
   }
 
   // RAF から数フレーム先だけ予約。復帰・低速時に過去の音符をまとめて発音しない。
-  function update({ running: active, speed, duel, boost, final, t }) {
+  function update({ running: active, speed, duel, duelGap = 0, duelProgress = 0, boost, final, t }) {
     if (!ctx) return;
     const now = ctx.currentTime;
     const on = active && !muted && !document.hidden;
@@ -153,9 +164,10 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
     }
     if (!on) return;
     const time = t ?? now - startTime;
+    const near = duel ? Math.max(0, 1 - Math.abs(duelGap) / 3) : 0;
     nextStep = Math.max(nextStep, Math.ceil((time - 0.04) / STEP));
     if (musicVolume && nextStep * STEP <= time + 0.08) {
-      music(nextStep, now + Math.max(0, nextStep * STEP - time), duel, final);
+      music(nextStep, now + Math.max(0, nextStep * STEP - time), duel, final, duelProgress, near);
       nextStep++;
     }
     if (!seVolume) return;
@@ -168,6 +180,8 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
       const pitch = (speed - 18) * 0.33 + Math.random() * 2;
       effect("hoof", pitch, 0.14, now, band);
       effect("hoof", pitch - 2, 0.1, now + 0.101, band);
+      // もう1頭の低い足音。並ぶほど大きく、抜き返すと自分の足音より遅れて聞こえる。
+      if (near > 0) effect("hoof", pitch - 5, 0.17 * near, now + 0.2 + duelGap * 0.02, band);
       // 発走のごく低速な瞬間に、次の足音が数秒先へ飛ぶのを防ぐ。
       nextHoof = time + 8 / Math.max(12, speed);
     }
@@ -212,11 +226,14 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
         cue("drum", -7, 0.4, 0.18);
         break;
       case "win":
-        chime([4, 7, 12]);
+        cue("drum", -5, 0.36);
+        cue("string", 7, 0.24);
+        cue("string", 12, 0.28, 0.055);
         break;
       case "lose":
-        cue("string", 1, 0.21);
-        cue("string", 0, 0.19, 0.16);
+        cue("rim", -11, 0.22);
+        cue("string", 0, 0.22);
+        cue("string", -5, 0.21, STEP);
         break;
       case "final":
         cue("rush", -4, 0.26);

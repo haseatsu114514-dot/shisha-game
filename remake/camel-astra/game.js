@@ -90,7 +90,11 @@ export function mountRace(host, options = {}) {
     ".voice span",
     ".whip span",
     ".banner span",
-    ".banner i",
+    ".contest",
+    ".challenger",
+    ".situation b",
+    ".clock",
+    ".tug i",
   ])
     hud[selector] = $(selector);
   const controller = new AbortController();
@@ -221,6 +225,14 @@ export function mountRace(host, options = {}) {
         if (event !== "miss") pulseUntil = s.t + 0.38;
         if (!motion.matches) judge.animate([{ scale: "1.35" }, { scale: "1" }], { duration: 180 });
       }
+      if (event === "breakthrough") {
+        judge.dataset.grade = "burst";
+        const burst = document.createElement("strong");
+        burst.textContent = "超加速！";
+        judge.append(burst);
+        gradeUntil = s.t + 1.04;
+        track.burst(s.t);
+      }
       if (event === "win" || event === "lose" || event === "final") {
         message =
           event === "win"
@@ -272,7 +284,7 @@ export function mountRace(host, options = {}) {
     boost.classList.toggle("locked", s.exhausted);
     set(
       hud[".whip span"],
-      s.exhausted ? "30まで回復待ち" : s.boosting ? "加速中！" : s.final ? "加速力アップ" : "長押しで加速",
+      s.exhausted ? "離して息を整える" : s.boosting ? "加速中！" : s.final ? "加速力アップ" : "長押しで加速",
     );
     voice.classList.toggle("hit", hit);
     voice.style.setProperty("--visible", visible ? 1 : 0);
@@ -280,8 +292,23 @@ export function mountRace(host, options = {}) {
     set(hud[".voice span"], hit ? "今だ！" : "輪が重なったら");
     const big = countdown > 0 || s.t < 0.57;
     banner.classList.toggle("big", big);
-    banner.classList.toggle("duel", !!s.duel);
-    if (s.duel) fill(hud[".banner i"], (s.duel.end - s.t) / (s.duel.end - s.duel.start));
+    const contest = hud[".contest"];
+    contest.hidden = !s.duel;
+    race.classList.toggle("duel", !!s.duel);
+    if (s.duel) {
+      const opponent = s.rivals.find((r) => r.id === s.duel.id);
+      const lead = s.distance - opponent.distance;
+      const left = s.duel.end - s.t;
+      if (contest.dataset.rival !== opponent.id) contest.dataset.rival = opponent.id;
+      contest.classList.toggle("last", left <= 1.5);
+      set(hud[".challenger"], opponent.name);
+      set(hud[".clock"], "残り " + (Math.ceil(left * 10) / 10).toFixed(1) + "秒");
+      set(
+        hud[".situation b"],
+        Math.abs(lead) < 0.1 ? "横並び！" : Math.abs(lead).toFixed(1) + (lead > 0 ? " m リード" : " m ビハインド"),
+      );
+      hud[".tug i"].style.transform = "translateX(" + Math.min(24, Math.max(-24, lead * 4.8)) + "%)";
+    }
     set(
       hud[".banner span"],
       countdown > 0
@@ -291,7 +318,7 @@ export function mountRace(host, options = {}) {
           : s.t < 0.57
             ? "GO!"
             : s.duel
-              ? s.rivals.find((r) => r.id === s.duel.id).name + "と競り合い"
+              ? ""
               : s.t < showUntil
                 ? message
                 : s.final
@@ -324,7 +351,17 @@ export function mountRace(host, options = {}) {
         carry -= DT;
       }
       feedback();
-      audio.update({ running: !s.done, speed: s.speed, boost: s.boosting, duel: !!s.duel, final: s.final, t: s.t });
+      const duel = s.duel;
+      audio.update({
+        running: !s.done,
+        speed: s.speed,
+        boost: s.boosting,
+        duel: !!duel,
+        duelGap: duel ? s.distance - s.rivals.find((r) => r.id === duel.id).distance : 0,
+        duelProgress: duel ? (s.t - duel.start) / (duel.end - duel.start) : 0,
+        final: s.final,
+        t: s.t,
+      });
     } else return;
     render(dt);
     if (!frame) frame = requestAnimationFrame(tick);

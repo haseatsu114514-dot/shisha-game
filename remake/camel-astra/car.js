@@ -1,6 +1,6 @@
 // 車体は横から見た一枚の原画。車輪の中心を固定し、ホイールだけ走行距離で回す。
-const hubs = [411, 1664];
-const width = 1983,
+const hubs = [418, 1687];
+const width = 1984,
   height = 793;
 export function createCar(assets) {
   const suv = new Image();
@@ -21,12 +21,12 @@ export function createCar(assets) {
       c.drawImage(suv, 0, 0, width, height);
       for (const hub of hubs) {
         c.save();
-        c.translate(hub, 658);
+        c.translate(hub, 656);
         c.beginPath();
         c.arc(0, 0, 115, 0, 2 * Math.PI);
         c.clip();
         c.rotate(distance / 0.46);
-        c.drawImage(suv, -hub, -658, width, height);
+        c.drawImage(suv, -hub, -656, width, height);
         c.restore();
       }
     }
@@ -57,7 +57,7 @@ export function createCar(assets) {
       c.strokeStyle = calling ? "#a4f8ec" : "#ffbd96";
       for (let radius = 40 + ((distance * 32) % 56); radius < 218; radius += 56) {
         c.beginPath();
-        c.arc(810, 142, radius, -1.38, -0.39);
+        c.arc(755, 226, radius, -1.38, -0.39);
         c.stroke();
       }
     }

@@ -29,6 +29,22 @@ const dial = Array.from(
     '"/>',
 ).join("");
 
+// 八芒星の格子と尖頭アーチ。ボタンの縁と大会の窓枠だけに同じ意匠を入れる。
+const trim = `<svg class="inlay" viewBox="0 0 132 144" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor">
+  <path d="M5 31V18Q6 6 18 6H44Q57 6 66 2Q75 6 88 6H114Q126 6 127 18V31M5 38V119L19 137H53L66 141L79 137H113L127 119V38"/>
+  <path d="M5 42V26L20 26V12H39M5 19L13 11L28 26L13 41L5 33M127 42V26H112V12H93M127 19L119 11L104 26L119 41L127 33" opacity=".7"/>
+  <path d="M5 126L12 133L5 140L-2 133ZM127 126L134 133L127 140L120 133ZM66 5L70 9L66 13L62 9Z" fill="currentColor"/>
+</svg>`;
+const skyline = `<svg class="skyline" viewBox="0 0 100 27" aria-hidden="true">
+  <path fill="currentColor" d="M0 26V19H5V13L8 10L11 13V20H15V16H21V10L24 6L26 10V21H32Q34 9 43 8Q40 12 42 21H45V17H47V10H49L51 0L52 13H54V18H56V21H60V12L64 8L68 12V19H73V14Q74 10 78 9V20H83V16L88 11V20H93V17H96V23H100V26Z"/>
+  <path d="M36 20Q37 13 41 10M63 12V19M65 12V19M7 14V20M85 17V21" stroke="#261d2b" stroke-width="1.4"/>
+</svg>`;
+const arch = `<svg class="arch" aria-hidden="true" viewBox="0 0 360 156" preserveAspectRatio="none" fill="none" stroke="#e7ac87">
+  <path d="M6 156V63Q6 37 34 37H85C143 37 153 20 180 7C207 20 217 37 275 37H326Q354 37 354 63V156M1 63Q1 32 33 32H85C143 32 150 16 180 1C210 16 217 32 275 32H327Q359 32 359 63" stroke-width="1.2"/>
+  <path d="M180 12V22M173 29L180 21L187 29L180 37ZM180 37V44M6 78L12 84L6 90M354 78L348 84L354 90"/>
+  <path d="M180 25L184 29L180 33L176 29Z" fill="#ffcc90"/>
+</svg>`;
+
 export const view = `
 <div class="shell" data-screen="title">
   <div class="cover"></div>
@@ -58,7 +74,12 @@ export const view = `
       <div class="progress"><i></i><span></span><span></span><span></span>${icon("flag")}</div>
       <div class="gap"></div><div class="chrono"></div>
     </div>
-    <div class="banner" role="status"><span></span><div><i></i></div></div>
+    <div class="banner" role="status"><span></span></div>
+    <div class="contest" hidden>
+      <div class="match"><strong>ハビーバ</strong><b>VS</b><strong class="challenger"></strong></div>
+      <div class="tug"><i></i></div>
+      <div class="situation"><span>競り合い</span><b></b><span class="clock"></span></div>
+    </div>
     <div class="cutin">
       <div>主人公　<b>はじめ</b></div>
       <strong>車から無線でハビーバに指示を出そう！</strong>
@@ -70,24 +91,24 @@ export const view = `
         <div class="bar"><i></i></div>
       </div>
       <div class="controls">
-        <button class="voice" data-test="camel-voice"><svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><path d="M11 18h10l24-12v35L21 30H11Q5 25 11 18Z" fill="#f0e6d2"/><path d="M17 31l4 13h7l-4-12" fill="#d3b599"/><path d="M21 19v10m19-17v23" stroke="#355658" stroke-width="2.5"/><path d="M50 17q5 6 0 13m6-18q8 10 0 23" stroke="#a3dcd3" stroke-width="3" fill="none" stroke-linecap="round"/></svg><i></i><strong>声掛け</strong><span>輪が重なったら</span></button>
-        <div class="speed"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#191723" stroke="#9c7969" stroke-width="1.5"/><circle cx="50" cy="50" r="43" fill="none" stroke="#594653"/> ${dial}</svg><i></i><b></b>km/h</div>
-        <button class="whip" data-test="camel-signal"><svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke="#f2e1cb"><path d="M10 44l14-18" stroke-width="8"/><path d="M16 31l7 5M8 40l7 5" stroke="#b98269" stroke-width="2.2"/><path d="M23 28Q35 6 47 7C67 8 49 35 35 32S36 16 49 27L59 39" stroke-width="3.4"/></g><path d="M54 36l5-4 3 13Z" fill="#e4ae7e"/></svg><strong>ムチ</strong><span>長押しで加速</span></button>
+        <button class="voice" data-test="camel-voice">${trim}<svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><path d="M11 18h10l24-12v35L21 30H11Q5 25 11 18Z" fill="#f0e6d2"/><path d="M17 31l4 13h7l-4-12" fill="#d3b599"/><path d="M21 19v10m19-17v23" stroke="#355658" stroke-width="2.5"/><path d="M50 17q5 6 0 13m6-18q8 10 0 23" stroke="#a3dcd3" stroke-width="3" fill="none" stroke-linecap="round"/></svg><i></i><strong>声掛け</strong><span>輪が重なったら</span></button>
+        <div class="speed">${skyline}<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#191723" stroke="#9c7969" stroke-width="1.5"/><circle cx="50" cy="50" r="43" fill="none" stroke="#594653"/> ${dial}</svg><i></i><b></b>km/h</div>
+        <button class="whip" data-test="camel-signal">${trim}<svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke="#f2e1cb"><path d="M10 44l14-18" stroke-width="8"/><path d="M16 31l7 5M8 40l7 5" stroke="#b98269" stroke-width="2.2"/><path d="M23 28Q35 6 47 7C67 8 49 35 35 32S36 16 49 27L59 39" stroke-width="3.4"/></g><path d="M54 36l5-4 3 13Z" fill="#e4ae7e"/></svg><strong>ムチ</strong><span>長押しで加速</span></button>
       </div>
     </div>
   </section>
   <section class="sheet rules">
-    <div class="card">
+    <div class="card">${arch}
       <div class="kicker">HABIBA RACING CLUB</div>
       <h2>遊び方</h2>
       <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>ハビーバの背中の輪が重なる瞬間に１回タップ。加速してスタミナも回復！</div></div>
       <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押している間だけ加速。スタミナが20を切る前に離そう。終盤は効果アップ！</div></div>
-      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>カメラが寄ったら声とムチで前へ。競り勝つほど終盤の伸びが増す。</div></div>
+      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>ムチで加速中に声掛けでPERFECTを出すと、さらに加速！ 競り勝つほど終盤に伸びる。</div></div>
       <button class="primary close">戻る</button>
     </div>
   </section>
   <section class="sheet paused">
-    <div class="card">
+    <div class="card">${arch}
       ${toggle}<div class="kicker">PAUSE</div><h2>一時停止</h2>
       <button class="primary resume">レースに戻る</button>
       <button class="help">${icon("help")} 遊び方</button>
@@ -96,7 +117,7 @@ export const view = `
     </div>
   </section>
   <section class="sheet result" data-test="camel-result">
-    <div class="card">
+    <div class="card">${arch}
       <div class="kicker result-level"></div>
       <div class="headline"><h2></h2><span class="score"></span></div>
       <div class="subline"><span class="margin"></span><span class="best"></span></div>
@@ -108,7 +129,7 @@ export const view = `
     </div>
   </section>
   <section class="sheet cups" data-test="camel-cups">
-    <div class="card">
+    <div class="card">${arch}
       <div class="kicker">HABIBA RACING CLUB</div>
       <h2>出走するレース</h2>
       <div class="events"></div>
@@ -117,7 +138,7 @@ export const view = `
     </div>
   </section>
   <section class="sheet guide">
-    <div class="card">
+    <div class="card">${arch}
       <div class="kicker page"></div>
       <h2></h2>
       <slot name="lesson"></slot>

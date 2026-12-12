@@ -1,5 +1,6 @@
 import { createCamel, PIXELS_PER_METER } from "./camel.js";
 import { createCar } from "./car.js";
+import { createConvoy } from "./convoy.js";
 import { PERFECT, GOOD } from "./model.js";
 
 const W = 390;
@@ -159,6 +160,30 @@ function timing(c, x, y, delta, lead, scale) {
   c.restore();
 }
 
+// 奥からカマル、リーフ、サブール、ハビーバ。足元を手前から順に積むことで
+// どの相手に寄っても、ズームの途中も、レーンを一度も横切らない。
+export function duelLanes(s, pairIndex, focus) {
+  const mix = (a, b) => a + (b - a) * focus;
+  const weights = s.rivals.map((r, i) =>
+    i === pairIndex ? 1 : smooth(clamp((14 - Math.abs(r.distance - s.distance)) / 6, 0, 1)),
+  );
+  const crowd = pairIndex < 0 ? 1 : (weights[0] + weights[1] + weights[2] - 1) / 2;
+  const lanes = [];
+  let foot = 0.632;
+  lanes[3] = { foot: mix(0.617, foot), size: mix(0.572, 0.993 - 0.187 * crowd), opacity: 1 };
+  foot -= 0.191 - 0.036 * crowd;
+  for (let i = 2; i >= 0; i--) {
+    const paired = i === pairIndex;
+    lanes[i] = {
+      foot: mix(0.35 + 0.081 * i, foot),
+      size: mix(0.393 + i * 0.021, paired ? 0.838 - 0.208 * crowd : 0.246),
+      opacity: mix(1, weights[i]),
+    };
+    foot -= paired ? 0.157 - 0.039 * crowd : 0.049 * weights[i];
+  }
+  return lanes;
+}
+
 // 並走車を基準に手前のレーンを追う。競り合いの間だけ2頭の中点へ寄せ、
 // 奥行きも広げる。距離差が大きいときは先に行った側が画面の外へ出る。
 export function createTrack(canvas, assets = (name) => new URL(name, import.meta.url)) {
@@ -167,6 +192,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   sky.src = assets("sunset.webp");
   const runners = [0, 1, 2, 3].map(createCamel);
   const car = createCar(assets);
+  const convoy = createConvoy();
   const markers = ["#ff5448", "#37e6cd", "#669eff", "#d488ff"].map(createMarker);
   const trees = tile(900, 110, palms),
     fence = tile(450, 72, rail),
@@ -176,6 +202,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     lag = 0,
     lastDistance = 0,
     sandOffset = 0,
+    burstAt = -1,
     asphalt,
     track;
   function resize() {
@@ -200,9 +227,12 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       lag = 0;
       lastDistance = 0;
       sandOffset = 0;
+      burstAt = -1;
     }
     zoom = clamp(zoom + dt * (s.duel ? 1 / 0.65 : -1 / 0.55), 0, 1);
     const focus = smooth(zoom);
+    const surge = reduced ? 0 : clamp(1 - (s.t - burstAt) / 0.72, 0, 1);
+    const clash = s.duel && !reduced ? smooth(clamp((1.5 - s.duel.end + s.t) / 1.5, 0, 1)) : 0;
     const mix = (from, to) => from + (to - from) * focus;
     const pair = focus ? (s.duel?.id ?? s.lastDuelId) : null;
     if (!s.done && s.t) lag += (clamp((s.speed - 18) * 2, -8, 14) - lag) * (1 - Math.exp(-dt * 5));
@@ -210,29 +240,19 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const pack = s.rivals.reduce((sum, r) => sum + clamp(d - r.distance, -8, 8), 0) / 3;
     const pairIndex = s.rivals.findIndex((r) => r.id === pair);
     const opponent = s.rivals[pairIndex];
-    // 奥の2頭は8m差まで完全に映す。離れたら1レーンずつ詰め、2頭だけなら最大まで寄る。
-    const back = pairIndex === 0 ? 1 : 0;
-    const front = pairIndex === 2 ? 1 : 2;
-    const proximity = (i) => smooth(clamp((14 - Math.abs(s.rivals[i].distance - d)) / 6, 0, 1));
-    const backWeight = proximity(back);
-    const frontWeight = proximity(front);
-    const crowd = (backWeight + frontWeight) / 2;
-    const k = mix(0.572, 1.012 - 0.147 * crowd) * scale;
+    // レーンの順序はカメラを寄せても常に同じ。競り合う2頭の幅だけ広げる。
+    const lanes = duelLanes(s, pairIndex, focus);
+    const k = lanes[3].size * scale;
     const gap = mix(pack, opponent ? d - opponent.distance : pack);
-    // 奥で先行するラクダが右端で切れるときは、集団ごと少し左へ寄せる。
     const center = 181 + clamp(gap * 6, -51, 46) + lag;
-    const lead = Math.max(
-      offset(s.rivals[back].distance - d) * backWeight,
-      offset(s.rivals[front].distance - d) * frontWeight,
-    );
+    // 拡大で鼻先が切れるなら全員を同じ量だけパンする。前後差を作るのは走行距離だけ。
+    let lead = 0;
+    for (let i = 0; i < 3; i++) lead = Math.max(lead, offset(s.rivals[i].distance - d) * lanes[i].opacity);
     const overflow = Math.max(0, center + 116 * k + lead - (W - 10));
-    // 奥にいた競り相手を手前へ追う間だけ横に回り、交差する胴体と名札を分ける。
-    const crossing = pairIndex === 0 ? Math.max(backWeight, frontWeight) : pairIndex === 1 ? frontWeight : 0;
-    const turn = 4 * focus * (1 - focus) * crossing;
-    const me = center - focus * overflow + turn * 43;
-    const near = h * mix(0.61, 0.625);
-    const horizon = h * mix(0.255, 0.226);
-    const road = h * mix(0.646, 0.659);
+    const me = center - focus * overflow;
+    const near = h * lanes[3].foot;
+    const horizon = h * mix(0.273, 0.265);
+    const road = h * mix(0.649, 0.66);
     const carX = 165 + Math.sin(s.t * 1.3) * 16 - lag * 1.4,
       carY = h * 0.752;
     const carW = Math.min(244, h * 0.29);
@@ -247,7 +267,12 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const skyH = Math.max(234, h * 0.28);
     if (sky.naturalWidth)
       c.drawImage(sky, 195 - skyH - (d / s.length - 0.5) * 64, horizon - skyH, skyH * 2, skyH + 2);
-    band(c, trees, horizon - 97, 100, d * 3);
+    band(c, trees, horizon - 104, 96, d * 3);
+    c.fillStyle = "#874549";
+    c.fillRect(0, horizon - 19, W, 20);
+    c.fillStyle = "#f3a363";
+    for (let x = -mod(d * 19, 86); x < W; x += 86) c.fillRect(x, horizon - 13, 42, 1.6);
+    convoy(c, s, horizon - 5, reduced);
     c.fillStyle = track;
     c.fillRect(0, horizon, W, road - horizon + 2);
     band(c, dirt, horizon, road - horizon, scroll);
@@ -259,8 +284,8 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     c.globalAlpha = 0.4;
     c.fillStyle = "#fff5bf";
     for (let lane = 0; lane < 3; lane++) {
-      const lineY = h * mix(0.365 + lane * 0.082, 0.307 + lane * 0.082);
-      c.globalAlpha = lane === 1 ? 0.42 : 0.42 * (1 - focus);
+      const lineY = h * (lanes[lane].foot + 0.01);
+      c.globalAlpha = 0.34 * lanes[lane].opacity;
       for (let x = -mod(scroll, 113); x < W; x += 113) c.fillRect(x, lineY, 65, 1.6);
     }
     c.restore();
@@ -280,6 +305,8 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       c.fillText("FINISH", finish - 45, horizon - 52);
     }
 
+    const ringX = me - 20 * k,
+      ringY = near - 165 * k;
     function run(draw, x, y, k, meters, speed, boost, index, name) {
       c.fillStyle = "#8e362c7a";
       c.beginPath();
@@ -292,49 +319,71 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         dust(c, 0, 0, meters, Math.min(1, speed / 18) * (boost ? 1.2 : 0.8));
         c.restore();
       }
+      // 砂煙の上、足元の下に短い光跡。競り相手の追い込みと声の成功を色で区別。
+      const strength = index === 0 ? surge : index === pairIndex + 1 ? clash : 0;
+      if (strength > 0) {
+        c.save();
+        c.translate(x, y);
+        c.scale(k, k);
+        for (let i = 0; i < 11; i++) {
+          const age = mod(meters * 0.26 + i * 0.718, 1);
+          c.globalAlpha = strength * (1 - age);
+          c.fillStyle = i % 3 === 0 ? "#fffde1" : index === 0 ? "#ff6936" : "#88f7ea";
+          const length = 55 + age * 100;
+          const py = -8 - i * 8;
+          c.beginPath();
+          c.moveTo(-26 - age * 110, py);
+          c.lineTo(-26 - age * 110 - length, py + 3);
+          c.lineTo(-32 - age * 110, py + 4);
+          c.fill();
+        }
+        c.restore();
+      }
       draw(c, x, y, k, meters, speed, s.t, boost, index === 0 ? voice : 0);
       if (!s.done) {
         // 画面の左端では名札が胴体を隠す前に鼻先の右へ回す。
         const behind = x - (40 + 69 * k);
         const ahead = x + 40 + 118 * k;
-        markers[index](c, behind >= 25 ? behind : ahead, y - 117 * k, name);
+        const labelY = y - 117 * k;
+        let labelX = behind >= 25 ? behind : ahead;
+        // 奥の相手に寄るときも、間の走者の名前を声掛けの輪に隠さない。
+        if (index > 0 && behind >= 25 && index !== pairIndex + 1 && focus) {
+          const nearRing = smooth(clamp((98 - Math.abs(labelY - ringY)) / 42, 0, 1));
+          labelX -= focus * nearRing * Math.max(0, behind - (ringX - 91));
+          if (behind - labelX > 1) {
+            c.strokeStyle = "#622a3abd";
+            c.lineWidth = 1.5;
+            c.beginPath();
+            c.moveTo(labelX + 34, labelY);
+            c.lineTo(behind + 39, labelY);
+            c.stroke();
+          }
+        }
+        markers[index](c, labelX, labelY, name);
       }
     }
-    // 競り合う2頭は手前で大きく、残る2頭は元の並びを保って奥の2レーンへ。
-    // カメラが真横に戻れば、縮尺にかかわらず4頭の鼻先が距離差を示す。
     const nose = me + 116 * k;
-    function rivalLane(i, weight = 1, lane = 0) {
-      const r = s.rivals[i];
-      const paired = i === pairIndex;
-      const z = scale * mix(0.393 + i * 0.021, paired ? 0.831 - crowd * 0.185 : 0.205 + lane * 0.021);
-      const y = h * mix(0.341 + i * 0.081, paired ? 0.413 + crowd * 0.046 : 0.27 + lane * 0.048);
-      const dx = r.distance - d;
-      let x = nose + offset(dx) - 116 * z;
-      if (i > pairIndex) x += (101 + clamp(dx, -4, 6) * 2 - x) * turn * weight;
-      const alpha = mix(1, weight);
-      if (!alpha || x < -120 || x > W + 120) return;
-      c.save();
-      c.globalAlpha = alpha;
-      run(
-        runners[i + 1],
-        x,
-        y,
-        z,
-        r.distance,
-        r.speed,
-        (!!s.duel && paired) || (s.final && r.speed > 21),
-        i + 1,
-        r.name,
-      );
-      c.restore();
-    }
     if (!intro) {
-      if (opponent) {
-        rivalLane(back, backWeight);
-        rivalLane(front, frontWeight, backWeight);
-        rivalLane(pairIndex);
-      } else {
-        for (let i = 0; i < s.rivals.length; i++) rivalLane(i);
+      for (let i = 0; i < s.rivals.length; i++) {
+        const r = s.rivals[i],
+          lane = lanes[i],
+          z = scale * lane.size;
+        const x = nose + offset(r.distance - d) - 116 * z;
+        if (!lane.opacity || x < -120 || x > W + 120) continue;
+        c.save();
+        c.globalAlpha = lane.opacity;
+        run(
+          runners[i + 1],
+          x,
+          lane.foot * h,
+          z,
+          r.distance,
+          r.speed,
+          (!!s.duel && i === pairIndex) || (s.final && r.speed > 21),
+          i + 1,
+          r.name,
+        );
+        c.restore();
       }
       run(runners[0], me, near, k, d, s.speed, s.boosting, 0, "ハビーバ");
     }
@@ -351,16 +400,33 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     c.restore();
     car(c, carX, carY, carW, d, s.boosting, voice > 0);
     const cue = s.cue;
-    if (cue && s.t >= cue.at - cue.lead)
-      timing(c, me - 20 * k, near - 165 * k, cue.at - s.t, cue.lead, mix(0.78, 0.88));
+    if (cue && s.t >= cue.at - cue.lead) timing(c, ringX, ringY, cue.at - s.t, cue.lead, mix(0.78, 0.88));
     if (voice > 0) {
       c.save();
       c.globalAlpha = voice;
       c.strokeStyle = "#fffdd8";
       c.lineWidth = 4;
       c.beginPath();
-      c.arc(me - 20 * k, near - 165 * k, 22 + 38 * (1 - voice), 0, tau);
+      c.arc(ringX, ringY, 22 + 38 * (1 - voice), 0, tau);
       c.stroke();
+      c.restore();
+    }
+    if (!reduced && focus) {
+      // 集中線は両端だけに出し、ラクダ・合図・名札は塞がない。
+      c.save();
+      for (let i = 0; i < 26; i++) {
+        const age = mod(d * 0.14 + i * 0.47, 1);
+        const edge = i % 2 ? W : 0;
+        const y = h * (0.28 + mod(i * 0.618, 0.36));
+        const dx = (i % 2 ? -1 : 1) * (1 - age) * (48 + clash * 30 + surge * 47);
+        c.globalAlpha = focus * (0.22 + clash * 0.18 + surge * 0.42) * age;
+        c.fillStyle = i % 3 ? "#fff5b0" : "#ae3935";
+        c.beginPath();
+        c.moveTo(edge, y);
+        c.lineTo(edge + dx, y + ((near * 0.78 - y) * Math.abs(dx)) / 235);
+        c.lineTo(edge, y + 3 + age * 7);
+        c.fill();
+      }
       c.restore();
     }
     if (!reduced && (s.boosting || focus)) {
@@ -389,5 +455,11 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       c.restore();
     }
   }
-  return { resize, draw };
+  return {
+    resize,
+    draw,
+    burst(t) {
+      burstAt = t;
+    },
+  };
 }
