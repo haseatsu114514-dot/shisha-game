@@ -1,6 +1,5 @@
 // #5193　一台分の導入。途中から試す場合はタイマーや操作にかぶせない。
 import { loadSeBuffer, recordedVoice, SE } from "../core/audio.js";
-import { timerView } from "../looks/vertical/craft/timer.js";
 
 const RAIN = "astra_water/rain.wav";
 const PIPE = "img/ui/scene_props/shisha_c_station.webp";
@@ -42,11 +41,6 @@ const forecast = `<div class="ao-weather">
 </div>`;
 
 export async function playOpening(rainy) {
-  if (rainy) {
-    // 試遊のリハーサルでは本編の天候別の一言を繰り返さない。
-    const create = timerView.create;
-    timerView.create = kit => ({ ...create(kit), coach: () => "時間を決めたら、スタートだ" });
-  }
   const duration = rainy ? 2280 : 1580;
   const scene = document.createElement("div");
   scene.style.setProperty("--duration", duration + "ms");
