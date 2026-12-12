@@ -112,14 +112,8 @@ function outerBias(holes) {
   return clamp((2 * holes.outer - holes.total) / holes.total, -1, 1);
 }
 
-// 外周に偏った配置は、中央1穴の器では葉を通って熱が回る。多穴の器では外側に熱が偏る。
-export function bowlFoilFit(holes, bowlType) {
-  const bias = Math.max(0, outerBias(holes));
-  return bowlType === "phunnel" ? bias : bowlType === "straight" ? -bias : 0;
-}
-
-// 通気が少ないほど熱がこもる。器との相性は仕上がりの熱安定に効く。
-export function foilHeatProfile(holes, bowlType) {
+// 穴の配置と通気量で熱の回り方が決まる。
+export function foilHeatProfile(holes) {
   const spread = outerBias(holes);
   const ventFactor = holes?.vent === "closed" ? VENT_CLOSED_FACTOR : 1;
   const openness = effectiveOpenings(holes) / STANDARD_OPENINGS;
@@ -128,7 +122,7 @@ export function foilHeatProfile(holes, bowlType) {
     warmup: (1 - spread * 0.03) * ventFactor * retention,
     response: (1 - spread * 0.05) * ventFactor,
     retention,
-    stability: spread * 4 + 8 * bowlFoilFit(holes, bowlType),
+    stability: spread * 4,
   };
 }
 

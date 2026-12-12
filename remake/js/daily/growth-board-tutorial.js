@@ -37,26 +37,26 @@ export const tutorialPending = (s) => !switchedOff() && !!s?.flags && !s.flags[T
  * place: "above" は吹き出しを部品の上に出す（下にある紋などを隠さないため）。文は1行ずつ、全角24字前後まで。
  */
 export const TUTORIAL_STEPS = Object.freeze([
-  { id: "intro", title: "心得の盤", target: '[data-test="board-viewport"]',
+  { id: "intro", title: "育成", target: '[data-test="board-viewport"]',
     text: ["レベルが上がると、火種がたまる。", "火種をマスに灯して、力を伸ばそう。"] },
   // 財布は粒の絵と数だけ（SBD116）。どの粒が何かをここで伝える。
-  // 色の台座は色の火だけ（火種は受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。上限の時は CAPPED_WHITE_LINE に替える（#1801 U5）
+  // 火種はふつうのマスだけ、色の火はひし形の色のマスだけ（SBD169。火種で色のマスを灯せるのは受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。
+  // 上限の時は CAPPED_WHITE_LINE に替える（#1801 U5）
   { id: "wallet", title: "火種", target: '[data-test="board-wallet"]',
-    text: ["白い粒は、ふつうの「火種」。", `はじめての今回は、火種を${STARTER_HIDANE}つ渡しておく。`, "火種は、ひし形のマスを除き、どの盤のマスにも使える。", "色つきの火は、ひし形の色のマスを灯す火。"] },
+    text: ["白い粒は、ふつうの「火種」。", `はじめての今回は、火種を${STARTER_HIDANE}つ渡しておく。`, "火種は、ひし形のマスを除き、どの盤のマスにも使える。", "色つきの火は、ひし形の色のマスだけに使う。"] },
   { id: "tabs", title: "3枚の盤", target: ".gb-tabs",
     text: ["盤は「才能」「感覚」「理論」の3枚。", "ここで切り替える。どの盤から灯してもいい。"] },
   { id: "kinds", title: "マスの形", target: '[data-test="board-viewport"]', place: "above",
     text: ["丸いマスは力が伸びる。六角はスキル。", "顔の札は、その人と♥5になると灯せるスキル。", "ひし形は色のマス。色の火で灯すと先が開く。"] },
   { id: "pick", title: "灯せるマス", target: ".gb-node.s-available", wait: "selected", place: "above",
     text: ["光っているマスから灯せる。", "まずは紋の隣を選ぼう。"] },
-  { id: "light", title: "灯す", target: ".gb-light", wait: "pending",
+  // 灯すとその場で確定する（仮置きと「決定」は無い。SBD168）
+  { id: "light", title: "灯す", target: ".gb-light", wait: "lit",
     text: ["このマスで伸びる力は右に出る。", "「灯す」を押そう。"] },
   { id: "more", title: "続けて灯す", target: '[data-test="board-viewport"]',
-    text: ["灯したマスの隣が、新しく光る。", "選んだマスは、もう一度押しても灯る。", "残りの火種も、好きな道へ灯してみよう。"] },
+    text: ["灯したマスは、その場で身につく。", "灯したマスの隣が、新しく光る。", "残りの火種も、好きな道へ灯してみよう。"] },
   { id: "side", title: "右のパネル", target: '[data-test="board-preview"]',
     text: ["マスを選ぶと、ここに中身が出る。", "選んでいない時は、盤の伸びと「近い目的地」。", "伸びのアイコンは、押すと名前が出る。", "欲しいマスは「目標にする」で印をつけておける。"] },
-  { id: "decide", title: "決定", target: '[data-test="board-decide"]',
-    text: ["灯したマスは、まだ仮置き。", "最後に「決定」を押すと確定する。", "決める前なら「取り消す」で全部戻せる。"] },
   { id: "help", title: "絵つきの見方", target: '[data-test="board-help"]',
     text: ["マスの形や印、火種のもらい方は、", "「？」の絵つきの見方でいつでも確かめられる。", "火種を灯せるのは、静かな場所で振り返った時だけ。"] },
 ]);
@@ -111,12 +111,13 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
   let index = 0, finished = false;
   // 旧セーブや再開などで今灯せるマスがなければ、操作を待たず説明だけにする。
   const steps = !canPractice
-    ? TUTORIAL_STEPS.filter((s) => !["pick", "light", "more", "decide"].includes(s.id))
+    ? TUTORIAL_STEPS.filter((s) => !["pick", "light", "more"].includes(s.id))
     : TUTORIAL_STEPS;
   const step = () => steps[index];
   const targetOf = (s) => root.querySelector(s.target) || root.querySelector('[data-test="board-viewport"]');
+  // 灯した数は盤の画面が data-lit に書く（この盤を開いてから灯した数）
   const satisfied = (s) => s.wait === "selected" ? !!root.querySelector(".gb-light")
-    : s.wait === "pending" ? !!root.querySelector('[data-status="pending"]') : false;
+    : s.wait === "lit" ? Number(root.dataset.lit || 0) > 0 : false;
 
   function place() {
     if (finished) return;
@@ -208,7 +209,7 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
     if (step().wait && satisfied(step())) { next(); return; }
     place();
   });
-  observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-status", "style"] });
+  observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-status", "data-lit", "style"] });
   window.addEventListener("resize", place);
   draw();
   return () => { if (!finished) { finished = true; observer.disconnect(); window.removeEventListener("resize", place); layer.remove(); } };

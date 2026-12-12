@@ -2,6 +2,8 @@
 // 本編の温度計（craft/thermometer.js の .thermo）が持つ帯・色・温度・蒸らし後の目安の幅を読んで描くだけ（温度の計算はしない）。
 // 色の意味は本編と同じ: 管の色＝本編の目盛りの色、白い刻みの帯＝適温の目安、虹＝理想の温度、上の炎＝焦げる。
 // 見せ方（view.thermo の mode）: "bands"＝加熱前の帯だけ（詰め方）、"forecast"＝蒸らし後の目安の幅と針（蒸らし時間）、"live"＝今の温度の線と針。
+// 調整の炭替え（spec.projection）では、替えた後の行き先を「金の針」と、今の針から上へ流れる点線でつなぎ、
+// 上がる分の管を明るくして「替えたらここ」と行き先の温度の言葉を出す（2026-12-11 オーナー「漢字だけだと、そこまで行く予想と分かりづらい」VCA11）。
 import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
@@ -17,8 +19,12 @@ export function createThermo(icon) {
   const bar = el("span.vtc-th-bar", [zone, ...platinum, best, danger, dim, now, range]);
   const pointer = el("i.vtc-th-pointer");
   const note = el("small.vtc-th-note");
+  const word = el("span.vtc-th-word");
+  const projected = el("span.vtc-th-projected", { hidden: true, dataset: { test: "vt-thermo-projected" } }, [el("small", [el("b", { text: "替えたらここ" }), word])]);
+  const rise = el("i.vtc-th-rise", { hidden: true }), stem = el("i.vtc-th-stem", { hidden: true }), ghost = el("i.vtc-th-ghost", { hidden: true });
+  bar.insertBefore(rise, danger);
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
-    el("span.vtc-th-tube", [bar, pointer]), note,
+    el("span.vtc-th-tube", [bar, stem, pointer, ghost, projected]), note,
   ]);
   let sig = "", glazeSource = null, glaze = null;
 
@@ -36,8 +42,13 @@ export function createThermo(icon) {
     }
     const zoneLive = part(".thermo-zone"), bestLive = part(".thermo-optimal"), dangerLive = part(".thermo-danger"), rangeLive = part(".thermo-range");
     const platinumLive = [...live.querySelectorAll(".thermo-platinum")];
+    const mark = spec.projection && part(".thermo-projected");
+    // 行き先の言葉が無い（0個＝今のまま）ときは、行き先を出さない
+    const goal = mark && !mark.hidden ? part(".thermo-projected-label")?.dataset.word || "" : "";
+    const target = goal ? mark.style.bottom : "";
     const selected = live.dataset.selected !== "false";
-    const forecast = spec.mode === "forecast" && !!rangeLive && !rangeLive.hidden;
+    const showRange = (spec.mode === "forecast" || spec.showRange) && !!rangeLive && !rangeLive.hidden;
+    const forecast = spec.mode === "forecast" && showRange;
     const temp = forecast ? (Number(rangeLive.dataset.low) + Number(rangeLive.dataset.high)) / 2
       : spec.mode === "live" ? Number(live.getAttribute("aria-valuenow")) : NaN;
     const box = (node) => node && !node.hidden ? [node.style.bottom, node.style.height] : null;
@@ -50,8 +61,8 @@ export function createThermo(icon) {
       : near ? "platinum" : within(d.idealLow, d.idealHigh) ? "ok" : "";
     const label = spec.label || live.getAttribute("aria-label") || "温度計";
     const value = spec.mode === "live" ? live.getAttribute("aria-valuetext") : "";
-    const next = JSON.stringify([spec.mode, selected, live.style.getPropertyValue("--thermo-gradient"), box(zoneLive), box(bestLive), dangerLive?.style.bottom,
-      platinumLive.map(box), modeState, forecast ? box(rangeLive) : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
+    const next = JSON.stringify([spec.mode, selected, target, goal, live.style.getPropertyValue("--thermo-gradient"), box(zoneLive), box(bestLive), dangerLive?.style.bottom,
+      platinumLive.map(box), modeState, showRange ? box(rangeLive) : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
     setFlag(root, "hidden", false);
     if (next === sig) return;
     sig = next;
@@ -68,8 +79,19 @@ export function createThermo(icon) {
     platinum.forEach((node, i) => place(node, platinumLive[i]));
     danger.hidden = !dangerLive || dangerLive.hidden;
     if (!danger.hidden) danger.style.bottom = dangerLive.style.bottom;
-    place(range, forecast ? rangeLive : null);
+    place(range, showRange ? rangeLive : null);
     root.style.setProperty("--t", shown ? temp.toFixed(4) : "0");
+    projected.hidden = rise.hidden = stem.hidden = ghost.hidden = !target;
+    if (target) {
+      projected.style.bottom = target;
+      root.style.setProperty("--p", (parseFloat(target) / 100).toFixed(4));
+      word.textContent = goal;
+      // 上がる幅が針2つ分に満たないときは、矢印を出さない（金の針と白い針が並ぶだけで足りる）
+      const tall = (parseFloat(target) / 100 - temp) * bar.clientHeight;
+      if (tall < 2.4 * ghost.offsetHeight) stem.dataset.short = "";
+      else delete stem.dataset.short;
+    }
+    root.dataset.goal = !target ? "" : parseFloat(target) / 100 >= dangerAt ? "burn" : "rise";
     pointer.hidden = !shown;
     now.hidden = dim.hidden = spec.mode !== "live" || !shown;
     root.dataset.state = modeState;

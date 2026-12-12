@@ -17,6 +17,8 @@ const STYLES = new Map(Object.entries({
   },
 }));
 
+export const EQUIPMENT_STYLES = Object.freeze([...STYLES.values()]);
+
 const FINISHES = new Map(Object.entries({
   midnight: "saturate(.5) hue-rotate(30deg) brightness(.83)",
   glaze: "sepia(.52) saturate(1.3) hue-rotate(98deg)",

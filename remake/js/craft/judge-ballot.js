@@ -1,4 +1,8 @@
 // 縦画面の投票中継。票は確定済みの差分を読むだけで、集計と保存は大会側が所有する。
+// 見せ方（#4695）: 文字と数字で説明せず、絵で読ませる。
+// ・審査員の持ち点は、絵の右の10目盛りのゲージ。投じた分だけ目盛りが消え、光の粒が出場者のゲージへ飛ぶ。
+// ・出場者は2列×2段の札（顔・得点・審査員ごとの色で伸びるゲージ）。順位は札の並びと顔の縁（金・銀・銅）、首位に冠。
+// ・審査員の一言は、会話と同じ名前の行とテロップで話す。数字は札の得点だけ。
 import { el } from "../core/util.js";
 import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
@@ -9,8 +13,11 @@ import { feedbackLine, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
 import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
+import { gaugeOf, gaugeScale, gaugeSegment } from "./tournament-graphics.js";
 
 const ROUNDS = ["準備の審査", "提供の審査", "調整の審査", "最終審査"];
+/** 首位の顔に乗せる冠。 */
+const CROWN = '<svg viewBox="-40 -24 80 54" aria-hidden="true" focusable="false"><path d="M-34 22L-39 -9L-21 6L-11 -20L0 2L11 -20L21 6L39 -9L34 22Z"/><rect x="-35" y="20" width="70" height="9" rx="2.5"/></svg>';
 
 function finalGrade(craft) {
   if (!craft || craft.failed) return null;
@@ -24,16 +31,17 @@ function commentFor(judge, round, craft) {
   }
   // 古い記録と最終審査にも、次の工程や勝敗を先取りしない一言を使う。
   return {
-    samechan: "ホースを置いたあと、もう一口欲しくなるか。わしはそこを見たのじゃ",
+    samechan: "もう一口欲しくなるかのう。",
     uezono: "もう一口吸いたくなるか。そこを見たよ",
-    dr_charcoal: "私が見たのは、炭の熱がどう伝わったかです",
+    dr_charcoal: "炭の熱の伝わり方を見ました。",
     sensu: "……吸う人に、どう届く煙か。そこを見た",
     emil: "一口目のあとに、どんな味が残るかを見た",
-    da_silva: "俺は、吸った人の顔が見える一台に入れたぞ",
+    da_silva: "吸った人の顔が浮かんだぞ。",
   }[judge] || "この一台に投票します";
 }
 
 export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still,
+  before = {}, base = {}, judges = gifts.map(({ judge }) => judge),
   tieBreak = (a, b) => contestants.indexOf(a) - contestants.indexOf(b) }) {
   const regulation = regulationFor({ mode: "tournament" });
   const requiredFlavor = regulation?.min > 0 ? regulation.flavor : null;
@@ -41,53 +49,79 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const rankSeat = round === 4 ? (processSeat + 1) % gifts.length : -1;
   const grade = round === 4 ? finalGrade(craft) : null;
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
-  const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票" });
+  const motion = !still;
+
+  // ゲージの長さの基準。序盤は短く、出そろうほど伸びる（首位が最後に端まで届く）。
+  const finalScore = id => initialScore(id) + gifts.reduce((sum, { to }) => sum + (to.find(gift => gift.id === id)?.points || 0), 0);
+  const scale = gaugeScale(contestants.map(finalScore), judges.length, budget);
+
+  const dialog = el("dialog.judge-ballot", { "aria-label": "審査員の投票", dataset: { round: String(round) } });
+  dialog.style.setProperty("--scale", String(scale));
   const scene = el("article.ballot-scene");
-  const progress = el("div.ballot-progress", gifts.map(() => el("i")));
+
+  // ---- 上の帯: 会場会話と同じ LIVE の札と、いまの審査・審査員の並び（顔）
+  const progress = el("ol.ballot-progress", gifts.map(({ judge }) => {
+    const face = faceIconUrl(judge);
+    return el("li", { style: { "--c": colorOf(judge) }, dataset: { judge } },
+      [face ? el("img", { src: face, alt: "", decoding: "async" }) : el("b", { text: [...nameOf(judge)][0] || "" })]);
+  }));
   const header = el("header.ballot-header", [
-    el("div.ballot-broadcast", [el("b.tournament-live", { text: "LIVE" }), el("span", { text: event })]),
-    progress,
-    el("div.ballot-round", [el("span", { text: `ROUND ${String(round).padStart(2, "0")}` }), ROUNDS[round - 1]]),
-  ]);
-  const hero = el("div.ballot-hero");
-  const balance = el("span.ballot-balance");
-  const chips = Array.from({ length: budget }, () => el("i", [el("span.ballot-token")]));
-  const rack = el("div.ballot-rack", [
-    el("div.ballot-rack-caption", [el("small", { text: "審査員の持ち点" }), balance]),
-    el("div.ballot-chips", { "aria-hidden": "true" }, chips),
-  ]);
-  const totals = new Map();
-  const cells = rankBefore.map(({ id, rank }) => {
-    const score = initialScore(id);
-    const number = el("b", { text: String(score) });
-    const place = el("b", { text: String(rank) });
-    const face = faceIconUrl(id);
-    const cell = el("li", { dataset: { contestant: id, rank: String(rank) } }, [
-      el("div.ballot-standing", [
-        el("small.ballot-place", [place, "位"]),
-        face ? el("img", { src: face, alt: nameOf(id) }) : el("span.sr-only", { text: nameOf(id) }),
+    el("div.ballot-broadcast", [
+      el("b.tournament-live", { text: "LIVE" }), el("span.ballot-event", { text: event }),
+      el("span.ballot-round", { dataset: { round: String(round) } }, [
+        el("i.ballot-round-pips", { "aria-hidden": "true" }, ROUNDS.map((_, i) => el(i < round ? "b.on" : "b"))),
+        ROUNDS[round - 1],
       ]),
-      el("strong", [number, el("em", { text: "点" })]),
-    ]);
-    totals.set(id, { score, number, cell, place });
-    return cell;
-  });
-  const board = el("section.ballot-paper", { "aria-label": "出場者の累計得点" }, [
-    el("div.ballot-score-heading", { text: "累計得点" }),
-    el("ul", cells),
+    ]),
   ]);
+
+  // ---- 絵: 審査員の立ち絵・持ち点のゲージ・名前の行とテロップ
+  const hero = el("div.ballot-hero");
+  const tank = el("div.ballot-tank", { "aria-hidden": "true" });
+  const purse = el("div.ballot-purse", [tank, el("span.ballot-hold", { text: "見送り", hidden: true })]);
+  const role = el("small.ballot-role");
+  const speaker = el("b");
+  const nameRow = el("div.ballot-name", [role, speaker]);
   const line = el("p");
-  const comment = el("div.ballot-comment.pending", [el("small", { text: "審査員講評" }), line]);
-  const verdict = el("div.ballot-verdict", { "aria-live": "polite" }, [rack, board, comment]);
-  scene.append(el("div.ballot-stage", [header, hero]), verdict);
-  const step = el("button.ballot-next", { type: "button" });
-  const skip = el("button.ballot-skip", { type: "button", text: "演出をスキップ" });
+  const glass = el("div.ballot-glass", [line]);
+  const comment = el("div.ballot-comment.pending", { "aria-live": "polite" }, [nameRow, glass]);
+  const stage = el("div.ballot-stage", [header, hero, progress, purse, comment]);
+
+  // ---- 出場者の札（2列×2段。並びがそのまま順位）
+  const lanes = new Map();
+  const items = rankBefore.map(({ id, rank }) => {
+    const face = faceIconUrl(id);
+    const gauge = gaugeOf(before, id, judges, base, colorOf);
+    const score = el("b.ballot-score");
+    const crown = el("i.ballot-crown", { "aria-hidden": "true", html: CROWN });
+    const item = el(`li.ballot-lane${id === "hajime" ? ".me" : ""}`, { dataset: { contestant: id, rank: String(rank) } }, [
+      el("span.ballot-face", [face ? el("img", { src: face, alt: nameOf(id), decoding: "async" }) : el("b", { text: [...nameOf(id)][0] || "", "aria-label": nameOf(id) }), crown]),
+      score,
+      gauge,
+    ]);
+    const lane = { id, score: initialScore(id), node: item, gauge, seg: null, number: score, crown };
+    lanes.set(id, lane);
+    paintScore(lane);
+    return item;
+  });
+  const list = el("ol.ballot-lanes", items);
+  const board = el("section.ballot-board", { "aria-label": "いまの得点" }, [list]);
+  scene.append(stage, board);
+  const step = el("button.ballot-next", { type: "button" }, [el("span.ballot-next-label"), el("i", { "aria-hidden": "true" })]);
+  const skip = el("button.ballot-skip", { type: "button", "aria-label": "演出をスキップ" }, [el("i", { "aria-hidden": "true" }), "SKIP"]);
   const actions = el("footer.ballot-actions", [skip, step]);
   dialog.append(scene, actions);
   dialog.style.setProperty("--venue", `url("${new URL(bgUrl(TOURNAMENT_VENUE_BG[chapter]), document.baseURI).href}")`);
   host.append(dialog);
 
+  function paintScore(lane) {
+    lane.number.textContent = String(lane.score);
+    lane.node.setAttribute("aria-label", `${nameOf(lane.id)} ${lane.score}点 ${lane.node.dataset.rank}位`);
+  }
+  function setStep(text) { step.querySelector(".ballot-next-label").textContent = text; }
+
   let index = 0, phase = "", voteTimer, commentTimer, resolve;
+  const flights = new Set();
   const done = new Promise(r => { resolve = r; });
   const observer = new MutationObserver(() => { if (!dialog.isConnected) finish(); });
   observer.observe(document.body, { subtree: true, childList: true });
@@ -97,106 +131,220 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     observer.disconnect();
     clearTimeout(voteTimer);
     clearTimeout(commentTimer);
+    for (const flight of flights) flight.cancel();
     if (dialog.open) dialog.close();
     dialog.remove();
     host.dataset.ceremony = "done";
     resolve();
   }
-  function showComment() {
-    clearTimeout(commentTimer);
-    phase = "comment";
-    comment.classList.remove("pending");
-    const finalAction = chapter === 1 && round === 4 ? "最後の1点へ　›" : "集計を見る　›";
-    step.textContent = index === gifts.length - 1 ? finalAction : "次の審査員へ　›";
+
+  // ---- 持ち点のゲージ（下から積む10目盛り）
+  function fillPurse(judge, left) {
+    tank.style.setProperty("--c", colorOf(judge));
+    tank.replaceChildren(...Array.from({ length: budget }, (_, i) => el(`i.ballot-cell${i < left ? ".available" : ""}`)));
+    purse.dataset.left = String(left);
   }
-  function showBalance(left, before = left) {
-    balance.textContent = before === left ? `${left} 点` : `${before} → ${left} 点`;
-    chips.forEach((chip, i) => {
-      chip.classList.toggle("available", i < left);
-      chip.classList.toggle("cast", i >= left && i < before);
+  /** 上から n 目盛りを消す（光の粒が飛び立つ元の矩形を返す）。 */
+  function takeFromPurse(n) {
+    const available = [...tank.querySelectorAll(".available")];
+    return available.slice(available.length - n).reverse().map(node => {
+      const rect = node.getBoundingClientRect();
+      node.classList.remove("available");
+      node.classList.add("cast");
+      return rect;
     });
   }
-  function reorderScores() {
-    const list = board.querySelector("ul");
-    const entries = Array.from(list.children, cell => [cell.dataset.contestant, totals.get(cell.dataset.contestant)]);
-    const oldX = new Map(entries.map(([id, { cell }]) => [id, cell.offsetLeft]));
-    const order = index === gifts.length - 1 ? rankAfter : entries
-      .sort(([idA, a], [idB, b]) => b.score - a.score || tieBreak(idA, idB))
-      .map(([id, { score }], i) => ({ id, rank: chapter === 1 ? 1 + entries.filter(([, rival]) => rival.score > score).length : i + 1 }));
-    for (const { id, rank } of order) {
-      const { cell, place } = totals.get(id);
-      place.textContent = String(rank);
-      cell.dataset.rank = String(rank);
-      list.append(cell);
-    }
-    if (still) return;
-    for (const [id, { cell }] of entries) {
-      const dx = oldX.get(id) - cell.offsetLeft;
-      if (dx) cell.animate([{ transform: `translateX(${dx}px)` }, { transform: "translateX(0)" }],
-        { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
-    }
+
+  // ---- 光の粒が飛ぶ（持ち点のゲージの目盛り → 出場者のゲージの先端）
+  function flyOrb(from, to, color, delay) {
+    const token = el("i.ballot-orb", { style: { "--c": color } });
+    dialog.append(token);
+    const size = token.getBoundingClientRect().width || 14;
+    const x0 = from.left + from.width / 2 - size / 2, y0 = from.top + from.height / 2 - size / 2;
+    token.style.left = `${x0}px`;
+    token.style.top = `${y0}px`;
+    const dx = to.left + to.width / 2 - (x0 + size / 2), dy = to.top + to.height / 2 - (y0 + size / 2);
+    const lift = Math.min(0, dy) - 46;
+    const animation = token.animate([
+      { transform: "translate(0, 0) scale(.6)", opacity: 0, easing: "cubic-bezier(.25,.7,.4,1)" },
+      { transform: "translate(0, 0) scale(1.2)", opacity: 1, offset: .12 },
+      { transform: `translate(${dx * .45}px, ${lift}px) scale(1)`, offset: .45, easing: "cubic-bezier(.55,0,.85,.55)" },
+      { transform: `translate(${dx}px, ${dy}px) scale(.55)`, opacity: 1 },
+    ], { duration: 560, delay, fill: "both" });
+    const landed = animation.finished.then(() => true, () => false).finally(() => { token.remove(); flights.delete(flight); });
+    const flight = Object.assign(landed, { cancel() { animation.cancel(); token.remove(); } });
+    flights.add(flight);
+    return flight;
   }
-  function showVotes() {
+  /** ゲージで n 点目の先端の位置（CSS の .ballot-seg と同じく、満点 --scale で端に届く）。 */
+  function slotOf(lane, n) {
+    const track = lane.gauge.getBoundingClientRect(), size = track.height;
+    const x = track.left + track.width * Math.min(1, (n + 1) / scale);
+    return { left: x - size, top: track.top, width: size, height: size };
+  }
+  function land(lane, color) {
+    if (!lane.seg) lane.gauge.append(lane.seg = gaugeSegment(color));
+    lane.seg.style.setProperty("--n", String(Number(lane.seg.style.getPropertyValue("--n")) + 1));
+    lane.score += 1;
+    paintScore(lane);
+    if (!motion) return;
+    lane.number.animate([{ transform: "scale(1.35)", color: "#fff" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+    lane.node.style.setProperty("--hit-c", color);
+    lane.node.classList.remove("hit");
+    void lane.node.offsetWidth; // 続けて届いた時も光り直す
+    lane.node.classList.add("hit");
+  }
+  function popPlus(lane, points, color, delay) {
+    if (!motion) return;
+    const plus = el("b.ballot-plus", { text: `+${points}`, style: { "--c": color, animationDelay: `${delay}ms` } });
+    lane.node.append(plus);
+    setTimeout(() => plus.remove(), delay + 1300);
+  }
+
+  function reorder() {
+    const entries = [...lanes.values()];
+    const oldAt = new Map(entries.map(lane => { const r = lane.node.getBoundingClientRect(); return [lane.id, [r.left, r.top]]; }));
+    const order = index === gifts.length - 1 ? rankAfter : [...entries]
+      .sort((a, b) => b.score - a.score || tieBreak(a.id, b.id))
+      .map(({ id, score }, i) => ({ id, rank: chapter === 1 ? 1 + entries.filter(rival => rival.score > score).length : i + 1 }));
+    for (const { id, rank } of order) {
+      const lane = lanes.get(id);
+      lane.node.dataset.rank = String(rank);
+      paintScore(lane);
+      list.append(lane.node);
+    }
+    if (!motion) return false;
+    let moved = false;
+    for (const lane of entries) {
+      const now = lane.node.getBoundingClientRect(), [x, y] = oldAt.get(lane.id);
+      const dx = x - now.left, dy = y - now.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      moved = true;
+      lane.node.animate([{ transform: `translate(${dx}px, ${dy}px)`, zIndex: 2 }, { transform: "none", zIndex: 2 }], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+    if (moved) SE.whoosh?.();
+    return moved;
+  }
+
+  /** 一言の後に押す札。票が飛んでいる間も同じ文字を薄く出し、押すと早送りになる。 */
+  function nextLabel() {
+    if (index < gifts.length - 1) return { text: "次の審査員へ", kind: "next" };
+    return { text: chapter === 1 && round === 4 ? "最後の1点へ" : "集計へ", kind: "last" };
+  }
+  function showComment() {
+    clearTimeout(commentTimer);
+    if (phase === "done") return;
+    phase = "comment";
+    comment.classList.remove("pending");
+    const { text, kind } = nextLabel();
+    setStep(text);
+    step.dataset.kind = kind;
+  }
+
+  async function showVotes() {
     clearTimeout(voteTimer);
+    if (phase !== "portrait") return;
     phase = "vote";
     const { judge, to } = gifts[index];
-    const left = remainingOf(judge);
+    const color = colorOf(judge);
     const spent = to.reduce((sum, gift) => sum + gift.points, 0);
-    showBalance(left - spent, left);
-    for (const { id, points } of to) {
-      const entry = totals.get(id);
-      entry.score += points;
-      entry.number.textContent = String(entry.score);
-      entry.number.classList.add("scored");
+    const from = takeFromPurse(spent);
+    purse.dataset.left = String(remainingOf(judge) - spent);
+    purse.querySelector(".ballot-hold").hidden = spent > 0 || remainingOf(judge) === 0;
+    let k = 0;
+    const landings = [];
+    for (const gift of to) {
+      const lane = lanes.get(gift.id);
+      if (!lane) continue;
+      popPlus(lane, gift.points, color, motion ? k * 90 + 420 : 0);
+      const first = lane.score;
+      for (let n = 0; n < gift.points; n++) {
+        if (!motion) { land(lane, color); continue; }
+        // 同じ札に続けて届く粒は、ゲージの一つ先の目盛りへ。
+        const flight = flyOrb(from[k] || from[from.length - 1] || tank.getBoundingClientRect(), slotOf(lane, first + n), color, k * 90);
+        landings.push(flight.then(arrived => {
+          if (!arrived || phase !== "vote") return;
+          land(lane, color);
+          SE.money?.();
+        }));
+        k += 1;
+      }
     }
-    if (spent || index === gifts.length - 1) reorderScores();
-    if (!spent) balance.textContent = left ? `見送り · ${left} 点` : "投票済み · 0 点";
-    step.textContent = "講評を読む　›";
     if (spent) SE.stamp?.();
-    commentTimer = setTimeout(showComment, still ? 0 : 560);
+    await Promise.all(landings);
+    if (phase !== "vote") return;
+    const moved = spent || index === gifts.length - 1 ? reorder() : false;
+    commentTimer = setTimeout(showComment, motion ? (moved ? 520 : 260) : 0);
   }
+
   function present() {
     const { judge, to } = gifts[index];
-    const current = String(index + 1).padStart(2, "0");
     phase = "portrait";
     dialog.style.setProperty("--ink-accent", colorOf(judge));
     dialog.dataset.judge = judge;
     progress.setAttribute("aria-label", `審査員 ${index + 1}人目、全${gifts.length}人`);
-    progress.children[index].classList.add("lit");
+    [...progress.children].forEach((node, i) => {
+      node.classList.toggle("lit", i < index);
+      if (i === index) node.setAttribute("aria-current", "step");
+      else node.removeAttribute("aria-current");
+    });
     const portrait = bustOf(judge, { cls: ".ballot-bust", closeup: true, zoom: 2.1, headTop: 0.035, name: nameOf(judge) });
-    const title = el("div.ballot-title", [
-      el("span.ballot-speaker-role", { text: judge === "sensu" ? "審査員長" : judge === "samechan" ? "ゲスト審査員" : "審査員" }),
-      el("h1", { text: nameOf(judge) }),
-    ]);
-    hero.replaceChildren(portrait, title,
-      el("div.ballot-index", { "aria-hidden": "true" }, [el("b", { text: current }), el("small", { text: `／ ${String(gifts.length).padStart(2, "0")}` })]));
-    showBalance(remainingOf(judge));
-    for (const { number } of totals.values()) number.classList.remove("scored");
+    hero.replaceChildren(portrait);
+    role.textContent = judge === "sensu" ? "審査員長" : judge === "samechan" ? "ゲスト審査員" : "審査員";
+    speaker.textContent = nameOf(judge);
+    fillPurse(judge, remainingOf(judge));
+    purse.querySelector(".ballot-hold").hidden = true;
+    for (const lane of lanes.values()) {
+      lane.seg = null;
+      lane.node.classList.remove("hit");
+    }
     comment.classList.add("pending");
     // 工程と配合を分担し、最終回では制作ランクにも一言返す。
     const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
     const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
-    const assessment = [temperature, rank].filter(Boolean).join("。");
     const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
-    if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備は見た。票は、一口吸ってからだ。";
+    if (!to.length && judge === "sensu" && round === 1) line.textContent = "……票は、一口吸ってからだ。";
     else {
       const draw = ballotDrawComment(judge, round, craft, to);
-      line.textContent = [draw, assessment].filter(Boolean).join(" ") ||
-        (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+      const phrase = temperature || rank || draw || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+      line.textContent = phrase.match(/^[^。！？!?]+[。！？!?]?/u)?.[0] || phrase;
     }
-    verdict.scrollTop = 0;
-    step.textContent = "投票を見る　›";
+    setStep(nextLabel().text);
+    step.dataset.kind = "vote";
     // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。
     const ready = portrait.querySelector("img")?.decode().catch(() => {}) || Promise.resolve();
     ready.then(() => {
-      if (scene.contains(portrait) && phase === "portrait") voteTimer = setTimeout(showVotes, still ? 0 : 850);
+      if (scene.contains(portrait) && phase === "portrait") voteTimer = setTimeout(showVotes, still ? 0 : 760);
     });
+  }
+  function hurry() {
+    // 飛んでいる途中の光の粒は、その場で着いたことにする。
+    for (const flight of [...flights]) flight.cancel();
   }
   function advance() {
     if (phase === "portrait") { showVotes(); return; }
-    if (phase === "vote") { showComment(); return; }
+    if (phase === "vote") { hurry(); settleVotes(); return; }
     if (++index === gifts.length) finish();
     else present();
+  }
+  /** 早送り: この審査員の票を全部入れた状態にそろえて、一言を出す。 */
+  function settleVotes() {
+    if (phase !== "vote") return;
+    const { judge, to } = gifts[index];
+    const color = colorOf(judge);
+    const expected = new Map(to.map(gift => [gift.id, initialAfter(gift.id)]));
+    for (const [id, total] of expected) {
+      const lane = lanes.get(id);
+      while (lane && lane.score < total) land(lane, color);
+    }
+    phase = "settled";
+    const spent = to.reduce((sum, gift) => sum + gift.points, 0);
+    if (spent || index === gifts.length - 1) reorder();
+    showComment();
+  }
+  /** この審査員までの票を入れた後の得点。 */
+  function initialAfter(id) {
+    return initialScore(id) + gifts.slice(0, index + 1).reduce((sum, { to }) => sum + (to.find(gift => gift.id === id)?.points || 0), 0);
   }
   dialog.addEventListener("click", e => e.stopPropagation());
   dialog.addEventListener("keydown", e => e.stopPropagation());

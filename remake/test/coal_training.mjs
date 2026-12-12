@@ -72,7 +72,7 @@ core.state.equip.charcoal = "cube_charcoal";
 assert.equal(newSession("drill").equip.charcoal, "cube_charcoal");
 assert.equal(newSession("tutorial").equip.charcoal, "flat_charcoal");
 assert.deepEqual(coal.availableCoalLayouts(core.state.flags), ["triangle"]);
-assert.equal(core.state.flags[coal.COAL_UNLOCK.mixed], undefined);
+assert.equal(core.state.flags._coal_mix_unlocked, undefined);
 core.state.flags[coal.COAL_UNLOCK.four] = true;
 assert.deepEqual(coal.availableCoalLayouts(core.state.flags), ["triangle", "four"]);
 console.log("[coal training] PASS: hearts2 menu gate, explicit read completion, interruption/stale-load guards, persisted flag, old property retention, setup bypass and independent layouts");

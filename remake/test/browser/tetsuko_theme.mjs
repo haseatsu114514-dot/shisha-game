@@ -169,7 +169,9 @@ await suite("tetsuko-theme", async check => {
     });
     const before = await snapshot();
     await page.locator(dt("vt-chip-menu")).tap();
-    await page.locator(dt("vt-chip-tab-cat-visitor-book")).tap();
+    // 図鑑は人間関係タブの中（#4871）
+    await page.locator(dt("vt-chip-tab-people")).tap();
+    await page.locator(dt("sheet-menu-cat-visitor-book")).tap();
     const book = page.locator(dt("cat-visitor-book"));
     await book.waitFor();
     await page.waitForFunction(() => document.getElementById("stage").dataset.portraitScene === "gallery");
@@ -187,7 +189,7 @@ await suite("tetsuko-theme", async check => {
     assert(frame && close && close.x >= frame.x && close.x + close.width <= frame.x + frame.width, "close control fits");
     assert(photoBox && photoBox.y >= frame.y - 1 && photoBox.y + photoBox.height <= frame.y + frame.height + 1, "the photo can scroll fully into view");
     await book.locator(dt("cat-visitor-book-close")).tap();
-    await page.locator(dt("vt-chip-tab-cat-visitor-book")).waitFor();
+    await page.locator(dt("sheet-menu-cat-visitor-book")).waitFor();
     assert.deepEqual(await snapshot(), before, "looking up cats doesn't consume a visit or save anything");
     assert.equal(await page.locator(dt("tetsuko-time-screen")).count(), 0, "no mini-game session is entered");
   }, portraitPhone);
@@ -195,8 +197,9 @@ await suite("tetsuko-theme", async check => {
   await check("tetsuko-cat-book-menu-is-hidden-before-first-visitor", async page => {
     await seed(page, { portrait: true });
     await page.locator(dt("vt-chip-menu")).tap();
-    await page.locator(dt("vt-chip-tab-floor-guest-book")).waitFor();
-    assert.equal(await page.locator(dt("vt-chip-tab-cat-visitor-book")).count(), 0);
+    await page.locator(dt("vt-chip-tab-people")).tap();
+    await page.locator(dt("sheet-menu-floor-guest-book")).waitFor();
+    assert.equal(await page.locator(dt("menu-cat-visitor-book")).count(), 0);
   }, portraitPhone);
 
   await check("tetsuko-theme-opens-like-a-new-game-and-never-blocks-taps", async page => {

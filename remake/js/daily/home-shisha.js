@@ -23,7 +23,7 @@ import { mixPercents } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
 import { tasteDistant } from "./taste-distant.js";
 import { settleResearch } from "./home-research.js";
-import { homeCoalsReady, useHomeCoals, coalTotal, HOME_SHISHA_COALS } from "../core/coal-stock.js";
+import { homeCharcoal, homeCoalsReady, useHomeCoals, coalStock, HOME_SHISHA_COALS } from "../core/coal-stock.js";
 import { newSession, openBench, waitBenchReady, scoreStep } from "../craft/session.js";
 import { stepSetup, stepPack, stepPlace } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
@@ -33,9 +33,17 @@ import { stepSteamTime } from "../craft/steps.js";
 import { runSteamDodge } from "../craft/steam.js";
 import { runPull, runCare } from "../craft/pull.js";
 import { retireScreen } from "../core/ui.js";
+import { isRainy } from "./weather.js";
 
 export const HOME_GRAMS = 12;
 export const HOME_STAMINA = -24;
+/**
+ * 雨の夜の一台（2026-12-11 オーナー「雨の日は作るのは難しいけど、うまく作れたら報われる日」・RNY02）: 雨の日は湿気で熱が入りにくい
+ * （craft/steam-climate.js）。作りパートまで作って、吸い出しを適温で出せたら、熟練度の育ちがこの倍になる。
+ */
+export const HOME_RAIN_MASTERY = 1.5;
+/** 作りパートまでの一台が、雨の夜の上乗せに届いたか（雨の日に、吸い出しを適温で出せた）。 */
+export const homeRainBonus = (rainy, cs) => !!rainy && !!cs?.pullDone && !cs.failed && cs.pull?.inZone === true;
 // 窓辺のローテーブルの寄り。その夜に使う台を天板の真ん中に置く（core/scene-art.js の HOME_SHISHA_BG）
 export const HOME_BG = "res://assets/backgrounds/bg_home_shisha_night.png";
 
@@ -94,8 +102,9 @@ export function applyHomeShisha(mix, rig, s = state, { grantMastery = true } = {
   const entries = Object.entries(mix || {});
   if (s.flags._home_shisha_day === dayKey(s) || entries.some(([id, g]) => !DB.flavorById[id] || !Number.isFinite(g) || g <= 0 || flavorStock(id) < g)
       || entries.reduce((sum, [, g]) => sum + g, 0) !== HOME_GRAMS || !homeCoalsReady(s)) return null;
+  const coals = useHomeCoals(s);
+  if (!coals) return null;
   for (const [id, g] of entries) addFlavorStock(id, -g);
-  const coals = useHomeCoals(s); // 炭3個（安い通常の炭から）
   addStamina(HOME_STAMINA);
   // 台ごとの経験値（卓上台6・大会公式モデル7.5・店の台7〜9）。能力・センスは増やさない。
   const masteryGains = grantMastery ? gainFlavorExperience(s, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById) : [];
@@ -212,7 +221,7 @@ const FLAVOR_IMPRESSIONS = {
 export { tasteDistant };
 
 /** 場面の台本（地の文＋はじめの心の声）。全角48字以内・手動改行なし */
-export function homeShishaDialogue(result, rig, random = Math.random, { distant = false } = {}) {
+export function homeShishaDialogue(result, rig, random = Math.random, { distant = false, rainy = false } = {}) {
   // くじ限定の台（KJ05）は元の台（base）の地の文を使う
   const intros = INTROS[rig.id] || INTROS[DB.equipById?.[rig.id]?.base] || INTROS.home_rig_set;
   const impressions = distant ? ["（……香りが遠い。今は味の輪郭をうまく受け取れない）"]
@@ -223,6 +232,8 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
     { type: "sfx", id: "bubbling" },
     ...(impressions.length ? impressions : ["（今夜の味を、またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
   if (!distant) lines.push(...researchLines(result.research, result.mix));
+  // 雨の夜は、味が違う気がする（RNY03。本当かどうかは言い切らない）
+  if (rainy && !distant) lines.push({ speaker: "hajime", face: "normal", text: "（雨の夜は、なんだかうまい気がする。……気のせいかな）" });
   lines.push({ type: "sfx", id: "crackle" });
   lines.push({ speaker: "hajime", face: "normal", text: distant
     ? "（また香りを感じられる日に。片付けたら今日は寝よう）"
@@ -306,7 +317,7 @@ async function chooseRecipe(current) {
   const before = state.stamina, after = staminaAfter(HOME_STAMINA), maximum = maxStamina({ forCondition: true });
   const condition = (n) => conditionForRatio(n / maximum).label;
   const body = el("div", { dataset: { test: "home-recipe-confirm" } }, [
-    el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う。炭は${HOME_SHISHA_COALS}個（残り${coalTotal()}個 → ${coalTotal() - HOME_SHISHA_COALS}個）。`, dataset: { test: "home-recipe-coals" } }),
+    el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う。炭は${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal())}個 → ${coalStock(homeCharcoal()) - HOME_SHISHA_COALS}個）。`, dataset: { test: "home-recipe-coals" } }),
     el("ul", stock.map(({ id, g, before }) => el("li", {
       text: `${DB.flavorById[id].short_name || DB.flavorById[id].name}：${g}g使用 → 残り${before - g}g`,
       dataset: { test: `home-recipe-leaf-${id}`, flavor: id, grams: g },
@@ -333,7 +344,7 @@ const HOME_CRAFT_STEPS = [["setup", "SETUP"], ["mix", "MIX"], ["pack", "PACK"], 
   ["place", "SET"], ["heat", "HEAT"], ["steam", "STEAM"], ["pull", "PULL"],
   ["care1", "調整1回目"], ["care2", "調整2回目"]];
 
-/** 家の配合をそのまま作業台へ渡す。葉・炭・体力は applyHomeShisha で一度だけ使う。 */
+/** 家の配合をそのまま作業台へ渡す。葉・炭・体力は applyHomeShisha で一度だけ使う。作り終えたら作業台の一台（cs）、途中で止まったら null。 */
 async function craftHomeShisha(mix, coals, owner) {
   const cs = newSession("home");
   cs.venue = "home";
@@ -354,7 +365,7 @@ async function craftHomeShisha(mix, coals, owner) {
     await step(cs);
   }
   retireScreen();
-  return current() && cs.pullDone && !cs.failed;
+  return current() && cs.pullDone && !cs.failed ? cs : null;
 }
 /** 一日の終わりに呼ぶ。吸ったら true（行動の枠は使わない） */
 export async function runHomeShisha({ eve = false } = {}) {
@@ -365,12 +376,13 @@ export async function runHomeShisha({ eve = false } = {}) {
     // 炭だけが足りない夜は、なぜ聞かれないのかを一度だけ知らせる（保存はしない）
     if (homeShishaCoalShort(state, { eve }) && coalNoticeDay !== `${state.cycleId}:${dayKey(state)}`) {
       coalNoticeDay = `${state.cycleId}:${dayKey(state)}`;
-      toast(`炭が${HOME_SHISHA_COALS}個ないので、今夜の家シーシャはお休み。炭は Dr.fookah で買える`, { kind: "warn" });
+      toast(`装備中の炭が${HOME_SHISHA_COALS}個そろわないので、今夜の家シーシャはお休み。炭は Dr.fookah で買える`, { kind: "warn" });
     }
     return false;
   }
   const owner = state;
   const night = dayKey(owner), slot = owner.slot;
+  const rainy = isRainy();
   const current = () => state === owner && dayKey(state) === night && state.slot === slot
     && homeShishaOffer(state, { eve })?.id === rig.id;
   let mix = null, makeCraft = false;
@@ -383,7 +395,10 @@ export async function runHomeShisha({ eve = false } = {}) {
         rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
         el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
           el("small", { dataset: { test: "home-shisha-cost" },
-            text: `葉${HOME_GRAMS}g・炭${HOME_SHISHA_COALS}個（残り${coalTotal()}個）と体力を使う。熟練度が育ち、組み合わせしだいでレシピが見つかる。` })]),
+            text: `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）と体力を使う。熟練度が育ち、組み合わせしだいでレシピが見つかる。` }),
+          // 雨の夜（RNY02）: 湿気で熱が入りにくいが、作りパートで適温に仕上げれば熟練度が多めに育つ
+          rainy ? el("small.home-shisha-rain", { dataset: { test: "home-shisha-rain" },
+            text: "雨の夜は湿気で熱が入りにくい。作りパートまでで適温に仕上げると、熟練度が多めに育つ。" }) : null]),
       ]),
       options: [
         { label: "葉を選んで作る（配合だけ）", value: "mix", primary: true, test: "home-shisha-mix" },
@@ -401,15 +416,18 @@ export async function runHomeShisha({ eve = false } = {}) {
   if (!result) return false;
   save();
   if (makeCraft) {
-    const completed = await craftHomeShisha(mix, result.coals, owner);
-    if (completed && state === owner) {
-      result.masteryGains = gainFlavorExperience(owner, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById);
+    const crafted = await craftHomeShisha(mix, result.coals, owner);
+    if (crafted && state === owner) {
+      result.rainBonus = homeRainBonus(rainy, crafted);
+      const budget = (rig.xp || homeRigXp(rig.id) || 6) * (result.rainBonus ? HOME_RAIN_MASTERY : 1);
+      result.masteryGains = gainFlavorExperience(owner, mix, budget, DB.flavorById);
       save();
     }
   }
   if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
   if (result.research?.level === "found") toast(`📖 レシピ帳に書き加えた「${result.research.recipe.name}」`, { kind: "good", se: "page" });
-  await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant() }));
+  if (result.rainBonus) toast("☔ 雨の夜に適温で仕上げた。熟練度が多めに育つ", { kind: "good" });
+  await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant(), rainy }));
   if (state !== owner) return true;
   notifyMastery(result.masteryGains, result.mix);
   save();

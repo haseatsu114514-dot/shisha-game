@@ -2,10 +2,11 @@
 // 実行: node remake/test/steam_patterns.mjs
 import assert from 'node:assert/strict';
 import { isLineWave } from '../js/craft/steam-lines.js';
-import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, createWaveSequence, aimedEntry, planWave, waveBullets, waveDriftOffset, SWEEP_LANES, RAIN_LANES }
+import { groupWaveShots, advanceFlight } from '../js/craft/steam-flights.js';
+import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
-const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, WORD_HALF_H = 13.5, OBJECT_HALF = 11;
+const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, CRYSTAL_HALF = 10, OBJECT_HALF = 11;
 
 // 大会と通常の練習は章で進む。章のない練習とチュートリアルは practice。
 const byChapter = { 1: 'local', 2: 'prefectural', 3: 'national', 4: 'world', 5: 'exhibition' };
@@ -35,13 +36,14 @@ assert.deepEqual(steamPace(steamTableFor('practice')), { spawnEvery: .46, speedS
 assert.deepEqual(steamPace(steamTableFor('practice'), true), { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .75 });
 assert.deepEqual(steamTableFor('practice').waves, { sweep: 1 });
 const chapterWaves = STEAM_TABLES.slice(1).flatMap(table => Object.keys(table.waves));
-assert.equal(new Set(chapterWaves).size, 25, 'each chapter has its own five formations');
+assert.equal(new Set(chapterWaves).size, 50, 'each chapter has its own ten formations');
 
-// 各章の既存3種は2種が縦、1種が横。追加の光線と波頭も縦の通り道を空ける。狙い撃ちも上下が各2/6を占める。
+// 各章の既存3種は2種が縦、1種が横。追加の光線と光板も縦の通り道を空ける。狙い撃ちも上下が各2/6を占める。
 for (const table of STEAM_TABLES.slice(1)) {
   const plans = Object.keys(table.waves).map(kind => planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .5 }));
-  assert.equal(plans.filter(p => !p.line && ['top','bottom','vertical','point'].includes(p.side)).length, 2);
-  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','tide']);
+  assert.equal(plans.filter(p => !p.line && !p.constellation && ['top','bottom','vertical','point'].includes(p.side)).length, 2);
+  assert.deepEqual(plans.filter(p => p.line).map(p => p.line).sort(), ['laser','laser','light-bar','light-bar']);
+  assert.equal(plans.filter(p => p.constellation).length, 3);
 }
 for (const chapterWave of [false, true]) {
   const counts = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -59,7 +61,7 @@ const harder = (a, b) => b.spawnEvery < a.spawnEvery && b.speedScale > a.speedSc
 for (let i = 0; i < STEAM_TABLES.length; i++) {
   const table = STEAM_TABLES[i], normal = steamPace(table), eased = steamPace(table, true);
   assert.equal(table.rank, i);
-  if (i > 0) assert.equal(Object.keys(table.waves).length, 5);
+  if (i > 0) assert.equal(Object.keys(table.waves).length, 10);
   assert(Object.isFrozen(table) && Object.isFrozen(table.eased) && Object.isFrozen(table.waves));
   assert(harder(eased, normal), `${table.id}: eased must be easier than normal`);
   assert(eased.objects <= normal.objects && eased.warn >= normal.warn);
@@ -78,42 +80,68 @@ assert.equal(createWaveSequence(steamTableFor('practice'), () => { draws++; retu
 assert.equal(draws, 0);
 for (const table of STEAM_TABLES.slice(1)) {
   const kinds = Object.keys(table.waves);
-  for (const value of [0, .2, .5, .9, .999]) {
-    const next = createWaveSequence(table, () => value);
+  const expectedLevels = [1,2,2,3,1,2,3,2,1,2];
+  const starts = new Set(), shortRounds = new Set(), reachable = new Set();
+  for (let seed = 1; seed <= 160; seed++) {
+    let state = seed * 16979;
+    const next = createWaveSequence(table, () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 4294967296);
     let last;
     for (let round = 0; round < 4; round++) {
       const picked = kinds.map(() => {
         const kind = next();
-        assert.notEqual(kind, last, `${table.id}: consecutive ${kind}`);
+        assert.notEqual(kind, last);
         last = kind;
         return kind;
       });
-      assert.notEqual(isLineWave(picked[0]), isLineWave(picked[1]), 'the first two include both a formation and a beam or crest');
-      assert.deepEqual(picked.sort(), [...kinds].sort());
+      assert.deepEqual(picked.map(kind => table.waves[kind]), expectedLevels, 'every prefix has the same difficulty budget');
+      assert.notEqual(isLineWave(picked[0]), isLineWave(picked[1]), 'early contrast of shapes');
+      if (!round) {
+        starts.add(picked[0]); shortRounds.add(picked.slice(0, 4).join('/'));
+        picked.slice(0, 4).forEach(k => reachable.add(k));
+      }
+      assert.deepEqual([...picked].sort(), [...kinds].sort());
     }
   }
-  // 各表の先頭の波は重みの割合どおりに抽選される。
-  const weights = Object.values(table.waves), total = weights.reduce((sum, weight) => sum + weight, 0);
-  const first = Array.from({ length: total }, (_, i) => createWaveSequence(table, () => (i + .5) / total)());
-  assert.deepEqual(kinds.map(kind => first.filter(picked => picked === kind).length), weights);
+  assert.equal(starts.size, 3);
+  assert(shortRounds.size > 16);
+  assert.deepEqual([...reachable].sort(), [...kinds].sort(), 'all ten can occur within a playable round');
 }
 
 // 横なぎは導入前と同じ順に乱数を引く（左右→隙間）。弾も同じ順・同じ位置・同じ速さ。
 const seq = values => { let i = 0; return () => values[i++]; };
+for (const table of STEAM_TABLES.slice(1)) {
+  for (const kind of Object.keys(table.waves).filter(isLineWave)) {
+    const shots = [.2, .8].map(roll => {
+      const plan = planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: seq([.5, roll]) });
+      assert.equal(plan.openingX, W/2);
+      return waveBullets(plan, { width: W, height: H, speed: table.waveSpeed });
+    });
+    assert.equal(shots[0].length, shots[1].length);
+    assert.notDeepEqual(shots[0], shots[1], kind + ': variation must change the firing order or direction even at the same opening');
+  }
+}
+for (const kind of ['fallingStars', 'passingStars']) {
+  const plan = planWave(kind, { width: W, height: H, hx: W/2, hy: H/2 });
+  const shots = waveBullets(plan, { width: W, height: H, speed: 190 });
+  assert.equal(shots.length, 6);
+  assert(shots.every(b => Math.abs(b.x - plan.openingX) > plan.halfGap + OBJECT_HALF + HIT_R));
+  assert.equal(shots.filter(b => b.y > H).length, kind === 'passingStars' ? 3 : 0);
+  assert.deepEqual(shots.map(b => b.delay), [0,0,.14,.14,.28,.28]);
+}
 const sweep = planWave('sweep', { width: W, height: H, hx: 300, hy: 200, random: seq([.7, .1]) });
 assert.deepEqual(sweep, { kind: 'sweep', side: 1, gap: 2 });
 const legacy = [];
-for (let i = 0; i < 9; i++) { if (Math.abs(i - 2) <= 1) continue; legacy.push({ type: i % 2 ? 'word' : 'orb', x: W + 20, y: (i + 0.5) * H / 9, angle: Math.PI, speed: 205 }); }
+for (let i = 0; i < 9; i++) { if (Math.abs(i - 2) <= 1) continue; legacy.push({ type: i % 2 ? 'crystal' : 'orb', x: W + 20, y: (i + 0.5) * H / 9, angle: Math.PI, speed: 205 }); }
 assert.deepEqual(waveBullets(sweep, { width: W, height: H, speed: 205 }), legacy);
 
 // 乱数・心の位置を振って、全種類の波に「予告を見てから間に合う通り道」が残ることを確かめる。
 let seed = 2519;
 const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-const halfHeight = b => (b.type === 'word' ? WORD_HALF_H : OBJECT_HALF) + HIT_R;
+const halfHeight = b => (b.type === 'crystal' ? CRYSTAL_HALF : OBJECT_HALF) + HIT_R;
 const laneSafeInterval = (bullets, height) => {
   // 横方向の壁: 弾の無い連続区間のうち最も広い所（心の中心が居てよい範囲）を返す。
   const ys = bullets.map(b => {
-    const half = halfHeight(b) + Math.abs(b.drift ?? 0);
+    const half = halfHeight(b);
     return [b.y - half, b.y + half];
   }).sort((a, b) => a[0] - b[0]);
   let best = null, cursor = 16;
@@ -129,23 +157,26 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
     const hx = 16 + random() * (W - 32), hy = 16 + random() * (H - 32);
     for (const kind of Object.keys(table.waves)) {
       const plan = planWave(kind, { width: W, height: H, hx, hy, random });
-      const bullets = waveBullets(plan, { width: W, height: H, speed: pace.waveSpeed });
+      const timing = waveTiming(table, pace, kind);
+      const bullets = waveBullets(plan, { width: W, height: H, speed: timing.speed });
       assert(bullets.every(b => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.angle) && (b.type === 'laser' ? b.speed === 0 : b.speed > 0) && b.speed < HEART_SPEED));
       const delays = bullets.map(b => b.delay ?? 0);
       assert.deepEqual(delays, [...delays].sort((a, b) => a - b), 'volley releases are chronological');
-      assert(pace.warn + delays.at(-1) < pace.waveEvery, 'next warning does not replace a pending volley');
+      assert(timing.warn + delays.at(-1) < pace.waveEvery, 'next warning does not replace a pending volley');
       if (plan.line) {
         assert(Math.abs(hx - plan.openingX) < pace.warn * HEART_SPEED);
         for (const b of bullets) {
           assert(b.w > 0 && b.h > 0);
           assert(Math.abs(b.x - plan.openingX) - b.w / 2 >= plan.halfGap - 1e-8, 'every part leaves the shared opening clear');
           if (b.type === 'laser') {
-            assert(b.hold > .3 && b.hold < pace.waveEvery - pace.warn - b.delay);
+            assert(b.hold > .3 && b.hold < pace.waveEvery - timing.warn - b.delay);
             assert(Math.min(b.w, b.h) <= 12 && Math.max(b.w, b.h) > 40, 'actual beam');
           } else {
-            assert.equal(b.type, 'tide');
-            assert(Math.abs(Math.sin(b.angle)) === 1 && b.cells.length > 3);
-            assert(b.cells.every(c => c.y >= 0 && c.y + c.h <= b.h + 1e-6));
+            assert.equal(b.type, 'light-bar');
+            assert.equal(b.angle, b.y < 0 ? Math.PI/2 : -Math.PI/2);
+            assert.equal(b.y, b.angle > 0 ? -b.h/2 : H+b.h/2);
+            assert(b.w >= 12 && b.h >= 10, 'visible rectangular face');
+            assert(b.x - b.w/2 >= 0 && b.x + b.w/2 <= W, 'both ends fit within the board');
           }
         }
         continue;
@@ -163,18 +194,20 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
           assert.equal(lefts[0].delay, plan.leftFirst ? 0 : secondDelay);
           assert.equal(rights[0].delay, plan.leftFirst ? secondDelay : 0);
         }
-        if (kind === 'ribbon') {
-          assert.equal(plan.kind, 'ribbon');
-          assert(bullets.some(b => b.drift > 0) && bullets.some(b => b.drift < 0));
-          for (const b of bullets) {
-            assert.notEqual(waveDriftOffset(b.drift, .35), 0);
-            assert(waveDriftOffset(b.drift, .35) * waveDriftOffset(b.drift, 1.4) < 0);
-          }
+        if (kind === 'stairCurtain') {
+          assert(new Set(bullets.map(b => b.delay)).size >= 4, 'steps arrive on distinct beats');
+          assert(bullets.every(b => b.angle === 0 || b.angle === Math.PI));
         }
         const reach = Math.max(0, safe[0] - hy, hy - safe[1]) / HEART_SPEED;
         const wallSpeed = bullets[0].speed;
         const arrival = pace.warn + Math.max(0, Math.min(hx + 20, W + 20 - hx) - OBJECT_HALF) / wallSpeed;
         assert(reach <= arrival, `${table.id}/${kind}${eased ? '/eased' : ''}: needs ${reach.toFixed(2)}s, wall in ${arrival.toFixed(2)}s`);
+      } else if (plan.constellation) {
+        assert(Math.abs(hx - plan.openingX) < timing.warn * HEART_SPEED);
+        assert(bullets.length >= 8 && bullets.length <= 50);
+        assert(bullets.every(b => Math.abs(b.x - plan.openingX) >= plan.halfGap + OBJECT_HALF + HIT_R));
+        assert(bullets.every(b => b.x >= 0 && b.x <= W && (b.y < 0 ? b.angle === Math.PI/2 : b.y > H && b.angle === -Math.PI/2)));
+        assert(bullets.some(b => b.type === 'spark') && bullets.some(b => b.type === 'orb'));
       } else if (kind === 'ring' || kind === 'lotus') {
         const fromTop = plan.side === 'top';
         assert(fromTop || plan.side === 'bottom');
@@ -231,4 +264,47 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
   }
 }
 assert.equal(SWEEP_LANES, 9);
-console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, non-repeating weighted waves, curved and staggered shots, reachable safe gaps');
+// Every moving formation translates without turning, even across the afterglow slowdown.
+const panelShapes = new Set();
+for (const kind of chapterWaves) {
+  const plan = planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .3 });
+  const shots = groupWaveShots(waveBullets(plan, { width: W, height: H, speed: 220 }));
+  assert(shots.every(b => b.drift == null && b.orbit == null && b.cells == null && b.wing == null), kind);
+  if (plan.line === 'light-bar') {
+    const ranks = shots.map(b => [b.x < plan.openingX, b.y < 0, b.delay, Math.round(b.w), b.h]);
+    panelShapes.add(JSON.stringify(ranks));
+    assert(shots.every(b => !b.flight));
+  }
+  if (kind === 'ring' || kind === 'lotus') {
+    const layers = new Set(shots.map(b => b.flight));
+    assert.equal(layers.size, 2, 'outer and inner outlines enter on separate beats');
+    for (const f of layers) {
+      const group = shots.filter(b => b.flight === f);
+      let distanceTime = 0;
+      for (const dt of [.25, .65 * .5, 1]) {
+        advanceFlight(f, dt); distanceTime += dt;
+        assert(Math.abs(f.x) < 1e-8 && Math.abs(f.y - f.vy * distanceTime) < 1e-8);
+        for (let i = 0; i < group.length/2; i++) {
+          const a = group[i], b = group[i+group.length/2];
+          assert(Math.abs(a.x+b.x+2*f.x-2*plan.openingX) < 1e-7 && Math.abs(a.y-b.y) < 1e-7);
+          assert(b.x+f.x-plan.openingX >= plan.halfGap + HIT_R + OBJECT_HALF);
+        }
+      }
+    }
+  }
+  const [left, right] = crystalPair(plan, W, H, 150);
+  if (plan.side === 'point') {
+    assert.equal(left.x, plan.x); assert.equal(right.y, plan.y);
+    assert(Math.abs((left.angle + right.angle)/2 - plan.angle) < 1e-10);
+  } else if (typeof plan.side === 'number' || plan.side === 'both') {
+    assert.equal(left.angle, right.angle); assert.equal(left.x, right.x);
+    assert(Math.abs((left.y + right.y)/2 - (plan.gap+.5)*H/SWEEP_LANES) < 1e-8);
+  } else {
+    const atMidline = b => b.x + (H/2 - b.y)*Math.cos(b.angle)/Math.sin(b.angle);
+    const opening = plan.openingX ?? (plan.gap+.5)*W/RAIN_LANES;
+    assert(Math.abs(atMidline(left) + atMidline(right) - 2*opening) < 1e-8);
+    assert(atMidline(right)-opening > (plan.halfGap ?? 0) + CRYSTAL_HALF + HIT_R);
+  }
+}
+assert.equal(panelShapes.size, 10, 'each panel formation has its own geometry and firing rhythm');
+console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, straight trajectories and staggered ranks, reachable safe gaps');

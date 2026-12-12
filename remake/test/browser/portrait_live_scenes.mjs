@@ -119,15 +119,32 @@ await suite("portrait_live_scenes", async check => {
     await start(page);
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
-      const { openBench, newSession } = await import("./js/craft/session.js");
-      const { stepVent, stepPlace } = await import("./js/craft/steps.js");
       Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true });
+      state.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
+      void (await import("./js/daily/menu.js")).openMenu({ tab: "items" });
+    });
+    const sheet = page.locator(".vt-sheet-pane");
+    const group = sheet.getByRole("button", { name: "シーシャ用品" });
+    await group.waitFor();
+    if (await group.getAttribute("aria-expanded") === "false") await group.tap();
+    await sheet.getByRole("button", { name: /炭.*フラット/ }).tap();
+    await sheet.getByRole("button", { name: /キューブ炭/ }).tap();
+    await sheet.getByRole("button", { name: /炭.*キューブ/ }).waitFor();
+    await page.locator(".vt-a").filter({ hasText: "ゲームへ戻る" }).tap();
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { openBench, newSession } = await import("./js/craft/session.js");
+      const { stepVent, stepSetup, stepPlace } = await import("./js/craft/steps.js");
+      const tutorial = newSession("tutorial");
+      await stepSetup(tutorial);
+      window.tutorialCoal = [tutorial.equip.charcoal, tutorial.coalTypes, state.equip.charcoal];
       const cs = newSession("practice");
       openBench(cs, {});
       window.craftChoices = (async () => {
         await stepVent(cs);
+        await stepSetup(cs);
         await stepPlace(cs);
-        return [cs.vent, cs.place];
+        return [cs.vent, cs.place, cs.coalTypes];
       })();
     });
     await native(page, "equipment");
@@ -139,8 +156,16 @@ await suite("portrait_live_scenes", async check => {
     await page.locator(".ts-eyecatch.in").tap();
     await native(page, "equipment");
     await button(page, "opt-closed").tap();
-    await button(page, "opt-four").tap();
-    assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four"]);
+    assert.deepEqual(await page.evaluate(() => window.tutorialCoal), ["flat_charcoal", Array(3).fill("flat_charcoal"), "cube_charcoal"]);
+    const stove = page.locator(".vtc-stove");
+    assert.equal(await button(page, "vt-coal-cube_charcoal").count(), 0);
+    await button(page, "vt-coal-four").tap();
+    assert.equal(await stove.locator("img.vtc-c-cold[src*='heat_cube_cold']").count(), 4);
+    await button(page, "vt-coal-triangle").tap();
+    assert.equal(await stove.locator("img.vtc-c-cold").count(), 3);
+    await button(page, "vt-coal-four").tap();
+    await button(page, "vt-coal-confirm").tap();
+    assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four", Array(4).fill("cube_charcoal")]);
   }, { ...options, reducedMotion: "no-preference" });
 
   // 店番は、縦画面の試作と同じ画面（2026-12-02 #4639・looks/vertical/floor.js）。画面は Shadow DOM の中（Playwright の locator はそのまま届く）

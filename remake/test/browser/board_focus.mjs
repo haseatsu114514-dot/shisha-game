@@ -132,27 +132,14 @@ await suite("board-focus", async (check) => {
       await page.keyboard.press("Enter");
       await page.locator(t("board-light")).focus();
       await page.keyboard.press("Enter");
-      await page.locator('.gb-node[data-status="pending"]').first().waitFor();
+      // 灯すとその場で確定する（SBD168）
+      await page.locator(".gb-node.lit-now").first().waitFor();
       await expectFocus(page, /^board-node-/, "Lighting moves focus to a square, not out of the board");
-      // Escape → 確認の「戻る」: 焦点は盤の中へ戻る
-      await page.keyboard.press("Escape");
-      const back = page.locator("#modal.show .modal-box button", { hasText: "戻る" });
-      await back.waitFor();
-      assert((await focused(page)).inModal, "The confirmation takes focus");
-      await back.focus();
-      await page.keyboard.press("Enter");
-      await page.waitForFunction(() => !document.querySelector("#modal.show"));
-      await expectFocus(page, /^board-node-/, "「戻る」 returns focus into the board");
-      // 取り消す（押したボタンは消える）
-      await page.locator(t("board-reset")).focus();
-      await page.keyboard.press("Enter");
-      assert.equal(await page.locator('.gb-node[data-status="pending"]').count(), 0);
-      await expectFocus(page, null, "Resetting keeps focus in the board");
       await page.screenshot({ path: shot(`${label}-light`) });
-      // ×で閉じる: 開く前に焦点があった所に戻る
-      await page.locator(t("board-close")).focus();
-      await page.keyboard.press("Enter");
+      // Escape で閉じる: 灯したその場で確定しているので確認は出ず、開く前に焦点があった所に戻る（確認は組み直しの時だけ）
+      await page.keyboard.press("Escape");
       await page.evaluate(() => window.F.done);
+      assert.equal(await page.locator("#modal.show").count(), 0, "No confirmation outside respec");
       assert.equal((await focused(page)).test, "hud-menu", "Closing returns focus to where it was before opening");
     }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
   }

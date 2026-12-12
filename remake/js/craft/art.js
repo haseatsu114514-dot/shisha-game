@@ -48,7 +48,6 @@ export const FLAVOR_COLORS = {
 };
 
 export const PULL_DIAL_CELLS = 31;
-export const CARE_PULL_DIAL_CELLS = 19;
 const PULL_TARGET_STAR = `<path class="pull-target-star"
   d="M0 -6 1.8 -2.2 5.9 -1.7 2.8 1.1 3.7 5.2 0 3.1 -3.7 5.2 -2.8 1.1 -5.9 -1.7 -1.8 -2.2Z"
   fill="#fff" stroke="#251825" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round" paint-order="stroke"/>`;

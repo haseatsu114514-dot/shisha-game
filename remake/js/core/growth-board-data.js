@@ -8,7 +8,7 @@ export const BOARD_HEAD = { body: "才", sense: "感", wisdom: "理" };
 export const BOARD_PREFIX = { body: "B", sense: "S", wisdom: "W" };
 /**
  * 火種の名前（2026-10-30 オーナー「火種の名前が今センスない」→ 推奨の「色の火」を採用。SBD62）。
- * 火種＝レベルアップでもらう、どのマスにも使える火（白は全部の色を混ぜた光）。紅火・蒼火・翠火＝その盤の色の火（関門を越えられる）。
+ * 火種＝レベルアップでもらう、ふつうのマス（丸・六角・顔）に使う火（白は全部の色を混ぜた光）。紅火・蒼火・翠火＝ひし形の色のマスだけに使う色の火（SBD169）。
  * 色と形でも見分ける: 火種＝白金の丸い熾き、紅火＝赤橙の炎、蒼火＝水色のしずく、翠火＝青緑の角（キューブ炭）。
  */
 export const HIDANE_NAME = { any: "火種", body: "紅火", sense: "蒼火", wisdom: "翠火" };
@@ -44,7 +44,7 @@ export const BOARD_SHAPES = {
   },
   sense: {
     doublePerks: ["-1,0", "5,0"],
-    cells: [["-1,0", "stat", 1, "pull"], ["-2,0", "stat", 1, "heat"], ["-3,0", "stat", 1, "floorTop"], ["1,0", "stat", 1, "breath"], ["2,0", "stat", 1, "dodge", null, "fire_eye"], ["3,0", "stat", 1, "luck"], ["0,-1", "stat", 1, "dodge"], ["0,-2", "stat", 1, "heat", "omen"], ["0,-3", "stat", 1, "dodge"], ["1,-3", "stat", 2, "heat"], ["2,-3", "stat", 2, "breath"], ["3,-3", "stat", 2, "heat"], ["3,-4", "stat", 3, "dodge", "mental"], ["3,-5", "stat", 3, "breath", null, "smoke_breath"], ["2,-5", "stat", 3, "heat", "insurance"], ["1,-5", "stat", 3, "luck"], ["0,-5", "stat", 3, "dodge"], ["5,0", "stat", 2, "pull"], ["6,0", "stat", 2, "floorTop"], ["-2,-2", "stat", 2, "dodge"], ["-2,-3", "stat", 2, "luck"], ["5,-4", "stat", 3, "heat"], ["6,-4", "stat", 3, "heat"], ["4,-6", "stat", 4, "breath"], ["5,-6", "stat", 4, "breath", null, "hairbreadth"], ["4,0", "gate", 2, "pull"], ["-1,-2", "gate", 2, "dodge"], ["4,-4", "gate", 3, "heat"], ["3,-6", "gate", 4, "breath"], ["-3,-1", "spot", 1], ["2,-1", "spot", 1], ["-1,-1", "spot", 1], ["2,-2", "spot", 1], ["1,-2", "spot", 2], ["-2,-1", "spot", 1], ["3,-1", "spot", 1], ["0,-4", "spot", 2], ["2,-4", "spot", 3], ["6,-1", "spot", 2], ["5,-1", "spot", 3], ["-2,-4", "spot", 3], ["-3,-2", "spot", 2], ["6,-3", "spot", 3], ["4,-3", "spot", 4], ["5,-7", "spot", 4], ["2,-7", "spot", 5], ["3,-7", "spot", 4], ["3,-2", "spot", 2]],
+    cells: [["-1,0", "stat", 1, "pull"], ["-2,0", "stat", 1, "heat"], ["-3,0", "stat", 1, "floorTop"], ["1,0", "stat", 1, "breath"], ["2,0", "stat", 1, "dodge", null, "fire_eye"], ["3,0", "stat", 1, "luck"], ["0,-1", "stat", 1, "dodge"], ["0,-2", "stat", 1, "heat", "omen"], ["0,-3", "stat", 1, "dodge", "steamRecovery"], ["1,-3", "stat", 2, "heat"], ["2,-3", "stat", 2, "breath"], ["3,-3", "stat", 2, "heat"], ["3,-4", "stat", 3, "dodge", "mental"], ["3,-5", "stat", 3, "breath", null, "smoke_breath"], ["2,-5", "stat", 3, "heat", "insurance"], ["1,-5", "stat", 3, "luck"], ["0,-5", "stat", 3, "dodge"], ["5,0", "stat", 2, "pull"], ["6,0", "stat", 2, "floorTop"], ["-2,-2", "stat", 2, "dodge"], ["-2,-3", "stat", 2, "luck"], ["5,-4", "stat", 3, "heat"], ["6,-4", "stat", 3, "heat"], ["4,-6", "stat", 4, "breath"], ["5,-6", "stat", 4, "breath", null, "hairbreadth"], ["4,0", "gate", 2, "pull"], ["-1,-2", "gate", 2, "dodge"], ["4,-4", "gate", 3, "heat"], ["3,-6", "gate", 4, "breath"], ["-3,-1", "spot", 1], ["2,-1", "spot", 1], ["-1,-1", "spot", 1], ["2,-2", "spot", 1], ["1,-2", "spot", 2], ["-2,-1", "spot", 1], ["3,-1", "spot", 1], ["0,-4", "spot", 2], ["2,-4", "spot", 3], ["6,-1", "spot", 2], ["5,-1", "spot", 3], ["-2,-4", "spot", 3], ["-3,-2", "spot", 2], ["6,-3", "spot", 3], ["4,-3", "spot", 4], ["5,-7", "spot", 4], ["2,-7", "spot", 5], ["3,-7", "spot", 4], ["3,-2", "spot", 2]],
     edges: [["-1,0", "-2,0"], ["-2,0", "-3,0"], ["1,0", "2,0"], ["2,0", "3,0"], ["0,-1", "0,-2"], ["0,-2", "0,-3"], ["-3,0", "-3,-1"], ["2,0", "2,-1"], ["-1,-1", "-1,0"], ["2,-1", "2,-2"], ["0,-2", "1,-2"], ["-3,-1", "-2,-1"], ["2,-1", "3,-1"], ["0,-3", "1,-3"], ["1,-3", "2,-3"], ["2,-3", "3,-3"], ["3,-3", "3,-4"], ["3,-4", "3,-5"], ["3,-5", "2,-5"], ["2,-5", "1,-5"], ["1,-5", "0,-5"], ["0,-5", "0,-4"], ["0,-4", "0,-3"], ["2,-3", "2,-4"], ["2,-4", "2,-5"], ["3,0", "4,0"], ["4,0", "5,0"], ["5,0", "6,0"], ["6,0", "6,-1"], ["5,0", "5,-1"], ["-1,-1", "-1,-2"], ["-1,-2", "-2,-2"], ["-2,-2", "-2,-3"], ["-2,-3", "-2,-4"], ["-2,-2", "-3,-2"], ["3,-4", "4,-4"], ["4,-4", "5,-4"], ["5,-4", "6,-4"], ["6,-4", "6,-3"], ["4,-4", "4,-3"], ["3,-5", "3,-6"], ["3,-6", "4,-6"], ["4,-6", "5,-6"], ["5,-6", "5,-7"], ["3,-6", "3,-7"], ["3,-3", "3,-2"]],
   },
   wisdom: {
@@ -70,12 +70,13 @@ export const GRID = { w: 6, h: 8 }; // x は −w〜w、y は −h〜0（紋は�
  * そのマスを灯すと開く。どのマスかは BOARD_SHAPES の5つ目。効き目は growth-effects.js と各制作工程へ接続。通常公開前は GROWTH_BOARD の裏。
  */
 export const FEATURES = {
-  stage: { board: "body", name: "審査員の第一印象", bonus: 0.3, text: "大会で審査員の第一印象に＋0.3点（人柄の伸びとは別に加点）" },
-  omen: { board: "sense", name: "事故の予兆", text: "事故の予兆（焦げ・熱すぎ・吸いすぎ）が見える" },
-  mental: { board: "sense", name: "弾消しで回復", text: "蒸らしで弾を消すと、メンタルも少し回復する" },
-  insurance: { board: "sense", name: "一度だけの保険", text: "大会の一台で一度だけ、大失敗を防ぐ" },
-  pairing: { board: "wisdom", name: "配合の相性", text: "配合の相性ヒントが出る" },
-  golden: { board: "wisdom", name: "黄金比のヒント", text: "黄金比まで何を足せばいいか分かる" },
+  stage: { board: "body", name: "審査員の第一印象", short: "大会の第一印象 ＋0.3点", bonus: 0.3, text: "大会で審査員の第一印象に＋0.3点（人柄の伸びとは別に加点）" },
+  omen: { board: "sense", name: "事故の予兆", short: "事故の予兆が見える", text: "事故の予兆（焦げ・熱すぎ・吸いすぎ）が見える" },
+  steamRecovery: { board: "sense", name: "立て直し", short: "蒸らしの被弾後の無敵時間 ＋0.3秒", bonus: 0.3, text: "蒸らしで被弾した後の無敵時間が0.3秒延びる" },
+  mental: { board: "sense", name: "弾消しで回復", short: "弾を消すとメンタルも回復", text: "蒸らしで弾を消すと、メンタルも少し回復する" },
+  insurance: { board: "sense", name: "一度だけの保険", short: "大会で一度だけ大失敗を防ぐ", text: "大会の一台で一度だけ、大失敗を防ぐ" },
+  pairing: { board: "wisdom", name: "配合の相性", short: "配合の相性ヒントが出る", text: "配合の相性ヒントが出る" },
+  golden: { board: "wisdom", name: "黄金比のヒント", short: "黄金比のヒントが出る", text: "黄金比まで何を足せばいいか分かる" },
 };
 /**
  * 重ねても増えない効き目（#1801 U2）。効く側が「どれか1つあれば効く」で判定するので、by を持っていると node を足しても上積みが無い。
@@ -99,13 +100,13 @@ export const OVERLAPS = [
  */
 export const NOTABLES = {
   friendly: { board: "body", name: "人懐こい", text: "交流した時の好感度が少し上がりやすい（初対面の固定分は除く）", bonus: 2 },
-  spotlight: { board: "body", name: "舞台映え", text: "人柄の恩恵（好感度の伸び）が同じ帯の通常マスの2倍になる。", bonus: 2 },
-  ironsleep: { board: "body", name: "不眠の体", text: "眠った時の体力の回復が増える", bonus: 2 },
+  spotlight: { board: "body", name: "舞台映え", text: "人柄の恩恵（好感度の伸び）が同じ帯の通常マスの2倍になる", bonus: 2 },
+  ironsleep: { board: "body", name: "不眠の体", text: "寝た時の体力の回復が増える", bonus: 2 },
   fire_eye: { board: "sense", name: "火の目", text: "蒸らしで雑念に当たりにくくなる", bonus: 2 },
   smoke_breath: { board: "sense", name: "煙の呼吸", text: "リフレッシュの範囲が一回り広い", bonus: 2 },
   hairbreadth: { board: "sense", name: "紙一重", text: "リフレッシュで広い範囲の雑念を消せる", bonus: 2 },
   leaf_eye: { board: "wisdom", name: "葉の目利き", text: "吸いすぎた時の葉の傷みが小さくなる", bonus: 2 },
-  golden_tongue: { board: "wisdom", name: "黄金の舌", text: "舌の恩恵（フレーバー熟練度の伸び）が同じ帯の通常マスの2倍になる。", bonus: 2 },
+  golden_tongue: { board: "wisdom", name: "黄金の舌", text: "舌の恩恵（フレーバー熟練度の伸び）が同じ帯の通常マスの2倍になる", bonus: 2 },
   long_coal: { board: "wisdom", name: "長持ちの炭", text: "炭の熱が長く持つ", bonus: 2 },
 };
 /**
@@ -133,7 +134,7 @@ export const SQUARE_PERKS = {
     base: { glyph: "基", name: "基礎", text: "最大体力 ＋{5}・寝た時の回復 ＋{3}%・好感度 ＋{2}%" },
     perks: {
       stamina: { glyph: "体", name: "体力", text: "最大体力 ＋{6}" },
-      sleep: { glyph: "眠", name: "眠り", text: "寝た時の体力の回復 ＋{3}%（端数は次の睡眠へ）" },
+      sleep: { glyph: "眠", name: "眠り", text: "寝た時の体力の回復 ＋{3}%（端数は次の睡眠へ）", short: "寝た時の体力の回復 ＋{3}%" },
       charm: { glyph: "人", name: "人柄", text: "好感度が上がりやすく（＋{2}%）" },
       stage: { glyph: "華", name: "華", text: "大会の点（審査員の第一印象）＋{0.4}" },
       floorRare: { glyph: "客", name: "常連の顔つなぎ", text: "店番でレア客が来る確率 ＋{1}ポイント" },
@@ -153,12 +154,12 @@ export const SQUARE_PERKS = {
   wisdom: {
     base: { glyph: "基", name: "基礎", text: "作りのゲージ ＋{2}% ゆっくり・葉が傷みにくく（−{2}%）・経験値 ＋{3}%" },
     perks: {
-      gauge: { glyph: "段", name: "段取り", text: "作りのゲージが ＋{3}% ゆっくり" },
+      gauge: { glyph: "段", name: "段取り", text: "作りのゲージ ＋{3}% ゆっくり" },
       leaf: { glyph: "葉", name: "葉", text: "吸いすぎても葉が傷みにくく（−{2}%）" },
       tongue: { glyph: "舌", name: "舌", text: "フレーバーの熟練度の伸び ＋{2}%" },
       coal: { glyph: "炭", name: "炭の持ち", text: "炭の熱が下がりにくく（＋{2}%）" },
       exp: { glyph: "学", name: "学び", text: "もらえる経験値 ＋{4}%" },
-      floorMatch: { glyph: "注", name: "注文の読み", text: "店番のシャッフルで注文に合う候補を引き寄せる確率 ＋{4}ポイント" },
+      floorMatch: { glyph: "注", name: "注文の読み", text: "店番のシャッフルで注文に合う候補を引き寄せる確率 ＋{4}ポイント", short: "店番で注文に合う候補が出る確率 ＋{4}ポイント" },
     },
   },
 };
@@ -177,45 +178,46 @@ export const BOARD_WHERE = {
 // ---------------------------------------------------------------- スキル29（2.5。v16 で店番のスキル K28〜K30 を足した）。才能8つ・感覚と理論9つ（近く 4・中ほど 2・関門の先 5と7。v15 で火種2のユニークなスキルを各盤1つ足した。SBD154）・火種の合計は 才能36・感覚38・理論38・第1章は各2つ（2026-10-30 オーナー「バランスをとって」SBD60）。
 // cell は要所の座標、ring はその章までに届けたい章。要所の章（BOARD_SHAPES）がこれ以下であることを読み込み時に確かめる。
 
+// short は縦の盤の札に出す一行（全角21字まで。2026-12-11 オーナー「ますの説明をもっと簡潔に」SBD166）。全文の text は札の「詳しく」で読む。
 export const SKILLS = [
   // 才能（体力・人付き合い・大会の粘り）
-  { id: "K03", cell: "2,-1", board: "body", ring: 1, cost: 4, glyph: "寝", name: "早寝早起き", scene: "日常", text: "ふつうに眠ったときの体力の戻りが増える" },
-  { id: "K04", cell: "-2,-1", board: "body", ring: 1, cost: 4, glyph: "交", name: "人見知りしない", scene: "日常", text: "はじめての相手・場所・場面の経験値が増える" },
-  { id: "K07", cell: "-4,-1", board: "body", ring: 2, cost: 5, glyph: "読", name: "空気を読む", scene: "会話", text: "仲が深まる選択肢に小さな煙の印が出る（告白や大事な場面では出ない）" },
-  { id: "K08", cell: "4,-1", board: "body", ring: 3, cost: 5, glyph: "結", name: "疲れ知らず", scene: "熱管理・吸い出し", text: "吸いすぎ・熱すぎの疲れがたまりにくい" },
-  { id: "K12", cell: "-3,-4", board: "body", ring: 4, cost: 6, glyph: "胆", name: "大一番の胆力", scene: "大会", text: "大会本番の一台だけ、体調を1段良く扱う" },
-  { id: "K13", cell: "0,-7", board: "body", ring: 4, cost: 6, glyph: "援", name: "声援", scene: "大会の蒸らし", text: "大会の蒸らしでリフレッシュを使うと、メンタルが1段回復する" },
+  { id: "K03", cell: "2,-1", board: "body", ring: 1, cost: 4, glyph: "寝", name: "早寝早起き", scene: "日常", short: "眠った時の体力の戻りが増える", text: "ふつうに眠ったときの体力の戻りが増える" },
+  { id: "K04", cell: "-2,-1", board: "body", ring: 1, cost: 4, glyph: "交", name: "人見知りしない", scene: "日常", short: "はじめての相手・場所で経験値が増える", text: "はじめての相手・場所・場面の経験値が増える" },
+  { id: "K07", cell: "-4,-1", board: "body", ring: 2, cost: 5, glyph: "読", name: "空気を読む", scene: "会話", short: "仲が深まる返事に煙の印が出る", text: "仲が深まる選択肢に小さな煙の印が出る（告白や大事な場面では出ない）" },
+  { id: "K08", cell: "4,-1", board: "body", ring: 3, cost: 5, glyph: "結", name: "疲れ知らず", scene: "熱管理・吸い出し", short: "吸いすぎ・熱すぎで疲れにくい", text: "吸いすぎ・熱すぎの疲れがたまりにくい" },
+  { id: "K12", cell: "-3,-4", board: "body", ring: 4, cost: 6, glyph: "胆", name: "大一番の胆力", scene: "大会", short: "大会の一台だけ、体調を1段良く扱う", text: "大会本番の一台だけ、体調を1段良く扱う" },
+  { id: "K13", cell: "0,-7", board: "body", ring: 4, cost: 6, glyph: "援", name: "声援", scene: "大会の蒸らし", short: "大会でリフレッシュするとメンタル回復", text: "大会の蒸らしでリフレッシュを使うと、メンタルが1段回復する" },
   // 感覚（守り・直感・技。上振れ）
-  { id: "K15", cell: "-3,-1", board: "sense", ring: 1, cost: 4, glyph: "会", name: "会心の一服", scene: "炭焼き・吸い出し", text: "ジャスト帯のど真ん中で取ると「会心」。その工程の点が少し上振れする" },
-  { id: "K06", cell: "2,-1", board: "sense", ring: 1, cost: 4, glyph: "波", name: "二枚目のリフレッシュ", scene: "蒸らし", text: "蒸らしのリフレッシュが1回増える（最後の1回は範囲が半分）" },
-  { id: "K10", cell: "5,-1", board: "sense", ring: 3, cost: 5, glyph: "目", name: "審査員の目", scene: "大会", text: "大会の工程ごとに、審査員の受け止めが肌で分かる" },
-  { id: "K16", cell: "-2,-4", board: "sense", ring: 3, cost: 5, glyph: "勢", name: "勝負勘", scene: "大会", text: "大会で前の工程が会心・ジャストだと、次の工程の点が少し上振れする" },
-  { id: "K11", cell: "4,-3", board: "sense", ring: 4, cost: 6, glyph: "火", name: "火の番", scene: "熱管理", text: "熱管理で炭を替えるとき、トングで持ってくる焼き炭が1段よく焼けている" },
-  { id: "K14", cell: "5,-7", board: "sense", ring: 4, cost: 6, glyph: "炭", name: "炭の声", scene: "蒸らし", text: "蒸らし予測で読める揺らぎが増える" },
+  { id: "K15", cell: "-3,-1", board: "sense", ring: 1, cost: 4, glyph: "会", name: "会心の一服", scene: "炭焼き・吸い出し", short: "ジャストの真ん中で「会心」、点が上振れ", text: "ジャスト帯のど真ん中で取ると「会心」。その工程の点が少し上振れする" },
+  { id: "K06", cell: "2,-1", board: "sense", ring: 1, cost: 4, glyph: "波", name: "二枚目のリフレッシュ", scene: "蒸らし", short: "蒸らしのリフレッシュが1回増える", text: "蒸らしのリフレッシュが1回増える（最後の1回は範囲が半分）" },
+  { id: "K10", cell: "5,-1", board: "sense", ring: 3, cost: 5, glyph: "目", name: "審査員の目", scene: "大会", short: "大会で審査員の受け止めが分かる", text: "大会の工程ごとに、審査員の受け止めが肌で分かる" },
+  { id: "K16", cell: "-2,-4", board: "sense", ring: 3, cost: 5, glyph: "勢", name: "勝負勘", scene: "大会", short: "大会で会心・ジャストの次の工程が上振れ", text: "大会で前の工程が会心・ジャストだと、次の工程の点が少し上振れする" },
+  { id: "K11", cell: "4,-3", board: "sense", ring: 4, cost: 6, glyph: "火", name: "火の番", scene: "熱管理", short: "熱管理で替える炭が1段よく焼けている", text: "熱管理で炭を替えるとき、トングで持ってくる焼き炭が1段よく焼けている" },
+  { id: "K14", cell: "5,-7", board: "sense", ring: 4, cost: 6, glyph: "炭", name: "炭の声", scene: "蒸らし", short: "蒸らし予測で読める揺らぎが増える", text: "蒸らし予測で読める揺らぎが増える" },
   // 理論（知識・熟練度・作りの選択肢）
-  { id: "K01", cell: "3,1", board: "wisdom", ring: 1, cost: 4, glyph: "段", name: "段取り八分", scene: "穴あけ", text: "穴あけの制限時間が少し延びる" },
-  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", text: "前回の配合やレシピ帳の配合を1回で呼び出せる（黄金比の答えは出ない）" },
-  { id: "K05", cell: "3,-1", board: "wisdom", ring: 3, cost: 5, glyph: "空", name: "空模様", scene: "日常", text: "地図と朝の画面で明日の天気が分かる" },
-  { id: "K17", cell: "-3,-4", board: "wisdom", ring: 3, cost: 6, glyph: "葉", name: "葉の持ち", scene: "吸い出し・調整", text: "吸いすぎでの葉の傷みが減る（葉の体力が伸びる）" },
-  { id: "K09", cell: "2,-7", board: "wisdom", ring: 4, cost: 6, glyph: "舌", name: "熟練の舌", scene: "制作全般", text: "フレーバーの熟練度が早く育つ" },
-  { id: "K18", cell: "-3,1", board: "wisdom", ring: 1, cost: 4, glyph: "密", name: "デンスパック", scene: "パッキング", text: "詰め方の「？」でデンスパックの蒸らし方を確認できる" },
+  { id: "K01", cell: "3,1", board: "wisdom", ring: 1, cost: 4, glyph: "段", name: "段取り八分", scene: "穴あけ", short: "穴あけの制限時間が少し延びる", text: "穴あけの制限時間が少し延びる" },
+  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", short: "前回やレシピ帳の配合を呼び出せる", text: "前回の配合やレシピ帳の配合を1回で呼び出せる（黄金比の答えは出ない）" },
+  { id: "K05", cell: "3,-1", board: "wisdom", ring: 3, cost: 5, glyph: "空", name: "空模様", scene: "日常", short: "明日の天気が分かる", text: "地図と朝の画面で明日の天気が分かる" },
+  { id: "K17", cell: "-3,-4", board: "wisdom", ring: 3, cost: 6, glyph: "葉", name: "葉の持ち", scene: "吸い出し・調整", short: "吸いすぎで葉が傷みにくい", text: "吸いすぎでの葉の傷みが減る（葉の体力が伸びる）" },
+  { id: "K09", cell: "2,-7", board: "wisdom", ring: 4, cost: 6, glyph: "舌", name: "熟練の舌", scene: "制作全般", short: "フレーバーの熟練度が早く育つ", text: "フレーバーの熟練度が早く育つ" },
+  { id: "K18", cell: "-3,1", board: "wisdom", ring: 1, cost: 4, glyph: "密", name: "デンスパック", scene: "パッキング", short: "デンスパックの蒸らし方を確かめられる", text: "詰め方の「？」でデンスパックの蒸らし方を確認できる" },
   // 中ほどの「たまに面白い」スキル（2026-10-30 オーナー「授業以外でも中間でたまに面白い取りたいってなるスキルを入れたい」SBD66）。火種2・関門なし
-  { id: "K19", cell: "3,-1", board: "body", ring: 3, cost: 2, glyph: "顔", name: "顔が広い", scene: "日常", text: "街を歩くと、知り合いにばったり会いやすくなる（偶然の会話が増える）" },
-  { id: "K21", cell: "0,-4", board: "sense", ring: 2, cost: 2, glyph: "輪", name: "スモークリング", scene: "吸い出し", text: "吸い出しをジャストで取ると煙の輪が出て、審査員の受けが少し良くなる" },
-  { id: "K22", cell: "2,-4", board: "sense", ring: 3, cost: 2, glyph: "残", name: "残り香", scene: "蒸らし", text: "蒸らしで雑念を3つ続けて消すと、少しのあいだ周りの雑念がゆっくりになる" },
-  { id: "K23", cell: "-1,-4", board: "wisdom", ring: 2, cost: 2, glyph: "利", name: "目利き", scene: "買い物", text: "葉を買う時に掘り出し物が並び、少し安く買える" },
-  { id: "K24", cell: "1,-4", board: "wisdom", ring: 2, cost: 2, glyph: "記", name: "メモ魔", scene: "制作全般", text: "作った一台の配合と点がレシピ帳に残り、前回との差が分かる" },
+  { id: "K19", cell: "3,-1", board: "body", ring: 3, cost: 2, glyph: "顔", name: "顔が広い", scene: "日常", short: "街で知り合いにばったり会いやすい", text: "街を歩くと、知り合いにばったり会いやすくなる（偶然の会話が増える）" },
+  { id: "K21", cell: "0,-4", board: "sense", ring: 2, cost: 2, glyph: "輪", name: "スモークリング", scene: "吸い出し", short: "ジャストで煙の輪が出て、受けが良くなる", text: "吸い出しをジャストで取ると煙の輪が出て、審査員の受けが少し良くなる" },
+  { id: "K22", cell: "2,-4", board: "sense", ring: 3, cost: 2, glyph: "残", name: "残り香", scene: "蒸らし", short: "雑念を3つ続けて消すと周りが遅くなる", text: "蒸らしで雑念を3つ続けて消すと、少しのあいだ周りの雑念がゆっくりになる" },
+  { id: "K23", cell: "-1,-4", board: "wisdom", ring: 2, cost: 2, glyph: "利", name: "目利き", scene: "買い物", short: "葉の掘り出し物が並び、少し安く買える", text: "葉を買う時に掘り出し物が並び、少し安く買える" },
+  { id: "K24", cell: "1,-4", board: "wisdom", ring: 2, cost: 2, glyph: "記", name: "メモ魔", scene: "制作全般", short: "配合と点がレシピ帳に残る", text: "作った一台の配合と点がレシピ帳に残り、前回との差が分かる" },
   // ユニークなスキル（2026-11-20 オーナー「シーシャくじの運が上がるとかユニークなの入れてもいいかも」「バイト…それ関連のマスとかも」
   // 「マスを足していい　推奨で進めて」SBD154）。盤ごとに1つ、紋の上の道の脇（v14 で授業が動いて空いた所）。第2章から。火種2。
-  { id: "K25", cell: "-1,-2", board: "body", ring: 2, cost: 2, glyph: "聞", name: "聞き上手", scene: "日常", text: "店に通った時のいつもの会話でも、好感度が少し多く入る" },
-  { id: "K26", cell: "1,-2", board: "sense", ring: 2, cost: 2, glyph: "運", name: "くじ運", scene: "シーシャくじ", text: "新しい箱のくじは、上の賞（S・A）が箱の前のほうに入りやすくなる" },
-  { id: "K27", cell: "1,-2", board: "wisdom", ring: 2, cost: 2, glyph: "働", name: "仕事が早い", scene: "店番", text: "店番のシャッフルが速くなる（2秒→1秒）" },
+  { id: "K25", cell: "-1,-2", board: "body", ring: 2, cost: 2, glyph: "聞", name: "聞き上手", scene: "日常", short: "いつもの会話でも好感度が少し多く入る", text: "店に通った時のいつもの会話でも、好感度が少し多く入る" },
+  { id: "K26", cell: "1,-2", board: "sense", ring: 2, cost: 2, glyph: "運", name: "くじ運", scene: "シーシャくじ", short: "新しい箱で上の賞が前のほうに入りやすい", text: "新しい箱のくじは、上の賞（S・A）が箱の前のほうに入りやすくなる" },
+  { id: "K27", cell: "1,-2", board: "wisdom", ring: 2, cost: 2, glyph: "働", name: "仕事が早い", scene: "店番", short: "店番のシャッフルが速くなる", text: "店番のシャッフルが速くなる（2秒→1秒）" },
   // 店番のスキル（v16・2026-11-27 オーナー「盤に店番で活きるスキルを追加…シャッフルスピードとかレア客とかフィーバー周り…
   // シャッフルした時のフロアにあったアイデアが出るかの質」・#4252「歩合率は盤で上がる」SBD157）。各盤1つ、中ほどの道の脇（第2章から・関門なし・火種2）。
   // K27 は SBD150 の予定どおり店番の数字（待ち時間＝シャッフル）へつなぎ直した。総量を保つため、火種7の強いスキルを6にした。
-  { id: "K28", cell: "1,-2", board: "body", ring: 2, cost: 2, glyph: "売", name: "売り上手", scene: "店番", text: "店番の歩合が上がる（売上の10%→13%）" },
-  { id: "K29", cell: "3,-2", board: "sense", ring: 2, cost: 2, glyph: "乗", name: "波に乗る", scene: "店番", text: "店番のフィーバーが、くつろいでいる卓の3つまで広がる（ふだんは2つ）" },
-  { id: "K30", cell: "1,-3", board: "wisdom", ring: 2, cost: 2, glyph: "卓", name: "フロアを読む", scene: "店番", text: "店番のシャッフルが、注文を待つほかの卓（おかわりも）の気分にも合う一台を引き寄せる" },
+  { id: "K28", cell: "1,-2", board: "body", ring: 2, cost: 2, glyph: "売", name: "売り上手", scene: "店番", short: "店番の歩合が上がる（10%→13%）", text: "店番の歩合が上がる（売上の10%→13%）" },
+  { id: "K29", cell: "3,-2", board: "sense", ring: 2, cost: 2, glyph: "乗", name: "波に乗る", scene: "店番", short: "店番のフィーバーが3卓まで広がる", text: "店番のフィーバーが、くつろいでいる卓の3つまで広がる（ふだんは2つ）" },
+  { id: "K30", cell: "1,-3", board: "wisdom", ring: 2, cost: 2, glyph: "卓", name: "フロアを読む", scene: "店番", short: "店番で、ほかの卓にも合う一台が出やすい", text: "店番のシャッフルが、注文を待つほかの卓（おかわりも）の気分にも合う一台を引き寄せる" },
 ];
 
 // ---------------------------------------------------------------- 授業22（2.6。第4章以降の2人を SBD91 で追加）。火種いらず。会っていて♥の条件を満たし、道が届けば開く（段の条件は SBD63 でなくした）
@@ -243,78 +245,78 @@ export const LESSON_COST = 1;
 export const LESSONS = [
   { id: "M-B1", cell: "-1,-1", board: "body", who: "minto", need: 5, sig: true, reward: "skill", name: "呼び込み上手",
     hint: "みんとと仲良くなると、お客さんの呼び方を教えてもらえそう",
-    text: "バイトの客足が増え、店からの売上ボーナスが増える", scene: "lesson_minto_calling" },
+    short: "バイトの客足と売上ボーナスが増える", text: "バイトの客足が増え、店からの売上ボーナスが増える", scene: "lesson_minto_calling" },
   { id: "M-S1", cell: "-1,-1", board: "sense", who: "sumi", need: 0, reward: "skill", name: "蒸らしアタック",
     hint: "盤の道が届いたら、スミさんが蒸らしの技を教えてくれる",
-    text: "蒸らしで雑念の言葉を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
+    short: "蒸らしで雑念の結晶を斬れる", text: "蒸らしで雑念の結晶を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
   { id: "M-S2", cell: "2,-2", board: "sense", who: "adam", need: 5, sig: true, reward: "skill", name: "単体の美学",
     hint: "アダムと仲良くなると、一つの葉で勝負するやり方を教えてもらえそう",
-    text: "葉1種だけで作る「単体で勝負」を選べる。その葉の熟練度の高さが深みとして評価される", scene: "lesson_adam_single" },
+    short: "葉1種だけの「単体で勝負」を選べる", text: "葉1種だけで作る「単体で勝負」を選べる。その葉の熟練度の高さが深みとして評価される", scene: "lesson_adam_single" },
   { id: "M-S3", cell: "-2,-1", board: "sense", who: "tsumugi", need: 5, sig: true, reward: "special", name: "安心できる色",
     hint: "つむぎと仲良くなると、落ち着ける色を教えてもらえそう",
-    text: "夜、家シーシャにラベンダーを入れると、気持ちが落ち着いて一日をやわらかく締めくくれる", scene: "lesson_tsumugi_lavender" },
+    short: "夜のラベンダーで気持ちが落ち着く", text: "夜、家シーシャにラベンダーを入れると、気持ちが落ち着いて一日をやわらかく締めくくれる", scene: "lesson_tsumugi_lavender" },
   { id: "M-W1", cell: "-1,-2", board: "wisdom", who: "sumi", need: 0, reward: "skill", name: "キューブ炭",
     hint: "盤の道が届いたら、スミさんが炭の技を教えてくれる",
-    text: "キューブ炭を選べる", scene: "ch1_sumi_cube_coals", unlocks: ["_coal_cube_learned"] },
+    short: "キューブ炭を選べる", text: "キューブ炭を選べる", scene: "ch1_sumi_cube_coals", unlocks: ["_coal_cube_learned"] },
   // 穴あけの「外周24穴」（craft/holes_templates.js）もこの授業で開く（#2020 H。炭を縁に回す置き方と、外周に穴を回す配置を一緒に教わる）。
   // 習得済みの旧セーブは syncLessonFlags が読み込み時にフラグを立てる。
-  { id: "M-W2", cell: "-3,-1", board: "wisdom", who: "sumi", need: 0, ring: 2, reward: "skill", name: "四つ置き・混ぜ置き",
+  { id: "M-W2", cell: "-3,-1", board: "wisdom", who: "sumi", need: 0, ring: 2, reward: "skill", name: "炭の四つ置き",
     hint: "盤の道が届いたら、スミさんが炭と穴の置き方の奥を教えてくれる",
-    text: "炭の四つ置きと、フラット炭とキューブ炭の混ぜ置きを選べる。穴あけで「外周24穴」も選べる",
-    unlocks: ["_coal_four_unlocked", "_coal_mix_unlocked", "_hole_outer24_unlocked"], scene: "lesson_sumi_four" },
+    short: "炭の四つ置き・外周24穴を選べる", text: "同じ炭を四つ使える。穴あけで「外周24穴」も選べる",
+    unlocks: ["_coal_four_unlocked", "_hole_outer24_unlocked"], scene: "lesson_sumi_four" },
   { id: "M-W3", cell: "4,1", board: "wisdom", who: "naru", need: 5, sig: true, reward: "skill", name: "焼き際の見極め",
     hint: "なると仲良くなると、提供する頃合いを話してくれそう",
-    text: "温度計の琥珀の印に合わせて提供すると、焼き際を見極めた一台として総合評価が少し上がる。味の種類は問わない", scene: "lesson_naru_watch" },
+    short: "琥珀の印で提供すると総合評価が上がる", text: "温度計の琥珀の印に合わせて提供すると、焼き際を見極めた一台として総合評価が少し上がる。味の種類は問わない", scene: "lesson_naru_watch" },
   { id: "M-W6", cell: "-3,-2", board: "sense", who: "sumi", need: 0, ring: 2, reward: "special", name: "カルダモンの一つまみ",
     hint: "盤の道が届いたら、スミさんが相性の悪い葉のつなぎ方を教えてくれる",
-    text: "配合にカルダモンを一つまみ足すと、相性の悪い組み合わせのぶつかりがやわらぐ", scene: "lesson_sumi_cardamom" },
+    short: "カルダモンで相性の悪い葉がまとまる", text: "配合にカルダモンを一つまみ足すと、相性の悪い組み合わせのぶつかりがやわらぐ", scene: "lesson_sumi_cardamom" },
   { id: "M-B2", cell: "-6,-1", board: "body", who: "kuraudo", need: 5, ring: 2, sig: true, reward: "special", name: "花を重ねる",
     hint: "クラウドと仲良くなると、香りの重ね方を教えてもらえそう",
-    text: "花の葉を2種以上重ねると香りの層ができ、調整のたびに次の層が立つ", scene: "lesson_kuraudo_layers" },
+    short: "花の葉を重ねると香りの層が立つ", text: "花の葉を2種以上重ねると香りの層ができ、調整のたびに次の層が立つ", scene: "lesson_kuraudo_layers" },
   { id: "M-S4", cell: "6,-1", board: "sense", who: "ageha", need: 5, ring: 2, sig: true, reward: "skill", name: "ズボーって",
     hint: "あげはと仲良くなると、感覚の吸い方を教えてもらえそう",
-    text: "吸い出しに「ズボー（同じ長さで吸う一回）」が加わる。一回ずつ刻んで温度を立て直せる", scene: "lesson_ageha_zuboo" },
+    short: "吸い出しに「ズボー」が加わる", text: "吸い出しに「ズボー（同じ長さで吸う一回）」が加わる。一回ずつ刻んで温度を立て直せる", scene: "lesson_ageha_zuboo" },
   { id: "M-W4", cell: "-5,-1", board: "wisdom", who: "kumicho", need: 5, ring: 2, sig: true, reward: "skill", name: "0分立ち上げ",
     hint: "組長と仲良くなると、蒸らさない立ち上げ方を教えてもらえそう",
-    text: "蒸らしを 00:00 で始められる。低温から吸いながら熱を立ち上げる", scene: "lesson_kumicho_zero" },
+    short: "蒸らしを00:00で始められる", text: "蒸らしを 00:00 で始められる。低温から吸いながら熱を立ち上げる", scene: "lesson_kumicho_zero" },
   { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 5, ring: 3, sig: true, reward: "special", name: "白紙の味カード",
     hint: "綾取と仲良くなると、出し方の勝負どころを教えてもらえそう",
-    text: "提供の時に味の名前を伏せられる。配合と提供の出来がよいほど審査で有利になる", scene: "lesson_ayatori_blank" },
+    short: "味の名前を伏せて提供できる", text: "提供の時に味の名前を伏せられる。配合と提供の出来がよいほど審査で有利になる", scene: "lesson_ayatori_blank" },
   { id: "M-S5", cell: "6,-3", board: "sense", who: "steve", need: 5, ring: 3, sig: true, reward: "special", name: "ピザとシーシャの夜",
     hint: "スティーブと仲良くなると、みんなで集まる夜に誘ってもらえそう",
-    text: "仲間を誘って「ピザとシーシャの夜」を開ける。誘った人の好感度がまとめて上がる（同じ人は続けて呼べない）", scene: "lesson_steve_pizza" },
+    short: "仲間を誘う夜で好感度がまとめて上がる", text: "仲間を誘って「ピザとシーシャの夜」を開ける。誘った人の好感度がまとめて上がる（同じ人は続けて呼べない）", scene: "lesson_steve_pizza" },
   { id: "M-W5", cell: "-5,-6", board: "wisdom", who: "volk", need: 5, ring: 3, sig: true, reward: "special", name: "Точность",
     hint: "ヴォルクと仲良くなると、どんな日も同じ熱にするやり方を教えてもらえそう",
-    text: "雨・湿気・気温による温まり方の違いを読み切り、天気で熱が狂いにくくなる", scene: "lesson_volk_precision" },
+    short: "天気で熱が狂いにくくなる", text: "雨・湿気・気温による温まり方の違いを読み切り、天気で熱が狂いにくくなる", scene: "lesson_volk_precision" },
   // 追加の6人（2026-10-30 オーナーが推しの案を全部採用。SBD57）。会って相談する場面は growth_lessons.json（SBD70）
   // ひよりの授業は斧投げを明かした後（_hiyori_real_self_known）だけ分かる（2026-10-31 オーナー「斧投げ明かした後で」SBD71）
   { id: "M-S6", cell: "3,-1", board: "sense", who: "rio", need: 5, ring: 1, sig: true, reward: "special", name: "ブルーベリーに帰る",
     hint: "凛想と仲良くなると、迷った時に帰る葉を教えてもらえそう",
-    text: "配合にブルーベリーを2割以上入れると、どんな葉と合わせても香りがまとまり、配合の点が上がる", scene: "lesson_rio_blueberry" },
+    short: "ブルーベリー2割以上で香りがまとまる", text: "配合にブルーベリーを2割以上入れると、どんな葉と合わせても香りがまとまり、配合の点が上がる", scene: "lesson_rio_blueberry" },
   { id: "M-B4", cell: "1,-1", board: "body", who: "hiyori", need: 5, ring: 1, sig: true, revealFlag: "_hiyori_real_self_known", reward: "special", name: "ラーメンと斧で元気",
     hint: "ひよりと仲良くなると、元気でいるコツを教えてもらえそう",
-    text: "最大体力が大きく増える", scene: "lesson_hiyori_genki" },
+    short: "最大体力が大きく増える", text: "最大体力が大きく増える", scene: "lesson_hiyori_genki" },
   { id: "M-W7", cell: "5,-1", board: "wisdom", who: "samechan", need: 5, ring: 2, sig: true, reward: "skill", name: "シャークアタック",
     hint: "サメちゃんと仲良くなると、アタックの強い使い方を教えてもらえそう",
-    text: "蒸らしのアタックがサメの噛みつきになる。左右にも広がり、コンボ3ごとに大きく噛みついて周りの雑念をまとめて消す（蒸らしアタックが要る）", scene: "lesson_samechan_shark" },
+    short: "アタックがサメの噛みつきになる", text: "蒸らしのアタックがサメの噛みつきになる。左右にも広がり、コンボ3ごとに大きく噛みついて周りの雑念をまとめて消す（蒸らしアタックが要る）", scene: "lesson_samechan_shark" },
   { id: "M-B5", cell: "-5,-4", board: "body", who: "mashiro", need: 5, ring: 3, sig: true, reward: "special", name: "ブラックティーを一割",
     hint: "ましろと仲良くなると、ほかの葉を消さない足し方を教えてもらえそう",
-    text: "配合にブラックティーを1〜2割入れると、ほかの葉の香りを消さずに奥行きが出て、配合の点が上がる", scene: "lesson_mashiro_blacktea" },
+    short: "ブラックティー1〜2割で奥行きが出る", text: "配合にブラックティーを1〜2割入れると、ほかの葉の香りを消さずに奥行きが出て、配合の点が上がる", scene: "lesson_mashiro_blacktea" },
   { id: "M-W8", cell: "4,-7", board: "wisdom", who: "sheikh", need: 5, ring: 4, sig: true, reward: "special", name: "グレープの王道", revealFlag: "_ch4_sheikh_revealed",
     hint: "あの人と仲良くなると、王道の一台の作り方を教えてもらえそう",
-    text: "グレープ系統が単独で最多の一台は、最後の総合評価の受け止めが一段良くなる", scene: "lesson_sheikh_grape" },
+    short: "グレープ主体の一台の評価が一段良くなる", text: "グレープ系統が単独で最多の一台は、最後の総合評価の受け止めが一段良くなる", scene: "lesson_sheikh_grape" },
   { id: "M-B6", cell: "3,-6", board: "body", who: "da_silva", need: 5, ring: 4, sig: true, reward: "skill", name: "フェスタの煙",
     hint: "太陽と仲良くなると、場をひっくり返す煙の出し方を教えてもらえそう",
-    text: "1台に1回、蒸らしのリフレッシュが画面全体に広がり、すべての雑念を消す", scene: "lesson_da_silva_festa" },
+    short: "リフレッシュが画面全体の雑念を消す", text: "1台に1回、蒸らしのリフレッシュが画面全体に広がり、すべての雑念を消す", scene: "lesson_da_silva_festa" },
   // 第4章以降の人（2026-11-02 オーナーが推奨案を採用。SBD91）。♥の条件はなく、会っていて章が来れば分かる。
-  // 王煙楼は前夜祭（またはドバイの日常の龍龍水煙所の店。DBS05）で会い、大会の結果発表の後に会場で相談する（授業の台詞が
+  // 王煙楼は前夜祭（またはドバイの日常の龍龍水煙館の店。DBS05）で会い、大会の結果発表の後に会場で相談する（授業の台詞が
   // 大会後の会場の場面なので、店では相談しない）。博士は第5章で分かり、勝負のあとの会場で相談する。SHISHA-9000 は授業なし（ボスのまま）
   { id: "M-S7", cell: "3,-7", board: "sense", who: "master_hookah", need: 0, ring: 4, reward: "skill", name: "龍の煙",
     hint: "盤の道が届いたら、王煙楼が龍の煙の出し方を教えてくれそう",
-    text: "蒸らしで雑念に当たっても心が乱れない。吸い出しをジャストで3回続けると龍の煙が昇る（スモークリングが要る）", scene: "lesson_master_hookah_dragon" },
+    short: "雑念で心が乱れず、龍の煙が昇る", text: "蒸らしで雑念に当たっても心が乱れない。吸い出しをジャストで3回続けると龍の煙が昇る（スモークリングが要る）", scene: "lesson_master_hookah_dragon" },
   { id: "M-W9", cell: "3,-7", board: "wisdom", who: "dr_charcoal", need: 0, ring: 5, reward: "skill", name: "博士の試作HMD",
     hint: "盤の道が届いたら、博士が自慢の機材を見せてくれそう",
-    text: "HMDに「博士の試作HMD」を選べる。熱が均一に回り、熱管理のジャスト帯が広がって、炭を替えても熱がぶれにくい", scene: "lesson_dr_charcoal_hmd", grants: ["dr_kemuri_proto_hmd"] },
+    short: "「博士の試作HMD」を選べる", text: "HMDに「博士の試作HMD」を選べる。熱が均一に回り、熱管理のジャスト帯が広がって、炭を替えても熱がぶれにくい", scene: "lesson_dr_charcoal_hmd", grants: ["dr_kemuri_proto_hmd"] },
 ];
 export const REWARD_JA = { skill: "スキル", special: "特殊な技" };
 
@@ -323,7 +325,7 @@ export const CHAR_TYPE = {
   minto: "body", adam: "sense", naru: "wisdom",
   tsumugi: "sense", sumi: "wisdom", noor: "wisdom",
   rio: "sense", hiyori: "body", samechan: "wisdom", mashiro: "body", sheikh: "wisdom", da_silva: "body",
-  master_hookah: "sense", // 龍龍水煙所のドバイの店で♥5（DBS05）。授業 M-S7 と同じ感覚盤
+  master_hookah: "sense", // 龍龍水煙館のドバイの店で♥5（DBS05）。授業 M-S7 と同じ感覚盤
   kuraudo: "body", ageha: "sense", kumicho: "wisdom",
   ayatori: "body", steve: "sense", volk: "wisdom",
 };

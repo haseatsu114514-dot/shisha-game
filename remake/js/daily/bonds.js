@@ -69,7 +69,7 @@ export const BOND_FINALES = {
   // 第5章の東京の鉄の煙でも届け直せる（2026-11-07 オーナー指示「スティーブと揃える」）。スティーブと同じく第3章で見逃した人用の
   // 書き出し（tokyoDialogue）で、第3章で見た人は finales.volk があるので二度は出ない。
   volk: { dialogue: "ch3_volk_bond_finale", tokyoDialogue: "ch5_volk_bond_finale", gift: "suyaki_volk" },
-  // 王煙楼: 第4章ドバイの龍龍水煙所で、段階5本を読み終えた♥5の次の来店で一度だけ。恋愛対象外なので友情の着地だけ。
+  // 王煙楼: 第4章ドバイの龍龍水煙館で、段階5本を読み終えた♥5の次の来店で一度だけ。恋愛対象外なので友情の着地だけ。
   master_hookah: { dialogue: "ch4_longlong_bond_finale", gift: "suyaki_master_hookah" },
   // 太陽・シェイク（2026-11-11 オーナー「ルートを新設」RVE03）: 第5章のシェイクの屋敷で、屋敷の段階を読み終えた♥5の次の来店で一度だけ。
   // 恋愛対象外なので友情の着地だけ。太陽は第4章のFESTAで仲良くなれるが、審査員だと明かすのは大会当日なので、締めくくりは大会の後の中庭で。
@@ -333,7 +333,7 @@ export function finaleDue(id) {
   if (id === "noor" && ![4, 5].includes(state.chapter)) return false; // カフェ・オアシスは第4章と第5章のドバイ（第5章は 2026-11-07 オーナー決定）
   if (id === "steve" && !TOKYO_SHOP_REACH.steve()) return false;
   if (id === "volk" && !TOKYO_SHOP_REACH.volk()) return false;
-  if (id === "master_hookah" && (state.chapter || 1) !== 4) return false; // 龍龍水煙所は第4章ドバイの日常だけ
+  if (id === "master_hookah" && (state.chapter || 1) !== 4) return false; // 龍龍水煙館は第4章ドバイの日常だけ
   // シェイクの屋敷は第5章のドバイだけ（読むのは屋敷の行き先から。地元にいる間も MENU は「次に屋敷で会うと」を示す）
   if ((id === "da_silva" || id === "sheikh") && (state.chapter || 1) !== 5) return false;
   const def = bondFinale(id);
