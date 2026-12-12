@@ -10,6 +10,7 @@ const gameScenes = {
   ".camel-game.astra": "camel-chase",
   ".camel-game": "camel",
   ".desert-ride": "desert",
+  ".sandboard-frame": "sandboard",
   ".dj-frame": "dj",
   ".tonari-floor": "floor",
   ".trpg-root, .trpg-club-dialog": "trpg",

@@ -1,0 +1,12 @@
+/* 計量中は器の手前にある金属面に、葉量による耐久の倍率を刻む。 */
+.vtc-scale .ab-life {
+  position:absolute; left:8%; width:84%; bottom:31%; color:#ffe3b0;
+  font:700 calc(1.45 * var(--u))/1.2 var(--font); text-align:center; font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #160d0a;
+}
+.vtc-scale-vessel .ab-pile > .art {
+  clip-path:ellipse(calc(44% * var(--fill)) calc(15% * var(--fill)) at 50% 23%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .vtc-scale-vessel .ab-pile > .art { transition:clip-path .15s ease-out; }
+}

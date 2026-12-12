@@ -1,6 +1,5 @@
 // #5193　一台分の導入。途中から試す場合はタイマーや操作にかぶせない。
 import { loadSeBuffer, recordedVoice, SE } from "../core/audio.js";
-import { timerView } from "../looks/vertical/craft/timer.js";
 
 const RAIN = "astra_water/rain.wav";
 const PIPE = "img/ui/scene_props/shisha_c_station.webp";
@@ -41,12 +40,7 @@ const forecast = `<div class="ao-weather">
   <b>雨</b><span>温度が上がりにくい</span>
 </div>`;
 
-export async function playOpening(rainy) {
-  if (rainy) {
-    // 試遊のリハーサルでは本編の天候別の一言を繰り返さない。
-    const create = timerView.create;
-    timerView.create = kit => ({ ...create(kit), coach: () => "時間を決めたら、スタートだ" });
-  }
+export async function playOpening(rainy, billing = "") {
   const duration = rainy ? 2280 : 1580;
   const scene = document.createElement("div");
   scene.style.setProperty("--duration", duration + "ms");
@@ -65,6 +59,12 @@ export async function playOpening(rainy) {
     <i aria-hidden="true"></i>
   </div>
   ${rainy ? forecast : ""}`;
+  if (billing) {
+    const banner = document.createElement("div");
+    banner.className = "ao-billing";
+    banner.textContent = billing;
+    scene.prepend(banner);
+  }
   document.body.append(scene);
   // タップで即スキップ可。遅い回線で開始音が間に合わない場合も後の工程では鳴らさない。
   let rain;

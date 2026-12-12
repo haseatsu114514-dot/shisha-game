@@ -2470,6 +2470,8 @@
         "remake/js/chapters/ch4-camel-race.js",
         "remake/js/chapters/ch4-desert-progress.js",
         "remake/js/chapters/ch4-desert.js",
+        "remake/js/minigames/sandboard.js",
+        "remake/previews/sandboard-astra/**",
         "data/dialogue/ch4_camel_race.json",
         "data/dialogue/ch4_desert.json",
         "data/dialogue/ch5_main.json",

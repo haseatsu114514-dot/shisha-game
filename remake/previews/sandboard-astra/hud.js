@@ -2,14 +2,13 @@ import { signal } from "./start-signal.js";
 import { createChatter } from "./chatter.js";
 import { gradeAt, canJumpBig, canRecover, JUMP, toKmh, toMeters, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
 import { clock, number, label } from "./menu.js";
-import { rivalName, face } from "./art.js";
+import { rivalName, scenery } from "./art.js";
 import { icon } from "./icons.js";
 
 function hint(g) {
   if (canRecover(g)) return "今だよ！ ブーストで立て直して！";
   if (g.stats.recoveries && g.z < 950) return "立て直せたね！ そのまま滑ろう！";
   if (g.airKind === "big") {
-    if (g.landingPress !== null) return "膝を曲げて、着地に備えてね。";
     if (g.spinHold && g.air < .75) return "左右を離して着地の準備！";
     if (g.air < .55) return "輪が重なったら着地！";
     return g.z < lesson.trick ? "右の輪が縮んだら着地だよ！" : "左右どちらかを押して回ってみて！";
@@ -18,13 +17,13 @@ function hint(g) {
   if (g.z < lesson.rock) return "左右を長押しして、行きたい方へ体を傾けてみて！";
   if (g.z < lesson.bump) return "右に岩があるよ。左によけるか、跳び越えて！";
   if (g.z < lesson.firstBump) return "水色の台に近づくとボタンが光るよ。そこでジャンプ！";
-  if (g.z < lesson.trick) return "跳んだ後、足が砂につく直前にもう一度押すと着地が決まるよ。";
+  if (g.z < lesson.trick) return "空中で「着地」を押すとすぐ降りるよ。輪が重なる瞬間を狙って！";
   if (g.z < lesson.trickBump) return "台で跳んだら、左右を長押しで回転！ 着地の少し前に離してね。";
   if (g.z < lesson.boost) return "着地や回転が決まるとゲージがたまるよ。";
   if (g.z < lesson.recover) return "25%でブーストが使えるよ。岩を砕いてみて！";
   if (g.z < 950) return "岩で転んでも、すぐにブーストを押せば起き上がれるよ。";
   if (g.z < 1230) return "左カーブ！ 左を少しずつ押すと、ゲージもたまるよ。";
-  if (g.z < 1380) return "稲妻を取って、金色の砂でブースト！ 一気に加速するよ！";
+  if (g.z < 1380) return "稲妻でゲージが25%たまるよ。ブースト中は時間が延びるよ！";
   return "ゴールまであと少し！";
 }
 
@@ -34,6 +33,26 @@ const feedback = {
 };
 const landing = { perfect: "PERFECT", good: "GOOD", plain: "着地" };
 
+// The right-hand panel follows the eyes in the dialogue portraits. Keep all text live.
+const cutIn = `<svg viewBox="0 0 390 70" aria-hidden="true">
+  <path fill="var(--flash)" d="M5 17 293 6 327 48 276 59 278 61 56 68 119 63 4 64 29 50 0 52 24 33 4 34 32 23Z"/>
+  <path fill="#0b122a" d="M2 12 68 13 21 9 296 6 285 3 390 0 390 64 282 70 286 61 21 63 32 56 0 58 25 43 9 44 31 22Z"/>
+  <path fill="#fff6d9" d="M12 19 69 16 33 12 300 9 293 29 306 31 288 38 281 56 41 60 54 56 13 55 38 41 22 41 40 23Z"/>
+  <path fill="var(--flash)" d="M310 4 390 3 390 62 286 67ZM303 8 307 6 288 52ZM152 61 258 58 246 61Z"/>
+  <path fill="#fff9de" d="M288 63 311 4 322 4 298 63Z"/>
+  <g stroke="#0b122a" stroke-width="1.8" stroke-linejoin="round">
+    <path class="burst" fill="#ffe228" d="M283 14 292 8 303 25ZM299 4 309 3 307 21ZM279 23 280 31 300 30Z"/>
+    <path class="spark" fill="#fffef2" d="M297 6 300 17 308 20 299 23 296 34 293 24 285 21 294 17ZM282 9 284 14 289 15 284 17 282 22 280 17 275 16 280 14Z"/>
+  </g>
+</svg>`;
+
+function coachExpression(g) {
+  if (g.fallT) return "sad";
+  if (g.airKind === "big") return g.air < .55 ? "serious" : "surprise";
+  if (g.boostT || (g.landedAt != null && g.t - g.landedAt < .8)) return "smile";
+  return canJumpBig(g) ? "serious" : "normal";
+}
+
 function set(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }
@@ -42,9 +61,11 @@ export function createHud(play) {
   const nodes = Object.fromEntries([...play.querySelectorAll("[id]")].map(el => [el.id,el]));
   const buttons = Object.fromEntries([...play.querySelectorAll("[data-key]")].map(el => [el.dataset.key, el]));
   const tip = nodes.lesson.querySelector("span");
+  const coach = nodes.lesson.querySelector("img");
   const completion = nodes.done, enemy = nodes.other;
   const chatter = createChatter();
   const portrait = nodes.voice.querySelector("img"), bubble = nodes.voice.querySelector("span");
+  nodes.voice.insertAdjacentHTML("afterbegin",cutIn);
   let notice, until, priority, countdown, pickupUntil;
 
   for (const key of ["left","right"]) buttons[key].innerHTML = icon(key);
@@ -62,10 +83,10 @@ export function createHud(play) {
     nodes.voice.hidden = true;
     portrait.removeAttribute("src");
     if (g.rival) {
-      portrait.src = face(g.rival.who);
+      portrait.src = scenery + "shout_" + g.rival.who + ".webp";
       portrait.alt = rivalName(g.rival.who);
       nodes.voice.classList.toggle("extra",g.rival.who === "naru");
-    }
+    } else coach.src = scenery + "shout_noor.webp";
     pickupUntil = 0;
     set(nodes.charge,"");
     play.hidden = false;
@@ -85,8 +106,9 @@ export function createHud(play) {
     chatter.event(e,g);
     if (e.kind === "bolt") {
       pickupUntil = e.t + .88;
-      set(nodes.charge, e.extended > 0 ? "延長 +" + Number(e.extended.toFixed(2)) + "秒" :
-        e.gained > 0 ? "チャージ +" + Math.round(e.gained*100) + "%" : "FULL");
+      const seconds = Number(e.extended.toFixed(2)), charge = Math.round(e.gained*100);
+      const bonus = charge ? " +" + charge + "%" : "";
+      set(nodes.charge,seconds ? "延長 +" + seconds + "秒" + bonus : charge ? "チャージ" + bonus : "FULL");
     }
     const pts = e.points ? " +" + number(e.points) : "";
     if (e.kind === "fall") announce(e.reason === "spin" ? "回転オーバー" : "転倒 −150",e.t,4,.75);
@@ -103,8 +125,13 @@ export function createHud(play) {
       nodes.count.innerHTML = signal(message);
     }
     const phrase = !message && r ? chatter.line(g,r) : "";
-    nodes.voice.hidden = !phrase;
-    if (phrase) set(bubble,phrase);
+    if (phrase && nodes.voice.hidden) {
+      nodes.voice.dataset.mood = chatter.expression;
+      set(bubble,phrase);
+      nodes.voice.hidden = false;
+    } else if (!phrase && !nodes.voice.hidden) {
+      nodes.voice.hidden = true;
+    }
     if (pickupUntil && g.t >= pickupUntil) {
       set(nodes.charge,"");
       pickupUntil = 0;
@@ -125,6 +152,8 @@ export function createHud(play) {
     } else {
       set(nodes.place, Math.floor(progress*100) + "%");
       set(nodes.gap, "PRACTICE");
+      const mood = coachExpression(g);
+      if (nodes.lesson.dataset.mood !== mood) nodes.lesson.dataset.mood = mood;
       set(tip, hint(g));
     }
     set(nodes.points, g.rival ? number(Math.max(0,g.score)) :

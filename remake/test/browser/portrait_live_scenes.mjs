@@ -139,7 +139,10 @@ await suite("portrait_live_scenes", async check => {
     await group.waitFor();
     if (await group.getAttribute("aria-expanded") === "false") await group.tap();
     await sheet.getByRole("button", { name: /炭.*フラット/ }).tap();
-    await sheet.getByRole("button", { name: /キューブ炭/ }).tap();
+    const cube = button(page, "sheet-opt-cube_charcoal");
+    await cube.tap();
+    assert.equal(await cube.getAttribute("aria-pressed"), "true");
+    await button(page, "vt-loadout-ok").tap();
     await sheet.getByRole("button", { name: /炭.*キューブ/ }).waitFor();
     await page.locator(".vt-a").filter({ hasText: "ゲームへ戻る" }).tap();
     await page.evaluate(async () => {

@@ -6,7 +6,7 @@
 // Aランク以上で寝る前の「遊びのご褒美」（growth-board-data.js の PLAY_REWARDS "desert-a"）。能力値の直接加算はしない。
 // 三段階（#3779・core/play-tiers.js）: ヌールとの勝負に初級・中級・上級。段の解放はここで state から読んでゲームへ渡す（第5章も同じ入口）。
 // 上級を初めてクリアすると火種1つ（PLAY_REWARDS "desert-hard"）。初級の結果は自己ベスト・Aランクのご褒美・達人認定に数えない（ch4-desert-progress.js）。
-// ゲーム本体は minigames/desert-ride.js（保存を読まない）。台詞は data/dialogue/ch4_desert.json。
+// ゲーム本体は minigames/sandboard.js（保存を読まない）。台詞は data/dialogue/ch4_desert.json。
 import { state, save, config } from "../core/state.js";
 import { DB, loadConfessionDialogue } from "../core/data.js";
 import { showScreen, setBg, layers, toast } from "../core/ui.js";
@@ -21,6 +21,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { questionDoneKey } from "../core/affinity-stages.js";
 import { DESERT_TALKS, DESERT_INVITE_STAGE, NOOR_QUESTION_CHOICE, NOOR_FARIS_SCENES, noorFarisDue, completeNoorFaris, NOOR_CONFESSION, NOOR_OTHER_LOVER_FLAG, NOOR_VISIT_CONFESSION_FLAG, noorConfessionWaiting, noorStoryDue, completeNoorStory, DESERT_SCENES, DESERT_CAFE_PRICE, desertCafeVisit, completeDesertCafeVisit, DESERT_RACE_WIN_LINE, DESERT_NARU_LINES, DESERT_DIALOGUE_IDS, NOOR_STORY_FILE, NOOR_STORY_DIALOGUE_IDS, NOOR_CONFESSION_DIALOGUE_IDS, desertRivals, markNaruMet, DESERT_DIALOGUE_FILE, DESERT_GUIDE, desertTalkScene, completeDesertTalk,
   desertOutingStatus, beginDesertOuting, desertRecords, recordDesertResult, desertProgress } from "./ch4-desert-progress.js";
+import { SANDBOARD_RULES_VERSION } from "../minigames/desert-ride-model.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
 let dialogueTask = null;
@@ -144,10 +145,9 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
       }
     } else if (!owner.flags._story_shuraba_unresolved && owner.lovers?.includes(DESERT_GUIDE)) await prepareLoveAffinity([DESERT_GUIDE], { signal });
     if (!current()) return false;
-    const [{ runDesertRide }, { DESERT_BG, DESERT_DUSK_BG, loadDesertArt }] = await Promise.all([
-      import("../minigames/desert-ride.js"), import("../minigames/desert-ride-art.js")]);
+    const [{ runSandboard }, { DESERT_BG, DESERT_DUSK_BG }] = await Promise.all([
+      import("../minigames/sandboard.js"), import("../minigames/desert-ride-art.js")]);
     if (!current()) return false;
-    loadDesertArt(); // 到着の会話の間にゲームの絵を読み始める
     if (!await read(scene(status.first ? DESERT_SCENES.arrive : DESERT_SCENES.again), bgUrl(DESERT_BG))) return false;
     // ここで昼の行動枠を使う（2回目からはツアー代も）。以降の滑り直しは何度でも、追加の消費なし。
     if (!beginDesertOuting(owner, day)) return false;
@@ -175,14 +175,14 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
     syncPlayTiers(owner);
     const tierState = () => ({ tiers: openTiers(owner, "desert"), cleared: tierRecord(owner, "desert").cleared });
     void import("../core/extra-games.js").then((m) => m.recordExtraPlay("desert")).catch(() => {}); // タイトルの EXTRA（EXT01）
-    const { results } = await runDesertRide({
+    const { results } = await runSandboard({
       host: host || document.getElementById("stage") || layers.screen, signal, tutorial: status.first,
-      best: before.best, legacyBest: before.legacyBest, easyBest: before.easyBest, bests: before.bests,
+      bests: before.sandboardBests, legacyBest: before.best?.rulesVersion === SANDBOARD_RULES_VERSION ? before.legacyBest : before.best,
       ...tierState(), tier: defaultTier(owner, "desert"),
       tierNotes: tierRecord(owner, "desert").cleared.includes("hard") ? null : { hard: `クリアで火種${TIER_HARD_GIFT}` },
       onTier: tier => { if (current() && rememberTier(owner, "desert", tier)) save(); },
       reducedMotion: (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) || !!config.reduceShake,
-      guide: name, rivals,
+      rivals,
       // なるの札（段の札の4枚目。開くまでは「？？？」）: 第5章はなるが砂丘に来ないので、札ごと出さない
       naruSlot: naru,
       onResult: result => {
