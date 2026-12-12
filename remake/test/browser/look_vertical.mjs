@@ -1389,7 +1389,7 @@ await suite("look_vertical", async (check) => {
     assert.equal(await book.getByText("LIME・返事待ち").count(), 0);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chapter-planner.png` });
     await page.locator(t("vt-a")).tap();
-    assert(await book.isHidden());
+    await book.waitFor({ state: "hidden" });
     assert.deepEqual(await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
       return [state.day, state.slot, state.pendingInvite.sender];
@@ -1407,6 +1407,9 @@ await suite("look_vertical", async (check) => {
     const chip = id => page.locator(t(`vt-chip-tab-${id}`));
     const control = id => page.locator(t(`sheet-${id}`));
     await control("menu-agenda").waitFor();
+    // 開く動き（下からせり上がる）が終わってから、行とタブの位置を測る。
+    await page.locator(".vt-sheet-host").evaluate(node => Promise.all(node.getAnimations({ subtree: true })
+      .filter(animation => Number.isFinite(animation.effect?.getTiming().iterations)).map(animation => animation.finished)));
     const tabs = await Promise.all(["agenda", "people", "items", "status"].map(id => chip(id).boundingBox()));
     assert(tabs.every((r, i) => r.width >= 44 && r.height >= 44 && r.y === tabs[0].y &&
       (i === 0 || r.x >= tabs[i - 1].x + tabs[i - 1].width - 1)));
