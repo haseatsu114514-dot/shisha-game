@@ -6,7 +6,7 @@
 // - カメラは座った自分の目の高さから。工程ごとに寄ったり見下ろしたりする
 // 手・道具・案内（金の輪など）は pov.mjs が 2D の canvas に重ねる。WebGL が使えないときは createGL が null を返し、
 // app.mjs は render.mjs の 2D の描き方に戻る。
-import { pullWallY, radiusAt, wallShift } from './render.mjs';
+import { PHUNNEL, pullWallY, radiusAt, wallShift } from './render.mjs';
 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aAux;
@@ -202,10 +202,12 @@ export function profile(p) {
     rows.push({ r: Math.max(0, c + lip * Math.cos(a)), y: h + bump * Math.sin(a) ** (1 - 0.45 * finish), kind: hole && i > RIM_N / 2 ? 1 : 0 });
   }
   const yF = hole ? Math.max(0.12, Math.min(h - 0.05, h - (p.floor || 0))) : h, T = Math.max(0.07, rTop - rin);
+  // ファンネルだけ内壁のうち3行を底に回す。網の行数や外側の形は変えない。
+  const spire = hole && p.spire > 0, innerRows = IN_N - (spire ? 3 : 0);
   let riF = 0;
-  for (let i = 1; i <= IN_N; i++) {
+  for (let i = 1; i <= innerRows; i++) {
     if (!hole) { rows.push({ r: 0, y: h, kind: 1 }); continue; }
-    const t = 1 - i / IN_N, y = yF + (h - yF) * t; // t: 上 1 → 底 0
+    const t = 1 - i / innerRows, y = yF + (h - yF) * t; // t: 上 1 → 底 0
     const outer = radiusAt(p, y), push = wallShift(p, y);
     // 口より奥が広くなって指やコテが届かなくならないようにする。挟んだ時だけ内側からも逆向きに押す。
     let ri = Math.min(rin - 0.04 * (1 - t), outer - push - T * (1 + 0.35 * (1 - t))) - 0.4 * push;
@@ -214,6 +216,24 @@ export function profile(p) {
     const corner = 1 - Math.pow(1 - Math.min(1, t * 6), 2); // 底の角を丸める
     riF = ri;
     rows.push({ r: ri * (0.75 + 0.25 * corner), y, kind: 1 });
+  }
+  if (spire) {
+    // Blender の断面に沿って中央を残す。開き始めは内壁を突き抜けない幅・高さに抑え、天面は閉じておく。
+    const size = Math.min(p.spire, riF * 0.75 / 0.4);
+    const top = h - Math.min(PHUNNEL.drop, (h - yF) * 0.25);
+    // 挽き始めは角を立てず、丸い山から口と一緒に肩を締めていく。
+    const round = Math.min(1 + 3 * (1 - p.spire), (top - yF) / 0.17);
+    const add = (radius, y) => rows.push({ r: size * radius, y, kind: 1 });
+    add(0.392, yF);
+    add(PHUNNEL.base, yF + 0.007 * round);
+    add(0.309, yF + 0.032 * round);
+    add(0.284, yF + 0.076 * round);
+    add(0.254, top - 0.041 * round);
+    add(PHUNNEL.cap, top - 0.01 * round);
+    add(0.225, top);
+    add(0.14, top);
+    add(0, top);
+    return rows;
   }
   for (let i = 1; i <= FLOOR_N; i++) {
     if (!hole) { rows.push({ r: 0, y: h, kind: 1 }); continue; }

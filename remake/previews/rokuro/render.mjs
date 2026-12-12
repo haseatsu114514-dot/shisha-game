@@ -41,6 +41,8 @@ export const HAGAL = Object.freeze({
   wan: Object.freeze({ h: 2.05, stem: 0.56, Rb: 0.54, Rn: 0.49, Rc: 0.545, Rm: 0.865, Rt: 0.81, belly: 0.71, floor: 0.32 }),
   hira: Object.freeze({ h: 1.84, stem: 0.58, Rb: 0.58, Rn: 0.54, Rc: 0.58, Rm: 0.91, Rt: 0.94, belly: 0.57, floor: 0.26 }),
 });
+/** ファンネルの中央に残す土。焼き上がりの Blender モデルと同じ裾・天面の半径、口からの下がり。 */
+export const PHUNNEL = Object.freeze({ base: 0.346, cap: 0.239, drop: 0.058 });
 /** 挽き上げを終えた時の形（形の工程で、筒・椀・平へ寄せる前） */
 const PULLED = Object.freeze({ h: 2.02, stem: 0.56, Rb: 0.56, Rn: 0.53, Rc: 0.55, Rm: 0.865, Rt: 0.81, belly: 0.64 });
 const LUMP = Object.freeze({ neck: 0, stem: PULLED.stem, Rn: PULLED.Rn, Rc: PULLED.Rc, belly: PULLED.belly });
@@ -89,6 +91,9 @@ export function targetParams(s, fx = {}) {
       p = { ...q, dome: 0, rin: q.Rt - 0.145, neck: 1 };
     }
   }
+  // 両親指の間の土を残し、挽き上げるにつれて裾を広げる。中心の一穴は半乾きで開ける。
+  p.spire = s.family === 'phunnel' && s.step !== 'center'
+    ? lerp(0.5 * clamp01(s.depth / (s.cfg?.open.ideal ?? OPEN.ideal)), 1, p.neck) : 0;
   // 挽き上げの接点を離した場所に、揃わなかった分だけ段が残る。次の一挽き、またはコテでならす。
   if (fx.passes !== s.pulls.length) {
     fx.passes = s.pulls.length;
@@ -376,6 +381,27 @@ function drawClay(ctx, v, s, p, fx) {
     ctx.beginPath(); ellipse(ctx, topCx, top.y, rin, rin * TILT); ctx.clip();
     ctx.fillStyle = 'rgba(214,150,110,.55)';
     ctx.beginPath(); ellipse(ctx, topCx, top.y + rin * TILT * 0.9, rin * 1.02, rin * TILT * 1.3, Math.PI, Math.PI * 2); ctx.fill();
+    if (p.spire > 0) {
+      // 手前の縁に隠れる分は、内壁と同じ楕円で切り取る。天面にはまだ穴がない。
+      const r = PHUNNEL.cap * p.spire * U, base = PHUNNEL.base * p.spire * U;
+      const y = top.y + Math.min(PHUNNEL.drop * U, rin * 0.1), foot = top.y + p.floor * U;
+      const shadowY = y + r * TILT;
+      const shadow = ctx.createRadialGradient(topCx, shadowY, r * 0.7, topCx, shadowY, base * 1.5);
+      shadow.addColorStop(0, 'rgba(43,17,9,.65)'); shadow.addColorStop(1, 'rgba(43,17,9,0)');
+      ctx.fillStyle = shadow;
+      ctx.fillRect(topCx - rin, top.y - rin * TILT, 2 * rin, 2 * rin * TILT);
+      ctx.fillStyle = clayGradient(ctx, topCx - base, topCx + base, 20);
+      ctx.beginPath();
+      ctx.moveTo(topCx - r, y);
+      ctx.quadraticCurveTo(topCx - r, foot, topCx - base, foot);
+      ctx.lineTo(topCx + base, foot);
+      ctx.quadraticCurveTo(topCx + r, foot, topCx + r, y);
+      ctx.fill();
+      ctx.fillStyle = rim;
+      ctx.beginPath(); ellipse(ctx, topCx, y, r, r * TILT); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,225,200,.7)'; ctx.lineWidth = U * 0.018;
+      ctx.beginPath(); ellipse(ctx, topCx, y, r, r * TILT, 0.56 * Math.PI, 1.55 * Math.PI); ctx.stroke();
+    }
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,225,200,.45)'; ctx.lineWidth = Math.max(1.5, U * 0.025);
     ctx.beginPath(); ellipse(ctx, topCx, top.y, topR - U * 0.02, (topR - U * 0.02) * TILT, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
@@ -438,6 +464,7 @@ function drawGuides(ctx, v, s, p, clay) {
   if (s.step === 'open') {
     // 親指が沈む。右に深さの目盛り（金の線＝ここで離す）
     const tipY = clay.top.y + s.depth * U * 0.18;
+    const tipX = topCx + p.spire * (PHUNNEL.cap + 0.16) * U;
     const openingR = U * Math.max(0, Math.min(p.rin, clay.top.rad - 0.04));
     ctx.save();
     // くぼみより手前の土には指を重ねない。深く押すほど指先は縁の奥に隠れる。
@@ -454,13 +481,13 @@ function drawGuides(ctx, v, s, p, clay) {
       const im = ART.hand_thumb, tw = U * 0.94, th = tw * im.naturalHeight / im.naturalWidth;
       // 縦に長い画面で手が宙に浮かないよう、手首から先を画面の右端まで伸ばす。
       const srcY = Math.round(im.naturalHeight * 0.205), armY = -th * (HANDS.thumb.ay - srcY / im.naturalHeight);
-      ctx.translate(topCx, tipY);
+      ctx.translate(tipX, tipY);
       ctx.rotate(0.86);
       ctx.drawImage(im, 0, srcY, im.naturalWidth, 1, -HANDS.thumb.ax * tw, armY - v.h, tw, v.h + 0.5);
       ctx.drawImage(im, 0, srcY, im.naturalWidth, im.naturalHeight - srcY, -HANDS.thumb.ax * tw, armY, tw, th * (1 - srcY / im.naturalHeight));
     } else {
       ctx.fillStyle = '#efc9ad'; ctx.strokeStyle = 'rgba(80,44,30,.55)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(topCx - U * 0.11, tipY - U * 0.9, U * 0.22, U * 0.9, U * 0.11); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(tipX - U * 0.11, tipY - U * 0.9, U * 0.22, U * 0.9, U * 0.11); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
     if (s.tier !== 'easy') {

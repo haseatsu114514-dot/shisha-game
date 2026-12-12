@@ -1,7 +1,7 @@
 // ろくろ（陶芸のミニゲーム・remake/previews/rokuro/model.mjs）の仕組み: 5工程の進み方、失敗（崩れ・底抜け・ねじれ）、
 // 評価と、焼き上がるハガルの性能（形ごとの表。評価・段は記録だけ）、段（初級・中級・上級）の難しさとクリア、本編が受け取る結果の検査。
 // node remake/test/rokuro_model.mjs
-import { workshopOpen, fireRokuro, collectRokuro, keepsOlderPiece } from '../js/core/rokuro.js';
+import { ROKURO_FAMILIES, rokuroArt, rokuroKey, rokuroShape, rokuroFamily, kilnPiece, workshopOpen, fireRokuro, collectRokuro, keepsOlderPiece } from '../js/core/rokuro.js';
 import { EQUIP_WIDTH_FACTORS } from '../js/craft/temperature-model.js';
 import assert from 'node:assert/strict';
 import {
@@ -415,6 +415,47 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
   run(s, .1, { pedal: mid('open') });
   assert.equal(s.step, 'pull');
   assert.equal(s.scores.open, 100);
+}
+
+// 3つの形を2系統で作り分ける。段と最高評価は形と系統の組みごとに保存する。
+{
+  assert.deepEqual(ROKURO_FAMILIES, ['straight', 'phunnel']);
+  const v = { chapter: 3, slot: 0, day: 40, flags: {}, owned: [], equip: {} };
+  for (const shape of SHAPE_IDS) {
+    for (const family of ROKURO_FAMILIES) {
+      const s = createThrow('easy', family), memory = {};
+      run(s, 60, state => pilotInput(state, shape, memory));
+      const r = readRokuroResult(JSON.parse(JSON.stringify(throwResult(s))));
+      const key = family === 'phunnel' ? shape + '_phunnel' : shape;
+      assert.equal(rokuroKey(shape, family), key);
+      assert.equal(r.family, family);
+      assert.equal(r.hagal.id, 'rokuro_' + key);
+      assert.equal(r.hagal.art.cool, 'bowl_empty_rokuro_' + key + '.png');
+      assert.equal(rokuroShape(r.hagal.id), shape);
+      assert.equal(rokuroFamily(r.hagal.id), family);
+      assert(!keepsOlderPiece(v, r));
+      assert(fireRokuro(v, r));
+      v.flags = JSON.parse(JSON.stringify(v.flags));
+      assert.equal(kilnPiece(v).family, family);
+      v.day++;
+      assert(collectRokuro(v, true));
+      assert.equal(v.equip.bowl, r.hagal.id);
+      assert(keepsOlderPiece(v, r));
+      assert.equal(v.flags._rokuro_pieces[key].grade, r.grade);
+      for (const invalid of ['silicone', 'silicone_bowl', 'unknown', null, {}, '']) {
+        const bad = { ...throwResult(s), family: invalid };
+        assert.equal(readRokuroResult(bad), null);
+        assert.equal(hagalSpec(bad), null);
+        assert.equal(rokuroArt(shape, invalid), null);
+        assert.equal(fireRokuro(v, bad), false);
+        assert.equal(kilnPiece({ flags: { _rokuro_pending: { ...bad, readyDay: v.day } } }), null);
+      }
+    }
+  }
+  assert.equal(v.owned.length, 6);
+  assert.equal(Object.keys(v.flags._rokuro_pieces).length, 6);
+  assert.throws(() => createThrow('easy', 'silicone'), RangeError);
+  assert.equal(rokuroFamily('silicone_bowl'), null);
 }
 
 console.log('rokuro model ok');

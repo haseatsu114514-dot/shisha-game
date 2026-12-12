@@ -44,6 +44,13 @@ try {
     assert(fit.w > 380, 'スマホの幅いっぱいに使う');
     assert.equal(await page.locator('#board').evaluate(el => getComputedStyle(el).transform), 'none', '縦画面をそのまま使う');
     assert.equal(await page.locator('#board').evaluate(el => el.clientHeight), 844);
+    assert.deepEqual(await page.locator('.families button').evaluateAll(bs => bs.map(b => b.dataset.family)), ['straight', 'phunnel']);
+    await page.locator('.families [data-family=phunnel]').tap();
+    assert.equal((await snap(page)).family, 'phunnel');
+    assert.match(await page.locator('#pattern-note').innerText(), /保温系/);
+    assert.match(await page.locator('#intro-art').getAttribute('src'), /wan_phunnel\.webp$/);
+    await page.locator('.families [data-family=straight]').tap();
+    assert.match(await page.locator('#pattern-note').innerText(), /直熱系/);
     await page.locator('[data-pattern="hira"]').tap();
     assert.match(await page.locator('#intro-art').getAttribute('src'), /hira\.webp$/);
     assert.match(await page.locator('#pattern-note').innerText(), /13g/);
@@ -247,8 +254,13 @@ try {
     const context = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(page_url('mute=1&tier=easy&pilot=auto&shape=hira&rate=6'));
+    await page.goto(page_url('mute=1&tier=easy&pilot=auto&shape=hira&family=phunnel&rate=6'));
     await until(page, '結果の札', s => s.phase === 'result');
+    assert.equal((await snap(page)).result.hagal.id, 'rokuro_hira_phunnel');
+    assert.equal(await page.locator('#finish-count').getAttribute('aria-valuemax'), '1');
+    assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '1');
+    assert.match(await page.locator('#res-family').textContent(), /ファンネル.*保温系/);
+    await page.locator('#res-fired').waitFor();
     const box = await page.evaluate(() => {
       const r = id => document.querySelector(id).getBoundingClientRect();
       return { keep: r('#keep'), again: r('#again'), card: r('#result'), talk: r('.talk'), steps: r('#res-steps') };

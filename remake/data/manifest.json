@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-12 07:39 UTC",
+ "generated": "2026-12-12 08:02 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -819,10 +819,16 @@
   "bowl_empty_rio.png",
   "bowl_empty_rokuro_hira.png",
   "bowl_empty_rokuro_hira_hot.png",
+  "bowl_empty_rokuro_hira_phunnel.png",
+  "bowl_empty_rokuro_hira_phunnel_hot.png",
   "bowl_empty_rokuro_tsutsu.png",
   "bowl_empty_rokuro_tsutsu_hot.png",
+  "bowl_empty_rokuro_tsutsu_phunnel.png",
+  "bowl_empty_rokuro_tsutsu_phunnel_hot.png",
   "bowl_empty_rokuro_wan.png",
   "bowl_empty_rokuro_wan_hot.png",
+  "bowl_empty_rokuro_wan_phunnel.png",
+  "bowl_empty_rokuro_wan_phunnel_hot.png",
   "bowl_empty_saku.png",
   "bowl_empty_samechan.png",
   "bowl_empty_sheikh.png",
@@ -2539,6 +2545,20 @@
    0.9553,
    1.0
   ],
+  "bowl_empty_rokuro_hira_phunnel.png": [
+   0.1292,
+   0.0447,
+   0.8732,
+   0.9553,
+   1.0
+  ],
+  "bowl_empty_rokuro_hira_phunnel_hot.png": [
+   0.1292,
+   0.0447,
+   0.8732,
+   0.9553,
+   1.0
+  ],
   "bowl_empty_rokuro_tsutsu.png": [
    0.1699,
    0.0455,
@@ -2553,6 +2573,20 @@
    0.9553,
    1.0
   ],
+  "bowl_empty_rokuro_tsutsu_phunnel.png": [
+   0.1699,
+   0.0455,
+   0.8325,
+   0.9553,
+   1.0
+  ],
+  "bowl_empty_rokuro_tsutsu_phunnel_hot.png": [
+   0.1699,
+   0.0455,
+   0.8325,
+   0.9553,
+   1.0
+  ],
   "bowl_empty_rokuro_wan.png": [
    0.1563,
    0.0455,
@@ -2561,6 +2595,20 @@
    1.0
   ],
   "bowl_empty_rokuro_wan_hot.png": [
+   0.1563,
+   0.0455,
+   0.8461,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan_phunnel.png": [
+   0.1563,
+   0.0455,
+   0.8461,
+   0.9545,
+   1.0
+  ],
+  "bowl_empty_rokuro_wan_phunnel_hot.png": [
    0.1563,
    0.0455,
    0.8461,
@@ -4119,10 +4167,16 @@
   "ui/making/bowl_empty_rio.png",
   "ui/making/bowl_empty_rokuro_hira.png",
   "ui/making/bowl_empty_rokuro_hira_hot.png",
+  "ui/making/bowl_empty_rokuro_hira_phunnel.png",
+  "ui/making/bowl_empty_rokuro_hira_phunnel_hot.png",
   "ui/making/bowl_empty_rokuro_tsutsu.png",
   "ui/making/bowl_empty_rokuro_tsutsu_hot.png",
+  "ui/making/bowl_empty_rokuro_tsutsu_phunnel.png",
+  "ui/making/bowl_empty_rokuro_tsutsu_phunnel_hot.png",
   "ui/making/bowl_empty_rokuro_wan.png",
   "ui/making/bowl_empty_rokuro_wan_hot.png",
+  "ui/making/bowl_empty_rokuro_wan_phunnel.png",
+  "ui/making/bowl_empty_rokuro_wan_phunnel_hot.png",
   "ui/making/bowl_empty_saku.png",
   "ui/making/bowl_empty_samechan.png",
   "ui/making/bowl_empty_sheikh.png",

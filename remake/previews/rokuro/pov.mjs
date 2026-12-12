@@ -9,7 +9,7 @@
 //   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
 //   くぼみと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
 import { MAX_RPM, OPEN, PULL, wallProgress } from './model.mjs';
-import { ART, drawHand, drawPullMark, drawWallSection, pullWallY, radiusAt } from './render.mjs';
+import { ART, PHUNNEL, drawHand, drawPullMark, drawWallSection, pullWallY, radiusAt } from './render.mjs';
 
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -195,9 +195,10 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
     hand('cup', rt, R, { mirror: true });
     if (k > 0.2) contacts.push(lt, rt);
   } else if (s.step === 'open' && !s.done) {
-    // 両手の親指を真ん中に沈める（押している間だけ深く）
-    const y = H + 0.03 - s.depth * 0.32 + (pressing ? 0 : 0.1);
-    const lt = gl.project(c.ox - 0.06, y + c.lift, c.oz + 0.06), rt = gl.project(c.ox + 0.06, y + c.lift, c.oz + 0.06);
+    // ファンネルは親指を少し開いて中央をつぶさず、その周りを沈める。
+    const offset = 0.06 + p.spire * PHUNNEL.base;
+    const y = H + 0.03 - s.depth * (0.32 - p.spire * 0.085) + (pressing ? 0 : 0.1);
+    const lt = gl.project(c.ox - offset, y + c.lift, c.oz + 0.06), rt = gl.project(c.ox + offset, y + c.lift, c.oz + 0.06);
     if (pressing) {
       contactShadow(ctx, lt, scale, visibleHand);
       contactShadow(ctx, rt, scale, visibleHand);

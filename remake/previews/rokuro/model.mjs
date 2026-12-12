@@ -12,7 +12,7 @@
 // 段（初級・中級・上級。2026-12-02 オーナー「上級まであってクリアで火種」）は、ほかのミニゲームと同じ共通の型（core/play-tiers.js）。
 // 初級は加減と回転を補助し、手の動きを覚える。クリアはどの段も評価B以上。
 
-import { SHAPES, SHAPE_IDS, GRADES, hagalSpec, rokuroCleared, ROKURO_CLEAR_GRADE } from "../../js/core/rokuro.js";
+import { ROKURO_FAMILIES, SHAPES, SHAPE_IDS, GRADES, hagalSpec, rokuroCleared, ROKURO_CLEAR_GRADE } from "../../js/core/rokuro.js";
 import { TIERS, TIER_LABEL } from "../../js/core/play-tiers.js";
 export { SHAPES, SHAPE_IDS, GRADES, hagalSpec, rokuroCleared, ROKURO_CLEAR_GRADE, TIERS, TIER_LABEL };
 
@@ -53,16 +53,17 @@ export const tierParams = tier => TIER_PARAMS[TIERS.includes(tier) ? tier : 'nor
 /** これより均一さ（evenness）が低い器は「ゆがみ」の説明が付く（性能には効かない） */
 export const WARP_LINE = 0.55;
 export const WEIGHTS = Object.freeze({ center: 0.25, open: 0.2, pull: 0.3, shape: 0.15, cut: 0.1 });
-export const RESULT_VERSION = 2; // 2: 段（tier）と、この回にクリアした段（clears）を足した
+export const RESULT_VERSION = 2; // 2: 系統なしはストレートとして受け取る。段（tier）と、この回にクリアした段（clears）を足した
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const clamp01 = v => clamp(Number.isFinite(v) ? v : 0, 0, 1);
 const round = (v, digits = 2) => Math.round(v * 10 ** digits) / 10 ** digits;
 
-export function createThrow(tier = 'normal') {
+export function createThrow(tier = 'normal', family = 'straight') {
+  if (!ROKURO_FAMILIES.includes(family)) throw new RangeError('工房で挽けない系統');
   const t = TIERS.includes(tier) ? tier : 'normal';
   return {
-    tier: t, cfg: TIER_PARAMS[t],
+    tier: t, family, cfg: TIER_PARAMS[t],
     step: 'center', time: 0, stepTime: 0, speed: 0, angle: 0, wasPress: false, needRelease: false, done: false,
     speedState: 'slow', offBand: {}, scores: {},
     pressure: 0, centerStart: null, overHold: 0, wobble: 1, collapses: 0, centerHalf: false,
@@ -352,7 +353,7 @@ export function throwResult(s) {
   const even = evenness(s);
   const result = {
     type: 'rokuro-result', version: RESULT_VERSION,
-    grade: gradeFor(score), score, shape: s.shape, tier: s.tier ?? 'normal', cleared: rokuroCleared(gradeFor(score)),
+    grade: gradeFor(score), score, shape: s.shape, family: s.family, tier: s.tier ?? 'normal', cleared: rokuroCleared(gradeFor(score)),
     steps: Object.fromEntries(STEPS.map(name => [name, s.scores[name] ?? 0])),
     evenness: even, warped: even < WARP_LINE,
     collapses: s.collapses, piercedBottom: s.pierced, twisted: s.twisted,
@@ -365,6 +366,7 @@ export function throwResult(s) {
 export function readRokuroResult(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   if (data.type !== undefined && data.type !== 'rokuro-result') return null;
+  if (data.family !== undefined && !ROKURO_FAMILIES.includes(data.family)) return null;
   if (data.version !== RESULT_VERSION || !SHAPE_IDS.includes(data.shape) || !GRADES.includes(data.grade) || !TIERS.includes(data.tier)) return null;
   const score = Number(data.score), even = Number(data.evenness);
   if (!Number.isFinite(score) || score < 0 || score > 100 || !Number.isFinite(even) || even < 0 || even > 1) return null;
@@ -372,7 +374,7 @@ export function readRokuroResult(data) {
   // この回（「もう一度」を含む）にクリアした段。この結果自身がクリアなら、その段も入れる。知らない段は捨てる
   const clears = TIERS.filter(t => (Array.isArray(data.clears) && data.clears.includes(t)) || (t === data.tier && rokuroCleared(data.grade)));
   const result = {
-    grade: data.grade, score: Math.round(score), shape: data.shape, tier: data.tier, cleared: rokuroCleared(data.grade), clears,
+    grade: data.grade, score: Math.round(score), shape: data.shape, family: data.family ?? 'straight', tier: data.tier, cleared: rokuroCleared(data.grade), clears,
     evenness: round(even), warped: even < WARP_LINE,
     collapses: Number.isInteger(data.collapses) && data.collapses >= 0 ? data.collapses : 0,
     piercedBottom: data.piercedBottom === true, twisted: data.twisted === true,

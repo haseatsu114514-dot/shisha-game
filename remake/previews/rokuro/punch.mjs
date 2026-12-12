@@ -5,6 +5,8 @@ const FORMS = {
   wan:    { outer: 0.81, inner: 0.665, floor: 0.565, hole: 0.099, offset: 0.235 },
   hira:   { outer: 0.94, inner: 0.795, floor: 0.695, hole: 0.111, offset: 0.306 },
 };
+// ファンネルは、中央の山の天面だけを一回り大きな抜き型で抜く。
+const PHUNNEL = { foot: 0.346, top: 0.239, hole: 0.150 };
 const SIZE = 768, MID = SIZE / 2, RADIUS = 352;
 const LIFT_MS = 420, FINISH_MS = 750;
 const SITES = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]];
@@ -24,7 +26,7 @@ function disk(ctx, x, y, radius, color) {
 
 // 内壁と縁では光の当たる側が逆になる。半径ごとに明るさ・傾き・挽き目を計算し、
 // 土と素地の粒を一枚に描いておく。指で抜く間は穴と抜き型だけを重ねて描き直す。
-function dryBowl(form, scale) {
+function dryBowl(form, scale, chimney) {
   const inner = form.inner * scale, floor = form.floor * scale;
   const base = document.createElement('canvas');
   base.width = base.height = SIZE;
@@ -37,9 +39,12 @@ function dryBowl(form, scale) {
     const rim = smooth(inner - 7, inner + 12, d);
     const edge = smooth(RADIUS - 21, RADIUS, d);
     const rings = 4 * Math.sin(d / 5 + Math.sin(d / 13)) + 2 * Math.sin(d * 0.73) + 2 * Math.cos(d * 1.6);
+    // 立ち上がりは口縁と同じ向きに照らし、裾まで緩やかに陰を落とす。
+    const top = chimney ? 1 - smooth(chimney.top * scale - 16, chimney.top * scale + 6, d) : 0;
+    const side = chimney ? 1 - top - smooth(chimney.top * scale + 6, chimney.foot * scale, d) : 0;
     return {
-      value: 173 - 24 * wall + 18 * smooth(floor, inner, d) + 50 * rim - 87 * edge + rings,
-      slope: -24 * Math.min(1, d / floor) - 37 * wall + 75 * rim + 47 * edge,
+      value: 173 - 24 * wall + 18 * smooth(floor, inner, d) + 50 * rim - 87 * edge + rings + 36 * top - 30 * side,
+      slope: -24 * Math.min(1, d / floor) - 37 * wall + 75 * rim + 47 * edge + 86 * side,
     };
   });
   for (let y = -MID; y < MID; ++y) {
@@ -162,6 +167,7 @@ export function createPunch(canvas, { onPunch, onDone }) {
     if (distance(nearest) <= Math.max(radius * 1.6, 22 * SIZE / rect.width)) punch(nearest);
   });
   function punchNext() {
+    if (!active) return;
     const next = holes.find(site => site.at === null);
     if (next) punch(next);
   }
@@ -172,7 +178,7 @@ export function createPunch(canvas, { onPunch, onDone }) {
   });
   // 支援機能から座標のないクリックを受けた場合も、次の一穴を抜く。
   canvas.addEventListener('click', event => {
-    if (active && event.detail === 0) punchNext();
+    if (event.detail === 0) punchNext();
   });
 
   function stop() {
@@ -180,16 +186,18 @@ export function createPunch(canvas, { onPunch, onDone }) {
     active = false;
     base = null;
   }
-  function start(shape) {
+  function start(shape, family = 'straight') {
     stop();
     const form = FORMS[shape];
+    const chimney = family === 'phunnel' ? PHUNNEL : null;
     const scale = RADIUS / form.outer;
-    base = dryBowl(form, scale);
-    radius = scale * form.hole;
-    holes = SITES.map(([x, y]) => ({ x: MID + x * scale * form.offset, y: MID + y * scale * form.offset, at: null }));
+    base = dryBowl(form, scale, chimney);
+    radius = scale * (chimney?.hole ?? form.hole);
+    const sites = chimney ? [[0, 0]] : SITES;
+    holes = sites.map(([x, y]) => ({ x: MID + x * scale * form.offset, y: MID + y * scale * form.offset, at: null }));
     active = true;
     count = 0;
     draw(performance.now());
   }
-  return { start, stop };
+  return { start, stop, next: punchNext };
 }

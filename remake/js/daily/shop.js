@@ -1,7 +1,7 @@
 import { coalShape } from "../craft/coals.js";
 import { equipmentBaseArt, equipmentFamilyName, equipmentFinish, equipmentStyle } from "../craft/equipment-style.js";
 import { storeLogo } from "../core/store-logos.js";
-import { rokuroArt, rokuroShape } from "../core/rokuro.js";
+import { rokuroArt, rokuroFamily, rokuroShape } from "../core/rokuro.js";
 import { spendableMoney } from "../core/travel-budget.js";
 // Dr.fookah（問屋街の卸直営店）。フレーバー・機材の売り買いは時間を使わない。
 // 2階のショールーム（凛想）へ上がると1行動使う。
@@ -126,7 +126,7 @@ function equipmentArtwork(item) {
   const base = DB.equipById[equipmentBaseArt(item)] || item;
   const key = base.art || base.id;
   if (SHOP_EQUIPMENT_ART[key]) return SHOP_EQUIPMENT_ART[key];
-  const file = rokuroArt(rokuroShape(item.id))?.cool ?? BOWL_ART[key];
+  const file = rokuroArt(rokuroShape(item.id), rokuroFamily(item.id))?.cool ?? BOWL_ART[key];
   const bounds = DB.manifest.makingBox?.[file];
   if (!bounds) return null;
   // Normalize the source to one unit of height so the same crop fits the card and its detail.

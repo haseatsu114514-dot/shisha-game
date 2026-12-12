@@ -79,6 +79,10 @@
       <p id="glaze-hint">器に触れて温める</p>
     </div>
     <div class="intro-choices">
+    <div class="families" role="group" aria-label="ハガルの系統">
+      <button type="button" data-family="straight" aria-pressed="true"><i aria-hidden="true"></i><b>ストレート</b><small>底に5つの通気穴</small></button>
+      <button type="button" data-family="phunnel" aria-pressed="false"><i aria-hidden="true"></i><b>ファンネル</b><small>80beat系・中央1穴</small></button>
+    </div>
     <div class="patterns" role="group" aria-label="作りたいハガルの見本">
       <button type="button" data-pattern="tsutsu" aria-pressed="false">筒</button>
       <button type="button" data-pattern="wan" aria-pressed="true">椀</button>
@@ -155,7 +159,7 @@
     <ul class="res-stats">
       <li><small>詰める量</small><b id="res-capacity"></b></li>
       <li><small>適温の幅</small><b id="res-width"></b><small class="res-base" id="res-width-base"></small></li>
-      <li><small>くせ</small><b id="res-quirk"></b></li>
+      <li><small id="res-family"></small><b id="res-quirk"></b></li>
     </ul>
     <p class="res-why" id="res-why"></p>
     <div class="res-score">

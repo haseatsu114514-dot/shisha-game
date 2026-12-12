@@ -220,7 +220,7 @@ await suite("rokuro-workshop", async check => {
     await turbo(page);
     await page.route("**/previews/rokuro/index.html?*", route => {
       const url = new URL(route.request().url());
-      url.searchParams.set("pilot", "auto"); url.searchParams.set("shape", "wan"); url.searchParams.set("rate", "4");
+      url.searchParams.set("pilot", "auto"); url.searchParams.set("shape", "wan"); url.searchParams.set("family", "phunnel"); url.searchParams.set("rate", "4");
       return route.fulfill({ status: 302, headers: { location: url.href } });
     }, { times: 1 });
     await page.evaluate(async () => {
@@ -243,6 +243,25 @@ await suite("rokuro-workshop", async check => {
     assert.equal(await page.evaluate(() => window.kilnVisit), true);
     const s = await stateOf(page);
     assert.equal(s.flags._rokuro_pending.tier, "hard");
+    assert.equal(s.flags._rokuro_pending.family, "phunnel");
+    const inspected = await page.evaluate(async () => {
+      const { collectRokuro } = await import("./js/core/rokuro.js");
+      const { buildThermometer } = await import("./js/craft/thermometer.js");
+      const { packingBowlPreview } = await import("./js/craft/art.js");
+      const copy = structuredClone(window.__remake.state);
+      copy.day++;
+      if (!collectRokuro(copy, true)) return null;
+      const cs = { equip: copy.equip, mixInfo: { total: 15 }, steamSeconds: 360 };
+      const glaze = buildThermometer({ cs }).root.querySelector(".rokuro-glaze");
+      const bowl = packingBowlPreview(cs, "normal").querySelector(".art");
+      return { id: cs.equip.bowl, family: glaze.dataset.family, src: bowl.style.backgroundImage,
+        mask: bowl.querySelector("i").style.maskImage, kept: copy.flags._rokuro_pieces.wan_phunnel.tier };
+    });
+    assert.equal(inspected.id, "rokuro_wan_phunnel");
+    assert.equal(inspected.family, "phunnel");
+    assert.equal(inspected.kept, "hard");
+    assert.match(inspected.src, /bowl_empty_rokuro_wan_phunnel/);
+    assert(inspected.mask && inspected.mask !== "none", "葉面から中央の突起を除く");
     assert.deepEqual(s.growth.playTiers.rokuro, { cleared: ["easy", "normal", "hard"], last: "hard" });
     assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの火種");
     assert.equal(s.money, 0);

@@ -5,7 +5,7 @@ import { attackRange, inAttackRange } from "./attack-band.js";
 // 管は一本のグラデーション（クリーム→黄→適温のミント→橙→赤→深紅）。薄い横目盛りを重ね、現在地より上だけ少し暗くする。
 // 文字の目盛りは置かず、管の中の印で示す。低め・高めを作り分ける配合では、中央だけを虹で強調しない。
 // 一番上の焦げる帯に炎、熱管理の冷え切り帯に雪の結晶（TH32〜TH35）。
-import { rokuroArt, rokuroShape } from "../core/rokuro.js";
+import { rokuroArt, rokuroFamily, rokuroShape } from "../core/rokuro.js";
 import { el } from "../core/util.js";
 import { setAttr, setData, setFlag } from "../core/dom-write.js";
 import { DANGER_TEMP, IDEAL, temperatureBands, isIdealTemperature, isRainbowTemperature, nearRainbowSide, visualTemperature } from "./temperature-model.js";
@@ -93,9 +93,10 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     rangeNote,
     attackNote,
   ]);
-  const shape = !bandPreview && rokuroShape(cs?.equip?.bowl);
-  const art = rokuroArt(shape);
-  const glaze = art ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape } }, [
+  const bowl = cs?.equip?.bowl;
+  const shape = rokuroShape(bowl), family = rokuroFamily(bowl);
+  const art = !bandPreview && rokuroArt(shape, family);
+  const glaze = art ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape, family } }, [
     el("img", { src: makingUrl(art.cool), alt: "示温釉の器" }),
     el("img", { src: makingUrl(art.hot), alt: "" }),
   ]) : null;

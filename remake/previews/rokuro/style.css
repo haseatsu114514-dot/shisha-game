@@ -63,13 +63,25 @@ html[data-safe-frame] #viewport {padding:0}
 #glaze-hint::before {content:"";width:.62rem;height:.62rem;border-radius:54% 54% 54% 4%;transform:rotate(-45deg);background:linear-gradient(45deg,#ff8e57,#fff0ca)}
 .intro-choices {padding:0 1.25rem .95rem}
 .patterns,.tiers,.easy-shapes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.patterns {gap:.12rem;border-block:1px solid #c7a67973}
+.families {display:grid;grid-template-columns:1fr 1fr;gap:.48rem;margin-bottom:.55rem}
+.families button {display:grid;grid-template-columns:1.6rem auto;justify-content:center;align-items:center;gap:.1rem .38rem;
+  min-height:max(46px,3.5rem);padding:.28rem 0;border:1px solid #b89569a6;border-radius:.52rem;background:#221a17bf;color:#f9e8d0}
+.families b {font-size:1rem;letter-spacing:.08em}
+.families small {color:#ead0b1;font-size:max(10px,.69rem)}
+.families [aria-pressed=true] {border-color:#ffd88e;box-shadow:0 0 0 1px #edbe78 inset;background:#64412a;color:#ffdf9e}
+.families [aria-pressed=true] small {color:#fff0d2}
+.families i {grid-row:1/3;aspect-ratio:1;border:1.5px solid;border-radius:50%;
+  background:radial-gradient(circle,currentColor 11%,transparent 14%)}
+.families [data-family=straight] i::after {content:"";display:block;margin:42%;width:16%;aspect-ratio:1;
+  box-shadow:-.28rem -.28rem,.28rem -.28rem,-.28rem .28rem,.28rem .28rem;border-radius:50%}
+.families [data-family=phunnel] i {background:radial-gradient(circle,currentColor 24%,transparent 28% 42%,currentColor 45% 48%,transparent 51%)}
+.patterns {gap:.12rem;border-bottom:1px solid #c7a67973}
 .patterns button {display:flex;align-items:center;justify-content:center;gap:.42rem;min-height:max(44px,3.2rem);font:700 1.18rem/1 var(--heading);color:#e9d4bb}
 .patterns button::before {content:"";width:1.84rem;aspect-ratio:1;background:url("./forms.svg") 0 0/300% auto}
 .patterns [data-pattern=wan]::before {background-position-x:50%}
 .patterns [data-pattern=hira]::before {background-position-x:100%}
 .patterns [aria-pressed=true] {box-shadow:inset 0 -3px #f5ce8b;color:#ffdfa2;background:linear-gradient(transparent,#e6bb6e29)}
-#pattern-note {margin:.68rem 0 1.12rem;color:#ffdfad;font-size:.91rem;letter-spacing:.06em}
+#pattern-note {margin:.47rem 0 .85rem;color:#ffdfad;font-size:.84rem;letter-spacing:.02em}
 .tier-heading {position:absolute;clip-path:inset(50%)}
 .tiers {gap:.45rem}
 .tier {display:grid;justify-items:center;align-content:center;gap:.2rem;min-height:max(50px,4rem);
@@ -84,7 +96,7 @@ html[data-safe-frame] #viewport {padding:0}
 .gold,#again {width:100%;min-height:max(44px,3.22rem);letter-spacing:.12em;
   font-size:1.05rem;color:#fff7df;background:linear-gradient(130deg,#bc512f,#a43d25);border-radius:.48rem;border:1px solid #e08b64;
   box-shadow:inset 0 1px #ffc49c44,0 .2rem 0 #5b2419;text-shadow:0 1px #5c2014}
-#start {position:relative;min-height:max(46px,3.6rem);font:700 1.35rem/1 var(--heading);letter-spacing:.2em}
+#start {position:relative;min-height:max(46px,3.6rem);font:700 1.24rem/1 var(--heading);letter-spacing:.09em}
 #start::after {content:"";position:absolute;right:1.35rem;top:40%;width:.58rem;height:.58rem;transform:rotate(45deg);border-right:2px solid;border-top:2px solid}
 #again {color:#513520;background:transparent;border-color:#986f4e;box-shadow:none;text-shadow:none}
 .talk {grid-area:3/1;position:relative;z-index:2;display:flex;align-items:center;gap:.8rem;pointer-events:none;
@@ -143,6 +155,7 @@ html[data-safe-frame] #viewport {padding:0}
 .motion i::after {left:auto;right:0;top:-.34rem;background:none;width:.64rem;height:.64rem;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);box-shadow:none}
 #board[data-step=center] .motion {left:33%}
 #board[data-step=open] .motion {top:41%;transform:translate(-50%,-50%) rotate(90deg)}
+#board[data-step=open][data-family=phunnel] .motion {left:37%}
 #board[data-step=pull] .motion {top:var(--lift-start,65%);transform:translate(-50%,-50%) rotate(-90deg)}
 #board[data-step=cut] .motion {left:34%;top:70%}
 #board[data-step=done] .motion,#pad.down ~ .motion {display:none}
@@ -175,9 +188,6 @@ html[data-safe-frame] #viewport {padding:0}
 .shape-sample {width:100%;height:2.36rem;background:var(--cup-art) center/contain no-repeat;filter:drop-shadow(0 3px 4px #090d1a9c)}
 [data-goal]::before {content:"見本";position:absolute;top:-.64rem;left:50%;transform:translateX(-50%);font-size:.64rem;padding:.04rem .48rem;
   background:var(--gold);color:#392116;border-radius:1rem}
-[data-easy-shape=tsutsu] {--cup-art:url("../../img/ui/making/bowl_empty_rokuro_tsutsu.webp")}
-[data-easy-shape=wan] {--cup-art:url("../../img/ui/making/bowl_empty_rokuro_wan.webp")}
-[data-easy-shape=hira] {--cup-art:url("../../img/ui/making/bowl_empty_rokuro_hira.webp")}
 .shape-scale {display:none}
 #board[data-step=shape]:not([data-tier=easy]) .shape-scale {grid-area:5/1;display:block;position:relative;margin:.9rem .9rem 1.48rem}
 .shape-scale p {display:flex;justify-content:space-between;font-size:.72rem}
@@ -278,6 +288,7 @@ html[data-safe-frame] #viewport {padding:0}
 .res-stats small,.res-steps small,.res-score-head {font-size:max(10px,.74rem);color:#5a3e2e}
 .res-stats b {font-size:.98rem}
 .res-stats li:last-child b {font-size:.8rem}
+#res-family {font-size:max(10px,.65rem);white-space:nowrap}
 .res-stats .res-base,.res-steps span {font-size:max(10px,.68rem);color:#57545a}
 .res-why,.res-practice,.res-note {font-size:max(11px,.78rem);line-height:1.36}
 .res-steps {margin-top:.24rem}
@@ -315,7 +326,14 @@ html[data-safe-frame] #viewport {padding:0}
   .result {padding:.55rem .64rem .66rem}
   .intro-choices {padding-bottom:.88rem}
   #pattern-note {margin:.44rem 0 .7rem}
-  .intro-copy h1 {font-size:1.92rem}
+  .intro-copy h1 {font-size:1.74rem}
+  .intro-copy {top:0;right:5%}
+  .families {margin-bottom:.18rem}
+  .families button {min-height:44px}
+  #pattern-note {margin:.28rem 0 .5rem}
+  #start {font-size:1.16rem}
+  .patterns button {min-height:40px}
+  #glaze-sample {margin-bottom:5%}
   .intro-hero {padding-bottom:.5rem}
   .intro-copy p {font-size:.61rem}
   .coach {padding:.68rem 0 .5rem}

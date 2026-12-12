@@ -3,7 +3,7 @@
 From the repository root:
     blender -b -t 3 --python asset_sources/rokuro-blender/render_finish.py
 
-Pass -- tsutsu wan hira to leave the kiln alone. Only -- model replaces the
+Pass -- tsutsu_phunnel to render only one piece. Only -- model replaces the
 editable Blender file with a newly built studio (see README for details).
 """
 from math import cos, pi, sin, tau
@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 import bmesh
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from PIL import Image
 
 
@@ -25,6 +26,7 @@ TILE = 320
 PORTRAIT = 1254
 VIEWS = 12
 COLS = 4
+GROUP_LIGHT_SCALE = 4
 # As in HAGAL in render.mjs. Height, socket fraction, base, waist,
 # shoulder, bowl and rim radii.
 FORMS = {
@@ -33,6 +35,8 @@ FORMS = {
     "hira": (1.84, .58, .58, .54, .58, .91, .94),
 }
 PITCH = {"tsutsu": 1.14, "wan": 1.16, "hira": .88}
+PHUNNEL = "_phunnel"
+MODELS = (*FORMS, *(shape + PHUNNEL for shape in FORMS))
 
 
 def look_at(obj, point):
@@ -231,7 +235,8 @@ def biscuit(inside=False):
     return mat
 
 
-def outline(name):
+def outline(model):
+    name = model.removesuffix(PHUNNEL)
     h, stem, foot, waist, join, body, rim = FORMS[name]
     shoulder = h * stem
     floor = h - {"tsutsu": .34, "wan": .32, "hira": .26}[name]
@@ -267,8 +272,24 @@ def outline(name):
         (rim - .143, h - .021, 0), (rim - .145, h - .042, 2),
         (rim - .145, h - .109, 2), (rim - .171, floor + .076, 2),
         (rim - .206, floor + .016, 2), (rim - .245, floor, 2),
-        (rim - .29, floor, 2), (0, floor, 2),
-        (0, floor - .129, 1), (rim - .29, floor - .129, 1),
+        (rim - .29, floor, 2),
+    ])
+    if model.endswith(PHUNNEL):
+        # Turn a trough and a raised, glazed chimney. The inside of the
+        # chimney opens directly into the socket below the tray.
+        profile.extend([
+            (.392, floor, 2), (.346, floor + .007, 2),
+            (.309, floor + .032, 2), (.284, floor + .076, 0),
+            (.254, h - .099, 0), (.239, h - .068, 0), (.225, h - .058, 0),
+            (.183, h - .058, 0), (.163, h - .062, 0),
+            (.15, h - .081, 3), (.15, h - .13, 3),
+            (.165, floor - .044, 3), (.182, floor - .118, 1),
+            (.20, floor - .129, 1), (.258, floor - .129, 1),
+        ])
+    else:
+        profile.extend([(0, floor, 2), (0, floor - .129, 1)])
+    profile.extend([
+        (rim - .29, floor - .129, 1),
         (rim - .228, floor - .142, 1), (rim - .229, floor - .165, 1),
         (join - .157, shoulder + .101, 1), (waist - .164, shoulder, 1),
         (.27, shoulder - .19, 1), (.263, .7, 1), (.303, .16, 1),
@@ -314,16 +335,22 @@ def ring_mesh(name, profile, height, materials):
     return obj
 
 
+def vent_centres(name):
+    if name.endswith(PHUNNEL):
+        return [(0, 0)]
+    d = {"tsutsu": .246, "wan": .235, "hira": .306}[name]
+    return [(0, 0), (-d, -d), (d, -d), (-d, d), (d, d)]
+
+
 def punch_five_holes(piece, floor):
     # Five holes into a shared hollow socket. Rotate the cutters together
     # to keep their edges clean where they cross the radial mesh.
-    distance = {"tsutsu": .246, "wan": .235, "hira": .306}[piece.name]
     radius = {"tsutsu": .101, "wan": .099, "hira": .111}[piece.name]
     cutters = []
-    for x, y in [(0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)]:
+    for x, y in vent_centres(piece.name):
         bpy.ops.mesh.primitive_cylinder_add(
             vertices=32, radius=radius, depth=.33, rotation=(0, 0, .049),
-            location=(x * distance, y * distance, floor - .047)
+            location=(x, y, floor - .047)
         )
         cutters.append(bpy.context.object)
     for obj in cutters:
@@ -337,6 +364,32 @@ def punch_five_holes(piece, floor):
     bpy.context.view_layer.objects.active = piece
     bpy.ops.object.modifier_apply(modifier=hole.name)
     bpy.data.objects.remove(cut, do_unlink=True)
+
+
+def verify_vents(name, mesh, floor):
+    # Each vent returns to the same socket, adding one handle.
+    vents = vent_centres(name)
+    euler = len(mesh.verts) - len(mesh.edges) + len(mesh.faces)
+    if euler != 2 - 2 * len(vents) or any(not e.is_manifold or not e.is_contiguous for e in mesh.edges):
+        raise ValueError(f"{name}: invalid vents or shell")
+    tree = BVHTree.FromBMesh(mesh)
+    if tree.overlap(tree):
+        raise ValueError(f"{name}: intersecting walls")
+    # Follow a clear path through each hole. The outer four passages
+    # turn inwards below the tray to join the central shaft.
+    for x, y in vents:
+        if tree.ray_cast((x, y, 4), (0, 0, -1), 4 - floor + .16)[0] is not None:
+            raise ValueError(f"{name}: obstructed vent at {x}, {y}")
+        if x and tree.ray_cast((x, y, floor - .16), (-x, -y, 0), (x**2 + y**2)**.5)[0] is not None:
+            raise ValueError(f"{name}: isolated vent at {x}, {y}")
+    if tree.ray_cast((0, 0, 4), (0, 0, -1))[0] is not None:
+        raise ValueError(f"{name}: blocked socket")
+    if name.endswith(PHUNNEL):
+        crown = tree.ray_cast((.21, 0, 4), (0, 0, -1))[0]
+        trough = tree.ray_cast((.425, 0, 4), (0, 0, -1))[0]
+        if not crown or not trough or crown.z < trough.z + .18 or abs(trough.z - floor) > .01:
+            raise ValueError(f"{name}: expected a raised chimney and closed trough")
+    print(f"{name}: {len(vents)} clear passage(s)")
 
 
 def render_image(scene, path):
@@ -393,22 +446,21 @@ def studio():
 
 
 def vessel(name, materials):
-    shape = FORMS[name]
+    shape = FORMS[name.removesuffix(PHUNNEL)]
     profile, floor = outline(name)
     piece = ring_mesh(name, profile, shape[0], materials)
     subdivide = piece.modifiers.new("丸み", "SUBSURF")
     subdivide.levels = 1
     bpy.context.view_layer.objects.active = piece
     bpy.ops.object.modifier_apply(modifier=subdivide.name)
-    punch_five_holes(piece, floor)
+    if not name.endswith(PHUNNEL):
+        punch_five_holes(piece, floor)
     # Remove coincident vertices where the radial floor meets a vent cutter.
     mesh = bmesh.new()
     mesh.from_mesh(piece.data)
     bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=.0001)
     bmesh.ops.triangulate(mesh, faces=[face for face in mesh.faces if len(face.verts) > 4])
-    # One socket + five vents = five handles of one watertight mesh.
-    if any(not e.is_manifold for e in mesh.edges) or len(mesh.verts) - len(mesh.edges) + len(mesh.faces) != -8:
-        raise ValueError(f"{name}: invalid vents")
+    verify_vents(name, mesh, floor)
     mesh.to_mesh(piece.data)
     mesh.free()
     piece.data.update()
@@ -424,7 +476,8 @@ def frame_piece(cam, piece, profile, pitch, angle):
     top = max(z + r * pitch for r, z, _ in profile)
     bottom = min(z - r * pitch for r, z, _ in profile)
     target = (top + bottom) * .5
-    cam.data.ortho_scale = max((top - bottom) / (1 + pitch**2)**.5, 2 * FORMS[piece.name][-1]) * 1.10
+    rim = FORMS[piece.name.removesuffix(PHUNNEL)][-1]
+    cam.data.ortho_scale = max((top - bottom) / (1 + pitch**2)**.5, 2 * rim) * 1.10
     cam.location = (0, -5.4, target + pitch * 5.4)
     look_at(cam, (0, 0, target))
 
@@ -433,7 +486,7 @@ def render_icons(scene, cam, piece, profile, glazes, scratch):
     # The main game packs these PNGs with build_manifest.py --making-only.
     scene.render.resolution_x = scene.render.resolution_y = PORTRAIT
     scene.cycles.samples = 14
-    pitch = PITCH[piece.name]
+    pitch = PITCH[piece.name.removesuffix(PHUNNEL)]
     frame_piece(cam, piece, profile, pitch, 0)
     for heat, mat in enumerate(glazes):
         piece.data.materials[0] = mat
@@ -461,13 +514,25 @@ def render_atlas(scene, cam, piece, profile, glazes, scratch):
     save_webp(atlas, OUTPUT / f"blender-hagal-{piece.name}.webp", 89)
 
 
+def scale_lights(scene, factor):
+    # Light both rows evenly for the group portrait. Restore the original
+    # distances and panel sizes for close-ups of a single piece.
+    for obj in scene.objects:
+        if obj.type == "LIGHT":
+            obj.location *= factor
+            obj.data.size *= factor
+            obj.data.size_y *= factor
+            obj.data.energy *= factor**2
+
+
 def build_model():
     scene, cam, materials = studio()
     scene.name = "雲窯 ｜ 示温釉ハガル"
-    for name, x in zip(FORMS, (-1.99, -.04, 1.96)):
-        piece = vessel(name, materials)
-        piece.location.x = x
-        piece.select_set(True)
+    for suffix, row in (("", 1), (PHUNNEL, -1)):
+        for shape, x in zip(FORMS, (-1.99, -.04, 1.96)):
+            piece = vessel(shape + suffix, materials)
+            piece.location = (x, row * 1.05, row * 1.15)
+            piece.select_set(True)
     for area in bpy.context.screen.areas:
         if area.type == "VIEW_3D":
             view = area.spaces.active
@@ -480,9 +545,10 @@ def build_model():
         mat.diffuse_color = (*color, 1)
     bpy.data.materials["朱の示温釉"].diffuse_color = (.6, .055, .01, 1)
     cam.data.ortho_scale = 6.7
-    cam.location = (0, -7.5, 4.6)
+    scale_lights(scene, GROUP_LIGHT_SCALE)
+    cam.location = (0, -7.5, 9.5)
     look_at(cam, (0, 0, .95))
-    scene.render.resolution_x, scene.render.resolution_y = 1880, 900
+    scene.render.resolution_x = scene.render.resolution_y = 1680
     scene.render.filepath = "//kumogama.png"
     bpy.ops.wm.save_as_mainfile(filepath=str(STUDIO), compress=True)
 
@@ -490,10 +556,11 @@ def build_model():
 def render_set(names, scratch):
     bpy.ops.wm.open_mainfile(filepath=str(STUDIO))
     scene = bpy.context.scene
+    scale_lights(scene, 1 / GROUP_LIGHT_SCALE)
     glazes = (bpy.data.materials["藍の示温釉"], bpy.data.materials["朱の示温釉"])
-    for name in FORMS:
+    for name in MODELS:
         piece = scene.objects[name]
-        piece.location.x = 0
+        piece.location = (0, 0, 0)
         piece.hide_render = True
     for render in (render_icons, render_atlas):
         for name in names:
@@ -597,9 +664,17 @@ def render_kiln(scratch):
 
 
 def main():
-    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [*FORMS, "kiln"]
+    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [*MODELS, "kiln"]
     if names == ["model"]:
         build_model()
+        return
+    if names == ["verify"]:
+        bpy.ops.wm.open_mainfile(filepath=str(STUDIO))
+        for name in MODELS:
+            mesh = bmesh.new()
+            mesh.from_mesh(bpy.context.scene.objects[name].data)
+            verify_vents(name, mesh, outline(name)[1])
+            mesh.free()
         return
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="rokuro-render-") as directory:

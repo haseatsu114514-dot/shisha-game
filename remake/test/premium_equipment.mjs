@@ -23,7 +23,7 @@ const { forSale, equipmentProductArt } = await import("../js/daily/shop.js");
 const { SHOP_EQUIPMENT_ART } = await import("../js/daily/shop-equipment-art.js");
 const rig = await import("../js/daily/home-rig.js");
 const home = await import("../js/daily/home-shisha.js");
-const { EQUIP_WIDTH_FACTORS, EQUIP_THERMAL_SPECS, temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
+const { EQUIP_WIDTH_FACTORS, EQUIP_THERMAL_SPECS, equipSpecOf, handlingFactor, temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
 const { usesFoil } = await import("../js/craft/holes_logic.js");
 const { coalWarmth, coalTypes } = await import("../js/craft/coals.js");
 const { computeShisha, finalize, giftBowlEffect } = await import("../js/craft/score.js");
@@ -72,7 +72,38 @@ assert.equal(matchingEquipmentStyle(DB.equipById.suyaki_hiyori, DB.equipById.lot
 assert.equal(matchingEquipmentStyle(DB.equipById.kumogama_phunnel, DB.equipById.winkwink_hagal), equipmentStyle(DB.equipById.hagal_80beat));
 assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_kemuri_proto_hmd), equipmentStyle(DB.equipById.lotos_hagal));
 
-// 実際の商品描画を使い、基本形と自分で作った3器の固有ID・仕上げを守る。DOMだけを置き換える。
+// 同じ形を別系統で挽ける。HMDだけを固定して対照と比べ、相性が熱の計算まで届くことを確かめる。
+const workshopBowls = craftGear.filter(item => item.id.startsWith("rokuro_"));
+assert.equal(workshopBowls.length, 6);
+assert(workshopBowls.every(item => item.type === "bowl" && ["straight", "phunnel"].includes(item.family)));
+for (const shape of ["tsutsu", "wan", "hira"]) {
+  const straight = `rokuro_${shape}`, phunnel = `${straight}_phunnel`;
+  const pieces = { [shape]: { grade: "A", tier: "normal" }, [shape + "_phunnel"]: { grade: "S", tier: "hard" } };
+  for (const [id, family, grade, base, lid] of [
+    [straight, "straight", "A", "suyaki_hagal", "amaburst_hms"],
+    [phunnel, "phunnel", "S", "hagal_80beat", "tanukish_lid"],
+  ]) {
+    const item = DB.equipById[id], spec = equipSpecOf(id, pieces);
+    assert.equal(item.family, family);
+    assert.deepEqual([spec.id, spec.grade, spec.bowlType], [id, grade, family]);
+    assert.equal(spec.capacity, item.capacity);
+    assert.equal(spec.name, item.name);
+    assert.equal(spec.widthFactor, EQUIP_WIDTH_FACTORS.bowl[id]);
+    assert(equipmentUse(item).use.includes(`${item.capacity}g`));
+    assert(item.not_for_sale && item.unsellable && !forSale(item, 5));
+    assert.equal(matchingEquipmentStyle(item, DB.equipById[lid]), equipmentStyle(DB.equipById[base]));
+    assert.equal(matchingEquipmentStyle(item, DB.equipById.lotos_hagal), undefined);
+    assert.equal(mountedBowlArtFile(gearSample(id, lid)), null, "HMDの装着後も自分の器が残る");
+  }
+  const direct = id => gearSample(id, "amaburst_hms");
+  const insulated = id => gearSample(id, "tanukish_lid");
+  assert(temperatureAfterSteam(direct(straight), 480) > temperatureAfterSteam(direct(phunnel), 480));
+  assert(heatDelta(direct(straight), .15) > heatDelta(direct(phunnel), .15));
+  assert(careCoolingRate(insulated(phunnel)) < careCoolingRate(insulated(straight)));
+  assert(handlingFactor(insulated(phunnel), "wobbleRate") < handlingFactor(insulated(straight), "wobbleRate"));
+}
+
+// 実際の商品描画を使い、基本形と自分で作った6器の固有ID・仕上げを守る。DOMだけを置き換える。
 {
   const previousDocument = globalThis.document, previousNode = globalThis.Node, previousManifest = DB.manifest;
   class ArtNode {
@@ -89,8 +120,7 @@ assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
       ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),
       dense_flat_charcoal: SHOP_EQUIPMENT_ART.flat_charcoal.url, dense_cube_charcoal: SHOP_EQUIPMENT_ART.cube_charcoal.url,
-      rokuro_tsutsu: makingUrl("bowl_empty_rokuro_tsutsu.png"), rokuro_wan: makingUrl("bowl_empty_rokuro_wan.png"),
-      rokuro_hira: makingUrl("bowl_empty_rokuro_hira.png"),
+      ...Object.fromEntries(workshopBowls.map(({ id }) => [id, makingUrl(`bowl_empty_${id}.png`)])),
     };
     const imageOf = node => node?.tag === "img" ? node : node?.children.map(imageOf).find(Boolean);
     for (const [id, url] of Object.entries(expected)) {
@@ -100,7 +130,7 @@ assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_
       assert.equal(image?.src, url, `${id} must show its own product image`);
       assert(Number.parseFloat(image.style.width) > 0 && Number.parseFloat(image.style.height) > 0, `${id} has a positive image size`);
     }
-    for (const id of ["rokuro_tsutsu", "rokuro_wan", "rokuro_hira"]) {
+    for (const { id } of workshopBowls) {
       assert.equal(equipmentProductArt(id).style.filter, undefined, "workshop glazes retain their own rendered colors");
     }
     assert.equal(equipmentProductArt("missing-equipment"), null);
@@ -110,7 +140,7 @@ assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_
     DB.manifest = previousManifest;
   }
 }
-console.log("PASS equipment artwork: 10 basic/pro items, 3 workshop IDs/finishes and unknown-item fallback");
+console.log("PASS equipment artwork: 10 basic/pro items, 6 workshop IDs/finishes and unknown-item fallback");
 
 
 // 1. 品目: 価格・最初に並ぶ店の章・種類。旧パイプは廃止品のまま（旧セーブの返金処理が毎回のロードで使う）。

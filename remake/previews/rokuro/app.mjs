@@ -2,7 +2,7 @@
 // 仕組みは model.mjs、描画は render.mjs、音は sfx.mjs。ここは入力・毎コマの進行・画面の文字・本編との受け渡し。
 //
 // 本編からは DJ と同じく iframe で重ねて開く（?embed=1）。本編へ送るのは2つだけ:
-//   {type:'rokuro-result', version:2, grade, score, shape, tier, cleared, clears, steps, evenness, warped, collapses, piercedBottom, twisted, hagal}
+//   {type:'rokuro-result', version:2, grade, score, shape, family, tier, cleared, clears, steps, evenness, warped, collapses, piercedBottom, twisted, hagal}
 //     … 結果の札で「これにする」を押した時に1回だけ（「もう一度」で挽き直した器は送らない）。clears は、この回
 //       （「もう一度」を含む）にクリアした段。本編は窯に入れた時に段のクリアを記録する（上級を初めてなら白火1つ）
 //   {type:'rokuro-exit'} … 「戻る」か「これにする」の後。本編は iframe を片付ける
@@ -13,6 +13,7 @@
 //       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
 import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, autoPedal,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
+import { rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
 import { tierLockNote } from '../../js/core/play-tiers.js';
 import { draw, targetParams, easeParams, spawnSlip, pullBounds, ART } from './render.mjs';
 import { createGL } from './gl.mjs';
@@ -52,20 +53,41 @@ $('studio').src = `${IMG}backgrounds/bg_kumogama_studio_${params.get('time') ===
 $('face').src = `${IMG}ui/face_icons/${params.get('style') === 'classic' ? '' : 'new/'}face_meguru.webp`;
 // 作りたい見本を先に選び、挽き上げたときの土の幅と形の印に反映する。
 let pattern;
+let family = params.get('family') === 'phunnel' ? 'phunnel' : 'straight';
 function choosePattern(id) {
   pattern = id;
   const sh = SHAPES[id];
-  $('intro-art').src = art(`bowl_empty_rokuro_${id}.png`);
-  $('intro-hot').src = art(`bowl_empty_rokuro_${id}_hot.png`);
-  $('pattern-note').textContent = `${sh.label}ハガル　${sh.capacity}g　／　${sh.quirk}`;
-  $('start').textContent = `${sh.label}を挽く`;
+  const preview = rokuroArt(id, family);
+  $('intro-art').src = art(preview.cool);
+  $('intro-hot').src = art(preview.hot);
+  $('pattern-note').textContent = `${sh.capacity}g　${sh.quirk}　／　${family === 'phunnel' ? '保温系' : '直熱系'}と好相性`;
+  const kind = family === 'phunnel' ? 'ファンネル' : 'ストレート';
+  $('start').textContent = `${sh.label}の${kind}を挽く`;
   for (const b of document.querySelectorAll('[data-pattern]')) b.setAttribute('aria-pressed', String(id === b.dataset.pattern));
   for (const el of document.querySelectorAll('#shape-marks li,[data-easy-shape]')) {
     el.toggleAttribute('data-goal', id === (el.dataset.shape || el.dataset.easyShape));
   }
 }
 for (const b of document.querySelectorAll('[data-pattern]')) b.addEventListener('click', () => choosePattern(b.dataset.pattern));
-choosePattern(pilotShape);
+function chooseFamily(value) {
+  family = value;
+  board.dataset.family = family;
+  for (const b of document.querySelectorAll('.families button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.family === family));
+  }
+  for (const b of $('easy-shapes').children) {
+    const sample = art(rokuroArt(b.dataset.easyShape, family).cool);
+    b.style.setProperty('--cup-art', `url("${sample}")`);
+  }
+  choosePattern(pattern || pilotShape);
+}
+for (const b of document.querySelectorAll('.families button')) b.addEventListener('click', () => {
+  if (phase !== 'intro') return;
+  chooseFamily(b.dataset.family);
+  s = createThrow(tier, family);
+  scheduleFrame();
+});
+chooseFamily(family);
 $('glaze-sample').addEventListener('click', () => {
   const hot = $('glaze-sample').getAttribute('aria-pressed') !== 'true';
   $('glaze-sample').setAttribute('aria-pressed', String(hot));
@@ -104,7 +126,7 @@ function renderTiers() {
       tier = t;
       renderTiers();
       // 最初の画面で選び直したら、メグルの案内で照らす合図・目安もその段のものにする
-      if (phase === 'intro') { s = createThrow(tier); scheduleFrame(); }
+      if (phase === 'intro') { s = createThrow(tier, family); scheduleFrame(); }
     });
     return b;
   }));
@@ -147,6 +169,8 @@ const LINES = {
   B: 'ちゃんと器になった。／指の跡が残ってて、いい',
   C: '癖があるねえ。／僕なら、棚の真ん中に置く',
   finish: 'ここからは窯番の出番。／土より気難しいんだよ、窯は',
+  spire: '真ん中は残してね。／周りをくぼませよう',
+  drySpire: '真ん中の出っ張りに、／一つだけ穴を抜こう',
   dry: '半乾きのうちに、／底に煙の通り道を作ろう',
 };
 const THROW_DEMO = 'https://www.youtube.com/watch?v=rLcj-9tmnww';
@@ -227,7 +251,7 @@ const PAD_WORDS = { open: '沈める', pull: '下から上へ', shape: '', cut: 
 // 帯の端に届く少し前に合図し、指を動かす余裕を作る。帯は段で違う（s.cfg.center）
 const centerCue = () => { const c = s.cfg.center; return { press: (c.band[0] + c.sweet) / 2, release: (c.sweet + c.band[1]) / 2 }; };
 
-let s = createThrow(tier), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
+let s = createThrow(tier, family), phase = 'intro', viewParams = null, lastResult = null, kept = false, memory = {};
 let weakestPull = null;
 let finishElapsed = 0, finishCue = 0;
 let heatLevel = 0, heatTarget = 0, heatTick = 0;
@@ -291,7 +315,7 @@ function coachHtml() {
   if (s.tier === 'easy') {
     switch (s.step) {
       case 'center': return '土を<em>中心に寄せて</em>押さえる';
-      case 'open': return s.depth >= s.cfg.open.target[0] ? '<em>指を離す</em>' : '真ん中から<em>下へ</em>押し込む';
+      case 'open': return s.depth >= s.cfg.open.target[0] ? '<em>指を離す</em>' : s.family === 'phunnel' ? '中央を残して<em>下へ</em>押し込む' : '真ん中から<em>下へ</em>押し込む';
       case 'pull': return `下から上へ<em>なぞる</em>（${Math.min(s.cfg.pull.count, s.pulls.length + 1)}/${s.cfg.pull.count}）`;
       case 'shape': return '左右で口を整え、<em>形を選ぶ</em>';
       case 'cut': return '底に沿って<em>横に</em>糸を引く';
@@ -318,7 +342,7 @@ function handle(events) {
         offTime = 0;
         if (gl3d && !reduced && (e.step === 'open' || e.step === 'pull')) sfx.play('wash');
         // 前の工程の一言（反応）を先に聞かせてから、次の工程の案内を言う
-        if (e.step === 'open') say(s.tier === 'easy' ? 'openEasy' : 'open', { force: true });
+        if (e.step === 'open') say(s.family === 'phunnel' ? 'spire' : s.tier === 'easy' ? 'openEasy' : 'open', { force: true });
         if (e.step === 'shape') {
           if (s.tier === 'easy') s.shapeX = SHAPES[pattern].x;
           say('shape', { force: true });
@@ -384,7 +408,7 @@ function handle(events) {
       case 'done':
         lastResult = throwResult(s);
         tierNews = clearNews(lastResult);
-        later('dry', () => s.done && phase === 'play', 900);
+        later(s.family === 'phunnel' ? 'drySpire' : 'dry', () => s.done && phase === 'play', 900);
         break;
     }
   }
@@ -417,7 +441,7 @@ function updateUI() {
   setOnce('coach', coachHtml(), v => { $('coach').innerHTML = v; $('coach').classList.toggle('warn', /いったん|ペダル|回転を/.test(v)); });
   const currentShape = s.step === 'shape' ? nearestShape(s.shapeX) : null;
   const shape = currentShape ? SHAPES[currentShape] : null;
-  const check = s.done ? '次は半乾きの底に通気穴を開けよう'
+  const check = s.done ? (s.family === 'phunnel' ? '次は中央の突起に穴を1つ開けよう' : '次は半乾きの底に通気穴を開けよう')
     : shape && !easy ? `${shape.label} ${shape.capacity}g：${SHAPE_EFFECT[currentShape]}`
       : easy ? GUIDE[s.step].easyCheck : GUIDE[s.step].check;
   const chip = s.done ? '次' : shape && !easy ? '形' : '目安';
@@ -570,6 +594,7 @@ function showResult() {
   $('res-width-base').textContent = `標準 ×${BASE_WIDTH.toFixed(2)}`;
   $('res-quirk').textContent = h.quirk;
   $('res-why').textContent = `${SHAPE_EFFECT[r.shape]}。性能は形で決まり、評価では変わらない`;
+  $('res-family').textContent = r.family === 'phunnel' ? 'ファンネル × 保温系' : 'ストレート × 直熱系';
   $('res-tier-name').textContent = TIER_LABEL[r.tier];
   $('res-tier-text').textContent = tierNews;
   $('res-tier').dataset.cleared = String(r.cleared);
@@ -599,7 +624,7 @@ function clearNews(r) {
 
 function begin() {
   prepareFinishing();
-  s = createThrow(tier);
+  s = createThrow(tier, family);
   board.dataset.tier = s.tier;
   const gauge = $('gauge'), c = s.cfg.center;
   gauge.style.setProperty('--lo', String(c.band[0]));
@@ -783,7 +808,7 @@ $('again').addEventListener('click', () => {
   phase = 'intro';
   board.dataset.phase = phase;
   sfx.setMode('idle');
-  s = createThrow(tier);
+  s = createThrow(tier, family);
   viewParams = null;
   fx = startEffects();
   lastResult = null;
@@ -836,13 +861,15 @@ const guideBackground = [$('scene'), board.querySelector('.top'), board.querySel
 function showGuideStep(step) {
   const lesson = GUIDE[step];
   for (const button of guideSteps) button.setAttribute('aria-pressed', String(button.dataset.guideStep === step));
-  $('guide-title').textContent = lesson.purpose;
-  $('guide-reason').textContent = lesson.reason;
+  const phunnel = s.family === 'phunnel';
+  $('guide-title').textContent = phunnel && step === 'open' ? '中央に突起を残す' : lesson.purpose;
+  $('guide-reason').textContent = phunnel && step === 'open'
+    ? '中央の土を残し、周りを輪の形にくぼませる。半乾きで突起に穴を1つ開け、煙の通り道を作ろう。' : lesson.reason;
   $('guide-input').textContent = tier === 'easy' ? lesson.easyInput : lesson.input;
   $('guide-reference').href = `${THROW_DEMO}&t=${lesson.demo}s`;
-  $('guide-hole-reference').hidden = step !== 'cut';
-  $('guide-diagram').setAttribute('aria-label', lesson.diagram);
-  drawGuide($('guide-diagram'), step);
+  $('guide-hole-reference').hidden = step !== 'cut' || phunnel;
+  $('guide-diagram').setAttribute('aria-label', phunnel && step === 'open' ? '中央の土を残して周囲を押し下げる図' : lesson.diagram);
+  drawGuide($('guide-diagram'), step, s.family);
 }
 $('guide-hole-reference').href = HOLE_DEMO;
 for (const button of guideSteps) {
@@ -927,19 +954,20 @@ const FINISH_TEXT = {
 };
 function finishText(key) {
   const [caption, note] = FINISH_TEXT[key];
-  $('finish-caption').textContent = caption;
+  $('finish-caption').textContent = key === 'punched' && s.family === 'phunnel' ? '中央に穴が開いた' : caption;
   $('finish-note').textContent = note;
 }
 
 // 抜き型を当てる順番は自由。採点はろくろの五工程だけで、焦らず作業できる。
 let punching = false;
+const holeCount = () => s.family === 'phunnel' ? 1 : 5;
 const punch = createPunch($('punch'), {
   onPunch(count) {
     if (!punching) return;
-    sfx.play('punch', count - 1, count === 5);
-    $('finish-count').textContent = `${count} / 5`;
+    sfx.play('punch', count - 1, count === holeCount());
+    $('finish-count').textContent = `${count} / ${holeCount()}`;
     $('finish-count').setAttribute('aria-valuenow', String(count));
-    if (count === 5) finishText('punched');
+    if (count === holeCount()) finishText('punched');
   },
   onDone() {
     if (!punching) return;
@@ -960,24 +988,30 @@ function startFinishing() {
   for (const region of guideBackground) region.inert = true;
   $('res-cool').src = art(lastResult.hagal.art.cool);
   $('res-hot').src = art(lastResult.hagal.art.hot);
-  firedViewer.show(lastResult.shape);
+  firedViewer.show(rokuroKey(lastResult.shape, lastResult.family));
   $('finishing').dataset.finishingStage = 'holes';
   finishText('dry');
   delete lastUI.finishCaption;
   $('finish-scene').setAttribute('aria-label', '半乾きの器の底に、筒状の道具を通して通気穴を開ける');
   $('finish-count').hidden = false;
-  $('finish-count').textContent = '0 / 5';
+  $('finish-count').setAttribute('aria-valuemax', String(holeCount()));
+  $('finish-count').textContent = `0 / ${holeCount()}`;
   $('finish-count').setAttribute('aria-valuenow', '0');
-  drawFinishing($('finish-scene'), 0, lastResult.shape, { reduced, night });
+  const phunnel = lastResult.family === 'phunnel';
+  if (pilot && !phunnel) drawFinishing($('finish-scene'), 0, lastResult.shape, { reduced, night });
   $('finishing').hidden = false;
-  punching = !pilot;
+  punching = !pilot || phunnel;
   $('punch').hidden = !punching;
   $('finish-scene').hidden = $('finish-auto').hidden = punching;
   if (punching) {
     $('finish-caption').textContent = '通気穴を抜く';
-    $('finish-note').textContent = '半乾きの底にある、5つの印をタップ';
-    say('dry', { force: true });
-    punch.start(lastResult.shape);
+    $('finish-note').textContent = phunnel ? '半乾きの突起の中央をタップ' : '半乾きの底にある、5つの印をタップ';
+    say(phunnel ? 'drySpire' : 'dry', { force: true });
+    punch.start(lastResult.shape, lastResult.family);
+    if (pilot) {
+      const piece = lastResult;
+      setTimeout(() => { if (punching && lastResult === piece) punch.next(); }, 1000 / rate);
+    }
     $('punch').focus({ preventScroll: true });
   } else $('finish-skip').focus({ preventScroll: true });
   sfx.update(0, 0);
@@ -1014,7 +1048,7 @@ function finishFrame(now) {
   }
   setOnce('finishHoles', Math.floor(finishCue / 2), count => {
     const counter = $('finish-count');
-    counter.textContent = `${count} / 5`;
+    counter.textContent = `${count} / ${holeCount()}`;
     counter.setAttribute('aria-valuenow', String(count));
   });
   const caption = progress < PUNCH_START ? 'dry' : progress < PUNCH_COMPLETE ? 'punch' : 'punched';
@@ -1102,6 +1136,6 @@ else say('ready');
 
 /** 試験用: いまの状態 */
 export function snapshot() {
-  return { phase, tier: s.tier, chosenTier: tier, sessionClears: [...sessionClears], step: s.step, done: s.done, scores: { ...s.scores }, speed: s.speed, pedal: input.pedal, pulls: [...s.pulls], shape: s.shape, shapeX: s.shapeX, handY: s.handY, result: lastResult, kept, say: $('say').dataset.line || '',
+  return { phase, family: s.family, tier: s.tier, chosenTier: tier, sessionClears: [...sessionClears], step: s.step, done: s.done, scores: { ...s.scores }, speed: s.speed, pedal: input.pedal, pulls: [...s.pulls], shape: s.shape, shapeX: s.shapeX, handY: s.handY, result: lastResult, kept, say: $('say').dataset.line || '',
     time: s.time, stepTime: s.stepTime, pressure: s.pressure, depth: s.depth, pulling: !!s.pull, guide: s.guide, grab: !!s.shapeGrab, gl: !!gl3d, quality: gl3d?.quality ?? 0 };
 }
