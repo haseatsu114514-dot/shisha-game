@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>水煙前線　巻頭詩と章題　#5278　タップで次へ</title>
+<link rel="stylesheet" href="../../../../../remake/css/motions/chapter-poem.css">
+<style>
+@font-face{font-family:"Suien Name";src:url(../../../../../remake/fonts/ZenOldMincho-Name-Bold.woff2);font-weight:700}
+@font-face{font-family:"Suien Blue Mincho";src:url(../../../../../remake/fonts/ZenOldMincho-Blue-Regular.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#06040b;--game-width:min(100vw,100dvh * 39 / 66);--u:calc(var(--game-width) / 39);--mincho:"Suien Name",serif}
+main{position:relative;width:var(--game-width);height:100dvh;margin:auto;container:vtshell / size}section{display:none}section:target,main:not(:has(:target)) section:first-child{display:block}
+a{position:absolute;inset:0;z-index:100;touch-action:manipulation}
+.chapter-poem.show {
+  position: fixed; inset: 0; box-sizing: border-box; margin: 0 auto;
+  width: var(--game-width); height: 100%; max-width: none; max-height: none; border: 0;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  pointer-events: auto;
+}
+.chapter-poem[data-poem="poem_ch2"].show { --cp-accent: 255, 179, 108; }
+.chapter-poem[data-poem="poem_ch5"].show { --cp-accent: 195, 178, 255; }
+.chapter-poem.show .cp-panel {
+  width: 96%; margin-top: 13dvh; border-width: 1px;
+  box-shadow: 0 0 0 1px #16131b, 0 12px 40px #0007;
+}
+.chapter-poem.show .cp-body {
+  max-height: none; font-size: min(var(--game-width) * .058, 2.8dvh, 32px); line-height: 2; letter-spacing: .12em;
+}
+.chapter-poem.show .cp-page { inset: 0 0 6dvh; }
+.chapter-poem.show .cp-line { position: relative; filter: none; }
+.chapter-poem.show .cp-line:last-child {
+  color: rgb(var(--cp-accent)); text-shadow: none;
+}
+
+.chapter-poem.show .stanza-start::before {
+  content: ""; position: absolute; right: -.45em; top: 0; width: 1px; height: 6em;
+  background: linear-gradient(rgba(var(--cp-accent), .6), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+
+  .chapter-poem.show:not(.turbo) .cp-panel.on { clip-path: inset(0); animation: cp-open .9s cubic-bezier(.2,.65,.2,1) backwards; }
+  .chapter-poem.show:not(.turbo) .cp-line.on {
+    mask-image: linear-gradient(#000 42%, transparent 60%); mask-size: 100% 250%;
+    animation: cp-ink .72s ease-out backwards;
+  }
+  .chapter-poem.show:not(.turbo).out .cp-panel { clip-path: inset(50% 0); transition: clip-path .52s ease-in, opacity .6s; }
+  .chapter-poem.show:not(.turbo).out .cp-stage { transition-duration: .65s; }
+}
+@keyframes cp-open { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes cp-ink {
+  from { transform: translateY(-.32em); mask-position: 0 95%; }
+  to { transform: none; mask-position: 0 0; }
+}
+.vt-ct {
+  --ink: #ffd99d; --open: .42s cubic-bezier(.15,.8,.2,1) .48s both;
+  position: absolute; inset: 0; z-index: 3; overflow: clip; pointer-events: auto;
+  background: #06040b; color: #fffaf0;
+}
+.vt-ct[data-chapter="2"] { --ink: #ffb36c; }
+.vt-ct[data-chapter="3"] { --ink: #a3d7f9; }
+.vt-ct[data-chapter="4"] { --ink: #ffc58a; }
+.vt-ct[data-chapter="5"] { --ink: #d4b5ff; }
+.vt-ct[hidden] { display: none; }
+.vt-ct:not([data-ready="1"]) > * { visibility: hidden; }
+.vt-ct-in {
+  position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+.vt-ct-amb {
+  position: absolute; inset: -10%; width: 120%; height: 120%; max-width: none; object-fit: cover;
+  filter: blur(calc(3 * var(--u))) brightness(.34);
+  mask-image: linear-gradient(transparent, #000 36% 64%, transparent);
+}
+.vt-ct[data-ready="1"] .vt-ct-amb { animation: vt-ct-fade .8s ease-out .5s backwards; }
+@keyframes vt-ct-fade { from { opacity: 0; } }
+
+.vt-ct-head { grid-row: 1; align-self: end; display: flex; justify-content: center; padding-bottom: calc(2.6 * var(--u)); }
+.vt-ct-mark { position: relative; width: calc(26 * var(--u)); }
+.vt-ct-logo { display: block; width: 100%; filter: drop-shadow(0 3px 12px #0008); }
+.vt-ct-mark::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(105deg, transparent 40%, white 50%, transparent 60%) no-repeat;
+  background-size: 260% 100%; mask: var(--logo) center / 100% 100% no-repeat;
+}
+.vt-ct[data-ready="1"] .vt-ct-mark { animation: vt-ct-logo .55s ease-out .56s both; }
+.vt-ct[data-ready="1"] .vt-ct-mark::after { animation: vt-ct-shine .85s ease-in-out 1.6s; }
+@keyframes vt-ct-logo { from { opacity: 0; transform: translateY(20%); } }
+@keyframes vt-ct-shine { from { opacity: .9; background-position: 120% 0; } to { opacity: .9; background-position: -20% 0; } }
+
+.vt-ct-pic, .vt-ct-frame { position: relative; grid-area: 2 / 1; justify-self: center; width: 100%; aspect-ratio: 16 / 9; }
+.vt-ct[data-shape="square"] :is(.vt-ct-pic, .vt-ct-frame) { width: min(100%, 50dvh); aspect-ratio: 1; }
+.vt-ct-pic { overflow: clip; }
+.vt-ct-art { display: block; width: 100%; }
+.vt-ct-frame { pointer-events: none; }
+.vt-ct-slash {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 5%; opacity: 0;
+  font-family: var(--mincho); font-size: calc(4 * var(--u)); letter-spacing: .3em; white-space: nowrap;
+}
+.vt-ct-slash span { padding-left: .3em; }
+.vt-ct-slash::before, .vt-ct-slash::after {
+  content: ""; flex: 1; height: 1px; background: var(--ink); transform-origin: left;
+}
+.vt-ct-slash::after { transform-origin: right; }
+.vt-ct[data-ready="1"] .vt-ct-slash { animation: vt-ct-number .5s ease-out; }
+.vt-ct[data-ready="1"] .vt-ct-slash::before, .vt-ct[data-ready="1"] .vt-ct-slash::after {
+  animation: vt-ct-rule .42s cubic-bezier(.6,0,.3,1) both;
+}
+@keyframes vt-ct-number {
+  0% { opacity: 0; transform: scale(1.16); }
+  22%, 83% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scaleY(.02); }
+}
+.vt-ct-edge { position: absolute; inset-inline: 0; height: 2px; background: var(--ink); }
+.vt-ct-edge.top { top: 0; }
+.vt-ct-edge.bottom { top: 100%; }
+.vt-ct[data-ready="1"] .vt-ct-pic { animation: vt-ct-open var(--open); }
+.vt-ct[data-ready="1"] .vt-ct-edge { animation: vt-ct-edge var(--open); }
+.vt-ct[data-ready="1"] .vt-ct-art { animation: vt-ct-art .92s cubic-bezier(.15,.8,.2,1) .48s both; }
+@keyframes vt-ct-open { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
+@keyframes vt-ct-edge { from { top: 50%; opacity: 0; } 10% { opacity: 1; } }
+@keyframes vt-ct-art { from { transform: scale(1.08); } }
+
+.vt-ct[data-tone="light"] .vt-ct-pic { background: #fff; box-shadow: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%); mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%); }
+
+@container vtshell (min-aspect-ratio: 1 / 2) {
+  .vt-ct[data-tone="light"] .vt-ct-pic {
+    -webkit-mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%), linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, transparent 2%, #000 27%, #000 75%, transparent 98%), linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    mask-composite: intersect; }
+}
+.vt-ct[data-tone="light"] .vt-ct-edge, .vt-ct-pic.empty + .vt-ct-frame .vt-ct-edge { display: none; }
+
+.vt-ct-in:has(.empty) { grid-template-rows: 1fr 0 1fr; }
+.vt-ct-pic.empty + .vt-ct-frame { align-self: center; }
+.vt-ct-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(transparent 35%, #fff6e6, transparent 65%); }
+body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-hit .18s ease-out .48s; }
+@keyframes vt-ct-hit { 15% { opacity: .55; } }
+
+
+.vt-ct-copy {
+  grid-row: 3; align-self: start; display: grid; justify-items: center; gap: calc(.75 * var(--u));
+  padding-top: calc(2.5 * var(--u)); text-align: center; font-family: var(--mincho); white-space: nowrap;
+}
+.vt-ct-en {
+  font-size: calc(1.4 * var(--u)); letter-spacing: .4em; padding-left: .4em; line-height: 1.3;
+  color: var(--ink);
+}
+.vt-ct-name { font-size: calc(5.7 * var(--u)); font-weight: 700; letter-spacing: .1em; padding-left: .1em; line-height: 1.23; }
+.vt-ct-name.long { font-size: calc(4.45 * var(--u)); }
+.vt-ct-name span { display: inline-block; }
+.vt-ct-rule { width: calc(18 * var(--u)); height: 1px; background: linear-gradient(90deg, transparent, var(--ink) 35% 65%, transparent); }
+.vt-ct-read { font: italic calc(1.85 * var(--u))/1.35 "Times New Roman", "Suien Name", serif; letter-spacing: .09em; color: var(--ink); }
+.vt-ct[data-ready="1"] .vt-ct-en { animation: vt-ct-fade .4s ease-out .7s backwards; }
+.vt-ct[data-ready="1"] .vt-ct-name span { animation: vt-ct-char .4s cubic-bezier(.14,.8,.2,1) calc(1s + var(--i) * 35ms) backwards; }
+.vt-ct[data-ready="1"] .vt-ct-rule { animation: vt-ct-rule .65s ease-out 1.18s backwards; }
+.vt-ct[data-ready="1"] .vt-ct-read { animation: vt-ct-read .55s ease-out 1.34s backwards; }
+@keyframes vt-ct-char { from { opacity: 0; transform: translateY(.25em) scale(1.48); } }
+@keyframes vt-ct-rule { from { transform: scaleX(0); } }
+@keyframes vt-ct-read { from { opacity: 0; transform: translateY(-.45em); } }
+.vt-ct.out > :is(.vt-ct-in, .vt-ct-amb) { opacity: 0; transition: opacity .6s ease-in; }
+@media (prefers-reduced-motion: reduce) {
+  .vt-ct[data-ready="1"] *, .vt-ct[data-ready="1"] *::before, .vt-ct[data-ready="1"] *::after { animation: none !important; }
+  .vt-ct.out > :is(.vt-ct-in, .vt-ct-amb) { transition: none; }
+}
+</style>
+<main>
+<section id="poem1">
+<div role="document" aria-label="葉は 異国の 畑から 香りを 纏い 炭は 南の 椰子殻に 火を 宿し 水は 朝の 蛇口から 硝子に 満ちる 本来 出会わぬ ものたちが 一台の 煙で 落ち合う それが 店の 開く 合図だ" data-test="chapter-poem" data-poem="poem_ch1" data-phase="holding" class="chapter-poem has-panel show"><div aria-hidden="true" class="cp-mist"></div><figure data-test="chapter-poem-panel" class="cp-panel on" style="aspect-ratio:4.0131578947368425"><img src="../webp/poem_ch1.webp" alt="灯りのともる店内でみんとが肩越しにほほ笑み、開いた扉からなるが顔をのぞかせる"></figure><div class="cp-stage"><div class="cp-page"><div class="cp-body"><p class="cp-line on">葉は 異国の 畑から 香りを 纏い</p><p class="cp-line on">炭は 南の 椰子殻に 火を 宿し</p><p class="cp-line on">水は 朝の 蛇口から 硝子に 満ちる</p><p class="cp-line stanza-start on">本来 出会わぬ ものたちが</p><p class="cp-line on">一台の 煙で 落ち合う</p><p class="cp-line on">それが 店の 開く 合図だ</p></div></div></div><div aria-hidden="true" class="cp-next">▼</div></div>
+<a href="#title1" aria-label="次へ"></a>
+</section>
+<section id="title1">
+<div aria-label="第一章　煙がつなぐ街　Smoke &amp; Ties" data-test="vt-title-call" data-chapter="1" data-tone="dark" data-shape="square" data-ready="1" class="vt-ct"><img src="../webp/ch1-title-square.webp" alt="" draggable="false" class="vt-ct-amb"><div class="vt-ct-in"><div aria-hidden="true" class="vt-ct-head"><div style="--logo:url(&quot;../../../../../remake/img/ui/ui_title_logo_rich.webp&quot;)" class="vt-ct-mark"><img src="../../../../../remake/img/ui/ui_title_logo_rich.webp" alt="" draggable="false" class="vt-ct-logo"></div></div><div class="vt-ct-pic"><img src="../webp/ch1-title-square.webp" alt="" draggable="false" class="vt-ct-art"></div><div aria-hidden="true" class="vt-ct-frame"><div class="vt-ct-slash"><span>第一章</span></div><i class="vt-ct-edge top"></i><i class="vt-ct-edge bottom"></i></div><div aria-hidden="true" class="vt-ct-copy"><div class="vt-ct-en">CHAPTER 1</div><div class="vt-ct-name long"><span style="--i:0">煙</span><span style="--i:1">が</span><span style="--i:2">つ</span><span style="--i:3">な</span><span style="--i:4">ぐ</span><span style="--i:5">街</span></div><i class="vt-ct-rule"></i><div class="vt-ct-read">Smoke &amp; Ties</div></div></div><i aria-hidden="true" class="vt-ct-flash"></i></div>
+<a href="#poem2" aria-label="次へ"></a>
+</section>
+<section id="poem2">
+<div role="document" aria-label="勘で 煙を 立てる 者は 狂った 熱を 戻す 地図を 持たない 手順で 煙を 立てる 者は 地図の 尽きた 先へ 踏み出せない 壁は たった 一枚だ だが 両側から 等しく 高い" data-test="chapter-poem" data-poem="poem_ch2" data-phase="holding" class="chapter-poem has-panel show"><div aria-hidden="true" class="cp-mist"></div><figure data-test="chapter-poem-panel" class="cp-panel on" style="aspect-ratio:4.295774647887324"><img src="../webp/poem_ch2.webp" alt="一枚の壁を背に、ノートに目を落とすはじめと、夕空を見上げるあげは"></figure><div class="cp-stage"><div class="cp-page"><div class="cp-body"><p class="cp-line on">勘で 煙を 立てる 者は</p><p class="cp-line on">狂った 熱を 戻す 地図を 持たない</p><p class="cp-line on">手順で 煙を 立てる 者は</p><p class="cp-line on">地図の 尽きた 先へ 踏み出せない</p><p class="cp-line stanza-start on">壁は たった 一枚だ</p><p class="cp-line on">だが 両側から 等しく 高い</p></div></div></div><div aria-hidden="true" class="cp-next">▼</div></div>
+<a href="#title2" aria-label="次へ"></a>
+</section>
+<section id="title2">
+<div aria-label="第二章　才能の壁　Hollow Crown" data-test="vt-title-call" data-chapter="2" data-tone="dark" data-shape="square" data-ready="1" class="vt-ct"><img src="../webp/ch2-title-square.webp" alt="" draggable="false" class="vt-ct-amb"><div class="vt-ct-in"><div aria-hidden="true" class="vt-ct-head"><div style="--logo:url(&quot;../../../../../remake/img/ui/ui_title_logo_rich.webp&quot;)" class="vt-ct-mark"><img src="../../../../../remake/img/ui/ui_title_logo_rich.webp" alt="" draggable="false" class="vt-ct-logo"></div></div><div class="vt-ct-pic"><img src="../webp/ch2-title-square.webp" alt="" draggable="false" class="vt-ct-art"></div><div aria-hidden="true" class="vt-ct-frame"><div class="vt-ct-slash"><span>第二章</span></div><i class="vt-ct-edge top"></i><i class="vt-ct-edge bottom"></i></div><div aria-hidden="true" class="vt-ct-copy"><div class="vt-ct-en">CHAPTER 2</div><div class="vt-ct-name"><span style="--i:0">才</span><span style="--i:1">能</span><span style="--i:2">の</span><span style="--i:3">壁</span></div><i class="vt-ct-rule"></i><div class="vt-ct-read">Hollow Crown</div></div></div><i aria-hidden="true" class="vt-ct-flash"></i></div>
+<a href="#poem3" aria-label="次へ"></a>
+</section>
+<section id="poem3">
+<div role="document" aria-label="平気な 顔で 煙を 吐き 隣に 席を 一つ 空けておく 煙越しに 何も 聞かないのは 僕も 一つ 嘘を ついて 平気な 顔を 装うからだ" data-test="chapter-poem" data-poem="poem_ch3" data-phase="holding" class="chapter-poem has-panel show"><div aria-hidden="true" class="cp-mist"></div><figure data-test="chapter-poem-panel" class="cp-panel on" style="aspect-ratio:4.295774647887324"><img src="../webp/poem_ch3.webp" alt="綾取の赤茶のパーカーと白いフードの向こうで、ましろが空席の隣に座っている"></figure><div class="cp-stage"><div class="cp-page"><div class="cp-body"><p class="cp-line on">平気な 顔で 煙を 吐き</p><p class="cp-line on">隣に 席を 一つ 空けておく</p><p class="cp-line stanza-start on">煙越しに 何も 聞かないのは</p><p class="cp-line on">僕も 一つ 嘘を ついて</p><p class="cp-line on">平気な 顔を 装うからだ</p></div></div></div><div aria-hidden="true" class="cp-next">▼</div></div>
+<a href="#title3" aria-label="次へ"></a>
+</section>
+<section id="title3">
+<div aria-label="第三章　嘘つきたちの夜　Smoke and Mirrors" data-test="vt-title-call" data-chapter="3" data-tone="dark" data-shape="square" data-ready="1" class="vt-ct"><img src="../webp/ch3-title-square.webp" alt="" draggable="false" class="vt-ct-amb"><div class="vt-ct-in"><div aria-hidden="true" class="vt-ct-head"><div style="--logo:url(&quot;../../../../../remake/img/ui/ui_title_logo_rich.webp&quot;)" class="vt-ct-mark"><img src="../../../../../remake/img/ui/ui_title_logo_rich.webp" alt="" draggable="false" class="vt-ct-logo"></div></div><div class="vt-ct-pic"><img src="../webp/ch3-title-square.webp" alt="" draggable="false" class="vt-ct-art"></div><div aria-hidden="true" class="vt-ct-frame"><div class="vt-ct-slash"><span>第三章</span></div><i class="vt-ct-edge top"></i><i class="vt-ct-edge bottom"></i></div><div aria-hidden="true" class="vt-ct-copy"><div class="vt-ct-en">CHAPTER 3</div><div class="vt-ct-name long"><span style="--i:0">嘘</span><span style="--i:1">つ</span><span style="--i:2">き</span><span style="--i:3">た</span><span style="--i:4">ち</span><span style="--i:5">の</span><span style="--i:6">夜</span></div><i class="vt-ct-rule"></i><div class="vt-ct-read">Smoke and Mirrors</div></div></div><i aria-hidden="true" class="vt-ct-flash"></i></div>
+<a href="#poem4" aria-label="次へ"></a>
+</section>
+<section id="poem4">
+<div role="document" aria-label="言葉は 暗い 海を 渡れなかった だから 俺は 生まれた 国の 匂いを 詰めて 一台の 煙で 海を 越える" data-test="chapter-poem" data-poem="poem_ch4" data-phase="holding" class="chapter-poem has-panel show"><div aria-hidden="true" class="cp-mist"></div><figure data-test="chapter-poem-panel" class="cp-panel on" style="aspect-ratio:4.0131578947368425"><img src="../webp/poem_ch4.webp" alt="暗い海を越え、朝日に照らされたドバイの街へ向かう飛行機"></figure><div class="cp-stage"><div class="cp-page"><div class="cp-body"><p class="cp-line on">言葉は 暗い 海を 渡れなかった</p><p class="cp-line stanza-start on">だから 俺は</p><p class="cp-line on">生まれた 国の 匂いを 詰めて</p><p class="cp-line on">一台の 煙で 海を 越える</p></div></div></div><div aria-hidden="true" class="cp-next">▼</div></div>
+<a href="#title4" aria-label="次へ"></a>
+</section>
+<section id="title4">
+<div aria-label="第四章　継承の煙　Legacy Smoke" data-test="vt-title-call" data-chapter="4" data-tone="dark" data-shape="square" data-ready="1" class="vt-ct"><img src="../webp/ch4-title-square.webp" alt="" draggable="false" class="vt-ct-amb"><div class="vt-ct-in"><div aria-hidden="true" class="vt-ct-head"><div style="--logo:url(&quot;../../../../../remake/img/ui/ui_title_logo_rich.webp&quot;)" class="vt-ct-mark"><img src="../../../../../remake/img/ui/ui_title_logo_rich.webp" alt="" draggable="false" class="vt-ct-logo"></div></div><div class="vt-ct-pic"><img src="../webp/ch4-title-square.webp" alt="" draggable="false" class="vt-ct-art"></div><div aria-hidden="true" class="vt-ct-frame"><div class="vt-ct-slash"><span>第四章</span></div><i class="vt-ct-edge top"></i><i class="vt-ct-edge bottom"></i></div><div aria-hidden="true" class="vt-ct-copy"><div class="vt-ct-en">CHAPTER 4</div><div class="vt-ct-name"><span style="--i:0">継</span><span style="--i:1">承</span><span style="--i:2">の</span><span style="--i:3">煙</span></div><i class="vt-ct-rule"></i><div class="vt-ct-read">Legacy Smoke</div></div></div><i aria-hidden="true" class="vt-ct-flash"></i></div>
+<a href="#poem5" aria-label="次へ"></a>
+</section>
+<section id="poem5">
+<div role="document" aria-label="何を 吸っても 煙は 砂の 味だった だから 私は 味を 知らずに 煙を 立てる 舌の いらない 神を 組み立てた" data-test="chapter-poem" data-poem="poem_ch5" data-phase="holding" class="chapter-poem has-panel show"><div aria-hidden="true" class="cp-mist"></div><figure data-test="chapter-poem-panel" class="cp-panel on" style="aspect-ratio:4.0131578947368425"><img src="../webp/poem_ch5.webp" alt="昔のカウンターで手のひらからこぼれる砂を見る若い博士と、今の研究室でロボットの指を組み立てる博士"></figure><div class="cp-stage"><div class="cp-page"><div class="cp-body"><p class="cp-line on">何を 吸っても 煙は 砂の 味だった</p><p class="cp-line stanza-start on">だから 私は</p><p class="cp-line on">味を 知らずに 煙を 立てる</p><p class="cp-line on">舌の いらない 神を 組み立てた</p></div></div></div><div aria-hidden="true" class="cp-next">▼</div></div>
+<a href="#title5" aria-label="次へ"></a>
+</section>
+<section id="title5">
+<div aria-label="第五章　機械仕掛けの神　Deus Ex Machina" data-test="vt-title-call" data-chapter="5" data-tone="dark" data-shape="square" data-ready="1" class="vt-ct"><img src="../webp/ch5-title-square.webp" alt="" draggable="false" class="vt-ct-amb"><div class="vt-ct-in"><div aria-hidden="true" class="vt-ct-head"><div style="--logo:url(&quot;../../../../../remake/img/ui/ui_title_logo_rich.webp&quot;)" class="vt-ct-mark"><img src="../../../../../remake/img/ui/ui_title_logo_rich.webp" alt="" draggable="false" class="vt-ct-logo"></div></div><div class="vt-ct-pic"><img src="../webp/ch5-title-square.webp" alt="" draggable="false" class="vt-ct-art"></div><div aria-hidden="true" class="vt-ct-frame"><div class="vt-ct-slash"><span>第五章</span></div><i class="vt-ct-edge top"></i><i class="vt-ct-edge bottom"></i></div><div aria-hidden="true" class="vt-ct-copy"><div class="vt-ct-en">CHAPTER 5</div><div class="vt-ct-name long"><span style="--i:0">機</span><span style="--i:1">械</span><span style="--i:2">仕</span><span style="--i:3">掛</span><span style="--i:4">け</span><span style="--i:5">の</span><span style="--i:6">神</span></div><i class="vt-ct-rule"></i><div class="vt-ct-read">Deus Ex Machina</div></div></div><i aria-hidden="true" class="vt-ct-flash"></i></div>
+<a href="#poem1" aria-label="次へ"></a>
+</section>
+</main>
+</html>

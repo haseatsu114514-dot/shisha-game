@@ -1,0 +1,178 @@
+{
+  "base": "30a2b98fe7ee40164416f402eb5dd9ed093b7b69",
+  "references_relative_to": "repository root",
+  "originals": [
+    {
+      "file": "square-1.png",
+      "references": [
+        "asset_sources/poem-panels/shadows-5278/webp/ch1-title-square.webp",
+        "assets/sprites/character_variants/new/minto/chr_minto_normal.png"
+      ],
+      "prompt": "Precisely edit image 1, the finished square Japanese manga chapter illustration, retain its exact highly graphic printed ink texture, hatched shadows, spot colors, perspective and four people. Image 2 is the identity and costume of Minto, the grown woman on the RIGHT of image 1. Change just her facial expression and the shadows on her face. She needs to be cuter, with a subtle hint of hidden sadness. Lower her chin a little toward us, tilt her head inward, make her rounder green eye a little more open with one tiny moist white catchlight, round the cheek, light blush hatching and a charming little uneven smile with just a tiny peek of one pointed canine. Keep her an adult. A dramatic but quiet diagonal veil of deep black screentone from her blunt bangs obscures her far eye and falls across one cheek, a small note of melancholy in the visible eye. Keep the two horn ornaments, two small bat wing clips, straight black hair with restrained broken highlights on the strands, green bow, heart and choker. NO halo. Retain silver-haired male in center, red-green haired man at left, black hoodie hero striding away in plain black cap and burst of white paper light precisely as drawn. No words, no lettering, no marks on the cap, no border, no watermark. 1:1 square full bleed opaque."
+    },
+    {
+      "file": "square-3.png",
+      "references": [
+        "asset_sources/poem-panels/shadows-5278/webp/ch3-title-square.webp",
+        "assets/sprites/character_variants/new/saku/chr_saku_normal.png"
+      ],
+      "prompt": "Edit this exact square illustration (image 1) for two specific corrections. Keep same characters, composition, sharp pen and brush lines, crosshatching, halftones, ink blue rainy Tokyo at night and the rich autumn spot colors. FIRST: remove both white wavy lines from the black baseball cap in upper left. From this left-facing angle the mark is on the far side, invisible. Entire visible cap and brim must be plain uninterrupted black cloth, no logo, no embroidery, no white strokes or symbols anywhere on cap. SECOND: change expression and lighting ONLY on the large rust-haired young man at right (identity and clothing reference 2). Make him quiet, enigmatic, pensive and shadowed. NO toothy grin, NO smirk. Lips closed in a short, almost level soft line. His gaze falls a little down to the right, brow relaxed. A dramatic dark window-frame shadow crosses diagonally over his eyes; lose one eye in solid dark indigo shadow under chestnut curls, the other amber eye barely touched by light. Quiet sadness under the composed surface. Leave his signature huge ivory crossover hood, mustard shoulder, brick-red hoodie, slanted gold zipper and buttoned undershirt unchanged and very clear. Leave woman with blonde braids and man upper left as they are except for removing the cap mark. No halo, no text, no logo, no additional people, no border. 1:1 full bleed opaque."
+    },
+    {
+      "file": "square-4.png",
+      "references": [
+        "assets/sprites/character_variants/new/hajime/chr_hajime_normal.png",
+        "assets/sprites/character_variants/new/sumi/chr_sumi_normal.png",
+        "remake/img/ui/chapters/ch4-title-square.webp",
+        "asset_sources/poem-panels/shadows-5278/webp/ch1-title-square.webp"
+      ],
+      "prompt": "Create an unforgettable SQUARE 1:1 full-bleed Japanese manga chapter cover, absolutely textless. This should FEEL LIKE THE GRAND FINALE of an entire long series at first glance. Refer to image 1 for the adult hero Hajime, image 2 for his teacher Sumi, image 3 ONLY for Dubai and theme of inheriting his teacher's dream. Radically amplify the scale and drama. Render with the tactile black brushwork, carved paper highlights, dense halftone and fine cross-hatching of reference 4. No words, logo, labels, borders, watermark or panels.\nOne incredibly dynamic unified poster: a gale tears the storm apart over the Dubai world final stadium at sunset. The young hero from ref 1 in a huge commanding low-angle three-quarter BACK view from thigh up occupies the central lower half, striding out of a black stadium tunnel into impossible light, head turned slightly to right, silhouetted cheek and black hair, his open black zip hoodie whipping far OUT to the left, black cargo pants, plain black baseball cap from behind with absolutely NO logo. His upright silhouette cuts across a searing, GIANT solid vermilion setting sun on the horizon with an exploding ivory and antique gold sunburst. A tiny distant dark Dubai skyline with one very tall tapering needle tower on the right, roaring stadium stands curve across the bottom, bold diagonal converging floodlights and flying flecks of confetti. Above, in the black sky, ONE monumental close-up profile of his mentor Sumi ref 2 looking intently to the right, rendered in large intricate black and gold hatching blending into sweeping white cloud crests, calm and proud, flat newsboy cap, rectangular black glasses, dark short beard, turned charcoal collar. His face dominates the upper left half. Their gazes align across generations. Towering white paper wind spirals upward like a cresting tidal wave joining student, teacher and sky. Sumi should feel like a giant memory in the sky. Bold simple masses pop at phone size. Black ink, warm ivory, molten yellow gold and a spectacular red orange. Restrict the palette. No digital bloom, no 3D, no photorealism. No halos or rings on heads. No trophies, no machinery, no smoking gear, no other portraits."
+    },
+    {
+      "file": "square-5.png",
+      "references": [
+        "remake/img/ui/chapters/ch5-title-square.webp",
+        "assets/sprites/character_variants/new/shisha_9000/chr_shisha_9000_normal.png",
+        "asset_sources/poem-panels/shadows-5278/webp/ch3-title-square.webp"
+      ],
+      "prompt": "Redraw image 1 in the flat, tactile Japanese printed manga ink medium of image 3, changing the robot design to exactly the current character in image 2. One full bleed opaque SQUARE chapter frontispiece; absolutely no text, no human, no words, labels, logo, watermark or border. Lock the magnificent original image 1 COMPOSITION: a colossal robotic head, perfectly centered bilateral symmetry, strictly front view, stares directly out of the paper. Full face fills the square from its top edge (crest tips cropped) to pointed chin 85% down. Concentric toothed clockwork gears like the original sit behind the head on both sides with strong diagonal metal rails crossing BEHIND, paired larger cogs upper left and right, lower cogs cut off at bottom. Violet storm of torn dry brush shapes and ivory lightning slivers in BLACK negative space. Use the new sleek white armored robot from image 2: precisely those swept up angular white forehead blades over a black cranium, sharp wedge brow, round cyan optic on viewer's LEFT and round violet on viewer's RIGHT set in deep black, circular gold and purple disc ear pieces, smooth angular segmented white cheek guards and closed smooth white chin with a minimal engraved seam. Absolutely no teeth, skull, exposed mouth, or human nose. Heavy black shadow like a wall descending on us; white planes and gold rims carved out with immaculate precision. Black brush ink and fine manual cross-hatching, screen tone dots on warm ivory paper, saturated violet and very sparse ochre spot colors, two pinpoints of electric light. High contrast iconic graphic novel print that reads instantly at phone size, no CG, no 3D, no gradients or digital lens flares. Image 3 is ink texture reference ONLY. No people."
+    },
+    {
+      "file": "panels-15.png",
+      "references": [
+        "assets/sprites/character_variants/new/minto/chr_minto_normal.png",
+        "assets/sprites/character_variants/new/naru/chr_naru_normal.png",
+        "remake/img/ui/poems/poem_ch5.webp",
+        "assets/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_normal.png",
+        "assets/sprites/character_variants/new/shisha_9000/chr_shisha_9000_normal.png"
+      ],
+      "prompt": "Create a textless production sheet for an original Japanese manga game, square opaque canvas, with EXACTLY TWO VERY WIDE, SHALLOW panoramic manga illustrations, one above the other. Each is a 4.2:1 rectangle, full page width and only one quarter of page height. Top 22% of page is blank plain white, then one strip, then blank white gutter 6%, then one strip, then bottom 22% of page blank white. Art must reach the left and right edges. No borders. Each strip will be separated as a standalone banner. Eyes must lie at mid-height of each strip and tiny details must read at phone scale. Contemporary Japanese manga, deep black BRUSH AND INK silhouettes broken by precise ivory cuts and crisp halftone shadows on warm white paper with one or two flat spot colors. Bold outer edges, intimate expressive details and ragged, dry black brush marks. No gradients, no digital airbrush, no neon glow, no 3D, no excessive hair shine. NO HALOS. No words, no type, no speech bubbles, no symbols, no glyphs, no watermarks or logos, no smoking equipment, no additional panels. Each reference is a design guide; use their exact current clothes and hair. Use the panoramic dimensions of image 3 as a reference for each individual wide strip.\nUPPER STRIP: amber shop light and mint green ink. Seen from inside a small Japanese town cafe just opening. A close, quiet profile of Minto (1) fills the left third. Her head is tilted slightly down, she turns to us with the sweetest mischievous closed-mouth smile, a touch of blush and gentle wistful BRIGHT green eyes, one eye shadowed by her blunt fringe in deep screen tone. She is a young adult with long straight black hair, two little black horn accessories and small bat-wing clips, a black choker with a green heart. Black dress with green ruffles. No hands. In the distance at right, beyond her in a rectangle of bright ivory sunlight and slanting shadows, Naru (2) pushes open the shop door with his shoulder. His silver hair and the strong geometric brown and ivory collar of his track jacket are picked out against his black silhouette. He looks in. Quiet intimacy, a little melancholy. Narrow street and power lines glimpsed in the light. Only two people.\nLOWER STRIP: re-ink the existing illustration ref 3, preserve the exact composition of one man at two ages, with blue-violet and muted gold accents over black. Left: younger bespectacled man as in 3 in black apron at an old counter in profile looking at sand falling from the palm of his open hand. Sand grains connect into an elegant arc to the right. Right: the same man now 38, Dr Charcoal (4), black rectangular glasses, wavy swept brown hair and tiny goatee, stained white lab coat with pens, leans forward to assemble a single articulated robot finger at his bench. At far right the white robot (5) in profile with purple and gold disc ears and swept angled white crest. Use a large wedge of black ink behind them to tie them together. Human hands anatomically correct and distinct from the robot parts; reserve a little space over the table, no lettering. No other people."
+    },
+    {
+      "file": "panels-24.png",
+      "references": [
+        "assets/sprites/character_variants/new/hajime/chr_hajime_normal.png",
+        "assets/sprites/character_variants/new/ageha/chr_ageha_normal.png",
+        "assets/sprites/characters/ageha/chr_ageha_normal.png",
+        "asset_sources/poem-panels/shadows-5278/webp/poem_ch1.webp"
+      ],
+      "prompt": "Create a textless production sheet for an original Japanese manga game, square opaque canvas, with EXACTLY TWO VERY WIDE, SHALLOW panoramic manga illustrations, one above the other. Each is a 4.2:1 rectangle, full page width and only one quarter of page height. Top 22% of page is blank plain white, then one strip, then blank white gutter 6%, then one strip, then bottom 22% of page blank white. Art must reach the left and right edges. No borders. Each strip will be separated as a standalone banner. Eyes must lie at mid-height of each strip and tiny details must read at phone scale. Contemporary Japanese manga, deep black BRUSH AND INK silhouettes broken by precise ivory cuts and crisp halftone shadows on warm white paper with one or two flat spot colors. Bold outer edges, intimate expressive details and ragged, dry black brush marks. No gradients, no digital airbrush, no neon glow, no 3D, no excessive hair shine. NO HALOS. No words, no type, no speech bubbles, no symbols, no glyphs, no watermarks or logos, no smoking equipment, no additional panels. Each reference is a design guide; use their exact current clothes and hair. Ref 4 shows the exact proportions of ONE of these wide strips and the desired inking.\nUPPER STRIP: an intimate cinematic side view, the limits of instinct versus method. Two 22-year-old rivals EXACTLY EQUAL in scale, shoulder-up, lean with their BACKS against opposite sides of the same narrow, BLACK concrete partition at center, facing AWAY from each other. A single composition like opposing silhouettes around a solid vertical black brush stroke. At LEFT the man Hajime (1) in left-facing profile under his unmarked black baseball cap, plain black visor points LEFT, black bangs, black zip hoodie with silver zipper over black crewneck, no necklace, thoughtful, head bowed over a plain open white notebook just visible at bottom left. His hat is ENTIRELY black with no emblem visible. At RIGHT the young woman Ageha (2,3) in clear RIGHT-facing profile gazes upward in quiet uncertainty, bright rounded amber eyes, soft short chin. Her dramatic high and wavy orange twin ponytails sweep back toward center and cast a powerful ink-black shadow against the wall behind his shoulders. Distinct teddy bear hair ties, a gold hoop earring, black choker with gold ring, a small gold heart necklace, leopard print orange jacket. Fill the width with air and pale rusty orange evening sky, wires far away. Warm vermilion, paper and rich ink black. Just two equal people ON OPPOSITE SIDES, no towering figure, no one looks at viewer.\nLOWER STRIP: spectacular wide establishing shot of an airplane crossing the dark ink-black sea at dawn toward the world finals in Dubai, enormous Japanese woodcut storm clouds splitting in a great bright gold and vermilion burst on the RIGHT above a long Dubai skyline with ONE needle-like skyscraper rising above all the others. Left third a bold crisp silhouetted commercial passenger jet in side view in flight flying toward the right, two wings, no contrails or text. Sea with strong horizontal broken slashes of reflected gold light, grand finale scale, miles of distance in one sweeping gesture. Black and golden amber. No faces or figures in this strip."
+    },
+    {
+      "file": "panels-23.png",
+      "references": [
+        "asset_sources/poem-panels/shadows-5278/revision/originals/panels-24.png",
+        "asset_sources/poem-panels/shadows-5278/webp/poem_ch3.webp",
+        "asset_sources/poem-panels/shadows-5278/revision/webp/ch3-title-square.webp",
+        "assets/sprites/character_variants/new/saku/chr_saku_normal.png",
+        "assets/sprites/character_variants/new/mashiro/chr_mashiro_normal.png"
+      ],
+      "prompt": "Edit the sheet in reference 1. MUST OUTPUT EXACTLY TWO ULTRAWIDE SHALLOW MANGA PANELS ON WHITE PAPER. Square opaque canvas. Each panel 100% canvas width and 20% canvas height, centered at one third and two thirds of the page height. Large plain white top margin 23%, white gutter 14%, bottom margin 23%. Each illustration should be almost FIVE times wider than tall to suit a 4:1 crop. Sharp black brush ink, delicate engraved hatching and screen tones printed on warm white paper in the style of reference 1. Absolutely no text or lettering, no captions, no logos or watermarks, no additional panels.\nTOP STRIP: Keep the first illustration of reference 1 as exactly as possible but ZOOM THE CAMERA OUT by a factor of 1.4; extend the sunset laterally to both sides and enclose both heads and the notebook well within the shallow strip. Keep their EXACT facial designs and clothes. A young man at left wearing plain solid black unmarked cap with plain black visor and black hoodie, looking left and down to an open unmarked book well visible near bottom left. A young woman on right wearing high orange wavy twin ponytails with two little bear ornaments, her softly optimistic profile turned up toward the right, gold hoop, choker, leopard jacket, both leaning back to back on opposite sides of a black concrete wall at the center. Use equal size for both heads. Bright tangerine printed sunset, telephone poles, black shadows. No symbols of any kind on cap. No hands needed. \nBOTTOM STRIP: REPLACE ENTIRELY. A close-up of THE COSTUME in image 2, add the young man's shadowed face. Same layered man-in-foreground and woman-at-table-behind composition as image 2. Inky, rain-streaked Tokyo night, mostly deep black, a diagonal cut of warm amber lamplight. Male Ayatori (images 3 and 4) very close on LEFT, his head bowed quietly, face turned to left in shadow, lips closed, NO grin or exaggerated emotion. His eyes completely lost in a dark black shadow under his messy brown curls. The main motif is the striking geometry of his big folded ivory hood CROSSING diagonally across his chest over a mustard shoulder and rust red pullover with its slanting little brass zipper. Crop the top of his head if necessary, make the collar and rust jacket very prominent. At RIGHT beyond him, separated by a wedge of deep black, a pensive Mashiro (image 5) lit by a lamp, head down, blond bangs, two braids, cream blouse, oatmeal cardigan, seated at a table beside ONE visibly empty chair back. Quiet and lonely, NO extra people, no cap boy here, no writing or gear. Strictly two people in each long narrow strip."
+    }
+  ],
+  "titles": [
+    {
+      "output": "webp/ch1-title-square.webp",
+      "source": "originals/square-1.png",
+      "resize": [
+        1024,
+        1024
+      ],
+      "filter": "Lanczos",
+      "quality": 83
+    },
+    {
+      "output": "webp/ch2-title-square.webp",
+      "copy": "../alternatives/ch2-title-square.webp",
+      "selection": "B",
+      "sha256": "7bab9c106ae52580013fea8216b22d58bba811c933483b2ddd09989df2c1e5ac"
+    },
+    {
+      "output": "webp/ch3-title-square.webp",
+      "source": "originals/square-3.png",
+      "resize": [
+        1024,
+        1024
+      ],
+      "filter": "Lanczos",
+      "quality": 83
+    },
+    {
+      "output": "webp/ch4-title-square.webp",
+      "source": "originals/square-4.png",
+      "resize": [
+        1024,
+        1024
+      ],
+      "filter": "Lanczos",
+      "quality": 83
+    },
+    {
+      "output": "webp/ch5-title-square.webp",
+      "source": "originals/square-5.png",
+      "resize": [
+        1024,
+        1024
+      ],
+      "filter": "Lanczos",
+      "quality": 83
+    }
+  ],
+  "panels": [
+    {
+      "output": "webp/poem_ch1.webp",
+      "source": "originals/panels-15.png",
+      "crop_xywh": [
+        17,
+        319,
+        1220,
+        304
+      ],
+      "quality": 90
+    },
+    {
+      "output": "webp/poem_ch2.webp",
+      "source": "originals/panels-23.png",
+      "crop_xywh": [
+        17,
+        288,
+        1220,
+        284
+      ],
+      "quality": 90
+    },
+    {
+      "output": "webp/poem_ch3.webp",
+      "source": "originals/panels-23.png",
+      "crop_xywh": [
+        17,
+        682,
+        1220,
+        284
+      ],
+      "quality": 90
+    },
+    {
+      "output": "webp/poem_ch4.webp",
+      "source": "originals/panels-24.png",
+      "crop_xywh": [
+        17,
+        716,
+        1220,
+        304
+      ],
+      "quality": 90
+    },
+    {
+      "output": "webp/poem_ch5.webp",
+      "source": "originals/panels-15.png",
+      "crop_xywh": [
+        17,
+        730,
+        1220,
+        304
+      ],
+      "quality": 90
+    }
+  ]
+}
