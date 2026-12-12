@@ -80,7 +80,7 @@ export function flavorMixLife(cs, flavorById = DB.flavorById) {
     total += g;
     weighted += g * life;
   }
-  return total > 0 ? weighted / total : LEAF_DAMAGE.mixLifeDefault;
+  return total > 0 ? weighted / total * (cs.leafProperties?.lifeScale(total) ?? 1) : LEAF_DAMAGE.mixLifeDefault;
 }
 
 /** 9〜10分の長い蒸らしは過吸いダメージを少し増やす。8分以下は1.0（現状）。 */

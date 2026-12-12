@@ -34,7 +34,7 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const burn = clamp(.7 + heatPower / 100 * .6, .65, 1.3);
   const pack = cs.pack === "firm" ? .85 : cs.pack === "fluffy" ? 1.08 : 1;
   const grams = cs.mixInfo?.total || Object.values(cs.mix || {}).reduce((a, b) => a + b, 0) || 12;
-  const load = clamp(12 / grams, .65, 1.1);
+  const load = cs.leafHeat?.(grams) ?? clamp(12 / grams, .65, 1.1);
   const start = clamp(.055 + climate.offset * .3 + jitter * .25, .04, .12);
   // タイマーの選択によって途中の曲線を書き換えない。同じ構成の5分時点は10分設定でも同じ。
   const gain = (steamHeatFor(elapsed) + .14) * 1.6 * power * burn * pack * load * warmup * climate.transfer * transfer;

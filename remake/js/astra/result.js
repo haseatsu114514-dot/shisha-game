@@ -1,5 +1,6 @@
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
+import { blendSummary } from "./blend.js";
 import { improvementOf } from "../craft/advice.js";
 
 // 最後の一枚だけ差し替える。工程中の「次へ」の札は本編のままにする。
@@ -20,7 +21,9 @@ export function showResult(cs, step) {
   const tabs = ["工程の評価", "一台の特性"].map((text, index) => el("button", {
     text, onclick() { SE.click(); select(index); },
   }));
+  const tip = el("p");
   function select(index) {
+    tip.textContent = index && cs.leafProperties ? blendSummary(cs) : improvementOf(cs);
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
     const rows = index ? taste : work;
     stats.replaceChildren(...rows.filter(([, value]) => Number.isFinite(value)).map(([name, value]) =>
@@ -42,7 +45,7 @@ export function showResult(cs, step) {
   ]);
   const review = el("section.ar-review", [
     el("nav", { "aria-label": "評価の切り替え" }, tabs),
-    stats, el("p", improvementOf(cs)),
+    stats, tip,
     el("a.ar-again", { text: "もう一台作る", href: "astra.html" }),
     el("a.ar-return", full ? { text: "タイトルへ", href: "./" } : { text: "同じ工程から遊ぶ", href: location.href }),
   ]);

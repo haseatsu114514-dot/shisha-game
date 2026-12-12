@@ -837,7 +837,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const duration = autoSkill() ? 120 : DRAW_MS[z.id] * (deep ? 1.5 : 1);
     const heat = pullHeat(delta);
     if (runawayLanding) {
-      applyLeafDamage(cs.leaf, RUNAWAY_TUNING.leafDamage);
+      applyLeafDamage(cs.leaf, RUNAWAY_TUNING.leafDamage / (cs.leafProperties?.lifeScale(cs.mixInfo?.total) ?? 1));
       bands = temperatureBands(cs); ideal = bands.ideal;
       setBenchLeaf(cs, true);
     }

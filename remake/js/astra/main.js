@@ -11,7 +11,7 @@ import { steamEnvironment } from "../craft/steam-climate.js";
 import { initCraftStage } from "../craft/stage-layout.js";
 import { newSession, openBench } from "../craft/session.js";
 import { newCarePracticeSession, CRAFT_STEPS } from "../craft/practice.js";
-import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "../craft/steps.js";
+import { evaluateMix, stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
 import { runHoles } from "../craft/holes.js";
 import { runHeat } from "../craft/heat.js";
@@ -20,6 +20,10 @@ import { ATTACK_UNLOCK } from "../craft/attack-training.js";
 import { runPull, runCare } from "../craft/pull.js";
 import { finalize } from "../craft/score.js";
 import { prepareOpening, playOpening, warmOpening } from "./opening.js";
+import { installTime } from "./time.js";
+import { installBlend } from "./blend.js";
+import { leafHeat, leafSteamTarget } from "./leaf-heat.js";
+import { leafProperties } from "./leaf-properties.js";
 import { installDodge } from "./steam.js";
 import { installPull } from "./pull.js";
 import { createWaterSound } from "./water-sound.js";
@@ -66,7 +70,9 @@ export async function boot() {
   initCraftStage();
   const query = new URLSearchParams(location.search);
   const requested = query.get("step");
-  const step = ["steam", "pull", "care"].includes(requested) ? requested : "full";
+  const step = ["timer", "steam", "pull", "care"].includes(requested) ? requested : "full";
+  const fromTimer = step === "timer";
+  const withBlend = step === "full" || fromTimer;
   if (step === "full") prepareOpening();
   let promotions, cs;
   const waterSound = createWaterSound();
@@ -94,16 +100,35 @@ export async function boot() {
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 50]));
   state.flags[ATTACK_UNLOCK] = true;
 
+  if (withBlend) {
+    // 標準の12gから、ストレートハガルの上限20gまで同じ器で比べる。
+    if (!state.owned.includes("suyaki_hagal")) state.owned.push("suyaki_hagal");
+    state.equip.bowl = "suyaki_hagal";
+  }
   cs = trialSession(step);
+  if (withBlend) {
+    cs.leafProperties = leafProperties;
+    cs.leafHeat = leafHeat;
+    if (fromTimer) {
+      // 量だけを比べる入口。通常の一台ごとの揺らぎを中央値に固定し、同じ比率・火力・室温で試す。
+      const grams = query.get("grams") === "20" ? 20 : 12;
+      cs.mix = { lemon: grams * .75, mint: grams * .25 };
+      cs.mixInfo = evaluateMix(cs);
+      cs.steamSeconds = leafSteamTarget(grams);
+      cs.steamVariation = { offset: 0, transfer: 1 };
+      Object.assign(cs.steamPrediction, cs.steamVariation);
+    } else installBlend(cs);
+  }
+  if (withBlend || step === "steam") installTime(cs);
   // 初日は晴れ。比較リンクは同じ室温の2日目の抽選を、一台の温度計算にだけ渡す。
   // 街の天気を切り替えると、開始後も店の雨音がループし、タブ復帰で再開してしまう。
-  const weather = query.get("weather");
-  if (step === "full" && (weather === "rain" || weather === "sun")) {
+  const weather = fromTimer ? "sun" : query.get("weather");
+  if (withBlend && (weather === "rain" || weather === "sun")) {
     const day = 2, weatherSeed = weather === "rain" ? 4 : 16;
     const rainy = rainyFor({ ...state, day, weatherSeed });
     Object.assign(cs.environment, steamEnvironment(rainy, day, weatherSeed, timeOfDay()));
   }
-  const first = { full: "setup", steam: "steam", pull: "pull", care: "care1" }[step];
+  const first = { full: "setup", timer: "steam", steam: "steam", pull: "pull", care: "care1" }[step];
   const steps = CRAFT_STEPS.slice(CRAFT_STEPS.findIndex(([id]) => id === first));
   const bench = openBench(cs, { steps, entryStep: first });
   promotions = installPromotions(bench);
@@ -122,9 +147,9 @@ export async function boot() {
     await runHoles(cs);
     await stepPlace(cs);
     await runHeat(cs);
-    await stepSteamTime(cs);
   }
-  if (step === "full" || step === "steam") await runSteamDodge(cs);
+  if (withBlend) await stepSteamTime(cs);
+  if (withBlend || step === "steam") await runSteamDodge(cs);
   if (step !== "care") await runPull(cs);
   for (const round of [1, 2]) {
     if (cs.failed) break;
