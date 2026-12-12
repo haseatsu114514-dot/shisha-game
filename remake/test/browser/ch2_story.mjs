@@ -236,9 +236,9 @@ await suite('ch2-story', async check => {
   await check('legacy-volk-records-kept-without-chapter2-entrance', async page => {
     await seed(page, { legacyVolk: true }); await atMap(page, 4, 0);
     await travelToCity(page,'widehanga');
-    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(), 5);
+    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(), 6);
     assert.deepEqual((await page.locator('.spot-pin').evaluateAll(nodes=>nodes.map(n=>n.dataset.test))).sort(),
-      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','station-open'].sort());
+      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','pin-ch2_tournament_hall','station-open'].sort());
     assert.equal(await page.locator(t('pin-ch2_volk')).count(), 0);
     assert.equal(await page.locator(t('pin-trpg_bar')).count(), 0, 'TRPG bar waits for クラウド introduction');
     const logos = await page.locator('.store-logo img').evaluateAll(async imgs => {
