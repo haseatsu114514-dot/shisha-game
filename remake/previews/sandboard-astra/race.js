@@ -5,22 +5,25 @@ import {
   comboMultiplier, curveAt, flowAt, nearReward, recoverWindow, rubberCaps, tierOf,
 } from "../../js/minigames/desert-ride-model.js";
 
+import { gradeAt } from "./course.js";
+export { buildCourse, generateCourse, gradeAt, pickCourse, practiceCourse } from "./course.js";
+
 export {
   CARVE, COURSE, COURSE_PACKS, DEFAULT_SEED, DISPLAY, EDGE, FALL, NEAR, PLAYER,
   PRACTICE_CURVE, PRACTICE_FLOW, PRACTICE_LESSONS, PRACTICE_WALL, RANKS, RULES_VERSION,
-  SCORE, buildCourse, comboMultiplier, curveAt, desertBestKey, desertDisplayBests,
-  flowAt, generateCourse, headingAt, lateralAt, offsetAt, pickCourse, practiceCourse,
+  SCORE, comboMultiplier, curveAt, desertBestKey, desertDisplayBests,
+  flowAt, headingAt, lateralAt, offsetAt,
   rankOf, readResult, recoverWindow, rng, summary, tierOf, toKmh, toMeters, upcomingCurve,
 } from "../../js/minigames/desert-ride-model.js";
 
 // 試遊版だけの調整。表示倍率・コース長・ゲージ消費・トリックの配点はそのまま。
 export const SPEED = Object.freeze({
-  ...BASE_SPEED, start: 18, min: 10, max: 38, accel: 2.4, boost: 53, boostAccel: 48,
+  ...BASE_SPEED, start: 18, min: 10, max: 38, accel: 2.4, boost: 53, boostAccel: 48, overdrive: 62,
   overDecay: 15, landingBoost: 5, edgeDrag: 8.4,
 });
 // PERFECTなら最初の着地だけで25%に届く。0.85 × (0.05 + 0.25) = 0.255。
 export const BOOST = Object.freeze({ ...BASE_BOOST, perfect: .25 });
-export const FLOW = Object.freeze({ ...BASE_FLOW, cap: 46, accel: 17 });
+export const FLOW = Object.freeze({ ...BASE_FLOW, cap: 53, accel: 60 });
 export const SPIN = Object.freeze({ ...BASE_SPIN, rate: 2, finishRate: 4.2 });
 export const JUMP = Object.freeze({
   ...BASE_JUMP, bigHeight: 2.85, speedHeight: 1.35, hopHeight: 1.42, hopSpeedHeight: .58,
@@ -31,7 +34,7 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
 const lerp = (a, b, u) => a + (b - a) * u;
 const counters = [
   "bigJumps", "hops", "perfect", "good", "plain", "nearMiss", "edgeTime", "bounces", "airTime", "tricks",
-  "bestTrick", "spinFalls", "boosts", "boostsLost", "smashed", "recoveries", "carves", "carveTime", "flows", "flowTime",
+  "bestTrick", "spinFalls", "boosts", "boostsLost", "smashed", "recoveries", "carves", "carveTime", "flows", "flowTime", "bolts", "topSpeed",
 ];
 
 export function createGame(course, { rival = null, charge = 1, tier = rival?.tier ?? null } = {}) {
@@ -40,7 +43,7 @@ export function createGame(course, { rival = null, charge = 1, tier = rival?.tie
     rival, rivalClock: 0, rivalRate: 1, rivalFinishT: null, race: null,
     passed: new Set(), smashedRocks: new Set(), events: [], finished: false, finishTime: null,
     score: 0, combo: 0, maxCombo: 0, stats: Object.fromEntries(counters.map(key => [key, 0])),
-    inFlow: null, flowLift: false, carving: false, carveT: 0,
+    boltIndex: 0, inFlow: null, momentum: false, carving: false, carveT: 0,
     gauge: 0, chargeRate: charge, chargedAt: 0, boostT: 0,
     falls: 0, fallT: 0, fallReason: null, fallAt: -Infinity, preFallGauge: 0,
     airKind: null, air: 0, airTotal: 0, airPeak: 0, lastJumpT: -Infinity, landingPress: null, landedAt: null,
@@ -112,6 +115,7 @@ function fall(g, reason, x = g.x) {
   g.gauge -= Math.min(BOOST.fallLoss, g.gauge / 2);
   g.score += FALL.points;
   g.boostT = g.vx = g.combo = 0;
+  g.momentum = false;
   notify(g, "fall", { reason, x, points: FALL.points });
 }
 
@@ -138,12 +142,12 @@ export function jumpPeak(speed, kind = "big") {
 function hangTime(g) {
   const hang = JUMP.bigAir * (JUMP.airFloor + JUMP.airGain * Math.min(1, g.speed / SPEED.max));
   // 連続台は間隔が72m。最高速でも次の踏み切りの入力時間を残す。
-  const top = g.boostT || g.gauge >= BOOST.minGauge ? SPEED.boost : Math.max(SPEED.max, g.speed);
+  const top = Math.max(g.speed, g.boostT || g.gauge >= BOOST.minGauge ? 56 : 44);
   const list = g.course.features;
   const next = g.passed.size + (g.airKind === "bounce" ? 0 : 1);
   const ramp = list[next];
   if (ramp?.kind !== "bump") return hang;
-  return Math.min(hang, Math.max(1.2, (ramp.z - g.z) / top - .2));
+  return Math.min(hang, Math.max(1.1, (ramp.z - g.z) / top - .18));
 }
 
 function takeoff(g, kind) {
@@ -231,7 +235,22 @@ function land(g) {
   }
 }
 
-export const smashing = g => g.boostT > 0 || (!g.flowLift && g.speed > SPEED.max + 3);
+export const smashing = g => g.boostT > 0 || g.momentum;
+
+// 稲妻は個人ごとに拾える。加速中は残り時間を直接延長し、余る分は次のゲージへ送る。
+function collect(g, prev) {
+  const items = g.course.bolts;
+  while (items && g.boltIndex < items.length && items[g.boltIndex].z <= g.z) {
+    const { x, z, half } = items[g.boltIndex++];
+    if (z <= prev || g.fallT || Math.abs(x - g.x) > half) continue;
+    const before = g.gauge;
+    const extended = g.boostT ? Math.min(BOOST.duration - g.boostT, BOOST.duration * .25) : 0;
+    g.boostT += extended;
+    chargeBoost(g, .25 - extended / BOOST.duration);
+    g.stats.bolts++;
+    notify(g, "bolt", { x, z, extended, gained: g.gauge - before });
+  }
+}
 
 function rock(g, f) {
   const dx = Math.abs(g.x - f.x);
@@ -287,11 +306,14 @@ function glide(g, dt) {
   if (flow) g.stats.flowTime += dt;
   const deep = edge && (!g.air || g.airKind === "hop");
   if (!g.fallT) {
-    const top = g.boostT ? SPEED.boost : flow ? FLOW.cap : SPEED.max;
-    const accel = g.boostT ? SPEED.boostAccel : flow ? FLOW.accel : SPEED.accel;
+    const slope = (gradeAt(g.course, g.z) - 10) / 18;
+    const normal = SPEED.max + 6 * slope;
+    const top = flow ? (g.boostT ? SPEED.overdrive - 2 : FLOW.cap) + 2 * slope
+      : g.boostT ? SPEED.boost + 3 * slope : normal;
+    const accel = flow ? FLOW.accel + 12 * slope : g.boostT ? SPEED.boostAccel + 12 * slope : SPEED.accel + 3.2 * slope;
     g.speed += clamp(top - g.speed, -SPEED.overDecay * dt, accel * dt);
-    if (g.boostT || g.speed <= SPEED.max + 3) g.flowLift = false;
-    else if (flow && g.speed <= FLOW.cap) g.flowLift = true;
+    // 急斜面や加速床だけで岩を砕けないよう、ブーストの余勢を別に記録する。
+    g.momentum = !!g.boostT || (g.momentum && !flow && g.speed > normal + 3);
   }
   if (g.boostT) {
     g.boostT = deep ? 0 : Math.max(0, g.boostT - dt);
@@ -355,11 +377,14 @@ function finish(g) {
 export function step(g, input, dt) {
   if (g.finished || !(dt > 0)) return g;
   dt = Math.min(dt, 0.05);
+  // 長押し中は残りわずかで次の分を使う。立て直しだけは転倒後の押し直しで判定。
+  if (input?.boost && !g.fallT && Math.abs(g.x) <= EDGE && g.boostT < .15 && g.gauge >= BOOST.minGauge) boost(g);
   const prev = g.z;
   g.t += dt;
   const axis = Number.isFinite(input?.steer) ? input.steer : Number(!!input?.right) - Number(!!input?.left);
   g.steer = g.fallT ? 0 : clamp(axis, -1, 1);
   glide(g, dt);
+  g.stats.topSpeed = Math.max(g.speed,g.stats.topSpeed);
   if (g.airKind === "big") spin(g, Math.sign(g.steer), Math.min(dt, g.air));
   steer(g, dt);
   g.z += g.speed * dt;
@@ -370,6 +395,7 @@ export function step(g, input, dt) {
     if (g.air <= 0) land(g);
   }
   cross(g, prev);
+  collect(g, prev);
   if (g.rival) pace(g, dt);
   if (g.z >= g.course.length) finish(g);
   return g;
@@ -383,7 +409,9 @@ export function botControl(g, skill = "expert", memo = {}) {
   let target = g.z < 90 ? memo.startX ?? lane : lane + 0.28 * Math.sin(g.z / 61);
   if (expert) {
     const stream = g.course.flows?.find(f => f.z + f.length > g.z && f.z < g.z + 40);
+    const item = g.course.bolts?.[g.boltIndex];
     if (stream) target = stream.x;
+    else if (item && item.z - g.z < 48) target = item.x;
   }
   const aim = target - g.x - g.vx * 0.2;
   let axis = Math.abs(aim) > 0.04 ? Math.sign(aim) : 0;
@@ -423,14 +451,21 @@ export function botStep(g, skill, memo, dt = 1 / 60) {
 
 // スタート前に30Hzの軌跡を作る。レース中は再計算せず、2点間の位置と姿勢だけ補間する。
 const HZ = 30;
+// 台と稲妻の位置を狙う上級は360°、なるは720°。新しい加速ラインに合わせた発進と貯まり方。
+const rivals = {
+  easy: { launch: 17.4, charge: .75 },
+  normal: { launch: SPEED.start },
+  hard: { launch: 17, charge: .94, lane: 0 },
+  naru: { launch: 17.8, lane: .4 },
+};
 export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   if (who !== "naru") who = "noor";
   const tune = who === "noor" ? TIER_TUNING[tierOf(tier)] : null;
-  const plan = { ...RIVALS[who], ...tune?.noor };
+  const plan = { ...RIVALS[who], ...tune?.noor, ...rivals[tune ? tierOf(tier) : "naru"] };
   const g = createGame(course, { charge: plan.charge });
   g.x = plan.startX;
-  plan.lane = plan.only360 ? -0.25 : plan.startX;
-  g.speed = SPEED.start * (plan.startSpeed / BASE_SPEED.start);
+  plan.lane ??= g.x;
+  g.speed = plan.launch;
   const samples = [];
   for (let frame = 0; ; frame++) {
     if (frame % 2 === 0 || g.finished) {
@@ -441,7 +476,7 @@ export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
     botStep(g, plan.skill, plan);
   }
   return {
-    who, samples, tier: tune && tierOf(tier), finishTime: g.t, falls: g.falls,
+    who, samples, tier: tune && tierOf(tier), finishTime: g.t, falls: g.falls, stats: g.stats,
     easeOff: plan.easeOff !== false, rubber: { ...RUBBER, ...tune?.rubber },
   };
 }

@@ -84,7 +84,7 @@ async function start(practice, retry = false) {
     render();
     run();
     if (document.hidden) interrupt();
-    else if (countdown) sound.cue("count");
+    else if (countdown) sound.cue("count", 3);
   } catch (err) {
     if (generation !== token) return;
     console.error(err);
@@ -125,7 +125,7 @@ function finish() {
 }
 function end() {
   play.hidden = true;
-  show("results", results(result, record, unlocked, !!params.get("course")));
+  show("results", results(result, record, unlocked, !!params.get("course"), g.stats));
 }
 function render() {
   const rival = g.rival && rivalAt(g.rival,g.rivalClock+coast);
@@ -141,7 +141,7 @@ function tick(now) {
     const index = Math.ceil(countdown/beat);
     countdown = Math.max(0,countdown-elapsed);
     if (index !== Math.ceil(countdown/beat)) {
-      sound.cue(countdown ? "count" : "go");
+      sound.cue(countdown ? "count" : "go", Math.ceil(countdown/beat));
       render();
     }
   } else if (g.finished) {

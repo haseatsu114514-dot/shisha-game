@@ -1,6 +1,8 @@
-import { canJumpBig, canRecover, JUMP, toKmh, toMeters, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
+import { signal } from "./start-signal.js";
+import { createChatter } from "./chatter.js";
+import { gradeAt, canJumpBig, canRecover, JUMP, toKmh, toMeters, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
 import { clock, number, label } from "./menu.js";
-import { rivalName } from "./art.js";
+import { rivalName, face } from "./art.js";
 import { icon } from "./icons.js";
 
 function hint(g) {
@@ -22,7 +24,7 @@ function hint(g) {
   if (g.z < lesson.recover) return "25%でブーストが使えるよ。岩を砕いてみて！";
   if (g.z < 950) return "岩で転んでも、すぐにブーストを押せば起き上がれるよ。";
   if (g.z < 1230) return "左カーブ！ 左を少しずつ押すと、ゲージもたまるよ。";
-  if (g.z < 1380) return "真ん中の金色の砂に乗るだけで加速するよ！";
+  if (g.z < 1380) return "稲妻を取って、金色の砂でブースト！ 一気に加速するよ！";
   return "ゴールまであと少し！";
 }
 
@@ -41,7 +43,9 @@ export function createHud(play) {
   const buttons = Object.fromEntries([...play.querySelectorAll("[data-key]")].map(el => [el.dataset.key, el]));
   const tip = nodes.lesson.querySelector("span");
   const completion = nodes.done, enemy = nodes.other;
-  let notice, until, priority, countdown;
+  const chatter = createChatter();
+  const portrait = nodes.voice.querySelector("img"), bubble = nodes.voice.querySelector("span");
+  let notice, until, priority, countdown, pickupUntil;
 
   for (const key of ["left","right"]) buttons[key].innerHTML = icon(key);
   function button(key, type, text) {
@@ -54,6 +58,16 @@ export function createHud(play) {
   function reset(g) {
     notice = ""; until = priority = 0; countdown = "";
     set(nodes.count, "");
+    chatter.reset(g);
+    nodes.voice.hidden = true;
+    portrait.removeAttribute("src");
+    if (g.rival) {
+      portrait.src = face(g.rival.who);
+      portrait.alt = rivalName(g.rival.who);
+      nodes.voice.classList.toggle("extra",g.rival.who === "naru");
+    }
+    pickupUntil = 0;
+    set(nodes.charge,"");
     play.hidden = false;
     nodes.lesson.hidden = !g.course.practice;
     enemy.hidden = !g.rival;
@@ -68,6 +82,12 @@ export function createHud(play) {
   }
 
   function event(e,g) {
+    chatter.event(e,g);
+    if (e.kind === "bolt") {
+      pickupUntil = e.t + .88;
+      set(nodes.charge, e.extended > 0 ? "延長 +" + Number(e.extended.toFixed(2)) + "秒" :
+        e.gained > 0 ? "チャージ +" + Math.round(e.gained*100) + "%" : "FULL");
+    }
     const pts = e.points ? " +" + number(e.points) : "";
     if (e.kind === "fall") announce(e.reason === "spin" ? "回転オーバー" : "転倒 −150",e.t,4,.75);
     if (e.kind === "land" && landing[e.grade]) {
@@ -80,8 +100,19 @@ export function createHud(play) {
   function render(g, r, message) {
     if (message !== countdown) {
       countdown = message;
-      set(nodes.count,message);
+      nodes.count.innerHTML = signal(message);
     }
+    const phrase = !message && r ? chatter.line(g,r) : "";
+    nodes.voice.hidden = !phrase;
+    if (phrase) set(bubble,phrase);
+    if (pickupUntil && g.t >= pickupUntil) {
+      set(nodes.charge,"");
+      pickupUntil = 0;
+    }
+    const angle = Math.round(gradeAt(g.course,g.z));
+    set(nodes.angle,angle+"°");
+    nodes.pitch.classList.toggle("steep", angle >= 23);
+    set(nodes.power, g.inFlow ? g.boostT ? "MAX BOOST" : "加速中" : g.boostT ? "BOOST" : "");
     const progress = g.z / g.course.length;
     completion.style.transform = "scaleX(" + progress + ")";
     if (r) {
@@ -101,7 +132,7 @@ export function createHud(play) {
       g.z < lesson.boost ? "トリック" : g.z < lesson.recover ? "ブースト" : g.z < 950 ? "復帰" :
       g.z < 1230 ? "カーブ" : "砂流れ");
     set(nodes.time,clock(g.t));
-    set(nodes.chain,r && g.combo >= 2 ? g.combo + " COMBO" : "");
+    set(nodes.chain,r && !phrase && g.combo >= 2 ? g.combo + " COMBO" : "");
     const jump = canJumpBig(g), hop = g.airKind === "hop", big = g.airKind === "big";
     const landingNow = big && g.air <= JUMP.landingWindow;
     const recover = canRecover(g);
@@ -132,6 +163,7 @@ export function createHud(play) {
     }
     const hit = /PERFECT|GOOD|BOOST|粉砕|復帰/.test(call);
     nodes.call.classList.toggle("hit",hit);
+    nodes.call.classList.toggle("lower",!!phrase);
     nodes.call.classList.toggle("trick",hit || !!(big && g.rot));
     set(nodes.call,call);
   }

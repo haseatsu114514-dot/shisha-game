@@ -1,6 +1,7 @@
+import { drawHajime } from "./rider.js";
 import { whirl, jet, burst, speedLines } from "./effects.js";
 import { DESERT_ART, riderPose, spinFrames } from "../../js/minigames/desert-ride-art.js";
-import { curveAt, lateralAt, jumpHeight, rng, EDGE } from "./race.js";
+import { gradeAt, curveAt, lateralAt, jumpHeight, rng, EDGE } from "./race.js";
 import { rivalName } from "./art.js";
 
 const ink = "#101934", aqua = "#4efbff", gold = "#ffe323";
@@ -67,12 +68,6 @@ function dunes() {
   return c.canvas;
 }
 
-// Height differences in camera space. The long descent flattens into bowls and
-// rolls over short lips. Use the same surface for the board, shadows and gates.
-function contour(z) {
-  return Math.sin(z / 23) * .06 + Math.sin(z / 9 + 1) * .012;
-}
-
 export function createWorld(canvas, art) {
   const c = canvas.getContext("2d", { alpha: false });
   const texture = dunes(), props = roadside(art.props);
@@ -81,7 +76,9 @@ export function createWorld(canvas, art) {
   const random = rng(25);
   let h, front, skyline, cameraX, origin, course, reach, lastTime = 0;
   let shake = 0, ring = 0, reduced = false, rush = 0, shock = 0;
-  let surface, grade, roll;
+  let grade, clock, collected = 0;
+  const tracks = [];
+  let landmarks;
   const chips = [];
   function resize() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -106,9 +103,8 @@ export function createWorld(canvas, art) {
   function project(z, x = 0) {
     const d = z - origin, s = reach / (reach + d);
     const bend = d > 0 ? lateralAt(course, z, origin) * .22 / (1 + d*d/16000) : 0;
-    const elevation = (surface - contour(z)) * h;
     const w = 267 * s * (1 - rush*.11);
-    return { x: 195 + (x + bend - cameraX) * w, y: skyline + (front - skyline + elevation) * s, w, s };
+    return { x: 195 + (x + bend - cameraX) * w, y: skyline + (front - skyline) * s, w, s };
   }
   function strip(a, b, l, r, color) {
     paint(c, color, a.x + a.w*l, a.y, a.x + a.w*r, a.y, b.x + b.w*r, b.y, b.x + b.w*l, b.y);
@@ -136,7 +132,7 @@ export function createWorld(canvas, art) {
 
   // Sloping sandbanks with sharp sunlit crests and long lee-side shadows.
   function shoulder(p,z,side) {
-    const ridge = .41 + .24*Math.sin(z/19 + side*2) + .082*Math.sin(z/8);
+    const ridge = .39 + .13*Math.sin(z/68 + side*2);
     const root = p.x + p.w*side*EDGE;
     return {root, x:root+side*p.w*(.48+ridge*.85), y:p.y-p.w*ridge};
   }
@@ -153,18 +149,15 @@ export function createWorld(canvas, art) {
     const progress = origin / course.length;
     const valley = clamp((progress-.305)*23);
     const sunset = clamp((progress-.675)*23);
-    const width = Math.max(535,h*.65);
-    const pan = (390-width)/2 - (reduced ? 0 : 35*curveAt(course,origin) + 17*cameraX);
+    // One rigid panorama. Only its position changes when entering a steeper
+    // section. Keep the screen horizon level, including while steering.
+    const width = Math.max(539,h*.684);
+    const pan = (390-width)/2 - (reduced ? 0 : 24*curveAt(course,origin) + 8*cameraX);
     for (let i = 0; i < 3; i++) {
       if ((i === 0 && valley === 1) || (i === 1 && (!valley || sunset === 1)) || (i === 2 && !sunset)) continue;
       c.globalAlpha = i === 0 ? 1 : i === 1 ? valley : sunset;
-      const zoom = reduced ? 1 : 1 + clamp((progress - [0,.305,.675][i])*3)*.13 - rush*.035;
-      const sky = h * .397 * zoom;
-      const left = pan - (zoom-1)*width/2;
-      const image = vistas[i], split = Math.round(image.height * .19);
-      const top = h*(.424 + grade*.32) - sky*.8;
-      c.drawImage(image,0,0,image.width,split,left,-24,width*zoom,top+25);
-      c.drawImage(image,0,split,image.width,image.height-split,left,top,width*zoom,sky*.8);
+      const image = vistas[i], height = width * image.height / image.width;
+      c.drawImage(image,pan,h*(.434-grade*.027)-height,width,height);
     }
     c.globalAlpha = 1;
     c.fillStyle = daylight;
@@ -207,19 +200,7 @@ export function createWorld(canvas, art) {
       a = b; left = l; right = r;
     }
     c.globalAlpha = 1;
-    for (const f of course.flows) {
-      if (f.z > end || f.z + f.length < start) continue;
-      for (let i = 0; i < f.length; i += 5) {
-        const z = f.z + i;
-        if (z < start - 4) continue;
-        const a = project(z, f.x), b = project(z + 5, f.x);
-        strip(a,b,-f.half,f.half,"#ffde00aa");
-        for (const sign of [-1,1]) {
-          strip(a,b,sign*f.half,sign*(f.half+.015),"#ffffc8");
-          paint(c,"#fffed8",a.x + a.w*.15*sign,a.y,b.x,b.y,b.x,b.y+a.w*.047,a.x+a.w*.15*sign,a.y+a.w*.047);
-        }
-      }
-    }
+    for (const f of course.flows) flowStrip(f,start,end);
     // Place the palms only near the desert camp. Closely spaced flags flow
     // past the shoulders in pairs, with pennants every third gate.
     for (let z = Math.floor(end/11)*11; z > start; z -= 11) {
@@ -262,6 +243,69 @@ export function createWorld(canvas, art) {
     }
     c.globalAlpha = 1;
   }
+  // Store the last few metres in course coordinates. A jump leaves a gap
+  // in the track, and steering changes only the newest cut.
+  function wake(g) {
+    if (!g.t || reduced) { tracks.length = 0; return; }
+    if (!tracks.length || g.z > tracks[0].z + .32) {
+      tracks.unshift({z:g.z,x:g.x,air:g.air>0});
+    }
+    while (tracks.length && origin - tracks.at(-1).z > reach*.5) tracks.pop();
+    let a = project(g.z,g.x);
+    for (let i=0;i<tracks.length;i++) {
+      const entry = tracks[i], b = project(entry.z,entry.x);
+      if (!entry.air && (i ? !tracks[i-1].air : !g.air)) {
+        strip(a,b,-.065,.075,"#a53c2373");
+        strip(a,b,-.076,-.063,"#fff1acde");
+        strip(a,b,.06,.086,"#ffec9790");
+      }
+      a = b;
+    }
+    // Short, wind-scoured gouges on the ground. They pass under the rider
+    // even with no steering or boost, making the speed visible in the centre.
+    for (let z=Math.floor((origin+36)/3)*3;z>origin-5;z-=3) {
+      const x = Math.sin(2.23*z)*.68;
+      const a = project(z,x), b = project(z-1,x);
+      paint(c,"#fff2a67e",a.x,a.y,b.x-2*b.s,b.y,b.x+2*b.s,b.y);
+    }
+  }
+
+  function bolt(item) {
+    const p = project(item.z,item.x);
+    const size = p.s*1.06;
+    c.save(); c.translate(p.x,p.y); c.scale(size,size);
+    oval(c,"#8a341476",0,1,33,8);
+    c.translate(0,reduced ? -63 : -63 + 5*Math.sin(6*clock+item.z));
+    c.rotate(.095);
+    // The faceted token matches the boost icon, including at long range.
+    paint(c,"#0c132e",0,-57,48,-28,48,25,0,55,-48,25,-48,-28);
+    paint(c,"#fffa9a",0,-51,42,-25,42,23,0,48,-42,23,-42,-25);
+    paint(c,"#ff9b00",0,-44,36,-21,36,20,0,42,-36,20,-36,-21);
+    paint(c,"#ffe219",0,-44,36,-21,-36,20,-36,-21);
+    paint(c,ink,2,-33,24,-33,5,-5,23,-5,-14,35,-6,7,-22,7);
+    paint(c,"#fff",28,-49,31,-35,43,-31,31,-28,28,-14,25,-28,13,-31,25,-35);
+    c.restore();
+  }
+
+  function flowStrip(f,start,end) {
+    const length = f.z + f.length;
+    if (f.z > end || length < start) return;
+    const half = f.half;
+    for (let z=f.z; z<length; z+=6) {
+      if (z+6 < start) continue;
+      const a = project(Math.max(start,z),f.x), b = project(Math.min(z+6,length),f.x);
+      strip(a,b,-half,half,"#ff7b00e5");
+      strip(a,b,-half*.91,half*.91,"#ffde17ed");
+      for (const side of [-1,1]) {
+        const edge = side*half;
+        strip(a,b,edge,edge*1.07,"#fffde0");
+        const x = a.x + a.w*edge*.86;
+        paint(c,"#ff711f",x,a.y,b.x,b.y,b.x,b.y+(a.y-b.y)*.64,x,a.y+(a.y-b.y)*.06);
+        paint(c,"#fffdea",x,a.y,b.x,b.y,b.x,b.y+(a.y-b.y)*.32,x,a.y+(a.y-b.y)*.04);
+      }
+    }
+  }
+
   function gate(z, finish) {
     const p = project(z);
     c.save(); c.translate(p.x,p.y); c.scale(p.w/267,p.s);
@@ -318,20 +362,18 @@ export function createWorld(canvas, art) {
       }
     }
     if (!lift && r.t > 0 && !reduced) {
-      // The cut left in the sand fans out towards the trailing camera.
-      const bend = r.vx*110;
-      paint(c,"#97331552", -8,3,9,3, 78-bend,321,-23-bend,321);
-      paint(c,"#fff1b088", -11,3,-8,3,-23-bend,321,-35-bend,321);
+
       // A widening spray on either edge of the board follows the carve.
       for (let j=0;j<18;j++) {
-        const q = (r.t*3.1 + j*.31)%1, side = j%2 ? 1 : -1;
+        const q = (r.z*.11 + j*.31)%1, side = j%2 ? 1 : -1;
         c.fillStyle = j%3 ? "#fff4bfdd" : "#ffa843d1";
         c.fillRect(side*(14+q*(21+j*2))-q*r.vx*54, 12+q*(24+j*3)-Math.sin(q*Math.PI)*35, 4-q*3,4-q*3);
       }
-      const wake = Math.sin(27*r.t);
-      c.save(); c.translate(0,14); c.rotate(.12); c.drawImage(art.fxWake,-89-r.vx*45,-18,178,53+wake*6); c.restore();
-      if (Math.abs(r.vx) > .3 || r.fallT || r.boostT) c.drawImage(art.fxPlume,-76-r.vx*47,-45,152,82+wake*6);
+      const wake = Math.sin(.73*r.z);
+      c.save(); c.translate(0,14); c.rotate(.12); c.drawImage(art.fxWake,-96-r.vx*45,-12,192,59+wake*8); c.restore();
+      if (Math.abs(r.vx) > .3 || r.speed > 37 || r.fallT || r.boostT) c.drawImage(art.fxPlume,-76-r.vx*47,-45,152,82+wake*6);
     }
+    if (self && collected && !reduced) burst(c,collected,aqua);
     if (self && ring && !reduced) {
       c.strokeStyle = "#fffabb"; c.lineWidth = 6*ring;
       c.beginPath(); c.ellipse(0,0,141-111*ring,41-29*ring,0,0,tau); c.stroke();
@@ -346,26 +388,31 @@ export function createWorld(canvas, art) {
     }
     const spin = r.rot && !reduced && self;
     if (spin) whirl(c,r,true,aqua);
-    const pose = riderPose(r);
-    let key = self ? pose : who + "R" + pose.slice(1), flip = false;
-    if (r.rot) {
-      const frames = spinFrames(r.rot,who);
-      const frame = frames.fade > .5 ? frames.to : frames.from;
-      key = frame.name; flip = frame.flip;
-    }
-    const {anchor,size} = DESERT_ART[key];
-    const sizeY = (174 + (self && !reduced ? lift*6-rush*11 : 0)) * Math.min(1, h / 755);
-    const height = sizeY * (r.rot ? 1.05 : size[1]/768);
-    const width = height*size[0]/size[1];
-    if (!self) {
-      c.font = "italic bold 17px Suien"; c.textAlign = "center";
-      paint(c,ink,-42,-sizeY-10,46,-sizeY-15,35,-sizeY+11,-44,-sizeY+14,-38,-sizeY+3,-46,-sizeY+4);
-      c.fillStyle = tint; c.fillText(rivalName(who),0,-sizeY+7);
-    }
     c.save();
-    c.rotate(reduced ? 0 : r.vx*.115 + (spin ? .235*Math.sin(r.rot*tau) : 0));
-    c.scale(flip ? -1 : 1,1);
-    c.drawImage(art[key],-anchor.x*width,-anchor.y*height,width,height);
+    if (self) {
+      const pressure = reduced || lift || !r.t ? 0 : Math.sin(r.z*.18) * Math.min(1,r.speed/35);
+      const size = Math.min(1,h/755) * (1 + lift*.04 - rush*.036);
+      c.scale(size,size);
+      if (!reduced) c.rotate(r.vx*.07 + (spin ? .135*Math.sin(r.rot*tau) : pressure*.02));
+      drawHajime(c,art,r,reduced);
+    } else {
+      let key = who + "R" + riderPose(r).slice(1), flip = false;
+      if (r.rot) {
+        const frames = spinFrames(r.rot,who);
+        const frame = frames.fade > .5 ? frames.to : frames.from;
+        key = frame.name; flip = frame.flip;
+      }
+      const {anchor,size} = DESERT_ART[key];
+      const height = 158 * Math.min(1, h/755) * (r.rot ? 1.05 : size[1]/768);
+      const width = height*size[0]/size[1];
+      const y = -height*anchor.y - 24;
+      c.font = "italic bold 17px Suien"; c.textAlign = "center";
+      paint(c,ink,-42,y-9,46,y-14,35,y+12,-44,y+15,-38,y+4,-46,y+5);
+      c.fillStyle = tint; c.fillText(rivalName(who),0,y+8);
+      c.rotate(reduced ? 0 : r.vx*.115);
+      c.scale(flip ? -1 : 1,1);
+      c.drawImage(art[key],-anchor.x*width,-anchor.y*height,width,height);
+    }
     c.restore();
     if (spin) whirl(c,r,false,aqua);
     c.restore();
@@ -383,6 +430,8 @@ export function createWorld(canvas, art) {
       }
     }
     if (["boost","recover","land"].includes(e.kind)) ring = 1;
+    if (e.kind === "bolt") collected = 1;
+    if (e.kind === "flow") shock = .75;
     if (e.kind === "jump") shock = .65;
     if (e.grade === "perfect" || ["boost","recover","smash"].includes(e.kind)) {
       shock = 1;
@@ -396,30 +445,32 @@ export function createWorld(canvas, art) {
     const dt = Math.max(0,Math.min(.1,g.t+coast-lastTime));
     lastTime = g.t+coast;
     origin = g.z + 16 * Math.min(1,coast);
-    course = g.course;
+    if (course !== g.course) {
+      course = g.course;
+      landmarks = [...course.features,...course.bolts].sort((a,b) => a.z-b.z);
+    }
     rush = reduced ? 0 : Math.max(rush - dt*2.6, Math.min(1, g.boostT*6, rush + dt*6));
     const airborne = reduced ? 0 : jumpHeight(g)/4.2;
-    surface = contour(origin);
-    grade = reduced ? 0 : (surface - contour(origin+18))*.72 - airborne*.05;
-    roll = reduced ? 0 : -.038*g.vx - .024*curveAt(course,origin);
-    reach = 16 - rush*3 + airborne*2;
-    front = h*(.703 + airborne*.038 + rush*.014);
-    skyline = h*(.353 + grade*.54 + rush*.014 - (reduced ? 0 : .077*clamp(1-origin/59)));
+    // One vanishing line per slope. Depth is strictly ordered even at the
+    // crest. The horizon stays still during a jump or a burst of speed.
+    clock = g.t;
+    grade = (gradeAt(course,origin)-10)/18;
+    reach = 15.5 - rush*1.9;
+    front = h*(.693 + airborne*.032);
+    skyline = h*(.32 + grade*.054);
     cameraX = .59*g.x;
+    collected = Math.max(0,collected-dt*3.6);
     shock = Math.max(0,shock-dt*2.6);
     if (reduced) shake = ring = shock = 0;
     c.save();
     ring = Math.max(0,ring-dt*2.8);
     shake = Math.max(0,shake-dt*27);
     if (!reduced && shake) {
-      c.translate(Math.sin(g.t*94)*shake - 9, Math.cos(g.t*110)*shake - 9);
-      c.scale(1+18/390,1+18/h);
-    }
-    if (Math.abs(roll) > .002) {
-      c.translate(195,front); c.rotate(roll); c.translate(-195,-front);
+      c.translate(Math.sin(g.t*94)*shake, Math.cos(g.t*110)*shake);
     }
     ground();
     if (course.length - origin < 182 && course.length > origin - 8) gate(course.length, true);
+    wake(g);
     const d = rival && rival.z - origin;
     function opponent() {
       const pos = project(rival.z,rival.x);
@@ -435,7 +486,7 @@ export function createWorld(canvas, art) {
       c.globalAlpha = 1;
     }
     let visible = rival && d > -6 && d < 170;
-    const list = course.features;
+    const list = landmarks;
     for (let i = list.length - 1; i >= 0; i--) {
       const f = list[i], depth = f.z-origin;
       if (depth < -9) break;
@@ -443,7 +494,9 @@ export function createWorld(canvas, art) {
       if (visible && depth < d) { opponent(); visible = false; }
       c.globalAlpha = clamp((160-depth)/48);
       if (f.kind === "bump") gate(f.z,false);
-      else obstacle(f);
+      else if (f.kind === "bolt") {
+        if (depth > 0) bolt(f);
+      } else obstacle(f);
       c.globalAlpha = 1;
     }
     if (visible) opponent();

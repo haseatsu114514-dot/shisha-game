@@ -1,4 +1,5 @@
 import { face, rivalName, scenery } from "./art.js";
+import { toKmh } from "./race.js";
 import { icon } from "./icons.js";
 import { TIER_LABEL, TIERS } from "../../js/core/play-tiers.js";
 
@@ -50,19 +51,20 @@ export function pause({ muted, reduced }) {
 export function guide(locked) {
   return panel(locked ? "隠しレース" : "遊び方", "RIDER’S GUIDE", `
     <div class="guide">
-    <div><img src="${face("noor")}" alt=""><b>ヌールより先にゴール！<br>中級か上級で勝つと隠しレースへ！</b></div>
-    <p><b>左右で岩をよける　← →</b>すれすれで抜けると得点アップ。カーブは内側へ切り込もう。金色の砂に乗ると加速！</p>
+    <div><img src="${face("noor")}" alt=""><b>ヌールより先にゴール！<br>中級か上級で勝てば次の相手へ！</b></div>
+    <p><b>左右で岩をよける　← →</b>急な坂ほど速くなるよ。岩すれすれで得点アップ！ カーブは内側へ。</p>
     <p><b>跳んで、回って、着地　Space</b>水色の台でジャンプ。空中で左右を押して回転し、着地前に離す。輪が重なったらもう一度押して着地！</p>
-    <p><b>ブーストで岩を砕く　↓</b>ゲージが25%以上で発動。深い砂に入ると止まるよ。岩で転んだら残量が少なくても押して復帰！</p>
+    <p><b>ブーストで岩を砕く　↓</b>25%から発動。押し続けると次の分も使うよ。深い砂で停止。岩で転んだ直後は押し直して復帰！</p>
+    <p><b>稲妻と金色の砂を狙う</b>稲妻で25%補給。ブースト中なら0.75秒延長。金色の砂でブーストを使うと最高速に！</p>
     </div>${btn("home", "戻る", "primary")}`);
 }
 
-export function results(r, record, unlocked, pinned) {
+export function results(r, record, unlocked, pinned, stats) {
   const duel = r.race;
   const winner = duel?.won;
   const title = duel ? (winner ? "VICTORY" : "FINISH") : "練習完了";
   const stat = (label, value) => `<div><span>${label}</span><b>${value}</b></div>`;
-  const grid = `<div class="stats">${stat("最高コンボ", r.maxCombo)}${stat("最大回転", r.bestTrick + "°")}${stat("完璧な着地", r.perfect)}${stat("ブースト", r.boosts)}${stat("岩の粉砕", r.smashed)}${stat("転倒", r.falls)}</div>`;
+  const grid = `<div class="stats">${stat("最高速度", Math.round(toKmh(stats.topSpeed))+" km/h")}${stat("稲妻", stats.bolts)}${stat("最高コンボ", r.maxCombo)}${stat("最大回転", r.bestTrick + "°")}${stat("完璧な着地", r.perfect)}${stat("ブースト", r.boosts)}${stat("岩の粉砕", r.smashed)}${stat("転倒", r.falls)}</div>`;
   const player = [face("hajime"), "はじめ", r.time];
   const opponent = duel && [face(duel.who), rivalName(duel.who), duel.rivalTime];
   const vs = duel ? `<div class="outcome">

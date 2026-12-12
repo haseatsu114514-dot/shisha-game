@@ -12,6 +12,7 @@ export function createSound() {
   const se = createDesertRideSe();
   let muted = false, paused = false, track = null, release = null;
   let nextMotion, zapAt, half, carving, trick, diving, fullSpeed, lead, passAt, lastBrace;
+  let lastBolt, streak;
 
   // タッチ操作からも呼ぶ。iOSの再生待ちや音声割り込みからの復帰は共通処理に任せる。
   function unlock() {
@@ -47,19 +48,24 @@ export function createSound() {
     half = carving = nextMotion = lead = trick = 0;
     diving = fullSpeed = false;
     lastBrace = -1;
+    lastBolt = -2;
+    streak = 0;
     passAt = 3;
     zapAt = .4;
     sync();
   }
 
-  function cue(name) {
+  function cue(name, count = 3) {
     if (name === "finish" || name === "win" || name === "lose") se.stop();
     if (muted || paused) return;
     switch (name) {
       case "select": SE.select(); break;
       case "back": SE.cancel(); break;
-      case "count": SE.count(); break;
-      case "go": SE.perfect(); SE.swish(); break;
+      case "count":
+        SE.tick();
+        SE.kujiNote((3 - count) * 2);
+        break;
+      case "go": SE.hit(); SE.perfect(); SE.swish(); break;
       case "finish": SE.reelWin(); break;
       case "win": se.play("goal", .7); break;
       case "lose": se.cue("overtaken", { gain: .5 }); break;
@@ -104,7 +110,19 @@ export function createSound() {
         if (e.combo && e.combo % 5 === 0) SE.chain(e.combo);
         break;
       case "carve": se.cue("carve", { n: ++carving, gain: .24 }); break;
-      case "flow": se.play("carve", .31, 1.2); SE.swish(); break;
+      case "bolt":
+        // 一列の稲妻を続けて取るたびに、一音ずつ高く。加速延長の時だけ放電音を重ねる。
+        streak = e.t - lastBolt < 1.2 ? Math.min(streak + 1, 3) : 0;
+        lastBolt = e.t;
+        zapAt = e.t + .85;
+        SE.mixGram(.2 + .22 * streak);
+        if (e.extended > 0) se.play("zap1", .18, 1 + .14 * streak);
+        break;
+      case "flow":
+        se.play("carve", .26, 1.28);
+        SE.pugo();
+        SE.swish();
+        break;
       case "gaugeFull": se.play("thunder", .43); zapAt = e.t + .75; break;
       case "boost":
         se.play("boost", .48);
@@ -166,7 +184,7 @@ export function createSound() {
       speed: speed * rush,
       grounded: g.air <= 0 && g.fallT <= 0,
       carve: g.inFlow || g.carving ? 1 : Math.abs(g.vx),
-      boost: Math.min(1, g.boostT * 2.5) * Math.min(1, speed) * Math.min(1, rush),
+      boost: Math.max(g.inFlow ? .32 : 0, Math.min(1, g.boostT * 2.5)) * Math.min(1, speed, rush),
     });
   }
 
