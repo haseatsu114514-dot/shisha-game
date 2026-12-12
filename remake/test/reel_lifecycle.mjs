@@ -247,6 +247,29 @@ try {
   }), { xp: oldBonus.xp, stats: oldBonus.stats }, "旧形式の結果から追加の報酬を付与した");
   assert.deepEqual(errors, [], "bonus failure spin: browser errors");
   console.log("[reel lifecycle] bonus presentation failure does not wedge the reel: PASS");
+
+  // フリーズの飛行中にセーブを切り替えても、古い画面や当選を持ち越さない。
+  await page.evaluate(() => {
+    const { core, reel } = window.reelProbe;
+    Object.assign(core.state.reel, { settingGuideDone: true, lock: { count: core.state.reel.count, role: "freeze", cue: "" } });
+    reel.onAction({ spent: 10, xp: 70 });
+    window.longFreeze = reel.presentNow();
+  });
+  await page.locator(".rc-flight").waitFor({ timeout: 10000 });
+  const fresh = await page.evaluate(() => {
+    const { core } = window.reelProbe;
+    core.newGame();
+    return { reel: core.state.reel, xp: core.state.growth?.xp };
+  });
+  await page.locator(".reel-cutin").waitFor({ state: "detached", timeout: 1000 });
+  await waitForSpin(page.evaluate(() => window.longFreeze), "interrupted freeze");
+  assert.deepEqual(await page.evaluate(() => {
+    const { core } = window.reelProbe;
+    return { reel: core.state.reel, xp: core.state.growth?.xp };
+  }), fresh);
+  assert.equal(await page.locator(".reel-cutin, .power-loss, .reel-night").count(), 0);
+  assert.deepEqual(errors, []);
+  console.log("[reel lifecycle] switching saves during the movie cancels the freeze: PASS");
   await page.close();
 
   for (const touch of [false, true]) for (const preview of [false, true]) await checkInstallation(`first-spin-${preview ? "exp" : "legacy"}-${touch ? "touch" : "pc"}`, async ({ page, readIntro, finish, assertGuide }) => {

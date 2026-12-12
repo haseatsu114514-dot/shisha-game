@@ -10,7 +10,8 @@ const cases = [
   { name: "gain", before: 80, role: "bell", gain: 15 },
   { name: "boundary", before: 190, role: "bell", gain: 15 },
   { name: "multiple-levels", before: 200, role: "big", actionXp: 250, gain: 500 },
-  { name: "push-reg", before: 80, role: "reg", actionXp: 70, gain: 70, width: 320, height: 568, push: true },
+  { name: "auto-reg", before: 80, role: "reg", actionXp: 70, gain: 70, width: 320, height: 568 },
+  { name: "auto-freeze", before: 80, role: "freeze", actionXp: 30, gain: 90 },
   { name: "max-level", before: "max", role: "bell", gain: 15 },
   { name: "reduced-motion", before: 190, role: "bell", gain: 15, reduced: true },
   { name: "short-portrait", before: 190, role: "bell", gain: 15, height: 664 },
@@ -59,6 +60,7 @@ await suite("slot-growth", async check => {
           level: node?.querySelector('.rw-growth-level')?.textContent,
           arc: gain ? parseFloat(getComputedStyle(gain).strokeDasharray) : 0,
           box: node?.getBoundingClientRect().toJSON() ?? null,
+          badge: node && document.querySelector(".rc-exp-count")?.getBoundingClientRect().toJSON(),
         });
         // 台が閉じた後もリングが残っていれば、消えるまで位置を見続ける。
         if (!slotGrowthProbe.done || node) requestAnimationFrame(sample);
@@ -67,24 +69,36 @@ await suite("slot-growth", async check => {
       window.slotGrowthTask = reel.presentNow().finally(() => { slotGrowthProbe.done = true; });
       return { before, after: before + test.gain, level: growth.levelForExp(before + test.gain), old: growth.levelForExp(before) };
     }, test);
-    if (test.push) {
-      const button = page.getByRole("button", { name: "リール演出を進める" });
+    if (test.role === "reg") {
       await page.locator(".rc-board.reach .rc-reach-sign").waitFor();
       assert.equal(await page.locator(".rc-strip.spinning").count(), 1);
-      const bounds = await button.boundingBox();
-      assert(bounds && bounds.height >= 44 && bounds.width >= 44);
-      const start = Date.now();
-      for (let i = 0; i < 3; i++) {
-        await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-      }
-      await page.locator(".rc-board.done.reg").waitFor();
-      assert(Date.now() - start < 2500, "PUSHで右リールの待ちが短縮されない");
-      assert.equal(await button.isVisible(), false);
+      assert.equal(await page.locator(".rc-push, .rw-stop, .rc-board button").count(), 0);
+      await page.locator(".rc-board.done.reg").waitFor({ timeout: 5000 });
+    }
+    if (test.role === "freeze") {
+      const reels = page.locator(".reel-widget.power-loss .rw-strip");
+      await reels.first().waitFor();
+      const positions = () => reels.evaluateAll(nodes => nodes.map(node =>
+        Math.abs(new DOMMatrixReadOnly(getComputedStyle(node).transform).m42) / 26));
+      const jam = await positions();
+      assert.equal(jam.length, 3);
+      assert(jam.every(p => Math.abs(p - Math.round(p)) > .1), "図柄の途中で止まっていない");
+      assert.equal(new Set(jam.map(p => (p % 1).toFixed(1))).size, 3, "3本の境目が揃っている");
+      await page.waitForTimeout(1000);
+      assert.deepEqual(await positions(), jam);
+      assert.equal(await page.locator(".rc-freeze-text, .rc-flight, .rc-board").count(), 0);
+      await page.locator(".rc-freeze-text .rc-boot-bar").waitFor();
+      await page.locator("canvas.rc-flight").waitFor();
+      assert.equal(await page.evaluate(() => slotGrowthProbe.core.state.growth.xp), expected.before);
+      await page.locator(".rc-board.done.freeze").waitFor();
+      assert.equal(await page.locator(".rc-flight, .power-loss, .rc-freeze-text").count(), 0);
+      assert.equal(await page.evaluate(() => slotGrowthProbe.core.state.reel.note.freezeLog.length), 1);
+    }
+    if (["reg", "freeze", "big"].includes(test.role)) {
+      await page.locator(".rc-board.done .rc-emblem").waitFor();
+      await page.locator("canvas.rc-celebration").waitFor();
       const symbols = await page.locator(".rc-cellr.is-winning > .sym").evaluateAll(nodes => nodes.map(n => n.className));
-      assert.deepEqual(symbols, ["sym sym-seven", "sym sym-seven", "sym sym-bar"]);
-      const exp = await page.locator(".rc-exp-count").boundingBox();
-      const growth = await page.locator(card).boundingBox();
-      assert(exp && growth && exp.y + exp.height < growth.y, "EXPと成長表示の重なり");
+      assert.deepEqual(symbols, ["sym sym-seven", "sym sym-seven", test.role === "reg" ? "sym sym-bar" : "sym sym-seven"]);
     }
     if (test.gain) {
       await page.locator(`${card}.show`).waitFor();
@@ -116,8 +130,13 @@ await suite("slot-growth", async check => {
       }
     }
     await page.evaluate(() => slotGrowthTask);
+    assert.equal(await page.locator(".rc-celebration, .rc-flight, .reel-cutin").count(), 0);
     const result = await page.evaluate(() => ({ xp: slotGrowthProbe.core.state.growth.xp, samples: slotGrowthProbe.samples }));
     assert.equal(result.xp, expected.after);
+    if (["reg", "freeze", "big"].includes(test.role)) {
+      const visible = result.samples.filter(s => s.badge && s.box);
+      assert(visible.length > 0 && visible.every(s => s.badge.bottom < s.box.top), "EXPと成長表示の重なり");
+    }
     assert(result.samples.filter(s => s.spinning).every(s => s.xp === expected.before), "回転中に精算した");
     if (test.gain && !test.reduced) assert(new Set(result.samples.filter(s => s.arc > 0).map(s => s.arc.toFixed(3))).size > 2, "リングが補間されていない");
     if (!test.gain) assert(result.samples.every(s => s.level == null), "ハズレに成長表示が出た");

@@ -233,7 +233,7 @@
 .rw-strip.mirrored { transition: none; }
 .rw-strip.mirrored.spinning { animation: none; }
 .rw-strip.land { transition: transform 0.12s cubic-bezier(0.2, 1.6, 0.4, 1); }
-.reel-widget:is(.reels-locked, .stop-buttons-locked) .rw-machine {
+.reel-widget:is(.reels-locked, .stop-lights-locked) .rw-machine {
   border-color: #bfd6ff;
   box-shadow: 0 0 0 1px #7893ce, 0 0 18px #4773c88c;
 }
@@ -241,44 +241,18 @@
   border-color: #d9baff;
   box-shadow: 0 0 0 1px #b592ec, 0 0 22px #b77cf2a8;
 }
-.rw-stops {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 14px);
-  z-index: 3;
-  display: flex;
-  gap: 4px;
+.reel-widget.stop-lights-locked .rw-rail { --running-light: #618396; }
+.reel-widget.power-loss { filter: saturate(.24) brightness(.81) drop-shadow(0 0 14px #81baff6b); }
+.reel-widget.power-loss .rw-rail i { color: #37132b; }
+@media (prefers-reduced-motion: no-preference) {
+  .reel-widget.power-loss { animation: rw-cut-power 1.75s both; }
 }
-.rw-stop {
-  min-height: max(26px, 44px / var(--k, 1));
-  min-width: calc(44px / var(--k, 1));
-  padding: 3px 8px;
-  border: 1px solid #f8dd9e;
-  border-radius: 8px;
-  background: #ffeead;
-  color: #3b293d;
-  font: 700 max(14px, 11.5px / var(--k, 1)) var(--font, sans-serif);
-  white-space: nowrap;
-  pointer-events: auto;
-  cursor: pointer;
-}
-.rw-stop:disabled {
-  border-color: #80849f;
-  background: #2a2738;
-  color: #bfc2d6;
-  cursor: default;
-}
-.rw-stop.is-stopped { border-color: #bc9158; color: #ffd99b; }
-.rw-stop:focus-visible { outline: 2px solid #fff9e9; outline-offset: 2px; }
-#stage[data-portrait-scene="reel"] .reel-night .rw-stops {
-  left: 50%;
-  transform: translateX(-50%);
-}
-#stage[data-portrait-scene="reel"] .reel-night .rw-stop {
-  min-height: 26px;
-  min-width: 26px;
-  padding-inline: 5px;
-  font-size: 12px;
+@keyframes rw-cut-power {
+  0% { translate: 0 4px; filter: brightness(1.25); }
+  5% { translate: 0 -1px; }
+  12% { translate: 0; }
+  90% { filter: saturate(.22) brightness(.8); }
+  to { filter: grayscale(1) brightness(.45); }
 }
 /* 下向きに回る（実機と同じ）。--loop＝1周ぶんの高さ（JS がコマ数から入れる） */
 @keyframes rw-spin { from { transform: translateY(var(--loop)); } to { transform: translateY(0); } }
@@ -412,7 +386,7 @@
 .rw-machine:has(> :nth-child(1) > .spinning) ~ .rw-rail i:first-child,
 .rw-machine:has(> :nth-child(2) > .spinning) ~ .rw-rail i:nth-child(2),
 .rw-machine:has(> :nth-child(3) > .spinning) ~ .rw-rail i:last-child,
-.braking .rw-rail i:last-child, .reverse-spin .rw-rail i { color: #6efbff; }
+.braking .rw-rail i:last-child, .reverse-spin .rw-rail i { color: var(--running-light, #6efbff); }
 :is(.win-flash, .flash-blue, .done) .rw-rail i {
   color: var(--bonus-ink, var(--pakki-lamp-core, #bdfcff));
   filter: drop-shadow(0 0 var(--unit) var(--bonus-light, #ffb63d));
@@ -556,7 +530,6 @@
 /* ---- カットイン（ボーナス揃え／フリーズ）。操作を邪魔しない自走演出 ---- */
 .reel-cutin { position: absolute; inset: 0; pointer-events: none; animation: rc-fade 0.25s; }
 .reel-cutin.bonus { background: rgba(8, 4, 12, 0.5); }
-.reel-cutin.freeze { background: rgba(2, 2, 6, 0.92); }
 @keyframes rc-fade { from { opacity: 0; } }
 .reel-cutin.out { opacity: 0; transition: opacity 0.25s; }
 .rc-board {
@@ -604,36 +577,80 @@
 }
 .rc-label { margin-top: 12px; font-size: 30px; font-weight: 900; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.22); transition: color 0.2s, text-shadow 0.2s; }
 .rc-board.done.big .rc-reels { border-color: #ffe27a; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 50px rgba(255, 200, 80, 0.8); }
-.rc-board.done.big .rc-label { color: #ffd95e; text-shadow: 0 0 18px rgba(255, 170, 60, 0.9); animation: rc-title 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.rc-board.done:is(.big, .freeze) .rc-label { color: #ffd95e; text-shadow: 0 0 18px rgba(255, 170, 60, 0.9); animation: rc-title 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .rc-board.done.reg .rc-reels { border-color: #9fd8ff; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 36px rgba(110, 190, 255, 0.6); }
 .rc-board.done.reg .rc-label { color: #bfe6ff; text-shadow: 0 0 14px rgba(110, 190, 255, 0.8); animation: rc-title 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .rc-board.done.reg .rc-aim { color: #bfe6ff; }
-.rc-freeze { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow: hidden; }
-.rc-glitch {
+@keyframes rc-flicker { 45% { opacity: 0.45; } 55% { opacity: 0.9; } }
+@keyframes rc-title { from { transform: scale(.6); opacity: 0; } }
+.rc-celebration, .rc-flight {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(0deg, transparent 0 7px, rgba(90, 220, 255, 0.16) 7px 9px, transparent 9px 13px, rgba(255, 80, 200, 0.12) 13px 14px);
-  mix-blend-mode: screen;
-  animation: rc-glitch 0.18s steps(2) infinite;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-@keyframes rc-glitch { 50% { transform: translate(3px, -6px); filter: hue-rotate(80deg); } 100% { transform: translate(-2px, 4px); } }
-.rc-freeze-text { text-align: center; font-family: var(--font); color: #7de8ff; animation: rc-flicker 0.6s steps(3) infinite; }
-.rc-freeze-text b { display: block; font-size: 54px; letter-spacing: 0.3em; text-shadow: 0 0 18px rgba(80, 210, 255, 0.9); }
-.rc-freeze-text span { display: block; margin-top: 8px; font-size: max(15px, 11.5px / var(--k, 1)); letter-spacing: 0.04em; color: #b9f3ff; }
-@keyframes rc-flicker { 45% { opacity: 0.45; } 55% { opacity: 0.9; } }
-.rc-freeze.boom { animation: rc-shake 0.5s; }
-@keyframes rc-shake { 20% { transform: translate(-7px, 4px); } 40% { transform: translate(6px, -5px); } 60% { transform: translate(-4px, -3px); } 80% { transform: translate(3px, 5px); } }
-.rc-freeze-label { font-family: var(--font); font-size: 72px; letter-spacing: 0.1em; color: #fff; text-shadow: 0 0 26px rgba(255, 210, 90, 1), 0 0 70px rgba(255, 120, 40, 0.8); animation: rc-title 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
-@keyframes rc-title { from { transform: scale(2.4); opacity: 0; } }
-.rc-dance { display: flex; gap: 18px; align-items: center; --slot-scale: 1; }
-.rc-dance .sym-pakki { --symbol-size: 82px; animation: rc-dance 0.45s infinite alternate; }
-.rc-dance .sym-pakki:nth-child(2) { animation-delay: 0.15s; }
-.rc-dance .sym-pakki:nth-child(3) { animation-delay: 0.3s; }
-@keyframes rc-dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-16px) rotate(8deg); } }
-.rc-freeze-sub { font-size: 22px; font-weight: 700; letter-spacing: 0.15em; color: #ffd95e; }
-@media (prefers-reduced-motion: reduce) {
-  .rc-glitch, .rc-freeze-text, .rc-freeze.boom, .rc-freeze-label, .rc-dance .sym-pakki { animation: none; }
+.reel-cutin.freeze {
+  display: grid;
+  place-items: center;
+  background: #020411;
+  overflow: hidden;
+  pointer-events: auto;
+  animation: none;
 }
+.reel-cutin.freeze::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background: white;
+  box-shadow: 0 0 22px #68eeff;
+  opacity: 0;
+}
+.rc-freeze-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #e4ffff;
+  background: repeating-linear-gradient(#0000 0 3px, #0003 3px 5px), radial-gradient(circle, #0f454e, #060e21 53%, #010109);
+}
+.rc-boot-icon { --slot-scale: 6; filter: grayscale(1) sepia(1) hue-rotate(120deg) drop-shadow(0 0 15px #5adeff); }
+.rc-freeze-text b { margin: 20px 0 10px; font: 900 62px/1.2 var(--font); letter-spacing: .12em; text-shadow: 0 0 20px #46caff; }
+.rc-freeze-text > span { color: #93e6ff; font-size: 24px; letter-spacing: .16em; }
+.rc-boot-bar {
+  width: 328px;
+  padding: 5px;
+  margin-top: 34px;
+  border: 2px solid #8ee5ff;
+}
+.rc-boot-bar::before {
+  content: "";
+  display: block;
+  height: 18px;
+  background: repeating-linear-gradient(90deg, #9cfaff 0 16px, transparent 16px 20px);
+}
+.rc-freeze-sub {
+  position: absolute; font-size: 22px; font-weight: 700;
+  letter-spacing: .12em; color: #ffd95e;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reel-cutin.freeze::before { animation: rc-power .45s ease-out; }
+  .rc-freeze-text { animation: rc-start .28s ease-out; }
+  .rc-boot-bar::before { animation: rc-load 1.12s steps(16) .2s both; }
+}
+body.reduce-shake .reel-cutin.freeze::before,
+body.reduce-shake .reel-widget.power-loss,
+body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
+@keyframes rc-power {
+  0% { opacity: .8; scale: 1 24; }
+  23% { scale: 1 1; opacity: 1; }
+  to { scale: 0 1; opacity: 0; }
+}
+@keyframes rc-start { from { opacity: .2; transform: scaleY(.025); } }
+@keyframes rc-load { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* ---- 初回のみ: パッキーのアプリ説明 ---- */
 .reel-intro { position: absolute; inset: 0; background: rgba(6, 4, 10, 0.72); cursor: pointer; animation: rc-fade 0.25s; }

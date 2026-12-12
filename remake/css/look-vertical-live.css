@@ -147,66 +147,32 @@
 :root[data-look="vertical"] #stage .reel-night.show:has(.lamp-lit:is([data-lamp-pattern="blink"], [data-lamp-pattern="rhythm"])) {
   transition-duration: .1s;
 }
-/* 縦の揃え演出。最後の停止で電飾と紙吹雪を広げ、その下に獲得EXPを出す。 */
-#stage[data-portrait-scene="reel"] .reel-night:has(~ .reel-cutin.bonus) .reel-widget > :not(.rw-bubble) {
-  visibility: hidden;
+/* リール中は共通の光、最後の停止で初めて当選役の色と紋章を見せる。 */
+#stage[data-portrait-scene="reel"] .reel-night:has(~ .reel-cutin) { visibility: hidden; }
+#stage[data-portrait-scene="reel"] .reel-night:has(.power-loss) {
+  background: radial-gradient(ellipse at center, #102040d9, #02010afc 65%);
 }
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus {
-  --bonus-art: url("../img/ui/pakki-slot/bonus-big-portrait.webp");
-  --bonus-light: #ffd06a;
+#stage[data-portrait-scene="reel"] .reel-night:has(.power-loss) .rn-label { visibility: hidden; }
+.reel-cutin.bonus {
+  --bonus-light: #ffbf3e;
   --bonus-ink: #fff4cd;
   --bonus-accent: #ee9b44;
-  --bonus-art-width: 110%;
   --bonus-star-center: 4;
+  --bonus-sky: radial-gradient(ellipse at 50% 38%, #fd671b, #991125 32%, #490525 59%, #14051b 91%);
   overflow: clip;
 }
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus[data-bonus="reg"] {
-  --bonus-art: url("../img/ui/pakki-slot/bonus-reg-portrait.webp");
-  --bonus-light: #8de9e2;
-  --bonus-ink: #e5fdfa;
-  --bonus-accent: #46b6b9;
-  --bonus-art-width: 94%;
+.reel-cutin.bonus[data-bonus="reg"] {
+  --bonus-light: #65fff6;
+  --bonus-ink: #dcfffc;
+  --bonus-accent: #2aacc6;
   --bonus-star-center: 2;
+  --bonus-sky: radial-gradient(ellipse at 50% 48%, #0acadc, #0d478d 45%, #0e164c 71%, #030822);
 }
-/* 回転中から背景に割り当てておき、揃うまでは透明にする。 */
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus::before,
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 49%;
-  translate: -50% -50%;
-  pointer-events: none;
-  opacity: 0;
-}
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus::before {
-  width: var(--bonus-art-width);
-  height: 94%;
-  z-index: 1;
-  background: var(--bonus-art) center / contain no-repeat;
-  transform-origin: center 56%;
-}
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus::after {
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  background: radial-gradient(ellipse, var(--bonus-light) 0%, transparent 68%);
-}
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::before {
-  animation: vt-reel-bonus-burst 1.35s cubic-bezier(.16, .76, .35, 1) .12s both;
-}
-#stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::after {
-  animation: vt-reel-party-light 1.47s ease-out both;
-}
-@keyframes vt-reel-bonus-burst {
-  from { opacity: 0; transform: scale(.68); }
-  17% { opacity: 1; }
-  to { opacity: .94; transform: scale(1.04); }
-}
-@keyframes vt-reel-party-light {
-  from { opacity: 0; transform: scale(.65); }
-  28% { opacity: .58; }
-  to { opacity: .28; transform: scale(1.14); }
+.reel-cutin.bonus[data-bonus="freeze"] {
+  --bonus-light: #b6f9ff;
+  --bonus-ink: #fdefff;
+  --bonus-accent: #cb89f9;
+  --bonus-sky: radial-gradient(ellipse at 50% 48%, #f4bbff, #7737bc 32%, #261269 59%, #060721 90%);
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
   width: calc(100% - 56px);
@@ -219,55 +185,49 @@
 #stage[data-portrait-scene="reel"] .rc-aim { display: none; }
 #stage[data-portrait-scene="reel"] .rc-label {
   position: absolute;
-  inset: auto 0 calc(100% + 166px);
-  display: grid;
-  place-items: center;
-  width: min(100%, 440px);
-  min-height: 96px;
-  margin: 0 auto;
-  font-size: 40px;
+  inset: auto 0 calc(100% + 134px);
+  height: clamp(215px, var(--stage-h) / 2 - 330px, 306px);
+  margin: 0;
+  pointer-events: none;
 }
 #stage[data-portrait-scene="reel"] .rc-board:not(.done) .rc-label { visibility: hidden; }
-#stage[data-portrait-scene="reel"] .rc-zone {
-  left: 50%;
-  bottom: calc(100% + 84px);
-  translate: -50% 0;
-  padding: 8px 22px;
-  font-size: 30px;
-  transform-origin: center bottom;
+.rc-emblem { display: block; width: 100%; height: 100%; filter: drop-shadow(0 6px 1px #210d32) drop-shadow(0 0 12px var(--bonus-light)); }
+.rc-label:has(.rc-emblem) .rc-label-text {
+  position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap;
 }
-#stage[data-portrait-scene="reel"] .rc-zone::after { left: 50%; margin-left: -5px; }
+#stage[data-portrait-scene="reel"] .rc-zone {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 76px);
+  translate: -50% 0;
+  padding: 4px 36px;
+  color: var(--bonus-ink);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  background: linear-gradient(90deg, transparent, #200720 12% 88%, transparent);
+  text-shadow: 0 0 8px var(--bonus-light);
+}
 /* 当選名と重ならないよう、回転中に届いたレベルアップは下端へ寄せる。 */
 #stage[data-portrait-scene="reel"] #fx:has(> .reel-night, > .reel-cutin.bonus) > .lvup {
   top: auto;
   bottom: max(18px, env(safe-area-inset-bottom));
 }
 #stage[data-portrait-scene="reel"] .rc-board.done .rc-label {
-  color: var(--bonus-ink);
-  text-shadow: 0 2px 3px #120c18, 0 0 18px var(--bonus-light);
-  animation: vt-reel-marquee .85s ease-out .18s both;
+  animation: rc-emblem-in .58s cubic-bezier(.16,1.22,.25,1) both;
 }
-#stage[data-portrait-scene="reel"] .rc-label.marquee-ready .rc-marquee {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 139px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 5px #3518169e) drop-shadow(0 0 13px var(--bonus-light));
+@keyframes rc-emblem-in {
+  from { opacity: 0; transform: translateY(100px) scale(.4); }
+  58% { opacity: 1; transform: translateY(-7px) scale(1.025); }
 }
-#stage[data-portrait-scene="reel"] .rc-label.marquee-ready .rc-label-text {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
+@media (prefers-reduced-motion: no-preference) {
+  .rc-board.done .rc-glints { animation: rc-glint .6s ease-in-out infinite alternate; }
+  .rc-board.done .rc-zone { animation: rc-ribbon .35s .25s both; }
 }
-@keyframes vt-reel-marquee {
-  from { opacity: 0; filter: brightness(.56); }
-  28% { opacity: 1; filter: brightness(1.10); }
-  to { opacity: 1; filter: brightness(1); }
-}
+@keyframes rc-glint { from { opacity: .1; } }
+@keyframes rc-ribbon { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
 #stage[data-portrait-scene="reel"] .rc-board.done:not(.diagonal) .rc-reels::after {
   content: "";
   position: absolute;
@@ -308,23 +268,23 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
-  padding: 7px 18px;
-  border: 3px solid var(--bonus-accent);
-  border-radius: 18px;
-  background: linear-gradient(#fffdf8, #fff1c7);
-  box-shadow: 0 4px 0 #582a2163, 0 0 19px var(--bonus-light);
-  color: #533125;
+  padding: 7px 33px;
+  border: 3px solid var(--bonus-light);
+  border-radius: 42px;
+  background: linear-gradient(#521f47, #210c27 49%, #100824 50%, #350f3c) padding-box;
+  box-shadow: inset 0 0 0 3px #16031b, inset 0 0 0 5px var(--bonus-accent), 0 4px 0 #260f298f, 0 0 17px var(--bonus-light);
+  color: var(--bonus-ink);
   font-size: 56px;
   line-height: 1;
   font-weight: 800;
   animation: vt-reel-exp-count .42s cubic-bezier(.19, 1.48, .46, 1) .52s both;
 }
-#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: .88em; letter-spacing: .04em; }
+#stage[data-portrait-scene="reel"] .rc-exp-count span { font-size: .72em; letter-spacing: .04em; }
 #stage[data-portrait-scene="reel"] .rc-exp-count strong { font-variant-numeric: tabular-nums; }
 @media (forced-colors: none) {
   @supports (background-clip: text) {
     #stage[data-portrait-scene="reel"] .rc-exp-count > :is(span, strong) {
-      background: linear-gradient(105deg, #a5305a, #a95318 28%, #226f5a 51%, #235fa8 76%, #6d3f9b);
+      background: linear-gradient(#fff 20%, var(--bonus-ink) 48%, var(--bonus-light) 50%, #fff 94%);
       background-clip: text;
       color: transparent;
     }
@@ -410,12 +370,7 @@
   to { opacity: 0; transform: scale(1.14); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::before {
-    animation: none;
-    opacity: .94;
-  }
   #stage[data-portrait-scene="reel"] .rc-exp-stars { display: none; }
-  #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(> .rc-board.done)::after,
   #stage[data-portrait-scene="reel"] .rc-board.done .rc-reels::after {
     animation: none;
     opacity: 0;
@@ -434,18 +389,15 @@
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus {
   background: radial-gradient(ellipse at 50% 46%, #be3280, #440d56eb 38%, #160c29f5 68%, #0c0718);
 }
-#stage[data-portrait-scene="reel"] .reel-night:has(~ .reel-cutin) :is(.rn-label, .rw-bubble) { visibility: hidden; }
-#stage[data-portrait-scene="reel"] .rc-zone,
 #stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble {
   color: #570e29;
   background: linear-gradient(white, #fff2bc);
   border: 1px solid #ffb445;
   box-shadow: 0 2px 0 #9a411a, 0 0 8px #ffbe6f88;
 }
-#stage[data-portrait-scene="reel"] :is(.rc-zone, .lamp-lit > .rw-bubble)::after { border-top-color: #fff2bc; }
+#stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble::after { border-top-color: #fff2bc; }
 #stage[data-portrait-scene="reel"] .rc-board::before,
-#stage[data-portrait-scene="reel"] .reel-night:has(.lamp-lit)::before,
-#stage[data-portrait-scene="reel"] .rc-freeze.boom::before {
+#stage[data-portrait-scene="reel"] .reel-night:has(.lamp-lit)::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -457,10 +409,10 @@
   background: repeating-conic-gradient(from 6deg, #ffdcaa38 0 4deg, transparent 4deg 7deg, #ffa06817 7deg 13deg, transparent 13deg 20deg);
   mask: radial-gradient(closest-side, black 5%, transparent 99%);
 }
-#stage[data-portrait-scene="reel"] :is(.rc-board, .rc-freeze.boom)::before { z-index: -1; }
+#stage[data-portrait-scene="reel"] .rc-board::before { z-index: -1; }
 #stage[data-portrait-scene="reel"] .rc-board.done::before { display: none; }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(.done) {
-  background: radial-gradient(ellipse at center, var(--bonus-accent), #310c36 54%, #110b1e 84%);
+  background: var(--bonus-sky);
 }
 .rc-reach-sign {
   position: absolute;
@@ -476,88 +428,20 @@
 .rc-board.reach:not(.diagonal) .rc-reel:not(:nth-child(3))::after {
   box-shadow: inset 0 0 15px #ff852e, 0 0 14px #ff9829;
 }
-.rc-push {
-  position: absolute;
-  inset: calc(100% + 103px) 0 auto;
-  width: 174px;
-  height: 106px;
-  margin: auto;
-  border-radius: 50%;
-  border: 10px solid transparent;
-  background: radial-gradient(ellipse 80% 58% at 50% 10%, #ffcb99 0%, transparent 65%) padding-box,
-    linear-gradient(#ff695c, #e70030 48%, #a60227 54%, #ff3535) padding-box,
-    linear-gradient(105deg, #be6620, #ffe692 20%, #fffbcf 40%, #d89233 68%, #ffed96 80%, #a55a25) border-box;
-  box-shadow: inset 0 0 0 4px #7b0222, inset 0 -9px 0 #850727, 0 0 0 5px #60202d,
-    0 10px 0 5px #1d071e, 0 13px 0 7px #d48a3a, 0 0 48px #ff6373;
-  font: 900 italic 40px/1 var(--font);
-  color: #fffad3;
-  text-shadow: 0 3px #8a0b29, 0 0 8px #ff8f5d;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.rc-push:active { translate: 0 8px; filter: brightness(1.3); }
-.rc-push:focus-visible { outline: 5px solid white; outline-offset: 14px; }
-.rc-board.done .rc-push { display: none; }
-.rc-sparks {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  z-index: 3;
-  pointer-events: none;
-}
-.rc-sparks i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 36px;
-  aspect-ratio: 1;
-  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
-  background: #fffde2;
-  rotate: var(--angle);
-  animation: rc-spark 1.1s ease-out var(--delay) both;
-}
-.rc-sparks i:nth-child(3n) { width: 18px; background: #ff987e; clip-path: none; aspect-ratio: .6; }
-.rc-sparks i:nth-child(3n + 2) { width: 25px; background: var(--bonus-light, #77f6ff); }
-@keyframes rc-spark {
-  from { transform: translateY(-145px) scale(.3); opacity: 0; }
-  25%, 60% { opacity: 1; }
-  to { transform: translateY(calc(-1 * var(--distance))) rotate(260deg); opacity: 0; }
-}
-#stage[data-portrait-scene="reel"] .rc-freeze.boom {
-  isolation: isolate;
-  background: radial-gradient(circle, #ad4fc6, #390e57 40%, #0b0518 71%);
-  gap: 48px;
-}
-#stage[data-portrait-scene="reel"] .rc-freeze-label {
-  width: min-content;
-  text-align: center;
-  font: italic 900 111px/.98 var(--font);
-  letter-spacing: -.03em;
-  color: #fffbd4;
-  text-shadow: 0 5px #ffb429, 0 10px #c11256, 0 13px #590836, 0 0 50px #ffbd42;
-}
-#stage[data-portrait-scene="reel"] .rc-dance .sym-pakki {
-  --symbol-size: 150px;
-  filter: drop-shadow(0 0 16px #7beffe);
-}
-#stage[data-portrait-scene="reel"] .rc-dance .sym-pakki:nth-child(2) { --symbol-size: 226px; }
-#stage[data-portrait-scene="reel"] .rc-freeze-sub { font-size: 36px; }
 @media (prefers-reduced-motion: no-preference) {
-  #stage[data-portrait-scene="reel"] .rc-board::before,
-  #stage[data-portrait-scene="reel"] .rc-freeze.boom::before { animation: rw-rays 18s linear infinite; }
+  #stage[data-portrait-scene="reel"] .rc-board::before { animation: rw-rays 18s linear infinite; }
   #stage[data-portrait-scene="reel"] .rc-board.reach .rc-reach-sign {
     animation: rc-reach-in .4s cubic-bezier(.2, 1.45, .5, 1), rc-beat .75s ease-out 2;
   }
-  .rc-board.reach:not(.braking) .rc-push { animation: rc-charge .75s ease-in-out 2; }
-  .rc-board.braking .rc-push { animation: rc-charge 1.25s ease-in both; }
+  .rc-board.braking .rw-rail i:last-child { animation: rc-charge 1.25s ease-in both; }
   #stage[data-portrait-scene="reel"] .rc-board.done .rc-machine { animation: rc-slam .38s ease-out; }
 }
 @keyframes rc-reach-in { from { transform: translateY(85px) scale(.3) rotate(-12deg); opacity: 0; } }
 @keyframes rc-charge { to { filter: brightness(1.35) drop-shadow(0 0 24px #ffce54); } }
 @keyframes rc-beat { 18% { scale: 1.12; } }
+body.reduce-shake #stage[data-portrait-scene="reel"] .rc-board.done .rc-machine { animation: none; }
 @keyframes rc-slam { 25% { transform: scale(1.09); } 60% { transform: scale(.98); } }
 @media (prefers-reduced-motion: reduce) {
-  .rc-sparks { display: none; }
   #stage[data-portrait-scene="reel"] :is(.rw-machine, .rw-lamp, .rw-lever-arm) { animation: none; }
 }
 #stage[data-portrait-scene]:is([data-portrait-scene="equipment"],[data-portrait-scene="steam"]) .bench {

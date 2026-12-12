@@ -106,6 +106,32 @@ async function boot({ fail = false, deferred = false } = {}) {
   console.log("PASS steam: distinct PCM, sample reuse and cleanup, autoplay/mute/visibility and no network");
 }
 
+{
+  const { audio, sources, requests, config, visibility, context } = await boot();
+  audio.SE.slotFinale("big");
+  assert.equal(sources.length, 0, "slot music respects autoplay");
+  audio.unlockAudio({ warm: false });
+  for (const play of [audio.SE.slotBoot, audio.SE.slotFlight, ...["freeze", "big", "reg"].map(kind => () => audio.SE.slotFinale(kind))]) {
+    const first = sources.length;
+    play();
+    const voices = sources.slice(first);
+    assert(voices.length > 1 && voices.some(v => v.startedAt > context().currentTime + .9), "slot score schedules its later notes");
+    context().currentTime += .1;
+    visibility(true);
+    assert(voices.every(v => v.stops.at(-1) <= context().currentTime + .026), "hidden slot score is cancelled, including future notes");
+    play();
+    assert.equal(sources.length, first + voices.length, "hidden slot does not start new music");
+    visibility(false);
+  }
+  config.mute = true;
+  const count = sources.length;
+  audio.SE.slotPowerLoss();
+  audio.SE.slotFinale("reg");
+  assert.equal(sources.length, count);
+  assert.equal(requests.length, 0);
+  console.log("PASS slot music: five original scores, autoplay, cancellation, mute, no downloads");
+}
+
 const loaded = await boot();
 assert.equal(await loaded.audio.preloadSe(), false);
 loaded.audio.SE.click();
