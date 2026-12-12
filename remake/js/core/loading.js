@@ -477,6 +477,8 @@ export async function withLoading(prepare, {
         bar.classList.add("is-determinate");
         const value = Math.max(0, Math.min(done, total));
         maxProgress = Math.max(maxProgress, value / total);
+        // 数字は実測分だけ。準備が済んでも、入力を受け付けるまでは完了表示にしない。
+        status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
         status.setAttribute("aria-label", `${label} ${value} / ${total}`);
         overlay.style.setProperty("--loading-progress", maxProgress);
       } })),
@@ -506,6 +508,8 @@ export async function withLoading(prepare, {
       // whole guard (owner 2026-11-14: it looked finished while still waiting). Creep it from
       // wherever preparation left it to full across the guard instead; it lands on 1 when ready.
       const from = Math.max(0.12, Math.min(1, parseFloat(overlay.style.getPropertyValue("--loading-progress")) || 0));
+      // 最後に件数の報告がなかったときは、読む時間の演出に実測の数字を残さない。
+      if (maxProgress < 1) delete status.dataset.percent;
       const creepStart = performance.now();
       const creep = () => {
         const t = Math.min(1, (performance.now() - creepStart) / Math.max(1, wait));
@@ -517,6 +521,7 @@ export async function withLoading(prepare, {
       cancelAnimationFrame(creepFrame);
       overlay.style.setProperty("--loading-progress", "1");
       overlay.classList.add("is-ready");
+      delete status.dataset.percent;
       statusText.textContent = "準備完了";
       status.setAttribute("aria-label", "準備完了");
       proceed.setAttribute("aria-hidden", "false");
