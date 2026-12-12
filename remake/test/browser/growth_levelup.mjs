@@ -370,15 +370,17 @@ await suite("growth-levelup", async (runCheck) => {
     await setupDaily(page);
     const report=await page.evaluate(async()=>{
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);Object.assign(growth.ensureGrowth(),{nodes:["M-B2"],learned:["M-B2"]});
-      const session=await import("./js/craft/session.js"),pull=await import("./js/craft/pull.js"),score=await import("./js/craft/score.js");session.craftTest.auto="good";
+      const session=await import("./js/craft/session.js"),pull=await import("./js/craft/pull.js"),score=await import("./js/craft/score.js"),life=await import("./js/craft/flavor-life.js");session.craftTest.auto="good";
       const cs=session.newSession("tournament");cs.chapter=2;cs.mix={rose:6,lavender:6};cs.steam={score:100,temp:.5};session.openBench(cs);
-      await pull.runPull(cs);const before=score.bonusOf(cs).bonus;
+      // 「葉を守った」（赤い葉の加点・flavor-life.js）は別の加点なので除き、花の層の分だけを比べる
+      const own=()=>score.bonusOf(cs).bonus-life.leafKeepBonus(cs).bonus;
+      await pull.runPull(cs);const before=own();
       const first=document.querySelector('[data-test="floral-layer"]')?.textContent;
-      await pull.runCare(cs,{round:1});const one=score.bonusOf(cs).bonus,second=document.querySelector('[data-test="floral-layer"]')?.textContent;
-      await pull.runCare(cs,{round:2});const two=score.bonusOf(cs).bonus,third=document.querySelector('[data-test="floral-layer"]')?.textContent;
+      await pull.runCare(cs,{round:1});const one=own(),second=document.querySelector('[data-test="floral-layer"]')?.textContent;
+      await pull.runCare(cs,{round:2});const two=own(),third=document.querySelector('[data-test="floral-layer"]')?.textContent;
       return {before,one,two,first,second,third,care:cs.careHistory.length,failed:cs.failed||null};
     });
-    assert.equal(report.before,0);assert.equal(report.one,2);assert.equal(report.two,4);assert.equal(report.care,2);assert.equal(report.failed,null);
+    assert(Math.abs(report.before)<1e-10);assert(Math.abs(report.one-2)<1e-10);assert(Math.abs(report.two-4)<1e-10);assert.equal(report.care,2);assert.equal(report.failed,null);
     assert.match(report.first,/ラベンダー|ローズ/);assert.match(report.second,/ラベンダー|ローズ/);assert.notEqual(report.first,report.second);assert.match(report.third,/重なった花の余韻/);
   });
 
@@ -391,9 +393,11 @@ await suite("growth-levelup", async (runCheck) => {
       session.openBench(blindCs);window.blindRun=(await import("./js/craft/pull.js")).runPull(blindCs);
     });
     await page.locator(t("pull-blind")).click();await assertFits(page,t("pull-blind"));
-    const result=await page.evaluate(async()=>{await blindRun;const core=await import("./js/core/state.js"),score=await import("./js/craft/score.js");
+    const result=await page.evaluate(async()=>{await blindRun;const core=await import("./js/core/state.js"),score=await import("./js/craft/score.js"),life=await import("./js/craft/flavor-life.js");
+      // 「葉を守った」（赤い葉の加点）は別の加点なので除き、白紙の味カードの分だけを比べる
+      const own=cs=>score.bonusOf(cs).bonus-life.leafKeepBonus(cs).bonus;
       const first=score.bonusOf(blindCs);core.state.flags._growth_test_craft=blindCs;core.save();core.load();const copy=core.state.flags._growth_test_craft;
-      return {variance:blindCs.blindVariance,chosen:blindCs.blindService,bonus:first.bonus,again:score.bonusOf(copy).bonus,notes:first.notes};});
+      return {variance:blindCs.blindVariance,chosen:blindCs.blindService,bonus:own(blindCs),again:own(copy),notes:first.notes};});
     assert(Math.abs(result.variance-2.4)<1e-10);assert.equal(result.chosen,true);assert(Math.abs(result.bonus-2.4)<1e-10);assert.equal(result.again,result.bonus);assert(result.notes.some(n=>n.startsWith("白紙の味カード")));
   },{viewport:{width:591,height:1280}});
 
@@ -515,9 +519,11 @@ await suite("growth-levelup", async (runCheck) => {
       window.ringRun=(await import("./js/craft/pull.js")).runPull(ringCs);
     });
     await page.locator(t("pull-smoke-ring")).first().waitFor();
-    const rings=await page.evaluate(async()=>{await ringRun;const score=await import("./js/craft/score.js");return {count:ringCs.pull.smokeRings,criticals:ringCs.pull.criticals,justs:ringCs.pull.justs,bonus:score.bonusOf(ringCs).bonus};});
+    const rings=await page.evaluate(async()=>{await ringRun;const score=await import("./js/craft/score.js"),life=await import("./js/craft/flavor-life.js");
+      // 「葉を守った」（赤い葉の加点）は別の加点なので除き、スモークリングの分だけを比べる
+      return {count:ringCs.pull.smokeRings,criticals:ringCs.pull.criticals,justs:ringCs.pull.justs,bonus:score.bonusOf(ringCs).bonus-life.leafKeepBonus(ringCs).bonus};});
     assert.equal(rings.count,3);assert.equal(rings.criticals,3); // 幅が広がってもキープの芯は0.5を中心にする。
-    assert.equal(rings.justs,3);assert.equal(rings.bonus,1);
+    assert.equal(rings.justs,3);assert(Math.abs(rings.bonus-1)<1e-10);
   });
 
   await check("lesson-ms7-dragon-calm",async(page)=>{
