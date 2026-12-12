@@ -13,7 +13,7 @@ const equipment = JSON.parse(fs.readFileSync(path.join(root, "data/equipment.jso
 const files = ["appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
   "core/rokuro.js", "core/play-tiers.js", "core/flavor-mastery.js",
   "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/equipment-style.js", "craft/holes_logic.js", "craft/flavor-life.js",
-  "core/coal-stock.js"]; // 炭選びは残りのある炭から（COAL01）。在庫は本物の state を読む
+  "core/coal-stock.js", "core/equipment.js"]; // 炭選びは残りのある炭から（COAL01）。在庫は本物の state を読む
 const texts = new Map(files.map(file => ["/remake/js/" + file, fs.readFileSync(path.join(root, "remake/js", file), "utf8")]));
 
 class Element {
@@ -200,15 +200,38 @@ await check("#1927 sold Lotos: incompatible bowls stay disabled and pending setu
     f.core.state.equip.hms = "tanukish_lid";
     const before = copy(f.core.state), cs = { mode: "practice", equip: { ...before.equip } };
     const pending = f.steps.pickEquipment(f.newPanel(), cs, "bowl"); await flush();
-    assert.equal(f.control("opt-suyaki_hagal").attrs.disabled, "");
-    f.control("opt-suyaki_hagal").click(); await flush();
+    assert.equal(f.control("opt-silicone_bowl").attrs.disabled, "");
+    assert.equal(f.control("opt-suyaki_hagal").attrs.disabled, undefined);
+    f.control("opt-silicone_bowl").click(); await flush();
     assert.deepEqual(copy(f.core.state), before, "blocked/pending input must not commit equipment");
-    f.control("opt-silicone_bowl").click();
-    await pending;
+    f.control("opt-suyaki_hagal").click();
+    cs.equip.bowl = await pending;
+    assert.equal(cs.equip.bowl, "suyaki_hagal");
+    await f.steps.stepSetup(cs);
     assert.equal(cs.equip.hms, "tanukish_lid");
+    assert.equal(f.notices.length, 0);
+    assert.deepEqual(copy(f.core.state), before);
     for (const id of Object.values(cs.equip)) assert(f.core.state.owned.includes(id), id);
     assert.deepEqual(copy(f.core.state.owned), before.owned);
   }
+});
+
+await check("silicone only accepts Lotos or Lotos Plus, including when the prototype is owned", async () => {
+  const f = await fixture(); f.core.newGame();
+  const owner = f.core.state;
+  const blocked = ["tanukish_lid", "winkwink_hagal", "amaburst_hms", "dr_kemuri_proto_hmd"];
+  owner.owned.push(...blocked, "lotos_plus");
+  const before = copy(owner), cs = { mode: "practice", equip: { ...owner.equip } };
+  const pending = f.steps.pickEquipment(f.newPanel(), cs, "hms");
+  for (const id of blocked) {
+    const choice = f.control("opt-" + id);
+    assert.equal(choice.attrs.disabled, "");
+    choice.click();
+  }
+  assert.equal(f.control("opt-lotos_hagal").attrs.disabled, undefined);
+  f.control("opt-lotos_plus").click();
+  assert.equal(await pending, "lotos_plus");
+  assert.deepEqual(copy(owner), before);
 });
 
 await check("Owned Lotos remains selectable; a missing compatible set borrows starter equipment for the session", async () => {

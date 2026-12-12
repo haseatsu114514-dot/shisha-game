@@ -2,7 +2,7 @@
 // 素材ごとのキャンバス余白の差を気にせずレイアウトできる。煙・水・泡・熾きはコードで描く。
 import { el, rand } from "../core/util.js";
 import { DB, makingUrl } from "../core/data.js";
-import { usesFoil } from "./holes_logic.js";
+import { equipmentFigure } from "./equipment-figure.js";
 import { coalShape, coalTypes } from "./coals.js";
 import { equipmentBaseArt, equipmentFinish } from "./equipment-style.js";
 
@@ -166,26 +166,20 @@ export function mixBowlPreview(cs, grams, width = 230) {
   return el("div.mix-vessel-art", [bowlPicture(id, name, width)]);
 }
 
-// The handle extends past the bowl. Offset each assembly so its socket sits on the stem.
-const ASSEMBLIES = {
-  hagal_80beat: { hms: "tanukish_lid", foil: true, width: 1.54, offset: .141 },
-  suyaki_hagal: { hms: "amaburst_hms", foil: true, width: 1.49, offset: .130 },
-  silicone_bowl: { hms: "lotos_hagal", foil: false, width: 1.21, offset: .073 },
-};
+/** 512pxの正投影。差し口 (228.32, 442.88) を台の中心に置き、煙は装着した高さから立てる。 */
 export function mountedBowlArt(cs, bowlWidth, cls = "") {
-  const file = mountedBowlArtFile(cs);
-  if (!file) return null;
-  const spec = ASSEMBLIES[cs.equip?.bowl];
-  const width = bowlWidth * spec.width;
-  const art = artImg(file, width, cls);
-  art.style.marginLeft = `${width * spec.offset}px`;
-  return art;
-}
-
-/** 実際に装着する一式だけを、表示と先読みで共用する。 */
-export function mountedBowlArtFile(cs) {
-  const spec = ASSEMBLIES[cs?.equip?.bowl];
-  return spec && spec.hms === cs.equip.hms && spec.foil === usesFoil(cs) ? `${spec.hms}_set.png` : null;
+  const figure = equipmentFigure(cs?.equip, cs?.equipmentSkins);
+  if (!figure) return null;
+  const { bowl, hms } = cs.equip;
+  const scale = bowlWidth / 200;
+  const top = equipmentBaseArt(DB.equipById[hms]) === "tanukish_lid" ? 24 : bowl === "silicone_bowl" ? 90 : 120;
+  // 取っ手側も含めて軸から左右210pxずつ。器の口径差を保ったまま全体を縮小する。
+  Object.assign(figure.style, {
+    width: `${512 * scale}px`, left: `${(210 - 228.32) * scale}px`, top: `${-top * scale}px`,
+  });
+  return el(`div.art${cls ? "." + cls : ""}`, { style: {
+    width: `${420 * scale}px`, height: `${(442.88 - top) * scale}px`, imageRendering: "auto",
+  } }, [figure]);
 }
 
 // 大会公式モデルの差し口に、選んだ器を重ねる。

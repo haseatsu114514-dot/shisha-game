@@ -10,7 +10,7 @@
       "sell_price": 500,
       "price": 1000,
       "value": "silicone_bowl",
-      "description": "中央1穴のシリコン製ファンネル。熱が穏やかに入り、熱管理の基礎を覚えやすい。容量12g。",
+      "description": "中央1穴のシリコン製ファンネル。熱が穏やかに入る。容量12g。ロートスHMDとロートスプラスHMDに対応。",
       "capacity": 12
     },
     {
@@ -79,7 +79,7 @@
       "price": 2000,
       "value": "tanukish_lid",
       "art": "tanukish_lid",
-      "description": "ファンネルと相性がよい保温系。20gのストレートハガルには装着できない。"
+      "description": "ファンネルと相性がよい保温系。ストレートにも装着できる。"
     },
     {
       "id": "amaburst_hms",
@@ -789,7 +789,7 @@
       "value": "dr_kemuri_proto_hmd",
       "not_for_sale": true,
       "unsellable": true,
-      "description": "チャコール博士が直し続けている試作の銀の蓋。熱を蓋全体に回して均一に落とし、適温帯がやや広い。炭を替えても適温帯が狭まりにくい。全ボウル対応。"
+      "description": "チャコール博士が直し続けている試作の銀の蓋。熱を蓋全体に回して均一に落とし、適温帯がやや広い。炭を替えても適温帯が狭まりにくい。陶器のハガルに対応。"
     },
     {
       "id": "dense_flat_charcoal",

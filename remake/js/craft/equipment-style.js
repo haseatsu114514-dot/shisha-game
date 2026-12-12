@@ -36,6 +36,12 @@ export const equipmentBaseArt = item => equipmentStyle(item)?.[item.type] || ite
 export const equipmentFinish = item => FINISHES.get(item?.finish);
 export const equipmentFamilyName = item => equipmentStyle(item)?.[item.type + "Name"];
 
+// 性能上は安定系の博士の試作HMDも、シリコンの段付きリムには載らない。
+export function compatibleEquipment(bowl, hms) {
+  return bowl?.type === "bowl" && hms?.type === "hms"
+    && (bowl.family !== "silicone" || hms.id === "lotos_hagal" || hms.id === "lotos_plus");
+}
+
 export function matchingEquipmentStyle(bowl, hms) {
-  if (bowl?.family === hms?.family) return equipmentStyle(bowl);
+  if (compatibleEquipment(bowl, hms) && bowl.family === hms.family) return equipmentStyle(bowl);
 }

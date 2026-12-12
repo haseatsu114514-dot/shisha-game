@@ -11,6 +11,7 @@ import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { state, timeOfDay, save } from "../core/state.js";
+import { craftEquipment, equipmentSkins } from "../core/equipment.js";
 import { GAME_CRAFT_VERSION, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
 import { growthSkill, growthCraftCondition, growthLesson, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
@@ -90,7 +91,8 @@ export function newSession(mode) {
     steamPrediction: steamForecastProfile(tier01("insight"), steamVariation,
       { readBonus: growthSkill(state, "K14") ? SKILL_TUNING.forecastRead : 0 }),
     masteryAtStart: { ...state.flavorMastery }, // 練習後の成長で、作り終えた一台の評価を変えない
-    equip: { ...state.equip },
+    equip: craftEquipment(state),
+    equipmentSkins: equipmentSkins(state),
     rokuroPieces: { ...state.flags?._rokuro_pieces },
     appearance: { ...state.appearance },
     mix: {},

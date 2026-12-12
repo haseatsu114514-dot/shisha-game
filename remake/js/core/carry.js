@@ -503,6 +503,7 @@ export const FLAG_EXACT_RULES = [
   ["_home_lavender_sleep", "progression"],
   ["_home_research", "progression"], // 家シーシャの研究ノート（まだ見つけていないレシピへの気づき・daily/home-research.js・HSN06）。見つけたレシピ（recipes）は持ち越す
   ["_dense_pack_legacy", "unlock"],
+  ["_equipment_skins", "ui"], // 所持中の機材で選んだ仕上げ色。所有や性能は変更しない
   ["_dubai_bonds", "progression"], // 太陽・シェイクの段階・手紙の既読（chapters/dubai-bonds.js）
   ["_home_tonight", "progression"],
   ["_home_trial_plan", "progression"],

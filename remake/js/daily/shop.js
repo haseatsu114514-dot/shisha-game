@@ -12,6 +12,7 @@ import { DB, bgUrl, img, makingUrl } from "../core/data.js";
 import { TOURNAMENT_STAND } from "../core/scene-art.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
+import { currentEquipment } from "../core/equipment.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
 import { cueTransition, refreshPlaceCue, cancelPlaceCue } from "../core/transitions.js";
 import { addMoney, addStamina } from "../core/stats.js";
@@ -93,7 +94,7 @@ export function forSale(item, chapter = 1, current = chapter) {
 /** 第3章のPROの炭のように、出たばかりの章だけ「新発売」と出す */
 export const newRelease = (e, chapter = state?.chapter) => !!e?.new_release && (e.chapter_min || 1) === chapter;
 /** 売れる機材か（贈り物は売れない・装備中も売れない） */
-export const sellable = (e) => !!e && !e.unsellable && !isCoal(e.id) && !Object.values(state.equip || {}).includes(e.id);
+export const sellable = (e) => !!e && !e.unsellable && !isCoal(e.id) && !Object.values(currentEquipment(state)).includes(e.id);
 
 /** 機材を売る。贈り物（unsellable）・装備中・未所持は、ボタンの出し分けに関係なくここで断る */
 export function sellEquipment(id) {
@@ -329,7 +330,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     };
     const detail = (item, flavor) => {
       if (!live()) return;
-      const current = !flavor && DB.equipById[state.equip[item.type]];
+      const current = !flavor && DB.equipById[currentEquipment(state)[item.type]];
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       modal({ title: shopProductName(item), className: "shop-dialog", body: el("div.shop-detail", [
         productArt(item, flavor, 112, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
@@ -369,7 +370,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           : boxed(item) ? [el("small", { text: "所持" }), el("span", { text: `${coalStock(item.id)}個`, dataset: { test: `coal-stock-${item.id}` } })]
           : [el("small", { text: equipmentFamilyName(item) || TYPE_LABEL[item.type] })]),
         el(`span.shop-price${expenseBox ? ".expense" : ""}`, { text: expenseBox ? "経費・1箱無料" : priceText(price) }),
-        owned ? el("span.shop-owned", { text: Object.values(state.equip).includes(item.id) ? "装備中" : "所持済み" }) : quantityPicker(item, flavor),
+        owned ? el("span.shop-owned", { text: Object.values(currentEquipment(state)).includes(item.id) ? "装備中" : "所持済み" }) : quantityPicker(item, flavor),
       ]);
     };
     const confirmSale = async (name, price) => {
@@ -386,7 +387,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     };
     const sellRows = () => {
       // 炭は消耗品なので売らない（COAL01）
-      const rows = state.owned.map((id) => DB.equipById[id]).filter((e) => e && !isCoal(e.id) && !Object.values(state.equip).includes(e.id)).map((e) =>
+      const equipped = new Set(Object.values(currentEquipment(state)));
+      const rows = state.owned.map((id) => DB.equipById[id]).filter((e) => e && !isCoal(e.id) && !equipped.has(e.id)).map((e) =>
         el("div.shop-row", [productArt(e, false),
           el("div.shop-main", [el("b", { text: e.name }), el("small", { text: e.kuji_only ? "くじ限定の台なので売れない" : e.unsellable ? "贈り物なので売れない" : "中古買い取り" })]),
           e.unsellable ? el("span.shop-owned", { text: "売却不可", dataset: { test: `sell-locked-${e.id}` } }) : el("button.btn.small", {

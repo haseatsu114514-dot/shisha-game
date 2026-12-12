@@ -322,6 +322,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,
     steamRate: .94, pullRate: .84,
     warmup: "標準（12g）", hold: "標準（基準）",
+    fitNote: "ロートスHMD・ロートスプラスHMD専用",
     summary: "中央1穴のシリコン製ファンネル。熱が穏やかに入り、適温帯の感覚を掴みやすい。",
   }),
   hagal_80beat: Object.freeze({
@@ -346,7 +347,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     id: "suyaki_hagal", type: "bowl", bowlType: "straight", capacity: 20, widthFactor: 0.90,
     steamRate: .90, pullRate: .90, coolingRate: .78,
     warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
-    fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
+    fitNote: "全HMD対応",
     summary: "底に5穴あるストレートハガル。適温帯が10%狭く、芯まで温めると厚みのある味を出せる。",
   }),
   lotos_hagal: Object.freeze({
@@ -362,24 +363,24 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
-    fitNote: "20gのストレートハガルを除くボウル",
+    fitNote: "シリコンボウル以外",
     summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
   }),
   winkwink_hagal: Object.freeze({
     id: "winkwink_hagal", type: "hms", widthFactor: 1.05, stabilityBonus: 4,
     steamRate: .94, pullRate: .94, coolingRate: .82, exchangeTime: 1.45,
-    fitNote: "全ボウル対応",
+    fitNote: "シリコンボウル以外",
     summary: "20gのストレートにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
   }),
   amaburst_hms: Object.freeze({
     id: "amaburst_hms", type: "hms", widthFactor: 0.88, stabilityBonus: 0,
     steamRate: 1.08, pullRate: 1.15,
-    fitNote: "全ボウル対応",
+    fitNote: "シリコンボウル以外",
     summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
   }),
   dr_kemuri_proto_hmd: Object.freeze({
     id: "dr_kemuri_proto_hmd", type: "hms", widthFactor: 1.06, stabilityBonus: 4,
-    fitNote: "全ボウル対応",
+    fitNote: "シリコンボウル以外",
     summary: "チャコール博士の試作の銀の蓋。適温帯が+6%広がり、葉が傷んだときの適温帯の縮みを半分にする。",
   }),
   flat_charcoal: Object.freeze({

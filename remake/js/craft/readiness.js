@@ -5,7 +5,8 @@ import { imageReady } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { coalSpriteFiles } from "./heat_view.js";
-import { bowlArtFiles, mountedBowlArtFile } from "./art.js";
+import { bowlArtFiles } from "./art.js";
+import { equipmentImages } from "./equipment-figure.js";
 import { WORKER_SCENES, workerSceneKey, workerSceneUrl } from "./worker-scenes.js";
 import { benchBgRef } from "./worker.js";
 import { audienceAssetUrls } from "./audience.js";
@@ -81,10 +82,8 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     ].filter(Boolean))];
   }
   const files = [...BASE, ...(STEPS[kind] || [])];
-  if (["setup", "heat", "place", "timer", "steam", "pull"].includes(kind)) {
-    const mounted = mountedBowlArtFile(cs);
-    if (mounted) files.push(mounted);
-  }
+  const assembly = ["setup", "heat", "place", "timer", "steam", "pull", "serve"].includes(kind)
+    ? equipmentImages(cs?.equip, cs?.equipmentSkins) : [];
   const scene = WORKER_SCENES[workerSceneKey(kind, null, mode)];
   if (["mix", "pack"].includes(kind)) files.push(...bowlArtFiles(cs));
   if (kind === "heat") {
@@ -95,6 +94,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
   const people = cs?.audienceIds || (mode === "tournament" ? ["pakki", "sensu", "uezono", "dr_charcoal"] : ["hajime", "sumi"]);
   return [...new Set([
     ...files.map(makingUrl),
+    ...assembly,
     scene && workerSceneUrl(scene),
     ...craftStepSkinUrls(care ? "care" : step),
     ...verticalCraftAssetUrls(step),

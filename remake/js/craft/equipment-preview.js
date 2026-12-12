@@ -7,20 +7,29 @@ import { usesFoil } from "./holes_logic.js";
 import { mountedBowlArt } from "./art.js";
 import { matchingEquipmentStyle } from "./equipment-style.js";
 
-export function equipmentPreview(cs, { candidate = false } = {}) {
+export function equipmentStats(cs) {
   const bowl = equipSpecOf(cs.equip.bowl, cs.rokuroPieces), hms = equipSpecOf(cs.equip.hms);
   // 個数は後の工程で選ぶ。個別比較と同じく、選んだ炭3個で読む。
   const heat = coalWarmth({ equip: cs.equip, place: "triangle" });
-  const width = temperatureBands({ equip: cs.equip, rokuroPieces: cs.rokuroPieces }).equipWidth;
-  const foil = usesFoil(cs);
+  const width = temperatureBands({ mode: cs.mode, equip: cs.equip, rokuroPieces: cs.rokuroPieces }).equipWidth;
   const bowlItem = DB.equipById[cs.equip.bowl];
   const style = usesCraftEquipment(cs) && matchingEquipmentStyle(bowlItem, DB.equipById[cs.equip.hms]);
   const warmup = heat.power * heat.steamFactor * handlingFactor(cs, "steamRate");
   const response = heat.pullResponse * handlingFactor(cs, "pullRate");
+  return {
+    capacity: bowl?.capacity || bowlItem?.capacity || 12, stability: hms?.stabilityBonus || 0,
+    heat, width, warmup, response, style,
+  };
+}
+
+export function equipmentPreview(cs, { candidate = false } = {}) {
+  const { capacity, stability, heat, width, warmup, response, style } = equipmentStats(cs);
+  const bowlItem = DB.equipById[cs.equip.bowl];
+  const foil = usesFoil(cs);
   const rows = [
-    ["葉を詰める量", `最大${bowl?.capacity || DB.equipById[cs.equip.bowl]?.capacity || 12}g`],
+    ["葉を詰める量", `最大${capacity}g`],
     ["適温の合わせやすさ", `適温幅 ×${width.toFixed(2)}（道具一式の補正）`],
-    ["熱の安定", `仕上がり補正 +${hms?.stabilityBonus || 0}`],
+    ["熱の安定", `仕上がり補正 +${stability}`],
     ["炭3個の加熱", `×${heat.power.toFixed(2)}。大きいほど熱が強く入る`],
     ["上げ吸い", `炭の反応 ×${heat.pullResponse.toFixed(2)}`],
     ["一式の熱の入り方", `蒸らし ×${warmup.toFixed(2)} ／ 一口 ×${response.toFixed(2)}`],

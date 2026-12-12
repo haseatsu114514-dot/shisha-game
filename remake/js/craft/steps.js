@@ -6,7 +6,8 @@ import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryPro
 import { el, sleep, clamp } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { toast, modal } from "../core/ui.js";
-import { STARTER_EQUIPMENT, state } from "../core/state.js";
+import { state } from "../core/state.js";
+import { compatiblePair, craftEquipment, equipmentChoices } from "../core/equipment.js";
 import { step, earnRecipeDiscovery } from "../core/stats.js";
 import { growthFeature, growthLesson, growthSkill, settleGrowthPhase, LESSON_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js";
@@ -25,8 +26,8 @@ import { runSteamTimer } from "./timer.js";
 import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas.js";
 import { discoverRecipe } from "../daily/home-research.js";
 import { tasteDistant } from "../daily/taste-distant.js";
-import { availableCoalLayouts, coalCount, coalTypes, hasCoalTraining, applyCoalTraining } from "./coals.js";
-import { coalStock, coalChoices, isCoal, useTournamentCoals } from "../core/coal-stock.js";
+import { availableCoalLayouts, coalCount, coalTypes, applyCoalTraining } from "./coals.js";
+import { coalStock, isCoal, useTournamentCoals } from "../core/coal-stock.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { usesFoil } from "./holes_logic.js";
@@ -147,16 +148,11 @@ export const isSuyakiBowl = (bowlId) => {
 
 const equipmentSlots = { bowl: "ハガル", hms: "HMD", charcoal: "炭" };
 
-function compatiblePair(bowl, hms) {
-  return !(isSuyakiBowl(bowl) && hms === "tanukish_lid");
-}
-
 /** アイテムの装備欄で開いた枠だけを変更する。制作中の一台には書き込まない。 */
 export function pickEquipment(panel, cs, type, showComparison = modal) {
   cs = { ...cs, foilOptIn: true };
   const label = equipmentSlots[type], currentId = cs.equip[type];
-  const owned = type === "charcoal" ? (hasCoalTraining(state.flags) ? coalChoices() : ["flat_charcoal"]).map(id => DB.equipById[id]).filter(Boolean)
-    : state.owned.map(id => DB.equipById[id]).filter(e => e?.type === type);
+  const owned = equipmentChoices(state, type);
   const compatible = e => type === "bowl" ? compatiblePair(e.id, cs.equip.hms)
     : type !== "hms" || compatiblePair(cs.equip.bowl, e.id);
   const preview = el("div", [equipmentPreview(cs)]);
@@ -192,12 +188,9 @@ export async function stepSetup(cs) {
     cs.coalTypes = [...cs.homeCoalTypes];
     cs.equip.charcoal = cs.homeCoalTypes[0];
   }
+  cs.equip = craftEquipment(state, cs.equip);
   for (const type of ["bowl", "hms"]) {
-    const usable = id => DB.equipById[id]?.type === type && (type !== "hms" || compatiblePair(cs.equip.bowl, id));
-    if (state.owned.includes(cs.equip[type]) && usable(cs.equip[type])) continue;
-    const owned = state.owned.find(usable);
-    cs.equip[type] = owned || STARTER_EQUIPMENT.find(usable);
-    if (!owned) toast(`今回は基本セットの「${DB.equipById[cs.equip[type]].name}」を使います`, { kind: "warn" });
+    if (!state.owned.includes(cs.equip[type])) toast(`今回は基本セットの「${DB.equipById[cs.equip[type]].name}」を使います`, { kind: "warn" });
   }
   await waitBenchReady(cs, "setup");
   refreshBench();

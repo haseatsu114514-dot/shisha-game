@@ -149,6 +149,7 @@
    "out": "bundle-layout.css",
    "files": [
     "daily-menu.css",
+    "equipment-room.css",
     "phone-density.css",
     "wide-screens.css",
     "wide-craft.css",

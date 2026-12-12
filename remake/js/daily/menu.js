@@ -22,6 +22,8 @@ import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { EQUIPMENT_STYLES, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt, flavorStock, ownedFlavorIds } from "./shop.js";
+import { currentEquipment, equipmentSkins, equipSet } from "../core/equipment.js";
+import { equipmentIcon } from "../craft/equipment-figure.js";
 import { coalChipText } from "../core/coal-stock.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
@@ -215,40 +217,27 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       panel.querySelector('[data-test="recipe-back"]')?.focus({ preventScroll: true });
     };
 
-    const openGear = async type => {
-      const listPosition = rememberPosition();
-      const host = el("section.dm-card.dm-loadout-picker");
-      const back = () => {
+    // 縦画面のメニューからも同じ試着画面へ。確定するまで手持ちとセーブには触らない。
+    let gearRoom;
+    const openGear = async (type = "bowl", trigger = `menu-slot-${type}`) => {
+      const position = rememberPosition();
+      const { openEquipmentRoom } = await import("./equipment-room.js");
+      if (gearRoom?.open || active !== "items" || !root.isConnected || state !== owner) return;
+      gearRoom = openEquipmentRoom(owner, type, (equip, skins) => {
+        if (state !== owner || !root.isConnected || !equipSet(owner, equip, skins)) return false;
+        save();
         show("items");
-        restorePosition(listPosition);
-        panel.querySelector(`[data-test="menu-slot-${type}"]`)?.focus({ preventScroll: true });
-      };
-      const backButton = (label, action, test) => el("button.dm-btn", {
-        type: "button", text: label, dataset: { test }, onclick: action,
+        restorePosition(position);
+        return true;
       });
-      const detail = el("section.dm-card", { hidden: true });
-      panel.replaceChildren(backButton("‹ 装備欄に戻る", back, "menu-gear-back"), host, detail);
-      restorePosition();
-      const [{ pickEquipment }, { equipmentComparisonRows }] = await Promise.all([
-        import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
-      ]);
-      if (!host.isConnected || state !== owner) return;
-      const cs = { mode: "practice", equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
-      const picked = pickEquipment(host, cs, type, ({ title, body }) => {
-        host.hidden = true;
-        detail.hidden = false;
-        const candidates = [...host.querySelectorAll(".opt-grid > button")].map(b => DB.equipById[b.dataset.test.slice(4)]);
-        detail.replaceChildren(el("b", { text: title }), el("ul", equipmentComparisonRows(cs, candidates)), body, backButton("選択に戻る", () => {
-          detail.hidden = true; host.hidden = false; restorePosition();
-        }, "setup-compare-close"));
-        restorePosition();
-        detail.querySelector("button")?.focus({ preventScroll: true });
-      });
-      const chosen = await picked;
-      if (!host.isConnected || state !== owner) return;
-      owner.equip[type] = chosen;
-      save();
-      back();
+      gearRoom.addEventListener("close", (event) => {
+        event.currentTarget.remove();
+        requestAnimationFrame(() => {
+          if (!root.isConnected || gearRoom?.open) return;
+          const target = document.querySelector(`[data-test="sheet-${trigger}"]`) || panel.querySelector(`[data-test="${trigger}"]`);
+          target?.focus({ preventScroll: true });
+        });
+      }, { once: true });
     };
 
     const render = (id) => {
@@ -284,7 +273,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     ]);
 
     const onKey = (e) => {
-      if (!root.isConnected) return;
+      if (!root.isConnected || gearRoom?.open) return;
       if (e.target?.closest?.("input, select, textarea, [contenteditable]")) return;
       const viewer = layers.modal.querySelector(".keepsake-viewer");
       if (e.key === "Escape" || e.key === "m" || e.key === "M") {
@@ -293,8 +282,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         if (viewer) { viewer.click(); return; }
         const help = root.querySelector('.dm-help[aria-expanded="true"]');
         if (help && e.key === "Escape") { help.click(); return; }
-        const back = panel.querySelector('[data-test="setup-compare-close"]:not([hidden] *), [data-test="recipe-back"]')
-          || panel.querySelector('[data-test="menu-gear-back"]');
+        const back = panel.querySelector('[data-test="recipe-back"]');
         if (back && e.key === "Escape") { back.click(); return; }
         close();
         return;
@@ -595,7 +583,7 @@ function flavorRow(f) {
 const EQUIPMENT_SLOTS = { bowl: "ハガル", hms: "ヒーマネ" };
 
 function equipmentContents(owned, openGear, seen) {
-  const equip = state.equip || {};
+  const equip = currentEquipment(state), skins = equipmentSkins(state);
   const bowl = DB.equipById[equip.bowl], hms = DB.equipById[equip.hms];
   const charcoal = DB.equipById[equip.charcoal];
   const pair = matchingEquipmentStyle(bowl, hms);
@@ -605,7 +593,7 @@ function equipmentContents(owned, openGear, seen) {
     type: "button", dataset: { test: `menu-slot-${type}` }, onclick: () => openGear(type),
   }, [
     el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] || "炭" }),
-    item ? equipmentProductArt(item.id, 48) : null,
+    item ? type === "charcoal" ? equipmentProductArt(item.id, 48) : el("span.shop-product-art", [equipmentIcon(item, skins)]) : null,
     el("b", { text: type === "charcoal" ? coalChipText(item) || "未装着" : item ? equipmentFamilyName(item) || item.name : "未装着" }),
     item && equipmentFamilyName(item) ? el("span.dm-equip-model", { text: item.name }) : null,
   ]);
@@ -678,6 +666,9 @@ function itemsTab(openRecipe, openGear, seen) {
   };
   return [
     el("div.dm-col.dm-items", [
+      el("button.dm-btn.dm-gear-open", {
+        type: "button", dataset: { test: "menu-gear-open" }, onclick: () => openGear("bowl", "menu-gear-open"),
+      }, [el("b", { text: "装備を組み替える" }), el("span", { text: "外観・性能　›" })]),
       group("shisha", "シーシャ用品", [
         card("装備", equipmentContents(equipment, openGear, seen), "menu-equipment"),
         card("フレーバー", [

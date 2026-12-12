@@ -39,12 +39,12 @@ await suite("craft-readiness", async check => {
       ].filter(Boolean))];
       return { beforeCount: previous.length, currentCount: current.length,
         includesLegacyStove: current.includes(makingUrl("stove_coil.png")),
-        assemblies: current.filter(url => /\/(?:lotos_hagal|tanukish_lid|amaburst_hms)_set\./.test(url)),
-        expectedAssembly: makingUrl("lotos_hagal_set.png"),
+        assemblies: current.filter(url => url.includes("/equipment-coordinated/")),
+        expectedAssembly: ["silicone_bowl", "lotos_hagal"].map(id => new URL(`img/equipment-coordinated/${id}.webp`, document.baseURI).href),
         unrelated: previous.filter(url => !allowed.has(url)).map(url => new URL(url, document.baseURI).href) };
     });
     assert.equal(scope.includesLegacyStove, false, "現在の炭焼き準備が無関係なコンロ画像に依存した");
-    assert.deepEqual(scope.assemblies, [scope.expectedAssembly], "表示中の装着レンダーだけを炭焼きの開始前に用意する");
+    assert.deepEqual(scope.assemblies, scope.expectedAssembly, "表示中の装着レンダーだけを炭焼きの開始前に用意する");
     let release;
     const held = new Promise(resolve => { release = resolve; });
     const blocked = [];

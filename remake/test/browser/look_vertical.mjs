@@ -673,6 +673,68 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(layout, [0, 0], "共通層ではレイアウトとアニメを起動しない");
   }
 
+  await check("equipment-room", async page => {
+    await setupDaily(page);
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      state.owned = [...new Set([...state.owned, "hagal_80beat", "amaburst_hms", "lotos_plus", "dr_kemuri_proto_hmd"])];
+    });
+    const tap = id => page.locator(t(id)).tap();
+    const equipped = () => page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      return [state.equip.bowl, state.equip.hms, state.flags._equipment_skins || {}];
+    });
+    const preview = page.locator(t("gear-preview"));
+    const pictures = () => preview.locator("img").evaluateAll(async imgs => Promise.all(imgs.map(async img => {
+      await img.decode();
+      return img.src.split("/").pop();
+    })));
+    await tap("vt-chip-menu");
+    await tap("vt-chip-tab-items");
+    await tap("sheet-menu-gear-open");
+    await tap("gear-tab-hms");
+    for (const id of ["amaburst_hms", "dr_kemuri_proto_hmd"]) assert(await page.locator(t("gear-pick-" + id)).isDisabled());
+    await tap("gear-tab-bowl");
+    await tap("gear-pick-hagal_80beat");
+    await tap("gear-tab-hms");
+    await tap("gear-pick-amaburst_hms");
+    assert.deepEqual(await pictures(), ["hagal_80beat_foil.webp", "amaburst_hms_slim.webp"]);
+    assert.match(await preview.innerText(), /15 g[\s\S]*組み合わせ効果なし/);
+    await tap("gear-inspect");
+    assert.match(await page.locator(t("gear-detail")).innerText(), /80beatハガル[\s\S]*アマバースト/);
+    await tap("gear-detail-back");
+    await page.keyboard.press("Escape");
+    await page.locator(t("gear-room")).waitFor({ state: "detached" });
+    assert.deepEqual(await equipped(), ["silicone_bowl", "lotos_hagal", {}]);
+    await tap("sheet-menu-gear-open");
+    await tap("gear-pick-hagal_80beat");
+    await tap("gear-tab-hms");
+    await tap("gear-pick-amaburst_hms");
+    await tap("gear-apply");
+    assert.deepEqual(await equipped(), ["hagal_80beat", "amaburst_hms", {}]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await tap("sheet-menu-gear-open");
+    await tap("gear-pick-silicone_bowl");
+    await tap("gear-skin-red");
+    await tap("gear-tab-hms");
+    await tap("gear-pick-lotos_plus");
+    await tap("gear-skin-red");
+    assert.deepEqual(await pictures(), ["silicone_plus_red.webp", "lotos_plus_red.webp"]);
+    assert.match(await preview.innerText(), /12 g[\s\S]*堅実/);
+    for (const id of ["gear-preview", "gear-pick-lotos_plus", "gear-apply"]) {
+      const box = await page.locator(t(id)).boundingBox();
+      assert(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= 321 && box.y + box.height <= 569, id);
+    }
+    await tap("gear-apply");
+    assert.deepEqual(await equipped(), ["silicone_bowl", "lotos_plus", { silicone_bowl: "red", lotos_plus: "red" }]);
+    await tap("sheet-menu-gear-open");
+    await preview.waitFor();
+    assert.deepEqual(await pictures(), ["silicone_plus_red.webp", "lotos_plus_red.webp"]);
+    await tap("menu-gear-back");
+    await page.keyboard.press("Escape");
+    await waitScene(page, "map");
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
   await check("vertical-game-without-stage-rendering", async page => {
     await waitScene(page, "title");
     await assertStageParked(page);

@@ -58,11 +58,14 @@ async function fullRig(page) {
     const stage=document.querySelector('.bench-worker-stage').getBoundingClientRect();
     const note=document.querySelector('.bench-audience').getBoundingClientRect();
     const parts=await Promise.all([...document.querySelectorAll('.worker-equipment > .art')].map(async n=>{
-      const source=n.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
-      if(!source)throw new Error(`Rig part has no image: ${n.className}`);
-      const image=new Image();image.src=new URL(source,document.baseURI).href;await image.decode();
-      const r=n.getBoundingClientRect();return {name:n.className,source:image.src,
-        decoded:image.naturalWidth>0 && image.naturalHeight>0,
+      const layers=[...n.querySelectorAll('.equipment-figure > img')];
+      if(!layers.length){
+        const image=new Image();image.src=n.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
+        layers.push(image);
+      }
+      await Promise.all(layers.map(image=>image.decode()));
+      const r=n.getBoundingClientRect();return {name:n.className,sources:layers.map(image=>image.src),
+        decoded:layers.every(image=>image.naturalWidth>0 && image.naturalHeight>0),
         visible:getComputedStyle(n).visibility==='visible' && r.width>0 && r.height>0,
         contained:r.top>=stage.top-1 && r.bottom<=note.top+1,
         center:r.left+r.width/2,top:r.top,bottom:r.bottom,height:r.height};
@@ -70,10 +73,10 @@ async function fullRig(page) {
     return {base:document.baseURI,equip:{bowl:QA.cs.equip.bowl,hms:QA.cs.equip.hms},parts};
   });
   assert.deepEqual(result.equip,{bowl:'silicone_bowl',hms:'lotos_hagal'});
-  // 本体・ステム・受け皿は共通stand画像に統合。練習のアルミあり設定ではボウルが独立する。
-  assert.deepEqual(result.parts.map(({name,source})=>({name,source})),[
-    {name:'art worker-base',source:new URL('img/ui/making/tournament_stand.webp',result.base).href},
-    {name:'art worker-bowl',source:new URL('img/ui/making/bowl_empty_silicone.webp',result.base).href},
+  // ステム上の器とHMDは装備画面と同じ2枚で組み、台の中心からずらさない。
+  assert.deepEqual(result.parts.map(({name,sources})=>({name,sources})),[
+    {name:'art worker-base',sources:[new URL('img/ui/making/tournament_stand.webp',result.base).href]},
+    {name:'art worker-bowl',sources:['silicone_bowl','lotos_hagal'].map(id=>new URL(`img/equipment-coordinated/${id}.webp`,result.base).href)},
   ]);
   for(const r of result.parts)assert(r.decoded && r.visible && r.contained,JSON.stringify(r));
   const [base,bowl]=result.parts;

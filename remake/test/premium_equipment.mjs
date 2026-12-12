@@ -35,7 +35,8 @@ const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await 
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse } = await import("../js/craft/flavor-guide.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
-const { mountedBowlArtFile } = await import("../js/craft/art.js");
+const { mountedBowlArt } = await import("../js/craft/art.js");
+const { equipmentImages } = await import("../js/craft/equipment-figure.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
 const basicArt = new Set();
@@ -58,19 +59,41 @@ const gearSample = (bowl, hms, mode = "tournament") => ({
 const warm = gearSample("hagal_80beat", "tanukish_lid");
 const strong = gearSample("suyaki_hagal", "amaburst_hms");
 const steady = gearSample("silicone_bowl", "lotos_hagal");
-assert.deepEqual([warm, strong, steady].map(mountedBowlArtFile),
-  ["tanukish_lid_set.png", "amaburst_hms_set.png", "lotos_hagal_set.png"], "each fitted basic assembly has its own render/preload path");
-assert.equal(mountedBowlArtFile({ ...steady, foilOptIn: true }), null, "the foil-free assembly is not used when foil is fitted");
-assert.equal(mountedBowlArtFile(gearSample("hagal_80beat", "lotos_hagal")), null, "mixed equipment keeps its individual bowl render");
-assert.equal(mountedBowlArtFile(gearSample("suyaki_hiyori", "amaburst_hms")), null, "gift finishes are not replaced by a basic assembly");
-assert.equal(mountedBowlArtFile(null), null);
+const assembly = cs => equipmentImages(cs?.equip, cs?.equipmentSkins).map(url => {
+  assert(fs.existsSync(new URL(url)), url);
+  return url.split("/").at(-1);
+});
+assert.deepEqual([warm, strong, steady].map(assembly), [
+  ["hagal_80beat_foil.webp", "tanukish_lid_slim.webp"],
+  ["suyaki_hagal_foil.webp", "amaburst_hms.webp"],
+  ["silicone_bowl.webp", "lotos_hagal.webp"],
+]);
+assert.deepEqual(assembly(gearSample("hagal_80beat", "amaburst_hms")), ["hagal_80beat_foil.webp", "amaburst_hms_slim.webp"]);
+assert.deepEqual(assembly(gearSample("hagal_80beat", "lotos_hagal")), ["hagal_80beat.webp", "lotos_hagal_slim.webp"]);
+assert.deepEqual(assembly({ ...gearSample("silicone_bowl", "lotos_plus"), equipmentSkins: { silicone_bowl: "red", lotos_plus: "red" } }),
+  ["silicone_plus_red.webp", "lotos_plus_red.webp"]);
+assert.deepEqual(assembly(gearSample("silicone_bowl", "dr_kemuri_proto_hmd")), []);
+assert.deepEqual(assembly(null), []);
+// 贈り物と自作器は仕上げ色だけを変える。基本の器とHMDは別レンダーで41通り揃う。
+const fits = new Set();
+for (const bowl of ["silicone_bowl", "hagal_80beat", "suyaki_hagal", "kumogama_phunnel", "nightside_premier_hagal"]) {
+  for (const { id: hms } of craftGear.filter(item => item.type === "hms")) {
+    for (const silicone_bowl of [undefined, "blue", "red"]) for (const finish of [false, true]) {
+      const equipmentSkins = { silicone_bowl, ...(finish ? { lotos_plus: "red", winkwink_hagal: "amber" } : {}) };
+      const files = assembly({ equip: { bowl, hms }, equipmentSkins });
+      if (files.length) fits.add(files.join("+"));
+    }
+  }
+}
+assert.equal(fits.size, 41);
 assert(temperatureAfterSteam(strong, 480) > temperatureAfterSteam(warm, 480));
 assert(temperatureAfterSteam(warm, 480) > temperatureAfterSteam(steady, 480));
 assert(heatDelta(strong, .15) > heatDelta(warm, .15));
 assert(careCoolingRate(warm) < careCoolingRate(strong));
 assert.equal(matchingEquipmentStyle(DB.equipById.suyaki_hiyori, DB.equipById.lotos_hagal), undefined);
 assert.equal(matchingEquipmentStyle(DB.equipById.kumogama_phunnel, DB.equipById.winkwink_hagal), equipmentStyle(DB.equipById.hagal_80beat));
-assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_kemuri_proto_hmd), equipmentStyle(DB.equipById.lotos_hagal));
+assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.lotos_plus), equipmentStyle(DB.equipById.lotos_hagal));
+assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_kemuri_proto_hmd), undefined);
 
 // 実際の商品描画を使い、基本形と自分で作った3器の固有ID・仕上げを守る。DOMだけを置き換える。
 {
@@ -85,6 +108,10 @@ assert.equal(matchingEquipmentStyle(DB.equipById.silicone_bowl, DB.equipById.dr_
     globalThis.Node = ArtNode;
     globalThis.document = { ...previousDocument, createElement: tag => new ArtNode(tag), createTextNode: text => Object.assign(new ArtNode("#text"), { textContent: text }) };
     DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
+    const gift = mountedBowlArt(gearSample("suyaki_hiyori", "amaburst_hms"), 26);
+    const [vessel, lid] = gift.children[0].children;
+    assert(vessel.style.filter, "gift finish retained on the bowl");
+    assert(!lid.style.filter, "gift finish does not tint the lid");
     const expected = {
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
       ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),
@@ -352,3 +379,72 @@ for (const [id, xp] of [[rig.SUMI_RIG, 6], [rig.PRO_RIG, 7.5]]) {
 
 console.log(JSON.stringify({ sameOperationTotals: report }, null, 2));
 console.log("PASS premium equipment: shop tiers, honest specs, small craft differences, home stands' mastery XP, save/load");
+
+// 装備欄で確定した一式が次の一台へ入る。試着・不成立・制作途中の変更は混ざらない。
+{
+  const { compatiblePair, currentEquipment, equipmentChoices, equipmentSkins, equipSet } = await import("../js/core/equipment.js");
+  const { newSession } = await import("../js/craft/session.js");
+  const { sellEquipment } = await import("../js/daily/shop.js");
+  const bowls = craftGear.filter(item => item.type === "bowl");
+  const lids = craftGear.filter(item => item.type === "hms");
+  const player = core.newGame();
+  const original = structuredClone(player);
+  assert.equal(equipSet(player, warm.equip, { silicone_bowl: "blue" }), false, "未所持");
+  assert.deepEqual(player, original);
+  player.owned = [...new Set([...player.owned, ...craftGear.map(item => item.id)])];
+  for (const { id: bowl } of bowls) for (const { id: hms } of lids) {
+    const allowed = bowl !== "silicone_bowl" || ["lotos_hagal", "lotos_plus"].includes(hms);
+    const before = { ...player.equip };
+    const pick = { ...before, bowl, hms };
+    assert.equal(compatiblePair(bowl, hms), allowed, bowl + " / " + hms);
+    assert.equal(equipSet(player, pick), allowed);
+    assert.deepEqual(player.equip, allowed ? pick : before);
+  }
+  assert(!compatiblePair("tanukish_lid", "silicone_bowl"));
+  assert(!compatiblePair("hagal_80beat", "missing"));
+  const mixed = { ...player.equip, bowl: "hagal_80beat", hms: "amaburst_hms" };
+  assert(equipSet(player, mixed, { silicone_bowl: "blue", lotos_plus: "red", winkwink_hagal: "amber", unknown: "gold" }));
+  assert(!sellEquipment("amaburst_hms") && !sellEquipment("hagal_80beat"), "装備中は売れない");
+  const session = newSession("tournament");
+  assert.deepEqual(session.equip, mixed);
+  assert.deepEqual(session.equipmentSkins, { silicone_bowl: "blue", lotos_plus: "red", winkwink_hagal: "amber" });
+  const silicone = { ...mixed, bowl: "silicone_bowl", hms: "lotos_plus" };
+  assert(equipSet(player, silicone, { silicone_bowl: "red", lotos_plus: "red", winkwink_hagal: "blue" }));
+  assert(sellEquipment("amaburst_hms"));
+  const sold = structuredClone(player);
+  assert(!equipSet(player, mixed), "試着中に売った品を確定できない");
+  assert.deepEqual(player, sold);
+  assert.deepEqual(session.equip, mixed);
+  assert.equal(session.equipmentSkins.silicone_bowl, "blue");
+  core.save();
+  const loaded = core.load();
+  assert.deepEqual(currentEquipment(loaded), silicone);
+  assert.deepEqual(equipmentSkins(loaded), { silicone_bowl: "red", lotos_plus: "red" });
+  assert.deepEqual(newSession("practice").equipmentSkins, equipmentSkins(loaded));
+  assert(equipSet(loaded, silicone, {}));
+  assert.deepEqual(equipmentSkins(loaded), {});
+  loaded.owned.push("cube_charcoal", "dense_flat_charcoal");
+  loaded.coalStock = { flat_charcoal: 12, cube_charcoal: 15, dense_flat_charcoal: 4 };
+  const cube = { ...silicone, charcoal: "cube_charcoal" };
+  assert(!equipSet(loaded, cube), "未習得のキューブ炭は装備できない");
+  loaded.flags._coal_cube_learned = true;
+  assert.deepEqual(equipmentChoices(loaded, "charcoal").map(c => c.id), ["dense_flat_charcoal", "cube_charcoal"]);
+  assert(equipSet(loaded, currentEquipment(loaded), { silicone_bowl: "blue" }));
+  assert.equal(loaded.equip.charcoal, "flat_charcoal", "色の変更で通常炭がPROに変わらない");
+  assert(equipSet(loaded, cube));
+  assert.equal(newSession("tournament").equip.charcoal, "cube_charcoal");
+  assert.equal(newSession("tutorial").equip.charcoal, "flat_charcoal");
+  assert.equal(loaded.coalStock.cube_charcoal, 15);
+  loaded.equip = { ...silicone, hms: "tanukish_lid" };
+  loaded.owned = ["silicone_bowl", "tanukish_lid", "suyaki_hagal", "flat_charcoal"];
+  const legacy = structuredClone(loaded);
+  assert.equal(currentEquipment(loaded).bowl, "suyaki_hagal");
+  assert(!sellEquipment("suyaki_hagal"), "旧装備から復旧した一式も売却対象にしない");
+  assert.deepEqual(newSession("drill").equip, { ...loaded.equip, bowl: "suyaki_hagal" });
+  assert.deepEqual(loaded, legacy);
+  loaded.owned = loaded.owned.filter(id => id !== "suyaki_hagal");
+  assert.equal(currentEquipment(loaded).hms, undefined);
+  assert.equal(newSession("practice").equip.hms, "lotos_hagal");
+  assert(!loaded.owned.includes("lotos_hagal"), "貸し出した基本機材を持ち物に加えない");
+}
+console.log("PASS loadout: all bowl/HMD pairs, save/load, session snapshot, ownership, sale and legacy fallback");

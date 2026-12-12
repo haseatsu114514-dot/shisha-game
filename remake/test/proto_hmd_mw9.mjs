@@ -85,8 +85,8 @@ assert.equal(temp.compareEquipment(ID, "lotos_hagal").summary, spec.summary);
 assert.match(equipmentUse(item).use, /適温幅がやや広く/);
 
 // 5. 適温帯: 装備すると帯が ×1.06 広がり、葉が傷んでも帯が狭まりにくい（縮み幅が半分）
-const base = { mix: { lemon: 12 }, equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" } };
-const proto = { mix: { lemon: 12 }, equip: { bowl: "silicone_bowl", hms: ID, charcoal: "flat_charcoal" } };
+const base = { mix: { lemon: 12 }, equip: { bowl: "hagal_80beat", hms: "lotos_hagal", charcoal: "flat_charcoal" } };
+const proto = { mix: { lemon: 12 }, equip: { bowl: "hagal_80beat", hms: ID, charcoal: "flat_charcoal" } };
 const width = cs => { const b = temp.temperatureBands(cs); return b.ideal[1] - b.ideal[0]; };
 near(width(proto) / width(base), 1.06, "無傷では適温帯が ×1.06");
 near(temp.temperatureBands(base).damageScale, 1);
@@ -100,7 +100,7 @@ near(temp.temperatureBands(proto).center, temp.temperatureBands(base).center, "�
 // 6. 採点の熱安定: 表示（stabilityBonus）と採点が同じ値を使う
 function craftWith(hms) {
   return {
-    mode: "practice", equip: { bowl: "silicone_bowl", hms, charcoal: "flat_charcoal" }, mix: { lemon: 12 },
+    mode: "practice", equip: { bowl: "hagal_80beat", hms, charcoal: "flat_charcoal" }, mix: { lemon: 12 },
     pack: "normal", place: "triangle",
     holes: { score: 88, outerEven: .88, innerExcess: 0, total: 22, minimumComplete: true },
     heat: { heatPower: 50, heatStability: 50, burnRisk: 30, aromaRetention: 55, score: 60 },
