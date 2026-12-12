@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 320" preserveAspectRatio="none">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <circle cx="3" cy="3" r="1.7" fill="#3b548e"/>
+    </pattern>
+    <pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="3" height="10" fill="#21264b"/>
+    </pattern>
+  </defs>
+  <path fill="#fc4b16" d="M0 13L94 9L48 15L348 2L309 6L390 1V320H0Z"/>
+  <path fill="#ffdf26" d="M0 32L133 17L44 20L380 7L242 17L390 9V320H0Z"/>
+  <path fill="#0d1025" d="M0 31L77 24L37 24L206 12L157 19L353 9L282 15L390 7V320H0Z"/>
+  <path fill="url(#dots)" opacity=".52" d="M0 33L238 15L64 42L124 48L0 101ZM390 321V165L301 281L309 247L199 321Z"/>
+  <path fill="url(#stripe)" d="M390 12L302 20L265 70L390 36ZM0 177L177 73L111 149L216 120L0 291Z"/>
+</svg>

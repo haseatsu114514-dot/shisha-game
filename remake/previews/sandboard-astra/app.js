@@ -1,0 +1,264 @@
+import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests } from "./race.js";
+import { createWorld } from "./world.js";
+import { createHud } from "./hud.js";
+import { prepare } from "./art.js";
+import { createSound } from "./sound.js";
+import { levels, menu, guide, panel, pause, results } from "./menu.js";
+
+const stage = document.querySelector("#dunes");
+const canvas = stage.querySelector("canvas");
+const screen = stage.querySelector("#screen");
+const play = stage.querySelector("#play");
+const hud = createHud(play);
+const sound = createSound();
+const storage = "desert-ride.astra.1";
+const params = new URLSearchParams(location.search);
+const state = {
+  best: {}, naru: false, muted: false, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+  level: "normal",
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(storage));
+  state.best = desertDisplayBests({ bests: saved?.best });
+  state.naru = saved?.naru === true;
+  state.muted = saved?.muted === true;
+  state.reduced ||= saved?.reduced === true;
+  const choice = params.get("tier") || saved?.level;
+  if (levels.includes(choice) && (choice !== "naru" || state.naru)) state.level = choice;
+} catch { /* Private browsing can disable storage. */ }
+function save() {
+  try { localStorage.setItem(storage,JSON.stringify(state)); } catch { /* Keep the session playable. */ }
+}
+sound.mute(state.muted);
+
+let mode, g, world, previous, result, record, unlocked;
+let frame, last, countdown, beat, coast, accumulator, freeze, generation = 0;
+const held = new Map();
+const dt = 1/60;
+
+function clearKeys() {
+  held.clear();
+  for (const btn of Object.values(hud.buttons)) btn.classList.remove("held");
+}
+function show(next, html) {
+  clearKeys();
+  cancelAnimationFrame(frame);
+  mode = next;
+  screen.hidden = false;
+  screen.className = "screen-" + next;
+  stage.classList.toggle("reduced", state.reduced);
+  screen.innerHTML = html;
+}
+function home() {
+  generation++;
+  sound.stop();
+  play.hidden = true;
+  world = g = null;
+  show("home",menu(state));
+}
+function pick(different) {
+  const pinned = COURSE_PACKS.find(c => c.id === params.get("course"));
+  const choices = COURSE_PACKS.filter(c => !different || c.id !== previous?.id);
+  return pinned || choices[Math.floor(Math.random()*choices.length)];
+}
+async function start(practice, retry = false) {
+  const token = ++generation;
+  const who = practice ? "practice" : state.level === "naru" ? "naru" : "noor";
+  const tier = who === "noor" ? state.level : null;
+  const pack = retry ? previous : pick(mode === "results");
+  if (!practice) previous = pack;
+  play.hidden = true;
+  show("loading",panel("準備中", "LOADING", '<button data-do="home">戻る</button>'));
+  try {
+    sound.start(who);
+    const art = await prepare(who);
+    if (generation !== token) return;
+    const course = practice ? practiceCourse() : buildCourse({ id: pack.id, tier });
+    const rival = practice ? null : rivalRun(course,{ who,tier });
+    world = createWorld(canvas,art);
+    g = createGame(course,{ rival,tier });
+    coast = freeze = accumulator = 0;
+    countdown = practice ? 0 : (retry ? 1.2 : 2.4);
+    beat = countdown / 3;
+    hud.reset(g);
+    render();
+    run();
+    if (document.hidden) interrupt();
+    else if (countdown) sound.cue("count", 3);
+  } catch (err) {
+    if (generation !== token) return;
+    console.error(err);
+    sound.stop();
+    show("error", panel("読込エラー","DESERT RIDE",'<button class="slab" data-do="home">メニューに戻る</button>'));
+  }
+}
+function run() {
+  mode = "play";
+  screen.hidden = true;
+  screen.replaceChildren();
+  last = performance.now();
+  frame = requestAnimationFrame(tick);
+}
+function interrupt() {
+  if (mode !== "play") return;
+  if (g.finished) return end();
+  sound.pause();
+  show("pause",pause(state));
+}
+function finish() {
+  result = summary(g);
+  const duel = result.race;
+  record = unlocked = false;
+  sound.cue(!duel ? "finish" : duel.won ? "win" : "lose");
+  if (!duel) return;
+  // Same-origin preview host may opt in. Chapter rewards stay outside this page.
+  if (parent !== window) parent.postMessage({ type: "sandboard-astra-result", result }, location.origin);
+  const old = state.best[state.level];
+  record = !old || old.score < result.score;
+  unlocked = !state.naru && duel.won && state.level !== "easy" && duel.who === "noor";
+  state.naru ||= unlocked;
+  if (record) {
+    const {score,rank,rulesVersion} = result;
+    state.best[state.level] = {score,rank,rulesVersion};
+  }
+  save();
+}
+function end() {
+  play.hidden = true;
+  show("results", results(result, record, unlocked, !!params.get("course"), g.stats));
+}
+function render() {
+  const rival = g.rival && rivalAt(g.rival,g.rivalClock+coast);
+  const message = countdown > 0 ? String(Math.ceil(countdown/beat)) : g.finished ? "GOAL!" :
+    g.t < .55 && g.rival ? "GO!" : "";
+  world.draw(g,rival,state.reduced,coast);
+  hud.render(g,rival,message);
+}
+function tick(now) {
+  const elapsed = Math.max(0, Math.min(.1,(now-last)/1000));
+  last = now;
+  if (countdown > 0) {
+    const index = Math.ceil(countdown/beat);
+    countdown = Math.max(0,countdown-elapsed);
+    if (index !== Math.ceil(countdown/beat)) {
+      sound.cue(countdown ? "count" : "go", Math.ceil(countdown/beat));
+      render();
+    }
+  } else if (g.finished) {
+    coast += elapsed;
+    if (coast >= 1.15) return end();
+    render();
+  } else if (freeze > 0) freeze -= elapsed;
+  else {
+    // Give a first-time rider time to read and act on short practice windows.
+    const assist = g.course.practice && (canJumpBig(g) || canRecover(g) ||
+      (g.airKind === "big" && g.air <= .5 && g.landingPress === null));
+    accumulator += elapsed * (assist ? .4 : 1);
+    const input = {left:false,right:false};
+    for (const key of held.values()) input[key] = true;
+    while (accumulator >= dt && !g.finished) {
+      step(g,input,dt);
+      accumulator -= dt;
+    }
+    for (const ev of g.events) {
+      hud.event(ev,g);
+      sound.event(ev);
+      world.event(ev);
+      if (!state.reduced) {
+        if (ev.kind === "fall") freeze = .12;
+        if (ev.kind === "smash" || ev.grade === "perfect") freeze = .05;
+      }
+    }
+    g.events.length = 0;
+    sound.update(g);
+    if (g.finished) finish();
+    render();
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function control(key, id) {
+  if (mode !== "play" || held.has(id)) return;
+  if (g.finished) { if (coast > .35) end(); return; }
+  sound.unlock();
+  hud.buttons[key].classList.add("held");
+  held.set(id,key);
+  if (countdown) return;
+  if (key === "jump") press(g);
+  if (key === "boost" && boost(g)) freeze = 0;
+}
+function release(id) {
+  const key = held.get(id);
+  held.delete(id);
+  if (key && ![...held.values()].includes(key)) hud.buttons[key].classList.remove("held");
+}
+stage.addEventListener("pointerdown", e => {
+  if (mode !== "play" || e.button !== 0) return;
+  const key = e.target.closest("[data-key]")?.dataset.key || (e.target === canvas ? "jump" : "");
+  if (!key) return;
+  e.preventDefault();
+  stage.setPointerCapture(e.pointerId);
+  control(key,e.pointerId);
+});
+for (const event of ["pointerup","pointercancel","lostpointercapture"])
+  stage.addEventListener(event,e => release(e.pointerId));
+stage.addEventListener("contextmenu", e => e.preventDefault());
+
+const keys = {
+  ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right",
+  Space:"jump", ArrowUp:"jump", KeyW:"jump", ArrowDown:"boost", KeyS:"boost", KeyB:"boost", ShiftLeft:"boost", ShiftRight:"boost",
+};
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.code === "Escape" && e.repeat)) return;
+  if (e.code === "Escape") {
+    if (mode === "play") interrupt();
+    else if (mode === "pause") { sound.resume(); run(); }
+    else home();
+  } else if (mode === "play" && keys[e.code]) {
+    e.preventDefault();
+    if (!e.repeat) control(keys[e.code],e.code);
+  }
+});
+window.addEventListener("keyup",e => release(e.code));
+window.addEventListener("blur",interrupt);
+document.addEventListener("visibilitychange",() => { if (document.hidden) interrupt(); });
+window.addEventListener("resize",() => {
+  if (world && g) { world.resize(); render(); }
+});
+window.addEventListener("pagehide",() => { interrupt(); sound.pause(); });
+window.addEventListener("pageshow",() => { if (mode !== "pause") sound.resume(); });
+stage.addEventListener("click",e => {
+  const key = e.target.closest("[data-key]")?.dataset.key;
+  if (e.detail === 0 && key) {
+    control(key,"assist");
+    release("assist");
+    return;
+  }
+  const action = e.target.closest("[data-do]")?.dataset.do;
+  if (!action) return;
+  sound.unlock();
+  if (action !== "sound") sound.cue(action === "home" ? "back" : "select");
+  if (action === "locked") return show("guide",guide(true));
+  if (levels.includes(action)) {
+    if (action === "naru" && !state.naru) return;
+    state.level = action;
+    save(); home();
+  } else switch (action) {
+    case "home": home(); break;
+    case "race": start(false); break;
+    case "challenge": state.level = "naru"; start(false); break;
+    case "practice": start(true); break;
+    case "retry": start(g.course.practice,true); break;
+    case "pause": interrupt(); break;
+    case "help": show("guide",guide(false)); break;
+    case "resume": sound.resume(); run(); break;
+    case "sound":
+    case "motion":
+      if (action === "motion") state.reduced = !state.reduced;
+      else { state.muted = !state.muted; sound.mute(state.muted); }
+      save();
+      if (mode === "pause") show("pause",pause(state));
+      else home();
+  }
+});
+home();
