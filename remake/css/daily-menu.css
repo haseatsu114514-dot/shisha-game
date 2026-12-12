@@ -386,3 +386,16 @@
   .dmenu .dm-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .dmenu .dm-tabs .dm-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 3px; }
 }
+
+.dm-loadout-picker { display: flex; flex-direction: column; gap: .5em; }
+.dm-loadout-picker .opt-grid { order: -1; display: grid; gap: .4em; }
+.dm-loadout-picker .opt { display: flex; align-items: center; flex-wrap: wrap; gap: .45em; padding: .6em; color: inherit; }
+.dm-loadout-picker .opt-note { display: none; }
+
+.dmenu .dm-equip-slot, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot {
+  min-height: 44px;
+  border-color: #d0c1e4;
+}
+.dmenu .dm-equip-coal, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-coal {
+  flex-flow: row wrap; justify-content: flex-start; gap: .55em; padding-inline: .65em;
+}

@@ -9,7 +9,7 @@ import { el, yen } from "../core/util.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { DB, displayName, faceIconUrl } from "../core/data.js";
-import { state, STAT_KEYS, STAT_JA } from "../core/state.js";
+import { state, save, STAT_KEYS, STAT_JA } from "../core/state.js";
 import { step, RANK_LABELS, affinityLevel, currentCondition } from "../core/stats.js";
 import { nextStepProgress } from "../core/stat-progress.js";
 import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "../core/chapter-clock.js";
@@ -219,12 +219,48 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       panel.querySelector('[data-test="recipe-back"]')?.focus({ preventScroll: true });
     };
 
+    const openGear = async type => {
+      const listPosition = rememberPosition();
+      const host = el("section.dm-card.dm-loadout-picker");
+      const back = () => {
+        show("items");
+        restorePosition(listPosition);
+        panel.querySelector(`[data-test="menu-slot-${type}"]`)?.focus({ preventScroll: true });
+      };
+      const backButton = (label, action, test) => el("button.dm-btn", {
+        type: "button", text: label, dataset: { test }, onclick: action,
+      });
+      const detail = el("section.dm-card", { hidden: true });
+      panel.replaceChildren(backButton("‹ 装備欄に戻る", back, "menu-gear-back"), host, detail);
+      restorePosition();
+      const [{ pickEquipment }, { equipmentComparisonRows }] = await Promise.all([
+        import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
+      ]);
+      if (!host.isConnected || state !== owner) return;
+      const cs = { mode: "practice", equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
+      const picked = pickEquipment(host, cs, type, ({ title, body }) => {
+        host.hidden = true;
+        detail.hidden = false;
+        const candidates = [...host.querySelectorAll(".opt-grid > button")].map(b => DB.equipById[b.dataset.test.slice(4)]);
+        detail.replaceChildren(el("b", { text: title }), el("ul", equipmentComparisonRows(cs, candidates)), body, backButton("選択に戻る", () => {
+          detail.hidden = true; host.hidden = false; restorePosition();
+        }, "setup-compare-close"));
+        restorePosition();
+        detail.querySelector("button")?.focus({ preventScroll: true });
+      });
+      const chosen = await picked;
+      if (!host.isConnected || state !== owner) return;
+      owner.equip[type] = chosen;
+      save();
+      back();
+    };
+
     const render = (id) => {
       if (id === "people") return peopleTab(choose, seen);
       if (id === "status") return statusTab(choose, saveOk);
       if (id === "items") {
         const recipe = seen.recipe && state.recipes?.[seen.recipe] && DB.recipes.find(r => r.id === seen.recipe);
-        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, seen);
+        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen);
       }
       return [agenda()];
     };
@@ -261,7 +297,8 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         if (viewer) { viewer.click(); return; }
         const help = root.querySelector('.dm-help[aria-expanded="true"]');
         if (help && e.key === "Escape") { help.click(); return; }
-        const back = panel.querySelector('[data-test="recipe-back"]');
+        const back = panel.querySelector('[data-test="setup-compare-close"]:not([hidden] *), [data-test="recipe-back"]')
+          || panel.querySelector('[data-test="menu-gear-back"]');
         if (back && e.key === "Escape") { back.click(); return; }
         close();
         return;
@@ -562,16 +599,19 @@ function flavorRow(f) {
 
 const EQUIPMENT_SLOTS = { bowl: "ハガル", hms: "ヒーマネ" };
 
-function equipmentContents(owned, seen) {
+function equipmentContents(owned, openGear, seen) {
   const equip = state.equip || {};
   const bowl = DB.equipById[equip.bowl], hms = DB.equipById[equip.hms];
+  const charcoal = DB.equipById[equip.charcoal];
   const pair = matchingEquipmentStyle(bowl, hms);
   const other = owned.filter(item => !EQUIPMENT_SLOTS[item.type] || !equipmentStyle(item));
   const gifts = owned.filter(item => item.gift);
-  const slot = (type, item) => el("div.dm-equip-slot", { dataset: { test: `menu-slot-${type}` } }, [
-    el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] }),
+  const slot = (type, item) => el(`button.dm-btn.dm-equip-slot${type === "charcoal" ? ".dm-equip-coal" : ""}`, {
+    type: "button", dataset: { test: `menu-slot-${type}` }, onclick: () => openGear(type),
+  }, [
+    el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] || "炭" }),
     item ? equipmentProductArt(item.id, 48) : null,
-    el("b", { text: item ? equipmentFamilyName(item) || item.name : "未装着" }),
+    el("b", { text: type === "charcoal" ? coalChipText(item) || "未装着" : item ? equipmentFamilyName(item) || item.name : "未装着" }),
     item && equipmentFamilyName(item) ? el("span.dm-equip-model", { text: item.name }) : null,
   ]);
   const types = el("details.dm-equip-types", { open: seen.equipmentTypes || false }, [
@@ -601,6 +641,7 @@ function equipmentContents(owned, seen) {
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
     pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}` }) : null,
+    slot("charcoal", charcoal),
     types,
     other.length ? el("div.dm-chips", other.map(item => {
       const active = Object.values(equip).includes(item.id);
@@ -611,7 +652,7 @@ function equipmentContents(owned, seen) {
 }
 
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
-function itemsTab(openRecipe, seen) {
+function itemsTab(openRecipe, openGear, seen) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
   const known = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
@@ -643,7 +684,7 @@ function itemsTab(openRecipe, seen) {
   return [
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", [
-        card("使用中の組み合わせ", equipmentContents(equipment, seen), "menu-equipment"),
+        card("装備", equipmentContents(equipment, openGear, seen), "menu-equipment"),
         card("フレーバー", [
           el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
           emptyFlavors.length ? el("details", [el("summary.dm-btn", { text: "在庫なしの熟練度" }),

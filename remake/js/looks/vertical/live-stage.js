@@ -1,7 +1,7 @@
 // 表示中の本編の層だけを縦長に組む。元のボタン・入力座標・進行中のゲームを維持する。
-import { buildVersioned } from "../../core/asset-version.js";
 import { fitStage } from "../../core/stage-fit.js";
 
+import { activatePortraitMinigameStyles } from "../../minigames/minigame-styles.js";
 import { followCat, tetsukoPortraitZoom } from "../../minigames/tetsuko-portrait.js";
 import { mountPortraitTable } from "../../trpg/portrait-layout.js";
 import { mountPortraitEquipment } from "./craft/equipment.js";
@@ -44,7 +44,7 @@ export function livePortraitScene() {
     if (!panel) return "";
     const step = panel.dataset.step;
     if (step === "steam" && screen.querySelector(".bench-title")?.textContent === "0分蒸らし") return "steam";
-    if (step === "place" || panel.querySelector(".vent-preview") || step === "setup" && screen.querySelector(".bench-title")?.textContent.startsWith("機材")) return "equipment";
+    if (panel.querySelector(".vent-preview") || step === "setup" && screen.querySelector(".bench-title")?.textContent.startsWith("機材")) return "equipment";
   }
   return "";
 }
@@ -59,12 +59,7 @@ export function setLivePortraitScene(name) {
   fitStage(stage);
   if (name === "equipment") cleanup = mountPortraitEquipment(stage);
   if (styledGames.has(name)) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = buildVersioned(new URL(`previews/portrait-stage/frame/${name}.css`, document.baseURI).href);
-    link.onload = () => window.dispatchEvent(new Event("resize"));
-    document.head.append(link);
-    const teardown = [];
+    const teardown = [activatePortraitMinigameStyles(name, () => window.dispatchEvent(new Event("resize")))];
     if (name === "trpg") {
       const host = stage.querySelector(".trpg-root").parentElement;
       document.documentElement.dataset.layout = "portrait";
@@ -85,7 +80,6 @@ export function setLivePortraitScene(name) {
       for (const stop of teardown) stop();
       if (name === "trpg") delete document.documentElement.dataset.layout;
       stage.style.removeProperty("--z");
-      link.remove();
     };
   }
   window.dispatchEvent(new Event("resize"));

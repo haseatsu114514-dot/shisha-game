@@ -501,33 +501,40 @@ const SAVE_HELP = [
   "ファイルは別の「書き出し」と「読み込み」から。シークレットモードを閉じる前やデータを消す前にも控えてください。",
 ];
 
-/** タイトルの DATA に、引き継ぎコード・オンライン保存・ファイルの控えをまとめる。 */
+/**
+ * タイトルの DATA「引き継ぎ&バックアップ」（#4871 オーナー決定 2026-12-06: 設定画面から撤去し、タイトルからだけ使う）。
+ * 目的別に2つ: 機種変更などは引き継ぎコード、手元に控えるのはファイルの書き出し／読み込み。
+ * コードとファイルの操作はこの小窓に重ねる。オンライン保存だけは閉じてから開く。
+ */
 export async function openSaveTransfer({ onlineAction } = {}) {
   const help = () => modal({ title: "セーブの保存と引っ越し", className: "xfer-modal",
     body: el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
     options: [{ label: "閉じる", value: true, primary: true }] });
-  const choice = await modal({ title: "セーブの引き継ぎ", className: "xfer-modal.xfer-handoff-menu",
+  const button = (text, test, onclick, extra = "") => el(`button.btn.small.xfer-btn${extra}`, { type: "button", text, dataset: { test }, onclick });
+  const section = (title, lead, buttons, test) => el("div.xfer-section", { dataset: { test } }, [
+    el("h4.cfg-heading", { text: title }),
+    el("p", { text: lead }),
+    el("span.xfer-btns", buttons),
+  ]);
+  const choice = await modal({ title: "引き継ぎ&バックアップ", className: "xfer-modal.xfer-handoff-menu", focusTest: "transfer-code-close",
     body: el("div.xfer-help.xfer-hub", { dataset: { test: "save-transfer" } }, [
-      el("p", { text: "ふだんは自動でセーブされます。ここは、別のブラウザーや端末で続きを遊ぶときに使います。" }),
-      el("p", { text: "同じスマホでも、Xアプリの中で遊んだあとにSafariやChromeで開くと、前のセーブが見えないことがあります。" }),
-      el("p", { text: "今の画面を閉じる前にセーブして「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選び、貼り付けます。" }),
-      el("div.xfer-section", { dataset: { test: "save-transfer-file" } }, [
-        el("h4.cfg-heading", { text: "ファイルでバックアップ" }),
-        el("span.xfer-btns", [
-          el("button.btn.small.xfer-btn", { type: "button", text: "書き出し", dataset: { test: "save-export" }, onclick: () => { openExport(); } }),
-          el("button.btn.small.xfer-btn", { type: "button", text: "読み込み", dataset: { test: "save-import" }, onclick: () => { openImport(); } }),
+      section("引き継ぎコード（機種変更・データ削除に）",
+        "今の画面を閉じる前にセーブして「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選び、貼り付けます。", [
+          button("今のセーブをコピー", "transfer-code-issue", () => { openExport({ asCode: true }); }),
+          button("コピーしたセーブを読み込む", "transfer-code-import", () => { openImport({ asCode: true }); }),
+        ], "save-transfer-code"),
+      section("ファイルでバックアップ",
+        "セーブをファイルや文字列で書き出し、別の端末やホーム画面版で読み込めます。", [
+          button("書き出し", "save-export", () => { openExport(); }),
+          button("読み込み", "save-import", () => { openImport(); }),
           el("button.btn.small.xfer-btn.xfer-q", { type: "button", text: "？", "aria-label": "セーブの保存と引っ越しの説明", dataset: { test: "save-transfer-help" }, onclick: help }),
-        ]),
-      ]),
+        ], "save-transfer-file"),
     ]),
     options: [
-      { label: "今のセーブをコピー", value: "issue", primary: true, test: "transfer-code-issue" },
-      { label: "コピーしたセーブを読み込む", value: "import", test: "transfer-code-import" },
-      ...(onlineAction ? [{ label: "オンラインのセーブを確認", value: "online", test: "cloud-save" }] : []),
-      { label: "閉じる", value: null, test: "transfer-code-close" },
+      ...(onlineAction ? [{ label: "オンラインのセーブを確認", value: "online", primary: true, test: "cloud-save" }] : []),
+      { label: "閉じる", value: null, primary: !onlineAction, test: "transfer-code-close" },
     ] });
-  if (choice === "issue") return openExport({ asCode: true });
-  if (choice === "import") return openImport({ asCode: true });
-  if (choice === "online") return onlineAction?.();
+  // クラウド保存はタイトル上に他の小窓がないときだけ開ける。
+  if (choice === "online") return onlineAction();
 }
 

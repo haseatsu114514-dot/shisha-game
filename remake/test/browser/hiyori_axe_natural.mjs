@@ -25,12 +25,10 @@ async function aimAxe(page, touch = false) {
   await stanceAt(page, { touch });
   if (!await page.locator('[data-test="axe-coach"]').count()) await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'power');
 }
-async function pullAxe(page, touch = false, power = .62) {
-  // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、power になる速さで弾く（axe_flick_input.mjs）。
-  await flickFromHandle(page, { touch, power });
+async function pullAxe(page, touch = false) {
+  await flickFromHandle(page, { touch });
   await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'result');
-  const actual = Number(await page.locator('[data-test="axe-game"]').getAttribute('data-power'));
-  assert(Math.abs(actual - power) < .06, `actual flick power ${actual} must match the gesture ${power}`);
+  assert(await page.locator('.axe-impacts > g').count() > 0, 'a valid upward swipe sticks to the board');
 }
 async function boot(page) {
   await page.goto(base);

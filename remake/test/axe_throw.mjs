@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RINGS, BULLS, KILLS, CLUSTERS, MODES, POWER, LINE, BLADE, INCH, AIM_RANGE, BOARD, DIVISIONS, scoreAt, scoreBlade, resolveThrow, gaugeAt, axisAt, swayAt, releaseAimAt, totalOf, gradeOf, canCall, killState, closuresOf, halfOf, bladeDistance, liftFor } from "../js/minigames/axe-model.js";
+import { RINGS, BULLS, KILLS, CLUSTERS, MODES, LINE, BLADE, INCH, AIM_RANGE, BOARD, DIVISIONS, scoreAt, scoreBlade, resolveThrow, gaugeAt, axisAt, totalOf, gradeOf, canCall, killState, closuresOf, halfOf, bladeDistance } from "../js/minigames/axe-model.js";
 import { reaction } from "../js/minigames/axe-companions.js";
 import { TARGET, CAMERA, AXE, AXE_SCALE, FLIGHT, flightPose, flightTime, flightDuration, impactPose, projectAxePoint, worldPoint } from "../js/minigames/axe-flight.js";
 import { projectedAxe } from "../js/minigames/axe-geometry.js";
-const shot = (x = 0, y = 0, power = POWER.ideal, called = null, history = [], options = {}) => resolveThrow({ x, y, power, called }, history, options);
+const shot = (x = 0, y = 0, called = null, history = [], options = {}) => resolveThrow({ x, y, called }, history, options);
 const league = { throws: 10 };
+const offBoard = (called = null, history = [], options = {}) => resolveThrow({ x: 0, y: 0, drift: 2, called }, history, options);
 const near = (a, b, tolerance = 1e-9) => assert(Math.abs(a - b) <= tolerance, `${a} ≠ ${b}`);
 
 test("target follows the WATL 2026 Hatchet sheet and the 2024 stencil: 1.5in bulls, 3.5in five rings, 4 1/8in ring steps, 20mm lines, 4in blade, outer zones at 56.5/63.5in and killshots at 48/72in in the middle of the 1 ring", () => {
@@ -52,110 +53,93 @@ test("the gauges stay on the five planks; wood outside the 1 ring sticks for zer
   }
   assert.throws(() => shot(BOARD.right + .01, 0), RangeError, "beyond the sweep is not a legal gauge value");
   const corner = shot(1.15, 1.15); assert(corner.stuck); assert.equal(corner.score, 0);
-  assert.equal(flightPose(shot(0, 0, .1), FLIGHT.travel + FLIGHT.fall).opacity, 0, "a drop falls out of view");
+  assert.equal(flightPose(offBoard(), FLIGHT.travel + FLIGHT.fall).opacity, 0, "a drop falls out of view");
 });
-test("three independently stopped gauges determine aim and rotation deterministically", () => {
+test("two stopped gauges determine aim; release strength cannot change scoring or contact", () => {
   assert.equal(axisAt(.5), 0); assert.equal(axisAt(0), -AIM_RANGE); assert.equal(axisAt(1), AIM_RANGE);
-  const input = Object.freeze({ x: 0, y: 0, power: .62 });
-  assert.deepEqual(resolveThrow(input), resolveThrow(input)); assert.equal(resolveThrow(input).score, 6);
-  assert.equal(shot(1, 1).score, 0); assert.notEqual(shot(0, .25, .45).landing.y, shot(0, .25, .7).landing.y);
-  assert.notEqual(shot(0, 0, .45).rotation, shot(0, 0, .7).rotation);
-});
-// 2026-11-13 手応えレビュー指摘7（桜井 #236）: 緑の帯の内側は今までどおりの小さなずれ、外側は急に大きくずれる。
-// 刺さる窓の端では約2インチ（4インチの刃でも区画をまたぎ得る大きさ）。
-test("the green band pays: the cut barely moves inside it and drops or rises about 2in at the edge of the stick window", () => {
-  assert.equal(liftFor(POWER.ideal), 0);
-  near(liftFor(POWER.sweetMin), (POWER.ideal - POWER.sweetMin) * POWER.lift); near(liftFor(POWER.sweetMax), (POWER.ideal - POWER.sweetMax) * POWER.lift);
-  assert(liftFor(POWER.sweetMin) / INCH < .5 && -liftFor(POWER.sweetMax) / INCH < .5, "inside the band the shift stays under half an inch");
-  for (const edge of [POWER.stickMin, POWER.stickMax]) assert(Math.abs(liftFor(edge)) / INCH > 2.75, "edge " + edge + ": " + liftFor(edge) / INCH);
-  assert(liftFor(POWER.stickMin) > 0 && liftFor(POWER.stickMax) < 0, "under-rotation cuts low, over-rotation cuts high");
-  for (let p = 0; p < 1; p += .01) assert(liftFor(p) >= liftFor(p + .01), "monotone");
-  assert.equal(shot(0, 0, .5).landing.y, liftFor(.5));
-  // 刺さる窓の端の投は、中心を狙っても刃（4インチ）が赤に届かない
-  assert.equal(shot(0, 0, .62).score, 6);
-  for (const edge of [POWER.stickMin, POWER.stickMax]) assert(shot(0, 0, edge).stuck && shot(0, 0, edge).score < 6, String(edge));
-  // 帯の外は腕も揺れる（力み）。帯の中は今までどおり
-  assert.equal(swayAt(4000, POWER.sweetMin).amplitude, swayAt(4000, POWER.ideal).amplitude);
-  assert(swayAt(4000, POWER.stickMin).amplitude > swayAt(4000, POWER.ideal).amplitude * 1.4);
-});
-test("under-rotated and over-rotated axes drop rather than earning centre points", () => {
-  for (const [power, reason] of [[0, "weak"], [.41999, "weak"], [.82001, "rotation"], [1, "rotation"]]) {
-    const r = shot(0, 0, power); assert.equal(r.score, 0); assert(!r.stuck); assert.equal(r.outcome, "drop"); assert.equal(r.dropReason, reason);
+  const aim = { x: 0, y: .1 };
+  const reference = resolveThrow(aim);
+  assert.equal(reference.score, 6);
+  for (const power of [0, .1, .42, .62, .82, .95, 1]) {
+    const shot = resolveThrow({ ...aim, power });
+    assert.deepEqual(shot.landing, aim);
+    assert.equal(shot.rotation, reference.rotation);
+    assert.equal(shot.score, reference.score);
+    assert.equal(shot.dropReason, null);
+    assert(shot.stuck);
   }
-  for (const power of [.42, .54, .62, .70, .82]) assert(shot(0, 0, power).stuck);
 });
 test("called killshot: inner 8, outer 7 by blade touch, anything else zero; a call on a drop still scores zero", () => {
   for (const k of KILLS) {
-    assert.equal(shot(k.x, k.y, .62, k.id).score, 8);
-    assert.equal(shot(k.x + k.inner + .005, k.y, .62, k.id).score, 7);
-    assert.equal(shot(k.x, k.y + BLADE.halfLength + k.inner - .002, .62, k.id).score, 8, "the blade reaches the inner dot vertically");
-    assert.equal(shot(k.x + k.outer + .001, k.y, .62, k.id).score, 0);
-    assert.equal(shot(0, 0, .62, k.id).score, 0); assert.equal(shot(0, 0, .62, k.id).outcome, "killshot-miss");
+    assert.equal(shot(k.x, k.y, k.id).score, 8);
+    assert.equal(shot(k.x + k.inner + .005, k.y, k.id).score, 7);
+    assert.equal(shot(k.x, k.y + BLADE.halfLength + k.inner - .002, k.id).score, 8, "the blade reaches the inner dot vertically");
+    assert.equal(shot(k.x + k.outer + .001, k.y, k.id).score, 0);
+    assert.equal(shot(0, 0, k.id).score, 0); assert.equal(shot(0, 0, k.id).outcome, "killshot-miss");
     assert.equal(shot(k.x, k.y).score, 1);
-    assert.equal(shot(k.x, k.y, .1, k.id).score, 0); assert.equal(shot(k.x, k.y, .1, k.id).outcome, "drop");
-    assert.equal(typeof shot(k.x, k.y, .62, k.id).distance, "number");
+    assert.equal(offBoard(k.id).score, 0); assert.equal(offBoard(k.id).dropReason, "off-board");
+    assert.equal(typeof shot(k.x, k.y, k.id).distance, "number");
   }
 });
 test("two calls per game, a success closes its height for the whole game, misses and drops consume calls", () => {
-  const upper = KILLS[0], lower = KILLS[2], history = [shot(upper.x, upper.y, .62, upper.id, [], league)];
+  const upper = KILLS[0], lower = KILLS[2], history = [shot(upper.x, upper.y, upper.id, [], league)];
   assert.deepEqual(killState(history, 10), { remaining: 1, closed: ["upper"], bonus: 0, used: 1, mustRow: null });
   assert(!canCall(KILLS[1].id, history, 10)); assert(canCall(lower.id, history, 10));
-  history.push(...Array.from({ length: 4 }, () => shot(0, 0, .62, null, history, league))); assert(!canCall(upper.id, history, 10));
+  history.push(...Array.from({ length: 4 }, () => shot(0, 0, null, history, league))); assert(!canCall(upper.id, history, 10));
   assert.equal(halfOf(history.length, 10), 1, "the second half starts at throw six");
-  history.push(shot(lower.x, lower.y, .62, lower.id, history, league)); assert.equal(killState(history, 10).remaining, 0);
-  assert.throws(() => shot(0, 0, .62, upper.id, history, league), RangeError);
-  const missed = [shot(0, 0, .62, upper.id, [], league)]; missed.push(shot(0, 0, .62, lower.id, missed, league));
+  history.push(shot(lower.x, lower.y, lower.id, history, league)); assert.equal(killState(history, 10).remaining, 0);
+  assert.throws(() => shot(0, 0, upper.id, history, league), RangeError);
+  const missed = [shot(0, 0, upper.id, [], league)]; missed.push(shot(0, 0, lower.id, missed, league));
   assert.deepEqual(killState(missed, 10).closed, []); assert.equal(killState(missed, 10).remaining, 0); assert(!canCall(upper.id, missed, 10));
 });
 test("a drop earns one extra call at the opposite height, except on the final throw", () => {
-  const drop = shot(0, 0, .1, null, [], league);
+  const drop = offBoard(null, [], league);
   assert.equal(killState([drop], 10).remaining, 3); assert.equal(killState([drop], 10).bonus, 1);
   const upper = KILLS[0], lower = KILLS[2];
-  const a = shot(0, 0, .62, upper.id, [drop], league), b = shot(0, 0, .62, "upper-right", [drop, a], league);
+  const a = shot(0, 0, upper.id, [drop], league), b = shot(0, 0, "upper-right", [drop, a], league);
   const state = killState([drop, a, b], 10);
   assert.equal(state.remaining, 1); assert.equal(state.mustRow, "lower");
   assert(!canCall(upper.id, [drop, a, b], 10)); assert(canCall(lower.id, [drop, a, b], 10));
-  const lateDrop = [...Array.from({ length: 9 }, () => shot()), shot(0, 0, .1)];
+  const lateDrop = [...Array.from({ length: 9 }, () => shot()), offBoard()];
   assert.equal(killState(lateDrop, 10).bonus, 0, "a drop on throw ten awards nothing");
-  assert.equal(killState([shot(0, 0, .9)], 10).bonus, 1, "an over-rotated axe is a drop too");
-  const practiceDrop = [shot(0, 0, .1), shot(0, 0, .1)];
+  const practiceDrop = [offBoard(), offBoard()];
   assert.equal(killState(practiceDrop, 3).bonus, 2);
 });
 test("Rec never closes; Am closes each bull and five for the half; Pro closes the whole five ring and scores zero on reuse", () => {
-  const bull = shot(0, 0, .62, null, [], { division: "am", ...league });
+  const bull = shot(0, 0, null, [], { division: "am", ...league });
   assert.deepEqual(bull.zone, { kind: "bull", cluster: "center" });
-  const second = shot(0, 0, .62, null, [bull], { division: "am", ...league });
+  const second = shot(0, 0, null, [bull], { division: "am", ...league });
   assert.equal(second.score, 5); assert.deepEqual(second.zone, { kind: "five", cluster: "center" });
-  const third = shot(0, 0, .62, null, [bull, second], { division: "am", ...league });
+  const third = shot(0, 0, null, [bull, second], { division: "am", ...league });
   assert.equal(third.score, 4); assert.equal(third.zone.kind, "ring");
-  const outer = shot(BULLS[0].x, BULLS[0].y, .62, null, [bull, second, third], { division: "am", ...league });
+  const outer = shot(BULLS[0].x, BULLS[0].y, null, [bull, second, third], { division: "am", ...league });
   assert.equal(outer.score, 6);
-  const outerFive = shot(BULLS[0].x, BULLS[0].y, .62, null, [bull, second, third, outer], { division: "am", ...league });
+  const outerFive = shot(BULLS[0].x, BULLS[0].y, null, [bull, second, third, outer], { division: "am", ...league });
   assert.equal(outerFive.score, 5);
-  const halfReset = shot(0, 0, .62, null, [bull, second, third, outer, outerFive], { division: "am", ...league });
+  const halfReset = shot(0, 0, null, [bull, second, third, outer, outerFive], { division: "am", ...league });
   assert.equal(halfReset.score, 6, "closures open again after the half");
-  for (let i = 0; i < 3; i++) assert.equal(shot(0, 0, .62, null, [bull, second, third].slice(0, i), { division: "rec", ...league }).score, 6);
-  const proBull = shot(0, 0, .62, null, [], { division: "pro", ...league });
-  const reuse = shot(0, 0, .62, null, [proBull], { division: "pro", ...league });
+  for (let i = 0; i < 3; i++) assert.equal(shot(0, 0, null, [bull, second, third].slice(0, i), { division: "rec", ...league }).score, 6);
+  const proBull = shot(0, 0, null, [], { division: "pro", ...league });
+  const reuse = shot(0, 0, null, [proBull], { division: "pro", ...league });
   assert.equal(reuse.score, 0); assert.equal(reuse.outcome, "miss"); assert.equal(reuse.zone.kind, "closed");
-  assert.equal(shot((RINGS[1].radius + RINGS[2].radius) / 2, 0, .62, null, [proBull], { division: "pro", ...league }).score, 4, "the 4 ring stays open");
+  assert.equal(shot((RINGS[1].radius + RINGS[2].radius) / 2, 0, null, [proBull], { division: "pro", ...league }).score, 4, "the 4 ring stays open");
   const closed = closuresOf([proBull], 1, 10, "pro"); assert(closed.cluster.has("center"));
   assert.equal(closuresOf([proBull], 5, 10, "pro").cluster.size, 0);
-  const killed = shot(KILLS[0].x, KILLS[0].y, .62, KILLS[0].id, [proBull], { division: "pro", ...league });
+  const killed = shot(KILLS[0].x, KILLS[0].y, KILLS[0].id, [proBull], { division: "pro", ...league });
   assert.equal(killed.score, 8, "a called throw ignores closures");
-  assert.throws(() => shot(0, 0, .62, null, [], { division: "elite" }), RangeError);
+  assert.throws(() => shot(0, 0, null, [], { division: "elite" }), RangeError);
 });
 test("3 and 10 throw maximums are two killshots plus bulls, without invented rewards", () => {
-  const a = KILLS[0], b = KILLS[2], history = [shot(a.x, a.y, .62, a.id, [], league)]; history.push(shot(b.x, b.y, .62, b.id, history, league));
+  const a = KILLS[0], b = KILLS[2], history = [shot(a.x, a.y, a.id, [], league)]; history.push(shot(b.x, b.y, b.id, history, league));
   assert.equal(totalOf([...history, shot()]), MODES.practice.max);
   assert.equal(totalOf([...history, ...Array.from({ length: 8 }, () => shot())]), MODES.league.max);
   assert.equal(MODES.league.throws, 10); assert.equal(MODES.league.half, 5); assert.equal(gradeOf(45, 64), "great"); assert.equal(gradeOf(20, 64), "again");
   // Pro perfect game: five different reds per half.
   let pro = [];
-  for (let i = 0; i < 10; i++) { const c = CLUSTERS[i % 5]; pro.push(shot(c.x, c.y, .62, null, pro, { division: "pro", ...league })); }
+  for (let i = 0; i < 10; i++) { const c = CLUSTERS[i % 5]; pro.push(shot(c.x, c.y, null, pro, { division: "pro", ...league })); }
   assert.equal(totalOf(pro), 60);
 });
-test("horizontal, vertical and rotation gauges traverse both directions", () => {
+test("horizontal and vertical gauges traverse both directions", () => {
   for (const cycle of [3600, 2400]) for (const [fraction, value] of [[0, 0], [.25, .5], [.5, 1], [.75, .5], [1, 0]])
     assert.equal(gaugeAt(cycle * fraction, cycle), value);
 });
@@ -173,39 +157,21 @@ test("companion reacts to actual result, with canonical voice and distinct expre
   assert.doesNotMatch(reaction("shark", "summary", [], null).text, /暑海|なぎさ|泳/);
 });
 test("invalid input cannot produce NaN or illegally call a closed target", () => {
-  for (const input of [{ x: NaN, y: 0, power: .6 }, { x: 0, y: Infinity, power: .6 }, { x: 0, y: 0, power: 2 }, { x: 2, y: 0, power: .6 }, { x: 0, y: 0, power: .6, called: "fake" }])
+  for (const input of [{ x: NaN, y: 0 }, { x: 0, y: Infinity }, { x: 2, y: 0 }, { x: 0, y: 0, called: "fake" }])
     assert.throws(() => resolveThrow(input), RangeError);
   assert.throws(() => scoreAt(NaN, 0), RangeError); assert.throws(() => gaugeAt(0, 0), RangeError);
 });
-test("waiting and overgripping increase visible sway; focus genuinely reduces it", () => {
-  assert(swayAt(9000).amplitude > swayAt(1000).amplitude * 2);
-  assert(swayAt(9000, .8).amplitude > swayAt(9000, .62).amplitude);
-  const normal = swayAt(9000, .62, 2), focused = swayAt(9000, .62, 2, true);
-  assert(Math.hypot(focused.x, focused.y) < Math.hypot(normal.x, normal.y) / 4);
-  assert.deepEqual(swayAt(9000, .62, 2), normal, "Replay uses the same visible movement, without hidden random error");
-  assert.notDeepEqual(swayAt(9000, .62, 3), normal, "Each throw has its own visible rhythm");
-});
-test("a locked centre is no longer an automatic bull; timely focus restores precision", () => {
-  let misses = 0;
-  for (let ms = 7000; ms < 18000; ms += 100) {
-    const input = { x: 0, y: 0 }, moving = releaseAimAt(input, ms, .62, 0, false), steady = releaseAimAt(input, ms, .62, 0, true);
-    if (resolveThrow({ ...moving, power: .62 }).score < 6) misses++;
-    assert.equal(resolveThrow({ ...steady, power: .62 }).score, 6);
-    assert.deepEqual(input, { x: 0, y: 0 }, "Sway does not move the player's locked aim");
+test("the aim sweep stays on the board at every legal edge", () => {
+  for (const x of [-AIM_RANGE, AIM_RANGE]) for (const y of [-AIM_RANGE, AIM_RANGE]) {
+    const result = resolveThrow({ x, y });
+    assert.deepEqual(result.landing, { x, y });
+    assert(Number.isFinite(result.score));
+    assert(result.stuck);
   }
-  assert(misses > 10, "Holding still on the gauge must require reading the moving blade");
-});
-test("visible release positions remain finite and legal at the edges", () => {
-  for (const x of [-AIM_RANGE, AIM_RANGE]) for (const y of [-AIM_RANGE, AIM_RANGE]) for (const power of [0, .62, 1]) {
-    const aim = releaseAimAt({ x, y }, 8000, power, 9, false);
-    assert(Math.abs(aim.x) <= AIM_RANGE && Math.abs(aim.y) <= AIM_RANGE); assert(Number.isFinite(resolveThrow({ ...aim, power }).score));
-  }
-  assert.throws(() => swayAt(-1), RangeError); assert.throws(() => swayAt(1, .62, .5), RangeError);
-  assert.throws(() => releaseAimAt({ x: 2, y: 0 }, 1, .62, 0, false), RangeError);
 });
 test("throws arrive in 0.6s and drops finish in 0.9s without changing the shot; the axe is drawn at hatchet size", () => {
-  for (const power of [.1, .62, .95]) {
-    const result = shot(0, 0, power), before = structuredClone(result);
+  for (const result of [shot(), shot(.7, 0), offBoard()]) {
+    const before = structuredClone(result);
     assert.equal(flightPose(result, 0).contact, false);
     assert.equal(flightPose(result, FLIGHT.travel - 1).contact, false);
     assert.equal(flightPose(result, 600).contact, true);
@@ -225,13 +191,13 @@ test("a called throw slows only its approach; the display clock is continuous an
   assert.equal(flightTime(end + 100, true), FLIGHT.travel + 100);
   for (let ms = 0; ms < end + 400; ms += 7) assert(flightTime(ms + 7, true) >= flightTime(ms, true), "never runs backwards");
   for (let ms = 0; ms < 2000; ms += 50) assert.equal(flightTime(ms, false), ms);
-  const drop = shot(0, 0, .1), stuck = shot();
+  const drop = offBoard(), stuck = shot();
   assert.equal(flightDuration(stuck), FLIGHT.travel); assert.equal(flightDuration(drop), FLIGHT.travel + FLIGHT.fall);
   assert.equal(flightDuration(stuck, true), end); assert(flightDuration(stuck, true) <= 900, "even a slow killshot lands within 0.9s");
 });
 test("flight shrinks toward the board and contacts the scored blade point without a pose jump", () => {
-  for (const x of [-1.2, 0, 1.2]) for (const y of [-1.2, 0, 1.2]) for (const power of [.42, .62, .82]) {
-    const result = shot(x, y, power), end = impactPose(result), arrival = flightPose(result, FLIGHT.travel);
+  for (const x of [-1.2, 0, 1.2]) for (const y of [-1.2, 0, 1.2]) {
+    const result = shot(x, y), end = impactPose(result), arrival = flightPose(result, FLIGHT.travel);
     assert.equal(arrival.x, end.x); assert(Math.abs(arrival.y - end.y) < 1e-9);
     assert.equal(arrival.pitch, end.pitch); assert.equal(arrival.scale, end.scale);
     assert(Math.abs(arrival.bladeX - (TARGET.x + result.landing.x * TARGET.radius)) < 1e-9);

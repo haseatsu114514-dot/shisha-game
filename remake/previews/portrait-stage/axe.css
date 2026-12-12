@@ -12,6 +12,7 @@
 /* ───────── レーン: 絵（梁・金網・奥の壁・床）と、手前まで続く床、奥の壁に掛かった的 ───────── */
 .ax-scene, .ax-air { position: absolute; inset: 0; overflow: hidden; }
 .ax-scene { z-index: 1; cursor: pointer; touch-action: manipulation; }
+.phone[data-ax-phase="power"] .ax-scene { touch-action: none; }
 .ax-air { z-index: 7; pointer-events: none; } /* 飛んでいる斧は、手元の札より上を飛ぶ */
 /* カメラ: 構えてから結果を見るまで、的へ少し寄る（レーンの奥へ目を凝らす）。2つの層（レーンと、飛ぶ斧）を同じに動かす */
 .ax-cam { position: absolute; inset: 0; transition: transform 0.6s var(--ease-out); will-change: transform; }
@@ -40,7 +41,7 @@
 @keyframes ax-mote { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 0.5; } 60% { opacity: 0.32; } 100% { opacity: 0; transform: translate(2.4rem, 4.6rem); } }
 /* 手前の影: 足元へ行くほど暗い（床の上の札と文字が読めるように。別の板で画面を切らない） */
 .ax-near { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--ax-pad) + var(--ax-mate) + 9rem); background: linear-gradient(180deg, transparent 0, #0c08064d 18%, #0c0806a6 38%, #0b0705d1 64%, #0a0604eb 100%); pointer-events: none; }
-.ax-flying, .ax-impacts, .ax-trail, .ax-cross, .ax-fixed, .ax-needle, .ax-guide, .ax-shadow, .ax-halo, .ax-called, .ax-shift, .ax-release { pointer-events: none; }
+.ax-flying, .ax-impacts, .ax-trail, .ax-cross, .ax-needle, .ax-guide, .ax-shadow, .ax-halo, .ax-called { pointer-events: none; }
 .ax-kill-hits circle { pointer-events: none; }
 .phone[data-ax-phase="choice"] .ax-kill-hits circle { pointer-events: auto; cursor: pointer; }
 /* 宣言できる間、青い的が脈を打つ（小さいので、押せると分かるように） */
@@ -50,7 +51,6 @@
 @keyframes ax-called { 50% { stroke-width: 5.5; } }
 .ax-halo { stroke: #fff7d0; stroke-width: 4; }
 .ax-halo[data-kind="kill"] { stroke: #9cecff; } .ax-halo[data-kind="bull"] { stroke: #ffe0a0; }
-.ax-shift { stroke: #fff; stroke-width: 2.4; stroke-dasharray: 5 5; } .ax-release { fill: #fff; stroke: #140d08; stroke-width: 2; }
 .ax-impacts [data-scored="false"] { filter: saturate(0.6) brightness(0.9); }
 
 /* ───────── 上: やめる・得点の説明・各投の点・累計 ───────── */
@@ -116,16 +116,14 @@
 .ax-goals li[data-state="done"] { color: #10220f; background: #a9dc9a; } .ax-goals li[data-state="done"] i { color: inherit; }
 .ax-goals li[data-state="failed"] { opacity: 0.5; }
 .ax-pad:not([data-phase="choice"]) > .ax-goals { display: none; }
-/* 札（構え直す・集中・キルショットの宣言・もう一度） */
+/* 札（構え直す・キルショットの宣言・もう一度） */
 .ax-tag { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 4.6rem; padding: 0 1.6rem; font-size: 1.56rem; font-weight: 700; color: var(--chalk);
   border: solid transparent; border-width: 1rem 1.1rem; border-image: url("../../img/ui/axe_throw/tag-slate.webp") 115 123 fill / 1rem 1.1rem / 0.5rem 0.6rem; }
 .ax-tag > * { margin-block: -0.6rem; } .ax-tag .ic { font-size: 1.9rem; }
 .ax-tag:active { transform: scale(0.95); } .ax-tag[disabled] { opacity: 0.5; }
-.ax-tag[data-on="true"] { border-image-source: url("../../img/ui/axe_throw/tag-selected-amber.webp"); color: #2a1305; opacity: 1; }
 .ax-tools { flex: none; display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; }
 .ax-tools .ax-tag { flex: none; padding: 0 0.5rem; white-space: nowrap; }
-.ax-tools [data-act="ax-focus"] { min-width: 12rem; } /* 集中→集中中→使用済み で、横の並びが動かないように */
-/* 今の刃先: 見出しの下に点。落下する回転の間は、見出しの所に理由を出す */
+/* 今の刃先と得点 */
 .ax-live { margin-left: auto; min-width: 0; display: grid; justify-items: end; padding-right: 0.3rem; line-height: 1.22; white-space: nowrap; }
 .ax-live[hidden] { display: none; }
 .ax-live small { font-size: 1.16rem; font-weight: 700; color: #c9b68f; } .ax-live b { font-size: 2.4rem; color: var(--orange); font-variant-numeric: tabular-nums; }
@@ -146,8 +144,8 @@
 .ax-pad[data-on-target="true"] .ax-primary[data-wide="true"] { border-image-source: url("../../img/ui/axe_throw/button-throw-green.webp"); color: #0f2a12; }
 .ax-pad[data-on-target="true"] .ax-primary[data-wide="true"] .ax-primary-icon { background: #0f2a12; color: #c8f2bd; }
 
-/* 弾く場所: 斧の握りを、上へ素早く弾いて離す。右の棒＝回転（茶＝刺さる範囲、緑＝ちょうどいい帯） */
-.ax-mat { position: relative; flex: 1 1 auto; min-height: 0; margin-right: 5rem; border-radius: 1.6rem; overflow: hidden; touch-action: none; cursor: grab; background: radial-gradient(ellipse 70% 80% at 50% 100%, #ffb86a33 0, #ffb86a0f 55%, transparent 100%); box-shadow: inset 0 0 0 0.14rem #e0b67466; }
+/* 弾く場所: 斧の握りを上へ弾いて離す */
+.ax-mat { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 1.6rem; overflow: hidden; touch-action: none; cursor: grab; background: radial-gradient(ellipse 70% 80% at 50% 100%, #ffb86a33 0, #ffb86a0f 55%, transparent 100%); box-shadow: inset 0 0 0 0.14rem #e0b67466; }
 .ax-arrow { position: absolute; left: 50%; bottom: calc(1rem + var(--ax-grip) - var(--ax-travel) * 0.48); height: calc(var(--ax-travel) * 1.76); transform: translateX(-50%); pointer-events: none; }
 .ax-grip { position: absolute; left: 50%; bottom: 1rem; width: var(--ax-grip); height: var(--ax-grip); margin-left: calc(var(--ax-grip) / -2); display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #4a3a30e6, #2a201ae6); box-shadow: 0 0 0 0.26rem #ffda95, 0 0 2.2rem #ffb86a59, 0 0.6rem 1.4rem #000c; pointer-events: none; transform: translateY(calc(var(--swipe, 0) * var(--ax-travel) * -1)); }
 /* 手元の斧: 輪からはみ出す大きさで、手に持っている重さを出す */
@@ -158,16 +156,7 @@
 .ax-mat[data-demo="true"] .ax-grip { animation: ax-demo 1.05s ease-in-out both; }
 @keyframes ax-demo { 0%, 20% { transform: none; } 70% { transform: translateY(calc(var(--ax-travel) * -1)); } 100% { transform: none; } }
 .ax-pad[data-phase="flight"] .ax-grip, .ax-pad[data-phase="flight"] .ax-arrow, .ax-pad[data-phase="flight"] .ax-mat-label { opacity: 0; }
-.ax-gauge { position: absolute; right: 0.9rem; bottom: 0.4rem; top: 9.2rem; width: 3rem; border-radius: 0.8rem; background: #0b0f0d; box-shadow: 0 0 0 0.16rem #c79a5c, inset 0 0 0.6rem #000; }
-.ax-gauge[hidden] { display: none; }
-.ax-gauge .ax-stick, .ax-gauge .ax-sweet, .ax-gauge .ax-fill { position: absolute; left: 0.3rem; right: 0.3rem; }
-.ax-stick { background: #8a5a32; } .ax-sweet { background: #6fd58a; box-shadow: 0 0 0.6rem #6fd58a99; }
-.ax-gauge .ax-fill { top: 0.3rem; bottom: 0.3rem; background: #ffffff38; transform-origin: 50% 100%; transform: scaleY(0); }
-.ax-pin { position: absolute; left: -0.5rem; right: -0.5rem; height: 0.4rem; margin-bottom: -0.2rem; border-radius: 0.2rem; background: #fff; box-shadow: 0 0 0 0.12rem #140d08; }
-.ax-gauge small { position: absolute; left: 50%; top: -2.2rem; transform: translateX(-50%); font-size: 1.15rem; font-weight: 700; color: #c9b68f; white-space: nowrap; }
-.ax-gauge[data-quality="sweet"] { box-shadow: 0 0 0 0.2rem #8ff0a4, 0 0 1.2rem #6fd58a; } .ax-gauge[data-quality="drop"] { box-shadow: 0 0 0 0.2rem #ff6b5e; }
-
-/* 結果の札: 点・刺さった所・回転の振り返り・次への助言（2行まで） */
+/* 結果の札: 点・刺さった所・次への助言（2行まで） */
 .ax-result { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; margin-top: 0.3rem; padding: 0.4rem 1.4rem; border-radius: 1.6rem; background: linear-gradient(180deg, #17211eb8, #0f1613d1); box-shadow: inset 0 0 0 0.1rem #ffffff24; }
 .ax-result-head { display: flex; align-items: baseline; gap: 0.8rem; margin: 0; }
 .ax-result-label { font-size: 1.5rem; letter-spacing: 0.14em; color: #c9b68f; } .ax-result-num { margin-left: auto; font-size: 4.4rem; line-height: 1; color: var(--orange); font-variant-numeric: tabular-nums; }
@@ -175,11 +164,6 @@
 .ax-result[data-tone="bull"] .ax-result-num, .ax-result[data-tone="killshot"] .ax-result-num { color: #ffe27a; text-shadow: 0 0 1.4rem #ffcf6b; }
 .ax-result[data-tone="drop"] .ax-result-num, .ax-result[data-tone="miss"] .ax-result-num { color: #c9b68f; }
 .ax-zone { margin: -0.4rem 0 0; font-size: 1.7rem; font-weight: 700; }
-.ax-review { display: flex; align-items: center; gap: 1rem; } .ax-review[hidden] { display: none; }
-.ax-review-bar { position: relative; flex: 1; height: 1rem; border-radius: 0.5rem; background: #0b0f0d; box-shadow: 0 0 0 0.12rem #c79a5c80; }
-.ax-review-bar .ax-stick, .ax-review-bar .ax-sweet { position: absolute; top: 0.2rem; bottom: 0.2rem; border-radius: 0.2rem; }
-.ax-mark { position: absolute; top: -0.5rem; bottom: -0.5rem; width: 0.4rem; margin-left: -0.2rem; border-radius: 0.2rem; background: #fff; box-shadow: 0 0 0 0.12rem #140d08; }
-.ax-review b { flex: none; font-size: 1.5rem; white-space: nowrap; } .ax-review[data-zone="sweet"] b { color: #8ff0a4; } .ax-review[data-zone="drop"] b { color: #ff9a8f; }
 .ax-tip { margin: 0; min-height: 4rem; font-size: 1.4rem; line-height: 1.45; color: #d8d0c0; word-break: auto-phrase; line-break: strict; }
 
 /* ───────── 3投の結果（的の下半分から下に重ねる） ───────── */
@@ -226,8 +210,8 @@
   .ax-face { width: 4.6rem; height: 4.6rem; } .ax-line { padding: 0.2rem 1.2rem 0.4rem; } .ax-line small { line-height: 1.2; } .ax-line-text { font-size: 1.5rem; line-height: 1.36; min-height: 2rem; } .ax-line-text.small { font-size: 1.34rem; } .ax-mate { margin-bottom: 0.4rem; }
   .ax-pad { gap: 0.6rem; padding: 1.3rem 0.2rem 0; } .ax-goals li { height: 2.9rem; font-size: 1.16rem; } .ax-tag { min-height: 4.4rem; font-size: 1.46rem; } .ax-call { min-height: 4.8rem; }
   .ax-primary { min-height: 5.8rem; border-width: 1.7rem 2.4rem; } .ax-primary b { font-size: 2.3rem; } .ax-primary-icon { width: 3.3rem; height: 3.3rem; font-size: 2rem; }
-  .ax-gauge { top: 8.4rem; bottom: 0.3rem; } .ax-mat-label { font-size: 1.5rem; top: 0.7rem; } .ax-live b { font-size: 2.2rem; }
-  .ax-result { gap: 0.3rem; margin-top: 0.2rem; } .ax-result-num { font-size: 3.6rem; } .ax-zone { font-size: 1.5rem; } .ax-tip { font-size: 1.3rem; min-height: 3.7rem; } .ax-review b { font-size: 1.38rem; }
+  .ax-mat-label { font-size: 1.5rem; top: 0.7rem; } .ax-live b { font-size: 2.2rem; }
+  .ax-result { gap: 0.3rem; margin-top: 0.2rem; } .ax-result-num { font-size: 3.6rem; } .ax-zone { font-size: 1.5rem; } .ax-tip { font-size: 1.3rem; min-height: 3.7rem; }
   .ax-summary { gap: 0.6rem; padding: 0.8rem 1.2rem 1.2rem; border-width: 2rem; } .ax-rank { width: 7.2rem; height: 7.2rem; } .ax-rank b { font-size: 3.4rem; } .ax-sum-score strong { font-size: 4.2rem; } .ax-sum-score em { font-size: 1.5rem; }
   .ax-sum-buttons .ax-tag, .ax-sum-buttons .ax-primary { min-height: 5.6rem; } .ax-sum-stats { font-size: 1.2rem; } .ax-cue strong { font-size: 2.1rem; } .ax-cue span { font-size: 1.36rem; }
 }

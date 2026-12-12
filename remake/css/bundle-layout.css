@@ -390,6 +390,19 @@
   .dmenu .dm-tabs .dm-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 3px; }
 }
 
+.dm-loadout-picker { display: flex; flex-direction: column; gap: .5em; }
+.dm-loadout-picker .opt-grid { order: -1; display: grid; gap: .4em; }
+.dm-loadout-picker .opt { display: flex; align-items: center; flex-wrap: wrap; gap: .45em; padding: .6em; color: inherit; }
+.dm-loadout-picker .opt-note { display: none; }
+
+.dmenu .dm-equip-slot, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-slot {
+  min-height: 44px;
+  border-color: #d0c1e4;
+}
+.dmenu .dm-equip-coal, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-coal {
+  flex-flow: row wrap; justify-content: flex-start; gap: .55em; padding-inline: .65em;
+}
+
 /* ===== css/phone-density.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */
 /* スマホ規格（#2851・#2729 優先2）。

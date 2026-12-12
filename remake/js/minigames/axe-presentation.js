@@ -1,4 +1,4 @@
-import { BULLS, KILLS, CLUSTERS, RINGS, POWER } from "./axe-model.js";
+import { BULLS, KILLS, CLUSTERS, RINGS } from "./axe-model.js";
 import { AXE_FEEL } from "./axe-feel.js";
 
 /** Two layers (2026-11-13 手応えレビュー指摘6): the physical reaction follows the axe biting into wood, whatever it scores;
@@ -18,38 +18,8 @@ export function impactFeedback(shot) {
     // 0点の札: 宣言した青を外した時は「宣言外」、それ以外は「MISS」
     burst: hit ? "+" + shot.score : shot?.outcome === "killshot-miss" ? "宣言外" : "MISS" };
 }
-/** How long the flying axe is held at the moment it meets the board: a stick by its tier, a drop shows the bad contact first. */
-export function contactHold(shot) {
-  if (!shot) return 0;
-  if (shot.stuck) return impactFeedback(shot).hitstop;
-  return shot.dropReason === "off-board" ? 0 : AXE_FEEL.hitstop.drop;
-}
-
-// 長押しで投げた時の助言。キーの名前は出さない（2026-11-27 オーナー「PC版のスペースとかの表示を全てのゲームから無くす」）
-const spaceAdvice = low => low ? "長めに押す" : "早めに離す";
-
-/** The thrower's own rotation, with a correction for the control used to release the axe. */
-export function powerVerdict(power, { inputMode = "gauges", source } = {}) {
-  const pct = Math.round(power * 100), tap = inputMode === "tap-pull";
-  // short は回転率の隣に出す短い助言。text は読み上げと説明用の全文
-  if (power >= POWER.sweetMin && power <= POWER.sweetMax) return { pct, zone: "sweet", text: "回転 " + pct + "% · ちょうどいい", short: "↻" + pct + "% ちょうどいい" };
-  const low = power < POWER.sweetMin, far = (low ? POWER.sweetMin - power : power - POWER.sweetMax) > .08;
-  const drop = power < POWER.stickMin || power > POWER.stickMax;
-  const state = power < POWER.stickMin ? "柄から当たる" : power > POWER.stickMax ? "回りすぎ" : low ? "回転が足りない" : "回り気味";
-  let fix, brief;
-  if (!tap) {
-    fix = low ? (far ? "もっと待って放す" : "あと少し待って放す") : (far ? "もっと早く放す" : "少し早く放す");
-    brief = low ? (far ? "もっと待って" : "少し待って") : (far ? "もっと早く" : "少し早く");
-  } else if (source === "keyboard") {
-    fix = spaceAdvice(low);
-    brief = fix;
-  } else {
-    fix = low ? (far ? "もっと速く弾く" : "あと少し速く") : (far ? "もっとゆっくり弾く" : "少しゆっくり");
-    if (drop) brief = low ? "速く弾く" : "ゆっくり弾く";
-    else brief = low ? (far ? "もっと速く" : "少し速く") : (far ? "もっとゆっくり" : "少しゆっくり");
-  }
-  return { pct, zone: drop ? "drop" : "edge", low, text: "回転 " + pct + "% · " + state + " · " + fix, short: "↻" + pct + "% " + brief };
-}
+/** Hold the contact pose when the axe sticks to the board. */
+export const contactHold = shot => impactFeedback(shot).hitstop;
 
 export const killPlaces = { "upper-left": "左上", "upper-right": "右上", "lower-left": "左下", "lower-right": "右下" };
 export const clusterPlaces = { center: "中央", ul: "左上", ur: "右上", ll: "左下", lr: "右下" };
@@ -68,17 +38,9 @@ function direction(landing, targets) {
 }
 
 /** Copy follows the resolved outcome; it never changes scoring or the next throw. */
-export function shotFeedback(shot, { inputMode = "gauges", source, closed } = {}) {
-  // 弾いて投げる操作では % はゲージの語彙なので、動作の言葉で言う（指摘4）
-  if (shot.outcome === "drop") {
-    const low = shot.dropReason === "weak";
-    let advice = "次は緑の54〜70%で放そう。";
-    if (inputMode === "tap-pull") advice = source === "keyboard" ? "次は" + spaceAdvice(low) + "。" : (low ? "次は上へ少し速く弾こう。" : "次は上へ少しゆっくり弾こう。");
-    return { label: "DROP", tone: "drop",
-      tip: (low ? "柄から当たって落下。" : "回りすぎて落下。") + advice + (shot.half !== undefined ? "落下すると追加の宣言を1回もらえる。" : "") };
-  }
+export function shotFeedback(shot, { closed } = {}) {
   if (shot.outcome === "killshot") return { label: "KILLSHOT", tone: "killshot",
-    tip: shot.score === 8 ? "宣言した青の中心に刃が届いた！ 8点の最高の一投。" : "宣言した青に刃が触れた！ 狙いと回転が決まった。" };
+    tip: shot.score === 8 ? "宣言した青の中心に刃が届いた！ 8点の最高の一投。" : "宣言した青に刃が触れた！ 7点。" };
   if (shot.outcome === "bull") return { label: "BULL'S EYE", tone: "bull",
     tip: shot.zone?.cluster && shot.zone.cluster !== "center" ? "外側の赤い中心に命中！ 6点。" : "赤い中心に命中！ 鮮やかな一投。" };
   if (shot.outcome === "killshot-miss") {
@@ -89,12 +51,11 @@ export function shotFeedback(shot, { inputMode = "gauges", source, closed } = {}
   if (shot.zone?.kind === "closed") return { label: "CLOSED", tone: "miss",
     tip: "この前半・後半ですでに閉じた5の円に触れて0点。開いている赤い中心へ回ろう。" };
   const hit = shot.outcome === "hit";
-  const focus = shot.sway?.fatigue >= .7 && !shot.sway.focused ? "構えが長いときは「息を整える」も。" : "";
   const closedNote = !shot.closedAdjust ? "" : shot.zone?.kind === "five" ? "閉じた赤に触れたので5の円の点。" : "閉じた円に触れたのでリングの点。";
   const openReds = CLUSTERS.filter(c => !closed?.cluster.has(c.id) && !closed?.bull.has(c.id));
   const toward = openReds.length ? "次は着地点から" + direction(shot.landing, openReds) + "の赤い中心を狙おう。" : "";
   return { label: hit ? "ON TARGET" : "MISS", tone: hit ? "hit" : "miss",
-    tip: (!shot.stuck ? "板の外。" : closedNote) + toward + focus };
+    tip: (!shot.stuck ? "板の外。" : closedNote) + toward };
 }
 
 /** Average is numeric, rounded to two decimals like a league stat sheet. Streak is the best run of 6+ points. */

@@ -47,7 +47,7 @@ async function axeThrow(page) {
   // 2026-11-13: 狙いは的のタップで横→縦の針を止める（投げる時だけ上へ弾く）
   await stanceAt(page); await axePhase(page, "power");
   // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、適正の速さで弾く
-  await flickFromHandle(page, { power: .62 });
+  await flickFromHandle(page);
   await axePhase(page, "result"); await page.locator(t('axe-action') + ':not([disabled])').click();
 }
 
@@ -66,7 +66,7 @@ await suite("hobby-gear", async check => {
     await page.locator(t("axe-bar-menu")).waitFor(); await openGear(page);
     const buy = page.locator(t("gear-buy-gear_hatchet"));
     await buy.waitFor();
-    assert.match(await buy.innerText(), /5,000.*構えの揺れが1割小さい/);
+    assert.match(await buy.innerText(), /5,000.*照準の針が1割ゆっくり/);
     await buy.click();
     await page.locator(t("gear-owned-gear_hatchet")).waitFor();
     assert.deepEqual(await saved(page), { money: 15000, owned: ["silicone_bowl", "lotos_hagal", "flat_charcoal", "gear_hatchet"] });
@@ -107,7 +107,7 @@ await suite("hobby-gear", async check => {
     assert.equal(finished.records.practice.plays, 1);
     assert.equal(finished.records.career.games, 1);
     assert.equal(finished.records.practice.last.equipment.id, 'gear_hatchet_precision');
-    assert.equal(finished.records.practice.last.inputVersion, 'gauge-flick-v1');
+    assert.equal(finished.records.practice.last.inputVersion, 'gauge-flick-v2');
     assert.equal(finished.records.practice.last.throws.length, 3);
     assert.equal(finished.owned.filter(id => id === 'gear_hatchet').length, 1);
     assert.equal(finished.owned.filter(id => id === 'gear_hatchet_precision').length, 1);

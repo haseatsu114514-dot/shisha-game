@@ -189,6 +189,8 @@ await suite('craft-rank-wire', async check => {
       const cs = session.newSession('rehearsal');
       cs.holes = { score: 95 };
       cs.heat = { score: 95, heatPower: 75 };
+      // 章別の弾幕には中央を通らない波がある。静止中の心に向かう練習の弾で、被弾時のランクを検証する。
+      cs.stage = 'practice';
       cs.steamSeconds = 90;
       const b = session.openBench(cs, { steps: CRAFT_STEPS });
       await b.ready;
@@ -320,8 +322,8 @@ await suite('craft-rank-wire', async check => {
       await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
       void runCare(cs, { round: 1 });
     });
-    const placement = page.locator('[data-test="care-place-outer"]');
-    await placement.waitFor();
+    const coals = page.locator('[data-test="care-coal-1"]');
+    await coals.waitFor();
     const layout = await page.evaluate(() => {
       const { cs, refreshBench } = window.finalCare;
       cs.pullDone = true; cs.pull = { score: 85 };
@@ -337,7 +339,7 @@ await suite('craft-rank-wire', async check => {
         burst: burst.getBoundingClientRect().toJSON(),
         opacity: Number(rankStyle.opacity),
         panelInFront: Number(getComputedStyle(panel).zIndex) > Number(rankStyle.zIndex),
-        buttons: [...panel.querySelectorAll('.care-place, .care-coal')].map(button => button.getBoundingClientRect().toJSON()),
+        buttons: [...panel.querySelectorAll('.care-coal')].map(button => button.getBoundingClientRect().toJSON()),
       };
     });
     assert(layout.burst.width > 0 && layout.opacity > .9, 'The large rank remains visible');
@@ -345,8 +347,9 @@ await suite('craft-rank-wire', async check => {
       'The large rank leaves the coal choices clear');
     assert(layout.panelInFront, 'The coal choices remain in front when the rank flies back');
     await page.locator('.craft-rank-burst').waitFor({ state: 'detached' });
-    if (options.hasTouch) await placement.tap();
-    else await placement.click();
-    assert.equal(await placement.getAttribute('aria-pressed'), 'true');
+    if (options.hasTouch) await coals.tap();
+    else await coals.click();
+    await page.locator('[data-test="care-confirm"]').click();
+    await page.locator('[data-test="care-pull-choice"]').waitFor();
   }, options);
 });

@@ -162,8 +162,8 @@ export async function dialogueSequence(run) {
 }
 
 export const vnTest = { turbo: false, choose: null }; // テスト用: 瞬時表示＋自動送り・選択肢の方針
-/** 選択肢が出た直後、Enter/Space で選ばない時間（送りの連打で先頭を選ばないため。矢印で選び直した後は効かない） */
-const CHOICE_KEY_GUARD_MS = 450;
+/** 選択肢が出た直後、Enter/Space・縦画面の丸ボタンで選ばない時間（送りの連打で先頭を選ばないため。矢印で選び直した後は効かない） */
+export const CHOICE_KEY_GUARD_MS = 450;
 
 function buildDom() {
   // 設定のコードは会話の準備中に読み、タップ時は同じイベント内でモーダルを開く。

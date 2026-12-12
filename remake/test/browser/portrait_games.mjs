@@ -43,9 +43,9 @@ await suite("portrait-games", async check => {
       await page.evaluate(() => window.__desertRide.start("run", "noor"));
       await page.waitForFunction(() => window.__desertRide.mode === "run" && window.__desertRide.game, null, { timeout: 30000 });
       await page.evaluate(() => window.__desertRide.skipCountdown());
-      // 縦の下り坂の見え方（DSR109）: 人物の足元は画面の少し下寄り（612px）。横に当てた時の調整（横は 502px）で縦は変えない
+      // 引きのカメラでも板は画面の下寄り（約594px）に置き、操作部との間を空ける。
       const stance = await page.evaluate(() => { const r = window.__desertRide; r.redraw(); return r.fx; });
-      assert(stance.downhill && Math.abs(stance.riderGround - 612) < 0.5, `portrait keeps its downhill stance (${stance.riderGround})`);
+      assert(stance.downhill && Math.abs(stance.riderGround - 594) < 0.5, `portrait leaves space between the rider and controls (${stance.riderGround})`);
       // 絵は横長のまま、左右を切って置く（画面より広い）。押す所は絵の下の板に並ぶ
       const view = page.viewportSize(), canvas = await page.locator(".dr-canvas").boundingBox();
       assert(canvas.width > view.width * 1.5 && canvas.x < 0, `the 16:9 picture is cropped at both sides: ${JSON.stringify(canvas)}`);
@@ -119,7 +119,9 @@ await suite("portrait-games", async check => {
       await page.waitForTimeout(1600); // 本棚の幕が上がる
       await boxesInside(page, [t("page-next"), t("campaign-help"), t("bookshelf-open"), t("campaign-close"), t("play-regular-harbor")], { tap: 44 });
       const book = await page.locator(t("book-spread")).boundingBox();
+      const nextBook = await page.locator(t("page-next")).boundingBox();
       assert(book.height > book.width * 1.3, `the book opens top to bottom: ${JSON.stringify(book)}`);
+      assert(nextBook.x > book.x + 12 && nextBook.x + nextBook.width < book.x + book.width - 12, "the page arrow stays inside the book frame");
       await turnToTrpgBook(page, "trpg-play-ordinary-cup");
       await page.locator(t("play-ordinary-cup")).tap();
       // 初めての卓では、六角サイが表紙の操作を指しながら説明する。
@@ -150,6 +152,11 @@ await suite("portrait-games", async check => {
       // 初回は ましろ の説明が先に出る。読み飛ばしてから操作する（説明の既読はゲームの保存とは別）。
       const guide = page.locator('[data-test="activity-tutorial"][data-activity="tetsuko_time"]');
       await guide.waitFor();
+      assert.equal(await page.locator(t("intro")).count(), 0, "the opening animation finishes before the cat is highlighted");
+      const [hole, highlightedCat] = await Promise.all([guide.locator('[data-test="activity-tutorial-hole"]').boundingBox(), page.locator(t("cat")).boundingBox()]);
+      assert(hole && highlightedCat && hole.x <= highlightedCat.x + 1 && hole.y <= highlightedCat.y + 1 &&
+        hole.x + hole.width >= highlightedCat.x + highlightedCat.width - 1 && hole.y + hole.height >= highlightedCat.y + highlightedCat.height - 1,
+      "the first step lights up the cat on the bench or floor");
       await guide.locator('[data-test="activity-tutorial-skip"]').tap();
       await guide.waitFor({ state: "hidden" });
       await boxesInside(page, [t("cat")]);

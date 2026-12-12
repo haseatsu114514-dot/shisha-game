@@ -105,7 +105,7 @@
       "value": "flat_charcoal",
       "description": "平たい分、キューブより小さい。燃焼時間が短く、熱は早めに落ちる。",
       "unsellable": true,
-      "_comment": "炭は消耗品（COAL01・2026-12-04 オーナー「家シーシャや大会では炭を消費する」）。1箱の個数は core/rules.js の COAL_BOX_PIECES（実物の1kg箱の半分。COAL03）。家シーシャで3個、大会は炭の配置の個数と調整で交換した個数を使い、足りない分は大会がフラット炭を支給する（core/coal-stock.js）。売れない（unsellable）。"
+      "_comment": "炭は消耗品（COAL01・2026-12-04 オーナー「家シーシャや大会では炭を消費する」）。1箱の個数は core/rules.js の COAL_BOX_PIECES（実物の1kg箱の半分。COAL03）。家シーシャで3個、大会は炭の配置の個数と調整で交換した個数を使い、足りない分は大会が同じ形の通常炭を支給する（core/coal-stock.js）。売れない（unsellable）。"
     },
     {
       "id": "cube_charcoal",

@@ -31,12 +31,12 @@ function commentFor(judge, round, craft) {
   }
   // 古い記録と最終審査にも、次の工程や勝敗を先取りしない一言を使う。
   return {
-    samechan: "ホースを置いたあと、もう一口欲しくなるか。わしはそこを見たのじゃ",
+    samechan: "もう一口欲しくなるかのう。",
     uezono: "もう一口吸いたくなるか。そこを見たよ",
-    dr_charcoal: "私が見たのは、炭の熱がどう伝わったかです",
+    dr_charcoal: "炭の熱の伝わり方を見ました。",
     sensu: "……吸う人に、どう届く煙か。そこを見た",
     emil: "一口目のあとに、どんな味が残るかを見た",
-    da_silva: "俺は、吸った人の顔が見える一台に入れたぞ",
+    da_silva: "吸った人の顔が浮かんだぞ。",
   }[judge] || "この一台に投票します";
 }
 
@@ -302,13 +302,12 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     // 工程と配合を分担し、最終回では制作ランクにも一言返す。
     const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
     const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
-    const assessment = [temperature, rank].filter(Boolean).join("。");
     const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
-    if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備は見た。票は、一口吸ってからだ。";
+    if (!to.length && judge === "sensu" && round === 1) line.textContent = "……票は、一口吸ってからだ。";
     else {
       const draw = ballotDrawComment(judge, round, craft, to);
-      line.textContent = [draw, assessment].filter(Boolean).join(" ") ||
-        (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+      const phrase = temperature || rank || draw || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+      line.textContent = phrase.match(/^[^。！？!?]+[。！？!?]?/u)?.[0] || phrase;
     }
     setStep(nextLabel().text);
     step.dataset.kind = "vote";

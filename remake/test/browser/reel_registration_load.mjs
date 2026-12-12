@@ -22,16 +22,20 @@ async function loadTitle(page, touch) {
 
 }
 async function advanceDialogue(page, touch) {
-  // C.STATION の登録では、審査員と規則を載せたタブレットを閉じるまで台詞の送りが止まる。
-  const closeTablet = '[data-test="close-station-judge-tablet"]';
+  // The receipt includes first-meeting cut-ins and portrait entrances. Wait for
+  // the real dialogue's next marker instead of spending the polling budget on
+  // inputs ignored during those transitions or the typewriter animation.
   if (await page.locator('#vn.active').isVisible()) {
-    await page.waitForFunction(closeTablet => !document.querySelector('#vn.active')
+    await page.waitForFunction(() => !document.querySelector('#vn.active')
       || document.querySelector('#vn.active .vn-next.show')
-      || document.querySelector(closeTablet)
-      || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length), closeTablet);
+      || document.querySelector('dialog.station-judge-tablet[open]')
+      || [...document.querySelectorAll('.vn-choice')].some(node => node.getClientRects().length));
   }
-  if (await page.locator(closeTablet).isVisible()) {
-    await tap(page, closeTablet, touch);
+  // 受付では会長が店頭タブレット（審査員・大会規則）を向け、「閉じる」まで会話が止まる。
+  const tablet = page.locator('[data-test="close-station-judge-tablet"]');
+  if (await tablet.isVisible()) {
+    await tap(page, '[data-test="close-station-judge-tablet"]', touch);
+    await page.locator('dialog.station-judge-tablet').waitFor({ state: 'detached' });
     return;
   }
   const choices = page.locator('.vn-choice:visible');
@@ -211,7 +215,8 @@ await suite('reel-registration-load', async check => {
         Object.assign(s, { phase: 'daily', day: 2, slot: 0, weatherSeed: 1 });
         Object.assign(s.flags, { _errand_scout_done: true, _morning_2: true });
         core.config.textSpeed = 4;
-        core.config.dotBackgrounds = false; // Hold the overcast variant, which the dot art replaces.
+        core.config.dotBackgrounds = false;
+        core.config.photoBackgrounds = "off"; // Hold the original overcast variant.
         ui.showScreen('none');
         await ui.setBg(data.bgUrl('bg_home', 'night'), { instant: true });
         time.installTimeWarp();

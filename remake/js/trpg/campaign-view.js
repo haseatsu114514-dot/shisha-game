@@ -5,6 +5,10 @@ import { el, yen } from "../core/util.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { venueHost } from "../core/venue-host.js";
 import { gearOffer, ownsGear } from "../core/hobby-gear.js";
+import { imgFileUrl } from "../core/img-file.js";
+import { prepareImage } from "../core/loading-prefetch.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
+import { preparePortraitMinigameStyles } from "../minigames/minigame-styles.js";
 import { newDayTrial, rollDayTrial, stopDayTrial } from "./day-trial.js";
 import { loadTrpgShelf, loadTrpgResources, runTrpg } from "./index.js";
 import { createTrpgAudio } from "./audio.js";
@@ -478,9 +482,17 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
 
   async function load() {
     if (disposed) return;
-    host.replaceChildren(el("div.trpg-loading", [el("p", { text: "物語と仲間の予定を読み込んでいます…" }),
+    if (!suppliedResources) host.replaceChildren(el("div.trpg-loading", [el("p", { text: "物語と仲間の予定を読み込んでいます…" }),
       button(closeLabel, "trpg-campaign-close", close)]));
-    try { resources = suppliedResources || await loadTrpgShelf({ signal: abort.signal }); render(); }
+    try {
+      const portrait = verticalPortraits() || document.documentElement.dataset.layout === "portrait";
+      const book = imgFileUrl(`ui/trpg/book-open${portrait ? "-portrait" : ""}.webp`);
+      [resources] = await Promise.all([
+        suppliedResources || loadTrpgShelf({ signal: abort.signal }), preparePortraitMinigameStyles("trpg"),
+        prepareImage(book, { signal: abort.signal, timeoutMs: 1000 }).catch(() => null),
+      ]);
+      render();
+    }
     catch {
       if (disposed) return;
       host.replaceChildren(el("div.trpg-loading", [el("p", { role: "status", text: "物語の一覧を読み込めませんでした。もう一度お試しください。" }),

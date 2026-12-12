@@ -64,7 +64,7 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   const intro = reduced ? null : el("div.tt-intro", { "aria-hidden": "true", dataset: { test: "tetsuko-intro" } }, [
     el("i.tt-intro-flap.l"), el("i.tt-intro-flap.r"), el("i.tt-intro-tape"), card,
   ]);
-  let timers = [], host = null, ended = !intro;
+  let timers = [], host = null, ended = !intro, onIntroEnd;
 
   // 演出を外す（終わった時・閉じた時・LOAD で差し替わった時）。2回呼んでもよい。
   function end() {
@@ -72,6 +72,9 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
     ended = true;
     if (host) host.dataset.intro = "";
     intro.remove();
+    const callback = onIntroEnd;
+    onIntroEnd = null;
+    callback?.();
   }
   // 真ん中の題が、左上の札の位置へ収まる（札の位置は字の幅で変わるので、出した後に測る）。
   function aim() {
@@ -86,9 +89,10 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   return {
     nodes: [logo, frame, intro].filter(Boolean),
     attrs: { intro: intro ? "1" : "" },
-    start(screen) {
+    start(screen, onComplete) {
       host = screen;
-      if (ended) return;
+      if (ended) { onComplete?.(); return; }
+      onIntroEnd = onComplete;
       aim();
       // 箱の音は演出が実際に始まってから（幕の後ろで待たされた時に先に鳴らない）。
       card.addEventListener("animationstart", () => {
@@ -101,6 +105,7 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
     stop() {
       timers.forEach(clearTimeout);
       timers = [];
+      onIntroEnd = null;
       end();
     },
   };

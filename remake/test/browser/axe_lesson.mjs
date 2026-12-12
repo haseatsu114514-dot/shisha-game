@@ -40,7 +40,7 @@ async function guide(page, kind, touch = false, freeze = true) {
   assert.equal(await game(page).getAttribute("data-paused"), "true");
   if (freeze) {
     const snapshot = () => game(page).evaluate(n => ({ phase: n.dataset.phase, timing: n.dataset.timing,
-      held: n.dataset.held, focus: n.dataset.focusRemaining, power: n.dataset.power }));
+      x: n.dataset.aimX, y: n.dataset.aimY }));
     const before = await snapshot(); await page.clock.runFor(1000);
     assert.deepEqual(await snapshot(), before, `${kind} explanation freezes the game clock`);
   }
@@ -78,8 +78,7 @@ async function completeLesson(page, { touch = false, captureName = null, freeze 
   await guide(page, "horizontal", touch, freeze);
   await stop(page, .5, 3600, "vertical", touch); await guide(page, "vertical", touch, freeze);
   await stop(page, .5, 3600, "power", touch); await guide(page, "power", touch, freeze);
-  await gauge(page, .4, 2400); await game(page).focus(); await page.keyboard.press("f");
-  await stop(page, .62, 2400, "flight", touch); await page.clock.runFor(1200);
+  await action(page, touch); await phase(page, "flight"); await page.clock.runFor(1200);
   await coach(page, "result").waitFor();
   assert.match(await coach(page, "result").innerText(), /今回は6点/);
   if (captureName) await capture(page, `${captureName}-result-guide`);
@@ -99,7 +98,7 @@ async function completeLesson(page, { touch = false, captureName = null, freeze 
 async function completeTapPullLesson(page) {
   assert.equal(await game(page).getAttribute("data-input-mode"), "tap-pull");
   assert.match(await coach(page, "welcome").innerText(), /お金も体力も使わない/);
-  assert.match(await coach(page, "welcome").innerText(), /上へ弾いて投げる/);
+  assert.match(await coach(page, "welcome").innerText(), /上へスワイプして投げる/);
   assert.doesNotMatch(await coach(page, "welcome").innerText(), /横、縦、回転/);
   // 2026-11-13: 弾いて投げるレッスンは6枚（あいさつ→横→縦→上へ弾く→今の一投と得点→終わり）。
   // 狙いは横・縦の針を的のタップで止める（オーナー「縦横の軸は最初のに戻してもいい、投げる時だけ」）。得点の決まりは1投目の後
@@ -117,8 +116,8 @@ async function completeTapPullLesson(page) {
   assert(await page.locator('[data-test="axe-coach-line"]').evaluate(n => n.textContent.split("。").filter(Boolean).length <= 2), "two sentences only");
   await guide(page, "power", false, false);
   assert.equal(await page.locator('[data-test="axe-flick-hint"]').getAttribute("opacity"), "1", "the small hand shows the flick instead of words");
-  // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、適正の速さで弾く
-  await flickFromHandle(page, { power: .62 }); await page.clock.runFor(1200);
+  // 右の取っ手を上へ動かして放す。
+  await flickFromHandle(page, { rise: 45, duration: 1500 }); await page.clock.runFor(1200);
   await coach(page, "target").waitFor();
   assert.match(await coach(page, "target").innerText(), /今回は\d+点/);
   assert.match(await coach(page, "target").innerText(), /刃が触れた一番高いところ/);
@@ -131,7 +130,7 @@ async function completeTapPullLesson(page) {
   await guide(page, "finish", false, false);
   const result = await page.evaluate(() => window.lessonPromise);
   assert(result.completed && !result.cancelled && result.tutorial);
-  assert.equal(result.inputVersion, "gauge-flick-v1");
+  assert.equal(result.inputVersion, "gauge-flick-v2");
   assert.equal(result.throws.length, 1); assert.equal(result.maximum, 8);
   return result;
 }
@@ -139,7 +138,7 @@ async function previewMatchesModel(page) {
   const expected = await game(page).evaluate(async root => {
     const { resolveThrow } = await import("./js/minigames/axe-model.js");
     return resolveThrow({ x: Number(root.dataset.releaseX), y: Number(root.dataset.releaseY),
-      power: Number(root.dataset.power), called: root.dataset.called || null });
+      called: root.dataset.called || null });
   });
   assert.equal(Number((await page.locator('[data-test="axe-live-score"] strong').textContent()).replace(/[^0-9]/g, "")), expected.score);
   return expected;
@@ -195,9 +194,9 @@ await suite("axe-lesson", async check => {
     await stop(page, .5, 3600, "vertical", true);
     await finishSpotlight("vertical", ".axe-plank", /上下に動く針/);
     await stop(page, .5, 3600, "power", true);
-    await finishSpotlight("power", ".axe-pull-track", /まっすぐ上へ弾きな/);
+    await finishSpotlight("power", ".axe-pull-track", /上へスワイプ/);
     await page.clock.runFor(260);
-    await flickFromHandle(page, { touch: true, power: .62 });
+    await flickFromHandle(page, { touch: true });
     await page.clock.runFor(1200);
     await finishSpotlight("target", '[data-test="axe-result"]', /今回は\d+点/);
     await action(page, true);
@@ -215,24 +214,23 @@ await suite("axe-lesson", async check => {
     await page.locator('[data-test="axe-rules"]').click();
     const rules = page.locator('[data-test="axe-rules-panel"]');
     assert.equal(await rules.locator(".axe-rules-scroll > .axe-coach-diagram").count(), 1);
-    // 2026-11-27: 開いた時は図解の4枚（この検査はゲージで止める操作なので2枚めは「回転を決める」。弾いて投げる操作では「投げる」）。文章のルールは「くわしいルール」を押した時だけ
-    assert.deepEqual(await rules.locator('[data-test="axe-how-card"] .axe-how-title').allTextContents(), ["ねらう", "回転を決める", "得点", "キルショット"]);
+    // 詳しいルールは図解から切り替えて読む。
+    assert.deepEqual(await rules.locator('[data-test="axe-how-card"] .axe-how-title').allTextContents(), ["ねらう", "投げる", "得点", "キルショット"]);
     assert.doesNotMatch(await rules.innerText(), /まずこれだけ/);
     await page.locator('[data-test="axe-rules-more"]').click();
     assert.match(await rules.innerText(), /まずこれだけ/); assert.match(await rules.innerText(), /キルショット（青）/);
-    for (const explanation of [/外側の青は7点.*中心は8点/, /その青以外.*0点/, /宣言なしで青に刺さると1のリングの1点/, /1ゲーム2回/, /外れ・落下でも1回/, /左右とも閉じ/, /落下.*宣言が1回増える/, /前半・後半/, /レク.*アマ.*プロ|部門/, /サドンデス/])
+    for (const explanation of [/外側の青は7点.*中心は8点/, /その青以外.*0点/, /宣言なしで青に刺さると1のリングの1点/, /1ゲーム2回/, /外れても1回/, /左右とも閉じ/, /落下.*宣言が1回増える/, /前半・後半/, /レク.*アマ.*プロ|部門/, /サドンデス/])
       assert.match(await rules.innerText(), explanation);
     await page.locator('[data-test="axe-rules-close"]').click();
     await action(page); await stop(page, .5, 3600, "vertical"); await stop(page, .5, 3600, "power");
-    await gauge(page, .3, 2400);
-    assert.equal((await previewMatchesModel(page)).outcome, "drop");
-    await gauge(page, .4, 2400); await game(page).focus(); await page.keyboard.press("f");
-    await gauge(page, .62, 2400); assert.equal((await previewMatchesModel(page)).score, 6);
+    assert.equal((await previewMatchesModel(page)).score, 6);
+    await page.clock.runFor(8000);
+    assert.equal((await previewMatchesModel(page)).score, 6, "the blade's displayed score stays fixed after aiming");
     await page.locator('[data-test="axe-reaim"]').click(); await phase(page, "choice");
     await page.clock.runFor(300); await page.locator('[data-call="upper-left"]').click();
     assert.match(await page.locator('[data-test="axe-call-status"]').textContent(), /青以外0点/);
     await action(page); await stop(page, .5, 3600, "vertical"); await stop(page, .5, 3600, "power");
-    await gauge(page, .62, 2400); assert.equal((await previewMatchesModel(page)).outcome, "killshot-miss");
+    assert.equal((await previewMatchesModel(page)).outcome, "killshot-miss");
     assert.equal((await previewMatchesModel(page)).score, 0);
     // 途中の Esc は、すぐやめずに「つづける／やめる」を確かめる（2026-11-26 から）。「やめる」を押して終える
     await game(page).focus(); await page.keyboard.press("Escape");
@@ -253,7 +251,7 @@ await suite("axe-lesson", async check => {
       await action(page); await phase(page, "horizontal"); await guide(page, "horizontal", false, true);
       await stop(page, .5, 3600, "vertical"); await guide(page, "vertical", false, true);
       await stop(page, .5, 3600, "power"); await guide(page, "power", false, true);
-      await stop(page, .62, 2400, "flight"); await page.clock.runFor(1200);
+      await action(page); await phase(page, "flight"); await page.clock.runFor(1200);
       await coach(page, "result").waitFor(); assert.match(await coach(page, "result").innerText(), /丸い窓/);
       await guide(page, "result", false, true); await phase(page, "result"); await action(page);
       await coach(page, "finish").waitFor();

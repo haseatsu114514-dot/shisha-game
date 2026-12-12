@@ -47,6 +47,11 @@ await dataModule.link(async spec => {
     });
     return module;
   }
+  if (spec === './photo-art.js') {
+    const module = new vm.SourceTextModule(await read('js/core/photo-art.js'), { context });
+    await module.link(() => { throw Error('unexpected photo-art import'); });
+    return module;
+  }
   throw new Error('Unexpected data import: ' + spec);
 });
 await dataModule.evaluate();

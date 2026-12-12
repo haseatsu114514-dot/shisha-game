@@ -21,15 +21,15 @@ async function start(page, touch = false) {
   return before;
 }
 // 2026-11-13 オーナー「タップで位置決めるのもむずい」「縦横の軸は最初のに戻してもいい、投げる時だけ」:
-// 狙いは的のタップで横→縦の針を止めて決め（真ん中で止める）、投げる時だけ上へ弾く（的のどこからでも、右の取っ手からでも）。強さは弾く速さ。
+// 狙いは的のタップで横→縦の針を止めて決め（真ん中で止める）、投げる時だけ上へ弾く（的のどこからでも、右の取っ手からでも）。狙いを決めたら、そのまま好きなタイミングで投げられる。
 async function aim(page, touch = false) {
   await stanceAt(page, { touch });
   await phase(page, 'power');
 }
-async function throwAxe(page, { touch = false, power = .62, from = 'board', lean = 0 } = {}) {
+async function throwAxe(page, { touch = false, from = 'board' } = {}) {
   await aim(page, touch);
-  if (from === 'board') await flickFromBoard(page, { touch, power, lean });
-  else await flickFromHandle(page, { touch, power, lean });
+  if (from === 'board') await flickFromBoard(page, { touch });
+  else await flickFromHandle(page, { touch });
   await phase(page, 'result');
 }
 // キーボード: Space で構え、Space で横・縦の針を止める
@@ -41,9 +41,52 @@ async function keyStance(page) {
   }
   await handle(page).waitFor();
 }
-// 着地点（刃先の印）と、触れて決めた狙い（金の輪）の横の差（的の絵の座標。半径164）
-const driftX = page => page.evaluate(() => { const x = s => Number(/translate\(([-\d.]+)/.exec(document.querySelector(s).getAttribute('transform'))?.[1]); return x('.axe-impact-mark') - x('.axe-fixed-aim'); });
 await suite('axe-tap-pull', async check => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await check(`portrait-${viewport.width}-killshot-and-grip-recovery`, async page => {
+      await page.evaluate(async () => {
+        const { runAxeThrow } = await import('./js/minigames/axe.js');
+        const { showScreen } = await import('./js/core/ui.js');
+        showScreen('none', null);
+        window.axeTest = runAxeThrow({ host: document.getElementById('stage'), opponent: null, reducedMotion: true });
+      });
+      await phase(page, 'choice');
+      const picker = page.locator('[data-test="axe-call-picker"]');
+      const base = await picker.boundingBox();
+      assert(base && base.width >= 44 && base.height >= 40);
+      let previous = '';
+      for (let i = 0; i < 4; i++) {
+        await page.touchscreen.tap(base.x + base.width / 2, base.y + base.height / 2);
+        const called = await root(page).getAttribute('data-called');
+        assert(called && called !== previous, 'each tap at the same position changes the blue');
+        previous = called;
+        const next = await picker.boundingBox();
+        for (const key of ['x', 'y', 'width', 'height'])
+          assert(Math.abs(next[key] - base[key]) <= 1, `killshot hit area moved along ${key}`);
+      }
+      await page.locator('[data-test="axe-call-cancel"]').tap();
+      await aim(page, true);
+      const puck = page.locator('[data-test="axe-flick-puck"]');
+      const rest = await puck.boundingBox();
+      const cdp = await page.context().newCDPSession(page);
+      const at = { x: rest.x + rest.width / 2, y: rest.y + rest.height / 2, id: 1 };
+      try {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...at, y: at.y - 60 }] });
+        assert((await puck.boundingBox()).y < rest.y - 10);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      } finally { await cdp.detach(); }
+      await page.waitForFunction(() => document.querySelector('.axe-game')?.dataset.pulling === 'false');
+      assert(Math.abs((await puck.boundingBox()).y - rest.y) <= 1, 'a failed release returns the axe to its rest point');
+      assert.equal(await root(page).getAttribute('data-player-throws'), '0');
+      await flickFromHandle(page, { touch: true, rise: 65, duration: 1100 });
+      await phase(page, 'result');
+      assert.equal(await root(page).getAttribute('data-player-throws'), '1');
+    }, {
+      viewport, isMobile: true, hasTouch: true,
+      pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    });
+  }
   for (const [label, context, touch] of [
     ['pc', { viewport: { width: 1280, height: 720 } }, false],
     ['touch-landscape', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],
@@ -54,8 +97,8 @@ await suite('axe-tap-pull', async check => {
     for (let i = 0; i < 3; i++) {
       // 1・3投目は的に触れてそのまま弾く、2投目はタップで狙ってから右の取っ手で弾く
       await throwAxe(page, { touch, from: i === 1 ? 'handle' : 'board' });
-      const power = Number(await root(page).getAttribute('data-power'));
-      assert(Number.isFinite(power) && Math.abs(power - .62) < .06, `visible flick power ${power}`);
+      assert.equal(await root(page).getAttribute('data-player-throws'), String(i + 1));
+      assert.equal(await page.locator('.axe-impacts > g').count(), 1, 'the latest valid swipe embeds the axe');
       if (i === 0) await capture(page, `${label}-result`);
       if (touch) await ready(page).tap(); else await ready(page).click();
       await phase(page, i === 2 ? 'summary' : 'choice');
@@ -88,7 +131,7 @@ await suite('axe-tap-pull', async check => {
     });
     await page.touchscreen.tap(geometry.x, geometry.y);
     await phase(page, 'horizontal');
-    await page.waitForFunction(() => Number(document.querySelector('.axe-game').dataset.held) >= 300);
+    await page.waitForFunction(() => Number(document.querySelector('.axe-game').dataset.timing) >= .17);
     assert.equal(await page.evaluate(() => window.axeAimLayoutReads), 0,
       'starting and animating the aim must not synchronously measure the unrelated release track');
     assert(await root(page).evaluate(node => node.querySelector('.axe-tile') === window.axeFirstScoreTile),
@@ -113,12 +156,12 @@ await suite('axe-tap-pull', async check => {
       'the release track still follows the viewport scale');
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 
-  await check('flick-speed-lean-and-tap-only', async page => {
+  await check('tap-only-and-slow-or-fast-swipes-keep-the-locked-aim', async page => {
     await start(page);
     // 針を止めて構えた後、的に触れて離すだけ（弾かない）なら投げない。狙いも動かない
     await aim(page);
-    const powerCue = await page.locator('[data-test="axe-power-cue"]').textContent();
-    assert.match(powerCue, /上へ弾く/);
+    const powerCue = await page.locator('.axe-pull-track').textContent();
+    assert.match(powerCue, /上へ/);
     assert.doesNotMatch(powerCue, /Space|Enter/, 'the cue names no keyboard key');
     const before = await root(page).evaluate(n => [n.dataset.aimX, n.dataset.aimY]);
     const corner = await page.locator('.axe-target').evaluate(node => { const q = new DOMPoint(200, 120).matrixTransform(node.getScreenCTM()); return { x: q.x, y: q.y }; });
@@ -126,18 +169,18 @@ await suite('axe-tap-pull', async check => {
     assert.equal(await root(page).getAttribute('data-phase'), 'power', 'a tap alone never throws');
     assert.equal(await root(page).getAttribute('data-player-throws'), '0');
     assert.deepEqual(await root(page).evaluate(n => [n.dataset.aimX, n.dataset.aimY]), before, 'touching the board while throwing does not move the aim');
-    // 遅い弾きは柄から当たって落ちる、速すぎる弾きは回りすぎて落ちる
-    for (const [power, reason] of [[.3, '柄から当たって落下'], [.95, '回りすぎて落下']]) {
-      await flickFromHandle(page, { power }); await phase(page, 'result');
-      const actual = Number(await root(page).getAttribute('data-power'));
-      assert(Math.abs(actual - power) < .06, `flick speed sets the power: ${actual} / ${power}`);
-      assert.match(await page.locator('.axe-note').innerText(), new RegExp(reason));
+    for (const [duration, hold, lean] of [[1500, 600, 0], [40, 0, .4]]) {
+      const landing = () => root(page).evaluate(n => [n.dataset.landingX, n.dataset.landingY]);
+      const locked = await landing();
+      await page.waitForTimeout(850);
+      assert.deepEqual(await landing(), locked, 'the aim does not drift while waiting');
+      const stage = await root(page).boundingBox();
+      await flickFromHandle(page, { rise: stage.height * .14, duration, hold, lean });
+      await phase(page, 'result');
+      assert.equal(await page.locator('.axe-impacts > g').count() > 0, true, 'both swipes stick to the board');
+      assert.deepEqual(await landing(), locked, 'swipe time and direction leave the target unchanged');
       await ready(page).click(); await phase(page, 'choice'); await aim(page);
     }
-    // 斜めに弾くと横へ流れる（右へ傾けた弾きは、まっすぐより右に刺さる）
-    await flickFromHandle(page, { power: .62, lean: .6 }); await phase(page, 'result');
-    const drift = await driftX(page);
-    assert(drift > 10, `a flick leaning right lands right of the aim: ${drift}`);
   });
 
   // 2026-11-22 オーナー要望「斧の絵は〇の中に／〇もスワイプに合わせて上に移動」:
@@ -168,7 +211,7 @@ await suite('axe-tap-pull', async check => {
     assert(Math.abs(rest.circleCx - rest.imageCx) < 3 && Math.abs(rest.circleCy - rest.imageCy) < 3, 'at rest the axe sits centred in the circle');
     assert(Math.abs(rest.base - 218) < 1, `at rest the arrow starts at the grip: ${rest.base}`);
     const box = await handle(page).boundingBox(), stage = await root(page).boundingBox();
-    const x = box.x + box.width / 2, y = box.y + box.height / 2, rise = stage.height * .12;
+    const x = box.x + box.width / 2, y = box.y + box.height / 2, rise = stage.height * .26;
     await page.mouse.move(x, y); await page.mouse.down();
     await page.mouse.move(x, y - rise, { steps: 5 });
     await page.waitForTimeout(200);
@@ -218,7 +261,7 @@ await suite('axe-tap-pull', async check => {
     assert.equal(await root(page).evaluate(node => node === document.activeElement), true, 'reaim restores keyboard focus');
     for (let i = 0; i < 3; i++) {
       await keyStance(page);
-      await page.keyboard.down('Space'); await page.waitForTimeout(620); await page.keyboard.up('Space');
+      await page.keyboard.press('Space');
       await phase(page, 'result');
       assert.equal(await root(page).getAttribute('data-player-throws'), String(i + 1));
       await ready(page).click(); await phase(page, i === 2 ? 'summary' : 'choice');
@@ -227,7 +270,7 @@ await suite('axe-tap-pull', async check => {
     await phase(page, 'choice');
     assert.equal(await root(page).evaluate(node => node === document.activeElement), true, 'retry restores keyboard focus');
     await keyStance(page);
-    await page.keyboard.down('Space'); await page.waitForTimeout(620); await page.keyboard.up('Space');
+    await page.keyboard.press('Space');
     await phase(page, 'result');
     assert.equal(await root(page).getAttribute('data-player-throws'), '1', 'retry starts a fresh game');
     assert.deepEqual(await storageSnapshot(page), before);
@@ -242,7 +285,7 @@ await suite('axe-tap-pull', async check => {
     const activate = locator => touch ? locator.tap() : locator.click();
     // 2026-11-21 オーナー指示: 腕と斧は描かない。手元レイヤーは全工程で出ず、操作部品は何にも隠れない。
     const checkControls = async step => {
-      const controls = step === 'power' ? ['axe-focus', 'axe-reaim', 'axe-pull-handle'] : ['axe-focus', 'axe-reaim', 'axe-action'];
+      const controls = step === 'power' ? ['axe-reaim', 'axe-pull-handle'] : ['axe-reaim', 'axe-action'];
       const layout = await root(page).evaluate((game, { controls }) => {
         const blockers = controls.filter(name => {
           const button = game.querySelector(`[data-test="${name}"]`);
@@ -308,25 +351,25 @@ await suite('axe-tap-pull', async check => {
     await throwAxe(page, { touch: true });
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 
-  // 2026-11-13 手応えレビュー（桜井政博スキル準拠）: 止め・弾き損ねの札・強さの振り返り・装備の色・自動送り
-  await check('hitstop-holds-the-contact-pose-and-the-result-shows-my-power', async page => {
+  await check('hitstop-holds-the-contact-pose-and-the-result-shows-the-hit', async page => {
     await page.goto(new URL('axe-throw.html?feel=freeze:contact', baseURL).href);
     await page.locator('[data-test="axe-start"]').click(); await phase(page, 'choice');
     await page.locator('.axe-cutin').waitFor({ state: 'detached' });
-    await aim(page); await flickFromBoard(page, { power: .62 });
-    await page.waitForTimeout(1200);
+    await aim(page);
+    const time = await page.evaluate(() => Date.now());
+    await page.clock.install({ time });
+    await page.clock.pauseAt(time + 60000);
+    await flickFromBoard(page);
+    await page.clock.runFor(1200);
     assert.equal(await root(page).getAttribute('data-phase'), 'flight', 'freeze:contact keeps the contact frame');
     assert.equal(await root(page).getAttribute('data-hitstop'), 'true');
     assert.equal(await page.locator('.axe-flight-trail').getAttribute('opacity'), '0', 'no trail while the axe is held');
     assert.equal(await page.locator('.axe-flight').getAttribute('opacity'), '1');
-    // 通常は、止めが明けてから結果へ（強さの振り返りは結果カードに残る）
-    await start(page); await throwAxe(page, { power: .62 });
+    await page.clock.resume();
+    await start(page); await throwAxe(page);
     assert.equal(await root(page).getAttribute('data-hitstop'), 'false');
-    const review = page.locator('[data-test="axe-power-review"]');
-    assert.equal(await review.isVisible(), true);
-    assert.match(await review.innerText(), /↻\d+% ちょうどいい/);
-    assert.match(await review.getAttribute('aria-label'), /回転 \d+% · ちょうどいい/);
-    assert.match(await page.locator('[data-test="axe-zoom"] figcaption').innerText(), /回転 \d+%/);
+    assert.equal(await page.locator('[data-test="axe-power-review"]').count(), 0);
+    assert.doesNotMatch(await page.locator('[data-test="axe-zoom"] figcaption').innerText(), /回転|ちょうどいい/);
     assert.equal(await root(page).getAttribute('data-impact'), 'celebration');
   });
 
@@ -341,25 +384,12 @@ await suite('axe-tap-pull', async check => {
       assert.equal(await root(page).getAttribute('data-phase'), 'power'); assert.equal(await root(page).getAttribute('data-player-throws'), '0');
       await page.waitForTimeout(800);
     }
-    // 浅いが一応上へ弾いた（画面の高さの4〜6%）は、弱い投げとして結果が返る
-    await flick(page, { x: p.x, y: p.y, height: stage.height, rise: stage.height * .05 });
+    const initial = await root(page).getAttribute('data-player-throws');
+    assert.equal(await root(page).getAttribute('data-pulling'), 'false');
+    await flickFromHandle(page, { rise: stage.height * .14, duration: 1400 });
     await phase(page, 'result');
-    assert.equal(await root(page).getAttribute('data-outcome'), 'drop');
-    assert.match(await page.locator('.axe-note').innerText(), /柄から当たって落下/);
-    const review = page.locator('.axe-power-review-text');
-    assert.match(await review.innerText(), /^↻\d+% 速く弾く$/);
-
-    await ready(page).click();
-    await phase(page, 'choice');
-    await aim(page);
-    await root(page).focus();
-    await page.keyboard.down('Space');
-    await page.waitForFunction(() => Number(document.querySelector('[data-test="axe-game"]').dataset.rawPower) >= .9);
-    await page.keyboard.up('Space');
-    await phase(page, 'result');
-    assert.equal(await root(page).getAttribute('data-outcome'), 'drop');
-    assert.match(await review.innerText(), /^↻\d+% 早めに離す$/);
-    assert(await review.evaluate(el => el.scrollWidth <= el.clientWidth), 'the correction fits beside the rotation');
+    assert.equal(await root(page).getAttribute('data-player-throws'), String(Number(initial) + 1));
+    assert.equal(await page.locator('.axe-impacts > g').count(), 1);
   });
 
   await check('own-axe-flies-and-sticks-in-its-colours', async page => {
