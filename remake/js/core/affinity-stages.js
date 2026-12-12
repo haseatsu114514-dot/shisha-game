@@ -182,15 +182,3 @@ export function pendingLoveStage(s, id, db = {}) {
   }
   return null;
 }
-
-/**
- * クラウド♥2（remake_ch2_kuraudo_revisit）の「俺に、ですか？」への返事を、♥1「月光花」の実回答で替える（#5258）。
- * 段階会話は台詞の行だけで組む（ch2-preparation.js の検査）ので、条件の行を置かずに本文の一行を差し替える。
- * 記録のない保存は台本の文（「……キミに聴かせたくて、選んだ」）のまま。読み込んだ台本は書き換えない。
- */
-export function kuraudoRevisitScript(source, flags = {}) {
-  const key = flags?._kuraudo_moonflower_scene ? "reply_scene" : flags?._kuraudo_moonflower_listen ? "reply_listen" : null;
-  const reply = key ? source?.branches?.[key]?.[0]?.text : null;
-  if (!reply || !Array.isArray(source?.lines)) return source;
-  return { ...source, lines: source.lines.map(line => line?.id === "kuraudo_revisit_reply" ? { ...line, text: reply } : line) };
-}

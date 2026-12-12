@@ -7,6 +7,17 @@ const dialogues = name => JSON.parse(readFileSync(new URL(`../../data/dialogue/$
 const scene = (name, id) => dialogues(name).find(row => row.dialogue_id === id);
 const texts = lines => lines.map(line => line.text).filter(Boolean);
 const source = path => readFileSync(new URL(`../js/${path}`, import.meta.url), "utf8");
+// ch2-preparation.js は依存が多いので、純粋な関数だけを取り出して確かめる。
+const pureFunction = (path, name) => {
+  const text = source(path), start = text.indexOf(`export function ${name}(`);
+  assert(start >= 0, name);
+  let depth = 0, end = text.indexOf(") {", start) + 2; // 引数の既定値の {} を飛ばして本体から数える
+  for (let i = end; i < text.length; i++) {
+    if (text[i] === "{") depth++;
+    else if (text[i] === "}" && --depth === 0) { end = i + 1; break; }
+  }
+  return new Function(`return (${text.slice(start + 7, end)});`)();
+};
 
 // なる ♥2（ch1_naru_third）: 味覚不調の間だけ、味の言い当てを熱と炭の位置に替える。大会前後の判定・報酬は共通。
 {
@@ -42,7 +53,7 @@ const source = path => readFileSync(new URL(`../js/${path}`, import.meta.url), "
   assert.deepEqual([reply.id, reply.speaker, reply.text], ["kuraudo_revisit_reply", "kuraudo", "……キミに聴かせたくて、選んだ"], "no record: the script text");
   // 段階会話は台詞の行だけ（ch2-preparation.js の検査）。条件の行を置かず、返事の一行だけを差し替える。
   assert(revisit.lines.every(line => !line.type && typeof line.text === "string" && typeof line.face === "string"), "stage scenes stay plain lines");
-  const { kuraudoRevisitScript } = await import("../js/core/affinity-stages.js");
+  const kuraudoRevisitScript = pureFunction("chapters/ch2-preparation.js", "kuraudoRevisitScript");
   const replyFor = flags => kuraudoRevisitScript(revisit, flags).lines[at + 1].text;
   assert.equal(replyFor({ _kuraudo_moonflower_scene: true }), "……夜の景色が浮かんだって言ったろ。今度は、明け方");
   assert.equal(replyFor({ _kuraudo_moonflower_listen: true }), "……サビ以外も、って。これ、一曲目の出だしがいい");
