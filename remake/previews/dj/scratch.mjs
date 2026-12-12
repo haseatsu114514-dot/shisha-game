@@ -38,7 +38,49 @@ export function scratchCut(context, track, beat, deck) {
   }
   const forward = context.createBuffer(1, length, rate), reverse = context.createBuffer(1, length, rate);
   forward.copyToChannel(a, 0); reverse.copyToChannel(b, 0);
-  return { deck, forward, reverse, position: forward.duration / 2 };
+  return { deck, forward, reverse, voices: new Set(), nextSlot: -Infinity, touch: null };
+}
+
+/** A baby scratch on two sixteenths. Both directions travel the same distance
+ * around the cut's midpoint. A shorter pull-back gives the familiar pitch lift.
+ * Small variations in the hand affect the pitch, never the length of the beat. */
+export function scratchPair(speed, slot, step) {
+  const upbeat = slot % 4 >= 2, accent = slot % 4 === 0;
+  const push = step * .95, pull = step * (upbeat ? .71 : .88);
+  const peak = 1.58 + .23 * Math.min(2.4, Math.abs(speed)) + (accent ? .14 : 0);
+  const sign = Math.sign(speed);
+  return [
+    { sign, duration: push, peak, level: accent ? 1 : .89 },
+    { sign: -sign, duration: pull, peak: peak * push / pull, level: upbeat ? .79 : .92,
+      back: true, chop: slot % 8 >= 6 },
+  ];
+}
+
+/** Schedule the acceleration, release and optional fader cut on the audio
+ * clock. A pair can finish even when a phone misses several animation frames. */
+export function playStroke(voice, stroke, at, deadline) {
+  const { duration, peak, level, back, chop } = stroke;
+  const { source, gain } = voice, speed = source.playbackRate, amp = gain.gain;
+  const end = voice.end = Math.min(at + duration, deadline);
+  const t = ratio => at + (end - at) * ratio;
+  // The glide occupies 24% of a stroke, with linear ramps on either side.
+  const rise = back ? .18 : .34, edge = .18;
+  const travel = peak * duration * (.24 + .76 * (1 + edge) / 2);
+  speed.setValueAtTime(peak * edge, at);
+  speed.linearRampToValueAtTime(peak, t(rise));
+  speed.setValueAtTime(peak, t(rise + .24));
+  speed.linearRampToValueAtTime(peak * edge, end);
+  amp.setValueAtTime(0, at);
+  amp.linearRampToValueAtTime(level, Math.min(at + .006, t(.25)));
+  if (chop) {
+    amp.setValueAtTime(level, t(.35));
+    amp.linearRampToValueAtTime(0, t(.42));
+    amp.setValueAtTime(0, t(.53));
+    amp.linearRampToValueAtTime(level, t(.60));
+  }
+  amp.setValueAtTime(level * .91, t(.74));
+  amp.linearRampToValueAtTime(0, end);
+  source.start(at, Math.max(0, (source.buffer.duration - travel) / 2), travel);
 }
 
 /** A short stereo swell underneath the recorded cheers in sfx.mjs. */

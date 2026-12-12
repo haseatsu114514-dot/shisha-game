@@ -47,7 +47,13 @@
         <p><a href="https://opengameart.org/content/synthwave-house-loop" target="_blank" rel="noopener">Synthwave House</a> ／ Fupi</p>
         <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freemusicarchive.org/Bauchamp%20-%20128%20housecopter.mp3" target="_blank" rel="noopener">Housecopter</a> ／ Bauchamp</p>
         <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freemusicarchive.org/Bauchamp%20-%20127%20straight%20and%20ruff.mp3" target="_blank" rel="noopener">Straight &amp; Ruff</a> ／ Bauchamp</p>
-        <p>全11曲 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>。SEAM用に抜粋・ループ編集し、テンポ・キー・音量を調整しています。Bauchampの2曲は同作者のループ素材を組み合わせました。</p>
+        <p><a href="https://opengameart.org/content/technomania101-2000s-europop-electronic-dance-music" target="_blank" rel="noopener">Technomania 101</a> ／ Fupi</p>
+        <p><a href="https://opengameart.org/content/funky-disco-beats-to-boogiewoogie-to" target="_blank" rel="noopener">Disco Boogie</a> ／ Fupi</p>
+        <p><a href="https://opengameart.org/content/electro-swing-type" target="_blank" rel="noopener">Electro Swing</a> ／ G_P</p>
+        <p><a href="https://opengameart.org/content/dawn-of-hopetechno" target="_blank" rel="noopener">Dawn of Hope</a> ／ Centurion_of_war</p>
+        <p><a href="https://opengameart.org/content/sky-trance" target="_blank" rel="noopener">Sky Trance</a> ／ MintoDog</p>
+        <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freepd.com/Gotta%20Keep%20On%20Movin.mp3" target="_blank" rel="noopener">Keep On Movin'</a> ／ Bryan Teoh</p>
+        <p>全17曲 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>。SEAM用に抜粋・ループ編集し、テンポ・キー・音量を調整しています。Bauchampの2曲は同作者のループ素材を組み合わせました。</p>
       </div></details></div>
       <button id="restart" type="button" aria-label="DJのタイトルに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg></button>
       <button id="help" type="button" aria-label="遊び方" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 16.5v.1"/></svg></button>
@@ -71,7 +77,7 @@
         <path class="action-move" d="M25 9 10 24l15 15M39 9 24 24l15 15" stroke-width="6"/>
         <path class="action-ok" d="m6 25 12 12 24-26" stroke-width="6"/>
       </svg>
-      <div><b id="action-type"></b><strong id="action-text"></strong></div>
+      <span id="action-beats" aria-hidden="true"></span><div><b id="action-type"></b><strong id="action-text"></strong><i class="fx-timeline" aria-hidden="true"></i></div>
     </div>
   </section>
   <section class="console" aria-label="DJコントローラー">
@@ -112,13 +118,13 @@
     </div>
     <article class="mixer">
       <div class="channels">
-        <button id="nudge-back" class="nudge back" type="button" disabled aria-label="ズレた曲を戻す（皿を左回り）">◀</button>
+        <button id="nudge-back" class="nudge back" type="button" disabled aria-label="ズレた曲を戻す（皿を左回り）">戻す</button>
         <div class="beat" id="beat" data-state="idle" role="img" aria-label="拍のズレ。金の点を真ん中の枠に戻す">
           <small id="beat-label">拍</small>
           <div id="pulse" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i></div>
           <div class="beat-track"><i class="beat-zone"></i><i class="beat-dot" id="beat-dot"></i></div>
         </div>
-        <button id="nudge-fwd" class="nudge fwd" type="button" disabled aria-label="ズレた曲を進める（皿を右回り）">▶</button>
+        <button id="nudge-fwd" class="nudge fwd" type="button" disabled aria-label="ズレた曲を進める（皿を右回り）">進める</button>
       </div>
         <div class="xfade" id="xfade">
           <div class="scratch-panel" id="scratch-panel" hidden>
@@ -135,7 +141,15 @@
         </div>
     </article>
   </section>
-  <section id="pick" class="pick" hidden aria-label="次の曲を選ぶ"><p class="pick-title"><i>4</i>次の曲をえらぶ</p><p class="request" id="request"></p><p class="pick-tip">声に合うノリで、つながりも良い曲ならフロアが沸く</p><div class="pick-cards" id="pick-cards"></div><div class="pick-foot"><p class="pick-hint" id="pick-hint">カードを押すと、片耳で少しだけ聴ける</p><button id="pick-go" class="pick-go" type="button" disabled>この曲にする ▶</button></div></section>
+  <section id="pick" class="pick" hidden aria-label="次の曲を選ぶ">
+    <p class="pick-title">ON AIR　<span id="pick-current"></span></p>
+    <p class="request" id="request"></p>
+    <p class="pick-tip">最後に FLOOR が80以上なら ＋5点</p>
+    <div class="pick-cards" id="pick-cards"></div>
+    <div class="pick-foot"><p class="pick-hint" id="pick-hint" role="status"></p>
+      <button id="pick-go" class="pick-go" type="button" disabled>この曲にする</button>
+    </div>
+  </section>
   <section id="score-result" aria-live="polite"></section>
   <p id="status" class="sr" role="status" aria-live="polite">最初の▶で音声を準備して再生します。</p>
 </main></div>

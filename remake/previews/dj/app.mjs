@@ -1,7 +1,7 @@
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, FOLLOW_BAND, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, keyMatch, energyMatch, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { SCRATCH_BEATS, SCRATCH_MAX, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, FOLLOW_BAND, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, OVERVIEWS } from './tracks.mjs';
@@ -32,7 +32,7 @@ const sideOf = id => id ? '右' : '左', deckOf = id => id ? 'B' : 'A';
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 let opening = SETS[setIndex].tracks;
 const artUrl = key => `../../img/ui/dj/art-${TRACKS[key].art}.webp`;
-let pickIndex = null; // 試聴 (DJK06): the card picked to listen to (tap it again, or この曲にする, to load it)
+let pickIndex = null;
 let retryDeck = null;
 let audio, disposed = false, frame = 0, view = { mode: 'idle' }, message = '', subMessage = '', toastUntil = 0, judgeUntil = 0, shownPlay = null, lastCount = '', shownTracks = [null, null], shownSelect = null;
 let moodShown = null, missStreak = 0, awaySince = 0, awaySaid = false, clashSince = 0, clashSaid = false, comboSaid = 0, shown = {}, particles = [];
@@ -176,11 +176,11 @@ const VOICES = {
   combo8: ['気持ちいい…', 'なめらか！'], combo16: ['このつなぎ、好き！', 'ずっと踊れる！'], combo24: ['うますぎ！', '止まらない！'], combo32: ['完璧！！'],
   clash: ['音がごちゃついてる…', 'なんか、ぶつかってない？'], quiet: ['音、小さくない？', 'あれ、止まった？'],
   S: ['最高のつなぎ！', 'フゥー！！'], A: ['いいね！', 'ノれる！'], B: ['まあまあかな'], C: ['うーん…', '踊りづらい…'],
-  '◎': ['これ待ってた！', 'わかってる！'], '○': ['お、いいじゃん'], '△': ['今それじゃない…', 'えー…'],
+  floor: ['これ待ってた！', 'わかってる！'], challenge: ['どう入れる？', '次の一発、決めて！'],
   cold: ['なんか冷めてきた…', '帰ろっかな…'], peak: ['最高潮！！'], skip: ['あれ、まだかな？', '次の曲、まだ？'],
   slip: ['ん、ズレてきた？', '拍がバラけてる…'], fix: ['お、戻った！', 'ぴたっと来た！'],
 };
-const COLD = new Set(['EARLY', 'LATE', 'clash', 'quiet', 'C', '△', 'cold', 'slip']);
+const COLD = new Set(['EARLY', 'LATE', 'clash', 'quiet', 'C', 'cold', 'slip']);
 let voiceSlot = 0;
 /** One guest speaks: a bubble over the crowd (three places, taken in turn). */
 function say(kind, { big = false, text = null, slot = null } = {}) {
@@ -202,43 +202,59 @@ function showMood(m) {
   if (moodShown != null && m.running) { if (mood === 4 && mood > moodShown) say('peak', { big: true, slot: 1 }); else if (mood <= 1 && mood < moodShown) say('cold'); }
   moodShown = mood;
 }
-// 選曲: two candidate cards. The guests' request (ノリ) and the key (つながり) decide how well the pick lands.
+// The two records represent different ways to play. Tapping either record
+// always auditions it. Only the separate confirmation spends a choice.
+const FEEL_OF = {
+  funkyHouse:'跳ねるハウス', sewerNightclub:'深い低音のチル', magpie:'駆け抜けるテクノ',
+  tranceCity:'浮遊感のあるトランス', chronos:'重厚なビート', goodnightmare:'ダークな電子音',
+  shenzhen:'夜を走るシンセ', espelhar:'メロディックなEDM', synthwaveHouse:'ゆるいシンセウェーブ',
+  housecopter:'軽快なハウス', straightRuff:'太いベースとドラム', technomania:'弾けるテクノ',
+  boogie:'踊れるディスコ', electroSwing:'跳ねるジャズ', dawnOfHope:'夜明けのテクノ',
+  skyTrance:'空に広がるトランス', keepMovin:'軽快なダンスビート',
+};
 function renderPick(select) {
-  const m = audio.mix, now = m.decks[m.master];
-  $('pick').dataset.side = select.deck === 0 ? 'a' : 'b'; $('request').innerHTML = `<small>お客さんの声</small>「${REQUESTS[select.request]}」`;
+  const m = audio.mix, current = m.decks[m.master].track;
+  $('pick').dataset.side = select.deck === 0 ? 'a' : 'b';
+  $('request').innerHTML = `<small>お客さんの声</small>「${REQUESTS[select.request]}」`;
+  put('pick-current', TRACKS[current].title);
   $('pick-cards').replaceChildren(...select.options.map((key, index) => {
-    const t = TRACKS[key], keyOk = keyMatch(now.track, key), askOk = energyMatch(select.request, now.track, key), d = t.energy - TRACKS[now.track].energy;
-    const button = document.createElement('button'); button.type = 'button'; button.id = `pick-${index}`; button.className = 'pick-card'; button.setAttribute('aria-pressed', 'false');
-    const flames = Array.from({ length: 5 }, (_, i) => `<i${i < t.energy ? '' : ' class="off"'}></i>`).join('');
-    button.innerHTML = `<span class="pick-art" style="--art:url('${artUrl(key)}')"></span><b>${t.title}</b>`
-      + `<span class="pick-row"><small>ノリ</small><span class="energy" aria-label="盛り上がり ${t.energy}／5">${flames}</span><span>${d > 0 ? '今より上がる ↑' : d < 0 ? '今より落ち着く ↓' : '今と同じくらい →'}</span></span>`
-      + `<span class="pick-row marks"><em class="${askOk ? 'ok' : 'ng'}">${askOk ? '✓ 声に合う' : '✕ 声と違う'}</em><em class="${keyOk ? 'ok' : 'ng'}">${keyOk ? '✓ なめらかにつながる' : '✕ 音がぶつかる'}</em></span>`
-      + '<span class="pick-ear" aria-hidden="true">♪ 試聴中</span>';
-    // 試聴 (DJK06, #2456 §3): the first tap listens (and marks the card), a second tap on the same card or この曲にする loads it.
-    button.addEventListener('click', () => { if (pickIndex === index) commitPick(index); else listen(index); });
+    const t = TRACKS[key], crowd = index === select.floorIndex;
+    const button = document.createElement('button');
+    button.type = 'button'; button.id = 'pick-' + index; button.className = 'pick-card';
+    button.dataset.route = crowd ? 'floor' : 'challenge';
+    button.setAttribute('aria-pressed', 'false');
+    button.innerHTML = `<span class="pick-art" style="--art:url('${artUrl(key)}')"><span class="pick-ear" aria-hidden="true">▶</span></span>
+      <b>${t.title}</b><span class="pick-sound">${FEEL_OF[key]}</span>
+      <span class="pick-perk">${crowd ? 'リクエスト' : 'チャレンジ'}</span>
+      <strong>${crowd ? '今すぐ FLOOR +' + PICK_FLOOR * 100 : 'PERFECT で ＋' + PERFECT_BONUS + '点'}</strong>`;
+    button.addEventListener('click', () => listen(index));
     return button;
   }));
-  pickIndex = null; shown.ear = undefined; $('pick-go').disabled = true; $('pick-hint').textContent = 'カードを押すと、片耳で少しだけ聴ける';
+  pickIndex = null; shown.ear = undefined;
+  $('pick-go').disabled = true;
+  put('pick-hint', audio.muted || !audio.volume ? '曲を選んで決定（消音中）' : 'ジャケットを押して聴き比べよう');
   $('pick').hidden = false; shownSelect = select;
 }
-/** 試聴: mark the card and play a few seconds of it on one ear (audio.preview). Nothing is loaded or rated yet. */
-function listen(index) {
-  const key = audio.mix.select?.options[index]; if (!key) return;
+async function listen(index) {
+  const select = audio.mix.select, key = select?.options[index]; if (!key) return;
   pickIndex = index; $('pick-go').disabled = false; fx.listens++;
   [...$('pick-cards').children].forEach((card, i) => { card.classList.toggle('chosen', i === index); card.setAttribute('aria-pressed', String(i === index)); });
-  $('pick-hint').textContent = audio.muted ? `ミュート中。「${TRACKS[key].title}」でよければ決定` : `「${TRACKS[key].title}」を試聴中。もう一度押すか、右で決定`;
-  audio.preview(key).catch(() => {});
+  const title = TRACKS[key].title;
+  if (audio.muted || !audio.volume) { put('pick-hint', '選択中　' + title); return; }
+  put('pick-hint', '試聴中　' + title);
+  const started = await audio.preview(key).catch(() => false);
+  if (!started && audio.mix.select === select && index === pickIndex && !audio.previewing) put('pick-hint', '試聴できません。選曲はできます');
 }
 $('pick-go').addEventListener('click', () => { if (pickIndex != null) commitPick(pickIndex); });
-/** 選曲を決める: the card's track goes on the empty deck and is rated against the guests' request. */
 function commitPick(index) {
-      const picked = audio.choose(index); if (!picked) return;
-      pickIndex = null; $('pick').hidden = true; shownSelect = null; showDecks();
-      const tone = picked.rating === '◎' ? 'great' : picked.rating === '○' ? 'good' : 'bad';
-      toast(`<span class="medal pick-${tone}">${picked.rating}</span><span><span class="toast-label">${{ '◎': 'フロアが沸いた！', '○': '悪くない選曲', '△': 'フロアが少し冷めた…' }[picked.rating]}</span><span class="toast-parts">${TRACKS[picked.key].title}</span></span>`, 2200);
-      if (picked.rating === '◎' && !reduced.matches) celebrate('GOOD');
-      say(picked.rating); sfx.play('pick', { rating: picked.rating }); buzz(picked.rating === '◎' ? FEEL.buzz.GOOD : null); bump(PICK_FLOOR[picked.rating], { '◎': '待ってた曲！', '○': '悪くない選曲', '△': '今ほしい曲と違う' }[picked.rating]);
-      status(`選曲：${TRACKS[picked.key].title}（${picked.rating}）`);
+  const before = audio.mix.floor, picked = audio.choose(index); if (!picked) return;
+  pickIndex = null; $('pick').hidden = true; shownSelect = null; showDecks();
+  const crowd = picked.route === 'floor', label = crowd ? 'リクエストに応えた！' : `次の入りが PERFECT で＋${PERFECT_BONUS}点`;
+  toast(`<span class="medal">${crowd ? '♪' : '★'}</span><span><span class="toast-label">${label}</span><span class="toast-parts">${TRACKS[picked.key].title}</span></span>`, 1700);
+  if (crowd && !reduced.matches) celebrate('GOOD');
+  say(picked.route); sfx.play('pick', { route: picked.route }); buzz(crowd ? FEEL.buzz.GOOD : null);
+  bump(audio.mix.floor - before, '待ってた曲！');
+  status(TRACKS[picked.key].title + '　' + label);
 }
 $('help').addEventListener('click', () => {
   if (audio.busy || !djTutorial.open()) return;
@@ -336,7 +352,8 @@ function updatePads() {
   const active = audio.fx, silent = audio.muted || !audio.volume;
   const enabled = !!audio.mix.cue && audio.mix.running && !silent;
   if (!active) heldPad = null;
-  if (enabled === shown.pads && active === shown.active) return;
+  if (enabled === shown.pads && active === shown.active && shown.padSignal === shown.action) return;
+  shown.padSignal = shown.action;
   shown.pads = enabled;
   shown.active = active;
   $('beat').toggleAttribute('data-fx', !!active);
@@ -344,8 +361,9 @@ function updatePads() {
     el.disabled = !enabled;
     el.setAttribute('aria-pressed', String(active === name));
   }
-  put('pad-label', silent ? 'FX　／　ミュート中' : !active ? 'BEAT FX　／　長押し'
-    : audio.mix.cue?.accent ? (active === 'flanger' ? '4 BEAT FLANGER' : '½ BEAT ECHO') : '1拍目で離そう');
+  const signal = { ready:'もうすぐ', press:'今、長押し！', hold:'そのままキープ', release:'離す！' }[shown.action];
+  put('pad-label', signal || (silent ? 'FX　／　ミュート中' : !active ? 'BEAT FX　／　長押し'
+    : audio.mix.cue?.accent ? (active === 'flanger' ? '4 BEAT FLANGER' : '½ BEAT ECHO') : '1拍目で離そう'));
 }
 
 // 皿（2026-11-13 DJG）: 入れた曲の拍がズレた時、その皿を回して戻す。時計回りで曲を先へ送り、反時計回りで戻す（1回転 = FEEL.jog.beatsPerTurn 拍）。
@@ -416,6 +434,7 @@ for (const jog of jogs) {
     if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) > r.width / 2 * 1.05) return;
     e.preventDefault(); el.setPointerCapture(e.pointerId);
     jog.drag = { pointer: e.pointerId, r, last: angle(e, r), scratch: s, x: e.clientX, y: e.clientY, time: e.timeStamp };
+    if (s) audio.scratch(1, jog.id);
     el.classList.add('touching'); buzz(6);
   });
   el.addEventListener('pointermove', e => {
@@ -437,7 +456,10 @@ for (const jog of jogs) {
   });
   jog.end = e => {
     if (!jog.drag || (e?.pointerId != null && e.pointerId !== jog.drag.pointer)) return;
-    if (jog.drag.scratch) audio.stopScratch();
+    if (jog.drag.scratch) {
+      if (e?.type === 'pointerup') audio.releaseScratch();
+      else audio.stopScratch();
+    }
     jog.drag = null; el.classList.remove('touching');
   };
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, jog.end);
@@ -451,8 +473,8 @@ for (const jog of jogs) {
 }
 window.addEventListener('blur', () => { for (const jog of jogs) jog.end(); });
 // ズレ直しのボタン（2026-11-27 オーナー「DJは皿でピッチ合わせとかもするからそこもなんか救済措置欲しい　フェーダー動かしてる時にピッチ少しずらせるとか　なんか専用ボタンで」・VPG15）。
-// 横フェーダーのすぐ上、ビートメーターの左右の ◀・▶ が、ズレている側の皿を回すのと同じ働きをする
-// （◀ ＝ 左回り＝戻す、▶ ＝ 右回り＝先へ）。ひと押しは矢印キー1回ぶん、押し続けると一定の速さで回り続ける。判定・採点は皿と同じ（回した分を同じ所へ送る）。
+// 横フェーダーのすぐ上、ビートメーターの左右の「戻す」「進める」が、ズレている側の皿を回すのと同じ働きをする
+// （左回りで戻す、右回りで先へ）。ひと押しは矢印キー1回ぶん、押し続けると一定の速さで回り続ける。判定・採点は皿と同じ（回した分を同じ所へ送る）。
 const NUDGE = { holdAfterMs: 220, beatsPerSecond: .32 };
 for (const [id, dir] of [['nudge-back', -1], ['nudge-fwd', 1]]) {
   const el = $(id);
@@ -761,9 +783,10 @@ function finishSet(r) {
 }
 function showResult() {
   const state = fx.result, r = state.r; state.shown = true; $('drop').className = 'drop'; $('drop').textContent = '';
-  const rows = r.transitions.map((t, i) => `<tr><th>${i + 1}</th><td>${TRACKS[t.from].title} → ${TRACKS[t.to].title}</td><td>${t.pick || '—'}</td><td>${t.grade}</td><td>${t.parts.join(' / ')}</td><td>${t.combo}</td><td class="rank r-${t.rank}">${t.rank}</td></tr>`).join('');
+  const rows = r.transitions.map((t, i) => `<tr><th>${i + 1}</th><td>${TRACKS[t.from].title} → ${TRACKS[t.to].title}</td><td>${t.pick === 'floor' ? 'リクエスト' : t.pick === 'challenge' ? (t.grade === 'PERFECT' ? '挑戦成功' : '挑戦') : '—'}</td><td>${t.grade}</td><td>${t.parts.join(' / ')}</td><td>${t.combo}</td><td class="rank r-${t.rank}">${t.rank}</td></tr>`).join('');
   const mood = MOODS[moodOf(r.floor / 100)];
-  $('score-result').innerHTML = `<div class="result-card" id="result-card"><div class="result-head"><span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span><div><small>${r.set} RESULT</small><div class="result-total"><b id="result-num">0</b>点</div><div class="result-mood">フロアの熱 ${r.floor}　${mood}${r.bonus ? `<br>${r.bonus > 0 ? 'ボーナス +' : 'フロア補正 '}${r.bonus}点` : ''}${r.scratchBonus ? `<span class="scratch-earned">　スクラッチ +${r.scratchBonus}点</span>` : ''}</div><div class="result-goal" id="result-goal">${goalLine(r, state.previous)}</div></div></div>`
+  $('score-result').innerHTML = `<div class="result-card" id="result-card"><div class="result-head"><span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span><div><small>${r.set} RESULT</small><div class="result-total"><b id="result-num">0</b>点</div><div class="result-mood">フロアの熱 ${r.floor}　${mood}${r.bonus ? `（${r.bonus > 0 ? '+' : ''}${r.bonus}点）` : ''}</div>
+      <div class="result-extras">${r.scratchBonus ? `<span class="scratch-earned">スクラッチ +${r.scratchBonus}点</span>` : ''}${r.challengeBonus ? `<span class="challenge-earned">挑戦 +${r.challengeBonus}点</span>` : ''}</div><div class="result-goal" id="result-goal">${goalLine(r, state.previous)}</div></div></div>`
     + `<table><thead><tr><th>#</th><th>つなぎ</th><th>選曲</th><th>入り</th><th>ビート / 入り / フェーダー</th><th>コンボ</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
     + `<p class="advice">${advice(r)}</p><div class="result-actions"><button id="again" type="button" class="gold">もう一度</button>${embedded ? '<button id="leave" type="button">戻る</button>' : ''}</div></div>`;
   // DJF08: 「もう一度」 puts the first track straight back on (no how-to board, no extra ▶)
@@ -818,7 +841,7 @@ function navi(m, grid, away) {
       sub: points === SCRATCH_MAX ? 'もっとこすっても、次の曲に進んでもOK' : '折り返すたびに＋１点。見送っても減点なし' };
   }
   if (away) return { ...out, step: m.phase === 'select' ? 4 : 2, warn: true, main: `音が消える！ 横フェーダーを${sideOf(m.master)}へ戻そう`, sub: `次の曲を入れるまで、フェーダーは${sideOf(m.master)}（${deckOf(m.master)}）に置いておく`, points: ['fader'] };
-  if (m.phase === 'select') return { ...out, step: 4, main: 'お客さんの声を聞いて、次の曲をえらぼう', sub: 'カードを押すと試聴、もう一度押すと決定', points: ['pick'] };
+  if (m.phase === 'select') return { ...out, step: 4, main: '次の曲を選ぼう', sub: 'カードで試聴、下のボタンで決定', points: ['pick'] };
   if (m.phase === 'mix') {
     const to = cue.to, bar = Math.min(8, Math.floor(view.progress * 8) + 1);
     // #2456 §4: ▶ was pressed a little early. The track is held for the entry line and comes in exactly on it (the count and the ring go on).
@@ -826,7 +849,7 @@ function navi(m, grid, away) {
     // DJG: the incoming track has slipped out of time. Turn its platter the way the arrows run (ahead → back, behind → on) until the gold dot is in the frame.
     if (shown.correcting) {
       const ahead = view.sync.error > 0;
-      return { ...out, step: 3, warn: true, main: `ズレた！ 光る ${ahead ? '◀' : '▶'} で金の点を真ん中へ`,
+      return { ...out, step: 3, warn: true, main: `ズレた！ 「${ahead ? '戻す' : '進める'}」で点を中央へ`,
         sub: `${sideOf(to)}の皿を${ahead ? '左回り' : '右回り'}に回しても直せるよ`, points: [ahead ? 'nudge-back' : 'nudge-fwd', `jog-${to ? 'b' : 'a'}`] };
     }
     // #2456 §4-2: the grace is over but the incoming track still cannot be heard. The outgoing one keeps playing until the fader is half way.
@@ -836,10 +859,11 @@ function navi(m, grid, away) {
   }
   // cue: waiting for the phrase head, then ▶ on the incoming deck
   const to = cue.to, key = to ? 'b' : 'a', late = grid.beat - cue.start;
+  const challenge = m.pendingPick === 'challenge';
   const untilHead = grid.left, bars = Math.ceil(untilHead / 4), count = untilHead <= 4 && untilHead > 0 ? String(Math.ceil(untilHead)) : '';
   // 「いま！」 while a press is still taken (the OK band, 4 beats + headphones, #2456 §4); after that the navi sends the player to the next head
   if (untilHead <= 0) return { ...out, step: 2, untilHead: 0, count: '0', main: `いま！ ${sideOf(to)}の ▶`, sub: '遅れても頭にそろえて入る。早いほど沸く', points: [`play-${key}`] };
-  if (untilHead <= 4) return { ...out, step: 2, untilHead, count, main: `カウント 0 で、${sideOf(to)}の ▶ ！`, sub: '少し早くても大丈夫。押せば 0 でぴったり入る', points: [`play-${key}`] };
+  if (untilHead <= 4) return { ...out, step: 2, untilHead, count, main: `カウント 0 で、${sideOf(to)}の ▶ ！`, sub: challenge ? `★ ０に合わせて PERFECT なら＋${PERFECT_BONUS}点` : '少し早くても大丈夫。押せば 0 でぴったり入る', points: [`play-${key}`] };
   if (fx.refused && performance.now() < fx.refused.until) return { ...out, step: 2, untilHead, warn: true, main: fx.refused.early ? `まだ早い！ カウントが出たら${sideOf(to)}の ▶` : '遅かった！ 次のカウントで ▶', sub: `あと ${bars} 小節。カウント中に押せば 0 で入る`, points: [] };
   if (late > 0) return { ...out, step: 2, untilHead, main: '入りを逃した。次の頭を待とう', sub: `あと ${bars} 小節。カウントが出たら、0 で${sideOf(to)}の ▶`, points: [] };
   return { ...out, step: 2, untilHead, main: `次は${sideOf(to)}の ▶。カウントが出るまで待とう`, sub: `入りまで あと ${bars} 小節。金の旗が金の線に重なる瞬間が入り`, points: [] };
@@ -850,11 +874,14 @@ function praise(label, text) {
   shown.praise = { kind: 'ok', label, text, cue: audio.mix.cue, until: audio.now + 1 };
 }
 function actionCue(m, grid, now, n) {
-  if (!m.running || retryDeck !== null || n.count) return null;
+  if (!m.running || retryDeck !== null) return null;
+  // Finish an overlapping release window (at most 0.35 beat) before showing
+  // the four-count. A late hold must not lose its zero halfway through.
+  if (n.count && padCue(m, grid, heldPad, now)?.kind !== 'release') return null;
   if (shown.correcting) {
     const ahead = view.sync.error > 0;
     return { kind: ahead ? 'back' : 'forward', label: sideOf(view.sync.deck) + 'の曲が' + (ahead ? '早い！' : '遅い！'),
-      text: '光る ' + (ahead ? '◀' : '▶') + ' を長押し！' };
+      text: '「' + (ahead ? '戻す' : '進める') + '」を長押し！' };
   }
   if (m.scratch && m.scratch.points < SCRATCH_MAX) {
     const { deck, points } = m.scratch;
@@ -865,26 +892,39 @@ function actionCue(m, grid, now, n) {
   if (audio.muted || !audio.volume) return null;
   const pad = padCue(m, grid, heldPad, now);
   if (!pad) return null;
-  const name = pad.pad.toUpperCase();
-  if (pad.kind === 'press') return { ...pad, label: 'BEAT FX', text: name + ' を長押し！' };
+  const name = pad.pad === 'echo' ? 'ECHO　エコー' : 'FLANGER　フランジャー';
+  if (pad.kind === 'ready') return { ...pad, label: name, text: '光ったら長押し' };
+  if (pad.kind === 'press') return { ...pad, label: name, text: '今、長押し！' };
   if (pad.kind === 'release') return { ...pad, label: name, text: '今、離せ！' };
   if (pad.beats > 4) return { ...pad, label: name, text: 'そのまま長押し！' };
-  return { ...pad, label: name + '   /   あと' + pad.beats + '拍', text: '次の「１」で離せ！' };
+  return { ...pad, label: name, text: '０で離そう！' };
 }
 function showAction(action, n) {
   const kind = action?.kind ?? '';
   if (shown.action !== kind) {
     shown.action = kind;
+    if (kind === 'press' || kind === 'release') buzz(kind === 'press' ? 16 : [12, 20, 12]);
     $('action').hidden = !kind;
     setAttr($('floor'), 'data-action', kind);
   }
-  for (const pad of pads) pad.el.classList.toggle('go', pad.name === action?.pad);
+  for (const pad of pads) {
+    const selected = pad.name === action?.pad;
+    pad.el.classList.toggle('ready', selected && kind === 'ready');
+    pad.el.classList.toggle('go', selected && kind !== 'ready');
+  }
   if (!action) return;
+  put('action-beats', kind === 'release' ? '0' : action.beats <= 4 ? String(action.beats) : '');
+  if (action.progress != null) setVar($('action'), '--fill', action.progress.toFixed(3));
   put('action-type', action.label);
   put('action-text', action.text);
   if (action.pad) {
-    n.main = action.kind === 'press' ? '光るボタンで音を変えよう' : '下の数字でリズムをとろう';
-    n.sub = action.kind === 'press' ? '１拍目に離すとフロアが沸く。見送ってもOK' : '１拍目は「１」が金色に光るよ';
+    n.count = ''; n.untilHead = null;
+    const flanger = action.pad === 'flanger';
+    const where = flanger ? '左の FLANGER' : '右の ECHO';
+    n.main = kind === 'ready' ? where + ' に指を構えよう' : kind === 'press' ? where + ' を長押し！'
+      : kind === 'release' ? '今、指を離そう！' : '押したまま、０まで待とう';
+    n.sub = kind === 'ready' || kind === 'press' ? (flanger ? '音がうねる' : '音がこだまする') + '。見送ってもOK'
+      : '０が小節の１拍目。ここで離すとフロアが沸く';
     n.points = ['fx-' + action.pad];
   }
 }
@@ -895,6 +935,10 @@ function land(entry, m, now) {
   const grade = entry.grade; fx.entry = null;
   if (entry.reserved) { $('judge-sub').textContent = JUDGE_SUB[grade]; judgeUntil = Math.max(judgeUntil, performance.now() + 1200); }
   if (grade !== 'PERFECT' && grade !== 'GOOD') dropText(grade === 'OK' ? 'small' : 'miss', '');
+  if (m.pendingPick === 'challenge') {
+    $('judge-sub').textContent = grade === 'PERFECT' ? `挑戦成功 ＋${PERFECT_BONUS}点！` : '挑戦 ＋０点';
+    judgeUntil = performance.now() + 1400;
+  }
   sfx.play('entry', { grade }); impact(grade, beatAt(m.decks[m.master], now));
   say(grade, { big: grade === 'PERFECT' });
 }
@@ -942,7 +986,13 @@ function render() {
   }
   if (!$('pick').hidden) { // 試聴: the card being listened to wears 「♪ 試聴中」 for as long as it plays
     const ear = audio.previewing?.key ?? null;
-    if (ear !== shown.ear) { shown.ear = ear; [...$('pick-cards').children].forEach((card, i) => card.classList.toggle('listening', !!ear && m.select?.options[i] === ear)); }
+    if (ear !== shown.ear) { shown.ear = ear;
+      [...$('pick-cards').children].forEach((card, i) => {
+        const playing = ear === m.select.options[i];
+        card.classList.toggle('listening', playing);
+        card.querySelector('.pick-ear').textContent = playing ? '♫ 試聴中' : '▶';
+      });
+      if (!ear && pickIndex != null) put('pick-hint', '選択中　' + TRACKS[m.select.options[pickIndex]].title); }
   }
   if (m.lastPlay && m.lastPlay !== shownPlay) {
     shownPlay = m.lastPlay; const grade = shownPlay.grade; judgeUntil = performance.now() + 1800;
@@ -993,7 +1043,7 @@ function render() {
     play.classList.toggle('reserved', held);
     play.classList.toggle('first', m.phase === 'idle' && id === 0);
     // approach ring: shrinks from 1.55× the button onto the button exactly on the phrase head
-    setVar(play, '--ap', soon ? (1 + n.untilHead / 4 * .55).toFixed(3) : '1');
+    setVar(play, '--ap', soon ? (1 + n.untilHead / 4 * .3).toFixed(3) : '1');
     setAttr($('deck-' + key), 'data-playing', String(d.playing));
     setAttr($('deck-' + key), 'data-role', scratching ? 'scratch' : !d.track ? 'empty' : d.playing && m.master === id ? 'master' : d.playing ? 'incoming' : 'next');
     put('indicator-' + key, scratching ? 'SCRATCH' : !d.track ? 'EMPTY' : d.playing && beatAt(d, now) < 0 ? 'CUED' : d.playing ? 'ON AIR' : 'STANDBY');

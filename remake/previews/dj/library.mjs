@@ -26,14 +26,22 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
       <button type="button" id="library-a" class="a"><b>A</b><span>1曲目<strong></strong></span></button>
       <button type="button" id="library-b" class="b"><b>B</b><span>2曲目<strong></strong></span></button>
     </div>
-    <p class="library-hint" aria-live="polite"></p>
-    <div class="library-grid">
-      <button type="button" id="library-reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg>初期の2曲に<br>戻す</button>
+    <div class="library-tools">
+      <p class="library-hint" aria-live="polite"></p>
+      <button type="button" id="library-more" aria-controls="library-grid">
+        <span>続きを見る</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+      </button>
     </div>
-    <button type="button" id="library-apply" class="gold">この2曲に決定</button>`;
+    <div class="library-grid" id="library-grid" role="group" aria-label="曲の一覧"></div>
+    <div class="library-actions">
+      <button type="button" id="library-reset" aria-label="初期の2曲に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg>初期に戻す</button>
+      <button type="button" id="library-apply" class="gold">この2曲に決定</button>
+    </div>`;
   titleEl.append(panel);
 
   const hint = panel.querySelector('.library-hint'), reset = panel.querySelector('#library-reset');
+  const grid = panel.querySelector('#library-grid'), more = panel.querySelector('#library-more');
+  const back = panel.querySelector('#library-back'), apply = panel.querySelector('#library-apply');
   const slots = [...panel.querySelectorAll('.library-slots button')];
   const canListen = !muted && volume > 0 && !!globalThis.AudioContext;
   let pair = [...tracks], draft, active;
@@ -95,15 +103,49 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
       render();
       void listen(key, button);
     });
-    reset.before(button);
+    grid.append(button);
     return button;
+  });
+
+  // Only the record sleeves scroll. Advance by whole rows so a partly visible
+  // row is still on screen after pressing the button.
+  function updateMore() {
+    if (panel.hidden) return;
+    const last = grid.scrollHeight - grid.clientHeight;
+    more.hidden = last <= 1;
+    const end = grid.scrollTop >= last - 1;
+    if (more.classList.contains('at-end') !== end) {
+      more.classList.toggle('at-end', end);
+      more.querySelector('span').textContent = end ? '先頭へ戻る' : '続きを見る';
+    }
+  }
+  grid.addEventListener('scroll', updateMore, { passive: true });
+  new ResizeObserver(updateMore).observe(grid);
+  more.addEventListener('click', event => {
+    const bottom = grid.scrollTop + grid.clientHeight;
+    const next = more.classList.contains('at-end') ? covers[0]
+      : covers.find(button => button.offsetTop + button.offsetHeight > bottom) ?? covers.at(-1);
+    const keyboard = event.detail === 0;
+    grid.scrollTo({ top: next.offsetTop - covers[0].offsetTop,
+      behavior: keyboard || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (keyboard) next.focus({ preventScroll: true });
+  });
+  grid.addEventListener('keydown', event => {
+    const i = covers.indexOf(event.target);
+    if (i < 0) return;
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, ArrowUp: i - columns, ArrowDown: i + columns,
+      Home: 0, End: covers.length - 1 }[event.key];
+    if (next == null) return;
+    event.preventDefault();
+    covers[Math.max(0, Math.min(next, covers.length - 1))].focus();
   });
   function render() {
     slots.forEach((slot, i) => {
       slot.setAttribute('aria-pressed', String(i === active));
       slot.querySelector('strong').textContent = TRACKS[draft[i]].title;
     });
-    hint.textContent = `${active + 1}曲目をタップで選ぼう${canListen ? '　♪ 試聴できます' : ''}`;
+    hint.textContent = `${active + 1}曲目を選ぼう${canListen ? '　♪ 試聴できます' : ''}`;
     for (const button of covers) {
       const i = draft.indexOf(button.dataset.track);
       button.dataset.deck = ['A', 'B'][i] ?? '';
@@ -124,6 +166,10 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     draft = [...pair]; active = 0; render();
     panel.hidden = false;
     menu.inert = exit.inert = true;
+    // Leave jackets unloaded on the title, then fetch even the last row for quick scrolling.
+    grid.querySelectorAll('img[loading=lazy]').forEach(image => { image.loading = 'eager'; });
+    grid.scrollTop = 0;
+    updateMore();
     slots[0].focus({ preventScroll: true });
   });
   slots.forEach((slot, i) => slot.addEventListener('click', () => {
@@ -131,12 +177,21 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
   }));
   reset.addEventListener('click', () => {
     stop(); draft = [...tracks]; active = 0; render();
+    grid.scrollTop = 0;
+    updateMore();
   });
-  panel.querySelector('#library-apply').addEventListener('click', () => {
+  apply.addEventListener('click', () => {
     pair = [...draft]; showPair(); close(); onChange([...pair]);
   });
-  panel.querySelector('#library-back').addEventListener('click', close);
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  back.addEventListener('click', close);
+  panel.addEventListener('keydown', event => {
+    if (event.key === 'Escape') close();
+    if (event.key !== 'Tab') return;
+    if (event.shiftKey ? event.target === back : event.target === apply) {
+      event.preventDefault();
+      (event.shiftKey ? apply : back).focus({ preventScroll: true });
+    }
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
   window.addEventListener('pagehide', silence);
   showPair();

@@ -38,8 +38,11 @@ export const round2 = v => Math.round(v * 100) / 100;
 export const beatAt = (d, now) => d.beat + (d.playing ? (now - d.at) * d.bpm / 60 : 0);
 export function anchor(d, now, beat = beatAt(d, now)) { d.beat = beat; d.at = now; }
 export function phaseError(a, b, now) { return mod(beatAt(b, now) - beatAt(a, now) + .5, 1) - .5; }
-/** Automatic bass swap (no player input): incoming B keeps its lows cut until the fader reaches the middle, then A's lows are cut. dB per deck. */
-export function lowCutDb(x) { x = clamp(x, 0, 1); const ramp = t => (LOW_CUT_DB * clamp(t, 0, 1)) || 0; return [ramp((x - .5) / .25), ramp((.5 - x) / .25)]; }
+/** Only one deck carries the kick. Compensate its crossfader attenuation near the middle. */
+export function lowCutDb(x, owner = x > .5 ? 1 : 0) {
+  const trim = -20 * Math.log10(Math.max(.6, gains(x)[owner])) || 0;
+  return owner ? [LOW_CUT_DB, trim] : [trim, LOW_CUT_DB];
+}
 export function gains(x) { x = clamp(x, 0, 1); return [Math.cos(x * Math.PI / 2), Math.sin(x * Math.PI / 2)]; }
 /** The guide line over the 8 bars (0..1 toward the incoming deck): ease in, cross the middle at bar 5 (bass swap), ease out. */
 export const guideAt = p => .5 - .5 * Math.cos(Math.PI * clamp(p, 0, 1));
@@ -57,12 +60,7 @@ export function energyMatch(request, from, to) {
   const d = (TRACKS[to]?.energy ?? 3) - (TRACKS[from]?.energy ?? 3);
   return request === 'up' ? d > 0 : request === 'down' ? d < 0 : Math.abs(d) <= 1;
 }
-/** ◎ key and request both fit, ○ one of them, △ neither. */
-export function pickRating(request, from, to) {
-  const n = (keyMatch(from, to) ? 1 : 0) + (energyMatch(request, from, to) ? 1 : 0);
-  return n === 2 ? '◎' : n === 1 ? '○' : '△';
-}
-export const PICK_FLOOR = { '◎': .1, '○': .03, '△': -.05 };
+export const PICK_FLOOR = .08, PERFECT_BONUS = 2;
 /** What the guests ask for. At least one of the two candidates can answer it (DJS22: never two cards that both miss the request). */
 function requestFor(m, master, options = []) {
   const e = TRACKS[master]?.energy ?? 3, roll = m.rng();
@@ -70,11 +68,47 @@ function requestFor(m, master, options = []) {
   const fits = request => !options.length || options.some(key => energyMatch(request, master, key));
   return fits(wish) ? wish : ['keep', 'up', 'down'].find(fits) || wish;
 }
-function candidates(m, master) {
-  const keys = Object.keys(TRACKS).filter(k => k !== master);
-  const fresh = keys.filter(k => !m.played.includes(k)), pool = (fresh.length >= 2 ? fresh : keys).slice();
-  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(m.rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  return pool.slice(0, 2);
+// Pairs whose 8-bar sections work particularly well across the usual exits
+// (beats 48, 64 and 80). Direction matters: a record's intro can sound very
+// different from its middle. Keep other compatible records in rotation, too.
+const BLENDS = {
+  funkyHouse: ['chronos','skyTrance','boogie','synthwaveHouse'],
+  sewerNightclub: ['synthwaveHouse','funkyHouse','boogie'],
+  magpie: ['shenzhen','tranceCity','espelhar'],
+  tranceCity: ['chronos','skyTrance','magpie'],
+  chronos: ['technomania','skyTrance','shenzhen'],
+  goodnightmare: ['skyTrance','chronos','technomania'],
+  shenzhen: ['tranceCity','magpie','chronos','skyTrance'],
+  espelhar: ['magpie','shenzhen','tranceCity'],
+  synthwaveHouse: ['funkyHouse','sewerNightclub','boogie'],
+  housecopter: ['boogie','funkyHouse','synthwaveHouse'],
+  straightRuff: ['funkyHouse','technomania','boogie'],
+  technomania: ['chronos','skyTrance','shenzhen'],
+  boogie: ['funkyHouse','synthwaveHouse','sewerNightclub'],
+  electroSwing: ['shenzhen','magpie','tranceCity'],
+  dawnOfHope: ['keepMovin','funkyHouse','tranceCity'],
+  skyTrance: ['chronos','technomania','goodnightmare'],
+  keepMovin: ['funkyHouse','chronos','boogie'],
+};
+// Both routes mix in key. The crowd's pick pays now, the challenge rewards
+// a precise entry. Vary the sound and swap the cards' positions.
+export function offerTracks(m, deck) {
+  const from = m.decks[m.master].track;
+  const pool = Object.keys(TRACKS).filter(key => !m.played.includes(key) && keyMatch(from, key));
+  const request = requestFor(m, from, pool);
+  const pick = list => {
+    const favorites = list.filter(key => BLENDS[from]?.includes(key));
+    const records = [...favorites, ...favorites, ...favorites, ...list];
+    return records[Math.floor(m.rng() * records.length)];
+  };
+  const matches = key => energyMatch(request, from, key);
+  const floor = pick(pool.filter(matches));
+  const options = pool.filter(key => key !== floor);
+  const contrast = options.filter(key => !matches(key));
+  const different = options.filter(key => TRACKS[key].energy !== TRACKS[floor].energy);
+  const challenge = pick(contrast.length ? contrast : different.length ? different : options);
+  const floorIndex = m.rng() < .5 ? 0 : 1;
+  return { deck, request, floorIndex, options: floorIndex ? [challenge, floor] : [floor, challenge] };
 }
 
 /** bpm: the tempo the deck plays at (an incoming track is set to the playing track's tempo; the default is the track's own). */
@@ -175,16 +209,16 @@ export function cancelReserve(m, id, now) {
   c.pressed = null; m.phase = 'cue'; m.fader = null; m.lastPlay = null;
   return true;
 }
-/** 選曲: load the picked candidate on the empty deck and open the next cue. Returns { id, key, rating } or null. */
+/** Only a confirmed choice can warm the floor or arm the next entry bonus. */
 export function chooseTrack(m, index, now) {
   const s = m.select; if (!s || m.phase !== 'select') return null;
-  const key = s.options[index]; if (!key) return null;
-  const rating = pickRating(s.request, m.decks[m.master].track, key);
+  if (index !== 0 && index !== 1) return null;
+  const key = s.options[index], route = index === s.floorIndex ? 'floor' : 'challenge';
   m.decks[s.deck] = incomingDeck(m, key);
-  m.played.push(key); m.pendingPick = { key, rating, request: s.request };
-  m.floor = clamp(m.floor + PICK_FLOOR[rating], 0, 1);
+  m.played.push(key); m.pendingPick = route;
+  if (route === 'floor') m.floor = clamp(m.floor + PICK_FLOOR, 0, 1);
   m.select = null; nextCue(m, m.master, now);
-  return { id: s.deck, key, rating };
+  return { id: s.deck, key, route };
 }
 /** The platter (jog): push the incoming track along (+beats) or hold it back (−beats) while it is out of time during a mix.
  *  A turn that lands within SNAP_BAND, or passes through the beat, is caught by QUANTIZE: it snaps on and the room warms by a step.
@@ -283,7 +317,7 @@ export function scratchStroke(m, id, distance, now) {
     return false;
   }
   s.travel = s.direction ? s.travel + Math.abs(distance) : s.travel + distance;
-  if (Math.abs(s.travel) < .18) return false;
+  if (Math.abs(s.travel) < .1) return false;
   const first = !s.direction;
   s.direction = Math.sign(distance);
   s.travel = 0;
@@ -307,25 +341,26 @@ export function scoreSet(m) {
   const t = m.transitions; if (!t.length) return null;
   const base = Math.round(t.reduce((s, x) => s + x.total, 0) / t.length);
   const bonus = m.floor >= .8 ? 5 : m.floor < .3 ? -5 : 0, scratchBonus = m.scratchBonus || 0;
-  const total = clamp(base + bonus + scratchBonus, 0, 100);
-  return { total, base, bonus, scratchBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
+  // Count only completed transitions. A cancelled reservation never earns points.
+  const challengeBonus = t.filter(x => x.pick === 'challenge' && x.grade === 'PERFECT').length * PERFECT_BONUS;
+  const total = clamp(base + bonus + scratchBonus + challengeBonus, 0, 100);
+  return { total, base, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
     transitions: t.map(x => ({ from: x.from, to: x.to, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
   const c = m.cue, from = m.decks[c.from], to = m.decks[c.to], f = m.fader;
   const score = scoreTransition({ sync: f.checks ? f.inTime / f.checks : 1, playMs: Math.abs(c.pressed.errorMs), reached: f.reached, follow: f.checks ? f.hits / f.checks : 0, allowance: m.allowance || 0, grade: c.pressed.grade, bpm: from.bpm });
-  const record = { ...score, from: from.track, to: to.track, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick?.rating || null, drifts: f.drifts.filter(d => d.started).length, fixes: f.fixes };
+  const record = { ...score, from: from.track, to: to.track, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, drifts: f.drifts.filter(d => d.started).length, fixes: f.fixes };
   if (to.bpm !== from.bpm) { anchor(to, now); to.bpm = from.bpm; view.retuned = c.to; } // a slip still building when the 8 bars end: the tempo goes back
   m.transitions.push(record); view.transition = record; m.pendingPick = null;
   m.floor = clamp(m.floor + RANK_FLOOR[score.rank], 0, 1);
   anchor(from, now); from.playing = false; view.stopped = c.from; m.master = c.to;
   from.track = null; m.cue = null; m.fader = null;
   if (m.played.length < m.count) {
-    const options = candidates(m, to.track);
     m.phase = 'scratch';
     m.scratch = { deck: c.from, track: record.from, start: beatAt(to, now), points: 0, direction: 0, travel: 0 };
     // Warm the two previews while the player scratches. chooseTrack gates the actual choice.
-    m.select = { deck: c.from, options, request: requestFor(m, to.track, options) };
+    m.select = offerTracks(m, c.from);
     view.select = { ...m.select };
   } else {
     m.phase = 'done'; m.result = scoreSet(m); view.finished = m.result;

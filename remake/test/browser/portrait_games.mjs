@@ -221,12 +221,12 @@ await suite("portrait-games", async check => {
       const touch = !!options.hasTouch, press = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
       const guide = page.locator('[data-test="activity-tutorial"][data-activity="dj"]');
       await boxesInside(page, ["#dj-title", "#title-set", "#title-label"]);
-      await boxesInside(page, ["#title-start", "#title-tutorial"], { tap: 44 });
+      await boxesInside(page, ["#title-start", "#title-tutorial", "#title-library"], { tap: 44 });
       assert(await guide.isHidden());
       await press("#title-tutorial");
       await guide.waitFor();
       assert.equal(await guide.getAttribute("data-speaker"), "yoru");
-      const targets = ["#dj-rhythm", "#play-a", "#play-b", "#crossfader", ".channels", ".pads", "#platter-a", ".heat"];
+      const targets = ["#dj-rhythm", "#play-a", "#play-b", ".xtrack", ".channels", ".pads", "#platter-a", ".heat"];
       assert.equal(await guide.getAttribute("data-count"), String(targets.length));
       for (const target of targets) {
         await page.waitForFunction(selector => {
@@ -253,7 +253,14 @@ await suite("portrait-games", async check => {
           }
         } else {
           assert.equal(await guide.locator("#dj-rhythm").count(), 0);
-          if (target === "#platter-a") {
+          if (target === ".channels") {
+            assert.match(await guide.innerText(), /「戻す」か「進める」を長押し/);
+            assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
+          } else if (target === ".pads") {
+            assert.match(await guide.innerText(), /光ったら長押し、０で離そう/);
+          } else if (target === ".heat") {
+            assert.match(await guide.innerText(), /聴き比べ[\s\S]*リクエスト[\s\S]*チャレンジ/);
+          } else if (target === "#platter-a") {
             assert.match(await guide.innerText(), /前後にこす[\s\S]*３点/);
             assert(await page.locator("#platter-a.scratch-example").isVisible());
           }
@@ -293,6 +300,8 @@ await suite("portrait-games", async check => {
       const { "dj-stage": stage, "platter-a": a, "platter-b": b, "nudge-back": back, "nudge-fwd": fwd, beat, crossfader: fader } = initial;
       assert(stage.height > stage.width, "the DJ stage is portrait without a layout parameter");
       assert(a.right <= b.left && Math.abs(a.top - b.top) <= 1, "the two platters sit side by side");
+      assert(initial["play-a"].width >= stage.width * .18 && initial["play-b"].width >= stage.width * .18, "both play buttons are large");
+      assert.equal(await page.locator(".point.play:visible").getAttribute("id"), "point-play-a");
       assert(a.bottom <= fader.top && b.bottom <= fader.top && fader.width > fader.height, "one horizontal crossfader below both platters");
       assert(back.right <= beat.left + 1 && fwd.left >= beat.right - 1, "the nudge buttons flank the beat meter");
       assert(back.bottom <= fader.top && fwd.bottom <= fader.top, "both nudge buttons sit above the crossfader");
@@ -300,29 +309,37 @@ await suite("portrait-games", async check => {
       assert.deepEqual(await page.locator("#pulse i:visible").allTextContents(), ["1", "2", "3", "4"]);
       assert(await page.locator("#beat").evaluate(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1));
       assert(await page.locator("#nudge-back").isDisabled() && await page.locator("#nudge-fwd").isDisabled(), "nothing to fix before the mix");
+      assert.equal(await page.locator(".nudge:visible").count(), 0);
 
       await press("#play-a");
       await page.waitForFunction(() => document.getElementById("deck-a").dataset.playing === "true", null, { timeout: 30000 });
       await page.waitForFunction(() => !document.getElementById("point-play-b").hidden, null, { timeout: 60000 });
+      assert.equal(await page.locator(".point.play:visible").getAttribute("id"), "point-play-b");
+      assert.match(await page.locator("#coaching").innerText(), /右の ▶/);
       await layout(initial);
       await press("#play-b");
       await page.waitForFunction(() => !document.getElementById("guide").hidden && !document.getElementById("nudge-back").disabled, null, { timeout: 30000 });
       assert(await page.locator("#nudge-fwd").isEnabled());
+      assert.equal(await page.locator(".nudge:visible").count(), 0, "the buttons stay out of sight while the beat matches");
       await layout(initial);
 
-      // 入れた曲が先へ走ったら ◀ が光る。押し続けると、その皿が左回り（戻す向き）に回って拍が戻る。
-      assert.equal(await page.evaluate(() => window.__dj.slip(0.22)), true);
+      // 早い曲は「戻す」、遅い曲は「進める」。光る側を長押しすると、入れた皿がその向きに回る。
+      const ahead = suffix !== "short";
+      const button = ahead ? "#nudge-back" : "#nudge-fwd", label = ahead ? "戻す" : "進める";
+      assert.equal(await page.evaluate(amount => window.__dj.slip(amount), ahead ? 0.22 : -0.22), true);
       await page.waitForFunction(() => document.getElementById("beat").dataset.state === "off", null, { timeout: 8000 });
       await layout(initial);
-      assert.equal(await page.locator("#nudge-back.go").count(), 1, "the button that fixes it glows");
-      assert.equal(await page.locator("#nudge-fwd.go").count(), 0);
-      assert.match((await page.locator("#coaching:visible, #coach-sub:visible").allInnerTexts()).join(" "), /光る\s*◀/, "the navi shows the highlighted direction");
+      assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
+      assert.equal(await page.locator(".nudge.go").textContent(), label, "only the button that fixes it glows");
+      assert((await page.locator("#coaching").innerText()).includes("「" + label + "」"));
+      assert.equal(await page.locator("#action-text").innerText(), "「" + label + "」を長押し！");
       const spin = () => page.evaluate(() => Number.parseFloat(document.getElementById("platter-b").style.getPropertyValue("--spin")) || 0);
       const before = await spin();
       let fixed;
-      if (touch) fixed = await hold(page, "#nudge-back", 2500, () => window.__dj.fx.fixes);
+      if (touch) fixed = await hold(page, button, 2500, () => window.__dj.fx.fixes);
       else {
-        await page.mouse.move(back.x + back.width / 2, back.y + back.height / 2);
+        const target = ahead ? back : fwd;
+        await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
         await page.mouse.down();
         await page.waitForTimeout(2500);
         fixed = await page.evaluate(() => window.__dj.fx.fixes);
@@ -330,7 +347,8 @@ await suite("portrait-games", async check => {
       }
       assert(fixed > 0, "holding the button brings the track back in time");
       const after = await spin();
-      assert(after < before - 30, `the incoming platter turned back (counter-clockwise): ${before} -> ${after}`);
+      assert((ahead ? before - after : after - before) > 30, "the incoming platter turned in the correction direction");
+      assert.equal(await page.locator(".nudge:visible").count(), 0, "the correction controls disappear when the tracks match");
       assert.notEqual(await page.locator("#beat").getAttribute("data-state"), "off", "the beat meter is out of the slip");
       await layout(initial);
     }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=${options.hasTouch ? 1 : 0}`, pageReadySelector: "#title-start" });
