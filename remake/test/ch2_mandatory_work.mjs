@@ -63,7 +63,11 @@ async function play(id) {
       assert.equal(visibleCg, "cg_ch2_naru_score_sheet");
       visibleCg = null;
     } else {
-      assert(!line.type || ["hide_portrait", "sfx"].includes(line.type), `${id}: unexpected effect ${line.type}`);
+      const recipeNote = line.type === "note" && (
+        (id === "ch2_naru_warm" && line.note_id === "recipe_scene_last_draw")
+        || (id === "ch2_tsumugi_color" && line.note_id === "recipe_scene_a_glass_of_water")
+      );
+      assert(!line.type || ["hide_portrait", "sfx"].includes(line.type) || recipeNote, `${id}: unexpected effect ${line.type}`);
       if (line.text) shown.push([id, line.text]);
     }
   }

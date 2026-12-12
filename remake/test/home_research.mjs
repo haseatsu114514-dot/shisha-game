@@ -2,6 +2,7 @@
 // node remake/test/home_research.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { completeRecipeNote, recipeMemoAfter, restoreSocialRecipes, sceneRecipeNote } from "../js/core/recipe-book.js";
 
 globalThis.document ||= { addEventListener() {}, querySelector() { return null; } };
 globalThis.window ||= {};
@@ -22,7 +23,6 @@ DB.flavorById = Object.fromEntries(flavors.map((f) => [f.id, f]));
 DB.equipment = read("../../data/equipment.json").equipment;
 DB.equipById = Object.fromEntries(DB.equipment.map((e) => [e.id, e]));
 DB.recipes = read("../../data/recipes.json").recipes;
-DB.ngMixes = read("../../data/ng_mixes.json").ng_mixes;
 DB.dialogues = {};
 const recipe = (id) => DB.recipes.find((r) => r.id === id);
 const widthOf = (text) => [...text].reduce((sum, ch) => sum + (/[\x20-\x7e]/.test(ch) ? 0.5 : 1), 0);
@@ -73,6 +73,40 @@ assert.equal(research.ratioFit(summer, { mango: 2, peach: 2, mint: 8 }).level, "
 newGame();
 assert.equal(evaluateMix({ mode: "home", mix: { peach: 9, mint: 3 }, equip: { bowl: "silicone_bowl" } }).golden, null);
 
+// 総量や銘柄ではなく、各系統の割合が目安から±10ポイント以内なら制作・家・大会で同時に成立。
+for (const [mix, found] of [
+  [{ peach: 13, mint: 7 }, true], [{ peach: 17, mint: 3 }, true],
+  [{ peach: 7.8, mint: .1, dobaj_mint: 4.1 }, true], [{ peach: 10.2, mint: 1.8 }, true],
+  [{ peach: 12.99, mint: 7.01 }, false], [{ peach: 17.01, mint: 2.99 }, false],
+  [{ peach: 9, mint: 3, lemon: .1 }, false], [{ peach: 9, mint: 3, lemon: 0 }, true],
+]) {
+  const s = newGame(), expected = found ? peach.id : undefined;
+  const info = evaluateMix({ mode: "practice", mix, equip: {} });
+  assert.equal(info.recipe?.id, expected, JSON.stringify(mix));
+  assert.equal(info.score, 90);
+  assert.deepEqual(s.recipes, {}, "preview does not record a recipe");
+  assert.equal(research.discoverRecipe(s, mix, { via: "tournament" })?.id, expected);
+  assert.equal(research.settleResearch(newGame(), mix)?.level === "found", found);
+}
+assert.equal(research.ratioFit(peach, { peach: 9, mint: 3, lemon: .1 }), null);
+assert.equal(research.ratioFit(summer, { mango: 5, peach: 3, mint: 2 }).level, "found");
+assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).level, "near");
+
+// 成長で呼び出す既知レシピを12gに換算しても、すべての目安が成立する。
+{
+  const growth = await import("../js/core/growth.js");
+  const { growthRecallOptions } = await import("../js/core/growth-memory.js");
+  const s = newGame();
+  growth.ensureGrowth(s).nodes = ["K02"];
+  s.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 1 }]));
+  const options = growthRecallOptions(s, DB.recipes, DB.flavorById, Object.keys(DB.flavorById));
+  assert.equal(options.length, DB.recipes.length);
+  for (const { id, mix } of options) {
+    assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), 12);
+    assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
+  }
+}
+
 // 研究ノート: 近い・組み合わせは研究ノートへ（実際に詰めた銘柄の名前で）。見つけたらレシピ帳に載り、ノートから消える。
 {
   const s = newGame(); s.day = 5;
@@ -113,6 +147,37 @@ assert.equal(evaluateMix({ mode: "home", mix: { peach: 9, mint: 3 }, equip: { bo
   s.flags._note_idea_melty_summer = true;
   assert.equal(research.recipeMemoKnown(s, recipe("melty_summer")), true);
   assert.equal(research.recipeMemoKnown(s, recipe("peach_sorbet")), true, "an old-save entry keeps its memo");
+}
+
+// 思い出に出会うまで自由配合。隠しレシピは分岐を読んでから近い比率で発見する。
+{
+  const s = newGame();
+  const hidden = recipe("my_own_bowl");
+  const mix = { cardamom: 1, dragonfruit: 4, vanilla: 5, black_tea: 2 };
+  assert.equal(evaluateMix({ mode: "tournament", mix, equip: {} }).recipe, null);
+  assert.equal(research.settleResearch(s, mix), null);
+  assert.equal(research.discoverRecipe(s, mix, { via: "tournament" }), null);
+  assert.equal(completeRecipeNote(s, hidden, sceneRecipeNote(hidden)), null);
+  assert.equal(s.recipes[hidden.id], undefined);
+  assert.equal(research.settleResearch(s, mix)?.recipe.id, hidden.id);
+  assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).score, 90);
+  assert.equal(research.recipeMemoKnown(s, hidden), true);
+
+  const rio = recipe("before_the_gate");
+  assert.equal(research.settleResearch(s, rio.ratio), null);
+  assert.equal(completeRecipeNote(s, rio, sceneRecipeNote(rio)), rio);
+  const received = s.recipes[rio.id];
+  s.day += 1;
+  assert.equal(completeRecipeNote(s, rio, sceneRecipeNote(rio)), null);
+  assert.equal(s.recipes[rio.id], received);
+
+  const water = recipe("a_glass_of_water");
+  s.flags._ch2_read_ch2_tsumugi_color = true;
+  restoreSocialRecipes(s, DB.recipes);
+  assert.deepEqual(s.recipes[water.id], { day: null, memory: true });
+  assert.equal(recipeMemoAfter(s, water), "");
+  completeRecipeNote(s, water, water.memo_after.note);
+  assert.equal(recipeMemoAfter(s, water), "今日は、俺のほうから。");
 }
 
 // 一服の流れ: 見つけたら会話に一言、近い時は「もう少し○○を」。味が遠い章（第2章の味覚不調）は研究しない。

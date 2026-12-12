@@ -1,4 +1,5 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
+import { completeRecipeNote, recipeGiftNote, sceneRecipeNote } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -643,6 +644,12 @@ function finish(cancelled = false) {
   if (!cancelled) completeDialogueAffinity(r);
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
+  if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
+    if (completeRecipeNote(state, recipe, note)) {
+      const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
+      toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
+    }
+  }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
   if (!cancelled && r.growthScene) earnSceneCompletion(r.growthKey || r.id, r.owner);
   layers.vn.classList.remove("active");
@@ -899,6 +906,13 @@ function applyLine(line) {
 }
 
 function onNote(line) {
+  // レシピのメモは通った行だけを読了まで預かる。中断・LOADでは何も付けない。
+  const note = line.note_id;
+  const recipe = note && DB.recipes.find(r => recipeGiftNote(r) === note || sceneRecipeNote(r) === note || r.memo_after?.note === note);
+  if (recipe) {
+    (running.recipeNotes ||= []).push({ recipe, note });
+    return;
+  }
   state.flags[`_note_${line.note_id}`] = true;
   toast(`📝 メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
 }

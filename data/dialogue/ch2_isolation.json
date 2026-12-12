@@ -133,6 +133,10 @@
           "speaker": "",
           "face": "",
           "text": "二台の間に、水を二つ並べた。片づけの時間まで、なるの店の話を聞いていた。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_last_draw"
         }
       ],
       "comment": "DAY3の祝い。味か客の話を一つ選んでから、なるへ実際に一台を返す。質問の記録と本編の読了は別。途中保存からは同じ質問を再生し、DAY11の決裂の選択は変更しない。",
@@ -976,6 +980,10 @@
               "next": "water_decline"
             }
           ]
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_a_glass_of_water"
         }
       ],
       "branches": {

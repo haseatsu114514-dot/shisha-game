@@ -32,7 +32,6 @@ DB.flavorById = Object.fromEntries(flavors.map((f) => [f.id, f]));
 DB.equipment = equipment;
 DB.equipById = Object.fromEntries(equipment.map((e) => [e.id, e]));
 DB.recipes = recipes;
-DB.ngMixes = [];
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
 // 1. データ整合性: メーカー6社・表記統一・禁止語チェック

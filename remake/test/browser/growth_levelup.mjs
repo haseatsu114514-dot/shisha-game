@@ -450,7 +450,7 @@ await suite("growth-levelup", async (runCheck) => {
     await page.locator(t("mix-minus-mint")).click();await page.locator(t("mix-plus-double_apple")).click();assert.equal(await page.locator(t("mix-ok")).isEnabled(),true);
     await page.locator(t("mix-ok")).click();
     const result=await page.evaluate(async()=>{await singleRun;return {mix:singleCs.mix,score:singleCs.mixInfo.score,style:singleCs.singleStyle};});
-    assert.deepEqual(result,{mix:{double_apple:12},score:88,style:true});
+    assert.deepEqual(result,{mix:{double_apple:12},score:94,style:true}, "配合の基礎90点に、単体の美学で4点を加える");
   },{viewport:{width:591,height:1280}});
 
   await check("critical-coal-momentum-and-judge-memory",async(page)=>{

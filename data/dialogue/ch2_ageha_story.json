@@ -914,6 +914,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（名前をつけるのも、どうやら俺の係らしい）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_let_me_say_it"
         }
       ],
       "branches": {

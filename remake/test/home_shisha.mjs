@@ -24,7 +24,6 @@ DB.flavorById = Object.fromEntries(flavors.map((f) => [f.id, f]));
 DB.equipment = equipment;
 DB.equipById = Object.fromEntries(equipment.map((e) => [e.id, e]));
 DB.recipes = read("../../data/recipes.json").recipes;
-DB.ngMixes = read("../../data/ng_mixes.json").ng_mixes;
 DB.dialogues = {};
 
 // データ: スミさんの卓上台（ミャア）と、くじの大会公式モデルの台。どちらも非売品・売れない
@@ -348,6 +347,11 @@ for (const flavor of flavors) {
   assert.deepEqual(dialogueFor(mix, "meh"), d, "点数で出来栄え感想へ戻さない");
   for (const l of textLines(d)) assert(!/美味しい|普通に吸える|もう一歩|イマイチ|点|[0-9]|多すぎ|少なすぎ|配合/.test(l.text), l.text);
 }
+const recallImage = distant => home.homeShishaDialogue({
+  mix: { peach: 8, mint: 4 }, info: { recipe: { impression: "桃のシャーベット" } },
+}, { id: rig.SUMI_RIG }, () => 0, { distant }).lines.some(line => line.text?.includes("桃のシャーベットを思い出した"));
+assert(recallImage(false));
+assert(!recallImage(true), "味覚不調中は連想で味の内容を教えない");
 const lemonMint = dialogueFor({ lemon: 9, mint: 3, rose: 0 });
 assert.match(textLines(lemonMint)[1].text, /レモン.*酸味/);
 assert.match(textLines(lemonMint)[2].text, /ミント.*清涼感/);

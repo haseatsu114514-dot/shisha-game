@@ -19,7 +19,6 @@ DB.flavorById = Object.fromEntries(flavors.map((f) => [f.id, f]));
 DB.equipment = equipment;
 DB.equipById = Object.fromEntries(equipment.map((e) => [e.id, e]));
 DB.recipes = read("../../data/recipes.json").recipes;
-DB.ngMixes = read("../../data/ng_mixes.json").ng_mixes;
 DB.dialogues = {};
 
 // 家で練習していた旧セーブ（家練習の訪問記録・夜に家で終える印・工程の自己ベスト・私物の葉）

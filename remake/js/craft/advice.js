@@ -102,10 +102,10 @@ export function improvementOf(cs) {
   return weakest?.line || (canRepeat ? "次の練習：同じ手順でもう一台作り、今回の仕上がりを再現しよう。" : "");
 }
 
-/** 結果カード共通の講評と、確定時のNG理由。 */
+/** 結果カード共通の講評。旧セーブに残った配合の指摘は使わない。 */
 export function craftReviewLines(cs) {
   if (!cs) return [];
-  return [goodPointOf(cs), improvementOf(cs), ...(cs.mixInfo?.ngReasons || [])].filter(text => typeof text === "string" && text);
+  return [goodPointOf(cs), improvementOf(cs)].filter(text => typeof text === "string" && text);
 }
 
 // 2026-12-12 オーナー（GPR01・GPR02）「炭をしっかり焼くのはシーシャ作りで当たり前のこと　なのでそういうのは除いて温度管理とか

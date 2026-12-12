@@ -41,9 +41,9 @@ const [{DB}, stateModule, score, steps, thermal, conditions, heat, common, stats
   '../../js/craft/steam-heart.js','../../js/core/condition.js','../../js/core/flavor-mastery.js',
   '../../js/craft/flavor-life.js','../../js/craft/result.js',
 ].map(p => import(p)));
-for (const name of ['flavors','equipment','recipes','ng_mixes']) {
+for (const name of ['flavors','equipment','recipes']) {
   const data = JSON.parse(fs.readFileSync(new URL(`${name}.json`, dataRoot)));
-  DB[name === 'ng_mixes' ? 'ngMixes' : name] = data[name];
+  DB[name] = data[name];
 }
 DB.flavorById = Object.fromEntries(DB.flavors.map(x => [x.id,x]));
 DB.equipById = Object.fromEntries(DB.equipment.map(x => [x.id,x]));

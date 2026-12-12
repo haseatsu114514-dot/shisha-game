@@ -3,6 +3,7 @@
 // ・審査員の持ち点は、絵の右の10目盛りのゲージ。投じた分だけ目盛りが消え、光の粒が出場者のゲージへ飛ぶ。
 // ・出場者は2列×2段の札（顔・得点・審査員ごとの色で伸びるゲージ）。順位は札の並びと顔の縁（金・銀・銅）、首位に冠。
 // ・審査員の一言は、会話と同じ名前の行とテロップで話す。数字は札の得点だけ。
+import { mixImpressionComment } from "./mix-impression.js";
 import { el } from "../core/util.js";
 import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
@@ -300,6 +301,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       lane.node.classList.remove("hit");
     }
     comment.classList.add("pending");
+    const impression = mixImpressionComment(judge, round, craft);
     // 工程と配合を分担し、最終回では制作ランクにも一言返す。
     const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
     const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
@@ -307,7 +309,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     if (!to.length && judge === "sensu" && round === 1) line.textContent = "……票は、一口吸ってからだ。";
     else {
       const draw = ballotDrawComment(judge, round, craft, to, finalOnly);
-      const phrase = temperature || rank || draw || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+      const phrase = draw || impression || temperature || rank || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
       line.textContent = phrase.match(/^[^。！？!?]+[。！？!?]?/u)?.[0] || phrase;
     }
     setStep(nextLabel().text);

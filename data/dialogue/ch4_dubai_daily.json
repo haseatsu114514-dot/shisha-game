@@ -1107,7 +1107,8 @@
         { "speaker": "", "face": "", "text": "列の後ろについて、同じように紙コップを受け取った。" },
         { "speaker": "", "face": "", "text": "熱くて甘い。カルダモンが、鼻の奥へすっと抜ける。" },
         { "speaker": "", "face": "", "text": "隣の男が、空のコップを軽く掲げてみせた。言葉は分からないが、乾杯らしい。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……乾杯。紙コップ一杯で、知らない人と並べる）" }
+        { "speaker": "hajime", "face": "smile", "text": "（……乾杯。紙コップ一杯で、知らない人と並べる）" },
+        { "type": "note", "note_id": "recipe_scene_paper_cup_toast" }
       ]
     },
     {

@@ -16,7 +16,6 @@ DB.flavorById = Object.fromEntries(DB.flavors.map(f => [f.id, f]));
 DB.equipment = read("equipment").equipment;
 DB.equipById = Object.fromEntries(DB.equipment.map(e => [e.id, e]));
 DB.recipes = read("recipes").recipes;
-DB.ngMixes = [];
 DB.dialogues = {};
 
 const { forSale, equipmentProductArt } = await import("../js/daily/shop.js");

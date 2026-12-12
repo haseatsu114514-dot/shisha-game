@@ -36,6 +36,7 @@ import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullR
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
+import { captureImpression, mixFinishLine } from "./mix-impression.js";
 import { actualExpressionCard } from "./flavor-guide.js";
 import { createCraftClock } from "./clock.js";
 import { effectVisible, effectBadge, effectLine, effectTier } from "./effect-visual.js";
@@ -1260,7 +1261,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (mode.store === "pull") { cs.pullDone = true; recordNaruFinish(cs, bands, { automatic: !!autoSkill() }); refreshBench(); }
     tickerSay(text.ticker);
     const summary = [review?.()].filter(Boolean);
-    await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`, ...(cs.mixInfo?.ngReasons || [])], holdUntilExit: holdFailedResult });
+    await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`], holdUntilExit: holdFailedResult });
     return true;
   }
 
@@ -1272,6 +1273,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.pull.optimalWidth = bands.optimal[1] - bands.optimal[0];
   }
   delete cs.pullRankLive;
+  const impression = captureImpression(cs, cs[mode.store]);
+  if (impression) cs[mode.store].impression = impression;
   const attackLine = attack
     ? cs.mode === "home" ? "攻めの帯で止めた！ 今夜の煙が力強くまとまった"
       : `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
@@ -1302,7 +1305,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         ...(naruFinished ? ["焼き際を見極めた。仕上げの評価に小さな手応え"] : []),
         inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
-        ...(cs.mixInfo?.ngReasons || []),
         `${pulls}回吸った`,
       ],
     });
@@ -1318,7 +1320,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   await resultCard(panel, {
     title: `${mode.title} 結果`,
     summary: [keptWord, `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`,
-      ...handback, attackLine, review?.()].filter(Boolean),
+      ...handback, mixFinishLine(cs), attackLine, review?.()].filter(Boolean),
     lines: [
       ...(handback.length ? [] : [outcome]),
       tasteCard,
