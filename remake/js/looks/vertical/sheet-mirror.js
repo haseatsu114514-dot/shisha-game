@@ -183,6 +183,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
     const cls = classes(src, spec);
     if (node.className !== cls) node.className = cls;
     if (src.dataset.test) setAttr(node, "data-test", `${testPrefix}${src.dataset.test}`);
+    if (src.classList.contains("xfer-status")) setAttr(node, "role", "status");
     for (const name of STATE_ATTRS) setAttr(node, name, src.getAttribute(name));
     fill(node, src, spec);
     return node;

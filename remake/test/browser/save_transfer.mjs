@@ -141,6 +141,9 @@ await suite("save-transfer", async check => {
     await backup.getByRole("button", { name: "オンラインのセーブを確認" }).waitFor();
     assert.equal(await backup.getByRole("button", { name: "今のセーブをコピー" }).count(), 1);
     assert.equal(await backup.getByRole("button", { name: "コピーしたセーブを読み込む" }).count(), 1);
+    assert.match(await backup.locator('[data-test="sheet-save-transfer-summary"]').textContent(), /セーブはありません/);
+    for (const action of ["transfer-code-issue", "save-export"]) assert(await backup.locator(`[data-test="sheet-${action}"]`).isDisabled());
+    for (const action of ["transfer-code-import", "save-import"]) assert(await backup.locator(`[data-test="sheet-${action}"]`).isEnabled());
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await page.locator("#modal.show").count(), 0, "Escape must close DATA without opening online backup");
@@ -165,12 +168,19 @@ await suite("save-transfer", async check => {
     await page.locator('[data-test="vt-title-save-transfer"]').click();
     await page.locator('[data-test="sheet-transfer-code-issue"]').waitFor();
     assert.equal(await page.locator('[data-test="sheet-cloud-save"]').count(), 0);
+    assert.match(await page.locator('[data-test="sheet-save-transfer-summary"]').textContent(), /第1章・9日目/);
     await page.locator('[data-test="sheet-transfer-code-issue"]').click();
     await page.locator('[data-test="sheet-export-copy"]').waitFor({ state: "visible" });
     assert.equal(await page.locator('[data-test="sheet-export-file"]').count(), 0);
     assert.equal(await page.locator('[data-test="sheet-export-copy"]').count(), 1);
     const code = await page.locator('[data-test="sheet-export-text"]').inputValue();
     assert.match(code, /^SUIEN-SAVE2:/);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async value => { window.copiedCode = value; } } });
+    });
+    await page.locator('[data-test="sheet-export-copy"]').click();
+    await page.locator('[data-test="sheet-export-status"][role="status"]').filter({ hasText: "コピーしました" }).waitFor();
+    assert(await page.evaluate(() => window.copiedCode === document.querySelector('[data-test="sheet-export-text"]').value));
     await page.locator('[data-test="sheet-export-close"]').click();
     await page.locator('[data-test="sheet-transfer-code-close"]').click();
 
@@ -188,9 +198,11 @@ await suite("save-transfer", async check => {
         await recipient.locator('[data-test="sheet-transfer-code-import"]').click();
         assert.equal(await recipient.locator('[data-test="sheet-import-pick"]').count(), 0);
         assert.equal(await recipient.locator('[data-test="sheet-import-file"]').count(), 0);
+        assert(await recipient.locator('[data-test="sheet-import-go"]').isDisabled());
         await recipient.locator('[data-test="sheet-import-text"]').fill(code);
         await recipient.locator('[data-test="sheet-import-go"]').click();
         await recipient.locator('[data-test="sheet-import-confirm"]').waitFor();
+        assert.equal(await recipient.locator('[data-test="sheet-import-confirm"]').textContent(), "読み込んで保存");
         assert.equal(await recipient.evaluate(() => document.activeElement?.dataset.test), "import-abort");
       };
       await recipient.goto(page.url());
@@ -410,6 +422,19 @@ await suite("save-transfer", async check => {
     await page.locator('[data-test="import-go"]').click();
     await page.locator('[data-test="import-abort"]').click();
     assert.deepEqual(await rawOf(page), before);
+
+    // 確認中に別タブのセーブが進んだら、上書きせず理由を表示する。
+    await page.locator('[data-test="save-import"]').click();
+    await page.locator('[data-test="import-text"]').fill(text);
+    await page.locator('[data-test="import-go"]').click();
+    await page.locator('[data-test="import-confirm"]').waitFor();
+    await seed(page, { ...SAVED, day: 10 });
+    const updated = await rawOf(page);
+    assert.notEqual(updated.suien_remake_save, before.suien_remake_save);
+    await page.locator('[data-test="import-confirm"]').click();
+    await page.locator('[data-test="import-error-ok"]').waitFor();
+    assert.match(await page.locator(`${TOP} .modal-body`).textContent(), /上書きしませんでした/);
+    assert.deepEqual(await rawOf(page), updated);
   });
 
   // #4776: AUTO と旧手動枠が両方読める時は、書き出しで旧手動枠を独立に選べる
