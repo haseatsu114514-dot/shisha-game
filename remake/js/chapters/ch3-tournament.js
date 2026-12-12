@@ -35,7 +35,7 @@ import { computeShisha, finalize } from "../craft/score.js";
 import { evaluationOf, feedbackLine } from "../craft/feedback.js";
 import { CRAFT_STEPS } from "../craft/practice.js";
 import * as broadcast from "../craft/broadcast.js";
-import { voteStack, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock } from "../craft/tournament-graphics.js";
+import { contestStack, contestScale, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock } from "../craft/tournament-graphics.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { craftReviewLines } from "../craft/advice.js";
 import { playTournamentEvent } from "../craft/tournament-story.js";
@@ -340,7 +340,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
     dataset: { contestant: value.id, rank: String(value.rank) },
   }, [
     el("b.rank-medal", { text: String(value.rank) }), contestantAvatar(value.id),
-    el("span", { text: displayName(value.id, state) }), voteStack(p.votes, value.id, "ch2-contest-stack", judges),
+    el("span", { text: displayName(value.id, state) }), contestStack(p.votes, value.id, judges, p.baseVotes || {}),
     el("strong", [String(value.points), el("small", { text: "pt" })]),
   ]);
   const judgeFace = judge => { const face = contestantAvatar(judge); face.classList.add("judge-face"); return face; };
@@ -364,7 +364,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
     ].filter(Boolean), "", "", [
       final ? null : reason,
       p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
-      el("section.ch2-contest-board", [judgeLegend(judges), el("ol.ch2-contest-ranking", rows.map(row))]),
+      el("section.ch2-contest-board", { style: contestScale(rows, judges) }, [judgeLegend(judges), el("ol.ch2-contest-ranking", rows.map(row))]),
       panel,
       final ? reason : null, review,
       el("p.ch2-contest-note", { text: "一度入れた点は戻らない。同点なら一台の出来栄えで順位を決める。" }),

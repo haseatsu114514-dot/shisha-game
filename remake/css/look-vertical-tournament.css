@@ -57,7 +57,7 @@
   .standings .ts-round-mark small { font-size: 17px; }
   .sd-main { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .sd-main > .judge-panel { overflow: visible; }
-  .standings .sd-row, .ch2-contest-board .ch2-contest-rival {
+  .standings .sd-row {
     grid-template-columns: 40px 46px minmax(0, 1fr) minmax(68px, .75fr) 74px;
     gap: 8px; padding-inline: 9px;
   }
@@ -72,23 +72,11 @@
     /* 標準ボタンと章カードの文字サイズを保ち、舞台の縮小後も最低16pxを確保する。 */
     font-size: max(18px, 1em, 16px / var(--page-scale));
   }
-  /* 第2・3章の持ち点カードと第4章の小窓。最終の票も同じ紙面で開示する。 */
-  #screen > .ch2-contest:has(> .ch2-contest-board),
-  #modal > .ts-contest-modal .ch4-standings {
-    display: flex; flex-direction: column; gap: 14px;
-  }
-  #screen > .ch2-contest:has(> .ch2-contest-board) {
-    inset: var(--head) 16px var(--foot); padding: 18px 20px;
-  }
-  #screen > .ch2-contest > *, #modal .ch4-standings > * { flex-shrink: 0; align-self: stretch; }
-  :is(.ch2-contest, .ch4-standings) :is(.judge-name, .ch2-contest-rival > span) { font-size: 23px; }
-  :is(.ch2-contest, .ch4-standings) :is(.judge-legend, .judge-left, .ch2-contest-note, .ch2-contest-reason p) {
+  /* 第2・3章の章カード（大会の間）。持ち点の板と第4章の小窓は、下の「第2〜4章の持ち点の板」で組む。 */
+  #screen > .ch2-contest > * { flex-shrink: 0; align-self: stretch; }
+  .ch2-contest :is(.judge-name, .ch2-contest-rival > span) { font-size: 23px; }
+  .ch2-contest :is(.judge-legend, .judge-left, .ch2-contest-note, .ch2-contest-reason p) {
     font-size: 20px; line-height: 1.4;
-  }
-  #screen > .ch2-contest:has(> .ch2-contest-board) > .ch2-contest-actions { flex-wrap: wrap; margin-top: auto; bottom: -18px; margin-inline: -20px; }
-  #modal > .ts-contest-modal {
-    width: calc(100% - 32px); max-width: none; max-height: calc(100% - var(--head) - var(--foot));
-    padding: 20px;
   }
 }
 
@@ -486,3 +474,185 @@ dialog.judge-ballot {
 }
 /* 集計の板・順位表のゲージ（投票の中継の .ballot-gauge と同じ）。 */
 :root:is([data-vt-tournament], [data-vt-result]) #stage .vote-stack > .ballot-gauge { display: flex; }
+
+/* 第2〜4章の持ち点の板（#4695）。第1章の中間投票の板と同じ部品で見せる: 顔の縁（順位の色）と王冠、投票の中継と同じゲージ、
+   審査員の顔と手元の持ち点の目盛り、金縁の「次へ」。凡例・名前・順位の数字・基礎票と規則の注記・速報の1行目は出さない（ゲージと顔で読む）。
+   第2・3章は画面のカード（#screen）、第4章は小窓（#modal）。どちらも640幅の紙面を縮めて映すので、--u は紙面の幅から取る。 */
+html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:has(> .ch2-contest-board), #modal > .modal-box.ts-contest-modal) {
+  --u: calc(640px / 39);
+  --h: calc(1.3 * var(--u));
+  --face: calc(5 * var(--u));
+  --gold: #ffe2a6;
+  --mincho: "Suien Name", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  display: flex; flex-direction: column;
+  max-height: calc(100% - var(--head) - var(--foot));
+  padding: calc(2 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u));
+  overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #e3bd6e66 transparent;
+  border: 1px solid #ffffff30; border-image: none; border-radius: calc(1.9 * var(--u)); clip-path: none;
+  background: linear-gradient(180deg, #1e1632f5 0%, #0e0a18fa 100%);
+  box-shadow: 0 calc(1.6 * var(--u)) calc(3.2 * var(--u)) #000a, inset 0 1px 0 #ffffff3d;
+  color: #f3eefa; text-shadow: none;
+  --gap: calc(1.2 * var(--u));
+  gap: var(--gap);
+
+  &.ch2-contest { inset: var(--head) calc(1.2 * var(--u)) var(--foot); height: fit-content; margin-block: auto; }
+  &.modal-box { position: relative; width: calc(100% - 2.4 * var(--u)); min-width: 0; max-width: none; }
+  &::before {
+    content: ""; position: absolute; inset: 0 18% auto; height: 1px; border: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent, #e3bd6e, transparent);
+  }
+  > *, .ch4-standings > * { flex-shrink: 0; margin: 0; }
+
+  /* 見出し: 左上に大会の札（中継の LIVE の帯と同じ細い金）、右に MENU、下の段の中央に明朝の題。 */
+  .ch2-contest-header {
+    position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    column-gap: calc(1 * var(--u)); row-gap: calc(.6 * var(--u)); padding: 0; border: 0; background: none;
+  }
+  .ch2-contest-header > div { display: contents; }
+  .ch2-contest-header p { grid-column: 1; grid-row: 1; font-size: calc(1.2 * var(--u)); line-height: 1.35; letter-spacing: .06em; color: #e3cf9f; text-wrap: balance; }
+  .ch2-contest-header > .btn {
+    grid-column: 2; grid-row: 1; width: auto; min-width: 0; min-height: calc(44px / var(--page-scale)); margin: 0; padding: 0 calc(1.6 * var(--u));
+    border: 1px solid #ffffff2b; border-radius: calc(1.4 * var(--u)); background: #ffffff14; box-shadow: none; color: #e7e0f2;
+    font-size: max(calc(1.3 * var(--u)), 16px / var(--page-scale)); font-weight: 700; letter-spacing: .08em;
+  }
+  .ch2-contest-header h1, > h3 {
+    grid-column: 1 / -1; grid-row: 2; justify-self: center; margin: 0; padding: 0; border: 0; filter: none; text-align: center;
+    font-family: var(--mincho); font-size: calc(2.7 * var(--u)); font-style: normal; font-weight: 400; letter-spacing: .1em; line-height: 1.3;
+    background: linear-gradient(180deg, #fff6dc, #e8c27a); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* いまの工程（第1章の「ここまでの制作」と同じ小札）と、最終の決め手の一文。 */
+  > p.ch2-contest-description, .ch4-standings > .ch2-contest-note {
+    align-self: center; width: fit-content; max-width: 100%; padding: calc(.45 * var(--u)) calc(1.4 * var(--u));
+    border: 1px solid #ffffff1f; border-radius: calc(2 * var(--u)); background: #ffffff0d;
+    font-size: calc(1.35 * var(--u)); line-height: 1.45; color: #dcd3e6; text-align: center; text-wrap: balance;
+  }
+  .tournament-result-reason {
+    padding: 0 calc(1 * var(--u)); border: 0; background: none; box-shadow: none; text-align: center; text-wrap: balance;
+    font-family: var(--mincho); font-size: calc(1.9 * var(--u)); font-weight: 400; line-height: 1.5; color: #ffe9c4;
+  }
+  > .ch2-contest-note, .ch2-contest-note:has(+ .ch2-contest-board), .judge-legend, .rank-medal { display: none; }
+
+  /* 並び: 顔（順位の色の縁・首位に王冠）、ゲージ、点。名前と順位の数字は読み上げだけに残す。 */
+  .ch2-contest-board { display: block; padding: 0; border: 0; background: none; }
+  .ch2-contest-ranking { display: flex; flex-direction: column; gap: calc(.6 * var(--u)); margin: 0; padding: 0; }
+  .ch2-contest-rival, .ch2-contest-rival.me {
+    --ring: #6f5f86;
+    position: relative; display: grid; grid-template-columns: var(--face) minmax(0, 1fr) calc(4 * var(--u)); align-items: center; gap: calc(1.2 * var(--u));
+    min-height: calc(var(--face) + .8 * var(--u)); padding: 0 calc(1.1 * var(--u)) 0 calc(.5 * var(--u)); overflow: visible; clip-path: none; transform: none; filter: none;
+    border: 1px solid #ffffff1c; border-radius: calc(var(--face) / 2 + .4 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u)) calc(var(--face) / 2 + .4 * var(--u));
+    background: #1a122266; box-shadow: none;
+  }
+  .ch2-contest-rival::before, .ch2-contest-rival::after { display: none; }
+  .ch2-contest-rival.me { border-color: #e3bd6e99; background: linear-gradient(90deg, #e3bd6e2e, #2a163866 60%); box-shadow: 0 0 calc(1.2 * var(--u)) #f6d68e22; }
+  .ch2-contest-rival[data-rank="1"] { --ring: #f6d68e; }
+  .ch2-contest-rival[data-rank="2"] { --ring: #d7dce6; }
+  .ch2-contest-rival[data-rank="3"] { --ring: #d99a66; }
+  .ch2-contest-rival > span:not(.ch2-contest-avatar) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ch2-contest-rival > .ch2-contest-avatar {
+    position: relative; width: var(--face); height: var(--face); margin: 0; overflow: visible; border-radius: 50%; transform: none;
+    background: radial-gradient(circle at 50% 35%, #3a2a4c, #1d1428);
+    box-shadow: 0 0 0 calc(.24 * var(--u)) var(--ring), 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #000a;
+  }
+  .ch2-contest-avatar img { position: static; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center top; }
+  .ch2-contest-rival[data-rank="1"] > .ch2-contest-avatar::after {
+    content: ""; position: absolute; left: 50%; top: calc(-1.4 * var(--u)); width: calc(2.6 * var(--u)); aspect-ratio: 80 / 54; translate: -50% 0; rotate: -12deg;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -24 80 54'%3E%3Cg fill='%23f6d68e' stroke='%236b4a12' stroke-width='2.4'%3E%3Cpath d='M-34 22L-39 -9L-21 6L-11 -20L0 2L11 -20L21 6L39 -9L34 22Z'/%3E%3Crect x='-35' y='20' width='70' height='9' rx='2.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 calc(.15 * var(--u)) calc(.2 * var(--u)) #000c);
+  }
+  .ch2-contest-stack.vote-stack { height: auto; padding: 0; overflow: visible; transform: none; border-radius: 0; background: none; box-shadow: none; }
+  .ch2-contest-stack.vote-stack > b { display: none; }
+  .ch2-contest-rival strong {
+    justify-self: end; font-family: var(--mincho); font-size: calc(2.5 * var(--u)); font-style: normal; font-weight: 400; line-height: 1;
+    font-variant-numeric: tabular-nums; color: #f3eefa;
+  }
+  .ch2-contest-rival strong small { display: none; }
+  .ch2-contest-rival:is(.me, [data-rank="1"]) strong { color: var(--gold); }
+
+  /* 審査員: 顔と、手元に残る持ち点の10目盛り（使った分は空）。名前・残りの数・講評の文は出さない。 */
+  .ch2-contest-judges.judge-panel { display: grid; grid-template-columns: repeat(var(--judges, 3), minmax(0, 1fr)); gap: calc(.8 * var(--u)); }
+  .ch2-contest-judges.judge-panel:has(> :nth-child(4)) { --judges: 4; }
+  .judge-chip, .judge-chip.held {
+    display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(.7 * var(--u));
+    padding: calc(1 * var(--u)) calc(.6 * var(--u)); border: 1px solid #ffffff1c; border-radius: calc(1.4 * var(--u)); background: #1a122266; box-shadow: none;
+  }
+  .judge-chip > * { grid-column: 1; grid-row: auto; }
+  .judge-chip::before, .judge-chip::after { display: none; }
+  .judge-chip .judge-face {
+    width: calc(4 * var(--u)); height: calc(4 * var(--u)); margin: 0; overflow: hidden; border: 0; border-radius: 50%; transform: none;
+    background: #1d1428; box-shadow: 0 0 0 calc(.2 * var(--u)) var(--c);
+  }
+  .judge-chip :is(.judge-name, .judge-left, .judge-focus, .judge-pick, .judge-deduction) { display: none; }
+  .judge-pips { display: flex; flex-direction: row-reverse; justify-content: center; gap: calc(.18 * var(--u)); width: 100%; margin: 0; }
+  .judge-pips b, .judge-chip.held .judge-pips b {
+    flex: 1 1 0; max-width: calc(1 * var(--u)); height: calc(1.2 * var(--u)); margin: 0; border: 0; border-radius: calc(.25 * var(--u)); transform: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000));
+    box-shadow: 0 0 calc(.4 * var(--u)) color-mix(in srgb, var(--c) 50%, transparent);
+  }
+  .judge-pips b.on { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1f; }
+
+  /* 板の下: 審査員の一言（速報の1行目は票のゲージで分かるので出さない）・最後の解説（開いて読む）・振り返り。 */
+  > div.ch2-contest-reason:not(.craft-review) { order: 1; display: block; padding: 0 calc(1 * var(--u)); border: 0; background: none; box-shadow: none; text-align: center; }
+  > div.ch2-contest-reason:not(.craft-review) :is(.ch2-contest-reason-tag, p:first-of-type) { display: none; }
+  > .ch2-contest-reason p { margin: 0; font-size: calc(1.5 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: pretty; }
+  > .ch2-contest-reason p + p { margin-top: calc(.4 * var(--u)); }
+  > details.ch2-contest-reason { order: 1; align-self: center; display: block; max-width: 100%; padding: 0; border: 0; background: none; box-shadow: none; text-align: center; }
+  > details.ch2-contest-reason[open] summary { margin-bottom: calc(.6 * var(--u)); }
+  > details.ch2-contest-reason summary {
+    display: inline-flex; align-items: center; min-height: calc(44px / var(--page-scale)); padding: 0 calc(1.6 * var(--u));
+    border: 1px solid #ffffff1f; border-radius: calc(2 * var(--u)); background: #ffffff0d; color: #dcd3e6; font-size: calc(1.35 * var(--u)); cursor: pointer;
+  }
+  > .craft-review, .ch2-contest-reason.craft-review {
+    order: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(.3 * var(--u)); padding: calc(.9 * var(--u)) calc(1.4 * var(--u));
+    border: 1px solid #e3bd6e44; border-radius: calc(1.4 * var(--u)); background: #ffffff0a; box-shadow: none; text-align: left;
+  }
+  /* 振り返りの札は出さない（「今回よかったこと」「次の練習」で分かる）。金の縁の枠だけで板の下の一言と分ける。 */
+  .craft-review .ch2-contest-reason-tag { display: none; }
+  .craft-review p { grid-column: auto; color: #efe6f8; }
+  /* 第4章の最終: 順位・総合・振り返りの行は板の下に（見出しの下は決め手の一文だけ）。 */
+  [data-test="ch4-result"] > .ch2-contest-note {
+    order: 1; width: auto; padding: 0 calc(1 * var(--u)); border: 0; background: none;
+    font-size: calc(1.5 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: pretty;
+  }
+  .modal-body, .ch4-standings { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; max-height: none; margin: 0; padding: 0; overflow: visible; }
+
+  /* 押す所: 次へは作る場面の「提供」と同じ金縁の札、フレーバーカードは補助の札。縦に送る時も下端に留める。 */
+  :is(.ch2-contest-actions, .modal-actions) {
+    order: 2; position: sticky; bottom: calc(-1.4 * var(--u)); z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center;
+    gap: calc(.8 * var(--u)); margin: 0 calc(-1.4 * var(--u)) calc(-1.4 * var(--u)); padding: calc(1 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u));
+    border: 0; background: linear-gradient(180deg, #0e0a1800, #0e0a18f5 calc(1 * var(--u)));
+  }
+  :is(.ch2-contest-actions, .modal-actions) .btn {
+    flex: 1 1 0; width: auto; min-width: 0; min-height: calc(44px / var(--page-scale)); margin: 0; padding: 0 calc(1 * var(--u));
+    white-space: nowrap; line-height: 1.2;
+    border: 1px solid #ffffff2b; border-radius: calc(1.4 * var(--u)); background: #ffffff14; box-shadow: none; color: #e9dcc0;
+    /* 補助の札は第1章の結果の保存の札と同じ大きさ（次へだけ最低16pxを保つ）。 */
+    font-size: calc(1.4 * var(--u)); font-weight: 700; letter-spacing: .04em;
+  }
+  :is(.ch2-contest-actions, .modal-actions) .btn.primary {
+    flex: 0 0 auto; min-width: calc(15 * var(--u)); min-height: calc(5.4 * var(--u)); margin-left: auto; padding: 0 calc(2.4 * var(--u));
+    border: calc(.2 * var(--u)) solid #e2c281; border-radius: calc(2.7 * var(--u)); color: #fff;
+    background: radial-gradient(ellipse at 50% 0%, #6a5a64, #3c3239 70%);
+    box-shadow: 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a99, inset 0 1px 0 #ffffff40, inset 0 calc(-.3 * var(--u)) 0 #0005;
+    font-family: var(--mincho); font-size: max(calc(2.1 * var(--u)), 16px / var(--page-scale)); font-weight: 400; letter-spacing: .12em;
+    text-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #0b0812;
+  }
+  /* フレーバーカードと並ぶ時は、次へを少し詰めて同じ段に収める。 */
+  :is(.ch2-contest-actions, .modal-actions):has(> .btn:not(.primary)) .btn.primary {
+    padding: 0 calc(1.6 * var(--u)); font-size: max(calc(1.9 * var(--u)), 16px / var(--page-scale)); letter-spacing: .04em;
+  }
+  :is(.ch2-contest-actions, .modal-actions) .btn[disabled] { opacity: .5; }
+
+  /* 背の低い画面（SE など。紙面の高さが幅の2倍に届かない）: 顔と間を一段詰める。収まらない分は枠の中で縦に送る。 */
+  @media (min-aspect-ratio: 1 / 2) {
+    --face: calc(4.2 * var(--u));
+    --gap: calc(.9 * var(--u));
+    padding-top: calc(1.6 * var(--u));
+    .ch2-contest-rival, .ch2-contest-rival.me { min-height: calc(var(--face) + .6 * var(--u)); }
+    .ch2-contest-ranking { gap: calc(.5 * var(--u)); }
+    .ch2-contest-header h1, > h3 { font-size: calc(2.4 * var(--u)); }
+    .judge-chip, .judge-chip.held { gap: calc(.5 * var(--u)); padding-block: calc(.7 * var(--u)); }
+    .judge-chip .judge-face { width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); }
+    > .ch2-contest-reason p, [data-test="ch4-result"] > .ch2-contest-note { font-size: calc(1.4 * var(--u)); line-height: 1.5; }
+  }
+}
