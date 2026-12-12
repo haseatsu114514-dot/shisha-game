@@ -2055,6 +2055,62 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.evaluate(() => { clearInterval(window.__hintWatch); return window.__hintSeen; }), false, "no rotate hint while entering the shop");
   }, { ...TALL, pageEntry: entry });
 
+  await check("reply-button-guard", async page => {
+    await manual(page);
+    await page.evaluate(async () => {
+      (await import("./js/core/state.js")).newGame();
+      (await import("./js/core/ui.js")).clearScreen();
+      const { play } = await import("./js/vn/engine.js");
+      void play({ dialogue_id: "__reply_guard", metadata: { bg: "bg_tonari_inside" },
+        lines: ["一", "二", "三"].map(n => ({ type: "choice", choices: [{ text: n + "番" }, { text: "次" }] })) });
+    });
+    // 描画直後に同じタスクで押す。端末やCIの速さで連打の間隔が変わらないようにする。
+    await page.waitForFunction(() => {
+      if (document.querySelector(".vt-choice")?.textContent !== "一番") return false;
+      document.querySelector(".vt-a").click();
+      return true;
+    });
+    assert.equal(await page.locator("#vn .vn-choices.show .vn-choice").first().textContent(), "一番");
+    await page.waitForTimeout(500);
+    await pressA(page);
+    await page.waitForFunction(() => {
+      const first = document.querySelector(".vt-choice");
+      if (first?.textContent !== "二番") return false;
+      first.click();
+      return true;
+    });
+    await page.waitForFunction(() => {
+      if (document.querySelector(".vt-choice")?.textContent !== "三番") return false;
+      document.querySelector('[data-test="vt-dp-down"]').click();
+      document.querySelector(".vt-a").click();
+      return true;
+    });
+    await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
+  }, { ...TALL, pageEntry: entry });
+
+  await check("menu-relationship-and-board-return", async page => {
+    await setupDaily(page);
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      state.flags._kannon_growth_intro_done = true;
+    });
+    await page.locator(t("vt-chip-menu")).tap();
+    await page.locator(t("vt-chip-tab-people")).tap();
+    const person = page.locator(t("sheet-menu-person-tsumugi"));
+    await person.waitFor();
+    const lime = await person.locator(".s-lime").boundingBox();
+    const status = await person.locator(".s-rel-choice").boundingBox();
+    assert(lime.y + lime.height <= status.y, "LIMEと会話待ちの表示が重ならない");
+    await page.locator(t("vt-chip-tab-status")).tap();
+    await page.locator(t("sheet-menu-board-body")).tap();
+    const back = page.locator(t("vt-board-close"));
+    await page.locator(".vb-node").first().waitFor({ state: "attached" });
+    assert.equal(await back.textContent(), "育成へ");
+    await back.tap();
+    await page.locator(t("sheet-menu-board-body")).waitFor();
+    assert.equal(await page.locator(t("vt-chip-tab-status")).getAttribute("aria-pressed"), "true");
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry });
+
   await check("growth-board-with-pad", async (page) => {
     await setupDaily(page);
     const home = await assertPadHome(page, "map");
