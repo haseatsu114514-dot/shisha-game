@@ -9,6 +9,16 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-12 公式サイトの画像を最新に（PSI01〜PSI03）
+
+オーナー「公式サイトの画像も最新に直して」
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| PSI01 | ✅ 本PR | **ゲームの今の採用に合わせて書き出し直す** → `python3 promo/tools/build_images.py` で43件のずれを解消（立ち絵・顔・登場カットイン・店の中・地図・題字ロゴ・みんとのキービジュアル・KEMURIYAのロゴなど）。`--check` で91枚すべて一致、`node promo/tools/check.mjs` 問題なし |
+| PSI02 | ✅ 本PR | **地図を軽くする** → ゲームの地図が2560x1440になり、そのまま書き出すと1枚1.2MBになるため、サイトでは幅1600へ縮める（1枚約0.6MB。画面では幅800px前後で表示） |
+| PSI03 | ✅ 本PR | **なるの店名をKEMURIYAに** → 新しいロゴが「KEMURIYA」なのに、サイトの文字だけ旧名の「KEMURIKUSA」だった（ヒーローの札・人物の居場所・地図のピン・店の札・画像の代替文字）。ファイル名と内部の名前 kemurikusa はそのまま |
+
 ## 2026-12-12 クラウドの店はV系好きが集うシーシャ屋（VKS01〜VKS04）
 
 オーナー「クラウドが働いてるのはV系コンカフェではなくてV系好きが集うシーシャ屋です」「これを正本に書き換えて」「あとこの設定が残ってるテキストをゲームから無くして」
