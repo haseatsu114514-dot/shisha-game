@@ -2330,9 +2330,10 @@ await suite("look_vertical", async (check) => {
       window.sceneRun = play("ch1_naru_first", { bg: "res://assets/backgrounds/kemurikusa.png" });
     });
     await waitScene(page, "vn");
-    // なるの名乗りまで送ると、登場カットインが縦のポスター（案A）で出る
+    // なるの名乗りから一閃の入場・退場までを確認する。
     for (let i = 0; i < 60 && !(await page.locator(".vt-cv:not([hidden])").count()); i++) {
-      if (await scene(page) === "vn") await pressA(page).catch(() => {});
+      // 場面を確認してからタップするまでにボタンが隠れる場合、復帰を待つと演出を見逃す。
+      if (await scene(page) === "vn") await page.locator(t("vt-a")).tap({ timeout: 500 }).catch(() => {});
       await page.waitForTimeout(200);
     }
     await page.locator(".vt-cv:not([hidden]) .vt-cv-name").waitFor();
@@ -2343,6 +2344,17 @@ await suite("look_vertical", async (check) => {
     assert.match(poster.name, /鳴切/);
     assert.equal(poster.quote, poster.live, "the line is read from the engine's cut-in");
     assert(poster.tag.length > 0);
+    const entrance = await page.locator(".vt-cv:not([hidden])").evaluate(root => {
+      window.introExit = null;
+      const observer = new MutationObserver(() => {
+        if (!root.classList.contains("out")) return;
+        window.introExit = getComputedStyle(root).animationName;
+        observer.disconnect();
+      });
+      observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+      return [".vt-cv-window", ".vt-cv-figure", ".vt-cv-band"].map(sel => getComputedStyle(root.querySelector(sel)).animationName);
+    });
+    assert.deepEqual(entrance, ["vt-cv-slit", "vt-cv-figure", "vt-cv-band"]);
     // ふりがなは漢字の真上（#4716）: ブラウザの ruby 要素を使わず、漢字の箱の中央に置く。傾き（skewX）のずれも戻すので、
     // ふりがなの中央と漢字の中央の横のずれは字の1割未満。ふりがなは帯の内側（帯の縁にかけない）
     await page.waitForTimeout(1200); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
@@ -2362,6 +2374,7 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(rubies.map((r) => [r.base, r.ruby]), [["鳴切", "なるぎれ"], ["亮太", "りょうた"]]);
     for (const ruby of rubies) assert(Math.abs(ruby.dx) < 0.1 && ruby.above && ruby.inBand, `the reading sits right above its kanji inside the band ${JSON.stringify(ruby)}`);
     await waitScene(page, "vn", 15000);
+    assert.equal(await page.evaluate(() => window.introExit), "vt-cv-out");
   }, { ...TALL, pageEntry: entry });
 
   await check("intro-cutin-poster-pulls-back-on-short-screens", async (page) => {
