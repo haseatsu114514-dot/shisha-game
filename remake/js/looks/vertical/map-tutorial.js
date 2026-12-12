@@ -86,7 +86,7 @@ export function createMapTutorial(frame, { name, card }) {
         { target: "pad", say: "十字キーで行き先を選ぶ" },
         { target: "card", say: "行き先とそこにいる人が出る。写真でどんな所かも分かるよ" },
         { target: "move", say: MOVE_LINES[frame.buttonA.textContent] ?? "行ける場所を選んで、丸いボタンを押すと移動できる" },
-        { target: "chips", say: "予定は「メニュー」の手帳で。「全体」で街を見渡せるよ" },
+        { target: "chips", say: "「メニュー」の手帳で約束を見よう。「全体」で街を広く見られるよ" },
       ]);
     },
     hide,

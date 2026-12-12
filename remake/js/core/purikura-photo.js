@@ -11,7 +11,7 @@ import { backdropSvg, doodleSvg, normalizeDoodle } from "./purikura-doodle.js";
  */
 export function purikuraPhoto(cg, people, mode, nameFor, { doodle = null } = {}) {
   const label = people.map(nameFor).join("と") + "のプリクラ";
-  const own = doodledPhoto(cg, doodle, label + "（自分でらくがき）");
+  const own = doodledPhoto(cg, doodle, label + "（自分でらくがき）", people, nameFor);
   if (own) { own.dataset.mode = mode; return own; }
   const url = cg ? cgUrl(cg) : null;
   if (!url) return stickerPhoto(people, mode, nameFor);
@@ -20,16 +20,36 @@ export function purikuraPhoto(cg, people, mode, nameFor, { doodle = null } = {})
   ]);
 }
 
-/**
- * 自分でらくがきした1枚（撮影の受け取り・ギャラリー）。選んだコマの背景 → グリーンバックで抜いた写真（枠つき）→ 落書き の順に重ねる（VPO24）。
- * 抜いた写真か落書きが無ければ null
- */
-export function doodledPhoto(cg, doodle, label) {
-  const drawn = doodle && normalizeDoodle(doodle), key = drawn && purikuraKey(cg);
-  if (!key) return null;
+// 抜いたCGのない相手も、実際に撮ったメンバーの立ち絵で落書き前の2コマを組み立てる。
+export function purikuraDoodleSource(cg, people, nameFor) {
+  const key = purikuraKey(cg);
+  if (key) return key;
+  if (!people?.length) return null;
+  const cast = cg === "cg_purikura_kumicho_trio" ? [...people, "ageha"] : people;
+  return {
+    panels: [[12, 12, 616, 520], [12, 548, 616, 520]],
+    render: () => el("div.pkd-portraits", ["smile", "normal"].map(expression =>
+      el("div.purikura-people", cast.map(id => {
+        const face = portraitInfo(id === "minto" ? "oneesan" : id, expression);
+        return el("div.purikura-person", [face ? el("img", { src: face.src, alt: nameFor(id), draggable: "false" }) : null]);
+      })))),
+  };
+}
+
+export function purikuraDoodleImage(photo, label) {
+  return photo.render ? photo.render() : el("img", { src: photo.url, alt: label, draggable: "false" });
+}
+
+/** 選んだコマの背景、写真、保存した落書きの順に重ねる。 */
+export function doodledPhoto(cg, doodle, label, people, nameFor) {
+  const drawn = doodle && normalizeDoodle(doodle);
+  const photo = drawn && purikuraDoodleSource(cg, people, nameFor);
+  if (!photo) return null;
+  const shot = purikuraDoodleImage(photo, label);
+  shot.classList.add("pkd-photo");
   return el("div.purikura-photo.purikura-photo-real.purikura-photo-doodle", { dataset: { test: "purikura-photo", cg, doodle: "own" }, "aria-label": label }, [
-    backdropSvg(drawn.bg, key.panels),
-    el("img.pkd-photo", { src: key.url, alt: label }),
+    backdropSvg(drawn.bg, photo.panels),
+    shot,
     doodleSvg(drawn),
   ]);
 }

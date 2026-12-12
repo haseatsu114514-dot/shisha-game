@@ -213,7 +213,11 @@ async function wrapperCase({ skip = false, reduce = false, loadDuringImport = fa
       return motion;
     },
   });
-  const imports = { "state.js": { state: owner, config: { shortSeen: false } }, "data.js": { DB: {} }, "transition-kit.js": { reducedMotion: () => reduce }, "mg-kit.js": { motionVariant: () => "a" }, "ui.js": { loadingNotice: () => ({}), withSceneLoading: (task) => task }, "module-loading.js": { withLoadingNotice: async (task, _opts) => await task, LOADING_NOTICE_DELAY_MS: 500 } };
+  const unexpected = () => { throw new Error("Unexpected train motion in wrapper test"); };
+  const imports = {
+    // 電車演出の依存をリンクする。プリクラの経路では呼ばれない。
+    "transitions.js": { holdCover: unexpected }, "motion-frame.js": { mountMotion: unexpected }, "util.js": { el: unexpected, sleep: unexpected }, "audio.js": { SE: {} },
+    "state.js": { state: owner, config: { shortSeen: false } }, "data.js": { DB: {} }, "transition-kit.js": { reducedMotion: () => reduce, move: unexpected }, "mg-kit.js": { motionVariant: () => "a" }, "ui.js": { loadingNotice: () => ({}), withSceneLoading: (task) => task }, "module-loading.js": { withLoadingNotice: async (task, _opts) => await task, LOADING_NOTICE_DELAY_MS: 500 } };
   await wrapper.link(async (path) => {
     const name = path.split("/").at(-1), values = imports[name];
     const m = new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context });
