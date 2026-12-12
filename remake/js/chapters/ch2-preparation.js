@@ -13,7 +13,7 @@ import { allSpots, isClosed, VISIT_COST, CHAR_STAT, VISIT_BG, bgRef, setChapterV
 import { setHiyoriExtraShops } from "../daily/hiyori.js";
 import { addRoamerSpots } from "../daily/roamers.js";
 import { trpgSpot, maybeRecruitTrpgMember } from "../daily/trpg.js";
-import { CITY_OUTINGS, CITY_SHOP, knownCityOutings, introduceCitySpot, outingDialogue, recordOutingVisit } from "./ch2-outings.js";
+import { CITY_HALL, CITY_OUTINGS, CITY_SHOP, knownCityOutings, introduceCitySpot, outingDialogue, recordOutingVisit } from "./ch2-outings.js";
 import { offerAgehaPurikura } from "./ch2-purikura.js";
 import { openShop } from "../daily/shop.js";
 import { MAP, STOPS, ROOMS } from "./ch2-city-data.js";
@@ -25,14 +25,14 @@ import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady } from "../core/affinity
 import { BOND_QUESTIONS, BOND_FINALES, playQuestionVisit, questionVisitDue, finaleAtVisit, playFinale } from "../daily/bonds.js";
 import { consultLessons, gainExp } from "../core/growth.js";
 import { readDialogues } from "../core/chapter-data.js";
-import { kuraudoStickerDue } from "../core/ryuji-visit.js";
+import { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY } from "../core/ryuji-visit.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 
 const stat = { ageha: "sense", kumicho: "guts", kuraudo: "charm" };
 // day % 7（1=月曜）。第2章の準備期間（通算16〜27日）では各店とも1日だけ休む（#2027）。
 // 定休日の私的な誘いは daily/romance.js の dateSchedule に同じ曜日を書いている。
-export const CH2_CLOSED_ON = Object.freeze({ kumicho: 0, kuraudo: 1 });
+export const CH2_CLOSED_ON = Object.freeze({ kumicho: RYUJI_CLOSED_WEEKDAY, kuraudo: 1 });
 // 通い訪問の小会話。初回相談と続編だけを前提にし、来店数で巡回する（#2027）
 // あげはの b〜d は ch2_ageha_story.json（VOL13）。大会の前後どちらに読んでも成り立つ話だけにする（出発前の準備期間でも読む）。
 // あげはの f（ズボーの誤解・SPC02）は ch2_preparation.json。早めに読めるよう2番目に置く。
@@ -74,6 +74,9 @@ const unknownDescriptions = {
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
   ...stop, id: (stop.shopId || `ch2_${stop.id}`), charId: stop.id, kind: "rival", region: "widehanga",
   label: stop.name, area: CH2_CITY_NAME, closedOn: CH2_CLOSED_ON[stop.id],
+  // 自由行動の施設ピンは絵の下に状態の札が付く。県大会ホールとMELTY PUFFの押せる範囲を左右に分ける。
+  ...(stop.id === "ageha" ? { x: 76, y: 58 } : {}),
+  ...(stop.id === "kumicho" ? { extraClosedDay: ryujiShopClosedForMelty } : {}),
   theme: "store", glyph: "煙", cost: VISIT_COST, stamina: -16, desc: descriptions[stop.id],
   unknownDesc: unknownDescriptions[stop.id],
   previewUrl: ROOMS[stop.id], face: stop.id,
@@ -173,6 +176,7 @@ async function visitStoryAtHome(spot, night, { staminaGuard }) {
  * 第2章の地元の店で読む本編（VOL13）も、ここで先に受け持つ（第2章だけ）。
  */
 export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, meetRoamerNow = null }) {
+  if (spot.unavailable) return { used: false, exerted: false };
   const storyVisit = spot.kind === "rival" && (spot.region || "home") === "home" ? storyVisitDue(state, spot.charId) : null;
   if (storyVisit) return visitStoryAtHome(spot, storyVisit, { staminaGuard });
   // 第2章の大会準備で一台作る（VOL13・ch2-craft-prep.js）。「いつものtonari」なら通常の tonari メニューへ（null）。
@@ -434,7 +438,7 @@ export async function runChapterTwoPreparation() {
               hasNew: () => trial || !!craftPrepDue(state) || hasNewEvent(spot),
             };
           }) },
-        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot(), ...allSpots("widehanga")].filter(Boolean) },
+        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_HALL, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot(), ...allSpots("widehanga")].filter(Boolean) },
       ],
       onRegionChange: id => {
         state.flags._ch2_region = id;
@@ -443,7 +447,7 @@ export async function runChapterTwoPreparation() {
       },
       onStationDeparture: readMorningStationCommute,
     }),
-    spotById: id => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state)].find(spot => spot.id === id),
+    spotById: id => [...PREPARATION_SPOTS, CITY_HALL, CITY_SHOP, ...knownCityOutings(state)].find(spot => spot.id === id),
     performSpot: visitPreparationSpot,
     nightEvents,
   });

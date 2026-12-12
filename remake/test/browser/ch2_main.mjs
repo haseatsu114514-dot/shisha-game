@@ -173,10 +173,13 @@ await suite('ch2-main', async check => {
       const image = document.querySelector('.vt-map[data-region="widehanga"] .vt-map-img');
       return image?.src.endsWith('bg_widehanga_map_tall_day.webp') && image.naturalWidth > 0 && image.naturalWidth === image.naturalHeight;
     });
-    for (const id of ['ch2_shop', 'ch2_ageha', 'ch2_kumicho', 'ch2_rei', 'ch2_c_station', 'ch2_tournament_hall']) {
+    for (const id of ['ch2_shop', 'ch2_ageha', 'ch2_kumicho', 'ch2_rei', 'ch2_c_station']) {
       const sign = map.locator(`.vt-pin[data-spot="${id}"] .vt-pin-sign.logo`);
       assert.equal(await sign.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 250, 240)', id);
     }
+    const hallPin = map.locator('.vt-pin[data-spot="ch2_tournament_hall"]');
+    await hallPin.locator('.vt-pin-sign.facility [data-facility="tournament_hall"]').waitFor();
+    assert.equal(await hallPin.locator('.store-logo').count(), 0);
     assert.equal(await page.locator('.vt-dest-type').textContent(), 'シーシャ屋');
     assert.equal(await page.locator('.vt-map-objective').textContent(), '配達先');
     await page.waitForFunction(() => {
@@ -434,6 +437,10 @@ await suite('ch2-main', async check => {
       Object.assign(v.flags, { _ch2_day1: { startDay: 15 }, _ageha_first_purikura: true });
       __remake.vnTest.turbo = true;
       await (await import('./js/chapters/ch2-city-data.js')).loadChapterTwoDialogues();
+      const { PREPARATION_SPOTS } = await import('./js/chapters/ch2-preparation.js');
+      const { spotAvailability } = await import('./js/daily/spot-access.js');
+      const ryujiShop = PREPARATION_SPOTS.find(s => s.id === 'ch2_kumicho');
+      window.__ryujiShopStatus = () => spotAvailability(ryujiShop);
       const vn = await import('./js/vn/engine.js'); window.__photoTrace = [];
       vn.hooks.onLine = (id, line) => window.__photoTrace.push({ id, text: line.text });
       window.__offerPhoto = async () => {
@@ -444,21 +451,45 @@ await suite('ch2-main', async check => {
       };
       void window.__offerPhoto();
     });
+    assert.equal(await page.evaluate(() => window.__ryujiShopStatus().tag), '本日定休日');
     // PFC19: まず「撮る（400円）」→ あげはが居合わせた知り合いとの2ショットを勧める → 相手を選ぶ
     await page.locator('[data-test="purikura-shoot"]').click();
     await page.locator('[data-test="purikura-with-kumicho"]').waitFor();
     assert.equal(await page.locator('[data-test^="purikura-with-"]').count(), 1);
     await page.locator('[data-test="purikura-with-kumicho"]').click();
+    await page.locator('[data-test="purikura-doodle-self"]').click();
+    const layer = page.locator('[data-test="pks-layer"]');
+    await layer.locator('xpath=..').locator('.pkd-portraits').waitFor();
+    await page.locator('[data-test="pks-tab-stamp"]').click();
+    await page.locator('[data-test="pks-stamp-coal"]').click();
+    await page.locator('[data-test="pks-tab-pen"]').click();
+    const box = await layer.boundingBox();
+    await page.mouse.move(box.x + box.width * .25, box.y + box.height * .4);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .7, box.y + box.height * .55, { steps: 5 });
+    await page.mouse.up();
+    await page.locator('[data-test="pks-done"]').click();
+    await page.locator('[data-test="purikura-photo"][data-doodle="own"] .pkd-portraits').waitFor();
     await page.locator('[data-test="purikura-receive"]').click();
     await page.waitForFunction(() => window.__photoDone);
     let v = await page.evaluate(() => structuredClone(__remake.state));
     assert(v.flags._ryuji_melty_greeting); assert(v.keepsakes.includes('ryuji_purikura'));
-    assert.deepEqual(v.flags._ageha_purikura_history[0].people, ['hajime', 'kumicho']);
+    const guestPhoto = v.flags._ageha_purikura_history[0];
+    assert.deepEqual(guestPhoto.people, ['hajime', 'kumicho']);
+    assert.equal(guestPhoto.doodle.items[0].id, 'coal');
+    assert.equal(guestPhoto.doodle.strokes.length, 1);
+    assert(await page.evaluate(async () => {
+      const { readGalleryProgress } = await import('./js/core/gallery-progress.js');
+      const { galleryEntries } = await import('./js/core/gallery-catalog.js');
+      const entries = galleryEntries({ cgs: ['cg_ryuji_purikura.png'] }, [], readGalleryProgress(), []);
+      return entries.some(e => e.photo?.cg === 'cg_ryuji_purikura' && e.photo.doodle?.strokes.length === 1);
+    }));
     assert.equal(v.money, 12345 - 400); assert.equal(v.stamina, 80); assert.equal(v.slot, 0);
     const trace = await page.evaluate(() => window.__photoTrace);
     assert(trace.some(row => row.id === 'remake_ch2_ryuji_melty_greeting'));
     assert(trace.some(row => row.text?.includes('左右の高さ')));
     await page.evaluate(() => { __remake.state.slot = 1; void window.__offerPhoto(); });
+    assert.equal(await page.evaluate(() => window.__ryujiShopStatus().tag), '本日定休日');
     await page.locator('[data-test="purikura-shoot"]').click();
     await page.locator('[data-test="purikura-solo"]').waitFor();
     assert.equal(await page.locator('[data-test^="purikura-with-"]').count(), 0, 'A past visitor is not a current guest');
@@ -492,7 +523,8 @@ await suite('ch2-main', async check => {
       window.__unknownPhotoGuests = purikuraGuests({ id: 'ch2_ageha', kind: 'rival', charId: 'ageha' });
     });
     assert.deepEqual(await page.evaluate(() => __unknownPhotoGuests), [], 'Unacquainted guests are excluded');
-  });
+    assert.equal(await page.evaluate(() => { __remake.state.day += 1; return window.__ryujiShopStatus().ok; }), true);
+  }, { pageEntry: `${baseURL}${baseURL.includes('?') ? '&' : '?'}look=classic` });
 
   // DS風は廃止（横画面一本化）。いちばん小さい横持ち（568×320）の通常表示で、地図と店頭の操作が収まることを確かめる。
   await check('small-landscape-city-map-and-stop-controls', async page => {
