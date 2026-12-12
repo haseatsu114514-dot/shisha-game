@@ -1,5 +1,5 @@
 {
-  "comment": "#4640 第5章、恋人のヌール（ドバイに住む）からのテレビ電話。地元・橙須の家で休むと、休む場面の代わりに未読の一本を読む（chapters/ch5-noor-calls.js。一度きり・前の電話から NOOR_CALL_GAP 日おき）。恋人のときだけ。修羅場が未解決の間・東京・ドバイ・隣町にいる間は届かない。ドバイは日本より5時間遅い（日本の昼＝ドバイの朝、日本の夜＝ドバイの夕方）。ヌールは一人称「私」・「ハジメ」、はじめは「ヌールさん」と敬語。表情は normal / smile / surprise に加えて、照れ（blush。#4659 で足す新バージョンの表情。入るまでは通常の顔になる）を二か所。lover_noor_lv5 の「夜の線」・キス、第5章の出迎えの札（ch5_noor_lover_welcome / farewell）は使わない（読む順が保存しだいのため）。博士との勝負・大会・味覚には触れない。好感度・能力・お金は付けない（休んだ体力はコード側）。",
+  "comment": "#4640 第5章、恋人のヌール（ドバイに住む）からのテレビ電話。地元・橙須の家で休むと、休む場面の代わりに未読の一本を読む（chapters/ch5-noor-calls.js。最初の三本は一度ずつ。あとは、朝と夕方の短い近況を順に読む）。恋人のときだけ。修羅場が未解決の間・東京・ドバイ・隣町にいる間は届かない。ドバイは日本より5時間遅い（日本の昼＝ドバイの朝、日本の夜＝ドバイの夕方）。ヌールは一人称「私」・「ハジメ」、はじめは「ヌールさん」と敬語。表情は normal / smile / surprise に加えて、照れ（blush。#4659 で足す新バージョンの表情。入るまでは通常の顔になる）を二か所。lover_noor_lv5 の「夜の線」・キス、第5章の出迎えの札（ch5_noor_lover_welcome / farewell）は使わない（読む順が保存しだいのため）。博士との勝負・大会・味覚には触れない。絆と休んだ体力はコード側。",
   "dialogues": [
     {
       "dialogue_id": "ch5_noor_call_morning",
@@ -364,6 +364,212 @@
           "speaker": "noor",
           "face": "smile",
           "text": "よし。じゃあ、店を開けてくる。おやすみ、ハジメ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_call_toast",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png"
+      },
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昼のテレビ電話。ヌールさんが、パンをちぎって画面に寄せた。"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "ハジメ、はい。大きいほう、あげる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……今度は、こっちも用意してますよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昼に買ったパンを、カメラの前で二つに割った。"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "あっ、そっちのほうがおいしそう！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "じゃあ、大きいほうはヌールさんの分です"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "ふふ、交換ね、……いただきます"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_pick_filling",
+      "lines": [
+        { "speaker": "noor", "face": "smile", "text": "ねえ、次に砂丘へ行く時は、私が二人分のパンを焼くよ" },
+        { "speaker": "noor", "face": "normal", "text": "焼きたてに、何を挟もうか？" },
+        { "type": "choice", "id": "noor_filling", "prompt": "パンの具について聞かれている", "choices": [
+          { "text": "チーズをたっぷり", "next_id": "ch5_noor_pick_cheese" },
+          { "text": "はちみつを少し", "next_id": "ch5_noor_pick_honey" }
+        ] }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_pick_cheese",
+      "lines": [
+        { "speaker": "noor", "face": "smile", "text": "じゃあ、端っこからはみ出すくらいね" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_pick_honey",
+      "lines": [
+        { "speaker": "noor", "face": "smile", "text": "少しね。私の分は、たっぷりにしようっと" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_call_wind",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png"
+      },
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昼、ヌールさんからのテレビ電話に出ると、髪が画面いっぱいに広がった。"
+        },
+        {
+          "speaker": "noor",
+          "face": "surprise",
+          "text": "待って、今、風が！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……今日は砂の跡、残ってなさそうですね"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "正解。朝からずっとこの風だもん。よく分かったね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "ガイドさんが、何度も教えてくれたので"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "じゃあ次の問題。私の顔、今どこでしょう？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "風が弱まって、髪の隙間から笑った目がのぞいた。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_call_window",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png"
+      },
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜、ヌールさんからの着信に気づいて、窓のそばに移動した。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "今日は、ハジメのほうから見せて"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい。……街灯、ちゃんと映ってますか？"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "うん。そこの角、曲がったら何があるの？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……今、頭の中で歩いてます？"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "そう。ハジメの隣。ゆっくり案内してね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_call_tea",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_home.png"
+      },
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜のテレビ電話に出ると、カフェのカウンターにカップが並んでいた。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "ハジメ、そっち、飲むものある？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "ちょうど、お茶をいれたところです"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "よし。じゃあ、私が店を開けるまで、一緒にひと休み"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の端に、もう一つカップが上がった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……あ、お父さんも。お疲れさまです"
+        },
+        {
+          "speaker": "noor",
+          "face": "smile",
+          "text": "父、ハジメが気づくまで、ずっと持ってたよ"
         }
       ]
     }

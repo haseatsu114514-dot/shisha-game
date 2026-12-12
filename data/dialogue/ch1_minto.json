@@ -5,10 +5,10 @@
       "lines": [
         {
           "type": "condition",
-          "condition_type": "flag",
-          "flag": "_delivery_minto",
-          "next_true": "dl_door",
-          "next_false": "check_known"
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "known_door",
+          "next_false": "before_return"
         },
         {
           "type": "bg",
@@ -45,9 +45,11 @@
           "text": "カウンターに立つと、みんとの声がぱっと明るくなった。"
         },
         {
-          "speaker": "minto",
-          "face": "smile",
-          "text": "あらためて♡ はじめくん、初ご来店ありがとっ！"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "welcome_after",
+          "next_false": "welcome_before"
         },
         {
           "speaker": "minto",
@@ -90,9 +92,11 @@
           ]
         },
         {
-          "speaker": "minto",
-          "face": "wink",
-          "text": "初めてのお客様には、みんとイチ推しの『スイートミント』っ♡ 甘くてカワイイの！"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "mint_after",
+          "next_false": "mint_before"
         },
         {
           "speaker": "hajime",
@@ -179,9 +183,11 @@
           "text": "しばらく煙を楽しんだあと、みんとがカウンターから小さなカメラを持ってきた。"
         },
         {
-          "speaker": "minto",
-          "face": "wink",
-          "text": "初ご来店の記念に、みんとのチェキ撮っていく？ 1枚1,000円だよっ♡"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "cheki_after",
+          "next_false": "cheki_before"
         },
         {
           "type": "choice",
@@ -394,9 +400,11 @@
             "text": "ありがとうございます。……なんか、ちょっと照れますね"
           },
           {
-            "speaker": "minto",
-            "face": "wink",
-            "text": "ふふっ、初ご来店の記念だもん。大事にしてね♡"
+            "type": "condition",
+            "condition_type": "tournament_finished",
+            "tournament_chapter": 4,
+            "next_true": "cheki_note_after",
+            "next_false": "cheki_note_before"
           },
           {
             "type": "buy_keepsake",
@@ -491,6 +499,71 @@
             "speaker": "minto",
             "face": "smile",
             "text": "あっ、はじめくんっ♡ 今日はゆっくり吸っていってね！"
+          }
+        ],
+        "cheki_before": [
+          {
+            "speaker": "minto",
+            "face": "wink",
+            "text": "初ご来店の記念に、みんとのチェキ撮っていく？ 1枚1,000円だよっ♡"
+          }
+        ],
+        "cheki_after": [
+          {
+            "speaker": "minto",
+            "face": "wink",
+            "text": "今日の記念に、みんとのチェキ撮っていく？ 1枚1,000円だよっ♡"
+          }
+        ],
+        "mint_before": [
+          {
+            "speaker": "minto",
+            "face": "wink",
+            "text": "初めてのお客様には、みんとイチ推しの『スイートミント』っ♡ 甘くてカワイイの！"
+          }
+        ],
+        "mint_after": [
+          {
+            "speaker": "minto",
+            "face": "wink",
+            "text": "みんとイチ推しの『スイートミント』はどう？ 甘くてカワイイの！"
+          }
+        ],
+        "welcome_before": [
+          {
+            "speaker": "minto",
+            "face": "smile",
+            "text": "あらためて♡ はじめくん、初ご来店ありがとっ！"
+          }
+        ],
+        "welcome_after": [
+          {
+            "speaker": "minto",
+            "face": "smile",
+            "text": "あらためて♡ はじめくん、今日も来てくれてありがとっ！"
+          }
+        ],
+        "cheki_note_before": [
+          {
+            "speaker": "minto",
+            "face": "wink",
+            "text": "ふふっ、初ご来店の記念だもん。大事にしてね♡"
+          }
+        ],
+        "cheki_note_after": [
+          {
+            "speaker": "minto",
+            "face": "wink",
+            "text": "ふふっ、みんとが書いたんだもん。大事にしてね♡"
+          }
+        ],
+        "before_return": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_delivery_minto",
+            "next_true": "dl_door",
+            "next_false": "check_known"
           }
         ]
       },

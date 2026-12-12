@@ -9,6 +9,7 @@ import { MAX_MONEY } from "../js/core/rules.js";
 import { STAT_JA, hasAffinity } from "../js/core/state.js";
 import { chapterDay, chapterDaysLeft, departurePrep, relationshipElapsedDay } from "../js/core/chapter-clock.js";
 import { chapterFeatureEnabled } from "../js/core/chapter-features.js";
+import { strainOf, STRAIN_SIGN2, tickStrain, syncStrain, strainSignMessage, strainTalkPick, settleStrainTalk } from "../js/core/lover-strain.js";
 const root = new URL("../", import.meta.url);
 const dataRoot = new URL("../../", import.meta.url);
 const db = { lime: JSON.parse(await fs.readFile(new URL("data/lime_messages.json", dataRoot), "utf8")).messages, lover: {}, dialogues: {} };
@@ -60,7 +61,7 @@ const values = {
   // サメちゃんのデート（samechan-date.js）が読む心得の盤。LIMEの検査なので旧しくみ（盤は無効）の代役にする
   "growth.js": { growthEnabled: () => false, awardActionExp: () => 0, gainExp: () => { throw Error("盤無効時のLIMEでEXPを与えない"); } },
   "petit-shuraba.js": { petitAfterDate: async () => false }, // プチ修羅場（デートの後の寄り道）は remake/test/petit_shuraba.mjs
-  "lover-strain.js": { strainOf: () => 0, STRAIN_SIGN2: 7 }, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
+  "lover-strain.js": { strainOf, STRAIN_SIGN2 },
   "gallery-progress.js": { recordRouteLover: noop, recordRouteEvent: noop }, // コレクションのルート記録（恋人成立・閲覧した段階）は remake/test/gallery_route_records.mjs
 };
 const coreFiles = { "stat-step-tables.js": "stat-step-tables.js", "production-stats.js": "stats.js", "condition.js": "condition.js", "affinity-stages.js": "affinity-stages.js", "travel-budget.js": "travel-budget.js", "cinema-discovery.js": "cinema-discovery.js" };
@@ -81,8 +82,7 @@ function reset(overrides = {}) {
   for (const key of Object.keys(state)) delete state[key];
   Object.assign(state, { chapter: 1, phase: "daily", money: 30000, day: 1, slot: 0, flags: {}, limeRead: [], inbox: [], contacts: [], met: {}, story: {},
     lastBaitoDay: 99, lovers: [], loveLevel: {}, loverSince: {}, lastDate: {}, lovePts: {}, loverEventsSeen: [], finales: {}, levels: {}, owned: [] }, overrides);
-  // このシミュレーションの恋人は交際が続いている前提。現在の仕様ではデートの誘いは最初の節目
-  // （Lv1＝初めてのデート）を読んだ恋人にだけ届くので、読了済みにしておく（#4440 B-B15）
+  // 通常デートの検査は初デートの節目（Lv1）を読了済みにする。初回の検査ではこの印を外す。
   for (const id of state.lovers) if (!state.loverEventsSeen.includes(`lover_${id}_lv1`)) state.loverEventsSeen.push(`lover_${id}_lv1`);
   friendQueue = []; gains.length = 0;
 }
@@ -381,6 +381,17 @@ console.log("[#2024] PASS Dubai story LIME: once each in its Dubai window, none 
     assert.equal(hits.length, 1, `${id}: 一度だけ届く`);
     assert(hits[0].day >= limeById(id).trigger_day, `${id}: 章内DAY${limeById(id).trigger_day}以降`);
   }
+  const guestFlags = { _overseas_companion: { decided: true, companion: null, supports: [], guests: ["ayatori", "kumicho", "kuraudo"] } };
+  const guests = run(guestFlags, 10);
+  for (const id of awayStory[5]) {
+    assert(!home.some(g => g.id === id + "_guest") && !guests.some(g => g.id === id));
+    assert.equal(guests.filter(g => g.id === id + "_guest").length, 1, id + " 現地観戦した人の祝いは別稿を一度だけ");
+  }
+  const prior = run(guestFlags, 10, day => {
+    if (day === 100) state.limeRead.push(...awayStory[5]);
+    return "home";
+  });
+  assert(!prior.some(g => g.id.endsWith("_title_guest")), "旧セーブで既に受け取った祝いを重ねない");
   const away = run({}, 10, (day) => day < 108 ? "tokyo" : "home");
   for (const id of awayStory[5]) {
     const hits = away.filter((g) => g.id === id);
@@ -432,4 +443,126 @@ console.log("[lime balance] PASS");
     assert.equal(casual.casualMessages({ sceneChapter: true }).length, 0);
   }
   console.log("PASS Mukai latte note: no affinity required, known contact, chapters 3/5, once only");
+}
+
+// 物語の連絡は読み終え、地元で絆Lv5の恋人から連絡を受ける。定期配信の候補選びと予約を確認。
+{
+  const home = (ids) => reset({
+    chapter: 5, day: 70, flags: { ...storyDone, _ch5: { startDay: 60, part: "free" }, _elapsed_calendar: true },
+    lovers: ids, contacts: ids, loveLevel: Object.fromEntries(ids.map(id => [id, 5])),
+    loverSince: Object.fromEntries(ids.map(id => [id, 57])),
+    limeRead: allMessages.map(m => m.id).concat(ids.map(id => `_lover_private_account_${id}`)),
+  });
+  const offer = opts => phone.morningMessages(opts).find(m => m.lover && m.type === "invitation");
+  const ids = ["tsumugi", "minto", "rio", "ageha", "hiyori", "samechan"];
+  for (const id of ids) {
+    home([id]);
+    state.loverSince[id] = 60;
+    const anniv = offer();
+    assert.equal(anniv?.id, `_lover_anniv_${id}_n10`);
+    assert.equal(anniv.accept_event, `date_${id}`);
+    assert.ok(anniv.messages.every(Boolean));
+    assert.match(anniv.messages.at(-1), /今夜/);
+    const busy = phone.morningMessages({ fixedNight: () => true }).find(m => m.id === anniv.id);
+    assert.equal(busy.type, "chat");
+    assert.doesNotMatch(JSON.stringify(busy), /閉店後|今夜|夜、お祝い|ケーキ買っとく/);
+    assert.ok(!offer({ fixedNight: () => true }));
+    deliver([anniv]);
+    state.lastDate[id] = state.day;
+    state.day += 4;
+    assert.ok(!offer());
+    state.day++;
+    assert.equal(offer()?.sender, id);
+  }
+  // みんとの最初の私用LIMEを先に届ける。初デートを延期したら内容を飛ばさず二日後に再提案。
+  home(["minto"]);
+  state.loverEventsSeen = [];
+  state.limeRead = state.limeRead.filter(id => id !== "_lover_private_account_minto");
+  const intro = phone.morningMessages().find(m => m.sender === "minto");
+  assert.equal(intro.id, "_lover_private_account_minto");
+  deliver([intro]);
+  state.day++;
+  assert.equal(offer()?.accept_event, "date_first_minto");
+  deliver([offer()]);
+  state.inbox.at(-1).result = "postponed";
+  const saved = JSON.stringify(state.inbox);
+  state.day++;
+  state.inbox = JSON.parse(saved);
+  assert.ok(!offer());
+  assert.equal(romance.manualDateInvite("minto"), null);
+  state.day++;
+  assert.equal(offer()?.accept_event, "date_first_minto");
+  assert.equal(romance.manualDateInvite("minto")?.accept_event, "date_first_minto");
+  // 延期を繰り返しても、誘いを出せるのがその一人だけにならない。
+  home(["tsumugi", "rio"]);
+  for (const day of [70, 72]) {
+    state.day = day;
+    assert.equal(offer()?.sender, "tsumugi");
+    deliver([offer()]);
+    state.inbox.at(-1).result = "postponed";
+  }
+  state.day = 74;
+  assert.ok(!offer());
+  state.day++;
+  assert.equal(offer()?.sender, "rio");
+  // 一人だけ未読のままにしても、別の恋人に順番が回る。
+  home(["tsumugi", "rio"]);
+  state.lastDate = { tsumugi: 56, rio: 64 };
+  state.inbox.push({ id: "_lover_morning_tsumugi_d67", day: 67, read: false, msg: { type: "chat", sender: "tsumugi", lover: true } });
+  assert.equal(offer()?.sender, "rio");
+  // 凛想からの誘いだけを断る。初日に会っていなくても、3人が順番に誘ってくる。
+  home(["tsumugi", "minto", "rio"]);
+  const offers = [];
+  for (state.day = 70; state.day < 100; state.day++) {
+    const messages = phone.morningMessages(), date = messages.find(m => m.lover && m.type === "invitation");
+    deliver(messages);
+    if (!date) continue;
+    const id = date.sender;
+    assert.notEqual(id, offers.at(-1));
+    offers.push(id);
+    const item = state.inbox.find(i => i.id === date.id);
+    item.result = id === "rio" ? "declined" : "accepted";
+    if (item.result === "accepted") state.lastDate[id] = state.day;
+  }
+  assert.equal(offers.length, 8);
+  assert.ok(state.lovers.every(id => offers.filter(who => who === id).length >= 2), JSON.stringify(offers));
+  console.log("PASS: eligible anniversaries, first-date retry and fair invitations despite declines and unread LIME");
+
+  // 絆Lv5の一人と交際31日目から30日間、地元で受信したものはその日に読み、返事をする。
+  // 朝の予兆は配信時に未読なので、その日に限り同じ人の記念日等より先に届く。
+  const milestones = JSON.parse(await fs.readFile(new URL("data/dialogue/lover_events.json", dataRoot), "utf8")).dialogues;
+  const month = (id, accept) => {
+    home([id]);
+    state.loverSince[id] = 39;
+    state.loverEventsSeen = milestones.map(e => e.dialogue_id).filter(k => k.startsWith(`lover_${id}_`));
+    let dates = 0, anniversaries = 0, notes = 0, warnings = 0, talks = 0;
+    for (; state.day < 100; state.day++) {
+      for (const e of tickStrain(state)) {
+        deliver([strainSignMessage(db.lover, id, e.stage, state.day)]);
+        state.inbox.at(-1).read = false;
+        warnings++;
+      }
+      deliver(phone.morningMessages());
+      for (const item of state.inbox.filter(i => i.day === state.day)) {
+        item.read = true;
+        if (item.msg.replies?.length) item.replyState = "replied";
+        if (item.id.startsWith("_lover_anniv_")) anniversaries++;
+        if (item.id.startsWith("_lover_morning_")) notes++;
+        if (item.msg.type !== "invitation") continue;
+        assert.equal(item.msg.accept_event, `date_${id}`);
+        dates++;
+        item.result = accept ? "accepted" : "declined";
+        if (accept) { item.completed = true; state.lastDate[id] = state.day; }
+      }
+      syncStrain(state);
+      if (strainTalkPick(state)) { settleStrainTalk(state, id, "keep"); talks++; }
+    }
+    return [dates, anniversaries, notes, warnings, talks];
+  };
+  for (const id of ids) {
+    assert.deepEqual(month(id, true), [6, 3, 6, 0, 0], id);
+    assert.deepEqual(month(id, false), [8, 2, 5, 3, 1], id);
+  }
+  for (const id of ["mashiro", "noor"]) assert.deepEqual(month(id, true), [0, 3, 9, 0, 0], id);
+  console.log("PASS: 30 days at Lv5, local dates accepted or declined, remote calls excluded");
 }

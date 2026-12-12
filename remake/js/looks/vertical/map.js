@@ -194,6 +194,12 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
+  // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
+  const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
+    dataset: { test: "vt-shop-invite" }, onclick: event => {
+      event.stopPropagation();
+      void current()?.invite?.();
+    } });
   // C.STATION の札の「大会の規則」（#4871 オーナー指示 2026-12-09）: 大会の規則は MENU から外したので、C.STATION を選んだ時にここで読み返す。
   // 登録前は出さない（規則を受け取る前に読ませない）。行動・所持金・体力は使わない
   const rulesButton = el("button.vt-rules-btn", { type: "button", text: "大会の規則", hidden: true, dataset: { test: "vt-cstation-rules" }, onclick: (event) => {
@@ -513,8 +519,9 @@ export function createMapScene(frame) {
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
       ...(price ? [price] : []),
-      rulesButton,
+      rulesButton, inviteButton,
     );
+    inviteButton.hidden = !pin.invite;
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
   }
 
@@ -576,6 +583,7 @@ export function createMapScene(frame) {
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
 
   function renderSheet() {
+    if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     sheet.hidden = !listOpen;
     if (!listOpen) return;
