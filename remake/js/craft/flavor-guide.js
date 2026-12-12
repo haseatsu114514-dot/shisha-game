@@ -1,3 +1,4 @@
+import { rigPerformance } from "./rig-performance.js";
 import { equipmentFamilyName } from "./equipment-style.js";
 // 葉の情報は熟練度で分かっていく（買ったばかりはざっくり。craft/flavor-knowledge.js・2026-12-04 FMI01〜03）。強さと品質、素材と仕上がりを分ける。
 import { drawFeel } from "./draw-feel.js";
@@ -141,15 +142,22 @@ const EQUIPMENT_USE = {
   cube_charcoal: ["大容量・デンスにも熱を入れやすい", "温度の上がりすぎに注意"],
   kumogama_phunnel: ["最大16g。適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
   lotos_plus: ["アルミ不要の全サイズ対応。熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
+  frost_silicone: ["最大14g。調整中の温度のぶれを30%抑える", "フォースフェクタとフワリの低温向きの葉は適温の低めを狙おう"],
+  amber_amaburst: ["高火力で適温幅は標準。熱安定+2", "一口で熱が入りやすいので吸いすぎに注意"],
+  flare_amaburst: ["高火力で炭交換が25%短い。熱安定+3", "一口の温度上昇が大きいので過熱に注意"],
+  moon_phunnel: ["最大18g。適温幅が15%広く冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
+  celestial_phunnel: ["最大19g。適温幅が18%広く月白より冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
+  crown_lid: ["全サイズ対応。適温幅+12%・熱安定+6", "熱が長持ちするので炭の足しすぎに注意"],
+  obsidian_straight: ["最大20g。冷めにくく調整中のぶれを25%抑える", "小型のタヌキッシュリッドは使えない"],
+  aurora_lotos: ["一口が穏やかでぶれが少ない。熱安定+8", "温度を大きく上げる時は早めに動こう"],
   dr_kemuri_proto_hmd: ["全サイズ対応。適温幅がやや広く、葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
   dense_flat_charcoal: ["フラット炭より熱が長持ちし、短い蒸らしでも温まる", "炭を選べるのはキューブ炭を覚えてから"],
   dense_cube_charcoal: ["キューブ炭より熱が長持ちし、短い蒸らしでも温まる", "温度の上がりすぎに注意"],
 };
 
 export function equipmentUse(item) {
-  // 家シーシャの台は制作の性能を持たない。実際に効く熟練度の経験値だけを書く（home-shisha.js）。
   if (item?.type === "homeware" && Number.isFinite(item.home_xp)) {
-    return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}（卓上台は6）`, caution: "店や大会で作る一台の点数は変わらない" };
+    return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}`, caution: rigPerformance(item.id).hint };
   }
   const [use, caution] = ROKURO_USE[rokuroShape(item?.id)] || EQUIPMENT_USE[item?.id] || (String(item?.id || "").startsWith("suyaki_")
     ? ["大容量。使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
@@ -162,10 +170,23 @@ export function equipmentGuide(item, currentId, pieces) {
   const target = equipSpecOf(item.id, pieces), current = equipSpecOf(currentId, pieces) || target;
   const rows = comparison ? [comparison.rows[0]] : [];
   const family = equipmentFamilyName(item);
-  if (target?.type === "bowl") rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
+  if (target?.type === "bowl") {
+    rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
+    if (!rokuroShape(item.id) && target.capacity > 12) rows.push({ label: "満量時の補正", value: `${target.hold}（12g比）` });
+  }
   if (target?.type === "hms") rows.push(
     { label: "熱の安定", value: `仕上がり補正 +${current.stabilityBonus} → +${target.stabilityBonus}` },
     { label: "対応する器", value: target.fitNote });
+  if (target?.type === "bowl" || target?.type === "hms") {
+    // 組み合わせの相性や葉量が乗る前の、機材単体の差。
+    for (const [key, label] of [
+      ["steamRate", "蒸らしの火力"], ["pullRate", "上げ吸いの反応"], ["coolingRate", "提供後の冷え方"],
+      ["wobbleRate", "調整中のぶれ"], ["exchangeTime", "炭の交換時間"],
+    ]) {
+      const before = current[key] ?? 1, after = target[key] ?? 1;
+      if (before !== after) rows.push({ label, value: `×${before.toFixed(2)} → ×${after.toFixed(2)}` });
+    }
+  }
   if (target?.type === "charcoal") {
     const heat = id => coalWarmth({ equip: { charcoal: id }, place: "triangle" });
     const before = heat(current.id), after = heat(target.id);
@@ -178,8 +199,8 @@ export function equipmentGuide(item, currentId, pieces) {
   }
   return el("div.equipment-guide", [
     family ? el("span.equipment-family", { text: family, dataset: { family: item.family } }) : null,
-    el("p", [el("b", { text: "得意 " }), guide.use]),
-    guide.caution ? el("p", [el("b", { text: "注意 " }), guide.caution]) : null,
+    el("p", [el("b", { text: item.type === "homeware" ? "家での効果 " : "得意 " }), guide.use]),
+    guide.caution ? el("p", [el("b", { text: item.type === "homeware" ? "制作中の効果 " : "注意 " }), guide.caution]) : null,
     comparison ? el("details.flavor-guide-more", [
       el("summary", { text: "装備との詳しい比較" }),
       el("dl.equipment-guide-rows", { dataset: { test: "shop-equip-compare" } }, rows.flatMap(row => [

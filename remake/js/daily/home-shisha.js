@@ -44,7 +44,7 @@ export const HOME_STAMINA = -24;
 export const HOME_RAIN_MASTERY = 1.5;
 /** 作りパートまでの一台が、雨の夜の上乗せに届いたか（雨の日に、吸い出しを適温で出せた）。 */
 export const homeRainBonus = (rainy, cs) => !!rainy && !!cs?.pullDone && !cs.failed && cs.pull?.inZone === true;
-// 窓辺のローテーブルの寄り。その夜に使う台を天板の真ん中に置く（core/scene-art.js の HOME_SHISHA_BG）
+// 寝る前の一服。卓上台は窓辺、ほかはラグの上へ寄る（core/scene-art.js の HOME_SHISHA_BG）
 export const HOME_BG = "res://assets/backgrounds/bg_home_shisha_night.png";
 
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();

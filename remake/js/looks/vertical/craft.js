@@ -17,6 +17,7 @@ import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
+import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
@@ -27,6 +28,7 @@ import { dodgeView } from "./craft/dodge.js";
 import { waterView } from "./craft/water.js";
 import { mixView } from "./craft/mix.js";
 import { pullView } from "./craft/pull.js";
+import { prepareServing, servingScene } from "./craft/serve.js";
 import { packView } from "./craft/pack.js";
 import { holesView } from "./craft/holes.js";
 import { coalCountView } from "./craft/coal-plan.js";
@@ -242,6 +244,7 @@ export function createCraftScene(frame) {
   let rankGrade = "", rankMotion, countMotion;
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownResult, shownGuide;
+  let servingArt;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
@@ -271,7 +274,8 @@ export function createCraftScene(frame) {
     view?.leave?.();
     view?.pic.remove();
     viewDef = nextDef; panel = nextPanel;
-    view = nextDef ? nextDef.create(kit) : null;
+    servingArt = nextDef === pullView ? prepareServing(sessionAtBench(bench)) : null;
+    view = nextDef ? nextDef.create({ ...kit, cs: sessionAtBench(bench) }) : null;
     root.dataset.step = nextDef?.id || "";
     coach.classList.remove("quiet");
     coachText = null;
@@ -383,7 +387,12 @@ export function createCraftScene(frame) {
     const card = panel?.querySelector(":scope > .result-card:not(.done)");
     const button = card?.querySelector(".rc-next");
     if (!card || !button) {
-      if (!result.hidden) { result.hidden = true; shownResult = null; delete root.dataset.result; }
+      if (!result.hidden) {
+        result.hidden = true;
+        shownResult = null;
+        delete root.dataset.result;
+        result.querySelector(".vtc-serve")?.remove();
+      }
       return;
     }
     const report = card.querySelector(".rc-report");
@@ -392,7 +401,7 @@ export function createCraftScene(frame) {
       : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
-      if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+      if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
     }
     const mark = card.querySelector(".rc-evaluation");
     const title = textOf(card.querySelector(".rc-title")), evaluation = textOf(mark), next = textOf(button), disabled = button.disabled;
@@ -400,6 +409,14 @@ export function createCraftScene(frame) {
     setData(root, "result", "on");
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
+    if (shownResult?.card !== card) {
+      result.querySelector(".vtc-serve")?.remove();
+      const cs = servingArt && sessionAtBench(bench);
+      // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
+      if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
+        result.prepend(servingScene(cs, servingArt, title === "提供"));
+      }
+    }
     shownResult = { card, title, evaluation, next, disabled, lines };
     setData(result, "step", panel.dataset.step || "");
     const scored = !!report;

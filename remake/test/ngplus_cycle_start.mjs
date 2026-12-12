@@ -348,18 +348,24 @@ growth.setGrowthPreview(false);
   const cur = newState();
   Object.assign(cur, { chapter: 5, phase: "cleared", kujiTickets: 6 });
   cur.owned = [...cur.owned, "stand_custom", "stand_custom_melty", "stand_custom_engraved"];
+  cur.equip.rig = "stand_custom";
   cur.kuji = { g10000: { order: [0, 1], drawn: 1, emptyDay: null }, g20000: { order: [0, 1, 2], drawn: 2, emptyDay: null } };
   setState(cur); save();
   const kujiPkg = buildCarryPackage(cur);
   const kujiNext = startNextCycle(kujiPkg, { fromCycle: 1 });
   assert.equal(kujiNext.kujiTickets, 6, "くじ券は持ち越す");
+  assert.equal(kujiNext.flags._sumi_rig_returned, true, "自分の台を引き継ぐと卓上台を借りない");
   assert.ok(kujiNext.owned.includes("stand_custom"), "店で買える特注台は従来どおり持ち越す");
+  assert.equal(kujiNext.equip.rig, "stand_custom", "持ち越す台の装備は保つ");
   for (const id of KUJI_ONLY_EQUIPMENT) assert.ok(!kujiNext.owned.includes(id), `${id} は持ち越さない`);
   assert.deepEqual(Object.keys(kujiNext.kuji), ["g10000"], "ほかのくじの箱は持ち越し、限定台くじの箱は作り直す");
   // 手で作った・古い形のパッケージでも持ち越さない
-  const handMade = startNextCycle({ ...kujiPkg, owned: [...kujiPkg.owned, "stand_custom_tosu"],
+  const handMade = startNextCycle({ ...kujiPkg, owned: [...kujiPkg.owned, "stand_custom_tosu", "home_rig_set"],
+    equip: { ...kujiPkg.equip, rig: "stand_custom_tosu" },
     kuji: { ...kujiPkg.kuji, g20000: { order: [0], drawn: 0, emptyDay: null } }, kujiTickets: 9 }, { fromCycle: 1 });
   assert.ok(!handMade.owned.includes("stand_custom_tosu"));
+  assert(!handMade.owned.includes("home_rig_set"));
+  assert(!Object.hasOwn(handMade.equip, "rig"), "持ち越せない台は自動選択に戻す");
   assert.ok(!("g20000" in handMade.kuji));
   assert.equal(handMade.kujiTickets, 9);
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));

@@ -2,7 +2,6 @@
 import { loadSeBuffer, recordedVoice, SE } from "../core/audio.js";
 
 const RAIN = "astra_water/rain.wav";
-const PIPE = "img/ui/scene_props/shisha_c_station.webp";
 
 export function warmOpening(rainy) {
   void loadSeBuffer("axe_throw/cue_drum.wav");
@@ -12,7 +11,7 @@ export function warmOpening(rainy) {
 
 export function prepareOpening() {
   // 読み込み漫画の間に絵を用意。天候はここで抽選せず、作業台が確定した値を使う。
-  for (const url of [PIPE, "img/backgrounds/bg_tonari_inside_night.webp", "img/ui/transitions/smoke/haze.webp"]) {
+  for (const url of ["img/backgrounds/bg_tonari_inside_night.webp", "img/ui/transitions/smoke/haze.webp"]) {
     new Image().src = url;
   }
 }
@@ -48,8 +47,7 @@ export async function playOpening(rainy, billing = "") {
   scene.setAttribute("role", "status");
   scene.innerHTML = `<div class="ao-art" aria-hidden="true">
     ${dial}
-    <img src="${PIPE}" alt="">
-    <i class="ao-haze"></i><i class="ao-coal"></i>
+    <i class="ao-haze"></i>
     ${Array.from({ length: 12 }, (_, i) =>
       `<i class="ao-ember" style="--x:${i * 37 % 53 - 26}cqw;--d:${i * 97 % 470}ms"></i>`).join("")}
   </div>

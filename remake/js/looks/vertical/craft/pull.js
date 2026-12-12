@@ -1,5 +1,6 @@
 // 半円の帯と針は、本編の成功帯・虹に届く範囲・針位置を表示する。
 import { el } from "../../../core/util.js";
+import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
@@ -20,7 +21,7 @@ export const pullView = {
     ...lines.map(say => ({ target: "gauge", say })),
     ...extras.map(line => ({ target: "gauge", ...line })),
   ],
-  create() {
+  create({ cs }) {
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
     // 調整を吸わずに戻した結果では、ホースをくわえた絵ではなく、炭焼きと同じトングを持つ立ち姿（stand）にする
     const pic = el("div.vtc-pull-art", [["hold", "craft-pull-hajime"], ["rest", "craft-pull-hajime-exhale"], ["stand", "craft-coal-hajime"]].map(([pose, file]) =>
@@ -55,7 +56,8 @@ export const pullView = {
         RUNAWAY_ALERT_MS + RUNAWAY_ALERT_FADE_MS));
     }
     const actions = el("div.vtc-pull-actions");
-    const ctrl = el("div.vtc-pull-controls", [legend, runawayAlert, gauge, life, actions]);
+    const rig = el("span.vtc-pull-rig", { hidden: true });
+    const ctrl = el("div.vtc-pull-controls", [rig, legend, runawayAlert, gauge, life, actions]);
     let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
     let lastDeg = "";
     const rotatePointer = (at) => {
@@ -118,6 +120,12 @@ export const pullView = {
           sourceBench = play.closest(".bench");
           sourceBench.setAttribute("data-portrait-pull", "");
           sourcePlay = play;
+          const bonus = play.dataset.rigBonus;
+          rig.hidden = !bonus;
+          if (bonus) rig.replaceChildren(
+            el("span", { text: DB.equipById[cs?.equip?.rig]?.name || "台の効果" }),
+            el("b", { text: `針の往復時間＋${bonus}%` }),
+          );
           play.addEventListener("pull-inhale", endPose);
           play.addEventListener("pull-exhale", exhale);
           sourceDial = dial;

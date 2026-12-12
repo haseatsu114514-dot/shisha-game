@@ -2,6 +2,7 @@ import { coalShape } from "../craft/coals.js";
 import { equipmentBaseArt, equipmentFamilyName, equipmentFinish, equipmentStyle } from "../craft/equipment-style.js";
 import { storeLogo } from "../core/store-logos.js";
 import { rokuroArt, rokuroFamily, rokuroShape } from "../core/rokuro.js";
+import { closeSumiRigLoan, equippedRigId, isOwnedRig, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
 import { spendableMoney } from "../core/travel-budget.js";
 // Dr.fookah（問屋街の卸直営店）。フレーバー・機材の売り買いは時間を使わない。
 // 2階のショールーム（凛想）へ上がると1行動使う。
@@ -10,7 +11,7 @@ import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME,
 import { el, yen, sleep } from "../core/util.js";
 import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
 import { DB, bgUrl, img, makingUrl } from "../core/data.js";
-import { TOURNAMENT_STAND } from "../core/scene-art.js";
+import { TABLETOP_STAND, TOURNAMENT_STAND } from "../core/scene-art.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
@@ -83,9 +84,10 @@ export function ownedFlavorIds() {
     .filter((id) => ownsFlavor(id) && DB.flavorById[id] && (DB.flavorById[id].leaf || "blond") === "blond");
 }
 
-/** 店頭は3タイプに属するハガル・HMDと、フラット・キューブの炭を扱う。 */
+/** 店頭はハガル・HMD・炭と、店の品揃えに応じた通常のシーシャ台を扱う。 */
 export function forSale(item, chapter = 1, current = chapter) {
   if (!item || item.not_for_sale) return false;
+  if (item.type === "homeware") return item.buy_price > 0 && item.chapter_min <= chapter;
   const isCharcoal = item.type === "charcoal";
   const stocked = isCharcoal ? isCoal(item.id) : !!equipmentStyle(item)?.[item.type];
   // PROの炭は第3章から、どの店でも買える。
@@ -100,6 +102,8 @@ export const sellable = (e) => !!e && !e.unsellable && !isCoal(e.id) && !Object.
 export function sellEquipment(id) {
   const e = DB.equipById[id];
   if (!e || !state.owned.includes(id) || !sellable(e)) return false;
+  // 最後の台を手放しても卓上台を借り直さない。
+  if (e.type === "homeware") closeSumiRigLoan(state);
   state.owned = state.owned.filter((x) => x !== id);
   addMoney(e.sell_price);
   return true;
@@ -116,18 +120,18 @@ const FLAVOR_BOXES = [
 const BOWL_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
-function equipmentArtwork(item) {
+export function equipmentArtwork(item) {
   if (!item) return null;
   if (item.type === "charcoal") return SHOP_EQUIPMENT_ART[coalShape(item.id) + "_charcoal"];
-  if (item.id === "home_rig_pro") {
-    const { file, crop, size } = TOURNAMENT_STAND;
+  if (item.id === "home_rig_pro" || item.id === "home_rig_set") {
+    const { file, crop, size } = item.id === "home_rig_pro" ? TOURNAMENT_STAND : TABLETOP_STAND;
     return { url: img(`ui/scene_props/${file}`), box: crop, size };
   }
   const base = DB.equipById[equipmentBaseArt(item)] || item;
   const key = base.art || base.id;
   if (SHOP_EQUIPMENT_ART[key]) return SHOP_EQUIPMENT_ART[key];
   const file = rokuroArt(rokuroShape(item.id), rokuroFamily(item.id))?.cool ?? BOWL_ART[key];
-  const bounds = DB.manifest.makingBox?.[file];
+  const bounds = DB.manifest?.makingBox?.[file];
   if (!bounds) return null;
   // Normalize the source to one unit of height so the same crop fits the card and its detail.
   const [left, top, right, bottom, aspect] = bounds;
@@ -330,18 +334,20 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     };
     const detail = (item, flavor) => {
       if (!live()) return;
-      const current = !flavor && DB.equipById[state.equip[item.type]];
+      const rig = item.type === "homeware";
+      const currentId = rig ? equippedRigId(state) : state.equip[item.type];
+      const current = !flavor && (!rig || isOwnedRig(state, currentId)) && DB.equipById[currentId];
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       modal({ title: shopProductName(item), className: "shop-dialog", body: el("div.shop-detail", [
         productArt(item, flavor, 112, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
         el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
         el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
-          : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
+          : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
         boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会が同じ形の通常炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
-        current ? el("p.shop-current", { text: `装備中：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
+        current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || "") })
           : equipmentGuide(item, current?.id),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });
@@ -467,8 +473,11 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       // Dr.fookah のサービス: 1回の会計の5,000円ごとに、くじ券を1枚（GCH27・2026-12-04 オーナー「5000円買い物ごとにくじ券あげてもいいかもサービスで」）。
       // 払った額（店の経費の分は除く）で数える。くじを引いたお金は数えない（くじのタブには会計が無い）
       const service = grantKujiTickets(Math.floor(total / SHOP_TICKET_YEN), "shop_service");
+      const returned = closeSumiRigLoan(state);
       cart.clear(); save(); SE.money();
-      toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", { kind: "good" }); render();
+      toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", { kind: "good" });
+      if (returned) toast(SUMI_RIG_RETURN_NOTICE, { ms: 3200 });
+      render();
     }
     async function showOrder() {
       if (!live() || confirming) return;

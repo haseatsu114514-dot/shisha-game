@@ -1411,6 +1411,10 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   display: grid; grid-template-columns: 50px 5em 1fr; gap: 5px; align-items: center; min-height: 48px; border-top: 1px solid var(--hairline);
 }
 .vt-shell[data-sheet="menu"] .s-dm-gear-line .rs-crop { height: min(32px, calc(46px / var(--crop-ar, 1))); justify-self: center; }
+/* 台を含む4行でも手帳の「装備を変更」まで見せる。 */
+@media (max-height: 640px) {
+  .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-gear-line { min-height: 38px; }
+}
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-change { margin: 8px 14px 14px; background: var(--violet); color: white; align-items: center; justify-content: center; font-weight: 700; min-height: 44px; }
 
 /* 育成。盤ごとに絵・効果・進み具合を横一列にまとめる。 */
@@ -1490,6 +1494,10 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .s-dm-flavor .rs-pip { border-radius: 50%; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-equip-slot .rs-crop { align-self: center; width: auto; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-equip-slot:not(.s-dm-equip-coal) { align-items: center; text-align: center; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-equip-slot.s-dm-equip-rig {
+  display: grid; grid-template-columns: auto 21px minmax(0, 1fr) auto; gap: .4em; padding-inline: .65em; text-align: left;
+  text-wrap: balance;
+}
 .vt-shell[data-sheet="menu"] .s-dm-loadout-picker .s-opt:has(.s-opt-badge):enabled { background: #f5f0ff; border-color: #a990db; }
 .vt-shell[data-sheet="menu"] .s-dm-loadout-picker .s-opt-badge { font-weight: 700; }
 .vt-shell[data-sheet="menu"] .s-dm-person .s-rel-lover { background: #ffedf4; color: #a82f61; border-color: #ffd3e5; }

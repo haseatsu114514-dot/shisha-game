@@ -1,5 +1,6 @@
 // 日付固定の予定と、休養で見送った夜の予定を分ける。台本・報酬は章側が実行する。
 import { state, save } from "../core/state.js";
+import { pickHomeRigId } from "../core/home-rig-pick.js";
 import { atChapterFinalDay } from "../core/chapter-clock.js";
 
 export const restingToday = () => state.restDay?.chapter === state.chapter
@@ -83,7 +84,7 @@ export function fixedNightVisitBlock(events, spot) {
     const mandatory = !postponeable(ev) || deadlined(ev) && ev.deadline <= state.day;
     if (mandatory && ev.pin === spot.id) {
       // #1044 A08: 説明欄が通常の「一服／シフト」のままだと、何がいつ使えないか迷う。
-      const homeRig = (state.owned || []).some(id => id === "home_rig_set" || id === "home_rig_pro");
+      const homeRig = pickHomeRigId(state.owned);
       return {
         ok: false,
         why: "この後もtonariに行くから、今は別のところにしよう",

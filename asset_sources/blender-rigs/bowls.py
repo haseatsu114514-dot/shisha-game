@@ -1,0 +1,290 @@
+"""Hand-thrown bowls for heads.py. Tray at z=0, grommet at 1.4, heat manager at 9 cm.
+See docs/shisha_reference.md §4.2, bowl-phunnel-glazed-01, bowl-solaris-suyaki-01
+and bowl-silicone-black-01. Straight and phunnel pairs share their outer profile.
+人物　なし
+場面　完成品を提供するときのハガル。内側はヒーマネで隠れる
+台　　render.py の各機種。皿から1.4 cmのパッキン上に脚が乗る
+HMD　 heat.py の各モデルが共通の口縁に載る。リッドのみ口を覆う
+炭　　選択したヒーマネの内側に入る。ハガルには直接置かない
+ホース 台の右側面から奥を経て手前のハンドルまで1本
+吸い口 チップなし
+構図　台と正対し全体は10度、拡大時は32度の俯瞰。背景透過
+"""
+from itertools import pairwise
+from math import cos, pi, sin, tau
+
+from render import cable, finish, lathe, mesh, rgb, rim
+
+# Wheel profiles, bottom to top (height, radius). The adapter and the raised lip
+# are common to all the finishes, including the slim sizes of the two lids.
+SILICONE = [
+    (1.58, 1.93), (1.76, 1.97), (1.97, 1.94), (2.13, 1.79), (2.32, 1.78),
+    (4.27, 1.53), (4.99, 1.48), (5.4, 1.53), (5.78, 1.66), (6.2, 1.98),
+    (7.21, 3.49), (7.57, 3.83), (7.97, 4), (8.38, 4.02), (8.55, 4.09),
+]
+CLAY = [
+    (1.54, 1.94), (1.7, 2.23), (1.91, 2.34), (2.12, 2.33), (2.43, 2.25),
+    (4.12, 1.98), (4.74, 1.96), (5.24, 2.03), (5.57, 2.24), (5.89, 2.66),
+    (6.25, 3.38), (6.57, 3.83), (6.86, 3.97), (7.19, 4.01), (8.52, 4.08),
+]
+LOTUS = [
+    (1.54, 2.02), (1.74, 2.22), (1.97, 2.22), (2.17, 2.07), (2.35, 1.91),
+    (2.84, 1.73), (3.62, 1.63), (4.37, 1.6), (4.86, 1.67), (5.25, 1.83),
+    (5.38, 2.02), (5.54, 2.06), (5.69, 1.98), (5.81, 2.03), (6.02, 2.32),
+    (6.56, 3.61), (6.78, 3.94), (7.05, 4.1), (7.37, 4.15), (8.51, 4.18),
+]
+PHUNNEL = [
+    (1.51, 2.04), (1.67, 2.18), (1.84, 2.14), (2.03, 1.94), (2.28, 1.86),
+    (3.8, 1.52), (4.55, 1.47), (5.03, 1.5), (5.38, 1.64), (5.76, 1.91),
+    (6.16, 2.5), (6.98, 3.94), (7.24, 4.15), (7.43, 4.19), (8.57, 4.2),
+]
+CUP = {
+    "tsutsu": [(4.19, 1.65), (4.47, 2), (4.86, 3.09), (5.2, 3.57), (5.59, 3.72), (8.56, 3.99)],
+    "wan": [(4.49, 1.6), (4.82, 1.79), (5.23, 2.43), (5.8, 3.29), (6.51, 3.87), (7.25, 4.12), (8.55, 4.18)],
+    "hira": [(4.88, 1.48), (5.46, 1.58), (5.88, 1.92), (6.52, 2.95), (7.23, 4.06), (7.47, 4.22), (8.57, 4.22)],
+}
+BOWLS = {
+    "silicone_bowl": SILICONE, "suyaki_hagal": CLAY, "hagal_80beat": PHUNNEL, "moon_phunnel": LOTUS,
+    "obsidian_straight": CLAY, "celestial_phunnel": LOTUS, "nightside_premier_hagal": PHUNNEL,
+    "kumogama_phunnel": PHUNNEL, "frost_silicone": SILICONE,
+}
+for key, wall in CUP.items():
+    for suffix in ("", "_phunnel"):
+        BOWLS["rokuro_" + key + suffix] = [
+            (1.58, 1.96), (1.76, 2.06), (2, 2.01), (2.22, 1.85), (3.21, 1.65), *wall,
+        ]
+
+# Gradients through a glaze pool. The dark ends contact the post and the underside of the lid.
+COLORS = {
+    "moon_phunnel": "152439 1f5380 d9eeee fff8e3 f2f2e9 84bfde 265e9e 163a74 9cd7e7 fdf4de 34506a",
+    "celestial_phunnel": "072024 063233 0b6964 6be2b3 228b79 034749 042534 0e615c 4bc297 95f3c8 183732",
+    "obsidian_straight": "160f18 23162d 412c5b 100c1e 181426 332044 110f1b 1c1521 483051 211a2e 130e14",
+    "nightside_premier_hagal": "090718 191127 342451 131731 0a0e18 1d2843 090919 191839 37204f 0a1734 0a0513",
+    "kumogama_phunnel": "45231b 946c4b 5a4436 396959 6a9972 9ec993 365744 153f36 537851 dce6aa 385243",
+    "hagal_80beat": "221020 693768 ab79a7 3d2440 2c1637 481c43 2c1630 723351 743a69 b891a4 302732",
+    "silicone_bowl": "0b0a0d 16171d 26232d 212027 212026 24232a 18161c 27262b 19181e 2d2c35 0b0b0d",
+    "frost_silicone": "13314e 236493 489fb6 80d4df 378aba 277cab 21516b 367ca1 81cbdd adf3f7 103755",
+    "suyaki_hagal": "44190a 9a3b16 cb652c d98347 c36936 b35223 7d3415 c9652e e79058 b9471c 542014",
+    "rokuro": "4c3224 955133 294359 186085 152f49 105078 1b6091 13344e 226c93 5ea6ab 3b2020",
+    "rokuro_phunnel": "472a1e a7704e 84bec7 143964 0f456d 196793 0c2f55 255983 2096a0 91e0dc 4c2725",
+}
+
+
+def surface(kind):
+    """Break the colour bands with glaze runs, mineral flecks and a fine granular relief."""
+    silicone = "silicone" in kind
+    bare = kind == "suyaki_hagal"
+    palette = COLORS[kind].split()
+    mat = finish("Fired finish · " + kind, palette[3], 0, .61 if bare else .49 if silicone else .25)
+    tree = mat.node_tree
+    bs = tree.nodes["Principled BSDF"]
+    bs.inputs["Coat Weight"].default_value = .015 if bare or silicone else .38
+    bs.inputs["Coat Roughness"].default_value = .23
+
+    def node(tag, x, y):
+        n = tree.nodes.new("ShaderNode" + tag)
+        n.location = (x, y)
+        return n
+
+    link = tree.links.new
+    uv = node("TexCoord", -1410, 110).outputs["Generated"]
+    height = node("SeparateXYZ", -1200, 200)
+    link(uv, height.inputs[0])
+    stretch = node("VectorMath", -1200, -60)
+    stretch.operation = "MULTIPLY"
+    stretch.inputs[1].default_value = (1, 1, .4)
+    link(uv, stretch.inputs[0])
+    noise = node("TexNoise", -990, -50)
+    noise.inputs["Scale"].default_value = 9
+    noise.inputs["Detail"].default_value = 4
+    link(stretch.outputs[0], noise.inputs[0])
+    drift = node("Math", -760, -30)
+    drift.operation = "MULTIPLY_ADD"
+    amount = .025 if bare or silicone else .18 if kind == "moon_phunnel" else .42
+    link(noise.outputs["Fac"], drift.inputs[0])
+    drift.inputs[1].default_value, drift.inputs[2].default_value = amount, -.5 * amount
+    level = node("Math", -569, 255)
+    level.operation = "ADD"
+    link(drift.outputs[0], level.inputs[0])
+    link(height.outputs["Z"], level.inputs[1])
+    tint = node("ValToRGB", -390, 270)
+    stops = tint.color_ramp.elements
+    stops.remove(stops[1])
+    for i, color in enumerate(palette):
+        z = [0, .055, .105, .205, .345, .45, .56, .68, .83, .93, 1][i]
+        s = stops.new(z) if i else stops[0]
+        s.position, s.color = z, rgb(color)
+    link(level.outputs[0], tint.inputs[0])
+    speck = node("TexNoise", -835, -290)
+    link(uv, speck.inputs[0])
+    speck.inputs["Scale"].default_value = 118 if silicone else 82
+    speck.inputs["Detail"].default_value = 2
+    rough = node("Bump", -288, -340)
+    rough.inputs["Strength"].default_value = .39 if bare else .15
+    rough.inputs["Distance"].default_value = .042 if bare else .016
+    link(speck.outputs["Fac"], rough.inputs["Height"])
+    link(rough.outputs[0], bs.inputs["Normal"])
+    flecks = node("ValToRGB", -575, -205)
+    flecks.color_ramp.elements[0].position = .264
+    flecks.color_ramp.elements[0].color = rgb("38261c" if bare else "25323d")
+    flecks.color_ramp.elements[1].position = .35
+    link(speck.outputs["Fac"], flecks.inputs[0])
+    mix = node("MixRGB", -80, 228)
+    mix.blend_type = "MULTIPLY"
+    mix.inputs[0].default_value = .14 if silicone else .74
+    link(tint.outputs[0], mix.inputs[1])
+    link(flecks.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], bs.inputs["Base Color"])
+    return mat
+
+
+def bowl(name):
+    """Wheel throw the cup, then add the slip, inset bands and hand-painted details."""
+    profile = BOWLS[name]
+    kind = name
+    if name.startswith("rokuro_"):
+        kind = "rokuro_phunnel" if name.endswith("_phunnel") else "rokuro"
+    body = surface(kind)
+    width = profile[-1][1]
+    outer = [
+        (1.4, profile[0][1] - .24), *profile, (8.84, width + .03), (9.04, width),
+        (9.13, width - .09), (9.16, width - .23),
+    ]
+    # A real opening and a tapered hole for the adapter, with a thick lip under the manager.
+    inner = [(9.16, width - .54), (9.09, width - .65), (8.91, width - .73),
+             (8.11, width - .87), (7.76, width - 1.01), (7.49, width - 1.49)]
+    if name.endswith("_straight") or name == "suyaki_hagal" or kind == "rokuro":
+        inner += [(7.45, .01), (6.92, .01)]
+    else:
+        inner += [(7.46, 1.59), (7.55, 1.21), (8.68, .94), (8.76, .83), (8.72, .64)]
+    cup = lathe("Thrown bowl", outer + inner + [(6.84, .72), (3.88, .87), (1.52, 1.32),
+                                                (1.4, 1.39), outer[0]], body, n=144)
+
+    def radius(z):
+        for (a, r), (b, s) in pairwise(outer):
+            if z <= b:
+                return r + (s - r) * (z - a) / (b - a)
+        return width
+
+    def point(a, z, outset=.024):
+        r = radius(z) + outset
+        return r * sin(a), -r * cos(a), z
+
+    def trim(material, *rows):
+        for z, size in rows:
+            rim(z, radius(z) - size * .17, size, material)
+
+    def fluted(count, amount, twist=0):
+        for v in cup.data.vertices:
+            x, y, z = v.co
+            if 1.95 < z < 6.26 and x * x + y * y > 2:
+                a = -pi + tau * (v.index % 144) / 144
+                factor = 1 + amount * cos(count * a + twist * z) * min(1, z - 1.95, 6.26 - z)
+                v.co.x *= factor
+                v.co.y *= factor
+
+    def jewel(label, offset, height, w, h, mat):
+        # Four-point enamel star curved onto the piece, with a slightly raised ridge.
+        pts = [point(offset, height, .073)]
+        for k in range(8):
+            a = k * pi / 4
+            scale = .29 if k % 2 else 1
+            pts.append(point(offset + cos(a) * w * scale / radius(height), height + sin(a) * h * scale))
+        mesh(label, pts, [(0, i + 1, (i + 1) % 8 + 1) for i in range(8)], mat, False)
+
+    def scroll(mat, z, count, amount, size, phase=0):
+        wire = []
+        for k in range(240):
+            a = tau * k / 240
+            wire.append(point(a, z + amount * cos(count * a + phase), .01))
+        cable("Slip trail", wire, size, mat, loop=True)
+
+    def satin(tag, tone):
+        mat = finish(tag, tone, 0, .61)
+        mat.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .02
+        return mat
+
+    if "silicone" in name:
+        frost = kind == "frost_silicone"
+        rubber = satin("Soft-touch moulding", "93e6ea" if frost else "2a2730")
+        trim(rubber, (1.85, .084), (5.38, .083), (7.93, .074), (8.58, .088))
+        fluted(18 if frost else 24, .059 if frost else .039, 1.55 if frost else 0)
+        if frost:
+            for i in range(16):
+                jewel("Ice crystal", tau * i / 16, 8.23, .38, .29, rubber)
+        else:
+            scroll(rubber, 7.49, 19, .19, .073)
+        return
+
+    if name == "suyaki_hagal":
+        ochre = satin("Burnished earth", "bc5a30")
+        umber = satin("Smoked clay", "743311")
+        trim(ochre, (1.96, .083), (2.42, .071), (5.14, .06), (7.06, .101), (8.41, .085))
+        trim(umber, (2.29, .035), (5.28, .034), (7.2, .046), (8.21, .048))
+        for phase in (0, pi):
+            scroll(umber, 7.72, 11, .29, .039, phase)
+        for i in range(22):
+            jewel("Stamped clay", tau * i / 22, 7.72, .18, .147, umber)
+        return
+
+    if kind.startswith("rokuro"):
+        oxide = satin("Clay edge", "a76243")
+        blue = finish("Blue slip", "9bd6de" if kind.endswith("phunnel") else "265579")
+        trim(oxide, (1.75, .079), (8.88, .063))
+        trim(blue, (2.06, .046), (7.98, .078), (8.54, .084))
+        for i in range(3):
+            scroll(blue, 2.39 + i * .22, 2, .064, .054, .55 * i)
+        if kind.endswith("phunnel"):
+            scroll(blue, 7.5, 8, .235, .05)
+        return
+
+    gold = finish("Honey gold", "ffbf59", .78, .26)
+    platinum = finish("Pale gold", "ffe9b1", .66, .2)
+    trim(gold, (1.77, .074), (2.11, .05), (8.79, .059))
+    if name == "moon_phunnel":
+        cobalt = finish("Cobalt liner", "103768", .15, .25)
+        trim(gold, (5.47, .088), (7.15, .07), (8.19, .047))
+        trim(cobalt, (2.25, .048), (5.32, .05), (7.44, .066))
+        # The waxing crescent and its fine outline follow the curvature of the foot.
+        for mat, scale, rise in [(cobalt, 1.09, .025), (gold, 1, .053)]:
+            edge, faces = [], []
+            for i in range(41):
+                t = -1 + i / 20
+                z = 3.73 + scale * t
+                for x in (-.58, -.19):
+                    arc = x * max(0, 1 - t * t)**.57 + .199 * t * t + .12 * t
+                    edge.append(point(arc * scale, z, rise))
+                if i:
+                    j = i * 2
+                    faces.append((j - 2, j - 1, j + 1, j))
+            mesh("Moon inlay", edge, faces, mat)
+        jewel("North star", .24, 3.69, .36, .48, gold)
+        jewel("North star", .24, 3.69, .17, .32, platinum)
+        for i in range(18):
+            jewel("Falling lights", tau * i / 18, 7.85, .23, .26, gold)
+    elif name == "celestial_phunnel":
+        trim(gold, (5.42, .074), (7.03, .069), (8.31, .057))
+        fluted(18, .034, 2.6)
+        for phase in (0, pi):
+            scroll(gold, 7.72, 7, .48, .046, phase)
+        for i in range(14):
+            jewel("Star", tau * i / 14, 7.72, .34, .36, platinum)
+    elif name == "obsidian_straight":
+        fluted(16, .074, 0)
+        copper = finish("Copper foil", "bc603b", .76, .27)
+        trim(copper, (5.79, .075), (7.01, .103), (8.21, .058))
+        for i in range(15):
+            jewel("Flint", tau * i / 15, 7.64, .45, .42, gold)
+    elif name == "nightside_premier_hagal":
+        trim(platinum, (4.96, .067), (7.29, .066), (8.36, .048))
+        for i in range(20):
+            jewel("Meteor", tau * i / 20, 7.83, .29, .43 if i % 2 == 0 else .17, platinum)
+        scroll(gold, 3.57, 2, .85, .045)
+    elif name == "kumogama_phunnel":
+        trim(platinum, (7.46, .05), (8.34, .052))
+        for i in range(3):
+            scroll(platinum, 7.68 + i * .184, 6, .14, .039, .58 * i)
+    else:
+        lilac = finish("Lilac slip", "cba1ce", 0, .27)
+        trim(lilac, (2.31, .055), (7.71, .073), (8.12, .053))
+        fluted(12, .043)

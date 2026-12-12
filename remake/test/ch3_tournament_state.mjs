@@ -148,7 +148,7 @@ assert.equal(p.voted, 0);
 assert.equal(p.defeatRead, false, "A new failed attempt must be able to read its own defeat scene");
 assert.deepEqual(resources(value), resources(before));
 assert.equal(p.history.length, 1);
-assert.equal(CH3_PRIZE, 150000, "decided chapter 3 prize");
+assert.equal(CH3_PRIZE, 90000, "decided chapter 3 prize");
 assert.equal(value.money, before.money + (result.win ? CH3_PRIZE : 0), "prize follows the recorded result and survives retry");
 for (const key of ["tournament", "lovers", "contacts", "inbox", "keepsakes", "relationshipMemories"]) {
   assert.deepEqual(value[key], before[key], key);
@@ -163,6 +163,7 @@ for (const [quality, expectedWin] of [[98, true], [25, false]]) {
   const moneyBefore = caseState.money;
   const outcome = recordResult(caseState, quality);
   assert.equal(outcome.win, expectedWin);
+  assert.equal(caseProgress.prizeReceived, expectedWin ? CH3_PRIZE : undefined, "receipt for the winner only");
   assert.equal(outcome.rank, standings(caseProgress).find(row => row.id === "hajime").rank);
   assert.equal(caseState.money, moneyBefore + (expectedWin ? CH3_PRIZE : 0), "prize only on a win");
   recordResult(caseState, quality);
@@ -355,7 +356,7 @@ for (const chapter of [2, 3]) {
     .replace(/from "(\.[^"]+)"/g, (_, path) => `from "${new URL(path, url).href}"`);
   source += `\nimport { MAX_MONEY as legacyMaxMoney } from "${new URL("../core/rules.js", url).href}";\n`;
   const oracle = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
-  const amount = chapter === 2 ? 100000 : 150000;
+  const amount = actual[`CH${chapter}_PRIZE`];
   const prizeBase = newState();
   for (const money of [undefined, null, 0, -1000000, -amount, -1, 0.4, 0.5, 100, MAX_MONEY - amount,
     MAX_MONEY - 0.5, MAX_MONEY, MAX_MONEY + 1, NaN, Infinity, -Infinity, "100", "", false, true, 1n, Symbol("money")])
@@ -393,7 +394,8 @@ console.log(`PASS: ${prizeCases} chapter2/3 legacy prize comparisons, repeat and
 
 // Receipt tracks the credited amount at the cap. Old paid saves have no receipt and stay untouched.
 const { payTournamentPrize } = await import("../js/chapters/tournament-prize.js");
-for (const amount of [100000, 200000]) {
+const { CH2_PRIZE } = await import("../js/chapters/ch2-tournament-state.js");
+for (const [amount, formerAmount] of [[CH2_PRIZE, 100000], [CH3_PRIZE, 150000]]) {
   const capped = { money: MAX_MONEY - 99 }, progress = { prizePaid: false };
   payTournamentPrize(capped, progress, 1, amount);
   assert.equal(capped.money, MAX_MONEY);
@@ -405,4 +407,8 @@ for (const amount of [100000, 200000]) {
   payTournamentPrize(legacy, oldProgress, 1, amount);
   assert.equal(legacy.money, 25000, "old winner gets no retroactive award");
   assert.equal(oldProgress.prizeReceived, undefined, "old receipt remains unknown");
+  const paid = { money: 25000 + formerAmount }, receipt = { prizePaid: true, prizeReceived: formerAmount };
+  payTournamentPrize(paid, receipt, 1, amount);
+  assert.equal(paid.money, 25000 + formerAmount, "a previous payout is never adjusted");
+  assert.equal(receipt.prizeReceived, formerAmount, "keep the original amount for the result screen");
 }

@@ -1605,9 +1605,17 @@ await suite("look_vertical", async (check) => {
     await menu("change").tap();
     await menu("slot-bowl").waitFor();
     assert.equal(await tab("items").getAttribute("aria-pressed"), "true");
+    assert(await menu("slot-rig").isDisabled(), "自分の台がない時は支給台を表示するだけ");
+    assert.match(await menu("slot-rig").innerText(), /大会支給/);
     await menu("slot-bowl").tap();
+    const model = page.locator(".vt-loadout-name");
+    assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
+    await page.locator(t("vt-loadout-suiha")).tap();
+    assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
+    assert.equal(await page.locator(t("sheet-opt-silicone_bowl")).locator("b").textContent(), await model.textContent());
     await menu("gear-back").tap();
     await menu("slot-bowl").waitFor();
+    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.equip.bowl), "silicone_bowl", "仕上げ見本は装備を変えない");
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
@@ -1633,6 +1641,48 @@ await suite("look_vertical", async (check) => {
     await body.locator(".s-dm-perk").first().waitFor();
     assert.equal(await body.locator(".s-dm-perk").count(), 3);
     assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await pressA(page);
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
+  await check("menu-rig-equipment", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 3, day: 5, recipes: { sumi_basic: { day: 3 } } });
+      s.owned.push("home_rig_set", "stand_stainless", "stand_custom");
+      document.body.dataset.screen = "daily";
+      void (await import("./js/daily/menu.js")).openMenu({ canSave: () => true });
+    });
+    const slot = page.locator(t("sheet-menu-slot-rig"));
+    const steel = page.locator(t("sheet-opt-stand_stainless"));
+    const saved = () => page.evaluate(async () => {
+      const { flushPendingSave, peekSave } = await import("./js/core/state.js");
+      flushPendingSave();
+      return peekSave()?.equip.rig;
+    });
+    await page.locator(t("sheet-menu-loadout")).tap();
+    const change = page.locator(t("sheet-menu-change"));
+    const button = await change.boundingBox();
+    const panel = await page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body').boundingBox();
+    assert(button.y + button.height <= panel.y + panel.height + 1, "台を含む4行でも装備変更ボタンまで見える");
+    await change.tap();
+    assert.match(await slot.innerText(), /特注台[\s\S]*自動/);
+    await slot.tap();
+    assert.equal(await page.locator(t("sheet-opt-home_rig_set")).count(), 0, "家専用のミャアは選べない");
+    await steel.tap();
+    assert.match(await page.locator(".vt-loadout-note").innerText(), /吸い出し/);
+    await page.locator(t("sheet-menu-gear-back")).tap();
+    assert.match(await slot.innerText(), /特注台[\s\S]*自動/, "見本を開いただけでは装備を変えない");
+    await slot.tap();
+    await steel.tap();
+    await page.locator(t("vt-loadout-ok")).tap();
+    assert.match(await slot.innerText(), /ステンレス[\s\S]*装備中/);
+    assert.equal(await saved(), "stand_stainless");
+    await slot.tap();
+    await page.locator(t("sheet-menu-rig-auto")).tap();
+    assert.match(await slot.innerText(), /特注台[\s\S]*自動/);
+    assert.equal(await saved(), undefined);
     await pressA(page);
     await page.locator(".dmenu").waitFor({ state: "detached" });
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
@@ -3040,9 +3090,13 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   async function rotateBench(page) {
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => !document.documentElement.dataset.vt);
+    // 縦専用の現在は外枠を維持し、横向きの間は操作を回転案内で覆う。
+    await page.waitForFunction(() => document.documentElement.dataset.rotateGuard === "true");
+    assert(await page.locator("#rotate-hint .portrait-required").isVisible());
     await page.setViewportSize(TALL.viewport);
+    await page.waitForFunction(() => !document.documentElement.dataset.rotateGuard);
     await waitScene(page, "craft");
+    await assertCraftShell(page, "rotation");
   }
   const pullSpokes = page => page.locator(".vtc-pull-bands .vtc-pull-lines");
   const assertEvenPullSpokes = async (page, divisions) => {
@@ -3359,10 +3413,8 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(clearances.leaves, [true, true, true, true, true], JSON.stringify(clearances));
     assert.equal(await page.locator(t("vt-craft-rank")).textContent(), "");
     assert(await serve.isDisabled());
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => !document.querySelector(".bench[data-portrait-pull]")
-      && getComputedStyle(document.querySelector(".pull-play")).contentVisibility !== "hidden");
-    await page.setViewportSize(TALL.viewport);
+    await rotateBench(page);
+    assert.equal(await page.locator(".bench[data-portrait-pull]").count(), 1);
     await page.waitForFunction(() => {
       const pointer = document.querySelector(".vtc-pull-pointer");
       if (!pointer || getComputedStyle(document.querySelector(".pull-play")).contentVisibility !== "hidden") return false;
@@ -3383,9 +3435,76 @@ await suite("look_vertical", async (check) => {
     }
     await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供」"));
     assert.match(await serve.innerText(), /提供/);
+    const presentation = page.locator(t("vt-craft-serve"));
+    assert.equal(await presentation.count(), 0);
     await serve.tap();
+    await presentation.waitFor();
+    assert.match(await presentation.innerText(), /シーシャ完成/);
+    assert.match(await presentation.innerText(), /ダブルアップルとミント/);
+    assert.equal(await page.locator(".vtc-pull-art").isVisible(), false);
+    const gear = presentation.locator(t("vt-serve-gear"));
+    assert.equal(await gear.locator("img").count(), 3);
+    await gear.locator("img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+    await gear.tap();
+    assert.equal(await gear.getAttribute("aria-pressed"), "true");
+    assert.equal(await gear.locator(".vtc-serve-equipment").isVisible(), true);
+    const detail = gear.locator(".vtc-serve-detail");
+    await detail.waitFor();
+    const closeUp = await detail.locator("img").evaluateAll(images => images.map(i => [i.src.split("/").pop(), i.naturalWidth]));
+    assert.deepEqual(closeUp.map(([src]) => src), ["tray_c_station.webp", "detail_silicone_bowl.webp", "detail_lotos_hagal.webp"]);
+    assert(closeUp.every(([, width]) => width >= 800), "tray, bowl, and lid have high-resolution overhead views");
+    await gear.tap();
+    assert.equal(await gear.getAttribute("aria-pressed"), "false");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone);
+    await presentation.waitFor({ state: "hidden" });
+  }, { ...TALL, pageEntry: entry });
+
+  await check("serve-shows-selected-rig-gear-and-flavor-card", async page => {
+    await waitScene(page, "title");
+    const summary = await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { newSession } = await import("./js/craft/session.js");
+      const { prepareServing, servingScene } = await import("./js/looks/vertical/craft/serve.js");
+      const { craftContext } = await import("./js/craft/context.js");
+      const s = newGame();
+      s.owned.push("stand_custom_melty", "stand_stainless", "moon_phunnel", "crown_lid");
+      Object.assign(s.equip, { rig: "stand_stainless", bowl: "moon_phunnel", hms: "crown_lid" });
+      const cs = newSession("tournament");
+      cs.mix = { mint: 2, double_apple: 10 };
+      s.equip.rig = "stand_custom_melty";
+      const gear = prepareServing(cs);
+      await Promise.all([...gear.querySelectorAll("img")].map(i => i.decode()));
+      const four = prepareServing({ ...cs, place: "four", coalTypes: Array(4).fill("dense_cube_charcoal") });
+      const fourLid = four.querySelector(".vtc-serve-hms");
+      await fourLid.decode();
+      function result(overrides) {
+        const order = { ...cs, ...overrides };
+        const serving = craftContext(order).title === "提供";
+        const card = servingScene(order, gear, serving).querySelector('[data-test="vt-serve-flavors"]');
+        const original = card?.querySelector("canvas");
+        return { serving, mix: card && {
+          label: card.getAttribute("aria-label"), size: [original.width, original.height],
+        } };
+      }
+      return {
+        rig: gear.dataset.rig, fourLid: fourLid.src.split("/").pop(),
+        parts: [...gear.querySelectorAll("[data-equipment]")].map(i => [i.dataset.equipment, i.src.split("/").pop(), i.style.filter]),
+        cup: result({}), duel: result({ mode: "rehearsal", previewDuel: true }),
+        naru: result({ mode: "rehearsal", practiceOrder: "naru_match" }),
+        blind: result({ blindService: true }), home: result({ mode: "home" }),
+      };
+    });
+    assert.equal(summary.rig, "stand_stainless", "the session keeps its chosen stand");
+    assert.equal(summary.fourLid, "crown_lid-cube4.webp", "the open sleeve shows the actual four-cube arrangement");
+    assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
+    assert.equal(summary.cup.serving, true);
+    assert.match(summary.cup.mix.label, /ダブルアップル 10g.*ミント 2g/);
+    assert.deepEqual(summary.cup.mix.size, [1200, 760], "serving uses the original export canvas with its full paper frame");
+    assert.deepEqual(summary.duel, summary.cup);
+    assert.deepEqual(summary.naru, summary.cup);
+    assert.deepEqual(summary.blind, { serving: true, mix: null });
+    assert.deepEqual(summary.home, { serving: false, mix: null });
   }, { ...TALL, pageEntry: entry });
 
   await check("pull-rainbow-guide-indicates-the-next-real-pull", async page => {
@@ -3820,6 +3939,41 @@ await suite("look_vertical", async (check) => {
     const water = await page.evaluate(() => window.vtCraft.water);
     assert(Math.abs(water * 100 - ready) < .01, "the confirmed light water is saved in the session");
   }, { ...TALL, pageEntry: entry });
+
+  await check("equipped-glass-in-the-water-step", async page => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 2, slot: 0 });
+      s.owned.push("stand_walnut", "stand_custom_tosu");
+      s.equip.rig = "stand_walnut";
+      (await import("./js/core/ui.js")).clearScreen();
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const { stepWater } = await import("./js/craft/water-view.js");
+      const cs = newSession("rehearsal");
+      cs.water = .5;
+      cs.practiceOrder = "naru_match";
+      s.equip.rig = "stand_custom_tosu"; // 進行中の一台は開始時の装備で固定。
+      await openBench(cs, {}).ready;
+      window.vtWaterDone = stepWater(cs);
+    });
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    await page.waitForFunction(() => document.querySelector(".vtc-w-surf")?.getAttribute("d"));
+    const glass = await page.locator(".vtc-glass").evaluate(async img => {
+      await img.decode();
+      const bounds = document.querySelector(".vtc-w-clip").getBBox();
+      const marks = document.querySelector(".vtc-w-line2").getBBox();
+      const surface = document.querySelector(".vtc-w-surf").getBBox();
+      return { src: img.src, width: img.naturalWidth, interiorTop: bounds.y,
+        surface: surface.y, target: marks.y + marks.height / 2 };
+    });
+    assert(glass.src.endsWith("/water_stand_walnut.webp"), glass.src);
+    assert.equal(glass.width, 540);
+    assert.equal(glass.interiorTop, 123, "water follows the selected walnut bottle's opening");
+    assert(Math.abs(glass.surface - glass.target) < .1, "50% water sits between the two guide marks");
+    await page.locator(t("vt-water-ok")).tap();
+    assert.equal(await page.evaluate(() => window.vtWaterDone), .5);
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   // #4873: 注ぐ・こぼすを離してボトルがまっすぐに戻ったら、水面も水平（左右の高さが同じ）になり、軸の位置の高さが水量どおり
   // で止まる。以前は水面の傾き・波が 6〜7 秒ゆれ続け、まっすぐなのに目安の線とずれて見えた。
@@ -4546,6 +4700,43 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
     assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 1 });
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
+  }, { ...TALL, pageEntry: entry });
+
+  await check("home-shisha-equipped-rig-on-floor", async (page) => {
+    await waitScene(page, "title");
+    const name = await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB, bgUrl } = await import("./js/core/data.js");
+      const { clearScreen, setBg } = await import("./js/core/ui.js");
+      const { runHomeShisha } = await import("./js/daily/home-shisha.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, stamina: 100,
+        flavorStock: { mint: 20 }, coalStock: { flat_charcoal: 6 } });
+      // 装備した台を、直近で手に入れた台や熟練度が一番伸びる台より優先。
+      s.owned.push("stand_stainless", "stand_custom_tosu");
+      s.equip.rig = "stand_stainless";
+      clearScreen();
+      await setBg(bgUrl("bg_home", "night"), { instant: true });
+      window.homeNight = runHomeShisha();
+      return DB.equipById[s.equip.rig].name;
+    });
+    const rig = '[data-home-rig="stand_stainless"]';
+    await page.locator(`#bg > :last-child ${rig}`).waitFor({ state: "attached" });
+    await page.locator(t("vt-home-shisha-mix")).waitFor();
+    assert.equal(await page.locator(t("vt-home-rig")).textContent(), name);
+    const room = page.locator(t("vt-home-room"));
+    assert.match(await room.locator("image").first().getAttribute("href"), /bg_home_night\.webp/, "floor rather than tabletop backdrop");
+    for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      const visible = await room.locator(rig).evaluate(el => {
+        const box = el.getBoundingClientRect(), frame = el.closest(".vth-room").getBoundingClientRect();
+        return box.left >= frame.left && box.right <= frame.right && box.top >= frame.top
+          && box.height > frame.height * .35 && box.bottom < frame.top + frame.height * .85;
+      });
+      assert(visible, `the whole stand must be visible above the notes at ${viewport.width}px`);
+    }
+    await page.locator(t("vt-home-shisha-skip")).tap();
+    assert.equal(await page.evaluate(() => window.homeNight), false);
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-three-card-and-tokyo-dialog", async (page) => {

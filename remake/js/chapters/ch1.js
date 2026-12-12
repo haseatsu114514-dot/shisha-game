@@ -571,7 +571,7 @@ async function midPreparation() {
     progress.feedbackRead = true;
     save();
   }
-  // 家シーシャ（#638）: 中盤の修行のあと、スミさんが「これやる」とミャアの卓上台を譲る（一度だけ・途中から再開しても渡す）
+  // 家シーシャ（#638）: まだ台がないときは、中盤の修行のあとにスミさんからミャアの卓上台を借りる
   await giveSumiRig({ bg: TONARI_N });
 }
 

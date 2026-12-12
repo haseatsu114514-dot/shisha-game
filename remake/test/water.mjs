@@ -291,6 +291,24 @@ await check("pour/drain operate continuously; wave never alters saved q", async 
   fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(await finish(m), .61);
   near(m.spilled, .07);
 });
+await check("台の効果はこぼした水の減点にだけ効き、操作中の予測と確定値が一致する", async () => {
+  for (const [rig, penalty] of [["home_rig_pro", 10], ["stand_stainless", 10], ["stand_walnut", 5], ["stand_custom", 6]]) {
+    const cs = { water: .57, equip: { rig } };
+    const pending = view.stepWater(cs);
+    const button = name => document.body.descendants().filter(node => node.dataset.test === "water-" + name).at(-1);
+    down({ button }, "drain"); tick(500);
+    fire(window, "pointerup", { pointerId: 1 });
+    const preview = cs.waterRankPreview;
+    assert.equal(preview.spillPenalty, penalty);
+    fire(button("confirm"), "click"); await pending;
+    near(cs.water, .5);
+    near(cs.waterResult.spilled, .07);
+    assert.equal(cs.waterResult.drawFeel, "普通");
+    assert.equal(cs.waterResult.score, 100 - penalty);
+    assert.equal(cs.waterResult.score, preview.score);
+    assert.equal(model.evaluateWater(.5, 12, .07, rig).score, 94 - penalty);
+  }
+});
 await check("only water actually removed counts, even when the final level is precise", async () => {
   const m = mounted({ quantity: .57 });
   down(m, "drain"); tick(200);

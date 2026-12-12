@@ -663,14 +663,14 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 .vt-kj .kuji-card.reveal .kj-art > .kj-art-fan { scale: 1.42; }
 .vt-kj .kuji-card:not(.kuji-short) .kj-body { align-items: center; gap: 15px; padding: 18px 38px 46px; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-rank {
-  font: 700 104px/1.13 Georgia, "Suien Name", "Yu Mincho", serif; letter-spacing: .04em;
+  font: 700 104px/1.13 "Suien Name", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .04em; text-indent: .04em;
   background: linear-gradient(#fffeec 15%, var(--kj-hi) 42%, var(--kj-letter) 58%, var(--kj-hi) 96%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 4px 0 var(--kj-deep)) drop-shadow(0 0 14px var(--kj-glow));
 }
 .vt-kj .kuji-card.rank-LAST:not(.kuji-short) .kuji-rank { font-size: 60px; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-rank::before, .vt-kj .kuji-card:not(.kuji-short) .kuji-rank::after {
-  content: ""; position: absolute; right: 110%; top: 50%; width: 1em; height: 22px; background: var(--kj-trim);
+  content: ""; position: absolute; right: 110%; top: calc(50% - 11px); width: 1em; height: 22px; background: var(--kj-trim);
   clip-path: polygon(0 50%, 72% 42%, 82% 0, 92% 44%, 100% 50%, 92% 56%, 82% 100%, 72% 58%);
 }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-rank::after { right: auto; left: 110%; transform: rotate(180deg); }
@@ -678,7 +678,7 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
   width: 100%; font-size: 39px; padding: 12px 0 0; color: #fff5e2;
   border-image: linear-gradient(90deg, transparent, var(--kj-letter), transparent) 1; text-wrap: balance;
 }
-.vt-kj .kuji-card:not(.kuji-short) :is(.kuji-desc, .kuji-dupe, .kuji-hidane) { font-size: 27px; color: #e0eaf2; }
+.vt-kj .kuji-card:not(.kuji-short) :is(.kuji-desc, .kuji-dupe, .kuji-hidane) { font-size: 27px; color: #e0eaf2; text-wrap: balance; line-break: strict; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-dupe { margin: 0 auto; color: #ffe299; border-color: #dcad64; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-close {
   width: 92px; height: 92px; font-size: 38px; top: -14px; right: -14px; color: #fff;
@@ -687,7 +687,20 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-close:focus-visible { outline: 4px solid white; }
 .vt-kj .kuji-card.rank-S:not(.kuji-short) .kj-banner {
-  top: -44px; padding: 10px 72px; font: 700 40px/1.25 "Suien Name", serif; filter: drop-shadow(0 4px 12px #241108aa);
+  /* 帯の下に垂れる燕尾を除き、金の表面の中央に文字と飾りを揃える。 */
+  top: -38px; display: grid; place-items: center; box-sizing: border-box;
+  width: 404px; height: 84px; padding: 0 0 18px; background-size: 100% 100%, 70% 70%;
+  font: 700 42px/1 "Suien Name", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  letter-spacing: .12em; text-indent: .12em; color: #491b09; -webkit-text-stroke: .025em;
+  text-shadow: 0 2px #ffebaa; filter: drop-shadow(0 4px 12px #241108aa);
+}
+.vt-kj .kj-banner::before, .vt-kj .kj-banner::after {
+  content: ""; position: absolute; inset-inline-start: 20%; top: 24px;
+  width: 14px; height: 18px; background: #803e17;
+  clip-path: polygon(50% 0, 65% 36%, 100% 50%, 65% 64%, 50% 100%, 35% 64%, 0 50%, 35% 36%);
+}
+.vt-kj .kj-banner::after {
+  inset-inline-start: auto; inset-inline-end: 20%;
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-kj .kuji-card.reveal .kj-art .kj-rosette { animation: kj-spin 36s linear infinite; }
@@ -731,7 +744,7 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 .vt-kj .kuji-short .kj-body { align-items: flex-start; gap: 4px; padding: 8px 4px 8px 6px; }
 .vt-kj .kuji-short .kuji-rank { position: static; font-size: 26px; border-radius: 6px; }
 .vt-kj .kuji-short.rank-LAST .kuji-rank { font-size: 27px; }
-.vt-kj .kuji-short .kuji-name { width: 100%; overflow-wrap: anywhere; color: #fff; font-size: 27px; line-height: 1.2; }
+.vt-kj .kuji-short .kuji-name { width: 100%; overflow-wrap: anywhere; color: #fff; font-size: 27px; line-height: 1.2; text-wrap: balance; }
 .vt-kj .kuji-short :is(.kuji-hidane, .kuji-dupe) { font-size: 25px; color: #ffe19d; padding: 0; border: none; background: none; }
 .vt-kj .kuji-card.kuji-short.kuji-facedown {
   background: radial-gradient(circle, #085360, #0b1734 80%) padding-box, var(--kj-trim) border-box;

@@ -7,6 +7,8 @@ export const RIO_AWAY_DAY = 2; // day % 7 === 2 は凛想が出張で不在
 // 分類テスト（remake/test/kuji_limited.mjs）が data 側と一致するか照合する。
 export const KUJI_LIMITED_GRADES = ["g20000"];
 export const KUJI_ONLY_EQUIPMENT = ["stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"];
+// 特注台は仕上げが違っても同じ基本形。セーブ読込時にも判定できるよう、機材目録には依存しない。
+export const CUSTOM_STANDS = Object.freeze(["stand_custom", ...KUJI_ONLY_EQUIPMENT]);
 // くじ券（2026-12-04 オーナー「無料券とくじ券は同じです　くじ券で3連(6枚消費)とかにしたい」GCH25）。
 // どのくじにも使え、1枚＝500円分: 1回500円のくじは1枚・1,000円なら2枚・10,000円の限定台くじなら20枚で1回引ける
 // （「無料券はどのくじでも引けると使わなくなるので一枚500円相当にする 1000円なら2枚とか」）。保存は state.kujiTickets（枚数）。
