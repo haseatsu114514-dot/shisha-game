@@ -2,7 +2,7 @@
 // ガラガラ → 賞の札／連続の結果、SKIP、S賞の見せ場、ラストワン賞の続き、スマホ横持ち、動きを減らす設定を確かめる。
 // 抽選・お金・保存の中身は kuji_purchase.mjs と shop_ui.mjs が見る。ここは見せ方だけ。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -45,6 +45,50 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core
 const S = 0, A = 2, B = 6, C = 7;
 
 await suite("kuji-gacha", async check => {
+  const portrait = {
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
+    pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical",
+  };
+  await check("kuji-reels-single", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    for (const [rank, word] of [["C", ""], ["LAST", "LAST ONE"]]) {
+      await page.evaluate(rank => { window.__kuji = window.__remake.dev.motion("garagara-" + rank); }, rank);
+      await page.locator(`.kj-marquee[data-hit="${rank}"]`).waitFor({ timeout: 16000 });
+      assert.equal(await page.locator(".kj-call").textContent(), word, "見出しは上位賞だけに出す");
+      await page.locator(`.kuji-card.reveal.rank-${rank}`).waitFor();
+      await tap(page, "kuji-close");
+      await page.evaluate(() => window.__kuji);
+    }
+  }, portrait);
+
+  await check("kuji-reels-ten-draw", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      const stop = SE.reelStop;
+      window.__stops = [];
+      SE.reelStop = () => {
+        window.__stops.push(document.querySelector(".kj-marquee")?.dataset.stops);
+        stop();
+      };
+      window.__kuji = window.__remake.dev.motion("garagara-10S");
+    });
+    await page.locator('.kj-marquee[data-hit="S"]').waitFor({ timeout: 16000 });
+    assert.deepEqual(await page.evaluate(() => window.__stops), ["1", "2", "3"]);
+    assert.equal(await page.locator(".kj-call").textContent(), "JACKPOT");
+    const reels = await page.locator(".kj-marquee").boundingBox();
+    assert(reels.y >= 0 && reels.x >= 0 && reels.x + reels.width <= 320);
+    const skip = page.locator('[data-test="kuji-skip"]');
+    assert((await skip.boundingBox()).height >= 40);
+    await skip.tap();
+    await page.locator(".kuji-flip-all").tap();
+    assert.equal(await page.locator(".kuji-short.kj-open").count(), 10);
+    assert.equal(await page.locator(".kuji-short.rank-S").count(), 1);
+    await page.locator(".kj-done").tap();
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...portrait, viewport: { width: 320, height: 568 } });
+
   await check("single-full-motion", async page => {
     await setup(page);
     await stack(page, "g5000", [C]);

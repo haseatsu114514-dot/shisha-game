@@ -110,6 +110,7 @@ export function createReels({ title = "シーシャくじ", calm, sounds }) {
   }
 
   function draw(t, start, stops, rank, color) {
+    if (settled) return;
     const count = stops.filter(at => t >= at).length;
     if (count > locked) {
       locked = count;
@@ -123,22 +124,29 @@ export function createReels({ title = "シーシャくじ", calm, sounds }) {
         SE.kujiNote(rank === "LAST" ? 11 - step : 5 + step);
       }
     }
-    if (settled) return;
     settled = t > stops[2] + 550;
+    paint(t, start, stops, rank, color);
+  }
+
+  function paint(t, start, stops, rank, color) {
     c.clearRect(0, 0, 620, 228);
     plate(10, 10, 600, 208, 38, "#2b1124", brass, 8);
     plate(18, 18, 584, 192, 30, "#140a1c", "#f7b268", 1.5);
     for (let i = 0; i < 3; i++) {
-      const x = 130 + i * 180, dt = t - stops[i], stopped = dt >= 0;
-      const bounce = calm || !stopped ? 0 : 0.16 * Math.sin(dt / 23) * Math.exp(-dt / 67);
-      // 止め際の240msで減速し、必ず窓の中心で爪に掛かる。減光設定では静止画を順に差し替える。
-      const left = Math.max(0, stops[i] - Math.max(start, t));
-      const travel = left < 240 ? left * left / 480 : left - 120;
-      const target = strip.indexOf(rank);
-      const duration = stops[i] - start - 120;
-      const turns = Math.max(1, Math.round((duration / (85 + i * 8) + target - idle[i]) / strip.length));
-      const cells = turns * strip.length + idle[i] - target;
-      const pos = calm && !stopped ? idle[i] : target + cells * travel / duration + bounce;
+      const x = 130 + i * 180;
+      const stopped = i < locked, dt = stopped ? t - stops[i] : 0;
+      let pos = idle[i];
+      if (t > start && (!calm || stopped)) {
+        // 止め際の240msで減速し、必ず窓の中心で爪に掛かる。減光設定では静止画を順に差し替える。
+        const left = Math.max(0, stops[i] - t);
+        const travel = left < 240 ? left * left / 480 : left - 120;
+        const target = strip.indexOf(rank);
+        const duration = stops[i] - start - 120;
+        const turns = Math.max(1, Math.round((duration / (85 + i * 8) + target - idle[i]) / strip.length));
+        const cells = turns * strip.length + idle[i] - target;
+        const bounce = calm ? 0 : 0.16 * Math.sin(dt / 23) * Math.exp(-dt / 67);
+        pos = target + cells * travel / duration + bounce;
+      }
       c.save();
       plate(x - 86, 32, 172, 164, 13, "#1c1234", stopped ? color : brass, 4);
       c.clip();
@@ -175,5 +183,7 @@ export function createReels({ title = "シーシャくじ", calm, sounds }) {
     c.fillStyle = locked === 3 ? color : brass;
     c.fill(new Path2D("M15 91 L43 114 L15 137 Z M605 91 L577 114 L605 137 Z"));
   }
+  // 予告の幕が透け始める前に、奥の窓を初期位置で描いておく。
+  paint(0, 0);
   return { panel, call, draw };
 }
