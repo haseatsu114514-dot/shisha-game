@@ -1,6 +1,6 @@
 /* ---- 判定のダイス劇場（TRF29・js/trpg/roll-show.js） ----
    サイコロを振ってから評価が出るまでを、卓の窓ではなく画面いっぱいで見せる層。判定の幕（.trpg-overlay）の上に重なり、終わると消える。
-   寸法はステージの 1280×720 基準（.trpg-rs-camera）。動き・揺れ・寄りは roll-show.js（WAAPI）が付け、ここは置き場所・色・質感を決める。
+   配置は trpg-layout.css の 720×1300 基準（.trpg-rs-camera）。動き・揺れ・寄りは roll-show.js（WAAPI）が付け、ここは置き場所・色・質感を決める。
    文字は1文字ずつ「太い縁取り（本体）＋金属の塗り（::after）＋厚み（text-shadow）」。評価ごとに --fill／--edge／--depth を替える。
    動きを減らす設定ではこの層そのものを出さない（従来どおり、卓の窓の中で静かに結果を出す）。 */
 html:root .trpg-root .trpg-roll-show {
@@ -85,8 +85,8 @@ html:root .trpg-root .trpg-roll-show .trpg-rs-word > .c::after {
 }
 
 /* ======== 見出しと目標 ======== */
-html:root .trpg-root .trpg-roll-show .trpg-rs-fit { position: relative; width: 1280px; height: 720px; flex: none; transform-origin: 50% 50%; }
-html:root .trpg-root .trpg-roll-show .trpg-rs-camera { position: relative; width: 1280px; height: 720px; }
+html:root .trpg-root .trpg-roll-show .trpg-rs-fit { position: relative; width: 720px; height: 1300px; flex: none; transform-origin: 50% 50%; }
+html:root .trpg-root .trpg-roll-show .trpg-rs-camera { position: relative; width: 720px; height: 1300px; }
 html:root .trpg-root .trpg-roll-show .trpg-rs-head { position: absolute; left: 60px; top: 38px; display: grid; justify-items: start; gap: 4px; opacity: 0; }
 html:root .trpg-root .trpg-roll-show .trpg-rs-kicker {
   display: inline-flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 900; letter-spacing: .5em; color: #ffd76a; transform: skewX(var(--rs-slant));
@@ -164,7 +164,7 @@ html:root .trpg-root .trpg-roll-show .trpg-rs-die[data-state="hover"] .trpg-rs-b
   50% { background-position: 0 100%; } 66.6% { background-position: 50% 100%; } 83.3% { background-position: 100% 100%; }
 }
 html:root .trpg-root .trpg-roll-show .trpg-rs-shadow {
-  position: absolute; left: 20%; right: 20%; bottom: 2px; height: 36px; border-radius: 50%; background: #000; filter: blur(10px); opacity: .6;
+  position: absolute; left: 20%; right: 20%; bottom: 2px; height: 40px; background: radial-gradient(ellipse, #000 10%, #0007 44%, transparent 72%); opacity: .8;
 }
 /* 目: 絵の上の面（三角。300px のダイスで頂点 (149,76)・底辺 y173・底辺の幅 114px・重心 y141）に印刷された数字。
    縁取りや落ち影を付けると「上に乗っている」ように浮くので、面の陰影になじむ墨の色（multiply）に、彫り込みの細い光だけ。
@@ -411,7 +411,7 @@ html:root .trpg-root .trpg-roll-show.trpg-rs-choosing { cursor: default; }
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing :is(.trpg-rs-head, .trpg-rs-goal, .trpg-rs-die) { opacity: 1; }
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-lines { opacity: .14; }
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-vignette { opacity: .5; }
-/* 周りの暗がりは幕だけに掛け、見出し・目標・札の上には重ねない（横の舞台では札が四隅の暗い所に来る） */
+/* 周りの暗がりは幕だけに掛け、見出し・目標・札の上には重ねない。 */
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-fit { z-index: 1; }
 /* サイコロは劇場と同じ場所から、少し小さく上へ（下に式と札の段を空ける）。間の「＋」も同じ高さへ */
 html:root .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-die { scale: .66; translate: 0 -70px; }
@@ -473,7 +473,7 @@ html:root .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-reroll-choice::before
   content: "SKILL"; position: absolute; z-index: 1; left: 12px; top: -9px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 900; letter-spacing: .02em; line-height: 16px;
   color: #031a16; background: #5fe0c4; box-shadow: 0 0 0 1px #031a16; pointer-events: none;
 }
-/* スマホ横持ち（ステージが縮む）では、札の字が実寸で読める大きさに。並びと札の大きさは変えない。 */
+/* スマホ（ステージが縮む）では、札の字が実寸で読める大きさに。並びと札の大きさは変えない。 */
 html:root[data-density="phone"] .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-aid::before,
 html:root[data-density="phone"] .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-aid:has(input:checked)::after,
 html:root[data-density="phone"] .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-reroll-choice::before {
@@ -510,7 +510,7 @@ html:root .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] :is(.trp
    ・回る光の筋（1900px 四方の層＋合成モード）は層を小さくし、通常合成にする。
    ・ダイスの光の影は、ぼかしの重ねがけを1本にまとめる。回転中の立体ダイスは影フィルターを外す（床の楕円が影）。 */
 html:root[data-density="phone"] .trpg-root .trpg-roll-show[data-tone="fumble"] .trpg-rs-tint { backdrop-filter: none; -webkit-backdrop-filter: none; }
-html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-rays { width: 1100px; height: 1100px; margin: -550px 0 0 -550px; mix-blend-mode: normal; }
+html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-rays { width: 920px; height: 920px; margin: -460px 0 0 -460px; mix-blend-mode: normal; }
 /* 回転中の Canvas に drop-shadow を掛けると、毎フレーム影のぼかしを作り直して止まる。
    床の楕円（.trpg-rs-shadow）が影を担う。止まったあとの1枚だけ、従来の影を残す。 */
 html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-die[data-render="3d"]:not([data-state="rest"]) .trpg-rs-d3 { filter: none; }

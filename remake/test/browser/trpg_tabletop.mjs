@@ -54,6 +54,58 @@ async function twistStep(page) {
 async function settled(p){await p.waitForFunction(()=>document.querySelector('[data-test="trpg-settle"]')&&!document.querySelector('.trpg-roll-show'),null,{timeout:20000});}
 // 劇場の中で選ぶ札（2026-11-27 オーナー決定: スキルは劇場の中で選ぶ）を、その画面の大きさで撮って、丸ごと見えて押せる 44px 以上の札かを見る
 async function fitShow(p,label,tests){await settledPreview(p);await p.mouse.move(0,0);await assertTrpgChoiceFits(p,tests);await p.screenshot({path:path.join(out,label+'.png')});}
+// 準備の札は、選ぶ前から絵・名前・説明が全部読めること。箱だけでなく改行後の文字の範囲も測る。
+async function fitPreparation(p, label, tests) {
+  assert.equal(tests.length, 3);
+  for (const [width, height] of sizes) {
+    const screen = `${label}-${width}x${height}`;
+    await p.setViewportSize({ width, height });
+    await settledPreview(p);
+    await p.mouse.move(0, 0);
+    await assertTrpgChoiceFits(p, tests);
+    const failures = await p.evaluate(tests => {
+      const errors = [];
+      const tabs = document.querySelector('.trpg-choice-tabs').getBoundingClientRect();
+      const footer = document.querySelector('[data-test="trpg-prepare-open"]').getBoundingClientRect();
+      let previous;
+      for (const test of tests) {
+        const card = document.querySelector(`[data-test="${test}"]`);
+        const box = card.getBoundingClientRect();
+        if (previous && (box.left < previous.right - 1 || box.top >= previous.bottom))
+          errors.push(`${test}: cards must be side by side`);
+        previous = box;
+        if (box.top < tabs.bottom - 1 || box.bottom > footer.top + 1)
+          errors.push(`${test}: card overlaps the tabs or action button`);
+        let bottom = box.top;
+        for (const part of ['art', 'label', 'detail']) {
+          const node = card.querySelector('.trpg-object-' + part);
+          if (!node?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+            errors.push(`${test}: missing or hidden ${part}`);
+            continue;
+          }
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const rect = part === 'art' ? node.getBoundingClientRect() : range.getBoundingClientRect();
+          if (!rect.width || !rect.height || (part === 'art' ? getComputedStyle(node).backgroundImage === 'none' : !node.textContent.trim()))
+            errors.push(`${test}: empty ${part}`);
+          if (rect.top < bottom - 1) errors.push(`${test}: ${part} overlaps the preceding content`);
+          bottom = rect.bottom;
+          for (let parent = node; parent; parent = parent.parentElement) {
+            const style = getComputedStyle(parent), bounds = parent.getBoundingClientRect();
+            const clipsX = parent === card || style.overflowX !== 'visible';
+            const clipsY = parent === card || style.overflowY !== 'visible';
+            if ((clipsX && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1)) ||
+                (clipsY && (rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1)))
+              errors.push(`${test}: ${part} clipped by ${parent.className || parent.id}`);
+          }
+        }
+      }
+      return errors;
+    }, tests);
+    await p.screenshot({ path: path.join(out, screen + '.png') });
+    assert.deepEqual(failures, [], screen);
+  }
+}
 async function declare(p){const card=p.locator('[data-test^="trpg-approach-"]').first();if(await card.count()&&await card.isVisible()){await card.click();await lines(p);}}
 async function assertReducedDice(p){
  // The 40ms result render replaces rolling dice. Query and read styles in one
@@ -230,7 +282,18 @@ try{
    await ctl(p,'trpg-notes-close').press('Enter');assert.deepEqual(await p.evaluate(()=>__trpg.snapshot()),beforeMemo);
   }
   await ctl(p,'trpg-interpret').click();await ctl(p,'trpg-hypothesis-'+scenarioData.hypotheses[0].id).click();await lines(p);await twistStep(p);
-  for(const field of scenarioData.flow?.prepare||['aroma','seat'])await ctl(p,'trpg-plan-'+field+'-'+scenarioData.options[field][0].id).click();
+  const fields = scenarioData.flow?.prepare || ['aroma', 'seat'];
+  for (const field of fields) {
+    const tests = scenarioData.options[field].map(option => `trpg-plan-${field}-${option.id}`);
+    await fitPreparation(p, `${scenario}-prepare-${field}`, tests);
+    await ctl(p, tests[0]).tap();
+    if (field === fields.at(-1)) {
+      assert.equal(await ctl(p, tests[0]).getAttribute('aria-pressed'), 'true');
+      await fitPreparation(p, `${scenario}-prepare-${field}-selected`, tests);
+    }
+  }
+  await p.setViewportSize(phone);
+  await settledPreview(p);
   await ctl(p,'trpg-prepare-open').click();await declare(p);
   const helper=scenarioData.checks.prepare.helper;
   const lead=scenarioData.checks.prepare.approaches[0],leadBase=scenarioData.cast.find(c=>c.id===lead.actor).sheet.stats[lead.stat];

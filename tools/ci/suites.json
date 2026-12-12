@@ -1598,6 +1598,7 @@
         "node --test remake/test/trpg_face_scale.mjs",
         "node --test remake/test/trpg_feedback.mjs",
         "node --test remake/test/trpg_d20.mjs",
+        "node --test remake/test/trpg_dice3d.mjs",
         "node --experimental-vm-modules --test remake/test/trpg_table_view.mjs",
         "node remake/test/trpg_audio_cues.mjs",
         "node --experimental-vm-modules remake/test/trpg_audio_bgm.mjs",

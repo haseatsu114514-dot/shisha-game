@@ -204,14 +204,34 @@ async function open(page, { nightBusy = false } = {}) {
   await button(page, "trpg-book-spread").waitFor();
 }
 async function snapshot(page) { return page.evaluate(() => structuredClone(__remake.state)); }
-async function readTutorial(page) {
+async function readTutorial(page, practice = "skip") {
   const guide = button(page, "activity-tutorial");
   await guide.waitFor();
   assert.match(await guide.getAttribute("aria-label"), /六角サイ/);
   assert(await button(page, "trpg-start").evaluate(n => !!n.closest("[inert]")), "The cover waits for the shopkeeper");
-  while (await button(page, "activity-tutorial-next").isVisible()) await hit(page, "activity-tutorial-next");
-  await hit(page, "activity-tutorial-go");
-  await guide.waitFor({ state: "detached" });
+  const door = button(page, "trpg-practice");
+  if (practice === "skip") {
+    await hit(page, "activity-tutorial-skip");
+    await guide.waitFor({ state: "detached" });
+    assert.equal(await door.count(), 0, "Skipping the guide returns directly to the cover");
+  } else {
+    while (await button(page, "activity-tutorial-next").isVisible()) await hit(page, "activity-tutorial-next");
+    await hit(page, "activity-tutorial-go");
+    await guide.waitFor({ state: "detached" });
+    await door.waitFor();
+    assert.match(await door.innerText(), /鍵のかかった扉/);
+    if (practice === "exit") {
+      await hit(page, "trpg-practice-exit");
+    } else {
+      await hit(page, "trpg-practice-" + practice);
+      await hit(page, "trpg-practice-roll");
+      await button(page, "trpg-practice-result").waitFor();
+      await hit(page, "trpg-practice-close");
+    }
+    await door.waitFor({ state: "detached" });
+  }
+  await button(page, "trpg-start").waitFor();
+  assert.equal(await page.locator(".trpg-root").getAttribute("data-phase"), "cover");
 }
 async function openTable(page, id) {
   const firstTime = !(await snapshot(page)).flags._trpg_tutorial_seen;
@@ -282,6 +302,24 @@ await suite("trpg-main", async run => {
     assert.deepEqual(new Set(done.trpg.cleared["regular-harbor"].participants), new Set(["sai", "hajime", "regulara", "regularb"]));
     assert.deepEqual(done.trpg.club.members, {});
   });
+  // サイの練習は本編の卓とは独立。やり直しても、途中でやめても夜の枠やしおりを使わない。
+  await check("practice-auto-and-manual-replay", async page => {
+    await prepare(page);
+    await open(page);
+    await hit(page, "trpg-buy-ordinary-cup");
+    await hit(page, "trpg-play-ordinary-cup");
+    await button(page, "activity-tutorial").waitFor();
+    const before = await snapshot(page), saved = await storageSnapshot(page);
+    assert(!before.flags._trpg_tutorial_seen);
+    for (const [i, choice] of ["eye", "exit", "talk", "skip"].entries()) {
+      if (i > 0) await hit(page, "trpg-tutorial");
+      await readTutorial(page, choice);
+      assert.deepEqual(await snapshot(page), before, choice + ": the practice leaves campaign progress intact");
+      assert.deepEqual(await storageSnapshot(page), saved, choice + ": the practice does not write a save or bookmark");
+    }
+    await startTrpgStory(page);
+    await button(page, "trpg-next").waitFor();
+  }, compact);
   await check("purchased-picture-book-reread", async page => {
     await prepare(page, { slot: 0 });
     await page.evaluate(() => { __remake.state.flags._intro_sai = true; });

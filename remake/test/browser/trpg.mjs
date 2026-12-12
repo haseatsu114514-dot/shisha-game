@@ -334,6 +334,10 @@ try {
       for (const id of ["menu", "window", "bag"]) { await hit(page, '[data-test="trpg-spot-' + id + '"]'); await nextLines(page); }
       const heat = (await snap()).heat;
       await hit(page, '[data-test="trpg-interpret"]');
+      const host = page.locator(".trpg-declare-host");
+      assert(await host.locator("img").isVisible(), "The game master stays above the illustrated hypotheses");
+      const hostBounds = await host.boundingBox(), choices = await page.locator(".trpg-hypothesis-stage .trpg-choice-cards").boundingBox();
+      assert(hostBounds.y + hostBounds.height <= choices.y, "The portrait leaves all three cards unobstructed");
       const look = page.locator('[data-test="trpg-search"]');
       assert.equal(await look.textContent(), "じっくり調べる観察 ＋3 · 1回 · 成功 約29%", "The search card shows its own observation roll, without momentum or aid");
       assert.match(await look.getAttribute("aria-label"), /フィンの観察で判定。一度だけ。成功 約\d+%で違う見立てが2つ、ひと手間 約\d+%で1つ分かる/);
@@ -633,10 +637,25 @@ try {
     await guide.waitFor();
     assert.equal(await guide.getAttribute("data-speaker"), "sai");
     assert(await page.locator('[data-test="trpg-start"]').evaluate(n => !!n.closest("[inert]")), "the cover waits for the shopkeeper");
+    const before = await page.evaluate(() => __trpg.snapshot());
     await fits(page);
     for (let i = 0; i < 4; i++) await hit(page, '[data-test="activity-tutorial-next"]');
     await hit(page, '[data-test="activity-tutorial-go"]');
     await guide.waitFor({ state: "detached" });
+    const door = page.locator('[data-test="trpg-practice"]');
+    await door.waitFor();
+    assert.match(await door.innerText(), /鍵のかかった扉/);
+    await hit(page, '[data-test="trpg-practice-eye"]');
+    await hit(page, '[data-test="trpg-practice-roll"]');
+    // 直前のタップでは飛ばない。最初の出目が出たあとに劇場をタップする。
+    const show = page.locator(".trpg-roll-show");
+    await page.locator('.trpg-roll-show:not([data-phase="throw"])').waitFor();
+    await page.mouse.click(PORTRAIT.width / 2, PORTRAIT.height / 2);
+    await page.locator('[data-test="trpg-practice-result"]').waitFor();
+    await show.waitFor({ state: "detached" });
+    await hit(page, '[data-test="trpg-practice-close"]');
+    await door.waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => __trpg.snapshot()), before, "The practice roll leaves the original table untouched");
     await startTrpgStory(page);
     const first = await page.locator(".trpg-speech p").textContent();
     assert.match(first, /キャラ作り/, "the GM opens session zero");

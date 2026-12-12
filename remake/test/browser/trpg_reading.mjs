@@ -2,7 +2,7 @@
 // 試遊ページ（trpg-preview.html）と本編（index.html）の使い捨ての状態だけを使い、プレイヤーの保存は開かない。
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, baseURL } from "./support.mjs";
+import { suite, baseURL, assertFits } from "./support.mjs";
 import { revealTrpgSpot, startTrpgStory } from "./trpg_start.mjs";
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
@@ -288,6 +288,22 @@ await suite("trpg-reading", async check => {
       await hit(page, index === targets.length - 1 ? "activity-tutorial-go" : "activity-tutorial-next");
     }
     await guide.waitFor({ state: "detached" });
+    const practice = control(page, "trpg-practice"), label = `practice ${size.width}x${size.height}`;
+    await practice.waitFor();
+    assert.match(await practice.innerText(), /鍵のかかった扉/);
+    await assertReadable(page, '[data-test="trpg-practice"]', label + " choices");
+    await assertFits(page, '[data-test="trpg-practice-eye"], [data-test="trpg-practice-talk"], [data-test="trpg-practice-exit"]');
+    await hit(page, size.width === LOW.width ? "trpg-practice-talk" : "trpg-practice-eye");
+    await control(page, "trpg-practice-roll").waitFor();
+    await assertReadable(page, '[data-test="trpg-practice"]', label + " roll");
+    await assertFits(page, '[data-test="trpg-practice-roll"]');
+    await hit(page, "trpg-practice-roll");
+    await control(page, "trpg-practice-result").waitFor();
+    await assertReadable(page, '[data-test="trpg-practice"]', label + " result");
+    await assertFits(page, '[data-test="trpg-practice-close"]');
+    await hit(page, "trpg-practice-close");
+    await practice.waitFor({ state: "detached" });
+    assert.equal(await phase(page), "cover");
     await startTrpgStory(page);
     assert(await control(page, "trpg-next").isVisible());
   }, { ...PHONE, viewport: size, ...preview("scenario=ordinary-cup&seed=9&tutorial=1"), pageReadySelector: '[data-test="activity-tutorial"]' });

@@ -39,6 +39,8 @@ export function mountPortraitTable(stage, host) {
   let panRoom = "";
   function pan(pane) {
     if (stage.dataset.pan === pane) return;
+    // 初期配置では絵や印を画面外から飛び込ませず、範囲を切り替えた時だけ動かす。
+    host.querySelector(".trpg-room.interactive")?.setAttribute("data-panned", "");
     stage.dataset.pan = pane;
     syncExplore();
   }

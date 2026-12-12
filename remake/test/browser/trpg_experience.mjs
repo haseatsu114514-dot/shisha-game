@@ -325,14 +325,16 @@ async function choiceArtwork(page) {
 async function choiceDetails(page) {
   await page.mouse.move(2, 2);
   await page.locator(".trpg-root").focus();
-  await page.waitForFunction(() => [...document.querySelectorAll(".trpg-object-detail")]
-    .every(n => !n.checkVisibility({ opacityProperty: true, visibilityProperty: true })));
+  const details = page.locator(".trpg-choice-cards .trpg-object-detail");
+  const visible = () => details.evaluateAll(nodes => nodes.filter(n =>
+    n.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && Number(getComputedStyle(n).opacity) > .95).length);
+  assert.equal(await visible(), 3, "All illustrated choices are readable before focus");
   await page.keyboard.press("Tab");
   const card = page.locator(".trpg-object-choice:visible").first();
   await card.focus();
-  await page.waitForFunction(() => [...document.querySelectorAll(".trpg-object-detail")]
-    .filter(n => n.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-      && Number(getComputedStyle(n).opacity) > .95).length === 1);
+  assert.equal(await visible(), 3, "Focusing a choice does not hide the other descriptions");
+  assert(await card.evaluate(n => n === document.activeElement && getComputedStyle(n).outlineStyle !== "none"),
+    "Keyboard focus outlines the entire choice");
   assert((await card.getAttribute("aria-label")).includes(await card.locator(".trpg-object-detail").textContent()),
     "The focused illustrated choice exposes its description visually and accessibly");
   await fits(page);

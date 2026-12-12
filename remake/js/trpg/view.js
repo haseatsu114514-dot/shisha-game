@@ -1,5 +1,6 @@
 import { el } from "../core/util.js";
-import { activityTutorialPortrait, addActivityTutorial } from "../core/activity-tutorial.js";
+import { addActivityTutorial } from "../core/activity-tutorial.js";
+import { openPractice } from "./practice.js";
 import { TrpgSession, HEAT, heatTier, DICE, STATS, PLAYER_SEAT, approachesOf, approachBase, buildPc, randomPc, grownStats, phasesOf, checkKindsOf, rewardKindOf, nearMissOf, tacticStakeOf } from "./session.js";
 import { displayName, gmCostumeRole, GMPC_TITLE, isTrpgReading, npcIdFor, npcPortraitUrl, portraitBoxStyle, portraitUrl,
   portraitAx, portraitHeadTop, sceneUrl, trpgLineKind, trpgRoleName } from "./presentation.js";
@@ -37,7 +38,7 @@ const ICONS = {
 };
 
 /** Mounts one isolated session; finished resolves only after the player leaves the table. */
-export function mountTrpg(host, { scenario, characters, manifest, tableTalk = null, tutorialLines = null, tutorial = false, onTutorialDone = () => {},
+export function mountTrpg(host, { scenario, characters, manifest, tableTalk = null, tutorialLines = null, tutorial = false, practice = null, onTutorialDone = () => {},
   seed, profileId = null, pc = null, companions = {}, closeLabel = "卓を片付ける", audio: providedAudio = null, allowReplay = true, onComplete = () => {},
   warmStart = false, resume = null, onBookmark = null, costumeFrames = null, growth = 0 }) {
   // しおり（TMX13）: the table is the seed plus the order of what was pressed. Every action is recorded, the caller keeps
@@ -269,8 +270,13 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   function portrait(id, face = "normal") {
     return portraitUrl(manifest, id, face);
   }
-  function standingSpeakerStyle(id, face = "normal") {
-    return portraitBoxStyle(manifest, id, { face, fitStandingPortrait: true });
+  function standingSpeakerStyle(id, face = "normal", framing = "group") {
+    const style = portraitBoxStyle(manifest, id, { face, fitStandingPortrait: true });
+    // ひよりは右に髪が広がる。単独の立ち絵は顔を中央へ寄せ、
+    // 左右に余白のある行動宣言以外は、毛先も枠に収まるよう少し引く。
+    if (id === "hiyori" && framing === "declare") return { ...style, left: "64%" };
+    if (id === "hiyori" && framing === "solo") return { ...style, left: "59%", top: "33%", scale: "0.85", transformOrigin: "0 0" };
+    return style;
   }
   function pcSpeakerStyle(id, face = "normal", roleId = roleIdOf(id)) {
     const key = resolvedCostumeKey(scenario.id, id, roleId);
@@ -520,7 +526,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       role.textContent = (paper ? GM_TITLE : GMPC_TITLE) + " " + name(gm);
     } else if (asGm) {
       // GM自身の声は本人の立ち絵。場面の語りだけ背景を見せる。
-      art.replaceChildren(...(kind === "narration" ? [] : [gmFace(frame.face, standingSpeakerStyle(gm, frame.face))]));
+      art.replaceChildren(...(kind === "narration" ? [] : [gmFace(frame.face, standingSpeakerStyle(gm, frame.face, "solo"))]));
       speaker.textContent = GM_TITLE; role.textContent = name(gm);
       // サメちゃんがGMの卓でも、腹話術の一言はコロちゃんの名札で話す（演じているゲームマスターを添える。物語の人物と同じ形）。
       if (isPuppet(frame)) { speaker.textContent = "コロちゃん"; role.textContent = GM_TITLE + " " + name(gm); }
@@ -534,7 +540,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         if (url) showSpeakerImage(url, name(id), pcSpeakerStyle(id, frame.face));
         else art.replaceChildren(missingCostume());
       } else {
-        showSpeakerImage(portrait(id, frame.face), name(id), standingSpeakerStyle(id, frame.face));
+        showSpeakerImage(portrait(id, frame.face), name(id), standingSpeakerStyle(id, frame.face, "solo"));
       }
       if (kind === "pc") {
         speaker.textContent = pcOf(id)?.name || name(id);
@@ -952,7 +958,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   function interviewTopics() {
     const state = session.snapshot(), picks = session.interviewPicks();
     return el("div.trpg-selection.trpg-interview", { dataset: { field: "interview", bonus: String(!!state.extraQuestions) } }, [
-      el("div.trpg-interview-host", { "aria-hidden": "true" }, iconImage(portrait(gm), "", standingSpeakerStyle(gm))),
+      el("div.trpg-interview-host", { "aria-hidden": "true" }, iconImage(portrait(gm), "", standingSpeakerStyle(gm, "normal", "solo"))),
       el("div.trpg-selection-title", [el("small", { dataset: { test: "trpg-interview-left" }, text: "あと " + Math.max(0, picks - state.asked.length) + " つ", title: state.extraQuestions ? "判定の成功で、聞けることが1つ増えた" : "" }),
         el("h2", { text: scenario.interview.title, "aria-live": "polite" })]),
       el("p.trpg-interview-prompt", { text: interviewCopy(scenario.interview.prompt) }),
@@ -1000,6 +1006,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       [el("h2", { text: title }), el("div.trpg-modal-body", { tabindex: "0", role: "region", "aria-label": title + "の内容" }, body), el("div.trpg-modal-actions", actions)]);
     overlay = el("div.trpg-overlay", box);
     if (skin === "trpg-roll-stage") box.insertBefore(el("p.trpg-roll-context", { text: resourceText() }), box.firstChild);
+    if (skin === "trpg-declare-stage" || skin === "trpg-hypothesis-stage") {
+      overlay.prepend(el("div.trpg-declare-host", { "aria-hidden": "true" },
+        el("span", iconImage(portrait(gm), "", standingSpeakerStyle(gm, "normal", "declare")))));
+    }
     root.append(overlay);
     const close = () => {
       overlay?.remove(); overlay = null; modalCloser = null;
@@ -1328,8 +1338,6 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       ])].filter(Boolean)),
       el("div.trpg-approach-list", cards),
     ]), [button("卓に戻る", "trpg-declare-back", () => pop.close())], { wide: true, skin: "trpg-declare-stage" });
-    overlay.prepend(el("div.trpg-declare-host", { "aria-hidden": "true" },
-      el("span", iconImage(portrait(gm), "", standingSpeakerStyle(gm)))));
   }
   function openCheck(kind, approachId = null) {
     if (busy || overlay || session.snapshot().pending) return;
@@ -1687,8 +1695,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   /** The shopkeeper explains the table to first-timers, with a small diagram for each idea. */
   let spotlight;
   function playTutorial() {
-    if (busy || overlay || !tutorialLines?.length || session.snapshot().phase !== "cover") return;
-    if (portraitTutorial()?.open()) return;
+    if (busy || overlay || spotlight?.showing || !tutorialLines?.length || session.snapshot().phase !== "cover") return;
+    if (portraitTutorial()?.open({
+      finishLabel: practice ? "練習する" : "やってみる", onSkip: onTutorialDone,
+    })) return;
     playIllustratedTutorial();
   }
   function playIllustratedTutorial() {
@@ -1699,7 +1709,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   function portraitTutorial() {
     if (!tutorialLines?.length || typeof window === "undefined" || typeof window.matchMedia !== "function") return null;
     return spotlight ??= addActivityTutorial(root, {
-      id: "trpg", speaker: "sai", name: name("sai"), auto: false, remember: false,
+      id: "trpg", speaker: "sai", name: name("sai"), auto: false, remember: false, isPortrait: () => true,
       face: new URL("../../img/ui/face_icons/new/face_sai.webp", import.meta.url).href,
       steps: [
         { target: '.trpg-cover-person:has([data-part="gm"])', text: gm === "sai"
@@ -1708,9 +1718,17 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ...(scenario.builder ? [{ target: '[data-test="trpg-build"]', text: "演じる役はここで作れます。得意なことを選んでみましょう" }] : []),
         { target: '[data-test="trpg-sheets"]', text: "役の得意なことやスキルは、ここからシートを開くと読めます" },
         { target: '[data-test="trpg-help"]', text: "判定は出目二つと能力を足して、30以上で成功。細かい決まりはこの「？」でどうぞ" },
-        { target: '[data-test="trpg-start"]', text: "さあ、物語をはじめましょう。どんな目が出ても、そこからお話は続きます" },
+        { target: '[data-test="trpg-start"]', text: practice
+          ? "本を開く前に、短いお話で一度振ってみましょう。練習はいつでもやめられますよ"
+          : "さあ、物語をはじめましょう。どんな目が出ても、そこからお話は続きます" },
       ],
-      onClose: onTutorialDone,
+      onClose: () => {
+        if (!practice || !sheets[PLAYER_SEAT]) { onTutorialDone(); return; }
+        openPractice(practice, {
+          stats: sheets[PLAYER_SEAT].stats, statLabel, name, button, modal, rollShow, onClose: onTutorialDone,
+          portrait: (id, face) => iconImage(portrait(id, face), "", standingSpeakerStyle(id, face, "solo")),
+        });
+      },
     });
   }
   let panelNode = null, panelKind = null;
@@ -2026,9 +2044,9 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   renderBody(); root.focus({ preventScroll: true });
   if (resumed) log.push({ speaker: gm, text: "（しおりから、前回の続き）" });
   else if (tutorial && tutorialLines?.length) {
-    if (typeof window !== "undefined" && typeof window.matchMedia === "function" && activityTutorialPortrait()) {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
       entrance.finished.then(() => {
-        if (!disposed && !busy && !overlay && session.snapshot().phase === "cover") portraitTutorial()?.open();
+        if (!disposed) playTutorial();
       });
     } else playIllustratedTutorial();
   }
