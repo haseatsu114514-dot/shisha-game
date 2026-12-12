@@ -396,7 +396,10 @@ await suite("ch5-full-flow", async check => {
     await page.locator(dt("staff-roll")).waitFor();
     assert.equal(await page.locator(dt("staff-roll")).getAttribute("data-skippable"), "no");
     await page.locator(dt("result-next")).click({ timeout: 30000 }); // スタッフロールの後のリザルト（#2902）からタイトルへ
-    await page.locator(dt("title-next-cycle")).waitFor({ timeout: 30000 });
+    await page.locator(dt("title-continue")).click({ timeout: 30000 });
+    assert.equal(await page.locator(dt("title-next-cycle")).count(), 0);
+    await page.locator(dt("continue-resume")).waitFor();
+    assert.match(await page.locator(dt("continue-cleared")).innerText(), /クリア後のデータ/);
     const trueEnd = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null"));
     assert.equal(trueEnd.flags._ch5_staff_roll_done, true);
     assert.equal(trueEnd.flags._ch5.won, true);
@@ -404,6 +407,8 @@ await suite("ch5-full-flow", async check => {
     const cycle = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_cycle") || "null"));
     assert.equal(cycle.unlocked, true);
     assert.deepEqual(cycle.trueEnds.map(end => end.cycleId), [trueEnd.cycleId]);
+    assert.equal(cycle.carryPackage.fromCycleId, trueEnd.cycleId);
+    await page.locator(dt("continue-cancel")).click();
   }, { reducedMotion: "reduce" });
 
   await check("chapter-five-prep-blocks-low-stamina-and-allows-rest", async page => {

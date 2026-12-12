@@ -836,7 +836,7 @@ function paintedBox(node) {
   return best;
 }
 
-/** 選択肢つきのモーダル。options: [{label, value, primary, test}] */
+/** 選択肢つきのモーダル。options: [{label, sub?, value, primary, test}] */
 // ブラウザの文節の判定が「上｜書き」の間で折ることがある（「このデータで上／書きされます」。TXW07）。
 // 確認の文を表示する時だけ、語の中に改行しない印（U+2060）を入れる。渡された文字列そのものは変えない。
 const KEEP_WORDS = ["上書き"];
@@ -873,11 +873,11 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
-          text: o.label,
+          text: o.sub ? null : o.label,
           ...(o.disabled ? { disabled: true } : {}),
           dataset: { test: o.test || "" },
           onclick: () => confirm(o),
-        })
+        }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.sub })] : [])
       )),
     ]);
     const close = (value) => {
@@ -900,7 +900,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
         title, lead: el("span", { html: keepWords(body) }).textContent,
-        choices: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+        choices: options.map(o => ({ label: o.label, sub: o.sub, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
