@@ -233,8 +233,7 @@ await suite("ch1-tournament", async check => {
     while (!(await page.locator('.bench .opt-grid, [data-test="mix-ok"]').count())) {
       assert(Date.now() < deadline, "Tournament did not resume after the image arrived");
       // 漫画の読書ホールドと水入れを本番入力で進め、機材/配合への到達を検査する。
-      // 四人の対戦演出も、本番のスキップ操作で送る。
-      if (await page.locator('.entrance.battle-vs, .loading-gate.is-ready').first().isVisible()) {
+      if (await page.locator('.loading-gate.is-ready').isVisible()) {
         await page.keyboard.press("Enter");
       }
       // 入場カードの後の対戦画面（#5206）は、プレイヤーと同じくタップで閉じる。
