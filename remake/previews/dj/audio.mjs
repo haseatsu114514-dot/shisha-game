@@ -37,6 +37,55 @@ function disconnectVoice(voice) {
   voice.source.buffer = null;
   voice.filter?.disconnect();
   voice.gain.disconnect();
+  voice.meter?.disconnect();
+}
+
+/** The pads act on the stereo mix after the fader and automatic EQ. Neither deck ever stops or seeks.
+ * Keep the last half beat in a delay, so even a short pad tap has sound as soon as the pad goes down.
+ * ROLL crossfades the delay input from live to its own output. The two weights always add to 1.
+ * ECHO sends the same half beat through a second delay, halving the return on every repeat. */
+class BeatFx {
+  constructor(context, output, bpm) {
+    const gain = value => { const g = context.createGain(); g.gain.value = value; return g; };
+    // An integer number of samples avoids filtering the loop a little more on each turn.
+    const half = Math.round(context.sampleRate * 30 / bpm) / context.sampleRate;
+    // The feedback path reads the previous render block. Budget that block inside the half beat
+    // and add it only to the first pass so every repeat stays on the same grid.
+    const block = (context.renderQuantumSize || 128) / context.sampleRate;
+    this.ready = context.currentTime + half;
+    this.active = null;
+    this.input = gain(1); this.dry = gain(1); this.write = gain(1);
+    this.capture = context.createDelay(); this.capture.delayTime.value = block;
+    this.repeat = context.createDelay(); this.repeat.delayTime.value = half - block;
+    this.feedback = gain(0); this.roll = gain(0);
+    this.send = gain(0); this.echo = gain(.5);
+    this.tail = context.createDelay(); this.tail.delayTime.value = half - block;
+
+    this.input.connect(this.dry); this.dry.connect(output);
+    this.input.connect(this.capture); this.capture.connect(this.write); this.write.connect(this.repeat);
+    this.repeat.connect(this.feedback); this.feedback.connect(this.repeat);
+    this.repeat.connect(this.roll); this.roll.connect(output);
+    this.repeat.connect(this.send); this.send.connect(this.echo);
+    this.echo.connect(output); this.echo.connect(this.tail); this.tail.connect(this.echo);
+  }
+  set(name, now, reset = false) {
+    const roll = name === 'roll', echo = name === 'echo';
+    // If pressed on the very first beat, let the first half beat fill before freezing it.
+    const at = roll ? Math.max(now, this.ready) : now;
+    const fade = (node, value) => {
+      const p = node.gain, from = p.value;
+      p.cancelScheduledValues(now); p.setValueAtTime(from, at);
+      p.linearRampToValueAtTime(value, at + .008);
+    };
+    fade(this.write, roll ? 0 : 1); fade(this.feedback, roll ? 1 : 0);
+    fade(this.roll, roll ? 1 : 0); fade(this.dry, roll ? 0 : echo ? .65 : 1);
+    fade(this.send, echo ? 1 : 0);
+    if (echo || roll || reset) fade(this.echo, echo ? .5 : 0); // leave the tail on a normal release
+    this.active = name;
+  }
+  disconnect() {
+    for (const node of [this.input, this.dry, this.capture, this.write, this.repeat, this.feedback, this.roll, this.send, this.echo, this.tail]) node.disconnect();
+  }
 }
 
 export class DJAudio {
@@ -47,10 +96,20 @@ export class DJAudio {
     this.Context = Context; this.mix = createSet(this.set, options.rng || Math.random, { allowance: options.allowance || 0, ...(options.entry || {}) }); this.context = null; this.voices = [null, null];
     this.cache = new Map(); this.clips = new Map(); this.tracks = [null, null];
     this.loading = new AbortController();
-    this.retiring = new Set(); this.volume = .18; this.muted = false; this.busy = false; this.disposed = false; this.revision = 0;
+    this.retiring = new Set(); this.volume = .18; this._muted = false; this.busy = false; this.disposed = false; this.revision = 0;
+    this.effects = null;
     this.previewing = null; this.previewGen = 0; // 試聴 (DJK06): the card being listened to, and a counter so a slow load never plays after another card was picked
   }
   get now() { return this.context?.currentTime || 0; }
+  get muted() { return this._muted; }
+  set muted(value) { this._muted = !!value; this.setVolume(this.volume); }
+  get fx() { return this.effects?.active ?? null; }
+  setFx(name) {
+    if (name !== null && name !== 'roll' && name !== 'echo') return false;
+    if (!this.effects || !this.mix.running || !this.mix.cue || this.muted || !this.volume || this.context.state !== 'running') return false;
+    if (this.fx !== name) this.effects.set(name, this.now);
+    return true;
+  }
   async decodeDeck(key) {
     const context = this.context;
     let t;
@@ -114,6 +173,7 @@ export class DJAudio {
       if (this.context.state !== 'running') throw new Error('音声の開始が許可されませんでした。▶を押してください');
       if (deckId === null) resumeMix(this.mix, this.now);
       else if (!playDeck(this.mix, deckId, this.now)) return false;
+      if (!this.effects && this.context.createDelay) this.effects = new BeatFx(this.context, this.output, this.mix.decks[this.mix.master].bpm);
       for (let id = 0; id < 2; id++) if (this.mix.decks[id].playing && !this.voices[id]) this.spawn(id);
       this.setMix(this.mix.mix); this.setVolume(this.volume);
       return true;
@@ -141,8 +201,9 @@ export class DJAudio {
     const filter = context.createBiquadFilter ? context.createBiquadFilter() : null;
     if (filter) { filter.type = 'lowshelf'; filter.frequency.value = 220; filter.gain.value = lowCutDb(this.mix.mix)[id]; source.connect(filter); filter.connect(gain); }
     else source.connect(gain);
-    gain.connect(this.output);
-    const voice = { source, gain, filter, stopped: false };
+    const meter = context.createAnalyser(); meter.fftSize = this.meterData.length;
+    gain.connect(meter); meter.connect(this.effects?.input ?? this.output);
+    const voice = { source, gain, filter, meter, stopped: false };
     source.onended = () => { disconnectVoice(voice); this.retiring.delete(voice); };
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(gains(this.mix.mix)[id] * 10 ** ((track.trimDb || 0) / 20), now + .008);
@@ -168,6 +229,7 @@ export class DJAudio {
     if (voice) { this.stopVoice(voice); disconnectVoice(voice); this.voices[id] = null; }
   }
   clearVoices() {
+    this.effects?.disconnect(); this.effects = null;
     for (const voice of [...this.voices, ...this.retiring]) if (voice) {
       this.stopVoice(voice); disconnectVoice(voice);
     }
@@ -193,6 +255,7 @@ export class DJAudio {
   }
   setVolume(value) {
     this.volume = Math.max(0, Math.min(.5, Number(value)));
+    if (this.muted || !this.volume) this.effects?.set(null, this.now, true);
     const duck = this.previewing ? FEEL.preview.duck : 1; // 試聴のあいだ、手元で聞こえる今の曲を少し下げる（フロアの曲は流れ続けた扱い）
     if (this.output) this.output.gain.setTargetAtTime(this.muted || !this.mix.running ? 0 : this.volume * duck, this.now, .012);
   }
@@ -266,6 +329,7 @@ export class DJAudio {
     const view = updateSet(this.mix, this.now);
     if (view.retuned != null) this.applyRate(view.retuned); // a slip starts or settles: the incoming track runs a little fast or slow (DJG)
     if (view.stopped != null) {
+      this.effects?.set(null, this.now, true); // no held pad or echo in selection / results
       const id = view.stopped;
       this.killVoice(id);
       this.cache.delete(view.transition.from);
@@ -286,9 +350,10 @@ export class DJAudio {
   nudge(id, beats) { const moved = nudgeDeck(this.mix, id, beats, this.now); if (moved && this.context) this.spawn(id); return moved; }
   /** 予約の取り消し（DJR01）: the held track's source was scheduled for the entry line; stop it before it sounds. */
   cancelReserve(id) { if (!this.context || this.busy || !cancelReserve(this.mix, id, this.now)) return false; this.killVoice(id); return true; }
-  level() {
-    if (!this.analyser || !this.mix.running) return 0;
-    this.analyser.getFloatTimeDomainData(this.meterData);
+  deckLevel(id) { return this.level(this.voices[id]?.meter ?? null); }
+  level(meter = this.analyser) {
+    if (!meter || !this.mix.running) return 0;
+    meter.getFloatTimeDomainData(this.meterData);
     return Math.sqrt(this.meterData.reduce((sum, v) => sum + v * v, 0) / this.meterData.length);
   }
   async dispose() {

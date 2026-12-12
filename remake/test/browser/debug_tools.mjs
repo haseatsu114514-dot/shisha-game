@@ -647,6 +647,7 @@ await suite("debug-tools", async check => {
     assert.ok(djFrame, "DJ iframe loaded");
     // 再生ボタンは、app.mjs がクリックを登録する前から画面に見える。
     await djFrame.waitForLoadState("domcontentloaded");
+    await djFrame.locator(t("activity-tutorial-skip")).click();
     await djFrame.locator("#play-a").click();
     await page.waitForFunction(() => {
       const f = [...document.querySelectorAll("iframe")].find(n => n.dataset.test === "dj-frame");

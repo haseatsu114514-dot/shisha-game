@@ -623,31 +623,60 @@ await suite("portrait_live_scenes", async check => {
   await check("dj-rotates-the-running-set", async page => {
     await start(page);
     await page.evaluate(async () => {
-      void (await import("./js/minigames/dj.js")).runDjSet({ host: document.getElementById("stage") });
+      window.djDone = (await import("./js/minigames/dj.js")).runDjSet({ host: document.getElementById("stage") });
     });
     await native(page, "dj");
     const frame = page.frameLocator(".dj-frame");
-    await frame.locator('html[data-layout="portrait"]').waitFor();
+    const expectPortrait = async () => {
+      const bounds = await frame.locator('html[data-layout="portrait"] #dj-stage').boundingBox();
+      const { width, height } = page.viewportSize();
+      assert(bounds.height > bounds.width && bounds.x >= -1 && bounds.y >= -1 &&
+        bounds.x + bounds.width <= width + 1 && bounds.y + bounds.height <= height + 1, JSON.stringify(bounds));
+    };
     const guide = frame.locator('[data-test="activity-tutorial"][data-activity="dj"]');
     const skip = guide.locator('[data-test="activity-tutorial-skip"]');
     const playing = frame.locator('#deck-a[data-playing="true"]');
     await guide.waitFor();
+    await expectPortrait();
     assert.equal(await guide.getAttribute("data-speaker"), "yoru");
     await skip.tap();
     await frame.locator("#play-a").tap();
     await playing.waitFor({ timeout: 30000 });
+    // 縦持ちを促す画面の裏でセットが進まない。戻したら同じ位置から ▶ で再開できる。
+    const snapshot = () => frame.locator("#dj-stage").evaluate(async () => (await import("./app.mjs")).snapshot());
+    let paused;
+    await page.setViewportSize(wide);
+    try {
+      await page.locator("#rotate-hint").waitFor();
+      await frame.locator('#deck-a[data-playing="false"]').waitFor({ state: "attached" });
+      paused = await snapshot();
+      assert.equal(paused.running, false);
+    } finally {
+      await page.setViewportSize(tall);
+    }
+    await native(page, "dj");
+    await expectPortrait();
+    assert.deepEqual((await snapshot()).beats, paused.beats);
+    await frame.locator("#play-a").tap();
+    await playing.waitFor();
+    assert((await snapshot()).beats[0] >= paused.beats[0]);
     await frame.locator("#help").tap();
     await guide.waitFor();
     await playing.waitFor({ state: "hidden" });
     const next = guide.locator('[data-test="activity-tutorial-next"]');
     await next.tap();
     await rotate(page, "dj");
-    await frame.locator('html[data-layout="portrait"]').waitFor();
     await guide.waitFor();
+    await expectPortrait();
     assert.equal(await guide.getAttribute("data-index"), "2");
     await skip.tap();
     await playing.waitFor();
     assert.equal(await page.locator(".dj-frame").count(), 1);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expectPortrait();
+    await frame.locator("#exit").tap();
+    await page.locator(".dj-frame").waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => window.djDone), { results: [] });
   }, options);
 
   await check("trpg-turn-the-page", async page => {
