@@ -228,12 +228,10 @@ export function createTalkScene(frame) {
     const f = FRAMES[band.dataset.frame] || FRAMES.band;
     const W = frame.picture.clientWidth, H = frame.picture.clientHeight;
     const wide = band.dataset.frame === "eyes";
-    // 目元の帯は、幅に合わせると縦画面では細すぎる（高さ 162 → 50px ほど）ので、高さを絵の場所の 3 割にして、顔を真ん中に左右を切る
-    // 寄りの帯は絵の場所の幅の 68%（2026-11-28 オーナー「少し大きすぎかも　もう一回り小さく」で 80% から縮めた）
-    // アダム初回の寄り帯だけ、一回り小さくする（#5012）。
-    const widthRatio = Number(band.dataset.portraitWidth) || 0.68;
-    // 背の低い画面では帯の高さを抑え、相手の口元まで空ける。
-    const s = wide ? (H * 0.3) / f.h : Math.min(W * widthRatio / f.w, H * 0.235 / f.h);
+    // 寄りの帯は幅68%→60%（アダム初回は60%→53%）。背の低い画面では高さも制限する。
+    // 決意の目元は全幅のまま高さを30%→26.5%に縮め、顔の中心に合わせて左右を切る。
+    const widthRatio = Number(band.dataset.portraitWidth) || 0.60;
+    const s = wide ? H * 0.265 / f.h : Math.min(W * widthRatio / f.w, H * 0.207 / f.h);
     const top = wide ? H * 0.38 - (f.h * s) / 2 : 0;
     const left = wide ? W / 2 - f.face[0] * s : 0;
     if (band !== cutinSource) {

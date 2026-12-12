@@ -9,7 +9,7 @@ import { suite, baseURL } from "./support.mjs";
 
 const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : null;
 
-/** 置き場の行の少し前から本物の台本を再生し、カットインの層の出入りを時刻つきで記録する。id は案の番号か CUES の添字 */
+/** 置き場の行の少し前から本物の台本を再生し、カットインの層の出入りを時刻つきで記録する。id は案の番号・会話ID・CUES の添字 */
 async function start(page, id, { textSpeed = 4, lead = 6 } = {}) {
   await page.evaluate(async ({ id, textSpeed, lead }) => {
     const core = await import("./js/core/state.js"), ui = await import("./js/core/ui.js"), data = await import("./js/core/data.js");
@@ -19,7 +19,7 @@ async function start(page, id, { textSpeed = 4, lead = 6 } = {}) {
     Object.assign(core.config, { textSpeed, skipSeenOnly: false, bgmVolume: 0, seVolume: 0, voiceBlip: false, portraitStyle: "new" });
     vn.vnTest.turbo = false;
     vn.vnTest.skipJudgeCard = true;
-    const cue = typeof id === "number" ? cut.CUES[id] : cut.CUES.find((c) => c.id === id);
+    const cue = typeof id === "number" ? cut.CUES[id] : cut.CUES.find((c) => c.id === id || c.dialogue === id);
     // 第2〜5章の台本は章に入る時に読む。ここでは本物の JSON をそのまま登録する
     for (const file of ["ch2_isolation", "ch2_main", "ch2_tournament", "ch3_main", "ch3_volk", "ch4_main", "ch4_dubai_daily", "ch5_main"]) {
       if (data.DB.dialogues[cue.dialogue]) break;
@@ -106,27 +106,30 @@ const decodes = (page, src) => page.evaluate((src) => new Promise((r) => { const
 const firstAdd = (page) => page.evaluate(() => cutinQA.events.find((e) => e.type === "add"));
 
 await suite("conversation-cutin-2990", async (check) => {
-  for (const [width, height, reducedMotion] of [[390, 844, "no-preference"], [320, 568, "reduce"]]) {
-    await check(`縦画面の驚きは名前の上で一度だけ（${width}）`, async (page) => {
-      await page.evaluate(() => {
+  for (const [dialogue, width, height, reducedMotion, ratio, mark] of [
+    ["ch1_adam_first", 390, 844, "no-preference", .53, "vn-cutin-startle"],
+    ["ch1_adam_first", 320, 568, "reduce", .53, "vn-cutin-startle"],
+    ["ch5_tsumugi_makes_for_hajime", 390, 844, "no-preference", .60, "vn-cutin-drop"],
+  ]) {
+    await check(`縦画面の驚きは名前の上で一度だけ（${width}・${dialogue}）`, async (page) => {
+      await page.evaluate(mark => {
         window.jumps = 0;
         document.addEventListener("animationstart", e => {
-          if (e.animationName === "vn-cutin-start" && e.target.closest(".vt-cutin")) window.jumps++;
+          if (e.animationName === mark && e.target.closest(".vt-cutin")) window.jumps++;
         });
-      });
-      await start(page, "2c", { lead: 0 });
+      }, mark);
+      await start(page, dialogue, { lead: 0 });
       const band = page.locator(".vt-cutin-band");
       await band.waitFor();
-      const result = await band.evaluate(node => {
+      const result = await band.evaluate((node, mark) => {
         const box = node.getBoundingClientRect();
         const name = document.querySelector(".vt-name").getBoundingClientRect();
-        const mark = node.querySelector(".vn-cutin-startle");
         return { gap: name.top - box.bottom, left: box.left, width: box.width,
-          motion: getComputedStyle(mark).animationName, taps: getComputedStyle(node).pointerEvents };
-      });
-      assert(result.gap > 0 && Math.abs(result.left) < 1 && Math.abs(result.width - width * .6) < 1, JSON.stringify(result));
+          motion: getComputedStyle(node.querySelector("." + mark)).animationName, taps: getComputedStyle(node).pointerEvents };
+      }, mark);
+      assert(result.gap > 0 && Math.abs(result.left) < 1 && Math.abs(result.width - width * ratio) < 1, JSON.stringify(result));
       assert.equal(result.taps, "none");
-      assert.equal(result.motion, reducedMotion === "reduce" ? "none" : "vn-cutin-startle");
+      assert.equal(result.motion, reducedMotion === "reduce" ? "none" : mark);
       await band.waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => window.jumps), reducedMotion === "reduce" ? 0 : 1, "退場で驚きを再生しない");
       await page.evaluate(() => cutinQA.controller.abort());

@@ -48,27 +48,28 @@ export const LEAVE_MS = { cut: 180, soft: 320, eyes: 180 };
 
 // 置き場。id は #2845 の案番号（5b・4m は同じ型の別場面）。art は ART の絵
 // 出すのは「相手がはじめの顔に触れた行」「大会の決意と敗北」「絆の締めくくり」だけ（CCR04・2026-11-20 オーナー決定）。
+// reaction は同じ型の中で台詞に合わせて変える動きと印。表示条件・出す時間は型で共通。
 export const CUES = [
-  { id: "2a", kind: "2a", dialogue: "ch2_tsumugi_color", speaker: "tsumugi", art: "downcast", text: "はい。……お水が要る顔でした" },
+  { id: "2a", kind: "2a", dialogue: "ch2_tsumugi_color", reaction: "hesitate", speaker: "tsumugi", art: "downcast", text: "はい。……お水が要る顔でした" },
   // 序盤のアピール（#3660）は、台本に元からある「その顔」の行へ置き直した（CCR04。冒頭の「なんか、負けられないなあ」と、つむぎ初回の「……猫です」は外した）
-  { id: "2c", kind: "2c", dialogue: "ch1_adam_first", speaker: "adam", art: "flustered", portraitWidth: 0.60, text: "ふっ……その顔。ダブルアップルの魔力に堕ちたようだな" },
-  { id: "2c", kind: "2c", dialogue: "ch1_tsumugi_third", speaker: "tsumugi", art: "flustered", text: "……急に、そんな顔しないでください" },
+  { id: "2c", kind: "2c", dialogue: "ch1_adam_first", speaker: "adam", art: "flustered", portraitWidth: 0.53, text: "ふっ……その顔。ダブルアップルの魔力に堕ちたようだな" },
+  { id: "2c", kind: "2c", dialogue: "ch1_tsumugi_third", reaction: "fluster", speaker: "tsumugi", art: "flustered", text: "……急に、そんな顔しないでください" },
   { id: "5", kind: "5", dialogue: "samechan_bond_finale", speaker: "hajime", art: "grateful", text: "大事に使います。ありがとうございます" },
-  { id: "5b", kind: "5", dialogue: "ch1_sumi_bond_finale", speaker: "hajime", art: "grateful", text: "……ありがとうございます。大事に使います" },
+  { id: "5b", kind: "5", dialogue: "ch1_sumi_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "……ありがとうございます。大事に使います" },
   { id: "5", kind: "5", dialogue: "ch1_adam_bond_finale", speaker: "hajime", art: "grateful", text: "……大事に詰めます。アダムさん、ありがとうございます" },
   { id: "4", kind: "4", dialogue: "ch4_defeat", speaker: "hajime", art: "downcast", text: "……届かなかった。悔しいな" },
   { id: "4", kind: "4", dialogue: "ch1_tournament_defeat", speaker: "hajime", art: "downcast", text: "（……そうか。届かなかった）" },
-  { id: "4m", kind: "4", dialogue: "ch2_abyss_baito", speaker: "hajime", art: "downcast", text: "……俺、シーシャ、向いてないのかな" },
+  { id: "4m", kind: "4", dialogue: "ch2_abyss_baito", reaction: "hesitate", speaker: "hajime", art: "downcast", text: "……俺、シーシャ、向いてないのかな" },
   // 仮判断（#2990）: 大会本番の決意の行は実際の再生で相手の立ち絵が2枚（王煙楼・鳴切）になるため、決意は2枚でも出す。全幅の帯なので重ならない
-  { id: "3", kind: "3", dialogue: "ch4_tournament_start", speaker: "hajime", art: "resolve", text: "うん。全員に、勝ちたい" },
+  { id: "3", kind: "3", dialogue: "ch4_tournament_start", reaction: "focus", speaker: "hajime", art: "resolve", text: "うん。全員に、勝ちたい" },
   // #3417: 置き場を全章へ広げる（各章3回前後・1会話1回・会話演出の印と同じ行には置かない）。同じ型の別場面
   { id: "3", kind: "3", dialogue: "ch2_tournament_stations", speaker: "hajime", art: "resolve", text: "……よろしくお願いします。最後まで、手順通りに作ります" },
   { id: "3", kind: "3", dialogue: "ch3_tournament_day", speaker: "hajime", art: "resolve", text: "作ってから、決めます。よろしくお願いします" },
-  { id: "5", kind: "5", dialogue: "ch3_volk_bond_finale", speaker: "hajime", art: "grateful", text: "はい、大事に使います" },
-  { id: "4", kind: "4", dialogue: "ch3_national_defeat", speaker: "hajime", art: "downcast", text: "……もう少し、待てた気がする" },
-  { id: "2a", kind: "2a", dialogue: "ch4_rehearsal_good", speaker: "naru", art: "resolve", text: "その顔なら大丈夫だ" },
-  { id: "3", kind: "3", dialogue: "ch5_relationship_before_second_cup", speaker: "hajime", art: "resolve", text: "……はい" },
-  { id: "2c", kind: "2c", dialogue: "ch5_tsumugi_makes_for_hajime", speaker: "tsumugi", art: "flustered", text: "……寝不足ですね。目の下、ちょっと暗いです" },
+  { id: "5", kind: "5", dialogue: "ch3_volk_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "はい、大事に使います" },
+  { id: "4", kind: "4", dialogue: "ch3_national_defeat", reaction: "hesitate", speaker: "hajime", art: "downcast", text: "……もう少し、待てた気がする" },
+  { id: "2a", kind: "2a", dialogue: "ch4_rehearsal_good", reaction: "nod", speaker: "naru", art: "resolve", text: "その顔なら大丈夫だ" },
+  { id: "3", kind: "3", dialogue: "ch5_relationship_before_second_cup", reaction: "focus", speaker: "hajime", art: "resolve", text: "……はい" },
+  { id: "2c", kind: "2c", dialogue: "ch5_tsumugi_makes_for_hajime", reaction: "caught", speaker: "tsumugi", art: "flustered", text: "……寝不足ですね。目の下、ちょっと暗いです" },
   { id: "4", kind: "4", dialogue: "ch5_second_cup_defeat", speaker: "hajime", art: "downcast", text: "……はい。店へ帰って、一服します" },
   { id: "5", kind: "5", dialogue: "ch5_second_cup_result", speaker: "hajime", art: "grateful", text: "ありがとうございます。最初の一台、また吸わせてください" },
 ];
@@ -127,13 +128,26 @@ export function createConversationCutin(layer, { document = globalThis.document,
     p.setAttribute("class", cls);
     p.setAttribute(tag === "path" ? "d" : "points", points);
     svg.append(p);
+    return p;
   };
   // 寄りの帯の空きに煙の曲線、斜辺にタイトルと同じ菱形。顔の左右にだけ反応の印を置く。
   const bandDetails = (svg, cue) => {
     stroke(svg, "vn-cutin-smoke", "M0 137 C55 88 73 188 135 133 C83 198 42 117 0 170 Z M0 164 Q52 132 92 161 Q47 142 0 185 Z M303 94 C344 46 364 110 414 30 C374 128 344 61 303 94 Z", "path");
     stroke(svg, "vn-cutin-pin", "M416 77 L424 99 407 119 399 97 Z", "path");
     stroke(svg, "vn-cutin-gem", "M415 87 L419 98 408 110 404 98 Z", "path");
-    if (cue.art === "flustered") {
+    if (cue.reaction === "fluster") {
+      // 慌てて左右に揺れるとき、帽子の両脇に短い弧を置く。
+      stroke(svg, "vn-cutin-fluster", "M109 55 Q80 65 86 98 M93 43 Q60 56 67 91 M314 55 Q345 65 341 95 M332 43 Q363 54 359 84", "path");
+    } else if (cue.reaction === "caught") {
+      stroke(svg, "vn-cutin-drop", "M111 48 C109 70 81 78 85 99 A18 18 0 0 0 121 96 Q121 78 111 48 Z M101 84 Q91 95 101 105 Q88 102 94 91 Z", "path");
+    } else if (cue.reaction === "hesitate") {
+      for (const [i, x] of [57, 86, 115].entries()) {
+        const dot = stroke(svg, "vn-cutin-dot", `M${x} 88 l7 8 -7 8 -7 -8 Z`, "path");
+        dot.style.animationDelay = `${250 + i * 150}ms`;
+      }
+    } else if (cue.reaction === "nod") {
+      stroke(svg, "vn-cutin-nod", "M80 73 Q80 91 98 105 M94 68 Q96 83 109 92", "path");
+    } else if (cue.art === "flustered") {
       stroke(svg, "vn-cutin-startle", "M124 82 L89 49 106 41 Z M113 96 L57 78 65 60 Z M110 111 L70 120 68 105 Z", "path");
     } else if (cue.art === "grateful") {
       stroke(svg, "vn-cutin-sparks", "M86 57 Q89 79 102 81 Q89 83 86 105 Q83 83 70 81 Q83 79 86 57 Z M112 48 l4 9 8 3 -8 3 -4 9 -4 -9 -8 -3 8 -3 Z M343 108 l5 14 10 4 -10 4 -5 14 -5 -14 -10 -4 10 -4 Z", "path");
@@ -152,6 +166,7 @@ export function createConversationCutin(layer, { document = globalThis.document,
     const kind = KINDS[cue.kind], f = FRAMES[kind.frame], poly = pts(f.poly);
     const n = div("vn-cutin");
     Object.assign(n.dataset, { cue: cue.id, kind: cue.kind, frame: kind.frame, enter: kind.enter, art: cue.art, still: String(!!still) });
+    if (cue.reaction) n.dataset.reaction = cue.reaction;
     if (cue.portraitWidth) n.dataset.portraitWidth = String(cue.portraitWidth);
     if (kind.tone) n.dataset.tone = kind.tone;
     Object.assign(n.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` });
