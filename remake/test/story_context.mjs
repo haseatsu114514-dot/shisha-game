@@ -55,9 +55,16 @@ for (const value of [state(2), state(2,'cleared'), state(3)]) {
       const text=rows.map(row=>row.text || '').join('\n');
       assert.doesNotMatch(text,/昔は組を張って|昔の組|足は洗った|カタギの範囲|隠したまま同じ舞台|昔のことを自分から話して/,id);
       if(id==='ch2_tournament_entrance') assert.match(text,/今日は、いち職人として来た。文句なら、俺の煙に言いな/);
-      if(id==='ch2_kumicho_fourth' && tournamentFinished(value,2)) {
-        assert.match(text,/職人として来たって言ってましたね/);
-        assert.match(text,/それ以上は、まだ分からない/);
+      // 素性を聞くかは2択（#5225）。聞いた時だけ、大会後は入場の名乗りを返す。聞かなければ問いそのものが出ない
+      if(id==='ch2_kumicho_fourth' && rows.some(row=>row.text==='思い切って、聞いてみる')) {
+        if (tournamentFinished(value,2)) {
+          assert.match(text,/職人として来たって言ってましたね/);
+          assert.match(text,/それ以上は、まだ分からない/);
+        } else assert.match(text,/本当にヤクザなんですか/);
+      }
+      if(id==='ch2_kumicho_fourth' && rows.some(row=>row.text==='何も聞かずに、煙を吸う')) {
+        assert.doesNotMatch(text,/ヤクザなんですか|職人として来たって/);
+        assert.match(text,/煙だけでいい気がした/);
       }
     }
   }

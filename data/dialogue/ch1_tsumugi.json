@@ -940,19 +940,14 @@
           "next_false": "fifth_art_new"
         },
         {
-          "type": "choice",
-          "prompt": "贈られた絵について聞かれている",
-          "id": "tsumugi_fifth_heart",
-          "choices": [
-            {
-              "text": "俺、この絵も好きだよ",
-              "next": "heart_word"
-            },
-            {
-              "text": "黙って、深くうなずく",
-              "next": "heart_nod"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺、これも好きだよ。……いつもの絵も、これも"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……っ"
         },
         {
           "speaker": "tsumugi",
@@ -1042,44 +1037,6 @@
         }
       ],
       "branches": {
-        "art_word": [
-          {
-            "speaker": "hajime",
-            "face": "surprise",
-            "text": "……すごい"
-          }
-        ],
-        "art_silent": [
-          {
-            "speaker": "",
-            "face": "",
-            "text": "言葉が、出なかった。ただ、画面から目が離せない。"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（……後ろ姿でも、分かる。これ、俺だ）"
-          }
-        ],
-        "heart_word": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "俺、これも好きだよ。……いつもの絵も、これも"
-          },
-          {
-            "speaker": "tsumugi",
-            "face": "surprise",
-            "text": "……っ"
-          }
-        ],
-        "heart_nod": [
-          {
-            "speaker": "",
-            "face": "",
-            "text": "言葉の代わりに、深くうなずいた。それで十分、伝わった気がした。"
-          }
-        ],
         "fifth_art_known": [
           {
             "speaker": "",
@@ -1129,19 +1086,9 @@
             "text": "画面の亀裂が、絵の中を斜めに横切っている。"
           },
           {
-            "type": "choice",
-            "prompt": "絵の感想について聞かれている",
-            "id": "tsumugi_fifth_art",
-            "choices": [
-              {
-                "text": "……すごい",
-                "next": "art_word"
-              },
-              {
-                "text": "（言葉が出ない）",
-                "next": "art_silent"
-              }
-            ]
+            "speaker": "",
+            "face": "",
+            "text": "言葉が、出なかった。ただ、画面から目が離せない。"
           },
           {
             "speaker": "hajime",
