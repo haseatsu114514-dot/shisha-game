@@ -53,6 +53,13 @@ if [ -f remake/test/dot_art.mjs ] \
     '/remake/img/cinema/screens/'
 fi
 
+# The equipment regression checks the assembled WebP parts on disk.
+if [ -f remake/test/premium_equipment.mjs ] \
+  && [ ! -f remake/img/equipment-coordinated/lotos_hagal.webp ] \
+  && [ "$(git config --bool core.sparseCheckout || true)" = true ]; then
+  GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout add '/remake/img/equipment-coordinated/'
+fi
+
 pointers() {
   find "${dirs[@]}" -type f -size -2k \
     \( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -path 'assets/audio/dj/*.mp3' \) \
