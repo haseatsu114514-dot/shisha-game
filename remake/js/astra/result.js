@@ -17,6 +17,7 @@ export function showResult(cs, step, { cup, duel, again = "astra.html" } = {}) {
     ["香り", cs.stats.aroma], ["味の濃さ", cs.stats.taste], ["煙", cs.stats.smoke],
     ["持ち", cs.stats.duration], ["安定性", cs.stats.heatStability],
     ["焦げやすさ", cs.stats.burnRisk], ["完成度", cs.stats.craftQuality],
+    ["重さ", cs.stats.drawWeight],
   ];
   const tabs = ["工程の評価", "一台の特性"].map((text, index) => el("button", {
     text, onclick() { SE.click(); select(index); },

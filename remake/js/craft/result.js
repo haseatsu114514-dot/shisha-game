@@ -566,6 +566,8 @@ export async function resultTable(cs, rank, attempt = null) {
       // 完成品の中身（P7）。攻めた構成（4点置き・詰め方など）の見返り（煙・味）と代償（焦げやすさ）が読めるように
       cs.waterResult?.drawFeel ? el("b.rt-shisha-draw", { text: `吸い感　${drawFeel(cs)}` }) : null,
       cs.stats && renewalCraft(cs) ? el("small.rt-shisha-stats", { dataset: { test: "result-shisha-stats" }, text: `完成品の中身：煙${cs.stats.smoke}${cs.waterResult?.drawFeel ? "" : `・吸い心地の軽さ${cs.stats.draw}`}・熱の安定${cs.stats.heatStability}・香り${cs.stats.aroma}・味の濃さ${cs.stats.taste}・持ち${cs.stats.duration}・焦げやすさ${cs.stats.burnRisk}` }) : null,
+      Number.isFinite(cs.stats?.drawWeight) ? el("small.rt-shisha-weight", { dataset: { test: "result-draw-weight" }, text: `重さ　${Math.round(cs.stats.drawWeight)} / 100（${cs.stats.drawWeightLabel}）${Number.isFinite(cs.targetDrawWeight) ? `・目標 ${Math.round(cs.targetDrawWeight)}（差 ${cs.stats.weightDelta > 0 ? "+" : ""}${Math.round(cs.stats.weightDelta)}）` : ""}` }) : null,
+      cs.gradeNote ? el("small.rt-grade-note", { dataset: { test: "result-grade-note" }, text: cs.gradeNote }) : null,
       (() => {
         // 縦画面は作る場面と同じランクの紋章（data-grade）で見せる。
         const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;

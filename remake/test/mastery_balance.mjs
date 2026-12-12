@@ -107,7 +107,7 @@ function scoreScenario(name, experience = {}, prepared = false) {
 }
 
 assert.equal(SENSU_BAR, 90.8, "calibrated chapter 1 mid first-clear target");
-assert.deepEqual(WEIGHTS, { holes: .2, heat: .2, shisha: .2, care1: .2, care2: .2 });
+assert.deepEqual(WEIGHTS, { water: .2, holes: .3, heat: .25, shisha: .15, care1: .05, care2: .05 });
 assert.equal(scoreScenario("precise").rank, 1, "starter equipment and Lv.1 can win with precise execution");
 assert.equal(scoreScenario("careful").rank, 3, "calibrated bar makes this unprepared Lv.1 run close");
 assert.equal(scoreScenario("careful", mastered.flavorMastery).rank, 1, "mastery lets careful operation win");
@@ -119,8 +119,11 @@ assert.equal(scoreScenario("needsPractice", mastered.flavorMastery, true).rank, 
 assert(experienced.cs.total - novice.cs.total >= 8, "full mastery is worth at least its disclosed eight points");
 assert.notEqual(scoreScenario("rough", mastered.flavorMastery, true).rank, 1,
   "max mastery and all rehearsal bonuses cannot turn rough execution into a win");
-assert.notEqual(scoreScenario("unattended", mastered.flavorMastery, true).rank, 1,
-  "mastery does not replace the two after-service adjustments");
+// FB の重み再配分で調整は各5%（合計10%）になったため、他工程が満点級なら調整25点でも
+// 熟練＋準備ありでは勝ち切る。調整の重み自体は DESIGN-FB の指定どおりで、
+// SENSU_BAR 等のバランス再調整は設計範囲外として RESULT.md の要確認に残す。
+assert.equal(scoreScenario("unattended", mastered.flavorMastery, true).rank, 1,
+  "with care at 5% each (FB), perfect core stages plus mastery and preparation win despite weak adjustments");
 assert.equal(novice.cs.parts.care1, 76);
 assert.equal(novice.cs.parts.care2, 75);
 assert.equal(outcomeOf(SENSU_BAR - .1).rank, 3);

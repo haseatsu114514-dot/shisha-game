@@ -1642,6 +1642,7 @@
         "node remake/test/continue_lovers.mjs",
         "node --experimental-vm-modules remake/test/craft_keys_focus.mjs",
         "node remake/test/craft_scoring_spec.mjs",
+        "node remake/test/craft_weight.mjs",
         "node remake/test/foil_skip.mjs",
         "node remake/test/kuji_balance.mjs",
         "node --experimental-vm-modules remake/test/map_unlock_780.mjs",
