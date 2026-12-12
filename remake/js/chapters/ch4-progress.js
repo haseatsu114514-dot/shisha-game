@@ -18,8 +18,8 @@ import { STORY_BGM } from "../core/story-audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 
-// 新規優勝のみ: 第1章50,000円／第2章100,000円／第3章150,000円／第4章300,000円／第5章は賞金なし。
-export const CH4_PRIZE = 300000;
+// 新たに優勝したときの賞金。受け取り済みの旧セーブは当時の入金額を保つ。
+export const CH4_PRIZE = 120000;
 
 // ---- 背景の対応表（1か所に集約）----------------------------------------------------
 // 第4章の場所と場面の背景対応。

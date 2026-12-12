@@ -47,13 +47,13 @@ function newBox(g) {
 function boxOf(g) {
   let b = state.kuji[g.id];
   const refill = DB.kuji.meta?.refillDays || 3;
-  // 既存セーブの20/12枚箱は順番も景品もそのまま。引き切った次の補充から50枚へ。
+  // 既存セーブの20/12枚箱は順番も景品もそのまま。引き切った次の補充から現行の枚数へ。
   if (b && b.drawn >= b.order.length && b.emptyDay != null && state.day - b.emptyDay >= refill) b = null;
   // 値段と中身を変える前（KJ17・2026-11-11 より前）に作った箱は price を持たない。まだ1枚も引いていなければ今の箱に入れ替え、
   // 引き途中なら、その箱の景品と当時の値段（priceWas）のまま引き切る（安くなった値段で前の中身を引いて、お金が増えないように）。
   // もっと古い箱（景品の控えを持たない12枚・20枚の箱）は今までどおりそのまま残し、値段だけ当時のものにする
   if (b && b.price == null && b.prizes && g.priceWas && g.priceWas !== g.price && b.drawn === 0) b = null;
-  // 中身を変える前（meta.version が古い・GCH28 で B賞以下の葉を増やした）に作った今の値段の箱も、まだ1枚も引いていなければ今の中身に入れ替える
+  // 中身を変える前（meta.version が古い）に作った今の値段の箱も、まだ1枚も引いていなければ今の中身に入れ替える
   // （引き途中なら、その箱の景品のまま引き切る）。景品の控えを後から付けた古い箱（version 1）はそのまま
   if (b && b.price === g.price && b.prizes && b.drawn === 0 && b.version >= 2 && b.version < (DB.kuji.meta?.version || 0)) b = null;
   if (!b) { b = state.kuji[g.id] = newBox(g); save(); }
@@ -136,12 +136,12 @@ function nameList(names, out) {
 }
 
 /** 当たる物の一覧に書く、短い名前のまとまり（GCH26・2026-12-04 オーナー「賞のやつは各種お試しフレーバーとか簡略化する　全部書くと長いから」）。
- * 同じ賞にお試しの葉（10g以下の1種）が2つ以上あれば「各種お試しフレーバー」、台以外の機材（ハガル・HMD・炭）が2つ以上あれば「各種機材」に
+ * 同じ賞にお試しの葉（10g以下の1種）が2つ以上あれば「お試しの葉 5g」、台以外の機材（ハガル・HMD・炭）が2つ以上あれば「各種機材」に
  * まとめる。台・セットの葉・小物は名前のまま。全部の名前は「?」の案内に載せる。戻り値は [{ name, out }]（out＝まとめた物が全部もう出た） */
 function shortPrizes(list, rest) {
-  // 同じ量の葉（1種ずつ）は「各種お試しフレーバー」（10g以下）か「各種フレーバー 50g」のように量で1つにまとめる（GCH28: 高いくじほど量が多い）
+  // 同じ量の葉（1種ずつ）は「お試しの葉 5g」（10g以下）か「各種フレーバー 50g」のように量で1つにまとめる（GCH28: 高いくじほど量が多い）
   const kind = ({ p }) => p.type === "flavor" && p.flavorId ? `leaf:${p.grams ?? 50}` : p.type === "equip" ? "equip" : "";
-  const label = (k) => k === "equip" ? "各種機材" : Number(k.slice(5)) <= 10 ? "各種お試しフレーバー" : `各種フレーバー ${k.slice(5)}g`;
+  const label = (k) => k === "equip" ? "各種機材" : Number(k.slice(5)) <= 10 ? `お試しの葉 ${k.slice(5)}g` : `各種フレーバー ${k.slice(5)}g`;
   const groups = [];
   for (const item of list) {
     const k = kind(item), many = k && list.filter((x) => kind(x) === k).length > 1;
@@ -228,7 +228,7 @@ function lineupCard(g, box, rank, list, rest, names, header) {
   // 表紙は2行。詰め合わせの内訳、機材の正式名などは明細で読む。
   const label = gear.length && pool.length > 1 ? [...new Set(gear.map(item => item.kind))].join("・") + (gear.length < pool.length ? "\nほか" : "")
     : groups.length === 1 ? first
-    .replace("お試しフレーバー", "お試し\nフレーバー")
+    .replace(/^(お試しの葉|各種フレーバー) (\d+g)$/, "$1\n$2")
     .replace(/セット（(各.+)）$/, "\n$1")
     .replace(/（(\d+g)）$/, "\n$1")
     : samples[0].p.type === "stand" ? "シーシャ台・機材"
@@ -390,7 +390,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
   // 「?」は専用の行を作らず、最初のくじのバナーの見出しの横に小さく置く。
   // 限定台くじ（KJ05）は、S賞の限定の台も載せる。どのくじも、くじ券の決まり（GCH25）
   const top = stock[0].g;
-  // 当たる物の全部の名前（一覧は「各種お試しフレーバー」などに短くまとめているので、ここで全部見られる）
+  // 当たる物の全部の名前（一覧は「お試しの葉 5g」などに短くまとめているので、ここで全部見られる）
   const allPrizes = (box) => RANKS.slice(1).filter((rank) => box.prizes.some((p) => p.rank === rank))
     .map((rank) => el("p.kuji-detail-prizes", { text: `${rank}賞: ${box.prizes.filter((p) => p.rank === rank).map((p) => p.name).join("・")}` }));
   const topPrice = stock[0].box.price ?? top.price;

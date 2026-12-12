@@ -199,7 +199,7 @@ assert.equal(t.grant(dubaiLast), 7000);
 t = setup();
 const set = kuji.grades.g10000.prizes.find(p => p.flavors);
 assert.equal(t.grant(set), null);
-assert.deepEqual({ ...t.state.flavorStock }, { lychee: 65, cardamom: 65, honey: 65, rose: 65 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各65g。KJC01 でドバイ店の棚の葉に）");
+assert.deepEqual({ ...t.state.flavorStock }, { lychee: 45, cardamom: 45, honey: 45, rose: 45 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各45g。KJC01 でドバイ店の棚の葉に）");
 assert.deepEqual(t.state.goods, [], "葉を小物にしない");
 // 炭の箱（COAL06）: 持っていても何度でも在庫に加わり、お金にはならない
 t = setup(["dense_flat_charcoal"]);

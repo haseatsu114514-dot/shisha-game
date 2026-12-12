@@ -662,7 +662,7 @@ await suite("shop-ui", async check => {
   // KJ11: くじは店ごとに1種類。章が進むと、新しい街の店に上位のくじがある（本店500円・柚ヶ谷店1,000円・東京店3,000円・ドバイ店5,000円。値段は KJ15 で1ランク下げた）。
   // GCH18・GCH24: バナーにS賞（大当たり）の絵と帯。GCH20・GCH22: その下に当たる物（A・B・C賞とラストワン賞を賞の玉の色ごとに1行。名前と残りの玉の数。ラストワン賞は中身を伏せる）。
   // KJ17・KJ18: 値段に合わせて中身を調整し、箱は40枚前後（本店・柚ヶ谷・東京40枚・ドバイ45枚・限定30枚）。
-  // GCH28: B賞・C賞の葉は高いくじほど多い（本店のB賞は40g・C賞はお試し10g、柚ヶ谷店のC賞は20g、東京店は50g、ドバイ店は100g、限定台くじは200g）。
+  // GCH28: B賞・C賞の葉は高いくじほど多い（本店のB賞は20g、C賞は各店順に5・10・20・30・50g）。
   for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-kuji-tiers-by-chapter`, async page => {
       // バナーの見出しのくじの名前と1回の値段（GCH18）
@@ -677,8 +677,8 @@ await suite("shop-ui", async check => {
       // 当たる物: 賞ごとに1行。ラストワン賞は中身を出さず、条件だけ（括弧の説明は付けない）。横にはみ出さない。
       const prizes = page.locator('[data-test="kuji-prizes-g1000"] .kuji-prize');
       assert.deepEqual(await prizes.evaluateAll(items => items.map(n => [n.dataset.rank, n.querySelector('.kuji-prize-rank').textContent, n.querySelector('.kuji-prize-names').textContent, n.querySelector('.kuji-prize-left').textContent])), [
-        ["A", "A賞", "各種機材", "5/5"], ["B", "B賞", "AH ミント（40g）", "5/5"],
-        ["C", "C賞", "各種お試しフレーバー", "29/29"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
+        ["A", "A賞", "各種機材", "5/5"], ["B", "B賞", "AH ミント（20g）", "5/5"],
+        ["C", "C賞", "お試しの葉 5g", "29/29"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
       assert.equal(await prizes.locator('img.kuji-ball').count(), 4, "賞の玉の絵");
       assert.doesNotMatch(await page.locator('[data-test="kuji-row-g1000"]').innerText(), /ナイトサイド/, "ラストワン賞の中身は伏せる");
       assert.equal(await prizes.evaluateAll(items => items.filter(n => n.scrollWidth > n.clientWidth + 1).length), 0, "当たる物の行が横にはみ出さない");
@@ -713,7 +713,7 @@ await suite("shop-ui", async check => {
       // 第2章の柚ヶ谷店: 機材くじ（1回1,000円）だけ。
       assert.deepEqual(await branchLabels(2, "widehanga"), ["機材くじ（1回 ¥1,000）"]);
       assert.match(await page.locator('.kuji-row').first().innerText(), /S賞[\s\S]*ステンレス削り出しの台[\s\S]*玉の残り\s*40\/40/);
-      assert.match(await page.locator('[data-test="kuji-prizes-g3000"]').innerText(), /A賞.*8\/8.*B賞.*2\/2.*新入荷の葉 3種セット（各50g）.*C賞.*各種フレーバー 20g/s, "柚ヶ谷店はB賞・C賞の葉が本店より多い");
+      assert.match(await page.locator('[data-test="kuji-prizes-g3000"]').innerText(), /A賞.*8\/8.*B賞.*2\/2.*新入荷の葉 3種セット（各20g）.*C賞.*お試しの葉 10g/s, "柚ヶ谷店はB賞・C賞の葉が本店より多い");
       // 柚ヶ谷店はステンレスの抽選器
       assert.equal(await page.locator('[data-test="kuji-row-g3000"]').evaluate(n => n.classList.contains('kuji-look-steel')), true);
       // S賞の絵の足元が、重ねたS賞の帯に隠れない
@@ -727,13 +727,13 @@ await suite("shop-ui", async check => {
       // 第3章の東京店: 上級機材くじ（1回3,000円）だけ。
       assert.deepEqual(await branchLabels(3, "tokyo"), ["上級機材くじ（1回 ¥3,000）"]);
       assert.match(await page.locator('.kuji-row').first().innerText(), /S賞[\s\S]*くるみ材と真鍮の台[\s\S]*玉の残り\s*40\/40/);
-      assert.match(await page.locator('[data-test="kuji-prizes-g5000"]').innerText(), /A賞.*7\/7.*B賞.*2\/2.*東京の葉 3種セット（各75g）.*C賞.*各種フレーバー 50g/s);
+      assert.match(await page.locator('[data-test="kuji-prizes-g5000"]').innerText(), /A賞.*7\/7.*B賞.*2\/2.*東京の葉 3種セット（各40g）.*C賞.*各種フレーバー 20g/s);
       await page.locator('[data-test="shop-leave"]').click();
       // 第4章のドバイ店: 特注台くじ（1回5,000円）だけ。S賞（特注台）を引くと持ち物に入る。
       assert.deepEqual(await branchLabels(4, "dubai"), ["特注台くじ（1回 ¥5,000）"]);
       const top = page.locator('.kuji-row').filter({ has: page.locator('[data-test="kuji-g10000"]') });
       assert.match(await top.innerText(), /S賞[\s\S]*職人仕立ての特注台[\s\S]*玉の残り\s*45\/45/);
-      assert.match(await page.locator('[data-test="kuji-prizes-g10000"]').innerText(), /A賞.*7\/7.*B賞.*2\/2.*アフサール 4種セット（各65g）.*C賞.*各種フレーバー 100g/s);
+      assert.match(await page.locator('[data-test="kuji-prizes-g10000"]').innerText(), /A賞.*7\/7.*B賞.*2\/2.*アフサール 4種セット（各45g）.*C賞.*各種フレーバー 30g/s);
       assert.doesNotMatch(await top.innerText(), /天穹ファンネル/, "ドバイのラストワン賞は伏せる");
       assert.equal(await page.evaluate(() => S.core.state.kuji.g3000.order.length), 40, "柚ヶ谷店の箱は、ほかの街へ行っても残る");
       assert.equal(await page.locator('.kuji-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1).length), 0, "行が横にはみ出さない");
@@ -793,8 +793,8 @@ await suite("shop-ui", async check => {
       assert.deepEqual(await labels(), ["限定台くじ（1回 ¥10,000）"], "第5章の本店は限定台くじ1種類");
       assert.deepEqual(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize').evaluateAll(ns => ns.map(n => n.dataset.rank)), ["A", "B", "C", "LAST"], "A・B・C賞＋ラストワン賞");
       assert.match(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize[data-rank="A"]').innerText(), /A賞.*12\/12/s);
-      assert.match(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize[data-rank="B"]').innerText(), /B賞.*2\/2.*本店の葉 5種セット（各60g）/s);
-      assert.match(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize[data-rank="C"]').innerText(), /C賞[\s\S]*13\/13[\s\S]*各種フレーバー 200g/);
+      assert.match(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize[data-rank="B"]').innerText(), /B賞.*1\/1.*本店の葉 5種セット（各60g）/s);
+      assert.match(await page.locator('[data-test="kuji-prizes-g20000"] .kuji-prize[data-rank="C"]').innerText(), /C賞[\s\S]*14\/14[\s\S]*各種フレーバー 50g/);
       assert.deepEqual(await page.locator('[data-test="kuji-row-g20000"] .kuji-pickup-name').allTextContents(), ["MELTY PUFF柄の特注台", "橙須限定色の特注台", "名入れの特注台（逢縁）"], "S賞はくじ限定の台3種（絵の下に名前）");
       assert.equal(await page.locator('[data-test="kuji-row-g20000"] [data-test="kuji-help"]').count(), 1);
       const row = page.locator('[data-test="kuji-row-g20000"]');
