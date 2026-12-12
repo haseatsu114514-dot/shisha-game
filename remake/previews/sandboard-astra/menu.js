@@ -1,4 +1,4 @@
-import { face, rivalName, root } from "./art.js";
+import { face, rivalName, scenery } from "./art.js";
 import { icon } from "./icons.js";
 import { TIER_LABEL, TIERS } from "../../js/core/play-tiers.js";
 
@@ -17,20 +17,15 @@ const sound = muted => `<button class="audio" aria-label="${muted ? "音を出�
 export function menu({ level, best, naru, muted }) {
   const who = level === "naru" ? "naru" : "noor";
   const record = best[level];
-  return `<div class="poster">
-    <div class="sky"></div><div class="sun"></div>
-    <div class="streaks"></div>
-    <img class="spray" src="${root}fx_wave.webp" alt="">
-    <img class="guest" src="${root}spin_${who}_135.webp" alt="">
-    <img class="hero" src="${root}spin_hajime_045.webp" alt="">
-    <img class="wake" src="${root}fx_wake.webp" alt="">
-    <div class="edition"><i></i> DUBAI <em>//</em> SAND DUNES</div>${sound(muted)}
-    <h1><img src="previews/sandboard-astra/wordmark.svg" alt="DESERT RIDE"><span>サンドボード</span></h1>
-  </div>
+  return `<h1 class="poster">
+    <img src="${scenery}key.webp" alt="DESERT RIDE　サンドボード" fetchpriority="high">
+    <i></i><i></i><i></i>
+  </h1>
   <div class="pit">
-    <div class="match"><img src="${face(who)}" alt="">
+    <div class="match"><div class="portrait ${who}"></div>
       <strong><i>VS</i> ${rivalName(who)}</strong>
       <span>BEST <b>${record ? record.rank + " " + number(record.score) : "—"}</b></span>
+      ${sound(muted)}
     </div>
     <div class="levels">${levels.map(id => `<button data-do="${id}" aria-pressed="${level === id}" ${id === "naru" && !naru ? "data-locked aria-label='なるの解放条件'" : ""}>${id === "naru" && !naru ? icon("lock") : ""}${label(id)}</button>`).join("")}</div>
     ${start("race", "レース開始")}

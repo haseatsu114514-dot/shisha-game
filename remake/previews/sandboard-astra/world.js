@@ -26,25 +26,26 @@ function layer(w, h) {
   return plane.getContext("2d");
 }
 
-// The distant ridges, haze and sun move as a single panoramic layer.
-// Its lower edge is the base sand colour used by the projected track.
-function horizon(art, dusk) {
-  const c = layer(1160, 800);
-  c.drawImage(dusk ? art.duskSky : art.sky, 0, 0, 1800, 220, 0, 0, 1160, 360);
-  const sunY = dusk ? 305 : 220;
-  const halo = c.createRadialGradient(760, sunY, 25, 760, sunY, 160);
-  halo.addColorStop(0, "#fffad5");
-  halo.addColorStop(.25, "#ffedac88");
-  halo.addColorStop(1, "#fff18800");
-  oval(c, halo, 760, sunY, 160, 160);
-  oval(c, "#fffef3", 760, sunY, 31, 27);
-  c.drawImage(dusk ? art.duskValley : art.valley, -110, 306, 1360, 528);
-  const sand = c.createLinearGradient(0, 400, 0, 590);
-  sand.addColorStop(0, "#ffbe6200");
-  sand.addColorStop(1, dusk ? "#dd7143" : "#ffb755");
-  c.fillStyle = sand;
-  c.fillRect(0, 400, 1160, 400);
-  return c.canvas;
+// Split the atlas once. The cliff base extends under the neighbouring canopy.
+function roadside(atlas) {
+  const cut = (x, w, points) => {
+    const c = layer(w / 2, 512);
+    c.scale(.5,.5);
+    c.translate(-x,0);
+    c.beginPath();
+    for (let i = 0; i < points.length; i+=2) c.lineTo(points[i],points[i+1]);
+    c.clip();
+    c.drawImage(atlas,0,0);
+    const small = layer(Math.ceil(w / 8),128);
+    small.imageSmoothingQuality = "high";
+    small.drawImage(c.canvas,0,0,small.canvas.width,128);
+    return [c.canvas,small.canvas];
+  };
+  return {
+    spire: cut(0,538,[0,0,438,0,438,642,538,642,538,1024,0,1024]),
+    palm: cut(438,648,[438,0,1086,0,1086,1024,566,1024,566,642,438,642]),
+    banner: cut(1086,450,[1086,0,1536,0,1536,1024,1086,1024]),
+  };
 }
 
 // Tile of wind ripples. The texture is made once and sampled in perspective bands.
@@ -71,7 +72,9 @@ function dunes() {
 
 export function createWorld(canvas, art) {
   const c = canvas.getContext("2d", { alpha: false });
-  const day = horizon(art, false), evening = horizon(art, true), texture = dunes();
+  const texture = dunes(), props = roadside(art.props);
+  const vistas = [art.canyon, art.oasis, art.sunset];
+  let daylight, dusk;
   const random = rng(25);
   let h, front, skyline, cameraX, origin, course, reach, lastTime = 0;
   let shake = 0, ring = 0, reduced = false;
@@ -83,8 +86,18 @@ export function createWorld(canvas, art) {
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     h = height * 390 / width;
     front = h * .68;
-    skyline = h * .275;
+    skyline = h * .295;
+    function sand(top,mid,bottom) {
+      const fill = c.createLinearGradient(0, h*.33, 0, h*.9);
+      fill.addColorStop(0, top + "00");
+      fill.addColorStop(.13,top);
+      fill.addColorStop(.49,mid);
+      fill.addColorStop(1,bottom);
+      return fill;
+    }
     c.setTransform(canvas.width / 390, 0, 0, canvas.height / h, 0, 0);
+    daylight = sand("#ffb347","#ffc362","#f47c2e");
+    dusk = sand("#fa882d","#ff9840","#ba4037");
   }
   resize();
 
@@ -99,17 +112,34 @@ export function createWorld(canvas, art) {
     paint(c, color, a.x + a.w*l, a.y, a.x + a.w*r, a.y, b.x + b.w*r, b.y, b.x + b.w*l, b.y);
   }
 
-  function ground(g) {
-    const dusk = course.practice ? 0 : clamp((origin / course.length - .32) * 1.6);
-    const pan = -95 - 44 * curveAt(course, origin) - cameraX * 20;
-    if (dusk < 1) c.drawImage(day, pan, 0, 580, h * .54);
-    if (dusk) {
-      c.globalAlpha = dusk;
-      c.drawImage(evening, pan, 0, 580, h * .54);
+  function ground() {
+    // The scenery changes at the rock pass and after the chain of jumps.
+    const progress = origin / course.length;
+    const valley = clamp((progress-.305)*45);
+    const sunset = clamp((progress-.675)*45);
+    const width = Math.max(486,h*.65);
+    const pan = (390-width)/2 - (reduced ? 0 : 30*curveAt(course,origin) + 13*cameraX);
+    for (let i = 0; i < 3; i++) {
+      if ((i === 0 && valley === 1) || (i === 1 && (!valley || sunset === 1)) || (i === 2 && !sunset)) continue;
+      c.globalAlpha = i === 0 ? 1 : i === 1 ? valley : sunset;
+      const zoom = reduced ? 1 : 1 + clamp((progress - [0,.305,.675][i])*3)*.044;
+      // Keep the tallest landmarks below the clock on shorter screens.
+      const sky = h * .39 * zoom;
+      const left = pan - (zoom-1)*width/2;
+      const image = vistas[i], split = Math.round(image.height * .2);
+      const top = h*.43 - sky*.8;
+      c.drawImage(image,0,0,image.width,split,left,0,width*zoom,top+.5);
+      c.drawImage(image,0,split,image.width,image.height-split,left,top,width*zoom,sky*.8);
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = daylight;
+    c.fillRect(0, h * .33, 390, h * .68);
+    if (sunset) {
+      c.globalAlpha = sunset;
+      c.fillStyle = dusk;
+      c.fillRect(0, h * .33, 390, h * .68);
       c.globalAlpha = 1;
     }
-    c.fillStyle = dusk ? `rgb(${255-34*dusk} ${183-70*dusk} ${85-18*dusk})` : "#ffb755";
-    c.fillRect(0, h * .535, 390, h * .47);
     // Keep the same features fixed on the slope while the rider passes them.
     const end = origin + 182, start = origin - reach * .46;
     for (let y = Math.floor(h*.325); y < h; ) {
@@ -117,7 +147,7 @@ export function createWorld(canvas, art) {
       const sy = (origin + reach * (1/s - 1) + 50) * 9.6;
       const dh = s < .6 ? 3 : 5;
       const sh = Math.min(40, dh * reach * 9.6 / ((front - skyline) * s * s));
-      c.globalAlpha = Math.min(.57, s * 1.25);
+      c.globalAlpha = Math.min(.59, s * 1.25);
       c.drawImage(texture, 0, 384 - (sy % 384), 768, sh, 195 - (460 + cameraX*267)*Math.max(.65,s), y, 920*Math.max(.65,s), dh);
       y += dh;
     }
@@ -150,23 +180,37 @@ export function createWorld(canvas, art) {
         }
       }
     }
+    // Depth-sorted landmarks move past the player independently of the panorama.
     for (let z = Math.floor(end/19)*19; z > start; z -= 19) {
+      const index = z/19;
+      const region = z/course.length;
+      if (index%2 === 0 && z < course.length - 40) {
+        const side = index%4 ? 1 : -1;
+        const rock = region < .32;
+        const p = project(z, side * (rock ? 1.78 : 1.62));
+        const sprite = (rock ? props.spire : props.palm)[p.s < .23 ? 1 : 0];
+        const size = p.s * (rock ? 534 + 54*(index%5) : 466);
+        const w = size*sprite.width/sprite.height;
+        if (p.x > -w && p.x < 390 + w) {
+          c.save();
+          c.globalAlpha = clamp((end-z-32)/93);
+          c.translate(p.x,p.y);
+          c.scale(side,1);
+          paint(c,"#78313755",-w*.3,0,w*.3,0,w*1.4,-w*.21,w*.7,-w*.19);
+          c.drawImage(sprite,-w*.5,-size*.975,w,size);
+          c.restore();
+        }
+      }
       const p = project(z);
-      c.globalAlpha = clamp((end-z)/90);
+      c.globalAlpha = clamp((end-z-14)/90);
       for (const side of [-1,1]) {
         const x = p.x + side * p.w * 1.025;
         if (x < -30 || x > 420) continue;
         c.save();
         c.translate(x, p.y); c.scale(side*p.s, p.s);
         paint(c, "#76342760",0,0,80,-9,90,-8,5,3);
-        c.drawImage(art.flag,-2,-131,30,131);
-        if (z % 57 === 0) {
-          paint(c,ink,0,-130,34,-136,29,-37,0,-15);
-          for (let k = 0; k < 3; k++) {
-            const y = -113 + k*24;
-            paint(c, gold,3,y,15,y-4,28,y+5,15,y+4,3,y+12,12,y+2);
-          }
-        }
+        if (index % 3) c.drawImage(art.flag,-2,-131,30,131);
+        else c.drawImage(props.banner[p.s < .47 ? 1 : 0],-25,-241,109,249);
         c.restore();
       }
     }
@@ -231,7 +275,7 @@ export function createWorld(canvas, art) {
         c.restore();
       }
     }
-    if (r.boostT || r.flow || r.inFlow) {
+    if (!lift && (r.boostT || r.flow || r.inFlow)) {
       for (let i = -2; i <= 2; i++) {
         const tail = reduced ? 54 : 100+Math.sin(r.t*36 + i)*36;
         paint(c,tint,i*9,0,i*15+12,20,i*25,tail);
@@ -239,6 +283,10 @@ export function createWorld(canvas, art) {
       }
     }
     if (!lift && r.t > 0 && !reduced) {
+      // The cut left in the sand fans out towards the trailing camera.
+      const bend = r.vx*110;
+      paint(c,"#97331552", -8,3,9,3, 78-bend,321,-23-bend,321);
+      paint(c,"#fff1b088", -11,3,-8,3,-23-bend,321,-35-bend,321);
       // A widening spray on either edge of the board follows the carve.
       for (let j=0;j<18;j++) {
         const q = (r.t*3.1 + j*.31)%1, side = j%2 ? 1 : -1;
@@ -310,7 +358,7 @@ export function createWorld(canvas, art) {
       c.translate(Math.sin(g.t*94)*shake - 9, Math.cos(g.t*110)*shake - 9);
       c.scale(1+18/390,1+18/h);
     }
-    ground(g);
+    ground();
     if (course.length - origin < 182 && course.length > origin - 8) gate(course.length, true);
     const d = rival && rival.z - origin;
     function opponent() {
@@ -322,7 +370,7 @@ export function createWorld(canvas, art) {
         pos.x += gap * close;
         c.globalAlpha = 1 - .58*close;
       }
-      if (d < 0) c.globalAlpha *= clamp(1+d/6);
+      if (d < -3) c.globalAlpha *= clamp((6+d)/3);
       rider(rival,g.rival.who,pos);
       c.globalAlpha = 1;
     }
