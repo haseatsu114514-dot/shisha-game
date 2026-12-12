@@ -548,7 +548,7 @@ export function createMapScene(frame) {
     const who = entry.name || "店の主";
     const go = await modal({
       title: `${who}にバトルを挑む`,
-      body: "常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。",
+      body: "店での練習試合。常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。大会の出場条件や順位には影響しない。",
       options: [
         { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
         { label: "やめる", value: false, test: "vt-battle-cancel" },

@@ -134,6 +134,8 @@ export const FLAG_EXACT_RULES = [
   ["_axe_bar_sighting_done", "progression"],
   ["_axe_lesson_done", "ui"],
   ["_axe_throw_unlocked", "person"],
+  ["_battle_intro_legacy", "progression"], // 夜の予定を延期できなかった旧保存の中間準備
+  ["_battle_promises", "person"], // 店主ごとの練習の約束。次の周回では改めて誘われる
   ["_board_starter_given", "ui"],
   ["_board_tutorial_done", "ui"],
   ["_stamina_red_tutorial_done", "ui"],
