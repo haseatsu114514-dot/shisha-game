@@ -28,7 +28,7 @@ import {
 } from "../../daily/tonari-floor-model.js";
 import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
-import { careIllustration, venueMark } from "./floor-illustrations.js";
+import { careIllustration, feverTitle, venueMark } from "./floor-illustrations.js";
 import { floorSmallTalk } from "../../daily/floor-small-talk.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
 // 心得の盤の効き目（VPM19・SBD157）: 1台表示で縦の盤に灯したマス（phone.boardPlay）を本編と同じ式（growthFloorPerks）で読み、店番に効かせる
@@ -48,6 +48,8 @@ const yen = (n) => `${Math.round(n).toLocaleString("ja-JP")}円`;
 const quoted = (text) => (text.startsWith("（") ? text : `「${text}」`);
 /** 会話の返しを言った人（はじめ・つむぎ）の名前。 */
 const talker = (by) => CHAT_SPEAKERS[by] || CHAT_SPEAKERS.hajime;
+// 店内の金片と看板の星。同じ営業の各フレームで作り直さない。
+const sparks = (n) => Array.from({ length: n }, (_, i) => `<i style="--i:${i}"></i>`).join("");
 const BAND_MS = 1850; // 一斉に看板が開いて閉じるまで。営業の残り時間には含めない。
 const ARRIVAL_LABEL_TICKS = 6;
 const SALES_STEP = 10000;
@@ -389,7 +391,11 @@ export class FloorScene {
       </button>`).join("");
     return `
       <img class="amb" src="${this.roomDay}" alt="">
-      <div class="pic fl-room"><div class="fl-floor"><img class="bg" src="${this.roomDay}" alt=""><img class="bg fl-night" src="${this.roomNight}" alt=""><i class="fl-lights"></i></div></div>
+      <div class="pic fl-room"><div class="fl-floor"><img class="bg" src="${this.roomDay}" alt=""><img class="bg fl-night" src="${this.roomNight}" alt=""></div>
+        <div class="fl-fever-fx" aria-hidden="true">
+          <i class="fl-spotlights"></i><div class="fl-gold-rain">${sparks(28)}</div>
+        </div>
+      </div>
       <i class="veil"></i>
       <div class="fl-hud">
         <span class="pill fl-status fl-status-clock">
@@ -408,6 +414,7 @@ export class FloorScene {
       <nav class="fl-service" aria-label="店内">
         <div class="fl-next-slot"></div>
         <b class="fl-chain"></b>
+        <span class="fl-fever-status" role="timer" aria-label="フィーバー残り時間"><b>FEVER</b><small></small></span>
         <span class="fl-sign">${venueMark(this.venue.id)}${this.venue.id === "dubai" ? "ドバイ" : esc(this.venue.name)}</span>
       </nav>
       <div class="fl-band" data-on="false" role="status"></div>
@@ -446,7 +453,7 @@ export class FloorScene {
       clock: q(".fl-clock b"), timebar: q(".fl-timebar i"), sales: q(".fl-sales b"), outlook: q(".fl-outlook"),
       band: q(".fl-band"), notice: q(".fl-notice"), flash: q(".fl-flash"), line: q(".fl-line"),
       coach: q(".fl-coach"), coachText: q(".fl-coach .say-text"), deck: q(".fl-deck"), who: q(".fl-guest"), rows: q(".fl-rows"), head: q(".fl-mixhead"), busy: q(".fl-busy"), next: q(".fl-next-slot"), chain: q(".fl-chain"),
-      rank: q(".fl-rank"), countdown: q(".fl-countdown"),
+      rank: q(".fl-rank"), countdown: q(".fl-countdown"), feverStatus: q(".fl-fever-status small"),
       spotlight: q(".fl-spotlight"),
       rep: { root: q(".fl-rep"), num: q(".fl-rep b") },
       acts: q('[data-slot="acts"]'), layer: q('[data-slot="layer"]'),
@@ -505,6 +512,7 @@ export class FloorScene {
       for (let i = 0; i < 200 && !s.done && !wants(s, "care"); i++) { s = floorTick(s, 1); s = this.botStep(s, { skip: ["care", "tend"] }); }
     } else if (shot === "fever") {
       s.fever = Math.max(s.fever, 180);
+      this.feverSalesAt = s.sales;
       const next = floorAct(s, { type: "fever" });
       if (next !== s) s = floorTick(next, 6);
     }
@@ -627,6 +635,13 @@ export class FloorScene {
       osc.connect(gain).connect(out);
       osc.start(t + at); osc.stop(t + at + dur + 0.05);
     };
+    if (cue === "fever") {
+      // ランプの点灯を追う上昇音と、ロゴが着地する和音。
+      [392, 494, 587, 784, 988, 1175].forEach((note, i) => ring(note, .06 + i * .064, .44, .38));
+      [392, 587, 784, 988, 1568].forEach((note, i) => ring(note, .49 + i * .009, 1.55, .27));
+      [1568, 1976, 2349].forEach((note, i) => ring(note, .83 + i * .085, .74, .15));
+      return;
+    }
     if (cue !== "bill") {
       // 開店は上り、閉店は下りのチャイム。看板の文字に合わせて鳴らす。
       const phrase = cue === "open" ? [659, 988, 1319] : [1047, 784, 523];
@@ -712,18 +727,31 @@ export class FloorScene {
     this.noticeTimer = this.later(() => { notice.dataset.on = "false"; }, 1400);
   }
 
+  /** 三灯が降りてくるフィーバー専用の看板。 */
+  feverBanner(sub) {
+    const lamp = `<span class="fl-hanging-lamp"><img src="${this.art("lamp-on")}" alt=""></span>`;
+    return `<div class="fl-sunburst"></div>
+      <div class="fl-festival">
+        <div class="fl-canopy" aria-hidden="true">${lamp.repeat(3)}</div>
+        ${feverTitle}
+        <strong>${this.kit.esc(sub)}</strong>
+      </div>`;
+  }
+
   /** 営業開始・フィーバー・営業終了の看板。出ている間は、卓の札と手応えの言葉を出さず、時間も止める。 */
   cutin(title, sub, kind = "", then = null) {
     const { band } = this.refs;
     const { esc } = this.kit;
-    const duration = this.reduce ? 1150 : BAND_MS;
+    const fever = kind === "fever";
+    const duration = this.reduce ? 1150 : fever ? 2100 : BAND_MS;
     band.style.setProperty("--band-time", `${duration}ms`);
-    band.innerHTML = `<div class="fl-banner">
+    const banner = fever ? this.feverBanner(sub) : `<div class="fl-banner">
       <div class="fl-crest">${venueMark(this.venue.id)}<span>${esc(this.venue.name)}</span></div>
       <b>${[...title].map((letter, i) => `<span style="--i:${i}">${esc(letter)}</span>`).join("")}</b>
       <small>${esc(sub)}</small>
-      </div><div class="fl-sparks" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>`;
-    if (kind === "open" || kind === "close") this.chime(kind);
+      </div>`;
+    band.innerHTML = `${banner}<div class="fl-sparks" aria-hidden="true">${sparks(fever ? 32 : 18)}</div>`;
+    this.chime(kind);
     band.dataset.kind = kind;
     band.dataset.on = "false"; void band.offsetWidth; band.dataset.on = "true";
     this.band = true;
@@ -832,7 +860,7 @@ export class FloorScene {
           }
           break;
         case "feverReady": this.log("フィーバーが使えます"); break;
-        case "feverStart": this.flashNow("fever"); break;
+        case "feverStart": this.feverSalesAt = s.sales; break;
         case "feverEnd":
           this.flashNow("soft");
           this.log(`フィーバーが明けました（＋${yen(Math.max(0, s.sales - this.feverSalesAt))}）`);
@@ -852,7 +880,7 @@ export class FloorScene {
   wishChip(order, { refill = false } = {}) {
     const w = WISH[order.wish], label = w.label;
     // 長い名前は、札の幅に収まるよう2行に折る
-    return `<span class="fl-wish${[...label].length > 6 ? " long" : ""}" style="--c:${w.color}">${refill ? `<i class="fl-again">${this.kit.icon("top")}</i>` : ""}${this.kit.icon(WISH_ICON[w.id])}<b>${this.kit.esc(label)}</b></span>`;
+    return `<span class="fl-wish${[...label].length > 6 ? " long" : ""}" style="--c:${w.color}">${refill ? `<i class="fl-again" aria-label="おかわり">${this.kit.icon("top")}</i>` : ""}${this.kit.icon(WISH_ICON[w.id])}<b>${this.kit.esc(label)}</b></span>`;
   }
 
   /** 開店前の札に並べる、気分の見本: 色の丸の中の大きな印が主で、名前は下に小さく（#4646 A4）。 */
@@ -1095,13 +1123,17 @@ export class FloorScene {
       : table.phase === "prep" ? `<span class="fl-need" data-tone="wait">${icon("cook")}<b>${table.make.active ? "仕込み中" : "順番待ち"}</b></span>`
       : served && table.mix ? `<span class="fl-mixchip">${attrHtml(this.art, table.mix)}<b>${esc(mixName(table.mix))}</b></span>` : "";
     const side = total ? `<em>${icon("coins")}${yen(total)}</em>` : "";
-    const mood = stage ? `<img class="fl-guest-mood" src="${this.art(MOOD_ART[stage.id])}" alt="${stage.label}">` : ""; // 満足の顔は、客の顔の右下に
+    const mood = stage ? `<img class="fl-guest-mood" src="${this.art(MOOD_ART[stage.id])}" alt="${stage.label}">` : "";
     const GO = { order: ["order", "聞く"], care: ["ask", "聞く"], tend: ["add", "整える"], bill: ["bill", "会計"] };
     const go = need ? `<button class="fl-go" data-act="fl-table" data-id="${table.id}" data-need="${need}"${shuffling ? " disabled" : ""}${glow ? ` data-coach="true"` : ""}>${icon(GO[need][0])}<b>${shuffling ? "入替中" : GO[need][1]}</b></button>` : "";
     const chat = invitation ? `<button class="fl-go fl-check-in" data-act="fl-check-in" data-id="${table.id}" ${invitation.left ? "disabled" : ""}>
       ${icon("talk")}<b>${invitation.left ? `あと${seconds(invitation.left)}秒` : "声かけ"}</b></button>` : "";
     const name = speaker ? esc(this.guestName(speaker)) : table.phase === "cool" ? "片付け中" : "空席";
-    who.innerHTML = `<span class="fl-guest-face">${speaker ? this.guestImg(speaker) : ""}<b class="fl-guest-no" aria-label="${table.id}卓"><span>${table.id}</span></b>${mood}<i class="fl-guest-mark" aria-hidden="true"></i></span>
+    who.innerHTML = `<span class="fl-guest-seat">
+        <b class="fl-guest-no" aria-label="${table.id}卓"><span>${table.id}</span></b>
+        ${mood}<i class="fl-guest-mark" aria-hidden="true"></i>
+      </span>
+      ${speaker ? `<span class="fl-guest-face">${this.guestImg(speaker)}</span>` : ""}
       <div class="fl-guest-side">
         <div class="fl-guest-top"><b class="fl-guest-name">${name}</b>${chip}${side}</div>
         <p class="fl-quote" data-sight="${!!sight || !text}">${esc(lead)}</p>
@@ -1246,20 +1278,26 @@ export class FloorScene {
     this.placeCoachSpot();
   }
 
-  /** フィーバーの札: 灯りと残量。使える量まで溜まると金に灯り、使っている間は紫で、残り秒が出る（切れるまで終了できない。VPM27）。 */
+  /** 発動中は店名の位置に残り時間を出し、ランプの横でその間の売上を数える。 */
   syncFever() {
     const s = this.s, chip = this.el.querySelector(".fl-chip-fever");
     const on = s.feverLeft > 0, ready = floorFeverReady(s), usable = !on && ready && s.tables.some((t) => t.phase === "enjoy");
     this.el.dataset.fever = on ? "on" : ready ? "ready" : "";
+    this.refs.feverStatus.textContent = on ? `あと${seconds(s.feverLeft)}秒` : "";
     if (!chip) return;
     chip.disabled = on || !usable || !!this.coach?.step.talk; // フィーバーの間は押せない（切れるまで終了できない。VPM27）
     chip.dataset.usable = String(on || usable);
     chip.dataset.streak = String(Math.min(3, Math.max(0, s.streak - 1)));
-    chip.querySelector(".fl-fever-fill").style.width = `${s.fever / floorFeverMax * 100}%`;
-    chip.querySelector("b").textContent = "フィーバー"; // 使っている間は、紫の札に残り秒（押せない）
+    // 発動中だけ残り時間のバーに切り替える。消費後に残ったストックは終了時に戻す。
+    const progress = on ? s.feverLeft / this.rules.fever : s.fever / floorFeverMax;
+    chip.querySelector(".fl-fever-fill").style.width = `${progress * 100}%`;
+    const gain = Math.max(0, s.sales - this.feverSalesAt);
+    chip.querySelector("b").textContent = on && !this.coach ? "売上" : "フィーバー";
     const stocks = Math.floor(s.fever / floorFeverCost);
-    chip.querySelector("small").textContent = on ? `${seconds(s.feverLeft)}秒` : !usable && ready ? "待機" : ready ? `×${stocks}` : `${Math.floor(s.fever)}/${floorFeverCost}`;
-    chip.setAttribute("aria-label", `${on ? `フィーバー中、あと${seconds(s.feverLeft)}秒` : ready ? "フィーバーを使う" : "フィーバー"}、ゲージ残り${Math.round(s.fever / floorFeverMax * 100)}％`);
+    const counter = this.coach ? `${seconds(s.feverLeft)}秒` : `＋${yen(gain)}`;
+    chip.querySelector("small").textContent = on ? counter : !usable && ready ? "待機" : ready ? `×${stocks}` : `${Math.floor(s.fever)}/${floorFeverCost}`;
+    chip.setAttribute("aria-label", on ? `フィーバー中、あと${seconds(s.feverLeft)}秒、発動中の売上は${yen(gain)}`
+      : `${ready ? "フィーバーを使う" : "フィーバー"}、ゲージ残り${Math.round(progress * 100)}％`);
   }
 
   /** 売上の数字は、増えた分だけ回って上がる。 */
@@ -1366,8 +1404,8 @@ export class FloorScene {
     if (!this.perform({ type: "fever" })) { this.nudge(this.el.querySelector(".fl-chip-fever")); return; }
     if (this.s.done) return;
     // 突入の演出: 時間を止めて、帯を出す
-    this.feverSalesAt = this.s.sales;
-    this.cutin("FEVER TIME!", `${this.s.tables.filter((t) => t.fever).length}卓が最高の居心地`, "fever");
+    const targets = this.s.tables.filter((t) => t.fever).map((t) => `${t.id}卓`);
+    this.cutin("FEVER TIME!", `${targets.join("・")}が最高の居心地！`, "fever");
     this.log("フィーバー！");
   }
 
@@ -1531,7 +1569,7 @@ export class FloorScene {
     if (this.mode !== "panel" || !this.panel) return; // 営業が締まった
     const care = this.s.log.find((e) => e.type === "care");
     if (!care || this.phone.fixed) { this.closePanel(); return; }
-    // 頼み: 判定の印（◎ ×）が客の顔の所に出て、吹き出しが客の返事に替わる。1秒で店へ戻る
+    // 頼み: 判定の印（◎ ×）が卓番号の下に出て、吹き出しが客の返事に替わる。1秒で店へ戻る
     panel.locked = true;
     this.syncService();
     const { who } = this.refs;

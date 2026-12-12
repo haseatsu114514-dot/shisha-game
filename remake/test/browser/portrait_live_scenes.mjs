@@ -289,7 +289,21 @@ await suite("portrait_live_scenes", async check => {
         assert.ok(await locked.evaluateAll(list => list.every(el =>
           el.innerText.includes("盤") && el.tabIndex < 0 && !el.matches("[data-act], :enabled, :has([data-act], :enabled)"))),
           "鍵の枠には盤の案内があり、押せない");
-        return choices.locator(".fl-opt-text b").allTextContents();
+        return choices.evaluateAll(cards => cards.map(card => {
+          const name = card.querySelector(".fl-opt-text b").textContent;
+          const box = card.getBoundingClientRect(), rate = card.querySelector(".fl-opt-rate").getBoundingClientRect();
+          const inset = Math.min(rate.left - box.left, box.right - rate.right, rate.top - box.top, box.bottom - rate.bottom);
+          if (!rate.width || !rate.height || inset < 5)
+            throw new Error(`${name}の判定が枠に近すぎる: ${JSON.stringify({ box, rate, inset })}`);
+          const [main, sub] = [...card.querySelectorAll(".fl-attr img")].map(el => el.getBoundingClientRect());
+          if (sub && main.right > sub.left) throw new Error(`${name}の2つの属性の印が重なる`);
+          for (const el of card.querySelectorAll(".fl-opt-text b, .fl-attr, .fl-attr img, .fl-opt-note")) {
+            const r = el.getBoundingClientRect();
+            if (rate.left < r.right && r.left < rate.right && rate.top < r.bottom && r.top < rate.bottom)
+              throw new Error(`${name}の判定が名前か属性に重なる: ${JSON.stringify({ rate, r })}`);
+          }
+          return name;
+        }));
       };
       const before = await hand();
       await floorAct(page, "fl-shuffle");
@@ -301,6 +315,53 @@ await suite("portrait_live_scenes", async check => {
       await page.evaluate(() => window.floorAbort.abort());
     }
   }, { ...options, viewport: { width: 320, height: 568 } });
+
+  await check("floor-fever-effect-and-remaining-seconds", async page => {
+    await start(page, { chapter: 1 });
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      void runTonariFloor({ seed: 7, chapter: 1, level: 2 });
+    });
+    await floorOpen(page);
+    const floor = button(page, "vt-floor");
+    const duration = await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const { floorFeverCost, floorFeverLength, FLOOR_TICK_MS } = await import("./js/daily/tonari-floor-model.js");
+      const scene = window.floorScene = verticalFloorTest.scene;
+      scene.speed = 0;
+      scene.s.fever = floorFeverCost;
+      return Math.ceil(floorFeverLength * FLOOR_TICK_MS / 1000);
+    });
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
+    await floor.locator('.fl-next[data-act="fl-table"]').tap();
+    await floor.locator('.fl-opt[data-rating="best"]').first().tap();
+    await page.evaluate(() => {
+      const scene = window.floorScene;
+      scene.advance(scene.s.tables[scene.sel - 1].make.left);
+    });
+    await floorAct(page, "fl-fever");
+    await floorLive(page);
+    const effect = floor.locator(".fl-fever-fx"), status = floor.locator(".fl-fever-status");
+    const checkFever = async seconds => {
+      assert.equal(await floor.locator('.phone[data-fever="on"]').count(), seconds ? 1 : 0);
+      assert.equal(await effect.isVisible(), seconds > 0, "フィーバー中だけ演出が見える");
+      assert.equal(await status.isVisible(), seconds > 0, "フィーバー中だけ残り秒数が見える");
+      if (seconds) assert.equal(Number((await status.innerText()).match(/(\d+)\s*秒/)?.[1]), seconds);
+    };
+    await checkFever(duration);
+    const seat = floor.locator(".fl-guest");
+    const face = await seat.locator(".fl-guest-face").boundingBox();
+    for (const selector of [".fl-guest-no", ".fl-guest-mood"]) {
+      const mark = await seat.locator(selector).boundingBox();
+      assert.ok(mark && face && mark.x + mark.width <= face.x, `${selector}が顔に重ならない`);
+    }
+    await page.evaluate(() => window.floorScene.advance(window.floorScene.s.feverLeft - 1));
+    await checkFever(1);
+    await page.evaluate(() => window.floorScene.advance(1));
+    await checkFever(0);
+  }, { ...options, viewport: { width: 320, height: 568 }, reducedMotion: "no-preference" });
 
   await check("floor-guest-conversation-through-checkout", async page => {
     await start(page, { chapter: 1 });

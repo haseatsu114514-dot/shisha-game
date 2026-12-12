@@ -28,3 +28,35 @@ const MARK = {
   dubai: '<path d="M24 1 31 8H40V17L47 24 40 31V40H31L24 47 17 40H8V31L1 24 8 17V8H17Z M24 9 39 24 24 39 9 24Z M24 16 27 21 32 24 27 27 24 32 21 27 16 24 21 21Z"/>',
 };
 export const venueMark = (id) => `<svg class="fl-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${MARK[id]}</svg>`;
+
+// フィーバー突入の二段組みのロゴ。文字は端末の書体によらず同じ輪郭を使う。
+export const feverTitle = `<svg class="fl-fever-logo" viewBox="0 0 380 170" role="img" aria-label="FEVER TIME!">
+  <title>FEVER TIME!</title>
+  <defs>
+    <linearGradient id="fl-gilt" x2="0" y2="1">
+      <stop stop-color="#fffeef"/><stop offset=".42" stop-color="#fff077"/>
+      <stop offset=".46" stop-color="#ffb524"/><stop offset=".83" stop-color="#ffda32"/><stop offset="1" stop-color="#fffeab"/>
+    </linearGradient>
+    <path id="fl-letter-e" d="M0 0H51V15H19V24H47V38H19V49H51V64H0Z"/>
+    <g id="fl-fever-word" transform="translate(43 10) skewX(-9) scale(1.06 1)">
+      <path d="M0 0H51V16H19V26H47V41H19V64H0Z"/>
+      <use href="#fl-letter-e" x="57"/>
+      <path d="M111 0H131L142 43L154 0H174L153 64H132Z"/>
+      <use href="#fl-letter-e" x="178"/>
+      <path fill-rule="evenodd" d="M235 0H283L292 9V34L281 42L294 64H272L261 44H254V64H235Z M254 15V29H271L274 26V18L271 15Z"/>
+    </g>
+    <g id="fl-time-word" transform="translate(97 85) skewX(-9) scale(.88)">
+      <path d="M0 0H55V16H37V64H18V16H0Z M61 0H80V64H61Z M87 0H109L122 29L135 0H157V64H139V27L126 54H117L105 27V64H87Z"/>
+      <use href="#fl-letter-e" x="164"/>
+      <path d="M222 0H245L241 41H226Z M224 48H243V64H224Z"/>
+    </g>
+  </defs>
+  ${["fl-fever-word", "fl-time-word"].map(id => `<g stroke-linejoin="round">
+    <use href="#${id}" y="8" stroke="#52120c" stroke-width="14"/>
+    <use href="#${id}" y="6" stroke="#ef560a" stroke-width="9"/>
+    <use href="#${id}" stroke="#ffb122" stroke-width="12"/>
+    <use href="#${id}" stroke="#7a1b06" stroke-width="8"/>
+    <use href="#${id}" fill="url(#fl-gilt)" stroke="#ffffd7" stroke-width="1.25"/>
+  </g>`).join("")}
+  <path fill="#ffed72" stroke="#fffbd4" stroke-width="2" d="M4 96L72 103L70 116Z M20 120L67 124L65 133Z M376 96L315 103L312 116Z M360 120L311 124L309 133Z"/>
+</svg>`;
