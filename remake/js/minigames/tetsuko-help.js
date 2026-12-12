@@ -12,6 +12,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "teaser", name: "じゃらし", text: "指で動かす。飛びつかれたら、止めても引いてもいい。" }),
     Object.freeze({ icon: "brush", name: "ブラシ", text: "てつこをなぞる。ムカイさんに教わると使える。" }),
     Object.freeze({ icon: "treat", name: "おやつ", text: "てつこに1日1回あげられる。" }),
+    Object.freeze({ icon: "dots", name: "ほか", text: "「撮影」「もようがえ」「てつこ手帳」「眺める」を選べる。" }),
   ]) }),
   Object.freeze({ title: "画面のしるし", rows: Object.freeze([
     // ごきげん（その日のハート）は上がり下がりする。なかよし（肉球）は来訪をまたいで溜まり、減らない。
@@ -20,10 +21,11 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "wish", name: "吹き出し", text: "てつこが、今してほしいこと。" }),
     Object.freeze({ icon: "watch", name: "見守る", text: "何もしないでいると、隣で見守ったことになる。" }),
   ]) }),
-  Object.freeze({ title: "上の道具", rows: Object.freeze([
+  Object.freeze({ title: "ほかの道具", rows: Object.freeze([
     Object.freeze({ icon: "photo", name: "撮影", text: "てつこはハート3つで撮れる。黒猫は直接タップ。" }),
     Object.freeze({ icon: "decor", name: "もようがえ", text: "物を置く。置いた物は、タップでてつこを誘える。" }),
     Object.freeze({ icon: "book", name: "てつこ手帳", text: "しぐさと写真が残る。探すしぐさも選べる。" }),
+    Object.freeze({ icon: "tap", name: "眺める", text: "猫と景色だけを眺める。画面のどこをタップしても戻る。" }),
     Object.freeze({ icon: "back", name: "帰る", text: "いつでも日常に戻れる。買い物の精算もこの時に。" }),
   ]) }),
 ]);
@@ -59,7 +61,7 @@ export function helpCard({ el, icon, mood = "", visitors = false, onReplay, onCl
   const groups = [...HELP, visitors === true ? VISITOR_HELP.known : VISITOR_HELP.open];
   return el("div.tt-help-card", [
     el("header.tt-help-head", [el("h3", { text: HELP_TITLE }), mood ? el("p.tt-help-mood", { dataset: { test: "tetsuko-help-mood" }, text: mood }) : null,
-      onReplay ? el("button.btn.small.tt-help-replay", { type: "button", text: "説明を聞く", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }) : null,
+      onReplay ? el("button.btn.small.tt-help-replay", { type: "button", text: "ましろの説明", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }) : null,
     ]),
     el("div.tt-help-groups", groups.map(group => el("section.tt-help-group", [
       el("h4", { text: group.title }),

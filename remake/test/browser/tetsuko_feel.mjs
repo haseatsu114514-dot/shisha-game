@@ -50,7 +50,11 @@ async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, agai
   }, { visits, record, again, day, met, money });
   const screen = page.locator(dt("tetsuko-time-screen"));
   await screen.waitFor();
-  if (!guide && !await page.evaluate(() => localStorage.getItem("suien_activity_tutorial_tetsuko_time") === "1")) {
+  assert.equal(await screen.getAttribute("data-title"), "1", "タイトルではまだ遊びを開始しない");
+  assert.equal(await page.locator(dt("activity-tutorial")).count(), 0);
+  await page.locator(dt(guide === "title" ? "tetsuko-title-guide" : "tetsuko-start")).click();
+  await screen.locator(".tt-yard:not([data-opening])").waitFor();
+  if (!guide && !await page.evaluate(() => localStorage.getItem("suien_activity_tutorial_tetsuko_time_portrait") === "1")) {
     await page.locator(dt("activity-tutorial-skip")).click();
   }
   await page.evaluate(() => {
@@ -61,6 +65,11 @@ async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, agai
     }).observe(notice, { attributes: true, childList: true, subtree: true, characterData: true });
   });
   return screen;
+}
+async function showTools(page) {
+  const photo = page.locator(dt("tetsuko-photo"));
+  if (!await photo.isVisible()) await page.locator(dt("tetsuko-more")).click();
+  await photo.waitFor();
 }
 // 上の札の数字: ごきげん（0〜100）・ハートの数・ハートの枠・付き合ってくれる残りの回数。
 const hud = page => page.evaluate(() => {
@@ -87,6 +96,57 @@ await suite("tetsuko-feel", async run => {
     pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
     viewport: standard, hasTouch: true, isMobile: true, ...options,
   });
+  await check("tetsuko-portrait-guide-shows-once-and-replays-from-help", async page => {
+    // 横画面での既読だけが残っている端末でも、縦画面の案内を一度受けられる。
+    await page.evaluate(() => localStorage.setItem("suien_activity_tutorial_tetsuko_time", "1"));
+    const get = id => page.locator(dt("tetsuko-" + id));
+    const screen = await open(page, { guide: true, visits: 0, day: 33 });
+    const guide = page.locator(dt("activity-tutorial"));
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-activity"), "tetsuko_time_portrait");
+    assert.equal(await guide.getAttribute("data-speaker"), "mashiro");
+    const initial = await hud(page);
+    await guide.locator(dt("activity-tutorial-skip")).tap();
+    await guide.waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_activity_tutorial_tetsuko_time_portrait")), "1");
+    await get("help").tap();
+    await get("help-replay").tap();
+    await guide.waitFor();
+    const steps = [
+      ["cat", /頭やあご/], ["play", /じゃらし/], ["joy", /今日のごきげん/], ["turns", /残りの回数/],
+      ["photo", /「ほか」.*ハートが3つ.*撮影/], ["book", /てつこ手帳/], ["joy", /帰る時のハート.*仲良く/],
+      ["pantry-open", /ごはん.*似た子/], ["cat", /ボスの器/],
+    ];
+    assert.equal(Number(await guide.getAttribute("data-count")), steps.length);
+    for (const [index, [id, text]] of steps.entries()) {
+      if (index) await guide.locator(dt("activity-tutorial-next")).tap();
+      assert.match(await guide.locator(".vtc-tut-text").textContent(), text);
+      const target = await get(id).boundingBox();
+      const hole = await guide.locator(dt("activity-tutorial-hole")).boundingBox();
+      const coach = await guide.locator(".vtc-tut-coach").boundingBox();
+      assert(target && await get(id).isVisible() && hole && hole.x <= target.x + 1 && hole.y <= target.y + 1 &&
+        hole.x + hole.width >= target.x + target.width - 1 && hole.y + hole.height >= target.y + target.height - 1,
+      `${id} がスポットライトに収まる`);
+      assert(coach && coach.y >= 0 && coach.y + coach.height <= small.height + 1 &&
+        (coach.y + coach.height <= hole.y || coach.y >= hole.y + hole.height), `${id} にましろの案内が重ならない`);
+    }
+    await guide.locator(dt("activity-tutorial-go")).tap();
+    await guide.waitFor({ state: "detached" });
+    assert.deepEqual(await hud(page), initial, "案内を何度読んでも遊べる回数は変わらない");
+    assert.match(await screen.locator(".tt-line").innerText(), /頭をそっとなでて/);
+    await leaveAndSettle(page);
+    await open(page, { again: true, guide: true });
+    await page.locator(".tt-yard:not([data-opening])").waitFor();
+    assert.equal(await guide.count(), 0, "次の日はすぐにてつこと遊べる");
+    await get("pet").tap();
+    await leaveAndSettle(page);
+    await open(page, { again: true, guide: "title" });
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("data-index"), "1", "既読でもタイトルから最初の説明を聞ける");
+    await guide.locator(dt("activity-tutorial-skip")).tap();
+    await guide.waitFor({ state: "detached" });
+  }, { viewport: small, reducedMotion: "reduce" });
+
   await check("tetsuko-mashiro-visitors-and-tomorrows-food", async page => {
     const get = id => page.locator(dt("tetsuko-" + id));
     await open(page, { guide: true, day: 184, met: { adam: true }, record: { props: { floor: "ball", bench: "cushion" },
@@ -96,7 +156,7 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await guide.getAttribute("data-speaker"), "mashiro");
     const next = guide.locator(dt("activity-tutorial-next"));
     await next.waitFor();
-    for (let i = 1; i < 8; i++) await next.tap();
+    for (let i = 1; i < 9; i++) await next.tap();
     assert.match(await guide.textContent(), /ボスの器/);
     await guide.locator(dt("activity-tutorial-go")).tap();
     assert.equal(await page.locator("#stage").evaluate(stage => stage.scrollLeft), 0, "説明を閉じても縦画面の操作板は中央にある");
@@ -107,6 +167,7 @@ await suite("tetsuko-feel", async run => {
     assert.match(await page.locator(".tt-line").innerText(), /はじめ[\s\S]*なんか、アダムさんみたいだな/);
     await get("guest-double_apple").tap();
     assert.match(await get("caption").textContent(), /てつこに真ん中を空け/);
+    await showTools(page);
     await get("book").tap();
     await get("book-switch").tap();
     await get("visitor-page").tap();
@@ -134,6 +195,7 @@ await suite("tetsuko-feel", async run => {
       await page.waitForTimeout(350);
     }
     await page.locator('[data-test="tetsuko-time-screen"][data-gathering="true"]').waitFor();
+    await showTools(page);
     await get("photo").tap();
     await get("book").tap();
     await get("book-switch").tap();
@@ -181,11 +243,13 @@ await suite("tetsuko-feel", async run => {
     await page.waitForFunction(() => window.__guestCalls.length === 2);
     assert(await page.evaluate(() => window.__guestCalls[0] !== window.__guestCalls[1]), "二度続けて呼ぶと、別の素材が同じ猫の音域で鳴る");
     await page.locator('[data-guest="mint"] img[src*="guest_mint.webp"]').waitFor();
+    await showTools(page);
     await get("book").tap(); await get("book-switch").tap();
     await get("visitor-page").tap(); await get("card-lavender").tap();
     assert.match(await get("book-panel").innerText(), /紫と白の毛並み/);
     assert.equal(await get("card-double_apple").count(), 0);
     await get("panel-close").tap();
+    await showTools(page);
     await get("decor").tap(); await get("shop").tap();
     assert.match(await get("decor-panel").innerText(), /所持金 900円/);
     assert(await get("buy-sashiko").isDisabled());
@@ -223,6 +287,7 @@ await suite("tetsuko-feel", async run => {
     const caption = page.locator(dt("tetsuko-caption"));
     const press = locator => (phone ? locator.tap() : locator.click());
     await open(page, { visits: 0 });
+    await showTools(page);
     assert(await shot.isVisible() && await shot.isDisabled(), "The shutter is visible even before there is a moment");
     await page.keyboard.press("p");
     assert.equal(await note.count(), 0, "No photo without a moment");
@@ -253,6 +318,7 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await note.getAttribute("data-kind"), "found", "The shortcut does not shoot through an open panel");
     await page.keyboard.press("Escape");
     // ごきげんが足りない（ハート3つ未満）: しぐさは見えているが、撮らせてくれない。札に要るハートの数が出て、押すと顔をそむける。
+    await showTools(page);
     assert.equal(await shot.getAttribute("data-shy"), "true", "She is camera-shy until she has three hearts");
     assert.equal((await shot.locator(".tt-shot-need").innerText()).trim(), "3", "The shutter shows how many hearts she needs");
     assert(await shot.locator(".tt-shot-need").isVisible());
@@ -391,6 +457,7 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await screen.getAttribute("data-ended"), null, "A full row is not the end of the visit");
     assert(full.left > 0 && await get("pet").isEnabled(), "She still has turns left");
     // ごきげんが良い間は、とっておきのしぐさを撮らせてくれる。
+    await showTools(page);
     await page.waitForFunction(() => document.querySelector('[data-test="tetsuko-photo"]')?.matches(':enabled[data-shy="false"]'));
     await get("photo").click();
     await page.locator('.tt-toast[data-kind="photo"]').waitFor();
@@ -493,6 +560,7 @@ await suite("tetsuko-feel", async run => {
     // 次の日: ハートの枠が4つに増え、手帳で、おみやげを見られる。
     await open(page, { again: true });
     assert.deepEqual([(await hud(page)).cap, await get("bond").getAttribute("data-level")], [4, "1"]);
+    await showTools(page);
     await get("book").click();
     assert.equal(await get("book-bond").getAttribute("data-level"), "1");
     await get("book-bond").click();
@@ -611,6 +679,7 @@ await suite("tetsuko-feel", async run => {
     // そのまま見守ると寝る（寝ている絵に替わる）。膝の上でなでると、起きて喉を鳴らす。
     await page.waitForFunction(() => /scene_lap_nap\.webp/.test(document.querySelector(".tt-lap-art")?.getAttribute("src")), null, { timeout: 30000 });
     assert.equal(await get("cat").getAttribute("data-face"), "sleep");
+    await showTools(page);
     await get("photo").click();
     await page.locator('.tt-toast[data-kind="photo"]').waitFor();
     assert.match(await page.locator('.tt-toast[data-kind="photo"] .tt-thumb img').getAttribute("src"), /scene_lap_nap\.webp/, "The photo of the lap nap uses the same picture");
@@ -660,7 +729,7 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await page.locator(dt("tetsuko-watch")).count(), 0, "No button for sitting beside her");
     assert.equal(await page.locator(dt("tetsuko-catch")).count(), 0, "No button for stopping the toy");
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".tt-dock .tt-act-label")].map(node => node.textContent)),
-      ["なでる", "じゃらし", "ブラシ", "おやつ"], "Four tools in hand");
+      ["なでる", "じゃらし", "ブラシ", "おやつ", "ほか"], "手元には4つの道具と「ほか」が並ぶ");
     await page.waitForFunction(() => /前足をそろえて|膝に乗ってきた/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), null, { timeout: 40000 });
     // 庭の端へスクロールしようとしても、縦画面の道具や外枠は横にずれない。
     const shifted = await page.evaluate(async () => {
@@ -731,6 +800,7 @@ await suite("tetsuko-feel", async run => {
 
   await check("tetsuko-decor-rejects-overlap-and-returns-drag", async page => {
     await open(page, { record: { sessions: 3, props: { floor: "tunnel" } } });
+    await showTools(page);
     await page.locator(dt("tetsuko-decor")).click();
     const box = page.locator(dt("tetsuko-item-box"));
     await box.click();

@@ -2,14 +2,14 @@
 // 背景のベンチの座面と、膝の絵の猫の中心（原画の高さの4/9）を基準にする。
 export function yardLayout(width, height) {
   const mid = width / 2;
-  const bench = { x: width * .25, y: height * .584 };
-  const floor = { x: width * .386, y: height * .79 };
+  const bench = { x: width * .25, y: height * .574 };
+  const floor = { x: width * .386, y: height * .774 };
   const bed = { x: width * .756, y: height * .752 };
   const lapHeight = Math.min(height * .78, width * .94);
   const lapY = height - lapHeight * 5 / 9;
   const spots = {
     bench, floor: { x: mid, y: floor.y }, bed,
-    front: { x: mid, y: height * .805 },
+    front: { x: mid, y: height * .785 },
     lap: { x: mid, y: lapY + lapHeight * .29 },
     "slot-bench": bench, "slot-floor": floor, "slot-bed": bed,
   };

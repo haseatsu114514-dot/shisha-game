@@ -14,7 +14,7 @@ await suite("debug-tools", async check => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "desert-ride"], ["desert-naru", "desert-ride"],
       ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
-      ["tetsuko", "tetsuko-cat"], ["trpg", "trpg-book-spread"], ["floor", "tonari-floor-intro"],
+      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"], ["floor", "tonari-floor-intro"],
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     for (const [id, screen] of games) {
@@ -545,7 +545,7 @@ await suite("debug-tools", async check => {
 
   await check("minigames-stop-title-bgm-and-restore-on-close-part2", page => verifyTitleBgmLifecycle(page, [
     ["trpg", "trpg-book-spread", "bgm_trpg"],
-    ["tetsuko", "tetsuko-cat", "bgm_tetsuko_time"],
+    ["tetsuko", "tetsuko-start", "bgm_tetsuko_time"],
   ]));
 
   await check("debug-minigame-switch-and-ingame-bgm-restore", async page => {
@@ -678,6 +678,7 @@ await suite("debug-tools", async check => {
 
     await openPanel(page);
     await page.locator(t("debug-minigame-tetsuko")).click();
+    await page.locator(t("tetsuko-start")).click({ timeout: 30000 });
     await page.locator(t("tetsuko-cat")).waitFor({ timeout: 30000 });
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_tetsuko_time");
     await page.locator(t("tetsuko-time-back")).click();
@@ -687,7 +688,7 @@ await suite("debug-tools", async check => {
     // Switching directly from tetsuko (which replaced #screen) to camel stops bgm_tetsuko_time and restores title on exit.
     await openPanel(page);
     await page.locator(t("debug-minigame-tetsuko")).click();
-    await page.locator(t("tetsuko-cat")).waitFor({ timeout: 30000 });
+    await page.locator(t("tetsuko-start")).waitFor({ timeout: 30000 });
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_tetsuko_time");
     await openPanel(page);
     await page.locator(t("debug-minigame-camel")).click();
