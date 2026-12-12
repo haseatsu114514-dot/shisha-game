@@ -25,6 +25,15 @@ DB.recipes = read("../../data/recipes.json").recipes;
 DB.ngMixes = read("../../data/ng_mixes.json").ng_mixes;
 DB.dialogues = {};
 const recipe = (id) => DB.recipes.find((r) => r.id === id);
+// 複数選択時の提案は在庫を超えず、同じ葉を重ねて数えない。
+{
+  const stock = id => ({ mint: 2, lemon: 12, lime: 6, peach: 4 })[id];
+  const split = (...ids) => research.splitHomeLeaves(ids, stock);
+  assert.deepEqual(split("lemon", "lime", "lemon"), { lemon: 6, lime: 6 });
+  assert.deepEqual(split("mint", "lemon", "lime"), { mint: 2, lemon: 5, lime: 5 });
+  assert.deepEqual(split("mint", "peach", "unknown"), { mint: 2, peach: 4 });
+  assert.deepEqual(split(), {});
+}
 const widthOf = (text) => [...text].reduce((sum, ch) => sum + (/[\x20-\x7e]/.test(ch) ? 0.5 : 1), 0);
 
 // データ（HSN07・HSN08）: 氷レモネードは没。どのレシピも割合の目安を持ち、12gで目安どおりに作れて、家で見つかる。
@@ -128,9 +137,9 @@ assert.equal(evaluateMix({ mode: "home", mix: { peach: 9, mint: 3 }, equip: { bo
   assert.equal(found.research.level, "found");
   const lines = home.homeShishaDialogue(found, rig.homeRig(), () => 0).lines.filter((l) => typeof l.text === "string");
   assert(lines.some((l) => l.text.includes("「白桃ソルベ」")));
-  assert.equal(lines.at(-1).text, "（この味の感触、覚えておこう。片付けたら今日は寝よう）", "the night still ends the same way");
+  assert.match(lines.at(-1).text, /覚えた.*寝よう/, "研究した夜も気づきを振り返って就寝");
   const distant = home.homeShishaDialogue(found, rig.homeRig(), () => 0, { distant: true }).lines.map((l) => l.text || "").join("\n");
-  assert.doesNotMatch(distant, /白桃ソルベ|化けそう/);
+  assert.doesNotMatch(distant, /白桃ソルベ|どう変わる|割合|覚えた/);
 
   s = newGame(); Object.assign(s, { chapter: 2, day: 9, slot: 2, stamina: 80 }); s.owned.push(rig.SUMI_RIG);
   s.flags._ch2_taste_distant = true; s.flavorStock = { peach: 40, mint: 40 };
@@ -160,10 +169,12 @@ assert.equal(evaluateMix({ mode: "home", mix: { peach: 9, mint: 3 }, equip: { bo
 // 一言は全角48字以内・手動改行なし（いちばん長い葉の名前で、すべてのレシピの3つの段を作る）
 const longest = [...flavors].sort((a, b) => widthOf(String(b.short_name || b.name).split(" ").pop()) - widthOf(String(a.short_name || a.name).split(" ").pop()))[0].id;
 for (const r of DB.recipes) {
-  const mix = Object.fromEntries(r.flavors.map((f, i) => [i === 0 ? longest : f, 4]));
   for (const levelName of ["found", "near", "pair"]) {
     for (const extra of [{ short: longest }, { short: null, long: longest }]) {
-      for (const line of home.researchLines({ level: levelName, recipe: r, ...extra }, mix)) {
+      const lines = home.researchLines({ level: levelName, recipe: r, ...extra });
+      assert.equal(lines.length, 1, "研究の気づきはひと言");
+      for (const line of lines) {
+        assert.doesNotMatch(line.text, /うまい|美味|おいし|イマイチ|黄金比|化けそう/);
         assert(widthOf(line.text) <= 48, `${r.id}/${levelName}: ${line.text}`);
         assert(!line.text.includes("\n"));
         assert.equal(line.speaker, "hajime");

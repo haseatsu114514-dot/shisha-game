@@ -105,7 +105,7 @@
       "value": "flat_charcoal",
       "description": "平たい分、キューブより小さい。燃焼時間が短く、熱は早めに落ちる。",
       "unsellable": true,
-      "_comment": "炭は消耗品（COAL01・2026-12-04 オーナー「家シーシャや大会では炭を消費する」）。1箱の個数は core/rules.js の COAL_BOX_PIECES（実物の1kg箱の半分。COAL03）。家シーシャで3個、大会は炭の配置の個数と調整で交換した個数を使い、足りない分は大会が同じ形の通常炭を支給する（core/coal-stock.js）。売れない（unsellable）。"
+      "_comment": "炭は大会で使う消耗品（COAL01）。1箱の個数は core/rules.js の COAL_BOX_PIECES（実物の1kg箱の半分。COAL03）。配置した個数と調整で交換した個数を使い、足りない分は大会が同じ形の通常炭を支給する（core/coal-stock.js）。売れない（unsellable）。"
     },
     {
       "id": "cube_charcoal",
@@ -349,7 +349,7 @@
       "not_for_sale": true,
       "value": "home_rig_set",
       "home_growth": 0.5,
-      "description": "スミさんにもらった、ミャアの小さな卓上台。店のお下がり。体力のある夜に自分の葉を試し、フレーバーの熟練度を育てられる。",
+      "description": "スミさんにもらった、ミャアの小さな卓上台。店のお下がり。寝る前に自分の葉を12g使って、フレーバーの熟練度を育てられる。",
       "home_xp": 6
     },
     {
@@ -826,6 +826,87 @@
       "value": "lotos_plus",
       "art": "lotos_plus",
       "description": "ロートスHMDの上位モデル。ボウルに直接のせて使い、アルミは張らない。厚い蓋で熱がぶれにくい。"
+    },
+    {
+      "id": "frost_silicone",
+      "type": "bowl",
+      "family": "silicone",
+      "finish": "frost",
+      "name": "氷晶シリコンボウル",
+      "chapter_min": 2,
+      "buy_price": 12000,
+      "sell_price": 2400,
+      "price": 12000,
+      "value": "frost_silicone",
+      "capacity": 14,
+      "description": "容量14g。フォースフェクタとフワリの低温向きの葉は適温の幅が広がり、少し低めで提供すると香りが立つ。"
+    },
+    {
+      "id": "flare_amaburst",
+      "type": "hms",
+      "family": "straight",
+      "finish": "vermilion",
+      "name": "紅蓮アマバースト",
+      "chapter_min": 2,
+      "buy_price": 15000,
+      "sell_price": 3000,
+      "price": 15000,
+      "value": "flare_amaburst",
+      "description": "一口でしっかり熱が入る直熱系。炭の交換時間を通常より25%短縮し、熱安定に3を加える。"
+    },
+    {
+      "id": "moon_phunnel",
+      "type": "bowl",
+      "family": "phunnel",
+      "finish": "moon",
+      "name": "月白ファンネル",
+      "chapter_min": 3,
+      "buy_price": 22000,
+      "sell_price": 4400,
+      "price": 22000,
+      "value": "moon_phunnel",
+      "capacity": 18,
+      "description": "容量18g。適温の幅が基準より15%広い。提供と最初の調整を近い温度で決めると、香りが残る。"
+    },
+    {
+      "id": "crown_lid",
+      "type": "hms",
+      "family": "phunnel",
+      "finish": "crown",
+      "name": "金環リッド",
+      "chapter_min": 3,
+      "buy_price": 26000,
+      "sell_price": 5200,
+      "price": 26000,
+      "value": "crown_lid",
+      "description": "20gの器にも載る保温系。熱が逃げにくく、適温の幅が基準より12%広い。熱安定に6を加える。"
+    },
+    {
+      "id": "obsidian_straight",
+      "type": "bowl",
+      "family": "straight",
+      "finish": "obsidian",
+      "name": "黒曜ストレート",
+      "chapter_min": 4,
+      "buy_price": 34000,
+      "sell_price": 6800,
+      "price": 34000,
+      "value": "obsidian_straight",
+      "capacity": 20,
+      "description": "容量20gのストレート。適温の幅が基準より6%広く、温度がぶれにくい。たっぷり詰めて濃さと持ちを伸ばせる。"
+    },
+    {
+      "id": "aurora_lotos",
+      "type": "hms",
+      "family": "silicone",
+      "finish": "aurora",
+      "name": "極光ロートスHMD",
+      "chapter_min": 4,
+      "buy_price": 40000,
+      "sell_price": 8000,
+      "price": 40000,
+      "value": "aurora_lotos",
+      "description": "適温の幅が基準より10%広く、熱安定に8を加える。調整中の温度のぶれも小さい。"
     },
     {
       "id": "dr_kemuri_proto_hmd",

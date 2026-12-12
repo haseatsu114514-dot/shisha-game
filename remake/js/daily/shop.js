@@ -10,7 +10,7 @@ import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME,
 import { el, yen, sleep } from "../core/util.js";
 import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
 import { DB, bgUrl, img, makingUrl } from "../core/data.js";
-import { TOURNAMENT_STAND } from "../core/scene-art.js";
+import { TABLETOP_STAND, TOURNAMENT_STAND } from "../core/scene-art.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
@@ -116,18 +116,18 @@ const FLAVOR_BOXES = [
 const BOWL_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
-function equipmentArtwork(item) {
+export function equipmentArtwork(item) {
   if (!item) return null;
   if (item.type === "charcoal") return SHOP_EQUIPMENT_ART[coalShape(item.id) + "_charcoal"];
-  if (item.id === "home_rig_pro") {
-    const { file, crop, size } = TOURNAMENT_STAND;
+  if (item.id === "home_rig_pro" || item.id === "home_rig_set") {
+    const { file, crop, size } = item.id === "home_rig_pro" ? TOURNAMENT_STAND : TABLETOP_STAND;
     return { url: img(`ui/scene_props/${file}`), box: crop, size };
   }
   const base = DB.equipById[equipmentBaseArt(item)] || item;
   const key = base.art || base.id;
   if (SHOP_EQUIPMENT_ART[key]) return SHOP_EQUIPMENT_ART[key];
   const file = rokuroArt(rokuroShape(item.id), rokuroFamily(item.id))?.cool ?? BOWL_ART[key];
-  const bounds = DB.manifest.makingBox?.[file];
+  const bounds = DB.manifest?.makingBox?.[file];
   if (!bounds) return null;
   // Normalize the source to one unit of height so the same crop fits the card and its detail.
   const [left, top, right, bottom, aspect] = bounds;
@@ -337,8 +337,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         el("span.shop-detail-category", { text: flavor ? CAT_LABEL[item.category] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
         el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
-          : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
-        boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会が同じ形の通常炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
+          : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
+        boxed(item) ? el("p", { text: "大会の配置と調整で使い、足りない分は同じ形の通常炭が支給される", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `装備中：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,

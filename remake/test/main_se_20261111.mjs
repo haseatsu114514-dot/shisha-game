@@ -169,8 +169,9 @@ assert.match(await read("remake/js/chapters/ch4.js"), /if \(!result\.failure\) \
 const toastSe = async (path, text, se) => assert((await read(path)).split("\n").some(line => line.includes(text) && line.includes(`se: "${se}"`)), `${path}: ${text} → ${se}`);
 for (const path of ["remake/js/craft/steps.js", "remake/js/daily/home-shisha.js"]) {
   await toastSe(path, "レシピ帳に書き加えた", "page");
-  await toastSe(path, "黄金比！", "twinkle");
 }
+await toastSe("remake/js/craft/steps.js", "黄金比！", "twinkle");
+assert.doesNotMatch(await read("remake/js/daily/home-shisha.js"), /toast\(.*黄金比|se: "twinkle"/, "家では黄金比の通知を出さない");
 assert.match(await read("remake/js/craft/steps.js"), /cs\.mode === "tournament" && !tasteDistant\(state\) \? discoverRecipe\(/, "steps.js: レシピ帳に載せるのは大会の制作だけ");
 await toastSe("remake/js/daily/spots.js", "試したい配合をメモした", "page");
 await toastSe("remake/js/vn/engine.js", "メモした", "page");

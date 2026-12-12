@@ -92,6 +92,8 @@ const nameParts = (name) => name.split(/(（[^）]*）)/).filter(Boolean).map((p
 /** 賞の札。short は連続の結果に並べる小さい札（玉が載った伏せた札から開く） */
 function prizeCard(prize, short = false) {
   const dupe = isDupe(prize);
+  // 引き途中の古い箱は説明も保存済み。景品と残り順はそのまま、炭の用途だけ今の表示に直す。
+  const desc = (prize.desc || "").replace(/^家シーシャ(?:の作りパート)?や大会で使う炭。/, "大会で使う炭。");
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
     el("div.kj-art", { "aria-hidden": "true" }, [
@@ -100,7 +102,7 @@ function prizeCard(prize, short = false) {
     el("div.kj-body", [
       el("div.kuji-rank", { text: rankWord(prize) }),
       el("div.kuji-name", nameParts(prizeName(prize))),
-      ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
+      ...(short ? [] : [el("div.kuji-desc", { text: desc })]),
       prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
       // 小さい札の重複は「同」バッジと買い取り額（限定の台はくじ券）だけにして、文字を詰めない（#2835）
       ...(!dupe ? [] : short ? [el("div.kuji-dupe", { title: `持っている → ${prize.dupShort}`, "aria-label": `持っている → ${prize.dupShort}` }, [
@@ -111,7 +113,7 @@ function prizeCard(prize, short = false) {
     // 札全体のタップで閉じる。文の案内は置かず、右上の ✕ だけ見せる（#2835）
     ...(short ? [] : [el("button.kuji-close", { type: "button", text: "✕", "aria-label": "閉じる", dataset: { test: "kuji-close" } })]),
   ]);
-  card.title = short ? prizeName(prize) : prize.desc || ""; // スマホでは説明を札に出さず、長押し・ポインタの title で読む（#2729）
+  card.title = short ? prizeName(prize) : desc; // スマホでは説明を札に出さず、長押し・ポインタの title で読む（#2729）
   return card;
 }
 

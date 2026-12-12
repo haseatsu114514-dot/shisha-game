@@ -149,7 +149,7 @@ assert.equal(core.state.kujiTickets, 2);
 // ---------------------------------------------------------------- 3. 実際の kuji.js: 重複はこのくじ1回分のくじ券、くじ券で引く
 const source = readText("remake/js/daily/kuji.js");
 const pick = (re, label) => { const m = source.match(re)?.[0]; assert(m, `kuji.js の ${label} が見つかる`); return m; };
-const grantSource = pick(/^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m, "grant()");
+const grantSource = pick(/^const duplicateCash = [\s\S]*?^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m, "duplicateCash と grant()");
 const takeSource = pick(/^function takeTicket\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "takeTicket()");
 const dupeSource = pick(/^const withDupe = [^\n]*\n/m, "withDupe");
 const drawSource = pick(/^async function draw\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "draw()");

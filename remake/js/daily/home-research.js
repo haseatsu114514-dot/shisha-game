@@ -17,8 +17,28 @@ export const RATIO_FOUND = 9;
 /** これ以内なら「もう少し○○を」と分かる（目安から2g強まで） */
 export const RATIO_NEAR = 20;
 export const RESEARCH_FLAG = "_home_research";
+export const HOME_GRAMS = 12;
 
 const familyOf = (id, flavorById = DB.flavorById) => flavorById?.[id]?.family || id;
+
+// 選んだ順に1gずつ配り、残りの少ない葉は在庫まで。足りなければ空きを残す。
+// この量は編集前の提案。熟練度の分配には最後に確定したグラム数を使う。
+export function splitHomeLeaves(ids, stockOf) {
+  let total = HOME_GRAMS;
+  const mix = {};
+  const leaves = [...new Set(ids)].map(id => [id, Math.floor(stockOf(id))]).filter(([, stock]) => stock > 0);
+  while (total > 0) {
+    const before = total;
+    for (const [id, stock] of leaves) {
+      const count = mix[id] || 0;
+      if (count >= stock) continue;
+      mix[id] = count + 1;
+      if (--total === 0) break;
+    }
+    if (before === total) break;
+  }
+  return mix;
+}
 
 /** 配合（銘柄ID→g）の系統の組（並べ替えた系統IDの配列）。 */
 export function mixFamilies(mix, flavorById = DB.flavorById) {

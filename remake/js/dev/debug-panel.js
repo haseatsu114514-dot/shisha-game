@@ -20,7 +20,6 @@ import { craftTest } from "../craft/session.js";
 import { growthEnabled, gainExp, ensureGrowth } from "../core/growth.js";
 import { emit } from "../core/bus.js";
 import { refreshPortraits, refreshSceneBg } from "../vn/engine.js";
-import { applyPhotoBgBlur } from "../core/photo-art.js";
 import { installTimeWarp, setSpeed, getSpeed, SPEEDS, realTime } from "./time-warp.js";
 import { createBackgroundPreview } from "./background-preview.js";
 import { mountMiniGameDebug } from "./minigame-launcher.js";
@@ -223,13 +222,6 @@ export function mountDebugPanel() {
     dotToggle("dotPortraits", "立ち絵をドット絵", "debug-dot-portraits", refreshPortraits),
     dotToggle("dotBackgrounds", "背景をドット絵", "debug-dot-backgrounds", refreshSceneBg),
   ]);
-  // 写真風背景（第1章の試作）。ドット絵より優先される（data.js の sceneBg）。
-  const photoSelect = el("select", { dataset: { test: "debug-photo-backgrounds" }, title: "写真風背景（第1章の試作）",
-    onchange: () => { config.photoBackgrounds = photoSelect.value; saveConfig(); applyPhotoBgBlur(config.photoBackgrounds); refreshSceneBg(); } },
-    [["off", "通常"], ["photo", "実写"], ["blur", "実写＋ぼかし"], ["anime", "実写アニメ色調"]].map(([value, label]) => el("option", { value, textContent: label })));
-  const syncPhotoBackgrounds = () => { photoSelect.value = config.photoBackgrounds; };
-  syncPhotoBackgrounds();
-  const photoRow = el("div", { className: "dbg-row" }, [photoSelect]);
   const backgroundPreview = createBackgroundPreview();
   const miniGames = mountMiniGameDebug();
   const action = (label, test, run) => el("button", { type: "button", textContent: label, dataset: { test },
@@ -317,8 +309,6 @@ export function mountDebugPanel() {
     el("h4", { textContent: "立ち絵の呼吸（縦画面）" }), breathRow,
     el("h4", { textContent: "ドット絵（第1章の試作・#4447）" }), dotRow,
     el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる）。背景は第1章の場所だけ。無い絵は現行のまま。進行・セーブは変えない。" }),
-    el("h4", { textContent: "写真風背景（第1章の試作）" }), photoRow,
-    el("div", { className: "dbg-note", textContent: "写真版のある場所だけ差し替わる。無い場所は通常の絵のまま。進行・セーブは変えない。" }),
     el("h4", { textContent: "背景プレビュー" }), backgroundPreview.row,
     el("div", { className: "dbg-note", textContent: "一覧には既存の時間帯・状態差分も含む。表示だけを重ね、進行とセーブは変えない。" }),
     el("h4", { textContent: "便利" }), tools,
@@ -331,7 +321,7 @@ export function mountDebugPanel() {
     el("div", { className: "dbg-note", textContent: "会話の早送りは、会話の SKIP。経験値は寝ると精算される。" }),
     el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0。リリース前には remake/js/dev/ を消す。" }),
   );
-  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); pressed(breathRow, document.documentElement.classList.contains(BREATH_CALM_CLASS) ? "calm" : "lively"); syncPortraitStyle(); syncPhotoBackgrounds(); status.textContent = stateText(); if (state) syncRelationship(); } };
+  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); pressed(breathRow, document.documentElement.classList.contains(BREATH_CALM_CLASS) ? "calm" : "lively"); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
   toggle.addEventListener("click", () => open(panel.hidden));
   document.addEventListener("keydown", event => {
     if (event.key === "`" && !event.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) open(panel.hidden);

@@ -4465,7 +4465,8 @@ await suite("look_vertical", async (check) => {
       const core = await import("./js/core/state.js");
       const s = core.newGame();
       Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, money: 30000, stamina: 100 });
-      s.owned.push("home_rig_set");
+      s.owned.push("home_rig_set", "moon_phunnel", "crown_lid");
+      Object.assign(s.equip, { bowl: "moon_phunnel", hms: "crown_lid" });
       s.flavorStock = { double_apple: 30, mint: 20, lemon: 18, lime: 12 };
       s.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       s.equip.charcoal = "cube_charcoal";
@@ -4481,10 +4482,20 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "home");
     await page.locator(t("vt-home-shisha-mix")).waitFor();
     assert.equal(await page.locator(".vth-coal select").count(), 0);
+    assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 0, "炭も体力も十分ある日も制作には進まない");
     assert.equal(await page.locator(t("vt-shell")).getAttribute("data-layout"), "full");
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     assert.equal(await page.locator(t("vt-home-room")).getAttribute("data-scene-bg"), "bg_home_shisha_night.png", "the room is the window-side table");
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
+    const mounted = async selector => page.locator(`${selector} [data-home-rig] image`).evaluateAll(els =>
+      els.map(el => [el.getAttribute("href").split("/").pop(), el.dataset.equipment || "", !!el.style.filter]));
+    const gear = [["hagal_80beat.webp", "moon_phunnel", true], ["tanukish_lid.webp", "crown_lid", true]];
+    assert.deepEqual(await mounted(t("vt-home-room")), [["served_tabletop.webp", "", false], ...gear]);
+    await page.locator(t("vt-home-inspect")).tap();
+    assert.deepEqual(await mounted(t("vt-home-detail")), [["served_tabletop.webp", "", false], ...gear]);
+    assert.match(await page.locator(".vth-caption").innerText(), /月白ファンネル[\s\S]*金環リッド/);
+    await page.locator(t("vt-home-inspect")).tap();
+    assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     // HSN09: 下は夜の机の上の研究ノートの頁。近かった組み合わせの気づきと、見つけたレシピの数（レシピの名前は出さない）
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
     assert.match(research, /見つけたレシピ2/);
@@ -4493,6 +4504,43 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /home-lab\/desk\.webp/);
     assert.match(await page.locator(t("vt-home-page")).evaluate((node) => getComputedStyle(node).borderImageSource), /home-lab\/notebook\.webp/);
 
+    // 入口で複数選べる。満杯から別の葉を混ぜ直しても、確定前は無消費。
+    const pick = id => page.locator(t(`vt-home-pick-${id}`));
+    await pick("mint").tap();
+    await pick("lemon").tap();
+    for (const id of ["mint", "lemon"]) {
+      assert.equal(await pick(id).getAttribute("aria-pressed"), "true");
+      assert.match(await pick(id).textContent(), /6g/);
+    }
+    await pick("lemon").tap();
+    assert.equal(await pick("lemon").getAttribute("aria-pressed"), "false");
+    assert.match(await pick("mint").textContent(), /12g/);
+    await pick("lemon").tap();
+    await page.locator(t("vt-home-shisha-mix")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    const packed = page.locator(`${t("vt-home-bowl")}[data-bowl="moon_phunnel"][data-grams="12"] .mix-vessel-art:last-child .art`);
+    assert.match(await packed.evaluate(el => el.style.backgroundImage), /bowl_packed_phunnel_normal\.webp/);
+    assert.equal(await packed.evaluate(el => getComputedStyle(el).filter), "none", "釉薬の色は刻み葉に適用しない");
+    assert.match(await page.locator(t("vt-home-mastery")).textContent(), /ミント \+3.*レモン \+3/);
+    await page.locator(t("vt-home-leaf-lime")).tap();
+    await page.locator(`${t("vt-home-fill")}[data-mode="share"]`).tap();
+    await page.waitForFunction(() => /ミント \+2.*レモン \+2.*ライム \+2/.test(document.querySelector('[data-test="vt-home-mastery"]')?.textContent));
+    assert.equal(await page.locator(`${t("vt-home-legend")} b`).evaluateAll(nodes =>
+      nodes.reduce((sum, node) => sum + parseInt(node.textContent, 10), 0)), 100, "3等分でも合計100%");
+    for (const id of ["mint", "lemon", "lime"]) assert.match(await page.locator(t(`vt-home-leaf-${id}`)).textContent(), /4g$/);
+    await page.locator(t("vt-home-mix-cancel")).tap();
+    // 単品でも少し戻してから残りだけを足せる。
+    await pick("lemon").tap();
+    await page.locator(t("vt-home-shisha-mix")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    assert.match(await page.locator(t("vt-home-mastery")).textContent(), /レモン \+6 ★1→★2/);
+    await page.locator(t("vt-home-minus")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="false"]`).waitFor();
+    await page.locator(t("vt-home-fill")).tap();
+    await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    await page.locator(t("vt-home-mix-cancel")).tap();
+    assert.equal(await page.evaluate(() => __remake.state.flavorStock.lemon), 18);
+    assert.deepEqual(await page.evaluate(() => __remake.state.flavorMastery), {});
     // レシピ帳 → レシピの確認 → 戻る（本編の戻るへ中継）
     await page.locator(t("vt-home-shisha-recipe")).tap();
     await page.locator(t("vt-home-recipes")).waitFor();
@@ -4501,6 +4549,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
     assert.equal(await page.locator('#modal.show [data-test="home-recipe-confirm"]').count(), 1);
     assert.equal(await page.locator(`${t("vt-home-dial")}[data-full="true"]`).count(), 1, "the recipe fills all 12 cells");
+    await packed.waitFor();
     await page.locator(t("vt-home-recipe-confirm-back")).tap();
     await page.locator(t("vt-home-shisha-mix")).waitFor();
 
@@ -4527,8 +4576,9 @@ await suite("look_vertical", async (check) => {
     assert.equal((await page.locator('#modal.show .home-mix-row[data-flavor="lemon"] .home-mix-g').textContent()).trim(), "1g");
     await page.locator(t("vt-home-plus")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
+    assert.match(await page.locator(t("vt-home-mastery")).textContent(), /ミント \+3.*ダブルアップル \+2.*レモン \+1/);
     // 背の低い画面でも、選んだ葉の段と吸うボタンが画面に収まり、目盛りと割合が重ならない
-    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+    for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       await page.waitForTimeout(450);
       const fit = await page.evaluate(() => {
@@ -4540,11 +4590,25 @@ await suite("look_vertical", async (check) => {
       assert(fit.okBottom <= fit.height && !fit.overlap, `${viewport.height}px: ${JSON.stringify(fit)}`);
     }
     await ok.tap();
+    const breath = page.locator(t("vt-home-breath"));
+    await page.locator(`${t("vt-home-breath")}[data-phase="inhale"]`).waitFor();
+    assert.equal(await page.locator(t("vt-mastery")).count(), 0, "ひと口吸う間は星を待つ");
     await page.waitForFunction(() => document.querySelector("#bg > :last-child")?.dataset.sceneBg === "bg_home_shisha_night.png", null, { timeout: 20000 });
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
+    assert.deepEqual(await mounted(".vt-pic"), [["held_tabletop.webp", "", false], ...gear], "手に取った吸い口を卓に残さず、装備は維持");
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
-    assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 1 });
+    assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 4 });
+    assert.equal(await page.evaluate(() => __remake.state.stamina), 100);
+    assert.deepEqual(await page.evaluate(() => __remake.state.flavorMastery), { mint: 3, double_apple: 2, lemon: 1 });
+    await breath.locator(".vth-breath canvas").waitFor();
+    assert.equal(await breath.getAttribute("data-phase"), "exhale");
+    assert(await breath.locator("img").evaluateAll(images => images.length === 2 && images.every(image => image.naturalWidth > 0)));
+    const notice = page.locator(t("vt-mastery"));
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /ミント[\s\S]*[+]3[\s\S]*ダブルアップル[\s\S]*[+]2/);
+    const [card, figure] = await Promise.all([notice.boundingBox(), breath.boundingBox()]);
+    assert(card.y + card.height <= figure.y, "星ははじめの顔より上に表示");
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
   }, { ...TALL, pageEntry: entry });
 

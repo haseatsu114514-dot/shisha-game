@@ -188,10 +188,6 @@ export async function stepSetup(cs) {
   cs.foilOptIn = true;
   if (!isCoal(cs.equip.charcoal)) cs.equip.charcoal = "flat_charcoal";
   applyCoalTraining(cs, state.flags);
-  if (cs.mode === "home" && cs.homeCoalTypes?.length) {
-    cs.coalTypes = [...cs.homeCoalTypes];
-    cs.equip.charcoal = cs.homeCoalTypes[0];
-  }
   for (const type of ["bowl", "hms"]) {
     const usable = id => DB.equipById[id]?.type === type && (type !== "hms" || compatiblePair(cs.equip.bowl, id));
     if (state.owned.includes(cs.equip[type]) && usable(cs.equip[type])) continue;
@@ -627,7 +623,7 @@ export async function stepMix(cs) {
   // 練習・まかない等の店の制作は UXC04 のまま載せない。能力は付けない（大会の制作は能力報酬の対象外）。味覚不調の間は見つけない。
   const tournamentFind = cs.mode === "tournament" && !tasteDistant(state) ? discoverRecipe(state, cs.mix, { via: "tournament" }) : null;
   if (tournamentFind) toast(`📖 レシピ帳に書き加えた「${tournamentFind.name}」`, { kind: "good", se: "page" });
-  if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
+  if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
   }
   // 黄金比（#627）: 配合中は出さず、確定したあとだけ知らせる（＋−を押すだけで答えが探せないように）
@@ -791,13 +787,12 @@ function chooseStove(panel, options) {
 }
 
 export async function stepPlace(cs) {
-  if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
-  if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.equip.charcoal = cs.homeCoalTypes[0];
+  if (!applyCoalTraining(cs, state.flags)) { useCoalsForTournament(cs); refreshBench(); return; }
   await waitBenchReady(cs, "place");
   const panel = stepPanel("place", "焼く炭の数", lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
   if (!await explainStepOnce(cs, "place")) return;
-  // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
-  const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
+  // 大会は選んだ数をここで一度だけ確定する。
+  const layouts = availableCoalLayouts(cs.mode === "tutorial" ? {} : state.flags);
   const typesFor = count => Array(count).fill(cs.equip.charcoal);
   cs.place = await chooseStove(panel, layouts.map(value => {
     const count = value === "four" ? 4 : 3;

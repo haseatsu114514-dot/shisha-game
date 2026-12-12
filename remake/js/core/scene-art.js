@@ -5,28 +5,32 @@ import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
 import { pickHomeRigId } from "./home-rig-pick.js";
+import { rokuroShape } from "./rokuro.js";
+import { equipmentBaseArt, equipmentFinish } from "../craft/equipment-style.js";
 
-export const TOURNAMENT_STAND = { file: "shisha_home_pro.png", ratio: 254 / 763, crop: [113, 101, 254, 763], size: [480, 900] };
+// Blenderの透過PNG原寸と不透明部分の外接矩形。背景・ショップ・くじで同じ絵を使う。
+function standArt(file, width, crop) {
+  return { file, ratio: crop[2] / crop[3], crop, size: [width, 1120] };
+}
+export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 408, [26, 22, 357, 1066]);
+export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [52, 33, 606, 1025]);
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   ...TOURNAMENT_STAND, x, y, h,
 }));
 
-// 承認済みv3原画をそのまま使う。cropは透明な余白だけを表示から外す座標。
-// x/yは接地点、hは台本体の高さ。机の手前左と、その右側の床へ置く。
-// 特注台と、それをもとにしたくじ限定の台3種（equipment.json の base: "stand_custom"）は同じ場所に置く。
-// crop は絵ごとに、ホースなし版の原画の不透明範囲（実測）へ合わせる（接地のため）。
-// 以前の crop は下端が実物より 200px 以上深く、台が接地点から浮いて見えた（#3418）。
-// 特注台系は床ではなく部屋中央のローテーブルの天板へ置く（#3418・オーナー「テーブルの上とかに置けるとベスト」）。
-const CUSTOM_SPOT = { x: 700, y: 524, size: [1024, 1536] };
+// x/yは接地点、hは台本体の高さ。特注台とその限定色は同じシルエットでローテーブルに置く。
+const customStand = owned => ({
+  owned, ...standArt(`shisha_home_${owned}.png`, 457, [18, 24, 421, 1059]), x: 700, y: 524, h: 175,
+});
 const HOME_SCENE_PROPS = [
-  { owned: "home_rig_set", file: "shisha_home_tabletop.png", x: 563, y: 552, h: 126, ratio: 648 / 1048, crop: [286, 181, 648, 1048], size: [1222, 1287] },
+  { owned: "home_rig_set", ...TABLETOP_STAND, x: 563, y: 552, h: 126 },
   { owned: "home_rig_pro", ...TOURNAMENT_STAND, x: 914, y: 563, h: 236 },
-  { owned: "stand_walnut", file: "shisha_home_stand_walnut.png", x: 1000, y: 563, h: 197, ratio: 523 / 1289, crop: [130, 47, 523, 1289], size: [1024, 1536] },
-  { owned: "stand_stainless", file: "shisha_home_stand_stainless.png", x: 1000, y: 563, h: 215, ratio: 485 / 1389, crop: [270, 88, 485, 1389], size: [1024, 1536] },
-  { owned: "stand_custom", file: "shisha_home_stand_custom.png", ...CUSTOM_SPOT, h: 175, ratio: 504 / 1184, crop: [197, 68, 504, 1184] },
-  { owned: "stand_custom_melty", file: "shisha_home_stand_custom_melty.png", ...CUSTOM_SPOT, h: 175, ratio: 515 / 1190, crop: [191, 66, 515, 1190] },
-  { owned: "stand_custom_tosu", file: "shisha_home_stand_custom_tosu.png", ...CUSTOM_SPOT, h: 175, ratio: 507 / 1185, crop: [195, 68, 507, 1185] },
-  { owned: "stand_custom_engraved", file: "shisha_home_stand_custom_engraved.png", ...CUSTOM_SPOT, h: 175, ratio: 508 / 1190, crop: [196, 67, 508, 1190] },
+  { owned: "stand_walnut", ...standArt("shisha_home_stand_walnut.png", 442, [27, 23, 388, 1061]), x: 1000, y: 563, h: 197 },
+  { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 369, 1058]), x: 1000, y: 563, h: 215 },
+  customStand("stand_custom"),
+  customStand("stand_custom_melty"),
+  customStand("stand_custom_tosu"),
+  customStand("stand_custom_engraved"),
 ];
 /** 自宅・撮影小道具で共通の台の絵（assets/ui/scene_props 内）。 */
 export function homeRigFile(id) {
@@ -45,24 +49,50 @@ const HOME_SHISHA_TABLE = { x: 640, y: 502 };
 const HOME_SHISHA_HEIGHT = { home_rig_set: 212, home_rig_pro: 378, stand_walnut: 344, stand_stainless: 360, stand_custom: 330 };
 const isHomeShisha = (url) => sceneFile(url) === HOME_SHISHA_BG;
 const isHomeScene = (url) => isHome(url) || isHomeShisha(url);
+const servingUrl = name => imgFileUrl(`ui/served/${name}.webp`);
+function mountedPart(slot, fallback) {
+  const item = DB.equipById?.[state?.equip?.[slot]];
+  // 色違いは店や制作と同じ仕上げ。雲窯の器は一つずつ釉薬まで描かれている。
+  if (item?.type !== slot) return { slot, id: fallback, image: servingUrl(fallback) };
+  const pottery = slot === "bowl" && rokuroShape(item.id);
+  return { slot, id: item.id, image: servingUrl(pottery ? item.id : equipmentBaseArt(item)),
+    finish: pottery ? "" : equipmentFinish(item) };
+}
+
 function homeShishaProps(available) {
   const id = pickHomeRigId(state?.owned || []);
   const prop = HOME_SCENE_PROPS.find((p) => p.owned === id);
   if (!prop || !available.has(prop.file)) return [];
   const h = HOME_SHISHA_HEIGHT[id] || HOME_SHISHA_HEIGHT[DB.equipById?.[id]?.base] || HOME_SHISHA_HEIGHT.stand_custom;
-  return [{ ...prop, ...HOME_SHISHA_TABLE, h }];
+  // 窓辺での一服にはボウルとホースをつないだ状態の同じ台を使う。
+  // ホースが左右非対称なので、横の余白を残し、台の軸を天板の中心に置く。
+  const stem = { home_rig_set: "tabletop", home_rig_pro: "pro" }[id] || id;
+  const width = stem === "tabletop" ? 862 : 632;
+  // Blenderの正射影を再現。受け皿から7cm上を中心に、20cm角の器とヒーマネを重ねる。
+  // asset_sources/blender-rigs/render.py の皿の高さ(cm)と、ホース手前までの画像の下端(px)。
+  const [tray, bottom] = { tabletop: [30, 954], pro: [52, 966], stand_walnut: [53, 967], stand_stainless: [56, 968] }[stem] || [51, 966];
+  const px = 1000 / (tray + 18.7);
+  const target = (tray + 12.7) / 2 - 1.55;
+  const size = 20 * px;
+  const top = 500 - (tray + 7 - target) * Math.cos(Math.PI / 18) * px - size / 2;
+  // 背の高いリッドも切れないよう、部品の上端から台の接地点までを見せる。
+  const height = bottom - top;
+  return [{ owned: id, ...HOME_SHISHA_TABLE, h, image: servingUrl(`served_${stem}`), held: servingUrl(`held_${stem}`),
+    size: [width, 1000], crop: [0, top, width, height], ratio: width / height,
+    head: [(width - size) / 2, top, size, size],
+    parts: [mountedPart("bowl", "silicone_bowl"), mountedPart("hms", "lotos_hagal")] }];
 }
 
 // C.STATION の店内（bg_c_station_day / bg_c_station_night）には台を重ねない（#3818）。
 // オーナー「ソファの上とか変なとこにシーシャの画像合成されてて違和感　これはなくしたい　基本的にシーシャの絵はマップ内に書き込んであるの以外入れない」。
 // 下の一覧（ほかの店・大会会場）の重ねをやめるかどうかはオーナー判断待ちなので、今は変えない。
 export const SCENE_PROPS = {
-  // 隠れ家（#3282 B6・2026-11-13 に描き直した絵）: 台を描いていない絵なので、中央の卓・中の卓・右の卓の天板へ重ねる。
+  // 隠れ家（#3282 B6）: 台を描いていない絵なので、中央の卓・中の卓・右の卓の天板へ重ねる。
   // x は台の中心、y は台の底（卓の天板の中ほど）、h は高さ。奥の卓ほど小さく、手前の卓ほど大きい。
   "bg_hideaway.png": [
-    { file: "shisha_hideaway.png", x: 805, y: 398, h: 140, ratio: 368 / 768 },
-    { file: "shisha_hideaway.png", x: 925, y: 492, h: 152, ratio: 368 / 768 },
-    { file: "shisha_hideaway.png", x: 1165, y: 520, h: 172, ratio: 368 / 768 },
+    { file: "shisha_hideaway.png", x: 805, y: 398, h: 140, ratio: 708 / 1120 },
+    { file: "shisha_hideaway.png", x: 925, y: 492, h: 152, ratio: 708 / 1120 },
+    { file: "shisha_hideaway.png", x: 1165, y: 520, h: 172, ratio: 708 / 1120 },
   ],
   // 大会会場（#3282 B10・2026-11-13 に描き直した絵）: 4つの作業台の天板（y≈347）の中央へ重ねる。台の中心は x=274・509・765・1003。
   [`${TOURNAMENT_VENUE_BG[1]}.png`]: tournamentRigs([274, 509, 765, 1003].map(x => [x, 347, 124])),
@@ -215,10 +245,14 @@ function propsFor(url, { homeRigs = true } = {}) {
   if (isHomeShisha(url)) return homeRigs ? homeShishaProps(available) : [];
   return (SCENE_PROPS[sceneFile(url)] || []).filter((p) => available.has(p.file));
 }
+const propUrl = p => p.image || img(`ui/scene_props/${p.file}`);
+const homeRigKey = props => props.flatMap(p => [p.owned, ...(p.parts || []).map(part => part.id)]).join(",");
 export function sceneArtUrls(url, options) {
   if (!url) return [];
   const film = cinemaFilm(url);
-  return [...new Set([url, ...propsFor(url, options).map((p) => img(`ui/scene_props/${p.file}`)), ...(film ? cinemaScenes(film) : [])])];
+  const images = propsFor(url, options).flatMap(p => p.parts
+    ? [propUrl(p), p.held, ...p.parts.map(propUrl)] : [propUrl(p)]);
+  return [...new Set([url, ...images, ...(film ? cinemaScenes(film) : [])])];
 }
 
 /** 背景と台を一枚としてcoverする。横長のマッププレビューも同じ切り取りになる。 */
@@ -227,17 +261,17 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   delete host.dataset.sceneBg;
   delete host.dataset.homeScene;
   delete host.dataset.homeRigs;
+  const props = propsFor(url, { homeRigs });
   // 制作画面の家背景は所持品が変わっても台を足さないので、再描画の対象にしない。
   if (isHomeScene(url) && homeRigs) {
     host.dataset.homeScene = url;
-    host.dataset.homeRigs = propsFor(url).map((p) => p.owned).join(",");
+    host.dataset.homeRigs = homeRigKey(props);
   }
   host.style.backgroundImage = url ? `url("${url}")` : "none";
   // 絵の名前はいつも data-scene-bg にも書く。時間帯の色（css/look-neo.css）はこの名前で判定する。
   // inline の style を :has() で見ると、ページ内のどの style の書き換えでもページ全体の見た目を計算し直すことになり、
   // 針や炭が動くたびに毎フレーム重くなる（CRN・穴あけの重さ）。
   if (url) host.dataset.sceneBg = sceneFile(url);
-  const props = propsFor(url, { homeRigs });
   const film = cinemaFilm(url);
   if (!props.length && !film) return;
   const file = sceneFile(url);
@@ -283,16 +317,28 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     if (p.crop) {
       node = document.createElementNS(ns, "svg");
       for (const [k, v] of Object.entries({ x: p.x - width / 2, y: p.y - p.h, width, height: p.h, viewBox: p.crop.join(" ") })) node.setAttribute(k, String(v));
-      const art = picture(img(`ui/scene_props/${p.file}`), 0, 0, ...p.size);
+      const art = picture(propUrl(p), 0, 0, ...p.size);
       node.append(art);
-      node.dataset.homeRig = p.owned;
+      if (p.held) art.dataset.held = p.held;
+      for (const part of p.parts || []) {
+        const layer = picture(part.image, ...p.head);
+        layer.dataset.slot = part.slot;
+        layer.dataset.equipment = part.id;
+        if (part.finish) layer.style.filter = part.finish;
+        node.append(layer);
+      }
+      if (p.owned) {
+        node.dataset.homeRig = p.owned;
+        // 自室の床置き台は右壁のそば。縦でも台が見える範囲を写す。
+        if (isHome(url) && p.x > 850) svg.dataset.focusX = "80";
+      }
       svg.append(node);
-    } else node = picture(img(`ui/scene_props/${p.file}`), p.x - width / 2, p.y - p.h, width, p.h);
+    } else node = picture(propUrl(p), p.x - width / 2, p.y - p.h, width, p.h);
     node.classList.add("scene-prop");
     if (/_night\.png$/.test(file)) node.style.filter = "brightness(0.74)";
     // 自室の所持品は、部屋の暖かい光に合わせて色を寄せる（無補正だと合成感が強い・#3418）
     if (p.owned && /^bg_home/.test(file)) {
-      node.style.filter = file === HOME_SHISHA_BG ? "brightness(0.9) sepia(0.22) saturate(1.05)"
+      node.style.filter = file === HOME_SHISHA_BG || (p.owned === "stand_walnut" && /_night\.png$/.test(file)) ? "brightness(0.9) sepia(0.22) saturate(1.05)"
         : /_night\.png$/.test(file) ? "brightness(0.74) sepia(0.18)" : "sepia(0.25) saturate(0.95) brightness(1.02)";
     }
   }
@@ -311,7 +357,7 @@ function refreshHomeArt() {
     refreshQueued = false;
     document.querySelectorAll("[data-home-scene]").forEach((host) => {
       const url = host.dataset.homeScene;
-      const rigs = propsFor(url).map((p) => p.owned).join(",");
+      const rigs = homeRigKey(propsFor(url));
       if (rigs !== host.dataset.homeRigs) renderSceneArt(host, url);
     });
   });

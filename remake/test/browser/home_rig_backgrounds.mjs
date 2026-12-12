@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
 
 const out = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 const baseline = process.env.HOME_RIG_BASELINE === "1";
@@ -80,6 +80,109 @@ async function homeOvercastNight(page, owned) {
 }
 
 await suite("home-rig-backgrounds", async check => {
+  if (!baseline) await check("portrait-blender-rigs", async page => {
+    await setup(page);
+    await home(page, ["home_rig_set"], "night");
+    await page.evaluate(async () => {
+      const { RIG_HOME_SCENE } = await import("./js/daily/home-rig.js");
+      HQ.ui.retireScreen();
+      void HQ.vn.play(RIG_HOME_SCENE);
+      // 実際に配信する WebP を復号し、台の上下や台座が切れないことを原寸で調べる。
+      HQ.measure = async (url, product = false) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        const w = canvas.width = image.naturalWidth, h = canvas.height = image.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0);
+        const { data } = ctx.getImageData(0, 0, w, h);
+        // 専用の物撮りだけは tools/build_shop_equipment_art.py 同様、α>16 の外側を 2px 残す。
+        const threshold = product ? 16 : 0, pad = product ? 2 : 0;
+        let l = w, t = h, r = 0, b = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          if (data[4 * (y * w + x) + 3] <= threshold) continue;
+          l = Math.min(l, x); t = Math.min(t, y); r = Math.max(r, x + 1); b = Math.max(b, y + 1);
+        }
+        return { size: [w, h], box: [l - pad, t - pad, r - l + 2 * pad, b - t + 2 * pad] };
+      };
+    });
+    await page.locator('.vt-bgimg [data-home-rig="home_rig_set"]').waitFor();
+    const ids = ["home_rig_pro", "stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty",
+      "stand_custom_tosu", "stand_custom_engraved", "home_rig_set"];
+    const bowls = ["rokuro_wan", "rokuro_tsutsu", "rokuro_hira", "rokuro_tsutsu_phunnel", "rokuro_wan_phunnel",
+      "rokuro_hira_phunnel", "suyaki_hagal", "silicone_bowl"];
+    for (const served of [true, false]) for (const id of ids) {
+      const index = ids.indexOf(id);
+      const bowl = bowls[index], hms = ["lotos_hagal", "tanukish_lid", "amaburst_hms"][index % 3];
+      await page.evaluate(async ({ id, served, bowl, hms }) => {
+        HQ.core.state.owned = [...HQ.core.STARTER_EQUIPMENT, id, bowl, hms];
+        Object.assign(HQ.core.state.equip, { bowl, hms });
+        const file = served ? HQ.art.HOME_SHISHA_BG : "bg_home_night.png";
+        await HQ.ui.setBg(HQ.data.img(`backgrounds/${file}`), { instant: true });
+      }, { id, served, bowl, hms });
+      // 縦の会話に実際に写した台を調べる。右壁の床置き台も画面内に収まる。
+      const rig = page.locator(`.vt-bgimg [data-home-rig="${id}"]`);
+      await rig.waitFor();
+      const result = await rig.evaluate(async node => {
+        const image = node.querySelector("image");
+        const src = image.getAttribute("href");
+        const dimensions = el => ["width", "height"].map(key => Number(el.getAttribute(key)));
+        const rect = node.getBoundingClientRect();
+        const caption = document.querySelector(".vt-telop .vt-glass").getBoundingClientRect();
+        const room = HQ.ui.layers.bg.lastElementChild;
+        const parts = await Promise.all([...node.querySelectorAll("[data-equipment]")].map(async part => {
+          const url = part.getAttribute("href");
+          return { url, id: part.dataset.equipment, original: (await HQ.measure(url)).size,
+            x: +part.getAttribute("x"), y: +part.getAttribute("y"), size: dimensions(part) };
+        }));
+        const held = image.dataset.held;
+        return { src, actual: await HQ.measure(src), visible: dimensions(node), preloads: HQ.art.sceneArtUrls(room.dataset.homeScene),
+          parts, held, active: held ? await HQ.measure(held) : null,
+          inFrame: rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= caption.top,
+          scene: { size: dimensions(image), box: node.getAttribute("viewBox").split(" ").map(Number) } };
+      });
+      const stem = { home_rig_set: "tabletop", home_rig_pro: "pro" }[id] || id;
+      const file = served ? `served/served_${stem}` : `scene_props/shisha_home_${stem}`;
+      assert(result.src.endsWith(`/ui/${file}.webp`), file);
+      assert(result.preloads.includes(result.src), file);
+      assert(result.inFrame, `${file} 縦画面で台詞欄に重ならずに収まる`);
+      const [w, h] = result.actual.size, [x, y, cw, ch] = result.actual.box;
+      assert(x > 0 && y > 0 && x + cw < w && y + ch < h, `${file} 四辺の余白`);
+      // ホース付きは台の軸を合わせるため横の余白を残し、装備の上からホースの下までを写す。
+      assert.deepEqual(result.parts.map(p => p.id), served ? [bowl, hms] : []);
+      if (served) {
+        assert(result.held.endsWith(`/ui/served/held_${stem}.webp`) && result.preloads.includes(result.held));
+        assert.deepEqual(result.active.size, [w, h], "手持ちと卓上の縮尺は同じ");
+        assert.equal(result.active.box[0], 0, "持ち上げたホースは左の立ち絵に隠れるところまで続く");
+        assert.equal(result.active.box[1], y, "吸うときもハガルの受け口は動かない");
+        for (const part of result.parts) {
+          assert(result.preloads.includes(part.url) && part.url.endsWith(`/ui/served/${part.id}.webp`));
+          assert.deepEqual(part.original, [640, 640]);
+          assert.equal(part.size[0], part.size[1]);
+          assert(Math.abs(part.x + part.size[0] / 2 - w / 2) < 0.01, "取り付け位置は台の軸上");
+          assert(part.y < y && part.y + part.size[1] > y);
+          assert.equal(part.y, result.parts[0].y);
+        }
+      }
+      const top = served ? result.parts[0].y : y;
+      const box = served ? [0, top, w, y + ch - top] : result.actual.box;
+      assert.deepEqual(result.scene, { size: [w, h], box }, `${file} 原寸と透過余白`);
+      const [width, height] = result.visible;
+      assert(height > 0 && Math.abs(width / height - box[2] / box[3]) < 1e-6, `${file} 台を歪めない`);
+      if (served) continue;
+      const product = await page.evaluate(async id => {
+        const { equipmentArtwork } = await import("./js/daily/shop.js");
+        const { url, size, box } = equipmentArtwork(HQ.data.DB.equipById[id]);
+        return { url, size, box, measured: id.startsWith("stand_") ? await HQ.measure(url, true) : null };
+      }, id);
+      if (product.measured) assert(product.url.endsWith(`/shop/equipment-v2/${id}.webp`), id);
+      else assert.equal(product.url, result.src, id);
+      assert.deepEqual({ size: product.size, box: product.box }, product.measured || result.actual, `${id} 商品・景品の原寸と透過余白`);
+    }
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: `${baseURL}?look=vertical&verticalOnly=1`, pageReadySelector: '[data-test="vt-title-new"]' });
+
   for (const [label, opts] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${label}-tabletop-first-night`, async page => {
       await setup(page);
@@ -130,7 +233,7 @@ await suite("home-rig-backgrounds", async check => {
       for (const key of ["money", "flavorStock", "stats", "statXp"]) {
         assert.deepEqual(after[key], await page.evaluate(key => HQ.beforeNight[key], key), key);
       }
-      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "黄色の夜に家シーシャの誘いを追加しない");
+      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "葉のない夜に家シーシャの誘いを追加しない");
       const entered = await page.evaluate(() => HQ.entered);
       assert(entered.includes("remake_homecoming_2"));
       assert(entered.indexOf("remake_homecoming_2") < entered.indexOf("ch1_sumi_home_rig_homecoming"));
