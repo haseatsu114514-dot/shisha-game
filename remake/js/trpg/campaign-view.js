@@ -7,8 +7,6 @@ import { venueHost } from "../core/venue-host.js";
 import { gearOffer, ownsGear } from "../core/hobby-gear.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { prepareImage } from "../core/loading-prefetch.js";
-import { verticalPortraits } from "../core/portrait-resolver.js";
-import { preparePortraitMinigameStyles } from "../minigames/minigame-styles.js";
 import { newDayTrial, rollDayTrial, stopDayTrial } from "./day-trial.js";
 import { loadTrpgShelf, loadTrpgResources, runTrpg } from "./index.js";
 import { createTrpgAudio } from "./audio.js";
@@ -55,7 +53,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
   }, [].concat(text));
   const quiet = text => el("span.trpg-quiet", { text });
   // 本の札のボタン（2026-11-27 オーナー「文字で説明しすぎずUIやボタンで視覚的に」・TRP10）: 頭に印（CSS）を付け、見せる字を短くする
-  // 見せる字は2文字にそろえる（横持ちスマホの細い札でも1行に収まる）。「もう一度」は印（↻）で、しおりの2つは「続き」「最初」
+  // 見せる字は2文字にそろえる（細い札でも1行に収まる）。「もう一度」は印（↻）で、しおりの2つは「続き」「最初」
   const SHELF_LABELS = { "この仲間で遊ぶ": () => [quiet("この仲間で"), "遊ぶ"], "もう一度遊ぶ": () => [quiet("もう一度"), "遊ぶ"], "続きから遊ぶ": () => ["続き", quiet("から遊ぶ")],
     "最初から": () => ["最初", quiet("から")], "絵本をみる": () => ["絵本", quiet("をみる")] };
   const shelfButton = (label, kind, test, action, disabled = false) => {
@@ -115,7 +113,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     }
     root.append(el("p.trpg-campaign-notice", { role: "status", dataset: { test: "trpg-campaign-notice" },
       text: message || (readOnly ? "第2章のボドゲカフェで遊んだ記録がここに残ります。"
-        : daytime ? trial ? "試遊は無料。いつでも物語の一覧へ戻れます。" : "昼は試遊と本選び。TRPGは夜にどうぞ。" : time.reason) }));
+        : daytime ? trial ? "試遊は無料。いつでも物語の一覧へ戻れます。" : "昼は試遊と本選び。TRPGは夜にどうぞ。" : time.ok ? "" : time.reason) }));
     if (daytime) {
       const canTry = () => !disposed && getState() === owner && owner.slot === 0 && owner.phase === "daily"
         && `${owner.chapter}:${owner.day}:${owner.slot}` === visitStamp;
@@ -169,42 +167,48 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     for (const person of catalog.participants.filter(p => state?.met?.[p.id])) {
       const status = participantStatus(state, person);
       const member = !!state.trpg?.club?.members?.[person.id];
-      const recruitment = recruitmentStatus(state, person, catalog);
-      // 興味の一言はスマホでは札に出さず、長押し・ポインタの title で読む（#2729）
-      party.append(el("div.trpg-campaign-person", { title: member ? status.reason : person.interestHint, dataset: { test: "trpg-person-" + person.id, available: status.ok, member: String(member) } }, [
+      const canMeet = visitMember && !readOnly && recruitmentStatus(state, person, catalog, { allowUnheard: true }).ok;
+      const reason = member ? status.reason : canMeet ? person.interestHint : recruitmentStatus(state, person, catalog).reason;
+      const row = el("div.trpg-campaign-person", { title: member ? status.reason : person.interestHint, dataset: { test: "trpg-person-" + person.id, available: status.ok, member: String(member) } }, [
         el("span.trpg-campaign-face", el("img", { src: portraitUrl(manifest, person.id), alt: "",
           style: faceIconStyle(person.id, undefined, manifest) })),
         el("div", [el("strong", [name(person.id), member ? el("i", { text: " · 部員" }) : null].filter(Boolean)),
-          el("small", { text: member ? status.reason : recruitment.reason }),
-          !member && el("small", { text: person.interestHint })]),
-      ]));
+          el("small", { text: reason }), member && el("small", { text: person.interestHint })]),
+      ]);
+      if (canMeet) {
+        const meet = button("会う", "trpg-demo-meet-" + person.id, async () => {
+          busy = true;
+          try { await visitMember(person.id, resources, abort.signal); }
+          finally { busy = false; if (!disposed) render(); }
+        });
+        meet.setAttribute("aria-label", name(person.id) + "に会う");
+        row.append(meet);
+      }
+      party.append(row);
     }
     if (!party.children.length) party.append(el("p", { text: "街で部活の話を聞くと、一緒に遊べる物語が増えていきます。" }));
-    root.append(party);
+    // 縦の本棚では本の大きさを変えず、名簿を開いた時だけ全員の予定と試遊の勧誘を出す。
+    const roster = el("div.trpg-member-list", [party]);
+    const recruiting = !!party.querySelector("button");
+    if (recruiting) roster.prepend(el("small", { text: "試遊：知り合いに会って勧誘する" }));
+    const title = el("summary", { text: recruiting ? "仲間を誘う" : "仲間の予定", dataset: { test: "trpg-members" } });
+    const members = el("details.trpg-members", [title, roster]);
+    const founded = root.querySelector(".trpg-club-founded");
+    if (founded) { roster.prepend(founded); members.open = true; }
+    root.querySelector(".trpg-campaign-meta").prepend(members);
     if (state?.trpg?.club?.founded) root.append(clubBanner(clubRecord(state, catalog)));
-    if (!readOnly && !daytime && !completed && !scenarios.some(scenario =>
+    if (!message && time.ok && !readOnly && !daytime && !completed && !scenarios.some(scenario =>
       state?.trpg?.owned?.includes(scenario.id)
       && castTrpgTable(state, catalog, scenario, options).ok)) {
       root.append(el("p.trpg-campaign-notice", { dataset: { test: "trpg-preparation-notice" },
         text: "今は遊べる本と仲間が揃っていません。下の入荷条件と仲間の予定を確認し、交流・勧誘から準備しよう。" }));
-    }
-    if (visitMember && !readOnly && state.trpg?.club?.founded) {
-      root.append(el("div.trpg-club-demo-visits", { "aria-label": "試遊用の対面会話" }, [
-        el("small", { text: "試遊：知り合いに会って勧誘する" }),
-        ...catalog.participants.filter(p => recruitmentStatus(state, p, catalog, { allowUnheard: true }).ok).map(p =>
-          button(name(p.id) + "に会う", "trpg-demo-meet-" + p.id, async () => {
-            busy = true;
-            try { await visitMember(p.id, resources, abort.signal); }
-            finally { busy = false; if (!disposed) render(); }
-          })),
-      ]));
     }
     // マイダイス（VOL07）: サイの店で一度だけ買える。卓の盛り上がりが1から始まる（出目は変わらない）。
     const dice = !readOnly && state ? gearOffer(state, "gear_dice", { isCurrent: () => !disposed && !busy && getState() === owner,
       onBought: item => { save(); render(`「${item.name}」を買った。${item.effect}。`); } }) : null;
     if (dice) root.append(el("div.trpg-campaign-gear", { dataset: { test: "trpg-gear" } }, [dice]));
     // 本をめくって選ぶ（TRP11・2026-11-27 オーナー「本をめくってシナリオを決めるような洒落たものにしたい」）:
-    // 見開きに1冊だけ出す（左の頁＝絵、右の頁＝題・今夜の卓・ボタン）。絵と顔は、その見開きを初めて開いた時に作る
+    // 見開きに1冊だけ出す（上の頁＝絵・題、下の頁＝今夜の卓・ボタン）。絵と顔は、その見開きを初めて開いた時に作る
     // （以前は9冊ぶんの絵と、全員ぶんの顔を一度に読み込んで描いていた）。
     const spread = el("div.trpg-flipbook", { dataset: { test: "trpg-book-spread" } });
     const books = el("div.trpg-campaign-books", [spread]);
@@ -227,7 +231,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         if (!locked) art.prepend(sceneArt(el, scenario));
         if (cast.ok && faces.parentNode) faces.replaceChildren(...cast.participants.map(castFace));
       });
-      // 左の頁の絵の下: 作者と、かかる時間
+      // 作者と、かかる時間
       card.append(art, el("small.trpg-campaign-book-by", { text: locked ? "？？？ / 作 · ？？？" : scenario.collection + " / 作 · " + scenario.author }));
       if (!locked) card.append(el("small.trpg-campaign-book-time", { text: scenario.duration }));
       // 今夜の卓は、名前の列の代わりに顔を並べる（名前は title と読み上げ用に残す。顔の絵が無い人は頭文字の丸）
@@ -272,7 +276,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         read.classList.add("trpg-picturebook-open");
         copy.append(read);
       }
-      // 押す所は、右の頁の下に1段でまとめる
+      // 押す所は、下の頁に1段でまとめる
       const actions = el("div.trpg-book-actions", [...copy.children].filter(node => node.matches("button")));
       if (actions.children.length) copy.append(actions);
       card.append(copy); spread.append(card);
@@ -342,11 +346,15 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     spread.addEventListener("click", event => { if (swiped) { swiped = false; event.stopPropagation(); event.preventDefault(); } }, true);
     spread.append(tabs, prev, next, number, leaf);
     root.addEventListener("keydown", event => {
+      if (members.open) {
+        if (event.key === "Escape" && !root.querySelector('[role="dialog"]')) { members.open = false; title.focus(); }
+        return;
+      }
       if (event.target.closest?.("input, textarea, select, [role='dialog']") || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
       if (!books.isConnected || root.querySelector(".trpg-shelf-help, .trpg-picturebook")) return;
       event.preventDefault(); guard(() => turn(at + (event.key === "ArrowRight" ? 1 : -1)))();
     });
-    // 見出しの下を「左＝店主・案内・部員・ランク・道具」「右＝開いた本」に分ける（#3199・TRF25 の左右の分け方はそのまま）。
+    // 見出しの下に店主・案内・ランク・道具、さらにその下に開いた本を置く。
     const side = el("div.trpg-campaign-side", { dataset: { test: "trpg-campaign-side" } });
     for (const node of [...root.children].slice(1)) side.append(node);
     root.dataset.view = "shelf";
@@ -370,7 +378,8 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         el("small", { text: (gain?.gained ? "今夜の実績 ＋" + gain.gained + " · " : "") + (record.next ? "次のランクまで あと " + record.next.need : "実績 " + record.points) }),
       ]),
       record.growth ? el("i.trpg-campaign-club-growth", { "aria-hidden": "true", dataset: { test: "trpg-club-growth", up: String(!!gain?.growthUp) },
-        text: "はじめの役 能力＋" + record.growth, title: "部のランクが上がると、はじめの役の能力に成長点が付く" }) : null,
+        title: "部のランクが上がると、はじめの役の能力に成長点が付く" },
+        [el("span", { text: "はじめの役 " }), "能力＋" + record.growth]) : null,
     ].filter(Boolean));
   }
 
@@ -485,10 +494,9 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     if (!suppliedResources) host.replaceChildren(el("div.trpg-loading", [el("p", { text: "物語と仲間の予定を読み込んでいます…" }),
       button(closeLabel, "trpg-campaign-close", close)]));
     try {
-      const portrait = verticalPortraits() || document.documentElement.dataset.layout === "portrait";
-      const book = imgFileUrl(`ui/trpg/book-open${portrait ? "-portrait" : ""}.webp`);
+      const book = imgFileUrl("ui/trpg/book-open.webp");
       [resources] = await Promise.all([
-        suppliedResources || loadTrpgShelf({ signal: abort.signal }), preparePortraitMinigameStyles("trpg"),
+        suppliedResources || loadTrpgShelf({ signal: abort.signal }),
         prepareImage(book, { signal: abort.signal, timeoutMs: 1000 }).catch(() => null),
       ]);
       render();

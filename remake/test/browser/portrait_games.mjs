@@ -137,6 +137,8 @@ await suite("portrait-games", async check => {
       while (await nextStep.isVisible()) await nextStep.tap();
       await guide.locator('[data-test="activity-tutorial-go"]').tap();
       await guide.waitFor({ state: "hidden" });
+      await page.locator(t("practice-exit")).tap();
+      await page.locator(t("practice")).waitFor({ state: "detached" });
       await boxesInside(page, [t("start"), t("exit")], { tap: 44 });
       await startTrpgStory(page);
       await page.locator(`${t("next")}:visible`).waitFor({ timeout: 30000 });
