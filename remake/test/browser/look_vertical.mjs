@@ -378,6 +378,97 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => !document.documentElement.hasAttribute("data-vt-tournament"));
   }, { ...SHORT, pageEntry: entry });
 
+  // 第2〜4章の持ち点の板（#4695）: 第1章の中間投票の板と同じゲージ・顔の縁・審査員の目盛りで見せ、凡例や名前の文字は出さない。
+  // 板（画面のカード・第4章の小窓）は画面に収まり、ゲージの区切りの合計が持ち点と一致し、押す所が見えて押せる。
+  const readContestBoard = (board) => board.evaluate(node => {
+    const scale = Number(getComputedStyle(node.querySelector(".ch2-contest-board")).getPropertyValue("--scale"));
+    const shown = el => !!el && el.getBoundingClientRect().width > 1 && getComputedStyle(el).display !== "none";
+    return {
+      rows: [...node.querySelectorAll(".ch2-contest-rival")].map(row => {
+        const gauge = row.querySelector(".ballot-gauge"), segs = [...gauge.querySelectorAll(".ballot-seg")];
+        const face = row.querySelector(".ch2-contest-avatar"), name = row.querySelector(":scope > span:not(.ch2-contest-avatar)");
+        return { id: row.dataset.contestant, rank: row.dataset.rank, points: parseInt(row.querySelector("strong").textContent, 10),
+          gauge: segs.reduce((sum, seg) => sum + Number(seg.style.getPropertyValue("--n")), 0),
+          filled: segs.reduce((sum, seg) => sum + seg.getBoundingClientRect().width, 0) / gauge.getBoundingClientRect().width,
+          face: face.getBoundingClientRect().width, crown: getComputedStyle(face, "::after").content !== "none",
+          name: name.textContent.trim(), nameShown: name.getBoundingClientRect().width > 1 };
+      }),
+      scale,
+      judges: [...node.querySelectorAll(".judge-chip")].map(chip => ({ spent: Number(chip.dataset.spent), face: shown(chip.querySelector(".judge-face img")),
+        lit: chip.querySelectorAll(".judge-pips b:not(.on)").length, name: shown(chip.querySelector(".judge-name")) })),
+      hidden: [...node.querySelectorAll(".judge-legend, .rank-medal, .ch2-contest-note:has(+ .ch2-contest-board)")].every(el => !shown(el)),
+    };
+  });
+  const assertContestBoard = async (page, board, next, viewport, expected) => {
+    const read = await readContestBoard(board);
+    assert.deepEqual(Object.fromEntries(read.rows.map(row => [row.id, row.points])), expected, "板の点は投票の後の持ち点");
+    assert(read.rows.every(row => row.gauge === row.points && Math.abs(row.filled - row.points / read.scale) < .02),
+      `ゲージの区切りの合計が持ち点と一致し、満点に対する割合で伸びる: ${JSON.stringify(read.rows)}`);
+    assert(read.rows.every(row => row.face >= 30 && row.crown === (row.rank === "1") && row.name && !row.nameShown),
+      `顔で見せ、首位に王冠。名前は読み上げだけに残す: ${JSON.stringify(read.rows)}`);
+    assert(read.judges.length >= 3 && read.judges.every(judge => judge.face && !judge.name && judge.lit === 10 - judge.spent),
+      `審査員は顔と、手元に残る持ち点の目盛り: ${JSON.stringify(read.judges)}`);
+    assert(read.hidden, "凡例・順位の数字・基礎票の注記は出さない");
+    const box = await board.evaluate(node => (node.closest(".modal-box") || node).getBoundingClientRect().toJSON());
+    assert(box.left >= -1 && box.top >= -1 && box.right <= viewport.width + 1 && box.bottom <= viewport.height + 1, `板は画面に収まる: ${JSON.stringify(box)}`);
+    assert(await next.evaluate(button => {
+      const r = button.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return r.height >= 44 && r.bottom <= innerHeight + 1 && (hit === button || button.contains(hit));
+    }), "次へは指で押せる大きさで、見えている");
+  };
+  await check("chapter-contest-boards-use-gauges", async (page) => {
+    // 第2章（390×844）: 二度目の投票の持ち点。投票の中継を早送りして、画面のカードの板へ。
+    const expected = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"); const s = core.newGame();
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      Object.assign(s, { chapter: 2, day: 28, slot: 0, phase: "daily", stamina: 100, weatherSeed: 0 });
+      s.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "complete" }, _ch2_eve_done: true, _ch2_preview_seen: true };
+      for (const who of ["ageha", "kumicho", "kuraudo", "pakki", "samechan", "dr_charcoal", "sensu", "hajime", "sumi"]) { s.flags[`_intro_${who}`] = true; s.met[who] = true; }
+      const model = await import("./js/chapters/ch2-tournament-state.js");
+      const p = model.startAttempt(s, { holes: { score: 88 }, heat: { score: 90 }, pack: "normal", mix: { strawberry: 8, mint: 4 },
+        careHistory: [{ score: 90 }, { score: 92 }], total: 90, parts: { holes: 88, heat: 90, shisha: 86, care1: 90, care2: 92 } });
+      model.castVotes(p, 0, 90); model.castVotes(p, 1, 90);
+      Object.assign(p, { step: 9, stage: "votes" });
+      core.save();
+      void (await import("./js/chapters/ch2-tournament.js")).runChapterTwoTournament();
+      return Object.fromEntries(model.standings(p).map(row => [row.id, row.points]));
+    });
+    await page.locator("dialog.judge-ballot[open] .ballot-skip").tap();
+    const card = page.locator(t("ch2-tournament-votes")), next = page.locator(t("ch2-tournament-continue"));
+    await next.and(page.locator(":enabled")).waitFor();
+    await page.waitForTimeout(400);
+    await assertContestBoard(page, card, next, TALL.viewport, expected);
+
+    // 第4章（320×568）: 小窓の板。続きを作るで閉じる。
+    await page.setViewportSize({ width: 320, height: 568 });
+    const four = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"); core.newGame();
+      const model = await import("./js/chapters/ch4-tournament-state.js");
+      const view = await import("./js/chapters/ch4-standings.js");
+      const p = { rulesVersion: model.CH4_RULES_VERSION, voted: 2, baseVotes: Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 1])),
+        quality: { hajime: 90, naru: 80, master_hookah: 78, sheikh: 88 } };
+      const judges = model.chapterFourJudges(p);
+      const empty = () => Object.fromEntries(judges.map(judge => [judge, Object.fromEntries(model.CH4_CONTESTANTS.map(id => [id, 0]))]));
+      const before = empty(), votes = empty(), [a, b, c, d] = judges;
+      Object.assign(before[a], { hajime: 1, sheikh: 1 }); Object.assign(before[b], { sheikh: 1, naru: 1 });
+      Object.assign(before[c], { master_hookah: 1, hajime: 1 }); Object.assign(before[d], { sheikh: 1, master_hookah: 1 });
+      for (const judge of judges) Object.assign(votes[judge], before[judge]);
+      votes[a].hajime += 2; votes[a].naru += 1; votes[b].hajime += 2; votes[b].sheikh += 1;
+      votes[c].sheikh += 2; votes[c].hajime += 1; votes[d].master_hookah += 2; votes[d].naru += 1;
+      p.votes = votes;
+      window.boardClosed = false;
+      view.showChapterFourStandings(p, { before }).then(() => { window.boardClosed = true; });
+      return Object.fromEntries(model.chapterFourStandings(p).map(row => [row.id, row.points]));
+    });
+    await page.locator("dialog.judge-ballot[open] .ballot-skip").tap();
+    const standings = page.locator(t("ch4-standings")), close = page.locator(t("ch4-standings-continue"));
+    await close.and(page.locator(":enabled")).waitFor();
+    await page.waitForTimeout(400);
+    await assertContestBoard(page, standings, close, { width: 320, height: 568 }, four);
+    await close.tap();
+    await page.waitForFunction(() => window.boardClosed === true);
+  }, { ...TALL, pageEntry: entry });
+
   await check("tournament-result-restores-rows-and-progress-on-rotation", async (page) => {
     await page.evaluate(() => { window.resultRead = window.__remake.dev.show("champion"); });
     await waitScene(page, "tournamentResult");
