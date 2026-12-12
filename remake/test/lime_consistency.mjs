@@ -87,7 +87,7 @@ const values = {
   // サメちゃんのデート（samechan-date.js）が読む心得の盤。LIMEの検査なので旧しくみ（盤は無効）の代役にする
   "growth.js": { growthEnabled: () => false, awardActionExp: () => 0, gainExp: () => { throw Error("盤無効時のLIMEでEXPを与えない"); } },
   "petit-shuraba.js": { petitAfterDate: async () => false }, // プチ修羅場（デートの後の寄り道）は remake/test/petit_shuraba.mjs
-  "lover-strain.js": { strainOf: () => 0, STRAIN_SIGN2: 7 }, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
+  "lover-strain.js": { strainOf: () => 0, STRAIN_SIGN2: 7, priorRelationLime: (item) => !!item?.priorRelation }, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない。priorRelationLime は実物と同じ判定（印つきの未読だけ朝の配信制限から外す #5271）
   "gallery-progress.js": { recordRouteLover: noop, recordRouteEvent: noop }, // コレクションのルート記録（恋人成立・閲覧した段階）は remake/test/gallery_route_records.mjs
 };
 // 同じVM stateに実statsを接続。新しいexportを空の成功stubで埋めない。

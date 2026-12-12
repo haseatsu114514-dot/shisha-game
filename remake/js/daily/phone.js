@@ -25,6 +25,7 @@ import { loverMessages, isLover, dateSchedule } from "./romance.js";
 import { bondInvites, friendMessages } from "./bonds.js";
 import { syncMintoKnowledge } from "../core/story-knowledge.js";
 import { hiyoriEventStatus } from "../core/hiyori-route.js";
+import { priorRelationLime } from "../core/lover-strain.js";
 import { casualMessages } from "./casual-lime.js";
 import { LIME_PACING, isWorkInvite, storyPaceClass, pacingHistory, overdue, urgency, dayCap, bondInvitation } from "./lime-pacing.js";
 
@@ -322,7 +323,8 @@ export function morningMessages(opts = {}) {
   // 今いっしょにいる人（opts.exclude・第4章のドバイの同行者）からは、恋人のLIMEも物語のLIMEも届かない（#2024）
   // 修羅場が未解決のあいだは、恋人の誰からも届かない（恋人のLIMEは romance.js が止め、物語・お出かけの誘い・雑談はここで止める。
   // 2026-11-11 オーナー「やってしまった感を出せるように」）。一人ずつの話し直しが済めば、元どおり届く
-  const blocked = new Set([...(opts.tournamentDay ? [] : inbox.filter((i) => !i.read && !canRetry(i)).map((i) => i.msg.sender)),
+  // 復縁より前の交際の未読だけでは止めない（#5271）。新しいやり取りは復縁後の分から届く
+  const blocked = new Set([...(opts.tournamentDay ? [] : inbox.filter((i) => !i.read && !canRetry(i) && !priorRelationLime(i)).map((i) => i.msg.sender)),
     ...(opts.exclude || []), ...(state.flags?._story_shuraba_unresolved ? state.lovers || [] : [])]);
   const cands = [];
   const add = (m, cls, extra = null) => cands.push({ m, cls, ...extra });
