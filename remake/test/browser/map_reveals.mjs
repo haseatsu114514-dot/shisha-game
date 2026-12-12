@@ -110,6 +110,12 @@ try {
       await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
       assert.equal(await page.evaluate(() => JSON.stringify(R.core.state)), saved);
       assert.deepEqual(errors, []);
+      // 解放直後の見せ方（#5247）: 演出中に触らなければ、最後の解放スポットが自動で選ばれ、
+      // 写真と一文のカードに NEW SPOT の札が出る（状態は変わらない）。
+      await page.locator('[data-test="vt-map-unlock-new"]').waitFor({ state: 'attached', timeout: 10000 });
+      assert.equal(await page.locator('[data-test="vt-map-unlock-new"]').innerText(), 'NEW SPOT');
+      assert.equal(await currentMap.evaluate(m => m.dataset.selectedSpot), 'choizap');
+      assert((await page.locator('.vt-dest').innerText()).includes('昼夜使える無人ジム'), 'the new spot card shows its desc');
       results.push({ name, unlocks: ['kannon', 'choizap'], cameraBeforePop: true });
       console.log(`PASS unlock: ${name}`);
       await context.close();
