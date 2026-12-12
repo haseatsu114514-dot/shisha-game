@@ -19,6 +19,9 @@ import { runPull, runCare } from "../craft/pull.js";
 import { finalize } from "../craft/score.js";
 import { installDodge } from "./steam.js";
 import { installPull } from "./pull.js";
+import { createWaterSound } from "./water-sound.js";
+import { installWater } from "./water.js";
+import { installPromotions } from "./promotion.js";
 import { showResult } from "./result.js";
 
 // 制作に使うデータだけを読む。章の台本、端末の設定やセーブはロードしない。
@@ -58,16 +61,23 @@ export async function boot() {
   installRotateGuard();
   initLayers();
   initCraftStage();
+  const requested = new URLSearchParams(location.search).get("step");
+  const step = ["steam", "pull", "care"].includes(requested) ? requested : "full";
+  let promotions;
+  const waterSound = createWaterSound();
   const beginAudio = () => {
-    window.removeEventListener("pointerdown", beginAudio);
-    window.removeEventListener("keydown", beginAudio);
+    window.removeEventListener("pointerdown", beginAudio, true);
+    window.removeEventListener("keydown", beginAudio, true);
     unlockAudio({ warm: false });
     playBgm("tonari");
+    promotions?.warmNext();
+    if (step === "full") waterSound.warm();
   };
-  window.addEventListener("pointerdown", beginAudio);
-  window.addEventListener("keydown", beginAudio);
+  window.addEventListener("pointerdown", beginAudio, true);
+  window.addEventListener("keydown", beginAudio, true);
 
   // 試遊ページのモジュール内でだけ、縦の画面を登録する。
+  installWater(waterSound.sync);
   installDodge();
   installPull();
   const [vertical] = await Promise.all([import("../looks/vertical.js"), loadBenchData(), document.fonts.ready]);
@@ -76,19 +86,19 @@ export async function boot() {
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 50]));
   state.flags[ATTACK_UNLOCK] = true;
 
-  const requested = new URLSearchParams(location.search).get("step");
-  const step = ["steam", "pull", "care"].includes(requested) ? requested : "full";
   const cs = trialSession(step);
   const first = { full: "setup", steam: "steam", pull: "pull", care: "care1" }[step];
   const steps = CRAFT_STEPS.slice(CRAFT_STEPS.findIndex(([id]) => id === first));
-  await openBench(cs, { steps, entryStep: first }).ready;
+  const bench = openBench(cs, { steps, entryStep: first });
+  promotions = installPromotions(bench);
+  await bench.ready;
   await vertical.setActive(true);
   document.getElementById("trial-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false };
 
   if (step === "full") {
     await stepSetup(cs);
-    await stepWater(cs);
+    try { await stepWater(cs); } finally { waterSound.stop(); }
     if (await stepMix(cs) === false) return location.reload();
     await stepPack(cs);
     await runHoles(cs);
@@ -103,6 +113,7 @@ export async function boot() {
     await runCare(cs, { round });
   }
   finalize(cs);
+  promotions.stop();
   await vertical.setActive(false);
   retireScreen();
   showResult(cs, step);
