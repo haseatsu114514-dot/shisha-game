@@ -254,7 +254,14 @@
   justify-content: safe center; background: radial-gradient(ellipse at center, #63392166, transparent 73%);
 }
 .vt-sheet-pane .s-fc-dialog { gap: 1em; }
-.vt-sheet-pane .s-fc-preview { box-shadow: 0 .5em 1.6em #0009; display: block; width: 100%; height: auto; }
+.vt-sheet-pane .s-fc-preview { box-shadow: 0 .5em 1.6em #0009; display: block; width: 100%; height: auto; flex: none; }
+/* 原画のペン字が小さくなる端末でも、配合名とグラム数は本文の大きさで読める。 */
+.vt-sheet-pane .s-fc-mix { padding: 0 .5em; gap: 0; }
+.vt-sheet-pane .s-fc-ingredient {
+  flex-direction: row; justify-content: space-between; gap: .7em;
+  font-size: clamp(14px, 4cqw, 19px); line-height: 1.8; border-bottom: 1px solid #f5d19933;
+}
+.vt-sheet-pane .s-fc-ingredient > :last-child { color: var(--r-gold); font-weight: 700; white-space: nowrap; }
 .vt-sheet-pane .s-fc-row { display: flex; flex-direction: row; gap: calc(var(--d) * 4); }
 .vt-sheet-pane .s-fc-row > .rs-btn { flex: 1 1 0; min-width: 0; justify-content: center; align-items: center; text-align: center; }
 .vt-sheet-pane .s-fc-row > .rs-btn[aria-pressed="true"] { border-color: var(--r-gold); color: var(--r-gold); }

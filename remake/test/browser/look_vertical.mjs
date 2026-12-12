@@ -3407,6 +3407,11 @@ await suite("look_vertical", async (check) => {
     await gear.tap();
     assert.equal(await gear.getAttribute("aria-pressed"), "true");
     assert.equal(await gear.locator(".vtc-serve-equipment").isVisible(), true);
+    const detail = gear.locator(".vtc-serve-detail");
+    await detail.waitFor();
+    const closeUp = await detail.locator("img").evaluateAll(images => images.map(i => [i.src.split("/").pop(), i.naturalWidth]));
+    assert.deepEqual(closeUp.map(([src]) => src), ["tray_c_station.webp", "detail_silicone_bowl.webp", "detail_lotos_hagal.webp"]);
+    assert(closeUp.every(([, width]) => width >= 800), "tray, bowl, and lid have high-resolution overhead views");
     await gear.tap();
     assert.equal(await gear.getAttribute("aria-pressed"), "false");
     await page.locator(t("vt-craft-result-next")).tap();
@@ -3429,24 +3434,32 @@ await suite("look_vertical", async (check) => {
       s.equip.rig = "stand_custom_melty";
       const gear = prepareServing(cs);
       await Promise.all([...gear.querySelectorAll("img")].map(i => i.decode()));
+      const four = prepareServing({ ...cs, place: "four", coalTypes: Array(4).fill("dense_cube_charcoal") });
+      const fourLid = four.querySelector(".vtc-serve-hms");
+      await fourLid.decode();
       function result(overrides) {
         const order = { ...cs, ...overrides };
         const serving = craftContext(order).title === "提供";
         const card = servingScene(order, gear, serving).querySelector('[data-test="vt-serve-flavors"]');
-        return { serving, mix: card?.querySelector(".vtc-serve-flavors-list").textContent || null };
+        const original = card?.querySelector("canvas");
+        return { serving, mix: card && {
+          label: card.getAttribute("aria-label"), size: [original.width, original.height],
+        } };
       }
       return {
-        rig: gear.dataset.rig,
-        parts: [...gear.querySelectorAll("[data-equipment]")].map(i => [i.dataset.equipment, !!i.style.filter]),
+        rig: gear.dataset.rig, fourLid: fourLid.src.split("/").pop(),
+        parts: [...gear.querySelectorAll("[data-equipment]")].map(i => [i.dataset.equipment, i.src.split("/").pop(), i.style.filter]),
         cup: result({}), duel: result({ mode: "rehearsal", previewDuel: true }),
         naru: result({ mode: "rehearsal", practiceOrder: "naru_match" }),
         blind: result({ blindService: true }), home: result({ mode: "home" }),
       };
     });
     assert.equal(summary.rig, "stand_stainless", "the session keeps its chosen stand");
-    assert.deepEqual(summary.parts, [["moon_phunnel", true], ["crown_lid", true]]);
+    assert.equal(summary.fourLid, "crown_lid-cube4.webp", "the open sleeve shows the actual four-cube arrangement");
+    assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
     assert.equal(summary.cup.serving, true);
-    assert.match(summary.cup.mix, /ダブルアップル10g.*ミント2g/);
+    assert.match(summary.cup.mix.label, /ダブルアップル 10g.*ミント 2g/);
+    assert.deepEqual(summary.cup.mix.size, [1200, 760], "serving uses the original export canvas with its full paper frame");
     assert.deepEqual(summary.duel, summary.cup);
     assert.deepEqual(summary.naru, summary.cup);
     assert.deepEqual(summary.blind, { serving: true, mix: null });

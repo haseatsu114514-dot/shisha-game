@@ -2,7 +2,7 @@
 import { el } from "../../../core/util.js";
 import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
-import { rokuroShape } from "../../../core/rokuro.js";
+import { coalShape, coalTypes } from "../../../craft/coals.js";
 import { equipmentBaseArt, equipmentFinish } from "../../../craft/equipment-style.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
@@ -11,24 +11,47 @@ import { rigModelName } from "./rig-model.js";
 // render.py の受け皿の高さ（cm）。特注とその色違いはすべて同じ。
 const trayHeight = { pro: 52, tabletop: 30, stand_stainless: 56, stand_walnut: 53, c_station: 60 };
 
-function component(type, id) {
+const servedArt = key => imgFileUrl(`ui/served/${key}.webp`);
+
+// 金属をフィルターで着色すると反射と炭の灯りまで変わるので、ヒーマネは銘ごとに描く。
+// 上が開いているリッドは、仕上げた時の炭の形と個数も見える。
+function component(type, cs) {
   const basic = type === "bowl" ? "silicone_bowl" : "lotos_hagal";
-  const part = DB.equipById[id]?.type === type ? DB.equipById[id] : DB.equipById[basic];
-  const pottery = type === "bowl" && rokuroShape(part.id);
-  const art = pottery ? part.id : equipmentBaseArt(part);
-  return el("img.vtc-serve-" + type, {
-    src: imgFileUrl(`ui/served/${art}.webp`), alt: part.name, draggable: "false",
-    dataset: { equipment: part.id }, style: { filter: pottery ? "" : equipmentFinish(part) || "" },
+  const chosen = DB.equipById[cs.equip?.[type]];
+  const part = chosen?.type === type ? chosen : DB.equipById[basic];
+  const gift = type === "bowl" && part.id.startsWith("suyaki_") && part.id !== "suyaki_hagal";
+  let art = gift ? "suyaki_hagal" : part.id;
+  if (type === "hms" && equipmentBaseArt(part) === "tanukish_lid") {
+    const coals = coalTypes(cs);
+    const layout = coalShape(coals[0]) + coals.length;
+    if (layout !== "flat3") art += "-" + layout;
+  }
+  const make = detail => el("img.vtc-serve-" + type, {
+    src: servedArt((detail ? "detail_" : "") + art), alt: detail ? "" : part.name, draggable: "false",
+    dataset: detail ? {} : { equipment: part.id }, style: { filter: gift ? equipmentFinish(part) || "" : "" },
   });
+  return { front: make(false), detail: () => make(true), shape: equipmentBaseArt(part) };
+}
+
+// 俯瞰はタップしたときだけ読む。3枚が揃うまでは正面の拡大を保つ。
+async function loadDetail(name, bowl, hms, photo) {
+  const tray = el("img.vtc-serve-tray", { src: servedArt("tray_" + name), alt: "", draggable: "false" });
+  const layers = [tray, bowl.detail(), hms.detail()];
+  try {
+    await Promise.all(layers.map(layer => layer.decode()));
+  } catch {
+    return;
+  }
+  photo.append(el("span.vtc-serve-detail", { "aria-hidden": "true" }, layers));
 }
 
 export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
   const name = rigModelName(cs) || "c_station";
-  const bowl = component("bowl", cs.equip?.bowl);
-  const hms = component("hms", cs.equip?.hms);
+  const bowl = component("bowl", cs);
+  const hms = component("hms", cs);
   const body = el("img.vtc-serve-body", {
-    src: imgFileUrl(`ui/served/served_${name}.webp`), alt: "完成したシーシャ台", draggable: "false",
+    src: servedArt("served_" + name), alt: "完成したシーシャ台", draggable: "false",
   });
   // 受け皿から7cm上を中心にした一辺20cmの部品。水平から10度の俯瞰の正射影に合わせる。
   const tray = trayHeight[name] || 51;
@@ -38,21 +61,24 @@ export function prepareServing(cs) {
   const model = el("span.vtc-serve-model", { style: {
     "--aspect": aspect, "--head-center": center * 100 + "%", "--head-size": 2000 / height + "%",
     "--zoom": height / 23,
-  } }, [body, bowl, hms]);
-  const gear = `${bowl.alt} × ${hms.alt}`;
+  } }, [body, bowl.front, hms.front]);
+  const photo = el("span.vtc-serve-photo", [model]);
+  const gear = `${bowl.front.alt} × ${hms.front.alt}`;
   const details = el("span.vtc-serve-equipment", gear);
   const lens = el("span.vtc-serve-lens", { "aria-hidden": "true",
     html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>',
   });
+  let detail;
   const inspect = el("button.vtc-serve-inspect", {
     type: "button", "aria-label": `機材を拡大　${gear}`, "aria-pressed": "false",
-    dataset: { test: "vt-serve-gear", rig: name },
+    dataset: { test: "vt-serve-gear", rig: name, hms: hms.shape },
     onclick() {
       const on = inspect.getAttribute("aria-pressed") === "true";
+      if (!on) detail ||= loadDetail(name, bowl, hms, photo);
       inspect.setAttribute("aria-pressed", String(!on));
       inspect.setAttribute("aria-label", on ? `機材を拡大　${gear}` : "台の全体を見る");
     },
-  }, [el("span.vtc-serve-photo", [model]), details, lens]);
+  }, [photo, details, lens]);
 
   // 通信エラー時に部品が浮かないよう完成済みの代替絵を一枚だけ使う。
   const fallback = () => {
@@ -63,7 +89,7 @@ export function prepareServing(cs) {
     inspect.setAttribute("aria-label", gear);
     lens.remove();
   };
-  for (const image of [body, bowl, hms]) image.addEventListener("error", fallback, { once: true });
+  for (const image of [body, bowl.front, hms.front]) image.addEventListener("error", fallback, { once: true });
   return inspect;
 }
 

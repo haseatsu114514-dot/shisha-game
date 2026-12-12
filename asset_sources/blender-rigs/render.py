@@ -1,10 +1,11 @@
 """Blender 4.3+ (Cycles, CPU). Run from repo root:
 blender -b -t 4 -P asset_sources/blender-rigs/render.py -- /tmp/rigs [design ...]
 Add RIG_BLEND=1 for individual files. Shisha-Collection.blend includes all
-12 designs, 9 assembled examples and 12 heads in separate scenes. For the assemblies
+12 designs, 9 assembled examples and 25 interchangeable parts in separate scenes. For the assemblies
 pass served_pro, served_tabletop, served_stand_custom etc. to this script.
 RIG_LAYER=1 exports the base, hose and water with a bare bowl seat. The separately
 rendered bowls and HMDs (heads.py) fit the seat at the same camera angle.
+trays.py renders a matching 32 degree detail view of each serving tray.
 Encode the denoised served_*.png at quality 92, method 6 in remake/img/ui/served/.
 The lettering is Noto Serif CJK Bold (OFL),
 converted to mesh. Set RIG_FONT to the local TTC path if needed.
@@ -32,12 +33,12 @@ from mathutils import Vector
 
 # 造形指示は docs/shisha_reference.md §4.2、実写は siryou の web-refs/images/
 # stand-russian-03・stand-glassBase-smoke-01・stand-stem-steel-01（全体と接続）、
-# hose-silicone-handle-01、bowl-silicone-black-01 と hmd-lotus-open-01（形のみ）。
+# hose-silicone-handle-01、bowl-silicone-black-01 と hmd-lotus-kaloud-silver-01（形のみ）。
 # 人物　なし
 # 場面　自宅・大会・展示は未装着。提供・c_station（練習）・hideaway（隠れ家）は完成品。
 # 台　　各行のガラス、ステム、金具を使用。卓上台のみ小型。
-# HMD　 完成品だけ黒シリコン＋開いたロータス型
-# 炭　　完成品だけHMDの中に角炭2個
+# HMD　 完成品だけ。台ごとの組み合わせは下の SETS と heat.py を参照
+# 炭　　完成品だけHMDの中に炭3個
 # ホース 完成品だけ右ポートから奥を通り、左手前のハンドルへ
 # 吸い口 チップなし
 # 構図　正面から軽く俯瞰した全身。透過、影はゲーム側。
@@ -737,58 +738,51 @@ def tray(z, style, metal, dark, accent):
     )
 
 
-def complete(name, h, t, metal, dark, accent):
-    before = set(bpy.context.scene.objects)
-    steel = finish("HMD silver", "d7ced0", 0.88, 0.32)
-    lathe(
-        "Silicone bowl",
-        [
-            (t + 1.64, 1.52),
-            (t + 1.75, 1.76),
-            (t + 2.6, 1.67),
-            (t + 5.22, 1.28),
-            (t + 6.08, 1.75),
-            (t + 7.4, 3.47),
-            (t + 8.32, 3.92),
-            (t + 9.04, 3.98),
-            (t + 9.21, 3.76),
-            (t + 9.21, 0.02),
-        ],
-        dark,
-    )
-    lathe(
-        "HMD cup",
-        [
-            (t + 9.17, 0.01),
-            (t + 9.17, 3.63),
-            (t + 9.43, 3.94),
-            (t + 12.12, 3.8),
-            (t + 12.24, 3.68),
-            (t + 12.24, 3.48),
-            (t + 9.68, 3.48),
-            (t + 9.68, 0.01),
-        ],
-        steel,
-    )
-    rim(t + 9.72, 3.91, 0.10, metal)
-    for j in range(15):
-        a = j * tau / 15
-        mount(band(3.85, 0.24, 0.11, dark, "Vent hole"), (0, 0, t + 10.46), (sin(a), cos(a), 0))
-    coal = finish("Ash", "55484b", 0, 0.86)
-    ember = finish("Ember", "ad2211")
-    shader = ember.node_tree.nodes["Principled BSDF"]
-    shader.inputs["Emission Color"].default_value = rgb("fa400e")
-    shader.inputs["Emission Strength"].default_value = 3
-    for side in (-1, 1):
-        bpy.ops.mesh.primitive_cube_add(size=2.79, location=(side * 1.48, 0.19 * side, t + 11.34))
-        ob = bpy.context.object
-        ob.name = "Coal"
-        ob.rotation_euler.z = 0.13 * side
-        ob.data.materials.append(coal)
-        ob.data.materials.append(ember)
-        bevel = ob.modifiers.new("Glow", "BEVEL")
-        bevel.width, bevel.segments, bevel.material = 0.16, 3, 1
-    head = set(bpy.context.scene.objects) - before
+def inlay(z, style, metal, accent):
+    # A flush ribbon between two turned edges. The little lozenges are faceted on top.
+    lathe("Enamel fillet", [(z + .085, 6.18), (z + .085, 6.34)], accent, n=192)
+    rim(z + .063, 6.17, .033, metal)
+    rim(z + .042, 5.06, .035, metal)
+    count = 20 if style == "lotus" else 24
+    for i in range(count):
+        a = tau * i / count
+        c, s = cos(a), sin(a)
+        length = .48 if i % 2 == 0 else .24
+        verts = [(u * c - v * s, u * s + v * c, z + h) for u, v, h in [
+            (5.63 - length, 0, .055), (5.63, -.19, .065), (5.63 + length, 0, .074),
+            (5.63, .19, .065), (5.63, 0, .123),
+        ]]
+        mesh("Inlay", verts, [(j, (j + 1) % 4, 4) for j in range(4)], accent, smooth=False)
+
+
+# 編集用の完成見本。ゲームでは上の機材だけ差し替える。
+SETS = {
+    "stand_stainless": ("frost_silicone", "lotos_plus"),
+    "stand_walnut": ("suyaki_hagal", "amber_amaburst"),
+    "stand_custom": ("celestial_phunnel", "tanukish_lid"),
+    "stand_custom_melty": ("moon_phunnel", "crown_lid"),
+    "stand_custom_tosu": ("obsidian_straight", "flare_amaburst"),
+    "stand_custom_engraved": ("nightside_premier_hagal", "winkwink_hagal"),
+    "tabletop": ("frost_silicone", "aurora_lotos"),
+    "hideaway": ("suyaki_hagal", "amaburst_hms"),
+}
+
+
+def assemble_head(name, t):
+    from bowls import bowl
+    from heat import shield
+
+    bowl_id, hms_id = SETS.get(name, ("silicone_bowl", "lotos_hagal"))
+    shield(hms_id)
+    bowl(bowl_id)
+    objects = set(bpy.context.scene.objects)
+    for obj in objects:
+        if not obj.parent:
+            obj.location.z += t
+    return objects
+
+
+def hose_and_handle(name, h, metal, accent):
     # One continuous line to the rigid handle lying in front of the glass.
     hose_color = {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
     hose = finish("Hose", hose_color, 0.04, 0.43)
@@ -825,7 +819,6 @@ def complete(name, h, t, metal, dark, accent):
     mount(band(2.5, 0.97, 9, accent, "Grip"), at, axis)
     for x in (1.5, 3, 10.97):
         mount(band(x, 1, 0.23, metal), at, axis)
-    return head
 
 
 def studio(scene, height, width, target):
@@ -873,6 +866,8 @@ def render(name, destination):
     model = name.removeprefix("served_")
     t, h, alloy, enamel, tint, style = DESIGNS[model]
     assembled = style == "club" or name != model
+    if assembled:
+        head = assemble_head(model, t)
     metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
     dark = finish("Graphite", "191c2a", 0.26, 0.42)
     accent = finish("Brass", enamel, .86, .23) if style == "classic" else finish("Enamel", enamel, 0.3, 0.19)
@@ -881,7 +876,8 @@ def render(name, destination):
     stem(style, h, t, metal, dark, accent)
     tray(t, style, metal, dark, accent)
     if assembled:
-        head = complete(model, h, t, metal, dark, accent)
+        inlay(t, style, metal, accent)
+        hose_and_handle(model, h, metal, accent)
         level, radius = {
             "classic": (6, 6.32), "lotus": (3.7, 8.12), "cut": (6, 8.46), "wood": (6, 9.24),
             "club": (6, 8.51),
@@ -904,12 +900,16 @@ def render(name, destination):
     if name != model and os.getenv("RIG_LAYER"):
         # Save the complete .blend above. Keep the contact shadow in the WebP layer.
         for part in head:
-            part.visible_camera = False
+            if part.type == "LIGHT":
+                part.hide_render = True
+            else:
+                part.visible_camera = False
     scene.render.filepath = str(destination / (name + ".png"))
     bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     folder, *models = sys.argv[sys.argv.index("--") + 1 :]
     output = Path(folder).resolve()
     output.mkdir(parents=True, exist_ok=True)

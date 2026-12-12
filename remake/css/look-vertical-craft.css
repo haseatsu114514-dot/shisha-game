@@ -1165,10 +1165,22 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 .vtc-serve-inspect[aria-pressed="true"] .vtc-serve-model {
   transform: translateY(calc(40cqh - var(--head-center))) scale(var(--zoom));
 }
+/* 俯瞰は一辺24cmの皿の絵に20cmのハガルとヒーマネを重ねる。全体の引き伸ばしを避ける。 */
+.vtc-serve-detail {
+  position: absolute; top: 43%; left: 50%; transform: translate(-50%, -50%);
+  width: min(124cqh, 125cqw); aspect-ratio: 1; opacity: 0; pointer-events: none;
+  --head-size: 83.333333%; --head-center: 50%;
+}
+/* 背の高いリッドと横の取っ手が上端や虫眼鏡に重ならない余白。 */
+.vtc-serve-inspect[data-hms="tanukish_lid"] .vtc-serve-detail { top: 47.5%; width: min(115cqh, 109cqw); }
+.vtc-serve-detail img { position: absolute; }
+.vtc-serve-tray { inset: 0; width: 100%; height: 100%; }
+.vtc-serve-inspect[aria-pressed="true"] .vtc-serve-model:has(+ .vtc-serve-detail) { opacity: 0; }
+.vtc-serve-inspect[aria-pressed="true"] .vtc-serve-detail { opacity: 1; }
 .vtc-serve-inspect[aria-pressed="true"] .vtc-serve-equipment { display: block; }
 .vtc-serve-inspect[aria-pressed="true"] .vtc-serve-lens path:last-child,
 .vtc-serve-stage:has([aria-pressed="true"]) .vtc-serve-plinth { visibility: hidden; }
-.vtc-serve-star { pointer-events: none; }
+.vtc-serve-star { pointer-events: none; z-index: -1; }
 .vtc-serve-star {
   position: absolute; height: calc(1.35cqh * var(--size)); aspect-ratio: .66;
   background: #ffedb7; clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
@@ -1193,7 +1205,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
   box-shadow: inset 0 -3px 0 #c07937, 0 0 18px #eb8f391f;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-serve-model { transition: transform .36s var(--ease-out); }
+  body:not(.reduce-shake) .vtc-serve-model { transition: transform .36s var(--ease-out), opacity .2s ease; }
+  body:not(.reduce-shake) .vtc-serve-detail { transition: opacity .2s ease; }
   body:not(.reduce-shake) .vtc-serve-photo { animation: vtc-present .65s var(--ease-out) both; }
   body:not(.reduce-shake) .vtc-serve-stage::after {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -1225,25 +1238,17 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation:none; }
 @keyframes vtc-title-rise { from { transform: translateY(.8em); opacity: 0; } }
 @keyframes vtc-sparkle { 0%, 100% { opacity: .14; transform: scale(.35); } 38% { opacity: 1; transform: scale(1); } }
 
-/* 提供時のフレーバーカード。白い紙とペン字は開いたカードと揃える。 */
+/* 提供時も保存用の原画（1200×760、紙は1120×680）をそのまま縮小する。
+   画像の高さは画面の約23%まで。短い画面でも台と次へのボタンを一緒に見せる。 */
+.vtc-serve:has(.vtc-serve-flavors) .vtc-serve-title { padding-block: .5cqh .8cqh; }
+.vtc-serve:has(.vtc-serve-flavors) .vtc-serve-title strong { font-size: min(10.3cqw, 5cqh); }
+.vtc-result:has(.vtc-serve-flavors) .vtc-result-card { margin-top: 1cqh; padding-top: 1cqh; gap: 1cqh; }
 .vtc-serve-flavors {
-  position: relative; z-index: 1;
-  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .45cqh 4cqw;
-  width: min(87cqw, 420px); margin: 3cqh auto 0; padding: 1.2cqh 4cqw 1.5cqh;
-  background: linear-gradient(125deg, #fdfbf6, #f7f5ee 64%, #eeeae0);
-  border: 1px solid #cec7b8; border-radius: 5px; box-shadow: 0 4px 10px #09041091;
-  color: #263447; text-shadow: none; text-align: left;
+  display: grid; gap: .55cqh; width: min(80cqw, 36cqh); margin: 2.4cqh auto 0;
+  padding: 0; background: none; border: none; cursor: zoom-in;
+  color: #ffe2ad; text-shadow: 0 1px 3px #160719; font: 600 clamp(12px, 3.25cqw, 16px)/1.3 var(--font);
 }
-.vtc-serve-flavors-head {
-  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;
-  color: #53687c; font: 600 clamp(11px, 3cqw, 15px)/1.35 var(--font);
-}
-.vtc-serve-flavors-head b { letter-spacing: .13em; color: #3f3a35; }
-.vtc-serve-flavors-head span::after { content: "  ›"; }
-.vtc-serve-flavors-list { font: 400 clamp(14px, 4.4cqw, 21px)/1.46 "Suien Hand", var(--font); -webkit-text-stroke: .035em; }
-.vtc-serve-flavors-list > span { display: flex; align-items: end; justify-content: space-between; gap: .4em; border-bottom: 1px solid #77746d82; }
-.vtc-serve-flavors-list b { font-weight: inherit; white-space: nowrap; }
-.vtc-serve-flavors .store-logo { position: relative; display: grid; place-items: center; overflow: hidden; filter: sepia(.8); font: bold 12px Georgia, serif; }
-.vtc-serve-flavors .store-logo img { position: absolute; max-width: none; max-height: none; }
+.vtc-serve-flavors :is(canvas, img) { display: block; width: 100%; height: auto; box-shadow: 0 4px 12px #09041091; }
+.vtc-serve-flavors span::after { content: "  ›"; }
 .vtc-serve-flavors:active { transform: scale(.985); }
 .vtc-serve-flavors:focus-visible { outline: 2px solid #ffca79; outline-offset: 3px; }
