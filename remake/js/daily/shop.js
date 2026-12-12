@@ -257,6 +257,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const money = el("div.shop-money");
     const summary = el("button.shop-summary", { dataset: { test: "shop-summary" }, onclick: () => showOrder() });
     const checkout = el("button.shop-checkout", { dataset: { test: "shop-checkout" }, onclick: () => purchase() });
+    const receipt = document.documentElement.dataset.look === "vertical"
+      ? el("details.shop-receipt", { hidden: true, dataset: { test: "shop-receipt" } }) : null;
     const errandName = errand ? shopProductName(DB.flavorById[errand] || {}) : "";
     const errandBox = errand ? el("div.shop-errand", { role: "status" }) : null;
     const live = () => !finished && state === session && root.isConnected;
@@ -316,13 +318,14 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       if (!item || !flavor && (!onSale(item) || !boxed(item) && state.owned.includes(id))) return;
       const n = Math.max(0, Math.min(maxOf(item, flavor), (cart.get(id) || 0) + delta));
       if (n) cart.set(id, n); else cart.delete(id);
-      SE.click(); render(`${delta < 0 && n ? "minus" : "buy"}-${id}`);
+      if (receipt) receipt.hidden = true;
+      SE.click(); render(id, `${delta < 0 && n ? "minus" : "buy"}-${id}`);
     };
-    const quantityPicker = (item, flavor) => {
+    const quantityPicker = (item, flavor, changed = false) => {
       const n = cart.get(item.id) || 0, name = shopListName(item);
       return el("div.shop-quantity", [
         el("button.shop-step", { text: "−", disabled: !n, "aria-label": `${name}を1つ減らす`, dataset: { test: `minus-${item.id}` }, onclick: () => change(item.id, -1) }),
-        el("output", { text: n, "aria-label": `${name}の購入数`, dataset: { test: `quantity-${item.id}` } }),
+        el(changed ? "output.shop-count" : "output", { text: n, "aria-label": `${name}の購入数`, dataset: { test: `quantity-${item.id}` } }),
         pointTo(el("button.shop-step.plus", { text: "＋", disabled: n >= maxOf(item, flavor), "aria-label": `${name}を1つ追加`, dataset: { test: `buy-${item.id}` }, onclick: () => change(item.id, 1) }),
           item.id === errand && !n && flavorStock(errand) < minStock),
       ]);
@@ -345,20 +348,18 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           : equipmentGuide(item, current?.id),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });
     };
-    const productRow = (item, flavor, total) => {
-      const owned = !flavor && !boxed(item) && state.owned.includes(item.id), selected = cart.has(item.id);
+    // 数量の変更では、商品の絵や説明を作り直さず、その商品の数量と各札の予算表示だけを更新する。
+    const updateCards = [];
+    const productRow = (item, flavor) => {
+      const owned = !flavor && !boxed(item) && state.owned.includes(item.id);
       const needed = flavor && errand === item.id && flavorStock(item.id) < minStock;
       const price = flavor ? priceOf(item) : item.buy_price;
       const expenseBox = flavor && onExpense(item.id);
-      // 表示用。次の1箱が指定品なら、その箱の取り置き分も使える。経費が出るのは先頭の1箱だけ。
-      const nextBudget = purchaseBudget((cart.get(errand) || 0) + Number(item.id === errand));
-      const nextCost = expenseBox && !selected ? 0 : price;
-      const short = !owned && (cart.get(item.id) || 0) < maxOf(item, flavor) && nextCost > nextBudget - total;
       const unit = flavor ? ` 1箱（${FLAVOR_BOX_GRAMS}g）` : boxed(item) ? ` 1箱（${coalBoxPieces(item.id)}個）` : "";
       const name = shopListName(item);
       // 量（1箱の中身）は名前の後ろの span。横画面は今までどおり名前に続けて読み、縦画面の商品の札（#4801）では値段の段の右端に小さく出す
       const held = flavor ? flavorStock(item.id) : boxed(item) ? coalStock(item.id) : null;
-      return el(`div.shop-row.product${selected ? ".selected" : ""}${needed ? ".errand" : ""}${short ? ".short" : ""}`, [
+      const row = el(`div.shop-row.product${needed ? ".errand" : ""}`, [
         el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}${unit}の詳細`, onclick: () => detail(item, flavor) }, [
           productArt(item, flavor), el("span.shop-main", [el("b", [name, unit ? el("span.shop-unit", { text: unit }) : null]),
             el("small.shop-feature-tags", { text: flavor ? `${priceOf(item)<item.price ? "掘り出し物 · " : ""}${flavorTags(item)}` : `${newRelease(item) ? "新発売 · " : ""}${equipmentUse(item).use}` }),
@@ -371,7 +372,20 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         el(`span.shop-price${expenseBox ? ".expense" : ""}`, { text: expenseBox ? "経費・1箱無料" : priceText(price) }),
         owned ? el("span.shop-owned", { text: Object.values(state.equip).includes(item.id) ? "装備中" : "所持済み" }) : quantityPicker(item, flavor),
       ]);
+      if (flavor && item.category) row.classList.add(`shop-cat-${item.category}`);
+      if (!owned) updateCards.push((total, budget, changed) => {
+        const n = cart.get(item.id) || 0;
+        // 次の1箱が指定品なら、その箱の取り置き分も使える。経費が出るのは先頭の1箱だけ。
+        const nextBudget = item.id === errand ? purchaseBudget(n + 1) : budget;
+        const nextCost = expenseBox && !n ? 0 : price;
+        row.classList.toggle("short", n < maxOf(item, flavor) && nextCost > nextBudget - total);
+        row.classList.toggle("selected", !!n);
+        if (changed === item.id) row.querySelector(".shop-quantity").replaceWith(quantityPicker(item, flavor, true));
+      });
+      return row;
     };
+    // 機材とくじの景品は確認を共用。実際に売れたときだけ、所持金の増えた分を記録する。
+    let sale;
     const confirmSale = async (name, price) => {
       if (!live() || confirming) return false;
       confirming = true;
@@ -379,10 +393,19 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         const ok = await modal({ title: "売却", className: "shop-dialog", body: `${name}を${yen(price)}で売りますか？`, options: [
           { label: "やめる", value: false }, { label: "売る", value: true, primary: true, test: "shop-sell-confirm" },
         ] });
-        return live() && ok;
+        if (!live() || !ok) return false;
+        sale = { name, before: state.money };
+        return true;
       } finally {
         confirming = false;
       }
+    };
+    const sold = () => {
+      if (!live()) return;
+      save();
+      const cost = state.money - sale.before;
+      showReceipt([{ name: sale.name, quantity: 1, cost }], cost, true);
+      render();
     };
     const sellRows = () => {
       // 炭は消耗品なので売らない（COAL01）
@@ -392,19 +415,18 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           e.unsellable ? el("span.shop-owned", { text: "売却不可", dataset: { test: `sell-locked-${e.id}` } }) : el("button.btn.small", {
             text: `${yen(e.sell_price)}で売る`, dataset: { test: `sell-${e.id}` }, onclick: async () => {
               if (!await confirmSale(e.name, e.sell_price)) return;
-              if (sellEquipment(e.id)) { save(); SE.money(); }
-              else { SE.error(); toast("これは売れない", { kind: "warn" }); }
-              render();
+              if (sellEquipment(e.id)) { SE.money(); sold(); }
+              else { SE.error(); toast("これは売れない", { kind: "warn" }); render(); }
             },
           }),
         ]));
-      rows.push(...goodsSellRows(() => { if (live()) { save(); render(); } }, confirmSale));
+      rows.push(...goodsSellRows(sold, confirmSale));
+      for (const row of rows) row.querySelector("button")?.classList.add("shop-sell");
       return rows.length ? rows : [el("p.shop-empty", { text: "売れる物がありません（装備中の機材は売れません）" })];
     };
-    function render(focusTest = null) {
+    function render(changed = null, focusTest = null) {
       if (finished || state !== session) return;
-      const scroll = body.scrollTop, rows = order(), count = rows.reduce((n, r) => n + r.quantity, 0), total = rows.reduce((n, r) => n + r.cost, 0);
-      money.replaceChildren(el("small", { text: stockChapter === 2 ? "所持金（帰りの200円を確保）" : "所持金" }), el("span", { text: priceText(state.money) }));
+      const scroll = changed ? 0 : body.scrollTop, rows = order(), count = rows.reduce((n, r) => n + r.quantity, 0), total = rows.reduce((n, r) => n + r.cost, 0);
       if (errandBox) {
         const done = errandReady();
         const subsidized = onExpense(errand);
@@ -424,17 +446,25 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           }[step];
         }
       }
-      tabs.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
-        pointTo(b, errandBox?.dataset.guideStep === "return-tab" && b.dataset.tab === "flavor"); });
-      filters.hidden = tab !== "flavor";
-      filters.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.category === category); b.setAttribute("aria-pressed", String(b.dataset.category === category));
-        pointTo(b, errandBox?.dataset.guideStep === "return-filter" && b.dataset.category === "all"); });
-      const items = groupShopFlavors(flavorIds.filter(listed).map((id) => DB.flavorById[id]).filter((f) => f && (category === "all" || category === f.category)));
-      if (firstErrand) items.sort((a, b) => Number(b.id === errand) - Number(a.id === errand));
-      body.replaceChildren(...(tab === "flavor" ? items.map((f) => productRow(f, true, total))
-        : tab === "equip" ? DB.equipment.filter(onSale).map((e) => productRow(e, false, total)) : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows()));
-      body.scrollTop = scroll;
+      if (!changed) {
+        money.replaceChildren(el("small", { text: "所持金" }), el("span", { text: priceText(state.money) }));
+        if (stockChapter === 2) money.append(el("small.shop-reserve", { text: "帰りの200円を確保" }));
+        tabs.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
+          pointTo(b, errandBox?.dataset.guideStep === "return-tab" && b.dataset.tab === "flavor"); });
+        filters.hidden = tab !== "flavor";
+        filters.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.category === category); b.setAttribute("aria-pressed", String(b.dataset.category === category));
+          pointTo(b, errandBox?.dataset.guideStep === "return-filter" && b.dataset.category === "all"); });
+        updateCards.length = 0;
+        if (tab === "flavor") {
+          const items = groupShopFlavors(flavorIds.filter(listed).map((id) => DB.flavorById[id]).filter((f) => f && (category === "all" || category === f.category)));
+          if (firstErrand) items.sort((a, b) => Number(b.id === errand) - Number(a.id === errand));
+          body.replaceChildren(...items.map((f) => productRow(f, true)));
+        } else body.replaceChildren(...(tab === "equip" ? DB.equipment.filter(onSale).map((e) => productRow(e, false))
+          : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows()));
+      }
       const budget = purchaseBudget(cart.get(errand) || 0);
+      for (const update of updateCards) update(total, budget, changed);
+      if (!changed) body.scrollTop = scroll;
       summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }));
       if (total > budget) summary.append(el("span.short", { text: `あと ${priceText(total - budget)}` }));
       summary.disabled = !count;
@@ -467,15 +497,54 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       // 払った額（店の経費の分は除く）で数える。くじを引いたお金は数えない（くじのタブには会計が無い）
       const service = grantKujiTickets(Math.floor(total / SHOP_TICKET_YEN), "shop_service");
       cart.clear(); save(); SE.money();
-      toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", { kind: "good" }); render();
+      if (receipt) showReceipt(rows, total, false, service);
+      else toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", { kind: "good" });
+      render();
+    }
+    const lineName = r => `${r.name ?? shopListName(r.item)} × ${r.quantity}`;
+    function orderList(rows, total, balance = null) {
+      const settled = balance !== null;
+      const count = rows.reduce((n, r) => n + r.quantity, 0);
+      const short = settled ? 0 : Math.max(0, total - purchaseBudget(cart.get(errand) || 0));
+      const line = (kind, label, price) => el(`p.shop-order-${kind}`, [
+        el("span", { text: label }), el("b", { text: priceText(price) }),
+      ]);
+      // section にして、縦画面でも選択肢の文章にまとめず、1商品ずつ行を分ける。
+      return el("section.shop-order", [
+        ...rows.map(r => line("line", lineName(r) + (r.free ? "（1箱は経費）" : ""), r.cost)),
+        line("total", `合計 ${count}点`, total),
+        short ? line("balance", "あと", short)
+          : line("balance", settled ? "残金" : "購入後の所持金", balance ?? state.money - total),
+      ]);
+    }
+    function showReceipt(rows, total, isSale, service = 0) {
+      if (!receipt) return;
+      const balance = state.money;
+      const name = lineName(rows[0]) + (rows.length > 1 ? ` ほか${rows.length - 1}種` : "");
+      const amount = (total ? isSale ? "＋" : "−" : "") + priceText(total);
+      receipt.open = false;
+      receipt.replaceChildren(el("summary.shop-receipt-toggle", {
+        dataset: { test: "shop-receipt-toggle" }, "aria-expanded": "false",
+        onclick: event => {
+          event.preventDefault();
+          if (!event.currentTarget.nextElementSibling) receipt.append(orderList(rows, total, balance));
+          receipt.open = !receipt.open;
+          event.currentTarget.setAttribute("aria-expanded", String(receipt.open));
+        },
+      }, [
+        el("span.shop-receipt-kind", [isSale ? "売却済み" : "購入済み",
+          service ? el("small.shop-receipt-service", { text: `くじ券 ＋${service}枚` }) : null]),
+        el("span.shop-receipt-name", { text: name }), el("b.shop-receipt-total", { text: amount }),
+      ]));
+      receipt.hidden = false;
     }
     async function showOrder() {
       if (!live() || confirming) return;
       const rows = order(); if (!rows.length) return;
       confirming = true;
-      const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: el("div.shop-order", rows.map((r) => el("p", [
-        el("span", { text: `${shopListName(r.item)} × ${r.quantity}` }), el("b", { text: priceText(r.cost) }),
-      ]))), options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
+      const total = rows.reduce((n, r) => n + r.cost, 0);
+      const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: orderList(rows, total),
+        options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
       confirming = false;
       if (!live()) return;
       if (clear) cart.clear(); render();
@@ -506,17 +575,18 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           import("../motions/kuji-art.js").then((art) => kujiLooks(kujiShop).forEach((look) => art.warmKujiArt(look))).catch(() => {});
           import("../motions/garagara.js").catch(() => {}); // 演出のコードと、後ろの光の下ごしらえも先に済ませる
         }
+        if (receipt) receipt.hidden = true;
         tab = id; body.scrollTop = 0; SE.click(); render();
       } }));
     }
     for (const [id, label] of [["all", "すべて"], ["cooling", "清涼"], ["fruit", "フルーツ"], ["sweet", "スイート"], ["spice", "スパイス"], ["floral", "フローラル"]]) {
-      filters.append(el("button.shop-filter", { text: label, dataset: { category: id }, onclick: () => { if (!live()) return; category = id; body.scrollTop = 0; SE.click(); render(); } }));
+      filters.append(el(id === "all" ? "button.shop-filter" : `button.shop-filter.shop-cat-${id}`, { text: label, dataset: { category: id }, onclick: () => { if (!live()) return; category = id; body.scrollTop = 0; SE.click(); render(); } }));
     }
     filters.append(el("span", { text: `1箱 ${FLAVOR_BOX_GRAMS}g` }));
     const leaveButton = el("button.shop-back", { text: "← 店を出る", dataset: { test: "shop-leave" }, onclick: leave });
     const root = showScreen("shop", el("section.shop.shop-paper", { "aria-label": "Dr.fookah ショップ" }, [
       shopHeader(subtitle, money, shopName, branded), errandBox, tabs, filters, body,
-      el("footer.shop-foot", [leaveButton, summary, checkout]),
+      el("footer.shop-foot", [receipt, leaveButton, summary, checkout]),
     ]));
     // 過去の画面のイベントが、新しくロードしたセーブや閉店後の状態へ届かないようにする。
     root.addEventListener("click", (event) => {

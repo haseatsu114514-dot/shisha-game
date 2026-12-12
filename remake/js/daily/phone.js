@@ -1420,6 +1420,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   // 初めて開いた時だけ、一覧とトークの上に一言ずつ（地の解説。案内役の顔は出さない）
   let threadTutorial = tutorial && !story;
   const active = () => ui.open && state === owner && !signal?.aborted;
+  let unreadOnly = false;
 
   const showInboxRows = () => {
     const senders = [];
@@ -1440,6 +1441,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       el("div.lcr-side", [shortcut.tag ? el("span.lcr-tag", { text: shortcut.tag }) : null]),
     ]));
     if (!senders.length) ui.chat.append(el("p.lime-empty", { text: "まだトークはない" }));
+    const readRows = [];
     for (const sender of senders) {
       const items = thread(sender);
       const last = items.at(-1);
@@ -1450,7 +1452,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
         .map(messageContent).filter(Boolean).at(-1);
       const preview = lastContent?.kind === "text" ? plain(lastContent.text)
         : lastContent?.asset?.preview || lastContent?.fallback || "";
-      ui.chat.append(el(`button.lime-chat-row${unread ? ".unread" : ""}`, {
+      const row = el(`button.lime-chat-row${unread ? ".unread" : ""}`, {
         dataset: { test: `lime-chat-${sender === "???" ? "unknown" : sender}` },
         onclick: () => { SE.click(); showThread(sender); },
       }, [
@@ -1464,8 +1466,29 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
           openInv ? el("span.lcr-tag", { text: "誘い" }) : xpChat ? el("span.lcr-tag", { text: "♥5・経験値",
             title: "日常の雑談では好感度の代わりに経験値が入る。獲得量には章の倍率が掛かる。", dataset: { test: "lime-chat-exp" } }) : last.msg.type === "chat" ? el("span.lcr-tag", { text: "雑談" }) : null,
         ]),
-      ]));
+      ]);
+      ui.chat.append(row);
+      if (!unread) readRows.push(row);
     }
+    // 未読のある相手を数える。絞り込みでは既読の行だけ隠し、写真やトークの状態はそのまま使う。
+    const count = senders.length - readRows.length;
+    if (!count) unreadOnly = false;
+    if (story || !count || !readRows.length) return;
+    const select = (unread) => {
+      unreadOnly = unread;
+      all.setAttribute("aria-pressed", String(!unread));
+      pending.setAttribute("aria-pressed", String(unread));
+      for (const row of readRows) row.hidden = unread;
+      ui.chat.scrollTop = 0;
+    };
+    const all = el("button.lime-filter", {
+      text: "すべて", dataset: { test: "lime-all" }, onclick: () => { SE.click(); select(false); },
+    });
+    const pending = el("button.lime-filter", {
+      dataset: { test: "lime-unread" }, "aria-label": `未読のトーク ${count}件`, onclick: () => { SE.click(); select(true); },
+    }, ["未読", el("span.lime-count", { text: String(count) })]);
+    ui.header.append(el("div.lime-filters", [all, pending]));
+    select(unreadOnly);
   };
 
   const showList = () => {
@@ -1519,7 +1542,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     } else {
       ui.header.replaceChildren(
         el(contactView ? "button.lime-back.lime-contact-back" : "button.lime-back", {
-          text: "‹", ariaLabel: "トーク一覧へ戻る", dataset: { test: "lime-back" },
+          text: "‹", "aria-label": "トーク一覧へ戻る", dataset: { test: "lime-back" },
           onclick: () => { if (!contactView) SE.cancel(); showList(); },
         }),
         avatar(sender),

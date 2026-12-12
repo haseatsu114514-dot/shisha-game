@@ -8,6 +8,9 @@ import { installPressFeel } from "./press-feel.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
 export const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4.5" class="f"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>',
+  moon: '<path d="M19.5 15A8.5 8.5 0 0 1 9 4.5 8.5 8.5 0 1 0 19.5 15Z" class="f"/><path d="M16 3v6M13 6h6"/>',
+  rain: '<path d="M5 14a4 4 0 0 1 0-8 6.5 6.5 0 0 1 12 1 3.5 3.5 0 0 1 1 7H5ZM7 17l-1 3m6-3-1 4m6-4-1 3"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" class="f"/>',
   chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -190,20 +193,29 @@ export function createFrame(handlers) {
     if (kind === "none" || (!model.place && kind === "place")) { hud.replaceChildren(); return; }
     const where = el("div.vt-where", [el("b", { text: model.place || "" }), model.sub ? el("small", { text: model.sub }) : null]);
     if (kind !== "map") { hud.replaceChildren(where); return; }
-    const stats = el("span.vt-pill", { dataset: { test: "vt-stats" } }, [
-      model.level ? el("span.vt-lv", { "aria-label": `レベル${model.level}` }, [el("small", { text: "Lv" }), el("b", { text: String(model.level) })]) : null,
-      model.level ? el("span.vt-bar.xp", { style: { "--v": `${Math.round((model.xp ?? 0) * 100)}%` } }, [el("i")]) : null,
-      model.hasStamina ? el("i.vt-sep") : null,
-      model.hasStamina ? el("span", { html: icon("heart"), class: "vt-heart" }) : null,
-      model.hasStamina ? el("span.vt-bar.st", {
-        style: { "--v": `${Math.round(model.stamina ?? 0)}%`, "--track": String(model.track ?? 1) }, dataset: { health: model.health || "" },
-        role: "img", "aria-label": `体力 ${Math.round(model.stamina ?? 0)}%`,
-      }, [el("i")]) : null,
-      model.money ? el("i.vt-sep") : null,
-      model.money ? el("span", { html: icon("coin"), class: "vt-coin" }) : null,
-      model.money ? el("b.vt-money", { text: model.money }) : null,
+    // 地図は日付・残りの行動と、成長・体力・所持金をひとつの帯にまとめる。
+    const weather = model.phase?.includes("雨") ? "rain" : model.night ? "moon" : "sun";
+    const time = model.phase ? el("span.vt-map-time", [
+      el("b", { html: icon(weather), dataset: { weather } }, [model.phase]),
+      model.moves ? el("small", { text: `あと${model.moves}回`, "aria-label": `今日はあと${model.moves}回動ける` }) : null,
+    ]) : null;
+    const stats = el("div.vt-stats", { dataset: { test: "vt-stats" } }, [
+      model.level ? el("span.vt-lv", { "aria-label": `レベル${model.level}` }, [
+        el("span", [el("small", { text: "Lv" }), el("b", { text: String(model.level) })]),
+        el("span.vt-bar.xp", { style: { "--v": `${Math.round((model.xp ?? 0) * 100)}%` } }, [el("i")]),
+      ]) : null,
+      model.hasStamina ? el("span.vt-stamina", [
+        el("span.vt-heart", { html: icon("heart") }, ["体力"]),
+        el("span.vt-bar.st", {
+          style: { "--v": `${Math.round(model.stamina ?? 0)}%`, "--track": String(model.track ?? 1) }, dataset: { health: model.health || "" },
+          role: "img", "aria-label": `体力 ${Math.round(model.stamina ?? 0)}%`,
+        }, [el("i")]),
+      ]) : null,
+      model.money ? el("span.vt-money", { "aria-label": `所持金 ${model.money}円` }, [
+        el("span.vt-coin", { html: icon("coin") }), el("b", { text: model.money }),
+      ]) : null,
     ]);
-    hud.replaceChildren(where, el("div.vt-stats", [stats]));
+    hud.replaceChildren(where, ...(time ? [time] : []), stats);
   }
 
   /** 上に重ねる知らせ（トースト・報酬の札）。 */

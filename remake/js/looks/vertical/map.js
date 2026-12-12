@@ -469,7 +469,7 @@ export function createMapScene(frame) {
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     name.dataset.category = pin.category;
     name.replaceChildren(
-      el("b", { text: pin.name }),
+      el("span.vt-map-mark", { html: icon("pin") }), el("b", { text: pin.name }),
       el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
@@ -532,7 +532,7 @@ export function createMapScene(frame) {
       }, [
         avatars(pin),
         el("span.vt-row-main", [el("b", { text: pin.name }), el("small", { text: pin.objective || pin.people.map((p) => p.name).join("・") || pin.area })]),
-        el("span.vt-row-side", { html: `${pin.badge ? `<em>${escapeHtml(pin.badge)}</em>` : ""}${pin.off || pin.closed ? `<small class="stop">${escapeHtml(pin.status || "×")}</small>` : pin.cost ? `<small>${yen(pin.cost)}</small>` : ""}` }),
+        el("span.vt-row-side", { html: `${pin.badge ? `<em>${escapeHtml(pin.badge)}</em>` : ""}${pin.off || pin.closed ? `<small class="stop">${escapeHtml(pin.status || "×")}</small>` : pin.cost ? `<small>${yen(pin.cost)}円</small>` : ""}` }),
       ]))),
     );
     if (!rows[0]?.objective || rows[0].off || rows[0].closed)
@@ -711,7 +711,8 @@ export function createMapScene(frame) {
     // 上の表示: 章・日付・レベル・体力・お金（VPL16）
     const gauge = growthEnabled() && state ? gaugeInfo(growthView()) : null;
     frame.setHud("map", {
-      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `DAY ${hud.day}${hud.night ? "・夜" : ""}` : "",
+      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `DAY ${hud.day}` : "",
+      phase: hud?.phase, night: hud?.night, moves: hud?.moves,
       level: gauge?.level || 0, xp: gauge?.now ?? 0,
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",

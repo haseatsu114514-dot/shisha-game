@@ -1039,6 +1039,7 @@ await suite("look_vertical", async (check) => {
     // 上の表示: 章・日付・お金
     const hud = await page.locator(t("vt-hud")).textContent();
     assert(hud.includes("第1章") && hud.includes("DAY 5") && hud.includes("42,000"), `the header shows the chapter, day and money: ${hud}`);
+    assert(hud.includes("昼") && hud.includes("あと2回"), `時間帯と残り行動回数を地図で読める ${hud}`);
     // 左右キーで、地図の左から右の順に隣の店へ（本編のピンも同じ店を選ぶ）
     const order = await page.evaluate(() => [...document.querySelectorAll(".vt-pin")].map((pin) => [pin.dataset.spot, parseFloat(pin.style.left)]).sort((a, b) => a[1] - b[1]).map(([id]) => id));
     const selected = () => page.evaluate(() => ({ mine: document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot, live: document.querySelector("#screen > .map:not(.done) .spot-pin.sel")?.dataset.spot }));
@@ -1763,6 +1764,45 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(await shell(), { layout: "full", sheet: "shop" });
   }, { ...TALL, pageEntry: entry });
 
+  await check("shop-cart-and-receipts", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      Object.assign(newGame(), { phase: "daily", chapter: 1, day: 5, slot: 0, money: 30000, goods: [{ name: "記念グラス", sell: 6000 }] });
+      void openShop();
+    });
+    const sheet = id => page.locator(t(`sheet-${id}`));
+    await sheet("shop-enter").waitFor({ timeout: 60000 });
+    assert.equal(await page.locator(t("vt-dpad")).isVisible(), false, "入口でも両方の写真を大きく表示する");
+    assert(await page.locator(".s-shop-floor-picture").evaluateAll(rows => rows.length === 2 && rows.every(row => row.clientHeight > 80)));
+    await sheet("shop-enter").tap();
+    await sheet("buy-mint").waitFor();
+    const cards = await page.evaluateHandle(() => [...document.querySelectorAll(".shop-row.product, .s-shop-row.s-product")]);
+    for (const id of ["mint", "mint", "mint", "double_apple"]) await sheet(`buy-${id}`).tap();
+    await sheet("shop-summary").filter({ hasText: "¥6,200" }).waitFor();
+    assert(await cards.evaluate(rows => rows.length && rows.every(row => row.isConnected)), "数量を変えても商品の札を作り直さない");
+    await sheet("shop-summary").tap();
+    await sheet("shop-clear").waitFor();
+    assert.deepEqual(await page.locator(".s-shop-order-line > :first-child").allTextContents(), ["AH ミント × 3", "AH ダブルアップル × 1"]);
+    await page.locator(".vt-sheet-pane button").filter({ hasText: "一覧に戻る" }).tap();
+    const receipt = async (pattern, balance) => {
+      const toggle = sheet("shop-receipt-toggle"), order = sheet("shop-receipt").locator(".s-shop-order");
+      await toggle.filter({ hasText: pattern }).tap();
+      await order.locator(".s-shop-order-balance").filter({ hasText: `¥${balance.toLocaleString("ja-JP")}` }).waitFor();
+      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      assert.equal(await page.evaluate(() => window.__remake.state.money), balance);
+      await toggle.tap();
+      await order.waitFor({ state: "detached" });
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    };
+    await sheet("shop-checkout").tap();
+    await receipt(/購入済み.*くじ券.*ミント.*¥6,200/, 23800);
+    await sheet("shop-tab-sell").tap();
+    await page.locator(".s-shop-row").filter({ hasText: "記念グラス" }).locator(".s-shop-sell").tap();
+    await page.locator(".vt-choice").filter({ hasText: "売る" }).tap();
+    await receipt(/売却済み.*記念グラス.*¥6,000/, 29800);
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry });
+
   await check("shop-scroll-cues-follow-both-axes", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
@@ -2043,6 +2083,35 @@ await suite("look_vertical", async (check) => {
     await page.evaluate(() => window.sequence);
   }, { ...SHORT, pageEntry: entry });
 
+  await check("lime-unread-list-and-reply", async page => {
+    await setupDaily(page, { talk: true });
+    await page.locator(t("vt-chip-lime")).tap();
+    const rows = page.locator(".vt-sheet-host .s-lime-chat-row");
+    const unread = page.locator(t("sheet-lime-unread"));
+    await unread.waitFor();
+    assert.equal(await rows.count(), 2);
+    await unread.tap();
+    await page.locator(t("sheet-lime-chat-minto")).waitFor({ state: "detached" });
+    assert.equal(await unread.getAttribute("aria-pressed"), "true");
+    assert.equal(await rows.count(), 1);
+    assert.equal(await page.evaluate(() => window.__remake.state.inbox.find(i => i.id === "vt-unread").read), false);
+    await page.locator(t("sheet-lime-all")).tap();
+    await page.locator(t("sheet-lime-chat-minto")).tap();
+    const mine = page.locator(".vt-sheet-host .s-me .s-lime-bubble");
+    await mine.waitFor();
+    assert(await mine.evaluate(node => Math.abs(node.getBoundingClientRect().right - node.parentElement.getBoundingClientRect().right) < 1),
+      "自分の返事は右端に寄る");
+    await page.locator(t("sheet-lime-back")).tap();
+    await unread.tap();
+    await page.locator(t("sheet-lime-chat-naru")).tap();
+    await page.locator(t("sheet-phone-next")).tap();
+    await page.locator(t("sheet-lime-chat-minto")).waitFor();
+    assert.equal(await rows.count(), 2, "最後の未読を読むと全件に戻る");
+    assert.equal(await unread.count(), 0);
+    await page.locator(t("sheet-phone-close")).tap();
+    await waitScene(page, "map");
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry });
+
   await check("lime-bubbles-wrap-at-phrases", async (page) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
@@ -2268,6 +2337,11 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(`${t("vt-board-state")} .vb-chip`).textContent(), "今灯せる");
     assert.equal(await page.locator(`${t("vt-board-state")} .vb-price`).count(), 1, "the card shows the fire it costs");
     assert.equal(await page.locator(".vb-card .vb-effect br").count(), 0, "the effect is one line");
+    const actions = await page.locator(".vb-card .vb-actions button").evaluateAll(buttons => buttons.map(button => {
+      const { top, bottom } = button.getBoundingClientRect();
+      return { top, bottom };
+    }));
+    assert(actions.length === 2 && actions[0].bottom <= actions[1].top, "目標と詳しくのタップ範囲が重ならない");
     await page.locator(t("vt-board-detail")).tap();
     await page.locator(t("vt-board-detail-sheet")).waitFor();
     for (const para of await page.locator(`${t("vt-board-detail-sheet")} .vb-para`).all()) {

@@ -532,11 +532,14 @@ export function createSheetMirror(shell) {
     }
     if (sheet.kind === "lime") {
       const back = node(".lime-header .lime-back"), close = node('[data-test="phone-close"]');
+      const chat = node(".lime-chat");
+      const list = chat.classList.contains("list");
       return {
         tall: true,
         status: ["LIME", [...root.querySelectorAll(".phone-status > span:not(.phone-batt)")].map(text).filter(Boolean).join(" ・ ")],
-        head: src(node(".lime-header")), body: src(node(".lime-chat")), foot: src(node(".lime-actions")),
-        identity: text(node(".lime-header")), stick: true,
+        head: src(node(".lime-header")), body: src(chat), foot: src(node(".lime-actions")),
+        // 一覧と絞り込みは先頭の新しい相手から、会話は末尾の新しい吹き出しから読む。
+        identity: list ? node('.lime-filter[aria-pressed="true"]') || chat : text(node(".lime-header")), stick: !list,
         keys: [
           ...(back ? [{ id: "back", label: "もどる", run: () => liveSheet()?.root.querySelector(".lime-header .lime-back")?.click() }] : []),
           ...(close ? [{ id: "close", label: "閉じる", run: () => liveSheet()?.root.querySelector('[data-test="phone-close"]')?.click() }] : []),
