@@ -41,6 +41,9 @@ g.nodes.length = 0;
 assert.equal(stats.visitAffinity("talk"), 8, "外せば戻る（組み直し）");
 
 // ---- くじ運: 後ろ半分の上の賞が前半へ。中身と枚数は同じ
+const rate = effects.SKILL_TUNING.kujiLuck;
+assert.equal(rate, 0.2);
+assert(N.K26.text.includes(`${rate * 100}%`), "くじ運の説明と移動率が一致する");
 const prizes = [{ rank: "S" }, { rank: "A" }, { rank: "B" }, { rank: "C" }];
 const order = [2, 3, 3, 2, 3, 3, 2, 3, 3, 3, /* 後ろ半分 */ 3, 0, 3, 1, 3, 2, 3, 1, 3, 3];
 const counts = (list) => list.reduce((m, i) => (m[i] = (m[i] || 0) + 1, m), {});
@@ -51,7 +54,10 @@ assert.deepEqual(counts(always), counts(order), "箱の中身と枚数は変わ�
 assert.equal(always.length, order.length);
 assert.equal(highFront(order), 0);
 assert.equal(highFront(always), 3, "確率1なら、後ろ半分の上の賞3枚がすべて前半へ");
-assert.deepEqual(luckyOrder(order, prizes, true, 0.5, () => 0.9), order, "外れた時（乱数が確率以上）は動かさない");
+assert.equal(highFront(luckyOrder(order, prizes, true, undefined, () => rate - Number.EPSILON)), 3, "既定の移動率をわずかに下回ると移る");
+assert.deepEqual(luckyOrder(order, prizes, true, undefined, () => rate), order, "外れた時（乱数が確率以上）は動かさない");
+const rolls = [0.1, 0, 0.2, 0.8]; // S賞は移動（交換先は先頭）、A賞2玉は移動しない
+assert.equal(highFront(luckyOrder(order, prizes, true, rate, () => rolls.shift())), 1, "後半のS・Aは1玉ずつ判定する");
 assert.notEqual(always, order, "元の並びは書き換えない");
 // 既定の確率（SKILL_TUNING.kujiLuck）で、前半の上の賞の数が平均して増える
 {
@@ -61,12 +67,40 @@ assert.notEqual(always, order, "元の並びは書き換えない");
   for (let i = 0; i < 400; i++) {
     const shuffled = order.slice().sort(() => random() - 0.5);
     base += highFront(shuffled);
-    lucky += highFront(luckyOrder(shuffled, prizes, true, effects.SKILL_TUNING.kujiLuck, random));
+    lucky += highFront(luckyOrder(shuffled, prizes, true, rate, random));
   }
-  assert(lucky > base * 1.3, `前半の上の賞が増える（${base} → ${lucky}）`);
+  assert(lucky > base * 1.1, `前半の上の賞が増える（${base} → ${lucky}）`);
 }
 const kujiSource = readFileSync(new URL("../js/daily/kuji.js", import.meta.url), "utf8");
 assert.match(kujiSource, /order: luckyOrder\(shuffle\(order\), g\.prizes, growthSkill\(state, "K26"\), SKILL_TUNING\.kujiLuck\)/, "新しい箱を作る時だけ寄せる");
+
+// 新しい箱を前半だけ引き、機材をすべて持っていても、期待還元額が支払額を下回ること。
+// 限定台の重複はくじ券の上限にかからず全額使えるものとし、ラストワン賞は前半には出ない。
+{
+  const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
+  const { grades } = read("../../data/kuji.json");
+  const gear = Object.fromEntries(read("../../data/equipment.json").equipment.map(e => [e.id, e]));
+  const { KUJI_TICKET_YEN, kujiTicketsPerDraw } = await import("../js/core/rules.js");
+  const refund = (p, price) => {
+    if (!p.equipId) return p.type === "goods" || p.type === "stand" ? p.sell : 0;
+    const e = gear[p.equipId];
+    if (e.type === "charcoal") return 0;
+    if (e.kuji_only) return kujiTicketsPerDraw(price) * KUJI_TICKET_YEN;
+    return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
+  };
+  for (const [id, box] of Object.entries(grades)) {
+    const high = p => KUJI_HIGH.has(p.rank);
+    const count = list => list.reduce((n, p) => n + p.count, 0);
+    const size = count(box.prizes), half = Math.floor(size / 2), upper = count(box.prizes.filter(high));
+    assert(upper <= half, `${id}: S・A全玉が前半に収まり、交換先が足りなくならない`);
+    // S・Aはもともと前半にいるか、後半から確率 rate で移る。残りの枠は他の玉に均等に割り当たる。
+    const pHigh = (half + (size - half) * rate) / size;
+    const pLow = (half - upper * pHigh) / (size - upper);
+    const expected = box.prizes.reduce((sum, p) => sum + p.count * refund(p, box.price) * (high(p) ? pHigh : pLow), 0);
+    const cost = half * box.price;
+    assert(expected < cost, `${id}: くじ運あり・前半の全重複時の期待還元率 ${(100 * expected / cost).toFixed(2)}% が100%未満`);
+  }
+}
 
 // ---- 仕事が早い: 店番のシャッフルが2秒→1秒（SBD157。基本の日当の1割の上乗せは無くした）
 assert.equal(N.K27.scene, "店番");

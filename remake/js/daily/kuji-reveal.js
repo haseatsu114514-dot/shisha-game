@@ -87,7 +87,7 @@ function rosette(rank) {
 }
 
 /** 売り場と結果の小さい札でも、分量・英語のブランド名・台名の末尾はひとまとまりで折り返す。 */
-export function prizeNameParts(name) {
+export function nameParts(name) {
   return name.split(/(（[^）]*）|[A-Z]+(?: [A-Z]+)+|モデルの台|削り出しの台)/)
     .map((part, i) => i % 2 ? el("span.kj-nowrap", { text: part }) : part).filter(Boolean);
 }
@@ -102,7 +102,7 @@ function prizeCard(prize, short = false) {
     ]),
     el("div.kj-body", [
       el("div.kuji-rank", { text: rankWord(prize) }),
-      el("div.kuji-name", prizeNameParts(prizeName(prize))),
+      el("div.kuji-name", nameParts(prizeName(prize))),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
       prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
       // 小さい札の重複は「同」バッジと買い取り額（限定の台はくじ券）だけにして、文字を詰めない（#2835）

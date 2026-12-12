@@ -775,7 +775,7 @@ await suite("ch5-full-flow", async check => {
     const moved = state.inbox.find(item => item.id === boardingDate);
     assert.equal(moved.result, "expired");
     assert.equal(moved.needsResend, true);
-    assert.match(moved.log.at(-1).note, /ドバイへ出かける/);
+    assert.equal(moved.log.at(-1).note, "ドバイへ移動することになり、約束を別の日に改めることにした");
     assert.equal(state.lastDate.tsumugi, 51, "No date in Dubai");
     assert.equal(state.money, beforeFlight.money, "The letter covers the fare");
     assert.equal(state.flags._ch5_dubai_letters, 1);
