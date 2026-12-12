@@ -1,0 +1,33 @@
+.desk.aw-desk { padding-bottom:2rem; }
+.aw-desk .aw-scene {
+  position:relative; flex:1; min-height:0; container-type:size; margin-inline:-2rem;
+  background:radial-gradient(ellipse 48% 73% at 42% 48%,#ffcd812e,transparent);
+}
+.aw-jar { position:absolute; left:clamp(42%,calc(100% - 61cqh),50%); translate:-50%; bottom:0; height:min(100%,116cqw); aspect-ratio:1152/940; }
+.aw-jar svg { width:100%; height:100%; }
+.water-meter {
+  position:absolute; right:2rem; top:50%; translate:0 -50%; width:5.9rem; background:#121421e6;
+  display:grid; border-block:1px solid var(--gold); box-shadow:0 .4rem 1.8rem #06081266;
+}
+.water-meter b { font-size:1.45rem; height:min(5.5rem,16cqh); display:grid; place-items:center; }
+.water-meter b+b { border-top:1px solid var(--rule); }
+.water-meter[data-zone=high] b:first-child, .water-meter[data-zone=ideal] b:nth-child(2),
+.water-meter[data-zone=low] b:nth-child(3) { color:var(--mint); background:#2a665c7d; }
+.water-meter i { position:absolute; width:21%; height:.2rem; background:var(--mint); box-shadow:0 0 .7rem #5ee4eb; }
+.water-meter i::after { content:""; position:absolute; left:-1.5rem; top:-.6rem; height:1.4rem; width:1.4rem; background:var(--mint); clip-path:polygon(0 0,100% 50%,0 100%); }
+.water-meter[data-zone=out] i { opacity:.45; }
+.water-report { display:flex; align-items:center; margin-top:-.5rem; padding:.6rem 0; border-bottom:1px solid var(--rule); }
+.water-report div { flex:1; color:var(--dim); font-size:1.3rem; }
+.water-report div+div { border-left:1px solid var(--rule); }
+.water-report b, .water-report output { display:block; color:var(--gold); font-size:1.9rem; }
+.water-report b.in-zone { color:var(--mint); }
+.water-report b.spilled { color:var(--rose); }
+.aw-desk .valves { display:flex; gap:1rem; }
+.aw-desk .valves button { touch-action:none; height:6.6rem; font-size:1.9rem; }
+.aw-desk .valves button:last-child { background:linear-gradient(#306878,#123649); color:#c2faff; border-color:#79e7ef; flex:2; }
+.aw-desk .valves button:first-child { flex:1; }
+@container (aspect-ratio > 11/20) {
+  .aw-desk .valves button { height:5.8rem; }
+  .aw-desk .prompt h2 { margin-bottom:.15rem; }
+  .water-report { padding:.25rem 0; }
+}

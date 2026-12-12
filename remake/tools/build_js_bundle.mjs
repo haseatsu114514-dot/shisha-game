@@ -129,6 +129,13 @@ async function buildTo(dir) {
   }
   visit(path.relative(REMAKE, path.join(dir, "main.js")));
   await packInitial(dir, outputs, initial);
+  // #5193 縦画面の制作試遊。共通の採点・温度系を個別に取得しないよう試遊分だけ別にまとめる。
+  // 本編のエントリーとチャンク、起動時の依存は変えない。
+  const trial = await esbuild.build({
+    ...options, entryPoints: [path.join(REMAKE, "js/astra/main.js")], splitting: false,
+    outfile: path.join(dir, "astra.js"),
+  });
+  if (trial.warnings.length) throw new Error("制作試遊のビルド時に警告が出ました");
   return { files: fs.readdirSync(dir), result, initial };
 }
 
