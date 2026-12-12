@@ -300,12 +300,10 @@ await suite('ch2-story', async check => {
     await page.locator(ct('start')).click(); await readPhone(page);
     await page.locator(ct('ready')).waitFor();
     await page.locator(ct('craft-start')).click();
-    for (let round = 1; round <= 3; round++) {
-      await page.locator(ct('votes')).waitFor();
-      assert.equal((await state(page)).flags._ch2_tournament.voted, round);
-      await page.locator(ct('continue')).click();
-    }
-    await page.locator(ct('result')).waitFor();
+    // 最終評価だけの試合（FVO01）は途中の板を出さず、作り終えてから結果の板で一度だけ票を見せる。
+    await page.locator(ct('result')).waitFor({ timeout: 90000 });
+    assert.equal(await page.locator(ct('votes')).count(), 0);
+    assert.deepEqual((await state(page)).flags._ch2_tournament.roundVotes.slice(0, 3), [null, null, null]);
     const judged = await state(page), record = judged.flags._ch2_tournament;
     assert.equal(record.history.length, 1); assert.equal(record.result.rank, 1);
     assert.equal(record.result.total, record.craft.total);

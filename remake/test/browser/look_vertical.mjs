@@ -448,6 +448,8 @@ await suite("look_vertical", async (check) => {
       const model = await import("./js/chapters/ch2-tournament-state.js");
       const p = model.startAttempt(s, { holes: { score: 88 }, heat: { score: 90 }, pack: "normal", mix: { strawberry: 8, mint: 4 },
         careHistory: [{ score: 90 }, { score: 92 }], total: 90, parts: { holes: 88, heat: 90, shisha: 86, care1: 90, care2: 92 } });
+      // 途中の板は、最終評価だけにする前（FVO01）に始めた試合の保存だけに残る。
+      delete p.finalOnly; p.comparisonBallot = true;
       model.castVotes(p, 0, 90); model.castVotes(p, 1, 90);
       Object.assign(p, { step: 9, stage: "votes" });
       core.save();
