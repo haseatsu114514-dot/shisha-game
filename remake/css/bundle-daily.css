@@ -908,77 +908,12 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 html:root[data-ui-theme="paper"] .gal-switch button { color: var(--lavender); background: var(--paper-card); border-color: var(--lavender-line); }
 html:root[data-ui-theme="paper"] .gal-switch button[aria-pressed="true"] { color: #fff; background: var(--lavender); border-color: var(--lavender); }
 html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px solid var(--amber-ink); outline-offset: 2px; }
-.gal-awards { flex: 1 1 auto; display: grid; align-content: start; gap: 12px; min-height: 0; overflow: auto; padding-right: 4px; }
 /* 作品とアワードの切り替えで隠す部品（各部品の display より強くする） */
 .gal [hidden] { display: none !important; }
-/* 一覧の上の集計と各アワードの札は、どの配色（紙・夜）でも暗い盾の板にする */
-.gal-award-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border: 1px solid #ffffff22; border-radius: 12px; background: linear-gradient(120deg, #2a1846, #150d22); color: #fff; }
-.gal-award-summary strong { font-size: 18px; letter-spacing: .04em; color: #fff; }
-.gal-award-tiers { display: flex; flex-wrap: wrap; gap: 6px 12px; }
-.gal-award-tiers span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--award-c); }
-.gal-award-tiers img { width: 22px; height: 22px; object-fit: contain; }
-.gal-award-section { margin: 10px 0 0; padding: 8px 14px; border-radius: 10px; background: linear-gradient(90deg, #3a2457, #1a1128); color: #fff; font-size: 17px; letter-spacing: .06em; }
-.gal-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.gal-award {
-  display: grid;
-  /* 長い一覧の画面外の札は、開いた瞬間にレイアウト・描画しない。スクロール時に順次描く。 */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 144px;
-  grid-template-columns: 84px 1fr;
-  gap: 12px;
-  align-items: start;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--award-c) 45%, transparent);
-  border-radius: 12px;
-  background: linear-gradient(120deg, #241640e6, #120c1de6);
-}
-.gal-award-art { position: relative; width: 84px; height: 84px; }
-.gal-award-icon { width: 84px; height: 84px; filter: drop-shadow(0 1px 3px #000b); }
-.gal-award-body { display: grid; gap: 3px; min-width: 0; }
-.gal-award-name { font-size: 17px; line-height: 1.35; color: #fff; }
-.gal-award-tier { font-size: 14px; font-weight: 700; letter-spacing: .06em; color: var(--award-c); }
-.gal-award-cond { margin: 0; font-size: 14px; line-height: 1.5; color: #ffffffc8; }
-/* 報酬（#4619）: どの札にも中身を書き、MENU から開いた時は「受け取る」 */
-.gal-award-reward { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--award-c); }
-.gal-award-claim, .gal-award-claimed, .gal-award-claim-note { justify-self: start; margin-top: 4px; font-size: 14px; font-weight: 700; }
-.gal-award-claim {
-  min-height: 40px; padding: 6px 16px; border: 1px solid color-mix(in srgb, var(--award-c, #f6d064) 75%, transparent); border-radius: 999px;
-  background: linear-gradient(180deg, #4a2f72, #2a1846); color: #fff; font-family: inherit; cursor: pointer;
-  box-shadow: 0 0 10px color-mix(in srgb, var(--award-c, #f6d064) 35%, transparent);
-}
-.gal-award-claim:disabled { border-color: #ffffff30; background: #ffffff10; color: #ffffffa0; box-shadow: none; cursor: default; }
-.gal-award-claim-all { margin: 0 0 0 auto; --award-c: var(--award-gold); }
-.gal-award-claimed { color: #ffffff90; }
-.gal-award-claimed::before { content: "✓ "; color: var(--award-c); }
-.gal-award-claim-note { font-weight: 500; color: #ffffff99; }
-.gal-awards-menu .gal-head h2 { letter-spacing: .3em; }
-.gal-award.locked { border-color: #ffffff1c; background: #0f0b17d9; }
-/* 伏せ段階の中身は汎用の「？」。各行の画像全体に filter を掛ける負担を避ける。 */
-#stage[data-portrait-scene] .award-art-secret { font-size: 40px; }
-.gal-award.locked .gal-award-name { color: #ffffffa0; }
-.gal-award.locked .gal-award-tier { color: #ffffff80; }
-.gal-award.locked .gal-award-cond { color: #ffffff90; }
-
-/* 縦画面のギャラリー（幅640の縦長の舞台・css/look-vertical-live.css）: 1列にして大きな文字で。
-   置き場の行を舞台の高さに収め、作品・アワードの一覧をその中でスクロールさせる（行が中身の高さに伸びて下が切れていた） */
 #stage[data-portrait-scene] .gal-overlay { grid-template-rows: minmax(0, 1fr); }
-#stage[data-portrait-scene] .gal-switch button { min-height: 64px; font-size: 22px; }
-#stage[data-portrait-scene] .gal-award-list { grid-template-columns: 1fr; }
-#stage[data-portrait-scene] .gal-award { grid-template-columns: 112px 1fr; padding: 14px; }
-#stage[data-portrait-scene] .gal-award { contain-intrinsic-size: auto 190px; }
-#stage[data-portrait-scene] :is(.gal-award-art, .gal-award-icon) { width: 112px; height: 112px; }
-#stage[data-portrait-scene] .gal-award-name { font-size: 24px; }
-#stage[data-portrait-scene] .gal-award-tier { font-size: 18px; }
-#stage[data-portrait-scene] .gal-award-cond { font-size: 20px; }
-#stage[data-portrait-scene] :is(.gal-award-reward, .gal-award-claimed, .gal-award-claim-note) { font-size: 19px; }
-#stage[data-portrait-scene] .gal-award-claim { min-height: 60px; padding: 8px 24px; font-size: 21px; }
-#stage[data-portrait-scene] .gal-award-summary strong { font-size: 24px; }
-#stage[data-portrait-scene] .gal-award-section { font-size: 23px; padding: 12px 16px; }
-#stage[data-portrait-scene] .gal-award-tiers span { font-size: 19px; }
-#stage[data-portrait-scene] .gal-award-tiers img { width: 30px; height: 30px; }
+#stage[data-portrait-scene] .gal-switch button { min-height: max(64px, calc(44px / var(--k))); font-size: 22px; }
 
-/* アワードのメニュー（ゲーム中の MENU →「アワード」）: トロフィーの飾り棚。紫のベルベットの幕に上から金の光（生成した絵・
-   asset_sources/menu-look）、縦画面の MENU と同じ金の細い枠。2026-12-04 オーナー「メニューの見た目を整えたい　生成していいのでAPIで」 */
+/* 常連図鑑には従来の飾り棚を残す。アワードの手帳と一覧は award-gallery.css。 */
 html:root body #stage #modal .gal-overlay > .gal.gal-awards-menu {
   --text: #f1ecf9; --text-dim: #b9add0; --gold: #d9b56a; --gold-hi: #f1d79a;
   color: #f1ecf9;
@@ -995,9 +930,6 @@ html:root body #stage #modal .gal-awards-menu .gal-close {
   background: #0d0817cc; color: #f1d79a; font-weight: 700; letter-spacing: .1em; box-shadow: none;
 }
 html:root body #stage #modal .gal-awards-menu .gal-close:is(:hover, :focus-visible) { color: #2e1d06; background: #f1d79a; border-color: #f1d79a; }
-html:root body #stage #modal .gal-awards-menu .gal-award-summary { border-color: #f1d79a59; background: linear-gradient(120deg, #2d1c4ae6, #120b1ee6); box-shadow: inset 0 1px 0 #ffffff14, 0 6px 18px #0009; }
-html:root body #stage #modal .gal-awards-menu .gal-award { box-shadow: inset 0 1px 0 #ffffff12, 0 4px 14px #0008; }
-html:root body #stage #modal .gal-awards-menu .gal-award.locked { background: #0d0916e0; }
 #stage[data-portrait-scene] #modal .gal-overlay > .gal.gal-awards-menu { padding: 22px 18px; }
 
 /* ===== css/ui-art.css ===== */

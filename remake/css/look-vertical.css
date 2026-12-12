@@ -1119,6 +1119,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
   box-shadow: inset 0 -3px #533493;
 }
 .vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-config"]) {
+  /* 初回案内の光枠がボタン下端まで届く余白を残す。 */
+  align-self: center; height: calc(100% - .9 * var(--u)); min-height: 44px;
   grid-row: 3; grid-column: span 2; flex-direction: row; gap: 8px; color: var(--plum); font-size: max(14px, calc(1.5 * var(--u)));
 }
 .vt-shell[data-sheet="menu"] .vt-chip[data-id="tab-config"]::before { content: ""; position: absolute; left: -3px; height: 45%; border-left: 1px solid var(--hairline); }

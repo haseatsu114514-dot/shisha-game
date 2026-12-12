@@ -1,64 +1,146 @@
-/* アワード一覧は名前と報酬を残し、札を開いた時に条件と受け取り方を見せる。 */
-.gal-awards .gal-award {
-  display: block;
-  contain-intrinsic-size: auto 76px;
-  padding: 0;
+/* 手帳から開いたアワード。見出しと戻るボタンを固定し、一覧はタイトルのギャラリーとも共用する。 */
+#stage #modal .gal-award-overlay { background: #faf8ff; backdrop-filter: none; }
+#stage #modal .gal-award-book {
+  padding: 0; color: #35274f; background: #faf8ff; border: none; border-image: none; border-radius: 0; box-shadow: none;
 }
+.gal-award-book .gal-head {
+  align-items: center; padding: 0 24px; margin: 0; min-height: 92px; background: white; border-bottom: 1px solid #ded5f0;
+}
+.gal-award-book .gal-head h2 {
+  display: flex; align-items: center; gap: 12px;
+  font: 700 34px/1.2 var(--font); letter-spacing: .04em; color: #35274f;
+}
+.gal-award-book .gal-head h2::before, .gal-award-progress::after {
+  content: ""; display: block; width: 30px; height: 36px; background: #6946ad;
+  clip-path: polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);
+}
+#stage #modal .gal-award-book .gal-close {
+  position: relative; min-height: 56px; padding: 9px 24px; border: 0; border-radius: 48px;
+  color: #6946ad; background: #f0eafb; font: 700 22px/1.3 var(--font);
+}
+.gal-award-book .gal-close::before { content: "‹"; margin-right: 10px; font: bold 34px/0 sans-serif; vertical-align: -2px; }
+.gal-award-book .gal-close::after {
+  content: ""; position: absolute; inset: 50% 0 auto; transform: translateY(-50%); height: max(100%, calc(44px / var(--k)));
+}
+.gal-award-receipt:not(:empty) {
+  position: absolute; z-index: 2; top: 100px; max-width: 90%; padding: .65em 1.2em; border-radius: 1em;
+  background: #245f4e; color: white; font: 700 max(22px, calc(13px / var(--k)))/1.45 var(--font);
+  pointer-events: none; box-shadow: 0 4px 12px #28174830;
+}
+.gal-award-receipt::before { content: "✓ "; }
+.gal-award-receipt:empty { display: none; }
+.gal-awards {
+  --ink: #35274f; --muted: #65597b; --violet: #6946ad; --line: #ded5f0; --wash: #f0eafb;
+  --tap: 44px; --edge: 16px; --small: 14px; --label: 16px;
+  position: relative; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ad96d5 transparent;
+  scroll-padding: calc(var(--tap) + 26px) 0 12px; padding: var(--edge); color: var(--ink);
+  background: repeating-linear-gradient(transparent 0 47px, #8066ac0e 47px 48px), linear-gradient(#eee8fa, #faf8ff 75%);
+}
+.gal-awards > * { flex: none; }
+#stage[data-portrait-scene] .gal-awards {
+  --tap: max(74px, calc(44px / var(--k))); --edge: 26px;
+  --small: max(22px, calc(12px / var(--k))); --label: max(26px, calc(15px / var(--k)));
+}
+#stage[data-portrait-scene] .gal .gal-awards button { min-height: var(--tap); }
+.gal-awards :is(button, summary):focus-visible, #stage .gal-award-book .gal-close:focus-visible {
+  outline: 4px solid #9766ed; outline-offset: -4px;
+}
+
+/* トロフィーと獲得数。等級のカップは、通知にも使う小さな絵を再利用する。 */
+.gal-award-summary {
+  border-radius: var(--edge); background: white; overflow: hidden;
+  box-shadow: 0 6px 16px #543b8615, 0 0 0 1px #64489914;
+}
+.gal-award-progress {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  padding: var(--edge) 40% var(--edge) 6%; font-size: var(--small); color: white; font-weight: 700;
+  background: radial-gradient(circle at 80% 52%, #ffffff40 0 15%, #ffffff66 15.2% 15.6%, #ffffff18 15.9% 19%, transparent 19.3%),
+    linear-gradient(110deg, #533393, #805aca 63%, #b197e7);
+}
+.gal-award-progress::before {
+  content: ""; position: absolute; inset: 6% 4% 6% 64%;
+  background: url("../img/ui/awards/cup-gold.webp") center / contain no-repeat;
+}
+.gal-award-progress::after {
+  position: absolute; top: 24%; left: 63%; width: 21px; height: 28px; background: #ffe8a4;
+}
+.gal-award-progress > span { grid-column: 1/-1; letter-spacing: .08em; }
+.gal-award-progress strong { font-size: 3.25em; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.gal-award-progress small { font-size: .45em; color: #efe7ff; }
+.gal-award-progress b { color: #ffe5a0; font-size: 1.2em; }
+.gal-award-gauge { grid-column: 1/-1; border-radius: 16px; height: .55em; margin-top: .6em; background: #ffffff45; }
+.gal-award-gauge i { display: block; height: 100%; border-radius: inherit; background: #ffdd86; }
+.gal-award-tiers { display: grid; grid-template-columns: repeat(4, 1fr); padding: .7em 0; font-size: var(--small); }
+.gal-award-tiers span { display: flex; align-items: center; justify-content: center; gap: .26em; }
+.gal-award-tiers span + span { border-left: 1px solid var(--line); }
+.gal-award-tiers img { width: 1.85em; height: 1.85em; object-fit: contain; }
+#stage .gal-awards button.gal-award-claim {
+  display: flex; align-items: center; justify-content: center; gap: .65em;
+  min-height: var(--tap); padding: 6px 14px; border: 0; border-radius: .8em; margin-top: .25em;
+  font: 700 var(--label)/1.35 var(--font); background: var(--violet); color: white; cursor: pointer;
+}
+#stage .gal-awards button.gal-award-claim:disabled { color: var(--muted); background: var(--wash); cursor: default; }
+#stage .gal-awards button.gal-award-claim-all { margin-top: .72em; background: linear-gradient(110deg, #8058c1, #6042aa); }
+.gal-award-claim-all > span { padding: .14em .7em; font-size: .87em; background: white; color: var(--violet); border-radius: 2em; }
+
+/* 長い一覧でも別の絞り込みへ直接移れる。 */
+.gal-award-filters {
+  position: sticky; top: calc(-1 * var(--edge)); z-index: 1; display: grid; grid-template-columns: repeat(5, 1fr);
+  margin: 0 calc(-1 * var(--edge)) calc(var(--edge) * .55); padding: 10px var(--edge);
+  background: #f2edfb; border-bottom: 1px solid var(--line);
+}
+#stage .gal-awards .gal-award-filters button {
+  min-width: 0; min-height: var(--tap); padding: 0; border: none; border-radius: .8em;
+  font: 700 var(--small)/1.25 var(--font); color: var(--muted); background: none; cursor: pointer;
+}
+#stage .gal-award-filters button[aria-pressed="true"] { background: var(--violet); color: white; }
+.gal-award-empty { font-size: var(--small); color: var(--muted); padding: 1.4em 0; text-align: center; }
+.gal-award-section { font-size: var(--label); margin: .9em 0 .6em; color: var(--violet); }
+.gal-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--edge) * .6); list-style: none; padding: 0; margin: 0; }
+#stage[data-portrait-scene] .gal-award-list { grid-template-columns: minmax(0, 1fr); }
+.gal-award {
+  content-visibility: auto; contain-intrinsic-size: auto 82px;
+  background: white; border: 1px solid var(--line); border-radius: calc(var(--edge) * .85);
+}
+#stage[data-portrait-scene] .gal-award { contain-intrinsic-size: auto 132px; }
+.gal-award[data-pending="true"] { border-color: #b7a0e6; }
 .gal-award-toggle {
-  --award-art-size: 46px;
-  display: grid;
-  grid-template-columns: var(--award-art-size) minmax(0, 1fr) 1em;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: 11px;
-  list-style: none;
-  cursor: pointer;
+  display: grid; grid-template-columns: 3.45em minmax(0, 1fr) .85em; align-items: center; gap: .66em;
+  padding: .72em; font-size: var(--label); border-radius: inherit; list-style: none; cursor: pointer;
 }
 .gal-award-toggle::-webkit-details-marker { display: none; }
-.gal-award-toggle:focus-visible { outline: 2px solid var(--award-c); outline-offset: -3px; }
 .gal-award-toggle::after {
-  content: "";
-  justify-self: center;
-  width: .46em;
-  height: .46em;
-  margin-top: -.3em;
-  border: solid color-mix(in srgb, var(--award-c) 65%, #fff);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  content: ""; justify-self: center; width: .45em; height: .45em; margin-top: -.25em;
+  border: solid var(--violet); border-width: 0 .13em .13em 0; transform: rotate(45deg);
 }
-.gal-award-detail[open] > .gal-award-toggle { background: #ffffff08; }
-.gal-award-detail[open] > .gal-award-toggle::after { margin-top: .3em; transform: rotate(225deg); }
-.gal-award-toggle > .gal-award-icon,
-#stage[data-portrait-scene] .gal-award-toggle > .gal-award-icon {
-  width: var(--award-art-size);
-  height: var(--award-art-size);
+.gal-award-detail { border-radius: inherit; }
+.gal-award-detail[open] > .gal-award-toggle { background: #f2ecff; border-radius: inherit; }
+.gal-award-detail[open] > .gal-award-toggle::after { margin-top: .25em; transform: rotate(225deg); }
+.gal-award-icon { width: 3.45em; height: 3.45em; }
+.gal-award-icon .award-art-secret { font-size: 1.8em; color: #927cae; background: #f1ebfc; }
+.gal-award-body { display: grid; gap: .35em; min-width: 0; }
+.gal-award-heading, .gal-award-caption { display: flex; align-items: center; justify-content: space-between; gap: .4em; }
+.gal-award-name { color: var(--ink); font-size: 1em; line-height: 1.35; overflow-wrap: anywhere; text-wrap: balance; }
+.gal-award-claimed, .gal-award-status {
+  flex: none; font-size: var(--small); font-weight: 700; line-height: 1.35;
+  padding: .16em .45em; border-radius: 2em; color: var(--violet); background: #ebe1ff;
 }
-.gal-award-toggle .gal-award-body { gap: 2px; }
-.gal-award-toggle .gal-award-tier > .gal-award-claimed { margin: 0 0 0 .5em; font-size: inherit; }
+.gal-award-claimed { color: #216950; background: #e2f6ee; }
+.gal-award-claimed::before { content: "✓ "; }
+.gal-award.locked .gal-award-name { color: #786c8a; }
+.gal-award.locked .gal-award-status { color: var(--muted); background: #f2eff6; }
 .gal-award-detail-body {
-  display: grid;
-  gap: 6px;
-  padding: 9px 12px 12px;
-  border-top: 1px solid #ffffff1c;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .35em; margin: 0 .9em; padding: .75em 0 .9em;
+  font-size: var(--label); line-height: 1.5;
 }
-.gal-award-reward-item { display: inline-block; white-space: nowrap; }
+.gal-award-caption { color: var(--violet); font-size: var(--small); }
+.gal-award-cond { margin: 0; font-size: .95em; }
+.gal-award-claim-note, .gal-award-tier, .gal-award-reward { color: var(--muted); font-size: var(--small); }
+.gal-award-reward { display: flex; flex-wrap: wrap; gap: .2em .7em; line-height: 1.45; }
+.gal-award-reward-item { overflow-wrap: anywhere; }
 .gal-award-reward-item > :is(.gal-award-reward-icon, .hidane-icon, .shop-product-art) {
-  display: inline-flex;
-  width: 1.1em;
-  height: 1.1em;
-  margin-inline-end: .22em;
-  vertical-align: -.16em;
+  display: inline-flex; width: 1.24em; height: 1.24em; margin-inline-end: .28em; vertical-align: -.2em;
 }
+.gal-award-reward-item .hidane-icon { filter: none; }
 .gal-award-reward-icon { object-fit: contain; }
-
-#stage[data-portrait-scene] .gal-awards .gal-award {
-  contain-intrinsic-size: auto 104px;
-  padding: 0;
-}
-#stage[data-portrait-scene] .gal-award-toggle {
-  --award-art-size: 66px;
-  gap: 12px;
-  padding: 10px 14px;
-}
-#stage[data-portrait-scene] .gal-award-detail-body { padding: 12px 14px 16px; }

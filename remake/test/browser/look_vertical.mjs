@@ -970,6 +970,55 @@ await suite("look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-award-tutorial")).count(), 0, "the tutorial shows only once");
   }, { ...TALL, pageEntry: entry });
 
+  await check("award-filter-and-claim", async page => {
+    const { total, people } = await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { AWARDS } = await import("./js/core/awards-data.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", day: 5 });
+      document.body.dataset.screen = "daily";
+      (await import("./js/core/awards.js")).grantAwards(["first_entry", "first_lover"], { notify: false });
+      void (await import("./js/daily/menu.js")).openMenu();
+      return { total: AWARDS.length, people: AWARDS.filter(a => a.kind === "character").length };
+    });
+    const chip = page.locator(t("vt-chip-tab-awards"));
+    const panel = page.locator(t("gallery-awards"));
+    const filter = id => panel.locator(t(`award-filter-${id}`));
+    const rows = panel.locator(".gal-award:visible");
+    const fits = () => panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1);
+    assert.equal(await chip.locator("em").textContent(), "2");
+    await chip.tap();
+    assert.equal(await filter("all").getAttribute("aria-pressed"), "true");
+    assert.equal(await rows.count(), total);
+    assert(await fits(), "全件表示で横にはみ出さない");
+    assert.equal(await panel.locator(".gal-award-detail-body").count(), 0, "開くまで条件と個別受取ボタンを作らない");
+    assert(await panel.locator("button:visible").evaluateAll(nodes => nodes.every(b => b.getBoundingClientRect().height >= 44)));
+    await filter("locked").tap();
+    assert.equal(await rows.count(), total - 2);
+    assert.equal(await panel.locator(t("gal-award-claim-all")).isVisible(), false);
+    await filter("earned").tap();
+    assert.equal(await rows.count(), 2);
+    await filter("pending").tap();
+    assert.equal(await rows.count(), 2);
+    await panel.locator(`${t("gal-award-first_entry")} summary`).tap();
+    await panel.locator(t("gal-award-claim-first_entry")).tap();
+    await panel.locator(t("gal-award-first_entry")).waitFor({ state: "hidden" });
+    assert.match(await page.locator(".gal-award-receipt").innerText(), /経験値100/);
+    assert.equal(await filter("pending").getAttribute("aria-pressed"), "true");
+    assert.equal(await rows.count(), 1);
+    assert.equal(await rows.getAttribute("data-test"), "gal-award-first_lover");
+    await panel.locator(t("gal-award-claim-all")).tap();
+    await panel.locator(".gal-award-empty").waitFor();
+    assert.equal(await rows.count(), 0);
+    await filter("people").tap();
+    assert.equal(await rows.count(), people);
+    assert.equal(await panel.locator('.gal-award:visible[data-test^="gal-award-bond_"]').count(), people);
+    assert(await fits(), "人ごとの一覧で横にはみ出さない");
+    await page.locator(t("awards-close")).tap();
+    await page.locator(t("sheet-menu-agenda")).waitFor();
+    assert.equal(await chip.locator("em").count(), 0, "受け取り後は手帳に戻り、赤い数字が消える");
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry });
+
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
     await assertFits(page, "map");
