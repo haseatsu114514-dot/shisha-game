@@ -160,6 +160,7 @@ await suite("shop-ui", async check => {
       await page.locator('.shop-tabs').waitFor();
       const mapping = await page.evaluate(async () => Object.keys({ ...(await import('./js/daily/shop-art.js')).SHOP_ART,
         ...(await import('./js/daily/shop-art-remaining.js')).REMAINING_SHOP_ART }));
+      const reorgIds = await page.evaluate(async () => Object.keys((await import('./js/daily/shop-art-maker-reorg.js')).MAKER_REORG_ART));
       assert.deepEqual(mapping.sort(), [...ADOPTED].sort());
       const decodeRows = async expected => {
         assert.equal(await page.locator('.shop-row.product').count(), expected);
@@ -184,7 +185,7 @@ await suite("shop-ui", async check => {
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);
       assert.equal(new Set(flavors.filter(row => ADOPTED.includes(row.id)).map(row => row.url)).size, 18, 'Adopted flavor cartons remain distinct');
       for (const row of flavors.filter(row => ADOPTED.includes(row.id))) {
-        assert(row.url.includes(`/${row.id === 'vanilla' ? 'af-vanilla' : REMAINING.includes(row.id) ? 'remaining8' : 'heaven10'}/${row.id}.webp`));
+        assert(row.url.includes(`/${reorgIds.includes(row.id) ? 'maker-reorg' : row.id === 'vanilla' ? 'af-vanilla' : REMAINING.includes(row.id) ? 'remaining8' : 'heaven10'}/${row.id}.webp`));
       }
       for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
         const button = page.locator(`[data-test="detail-${id}"]`);
