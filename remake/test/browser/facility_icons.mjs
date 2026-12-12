@@ -9,7 +9,7 @@ import { FACILITY_ICONS, FACILITY_ICON_SIZES } from '../../js/daily/facility-ico
 const out = process.env.ARTIFACT_DIR ? new URL(path.resolve(process.env.ARTIFACT_DIR) + '/', 'file:')
   : new URL('../../../asset_sources/store-logos/ch1-issue470/ingame-qa/facility-icons-579/', import.meta.url);
 fs.mkdirSync(out, { recursive: true });
-// Pages copies assets + remake, excluding asset_sources. Stage only the six runtime files.
+// Pages copies assets + remake, excluding asset_sources. Stage only the runtime files.
 // A project subpath also catches URLs that accidentally depend on the domain root.
 const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'facility-icons-579-delivery-'));
 const mount = '/shisha-game/';
@@ -19,10 +19,8 @@ const files = new Map([
   ['remake/js/daily/facility-icons.js', 'text/javascript; charset=utf-8'],
   ['assets/ui/map-facilities-579.webp', 'image/webp'],
   ['assets/ui/map-facilities-extra-579.webp', 'image/webp'],
-  ['assets/ui/map-rojiura-cinema.webp', 'image/webp'],
-  // MPI（2026-11-02）: 1枚ずつの透過 WebP
-  ...Object.values(FACILITY_ICONS).filter(e => e.src && !e.src.endsWith('/map-rojiura-cinema.webp'))
-    .map(e => [`assets/ui/${path.basename(new URL(e.src).pathname)}`, 'image/webp']),
+  ...Object.values(FACILITY_ICONS).filter(e => e.src)
+    .map(e => [`assets/ui/${path.basename(new URL(e.src).pathname)}`, e.src.endsWith('.svg') ? 'image/svg+xml' : 'image/webp']),
 ]);
 for (const file of files.keys()) {
   const target = path.join(stage, file);
@@ -62,6 +60,23 @@ try {
     await page.addInitScript(() => localStorage.setItem('suien_remake_save', '{"facilityPreviewSentinel":579}'));
     await page.goto(previewURL);
     await page.locator('.facility-icon img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    // SVG はブラウザで原寸に描画し、WebP と同じく外周の透明度とバッジの右端を確認する。
+    const contour = await page.locator('.facility-icon[data-facility="tournament_hall"] img').first().evaluate((img, y) => {
+      const canvas = document.createElement('canvas');
+      const w = canvas.width = img.naturalWidth, h = canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      const alpha = (x, y) => data[(y * w + x) * 4 + 3];
+      let edge = 0, right = -1;
+      for (let x = 0; x < w; x++) {
+        edge = Math.max(edge, alpha(x, 0), alpha(x, h - 1));
+        if (alpha(x, y) >= 128) right = x;
+      }
+      for (let i = 0; i < h; i++) edge = Math.max(edge, alpha(0, i), alpha(w - 1, i));
+      return { edge, right };
+    }, FACILITY_ICONS.tournament_hall.badge[1]);
+    assert.deepEqual(contour, { edge: 0, right: FACILITY_ICONS.tournament_hall.badge[0] });
     assert.equal(await page.locator('button').count(), Object.keys(FACILITY_ICONS).length * FACILITY_ICON_SIZES.length * 2);
     const geometry = await page.locator('.facility-icon').evaluateAll(icons => icons.map(icon => {
       const crop = icon.firstElementChild, image = crop.firstElementChild;

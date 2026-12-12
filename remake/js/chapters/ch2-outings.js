@@ -18,6 +18,11 @@ export const CITY_OUTINGS = [
 export const CITY_SHOP = { id: "ch2_shop", kind: "shop", label: `Dr.fookah ${CH2_CITY_NAME}店`, name: `Dr.fookah ${CH2_CITY_NAME}店`, region: "widehanga", area: "駅前のシーシャ用品店", x: 61, y: 38,
   previewUrl: CITY_BACKGROUNDS.shop, theme: "shop", glyph: "卸", desc: "隣町の支店。県大会向けの仕入れに。", shop: true };
 
+export const CITY_HALL = Object.freeze({
+  id: "ch2_tournament_hall", label: "県大会ホール", kind: "venue", region: "widehanga",
+  x: 92, y: 26, theme: "stadium", facilityIcon: "tournament_hall", unavailable: "今は用がない",
+});
+
 export const CITY_CHAIN = { id: "ch2_c_station", label: "C.STATION", name: `C.STATION ${CH2_CITY_NAME}店`, kind: "outing", region: "widehanga", area: "大手チェーンの支店", theme: "stadium", glyph: "C", x: 46, y: 54,
   previewUrl: CITY_BACKGROUNDS.c_station, look: "remake_ch2_chain_look", first: "remake_ch2_chain_visit", repeat: ["remake_ch2_chain_repeat", "remake_ch2_chain_repeat_b", "remake_ch2_chain_repeat_c", "remake_ch2_chain_repeat_d", "remake_ch2_chain_repeat_e", "remake_ch2_chain_repeat_f", "remake_ch2_chain_repeat_g", "remake_ch2_chain_repeat_h"], cost: 2500, stamina: -16, stat: "insight",
   dayOneDesc: "地元でも見た大手シーシャチェーンの支店。県大会ホールと同じビルだが、客席は別のフロアにある。",
