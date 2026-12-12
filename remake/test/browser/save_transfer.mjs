@@ -120,6 +120,11 @@ await suite("save-transfer", async check => {
   });
 
   await check("online-backup-opens-from-data-instead-of-a-title-row", async page => {
+    // Firebase には接続せず、DATA からログインの選択肢まで進めることを確認する。
+    await page.route("**/js/core/cloud-save-firebase.js", route => route.fulfill({
+      contentType: "text/javascript",
+      body: "export const connectCloudSave = async () => ({ currentUser: () => null, onUser() {} });",
+    }));
     await page.route("**/cloud-save-config.json", route => route.fulfill({
       json: { apiKey: "test", authDomain: "example.invalid", projectId: "test", appId: "test" },
     }));
@@ -129,10 +134,19 @@ await suite("save-transfer", async check => {
     await titleMenu.waitFor();
     assert.equal(await titleMenu.getByText("クラウド保存", { exact: true }).count(), 0);
     await titleMenu.locator('[data-test="vt-title-save-transfer"]').click();
-    const backup = page.getByRole("dialog", { name: "セーブの引き継ぎ" });
+    const dialog = page.getByRole("dialog", { name: "引き継ぎ&バックアップ", exact: true });
+    await dialog.waitFor();
+    const backup = page.locator('[data-test="vt-sheet-pane"]');
+    await backup.locator('[data-test="vt-sheet-pane-head"]').getByText("引き継ぎ&バックアップ", { exact: true }).waitFor();
     await backup.getByRole("button", { name: "オンラインのセーブを確認" }).waitFor();
     assert.equal(await backup.getByRole("button", { name: "今のセーブをコピー" }).count(), 1);
     assert.equal(await backup.getByRole("button", { name: "コピーしたセーブを読み込む" }).count(), 1);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#modal.show").count(), 0, "Escape must close DATA without opening online backup");
+    await titleMenu.locator('[data-test="vt-title-save-transfer"]').click();
+    await backup.getByRole("button", { name: "オンラインのセーブを確認" }).click();
+    await backup.locator('[data-test="sheet-cloud-save-login"]').waitFor();
   }, { pageEntry: portraitEntry.href, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check("transfer-code-restores-current-save-and-settings-in-empty-profile", async page => {
@@ -147,15 +161,17 @@ await suite("save-transfer", async check => {
       saveConfig();
     });
     const senderSave = await rawOf(page);
-    await openTransfer(page);
-    await page.locator('[data-test="transfer-code-issue"]').click();
-    await page.locator('[data-test="export-copy"]').waitFor({ state: "visible" });
-    assert.equal(await page.locator('[data-test="export-file"]').count(), 0);
-    assert.equal(await page.locator('[data-test="export-copy"]').count(), 1);
-    const code = await page.locator('[data-test="export-text"]').inputValue();
+    await page.locator('[data-test="vt-title-save-transfer"]').click();
+    await page.locator('[data-test="sheet-transfer-code-issue"]').waitFor();
+    assert.equal(await page.locator('[data-test="sheet-cloud-save"]').count(), 0);
+    await page.locator('[data-test="sheet-transfer-code-issue"]').click();
+    await page.locator('[data-test="sheet-export-copy"]').waitFor({ state: "visible" });
+    assert.equal(await page.locator('[data-test="sheet-export-file"]').count(), 0);
+    assert.equal(await page.locator('[data-test="sheet-export-copy"]').count(), 1);
+    const code = await page.locator('[data-test="sheet-export-text"]').inputValue();
     assert.match(code, /^SUIEN-SAVE2:/);
-    await page.locator('[data-test="export-close"]').click();
-    await page.locator('[data-test="transfer-code-close"]').click();
+    await page.locator('[data-test="sheet-export-close"]').click();
+    await page.locator('[data-test="sheet-transfer-code-close"]').click();
 
     const other = await page.context().browser().newContext({ reducedMotion: "reduce" });
     try {
