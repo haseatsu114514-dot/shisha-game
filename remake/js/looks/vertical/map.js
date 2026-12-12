@@ -537,11 +537,13 @@ export function createMapScene(frame) {
     battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
   }
 
-  // 本体の勝負はまだ無い（試作）。確かめの小窓で中身の見通しだけ見せ、挑んでも日・体力・お金・保存は変えない。
+  // 確定した店主とだけ対戦演出を出す。試作中は勝敗を付けず、日・体力・お金を変えない。
+  let startingDuel = false;
   async function challenge() {
     const pin = current();
     const entry = battleEntry(state, pin);
-    if (!entry?.enabled || revealSpot || listOpen) return;
+    const map = liveMap();
+    if (!map || !entry?.enabled || revealSpot || listOpen || startingDuel) return;
     SE.select?.();
     markBattleSeen(entry.charId);
     battleNew.hidden = true;
@@ -554,7 +556,17 @@ export function createMapScene(frame) {
         { label: "やめる", value: false, test: "vt-battle-cancel" },
       ],
     });
-    if (go) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
+    if (!go) return;
+    startingDuel = true;
+    try {
+      // 読み込み中に移動・ロードした場合、元の店とのVSを次の画面に持ち越さない。
+      const here = () => liveMap() === map && sel === pin.id;
+      const { playDuel } = await import("../../chapters/battle-versus.js");
+      await playDuel(entry.charId, here);
+      if (here()) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
+    } finally {
+      startingDuel = false;
+    }
   }
 
   function renderPhoto() {

@@ -4,6 +4,7 @@ import { assertFits, baseURL, suite } from "./support.mjs";
 import { seedChapterFive } from "./look_chapter_seeds.mjs";
 import { TOURNAMENT_PANELS } from "../../js/core/judge-preferences.js";
 import { TOURNAMENT_VENUE_BG } from "../../js/core/tournament-venues.js";
+import { BATTLE_SHOPS } from "../../js/daily/battle-trial.js";
 
 const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const short = { ...tall, viewport: { width: 320, height: 568 } };
@@ -27,7 +28,12 @@ async function lineup(page, ids) {
   await page.waitForFunction(() => [...document.querySelectorAll(".battle-vs img")].every(img => img.naturalWidth > 0));
   assert.equal(await players.locator(".vs-art").count(), ids.length);
   assert.equal(await players.locator(".vs-shop").count(), ids.length);
-  assert.doesNotMatch(await page.locator(vs).innerText(), /所属/);
+  assert.doesNotMatch((await page.locator('.vs-fighter:not([data-id="sheikh"])').allTextContents()).join(""), /所属/);
+  if (ids.includes("sheikh")) {
+    const tag = page.locator('.vs-fighter[data-id="sheikh"] .vs-affiliation');
+    assert.equal(await tag.innerText(), "無所属");
+    assert.equal(await tag.locator(".vs-shield").count(), 0);
+  }
   const panels = await players.evaluateAll(nodes => nodes.map(n => ({
     head: n.querySelector(".vs-head").offsetWidth,
     color: getComputedStyle(n).getPropertyValue("--tint"),
@@ -39,22 +45,43 @@ async function lineup(page, ids) {
   assert(await page.locator(".vs-mark").isVisible());
 }
 
-// 雷の枝は描画のたびに変わる。静止表示で名札と同じ範囲のキャンバスを直接調べる。
-async function checkLightning(page) {
+// 静止表示で各選手の店名・店章の並びと、名札に重なる範囲のキャンバスを直接調べる。
+async function checkCaptions(page) {
+  await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
+  const tags = await page.locator(".vs-caption").evaluateAll(nodes => nodes.map(node => {
+    const name = node.querySelector(".vs-name").getBoundingClientRect();
+    const shop = node.querySelector(".vs-shop").getBoundingClientRect();
+    const logo = node.querySelector(".vs-shield")?.getBoundingClientRect();
+    return {
+      id: node.parentElement.dataset.id,
+      below: shop.top > name.top && shop.bottom > name.bottom,
+      logoBelowLeft: logo && logo.top > name.top && logo.bottom > name.bottom && logo.left < shop.left,
+    };
+  }));
+  for (const tag of tags) {
+    assert(tag.below, tag.id);
+    if (tag.id !== "sheikh") assert(tag.logoBelowLeft, tag.id);
+  }
   const result = await page.locator(".vs-volts").evaluate(canvas => {
     const ctx = canvas.getContext("2d");
     const stage = canvas.getBoundingClientRect();
     const sx = canvas.width / stage.width, sy = canvas.height / stage.height;
     const painted = (x, y, w, h) => ctx.getImageData(x, y, w, h).data.some((v, i) => i % 4 === 3 && v);
-    const overlaps = [];
+    const overlaps = [], clipped = [];
     for (const label of canvas.parentElement.querySelectorAll(".vs-name, .vs-affiliation")) {
       const r = label.getBoundingClientRect();
+      if (r.left < stage.left - 1 || r.right > stage.right + 1 || r.top < stage.top - 1 || r.bottom > stage.bottom + 1) {
+        clipped.push(label.textContent);
+      }
       const x = Math.ceil((r.left - stage.left) * sx), y = Math.ceil((r.top - stage.top) * sy);
       if (painted(x, y, Math.floor(r.width * sx) - 1, Math.floor(r.height * sy) - 1)) overlaps.push(label.textContent);
     }
-    return { overlaps, top: painted(0, 0, canvas.width, 4), bottom: painted(0, canvas.height - 4, canvas.width, 4) };
+    const { width, height } = canvas;
+    const horizontal = painted(0, 0, 4, height) && painted(width - 4, 0, 4, height);
+    const vertical = painted(0, 0, width, 4) && painted(0, height - 4, width, 4);
+    return { overlaps, clipped, horizontal, vertical };
   });
-  assert.deepEqual(result, { overlaps: [], top: true, bottom: true });
+  assert.deepEqual(result, { overlaps: [], clipped: [], horizontal: true, vertical: tags.length === 4 });
 }
 
 await suite("battle-versus", async check => {
@@ -113,8 +140,22 @@ await suite("battle-versus", async check => {
       await assertFits(page, ".vs-crest, .vs-venue");
       await page.locator(".vs-event").waitFor({ state: "detached" });
       await lineup(page, ids);
-      await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
-      await checkLightning(page);
+      await checkCaptions(page);
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.versusDone);
+      assert.equal(await page.locator(vs).count(), 0);
+    }
+  }, { ...short, reducedMotion: "reduce" });
+
+  await check("rival-duels-on-small-screen", async page => {
+    await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
+    for (const rival of Object.values(BATTLE_SHOPS)) {
+      await page.evaluate(async rival => {
+        const { playDuel } = await import("./js/chapters/battle-versus.js");
+        window.versusDone = playDuel(rival);
+      }, rival);
+      await lineup(page, ["hajime", rival]);
+      await checkCaptions(page);
       await page.keyboard.press("Escape");
       await page.evaluate(() => window.versusDone);
       assert.equal(await page.locator(vs).count(), 0);
