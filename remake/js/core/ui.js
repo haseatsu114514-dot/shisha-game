@@ -330,8 +330,8 @@ export function setBg(url, {
     bgShown = missingMap || failed ? "" : key;
     if (missingMap || failed) bgNow = ""; // a later retry must not coalesce with this placeholder
     renderSceneArt(next, shownUrl, art);
-    if (missingMap) { next.classList.add("map-fallback"); next.style.removeProperty("background-image"); }
-    else if (failed || (common && !url)) { next.classList.add("common"); next.style.removeProperty("background-image"); }
+    if (missingMap) { next.classList.add("map-fallback"); next.style.removeProperty?.("background-image"); }
+    else if (failed || (common && !url)) { next.classList.add("common"); next.style.removeProperty?.("background-image"); }
     else if (!url) next.classList.add("black");
     if (fast) next.classList.add("fast");
     if (tint) next.dataset.tint = tint;
