@@ -1084,11 +1084,19 @@ await suite("look_vertical", async (check) => {
       const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
       return { day, slot, stamina, money };
     });
+    await manual(page);
     const before = await progress();
+    const duel = page.locator('.battle-vs[data-count="2"]');
     for (const response of ["やめる", "挑む"]) {
       await badge.tap();
       await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
+      if (response === "挑む") {
+        await duel.waitFor();
+        assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+        await duel.tap();
+      }
       await waitScene(page, "map");
+      assert.equal(await duel.count(), 0);
       assert.deepEqual(await progress(), before);
       assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
     }
