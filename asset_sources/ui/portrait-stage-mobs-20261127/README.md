@@ -244,3 +244,20 @@ mukaiとドバイにそれぞれ12人を加え、tonariと同じ30パターン�
 - `guest-*` 15件: `asset_sources/ui/tonari-floor-20261120/originals/` の512px原画（背景マゼンタを透過）から。`guest-reader` は従来どおり `tonari-reader-1-original.webp` から。
 - 名あり客14件: 会話でも使う顔アイコン（`img/ui/face_icons/`）は変えず、店番専用の切り出しを `remake/img/ui/tonari-floor/visitors/<charId>.webp` に置いた（新版の立ち絵から）。標準に収まっている5人（組長・スティーブ・ヴォルク・ダ・シルヴァ・王煙楼）は顔アイコンのまま。ヌールは店番が旧画風の `face_noor` を流用していたので、新版の立ち絵から切った（#4974 のオーナー決定「本人の立ち絵から抜き取る」）。
 - 標準から外れたまま残したもの: `buzzcut-senpai`（2026-12-07 にオーナーが目視で位置を直したばかりなので触らない。目線38%）。ひよりは高い位置の結い髪が頭頂になるため、頭頂0pxで顔高69%・目線56%（どちらも許容内）。
+
+## 卓で似て見える一般客の描き分け（2026-12-12、#5227）
+
+3店舗の一般客90人を丸い窓で比較した。似ていた17組のうち18人を描き直し、tonari の3卓が茶髪のポニーテールの時、5卓の「黄緑パーカー隊長」は短い金髪と緑のヘアバンドで区別できるようにした。既存の絵のIDと来店図鑑の記録は維持した。
+
+原画は OpenAI の画像生成で作成した透過PNG 2枚（各1254×1254）。同じ店番の旧アイコン4枚（`tonari-walkers-a-1`、`tonari-students-b-1`、`dubai-majlis-a-3`、`mukai-coffee_lover-3`）を線と塗りの見本にし、正面向きの大人の胸像を3列3段で生成した。髪の外形、帽子の種類、額の見え方、顔まわりの小物を変えて、暗くなる注文画面でも区別できるようにした。
+
+次の表は原画の左上から右下へ順に並ぶゲーム用ID。切り出し位置は原画左上を原点とする正方形の左上座標と一辺の長さ（px）。隣のマスを含まないように外側を透明にし、256×256の透過WebPに縮小した。格納先は `remake/previews/portrait-stage/img/mob/`。
+
+| 原画 | 段 | 左 | 中 | 右 |
+| --- | --- | --- | --- | --- |
+| [customers-5227-1.png](customers-5227-1.png) | 上 | `tonari-walkers-a-1` (8, -15, 427) | `tonari-students-b-1` (405, -25, 436) | `tonari-walkers-a-2` (832, -10, 421) |
+| [customers-5227-1.png](customers-5227-1.png) | 中 | `tonari-elder-2` (4, 395, 423) | `dubai-majlis-b-1` (415, 391, 417) | `mukai-office-2` (830, 391, 431) |
+| [customers-5227-1.png](customers-5227-1.png) | 下 | `mukai-remote-4` (3, 810, 427) | `mukai-coffee_lover-3` (406, 801, 435) | `dubai-business-3` (847, 810, 393) |
+| [customers-5227-2.png](customers-5227-2.png) | 上 | `tonari-talkers-b-2` (15, -15, 414) | `mukai-new_tokyo-1` (427, 8, 404) | `mukai-remote-2` (837, -7, 405) |
+| [customers-5227-2.png](customers-5227-2.png) | 中 | `mukai-night_pair-a-2` (15, 390, 404) | `tonari-train-b-2` (435, 411, 385) | `dubai-pair_tour-b-2` (840, 390, 410) |
+| [customers-5227-2.png](customers-5227-2.png) | 下 | `mukai-after_work-b-2` (18, 810, 408) | `dubai-majlis-b-2` (416, 807, 423) | `tonari-first-1` (826, 814, 428) |

@@ -64,6 +64,17 @@ try {
   // 外側のステージも縮む画面で、影と最終カットインの実際の顔位置が一致する。
   // 立ち絵の両目の中心は画風ごとの測定値（data/portrait_metrics.json の characters と styles.new）。表示中の絵の画風で選ぶ。
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      // 描画が遅れて影の拡大が予定時刻に終わらない場合を再現する。
+      if (this.matches(".ci-tr-sil") && Array.isArray(frames) && frames.some(frame => frame.transform)) {
+        return animate.call(this, frames, { ...options, delay: options.delay + 700 });
+      }
+      return animate.call(this, frames, options);
+    };
+    window.restoreIntroAnimation = () => { Element.prototype.animate = animate; };
+  });
   for (const { id, viewport, standingFace, graphicFace } of [
     { id: "naru", viewport: { width: 844, height: 474 }, standingFace: { classic: 450.5, new: 430 }, graphicFace: 464 },
     { id: "ayatori", viewport: { width: 390, height: 844 }, standingFace: { classic: 421.5, new: 419.5 }, graphicFace: 528 },
@@ -85,6 +96,7 @@ try {
     assert(Math.abs(faceGap) < 2, `${id}/${viewport.width}: 影とカットインの顔がずれる（${faceGap}px）`);
     await page.waitForFunction(() => document.getElementById("status").textContent.startsWith("再生終了"), null, { timeout: 20000 });
   }
+  await page.evaluate(() => window.restoreIntroAnimation());
   // お姉さんの初登場: スマホでも形の変化が出て、終了後に会話へ戻る。
   await page.setViewportSize({ width: 852, height: 393 });
   await page.selectOption("#character", "oneesan");

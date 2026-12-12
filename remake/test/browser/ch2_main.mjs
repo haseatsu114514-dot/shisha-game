@@ -453,11 +453,12 @@ await suite('ch2-main', async check => {
     });
     assert.equal(await page.evaluate(() => window.__ryujiShopStatus().tag), '本日定休日');
     // PFC19: まず「撮る（400円）」→ あげはが居合わせた知り合いとの2ショットを勧める → 相手を選ぶ
-    await page.locator('[data-test="purikura-shoot"]').click();
-    await page.locator('[data-test="purikura-with-kumicho"]').waitFor();
-    assert.equal(await page.locator('[data-test^="purikura-with-"]').count(), 1);
-    await page.locator('[data-test="purikura-with-kumicho"]').click();
-    await page.locator('[data-test="purikura-doodle-self"]').click();
+    await page.locator('[data-test="vt-purikura-shoot"]').click();
+    await page.locator('[data-test="vt-purikura-with-kumicho"]').waitFor();
+    assert.equal(await page.locator('[data-test^="vt-purikura-with-"]').count(), 1);
+    await page.locator('[data-test="vt-purikura-with-kumicho"]').click();
+    await page.locator('[data-test="pks-start"]').tap();
+    await page.locator('[data-test="pks-shoot"]').tap();
     const layer = page.locator('[data-test="pks-layer"]');
     await layer.locator('xpath=..').locator('.pkd-portraits').waitFor();
     await page.locator('[data-test="pks-tab-stamp"]').click();
@@ -490,13 +491,14 @@ await suite('ch2-main', async check => {
     assert(trace.some(row => row.text?.includes('左右の高さ')));
     await page.evaluate(() => { __remake.state.slot = 1; void window.__offerPhoto(); });
     assert.equal(await page.evaluate(() => window.__ryujiShopStatus().tag), '本日定休日');
-    await page.locator('[data-test="purikura-shoot"]').click();
-    await page.locator('[data-test="purikura-solo"]').waitFor();
-    assert.equal(await page.locator('[data-test^="purikura-with-"]').count(), 0, 'A past visitor is not a current guest');
-    await page.locator('[data-test="purikura-solo"]').click();
-    // 受け取りの画面から「自分でらくがき」（VPO22〜VPO24・PFC25 を統合）: 背景の柄・持ち込みの台（小道具）・機材のスタンプ
-    await page.locator('[data-test="purikura-doodle-self"]').click();
-    await page.locator('[data-test="pks-bg-leopard"]').click();
+    await page.locator('[data-test="vt-purikura-shoot"]').click();
+    await page.locator('[data-test="vt-purikura-solo"]').waitFor();
+    assert.equal(await page.locator('[data-test^="vt-purikura-with-"]').count(), 0, 'A past visitor is not a current guest');
+    await page.locator('[data-test="vt-purikura-solo"]').click();
+    // 撮影前に背景を選び、撮影後に持ち込みの台と機材のスタンプを置く。
+    await page.locator('[data-test="pks-start"]').tap();
+    await page.locator('[data-test="pks-bg-leopard"]').tap();
+    await page.locator('[data-test="pks-shoot"]').tap();
     await page.locator('[data-test="pks-tab-rig"]').click();
     await page.locator('[data-test="pks-rig"]').selectOption("home_rig_set");
     await page.locator('[data-test="pks-tab-stamp"]').click();
@@ -507,7 +509,7 @@ await suite('ch2-main', async check => {
     assert(await page.evaluate(() => __photoTrace.some(row => row.text?.includes('うちですらやったことないのに'))));
     assert.equal(await page.evaluate(() => __remake.state.money), 12345 - 800, 'Each completed repeat photo costs 400 yen');
     await page.evaluate(() => { __remake.state.slot = 2; void window.__offerPhoto(); });
-    await page.locator('[data-test="purikura-skip"]').click();
+    await page.locator('[data-test="vt-purikura-skip"]').click();
     await page.waitForFunction(() => window.__photoDone);
     v = await page.evaluate(() => structuredClone(__remake.state));
     assert.equal(v.money, 12345 - 800, 'Declining does not charge for a photo');
@@ -524,7 +526,10 @@ await suite('ch2-main', async check => {
     });
     assert.deepEqual(await page.evaluate(() => __unknownPhotoGuests), [], 'Unacquainted guests are excluded');
     assert.equal(await page.evaluate(() => { __remake.state.day += 1; return window.__ryujiShopStatus().ok; }), true);
-  }, { pageEntry: `${baseURL}${baseURL.includes('?') ? '&' : '?'}look=classic` });
+  }, {
+    pageEntry: `${baseURL}${baseURL.includes('?') ? '&' : '?'}look=vertical&verticalOnly=1`,
+    pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  });
 
   // DS風は廃止（横画面一本化）。いちばん小さい横持ち（568×320）の通常表示で、地図と店頭の操作が収まることを確かめる。
   await check('small-landscape-city-map-and-stop-controls', async page => {

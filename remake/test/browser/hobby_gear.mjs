@@ -46,16 +46,12 @@ async function axeThrow(page) {
   await axePhase(page, "choice");
   // 2026-11-13: 狙いは的のタップで横→縦の針を止める（投げる時だけ上へ弾く）
   await stanceAt(page); await axePhase(page, "power");
-  // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、適正の速さで弾く
   await flickFromHandle(page);
   await axePhase(page, "result"); await page.locator(t('axe-action') + ':not([disabled])').click();
 }
 
 await suite("hobby-gear", async check => {
   await check("axe-bar-hatchet", async page => {
-    // 的の絵は Git LFS。取得していない手元でも同じ確認ができるよう、1×1のWebPで代える（絵の中身はこの確認に関係しない）。
-    await page.route("**/ui/axe_throw/target_board_watl_c_800.webp", route => route.fulfill({ contentType: "image/webp",
-      body: Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64") }));
     await setup(page, { chapter: 1, day: 5, slot: 1, money: 20000 },
       { _axe_bar_rumor_done: true, _hiyori_meeting_done: true, _axe_lesson_done: true });
     await page.evaluate(async () => {
@@ -78,7 +74,7 @@ await suite("hobby-gear", async check => {
     await page.waitForTimeout(350);
     await page.locator('[data-test="axe-action"]:not([disabled])').click();
     await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === "horizontal");
-    await page.waitForFunction(() => /マイ斧で揺れ−10%/.test(document.querySelector('[data-test="axe-steadiness"]')?.textContent || ""));
+    await page.waitForFunction(() => /マイ斧で針が10%ゆっくり/.test(document.querySelector('[data-test="axe-steadiness"]')?.textContent || ""));
     await page.evaluate(() => G.abort.abort());
     await page.evaluate(() => G.flow);
     assert.equal((await saved(page)).money, 15000, "途中でやめた3投の代金は払わない");
@@ -193,6 +189,7 @@ await suite("hobby-gear", async check => {
     await frame.waitFor();
     assert.equal(new URL(await frame.getAttribute("src")).searchParams.get("phones"), "1");
     const inside = page.frameLocator(t("dj-frame"));
+    await inside.locator("#title-start").click();
     await inside.locator("#set-gear").waitFor();
     assert.equal(await inside.locator("#set-gear").innerText(), "ヘッドホン：▶の判定が¼拍広い（PERFECT 1.5倍）");
     await page.evaluate(() => G.abort.abort());

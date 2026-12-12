@@ -30,19 +30,9 @@
           "text": "（チェキ？ 推し？ ……tonariとは、ずいぶん違うな）"
         },
         {
-          "type": "choice",
-          "prompt": "店の空気について聞かれている",
-          "id": "minto_first_air",
-          "choices": [
-            {
-              "text": "ちょっと緊張してきた",
-              "next": "air_shy"
-            },
-            {
-              "text": "ノリを観察してみる",
-              "next": "air_watch"
-            }
-          ]
+          "speaker": "",
+          "face": "",
+          "text": "深呼吸ひとつ。カウンター側の席に、そっと腰を下ろした。"
         },
         {
           "speaker": "minto",
@@ -338,30 +328,6 @@
         }
       ],
       "branches": {
-        "air_shy": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（ちょっと圧倒されるけど……まずは、一服してみよう）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "深呼吸ひとつ。カウンター側の席に、そっと腰を下ろした。"
-          }
-        ],
-        "air_watch": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（チェキに指名、推しメン……。システムが完成されてる。これも1つの『店』の形か）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "観察しているうちに、少しだけ場の空気に慣れてきた。"
-          }
-        ],
         "taste_shibui": [
           {
             "speaker": "hajime",
@@ -588,19 +554,9 @@
           "text": "あとねっ♡ みんとのチャームポイント、教えてあげよっか？"
         },
         {
-          "type": "choice",
-          "prompt": "チャームポイントについて聞かれている",
-          "id": "minto_second_charm",
-          "choices": [
-            {
-              "text": "チャームポイント？",
-              "next": "charm_ride"
-            },
-            {
-              "text": "（話の展開が早い……！）",
-              "next": "charm_dizzy"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "チャームポイント……？"
         },
         {
           "speaker": "minto",
@@ -763,26 +719,7 @@
             "text": "（……この前の雑談、覚えてたんだ）"
           }
         ],
-        "cb_none": [],
-        "charm_ride": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "チャームポイント……？"
-          }
-        ],
-        "charm_dizzy": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（話の展開が早い……！ でも、乗るしかないんだろうな）"
-          },
-          {
-            "speaker": "minto",
-            "face": "smile",
-            "text": "はいそこ、ちゃんとついてきて♡"
-          }
-        ]
+        "cb_none": []
       },
       "metadata": {
         "flavor_lesson": {

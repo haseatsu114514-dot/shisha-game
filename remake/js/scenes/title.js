@@ -1,4 +1,5 @@
 // タイトル画面。
+import { portraitOnly } from "../core/portrait-mode.js";
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
@@ -37,10 +38,9 @@ let titleRevision = 0;
  * リリース前に消す: remake/js/dev/ を消すときに、この関数と下の呼び出しも消す（README・debug-panel.js の注記）。
  */
 const DEBUG_TAPS = 5;
-function debugTapToggle(node) {
-  if (!node?.addEventListener) return;
+function createDebugTap() {
   let taps = 0, timer = 0;
-  node.addEventListener("click", () => {
+  return () => {
     taps += 1;
     clearTimeout(timer);
     timer = setTimeout(() => { taps = 0; }, 1500);
@@ -58,7 +58,7 @@ function debugTapToggle(node) {
       toast("デバッグの道具を消します");
       setTimeout(() => location.reload(), 900);
     }
-  });
+  };
 }
 
 function buildLabel() {
@@ -198,6 +198,7 @@ export async function openNextCycleOptions(meta) {
 // メニューを閉じて描き直した時は、直前に選んでいた行へ戻す（設定を閉じたら CONFIG のまま）。
 let cursorTest = null;
 let keepCursor = false;
+let storageBound = false;
 let keysBound = false;
 let titleLive = () => false; // いま出ているタイトルが操作を受け付けているか（showTitle が差し替える）
 let refreshTitleSaves = () => {};
@@ -215,13 +216,18 @@ function setCursor(nodes, node, { focus = false, sound = false } = {}) {
   if (focus) node.focus?.({ preventScroll: true });
 }
 
-function bindTitleKeys() {
-  if (keysBound || typeof document.addEventListener !== "function") return;
-  keysBound = true;
+function bindTitleStorage() {
+  if (storageBound || typeof window.addEventListener !== "function") return;
+  storageBound = true;
   window.addEventListener("storage", (event) => {
     if (!titleLive() || (event.key !== null && !SAVE_SLOTS.some(slot => slot.key === event.key))) return;
     refreshTitleSaves();
   });
+}
+
+function bindTitleKeys() {
+  if (keysBound || typeof document.addEventListener !== "function") return;
+  keysBound = true;
   document.addEventListener("keydown", (e) => {
     if (!titleLive() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     // 確認・設定などの小窓や会話を開いている間は、そちらの操作（タイトルの上に重なる画面へ行くはずのキーを奪わない）
@@ -273,39 +279,29 @@ function overwriteProgressText(entry) {
   return `現在の進行${progress}が新しいオートセーブに置き換わります。`;
 }
 
+// #5186: showScreen の差し替えに合わせて、縦タイトルのデータも入れ替える。
+// 小窓・端末回転の間は残し、別の画面に移った後は古い操作や絵を参照しない。
+const verticalTitles = new WeakMap();
+export function getVerticalTitle() {
+  return verticalTitles.get(layers.screen.firstElementChild);
+}
+
 export function showTitle(preparedArt = null) {
+  const direct = portraitOnly() || document.documentElement?.dataset.look === "vertical"
+    && new URLSearchParams(location.search).get("verticalTitle") === "1";
   const revision = ++titleRevision;
   let leaving = false;
   const current = () => !leaving && revision === titleRevision && document.body.dataset.screen === "title";
   const refresh = () => { if (current()) { keepCursor = true; showTitle(); } };
   titleLive = current;
   layers.hud.classList.remove("show");
+  // 共通の静止背景はギャラリーの角や場面転換で見えるため、どちらでも用意する。
   setBg(bgUrl("bg_title"), { instant: true });
   playBgm("title");
   let latest = peekResumeSaveEntry();
   const cycleMeta = readCycleMeta();
   const cyclePkg = startPackageFromMeta(cycleMeta);
-  const menu = el("nav.title-menu");
-  const rows = []; // メニューの行（作った順）
-  // 押した行は一瞬光らせる（.is-picked。確認や煙の幕が出る前から、押せたことが分かる）。
-  const item = (en, ja, fn, test, disabled = false, note = "") => {
-    const node = el("button.title-item", {
-      disabled: disabled || null, dataset: { test },
-      onclick: () => {
-        if (!current()) return;
-        setCursor(rows, node);
-        SE.uiDecide?.(); node.classList.add("is-picked"); fn();
-      },
-      onpointerenter: (e) => { if (e.pointerType !== "touch") setCursor(rows, node, { sound: !e.buttons }); },
-      onfocus: () => setCursor(rows, node, { sound: node.matches(":focus-visible") }),
-    }, [
-      el("span.ti-en", { text: en }),
-      el("span.ti-ja", { text: ja }),
-      ...(note ? [el("span.ti-note", { text: note })] : []),
-    ]);
-    rows.push(node);
-    return node;
-  };
+  const item = (en, ja, run, test, disabled = false, note = "") => ({ en, ja, run, test, disabled, note });
   const loadGame = async (initialSlot) => {
     if (!current()) return;
     let chapter;
@@ -362,9 +358,10 @@ export function showTitle(preparedArt = null) {
     ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
     : [];
   const galleryItem = item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery");
+  let dataButton;
   const onlineAction = import("./cloud-save.js").then(async cloud => {
     const open = await cloud.titleCloudSaveAction();
-    return open ? () => open(dataItem) : null;
+    return open ? () => open(dataButton) : null;
   }).catch(() => null);
   const dataItem = item("DATA", "引き継ぎ&バックアップ", async () => {
     // 接続設定の取得が遅い場合も、端末の引き継ぎは先に使える。
@@ -376,15 +373,68 @@ export function showTitle(preparedArt = null) {
     clearTimeout(timeout);
     if (current() && !layers.modal.classList.contains("show")) await openSaveTransfer({ onlineAction: openOnline });
   }, "title-save-transfer");
-  menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
+  const items = [newItem, ...cycleItems, continueItem, ...extraItems,
     galleryItem,
     dataItem,
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
-  );
+  ];
+  const art = preparedArt || currentArt || pickTitleArt();
+  bindTitleStorage();
+  if (direct) {
+    // #screen には場面の寿命を表す印だけ置く。横タイトルのボタン・キー処理・登場演出は作らない。
+    const owner = el("div", { hidden: true, dataset: { verticalTitle: "" } });
+    const model = {
+      items, revision: 0, version: buildLabel(), tapVersion: createDebugTap(),
+      logo: imgFileUrl("ui/ui_title_logo_rich.webp"), artUrl: "",
+      choose(row) {
+        if (!current() || row.disabled || layers.modal.classList.contains("show")) return;
+        SE.uiDecide?.();
+        row.run();
+      },
+    };
+    // クラウド処理の間は DATA を無効にする。小窓で縦ボタンが外れてもタイトル自体は有効。
+    dataButton = {
+      get isConnected() { return owner.isConnected && current(); },
+      set disabled(value) { dataItem.disabled = value; model.revision++; },
+    };
+    refreshTitleSaves = () => {
+      latest = peekResumeSaveEntry();
+      continueItem.disabled = !latest;
+      continueItem.note = saveHeadline(latest?.data);
+      model.revision++;
+    };
+    verticalTitles.set(owner, model);
+    showScreen("title", owner);
+    displayArt(loaded => { model.artUrl = loaded.url; model.revision++; });
+    return;
+  }
+
+  const menu = el("nav.title-menu");
+  const rows = []; // メニューの行（作った順）
+  // 押した行は一瞬光らせる（.is-picked。確認や煙の幕が出る前から、押せたことが分かる）。
+  for (const { en, ja, run, test, disabled, note } of items) {
+    const node = el("button.title-item", {
+      disabled: disabled || null, dataset: { test },
+      onclick: () => {
+        if (!current()) return;
+        setCursor(rows, node);
+        SE.uiDecide?.(); node.classList.add("is-picked"); run();
+      },
+      onpointerenter: (e) => { if (e.pointerType !== "touch") setCursor(rows, node, { sound: !e.buttons }); },
+      onfocus: () => setCursor(rows, node, { sound: node.matches(":focus-visible") }),
+    }, [
+      el("span.ti-en", { text: en }),
+      el("span.ti-ja", { text: ja }),
+      ...(note ? [el("span.ti-note", { text: note })] : []),
+    ]);
+    rows.push(node);
+    menu.append(node);
+  }
 
   // カーソルの初期位置。決定を押すだけで本編へ入れるよう、いちばん使う行に置く。
   const byTest = (test) => rows.find((n) => n.dataset.test === test && !n.disabled);
-  const continueRow = continueItem;
+  dataButton = byTest("title-save-transfer");
+  const continueRow = rows.find(row => row.dataset.test === "title-continue");
   refreshTitleSaves = () => {
     latest = peekResumeSaveEntry();
     continueRow.disabled = !latest;
@@ -400,7 +450,6 @@ export function showTitle(preparedArt = null) {
   setCursor(rows, remembered || byTest("title-continue") || byTest("title-new"));
   bindTitleKeys();
 
-  const art = preparedArt || currentArt || pickTitleArt();
   // メニューを閉じただけの再描画（同じ絵の使い回し）は、フェードを繰り返さずそのまま置く。
   const reused = art === currentArt && document.body.dataset.screen === "title";
   const artNode = el("div.title-art", { "aria-hidden": "true", dataset: { character: art.character } });
@@ -435,7 +484,7 @@ export function showTitle(preparedArt = null) {
     }, true);
     globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1650); // 行の登場（0.85s + 段差 + 0.34s）が終わるまで待つ
   }
-  debugTapToggle(root.querySelector(".title-ver"));
+  root.querySelector(".title-ver")?.addEventListener("click", createDebugTap());
   showScreen("title", root);
   const brand = root.querySelector(".title-brand");
   const fallback = el("strong.title-logo-fallback", { text: "水煙前線 — EN:CODE", hidden: true });
@@ -445,10 +494,7 @@ export function showTitle(preparedArt = null) {
   logo.addEventListener("error", fallbackLogo);
   if (logo.complete && !logo.naturalWidth) fallbackLogo();
   const requested = performance.now();
-  const place = (loaded) => {
-    // 幕の終了待ちでrootが未接続のときも、そのrootへ絵を準備する。
-    if (revision !== titleRevision) return;
-    currentArt = loaded;
+  displayArt(loaded => {
     artNode.dataset.character = loaded.character;
     artNode.dataset.art = loaded.file;
     artNode.style.backgroundImage = `url("${loaded.url}")`;
@@ -465,10 +511,19 @@ export function showTitle(preparedArt = null) {
     artNode.addEventListener("animationend", (e) => {
       if (e.animationName === "title-art-in" && timing._animStart != null) timing.animMs = Math.round(performance.now() - timing._animStart);
     });
-    loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
-  };
-  if (art.ready) place(art);
-  else prepareTitleArt(art).then(place);
+  });
+
+  function displayArt(render) {
+    const place = loaded => {
+      // 幕の終了待ちで未接続の場合も準備し、後から開いたタイトルには適用しない。
+      if (revision !== titleRevision) return;
+      currentArt = loaded;
+      render(loaded);
+      loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
+    };
+    if (art.ready) place(art);
+    else prepareTitleArt(art).then(place);
+  }
 }
 
 export async function openConfig(opts = {}) {

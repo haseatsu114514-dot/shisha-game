@@ -189,11 +189,11 @@ async function continueDayOne() {
         if (!await scene("remake_ch2_delivery_offer", bgUrl("bg_tonari_inside", "day"))) return;
         acceptChapterTwoDeliveries(state); save();
       }
-      // 電車で隣町へ。暗転中に駅前へ替える（駅前の絵が読めないときは昼の地図）。
+      // 電車で隣町へ。車窓で覆っている間に駅前へ替える（駅前の絵が読めないときは昼の地図）。
       await trainRide(async () => {
         const ready = await imageReady(STATION, 15000);
         if (current(owner)) await setBg(ready ? STATION : MAP.day, { instant: true });
-      });
+      }, { to: "widehanga", tone: "day" });
       if (!current(owner)) return;
       await checkpoint("arrival");
     } else if (stage === "arrival") {
@@ -209,7 +209,7 @@ async function continueDayOne() {
     } else if (stage === "return") {
       if (!await scene("ch2_city_return", MAP.night)) return;
       void preloadBgm("tonari");
-      await trainRide(() => setBg(bgUrl("bg_tonari_inside", "night"), { instant: true }));
+      await trainRide(() => setBg(bgUrl("bg_tonari_inside", "night"), { instant: true }), { to: "home", tone: "night" });
       if (!current(owner)) return;
       state.slot = 1;
       await checkpoint("tonari");

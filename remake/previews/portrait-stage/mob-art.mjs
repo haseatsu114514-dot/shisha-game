@@ -17,31 +17,31 @@ function portraits(venue, groups) {
 
 export const MOB_ART = {
   tonari: portraits("tonari", {
-    first: ["茶髪ボブの方", "黒髪マッシュ"],
+    first: ["水色の髪留め", "黒髪マッシュ"],
     worker: ["定時の青シャツ", "斜め前髪の方"],
     "train-a": ["灰色帽の方", "ベージュ帽の方"],
-    "train-b": ["センター分け", "黒髪ロングの方"],
+    "train-b": ["センター分け", "青いヘッドホン"],
     reader: ["丸眼鏡の読書班", "茶髪で眼鏡の方"],
     "walkers-a": ["黄緑パーカー隊長", "紫パーカーの方"],
     "walkers-b": ["短髪の方", "黄色い上着の方"],
     nose: ["お団子ヘアの方", "あごひげの方"],
     "students-a": ["くせ毛の方", "茶髪ウェーブ"],
-    "students-b": ["薄グレー帽", "黒キャップの方"],
+    "students-b": ["橙のニット帽", "黒キャップの方"],
     "talkers-a": ["長い茶髪の方", "口ひげの語り手"],
-    "talkers-b": ["耳かけボブ", "赤い上着の方"],
+    "talkers-b": ["耳かけボブ", "ピンクの巻き髪"],
     elder: ["中折れ帽の方", "紺のバケハ"],
     "friends-a": ["茶髪ポニーの方", "高い結び髪の方"],
     "friends-b": ["黄色リボン係", "青ジャケット"],
   }),
   mukai: portraits("mukai", {
-    remote: ["黒縁ノマド", "結び髪に眼鏡", "白縁メガネ", "編み込みノマド"],
-    office: ["スーツの方", "茶髪ショート", "えんじネクタイ", "青タイの方"],
+    remote: ["黒縁ノマド", "赤い眼鏡の方", "白縁メガネ", "三つ編みの方"],
+    office: ["スーツの方", "赤毛のショート", "えんじネクタイ", "青タイの方"],
     "after_work-a": ["黒キャップの方", "カーキ帽の方", "赤ニット隊員"],
-    "after_work-b": ["黒髪ボブの方", "ウェーブ髪の方", "紫ボブ"],
+    "after_work-b": ["黒髪ボブの方", "白髪交じりの方", "紫ボブ"],
     coffee_lover: ["珈琲ニット帽", "赤ベレー帽の方", "珈琲探偵", "白ベレー"],
-    new_tokyo: ["前髪ボブの方", "ラフな茶髪の方", "お忍びフード"],
+    new_tokyo: ["お団子ふたつ", "ラフな茶髪の方", "お忍びフード"],
     critic: ["香り審査員", "黒髪お団子", "銀縁の通"],
-    "night_pair-a": ["長めポニテ", "高い結び髪の方", "深夜の赤ボブ"],
+    "night_pair-a": ["長めポニテ", "金髪の方", "深夜の赤ボブ"],
     "night_pair-b": ["黒髪ロングの方", "紺ロング", "青メッシュ"],
   }),
   dubai: portraits("dubai", {
@@ -50,21 +50,55 @@ export const MOB_ART = {
     local_regular: ["白グトラ", "赤白グトラ", "白ショール", "茶グトラ"],
     vip: ["なでつけ髪", "黒ショール", "社長（仮）", "えんじ服"],
     "majlis-a": ["金の耳飾りの方", "黒い結び髪の方", "ゆる巻き髪"],
-    "majlis-b": ["茶髪ロングの方", "黒髪ウェーブ", "細ひげさん"],
+    "majlis-b": ["緑のヒジャブ", "えんじのターバン", "細ひげさん"],
     "pair_tour-a": ["金髪の地図係", "高いお団子の方", "緑ヘアバンド"],
     "pair_tour-b": ["赤毛の方", "カール髪の方", "銀髪ボブ"],
-    business: ["スーツで一服の方", "横分けひげ", "砂色外回り"],
+    business: ["スーツで一服の方", "横分けひげ", "金縁の眼鏡"],
   }),
 };
+
+function drawPortrait(list, seed, guest, seen) {
+  let hash = 2166136261;
+  for (const ch of `${seed}/${guest.id}`) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+  return weightedGuest(list, (hash >>> 0) / 4294967296, ({ id, weight }) => seen && !Object.hasOwn(seen, id) ? weight * 2 : weight);
+}
 
 /** 営業の種と客IDで、今までと同じ顔のパターンを選ぶ。呼び名もその顔に揃える。 */
 export function mobPortrait(venue, seed, guest, seen) {
   if (!guest || guest.charId) return null;
   const list = MOB_ART[venue]?.[guest.art || guest.kind];
-  if (!list?.length) return null;
-  let hash = 2166136261;
-  for (const ch of `${seed}/${guest.id}`) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
-  return weightedGuest(list, (hash >>> 0) / 4294967296, ({ id, weight }) => seen && !Object.hasOwn(seen, id) ? weight * 2 : weight);
+  return list?.length ? drawPortrait(list, seed, guest, seen) : null;
+}
+
+/** 営業ごとの割り当て。退店後も会話の顔は残し、重複を避けるのは着席中の客だけ。 */
+export function assignMobPortraits({ venue, seed, guests, tables }, seen, portraits) {
+  const seated = new Set(tables.map(({ guestId }) => guestId));
+  const taken = new Set([...seated].map((id) => portraits.get(id)?.id));
+  const available = (face) => !taken.has(face.id);
+  const assign = (guest, face) => {
+    portraits.set(guest.id, face);
+    taken.add(face.id);
+  };
+  // 同時に何人か来た時も、先に全員の元の抽選を尊重する。卓の並びには依存しない。
+  const collisions = [];
+  const arrivals = Object.values(guests).filter((g) => seated.has(g.id) && !portraits.has(g.id));
+  for (const guest of arrivals.sort((a, b) => a.arrive - b.arrive)) {
+    const face = mobPortrait(venue, seed, guest, seen);
+    if (!face) continue; // 本編の人物、変わった客は専用の顔
+    if (available(face)) assign(guest, face);
+    else collisions.push(guest);
+  }
+  const overflow = [];
+  for (const guest of collisions) {
+    const own = MOB_ART[venue][guest.art || guest.kind].filter(available);
+    if (own.length) assign(guest, drawPortrait(own, seed, guest, seen));
+    else overflow.push(guest);
+  }
+  // 評判で同じ種類の客が顔の枚数を超えた時だけ、同じ店の他の一般客の絵を借りる。
+  for (const guest of overflow) {
+    const pool = Object.values(MOB_ART[venue]).flat().filter(available);
+    assign(guest, drawPortrait(pool, seed, guest, seen));
+  }
 }
 
 const MOB_DIR = new URL("../previews/portrait-stage/img/mob/", imgFileUrl(""));

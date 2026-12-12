@@ -2,6 +2,7 @@
 // テロップ・札・返事。下画面＝補助ボタンの段と輪の十字キー・丸ボタンで、どの場面でも同じ位置に置く（指を置いたまま遊べるように）。
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
+import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
 import { installPressFeel } from "./press-feel.js";
@@ -392,4 +393,4 @@ export const cssUrl = (value) => {
 };
 
 export const textOf = (node) => node?.textContent?.replace(/\s+/g, " ").trim() || "";
-export const shown = (node) => !!node && node.getClientRects().length > 0;
+export const shown = sourceVisible;

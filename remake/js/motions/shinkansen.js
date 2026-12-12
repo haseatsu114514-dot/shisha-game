@@ -2,7 +2,7 @@
 // 復路（東京→地元・ch3_home_customer の直前）で共通の車窓を使う。新しい素材は使わず、
 // 既存のモーション基盤（transition-kit / mg-kit / stage）だけで組む。
 import { SE } from "../core/audio.js";
-import { svg, stageSvg, move, EASE } from "../core/transition-kit.js";
+import { svg, stageSvg, move, EASE, calmFlash } from "../core/transition-kit.js";
 import { el, sleep } from "../core/util.js";
 import { smokeOut } from "../core/transitions.js";
 import { MONO } from "../core/mg-kit.js";
@@ -139,38 +139,43 @@ export const b = a;
 
 const CAR_ART = new URL("../../img/backgrounds/bg_ch3_train_arrival.webp", import.meta.url).href;
 // 絵の窓の輪郭（絵に対する %）。左の縁は上から下へ、そこから窓の下の縁が右下へ下がる
-const CAR_WINDOW = [[33.4, 0], [100, 0], [100, 83], [86, 75.5], [72, 68], [58, 60.6], [46, 54.4], [39, 50.6], [35.6, 47.6], [34.2, 43], [33.6, 30]];
-const WINDOW_CLIP = `polygon(${CAR_WINDOW.map(([x, y]) => `${x}% ${y}%`).join(", ")})`;
+const CAR_WINDOW = [[35.4, 0], [33.9, 7], [34.3, 30], [34.8, 43], [36.3, 47.3], [39, 49.8], [46, 53.5], [58, 59.9], [72, 67.4], [86, 74.9], [100, 82.4]];
+const WINDOW_CLIP = `polygon(${CAR_WINDOW.map(([x, y]) => `${x}% ${y}%`).join(", ")}, 100% 0%)`;
 /** 高さ y%（0〜83）での窓の左の縁（%） */
 function windowLeft(y) {
-  const edge = [[0, 33.4], [30, 33.6], [43, 34.2], [47.6, 35.6], [50.6, 39], [54.4, 46], [60.6, 58], [68, 72], [75.5, 86], [83, 100]];
-  for (let i = 1; i < edge.length; i++) {
-    const [y0, x0] = edge[i - 1], [y1, x1] = edge[i];
-    if (y <= y1) return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0 || 1);
+  for (let i = 1; i < CAR_WINDOW.length; i++) {
+    const [x0, y0] = CAR_WINDOW[i - 1], [x1, y1] = CAR_WINDOW[i];
+    if (y <= y1) return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
   }
   return 100;
 }
 
 /** 車窓の「流れ」の絵: 行ごとに窓の中の景色を横に縮めて色だけにし、横へ引き伸ばす（左右対称にして継ぎ目なく繰り返す） */
-async function streakTexture(img) {
-  if (!img.naturalWidth || typeof document === "undefined") return null;
-  const OW = 512, OH = 360, NW = 12;
+async function streakTextures(img) {
+  if (!img.naturalWidth || typeof document === "undefined") return [];
+  const OW = 512, OH = 360, NW = 16;
   const small = document.createElement("canvas");
-  small.width = NW * 2; small.height = OH;
+  small.width = NW; small.height = OH;
   const sc = small.getContext("2d");
   sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = "high";
-  for (let row = 0; row < OH; row++) {
+  for (let row = Math.floor(OH * 0.31); row < OH * 0.83; row++) {
     const y = Math.min(82, ((row + 0.5) / OH) * 100);
     const sx = Math.floor((Math.min(97, windowLeft(y) + 2.5) / 100) * img.naturalWidth);
     const sy = Math.floor((y / 100) * img.naturalHeight);
-    sc.drawImage(img, sx, sy, img.naturalWidth - sx, 1, 0, row, NW, 1);
-    sc.save(); sc.scale(-1, 1); sc.drawImage(img, sx, sy, img.naturalWidth - sx, 1, -NW * 2, row, NW, 1); sc.restore();
+    // 近い防音壁の斜めの白線は横にぼかす。線のまま折り返すと大きな山形が走ってしまう。
+    const width = Math.max(2, Math.min(NW, Math.round(46 - y)));
+    sc.drawImage(img, sx, sy, img.naturalWidth - sx, img.naturalHeight / OH, 0, row, width, 1);
+    if (width < NW) sc.drawImage(small, 0, row, width, 1, 0, row, NW, 1);
   }
   const c = document.createElement("canvas");
   c.width = OW; c.height = OH;
   const ctx = c.getContext("2d");
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(small, 0, 0, OW, OH);
+  ctx.drawImage(small, 0, 0, OW / 2, OH);
+  ctx.save();
+  ctx.scale(-1, 1);
+  ctx.drawImage(small, -OW, 0, OW / 2, OH);
+  ctx.restore();
   // 細い光と影の筋（速さの手がかり）。乱数の種は固定
   let seed = 7;
   const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -180,8 +185,21 @@ async function streakTexture(img) {
     ctx.fillRect(x, y, len, 1 + rand() * 2);
     if (x + len > OW) ctx.fillRect(x - OW, y, len, 1 + rand() * 2);
   }
-  const blob = await new Promise((r) => c.toBlob(r, "image/webp", 0.85));
-  return blob ? URL.createObjectURL(blob) : null;
+  // 毎フレーム拡大した層をマスクせず、遠近の境目のぼかしは小さな絵に焼き込む。
+  const strip = (stops) => {
+    const layer = c.cloneNode();
+    const dst = layer.getContext("2d");
+    dst.drawImage(c, 0, 0);
+    const fade = dst.createLinearGradient(0, 0, 0, OH);
+    for (const [y, a] of stops) fade.addColorStop(y, a ? "#000" : "transparent");
+    dst.globalCompositeOperation = "destination-in";
+    dst.fillStyle = fade;
+    dst.fillRect(0, 0, OW, OH);
+    return new Promise((r) => layer.toBlob(r, "image/webp", 0.85));
+  };
+  const near = strip([[0.42, 0], [0.51, 1]]);
+  const far = strip([[0.31, 0], [0.39, 1], [0.49, 1], [0.57, 0]]);
+  return Promise.all([far, near]);
 }
 
 /** 今見えている背景の写し（#bg のいちばん上の絵）。無ければ null */
@@ -196,54 +214,94 @@ function sceneCopy() {
   return copy;
 }
 
+const RUN = 3400;
+// 走行距離は 1 - (1 - t)²。ビル・家並み・線路・架線柱は同じ時間に減速し、近いほど長く進む。
+const BRAKE = "cubic-bezier(.333333,.666667,.666667,1)";
+
+function carriageMotion(train, poles, flick) {
+  if (calmFlash()) return;
+  // 等間隔の柱を同じ速さで動かす。後の柱ほど通過が遅くなり、停車前に最後の柱が窓を抜ける。
+  for (let i = 0; i < 4; i++) {
+    const pole = el("i.mo-shn-pole");
+    poles.append(pole);
+    const x = -400 - i * 2400;
+    move(pole, [x, x + 9600].map(px => ({ transform: `translateX(${px}px) skewX(4deg)` })), RUN, { easing: BRAKE });
+  }
+  move(flick, [{ opacity: 0, transform: "translateX(-70%)" }, { opacity: 0.85, offset: 0.5 },
+    { opacity: 0, transform: "translateX(70%)" }], RUN, { easing: BRAKE });
+  // 窓枠・景色・車内を一緒に揺らす。上下に露出する分だけ寄っておき、振幅と一緒に元へ戻す。
+  const sway = Array.from({ length: 16 }, (_, i) => {
+    const strength = (1 - i / 15) ** 1.5;
+    const y = i === 0 ? 0 : (i % 2 ? -1 : 1) * strength;
+    return { transform: `translateY(${y}px) scale(${1 + 0.004 * strength})`, easing: "ease-in-out" };
+  });
+  move(train, sway, 2800, { easing: "linear" });
+}
+
+// 往路は窓の寄りから、次の会話で実際に見える車内の構図へ引く。縦の上画面の高さは端末ごとに異なる。
+function settleIntoScene(node, view, frame) {
+  const bg = document.querySelector(".vt-bg .vt-bgimg");
+  if (!bg?.style.backgroundImage.includes(CAR_ART)) return;
+  const height = bg.getBoundingClientRect().height;
+  if (!height) return;
+  const scale = (height / node.getBoundingClientRect().height) * frame.H / H_;
+  const left = (frame.W - W_ * scale) / 2;
+  node.style.backgroundColor = "#0b0812";
+  view.classList.add("arriving");
+  // 題字の出始め（380ms）から数え、走り終わる直前に上下の操作画面を見せる。
+  move(view, [{ transform: view.style.transform }, { transform: `translateX(${left}px) scale(${scale})` }],
+    1420, { delay: 1460, easing: "cubic-bezier(.4,0,.28,1)" });
+  return move(node, [{ opacity: 1 }, { opacity: 0 }], 320, { delay: RUN - 380 - 320, easing: "ease-in-out" });
+}
+
 export async function c(mid, opts = {}) {
   const img = new Image();
   img.src = CAR_ART;
   await Promise.race([img.decode().catch(() => {}), sleep(1500)]);
-  const streak = await streakTexture(img).catch(() => null);
+  const streaks = (await streakTextures(img).catch(() => [])).map(blob => blob && URL.createObjectURL(blob));
   const outbound = opts.to !== "home"; // 往路は車内の場面に着く
-  const RUN = 3400, slowing = "cubic-bezier(.2,.55,.3,1)";
   try {
     await stagePlay("shinkansen", async (node) => {
       node.dataset.ride = outbound ? "outbound" : "inbound";
-      const lane = (cls) => el(`div.mo-shn-win.${cls}`, { style: { clipPath: WINDOW_CLIP } }, [el("i.mo-shn-run", streak ? { style: { backgroundImage: `url("${streak}")` } } : {})]);
-      const far = lane("far"), near = lane("near");
-      const pole = el("i.mo-shn-pole");
-      const poles = el("div.mo-shn-win.poles", { style: { clipPath: WINDOW_CLIP } }, [pole]);
+      const lane = (cls, streak) => el(`div.mo-shn-win.${cls}`, [el("i.mo-shn-run", streak ? { style: { backgroundImage: `url("${streak}")` } } : {})]);
+      const far = lane("far", streaks[0]), near = lane("near", streaks[1]);
+      const poles = el("div.mo-shn-win.poles");
       const flick = el("div.mo-shn-flick");
       const car = el("div.mo-shn-car", { style: { backgroundImage: `url("${CAR_ART}")` } });
-      const train = el("div.mo-shn-train", [car, far, near, poles, flick]);
+      const skyline = el("div.mo-shn-win.skyline", [car.cloneNode()]);
+      const outside = el("div.mo-shn-win", { style: { clipPath: WINDOW_CLIP } }, [skyline, far, near, poles]);
+      const train = el("div.mo-shn-train", [car, outside, flick]);
       const title = el("div.mo-ride-title.shn", { dataset: { test: "ride-title" } }, [el("small", { text: "新幹線 のぞみ" }), el("b", { text: DEST_LABEL[opts.to] ? `${DEST_LABEL[opts.to]}へ` : "のぞみ" }), el("i")]);
       const from = sceneCopy();
       // 縦画面の縦の舞台（720×H・VPO11）: 車内の絵（1280×720）を画面の高さいっぱいに置き、横は窓（絵の右寄り）を真ん中に見せる
-      const { W: FW, H: FH, portrait } = frameOf(node);
-      const k = FH / 720, focus = 0.62;
-      const view = portrait ? el("div.mo-shn-view", { style: { left: `${(FW / 2 - 1280 * focus * k).toFixed(1)}px`, transform: `scale(${k.toFixed(4)})` } }, [train]) : train;
+      const frame = frameOf(node);
+      const k = frame.H / H_, left = frame.W / 2 - W_ * 0.62 * k;
+      const view = frame.portrait ? el("div.mo-shn-view", { style: { transform: `translateX(${left}px) scale(${k})` } }, [train]) : train;
       node.append(view, title, ...(from ? [from] : []));
       // 1. 走っている車内へ。前の場面は煙のにじみでほどける（車内が覆っている間に裏で次の場面へ替える）
       SE.shinkansen?.(RUN / 1000);
-      move(near.firstChild, [{ transform: "translateX(0)" }, { transform: "translateX(72%)" }], RUN, { easing: slowing });
-      move(far.firstChild, [{ transform: "translateX(0)" }, { transform: "translateX(26%)" }], RUN, { easing: slowing });
-      move(near, [{ opacity: 1 }, { opacity: 1, offset: 0.66 }, { opacity: 0 }], RUN, { easing: "linear" });
-      move(far, [{ opacity: 0.75 }, { opacity: 0.75, offset: 0.6 }, { opacity: 0 }], RUN, { easing: "linear" });
-      // 架線の柱が窓を横切る影（だんだん間が空いて、遅くなる）
-      [[150, 150], [640, 170], [1220, 210], [1940, 300]].forEach(([at, ms]) => pole.animate([{ opacity: 0.34, transform: "translateX(358px) skewX(4deg)" }, { opacity: 0.34, transform: "translateX(1331px) skewX(4deg)" }], { duration: ms, delay: at, easing: "linear" }));
-      flick.animate([{ opacity: 0, transform: "translateX(-70%)" }, { opacity: 1, offset: 0.5 }, { opacity: 0, transform: "translateX(60%)" }], { duration: 560, iterations: 4, easing: "linear" });
-      car.animate([{ transform: "translateY(0)" }, { transform: "translateY(-1.5px)" }, { transform: "translateY(1.2px)" }, { transform: "translateY(0)" }], { duration: 260, iterations: 9, easing: "linear" });
+      move(skyline.firstChild, [{ transform: "translateX(-100px)" }, { transform: "translateX(0)" }], RUN, { easing: BRAKE });
+      for (const lane of [far, near]) {
+        move(lane.firstChild, [{ transform: "translateX(0)" }, { transform: `translateX(calc(100% - ${W_}px))` }], RUN, { easing: BRAKE });
+        move(lane, [{ opacity: 1 }, { opacity: 0 }], 1150, { delay: 2110, easing: "ease-in-out" });
+      }
+      carriageMotion(train, poles, flick);
       const swapped = Promise.resolve().then(() => mid?.());
-      swapped.catch(() => {}); // 失敗は下で待つときに投げ直す（待つまでの間に未処理の拒否として出さない）
+      let ready = false;
+      swapped.then(() => { ready = true; }, () => {}); // 失敗は下で待つときに投げ直す
       if (from) smokeOut(from, 760).then(() => from.remove());
       await sleep(380);
       // 2. 行き先の題字
+      const arrival = ready && outbound && frame.portrait && settleIntoScene(node, view, frame);
       move(title.lastChild, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 700, { delay: 140, easing: EASE.out });
       move(title, [{ opacity: 0, transform: "translateX(-20px)" }, { opacity: 1, transform: "none" }], 520, { easing: EASE.out });
       await Promise.all([swapped, sleep(2400)]);
       // 3. 止まる。往路は止まった車内がそのまま次の場面、復路は車内がほどけて地元の場面になる
       const out = move(title, [{ opacity: 1 }, { opacity: 0 }], 420, { easing: "ease" });
-      if (outbound) await Promise.all([out, sleep(Math.max(0, RUN - 2780))]);
+      if (outbound) await Promise.all([out, arrival || sleep(RUN - 2780)]);
       else await Promise.all([out, smokeOut(train, 780)]);
     }, { cover: true, portrait: true });
   } finally {
-    if (streak) URL.revokeObjectURL(streak);
+    for (const url of streaks) if (url) URL.revokeObjectURL(url);
   }
 }

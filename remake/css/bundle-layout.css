@@ -68,6 +68,7 @@
 /* ---------------------------------------------------------------- 上の帯：要約と閉じる */
 .dmenu .dm-head { position: relative; grid-area: head; display: flex; align-items: center; gap: 16px; min-width: 0; padding-bottom: 6px; border-bottom: 1px solid var(--dm-line); }
 .dmenu .dm-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 22px; min-width: 0; }
+.dmenu .dm-cover, .dmenu .dm-vitals { display: contents; }
 .dmenu .dm-sum { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .dmenu .dm-sum > small { font-size: max(14px, var(--dm-min)); font-weight: 700; color: var(--dm-muted); }
 .dmenu .dm-sum > b { font-size: max(19px, var(--dm-min)); font-weight: 900; color: var(--dm-ink); }
@@ -402,6 +403,11 @@
 .dmenu .dm-equip-coal, .vt-shell[data-sheet="menu"] .vt-sheet-pane .s-dm-equip-coal {
   flex-flow: row wrap; justify-content: flex-start; gap: .55em; padding-inline: .65em;
 }
+
+.dmenu .dm-agenda-heading { width: 100%; cursor: pointer; }
+.dmenu .dm-group-count { margin-left: auto; white-space: nowrap; }
+.dmenu .dm-gear-line { display: flex; gap: 12px; align-items: center; }
+.dmenu .dm-gear-line .shop-product-art { width: 36px; height: 36px; }
 
 /* ===== css/phone-density.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */

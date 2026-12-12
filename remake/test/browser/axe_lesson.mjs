@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { baseURL, suite, storageSnapshot } from "./support.mjs";
-import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { assertAxeStuck, flickFromHandle } from "./axe_flick_input.mjs";
 
 const game = page => page.locator('[data-test="axe-game"]');
 const coach = (page, kind) => page.locator(`[data-test="axe-coach"][data-kind="${kind}"]`);
@@ -94,44 +94,85 @@ async function completeLesson(page, { touch = false, captureName = null, freeze 
   assert.equal(result.throws.length, 1); assert.equal(result.throws[0].score, 6);
   return result;
 }
-// The real bar now teaches tap-pull; the explicitly started cases above preserve legacy-gauge coverage.
-async function completeTapPullLesson(page) {
-  assert.equal(await game(page).getAttribute("data-input-mode"), "tap-pull");
-  assert.match(await coach(page, "welcome").innerText(), /お金も体力も使わない/);
-  assert.match(await coach(page, "welcome").innerText(), /上へスワイプして投げる/);
-  assert.doesNotMatch(await coach(page, "welcome").innerText(), /横、縦、回転/);
-  // 2026-11-13: 弾いて投げるレッスンは6枚（あいさつ→横→縦→上へ弾く→今の一投と得点→終わり）。
-  // 狙いは横・縦の針を的のタップで止める（オーナー「縦横の軸は最初のに戻してもいい、投げる時だけ」）。得点の決まりは1投目の後
-  await guide(page, "welcome", false, false);
+// 本編は最初の説明を閉じると、そのまま実際の的で1投練習できる。
+// 横・縦・スワイプ・今回の得点は操作に合わせてマキの吹き出しに出る。
+async function completeTapPullLesson(page, first = false) {
+  const root = game(page);
+  const welcome = coach(page, "welcome");
+  const text = async locator => (await locator.innerText()).replace(/\s+/g, "");
+  const tip = async words => {
+    const bubble = root.locator(".bubble");
+    assert.equal(await bubble.locator("b").innerText(), "マキ");
+    assert.match(await root.locator(".cut img").getAttribute("src"), /face_maki\.webp/);
+    assert.match(await text(bubble.locator("p")), words);
+    const fits = await bubble.evaluate(node => {
+      const box = node.getBoundingClientRect(), line = node.querySelector("p");
+      return box.left >= -1 && box.right <= innerWidth + 1 && box.top >= 0 && box.bottom <= innerHeight + 1
+        && line.scrollWidth <= line.clientWidth + 1 && line.scrollHeight <= line.clientHeight + 1;
+    });
+    assert(fits, "Maki's instructions fit the portrait bubble");
+  };
+  assert.equal(await root.getAttribute("data-input-mode"), "tap-pull");
+  assert.match(await text(welcome), first ? /斧は初めて/ : /お金も体力も使わない/);
+  assert.match(await text(welcome), /上へスワイプして投げる/);
+  assert.doesNotMatch(await text(welcome), /横、縦、回転/);
+  assert.equal(await root.getAttribute("data-paused"), "true");
+  await page.clock.runFor(800);
+  assert.equal(await root.getAttribute("data-player-throws"), "0");
+  await hit(page, '[data-test="axe-coach-next"]', first);
+  await phase(page, "choice");
   assert.equal(await coach(page, "target").count(), 0, "the scoring talk waits until after the first throw");
-  await stanceAt(page); await coach(page, "horizontal").waitFor();
-  assert.match(await coach(page, "horizontal").innerText(), /2 \/ 6/);
-  await guide(page, "horizontal", false, false);
-  assert.equal(await page.locator('.axe-aim-guide[data-guide="horizontal"]').getAttribute("opacity"), "1", "the gold mark shows where to stop");
-  await stanceAt(page); await coach(page, "vertical").waitFor();
-  await guide(page, "vertical", false, false);
-  await stanceAt(page); await phase(page, "power");
-  await coach(page, "power").waitFor();
-  assert.match(await coach(page, "power").innerText(), /4 \/ 6/);
-  assert(await page.locator('[data-test="axe-coach-line"]').evaluate(n => n.textContent.split("。").filter(Boolean).length <= 2), "two sentences only");
-  await guide(page, "power", false, false);
-  assert.equal(await page.locator('[data-test="axe-flick-hint"]').getAttribute("opacity"), "1", "the small hand shows the flick instead of words");
-  // 右の取っ手を上へ動かして放す。
-  await flickFromHandle(page, { rise: 45, duration: 1500 }); await page.clock.runFor(1200);
-  await coach(page, "target").waitFor();
-  assert.match(await coach(page, "target").innerText(), /今回は\d+点/);
-  assert.match(await coach(page, "target").innerText(), /刃が触れた一番高いところ/);
-  assert.equal(await page.locator('[data-test="axe-coach-next"]').textContent(), "わかった");
-  await guide(page, "target", false, false); await phase(page, "result");
-  assert.equal(await coach(page, "result").count(), 0);
-  assert.equal(await game(page).getAttribute("data-player-throws"), "1");
-  await action(page); await coach(page, "finish").waitFor();
-  assert.doesNotMatch(await coach(page, "finish").innerText(), /横、縦、回転/);
-  await guide(page, "finish", false, false);
+  await action(page, first);
+  for (const [axis, words] of [["horizontal", /左右に動く/], ["vertical", /次は縦/]]) {
+    await phase(page, axis);
+    await tip(words);
+    assert.equal(await root.locator(".needle").isVisible(), true);
+    // 吹き出しを読みながら遊び方を開いている間、針が動かないことも確かめる。
+    await page.clock.runFor(100);
+    await hit(page, ".axe-rush .tools [data-action=help]", first);
+    assert.equal(await root.getAttribute("data-paused"), "true");
+    const timing = await root.getAttribute("data-timing");
+    await page.clock.runFor(800);
+    assert.equal(await root.getAttribute("data-timing"), timing);
+    await hit(page, ".axe-rush dialog [data-action=back]", first);
+    assert.equal(await root.getAttribute("data-paused"), "false");
+    // 中心を指す金色の三角が、横の時は上端、縦の時は左端に描かれる。
+    const gold = await root.locator(".board canvas + canvas").evaluate((node, axis) => {
+      const ctx = node.getContext("2d");
+      const point = (axis === "horizontal" ? new DOMPoint(0, -166) : new DOMPoint(-166, 0)).matrixTransform(ctx.getTransform());
+      const [r, g, b, a] = ctx.getImageData(point.x, point.y, 1, 1).data;
+      return a > 200 && r > 225 && g > 180 && b < 65;
+    }, axis);
+    assert(gold, "the gold triangle shows where to stop");
+    await page.clock.runFor(800);
+    await hit(page, ".axe-rush .board", first);
+  }
+  await phase(page, "power");
+  await tip(/白い刃先/);
+  assert((await text(root.locator(".bubble p"))).split("。").filter(Boolean).length <= 2, "at most two sentences while lining up the shot");
+  assert.match(await text(root.locator(".advice")), /上へスワイプ/);
+  assert(await root.locator('[data-test="axe-pull-handle"] svg').isVisible());
+  const aim = () => root.evaluate(n => [n.dataset.aimX, n.dataset.aimY]);
+  const locked = await aim();
+  await page.clock.runFor(1000);
+  assert.deepEqual(await aim(), locked, "reading the swipe instructions cannot change the locked aim");
+  await flickFromHandle(page, { touch: first, rise: 45, duration: 1500 });
+  await page.clock.runFor(1400);
+  await phase(page, "result");
+  await assertAxeStuck(page);
+  await tip(/今回は6点.*刃が触れた一番高いところ/);
+  assert.equal(await root.getAttribute("data-player-throws"), "1");
+  await action(page, first);
+  await phase(page, "summary");
+  const farewell = await text(page.locator(".axe-rush .results .quote"));
+  assert.match(farewell, first ? /ここからが本番/ : /いつでも無料で復習/);
+  assert.doesNotMatch(farewell, /横、縦、回転/);
+  await action(page, first);
   const result = await page.evaluate(() => window.lessonPromise);
   assert(result.completed && !result.cancelled && result.tutorial);
   assert.equal(result.inputVersion, "gauge-flick-v2");
   assert.equal(result.throws.length, 1); assert.equal(result.maximum, 8);
+  assert.equal(result.throws[0].score, 6);
   return result;
 }
 async function previewMatchesModel(page) {
@@ -164,45 +205,10 @@ await suite("axe-lesson", async check => {
       showScreen("none", null);
       window.lessonPromise = runAxeThrow({ host: document.getElementById("stage"), tutorial: true, lessonContext: "first" });
     });
-    const guide = page.locator('[data-test="activity-tutorial"][data-speaker="maki"]');
-    await guide.waitFor();
+    await coach(page, "welcome").waitFor();
     await pauseClock(page);
-
-    async function finishSpotlight(id, target, words) {
-      assert.equal(await guide.getAttribute("data-activity"), `axe-${id}`);
-      assert.match(await guide.locator('[data-test="activity-tutorial-say"]').innerText(), words);
-      assert.match(await guide.locator("img").getAttribute("src"), /face_maki\.webp/);
-      assert.equal(await game(page).getAttribute("data-paused"), "true");
-      const area = await guide.locator('[data-test="activity-tutorial-hole"]').boundingBox();
-      const spot = await game(page).locator(target).boundingBox();
-      const shell = await guide.boundingBox();
-      assert(shell && shell.x >= -1 && shell.x + shell.width <= page.viewportSize().width + 1, "the portrait stage stays in the viewport");
-      assert(area && spot && area.x <= spot.x + spot.width / 2 && area.x + area.width >= spot.x + spot.width / 2);
-      assert(area.y <= spot.y + spot.height / 2 && area.y + area.height >= spot.y + spot.height / 2);
-      const timing = await game(page).getAttribute("data-timing");
-      await page.clock.runFor(800);
-      assert.equal(await game(page).getAttribute("data-timing"), timing, `the timing waits during ${id}`);
-      const pages = Number(await guide.getAttribute("data-count"));
-      for (let i = 1; i < pages; i++) await guide.locator('[data-test="activity-tutorial-next"]').tap();
-      await guide.locator('[data-test="activity-tutorial-go"]').tap();
-      await guide.waitFor({ state: "detached" });
-    }
-
-    await finishSpotlight("welcome", ".axe-plank", /斧は初めて/);
-    await action(page, true);
-    await finishSpotlight("horizontal", ".axe-plank", /針が左右に/);
-    await stop(page, .5, 3600, "vertical", true);
-    await finishSpotlight("vertical", ".axe-plank", /上下に動く針/);
-    await stop(page, .5, 3600, "power", true);
-    await finishSpotlight("power", ".axe-pull-track", /上へスワイプ/);
-    await page.clock.runFor(260);
-    await flickFromHandle(page, { touch: true });
-    await page.clock.runFor(1200);
-    await finishSpotlight("target", '[data-test="axe-result"]', /今回は\d+点/);
-    await action(page, true);
-    await finishSpotlight("finish", '[data-test="axe-result"]', /ここからが本番/);
-    const result = await page.evaluate(() => window.lessonPromise);
-    assert(result.completed && result.tutorial && result.throws.length === 1);
+    const result = await completeTapPullLesson(page, true);
+    assert.equal(result.lessonContext, "first");
     assert.deepEqual(await storageSnapshot(page), before);
   }, {
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
@@ -318,6 +324,7 @@ await suite("axe-lesson", async check => {
       await page.locator('[data-test="axe-bar-lesson"]').click(); await coach(page, "welcome").waitFor();
       await page.evaluate(async () => { window.lessonPromise = (await import("./js/minigames/axe.js")).runAxeThrow({ host: document.getElementById("stage") }); });
       await pauseClock(page); await completeTapPullLesson(page);
+      await page.clock.runFor(500); // 縦の舞台がレッスンから店のメニューへ戻るフレームを進める
       await page.locator('[data-test="axe-bar-menu"]').waitFor({ state: "visible" });
       assert.equal(await page.evaluate(() => window.lessonGuardCalls), 0);
       assert.equal(await page.evaluate(() => window.lessonVisitSettled), false);

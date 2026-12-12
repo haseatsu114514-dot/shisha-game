@@ -1,27 +1,30 @@
-// 見える幅の真ん中に、てつこを映す。本編のカメラは舞台の外を映さないので、端の居場所（ベンチ・寝床）では、てつこが画面の真ん中（x=640）から
-// 左右へ寄る。横の画面では全部見えるが、縦は真ん中しか見せないので、そのぶんだけ舞台の箱ごと横へずらす（--shift。tetsuko.css が使う）。
-// じゃらしの間（カメラは床の真ん中に固定）と、もようがえの間（全体を見せる）は、ずらさない。値は本編が置く --cam-k・--cam-x と、てつこの --x から出す。
-export function tetsukoPortraitZoom(height, scale) {
-  const controls = Math.max(146, Math.min(168, height * scale * .22));
-  return Math.max(.7, Math.min(1.6, (height - controls / scale) / 720));
+// 庭は縦画面の操作板より上の領域そのもの。位置は庭の左上からの論理px、猫と小物は足元が原点。
+// 背景のベンチの座面と、膝の絵の猫の中心（原画の高さの4/9）を基準にする。
+// 床と寝床の中心を272px離し、左右を合わせて最大528pxの小物を同時に置けるようにする。
+export const slotZoom = (slot, prop) => slot === "bench" ? .88 : prop === "scratcher" ? 1.07 : prop === "ball" ? 1 : .8;
+
+export function yardLayout(width, height) {
+  const mid = width / 2;
+  const bench = { x: width * .25, y: height * .583 };
+  const floor = { x: width * .325, y: height * .743 };
+  const bed = { x: width * .75, y: height * .722 };
+  const lapHeight = Math.min(height * .78, width * .94);
+  const lapY = height - lapHeight * 5 / 9;
+  const spots = {
+    bench, floor: { x: mid, y: height * .778 }, bed,
+    front: { x: mid, y: height * .785 },
+    lap: { x: mid, y: lapY + lapHeight * .29 },
+    "slot-bench": bench, "slot-floor": floor, "slot-bed": bed,
+  };
+  // 飛びつきと空振りの最も長いポーズは中心から232px。左右の余白も残す。
+  const leapScale = .72;
+  const margin = Math.ceil(232 * leapScale) + 12;
+  return { spots, lapHeight, hand: { x: width + 25, y: height * .89 },
+    leap: { min: margin, max: width - margin, y: spots.floor.y, s: leapScale } };
 }
 
-export function followCat(screen) {
-  const yard = screen.querySelector(".tt-yard"), cat = screen.querySelector(".tt-cat");
-  const aim = () => {
-    let shift = 0;
-    if (screen.dataset.tool !== "toy" && screen.dataset.panel !== "decor") {
-      const k = parseFloat(yard.style.getPropertyValue("--cam-k")), camX = parseFloat(yard.style.getPropertyValue("--cam-x"));
-      const x = parseFloat(getComputedStyle(cat).getPropertyValue("--x"));
-      if (k > 1 && Number.isFinite(camX) && Number.isFinite(x)) shift = Math.round(640 - (camX + k * x));
-    }
-    const value = `${shift}px`;
-    if (screen.style.getPropertyValue("--shift") !== value) screen.style.setProperty("--shift", value);
-  };
-  const watch = new MutationObserver(aim);
-  watch.observe(yard, { attributes: true, attributeFilter: ["style"] });
-  watch.observe(cat, { attributes: true, attributeFilter: ["style", "data-at", "data-inside"] });
-  watch.observe(screen, { attributes: true, attributeFilter: ["data-tool", "data-panel"] });
-  aim();
-  return () => { watch.disconnect(); screen.style.removeProperty("--shift"); };
+export function localPoint(node, clientX, clientY) {
+  const rect = node.getBoundingClientRect();
+  const scale = rect.width / node.offsetWidth || 1;
+  return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale };
 }

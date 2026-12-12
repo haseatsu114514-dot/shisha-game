@@ -1,9 +1,13 @@
 // node --test tools/ci/test_ci.mjs
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { BASE_SPARSE, PR_BROWSER_MAX_WEIGHT, browserSuites, estimatedMinutes, globToRegExp, loadManifest, matchesAny, ROOT, selectSuites, shard } from "./lib.mjs";
+import {
+  BASE_SPARSE, PR_BROWSER_MAX_WEIGHT, ROOT, browserSuites, estimatedMinutes, globToRegExp,
+  loadManifest, matchesAny, selectSuites, shard, suitesById,
+} from "./lib.mjs";
 
 const manifest = loadManifest();
 
@@ -22,12 +26,18 @@ test("globs follow GitHub paths filter rules", () => {
 
 test("suite manifest is complete and consistent", () => {
   const ids = new Set();
+  const parents = new Set(manifest.suites.map((s) => s.parentId).filter(Boolean));
   for (const s of manifest.suites) {
     assert.ok(/^[a-z0-9-]+$/.test(s.id), `bad id ${s.id}`);
     assert.ok(!ids.has(s.id), `duplicate id ${s.id}`);
+    assert.ok(!parents.has(s.id), `id already used by parent: ${s.id}`);
     ids.add(s.id);
     assert.ok(["quick", "browser"].includes(s.kind), `${s.id}: kind`);
     assert.ok(Array.isArray(s.run) && s.run.length, `${s.id}: run`);
+    if (s.independentCommands !== undefined) {
+      assert.equal(s.independentCommands, true);
+      assert.ok(s.kind === "browser" && s.run.length > 1, `${s.id}: independent commands`);
+    }
     if (s.kind === "browser") {
       assert.ok(s.paths?.length, `${s.id}: browser suites need paths`);
       assert.ok(typeof s.weight === "number" && s.weight > 0, `${s.id}: weight`);
@@ -62,13 +72,34 @@ test("chapter 3 changes do not start unrelated chapter and feature suites", () =
     "remake/index.html",
     "remake/test/browser/ch2_tournament.mjs",
   ];
-  const selected = new Set(selectSuites(manifest, changed).map((s) => s.id));
-  for (const id of ["ch2-tournament", "ch3-tournament", "game-layout"])
+  // Count path matches once per feature, before independent parts are scheduled.
+  const selected = new Set(selectSuites(manifest, changed).map((s) => s.parentId ?? s.id));
+  for (const id of ["ch2-tournament", "ch3-tournament", "game-layout", "trpg"])
     assert.ok(selected.has(id), `${id} must run`);
   for (const id of ["relationships", "minto-progression", "ch1-practice", "playthrough-direct"])
     assert.ok(!selected.has(id), `${id} is unrelated`);
   // The phone layout regression suite also follows the shared index page.
   assert.ok(selected.size <= 25 + Number(selected.has("vertical-pc")), `chapter 3 selected ${selected.size} browser suites`);
+});
+
+test("TRPG keeps all five checks for both PR paths and the original manual id", () => {
+  const all = browserSuites(manifest);
+  const parts = suitesById(all, ["trpg"]);
+  const ids = ["trpg-preview", "trpg-main"];
+  assert.deepEqual(parts.map((s) => s.id), ids);
+  assert.deepEqual(suitesById(all, ["trpg", "trpg-main"]), parts);
+  assert.deepEqual(suitesById(all, ["trpg-main"]), [parts[1]]);
+  assert.throws(() => suitesById(all, ["trpg", "missing-suite"]), /Unknown suite id/);
+  assert.deepEqual(parts.flatMap((s) => s.run.map((cmd) => cmd.split("/").at(-1))).sort(),
+    ["trpg.mjs", "trpg_experience.mjs", "trpg_main.mjs", "trpg_resize.mjs", "trpg_tabletop.mjs"]);
+  assert.ok(parts.every((s) => s.env.BROWSER_TIMEOUT_MS === "30000" && s.weight === 5));
+  assert.equal(parts.reduce((sum, s) => sum + s.timeout, 0), 35);
+  assert.deepEqual(shard(parts).map((g) => g.suites), ids);
+  for (const file of ["remake/index.html", "remake/js/core/state.js", "remake/test/browser/trpg_main.mjs"]) {
+    const selected = selectSuites(manifest, [file]);
+    assert.deepEqual(selected.filter((s) => s.parentId === "trpg"), parts);
+    assert.equal(shard(selected).filter((g) => g.suites.split(",").some((id) => ids.includes(id))).length, 2);
+  }
 });
 
 test("PR browser selection keeps related short suites and changed tests", () => {
@@ -110,5 +141,42 @@ test("measured runtimes guide the shards and preserve path-related PR coverage",
   const groups = shard(suites, { maxShards: 2 });
   assert.deepEqual(groups.map(({ suites, weight }) => [suites, weight]), [
     ["long", 28], ["medium,short", 13],
+  ]);
+});
+
+test("browser retries keep passes only for independent commands and require every remaining command", (t) => {
+  // Run the CLI in an isolated, empty repo so its tracked-file cleanup cannot touch local work.
+  const cwd = mkdtempSync(join(ROOT, ".ci-test-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const options = { cwd, encoding: "utf8", env: { PATH: process.env.PATH } };
+  execFileSync("git", ["init", "--quiet"], options);
+  const dir = join(cwd, "tools/ci");
+  mkdirSync(dir, { recursive: true });
+  for (const file of ["lib.mjs", "run.mjs"]) copyFileSync(join(ROOT, "tools/ci", file), join(dir, file));
+  const suites = [
+    { id: "partial", independentCommands: true, run: [
+      "echo pass >> trace", "echo flaky >> trace; test -f first || { touch first; exit 1; }", "echo last >> trace",
+    ] },
+    { id: "ordered", run: ["echo setup >> trace", "echo dependent >> trace; test -f second || { touch second; exit 1; }"] },
+    { id: "starved", independentCommands: true, timeout: 1 / 60, run: [
+      "echo slow >> trace; if ! test -f slow; then touch slow; sleep 30; fi", "echo tail >> trace",
+    ] },
+    { id: "broken", independentCommands: true, run: [
+      "echo before >> trace", "echo fail >> trace; exit 1", "echo after >> trace",
+    ] },
+  ].map((s) => ({ kind: "browser", ...s }));
+  writeFileSync(join(dir, "suites.json"), JSON.stringify({ suites }));
+  const result = spawnSync(process.execPath, ["tools/ci/run.mjs", "--kind", "browser"], options);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /FLAKY partial /);
+  assert.match(result.stdout, /FLAKY ordered /);
+  assert.match(result.stdout, /not run: timeout/);
+  assert.match(result.stdout, /FLAKY starved /);
+  assert.match(result.stdout, /FAIL broken /);
+  assert.deepEqual(readFileSync(join(cwd, "trace"), "utf8").trim().split("\n"), [
+    "pass", "flaky", "last", "flaky",
+    "setup", "dependent", "setup", "dependent",
+    "slow", "tail", "slow",
+    "before", "fail", "after", "fail",
   ]);
 });

@@ -621,19 +621,19 @@
           "text": "さあ、選手の皆さんはやれることを全部やりました！ ここからは審査員の時間ですよ〜♪"
         },
         {
-          "type": "choice",
-          "prompt": "結果待ちについて聞かれている",
-          "id": "judging_wait",
-          "choices": [
-            {
-              "text": "なるに話しかける",
-              "next": "wait_talk"
-            },
-            {
-              "text": "黙って結果を待つ",
-              "next": "wait_silent"
-            }
-          ]
+          "speaker": "",
+          "face": "",
+          "text": "膝の上で、自分の拳をじっと見ていた。隣で、なるが小さく息を吐く。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……なるさんは、緊張しないんですか"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "するよ。……するに決まってんだろ、こんなの"
         },
         {
           "speaker": "naru",
@@ -715,27 +715,7 @@
           "text": "投票タイム、残りわずかッ！ 千須審査員長の最後の1点が動きますッ！"
         }
       ],
-      "branches": {
-        "wait_talk": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "……なるさんは、緊張しないんですか"
-          },
-          {
-            "speaker": "naru",
-            "face": "normal",
-            "text": "するよ。……するに決まってんだろ、こんなの"
-          }
-        ],
-        "wait_silent": [
-          {
-            "speaker": "",
-            "face": "",
-            "text": "膝の上で、自分の拳をじっと見ていた。隣で、なるが小さく息を吐く。"
-          }
-        ]
-      }
+      "branches": {}
     },
     {
       "dialogue_id": "ch1_tournament_reveal",
@@ -979,19 +959,14 @@
           "text": "……懐かしい店の味だ。人が帰ってくる店の"
         },
         {
-          "type": "choice",
-          "prompt": "懐かしい味について聞かれている",
-          "id": "after_natsukashii",
-          "choices": [
-            {
-              "text": "あの、懐かしいって……？",
-              "next": "nat_ask"
-            },
-            {
-              "text": "（懐かしい……？）",
-              "next": "nat_think"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（懐かしい……？ 俺の一台が？）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "それだけ言って、千須は何も説明せずに立ち去った。"
         },
         {
           "speaker": "naru",
@@ -1313,30 +1288,6 @@
           {
             "type": "set_flag",
             "flag": "interview_sumi"
-          }
-        ],
-        "nat_ask": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "あの、懐かしいって……？"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "だが千須は答えず、軽く手を上げただけで立ち去った。"
-          }
-        ],
-        "nat_think": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（懐かしい……？ 俺の一台が？）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "それだけ言って、千須は何も説明せずに立ち去った。"
           }
         ],
         "promise_kept": [

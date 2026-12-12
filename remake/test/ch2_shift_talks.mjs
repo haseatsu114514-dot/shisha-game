@@ -128,10 +128,19 @@ for (const d of file.dialogues) {
     assert(!/大会|県大会|本番|優勝|審査|採点|苺/.test(text), `${d.dialogue_id}: no tournament`);
     assert(!d.lines.some(line => line.speaker === "hajime" && /(甘|苦|酸|しょっぱ|うま|おいし|美味|味)/.test(line.text)), `${d.dialogue_id}: Hajime does not taste`);
   }
-  for (const line of d.lines) {
+  // 返答の2択（#5225）は置ける。分岐の中も同じく、好感度・印・報酬を持たない
+  for (const line of [...d.lines, ...Object.values(d.branches || {}).flat()]) {
     if (line.type === "sfx") {
       assert.deepEqual(Object.keys(line).sort(), ["id", "type"]);
       assert.equal(typeof line.id, "string");
+      continue;
+    }
+    if (line.type === "choice") {
+      assert.equal(line.choices.length, 2, `${d.dialogue_id}: a two-way reply`);
+      for (const c of line.choices) {
+        assert.deepEqual(Object.keys(c).sort(), ["next", "text"], `${d.dialogue_id}: reply without conditions or romance`);
+        assert(d.branches?.[c.next]?.length, `${d.dialogue_id}: ${c.next} has lines`);
+      }
       continue;
     }
     assert(!line.type, `${d.dialogue_id}: no affinity, flags or rewards from the script`);

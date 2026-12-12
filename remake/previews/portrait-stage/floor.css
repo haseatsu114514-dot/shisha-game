@@ -1,13 +1,12 @@
 /* 縦画面C案「煙の舞台」: 店番（tonari フロア営業）の縦の画面（floor.mjs）。長さは rem（スマホの幅 39rem）。
-   上の画面（画面の上半分ほど）＝tonari のフロアの絵と、席ごとの横長のカード（と、残り時間・店の評判・店の売上）。その下はすべて操作の場所: 選んでいる席の客と一言／ミックス案（2列×3段。頼みの間は4つの手）／シャッフル・フィーバー・休止。
+   上の画面（画面の上半分ほど）＝tonari のフロアの絵と、席ごとの横長のカード（と、残り時間・店の評判・店の売上）。その下はすべて操作の場所: 選んでいる席の客と一言／店内の声・ミックス案（2列）・頼みへの4つの手／シャッフル・フィーバー・休止。
    十字キーと丸ボタンは置かない（VPM07）。卓の札・気分の札・属性の印・満足の顔・メダルは本編の絵（remake/img/ui/tonari-floor/）。 */
 
 /* overflow: clip＝枠の外へはみ出す飾り（背景のぼかし・帯）があっても、画面が寄って（スクロールして）ずれないようにする */
-.phone[data-kind="floor"] { --gold: #ffe2a6; overflow: clip; }
 /* 高さで変わる寸法は、枠（.phone）ではなく中の部品に持たせる（枠そのものは @container で書き換えられない）。
    --pic＝上の画面の高さ、--floor-s＝店内の絵（正方形）の一辺、--floor-left・--floor-top＝絵をずらす量（背の高い画面は左右を、低い画面は上下を少し切る）、--stage＝下の画面が始まる高さ、
    --who-h＝気分の札と2行の注文が入る客の段の高さ、--acts＝いちばん下の段、--row-gap＝札のすきま。ミックス案は、残りの高さをぜんぶ使う（札の高さは画面に合わせて伸びる） */
-.fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil {
+.fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil {
   --pic: 43rem; --stage: 43rem; --floor-s: 43rem; --floor-left: -2rem; --floor-top: 0rem; --acts: 6rem; --who-h: 9.4rem; --row-gap: 0.6rem;
   --pad-b: max(1.3rem, env(safe-area-inset-bottom, 0px));
   --fl-acts: calc(var(--acts) + var(--pad-b) + 0.9rem);
@@ -21,13 +20,7 @@
 .fl-floor > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.96) saturate(1.04); transition: filter 0.25s; }
 .fl-floor > .fl-night { opacity: 0; transition: opacity 6s ease, filter 0.25s; }
 .fl-room[data-dusk="true"] .fl-night { opacity: 1; }
-.phone[data-kind="floor"] .veil { top: calc(var(--pic) - 1.6rem); background: linear-gradient(180deg, transparent 0, #0b0812e6 1.8rem, #0b0812e6 100%); }
-/* フィーバーの間、店内に色のついた灯りが揺れる */
-.fl-lights { position: absolute; inset: 0; opacity: 0; pointer-events: none; mix-blend-mode: screen; transition: opacity 0.5s;
-  background: radial-gradient(circle at 20% 26%, #ff5fd0aa 0, transparent 34%), radial-gradient(circle at 80% 34%, #7a6bffaa 0, transparent 36%), radial-gradient(circle at 50% 70%, #ffcf6b99 0, transparent 40%); }
-.phone[data-fever="on"] .fl-lights { opacity: 1; animation: fl-lights 2.4s ease-in-out infinite alternate; }
-@keyframes fl-lights { from { transform: translateX(-6%) scale(1); filter: hue-rotate(0deg); } to { transform: translateX(6%) scale(1.1); filter: hue-rotate(50deg); } }
-
+.phone[data-kind="floor"] .veil { top: calc(var(--pic) - 1.6rem); background: linear-gradient(transparent, var(--night) 2rem); }
 /* ───────── 上の表示（触らない情報だけを小さく）: 残り時間（左）・店の評判（まん中。数字だけ。VPM27）・店の売上といまの調子（右） ───────── */
 .fl-hud { position: absolute; z-index: 5; left: 1rem; right: 1rem; top: max(0.8rem, env(safe-area-inset-top, 0px)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; transition: opacity 0.25s; }
 .fl-status.pill { height: 3.2rem; gap: 0.9rem; padding: 0 1.2rem 0 1rem; }
@@ -36,11 +29,6 @@
 .fl-rep.pill .ic, .fl-rep.pill .ic:first-of-type { font-size: 1.7rem; color: #ffd84d; } .fl-rep.pill small { font-size: 1.1rem; letter-spacing: 0.1em; color: var(--gold); } .fl-rep.pill b { min-width: 1.6rem; font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .fl-rep[data-bump="true"] b { animation: fl-bump 0.4s var(--ease-out); } .fl-rep[data-bump="true"] { border-color: #ffd84d; }
 .phone[data-coach="true"] .fl-rep { visibility: hidden; }
-/* 来店の予告と客の名前は、手前の卓札より下の同じ位置に出す。 */
-.fl-door.pill { position: absolute; z-index: 5; left: 50%; top: calc(var(--pic) - 3.8rem); max-width: calc(100% - 2rem); height: 2.8rem; gap: 0.5rem; padding: 0 1.1rem 0 0.8rem; color: #1a1228; border-color: #fff; background: #fff3cf; opacity: 0; transform: translate(-50%, 0.6rem); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
-.fl-door.pill .ic { flex: none; font-size: 1.6rem; color: #1a1228; } .fl-door.pill b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.22rem; letter-spacing: 0.02em; }
-.fl-door[data-on="true"] { opacity: 1; transform: translate(-50%, 0); }
-.phone[data-band="true"] .fl-door, .phone[data-fl-mode="intro"] .fl-door, .phone[data-fl-mode="result"] .fl-door, .phone[data-fl-mode="pause"] .fl-door { opacity: 0; }
 .fl-status .ic, .fl-status .ic:first-of-type { font-size: 1.6rem; color: #ffffffcc; }
 .fl-clock, .fl-sales { position: relative; display: flex; align-items: center; gap: 0.5rem; height: 100%; padding-bottom: 0.35rem; }
 .fl-clock b { min-width: 3.4rem; font-size: 1.7rem; letter-spacing: 0.02em; }
@@ -65,24 +53,28 @@
 .fl-tables { --cw: 10.4rem; --ch: 5.8rem; z-index: 4; pointer-events: none; transition: opacity 0.2s; }
 .fl-table { --c: transparent; position: absolute; z-index: 1; left: calc(var(--x) - var(--cw) / 2); top: calc(var(--y) - var(--ch) - 0.6rem); width: var(--cw); height: var(--ch); display: block; pointer-events: auto; transition: transform 0.2s var(--ease-out), filter 0.2s; }
 .fl-table[data-row="1"] { z-index: 2; }
-.fl-box { position: absolute; inset: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem; padding: 0 0.5rem 0 0.5rem; border: 0.14rem solid #ffffff59; border-radius: 1.5rem; background: linear-gradient(180deg, #2a2040f2, #150f22f5); -webkit-backdrop-filter: blur(1rem); backdrop-filter: blur(1rem); box-shadow: 0 0.6rem 1.4rem #000b, inset 0 0.1rem 0 #ffffff24; transition: border-color 0.2s, box-shadow 0.2s; }
+/* 卓番号・顔・機嫌にそれぞれ専用の列を取る。卓の幅や高さが変わっても枠の内側で中央に揃える。 */
+.fl-box { position: absolute; inset: 0; display: grid; grid-template-columns: 1.6rem calc(var(--ch) * .70) minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr); align-items: center; gap: .4rem; padding: 0 .3rem 0 .18rem;
+  border: 0.14rem solid #ffffff59; border-radius: 1.4rem 1.4rem 1.2rem 1.2rem;  -webkit-backdrop-filter: blur(1rem); backdrop-filter: blur(1rem); box-shadow: 0 0.6rem 1.4rem #000b, inset 0 0.1rem 0 #ffffff24; transition: border-color 0.2s, box-shadow 0.2s; }
 /* 席を指す、小さな三角 */
-.fl-table::before { content: ""; position: absolute; left: 50%; top: calc(100% - 0.05rem); margin-left: -0.6rem; border: 0.6rem solid transparent; border-bottom: 0; border-top-color: #150f22; filter: drop-shadow(0 0.14rem 0 #ffffff59); pointer-events: none; }
-.fl-who { width: 4.7rem; height: 4.7rem; border-radius: 50%; overflow: hidden; background: #f3e9d6; box-shadow: 0 0 0 0.2rem var(--guest-frame, #fff), 0 0 0 0.32rem #0b0812; }
+.fl-table::before { content: ""; position: absolute; left: 50%; top: calc(100% - 0.05rem); margin-left: -0.6rem; border: 0.6rem solid transparent; border-bottom: 0; border-top-color: var(--night); filter: drop-shadow(0 0.14rem 0 #ffffff59); pointer-events: none; }
+.fl-who { width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #f3e9d6; box-shadow: 0 0 0 0.2rem var(--guest-frame, #fff), 0 0 0 0.32rem #0b0812; }
 .fl-who img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
 /* 上の卓と下の客欄で共用。注文の色はカードと気分の札に残す。 */
 :is(.fl-table, .fl-guest)[data-guest-frame="rare"] { --guest-frame: #ffd84d; }
 :is(.fl-table, .fl-guest)[data-guest-frame="cutin"] { --guest-frame: #ff5a63; }
-.fl-side { min-width: 0; display: grid; place-items: center; }
-/* 右: 残り秒・仕込みの残り（小さな時計・器の印を、数字の左上に添える）・満足の顔（大きく） */
-.fl-cell { position: relative; display: grid; place-items: center; min-width: 0; height: 3.7rem; color: #fff; font-variant-numeric: tabular-nums; }
-.fl-cell:empty { display: none; }
-.fl-cell .ic { font-size: 2.2rem; color: #ffffffb3; } .fl-cell b { font-size: 2.8rem; line-height: 1; } .fl-cell img { width: 3.7rem; height: 3.7rem; object-fit: contain; }
-.fl-cell:has(b) { padding-left: 0.6rem; } .fl-cell:has(b) .ic { position: absolute; left: -0.3rem; top: 0.15rem; font-size: 1.2rem; }
-.fl-cell:only-child img { width: 3.7rem; height: 3.7rem; } .fl-side:has(.fl-cue:empty) .fl-cell { height: 3.7rem; } .fl-side:has(.fl-cue:empty) .fl-cell img { width: 3.7rem; height: 3.7rem; } /* 押す印が無い時は、満足の顔をもう少し大きく */
-/* 頼み・会計を待たせている残り秒: カードの右上の角の赤い札 */
-.fl-count { position: absolute; z-index: 2; right: -0.7rem; top: -0.9rem; display: flex; align-items: center; gap: 0.15rem; height: 2rem; padding: 0 0.6rem 0 0.45rem; border-radius: 1rem; font-size: 1.3rem; font-weight: 700; color: #fff; background: #c8413a; box-shadow: 0 0 0 0.14rem #0b0812, 0 0.2rem 0.5rem #000a; }
-.fl-count:empty { display: none; } .fl-count .ic { font-size: 1.2rem; }
+.fl-side { min-width: 0; display: grid; place-items: center; align-content: center; gap: .08rem; }
+.fl-cell { display: flex; align-items: center; justify-content: center; width: 100%; color: #fff; font-variant-numeric: tabular-nums; }
+.fl-cell:empty,.fl-count:empty { display: none; }
+.fl-cell .ic { font-size: 2rem; color: #ffffffce; }
+.fl-cell b { font-size: 2.3rem; line-height: 1; }
+.fl-cell:has(b) { flex-direction: column; gap: .04rem; }
+.fl-cell:has(b) .ic { font-size: 1.22rem; }
+.fl-cell img { width: 100%; max-width: 3.55rem; height: auto; aspect-ratio: 1; object-fit: contain; }
+.fl-side:has(.fl-count:not(:empty)) .fl-cell img { width: calc(var(--ch) * .46); }
+.fl-count { display: flex; align-items: center; justify-content: center; gap: .16rem; width: 100%; max-width: 3.65rem; height: 1.52rem; border-radius: .45rem; font-size: 1.2rem; font-weight: 700; color: white; background: #b32a1e; }
+.fl-count .ic { font-size: 1.05rem; }
 .fl-table[data-urgent="high"] .fl-cell b { color: #ff8a7a; }
 /* 下の辺の「押す」の札（指の印と、すること）。カードの下の辺から、ぶら下がる */
 .fl-cue { position: absolute; z-index: 3; left: 50%; bottom: -1.3rem; transform: translateX(-50%); display: none; align-items: center; gap: 0.25rem; height: 2.1rem; padding: 0 0.8rem 0 0.45rem; border-radius: 1.1rem; font-size: 1.26rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; color: #2a1a06; background: linear-gradient(180deg, #ffe9b0, #e9b85a); box-shadow: 0 0 0 0.14rem #0b0812, 0 0.3rem 0.6rem #000a, inset 0 0.1rem 0 #fff9; }
@@ -92,25 +84,25 @@
 .fl-table[data-need="order"] .fl-cue { color: #1a1228; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 60%, #fff), var(--c)); }
 .fl-table[data-need="tend"] .fl-cue { background: linear-gradient(180deg, #ffd9a0, #ffb45a); }
 @keyframes fl-tap { 50% { transform: translateY(0.18rem) scale(0.9); } }
-.fl-no { position: absolute; z-index: 2; left: -0.5rem; top: -0.5rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 1.16rem; font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 0.16rem #0b0812, 0 0.2rem 0.5rem #000a; }
-/* 丸の中の番号を、丸のまん中に（VPM37）: 字体の数字は文字の箱の中で下寄りなので、箱を数字の高さ（キャップハイト〜文字の下端）に切り詰めてから、まん中に置く */
+.fl-no { display: grid; align-content: center; justify-items: center; place-self: center stretch; gap: .45rem; font-style: normal; font-size: 1.5rem; font-weight: 900; line-height: 1; color: var(--gold); }
+/* 字体の数字をキャップハイトで揃える。 */
 .fl-no > span, .fl-guest-no > span { display: block; text-box: trim-both cap alphabetic; }
 @supports not (text-box: trim-both cap alphabetic) { .fl-no > span, .fl-guest-no > span { transform: translateY(-0.06em); } }
-.fl-anger { position: absolute; z-index: 2; right: -1.1rem; top: calc(50% - 1.2rem); width: 2.4rem; height: 2.4rem; display: none; place-items: center; font-size: 2.2rem; color: #ff5a4c; filter: drop-shadow(0 0 0.2rem #0b0812) drop-shadow(0 0.1rem 0.2rem #0b0812); animation: fl-anger 0.5s ease-in-out infinite alternate; }
+.fl-anger { width: 1.3rem; height: 1.3rem; display: none; place-items: center; font-size: 1.3rem; color: #ff7568; animation: fl-anger .5s ease-in-out infinite alternate; }
 .fl-table[data-urgent="high"] .fl-anger, .fl-table[data-mood="mad"] .fl-anger { display: grid; }
 @keyframes fl-anger { from { transform: rotate(-10deg) scale(0.9); } to { transform: rotate(10deg) scale(1.1); } }
 .fl-burst { position: absolute; inset: -0.6rem; border-radius: 1.9rem; border: 0.3rem solid #ffe27a; opacity: 0; pointer-events: none; }
-/* カードの縁の色: 注文＝客の気分の色、頼み・会計＝金、仕込み中＝水色、くつろぎ＝緑、炭の調整＝橙、フィーバー＝紫。押すと進む用件がある席は、縁が脈を打つ */
+/* カードの縁の色: 注文＝客の気分の色、頼み・会計＝金、仕込み中＝水色、くつろぎ＝緑、炭の調整＝橙、フィーバー＝金。押すと進む用件がある席は、縁が脈を打つ */
 .fl-table[data-tone="act"] .fl-box { border-color: var(--gold); } .fl-table[data-phase="order"] .fl-box { border-color: var(--c); }
 .fl-table[data-tone="wait"] .fl-box { border-color: #7fd8e8b3; } .fl-table[data-tone="queue"] .fl-box { border-color: #c3b6eeb3; } .fl-table[data-tone="fine"] .fl-box { border-color: #9fe08a99; }
 .fl-table[data-tone="tend"] .fl-box { border-color: #ffb45a; }
-.fl-table[data-tone="fever"] .fl-box { border-color: #d7a6ff; background: linear-gradient(160deg, #5a2c9ef2, #2a1450f2); box-shadow: 0 0 2rem #b06bffcc; }
 .fl-table[data-need]:not([data-need=""]) .fl-box { --glow: var(--gold); animation: fl-need 1.2s ease-in-out infinite; }
 .fl-table[data-need="order"] .fl-box { --glow: var(--c); } .fl-table[data-need="tend"] .fl-box { --glow: #ffb45a; }
 @keyframes fl-need { 50% { box-shadow: 0 0.6rem 1.4rem #000b, 0 0 0 0.25rem color-mix(in srgb, var(--glow) 45%, transparent), 0 0 1.6rem var(--glow); } }
 /* 空いた席は、番号の小さな札だけ（片付け中は、薄く脈を打つ） */
-.fl-table[data-phase="empty"] .fl-box, .fl-table[data-phase="cool"] .fl-box, .fl-table[data-phase="empty"] .fl-head, .fl-table[data-phase="cool"] .fl-head, .fl-table[data-phase="empty"]::before, .fl-table[data-phase="cool"]::before { display: none; }
-.fl-table[data-phase="empty"] .fl-no, .fl-table[data-phase="cool"] .fl-no { left: 50%; top: auto; bottom: -0.2rem; margin-left: -1.4rem; width: 2.8rem; height: 2.8rem; font-size: 1.5rem; color: #ffffffd9; background: #1d1530cc; box-shadow: 0 0 0 0.12rem #ffffff59, 0 0.3rem 0.8rem #0009; }
+.fl-table:is([data-phase="empty"],[data-phase="cool"]) .fl-box { display: contents; }
+.fl-table:is([data-phase="empty"],[data-phase="cool"]) .fl-box > :not(.fl-no), .fl-table[data-phase="empty"] .fl-head, .fl-table[data-phase="cool"] .fl-head, .fl-table[data-phase="empty"]::before, .fl-table[data-phase="cool"]::before { display: none; }
+.fl-table[data-phase="empty"] .fl-no, .fl-table[data-phase="cool"] .fl-no { position: absolute; border-radius: 50%; left: 50%; bottom: 0; margin-left: -1.4rem; width: 2.8rem; height: 2.8rem; font-size: 1.5rem; color: #ffffffd9; background: #1d1530cc; box-shadow: 0 0 0 0.12rem #ffffff59, 0 0.3rem 0.8rem #0009; }
 .fl-table[data-phase="cool"] .fl-no { animation: fl-cool 1.1s ease-in-out infinite; } @keyframes fl-cool { 50% { opacity: 0.45; } }
 .fl-table[data-phase="empty"][data-sel="true"] .fl-no, .fl-table[data-phase="cool"][data-sel="true"] .fl-no { box-shadow: 0 0 0 0.22rem #fff, 0 0.3rem 0.8rem #0009; }
 /* 選んでいる席（下の画面がその席のもの）・心の声が指す席・チュートリアルで光らせる席 */
@@ -141,12 +133,12 @@
 .fl-wish, .fl-need, .fl-pop { display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%; height: 2.5rem; padding: 0 0.95rem 0 0.7rem; border-radius: 1.3rem; font-size: 1.32rem; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; color: #1a1228; background: var(--c); box-shadow: 0 0.3rem 0.8rem #000a, inset 0 0.1rem 0 #ffffff80; }
 .fl-wish .ic, .fl-need .ic { font-size: 1.5rem; }
 .fl-wish b, .fl-need b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.fl-wish { position: relative; }
 .fl-wish.long { height: auto; min-height: 2.5rem; padding: 0.2rem 0.8rem 0.25rem 0.6rem; white-space: normal; font-size: 1.1rem; line-height: 1.15; } .fl-wish.long b { overflow: visible; word-break: auto-phrase; overflow-wrap: anywhere; }
-/* おかわりの注文: 札の左上に、おかわりの印 */
-.fl-table .fl-wish:has(.fl-again) { margin-left: 1.2rem; } /* 卓の札では、おかわりの印が注文の印に重ならないよう札を右へ */
-.fl-again { position: absolute; left: -0.7rem; top: -0.7rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; color: #1a1228; background: #9fe08a; box-shadow: 0 0 0 0.14rem #0b0812; } .fl-again .ic { font-size: 1.2rem; }
-.fl-visit-kind .fl-wish.long { white-space: nowrap; font-size: 1.5rem; } .fl-visit-kind .fl-again { width: 2.2rem; height: 2.2rem; } .fl-wishes .fl-again { display: none; }
+/* おかわりの矢印も注文の札の中に並べる。 */
+.fl-again { display: inline-grid; place-items: center; flex: none; }
+.fl-wish:has(.fl-again) { gap: .18rem; padding-inline: .54rem; }
+.fl-wish .fl-again .ic { font-size: 1.4rem; }
+.fl-visit-kind .fl-wish.long { white-space: nowrap; font-size: 1.5rem; } .fl-wishes .fl-again { display: none; }
 .fl-need { --c: var(--gold); } .fl-need[data-tone="tend"] { --c: #ffb45a; } .fl-need[data-tone="fine"] { --c: #9fe08a; }
 .fl-table .fl-need[data-tone="fine"][data-quiet="true"] { --c: #26372d; color: #dcead6; box-shadow: 0 0.3rem 0.8rem #0008, inset 0 0 0 0.1rem #9fe08a66; }
 /* 用件の無い様子（仕込み中・順番待ち・くつろぎ中）は、言葉を出さず、丸の中の印と色だけ（#4646 A2）: 仕込み中＝水色・順番待ち＝薄紫・くつろぎ中＝緑。カードの縁も同じ色 */
@@ -158,27 +150,23 @@
 .fl-pop { --c: #fff; padding: 0 1rem; animation: fl-pop 1.7s var(--ease-out) forwards; }
 .fl-pop[data-kind="best"] { --c: #ffe27a; } .fl-pop[data-kind="near"] { --c: #cfe6a8; } .fl-pop[data-kind="coin"] { --c: var(--gold); }
 .fl-pop[data-kind="off"] { --c: #ff9a8f; }
-.fl-pop[data-kind="say"] { height: auto; min-height: 2.5rem; padding: 0.3rem 0.8rem; border-radius: 1.1rem; font-size: 1.16rem; line-height: 1.3; white-space: normal; text-align: center; word-break: auto-phrase; background: #fffaf0; }
 @keyframes fl-pop { 0% { opacity: 0; transform: translateY(0.6rem) scale(0.8); } 12% { opacity: 1; transform: none scale(1.06); } 20% { transform: scale(1); } 84% { opacity: 1; } 100% { opacity: 0; } }
 /* カードの札の大きさ（下の画面の札は、別に大きさを決めている） */
-.fl-table .fl-wish, .fl-table .fl-need, .fl-table .fl-pop:not([data-kind="say"]) { height: 2.1rem; padding: 0 0.8rem 0 0.6rem; font-size: 1.16rem; } .fl-table .fl-wish .ic, .fl-table .fl-need .ic { font-size: 1.3rem; }
+.fl-table .fl-wish, .fl-table .fl-need, .fl-table .fl-pop { height: 2.1rem; padding: 0 0.8rem 0 0.6rem; font-size: 1.16rem; } .fl-table .fl-wish .ic, .fl-table .fl-need .ic { font-size: 1.3rem; }
 .fl-table .fl-wish.long { height: 2.1rem; white-space: nowrap; font-size: 1.04rem; line-height: 1; } .fl-table .fl-wish.long b { overflow: hidden; text-overflow: ellipsis; word-break: normal; } /* 長い名前も、1行に（切れる分は下の画面に全部出る） */
-/* 来店した客の一言（吹き出し）は、2行まで（上へ伸びる。全文は、席を押すと下の画面に出る） */
-.fl-table .fl-pop[data-kind="say"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; min-height: 2.1rem; padding: 0.25rem 0.7rem; font-size: 1.08rem; text-align: left; }
-.fl-table:has(.fl-pop[data-kind="say"]) .fl-head { left: -1rem; right: -1rem; justify-items: center; } /* 吹き出しの間は、カードより少し広く・まん中に（隣の席の吹き出しとは重ならない幅。VPM35） */
 .fl-pop[data-kind="rep"] { color: #2a1a06; background: #ffd84d; box-shadow: 0 0.3rem 0.8rem #000a, 0 0 1rem #ffcf6b; }
 
 /* 評判が上がった時に、席から上の「評判」へ飛ぶ星（VPM20） */
 .fl-fly { position: absolute; z-index: 30; left: 0; top: 0; width: 2.4rem; height: 2.4rem; margin: -1.2rem 0 0 -1.2rem; display: grid; place-items: center; font-size: 2.4rem; color: #ffd84d; filter: drop-shadow(0 0 0.5rem #ffcf6b); pointer-events: none; }
 
 /* 帯が出ている間・開店前・休止・精算の間は、卓の札と上の表示を出さない（文字の上に文字を重ねない）。注文・頼みを聞いている間は、店内も卓も見えたまま */
-.phone[data-band="true"] .fl-tables, .phone[data-fl-mode="intro"] .fl-tables, .phone[data-fl-mode="result"] .fl-tables, .phone[data-fl-mode="pause"] .fl-tables { opacity: 0; pointer-events: none; }
+.phone[data-band="true"] .fl-tables, .phone[data-fl-mode="intro"] .fl-tables, .phone[data-fl-mode="result"] .fl-tables, .phone[data-fl-mode="pause"] .fl-tables { opacity: 0; visibility: hidden; pointer-events: none; }
 .phone[data-fl-mode="intro"] .fl-hud, .phone[data-fl-mode="result"] .fl-hud { opacity: 0; }
 .phone[data-fl-mode="intro"] .fl-telop, .phone[data-fl-mode="result"] .fl-telop, .phone[data-fl-mode="pause"] .fl-telop { visibility: hidden; }
 .phone[data-fl-mode="intro"] .fl-table, .phone[data-fl-mode="result"] .fl-table, .phone[data-fl-mode="pause"] .fl-table { pointer-events: none; }
 /* 注文・頼みを聞いている間（店の時間は止まっている）: 店内が少し暗くなり、聞いている卓だけ明るい。時計に「停止」 */
-.phone[data-fl-mode="panel"] .fl-floor > .bg { filter: brightness(0.5) saturate(0.9); }
-.phone[data-fl-mode="panel"] .fl-table:not([data-sel="true"]) { filter: brightness(0.6) saturate(0.75); }
+.phone[data-fl-mode="panel"] .fl-floor > .bg { filter: brightness(0.78) saturate(0.95); }
+.phone[data-fl-mode="panel"] .fl-table:not([data-sel="true"]) { filter: brightness(0.82) saturate(0.85); }
 .phone[data-fl-mode="panel"] .fl-table .fl-need { animation-play-state: paused; }
 .phone[data-fl-mode="panel"] .fl-clock { color: #9fd8ff; } .phone[data-fl-mode="panel"] .fl-clock b::after { content: "停止"; margin-left: 0.5rem; font-size: 1.1rem; letter-spacing: 0.08em; }
 
@@ -196,15 +184,14 @@
 /* 担当者の言葉は、店内と客の段のあいだに出る */
 .fl-coach[hidden] { display: none; }
 .phone[data-coach="true"] .fl-status-clock { visibility: hidden; }
-.phone[data-coach="true"] .fl-guest::before { display: none; }
 .fl-coach { margin: 0; align-items: center; }
 .fl-coach-id { flex: none; display: grid; justify-items: center; gap: 0.2rem; }
 .fl-coach-id b { font-size: 1.05rem; line-height: 1.2; color: var(--gold); }
 .fl-coach-id img, .fl-coach-id > .ic { width: 4.4rem; height: 4.4rem; }
-.fl-coach-id > .ic { border-radius: 50%; border: 0.15rem solid var(--acc); background: #2a2040; }
+.fl-coach-id > .ic { border-radius: 50%; border: .15rem solid var(--trim); background: var(--night); }
 .fl-coach .say { position: relative; flex: 1 1 auto; min-width: 0; padding: 0.7rem 1.4rem 0.8rem; font-size: 1.7rem; line-height: 1.45; background: linear-gradient(180deg, #2a2040f2, #120c1df2); }
 .fl-coach .say-text.small, .fl-sheet-coach .say-text.small, .fl-boss .say-text.small { font-size: 0.86em; }
-.fl-coach-next { display: none; position: absolute; right: 1.2rem; bottom: 0.8rem; width: 0.9rem; height: 0.9rem; border: solid var(--acc); border-width: 0 0.22rem 0.22rem 0; transform: rotate(45deg); animation: bob 1.2s ease-in-out infinite; }
+.fl-coach-next { display: none; position: absolute; right: 1.2rem; bottom: 0.8rem; width: 0.9rem; height: 0.9rem; border: solid var(--fine); border-width: 0 0.22rem 0.22rem 0; transform: rotate(45deg); animation: bob 1.2s ease-in-out infinite; }
 .fl-coach[data-talk="true"] .fl-coach-next { display: block; }
 .fl-coach.fl-nudge .fl-coach-id { animation: fl-shake 0.4s linear; }
 .fl-nudge { animation: fl-shake 0.4s linear; }
@@ -213,37 +200,32 @@
    十字キーと丸ボタンの代わりに、ここを専用UIにする（VPM07）。卓を押すと、ここがその卓のものに替わる（VPM17） */
 .fl-deck { --c: transparent; position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0 1.2rem; }
 /* 客と一言: 左に客の顔（縁は上の卓と同じ色）と卓番号、右に呼び名・気分か用件の札・ご利用の金額、その下に客の一言（無い時は卓の様子） */
-.fl-guest { --face: 6.2rem; position: relative; flex: none; display: flex; align-items: center; gap: 1.2rem; min-height: var(--who-h); margin-bottom: 0.8rem; padding: 0.4rem 1rem; border: 0.12rem solid color-mix(in srgb, var(--c) 60%, #ffffff40); border-radius: 1.9rem; background: linear-gradient(180deg, #2a2040e6, #150f22f2); -webkit-backdrop-filter: blur(1rem); backdrop-filter: blur(1rem); box-shadow: 0 0.4rem 1rem #0007, inset 0 0.1rem 0 #ffffff24; transition: border-color 0.2s; }
-/* 上の卓のボックスの真下に、つなぐ印（どの卓の画面かが分かる） */
-.fl-guest::before { content: ""; position: absolute; left: calc(var(--sx, 50%) - 0.9rem); top: -0.9rem; border: 0.9rem solid transparent; border-top: 0; border-bottom-color: #fff; filter: drop-shadow(0 -0.1rem 0.2rem #0008); pointer-events: none; }
+.fl-guest { --face: 5.6rem; position: relative; flex: none; display: flex; align-items: center; min-height: var(--who-h);
+  margin-bottom: .9rem; gap: .95rem; padding: .65rem 1.1rem; border: .12rem solid #efd3a975; }
 .fl-guest-face { position: relative; flex: none; width: var(--face); height: var(--face); border-radius: 50%; background: #f3e9d6; box-shadow: 0 0 0 0.24rem var(--guest-frame, #fff), 0 0 0 0.4rem #0b0812; }
 .fl-guest-face > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 16%; }
-.fl-guest-no { position: absolute; left: -0.5rem; top: -0.5rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 50%; font-size: 1.5rem; font-weight: 900; line-height: 1; color: #1a1228; background: #fff; box-shadow: 0 0 0 0.16rem #0b0812; }
-.fl-guest[data-guest="false"] .fl-guest-face { background: #1d1530; box-shadow: 0 0 0 0.12rem #ffffff40; }
-.fl-guest[data-guest="false"] .fl-guest-no { left: 50%; top: 50%; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; font-size: 2rem; color: #ffffffcc; background: none; box-shadow: none; }
-.fl-guest-mark { position: absolute; inset: -0.7rem; display: grid; place-items: center; pointer-events: none; }
-.fl-guest-mark img { width: 100%; height: 100%; animation: fl-verdict 0.5s var(--ease-out); filter: drop-shadow(0 0.4rem 0.8rem #000c); }
-@keyframes fl-verdict { 0% { transform: scale(2.2) rotate(-12deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* 卓番号と機嫌は顔の左にまとめ、応対の判定は一時的に機嫌と入れ替える。 */
+.fl-guest-seat { flex: none; display: grid; width: 2.6rem; gap: .55rem; justify-items: center; align-content: center; }
+.fl-guest-no { display: flex; align-items: baseline; font-size: 1.7rem; font-weight: 900; line-height: 1; }
+.fl-guest-no::after { content: "卓"; font-size: 1.1rem; }
+.fl-guest-mood,.fl-guest-mark img { display: block; width: 2.6rem; height: 2.6rem; object-fit: contain; }
+.fl-guest-mood { border-radius: 50%; background: #211810; }
+.fl-guest-mark:empty,.fl-guest-seat:has(.fl-guest-mark img) .fl-guest-mood { display: none; }
+.fl-guest-mark img { animation: fl-verdict .32s var(--ease-out); }
+@keyframes fl-verdict { from { transform: scale(.45) rotate(-12deg); opacity: 0; } }
 .fl-guest[data-verdict="best"] { border-color: var(--gold); } .fl-guest[data-verdict="bad"] { border-color: #ff8a7a; }
-.fl-guest-side { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.4rem; align-content: center; }
-.fl-guest-top { display: flex; align-items: center; gap: 0.7rem; min-width: 0; height: 2.7rem; }
-.fl-guest-top .fl-wish:has(.fl-again) { margin-left: 0.6rem; }
-.fl-guest-name { flex: 0 1 auto; min-width: 0; font-size: 1.76rem; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fl-guest-top .fl-wish, .fl-guest-top .fl-need { flex: none; height: 2.7rem; padding: 0 1.1rem 0 0.8rem; font-size: 1.46rem; box-shadow: none; } .fl-guest-top .fl-wish .ic, .fl-guest-top .fl-need .ic { font-size: 1.7rem; }
-.fl-guest-top .fl-wish.long { white-space: nowrap; padding: 0 0.95rem 0 0.7rem; font-size: 1.18rem; line-height: 1; } .fl-guest-top .fl-again { left: -0.5rem; top: -0.5rem; width: 1.6rem; height: 1.6rem; }
-.fl-guest-top .fl-need[data-tone="wait"], .fl-guest-top .fl-need[data-tone="idle"] { --c: #ffffff26; color: #ffffffd9; } .fl-guest-top .fl-need[data-tone="fever"] { --c: #c9a6ff; }
+.fl-guest-side { grid-template-columns: minmax(0,1fr); flex: 1 1 auto; min-width: 0; display: grid; gap: 0.4rem; align-content: center; }
+.fl-guest-top { display: flex; align-items: center; gap: 0.5rem; min-width: 0; height: 2.7rem; }
+.fl-guest-name { color: var(--gold); flex: 0 1 auto; min-width: 0; font-size: 1.52rem; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-guest-top .fl-wish, .fl-guest-top .fl-need { margin-left: auto; flex: none; height: 2.7rem; padding: 0 1.1rem 0 0.8rem; font-size: 1.46rem; box-shadow: none; } .fl-guest-top .fl-wish .ic, .fl-guest-top .fl-need .ic { font-size: 1.7rem; }
+.fl-guest-top .fl-wish:has(.fl-again) { font-size: 1.32rem; padding-inline: .6rem; }
+.fl-guest-top .fl-wish.long { white-space: nowrap; padding: 0 0.95rem 0 0.7rem; font-size: 1.18rem; line-height: 1; }
+.fl-guest-top .fl-need[data-tone="wait"], .fl-guest-top .fl-need[data-tone="idle"] { --c: #ffffff26; color: #ffffffd9; } .fl-guest-top .fl-need[data-tone="fever"] { --c: #ffca57; }
 .fl-guest-top em { margin-left: auto; flex: none; display: flex; align-items: center; gap: 0.3rem; font-style: normal; font-size: 1.6rem; font-weight: 700; color: var(--gold); } .fl-guest-top em .ic { font-size: 1.7rem; }
-/* 用件がある席（まだ聞いていない）は、呼び名の下に用件の札（会計は金額も） */
-.fl-guest-need { display: flex; align-items: center; gap: 0.8rem; min-width: 0; height: 3rem; }
-.fl-guest-need .fl-wish, .fl-guest-need .fl-need { flex: 0 1 auto; min-width: 0; height: 2.9rem; padding: 0 1.2rem 0 0.9rem; font-size: 1.56rem; box-shadow: none; } .fl-guest-need .ic { font-size: 1.8rem; }
-.fl-guest-need .fl-wish.long { white-space: nowrap; line-height: 1; } .fl-guest-need .fl-wish:has(.fl-again) { margin-left: 0.6rem; }
-.fl-guest-need em { flex: none; display: flex; align-items: center; gap: 0.3rem; font-style: normal; font-size: 1.6rem; font-weight: 700; color: var(--gold); } .fl-guest-need em .ic { font-size: 1.7rem; }
 /* 吸っている一台（属性の印と名前）と、満足の顔 */
-.fl-mixchip { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 0.8rem; height: 2.6rem; padding: 0 1rem 0 0.5rem; border-radius: 1.3rem; font-size: 1.34rem; background: #ffffff1a; }
-.fl-mixchip .fl-attr { width: 2.1rem; height: 2.1rem; } .fl-mixchip.icon { flex: none; padding: 0 0.4rem; } /* 客が何か言っている間は、吸っている一台を印だけで */
-.fl-guest-need .fl-mixchip { height: 3rem; padding: 0 1.2rem 0 0.6rem; font-size: 1.5rem; } .fl-guest-need .fl-mixchip .fl-attr { width: 2.4rem; height: 2.4rem; } .fl-mixchip b { min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* 満足の顔は、客の顔の右下に重ねる */
-.fl-guest-face > img.fl-guest-mood { position: absolute; right: -0.7rem; bottom: -0.5rem; width: 2.9rem; height: 2.9rem; border-radius: 50%; object-fit: contain; background: #0b0812; box-shadow: 0 0 0 0.14rem #0b0812; }
+.fl-mixchip { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 0.55rem; height: 2.6rem; padding: 0 0.6rem; border-radius: 1.3rem; font-size: 1.34rem; background: #ffffff1a; }
+.fl-mixchip .fl-attr { width: 2.1rem; height: 2.1rem; }
+.fl-mixchip b { min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 用件がある卓の、押す所（聞く・整える・会計）。上の卓のボックスを押すのと同じ */
 .fl-go { flex: none; width: 8.2rem; height: calc(var(--who-h) - 1.8rem); display: grid; place-items: center; align-content: center; gap: 0.2rem; border: 0.14rem solid #fff3cf; border-radius: 1.6rem; font-size: 1.6rem; letter-spacing: 0.06em; color: #2a1a06; background: linear-gradient(180deg, #ffe9b0, #e9b85a); box-shadow: 0 0.4rem 1rem #0008, inset 0 0.1rem 0 #fff9; animation: fl-gold 1.1s ease-in-out infinite; }
 .fl-go:active { transform: scale(0.96); } .fl-go .ic { font-size: 2.6rem; }
@@ -251,70 +233,58 @@
 .fl-go[data-need="tend"] { background: linear-gradient(180deg, #ffd9a0, #ffb45a); }
 .fl-go[disabled] { color: #ffffffb3; border-color: #ffffff2b; background: #ffffff1f; box-shadow: none; animation: none; }
 .fl-go[data-coach="true"] { animation: fl-guide 1s ease-in-out infinite; }
-.fl-quote { position: relative; margin: 0; padding: 0.5rem 1.2rem 0.55rem; border-radius: 1.3rem; font-size: 1.52rem; font-weight: 700; line-height: 1.36; word-break: auto-phrase; line-break: strict; color: #2a1d14; background: #fffaf0; }
+.fl-quote { position: relative; margin: 0; padding: .55rem .65rem .65rem; border-radius: 1.3rem; font-size: 1.5rem; letter-spacing: 0; font-weight: 700; line-height: 1.36; text-wrap: balance; word-break: auto-phrase; overflow-wrap: anywhere; line-break: strict; color: #281938; background: var(--paper); }
 .fl-quote::after { content: ""; position: absolute; left: -0.4rem; top: 1.1rem; width: 0.9rem; height: 0.9rem; margin-top: -0.45rem; background: inherit; transform: rotate(45deg); border-radius: 0.15rem; }
-/* 一言は、余白の内側の入れ物（.fl-q）の幅で測って2行に折る。収まらない時は一段、それでも収まらない長い一言は二段、字を小さくする */
-.fl-q { display: block; } .fl-q.small { font-size: 0.9em; } .fl-q.small.tiny { font-size: 0.76em; line-height: 1.3; }
-.fl-quote[data-sight="true"] { font-weight: 500; color: #efe8fa; background: #ffffff14; box-shadow: inset 0 0 0 0.1rem #ffffff26; }
-/* ───────── ミックス案（VPM21）: いつも同じ場所に、2列×3段（残りの高さをぜんぶ使う）。
-   ふだんは見るだけ。注文を聞いている間は、その客との合い方（◎○×）が右上に付き、押して出す。まだ開いていない枠は、鎖（心得の盤で開く） ───────── */
+.fl-quote[data-sight="true"] { font-weight: 500; color: #fff6e3; background: #ffffff14; box-shadow: inset 0 0 0 0.1rem #ffffff26; }
+/* ───────── ミックス案（VPM21）: 2列3段を固定し、まだ開いていない枠は鍵で示す。
+   注文の気分との合い方（◎○×）が右端に付き、注文を聞いている間は押して出す。 ───────── */
 .fl-main { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.6rem; }
 .fl-mixhead { flex: none; margin: 0; display: flex; align-items: center; gap: 0.9rem; height: 1.8rem; font-weight: 500; line-height: 1; }
 .fl-mixhead b { flex: none; font-size: 1.36rem; font-weight: 700; letter-spacing: 0.14em; color: #ffffffd9; }
 .fl-mixhead small { flex: 0 1 auto; min-width: 0; font-size: 1.2rem; font-weight: 700; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fl-mixhead small[data-short="true"] { display: inline-flex; align-items: center; gap: 0.3rem; } .fl-mixhead small .ic { flex: none; font-size: 1.4rem; } /* 説明の後は、印と卓の番号だけ（#4646 A5） */
 .fl-mixhead::after { content: ""; flex: 1 1 2rem; height: 0.1rem; background: #ffffff26; }
 @keyframes fl-info { from { opacity: 0; transform: translateY(0.5rem); } }
-.fl-rows { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--row-gap) 0.7rem; transition: opacity 0.2s; }
-.fl-opt { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2rem; padding: 0 0.8rem 0 0.9rem; border: 0.12rem solid #ffffff38; border-radius: 1.5rem; text-align: left; color: inherit; background: #1d1530cc; -webkit-backdrop-filter: blur(1rem); backdrop-filter: blur(1rem); box-shadow: 0 0.4rem 1rem #0007, inset 0 0.1rem 0 #ffffff24; transition: border-color 0.15s, background 0.15s, transform 0.1s; }
+.fl-rows { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--row-gap) 0.7rem; transition: opacity 0.2s; }
+.fl-opt { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2rem; padding: 0 0.8rem 0 0.9rem; border: 0.12rem solid #ffffff38; border-radius: 1.5rem; text-align: left; color: inherit; background: var(--panel); transition: border-color 0.15s, background 0.15s, transform 0.1s; }
 .fl-opt:active { transform: scale(0.97); }
 .fl-attr { position: relative; flex: none; width: 3.8rem; height: 3.8rem; display: block; }
-.fl-rows .fl-opt { container-type: size; } .fl-rows .fl-opt > .fl-attr { width: min(3.8rem, 80cqh); height: min(3.8rem, 80cqh); }
-@container (min-aspect-ratio: 3.3) { .fl-rows .fl-opt-text small { display: none; } } /* 札が低い時は、材料名の行を出さず名前だけ（札からはみ出さない） */
+.fl-rows .fl-opt { container-type: size; }
+@container (min-aspect-ratio: 3.3) { .fl-rows .fl-opt-text small { display: none; } } /* 低い札では名前だけを表示する。 */
 .fl-attr > img { width: 100%; height: 100%; filter: drop-shadow(0 0.2rem 0.4rem #0009); }
-.fl-attr > img.sub { position: absolute; right: -0.8rem; bottom: -0.6rem; width: 54%; height: 54%; }
+.fl-attr:has(.sub) { display: grid; grid-template-columns: 59% 39%; align-items: center; gap: 2%; }
+.fl-attr:has(.sub) > img { height: auto; }
+.fl-mixchip .fl-attr:has(.sub) { width: 3.45rem; }
 .fl-opt-icon { display: block; }
-.fl-opt-icon > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0.2rem 0.3rem #08070dc7); }
-.fl-opt-text { min-width: 0; display: grid; gap: 0.2rem; }
+.fl-opt-text { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: .2rem; }
 .fl-opt-text b { font-size: 1.56rem; line-height: 1.25; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fl-opt-text small { font-size: 1.14rem; line-height: 1.3; color: #ffffffb3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* 使ったフレーバーは、「・」の所でだけ折って、2行まで */
 /* 材料名は1行（入りきらない分は…）。2行に折ると札の高さが揃わず、低い札（遊び方の吹き出しが出ている時など）では札の外へはみ出した（#4639 U1 の見直し） */
-.fl-rows .fl-opt-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* 長い名前（7字〜11字）は、字を少し小さくし、横にだけ縮めて（長体）、1行に収める（右上の合い方の印に、名前の端が隠れない幅にする） */
+.fl-rows .fl-opt-text small { font-size: 1.09rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 長い名前（7字〜11字）は、字を少し小さくし、横にだけ縮めて（長体）、1行に収める（判定欄との間にも余白を残す） */
 .fl-opt[data-len] .fl-opt-text b { --sx: 1; width: calc(100% / var(--sx)); transform: scaleX(var(--sx)); transform-origin: 0 50%; letter-spacing: 0; }
 .fl-opt[data-len=""] .fl-opt-text b { width: auto; transform: none; letter-spacing: 0.01em; }
-.fl-opt[data-len="s"] .fl-opt-text b { --sx: 0.96; font-size: 1.5rem; } .fl-opt[data-len="m"] .fl-opt-text b { --sx: 0.9; font-size: 1.42rem; } .fl-opt[data-len="l"] .fl-opt-text b { --sx: 0.82; font-size: 1.38rem; }
-.fl-opt[data-len="xl"] .fl-opt-text b { --sx: 0.77; font-size: 1.32rem; } .fl-opt[data-len="xxl"] .fl-opt-text b { --sx: 0.72; font-size: 1.28rem; }
-/* その客との合い方: 札の右上の角に */
-.fl-opt-rate { position: absolute; z-index: 1; right: -0.6rem; top: -0.7rem; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 1.8rem; font-weight: 900; line-height: 1; color: #ffffff80; background: #2a2040; box-shadow: 0 0 0 0.12rem #0b0812; }
-.fl-opt-rate svg { display: block; width: 80%; height: 80%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.fl-opt-rate[data-rating="best"] svg { stroke-width: 1.8; } .fl-opt-rate[data-rating="none"] svg { stroke-width: 2.7; } /* 文字の ◎（細い二重丸）・×（太い）に近い線の太さ */ /* 印は図形（VPM36）。丸のまん中にそろう */
-.fl-opt-rate[data-rating="best"] { color: #1a1228; background: #ffd84d; box-shadow: 0 0 0 0.12rem #0b0812, 0 0 1.2rem #ffcf6b; } .fl-opt-rate[data-rating="good"] { color: #1a1228; background: #fff; }
-/* 合う一台（◎）は金の縁で灯り、合わない札は名前と地が沈む（属性の印は沈めない） */
-.fl-opt[data-rating="best"] { border-color: var(--gold); background: #4a3a1ee6; box-shadow: 0 0.4rem 1rem #0007, 0 0 1.4rem #ffcf6b66; }
-.fl-opt[data-rating="good"] { border-color: #ffffff80; }
-.fl-opt[data-rating="none"] { background: #120c1dd9; border-color: #ffffff1f; } .fl-opt[data-rating="none"] .fl-opt-text { opacity: 0.5; }
+.fl-opt[data-len="s"] .fl-opt-text b { --sx: .91; font-size: 1.5rem; } .fl-opt[data-len="m"] .fl-opt-text b { --sx: .84; font-size: 1.42rem; } .fl-opt[data-len="l"] .fl-opt-text b { --sx: .77; font-size: 1.38rem; }
+.fl-opt[data-len="xl"] .fl-opt-text b { --sx: .72; font-size: 1.32rem; } .fl-opt[data-len="xxl"] .fl-opt-text b { --sx: .68; font-size: 1.28rem; }
+/* 合い方は、名前の右に専用の列を取って印刷する。二重枠までの内側の余白は全カード共通。 */
+.fl-rows .fl-opt:has(.fl-opt-rate) { grid-template-columns: auto minmax(0,1fr) 2rem; column-gap: .5rem; padding-inline: .65rem .85rem; }
+.fl-rows .fl-opt:has(.fl-opt-rate) > .fl-attr { width: min(3rem,62cqh); height: min(3rem,62cqh); }
+.fl-opt-rate { display: grid; place-items: center; width: 100%; height: min(2.2rem,60cqh); border-left: .1rem solid color-mix(in srgb,currentColor 30%,transparent); padding-left: .35rem; }
+.fl-opt-rate svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.fl-opt-rate[data-rating="best"] { color: #96320b; }
+.fl-opt-rate[data-rating="best"] svg { stroke-width: 2; } .fl-opt-rate[data-rating="none"] svg { stroke-width: 2.7; } /* 文字の ◎（細い二重丸）・×（太い）に近い線の太さ */ /* 印は図形（VPM36）。丸のまん中にそろう */
 .fl-opt[aria-current="true"] { outline: 0.2rem solid #fff; outline-offset: 0.15rem; }
 .fl-opt[disabled] { opacity: 0.35; } .fl-opt[data-coach="true"] { animation: fl-guide 1s ease-in-out infinite; }
 .fl-opt[data-picked="true"] { border-color: var(--gold); }
-/* 聞いていない時のミックス案は、見るだけ（地を少し沈める。押しても出ない） */
-.fl-deck[data-kind="info"] .fl-opt:not(.fl-opt-locked) { background: #1d153099; box-shadow: inset 0 0.1rem 0 #ffffff1a; }
-/* 未解放枠は鍵の札だけを見せる。 */
-.fl-opt-locked { border-color: transparent; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: default; }
-.fl-opt-locked > img { position: absolute; inset: 0.15rem; width: calc(100% - 0.3rem); height: calc(100% - 0.3rem); object-fit: contain; }
-/* アダムのダブルアップル（VPM28。ネタ）: ミックス案が、ぜんぶ林檎の色に染まる */
+/* 未解放の枠は選択肢と同じ幅を保ち、鍵だけを中央に置く。 */
+.fl-rows .fl-opt-locked { display: flex; align-items: center; justify-content: center; padding: 0; color: var(--trim);
+  border: .1rem dashed color-mix(in srgb, var(--trim) 68%, transparent); border-radius: var(--frame);
+  background: color-mix(in srgb, var(--night) 55%, transparent); box-shadow: none; pointer-events: none; }
+.fl-opt-locked .ic { font-size: min(2.35rem,60cqh); }
 .fl-deck[data-adam="true"] .fl-opt:not(.fl-opt-locked) { border-color: #ff9a8a; background: linear-gradient(160deg, #6a1f24f2, #2a0f18f2); box-shadow: 0 0.4rem 1rem #0007, 0 0 1.4rem #ff6b5e66; animation: fl-adam 1.6s ease-in-out infinite; }
 .fl-deck[data-adam="true"] .fl-opt:nth-child(2n) { animation-delay: 0.4s; }
 .fl-deck[data-adam="true"] .fl-mixhead small { color: #ffb3a6; }
 @keyframes fl-adam { 50% { box-shadow: 0 0.4rem 1rem #0007, 0 0 2.2rem #ff6b5ecc; } }
-/* 頼み（ケア）の間は、同じ場所が4つの手に替わる（2列×2段。印の下に短い言葉。VPM12・VPM24）。選ぶと、判定が出る */
-.fl-deck[data-kind="care"] .fl-rows { grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
-.fl-deck[data-kind="care"] .fl-opt { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 0.8rem; padding: 0.6rem; text-align: center; border-color: #ffe2a680; }
-.fl-deck[data-kind="care"] .fl-opt-icon { width: 5.6rem; height: 5.6rem; border-radius: 50%; font-size: 3.3rem; }
-.fl-deck[data-kind="care"] .fl-opt-text b { font-size: min(1.9rem, 24cqh); overflow: visible; }
-.fl-deck[data-kind="care"] .fl-opt > .fl-opt-icon { width: min(5.6rem, 46cqh); height: min(5.6rem, 46cqh); font-size: min(3.3rem, 27cqh); } /* いちばん長い「吸い方を案内する」が、半分の幅に収まる大きさ */
-.fl-busy { position: absolute; inset: 2.4rem 0 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; font-size: 1.9rem; border-radius: 1.8rem; background: #0b0812b3; }
+.fl-busy { position: absolute; inset: 2.4rem 0 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; font-size: 1.9rem; border-radius: var(--frame); background: var(--night); }
 .fl-busy .ic { font-size: 3.6rem; color: var(--gold); animation: fl-spin 1s linear infinite; }
 @keyframes fl-spin { to { transform: rotate(360deg); } }
 .fl-busy-bar { position: relative; width: 16rem; height: 0.8rem; border-radius: 1rem; background: #ffffff2e; overflow: hidden; } .fl-busy-bar i { position: absolute; inset: 0 auto 0 0; background: var(--gold); transition: width 0.5s linear; }
@@ -331,45 +301,30 @@
 .fl-act.fl-gold[data-call="true"] { animation: fl-gold 0.9s ease-in-out infinite; }
 @keyframes fl-gold { 50% { box-shadow: 0 0 0 0.4rem #ffe2a659, 0 0 2.2rem #ffcf6b; } }
 .fl-act.fl-gold[data-wait="true"], .fl-act.fl-gold[disabled] { color: #ffffffb3; border-color: #ffffff2b; background: #ffffff1f; box-shadow: none; }
-.fl-act.fl-chip-fever { flex: 1.25 1 0; gap: 0.6rem; padding: 0 1rem 0 0.4rem; }
+.fl-act.fl-chip-fever { flex: 1.46 1 0; gap: 0.4rem; padding: 0 1rem 0 0.4rem; }
 .fl-acts:has(.fl-chip-fever) .fl-act.primary { flex: 1 1 0; }
 .fl-act.fl-chip-shuffle { flex: 1.2 1 0; gap: 0.5rem; padding: 0 0.6rem; font-size: 1.5rem; letter-spacing: 0.02em; }
 .fl-lamp { flex: none; height: 84%; width: auto; filter: grayscale(0.9) brightness(0.7); transition: filter 0.3s; }
-.fl-fever-main { flex: 1; min-width: 0; display: grid; gap: 0.6rem; }
-.fl-fever-name { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; font-size: 1.36rem; letter-spacing: 0.01em; line-height: 1; }
-.fl-fever-name small { font-size: 1.15rem; color: #ffffffb3; font-variant-numeric: tabular-nums; }
+.fl-fever-main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 0.6rem; }
+.fl-fever-name { display: flex; align-items: baseline; justify-content: space-between; gap: 0.35rem; font-size: 1.3rem; letter-spacing: 0; line-height: 1; }
+.fl-fever-name small { font-size: 1.1rem; color: #ffffffb3; font-variant-numeric: tabular-nums; }
 .fl-fever-gauge { position: relative; display: block; height: 0.8rem; border-radius: 1rem; background: #0b0812cc; box-shadow: inset 0 0 0 0.1rem #ffffff33; overflow: hidden; }
-.fl-fever-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #b06bff, #ff7ad9, #ffd84d); transition: width 0.4s linear; }
+.fl-fever-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ef5521, #ffae35, #ffd84d); transition: width 0.4s linear; }
 .fl-fever-gauge u { position: absolute; top: 0; bottom: 0; width: 0.14rem; background: #0b0812; }
 .fl-chip-fever[disabled] { opacity: 0.72; } .phone[data-fever="on"] .fl-chip-fever[disabled] { opacity: 1; }
 .phone[data-fever="on"] .fl-fever-name { font-size: 1.22rem; letter-spacing: 0; gap: 0.3rem; } /* 使っている間は「フィーバー 10秒」。幅に収まる大きさに */
 .fl-chip-fever[data-usable="true"] { color: #2a1a06; border-color: #fff3cf; background: linear-gradient(180deg, #ffe9b0, #e9b85a); animation: fl-gold 0.9s ease-in-out infinite; }
 .fl-chip-fever[data-usable="true"] .fl-lamp { filter: none; } .fl-chip-fever[data-usable="true"] .fl-fever-name small { color: #5a3b0a; }
-.phone[data-fever="on"] .fl-chip-fever { color: #fff; border-color: #e3c2ff; background: linear-gradient(180deg, #8a4fe0, #4a2496); animation: none; box-shadow: 0 0 2rem #b06bffb3; }
-.phone[data-fever="on"] .fl-chip-fever .fl-lamp { filter: hue-rotate(250deg) saturate(1.4) brightness(1.2); } .phone[data-fever="on"] .fl-chip-fever .fl-fever-name small { color: #fff; }
 .fl-act[data-coach="true"] { animation: fl-guide 1s ease-in-out infinite; }
 /* 開店前・休止・精算の間は、下の画面の中身（客と一言・用件で替わる所）を出さない（札の上に札を重ねない） */
 .phone[data-fl-mode="intro"] .fl-main, .phone[data-fl-mode="result"] .fl-main, .phone[data-fl-mode="pause"] .fl-main,
 .phone[data-fl-mode="intro"] .fl-guest, .phone[data-fl-mode="result"] .fl-guest, .phone[data-fl-mode="pause"] .fl-guest { visibility: hidden; }
 
-/* ───────── 帯（営業開始・フィーバー・営業終了）・まん中の札・画面の光 ───────── */
-.fl-band { position: absolute; z-index: 25; left: -12%; right: -12%; top: calc(var(--pic) * 0.5 - 4.2rem); height: 10.4rem; display: grid; place-content: center; justify-items: center; gap: 0.2rem; opacity: 0; pointer-events: none; transform: rotate(-5deg);
-  background: linear-gradient(90deg, transparent 0, #120c1df5 10%, #2a1b40f5 50%, #120c1df5 90%, transparent 100%); border-block: 0.2rem solid #f1d79a; box-shadow: 0 1.2rem 3rem #000c; }
-.fl-band b { font-family: var(--mincho); font-size: 4.2rem; letter-spacing: 0.2em; margin-right: -0.2em; line-height: 1.2; text-shadow: 0 0.3rem 1rem #000; }
-.fl-band small { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.24em; color: #f1d79a; }
-.fl-band[data-kind="fever"] { background: linear-gradient(90deg, transparent 0, #5a1f9ef5 10%, #c13fb8f5 50%, #5a1f9ef5 90%, transparent 100%); border-color: #ffe27a; }
-.fl-band[data-kind="fever"] b { font-family: var(--gothic); font-weight: 900; font-style: italic; letter-spacing: 0.08em; color: #ffe27a; }
-.fl-band[data-kind="fever"] small { color: #fff; }
-.fl-band[data-on="true"] { animation: fl-band 1.5s var(--ease-out) forwards; }
-.fl-band[data-on="true"] b { animation: fl-band-text 1.5s var(--ease-out) forwards; }
-@keyframes fl-band { 0% { opacity: 0; transform: rotate(-5deg) scaleY(0.1); } 12% { opacity: 1; transform: rotate(-5deg) scaleY(1); } 82% { opacity: 1; transform: rotate(-5deg) scaleY(1); } 100% { opacity: 0; transform: rotate(-5deg) scaleY(0.1); } }
-@keyframes fl-band-text { 0% { transform: translateX(-4rem); } 14% { transform: translateX(0.6rem); } 82% { transform: translateX(-0.6rem); } 100% { transform: translateX(5rem); } }
 .fl-notice { position: absolute; z-index: 24; left: 50%; top: calc(var(--pic) * 0.5 + 1.4rem); transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 0.2rem; padding: 0.9rem 2rem 1rem; border: 0.12rem solid #f1d79a; border-radius: 1.6rem; white-space: nowrap; background: #120c1df2; box-shadow: 0 1rem 2.4rem #000c; opacity: 0; pointer-events: none; }
 .fl-notice b { font-family: var(--mincho); font-size: 2.2rem; letter-spacing: 0.1em; } .fl-notice small { font-size: 1.3rem; font-weight: 700; color: #f1d79a; }
 .fl-notice[data-on="true"] { animation: toast 1.4s ease-out forwards; }
 .phone[data-band="true"] .fl-notice { opacity: 0; animation: none; }
 .fl-flash { position: absolute; z-index: 30; inset: 0; opacity: 0; pointer-events: none; }
-.fl-flash[data-on="fever"] { background: radial-gradient(circle at 50% 36%, #fff, #e7b6ff 50%, #8a4fe0); animation: fl-flash 0.7s ease-out; }
 .fl-flash[data-on="soft"] { background: radial-gradient(circle at 50% 36%, #fff8e1, #ffe2a6); animation: fl-flash 0.9s ease-out; }
 .fl-flash[data-on="bad"] { box-shadow: inset 0 0 8rem 2rem #c8413a; animation: fl-flash-bad 0.9s ease-out; }
 @keyframes fl-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
@@ -379,13 +334,12 @@
 .fl-layer { position: absolute; z-index: 20; left: 0; right: 0; top: 0; bottom: var(--fl-acts); pointer-events: none; }
 .fl-layer[data-mode="pause"] { bottom: 0; }
 .fl-layer > * { pointer-events: auto; }
-.fl-intro { position: absolute; left: 1.4rem; right: 1.4rem; top: 56%; transform: translateY(-50%); display: grid; justify-items: center; gap: 1.1rem; padding: 0 1.6rem 2.4rem; border: 0.12rem solid #f1d79a99; border-radius: 2.4rem; background: linear-gradient(180deg, #1e1632eb, #0e0a18f5); -webkit-backdrop-filter: blur(1.6rem); backdrop-filter: blur(1.6rem); box-shadow: 0 2rem 4rem #000c, inset 0 0.1rem 0 #ffffff3d; animation: rise 0.4s var(--ease-out) backwards; }
-.fl-orn { width: 23rem; margin: -3.4rem 0 -0.6rem; filter: drop-shadow(0 0.4rem 0.8rem #000a); }
+.fl-intro { position: absolute; left: 1.4rem; right: 1.4rem; top: 54%; transform: translateY(-50%); display: grid; justify-items: center; gap: 1.1rem; padding: 0 1.6rem 2.4rem; animation: rise 0.4s var(--ease-out) backwards; }
 .fl-eyebrow { margin: 0; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.22em; color: #f1d79a; }
 .fl-title { width: 31rem; max-width: 100%; aspect-ratio: 1000 / 162; margin: 0; display: grid; place-items: center; background: center / 100% 100% no-repeat; font-family: var(--mincho); font-size: 2.6rem; letter-spacing: 0.14em; line-height: 1; text-shadow: 0 0.2rem 0.6rem #000; }
 .fl-title span { margin-right: -0.14em; }
 .fl-title.plain { aspect-ratio: auto; margin: 2.2rem 0 0; font-size: 3rem; }
-.fl-forecast { margin: 0; font-size: 1.6rem; letter-spacing: 0.04em; text-align: center; color: #efe8fa; word-break: auto-phrase; text-wrap: balance; }
+.fl-forecast { margin: 0; font-size: 1.6rem; letter-spacing: 0.04em; text-align: center; color: var(--ink); word-break: auto-phrase; text-wrap: balance; }
 /* 開店前の予報（#4646 A4）: 「今日の予報：」の見出しは客の印に替えて、1行に収める（長い予報は字を少し小さく） */
 .fl-forecast-today { display: flex; align-items: center; justify-content: center; gap: 0.6rem; max-width: 100%; white-space: nowrap; letter-spacing: 0; }
 .fl-forecast-today .ic { flex: none; font-size: 1.9rem; color: var(--gold); } .fl-forecast-today span { min-width: 0; }
@@ -411,30 +365,11 @@
 .fl-perks ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.8rem; }
 .fl-perks li { display: grid; grid-template-columns: 2.6rem 1fr; grid-template-rows: auto auto; column-gap: 0.6rem; align-items: center; min-width: 0; padding: 0.5rem 0.8rem; border-radius: 1.2rem; background: #ffffff0f; box-shadow: inset 0 0 0 0.1rem #f1d79a2e; }
 .fl-perks img { grid-row: 1 / 3; width: 2.6rem; height: 2.6rem; filter: drop-shadow(0 0 0.4rem #ffe9b866); }
-.fl-perks span { font-size: 1.1rem; line-height: 1.2; color: #cfc3e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-perks span { font-size: 1.1rem; line-height: 1.2; color: var(--fine); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fl-perks b { font-size: 1.36rem; line-height: 1.25; color: #fff4d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fl-pause .fl-eyebrow { margin-top: 2.2rem; } .fl-pause .fl-title.plain { margin-top: 0; } .fl-pause .choices { width: 100%; margin-top: 0.6rem; }
 
 
-/* 精算: 1枚め＝評価と店の売上、2枚め＝好評だったミックス・数の内訳・スミさんの一言・日当 */
-.fl-result { position: absolute; left: 1.2rem; right: 1.2rem; top: max(4.4rem, env(safe-area-inset-top, 0px) + 3rem); bottom: 0.4rem; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 0.4rem; padding: 2.6rem 1.6rem 2.2rem; border: 0.12rem solid #f1d79a99; border-radius: 2.4rem; background: linear-gradient(180deg, #1e1632f2, #0e0a18f7); -webkit-backdrop-filter: blur(1.6rem); backdrop-filter: blur(1.6rem); box-shadow: 0 2rem 4rem #000c, inset 0 0.1rem 0 #ffffff3d; animation: rise 0.4s var(--ease-out) backwards; }
-.fl-eyebrow.ribbon { position: absolute; left: 50%; top: -2.3rem; width: 31rem; max-width: calc(100% - 1rem); aspect-ratio: 1000 / 162; transform: translateX(-50%); display: grid; place-items: center; background: center / 100% 100% no-repeat; font-size: 1.36rem; letter-spacing: 0.06em; color: #fff3cf; white-space: nowrap; text-shadow: 0 0.1rem 0.4rem #000; }
-.fl-medal { position: relative; width: min(15rem, 22cqh); aspect-ratio: 1; display: grid; place-items: center; animation: fl-verdict 0.55s 0.3s var(--ease-out) backwards; }
-.fl-medal img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0.8rem 1.4rem #000c); }
-.fl-medal b { position: relative; font-family: var(--mincho); font-size: min(2.7rem, 4cqh); letter-spacing: 0.06em; color: #2a1a06; text-shadow: 0 0.1rem 0 #fff8; transform: rotate(-6deg); white-space: nowrap; }
-.fl-result[data-rank="C"] .fl-medal b { color: #f3e9d6; text-shadow: 0 0.1rem 0.3rem #000; }
-.fl-total { display: flex; align-items: baseline; gap: 0.6rem; color: var(--gold); }
-.fl-total small { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.1em; } .fl-total b { font-family: var(--mincho); font-size: 4.2rem; line-height: 1.1; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-.fl-total[data-done="true"] b { animation: fl-bump 0.4s var(--ease-out); }
-.fl-items { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.6rem; padding: 1rem 1.2rem; border-radius: 1.4rem; background: #0b081280; }
-.fl-items div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; font-size: 1.36rem; } .fl-items dt { color: #ffffffb3; white-space: nowrap; } .fl-items dd { margin: 0; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fl-items div[data-tone] dt { display: flex; align-items: center; gap: 0.3rem; } .fl-items div[data-tone] .ic { font-size: 1.5rem; }
-.fl-items div[data-tone="fans"] { color: #ffb3c8; } .fl-items div[data-tone="fans"] dt { color: inherit; } .fl-items div[data-tone="down"] { color: #9db8e6; } .fl-items div[data-tone="down"] dt { color: inherit; }
-.fl-items div[data-tone="rep"] { color: #ffe08a; } .fl-items div[data-tone="rep"] dt { color: inherit; }
-.fl-stages { margin: 0; display: flex; justify-content: center; gap: 1.6rem; }
-.fl-stages span { display: flex; align-items: center; gap: 0.5rem; font-size: 1.9rem; font-weight: 700; } .fl-stages img { width: 3.2rem; height: 3.2rem; }
-.fl-visitor { margin: 0; font-size: 1.36rem; color: var(--gold); }
-.fl-pages { position: absolute; left: 50%; bottom: 0.9rem; display: flex; gap: 0.6rem; transform: translateX(-50%); } .fl-pages i { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #ffffff40; } .fl-pages i.on { width: 2rem; border-radius: 1rem; background: var(--acc); }
 .fl-sub { margin: 0; font-family: var(--mincho); font-size: 1.9rem; letter-spacing: 0.1em; color: var(--gold); }
 .fl-tops { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
 .fl-tops li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 1.3rem; min-height: 5rem; padding: 0.4rem 1.1rem 0.4rem 0.9rem; border-radius: 1.4rem; background: #0b081280; }
@@ -453,42 +388,520 @@
 .fl-pay span, .fl-pay strong { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; white-space: nowrap; } .fl-pay span { color: #ffffffb3; } .fl-pay span b { color: #fff; }
 .fl-pay strong { grid-column: 1 / -1; padding-top: 0.5rem; border-top: 0.1rem solid #ffffff26; font-size: 1.5rem; color: var(--gold); } .fl-pay strong b { font-family: var(--mincho); font-size: 2.4rem; }
 .fl-confetti { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.fl-confetti i { position: absolute; left: calc(var(--i) * 4.6% + 1%); top: -1.5rem; width: 0.7rem; height: 1.2rem; background: hsl(calc(var(--i) * 47deg) 90% 68%); animation: fl-confetti calc(2.2s + var(--i) * 0.07s) calc(var(--i) * 0.09s) linear infinite; }
-@keyframes fl-confetti { to { transform: translateY(70rem) rotate(720deg); } }
+.fl-confetti i { position: absolute; left: calc(var(--i) * 4.6% + 1%); top: -1.5rem; width: 0.7rem; height: 1.2rem; background: hsl(calc(var(--i) * 47deg) 90% 68%); animation: fl-confetti calc(1.95s + var(--i) * .035s) calc(var(--i) * .05s) linear both; }
+@keyframes fl-confetti { 68% { opacity: .85; } to { opacity: 0; transform: translateY(65rem) rotate(720deg); } }
 
 /* ───────── 背の低い画面 ───────── */
 @container phone (max-height: 80rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 8.8rem; --row-gap: 0.55rem; }
-  .fl-table:has(.fl-pop[data-kind="say"]) .fl-head { left: -0.85rem; right: -0.85rem; }
-  .fl-tables { --cw: 9.9rem; --ch: 5.4rem; } .fl-who { width: 4.3rem; height: 4.3rem; } .fl-box { gap: 0.5rem; padding: 0 0.45rem; } .fl-cell b { font-size: 2.6rem; }
-  .fl-cell, .fl-side:has(.fl-cue:empty) .fl-cell { height: 3.4rem; } .fl-cell img, .fl-cell:only-child img, .fl-side:has(.fl-cue:empty) .fl-cell img { width: 3.4rem; height: 3.4rem; }
-  .fl-guest { --face: 5.6rem; gap: 1.1rem; } .fl-guest-top { height: 2.5rem; } .fl-guest-name { font-size: 1.64rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need { height: 2.5rem; font-size: 1.36rem; } .fl-guest-top em { font-size: 1.46rem; }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 8.8rem; --row-gap: 0.55rem; }
+  .fl-tables { --cw: 9.9rem; --ch: 5.4rem; } .fl-cell b { font-size: 2.12rem; }
+  .fl-guest { --face: 5.6rem; gap: 1.1rem; } .fl-guest-top { height: 2.5rem; } .fl-guest-name { font-size: 1.5rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need { height: 2.5rem; font-size: 1.36rem; } .fl-guest-top em { font-size: 1.46rem; }
   .fl-quote { font-size: 1.46rem; padding: 0.4rem 1.1rem 0.45rem; } .fl-go { font-size: 1.5rem; } .fl-go .ic { font-size: 2.3rem; }
   .fl-attr, .fl-opt-icon { width: 3.5rem; height: 3.5rem; } .fl-opt { gap: 1.1rem; }
-  .fl-deck[data-kind="care"] .fl-opt-icon { width: 4.8rem; height: 4.8rem; font-size: 2.9rem; }
   .fl-result { padding: 2.2rem 1.4rem 2rem; } .fl-total b { font-size: 3.6rem; } .fl-stages img { width: 2.8rem; height: 2.8rem; }
 }
 @container phone (max-height: 71rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-door, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
-  .fl-tables { --cw: 9.2rem; --ch: 5rem; } .fl-who { width: 3.9rem; height: 3.9rem; } .fl-box { gap: 0.4rem; padding: 0 0.4rem; } .fl-cue { height: 1.9rem; bottom: -1.2rem; font-size: 1.14rem; } .fl-cell b { font-size: 2.4rem; } .fl-head { bottom: calc(100% + 0.95rem); }
-  .fl-cell, .fl-side:has(.fl-cue:empty) .fl-cell { height: 3.1rem; } .fl-cell img, .fl-cell:only-child img, .fl-side:has(.fl-cue:empty) .fl-cell img { width: 3.1rem; height: 3.1rem; }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
+  .fl-tables { --cw: 9.2rem; --ch: 5rem; } .fl-box { gap: .32rem; } .fl-cue { height: 1.9rem; bottom: -1.2rem; font-size: 1.14rem; } .fl-cell b { font-size: 2rem; } .fl-head { bottom: calc(100% + 0.95rem); }
   /* チュートリアルの間は、担当者の言葉の分だけ下が低くなるので、開いていない枠の段は出さない */
-  .phone[data-coach="true"] .fl-rows { grid-template-rows: repeat(2, minmax(0, 1fr)); } .phone[data-coach="true"] .fl-opt-locked { display: none; }
+
   .fl-body { gap: 0.6rem; padding-top: 0.6rem; } .fl-telop:has(.fl-coach[hidden]) { margin-bottom: -0.6rem; } .fl-guest { --face: 4.8rem; gap: 1rem; margin-bottom: 0.6rem; } .fl-guest-side { gap: 0.3rem; } .fl-guest-top { height: 2.2rem; } .fl-acts { margin-top: 0.7rem; }
-  .fl-quote { font-size: 1.34rem; line-height: 1.32; padding: 0.3rem 1rem 0.35rem; } .fl-guest-name { font-size: 1.5rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need, .fl-mixchip { height: 2.2rem; font-size: 1.24rem; } .fl-guest-top em { font-size: 1.36rem; } .fl-guest-face > img.fl-guest-mood { width: 2.3rem; height: 2.3rem; right: -0.6rem; bottom: -0.4rem; }
+  .fl-quote { font-size: 1.34rem; line-height: 1.32; padding: 0.3rem 1rem 0.35rem; } .fl-guest-name { font-size: 1.5rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need, .fl-mixchip { height: 2.2rem; font-size: 1.24rem; } .fl-guest-top em { font-size: 1.36rem; }
   .fl-go { width: 7.4rem; font-size: 1.4rem; } .fl-go .ic { font-size: 2.1rem; }
   .fl-main { gap: 0.5rem; } .fl-mixhead { height: 1.6rem; } .fl-mixhead b { font-size: 1.26rem; } .fl-mixhead small { font-size: 1.12rem; } .fl-busy { inset: 2.1rem 0 0; }
-  .fl-opt { gap: 1rem; padding: 0 0.7rem 0 0.8rem; } .fl-attr, .fl-opt-icon { width: 3.2rem; height: 3.2rem; } .fl-opt-text small { font-size: 1.06rem; line-height: 1.24; } .fl-opt-rate { width: 2.2rem; height: 2.2rem; font-size: 1.7rem; } .fl-guest-need { height: 2.5rem; } .fl-guest-need .fl-wish, .fl-guest-need .fl-need { height: 2.4rem; font-size: 1.34rem; } .fl-guest-need em { font-size: 1.4rem; }
-  .fl-deck[data-kind="care"] .fl-opt-icon { width: 4.2rem; height: 4.2rem; font-size: 2.5rem; } .fl-deck[data-kind="care"] .fl-opt-text b { font-size: 1.7rem; } .fl-deck[data-kind="care"] .fl-opt { gap: 0.5rem; }
-  /* チュートリアルの間は、担当者の言葉の分だけ札が低くなるので、使ったフレーバーは1行まで */
-  .phone[data-coach="true"] .fl-rows .fl-opt-text small { -webkit-line-clamp: 1; }
+  .fl-opt { gap: 1rem; padding: 0 0.7rem 0 0.8rem; } .fl-attr, .fl-opt-icon { width: 3.2rem; height: 3.2rem; } .fl-opt-text small { font-size: 1.06rem; line-height: 1.24; }
+
   .fl-coach img { width: 4.4rem; height: 4.4rem; } .fl-coach .say { font-size: 1.5rem; padding: 0.5rem 1.2rem 0.6rem; }
   .fl-act { font-size: 1.46rem; } .fl-act.primary { font-size: 2rem; } .fl-fever-name { font-size: 1.26rem; }
-  .fl-intro { gap: 0.8rem; padding-bottom: 1.8rem; } .fl-orn { width: 19rem; margin-top: -2.8rem; } .fl-title { font-size: 2.3rem; width: 28rem; } .fl-forecast { font-size: 1.46rem; }
-  .fl-result { top: 3.6rem; padding: 2rem 1.3rem 1.8rem; gap: 0.2rem; } .fl-total b { font-size: 3.1rem; } .fl-items { padding: 0.7rem 1rem; gap: 0.3rem 1.4rem; } .fl-items div { font-size: 1.24rem; }
+  .fl-intro { gap: 0.8rem; padding-bottom: 1.8rem; } .fl-title { font-size: 2.3rem; width: 28rem; } .fl-forecast { font-size: 1.46rem; }
+.fl-total b { font-size: 3.1rem; } .fl-items { padding: 0; gap: 0.3rem 1.4rem; } .fl-items div { font-size: 1.24rem; }
   .fl-stages img { width: 2.4rem; height: 2.4rem; } .fl-stages span { font-size: 1.6rem; } .fl-tops li { min-height: 4.2rem; } .fl-tops .fl-opt-text b { font-size: 1.46rem; } .fl-sub { font-size: 1.7rem; }
-  .fl-counts dd { font-size: 1.5rem; } .fl-boss .say { font-size: 1.46rem; } .fl-pay { padding: 0.6rem 1rem 0.7rem; } .fl-pay strong b { font-size: 2.1rem; } .fl-band { height: 8.6rem; } .fl-band b { font-size: 3.5rem; }
+  .fl-counts dd { font-size: 1.5rem; } .fl-boss .say { font-size: 1.46rem; } .fl-pay { padding: 0.6rem 1rem 0.7rem; } .fl-pay strong b { font-size: 2.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fl-table, .fl-table .fl-box, .fl-table .fl-box::before, .fl-table .fl-box::after, .fl-cue .ic, .fl-no, .fl-need, .fl-opt, .fl-act, .fl-go, .fl-door, .fl-lights, .fl-anger, .fl-confetti i, .fl-busy .ic { animation: none !important; }
+  .fl-table, .fl-table .fl-box, .fl-table .fl-box::before, .fl-table .fl-box::after, .fl-cue .ic, .fl-no, .fl-need, .fl-opt, .fl-act, .fl-go, .fl-service, .fl-anger, .fl-confetti i, .fl-busy .ic { animation: none !important; }
+}
+
+.fl-hud .fl-status.pill { border: none; box-shadow: none; border-radius: 0; background: none; height: 3.1rem; padding: 0 1rem; gap: .45rem; }
+.fl-hud .fl-rep.pill { flex: 1; justify-content: center; border-inline: .1rem solid #f1dbff33; }
+.fl-rank { display: grid; place-items: center; height: 2.3rem; width: 2.2rem; font-size: 1.45rem; font-weight: 900; color: #2a1634;
+  background: linear-gradient(#fff5d4, #efaf4e); clip-path: polygon(0 0,100% 0,100% 80%,50% 100%,0 80%); }
+.fl-rank:empty { display: none; }
+.fl-rank:not(:empty) + .fl-sales > .ic { display: none; }
+.fl-table:is([data-need="order"],[data-need="bill"],[data-need="care"],[data-phase="prep"]) .fl-patience {
+  position: absolute; pointer-events: none; left: 12%; bottom: .18rem; height: .26rem; width: 76%;
+  border-radius: 2rem; background: linear-gradient(to right, var(--meter, #8af2bb) var(--remaining), #120923 var(--remaining));
+  box-shadow: 0 0 0 .09rem #130b21; }
+.fl-table:is([data-need="order"],[data-need="bill"],[data-need="care"],[data-phase="prep"]) .fl-box { padding-bottom: .46rem; }
+.fl-table[data-phase="prep"] { --meter: #78eaff; }
+.fl-table[data-urgent="mid"] { --meter: #ffbd56; }
+.fl-table[data-urgent="high"] { --meter: #ff665a; }
+.fl-table[data-need]:not([data-need=""]) .fl-cue { bottom: -1.85rem; }
+.fl-table .fl-head { left: -.15rem; right: -.15rem; justify-items: center; }
+.fl-table .fl-wish, .fl-table .fl-need:not([data-only]) { font-size: 1.23rem; height: 2.35rem; }
+.fl-service { position: absolute; z-index: 7; left: 1.2rem; right: 1.2rem; top: calc(var(--stage) - 5.2rem);
+  display: flex; align-items: center; gap: .7rem; height: 4.7rem; font-size: 1.38rem; font-weight: 700; }
+.phone:not([data-fl-mode="live"], [data-fl-mode="panel"]) .fl-service,
+.phone:is([data-coach="true"],[data-band="true"]) .fl-service { display: none; }
+.fl-service .ic, .fl-mixhead button .ic { font-size: 1.8rem; flex: none; }
+.fl-service button:active, .fl-mixhead button:active { transform: translateY(.15rem); }
+.fl-next-slot { flex: 1; min-width: 0; height: 100%; }
+.fl-next-slot > * { width: 100%; }
+.fl-next-slot > span { font-size: 1.21rem; overflow: hidden; gap: .3rem; }
+.fl-guest:has(.fl-go) { gap: 1.05rem; }
+.fl-guest:has(.fl-go) .fl-quote { font-size: 1.48rem; padding-inline: .65rem; }
+.fl-guest:has(.fl-go) .fl-guest-top :is(.fl-wish,.fl-need) { font-size: 1.2rem; padding: 0 .65rem; height: 2.3rem; }
+.fl-guest:has(.fl-go) .fl-guest-name { font-size: 1.4rem; max-width: 11.5rem; }
+.fl-guest:has(.fl-go) .fl-guest-top em { font-size: 1.2rem; }
+.fl-guest:has(.fl-go) .fl-guest-top em .ic { display: none; }
+.fl-guest:has(.fl-go) .fl-mixchip b { display: none; }
+.fl-go { width: 6.4rem; font-weight: 700; font-size: 1.48rem; }
+.fl-mixhead { height: 2.7rem; color: #fff4dc; }
+.fl-mixhead b { color: #fff6e5; font-size: 1.55rem; letter-spacing: .09em; }
+.fl-mixhead small { color: var(--paper); font-size: 1.23rem; }
+.fl-mixhead::after { order: 1; background: linear-gradient(90deg,#f6ce9266,#f6ce9211); }
+.fl-mixhead:has(button:not([hidden])) { height: 3.6rem; }
+.fl-rows { gap: .8rem; }
+.fl-deck:is([data-kind="info"],[data-kind="mix"]) .fl-rows { grid-template-rows: repeat(3,minmax(0,1fr)); gap: var(--row-gap) .7rem; }
+.fl-deck[data-slots="4"] .fl-rows { grid-template-rows: repeat(2,minmax(0,1fr)) minmax(0,.72fr); }
+.fl-opt-note { display: none; }
+@container (max-aspect-ratio: 2.8) {
+  .fl-rows .fl-opt .fl-opt-note { display: flex; align-items: center; justify-content: space-between; color: var(--fine); font-weight: 700; position: absolute; top: .52rem; left: .98rem; right: .95rem; font-size: 1.14rem; }
+  .fl-rows .fl-opt[data-rating="best"] .fl-opt-note { color: #754620; }
+  .fl-rows .fl-opt:has(.fl-opt-rate) .fl-opt-note { right: 3.5rem; }
+  .fl-rows .fl-opt-note small { color: inherit; font-size: inherit; }
+  .fl-rows .fl-opt > .fl-opt-text { margin-top: 1.47rem; }
+  .fl-rows .fl-opt[data-len] > .fl-attr { margin-top: 1.06rem; width: min(3rem,51cqh); height: min(3rem,51cqh); }
+}
+.fl-rows .fl-opt > .fl-attr { width: min(3.7rem, 66cqh); height: min(3.7rem, 66cqh); }
+.fl-rows .fl-opt[data-len] > .fl-attr:has(.sub) { width: 3.2rem; }
+.fl-deck[data-kind="voices"] .fl-rows { display: flex; }
+.fl-recent,.fl-farewell { list-style: none; margin: 0; padding: 0; }
+.fl-recent { flex: 1; min-width: 0; display: grid; grid-template-rows: repeat(2, minmax(0,1fr)); gap: .65rem; }
+.fl-voice { position: relative; display: flex; align-items: center; gap: 1rem; font-size: 1.5rem; text-align: left;
+  padding: 1rem; }
+.fl-voice > img { flex: none; width: 4.6rem; height: 4.6rem; object-fit: cover; border-radius: 50%; border: .2rem solid #fff;
+  background: #f5e5ce; box-shadow: 0 0 0 .12rem var(--rule); }
+.fl-farewell { width: 100%; }
+.fl-voice > div { min-width: 0; flex: 1; }
+.fl-voice b { font-size: 1.24rem; }
+.fl-voice small { margin-left: .9rem; font-size: 1.15rem; }
+.fl-voice p { text-wrap: balance; word-break: auto-phrase; line-break: strict; font-weight: 500; line-height: 1.4; margin: .2rem 0 0; overflow-wrap: anywhere; }
+.fl-recent .fl-voice p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.32; }
+.fl-brief { margin: .3rem 0; text-align: left; width: 100%; padding: 1rem 1.5rem; border-block: .1rem solid #ffdcb64d; }
+.fl-brief b { display: flex; gap: .5rem; align-items: center; color: var(--gold); font-size: 1.48rem; }
+.fl-brief .ic { font-size: 1.8rem; }
+.fl-brief p { font-size: 1.38rem; margin: .4rem 0 0; line-height: 1.65; }
+.fl-intro:has(.fl-perks) .fl-brief { display: none; }
+.fl-intro:has(.fl-perks) { top: 51%; gap: .7rem; }
+
+@container phone (max-height: 80rem) {
+  .fl-service { top: calc(var(--stage) - 4.9rem); height: 4.5rem; }
+  .fl-guest { padding: .55rem .95rem; margin-bottom: .6rem; }
+  .fl-quote { font-size: 1.5rem; padding-block: .4rem; }
+  .fl-guest-top .fl-need,.fl-guest-top .fl-wish { font-size: 1.32rem; }
+  .fl-recent .fl-voice { font-size: 1.38rem; }
+  .fl-mixhead { height: 2rem; }
+  .fl-mixhead b { font-size: 1.4rem; }
+  .fl-mixhead:has(button:not([hidden])) { height: 3rem; }
+  .fl-mixhead button:not([hidden]) { height: 3rem; }
+}
+@container phone (max-height: 71rem) {
+  .fl-service { top: calc(var(--stage) - 4.4rem); height: 4.1rem; }
+  .fl-hud .fl-status.pill { height: 2.7rem; }
+  .fl-table[data-need]:not([data-need=""]) .fl-cue { bottom: -1.6rem; }
+  .fl-guest { padding: .4rem .85rem; --face: 5rem; }
+  .fl-guest-name { font-size: 1.45rem; }
+  .fl-guest-top .fl-wish,.fl-guest-top .fl-need { font-size: 1.22rem; }
+  .fl-quote,.fl-guest:has(.fl-go) .fl-quote { font-size: 1.4rem; padding-block: .3rem; }
+  .fl-mixhead { height: 1.8rem; }
+  .fl-mixhead b { font-size: 1.3rem; }
+  .fl-mixhead small { font-size: 1.15rem; }
+  .fl-rows { gap: .55rem .75rem; }
+  .fl-recent { gap: .4rem; }
+  .fl-recent .fl-voice { font-size: 1.34rem; line-height: 1; }
+  .fl-recent .fl-voice > img { width: 4rem; height: 4rem; }
+  .fl-recent .fl-voice p { margin-top: .12rem; line-height: 1.19; }
+  .fl-brief { padding: .7rem 1rem; }
+  .fl-brief p { font-size: 1.34rem; }
+}
+
+/* 店内の木枠、メニューの紙、看板の色をそれぞれの店で揃える。 */
+.phone[data-kind="floor"] {
+  overflow: clip; --gold: #ffdf94; --paper: #fff7e3; --display: var(--gothic);
+}
+.phone[data-venue="tonari"] {
+  --night: #27211f; --wood: #483832; --trim: #bca08a; --accent: #954831;
+  --panel: #e7dfd5; --sheet: #f5f2ec; --ink: #312824; --fine: #664f44; --rule: #ae9482;
+  --gold: #f3d2b9; --paper: #f6f1ec; --spot: #b4d2c4; --on-spot: #193830; --frame: .65rem;
+  --pattern: repeating-linear-gradient(0deg, #fff7ec05 0 .1rem, transparent .1rem .52rem, #1f070814 .52rem .65rem, transparent .65rem 1.45rem);
+  --edge: repeating-linear-gradient(45deg, #a0523a 0 .6rem, #d4c5b0 .6rem 1.2rem, #41615b 1.2rem 1.8rem, #d4c5b0 1.8rem 2.4rem);
+}
+/* tonari の室内は木目とランプの明暗を残して、床と壁の橙色だけを落ち着かせる。 */
+.phone[data-venue="tonari"] .fl-floor > .bg { filter: brightness(.9) saturate(.68); }
+.phone[data-venue="tonari"][data-fl-mode="panel"] .fl-floor > .bg { filter: brightness(.77) saturate(.62); }
+.phone[data-venue="mukai"] {
+  --night: #0b1515; --wood: #142724; --trim: #b99455; --accent: #b18b49;
+  --panel: #182e2c; --sheet: #213a34; --ink: #fff6de; --fine: #dfc692; --rule: #977d4e;
+  --spot: #e9cc91; --on-spot: #18221c; --frame: .2rem; --display: var(--mincho);
+  --pattern: repeating-linear-gradient(116deg, transparent 0 .38rem, #90b5900a .38rem .47rem);
+  --edge: linear-gradient(#b9985b 0 15%, #122522 15% 60%, #b9985b 60% 75%, #122522 75%);
+}
+.phone[data-venue="dubai"] {
+  --night: #042e3b; --wood: #075b66; --trim: #dabb78; --accent: #00717a;
+  --panel: #fff9e9; --sheet: #fffef7; --ink: #053e4d; --fine: #27626c; --rule: #c1a366;
+  --spot: #a9f2e4; --on-spot: #033540; --frame: 1.15rem; --display: var(--mincho);
+  --pattern: repeating-linear-gradient(45deg,#88decb15 0 .13rem,transparent .13rem 1.5rem),repeating-linear-gradient(-45deg,#88decb15 0 .13rem,transparent .13rem 1.5rem);
+  --edge: repeating-linear-gradient(90deg,#08747a 0 .7rem,#fff5da .7rem 1.35rem,#ca9c52 1.35rem 2.05rem,#fff5da 2.05rem 2.7rem);
+}
+.fl-mark { width: 2.5rem; height: 2.5rem; flex: none; }
+.fl-hud { border: .12rem solid var(--trim); background: var(--night); padding: .35rem; border-radius: var(--frame);
+  box-shadow: inset 0 -.18rem #0003, 0 .24rem .55rem #0008; }
+.fl-box { background: linear-gradient(115deg, var(--wood),var(--night)); border-radius: var(--frame); }
+.phone[data-venue="mukai"] .fl-box { outline: .1rem solid #caae665e; outline-offset: -.38rem; }
+.phone[data-venue="dubai"] .fl-box { border-radius: 1.65rem .7rem .7rem 1.65rem; }
+.fl-table[data-phase="empty"] .fl-no, .fl-table[data-phase="cool"] .fl-no { background: color-mix(in srgb, var(--night) 82%, transparent); }
+.fl-service { padding: .28rem; background: var(--night); border: .1rem solid var(--trim); border-radius: var(--frame);
+  box-shadow: 0 .2rem .5rem #0007; }
+.fl-service button, .fl-next-slot > span { display: flex; align-items: center; justify-content: center; gap: .45rem; height: 100%; font-weight: 700;
+  white-space: nowrap; border-radius: calc(var(--frame) * .72); }
+.fl-next-slot button { color: var(--on-spot); background: var(--spot); box-shadow: inset 0 -.25rem #32150044; }
+.fl-next-slot .fl-next[data-hurry="true"] { color: #fff; background: #b72e14; }
+.fl-next-slot small { font-size: 1.14rem; margin-left: .3rem; }
+.fl-chain { text-align: center; width: 7.4rem; color: var(--paper); font-size: 1.32rem; }
+.fl-chain[data-hot="true"] { color: #ffda6b; }
+.fl-sign { order: -1; width: 8.7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; font: bold 1.65rem var(--display);
+  color: var(--gold); border-right: .1rem solid var(--trim); }
+.phone[data-venue="dubai"] .fl-sign { gap: .35rem; font-size: 1.48rem; }
+.phone[data-venue="mukai"] .fl-sign { font-style: italic; }
+.phone[data-kind="floor"]:is([data-fl-mode="live"],[data-fl-mode="panel"]) .veil { top: calc(var(--stage) - 8rem);
+  background: linear-gradient(transparent,var(--night) 10rem); }
+.fl-body { background: var(--pattern), linear-gradient(var(--wood),var(--night)); border-top: .12rem solid var(--trim); }
+.fl-body::before { content: ""; position: absolute; inset: 0 0 auto; height: .4rem; background: var(--edge); }
+.phone:is([data-fl-mode="intro"],[data-fl-mode="result"],[data-fl-mode="pause"]) .fl-body { background: none; border-color: transparent; }
+.phone:is([data-fl-mode="intro"],[data-fl-mode="result"],[data-fl-mode="pause"]) .fl-body::before { display: none; }
+.fl-guest { color: var(--ink); background: var(--panel); border-radius: var(--frame); border-color: var(--trim);
+  box-shadow: inset 0 0 0 .22rem var(--panel), inset 0 0 0 .32rem var(--rule),0 .28rem .44rem #0005; }
+.fl-guest .fl-guest-name,.fl-guest .fl-guest-top em { color: var(--ink); }
+.fl-guest .fl-quote { background: var(--sheet); color: var(--ink); border-radius: .4rem; box-shadow: inset 0 0 0 .1rem color-mix(in srgb,var(--rule) 45%,transparent); }
+.fl-guest .fl-quote[data-sight="true"] { color: var(--fine); font-weight: 700; }
+.fl-guest-top .fl-mixchip { background: color-mix(in srgb,var(--rule) 16%,transparent); }
+.fl-guest-top .fl-need:is([data-tone="wait"],[data-tone="idle"]) { background: var(--night); color: var(--paper); }
+.fl-go { border-radius: var(--frame); }
+.fl-check-in:not(:disabled) { background: var(--wood); color: var(--paper); border: .14rem solid var(--trim); box-shadow: inset 0 -.32rem #0003; }
+.fl-go:disabled { color: var(--fine); background: transparent; border: .1rem solid var(--rule); }
+.fl-mixhead button:not([hidden]) { order: 2; height: 3.6rem; display: inline-flex; align-items: center; gap: .4rem;
+  font-size: 1.3rem; font-weight: 700; padding: 0 1rem; background: var(--night); color: var(--paper); border: .1rem solid var(--trim); border-radius: var(--frame); }
+.fl-deck:not([data-adam="true"],[data-kind="care"]) .fl-rows .fl-opt:not(.fl-opt-locked) {
+  color: var(--ink); background: var(--sheet); border: .1rem solid var(--rule); border-radius: var(--frame);
+  box-shadow: inset 0 -.25rem #0002, 0 .22rem .2rem #0003;
+}
+.fl-deck:not([data-adam="true"]) .fl-opt-text small { color: var(--fine); }
+.fl-deck:not([data-adam="true"]) .fl-opt[data-rating="none"] .fl-opt-text { opacity: .79; }
+.fl-deck:not([data-adam="true"]) .fl-rows .fl-opt[data-rating="best"] {
+  background: #ffe29c; color: #421d05; border-color: #ffea7a;
+  box-shadow: inset 0 0 0 .19rem #fff3cb, inset 0 0 0 .3rem #d58c27, 0 .2rem .4rem #0004;
+}
+.fl-deck:not([data-adam="true"]) .fl-opt[data-rating="best"] .fl-opt-text small { color: #714111; }
+/* 店のタイルと同じ青緑で、相性のいいミックスと操作する場所を揃える。 */
+.phone[data-venue="tonari"] .fl-deck:not([data-adam="true"]) .fl-rows .fl-opt[data-rating="best"] {
+  background: #c9e0d5; color: #153a32; border-color: #e3f2ea;
+  box-shadow: inset 0 0 0 .17rem #e6f2ec, inset 0 0 0 .3rem #57806f, 0 .2rem .4rem #0004;
+}
+.phone[data-venue="tonari"] .fl-deck:not([data-adam="true"]) .fl-opt[data-rating="best"] :is(.fl-opt-note,.fl-opt-text small,.fl-opt-rate) { color: #224d40; }
+.fl-rows .fl-attr > img { filter: drop-shadow(0 .15rem .13rem #40210445); }
+.fl-acts .fl-act { border-radius: var(--frame); }
+.fl-act.sub,.fl-act.fl-chip-fever:disabled { background: var(--night); color: var(--paper); border: .1rem solid var(--trim); opacity: 1; }
+.fl-act.fl-chip-shuffle:not(:disabled) { color: var(--on-spot); background: var(--spot); border-color: #fff1cb88; box-shadow: inset 0 -.34rem #0003; }
+.fl-act.fl-chip-fever[data-usable="true"] { box-shadow: inset 0 -.3rem #74441355,0 .25rem .5rem #0a041e88; }
+.fl-act.primary { background: var(--spot); color: var(--on-spot); border: .12rem solid #ffe198; box-shadow: inset 0 -.4rem #0002, 0 .35rem .5rem #0004; }
+.fl-chip-fever[data-usable="true"] .fl-lamp { filter: none; }
+.phone[data-venue="tonari"] .fl-act.primary { border-color: #f8f4ed70; }
+.phone[data-venue="tonari"]:not([data-fever="on"]) .fl-chip-fever[data-usable="true"] {
+  border-color: #eed4b9; background: #e7b090; color: #402418; box-shadow: inset 0 -.3rem #642c2230; animation: none;
+}
+.phone[data-venue="tonari"] .fl-go:not([disabled],[data-need="order"],.fl-check-in) { color: var(--paper); background: #41615b; border-color: #e1eee8; }
+.phone[data-venue="tonari"] .fl-go:not([data-coach="true"]) { animation: none; }
+.fl-act.fl-gold[disabled] { color: #efeadc99; background: var(--night); box-shadow: none; }
+.fl-busy { inset: 0; }
+.fl-busy,.fl-notice { background: var(--night); color: var(--paper); border: .12rem solid var(--trim); border-radius: var(--frame); }
+.fl-deck[data-busy="true"] .fl-mixhead { visibility: hidden; }
+.fl-coach .say,.fl-boss .say { color: var(--ink); background: var(--panel); border: .12rem solid var(--trim); border-radius: var(--frame); }
+.fl-coach .say::before,.fl-boss .say::before { background: var(--panel); }
+.fl-voice { color: var(--ink); background: var(--sheet); border-radius: var(--frame); }
+.fl-voice b,.fl-voice small { color: var(--fine); }
+.fl-voice[data-staff="true"] { flex-direction: row-reverse; }
+.fl-recent .fl-voice { border-bottom: .1rem solid var(--rule); padding: .3rem 1rem; font-size: 1.46rem; line-height: 1.12; }
+.fl-recent .fl-voice[data-staff="true"] { background: var(--panel); }
+
+
+/* ひと続きの接客メニュー。木の店は食堂の札、mukai は金の装丁、ドバイはアーチとタイル。 */
+.fl-deck[data-kind="care"] .fl-rows { grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-rows: minmax(0,1fr); gap: 0;
+  padding: .55rem .35rem; border-radius: var(--frame); color: var(--ink); background: var(--panel);
+  box-shadow: inset 0 0 0 .12rem var(--rule),inset 0 0 0 .36rem var(--panel),inset 0 0 0 .45rem var(--rule),0 .32rem .5rem #0004; }
+.fl-deck[data-kind="care"] .fl-rows .fl-opt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0; gap: 0; border: none; border-radius: 0; color: var(--ink); background: none; box-shadow: none; backdrop-filter: none; }
+.fl-deck[data-kind="care"] .fl-opt + .fl-opt::before { content:""; position: absolute; left: 0; top: 8%; height: 84%;
+  width: .1rem; background: var(--rule); }
+.fl-deck[data-kind="care"] .fl-rows .fl-opt-icon { width: min(7.2rem, 57cqh); height: min(7.2rem,57cqh); display: grid; place-items: center;
+  background: var(--sheet); color: var(--ink); border-radius: 50%; box-shadow: inset 0 0 0 .11rem var(--rule); }
+.fl-deck[data-kind="care"] .fl-opt-icon svg { width: 76%; height: 76%; }
+.fl-opt-icon .light { fill: var(--sheet); }
+.fl-opt-icon .paint { fill: var(--spot); }
+.fl-deck[data-kind="care"] .fl-opt:nth-child(1) .paint { fill: #ef8952; }
+.fl-deck[data-kind="care"] .fl-opt:nth-child(2) .paint { fill: #70c6d6; }
+.fl-deck[data-kind="care"] .fl-opt:nth-child(3) .paint { fill: #e2b460; }
+.fl-deck[data-kind="care"] .fl-opt:nth-child(4) .paint { fill: #8eb380; }
+.fl-deck[data-kind="care"] .fl-rows .fl-opt-text { flex: none; margin: min(1.1rem,6cqh) 0 0; text-align: center; }
+.fl-deck[data-kind="care"] .fl-opt-text b { font-family: var(--display); font-size: min(1.85rem,19cqh); letter-spacing: .07em; line-height: 1.2; }
+.phone[data-venue="tonari"] .fl-deck[data-kind="care"] .fl-rows { background: repeating-linear-gradient(0deg,#98590009 0 .09rem,transparent .12rem .64rem),var(--panel); }
+.phone[data-venue="tonari"] .fl-deck[data-kind="care"] .fl-opt-text::after { content:""; display: block; width: 2.1rem; height: .3rem; margin: min(.6rem,3cqh) auto 0; background: #a33518; }
+.phone[data-venue="mukai"] .fl-deck[data-kind="care"] .fl-rows .fl-opt-icon { color: #f6d599; background: none; border-radius: 0; box-shadow: none; }
+.phone[data-venue="mukai"] .fl-deck[data-kind="care"] .fl-opt-icon .paint { fill: #a87a38; }
+.phone[data-venue="mukai"] .fl-deck[data-kind="care"] .fl-opt-text::before { content: ""; display: block; width: .58rem; height: .58rem; transform: rotate(45deg); background: var(--trim); margin: 0 auto min(1rem,4cqh); }
+.phone[data-venue="dubai"] .fl-deck[data-kind="care"] .fl-rows { background: var(--pattern),var(--wood); gap: .5rem; padding: .6rem; }
+.phone[data-venue="dubai"] .fl-deck[data-kind="care"] .fl-rows .fl-opt { background: var(--panel); border-radius: 5rem 5rem .3rem .3rem; box-shadow: inset 0 0 0 .2rem var(--trim); }
+.phone[data-venue="dubai"] .fl-deck[data-kind="care"] .fl-rows .fl-opt-icon { box-shadow: none; background: none; }
+.fl-deck[data-kind="care"] .fl-rows .fl-opt:is(:active,[data-picked],[aria-current="true"]) { background: color-mix(in srgb,var(--trim) 26%,var(--panel)); outline: .23rem solid var(--trim); outline-offset: -.4rem; }
+.fl-deck[data-kind="care"] .fl-opt:is(:active,[data-picked]) .fl-opt-icon { transform: translateY(-.35rem) scale(1.05); }
+
+
+/* 営業の区切りだけ客席の絵を全画面に。看板の裏には操作や数字を残さない。 */
+.phone[data-band="true"] :is(.fl-hud,.fl-body,.fl-fly,.veil) { visibility: hidden; }
+.phone[data-band="true"] .fl-room { height: 100%; }
+.phone[data-band="true"] .fl-floor { inset: 0; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .phone[data-band="true"] .fl-floor { animation: fl-enter-room 2s ease-out both; }
+  .phone[data-fl-mode="closing"] .fl-floor { animation-direction: reverse; }
+  @keyframes fl-enter-room { from { transform: scale(1.08); } }
+}
+
+/* 両端に広がる看板。開店は下から、閉店は上から文字を一つずつ出す。 */
+.fl-band { position: absolute; inset: 0; z-index: 25; display: none; pointer-events: none; overflow: hidden;
+  --entry: 4rem; background: linear-gradient(#100c0a24,#100c0a88 50%,#100c0a74); }
+.fl-band[data-kind="close"] { --entry: -4rem; }
+.fl-band[data-on="true"] { display: grid; align-content: center; animation: fl-show var(--band-time) both; }
+.fl-banner { position: relative; display: grid; gap: .85rem; justify-items: center; padding: 2rem 0 2.3rem;
+  box-shadow: 0 1rem 3rem #0009; background: var(--pattern),linear-gradient(90deg,var(--night),var(--wood),var(--night));
+  border-block: .2rem solid var(--trim); outline: .1rem solid var(--trim); outline-offset: -.7rem;
+  animation: fl-open-sign var(--band-time) var(--ease-out) both; }
+.fl-banner::before,.fl-banner::after { content:""; position: absolute; left: 0; width: 100%; height: .48rem; background: var(--edge); }
+.fl-banner::before { top: 0; } .fl-banner::after { bottom: 0; }
+.fl-crest { display: flex; align-items: center; gap: .9rem; font: bold 1.8rem var(--display); letter-spacing: .12em; color: var(--gold); }
+.fl-crest .fl-mark { width: 3.6rem; height: 3.6rem; }
+.fl-crest::before,.fl-crest::after { content: ""; width: 5rem; height: .1rem; background: var(--trim); }
+.fl-banner b { display: flex; gap: .18em; font: 900 5.4rem/1.35 var(--display); color: #fff7cb; text-shadow: 0 .32rem var(--accent),0 .5rem 1rem #000a; }
+.fl-banner b span { white-space: pre; animation: fl-glyph .47s calc(.12s + var(--i) * .07s) var(--ease-out) backwards; }
+.fl-banner small { color: #fff; font-weight: 700; font-size: 1.6rem; letter-spacing: .17em; animation: fl-glyph .4s .5s var(--ease-out) backwards; }
+.fl-sparks { position: absolute; inset: 0; overflow: hidden; }
+.fl-sparks i { position: absolute; top: 50%; left: 50%; height: 1.55rem; width: 1.55rem; background: #ffef9f;
+  clip-path: polygon(50% 0,60% 39%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 39%);
+  rotate: calc(var(--i) * 137.51deg); animation: fl-spark 1s calc(.15s + var(--i) * .037s) ease-out both; }
+@keyframes fl-spark { 0% { opacity: 0; transform: translateY(7rem) scale(.35); } 35% { opacity: 1; } 100% { transform: translateY(24rem) scale(.7); opacity: 0; } }
+@keyframes fl-glyph { from { opacity: 0; transform: translateY(var(--entry)) scale(.65); } 65% { transform: translateY(-.35rem) scale(1.09); } to { transform: none; } }
+@keyframes fl-show { 0%,100% { opacity: 0; } 12%,83% { opacity: 1; } }
+@keyframes fl-open-sign { 0% { clip-path: inset(46% 50%); } 14% { clip-path: inset(0); } 82% { clip-path: inset(0); transform: none; } 100% { clip-path: inset(49% 0); transform: scale(1.08); } }
+
+/* フィーバーの突入。3灯のモザイクランプを点けて、金の文字を手前に飛び出させる。 */
+.fl-band[data-kind="fever"] {
+  background: radial-gradient(ellipse at 50% 44%, #ffe858, #ff700682 32%, #a3230c82 58%, #390d07db 85%);
+}
+.fl-sunburst { position: absolute; width: 110rem; aspect-ratio: 1; top: 45%; left: 50%; translate: -50% -50%;
+  background: repeating-conic-gradient(#fffbc35c 0deg 3deg, #ffb61940 3deg 6deg, transparent 6deg 13deg);
+  mask-image: radial-gradient(closest-side,#000 26%,transparent 88%); animation: fl-rays 14s linear infinite; }
+@keyframes fl-rays { to { transform: rotate(360deg); } }
+.fl-festival { position: relative; z-index: 1; display: grid; place-items: center; gap: .4rem; margin-top: 6rem; }
+.fl-canopy { position: absolute; inset: auto 0 calc(100% - 1.6rem); height: 18.5rem;
+  display: flex; align-items: center; justify-content: space-evenly; }
+.fl-hanging-lamp { position: relative; height: 66%; transform-origin: 50% 0;
+  animation: fl-hang .64s -.1s var(--ease-out) backwards; }
+.fl-hanging-lamp:nth-child(2) { height: 100%; animation-delay: 0s; }
+.fl-hanging-lamp::before { content: ""; position: absolute; width: .45rem; height: 30rem; left: 50%; bottom: 93%; translate: -50%;
+  background: repeating-linear-gradient(#ffdc61 0 .28rem,#8a3912 .28rem .65rem); box-shadow: 0 0 .25rem #490800; }
+.fl-hanging-lamp img { position: relative; display: block; height: 100%; width: auto; filter: drop-shadow(0 0 1rem #fff6a4); }
+.fl-hanging-lamp::after { content: ""; position: absolute; inset: 20% -30% 15%;
+  background: radial-gradient(#fffef4, #ffda5a78 23%,transparent 68%); mix-blend-mode: screen;
+  animation: fl-light-up .85s ease-out .27s both; }
+@keyframes fl-hang { from { transform: translateY(-33rem); } 70% { transform: translateY(1.1rem); } }
+@keyframes fl-light-up { 0% { opacity: 0; } 38% { opacity: 1; transform: scale(2.2); } 100% { opacity: .64; } }
+.fl-fever-logo { position: relative; width: 98%; max-width: 38.5rem; aspect-ratio: 380 / 170;
+  filter: drop-shadow(0 .45rem .2rem #69170488); transform: rotate(-6deg);
+  animation: fl-logo-slam .62s .24s var(--ease-out) backwards; }
+@keyframes fl-logo-slam {
+  0% { opacity: 0; transform: scale(.15) rotate(-24deg); }
+  48% { opacity: 1; transform: scale(1.12) rotate(-4deg); }
+  72% { transform: scale(.94) rotate(-7deg); }
+}
+.fl-festival strong { margin-top: 1rem; padding: .95rem 3.2rem; white-space: nowrap; color: #fffce0;
+  background: linear-gradient(90deg,#7e1406,#ba2406 48%,#7e1406); border-block: .2rem solid #ffec8b;
+  clip-path: polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);
+  text-shadow: 0 .16rem #571608; font-size: 1.72rem; animation: fl-glyph .42s .57s var(--ease-out) backwards; }
+.fl-band[data-kind="fever"] .fl-sparks { mix-blend-mode: screen; }
+.fl-band[data-kind="fever"] .fl-sparks i { background: #fff9c1; width: 2.25rem; height: 2.25rem;
+  animation: fl-firework 1.12s calc(.14s + var(--i) * .031s) ease-out both; }
+.fl-band[data-kind="fever"] .fl-sparks i:nth-child(even) { width: .66rem; height: 3rem; clip-path: none; background: #ffc444; }
+@keyframes fl-firework {
+  0% { opacity: 0; transform: translateY(9rem) scale(.2); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(39rem) scale(.6); }
+}
+
+/* 営業中は灯りと金片を卓より奥に置く。強く光るのはフィーバー対象の席。 */
+.phone[data-venue="tonari"] { --beam: #ff405b; --beam-alt: #ffbf38; }
+.phone[data-venue="mukai"] { --beam: #28edbf; --beam-alt: #ffb32f; }
+.phone[data-venue="dubai"] { --beam: #23d5ff; --beam-alt: #ff9533; }
+.fl-fever-fx,.fl-fever-status { display: none; }
+.phone[data-fever="on"]:not([data-band="true"]):is([data-fl-mode="live"],[data-fl-mode="panel"]) .fl-fever-fx {
+  display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse at center, transparent 35%, #dc540622 65%, #fa8e0280 95%);
+  box-shadow: inset 0 0 0 .24rem #ffe97b,inset 0 0 2.2rem .25rem #ff9303; }
+.fl-spotlights { position: absolute; inset: 0; mix-blend-mode: screen; }
+.fl-spotlights::before,.fl-spotlights::after { content: ""; position: absolute; left: -45%; top: 0; height: 142%; width: 110%;
+  transform-origin: 50% 0; background: conic-gradient(from 146deg at 50% 0%, transparent 0deg, var(--beam) 4deg 9deg, transparent 14deg 20deg,
+    #ffed8e 21deg 23deg, transparent 24deg 37deg, var(--beam-alt) 40deg 53deg, transparent 57deg);
+  mask-image: linear-gradient(#000 10%,#0007 68%,transparent); opacity: .77; transform: rotate(-38deg);
+  animation: fl-sweep 2.5s ease-in-out infinite alternate; }
+.fl-spotlights::after { left: 37%; scale: -1 1; animation-delay: -1.25s; animation-duration: 2.1s; }
+@keyframes fl-sweep { from { transform: rotate(-12deg); } to { transform: rotate(-58deg); } }
+.fl-gold-rain i { position: absolute; width: .54rem; height: 1.15rem; background: #ffe153;
+  left: mod(calc(7% + var(--i) * 37%),100%); top: -2rem; box-shadow: .12rem .08rem .25rem #d35506;
+  animation: fl-fall 3.2s calc(var(--i) * -.61s) linear infinite; }
+.fl-gold-rain i:nth-child(even) { width: 1.8rem; height: 1.8rem; background: #ffffc5;
+  clip-path: polygon(50% 0,60% 38%,100% 50%,60% 62%,50% 100%,40% 62%,0 50%,40% 38%); animation-duration: 4.45s; }
+.fl-gold-rain i:nth-child(3n) { background: var(--beam); animation-duration: 2.75s; }
+@keyframes fl-fall {
+  0% { transform: translate(0,0) rotate(0); }
+  50% { transform: translate(2.4rem,23rem) rotate(180deg) scaleX(.46); }
+  100% { transform: translate(-1rem,48rem) rotate(450deg); }
+}
+.fl-table[data-tone="fever"] .fl-box { border-color: #fff69f;
+  background: linear-gradient(117deg,#873007 24%,#f69b20 48%,#ab3806 68%,#791e08) 85% 0 / 320% 100%;
+  box-shadow: 0 0 0 .16rem #ec7f02,0 0 1.65rem .25rem #ffce32; animation: fl-table-glint 2.25s ease-in-out infinite; }
+@keyframes fl-table-glint { 0%,22% { background-position: 100% 0; } 78%,100% { background-position: 0 0; } }
+.fl-table[data-tone="fever"] .fl-need { color: #5f1708; background: linear-gradient(#ffff95,#ffaf2a);
+  box-shadow: 0 0 0 .12rem #ffffbd,0 .15rem .45rem #4d1302,0 0 1.1rem #ffc217; }
+.phone[data-fever="on"] .fl-sign { display: none; }
+.phone[data-fever="on"] .fl-fever-status { display: grid; order: -1; flex: none; width: 8.7rem; line-height: 1;
+  align-content: center; justify-items: center; color: #fff8c2; gap: .24rem; border-right: .12rem solid #ffb737; }
+.fl-fever-status b { font: italic 900 1.7rem/1 var(--gothic); letter-spacing: .055em; color: #ffeb67; text-shadow: 0 .17rem #b53600; }
+.fl-fever-status small { font-size: 1.18rem; font-variant-numeric: tabular-nums; }
+.phone[data-fever="on"] .fl-service { background: linear-gradient(90deg,#922305,var(--night) 52%); border-color: #ffda58; }
+.phone[data-fever="on"] .fl-hud,.phone[data-fever="on"] .fl-service { box-shadow: 0 0 0 .12rem #ffe88c,0 0 1.1rem #ffb50f; }
+.phone[data-fever="on"] .fl-body::before { height: .5rem; background: repeating-linear-gradient(115deg,#fab416 0 .7rem,#ffff9b .7rem 1.4rem,#e85906 1.4rem 2.1rem);
+  animation: fl-marquee 1s linear infinite; }
+@keyframes fl-marquee { to { background-position-x: 2.32rem; } }
+.phone[data-fever="on"] .fl-chip-fever:disabled { color: #fff7ae; border-color: #fff0a4; background: linear-gradient(115deg,#8e1703,#bc3900);
+  box-shadow: 0 0 1.25rem #ffbb24,inset 0 0 0 .18rem #ffac32; }
+.phone[data-fever="on"] .fl-fever-name small { color: #fffbe2; font-size: 1.3rem; font-weight: 800; white-space: nowrap; }
+.phone[data-fever="on"] .fl-fever-gauge u { display: none; }
+.phone[data-fever="on"] .fl-fever-fill { background: linear-gradient(90deg,#ff9b14,#ffef5d,#fffac4); }
+.phone[data-fever="on"] .fl-lamp { animation: fl-burning 1.16s ease-in-out infinite alternate; }
+@keyframes fl-burning { from { filter: drop-shadow(0 0 .3rem #ffb328); } to { filter: brightness(1.43) drop-shadow(0 0 .56rem #fff569); } }
+@media (prefers-reduced-motion: reduce) {
+  .fl-gold-rain { display: none; }
+  .fl-spotlights::before,.fl-spotlights::after,.fl-table[data-tone="fever"] .fl-box,.phone[data-fever="on"] .fl-lamp,.phone[data-fever="on"] .fl-body::before { animation: none; }
+  .fl-flash { display: none; }
+}
+
+/* 卓と卓の間は空席の札も通らない。小さい画面、会計ボタン、4卓の赤い残り秒札の分も空ける。 */
+.fl-countdown:not([hidden]) { position: absolute; top: 68%; left: 50%; translate: -50% -50%; width: 8.2rem; aspect-ratio: 1;
+  display: grid; align-content: center; justify-items: center; color: #fff9d7; font-weight: 900; font-variant-numeric: tabular-nums;
+  border-radius: 50%; background: #942208; box-shadow: 0 0 0 .18rem #fff9d7,0 .4rem 1.4rem #190d08c9; pointer-events: none; }
+@container phone (max-height: 71rem) {
+  .fl-countdown:not([hidden]) { top: 65%; }
+}
+.fl-countdown svg { position: absolute; inset: 0; height: 100%; width: 100%; transform: rotate(-90deg); }
+.fl-countdown circle { fill: none; stroke: #ffdf68; stroke-width: 5; stroke-dasharray: var(--seconds) 10; transition: stroke-dasharray .25s; }
+.fl-countdown small { font-size: 1.16rem; line-height: 1.3; }
+.fl-countdown b { display: block; font-size: 3.62rem; line-height: 1.08; animation: fl-count .33s ease-out; }
+.fl-countdown span { font-size: 1.08rem; line-height: 1.1; }
+.fl-countdown[data-last="true"] { background: #c01809; box-shadow: 0 0 0 .27rem #fff,0 0 2.4rem .6rem #ff6300ce; }
+.phone[data-final="true"] .fl-hud { border-color: #ffaf60; background: #651c0d; }
+.phone[data-final="true"] .fl-clock { color: #fff4ac; }
+.phone[data-final="true"] .fl-notice { visibility: hidden; }
+@keyframes fl-count { 0% { opacity: .28; transform: scale(1.48); } 60% { transform: scale(.93); } }
+
+
+/* 開店前の案内と精算はそれぞれの店のメニュー、レシートと同じ紙・箔で仕立てる。 */
+.phone .fl-intro,.fl-result { color: var(--ink); border: .2rem solid var(--trim); background: var(--panel);
+  border-radius: var(--frame); box-shadow: inset 0 0 0 .38rem var(--panel),inset 0 0 0 .48rem var(--rule),0 .9rem 2.6rem #0009; }
+.phone[data-venue="dubai"] .fl-intro { border-radius: 4rem 4rem 1rem 1rem; }
+.fl-repnote .fl-repkey img { background: var(--night); border-radius: 50%; }
+.fl-intro .fl-orn { width: 6.1rem; height: 6.1rem; margin: -3.1rem 0 -.25rem; padding: .82rem; border-radius: 50%; border: .2rem solid var(--trim); background: var(--wood); color: var(--gold); }
+.fl-intro .fl-orn .fl-mark { width: 100%; height: 100%; }
+.fl-intro .fl-eyebrow, .fl-intro .fl-brief b, .fl-intro .fl-repnote b, .fl-intro .fl-forecast .ic,
+.fl-intro .fl-repnote .fl-repkey .ic,.fl-intro .fl-repnote .fl-repkey,.fl-intro .fl-perks :is(b,small,span) { color: var(--fine); }
+.fl-intro .fl-brief,.fl-intro .fl-perks { border-color: var(--rule); }
+.fl-intro .fl-title { color: var(--ink); text-shadow: none; font-family: var(--display); border-block: .3rem double var(--rule); }
+.fl-intro .fl-wishkey small,.fl-intro .fl-forecast,.fl-intro .fl-repnote,.fl-intro .fl-repnote .fl-repkey i { color: var(--ink); }
+.fl-intro .fl-perks li,.fl-pause .choices .choice { background: var(--sheet); color: var(--ink); border: .1rem solid var(--rule); border-radius: var(--frame); }
+.fl-pause .choice > i { box-shadow: inset 0 0 0 .15rem var(--rule); }
+.fl-pause .choice[aria-current="true"] > i { background: var(--on-spot); box-shadow: none; }
+.fl-pause .choices .choice[aria-current="true"] { color: var(--on-spot); background: var(--spot); box-shadow: 0 .25rem .5rem #0004; }
+.fl-rainnote { background: var(--wood); padding: .5rem .9rem; border-radius: var(--frame); }
+.fl-result { position: absolute; left: 1.2rem; right: 1.2rem; top: max(1.8rem, env(safe-area-inset-top, 0px)); bottom: .4rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 1.5rem 1.8rem;
+  gap: .45rem; animation: rise .36s var(--ease-out) backwards; }
+.fl-receipt-head { width: 100%; display: flex; align-items: center; gap: .6rem; color: var(--fine); border-bottom: .1rem solid var(--rule);
+  padding: 0 0 .9rem; font-size: 1.45rem; font-weight: 700; }
+.fl-receipt-head b { font: bold 1.65rem var(--display); }
+.fl-receipt-head span { margin-left: auto; }
+.fl-receipt-head small { padding-left: .7rem; border-left: .1rem solid var(--rule); font-size: 1.25rem; }
+.fl-award { display: flex; width: 100%; justify-content: center; align-items: center; gap: 2.2rem; }
+.fl-medal { position: relative; width: min(13rem,18cqh); aspect-ratio: 1; display: grid; place-items: center; animation: fl-stamp .56s .21s var(--ease-out) backwards; }
+.fl-medal img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 .45rem .4rem #1e130755); }
+.fl-medal b { position: relative; font: italic bold min(7rem,10cqh)/1 Georgia,serif; color: #513007; text-shadow: 0 .17rem #fffc; padding-right: .5rem; }
+.fl-result[data-rank="C"] .fl-medal b { color: #fff4cf; text-shadow: 0 .12rem .3rem #0009; }
+@keyframes fl-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-28deg); } 58% { transform: scale(.91) rotate(5deg); } 100% { transform: none; } }
+.fl-award-text { min-width: 14rem; color: var(--fine); font-weight: 700; }
+.fl-award-text small { font-size: 1.35rem; }
+.fl-award-text h2 { margin: .24rem 0 .4rem; font: bold 3rem/1.3 var(--display); letter-spacing: .08em; color: var(--ink); }
+.fl-award-text label { font-size: 1.3rem; }
+.fl-award-text label b { font-size: 1.9rem; color: var(--ink); }
+.fl-score { margin-top: .4rem; height: .68rem; background: color-mix(in srgb,var(--rule) 37%,transparent); }
+.fl-score i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: fl-fill .8s .44s var(--ease-out) backwards; }
+@keyframes fl-fill { from { transform: scaleX(0); } }
+.fl-total { display: flex; width: 100%; align-items: center; gap: .5rem; color: var(--gold); background: var(--pattern),var(--wood);
+  padding: 1.1rem 1.5rem; border-block: .2rem solid var(--trim); }
+.fl-total small { font-size: 1.55rem; font-weight: bold; color: #fffae9; }
+.fl-total b { margin-left: auto; font: bold 4.2rem/1.1 var(--display); font-variant-numeric: tabular-nums; transform-origin: right; }
+.fl-total[data-done="true"] b { animation: fl-bump .4s var(--ease-out); }
+.fl-items,.fl-highlights { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1.7rem; }
+.fl-items div { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.38rem; }
+.fl-items dt,.fl-highlights dt { color: var(--fine); white-space: nowrap; }
+.fl-items dd,.fl-highlights dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fl-highlights { grid-template-columns: repeat(3,1fr); gap: 0; border-block: .1rem dashed var(--rule); padding: 1.1rem 0; text-align: center; }
+.fl-highlights div + div { border-left: .1rem solid var(--rule); }
+.fl-highlights dt { font-size: 1.35rem; font-weight: 700; }
+.fl-highlights dd { font-size: 2.15rem; }
+.fl-highlights small { font-size: 1.25rem; margin-left: .25rem; }
+.fl-highlights div:last-child small { font-size: 1.15rem; white-space: nowrap; }
+.fl-stages { margin: 0; display: flex; justify-content: center; gap: 1.3rem; }
+.fl-stages span { display: flex; align-items: center; gap: .45rem; font-size: 1.7rem; font-weight: 700; }
+.fl-stages img { width: 3.2rem; height: 3.2rem; background: var(--night); border-radius: 50%; }
+.fl-visitor { margin: 0; font-size: 1.34rem; color: var(--fine); }
+.fl-result .fl-farewell .fl-voice { border: .1rem solid var(--rule); padding: .8rem; }
+.fl-result .fl-sub,.fl-result .fl-counts dt,.fl-result .fl-counts .ic,.fl-result .fl-tops li > i,.fl-result .fl-tops small { color: var(--fine); }
+.fl-result .fl-tops li { color: var(--ink); background: var(--sheet); border-radius: var(--frame); border-bottom: .1rem solid var(--rule); }
+.fl-result .fl-tops em { color: var(--paper); background: var(--night); padding: .25rem .7rem; border-radius: .5rem; }
+.fl-result .fl-counts { border-block: .1rem dashed var(--rule); padding: 1rem 0; }
+.fl-result .fl-pay { background: var(--pattern),var(--wood); color: var(--paper); border-radius: var(--frame); }
+.fl-result .fl-pay span { color: var(--paper); }
+.fl-result .fl-boss .say { background: var(--sheet); color: var(--ink); }
+.fl-result .fl-confetti i { background: #cf8b1c; }
+.fl-result .fl-confetti i:nth-child(odd) { left: calc(99% - var(--i) * 4.6%); }
+.fl-result .fl-confetti i:nth-child(even) { background: var(--spot); }
+.fl-result .fl-confetti i:nth-child(3n) { background: var(--accent); }
+@container phone (max-height: 71rem) {
+  .fl-layer .fl-result { top: 1rem; padding: 1rem 1.35rem; gap: .3rem; }
+  .fl-result .fl-highlights { padding-block: .6rem; }
+  .fl-result .fl-total { padding-block: .7rem; }
+  .fl-result .fl-receipt-head { padding-bottom: .45rem; }
+  .fl-result .fl-award-text h2 { font-size: 2.45rem; margin-block: .1rem; }
+  .fl-result .fl-items { gap: .35rem 1.35rem; }
+  .fl-result .fl-counts { padding: .6rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone .fl-band[data-on="true"],.phone .fl-band *, .fl-countdown b, .fl-medal,.fl-score i,.fl-result { animation: none !important; }
+  .fl-sparks,.fl-confetti { display: none; }
 }

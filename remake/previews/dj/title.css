@@ -1,0 +1,53 @@
+/* Club SEAM opening screen. The crowd and spotlights frame the existing DJ MIX artwork. */
+#dj-title {
+  position:absolute; inset:0; z-index:10; isolation:isolate; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center;
+  background:linear-gradient(#100a2a 0%,#201552 38%,#10091b 68%,#070613 100%);
+}
+.club-lights,.dance-floor,#dj-title::before { position:absolute; inset:0; z-index:-1; pointer-events:none }
+.club-lights {
+  background:linear-gradient(#06041999,transparent 45%,#18034a66),url('../../img/ui/dj/floor-room.webp') center top/auto 100% no-repeat;
+  height:64%; filter:saturate(1.3); mask-image:linear-gradient(black 82%,transparent);
+}
+.dance-floor {
+  top:37%; height:34%;
+  background:url('../../img/ui/dj/floor-pov-4.webp') 50% 100%/auto 91% no-repeat;
+  mask-image:linear-gradient(transparent 0%,black 15% 69%,transparent);
+}
+#dj-title::before {
+  content:""; z-index:0;
+  background:radial-gradient(ellipse at 0% 80%,#d500f425,transparent 40%),radial-gradient(ellipse at 100% 92%,#00f6ff1c,transparent 45%);
+}
+#dj-title h1 { width:94%; margin:5cqh 0 0; position:relative; filter:drop-shadow(0 1cqw 3cqw #150231b3) }
+#dj-title h1 img { display:block; width:100% }
+.venue { width:66%; height:10cqw; margin-top:6.2cqh; display:flex; gap:3cqw; align-items:center }
+.venue::before,.venue::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,#efaaff) }
+.venue::after { background:linear-gradient(90deg,#81eeff,transparent) }
+.venue img { height:100%; width:35cqw; object-fit:cover; filter:drop-shadow(0 0 2cqw #c781fc) }
+#dj-title svg { width:5.5cqw; height:5.5cqw; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+#title-exit { position:absolute; display:grid; place-items:center; top:2cqw; left:2cqw; width:max(44px,12cqw); height:max(44px,12cqw); border-radius:50%; background:#05021566 }
+#title-exit svg { width:6cqw; height:6cqw }
+.title-menu { margin-top:auto; padding-bottom:3.6cqh; width:74%; display:grid; gap:3.6cqw; text-align:center; position:relative }
+.title-info { display:flex; align-items:center; justify-content:center; gap:3cqw; margin-bottom:1.8cqw; text-shadow:0 2px 4px black }
+#title-set { font:italic 900 5.7cqw/1 Arial; letter-spacing:.02em; color:#fff }
+#title-label { font-size:3.75cqw; border-left:1px solid #a8a1ce99; padding-left:3cqw; color:#e1dbff }
+#title-best { font:700 3.9cqw/1.4 var(--mono); letter-spacing:.12em; min-height:1.4em; color:var(--gold) }
+.title-menu button {
+  width:100%; min-height:46px; height:14cqw; border-radius:2.3cqw; gap:2.2cqw;
+  display:flex; align-items:center; justify-content:center; font-size:4.5cqw;
+  border:1px solid #aaa4cd; background:linear-gradient(180deg,#383352,#1b172d 50%,#231d38);
+  box-shadow:inset 0 2px #ffffff1c,0 .9cqw #0c0b16,0 1cqw 2.5cqw #020015;
+}
+#title-start {
+  color:#220b2d; height:16.4cqw; border-color:#ffedc6;
+  background:linear-gradient(175deg,#ffeaba,#ffcb65 47%,#ffb943 48%,#ffd369);
+  font-size:5.6cqw; letter-spacing:.08em; box-shadow:0 .9cqw #b6701e,0 0 6cqw #ffc23842;
+}
+#title-start svg { fill:currentColor }
+#dj-title button:active { translate:0 .6cqw; filter:brightness(1.16) }
+@media (prefers-reduced-motion:no-preference) {
+  #dj-title h1 { animation:logo-entrance .42s ease-out both }
+  .club-lights { animation:booth-lights 4s ease-in-out alternate infinite }
+}
+@keyframes logo-entrance { from{opacity:0; transform:scale(.92)} }
+@keyframes booth-lights { from{opacity:.76} to{opacity:1} }
