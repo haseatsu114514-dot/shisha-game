@@ -329,6 +329,40 @@ dialog.judge-ballot {
 }
 .ballot-seg:last-child { box-shadow: inset -1px 0 0 #0b081266, 0 0 calc(.6 * var(--u)) color-mix(in srgb, var(--c) 70%, transparent); }
 
+/* 持ち点の板（集計・順位表。票の帯 .vote-stack の中のゲージ）は、審査員の色の継ぎはぎをやめて合計の1本の帯にする
+   （2026-12-12 オーナー「ゲージがなんかわかりづらい・見た目安っぽい」。審査員ごとの内訳は投票の中継と下の審査員の札で見る）。
+   はじめと首位の帯は金、ほかは銀。5点ごとの刻みは出さない。いま入った分（.gain・totalGauge）だけ帯の先が白く光る。
+   投票の中継（.ballot-lane のゲージ）は、いま票を入れている審査員の色が意味を持つので今のまま。 */
+.vote-stack > .ballot-gauge {
+  --h: calc(1.5 * var(--u));
+  height: var(--h); background: linear-gradient(180deg, #07050ccc, #1a1424cc); box-shadow: inset 0 1px 3px #000d, 0 0 0 1px #ffffff17;
+}
+.vote-stack > .ballot-gauge::after { display: none; }
+.vote-stack > .ballot-gauge > .ballot-seg {
+  --fill-hi: #f7f4fc; --fill: #c9c2d8; --fill-lo: #7d7591;
+  background: linear-gradient(180deg, var(--fill-hi) 0%, var(--fill) 48%, var(--fill-lo) 100%); box-shadow: none;
+}
+.vote-stack > .ballot-gauge > .ballot-seg:last-child { border-radius: 0 999px 999px 0; }
+:is(.me, [data-rank="1"]) > .vote-stack > .ballot-gauge > .ballot-seg { --fill-hi: #fff4cf; --fill: #f0c457; --fill-lo: #a8751e; }
+/* いま入った分: 帯と同じ色のまま白く光らせ、出た時に一度だけ光が走る */
+.vote-stack > .ballot-gauge > .ballot-seg.gain {
+  position: relative; overflow: hidden; --fill-hi: #ffffff; --fill: #f6f3fc; --fill-lo: #aea6c4; --glow: #ffffffb3;
+  box-shadow: inset 1px 0 0 #0b081299, 0 0 calc(.9 * var(--u)) var(--glow);
+}
+:is(.me, [data-rank="1"]) > .vote-stack > .ballot-gauge > .ballot-seg.gain { --fill: #fff2c8; --fill-lo: #e2b451; --glow: #ffe6a0cc; }
+.vote-stack > .ballot-gauge > .ballot-seg.gain::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, #ffffffd9 50%, transparent 80%);
+  translate: -110% 0; animation: board-gain-shine 1.1s .5s ease-out both;
+}
+@keyframes board-gain-shine { to { translate: 110% 0; } }
+/* 点の下の「+n」（いま入った分。result.js が点に data-gain を付ける） */
+:root:is([data-vt-tournament], [data-vt-result]) :is(.sd-points, .rt-pt)[data-gain]::after {
+  content: "+" attr(data-gain);
+  display: block; margin-top: calc(.35 * var(--u)); font: 800 calc(1.25 * var(--u))/1 var(--font, sans-serif); letter-spacing: .02em;
+  color: #fff1c6; text-shadow: 0 0 calc(.5 * var(--u)) #f6d68e99, 0 1px 0 #000;
+}
+@media (prefers-reduced-motion: reduce) { .vote-stack > .ballot-gauge > .ballot-seg.gain::after { animation: none; display: none; } }
+
 /* ---- 下: 早送りは補助ボタン（SKIP）と同じ札、次へは作る場面の「提供」と同じ金縁の札。 */
 .ballot-actions {
   --u: calc(100cqw / 39);
@@ -441,7 +475,7 @@ dialog.judge-ballot {
   }
   .sd-bar.vote-stack { height: auto; padding: 0; overflow: visible; transform: none; border-radius: 0; background: none; box-shadow: none; }
   .sd-bar.vote-stack > b { display: none; }
-  .sd-points { justify-self: end; font-family: var(--mincho); font-size: calc(2.5 * var(--u)); font-style: normal; font-weight: 400; line-height: 1; color: #f3eefa; }
+  .sd-points { justify-self: end; display: grid; justify-items: end; font-family: var(--mincho); font-size: calc(2.5 * var(--u)); font-style: normal; font-weight: 400; line-height: 1; color: #f3eefa; }
   .sd-points small { display: none; }
   .sd-row:is(.me, [data-rank="1"]) .sd-points { color: var(--gold); }
 

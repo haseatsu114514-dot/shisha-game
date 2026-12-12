@@ -354,7 +354,7 @@ await suite('ch2-daily',async check=>{
     await page.evaluate(() => { __remake.state.flags._kumicho_sento_introduced = true; });
     await page.locator(t('ch2-morning-city')).waitFor();
     assert.equal(await page.locator(t('ch2-morning-repeat')).count(), 0);
-    assert.match(await page.locator('.modal-body').innerText(), /片道200円.*帰りの切符代も200円必要/);
+    assert.match(await page.locator('.modal-body').innerText(), /帰りの切符代も200円必要。地元の地図の駅からも行ける/);
     await capture(page, 'morning-city-choice.png');
     assert.equal((await value(page)).flags._ch2_region, 'home');
     await page.locator(t('ch2-morning-city')).click();
@@ -404,8 +404,8 @@ await suite('ch2-daily',async check=>{
     ['fixed-night', { day: 23 }, /今夜の予定.*アフサール新作の試煙会/, '__ch2_morning_train'],
     ['unread-store', { day: 22, flags: { _ch2_read_remake_ch2_ageha_badday: false } }, /まだ読んでいない用件.*MELTY PUFF/, '__ch2_morning_train'],
     ['first-visit', { day: 22, flags: { _ch2_visited_ch2_c_station: false } }, /初めて訪ねる場所.*C\.STATION/, '__ch2_morning_train'],
-    ['unread-commute', { day: 22, flags: { _ch2_commute_regulars: false } }, /片道200円.*帰りの切符代も200円必要/, 'ch2_commute_morning_regulars'],
-    ['day-story', { day: 22, flags: { _ch2_read_ch2_naru_lunch: false } }, /片道200円.*帰りの切符代も200円必要/, 'ch2_naru_lunch'],
+    ['unread-commute', { day: 22, flags: { _ch2_commute_regulars: false } }, /帰りの切符代も200円必要/, 'ch2_commute_morning_regulars'],
+    ['day-story', { day: 22, flags: { _ch2_read_ch2_naru_lunch: false } }, /帰りの切符代も200円必要/, 'ch2_naru_lunch'],
     ['unread-lime', { day: 22, message: { id: 'qa_morning_lime', day: 22, chapter: 2, read: false,
       msg: { id: 'qa_morning_lime', sender: 'sumi', type: 'chat', messages: ['確認を頼む'], important: true } } },
     /LIMEに未読の用件/, '__ch2_morning_train'],

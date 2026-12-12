@@ -1,5 +1,5 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-import { floorShiftBasePay, floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
+import { floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
@@ -46,31 +46,29 @@ export const SHIFT_SLOTS = 2;
 export const SHIFT_STAMINA = 40;
 /** シフトに入れるか（昼からだけ。夜からは入れない）。 */
 export const shiftOpen = (s = state) => s.slot === 0;
-// 歩合の率は、心得の盤の「売り上手」（K28。SBD157）を灯していれば上がる
-const shiftPayText = () => `基本給${floorShiftBasePay(state.chapter).toLocaleString("ja-JP")}円＋売上の${floorCommissionPercent(growthFloorPerks(state)?.commission)}%`;
-function shiftNote(forecast = "", stamp = "") {
-  const manager = state.chapter >= 5;
-  const what = manager ? "昼から夜まで、今日の営業を引き受ける（2コマ）。仕事終わりにはスミさんと話せる"
-    : "昼から夜まで、五つの卓を一人で回す（2コマ）。上がったあとはスミさんと話せる";
-  const head = floorProgress().nights ? (forecast ? `今日の予報：${forecast}。` : "") : "【はじめての店番】";
-  return `${head}${what}。${shiftPayText()}${stamp ? `（これまでの最高：${stamp}）` : ""}`;
+// 勤務札のひとことは短く（2026-12-12 オーナー「2択にしては説明が長すぎる　システム全部説明する必要もない」）:
+// 何をするか（昼から夜まで・2コマ）と、その日の客の予報だけ。日当の内訳は精算で、店番の回し方はスミさんの前振りとチュートリアルで分かる。
+function shiftNote(forecast = "") {
+  if (state.chapter >= 5) return `${forecast || "今日の営業を引き受ける"}（昼〜夜・2コマ）`;
+  if (!floorProgress().nights) return "はじめての店番（昼〜夜・2コマ）";
+  return forecast ? `${forecast}（昼〜夜・2コマ）` : "昼から夜まで店番（2コマ）";
 }
 // シフト上がりのスミさんの話は、夜の店で読む（店番は昼から夜まで）。勤務札の「新しい話」も、夜に読めるかで見る（照会だけ。時間帯は戻す）
 function sumiStoryAfterShift() {
   const slot = state.slot;
   try { state.slot = Math.max(slot, 1); return hasNewStory("sumi"); } finally { state.slot = slot; }
 }
-/** 勤務札の予報と最高の評価は、フロアの台本を読めてから足す（このメニューの取り込みは増やさない。読めなければ出さないだけ）。 */
+/** 勤務札の予報は、フロアの台本を読めてから足す（このメニューの取り込みは増やさない。読めなければ出さないだけ）。 */
 async function fillFloorForecast(card, prefix = "") {
   const owner = state;
-  const { nights, best } = floorProgress();
+  const { nights } = floorProgress();
   if (!card || !nights) return;
   try {
-    const [{ pickNight }, { RANKS }] = await Promise.all([import("./tonari-floor-model.js"), import("./tonari-floor-data.js")]);
+    const { pickNight } = await import("./tonari-floor-model.js");
     if (state !== owner) return; // 入店の幕の間はまだ画面に載っていないので、載っているかは見ない
     const night = pickNight(nights, shiftSeed(), { rainy: isRainy(), daytime: true });
     const note = card.querySelector("small");
-    if (note && !card.disabled) note.textContent = `${prefix}${shiftNote(night.forecast, RANKS.find((r) => r.id === best)?.stamp || "")}`;
+    if (note && !card.disabled) note.textContent = `${prefix}${shiftNote(night.forecast)}`;
   } catch { /* 予報なしの札のまま */ }
 }
 
@@ -104,7 +102,7 @@ export function tonariMenu({ talks = [] } = {}) {
     };
     const customerTitle = state.chapter === 1 && tsumugiKnown && tsumugiPresent && !DONE.customer
       ? "つむぎのいる客席で一服" : "お客さんとして一服";
-    const shiftNew = shiftStory ? "【新しい話（シフト後）】" : "";
+    const shiftNew = shiftStory ? "【新しい話】" : "";
     const shiftCard = opt(manager ? "店長として店に立つ" : "シフトに入る（バイト）", `${shiftNew}${shiftNote()}`, "baito", "tonari-baito");
     fillFloorForecast(shiftCard, shiftNew);
     const root = showScreen("tonari", el("div.sub-menu", [
@@ -115,11 +113,11 @@ export function tonariMenu({ talks = [] } = {}) {
           : manager ? "客席でゆっくり。つむぎが接客をしている" : tsumugiKnown ? "客席でゆっくり。常連席にはつむぎがいる" : "客席でゆっくり。常連席にはいつもの子がいる"}`, "customer", "tonari-customer"),
         // #2213 B04: 「まかないで練習」はシフト上がりのメニューへ移した（独立の行動にしない）
         // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう
-        strawberryTrialOpen() ? opt("苺を試す（まかない）", "体力を使う・1行動。試煙会の苺で一台。確かめるのは熱だけ", "strawberry", "tonari-strawberry") : null,
+        strawberryTrialOpen() ? opt("苺を試す（まかない）", "試煙会の苺で一台。熱だけ確かめる", "strawberry", "tonari-strawberry") : null,
         shiftCard,
-        ...talks.map(({ id, label }) => opt(label, "1行動。体力は使わない", id, id)),
+        ...talks.map(({ id, label }) => opt(label, "", id, id)),
         hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
-          ? "夜の寄り道。参加3000円・体力を使う・行動1回。3投を一緒に楽しむ"
+          ? "参加3000円。3投を一緒に楽しむ"
           : "参加には3000円と体力が必要。先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
       ]),
       el("button.btn.ghost.small.sub-back", { text: "← マップに戻る", dataset: { test: "sub-back" }, onclick: () => { SE.cancel(); pickIt(null); } }),

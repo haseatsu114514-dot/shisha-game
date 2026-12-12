@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
 import { flick, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { turnToTrpgBook } from "./trpg_start.mjs";
 
 const tall = { width: 390, height: 844 }, wide = { width: 844, height: 390 };
 const button = (page, id) => page.locator(`[data-test="${id}"]`);
@@ -651,8 +652,10 @@ await suite("portrait_live_scenes", async check => {
       (await import("./js/scenes/trpg-room.js")).openTrpgRoom(() => {});
     });
     await native(page, "trpg");
+    // 縦は横開きの本（しおりは出さない）。本の下の矢印でめくって、その本を開く
     const tab = button(page, "trpg-tab-ordinary-cup");
-    await tab.tap();
+    assert(!await tab.isVisible(), "the bookmark tabs are not shown on the vertical shelf");
+    await turnToTrpgBook(page, "trpg-book-ordinary-cup");
     await page.waitForFunction(() => document.querySelector('[data-test="trpg-tab-ordinary-cup"]')?.getAttribute("aria-current") === "true");
     await rotate(page, "trpg");
     assert.equal(await tab.getAttribute("aria-current"), "true");
