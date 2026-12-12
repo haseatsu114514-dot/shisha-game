@@ -660,9 +660,9 @@
           "type": "equip",
           "equipId": "lotos_plus",
           "sell": 7000,
+          "bonusTickets": 20,
           "count": 1,
-          "desc": "ロートスHMDの上位モデル。アルミは張らず、厚い蓋で熱がぶれにくい。",
-          "bonusTickets": 20
+          "desc": "ロートスHMDの上位モデル。アルミは張らず、厚い蓋で熱がぶれにくい。"
         },
         {
           "rank": "A",
@@ -670,9 +670,9 @@
           "type": "equip",
           "equipId": "flare_amaburst",
           "sell": 3000,
+          "bonusTickets": 20,
           "count": 1,
-          "desc": "一口でしっかり熱が入る直熱系。炭の交換時間を通常より25%短縮し、熱安定に3を加える。",
-          "bonusTickets": 20
+          "desc": "一口でしっかり熱が入る直熱系。炭の交換時間を通常より25%短縮し、熱安定に3を加える。"
         },
         {
           "rank": "A",
@@ -681,9 +681,9 @@
           "equipId": "dense_flat_charcoal",
           "boxes": 6,
           "sell": 0,
+          "bonusTickets": 20,
           "count": 2,
-          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。フラット炭PROを6箱（324個）。手持ちの炭に加わる。",
-          "bonusTickets": 20
+          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。フラット炭PROを6箱（324個）。手持ちの炭に加わる。"
         },
         {
           "rank": "A",
@@ -692,15 +692,16 @@
           "equipId": "dense_cube_charcoal",
           "boxes": 6,
           "sell": 0,
+          "bonusTickets": 20,
           "count": 2,
-          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。キューブ炭PROを6箱（216個）。手持ちの炭に加わる。",
-          "bonusTickets": 20
+          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。キューブ炭PROを6箱（216個）。手持ちの炭に加わる。"
         },
         {
           "rank": "B",
           "name": "本店の葉 5種セット（各60g）",
           "type": "flavor",
           "sell": 0,
+          "bonusTickets": 20,
           "count": 1,
           "desc": "アフサール ハニー・アフサール ライチ・ドバジ ココナッツ・ドバジ マンゴー・ドバジ ピーチを各60g。手持ちの葉に加わる。",
           "flavors": [
@@ -724,8 +725,7 @@
               "id": "peach",
               "grams": 60
             }
-          ],
-          "bonusTickets": 20
+          ]
         },
         {
           "rank": "C",
