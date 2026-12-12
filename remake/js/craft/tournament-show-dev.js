@@ -42,7 +42,13 @@ export async function playShow(name = "vote-2") {
   await Promise.all([setBg(stage), withSceneLoading(withMinigameStyles(["tournament", "craft-effects"]), "大会の準備をしています…")]);
   const cs = sampleCraft(lose), attempt = state.tournament;
   attempt.rulesVersion = 2;
-  beginCh1Votes(attempt, { style: voteStyleFrom(config) });
+  // vote-1 は接戦表示でも、上園がアダムを先頭にし、熱を重視する博士の票ではじめが逆転する見本。
+  const overtake = name === "vote-1";
+  if (overtake) {
+    cs.parts.holes = cs.holes.score = 82;
+    cs.parts.heat = cs.heat.score = 98;
+  }
+  beginCh1Votes(attempt, { style: voteStyleFrom(config), rivalForm: overtake ? { naru: 0, adam: -8, minto: 8 } : undefined });
   const castThrough = (rounds) => { for (let round = 0; round < rounds; round++) castCh1Votes(attempt, round, cs); };
   if (kind === "vote") {
     const round = Math.max(1, Math.min(3, Number(option) || 2));
