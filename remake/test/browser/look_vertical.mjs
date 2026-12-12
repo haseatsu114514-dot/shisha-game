@@ -1506,6 +1506,81 @@ await suite("look_vertical", async (check) => {
     }), [8, 0, "tsumugi"]);
   }, { ...TALL, pageEntry: entry });
 
+  await check("menu-folds-and-equipment", async page => {
+    const saved = await page.evaluate(async () => {
+      const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", day: 5, stamina: 60, recipes: { sumi_basic: { day: 3 } } });
+      s.pendingInvite = { day: 6, slot: 0, sender: "sumi", event: "__sumi_baito__" };
+      s.owned.push("suyaki_minto");
+      save({ force: true, quiet: true });
+      document.body.dataset.screen = "daily";
+      void (await import("./js/daily/menu.js")).openMenu({ canSave: () => false });
+      return localStorage.getItem(SAVE_KEY);
+    });
+    assert(saved);
+    const menu = id => page.locator(t(`sheet-menu-${id}`));
+    const tab = id => page.locator(t(`vt-chip-tab-${id}`));
+    const body = page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body');
+    await menu("agenda").waitFor();
+    const cover = await menu("cover").boundingBox();
+    const index = await tab("agenda").boundingBox();
+    const vitals = await menu("vitals").boundingBox();
+    assert(cover.y + cover.height <= index.y + 1 && index.y + index.height <= vitals.y + 1, "表紙・タブ・体力は重ならない");
+    assert.match(await menu("cover").innerText(), /あと9日/);
+    assert(await body.evaluate(el => el.scrollHeight <= el.clientHeight + 1), "小さい縦画面でも予定が1件なら手帳全体が見える");
+    const meter = menu("vitals").getByRole("meter");
+    assert.equal(await meter.getAttribute("aria-valuenow"), "60");
+    await menu("condition-help").tap();
+    assert.match(await menu("condition").innerText(), /60 \/ /);
+    await menu("condition-help").tap();
+    await menu("condition").waitFor({ state: "hidden" });
+    assert.match(await menu("agenda").innerText(), /tonariのシフト/);
+    await menu("schedule").tap();
+    await menu("agenda").getByText("tonariのシフト").waitFor({ state: "hidden" });
+    await tab("items").tap();
+    await menu("cover").waitFor({ state: "hidden" });
+    await menu("group-shisha").waitFor();
+    assert.equal(await page.locator(t("menu-equipment")).count(), 0, "閉じた分類の中身はまだ作らない");
+    await tab("agenda").tap();
+    assert.equal(await menu("schedule").getAttribute("aria-expanded"), "false");
+    await menu("schedule").tap();
+    await menu("loadout").tap();
+    const change = await menu("change").boundingBox(), area = await body.boundingBox();
+    assert(change.y >= area.y && change.y + change.height <= area.y + area.height + 1, "開いた装備の操作が画面内に届く");
+    await menu("change").tap();
+    await menu("slot-bowl").waitFor();
+    assert.equal(await tab("items").getAttribute("aria-pressed"), "true");
+    await menu("slot-bowl").tap();
+    await menu("gear-back").tap();
+    await menu("slot-bowl").waitFor();
+    await menu("slot-bowl").tap();
+    await page.locator(t("sheet-opt-suyaki_minto")).tap();
+    await menu("slot-bowl").waitFor();
+    assert.match(await menu("slot-bowl").innerText(), /みんと/);
+    assert.equal(await page.evaluate(async () => {
+      const { flushPendingSave, SAVE_KEY } = await import("./js/core/state.js");
+      flushPendingSave();
+      return localStorage.getItem(SAVE_KEY);
+    }), saved, "保存できない場面での装備変更は直前のセーブを書き換えない");
+    assert.equal(await page.locator(".dmenu .dm-equip-catalog").count(), 0);
+    await menu("equipment-types").tap();
+    await body.locator(".s-dm-equip-catalog").first().waitFor();
+    assert.equal(await body.locator(".s-dm-equip-type").count(), 6);
+    await tab("status").tap();
+    await menu("board-wisdom").tap();
+    const note = await body.locator(".s-dm-board > .s-dm-note").boundingBox();
+    const statusArea = await body.boundingBox();
+    assert(note.y >= statusArea.y && note.y + note.height <= statusArea.y + statusArea.height + 1, "選んだ能力の直後に説明が見える");
+    await menu("board-wisdom").tap();
+    await menu("perks").tap();
+    await body.locator(".s-dm-perk").first().waitFor();
+    assert.equal(await body.locator(".s-dm-perk").count(), 3);
+    assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await pressA(page);
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
   await check("menu-recipe-return", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
@@ -1517,7 +1592,7 @@ await suite("look_vertical", async (check) => {
     const chip = id => page.locator(t(`vt-chip-tab-${id}`));
     const control = id => page.locator(t(`sheet-${id}`));
     await control("menu-agenda").waitFor();
-    // 開く動き（下からせり上がる）が終わってから、行とタブの位置を測る。
+    // 表示が落ち着いてから行とタブの位置を測る。
     await page.locator(".vt-sheet-host").evaluate(node => Promise.all(node.getAnimations({ subtree: true })
       .filter(animation => Number.isFinite(animation.effect?.getTiming().iterations)).map(animation => animation.finished)));
     const tabs = await Promise.all(["agenda", "people", "items", "status"].map(id => chip(id).boundingBox()));
@@ -2129,7 +2204,7 @@ await suite("look_vertical", async (check) => {
     const indexTab = await page.locator(t("vt-chip-tab-people")).boundingBox();
     const configTab = await page.locator(t("vt-chip-tab-config")).boundingBox();
     assert(indexTab.y + indexTab.height <= notebook.y + 1 && notebook.y + notebook.height <= configTab.y,
-      "業務ノートの索引と設定は本文に重ならない");
+      "メニューのタブと設定は本文に重ならない");
     assert.equal(await page.locator(t("vt-a")).getAttribute("aria-label"), "ゲームへ戻る");
     // 常連図鑑（#4982）: MENU のチップから開き、縦の舞台でも崩れず、閉じると MENU へ戻る
     // 図鑑は人間関係タブの中（#4871）。いまは人間関係タブを開いている
