@@ -30,6 +30,7 @@ import { unclaimedAwardCount } from "../core/awards.js";
 import { chapterPlanner } from "./planner.js";
 import { ownedRamune } from "../core/ramune.js";
 import { ramuneRow } from "./stamina-guide.js";
+import { visitorBookEntry } from "../minigames/tetsuko-visitors.js";
 
 // アワード（#4619）はタブの並びの下の札（.dm-awards）。押すとアワードの一覧（scenes/gallery.js の openAwards）を開き、閉じると MENU に戻る。
 // 札にはまだ受け取っていないご褒美の数を LIME の未読と同じ赤丸で出す（2026-12-04 オーナー「アワードはメニューから見れるようにしたい
@@ -44,11 +45,6 @@ export const MENU_TABS = Object.freeze([
 ]);
 // 設定はタブではなく、アワードの札の下に固定で置く札（#4871）。押すと設定を開き、閉じると MENU の元のタブへ戻る
 export const MENU_CONFIG = Object.freeze({ id: "config", icon: "⚙", label: "設定" });
-
-const knowsCatVisitor = value => {
-  const count = value.flags?._tetsuko_time?.visitors?.visits?.calico;
-  return Number.isSafeInteger(count) && count > 0;
-};
 
 let busy = false;
 
@@ -638,8 +634,7 @@ function peopleTab(choose, seen) {
       el("div.dm-card-head", [el("span.dm-strong", { text: "図鑑・記録" })]),
       el("div.dm-system", [
         el("button.dm-btn.dm-sys", { type: "button", text: "常連図鑑", dataset: { test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }),
-        // 裏口の猫に会ってから表示する。図鑑を開いても、てつこの来訪には数えない。
-        knowsCatVisitor(state) ? el("button.dm-btn.dm-sys", { type: "button", text: "猫図鑑", dataset: { test: "menu-cat-visitor-book" }, onclick: () => choose("cat-visitor-book") }) : null,
+        visitorBookEntry(state) ? el("button.dm-btn.dm-sys", { type: "button", text: "猫図鑑", dataset: { test: "menu-cat-visitor-book" }, onclick: () => choose("cat-visitor-book") }) : null,
         // スロットを導入してから表示する（前はシステムタブにあった）
         state.reel?.installed ? el("button.dm-btn.dm-sys", { type: "button", text: "スロットノート", dataset: { test: "menu-reel" }, onclick: () => choose("reel") }) : null,
       ]),

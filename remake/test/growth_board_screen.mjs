@@ -55,6 +55,7 @@ const resolver = await import("../js/core/portrait-resolver.js");
 const modules = {
   "../core/img-file.js": await import("../js/core/img-file.js"),
   "../core/portrait-resolver.js": resolver,
+  "../core/portrait-mode.js": { portraitOnly: () => false },
   "../core/util.js": { ...util, sleep: async () => {} },
   "../core/ui.js": { layers: { fx }, modal: async () => null, gainCard() {} },
   "../core/audio.js": { SE: { boardLight: () => sounds.push("light"), boardCommit: () => sounds.push("commit") },

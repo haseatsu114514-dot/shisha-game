@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1931">
+  <base href="../../">
+  <title>サンドボード ｜ DESERT RIDE</title>
+  <link rel="icon" href="img/ui/face_icons/face_hajime.webp">
+  <link rel="preload" as="image" href="img/ui/sandboard_astra/key.webp">
+  <link rel="preload" as="image" href="previews/sandboard-astra/mark.svg">
+  <link rel="stylesheet" href="previews/sandboard-astra/style.css">
+</head>
+<body>
+  <main id="dunes">
+    <canvas aria-label="砂丘のコース"></canvas>
+    <section id="play" hidden>
+      <header>
+        <div class="score"><small>SCORE</small><b id="points"></b></div>
+        <div class="position"><b id="place"></b><small id="gap"></small></div>
+        <button data-do="pause" aria-label="一時停止"><svg viewBox="0 0 32 32"><path d="M8 6h6v20H8zm10 0h6v20h-6z"/></svg></button>
+      </header>
+      <div class="course"><b id="course"></b><div class="line"><i id="done"></i><i id="other"></i></div><strong id="time"></strong></div>
+      <div id="chain"></div><div id="call"></div>
+      <div id="lesson" hidden><img src="img/ui/face_icons/face_noor.webp" alt="ヌール"><span></span></div>
+      <div id="voice" hidden><img alt=""><span></span></div>
+      <div id="count"></div>
+      <div class="pad">
+        <div class="telemetry">
+          <div id="pitch" aria-label="斜度"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M1 3L32 22H1Z"/><path d="M13 1L29 11V6H32V17L21 15V12L26 13L11 4Z"/></svg><b id="angle"></b></div>
+          <b id="charge"></b>
+          <b id="power"></b>
+        </div>
+        <div class="dash">
+          <div class="speed"><b id="speed"></b> km/h</div>
+          <div class="energy"><i id="fuel"></i><i id="burn"></i><em></em></div><b id="percent"></b>
+        </div>
+        <div id="keys">
+          <button data-key="left" aria-label="左へ"></button>
+          <button data-key="right" aria-label="右へ"></button>
+          <button data-key="boost"></button>
+          <button data-key="jump"></button>
+        </div>
+      </div>
+    </section>
+    <section id="screen"></section>
+  </main>
+  <script type="module" src="previews/sandboard-astra/app.js"></script>
+</body>
+</html>

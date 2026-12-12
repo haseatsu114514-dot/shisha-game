@@ -4,10 +4,11 @@
 //   node tools/ci/run.mjs --kind browser --suites a,b,c
 // Commands continue after failures while the attempt has time remaining.
 // Browser suites retry once. Each attempt has its own time limit.
+// Only suites with independent commands can carry passes into the retry.
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import { estimatedMinutes, loadManifest, ROOT } from "./lib.mjs";
+import { estimatedMinutes, loadManifest, ROOT, suitesById } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name) => {
@@ -19,12 +20,7 @@ const manifest = loadManifest();
 let suites = manifest.suites.filter((s) => s.kind === kind);
 const only = arg("--suites");
 if (only) {
-  const want = only.split(",").filter(Boolean);
-  suites = want.map((id) => {
-    const s = suites.find((x) => x.id === id);
-    if (!s) throw new Error(`Unknown ${kind} suite: ${id}`);
-    return s;
-  });
+  suites = suitesById(suites, only.split(",").map((s) => s.trim()).filter(Boolean));
 }
 if (!suites.length) {
   console.error(`No ${kind || "?"} suites to run`);
@@ -126,11 +122,12 @@ for (const suite of suites) {
   const started = Date.now();
   const attempts = [];
   const maxAttempts = kind === "browser" ? 2 : 1;
+  let pending = suite.run;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     if (aborted) break;
     if (attempt === 2) {
-      console.log(`::warning::${suite.id} attempt 1 failed; retrying once`);
+      console.log(`::warning::${suite.id} attempt 1 failed; retrying ${pending.length}/${suite.run.length} commands once`);
     }
     const attemptStarted = Date.now();
     const deadline = attemptStarted + (suite.timeout ?? (kind === "browser" ? 30 : 15)) * 60_000;
@@ -185,7 +182,7 @@ for (const suite of suites) {
         }
       }
 
-      for (const cmd of suite.run) {
+      for (const cmd of pending) {
         if (aborted) {
           commands.push({ cmd, ok: false, skipped: "aborted", timedOut: false, seconds: 0 });
           continue;
@@ -227,7 +224,7 @@ for (const suite of suites) {
 
     if (aborted && !errors.includes("aborted")) errors.push("aborted");
     const ok = !aborted && ready && cleanupOk &&
-      commands.length === suite.run.length && commands.every((r) => r.ok);
+      commands.length === pending.length && commands.every((r) => r.ok);
     attempts.push({
       ok,
       cleanupOk,
@@ -236,7 +233,15 @@ for (const suite of suites) {
       errors,
     });
     // A failed cleanup cannot provide a clean retry.
-    if (ok || !cleanupOk || aborted) break;
+    if (ok || !cleanupOk || aborted || attempt === maxAttempts) break;
+    // Give commands starved by the first deadline a turn before the slow
+    // failures. A setup error or incomplete record requires a full rerun.
+    if (suite.independentCommands && ready && commands.length === suite.run.length) {
+      pending = [
+        ...commands.filter((r) => r.skipped),
+        ...commands.filter((r) => !r.ok && !r.skipped),
+      ].map((r) => r.cmd);
+    }
   }
 
   const ok = !aborted && attempts.length > 0 &&

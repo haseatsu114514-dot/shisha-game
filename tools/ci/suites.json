@@ -10,6 +10,24 @@
   ],
   "suites": [
     {
+      "id": "battle-versus",
+      "title": "縦のVS演出（なるとの勝負・4人の入場・SHISHA-9000戦）",
+      "kind": "browser",
+      "weight": 0.6,
+      "timeout": 3,
+      "paths": [
+        "remake/js/chapters/battle-versus.js",
+        "remake/js/chapters/tournament-title.js",
+        "assets/audio/se/versus/**",
+        "remake/js/chapters/tournament-entrance.js",
+        "remake/js/core/lightning.js",
+        "remake/css/battle-versus.css",
+        "remake/img/ui/tournament-show/*.svg",
+        "remake/test/browser/battle_versus.mjs"
+      ],
+      "run": ["node remake/test/browser/battle_versus.mjs"]
+    },
+    {
       "id": "cloud-save",
       "title": "Opt-in cloud saves, offline retry and concurrent writes from two devices",
       "kind": "quick",
@@ -1035,7 +1053,7 @@
     },
     {
       "id": "portrait-games",
-      "title": "Portrait prototype frames for DESERT RIDE, the camel race, the DJ, Tetsuko and the TRPG: layout fits, touch works, landscape default untouched (DJ: the nudge buttons also in landscape)",
+      "title": "Portrait prototype frames for DESERT RIDE, the camel race, the DJ, Tetsuko and the TRPG: layout fits, touch works, DJ uses a single portrait booth",
       "kind": "browser",
       "weight": 2,
       "timeout": 10,
@@ -1044,8 +1062,7 @@
         "remake/previews/portrait-stage/games.mjs",
         "remake/previews/portrait-stage/games.css",
         "remake/previews/dj/index.html",
-        "remake/previews/dj/portrait.mjs",
-        "remake/previews/dj/portrait.css",
+        "remake/previews/dj/controller-fx.mjs",
         "remake/previews/dj/app.mjs",
         "remake/previews/dj/style.css",
         "remake/js/minigames/desert-ride.js",
@@ -1555,7 +1572,7 @@
         "node --experimental-vm-modules remake/test/hiyori_showroom_806.mjs",
         "node --experimental-vm-modules remake/test/first_meeting_affinity.mjs",
         "node --experimental-vm-modules remake/test/samechan_story.mjs",
-        "node --test remake/test/axe_throw.mjs remake/test/axe_match.mjs remake/test/axe_presentation.mjs remake/test/axe_challenges.mjs remake/test/axe_pull.mjs remake/test/axe_pull_dom.mjs remake/test/axe_equipment.mjs remake/test/axe_pull_input.mjs remake/test/abort_signal.mjs remake/test/axe_drift.mjs",
+        "node --test remake/test/axe_throw.mjs remake/test/axe_match.mjs remake/test/axe_presentation.mjs remake/test/axe_challenges.mjs remake/test/axe_pull.mjs remake/test/axe_pull_dom.mjs remake/test/axe_equipment.mjs remake/test/axe_pull_input.mjs remake/test/abort_signal.mjs remake/test/axe_drift.mjs remake/previews/axe-night/*.test.mjs",
         "node remake/test/roamers_naru.mjs",
         "node --test remake/test/trpg_incarnation_portrait.mjs",
         "node --experimental-vm-modules remake/test/intro_pacing.mjs",
@@ -1713,6 +1730,7 @@
     },
     {
       "id": "action-context",
+      "independentCommands": true,
       "title": "Action and night scene contexts",
       "kind": "browser",
       "weight": 3.6,
@@ -1737,6 +1755,7 @@
     },
     {
       "id": "axe-throw",
+      "independentCommands": true,
       "title": "Axe throw on PC and touch",
       "kind": "browser",
       "weight": 16,
@@ -1745,6 +1764,9 @@
         "remake/js/core/stage-fit.js",
         "remake/js/core/abort-signal.js",
         "remake/js/minigames/**",
+        "remake/js/axe-rush/**",
+        "remake/axe-rush/**",
+        "remake/test/browser/axe_rush.mjs",
         "remake/js/axe-throw-page.js",
         "remake/axe-throw.html",
         "remake/css/axe-throw.css",
@@ -1769,6 +1791,7 @@
         "assets/audio/se/axe_throw/**"
       ],
       "run": [
+        "node remake/test/browser/axe_rush.mjs",
         "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-tap-pull node remake/test/browser/axe_tap_pull.mjs",
         "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-poses node remake/test/browser/axe_throw.mjs",
         "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-versus-poses node remake/test/browser/axe_versus.mjs",
@@ -1866,6 +1889,7 @@
     },
     {
       "id": "ch1-presentation",
+      "independentCommands": true,
       "title": "Chapter 1 presentation, first brew and deliveries",
       "kind": "browser",
       "weight": 25,
@@ -3492,6 +3516,7 @@
     },
     {
       "id": "ch1-approved-scenes",
+      "independentCommands": true,
       "title": "Approved chapter 1 scenes and salaryman portraits",
       "kind": "browser",
       "weight": 2,
@@ -3593,6 +3618,7 @@
     },
     {
       "id": "mix-temperature",
+      "independentCommands": true,
       "title": "Mix temperature and thermal regressions",
       "kind": "browser",
       "weight": 6.5,
@@ -3771,6 +3797,7 @@
     },
     {
       "id": "play-spots",
+      "independentCommands": true,
       "title": "Chapter play spots",
       "kind": "browser",
       "weight": 13,
@@ -3803,6 +3830,7 @@
     },
     {
       "id": "progression-recovery",
+      "independentCommands": true,
       "title": "Opening checkpoints and lover milestones",
       "kind": "browser",
       "weight": 11.5,
@@ -3873,6 +3901,7 @@
     },
     {
       "id": "game-layout",
+      "independentCommands": true,
       "title": "Landscape-only game display on PC and touch, legacy DS preference migration",
       "kind": "browser",
       "weight": 4.8,
@@ -3938,6 +3967,7 @@
     },
     {
       "id": "relationships",
+      "independentCommands": true,
       "title": "Hiyori, Samechan and relationship UI",
       "kind": "browser",
       "weight": 11.5,
@@ -4010,6 +4040,7 @@
     },
     {
       "id": "tsumugi-story",
+      "independentCommands": true,
       "title": "Tsumugi fixed events and chapter days",
       "kind": "browser",
       "weight": 4,
@@ -4162,6 +4193,7 @@
     },
     {
       "id": "home-and-controls",
+      "independentCommands": true,
       "title": "Title layout, contacts, home shisha and practice",
       "kind": "browser",
       "weight": 7,
@@ -4232,6 +4264,7 @@
     },
     {
       "id": "opening-and-readiness",
+      "independentCommands": true,
       "title": "Visual readiness, opening and tutorial transition",
       "kind": "browser",
       "weight": 1.5,
@@ -4275,6 +4308,7 @@
     },
     {
       "id": "maps-and-shop",
+      "independentCommands": true,
       "title": "Store logos, map facilities and shop UI",
       "kind": "browser",
       "weight": 4,
@@ -4511,6 +4545,7 @@
     },
     {
       "id": "steam-attack",
+      "independentCommands": true,
       "title": "Steam slash, recharge and thermometer",
       "kind": "browser",
       "weight": 10,
@@ -4709,8 +4744,6 @@
       "title": "TRPG story collection",
       "kind": "browser",
       "weight": 5.0,
-      "estimatedMinutes": 28,
-      "timeout": 35,
       "paths": [
         "data/dialogue/trpg_*.json",
         "data/trpg_catalog.json",
@@ -4744,12 +4777,26 @@
         "remake/test/browser/trpg_main.mjs",
         "remake/test/browser/support.mjs"
       ],
-      "run": [
-        "node remake/test/browser/trpg.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/trpg/experience node remake/test/browser/trpg_experience.mjs",
-        "node remake/test/browser/trpg_main.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/trpg/resize node remake/test/browser/trpg_resize.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/trpg/tabletop node remake/test/browser/trpg_tabletop.mjs"
+      "parts": [
+        {
+          "id": "trpg-preview",
+          "estimatedMinutes": 15,
+          "timeout": 18,
+          "run": [
+            "node remake/test/browser/trpg.mjs",
+            "ARTIFACT_DIR=\"$ARTIFACT_DIR/resize\" node remake/test/browser/trpg_resize.mjs",
+            "ARTIFACT_DIR=\"$ARTIFACT_DIR/tabletop\" node remake/test/browser/trpg_tabletop.mjs"
+          ]
+        },
+        {
+          "id": "trpg-main",
+          "estimatedMinutes": 14,
+          "timeout": 17,
+          "run": [
+            "ARTIFACT_DIR=\"$ARTIFACT_DIR/experience\" node remake/test/browser/trpg_experience.mjs",
+            "node remake/test/browser/trpg_main.mjs"
+          ]
+        }
       ],
       "env": {
         "ARTIFACT_DIR": ".codex/artifacts/trpg",
@@ -5081,6 +5128,7 @@
     },
     {
       "id": "recent-intros",
+      "independentCommands": true,
       "title": "New cast introduction artwork and first-encounter state",
       "kind": "browser",
       "weight": 4,
@@ -5610,6 +5658,8 @@
       "weight": 0.4,
       "timeout": 4,
       "paths": [
+        "remake/js/core/portrait-mode.js",
+        "remake/js/core/stage-fit.js",
         "remake/js/core/look.js",
         "remake/js/looks/**",
         "remake/js/main.js",
@@ -5855,6 +5905,15 @@
       "weight": 4.5,
       "timeout": 12,
       "paths": [
+        "remake/js/main.js",
+        "remake/js/core/portrait-mode.js",
+        "remake/js/core/stage-fit.js",
+        "remake/js/core/ui.js",
+        "remake/js/scenes/title.js",
+        "remake/js/vn/layout.js",
+        "remake/js/daily/hud.js",
+        "remake/js/daily/preparation.js",
+        "remake/js/craft/session.js",
         "remake/css/look-vertical.css",
         "remake/css/look-vertical-craft.css",
         "remake/css/look-vertical-sheet.css",

@@ -29,7 +29,7 @@ const settle = page => page.waitForTimeout(300);
 
 // 懐いた後（来訪5回＝気を許す段階）のセーブで、ふれあいの画面を直接開く。結果は window.__tetsukoResult に入る。
 // again は前の回のセーブのまま、次の日にもう一度開く（確定した記録・溜まったハートを持ち越す）。
-async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, again = false, day = 36, met = {}, money = 5000 } = {}) {
+async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, again = false, day = 36, met = {}, money = 5000, guide = false } = {}) {
   page.setDefaultTimeout(30000);
   await page.evaluate(async ({ visits, record, again, day, met, money }) => {
     const core = await import("./js/core/state.js");
@@ -50,6 +50,9 @@ async function open(page, { visits = 5, record = { sessions: 3, peaks: 3 }, agai
   }, { visits, record, again, day, met, money });
   const screen = page.locator(dt("tetsuko-time-screen"));
   await screen.waitFor();
+  if (!guide && !await page.evaluate(() => localStorage.getItem("suien_activity_tutorial_tetsuko_time") === "1")) {
+    await page.locator(dt("activity-tutorial-skip")).click();
+  }
   await page.evaluate(() => {
     window.__visitNotices = [];
     const notice = document.querySelector('[data-test="tetsuko-visit-notice"]');
@@ -77,17 +80,23 @@ async function leaveAndSettle(page) {
   });
 }
 
-await suite("tetsuko-feel", async check => {
+const standard = { width: 390, height: 844 };
+const small = { width: 320, height: 568 };
+await suite("tetsuko-feel", async run => {
+  const check = (label, body, options = {}) => run(label, body, {
+    pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
+    viewport: standard, hasTouch: true, isMobile: true, ...options,
+  });
   await check("tetsuko-mashiro-visitors-and-tomorrows-food", async page => {
     const get = id => page.locator(dt("tetsuko-" + id));
-    await open(page, { day: 184, met: { adam: true }, record: { props: { floor: "ball", bench: "cushion" },
+    await open(page, { guide: true, day: 184, met: { adam: true }, record: { props: { floor: "ball", bench: "cushion" },
       visitors: { visits: { calico: 2, tuxedo: 2 }, foodDay: 184 } } });
     const guide = page.locator(dt("activity-tutorial"));
     await guide.waitFor();
     assert.equal(await guide.getAttribute("data-speaker"), "mashiro");
     const next = guide.locator(dt("activity-tutorial-next"));
     await next.waitFor();
-    while (await next.isVisible()) await next.tap();
+    for (let i = 1; i < 8; i++) await next.tap();
     assert.match(await guide.textContent(), /ボスの器/);
     await guide.locator(dt("activity-tutorial-go")).tap();
     assert.equal(await page.locator("#stage").evaluate(stage => stage.scrollLeft), 0, "説明を閉じても縦画面の操作板は中央にある");
@@ -104,8 +113,10 @@ await suite("tetsuko-feel", async check => {
     await get("card-double_apple").tap();
     assert.match(await get("book-panel").innerText(), /好物はりんご。座布団を右、左とふみふみ/);
     await get("panel-close").tap();
-    await get("time-back").tap();
+    await get("pantry-open").tap();
     await get("leave-food").check();
+    await get("pantry-confirm").tap();
+    await get("time-back").tap();
     await get("quit-confirm").tap();
     await page.waitForFunction(() => window.__tetsukoResult);
     const foodDay = await page.evaluate(async () => {
@@ -129,25 +140,21 @@ await suite("tetsuko-feel", async check => {
     await get("card-gathering").tap();
     assert.match(await get("book-panel").innerText(), /裏口の猫集会/);
     assert(await page.locator(".tt-group-photo img").count() >= 2, "集合写真に常連たちが写る");
-  }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
-    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  }, { reducedMotion: "reduce" });
 
   await check("tetsuko-cat-who-looks-like-hajime", async page => {
     await open(page, { day: 290, record: { visitors: { visits: { calico: 1 }, foodDay: 290, gathered: true } } });
-    await page.locator(dt("activity-tutorial-skip")).tap();
     const cat = page.getByRole("button", { name: "俺にそっくりな猫の様子を見る" });
     assert(await cat.locator("img").first().evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
     assert.match(await page.locator(".tt-line").innerText(), /はじめくんにそっくり/);
     await cat.tap();
     assert.match(await page.locator(dt("tetsuko-caption")).innerText(), /同じ方へ/);
-  }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
-    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  }, { reducedMotion: "reduce" });
 
   await check("tetsuko-shop-rare-cat-and-souvenir", async page => {
     const get = id => page.locator(dt("tetsuko-" + id));
     await open(page, { day: 103, money: 900, met: { minto: true }, record: { props: { floor: "ball" },
       visitors: { visits: { calico: 1, tuxedo: 1, black: 1, kitten: 1, white: 1, mackerel: 1, lavender: 1 }, foodDay: 103 } } });
-    await page.locator(dt("activity-tutorial-skip")).tap();
     // 実際にタップした猫の声だけを記録し、同じ声の連打・動きと無関係な再生を検出する。
     await page.evaluate(async () => {
       const { config } = await import("./js/core/state.js");
@@ -185,8 +192,10 @@ await suite("tetsuko-feel", async check => {
     await get("buy-temari").tap();
     await get("slot-floor").tap(); await get("panel-close").tap();
     assert(await page.locator('.tt-slot[data-slot="floor"] .tt-prop[data-skin="temari"]').count());
-    await get("time-back").tap(); await get("food-fish").check();
-    assert.match(await get("pause").innerText(), /所持金 300円/);
+    await get("pantry-open").tap(); await get("food-fish").check();
+    assert.match(await get("pantry").innerText(), /所持金 300円/);
+    await get("pantry-confirm").tap();
+    await get("time-back").tap();
     await get("quit-confirm").tap();
     await page.waitForFunction(() => window.__tetsukoResult);
     const settled = await page.evaluate(async () => {
@@ -206,8 +215,7 @@ await suite("tetsuko-feel", async check => {
     assert.equal(settled.money, 60); assert.deepEqual(settled.shop, { owned: ["temari"], equipped: ["temari"] });
     assert(settled.before && settled.visitors.meal === "fish"); assert.equal(settled.visitors.foodDay, 104);
     assert.deepEqual(settled.visitors.told, ["mint"]);
-  }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
-    viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  }, { viewport: small, reducedMotion: "reduce" });
 
   for (const phone of [false, true]) await check(`tetsuko-shutter-and-captions-${phone ? "phone" : "desktop"}`, async page => {
     const shot = page.locator(dt("tetsuko-photo"));
@@ -268,7 +276,7 @@ await suite("tetsuko-feel", async check => {
     await page.locator('.tt-toast[data-kind="photo"]').waitFor();
     const { result } = await leaveAndSettle(page);
     assert(result.album.length === 1 && ["box_over_bed", "box_peek", "odd_sleep"].includes(result.album[0].moment), "The photo is kept");
-  }, phone ? { viewport: { width: 844, height: 340 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" } : { reducedMotion: "reduce" });
+  }, { viewport: phone ? small : standard, isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
 
   // 入口の姿で、今日の気分が分かる（文で説明しない）。気分のしるしは読み上げ用で、画面には出さない。
   await check("tetsuko-mood-shows-at-the-entrance", async page => {
@@ -589,14 +597,15 @@ await suite("tetsuko-feel", async check => {
     await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-test="tetsuko-cat"] .tt-cat-body')).opacity === "0", null, { timeout: 5000 });
     const look = await page.evaluate(() => {
       const cat = document.querySelector('[data-test="tetsuko-cat"]'), art = document.querySelector(".tt-lap-art");
-      const frame = document.querySelector('[data-test="tetsuko-time-screen"]').getBoundingClientRect(), box = art.getBoundingClientRect(), hit = cat.getBoundingClientRect();
+      // 絵の下端は、縦の操作板のすぐ上にある庭の下端とそろえる。
+      const frame = document.querySelector(".tt-yard").getBoundingClientRect(), box = art.getBoundingClientRect(), hit = cat.getBoundingClientRect();
       return { body: getComputedStyle(cat.querySelector(".tt-cat-body")).opacity, shadow: getComputedStyle(cat.querySelector(".tt-cat-shadow")).opacity, shown: art.naturalWidth > 0 || !art.complete,
         ratio: box.width / box.height, bottom: (box.bottom - frame.top) / frame.height, centre: (box.left + box.width / 2 - frame.left) / frame.width,
         overlap: hit.left < box.left + box.width * .6 && hit.right > box.left + box.width * .4 && hit.top < box.top + box.height * .6 && hit.bottom > box.top + box.height * .3 };
     });
     assert.deepEqual([look.body, look.shadow], ["0", "0"], "The separate cat picture is hidden while the one-piece lap picture shows");
     assert(Math.abs(look.ratio - 1400 / 900) < .02, "The picture keeps its shape");
-    assert(look.bottom >= .99, "The lap runs off the bottom of the screen");
+    assert(Math.abs(look.bottom - 1) <= .01, "The lap reaches the bottom of the yard above the controls");
     assert(Math.abs(look.centre - .5) < .02, "She sits in the middle of the screen");
     assert(look.overlap, "Petting still lands on her (the touch area sits on the drawn cat)");
     // そのまま見守ると寝る（寝ている絵に替わる）。膝の上でなでると、起きて喉を鳴らす。
@@ -640,10 +649,10 @@ await suite("tetsuko-feel", async check => {
     assert.equal(await turns.getAttribute("data-low"), "true", "残り2回から、丸の色が変わる");
     assert(Number(await turns.getAttribute("data-left")) <= 2);
     const box = await turns.boundingBox();
-    assert(box && box.width > 0 && box.x >= 0 && box.x + box.width <= 844, "横持ち画面内に丸が収まる");
+    assert(box && box.width > 0 && box.x >= 0 && box.x + box.width <= small.width, "縦画面内に丸が収まる");
     const dots = await turns.locator("i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
     assert(dots.every(width => width >= 4), `丸は見える大きさ（実寸 ${Math.min(...dots).toFixed(1)}px）`);
-  }, { viewport: { width: 844, height: 390 }, reducedMotion: "reduce" });
+  }, { viewport: small, reducedMotion: "reduce" });
 
   // 触らずに眺めているだけでも、隣で見守ったことになる（「そっと見守る」のボタンは無い）。てつこは自分で動き、帰ると来訪が数えられる。
   await check("tetsuko-feel-just-watching-counts-as-being-with-her", async page => {
@@ -653,7 +662,7 @@ await suite("tetsuko-feel", async check => {
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".tt-dock .tt-act-label")].map(node => node.textContent)),
       ["なでる", "じゃらし", "ブラシ", "おやつ"], "Four tools in hand");
     await page.waitForFunction(() => /前足をそろえて|膝に乗ってきた/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), null, { timeout: 40000 });
-    // 寄せた舞台は画面より大きい。画面の外にかかった物へスクロールしようとしても、画面（道具・外枠）は横にずれない（2026-11-11 の不具合）。
+    // 庭の端へスクロールしようとしても、縦画面の道具や外枠は横にずれない。
     const shifted = await page.evaluate(async () => {
       const host = document.querySelector('[data-test="tetsuko-time-screen"]');
       document.querySelector(".tt-cam-play").scrollIntoView({ block: "end", inline: "end" });

@@ -3,7 +3,7 @@
 @import url("look-vertical-kuji.css");
 /* 縦画面「煙の舞台」（C案・js/looks/vertical.js）。様式「縦画面」で読み込む（index.html の styles-look-vertical）。
    寸法は試作 remake/previews/portrait-stage/style.css と同じ比。試作の 1rem を、ここでは --u（スマホの幅 39 で 1 単位）と書く。
-   本編の画面（#viewport）はレイアウトを生かしたまま見えなくし（会話の折り返しが .vn-text の実幅を測るため display は変えない）、
+   縦専用では共通の層を非描画にし、テロップは CSS の組版幅で改ページする。
    外枠のクラスはすべて vt- で始めて、本編の CSS とぶつからないようにする。 */
 
 :root[data-vt="on"] { --vt-dialogue-weight: 600; --vt-width: min(100vw, calc(100dvh * 39 / 66)); }
@@ -21,6 +21,11 @@
 :root[data-vt="on"] body:has(> :is(#boot, .loading-gate).is-viewport) #rotate-hint { display: none; }
 :root[data-vt="on"] body > #boot.is-viewport { z-index: 1001; }
 :root[data-vt="on"] body > :is(.loading-gate, .loading-exit-haze).is-viewport { z-index: 1002; }
+/* 縦専用では舞台のレイアウト・描画・CSS アニメーションを起動しない。 */
+/* showModal() は縦側が次のフレームで切り替わる前に初期フォーカスを設定する。 */
+:root[data-vt-only="on"][data-vt-shell="on"] #viewport:not(:has(dialog[open])) { display: none !important; }
+/* ギャラリーとアワードは縦の背景で全面を覆う。横の余白用のぼかしを重ねない。 */
+:root[data-vt-only="on"] #backdrop:has(+ #stage[data-portrait-scene="gallery"]) { display: none; }
 :root[data-vt-loading] #viewport { opacity: 0; }
 :root[data-vt-loading] :is(.vt-shell, .vt-motion) { visibility: hidden; }
 /* 専用の縦配置へ移している途中の画面。既存の操作座標の幅を保ち、縦は表示領域を使い切る。 */

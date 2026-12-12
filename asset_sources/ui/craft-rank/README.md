@@ -23,3 +23,5 @@
 `assets/audio/se/craft_rank/` にD〜SSSの採用MP3を収録。制作を始めたときのDと昇格時に、絵と同じ補助名を機械声で告げる。D〜Aは声を先に出し、読み終わりに低音と短い和音を重ねる。Sからは走査音と確定音の音数が増える。
 
 読みの素材はDにFlite、C〜SSSに[Kokoro-82M v1.0](https://github.com/hexgrad/kokoro)を使った。リング変調とボコーダーで加工し、効果音はシンセで制作した。各ランクは表示プレビューのボタンで試聴できる。
+
+`remake/astra.html` では C〜SSS の初回昇格に `assets/audio/se/astra_rank/` を使う。上記の採用済み MP3 からコール部分を切り出し、音量と声の輪郭を調整し、短い反射音、低音、音階を上がるガラス風の合成音を重ねた。語尾に合わせた打音の位置は `remake/js/astra/promotion.js` の `ACCENT` にミリ秒で記載。開始時の D と本編の音源は従来どおり。

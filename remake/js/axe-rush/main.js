@@ -1,0 +1,496 @@
+import { createSound } from "./sound.js";
+import { Play, tiles } from "./play.js";
+import { DIVISIONS, KILLS, canCall, killState } from "../minigames/axe-model.js";
+import { AXE_EQUIPMENT, axeEffect } from "../minigames/axe-equipment.js";
+import { COMPANIONS } from "../minigames/axe-companions.js";
+import { adamUnlocked, recordAdamUnlock } from "../minigames/axe-secret-boss.js";
+import { killPlaces } from "../minigames/axe-presentation.js";
+import { icon, portrait, titles, help } from "./ui.js";
+
+import { wrapSpeech } from "./wrap.js";
+import { Session } from "./session.js";
+
+// The venue supplies a locked session. EXTRA and the standalone page get the
+// title screen instead. Only a confirmed result goes back to the caller.
+export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, extra = false } = {}) {
+  if (!host?.isConnected) throw new Error("Connected game host required");
+  const locked = !!preset && !extra;
+  const previous = document.activeElement;
+  const stage = host.closest("#stage");
+  const caller = stage?.querySelector("#screen")?.firstElementChild;
+  const lifetime = new AbortController();
+  const on = (node, name, fn) => node.addEventListener(name, fn, { signal: lifetime.signal });
+  const root = document.createElement("section");
+  root.className = "axe-rush" + (stage ? " axe-game" : "");
+  root.setAttribute("aria-label", "斧投げ AXE RUSH");
+  root.setAttribute("role", "dialog");
+  root.setAttribute("aria-modal", "true");
+  root.tabIndex = -1;
+  const game = document.createElement("div");
+  game.className = "ar-field";
+  const modal = document.createElement("dialog");
+  root.append(game, modal);
+  const sound = createSound({ bgm: preset ? 0 : 1, se });
+  const soundName = preset ? "効果音" : "サウンド";
+  let play,
+    options = preset,
+    busy = false,
+    muted = false,
+    returnFromHelp;
+  let resolve, reject;
+  const finished = new Promise((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  function exit(result, error) {
+    if (lifetime.signal.aborted) return;
+    lifetime.abort();
+    watcher.disconnect();
+    play?.destroy();
+    sound.destroy();
+    root.remove();
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
+    if (error) reject(error);
+    else resolve(result);
+  }
+  function cancel() {
+    exit(play?.session.result(true) ?? (preset ? new Session(preset).result(true) : null));
+  }
+  const watcher = new MutationObserver(() => {
+    if (!game.isConnected || (caller && !caller.isConnected)) cancel();
+  });
+  if (signal?.aborted) {
+    cancel();
+    return finished;
+  }
+  host.append(root);
+  // Observe removals, not per-frame HUD updates.
+  for (const node of new Set([root, host, host.parentNode, stage, stage?.parentNode, caller?.parentNode, document.body])) {
+    if (node) watcher.observe(node, { childList: true });
+  }
+  if (signal) on(signal, "abort", cancel);
+  on(window, "pagehide", cancel);
+  on(root, "pointerdown", () => sound.unlock());
+  on(root, "pointerup", (event) => event.stopPropagation());
+  function leaveTitle() {
+    if (preset) return cancel();
+    if (window.parent !== window && location.origin !== "null") {
+      window.parent.postMessage({ type: "axe-night-back" }, location.origin);
+      return;
+    }
+    if (history.length > 1 && document.referrer) history.back();
+    else if (location.protocol !== "file:") location.assign("../../");
+    else {
+      sound.pause(true);
+      sheet(
+        "試遊を終了しました",
+        "<p>このタブを閉じてください。</p>",
+        '<button class="playbtn" data-action="resume">タイトルへ</button>',
+        false
+      );
+    }
+  }
+  function home() {
+    const art = new URL("../../axe-rush/", import.meta.url).href;
+    for (const key of Object.keys(game.dataset)) delete game.dataset[key];
+    game.innerHTML = `<section class="ar-screen home">
+    <div class="topbar">
+      <button class="square exit" data-test="axe-cancel" data-action="exit">${icon("arrow")}戻る</button>
+      <button class="square" data-action="sound" aria-label="${soundName}" aria-pressed="${!muted}">${icon(muted ? "mute" : "sound")}</button>
+    </div>
+    <div class="cover">
+      <img class="hero" src="${art}hajime.webp" alt="斧投げに挑むはじめ">
+      <h1 class="logo"><img src="${art}logo.svg" alt="AXE RUSH"><span>斧投げ</span></h1>
+    </div>
+    <div class="menu">
+      <button class="playbtn primary" data-mode="league"><i></i><span>10投チャレンジ<small>SCORE ATTACK</small></span>${icon("arrow")}</button>
+      <button class="playbtn" data-mode="practice"><i></i><span>3投練習<small>PRACTICE</small></span>${icon("arrow")}</button>
+      <button class="playbtn" data-mode="versus"><i></i><span>対戦<small>VERSUS</small></span>${icon("arrow")}</button>
+      <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("arrow")}</button>
+    </div>
+  </section>`;
+    if (extra) {
+      const league = game.querySelector("[data-mode=league]");
+      league.querySelector("small").textContent = DIVISIONS[preset.division].name + " 部門";
+      if (preset.mode === "practice") {
+        const first = game.querySelector("[data-mode=practice]");
+        league.before(first);
+        league.classList.remove("primary");
+        first.classList.add("primary");
+      }
+    }
+  }
+  const memory = new Map();
+  const namespace = extra ? "axe-extra:" : "axe-night:";
+  const storage = {
+    getItem(k) {
+      try {
+        return memory.get(k) ?? localStorage.getItem(namespace + k);
+      } catch {
+        return memory.get(k);
+      }
+    },
+    setItem(k, v) {
+      memory.set(k, v);
+      try {
+        localStorage.setItem(namespace + k, v);
+      } catch {}
+    },
+  };
+
+  function close() {
+    modal.close();
+    modal.replaceChildren();
+    game.inert = false;
+    play?.pause(false);
+    if (!play) root.focus({ preventScroll: true });
+  }
+  function sheet(title, content, footer = "", dismiss = true) {
+    play?.pause(true);
+    modal.innerHTML = `<header><h2>${title}</h2>${dismiss ? `<button class="square" aria-label="閉じる" data-action="close">${icon("close")}</button>` : ""}</header>
+    <div class="body">${content}</div>${footer ? `<footer>${footer}</footer>` : ""}`;
+    modal.setAttribute("aria-label", title);
+    modal.dataset.dismiss = dismiss;
+    game.inert = true;
+    if (!modal.open) modal.show();
+    modal.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+  }
+
+  function setup() {
+    const { mode, opponent, gearId } = options;
+    const vs = mode === "versus";
+    const group = (label, key, items) =>
+      `<h3>${label}</h3><div class="group">${Object.entries(items)
+        .map(
+          ([value, text]) =>
+            `<button data-key="${key}" data-value="${value}" aria-pressed="${String(options[key]) === value}">${text}</button>`
+        )
+        .join("")}</div>`;
+    const who = vs
+      ? adamUnlocked(storage)
+        ? { hiyori: "ひより", adam: "アダム" }
+        : { hiyori: "ひより" }
+      : { hiyori: "ひより", shark: "サメちゃん" };
+    sheet(
+      titles[mode],
+      `
+    ${group(vs ? "対戦相手" : "応援", "opponent", who)}
+    ${vs ? (opponent === "adam" ? "<p>裏ボス戦</p>" : group("強さ", "difficulty", { easy: "やさしい", normal: "ふつう", hard: "むずかしい" })) : ""}
+    ${vs ? group("本数", "bestOf", { 1: "1ゲーム", 3: "2本先取" }) : ""}
+    ${
+      mode === "practice"
+        ? ""
+        : group(
+            "部門",
+            "division",
+            Object.fromEntries(
+              Object.entries(DIVISIONS)
+                .filter(([k]) => !extra || preset.divisions.includes(k))
+                .map(([k, v]) => [k, v.name])
+            )
+          ) + `<p>${DIVISIONS[options.division].note}</p>`
+    }
+    <h3>斧を選ぶ</h3>
+    <select aria-label="斧を選ぶ">${Object.values(AXE_EQUIPMENT)
+      .filter((g) => !extra || preset.axes.includes(g.id))
+      .map((g) => `<option value="${g.id}" ${gearId === g.id ? "selected" : ""}>${g.short || g.name}</option>`)
+      .join("")}</select>
+    <p id="gear">${axeEffect(AXE_EQUIPMENT[gearId])}</p>`,
+      `<button class="square" data-action="help" aria-label="遊び方">${icon("help")}</button><button class="playbtn primary" data-action="start">${icon("play")}始める</button>`
+    );
+  }
+  modal.addEventListener("change", (e) => {
+    options.gearId = e.target.value;
+    modal.querySelector("#gear").textContent = axeEffect(AXE_EQUIPMENT[options.gearId]);
+  });
+
+  async function dialogue({ mode, tutorial, opponent }) {
+    if (!tutorial && mode !== "versus") return null;
+    const file = tutorial ? "axe_tutorial" : "axe_versus";
+    const data = await (
+      await fetch(new URL(`../../../data/dialogue/${file}.json`, import.meta.url), { signal: lifetime.signal })
+    ).json();
+    const lines = tutorial
+      ? data.dialogues.flatMap((d) => d.lines)
+      : (opponent === "adam" ? data.axe_versus.adam : data.axe_versus).lines;
+    return Object.fromEntries(lines.map((l) => [l.id, l.text]));
+  }
+  async function start() {
+    busy = true;
+    play?.destroy();
+    play = null;
+    modal.close();
+    modal.replaceChildren();
+    game.inert = true;
+    try {
+      const lines = await dialogue(options);
+      if (lifetime.signal.aborted) return;
+      game.inert = false;
+      sound.play("start");
+      play = new Play(game, { ...options, reducedMotion }, { sound, lines, finish });
+      if (options.tutorial) {
+        const greeting = (options.lessonContext ? options.lessonContext + "_" : "") + "welcome_tap";
+        sheet(
+          "マキの1投レッスン",
+          `<div class="greeting" data-test="axe-coach" data-kind="welcome"><img src="${portrait("maki")}" alt="マキ"><p data-test="axe-coach-line"></p></div>`,
+          `<button class="playbtn" data-test="axe-coach-skip" data-action="home">スキップ</button><button class="playbtn primary" data-test="axe-coach-next" data-action="close">教わる</button>`,
+          false
+        );
+        modal.querySelector("p").textContent = [greeting, greeting + "_2", greeting + "_3"]
+          .map((k) => wrapSpeech(lines[k], 20))
+          .join("\n");
+      } else if (document.hidden) pause();
+    } catch (error) {
+      if (lifetime.signal.aborted) return;
+      if (locked) return exit(null, error);
+      console.error(error);
+      home();
+      sheet("読み込めませんでした", "<p>接続を確かめて、もう一度お試しください。</p>");
+    } finally {
+      game.inert = modal.open;
+      busy = false;
+    }
+  }
+  function goals(s) {
+    if (!s.challenges.length) return "";
+    return (
+      "<h3>チャレンジ</h3>" +
+      s.challenges
+        .map(
+          (g) =>
+            `<p class="goal ${g.state}"><span>${g.label}</span><b>${g.state === "done" ? "達成" : g.state === "failed" ? "―" : g.value + "/" + g.goal}</b></p>`
+        )
+        .join("")
+    );
+  }
+  function pause() {
+    const s = play.session;
+    sheet(
+      "一時停止",
+      `<p>${titles[s.tutorial ? "lesson" : s.mode]} ・ ${DIVISIONS[s.division].name} ・ ${AXE_EQUIPMENT[s.gearId].short || "店の斧"}</p>
+    ${s.match ? `<h3>あなた</h3><div class="slots">${tiles(s.shots, 10)}</div><h3>${COMPANIONS[s.opponent].name}</h3><div class="slots">${tiles(s.match.opponent, 10)}</div>` : ""}
+    ${goals(s)}
+    <div class="group utility"><button data-action="help">遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button></div>
+    <button class="back" data-action="leave">ゲームをやめる</button>`,
+      '<button class="playbtn primary" data-action="close">再開</button>'
+    );
+  }
+  function call() {
+    const s = play.session,
+      n = s.rules.throws,
+      state = killState(s.shots, n);
+    sheet(
+      "キルショット",
+      `<p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b></p>
+    <p>宣言した青以外は0点。成功した高さは左右とも閉じます。${state.mustRow ? "追加分は直前と反対の高さ限定。" : ""}</p>
+    <div class="pair choices">${KILLS.map((k) => `<button class="playbtn" data-kill="${k.id}" ${canCall(k.id, s.shots, n) ? "" : "disabled"}>${icon("diamond")}${killPlaces[k.id]}</button>`).join("")}</div>`,
+      '<button class="playbtn" data-kill="">宣言しない</button>'
+    );
+  }
+  function finish(result) {
+    const { title, match, series, stats, total, maximum, rank, tutorial, completed } = result;
+    const unlock = !locked && !adamUnlocked(storage) && recordAdamUnlock(result, storage);
+    const gameResult = series?.games.at(-1);
+    const victory = series?.winner || gameResult?.winner;
+    const heading = tutorial ? "レッスン完了" : match ? (victory === "player" ? "勝利！" : "敗北") : "リザルト";
+    const line = play.speak("summary");
+    const key = [options.mode, options.division, options.gearId].join("/");
+    const best = locked ? 0 : Number(storage.getItem(key)) || 0;
+    if (!locked && !match && !tutorial && total > best) storage.setItem(key, String(total));
+    sound.play((match ? victory === "player" : rank !== "D") ? "win" : "lose");
+    sheet(
+      heading,
+      `<div class="results">
+    ${
+      match
+        ? `<h3>あなた　${match.playerTotal} – ${match.opponentTotal}　${COMPANIONS[options.opponent].name}</h3>
+      ${match.suddenDeath ? `<p>サドンデス　${match.suddenDeath.rounds} 組目で決着</p>` : ""}
+      ${series.bestOf === 3 ? `<p>ゲーム数　${series.wins.player} – ${series.wins.opponent}</p>` : ""}`
+        : ""
+    }
+    ${
+      completed
+        ? `<div class="rank"><strong>${rank}</strong><span>${total}<small> / ${maximum} PT</small></span></div>
+      <b>${title || "マキの1投レッスン"}</b>${!locked && !match && !tutorial ? `<p>${total > best ? "自己ベスト更新！" : "ベスト " + best + "点"}</p>` : ""}`
+        : ""
+    }
+    ${unlock ? "<h3>アダムとの対戦を解放！</h3>" : ""}
+    <div class="slots">${tiles(play.session.shots, play.session.rules.throws)}</div>
+    ${match ? `<div class="slots">${tiles(match.opponent, 10)}</div>` : ""}
+    <p>ブル ${stats.bulls}　キル ${stats.killshots}　平均 ${stats.average} 点</p>
+    <p class="quote"></p></div>${goals(play.session)}`,
+      locked && completed
+        ? `<button class="playbtn primary" data-test="axe-action" data-action="confirm">${options.lessonContext ? "本番へ" : tutorial ? "戻る" : "結果を確定"}</button>
+         ${options.allowRetry !== false ? '<button class="playbtn" data-test="axe-retry" data-action="start">もう一度</button>' : '<button class="back" data-test="axe-cancel" data-action="home">中止</button>'}`
+        : completed
+          ? '<button class="playbtn" data-action="home">タイトル</button><button class="playbtn primary" data-action="start">もう一度</button>'
+          : '<button class="playbtn primary" data-action="next">次のゲーム</button>',
+      false
+    );
+    if (locked) {
+      game.querySelector(".exit").removeAttribute("data-test");
+      if (!modal.querySelector('[data-test="axe-cancel"]')) {
+        const back = document.createElement("button");
+        back.className = "square";
+        back.dataset.action = "home";
+        back.dataset.test = "axe-cancel";
+        back.setAttribute("aria-label", "結果を破棄して戻る");
+        back.innerHTML = icon("close");
+        modal.querySelector("header").append(back);
+      }
+    }
+    const quote = modal.querySelector(".quote");
+    if (line?.text) quote.textContent = wrapSpeech(line.text, 19);
+    else quote.remove();
+  }
+
+  on(root, "click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || busy) return;
+    const { mode, action, key, value, kill } = btn.dataset;
+    if (!mode && !action && !key && kill === undefined) return;
+    if (action === "sound") {
+      muted = !muted;
+      sound.mute(muted);
+    }
+    sound.unlock();
+    sound.play("tap");
+    if (mode) {
+      options = {
+        mode,
+        opponent: "hiyori",
+        division: mode === "practice" ? "rec" : extra ? preset.division : "am",
+        bestOf: 1,
+        difficulty: "normal",
+        gearId: "house",
+      };
+      if (extra && ["practice", "league"].includes(mode)) {
+        options = { ...preset, mode, division: mode === "practice" ? "rec" : preset.division };
+        start();
+      } else if (mode === "lesson") {
+        options = { mode: "practice", tutorial: true };
+        start();
+      } else setup();
+    } else if (key) {
+      options[key] = key === "bestOf" ? Number(value) : value;
+      if (key === "opponent") options.difficulty = value === "adam" ? "secret" : "normal";
+      setup();
+      modal.querySelector(`[data-key="${key}"][aria-pressed=true]`).focus({ preventScroll: true });
+    } else if (kill !== undefined) {
+      close();
+      play.declare(kill || null);
+    } else
+      switch (action) {
+        case "close":
+          close();
+          break;
+        case "start":
+          start();
+          break;
+        case "sound":
+          if (play) btn.textContent = soundName + (muted ? " OFF" : " ON");
+          else {
+            btn.innerHTML = icon(muted ? "mute" : "sound");
+            btn.setAttribute("aria-pressed", String(!muted));
+          }
+          break;
+        case "help":
+          returnFromHelp = !play ? setup : modal.open ? pause : close;
+          sheet("遊び方", help, '<button class="playbtn" data-action="back">戻る</button>', false);
+          break;
+        case "back":
+          returnFromHelp();
+          break;
+        case "exit":
+          leaveTitle();
+          break;
+        case "resume":
+          sound.pause(false);
+          close();
+          break;
+        case "confirm":
+          exit(play.session.result());
+          break;
+        case "quit":
+          if (play.phase === "ready" && !play.session.shots.length) {
+            goHome();
+            break;
+          }
+          askQuit();
+          break;
+        case "reset":
+          play.reset();
+          break;
+        case "call":
+          call();
+          break;
+        case "pause":
+          pause();
+          break;
+        case "leave":
+          askQuit();
+          break;
+        case "home":
+          goHome();
+          break;
+        case "next":
+          play.session.nextGame();
+          play.turn();
+          close();
+          break;
+      }
+  });
+
+  function askQuit() {
+    sheet(
+      "ゲームをやめますか？",
+      "<p>途中の記録は残りません。</p>",
+      '<button class="playbtn" data-test="axe-quit-confirm" data-action="home">やめる</button><button class="playbtn primary" data-action="close">続ける</button>'
+    );
+  }
+  function goHome() {
+    if (locked) return cancel();
+    const result = play.session.result(game.dataset.phase !== "summary");
+    play.destroy();
+    play = null;
+    close();
+    if (!preset && window.parent !== window && location.origin !== "null") {
+      window.parent.postMessage({ type: "axe-night-result", result }, location.origin);
+    }
+    home();
+  }
+  on(root, "keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Tab") {
+      const buttons = [...(modal.open ? modal : game).querySelectorAll("button:enabled,select")].filter(
+        (n) => n.getClientRects().length
+      );
+      const first = buttons[0],
+        last = buttons.at(-1);
+      if (document.activeElement === (e.shiftKey ? first : last) || !buttons.includes(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+    }
+    if (e.key !== "Escape" || e.repeat || busy) return;
+    e.preventDefault();
+    if (!modal.open) play ? pause() : leaveTitle();
+    else if (modal.querySelector("[data-action=back]")) returnFromHelp();
+    else if (modal.dataset.dismiss === "true") close();
+    else if (modal.querySelector("[data-action=resume]")) {
+      sound.pause(false);
+      close();
+    }
+  });
+  on(document, "visibilitychange", () => {
+    sound.pause(document.hidden);
+    if (document.hidden && play && !modal.open) pause();
+  });
+  on(window, "blur", () => {
+    if (play && !modal.open) pause();
+  });
+  root.focus({ preventScroll: true });
+  if (locked) start();
+  else home();
+  return finished;
+}
