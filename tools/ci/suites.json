@@ -4147,7 +4147,7 @@
     },
     {
       "id": "save-load",
-      "title": "Save/load and legacy migration",
+      "title": "Save/load and legacy migration, including portrait update recovery and concurrent tabs",
       "kind": "browser",
       "weight": 2,
       "timeout": 15,
@@ -5679,7 +5679,7 @@
     },
     {
       "id": "look-default",
-      "title": "見た目の様式の既定: プレイヤーの端末は新版・自動操作のブラウザは旧版・選び直しの保存と起動時の移行",
+      "title": "見た目の様式の既定: 縦画面が本編の既定・起動時の旧設定の移行・テスト用サーバーの共通舞台",
       "kind": "browser",
       "weight": 0.4,
       "timeout": 4,
@@ -6029,7 +6029,7 @@
     },
     {
       "id": "look-vertical-motion",
-      "title": "縦持ちが基本（VPO01）: 縦画面を縦持ちで開くと起動からタイトルまで回転案内が出ない・旧版の縦持ちは回転案内・ホーム画面版の向きを固定しない。演出の縦の舞台（VPO02〜）: LIME・タロットは縦の構図で画面に収まり、縦の構図の無い演出は横長のまま真ん中、シーシャくじは縦で引けて札が画面に収まり、夜明けの日付の札は画面の下の方、横持ちは今までどおり #fx",
+      "title": "縦持ちが基本（VPO01）: 縦画面を縦持ちで開くと起動からタイトルまで回転案内が出ない・ホーム画面版の向きを固定しない。演出の縦の舞台（VPO02〜）: LIME・タロットは縦の構図で画面に収まり、縦の構図の無い演出は横長のまま真ん中、シーシャくじは縦で引けて札が画面に収まり、夜明けの日付の札は画面の下の方",
       "kind": "browser",
       "weight": 0.5,
       "timeout": 4,
