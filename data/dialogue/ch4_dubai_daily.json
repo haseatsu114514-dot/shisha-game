@@ -309,10 +309,20 @@
         { "speaker": "hajime", "face": "normal", "text": "旅先でも、走ってたの？" },
         { "speaker": "naru", "face": "smile", "text": "それは、勝ってから話す約束だろ" },
         { "speaker": "naru", "face": "normal", "text": "お前の話なら聞く。……休みの日の話、まだ聞いてねえぞ" },
-        { "speaker": "hajime", "face": "normal", "text": "……寝て、飯食って。何もしない日も、作ってみた" },
-        { "speaker": "naru", "face": "smile", "text": "上出来だ" },
+        { "type": "choice", "prompt": "休みの日について聞かれている", "id": "ch4_naru_holiday", "choices": [{ "text": "何もしない日も作った", "next": "holiday_rest" }, { "text": "店の床を磨いていた", "next": "holiday_floor" }] },
         { "speaker": "naru", "face": "normal", "text": "その調子で、飯は食えよ。台より先に、自分の腹な" }
-      ]
+      ],
+      "branches": {
+        "holiday_rest": [
+          { "speaker": "hajime", "face": "normal", "text": "……寝て、飯食って。何もしない日も、作ってみた" },
+          { "speaker": "naru", "face": "smile", "text": "上出来だ" }
+        ],
+        "holiday_floor": [
+          { "speaker": "hajime", "face": "normal", "text": "……tonariの床、磨いてた" },
+          { "speaker": "naru", "face": "serious", "text": "それ、休みじゃねえだろ" },
+          { "speaker": "hajime", "face": "normal", "text": "……次は、何もしない日にする" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_naru_dubai_2",
@@ -446,13 +456,22 @@
         { "speaker": "", "face": "", "text": "壁に寄って先に通してから、また駆け上がる。" },
         { "speaker": "", "face": "", "text": "部屋の階の廊下で、なるが手すりにもたれて、肩で息をしていた。" },
         { "speaker": "naru", "face": "smile", "text": "……勝った" },
-        { "speaker": "hajime", "face": "normal", "text": "うん、負けた" },
+        { "type": "choice", "prompt": "階段の競争について聞かれている", "id": "ch4_naru_stairs", "choices": [{ "text": "負けを認める", "next": "stairs_lost" }, { "text": "途中で止まったと言う", "next": "stairs_stopped" }] },
         { "speaker": "naru", "face": "normal", "text": "……下で、子どもに道、譲ってたろ。上から見えた" },
         { "speaker": "naru", "face": "serious", "text": "あれが無けりゃ、分かんなかった" },
         { "speaker": "naru", "face": "normal", "text": "……水は、俺が出す" },
         { "speaker": "", "face": "", "text": "なるは廊下の自販機の前で、二本分の小銭を数えはじめた。" },
         { "speaker": "hajime", "face": "smile", "text": "（勝ちは譲らないのに、水はおごるんだな）" }
-      ]
+      ],
+      "branches": {
+        "stairs_lost": [
+          { "speaker": "hajime", "face": "normal", "text": "うん、負けた" }
+        ],
+        "stairs_stopped": [
+          { "speaker": "hajime", "face": "normal", "text": "……途中で一回、止まったからな" },
+          { "speaker": "naru", "face": "normal", "text": "知ってる" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_naru_dubai_10",
@@ -1393,13 +1412,23 @@
         { "speaker": "", "face": "", "text": "店員が奥から、金の刺繍の入った派手なシャツを出してきた。" },
         { "speaker": "", "face": "", "text": "アプリが「あなたに、王の風格」と読み上げる。" },
         { "speaker": "naru", "face": "surprise", "text": "……王の風格" },
-        { "speaker": "hajime", "face": "smile", "text": "似合うと思うよ。ちょっとだけ" },
-        { "speaker": "naru", "face": "serious", "text": "ちょっとだけって何だよ" },
+        { "type": "choice", "prompt": "派手なシャツについて聞かれている", "id": "ch4_naru_shirt", "choices": [{ "text": "ちょっとだけ似合うと言う", "next": "shirt_little" }, { "text": "白の方がなるらしい", "next": "shirt_white" }] },
         { "speaker": "", "face": "", "text": "なるは刺繍のシャツを鏡の前で一度だけ当てて、黙って店員に返した。" },
         { "speaker": "naru", "face": "normal", "text": "白でいい。煙の色が、ちゃんと見える" },
         { "speaker": "", "face": "", "text": "包んでもらう間、なるは襟のボタンを留めたり外したりしていた。" },
         { "speaker": "hajime", "face": "normal", "text": "（着慣れない服に緊張してるのは、俺だけじゃないんだな）" }
-      ]
+      ],
+      "branches": {
+        "shirt_little": [
+          { "speaker": "hajime", "face": "smile", "text": "似合うと思うよ。ちょっとだけ" },
+          { "speaker": "naru", "face": "serious", "text": "ちょっとだけって何だよ" }
+        ],
+        "shirt_white": [
+          { "speaker": "hajime", "face": "normal", "text": "白の方が、なるらしいと思う" },
+          { "speaker": "naru", "face": "normal", "text": "……だよな" },
+          { "type": "set_flag", "flag": "_ch4_naru_shirt_white" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_naru_dubai_12",
@@ -1410,12 +1439,21 @@
         { "speaker": "", "face": "", "text": "向かいのソファで、なるが知らない国の新聞を広げていた。逆さまだった。" },
         { "speaker": "hajime", "face": "normal", "text": "……なる、それ、逆" },
         { "speaker": "naru", "face": "surprise", "text": "知ってる……読んでねえからな" },
-        { "speaker": "hajime", "face": "smile", "text": "上着、ありがとう" },
+        { "type": "choice", "prompt": "掛けてくれた上着について聞かれている", "id": "ch4_naru_jacket", "choices": [{ "text": "上着の礼を言う", "next": "jacket_thanks" }, { "text": "なるが冷えないか聞く", "next": "jacket_cold" }] },
         { "speaker": "naru", "face": "normal", "text": "冷房の真下で寝るやつがあるか。風邪ひいたら、全部ふいになるぞ" },
         { "speaker": "", "face": "", "text": "なるは新聞を畳んで、上着を取り返した。" },
         { "speaker": "", "face": "", "text": "それから、ソファの上の冷房の吹き出し口を見上げて、羽根の向きを黙って一つ変えていった。" },
         { "speaker": "hajime", "face": "smile", "text": "（文句を言いながら、風の向きまで直していくんだ）" }
-      ]
+      ],
+      "branches": {
+        "jacket_thanks": [
+          { "speaker": "hajime", "face": "smile", "text": "上着、ありがとう" }
+        ],
+        "jacket_cold": [
+          { "speaker": "hajime", "face": "normal", "text": "……なるは、寒くないの？" },
+          { "speaker": "naru", "face": "normal", "text": "俺は走ってきたからいい" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_naru_dubai_13",
@@ -1427,13 +1465,23 @@
         { "speaker": "hajime", "face": "normal", "text": "高いね" },
         { "speaker": "naru", "face": "serious", "text": "高い……高いけど" },
         { "speaker": "", "face": "", "text": "二人で値札を見つめたまま、しばらく黙った。" },
-        { "speaker": "hajime", "face": "smile", "text": "一個だけ買って、半分ずつにする？" },
-        { "speaker": "naru", "face": "smile", "text": "それだ" },
+        { "type": "choice", "prompt": "日本のカップ麺について聞かれている", "id": "ch4_cup_noodle", "choices": [{ "text": "一個を半分ずつにする", "next": "noodle_half" }, { "text": "前祝いに二個買う", "next": "noodle_two" }] },
         { "speaker": "", "face": "", "text": "宿の給湯器でお湯を入れ、三分を待つ間、二人とも一言もしゃべらなかった。" },
         { "speaker": "", "face": "", "text": "半分ずつのスープまで飲み干して、なるが長い息を吐いた。" },
         { "speaker": "naru", "face": "smile", "text": "……二週間ぶんの元気が出た" },
         { "speaker": "hajime", "face": "smile", "text": "三倍の値段だけはあったね" }
-      ]
+      ],
+      "branches": {
+        "noodle_half": [
+          { "speaker": "hajime", "face": "smile", "text": "一個だけ買って、半分ずつにする？" },
+          { "speaker": "naru", "face": "smile", "text": "それだ" }
+        ],
+        "noodle_two": [
+          { "speaker": "hajime", "face": "smile", "text": "二個買おう。大会の前祝いで" },
+          { "speaker": "naru", "face": "serious", "text": "……一個だ。三倍だぞ" },
+          { "speaker": "", "face": "", "text": "結局、一個だけ買って、半分ずつにした。" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_naru_dubai_14",
@@ -1460,10 +1508,22 @@
         { "speaker": "hajime", "face": "normal", "text": "（本番の舞台の暑さに、少しだけ近づく）" },
         { "speaker": "", "face": "", "text": "台に火を入れ直して、ノートに時刻を書いた。冷房が止まってから、何分で一口目が重くなるか。" },
         { "speaker": "", "face": "", "text": "三分で、額に汗がにじんだ。五分で、一口目がはっきり重くなった。" },
+        { "type": "choice", "prompt": "重くなった一口について聞かれている", "id": "ch4_hall_heat", "choices": [{ "text": "炭を一つ外へ離す", "next": "heat_move" }, { "text": "冷房が戻るまで測る", "next": "heat_wait" }] },
         { "speaker": "", "face": "", "text": "十分たって、冷房が戻った。冷たい風が当たると、煙の重さも少しずつ引いていく。" },
         { "speaker": "hajime", "face": "normal", "text": "（五分か。……tonariの夜なら、十五分は持つのに）" },
         { "speaker": "", "face": "", "text": "ノートの余白に、「冷房なし：五分で重い」と書き足した。" }
-      ]
+      ],
+      "branches": {
+        "heat_move": [
+          { "speaker": "", "face": "", "text": "炭を一つ、外側へ離した。重さは、そこで増えなくなった。" },
+          { "speaker": "hajime", "face": "normal", "text": "（離せば止まる。……離すのが遅れたら、たぶん戻らない）" },
+          { "type": "set_flag", "flag": "_ch4_hall_coal_moved" }
+        ],
+        "heat_wait": [
+          { "speaker": "", "face": "", "text": "手を出さずに、一口ごとに重さを数えた。" },
+          { "type": "set_flag", "flag": "_ch4_hall_waited" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_practice_hall_8",

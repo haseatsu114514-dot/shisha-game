@@ -22,9 +22,11 @@ async function mount(variant = 0, options = {}) {
   await page.clock.runFor(50);
 }
 async function measurements() {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const root = document.querySelector(".gameover"), rect = selector => root.querySelector(selector).getBoundingClientRect().toJSON();
     const echo = root.querySelector(".go-count-echo"), layer = echo?.parentElement;
+    // page.clock が進めるのは台本の時計。数字の拡大は実時間の CSS 遷移が終わってから測る。
+    if (echo) await Promise.all(echo.getAnimations().filter(a => a.transitionProperty === "transform").map(a => a.finished));
     return { stage: document.querySelector("#stage").getBoundingClientRect().toJSON(),
       heading: rect(".go-heading"), portrait: rect(".go-left"), caption: rect(".go-speech-text"),
       retry: rect(".go-retry"), quit: rect(".go-quit"), count: root.querySelector(".go-count").textContent,

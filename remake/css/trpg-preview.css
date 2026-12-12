@@ -1,0 +1,51 @@
+/* 開発用の入口にだけある物語一覧と部活設立。卓と店の本棚は本編の縦レイアウトを使う。 */
+#stage { width: 640px; height: var(--stage-h, 1385px); background: #120c08; }
+#trpg-app {
+  --preview-text: max(24px, calc(13px / var(--k)));
+  --preview-tap: max(80px, calc(44px / var(--k)));
+}
+#trpg-app .trpg-library-header { align-items: center; }
+#trpg-app :is(.trpg-library-header .trpg-kicker, .trpg-library-meta > span, .trpg-library-intro) { display: none; }
+#trpg-app .trpg-library-header h1 { margin: 0; font-size: 31px; }
+#trpg-app .trpg-library-meta { gap: 10px; padding: 0; }
+#trpg-app .trpg-library-meta button { width: var(--preview-tap); height: var(--preview-tap); padding: 0; }
+#trpg-app .trpg-library-meta .trpg-icon { width: 40px; height: 40px; }
+#trpg-app .trpg-library-books {
+  grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start;
+  top: calc(48px + var(--preview-tap)); bottom: 36px; padding-right: 0; gap: 24px;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+#trpg-app .trpg-library-art { height: 170px; }
+#trpg-app .trpg-library-number { font-size: 34px; }
+#trpg-app .trpg-library-genre { font-size: var(--preview-text); padding: 5px 14px; }
+#trpg-app .trpg-library-copy { padding: 18px 20px 20px; }
+#trpg-app .trpg-library-copy h2 { margin-block: 8px; font-size: 32px; }
+#trpg-app :is(.trpg-library-copy > p, .trpg-library-byline, .trpg-library-details) { font-size: var(--preview-text); }
+#trpg-app .trpg-library-details { margin-block: 12px; }
+#trpg-app .trpg-library-cast { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 20px; }
+#trpg-app .trpg-library-cast > div { flex-direction: column; font-size: 24px; }
+#trpg-app .trpg-library-face { zoom: 2.4; }
+#trpg-app .trpg-library-copy .trpg-button { font-size: 26px; min-height: var(--preview-tap); }
+
+#trpg-app .trpg-demo-setup { font-size: var(--preview-text); }
+#trpg-app .trpg-demo-setup .trpg-button { font-size: var(--preview-text); }
+/* 設立の返事を選ぶ前は、本棚の挨拶を省いて提案中のサイを大きく映す。 */
+#trpg-app .trpg-campaign:has(> .trpg-club-proposal:not(.trpg-club-founded)) :is(.trpg-campaign-header > div:first-child, .trpg-campaign-meta small, .venue-host-copy) { display: none; }
+#trpg-app .trpg-campaign:has(> .trpg-club-proposal:not(.trpg-club-founded)) .trpg-campaign-meta { gap: 10px; }
+#trpg-app .trpg-campaign:has(> .trpg-club-proposal:not(.trpg-club-founded)) .venue-host {
+  justify-content: center;
+  padding: 0;
+  background: radial-gradient(ellipse at 50% 100%, #d3a95c52, transparent 72%);
+  border: 0;
+  box-shadow: none;
+}
+#trpg-app .trpg-campaign:has(> .trpg-club-proposal:not(.trpg-club-founded)) .venue-host-portrait {
+  flex-basis: 168px;
+  height: clamp(108px, calc((var(--stage-h) - 836px) / 2.4), 226px);
+  zoom: 2.4;
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+#trpg-app .trpg-club-proposal:not(.trpg-club-founded) { width: 100%; padding: 24px; }
+#trpg-app .trpg-club-proposal:not(.trpg-club-founded) h2 { font-size: 32px; }
+#trpg-app .trpg-club-proposal:not(.trpg-club-founded) .trpg-button { width: 100%; }
+#trpg-app .trpg-club-proposal:not(.trpg-club-founded) :is(.trpg-club-line, .trpg-club-line small, .trpg-kicker) { font-size: var(--preview-text); }

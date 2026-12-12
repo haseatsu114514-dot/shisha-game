@@ -40,7 +40,7 @@ const forecast = `<div class="ao-weather">
   <b>雨</b><span>温度が上がりにくい</span>
 </div>`;
 
-export async function playOpening(rainy) {
+export async function playOpening(rainy, billing = "") {
   const duration = rainy ? 2280 : 1580;
   const scene = document.createElement("div");
   scene.style.setProperty("--duration", duration + "ms");
@@ -59,6 +59,12 @@ export async function playOpening(rainy) {
     <i aria-hidden="true"></i>
   </div>
   ${rainy ? forecast : ""}`;
+  if (billing) {
+    const banner = document.createElement("div");
+    banner.className = "ao-billing";
+    banner.textContent = billing;
+    scene.prepend(banner);
+  }
   document.body.append(scene);
   // タップで即スキップ可。遅い回線で開始音が間に合わない場合も後の工程では鳴らさない。
   let rain;

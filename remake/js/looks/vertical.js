@@ -303,7 +303,7 @@ function start() {
 
   function affinityPlacement() {
     if (sceneName === "vn") {
-      if (frame.root.dataset.posters === "true" || frame.picture.querySelector(".vt-cutin:not([hidden])")) return null;
+      if (frame.root.dataset.posters === "true" || frame.root.querySelector(".vt-cutin:not([hidden])")) return null;
       const picture = frame.picture.getBoundingClientRect();
       const telop = frame.telop.getBoundingClientRect();
       const unit = picture.width / 39;

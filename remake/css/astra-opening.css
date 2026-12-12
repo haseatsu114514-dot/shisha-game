@@ -1,7 +1,7 @@
 /* 試遊だけの導入。工程に移ったら従来の開始札と常設の天候札を重ねない。 */
 .vtc .vtc-intro, .vtc .vtc-weather { display:none !important; }
 .astra-opening {
-  position:fixed; inset:0; margin:auto; z-index:950; container-type:size;
+  position:fixed; inset:0; margin:auto; z-index:1010; container-type:size;
   width:var(--vt-width); height:min(100dvh,calc(var(--vt-width) * 92 / 39));
   isolation:isolate; overflow:hidden; touch-action:manipulation; cursor:pointer;
   background:linear-gradient(#1008124f,#1a101d9c 23%,#130b16ef 60%,#090816f5 90%),
@@ -105,3 +105,11 @@
 @keyframes ao-line { from { opacity:0; transform:scaleX(.18); } }
 @keyframes ao-hit { from { opacity:0; transform:scale(1.4); } }
 @keyframes ao-drops { from { opacity:0; transform:translate(2px,-4px); } 45% { opacity:1; } to { transform:translate(-1px,2px); } }
+
+.ao-billing {
+  position:absolute;top:max(2.7cqh,env(safe-area-inset-top,0px));left:5%;width:90%;
+  display:flex;align-items:center;gap:3cqw;justify-content:center;letter-spacing:.11em;
+  font:900 min(4.34cqw,2.45cqh) Georgia,var(--font);text-shadow:0 .3em 1em #060712;
+}
+.ao-billing:before,.ao-billing:after {content:"";background:linear-gradient(90deg,transparent,#ffc36f);height:1px;flex:1}
+.ao-billing:after {transform:rotate(180deg)}

@@ -54,7 +54,7 @@ export function createTalkScene(frame) {
   let diagramSig = "";
   // 会話カットイン（本編の vn/conversation-cutin.js が #vn の中に出す帯）を、縦の絵の場所へ写す層（VPT13）
   const cutin = el("div.vt-cutin", { "aria-hidden": "true", dataset: { test: "vt-cutin" } });
-  let cutinSig = "";
+  let cutinSource = null;
   const name = el("div.vt-name", { dataset: { test: "vt-name" } });
   const text = el("p.vt-text", { dataset: { test: "vt-text" } });
   const inner = el("p.vt-inner", { hidden: true });
@@ -206,32 +206,45 @@ export function createTalkScene(frame) {
   /**
    * 会話カットイン（VPT13。オーナー「縦画面でも会話中にカットインとかたまに入る演出復活させたい」）。
    * 本編の帯（舞台 1280×720 の座標）をそのまま写し、縦の絵の場所の大きさに縮めて置く。出し方・消え方の動きは本編の CSS（css/vn/conversation-cutin.css）のまま。
-   * 寄りの帯は左端から、絵の場所の幅の 68% で、下端（テロップのすぐ上）に。大会の目元の帯は幅いっぱいで、絵の場所の真ん中より少し上に。
+   * 寄りの帯はテロップの上辺を基準に置き、背景・立ち絵を暗くする幕の手前に出す。大会の目元の帯は幅いっぱいで、絵の場所の真ん中より少し上に。
    */
-  function syncCutin() {
+  function syncCutin(resize = false) {
     const layer = document.querySelector("#vn .vn-cutin-layer");
-    const parts = layer ? [...layer.children] : [];
-    const band = parts.find((n) => n.classList.contains("vn-cutin"));
-    const sig = parts.map((n) => `${n.className}|${n.dataset.cue || ""}|${n.dataset.art || ""}|${n.dataset.leave || ""}`).join("\n");
-    if (sig === cutinSig) return;
-    cutinSig = sig;
-    if (!band) { cutin.replaceChildren(); cutin.hidden = true; delete cutin.dataset.frame; return; }
+    const band = layer?.querySelector(".vn-cutin") || null;
+    if (!band) {
+      if (cutinSource) { cutin.replaceChildren(); cutin.hidden = true; cutinSource = null; }
+      return;
+    }
+    // 消え始めに作り直すと、顔がもう一度跳ねてしまう。同じ帯には退場の指定だけを写す。
+    if (band === cutinSource) {
+      const copy = cutin.querySelector(".vn-cutin");
+      if (band.dataset.leave && !copy.dataset.leave) {
+        copy.dataset.leave = band.dataset.leave;
+        copy.classList.add("leave");
+        cutin.querySelector(".vn-cutin-dim")?.classList.add("leave");
+      }
+      if (!resize) return;
+    }
     const f = FRAMES[band.dataset.frame] || FRAMES.band;
     const W = frame.picture.clientWidth, H = frame.picture.clientHeight;
     const wide = band.dataset.frame === "eyes";
-    // 目元の帯は、幅に合わせると縦画面では細すぎる（高さ 162 → 50px ほど）ので、高さを絵の場所の 3 割にして、顔を真ん中に左右を切る
-    // 寄りの帯は絵の場所の幅の 68%（2026-11-28 オーナー「少し大きすぎかも　もう一回り小さく」で 80% から縮めた）
-    // アダム初回の寄り帯だけ、一回り小さくする（#5012）。
-    const widthRatio = Number(band.dataset.portraitWidth) || 0.68;
-    const s = wide ? (H * 0.3) / f.h : (W * widthRatio) / f.w;
-    const top = wide ? H * 0.38 - (f.h * s) / 2 : H * 0.78 - f.h * s;
+    // 寄りの帯は幅68%→60%（アダム初回は60%→53%）。背の低い画面では高さも制限する。
+    // 決意の目元は全幅のまま高さを30%→26.5%に縮め、顔の中心に合わせて左右を切る。
+    const widthRatio = Number(band.dataset.portraitWidth) || 0.60;
+    const s = wide ? H * 0.265 / f.h : Math.min(W * widthRatio / f.w, H * 0.207 / f.h);
+    const top = wide ? H * 0.38 - (f.h * s) / 2 : 0;
     const left = wide ? W / 2 - f.face[0] * s : 0;
-    const holder = el("div.vt-cutin-band", { style: { width: `${f.w}px`, height: `${f.h}px`, transform: `translate(${left}px, ${top}px) scale(${s})` } });
-    holder.append(band.cloneNode(true));
-    const dim = parts.find((n) => n.classList.contains("vn-cutin-dim"));
-    cutin.replaceChildren(...(dim ? [el(`i.vt-cutin-dim${dim.classList.contains("leave") ? ".leave" : ""}`)] : []), holder);
-    cutin.dataset.frame = band.dataset.frame;
-    cutin.hidden = false;
+    if (band !== cutinSource) {
+      const holder = el("div.vt-cutin-band", { style: { width: `${f.w}px`, height: `${f.h}px` } });
+      holder.append(band.cloneNode(true));
+      const dim = layer.querySelector(".vn-cutin-dim");
+      (wide ? frame.picture : frame.telop).append(cutin);
+      cutin.replaceChildren(...(dim ? [dim.cloneNode(true)] : []), holder);
+      cutin.dataset.frame = band.dataset.frame;
+      cutin.hidden = false;
+      cutinSource = band;
+    }
+    cutin.querySelector(".vt-cutin-band").style.transform = `translate(${left}px, ${top}px) scale(${s})`;
   }
 
   function syncText(box = document.querySelector("#vn .vn-box")) {
@@ -343,7 +356,7 @@ export function createTalkScene(frame) {
     const back = vn.querySelector(":scope > .ts-live-back");
     const front = vn.querySelector(":scope > .ts-live-front");
     if (back) actors.before(back);
-    if (front) cutin.before(front);
+    if (front) diagram.after(front);
     frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden || diagramOn);
     // 上の表示: 場所の名前だけ（VPL12）
     frame.setHud("place", { place: placeOf(url) });
@@ -367,8 +380,8 @@ export function createTalkScene(frame) {
     name: "vn",
     enter() {
       frame.picture.dataset.kind = "stage";
-      frame.picture.append(bg, actors, cg, diagram, cutin);
-      cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
+      frame.picture.append(bg, actors, cg, diagram);
+      cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "^@";
@@ -390,12 +403,12 @@ export function createTalkScene(frame) {
       actors.replaceChildren();
       cg.hidden = true; delete cg.dataset.url;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
-      cutin.replaceChildren(); cutin.hidden = true; cutinSig = "";
+      cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
       frame.root.dataset.choosing = "false";
       delete frame.root.dataset.posters;
     },
     sync, syncText,
-    relayout() { layoutActors(true); cutinSig = ""; syncCutin(); diagramSig = ""; syncDiagram(); },
+    relayout() { layoutActors(true); syncCutin(true); diagramSig = ""; syncDiagram(); },
     dir(dir) {
       if (dir === "left" || dir === "right") { shelfArrow(dir === "left" ? "prev" : "next")?.click(); sync(); return; }
       if (dir === "up") move(-1); else if (dir === "down") move(1);

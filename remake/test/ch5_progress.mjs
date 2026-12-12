@@ -1009,6 +1009,28 @@ for (const scenes of [
   }], "The old blackboard scene also unlocks the send-off");
   assert.equal(arrival.lines.filter(line => line.next_true === "sendoff").length, 1);
   assert(arrival.branches.sendoff.some(line => line.text === "いってらっしゃい、はじめさん"));
+  // #5225: 新人編の2択の答えは、後の場面で一言だけ返る。答えた場面は返る場面より前に読み（新人編の順）、
+  // 記録の無い保存では返る場面を台本どおりに読む（どの条件にも next_false の行を足さない）。
+  const order = CH5_PROLOGUE.map(entry => entry.id);
+  for (const [setIn, readIn, flags] of [
+    ["ch5_tsumugi_first_day", "ch5_tsumugi_third", ["_ch5_face_evening", "_ch5_face_kept"]],
+    ["ch5_tsumugi_lessons", "ch5_match_day_arrival", ["_ch5_cat_timer", "_ch5_cat_dragon"]],
+    ["ch5_tsumugi_doctor", "ch5_doctor_cocreation", ["_ch5_doctor_smoke", "_ch5_doctor_light"]],
+  ]) {
+    const source = scene(setIn), target = scene(readIn);
+    const choice = source.lines.find(line => line.type === "choice" && line.choices.every(option => source.branches[option.next]));
+    assert(choice, `${setIn}: a choice records the answer`);
+    assert.deepEqual(choice.choices.map(option => source.branches[option.next].find(line => line.type === "set_flag")?.flag), flags, setIn);
+    assert(order.indexOf(setIn) >= 0 && (order.indexOf(readIn) < 0 || order.indexOf(setIn) < order.indexOf(readIn)), `${setIn} before ${readIn}`);
+    const rows = [...target.lines, ...Object.values(target.branches || {}).flat()];
+    const reads = rows.filter(line => line.type === "condition" && flags.includes(line.flag));
+    assert.deepEqual([...new Set(reads.map(line => line.flag))].sort(), [...flags].sort(), `${readIn}: both answers come back`);
+    for (const line of reads) {
+      assert(target.branches[line.next_true]?.length, `${readIn}: ${line.next_true}`);
+      // 「そうでなければ」の先は、もう一方の答えを確かめる条件だけ（記録の無い保存には何も足さない）
+      if (line.next_false !== undefined) assert.deepEqual(target.branches[line.next_false].map(row => reads.includes(row)), [true], readIn);
+    }
+  }
   // 巻頭ポエムは新人編の保存では挑戦状の直前、章題は面接の後（ch5.js）。旧来の並びは章題の前のまま。
   const runner = readFileSync(new URL("../js/chapters/ch5.js", import.meta.url), "utf8");
   assert.match(runner, /scene\.id === CH5_BEFORE_TITLE/);
