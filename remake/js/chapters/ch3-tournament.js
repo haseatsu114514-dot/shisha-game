@@ -416,7 +416,7 @@ async function renderDefeat(owner, variant = null) {
   await warmGameOver();
   if (!live(owner)) return;
   hud(owner, true); // MENU は SAVE/LOAD を残す。モーダル中は共通の時計と音が止まる。
-  // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
+  // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
   const root = buildGameOver({ context, variant, difficulty: retryAssistOffer(p),
     onRetry: level => perform(owner, async () => {
       if (!live(owner) || !root.isConnected || progress() !== p) return;

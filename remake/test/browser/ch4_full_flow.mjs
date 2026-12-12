@@ -642,6 +642,7 @@ await suite("ch4-full-flow", async check => {
     await page.locator(dt("ch4-defeat")).waitFor({ timeout: 60000 });
     assert.equal((await get(page)).flags._ch4.attempts, 0);
     await page.locator(dt("ch4-continue-retry")).click();
+    await page.locator(dt("retry-assist-no")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch4.attempts === 1);
     await page.locator(dt("ch4-tournament")).waitFor();
     value = await get(page);

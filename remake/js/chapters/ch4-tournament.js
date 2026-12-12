@@ -57,7 +57,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     const cs = newSession("tournament");
     cs.audienceIds = [...CH4_JUDGES];
     cs.retryAssist = assisted === true;
-    cs.retryAssistLevel = chosenAssistLevel(retry); // 3敗ごとに一段ずつ判定が広がる（WIN13）
+    cs.retryAssistLevel = chosenAssistLevel(retry); // 選んだ段を今回の一台だけに適用する（WIN13）
     cs.eventTitle = "HAZE: GRAND SMOKE";
     cs.eventNote = "世界大会・一台を二度調整";
     if (!startChapterFourCraft(state, cs)) throw new Error("世界大会の開始地点を確認できません");

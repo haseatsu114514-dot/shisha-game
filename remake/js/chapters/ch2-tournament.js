@@ -179,7 +179,7 @@ function renderReady(owner) {
       owner.cs.eventTitle = "HAZE: OPEN CLOUD";
       state.flags._ch2_samechan_judge = chapterTwoJudges(p)[0] === "samechan";
       owner.cs.retryAssist = assisted; // 救済は次の一台だけ（#590）
-      owner.cs.retryAssistLevel = assistLevel; // 3敗ごとに一段ずつ判定が広がる（WIN13）
+      owner.cs.retryAssistLevel = assistLevel; // 選んだ段を今回の一台だけに適用する（WIN13）
       p.craft = clone(owner.cs);
       save();
       await drive(owner);
@@ -303,7 +303,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
 }
 async function renderDefeat(owner, variant = null) {
   const p = progress(); broadcast.clearComments();
-  // 同じ敗北の再表示では数え直さない。3敗目から第1章と同じ救済を選べる（#590）。
+  // 同じ敗北の再表示では数え直さない。1敗目から第1章と同じ救済を選べる（#590）。
   recordTournamentLoss(p); save();
   owner.continueRoot?.cleanupContinue();
   const context = recordContinueContext(owner.state, p, p.attempts,
@@ -311,7 +311,7 @@ async function renderDefeat(owner, variant = null) {
   await warmGameOver();
   if (!live(owner)) return;
   hud(owner, true); // MENU retains SAVE/LOAD; its modal pauses the shared clock/audio.
-  // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
+  // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
   const root = buildGameOver({ context, variant, difficulty: retryAssistOffer(p),
     onRetry: level => perform(owner, async () => {
       if (!live(owner) || !root.isConnected || progress() !== p) return;

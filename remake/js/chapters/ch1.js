@@ -735,7 +735,7 @@ function prepareTournamentAttempt(newTournament) {
 function startTournamentCraft() {
   const cs = newSession("tournament");
   cs.retryAssist = state.tournament.retryAssist === true;
-  cs.retryAssistLevel = chosenAssistLevel(state.tournament); // 3敗ごとに一段ずつ判定が広がる（WIN13）
+  cs.retryAssistLevel = chosenAssistLevel(state.tournament); // 選んだ段を今回の一台だけに適用する（WIN13）
   // 桜井式の試合だけ、吸い出し・調整の温度計に「攻めの帯」を出す（craft/attack-band.js）。
   if (isSakuraiVotes(state.tournament.voteAttempt)) cs.voteStyle = "sakurai";
   return cs;
@@ -1142,7 +1142,7 @@ async function showGameOver({ rank = 0, reason = "rank", variant = null, cs = nu
     context: !preview && owner?.phase === "tournament"
       ? recordContinueContext(owner, owner.tournament, owner.tournament.attempts, craftContinueContext(cs, { chapter: 1, reason, rank }))
       : craftContinueContext(cs, { chapter: 1, reason, rank }),
-    // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
+    // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
     difficulty: tournament ? retryAssistOffer(tournament) : 0,
     onRetry: async level => {
       if (!owner) { location.reload(); return; }

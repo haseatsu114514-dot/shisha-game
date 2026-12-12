@@ -745,7 +745,7 @@ async function renderDefeat(owner, variant = null, { fresh = false } = {}) {
   await warmGameOver();
   if (!current(owner)) return;
   hud();
-  // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。選んだ段は次の一台の開始まで保存する。
+  // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。選んだ段は次の一台の開始まで保存する。
   const root = buildGameOver({ context, variant, difficulty: retryAssistOffer(chapterFourRetryContext(state)),
     onRetry: level => perform(owner, async () => {
       if (!root.isConnected || chapterFourTournamentOutcome(state) !== "loss") return;
