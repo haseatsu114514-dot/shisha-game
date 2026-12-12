@@ -8,17 +8,14 @@ export const COMPANIONS = {
   hiyori: { name: "ひより", portraitKey: "hiyori", faces: ["axe_normal", "axe_laugh", "axe_shout"],
     focus: { axe_normal: [432, 322], axe_laugh: [372, 322], axe_shout: [380, 322] },
     before: ["……狙いを決めたら、ひと息で。焦らなくていいよ", "青い小さな的、狙ってみる？ 宣言してからね", "……次、どう狙う？ 見てるね",
-      "……肩の力、抜いて。斧に任せるくらいでいいの", "……白い刃先、揺れてるね。止まった瞬間がチャンス"],
+      "……肩の力、抜いて。斧に任せるくらいでいいの", "……白い刃先を見て。狙えそうなら投げてみて"],
     call: ["……キルショット。小さいけど、当たれば大きいね", "……青を宣言。見てるこっちまで息が止まりそう"],
     bull: ["……真ん中。うん、今のきれいだった", "……ど真ん中。木が、斧を待ってたみたい", "えっ、すごっ！ ……こほん。……見事ね"],
     hit: ["ちゃんと刺さったね。……次も見てる", "……いい音。刺さる音って、落ち着くね", "……うん、悪くない。次はもう少し中へ"],
     killshot: ["よっしゃ！ ……こほん。今の、すごかったね", "うおっ、青に命中！ ……失礼。……鮮やかね"],
     "killshot-miss": ["……惜しい。宣言した一投は青い的だけが得点なんだね", "……青、遠かったね。でも宣言した勇気は好き"],
     miss: ["……もう少しだったね。次の一投、いこう", "……的の外。狙いは、ほんの少しだけ内側へ"],
-    // 落下の一言は落ちた理由で選ぶ（柄から＝勢いが足りない／回りすぎ＝勢いが余った）。操作の種類（弾く・ゲージ）に依らない言葉で（2026-11-13 指摘5）
-    drop: ["……落ちちゃった。回転の加減、むずかしいね", "……斧、落ちちゃったね。次はきっと刺さるよ"],
-    dropWeak: ["……柄から当たっちゃった。もう少し勢い、つけていいよ", "……回転が足りなかったみたい。思い切って、もうひと押し"],
-    dropSpin: ["……回りすぎちゃった。強すぎると、刃が逃げるね", "……勢い、余っちゃったね。もうひと呼吸、やわらかく"],
+    drop: ["……板の外に落ちちゃった。もう少し内側へ", "……斧、落ちちゃったね。次はきっと刺さるよ"],
     streak: ["……連続で高得点。今、流れが来てるよ", "ちょっ、止まらないじゃん！ ……こほん。……続けて"],
     last: ["……最後の一投。深呼吸して、好きに投げて", "……ラスト。ここで決めたら、かっこいいよ"],
     switch: ["……後半。的を交代だね。板の木目、さっきと違う", "……折り返し。閉じてた赤も、また開くよ"],
@@ -30,16 +27,14 @@ export const COMPANIONS = {
   shark: { name: "サメちゃん", titleSuffix: "_01_shishark_test_run.png", faces: ["normal", "smile", "excited"],
     focus: { normal: [458, 398], smile: [458, 398], excited: [452, 398] },
     before: ["お主の番じゃ。わしはここで見ておるぞ", "青い的は先に宣言するのじゃな。忘れるでないぞ", "どこを狙うのじゃ？ お主の好きなところでよいぞ",
-      "肩に力が入っておるぞ。深呼吸じゃ、深呼吸", "揺れが止まる瞬間を待つのじゃ。サメも獲物を待つぞ"],
+      "肩に力が入っておるぞ。深呼吸じゃ、深呼吸", "白い印に注目じゃ。刃が当たる所を示しておるぞ"],
     call: ["おお、キルショットか！ わしもよく見ておくのじゃ", "青を狙うとは強気じゃのう。わしは好きじゃぞ"],
     bull: ["真ん中じゃ！ お主、上手いのう", "ど真ん中じゃ！ サメの歯より鋭いのう"],
     hit: ["ちゃんと刺さったのう。わしまで嬉しくなるぞ", "よい音じゃ。次はもっと真ん中を狙うのじゃ"],
     killshot: ["あの小さい的に当てたのか！ すごいのじゃ！", "見事じゃ！ コロちゃんも拍手しておるぞ"],
     "killshot-miss": ["惜しいのう。青い的だけが得点になるのじゃな", "むむ、青は小さいのう。じゃが狙いは悪くないぞ"],
     miss: ["むう、惜しかったのじゃ。もう一度やってみようぞ", "的の外じゃ。少し内側へ寄せてみるのじゃ"],
-    drop: ["落ちてしもうた。回転の加減が肝心じゃな", "むむ、落ちたのう。次はきっと刺さるのじゃ"],
-    dropWeak: ["柄から当たってしもうたのう。もう少し勢いをつけるのじゃ", "回転が足りぬのじゃな。思い切りが大事じゃぞ"],
-    dropSpin: ["回りすぎじゃ。力任せではいかんのじゃな", "勢い余って落ちてしもうた。もう少し優しくじゃ"],
+    drop: ["板の外じゃな。もう少し内側を狙うのじゃ", "むむ、落ちたのう。次はきっと刺さるのじゃ"],
     streak: ["連続じゃ！ お主、今は波に乗っておるのう", "止まらんのう！ サメの群れのような勢いじゃ"],
     last: ["最後の一投じゃ。お主の好きに投げるがよい", "ラストじゃな。わしはここで見届けるぞ"],
     switch: ["後半じゃ！ 的を交代するのじゃな", "折り返しじゃ。赤もまた開くぞ、気を楽にな"],
@@ -64,9 +59,8 @@ export function reaction(id, phase, shots, called, context = {}) {
   const last = phase === "result" ? shots.at(-1) : null, outcome = last?.outcome || null;
   const streak = outcome && ["hit", "bull"].includes(outcome) && context.heat >= 2;
   const closed = outcome === "miss" && last?.zone?.kind === "closed";
-  const bonus = outcome === "drop" && context.bonus;
+  const bonus = (outcome === "drop" || last?.stuck === false) && context.bonus;
   const text = streak ? pick(companion.streak, n - 1) : closed ? pick(companion.closed, n - 1) : bonus ? pick(companion.bonus, n - 1)
-    : outcome === "drop" ? pick(companion[last.dropReason === "weak" ? "dropWeak" : last.dropReason === "rotation" ? "dropSpin" : "drop"] || companion.drop, n - 1)
     : outcome ? pick(companion[outcome], n - 1)
     : called ? pick(companion.call, n) : context.switching ? pick(companion.switch, n) : context.last ? pick(companion.last, n) : pick(companion.before, n);
   const face = outcome === "killshot" || streak ? companion.faces[2]

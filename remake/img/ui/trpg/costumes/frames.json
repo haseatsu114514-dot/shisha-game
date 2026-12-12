@@ -5395,5 +5395,220 @@
       "figbot": 1140,
       "figtop": 63
     }
+  },
+  {
+    "scenario": "ordinary-cup",
+    "character": "hiyori",
+    "role_id": "oru",
+    "file": "costumes/ordinary-cup/hiyori_oru.webp",
+    "box": [
+      326,
+      124,
+      523,
+      320
+    ],
+    "box_exact": [
+      326.24,
+      123.87,
+      522.76,
+      320.39
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 424.5,
+      "cy": 219.47,
+      "w": 90.4,
+      "eye_l": [
+        389.79,
+        216.85
+      ],
+      "eye_r": [
+        436.6,
+        199.89
+      ],
+      "eye_y": 208.37,
+      "cheeks": [
+        379.3,
+        469.7,
+        230.57
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "apple-thief",
+    "character": "adam",
+    "role_id": "bernard",
+    "file": "costumes/apple-thief/adam_bernard.webp",
+    "box": [
+      334,
+      68,
+      547,
+      280
+    ],
+    "box_exact": [
+      334.49,
+      67.67,
+      547.29,
+      280.48
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 440.89,
+      "cy": 169.24,
+      "w": 97.89,
+      "eye_l": [
+        408.53,
+        160.36
+      ],
+      "eye_r": [
+        456.68,
+        158.0
+      ],
+      "eye_y": 159.18,
+      "cheeks": [
+        391.95,
+        489.84,
+        179.29
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "moonflower-encore",
+    "character": "kuraudo",
+    "role_id": "gilbert",
+    "file": "costumes/moonflower-encore/rei_gilbert.webp",
+    "box": [
+      374,
+      75,
+      559,
+      260
+    ],
+    "box_exact": [
+      373.83,
+      75.17,
+      559.15,
+      260.5
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 466.49,
+      "cy": 161.46,
+      "w": 85.25,
+      "eye_l": [
+        448.0,
+        147.69
+      ],
+      "eye_r": [
+        490.25,
+        162.02
+      ],
+      "eye_y": 154.86,
+      "cheeks": [
+        423.86,
+        509.11,
+        168.05
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "shark-last-order",
+    "character": "samechan",
+    "role_id": "mira",
+    "file": "costumes/shark-last-order/samechan_mira.webp",
+    "box": [
+      349,
+      96,
+      560,
+      306
+    ],
+    "box_exact": [
+      349.3,
+      95.81,
+      559.7,
+      306.2
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 454.5,
+      "cy": 195.49,
+      "w": 96.78,
+      "eye_l": [
+        426.33,
+        196.02
+      ],
+      "eye_r": [
+        480.5,
+        176.53
+      ],
+      "eye_y": 186.28,
+      "cheeks": [
+        406.11,
+        502.89,
+        204.69
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "leaf-mail",
+    "character": "tsumugi",
+    "role_id": "mitten",
+    "file": "costumes/leaf-mail/tsumugi_mitten.webp",
+    "box": [
+      359,
+      162,
+      533,
+      336
+    ],
+    "box_exact": [
+      359.24,
+      162.08,
+      532.8,
+      335.64
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 446.02,
+      "cy": 245.02,
+      "w": 79.84,
+      "eye_l": [
+        420.33,
+        243.04
+      ],
+      "eye_r": [
+        471.72,
+        230.38
+      ],
+      "eye_y": 236.71,
+      "cheeks": [
+        406.1,
+        485.94,
+        253.33
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
   }
 ]

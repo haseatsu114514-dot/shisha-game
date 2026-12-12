@@ -5,8 +5,8 @@ import { createMatch, turnOf, takeTurn, planOpponent, matchResult, resolveTurn, 
 import { resolveThrow, KILLS, KILL_ROTATION, CLUSTERS, killState, closuresOf } from "../js/minigames/axe-model.js";
 import { matchReaction } from "../js/minigames/axe-companions.js";
 import { adamUnlocked, recordAdamUnlock } from "../js/minigames/axe-secret-boss.js";
-const center = { x: 0, y: 0, power: .62 }, drop = { x: 0, y: 0, power: .1 };
-const kill = id => { const k = KILLS.find(k => k.id === id); return { x: k.x, y: k.y, power: .62 }; };
+const center = { x: 0, y: 0 }, drop = { x: 0, y: 0, drift: 2 };
+const kill = id => { const k = KILLS.find(k => k.id === id); return { x: k.x, y: k.y }; };
 function play(seed, difficulty, playerInput = center, division = "rec") {
   let match = createMatch(difficulty, seed, division);
   for (let i = 0; i < 10; i++) {
@@ -39,9 +39,9 @@ test("player starts; exactly twenty alternating throws use the common scoring mo
   assert.throws(() => takeTurn(tied(), "opponent", center), RangeError);
 });
 test("either player can win on points and the game ends after ten", () => {
-  for (const [p, o, winner] of [[.62, .1, "player"], [.1, .62, "opponent"]]) {
+  for (const [p, o, winner] of [[center, drop, "player"], [drop, center, "opponent"]]) {
     let match = createMatch();
-    for (let i = 0; i < 10; i++) { match = takeTurn(match, "player", { ...center, power: p }); match = takeTurn(match, "opponent", { ...center, power: o }); }
+    for (let i = 0; i < 10; i++) { match = takeTurn(match, "player", p); match = takeTurn(match, "opponent", o); }
     assert.equal(matchResult(match).winner, winner); assert.equal(turnOf(match), null); assert.equal(inSuddenDeath(match), false);
     assert.equal(matchResult(match).suddenDeath, null);
   }
@@ -62,7 +62,7 @@ test("sudden death: clockwise killshot rotation, the higher score wins, double m
   m2 = takeTurn(m2, "player", kill("upper-right")); m2 = takeTurn(m2, "opponent", { ...kill("upper-right"), x: kill("upper-right").x + .035 });
   assert.equal(matchResult(m2).winner, "player", "8 beats 7");
   // misses: attempts one and two just rotate, the third is measured
-  let m3 = tied(); const miss = { x: .3, y: .3, power: .62 }, nearMiss = { x: KILLS[3].x - .12, y: KILLS[3].y, power: .62 };
+  let m3 = tied(); const miss = { x: .3, y: .3 }, nearMiss = { x: KILLS[3].x - .12, y: KILLS[3].y };
   m3 = takeTurn(m3, "player", miss); m3 = takeTurn(m3, "opponent", miss); assert.equal(turnOf(m3), "player");
   m3 = takeTurn(m3, "player", nearMiss); m3 = takeTurn(m3, "opponent", miss); assert.equal(turnOf(m3), "player", "attempt two is not measured");
   assert.equal(MEASURE_FROM, 2); assert.equal(m3.suddenDeath[2 - 1].target, "upper-right");
@@ -96,7 +96,7 @@ test("calls, bonus calls and closures belong to each individual history and the 
   match = takeTurn(match, "opponent", upper);
   assert.throws(() => takeTurn(match, "player", upper), RangeError);
   match = takeTurn(match, "player", lower);
-  match = takeTurn(match, "opponent", { ...lower, power: .1 });
+  match = takeTurn(match, "opponent", { ...drop, called: lower.called });
   assert.deepEqual(killState(match.player, 10).closed, ["upper", "lower"]); assert.equal(killState(match.player, 10).remaining, 0);
   assert.deepEqual(killState(match.opponent, 10).closed, ["upper"]); assert.equal(killState(match.opponent, 10).remaining, 1, "the opponent's drop earned a bonus call");
   assert.throws(() => takeTurn(match, "player", lower), RangeError);
@@ -124,7 +124,7 @@ test("the opponent reads its own closures: centre first, then an open outer bull
   assert.equal(new Set(clusters.filter(Boolean)).size, clusters.filter(Boolean).length, "a hard Pro opponent spreads its first-half hits over different reds");
 });
 test("seed fixes opposing inputs independently of player scores; calls on throws five and ten, a bonus call on eight", () => {
-  const high = play(489, "normal"), low = play(489, "normal", { ...center, power: .1 });
+  const high = play(489, "normal"), low = play(489, "normal", drop);
   assert.deepEqual(high.opponent, low.opponent);
   assert.deepEqual(high.opponent.flatMap((shot, i) => shot.called ? [i + 1] : []), [5, 10]);
   assert.equal(high.opponent[4].called, KILLS[0].id); assert.equal(high.opponent[9].called, KILLS[2].id);
@@ -140,7 +140,7 @@ test("invalid settings, order and values refuse a turn without consuming it", ()
   const match = createMatch();
   assert.throws(() => takeTurn(match, "opponent", center), RangeError);
   assert.throws(() => planOpponent(match), RangeError);
-  assert.throws(() => takeTurn(match, "player", { ...center, power: NaN }), RangeError);
+  assert.throws(() => takeTurn(match, "player", { ...center, x: NaN }), RangeError);
   assert.deepEqual(match.player, []);
 });
 test("fixed seeds 0..9999 give ordered difficulty distributions, legal calls and drop rates", () => {

@@ -58,7 +58,7 @@ async function stopGaugeOnFrame(page, value) {
     requestAnimationFrame(seek);
   }), value);
 }
-async function shoot(page, { touch = false, x = 0, y = 0, power = .62, keyboard = false, precision = false, attempt = 0 } = {}) {
+async function shoot(page, { touch = false, x = 0, y = 0, keyboard = false, precision = false, attempt = 0 } = {}) {
   await phase(page,"choice"); await pressReady(page,touch,keyboard); await phase(page,"horizontal"); await fit(page);
   await (precision ? stopGaugeOnFrame(page,(x / 1.2 + 1) / 2) : stopGauge(page,(x / 1.2 + 1) / 2,touch,keyboard)); await phase(page,"vertical");
   const stoppedX=await game(page).getAttribute("data-aim-x");
@@ -72,21 +72,11 @@ async function shoot(page, { touch = false, x = 0, y = 0, power = .62, keyboard 
       // Use the player's real re-aim control before throwing; a slow runner can miss the narrow timing window.
       console.log(`[axe-throw] Re-aim ${attempt+1}: actual ${stoppedX},${actualY}; target ${x},${y}`);
       await page.locator('[data-test="axe-reaim"]:not([disabled])').click();
-      return shoot(page,{touch,x,y,power,keyboard,precision,attempt:attempt+1});
+      return shoot(page,{touch,x,y,keyboard,precision,attempt:attempt+1});
     }
   }
   await fit(page);
-  if(precision) {
-    // Read the real rising power needle before spending the short focus window.
-    await page.evaluate(()=>window.precisionTiming=null);
-    await page.waitForFunction(value=>{
-      const root=document.querySelector('[data-test="axe-game"]'),n=Number(root.dataset.timing),previous=window.precisionTiming;
-      window.precisionTiming=n;
-      return previous!==null&&n>previous&&n>=value-.16&&n<=value-.08&&!root.querySelector('[data-test="axe-focus"]').disabled;
-    },power);
-    await press(page,'[data-test="axe-focus"]',touch);
-  }
-  await (precision ? stopGaugeOnFrame(page,power) : stopGauge(page,power,touch,keyboard)); await phase(page,"result");
+  await pressReady(page, touch, keyboard); await phase(page, "result");
 }
 async function standalone(page, { touch = false, keyboard = false, league = false, opponent = "hiyori" } = {}) {
   await page.evaluate(() => {
@@ -152,17 +142,8 @@ await suite("axe-throw", async run => {
     assert.match(await page.locator('[data-step="horizontal"]').textContent(),/✓/);
     await stopGauge(page,.5,touch);await phase(page,'power');await fit(page);
     assert.match(await page.locator('[data-step="vertical"]').textContent(),/✓/);
-    // Read the needle and its guidance together; separate browser round trips
-    // can cross the 42% drop threshold before the text assertion runs.
-    await page.waitForFunction(() => {
-      const game = document.querySelector('.axe-game');
-      return Number(game.dataset.power) < .4
-        && /弱すぎる・落下/.test(game.querySelector('.axe-power-label').textContent)
-        && /↓ 下/.test(game.querySelector('.axe-feedback').textContent);
-    });
-    if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'-power.png'});
-    await stopGauge(page,.62,touch);await phase(page,'flight');
-    assert.match(await page.locator('[data-step="power"]').textContent(),/✓/);
+    assert.equal(await page.locator(".axe-timing").isVisible(), false);
+    await pressReady(page, touch);await phase(page,'flight');
     const landing=await game(page).evaluate(n=>({x:Number(n.dataset.landingX),y:Number(n.dataset.landingY)}));
     await page.waitForTimeout(180);
     if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'-flight.png'});
@@ -184,18 +165,11 @@ await suite("axe-throw", async run => {
     assert.deepEqual(await game(page).evaluate(n=>({x:Number(n.dataset.landingX),y:Number(n.dataset.landingY)})),landing);
     if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'-result.png'});
     await pressReady(page,touch);await phase(page,'choice');
-    await pressReady(page,touch);await phase(page,'horizontal');await stopGauge(page,.5,touch);
-    await phase(page,'vertical');await stopGauge(page,.5,touch);await phase(page,'power');await stopGauge(page,.93,touch);
-    await phase(page,'flight');await page.waitForFunction(()=>{
-      const n=document.querySelector('.axe-flight');return document.querySelector('.axe-game').dataset.phase==='flight'&&Number(n.getAttribute('opacity'))<.9;
-    });
-    assert(Number(await page.locator('.axe-flight').getAttribute('opacity'))>0,'Drop stays visible while falling');
-    await press(page,'[data-test="axe-rules"]',touch);
-    const fade=await page.locator('.axe-flight').getAttribute('opacity');await page.waitForTimeout(450);
-    assert.equal(await page.locator('.axe-flight').getAttribute('opacity'),fade,'Rules must not reset the fading drop');
-    await press(page,'[data-test="axe-rules-close"]',touch);
-    await phase(page,'result');assert.equal(await page.locator('.axe-impacts>g').count(),0);
-    assert.match(await page.locator('.axe-note').textContent(),/落下 · 0点/);
+    await pressReady(page,touch);await phase(page,'horizontal');await stopGauge(page,.96,touch);
+    await phase(page,'vertical');await stopGauge(page,.96,touch);await phase(page,'power');
+    await pressReady(page,touch);await phase(page,'result');
+    assert.equal(await page.locator('.axe-impacts>g').count(),1, 'wood outside the scoring rings still holds an axe');
+    assert.match(await page.locator('.axe-note').textContent(),/0点/);
     await page.keyboard.press('Escape');assert.deepEqual(await storageSnapshot(page),before);
   },options);
   for(const [label,options,touch] of [
@@ -205,13 +179,13 @@ await suite("axe-throw", async run => {
     await page.goto(new URL('axe-throw.html?input=gauges',page.url()).href);
     await press(page,'[data-test="axe-menu-rules"]',touch);
     const help=page.locator('[data-test="axe-rules-panel"]');await help.waitFor();
-    assert.match(await help.textContent(),/外れ・落下でも1回/);assert.match(await help.textContent(),/外側4か所にも5のリングと赤い6点/);
-    assert.match(await help.textContent(),/構え直しても回数は戻らない/);
+    assert.match(await help.textContent(),/外れても1回/);assert.match(await help.textContent(),/外側4か所にも5のリングと赤い6点/);
+    assert.match(await help.textContent(),/狙い直す.*投数を使わず/);
     // 2026-11-27 オーナー「文字で説明しすぎずUIやボタンで視覚的に」: 開いた時は図解の4枚だけ。文章のルールは「くわしいルール」を押した時に出て、長い文は窓の中で送れる
     const cards=await help.locator('[data-test="axe-how-card"]').evaluateAll(nodes=>nodes.map(n=>({how:n.dataset.how,title:n.querySelector('.axe-how-title').textContent,note:n.querySelector('.axe-how-note').textContent,
       fits:n.querySelector('.axe-how-note').scrollWidth<=n.querySelector('.axe-how-note').clientWidth+1,seen:n.getBoundingClientRect().height>40})));
     assert.deepEqual(cards.map(c=>c.how),['aim','throw','score','killshot']);
-    assert.deepEqual(cards.map(c=>c.title),['ねらう','回転を決める','得点','キルショット'],'the gauge mode names the third step by its gauge');
+    assert.deepEqual(cards.map(c=>c.title),['ねらう','投げる','得点','キルショット']);
     assert(cards.every(c=>c.fits&&c.seen&&c.note.length<=12),JSON.stringify(cards));
     assert.equal(await help.locator('.axe-rules-scroll > section').first().isVisible(),false,'the written rules stay folded until asked');
     if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'-top.png'});
@@ -227,40 +201,38 @@ await suite("axe-throw", async run => {
     await press(page,'[data-test="axe-rules-close"]',touch);assert.equal(await help.count(),0);
     await standalone(page,{touch});await pressReady(page,touch);await phase(page,'horizontal');
     await stopGauge(page,.5,touch);await phase(page,'vertical');await stopGauge(page,.5,touch);await phase(page,'power');
-    await page.locator('[data-test="axe-focus"]:not([disabled])').waitFor();await press(page,'[data-test="axe-focus"]',touch);
     await press(page,'[data-test="axe-rules"]',touch);await help.waitFor();
-    const frozen=await game(page).evaluate(n=>({timing:n.dataset.timing,held:n.dataset.held,focus:n.dataset.focusRemaining}));
-    await page.waitForTimeout(450);assert.deepEqual(await game(page).evaluate(n=>({timing:n.dataset.timing,held:n.dataset.held,focus:n.dataset.focusRemaining})),frozen);
+    const frozen=await game(page).evaluate(n=>({x:n.dataset.aimX,y:n.dataset.aimY,paused:n.dataset.paused}));
+    await page.waitForTimeout(450);assert.deepEqual(await game(page).evaluate(n=>({x:n.dataset.aimX,y:n.dataset.aimY,paused:n.dataset.paused})),frozen);
     assert.equal(await game(page).getAttribute('data-paused'),'true');
     for(let n=0;n<4;n++)await page.keyboard.press('Tab');assert(await help.evaluate(n=>n.contains(document.activeElement)));
     await page.keyboard.press('Escape');assert.equal(await help.count(),0);assert.equal(await game(page).getAttribute('data-phase'),'power');
-    await page.waitForTimeout(100);assert.notEqual(await game(page).getAttribute('data-held'),frozen.held);
     await page.keyboard.press('Escape');
     await page.locator('[data-test="axe-quit-confirm"]').click();
     assert.equal(await game(page).count(),0);
   },options);
-  await check('visible-sway-focus-budget-and-release',async page=>{
-    await page.evaluate(async()=>{const mini=await import('./js/minigames/axe.js');window.swayGame=mini.runAxeThrow({ inputMode: "gauges", reducedMotion:true});});
-    await phase(page,'choice');await pressReady(page);await phase(page,'horizontal');
-    await stopGauge(page,.5);await phase(page,'vertical');await stopGauge(page,.5);await phase(page,'power');
-    const base=await game(page).getAttribute('data-aim-x'),first=await game(page).getAttribute('data-release-x');await page.waitForTimeout(180);
-    assert.equal(await game(page).getAttribute('data-aim-x'),base);assert.notEqual(await game(page).getAttribute('data-release-x'),first);
-    if(shotsPath)await page.screenshot({path:shotsPath+'/story-sway.png'});
-    await page.locator('[data-test="axe-focus"]:not([disabled])').click();assert(await page.locator('[data-test="axe-focus"]').isDisabled());
-    if(shotsPath)await page.screenshot({path:shotsPath+'/story-focus.png'});
-    await page.locator('[data-test="axe-reaim"]:not([disabled])').click();await phase(page,'choice');
-    await pressReady(page);await phase(page,'horizontal');assert(await page.locator('[data-test="axe-focus"]').isDisabled());
-    assert.equal(await game(page).getAttribute('data-focus-remaining'),'0','Re-aim never restores spent focus');
-    await stopGauge(page,.5);await phase(page,'vertical');await stopGauge(page,.5);await phase(page,'power');
-    await page.evaluate(()=>document.addEventListener('click',event=>{
-      const n=document.querySelector('[data-test="axe-game"]');
-      if(event.target.closest('[data-test="axe-action"]')&&n?.dataset.phase==='power')window.visibleRelease={x:Number(n.dataset.landingX),y:Number(n.dataset.landingY)};
-    },true));
-    await stopGauge(page,.62);await phase(page,'result');await pressReady(page);await phase(page,'choice');
-    await pressReady(page);await phase(page,'horizontal');await page.locator('[data-test="axe-focus"]:not([disabled])').waitFor();
-    await page.keyboard.press('Escape');await page.locator('[data-test="axe-quit-confirm"]').click();const result=await page.evaluate(()=>swayGame);assert.equal(result.throws.length,1);
-    const visible=await page.evaluate(()=>visibleRelease),shot=result.throws[0];
-    assert.equal(shot.landing.x,visible.x);assert.equal(shot.landing.y,visible.y);assert.notDeepEqual(shot.aim,shot.baseAim);
+  await check('locked-aim-and-release',async page=>{
+    await page.evaluate(async()=>{const mini=await import('./js/minigames/axe.js');window.aimGame=mini.runAxeThrow({ inputMode: "gauges", reducedMotion:true, opponent: null });});
+    await phase(page,'choice');
+    const time = await page.evaluate(() => Date.now());
+    await page.clock.install({ time });
+    await page.clock.pauseAt(time + 60000);
+    for (const phaseName of ['horizontal', 'vertical', 'power']) {
+      await pressReady(page);
+      await phase(page, phaseName);
+      await page.clock.runFor(920);
+    }
+    const landing = () => game(page).evaluate(n => ({ x: Number(n.dataset.landingX), y: Number(n.dataset.landingY) }));
+    const locked = await landing();
+    await page.clock.runFor(1500);
+    assert.deepEqual(await landing(), locked, "waiting keeps the locked point");
+    assert.equal(await game(page).locator(".axe-timing").isVisible(), false);
+    assert.equal(await game(page).locator('[data-test="axe-focus"]').count(), 0);
+    await pressReady(page);await page.clock.runFor(1200);await phase(page,'result');
+    await page.keyboard.press('Escape');await page.locator('[data-test="axe-quit-confirm"]').click();
+    const result=await page.evaluate(()=>aimGame);assert.equal(result.throws.length,1);
+    assert.deepEqual(result.throws[0].landing, locked);
+    assert(result.throws[0].stuck);
   });
   for (const [label, options, touch] of [
     ["pc",{viewport:{width:1280,height:800}},false],
@@ -271,9 +243,9 @@ await suite("axe-throw", async run => {
     await standalone(page,{touch,keyboard}); const before=await storageSnapshot(page); await fit(page);
     const introComment=await page.locator(".axe-comment").textContent();
     for (let n=0;n<3;n++) {
-      await shoot(page,{touch,power:n===1?.92:.62,keyboard}); await fit(page);
+      await shoot(page,{touch,keyboard}); await fit(page);
       if (n===0) assert.notEqual(await page.locator(".axe-comment").textContent(),introComment);
-      if (n===1) assert.match(await page.locator(".axe-note").textContent(),/落下/);
+      assert.doesNotMatch(await page.locator(".axe-note").textContent(), /回転|落下/);
       await pressReady(page,touch,keyboard);
     }
     await phase(page,"summary"); await page.locator('[data-test="axe-action"]:not([disabled])').waitFor();

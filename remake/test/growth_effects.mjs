@@ -436,6 +436,9 @@ function savedBoundaryVote(rounds, version) {
   delete progress.comparisonBallot;
   delete progress.personalBallots;
   delete progress.rivalForm;
+  // 接戦の配り方（VBD04）より前の保存。
+  delete progress.closeRace;
+  delete progress.judged;
   progress.rulesVersion = version;
   if (version === 1) {
     delete progress.rulesVersion;
@@ -459,8 +462,17 @@ const currentWithout = currentBoundary({ id: "without", final: 85 }, 6, { p: 0 }
 const currentWith = currentBoundary({ id: "with", final: 87 }, 6, { p: 0 });
 assert.equal(currentWithout.rank, 2);
 assert.equal(currentWith.rank, 1);
-assert.equal(currentWithout.votes.hajime, 13);
-assert.equal(currentWith.votes.hajime, 18);
+// 画面の票は接戦に詰めて配る（VBD04）。審査の票は今までどおり13票と18票。
+function judgedHajime(final) {
+  const value = { chapter: 3, day: 42, weatherSeed: 6, flags: {} };
+  const progress = legacyTournament.startAttempt(value, { careHistory: [] });
+  for (const [round, performance] of [83, 88, 83, final].entries()) assert(legacyTournament.castVotes(progress, round, performance, null, 0));
+  assert(progress.closeRace);
+  return progress.baseVotes.hajime + Object.values(progress.judged).reduce((sum, row) => sum + row.hajime, 0);
+}
+assert.equal(judgedHajime(85), 13);
+assert.equal(judgedHajime(87), 18);
+assert(currentWith.votes.hajime > currentWithout.votes.hajime);
 console.log("[grape lesson] PASS: family/unique-most, learned/off/failure, +2 once/cap/SAVE/LOAD, legacy/current C3 vote totals and rank boundaries",JSON.stringify(voteImpact));
 {
  // #2213・オーナー判断 2026-11-04 案1: K11「火の番」は、熱管理の交換でトングで持ってくる焼き炭の焼け具合を1段よくする。

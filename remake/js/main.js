@@ -6,7 +6,8 @@ import { TOURNAMENT_DAY } from "./core/rules.js";
 import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
-import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
+import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource, setPhotoArtSource } from "./core/data.js";
+import { applyPhotoBgBlur } from "./core/photo-art.js";
 import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
@@ -70,6 +71,9 @@ export async function boot() {
   const cfg = loadConfig();
   // ドット絵の設定をその都度読み、デバッグメニューでの変更を反映する。
   setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
+  // 写真風背景の設定もその都度読む。ぼかしモードは body のクラスで CSS へ伝える。
+  setPhotoArtSource(() => cfg.photoBackgrounds);
+  applyPhotoBgBlur(cfg.photoBackgrounds);
   applyUiTheme(cfg.uiTheme);
   const oldLook = cfg.look, oldVersion = cfg.lookVersion;
   migrateLook(cfg);

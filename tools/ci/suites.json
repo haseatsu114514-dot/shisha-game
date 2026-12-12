@@ -310,6 +310,7 @@
         "asset_sources/ui/craft-stage-20261110/stage_src.css",
         "remake/css/craft-stage.css",
         "remake/css/craft-phone.css",
+        "remake/css/craft-landscape.css",
         "remake/css/wide-craft.css",
         "remake/test/browser/craft_phone_text.mjs"
       ],
@@ -1626,6 +1627,7 @@
         "node --experimental-vm-modules --test remake/test/tutorial_step_help.mjs",
         "node remake/test/ch3_tournament_state.mjs",
         "node remake/test/tournament_rival_form.mjs",
+        "node remake/test/tournament_close_race.mjs",
         "node remake/test/ch3_verdict.mjs",
         "node --experimental-vm-modules remake/test/appearance_setup_helper.mjs"
       ]

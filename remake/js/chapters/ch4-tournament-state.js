@@ -3,7 +3,7 @@ import { drawMatchBonus } from "../craft/draw-feel.js";
 import { difficultyForRun, liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
-import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes, baseVoteOf } from "./tournament-base-votes.js";
 
 export const CH4_CONTESTANTS = Object.freeze(["hajime", "naru", "master_hookah", "sheikh"]);
@@ -90,8 +90,10 @@ export function startChapterFourCraft(value, craft) {
   p.entry ||= resources(value);
   p.rulesVersion = CH4_RULES_VERSION;
   p.votes = emptyVotes();
+  p.judged = emptyVotes();
   p.personalBallots = true;
   p.comparisonBallot = true;
+  p.closeRace = true;
   p.rivalForm = drawRivalForm(Object.keys(CH4_RIVAL_CURVE), value.weatherSeed, 4, p.history.length + 1);
   p.baseVotes = initialBaseVotes(CH4_CONTESTANTS);
   p.craft = clone(craft);
@@ -180,8 +182,8 @@ export function chapterFourStandings(p) {
 
 function commitChapterFourVote(p, craft, quality, round) {
   p.quality = quality;
-  const picks = {};
-  for (const [judgeIndex, judge] of chapterFourJudges(p).entries()) {
+  const picks = {}, prefer = {}, amounts = {}, judges = chapterFourJudges(p);
+  for (const [judgeIndex, judge] of judges.entries()) {
     const hajimeScore = rulesVersion(p) >= 3 ? chapterFourJudgeQuality(craft, round, judge) : p.quality.hajime;
     const drawBonus = drawMatchBonus(judge, round, craft);
     const score = id => id === "hajime" ? hajimeScore + drawBonus : p.quality[id];
@@ -189,11 +191,20 @@ function commitChapterFourVote(p, craft, quality, round) {
       CH4_CONTESTANTS, judgeIndex, round, score, byTie,
       p.comparisonBallot && rulesVersion(p) >= 4, p.rivalForm,
     );
-    const { points } = roundPick(first, second, judgeSpendPlan(p, judge)[round]);
-    picks[judge] = { points };
+    amounts[judge] = judgeSpendPlan(p, judge)[round];
+    picks[judge] = roundPick(first, second, amounts[judge]);
+    prefer[judge] = [...CH4_CONTESTANTS].sort((a, b) => score(b) - score(a) || byTie(a, b));
+  }
+  // 接戦の試合（VBD04）は、審査の票で順位を決め、見せる票は差を詰めて配る。
+  const shown = closeRaceVotes(p, { judges, contestants: CH4_CONTESTANTS, picks, prefer, amounts,
+    final: round === STANDARD_SPEND.length - 1, rank: judged => chapterFourStandings({ ...p, votes: judged }).map(row => row.id) });
+  const recorded = {};
+  for (const judge of judges) {
+    const { points } = shown[judge];
+    recorded[judge] = { points };
     for (const [id, amount] of Object.entries(points)) p.votes[judge][id] += amount;
   }
-  (p.roundVotes ||= [])[round] = picks;
+  (p.roundVotes ||= [])[round] = recorded;
   p.voted++;
 }
 
@@ -252,6 +263,6 @@ export function resetChapterFourCraft(value) {
   if (!p.result || p.result.win) return false;
   if (p.entry) restore(value, p.entry);
   Object.assign(p, { rulesVersion: CH4_RULES_VERSION, step: 0, craft: null, rollback: null, result: null,
-    voted: 0, votes: emptyVotes(), baseVotes: initialBaseVotes(CH4_CONTESTANTS), roundVotes: [], quality: null });
+    voted: 0, votes: emptyVotes(), judged: emptyVotes(), baseVotes: initialBaseVotes(CH4_CONTESTANTS), roundVotes: [], quality: null });
   return true;
 }
