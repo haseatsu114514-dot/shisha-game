@@ -1,0 +1,107 @@
+/* 試遊だけの導入。工程に移ったら従来の開始札と常設の天候札を重ねない。 */
+.vtc .vtc-intro, .vtc .vtc-weather { display:none !important; }
+.astra-opening {
+  position:fixed; inset:0; margin:auto; z-index:950; container-type:size;
+  width:var(--vt-width); height:min(100dvh,calc(var(--vt-width) * 92 / 39));
+  isolation:isolate; overflow:hidden; touch-action:manipulation; cursor:pointer;
+  background:linear-gradient(#1008124f,#1a101d9c 23%,#130b16ef 60%,#090816f5 90%),
+    url("../img/backgrounds/bg_tonari_inside_night.webp") 51% center / cover #0b0914;
+  color:#ffe4ac; font-family:var(--font); text-align:center;
+}
+/* 上の台、題、下の天気をひとまとまりにして縦の中央に置く。 */
+.astra-opening > * { --axis:calc(50cqh + 16cqw); }
+.astra-opening:has(.ao-weather) > * { --axis:calc(50cqh + 10cqw); }
+.ao-art {
+  position:absolute; width:92cqw; height:92cqw; left:4cqw; bottom:calc(100% - var(--axis));
+  background:radial-gradient(closest-side,#ffdf8d9c,#f0782840 49%,transparent 95%);
+}
+.ao-dial { width:100%; height:100%; color:#ffd795; fill:currentColor; opacity:.89; }
+.ao-art img {
+  position:absolute; left:26.5%; top:10%; height:81%;
+  filter:drop-shadow(0 1cqw 1.4cqw #04020f) drop-shadow(0 0 3.3cqw #ffce715e);
+}
+.ao-haze {
+  position:absolute; left:16%; top:-22%; width:72%; height:40%;
+  background:url("../img/ui/transitions/smoke/haze.webp") center/contain no-repeat; opacity:.65;
+}
+.ao-coal,.ao-ember {
+  position:absolute; left:52.1%; top:11.5%; background:#fff2b8; border-radius:50%;
+  width:.82cqw; height:.82cqw; box-shadow:0 0 1.1cqw .5cqw #ff9936,0 0 3cqw .7cqw #ef572b;
+}
+.ao-coal {
+  width:26cqw; height:12cqw; margin:-6cqw -13cqw; box-shadow:none;
+  background:radial-gradient(closest-side,#fffde1 3%,#ffad39cc 17%,#ff651658 44%,transparent);
+}
+.ao-lettering {
+  position:absolute; width:100%; top:calc(var(--axis) + 1cqw); color:#ffdda2;
+  background:radial-gradient(ellipse closest-side,#361522e6,transparent);
+  font-family:Georgia,"Times New Roman",serif;
+}
+.ao-lettering b {
+  display:flex; align-items:center; justify-content:center; gap:3.6cqw;
+  font-size:4.1cqw; letter-spacing:.27em; text-indent:.27em; text-shadow:0 0 2cqw #ff9f41;
+}
+.ao-lettering b::before,.ao-lettering b::after {
+  content:""; width:14cqw; height:1px; background:linear-gradient(90deg,transparent,#ffcf83);
+}
+.ao-lettering b::after { transform:scaleX(-1); }
+.ao-lettering strong {
+  display:block; font:bold 22cqw/1.04 Georgia,"Times New Roman",serif;
+  letter-spacing:.022em; text-indent:.022em; color:transparent;
+  background:linear-gradient(112deg,transparent 42%,#fffbe6df 50%,transparent 58%) 0 0/260% 100% no-repeat,
+    linear-gradient(#ffae57 10%,#fff7d1 28%,#ffecaf 46%,#d78433 53%,#ffc875 72%,#fff7c5 89%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-stroke:.22cqw #ffecb8;
+  filter:drop-shadow(0 .7cqw #803e21) drop-shadow(0 1cqw 1cqw #160609);
+}
+.ao-lettering i {
+  display:block; margin:2.8cqw auto 0; width:75cqw; height:1px;
+  background:linear-gradient(90deg,transparent,#ffca82 34%,#fffbcb,#ffca82 66%,transparent);
+  box-shadow:0 0 3cqw .18cqw #f396412e;
+}
+.ao-lettering i::before {
+  content:""; display:block; width:4.6cqw; height:4.6cqw; background:#fff2bf;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  margin:auto; transform:translateY(-50%);
+}
+.ao-weather {
+  position:absolute; top:calc(var(--axis) + 39cqw); width:100%; height:17.5cqw;
+  display:flex; align-items:center; justify-content:center; gap:2cqw;
+  color:#a8e3ff; text-shadow:0 0 2cqw #408ae7;
+  background:linear-gradient(90deg,transparent,#162a48eb 20%,#173453eb 50%,#162a48eb 80%,transparent);
+  border-block:1px solid; border-image:linear-gradient(90deg,transparent,#86ceff99,transparent) 1;
+}
+.ao-weather svg { width:9.2cqw; filter:drop-shadow(0 0 1.2cqw #60beff); }
+.ao-weather b { font-size:6.6cqw; }
+.ao-weather span {
+  font-size:4.9cqw; line-height:1.1; font-weight:700; color:#f1f8ff;
+  margin-left:1.5cqw; padding-left:3.4cqw; border-left:1px solid #84cfff94;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .astra-opening { animation:ao-out .18s calc(var(--duration) - .18s) ease-in both; }
+  .ao-dial { animation:ao-turn 1.5s cubic-bezier(.15,.67,.25,1) both; }
+  .ao-art img { animation:ao-reveal .5s ease-out both; }
+  .ao-ember { animation:ao-rise 1.15s var(--d) ease-out both; }
+  .ao-haze { animation:ao-smoke 2.1s both; }
+  .ao-coal { animation:ao-flash .78s ease-out both; }
+  .ao-lettering b,.ao-lettering i { animation:ao-line .46s .12s ease-out both; }
+  .ao-lettering strong { animation:ao-hit .43s .22s cubic-bezier(.24,.69,.21,1.23) both,ao-glint .68s .54s ease-in-out both; }
+  .ao-weather { animation:ao-reveal .27s .34s ease-out both; }
+  .ao-weather svg path+path { animation:ao-drops .62s .5s ease-out 3 both; }
+}
+@media (prefers-reduced-motion:reduce) { .ao-ember { display:none; } }
+@keyframes ao-glint { from { background-position:100% 0,0 0; } to { background-position:0 0,0 0; } }
+@keyframes ao-out { from { opacity:1; } to { opacity:0; } }
+@keyframes ao-turn { from { opacity:0; transform:rotate(-55deg) scale(.76); } 40% { opacity:1; } }
+@keyframes ao-reveal { from { opacity:0; transform:translateY(3cqw); } }
+@keyframes ao-rise {
+  from { opacity:0; } 16% { opacity:1; }
+  to { transform:translate(var(--x),-29cqw) scale(.25); opacity:0; }
+}
+@keyframes ao-smoke {
+  from { transform:translateY(11cqw) scale(.48); opacity:0; } 38% { opacity:.8; }
+  to { transform:translate(5cqw,-5cqw) scale(1.4); opacity:0; }
+}
+@keyframes ao-flash { from { transform:scale(.1); } 37% { transform:scale(1.65); } to { opacity:.65; } }
+@keyframes ao-line { from { opacity:0; transform:scaleX(.18); } }
+@keyframes ao-hit { from { opacity:0; transform:scale(1.4); } }
+@keyframes ao-drops { from { opacity:0; transform:translate(2px,-4px); } 45% { opacity:1; } to { transform:translate(-1px,2px); } }
