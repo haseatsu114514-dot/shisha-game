@@ -41,6 +41,22 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   assert.doesNotMatch(script({}, noor), /テレビ電話|パンを焼いて|五時間も先/);
   assert.doesNotMatch(script({ flags: { _ch5_noor_calls: { ch5_noor_call_dusk: 5 } } }, noor), /パンを焼いて/);
   assert.match(script({ flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } }, noor), /五時間も先[\s\S]*パンを焼いて/);
+  // #5260: 初デート（Lv1）を読んだ保存だけ、後日談でその日の記憶を返す。未読・旧保存は現稿。
+  const tsumugi = files.ending.find(scene => scene.dialogue_id === "epilogue_tsumugi");
+  const minto = files.ending.find(scene => scene.dialogue_id === "epilogue_minto");
+  assert.doesNotMatch(script({}, tsumugi), /一本手前で曲がろうか/);
+  assert.match(script({ loverEventsSeen: ["lover_tsumugi_lv1"] }, tsumugi),
+    /手は、このままで\nじゃあ、一本手前で曲がろうか\n……はじめさんも、道、覚えてたんですね\n……帰りに、tonariの前を通ってもいいですか/);
+  assert.match(script({}, minto), /肩に額を預けた。\n味見の皿を置いて、俺から栞さんの手を取った。\nうん。食べながら、店でのことも聞かせて\nじゃあ、まず今日のお客さんの話からね/,
+    "without the first date, only the two contest lines are left out");
+  assert.match(script({ loverEventsSeen: ["lover_minto_lv1"] }, minto),
+    /俺から栞さんの手を取った。\n今日は、俺が先\n……ふふ。じゃあ、食べてる間は離してね\nうん。食べながら/);
+  assert.doesNotMatch(script({}, minto), /どっちの話も聞きたい/);
+  assert.doesNotMatch(script({}, noor), /五、六、七、二/);
+  assert.match(script({ loverEventsSeen: ["lover_noor_lv1"] }, noor), /木目を指でなぞった。\n……五、六、七、二\n戻った！\nここでは、俺がガイドですから\n二か所目は、明日ね/);
+  assert.match(script({ loverEventsSeen: ["lover_noor_lv1"], flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } }, noor),
+    /パンを焼いて[\s\S]*二人の時計が一緒だね[\s\S]*……五、六、七、二/, "both the morning call and the first date");
+  assert.doesNotMatch(script({ loverEventsSeen: ["lover_tsumugi_lv1"] }, noor), /五、六、七、二/, "another person's record does not count");
   assert.deepEqual([CH5_SCENE_BG.epilogue_rio, CH5_SCENE_BG.epilogue_mashiro, CH5_SCENE_BG.epilogue_hiyori,
     CH5_SCENE_BG.epilogue_samechan], ["bg_fookah_showroom", "bg_mukai_shop_day", "bg_home_night", "bg_shishark"]);
 }

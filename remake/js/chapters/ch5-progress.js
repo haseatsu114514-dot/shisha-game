@@ -801,9 +801,19 @@ export function chapterFiveRelationshipDialogue(value, source) {
     return { ...source, lines: source.branches.after_conflict };
   if (id === "epilogue_rio" && !value.loverEventsSeen?.includes("lover_rio_lv5"))
     return { ...source, lines: source.branches.early };
-  if (id === "epilogue_noor" && Number.isInteger(value.flags?._ch5_noor_calls?.ch5_noor_call_morning))
-    return { ...source, lines: source.lines.flatMap(line => line.id === "noor_wait_together"
-      ? [line, ...source.branches.morning_call] : [line]) };
+  // 後日談に、本人との初デート（Lv1）を実際に読んだ保存だけ、その日の記憶を返す一言を挟む（#5260）。未読・旧保存では現稿。
+  const firstDate = who => !!value.loverEventsSeen?.includes(`lover_${who}_lv1`);
+  const after = (lines, anchor, extra) => extra?.length ? lines.flatMap(line => line.id === anchor ? [line, ...extra] : [line]) : lines;
+  if (id === "epilogue_tsumugi" && firstDate("tsumugi"))
+    return { ...source, lines: after(source.lines, "tsumugi_walk_hands", source.branches?.first_date_turn) };
+  if (id === "epilogue_minto" && firstDate("minto"))
+    return { ...source, lines: after(source.lines, "minto_take_hand", source.branches?.first_date_hands) };
+  if (id === "epilogue_noor") {
+    let lines = source.lines;
+    if (Number.isInteger(value.flags?._ch5_noor_calls?.ch5_noor_call_morning)) lines = after(lines, "noor_wait_together", source.branches.morning_call);
+    if (firstDate("noor")) lines = after(lines, "noor_trace_grain", source.branches.seven_two);
+    return lines === source.lines ? source : { ...source, lines };
+  }
   if (id === CH5_POST_ENDING.pending && Array.isArray(value.flags?.[PARTY_CONFLICT_FLAG])) {
     // 反応済みが記録されている保存だけ。追加が二人以上なら直前の修羅場で打ち明けている。
     const { present, unresolved } = chapterFivePostEndingContext({ heroine_ids: Object.keys(CH5_CONFLICT_SCENES) }, value);

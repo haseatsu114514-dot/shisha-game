@@ -255,9 +255,15 @@
           "text": "味見用の皿を受け取ると、栞さんが俺の肩に額を預けた。"
         },
         {
+          "id": "minto_take_hand",
+          "speaker": "",
+          "face": "",
+          "text": "味見の皿を置いて、俺から栞さんの手を取った。"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
-          "text": "うん。どっちの話も聞きたい"
+          "text": "うん。食べながら、店でのことも聞かせて"
         },
         {
           "speaker": "minto",
@@ -297,6 +303,21 @@
       ],
       "metadata": {
         "private_scene": true
+      },
+      "comment": "#5260: 肩に額を預けたままの続きで、はじめから手を取る。初デート（lover_minto_lv1・どちらが先に手をつなぐか）を読んだ保存だけ、勝負の二行（first_date_hands）を minto_take_hand の後に挟む（ch5-progress.js の chapterFiveRelationshipDialogue）。",
+      "branches": {
+        "first_date_hands": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "今日は、俺が先"
+          },
+          {
+            "speaker": "minto",
+            "face": "ura_smile",
+            "text": "……ふふ。じゃあ、食べてる間は離してね"
+          }
+        ]
       }
     },
     {
@@ -365,7 +386,8 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさんと、散歩したいです。手は、このままで"
+          "text": "……はじめさんと、散歩したいです。手は、このままで",
+          "id": "tsumugi_walk_hands"
         },
         {
           "speaker": "tsumugi",
@@ -385,6 +407,21 @@
       ],
       "metadata": {
         "private_scene": true
+      },
+      "comment": "#5260: 初デート（lover_tsumugi_lv1「今日のは、わざとです」）を読んだ保存だけ、散歩の言葉の後に、今度ははじめが道を選ぶ一往復（first_date_turn）を挟む（ch5-progress.js の chapterFiveRelationshipDialogue）。tonari の前を通る話はそのまま。",
+      "branches": {
+        "first_date_turn": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "じゃあ、一本手前で曲がろうか"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "smile",
+            "text": "……はじめさんも、道、覚えてたんですね"
+          }
+        ]
       }
     },
     {
@@ -797,12 +834,29 @@
     {
       "dialogue_id": "epilogue_noor",
       "branches": {
+        "seven_two": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……五、六、七、二"
+          },
+          {
+            "speaker": "noor",
+            "face": "surprise",
+            "text": "戻った！"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "ここでは、俺がガイドですから"
+          }
+        ],
         "morning_call": [
           {"speaker": "hajime", "face": "smile", "text": "今日は俺だけ、五時間も先に進んでませんよ"},
           {"speaker": "noor", "face": "smile", "text": "覚えててくれたの？ 私がパンを焼いて、ハジメはもうお昼を食べてた朝"}
         ]
       },
-      "comment": "DSR20 ヌールの後日談。恋人がヌール一人の時だけ（selectStoryEnding）。ヌールが日本へ来て、今度ははじめがガイドをする（ch4_noor_cafe_4 の約束）。大会の結果には触れない。能力値は上げない。 #4010（#4017）で増補: 「一日一か所」のあとに、一か所目を聞かれたはじめが何も思いつかず tonari の床を指す（ch4_noor_cafe_4 の「ハジメが『ここ』って指す場所がいい」の回収）と、目の前で一緒に待てるキッチンタイマー。朝のテレビ電話の「ハジメの一日、私より五時間も先に進んでる」は実際に読んでいれば返す。二か所目は明日、迷ったら二人で迷う（ch4_noor_cafe_4 の「先に迷うガイド」の呼応）。スミさんは黙って炭を起こす人のまま。",
+      "comment": "DSR20 ヌールの後日談。恋人がヌール一人の時だけ（selectStoryEnding）。ヌールが日本へ来て、今度ははじめがガイドをする（ch4_noor_cafe_4 の約束）。大会の結果には触れない。能力値は上げない。 #4010（#4017）で増補: 「一日一か所」のあとに、一か所目を聞かれたはじめが何も思いつかず tonari の床を指す（ch4_noor_cafe_4 の「ハジメが『ここ』って指す場所がいい」の回収）と、目の前で一緒に待てるキッチンタイマー。朝のテレビ電話の「ハジメの一日、私より五時間も先に進んでる」は実際に読んでいれば返す。二か所目は明日、迷ったら二人で迷う（ch4_noor_cafe_4 の「先に迷うガイド」の呼応）。スミさんは黙って炭を起こす人のまま。#5260: 砂丘の初デート（lover_noor_lv1「七から二」）を読んだ保存だけ、木目をなぞった後に、はじめが数えて二に戻す一往復（seven_two）を挟む。タイマーの設定は変えない。",
       "metadata": {
         "private_scene": true
       },
@@ -946,7 +1000,8 @@
         {
           "speaker": "",
           "face": "",
-          "text": "彼女はタイマーには触らずに、カウンターの木目を指でなぞった。"
+          "text": "彼女はタイマーには触らずに、カウンターの木目を指でなぞった。",
+          "id": "noor_trace_grain"
         },
         {
           "speaker": "noor",
