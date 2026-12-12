@@ -6,7 +6,7 @@
 // - 各審査員の持ち点は、回ごとも合計も同じ。全員に基礎票が残る。
 // - 1位と2位の差は1〜3点（同点にしない）。
 import assert from "node:assert/strict";
-import { closeRaceRound, closeRaceGap } from "../js/chapters/tournament-ballot.js";
+import { closeRaceRound, closeRaceGap, closeRaceVotes } from "../js/chapters/tournament-ballot.js";
 import { beginCh1Votes, castCh1Votes, CH1_JUDGES } from "../js/craft/ch1-votes.js";
 import * as ch2 from "../js/chapters/ch2-tournament-state.js";
 import * as ch3 from "../js/chapters/ch3-tournament-state.js";
@@ -62,6 +62,25 @@ for (let n = 0; n < 4000; n++) {
     for (const [id, v] of Object.entries(result[judge].points)) after[id] += v;
   }
   if (final) for (let i = 0; i < order.length - 1; i++) assert(after[order[i]] > after[order[i + 1]], "最後の回は審査の並びどおり");
+}
+
+// 最後の回で配りきれない時は、見せる票を審査の票へそろえる（持ち点の差し引きは同じ、順位は審査どおり）。
+{
+  const judges = ["j1", "j2"], contestants = ["a", "b", "c"];
+  const p = { closeRace: true, baseVotes: { a: 1, b: 1, c: 1 },
+    votes: { j1: { a: 5, b: 0, c: 0 }, j2: { a: 4, b: 0, c: 0 } },
+    judged: { j1: { a: 0, b: 3, c: 2 }, j2: { a: 0, b: 2, c: 2 } } };
+  const total = (votes, id) => p.baseVotes[id] + judges.reduce((n, judge) => n + votes[judge][id], 0);
+  const rank = votes => [...contestants].sort((x, y) => total(votes, y) - total(votes, x));
+  const picks = { j1: { first: "b", second: null, points: { b: 1 } }, j2: { first: "c", second: null, points: { c: 1 } } };
+  const shown = closeRaceVotes(p, { judges, contestants, picks, final: true, rank,
+    amounts: { j1: 1, j2: 1 }, prefer: { j1: ["b", "c", "a"], j2: ["c", "b", "a"] } });
+  for (const judge of judges) {
+    assert.equal(sum(shown[judge].points), 1, "差し引きはこの回の持ち点");
+    for (const [id, n] of Object.entries(shown[judge].points)) p.votes[judge][id] += n;
+  }
+  assert.deepEqual(p.votes, p.judged);
+  assert.deepEqual(rank(p.votes), ["b", "c", "a"]);
 }
 
 // 第1章（いままでの審査）

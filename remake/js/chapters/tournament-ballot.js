@@ -178,6 +178,16 @@ export function closeRaceVotes(p, { judges, contestants, picks, prefer, amounts,
     shown: voteTotals(p.votes, judges, contestants, p.baseVotes),
     plan: judges.map(judge => ({ judge, amount: amounts[judge], prefer: prefer[judge] })),
   });
-  // 最後の回で並びを合わせきれない時だけ、審査の票をそのまま見せる（順位は審査の票と同じ配り方になる）。
-  return shown || picks;
+  if (shown) return shown;
+  // 最後の回で並びを合わせきれない時（各章の通しの検査・極端な出来の揺れでも起きない）は、見せる票を審査の票へそろえる。
+  // 各審査員の差し引きはこの回の持ち点と同じで、順位は必ず審査の票どおりになる（入れ直しで減る台が出ることがある）。
+  return Object.fromEntries(judges.map(judge => {
+    const points = {};
+    for (const id of contestants) {
+      const n = p.judged[judge][id] - p.votes[judge][id];
+      if (n) points[id] = n;
+    }
+    const ranked = Object.keys(points).filter(id => points[id] > 0).sort((a, b) => points[b] - points[a]);
+    return [judge, { first: ranked[0] ?? null, second: ranked[1] ?? null, points }];
+  }));
 }
