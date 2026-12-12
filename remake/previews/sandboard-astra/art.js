@@ -8,7 +8,7 @@ export const rivalName = who => who === "naru" ? "なる" : "ヌール";
 export async function prepare(who) {
   const images = {};
   const poses = ["", "Left", "Right", "Jump", "Brace", "Fall"];
-  const names = ["rockLarge", "rockSmall", "fxWake", "fxPlume", "flag", "canyon", "oasis", "sunset", "props"];
+  const names = ["rockLarge", "rockSmall", "fxWake", "fxPlume", "dunes", "oasis", "sunset", "props"];
   for (const id of who === "practice" ? ["hajime"] : ["hajime", who]) {
     names.push(...poses.map(p => (id === "hajime" ? "rider" : id + "Rider") + p));
     names.push(...["045", "090", "135", "180"].map(angle => id + "Spin" + angle));

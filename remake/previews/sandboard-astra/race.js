@@ -1,17 +1,31 @@
 // コース、配点表、記録の形式は本編と共通。滑走・衝突・対戦はこの試遊ページ内で完結する。
 import {
-  BOOST, CARVE, CHARGE, EDGE, FALL, FLOW, JUMP, NEAR, PLAYER, PRACTICE_LESSONS, PRACTICE_WALL,
-  RIVALS, RIVAL_COAST, RUBBER, SCORE, SPEED, SPIN, STEER, TIER_TUNING,
-  comboMultiplier, curveAt, flowAt, jumpPeak, nearReward, recoverWindow, rubberCaps, tierOf,
+  BOOST as BASE_BOOST, CARVE, CHARGE, EDGE, FALL, FLOW as BASE_FLOW, JUMP as BASE_JUMP, NEAR, PLAYER, PRACTICE_LESSONS, PRACTICE_WALL,
+  RIVALS, RIVAL_COAST, RUBBER, SCORE, SPEED as BASE_SPEED, SPIN as BASE_SPIN, STEER, TIER_TUNING,
+  comboMultiplier, curveAt, flowAt, nearReward, recoverWindow, rubberCaps, tierOf,
 } from "../../js/minigames/desert-ride-model.js";
 
 export {
-  BOOST, CARVE, COURSE, COURSE_PACKS, DEFAULT_SEED, DISPLAY, EDGE, FALL, FLOW, JUMP, NEAR, PLAYER,
+  CARVE, COURSE, COURSE_PACKS, DEFAULT_SEED, DISPLAY, EDGE, FALL, NEAR, PLAYER,
   PRACTICE_CURVE, PRACTICE_FLOW, PRACTICE_LESSONS, PRACTICE_WALL, RANKS, RULES_VERSION,
-  SCORE, SPEED, SPIN, buildCourse, comboMultiplier, curveAt, desertBestKey, desertDisplayBests,
-  flowAt, generateCourse, headingAt, jumpPeak, lateralAt, offsetAt, pickCourse, practiceCourse,
+  SCORE, buildCourse, comboMultiplier, curveAt, desertBestKey, desertDisplayBests,
+  flowAt, generateCourse, headingAt, lateralAt, offsetAt, pickCourse, practiceCourse,
   rankOf, readResult, recoverWindow, rng, summary, tierOf, toKmh, toMeters, upcomingCurve,
 } from "../../js/minigames/desert-ride-model.js";
+
+// 試遊版だけの調整。表示倍率・コース長・ゲージ消費・トリックの配点はそのまま。
+export const SPEED = Object.freeze({
+  ...BASE_SPEED, start: 18, min: 10, max: 38, accel: 2.4, boost: 53, boostAccel: 48,
+  overDecay: 15, landingBoost: 5, edgeDrag: 8.4,
+});
+// PERFECTなら最初の着地だけで25%に届く。0.85 × (0.05 + 0.25) = 0.255。
+export const BOOST = Object.freeze({ ...BASE_BOOST, perfect: .25 });
+export const FLOW = Object.freeze({ ...BASE_FLOW, cap: 46, accel: 17 });
+export const SPIN = Object.freeze({ ...BASE_SPIN, rate: 2, finishRate: 4.2 });
+export const JUMP = Object.freeze({
+  ...BASE_JUMP, bigHeight: 2.85, speedHeight: 1.35, hopHeight: 1.42, hopSpeedHeight: .58,
+  bigAir: 1.36, hopAir: .72, bumpWindow: .4, bumpGrace: .16,
+});
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -115,8 +129,25 @@ export function canJumpBig(g) {
   return !g.air && nextBumpDistance(g) <= g.speed * JUMP.bumpWindow;
 }
 
-function takeoff(g, kind) {
+export function jumpPeak(speed, kind = "big") {
+  const ratio = clamp(speed / SPEED.boost, 0, 1);
+  if (kind === "big") return JUMP.bigHeight + ratio * JUMP.speedHeight;
+  return kind === "hop" ? JUMP.hopHeight + ratio * JUMP.hopSpeedHeight : 0.5;
+}
+
+function hangTime(g) {
   const hang = JUMP.bigAir * (JUMP.airFloor + JUMP.airGain * Math.min(1, g.speed / SPEED.max));
+  // 連続台は間隔が72m。最高速でも次の踏み切りの入力時間を残す。
+  const top = g.boostT || g.gauge >= BOOST.minGauge ? SPEED.boost : Math.max(SPEED.max, g.speed);
+  const list = g.course.features;
+  const next = g.passed.size + (g.airKind === "bounce" ? 0 : 1);
+  const ramp = list[next];
+  if (ramp?.kind !== "bump") return hang;
+  return Math.min(hang, Math.max(1.2, (ramp.z - g.z) / top - .2));
+}
+
+function takeoff(g, kind) {
+  const hang = kind === "big" ? hangTime(g) : 0;
   g.airKind = kind;
   g.lastJumpT = g.t;
   g.airPeak = jumpPeak(g.speed, kind);
@@ -399,7 +430,7 @@ export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   const g = createGame(course, { charge: plan.charge });
   g.x = plan.startX;
   plan.lane = plan.only360 ? -0.25 : plan.startX;
-  g.speed = plan.startSpeed;
+  g.speed = SPEED.start * (plan.startSpeed / BASE_SPEED.start);
   const samples = [];
   for (let frame = 0; ; frame++) {
     if (frame % 2 === 0 || g.finished) {

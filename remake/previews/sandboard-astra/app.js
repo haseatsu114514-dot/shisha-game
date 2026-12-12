@@ -238,8 +238,9 @@ stage.addEventListener("click",e => {
   if (!action) return;
   sound.unlock();
   if (action !== "sound") sound.cue(action === "home" ? "back" : "select");
+  if (action === "locked") return show("guide",guide(true));
   if (levels.includes(action)) {
-    if (action === "naru" && !state.naru) return show("guide",guide(true));
+    if (action === "naru" && !state.naru) return;
     state.level = action;
     save(); home();
   } else switch (action) {

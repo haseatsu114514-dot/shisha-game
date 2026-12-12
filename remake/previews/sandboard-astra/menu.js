@@ -15,19 +15,25 @@ const start = (id, text) => btn(id, text + icon("right") + icon("right"), "prima
 const sound = muted => `<button class="audio" aria-label="${muted ? "音を出す" : "消音"}" data-do="sound">${icon(muted ? "mute" : "sound")}</button>`;
 
 export function menu({ level, best, naru, muted }) {
-  const who = level === "naru" ? "naru" : "noor";
   const record = best[level];
   return `<h1 class="poster">
-    <img src="${scenery}key.webp" alt="DESERT RIDE　サンドボード" fetchpriority="high">
+    <img src="${scenery}key.webp" alt="" fetchpriority="high">
+    <span class="mark"><img src="previews/sandboard-astra/mark.svg" alt="DESERT RIDE"><small>サンドボード</small></span>
     <i></i><i></i><i></i>
   </h1>
   <div class="pit">
-    <div class="match"><div class="portrait ${who}"></div>
-      <strong><i>VS</i> ${rivalName(who)}</strong>
+    <div class="match">
+      <strong><i>VS</i> ${level === "naru" ? "？？？" : "ヌール"}</strong>
       <span>BEST <b>${record ? record.rank + " " + number(record.score) : "—"}</b></span>
       ${sound(muted)}
     </div>
-    <div class="levels">${levels.map(id => `<button data-do="${id}" aria-pressed="${level === id}" ${id === "naru" && !naru ? "data-locked aria-label='なるの解放条件'" : ""}>${id === "naru" && !naru ? icon("lock") : ""}${label(id)}</button>`).join("")}</div>
+    <div class="levels">${levels.map(id => {
+      const extra = id === "naru";
+      const locked = extra && !naru;
+      return `<button data-do="${locked ? "locked" : id}" aria-pressed="${level === id}" ${locked ? "aria-label='隠しレースの解放条件'" : ""}>
+        ${locked ? icon("lock") + "???" : extra ? "EX" : label(id)}
+      </button>`;
+    }).join("")}</div>
     ${start("race", "レース開始")}
     <div class="pair">${btn("practice", icon("flag") + "練習")}${btn("help", icon("book") + "遊び方")}</div>
   </div>`;
@@ -42,12 +48,12 @@ export function pause({ muted, reduced }) {
     ${start("resume", "再開する")}${btn("retry", "最初から")}${btn("home", "レースをやめる")}`);
 }
 export function guide(locked) {
-  return panel(locked ? "なると勝負" : "遊び方", "RIDER’S GUIDE", `
+  return panel(locked ? "隠しレース" : "遊び方", "RIDER’S GUIDE", `
     <div class="guide">
-    <div><img src="${face(locked ? "naru" : "noor")}" alt=""><b>ヌールより先にゴール！<br>中級か上級で勝つと、なるが登場。</b></div>
+    <div><img src="${face("noor")}" alt=""><b>ヌールより先にゴール！<br>中級か上級で勝つと隠しレースへ！</b></div>
     <p><b>左右で岩をよける　← →</b>すれすれで抜けると得点アップ。カーブは内側へ切り込もう。金色の砂に乗ると加速！</p>
     <p><b>跳んで、回って、着地　Space</b>水色の台でジャンプ。空中で左右を押して回転し、着地前に離す。輪が重なったらもう一度押して着地！</p>
-    <p><b>ブーストで岩を砕く　↓</b>ゲージが25%で発動。深い砂に入ると止まるよ。岩で転んだら残量が少なくても押して復帰！</p>
+    <p><b>ブーストで岩を砕く　↓</b>ゲージが25%以上で発動。深い砂に入ると止まるよ。岩で転んだら残量が少なくても押して復帰！</p>
     </div>${btn("home", "戻る", "primary")}`);
 }
 

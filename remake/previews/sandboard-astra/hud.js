@@ -115,6 +115,7 @@ export function createHud(play) {
     set(nodes.percent, Math.floor(g.gauge*100) + "%");
     nodes.burn.style.transform = "scaleX(" + g.boostT / BOOST.duration + ")";
     nodes.speed.classList.toggle("accelerating",!!(g.boostT || g.inFlow));
+    nodes.speed.parentElement.classList.toggle("boosting",g.boostT > 0);
     set(nodes.speed, g.t ? String(Math.round(toKmh(g.speed))) : "0");
     const curve = curveAt(g.course,g.z);
     let call = "";
@@ -124,10 +125,14 @@ export function createHud(play) {
       else if (big) call = (g.rot ? Math.round(Math.abs(g.rot)*360) + "° " : "") + (landingNow ? "着地！" : "");
       else if (jump) call = "JUMP!";
       else if (Math.abs(g.x) >= EDGE) call = "深い砂　減速";
+      else if (until > g.t + .55 && priority === 3) call = notice;
       else if (nextBumpDistance(g) < g.speed * 1.15 && !g.air) call = "↑ ジャンプ台";
       else if (until > g.t) call = notice;
       else if (Math.abs(curve) > .47) call = curve < 0 ? "◀ 左カーブ" : "右カーブ ▶";
     }
+    const hit = /PERFECT|GOOD|BOOST|粉砕|復帰/.test(call);
+    nodes.call.classList.toggle("hit",hit);
+    nodes.call.classList.toggle("trick",hit || !!(big && g.rot));
     set(nodes.call,call);
   }
   return { reset, event, render, buttons };
