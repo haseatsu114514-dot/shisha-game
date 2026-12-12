@@ -5,9 +5,21 @@ export const TRACKS = {
  sewerNightclub: {file:'sewerNightclub.mp3',title:'Sewer Nightclub',art:'digitalLemonade',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
  magpie: {file:'magpie.mp3',title:'Magpie',art:'ravingEnergy',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:.1},
  tranceCity: {file:'tranceCity.mp3',title:'Trance City',art:'cutAndDry',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
- chronos: {file:'chronos.mp3',title:'Chronos',art:'risingTide',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0}
+ chronos: {file:'chronos.mp3',title:'Chronos',art:'risingTide',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0},
+ goodnightmare: {file:'goodnightmare.mp3',title:'Goodnightmare',art:'goodnightmare',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
+ shenzhen: {file:'shenzhen.mp3',title:'Shenzhen Nightlife',art:'shenzhen',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
+ espelhar: {file:'espelhar.mp3',title:'Espelhar',art:'espelhar',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:0},
+ synthwaveHouse: {file:'synthwaveHouse.mp3',title:'Synthwave House',art:'synthwaveHouse',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
+ housecopter: {file:'housecopter.mp3',title:'Housecopter',art:'housecopter',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
+ straightRuff: {file:'straightRuff.mp3',title:'Straight & Ruff',art:'straightRuff',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
+ technomania: {file:'technomania.mp3',title:'Technomania 101',art:'technomania',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0},
+ boogie: {file:'boogie.mp3',title:'Disco Boogie',art:'boogie',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:2,trimDb:0},
+ electroSwing: {file:'electroSwing.mp3',title:'Electro Swing',art:'electroSwing',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:3,trimDb:0},
+ dawnOfHope: {file:'dawnOfHope.mp3',title:'Dawn of Hope',art:'dawnOfHope',bpm:120,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
+ skyTrance: {file:'skyTrance.mp3',title:'Sky Trance',art:'skyTrance',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:5,trimDb:0},
+ keepMovin: {file:'keepMovin.mp3',title:"Keep On Movin'",art:'keepMovin',bpm:120,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0}
 };
-// A SET opens with a fixed pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
+// A SET opens with a default or hand-picked pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
 // transition the player picks each next track from two candidates (選曲, DJS17). Every track arrives at the playing track's tempo
 // (no tempo faders, 2026-11-13 DJG).
 // drift: the incoming track slips out of time during the 8 bars and the player turns its platter to bring it back.
@@ -73,9 +85,21 @@ export function peakAt(track, sec) {return track.peaks[Math.max(0,Math.min(track
 // Standby strip, independent of the playback zoom. Each hex digit is the RMS of
 // 1/160 of the mono track (FFmpeg, 8 kHz), scaled to the strongest bin of the track.
 export const OVERVIEWS = {
-  funkyHouse: 'dffe9dffe9cffe9cefe9bcedbcefa9dcedbceea9dcedbceea9dcedbceeaabcedbceeb9dcedbceea9dcedbcdea9dcedbceea9bcc99ccc9accc99ccc9accc99ccc9accc99ccc9accedbceeb9dcedbcefb9',
-  sewerNightclub: 'a87878baa9a888767678c999899999a766555566dbcb8988bad876689989f97779bacce88878c9dafb899aaacbe977667877c644455599d99888dae9d7666677abfaaa878988e8777665aaf87778ecf7',
+  funkyHouse: 'dffe9dffe9dffe9cefe9bcedbcefa9dcedbceea9dcedbceeb9dcedbceeaabcedbceeb9dcedbceea9dcedbceea9dcedbceea9acc99ccc9accc99ccc99ccc99cdc9accc99ccc9abcedbceeb9dcedbceeb9',
+  sewerNightclub: 'a87878baa9a778767678b9999999999766555465dbcb8887aad876689989e97778babcd87777c9c9fb8989aacbe977667877c64445559ad88888dad9d7666676abfaaa878978e8777665aaf87778ece7',
   magpie: '9a9a688aa3ba9a888aa3caaa6bade8dcbfbbaef9cdbc9daba5bcadadacb5baab8b9bd8ccbeabadc8ccaca98ea5bcbb989ed5dcbe989bc5dbab969cc6caab989eb5daad899cb5bbbca98cb5dbbd978dc5',
   tranceCity: 'bbcbcbaaaa9999a74678acdceccdceccdceccebcbcdceccdceccdceccebcbcdceccddeccddecceccbcddeccddeccdceccebbbcdddcdeeeddeeecdecabcdddcdeeecdeeeddfccacccdcddedcdeddcddbb',
   chronos: 'cedbcdfebbcbb89bbc9bdcd9abbc9bbcc99ccc9accb89bcc9abddebdccccdddcbbcdcbcccc8ccccbcccc8dbcbacccb8cbbc9ceeddeedbbdbbd9ccbbadddb7aaba8baaa6cccb9defecdeccbdcccbccccb',
+  goodnightmare: 'dcddcdcbaadcdecdcdaadcddcddcaadbdecccccaecddcddcbbdddeceecbadcddcecbbbecdecddecedcddcddccbdcdebcdcccddddcddccbdddebcabdcddddbcdcdbdddebdddddddcddddccceceededfde',
+  shenzhen: 'bacaabac9cabb9bb99aa9abaacaa9accbabbcddecbdeabcefbcbdebdac9bbbcfacaaabdbdeccbedbdbbcacabddcbadcdbc8ababeacbbdccbbcceceee9a989ba989ba98abaa8abaa9abba9abaa8abba76',
+  espelhar: 'ddebcdcdbcedebcddebcddeccccdccdddccdddccdceccccecccbcccdbdacdc943cdecbcadcccbeacddebcccebcddebddcebcdddbcdcebccccbdbbcaafdedeedecdddea1ede91fdecddccccccda4dcda4',
+  synthwaveHouse: 'ccdcecccedcdeefcdeeeccdceccdedcdeefecd8abccccbccccccdddcddddbccbcbcccccddddcddddbbcbcbccccbddddcddddbbcbcbcccccddddecd7accdcecccedcceefddeeeccdceccdedcdeefecc7a',
+  housecopter: 'dabb8dcda7dbeb8ddcb7ebdc8eedb9dcec8eedc8ebdc8edeb9dcec8eddc8ebdc8eeeb9dcfc8eeec8caaa8ccca7caea8cdbb7ebcc8eeeb9dcec8eedc8ebcb8edeb9dcfc8eedc8caba8ccca7cada7cdcb7',
+  straightRuff: 'cbccdbceaebbccdcccbecbdcccefb9bcdcacddcadbedacdfbabcdcadddcabacb7cddc8cbcc8cccc8a9ba697896578755ba9cbacbcb9b8769988bbca8dbecacdfbabcdcadddcadbed9effdadddeaeddda',
+  technomania: 'cabcbcabbacbccbcbbcbdbcdccbbcacbbcbcbbcbcbbca6afccddcdbdccdbddcdbcbcdbdccdcdccdcddcdbcbcdcdccdbdccdbdccdbdbcdcdcddbdccdcddc5324eebdcddcdcceddcddbcccdbdcbececccc',
+  boogie: '68799c878aaba99bb89cb9b9d9c7af968acbc8af7678d96b9b7bbad599b95b99f6aa7b9ab6b9a3656bc8bbb9adb9b9c9c8af54433786c8a99ab77aa8a89aa89a878ab879c98a6696976aab4357699c77',
+  electroSwing: 'a9aaacaaaab9babb9abbbabcbfecbbb9abbbabbaa9abbdbbbbbabbacabbba9abbdbabbbabbababbba98a8dcab9a9897caa9aa98a8db9baa9898b9a9adbcbbedccadbbbbecccbdbcbafcdcbdbcbbdbcbb',
+  dawnOfHope: 'b89a9a899eb89a9a79ada8aaab8abeb9aaaa8abea79aaa8aada8aa9c9acea7999a89adc9abac9acfa79a9a8aada8aa9a89adb8aa9b8aaeb9baab8bbeb8abba8bbea99baa8abeb9bbbb9cbeb9bbcb9bbe',
+  skyTrance: 'cdd9addda9ddcaaddda9dcdaaccdaabcc9acccaacdebadddaadcdbbdcdbfddecadcdbadcdbbdcdbedcdabccd9bdddbbddebfeddcadddbadcdbaccebfdcecadddbaecdbbdddbedddbbdddbbdddbbdddbf',
+  keepMovin: 'dbadbcb9eacb8dccb9faeb9ebca9e9bb8dcdcaebfdaececaebdb8dcdb9fafdaeded9f9cb8eccc9ca9bcedcccecbcbdbcdddc99ddcbcbdaaceeccbbddfbaeddc9f9cb8daccafcebaeddcaf9cb8ebcb9ec',
 };

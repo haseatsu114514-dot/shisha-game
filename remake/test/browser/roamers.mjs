@@ -1,6 +1,6 @@
 // よその店に居合わせる人（daily/roamers.js）: 保存の種で決まる居場所・地図の顔・来店後の会話・一日一度・LOAD。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 // 第1章の5日目の昼。会える人を全員そろえ、指定の人が居合わせる種を探す。
 // hidden: 地図に顔を出さない回（ゲリラ）を探す。reason: 店を持つ人の理由（"closed"／"early"）を指定する。
@@ -530,9 +530,10 @@ await suite("roamers", async check => {
       return plan;
     });
     assert(plan, "MELTY PUFF に、店の休み・早じまいのライバルが居合わせる種が見つからない");
-    await page.locator('[data-test="purikura-shoot"]').click();
-    await page.locator(`[data-test="purikura-with-${plan.id}"]`).click();
-    await page.locator('[data-test="purikura-receive"]').click();
+    await page.locator('[data-test="vt-purikura-shoot"]').tap();
+    await page.locator(`[data-test="vt-purikura-with-${plan.id}"]`).tap();
+    await page.locator('[data-test="pks-auto"]').tap();
+    await page.locator('[data-test="purikura-receive"]').tap();
     await page.waitForFunction(() => R.done);
     const result = await page.evaluate(() => ({ scenes: [...new Set(R.trace)], done: R.done,
       photo: __remake.state.flags._ageha_purikura_history?.at(-1)?.people, met: __remake.state.flags._roam_day }));
@@ -541,5 +542,8 @@ await suite("roamers", async check => {
     assert.equal(result.done.used, true);
     assert.deepEqual(result.photo, ["hajime", plan.id], "居合わせた人と撮れる");
     assert.equal(result.met?.[plan.id], "2:18");
+  }, {
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`,
+    pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
   });
 }, { roamers: true });

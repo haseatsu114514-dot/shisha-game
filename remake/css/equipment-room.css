@@ -117,3 +117,4 @@ dialog.eq-room {
 .eq-notes section { padding-block: 13px; border-bottom: 1px solid var(--eq-line); }
 .eq-notes b { color: #624673; font-size: 16px; }
 .eq-notes p { margin-top: 5px; font-size: 14px; line-height: 1.65; }
+.eq-room .eq-save-note { margin-bottom: 5px; text-align: center; color: var(--eq-muted); font-size: 13px; font-weight: 700; }

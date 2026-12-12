@@ -54,7 +54,7 @@ function detail(item, pieces) {
   return `火力 ${multiplier(spec.power)}　適温幅 ${multiplier(spec.widthFactor)}`;
 }
 
-export function openEquipmentRoom(owner, type, commit) {
+export function openEquipmentRoom(owner, type, commit, { saveOk = true } = {}) {
   const saved = currentEquipment(owner), draft = { ...saved };
   const original = equipmentSkins(owner), skins = { ...original };
   const pieces = owner.flags?._rokuro_pieces;
@@ -79,7 +79,7 @@ export function openEquipmentRoom(owner, type, commit) {
   });
   const dialog = el("dialog.eq-room", { "aria-labelledby": "eq-title", dataset: { test: "gear-room" } }, [
     el("header", [back, el("h2#eq-title", { text: "装備" }), el("span.eq-state")]),
-    preview, tabs, finishes, choices, notice, el("footer", [submit]),
+    preview, tabs, finishes, choices, notice, el("footer", [saveOk ? null : el("p.eq-save-note", { text: "装備の変更は、次にセーブできる場面で保存されます。" }), submit]),
   ]);
   const readout = dialog.querySelector(".eq-state");
   const inspect = () => {
