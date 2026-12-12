@@ -341,7 +341,7 @@ try {
     assert(result.automatic && result.manual);
     assert(result.statuses.every((s) => s.preserved));
     assert.equal(result.statuses[2].tokyo, "ready"); assert.equal(result.statuses[0].tokyo, "chapter");
-    assert.deepEqual(result.statuses.map((s) => s.feelings), ["ready", "ready", "ready", "chapter", "chapter"]);
+    assert.deepEqual(result.statuses.map((s) => s.feelings), ["ready", "ready", "ready", "chapter", "ready"]);
     assert.equal(result.statuses[3].dubai, "ready"); assert.equal(result.statuses[4].lover, "ready");
     assert.equal(result.statuses[4].friend, "relationship");
     assert.deepEqual(result.old, { money: 12345, rio: 42, hiyoriMet: false, hiyoriKnown: false, hiyoriRomance: 0, schema: result.schema });

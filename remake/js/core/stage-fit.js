@@ -1,3 +1,4 @@
+import { stageParked } from "./portrait-mode.js";
 // 画面の当て方（共通部品）: 1280×720 の固定ステージを画面に収まる倍率で拡大縮小し、
 // 余った分は場面背景のぼかしで埋める（2026-11-09 オーナー決定・#3035、ブラウザアドベンチャー式）。
 // 本編（main.js）と試遊ページ（camel-race／axe-throw／desert-ride／craft-preview・#3076）は
@@ -15,7 +16,7 @@ export function onStageFit(fn) {
 /** ステージ（#stage）へ --k を入れる。region を渡すと、その要素の内側（例: 試遊ページの
  *  ナビの下の #viewport）を画面の代わりに使う。戻り値は倍率 k。 */
 export function fitStage(stage, region = null) {
-  if (!stage) return 1;
+  if (!stage || (!region && stageParked())) return 1;
   const viewport = window.visualViewport;
   // URL バーなどを除いた実表示領域を使う。scale を掛け戻すと、ブラウザ側の
   // 拡大やツールバーの変化を打ち消し、実際に見えている範囲からはみ出す。

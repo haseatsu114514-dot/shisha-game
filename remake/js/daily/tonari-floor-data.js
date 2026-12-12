@@ -412,17 +412,17 @@ export const VISITORS = Object.freeze(Object.fromEntries([
       bye: "ごちそうさま！ またグミ吸いに来るね", byeLow: "じゃあね、ハジメっち", mad: "今日は時間切れ！ また今度ね",
     }),
   visitor("kumicho", "神崎竜二", [2, 3, 4, 5], "normal", "keen", 1,
-    { wish: "fruit", quote: "あんちゃん、果物の一台を頼みやす" },
+    { wish: "fruit", quote: "果物の一台、頼みやすぜ" },
     { wish: "fruit", quote: "もう一服したいねえ。また果物で頼みやす" }, {
-      best: "ああ、いいねえ。葉の甘みがよく出てやす", good: "悪かねえ。果物の香りが、もうひと押しありゃあねえ", off: "あんちゃん、頼んだ葉と違いやせんか",
-      fav: "おっ、ドラゴンフルーツじゃねえか。あんちゃん、粋だねえ",
+      best: "ああ、いいねえ。葉の甘みがよく出てやす", good: "悪かねえ。果物の香りが、もうひと押しありゃあねえ", off: "おや、頼んだ葉と違いやせんか",
+      fav: "おっ、ドラゴンフルーツじゃねえか。こいつは粋だねえ",
       calls: {
-        thin: { said: "あんちゃん、炭を見ちゃくれませんかね。煙が細い", good: "おう、しっかり出てきやした" },
+        thin: { said: "ちょいと、炭を見ちゃくれませんかね。煙が細い", good: "おう、しっかり出てきやした" },
         harsh: { said: "こいつはちいと熱い。炭を下ろしておくんなせえ", good: "そうそう。こいつが吸いたかったんでさ" },
         thirsty: { said: "水を一杯、いただけやすか", good: "いやあ、ありがてえ" },
       },
-      miss: "あんちゃん、そいつは別の卓じゃありやせんか", check: "勘定をお願いしやす", skip: "いや、今日は勘定にしてくだせえ",
-      bye: "いい一服でやした。あんちゃん、ごちそうさん", byeLow: "そろそろお暇しやす", mad: "出直すとしやすか。あんちゃん、またな",
+      miss: "そいつは別の卓じゃありやせんか", check: "勘定をお願いしやす", skip: "いや、今日は勘定にしてくだせえ",
+      bye: "いい一服でやした。ごちそうさん", byeLow: "そろそろお暇しやす", mad: "出直すとしやすか。またな",
     }),
   visitor("kuraudo", "†黒羅雨℃†", [2, 3, 4, 5], "normal", "keen", 1,
     { wish: "fruit", quote: "…果物を。余韻が残るやつ" },
@@ -460,7 +460,7 @@ export const VERBS = Object.freeze([
   Object.freeze({ id: "ease", label: "炭を下ろす", note: "熱を逃がす" }),
   Object.freeze({ id: "water", label: "お水を出す", note: "無料のサービス" }),
   Object.freeze({ id: "teach", label: "吸い方を案内する", note: "ペースを伝える" }),
-  Object.freeze({ id: "chat", label: "雑談する", note: "感想を聞く" }),
+  Object.freeze({ id: "chat", label: "会話する", note: "感想を聞く" }),
 ]);
 
 // ケアの種類（客からの頼み）。台詞・地の文・正しく応えた時の一言を組にする。

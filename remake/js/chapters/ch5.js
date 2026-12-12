@@ -1,5 +1,6 @@
 // 第5章・機械仕掛けの神。帰郷後のプロローグ→自由行動→日程→試合当日→後日談→フィナーレまでを、場面単位で保存する。
 // 状態遷移は ch5-progress.js。ここは表示と再生だけを持つ。
+import { playDuel } from "./battle-versus.js";
 import { DB, bgUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
@@ -40,7 +41,7 @@ import { exhibitionResultReason } from "../craft/tournament-result-reason.js";
 import { naruTastingCategory } from "../craft/naru-tasting.js";
 import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCENE_FILES, CH5_PREP_TRIALS,
   chapterFiveAftermathScene, chapterFiveSceneTail,
-  chapterFivePrepScene, chapterFivePreparation, chapterFivePrepPending, chapterFivePrepEcho, chapterFiveLoverEcho,
+  chapterFivePrepScene, chapterFivePreparation, chapterFivePrepPending, chapterFivePrepEcho, chapterFiveLoverEcho, chapterFiveRelationshipDialogue,
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA, CH5_PREP_TRIAL_STAMINA_NOTE,
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
@@ -104,7 +105,8 @@ const TSUMUGI_OSHI_SCENE = "ch5_tsumugi_oshi";
 
 /** 必要な台本をすべて確認してから DB に公開する。欠けていれば状態を進めない。 */
 async function loadDialogues() {
-  const files = { ...CH5_SCENE_FILES, ch5_shops: [TSUMUGI_OSHI_SCENE] };
+  const files = { ...CH5_SCENE_FILES, ch5_shops: [TSUMUGI_OSHI_SCENE,
+    "ch5_naru_bond_finale", "ch5_kumicho_bond_finale", "ch5_kuraudo_bond_finale"] };
   const groups = await Promise.all(Object.entries(files).map(async ([file, ids]) => [ids, await readDialogues(file, ids)]));
   for (const [ids, dialogues] of groups) {
     Object.assign(DB.dialogues, Object.fromEntries(ids.map(id => [id, dialogues[id]])));
@@ -187,7 +189,7 @@ async function openChapter(advance) {
 
 async function readScene(owner, id, { keepHud = false } = {}) {
   if (!current(owner)) return false;
-  const source = chapterFiveUnrecordedDialogue(state, DB.dialogues[id]);
+  const source = chapterFiveRelationshipDialogue(state, chapterFiveUnrecordedDialogue(state, DB.dialogues[id]));
   if (!source) throw new Error(`台本がありません: ${id}`);
   // 台本の metadata.bg は持ち込まず、ch5-progress.js の対応表（仮置き）で背景を決める。
   // 二本目の調整の行と、そのあとの初めて会う客の行は、制作の後で読む（ここでは外す）。
@@ -490,6 +492,10 @@ async function renderMatch(owner) {
         for (const name of MATCH_ORDER) {
           const sceneId = CH5_MATCH_SCENES[name];
           if (chapterFiveRead(state, sceneId)) continue;
+          if (name === "firstCup") {
+            await playDuel("shisha_9000");
+            if (!current(owner)) return;
+          }
           if (!await readAndCommit(owner, sceneId)) return;
         }
         await renderStage(owner);
@@ -710,7 +716,7 @@ async function renderPostEnding(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG[next.id]));
   if (!current(owner)) return;
   const [title, description, note] = next.talk
-    ? ["話し直し", "本人が決めた日に、一人ずつ会って話す。", `${next.index}人目／${next.total}人`]
+    ? ["話し直し", next.talk === "noor" ? "ヌールさんが決めた夜、テレビ電話で話す。" : "本人が決めた日に、一人ずつ会って話す。", `${next.index}人目／${next.total}人`]
     : next.id === CH5_POST_ENDING.aftercare
       ? ["閉店後のtonari", "最後の一人と話した夜。店に戻る。", ""]
       : ["後日のtonari", "閉店後のtonariで、次の話を読む。", ""];

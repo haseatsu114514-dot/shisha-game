@@ -18,6 +18,23 @@ export const SHAPES = Object.freeze({
     quirk: 'ひと口で熱が動く', quirkNote: '浅く口が開いて、吸うたびに熱が大きく動き、すぐ冷める' }),
 });
 export const SHAPE_IDS = Object.freeze(Object.keys(SHAPES));
+// 陶土で挽ける2系統。従来のセーブと機材IDはすべてストレート。
+export const ROKURO_FAMILIES = Object.freeze(['straight', 'phunnel']);
+export function rokuroKey(shape, family = 'straight') {
+  if (!SHAPE_IDS.includes(shape) || !ROKURO_FAMILIES.includes(family)) return null;
+  return family === 'phunnel' ? shape + '_phunnel' : shape;
+}
+const piecesById = new Map(ROKURO_FAMILIES.flatMap(family => SHAPE_IDS.map(shape =>
+  ['rokuro_' + rokuroKey(shape, family), { shape, family }])));
+export const rokuroShape = id => piecesById.get(id)?.shape;
+export const rokuroFamily = id => piecesById.get(id)?.family ?? null;
+
+/** 焼き上がり見本・装備・温度計は同じ器の藍と朱を使う。 */
+export function rokuroArt(shape, family) {
+  const key = rokuroKey(shape, family);
+  if (!key) return null;
+  return { cool: `bowl_empty_rokuro_${key}.png`, hot: `bowl_empty_rokuro_${key}_hot.png` };
+}
 export const GRADES = Object.freeze(['C', 'B', 'A', 'S']);
 /** 段のクリアの線（どの段も同じ）。play-tiers.js の TIER_GAMES.rokuro.clear と同じ意味 */
 export const ROKURO_CLEAR_GRADE = 'B';
@@ -29,11 +46,14 @@ const pieceRank = piece => TIERS.indexOf(tierOf(piece?.tier)) * GRADES.length + 
 
 /** 焼き上がるハガルの性能。本編も形からこの表で性能を求める（評価・段は記録だけ）。形の分からない結果は null */
 export function hagalSpec(result) {
-  if (!SHAPE_IDS.includes(result?.shape) || !GRADES.includes(result.grade)) return null;
+  const key = rokuroKey(result?.shape, result?.family);
+  if (!key || !GRADES.includes(result.grade)) return null;
+  const family = result.family ?? 'straight';
   const shape = SHAPES[result.shape];
   return {
-    id: `rokuro_${result.shape}`,
-    name: `雲窯の${shape.label}ハガル`,
+    id: `rokuro_${key}`,
+    family,
+    name: `雲窯の${shape.label}${family === 'phunnel' ? 'ファンネル' : 'ハガル'}`,
     shape: result.shape,
     capacity: shape.capacity,
     widthFactor: shape.widthFactor,
@@ -48,7 +68,7 @@ export function hagalSpec(result) {
     warped: !!result.warped,
     grade: result.grade,
     tier: tierOf(result.tier),
-    art: { cool: `bowl_empty_rokuro_${result.shape}.png`, hot: `bowl_empty_rokuro_${result.shape}_hot.png` },
+    art: rokuroArt(result.shape, family),
   };
 }
 
@@ -56,12 +76,9 @@ export const ROKURO_FEE = 3000;
 export const ROKURO_PLACE = Object.freeze({ label: "雲窯 東京工房", area: "池へ抜ける路地", x: 79, y: 59,
   theme: "shop", glyph: "陶", preview: "bg_kumogama_studio" });
 
-const shapesById = new Map(SHAPE_IDS.map(shape => ["rokuro_" + shape, shape]));
-export const rokuroShape = id => shapesById.get(id);
-
 export function kilnPiece(value) {
   const piece = value?.flags?._rokuro_pending;
-  return piece && SHAPE_IDS.includes(piece.shape) && GRADES.includes(piece.grade)
+  return piece && rokuroKey(piece.shape, piece.family) && GRADES.includes(piece.grade)
     && (piece.tier === undefined || TIERS.includes(piece.tier)) && Number.isSafeInteger(piece.readyDay) ? piece : null;
 }
 
@@ -71,8 +88,8 @@ export function workshopOpen(value) {
 
 export function fireRokuro(value, result) {
   if (value.chapter !== 3 || value.slot !== 0 || kilnPiece(value) || !Number.isSafeInteger(value.day)
-    || !SHAPE_IDS.includes(result?.shape) || !GRADES.includes(result.grade)) return false;
-  value.flags._rokuro_pending = { shape: result.shape, grade: result.grade, tier: tierOf(result.tier), warped: result.warped === true, readyDay: value.day + 1 };
+    || !rokuroKey(result?.shape, result?.family) || !GRADES.includes(result.grade)) return false;
+  value.flags._rokuro_pending = { shape: result.shape, family: result.family ?? 'straight', grade: result.grade, tier: tierOf(result.tier), warped: result.warped === true, readyDay: value.day + 1 };
   const plays = value.flags._rokuro_plays;
   value.flags._rokuro_plays = (Number.isSafeInteger(plays) && plays > 0 ? plays : 0) + 1;
   return true;
@@ -82,10 +99,11 @@ export function collectRokuro(value, equip) {
   const piece = kilnPiece(value);
   if (!piece || value.day < piece.readyDay) return false;
   const { shape, grade, warped } = piece;
-  const id = "rokuro_" + shape;
+  const key = rokuroKey(shape, piece.family);
+  const id = "rokuro_" + key;
   const pieces = value.flags._rokuro_pieces || {};
-  if (!GRADES.includes(pieces[shape]?.grade) || pieceRank(piece) > pieceRank(pieces[shape])) {
-    value.flags._rokuro_pieces = { ...pieces, [shape]: { grade, tier: tierOf(piece.tier), warped: warped === true } };
+  if (!GRADES.includes(pieces[key]?.grade) || pieceRank(piece) > pieceRank(pieces[key])) {
+    value.flags._rokuro_pieces = { ...pieces, [key]: { grade, tier: tierOf(piece.tier), warped: warped === true } };
   }
   if (!value.owned.includes(id)) value.owned.push(id);
   if (equip) value.equip.bowl = id;
@@ -93,8 +111,8 @@ export function collectRokuro(value, equip) {
   return true;
 }
 
-/** 受け取る器が、手元の同じ形の器より下（手元の方を残す）か */
+/** 受け取る器が、手元の同じ形・同じ系統の器より下（手元の方を残す）か */
 export function keepsOlderPiece(value, piece) {
-  const held = value?.flags?._rokuro_pieces?.[piece?.shape];
+  const held = value?.flags?._rokuro_pieces?.[rokuroKey(piece?.shape, piece?.family)];
   return GRADES.includes(held?.grade) && pieceRank(held) >= pieceRank(piece);
 }

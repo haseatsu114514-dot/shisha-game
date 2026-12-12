@@ -3,7 +3,7 @@ import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // 好感度MAX → 交友の締めくくり（daily/bonds.js）→ 恋愛の答えを重ねた相手だけ告白（あげは以外は主人公が踏み出すかどうかから）
 // → 付き合う／友達のまま。好感度MAXや訪問回数だけでは告白は起きない（HF05）。
 // 恋人の絆（Lv1〜5）はプライベート（LIMEの誘いで行くデート・恋人とのLIME・恋愛イベント）でだけ深まる。
-// 恋人に自分から会いに行くボタンは置かない（オーナー指定: 恋人とは LIME の誘いや連絡でつながる）。
+// 第5章では、地元にいる日にLIMEからこちらも恋人をデートに誘える。
 // 2人以上と付き合うと、うしろめたさが積もり、大会当日に修羅場が起きる。
 // 文面の正本: 告白=data/dialogue/confession.json、節目=lover_events.json、LIME・デート=remake/data/lover.json
 import { DB, callName, loadConfessionDialogue } from "../core/data.js";
@@ -26,6 +26,7 @@ const STREET = "res://assets/backgrounds/bg_street.png";
 
 const L = () => DB.lover || {};
 const dayTotal = relationshipDayTotal;
+const friendFlag = id => `_friend_${id}`;
 export const isLover = (id) => (state.lovers || []).includes(id);
 // 告白・デート・恋人の節目は仕事を離れた私的な場面（みんとは本名を聞いた後なら「栞さん」と呼ぶ）
 const privateCall = (id) => callName(id, state, { context: "private" });
@@ -41,9 +42,9 @@ export function romanceRouteEligible(id) {
   const finale = state.finales?.[id];
   // あげはの告白は日常の帰り道ではなく、第3章の帰郷後（chapters/ch3-romance-entry.js）だけ。
   if (id === "ageha") return false;
+  if (id === "mashiro" && state.chapter !== 3) return false; // 休日のお茶は第3章の寄り道だけ
   // 第5章で初めて届いた締めくくりでは告白しない（オーナー既定 B・2026-11-02。正本は「恋愛ルートは第3章までに着地」）。
-  // 第5章は夜の告白を出さない（ch5-daily.js の confessions: false）ので、予約（bonds.js の _confession_due）を入れず、
-  // 関係の表示も「告白を選べる」にしない。
+  // 第4章までに始まった恋愛ルートだけは、第5章の地元の夜にも持ち越せる。
   // ただしヌールは、第5章のドバイで迎えた締めくくりでも砂丘の夕日で告白できる（2026-11-07 オーナー決定「ノールの告白は第5章でも可能にする」。
   // 台帳 CHB12 の既定 B をヌールだけ外す）。ヌールの告白は自分の場面（OWN_CONFESSION_SCENE）なので、夜の帰り道の予約は今までどおり入らない。
   if (id !== "noor" && (finale?.chapter || 0) >= NO_CONFESSION_FINALE_CHAPTER) return false;
@@ -63,7 +64,7 @@ export function romanceRouteEligible(id) {
     || !(state.romanceChoices?.bond_q2_samechan?.value > 0))) return false;
   const answers = Object.values(state.romanceChoices || {}).filter((a) => a?.char === id);
   return !!id && finale?.route === "romance" && answers.length > 0 && answers.every((a) => a.value > 0)
-    && !isLover(id) && !state.flags[`_friend_${id}`];
+    && !isLover(id) && !state.flags[friendFlag(id)];
 }
 
 export const romanceRouteOpen = id => romanceRouteEligible(id) && !!DB.dialogues[`confession_${id}`];
@@ -88,8 +89,8 @@ function becomeLovers(id) {
  * 絆の段・記念日の起点・読んだ場面は前のまま。「友達のまま」の印を外して、付き合う処理をもう一度通す
  */
 export function rejoinLover(id) {
-  if (isLover(id) || !state.flags[`_friend_${id}`]) return false;
-  delete state.flags[`_friend_${id}`];
+  if (isLover(id) || !state.flags[friendFlag(id)]) return false;
+  delete state.flags[friendFlag(id)];
   becomeLovers(id);
   return true;
 }
@@ -97,12 +98,16 @@ export function rejoinLover(id) {
 /** 会話に入るたびに呼ばれる（engine の hooks.onEnter）。告白の返事は分岐先の dialogue_id で決まる */
 export function onDialogueEnter(id, dlg) {
   const m = /^confession_(\w+)_(accept|reject)$/.exec(id || "");
+  // ましろの寄り道で友情を選んだ後、古い候補や再読から accept の metadata へ来ても上書きしない。
+  if ((m?.[1] === "mashiro" || dlg?.metadata?.set_romance === "mashiro") && (isLover("mashiro")
+    || state.flags[friendFlag("mashiro")] || state.finales?.mashiro?.route === "friend"
+    || Object.values(state.romanceChoices || {}).some(a => a?.char === "mashiro" && a.value === 0))) return;
   if (m) {
     // この新規ルートは正式な締めくくりからだけ成立。既存の友人/恋人を再読で変更しない。
     if (m[1] === "samechan" && !romanceRouteOpen("samechan")) return;
     if (m[1] === "hiyori" && !romanceRouteOpen("hiyori")) return;
     if (m[2] === "accept") becomeLovers(m[1]);
-    else state.flags[`_friend_${m[1]}`] = true; // 友達のまま（以後この告白は出ない）
+    else state.flags[friendFlag(m[1])] = true; // 友達のまま（以後この告白は出ない）
   }
   const r = dlg?.metadata?.set_romance;
   if (r && (r !== "hiyori" || romanceRouteOpen(r))) becomeLovers(r);
@@ -116,7 +121,7 @@ const gateScene = (id) => ({
   lines: [
     { speaker: "", text: `（……${privateCall(id)}のことを考えると、胸の奥がずっと落ち着かない）` },
     { speaker: "", text: "（この気持ちに、名前をつけるなら——）" },
-    { type: "choice", prompt: "告白について聞かれている", choices: [
+    { type: "choice", prompt: "告白のタイミングについて聞かれている", choices: [
       { text: "今日、想いを伝えよう", next: "go" },
       { text: "……まだ、今は胸にしまっておく", next: "wait" },
     ] },
@@ -165,23 +170,40 @@ export async function maybeConfession(beat, { busyNight = false, companion = nul
 }
 
 async function playNightConfession(beat, { busyNight, companion, current }) {
-  const candidates = [state.flags._confession_due, ...Object.keys(state.finales || {})].filter(nightWalkEligible);
-  if (candidates.some(id => !DB.dialogues[`confession_${id}`])) {
-    // 今夜は誰の告白も起きないと分かる場合、台本の取得も次の機会へ回す。
-    if ((state.flags._confession_wait || 0) > state.day || busyNight && !candidates.includes(companion)) return false;
+  const { flags, finales } = state;
+  const reserved = flags._confession_due;
+  const candidates = [...new Set([reserved, ...Object.keys(finales || {})])].filter(nightWalkEligible);
+  if (!candidates.length) {
+    delete flags._confession_due;
+    delete flags._confession_wait;
+    return false;
+  }
+  // 旧保存の共通の待ち日は、保留した一人だけのもの。予約を替えても本人の待ち日を失わない。
+  const first = candidates[0];
+  if ((!reserved || reserved === first) && Number.isFinite(flags._confession_wait)) {
+    finales[first].waitUntil ??= flags._confession_wait;
+  }
+  flags._confession_due = first;
+  if (finales[first].waitUntil) flags._confession_wait = finales[first].waitUntil;
+  else delete flags._confession_wait;
+
+  // 会った夜はその人だけ。空いた夜は未提示の相手、次に保留が古い相手。並びが同じなら締めくくり順。
+  const available = candidates.filter(id => (!busyNight || companion === id)
+    && (finales[id].waitUntil || 0) <= state.day
+    && (id !== "minto" || flags._minto_name_known || flags._minto_identity_revealed))
+    .sort((a, b) => (finales[a].waitUntil || 0) - (finales[b].waitUntil || 0));
+  if (!available.length) return false;
+  if (available.some(id => !DB.dialogues[`confession_${id}`])) {
     try { await loadConfessionDialogue(); } catch { return false; }
     if (!current() || isPlaying()) return false;
   }
-  let id = state.flags._confession_due;
-  if (id && !nightWalkConfession(id)) { delete state.flags._confession_due; id = null; }
-  // 2人目の恋愛ルートなど、予約の空きを待っていた相手を拾う（締めくくりの順）
-  if (!id) id = Object.keys(state.finales || {}).find(nightWalkConfession) || null;
+  const id = available.find(nightWalkConfession);
   if (!id) return false;
-  state.flags._confession_due = id;
-  // 新規進行は私的な約束の後。旧セーブの紹介済み・本名記録なしは、下の名乗り補完へ進める。
-  if (id === "minto" && !(state.flags._minto_name_known || state.flags._minto_identity_revealed)) return false;
-  if ((state.flags._confession_wait || 0) > state.day || busyNight && companion !== id) return false;
-  delete state.flags._confession_due;
+  if (id === first) {
+    delete flags._confession_due;
+    delete flags._confession_wait;
+  }
+  delete finales[id].waitUntil;
   await beat(companion === id ? "——別れ際、もう少しだけ話したくなった。" : id === "ageha" ? "——と、そのとき。" : `（……${privateCall(id)}の顔が、ふと浮かんだ）`);
   if (!current() || !nightWalkConfession(id)) return false;
   // 恋人がいる時の迷いは、正式な返事の直前に共通VNで確認する。
@@ -191,8 +213,11 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
     await play(gateScene(id), { bg: STREET });
     if (!current()) return false;
     if (!state.flags._confession_go) {
-      state.flags._confession_due = id;
-      state.flags._confession_wait = state.day + 2;
+      finales[id].waitUntil = state.day + 2;
+      if (!flags._confession_due) {
+        flags._confession_due = id;
+        flags._confession_wait = finales[id].waitUntil;
+      }
       save();
       return true;
     }
@@ -228,7 +253,7 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
 
 let milestonePlaying = false;
 
-/** 恋人の最初の節目（Lv1＝初めてのデート）を読了済みか。デートの誘いはこれが済んでから届く（#4440 B-B15）。 */
+/** 恋人の最初の節目（Lv1＝初めてのデート）が済んだら、通常のデートに切り替える。 */
 const firstLoverDateSeen = (id) => (state.loverEventsSeen || []).includes(`lover_${id}_lv1`);
 
 /**
@@ -291,26 +316,34 @@ export async function playLoverMilestone(id, { signal = null, home } = {}) {
 }
 
 /** デート（LIMEの誘いを受けた時間帯に呼ぶ）。行き先はデート回数でローテーション */
-export async function playDate(id) {
-  if (id === "samechan") return playSamechanDate();
+export async function playDate(id, { first = false, venueOpen = null } = {}) {
+  if (id === "samechan") return playSamechanDate({ venueOpen });
+  const owner = state, day = state.day;
+  // 初デートは通常デートに重ねない。既読で再開した場合は予約の精算だけに戻す。
+  if (first) {
+    if (!isLover(id)) return false;
+    if (firstLoverDateSeen(id)) return true;
+    if (!await playLoverMilestone(id) || state !== owner || day !== state.day) return false;
+    state.lastDate[id] = day;
+    addStamina(-10);
+    return true;
+  }
   const sc = (L().dates || {})[id];
   if (!sc) {
     console.error(`[romance] Missing date scene for ${id}`);
     return false;
   }
-  // Lv1（初めてのデート）が未読なら、デートより先に節目を読む。誘いの段階でも止めているが、
-  // 旧セーブに残った誘いなど、ここへ直接来た場合の保険（#4440 B-B15）
+  // 旧セーブに残った通常デートで Lv1 が未読なら、先に節目を読む（#4440 B-B15）
   if (!firstLoverDateSeen(id)) return playLoverMilestone(id);
-  const owner = state, day = state.day;
   await prepareLoveAffinity([id]);
   if (state !== owner || state.day !== day || !isLover(id) || isPlaying()) return false;
-  const venue = dateVenue(id);
+  const venue = dateVenue(id, null, venueOpen);
   const restorePrivate = privateBondScope();
   try {
     const result = await play(dateScene(id, venue), { growthScene: true });
     if (state !== owner || !result || result.cancelled) return false;
     state.lastDate[id] = state.day;
-    advanceDateTopic(id); // 読了時に次の回へ進める（話題・いつものデート。#4030・LDS01）
+    advanceDateTopic(id, state, venue); // 完読した店と次の話題を一緒に記録
     gainAffinity(id, 10);
   } finally { restorePrivate(); }
   // プチ修羅場（恋人が2人以上・一度きり）: 着信・気づきかけ・帰り道の誤爆。デートの場所のまま読み、報酬は無い
@@ -357,7 +390,7 @@ export const hometownDateOpen = (id, value = state) => !awayFromHome(value)
 // 恋人の連絡の塩梅（2026-10-31 オーナー「恋人とかはたまに連絡きて欲しい」「ストレスになるレベルで連絡きてる」LM01〜03）
 // - 朝のひとことは3日おき・返事なし（読むだけ）。恋人が何人いても朝に1通まで（長く届いていない恋人から）。
 //   日常の朝は、朝の枠が埋まって届かなかったら次の朝へ回る（LM09。全体の配分は lime-pacing.js）
-// - デートの誘いは恋人全員あわせて LOVER_INVITE_GAP 日に1回まで（長く会っていない恋人から）
+// - 通常のデートの誘いは恋人全員あわせて LOVER_INVITE_GAP 日に1回まで。初回と延期の相談は別に扱う。
 // - 朝のひとことの2回に1回は、短い一言とスタンプ（lover.json の morningStamp）
 export const LOVER_MORNING_GAP = 3;
 export const LOVER_INVITE_GAP = 4;
@@ -373,6 +406,50 @@ const visitingTokyo = (id, value = state) => (value?.tokyoVisits?.plans || []).s
 function apartFrom(id, home, value = state) {
   if (TOKYO_LOVERS.includes(id) && (value?.chapter || 1) >= 3) return home || value?.flags?._ch2_region === "dubai";
   return !home && !visitingTokyo(id, value);
+}
+
+// 恋人と会う日。通常は4日おき。初デートは私用アカウントの挨拶の次から、延期の相談は2日後から。
+const isDateOffer = i => i.msg?.lover && i.msg.type === "invitation";
+const dateOffers = () => (state.inbox || []).filter(isDateOffer);
+const introDue = id => L().privateAccount?.[id] && !state.limeRead.includes(`_lover_private_account_${id}`);
+function dateOffer(id, { fixedNight, anniversary = null, manual = false, offers = dateOffers() } = {}) {
+  if (!hometownDateOpen(id) || !isLover(id) || state.pendingInvite || state.flags?._story_shuraba_unresolved
+    || departurePrep(state) || (state.chapter || 1) < 5 && chapterDay(state) >= 14 || introDue(id)) return null;
+  if (id === "samechan" && !samechanDateReady()) return null;
+  const first = id !== "samechan" && !firstLoverDateSeen(id);
+  if (first && !L().firstDate?.[id]) return null;
+  const schedule = dateSchedule(id, { fixedNight });
+  if (!schedule || (manual && state.slot > (schedule.time_slot === "night" ? 1 : 0))) return null;
+  const prev = offers.findLast(i => i.msg.sender === id);
+  const lastInvite = prev?.day ?? -99;
+  const retry = prev?.result === "postponed" || prev?.needsResend === true;
+  if (state.day - lastInvite < (retry ? 2 : first ? 3 : 1)) return null;
+  // 延期が続くときは3日あけ、ほかの恋人にも順番を回す。延期した一人の再提案で全員の枠を埋めない。
+  const twice = offers.at(-1)?.result === "postponed" && offers.at(-2)?.result === "postponed";
+  const wait = first && !prev ? 1 : twice ? 3 : retry ? 2 : LOVER_INVITE_GAP;
+  if (!manual && state.day - (offers.at(-1)?.day ?? -99) < wait) return null;
+  const maxed = (state.loveLevel[id] || 0) >= 5;
+  const gap = id === "samechan" ? samechanDateGap() : state.day - (state.lastDate[id] ?? -9);
+  if (!first && gap < (maxed ? 5 : 3)) return null;
+  const chapterKey = id === "samechan" ? `_c${state.chapter || 1}` : "";
+  const key = anniversary?.id || `_date_inv_${id}${chapterKey}_d${state.day}`;
+  if (state.limeRead.includes(key)) return null;
+  const time = schedule.time_slot;
+  const opening = L().inviteOpening?.[id]?.[time]
+    || (time === "noon" ? "今日はお休み。午後に会えたらうれしいな" : "今日は仕事を終えてから、少し会える？");
+  const messages = anniversary ? [...anniversary.messages, first ? L().firstDate[id][time] : L().anniversaryInvite?.[id]?.[time] || opening]
+    : first ? [L().firstDate[id][time]] : [opening, ...((maxed && L().inviteLinesMax?.[id]) || L().inviteLines?.[id] || [])];
+  return { first, lastInvite, anniversary, msg: {
+    id: key, sender: id, type: "invitation", lover: true, ...schedule, messages,
+    accept_event: first ? `date_first_${id}` : `date_${id}`,
+    decline_response: { text: L().declineLines?.[id] || "また今度ね" },
+  } };
+}
+
+/** 第5章のLIMEから自分で誘える相手。未読・ほかの約束など共通の制限は端末側で確かめる。 */
+export function manualDateInvite(id) {
+  if (state.chapter !== 5 || state.phase !== "daily" || !["home", "widehanga"].includes(state.flags?._ch2_region || "home")) return null;
+  return dateOffer(id, { manual: true })?.msg || null;
 }
 
 /**
@@ -396,11 +473,8 @@ export function loverMessages({ tournamentDay = false, fixedNight = () => false,
   const phase = L().limePhase || {};
   const invites = [];
   const mornings = [];
-  // 恋人全員で分け合う誘いの間隔。届いた日で数えるので、断っても見送っても連日には来ない
-  // 修羅場が未解決のあいだ（第5章の打ち上げ・PTY02 の謝罪 shuraba_accountability が立てる印）は誰からも誘われない
-  // （story-routes.js の selectStoryEvening・tokyo-visits.js と同じ。個別の話し合いが済むまで解除しない）
-  const inviteOpen = invitations && !departurePrep(state) && !state.flags?._story_shuraba_unresolved
-    && state.day - lastInboxDay((i) => i.msg?.lover && i.msg.type === "invitation") >= LOVER_INVITE_GAP;
+  const offers = dateOffers();
+  const lastSender = offers.at(-1)?.msg.sender;
   for (const id of state.lovers || []) {
     if (id === "samechan" && (state.chapter || 1) < 2) continue;
     if (exclude.includes(id)) continue;
@@ -417,43 +491,20 @@ export function loverMessages({ tournamentDay = false, fixedNight = () => false,
     // 付き合って最初の朝: 私用のLIMEからの最初のひとこと（みんと＝お仕事用とは別の「栞」・HF11）
     const intro = (L().privateAccount || {})[id];
     const introId = `_lover_private_account_${id}`;
-    if (intro && !read(introId)) {
+    if (introDue(id)) {
       out.push(chat(id, introId, intro));
       continue;
     }
     // 記念日（付き合って10日ごと）。離れた街にいる日は「帰ってきてからお祝い」の文面（無い恋人はいつもの文面）
     const n = dayTotal() - (state.loverSince[id] ?? dayTotal());
     const anniv = (!home && (L().anniversary_away || {})[id]) || (L().anniversary || {})[id];
-    if (n > 0 && n % 10 === 0 && anniv && !read(`_lover_anniv_${id}_n${n}`)) {
-      const v = { m: anniv.m.map((t) => typeof t === "string" ? t.replace("{n}", n) : { sender: id, ...t }), r: anniv.r };
-      out.push(chat(id, `_lover_anniv_${id}_n${n}`, v));
-      continue;
-    }
-    // デートの誘い（数日おき。絆がMAXになっても頻度を落として続く）。恋人全員で1回分の枠を分け合う
-    // 最初の節目（Lv1＝初めてのデート）が未読の恋人には、まだ誘いを出さない。デートが節目より
-    // 先に来ると「初めてのデート」の前提が崩れるため（#4440 B-B15。サメちゃんは専用デートと
-    // samechanDateReady の側で順序を持つので除く）
-    const maxed = (state.loveLevel[id] || 0) >= 5;
-    const last = state.lastDate[id] ?? -9;
-    const invId = `_date_inv_${id}${chapterKey}_d${state.day}`;
-    const schedule = dateSchedule(id, { fixedNight });
-    const gap = id === "samechan" ? samechanDateGap() : state.day - last;
-    // 大会のある章は大会の前日まで。第5章は勝負の日の朝で日常が終わるので、日数で止めない（IR16）
-    const beforeFinal = (state.chapter || 1) >= 5 || chapterDay(state) < 14;
-    if (inviteOpen && schedule && hometownDateOpen(id) && gap >= (maxed ? 5 : 3) && beforeFinal && !read(invId)
-      && (id === "samechan" || firstLoverDateSeen(id))
-      && (id !== "samechan" || samechanDateReady() && state.pendingInvite?.event !== "date_samechan")) {
-      const lastInvite = lastInboxDay((i) => i.msg?.lover && i.msg.type === "invitation" && i.msg.sender === id);
-      invites.push({ gap, lastInvite, msg: {
-        id: invId, sender: id, type: "invitation", lover: true,
-        ...schedule,
-        accept_event: `date_${id}`,
-        messages: [(L().inviteOpening || {})[id]?.[schedule.time_slot]
-          || (schedule.time_slot === "noon" ? "今日はお休み。午後に会えたらうれしいな。" : "今日は仕事を終えてから、少し会える？"),
-          ...((maxed && (L().inviteLinesMax || {})[id]) || (L().inviteLines || {})[id] || []).slice()],
-        decline_response: { text: (L().declineLines || {})[id] || "また今度ね" },
-      } });
-    }
+    const annivId = `_lover_anniv_${id}_n${n}`;
+    const anniversary = n > 0 && n % 10 === 0 && anniv && !read(annivId)
+      ? chat(id, annivId, { m: anniv.m.map(t => typeof t === "string" ? t.replace("{n}", n) : t), r: anniv.r }) : null;
+    const offer = invitations && dateOffer(id, { fixedNight, anniversary, offers });
+    if (offer) invites.push(offer);
+    // 会えない人にもお祝いは伝える。誘いが選ばれた人だけ、同じ記念日の一通を約束に差し替える。
+    if (anniversary) { out.push(anniversary); continue; }
     // 朝のひとこと（3日おき・キャラごとに位相をずらす・返事なし）。誘いの枠を取れなかった恋人もこちらへ
     // 地元で会う前提のひとこと（hometown）は、はじめが地元にいる朝だけ。離れた街にいる朝は、離れている前提の
     // ひとこと（morning_away）も混ぜる（東京へ会いに来ている恋人には混ぜない）
@@ -473,9 +524,15 @@ export function loverMessages({ tournamentDay = false, fixedNight = () => false,
       mornings.push({ id, last: lastMorning, msg: chat(id, msgId, v) }); // v に r が無いので返事なし
     }
   }
-  // 誘いは1通だけ（いちばん長く会っていない恋人。同じなら誘いが届いたのが古い恋人）。枠を取れなかった恋人は朝のひとことへ回る
-  const invite = invites.sort((a, b) => b.gap - a.gap || a.lastInvite - b.lastInvite)[0]?.msg;
-  if (invite) out.push(invite);
+  // 前回断られた人が枠を取り続けないよう、会った日でなく誘った日を使う。
+  // 初デートの初回を最優先。ほかの候補がいる朝は同じ相手を一巡休ませる。
+  const priority = a => a.first && a.lastInvite === -99 ? 4 : a.msg.sender === lastSender ? 0
+    : a.first ? 3 : a.anniversary ? 2 : 1;
+  const invite = invites.sort((a, b) => priority(b) - priority(a) || a.lastInvite - b.lastInvite)[0];
+  if (invite) {
+    if (invite.anniversary) out.splice(out.indexOf(invite.anniversary), 1);
+    out.unshift(invite.msg);
+  }
   const morning = mornings.filter((c) => !out.some((m) => m.sender === c.id)).sort((a, b) => a.last - b.last)[0]?.msg;
   if (morning) out.push(morning);
   return out;

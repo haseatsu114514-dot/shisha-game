@@ -208,6 +208,8 @@ const cover = dialogues[routes.conflict.aftercare];
 assert.deepEqual(cover.lines[0], { type: "condition", condition_type: "flag", flag: "_ch5_party_sumi_cover", next_true: "intro_party", next_false: "intro_ending" });
 assert.match(cover.branches.intro_party[0].text, /^みんなが帰ったあとのtonariで/);
 assert.match(cover.branches.intro_ending[0].text, /^最後の一人と話した夜/);
+assert.doesNotMatch(cover.branches.said_mashiro[0].text, /ムカイ|mukai|東京/, "Mashiro has just left tonari in person");
+assert(lineTexts("shuraba_rio").some(text => text.includes("説明して")), "Rio actually asks before quoting herself later");
 // 締めの場面にもスミさんの縦の絵を一枚（#4690。Codex 生成の候補3案からオーナーが B を採用）。
 // 導入の分岐には置かず、条件行の直後（スミさんの第一声と同時）に出して、場面の最後で閉じる。
 const sumiCg = "cg_ch5_shuraba_sumi";

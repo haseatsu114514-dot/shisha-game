@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits } from "./support.mjs";
 import { travelToCity as travel } from "./station_helpers.mjs";
-import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 import { rollTrpgCheck, startTrpgStory, turnToTrpgBook, waitForTrpgTable } from "./trpg_start.mjs";
 const shots = process.env.COMPARISON_DIR;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -68,31 +68,40 @@ async function tierRow(page) {
     name: node.querySelector(".axe-bar-tier-name").textContent, lock: node.querySelector(".axe-bar-tier-lock")?.textContent || null,
     disabled: node.disabled, pressed: node.getAttribute("aria-pressed") === "true" })));
 }
+const vertical = page => page.evaluate(() => document.documentElement.dataset.vt === "on");
 async function go(page, id) {
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]')); // #796: 新ピンの解錠演出中は選択を受け付けない
-  await hit(page, "pin-" + id); await hit(page, "map-go");
-  await page.locator(t(id === "axe_bar" ? "axe-bar-practice" : "trpg-campaign-notice")).waitFor();
+  if (await vertical(page)) {
+    // 縦画面ではスミの説明を閉じ、表示中の地図から店を選んで決定する。
+    if (!await page.evaluate(() => spotCore.state.flags._vertical_map_tutorial_done)) await hit(page, "vt-map-tutorial-skip");
+    await hit(page, "vt-chip-wide");
+    await page.locator(".vt-map.overview").waitFor();
+    await hit(page, "vt-pin-" + id);
+    await page.locator(`.vt-pin[data-spot="${id}"][aria-current="true"]`).waitFor({ state: "attached" });
+    await hit(page, "vt-a");
+  } else {
+    await hit(page, "pin-" + id); await hit(page, "map-go");
+  }
+  if (id !== "rest") await page.locator(t(id === "axe_bar" ? "axe-bar-practice" : "trpg-campaign-notice")).waitFor();
 }
 async function phase(page, phase) { await page.waitForFunction(p => document.querySelector('[data-test="axe-game"]')?.dataset.phase === p, phase); }
 // Drive the new default with real board taps and a real mouse/touch drag; never inject scores.
-async function aimAxe(page, touch = false) {
+async function aimAxe(page, touch = false, aim = .5) {
   assert.equal(await page.locator('[data-test="axe-game"]').getAttribute('data-input-mode'), 'tap-pull');
   // 2026-11-13: 狙いは的のタップで横→縦の針を止める（投げる時だけ上へ弾く）。レッスンの説明が開いたらそこで止まる
-  await stanceAt(page, { touch });
+  await stanceAt(page, { touch, x: aim, y: aim });
   if (!await page.locator('[data-test="axe-coach"]').count()) await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'power');
 }
-async function pullAxe(page, touch = false, power = .62) {
-  // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、power になる速さで弾く（axe_flick_input.mjs）。
-  await flickFromHandle(page, { touch, power });
+async function pullAxe(page, touch = false) {
+  await flickFromHandle(page, { touch });
   await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'result');
-  const actual = Number(await page.locator('[data-test="axe-game"]').getAttribute('data-power'));
-  assert(Math.abs(actual - power) < .06, `actual flick power ${actual} must match the gesture ${power}`);
+  await assertAxeStuck(page);
 }
 async function finishAxe(page, count, confirm = true, aimed = false) {
   const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
   for (let i = 0; i < count; i++) {
-    await phase(page, "choice"); await aimAxe(page, touch);
-    await pullAxe(page, touch, aimed ? .62 : .3);
+    await phase(page, "choice"); await aimAxe(page, touch, aimed ? .5 : .96);
+    await pullAxe(page, touch);
     await hit(page, "axe-action");
   }
   await phase(page, "summary");
@@ -167,8 +176,12 @@ await suite("play-spots", async runCheck => {
     await capture(page, label + "-axe-entry");
     assert.deepEqual(await value(page), before);
     await hit(page, "axe-bar-" + mode); await phase(page, "choice");
-    assert.equal(await page.locator(".axe-companion").count(), 0, "Solo must not reveal an unmet character");
-    await assertFits(page, ".axe-game button:visible");
+    assert.equal(await page.locator(".axe-rush .dialogue.solo").count(), 1);
+    assert.equal(await page.locator(".axe-rush .bubble, .axe-rush .cut img").count(), 0, "Solo must not reveal an unmet character");
+    await assertFits(page, ".axe-rush button:visible:not(.board)");
+    // The transparent effects canvas extends below the square for the hanging grip. The target fills the tap area.
+    await assertFits(page, ".axe-rush .board canvas:first-child");
+    assert.deepEqual(await page.locator(".axe-rush .board").boundingBox(), await page.locator(".axe-rush .board canvas:first-child").boundingBox());
     await finishAxe(page, count, false, aimed);
     await capture(page, label + "-axe-result");
     await page.evaluate(() => {
@@ -188,7 +201,7 @@ await suite("play-spots", async runCheck => {
     await capture(page, label + "-axe-return");
     assert.deepEqual(after.affinity, before.affinity); assert.deepEqual(after.met, before.met); assert.deepEqual(after.story, before.story);
     for (const key of ["hiyoriFlags", "lovers", "relationshipMemories"]) assert.deepEqual(after[key], before[key]);
-    // #3779 新しい保存の10投は初級（レク）。初級のクリアは10投の B 以上だけで、3投練習・B に届かない10投（弱い投げで全部落とす）は数えない
+    // #3779 新しい保存の10投は初級（レク）。初級のクリアは10投の B 以上だけで、3投練習・B に届かない10投（得点圏の外に当てる）は数えない
     assert.equal(after.records[mode].last.division, "rec");
     const passedB = mode === "league" && after.records.league.last.total / after.records.league.last.maximum >= .45;
     if (aimed && mode === "league") assert(passedB, `Aimed 10 throws reach B at REC (${after.records.league.last.total} points)`);
@@ -272,8 +285,15 @@ await suite("play-spots", async runCheck => {
     await finishAxe(page, 3); await page.locator(map).waitFor();
     const after = await value(page);
     assert.equal(after.money, before.money - 3000); assert.equal(after.records.practice.plays, 1);
-    // Next night the paid game opens directly.
-    await page.evaluate(() => { spotCore.state.slot = 1; });
+    // 昼の地図はバーが閉じている。家で1枠休んで夜の地図から再入店する。
+    await go(page, "rest");
+    await page.waitForFunction(() => spotCore.state.slot === 1 || document.querySelector('[data-test="venue-invite-go"]'));
+    if (await page.locator(t("venue-invite-go")).count()) {
+      if (await vertical(page)) await page.locator(".vt-shell").getByText("そのまま向かう", { exact: true }).click();
+      else await hit(page, "venue-invite-go");
+      await page.waitForFunction(() => spotCore.state.slot === 1);
+    }
+    await page.locator(map).waitFor();
     await go(page, "axe_bar"); await hit(page, "axe-bar-practice");
     await page.locator('[data-test="axe-game"][data-tutorial="false"][data-phase="choice"]').waitFor();
     assert.equal(await page.locator('[data-test="axe-coach"]').count(), 0, "The owner's lesson runs only once");
@@ -300,7 +320,8 @@ await suite("play-spots", async runCheck => {
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(label + "-axe-summary-cancel-is-uncommitted", async page => {
       await setup(page); const before = await value(page);
-      await go(page, "axe_bar"); await hit(page, "axe-bar-practice");
+      await go(page, "axe_bar");
+      await hit(page, "axe-bar-practice");
       await finishAxe(page, 3, false);
       assert.deepEqual(await value(page), before, "Scored throws are not a committed venue result before confirmation");
       await hit(page, "axe-cancel"); await page.locator(map).waitFor();

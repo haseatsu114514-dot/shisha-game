@@ -4,7 +4,11 @@
 // 動きを減らす設定では省く（背景を替える mid() だけは呼ぶ）。SKIP中は省かず最後まで見せる（#1081 H05・一度きりの演出を飛ばして見逃さない）。
 import { state, config } from "./state.js";
 import { DB } from "./data.js";
-import { reducedMotion } from "./transition-kit.js";
+import { move, reducedMotion } from "./transition-kit.js";
+import { holdCover } from "./transitions.js";
+import { mountMotion } from "./motion-frame.js";
+import { el, sleep } from "./util.js";
+import { SE } from "./audio.js";
 import { motionVariant } from "./mg-kit.js";
 import { withSceneLoading } from "./ui.js";
 
@@ -23,7 +27,6 @@ const shift = () => import("../motions/shift.js");
 const shark = () => import("../motions/shark.js");
 const sketch = () => import("../motions/sketch.js");
 const lime = () => import("../motions/lime.js");
-const train = () => import("../motions/train.js");
 const shinkansen = () => import("../motions/shinkansen.js");
 const purikura = () => import("../motions/purikura.js");
 const plane = () => import("../motions/plane.js");
@@ -105,9 +108,40 @@ async function ride(load, mid, opts, scene = null) {
   else await mid?.();
 }
 
-/** 電車に乗る（Issue #891・作り直し TMG54）。mid(): 車両が覆っている間に次の背景へ替える。tone: "day"|"night"（省略で今の時間帯） */
+/** 在来線。縦の車窓で覆っている間に背景を交換する。絵を用意できない場合も、暗転と走行音で続行。 */
 export async function trainRide(mid, opts = {}) {
-  await ride(train, mid, opts, "train");
+  if (omitMotion() || window.__remake?.vnTest?.turbo) { await mid?.(); return; }
+  const owner = state;
+  const node = el("div.scene-curtain", {
+    "aria-hidden": "true", dataset: { transition: "train-fade" },
+    style: { background: "#000", opacity: 0 },
+  });
+  const mounted = mountMotion(node, { portrait: true });
+  const release = holdCover();
+  try {
+    if (mounted.frame.portrait) {
+      const tone = opts.tone ?? (owner?.slot ? "night" : "day");
+      const to = opts.to ?? (opts.from === "widehanga" ? "home" : "widehanga");
+      try {
+        const mod = await Promise.race([import("../motions/local-train.js"), sleep(400)]);
+        if (state !== owner) return;
+        if (mod) node.append(mod.localTrain({ tone, to, height: mounted.frame.H }));
+      } catch (e) { console.warn("車窓を省略します", e); }
+    }
+    await move(node, [{ opacity: 0 }, { opacity: 1 }], 180, { easing: "ease" });
+    // タイマーが描画より先に終わっても、背景を替える前に黒で覆う。
+    node.style.opacity = "1";
+    for (const animation of node.getAnimations()) animation.cancel();
+    if (state !== owner) return;
+    const rideMs = 1340;
+    SE.train(rideMs / 1000);
+    await Promise.all([mid?.(), sleep(rideMs)]);
+    await move(node, [{ opacity: 1 }, { opacity: 0 }], 220, { easing: "ease" });
+  } finally {
+    node.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    mounted.remove();
+    release();
+  }
 }
 
 /** 新幹線に乗る（Issue #1059）。mid(): 車窓が覆っている間に次の背景へ替える。

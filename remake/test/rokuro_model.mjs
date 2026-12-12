@@ -1,11 +1,11 @@
 // ろくろ（陶芸のミニゲーム・remake/previews/rokuro/model.mjs）の仕組み: 5工程の進み方、失敗（崩れ・底抜け・ねじれ）、
 // 評価と、焼き上がるハガルの性能（形ごとの表。評価・段は記録だけ）、段（初級・中級・上級）の難しさとクリア、本編が受け取る結果の検査。
 // node remake/test/rokuro_model.mjs
-import { workshopOpen, fireRokuro, collectRokuro, keepsOlderPiece } from '../js/core/rokuro.js';
+import { ROKURO_FAMILIES, rokuroArt, rokuroKey, rokuroShape, rokuroFamily, kilnPiece, workshopOpen, fireRokuro, collectRokuro, keepsOlderPiece } from '../js/core/rokuro.js';
 import { EQUIP_WIDTH_FACTORS } from '../js/craft/temperature-model.js';
 import assert from 'node:assert/strict';
 import {
-  STEPS, SPEED_BANDS, CENTER, OPEN, PULL, SHAPES, SHAPE_IDS, WARP_LINE, TIERS, TIER_PARAMS, rokuroCleared,
+  STEPS, SPEED_BANDS, MAX_RPM, wallProgress, CENTER, OPEN, PULL, SHAPES, SHAPE_IDS, WARP_LINE, TIERS, TIER_PARAMS, rokuroCleared,
   createThrow, step, throwResult, hagalSpec, readRokuroResult, gradeFor, nearestShape, pilotInput, totalScore, pullAccuracy,
 } from '../previews/rokuro/model.mjs';
 
@@ -67,6 +67,36 @@ for (const shape of SHAPE_IDS) {
   run(slow, 2.5, hold(0.3));
   assert(slow.wobble > fast.wobble + 0.2, `回転が遅いと芯が出にくい（${slow.wobble.toFixed(2)} / ${fast.wobble.toFixed(2)}）`);
   assert(fast.wobble < 1 && CENTER.done > 0);
+}
+
+
+// 回転と土の進みが一致する。停止したままでは芯出し・くぼみ・挽き上げ・コテは進まない。
+{
+  const s = createThrow();
+  run(s, 4, { press: true });
+  assert.deepEqual([s.angle, s.wobble, s.collapses], [0, 1, 0]);
+  step(s, DT, { pedal: 1 });
+  assert(Math.abs(s.angle - s.speed * MAX_RPM / 60 * Math.PI * 2 * DT) < 1e-8);
+  for (const stage of ['open', 'pull', 'shape']) {
+    const state = advanceTo(stage);
+    run(state, 4, { pedal: 0 });
+    const before = [state.depth, state.shapeX, wallProgress(state)];
+    run(state, 3, () => ({ press: true, pedal: 0, handX: state.stepTime / 10, handY: 0.4 }));
+    assert.deepEqual([state.depth, state.shapeX, wallProgress(state)], before, stage);
+    assert.equal(state.step, stage);
+  }
+}
+
+// 輪を待つだけでは土が上に伸びない。指を上げて止めると、その分だけ高さが変わる。
+{
+  const state = advanceTo('pull'), pedal = mid('pull');
+  run(state, .6, { pedal });
+  run(state, .4, { pedal, press: true, handY: .1 });
+  assert.equal(wallProgress(state), 0);
+  run(state, .25, { pedal, press: true, handY: .6 });
+  assert.equal(wallProgress(state), .5);
+  run(state, .25, { pedal, press: true, handY: .55 });
+  assert.equal(wallProgress(state), .5);
 }
 
 // 3. 工程の切り替わり: 押したままでは次の操作が始まらない（いったん離してから）
@@ -328,6 +358,13 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
     step(s, DT);
   }
   assert.equal(s.step, 'shape');
+  for (const [from, to, id] of [[0, -.55, 'tsutsu'], [-.55, .55, 'hira'], [.55, .08, 'wan']]) {
+    step(s, DT, { press: true, handX: from });
+    step(s, DT, { press: true, handX: to });
+    step(s, DT, { handX: to });
+    assert.equal(s.step, 'shape', '初級は指を離した後も見比べられる');
+    assert.equal(s.shapeX, SHAPES[id].x);
+  }
   step(s, DT, { shapeChoice: 'hira' });
   assert.equal(s.step, 'cut');
   assert(s.speed > 0.05, 'タップ時はまだろくろが回っている');
@@ -357,6 +394,68 @@ assert(WARP_LINE > 0 && WARP_LINE < 1);
   s.flags._rokuro_pending = { shape: 'wan', grade: 'A', warped: false, readyDay: s.day };
   assert(collectRokuro(s, false));
   assert.equal(s.flags._rokuro_pieces.wan.tier, 'normal');
+}
+
+// 指を止めると力が安定する。深さは指定したところで止まり、戻しても穴は埋まらない。
+{
+  const s = createThrow('normal');
+  run(s, 12, { pedal: mid('center') });
+  run(s, 2, { pedal: mid('center'), press: true, squeeze: .61 });
+  assert(Math.abs(s.pressure - .61) < .01 && s.wobble < .65);
+  run(s, 3, { pedal: mid('center'), press: true, squeeze: .61 });
+  assert.equal(s.step, 'open');
+  assert.equal(s.depth, 0);
+  assert.equal(s.scores.center, 100, '手順を読む間は減点しない');
+  run(s, .6, { pedal: mid('open') });
+  run(s, 1.2, { pedal: mid('open'), press: true, dig: .45 });
+  assert.equal(s.depth, .45);
+  run(s, .4, { pedal: mid('open'), press: true, dig: .2 });
+  assert.equal(s.depth, .45);
+  run(s, 1.6, { pedal: mid('open'), press: true, dig: .82 });
+  run(s, .1, { pedal: mid('open') });
+  assert.equal(s.step, 'pull');
+  assert.equal(s.scores.open, 100);
+}
+
+// 3つの形を2系統で作り分ける。段と最高評価は形と系統の組みごとに保存する。
+{
+  assert.deepEqual(ROKURO_FAMILIES, ['straight', 'phunnel']);
+  const v = { chapter: 3, slot: 0, day: 40, flags: {}, owned: [], equip: {} };
+  for (const shape of SHAPE_IDS) {
+    for (const family of ROKURO_FAMILIES) {
+      const s = createThrow('easy', family), memory = {};
+      run(s, 60, state => pilotInput(state, shape, memory));
+      const r = readRokuroResult(JSON.parse(JSON.stringify(throwResult(s))));
+      const key = family === 'phunnel' ? shape + '_phunnel' : shape;
+      assert.equal(rokuroKey(shape, family), key);
+      assert.equal(r.family, family);
+      assert.equal(r.hagal.id, 'rokuro_' + key);
+      assert.equal(r.hagal.art.cool, 'bowl_empty_rokuro_' + key + '.png');
+      assert.equal(rokuroShape(r.hagal.id), shape);
+      assert.equal(rokuroFamily(r.hagal.id), family);
+      assert(!keepsOlderPiece(v, r));
+      assert(fireRokuro(v, r));
+      v.flags = JSON.parse(JSON.stringify(v.flags));
+      assert.equal(kilnPiece(v).family, family);
+      v.day++;
+      assert(collectRokuro(v, true));
+      assert.equal(v.equip.bowl, r.hagal.id);
+      assert(keepsOlderPiece(v, r));
+      assert.equal(v.flags._rokuro_pieces[key].grade, r.grade);
+      for (const invalid of ['silicone', 'silicone_bowl', 'unknown', null, {}, '']) {
+        const bad = { ...throwResult(s), family: invalid };
+        assert.equal(readRokuroResult(bad), null);
+        assert.equal(hagalSpec(bad), null);
+        assert.equal(rokuroArt(shape, invalid), null);
+        assert.equal(fireRokuro(v, bad), false);
+        assert.equal(kilnPiece({ flags: { _rokuro_pending: { ...bad, readyDay: v.day } } }), null);
+      }
+    }
+  }
+  assert.equal(v.owned.length, 6);
+  assert.equal(Object.keys(v.flags._rokuro_pieces).length, 6);
+  assert.throws(() => createThrow('easy', 'silicone'), RangeError);
+  assert.equal(rokuroFamily('silicone_bowl'), null);
 }
 
 console.log('rokuro model ok');

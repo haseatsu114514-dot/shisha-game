@@ -1,0 +1,217 @@
+/* 試遊の雑念よけ。縦版の盤の寸法決定も同じ枠を測るため、見えない測定用の .vtc にも適用する。 */
+.vtc[data-step="dodge"] {
+  --astra-top: calc(max(1.3 * var(--u), env(safe-area-inset-top, 0px)) + 14.9 * var(--u));
+  --action-size: min(10.5 * var(--u), var(--cp) * .39);
+  /* 右のボタン2段・段の隙間と「？」の一列分を盤の下に残す。 */
+  --astra-end: calc(var(--safe-b) + var(--low) + 2 * var(--action-size) + 5.8 * var(--u));
+  --astra-gold: #ffce84;
+}
+.vtc[data-step="dodge"] > .vtc-pic {
+  height: calc(100% - var(--astra-end) + var(--u));
+  background: radial-gradient(ellipse at 50% 28%, #302838, #101321 62%, #100c19);
+}
+.vtc[data-step="dodge"] .vtc-dodge-arena {
+  inset: var(--astra-top) calc(1.2 * var(--u)) var(--u);
+  overflow: visible;
+}
+.vtc[data-step="dodge"] .vtc-count {
+  top: calc((var(--astra-top) + 100% - var(--astra-end)) / 2 - 3.25 * var(--u));
+}
+
+/* 残り時間は本編の時計の文字を読みやすい書体で表示する。 */
+.vtc[data-step="dodge"] .astra-status {
+  position: absolute;
+  inset: auto 0 100%;
+  height: calc(6.2 * var(--u));
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: center;
+  color: #fff4df;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.15;
+  pointer-events: none;
+}
+.vtc[data-step="dodge"]:has(.vtc-rank-light[data-grade^="SS"]) .astra-status {
+  background:linear-gradient(transparent,#100f27b8 22% 85%,#100f2733);
+  text-shadow:0 1px 3px #090719;
+}
+.astra-status > div { position: relative; }
+.astra-status > div:nth-child(2)::before, .astra-status > div:nth-child(2)::after {
+  content: "";
+  position: absolute;
+  height: 90%;
+  width: 1px;
+  left: 0;
+  top: 5%;
+  background: linear-gradient(transparent, #ffe3aeaa, transparent);
+}
+.astra-status > div:nth-child(2)::after { right: 0; left: auto; }
+.astra-status small {
+  display: block;
+  margin-bottom: calc(.28 * var(--u));
+  color: var(--astra-gold);
+  font-size: calc(1.2 * var(--u));
+  letter-spacing: .16em;
+}
+.astra-status b { font-size: calc(1.9 * var(--u)); }
+.astra-status b[data-level="steady"] { color: #89efda; }
+.astra-status b[data-level="clear"] { color: #96dbff; }
+.astra-status b[data-level="unsteady"] { color: var(--astra-gold); }
+.astra-status b[data-level="shaken"] { color: #ff846e; }
+.vtc[data-step="dodge"] .astra-status .dodge-timer {
+  position: static;
+  width: auto;
+  height: auto;
+  transform: none;
+  opacity: 1 !important; /* カウント中も盤外の時計は隠さない */
+  color: inherit;
+  font: 700 calc(3.25 * var(--u))/1 Georgia, "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 var(--u) #ffc58957;
+}
+.astra-status .clock-art { display: none; }
+.astra-status .clock-value { position: static; width: auto; height: auto; clip-path: none; }
+.vtc[data-step="dodge"][data-result="on"] .astra-status { visibility: hidden; }
+.vtc[data-step="dodge"] .vtc-dodge-time {
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: visible;
+  background: #ffffff33;
+}
+.vtc[data-step="dodge"] .vtc-dodge-time i { background: var(--astra-gold); box-shadow: 0 0 13px #ffbb6acc; }
+
+/* 星盤と人物は本編の軌跡・予告より奥。光る縁に当たり判定はない。 */
+.vtc[data-step="dodge"] .dodge {
+  --mind: #89efda;
+  outline: 1px solid #cbb88399;
+  box-shadow: 0 0 20px #080412;
+}
+.vtc[data-step="dodge"] .dodge[data-mental="clear"] { --mind: #96dbff; }
+.vtc[data-step="dodge"] .dodge[data-mental="unsteady"] { --mind: var(--astra-gold); }
+.vtc[data-step="dodge"] .dodge[data-mental="shaken"] { --mind: #ff846e; }
+.vtc[data-step="dodge"] .dodge::before {
+  inset: 0;
+  color: var(--astra-gold);
+  border: none;
+  border-radius: 0;
+  --tip: linear-gradient(currentColor, currentColor);
+  background: var(--tip) left top / 6% 3px, var(--tip) right top / 6% 3px,
+    var(--tip) left bottom / 6% 3px, var(--tip) right bottom / 6% 3px,
+    var(--tip) left top / 3px 6%, var(--tip) right top / 3px 6%,
+    var(--tip) left bottom / 3px 6%, var(--tip) right bottom / 3px 6%;
+  background-repeat: no-repeat;
+}
+.vtc[data-step="dodge"] .dodge-world-layers { container-type: size; }
+.vtc[data-step="dodge"] .dodge-world-layers::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 75px var(--mind);
+  opacity: .2;
+}
+.vtc[data-step="dodge"] .dodge-world-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 33%, #58659a7d 0%, #1428545e 45%, #16102720 80%);
+}
+.vtc[data-step="dodge"] :is(.dodge-world-sky, .dodge-mental) { opacity: .22; }
+.vtc[data-step="dodge"] .dodge-mist { display: none; }
+.vtc[data-step="dodge"] .dodge-hajime-bg {
+  opacity: .67;
+  filter: none;
+}
+.vtc[data-step="dodge"] .dodge-hajime-bg img {
+  top: 6%;
+  height: min(266cqh, 302cqw);
+  width: auto;
+  transform: translate(-58%, -12%);
+  mask-image: linear-gradient(black 25%, transparent 48%);
+}
+.astra-dial {
+  position: absolute;
+  width: min(88cqw, 89cqh);
+  aspect-ratio: 1;
+  left: 50%;
+  top: max(38cqh, min(47cqw, 44cqh));
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #8e81c333 33%, #ffcf9155 45%, #efbd6f22 55%, transparent 70%);
+  box-shadow: inset 0 0 0 1px #ffde974d, 0 0 0 20px #d7984e0b;
+}
+.astra-dial::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  border-radius: 50%;
+  border: 1px solid #facc8e77;
+}
+.astra-dial svg {
+  position: absolute;
+  inset: -9.5%;
+  width: 119%;
+  height: 119%;
+  opacity: .61;
+  mask-image: radial-gradient(circle, transparent 42%, black 54%);
+  color: #ffda91;
+}
+
+/* ハートの白い芯の寸法と雑念の実体は本編のまま。 */
+.vtc[data-step="dodge"] .dodge-heart { color: #ff517a; filter: none; }
+.vtc[data-step="dodge"] .dodge-heart svg { scale: 1.35; filter: drop-shadow(0 1px 2px #240415); }
+.vtc[data-step="dodge"] .dodge-heart::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.6px solid #fff4cdab;
+}
+.vtc[data-step="dodge"]:has(.dodge-precision[aria-pressed="true"]) .dodge-heart::before {
+  outline: 2px solid #89efda;
+  outline-offset: 5px;
+}
+.vtc[data-step="dodge"] .dodge-heart.shield { color: #f74334; }
+.vtc[data-step="dodge"] .dodge-heart.shield::before { border-color: #ff948a; }
+.vtc[data-step="dodge"] .dodge-core { box-shadow: 0 0 0 1.7px #621731; }
+.vtc[data-step="dodge"] .dodge-object:not(.clock) {
+  background: none;
+  clip-path: none;
+  filter: none;
+}
+.vtc[data-step="dodge"] .dodge-object:not(.clock) svg { display: none; }
+.vtc[data-step="dodge"] .dodge-object:not(.clock)::before {
+  content: "";
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background: var(--gem) center/contain no-repeat;
+}
+.vtc[data-step="dodge"] .dodge-object.orb { --gem: var(--astra-orb); }
+.vtc[data-step="dodge"] .dodge-object.spark { --gem: var(--astra-spark); }
+.vtc[data-step="dodge"] .dodge-object.crystal { --gem: var(--astra-crystal); }
+.vtc[data-step="dodge"] .dodge-object.coal { --gem: var(--astra-coal); }
+.vtc[data-step="dodge"] .dodge-object.smoke { --gem: var(--astra-smoke); }
+
+/* 盤を広げた分、ヘルプだけを下へ。説明のスポットライト・操作部品は本編のもの。 */
+.vtc[data-step="dodge"] .vtc-body { pointer-events: none; }
+.vtc[data-step="dodge"] .vtc-telop { position: static; }
+.vtc[data-step="dodge"] .vtc-help {
+  right: calc(1.2 * var(--u));
+  bottom: calc(var(--astra-end) - 4.2 * var(--u));
+  pointer-events: auto;
+}
+.vtc[data-step="dodge"] .dodge-action { pointer-events: auto; }
+
+/* アタック解放時だけ、スティックの中心の高さを保って左の空きに収める。 */
+.vtc[data-step="dodge"] .vtc-dodge-input:has(.dodge-slash[data-locked=false]) .dodge-pad {
+  --pad-original: min(23 * var(--u), var(--cp) - var(--low) - 2 * var(--u));
+  --pad-size: calc(100% - 2 * var(--edge) - 2 * var(--action-size) - 1.6 * var(--u));
+  width: var(--pad-size);
+  bottom: calc(var(--low) + var(--pad-original) / 2);
+  translate: 0 50%;
+}

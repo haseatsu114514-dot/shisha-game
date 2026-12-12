@@ -79,7 +79,9 @@ export function hiyoriEventPrereqsMet(id) {
 /** 専用ハガルと正式な締めくくりを揃えるまで、既存の恋愛／友人ルートを起動しない。 */
 export function hiyoriFinaleReady() {
   const { finale, question } = hiyoriRoute();
-  return !!hiyoriRoute().enabled && hiyoriStoriesDone() && state.chapter <= 3 && !!state.met.hiyori
+  // 新しい締めくくりは第3章まで。済んだ後は迎えた章で判定し、帰郷後の告白を閉じない。
+  const chapter = state.finales?.hiyori?.chapter ?? state.chapter;
+  return !!hiyoriRoute().enabled && hiyoriStoriesDone() && chapter >= 1 && chapter <= 3 && !!state.met.hiyori
     && !!DB.dialogues[question?.dialogue]?.lines?.length && !DB.dialogues[question?.dialogue]?.metadata?.preview_only
     && state.romanceChoices[question?.choice]?.char === "hiyori"
     && Number.isFinite(state.romanceChoices[question?.choice]?.value) && state.romanceChoices[question.choice].value >= 0

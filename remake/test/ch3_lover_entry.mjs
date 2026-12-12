@@ -456,12 +456,49 @@ await check('chapter 5 at home: date invitations, the date bond and the next mil
 await check('a date never precedes the first milestone (Lv1) (#4440 B-B15)', async f => {
   const s = f.chapterAt(5, ['tsumugi'], { day: 55, flags: { _ch5: { startDay: 51, part: 'free' } } });
   s.loverEventsSeen = []; // chapterAt は Lv1 読了済みで用意するので、ここでは未読に戻して順序そのものを見る
-  const invites = () => f.romance.loverMessages().filter(m => m.type === 'invitation').map(m => m.sender);
-  same(invites(), [], 'No date invitation before the first milestone is read');
+  const invites = () => f.romance.loverMessages().filter(m => m.type === 'invitation').map(m => m.accept_event);
+  same(invites(), ['date_first_tsumugi'], 'Only the first milestone can be booked before Lv1');
   await f.romance.playDate('tsumugi');
   same(f.plays, ['lover_tsumugi_lv1'], 'playDate reads the milestone instead of the date');
   assert.equal(s.lastDate.tsumugi, undefined, 'The date itself has not happened yet');
-  same(invites(), ['tsumugi'], 'Once Lv1 is read, invitations arrive');
+  same(invites(), ['date_tsumugi'], 'Once Lv1 is read, regular invitations arrive');
+});
+
+await check('first-date invitations play only Lv1, respect cancellation and have no shisha fee', async f => {
+  const { invitationCost, shishaInvitation } = await import('../js/daily/invitations.js');
+  for (const id of ['tsumugi', 'minto', 'rio', 'ageha', 'hiyori']) {
+    const s = f.chapterAt(5, [id], { day: 54, flags: { _ch5: { startDay: 51, part: 'free' } } });
+    s.loverEventsSeen = [];
+    const invites = opts => f.romance.loverMessages(opts).filter(m => m.type === 'invitation');
+    assert.equal(invites({ fixedNight: () => true }).length, 0, 'a fixed evening is not double booked');
+    s.flags._ch2_region = 'tokyo';
+    assert.equal(invites().length, 0);
+    assert.equal(f.romance.manualDateInvite(id), null);
+    s.flags._ch2_region = 'home';
+    const [first] = invites();
+    assert.equal(first.accept_event, `date_first_${id}`);
+    assert.equal(first.time_slot, 'night');
+    assert.equal(f.romance.manualDateInvite(id).accept_event, first.accept_event);
+    assert.equal(invitationCost(first.accept_event), 0);
+    assert.equal(shishaInvitation(first.accept_event), false);
+    assert.equal(invitationCost(`date_${id}`), 3000);
+    f.setPlayResult(() => ({ cancelled: true }));
+    const stamina = s.stamina;
+    assert.equal(await f.romance.playDate(id, { first: true }), false);
+    assert.equal(s.stamina, stamina);
+    same(s.loverEventsSeen, []);
+    f.setPlayResult(() => ({ visited: [] }));
+    const before = f.plays.length;
+    assert.equal(await f.romance.playDate(id, { first: true }), true);
+    assert.equal(await f.romance.playDate(id, { first: true }), true, 'resume an already read appointment');
+    same(f.plays.slice(before), [`lover_${id}_lv1`]);
+    same(s.loverEventsSeen, [`lover_${id}_lv1`]);
+    assert.equal(s.lastDate[id], s.day);
+    assert.equal(s.stamina, stamina - 10);
+    assert.equal(f.romance.manualDateInvite(id), null);
+    s.day += 3;
+    assert.equal(f.romance.manualDateInvite(id).accept_event, `date_${id}`);
+  }
 });
 
 await check('a lover who is with hajime sends no LIME, and the rest still do (IR17)', async f => {
@@ -664,7 +701,8 @@ await check('apart mornings mix in morning_away: not at home, not in Tokyo for M
 await check('a hometown milestone waits while hajime is in Tokyo/Dubai and is read once he is home; others are not skipped (#2024)', async f => {
   const tagged = Object.values(f.db.dialogues).filter(d => /^lover_\w+_lv\d(?:_b)?$/.test(d.dialogue_id) && d.metadata?.hometown).map(d => d.dialogue_id).sort();
   same(tagged, ['lover_hiyori_lv1', 'lover_hiyori_lv1_b', 'lover_hiyori_lv2', 'lover_hiyori_lv2_b', 'lover_hiyori_lv3_b', 'lover_hiyori_lv4_b', 'lover_hiyori_lv5', 'lover_minto_lv2', 'lover_minto_lv3', 'lover_minto_lv3_b', 'lover_minto_lv4',
-    'lover_minto_lv4_b', 'lover_minto_lv5', 'lover_minto_lv5_b', 'lover_rio_lv1', 'lover_tsumugi_lv1_b', 'lover_tsumugi_lv2', 'lover_tsumugi_lv2_b', 'lover_tsumugi_lv3', 'lover_tsumugi_lv3_b',
+    'lover_minto_lv4_b', 'lover_minto_lv5', 'lover_minto_lv5_b', 'lover_rio_lv1', 'lover_rio_lv2_b', 'lover_rio_lv3_b', 'lover_rio_lv4_b', 'lover_rio_lv5_b',
+    'lover_tsumugi_lv1_b', 'lover_tsumugi_lv2', 'lover_tsumugi_lv2_b', 'lover_tsumugi_lv3', 'lover_tsumugi_lv3_b',
     'lover_tsumugi_lv5_b']);
   // ましろの節目は東京（mukai）が舞台。東京では同じ街なので印を付けない（第5章は tonari で思い出す形・#2024 A2）。
   assert(!tagged.some(id => id.includes('mashiro')));
@@ -731,6 +769,35 @@ await check('Tsumugi Lv2b plays once before or after the tournament, including a
     same(f.core.state.loverEventsSeen, [...seen, extra]);
     assert.equal(f.core.state.lovePts.tsumugi, f.stats.AFFINITY_RANK_PTS[2]);
     assert.equal(await f.entry.readLoverMilestone('tsumugi'), false);
+  }
+});
+
+await check('Rio’s extra scenes wait for home, survive cancellation and play once on earlier saves', async f => {
+  const before = ['lover_rio_lv1', 'lover_rio_lv2', 'lover_rio_lv2_b', 'lover_rio_lv3', 'lover_rio_lv3_b', 'lover_rio_lv4'];
+  for (const [chapter, phase] of [[2, 'daily'], [2, 'aftermath'], [5, 'daily']]) {
+    const s = f.chapterAt(chapter, ['rio'], { flags: { _ch2_region: 'home' } });
+    s.phase = phase;
+    s.loveLevel.rio = 5;
+    s.lovePts.rio = f.stats.AFFINITY_RANK_PTS[5];
+    s.loverEventsSeen = [...before];
+    // 新しい場面の無かった時にLv5まで読んだ記録も維持する。
+    if (chapter === 5) s.loverEventsSeen.push('lover_rio_lv5');
+    const seen = [...s.loverEventsSeen];
+    for (const next of ['lover_rio_lv4_b', 'lover_rio_lv5', 'lover_rio_lv5_b']) {
+      if (seen.includes(next)) continue;
+      assert.equal(f.romance.loverMilestoneDue('rio'), next);
+      if (next.endsWith('_b')) assert.equal(f.romance.loverMilestoneDue('rio', { home: false }), null);
+      f.setPlayResult(() => ({ cancelled: true }));
+      assert.equal(await f.entry.readLoverMilestone('rio'), false);
+      same(f.core.state.loverEventsSeen, seen);
+      f.setPlayResult(() => ({ visited: [] }));
+      assert.equal(await f.entry.readLoverMilestone('rio'), true);
+      seen.push(next);
+      f.core.newGame();
+      assert(f.core.load());
+      same(f.core.state.loverEventsSeen, seen);
+    }
+    assert.equal(await f.entry.readLoverMilestone('rio'), false);
   }
 });
 

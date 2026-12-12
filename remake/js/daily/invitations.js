@@ -4,6 +4,8 @@ import { CITY_TRAIN_FARE } from "../core/travel-budget.js";
 export const STORE_INVITE_COST = 3000;
 const STORE_EVENTS = new Set(["interaction_naru_night_01", "interaction_minto_noon_01", "outing_ageha_1", "outing_tsumugi_1"]);
 export function shishaInvitation(event) {
+  // 初デートは既存のLv1の場面だけ。通常のシーシャ店デートの代金は掛けない。
+  if (/^date_first_/.test(event)) return false;
   return STORE_EVENTS.has(event) || event === "__hiyori_shop__" || /^date_/.test(event)
     || /^friend_/.test(event) && !["friend_sumi", "friend_rio"].includes(event);
 }
@@ -11,9 +13,10 @@ export function invitationCost(event) {
   if (event === "ch1_minto_fifth") return 800;
   return shishaInvitation(event) ? STORE_INVITE_COST : 0;
 }
-/** 柚ヶ谷の映画の約束。橙須から出る時は帰りの切符代も確保する。 */
+/** 柚ヶ谷の映画と一服の約束。橙須から出る時は帰りの切符代も確保する。 */
 export const invitationTravelFare = (event, value) =>
-  event === "outing_samechan_1" && (value?.flags?._ch2_region || "home") === "home" ? CITY_TRAIN_FARE * 2 : 0;
+  (event === "outing_samechan_1" || /^friend_(kumicho|kuraudo|ageha)$/.test(event))
+    && (value?.flags?._ch2_region || "home") === "home" ? CITY_TRAIN_FARE * 2 : 0;
 export const invitationGrowth = (event) => event === "__sumi_baito__" || event === "__mukai_baito__" ? { points: 1 } : { budget: 1, points: 2 };
 export const invitationSlots = (event) => event === "__sumi_baito__" ? 2 : 1;
 

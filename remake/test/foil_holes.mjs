@@ -140,6 +140,7 @@ assert.equal(model.equipSpecOf("hagal_80beat").bowlType, "phunnel");
 assert.equal(model.equipSpecOf("silicone_bowl").bowlType, "phunnel");
 assert.equal(model.equipSpecOf("suyaki_samechan").bowlType, "straight");
 assert.equal(model.equipSpecOf("rokuro_hira").bowlType, "straight");
+assert.equal(model.equipSpecOf("rokuro_hira_phunnel").bowlType, "phunnel");
 assert(conditions.heatDelta({ ...outerOnly, environment: { rainy: true } }, .1) < conditions.heatDelta(outerOnly, .1));
 assert.equal(conditions.heatDelta({ ...outerOnly, environment: { rainy: true } }, -.1), conditions.heatDelta(outerOnly, -.1));
 

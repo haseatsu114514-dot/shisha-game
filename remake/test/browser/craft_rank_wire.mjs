@@ -189,6 +189,8 @@ await suite('craft-rank-wire', async check => {
       const cs = session.newSession('rehearsal');
       cs.holes = { score: 95 };
       cs.heat = { score: 95, heatPower: 75 };
+      // 章別の弾幕には中央を通らない波がある。静止中の心に向かう練習の弾で、被弾時のランクを検証する。
+      cs.stage = 'practice';
       cs.steamSeconds = 90;
       const b = session.openBench(cs, { steps: CRAFT_STEPS });
       await b.ready;

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="gold" x2=".2" y2="1">
+      <stop stop-color="#ffc65b"/><stop offset=".27" stop-color="#fffdbc"/><stop offset=".47" stop-color="#d77a13"/>
+      <stop offset=".74" stop-color="#fff490"/><stop offset="1" stop-color="#dc8b2c"/>
+    </linearGradient>
+    <radialGradient id="pool"><stop stop-color="#009b9a"/><stop offset="1" stop-color="#051429"/></radialGradient>
+    <path id="wing" d="M249 259Q135 249 3 96Q20 213 132 255L30 216Q68 289 157 299L56 280Q92 333 175 333L99 346 239 386Z"/>
+    <g id="petal"><path d="M320 18L359 109 320 142 281 109Z"/><path d="M320 42L336 105 320 82 304 105Z" fill="#fddd84" stroke="none"/></g>
+    <g id="pair"><use href="#petal" transform="rotate(-15 320 320)"/><use href="#petal" transform="rotate(15 320 320)"/></g>
+    <path id="spark" d="M0-44L6-7 29 0 6 7 0 44-6 7-29 0-6-7Z"/>
+  </defs>
+  <g stroke="url(#gold)" stroke-width="4" fill="#0a2632">
+    <use href="#pair"/><use href="#pair" transform="rotate(30 320 320)"/><use href="#pair" transform="rotate(-30 320 320)"/>
+    <use href="#pair" transform="rotate(150 320 320)"/><use href="#pair" transform="rotate(180 320 320)"/><use href="#pair" transform="rotate(210 320 320)"/>
+    <circle cx="320" cy="320" r="237" stroke-width="9" fill="url(#pool)"/>
+    <circle cx="320" cy="320" r="218" stroke-dasharray="3 8" fill="none"/>
+    <circle cx="320" cy="320" r="201" stroke-width="2" fill="none"/>
+    <use href="#wing" fill="url(#gold)" stroke="#582c0d"/>
+    <use href="#wing" fill="url(#gold)" transform="translate(640)scale(-1 1)" stroke="#582c0d"/>
+    <path fill="none" stroke-width="5" d="M58 181L185 258M582 181L455 258M133 414Q320 469 507 414L320 611Z"/>
+    <path fill="url(#gold)" stroke="#211428" d="M172 268V191L195 172V222H211V147L232 163V228H248V180H266V213H283V152H294V111H302V79H312L320 0 328 61V106H336V134H344V161H357V219H373V182L399 138V219H419V160H438V192H452V224H470V261Z"/>
+    <path fill="none" stroke="#177174" stroke-width="6" d="M319 91V206M304 137V206M334 157V206"/>
+    <path fill="#0e1830" d="M320 165L565 310 320 566 75 310Z"/>
+    <use href="#petal" transform="rotate(180 320 320)"/>
+  </g>
+  <path fill="#f8ca49" d="M189 412L320 535 451 412 320 561Z"/>
+  <path stroke="#ffed9d" stroke-width="5" fill="#0ddebb" d="M320 475L350 521 320 569 290 521Z"/>
+  <path fill="#036371" d="M320 485L343 521 320 555Z"/>
+  <g fill="white"><use href="#spark" x="151" y="124"/><use href="#spark" x="489" y="124"/><use href="#spark" x="320" y="572"/></g>
+</svg>

@@ -1,7 +1,7 @@
 // 縦画面C案「煙の舞台」: 斧投げを縦へ移した試作（要望台帳 VPM05）。
 // 第1章のひよりと行く斧投げ（3投の練習・見守りはひより。remake/js/daily/hiyori-axe.js が呼ぶ runAxeThrow({ mode: "practice", opponent: "hiyori" })）を基準にする。
-// ルール・採点・回転と横流れの計算・手応えの数値・ひよりの一言・ランクは本編の部品をそのまま呼ぶ:
-//   axe-model.js（採点の正本）／axe-pull-model.js（弾きの読み取り）／axe-equipment.js（店の斧）／axe-feel.js（間と演出の数値）／
+// ルール・採点・投げる操作・手応えの数値・ひよりの一言・ランクは本編の部品をそのまま呼ぶ:
+//   axe-model.js（採点の正本）／axe-pull-input.js（投げる操作）／axe-equipment.js（店の斧）／axe-feel.js（間と演出の数値）／
 //   axe-flight.js・axe-geometry.js（斧の形と刺さった姿）／axe-presentation.js（結果の言葉）／axe-challenges.js（目標とランク）／axe-companions.js（ひより）。
 // 本編の画面（remake/js/minigames/axe.js）は core/ui・core/audio・core/state を連れてくるので読まず、そこにだけある値と言葉は、出どころを書いて写した。
 // 縦の並べ方（十字キーと丸ボタンは置かない）: レーンの中に立って、奥の壁に掛かった的を見ている構図（VPM16）。
@@ -10,15 +10,15 @@
 //   レーンの絵は本編と同じ bg_axe_lane.webp。床は、絵の床を同じ消失点のまま手前へ写し直して続ける（laneFloor。新しい絵は作らない）。
 // 本編の進行・所持金・記録・保存には触れない。音は鳴らさない（この試作には音の仕組みが無い）。
 import {
-  MODES, RINGS, LINE, BLADE, CLUSTERS, KILLS, BOARD, POWER, SWAY, liftFor, gaugeAt, axisAt, releaseAimAt, closuresOf, killState, canCall,
+  MODES, RINGS, LINE, BLADE, CLUSTERS, KILLS, BOARD, gaugeAt, axisAt, closuresOf, killState, canCall,
   resolveThrow, totalOf, gradeOf,
 } from "../../js/minigames/axe-model.js";
 import { AXE_FEEL } from "../../js/minigames/axe-feel.js";
 import { TARGET, CAMERA, AXE, FLIGHT, flightTime, flightDuration, impactPose, projectPoint, projectAxePoint } from "../../js/minigames/axe-flight.js";
 import { createAxe, renderAxe } from "../../js/minigames/axe-geometry.js";
-import { flickRead, flickPower, flickTilt, flickDriftScale } from "../../js/minigames/axe-pull-model.js";
-import { axePower, axeGreenBand, HOUSE_AXE } from "../../js/minigames/axe-equipment.js";
-import { impactFeedback, contactHold, powerVerdict, shotFeedback, sessionStats, quiverAt, zoneLabel, haloFor, killPlaces } from "../../js/minigames/axe-presentation.js";
+import { attachAxePullInput } from "../../js/minigames/axe-pull-input.js";
+import { HOUSE_AXE } from "../../js/minigames/axe-equipment.js";
+import { impactFeedback, contactHold, shotFeedback, sessionStats, quiverAt, zoneLabel, haloFor, killPlaces } from "../../js/minigames/axe-presentation.js";
 import { pickChallenges, evaluateChallenges, heatOf, rankOf, rankTargets, titleOf } from "../../js/minigames/axe-challenges.js";
 import { COMPANIONS, portraitFocus, reaction } from "../../js/minigames/axe-companions.js";
 
@@ -31,10 +31,9 @@ const T = AXE_FEEL.tempo, CUE = AXE_FEEL.cue;
 // ── 本編の画面（remake/js/minigames/axe.js）にだけある値と言葉の写し ──
 const CYCLES = { horizontal: 3600, vertical: 3600 };  // 針が往復する長さ（ms）: cycles
 const CALL_ORDER = ["upper-left", "lower-left", "upper-right", "lower-right"]; // 宣言の札を押すたびに回る順: callOrder
-const KEY_HOLD_MS = 1000;                           // Space を押している長さ→回転（axe-pull-input.js の KEYBOARD_HOLD_MS）
 // 弾き損ねの理由の札: FLICK_MISS
 const FLICK_MISS = { shallow: ["弾きが浅い", "↑ もう少し上まで弾く"], lean: ["斜めすぎ", "↑ まっすぐ上へ弾く"],
-  down: ["上へ弾いて投げる", "↑ 下ではなく上へ"], hold: ["Space を長めに", "押している長さが回転"] };
+  down: ["上へ弾いて投げる", "↑ 下ではなく上へ"] };
 const GRADE_LABEL = { great: "GREAT THROWING", good: "NICE SESSION", again: "KEEP THROWING" }; // 集計の見出し
 // 板の絵（target_board_watl_c_800.webp）の、木が描かれている範囲: OPAQUE。板の四隅: PLANK
 const OPAQUE = { left: 69 / 1254, right: 1185 / 1254, top: 61 / 1254, bottom: 1190 / 1254 };
@@ -100,7 +99,6 @@ const ICONS = {
   axAim: '<circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5"/>',
   axUp: '<path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/>',
   axRedo: '<path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500"/><path d="M4 4.500v4.500h4.500"/>',
-  axBreath: '<path d="M3 9.500h10a3 3 0 1 0-3-3M3 14.500h14a3 3 0 1 1-3 3"/>',
 };
 
 export class AxeScene {
@@ -109,12 +107,12 @@ export class AxeScene {
     id: "axe", label: "斧投げ", acc: "#ff8c3a",
     gallery: {
       title: "斧投げ",
-      note: "本編の斧投げ（第1章・ひよりと3投）を縦へ。採点・回転・横流れ・手応えの数値・ひよりの一言は本編のものをそのまま使い、画面だけ縦に組んだ。レーンの中に立って奥の的を見る構図（梁・金網・奥の壁の的・手前まで続く床）で、斧は手元から奥へ小さくなりながら飛ぶ。十字キーと丸ボタンは置かず、床の手前が投げる専用の場所になる（構える→横と縦の針を止める→斧の握りを上へ弾く）。",
+      note: "本編の斧投げ（第1章・ひよりと3投）を縦へ。採点・投げる操作・手応えの数値・ひよりの一言は本編のものをそのまま使い、画面だけ縦に組んだ。レーンの中に立って奥の的を見る構図（梁・金網・奥の壁の的・手前まで続く床）で、斧は手元から奥へ小さくなりながら飛ぶ。十字キーと丸ボタンは置かず、床の手前が投げる専用の場所になる（構える→横と縦の針を止める→斧の握りを上へ弾く）。",
       shots: [
         { caption: "構える前（青をタップでキルショット宣言）", shot: "choice" },
         { caption: "針を止める（場所ぜんぶが「止める」）", shot: "horizontal" },
         { caption: "上へ弾いて投げる", shot: "power" },
-        { caption: "刺さった所の点と、回転の振り返り", shot: "result" },
+        { caption: "刺さった所と得点", shot: "result" },
         { caption: "3投の結果", shot: "summary" },
       ],
     },
@@ -136,7 +134,7 @@ export class AxeScene {
       face: (name) => `${img}sprites/character_variants/new/${MATE}/chr_${MATE}_${name}.webp`,
     };
     // 途中で切り替わる絵（緑のボタン・選んだ札・帯・集計の板・ひよりの表情）は先に読む。切り替えた瞬間に枠や顔が消えないように
-    this.preload = [...["button-throw-green", "tag-selected", "tag-selected-amber", "banner-green", "banner-orange", "chalk-window", "rank-medallion"].map((name) => `${img}ui/axe_throw/${name}.webp`),
+    this.preload = [...["button-throw-green", "tag-selected", "banner-green", "banner-orange", "chalk-window", "rank-medallion"].map((name) => `${img}ui/axe_throw/${name}.webp`),
       ...COMPANIONS[MATE].faces.map((name) => this.art.face(name))].map((src) => Object.assign(new Image(), { src }));
     this.reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.timers = new Set();
@@ -150,12 +148,12 @@ export class AxeScene {
     this.seed = this.phone.fixed ? 20261127 : (crypto.getRandomValues(new Uint32Array(1))[0] >>> 0);
     this.goalIds = pickChallenges("practice", this.seed);
     Object.assign(this, { shots: [], called: null, phase: "choice", elapsed: 0, stamp: null, lastAction: -1e9, lastHud: 0, pending: null,
-      cleared: new Set(), cuts: [], quiver: null, shown: null, legend: false, shakePhase: [0, 0], lastInput: "pointer" });
+      cleared: new Set(), cuts: [], quiver: null, shown: null, legend: false, shakePhase: [0, 0] });
     this.resetThrow();
   }
 
   resetThrow() {
-    Object.assign(this, { aim: { x: 0, y: 0 }, power: POWER.ideal, raw: 0, held: 0, focusUntil: -1, focusUsed: false, flick: null, tilt: 0, keyHold: null, swipe: 0 });
+    Object.assign(this, { aim: { x: 0, y: 0 }, swipe: 0 });
   }
 
   later(fn, ms) {
@@ -202,10 +200,8 @@ export class AxeScene {
       </g>
       <circle class="ax-halo" r="0" fill="none" opacity="0"/>
       <circle class="ax-called" r="${n(KILLS[0].outer * R + 5)}" fill="none" stroke="#fff5b1" stroke-width="3" opacity="0"/>
-      <path class="ax-shift" fill="none" opacity="0"/><circle class="ax-release" r="4" opacity="0"/>
       <ellipse class="ax-shadow" rx="0" ry="0" fill="url(#${id}s)" opacity="0"/>
       <g class="ax-impacts"></g>
-      <g class="ax-fixed" opacity="0"><path d="M-9 0H9M0 -9V9" stroke="#140d08" stroke-width="4.5" stroke-linecap="round"/><path d="M-9 0H9M0 -9V9" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
       <g class="ax-cross" opacity="0"><path d="M0 ${n(-BLADE_PX)}V${n(BLADE_PX)}" stroke="#140d08" stroke-width="6.5" stroke-linecap="round"/><path d="M0 ${n(-BLADE_PX)}V${n(BLADE_PX)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
         <circle r="8" fill="none" stroke="#140d08" stroke-width="5"/><circle r="8" fill="none" stroke="#fff" stroke-width="2.2"/></g>
       <g class="ax-guide" data-guide="x" opacity="0" aria-hidden="true">${tri(0, PLANK.top + 26, 0)}${tri(0, PLANK.bottom - 4, 180)}</g>
@@ -231,7 +227,7 @@ export class AxeScene {
   }
 
   html() {
-    const { icon } = this.kit, green = axeGreenBand(HOUSE_AXE.id), pc = (v) => `${(v * 100).toFixed(1)}%`;
+    const { icon } = this.kit;
     // レーンの世界（絵の画素で並べ、layout で画面へ合わせる）。カメラ（.ax-cam）は、構えている間だけ的へ少し寄る
     const world = (inner) => `<div class="ax-cam"><div class="ax-world" style="width:${LANE.w}px;height:${LANE.h + FLOOR.height}px">${inner}</div></div>`;
     const hang = `left:${HANG_BOX.left.toFixed(1)}px;top:${HANG_BOX.top.toFixed(1)}px;width:${HANG_BOX.width.toFixed(1)}px;height:${HANG_BOX.height.toFixed(1)}px`;
@@ -263,24 +259,17 @@ export class AxeScene {
           <ul class="ax-goals" aria-label="目標"></ul>
           <div class="ax-tools">
             <button class="ax-tag" data-act="ax-reaim">${icon("axRedo")}<span>構え直す</span></button>
-            <button class="ax-tag" data-act="ax-focus">${icon("axBreath")}<span>集中</span></button>
             <span class="ax-live" hidden><small>今の刃先</small><b>0点</b><em></em></span>
           </div>
           <button class="ax-tag ax-call" data-act="ax-call" aria-pressed="false">${icon("axAim")}<span><b>キルショット</b><small></small></span></button>
-          <div class="ax-mat" aria-label="上へ弾いて投げる">
+          <div class="ax-mat" tabindex="-1" aria-label="上へ弾いて投げる">
             <svg class="ax-arrow" viewBox="0 0 144 300" fill="none" aria-hidden="true"><path d="M55 232V80m34 152V80" stroke="#886b48" stroke-width="2"/><path class="ax-arrow-path" stroke="#fff2bd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="ax-grip"><img src="${this.art.axe}" alt=""></span>
             <b class="ax-mat-label">${icon("axUp")}<span>上へ弾いて<br>投げる</span></b>
           </div>
-          <div class="ax-gauge" role="img" aria-label="回転ゲージ。緑の帯が刃から当たる回転">
-            <i class="ax-stick" style="bottom:${pc(POWER.stickMin)};height:${pc(POWER.stickMax - POWER.stickMin)}"></i>
-            <i class="ax-sweet" style="bottom:${pc(green.min)};height:${pc(green.max - green.min)}"></i>
-            <i class="ax-fill"></i><i class="ax-pin"></i><small>回転</small>
-          </div>
           <div class="ax-result" hidden>
             <p class="ax-result-head"><b class="ax-result-label"></b><strong class="ax-result-num"></strong><small class="ax-result-unit"></small></p>
             <p class="ax-zone"></p>
-            <div class="ax-review" hidden><span class="ax-review-bar"><i class="ax-stick" style="left:${pc(POWER.stickMin)};width:${pc(POWER.stickMax - POWER.stickMin)}"></i><i class="ax-sweet" style="left:${pc(POWER.sweetMin)};width:${pc(POWER.sweetMax - POWER.sweetMin)}"></i><i class="ax-mark"></i></span><b></b></div>
             <p class="ax-tip"></p>
           </div>
           <button class="ax-primary" data-act="ax-act"><span class="ax-primary-icon">${icon("axAxe")}</span><b></b></button>
@@ -305,26 +294,31 @@ export class AxeScene {
     for (const node of [...ghosts, flying]) { node.setAttribute("opacity", 0); q(".ax-flying").append(node); }
     this.r = {
       scene: q(".ax-scene"), cams: all(".ax-cam"), worlds: all(".ax-world"), stages: all(".ax-stage"), floor: q(".ax-floor"), glow: q(".ax-glow"), over: q(".ax-over"), body: q(".ax-body"), mate: q(".ax-body .ax-mate"),
-      board: q(".ax-board"), cuts: q(".ax-cuts"), halo: q(".ax-halo"), calledRing: q(".ax-called"), shift: q(".ax-shift"), release: q(".ax-release"),
-      shadow: q(".ax-shadow"), impacts: q(".ax-impacts"), trail: q(".ax-trail"), flying, ghosts, fixed: q(".ax-fixed"), cross: q(".ax-cross"),
+      board: q(".ax-board"), cuts: q(".ax-cuts"), halo: q(".ax-halo"), calledRing: q(".ax-called"),
+      shadow: q(".ax-shadow"), impacts: q(".ax-impacts"), trail: q(".ax-trail"), flying, ghosts, cross: q(".ax-cross"),
       guideX: q('[data-guide="x"]'), guideY: q('[data-guide="y"]'), needleX: q('[data-needle="x"]'), needleY: q('[data-needle="y"]'),
       fx: q(".ax-fx"), flash: q(".ax-flash"), ringDark: q(".ax-ring-dark"), ring: q(".ax-ring"), echo: q(".ax-echo"), dust: all(".ax-dust"), chips: all(".ax-chip"), burst: q(".ax-burst"),
       tiles: all(".ax-tiles li"), total: q(".ax-total b"), next: q(".ax-total em"), legend: q(".ax-legend"), cue: q(".ax-cue"),
-      bust: q(".ax-bust"), line: q(".ax-body .ax-line-text"), sumFace: q(".ax-sum-mate .ax-face"), sumLine: q(".ax-sum-mate .ax-line-text"), pad: q(".ax-pad"), goals: q(".ax-pad > .ax-goals"), tools: q(".ax-tools"), reaim: q('[data-act="ax-reaim"]'), focus: q('[data-act="ax-focus"]'),
-      live: q(".ax-live"), call: q(".ax-call"), mat: q(".ax-mat"), grip: q(".ax-grip"), arrow: q(".ax-arrow-path"), gauge: q(".ax-gauge"), fill: q(".ax-fill"), pin: q(".ax-pin"),
-      result: q(".ax-result"), review: q(".ax-review"), primary: q(".ax-pad > .ax-primary"), summary: q(".ax-summary"), flashbox: q(".ax-flashbox"),
+      bust: q(".ax-bust"), line: q(".ax-body .ax-line-text"), sumFace: q(".ax-sum-mate .ax-face"), sumLine: q(".ax-sum-mate .ax-line-text"), pad: q(".ax-pad"), goals: q(".ax-pad > .ax-goals"), tools: q(".ax-tools"), reaim: q('[data-act="ax-reaim"]'),
+      live: q(".ax-live"), call: q(".ax-call"), mat: q(".ax-mat"), grip: q(".ax-grip"), arrow: q(".ax-arrow-path"),
+      result: q(".ax-result"), primary: q(".ax-pad > .ax-primary"), summary: q(".ax-summary"), flashbox: q(".ax-flashbox"),
     };
-    // 弾く操作は、投げる場所（下の広い所）で受ける。指が場所の外へ抜けても、捕まえた指を離す所まで追う
-    const opt = { signal: this.life.signal }, { mat } = this.r;
-    mat.addEventListener("pointerdown", (e) => this.flickDown(e), opt);
-    mat.addEventListener("pointermove", (e) => this.flickMove(e), opt);
-    mat.addEventListener("pointerup", (e) => this.flickUp(e), opt);
-    mat.addEventListener("pointercancel", () => this.flickCancel(), opt);
-    mat.addEventListener("lostpointercapture", (e) => { if (this.flick?.id === e.pointerId) this.flickCancel(); }, opt);
-    // PC: Space・Enter で構える・針を止める・次へ。投げる時は Space を押している長さが回転（本編と同じ）。F で集中、Esc で構え直す
-    addEventListener("keydown", (e) => this.keyDown(e), { ...opt, capture: true });
-    addEventListener("keyup", (e) => this.keyUp(e), { ...opt, capture: true });
-    addEventListener("blur", () => this.flickCancel(), opt);
+    const opt = { signal: this.life.signal }, { scene, mat } = this.r;
+    this.pull = attachAxePullInput({
+      root: el, board: scene, handle: mat, signal: opt.signal,
+      canPull: () => this.phase === "power" && !this.phone.fixed,
+      onGesture: progress => {
+        this.swipe = progress;
+        if (this.pull?.pulling) mat.dataset.demo = "false";
+      },
+      onRelease: (_source, progress) => this.throwNow(progress),
+      onCancel: reason => {
+        const words = FLICK_MISS[reason];
+        if (words && this.phase === "power") this.showCue({ label: words[0], place: words[1], kind: "flick", duration: CUE.flick });
+      },
+    });
+    // Space・Enter で構える、針を止める、次へ。投げる段階の Space は共通の操作で受ける。
+    addEventListener("keydown", e => this.keyDown(e), { ...opt, capture: true });
     // 画面の大きさや、下の場所の高さが変わったら、レーンを置き直す
     if (typeof ResizeObserver === "function") { this.sizeWatch = new ResizeObserver(() => { if (!this.dead && this.r) this.layout(); }); this.sizeWatch.observe(this.el); this.sizeWatch.observe(this.r.body); }
     // 手前まで続く床（一度作った絵を写す）
@@ -339,24 +333,24 @@ export class AxeScene {
   /* ── 途中の場面を作る（一覧に並べる時・確かめる時） ── */
 
   pose(shot) {
-    const throwAt = (x, y, power, called = null) => {
-      const s = { ...resolveThrow({ x, y, power, called }, this.shots, OPTIONS), baseAim: { x, y }, sway: { x: 0, y: 0, amplitude: 0, fatigue: 0, focused: false } };
+    const throwAt = (x, y) => {
+      const s = resolveThrow({ x, y }, this.shots, OPTIONS);
       this.shots.push(s);
       return s;
     };
-    if (shot === "horizontal") { this.phase = "horizontal"; this.elapsed = this.held = 1330; }
+    if (shot === "horizontal") { this.phase = "horizontal"; this.elapsed = 1330; }
     else if (shot === "power") {
-      throwAt(0.3, -0.12, 0.6);
+      throwAt(0.3, -0.12);
       this.cuts = [this.shots[0]];
-      Object.assign(this, { phase: "power", aim: { x: 0.02, y: -0.03 }, held: 2600, elapsed: 900, raw: 0.6, power: 0.6, swipe: 0.42, tilt: 0.12, posed: this.phone.fixed });
+      Object.assign(this, { phase: "power", aim: { x: 0.02, y: -0.03 }, elapsed: 900, swipe: this.phone.fixed ? 0.42 : 0 });
     } else if (shot === "result") {
-      throwAt(0.3, -0.12, 0.6);
+      throwAt(0.3, -0.12);
       this.cuts = [this.shots[0]];
-      const s = throwAt(0.05, 0.02, 0.57);
+      const s = throwAt(0.05, 0.02);
       Object.assign(this, { phase: "result", elapsed: 5000, shown: s });
       this.embed(s, false);
     } else if (shot === "summary") {
-      throwAt(0.3, -0.12, 0.6); throwAt(0.05, 0.02, 0.57); throwAt(-0.4, 0.21, 0.66);
+      throwAt(0.3, -0.12); throwAt(0.05, 0.02); throwAt(-0.4, 0.21);
       this.cuts = this.shots.slice(0, 2);
       Object.assign(this, { phase: "summary", elapsed: 5000, shown: this.shots[2] });
       this.embed(this.shots[2], false);
@@ -383,6 +377,7 @@ export class AxeScene {
     if (next === "power" && !keep && !this.demoShown && !this.reduce) { this.demoShown = true; r.mat.dataset.demo = "true"; this.later(() => { r.mat.dataset.demo = "false"; }, 1100); }
     this.phaseCue(next);
     this.render();
+    if (next === "power" && !this.phone.fixed) r.mat.focus({ preventScroll: true });
   }
 
   /** 大きな場面だけ帯で知らせる（本編の phaseCue）: 最後の一投と、この投で届いた目標。 */
@@ -418,7 +413,7 @@ export class AxeScene {
   act() {
     if (this.phone.fixed || this.guarded() || !["choice", "horizontal", "vertical", "result", "summary"].includes(this.phase)) return;
     this.lastAction = performance.now();
-    if (this.phase === "choice") { this.held = 0; this.setPhase("horizontal"); }
+    if (this.phase === "choice") this.setPhase("horizontal");
     else if (this.phase === "horizontal") { this.aim.x = axisAt(gaugeAt(this.elapsed, CYCLES.horizontal)); this.setPhase("vertical"); }
     else if (this.phase === "vertical") { this.aim.y = axisAt(gaugeAt(this.elapsed, CYCLES.vertical)); this.setPhase("power"); }
     else if (this.phase === "result") {
@@ -431,17 +426,10 @@ export class AxeScene {
 
   reaim() {
     if (this.phone.fixed || this.guarded() || !["horizontal", "vertical", "power"].includes(this.phase)) return;
-    this.flickCancel();
+    this.pull.cancel();
     this.lastAction = performance.now();
-    Object.assign(this, { aim: { x: 0, y: 0 }, power: POWER.ideal, raw: 0, held: 0, focusUntil: -1 });
+    this.resetThrow();
     this.setPhase("choice");
-  }
-
-  /** 息を整える: 1投に1回、少しの間だけ手ぶれを抑える（本編の focusAim）。 */
-  focusAim() {
-    if (this.phone.fixed || !["horizontal", "vertical", "power"].includes(this.phase) || this.focusUsed || performance.now() - this.lastAction < T.guard) return;
-    this.focusUsed = true; this.focusUntil = this.held + SWAY.focusDuration;
-    this.render();
   }
 
   /* ── キルショットの宣言（構える前だけ）: 札を押すたびに青が替わる。的の青をタップしても宣言できる ── */
@@ -469,90 +457,24 @@ export class AxeScene {
     this.showCue(previous ? { label: killPlaces[id], kind: "retarget", duration: 320 } : { label: "キルショット", place: "挑戦", kind: "challenge", duration: 1000 });
   }
 
-  /* ── 弾いて投げる（投げる場所で受ける）。強さ＝離す直前の上向きの速さ、横の流れ＝弾いた向きの傾き（axe-pull-model.js の flickRead） ── */
-
-  /** 速さの物差し。本編は横持ちの画面の高さ（短い辺）で測るので、縦持ちでは画面の幅（短い辺）を使う（同じ指の速さで同じ回転になる）。 */
-  flickSpan() { return this.el.getBoundingClientRect().width; }
-
-  canFlick() { return this.phase === "power" && !this.phone.fixed && !document.hidden; }
-
-  flickDown(e) {
-    if (e.button !== 0 || !e.isPrimary || this.flick || !this.canFlick()) return;
-    e.preventDefault();
-    this.flick = { id: e.pointerId, samples: [{ t: e.timeStamp, x: e.clientX, y: e.clientY }] };
-    this.r.mat.setPointerCapture?.(e.pointerId);
-    this.r.mat.dataset.demo = "false";
-    this.raw = 0; this.tilt = 0; this.swipe = 0;
-  }
-
-  flickMove(e) {
-    if (!this.flick || this.flick.id !== e.pointerId) return;
-    if (!this.canFlick()) { this.flickCancel(); return; }
-    const { samples } = this.flick, span = this.flickSpan();
-    samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
-    // 弾いている間の目安: 今の速さでの回転を見せる（投げるのは離した時の速さ）
-    // （まだ上へ動いていない間は、ちょうどいい回転の見込みのまま。触れただけで刃先の予測が跳ねないように）
-    this.raw = flickPower(samples, span)?.raw || 0;
-    this.power = this.raw > 0 ? axePower(this.raw, HOUSE_AXE.id) : POWER.ideal;
-    this.tilt = flickTilt(samples, span);
-    this.swipe = clamp((samples[0].y - samples.at(-1).y) / Math.max(1, span * 0.3), 0, 1);
-  }
-
-  flickUp(e) {
-    if (!this.flick || this.flick.id !== e.pointerId) return;
-    e.preventDefault();
-    this.flickMove(e);
-    if (!this.flick) return;
-    const read = flickRead(this.flick.samples, this.flickSpan());
-    if (!read.throw) { this.flickCancel(read.miss); return; }
-    this.flick = null;
-    this.throwNow(read.throw.raw, read.throw.tilt, "pointer");
-  }
-
-  /** 投げずに終える。理由（浅い・斜めすぎ・下へ）がある時は札で返す。触れただけ・戻しただけは黙って取り消す。 */
-  flickCancel(reason = null) {
-    const had = this.flick || this.keyHold !== null;
-    if (this.flick) this.r?.mat.releasePointerCapture?.(this.flick.id);
-    Object.assign(this, { flick: null, keyHold: null, raw: 0, tilt: 0, swipe: 0 });
-    if (!had || this.phase !== "power") return;
-    this.power = POWER.ideal;
-    const words = FLICK_MISS[reason];
-    if (words) this.showCue({ label: words[0], place: words[1], kind: "flick", duration: CUE.flick });
-  }
-
-  throwNow(raw, tilt, source) {
+  /** 弾く操作で投げる。得点は止めた横・縦の位置で決まる。 */
+  throwNow(progress) {
     if (this.phase !== "power") return;
-    this.lastInput = source;
     this.lastAction = performance.now();
-    this.raw = raw; this.power = axePower(raw, HOUSE_AXE.id);
-    // 緑の帯の外で弾くと、力んで横へ流れやすい（本編の onRelease と同じ式）
-    const inBand = this.power >= POWER.sweetMin && this.power <= POWER.sweetMax;
-    const drift = flickDriftScale(tilt) * AXE_FEEL.flick.drift * (inBand ? 1 : AXE_FEEL.flick.leanOutside);
-    const release = releaseAimAt(this.aim, this.held, this.power, this.shots.length, this.held < this.focusUntil, HOUSE_AXE.steady);
-    this.pending = { ...resolveThrow({ x: release.x, y: release.y, power: this.power, called: this.called, drift }, this.shots, OPTIONS), baseAim: { ...this.aim }, sway: release.sway };
+    this.pending = resolveThrow({ ...this.aim, called: this.called }, this.shots, OPTIONS);
+    this.swipe = progress;
+    this.renderAim();
     this.hand = this.gripWorld();
-    this.swipe = 0; this.tilt = 0;
+    this.swipe = 0;
     this.setPhase("flight");
   }
 
   keyDown(e) {
-    if (this.dead || this.phone.fixed || e.repeat && e.code !== "Space") return;
-    if (e.code === "KeyF") { this.focusAim(); return; }
-    if (e.code === "Escape") { if (this.flick || this.keyHold !== null) this.flickCancel(); else this.reaim(); return; }
-    if (e.code !== "Space" && e.code !== "Enter") return;
+    if (this.dead || this.phone.fixed || e.repeat || e.defaultPrevented) return;
+    if (e.code === "Escape") { if (!this.pull.pulling) this.reaim(); return; }
+    if (this.phase === "power" || (e.code !== "Space" && e.code !== "Enter")) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (e.repeat) return;
-    if (this.phase === "power") { if (e.code === "Space" && this.canFlick() && !this.flick && this.keyHold === null) { this.keyHold = 0; this.r.mat.dataset.demo = "false"; } return; }
     this.act();
-  }
-
-  keyUp(e) {
-    if (e.code !== "Space" || this.keyHold === null) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const raw = clamp(this.keyHold / KEY_HOLD_MS, 0, 1);
-    if (raw < 0.06) { this.flickCancel("hold"); return; }
-    this.keyHold = null;
-    this.throwNow(raw, 0, "keyboard");
   }
 
   /* ── 飛ぶ斧: 形と回り方・着地点は本編（axe-flight.js）。放す位置だけ、縦持ちの手元（下の握り）にする ── */
@@ -586,9 +508,7 @@ export class AxeScene {
       const c = projectPoint(pose), b = projectAxePoint(pose, AXE.blade);
       return { ...pose, pixelX: c.x, pixelY: c.y, bladeX: b.x, bladeY: b.y };
     };
-    // 横の流れは、放した直後は小さく、板に近づくほど効く（本編の flightPose と同じ式）
-    const driftWorld = (shot.landing.x - shot.aim.x) * R * ((CAMERA.focal + CAMERA.boardDepth) / CAMERA.focal);
-    const pose = t === 1 ? { ...end } : { x: start.x + (end.x - start.x) * t + driftWorld * (t * t - t), y: start.y + (end.y - start.y) * t - P.arc * t * (1 - t),
+    const pose = t === 1 ? { ...end } : { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t - P.arc * t * (1 - t),
       z: start.z + (end.z - start.z) * t, pitch: -shot.rotation * t, opacity: 1 };
     const fall = !shot.stuck ? clamp((ms - FLIGHT.travel) / FLIGHT.fall, 0, 1) : 0;
     if (fall) { pose.y += P.fallDrop * fall * fall; pose.pitch -= P.fallPitch * fall; pose.opacity = 1 - fall; }
@@ -620,8 +540,6 @@ export class AxeScene {
     this.stamp = now;
     if (this.phone.fixed || document.hidden) return;
     this.elapsed += delta;
-    if (CYCLES[this.phase] || this.phase === "power") this.held += delta;
-    if (this.keyHold !== null) { this.keyHold += delta; this.raw = clamp(this.keyHold / KEY_HOLD_MS, 0, 1); this.power = axePower(this.raw, HOUSE_AXE.id); this.swipe = this.raw; }
     if (this.phase === "flight") this.tickFlight();
     if (this.phase === "result") {
       if (this.elapsed <= AXE_FEEL.impact.duration + 100) this.drawImpact(this.shown);
@@ -723,17 +641,11 @@ export class AxeScene {
 
   /* ── 描き直し ── */
 
-  /** 今の狙いと手ぶれから、放す位置と着地点を出す（本編と同じ: releaseAimAt → 回転の上下ずれ・横の流れ）。 */
   aimNow() {
     const { phase } = this;
     if (phase === "horizontal") this.aim.x = axisAt(gaugeAt(this.elapsed, CYCLES.horizontal));
     if (phase === "vertical") this.aim.y = axisAt(gaugeAt(this.elapsed, CYCLES.vertical));
-    const release = releaseAimAt(this.aim, this.held, this.power, this.shots.length, this.held < this.focusUntil, HOUSE_AXE.steady);
-    const pulling = phase === "power" && (this.flick || this.keyHold !== null || this.posed);
-    const inBand = this.power >= POWER.sweetMin && this.power <= POWER.sweetMax;
-    const drift = pulling ? flickDriftScale(this.tilt) * AXE_FEEL.flick.drift * (inBand ? 1 : AXE_FEEL.flick.leanOutside) : 0;
-    const landing = { x: release.x + drift, y: release.y + (phase === "power" ? liftFor(this.power) : 0) };
-    return { release, landing, drift, pulling };
+    return this.aim;
   }
 
   /** 今止めたい所（宣言した青、なければ赤い中心）と、刃がそこへ触れる幅（本編の aimTarget）。 */
@@ -745,14 +657,13 @@ export class AxeScene {
     return c && { x: c.x, y: c.y, tolX: RINGS[0].radius, tolY: RINGS[0].radius + BLADE.halfLength };
   }
 
-  /** 毎フレーム動く所だけ: 針・狙い目の印・白い刃先・回転ゲージ・握り。 */
+  /** 毎フレーム動く所だけ: 針・狙い目の印・白い刃先・握り。 */
   renderAim() {
     const { r, phase } = this, moving = Boolean(CYCLES[phase]) || phase === "power";
-    for (const node of [r.cross, r.fixed, r.needleX, r.needleY, r.guideX, r.guideY, r.shift, r.release, r.halo]) node.setAttribute("opacity", 0);
+    for (const node of [r.cross, r.needleX, r.needleY, r.guideX, r.guideY, r.halo]) node.setAttribute("opacity", 0);
     if (!moving) return;
-    const { release, landing, drift, pulling } = this.aimNow();
-    r.cross.setAttribute("transform", `translate(${CX + landing.x * R} ${CY + landing.y * R})`); r.cross.setAttribute("opacity", 1);
-    r.fixed.setAttribute("transform", `translate(${CX + this.aim.x * R} ${CY + this.aim.y * R})`); r.fixed.setAttribute("opacity", 0.8);
+    const aim = this.aimNow();
+    r.cross.setAttribute("transform", `translate(${CX + aim.x * R} ${CY + aim.y * R})`); r.cross.setAttribute("opacity", 1);
     r.needleX.setAttribute("transform", `translate(${CX + this.aim.x * R} 0)`); r.needleY.setAttribute("transform", `translate(0 ${CY + this.aim.y * R})`);
     r.needleX.setAttribute("opacity", phase === "horizontal" ? 0.95 : 0.3); r.needleY.setAttribute("opacity", phase === "vertical" ? 0.95 : phase === "power" ? 0.3 : 0);
     const goal = phase === "horizontal" || phase === "vertical" ? this.aimTarget() : null;
@@ -764,45 +675,26 @@ export class AxeScene {
       needle.setAttribute("stroke", onGoal && live ? "#8ff0a4" : base); needle.setAttribute("stroke-width", onGoal && live ? 5 : 2.5);
     }
     r.pad.dataset.onTarget = String(onGoal);
-    if (phase === "power") {
-      const rx = CX + release.x * R, ry = CY + release.y * R, lx = CX + landing.x * R, ly = CY + landing.y * R;
-      r.shift.setAttribute("d", Math.abs(lx - rx) < 1 ? `M${rx} ${ry}V${ly}` : `M${rx} ${ry}Q${rx} ${(ry + ly) / 2} ${lx} ${ly}`);
-      r.shift.setAttribute("opacity", pulling ? 0.9 : 0);
-      r.release.setAttribute("cx", rx); r.release.setAttribute("cy", ry); r.release.setAttribute("opacity", pulling ? 0.9 : 0);
-    }
-    // 回転ゲージ（下が0%・上が100%。茶＝刺さる範囲、緑＝ちょうどいい帯）と、握り・矢印
-    const shown = pulling ? this.power : 0;
-    r.fill.style.transform = `scaleY(${shown})`; r.pin.style.bottom = `${(shown * 100).toFixed(1)}%`;
-    const quality = !pulling ? "" : this.power >= POWER.sweetMin && this.power <= POWER.sweetMax ? "sweet" : this.power < POWER.stickMin || this.power > POWER.stickMax ? "drop" : "edge";
-    if (r.gauge.dataset.quality !== quality) r.gauge.dataset.quality = quality;
+    const pulling = phase === "power" && (this.pull?.pulling || this.swipe > 0);
     r.mat.dataset.pulling = String(Boolean(pulling));
     r.mat.style.setProperty("--swipe", this.swipe.toFixed(3));
-    r.arrow.setAttribute("d", arrowD(pulling ? this.tilt : 0, this.swipe));
-    // 今の刃先が取る点（投げる前に分かる）。刃が触れる円が光る
-    let preview = null;
-    try { preview = resolveThrow({ x: release.x, y: release.y, power: this.power, called: this.called, drift }, this.shots, OPTIONS); } catch { preview = null; }
+    r.arrow.setAttribute("d", arrowD(this.pull?.tilt || 0, this.swipe));
+    // 今の刃先が取る点を表示し、刃が触れる円を光らせる。
+    const preview = resolveThrow({ ...aim, called: this.called }, this.shots, OPTIONS);
     this.preview = preview;
     const halo = preview && haloFor(preview);
     if (halo) { r.halo.setAttribute("cx", CX + halo.x * R); r.halo.setAttribute("cy", CY + halo.y * R); r.halo.setAttribute("r", halo.r * R); r.halo.dataset.kind = halo.kind; r.halo.setAttribute("opacity", 1); }
   }
 
-  /** ゆっくり変わる所（0.1秒ごと）: 今の刃先の点・集中の残り。 */
+  /** ゆっくり変わる所（0.1秒ごと）: 今の刃先の点。 */
   renderHud() {
     const { r, phase } = this, moving = Boolean(CYCLES[phase]) || phase === "power", p = this.preview;
     r.live.hidden = !moving || !p;
     if (moving && p) {
       r.live.querySelector("b").textContent = `${p.score}点`;
-      // 落下する回転の時は理由を添える（本編の liveReason）
-      r.live.querySelector("em").textContent = p.outcome === "drop" ? (p.dropReason === "weak" ? "柄から当たる・落下" : "回りすぎ・落下") : "";
+      r.live.querySelector("em").textContent = p.outcome === "drop" ? "板の外" : "";
       r.live.dataset.drop = String(p.outcome === "drop");
     }
-    const remaining = Math.max(0, this.focusUntil - this.held);
-    const label = remaining > 0 ? "集中中" : this.focusUsed ? "使用済み" : "集中";
-    const span = r.focus.querySelector("span");
-    if (span.textContent !== label) span.textContent = label;
-    r.focus.disabled = this.focusUsed;
-    r.focus.dataset.on = String(remaining > 0);
-    r.focus.setAttribute("aria-label", remaining > 0 ? "集中中" : this.focusUsed ? "集中は使用済み" : "息を整える · 1回");
   }
 
   /** 場面が変わった時の描き直し。 */
@@ -846,25 +738,18 @@ export class AxeScene {
     r.call.setAttribute("aria-pressed", String(Boolean(this.called)));
     r.call.querySelector("small").textContent = this.called ? `${killPlaces[this.called]}の青 · 青以外0点` : `残り${status.remaining}回`;
     r.mat.hidden = phase !== "power" && phase !== "flight";
-    r.gauge.hidden = r.mat.hidden;
     r.result.hidden = phase !== "result";
     r.primary.hidden = !["choice", "horizontal", "vertical", "result"].includes(phase);
     r.primary.querySelector("b").textContent = { choice: "構える", horizontal: "横を止める", vertical: "縦を止める", result: this.shots.length === RULES.throws ? "結果を見る" : "次の一投へ" }[phase] || "";
     r.primary.dataset.wide = String(phase === "horizontal" || phase === "vertical");
     r.primary.dataset.fill = String(phase === "choice"); // 構える→横→縦を、同じ場所の親指で続けて押せるように
     if (phase === "result" && last) {
-      const fb = shotFeedback(last, { inputMode: "tap-pull", source: this.lastInput, closed: closuresOf(this.shots, this.shots.length, RULES.throws, OPTIONS.division) });
+      const fb = shotFeedback(last, { closed: closuresOf(this.shots, this.shots.length, RULES.throws, OPTIONS.division) });
       r.result.dataset.tone = fb.tone;
       r.result.querySelector(".ax-result-label").textContent = fb.label;
       r.result.querySelector(".ax-result-num").textContent = `+${last.score}`;
       r.result.querySelector(".ax-result-unit").textContent = "PTS";
-      r.result.querySelector(".ax-zone").textContent = last.stuck ? zoneLabel(last) : last.dropReason === "off-board" ? "板の外" : last.dropReason === "weak" ? "柄から当たって落下" : "回りすぎて落下";
-      // 自分の回転の振り返り: 横棒（茶＝刺さる範囲・緑の帯・この投の印）と一言
-      const review = powerVerdict(last.power, { inputMode: "tap-pull", source: this.lastInput });
-      r.review.hidden = false; r.review.dataset.zone = review.zone;
-      r.review.querySelector(".ax-mark").style.left = `${clamp(last.power * 100, 0, 100)}%`;
-      r.review.querySelector("b").textContent = review.short;
-      r.review.setAttribute("aria-label", review.text);
+      r.result.querySelector(".ax-zone").textContent = last.stuck ? zoneLabel(last) : "板の外";
       this.fitTip(r.result.querySelector(".ax-tip"), fb.tip);
     }
     r.summary.hidden = phase !== "summary";
@@ -967,7 +852,6 @@ export class AxeScene {
     else if (act === "ax-finish") this.finish();
     else if (act === "ax-retry") { if (!this.phone.fixed && this.phase === "summary" && !this.guarded()) { this.newGame(); this.r.impacts.replaceChildren(); this.setPhase("choice"); } }
     else if (act === "ax-reaim") this.reaim();
-    else if (act === "ax-focus") this.focusAim();
     else if (act === "ax-call") this.cycleCall();
     else if (act === "ax-quit") this.finish();
     else if (act === "ax-legend") { this.legend = !this.legend; this.r.legend.hidden = !this.legend; hit.setAttribute("aria-expanded", String(this.legend)); }

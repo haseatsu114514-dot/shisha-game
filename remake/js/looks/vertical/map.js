@@ -2,6 +2,8 @@
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・札を払う＝地図の左から右の順に隣の店へ、
 // 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
 // （本編は1回目で選び、選んでいるピンをもう一度押すと行く）。行けるかどうか・料金・体力の判定は本編のまま。
+import { useHudAction } from "../../daily/hud.js";
+import { mapDestinations, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { FIT_DAYS } from "../../core/illness.js";
@@ -18,6 +20,8 @@ import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
+import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
+import { modal, toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -38,7 +42,7 @@ const TALL_CROP = 0.065;
 const tallMap = tallMapUrl;
 /** 地図に出るピンがすべて正方形の座標を持つか（隠れているピンも含める。出てくる演出の途中で絵を替えない）。 */
 const squareCovers = (pins, region) => pins.length > 0
-  && pins.every(pin => squarePinPosition(region, pin.dataset.spot, pin.dataset.destinationType));
+  && pins.every(pin => squarePinPosition(region, pin.activate ? pin.id : pin.dataset.spot, pin.category || pin.dataset.destinationType));
 const DESTINATION_LABELS = {
   shisha: ["shisha", "シーシャ屋"], shop: ["shop", "ショップ"], board: ["board", "育成"],
   game: ["game", "ミニゲーム"], dj: ["record", "DJ"], sandboard: ["sandboard", "サンドボード"],
@@ -52,7 +56,7 @@ const DESTINATION_LABELS = {
 };
 
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
-const livePin = (id, map = liveMap()) => map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
+const livePin = (id, map = liveMap()) => mapDestinations(map)?.get(id) || map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 
 function facilitySummary(category) {
   switch (category) {
@@ -94,21 +98,21 @@ const PIN_POSITIONS = {
   ch4_dubai_practice: [74, 18], ch4_dubai_cafe: [90, 64], ch4_dubai_dunes: [9, 81], ch4_dubai_inn: [18, 28],
   ch5_dubai_sheikh: [18, 32], ch5_dubai_taiyo: [33, 37], ch5_dubai_guest: [7, 61],
 };
-function pinPosition(pin) {
-  const id = pin.dataset.spot;
+function pinPosition(pin, region, id, category) {
   let position = PIN_POSITIONS[id];
-  if (id === "station" && pin.closest(".map")?.dataset.region === "home") position = [12, 35];
-  if (id === "ch4_dubai_camel") position = pin.dataset.destinationType === "game" ? [89, 82] : [73, 38];
+  if (id === "station" && region === "home") position = [12, 35];
+  if (id === "ch4_dubai_camel") position = category === "game" ? [89, 82] : [73, 38];
   if (id === "ch5_dubai_noor_desk" || (id === "ch4_dubai_tour_desk" && state?.chapter === 5)) position = [31, 69];
-  const [x, y] = position || [parseFloat(pin.style.left) || 0, parseFloat(pin.style.top) || 0];
+  const [x, y] = position || [pin.x ?? (parseFloat(pin.style?.left) || 0), pin.y ?? (parseFloat(pin.style?.top) || 0)];
   return { x, y };
 }
 
 /** ピンを置く位置（表示する絵の割合）。正方形の絵ならその座標、16:9 なら地域ごとの配置（map-places.js）か従来の位置。 */
-function spotPosition(pin, region = pin.closest(".map")?.dataset.region || "home", square = false) {
-  const position = square ? squarePinPosition(region, pin.dataset.spot, pin.dataset.destinationType)
-    : regionPinPosition(region, pin.dataset.spot);
-  return position ? { x: position[0], y: position[1] } : pinPosition(pin);
+function spotPosition(pin, region, square) {
+  const id = pin.activate ? pin.id : pin.dataset.spot;
+  const category = pin.activate ? pin.category : pin.dataset.destinationType;
+  const position = square ? squarePinPosition(region, id, category) : regionPinPosition(region, id);
+  return position ? { x: position[0], y: position[1] } : pinPosition(pin, region, id, category);
 }
 
 /**
@@ -116,18 +120,20 @@ function spotPosition(pin, region = pin.closest(".map")?.dataset.region || "home
  * 本編のピンの絵（core/store-logos.js の店のロゴ・daily/facility-icons.js の施設の絵）を、ステージ上の見た目の大きさと一緒に読む。
  */
 function readArt(pin) {
-  const node = pin.querySelector(".ico > .store-logo, .ico > .facility-icon");
+  const node = pin.activate ? pin.artwork : pin.querySelector(".ico > .store-logo, .ico > .facility-icon");
   if (!node) return null;
   return {
     node, kind: node.classList.contains("store-logo") ? "logo" : "facility",
     dark: node.classList.contains("on-dark"),
-    w: node.offsetWidth, h: node.offsetHeight, // 選択時の拡大アニメーションを含まない原寸
+    ...(pin.activate ? { w: Math.round(parseFloat(node.style.width)), h: Math.round(parseFloat(node.style.height)) } : sourceSize(node)), // 選択時の拡大アニメーションを含まない原寸
   };
 }
 
-function readPins(source, square = false) {
-  const region = source[0]?.closest(".map")?.dataset.region || "home";
+function readPins(source, square, region) {
   return source.map((pin) => {
+    if (pin.activate) return {
+      ...pin, art: readArt(pin), area: spotDef(pin.id)?.area || "", ...spotPosition(pin, region, square),
+    };
     const name = textOf(pin.querySelector(".sub-label"));
     const def = spotDef(pin.dataset.spot);
     const badge = pin.querySelector(".evt-badge");
@@ -188,12 +194,32 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
+  // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
+  const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
+    dataset: { test: "vt-shop-invite" }, onclick: event => {
+      event.stopPropagation();
+      void current()?.invite?.();
+    } });
   // C.STATION の札の「大会の規則」（#4871 オーナー指示 2026-12-09）: 大会の規則は MENU から外したので、C.STATION を選んだ時にここで読み返す。
   // 登録前は出さない（規則を受け取る前に読ませない）。行動・所持金・体力は使わない
   const rulesButton = el("button.vt-rules-btn", { type: "button", text: "大会の規則", hidden: true, dataset: { test: "vt-cstation-rules" }, onclick: (event) => {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
+  // ライバルの店の札の「バトルを挑む」（Issue #5161・試作。?battle=1 の時だけ。daily/battle-trial.js）。
+  // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
+  // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
+  const battleSub = el("span.vt-battle-label");
+  const battleNew = el("span.vt-battle-new", { text: "NEW", hidden: true });
+  const battleButton = el("button.vt-battle-btn", { type: "button", hidden: true, dataset: { test: "vt-battle" }, onclick: (event) => {
+    event.stopPropagation();
+    void challenge();
+  } }, [
+    el("span.vt-battle-ink", { "aria-hidden": "true" }, [
+      el("span.vt-battle-vs", { text: "VS" }),
+      battleSub, battleNew,
+    ]),
+  ]);
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const tutorial = createMapTutorial(frame, { name, card });
@@ -214,6 +240,10 @@ export function createMapScene(frame) {
   /** 本編のピンを「選んだ」状態にする（本編の行き先の札・押した音も本編のまま）。 */
   function selectLive(id) {
     const pin = livePin(id);
+    if (pin?.activate) {
+      if (!pin.hidden && liveMap().dataset.selectedSpot !== id) pin.activate();
+      return;
+    }
     if (pin && pin.style.visibility !== "hidden" && !pin.classList.contains("sel")) pin.click();
   }
 
@@ -462,15 +492,17 @@ export function createMapScene(frame) {
     const pin = current();
     if (cardPin === pin) return;
     cardPin = pin;
+    renderBattle(pin);
     if (!pin) { name.replaceChildren(); card.replaceChildren(); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
     const summary = pin.summary || facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
+    const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
     name.replaceChildren(
       el("b", { text: pin.name }),
-      el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
+      battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
@@ -487,9 +519,42 @@ export function createMapScene(frame) {
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
       ]),
       ...(price ? [price] : []),
-      rulesButton,
+      rulesButton, inviteButton,
     );
+    inviteButton.hidden = !pin.invite;
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
+  }
+
+  /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  function renderBattle(pin) {
+    const entry = pin && battleEntry(state, pin);
+    battleButton.hidden = !entry;
+    if (!entry) return;
+    battleButton.disabled = !entry.enabled;
+    battleButton.dataset.rival = entry.charId;
+    battleNew.hidden = !(entry.fresh && entry.enabled);
+    battleSub.textContent = entry.enabled ? "挑む" : entry.reason;
+    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
+  }
+
+  // 本体の勝負はまだ無い（試作）。確かめの小窓で中身の見通しだけ見せ、挑んでも日・体力・お金・保存は変えない。
+  async function challenge() {
+    const pin = current();
+    const entry = battleEntry(state, pin);
+    if (!entry?.enabled || revealSpot || listOpen) return;
+    SE.select?.();
+    markBattleSeen(entry.charId);
+    battleNew.hidden = true;
+    const who = entry.name || "店の主";
+    const go = await modal({
+      title: `${who}にバトルを挑む`,
+      body: "常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。",
+      options: [
+        { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
+        { label: "やめる", value: false, test: "vt-battle-cancel" },
+      ],
+    });
+    if (go) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
   }
 
   function renderPhoto() {
@@ -518,6 +583,8 @@ export function createMapScene(frame) {
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
 
   function renderSheet() {
+    if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
+    if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     sheet.hidden = !listOpen;
     if (!listOpen) return;
     const rows = [...ordered].sort(byObjective);
@@ -576,7 +643,7 @@ export function createMapScene(frame) {
     const single = goButton();
     const live = livePin(pin.id);
     if (!live) return;
-    if (!live.classList.contains("sel")) { live.click(); }
+    selectLive(pin.id);
     // 店へ寄る動き（試作の enterShop）。本編の場面転換が始まると、外枠は覆いの写しへ移る
     if (viewBox) {
       const s = 1.7, { w, h, mw, mh } = viewBox;
@@ -584,7 +651,7 @@ export function createMapScene(frame) {
     }
     frame.root.classList.add("vt-leaving");
     setTimeout(() => frame.root.classList.remove("vt-leaving"), 900);
-    if (single) single.click(); else live.click();
+    if (single) single.click(); else if (live.activate) live.activate(); else live.click();
   }
 
   let hud = null;
@@ -651,7 +718,8 @@ export function createMapScene(frame) {
     const bg = liveBackground();
     const url = bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "";
     const art = map.dataset.backdrop || url;
-    const allPins = Array.from(map.querySelector(".map-pins")?.children || []);
+    const destinations = mapDestinations(map);
+    const allPins = destinations ? [...destinations.values()] : Array.from(map.querySelector(".map-pins")?.children || []);
     // 橙須はピンの準備中も正方形。未登録のピンだけ spotPosition の既定位置に任せる。
     const tall = region === "home" || squareCovers(allPins, region) ? tallMap(art) : "";
     if ((tall ? TALL_BAND : null) !== band) {
@@ -660,11 +728,11 @@ export function createMapScene(frame) {
     }
     showMapArt(tall || art);
     frame.setAmbient(url);
-    const source = allPins.filter(pin => pin.style.visibility !== "hidden");
+    const source = allPins.filter(pin => destinations ? !pin.hidden : pin.style.visibility !== "hidden");
     // 選択のクラスが変わるだけなら、看板の採寸や複製は繰り返さない。
     if (source.length !== sourcePins.length || source.some((pin, index) => pin !== sourcePins[index])) {
       sourcePins = source;
-      list = readPins(source, !!band);
+      list = readPins(source, !!band, region);
       ordered = [...list].sort((a, b) => a.x - b.x || a.y - b.y);
       if (getRegionSpots) regionDefinitions = getRegionSpots();
     }
@@ -676,14 +744,14 @@ export function createMapScene(frame) {
       if (revealSpot) { listOpen = false; overview = false; }
     }
     // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の座標）
-    revealPosition = liveReveal ? spotPosition(liveReveal, undefined, !!band) : null;
+    revealPosition = liveReveal ? spotPosition(liveReveal, region, !!band) : null;
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
     const unlockText = textOf(map.querySelector(".map-unlock-notice"));
     unlock.hidden = !unlockText;
     if (unlock.textContent !== unlockText) unlock.textContent = unlockText;
     // 本編で選ばれているピン（本編側で選び直された時も追いかける）
-    const liveSel = map.querySelector(".map-pins > .spot-pin.sel")?.dataset.spot || null;
+    const liveSel = map.dataset.selectedSpot || map.querySelector(".map-pins > .spot-pin.sel")?.dataset.spot || null;
     if (liveSel && liveSel !== lastLiveSel) { sel = liveSel; cam = null; }
     lastLiveSel = liveSel;
     if (!revealSpot && !list.some((pin) => pin.id === sel)) {
@@ -753,6 +821,7 @@ export function createMapScene(frame) {
     enter() {
       frame.picture.dataset.kind = "map";
       frame.picture.append(view);
+      battleButton.hidden = true;
       frame.telop.append(unlock, guide, actions, name, card);
       frame.over.append(sheet);
       frame.over.hidden = false;
@@ -812,8 +881,7 @@ export function createMapScene(frame) {
     },
     chip(id) {
       if (revealSpot) return;
-      if (id === "lime") document.querySelector("#hud .hud-lime")?.click();
-      else if (id === "menu") document.querySelector("#hud .hud-menu")?.click();
+      if (id === "lime" || id === "menu") useHudAction(id);
       else if (id === "save") { listOpen = false; renderSelection(); void openMapSave(); }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
 

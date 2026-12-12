@@ -43,7 +43,7 @@ const overrides = {
   // カフェ・ランタンの二択（Issue #4254）では客として吸う側を選び、それ以外のモーダルは従来どおり未選択（中止）にする
   modal: async ({ options } = {}) => options?.some(option => option.value === 'customer') ? 'customer' : undefined,
   setBg: async () => {}, bgUrl: id => id,
-  play: async dialogue => { played.push(dialogue.dialogue_id); return { cancelled }; },
+  play: async dialogue => { played.push(dialogue.dialogue_id); return { cancelled: cancelled === true || cancelled === dialogue.dialogue_id }; },
   // 通いの続き（#3097）。段の判定・記録は visit_chains.mjs が実物で確かめる。ここはスークの来店の分岐だけ
   chainVisitDue: async place => chainDue?.stage.place === place ? chainDue : null,
   playChainStage: async (due, read) => !!(await read(due.stage.id)),
@@ -173,7 +173,20 @@ assert.equal(spot('souq').hasNew(), true, 'NG+ reset permits revisits again');
   state.flags = { _ch4: { startDay: 49, part: 'free', day: 11, read: {} }, _ch4_dubai_talks: { naru: 3 } };
   assert.equal(spot('naru').hasNew(), true, 'the added talks are new on the map');
   played.length = 0;
-  for (let i = 0; i < extra.length + 1; i++) await perform(spot('naru'));
+  cancelled = 'ch4_naru_dubai_5';
+  assert.equal((await perform(spot('naru'))).used, false);
+  assert.equal(state.flags._ch4_dubai_talks.naru, 3, 'cancelling the second half consumes neither scene');
+  played.length = 0; cancelled = false;
+  for (const pair of [[4, 5], [6], [7], [8, 9], [10, 11], [12], [13, 14]]) {
+    assert(chapterFourDubaiSpots().some(entry => entry.place === 'naru'));
+    const count = played.length;
+    assert((await perform(spot('naru'))).used);
+    assert.deepEqual(played.slice(count), pair.map(n => 'ch4_naru_dubai_' + n));
+    assert.equal(state.flags._ch4_dubai_talks.naru, 3 + played.length);
+    state.day++;
+  }
+  assert(!chapterFourDubaiSpots().some(entry => entry.place === 'naru'));
+  await perform(spot('naru'));
   assert.deepEqual(played, [...extra, extra[0]], 'added talks rotate without returning to the first (jet lag) talk');
   assert.equal(state.flags._ch4_dubai_talks.naru, 3 + extra.length + 1);
   assert.equal(spot('naru').hasNew(), false);

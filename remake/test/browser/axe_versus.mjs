@@ -50,53 +50,20 @@ async function stop(page, value, options) {
   }, value);
   await press(page, options);
 }
-async function focusedBullOnFrame(page) {
-  // Use the visible power band and landing marker in one browser frame. The
-  // focus window can expire during separate Playwright input round trips.
-  await page.evaluate(() => new Promise((resolve, reject) => {
-    const deadline = performance.now() + 12000;
-    let focused = false, previous = -1;
-    const seek = () => {
-      const game = document.querySelector('[data-test="axe-game"]');
-      const focus = game?.querySelector('[data-test="axe-focus"]');
-      const action = game?.querySelector('[data-test="axe-action"]');
-      const t = Number(game?.dataset.timing);
-      if (!focused && focus && !focus.disabled && t >= .38 && t <= .48 && t > previous) {
-        focus.click(); focused = true;
-      }
-      if (focused && game.dataset.focused === "true" && action && !action.disabled
-        && t >= .54 && t <= .70 && Math.abs(Number(game.dataset.landingX)) < .025
-        && Math.abs(Number(game.dataset.landingY)) < .09) {
-        action.click(); resolve(); return;
-      }
-      if (performance.now() >= deadline) reject(new Error("Focused bull was not visible within the power band"));
-      else { previous = t; requestAnimationFrame(seek); }
-    };
-    requestAnimationFrame(seek);
-  }));
-}
 async function shoot(page, options = {}) {
   await phase(page, "choice"); await press(page, options); await phase(page, "horizontal");
-  await stop(page, .5, options); await phase(page, "vertical");
-  await stop(page, .5, options); await phase(page, "power");
-  if (options.focus) {
+  await stop(page, ((options.x ?? 0) / 1.2 + 1) / 2, options); await phase(page, "vertical");
+  await stop(page, ((options.y ?? 0) / 1.2 + 1) / 2, options); await phase(page, "power");
+  if (options.precise && !options.x && !options.y) {
     const [x, y] = await root(page).evaluate(game => [Number(game.dataset.aimX), Number(game.dataset.aimY)]);
     if (Math.abs(x) > .025 || Math.abs(y) > .13) {
-      // The 1.5in bull (radius .042 of the 18in 1 ring) forgives vertical error through the 4in blade (.111); horizontal error must leave room for focused sway.
+      // The 1.5in bull (radius .042 of the 18in 1 ring) forgives vertical error through the 4in blade (.111); horizontal error must stay in the red core.
       assert((options.attempt || 0) < 5, `Visible center aiming failed: ${x},${y}`);
       await page.locator('[data-test="axe-reaim"]:not([disabled])').click();
       return shoot(page, { ...options, attempt: (options.attempt || 0) + 1 });
     }
-    if (options.precise) await focusedBullOnFrame(page);
-    else {
-      await page.waitForFunction(() => {
-        const game = document.querySelector('[data-test="axe-game"]');
-        return Number(game.dataset.timing) >= .4 && Number(game.dataset.timing) <= .5;
-      });
-      await page.locator('[data-test="axe-focus"]').click();
-    }
   }
-  if (!(options.focus && options.precise)) await stop(page, options.power ?? .62, options);
+  await press(page, options);
   await phase(page, "result");
   assert.equal(await root(page).getAttribute("data-actor"), "player");
 }
@@ -185,8 +152,8 @@ await suite("axe-versus", async check => {
     const scoring = await page.evaluate(async result => {
       const model = await import("./js/minigames/axe-model.js");
       return [result.match.player, result.match.opponent].every(history => history.every((s, i) =>
-        JSON.stringify(model.resolveThrow({ ...s.aim, power: s.power, called: s.called }, history.slice(0, i), { division: result.match.division, throws: 10 })) ===
-        JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k]) => !["baseAim", "sway"].includes(k))))));
+        JSON.stringify(model.resolveThrow({ ...s.aim, called: s.called, drift: s.drift }, history.slice(0, i), { division: result.match.division, throws: 10 })) ===
+        JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k]) => k !== "baseAim")))));
     }, result);
     assert(scoring, "every rendered shot uses resolveThrow and its own history");
     if (!result.match.opponent[9].called) assert(await page.evaluate(async history => {
@@ -204,14 +171,14 @@ await suite("axe-versus", async check => {
     await page.goto(new URL("axe-throw.html?input=gauges", page.url()).href);
     await page.evaluate(async () => {
       const mini = await import("./js/minigames/axe.js");
-      // Seed 11: the hard opponent's ten throws total exactly 60 on the official target (#2729), the same as ten focused bulls.
+      // Seed 11: the hard opponent's ten throws total exactly 60 on the official target (#2729), the same as ten centre bulls.
       window.matchPromise = mini.runAxeThrow({ inputMode: "gauges",  host: document.getElementById("axe-app"), mode: "versus", difficulty: "hard", seed: 11 });
     });
     await phase(page, "choice");
     const before = await storageSnapshot(page);
     for (let i = 1; i <= 10; i++) {
-      await shoot(page, { focus: true, precise: true });
-      assert.match(await page.locator('.axe-note').textContent(), /6点/, "real focused bull must score six");
+      await shoot(page, { precise: true });
+      assert.match(await page.locator('.axe-note').textContent(), /6点/, "real centre bull must score six");
       await press(page); await phase(page, "opponent-ready"); await phase(page, "result"); await press(page);
     }
     await phase(page, "choice");
@@ -223,7 +190,7 @@ await suite("axe-versus", async check => {
     assert.match(await page.locator('.axe-comment').textContent(), /同点|決着/);
     await capture(page, "seeded-tie-sudden-death");
     // The player throws at the centre (zero on a called blue); the hard opponent decides the round on the blue or by distance.
-    await finishSuddenDeath(page, { focus: true, precise: true });
+    await finishSuddenDeath(page, { precise: true });
     assert.match(await page.locator('.axe-match-score').textContent(), /あなた 60 — 60 ひより/);
     assert.match(await page.locator('.axe-note').textContent(), /勝ち.*サドンデス/);
     assert.equal(await page.locator('.axe-tile-sd').count() >= 2, true, "sudden-death tiles join both scoreboard rows");
@@ -247,7 +214,7 @@ await suite("axe-versus", async check => {
     await page.waitForTimeout(300);
     await root(page).evaluate(game => {
       for (let i = 0; i < 8; i++) game.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
-      for (const selector of ['[data-call="upper-left"]', '[data-test="axe-reaim"]', '[data-test="axe-focus"]'])
+      for (const selector of ['[data-call="upper-left"]', '[data-test="axe-reaim"]'])
         game.querySelector(selector).dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     assert.equal(await root(page).getAttribute("data-phase"), "opponent-ready");
@@ -320,7 +287,7 @@ await suite("axe-versus", async check => {
     assert(invalid.result.cancelled && invalid.result.match.player.length === 0); assert(invalid.rejected.every(Boolean));
   });
   await check("adam-secret-boss-full-match", async page => {
-    const setup = { division: "rec", focus: true, precise: true };
+    const setup = { division: "rec", precise: true };
     // Seed 3 gives Hiyori 35 points on normal/Rec. Play the actual throws and let the game decide the winner.
     await page.addInitScript(() => {
       const randomValues = crypto.getRandomValues.bind(crypto);

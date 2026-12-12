@@ -1,5 +1,5 @@
 // VOL07（#2273・#1904）: ミニゲームの自分の道具。一度だけ買えて、SAVE/LOADで二重購入・二重効果にならない。
-// 効き目は小さく、何が変わるかは数値で決まっている（斧の揺れ×0.9・DJの▶判定の幅+¼拍・TRPGの盛り上がり1から）。
+// 効き目は小さく、何が変わるかは数値で決まっている（斧の照準針×0.9・DJの▶判定の幅+¼拍・TRPGの盛り上がり1から）。
 // node --experimental-vm-modules remake/test/hobby_gear.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,7 +11,7 @@ globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v
 
 const core = await import("../js/core/state.js");
 const gear = await import("../js/core/hobby-gear.js");
-const { swayAt, releaseAimAt, SWAY } = await import("../js/minigames/axe-model.js");
+const { axeEffect, HOUSE_AXE, PERSONAL_AXES } = await import("../js/minigames/axe-equipment.js");
 const dj = await import("../previews/dj/model.mjs");
 const { djUrl } = await import("../js/minigames/dj.js");
 const { TrpgSession, HEAT } = await import("../js/trpg/session.js");
@@ -72,17 +72,12 @@ for (const id of ["gear_hatchet_balanced", "gear_hatchet_precision"]) {
   assert(buildCarryPackage(s).owned.includes(id));
 }
 
-// 3. 斧: 構えの揺れだけを×0.9。点の付け方・刺さる力の帯は変えない。
+// 3. 投げる前、個人の斧は横と縦の照準の針を緩める。
 assert.equal(gear.AXE_STEADY, 0.9);
-for (const [ms, power, index, focused] of [[0, .62, 0, false], [4000, .5, 3, false], [9000, .8, 9, true]]) {
-  const house = swayAt(ms, power, index, focused), mine = swayAt(ms, power, index, focused, gear.AXE_STEADY);
-  assert(Math.abs(mine.amplitude - house.amplitude * .9) < 1e-12);
-  assert(Math.abs(mine.x - house.x * .9) < 1e-12 && Math.abs(mine.y - house.y * .9) < 1e-12);
-  assert.equal(mine.fatigue, house.fatigue, "疲れの進み方は同じ");
-}
-assert.deepEqual(releaseAimAt({ x: .1, y: -.2 }, 3000, .6, 1, false), releaseAimAt({ x: .1, y: -.2 }, 3000, .6, 1, false, 1), "店の斧は従来どおり");
-assert.throws(() => swayAt(0, .62, 0, false, .2), RangeError, "極端な補正は受け付けない");
-assert.equal(SWAY.max, .11, "揺れの上限そのものは変えない");
+assert.equal(HOUSE_AXE.steady, 1);
+assert.deepEqual(PERSONAL_AXES.map(axe => axe.steady), [.9, .8, .7]);
+for (const [axe, percent] of PERSONAL_AXES.map((axe, i) => [axe, (i + 1) * 10]))
+  assert.match(axeEffect(axe), new RegExp(`照準の針が ${percent}% ゆっくり`));
 
 // 4. DJ: ▶の判定の幅だけが前後¼拍広い（PERFECT ±½→±¾拍＝1.5倍）。音程・フェーダーの採点は同じ。
 // 2026-11-20（#2456 §4・DJK01・DJK07）: 判定の幅は拍（120 BPM で PERFECT 250・GOOD 1000・OK 2000ms）。ヘッドホンは以前の +10ms から ¼拍（120 BPM で 125ms）へ。
@@ -119,4 +114,4 @@ assert.equal(diceTable.snapshot().momentum, 0);
 assert.deepEqual(Array.from({ length: 6 }, () => diceTable.die()), Array.from({ length: 6 }, () => plainTable.die()), "出目の並びは同じ");
 assert.equal(new TrpgSession(scenario, { seed: 42, warmStart: "yes" }).warmStart, false, "true のときだけ");
 
-console.log("PASS hobby gear: venues, one purchase across save/load, hatchet sway ×0.9, headphones ±¼ beat, dice start the table warm");
+console.log("PASS hobby gear: venues, one purchase across save/load, hatchet aim needle ×0.9, headphones ±¼ beat, dice start the table warm");

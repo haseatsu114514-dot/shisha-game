@@ -14,6 +14,7 @@ const work = value => {
 const choices = Object.freeze({
   ch3_rest_before_recovery: { id: "ch3_rest_choice", key: "rest", values: ["tea", "sit"] },
   ch3_work_without_taste: { id: "ch3_work_role", key: "shift", values: ["heat", "taste"] },
+  ch3_daily_cup_1: { id: "ch3_first_cup_word", key: "word", values: ["warm", "heavy"] },
   ch3_ayatori_mukai_visit: { id: "ch3_service_order", key: "order", values: ["gentle", "pace"] },
 });
 
@@ -90,8 +91,11 @@ export function chapterThreeWorkDialogue(value, source) {
     before = branch(`rest_${record.rest}_echo`);
   if (source.dialogue_id === "ch3_work_without_taste" && ["tea", "sit"].includes(record?.rest))
     before = branch(`rest_${record.rest}_echo`);
-  if (source.dialogue_id === "ch3_naru_contact_before_tournament" && own(record, "shift"))
+  // DAY5に選んだ受け持ち（熱を先に伝える／味をましろに頼む）を、電話の中で一言だけ返す（#5225）。
+  if (source.dialogue_id === "ch3_naru_contact_before_tournament" && ["heat", "taste"].includes(record?.shift)) {
     before = branch("work_phone_echo");
+    notes = branch(`work_phone_${record.shift}`);
+  }
   if (source.dialogue_id === "ch3_ayatori_mukai_served" && service?.careDone) {
     before = branch(service.result);
     if (service.result !== "failed") serviceNote = branch(service.adjustment?.coals > 0 ? "coal_changed" : "coal_kept");
@@ -110,8 +114,12 @@ export function chapterThreeWorkDialogue(value, source) {
   if (source.dialogue_id === "ch3_national_craft" && ["aroma", "light", "sweet"].includes(value.flags?._ch3_strategy))
     before = branch(`strategy_${value.flags._ch3_strategy}`);
   const inserts = { ch3_work_notes: notes, ch3_work_echo: before, ch3_service_note: serviceNote };
+  // DAY4に最初に言えた言葉が「重さ」なら、DAY10の回想の順を入れ替える（#5225）。記録の無い保存は台本どおり。
+  const heavyFirst = source.dialogue_id === "ch3_taste_return" && record?.word === "heavy";
+  const swaps = heavyFirst ? { ch3_first_words: branch("words_heavy_first"), ch3_first_words_next: [] } : {};
   const marked = id => source.lines.some(line => line.id === id);
-  const lines = source.lines.flatMap(line => inserts[line.id]?.length ? [line, ...inserts[line.id]] : [line]);
+  const lines = source.lines.flatMap(line => swaps[line.id] ? swaps[line.id]
+    : inserts[line.id]?.length ? [line, ...inserts[line.id]] : [line]);
   const head = [...(marked("ch3_work_echo") ? [] : before), ...(marked("ch3_service_note") ? [] : serviceNote)];
   return { ...source, lines: [...head, ...lines] };
 }

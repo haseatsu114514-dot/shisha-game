@@ -410,7 +410,7 @@ await suite("side-area-default", async check => {
 
 // 試遊ページ（共通の画面当て core/stage-fit.js を使う単体ページ）: 本編と同じく、余白に煙と縁が出る。
 // ゲームの状態・会話・HUD が無いので、縦書きの帯と親指ボタンは出さない。設定「左右の余白」「揺れ・閃光を減らす」は端末の保存を読む。
-const TRIAL_PAGES = ["camel-race.html", "axe-throw.html", "desert-ride.html", "ichidai.html", "trpg-preview.html", "trpg-campaign-preview.html", "craft-preview.html"];
+const TRIAL_PAGES = ["camel-race.html", "axe-throw.html", "desert-ride.html", "trpg-preview.html", "trpg-campaign-preview.html", "craft-preview.html"];
 const trialEntry = (file) => ({ pageEntry: `${baseURL}${file}`, pageReadySelector: "#stage" });
 async function trialState(page) {
   await page.locator(".side").first().waitFor({ state: "attached" });
@@ -431,6 +431,31 @@ async function trialState(page) {
 }
 
 await suite("side-area-trial-pages", async check => {
+  // 「一台勝負」の縦卓は実寸。広い画面に移るときだけ卓の外に煙を出す。
+  await check("ichidai-native-portrait", async page => {
+    const phone = await trialState(page);
+    assert.deepEqual(phone.stage, phone.frame);
+    assert.equal(phone.side, "off");
+    assert.deepEqual(phone.layers.map(n => n.display), ["none", "none"]);
+    await page.setViewportSize({ width: 960, height: 1080 });
+    await page.waitForFunction(() => document.documentElement.dataset.side === "wide");
+    const s = await trialState(page);
+    assert.equal(s.stage.height, s.frame.height);
+    assert(s.stage.width < s.stage.height);
+    assert.equal(s.pad, "off");
+    assert.equal(s.strip, false);
+    assert.equal(s.live, 0);
+    assert.equal(s.smoke, "side-drift");
+    const [l, r] = s.layers;
+    assert.deepEqual([l.display, r.display], ["block", "block"]);
+    assert(Math.abs(l.left - s.frame.left) < 0.5 && Math.abs(l.right - s.stage.left) < 0.5);
+    assert(Math.abs(r.left - s.stage.right) < 0.5 && Math.abs(r.right - s.frame.right) < 0.5);
+    assert(l.width > 30 && Math.abs(l.width - r.width) < 0.5);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => document.documentElement.dataset.side === "off");
+    assert.deepEqual((await trialState(page)).stage, phone.stage);
+  }, { ...PHONE, viewport: { width: 390, height: 844 }, ...trialEntry("ichidai.html") });
+
   for (const file of TRIAL_PAGES) {
     await check(`${file}-phone`, async page => {
       const s = await trialState(page);

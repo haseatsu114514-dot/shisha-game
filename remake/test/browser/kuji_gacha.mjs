@@ -2,7 +2,7 @@
 // ガラガラ → 賞の札／連続の結果、SKIP、S賞の見せ場、ラストワン賞の続き、スマホ横持ち、動きを減らす設定を確かめる。
 // 抽選・お金・保存の中身は kuji_purchase.mjs と shop_ui.mjs が見る。ここは見せ方だけ。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -45,6 +45,104 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core
 const S = 0, A = 2, B = 6, C = 7;
 
 await suite("kuji-gacha", async check => {
+  const portrait = {
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
+    pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical",
+  };
+  await check("kuji-glass-single", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    for (const rank of ["C", "LAST"]) {
+      await page.evaluate(rank => { window.__kuji = window.__remake.dev.motion("garagara-" + rank); }, rank);
+      if (rank === "C") await page.locator('[data-test="kuji-crank"]').tap(); // ラストワンは自動で回る
+      await page.locator('.mo-garagara[data-phase="spin"]').waitFor();
+      assert.equal(await page.locator(".kj-marquee, .kj-call").count(), 0);
+      const drum = page.locator(".mo-garagara canvas.kj-glass");
+      // 胴の中心付近を縮小して読み、静止画や空の描画面のままになっていないか確かめる。
+      const moving = await drum.evaluate(async canvas => {
+        const small = document.createElement("canvas");
+        small.width = small.height = 32;
+        const ctx = small.getContext("2d");
+        let before;
+        for (let i = 0; i < 120 && canvas.closest('.mo-garagara[data-phase="spin"]'); i++) {
+          ctx.clearRect(0, 0, 32, 32);
+          ctx.drawImage(canvas, canvas.width / 4, canvas.height / 3, canvas.width / 2, canvas.height / 4, 0, 0, 32, 32);
+          const pixels = ctx.getImageData(0, 0, 32, 32).data;
+          if (before && pixels.some((v, i) => Math.abs(v - before[i]) > 30)) return true;
+          before = pixels;
+          await new Promise(requestAnimationFrame);
+        }
+        return false;
+      });
+      assert(moving, "回転中に胴の絵が変わる");
+      await page.waitForFunction(() => document.querySelector('.mo-garagara[data-phase="drop"]'));
+      await page.locator(`.mo-garagara[data-hit="${rank}"][data-count="1"]`).waitFor();
+      await page.locator(`.kuji-card.reveal.rank-${rank}`).waitFor();
+      await tap(page, "kuji-close");
+      await page.evaluate(() => window.__kuji);
+    }
+  }, portrait);
+
+  await check("kuji-glass-ten-draw", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      window.__stops = 0;
+      SE.reelStop = () => { window.__stops++; };
+      window.__kuji = window.__remake.dev.motion("garagara-10S");
+    });
+    await page.locator('.mo-garagara[data-phase="spin"]').waitFor();
+    const drum = await page.locator(".mo-garagara canvas.kj-glass").boundingBox();
+    assert(Math.abs(drum.x) < 2 && Math.abs(drum.y) < 2 && Math.abs(drum.width - 320) < 2 && Math.abs(drum.height - 568) < 2,
+      `縦の描画面が短い画面の四辺に合う ${JSON.stringify(drum)}`);
+    const skip = page.locator('[data-test="kuji-skip"]');
+    assert((await skip.boundingBox()).height >= 40);
+    await page.waitForFunction(() => document.querySelector('.mo-garagara[data-hit="S"][data-count="10"]'), null, { timeout: 16000 });
+    await skip.tap();
+    assert.equal(await page.evaluate(() => window.__stops), 0, "スロットの停止音は使わない");
+    await page.locator(".kuji-flip-all").tap();
+    assert.equal(await page.locator(".kuji-short.kj-open").count(), 10);
+    assert.equal(await page.locator(".kuji-short.rank-S").count(), 1);
+    await page.locator(".kj-done").tap();
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...portrait, viewport: { width: 320, height: 568 } });
+
+  await check("kuji-glass-eleven-cards", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-10LAST@g5000"); });
+    await page.locator('[data-test="kuji-skip"]').tap();
+    await page.locator(".kuji-flip-all").tap();
+    const panel = page.locator(".kuji-multi-panel.kj-complete");
+    await panel.waitFor();
+    assert.equal(await panel.locator(".kuji-short.kj-open").count(), 11);
+    assert.equal(await panel.locator(".kuji-short.rank-LAST").count(), 1);
+    // 最後の横長の札も、めくっている途中から横スクロールが生じない。
+    const excess = await panel.evaluate(async node => {
+      let dx = 0;
+      do {
+        dx = Math.max(dx, node.scrollWidth - node.clientWidth);
+        await new Promise(requestAnimationFrame);
+      } while (node.getAnimations({ subtree: true }).some(a => a.animationName === "kj-tile-open" && a.playState === "running"));
+      return dx;
+    });
+    assert(excess <= 1, `一覧の右端のはみ出し ${excess}px`);
+    const box = await panel.locator(".kj-done").boundingBox();
+    assert(box.height >= 40 && box.y + box.height <= 568);
+    await panel.locator(".kj-done").tap();
+    await page.evaluate(() => window.__kuji);
+  }, { ...portrait, viewport: { width: 320, height: 568 } });
+
+  await check("kuji-glass-reduced-motion", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-S"); });
+    await page.locator(".mo-garagara canvas.kj-glass").waitFor();
+    assert.equal(await page.locator('.kj-opening, .kj-fx, [data-test="kuji-crank"], [data-test="kuji-skip"]').count(), 0);
+    await page.locator(".kuji-card.reveal.rank-S").waitFor();
+    await tap(page, "kuji-close");
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...portrait, reducedMotion: "reduce" });
+
   await check("single-full-motion", async page => {
     await setup(page);
     await stack(page, "g5000", [C]);

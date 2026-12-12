@@ -26,19 +26,19 @@ const INFO = {
   desert: { kicker: "SANDBOARD", line: "夕日の砂丘を、ボードで滑り降りる。" },
 };
 /**
- * 枠で見せる実際の画面（3枚ずつ）。斧投げと砂丘は遊び方の写真（実際の画面から撮ったもの）、ほかは EXTRA のために撮ったもの
+ * 枠で見せる実際の画面（3枚ずつ）。斧投げは AXE RUSH の縦画面、砂丘は遊び方の写真、ほかは EXTRA のために撮ったもの
  * （img/ui/extra/shots/。撮り方は asset_sources/ui/extra-cards-20261127/shots/capture.mjs）。
  */
 const SHOTS = {
-  axe: ["axe_throw/howto/how_aim", "axe_throw/howto/how_throw", "axe_throw/howto/how_score"],
+  axe: ["axe-rush/menu", "axe-rush/aim", "axe-rush/hit2"],
   trpg: ["extra/shots/trpg-1", "extra/shots/trpg-2", "extra/shots/trpg-3"],
   dj: ["extra/shots/dj-1", "extra/shots/dj-2", "extra/shots/dj-3"],
   camel: ["extra/shots/camel-1", "extra/shots/camel-2", "extra/shots/camel-3"],
   desert: ["desert_ride_howto/how_boost", "desert_ride_howto/how_jump", "desert_ride_howto/how_spin"],
 };
-const shot = (path) => `img/ui/${path}.webp`;
+const shot = (path) => path.startsWith("axe-rush/") ? `${path}.webp` : `img/ui/${path}.webp`;
 /** ゲームの題字のロゴ（全部の遊びにある。斧投げ・ボドゲカフェ・DJ は EXT06 で作った。原画は asset_sources/ui/minigame-visuals-20261127/logos/）。 */
-const LOGO = { axe: "img/ui/axe_throw/logo.webp", trpg: "img/ui/trpg/logo.webp", dj: "img/ui/dj/logo.webp",
+const LOGO = { axe: "axe-rush/logo.svg", trpg: "img/ui/trpg/logo.webp", dj: "img/ui/dj/logo.webp",
   camel: "img/ui/camel_race/ui/logo.webp", desert: "img/ui/desert_ride/logo.webp" };
 /** 画面の部品（EXT07。煙の大理石と金の縁。原画は asset_sources/ui/extra-ui-20261128/）。CSS（css/extra.css）でも同じ絵を使う。 */
 const PART = (name) => `img/ui/extra/parts/${name}.webp`;
@@ -79,12 +79,15 @@ function chipsFor(id, progress) {
 const firstPick = (chips) => [...chips].reverse().find((chip) => chip.pick != null && chip.open)?.pick ?? null;
 
 const START = {
-  axe: async (host, signal, pick) => {
+  axe: async (host, signal, pick, progress) => {
     const [{ runAxeThrow }, { AXE_TIER_DIVISION }] = await Promise.all([import("../minigames/axe.js"), import("../daily/axe-bar-tiers.js")]);
     if (signal.aborted) return;
     playBgm("bgm_axe");
     const league = pick && pick !== "practice";
-    return runAxeThrow({ host, signal, mode: league ? "league" : "practice", division: league ? AXE_TIER_DIVISION[pick] : "rec", opponent: null });
+    const { AXE_EQUIPMENT, ownsAxe } = await import("../minigames/axe-equipment.js");
+    const axes = Object.keys(AXE_EQUIPMENT).filter(id => ownsAxe(progress.axe.owner, id));
+    const divisions = progress.axe.tiers.filter(t => t.open).map(t => AXE_TIER_DIVISION[t.tier]);
+    return runAxeThrow({ host, signal, extra: true, axes, divisions, mode: league ? "league" : "practice", division: league ? AXE_TIER_DIVISION[pick] : "rec", opponent: null });
   },
   // ボドゲカフェは、いちばん進んだセーブの本棚・部員のまま、使い捨ての写しで開く（trpg/trial.js の from）
   trpg: async (host, signal, _pick, progress) => {
@@ -103,7 +106,7 @@ const START = {
   },
   // ラクダは、出られる大会と自己ベストをセーブから渡し、大会はゲームの中の札で選ぶ
   camel: async (host, signal, _pick, progress) => {
-    const { runCamelRace } = await import("../minigames/camel-race.js");
+    const { runCamelRace } = await import("../minigames/camel-chase.js");
     if (signal.aborted) return;
     const { cups, record } = progress?.camel || { cups: ["practice", "rookie"], record: { cups: {} } };
     return runCamelRace({ host, signal, tutorial: false, cups, best: record.best || null,

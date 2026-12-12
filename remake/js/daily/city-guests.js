@@ -6,6 +6,7 @@ import { toast } from "../core/ui.js";
 import { play, isPlaying } from "../vn/engine.js";
 import { isUnlocked, isClosed } from "./spots.js";
 import { openingStatus } from "./spot-hours.js";
+import { ryujiAtMeltyPuff } from "../core/ryuji-visit.js";
 import { trainPassengers } from "../motions/train-passengers.js";
 
 const VISITS = {
@@ -34,7 +35,7 @@ export function cityGuestVisit() {
   if (!value || value.phase !== "daily" || value.chapter < 2 || value.slot > 1
       || value.flags._city_guest_day === dayKey(value)) return null;
   const { cameo } = trainPassengers(value, { from: "widehanga", to: "home" });
-  if (!VISITS[cameo]) return null;
+  if (!VISITS[cameo] || (cameo === "kumicho" && ryujiAtMeltyPuff(value))) return null;
   const invite = value.pendingInvite;
   if (invite?.sender === cameo && (invite.day ?? value.day) === value.day) return null;
   return { ...VISITS[cameo], id: cameo, owner: value, chapter: value.chapter, day: value.day, slot: value.slot };

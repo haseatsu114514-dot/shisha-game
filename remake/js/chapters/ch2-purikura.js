@@ -5,8 +5,8 @@ import { buyKeepsake } from "../core/keepsakes.js";
 import { addMoney } from "../core/stats.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { DB, displayName } from "../core/data.js";
-import { purikuraPhoto } from "../core/purikura-photo.js";
-import { PURIKURA_PHOTOS, purikuraKey } from "../core/purikura-data.js";
+import { purikuraDoodleSource, purikuraPhoto } from "../core/purikura-photo.js";
+import { PURIKURA_PHOTOS } from "../core/purikura-data.js";
 import { modal } from "../core/ui.js";
 import { spotPeople } from "../daily/spot-people.js";
 import { play } from "../vn/engine.js";
@@ -51,7 +51,7 @@ export async function offerAgehaPurikura(background, spot = { id: "ch2_ageha", k
 /**
  * 撮った相手の写真（core/purikura-data.js）から、まだ撮っていない1枚。そろった後は同じ相手の写真から（PFC18）。
  * 恋人と撮る時は恋人の距離感の写真（lover）から、それ以外は友達の写真から選ぶ。恋人の写真がまだ無い相手は友達の写真（PFC19）。
- * 絵の無い相手（審査員など）は null で、立ち絵の顔を並べた写真のまま。撮った絵は履歴の cg に残り、ギャラリーにも出る。
+ * 専用の絵の無い相手は null で、立ち絵の顔を並べた写真のまま。撮った絵は履歴の cg に残り、ギャラリーにも出る。
  */
 export function pickPurikuraPhoto(partner, { rand = Math.random, save: s = state } = {}) {
   const all = PURIKURA_PHOTOS.filter(p => p.with === partner && (p.slot === undefined || p.slot === s.slot));
@@ -75,25 +75,13 @@ export function purikuraGuests(spot, extra = []) {
     && person.id !== "ageha" && !!DB.characters[person.id] && !purikuraJudge(person.id));
 }
 
-/**
- * 2回目からの撮影の「自分でらくがき」（VPO22・2026-11-28 オーナー「自分でスマホのキーボードで文字入れたり好きにやれるようにもしたい」）。
- * グリーンバックで抜いた写真（core/purikura-data.js の purikuraKey）がある撮影だけ。背景を選び、描く（VPO24）。描く画面は、選んだ時だけ読み込む（daily/purikura-studio.js）。
- * 返す値: 描いた落書き（core/purikura-doodle.js）、おまかせに戻したら null、撮影の途中で場面が変わったら false。
- */
-async function drawDoodle(photo, title, mode, initial, live, signal) {
-  const { openPurikuraStudio } = await import("../daily/purikura-studio.js");
-  if (!live()) return false;
-  const doodle = await openPurikuraStudio({ photo, title, initial, signal, owned: state.owned, autoLabel: mode === "solo" ? "おまかせに戻す" : "あげはにおまかせ" });
-  return live() ? doodle : false;
-}
-
 async function revisitPurikura(background, spot, { live, read, stamp, signal, extra = [] }) {
   if (state.flags._ageha_purikura_offer === stamp) return true;
   // 呼出し元は写真の後に店代を確定する。帰りの運賃と、その店代は写真に使わない。
   const available = () => Math.max(0, spendableMoney(state) - Math.max(0, Number(spot.cost) || 0));
   const canPay = () => available() >= REVISIT_FEE;
   const shortage = async () => {
-    await modal({ title: "プリクラは400円", body: `撮影に使えるお金が足りません（${available()}円）。店の利用料と帰りの運賃は別に残します。今日は撮影しません。`, options: [
+    await modal({ signal, title: "プリクラは400円", body: `撮影に使えるお金が足りません（${available()}円）。店の利用料と帰りの運賃は別に残します。今日は撮影しません。`, options: [
       { label: "戻る", value: true, test: "purikura-insufficient" },
     ] });
     return live();
@@ -103,7 +91,7 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
   // 来店の会話の後に、まず撮るかを聞く（1回400円）。撮るなら、あげはが居合わせた知り合いとの2ショットを勧め、
   // あげはとの2ショット・一人でも選べる（PFC19 オーナー「400円払うとあげはから居合わせた人で撮るよう…マッチしてくれる」）。
   // お金は写真を受け取った時に払う（途中でやめたら払わない）。
-  const shoot = await modal({ title: "プリクラ、撮っていく？", body: "2回目からは1回400円。撮影・落書き・シール込みです。追加の行動・体力は使いません。", options: [
+  const shoot = await modal({ signal, title: "プリクラ、撮っていく？", body: "2回目からは1回400円。撮影・落書き・シール込みです。追加の行動・体力は使いません。", options: [
     { label: "撮る（400円）", value: true, test: "purikura-shoot", primary: true },
     { label: "今日は撮らない", value: null, test: "purikura-skip" },
   ] });
@@ -114,7 +102,7 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     const guests = purikuraGuests(spot, extra);
     if (!await read(guests.length ? "remake_ch2_purikura_match" : "remake_ch2_purikura_choose")) return false;
     // ソロは、あげはから勧めない。はじめが言い出して驚かれる（2回目からは「ソロプリハマっちゃったんだね」と笑われる・PFC23）。
-    const partner = await modal({ title: "誰と撮る？", body: guests.length ? "あげはのおすすめは、居合わせた知り合いとの2ショット。あげはとも撮れます。" : "あげはは、2ショットのつもりでいる。", options: [
+    const partner = await modal({ signal, title: "誰と撮る？", body: guests.length ? "あげはのおすすめは、居合わせた知り合いとの2ショット。あげはとも撮れます。" : "あげはは、2ショットのつもりでいる。", options: [
       ...guests.map((person, i) => ({ label: `${person.name}と撮る`, value: person.id, test: `purikura-with-${person.id}`, primary: i === 0 })),
       { label: "あげはと撮る", value: "pair", test: "purikura-pair", primary: !guests.length },
       { label: "一人で撮りたい", value: "solo", test: "purikura-solo" },
@@ -141,20 +129,19 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     if (!await read(scene)) return false;
     const cg = ryuji ? "cg_ryuji_purikura" : pick?.cg || null;
     const title = mode === "solo" ? (firstSolo ? "一人で初挑戦！" : "今日のソロぷり") : pick?.trio ? "3人ぷり☆" : "今日のプリクラ";
-    // 受け取る前に、おまかせの落書き（今の写真）を見てから「自分でらくがき」もできる（VPO22・落書き無しの写真がある撮影だけ。初めてのギャルプリは今のまま）
-    const clean = purikuraKey(cg);
-    let doodle = null, received;
-    for (;;) {
-      received = await modal({ title, signal, body: purikuraPhoto(cg, people, mode, id => displayName(id === "minto" ? "oneesan" : id, state), { doodle }), options: [
-        { label: "受け取る（400円）", value: true, test: "purikura-receive", primary: true },
-        ...(clean ? [{ label: doodle ? "らくがきし直す" : "自分でらくがき", value: "doodle", test: "purikura-doodle-self" }] : []),
-      ] });
-      if (!live() || received !== "doodle" || !clean) break;
-      const drawn = await drawDoodle(clean, title, mode, doodle, live, signal);
-      if (drawn === false) return false;
-      doodle = drawn;
-    }
-    if (!live() || received !== true) return false;
+    // 写真とSVGは縦のプリ機で重ねて表示し、受け取りまで同じ画面で完結する。
+    const { openPurikuraStudio } = await import("../daily/purikura-studio.js");
+    if (!live()) return false;
+    const nameFor = id => displayName(id === "minto" ? "oneesan" : id, state);
+    const doodle = await openPurikuraStudio({
+      title, signal, owned: state.owned,
+      photo: purikuraDoodleSource(cg, people, nameFor),
+      renderPhoto: drawn => purikuraPhoto(cg, people, mode, nameFor, { doodle: drawn }),
+      autoLabel: mode === "solo" ? "おまかせに戻す" : "あげはにおまかせ",
+      receiveLabel: `受け取る（${REVISIT_FEE}円）`,
+    });
+    // false は途中終了、null はおまかせのシール。
+    if (!live() || doodle === false) return false;
     if (mode === "guest" && !purikuraGuests(spot, extra).some(person => person.id === people[1])) return false;
     if (!canPay()) return shortage();
     if (ryuji && !buyKeepsake("ryuji_purikura")) return false;
