@@ -1417,7 +1417,7 @@
     },
     {
       "dialogue_id": "ch3_national_adjustment",
-      "comment": "VOL21 第2弾（2026-11-27・RLS10）: 客席のましろと、ch3_taste_return の「言えることから、一つずつ」。最初と最後の行は ch3-tournament.js が差し替えるので、その間に置く。",
+      "comment": "VOL21 第2弾（2026-11-27・RLS10）: 客席のましろと、ch3_taste_return の「言えることから、一つずつ」。最後の行は ch3-tournament.js が差し替えるので、その前に置く。",
       "lines": [
         {
           "speaker": "pakki",
@@ -1452,7 +1452,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "一度目の調整。先頭はヴォルク。まだ、全員に持ち点が残っている。"
+          "text": "一度目の調整を終えた。まだ、全員に持ち点が残っている。"
         },
         {
           "speaker": "",

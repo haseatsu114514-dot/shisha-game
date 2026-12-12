@@ -126,7 +126,6 @@ function matchDialogue(name) {
   }
   if (name !== "national_adjustment") return source;
   const lines = source.lines.map((line, index) => {
-    if (index === 0) return { ...line, text: "一度目の調整を終えた。まだ、全員に持ち点が残っている。" };
     if (index === source.lines.length - 1) return { ...line, text: "二度目の調整へ。残りの葉と温度を確かめる。" };
     return line;
   });
