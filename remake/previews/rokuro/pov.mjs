@@ -8,9 +8,8 @@
 //   挽き上げ: 外の手を壁に沿わせ、断面図で内側から支える指も示す
 //   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
 //   くぼみと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
-import { OPEN, PULL, wallProgress } from './model.mjs';
-import { ART, pullWallY, radiusAt } from './render.mjs';
-import { drawPullSection } from './guide-diagram.mjs';
+import { MAX_RPM, OPEN, PULL, wallProgress } from './model.mjs';
+import { ART, PHUNNEL, drawHand, drawPullMark, drawWallSection, pullWallY, radiusAt } from './render.mjs';
 
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -44,10 +43,17 @@ export function surface(s, fx, dt) {
   if (s.step === 'open') ringAmp = 0.04;
   else if (s.step === 'pull') ringAmp = 0.06 + 0.1 * clamp01(wallProgress(s) / (s.cfg?.pull.count ?? PULL.count));
   else if (s.step === 'shape' || s.step === 'cut' || s.done) {
-    fx.ribbed = clamp01((fx.ribbed || 0) + (s.shapeGrab ? dt * 0.6 : 0));
+    // コテが当たったまま土が回ると、挽き目がならされる。
+    fx.ribbed = clamp01((fx.ribbed || 0) + (s.shapeGrab ? s.speed * dt * MAX_RPM / 60 : 0));
     ringAmp = lerp(0.16, 0.05, fx.ribbed);
   }
-  return { ringAmp, wet: fx.wet };
+  // 一周あたりの指の移動量。手が速いほど挽き目が立ち、回転が速いほど寝る。
+  if (s.pull && fx.prevHand != null && dt > 0) {
+    const turns = dt * Math.max(0.05, s.speed) * MAX_RPM / 60;
+    fx.rise = lerp(fx.rise, clamp01((s.handY - fx.prevHand) / turns), 1 - Math.exp(-dt * 12));
+  } else if (!s.pull || fx.prevHand == null) fx.rise = 0;
+  fx.prevHand = s.pull ? s.handY : null;
+  return { ringAmp, wet: fx.wet, rise: fx.rise };
 }
 
 /** 高さ y（世界）での、土の左右の縁（画面）。カメラから見た接点（少し手前）を使う */
@@ -58,19 +64,36 @@ function edges(gl, p, y, extra = 0) {
   return { l, r: R, y: (l.y + R.y) / 2, scale: (l.scale + R.scale) / 2 };
 }
 
-/** 高さ y・半径 r の輪（世界）を画面に描く */
-function ring(ctx, gl, y, r, style, width, glow = 0, from = 0, to = Math.PI * 2) {
+/** 土の向こう側は隠す。手前の弧だけで指と金の輪の高低が分かる。 */
+function ring(ctx, gl, y, r, style, width, glow = 0) {
   const c = gl.clay();
   ctx.save();
-  ctx.strokeStyle = style; ctx.lineWidth = width;
+  ctx.strokeStyle = style; ctx.lineWidth = width; ctx.lineCap = 'round';
   if (!gl.software && glow > 0) { ctx.shadowColor = style; ctx.shadowBlur = glow; }
   ctx.beginPath();
-  const n = 64;
+  const n = 36, tangent = Math.asin(Math.min(1, r / Math.max(1, gl.eye()[2])));
+  let left;
   for (let i = 0; i <= n; i++) {
-    const t = from + (to - from) * i / n, q = gl.project(c.ox + r * Math.cos(t), y + c.lift, c.oz + r * Math.sin(t));
+    const t = lerp(tangent, Math.PI - tangent, i / n), q = gl.project(c.ox + r * Math.cos(t), y + c.lift, c.oz + r * Math.sin(t));
     if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+    if (i === n) left = q;
   }
   ctx.stroke();
+  ctx.restore();
+  return left;
+}
+
+/** 接触した指のすぐ下に短い影を落とす。陰がないと、指先が濡れた壁から浮いて見える。 */
+function contactShadow(ctx, at, scale, force) {
+  ctx.save();
+  ctx.translate(at.x, at.y + scale * 0.045);
+  ctx.scale(scale * 0.2, scale * 0.15);
+  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shade.addColorStop(0, 'rgba(39,16,9,.62)');
+  shade.addColorStop(1, 'rgba(39,16,9,0)');
+  ctx.globalAlpha = force;
+  ctx.fillStyle = shade;
+  ctx.fillRect(-1, -1, 2, 2);
   ctx.restore();
 }
 
@@ -128,7 +151,10 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
   const c = gl.clay(), H = Math.max(0.2, p.h), top = edges(gl, p, H), scale = edges(gl, p, H * 0.45).scale;
   const L = { x: -w * 0.12, y: h * 1.18 }, R = { x: w * 1.12, y: h * 1.18 }; // 左右の肩（画面の外）
   const size = name => SPRITES[name].len * scale * 1.08; // 手は土より少し手前にあるので、少し大きく
-  const hand = (name, at, shoulder, o = {}) => place(ctx, name, at, shoulder, size(name), { night, ...o });
+  const hand = (name, at, shoulder, o = {}) => {
+    if (ready(POV_ART[name])) place(ctx, name, at, shoulder, size(name), { night, ...o });
+    else if (name !== 'sponge') drawHand(ctx, at.x, at.y, scale * 0.7, scale * 0.5, shoulder === R, o.alpha);
+  };
   const contacts = [];
   const pressing = s.wasPress && !s.needRelease;
 
@@ -140,7 +166,7 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
   }
   if (fx.sponge != null) fx.sponge += dt;
   if (pressing || s.done) fx.spongeInterrupted = true;
-  const sponging = !fx.spongeInterrupted && fx.sponge != null && fx.sponge < 1.8;
+  const sponging = ready(POV_ART.sponge) && !fx.spongeInterrupted && fx.sponge != null && fx.sponge < 1.8;
   const spongeTarget = sponging ? Math.min(1, fx.sponge / 0.25, (1.8 - fx.sponge) / 0.3) : 0;
   fx.spongeAlpha = reduced ? 0 : lerp(fx.spongeAlpha ?? 0, spongeTarget, 1 - Math.exp(-dt * 20));
   fx.toolAlpha = lerp(fx.toolAlpha, 1, 1 - Math.exp(-dt * 18));
@@ -161,20 +187,28 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
   }
   if (s.step === 'center' && !s.done) {
     // 両手で土の脇を包む。押すほど深く包み、指が土にかかる
-    const k = s.pressure, m = edges(gl, p, H * 0.42), inset = scale * (0.02 + k * 0.12);
-    hand('cup', { x: m.l.x + inset, y: m.l.y }, L);
-    hand('cup', { x: m.r.x - inset, y: m.r.y }, R, { mirror: true });
-    if (k > 0.2) contacts.push(m.l, m.r);
+    const k = s.pressure, m = edges(gl, p, H * 0.42), inset = scale * (0.04 + k * 0.21);
+    const lt = { x: m.l.x + inset, y: m.l.y }, rt = { x: m.r.x - inset, y: m.r.y };
+    contactShadow(ctx, lt, scale, k);
+    contactShadow(ctx, rt, scale, k);
+    hand('cup', lt, L);
+    hand('cup', rt, R, { mirror: true });
+    if (k > 0.2) contacts.push(lt, rt);
   } else if (s.step === 'open' && !s.done) {
-    // 両手の親指を真ん中に沈める（押している間だけ深く）
-    const y = H + 0.03 - s.depth * 0.45;
-    const lt = gl.project(c.ox - 0.06, y + c.lift, c.oz + 0.06), rt = gl.project(c.ox + 0.06, y + c.lift, c.oz + 0.06);
+    // ファンネルは親指を少し開いて中央をつぶさず、その周りを沈める。
+    const offset = 0.06 + p.spire * PHUNNEL.base;
+    const y = H + 0.03 - s.depth * (0.32 - p.spire * 0.085) + (pressing ? 0 : 0.1);
+    const lt = gl.project(c.ox - offset, y + c.lift, c.oz + 0.06), rt = gl.project(c.ox + offset, y + c.lift, c.oz + 0.06);
+    if (pressing) {
+      contactShadow(ctx, lt, scale, visibleHand);
+      contactShadow(ctx, rt, scale, visibleHand);
+    }
     hand('thumb', lt, L, { alpha: visibleHand });
     hand('thumb', rt, R, { mirror: true, alpha: visibleHand });
     if (pressing) contacts.push(lt, rt);
     if (s.tier !== 'easy') {
       // 深さの目盛り（土の右）: 金の帯で離す、赤い線は底が抜ける所
-      const gx = Math.min(w - 30, top.r.x + scale * 0.95), gy0 = top.y - scale * 0.05, gh = Math.min(h * 0.42, scale * 1.5);
+      const gx = Math.min(w - 30, top.r.x + scale * 0.95), gy0 = top.y - scale * 0.05, gh = Math.min(h * 0.755 - gy0, scale * 1.5);
       ctx.save();
       ctx.fillStyle = 'rgba(12,8,6,.62)'; ctx.beginPath(); ctx.roundRect(gx - 20, gy0 - 12, 40, gh + 24, 20); ctx.fill();
       const open = s.cfg?.open ?? OPEN, [a, b] = open.target;
@@ -190,29 +224,33 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
     // 内側から支えられる、器の底から口の縁の手前までを挽く
     const fy = s.pull ? clamp01(s.handY) : 0;
     // 採点と白い輪は入力値を使い、絵の手だけ次の回の開始位置へなめらかに戻す
-    fx.handY = reduced ? fy : lerp(fx.handY ?? fy, fy, 1 - Math.exp(-dt * (s.pull ? 35 : 10)));
-    const out = edges(gl, p, pullWallY(p, fx.handY), 0.02).r;
-    hand('outside', out, R, { alpha: visibleHand * (s.pull ? 1 : 0.85) });
-    // 金の輪（目標）と白い輪（指）は手より上に描く
+    fx.handY = reduced ? fy : s.pull ? p.finger : lerp(fx.handY ?? fy, fy, 1 - Math.exp(-dt * 10));
+    const out = edges(gl, p, pullWallY(p, fx.handY), s.pull ? -0.05 : 0.06).r;
+    drawWallSection(ctx, h, fx.handY, pullSectionArt);
+    // 輪は土と手の間。右端を手が覆っても左端のしずくで高さが読める。
     if (s.pull) {
+      let aim;
       if (s.tier !== 'easy') {
         const gy = pullWallY(p, s.guide);
-        ring(ctx, gl, gy, radiusAt(p, gy) + 0.07, '#f2c14e', 5, 14);
+        aim = ring(ctx, gl, gy, radiusAt(p, gy) + 0.07, '#f2c14e', 5, 14);
       }
       const hy = pullWallY(p, fy);
-      ring(ctx, gl, hy, radiusAt(p, hy) + 0.05, 'rgba(255,255,255,.85)', 2.5);
+      const mark = ring(ctx, gl, hy, radiusAt(p, hy) + 0.05, 'rgba(255,255,255,.85)', 2.5);
+      drawPullMark(ctx, mark, aim);
+      contactShadow(ctx, out, scale, visibleHand);
       contacts.push(out);
     } else if (s.tier !== 'easy') {
-      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+      const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(performance.now() / 220);
       const start = pullWallY(p, 0);
       ring(ctx, gl, start, radiusAt(p, start) + 0.07, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
     }
-    drawPullSection(ctx, fx.handY, pullSectionArt);
+    hand('outside', out, R, { alpha: visibleHand * (s.pull ? 1 : 0.85) });
   } else if (s.step === 'shape' && !s.done) {
     // 右手のコテを外の壁に当てる（触っていない間は少し離す）
-    // 当てる高さは器の胴（ハガルの脚の上）
-    const stem = (p.stem ?? 0.42) * clamp01(p.neck || 0), y = H * (stem + (1 - stem) * 0.5);
-    const q = edges(gl, p, y, 0.02).r, off = s.shapeGrab ? 0 : scale * 0.16;
+    // 口より少し下、器が最も膨らむ高さにコテを当てる。
+    const stem = p.stem * clamp01(p.neck || 0), y = H * (stem + (1 - stem) * p.belly);
+    const q = edges(gl, p, y, -0.045).r, off = s.shapeGrab ? 0 : scale * 0.16;
+    if (s.shapeGrab) contactShadow(ctx, q, scale, visibleHand);
     hand('rib', { x: q.x + off, y: q.y }, R, { alpha: visibleHand * (s.shapeGrab ? 1 : 0.75) });
     if (s.shapeGrab) contacts.push(q);
   }
@@ -221,7 +259,10 @@ export function drawOverlay(view, s, p, fx, gl, { dt = 0.016, reduced = false, n
     const t = s.done ? clamp01((fx.cutT ?? 0) / 0.45) : 0, away = s.done ? clamp01(((fx.cutT ?? 0) - 0.5) / 0.7) : 0;
     const rb = Math.max(0.3, p.Rb) + 0.03, pull = t * 0.5 + away * 0.6;
     const hz = c.oz + rb * 0.6 + 0.45 + pull, hy = 0.08 - away * 0.25;
-    const lh = gl.project(c.ox - rb - 0.5 + t * 0.25, hy, hz), rh = gl.project(c.ox + rb + 0.5 - t * 0.25, hy, hz);
+    // 持ち手の先が左のペダルに隠れない範囲で、差し込み口より少し広く構える。
+    const center = gl.project(c.ox, hy, hz);
+    const span = Math.min((rb + 0.5 - t * 0.25) * center.scale, w * (0.26 - t * 0.03));
+    const lh = { x: center.x - span, y: center.y }, rh = { x: center.x + span, y: center.y };
     const midZ = c.oz + lerp(-rb, rb + 0.3, t) + pull * 0.5;
     const alpha = (1 - away) * visibleHand;
     if (midZ < c.oz + rb * 0.9) {
