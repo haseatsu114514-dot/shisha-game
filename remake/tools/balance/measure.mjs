@@ -237,7 +237,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   } else if(chapter===2||chapter===3) {
     // ch2/ch3-tournament.js と同じ: 蒸らしの後・提供の後・調整1の後・調整2の後に、それまでの工程の平均（最後は総合）で投票する。
     const tv=chapter===2?ch2Votes:ch3Votes;
-    const p={personalBallots:true,comparisonBallot:true,votes:Object.fromEntries(tv.JUDGES.map(j=>[j,Object.fromEntries(tv.CONTESTANTS.map(c=>[c,0]))])),voted:0,baseVotes:Object.fromEntries(tv.CONTESTANTS.map(c=>[c,1]))};
+    const p={personalBallots:true,comparisonBallot:true,closeRace:true,votes:Object.fromEntries(tv.JUDGES.map(j=>[j,Object.fromEntries(tv.CONTESTANTS.map(c=>[c,0]))])),voted:0,baseVotes:Object.fromEntries(tv.CONTESTANTS.map(c=>[c,1]))};
     p.rivalForm=drawRivalForm(Object.keys(tv.RIVAL_QUALITY),seed,chapter,1);
     if(chapter===3) Object.assign(p,{rulesVersion:ch3Votes.TOURNAMENT_RULES_VERSION,tastingPlan:ch3Votes.buildTastingPlan(Math.floor(rng()*0x100000000))});
     const cast=(round,quality)=>chapter===2?tv.castVotes(p,round,quality):tv.castVotes(p,round,quality,null,0);
@@ -282,7 +282,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   return {id,operation,seed,total:cs.total,rank:outcome.rank,
     ...(rankBalance ? { craftGrade: cs.rank } : {}),
     points:outcome.rows.find(row=>row.id==='hajime').points,
-    leaderPoints:outcome.rows[0].points, lastPoints:outcome.rows.at(-1).points,
+    leaderPoints:outcome.rows[0].points, lastPoints:outcome.rows.at(-1).points, runnerUpPoints:outcome.rows[1].points,
     ...(chapter===1?{mintoPoints:outcome.rows.find(row=>row.id==='minto').points}:{}),
     parts:cs.parts,heatPhases:timings.map(t=>t.phase),steamHits:hits,
     ...(chapter===5?{tied}:{}),
@@ -325,6 +325,8 @@ if (process.argv.includes('--calibrate-poor')) {
       meanLeaderPoints:rows.reduce((sum,row)=>sum+row.leaderPoints,0)/rows.length,
       meanLastPoints:rows.reduce((sum,row)=>sum+row.lastPoints,0)/rows.length,
       lastAtOne:rows.filter(row=>row.lastPoints===1).length,
+      winMargins:(()=>{const m=winners.map(x=>x.points-x.runnerUpPoints).sort((a,b)=>a-b);return m.length?{mean:+(m.reduce((a,b)=>a+b,0)/m.length).toFixed(2),median:m[m.length>>1],p90:m[Math.floor(m.length*.9)],max:m.at(-1),within3:m.filter(v=>v<=3).length}:null;})(),
+      lossMargins:(()=>{const m=losers.map(x=>x.leaderPoints-x.points).sort((a,b)=>a-b);return m.length?{mean:+(m.reduce((a,b)=>a+b,0)/m.length).toFixed(2),median:m[m.length>>1]}:null;})(),
       ...(chapter===1?{meanMintoPoints:rows.reduce((sum,row)=>sum+row.mintoPoints,0)/rows.length}:{}),
       winnerTotalMin:winners.length?Math.min(...winners.map(x=>x.total)):null,
       loserTotalMax:losers.length?Math.max(...losers.map(x=>x.total)):null,
