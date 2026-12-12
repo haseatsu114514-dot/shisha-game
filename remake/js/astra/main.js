@@ -30,17 +30,22 @@ import { createWaterSound } from "./water-sound.js";
 import { installWater } from "./water.js";
 import { installPromotions } from "./promotion.js";
 import { showResult } from "./result.js";
+import { createTournament } from "./tournament-model.js";
+import { sampleEntry } from "./tournament-sample.js";
+import { presentCup } from "./tournament.js";
+import { names } from "./arena.js";
+import { chooseRival, duelLink, opponentId, playDuel } from "./duel.js";
 
 // 制作に使うデータだけを読む。章の台本、端末の設定やセーブはロードしない。
 async function loadBenchData() {
-  const [flavors, equipment, recipes, ng, cast, manifest] = await Promise.all(
-    ["flavors", "equipment", "recipes", "ng_mixes", "characters", "manifest"].map(async name => {
-      const response = await fetch(name === "manifest" ? "data/manifest.json" : `../data/${name}.json`);
+  const [flavors, equipment, recipes, ng, cast, manifest, broadcast] = await Promise.all(
+    ["flavors", "equipment", "recipes", "ng_mixes", "characters", "manifest", "broadcast"].map(async name => {
+      const response = await fetch(["manifest", "broadcast"].includes(name) ? `data/${name}.json` : `../data/${name}.json`);
       if (!response.ok) throw new Error(name);
       return response.json();
     }));
   const byId = rows => Object.fromEntries(rows.map(row => [row.id, row]));
-  Object.assign(DB, { flavors: flavors.flavors.filter(f => (f.leaf || "blond") === "blond"),
+  Object.assign(DB, { broadcast, flavors: flavors.flavors.filter(f => (f.leaf || "blond") === "blond"),
     flavorById: byId(flavors.flavors), equipment: equipment.equipment, equipById: byId(equipment.equipment),
     recipes: recipes.recipes, ngMixes: ng.ng_mixes, characters: byId(cast) });
   useManifest(manifest);
@@ -61,6 +66,15 @@ function trialSession(step) {
   return cs;
 }
 
+function review(cs, step, match, again, rival) {
+  showResult(cs, step, {
+    again,
+    duel: match?.result ? () => chooseRival(cs, rival) : null,
+    cup: match?.result ? () => presentCup(match, cs) : null,
+  });
+  globalThis.__craftPreview.done = true;
+}
+
 export async function boot() {
   const stage = document.getElementById("stage");
   initStageFit(stage);
@@ -70,19 +84,24 @@ export async function boot() {
   initCraftStage();
   const query = new URLSearchParams(location.search);
   const requested = query.get("step");
+  const live = query.get("mode") === "cup";
+  const sample = requested === "judging" || requested === "vote";
+  const choose = requested === "duel" || (query.get("mode") === "duel" && !query.has("rival"));
+  const rival = opponentId(query.get("rival"));
+  const duel = query.get("mode") === "duel" || requested === "vote";
   const step = ["timer", "steam", "pull", "care"].includes(requested) ? requested : "full";
   const fromTimer = step === "timer";
   const withBlend = step === "full" || fromTimer;
-  if (step === "full") prepareOpening();
+  if (step === "full" && !sample && !choose) prepareOpening();
   let promotions, cs;
   const waterSound = createWaterSound();
   const beginAudio = () => {
     window.removeEventListener("pointerdown", beginAudio, true);
     window.removeEventListener("keydown", beginAudio, true);
     unlockAudio({ warm: false });
-    playBgm("tonari");
+    if (!sample) playBgm("tonari");
     promotions?.warmNext();
-    if (step === "full") {
+    if (step === "full" && !sample && !choose) {
       warmOpening(cs?.environment.rainy);
       waterSound.warm();
     }
@@ -104,6 +123,22 @@ export async function boot() {
     // 標準の12gから、ストレートハガルの上限20gまで同じ器で比べる。
     if (!state.owned.includes("suyaki_hagal")) state.owned.push("suyaki_hagal");
     state.equip.bowl = "suyaki_hagal";
+  }
+  if (choose) {
+    document.getElementById("trial-loading").hidden = true;
+    return chooseRival(null, rival);
+  }
+  // 通常の一台も、完成後に同じ記録で大会の採点を見られるようにする。
+  const match = step === "full" ? createTournament({ weatherSeed: sample ? 16 : state.weatherSeed }) : null;
+  if (sample) {
+    const record = sampleEntry();
+    cs = record.cs;
+    for (const moment of [record.afterPull, record.afterPull, record.afterCare, cs]) match.cast(moment);
+    globalThis.__craftPreview = { cs, step: requested, match, done: false };
+    document.getElementById("trial-loading").hidden = true;
+    if (duel) await playDuel(cs, rival);
+    else await presentCup(match, cs, { sample: true });
+    return review(cs, step, match, duel ? "astra.html?step=duel" : "astra.html?mode=cup", rival);
   }
   cs = trialSession(step);
   if (withBlend) {
@@ -135,12 +170,13 @@ export async function boot() {
   await bench.ready;
   await vertical.setActive(true);
   document.getElementById("trial-loading").hidden = true;
-  globalThis.__craftPreview = { cs, step, done: false };
+  globalThis.__craftPreview = { cs, step, match, done: false };
 
   if (step === "full") {
     await stepSetup(cs);
     // 水入れの計時と入力は、開始演出を見終えた時点で一緒に開始する。
-    await playOpening(cs.environment.rainy);
+    const billing = live ? "SMOKE CROWN CUP" : duel ? "はじめ　VS　" + names[rival] : "";
+    await playOpening(cs.environment.rainy, billing);
     try { await stepWater(cs); } finally { waterSound.stop(); }
     if (await stepMix(cs) === false) return location.reload();
     await stepPack(cs);
@@ -155,14 +191,27 @@ export async function boot() {
   }
   if (withBlend || step === "steam") await runSteamDodge(cs);
   if (step !== "care") await runPull(cs);
+  if (match && !cs.failed) {
+    match.cast(cs);
+    match.cast(cs);
+    if (live) await presentCup(match, cs, { live });
+  }
   for (const round of [1, 2]) {
     if (cs.failed) break;
     await runCare(cs, { round });
+    if (match && round === 1 && !cs.failed) {
+      match.cast(cs);
+      if (live) await presentCup(match, cs, { from: 2, live });
+    }
   }
+  if (match && live) cs.mode = "tournament";
   finalize(cs);
+  if (match && !cs.failed) match.cast(cs);
   promotions.stop();
   await vertical.setActive(false);
   retireScreen();
-  showResult(cs, step);
-  globalThis.__craftPreview.done = true;
+  if (live && match?.result) await presentCup(match, cs, { from: 3, live });
+  if (duel && match?.result) await playDuel(cs, rival);
+  const again = live ? "?mode=cup" : duel ? duelLink(rival) : "";
+  review(cs, step, match, "astra.html" + again, rival);
 }
