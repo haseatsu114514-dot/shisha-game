@@ -469,7 +469,9 @@ const friendData = (id) => DB.friends?.friends?.[id];
  * 告白を待つ恋愛ルートの相手は、まだ友人扱いにしない
  */
 export function settledFriend(id) {
-  return friendFinaleReached(state, id);
+  // ヌールのカフェとシェイクの手紙は、定期LIMEの友人名簿に載らない専用の交流先。
+  // それ以外は名簿と締めくくりの両方を確認し、記録だけあってデータのない相手を案内しない。
+  return (id === "noor" || id === "sheikh" || !!friendData(id)) && friendFinaleReached(state, id);
 }
 
 /** 決裂したなるからは、仲直りしてKEMURIYAも再開した第5章に友人の連絡だけ再開する。 */

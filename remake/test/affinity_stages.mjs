@@ -13,11 +13,12 @@ const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1
 const data = scripts.map(name => JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${name}.json`, import.meta.url))));
 const clone = value => JSON.parse(JSON.stringify(value));
 const limeData = JSON.parse(fs.readFileSync(new URL('../../data/lime_messages.json', import.meta.url)));
+const friendData = JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
 async function fixture() {
   const memory = new Map(), events = [], plays = [], timers = new Map();
   let serial = 0, playImpl = async scene => ({ id: typeof scene === 'string' ? scene : scene.dialogue_id, visited: [] });
   let loadConfession = async () => { throw Error('Unexpected confession load'); };
-  const db = { dialogues: Object.fromEntries(data.flatMap(d => d.dialogues || []).map(d => [d.dialogue_id,d])), equipById: {}, flavorById: {}, characters: {}, lime: limeData.messages, limeTemplates: clone(limeData.templates) };
+  const db = { friends: clone(friendData), dialogues: Object.fromEntries(data.flatMap(d => d.dialogues || []).map(d => [d.dialogue_id,d])), equipById: {}, flavorById: {}, characters: {}, lime: limeData.messages, limeTemplates: clone(limeData.templates) };
   const context = vm.createContext({ console, AbortController, setTimeout: fn => { timers.set(++serial,fn); return serial; }, clearTimeout: id => timers.delete(id), localStorage: { getItem: k => memory.get(k) ?? null, setItem: (k,v) => memory.set(k,v), removeItem: k => memory.delete(k) } });
   const known = {
     chapterFiveTalkIds, CH5_FIRST_TALKS: {}, PREPARATION_SPOTS: [], consultLessons() {}, chainVisitDue: () => null, recordChapterFiveTalk() {},
@@ -619,7 +620,6 @@ await check('ageha ♥3 question (#1988): after the newcomer visit, once, record
 await check('ageha ♥5 gummy stage and MELTY PUFF finale (#2023): once, gift, route from the ♥3 answer, no chapter-2 confession', async f => {
   f.db.dialogues.ch2_ageha_bond_finale={dialogue_id:'ch2_ageha_bond_finale',lines:[{speaker:'ageha',face:'smile',text:'x'}]};
   f.db.equipById.suyaki_ageha={id:'suyaki_ageha',name:'g',gift:{from:'ageha',flavor:'white_gummy_bear'}};
-  f.db.friends=JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
   const ready=(romance)=>{
     const s=f.fresh();s.chapter=2;s.met.ageha=true;s.affinity.ageha=48;s.flags._ch2_talks={ageha:1};s.flags._ch2_followup_done={ageha:true};
     for(const k of ['gyaru','newcomer','magazine'])s.flags[`_ch2_read_remake_ch2_ageha_${k}`]=true;
@@ -993,7 +993,6 @@ await check('Ayatori (#2028): chapter 3 finale after the LIME detour and the ans
   assert.equal(gear.gift.from, 'ayatori');
   f.db.equipById.suyaki_saku = gear;
   f.db.flavorById.absal_earlgrey = { id: 'absal_earlgrey' };
-  f.db.friends = JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
   assert.equal(f.bonds.BOND_FINALES.ayatori.gift, 'suyaki_saku');
   // IR22: 煙幕に何度でも通えて♥5に届く（AFB02）ので、仮の♥1をやめてほかの人物と同じ♥5
   assert.equal(f.bonds.finaleHeart('ayatori'), 5, 'the same ♥5 gate as everyone else');
@@ -1086,7 +1085,6 @@ await check('Steve (#2028): ♥5 finale after the LIME detour and the timer outi
   assert.deepEqual([gear.gift.from, gear.gift.flavor, gear.type, gear.not_for_sale], ['steve', 'mountain_mist', 'bowl', true]);
   f.db.equipById.suyaki_steve = gear;
   f.db.flavorById.mountain_mist = { id: 'mountain_mist' };
-  f.db.friends = JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
   assert.equal(f.bonds.BOND_FINALES.steve.gift, 'suyaki_steve');
   assert.equal(f.bonds.finaleHeart('steve'), 5, 'the same ♥5 gate as Ayatori');
   const s = f.core.state; s.chapter = 3; s.met.steve = true; s.affinity.steve = 66;
@@ -1153,7 +1151,6 @@ await check('Volk (#2028): ♥5 finale after the three Iron Smoke visits and the
     ['volk', 'nightside_blast_mint', 50, 'bowl', true, 99]);
   f.db.equipById.suyaki_volk = gear;
   f.db.flavorById.nightside_blast_mint = { id: 'nightside_blast_mint' };
-  f.db.friends = JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
   assert.equal(f.bonds.BOND_FINALES.volk.gift, 'suyaki_volk');
   assert.equal(f.bonds.finaleHeart('volk'), 5, 'the same ♥5 gate as Ayatori and Steve');
   const s = f.core.state; s.chapter = 3; s.met.volk = true; s.affinity.volk = 66;
@@ -1221,7 +1218,6 @@ await check('Volk and Steve (#2705・2026-11-07): chapter 5 Tokyo finale on ♥5
   for (const id of ['suyaki_volk', 'suyaki_steve']) f.db.equipById[id] = equipment.find(e => e.id === id);
   f.db.flavorById.nightside_blast_mint = { id: 'nightside_blast_mint' };
   f.db.flavorById.mountain_mist = { id: 'mountain_mist' };
-  f.db.friends = JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
   const { bonds } = f;
   assert.equal(bonds.BOND_FINALES.volk.tokyoDialogue, 'ch5_volk_bond_finale');
   assert.equal(bonds.isFinaleEvent('ch5_volk_bond_finale'), true);

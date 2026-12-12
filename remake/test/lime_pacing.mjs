@@ -321,6 +321,14 @@ function checkRulesQuiet(rows) {
     Object.assign(s.flags, { _elapsed_calendar: true, _ch2_region: region, _ch5: { startDay: 66, stage: 2, part: "free" } });
     return s;
   };
+  // 友人LIMEの名簿にいない二人にも専用の案内はある。一服への誘いは出さない。
+  const remote = fresh();
+  contact(remote, "sheikh", "noor"); friend(remote, 50, "sheikh", "noor");
+  assert.equal(relationshipStatus("sheikh").label, "友達・手紙で交流");
+  assert.match(relationshipStatus("sheikh").hint, /手紙/);
+  assert.equal(relationshipStatus("noor").label, "友達");
+  assert.match(relationshipStatus("noor").hint, /カフェ・オアシス/);
+  assert.deepEqual(inviteView().contacts(), []);
   const friends = Object.entries(DB.friends.friends).filter(([, f]) => f.invite && f.hangouts?.length);
   assert.equal(friends.length, 16);
   for (const [id, f] of friends) {
