@@ -39,7 +39,7 @@ import { craftRecognition } from "../craft/recognition.js";
 import { chapterGrowthChart } from "../daily/status.js";
 import { CRAFT_STEPS } from "../craft/practice.js";
 import * as broadcast from "../craft/broadcast.js";
-import { voteStack, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock } from "../craft/tournament-graphics.js";
+import { contestStack, contestScale, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock } from "../craft/tournament-graphics.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { craftReviewLines } from "../craft/advice.js";
 import { playTournamentEvent } from "../craft/tournament-story.js";
@@ -75,7 +75,7 @@ function menuButton(owner) {
 }
 const openMenu = createChapterMenu({
   current: live, test: id, title: "県大会 MENU", body: "途中の工程は、その工程の始めから再開できます。",
-  showConfig: false, rulesAvailable: () => true, rulesLabel: "大会の規則",
+  rulesAvailable: () => true, rulesLabel: "大会の規則",
   onLeave: owner => owner.continueRoot?.cleanupContinue(),
 });
 function hud(owner, visible = false) {
@@ -249,7 +249,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
   const review = final ? craftReviewBlock(craftReviewLines(craft), id("craft-review")) : null;
   const row = value => el(`li.ch2-contest-rival${value.id === "hajime" ? ".me" : ""}`, { dataset: { contestant: value.id, rank: String(value.rank) } }, [
     el("b.rank-medal", { text: String(value.rank) }), contestantAvatar(value.id),
-    el("span", { text: displayName(value.id, state) }), voteStack(p.votes, value.id, "ch2-contest-stack", seats),
+    el("span", { text: displayName(value.id, state) }), contestStack(p.votes, value.id, seats, p.baseVotes || {}),
     el("strong", [String(value.points), el("small", { text: "pt" })]),
   ]);
   const judgeFace = judge => { const face = contestantAvatar(judge); face.classList.add("judge-face"); return face; };
@@ -270,7 +270,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
       }, true),
     ].filter(Boolean), "", "", [final ? null : reason,
       p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
-      el("section.ch2-contest-board", [judgeLegend(seats), el("ol.ch2-contest-ranking", rows.map(row))]), judges,
+      el("section.ch2-contest-board", { style: contestScale(rows, seats) }, [judgeLegend(seats), el("ol.ch2-contest-ranking", rows.map(row))]), judges,
       final ? reason : null, review,
       el("p.ch2-contest-note", { text: "投入された点は戻りません。同点の場合は一台の出来栄えで順位を決めます。" })]);
   // 票が入る瞬間（TSH05）: 審査員ごとに票が飛び、点が数え上がり、並びが入れ替わる。同じ回を見せるのは一度だけ（再表示は出そろった板から）。

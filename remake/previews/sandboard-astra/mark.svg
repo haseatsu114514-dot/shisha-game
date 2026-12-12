@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 145" preserveAspectRatio="none">
+  <defs>
+    <!-- 48 x 54 block lettering. Each counter is cut out of a single ink shape. -->
+    <path id="d" fill-rule="evenodd" d="M1 0H36L47 11V41L34 54H0V2L-9 0ZM17 13V41H26L31 36V17L27 13Z"/>
+    <path id="e" d="M0 0H46L43 13H16V20H40L38 32H16V41H45L42 54H0Z"/>
+    <path id="s" d="M48 0L44 13H19L16 16V19L40 23L46 29V43L35 54H-1L2 41H27L30 38V35L6 31L0 25V11L11 0Z"/>
+    <path id="r" fill-rule="evenodd" d="M0 0H39L47 8V27L37 35L51 56L30 53L18 34H16V54H0ZM16 12V24H28L31 21V15L28 12Z"/>
+    <path id="t" d="M-1 0H53L43 14H29V54H12V14H-1Z"/>
+    <path id="i" d="M0 0H17V54H0Z"/>
+    <path id="star" d="M0 -13L2 -3L12 0L3 2L0 12L-2 3L-12 0L-3 -2Z"/>
+    <g id="desert">
+      <use xlink:href="#d"/><use xlink:href="#e" x="51"/><use xlink:href="#s" x="99"/>
+      <use xlink:href="#e" x="150"/><use xlink:href="#r" x="198"/><use xlink:href="#t" x="249"/>
+    </g>
+    <g id="ride" transform="translate(99 56) scale(1.12 1.08)">
+      <use xlink:href="#r"/><use xlink:href="#i" x="53"/><use xlink:href="#d" x="75"/><use xlink:href="#e" x="126"/>
+    </g>
+    <g id="both"><use xlink:href="#desert"/><use xlink:href="#ride"/></g>
+    <pattern id="dust" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <circle cx="2" cy="2" r="1.1" fill="#fa441b"/>
+    </pattern>
+    <clipPath id="stripe"><path d="M70 98L298 87V120H70Z"/></clipPath>
+  </defs>
+  <g transform="translate(46 22) rotate(-4) skewX(-17)" stroke-linejoin="round">
+    <path fill="#ff6125" stroke="#101327" stroke-width="5" d="M8 15L-37 18L8 22ZM2 28L-26 34L1 36ZM291 28L317 26L283 37L297 38L273 48L292 55L308 56L286 69L311 68L270 83Z"/>
+    <use xlink:href="#both" stroke="#0a1026" fill="#0a1026" stroke-width="10" y="7"/>
+    <use xlink:href="#both" fill="#ff5219" stroke="#ff5219" stroke-width="4" y="5"/>
+    <use xlink:href="#both" fill="#0a1026" stroke="#0a1026" stroke-width="9"/>
+    <use xlink:href="#desert" fill="#fff6dc"/>
+    <use xlink:href="#ride" fill="#ffdf26" stroke="#0a1026" stroke-width="8" paint-order="stroke"/>
+    <use xlink:href="#ride" fill="url(#dust)" clip-path="url(#stripe)"/>
+    <path d="M29 74L96 61L91 83L13 79L78 76ZM-4 102L96 91L90 104L4 111L64 103Z" fill="#ffce20"/>
+    <path d="M-15 79L94 71L93 97L-9 102L-1 96L-17 96L-5 87Z" fill="#0a1026"/>
+    <g fill="#fff6dc"><use xlink:href="#star" x="3" y="1"/><use xlink:href="#star" x="293" y="99"/></g>
+  </g>
+</svg>

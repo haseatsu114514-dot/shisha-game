@@ -337,7 +337,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}` }),
-        boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会がフラット炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
+        boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会が同じ形の通常炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `装備中：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,

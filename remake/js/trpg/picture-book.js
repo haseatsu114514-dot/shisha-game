@@ -7,9 +7,9 @@ export function hasPictureBook(scenario) {
   return Array.isArray(scenario.pictureBook?.pages) && scenario.pictureBook.pages.length > 0;
 }
 
-function loadImage(page, signal) {
-  if (!page.image || signal.aborted) return Promise.resolve(null);
-  const image = el("img.trpg-picturebook-image", { alt: page.alt || "", draggable: "false" });
+function loadImage(src, alt, signal) {
+  if (!src || signal.aborted) return Promise.resolve(null);
+  const image = el("img.trpg-picturebook-image", { alt: alt || "", draggable: "false" });
   return new Promise(resolve => {
     const finish = result => {
       clearTimeout(timer);
@@ -24,10 +24,18 @@ function loadImage(page, signal) {
     image.onerror = failed;
     try {
       if (typeof image.decode !== "function") image.onload = loaded;
-      image.src = new URL(page.image, import.meta.url).href;
+      image.src = new URL(src, import.meta.url).href;
       image.decode?.().then(loaded, failed);
     } catch { failed(); }
   });
+}
+
+async function loadPageArt(page, portrait, signal) {
+  if (portrait && page.portraitImage) {
+    const image = await loadImage(page.portraitImage, page.alt, signal);
+    if (image) return image;
+  }
+  return loadImage(page.image, page.alt, signal);
 }
 
 /** Cover prologue or shelf reading. The caller owns the game and the sound. */
@@ -37,7 +45,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
   const images = new Map(), loads = new AbortController();
   const previousFocus = document.activeElement;
   const underlying = [...root.children].filter(child => !child.inert);
-  let resolveFinished, finished = false, requested = 0, ready = false, shownAt = 0, art = null;
+  let resolveFinished, finished = false, requested = 0, revision = 0, portrait, ready = false, shownAt = 0, art = null;
   const completion = new Promise(resolve => { resolveFinished = resolve; });
   const control = (kind, label, action, attrs = {}) => el(`button.trpg-button.trpg-picturebook-${kind}`, {
     type: "button", text: label, dataset: { test: `trpg-picturebook-${kind}` }, onclick: action, ...attrs,
@@ -60,11 +68,22 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
     el("div.trpg-picturebook-caption", [text, el("div.trpg-picturebook-nav", [back, next])]),
   ]);
 
+  const resize = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+  function fit() {
+    const tall = book.clientHeight > book.clientWidth;
+    if (portrait === tall) return;
+    portrait = tall;
+    book.dataset.layout = portrait ? "portrait" : "landscape";
+    void show(requested);
+  }
   function picture(index) {
-    if (!images.has(index)) images.set(index, loadImage(pages[index], loads.signal));
-    return images.get(index);
+    const page = pages[index], usePortrait = portrait && Boolean(page.portraitImage);
+    const key = usePortrait ? index + pages.length : index;
+    if (!images.has(key)) images.set(key, loadPageArt(page, usePortrait, loads.signal));
+    return images.get(key);
   }
   async function show(index) {
+    const pageRevision = ++revision;
     requested = index;
     ready = false;
     book.focus({ preventScroll: true });
@@ -73,7 +92,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
     skip.disabled = index === last;
 
     const image = await picture(index);
-    if (finished || requested !== index) return;
+    if (finished || pageRevision !== revision) return;
     art?.remove();
     art = image;
     if (art) book.prepend(art);
@@ -124,6 +143,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
     if (finished) return;
     finished = true;
     loads.abort();
+    resize?.disconnect();
     signal?.removeEventListener("abort", cancel);
     book.remove();
     for (const child of underlying) child.inert = false;
@@ -134,6 +154,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
   signal?.addEventListener("abort", cancel, { once: true });
   for (const child of underlying) child.inert = true;
   root.append(book);
-  void show(0);
+  fit();
+  resize?.observe(book);
   return completion;
 }

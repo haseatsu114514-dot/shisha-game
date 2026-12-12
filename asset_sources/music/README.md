@@ -5,6 +5,8 @@
 制作・吸引・UIのCC0録音SEは [shisha-se/README.md](shisha-se/README.md) に出典・加工・原音と代用の区別を記録する。
 TRPGの効果音・シナリオ別BGM（CC0・2026-11-10の仮採用）は [trpg-audio/README.md](trpg-audio/README.md)。
 
+大会名とVSの短い[専用曲](versus-score/README.md)と[効果音](versus-sfx/README.md)は `assets/audio/se/versus/` に収録。曲の音量はBGM設定に従う。
+
 ミニゲーム（斧投げ）の仮SE（CC0・2026-11-10・オーナー試聴待ち）は [minigame-se/README.md](minigame-se/README.md)。
 
 本編の仮BGM・UI効果音（CC0・2026-11-10。あとで差し替えやすい中央対応表）は [main-placeholder-audio/README.md](main-placeholder-audio/README.md)。

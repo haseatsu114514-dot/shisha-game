@@ -12,7 +12,7 @@ import { rotateThroughGuard } from "./rotate_guard.mjs";
 const out = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 fs.mkdirSync(out, { recursive: true });
 const t = (id) => `[data-test="${id}"]`;
-const TABS = ["status", "people", "items"]; // システムタブは撤去（#4871）
+const TABS = ["agenda", "people", "items", "status"];
 
 /** 第1章 DAY5 の昼。持ち物・人間関係・記念品・贈り物が埋まった保存を、本物の runDaily で地図まで出す。 */
 async function setup(page, { growth = false } = {}) {
@@ -122,25 +122,31 @@ await suite("daily-menu", async (check) => {
     await setup(page);
     assert.equal(await page.locator(t("hud-status")).count(), 0, "the pentagon status button is retired (DUI05)");
     const before = await progress(page);
-    // M で開く（地図で行き先を選んでいる間）。最初はステータス。
+    // 手帳を開くだけで予定が読め、育成は専用タブから開く。
     await page.keyboard.press("m");
     await page.locator(".dmenu").waitFor();
     await settle(page);
-    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "status");
+    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "agenda");
+    assert(await page.locator(t("menu-agenda")).isVisible());
+    assert.equal(await page.locator(t("menu-level")).count(), 0);
     const summary = await page.locator(t("menu-summary")).innerText();
     assert.match(summary, /DAY\s*5\s*\/14/); assert.match(summary, /あと9日/); assert.match(summary, /42,000円/);
     await assertConditionHelp(page, "pc", (n) => n.click());
     // 盤の公開前は旧5能力の行。三角・五角形のグラフは出さない（DUI03・04）
+    await page.locator(t("menu-tab-status")).click();
     assert.equal(await page.locator(".dmenu .dm-stat").count(), 5);
     assert.equal(await page.locator(".dmenu svg, .dmenu .radar").count(), 0);
     await page.locator(t("menu-stat-insight")).click();
-    assert.match(await page.locator(".dmenu .dm-panel > .dm-note").innerText(), /【洞察】/);
+    const effect = page.locator('.dm-row[aria-expanded="true"] + .dm-note');
+    assert.match(await effect.innerText(), /【洞察】/);
+    await page.locator(t("menu-stat-insight")).click();
+    assert.equal(await effect.count(), 0);
     // 数字キー・Q/E・矢印でタブを移る
-    for (const [key, tab] of [["2", "people"], ["e", "items"], ["e", "status"], ["q", "items"], ["1", "status"], ["4", "status"]]) {
+    for (const [key, tab] of [["2", "people"], ["e", "items"], ["e", "status"], ["q", "items"], ["4", "status"], ["e", "agenda"], ["1", "agenda"]]) {
       await page.keyboard.press(key);
       assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), tab, `key ${key}`);
     }
-    await page.locator(t("menu-tab-status")).focus();
+    await page.locator(t("menu-tab-agenda")).focus();
     await page.keyboard.press("ArrowDown");
     assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "people");
     // 人間関係: 会った人だけ。行を開くと直近の思い出、恋人は札
@@ -158,15 +164,31 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.locator(`.dmenu .dm-side ${t("menu-floor-guest-book")}`).count(), 0);
     // 持ち物: 葉の在庫と熟練度、レシピの詳細から戻る。チェキ・プリはギャラリーで見るので持ち物に出さない（#4871）
     await page.keyboard.press("3");
+    assert.equal(await page.locator(".dmenu .dm-item-group[open]").count(), 0);
+    await page.locator(t("menu-group-shisha")).click();
     assert.equal(await page.locator(".dmenu .dm-flavor").count(), 3);
     assert.match(await page.locator(t("menu-flavor-mint")).innerText(), /44g[\s\S]*Lv\.3/);
+    await page.locator(t("menu-group-recipes")).click();
     await page.locator(t("recipe-sumi_basic")).click();
     await page.locator(t("recipe-detail")).waitFor();
+    await page.locator(t("menu-config")).click();
+    await page.locator(t("cfg-close")).click();
+    assert(await page.locator(t("recipe-detail")).isVisible());
+    assert.equal(await page.locator(".dm-recipe > :first-child").getAttribute("data-test"), "recipe-back");
     await page.screenshot({ path: path.join(out, "daily-menu-pc-recipe.png") });
     await page.keyboard.press("Escape");
     await page.locator(t("recipe-detail")).waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => document.activeElement?.dataset.test), "recipe-sumi_basic");
     assert.equal(await page.locator(`${t("keepsake-minto_first_cheki")}, ${t("menu-keepsakes")}`).count(), 0);
+    assert.match(await page.locator(t("menu-slot-bowl")).innerText(), /ハガル[\s\S]*シリコンボウル/);
+    assert.match(await page.locator(t("menu-slot-hms")).innerText(), /ヒーマネ[\s\S]*ロートスHMD/);
+    await page.locator(t("menu-equipment-types")).click();
+    assert.equal(await page.locator(".dm-equip-catalog").count(), 2);
+    for (const catalog of await page.locator(".dm-equip-catalog").all()) {
+      assert.equal(await catalog.locator(".dm-equip-type").count(), 3);
+    }
+    assert(await page.locator(t("menu-equip-suyaki_minto")).isVisible());
+    await page.locator(t("menu-equipment-types")).click();
     // 使用中の機材は文字でも分かる
     assert.match(await page.locator(`${t("menu-equipment")} .dm-chip.on`).first().innerText(), /使用中/);
     assert.equal(await page.locator(".dmenu").count(), 1);
@@ -190,8 +212,9 @@ await suite("daily-menu", async (check) => {
     await page.locator(t("hud-menu")).click();
     await page.locator(".dmenu").waitFor();
     await settle(page);
-    assert.match(await page.locator(t("menu-level")).innerText(), /Lv\.\s*3[\s\S]*EXP 110/);
-    assert.match(await page.locator(t("menu-hidane")).innerText(), /2\s*火種/);
+    await page.locator(t("menu-tab-status")).click();
+    assert.match(await page.locator(t("menu-level")).innerText(), /レベル\s*3[\s\S]*経験値 110/);
+    assert.match(await page.locator(t("menu-hidane")).innerText(), /火種\s*2/);
     assert.match(await page.locator(t("menu-board-body")).innerText(), /才能[\s\S]*2 \/ 25/);
     assert.equal(await page.locator(".dmenu svg, .dmenu .radar").count(), 0, "no triangle graph (DUI03)");
     await assertLayout(page, "pc-growth");
@@ -239,11 +262,11 @@ await suite("daily-menu", async (check) => {
     await page.locator(t("menu-close")).click();
     await page.locator(".dmenu").waitFor({ state: "detached" });
     await page.evaluate(async () => {
-      // 撤去した system タブを指定されても、ステータスで開く（店番などの古い呼び出し）
+      // 撤去した system タブを指定されても、手帳で開く（店番などの古い呼び出し）
       window.guarded = (await import("./js/daily/menu.js")).openMenu({ tab: "system", canSave: () => false });
     });
     await page.locator(".dmenu").waitFor();
-    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "status");
+    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "agenda");
     assert.match(await page.locator(t("menu-save-note")).innerText(), /最後のオートセーブから再開/);
     await page.locator(t("menu-close")).click();
     assert.equal(await page.evaluate(() => window.guarded), null);
@@ -262,6 +285,7 @@ await suite("daily-menu", async (check) => {
       return { wide: stage.hasAttribute("data-wide"), left: Math.round((s.left - r.left) / k), right: Math.round((r.right - s.right) / k) };
     });
     assert.deepEqual(wide, { wide: false, left: 24, right: 24 });
+    await page.locator(t("menu-tab-status")).tap();
     // タブの説明は常に出さず、見出し横の「?」で開く（2026-11-08 オーナー指示「説明の分量を減らす」）。行の効き目は行を押した時だけ出す
     assert.equal(await page.locator(".dmenu .dm-panel > .dm-note").isVisible(), false);
     assert(await page.locator(t("menu-help-text-status")).isHidden());
@@ -272,7 +296,7 @@ await suite("daily-menu", async (check) => {
     assert(await page.locator(t("menu-help-text-status")).isHidden());
     await assertConditionHelp(page, "landscape", (n) => n.tap());
     await visitTabs(page, "landscape", (sel) => page.locator(sel).tap());
-    await page.getByRole("button", { name: "閉じる", exact: true }).tap();
+    await page.getByRole("button", { name: "ゲームへ戻る", exact: true }).tap();
     await page.locator(".dmenu").waitFor({ state: "detached" });
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 

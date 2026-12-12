@@ -23,6 +23,9 @@ function legacyRules(p, version) {
   if (version === undefined) delete p.rulesVersion;
   else p.rulesVersion = version;
   delete p.votes.uezono;
+  // 接戦の配り方（VBD04）より前の試合。審査の票と見せる票を分けていない。
+  delete p.closeRace;
+  delete p.judged;
   p.tastingPlan = buildTastingPlan(p.tastingSeed, judgesFor(p));
   if (version !== 3) {
     delete p.personalBallots;
@@ -189,8 +192,12 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
 }
 {
   const old = makeState(), v3 = legacyRules(startAttempt(old, craft), 3);
+  // 版4の審査（4人目の審査員を足しただけ）を版3と見比べる。見せる票を詰める前の配り方で照合する。
   const current = startAttempt(makeState(), craft);
-  for (const p of [v3, current]) {
+  delete current.closeRace; delete current.judged;
+  // 接戦の試合（VBD04）も、審査の票は同じ配り方になる。
+  const close = startAttempt(makeState(), craft);
+  for (const p of [v3, current, close]) {
     p.rivalForm = { ayatori: 8, steve: 0, volk: -8 };
     castVotes(p, 0, 85);
   }
@@ -198,12 +205,15 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
   for (const [index, quality] of [86, 83, 98].entries()) {
     castVotes(resumed, index + 1, quality);
     castVotes(current, index + 1, quality);
+    castVotes(close, index + 1, quality);
   }
   assert.deepEqual(Object.keys(resumed.votes), ["emil", "dr_charcoal", "sensu"]);
   for (const judge of judgesFor(resumed)) {
     assert.deepEqual(current.votes[judge], resumed.votes[judge]);
     assert.deepEqual(current.roundVotes.map(row => row[judge]), resumed.roundVotes.map(row => row[judge]));
+    assert.deepEqual(close.judged[judge], resumed.votes[judge]);
   }
+  assert.deepEqual(standings(close).map(row => row.id), standings({ ...close, votes: close.judged }).map(row => row.id));
   assert.equal(resumed.quality.ayatori, 86.5, "Version 3 keeps the saved rival form");
   resumed.step = 11;
   resumed.craft.careHistory = [{ score: 83 }, { score: 98 }];
@@ -215,7 +225,9 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
 {
   const voteWithAroma = servedAroma => {
     const value = makeState(); value.weatherSeed = 0;
+    // 審査員ごとの見方を比べる。見せる票を詰める前の配り方（審査の票と同じ）で照合する。
     const p = startAttempt(value, { ...craft, tournamentStory: { servedAroma } });
+    delete p.closeRace; delete p.judged;
     p.tastingPlan[1].uezono.waterAfterSaku = true;
     castVotes(p, 0, 85);
     castVotes(p, 1, 85);

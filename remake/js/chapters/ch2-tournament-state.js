@@ -3,7 +3,7 @@ import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
-import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes } from "./tournament-base-votes.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 // 第2章の保存境界と持ち点。第1章のstate.tournament/固定逆転票には触れない。
@@ -92,7 +92,9 @@ export function startAttempt(value, craft) {
   p.attempts++;
   Object.assign(p, { stage: "craft", step: 0, craft: copy(craft), rollback: null,
     rivalForm: drawRivalForm(Object.keys(RIVAL_QUALITY), value.weatherSeed, 2, p.attempts),
-    personalBallots: true, comparisonBallot: true, votes: Object.fromEntries(judges.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
+    personalBallots: true, comparisonBallot: true, closeRace: true,
+    votes: Object.fromEntries(judges.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
+    judged: Object.fromEntries(judges.map(id => [id, Object.fromEntries(CONTESTANTS.map(c => [c, 0]))])),
     baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null });
   value.phase = "tournament";
   return p;
@@ -120,7 +122,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     return [id, lifted];
   }));
   quality.hajime = bounded(performance);
-  const lastVotes = {}, judges = chapterTwoJudges(p);
+  const lastVotes = {}, judges = chapterTwoJudges(p), prefer = {}, amounts = {};
   for (const [judgeIndex, judge] of judges.entries()) {
     const bias = CH2_JUDGE_BIAS[judge];
     const hajimeScore = prefByJudge && judge in prefByJudge
@@ -137,15 +139,20 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     if (available < amount) throw new ChapterSaveError(2, "審査員の持ち点が不足しています", "_ch2_tournament.votes." + judge);
     // 表示専用（#909）。この回に誰へ何点入れたか。得点・順位の計算には使わない。
     lastVotes[judge] = roundPick(first, second, amount);
+    amounts[judge] = amount;
+    prefer[judge] = [...CONTESTANTS].sort((a, b) => scoreOf(b) - scoreOf(a) || byChapterTwoTie(a, b));
   }
+  p.quality = quality;
+  // 接戦の試合（VBD04）は、審査の票で順位を決め、見せる票は差を詰めて配る。
+  const shown = closeRaceVotes(p, { judges, contestants: CONTESTANTS, picks: lastVotes, prefer, amounts,
+    final: round === SPEND.length - 1, rank: judged => standings({ ...p, votes: judged }).map(row => row.id) });
   // 全審査員の持ち点を確認できてから、この一回分をまとめて確定する。
   for (const judge of judges) {
-    for (const [id, amount] of Object.entries(lastVotes[judge].points)) p.votes[judge][id] += amount;
+    for (const [id, amount] of Object.entries(shown[judge].points)) p.votes[judge][id] += amount;
   }
-  p.lastVotes = lastVotes;
-  (p.roundVotes ||= [])[round] = lastVotes;
+  p.lastVotes = shown;
+  (p.roundVotes ||= [])[round] = shown;
   p.voted++;
-  p.quality = quality;
   return true;
 }
 export function standings(p) {

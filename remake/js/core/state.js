@@ -972,6 +972,7 @@ export function wipeSave() {
 
 // ---------------------------------------------------------------- 設定（セーブとは別）
 const DOT_BACKGROUNDS_VERSION = 2;
+const DEFAULT_PHOTO_BACKGROUNDS = "photo";
 export const config = {
   portraitStyle: "new", // 採用済みの新版が既定。現行も設定で選べる
   portraitStyleVersion: 1, // 旧版の既定値・廃止画風を一度だけ新版へ移行
@@ -1003,6 +1004,8 @@ export const config = {
   dotPortraits: false,
   dotBackgrounds: false,
   dotBackgroundsVersion: DOT_BACKGROUNDS_VERSION,
+  // 写真風背景（第1章の試作・デバッグメニューで切替）: "off"（通常）／"photo"（実写）／"blur"（実写＋ぼかし）／"anime"（実写アニメ色調）
+  photoBackgrounds: DEFAULT_PHOTO_BACKGROUNDS,
 };
 
 setPortraitStyleSource(() => config.portraitStyle);
@@ -1028,6 +1031,10 @@ export function loadConfig() {
   // 既定は従来の絵（#4810）。新しい版で明示的にドット絵を選んだ場合だけ復元する。
   config.dotBackgrounds = saved?.dotBackgroundsVersion === DOT_BACKGROUNDS_VERSION && saved.dotBackgrounds === true;
   config.dotBackgroundsVersion = DOT_BACKGROUNDS_VERSION;
+  // 第1章は実写から始め、保存済みの切替はそのまま復元する。
+  const savedPhotoBackgrounds = saved?.photoBackgrounds;
+  config.photoBackgrounds = ["off", "photo", "blur", "anime"].includes(savedPhotoBackgrounds)
+    ? savedPhotoBackgrounds : DEFAULT_PHOTO_BACKGROUNDS;
   return config;
 }
 

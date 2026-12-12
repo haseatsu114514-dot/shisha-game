@@ -13,6 +13,7 @@ import { SE, playBgm, currentBgm, preloadBgm } from "../core/audio.js";
 import { layers } from "../core/ui.js";
 import { svg } from "../core/transition-kit.js";
 import { mountMotion } from "../core/motion-frame.js";
+import { purikuraDoodleImage } from "../core/purikura-photo.js";
 import { unlockedPurikuraStampIds } from "../core/award-rewards.js";
 import {
   DOODLE_W, DOODLE_H, DOODLE_FONTS, DOODLE_COLORS, DOODLE_EDGES, DOODLE_PENS, DOODLE_STAMPS, DOODLE_STAMP_CATS,
@@ -55,7 +56,8 @@ export function openPurikuraStudio({ photo, title = "今日のプリクラ", aut
     const layer = svg("svg", { viewBox: `0 0 ${DOODLE_W} ${DOODLE_H}`, class: "pks-layer", "data-test": "pks-layer" }, [rigG, strokesG, itemsG, live, selG]);
     // 下から: 選んだコマの背景 → グリーンバックで抜いた写真（枠つき）→ 落書き
     let backdrop = backdropSvg(doc.bg, photo.panels);
-    const shot = el("img.pks-shot", { src: photo.url, alt: "落書き前のプリクラ", draggable: "false" });
+    const shot = purikuraDoodleImage(photo, "落書き前のプリクラ");
+    shot.classList.add("pks-shot");
     const photoBox = el("div.pks-photo", { dataset: { test: "pks-photo" } }, [backdrop, shot, layer]);
     const [, topY = 0, , topHeight = 0] = photo.panels?.[0] || [];
     const [, bottomY = DOODLE_H] = photo.panels?.[1] || [];

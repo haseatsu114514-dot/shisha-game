@@ -29,6 +29,8 @@ import { runMukaiShift, loadMukaiShift, MUKAI_SHIFT_STAMINA, mukaiShiftPayText }
 import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "./lover-entry.js";
 import { reflectAt } from "../daily/reflection.js";
 import { TOKYO_OUTINGS, TETSUKO_NAME_SCENE, hearTetsukoName, outingDialogueId, outingCounts, OUTINGS_FLAG } from "./ch3-outing-progress.js";
+import { tetsukoDropIn, tetsukoPlayedToday } from "../minigames/tetsuko-model.js";
+import { tetsukoBackdoorText } from "../minigames/tetsuko-shop.js";
 import { consultLessons } from "../core/growth.js";
 import { keepDailyHud } from "../daily/hud.js";
 import { finaleAtVisit, playFinale } from "../daily/bonds.js";
@@ -150,7 +152,7 @@ const readTurn = turn => { if (turn.key) state.flags[turn.key] = turn.count + 1;
 const CH3_ACTIVITY_SCENES = [...GYM_SCENES.day, ...GYM_SCENES.night].filter(id => id.startsWith("ch3_"));
 const CH3_SCENES = [...PARK_SCENES.day, ...PARK_SCENES.night].filter(id => id.startsWith("ch3_")).concat(TETSUKO.stages, TETSUKO.loop, TETSUKO_NAME_SCENE);
 async function careForTetsuko(owner) {
-  const { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday } = await import("../minigames/tetsuko-time.js");
+  const { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey } = await import("../minigames/tetsuko-time.js");
   if (state !== owner || tetsukoPlayedToday(owner)) return false;
   if (!await hearTetsukoName(owner, id => read(id, "bg_mukai_backdoor", owner)) || state !== owner) return false;
   const visitKey = tetsukoVisitKey(owner);
@@ -275,12 +277,21 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     const loverTime = loverReady && mashiroTimeOpen(state, { milestoneDue: mashiroMilestoneDue() });
     let friendTalk = bondAfterNext(state, "mashiro");
     if (friendTalk?.kind !== "story") friendTalk = null;
-    if (friendTalk && !loverTime) {
+    const cat = tetsukoDropIn(owner);
+    const talk = loverTime ? { label: "ましろちゃんと過ごす（恋人）", value: "lover", test: "tokyo-mukai-lover" }
+      : friendTalk || state.met?.mashiro ? { label: "ましろちゃんと話す", value: friendTalk ? "friend" : "talk", test: "tokyo-mukai-friend" } : null;
+    if (talk || cat) {
       const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
-        { label: "ましろちゃんと話す", value: "friend", test: "tokyo-mukai-friend", primary: true },
+        ...(talk ? [{ ...talk, primary: true }] : []),
         { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
+        ...(cat ? [cat] : []),
         { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
       if (!pick || state !== owner) return { used: false, exerted: false };
+      if (pick === "tetsuko" && cat) {
+        await keepDailyHud(() => visitTetsuko(owner));
+        if (state === owner && tetsukoPlayedToday(owner)) save();
+        return { used: false, exerted: false };
+      }
       if (pick === "friend") {
         try { await loadBondAfterScenes(DB); } catch {
           toast("会話を読み込めませんでした。行動は使っていません");
@@ -293,13 +304,6 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         gainAffinity("mashiro", visitAffinity("talk"));
         return { used: true, exerted: true };
       }
-    }
-    if (loverTime) {
-      const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
-        { label: "ましろちゃんと過ごす（恋人）", value: "lover", test: "tokyo-mukai-lover", primary: true },
-        { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
-        { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
-      if (!pick || state !== owner) return { used: false, exerted: false };
       if (pick === "lover") {
         if (staminaGuard && !(await staminaGuard(MASHIRO_TIME_STAMINA))) return { used: false, exerted: false };
         if (!await spendMashiroTime({ read: scene => read(scene, spot.preview, owner), milestoneDue: mashiroMilestoneDue,
@@ -309,14 +313,6 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         addStamina(MASHIRO_TIME_STAMINA);
         return { used: true, exerted: true };
       }
-    }
-    if (!friendTalk && !loverTime && state.met?.mashiro) {
-      // G3 の追加: ましろと顔見知りで、♥5後の場面も恋人の時間も無い時は、小会話（ch5_tokyo_mashiro*）を巡回して読める。
-      const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
-        { label: "ましろちゃんと話す", value: "talk", test: "tokyo-mukai-friend", primary: true },
-        { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
-        { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
-      if (!pick || state !== owner) return { used: false, exerted: false };
       if (pick === "talk") {
         // G4 の追加: 通いの続き（visit-chains）の段が来ていればそちらを先に読む。段の間は小会話の巡回を進めない。
         const chain = await chainVisitDue(MASHIRO_PLACE, owner);
@@ -446,7 +442,6 @@ export async function chapterFiveMukaiShift(owner = state, { called = false, hol
 
 /** シフトの帰りに裏口のてつこへ（行動を使わない。体力が少し戻る・VOL11）。1日1回まで。 */
 async function offerTetsuko(owner) {
-  const { tetsukoPlayedToday } = await import("../minigames/tetsuko-time.js");
   if (state !== owner) return;
   if (tetsukoPlayedToday(state)) {
     await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、てつこはベンチで休んでいる。今日はもう遊んだので、また明日にしよう。",
@@ -456,9 +451,12 @@ async function offerTetsuko(owner) {
       ] });
     return;
   }
-  const go = await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、看板猫のてつこがベンチで丸くなっている。",
+  const go = await modal({ title: "裏口のてつこ", body: tetsukoBackdoorText(owner),
     options: [{ label: "てつこといっしょ", value: true, test: "tokyo-tetsuko-yes", primary: true }, { label: "今日はそっとしておく", value: false, test: "tokyo-tetsuko-no" }] });
-  if (!go || state !== owner) return;
+  if (go && state === owner) await visitTetsuko(owner);
+}
+
+async function visitTetsuko(owner) {
   if (!await careForTetsuko(owner)) return;
   addStamina(12);
   toast("てつこに、少し元気をもらった", { kind: "good" });

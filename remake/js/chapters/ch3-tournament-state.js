@@ -3,7 +3,7 @@ import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { tournamentStandings } from "./tournament-standings.js";
-import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, STANDARD_SPEND } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
 import { initialBaseVotes } from "./tournament-base-votes.js";
 import { payTournamentPrize } from "./tournament-prize.js";
 import { liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
@@ -120,7 +120,7 @@ export function startAttempt(value, craft) {
   Object.assign(p, {
     rulesVersion: TOURNAMENT_RULES_VERSION, stage: "craft", step: 0, craft: copy(craft), rollback: null,
     rivalForm: drawRivalForm(Object.keys(RIVAL_QUALITY), value.weatherSeed, 3, p.attempts),
-    personalBallots: true, comparisonBallot: true, votes: initialVotes(), baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null, defeatRead: false,
+    personalBallots: true, comparisonBallot: true, closeRace: true, votes: initialVotes(), judged: initialVotes(), baseVotes: initialBaseVotes(CONTESTANTS), voted: 0, lastVotes: null, roundVotes: [], result: null, failure: null, defeatRead: false,
     tastingSeed: seed, tastingPlan: buildTastingPlan(seed),
   });
   value.phase = "tournament";
@@ -178,7 +178,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
   }));
   quality.hajime = bounded(performance);
   const servedAroma = round > 0 ? p.craft?.tournamentStory?.servedAroma : null;
-  const additions = {};
+  const additions = {}, prefer = {}, amounts = {};
   for (const [judgeIndex, judge] of judges.entries()) {
     const profile = JUDGE_PROFILES[judge], row = p.votes?.[judge];
     const spend = judgeSpendPlan(p, judge);
@@ -203,15 +203,21 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
       p.comparisonBallot && useRivalForm, p.rivalForm,
     );
     additions[judge] = { ...roundPick(first, second, spend[round]), tactic };
+    amounts[judge] = spend[round];
+    prefer[judge] = [...CONTESTANTS].sort((a, b) => scoreOf(b) - scoreOf(a) || tieOrder(a, b));
   }
+  p.quality = quality;
+  // 接戦の試合（VBD04）は、審査の票で順位を決め、見せる票は差を詰めて配る。試喫の作戦は見せる票にも付ける。
+  const picked = closeRaceVotes(p, { judges, contestants: CONTESTANTS, picks: additions, prefer, amounts,
+    final: round === SPEND.length - 1, rank: judged => standings({ ...p, votes: judged }).map(row => row.id) });
+  const shown = Object.fromEntries(judges.map(judge => [judge, { ...picked[judge], tactic: additions[judge].tactic }]));
   for (const judge of judges) {
-    const { points } = additions[judge];
+    const { points } = shown[judge];
     for (const [id, amount] of Object.entries(points)) p.votes[judge][id] += amount;
   }
-  p.lastVotes = additions;
-  (p.roundVotes ||= [])[round] = additions;
+  p.lastVotes = shown;
+  (p.roundVotes ||= [])[round] = shown;
   p.voted++;
-  p.quality = quality;
   return true;
 }
 

@@ -9,8 +9,8 @@
 
 import { hasUi } from "./tetsuko-art.js";
 
-const W = 1280, H = 720;
-/** 外枠の寸法（1280×720 の px）。窓は inset の位置で角を丸めて切り抜き、切り口の厚みの分だけ内側から裏口が見える。 */
+const W = 640, H = 1136;
+/** 外枠の寸法（縦長の SVG 原寸）。窓は inset の位置で角を丸めて切り抜き、切り口の厚みの分だけ内側から裏口が見える。 */
 export const FRAME = Object.freeze({ inset: 14, radius: 22, edge: 6 });
 /** 演出の長さ。CSS の animation（1.2s）より少し長く、終わったら演出の層を外す。 */
 export const INTRO_MS = 1400;
@@ -64,7 +64,7 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   const intro = reduced ? null : el("div.tt-intro", { "aria-hidden": "true", dataset: { test: "tetsuko-intro" } }, [
     el("i.tt-intro-flap.l"), el("i.tt-intro-flap.r"), el("i.tt-intro-tape"), card,
   ]);
-  let timers = [], host = null, ended = !intro;
+  let timers = [], host = null, ended = !intro, onIntroEnd;
 
   // 演出を外す（終わった時・閉じた時・LOAD で差し替わった時）。2回呼んでもよい。
   function end() {
@@ -72,23 +72,27 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
     ended = true;
     if (host) host.dataset.intro = "";
     intro.remove();
+    const callback = onIntroEnd;
+    onIntroEnd = null;
+    callback?.();
   }
   // 真ん中の題が、左上の札の位置へ収まる（札の位置は字の幅で変わるので、出した後に測る）。
   function aim() {
     if (!host || !card) return;
     const box = host.getBoundingClientRect(), at = logo.getBoundingClientRect();
-    const k = box.width / W;
+    const k = box.width / host.offsetWidth;
     if (!k || !at.width) return;
     const cx = (at.left - box.left + at.width / 2) / k, cy = (at.top - box.top + at.height / 2) / k;
-    card.style.setProperty("--tt-to-x", `${Math.round(cx - W / 2)}px`);
-    card.style.setProperty("--tt-to-y", `${Math.round(cy - H * 0.46)}px`);
+    card.style.setProperty("--tt-to-x", `${Math.round(cx - intro.offsetWidth / 2)}px`);
+    card.style.setProperty("--tt-to-y", `${Math.round(cy - intro.offsetHeight * 0.46)}px`);
   }
   return {
     nodes: [logo, frame, intro].filter(Boolean),
     attrs: { intro: intro ? "1" : "" },
-    start(screen) {
+    start(screen, onComplete) {
       host = screen;
-      if (ended) return;
+      if (ended) { onComplete?.(); return; }
+      onIntroEnd = onComplete;
       aim();
       // 箱の音は演出が実際に始まってから（幕の後ろで待たされた時に先に鳴らない）。
       card.addEventListener("animationstart", () => {
@@ -101,6 +105,7 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
     stop() {
       timers.forEach(clearTimeout);
       timers = [];
+      onIntroEnd = null;
       end();
     },
   };

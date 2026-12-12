@@ -48,6 +48,7 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
         p.votes = Object.fromEntries(match.chapterFourJudges(p).map(judge => [judge, p.votes[judge]]));
         delete p.craft.audienceIds;
         delete p.personalBallots;
+        delete p.closeRace; delete p.judged; // 接戦の配り方（VBD04）より前の試合。
       }
       return p;
     },

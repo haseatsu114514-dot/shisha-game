@@ -29,7 +29,26 @@ export const BASE_SPARSE = [
 ];
 
 export function loadManifest(path = MANIFEST) {
-  return JSON.parse(readFileSync(path, "utf8"));
+  const manifest = JSON.parse(readFileSync(path, "utf8"));
+  // Schedule independent parts separately, with the parent's PR paths and weight.
+  manifest.suites = manifest.suites.flatMap(({ parts, ...suite }) => {
+    if (!parts) return [suite];
+    if (!parts.length || suite.run) throw new Error(`${suite.id}: expected non-empty parts instead of run`);
+    return parts.map((part) => ({ ...suite, ...part, parentId: suite.id }));
+  });
+  return manifest;
+}
+
+// Manual runs can still request the original suite id. Keep the matrix order
+// when run.mjs receives individual ids and never repeat a part via its parent.
+export function suitesById(suites, ids) {
+  const selected = new Set();
+  for (const id of ids) {
+    const matches = suites.filter((s) => s.id === id || s.parentId === id);
+    if (!matches.length) throw new Error(`Unknown suite id: ${id}`);
+    for (const suite of matches) selected.add(suite);
+  }
+  return [...selected];
 }
 
 // Same glob rules as GitHub's `paths` filter: `*` stays inside one folder,

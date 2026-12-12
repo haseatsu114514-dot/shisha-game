@@ -13,7 +13,7 @@ import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js
 import { effectVisible, effectBadge } from "./effect-visual.js";
 import { canSeeMixHint, canSeeGoldenShort } from "../core/stat-step-tables.js";
 import { craftStageEnabled } from "./stage-layout.js";
-import { packingMark, coalLayoutMark, coalMixMark } from "./choice-marks.js";
+import { packingMark, coalStoveMark } from "./choice-marks.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, reactAudience, waitBenchReady, dockBenchLeaf, setBenchLeafVisible, benchRoot, explainStepOnce, preparationGauge } from "./session.js";
 import { flavorMixLife, LEAF_DAMAGE } from "./flavor-life.js";
@@ -25,8 +25,8 @@ import { runSteamTimer } from "./timer.js";
 import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas.js";
 import { discoverRecipe } from "../daily/home-research.js";
 import { tasteDistant } from "../daily/taste-distant.js";
-import { availableCoalLayouts, coalCount, coalTypes, COAL_UNLOCK, applyCoalTraining } from "./coals.js";
-import { coalStock, coalsInStock, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
+import { availableCoalLayouts, coalCount, coalTypes, hasCoalTraining, applyCoalTraining } from "./coals.js";
+import { coalStock, coalChoices, isCoal, useTournamentCoals } from "../core/coal-stock.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { usesFoil } from "./holes_logic.js";
@@ -69,7 +69,7 @@ const LESSON = {
   setup: "スミ「道具は相棒だ。今日のは店の基本セットでいい」",
   mix: "スミ「まずは基本形。ダブルアップルにミントを少し。迷ったら、ここへ帰ってこい」",
   pack: "スミ「詰めは空気の通り道を作ることだ。ふんわりか、ならすか、固めるか」",
-  place: "スミ「炭は三角。基本の配置だ。四つは火が強すぎる」",
+  place: "スミ「まずは炭を三つ焼くぞ」",
   steam: "スミ「分と秒で時間を決めてスタートだ。秒は10秒ずつ動くぞ」",
 };
 
@@ -92,7 +92,7 @@ function holdRepeat(button, step) {
   return button;
 }
 
-function choose(panel, options, { cols = 2, onPreview } = {}) {
+function choose(panel, options, { cols = 2, onPreview, automatic = true } = {}) {
   return new Promise((resolve) => {
     const grid = el(`div.opt-grid.cols-${cols}`, options.map((o) =>
       el(`button.opt${o.disabled ? ".off" : ""}`, {
@@ -110,7 +110,7 @@ function choose(panel, options, { cols = 2, onPreview } = {}) {
         el("small", o.note ? [o.desc || "", el("span.opt-note", { text: ` ／ 注意：${o.note}` })] : { text: o.desc || "" }),
       ])));
     panel.append(grid);
-    if (autoSkill()) {
+    if (automatic && autoSkill()) {
       const pickV = options.find((o) => o.auto && !o.disabled) || options.find((o) => !o.disabled);
       setTimeout(() => resolve(pickV.value), 40);
     }
@@ -129,14 +129,15 @@ const tasteDisrupted = (cs) => cs.mode === "tournament" && cs.chapter === 2;
 /** 大会の炭選びに添える残りの個数（COAL01）。手持ちの無いフラット炭は大会の支給 */
 const coalLeft = (id) => coalStock(id) ? `残り${coalStock(id)}個` : "手持ちなし（大会の支給）";
 
-/** 大会では、配置を決めた炭を手持ちから使う。足りない分は大会支給のフラット炭に替える（COAL01）。練習・チュートリアルは減らさない */
+/** 大会では、配置を決めた炭を手持ちから使う。足りない分は同じ形の通常炭を支給する（COAL01）。練習・チュートリアルは減らさない */
 function useCoalsForTournament(cs) {
   if (cs.mode !== "tournament" || cs.coalsUsed != null) return;
   const { types, supplied } = useTournamentCoals(coalTypes(cs));
   cs.coalTypes = types;
+  cs.equip.charcoal = types[0];
   cs.coalsUsed = types.length;
   cs.coalsSupplied = supplied;
-  if (supplied) toast(`手持ちの炭が${supplied}個足りないので、大会支給のフラット炭を使う`, { kind: "warn" });
+  if (supplied) toast(`手持ちの炭が${supplied}個足りないので、同じ形の支給炭を使う`, { kind: "warn" });
 }
 
 export const isSuyakiBowl = (bowlId) => {
@@ -144,66 +145,61 @@ export const isSuyakiBowl = (bowlId) => {
   return (b?.capacity || 0) >= 20 || String(bowlId || "").startsWith("suyaki");
 };
 
+const equipmentSlots = { bowl: "ハガル", hms: "HMD", charcoal: "炭" };
+
+function compatiblePair(bowl, hms) {
+  return !(isSuyakiBowl(bowl) && hms === "tanukish_lid");
+}
+
+/** アイテムの装備欄で開いた枠だけを変更する。制作中の一台には書き込まない。 */
+export function pickEquipment(panel, cs, type, showComparison = modal) {
+  cs = { ...cs, foilOptIn: true };
+  const label = equipmentSlots[type], currentId = cs.equip[type];
+  const owned = type === "charcoal" ? (hasCoalTraining(state.flags) ? coalChoices() : ["flat_charcoal"]).map(id => DB.equipById[id]).filter(Boolean)
+    : state.owned.map(id => DB.equipById[id]).filter(e => e?.type === type);
+  const compatible = e => type === "bowl" ? compatiblePair(e.id, cs.equip.hms)
+    : type !== "hms" || compatiblePair(cs.equip.bowl, e.id);
+  const preview = el("div", [equipmentPreview(cs)]);
+  panel.append(preview);
+  panel.append(el("button.btn.small.equipment-compare", { type: "button", text: "性能を見比べる", dataset: { test: "setup-compare" },
+    onclick: () => {
+      const list = el("div.equipment-compare-list", owned.map(item => el("section", [el("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces)])));
+      showComparison({ title: `${label}を見比べる`, className: "flavor-guide-dialog", body: el("div", [list, el("div.equipment-compare-set", [equipmentPreview(cs)])]),
+        options: [{ label: "選択に戻る", primary: true, test: "setup-compare-close" }] });
+    },
+  }));
+  return choose(panel, owned.map((e) => {
+    const disabled = !compatible(e);
+    const guide = equipmentUse(e);
+    const art = equipmentProductArt(e.id, 96);
+    const family = equipmentFamilyName(e);
+    const pair = type === "hms" && !disabled && matchingEquipmentStyle(DB.equipById[cs.equip.bowl], e);
+    return {
+      value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family, mark: art && el("i.opt-art", [art]),
+      desc: type === "charcoal" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
+      disabled, badge: disabled ? (type === "bowl" ? "装備中のHMDに非対応" : "選択中のハガルに非対応") : e.id === currentId ? "装備中" : null,
+      auto: !disabled && e.id === currentId,
+    };
+  }), { automatic: false, onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
+}
+
+/** 立ち上げはその一台の装備を使う。欠けた旧セーブの機材だけ所持品または基本セットで補う。 */
 export async function stepSetup(cs) {
-  cs.foilOptIn = true; // 通し制作はチュートリアル・大会と同じアルミ張りと穴あけを行う。
-  const trained = applyCoalTraining(cs, state.flags);
+  cs.foilOptIn = true;
+  if (!isCoal(cs.equip.charcoal)) cs.equip.charcoal = "flat_charcoal";
+  applyCoalTraining(cs, state.flags);
   if (cs.mode === "home" && cs.homeCoalTypes?.length) {
     cs.coalTypes = [...cs.homeCoalTypes];
     cs.equip.charcoal = cs.homeCoalTypes[0];
   }
-  await waitBenchReady(cs, "setup");
-  const keepEquipped = trained && cs.mode !== "home" ? [] : ["charcoal"];
-  const types = [["bowl", "ボウル（ハガル）"], ["hms", "HMD（ヒートマネジメント）"], ["charcoal", "炭（チャコール）"]];
-  for (const [type, label] of types) {
-    if (type === "charcoal" && (!trained || cs.mode === "home")) continue;
-    // 炭は消耗品（COAL01）。残りのある炭から選ぶ。フラット炭は手持ちが無くても選べる（大会は支給、練習は店や会場の炭）
-    const owned = type === "charcoal" ? [...new Set([SUPPLIED_COAL, ...coalsInStock()])].map((id) => DB.equipById[id]).filter(Boolean)
-      : state.owned.map((id) => DB.equipById[id]).filter((e) => e && e.type === type);
-    const suyaki = type === "hms" && isSuyakiBowl(cs.equip.bowl);
-    const compatible = (e) => type === "bowl"
-      ? state.owned.some((id) => DB.equipById[id]?.type === "hms" && !(isSuyakiBowl(e.id) && id === "tanukish_lid"))
-      : !(suyaki && e.id === "tanukish_lid");
-    const selectable = owned.filter(compatible);
-    if (!selectable.length) {
-      const starter = STARTER_EQUIPMENT.map(id => DB.equipById[id]).find(e => e?.type === type);
-      cs.equip[type] = starter.id;
-      keepEquipped.push(type);
-      toast(`${label}に対応する所持機材がないため、今回は基本セットの「${starter.name}」を使います`, { kind: "warn" });
-    } else if (owned.length <= 1) {
-      cs.equip[type] = selectable[0].id;
-    } else {
-      const currentId = state.equip[type];
-      const categoryHint = { bowl: "ハガルは葉を詰める器。使う量と狙う味で選ぼう", hms: "HMDは炭を載せる道具。温度の合わせやすさを見比べよう", charcoal: "同じ3個でも熱の入り方が変わる。狙う温度で選ぼう" };
-      const panel = stepPanel("setup", `機材 ${label}`, lessonHint(cs, "setup", categoryHint[type]));
-      if (!await explainStepOnce(cs, "setup")) return;
-      const preview = el("div", [equipmentPreview(cs)]);
-      panel.append(preview);
-      panel.append(el("button.btn.small.equipment-compare", { type: "button", text: "性能を見比べる", dataset: { test: "setup-compare" },
-        onclick: () => {
-          const list = el("div.equipment-compare-list", owned.map(item => el("section", [el("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces)])));
-          modal({ title: `${label}を見比べる`, className: "flavor-guide-dialog", body: list,
-            options: [{ label: "選択に戻る", primary: true, test: "setup-compare-close" }] });
-          // 一式の性能の表（スマホでは画面に出さない）も、この中で読める（PHN）。一覧の子は機材の数のまま、表は一覧の後ろに添える
-          list.after?.(el("div.equipment-compare-set", [equipmentPreview(cs)]));
-        },
-      }));
-      cs.equip[type] = await choose(panel, owned.map((e) => {
-        const disabled = !compatible(e);
-        const guide = equipmentUse(e);
-        const art = equipmentProductArt(e.id, 96);
-        const family = equipmentFamilyName(e);
-        const pair = type === "hms" && !disabled && matchingEquipmentStyle(DB.equipById[cs.equip.bowl], e);
-        return {
-          value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family, mark: art && el("i.opt-art", { "aria-hidden": "true" }, [art]),
-          desc: type === "charcoal" && cs.mode === "tournament" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
-          disabled, badge: disabled ? (type === "bowl" ? "対応するHMDを持っていません" : "選択中のハガルに非対応") : e.id === currentId ? "装備中" : null,
-          auto: !disabled && e.id === currentId,
-        };
-      }), { onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
-    }
+  for (const type of ["bowl", "hms"]) {
+    const usable = id => DB.equipById[id]?.type === type && (type !== "hms" || compatiblePair(cs.equip.bowl, id));
+    if (state.owned.includes(cs.equip[type]) && usable(cs.equip[type])) continue;
+    const owned = state.owned.find(usable);
+    cs.equip[type] = owned || STARTER_EQUIPMENT.find(usable);
+    if (!owned) toast(`今回は基本セットの「${DB.equipById[cs.equip[type]].name}」を使います`, { kind: "warn" });
   }
-  // 互換機材がなかった枠の代替は、この制作の中だけで使う。
-  state.equip = { ...cs.equip, ...Object.fromEntries(keepEquipped.map(type => [type, state.equip[type]])) };
+  await waitBenchReady(cs, "setup");
   refreshBench();
 }
 
@@ -781,29 +777,34 @@ export async function stepVent(cs) {
   cs.vent = await picked;
 }
 
+function chooseStove(panel, options) {
+  const display = el("div.coal-plan-view", { "aria-hidden": "true" });
+  const show = value => {
+    if (display.dataset.value === value) return;
+    display.dataset.value = value;
+    display.replaceChildren(coalStoveMark(options.find(option => option.value === value).types));
+  };
+  show(options[0].value);
+  panel.append(display);
+  return choose(panel, options.map(option => ({ ...option, mark: coalStoveMark(option.types) })), { onPreview: show });
+}
+
 export async function stepPlace(cs) {
   if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
-  if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.coalTypes = [...cs.homeCoalTypes];
+  if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.equip.charcoal = cs.homeCoalTypes[0];
   await waitBenchReady(cs, "place");
-  const panel = stepPanel("place", "炭の配置", lessonHint(cs, "place", "基本は同じ炭を三角に3個。配置を決めてから炭を焼く"));
+  const panel = stepPanel("place", "焼く炭の数", lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
   if (!await explainStepOnce(cs, "place")) return;
-  const illustrated = craftStageEnabled() && !renewalCraft(cs);
-  // 家は開始時に炭3個を確定消費する。4点置きで表示と消費を食い違わせない。
+  // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
   const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
-  cs.place = await choose(panel, layouts.map(value => value === "triangle"
-    ? { value, mark: illustrated ? coalLayoutMark(3) : null, label: illustrated ? "三角・3個" : "トライアングル（3個）", desc: "三角に置いて、熱を均等に届ける", auto: true }
-    : { value, mark: illustrated ? coalLayoutMark(4) : null, label: illustrated ? "四角・4個" : "4点置き（4個）", desc: "熱が強く入る配置。温度を見て調整する", badge: renewalCraft(cs) ? configEffectLabel("place", "four") : undefined }));
-  cs.coalTypes = cs.mode === "home" && cs.homeCoalTypes?.length
-    ? [...cs.homeCoalTypes] : coalTypes({ ...cs, coalTypes: null });
-  // 混ぜ置きはキューブ炭が残っている時（フラット炭は大会なら支給がある）
-  if (!["tutorial", "home"].includes(cs.mode) && state.flags[COAL_UNLOCK.mixed] && coalStock("cube_charcoal") > 0) {
-    const n = coalCount(cs);
-    const combination = await choose(stepPanel("place", "炭の組み合わせ", "フラットとキューブの火力を組み合わせる"), [
-      { value: "same", mark: coalMixMark(false, n), label: "同じ炭で揃える", desc: `${n}個とも選んだ炭を使う`, auto: true },
-      { value: "mixed", mark: coalMixMark(true, n), label: "フラット＋キューブ", desc: `キューブ1個とフラット${n - 1}個` },
-    ]);
-    if (combination === "mixed") cs.coalTypes = ["cube_charcoal", ...Array(n - 1).fill("flat_charcoal")];
-  }
+  const typesFor = count => Array(count).fill(cs.equip.charcoal);
+  cs.place = await chooseStove(panel, layouts.map(value => {
+    const count = value === "four" ? 4 : 3;
+    return { value, types: typesFor(count), label: `${count}個焼く`,
+      auto: count === 3,
+      badge: count === 4 && renewalCraft(cs) ? configEffectLabel("place", "four") : undefined };
+  }));
+  cs.coalTypes = typesFor(coalCount(cs));
   useCoalsForTournament(cs);
   refreshBench();
 }

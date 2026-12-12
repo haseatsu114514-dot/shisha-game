@@ -110,6 +110,8 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     "./water.js": water,
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
+    "./audience.js": { audienceFor: () => [] },
+    "../core/data.js": { faceIconUrl: () => null },
     "../core/state.js": { state: {} },
     // 炭の在庫（COAL01）。この一台は練習なので、大会の炭を使う処理は呼ばれない
     "../core/coal-stock.js": { isCoal: (id) => Object.hasOwn(COAL_BOX_PIECES, id), SUPPLIED_COAL,
@@ -153,17 +155,18 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
       await running;
       assert.equal(frames.size, 0, "Completed automatic pull disposes its frame loop");
     },
-    async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, optionalPull, skipPull = false } = {}) {
+    async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, skipPull = false } = {}) {
       metrics.pullHeat = [];
       metrics.rank = [];
-      const running = round ? mod.namespace.runCare(cs, { round, optionalPull }) : mod.namespace.runPull(cs);
-      // E06 案A: 調整の温度は炭で戻す。標準の置き方で2個替え、吸いは確かめの一口にする。
+      const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
+      // E06 案A: 調整の温度は炭で戻す。通常は2個替え、吸いは確かめの一口にする。
       if (round) {
         await until(() => find(`care-coal-${coalCount}`));
         beforeSwap?.(find);
         find(`care-coal-${coalCount}`).click();
+        find("care-confirm").click();
       }
-      if (round && (optionalPull ?? cs.mode === "tournament")) {
+      if (round) {
         await until(() => find("care-return"));
         const before = metrics.temperature, leaf = JSON.stringify(cs.leaf);
         let ticks = 0;
@@ -248,7 +251,7 @@ for (const chapter of [1, 2, 3, 4, 5]) {
 for (const count of [0, 1, 2, 3]) {
   const h = await harness(), cs = fresh(480);
   Object.assign(cs, { mode: "tutorial", pull: { temp: .5 }, pullDone: true });
-  await h.run(cs, 1, [], count, { optionalPull: true, skipPull: true });
+  await h.run(cs, 1, [], count, { skipPull: true });
   assert.equal(cs.careHistory.length, 1);
   assert.equal(cs.careCoals.count, count);
   assert.equal(h.metrics.coalsUsed, 0, "最初の接客は店の炭を使う");
@@ -368,7 +371,7 @@ for (const charcoal of ["flat_charcoal", "cube_charcoal"]) {
 }
 console.log("PASS E06: measured positive heat cap after flat/cube response, no lower-pull refund");
 
-// The placement preview can be reached by focus and uses the same coal grade as the swap.
+// Coal selection stays pending until confirmed and its prediction uses the actual swap heat.
 for (const grade of ["raw", "just"]) {
   const h = await harness(), cs = fresh(480);
   cs.heat = { picks: Array(3).fill(grade) };
@@ -377,16 +380,20 @@ for (const grade of ["raw", "just"]) {
   await h.run(cs, 1, [.5], 2, {
     beforeSwap(find) {
       const two = find("care-coal-2");
-      two.emit("focus");
-      const standard = h.metrics.preview;
-      assert(standard > h.metrics.temperature);
+      const initial = h.metrics.temperature;
+      assert.equal(h.metrics.preview, initial);
+      const four = find("care-coal-4");
+      four.click();
+      const high = h.metrics.preview;
+      two.click();
       two.emit("blur");
-      assert.equal(h.metrics.preview, null);
-      find("care-place-inner").click();
       forecast = h.metrics.preview;
-      assert(forecast > standard);
-      two.emit("pointerenter");
-      assert.equal(h.metrics.preview, forecast);
+      assert(forecast > initial && forecast < high);
+      assert.equal(h.metrics.temperature, initial);
+      assert.equal(h.metrics.coalsUsed, 0);
+      assert.equal(two["aria-pressed"], "true");
+      assert.equal(four["aria-pressed"], "false");
+      assert(!find("care-place-inner"));
     },
     beforePull() { assert(Math.abs(h.metrics.temperature - forecast) < 1e-10); },
   });
@@ -417,4 +424,4 @@ await assisted.run(practice, 0, [.5, .5], 0, { beforePull(find, panel) {
   deep.emit("pointerleave");
   assert.notEqual(assisted.metrics.preview, predicted);
 } });
-console.log("PASS pull previews: graded coal swap matches outcome after placement changes, assisted bounds and deep-pull focus/hover");
+console.log("PASS pull previews: graded coal swap matches outcome after reselecting the coal count, assisted bounds and deep-pull focus/hover");

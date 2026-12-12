@@ -113,8 +113,8 @@ async function gameplayLayout(page) {
     clearScreen();
     void runAxeThrow({ autoAdvance: false });
   });
-  await page.locator('#stage[data-portrait-scene="axe"] .axe-game[data-phase="choice"]').waitFor();
-  await measure(".axe-game", ".axe-board-pane", '[data-test="axe-action"]');
+  await page.locator('#stage[data-portrait-scene="axe"] .axe-rush [data-test="axe-game"][data-phase="choice"]').waitFor();
+  await measure(".axe-rush", ".axe-rush .board", '[data-test="axe-action"]');
   return boxes;
 }
 

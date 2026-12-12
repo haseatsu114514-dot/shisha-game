@@ -1,6 +1,7 @@
 import { CLOUD_SAVE_CONFLICT } from "./cloud-save-sync.js";
 
-// クラウド保存を使う端末だけで読み込む。すべて同じ版の Firebase Web SDK を使う。
+// クラウド保存を使う端末だけで読み込む（タイトルで開いたとき・Google でログインした端末がセーブしたとき・CLS02）。
+// すべて同じ版の Firebase Web SDK を使う。
 const SDK_BASE = "https://www.gstatic.com/firebasejs/12.12.0/";
 
 export async function connectCloudSave(config) {
@@ -16,6 +17,7 @@ export async function connectCloudSave(config) {
     async signIn() {
       const provider = new authSdk.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
+      // 以前のゲスト（匿名）は Google に連携して、同じ所に残ったセーブを引き継ぐ。新しいゲストは作らない（CLS01）
       const guest = auth.currentUser;
       if (!guest?.isAnonymous) {
         await authSdk.signInWithPopup(auth, provider);
@@ -29,9 +31,6 @@ export async function connectCloudSave(config) {
         if (!credential) throw error;
         await authSdk.signInWithCredential(auth, credential);
       }
-    },
-    async signInAsGuest() {
-      if (!auth.currentUser) await authSdk.signInAnonymously(auth);
     },
     signOut: () => authSdk.signOut(auth),
     onUser: listener => authSdk.onAuthStateChanged(auth, listener),

@@ -420,6 +420,7 @@ await suite("phone-density", async check => {
   }, { viewport: { width: 1280, height: 720 } });
 
   // PC（1280×720）では規格が立たず、共通部品の寸法は従来どおり。
+  // ボタンの上下の余白は base.css の .btn（12px 20px）・.btn.small（7px 14px）。金の飾り枠用の 13px 21px・8px 15px は #5131 で飾り枠ごと外した。
   await check("desktop-unchanged", async page => {
     const read = () => page.evaluate(() => {
       const css = (sel, ...props) => { const s = getComputedStyle(document.querySelector(sel)); return props.map(p => s[p]).join(" "); };
@@ -434,7 +435,7 @@ await suite("phone-density", async check => {
     });
     await openMap(page);
     assert.deepEqual(await read(), {
-      density: null, btn: "18px auto 13px", desc: "block 15px", small: "15px 8px", menu: "40px 14px", lime: "48px 48px",
+      density: null, btn: "18px auto 12px", desc: "block 15px", small: "15px 7px", menu: "40px 14px", lime: "48px 48px",
     });
     await openConversation(page);
     const vn = await page.evaluate(() => {
@@ -446,6 +447,9 @@ await suite("phone-density", async check => {
     // #3726 A-2 で大きくした MENU の「?」・送り記号・くじの黒板は、PC では従来の大きさのまま
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".vn-next")).fontSize), "18px");
     await openMenu(page);
+    // 最初の「手帳」には体力の「?」だけがある。「育成」を開き、見出しの「?」も一緒に測る。
+    await page.locator('[data-test="menu-tab-status"]').click();
+    await page.locator('[data-test="menu-help-status"]').waitFor();
     assert.equal(await page.evaluate(() => [...document.querySelectorAll(".dmenu .dm-help")].map(n => { const s = getComputedStyle(n); return `${s.fontSize} ${s.width}`; }).join("|")), "16px 26px|16px 26px");
     await page.locator('[data-test="menu-close"]').click();
     await openKuji(page, "C@g1000");

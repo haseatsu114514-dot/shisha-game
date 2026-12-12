@@ -96,7 +96,8 @@ const trails = new WeakMap();
  */
 function trailRankMeter(meter, from, to) {
   if (!(from > to + .5) || typeof meter.animate !== "function" || !motionAllowed()) return;
-  let trail = trails.get(meter);
+  const previous = trails.get(meter);
+  let trail = previous?.node;
   if (trail?.parentNode !== meter) {
     trail = document.createElement("b");
     trail.className = "rank-trail";
@@ -104,18 +105,21 @@ function trailRankMeter(meter, from, to) {
     Object.assign(trail.style, { position: "absolute", left: "0", top: "0", bottom: "0", width: "0", zIndex: "-1", pointerEvents: "none" });
     meter.style.isolation = "isolate"; // 残像を帯の地より上、ゲージと境目の印より下へ
     meter.append(trail);
-    trails.set(meter, trail);
   }
   // 前の残像がまだ縮みきっていなければ、今見えている長さから続ける。
-  const span = meter.clientWidth;
-  const showing = span ? 100 * trail.getBoundingClientRect().width / span : 0;
-  trail.getAnimations?.().forEach(animation => animation.cancel());
+  let showing = 0;
+  if (previous?.node === trail && previous.animation?.playState === "running") {
+    const span = meter.getBoundingClientRect().width;
+    if (span) showing = 100 * trail.getBoundingClientRect().width / span;
+    previous.animation.cancel();
+  }
   const start = `${Math.min(100, Math.max(from, showing))}%`, end = `${Math.max(0, to)}%`;
-  trail.animate([
+  const animation = trail.animate([
     { width: start, background: "#fff6e0", easing: "linear" },
     { width: start, background: "#ff6a55", offset: .34, easing: "cubic-bezier(.5, 0, .3, 1)" },
     { width: end, background: "#ff4a3d" },
   ], { duration: 700 });
+  trails.set(meter, { node: trail, animation });
 }
 
 const SHARDS = [[-1, -.7, -320], [.9, -.8, 280], [-.75, .6, 420], [1, .55, -380]];
@@ -127,6 +131,8 @@ const SHARDS = [[-1, -.7, -320], [.9, -.8, 280], [-.75, .6, 420], [1, .55, -380]
  */
 export function hitCraftRank(target, art = []) {
   if (typeof target?.animate !== "function" || !motionAllowed()) return;
+  const origin = globalThis.getComputedStyle?.(target).getPropertyValue("--rank-flare-x").trim() || "50%";
+  const width = target.clientWidth || 120, height = target.clientHeight || 56;
   // 色の関数の並びをそろえて、途中の色も滑らかにつなぐ。
   const tint = (light, sepia, saturate, hue, glow) => `brightness(${light}) sepia(${sepia}) saturate(${saturate}) hue-rotate(${hue}deg) drop-shadow(0 0 ${glow})`;
   const timing = { duration: 540, easing: "linear" };
@@ -150,8 +156,6 @@ export function hitCraftRank(target, art = []) {
     ], timing);
   }
   for (const old of Array.from(target.querySelectorAll?.(":scope > .rank-shard") ?? [])) old.remove();
-  const origin = globalThis.getComputedStyle?.(target).getPropertyValue("--rank-flare-x").trim() || "50%";
-  const width = target.clientWidth || 120, height = target.clientHeight || 56;
   const size = Math.max(5, Math.min(14, height * .12));
   const reach = Math.max(14, Math.min(40, height * .45));
   // 破片の出どころ（入れ物の左上から）と、右・下へ飛べる残り（回った時の張り出しも見込む）。
@@ -266,6 +270,8 @@ export function buildCraftRank(initial = null) {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
+    // 縦の蒸らしは別の札がカウンターを受け取って演出する。裏の札を測り直さない。
+    const mirrored = root.closest?.(".bench[data-portrait-dodge]");
     const rankChanged = before?.grade !== next.grade;
     const pictureChanged = !before || ["grade", "label", "wide", "compact"].some(key => before[key] !== next[key]);
     current = next;
@@ -318,20 +324,22 @@ export function buildCraftRank(initial = null) {
         displayedWidth = signed;
         if (pulse && delta > 0) {
           meter.dataset.gain = String(++gains);
-          pulseRankMeter(meter);
+          if (!mirrored) pulseRankMeter(meter);
         }
         // ミスで減った時と、帯の5%以上まとめて減った時は赤く光らせ、減った分を残像で見せる。手際の秒のような小さな減りは光らせない。
         lossFlash = stepped && !next.reset && (miss ? delta < 0 : delta <= -5);
         if (lossFlash) {
           meter.dataset.loss = String(++losses);
-          pulseRankMeter(meter, "loss");
-          trailRankMeter(meter, shownFill, width);
+          if (!mirrored) {
+            pulseRankMeter(meter, "loss");
+            trailRankMeter(meter, shownFill, width);
+          }
         }
       }
       // ミス（差し引きでゲージが伸びた時も）と大きな減りでは、ランクの札がダメージを受ける（CRN24）。
       if (stepped && !next.reset && (miss || lossFlash)) {
         meter.dataset.hit = String(++hits);
-        hitCraftRank(root, [full, compact]);
+        if (!mirrored) hitCraftRank(root, [full, compact]);
       }
     }
     if (rankChanged || !before || before.label !== next.label) {
@@ -343,7 +351,7 @@ export function buildCraftRank(initial = null) {
       if (animate && before && next.grade && root.isConnected && !document.hidden && !reduced()) {
         const change = !before.grade ? "enter" : CRAFT_GRADES.indexOf(next.grade) > CRAFT_GRADES.indexOf(before.grade) ? "up" : "down";
         // 最初にランクを出す時は、まだ再始動するアニメーションがない。
-        if (before.grade) void root.offsetWidth;
+        if (before.grade && !mirrored) void root.offsetWidth;
         root.dataset.change = change;
         timer = setTimeout(() => { timer = null; delete root.dataset.change; }, CHANGE_TIME[change]);
       }

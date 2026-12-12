@@ -778,12 +778,12 @@ async function dailyMenu(page, { phone }) {
     for (const [name, rect] of [["左の帯", m.side], ["上の帯", m.head], ["中身", m.panel], ["閉じる", m.close]]) assert(inside(rect, m.sheet, 1), `${label}: ${name}が面の中 ${JSON.stringify(rect)}`);
     assert(!m.overflowX, `${label}: 中身が横にはみ出さない`);
     for (const block of m.blocks) assert(block.left >= m.panel.left - 1 && block.right <= m.panel.right + 1, `${label}: ${block.what} が面の左右に収まる ${JSON.stringify(block)}`);
-    assert.equal(m.title, "MENU");
+    assert.equal(m.title, "メニュー");
     for (const part of ["DAY5/14", "あと9日", "体力", "所持金42,000円"]) assert(m.summary.includes(part), `${label}: 上の帯に ${part} が残る（${m.summary}）`);
     for (const row of m.summaryRows) assert(inside(row, m.head, 1) && row.right <= m.close.left, `${label}: 上の帯の項目が「閉じる」に掛からない ${JSON.stringify(row)}`);
-    assert.deepEqual(m.tabs.map((tab) => tab.id), ["status", "people", "items"]);
+    assert.deepEqual(m.tabs.map((tab) => tab.id), ["agenda", "people", "items", "status"]);
     for (const tab of m.tabs) {
-      assert(inside(tab, m.side, 1) && tab.height >= 80 - .5 && tab.real >= 38, `${label}: タブ ${tab.id} の大きさ ${JSON.stringify(tab)}`);
+      assert(inside(tab, m.side, 1) && tab.height >= 48 - .5 && tab.real >= 38, `${label}: タブ ${tab.id} の大きさ ${JSON.stringify(tab)}`);
       assert(inside(tab.label, tab, 1), `${label}: タブの名前がタブに収まる`);
     }
     assert(m.close.height >= (phone ? 72 : 44) - .5 && m.close.real >= 38, `${label}: 「閉じる」の押せる大きさ ${JSON.stringify(m.close)}`);
@@ -804,7 +804,9 @@ async function dailyMenu(page, { phone }) {
     assert.equal(m.figures, 1);
   };
 
-  // ステータス: 左にはじめの立ち絵。
+  // 手帳から育成に切り替えると、左にはじめの立ち絵。
+  assert(await page.locator('[data-test="menu-agenda"]').isVisible());
+  await press(page, page.locator('[data-test="menu-tab-status"]'));
   await figureReady("hajime");
   let m = await measureMenu(page);
   assert.equal(m.tab, "status");
@@ -884,8 +886,9 @@ async function dailyMenu(page, { phone }) {
   await press(page, page.locator('[data-test="menu-close"]'));
   await page.locator(".dmenu").waitFor({ state: "detached" });
   await page.waitForFunction(() => !document.querySelector(".neo-figure") && getComputedStyle(document.getElementById("hud")).visibility === "visible");
-  // 開き直しても1枚だけ出る。
+  // 開き直して育成に戻っても1枚だけ出る。
   await press(page, page.locator('[data-test="hud-menu"]'));
+  await press(page, page.locator('[data-test="menu-tab-status"]'));
   await figureReady("hajime");
   assert.equal(await page.locator(".neo-figure").count(), 1);
   await page.keyboard.press("Escape");
@@ -2011,18 +2014,18 @@ await suite("look-neo", async (check) => {
       const a = icon.getBoundingClientRect(), b = label.getBoundingClientRect(), t = tab.getBoundingClientRect();
       return { tab: tab.dataset.tab, mask: style.maskImage || style.webkitMaskImage, indent: parseFloat(style.textIndent), width: a.width, height: a.height,
         fill: style.backgroundColor, color: getComputedStyle(tab).color,
-        inside: a.left >= t.left && a.right <= t.right && a.top >= t.top && a.bottom <= t.bottom, aboveLabel: a.bottom <= b.top + 0.5, tabHeight: t.height };
+        inside: a.left >= t.left && a.right <= t.right && a.top >= t.top && a.bottom <= t.bottom, beforeLabel: a.right <= b.left + 0.5, tabHeight: t.height };
     }));
     const neo = await icons();
-    assert.deepEqual(neo.map((i) => i.tab), ["status", "people", "items"]);
+    assert.deepEqual(neo.map((i) => i.tab), ["agenda", "people", "items", "status"]);
     for (const icon of neo) {
       assert(icon.mask.includes("data:image/svg+xml"), `${icon.tab}: 線画の絵記号（インライン SVG）`);
       assert(icon.indent < -20, `${icon.tab}: 絵文字の字は見せない`);
       assert(Math.abs(icon.width - icon.height) < 0.5 && icon.width >= 22, `${icon.tab}: 絵記号の大きさ ${icon.width}×${icon.height}`);
       assert.equal(icon.fill, icon.color, `${icon.tab}: 絵記号はタブの文字色で塗る`);
-      assert(icon.inside && icon.aboveLabel, `${icon.tab}: 絵記号はタブの中・名前の上 ${JSON.stringify(icon)}`);
+      assert(icon.inside && icon.beforeLabel, `${icon.tab}: 絵記号はタブの中・名前の左 ${JSON.stringify(icon)}`);
     }
-    assert.equal(new Set(neo.map((i) => i.mask)).size, 3, "3つのタブは別々の絵記号");
+    assert.equal(new Set(neo.map((i) => i.mask)).size, 4, "4つのタブは別々の絵記号");
     // タブは今までどおり押せる。
     await page.locator('[data-test="menu-tab-people"]').click();
     await page.waitForFunction(() => document.querySelector(".dmenu")?.dataset.tab === "people");

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/bundle-base.css">
   <link rel="stylesheet" href="css/tetsuko-time.css">
   <link rel="stylesheet" href="css/tetsuko-theme.css">
+  <link rel="stylesheet" href="css/tetsuko-portrait.css">
   <link rel="stylesheet" href="css/bundle-venue.css">
   <link rel="stylesheet" href="css/bundle-trpg.css">
   <link rel="stylesheet" href="css/bundle-1.css">
@@ -33,12 +34,11 @@
   <link rel="stylesheet" href="css/bundle-neo.css">
   <link rel="stylesheet" href="css/bundle-2.css">
   <link rel="stylesheet" href="previews/portrait-stage/frame/frame.css">
-  <link rel="stylesheet" href="previews/portrait-stage/frame/tetsuko.css">
 </head>
 <body data-screen="boot">
-  <!-- 縦画面の試作: 本編の「てつこといっしょ」を縦の画面で動かす。遊び・判定・台詞・絵は本編のまま、並べ方だけ tetsuko.css で縦にする。進行・保存には触れない。
+  <!-- 本編と同じ縦画面の「てつこといっしょ」を、使い捨ての進行で遊ぶ。
        本編の画面は本編の層（core/ui.js の layers）に出るので、同じ層を最小限だけ置く。 -->
-  <div id="viewport"><div id="stage">
+  <div id="viewport"><div id="stage" data-portrait-scene="tetsuko">
     <div id="bg"></div><div id="screen"></div><div id="vn"></div><div id="hud"></div><div id="fx"></div>
     <div id="toasts"></div><div id="banners"></div><div id="wipe"><i></i><i></i><i></i><i></i><i></i></div><div id="modal"></div>
   </div></div>

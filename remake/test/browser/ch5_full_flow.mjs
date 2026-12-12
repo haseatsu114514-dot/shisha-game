@@ -285,9 +285,10 @@ await suite("ch5-full-flow", async check => {
       // 自動操作が次の工程へ進む前に、提供カードと二度の調整案内を拾う。
       const observer = new MutationObserver(() => {
         const summary = document.querySelector('.bench:not(.done)[data-step="serve"] .rc-summary > p');
-        const lead = document.querySelector('.bench:not(.done) .care-coals-lead')?.firstChild?.textContent;
+        const voice = document.querySelector('.bench:not(.done) .care-coals-lead[data-speaker="お客さん"]');
+        const lead = voice?.textContent;
         if (summary) served.add(summary.textContent);
-        if (lead?.includes("煙が軽くなってきました")) care.add(lead);
+        if (lead?.includes("煙が軽くなりました")) care.add(lead);
       });
       observer.observe(document.body, { childList: true, subtree: true });
       return () => { observer.disconnect(); return { served: [...served], care: [...care] }; };
@@ -298,8 +299,8 @@ await suite("ch5-full-flow", async check => {
     await copy.dispose();
     assert.deepEqual(labels.served, ["お客さんへシーシャを提供した。しばらく吸ってもらおう"]);
     assert.equal(labels.care.length, 2, "Both post-service care rounds show the recipient");
-    assert.match(labels.care[0], /^お客さん「少し煙が軽くなってきました」/);
-    assert.match(labels.care[1], /^お客さん「また煙が軽くなってきました」/);
+    assert.match(labels.care[0], /^少し煙が軽くなりました。$/);
+    assert.match(labels.care[1], /^また煙が軽くなりました。$/);
     state = await get(page);
     const cup = state.flags._ch5.secondCup;
     assert(cup && cup.total > 0, "The made cup is recorded");
@@ -1153,8 +1154,10 @@ await suite("ch5-full-flow", async check => {
     for (const pin of ["ch4_dubai_camel", "ch4_dubai_dunes"]) assert.equal(await page.locator(`${dt(`pin-${pin}`)} .evt-badge`).count(), 1, `${pin} is new`);
     await listen([]);
     before = await get(page);
-    // 昼: ラクダレース場 → 再会の場面 → 練習レース → 結果 → 同じ日の夜（昼の枠を一度だけ使う）
+    // 昼: ラクダレース場 → 再会の場面 → タイトル → 練習レース → 結果 → 同じ日の夜（昼の枠を一度だけ使う）
     await visit("ch4_dubai_camel");
+    await page.locator(dt("camel-title")).waitFor({ timeout: 60000 });
+    await page.locator(dt("camel-start")).click();
     await page.locator(`[data-test="camel-cup"][data-cup="practice"]`).click({ timeout: 60000 });
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     await page.locator(dt("camel-finish")).click();
@@ -1396,8 +1399,13 @@ await suite("ch5-full-flow", async check => {
     await visitPin(page, "ch5_dubai_guest");
     await chapterFiveDubaiMap(page, 61, 0);
     await visitPin(page, "ch4_dubai_camel");
+    await page.locator(dt("camel-title")).waitFor({ timeout: 90000 });
+    await page.locator(dt("camel-learn")).click();
     await page.locator(dt("camel-tutorial")).waitFor({ timeout: 90000 });
     await page.locator(dt("camel-tutorial-skip")).click();
+    await page.locator(dt("camel-training-back")).click();
+    await page.locator(dt("camel-start")).click();
+    await page.locator('[data-test="camel-cup"][data-cup="practice"]').click();
     await page.locator(dt("camel-result")).waitFor({ timeout: 120000 });
     await page.locator(dt("camel-finish")).click();
     await chapterFiveDubaiMap(page, 61, 1);

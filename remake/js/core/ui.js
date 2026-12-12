@@ -1,9 +1,10 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
+import { portraitOnly } from "./portrait-mode.js";
 import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
 import { emit, on } from "./bus.js";
-import { SE, setRainAmbience } from "./audio.js";
+import { SE, setRainAmbience, stopBgm } from "./audio.js";
 import { state, STAT_KEYS, config } from "./state.js";
 import { reducedMotion } from "./transition-kit.js";
 import { DB, displayName, faceIconUrl, allFaceIconUrls, assetUrl } from "./data.js";
@@ -35,14 +36,11 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
+  // クラウド保存は Google でログインした端末だけ、セーブしたときに送る。起動時には読み込まない（CLS01〜03）。
   on("save-persisted", () => {
+    try { if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") return; } catch { return; }
     import("../scenes/cloud-save.js").then(m => m.afterLocalSave()).catch(() => {});
   });
-  try {
-    if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") {
-      import("../scenes/cloud-save.js").then(m => m.resumeCloudSave()).catch(() => {});
-    }
-  } catch { /* 端末の保存が使えない場合も画面は開ける。 */ }
   // 報酬カード（旧版の Persona 風カードを踏襲）。ステはステ色の漢字バッジ、好感度は顔＋ハート
   on("stat-gain", ({ key, total, name, starUp: stepped, star: currentStep }) => {
     const fx = stepped ? DB.statusTexts?.statTierFx?.[key]?.[currentStep - 1] : "";
@@ -458,6 +456,15 @@ export function clearScreen() {
 
 // ---------------------------------------------------------------- 煙ワイプ（遷移の共通部品・master_spec #20）
 
+const TITLE_BGM_FADE_SEC = 0.3;
+
+/** 復帰の再読み込みで音声要素が消える前に、再生中の曲を短くフェードする。 */
+export async function fadeRecoveryBgm() {
+  stopBgm(0.15);
+  // 最後の音量更新にも1フレーム分の余裕を持たせる。
+  await sleep(180);
+}
+
 /**
  * 画面を煙で覆い、覆った瞬間に mid() を実行してから晴らす（大会の会場入り・タイトルから始める時）。
  * 作り直し（TMG60）: ぼかした丸の重なりをやめ、場面の切り替えと同じ煙のにじみ（smokeCurtain の型）を濃く長くした。
@@ -469,7 +476,10 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
   w.dataset.color = color;
   w.classList.remove("clear");
   w.classList.add("cover", "smoke");
-  if (titleEntry) w.classList.add("resume");
+  if (titleEntry) {
+    w.classList.add("resume");
+    stopBgm(TITLE_BGM_FADE_SEC);
+  }
   const coverMs = titleEntry ? 180 : 700;
   const revealMs = titleEntry ? 300 : 1200;
   const veil = el("div.wipe-smoke");
@@ -503,6 +513,7 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
 
 /** タイトルの NEW GAME 専用。縦画面の表層も覆えるよう body に置き、短く暗転してから開く。 */
 export async function titleStartFade(mid) {
+  stopBgm(TITLE_BGM_FADE_SEC);
   if (reducedMotion()) { await mid?.(); return; }
   const veil = el("div.title-start-fade", { "aria-hidden": "true" });
   document.body.append(veil);
@@ -849,10 +860,15 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
+    const direct = portraitOnly() && !className && typeof body === "string" && !body.includes("<")
+      && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
+    const confirm = o => {
+      if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
+    };
     const backdrop = el("div.modal-backdrop");
     const box = el(`div.modal-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
-    }, [
+    }, direct ? [] : [
       title ? el("h3", { text: title }) : null,
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
@@ -860,7 +876,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
           text: o.label,
           ...(o.disabled ? { disabled: true } : {}),
           dataset: { test: o.test || "" },
-          onclick: () => { if (!o.disabled && !settled && !signal?.aborted) { SE[confirmSe]?.(); close(o.value); } },
+          onclick: () => confirm(o),
         })
       )),
     ]);
@@ -880,26 +896,34 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       resolve(value);
     };
     const abort = () => close(null);
+    if (direct) {
+      box.dataset.verticalActions = "dialog";
+      box.verticalActions = {
+        title, lead: el("span", { html: keepWords(body) }).textContent,
+        choices: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+      };
+    }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
-    const primary = buttons.find((button) => !button.disabled && button.classList.contains("primary")) || buttons.find((button) => !button.disabled) || buttons[0];
-    const dismiss = buttons.filter((_, i) => options[i]?.dismiss !== false).reverse()
-      .find((button) => !button.disabled && !button.classList.contains("primary")) || primary;
+    const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];
+    const dismiss = options.slice().reverse().find(o => o.dismiss !== false && !o.disabled && !o.primary) || primary;
+    const choose = option => direct ? confirm(option) : buttons[options.indexOf(option)]?.click();
     const onKeyDown = (e) => {
       if (!box.isConnected || !layers.modal.classList.contains("show")) return;
       // 設定からセーブの引っ越しを開いた場合は、一番上の小窓の中を巡る。
       const top = layers.modal.lastElementChild;
-      if (e.key === "Tab") { trapModalTab(e, top); return; }
+      if (e.key === "Tab") { if (!direct) trapModalTab(e, top); return; }
       if (top !== box || e.repeat) return;
-      if (e.key === "Escape") { e.preventDefault(); dismiss?.click(); }
-      if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
-        e.preventDefault(); primary?.click();
+      if (e.key === "Escape") { e.preventDefault(); choose(dismiss); }
+      // 縦の選択肢は十字キーで移したカーソルを決定する（vertical/keyboard.js）。
+      if (!direct && e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
+        e.preventDefault(); choose(primary);
       }
     };
     layers.modal.replaceChildren(backdrop, box);
     layers.modal.classList.add("show");
     window.addEventListener("keydown", onKeyDown);
     signal?.addEventListener("abort", abort, { once: true });
-    primary?.focus();
+    buttons[options.indexOf(primary)]?.focus();
   });
 }
 

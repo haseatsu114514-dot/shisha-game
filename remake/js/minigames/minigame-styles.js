@@ -1,6 +1,38 @@
 // 本編ではゲームごとのスタイルを元のカスケード位置で読み込む。
 // 単体の試遊ページは HTML で同じスタイルを読み込み済み。
+import { buildVersioned } from "../core/asset-version.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
+
 const pending = new WeakMap();
+const portraitStyles = new Map();
+
+function portraitStyle(name) {
+  if (!portraitStyles.has(name)) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    // 場面が切り替わるまでは、画像や共通背景にこのスタイルを掛けない。
+    link.media = "not all";
+    link.href = buildVersioned(new URL(`../../previews/portrait-stage/frame/${name}.css`, import.meta.url).href);
+    const ready = new Promise(resolve => {
+      link.onload = resolve;
+      link.onerror = () => { portraitStyles.delete(name); link.remove(); resolve(); };
+    });
+    portraitStyles.set(name, { link, ready });
+    document.head.append(link);
+  }
+  return portraitStyles.get(name);
+}
+
+export function preparePortraitMinigameStyles(name) {
+  if (verticalPortraits()) return portraitStyle(name).ready;
+}
+
+export function activatePortraitMinigameStyles(name, onReady) {
+  const { link, ready } = portraitStyle(name);
+  link.media = "all";
+  void ready.then(() => { if (link.isConnected && link.media === "all") onReady(); });
+  return () => { link.media = "not all"; };
+}
 
 export function withMinigameStyles(name, signal = null, start = () => {}) {
   // 一つの場面の上書きが共通CSSを挟む場合も、それぞれ元の位置に展開する。

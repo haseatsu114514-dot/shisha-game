@@ -4,7 +4,7 @@
    文字とタップの大きさは、本編のスマホ向けの決まり（html[data-density="phone"]）を土台にする。
    並べ方（本棚）: 本編のボドゲカフェと同じ「本をめくって物語を選ぶ」画面（js/trpg/campaign-view.js・TRP11）。横長の見開きを、上下に開く本に組み替える（下の「本棚」の節）。
    並べ方（卓）: 部屋の絵（横長の絵の真ん中を縦に切り出す）を上から下まで画面いっぱいの背景にし、操作は絵の上に重ねる（下の「背景を画面いっぱいに」の節）。
-                 上の縁に段の名前と道具（音・ログ・シート・？・戻る）、下に半透明の台詞の窓、その上に4人の顔の列と話している人物。
+                 上の縁に段の名前と道具（音・ログ・シート・？・戻る）、下に半透明の台詞の窓、その上に4人の顔の列。
    調べる場面だけは、印の位置が絵とずれないよう絵を横長のまま幅いっぱいに出し、外側に同じ絵をぼかして敷く。場所は番号つきの小さな札と、絵の上の印。
    文字を減らす: 英字の飾り・前置きの文・重複する見出しは出さない（下の各所に書く）。台詞と選択肢の文は変えない。 */
 
@@ -333,8 +333,8 @@ html:root[data-density="phone"][data-layout="portrait"] { --phone-text: 24px; --
 /* しおり（本の上の縁）・矢印（背の高さの左右）・何冊目（背の真ん中） */
 #stage .trpg-campaign[data-view="shelf"] .trpg-book-tabs { left: 6.5%; right: 6.5%; bottom: calc(97.6% - 12px); height: calc(var(--tab-rise) + 12px); gap: 5px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-book-tab { font-size: 24px; padding-bottom: 12px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-page-turn { top: 48.2%; width: 82px; height: 82px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-page-turn[data-dir="prev"] { left: -1.2%; } #stage .trpg-campaign[data-view="shelf"] .trpg-page-turn[data-dir="next"] { right: -1.2%; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-page-turn { --arrow-size: max(82px, calc(44px / var(--k, 1))); top: 48.2%; width: var(--arrow-size); height: var(--arrow-size); }
+#stage .trpg-campaign[data-view="shelf"] .trpg-page-turn[data-dir="prev"] { left: 8.5%; } #stage .trpg-campaign[data-view="shelf"] .trpg-page-turn[data-dir="next"] { right: 8.5%; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-page-number { left: 50%; width: auto; top: 48.2%; translate: -50% -50%; z-index: 3; padding: 2px 16px; font-size: 22px; color: #2a1b0c; border-radius: 999px;
   background: linear-gradient(180deg, #fff1c8, #d2ae66); box-shadow: 0 2px 4px #0006; }
 /* めくる紙: 次へは、下の紙が背を越えて上へ返る。前へは、上の紙が下へ返る */
@@ -410,17 +410,21 @@ html:root[data-density="phone"][data-layout="portrait"] { --phone-text: 24px; --
 #stage .trpg-root.trpg-cinematic .trpg-table-person.active .trpg-seat-name { color: #fff6d8; }
 
 /* 台詞の窓: 箱で塗らず、絵の裾を暗く溶かした帯（本編の TMX07 と同じ考え方）。1段目に名前と「≫」「次へ」、2段目から台詞 */
-#stage .trpg-root.trpg-cinematic .trpg-dock { top: auto; bottom: 0; height: var(--dock-h); grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: 80px minmax(0, 1fr); gap: 2px 10px; padding: 18px 14px 12px 20px;
+#stage .trpg-root.trpg-cinematic .trpg-dock { --dialogue-button-h: max(80px, calc(45px / var(--k, 1)));
+  top: auto; bottom: 0; height: var(--dock-h); grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: var(--dialogue-button-h) minmax(0, 1fr); gap: 2px 10px; padding: 18px 14px 12px 20px;
   border-top: 0; box-shadow: none; background: linear-gradient(180deg, #04101100 0%, #0410119c 14%, #040e0fd4 46%, #030b0cec 100%); }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-speech { display: contents; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-speaker-label { grid-column: 1; grid-row: 1; align-self: center; min-width: 0; margin: 0; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-speech p { grid-column: 1 / -1; grid-row: 2; align-self: start; line-height: 1.42; } /* 28px で3行（いちばん長いページ）まで窓に収まる */
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-skip { grid-column: 2; grid-row: 1; width: 80px; height: 80px; align-self: center; }
-#stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next { grid-column: 3; grid-row: 1; min-width: 168px; height: 80px; align-self: center; margin: 0; background: #0b1d1fb3; }
-/* 話している人の姿: 顔の列の上の左に、小さめに */
+#stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next { grid-column: 3; grid-row: 1; min-width: 168px; min-height: var(--dialogue-button-h); height: var(--dialogue-button-h); align-self: center; margin: 0;
+  color: #2a1b0c; border-color: #fbecc2; background: var(--tt-brass-plate); box-shadow: var(--tt-brass-shadow); }
+#stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next:hover:not(:disabled) { background: var(--tt-brass-plate-hover); }
+/* 役を演じるプレイヤーの発言も、席の顔と名前で示す。 */
+#stage .trpg-root.trpg-cinematic.trpg-talking[data-kind="pc"] .trpg-table { opacity: 1; visibility: visible; transition-delay: 0s; }
+#stage .trpg-root.trpg-cinematic .trpg-dock:is([data-kind="pc"], [data-kind="table"][data-gm="false"]) .trpg-speaker-art { display: none; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-speaker-art { left: 10px; bottom: calc(100% + var(--seat-h) - 2px); }
-#stage .trpg-root.trpg-cinematic .trpg-dock:is([data-kind="pc"], [data-kind="npc"]) .trpg-speaker-art { width: 210px; height: 287px; }
-#stage .trpg-root.trpg-cinematic .trpg-dock[data-kind="pc"] .trpg-speaker-art img { width: 470px; }
+#stage .trpg-root.trpg-cinematic .trpg-dock[data-kind="npc"] .trpg-speaker-art { width: 210px; height: 287px; }
 #stage .trpg-root.trpg-cinematic .trpg-dock[data-kind="npc"] .trpg-speaker-art img { width: 287px; }
 
 /* 場面の一言: 上の帯の下に、絵に重ねた細い札 */
@@ -705,6 +709,11 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] .trpg-dice-total .trpg-dice-grade { font-size: 52px; font-weight: 900; line-height: 1.15; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] .trpg-dice-total strong { font-size: 32px; opacity: .9; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] .trpg-modal-actions .trpg-button { min-height: 96px; font-size: 34px; }
+/* 結果の操作は、額の内側（装飾の幅 65px − 外へのはみ出し 14px）に収める。 */
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage[data-roll-state="settled"] > .trpg-modal-actions {
+  margin-inline: 46px;
+  margin-bottom: 48px;
+}
 
 /* ── 合計の式・題の位置・スキルの知らせの位置（VPG30〜VPG33。2026-11-27 オーナー「これダイスが19と1で29になってるけどバグ？」
       「選んだ香りを一台にするって記載がなんか変な位置にあるサイコロ前後」「スキル使った時なんか上の方にスキル名とか発動したの出るのが変　位置を整えて」） ── */

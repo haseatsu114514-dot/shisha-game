@@ -41,7 +41,6 @@
 .axe-target { cursor: crosshair; outline: none; }
 .axe-target:focus-visible { outline-offset: -5px; border-radius: 12px; }
 .axe-aim-guides { pointer-events: none; }
-.axe-fixed-aim { opacity: .8; }
 .axe-legend { order: -1; align-self: center; margin: 12px 8px 0; padding: 5px 12px; color: #d2c6b2; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-align: center; border: 1px solid rgba(224,183,126,.16); border-radius: 100px; background: rgba(10,13,14,.75); }
 
 .axe-panel { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; padding: clamp(16px,var(--game-width) * .02,25px); gap: 10px; border: 1px solid var(--axe-line); border-radius: 18px; background: linear-gradient(155deg,rgba(31,34,32,.94),rgba(15,19,19,.97)); box-shadow: inset 0 1px rgba(255,255,255,.045),0 16px 40px rgba(0,0,0,.2); }
@@ -64,7 +63,7 @@
 .axe-game[data-preview-outcome="killshot"] .axe-live-score strong { color: #a8dcf0; }
 .axe-game:is([data-preview-outcome="drop"],[data-preview-outcome="miss"],[data-preview-outcome="killshot-miss"]) .axe-live-score strong { color: #d8a78e; }
 .axe-game:is([data-phase="choice"],[data-phase="horizontal"],[data-phase="vertical"],[data-phase="power"]) .axe-note { display: none; }
-.axe-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.axe-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
 .axe-steps li { padding: 9px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 7px; background: rgba(0,0,0,.15); font-size: 12px; }
 .axe-steps span, .axe-steps strong { display: block; white-space: nowrap; }
 .axe-steps span { margin-bottom: 4px; color: var(--axe-muted); font-size: 12px; font-weight: 700; }
@@ -73,18 +72,6 @@
 .axe-steps [data-state="live"] span { color: #f3ca8b; }
 .axe-steps [data-state="locked"] strong { color: #a8ccb6; }
 .axe-steps [data-state="waiting"] strong { color: #7e8782; }
-.axe-timing > span { display: block; margin-bottom: 8px; color: #d3d2c7; font-size: 12px; line-height: 1.4; }
-.axe-gauge { position: relative; height: 28px; border: 1px solid rgba(211,170,132,.35); border-radius: 5px; background: #563534; }
-.axe-stick { position: absolute; top: 0; bottom: 0; left: var(--from); width: var(--size); background: #9c784b; border-inline: 1px solid #dcba7c; }
-.axe-sweet { position: absolute; top: 0; bottom: 0; left: var(--from); width: var(--size); background: #8db98c; border-inline: 2px solid #ddf0c2; }
-.axe-needle { position: absolute; left: 0; top: -5px; bottom: -5px; width: 3px; transform: translateX(-50%); border-radius: 2px; background: #fff8e8; box-shadow: 0 0 9px rgba(255,244,194,.6); }
-.axe-timing[data-active="false"] { opacity: .42; }
-.axe-feedback { margin: 0; color: #b2c9b5; font-size: 12px; font-weight: 700; line-height: 1.5; }
-.axe-steadiness { margin: 0; color: #a9c1c5; font-size: 12px; font-weight: 700; line-height: 1.5; }
-.axe-stability-meter { height: 3px; overflow: hidden; border-radius: 4px; background: rgba(255,255,255,.09); }
-.axe-stability-meter i { display: block; width: 100%; height: 100%; transform: scaleX(var(--axe-steady,1)); transform-origin: left center; border-radius: inherit; background: #aebfa9; transition: transform .15s linear,background-color .2s; }
-.axe-stability-meter[data-focused="true"] i { background: #bce7d0; box-shadow: 0 0 8px #bce7d0; }
-.axe-game[data-focused="true"] .axe-board-pane { border-color: rgba(172,218,192,.5); }
 
 .axe-button { min-height: 48px; padding: 11px 16px; border: 1px solid rgba(215,191,151,.34); border-radius: 8px; background: #252b28; color: #e5e6dc; font: inherit; font-size: 14px; line-height: 1.3; cursor: pointer; transition: background-color .16s,border-color .16s,transform .16s; }
 .axe-button:hover:not(:disabled) { background: #343c34; border-color: #d7bb87; }
@@ -121,9 +108,9 @@
 .axe-game[data-phase="result"][data-special="true"] .axe-result-label { color: #ffe7a6; letter-spacing: .3em; }
 .axe-game[data-phase="result"][data-special="true"] .axe-result-value { width: fit-content; transform-origin: left center; color: #fff1c8; text-shadow: 0 0 22px rgba(255,214,130,.85), 0 3px 20px rgba(235,173,78,.3); animation: axe-stamp .42s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes axe-stamp { 0% { transform: scale(.6); opacity: 0; } 55% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-.axe-game:is([data-phase="result"],[data-phase="summary"]) :is(.axe-steps,.axe-timing,.axe-feedback,.axe-steadiness,.axe-stability-meter,.axe-call-status,.axe-note) { display: none; }
+.axe-game:is([data-phase="result"],[data-phase="summary"]) :is(.axe-steps,.axe-call-status,.axe-note) { display: none; }
 .axe-game[data-phase="summary"] .axe-match-records { grid-template-columns: 1fr 1fr; gap: 12px; }
-.axe-game[data-phase="choice"] :is(.axe-steps,.axe-feedback,.axe-timing) { display: none; }
+.axe-game[data-phase="choice"] .axe-steps { display: none; }
 .axe-game:is([data-phase="horizontal"],[data-phase="vertical"],[data-phase="power"]) .axe-call-status { display: none; }
 .axe-game .axe-announcement { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
 .axe-game [hidden] { display: none !important; }
@@ -235,9 +222,6 @@
   .axe-live-reason { font-size: 12px; font-weight: 700; }
   .axe-steps li { display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 7px 6px; font-size: 12px; font-weight: 700; }
   .axe-steps span { margin: 0; font-size: 12px; font-weight: 700; }
-  .axe-timing > span { margin-bottom: 5px; font-size: 12px; font-weight: 700; }
-  .axe-gauge { height: 21px; }
-  .axe-feedback, .axe-steadiness { font-size: 12px; font-weight: 700; }
   .axe-button { min-height: 44px; }
   .axe-primary { min-height: 49px; padding: 10px; font-size: 16px; }
   .axe-controls .axe-button { font-size: 12px; font-weight: 700; }
@@ -314,10 +298,6 @@
   .axe-note { min-height: 1.4em; font-size: 12px; line-height: 1.4; }
   .axe-steps li { display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 4px 6px; font-size: 12px; font-weight: 700; }
   .axe-steps span { margin: 0; font-size: 12px; font-weight: 700; }
-  .axe-timing > span { margin-bottom: 4px; font-size: 12px; font-weight: 700; }
-  .axe-gauge { height: 18px; }
-  .axe-feedback, .axe-steadiness { font-size: 12px; font-weight: 700; line-height: 1.35; }
-  .axe-stability-meter { height: 2px; }
   .axe-primary { min-height: 44px; padding: 8px; font-size: 14px; }
   .axe-controls .axe-button { min-height: 44px; padding: 6px 4px; font-size: 12px; font-weight: 700; }
   .axe-calls { gap: 4px; }
@@ -396,19 +376,6 @@
 .axe-live-reason { display: none; }
 .axe-live-score strong { grid-row: 1; }
 .axe-live-score { background: transparent; border: 0; border-bottom: 1px solid #e6c38a2b; border-radius: 0; padding-inline: 0; }
-.axe-game:is([data-phase="horizontal"],[data-phase="vertical"]) .axe-timing { display: none; }
-.axe-game:is([data-phase="horizontal"],[data-phase="vertical"]) .axe-feedback { display: none; }
-.axe-timing { padding: 10px 0; }
-.axe-timing .axe-power-label { font-size: 12px; margin-bottom: 3px; }
-.axe-power-readout { display: block; color: #e6bba2; font-size: 17px; min-height: 1.4em; margin-bottom: 12px; line-height: 1.4; }
-.axe-timing[data-quality="sweet"] .axe-power-readout { color: #b9f2b8; }
-.axe-game[data-phase="power"]:has(.axe-timing[data-quality="sweet"]) .axe-primary { background: #b8e5aa; color: #142711; border-color: #def6d3; box-shadow: 0 0 22px #b9ed9e22; }
-.axe-gauge { height: 34px; background: #4d302b; border-color: #bd9d744f; }
-.axe-sweet { background: #80b87a; }
-.axe-sweet::after { content: "適正"; position: absolute; inset: 0; display: grid; place-items: center; color: #173112; font-size: 12px; font-weight: 900; }
-.axe-power-fill { position: absolute; left: 0; bottom: 0; height: 5px; background: #fff3d7aa; pointer-events: none; }
-.axe-needle { width: 4px; background: #fff9e6; box-shadow: 0 0 0 1px #162018,0 0 9px #fff3d799; }
-.axe-needle::before { content: ""; position: absolute; top: -6px; left: -4px; border-inline: 6px solid transparent; border-top: 7px solid #fff3d7; }
 .axe-result-card { text-align: left; background: transparent; border: 0; border-left: 2px solid #d4a56466; border-radius: 0; padding: 12px 16px; animation: none; }
 .axe-result-value { font-size: 64px; margin: 2px 0; }
 .axe-impacts [data-scored="false"] { opacity: .55; }
@@ -423,9 +390,6 @@
 @container (max-width: 600px) {
   .axe-scores { margin-bottom: 0; }
   .axe-panel { align-content: end; }
-  .axe-timing { padding: 3px 0; }
-  .axe-power-readout { font-size: 13px; margin-bottom: 8px; }
-  .axe-gauge { height: 28px; }
   .axe-result-value { font-size: 52px; }
 }
 @container (max-height: 500px) {
@@ -434,10 +398,6 @@
   .axe-panel .axe-companion { min-height: 0; padding: 4px 6px; }
   .axe-panel .axe-companion .axe-portrait-frame { display: none; }
   .axe-panel .axe-comment { font-size: 12px; font-weight: 700; }
-  .axe-timing { padding: 1px 0; }
-  .axe-timing .axe-power-label { font-size: 12px; font-weight: 700; }
-  .axe-power-readout { font-size: 12px; font-weight: 700; margin-bottom: 7px; }
-  .axe-gauge { height: 23px; }
   .axe-result-value { font-size: 48px; }
 }
 
@@ -686,10 +646,8 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 .axe-game .axe-live-score { border-bottom-color: var(--lane-line); }
 .axe-game .axe-live-label { color: var(--lane-chalk-dim); }
 .axe-game .axe-live-score strong { color: var(--lane-orange-hi); }
-.axe-game .axe-gauge { border-color: #f4f0e64d; }
-.axe-game .axe-timing > span:not(.axe-power-readout), .axe-game .axe-keyhint { color: var(--lane-chalk-faint); }
+.axe-game .axe-keyhint { color: var(--lane-chalk-faint); }
 .axe-game .axe-keyhint kbd { border-color: var(--lane-line); color: var(--lane-chalk-dim); }
-.axe-game .axe-stability-meter { background: #f4f0e61a; }
 .axe-game .axe-result-card { border-left: 3px solid var(--lane-orange); background: linear-gradient(90deg, #ff8c3a14, transparent 70%); }
 .axe-game .axe-result-label { color: var(--lane-orange-hi); }
 .axe-game .axe-result-value { color: #fff7e8; text-shadow: 3px 3px 0 #00000059; }
@@ -735,7 +693,7 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 /* #2718 UI方針（ミニゲーム共通・オーナー指示）: 文字を詰めない／遊び方・操作は「？」から開く／基本画面は必要なUIだけ。
    画面から外すだけで、読み上げ用の文字は残す（.axe-quiet と同じ隠し方）。中身はすべて「？」のルールに書いてある。 */
 .axe-game .axe-legend { display: none; }
-.axe-game :is(.axe-header p, .axe-steps, .axe-power-readout) { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
+.axe-game :is(.axe-header p, .axe-steps) { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
   overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
 .axe-game:not([data-phase="horizontal"]) .axe-gauge-label[data-gauge="horizontal"],
 .axe-game:not([data-phase="vertical"]) .axe-gauge-label[data-gauge="vertical"] { display: none; }
@@ -856,7 +814,7 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 .axe-in-stage .axe-live-score { padding-block: 2px 6px; }
 .axe-in-stage .axe-live-label { font-size: var(--axe-text); }
 .axe-in-stage .axe-live-score strong { font-size: 40px; }
-/* 工程チップ ↔ ↕ ↻: 今の工程だけ金色。確定した値はチップの下に出す。 */
+/* 狙いのチップ ↔ ↕: 今の工程だけ金色。確定した値はチップの下に出す。 */
 .axe-game.axe-in-stage .axe-steps { position: static !important; width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important;
   clip-path: none !important; white-space: normal !important; gap: 8px; }
 .axe-in-stage .axe-steps li { display: grid; justify-items: center; gap: 2px; padding: 4px 4px 6px; text-align: center; }
@@ -864,14 +822,7 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 .axe-in-stage .axe-steps strong { font-size: var(--axe-text); line-height: 1.3; letter-spacing: 0; }
 .axe-game.axe-in-stage .axe-steps [data-state="live"] { border-color: #ffc46e; background: #ffc46e2e; box-shadow: inset 0 3px #ffc46e; }
 .axe-game.axe-in-stage .axe-steps [data-state="live"] span, .axe-game.axe-in-stage .axe-steps [data-state="live"] strong { color: #ffd58f; }
-/* 回転ゲージ: 見出しの文はチップ ↻ と同じなので読み上げだけ。説明の文（補正・腕の疲れ・キー操作）は「？」へ。 */
-.axe-in-stage .axe-timing { padding: 4px 0; }
-.axe-in-stage :is(.axe-timing .axe-power-label, .axe-feedback, .axe-steadiness) { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
-  overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
 .axe-in-stage .axe-keyhint { display: none !important; }
-.axe-in-stage .axe-gauge { height: 46px; }
-.axe-in-stage .axe-sweet::after { font-size: var(--axe-text); }
-.axe-in-stage .axe-stability-meter { height: 5px; }
 .axe-in-stage .axe-primary { font-size: 28px; }
 .axe-in-stage .axe-controls { gap: 8px; }
 .axe-in-stage .axe-controls .axe-button { min-height: var(--axe-tap); padding: 6px 8px; font-size: var(--axe-text); line-height: 1.25; }
@@ -936,7 +887,7 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
    - 各投の帯（得点表）は看板の行の中（題と合計点のあいだ。JS で .axe-header に入れる）。本体が1段ぶん高くなり、的がその高さを使う。
    - 本体は [的 | 情報の枠] の2列で、的は2段ぶんの高さを使う。投げるボタン（.axe-throw）は情報の枠の下に、枠の外の大きな札として置く。
    - 縦長の画面（スマホ縦）は 的 → 情報 → 投げる の順に縦へ積む。
-   - 情報の枠に残すのは、見守りの一言・チャレンジ・工程（↔ ↕ ↻）・今の刃先・回転ゲージ・結果の点と集計。
+   - 情報の枠に残すのは、見守りの一言・チャレンジ・狙い（↔ ↕）・今の刃先・結果の点と集計。
    - 操作の一言・腕の疲れ・回転の見出しと合図の文は、本編と同じく単体ページでも読み上げだけにする（中身は「？」のルールにある）。
    - ひとりで投げる時の看板の「1 / 3 投」は各投の帯（今の投が光る）と同じなので読み上げだけにする（対戦は手番・サドンデス・第何ゲームかを示すので残す）。 */
 .axe-game .axe-header > .axe-scoreboard { order: 1; flex: 1 1 0; min-width: 0; align-self: center; margin: 0 6px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -958,9 +909,8 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 .axe-game .axe-action-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* 斧のマークは投げる工程（構える〜放す）の間だけ。結果・集計の「次の投へ」「終了」は文字だけ。 */
 .axe-game:not(:is([data-phase="choice"],[data-phase="horizontal"],[data-phase="vertical"],[data-phase="power"])) .axe-throw-icon { display: none; }
-.axe-game[data-phase="power"]:has(.axe-timing[data-quality="sweet"]) .axe-throw-icon { background: #142711; color: #b8e5aa; }
 .axe-game .axe-throw .axe-retry { min-height: 64px; border-radius: 14px; font-weight: 900; }
-.axe-game :is(.axe-keyhint, .axe-power-label, .axe-feedback, .axe-steadiness), .axe-game:not([data-mode="versus"]) .axe-header .axe-round {
+.axe-game .axe-keyhint, .axe-game:not([data-mode="versus"]) .axe-header .axe-round {
   position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
   overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
 @container (max-height: 500px) {
@@ -1008,7 +958,6 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
    「処理が重い」「UI配置が悪く斧や的に集中しづらい」「狙う位置を決める所が常に右にあって没入感がない」への作り直し。
    - 的は画面の中央で、本体の高さいっぱいの正方形。左右の枠（黒板の箱）はやめ、レーンの背景が見える。
    - 狙いの札（通常・四つの青）は的の四隅と下に重ねる。出るのは投げる前だけで、構えたら消える（的の青を直接タップしても宣言できる）。
-   - 回転ゲージは的のすぐ右に縦で立つ。針が上がるほど刃先も上へずれるので、的から目を離さずに読める。
    - 左は見守りの一言とチャレンジ（構えてから刺さるまでは消える）。右は今の刃先・結果・操作のボタンだけ。
    - 結果のまとめ（summary）は的の上に重ねた1枚の札。
    - 描画: 動かない的（.axe-target-art）と動く照準・斧（.axe-target）を別の層にし、ぼかし・影の filter を使わない。ゲージの針は transform で動かす。
@@ -1053,22 +1002,7 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 .axe-game.axe-in-stage .axe-calls [data-call="lower-left"] { transform-origin: left bottom; } .axe-game.axe-in-stage .axe-calls [data-call="lower-right"] { transform-origin: right bottom; }
 .axe-game.axe-in-stage .axe-calls [data-call="normal"] { transform-origin: center bottom; }
 
-/* 回転ゲージ: 的の右に縦。場所は常に取っておき（的が左右に動かない）、出ていない間は見えないだけ。 */
-.axe-game.axe-in-stage .axe-body > .axe-timing { position: relative; display: block !important; flex: none; width: 60px; margin: 0; padding: 0; transition: opacity .15s; }
-.axe-game.axe-in-stage .axe-body > .axe-timing[hidden], .axe-game.axe-in-stage[data-phase="summary"] .axe-body > .axe-timing { visibility: hidden; }
-.axe-game.axe-in-stage .axe-timing[data-active="false"] { opacity: .45; }
-.axe-game.axe-in-stage .axe-timing .axe-power-readout { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
-  overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
-.axe-game.axe-in-stage .axe-gauge { position: absolute; inset: 21.2px 13.2px 20.9px 12.9px; height: auto; border: 0; border-radius: 2px; }
-.axe-game.axe-in-stage :is(.axe-stick, .axe-sweet) { left: 0; right: 0; top: auto; bottom: var(--from); width: auto; height: var(--size); border-inline: 0; }
-.axe-game.axe-in-stage .axe-stick { border-block: 1px solid #dcba7c; }
-.axe-game.axe-in-stage .axe-sweet { border-block: 2px solid #ddf0c2; }
-.axe-game.axe-in-stage .axe-sweet::after { writing-mode: vertical-rl; letter-spacing: .1em; }
-.axe-game.axe-in-stage .axe-power-fill { left: 0; top: 0; bottom: 0; width: 5px; height: auto; transform: scaleY(0); transform-origin: center bottom; }
-.axe-game.axe-in-stage .axe-needle { inset: 0; width: auto; border-radius: 0; background: none; box-shadow: none; transform: translateY(100%); pointer-events: none; will-change: transform; }
-.axe-game.axe-in-stage .axe-needle::before { left: -20px; right: auto; top: -7px; box-sizing: border-box; width: 67px; height: 14px; border-style: solid; border-color: transparent; border-width: 0; border-radius: 0;
-  background: none; box-shadow: none; border-image: url("../img/ui/axe_throw/gauge-needle.webp") 0 42 0 100 fill / 0 6px 0 14.6px / 4.7px; }
-.axe-game.axe-in-stage .axe-needle::after { content: none; }
+
 
 /* 右: 枠のない操作の列。下から 投げる札 → 構え直す・息を整える → 今の刃先／結果。 */
 .axe-game.axe-in-stage .axe-panel { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -1105,26 +1039,21 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 
 /* ===== 絵の部品（2026-11-11・#3207・AXR14） =====
    PR #3210 で main に入った Codex の部品（asset_sources/ui/axe-focus-ui-20261111/）。文字・色の帯・針の位置・押せる範囲はこれまでどおりコードが描く。
-   - 回転ゲージ: 鉄と木の枠（9分割で縦に伸ばす）。色の帯は枠の中の溝（.axe-gauge）に入る。針は真鍮の棒と矢じり（矢じりは伸ばさない）。
-   - 投げる札: 橙のエナメルの板。「いま放す！」の間だけ同じ形の緑の板が重なる（2枚とも先に読み込まれ、切り替えは opacity だけ）。
-   - 狙いの札・構え直す・息を整える・もう一度: 木枠の黒板の札。青（キルショット）は面が濃紺の札。
+   - 投げる札: 橙のエナメルの板。
+   - 狙いの札・狙い直す・もう一度: 木枠の黒板の札。青（キルショット）は面が濃紺の札。
    - 選んだ札: 真鍮の枠の札。青を選ぶと明るい青、「通常」を選ぶと橙。
    どの画像も絵の周りに透明な余白があるので、余白の分は border-image-outset で外へ出して描く（はみ出しは描くだけで、ボタンの大きさや押せる範囲は変わらない）。
-   寸法は tools/geometry.json（画像の外接範囲・溝）から: 札は高さ82pxに絵の高さ432を合わせ 0.19倍、投げる札は100pxに383を合わせ 0.261倍、ゲージは幅60pxに255を合わせ 0.235倍。
+   寸法は tools/geometry.json（画像の外接範囲・溝）から: 札は高さ82pxに絵の高さ432を合わせ 0.19倍、投げる札は100pxに383を合わせ 0.261倍。
    絵は ::after（狙いの札の ::before はチェックの印）に描き、ボタン自身の背景・影・縁は消す。 */
-.axe-game.axe-in-stage .axe-body > .axe-timing::before { content: ""; position: absolute; inset: 0; box-sizing: border-box; border-style: solid; border-color: transparent; border-width: 0; pointer-events: none;
-  border-image: url("../img/ui/axe_throw/gauge-frame.webp") 140 95 fill / 25.1px 14.6px / 7.8px; }
 .axe-game.axe-in-stage :is(.axe-throw-button, .axe-throw .axe-retry, .axe-controls .axe-button, .axe-calls .axe-button) {
   isolation: isolate; border-color: transparent !important; background: none !important; box-shadow: none !important; }
 .axe-game.axe-in-stage .axe-throw-button { position: relative; }
 .axe-game.axe-in-stage :is(.axe-throw .axe-retry, .axe-controls .axe-button) { position: relative; }
-.axe-game.axe-in-stage :is(.axe-throw-button, .axe-throw .axe-retry, .axe-controls .axe-button, .axe-calls .axe-button)::after,
+.axe-game.axe-in-stage :is(.axe-throw .axe-retry, .axe-controls .axe-button, .axe-calls .axe-button)::after,
 .axe-game.axe-in-stage .axe-throw-button::before {
   content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-style: solid; border-color: transparent; border-width: 0; pointer-events: none; }
 /* 投げる札: 角と端は伸ばさず、中央だけ伸ばす */
 .axe-game.axe-in-stage .axe-throw-button::before { border-image: url("../img/ui/axe_throw/button-throw-orange.webp") 150 200 fill / 30.5px 39.7px / 8.6px 12.5px; }
-.axe-game.axe-in-stage .axe-throw > .axe-throw-button::after { border-image: url("../img/ui/axe_throw/button-throw-green.webp") 150 200 fill / 30.5px 39.7px / 8.6px 12.5px; opacity: 0; }
-.axe-game.axe-in-stage[data-phase="power"]:has(.axe-timing[data-quality="sweet"]) .axe-throw-button::after { opacity: 1; }
 .axe-game.axe-in-stage .axe-throw-button:disabled { opacity: .7; }
 /* 黒板の札 */
 .axe-game.axe-in-stage :is(.axe-throw .axe-retry, .axe-controls .axe-button, .axe-calls .axe-button)::after {
@@ -1200,7 +1129,7 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 .axe-game[data-input-mode="tap-pull"].axe-first-person :is(.axe-target-art, .axe-target) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-target { z-index: 1; touch-action: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-target:focus-visible { outline: 2px solid #b4d4c9; outline-offset: -4px; }
-.axe-game[data-input-mode="tap-pull"].axe-first-person :is(.axe-legend, .axe-steps, .axe-timing .axe-gauge, .axe-power-readout) { display: none; }
+.axe-game[data-input-mode="tap-pull"].axe-first-person :is(.axe-legend, .axe-steps) { display: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-side { position: absolute; z-index: 2; top: auto; left: 2%; bottom: 3%; width: 23%; max-height: 39%; overflow: auto; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-side .axe-challenges { display: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-panel { position: absolute; z-index: 3; right: 2%; bottom: 3%; top: auto; width: 24%; max-height: 44%; padding: 10px; border: 0; background: none; box-shadow: none; overflow: auto; gap: 8px; }
@@ -1212,10 +1141,9 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-calls { position: absolute; z-index: 3; left: 3%; top: 20%; right: auto; bottom: auto; width: 23%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0; transform: none; background: none; border: 0; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-calls .axe-button { min-height: var(--axe-tap, 82px); padding: 7px; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-call-status { position: absolute; z-index: 2; left: 3%; right: auto; top: 12%; max-width: 28%; margin: 0; font-size: 18px; }
-.axe-game[data-input-mode="tap-pull"].axe-first-person .axe-timing { position: absolute; z-index: 4; top: 27%; right: 7%; left: auto; bottom: auto; width: 140px; max-height: none; display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+.axe-game[data-input-mode="tap-pull"].axe-first-person .axe-release-pane { position: absolute; z-index: 4; top: 27%; right: 7%; left: auto; bottom: auto; width: 140px; max-height: none; display: block; padding: 0; border: 0; background: none; box-shadow: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-label { margin: 0 0 24px; font-size: var(--axe-text, 24px); white-space: nowrap; text-align: center; color: #f4d39d; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-track { position: relative; width: 18px; margin: 0 auto 36px; background: #172323; border: 1px solid #9ca793; border-radius: 10px; }
-.axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-green { position: absolute; left: -11px; width: 38px; border-radius: 5px; background: #7cbea1; box-shadow: 0 0 8px #82c9a066; pointer-events: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-handle { position: absolute; z-index: 1; left: -32px; top: -41px; width: 82px; height: 82px; border: 3px solid #e4c79e; border-radius: 50%; color: #f9e4c4; font: 32px/1 system-ui; touch-action: none; cursor: grab; user-select: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-handle:disabled { opacity: .45; cursor: default; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-handle:active { cursor: grabbing; }
@@ -1228,7 +1156,6 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--la
 
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-calls .axe-button { position: static; inset: auto; width: auto; margin: 0; transform: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-calls .axe-button[aria-pressed="true"] { transform: none; }
-.axe-game[data-input-mode="tap-pull"].axe-first-person .axe-timing::before { content: none; }
 .axe-bar-menu .axe-bar-gear { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
 .axe-bar-menu .axe-bar-gear-selection { display: flex; flex-wrap: wrap; gap: 8px; }
 .axe-bar-menu .axe-bar-gear .gear-offer { white-space: normal; text-align: left; }
@@ -1250,9 +1177,8 @@ html:root[data-density="phone"] body:not(:root) .axe-bar-menu[data-view="gear"] 
   min-height: max(82px, var(--phone-tap, 82px));
   font-size: max(24px, var(--phone-text, 24px));
 }
-/* 投げ方を「上へ弾く」に（2026-11-12）: 取っ手は台の下に置き、ここから上へ弾く。引いた長さの緑の帯は使わない（強さは回転ゲージ） */
+/* スワイプの取っ手は台の下から動かす。 */
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-handle { top: auto; bottom: -41px; cursor: pointer; }
-.axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-green { display: none; }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-track { background: linear-gradient(0deg, #172323, #2b3a36); }
 
 /* 2026-11-13 手応えレビュー（桜井政博スキル準拠）の反映 ---------------------------------------- */
@@ -1262,31 +1188,7 @@ html:root[data-density="phone"] body:not(:root) .axe-bar-menu[data-view="gear"] 
 .axe-declare[data-kind="flick"] { top: 80%; border-color: #e8b86e; background: rgba(34,22,10,.88); animation-duration: .7s; }
 .axe-declare[data-kind="flick"] strong { color: #ffd08a; }
 .axe-declare[data-kind="flick"] span { color: #f6e2bf; }
-/* 指摘4: 自分が弾いた強さの振り返り（刺さる範囲＝茶、緑の帯、この投の印） */
-.axe-power-review { display: grid; gap: 4px; margin: 4px 0 2px; grid-column: 1 / -1; }
-.axe-power-review[hidden] { display: none; }
-.axe-power-review-bar { position: relative; display: block; height: 10px; border-radius: 5px; background: #2a2622; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-.axe-power-review-bar i { position: absolute; top: 0; bottom: 0; }
-.axe-power-review-stick { border-radius: 5px; background: #8a6a45; }
-.axe-power-review-sweet { background: #7cbea1; }
-.axe-power-review-mark { top: -4px !important; bottom: -4px !important; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff5d9; box-shadow: 0 0 0 1.5px #160f0a; }
-.axe-power-review[data-zone="drop"] .axe-power-review-mark { background: #f0a58b; }
-.axe-power-review-text { color: #f1ddbb; font-size: 13px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.axe-power-review[data-zone="sweet"] .axe-power-review-text { color: #b9f2b8; }
-.axe-power-review[data-zone="drop"] .axe-power-review-text { color: #f0b3a1; }
-.axe-in-stage .axe-power-review-text { font-size: var(--axe-text); }
-.axe-in-stage .axe-power-review-bar { height: 14px; }
-.axe-zoom figcaption .axe-zoom-power { color: #d9cfb7; }
-/* 指摘12: 次のランクまでの残り（合計点の脇に小さく）。集計のランクは数え終わってから押す */
-.axe-total-next { align-self: center; padding: 1px 7px; border-radius: 4px; background: rgba(232,184,110,.16); color: #f3cf92; font-size: 12px; font-style: normal; font-weight: 800; }
-.axe-total-next[hidden] { display: none; }
-.axe-in-stage .axe-total-next { font-size: var(--axe-text); }
-.axe-game[data-phase="summary"] .axe-rank[data-stamped="false"] strong { visibility: hidden; }
-.axe-game[data-phase="summary"] .axe-rank[data-stamped="true"] strong { animation: axe-stamp .42s cubic-bezier(.2,.8,.2,1) both; }
-/* 指摘13: 弾き方の小さな見本。下から上へ2回だけ動いて消える（動きを減らす設定では矢印が止まったまま見える） */
-.axe-flick-hint-motion { animation: axe-flick-hint .4s ease-out 2 both; }
-@keyframes axe-flick-hint { 0% { transform: translateY(18px); opacity: 0; } 25% { opacity: 1; } 80% { transform: translateY(-26px); opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
-.axe-game[data-reduced-motion="true"] .axe-flick-hint-motion { opacity: 1; }
+
 
 /* 2026-11-13 オーナー「狙いの定め方が分かりずらい」: 弾いて投げる操作でも、狙いは横・縦の針を止めて決める。
    針と「↔ 横」「↕ 縦」の札は止めている工程だけ出し、金の三角（狙い目の印）は止めたい所を指す（針が重なると緑）。 */

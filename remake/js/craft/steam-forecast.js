@@ -19,8 +19,9 @@ export function buildSteamWeather(cs) {
   ]);
 }
 
-export function buildSteamTemperature(cs) {
+export function buildSteamTemperature(cs, duration = 0) {
   const thermometer = buildThermometer({ cs, compact: true, width: 64, height: 360 });
+  if (duration) thermometer.range(steamTemperatureRange(cs, duration));
   const state = el("span.pull-state");
   const read = el("div.pull-read.steam-temperature-read", [state]);
   thermometer.root.append(read);

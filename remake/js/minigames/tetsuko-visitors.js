@@ -1,4 +1,4 @@
-import { catMeal, orderCatItem } from "./tetsuko-shop.js";
+import { catMeal, orderCatItem, readVisitorFood, setVisitorFood } from "./tetsuko-shop.js";
 import { hasMetCharacter } from "../core/title-art-unlock.js";
 
 // 裏口に通う猫。記録には会った日数を残し、滞在中の猫や待ち時間は持ち越さない。
@@ -58,14 +58,20 @@ export function readVisitors(raw) {
   const cats = [...new Set(Array.isArray(shot?.cats) ? shot.cats : [])].filter(id => typeof id === "string" && Object.hasOwn(visits, id));
   const extras = {};
   if (raw?.gathered === true || cats.length >= 2 && shot?.day > 0) extras.gathered = true;
-  const meal = catMeal(raw?.meal || (raw?.richFood ? "fish" : null));
-  if (meal?.price && Number.isSafeInteger(raw.foodDay) && raw.foodDay > 0) extras.meal = meal.id;
   const told = VISITORS.filter(cat => cat.friend && visits[cat.id] && Array.isArray(raw?.told) && raw.told.includes(cat.id)).map(cat => cat.id);
   if (told.length) extras.told = told;
-  return { visits, ...extras, foodDay: Number.isSafeInteger(raw?.foodDay) && raw.foodDay > 0 ? raw.foodDay : null,
+  return { visits, ...extras, ...readVisitorFood(raw),
     appleDay: visits.double_apple && Number.isSafeInteger(raw?.appleDay) && raw.appleDay > 0 ? raw.appleDay : null,
     photo: cats.length >= 2 && Number.isSafeInteger(shot?.day) && shot.day > 0
       ? { day: shot.day, night: shot.night === true, cats } : null };
+}
+
+/** MENU は一匹でも会ったか、初めてごはんを買った時から開ける。未訪問の似顔猫は伏せる。 */
+export function visitorBookEntry(value) {
+  const record = readVisitors(value?.flags?._tetsuko_time?.visitors);
+  const first = Object.keys(record.visits)[0];
+  if (!first && !record.meal) return null;
+  return { record, selected: first || "calico" };
 }
 
 export const VISITOR_UNLOCK_STAGE = 1;
@@ -77,18 +83,20 @@ export const MAX_ARRIVAL = .98;
 const lookalike = cat => !!(cat.friend || cat.afterGathering);
 export function visitorYard(record, random, value) {
   const familiar = new Set(VISITORS.filter(cat => cat.friend && hasMetCharacter(value, cat.friend)).map(cat => cat.friend));
-  return { record, random, familiar, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false, firstVisitor: false, firstLookalike: null };
+  return { record, random, familiar, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false,
+    firstVisitor: false, firstLookalike: null, mealGuest: null, servedMeal: null };
 }
-export const canMeetVisitors = session => session.stage >= VISITOR_UNLOCK_STAGE;
+export const canMeetVisitors = session => session.stage >= VISITOR_UNLOCK_STAGE || !!session.yard.servedMeal;
 export const knowsVisitors = session => canMeetVisitors(session) && !!session.yard.record.visits.calico;
 
 /**
- * 入口抽選の来客率（0〜MAX_ARRIVAL）。
+ * 通常の入口抽選の来客率（0〜MAX_ARRIVAL）。買い置きの日は似顔猫が必ず来る。
  * なかよしの段（肉球0〜5）1段ごとに基礎率 +4 ポイント（最大 +20）。
  * 置き餌ありの日は、餌の来客率と独立軸として残る不来訪分へ掛け、最後に小物の +10 ポイントを足す。
  * 似顔猫率（meal.rare）には干渉しない。
  */
 export function visitorArrivalRate(session, meal = null) {
+  if (meal?.price) return 1;
   const level = Math.max(0, Math.min(5, Math.floor(Number(session.bondLevel) || 0)));
   const bondBonus = level * BOND_ARRIVAL_STEP;
   const propBonus = Object.values(session.props || {}).some(Boolean) ? PROP_ARRIVAL_BONUS : 0;
@@ -136,10 +144,25 @@ function pickGuest(session, prop = null, rareRate = catMeal("usual").rare) {
   const ordinary = away.filter(cat => !lookalike(cat) && (!prop || cat.likes.includes(prop)));
   // 似顔猫だけがレア枠。好きな遊具は、枠が当たったあとに誰が来るかの重みに使う。
   const pool = random() >= 1 - rareRate && rare.length ? rare : ordinary;
+  return weightedGuest(pool, props, prop, record, random);
+}
+
+function weightedGuest(pool, props, prop, record, random) {
   const weights = pool.map(cat => 1 + (cat.likes.includes(prop) ? 3 : 0) + 2 * cat.likes.filter(id => props.includes(id)).length +
     (regularVisitor(record.visits[cat.id]) ? 1 : 0));
   let roll = random() * weights.reduce((a, b) => a + b, 0);
   return pool.find((cat, index) => (roll -= weights[index]) < 0);
+}
+
+// 八人に似た猫をひと巡りする。会った回数が同じなら、はじめが面識のある相手を先に。
+function mealVisitor(session) {
+  const { record, familiar, random } = session.yard;
+  const friends = VISITORS.filter(cat => cat.friend);
+  const count = cat => record.visits[cat.id] || 0;
+  const fewest = Math.min(...friends.map(count));
+  const next = friends.filter(cat => count(cat) === fewest);
+  const known = next.filter(cat => familiar.has(cat.friend));
+  return weightedGuest(known.length ? known : next, Object.values(session.props), null, record, random);
 }
 
 function visit(session, cat, text) {
@@ -169,19 +192,32 @@ export function visitorTrick(session, id) {
   return visitorById(id)?.trick || null;
 }
 
-// 同じ日・同じ配置の入り直しでは同じ抽選。置き餌は翌日の抽選だけを後押しする。
+// 同じ日・同じ配置の入り直しでは同じ抽選。買い置きは日付が進んだ後、次にのぞいた時に一食だけ。
 export function openVisitorYard(session) {
-  if (!knowsVisitors(session)) return null;
   const yard = session.yard;
+  if (yard.servedMeal) return null;
   const fed = yard.record.foodDay === session.day;
-  const meal = fed ? catMeal(yard.record.meal || "usual") : null;
-  const roll = yard.random();
+  const meal = fed ? catMeal("usual") : null;
   if (yard.record.foodDay !== null && yard.record.foodDay <= session.day) {
     yard.tracks = true;
-    yard.record.foodDay = null;
-    delete yard.record.meal;
+    yard.servedMeal = yard.record.meal || "usual";
+    const stock = catMeal(yard.servedMeal);
+    const left = (yard.record.servings ?? 1) - 1;
+    setVisitorFood(yard.record, session.day + 1, left > 0 ? stock : null, left);
+    if (stock.price) {
+      const cat = mealVisitor(session);
+      yard.mealGuest = cat.id;
+      arrive(session, cat);
+      if (!knowsVisitors(session)) {
+        welcomeFirstVisitor(session);
+        return cat.name + "が小皿のそばで顔を洗っている。隣に三毛も顔を出した。";
+      }
+      return cat.name + "が小皿のそばで顔を洗っている。てつこも隣に腰を下ろした。";
+    }
+    if (!knowsVisitors(session)) return welcomeFirstVisitor(session);
   }
-  if (roll >= visitorArrivalRate(session, meal))
+  if (!knowsVisitors(session)) return null;
+  if (yard.random() >= visitorArrivalRate(session, meal))
     return yard.tracks ? "小皿のそばに、小さな足あとが残っている。" : null;
   const cat = pickGuest(session, null, meal?.rare);
   if (!cat) return null;
@@ -199,9 +235,10 @@ export function callVisitors(session) {
     if (rareRegulars.length) regulars.push(rareRegulars[Math.floor(yard.random() * rareRegulars.length)]);
   }
   if (regulars.length >= 2) {
-    yard.guests = [];
+    // 買い置きに来た子は帰るまで一緒。猫集会でも姿を消さず、一緒に写真に入れる。
+    yard.guests = yard.guests.filter(guest => guest.id === yard.mealGuest);
     const start = Math.floor(yard.random() * regulars.length);
-    for (let i = 0; i < Math.min(regulars.length, 3); i++) arrive(session, regulars[(start + i) % regulars.length]);
+    for (let i = 0; i < regulars.length && yard.guests.length < 3; i++) arrive(session, regulars[(start + i) % regulars.length]);
     yard.gathering = true;
     yard.record.gathered = true;
     return "てつこがひと声鳴くと、いつもの猫たちが輪になって腰を下ろした。";
@@ -221,7 +258,7 @@ export function visitorTick(session) {
     if (!lure && (!session.meaningful || yard.tick % 3 !== 0)) return null;
     return welcomeFirstVisitor(session, false);
   }
-  const leaving = yard.guests.find(guest => guest.until <= yard.tick);
+  const leaving = yard.guests.find(guest => guest.id !== yard.mealGuest && guest.until <= yard.tick);
   if (leaving) {
     yard.guests = yard.guests.filter(guest => guest !== leaving);
     yard.gathering = false;
@@ -245,10 +282,9 @@ export function visitorTick(session) {
 
 export function leaveVisitorFood(session, id = "usual") {
   const meal = catMeal(id);
-  if (!meal || !knowsVisitors(session) || session.yard.record.foodDay === session.day + 1) return false;
+  if (!meal || session.yard.record.foodDay !== null) return false;
   if (meal.price && !orderCatItem(session.wallet, id)) return false;
-  session.yard.record.foodDay = session.day + 1;
-  if (meal.price) session.yard.record.meal = id;
+  setVisitorFood(session.yard.record, session.day + 1, meal);
   return true;
 }
 

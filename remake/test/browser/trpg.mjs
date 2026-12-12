@@ -446,9 +446,10 @@ try {
       seen[line.kind] ||= line;
       await next.click();
     }
-    // ひよりのオルの衣装がない卓ではオルの立ち絵を使い、演じている人を「GMPC ひより」と出す。
+    // ひよりが旅人オルを演じる場面では、本人が役の衣装を着た立ち絵を使う。
     assert.equal(seen.npc.who, "旅人オル"); assert.equal(seen.npc.aside, "GMPC ひより");
-    assert.match(seen.npc.art, /img\/ui\/trpg\/npc\/oru\.webp/); assert.doesNotMatch(seen.npc.art, /trpg-npc-gm|hiyori/, "No face of the GM beside the character they voice");
+    assert.match(seen.npc.art, /img\/ui\/trpg\/costumes\/ordinary-cup\/hiyori_oru\.webp/);
+    assert.doesNotMatch(seen.npc.art, /trpg-npc-gm/, "The costume is the single role portrait");
     assert.equal(seen.pc.who, pc.name, "A player in role is named by the character"); assert.equal(seen.pc.aside, "はじめ");
     assert.match(seen.pc.art, /costumes\/ordinary-cup\/hajime_/, "and wears the role costume");
     // 役の姿は札ではなく人物（TRF19）: 台紙の色も縁も無い。絵そのものも台紙を抜いてある（四隅は透明、体は不透明）。

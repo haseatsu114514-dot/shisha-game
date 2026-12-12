@@ -77,7 +77,8 @@ const offerOf = state => state.flags._ch5_catering?.offer ?? null;
 
 await suite("ch5-catering", async check => {
   await check("business-origin-skip-and-save-load-once", async page => {
-    await seed(page, { day: START, turbo: false });
+    // 第5章ではスミさんの初登場は通過済み。未見だとカットインがSKIPを止める（#4875）。
+    await seed(page, { day: START, turbo: false, flags: { _intro_sumi: true } });
     await page.locator(".vn-text", { hasText: "申込用紙" }).waitFor();
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");

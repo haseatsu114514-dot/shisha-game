@@ -435,8 +435,13 @@ await suite("save-load", async check => {
     const stateHandle = await page.evaluateHandle(async () => (await import("./js/core/state.js")).state);
     // Observe the real fixed scene before its completion and overnight transition.
     await page.locator('.mo[data-motion="sketch"]').waitFor();
-    await page.waitForFunction(state => state.flags._ev_tsumugi_sketch
-      && state.flags._tsumugi_contest_submitted, stateHandle);
+    const sceneText = page.locator("#vn.active .vn-text");
+    const submitted = state => state.flags._ev_tsumugi_sketch && state.flags._tsumugi_contest_submitted;
+    for (let i = 0; i < 120 && !await stateHandle.evaluate(submitted); i++) {
+      if (await sceneText.isVisible()) await page.keyboard.press("Enter");
+      await page.waitForTimeout(150);
+    }
+    await page.waitForFunction(submitted, stateHandle);
     await page.waitForFunction(state => state.day === 12 && state.slot === 0
       && !!document.querySelector("#screen .map:not(.done)"), stateHandle);
     await stateHandle.dispose();

@@ -1,4 +1,5 @@
 // 起動: ステージの拡縮 → データ読込 → タイトル。
+import { usePortraitRenderer } from "./core/portrait-mode.js";
 import { installNoZoom } from "./core/no-zoom.js";
 import { installDoubleTapGuard } from "./core/double-tap-guard.js";
 import { installPcMode } from "./core/pc-mode.js";
@@ -6,8 +7,9 @@ import { TOURNAMENT_DAY } from "./core/rules.js";
 import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
-import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
-import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
+import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource, setPhotoArtSource } from "./core/data.js";
+import { applyPhotoBgBlur } from "./core/photo-art.js";
+import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
 import { preloadBgm, unlockAudio } from "./core/audio.js";
@@ -43,6 +45,8 @@ try { const q = new URLSearchParams(location.search).get("debug"); if (q !== nul
 /** 廃止したDS風表示の選択（"normal"/"ds"）を保存していたキー。起動時に消す。 */
 export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
 
+export { fadeRecoveryBgm };
+
 export function resumeAfterUpdate({ request = false } = {}) {
   const canResume = state && document.body.dataset.screen !== "title" &&
     new URLSearchParams(location.search).get("trial") !== "trpg" && !!peekSave()?.day;
@@ -55,6 +59,7 @@ export function resumeAfterUpdate({ request = false } = {}) {
 }
 
 export async function boot() {
+  if (usePortraitRenderer()) document.documentElement.dataset.vtOnly = "on";
   initStageFit($("#stage")); // 画面の当て方は共通部品（core/stage-fit.js・#3076）
   installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
@@ -68,6 +73,9 @@ export async function boot() {
   const cfg = loadConfig();
   // ドット絵の設定をその都度読み、デバッグメニューでの変更を反映する。
   setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
+  // 写真風背景の設定もその都度読む。ぼかしモードは body のクラスで CSS へ伝える。
+  setPhotoArtSource(() => cfg.photoBackgrounds);
+  applyPhotoBgBlur(cfg.photoBackgrounds);
   applyUiTheme(cfg.uiTheme);
   const oldLook = cfg.look, oldVersion = cfg.lookVersion;
   migrateLook(cfg);
@@ -175,7 +183,10 @@ export async function boot() {
   installStaleModuleRecovery({
     canResume: () => resumeAfterUpdate(),
     requestResume: () => resumeAfterUpdate({ request: true }),
-    reload: () => location.reload(),
+    reload: async () => {
+      await fadeRecoveryBgm();
+      location.reload();
+    },
   });
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   $("#boot").classList.add("done");

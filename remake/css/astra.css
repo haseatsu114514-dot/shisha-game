@@ -1,0 +1,74 @@
+#trial-loading:not([hidden]) {
+  position:fixed; inset:0; z-index:900; display:grid; place-items:center;
+  background:#110e19; color:#ffe1ac; font:700 16px var(--font);
+}
+#trial-loading a { color:inherit; }
+#build-tag { visibility:hidden; }
+
+/* 本編の縦画面と同じ幅・高さ。完成した一台だけを独立したページに描く。 */
+body:has(.astra-result) { background:#06070e; }
+body:has(.astra-result) #viewport { visibility:hidden; }
+.astra-result {
+  --ar-width:min(100vw, calc(100dvh * 39 / 66)); --u:calc(var(--ar-width) / 39);
+  --gold:#ffce84; --dim:#d2c5b5; --paper:#fff4df;
+  position:fixed; inset:0; margin:auto; isolation:isolate; overflow:hidden;
+  width:var(--ar-width); height:min(100dvh, calc(92 * var(--u)));
+  padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);
+  font:700 calc(1.5 * var(--u))/1.5 var(--font); color:var(--paper);
+  display:flex; flex-direction:column; container-type:size;
+  background:linear-gradient(180deg,#0d0e1b 0%,#110e1ce0 45%,#0b0914fa 98%),
+    url("../img/backgrounds/bg_tonari_inside_night.webp") center/cover;
+}
+.astra-result :is(button,a) {
+  font:inherit; cursor:pointer; touch-action:manipulation; color:inherit; text-decoration:none;
+  display:grid; place-items:center; padding:0; border:0; background:none;
+}
+.astra-result :is(button,a):active { scale:.98; }
+.astra-result :is(button,a):focus-visible { outline:2px solid var(--gold); }
+.ar-finish {
+  position:relative; flex:1; overflow:hidden;
+  background:linear-gradient(#13132073,#100e1ded),url("../img/backgrounds/bg_tonari_inside_night.webp") center/cover;
+}
+.ar-finish>img { position:absolute; width:min(42em,108cqw); right:-21%; top:max(-19cqw,-10cqh); }
+.ar-finish>div {
+  position:absolute; inset:5% auto 6% 5%; width:53%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center;
+}
+.ar-finish h1 { font-size:min(6.4cqw,3.6cqh); margin:0; }
+.ar-finish b { font-size:min(4.9cqw,2.8cqh); color:var(--gold); }
+.ar-grade { width:100%; min-height:0; max-height:44cqw; object-fit:contain; }
+.ar-review { border-top:1px solid #edc78857; padding:min(3.6cqw,1.8cqh) 5.64cqw .6cqh; }
+.ar-review nav { display:flex; }
+.ar-review nav button {
+  flex:1; color:var(--dim); border-bottom:2px solid transparent; height:min(11cqw,5.6cqh);
+}
+.ar-review nav button[aria-pressed=true] { color:var(--gold); border-color:currentColor; }
+.ar-scores {
+  margin-block:min(3.3cqw,1.55cqh); height:min(65.6cqw,30.4cqh);
+  display:flex; flex-direction:column; justify-content:center;
+}
+.ar-scores>div { display:flex; align-items:center; height:min(8.2cqw,3.8cqh); font-size:3.72cqw; }
+.ar-scores b { width:10cqw; text-align:right; font-variant-numeric:tabular-nums; }
+.ar-scores i {
+  width:54cqw; height:1.42cqw; border-radius:2cqw; margin-left:auto;
+  background:linear-gradient(to right,#89efda,#51b9b5 var(--score),#ffffff20 var(--score));
+}
+.ar-review p { font-size:3.72cqw; margin:0 0 min(3.85cqw,1.75cqh); color:#ffdb9f; }
+.ar-review .ar-again {
+  position:relative; height:14.36cqw; border:1px solid #ffd797; border-radius:3cqw;
+  font-size:4.88cqw; letter-spacing:.1em; color:#281709; text-shadow:0 .1em #fff5;
+  background:linear-gradient(110deg,transparent 18%,#fff6 33%,transparent 52%),linear-gradient(#ffe5ac,#efb25f);
+  box-shadow:inset 0 0 0 .56cqw #fbd492,inset 0 0 0 .82cqw #935a27,0 .64cqw 0 #8d5428,0 1.15cqw 6.4cqw #ef905527;
+}
+.ar-again::before,.ar-again::after {
+  content:""; position:absolute; width:2.8cqw; height:2.8cqw; background:#7e4822;
+  clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);
+}
+.ar-again::before { left:4cqw; } .ar-again::after { right:4cqw; }
+.ar-review .ar-return { height:12.3cqw; }
+@media (prefers-reduced-motion:no-preference) {
+  .ar-grade { animation:ar-stamp .52s cubic-bezier(.18,.74,.33,1.32) both; }
+  .ar-scores i { transform-origin:left; animation:ar-reveal .44s ease-out both; }
+  @keyframes ar-stamp { from { scale:1.4; opacity:0; } }
+  @keyframes ar-reveal { from { scale:0 1; } }
+}

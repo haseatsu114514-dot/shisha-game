@@ -1,5 +1,6 @@
 // 第5章・機械仕掛けの神。帰郷後のプロローグ→自由行動→日程→試合当日→後日談→フィナーレまでを、場面単位で保存する。
 // 状態遷移は ch5-progress.js。ここは表示と再生だけを持つ。
+import { playDuel } from "./battle-versus.js";
 import { DB, bgUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
@@ -490,6 +491,10 @@ async function renderMatch(owner) {
         for (const name of MATCH_ORDER) {
           const sceneId = CH5_MATCH_SCENES[name];
           if (chapterFiveRead(state, sceneId)) continue;
+          if (name === "firstCup") {
+            await playDuel("shisha_9000");
+            if (!current(owner)) return;
+          }
           if (!await readAndCommit(owner, sceneId)) return;
         }
         await renderStage(owner);

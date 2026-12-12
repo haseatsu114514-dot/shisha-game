@@ -20,9 +20,9 @@ import { tournamentBallot } from "../js/chapters/tournament-ballot.js";
 const craft = parts => ({ holes: { score: parts[0] }, heat: { score: parts[1] },
   stats: { craftQuality: parts[2] }, careHistory: [{ score: parts[3] }, { score: parts[4] }],
   total: parts.reduce((a, b) => a + b, 0) / 5 });
-function match(parts, serveBonus = 0, legacy = false) {
+function match(parts, serveBonus = 0, legacy = false, closeRace = !legacy) {
   const attempt = {};
-  beginCh1Votes(attempt, { personalBallots: !legacy });
+  beginCh1Votes(attempt, { personalBallots: !legacy, closeRace });
   if (legacy) delete attempt.voteAttempt.comparisonBallot;
   const cs = craft(parts);
   for (let round = 0; round < 4; round++) {
@@ -44,7 +44,12 @@ for (const score of [60, 70, 80, 82, 84, 85, 86, 88, 90, 100]) {
   assert(p.result.rows.every(row => row.points === oldRows.find(previous => previous.id === row.id).points + 1));
 }
 const fresh = match([90, 90, 90, 90, 90]);
-assert.deepEqual(fresh.result.rows.map(row => [row.id, row.points]), [["hajime",18],["adam",8],["naru",5],["minto",3]]);
+// 接戦の配り方（VBD04）: 審査の票は今までどおり 18・8・5・3。見せる票は同じ順位のまま差を詰める（審査で10点差 → 2点差）。
+const judgedRows = ch1Standings({ ...fresh, votes: fresh.judged }, 90).rows;
+assert.deepEqual(judgedRows.map(row => [row.id, row.points]), [["hajime",18],["adam",8],["naru",5],["minto",3]]);
+assert.deepEqual(fresh.result.rows.map(row => [row.id, row.points]), [["hajime",11],["adam",9],["naru",8],["minto",6]]);
+assert.deepEqual(match([90, 90, 90, 90, 90], 0, false, false).result.rows.map(row => [row.id, row.points]),
+  [["hajime",18],["adam",8],["naru",5],["minto",3]], "接戦の配り方より前の試合は、今までの票のまま");
 const mint = match([90, 90, 90, 90, 90], 0, true);
 assert.equal(CH1_JUDGES.reduce((sum, judge) => sum + mint.votes[judge].minto, 0), 0, "旧方式のみんと0票を再現");
 assert.equal(mint.result.rows.find(row => row.id === "minto").points, 1);
@@ -59,16 +64,19 @@ assert.equal(close.lastPoint, "hajime");
 assert.equal(close.beforeLast.sensu.hajime + 1, close.votes.sensu.hajime);
 assert.equal(close.beforeLast.sensu.naru, close.votes.sensu.naru);
 assert.deepEqual(close.result.rows.slice(0, 2).map(row => [row.id, row.points]), [["hajime", 14], ["adam", 13]]);
-const unprepared = match([85, 85, 85, 85, 85]);
-const prepared = match([85, 85, 85, 85, 85], 5);
+// 審査員の見方（どの回に効くか）を比べる。見せる票を詰める前の配り方で照合する。
+const unprepared = match([85, 85, 85, 85, 85], 0, false, false);
+const prepared = match([85, 85, 85, 85, 85], 5, false, false);
 assert.notDeepEqual(prepared.picks[1], unprepared.picks[1], "準備の加点で提供の票が動く");
 for (const round of [0, 2, 3]) assert.deepEqual(prepared.picks[round], unprepared.picks[round]);
 for (const base of [60, 70, 80, 84, 85, 86, 90]) {
-  const baseline = match([base, base, base, base, base]).result.votes;
+  // 審査の票は、工程を良くして減らない。見せる票は順位を落とさない。
+  const baseline = match([base, base, base, base, base]);
   for (let part = 0; part < 5; part++) {
     const higher = [base, base, base, base, base]; higher[part] += 2;
-    const upgraded = match(higher).result.votes;
-    for (const judge of CH1_JUDGES) assert(upgraded[judge].hajime >= baseline[judge].hajime, "改善で得票は減らない");
+    const upgraded = match(higher);
+    for (const judge of CH1_JUDGES) assert(upgraded.judged[judge].hajime >= baseline.judged[judge].hajime, "改善で得票は減らない");
+    assert(upgraded.result.rank <= baseline.result.rank, "改善で順位は下がらない");
   }
 }
 const loaded = JSON.parse(JSON.stringify({ voteAttempt: match([88, 88, 88, 88, 88]) }));

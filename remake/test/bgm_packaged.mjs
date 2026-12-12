@@ -90,7 +90,7 @@ const adopted = [
   // #788 ユーザー採用曲（TRPG: Shared Discovery）。倍率は既定1.0。
   ["bgm_trpg", 1, "802704c66066d7fa02d6f3ccdbb140ed07d05267c97692835765bb5c8853786f"],
   // #788 斧投げ（Aiming groove）。tonari と同程度の音量にそろえる倍率0.79。
-  ["bgm_axe", .79, "39dbd283e0a5711a62e382d3e347e6b08612e8d60c10cda9cc12963f559f9b53"],
+  ["bgm_axe", .79, "db00934fb5fa61d6388c73e37458d3e7c09d6cbf461a97cd9d0c2039618065e6"],
   // #2796 ミニゲーム採用曲。梱包したゲーム用MP3のハッシュで復元内容を確認する。
   ["bgm_ethnic05", 1, "70a1938f8c6d62b86079897928f79e0f68897985f3820886e1f0d7f90a557e5d"],
   ["bgm_ethnic08", 1, "b071680d2eb3c8b01a7ccf40981b725187dc2b59c1b4a5d99882b06554c20832"],
