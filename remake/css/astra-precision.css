@@ -1,12 +1,13 @@
 /* アルミと炭焼き。縦の作業台の幅と高さだけで、盤・目盛り・操作の間隔を決める。 */
 .az-stage {
-  height: 100%; padding: 1.4em 1.4em 1.25em; overflow: hidden;
+  height: 100%; padding: 1.8rem 2rem 2rem; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
   align-items: center; text-align: center; font-variant-numeric: tabular-nums;
   background: radial-gradient(ellipse at 50% 40%, #69465254, transparent 65%);
 }
 .az-stage > * { flex-shrink: 0; }
 .az-stage img { user-select: none; pointer-events: none; display: block; width: 100%; }
+.az-stage .primary { height: 5.6rem; }
 .az-instruction { display: grid; gap: .45em; text-shadow: 0 2px 4px #101220; }
 .az-instruction b { font-size: 1.46em; letter-spacing: .055em; }
 .az-instruction b::before, .az-instruction b::after {
@@ -42,6 +43,25 @@
 .az-lid[data-vent=closed] { background: radial-gradient(ellipse at 50% 44%,#8d3a28e6,#171422ed 78%); }
 .az-lid img { width: 91%; margin: auto; }
 .az-disc { background: #151322; }
+.az-foil { padding-top: 0; gap: clamp(.9rem, 1.8cqh, 1.6rem); }
+.az-bench {
+  position: relative; flex: 1; min-height: 0; width: 100cqw;
+  display: flex; flex-direction: column; align-items: center; padding-bottom: 1.4rem;
+}
+.az-cutaway {
+  position: relative; width: 100%; flex: 1;
+  mask: linear-gradient(transparent, black 12% 84%, transparent);
+}
+.az-hands { width: 148%; position: absolute; left: -13%; top: 50%; transform: translateY(-40%); }
+.az-hand, .az-pinholes { position: absolute; inset: 0; }
+.az-hand { pointer-events: none; will-change: transform; }
+.az-hand img { position: absolute; inset: 0; }
+.az-hand.az-contact img:first-child, .az-hand:not(.az-contact) img:last-child { visibility: hidden; }
+.az-pinholes i {
+  position: absolute; aspect-ratio: 1.6; background: #281921; border-radius: 50%;
+  transform: translate(-50%, -50%); box-shadow: 0 1px 0 #fff8dc;
+}
+.az-bench .az-disc { flex: none; width: min(76cqw, 39cqh); }
 .az-playing .az-disc { cursor: pointer; touch-action: none; }
 .az-disc > img { opacity: .86; }
 .az-disc::after {
@@ -86,7 +106,7 @@
 }
 .az-ledger {
   display: flex; justify-content: space-between; align-items: center; width: 100%;
-  font-size: 1.13em; height: 2.1em; border-bottom: 1px solid #ffd28a4d; padding-bottom: .45em;
+  font-size: 1.07em; height: 2em; border-bottom: 1px solid #ffd28a4d; padding-bottom: .35em;
 }
 .az-ledger small { color: #d3c7be; }
 .az-ledger b { color: var(--gold); }
@@ -103,11 +123,11 @@
   border-inline: 2px solid var(--gold); background: #f0b9543d;
 }
 .az-bead { position: absolute; inset: 0; will-change: transform; }
-.az-stage .az-press { display: grid; align-content: center; justify-items: center; gap: .28em; height: 3.95em; touch-action: none; }
+.az-stage .az-press { touch-action: none; }
 .az-depth {
-  width: 80%; height: .48em; position: relative;
-  background: linear-gradient(90deg, #602922 0 var(--from), #097262 var(--from) var(--to), #602922 var(--to));
-  border-radius: 1em; border: 1px solid #563020; box-sizing: content-box;
+  width: 94%; height: .75em; position: relative;
+  background: linear-gradient(90deg, #602922 0 var(--from), #139577 var(--from) var(--to), #602922 var(--to));
+  border-radius: 1em; border: 1px solid #e9bc7d94; box-sizing: content-box;
 }
 .az-depth[data-reference=wide] { background: linear-gradient(90deg,#602922 0 var(--to), #097262 var(--to)); }
 .az-depth[data-reference=large] { background: linear-gradient(90deg,#602922 0 97%,#097262 97%); }
@@ -119,15 +139,30 @@
 
 /* 炭は火元で直接取る。焼け色の変化と同じ時刻で取り頃を知らせ、炭壺へ移す。 */
 .az-heat {
-  background: radial-gradient(ellipse at 50% 35%,#ad3c204d,#1c0f2100 60%);
+  padding-top: 0; background: radial-gradient(ellipse at 50% 35%,#ad3c204d,#1c0f2100 60%);
 }
-.az-stove { width: min(132cqw, 79cqh); aspect-ratio: 1.5; position: relative; left: 1%; pointer-events: none; }
+.az-tender { position: relative; flex: 1; width: 100cqw; overflow: hidden; }
+.az-tender > img {
+  position: absolute; height: 118%; width: auto; left: 65%; transform: translateX(-50%); top: -2%;
+}
+.az-tender::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 105%,#ff6e2f78,transparent 65%); opacity: .5;
+}
+.az-burning .az-tender::after { animation: az-warm .7s ease-in-out infinite alternate; }
+@keyframes az-warm { to { opacity: 1; } }
+.az-vessel {
+  position: absolute; width: min(14rem,18cqh); bottom: 6%; left: 1%;
+  color: var(--gold); font-size: 1.45rem; text-shadow: 0 1px .2rem #000;
+}
+.az-vessel span { color: var(--paper); }
+.az-stove { width: 100cqw; aspect-ratio: 1.5; position: relative; pointer-events: none; }
 .az-stove::before {
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(ellipse at 49% 40%,#ff50003b,transparent 44%);
 }
 .az-stage .az-coal {
-  position: absolute; transform: translate(-50%, -82%); width: 19.4%; aspect-ratio: 1.18;
+  position: absolute; transform: translate(-50%, -60%); width: 23%; aspect-ratio: 1.19;
   border: 0; padding: 0; background: none; pointer-events: auto; touch-action: none; opacity: 1; box-shadow: none;
 }
 .az-stage .az-coal:disabled { opacity: 1; }
@@ -159,26 +194,32 @@
   25% { opacity: .95; }
   to { opacity: 0; transform: translate(2rem,-14rem) scale(.25); }
 }
-.az-results {
-  width: 100%; display: flex; gap: .3em; align-items: center;
-  background: linear-gradient(90deg,transparent,#111425ca); border-block: 1px solid #ffcc862e;
-}
-.az-carrier { width: 34%; position: relative; }
+.az-carrier { position: relative; }
 .az-carrier .az-cinder { width: 29%; transform: translate(-50%,-50%); animation: az-drop .25s ease-out; }
 @keyframes az-drop { from { opacity: .35; transform: translate(-50%,-230%) rotate(-22deg); } }
-.az-results ol { flex: 1; list-style: none; display: grid; gap: .55em; margin: .6em 0; padding: 0; font-size: .93em; }
-.az-results li { display: flex; align-items: center; gap: .55em; }
-.az-results li div { flex: 1; background: #b7948c3b; height: .36em; border-radius: .4em; }
-.az-results li i { display: block; transform-origin: left; transform: scaleX(0); height: 100%; background: linear-gradient(90deg,#ed5340,#ffce76); border-radius: inherit; }
-.az-results li span { min-width: 5em; }
-.az-results li[data-phase=just] { color: var(--gold); }
-.az-results li[data-phase=taken] { color: var(--rose); }
-.az-heat-action { display: grid; width: 100%; align-items: center; height: calc(5.6 * var(--u)); }
+.az-heat .az-feedback { display:grid; align-items:center; height:6rem; font-size:1.65rem; }
+.az-heat-action { width: 100%; height: 5.6rem; }
+.az-keys { display: flex; gap: .65rem; }
+.az-keys .az-key {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: 3.9rem auto;
+  grid-template-rows: 2rem 1.6rem; place-content: center; align-items: center;
+  padding-bottom: .65rem; touch-action: none;
+}
+.az-key img { grid-row: span 2; }
+.az-key b { color:var(--gold); font:700 2rem var(--roman); }
+.az-key span { font-size:1.4rem; }
+.az-key .az-bar { position:absolute; inset:auto .9rem .7rem; background: #b7948c3b; height:.45rem; border-radius:.35rem; }
+.az-key i { display: block; transform-origin: left; transform: scaleX(0); height: 100%; background: linear-gradient(90deg,#ed5340,#ffce76); border-radius: inherit; }
+.az-key[data-phase=just]:enabled { color:#34190d; background:linear-gradient(#ffecb8,#ffc05e); box-shadow:0 0 1.2rem #ffac3f8c; }
+.az-key[data-phase=just]:enabled b { color:inherit; }
+.az-key:disabled { opacity:.7; }
+.az-key[data-phase=just]:disabled { color:var(--mint); }
+.az-key[data-phase=taken] { color:var(--rose); }
 @container (min-aspect-ratio: 3/5) {
-  .az-stage { padding-block: .8em; }
-  .az-stage .az-disc { width: 45cqh; }
-  .az-stage .az-stove { width: 72cqh; }
-  .az-results ol { gap: .3em; margin-block: .35em; }
+  .az-stage .az-disc { width: 37cqh; }
+  .az-foil { gap: .9rem; }
+  .az-stage .az-forecast { padding-block: .36em; }
+  .az-heat .az-feedback { height: 4.9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .az-stage *, .az-stage *::before, .az-stage *::after { animation: none; }

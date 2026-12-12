@@ -9,7 +9,7 @@ import { gradeOf, skill } from "../craft/common.js";
 import { strainBench, scoreStep } from "../craft/session.js";
 import { ZONES, LESSON_ZONES, PULL_TUNING, MAX_PULLS, startTemp, careStartTemp } from "../craft/pull.js";
 import { DRAW_MS, drawProgress } from "../craft/pull-draw.js";
-import { PULL_DIAL_CELLS as N, pullRainbowGradient, pullRainbowStars } from "../craft/art.js";
+import { PULL_DIAL_CELLS as N, pullHeatGradient, pullRainbowGradient, pullRainbowStars } from "../craft/art.js";
 import { chooseRunawayCells, runawayHeat, RUNAWAY_TUNING, RUNAWAY_ALERT_MS } from "../craft/runaway-cells.js";
 import { careCoolingRate, heatDelta, pullResult, pullFocusFromSteam, temperatureBands,
   isBurnt, isColdOut, isIdealTemperature, isRainbowTemperature, DANGER_TEMP, visualTemperature } from "../craft/conditions.js";
@@ -105,7 +105,7 @@ function destination(i, from, move, target, bands, care) {
     ? Math.max(bands.ideal[0], low - .003) : Math.min(bands.ideal[1], high + .003);
 }
 
-// 目盛りの配置は弧の両端を含めて0〜1。温度の帯（下の水平計）とは別の座標。
+// 目盛りは左から右へ、温度計は下から上へ0〜1。
 const point = (pos, radius) => [(180 - Math.cos(pos * Math.PI) * radius).toFixed(2),
   (181 - Math.sin(pos * Math.PI) * radius).toFixed(2)];
 const sector = (a, b, inner, outer) =>
@@ -118,6 +118,8 @@ function dialArt() {
     <defs>
       <radialGradient id="ap-night" cx=".5" cy="1" r=".98"><stop stop-color="#484460"/><stop offset=".62" stop-color="#16182a"/><stop offset="1" stop-color="#111020"/></radialGradient>
       <linearGradient id="ap-gilt"><stop stop-color="#8a6347"/><stop offset=".23" stop-color="#fff9ca"/><stop offset=".57" stop-color="#bf874a"/><stop offset=".82" stop-color="#ffe7ad"/><stop offset="1" stop-color="#865237"/></linearGradient>
+      ${pullHeatGradient("ap-heat", 15, 345)}
+      ${pullRainbowGradient("ap-prism")}
     </defs>
     <path fill="url(#ap-night)" stroke="url(#ap-gilt)" stroke-width="2" d="${arc(177)}v19h-354Z"/>
     <g fill="none" stroke="url(#ap-gilt)">
@@ -129,11 +131,13 @@ function dialArt() {
     <path class="ap-progress" d="${arc(99)}" stroke="var(--gold)" pathLength="1" stroke-linecap="round" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1" fill="none"/>
     <g class="ap-cells"></g>
     <path d="${indices.map(i => mark(i/N, 126, 165)).join("")}" stroke="#171629" stroke-width="1.5"/>
+    <text x="180" y="137" text-anchor="middle" font-size="15" fill="#f1ddbd" stroke="#212035" stroke-width="5" paint-order="stroke">キープ</text>
     <g class="ap-hand">
       <path d="M180 7L173 121L180 181L187 121Z" stroke="#211627" fill="#ffcf77" stroke-width="1.5"/>
       <path d="M180 8L176 120L180 158Z" fill="#fff5e0"/>
       <path d="M180 53L174 63L180 73L186 63Z" fill="var(--rose)" stroke="#352330"/>
     </g>
+    <g class="ap-aim"></g>
     <circle cx="180" cy="181" r="18" stroke="#2b1a1f" fill="url(#ap-gilt)"/>
     <circle cx="180" cy="181" r="13" fill="#171626"/>
     <path fill="var(--gold)" d="M180 169L183 178L191 181L183 184L180 193L177 184L169 181L177 178Z"/>
@@ -142,18 +146,31 @@ function dialArt() {
 
 function dialColors(moves, target, danger) {
   const rainbow = target && [target.start / N, target.end / N];
-  const stars = rainbow ? `<defs>${pullRainbowGradient("ap-star", rainbow.map(at => point(at, 145)))}</defs>
+  const at = target && (target.start + target.end) / (2*N);
+  const stars = rainbow ? `<defs>${pullRainbowGradient("ap-star", [point(at, 164), point(at, 126)])}</defs>
+    <path d="${sector(...rainbow, 125, 165)}" stroke="white" stroke-width="2.5" fill="url(#ap-star)"/>
     ${pullRainbowStars(rainbow, at => point(at, 145).join(" "), N, 145)}` : "";
   return indices.map(i => {
     const action = moves[i], bad = danger.includes(i);
-    const base = { down: "#4785b3", keep: "#455075", up: "#d35f4d" }[action.id];
-    const fill = bad ? "#911639" : contains(i, target) ? "url(#ap-star)" : action.platinum ? "#ffebbc"
-      : action.good ? "#52ba9a" : base;
+    const fill = bad ? "#861439" : "url(#ap-heat)";
+    const rim = action.platinum ? "#fff4cd" : action.good ? "#7df4c6" : "#ffffff47";
     return `<path d="${sector(i/N, (i+1)/N, 127, 163)}" fill="${fill}"/>
-      <path d="${sector(i/N, (i+1)/N, 157, 163)}" fill="white" opacity=".23"/>
+      <path d="${sector(i/N, (i+1)/N, 156, 163)}" fill="${bad ? "#ff8a89" : rim}"/>
       ${action.just ? `<path d="${sector(i/N, (i+1)/N, 121, 125)}" fill="#fff3d2"/>` : ""}
       ${bad ? `<text x="180" y="42" transform="rotate(${mid(i)*180-90} 180 181)" fill="#fff" text-anchor="middle" font-size="17">!</text>` : ""}`;
   }).join("") + stars;
+}
+
+// 星の帯へ届かないときは表示せず、次に必要な方向を文章で知らせる。
+function rainbowMarker(target) {
+  if (!target) return "";
+  const at = (target.start + target.end) / (2*N);
+  // 両端の「冷ます」「温める」と重ならないよう「虹」だけ少し内側に寄せる。
+  const [x, y] = point(clamp(at, .06, .94), 101);
+  return `<path d="M${point(at - .022, 114)}L${point(at, 125)}L${point(at + .022, 114)}Z" fill="white" stroke="#211627"/>
+    <circle cx="${x}" cy="${y}" r="16" fill="url(#ap-prism)" stroke="#191523" stroke-width="2"/>
+    <circle cx="${x}" cy="${y}" r="12" fill="#191523"/>
+    <text x="${x}" y="${y}" dy=".35em" font-size="16" fill="#fff" text-anchor="middle">虹</text>`;
 }
 
 function temperatureWord(temp, bands) {
@@ -163,7 +180,7 @@ function temperatureWord(temp, bands) {
   return temp < bands.ideal[0] ? "ぬるい" : "熱い";
 }
 
-function play(cs, { root, signal, done, frame, sound }, round) {
+function play(cs, { root, signal, done, frame, sound, updateRank }, round) {
   const care = !!round, tutorial = cs.mode === "tutorial";
   const min = care ? 1 : 2, safe = (care ? 2 : 3) + (makerMixProfile(cs).safePullsBonus || 0);
   if (care) cs.careRound = round;
@@ -195,12 +212,16 @@ function play(cs, { root, signal, done, frame, sound }, round) {
         <div class="ap-smoke"><i></i><i></i><i></i></div>
       </div>
       <div class="ap-life">葉の持ち<span></span></div>
-      <div class="ap-round"></div>
+      <div class="ap-track" aria-label="温度計　上ほど高温">
+        <div class="ap-bands"></div>
+        <b>熱</b><b>冷</b>
+        <i class="ap-pointer"></i><i class="ap-preview"><span>交換後</span></i>
+      </div>
       <div class="ap-alert" role="status"></div>
     </div>
     <div class="ap-face">
       ${dialArt()}
-      <div class="ap-zones"><span>下げ吸い</span><span>キープ</span><span>上げ吸い</span></div>
+      <div class="ap-zones"><span>◀ 冷ます</span><span>温める ▶</span></div>
       <div class="ap-coals">
         <div class="ap-embers">${[1,2,3,4].map(() => `<img src="img/ui/making/${coal}.webp" alt="">`).join("")}</div>
         <strong>交換する炭の数</strong>
@@ -209,9 +230,9 @@ function play(cs, { root, signal, done, frame, sound }, round) {
     </div>
     <div class="ap-base">
       <div class="ap-status"><span>温度</span><strong></strong><span class="ap-target"></span></div>
-      <div class="ap-track"><div class="ap-bands"></div><i class="ap-preview"></i><i class="ap-pointer"></i></div>
       <div class="ap-tip" role="status"></div>
       <div class="ap-buttons">
+        <div class="ap-round"></div>
         <button class="ap-stop primary">吸う</button><button class="ap-serve secondary">${care ? "整え終える" : "提供する"}</button>
         <button class="ap-exchange primary"></button>
         <button class="ap-taste secondary">吸って確かめる</button><button class="ap-return primary">そのまま戻す</button>
@@ -226,7 +247,7 @@ function play(cs, { root, signal, done, frame, sound }, round) {
   const setMode = next => { mode = next; stage.dataset.mode = mode; };
   const move = () => { hand.style.transform = `rotate(${(pos * 180 - 90).toFixed(2)}deg)`; };
   const writeTemp = () => {
-    pointer.style.left = pct(temp);
+    pointer.style.bottom = pct(temp);
     setText(word, care && temp <= .14 ? "冷えすぎ注意" : temperatureWord(temp, bands));
     const tone = isIdealTemperature(temp, bands) ? "var(--mint)" : temp < bands.ideal[0] ? "#94d9ff" : "var(--rose)";
     if (word.style.color !== tone) word.style.color = tone;
@@ -236,7 +257,7 @@ function play(cs, { root, signal, done, frame, sound }, round) {
     bands = temperatureBands(cs);
     $("bands").innerHTML = ["ideal", "nearRainbow", "rainbow"].map(key => {
       const [low, high] = bands[key];
-      return `<i style="left:${pct(low)};width:${pct(high-low)}"></i>`;
+      return `<i style="bottom:${pct(low)};height:${pct(high-low)}"></i>`;
     }).join("");
     $("life span").innerHTML = flavorLeafStages(cs.leaf).map(s => `<i data-state="${s}"></i>`).join("");
     $("life").setAttribute("aria-label", `葉の持ち 残り${cs.leaf.hp}枚`);
@@ -256,10 +277,16 @@ function play(cs, { root, signal, done, frame, sound }, round) {
   function updateAim() {
     lastCore = core;
     if (pulls >= MAX_PULLS) {
+      $("aim").replaceChildren();
+      if (target) {
+        target = null;
+        $("cells").innerHTML = dialColors(moves, null, hazards);
+      }
       setText(hint, `「${serve.textContent}」で完了しよう`);
       return;
     }
     if (!future) {
+      $("aim").replaceChildren();
       target = null;
       hazards ??= [];
       for (const [i, move] of moves.entries()) move.to = destination(i, core, move, null, bands, care);
@@ -293,16 +320,35 @@ function play(cs, { root, signal, done, frame, sound }, round) {
         platinum, green, core < future.center ? 1 : 0);
       if (hazards.length) {
         cs.runawayCells = hazards.slice();
-        callout.textContent = `蒸らしで被弾　暴走マス「!」を避けよう`;
+        callout.textContent = `暴走マス「!」を避けよう`;
         alertTime = RUNAWAY_ALERT_MS / 1000;
       }
     }
     const key = moves.map((m,i) => (contains(i,target) ? "*" : m.platinum ? "P" : m.good ? "G" : "-") + (m.just ? "J" : "")).join("");
-    if (key !== dialKey) { $("cells").innerHTML = dialColors(moves, target, hazards); dialKey = key; }
-    if (pulls >= min && isIdealTemperature(temp, bands)) setText(hint, `いい温度！「${serve.textContent}」で仕上げよう`);
+    if (key !== dialKey) {
+      $("cells").innerHTML = dialColors(moves, target, hazards);
+      $("aim").innerHTML = rainbowMarker(target);
+      dialKey = key;
+    }
+    if (pulls >= min && isRainbowTemperature(temp, bands)) setText(hint, `虹に届いた！「${serve.textContent}」で仕上げよう`);
+    else if (pulls >= min && isIdealTemperature(temp, bands)) setText(hint, `いい温度！「${serve.textContent}」で仕上げよう`);
+    else if (care && spentHeat >= CARE_PULL_HEAT_LIMIT && temp < bands.center) setText(hint, "これ以上は温まりません。調整を終えよう");
     else if (pulls >= safe) setText(hint, "ここからは一口ごとに葉が傷みます");
-    else if (target) setText(hint, "虹の星で「吸う」を押して、針を止めよう");
-    else setText(hint, `${temp < bands.center ? "右の上げ吸い" : "左の下げ吸い"}で適温に近づけよう`);
+    else if (target) setText(hint, "「虹」の星に針が来たら「吸う」を押そう");
+    else setText(hint, temp < bands.center ? "右の赤で吸って、虹に近づけよう" : "左の青で吸って、虹に近づけよう");
+  }
+
+  // 本編と同じく提供できる口数で満額、試し吸い前の調整は35%。
+  // 吸いすぎなどの減点は加点とは独立した pullRankLive で渡す。
+  const scoreNow = () => Math.min(100, pullResult(temp, pulls, justs, bands, safe).score
+    + Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical));
+  let rankLive = null, lastRankTime = 0;
+  function publishRank() {
+    const score = scoreNow(), progress = pulls ? Math.min(1, pulls / min) : .35;
+    rankLive = care ? { step: `care${round}`, score, progress }
+      : { step: "shisha", pull: { score, temp, pulls, rankBonus }, progress };
+    lastRankTime = driftTime;
+    updateRank?.(rankLive);
   }
 
   function finish(failed) {
@@ -311,7 +357,7 @@ function play(cs, { root, signal, done, frame, sound }, round) {
     silence();
     const key = care ? `care${round}` : "pull";
     const result = pullResult(temp, pulls, justs, bands, safe);
-    const score = failed ? 0 : Math.min(100, result.score + Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical));
+    const score = failed ? 0 : scoreNow();
     const entry = { score, grade: gradeOf(score), temp, startTemp: initial, pulls, extraPulls: Math.max(0, pulls - safe),
       justs, criticals, smokeRings: 0, coals: count, inZone: !failed && result.inZone, optimal: !failed && result.optimal,
       over: failed ? failed === "burnt" : temp > bands.ideal[1], under: failed ? failed === "cold" : temp < bands.ideal[0] };
@@ -329,7 +375,9 @@ function play(cs, { root, signal, done, frame, sound }, round) {
       if (!failed) Object.assign(entry, { rankBonus, optimalWidth: bands.optimal[1]-bands.optimal[0] });
       recordNaruFinish(cs, bands);
     }
+    delete cs.pullRankLive;
     scoreStep(cs, key, entry.score);
+    updateRank?.(null);
     done();
   }
 
@@ -357,6 +405,10 @@ function play(cs, { root, signal, done, frame, sound }, round) {
     stage.classList.remove("ap-out");
     callout.textContent = "";
     pulls++;
+    if (pulls > safe || (!care && pulls > 2)) {
+      cs.pullRankLive = { step: care ? `care${round}` : "pull", extra: Math.max(0, pulls - safe), pulls };
+      updateRank?.(rankLive);
+    }
     setMode("draw");
     action.disabled = serve.disabled = true;
     action.textContent = "吸っている…";
@@ -388,6 +440,7 @@ function play(cs, { root, signal, done, frame, sound }, round) {
     stage.style.setProperty("--ap-density", strength);
     stage.classList.add("ap-out");
     poseTime = 2.4;
+    publishRank();
     aim();
   }
 
@@ -398,7 +451,8 @@ function play(cs, { root, signal, done, frame, sound }, round) {
     for (const b of select.children) b.setAttribute("aria-pressed", Number(b.dataset.count) === n);
     Array.from($("embers").children).forEach((img,i) => { img.hidden = i >= n; });
     $("round").innerHTML = `調整<b>${round} / 2</b>`;
-    preview.style.left = pct(to);
+    preview.style.bottom = pct(to);
+    preview.hidden = !n;
     $("target").textContent = `予想　${temperatureWord(to, bands)}`;
     hint.textContent = isBurnt(to) ? "このままでは焦げます。炭を減らそう" : damage ? "急な温度上昇で葉が傷みます"
       : !n ? "交換しないと冷めやすくなります" : "白い印が交換後の温度。虹に近づけよう";
@@ -426,6 +480,7 @@ function play(cs, { root, signal, done, frame, sound }, round) {
     if (cs.leaf.hp <= 0) return finish("leaf");
     setMode("decide");
     redraw();
+    publishRank();
     $("target").textContent = "温度を確認";
     $("coals strong").textContent = count ? `炭を${count}個交換した` : "今の炭で続ける";
     hint.textContent = damage ? "熱で葉が傷んだ。吸いすぎに注意" : "吸って確かめる間は徐々に冷めます";
@@ -468,7 +523,13 @@ function play(cs, { root, signal, done, frame, sound }, round) {
       writeTemp();
       if (isColdOut(temp)) return finish("cold");
       if (isBurnt(temp)) return finish("burnt");
-      if (Math.abs(core - lastCore) >= .001) updateAim();
+      if (driftTime - lastRankTime >= .25) {
+        lastRankTime = driftTime;
+        if (scoreNow() !== rankLive?.score) publishRank();
+      }
+      // 冷めて星の目盛りから虹に届かなくなる瞬間だけは、次の描き直しを待たない。
+      const missed = target && !isRainbowTemperature(core + moves[Math.floor((target.start + target.end) / 2)].heat, future);
+      if (missed || Math.abs(core - lastCore) >= .001) updateAim();
     } else if (mode === "draw" || mode === "warming") {
       motion.elapsed += dt;
       const p = Math.min(1, motion.elapsed / motion.duration);

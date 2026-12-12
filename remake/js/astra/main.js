@@ -15,7 +15,11 @@ import { cumulativeRankScore, cumulativeRankFloors } from "../craft/cumulative-r
 import { craftRankProgress } from "../craft/rank-hud.js";
 import { usesFoil } from "../craft/holes_logic.js";
 import { mount, sound, initAudio, soundSwitch, installPause, modal, closeModal, dial } from "./stage.js";
-import { setup, water, mix, pack, place, timer } from "./prep.js";
+import { makeRank } from "./rank.js";
+import { water } from "./water.js";
+import { setup, pack, place } from "./prep.js";
+import { mix } from "./mix.js";
+import { timer } from "./timer.js";
 import { holes, heat } from "./precision.js";
 import { steam } from "./steam.js";
 import { pull, care } from "./pull.js";
@@ -26,7 +30,7 @@ const steps = [
   ["timer", "蒸らし時間", timer], ["steam", "蒸らし", steam], ["pull", "吸い出し", pull],
   ["care1", "調整・一回目", care, 1], ["care2", "調整・二回目", care, 2],
 ];
-let cs, index;
+let cs, index, standing;
 
 // 章の会話・連絡先・ギャラリーは読まない。データ自体は本編と共通。
 export async function boot() {
@@ -47,6 +51,8 @@ export async function boot() {
 }
 
 function title() {
+  standing?.dispose();
+  standing = null;
   const { root } = mount("title");
   const sparks = el("div.sparks", { "aria-hidden": "true" },
     Array.from({ length: 22 }, (_, i) => el("i", { style: {
@@ -61,6 +67,7 @@ function title() {
 }
 
 function start() {
+  standing?.dispose();
   newGame(null);
   state.slot = 1;
   for (const flag of [...Object.values(COAL_UNLOCK), ATTACK_UNLOCK]) state.flags[flag] = true;
@@ -70,6 +77,7 @@ function start() {
   cs.preview = true;
   cs.rankSteps = CRAFT_STEPS.map(([id]) => id);
   cs.rankBoardNodes = new Set(state.growth?.nodes || []).size;
+  standing = makeRank(cs);
   index = -1;
   showStep(["setup", "機材選び", setup]);
 }
@@ -78,14 +86,17 @@ function showStep([id, label, play, round]) {
   if (id === "holes" && !usesFoil(cs)) label = "通気の調整";
   const position = index + 2;
   const head = el("header.track", [
-    el("span.counter", [el("b", String(position).padStart(2,"0")), " / "+(steps.length + 1)]),
-    el("h1", label),
+    standing.node,
+    el("h1", [el("span.counter", "STEP  "+String(position).padStart(2,"0")+"  /  "+(steps.length+1)),label]),
     el("button.pause", { "aria-label":"一時停止", onclick:pause }, [el("i"), el("i")]),
     el("div.waypoints", Array.from({length:steps.length + 1}, (_, i) => el(i < index+1 ? "i.past" : i === index+1 ? "i.now" : "i"))),
   ]);
   const ui = mount(id, head);
+  ui.updateRank = standing.update;
+  ui.updateRank();
   ui.done = () => {
     if (ui.signal.aborted) return;
+    ui.updateRank();
     const advance = () => {
       if (cs.failed || ++index === steps.length) result();
       else showStep(steps[index]);

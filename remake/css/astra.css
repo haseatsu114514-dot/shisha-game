@@ -48,9 +48,8 @@ h1,h2,h3,p { margin:0; }
 .primary::before { left:1.6rem; } .primary::after { right:1.6rem; }
 .secondary[aria-pressed=true] { border-color:var(--gold); color:var(--gold); background:linear-gradient(#564032,#322129); }
 .track { height:7.6rem; flex:none; display:flex; align-items:center; justify-content:space-between; position:relative; padding:0 1.4rem .6rem 2rem; }
-.track h1 { position:absolute; left:50%; transform:translateX(-50%); font:700 2.3rem var(--serif); white-space:nowrap; letter-spacing:.09em; }
-.counter { color:var(--dim); font:1.5rem var(--roman); }
-.counter b { color:var(--gold); font-size:2.7rem; }
+.track h1 { text-align:center; position:absolute; left:50%; transform:translateX(-50%); font:700 2.2rem var(--serif); white-space:nowrap; letter-spacing:.09em; }
+.counter { display:block; color:var(--gold); font:700 1.13rem/1.3 var(--roman); text-align:center; letter-spacing:.14em; }
 .pause, .audio-switch {
   display:flex; align-items:center; justify-content:center; gap:.45rem;
   width:4.5rem; height:4.5rem; border-radius:50%; color:var(--gold); background:#111020ab; border:1px solid var(--rule);
@@ -129,7 +128,7 @@ dialog[open] { animation:unveil .2s ease-out; }
 .afterglow .dial { top:54%; width:108%; color:#ffd88b87; }
 .afterglow img { position:absolute; inset:auto 0 0; width:100%; height:100%; object-fit:contain; object-position:bottom; animation:cut-in .6s var(--ease-out) both; }
 @keyframes cut-in { from { opacity:.2; transform:translateX(6%); } }
-.receipt { position:relative; text-align:center; padding:2rem 3rem 3rem; background:linear-gradient(transparent,#111120dc 25% 100%); }
+.receipt { position:relative; text-align:center; padding:2rem; background:linear-gradient(transparent,#111120dc 25% 100%); }
 .receipt .filigree { font:700 2.3rem var(--serif); letter-spacing:.08em; }
 .receipt strong { display:block; font:italic 700 min(9rem,11cqh)/1.4 var(--roman); text-shadow:0 0 2rem #ffb25473; animation:tally .4s ease-out; }
 @keyframes tally { from { scale:1.3; opacity:.3; } }

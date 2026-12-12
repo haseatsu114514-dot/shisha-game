@@ -451,13 +451,40 @@ function control(key, label, title) {
   return el(`button.as-mind-${key}`, { title, "aria-label": title }, [icon, el("b", label)]);
 }
 
-export function steam(cs, { root, signal, done, frame, sound }) {
+// 蒸らし時間の設定から雑念よけまで、温度の目盛り・予測の点線は同じものを使う。
+export function steamGauge(cs) {
+  const band = temperatureBands(cs);
+  const mark = el("i");
+  const forecast = el("span.forecast");
+  function position(zone, [low, high]) {
+    zone.style.bottom = low * 100 + "%";
+    zone.style.height = (high - low) * 100 + "%";
+    return zone;
+  }
+  const root = el("div.as-mind-temp", { "aria-label": "温度。点線は蒸らし後の予測" }, [
+    el("b", "熱"), el("div", [
+      position(el("span.ideal"), band.ideal), position(el("span.near"), band.nearRainbow),
+      position(el("span.rainbow"), band.rainbow), forecast, mark,
+    ]), el("b", "冷"),
+  ]);
+  function update(seconds) {
+    const expected = steamTemperatureRange(cs, seconds);
+    forecast.hidden = !expected;
+    if (expected) position(forecast, [expected.low, expected.high]);
+    return expected;
+  }
+  return { root, update, mark };
+}
+
+export function steam(cs, { root, signal, done, frame, sound, updateRank }) {
   const seconds = steamSecondsOf(cs);
   const duration = steamDodgeSeconds(cs, seconds);
   const variation = cs.steamVariation ?? rollSteamVariation();
+  const baseScore = hits => Math.max(0, 100 - hits * STEAM_TUNING.hitPenalty);
   function finish(game) {
+    delete cs.steamLive;
     const hits = game?.record.hits ?? 0;
-    const score = Math.max(0, 100 - hits * STEAM_TUNING.hitPenalty);
+    const score = baseScore(hits);
     const temp = temperatureAfterSteam(cs, seconds, variation);
     cs.steam = { seconds, min: seconds / 60, temp, hits, score,
       ...(game ? { ...game.record, unhitFraction: game.unhitFraction, warmingFactor: steamClimate(cs.environment).transfer }
@@ -472,27 +499,24 @@ export function steam(cs, { root, signal, done, frame, sound }) {
   const field = el("div.as-mind-field", [el("div.as-mind-halo", [dial()]), el("img", {
     src: "img/ui/making/hajime_steam_wait.webp", alt: "", draggable: false,
   }), canvas]);
-  const space = el("div.as-mind-space", [field]);
   const spirit = el("b"), timer = el("time", clockTime(seconds)), hits = el("b", "0 回");
   const stats = el("div.as-mind-stats", [
     el("div", [el("small", "心境"), spirit]), el("div", [el("small", "残り時間"), timer]),
     el("div", [el("small", "被弾"), hits]),
   ]);
   const progress = el("i");
-  const band = temperatureBands(cs);
-  const mark = el("i");
-  const zone = ([a, b], name) => el("span." + name, { style: { left: a * 100 + "%", width: (b - a) * 100 + "%" } });
-  const expected = steamTemperatureRange(cs, seconds);
-  const thermo = el("div.as-mind-temp", ["温度", el("div", [zone(band.ideal, "ideal"),
-    zone(band.rainbow, "rainbow"), zone([expected.low, expected.high], "forecast"), mark])]);
+  const { root: thermo, update, mark } = steamGauge(cs);
+  update(seconds);
+  const board = el("div.as-mind-board", [thermo, field]);
+  const space = el("div.as-mind-space", [board]);
   const start = el("button.primary", "蒸らしを始める");
   const deck = el("div.as-mind-deck", [el("strong", "白い点に光が当たらないように"),
     el("span", "ドラッグで移動。囲まれたらリフレッシュ！"), start]);
-  const stage = el("section.as-mind", [stats, el("div.as-mind-time", [progress]), space, thermo, deck]);
+  const stage = el("section.as-mind", [stats, el("div.as-mind-time", [progress]), space, deck]);
   root.append(stage);
   const { width, height } = space.getBoundingClientRect();
   const game = dodge(cs, portraitDodgeSize(width / height), duration);
-  field.style.setProperty("--ratio", game.W / game.H);
+  board.style.setProperty("--ratio", game.W / game.H);
   const paint = renderer(canvas, game);
   function readStatus() {
     const level = game.mind.level(game.time);
@@ -501,7 +525,7 @@ export function steam(cs, { root, signal, done, frame, sound }) {
       spirit.textContent = MIND_LABELS[level];
     }
     const temp = temperatureAfterSteam(cs, seconds * game.time / duration, variation);
-    mark.style.left = temp * 100 + "%";
+    mark.style.bottom = temp * 100 + "%";
     setText(timer, clockTime(Math.ceil(seconds * (1 - game.time / duration))));
     setText(hits, game.record.hits + " 回");
   }
@@ -522,6 +546,23 @@ export function steam(cs, { root, signal, done, frame, sound }) {
     const hint = el("span", { role: "status", text: guide });
     deck.replaceChildren(hint, panel);
     const input = movement(game, canvas, pad, controls, root, signal);
+    signal.addEventListener("abort", () => { delete cs.steamLive; }, { once: true });
+    let nextRank = 0, score = 100;
+    function liveRank() {
+      const { hits, grazes, bulletsCleared } = game.record;
+      const last = cs.steamLive;
+      const hit = hits > (last?.hits ?? 0);
+      if (game.time < duration && game.time < nextRank && !hit && grazes === last?.grazes && bulletsCleared === last?.bulletsCleared) return;
+      // 被弾した瞬間は直前の位置から下げる。育成の確定処理は一時コピーだけに反映。
+      if (hit) score = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } },
+        "steam", { score: baseScore(hits) });
+      const progress = (hit ? last?.progress : game.unhitFraction) ?? 0;
+      const elapsed = (hit ? last?.elapsed : game.time / duration) ?? 0;
+      cs.steamLive = { hits, grazes, bulletsCleared, progress, elapsed };
+      updateRank?.({ step: "steam", score, progress });
+      nextRank = game.time + .25;
+    }
+    liveRank();
     let nextPaint = 0, finished = false, seenHits = 0, seenClears = 0, hintUntil = 0;
     function feedback() {
       const { hits, bulletsCleared, combo } = game.record;
@@ -541,6 +582,7 @@ export function steam(cs, { root, signal, done, frame, sound }) {
     frame(dt => {
       if (finished || dt <= 0) return;
       game.update(Math.min(.05, dt, duration - game.time), input);
+      liveRank();
       paint();
       progress.style.transform = `scaleX(${1 - game.time / duration})`;
       if (game.time >= nextPaint || game.time >= duration) {

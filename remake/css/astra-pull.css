@@ -1,19 +1,23 @@
-/* 上は人物、手元は半円の針、温度は常に同じ高さで読む。 */
+/* 左に温度計、手元に半円の針、吸うボタンは常に中央。 */
 .ap-stage {
-  --iridescence: linear-gradient(100deg,#ec7897,#ffd164,#90ef9d,#57dcf4,#b692ff);
-  position:absolute; inset:0; display:grid; grid-template-rows:minmax(0,1fr) min(50cqw,26cqh) auto;
+  --iridescence: linear-gradient(90deg,#ec7897,#ffd164,#90ef9d,#57dcf4,#b692ff);
+  position:absolute; inset:0; display:grid; grid-template-rows:minmax(0,1fr) min(53cqw,29cqh) auto;
   isolation:isolate; overflow:hidden; text-align:center; font-variant-numeric:tabular-nums;
 }
 .ap-scene { position:relative; }
-.ap-sky, .ap-portrait { position:absolute; left:50%; transform:translateX(-50%); pointer-events:none; }
+.ap-sky, .ap-portrait { position:absolute; left:54%; transform:translateX(-50%); pointer-events:none; }
 .ap-sky {
   top:9%; width:min(90%,57cqh); aspect-ratio:1; border:1px solid #ce985774; border-radius:50%;
   background:repeating-conic-gradient(#ffd28a90 0deg .5deg,transparent .6deg 6deg);
   mask:radial-gradient(closest-side,transparent 95%,#000 96%); z-index:-1;
 }
 .ap-scene::before { content:""; position:absolute; inset:0 0 -50%; background:radial-gradient(ellipse,#96639180,transparent 71%); }
-.ap-scene::after { content:"✦"; position:absolute; color:var(--gold); left:12%; top:47%; font-size:5cqw; text-shadow:64cqw -8cqw 0 var(--gold), 10cqw -18cqw 0 #fcdda889; }
-.ap-portrait { width:min(102%,66cqh); top:1%; aspect-ratio:798/1200; }
+.ap-scene::after { content:"✦"; position:absolute; color:var(--gold); left:19%; top:47%; font-size:5cqw; text-shadow:66cqw -8cqw 0 var(--gold), 10cqw -18cqw 0 #fcdda889; }
+.ap-portrait { width:min(95%,55cqh); top:1%; aspect-ratio:798/1200; }
+/* 炭を持つ絵は手の位置が低い。短い画面でもトングが皿に届く大きさに収める。 */
+.ap-stage:is([data-mode=select],[data-mode=warming],[data-mode=decide]) .ap-portrait {
+  width:clamp(60%,78cqh - 58cqw,95%);
+}
 .ap-portrait img { width:100%; position:absolute; top:0; left:0; }
 .ap-stage .ap-exhale, .ap-stage .ap-work, .ap-stage.ap-out .ap-inhale,
 .ap-stage:is([data-mode=select],[data-mode=warming],[data-mode=decide]) .ap-inhale { visibility:hidden; }
@@ -33,11 +37,11 @@
   100% { transform:translate(26cqw,-12cqw) rotate(-16deg) scale(1.8); opacity:0; }
 }
 .ap-life, .ap-round {
-  position:absolute; top:4%; display:grid; justify-items:center; gap:.7cqw;
+  display:grid; justify-items:center; gap:.7cqw;
   color:var(--gold); font-size:3.25cqw; line-height:1.25; letter-spacing:.06em;
   text-shadow:0 1px 3px #101020, 0 0 8px #101020;
 }
-.ap-life { left:4%; } .ap-round { right:4%; }
+.ap-life { position:absolute; top:4%; right:2rem; } .ap-round { align-self:center; }
 .ap-round b { color:var(--paper); font-size:5.1cqw; font-family:Georgia,serif; }
 .ap-life span { display:flex; gap:1.25cqw; padding-top:1.35cqw; }
 .ap-life i {
@@ -48,46 +52,71 @@
 .ap-life i[data-state=black] { background:#1b1725; border:1px solid #995446; }
 .ap-life i[data-state=gone] { background:transparent; border:1px solid #968594; }
 .ap-alert:not(:empty) {
-  position:absolute; bottom:3%; left:50%; transform:translateX(-50%); white-space:nowrap; padding:.7cqw 3cqw;
-  color:#ffe3cc; background:#7c2033ee; border-inline:2px solid var(--rose); font-size:3.65cqw;
+  position:absolute; bottom:2%; left:7rem; white-space:nowrap; padding:.7cqw 2cqw;
+  color:#ffe3cc; background:#7c2033ee; border-inline:2px solid var(--rose); font-size:3.5cqw;
 }
 .ap-face { position:relative; z-index:1; background:linear-gradient(transparent 18%,#111321e8 72%,#111321); }
 .ap-dial { position:absolute; bottom:0; left:50%; transform:translateX(-50%); height:100%; overflow:visible; }
 .ap-hand { transform-origin:180px 181px; will-change:transform; }
 .ap-zones { position:absolute; inset:auto 8% -2cqw; display:flex; justify-content:space-between; color:#a5dbff; font-size:3.7cqw; }
 .ap-zones span { padding-inline:1.2cqw; background:#111321; }
-.ap-zones span:nth-child(2) { color:#f1ddbd; position:absolute; left:50%; transform:translate(-50%); bottom:calc(5cqh + 5cqw); background:#212035ea; border-radius:1em; }
 .ap-zones span:last-child { color:#ffa380; }
 .ap-base {
-  position:relative; display:grid; gap:1.9cqw; background:#111321; padding:4.5cqw 5cqw 4.2cqw;
+  position:relative; display:grid; gap:1.9cqw; background:#111321; padding:4.3cqw 2rem 2rem;
   box-shadow:inset 0 -7cqw 13cqw -9cqw #6f566756;
 }
 .ap-status { display:flex; align-items:baseline; gap:2cqw; font-size:3.55cqw; color:#e5d4bd; }
 .ap-status strong { font-size:5cqw; }
 .ap-status .ap-target { margin-left:auto; color:var(--gold); }
+/* 上端が熱、下端が冷。現在値は金の実線、交換後の温度は白の破線。 */
 .ap-track {
-  position:relative; height:4cqw; margin:.8cqw 1cqw; border-radius:1cqw;
-  box-shadow:0 0 0 2px #101120, 0 0 0 3px #ab8a57; background:linear-gradient(90deg,#4e92c9,#404971 42%,#915066 72%,#eb6447);
+  position:absolute; top:2rem; bottom:1.2rem; left:2rem; width:3.5rem;
+  border-radius:1.75rem; isolation:isolate; pointer-events:none;
+  box-shadow:0 0 0 .25rem #101120,0 0 0 .36rem #b99868,0 .5rem 1.2rem #100920aa;
+  background:linear-gradient(0deg,#4e92c9,#404971 42%,#915066 72%,#eb6447);
 }
-.ap-bands, .ap-bands i, .ap-bands::after { position:absolute; inset:0; }
-.ap-bands i { background:var(--mint); }
+.ap-track b {
+  position:absolute; inset-inline:0; display:grid; place-items:center;
+  font-size:1.5rem; height:10%; min-height:2.3rem; text-shadow:0 1px 3px #1a1827;
+}
+.ap-track b:first-of-type { top:0; border-bottom:1px solid #ffe2b894; }
+.ap-track b:last-of-type { bottom:0; border-top:1px solid #d4f1ff95; }
+.ap-bands, .ap-bands::after { position:absolute; inset:0; border-radius:inherit; }
+.ap-bands { overflow:hidden; }
+.ap-bands i { position:absolute; inset-inline:0; background:var(--mint); }
+.ap-bands i:first-child { border-block:2px solid #efffff; }
 .ap-bands i:nth-child(2) { background:#ffe8a7; }
-.ap-bands i:last-child { background:var(--iridescence); box-shadow:0 0 2cqw #fff6; }
-.ap-bands::after { content:""; background:repeating-linear-gradient(90deg,transparent 0 4.5%,#12132660 4.5% 5%); height:30%; }
-.ap-pointer, .ap-preview { position:absolute; top:-54%; bottom:-54%; width:3.9cqw; transform:translateX(-50%); }
-.ap-pointer { background:#171323; clip-path:polygon(0 0,100% 0,68% 27%,68% 73%,100% 100%,0 100%,32% 73%,32% 27%); }
-.ap-pointer::after { content:""; position:absolute; inset:3% 16%; background:#ffcb81; clip-path:polygon(0 0,100% 0,62% 22%,62% 78%,100% 100%,0 100%,38% 78%,38% 22%); }
-.ap-preview { width:.85cqw; background:#fff; box-shadow:0 0 5px #fff,0 0 1px 1px #111; border-radius:1cqw; }
+.ap-bands i:last-child { background:var(--iridescence); box-shadow:0 0 .7rem #fff8; outline:1px solid white; z-index:1; }
+.ap-bands::after { content:""; background:
+  repeating-linear-gradient(0deg,transparent 0 calc(10% - 1px),#16143157 calc(10% - 1px) 10%),
+  linear-gradient(90deg,#160f2845,transparent 10%,#ffffff50 21%,transparent 38%,transparent 78%,#19183850); }
+.ap-pointer, .ap-preview { position:absolute; left:-.34rem; right:-.34rem; transform:translateY(50%); }
+.ap-pointer { background:var(--gold); height:.35rem; border-radius:.2rem; box-shadow:0 0 0 .14rem var(--ink),0 0 .65rem #ffbd77; }
+.ap-pointer::before { content:""; position:absolute; left:-1.15rem; top:50%; transform:translateY(-50%); border-left:1.3rem solid var(--gold); border-block:.85rem solid transparent; filter:drop-shadow(0 1px 1px #101020); }
+.ap-preview { border-top:.22rem dashed white; filter:drop-shadow(0 .1rem .2rem #1c1018); }
+.ap-preview span {
+  position:absolute; left:100%; top:-.1rem; translate:0 -50%; border-radius:.5rem;
+  padding:.24rem .55rem; background:#18152af2; font:700 1.32rem/1.3 var(--font); color:white; white-space:nowrap;
+  border:1px solid #fff9; margin-left:.4rem;
+}
+.ap-preview span::before { content:""; position:absolute; top:50%; right:100%; translate:0 -50%;
+  border-right:.65rem solid white; border-block:.5rem solid transparent; }
 .ap-tip { display:grid; place-content:center; font-size:3.95cqw; line-height:1.25; height:7.6cqw; color:var(--paper); }
-.ap-buttons { display:grid; grid-template-columns:1fr 1fr; gap:2.5cqw; }
+.ap-buttons { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
 .ap-buttons :is(.ap-taste,.ap-return) { font-size:4.2cqw; }
 .ap-buttons .ap-exchange { grid-column:1/-1; }
+.ap-stage:is([data-mode=draw],[data-mode=aim]) .ap-buttons { grid-template-columns:1fr 15rem 1fr; }
+.ap-stop { font-size:2.1rem; }
+.ap-stop:disabled { font-size:1.6rem; }
+.ap-stop:disabled::before,.ap-stop:disabled::after { display:none; }
+.ap-serve { font-size:1.53rem; }
+.ap-serve:enabled { border-color:var(--gold); color:var(--gold); }
 .ap-stage:not([data-mode=select]) .ap-preview,
-.ap-stage:not([data-mode=draw],[data-mode=aim]) :is(.ap-stop,.ap-serve,.ap-dial,.ap-zones),
+.ap-stage:not([data-mode=draw],[data-mode=aim]) :is(.ap-round,.ap-stop,.ap-serve,.ap-dial,.ap-zones),
 .ap-stage:not([data-mode=decide]) :is(.ap-return,.ap-taste),
 .ap-stage:not([data-mode=select],[data-mode=warming]) :is(.ap-quantity,.ap-exchange),
 .ap-stage:not([data-mode=select],[data-mode=warming],[data-mode=decide]) .ap-coals { display:none; }
-.ap-coals { display:grid; align-content:end; justify-items:center; gap:2.5cqw; position:absolute; inset:0 5%; }
+.ap-coals { display:grid; align-content:end; justify-items:center; gap:2.5cqw; position:absolute; inset:0 2rem; }
 .ap-embers { display:flex; justify-content:center; align-items:end; width:100%; height:min(13cqh,23cqw); position:relative; }
 .ap-embers::before {
   content:""; width:86%; height:56%; position:absolute; border-radius:50%; bottom:-12%;
