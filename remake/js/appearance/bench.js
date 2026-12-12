@@ -33,7 +33,8 @@ export function attachBenchAppearance(bench, cs) {
     if (!hasSelection(cs.appearance)) return;
     try {
       const { source, geometry, options } = await artwork();
-      if (current === generation && root.isConnected) layer.append(appearancePreview(cs.appearance, options, source, geometry));
+      // 台は幕の後で画面に入ることがある。資料が先に届いても、捨てられた台でなければ描いておく。
+      if (current === generation && !bench.disposed) layer.append(appearancePreview(cs.appearance, options, source, geometry));
     } catch { /* Optional artwork must never block the craft flow. */ }
   };
   void draw();

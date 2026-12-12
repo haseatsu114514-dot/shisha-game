@@ -226,10 +226,7 @@ function chooseSpot(options) {
     await showLowStamina();
     if (state === owner && isChoosingDestination()) options.onShown?.();
   } : options.onShown;
-  return openDestinationMap({ ...options, onShown, plannerContext: () => {
-    const nights = chapterDef.nightEvents;
-    return { nights, tonight: nightPlan(nights), mornings: chapterDef.morningEvents, fixedNight };
-  } });
+  return openDestinationMap({ ...options, onShown });
 }
 
 async function morning() {

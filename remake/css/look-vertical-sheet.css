@@ -255,16 +255,23 @@
 .vt-sheet-pane .s-fc-row > .rs-btn[aria-pressed="true"] { border-color: var(--r-gold); color: var(--r-gold); }
 .vt-sheet-pane .s-cfg-seg > .rs-btn { flex: 1 1 0; justify-content: center; }
 .vt-sheet-pane .s-xfer-btns { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 3); }
+/* タイトルの DATA（#4871）: 引き継ぎコードとファイルの2段のあいだを空ける */
+.vt-sheet-pane .s-xfer-section + .s-xfer-section { margin-top: calc(var(--d) * 6); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-save-slot { flex-direction: column; align-items: stretch; width: 100%; }
 .vt-sheet-pane .s-ss-label { color: var(--r-gold); }
 .vt-sheet-pane .s-ss-chapter, .vt-sheet-pane .s-ss-phase { color: var(--r-gold); font-style: normal; }
 .vt-sheet-pane .s-ss-faces { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 2); }
 .vt-sheet-pane .s-ss-faces .s-ss-face { width: calc(var(--d) * 18); height: calc(var(--d) * 18); }
 .vt-sheet-pane .s-ss-stat { display: inline-flex; align-items: center; gap: calc(var(--d) * 2); }
-.vt-sheet-pane .s-rule-sheet { gap: calc(var(--d) * 6); }
-.vt-sheet-pane .s-rule-sheet-eyebrow, .vt-sheet-pane .s-rule-sheet-foot { color: var(--r-lilac); }
-.vt-sheet-pane .s-rule-article { padding: calc(var(--d) * 4) calc(var(--d) * 6); background: var(--r-paper); color: var(--r-ink); }
-.vt-sheet-pane .s-rule-article .rs-h { color: var(--r-violet); }
+.vt-sheet-pane .s-rule-sheet { gap: 12px; font-size: 16px; line-height: 1.65; }
+.vt-sheet-pane .s-rule-sheet-eyebrow { color: var(--r-gold); font: 700 13px/1.4 var(--gothic); letter-spacing: .09em; }
+.vt-sheet-pane .s-rule-article { padding-block: 6px; border-top: 1px solid #c6a97d66; }
+.vt-sheet-pane .s-rule-article .rs-h { color: var(--r-gold); font-weight: 700; }
+.vt-sheet-pane .s-rule-course { display: flex; flex-direction: row; align-items: center; gap: 6px; }
+.vt-sheet-pane .s-rule-stop { display: inline-flex; align-items: center; flex: 1; white-space: nowrap; gap: 4px; }
+.vt-sheet-pane .s-rule-stop + .s-rule-stop::before { content: "›"; color: var(--r-gold); }
+.vt-sheet-pane .s-rule-fine-print { border-top: 1px solid #c6a97d66; }
+.vt-sheet-host .s-rule-fine-print .rs-btn { min-height: 44px; }
 
 /* 切り抜きの絵（商品の絵・店のロゴ）: 元の窓の比率で、高さを決めて写す */
 .vt-sheet-pane .rs-crop { position: relative; display: block; flex: none; height: calc(var(--d) * 36); overflow: hidden; }
@@ -847,3 +854,12 @@
 .vt-sheet-pane .s-log-row { padding-bottom: calc(var(--d) * 4); border-bottom: calc(var(--d) * 1) solid var(--r-line); }
 .vt-sheet-pane .s-log-row > .rs-inl:first-child { color: var(--r-gold); }
 .vt-sheet-pane .s-log-inner { color: var(--r-lilac); }
+
+.vt-sheet-pane .s-dm-loadout-picker .rs-crop { height: 36px; }
+.vt-sheet-pane .s-dm-loadout-picker { display: flex; flex-direction: column; gap: .4em; }
+.vt-sheet-pane .s-dm-loadout-picker .s-opt-grid { order: -2; display: grid; grid-template-columns: minmax(0, 1fr); gap: .35em; }
+.vt-sheet-pane .s-dm-loadout-picker .s-equipment-compare { order: -1; }
+.vt-sheet-pane .s-dm-loadout-picker .s-opt { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: .15em .5em; align-items: center; min-height: 44px; white-space: normal; }
+.vt-sheet-pane .s-dm-loadout-picker .s-opt > * { grid-column: 2; min-width: 0; }
+.vt-sheet-pane .s-dm-loadout-picker .s-opt > .s-opt-art { grid-column: 1; grid-row: 1 / span 4; }
+.vt-sheet-pane .s-dm-loadout-picker .s-opt-badge { color: var(--r-gold); }

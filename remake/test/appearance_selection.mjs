@@ -199,11 +199,11 @@ await check("#1927 sold Lotos: incompatible bowls stay disabled and pending setu
     f.core.state.owned = ["silicone_bowl", "suyaki_hagal", "tanukish_lid", "flat_charcoal"];
     f.core.state.equip.hms = "tanukish_lid";
     const before = copy(f.core.state), cs = { mode: "practice", equip: { ...before.equip } };
-    const pending = f.steps.stepSetup(cs); await flush();
+    const pending = f.steps.pickEquipment(f.newPanel(), cs, "bowl"); await flush();
     assert.equal(f.control("opt-suyaki_hagal").attrs.disabled, "");
     f.control("opt-suyaki_hagal").click(); await flush();
     assert.deepEqual(copy(f.core.state), before, "blocked/pending input must not commit equipment");
-    if (!auto) f.control("opt-silicone_bowl").click();
+    f.control("opt-silicone_bowl").click();
     await pending;
     assert.equal(cs.equip.hms, "tanukish_lid");
     for (const id of Object.values(cs.equip)) assert(f.core.state.owned.includes(id), id);
@@ -215,8 +215,9 @@ await check("Owned Lotos remains selectable; a missing compatible set borrows st
   const f = await fixture(); f.core.newGame();
   f.core.state.owned.push("suyaki_hagal");
   const cs = { mode: "tutorial", equip: { ...f.core.state.equip } };
-  let pending = f.steps.stepSetup(cs); await flush();
-  f.control("opt-suyaki_hagal").click(); await pending;
+  let pending = f.steps.pickEquipment(f.newPanel(), cs, "bowl");
+  f.control("opt-suyaki_hagal").click(); cs.equip.bowl = await pending;
+  await f.steps.stepSetup(cs);
   assert.equal(cs.equip.bowl, "suyaki_hagal"); assert.equal(cs.equip.hms, "lotos_hagal");
   f.core.state.owned = f.core.state.owned.filter(id => id !== "lotos_hagal");
   const before = copy(f.core.state);
@@ -246,7 +247,9 @@ await check("#2500 one-set preview follows bowl, HMD, foil and coal without comm
   const before = copy(f.core.state);
   // Old per-coal/layout choices must not override the selected type's three-coal preview.
   const cs = { mode: "practice", equip: { ...before.equip }, place: "four", coalTypes: Array(4).fill("cube_charcoal") };
-  const pending = f.steps.stepSetup(cs); await flush();
+  const pending = (async () => {
+    for (const type of ["bowl", "hms", "charcoal"]) cs.equip[type] = await f.steps.pickEquipment(f.newPanel(), cs, type);
+  })();
   assert.equal(previewRows(f)["葉を詰める量"], "最大12g");
   assert.match(previewRows(f)["適温の合わせやすさ"], /×1\.04/);
   assert.match(previewRows(f)["炭3個の加熱"], /×0\.90/);
@@ -256,7 +259,7 @@ await check("#2500 one-set preview follows bowl, HMD, foil and coal without comm
   assert.equal(cs.equip.bowl, before.equip.bowl);
   f.control("setup-compare").click();
   assert.equal(f.modals.at(-1).options[0].test, "setup-compare-close");
-  assert.equal(f.modals.at(-1).body.children.length, 2);
+  assert.equal(f.modals.at(-1).body.children[0].children.length, 2);
   f.control("opt-kumogama_phunnel").click(); await flush();
   assert.equal(previewRows(f)["葉を詰める量"], "最大16g");
   f.control("opt-lotos_plus").handlers.pointerenter();
@@ -275,10 +278,11 @@ await check("#2500 one-set preview follows bowl, HMD, foil and coal without comm
   assert.match(previewRows(f)["適温の合わせやすさ"], /×1\.21/);
   assert.match(previewRows(f)["炭3個の加熱"], /×0\.90/);
   f.control("setup-compare").click();
-  assert.equal(f.modals.at(-1).body.children.length, 3);
+  assert.equal(f.modals.at(-1).body.children[0].children.length, 2, "フラット・キューブを一種類ずつ比較する");
   f.control("opt-cube_charcoal").click(); await pending;
-  assert.deepEqual(copy(f.core.state.equip), { ...before.equip, bowl: "kumogama_phunnel", hms: "lotos_plus", charcoal: "cube_charcoal" });
+  assert.deepEqual(copy(cs.equip), { ...before.equip, bowl: "kumogama_phunnel", hms: "lotos_plus", charcoal: "cube_charcoal" });
   assert.deepEqual(copy(f.core.state.owned), before.owned);
+  await f.steps.stepSetup(cs);
   assert.equal(cs.foilOptIn, true);
 });
 

@@ -192,11 +192,13 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     range.style.bottom = pct(bounds.low);
     range.style.height = pct(bounds.high - bounds.low);
     rangeNote.style.bottom = `calc(var(--thermo-inset) + ${(bounds.low + bounds.high) / 2} * (100% - 2 * var(--thermo-inset)) - 9px)`;
-  }, preview(temp, label = "点線：止めたらここ") {
+  }, preview(temp, label = "点線：止めたらここ", word = "") {
     const hidden = compact || temp == null;
     setFlag(projected, "hidden", hidden); setFlag(projectedLabel, "hidden", hidden);
     if (temp == null) return;
     if (projectedLabel.textContent !== label) projectedLabel.textContent = label;
+    // 行き先の温度の言葉（調整の炭替えで「適温・高」など。今の温度のままなら空）。縦画面の温度計が札に出す
+    setData(projectedLabel, "word", word);
     // 点線の位置は 0.5% 刻み。行き先の判定には呼び出し側で元の温度を使う。
     const position = Math.round(temp * 200);
     if (previewPosition === position) return;

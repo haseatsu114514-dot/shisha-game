@@ -84,7 +84,7 @@ function portraitScene(own, frontMotion) {
     && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
     && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
     && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)")
-    && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull]):not(.done)")
+    && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull], [data-portrait-dodge]):not(.done)")
     && craftOpen()) {
     return { kind: "scene", name: "craft" };
   }
@@ -369,6 +369,9 @@ function start() {
       const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
       if (target === motionLayer.root && record.type === "childList") { dirty = true; other = true; continue; }
       if (!target || own.some((mine) => mine.contains(target))) continue;
+      // 盤・操作は縦の画面へ移した実物。元の蒸らし温度計の更新でシーンを測り直さない。
+      // 結果カード・ガイド・工程の切り替わりは .steam の外にあり、通常どおり検出する。
+      if (sceneName === "craft" && target.closest(".bench[data-portrait-dodge] .steam")) continue;
       // 吸い出し内部の数値・表示文の更新では場面は切り替わらない。針は専用の購読、
       // 温度と文は通常の sync、吸う・提供の可否は次のフレームで反映する。
       if (sceneName === "craft" && target.closest(".bench[data-portrait-pull] .pull")) {
