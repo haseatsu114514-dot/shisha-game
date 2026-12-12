@@ -198,7 +198,7 @@ await suite("trpg-reading", async check => {
       await hit(page, "trpg-bookshelf-close");
       assert.equal(await page.locator(".trpg-shelf-help").count(), 0);
     }
-  }, { ...PHONE, pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
+  }, { ...PHONE, pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
 
   // 探索: 危機（アンコール・霧晴れ）の数が実寸 7px。上の札は 820px 固定で、長い題の物語では文字が札の外へはみ出した。
   // 調べる場所の名札は、長いと札の外へはみ出し、画面の端の印（肖像画・回廊）では画面の外へ切れた。シートの役の名前の字も確かめる。
