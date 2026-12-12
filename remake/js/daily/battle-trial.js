@@ -1,5 +1,5 @@
 // ライバルとの1対1のシーシャバトル（Issue #5161）の、地図の入口だけの試作。
-// 勝負の本体はまだ無い。縦画面の地図（looks/vertical/map.js）が、店名の左上に VS ボタンを出す。
+// 勝負の本体はまだ無い。縦画面の地図（looks/vertical/map.js）が、「シーシャ屋」の右隣に VS ボタンを出す。
 // 試作の間は ?battle=1 で開き（この端末に覚える）、?battle=0 で閉じる。開いていなければ何も出ない。
 // DOM を持たない。保存（state）は読むだけで変えない。押したかどうかは、この端末の localStorage にだけ残す。
 import { tasteDistant } from "./taste-distant.js";

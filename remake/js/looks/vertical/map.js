@@ -492,10 +492,11 @@ export function createMapScene(frame) {
     const who = primary?.name || pin.area || pin.name;
     const summary = pin.summary || facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
+    const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
     name.replaceChildren(
       el("b", { text: pin.name }),
-      el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]),
+      battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
@@ -517,7 +518,7 @@ export function createMapScene(frame) {
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
   }
 
-  /** 店名のすぐ左上の VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
   function renderBattle(pin) {
     const entry = pin && battleEntry(state, pin);
     battleButton.hidden = !entry;
@@ -813,7 +814,7 @@ export function createMapScene(frame) {
       frame.picture.dataset.kind = "map";
       frame.picture.append(view);
       battleButton.hidden = true;
-      frame.telop.append(unlock, guide, actions, battleButton, name, card);
+      frame.telop.append(unlock, guide, actions, name, card);
       frame.over.append(sheet);
       frame.over.hidden = false;
       frame.setAccent(ACC);

@@ -1859,14 +1859,16 @@ body.reduce-shake .vt-ct-flash { display: none; }
 }
 .vt-dest > .vt-rules-btn[hidden] { display: none; }
 
-/* #5161 店名の左上。店名と「行く」は動かさず、札の横スワイプと別のタップ領域にする。 */
-.vt-telop:has(> .vt-battle-btn:not([hidden])) { pointer-events: none; }
-.vt-telop:has(> .vt-battle-btn:not([hidden])) > * { pointer-events: auto; }
-.vt-telop > .vt-battle-btn {
-  display: block; width: fit-content; min-height: 48px; margin: 0 0 max(4px, calc(.55 * var(--u))) calc(.4 * var(--u));
+/* #5161 種別の右にVS。店名が長いときは、種別とVSを一緒に次の行に送る。 */
+.vt-map-place:has(.vt-battle-pair) { flex-wrap: wrap; gap: 12px calc(.6 * var(--u)); }
+.vt-map-place:has(.vt-battle-pair)::after { display: none; }
+.vt-map-place:has(.vt-battle-pair) > b { font-size: max(17px, calc(1.8 * var(--u))); letter-spacing: .02em; }
+.vt-battle-pair { display: inline-flex; max-width: 100%; align-items: center; gap: calc(.65 * var(--u)); }
+.vt-battle-btn {
+  display: block; min-width: 0; min-height: 48px;
   cursor: pointer; color: #fff; background: none; border: 0; padding: 0; touch-action: manipulation;
 }
-.vt-telop > .vt-battle-btn[hidden], .vt-battle-new[hidden] { display: none; }
+.vt-battle-btn[hidden], .vt-battle-new[hidden] { display: none; }
 .vt-battle-ink {
   position: relative; isolation: isolate; display: flex; align-items: center; gap: .35em;
   padding: 0 1.3em 0 .6em; min-height: 48px;

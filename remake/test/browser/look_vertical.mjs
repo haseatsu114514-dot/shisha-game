@@ -1069,8 +1069,16 @@ await suite("look_vertical", async (check) => {
     if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
     await badge.waitFor();
     assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
-    const box = await badge.boundingBox(), name = await page.locator(t("vt-map-name")).boundingBox();
-    assert(box.height >= 44 && box.y + box.height <= name.y && Math.abs(box.x - name.x) < 12, "VS above the left of the shop name");
+    const checkPosition = async () => {
+      const type = page.locator(".vt-map-place .vt-dest-type");
+      assert.equal(await type.innerText(), "シーシャ屋");
+      const box = await badge.boundingBox(), label = await type.boundingBox();
+      const gap = box.x - label.x - label.width;
+      assert(box.height >= 48 && box.x + box.width <= page.viewportSize().width, "VS fits with a full tap target");
+      assert(gap > 0 && gap < 12 && Math.abs(box.y + box.height / 2 - label.y - label.height / 2) < 1, "VS right next to the shop type");
+    };
+    await checkPosition();
+    assert(await badge.locator(".vt-battle-new").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
       const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
@@ -1086,6 +1094,8 @@ await suite("look_vertical", async (check) => {
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
+    await page.setViewportSize(TALL.viewport);
+    await checkPosition();
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {
