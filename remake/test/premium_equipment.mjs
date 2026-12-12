@@ -36,7 +36,7 @@ const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await 
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
-const { mountedBowlArtFile, standHeight } = await import("../js/craft/art.js");
+const { mountedBowlArtFile } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
 const basicArt = new Set();
@@ -106,6 +106,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
 
 // 実際の商品描画を使い、基本形と自分で作った6器の固有ID・仕上げを守る。DOMだけを置き換える。
 {
+  const { standHeight } = await import("../js/craft/art.js");
   const previousDocument = globalThis.document, previousNode = globalThis.Node, previousManifest = DB.manifest;
   class ArtNode {
     constructor(tag) { this.tag = tag; this.children = []; this.dataset = {}; this.style = {}; this.classList = { add() {} }; }
