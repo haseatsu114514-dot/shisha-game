@@ -1,6 +1,5 @@
-import { drawHajime } from "./rider.js";
+import { drawRider } from "./rider.js";
 import { whirl, jet, burst, speedLines } from "./effects.js";
-import { DESERT_ART, riderPose, spinFrames } from "../../js/minigames/desert-ride-art.js";
 import { gradeAt, curveAt, lateralAt, jumpHeight, rng, EDGE } from "./race.js";
 import { rivalName } from "./art.js";
 
@@ -389,30 +388,19 @@ export function createWorld(canvas, art) {
     const spin = r.rot && !reduced && self;
     if (spin) whirl(c,r,true,aqua);
     c.save();
-    if (self) {
-      const pressure = reduced || lift || !r.t ? 0 : Math.sin(r.z*.18) * Math.min(1,r.speed/35);
-      const size = Math.min(1,h/755) * (1 + lift*.04 - rush*.036);
-      c.scale(size,size);
-      if (!reduced) c.rotate(r.vx*.07 + (spin ? .135*Math.sin(r.rot*tau) : pressure*.02));
-      drawHajime(c,art,r,reduced);
-    } else {
-      let key = who + "R" + riderPose(r).slice(1), flip = false;
-      if (r.rot) {
-        const frames = spinFrames(r.rot,who);
-        const frame = frames.fade > .5 ? frames.to : frames.from;
-        key = frame.name; flip = frame.flip;
-      }
-      const {anchor,size} = DESERT_ART[key];
-      const height = 158 * Math.min(1, h/755) * (r.rot ? 1.05 : size[1]/768);
-      const width = height*size[0]/size[1];
-      const y = -height*anchor.y - 24;
+    const size = Math.min(1,h/755) * (1 + lift*.04 - (self ? rush*.036 : 0));
+    c.scale(size,size);
+    if (!self) {
+      const y = r.air ? -125 : r.boostT || r.flow ? -119 : -136;
       c.font = "italic bold 17px Suien"; c.textAlign = "center";
       paint(c,ink,-42,y-9,46,y-14,35,y+12,-44,y+15,-38,y+4,-46,y+5);
       c.fillStyle = tint; c.fillText(rivalName(who),0,y+8);
-      c.rotate(reduced ? 0 : r.vx*.115);
-      c.scale(flip ? -1 : 1,1);
-      c.drawImage(art[key],-anchor.x*width,-anchor.y*height,width,height);
     }
+    if (!reduced) {
+      const load = lift || !r.t ? 0 : Math.sin(r.z*.18)*Math.min(1,r.speed/35);
+      c.rotate(r.vx*.07 + (spin ? .135*Math.sin(r.rot*tau) : load*.02));
+    }
+    drawRider(c,art,who,r);
     c.restore();
     if (spin) whirl(c,r,false,aqua);
     c.restore();
