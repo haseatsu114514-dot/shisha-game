@@ -33,7 +33,7 @@ export const STRAIN_TALK_REST = 14;   // 同じ相手との別れ話の間隔
 export const STRAIN_KEEP_VALUE = 1;   // 向き合うと約束して引き止めた後の値
 export const STRAIN_EXCUSE_VALUE = 5; // 言い訳で引き止めた後の値（予兆①のまま。次は早い）
 export const STRAIN_REUNION_WAIT = 5; // やり直しを「今は、やめておく」と見送った後、もう一度考えるまでの日数
-export const STRAIN_REUNION_DAYS = 14; // 別れた章が分からない記録（旧い保存）で、やり直しまでに空ける日数
+export const STRAIN_REUNION_DAYS = 14; // 最終章で別れた時と、別れた章が分からない旧保存で空ける日数
 
 const AWAY_REGIONS = Object.freeze(["tokyo", "dubai"]);
 const round = n => Math.round(n * 100) / 100;
@@ -103,12 +103,16 @@ export function strainCause(value, id) {
   return (why[top] || 0) > 0 ? top : (value?.lovers || []).length >= 2 ? "suspect" : "unread";
 }
 
+// 記念日は、開かずにいても返事をしてもすれ違いを動かさない。旧保存の封筒にも対応。
+const anniversary = item => [item.id, item.originId, item.msg?.id, item.msg?.origin_id]
+  .some(id => typeof id === "string" && id.startsWith("_lover_anniv_"));
+
 /** その恋人からのLIMEを、届いてから STRAIN_UNREAD_DAYS 日以上開いていないか */
 export function strainUnread(value, id) {
   const today = relationshipElapsedDay(value);
   // 届いた日も今日と同じ数え方の通算日にそろえる（章をまたいだ翌朝を「何日も放ってある」と数えない）
   const arrived = item => relationshipElapsedDay({ flags: value.flags, chapter: item.chapter ?? value.chapter, day: item.day });
-  return (value?.inbox || []).some(item => item && !item.read && item.msg?.lover && item.msg.sender === id
+  return (value?.inbox || []).some(item => item && !item.read && item.msg?.lover && item.msg.sender === id && !anniversary(item)
     && Number.isFinite(item.day) && today - arrived(item) >= STRAIN_UNREAD_DAYS);
 }
 
@@ -129,7 +133,7 @@ export function syncStrain(value) {
   }
   for (const item of value.inbox || []) {
     const m = item?.msg;
-    if (!m?.lover || item.strain || !ids.includes(m.sender)) continue;
+    if (!m?.lover || item.strain || !ids.includes(m.sender) || anniversary(item)) continue;
     if (dateInvite(m)) {
       if (item.result === "declined") { addStrain(value, m.sender, STRAIN_GAIN.decline, "decline"); item.strain = true; }
       else if (item.result === "expired") { addStrain(value, m.sender, STRAIN_GAIN.expired, "decline"); item.strain = true; }
@@ -224,18 +228,19 @@ export function settleStrainTalk(value, id, outcome, today = relationshipElapsed
   return true;
 }
 
-// ---- やり直し（復縁）: 友達に戻った相手に、章をまたいだ後、こちらから一度だけ申し込める（台帳 STR11）
+// ---- やり直し（復縁）: 友達に戻った相手に、こちらから一度だけ申し込める（台帳 STR11）
 
 const awayOrBusy = value => !!value.flags?._story_shuraba_unresolved || AWAY_REGIONS.includes(value.flags?._ch2_region) || !!departurePrep(value);
 
-/** 今夜、やり直しを申し込める相手（いなければ null）。別れた章の次の章から・一人につき一度きり・見送った後は少し空ける */
+/** 今夜、やり直しを申し込める相手（いなければ null）。次の章から。第5章で別れた時だけ同じ章で二週間待つ。 */
 export function strainReunionPick(value, today = relationshipElapsedDay(value)) {
   if (!value || !Number.isFinite(today) || awayOrBusy(value)) return null;
   const by = value.loverStrain?.by || {};
   return STRAIN_IDS.find(id => {
     const r = by[id];
     if (!plainObject(r) || !Number.isFinite(r.ex) || r.reunited || (value.lovers || []).includes(id) || !value.flags?.[`_friend_${id}`]) return false;
-    const later = Number.isInteger(r.exChapter) ? (value.chapter || 1) > r.exChapter : today - r.ex >= STRAIN_REUNION_DAYS;
+    const waitDays = !Number.isInteger(r.exChapter) || r.exChapter === 5 && value.chapter === 5;
+    const later = waitDays ? today - r.ex >= STRAIN_REUNION_DAYS : (value.chapter || 1) > r.exChapter;
     return later && !(Number.isFinite(r.askDay) && today - r.askDay < STRAIN_REUNION_WAIT);
   }) || null;
 }

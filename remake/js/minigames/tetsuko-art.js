@@ -54,3 +54,48 @@ export const tkIconUrl = name => hasUi("tk_icons") && TK_ICONS.includes(name) ? 
 /** 画面の data 属性に並べる（CSS の [data-art-props~="box"] などで、届いた素材の時だけ絵を使う）。 */
 export const artAttrs = () => ({ artBg: String(ART_READY.background), artProps: ART_READY.props.join(" "), artUi: ART_READY.ui.join(" "),
   artScenes: ART_READY.scenes.join(" ") });
+
+// 裏口の小物に付けたワッペンや飾り。原画と同じ縦横比で、手前の縁がある物は縁の上に描く。
+// 道具箱・庭・撮影のどれでも同じ位置と柄になるよう、透過した一枚の絵として扱う。
+const trim = (width, height, art) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`);
+const paw = '<g id="paw"><ellipse rx="5" ry="8" cx="-17" cy="-6" transform="rotate(-26 -17 -6)"/><ellipse rx="6" ry="9" cx="-7" cy="-16"/><ellipse rx="6" ry="9" cx="7" cy="-16"/><ellipse rx="5" ry="8" cx="17" cy="-6" transform="rotate(26 17 -6)"/><path d="M-16 10Q0 -18 16 10Q21 25 0 19Q-21 25 -16 10"/></g>';
+const flower = `<g id="flower">${[0,72,144,216,288].map(a => `<ellipse rx="9" ry="14" cy="-12" transform="rotate(${a})"/>`).join("")}<circle r="6" fill="#f5b442"/></g>`;
+export const PROP_TRIM = Object.freeze({
+  box: trim(660, 406, `
+    <defs>${paw}</defs>
+    <g fill="#984622" opacity=".82"><use href="#paw" transform="translate(159 330) rotate(-25)"/><use href="#paw" transform="translate(205 363) rotate(-14) scale(.75)"/></g>
+    <g transform="translate(335 323) rotate(-4)" fill="#934226"><path d="M-50 -11L-35 -3Q-5 -29 30 0Q-5 27 -35 3L-50 11Z"/><circle fill="#ffe7b7" cx="15" cy="-3" r="4"/></g>
+    <g transform="translate(466 336) rotate(9)" stroke="#6c341d" stroke-width="5">
+      <path d="M-40 -11L-44 -47L-13 -32Q0 -36 13 -32L44 -47L40 -11Q60 34 0 34Q-60 34 -40 -11Z" fill="#ffb65b" stroke="#fff1cf" stroke-width="15"/>
+      <path d="M-40 -11L-44 -47L-13 -32Q0 -36 13 -32L44 -47L40 -11Q60 34 0 34Q-60 34 -40 -11Z" fill="#ffb65b"/>
+      <path d="M-11 -30L-8 -22M0 -32V-18M11 -30L8 -22" stroke="#b95525" stroke-width="6"/>
+      <path d="M-30 -1Q-22 -10 -15 -1M15 -1Q22 -10 30 -1M-9 8Q-4 16 0 8Q4 16 9 8" fill="none"/>
+    </g>`),
+  cushion: trim(500, 270, `
+    <defs>${flower}</defs>
+    <path d="M86 27Q240 54 408 27L442 195Q263 176 55 198Z" stroke="#fff6ce" stroke-width="4" stroke-dasharray="10 10" fill="none" opacity=".85"/>
+    <g fill="#fff5d3"><use href="#flower" x="353" y="94"/><use href="#flower" x="123" y="123"/></g>
+    <g fill="#be5628"><use href="#flower" transform="translate(391 133) scale(.68)"/><use href="#flower" transform="translate(160 93) scale(.64)"/></g>`),
+  scratcher: trim(460, 132, `
+    <defs>${paw}</defs>
+    <path d="M6 91H454L443 119H17Z" fill="#2b7275" stroke="#633e23" stroke-width="3"/>
+    <path d="M28 105H430" stroke="#ffe2b3" stroke-width="3" stroke-dasharray="11 11"/>
+    <rect x="181" y="83" width="98" height="43" rx="15" fill="#ffe1aa" stroke="#77452a" stroke-width="4"/>
+    <g fill="#9d4827"><use href="#paw" transform="translate(230 106) scale(.74)"/></g>`),
+  tunnel: trim(600, 404, `
+    <defs><path id="star" d="M0 -29L8 -9L29 -8L13 6L18 27L0 16L-18 27L-13 6L-29 -8L-8 -9Z"/></defs>
+    <path d="M306 149Q334 189 366 151A43 43 0 1 1 306 149" fill="#ffdb88" stroke="#674323" stroke-width="4" transform="rotate(-20 332 178)"/>
+    <g fill="#fff0bb"><use href="#star" transform="translate(463 111) rotate(9)"/><use href="#star" transform="translate(505 186) scale(.56)"/><use href="#star" transform="translate(332 96) scale(.5)"/><use href="#star" transform="translate(313 258) scale(.55)"/></g>
+    <path d="M130 88Q124 116 132 160" stroke="#ffdb88" stroke-width="6" fill="none"/>
+    <circle cx="132" cy="177" r="28" fill="#de6341" stroke="#48271c" stroke-width="5"/><path d="M107 173Q132 184 157 173" stroke="#ffecc1" stroke-width="9" fill="none"/>
+    <circle cx="122" cy="162" r="6" fill="#ffcf95"/>`),
+  bed: trim(580, 404, `
+    <path d="M74 328Q285 448 504 328" stroke="#ffedce" stroke-width="6" stroke-dasharray="12 12" fill="none"/>
+    <g transform="translate(390 328) rotate(-10)" stroke="#773420" stroke-width="5">
+      <path d="M-5 1L-34 43L-34 26L-57 30L-31 3M5 1L34 43L34 26L57 30L31 3" fill="#bb3e2f"/>
+      <path d="M0 -8Q-70 -73 -66 -21Q-79 25 -49 20L0 6L49 20Q79 25 66 -21Q70 -73 0 -8Z" fill="#ed704e"/>
+      <path d="M-7 -4L-42 -14M7 -4L42 -14" fill="none"/>
+      <circle cy="-4" r="16" fill="#ffce53"/><path d="M-10 -6H10M0 -4V11"/>
+    </g>`),
+});

@@ -1244,13 +1244,15 @@ body:not(.reduce-shake) .kj-crank span { animation: kj-start 1.06s ease-in-out i
 .mo-shn-car { background-size: cover; background-position: center; }
 .mo-shn-from { background-size: cover; background-position: center; background-color: #0c0f18; }
 .mo-shn-win { overflow: hidden; }
-.mo-shn-run { position: absolute; top: 0; left: -900%; width: 1000%; height: 100%; background-repeat: repeat-x; background-size: 25% 100%; background-position: 0 0; }
-.mo-shn-win.far { -webkit-mask-image: linear-gradient(to bottom, transparent 31%, #000 40%, #000 50%, transparent 60%); mask-image: linear-gradient(to bottom, transparent 31%, #000 40%, #000 50%, transparent 60%); opacity: 0; }
-.mo-shn-win.near { -webkit-mask-image: linear-gradient(to bottom, transparent 43%, #000 55%); mask-image: linear-gradient(to bottom, transparent 43%, #000 55%); opacity: 0; }
-.mo-shn-pole { position: absolute; left: 0; top: -4%; width: 77px; height: 108%; background: linear-gradient(to right, transparent, #1a2236 50%, transparent); filter: blur(10px); opacity: 0; }
-.mo-shn-flick { background: linear-gradient(80deg, transparent 30%, #fff8e633 46%, transparent 60%); mix-blend-mode: soft-light; opacity: 0; }
+.mo-shn-run { position: absolute; inset: 0 0 0 auto; width: 200%; background-repeat: repeat-x; background-size: 1280px 100%; }
+.mo-shn-win.near .mo-shn-run { width: 500%; background-position-x: 380px; }
+.mo-shn-win.skyline { height: 40%; }
+.mo-shn-win.skyline .mo-shn-car { height: 720px; }
+.mo-shn-pole { position: absolute; left: 0; top: -4%; width: 86px; height: 108%; background: linear-gradient(to right, transparent, #1a223644 30%, #1a2236 50%, #1a223644 70%, transparent); opacity: .29; }
+.mo-shn-flick { background: linear-gradient(80deg, transparent 30%, #fff8e61a 46%, transparent 60%); opacity: 0; }
 /* 縦画面の縦の舞台（VPO11）: 車内の絵（1280×720）を k 倍で画面の高さいっぱいに。横の位置と倍率は JS（窓を真ん中に） */
-.mo-shn-view { position: absolute; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+.mo-shn-view { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+.mo-shn-view.arriving::after { content: ""; position: absolute; inset: 85% 0 -1px; background: linear-gradient(transparent, #0b0812); }
 
 /* ===== css/motions/moments.css ===== */
 /* 章の要所の演出（motions/moments.js・#2688 A3・A5・A6・A8） */

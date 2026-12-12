@@ -1,5 +1,6 @@
 import { el } from "../../../core/util.js";
 import { DB } from "../../../core/data.js";
+import { rokuroShape } from "../../../core/rokuro.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { heatDelta, temperatureAfterSteam, careCoolingRate } from "../../../craft/conditions.js";
 import { temperatureBands, usesCraftEquipment, heatPreference } from "../../../craft/temperature-model.js";
@@ -26,6 +27,8 @@ const tips = {
 };
 
 function tip(item) {
+  const shape = rokuroShape(item.id);
+  if (shape && item.family === "phunnel") return tips[`rokuro_${shape}`] + " 葉は中央の穴の周りに詰める。";
   if (tips[item.id]) return tips[item.id];
   const gift = item.gift;
   if (gift?.flavor) {

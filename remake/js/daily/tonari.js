@@ -56,7 +56,11 @@ function shiftNote(forecast = "") {
 // シフト上がりのスミさんの話は、夜の店で読む（店番は昼から夜まで）。勤務札の「新しい話」も、夜に読めるかで見る（照会だけ。時間帯は戻す）
 function sumiStoryAfterShift() {
   const slot = state.slot;
-  try { state.slot = Math.max(slot, 1); return hasNewStory("sumi"); } finally { state.slot = slot; }
+  try {
+    state.slot = Math.max(slot, 1);
+    return hasNewStory("sumi") || bondAfterNext(state, "sumi")?.kind === "story"
+      || !!ch2ShiftTalkDue(state, DB.dialogues, { tsumugiHere: tsumugiAtTonari(state) });
+  } finally { state.slot = slot; }
 }
 /** 勤務札の予報は、フロアの台本を読めてから足す（このメニューの取り込みは増やさない。読めなければ出さないだけ）。 */
 async function fillFloorForecast(card, prefix = "") {
@@ -103,7 +107,8 @@ export function tonariMenu({ talks = [] } = {}) {
     const tsumugiKnown = !!(state.met.tsumugi || state.flags._met_tsumugi || (state.story.tsumugi || 0) > 0);
     const tsumugiPresent = tsumugiAtTonari(state);
     const manager = state.chapter >= 5;
-    const customerStory = state.visitedDay.tonari_customer !== state.day && tsumugiPresent && hasNewStory("tsumugi");
+    const customerStory = state.visitedDay.tonari_customer !== state.day && tsumugiPresent
+      && (hasNewStory("tsumugi") || bondAfterNext(state, "tsumugi")?.kind === "story");
     const shiftStory = state.visitedDay.tonari_baito !== state.day && sumiStoryAfterShift();
     const pickIt = (value) => { retire(root); resolve(value); };
     // 今日もう済ませた行動は押せない札にして理由を見せる（押すとメニューが閉じて地図へ戻っていた・#3555）。
@@ -136,7 +141,7 @@ export function tonariMenu({ talks = [] } = {}) {
         // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう
         strawberryTrialOpen() ? opt("苺を試す（まかない）", "試煙会の苺で一台。熱だけ確かめる", "strawberry", "tonari-strawberry") : null,
         shiftCard,
-        ...talks.map(({ id, label }) => opt(label, "", id, id)),
+        ...talks.map(({ id, label, hasNew }) => opt(label, `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
         hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
           ? "参加3000円。3投を一緒に楽しむ"
           : "参加には3000円と体力が必要。先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
@@ -441,10 +446,12 @@ async function afterShiftSumiTalk(owner, signal) {
   } else {
     // ♥5の締めくくりの後（#3693）: 定型の一言の代わりに、スミさんの♥5後の場面を一度ずつ。読み終えたら短い汎用（core/bond-after.js）。
     // 報酬はいつものバイト上がりと同じ（増やさない）。台本を読めなければ定型の一言へ戻す。中断したら既読にせず、次の上がりで読み直す。
+    // 読み切った後の短い反復で、第2章だけのシフトの話を塞がない。
     let after = bondAfterNext(state, "sumi");
     if (after) { try { await loadBondAfterScenes(DB); } catch { after = null; } }
     if (!current()) return false;
-    const ch2Talk = after ? null : ch2ShiftTalkDue(state, DB.dialogues, { tsumugiHere: tsumugiAtTonari(state) });
+    const ch2Talk = after?.kind === "story" ? null : ch2ShiftTalkDue(state, DB.dialogues, { tsumugiHere: tsumugiAtTonari(state) });
+    if (ch2Talk) after = null;
     const result = await play(after?.scene || ch2Talk || "remake_sumi_after_shift", { bg: TONARI_BG, signal });
     if (!current() || result?.cancelled) return false;
     if (result) {

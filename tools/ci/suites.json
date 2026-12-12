@@ -627,6 +627,12 @@
       "run": ["node remake/test/ch5_catering.mjs"]
     },
     {
+      "id": "battle-trial-5161",
+      "title": "Rival 1-on-1 battle map entry trial (?battle=1): unlock after the DAY7 Naru match or a first shop visit, closed-day and taste-loss reasons, NEW mark, save untouched (#5161)",
+      "kind": "quick",
+      "run": ["node remake/test/battle_trial.mjs"]
+    },
+    {
       "id": "ch5-shop-stamps-mgr",
       "title": "Chapter-5 shop stamp book: shops always on the ch5 maps, one stamp per shop, region/full kuji tickets, no money, NG+ reset and #2455 (MGR)",
       "kind": "quick",
@@ -934,35 +940,35 @@
     },
     {
       "id": "ichidai-rules",
-      "title": "Card game Ichidai Shobu: data matches the rulebook, kits are legal, scoring and coal rules, CPU-vs-CPU matches finish without illegal moves (ICG)",
+      "title": "Ichidai Shobu: portrait duel scoring, deck and CPU simulations, paper rulebook compatibility, dialogue and artwork",
       "kind": "quick",
-      "run": ["node remake/test/ichidai_rules.mjs", "node remake/test/ichidai_lines.mjs", "python3 remake/tools/build_ichidai_art.py --check"]
+      "run": ["node remake/test/ichidai_duel.mjs", "node remake/test/ichidai_rules.mjs", "node remake/test/ichidai_lines.mjs", "python3 remake/tools/build_ichidai_art.py --check"]
     },
     {
       "id": "ichidai",
-      "title": "Card game Ichidai Shobu: standalone page (setup, embers, prep, serve, judge, help, quit, touch) and the in-game tonari entry (off by default, record saved, no time used, cards in the adopted design: signs, big-card face, leaf names) (ICG)",
+      "title": "Ichidai Shobu: standalone match, predictions, exchanges, results, rematch and isolation from story saves",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai.css", "remake/css/ichidai-skin-signs.css", "remake/css/ichidai-lines.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai.mjs"]
     },
     {
       "id": "ichidai-phone-text",
-      "title": "Card game Ichidai Shobu on a landscape phone (844x390 / 846x393): text size, tap size, no clipped names after the table settles, leaf names clear of the pile count, help sheet and long VS names (#3557, #4613)",
+      "title": "Ichidai Shobu: portrait text and tap sizes, 2 and 4 seats, long VS names, centered desktop table and rotation",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/core/stage-fit.js", "remake/test/browser/ichidai_phone_text.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/core/side-area.js", "remake/test/browser/ichidai_phone_text.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai_phone_text.mjs"]
     },
     {
       "id": "ichidai-modes",
-      "title": "Card game Ichidai Shobu: the guide (turn flow, goal, next-step hints, automatic cooling, burn-out marks, prep tray captions) and the four-player table (rival faces, lines, target choice, this round's judge card, ranking) and the intro match (pre-packed bowl, coals only, no votes) (ICG52-57, ICG67)",
+      "title": "Ichidai Shobu: setup, intro, four players, hint switch, cancel, double vote and URL options",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai.css", "remake/css/ichidai-skin-signs.css", "remake/css/ichidai-lines.css", "data/dialogue/ichidai_lines.json", "remake/test/browser/ichidai_modes.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "data/dialogue/ichidai_lines.json", "remake/test/browser/ichidai_modes.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai_modes.mjs"]
     },
     {
@@ -5956,12 +5962,14 @@
     },
     {
       "id": "purikura-studio",
-      "title": "プリクラの自分でらくがき（VPO22〜VPO24）: 背景をえらんでね♪からコマごとに柄を敷き、らくがきタイムの残り時間・プリント中♪。縦持ちは縦の舞台・横持ちはステージに収まり、文字（キーボード・書体・色・ふち）・スタンプ（ずらす・大きさ・消す）・ペン・1つ戻すが効く。2回目からの撮影の受け取りで描き直し・おまかせに戻すができ、記録とギャラリーに自分の落書きが残る",
+      "title": "縦画面のプリクラ。スタートから壁紙選び・撮影・指でのらくがきと拡大・文字の編集・スタンプ・印刷まで。おまかせと描き直し、受け取り時の料金、記録とギャラリーを確認",
       "kind": "browser",
       "weight": 0.4,
       "timeout": 4,
       "paths": [
         "remake/js/daily/purikura-studio.js",
+        "remake/js/daily/purikura-gestures.js",
+        "remake/js/daily/purikura-zoom.js",
         "remake/js/core/purikura-doodle.js",
         "remake/js/core/purikura-photo.js",
         "remake/js/core/purikura-data.js",

@@ -177,7 +177,8 @@ function spotHasNew(entry) {
     return firstScenes(entry.place).length > 0 || nextTalk(entry.place, { once: true }) !== null;
   if (entry.place === "naru") return nextTalk("naru", { once: true }) !== null;
   if (entry.place === "practice") return nextTalk("practice", { once: true }) !== null;
-  if (entry.place === "longlong") return longlongHasNew(state, affinityLevel(LONGLONG_CHAR)) || finaleAtVisit(LONGLONG_CHAR);
+  if (entry.place === "longlong") return longlongHasNew(state, affinityLevel(LONGLONG_CHAR)) || finaleAtVisit(LONGLONG_CHAR)
+    || bondAfterNext(state, LONGLONG_CHAR)?.kind === "story";
   if (entry.place === "inn") return innToolCareDue() || innTrialDue(state) || rehearsalDue(state)
     || companionTimeOpen(state); // 同行した恋人と過ごせる日（BLC08）
   return false;
@@ -227,10 +228,10 @@ export function chapterFourDubaiSpots() {
 }
 
 /** 行き先の次の会話。once は一巡したら出さない（なると会う・練習会場の初回）。 */
-function nextTalk(place, { once = false } = {}) {
+function nextTalk(place, { once = false, offset = 0 } = {}) {
   const pool = (TALKS[place] || []).filter(id => DB.dialogues[id]?.lines?.length);
   if (!pool.length) return null;
-  const count = state.flags[TALKS_FLAG]?.[place] || 0;
+  const count = (state.flags[TALKS_FLAG]?.[place] || 0) + offset;
   if (once && count >= pool.length) return null;
   // なると会う: 期限のある3本（NARU_TALK_DEADLINES）を読んだ後は、追加の小会話だけを巡回する。1本目の「時差」の話へ戻らない（#3097）
   const fixed = place === "naru" ? NARU_TALK_DEADLINES.length : 0;
@@ -796,6 +797,14 @@ async function visitPlace(entry, io, owner) {
   const done = CH4_FREE_SCENE_IDS.includes(talk) ? await keepDailyHud(() => io.readAndCommit(talk))
     : await readPlain(talk, TALK_BG[talk] || CH4_SCENE_BG[talk] || entry.preview, owner);
   if (!done || state !== owner) return false;
+  // ドバイの自由行動は12日。近い場所を続けて歩ける小話は初読時だけ一度に二本。
+  // 最初の3本の期限・既存の既読数はそのまま。後半で中断したら行動も記録も確定しない。
+  const next = ["ch4_naru_dubai_4", "ch4_naru_dubai_8", "ch4_naru_dubai_10", "ch4_naru_dubai_13"].includes(talk)
+    ? nextTalk("naru", { once: true, offset: 1 }) : null;
+  if (next) {
+    if (!await readPlain(next, TALK_BG[next] || entry.preview, owner) || state !== owner) return false;
+    countTalk(entry.place);
+  }
   countTalk(entry.place);
   if (cafe && !orderFirst && !SMOKED_IN_SCENE.includes(talk)) return orderAtCafe(entry, owner);
   return true;

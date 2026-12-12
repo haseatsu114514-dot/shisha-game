@@ -11,7 +11,6 @@ const gameScenes = {
   ".camel-game": "camel",
   ".desert-ride": "desert",
   ".dj-frame": "dj",
-  ".rokuro-frame": "rokuro",
   ".tonari-floor": "floor",
   ".trpg-root": "trpg",
   ".tetsuko-time": "tetsuko",

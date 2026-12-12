@@ -1,65 +1,124 @@
-// カードゲーム「一台勝負」の試遊ページ（remake/ichidai.html）。本編の保存は読み書きしない。
-// ?kit=a&tournament=practice&level=1 で設定の画面をとばす。?pilot=cpu&speed=8 で自分の席もCPUが打つ（ブラウザテスト用）。
-// ?seed=123 で同じ対戦を再現する。
-// ?assist=0 で、ガイド（次にすることの案内・自動で冷める）を切って始める（画面の右上の「ガイド」でも切り替えられる）。
-// ?players=4 で4人対戦（1:1:1:1。相手はスミさん・なる・アダム）。設定の画面の「人数」でも選べる。
-// ?skin=a で、見た目の案 css/ichidai-skin-a.css を重ねて見比べる（デザインの検討用。docs/design/card_game/card_design_brief.md）。
-// ?versus=4 で、対戦前の「VS」演出だけを人数を変えて見る（2〜4人。?versus=hajime,sumi,naru,adam のようにキャラIDでも指定できる）。
+// 「一台勝負」単体版。対戦記録はこのページを開いている間だけ。
 import { el } from "./core/util.js";
-import { initStageFit } from "./core/stage-fit.js";
 import { initSideArea } from "./core/side-area.js";
 import { calmFlash } from "./core/transition-kit.js";
-initStageFit(document.getElementById("stage"));
-initSideArea({ stage: document.getElementById("stage"), standalone: true }); // 左右の余白の煙と縁（YHK）
+import { unlockAudio } from "./core/audio.js";
 import { runIchidai, ICHIDAI_TITLE } from "./minigames/ichidai.js";
-import { SE, unlockAudio } from "./core/audio.js";
+import { artUrl } from "./minigames/ichidai-art.js";
+import { DECKS, TOURS } from "./minigames/ichidai-duel.js";
+import { button, showHelp } from "./minigames/ichidai-help.js";
+import { portrait } from "./minigames/ichidai-preload.js";
+import { playVersus } from "./minigames/ichidai-versus.js";
+
+initSideArea({ stage: document.getElementById("stage"), standalone: true });
 window.addEventListener("pointerdown", unlockAudio);
 window.addEventListener("keydown", unlockAudio);
 const host = document.getElementById("ichidai-app");
 const params = new URLSearchParams(location.search);
-const record = { wins: 0, losses: 0, draws: 0 };
-// 4人対戦の相手（先頭は1対1の相手）
+if (!/^[a-z0-9_]{1,24}$/.test(params.get("face") || "")) params.delete("face");
+const settings = { assist: params.get("assist") !== "0" };
 const RIVALS = [{ id: "sumi", name: "スミさん" }, { id: "naru", name: "なる" }, { id: "adam", name: "アダム" }];
-const skin = /^[a-z0-9-]{1,24}$/.test(params.get("skin") || "") ? params.get("skin") : null;
-if (skin) document.head.append(el("link", { rel: "stylesheet", href: `css/ichidai-skin-${skin}.css` }));
+const sample = [{ id: "hajime", name: "はじめ", sub: "" }, ...RIVALS];
+const speed = Math.max(0.1, Math.min(50, Number(params.get("speed")) || 1));
+const levels = ["やさしい", "ふつう", "つよい"];
+const record = { wins: 0, losses: 0, draws: 0 };
+const config = {
+  kit: DECKS.find((d) => d.id === params.get("kit"))?.id || "s1",
+  tournament: TOURS.find((t) => t.id === params.get("tournament"))?.id || "practice",
+  level: ["0", "1", "2"].includes(params.get("level")) ? Number(params.get("level")) : 1,
+  opponentKit: params.get("foe"), players: params.get("players") === "4" ? 4 : 2,
+};
+let last = null;
 
-function menu(outcome = null) {
-  for (const g of outcome?.games || []) { if (g.winner === 0) record.wins++; else if (g.winner == null) record.draws++; else record.losses++; } // 4人対戦は、1位でなければ負け
-  const start = async ({ tutorial = false } = {}) => {
-    try { SE.select(); } catch { /* 音は無くても遊べる */ }
-    buttons.forEach((b) => { b.disabled = true; });
-    const config = params.has("kit") ? { kit: params.get("kit"), tournament: params.get("tournament") || "practice", level: Number(params.get("level") ?? 1), opponentKit: params.get("foe") || undefined, players: params.get("players") === "4" ? 4 : 2 } : null;
-    try {
-      const result = await runIchidai({ host, config, tutorial, pilot: params.get("pilot"), speed: Number(params.get("speed")) || 1,
-        seed: params.has("seed") ? Number(params.get("seed")) : null, skin, opponentKit: params.get("foe"), opponent: { id: params.get("face") || "sumi", name: params.get("name") || "スミさん" },
-        opponents: params.has("face") ? null : RIVALS, assist: params.get("assist") !== "0", reducedMotion: calmFlash() });
-      menu(result);
-    } catch (error) { console.error(error); menu(null); }
+async function start(intro = false) {
+  const outcome = await runIchidai({
+    host, settings, speed, pilot: params.get("pilot"), seed: params.has("seed") ? Number(params.get("seed")) : null,
+    config: intro ? { ...config, tournament: "intro" } : config, reducedMotion: calmFlash(),
+    opponent: { id: params.get("face") || "sumi", name: params.get("name") || "スミさん" },
+    opponents: RIVALS,
+  });
+  for (const g of outcome.games) {
+    if (g.winner === 0) record.wins++;
+    else if (g.rank === 1) record.draws++;
+    else record.losses++;
+    last = g;
+  }
+  menu();
+}
+
+function setup() {
+  const field = (key, title, options) => {
+    const select = el("select", { dataset: { test: "ichi-" + key } },
+      options.map((item) => el("option", { value: item.id, selected: config[key] === item.id, text: item.name })));
+    const note = el("span");
+    const update = () => { note.textContent = options[select.selectedIndex].description || ""; };
+    select.addEventListener("change", update);
+    update();
+    return el("label.ichi-field", [el("b", title), select, note]);
   };
-  const play = el("button.btn.primary", { type: "button", text: "対戦する（遊び方から）", dataset: { test: "ichi-menu-start" }, onclick: () => start({ tutorial: true }) });
-  const quick = el("button.btn", { type: "button", text: "すぐ対戦する", dataset: { test: "ichi-menu-quick" }, onclick: () => start() });
-  const buttons = [play, quick];
-  const last = outcome?.last;
-  host.replaceChildren(el("div.ichi-menu", [
-    el("p", { text: "カードゲーム（試遊ページ）" }),
-    el("h1", { text: ICHIDAI_TITLE }),
-    el("p", { text: "葉を詰め、炭で熱を保ち、審査員の一口を競う。吸い方は、めくるまで分からない。" }),
-    el("p", { dataset: { test: "ichi-menu-result" }, text: last ? `前回：${last.winner === 0 ? "勝ち" : last.winner == null ? "引き分け" : last.players > 2 ? `${last.rank}位` : "負け"}（${last.scores.join(" 対 ")}）／ ${record.wins}勝 ${record.losses}敗` : "まだ対戦していない" }),
-    ...buttons,
+  const form = el("section.ichi-setup", [
+    el("h2.ichi-heading", "対戦設定"),
+    el("div.ichi-form", [
+      field("players", "対戦人数", [{ id: 2, name: "2人戦　スミさんと対決" }, { id: 4, name: "4人戦　スミ・なる・アダム" }]),
+      field("level", "相手の強さ", levels.map((name, id) => ({ id, name }))),
+      field("kit", "自分のデッキ", DECKS),
+      field("tournament", "大会", TOURS),
+    ]),
+    el("div.ichi-actions", [
+      button("setup-back", "戻る", menu),
+      button("setup-start", "対戦を始める", () => {
+        for (const el of form.querySelectorAll("select")) {
+          const key = el.dataset.test.slice(5);
+          config[key] = typeof config[key] === "number" ? Number(el.value) : el.value;
+        }
+        start();
+      }, "gold"),
+    ]),
+  ]);
+  host.replaceChildren(form);
+}
+
+function sampleButton() {
+  const raw = params.get("versus") || "";
+  const players = /^[234]$/.test(raw) ? sample.slice(0, Number(raw)) :
+    raw.split(",").filter((id) => /^[a-z0-9_]{1,24}$/.test(id)).slice(0, 4)
+      .map((id) => sample.find((p) => p.id === id) || { id, name: id });
+  if (players.length < 2) return null;
+  return button("menu-versus", "VS演出を見る", async () => {
+    const screen = host.firstElementChild;
+    screen.inert = true;
+    await playVersus({ host, players, speed, reducedMotion: calmFlash() });
+    screen.inert = false;
+  });
+}
+
+function menu() {
+  const fan = ["heat_in", "duel", "blow"].map((id) =>
+    el("span.ichi-cover-card", el("img", { src: artUrl("card", id), alt: "", draggable: false })));
+  host.replaceChildren(el("section.ichi-menu", [
+    el("div.ichi-cover", { "aria-hidden": "true" }, [
+      el("div.ichi-cover-art", [portrait("hajime", "serious"), portrait("sumi", "smile")]),
+      el("div.ichi-fan", fan),
+    ]),
+    el("div.ichi-title", [
+      el("p.ichi-brand", "水煙前線　- EN:CODE -"),
+      el("h1", ICHIDAI_TITLE),
+      el("p.ichi-catch", "熱を読み、香りを重ねる。七口の勝負。"),
+    ]),
+    el("div.ichi-menu-buttons", [
+      button("menu-quick", [el("strong", "すぐ対戦"), el("small", config.players + "人戦　／　" + levels[config.level])], () => start(params.get("tournament") === "intro"), "gold"),
+      el("div.ichi-pair", [
+        button("menu-start", "対戦設定", setup),
+        button("menu-intro", "入門の三口", () => start(true)),
+      ]),
+      sampleButton(),
+      el("div.ichi-foot", [
+        button("menu-help", "？　遊び方", () => showHelp(host, settings), "quiet"),
+        el("span", { dataset: { test: "ichi-menu-result" }, text: last ?
+          "前回 " + last.scores.join(" 対 ") + "\n" + (last.winner === 0 ? "勝ち" : last.rank === 1 ? "引き分け" : last.players === 4 ? last.rank + "位" : "負け") +
+          "　" + record.wins + "勝 " + record.losses + "敗 " + record.draws + "分" : "初めての方は「入門の三口」へ" }),
+      ]),
+    ]),
   ]));
 }
 menu();
-
-// VS演出の見本（4人の並びは、まだ対戦そのものが無いので、ここで見る）
-if (params.has("versus")) {
-  const SAMPLE = [["hajime", "はじめ"], ["sumi", "スミさん"], ["naru", "なる"], ["adam", "アダム"]], raw = params.get("versus");
-  const players = /^[234]$/.test(raw) ? SAMPLE.slice(0, Number(raw)).map(([id, name]) => ({ id, name }))
-    : raw.split(",").filter((id) => /^[a-z0-9_]{1,24}$/.test(id)).slice(0, 4).map((id) => ({ id, name: SAMPLE.find((x) => x[0] === id)?.[1] || id }));
-  const show = async () => {
-    const { playVersus } = await import("./minigames/ichidai-versus.js");
-    await playVersus({ host, players, speed: Number(params.get("speed")) || 1, reducedMotion: calmFlash() });
-  };
-  if (players.length >= 2) {
-    host.querySelector(".ichi-menu")?.append(el("button.btn", { type: "button", text: `VS演出を見る（${players.length}人）`, dataset: { test: "ichi-menu-versus" }, onclick: show }));
-  }
-}

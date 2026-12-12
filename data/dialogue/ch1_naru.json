@@ -188,19 +188,14 @@
           "text": "口に入れた時と、吐いた後でどう変わるか。そこまでイメージして作るのが、面白いんだ"
         },
         {
-          "type": "choice",
-          "prompt": "お菓子の組み立てについて聞かれている",
-          "id": "naru_first_nose",
-          "choices": [
-            {
-              "text": "お菓子から考えるんですね",
-              "next": "nose_wow"
-            },
-            {
-              "text": "（そんな作り方もあるのか）",
-              "next": "nose_bitter"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "お菓子の後味まで、煙にするんですね……！"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "そうそう。思った通りにならない時もあるけど、それも次のヒントになる"
         },
         {
           "speaker": "naru",
@@ -320,30 +315,6 @@
           {
             "type": "set_flag",
             "flag": "naru_first_bluff"
-          }
-        ],
-        "nose_wow": [
-          {
-            "speaker": "hajime",
-            "face": "surprise",
-            "text": "お菓子の後味まで、煙にするんですね……！"
-          },
-          {
-            "speaker": "naru",
-            "face": "smile",
-            "text": "そうそう。思った通りにならない時もあるけど、それも次のヒントになる"
-          }
-        ],
-        "nose_bitter": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（俺はフレーバーの名前から選んでた。完成した味を、先に思い浮かべるのか）"
-          },
-          {
-            "speaker": "naru",
-            "face": "smile",
-            "text": "難しく考えなくていい。お前が好きな菓子から、試してみろよ"
           }
         ],
         "early_lime_exchange": [

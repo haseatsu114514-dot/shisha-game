@@ -80,7 +80,8 @@ export const PROP_ARRIVAL_BONUS = .1;
 export const BOND_ARRIVAL_STEP = .04;
 export const MAX_ARRIVAL = .98;
 
-const lookalike = cat => !!(cat.friend || cat.afterGathering);
+// 抽選・来客の札・図鑑は同じレア枠を見る。
+export const isRareVisitor = cat => !!(cat?.friend || cat?.afterGathering);
 export function visitorYard(record, random, value) {
   const familiar = new Set(VISITORS.filter(cat => cat.friend && hasMetCharacter(value, cat.friend)).map(cat => cat.friend));
   return { record, random, familiar, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false,
@@ -127,7 +128,7 @@ export function offerVisitorApple(session) {
 function arrive(session, cat) {
   const yard = session.yard;
   if (!yard.seen.has(cat.id)) {
-    if (lookalike(cat) && !yard.record.visits[cat.id]) yard.firstLookalike = cat;
+    if (isRareVisitor(cat) && !yard.record.visits[cat.id]) yard.firstLookalike = cat;
     yard.record.visits[cat.id] = (yard.record.visits[cat.id] || 0) + 1;
     yard.seen.add(cat.id);
   }
@@ -140,8 +141,8 @@ function pickGuest(session, prop = null, rareRate = catMeal("usual").rare) {
   const props = Object.values(session.props);
   const away = VISITORS.filter(cat => (cat.id !== "kitten" || record.visits.kitten) &&
     (!cat.afterGathering || record.gathered) && !guests.some(guest => guest.id === cat.id));
-  const rare = away.filter(lookalike);
-  const ordinary = away.filter(cat => !lookalike(cat) && (!prop || cat.likes.includes(prop)));
+  const rare = away.filter(isRareVisitor);
+  const ordinary = away.filter(cat => !isRareVisitor(cat) && (!prop || cat.likes.includes(prop)));
   // 似顔猫だけがレア枠。好きな遊具は、枠が当たったあとに誰が来るかの重みに使う。
   const pool = random() >= 1 - rareRate && rare.length ? rare : ordinary;
   return weightedGuest(pool, props, prop, record, random);
@@ -229,9 +230,9 @@ export function callVisitors(session) {
   if (!canMeetVisitors(session)) return null;
   const yard = session.yard;
   if (!knowsVisitors(session)) return welcomeFirstVisitor(session, true);
-  const regulars = VISITORS.filter(cat => !lookalike(cat) && regularVisitor(yard.record.visits[cat.id]));
+  const regulars = VISITORS.filter(cat => !isRareVisitor(cat) && regularVisitor(yard.record.visits[cat.id]));
   if (regulars.length && yard.random() >= 23 / 24) {
-    const rareRegulars = VISITORS.filter(cat => lookalike(cat) && (!cat.afterGathering || yard.record.gathered) && regularVisitor(yard.record.visits[cat.id]));
+    const rareRegulars = VISITORS.filter(cat => isRareVisitor(cat) && (!cat.afterGathering || yard.record.gathered) && regularVisitor(yard.record.visits[cat.id]));
     if (rareRegulars.length) regulars.push(rareRegulars[Math.floor(yard.random() * rareRegulars.length)]);
   }
   if (regulars.length >= 2) {

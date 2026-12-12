@@ -521,9 +521,11 @@
           "next_false": "other"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "あんちゃん。炭は裏まで見ますぜ"
+          "type": "condition",
+          "condition_type": "finale_seen",
+          "char_id": "kumicho",
+          "next_true": "after_cup",
+          "next_false": "before_cup"
         },
         {
           "speaker": "hajime",
@@ -546,6 +548,13 @@
           "text": "（舌は当てにならない。煙の白さと、ホースの重さと、手の熱で見る）"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_light_smoke_first",
+          "next_true": "light_smoke",
+          "next_false": "light_heat_check"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "隣で、あげはが迷いなくトングをそろえた。つられて、俺の指に力が入る。"
@@ -558,6 +567,20 @@
         }
       ],
       "branches": {
+        "before_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "あんちゃん。炭は裏まで見ますぜ"
+          }
+        ],
+        "after_cup": [
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "兄弟。炭は裏まで見ますぜ"
+          }
+        ],
         "strawberry_gentle": [
           {
             "speaker": "hajime",
@@ -631,6 +654,28 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（……来てくれたんだ）"
+          }
+        ],
+        "light_heat_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch2_light_heat_first",
+            "next_true": "light_heat"
+          }
+        ],
+        "light_smoke": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（軽めを頼まれた夜は、煙の量から見た。今日も、そこから）"
+          }
+        ],
+        "light_heat": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（軽めを頼まれた夜は、温度から見た。今日も、そこから）"
           }
         ]
       }
@@ -875,6 +920,13 @@
         {
           "type": "condition",
           "condition_type": "flag",
+          "flag": "_ch2_score_guest_kept",
+          "next_true": "guest_kept_memory",
+          "next_false": "guest_deleted_check"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
           "flag": "_ch2_samechan_judge",
           "next_true": "farewell_guest",
           "next_false": "farewell_legacy"
@@ -988,6 +1040,28 @@
             "speaker": "samechan",
             "face": "smile",
             "text": "票の話はここまでじゃ。店なら、先に水を出しておくぞ"
+          }
+        ],
+        "guest_deleted_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch2_score_guest_deleted",
+            "next_true": "guest_deleted_memory"
+          }
+        ],
+        "guest_kept_memory": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スマホの採点表に、空いたままの「客」の欄がある。そこに書けることを、まだ持っていない。"
+          }
+        ],
+        "guest_deleted_memory": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "採点表に一度だけ打って消した、「客」の一字を思い出した。"
           }
         ]
       }

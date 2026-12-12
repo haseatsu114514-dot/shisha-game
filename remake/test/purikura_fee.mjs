@@ -40,7 +40,16 @@ async function fixture() {
  ]);
  const modules=new Map(ports);
  const real=['chapters/ch2-purikura.js','core/keepsakes.js','core/minto-cheki-data.js','core/purikura-data.js','core/travel-budget.js','core/purikura-photo.js','core/purikura-doodle.js','core/purikura-character-stamps.js','core/purikura-key-data.js','core/rules.js','core/ryuji-visit.js','core/chapter-clock.js'];
- for(const p of real)modules.set(p,new vm.SourceTextModule(read(p),{context:ctx,identifier:p}));
+ // 縦のプリ機を操作する部分だけを制御する。実際の写真・料金・中断の判定は本編と同じ。
+ const studio=fixed("daily/purikura-studio.js",{openPurikuraStudio:async ({title,signal,renderPhoto,receiveLabel})=>{
+  const received=await ports.get("core/ui.js").namespace.modal({title,signal,body:renderPhoto(null),
+   options:[{test:"purikura-receive",label:receiveLabel,value:true}]});
+  return received===true?null:false;
+ }});
+ await studio.link(()=>{});await studio.evaluate();
+ for(const p of real)modules.set(p,new vm.SourceTextModule(read(p),{context:ctx,identifier:p,importModuleDynamically:async s=>{
+  assert.equal(s,"../daily/purikura-studio.js");return studio;
+ }}));
  const money=read('core/stats.js').match(/export function addMoney\(n, \{ shishaShop = false \} = \{\}\) \{[\s\S]*?\n\}/)?.[0];assert(money,'actual addMoney source');
  modules.set('core/stats.js',new vm.SourceTextModule('import {state} from "./state.js";import {MAX_MONEY} from "./rules.js";import {emit} from "./bus.js";\n'+money,{context:ctx,identifier:'core/stats.js'}));
  const main=modules.get('chapters/ch2-purikura.js');

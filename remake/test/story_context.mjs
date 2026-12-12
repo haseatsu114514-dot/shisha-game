@@ -55,9 +55,16 @@ for (const value of [state(2), state(2,'cleared'), state(3)]) {
       const text=rows.map(row=>row.text || '').join('\n');
       assert.doesNotMatch(text,/昔は組を張って|昔の組|足は洗った|カタギの範囲|隠したまま同じ舞台|昔のことを自分から話して/,id);
       if(id==='ch2_tournament_entrance') assert.match(text,/今日は、いち職人として来た。文句なら、俺の煙に言いな/);
-      if(id==='ch2_kumicho_fourth' && tournamentFinished(value,2)) {
-        assert.match(text,/職人として来たって言ってましたね/);
-        assert.match(text,/それ以上は、まだ分からない/);
+      // 素性を聞くかは2択（#5225）。聞いた時だけ、大会後は入場の名乗りを返す。聞かなければ問いそのものが出ない
+      if(id==='ch2_kumicho_fourth' && rows.some(row=>row.text==='思い切って、聞いてみる')) {
+        if (tournamentFinished(value,2)) {
+          assert.match(text,/職人として来たって言ってましたね/);
+          assert.match(text,/それ以上は、まだ分からない/);
+        } else assert.match(text,/本当にヤクザなんですか/);
+      }
+      if(id==='ch2_kumicho_fourth' && rows.some(row=>row.text==='何も聞かずに、煙を吸う')) {
+        assert.doesNotMatch(text,/ヤクザなんですか|職人として来たって/);
+        assert.match(text,/煙だけでいい気がした/);
       }
     }
   }
@@ -150,6 +157,21 @@ for(const seen of [false,true]) {
     else {assert.doesNotMatch(text,/約束、覚えてたか/);assert.match(text,/今日はお前の一台/);}
   }
 }
+// 第5章では、スタッフになったつむぎと帰国後の挨拶を済ませたみんと。昔の話を始め直さず、選択・記憶・贈り物は残す。
+for (const id of [...VISIT_SEQ.tsumugi, 'ch1_tsumugi_pink_smoke', 'ch1_tsumugi_bond_finale', 'ch1_minto_first']) {
+  const then = state(1), now = state(5);
+  for (const v of [then,now]) Object.assign(v.flags,{_delivery_minto:true,_tsumugi_contest_research:true,_tsumugi_contest_art_seen:true});
+  const earlier = paths(id,then), later = paths(id,now);
+  assert.equal(earlier.length,later.length,id);
+  later.forEach((rows,i) => {
+    const text = rows.map(row => row.text || '').join('');
+    assert.doesNotMatch(text,/常連のつむぎ|寡黙な常連客|応募の絵に入ってます|スミさんに断って|配達してくれた|初ご来店|初めてのお客様/,id);
+    assert.deepEqual(effects(rows),effects(earlier[i]),id);
+    if (id === 'ch1_tsumugi_fifth') assert.match(text,/応募の夜に見せてもらった絵/);
+  });
+}
+for (const rows of paths('ch1_tsumugi_second',state(5)))
+  assert(!rows.some(line => line.flag === '_tsumugi_contest_research'), '取材の旗がない保存でも過去の応募を始め直さない');
 // Audit every connected chapter-1 affinity stage, including choice branches and prior knowledge.
 for (const id of Object.values(VISIT_SEQ).flat()) for(const known of [false,true]) {
   for(const rows of paths(id,state(3,'daily'),known)) {

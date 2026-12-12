@@ -73,8 +73,8 @@ export class DJSfx {
       else if (r === 'B') this.tone({ type: 'triangle', from: 900, to: 700, at, dur: .05, gain: S.click });
       else this.down(at);
     } else if (name === 'pick') {
-      if (arg.rating === '◎') { this.up(at); this.sample('cheer', { gain: S.cheer.pickGreat, at, rate: 1.12 }); }
-      else if (arg.rating === '○') this.tone({ type: 'triangle', from: 900, to: 700, at, dur: .05, gain: S.click });
+      if (arg.route === 'floor') { this.up(at); this.sample('cheer', { gain: S.cheer.pickGreat, at, rate: 1.12 }); }
+      else if (arg.route === 'challenge') this.tone({ type: 'triangle', from: 900, to: 700, at, dur: .05, gain: S.click });
       else this.down(at);
     } else if (name === 'finish') {
       const r = arg.rank; this.impact(at, S.impact, true);

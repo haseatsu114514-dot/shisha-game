@@ -132,7 +132,7 @@ export const noorFinaleWaiting = value => noorStoriesDone(value) && !value?.fina
   && !!value?.flags?.[questionDoneKey(DESERT_GUIDE)] && noorHeart(value) >= 5;
 /** 締めくくりで恋愛を選び、まだ告白の返事をしていない（次の砂丘はツアー代なしで、夕日で告白）。 */
 export const noorConfessionWaiting = value => value?.finales?.[DESERT_GUIDE]?.route === "romance"
-  && !(value.lovers || []).includes(DESERT_GUIDE) && !value.flags?.[`_friend_${DESERT_GUIDE}`];
+  && !value.flags?._story_shuraba_unresolved && !(value.lovers || []).includes(DESERT_GUIDE) && !value.flags?.[`_friend_${DESERT_GUIDE}`];
 
 /** 読める物語の先頭。締めくくりの後に過去の恋愛の前振りを再生しない。告白の日数条件にはしない。 */
 export function noorStoryDue(value) {

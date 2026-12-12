@@ -12,7 +12,9 @@ import * as desertRules from "../js/chapters/ch4-desert-progress.js";
 import { recordShopStamp, shopStampsProgress } from "../js/chapters/ch5-shop-stamps-model.js";
 import { chapterFiveTalkIds } from "../js/chapters/ch5-talks.js";
 import * as longlongRules from "../js/chapters/ch4-longlong.js";
-import { CH5_FIRST_TALKS } from "../js/chapters/ch5-first-talks.js";
+import { newState } from "../js/core/state.js";
+import { advanceToChapterFive, completeChapterFiveScene, CH5_PROLOGUE } from "../js/chapters/ch5-progress.js";
+import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "../js/chapters/ch5-first-talks.js";
 
 const text = rel => readFileSync(new URL(rel, import.meta.url), "utf8");
 const plainOf = value => JSON.parse(JSON.stringify(value)); // vm の中で作られた値を、この試験の側の素の値へ写す
@@ -222,7 +224,15 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
 // ---- 第5章の地元: 通い店と tonari の任意の会話 --------------------------------------------------------------
 {
   const shops = await load("chapters/ch5-shops.js", {
-    get state() { return state; }, chapterFiveTalkIds, CH5_FIRST_TALKS,
+    get state() { return state; }, chapterFiveTalkIds, CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag, ...bondAfter,
+    finaleAtVisit: id => state.affinity?.[id] >= 66 && !state.finales?.[id],
+    playFinale: async (id, options) => {
+      assert.equal(options.deferSave, true);
+      if (cancelNext) { cancelNext = false; return false; }
+      state.finales[id] = { chapter: 5, route: "friend" };
+      state.owned.push("suyaki_" + id);
+      return true;
+    },
     SPOTS: [{ id: "naru", cost: 3000, stamina: -16 }], VISIT_BG: { naru: "bg_naru_shop" },
     CHAR_STAT: { naru: "insight" }, PREPARATION_SPOTS: [],
     DB, readDialogues, play, timeOfDay: () => "day", sceneBg: () => ({ url: "" }),
@@ -231,6 +241,70 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     chainVisitDue, playChainStage, recordChapterFiveTalk: chains.recordChapterFiveTalk,
   });
   const { chapterFiveShopById, performChapterFiveShop, performChapterFiveTonariTalk } = shops.ns;
+  setState({ chapter: 5, day: 72, slot: 0, flags: { _ch2_region: "home", _bond_after: { hiyori: ["bond_after_hiyori_1"] } },
+    finales: { hiyori: { chapter: 2, route: "friend" } }, lovers: [] });
+  const seat = () => shops.ns.chapterFiveTonariTalks().find(talk => talk.id === "ch5_tonari_hiyori");
+  assert.equal(seat(), undefined, "昼はまだ仕事中");
+  state.slot = 1;
+  assert.equal(seat()?.hasNew(), true);
+  cancelNext = true;
+  assert.equal((await performChapterFiveTonariTalk(seat().id)).used, false);
+  for (const { id } of bondAfter.BOND_AFTER.hiyori.scenes.slice(1)) {
+    assert.deepEqual(plainOf(await performChapterFiveTonariTalk(seat().id)), { used: true, exerted: false });
+    assert.equal(played.at(-1), id, "第2章で相席した続きから");
+    assert.equal(seat(), undefined);
+    state.day++;
+  }
+  assert.equal(seat()?.hasNew(), false);
+  assert((await performChapterFiveTonariTalk(seat().id)).used);
+  assert.equal(played.at(-1), "bond_after_hiyori_short_a");
+  state.day++;
+  state.lovers.push("hiyori");
+  assert.equal(seat(), undefined, "恋人には友人用の話を出さない");
+  for (const id of ["kumicho", "kuraudo", "naru"]) {
+    const save = Object.assign(newState(), { chapter: 4, phase: "cleared", day: 60, slot: 0, flags: { _ch4_cleared: true } });
+    assert(advanceToChapterFive(save));
+    for (const scene of CH5_PROLOGUE) assert(completeChapterFiveScene(save, scene.id));
+    save.met[id] = true;
+    save.money = 50000; save.stamina = 100;
+    const entry = id === "naru" ? chapterFiveShopById(id) : { id, charId: id, region: "widehanga", cost: 3000, stamina: -16 };
+    setState(save);
+    assert.equal(shops.ns.chapterFiveShopHasNew(entry), true, "帰国後の再会の印");
+    assert((await performChapterFiveShop(entry)).used);
+    assert.equal(played.at(-1), id === "naru" ? "ch5_naru_shop" : CH5_FIRST_TALKS[id].scene);
+    assert.equal(shops.ns.chapterFiveShopHasNew(entry), false);
+    state.affinity[id] = 66;
+    assert.equal(shops.ns.chapterFiveShopHasNew(entry), true);
+    cancelNext = true;
+    assert(!(await performChapterFiveShop(entry)).used);
+    assert.deepEqual([state.money, state.stamina, state.finales[id]], [47000, 84, undefined], "中断なら精算しない");
+    assert((await performChapterFiveShop(entry)).used);
+    assert.deepEqual([state.money, state.stamina, state.finales[id].route], [44000, 68, "friend"]);
+    for (const { id: scene } of bondAfter.BOND_AFTER[id].scenes) {
+      assert.equal(shops.ns.chapterFiveShopHasNew(entry), true, "♥5後の未読も地図に出る");
+      assert((await performChapterFiveShop(entry)).used);
+      assert.equal(played.at(-1), scene);
+    }
+    assert.equal(shops.ns.chapterFiveShopHasNew(entry), false);
+  }
+  setState({ chapter: 5, day: 72, slot: 0, flags: { _ch2_region: "home", _bond_after: { master_hookah: ["bond_after_master_hookah_1"] } },
+    finales: { master_hookah: { chapter: 4, route: "friend" } }, inbox: [{ originId: "lime_wang_tonari_visit" }] });
+  const phone = () => shops.ns.chapterFiveTonariTalks().find(talk => talk.id === "ch5_tonari_master_hookah");
+  assert(!phone(), "来店後にだけ電話できる");
+  state.inbox[0].completed = true;
+  cancelNext = true;
+  assert(!(await performChapterFiveTonariTalk(phone().id)).used);
+  assert.equal(state.flags._bond_after.master_hookah.length, 1);
+  for (let i = 2; i <= 5; i++) {
+    assert.equal(phone().hasNew(), true);
+    assert((await performChapterFiveTonariTalk(phone().id)).used);
+    assert.equal(played.at(-1), "ch5_phone_master_hookah_" + i);
+    assert.equal(state.flags._bond_after.master_hookah.at(-1), "bond_after_master_hookah_" + i);
+    assert(!state.flags._ch5_shop_talks);
+  }
+  assert.equal(phone().hasNew(), false);
+  assert((await performChapterFiveTonariTalk(phone().id)).used);
+  assert.equal(played.at(-1), "ch5_tonari_master_hookah");
   for (const [place, base, chainId, visit] of [
     ["naru", "ch5_naru_shop", "ch5_naru_towel", () => performChapterFiveShop(chapterFiveShopById("naru"))],
     ["ch5_tonari_sumi", "ch5_tonari_sumi", "ch5_sumi_seat", () => performChapterFiveTonariTalk("ch5_tonari_sumi")],
@@ -283,14 +357,20 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
 // ---- 第5章のドバイ: 路地裏のカフェ（閉店後の段は夜だけ・代金なし） ---------------------------------------------
 {
   const gained = [];
+  const duneVisits = [];
   const desert = await load("chapters/ch4-desert.js", { ...desertRules, ...bondAfter,
     get state() { return state; }, DB, readDialogues, play, spendableMoney: value => value.money,
-    addMoney: n => { state.money += n; }, visitAffinity: () => 5, gainAffinity() {}, save() {},
+    addMoney: n => { state.money += n; }, visitAffinity: () => 5, gainAffinity: id => duneVisits.push(id), save() {},
+    tierRecord: () => ({ cleared: [] }),
     showScreen() {}, layers: { hud: { replaceChildren() {}, classList: { remove() {} } } }, setBg: async () => {},
-  }, { "../core/data.js": { bgUrl: id => id } });
+  }, { "../core/data.js": { bgUrl: id => id }, "../core/extra-games.js": { recordExtraPlay() {} },
+    "../minigames/desert-ride.js": { runDesertRide: async () => ({ results: [] }) },
+    "../minigames/desert-ride-art.js": { loadDesertArt() {}, DESERT_BG: "dunes", DESERT_DUSK_BG: "dusk" },
+    "../daily/romance.js": { playLoverMilestone: async () => duneVisits.push("milestone") } });
   const dubai = await load("chapters/ch5-dubai.js", { chapterFiveTalkIds, ...bondAfter, ...desertRules,
     get state() { return state; }, save() {}, timeOfDay: () => (state.slot ? "night" : "day"), markMet() {}, DB,
-    sceneBg: () => ({ url: "", tint: null }), setBg: async () => {}, toast() {}, modal: async () => null, layers: { hud: {} },
+    sceneBg: () => ({ url: "", tint: null }), setBg: async () => {}, toast() {}, modal: async () => "go", layers: { hud: {} },
+    dubaiTripStatus: () => ({ ok: true }), planeRide: async callback => callback(),
     play, readDialogues, addMoney: n => { state.money += n; }, addStamina: n => { state.stamina += n; }, earnStat() {}, gainAffinity: (id, n) => { gained.push([id, n]); },
     visitAffinity: () => 5, affinityLevel: () => 0, spendableMoney, finaleAtVisit: () => false,
     consultLessons: async () => {}, nextDubaiBondStory: () => null, DUBAI_LETTER_AGAIN: [], DUBAI_LETTER_DAYS: 2,
@@ -301,6 +381,44 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     chainStageAt: chains.chainStageAt, chainVisitDue, playChainStage,
   }, { "./ch4-desert.js": desert.ns });
   const { performDubaiSpot, DUBAI_SPOTS } = dubai.ns;
+  setState({ chapter: 5, day: 68, slot: 0, lovers: ["noor"], flags: { _ch2_region: "tokyo" } });
+  assert((await performDubaiSpot(dubai.ns.TO_DUBAI_SPOT)).used);
+  assert.deepEqual(played.slice(-3), ["ch5_dubai_go", "ch5_noor_lover_welcome", "ch5_dubai_arrival"]);
+  assert.equal(state.flags._ch5_dubai_dunes_again, true, "空港で会った人と砂丘でもう一度再会しない");
+  assert((await performDubaiSpot(DUBAI_SPOTS.find(entry => entry.id === "ch5_dubai_home"))).used);
+  assert.deepEqual(played.slice(-3), ["ch5_dubai_leave", "ch5_noor_lover_farewell", "ch5_dubai_back"]);
+  assert((await performDubaiSpot(dubai.ns.TO_DUBAI_SPOT)).used);
+  assert.deepEqual(played.slice(-2), ["ch5_dubai_go", "ch5_noor_lover_again"]);
+  state.money = 50000;
+  state.flags._ch4_desert = { v: 2, talks: 6, chats: 0, lastTalkDay: 10, outings: 1, lastOutingDay: 9 };
+  DB.characters = { noor: {} };
+  state.flags._story_shuraba_unresolved = true;
+  state.flags._ch5_noor_calls = { filling: "ch5_noor_pick_cheese" };
+  const dunes = () => desert.ns.visitDesert({ kind: "desert" }, { host: {}, naru: false, day: state.day });
+  assert(await dunes(), "話し直す前もサンドボードは遊べる");
+  assert.equal(state.flags._ch5_noor_calls.filling, "ch5_noor_pick_cheese");
+  assert.deepEqual(duneVisits, [], "絆は深まらない");
+  assert.equal(played.at(-1), "ch4_desert_again", "二人きりの夕日は見送る");
+  state.day++;
+  state.slot = 0;
+  delete state.flags._story_shuraba_unresolved;
+  assert(await dunes());
+  assert.deepEqual(duneVisits, ["noor", "milestone"]);
+  assert.equal(played.at(-1), "ch4_desert_sunset_again");
+  assert.equal(played.at(-2), "ch5_noor_dunes_cheese");
+  assert.equal(state.flags._ch5_noor_calls.filling, "done");
+  const anotherTrip = async () => { state.day++; state.slot = 0; assert(await dunes()); };
+  await anotherTrip();
+  assert.equal(played.at(-2), "ch4_desert_again", "同じ約束は一度だけ");
+  state.flags._ch5_noor_calls.filling = "ch5_noor_pick_honey";
+  cancelNext = "ch5_noor_dunes_honey";
+  await anotherTrip();
+  assert.equal(state.flags._ch5_noor_calls.filling, "ch5_noor_pick_honey", "中断したら次の外出まで残す");
+  await anotherTrip();
+  assert.equal(played.at(-2), "ch5_noor_dunes_honey");
+  delete state.flags._ch5_noor_calls;
+  await anotherTrip();
+  assert.equal(played.at(-2), "ch4_desert_again", "通話のない保存ではいつも通り");
   const stamps = await load("chapters/ch5-shop-stamps.js", { get state() { return state; }, recordShopStamp, grantKujiTickets: n => n });
   const daily = await load("chapters/ch5-daily.js", { get state() { return state; }, performDubaiSpot, noteShopStamp: stamps.ns.noteShopStamp });
   const definition = daily.ns.chapterFiveDailyDefinition({});
@@ -319,7 +437,9 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.equal(shopStampsProgress(state).optionalCount, 0, "中断した来店には判子を押さない");
   assert.equal(state.flags._bond_after, undefined, "中断した場面は既読にしない");
   for (const { id } of bondAfter.BOND_AFTER.noor.scenes) {
+    assert.equal(dubai.ns.chapterFiveDubaiLeisureSpots().find(spot => spot.id === desk.id)?.hasNew?.(), true);
     assert((await visitShop(desk)).used);
+    assert.equal(state.flags._ch5_dubai_dunes_again, true, "カフェのデスクで話した後も砂丘の再会を重ねない");
     assert.equal(shopStampsProgress(state).optionalCount, 1, "締めくくり後もオアシスの判子は一つ");
     assert.equal(played.at(-1), id);
     assert(state.flags._bond_after.noor.includes(id));
@@ -468,6 +588,8 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.equal(played.at(-1), "ch5_chain_pair_2");
   assert(shown.some(t => t === "だから目を閉じた、だそうだ"), "1段目の答えが返る");
   assert(chains.chainFinished(state, "ch5_sheikh_pair"));
+  state.finales = { sheikh: { route: "friend" }, da_silva: { route: "friend" } };
+  for (const spot of [sheikh, taiyo]) assert.equal(dubaiBondHasNew(spot), true, "締めくくりの後も未読の話がある");
 }
 
 // ---- 第4章のドバイ: カフェ・ランタン → 宿 → カフェ ------------------------------------------------------------------
@@ -497,7 +619,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     chainStageAt: chains.chainStageAt, chainVisitDue, playChainStage,
     // 龍龍水煙館（王煙楼の店。#4010 の通いの続き）は本物の決まりで動かす
     LONGLONG_CHAR: longlongRules.LONGLONG_CHAR, LONGLONG_BG: longlongRules.LONGLONG_BG, nextLonglongVisit: longlongRules.nextLonglongVisit,
-    longlongHasNew: longlongRules.longlongHasNew, recordLonglongVisit: longlongRules.recordLonglongVisit, bondAfterNext: () => null,
+    longlongHasNew: longlongRules.longlongHasNew, recordLonglongVisit: longlongRules.recordLonglongVisit, ...bondAfter,
   });
   const { CH4_DUBAI_SPOTS, chapterFourDubaiDefinition } = ch4.ns;
   const pool = ["ch4_dubai_cafe_revisit", "ch4_cafe_talk_b", "ch4_cafe_culture_hose", "ch4_cafe_talk_c", "ch4_cafe_culture_coffee", "ch4_cafe_talk_d"];
@@ -570,6 +692,22 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.equal(played.at(-1), "ch4_chain_tea_2");
   assert(shown.some(t => t.includes("甘すぎる")), "1段目の答えが返る");
   assert(chains.chainFinished(state, "ch4_longlong_tea"));
+  setState({ chapter: 4, day: 50, slot: 0, money: 100000, stamina: 100, phase: "daily",
+    flags: { _ch4: { startDay: 48, part: "free", read: {} }, _ch4_longlong: { read: state.flags._ch4_longlong.read, talks: 0 } },
+    owned: ["suyaki_master_hookah"], finales: { master_hookah: { route: "friend" } } });
+  assert(longlong.hasNew());
+  assert((await perform(longlong)).used);
+  assert.equal(played.at(-1), "ch4_chain_tea_1", "先に締めくくりを迎えてもお茶を選べる");
+  state.day++;
+  assert((await perform(longlong)).used);
+  assert.equal(played.at(-1), "ch4_chain_tea_2");
+  for (const { id } of bondAfter.BOND_AFTER.master_hookah.scenes) {
+    assert(longlong.hasNew());
+    assert((await perform(longlong)).used);
+    assert.equal(played.at(-1), id);
+  }
+  assert.equal(longlong.hasNew(), false);
+  assert.equal(state.flags._ch4_longlong.talks, 0);
 }
 
 // ---- 第3章の東京: mukai の選択肢の最後に段が出る ------------------------------------------------------------------

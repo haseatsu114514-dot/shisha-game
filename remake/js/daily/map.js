@@ -255,7 +255,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
+function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -673,6 +673,15 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
           x: s.x, y: s.y, artwork: facility || logo,
           hidden: reveals.includes(s.id),
           activate: () => selected === s && av.ok ? go(s) : select(s),
+        };
+        const invite = !locked && !guide && inviteAtShop?.(s);
+        if (invite) pin.invite = async () => {
+          if (moving || revealing || root.classList.contains("done")) return;
+          moving = true;
+          try {
+            await invite();
+            if (state === owner && owner.pendingInvite && !root.classList.contains("done")) interruptMap("__lime__");
+          } finally { moving = false; }
         };
         destinations.set(s.id, pin);
         if (pin.hidden) freshPins.push({ btn: pin, spot: s });

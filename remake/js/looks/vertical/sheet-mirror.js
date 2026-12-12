@@ -467,6 +467,12 @@ export function createSheetMirror(shell) {
   pane.addEventListener("pointerdown", () => { pressing = true; pressAt = performance.now(); });
   for (const type of ["pointerup", "pointercancel", "pointerleave"]) pane.addEventListener(type, () => { pressing = false; });
 
+  // メニュー下端の項目を開いたら、見出しを残しつつ新しい内容を読める所まで送る。
+  let reveal = null;
+  body.addEventListener("click", event => {
+    if (kind === "menu") reveal = event.target.closest('.rs-btn:is(.s-dm-btn, .s-dm-person, .s-dm-row)[aria-expanded="false"]');
+  }, true);
+
   /** 縦長のシートは上画面の上端から下画面の下端まで。MENU は下画面だけ。 */
   function place(tall) {
     const device = shell.top.parentElement;
@@ -515,15 +521,16 @@ export function createSheetMirror(shell) {
     if (sheet.kind === "menu") {
       const tabs = [...root.querySelectorAll(".dm-tab")];
       const panel = node(".dm-panel");
+      const agenda = !sheet.viewer && root.dataset.tab === "agenda";
       const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
       return {
         tall: false,
-        status: [[text(node(".dm-title > span")) || "MENU", text(node(".dm-cycle"))].filter(Boolean).join(" ・ "), text(active?.querySelector(".dm-label"))],
+        status: [[text(node(".dm-title > span")) || "MENU", text(node(".dm-cycle"))].filter(Boolean).join("\n"), text(active?.querySelector(".dm-label"))],
         // タイトルへ戻る（.dm-leave・#4871）はタブから離して、本文の末尾に置く
-        head: [], foot: [],
+        head: agenda ? src(node(".dm-cover"), true) : [], foot: [],
         // チェキの拡大中は、その絵（タップで閉じる）だけ
         body: sheet.viewer ? src(sheet.viewer, true) : [
-          ...(root.dataset.tab === "agenda" ? src(node(".dm-summary"), true) : []),
+          ...(agenda ? src(node(".dm-vitals"), true) : []),
           ...src(panel), ...(panel?.querySelector(".dm-recipe") ? [] : src(node(".dm-leave"), true)),
         ],
         identity: sheet.viewer || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,
@@ -634,6 +641,16 @@ export function createSheetMirror(shell) {
         const recipeControl = panel?.querySelector(':is([data-recipe], [data-test="recipe-back"]):focus');
         if (recipeControl) body.querySelector(`[data-test="sheet-${CSS.escape(recipeControl.dataset.test)}"]`)?.focus({ preventScroll: true });
       }
+      if (!fresh && reveal?.getAttribute("aria-expanded") === "true" && body.contains(reveal)) {
+        const area = body.getBoundingClientRect();
+        const { top } = reveal.getBoundingClientRect();
+        // 能力の説明だけは同じ一覧の次の行に出る。
+        const detail = reveal.matches(".s-dm-row") ? reveal.nextElementSibling : reveal.parentElement;
+        const { bottom } = detail.getBoundingClientRect();
+        if (bottom > area.bottom) body.scrollTop += Math.min(top - area.top, bottom - area.bottom + 8);
+        else if (top < area.top) body.scrollTop += top - area.top;
+      }
+      reveal = null;
       live = sheet.root;
       identity = parts.identity;
     }
@@ -653,6 +670,7 @@ export function createSheetMirror(shell) {
     },
     leave() {
       clearAffinity();
+      reveal = null;
       observer?.disconnect();
       observer = null;
       head.replaceChildren(); body.replaceChildren(); foot.replaceChildren();

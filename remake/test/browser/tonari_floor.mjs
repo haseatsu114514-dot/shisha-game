@@ -692,7 +692,7 @@ await suite("tonari-floor", async (check) => {
       assert.equal(await page.locator(".tf-visit-mix .tf-mix-text").evaluate((n) => `${n.querySelector("b").textContent}${n.querySelector(".tf-recipe")?.textContent ?? ""}`),
         await page.evaluate(() => { const s = C.view.floorTest.api.state(); return C.model.mixFullName(s.tables.find((x) => x.id === Number(document.querySelector(".tf-visit-no").textContent.replace(/\D/g, ""))).mix); }));
       assert.deepEqual(await page.locator(".tf-sheet .tf-option b").allInnerTexts().then((list) => list.map((s) => s.replace(/\s/g, ""))),
-        ["炭を替える", "炭を下ろす", "お水を出す", "吸い方を案内する", "雑談する"]);
+        ["炭を替える", "炭を下ろす", "お水を出す", "吸い方を案内する", "会話する"]);
       const t1 = await api((a) => a.state().t);
       await tick(5);
       assert.equal(await api((a) => a.state().t), t1, "頼みに応える間は進まない");

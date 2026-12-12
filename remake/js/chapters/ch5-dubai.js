@@ -104,8 +104,9 @@ export const inDubai = (value = state) => value?.flags?._ch2_region === DUBAI;
 // ファーリスと出会い（会い直し）、ヌールに会っていない人はカフェ・オアシスで出会う（どちらも第5章の場面。大会・宿の頃の話はしない）。
 // 第5章で最初に行った日だけ、再会の場面を読む（新着の印も、その一度だけ出す）。
 const CAMEL_AGAIN = Object.freeze({ scene: "ch5_dubai_camel_again", flag: "_ch5_dubai_camel_again" });
-// DUNES_AGAIN は「第5章でヌールと会い直した」印も兼ねる: 第5章のカフェ・オアシスで出会った・再会した時にも立て、砂丘の前の再会を重ねない。
+// 空港・カフェ・表のデスクのどこで会っても砂丘前の再会を重ねない。旧保存は空港の既読も見る。
 const DUNES_AGAIN = Object.freeze({ scene: "ch5_dubai_dunes_again", flag: "_ch5_dubai_dunes_again" });
+const metNoorAgain = value => !!(value.flags?.[DUNES_AGAIN.flag] || value.flags?.[noorLoverReadFlag("welcome")]);
 // 再会の場面を読む間だけ立てる印: 第4章の締めくくりのあと砂丘へ行けずに帰国し、ヌールが告白を待っている（台本の promise の分岐）
 const NOOR_PROMISE_FLAG = "_noor_ch5_promise";
 // 店先の場面を読む間だけ立てる印: 第4章のラクダレースの段階（0 会っていない・1 知り合った／誘われた・2 本番を見た。台本の分岐）
@@ -115,7 +116,6 @@ const NOOR_CAFE_AGAIN = "ch5_noor_cafe_again";
 // 第5章で読む書き出しの差し替え（第4章の宿・大会の前を前提にする言い方を使わない）。段階の数え方・報酬は元の id のまま（ch4-desert.js）。
 const CH5_NOOR_SCENES = Object.freeze({ ch4_noor_meet: "ch5_noor_meet", ch4_noor_cafe_4: "ch5_noor_cafe_4", ch4_desert_sunset_first: "ch5_noor_sunset_first" });
 const chapterFiveNoorScene = id => CH5_NOOR_SCENES[id] || id;
-const reunionOf = entry => entry.id === CAMEL_DAILY_SPOT_ID ? CAMEL_AGAIN : DUNES_AGAIN;
 
 // 店先の段階の位置。第5章の地図では Dr.fookah ドバイ店（40,50）の札に重なるので、右上へずらす（画面で確認。第4章の位置は変えない）
 const CH5_CAMEL_SHOP_AT = Object.freeze({ x: 48, y: 36 });
@@ -129,8 +129,10 @@ export function chapterFiveDubaiLeisureSpots(value = state) {
     .map(entry => {
       const noorTalk = entry.id === CH5_NOOR_DESK_ID || entry.id === DESERT_SPOT_IDS.desk;
       const chain = noorTalk && desertCafeVisit(value, value.day)?.kind === "talk" && chainStageAt(value, CH5_NOOR_DESK_ID);
-      const reunion = entry.id !== CH5_NOOR_DESK_ID && !value.flags?.[reunionOf(entry).flag];
-      return !entry.unavailable && (chain || reunion) ? Object.freeze({ ...entry, hasNew: () => true }) : entry;
+      const after = noorTalk && bondAfterNext(value, DESERT_GUIDE)?.kind === "story";
+      const reunion = entry.id === CAMEL_DAILY_SPOT_ID ? !value.flags?.[CAMEL_AGAIN.flag]
+        : entry.id !== CH5_NOOR_DESK_ID && !metNoorAgain(value) && !value.flags?._story_shuraba_unresolved;
+      return !entry.unavailable && (chain || reunion || after) ? Object.freeze({ ...entry, hasNew: () => true }) : entry;
     });
 }
 /** 地図で選んだ行き先を、今行ける時だけ返す（行けない行き先は処理しない）。 */
@@ -147,9 +149,10 @@ export function chapterFiveDubaiRoamerSpots() {
 }
 
 const SCENES = DUBAI_SPOTS.flatMap(entry => entry.talks || [])
-  .concat(["ch5_dubai_letter", ...DUBAI_LETTER_AGAIN, "ch5_dubai_go", "ch5_dubai_back", "ch5_dubai_arrival", ...REST_SCENES,
+  .concat(["ch5_dubai_letter", ...DUBAI_LETTER_AGAIN, "ch5_dubai_go", "ch5_dubai_leave", "ch5_dubai_back", "ch5_dubai_arrival", ...REST_SCENES,
     CAMEL_AGAIN.scene, DUNES_AGAIN.scene, CH5_CAMEL_MEET.scene, NOOR_CAFE_AGAIN, ...Object.values(CH5_NOOR_SCENES),
-    ...Object.values(NOOR_LOVER_SCENES), ...CH5_NOOR_CAFE_CHATS, ...CH5_NOOR_DESK_CHATS]);
+    ...Object.values(NOOR_LOVER_SCENES), "ch5_noor_dunes_cheese", "ch5_noor_dunes_honey",
+    ...CH5_NOOR_CAFE_CHATS, ...CH5_NOOR_DESK_CHATS]);
 const CH4_SCENES = ["ch4_creek_walk_day", "ch4_creek_walk_night"];
 // クリーク沿いは第4章と同じ場面を、同じ順番の続きから読む（SPV03）
 
@@ -301,7 +304,8 @@ function bondStoryDue(spot, bond) {
 }
 /** 屋敷の行き先に、新しい段階の会話・締めくくり・通いの続きがあるか（地図の「！」）。 */
 export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id]
-  && (finaleAtVisit(BOND_PLACE[spot.id].who) || !!bondStoryDue(spot, BOND_PLACE[spot.id]) || !!chainStageAt(state, spot.id));
+  && (finaleAtVisit(BOND_PLACE[spot.id].who) || !!bondStoryDue(spot, BOND_PLACE[spot.id]) || !!chainStageAt(state, spot.id)
+    || bondAfterNext(state, BOND_PLACE[spot.id].who)?.kind === "story");
 
 /** 段階の会話を一本読む。読み終えた時だけ既読・体力・好感度（段階の値）・能力を確定する。 */
 async function readDubaiBondStory(spot, who, scene, staminaGuard, owner) {
@@ -356,20 +360,25 @@ async function goToDubai(owner, holdSaveUntilActionEnds) {
   holdSaveUntilActionEnds?.();
   useDubaiTicket(state);
   state.flags._ch2_region = DUBAI;
-  // 機窓で日本の夜からドバイの朝焼けへ（#2688 A4）。着いた先は屋敷（初めて）か空港
-  await planeRide(() => showBg(state.flags[GUEST_FLAG] ? "bg_dubai_airport_day" : RESIDENCE_BG, state.flags[GUEST_FLAG] ? "day" : timeOfDay()), { from: "tokyo", to: "dubai" });
+  // 恋人の出迎えは到着ロビーで。客間に案内された後に空港へ戻らない。
+  await planeRide(() => showBg("bg_dubai_airport_day", "day"), { from: "tokyo", to: "dubai" });
+  if (state !== owner) return unused;
+  const kind = noorLoverSceneDue(state, "welcome") ? "welcome" : noorLoverSceneDue(state, "again") ? "again" : null;
+  if (kind && await read(NOOR_LOVER_SCENES[kind], "bg_dubai_airport_day", owner)) {
+    state.flags[noorLoverReadFlag(kind)] = true;
+    state.flags[DUNES_AGAIN.flag] = true;
+    save();
+  }
   if (state !== owner) return unused;
   // 第5章で初めて着いた日は、シェイクに迎えられて客間へ案内される。
   if (!state.flags[GUEST_FLAG]) {
     if (await read("ch5_dubai_arrival", RESIDENCE_BG, owner)) { state.flags[GUEST_FLAG] = true; markMet("sheikh"); save(); }
   }
-  // 恋人のヌールが空港で迎える（#4010。最初の一度と、見送りで札を預けた後の二度目）。読み終えた時だけ印を付ける
-  const kind = state !== owner ? null : noorLoverSceneDue(state, "welcome") ? "welcome" : noorLoverSceneDue(state, "again") ? "again" : null;
-  if (kind && await read(NOOR_LOVER_SCENES[kind], "bg_dubai_airport_day", owner)) { state.flags[noorLoverReadFlag(kind)] = true; save(); }
   return { used: true, exerted: false };
 }
 
 async function returnToTokyo(owner, holdSaveUntilActionEnds) {
+  if (!await read("ch5_dubai_leave", RESIDENCE_BG, owner)) return unused;
   // 恋人のヌールが空港で見送る（#4010。出迎えの後に一度だけ）。読み終えた時だけ印を付ける
   const farewell = noorLoverSceneDue(state, "farewell");
   if (farewell && await read(farewell, "bg_dubai_airport_day", owner)) { state.flags[noorLoverReadFlag("farewell")] = true; save(); }
@@ -462,13 +471,13 @@ async function visitDunes(spot, owner) {
   try {
     [desert, romance] = await Promise.all([import("./ch4-desert.js"), import("../daily/romance.js")]);
     await desert.loadDesertDialogues();
-    if (state === owner && !owner.flags[DUNES_AGAIN.flag] && noorConfessionWaiting(owner)) await desert.loadNoorConfession();
+    if (state === owner && !metNoorAgain(owner) && noorConfessionWaiting(owner)) await desert.loadNoorConfession();
   } catch {
     toast(LOAD_FAILED);
     return unused;
   }
   if (state !== owner) return unused;
-  if (!state.flags[DUNES_AGAIN.flag]) {
+  if (!metNoorAgain(owner) && !owner.flags._story_shuraba_unresolved) {
     owner.flags[NOOR_PROMISE_FLAG] = noorConfessionWaiting(owner) && romance.romanceRouteOpen(DESERT_GUIDE);
     let done = false;
     try { done = await read(DUNES_AGAIN.scene, "bg_dubai_cafe_salim_day", owner); } finally { delete owner.flags[NOOR_PROMISE_FLAG]; }
@@ -491,7 +500,7 @@ async function visitNoorCafe(spot, owner) {
     return unused;
   }
   if (state !== owner) return unused;
-  if (!owner.flags[DUNES_AGAIN.flag] && desertProgress(owner).talks > 0) {
+  if (!metNoorAgain(owner) && desertProgress(owner).talks > 0) {
     if (DESERT_CAFE_PRICE > spendableMoney(owner)) { toast(`お金が足りない（${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円）`, { se: "error" }); return unused; }
     if (!await read(NOOR_CAFE_AGAIN, "bg_dubai_cafe_salim_day", owner) || !completeDesertReunion(owner, owner.day)) return unused;
     addMoney(-DESERT_CAFE_PRICE);
@@ -522,6 +531,7 @@ async function visitNoorDesk(spot, owner) {
   const chain = await visitNoorChain(owner, 0);
   if (state !== owner) return unused;
   const result = chain ?? await readNoorDeskTalk(spot, owner, visit, day);
+  if (result.used && state === owner) owner.flags[DUNES_AGAIN.flag] = true;
   if (result.used && pair && await read(pair, spot.preview, owner)) completeNoorFaris(owner, pair, day);
   return result;
 }
@@ -560,7 +570,7 @@ async function visitNoorChain(owner, fee) {
 
 /** 夜: ドバイにいれば屋敷の客間で寝る（帰らない）。 */
 export async function dubaiNight() {
-  // 恋人のヌールが屋敷の門まで送ってくれる夜（#4010。出迎えの後に一度だけ）
+  // 恋人のヌールが屋敷の門まで会いに来る夜（#4010。出迎えの後に一度だけ）
   const owner = state, scene = noorLoverSceneDue(state, "night");
   if (scene) {
     try { await loadDubaiScenes(); } catch { /* 読めなければ今夜は見送る */ }

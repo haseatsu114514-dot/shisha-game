@@ -376,19 +376,14 @@
             "text": "（……ま、出るからには、いいとこ見せたいよね。tonariの名前もあるわけだし）"
           },
           {
-            "type": "choice",
-            "prompt": "今の気持ちについて聞かれている",
-            "id": "hesitate_mood",
-            "choices": [
-              {
-                "text": "（いいとこ見せたい。それだけだ）",
-                "next": "hz_show"
-              },
-              {
-                "text": "（……正直、ちょっと不安だ）",
-                "next": "hz_unease"
-              }
-            ]
+            "speaker": "",
+            "face": "",
+            "text": "客席の視線を思い浮かべる。悪くない気分だった。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "その底に、ほんの少しだけ不安が沈んでいる。大会まであと{daysLeft}日。"
           }
         ],
         "of_shop": [
@@ -453,30 +448,6 @@
             "speaker": "",
             "face": "",
             "text": "カウンターに戻ってからも、なぜか引っかかっていた。大会まであと{daysLeft}日。"
-          }
-        ],
-        "hz_show": [
-          {
-            "speaker": "",
-            "face": "",
-            "text": "客席の視線を思い浮かべる。悪くない気分だった。"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "大会まであと{daysLeft}日。"
-          }
-        ],
-        "hz_unease": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（エース揃いの中に、バイトの俺。……笑われないようにしないと）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "不安の底に、ほんの少しだけ、負けたくない気持ちが沈んでいる。大会まであと{daysLeft}日。"
           }
         ]
       }
@@ -786,19 +757,9 @@
           "text": "煙が口に広がった瞬間、目を見開いた。"
         },
         {
-          "type": "choice",
-          "prompt": "スミさんの一台について聞かれている",
-          "id": "day5_taste",
-          "choices": [
-            {
-              "text": "素直に言葉にする",
-              "next": "taste_honest"
-            },
-            {
-              "text": "（……俺との差は、どこだ）",
-              "next": "taste_rival"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……これ、すごい"
         },
         {
           "speaker": "",
@@ -814,6 +775,11 @@
           "speaker": "",
           "face": "",
           "text": "自分の一台も吸ってみる。吐いた煙は、そこで消えた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（同じ工程のはずなのに。……この差は、どこにある）"
         },
         {
           "speaker": "sumi",
@@ -971,30 +937,6 @@
             "speaker": "",
             "face": "",
             "text": "見たことは、胸の奥にしまっておく。"
-          }
-        ],
-        "taste_honest": [
-          {
-            "speaker": "hajime",
-            "face": "smile",
-            "text": "……これ、すごい。同じフレーバーなのに、全然違う"
-          },
-          {
-            "speaker": "sumi",
-            "face": "smile",
-            "text": "だろうな。今日のお前の目は、いい目だ"
-          }
-        ],
-        "taste_rival": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（同じ工程のはずなのに。……この差は、どこにある）"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "顔に出てるぞ。……悔しさは、いい燃料だ"
           }
         ],
         "rest_before_tournament": [
@@ -1513,19 +1455,14 @@
           "text": "お姉さんは、吸い口をそっと皿に戻した。"
         },
         {
-          "type": "choice",
-          "prompt": "次の一台について聞かれている",
-          "id": "oneesan_praise_feel",
-          "choices": [
-            {
-              "text": "（次は、ちゃんと煙を出そう）",
-              "next": "op_talent"
-            },
-            {
-              "text": "（今の一台をスミさんに相談しよう）",
-              "next": "op_report"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "スミさん、煙が出ませんでした"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "熱が入ってねえな。次は、出す前に確かめろ"
         },
         {
           "speaker": "hajime",
@@ -1533,32 +1470,7 @@
           "text": "……次は、ちゃんと確かめます"
         }
       ],
-      "branches": {
-        "op_talent": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "次は、俺が先に一口確かめます"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "そうしろ。お客さんの一口目で試すな"
-          }
-        ],
-        "op_report": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "スミさん、煙が出ませんでした"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "熱が入ってねえな。次は、出す前に確かめろ"
-          }
-        ]
-      }
+      "branches": {}
     },
     {
       "dialogue_id": "ch1_tutorial_oneesan",

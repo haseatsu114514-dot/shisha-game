@@ -4,6 +4,10 @@ import { state } from "../core/state.js";
 import { affinityLevel, affinityGateWaiting } from "../core/stats.js";
 import { bondQuestion, bondFinale, BOND_FINALES, questionVisitDue, finaleDue, finaleHeart, settledFriend, finaleReachable, beforeTokyoDeparture } from "./bonds.js";
 import { romanceRouteOpen, romanceRouteEligible, confessionHeld } from "./romance.js";
+import { chapterTalkDue, afterChapterVisitDue, naruRiftActive, hasContact } from "./spots.js";
+import { bondAfterNext } from "../core/bond-after.js";
+import { dubaiTripStatus } from "../chapters/ch5-travel.js";
+import { noorCallId } from "../chapters/ch5-noor-calls.js";
 import { hiyoriFinaleReady } from "../core/hiyori-route.js";
 
 const meetingPlace = {
@@ -34,11 +38,21 @@ export function prepareRelationshipStatus() {
 // ここでは次の一手だけを示し、各人の行では反復しない。
 function finaleHint(id) {
   const def = bondFinale(id);
+  const plan = appointment(id);
+  if (plan) return plan;
+  if (id === "minto" && state.chapter === 5) {
+    if (!state.flags._ch5_shop_talks?.minto || (state.story?.minto || 0) < 5) return "PEPPERMINTに通って、まだ聞いていない話を聞こう。";
+    if (!state.flags._minto_name_known) return "地元でLIMEを確認しよう。私服で会う約束の続きがある。";
+    if (state.story?.minto === 5) return "夜、PEPPERMINTで話の続きを聞こう。";
+  }
   if (finaleDue(id)) {
+    if (id === "sumi") return "昼からtonariのシフトに入ると、閉店後に話せる。";
+    if (afterChapterVisitDue(id) || chapterTalkDue(id)) return `${meetingPlace[id]}で、まず今の章の話を聞こう。`;
     if (def.invite) return "LIMEの私的な約束で、特別なイベントへ。";
     return `${def.night ? "夜、" : "次に"}${meetingPlace[id] || "いつもの場所"}で会うと、特別なイベントへ。`;
   }
-  // 綾取・スティーブ・ヴォルク（#2028）の締めくくりは第3章の東京にいる間だけ。会えなくなった後は次の節目を約束しない
+  if (state.chapter === 5 && def?.homeDialogue) return `${meetingPlace[id]}で、まず帰国後の話を聞こう。`;
+  // 章や滞在地域が違うときは、次の来店を約束しない。
   if (!finaleReachable(id)) return "";
   if (id === "tsumugi" && state.chapter === 1 && state.day < 12 && !state.flags._tsumugi_contest_submitted) {
     return "つむぎの絵の応募を見届けよう。特別なイベントは、その後に。";
@@ -59,27 +73,99 @@ export function recentMemoryEcho(id) {
   return null;
 }
 
+// 実際に会える場所や次に来る連絡だけを伝える。未読を読む・連絡先を追加する操作はしない。
+function appointment(id) {
+  const pending = state.pendingInvite;
+  if (pending?.sender === id && (pending.day ?? state.day) === state.day)
+    return pending.afterClose ? "今夜、仕事のあとに会う約束をしている。" : pending.slot === 1 ? "今夜、会う約束をしている。" : "今日の昼に会う約束をしている。";
+  if (state.inbox?.some(i => !i.done && i.msg?.sender === id && i.msg.type === "invitation" && i.day === state.day))
+    return "今日の誘いが届いている。LIMEで返事をしよう。";
+  return "";
+}
+
+function loverHint(id) {
+  if (state.flags._story_shuraba_unresolved) return "今は、一人ずつ話し直そう。";
+  const plan = appointment(id);
+  if (plan) return plan;
+  const here = state.flags._ch2_region || "home";
+  if (id === "mashiro") return here === "tokyo" ? "mukaiの「ましろちゃんと過ごす」で、二人の時間を。"
+    : state.chapter === 5 ? "配送便で東京へ。mukaiで「ましろちゃんと過ごす」を選べる。" : "東京のmukaiでまた会える。";
+  if (id === "noor") {
+    if (here === "dubai") return "砂丘に出かけて、二人で過ごそう。";
+    if (state.chapter === 5 && here === "home") {
+      if (state.slot === 0 && noorCallId(state)) return "今日の昼、自宅で休むとテレビ電話が届く。";
+      if (noorCallId(state, { night: true })) return "今夜、自宅で休むとテレビ電話が届く。";
+      return "自宅で休むと、時々テレビ電話が届く。";
+    }
+    return "ドバイでまた会える。離れている間はLIMEで話そう。";
+  }
+  if (state.chapter === 3 || state.chapter === 4) return "遠出の間はLIMEや、旅先での約束を確かめよう。";
+  if (here === "tokyo" || here === "dubai") return "地元に帰ると、デートの約束ができる。";
+  if (id === "minto" && !state.limeRead?.includes("_lover_private_account_minto")) return "まずは私用のLIMEに届く、栞さんからの挨拶を読もう。";
+  if (id !== "samechan" && !state.loverEventsSeen?.includes(`lover_${id}_lv1`))
+    return state.chapter === 5 ? "初デートの約束はLIMEで。「こちらから誘う」も確認しよう。" : "初デートの約束はLIMEで。最初の誘いを待とう。";
+  return state.chapter === 5 ? "LIMEの「こちらから誘う」で、デートに誘える日がある。" : "次のデートの誘いはLIMEに届く。";
+}
+
+const contactKnown = id => hasContact(id, { remember: false });
+
+function friendHint(id) {
+  const plan = appointment(id);
+  if (plan) return plan;
+  const here = state.flags._ch2_region || "home";
+  if (id === "sheikh") {
+    if (here === "dubai") return "滞在中はシェイクの屋敷で会える。帰国の2日後には、また手紙が届く。";
+    const trip = dubaiTripStatus(state);
+    return trip.daysLeft ? `次の手紙は${trip.daysLeft === 1 ? "明日" : "2日後"}に届く。往復の切符も一緒だ。`
+      : "手紙の切符でドバイへ。シェイクの屋敷で話せる。";
+  }
+  if (id === "da_silva") return "ドバイのシェイクの屋敷の中庭で会える。";
+  if (id === "noor") return "ドバイのカフェ・オアシスで会える。";
+  if (id === "master_hookah" && state.chapter === 4) return "ドバイの龍龍水煙館で話せる。";
+  if (id === "master_hookah" && state.chapter === 5) {
+    const came = state.inbox?.some(i => (i.originId || i.msg?.origin_id || i.id) === "lime_wang_tonari_visit" && i.completed);
+    return came ? "tonariで「王煙楼に電話する」を選べる。" : "来日の誘いが届いたら、LIMEで返事をしよう。";
+  }
+  if (["mashiro", "ayatori", "steve", "volk"].includes(id)) return `東京の${meetingPlace[id]}でまた会える。`;
+  if (id === "naru" && state.chapter < 5 && naruRiftActive(state))
+    return here === "dubai" ? "宿のロビーで「なると会う」を選べる。" : "次の再会は物語の中で。";
+  if (here === "tokyo" || here === "dubai") return "地元に戻ったら、また会いに行こう。";
+  if (id === "sumi") return "昼からtonariのシフトに入ると、閉店後に話せる。";
+  if (id === "hiyori") return state.chapter === 5 ? "夜のtonariで「ひよりと相席する」を選べる。" : "tonariや、LIMEの約束でまた会える。";
+  if (id === "tsumugi") return "tonariにいる日に、お客さんとして一服しよう。";
+  const place = meetingPlace[id];
+  const invite = state.chapter === 5 && contactKnown(id) && DB.friends?.friends?.[id]?.invite;
+  if (place && bondAfterNext(state, id)?.kind === "story")
+    return `${place}で、まだ聞いていない話がある。${invite ? "LIMEから一服にも誘える。" : ""}`;
+  if (invite) return "LIMEの「こちらから誘う」で、一緒に一服できる。";
+  return "お店やLIMEで、これからも交流できる。";
+}
+
+// 第5章では昔の来店イベントを読めない通い店もある。期限後に古い問いや告白を案内しない。
+const pastRoute = id => state.chapter >= 4 && ["ageha", "mashiro"].includes(id)
+  || state.chapter === 5 && ["rio", "samechan", "hiyori", "master_hookah"].includes(id);
+
 /** 好感度と恋愛の方向、成立済みの関係を分けて案内する（読み取り専用）。 */
 export function relationshipStatus(id) {
-  if ((state.lovers || []).includes(id)) {
-    return summary("lover", "恋人", "♥5のまま、恋人としての交流で2人の仲は深まる。");
-  }
-  if (settledFriend(id)) {
-    return summary("friend", "友達", state.chapter === 1
-      ? "LIMEの雑談や一服の誘いで、交流は続く。"
-      : "友人としての大きな節目を迎えた。");
-  }
+  if ((state.lovers || []).includes(id)) return summary("lover", "恋人", `絆Lv${state.loveLevel?.[id] || 1}　${loverHint(id)}`);
+  if (settledFriend(id)) return summary("friend", id === "sheikh" ? "友達・手紙で交流" : "友達", friendHint(id));
   if (confessionStatusOpen(id)) {
+    const wait = state.finales?.[id]?.waitUntil ?? (!state.flags._confession_due || state.flags._confession_due === id ? state.flags._confession_wait : 0);
     if (id === "mashiro") return summary("romance", "告白を選べる", "寄り道から、休日にましろの部屋でお茶をする日へ。");
     if (id === "noor") return summary("romance", "告白を選べる", "次の砂丘（ツアー代なし）で、滑ったあとの夕日の時間へ。");
     // 出発前の準備・東京・ドバイでは帰り道の告白を始めない（romance.js の confessionHeld・IR33）
     return summary("romance", "告白を選べる", confessionHeld()
       ? "出発前と遠出のあいだは胸にしまっておく。帰ってから、夜の帰り道で伝えられる。"
-      : (state.flags._confession_wait || 0) > state.day
+      : wait > state.day
       ? "今は想いを胸にしまっている。後日の夜、もう一度伝えられる。"
       : "予定の合う夜の帰り道で、想いを伝えるか選べる。");
   }
 
+  if (pastRoute(id)) {
+    const hint = id === "master_hookah" ? friendHint(id) : id === "hiyori" ? "LIMEで近況を確かめよう。"
+      : id === "mashiro" ? "東京のmukaiでまた会える。" : `${meetingPlace[id]}でまた話せる。`;
+    return summary("neutral", "交流中", hint);
+  }
   const lv = affinityLevel(id);
   const answers = Object.values(state.romanceChoices || {}).filter(a => a?.char === id && Number.isFinite(a.value));
   const friend = !!state.flags[`_friend_${id}`] || answers.some(a => a.value === 0);
@@ -87,6 +173,8 @@ export function relationshipStatus(id) {
   if (friend || romance) {
     // あげは（#1988・#2023）: 恋愛ルートで♥5なら、締めくくりの有無にかかわらず帰郷後の再会の翌日に本人から言葉がある。
     const agehaWords = id === "ageha" && romance && lv >= 5 && (state.chapter >= 3 && !beforeTokyoDeparture() || !!state.finales?.[id]);
+    if (state.chapter === 5 && id !== "noor" && !state.finales?.[id] && romance)
+      return summary("friend", "友人ルート", `今から迎える節目では友達になる。${finaleHint(id)}`);
     const hint = agehaWords ? (state.chapter >= 3 ? "帰郷してMELTY PUFFを訪ねた翌日に、本人の言葉を聞ける。"
         : "県大会のあとも、店に通う約束は続く。本人の言葉は、そのあとで。")
       : state.finales?.[id] ? "相手との大切な交流を見届けた。"
@@ -115,6 +203,8 @@ export function relationshipStatus(id) {
 
   const question = bondQuestion(id);
   const canChoose = !!DB.dialogues[question?.dialogue] || id === "samechan" && !!DB.dialogues.samechan_shop_bond_question;
+  if (canChoose && state.chapter === 5 && id !== "noor" && lv >= 3)
+    return summary("friend", "友人ルート", `今から迎える節目では友達になる。${finaleHint(id)}`);
   if (canChoose) {
     if (lv < 3) return summary("neutral", "交流中", ""); // ♥3の節目の説明は全体ガイドに集約
     const hint = questionVisitDue(id)

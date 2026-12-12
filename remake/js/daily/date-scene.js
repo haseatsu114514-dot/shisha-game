@@ -13,12 +13,21 @@ function dateVenues(id) {
   return (DB.lover?.venues || []).filter(v => v.id !== exclude);
 }
 
-export function dateVenue(id, savedId = null) {
+const venueFlag = id => `_date_topic_venue_${id}`;
+// 地図とは店のIDが違う。裏通りの隠れ家は定休日なし。来店時は地図と同じ判定で臨時休業・早じまいも避ける。
+const venueSpots = { kemurikusa: "naru", eden: "adam", pepermint: "minto" };
+export function dateVenue(id, savedId = null, venueOpen = null) {
   const venues = dateVenues(id);
+  const saved = venues.find(v => v.id === savedId);
+  if (saved) return saved; // 再開中の店は変えない
   const plan = datePlan(id);
-  return venues.find(v => v.id === savedId)
-    || (plan?.kind === "short" ? plan.venue : null)
-    || venues[((state.loveLevel[id] || 1) + (state.lastDate[id] || 0)) % venues.length];
+  const start = plan?.kind === "short" ? venues.indexOf(plan.venue) : topicCount(state, id) % venues.length;
+  const open = venues.slice(start).concat(venues.slice(0, start)).filter(v => {
+    const spot = venueSpots[v.id];
+    if (!spot) return true;
+    return venueOpen ? venueOpen(spot) : state.day % 7 !== ({ naru: 3, adam: 5, minto: 6 })[spot];
+  });
+  return open.find(v => v.id !== state.flags?.[venueFlag(id)]) || open[0];
 }
 
 // デートの話題（#4030）。元の台本（0）→ topics を順に → 一周したら元へ。デートを読み終えるたびに一つ進む（advanceDateTopic）。
@@ -62,13 +71,15 @@ export function dateTopic(id, value = state) {
   return plan?.kind === "topic" ? plan.script : null;
 }
 /** デートを読み終えた時だけ呼ぶ（話題・いつものデートのどちらも）。次のデートは次の回になる */
-export function advanceDateTopic(id, value = state) {
-  if (value?.flags) value.flags[dateTopicFlag(id)] = topicCount(value, id) + 1;
+export function advanceDateTopic(id, value = state, venue = null) {
+  if (!value?.flags) return;
+  value.flags[dateTopicFlag(id)] = topicCount(value, id) + 1;
+  if (venue) value.flags[venueFlag(id)] = venue.id;
 }
 /** 今回のデートで上がる能力。話題のデートは選んだ方（"optA" / "optB"）、いつものデートは店ごとに決まった能力 */
-export function dateStat(id, selected = null, value = state) {
+export function dateStat(id, selected = null, value = state, venue = null) {
   const plan = datePlan(id, value);
-  if (plan?.kind === "short") return plan.short.stat;
+  if (plan?.kind === "short") return shortDates(id).find(entry => entry.venue.id === venue?.id)?.short.stat || plan.short.stat;
   return plan && selected ? plan.script[selected]?.stat || null : null;
 }
 
