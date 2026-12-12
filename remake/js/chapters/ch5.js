@@ -680,7 +680,7 @@ async function renderStaffRoll(owner) {
   if (!current(owner)) return;
   if (!first) return showResult(owner, { toTitle: false });
   if (!recordChapterFiveCredits(state)) throw new Error("スタッフロールの記録を確定できません");
-  noteTrueEnd({ justFinished: true }); // 戻った先のタイトルに NEXT CYCLE が出る
+  noteTrueEnd({ justFinished: true }); // タイトルの「つづきから」にクリア後のデータが加わる
   save();
   // 恋人が2人以上なら、タイトルの前にスタッフロールの後の修羅場と話し直し（IR32）。読み終えたらタイトルへ。
   const due = await preparePostEnding(owner);
@@ -770,7 +770,7 @@ function renderComplete(owner) {
   const actions = completionActions(owner, button, next, { onTitle: pending ? undefined : backToTitle });
   actions.push(...reflectionActions(owner)); // 時間を使わない盤の入口はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
-    `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの NEXT CYCLE から、${nextCycle}周目をはじめられます。` : ""}`, "",
+    `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの「つづきから」で「クリア後のデータ」を選ぶと、${nextCycle}周目をはじめられます。` : ""}`, "",
     // 他の章と同じ比較。淡い面が第5章のはじめ、明るい面がいま。
     [el("div.end-radar", { dataset: { test: test("growth") } }, [
       chapterGrowthChart(state, 300),

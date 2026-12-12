@@ -735,6 +735,51 @@ await suite("look_vertical", async (check) => {
     assert(await resume.isEnabled());
   }, { ...TALL, pageEntry: `${entry}&verticalTitle=1`, pageReadySelector: t("vt-title-new") });
 
+  await check("vertical-continue-selects-cleared-data", async page => {
+    const ready = () => page.locator(".vt-tt-ready").waitFor();
+    const tap = id => page.locator(t(id)).tap();
+    const save = () => page.evaluate(() => localStorage.getItem("suien_remake_save"));
+    await ready();
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const cycle = await import("./js/core/cycle-meta.js");
+      const run = core.newGame();
+      Object.assign(run, { chapter: 5, cycle: 1, day: 12, money: 12345 });
+      core.save();
+      window.dispatchEvent(new StorageEvent("storage", { key: core.SAVE_KEY }));
+      cycle.recordTrueEnd(run);
+      window.dispatchEvent(new StorageEvent("storage", { key: cycle.CYCLE_META_KEY }));
+    });
+    const before = await save();
+    await page.locator(t("vt-title-continue")).getByText(/2周目へ/).waitFor();
+    assert.equal(await page.locator(".vt-tt-item").count(), 5);
+    await tap("vt-title-continue");
+    await assertStageParked(page);
+    assert.match(await page.locator(t("vt-continue-resume")).innerText(), /第5章/);
+    const cleared = page.locator(t("vt-continue-cleared"));
+    assert.match(await cleared.innerText(), /クリア後のデータ[\s\S]*2周目へ/);
+    await cleared.tap();
+    await page.locator(t("sheet-cycle-start")).waitFor();
+    await assertStageParked(page);
+    assert.equal(await page.locator(".s-cycle-options [role=switch]").count(), 4);
+    assert(await page.locator(".vt-sheet-pane .rs-body").evaluate(n => n.scrollHeight <= n.clientHeight + 1));
+    await tap("sheet-cycle-start");
+    await tap("vt-cycle-overwrite-cancel");
+    await ready();
+    assert.equal(await save(), before, "上書きの取り消しでは進行が変わらない");
+    await tap("vt-title-continue");
+    await cleared.tap();
+    await tap("sheet-cycle-group-money");
+    await page.locator(`${t("sheet-cycle-group-money")}[aria-checked="false"]`).waitFor();
+    await tap("sheet-cycle-start");
+    await tap("vt-cycle-overwrite");
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save"))?.cycle === 2);
+    const next = JSON.parse(await save());
+    assert.equal(next.carryOptions.groups.money, false);
+    assert.notEqual(next.money, 12345);
+    assert.equal(next.carryOptions.groups.stats, true);
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("title-menu-sync-keeps-rows-and-does-not-restart-entry", async (page) => {
     await waitScene(page, "title");
     const menu = page.locator(t("vt-title-menu"));
