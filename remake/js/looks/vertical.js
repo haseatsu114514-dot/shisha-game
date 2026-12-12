@@ -75,12 +75,12 @@ function syncOrientation() {
 function portraitScene(own, frontMotion) {
   // 夜明けの絵が薄れる先も上窓で描く。縦の演出自体は #vt-motion に置いてある。
   if (frontMotion?.matches(".tr-dawn")) return { kind: "gap", hold: true };
-  // 大会入場は全章で同じ縦ポスターを使う。日付や幕の札は第1章だけを全面に出す。
+  // 大会入場と巻頭詩は全章で縦の専用表示を使う。外枠で写すと非描画の #viewport 内の詩はコマごと隠れる。
   const frontFx = document.getElementById("fx")?.lastElementChild;
-  const entrance = !frontMotion && frontFx?.matches(".entrance");
+  const fullPage = !frontMotion && frontFx?.matches(".entrance, .chapter-poem");
   const chapterOneCard = state?.chapter === 1 && (frontMotion ? frontMotion.matches(".day-card") :
-    frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn, .chapter-poem[data-poem="poem_ch1"]'));
-  const interlude = (entrance || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
+    frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn'));
+  const interlude = (fullPage || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
   if (!interlude && !boardOpen() && !topDialogOpen() && !livePortraitScene()
     && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
     && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")

@@ -1059,8 +1059,11 @@ export async function chapterTitle({ no, name, read, sub }) {
     SE.chapterCall();
     await nextFrame();
     card.classList.add("show");
-    await sleep(hold);
+    // 縦専用では非描画のカードに transition が発生しない。表示枠の末尾を退場に使う。
+    const leave = portraitOnly() && !reducedMotion() ? 700 : 0;
+    await sleep(hold - leave);
     card.classList.add("out");
+    if (leave) await sleep(leave);
     // タイマーだけで消すと最後の描画より先にremoveされる。動き軽減や背景タブでも待ち続けない。
     await Promise.race([
       Promise.all(card.getAnimations().map(animation => animation.finished.catch(() => {}))),
