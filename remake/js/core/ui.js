@@ -35,14 +35,11 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
+  // クラウド保存は Google でログインした端末だけ、セーブしたときに送る。起動時には読み込まない（CLS01〜03）。
   on("save-persisted", () => {
+    try { if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") return; } catch { return; }
     import("../scenes/cloud-save.js").then(m => m.afterLocalSave()).catch(() => {});
   });
-  try {
-    if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") {
-      import("../scenes/cloud-save.js").then(m => m.resumeCloudSave()).catch(() => {});
-    }
-  } catch { /* 端末の保存が使えない場合も画面は開ける。 */ }
   // 報酬カード（旧版の Persona 風カードを踏襲）。ステはステ色の漢字バッジ、好感度は顔＋ハート
   on("stat-gain", ({ key, total, name, starUp: stepped, star: currentStep }) => {
     const fx = stepped ? DB.statusTexts?.statTierFx?.[key]?.[currentStep - 1] : "";
