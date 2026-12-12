@@ -1713,6 +1713,7 @@
     },
     {
       "id": "action-context",
+      "independentCommands": true,
       "title": "Action and night scene contexts",
       "kind": "browser",
       "weight": 3.6,
@@ -1737,6 +1738,7 @@
     },
     {
       "id": "axe-throw",
+      "independentCommands": true,
       "title": "Axe throw on PC and touch",
       "kind": "browser",
       "weight": 16,
@@ -1866,6 +1868,7 @@
     },
     {
       "id": "ch1-presentation",
+      "independentCommands": true,
       "title": "Chapter 1 presentation, first brew and deliveries",
       "kind": "browser",
       "weight": 25,
@@ -3492,6 +3495,7 @@
     },
     {
       "id": "ch1-approved-scenes",
+      "independentCommands": true,
       "title": "Approved chapter 1 scenes and salaryman portraits",
       "kind": "browser",
       "weight": 2,
@@ -3593,6 +3597,7 @@
     },
     {
       "id": "mix-temperature",
+      "independentCommands": true,
       "title": "Mix temperature and thermal regressions",
       "kind": "browser",
       "weight": 6.5,
@@ -3771,6 +3776,7 @@
     },
     {
       "id": "play-spots",
+      "independentCommands": true,
       "title": "Chapter play spots",
       "kind": "browser",
       "weight": 13,
@@ -3803,6 +3809,7 @@
     },
     {
       "id": "progression-recovery",
+      "independentCommands": true,
       "title": "Opening checkpoints and lover milestones",
       "kind": "browser",
       "weight": 11.5,
@@ -3873,6 +3880,7 @@
     },
     {
       "id": "game-layout",
+      "independentCommands": true,
       "title": "Landscape-only game display on PC and touch, legacy DS preference migration",
       "kind": "browser",
       "weight": 4.8,
@@ -3938,6 +3946,7 @@
     },
     {
       "id": "relationships",
+      "independentCommands": true,
       "title": "Hiyori, Samechan and relationship UI",
       "kind": "browser",
       "weight": 11.5,
@@ -4010,6 +4019,7 @@
     },
     {
       "id": "tsumugi-story",
+      "independentCommands": true,
       "title": "Tsumugi fixed events and chapter days",
       "kind": "browser",
       "weight": 4,
@@ -4162,6 +4172,7 @@
     },
     {
       "id": "home-and-controls",
+      "independentCommands": true,
       "title": "Title layout, contacts, home shisha and practice",
       "kind": "browser",
       "weight": 7,
@@ -4232,6 +4243,7 @@
     },
     {
       "id": "opening-and-readiness",
+      "independentCommands": true,
       "title": "Visual readiness, opening and tutorial transition",
       "kind": "browser",
       "weight": 1.5,
@@ -4275,6 +4287,7 @@
     },
     {
       "id": "maps-and-shop",
+      "independentCommands": true,
       "title": "Store logos, map facilities and shop UI",
       "kind": "browser",
       "weight": 4,
@@ -4511,6 +4524,7 @@
     },
     {
       "id": "steam-attack",
+      "independentCommands": true,
       "title": "Steam slash, recharge and thermometer",
       "kind": "browser",
       "weight": 10,
@@ -4709,8 +4723,6 @@
       "title": "TRPG story collection",
       "kind": "browser",
       "weight": 5.0,
-      "estimatedMinutes": 28,
-      "timeout": 35,
       "paths": [
         "data/dialogue/trpg_*.json",
         "data/trpg_catalog.json",
@@ -4744,12 +4756,26 @@
         "remake/test/browser/trpg_main.mjs",
         "remake/test/browser/support.mjs"
       ],
-      "run": [
-        "node remake/test/browser/trpg.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/trpg/experience node remake/test/browser/trpg_experience.mjs",
-        "node remake/test/browser/trpg_main.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/trpg/resize node remake/test/browser/trpg_resize.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/trpg/tabletop node remake/test/browser/trpg_tabletop.mjs"
+      "parts": [
+        {
+          "id": "trpg-preview",
+          "estimatedMinutes": 15,
+          "timeout": 18,
+          "run": [
+            "node remake/test/browser/trpg.mjs",
+            "ARTIFACT_DIR=\"$ARTIFACT_DIR/resize\" node remake/test/browser/trpg_resize.mjs",
+            "ARTIFACT_DIR=\"$ARTIFACT_DIR/tabletop\" node remake/test/browser/trpg_tabletop.mjs"
+          ]
+        },
+        {
+          "id": "trpg-main",
+          "estimatedMinutes": 14,
+          "timeout": 17,
+          "run": [
+            "ARTIFACT_DIR=\"$ARTIFACT_DIR/experience\" node remake/test/browser/trpg_experience.mjs",
+            "node remake/test/browser/trpg_main.mjs"
+          ]
+        }
       ],
       "env": {
         "ARTIFACT_DIR": ".codex/artifacts/trpg",
@@ -5081,6 +5107,7 @@
     },
     {
       "id": "recent-intros",
+      "independentCommands": true,
       "title": "New cast introduction artwork and first-encounter state",
       "kind": "browser",
       "weight": 4,

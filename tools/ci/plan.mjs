@@ -5,7 +5,7 @@
 //   node tools/ci/plan.mjs --none --reason "..."    # Draft PR or push to main
 // Writes `matrix` and `count` to $GITHUB_OUTPUT and a table to the job summary.
 import { appendFileSync, readFileSync } from "node:fs";
-import { browserSuites, loadManifest, selectSuites, shard } from "./lib.mjs";
+import { browserSuites, loadManifest, selectSuites, shard, suitesById } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name) => {
@@ -20,13 +20,12 @@ if (args.includes("--all")) {
   suites = browserSuites(manifest);
   const only = arg("--only");
   if (only) {
-    const want = new Set(only.split(",").map((s) => s.trim()).filter(Boolean));
-    const unknown = [...want].filter((id) => !suites.some((s) => s.id === id));
-    if (unknown.length) {
-      console.error(`Unknown suite id: ${unknown.join(", ")}`);
+    try {
+      suites = suitesById(suites, only.split(",").map((s) => s.trim()).filter(Boolean));
+    } catch (error) {
+      console.error(error.message);
       process.exit(1);
     }
-    suites = suites.filter((s) => want.has(s.id));
   }
   reason ||= "all browser suites";
 } else if (arg("--changed")) {

@@ -1,0 +1,139 @@
+@font-face { font-family:"Nocturne"; src:url("../fonts/ZenOldMincho-Craft.woff2") format("woff2"); font-weight:700; font-display:swap; }
+/* 「煙の舞台」の幅と高さ。1rem は幅の1/39。横画面の舞台は置かない。 */
+:root {
+  --width: min(100vw, calc(100dvh * 39 / 66));
+  --u: calc(var(--width) / 39);
+  font-size: var(--u);
+  --ink: #101220; --paper: #fff4df; --gold: #ffce84; --mint: #89efda; --rose: #ff846e;
+  --rule: #edc78857; --dim: #d2c5b5;
+  --serif: "Suien Title", var(--font);
+  --roman: Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+body { background: #06070e; display:grid; place-items:center; color:var(--paper); font:700 1.5rem/1.5 var(--font); }
+#astra, #astra * { -webkit-touch-callout:none; }
+#astra {
+  position:relative; isolation:isolate; overflow:hidden; width:var(--width); height:min(100dvh,92rem);
+  background:linear-gradient(180deg,#0d0e1b 0%,#11152ac4 34%,#0e0e1de8 69%,#0b0b16 100%),
+    url("../img/backgrounds/bg_tonari_inside_night.webp") 38% center/cover;
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+#scene { position:absolute; inset:var(--top) 0 var(--bottom); display:flex; flex-direction:column; }
+/* 公開版の版番号は表紙で確認できる。遊ぶ間は親指の下に重ねない。 */
+body:has(#scene:not([data-step=title])) #build-tag { visibility:hidden; }
+#scene > p { margin:auto; color:var(--gold); }
+#scene[data-step=title] { inset:0; }
+.playfield { container-type:size; position:relative; flex:1; min-height:0; animation:unveil .3s ease-out both; }
+@keyframes unveil { from { opacity:0; transform:translateY(.6rem) } }
+button { padding:0; border:0; background:none; color:inherit; cursor:pointer; touch-action:manipulation; }
+button:disabled { opacity:.4; cursor:default; }
+button:active:enabled { filter:brightness(1.25); scale:.975; }
+button:focus-visible, input:focus-visible { outline:.25rem solid var(--mint); outline-offset:.2rem; }
+img { pointer-events:none; -webkit-user-drag:none; }
+h1,h2,h3,p { margin:0; }
+.primary, .secondary {
+  position:relative; width:100%; height:5.6rem; flex-shrink:0; border:1px solid var(--rule); border-radius:1rem;
+  background:linear-gradient(#333249,#1c1b2e); box-shadow:0 .4rem 1rem #0004,inset 0 0 0 .24rem #14132050;
+  font-size:1.65rem; letter-spacing:.04em;
+}
+.primary {
+  color:#281709; font-size:1.9rem; letter-spacing:.1em; border-color:#ffd797; text-shadow:0 .1rem #fff5;
+  background:linear-gradient(110deg,transparent 18%,#fff6 33%,transparent 52%),linear-gradient(#ffe5ac,#efb25f);
+  box-shadow:inset 0 0 0 .22rem #fbd492,inset 0 0 0 .32rem #935a27,0 .25rem 0 #8d5428,0 .45rem 2.5rem #ef905527;
+}
+.primary::before, .primary::after {
+  content:""; position:absolute; top:calc(50% - .55rem); width:1.1rem; height:1.1rem;
+  background:#7e4822; clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);
+}
+.primary::before { left:1.6rem; } .primary::after { right:1.6rem; }
+.secondary[aria-pressed=true] { border-color:var(--gold); color:var(--gold); background:linear-gradient(#564032,#322129); }
+.track { height:7.6rem; flex:none; display:flex; align-items:center; justify-content:space-between; position:relative; padding:0 1.4rem .6rem 2rem; }
+.track h1 { text-align:center; position:absolute; left:50%; transform:translateX(-50%); font:700 2.2rem var(--serif); white-space:nowrap; letter-spacing:.09em; }
+.counter { display:block; color:var(--gold); font:700 1.13rem/1.3 var(--roman); text-align:center; letter-spacing:.14em; }
+.pause, .audio-switch {
+  display:flex; align-items:center; justify-content:center; gap:.45rem;
+  width:4.5rem; height:4.5rem; border-radius:50%; color:var(--gold); background:#111020ab; border:1px solid var(--rule);
+}
+.pause i { background:currentColor; height:1.5rem; width:.35rem; border-radius:1rem; }
+.audio-switch { position:absolute; right:1.7rem; top:1.7rem; }
+.audio-switch svg { width:2.45rem; }
+.waypoints { position:absolute; inset:auto 1.7rem .5rem; display:flex; gap:.45rem; }
+.waypoints i { height:.21rem; background:#fff2; flex:1; }
+.waypoints .past { background:#ba905e; }
+.waypoints .now { background:var(--gold); box-shadow:0 0 .75rem #ffcd72; }
+.dial {
+  position:absolute; width:min(94%,90cqh); aspect-ratio:1; top:50%; left:50%; translate:-50% -50%;
+  pointer-events:none; color:#fbd6909e;
+}
+.dial svg { width:100%; height:100%; }
+dialog {
+  width:34rem; max-width:93vw; padding:2.5rem 2rem; border:1px solid var(--gold); border-radius:1.5rem; color:var(--paper);
+  box-shadow:0 2rem 8rem #000a,inset 0 0 0 .4rem var(--ink),inset 0 0 0 .5rem var(--rule);
+  background:linear-gradient(145deg,#2f2635,#141424); text-align:center;
+}
+dialog::backdrop { background:#060711ca; }
+dialog h2 { color:var(--gold); font:700 2.6rem var(--serif); margin-bottom:2.4rem; }
+dialog button,dialog p { margin-top:1.5rem; }
+dialog .audio-switch { margin:0; }
+dialog[open] { animation:unveil .2s ease-out; }
+#scene[inert] * { animation-play-state:paused; }
+/* 表紙 */
+.lounge, .embers, .sparks { position:absolute; inset:0; pointer-events:none; }
+.lounge { background:linear-gradient(90deg,#060711b5,transparent 80%),linear-gradient(#0d0e20aa,transparent 30%,#140d20 77%),url("../img/backgrounds/bg_tonari_inside_night.webp") 42% 0/auto 77% no-repeat; }
+[data-step=title] .dial { width:48rem; left:74%; top:33%; color:#ffdca5aa; animation:orbit 100s linear infinite; }
+@keyframes orbit { to { rotate:1turn } }
+.key-art { position:absolute; width:min(76rem,94cqh); left:calc(64% - min(40rem,49cqh)); top:calc(38% - min(21rem,27cqh)); filter:drop-shadow(0 0 .6rem #ff94366b); }
+.embers { background:radial-gradient(ellipse at 85% 59%, #ff892956,transparent 30%),linear-gradient(transparent 45%,#0c091333 53%,#11101f 70%,#0d0b14); }
+.sparks i { position:absolute; width:.32rem; aspect-ratio:1; background:#ffe39d; border-radius:50%; box-shadow:0 0 .5rem .12rem #ff7922; animation:rise 5s linear infinite; }
+@keyframes rise { 0% { opacity:0 } 25% { opacity:1 } 100% { opacity:0; transform:translate(2rem,-14rem) } }
+.imprint { position:absolute; top:calc(var(--top) + 2.3rem); left:2.4rem; display:grid; text-align:center; color:#ffe1b3; font:700 1.9rem/1 var(--serif); letter-spacing:.1em; text-shadow:0 0 .5rem #000; }
+.imprint span { margin-top:.5rem; font:1rem var(--roman); letter-spacing:.3em; }
+[data-step=title] .audio-switch { top:calc(var(--top) + 1.6rem); }
+.wordmark { position:absolute; left:1.5rem; top:max(calc(var(--top) + 8rem),14%); display:flex; flex-direction:row-reverse; color:#ffedbf; text-shadow:0 .3rem 1rem #190a07,0 0 2rem #180a0a; }
+.wordmark h1 { writing-mode:vertical-rl; font:700 min(6.4rem,7.6cqh)/1.14 var(--serif); letter-spacing:.06em; }
+.wordmark small { writing-mode:vertical-rl; font:1.35rem var(--roman); letter-spacing:.33em; margin-top:.5rem; }
+.play-intro { position:absolute; bottom:max(calc(var(--bottom) + 2.5rem),5%); inset-inline:2.8rem; text-align:center; }
+.filigree { display:flex; align-items:center; gap:1.2rem; color:var(--gold); font:700 1.15rem var(--roman); letter-spacing:.18em; }
+.filigree::before,.filigree::after { content:""; flex:1; height:1px; background:var(--rule); }
+.play-intro p { font:700 2.05rem var(--serif); letter-spacing:.06em; margin:1.2rem 0 2.7rem; }
+.play-intro small { display:block; font-size:1.25rem; margin-top:1.8rem; color:var(--dim); }
+/* 記録 */
+[data-step=result] .playfield { display:flex; flex-direction:column; }
+.finish { position:relative; flex:1; overflow:hidden; background:linear-gradient(#13132073,#100e1ded),url("../img/backgrounds/bg_tonari_inside_night.webp") center/cover; }
+.finish>img { position:absolute; width:42rem; right:-8rem; top:-7.25rem; }
+.finish>div { position:absolute; inset:6% auto 6% 2rem; width:53%; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.finish small { font:700 2.5rem var(--serif); }
+.finish b { font-size:1.9rem; color:var(--gold); }
+.grade { min-height:0; width:100%; max-height:17rem; object-fit:contain; }
+.review { border-top:1px solid var(--rule); padding:1.4rem 2.2rem .5rem; }
+.review nav { display:flex; }
+.review nav button { flex:1; color:var(--dim); border-bottom:.2rem solid transparent; height:4.3rem; }
+.review nav button[aria-pressed=true] { color:var(--gold); border-color:currentColor; }
+.scores { margin:1.3rem 0; }
+.scores>div { display:flex; align-items:center; height:min(3.2rem,3.8cqh); font-size:1.45rem; }
+.scores b { width:4rem; text-align:right; font-variant-numeric:tabular-nums; }
+.scores i { width:21rem; height:.55rem; border-radius:2rem; margin-left:auto; background:linear-gradient(to right,var(--mint),#51b9b5 var(--score),#ffffff20 var(--score)); }
+.review p { font-size:1.45rem; margin-bottom:1.5rem; color:#ffdb9f; }
+.return { display:block; margin:auto; height:4.8rem; padding:0 2rem; }
+@media (prefers-reduced-motion:reduce) {
+  #astra *, #astra *::after, #astra *::before { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:0s !important; }
+}
+.imprint, .wordmark h1, .play-intro p { font-family:"Nocturne",var(--serif); }
+.wordmark h1 { font-size:min(6.65rem,8.1cqh); color:#fff4d5; -webkit-text-stroke:.05em; paint-order:stroke fill; }
+.play-intro { z-index:1; }
+.sparks { mask-image:linear-gradient(black 60%,transparent 75%); }
+[data-step=title] .playfield { animation:none; }
+[data-step=feedback] .playfield { display:flex; flex-direction:column; }
+.afterglow { min-height:0; flex:1; position:relative; background:linear-gradient(#1713266b,#11112088),url("../img/backgrounds/bg_tonari_inside_night.webp") center/cover; mask-image:linear-gradient(#000 72%,transparent); }
+.afterglow .dial { top:54%; width:108%; color:#ffd88b87; }
+.afterglow img { position:absolute; inset:auto 0 0; width:100%; height:100%; object-fit:contain; object-position:bottom; animation:cut-in .6s var(--ease-out) both; }
+@keyframes cut-in { from { opacity:.2; transform:translateX(6%); } }
+.receipt { position:relative; text-align:center; padding:2rem; background:linear-gradient(transparent,#111120dc 25% 100%); }
+.receipt .filigree { font:700 2.3rem var(--serif); letter-spacing:.08em; }
+.receipt strong { display:block; font:italic 700 min(9rem,11cqh)/1.4 var(--roman); text-shadow:0 0 2rem #ffb25473; animation:tally .4s ease-out; }
+@keyframes tally { from { scale:1.3; opacity:.3; } }
+.receipt sub { font-size:2.4rem; vertical-align:baseline; color:var(--dim); }
+.receipt p { font-size:1.65rem; text-wrap:balance; }
+.standing { display:flex; align-items:center; gap:1.2rem; margin:1.8rem 0 2.2rem; color:var(--dim); }
+.standing b { font:italic bold 2.8rem var(--roman); color:var(--gold); }
+.standing i { flex:1; height:.6rem; border-radius:1rem; background:linear-gradient(to right,var(--gold) var(--progress),#ffffff1f var(--progress)); }
