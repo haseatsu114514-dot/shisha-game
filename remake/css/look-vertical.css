@@ -1858,3 +1858,56 @@ body.reduce-shake .vt-ct-flash { display: none; }
   font: 700 max(13px, calc(1.4 * var(--u))) / 1.2 var(--gothic); cursor: pointer;
 }
 .vt-dest > .vt-rules-btn[hidden] { display: none; }
+
+/* #5161 店名の左上。店名と「行く」は動かさず、札の横スワイプと別のタップ領域にする。 */
+.vt-telop:has(> .vt-battle-btn:not([hidden])) { pointer-events: none; }
+.vt-telop:has(> .vt-battle-btn:not([hidden])) > * { pointer-events: auto; }
+.vt-telop > .vt-battle-btn {
+  display: block; width: fit-content; min-height: 48px; margin: 0 0 max(4px, calc(.55 * var(--u))) calc(.4 * var(--u));
+  cursor: pointer; color: #fff; background: none; border: 0; padding: 0; touch-action: manipulation;
+}
+.vt-telop > .vt-battle-btn[hidden], .vt-battle-new[hidden] { display: none; }
+.vt-battle-ink {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: .35em;
+  padding: 0 1.3em 0 .6em; min-height: 48px;
+  font: 900 max(15px, calc(1.65 * var(--u)))/1.25 var(--gothic); letter-spacing: .04em;
+  filter: drop-shadow(0 3px 1px #100b0ae6) drop-shadow(0 0 5px #16080288);
+  pointer-events: none;
+}
+.vt-battle-ink::before, .vt-battle-ink::after {
+  content: ""; position: absolute; inset: 7% 0 4%; z-index: -1;
+  clip-path: polygon(0 20%, 23% 14%, 19% 2%, 55% 8%, 100% 0, 93% 47%, 99% 45%, 90% 94%, 18% 100%, 20% 91%, 1% 96%, 7% 59%);
+  background: #ffe8b9;
+}
+.vt-battle-ink::after {
+  inset: calc(7% + 2px) 3px calc(4% + 2px) 3px;
+  background: linear-gradient(113deg, #ac1527, #f34426 44%, #ffca65 44% 47%, #27191a 47%, #121214 90%);
+}
+.vt-battle-vs {
+  color: #fff9de; font: 1000 italic max(32px, calc(3.9 * var(--u)))/1 var(--gothic); padding-right: .24em;
+  letter-spacing: -.08em; transform: rotate(-9deg) skewX(-7deg); -webkit-text-stroke: .035em #271011;
+  text-shadow: 1px 2px #271011, 2px 3px #271011;
+}
+.vt-battle-label { display: flex; align-items: center; gap: .35em; }
+.vt-battle-btn:enabled .vt-battle-label { white-space: nowrap; }
+.vt-battle-btn:enabled .vt-battle-label::after {
+  content: ""; width: .42em; height: .42em; border: solid #ffd37e; border-width: .16em .16em 0 0; transform: rotate(45deg);
+}
+.vt-battle-new {
+  position: absolute; right: 5%; top: -.6em; padding: .12em .5em; color: #33160f; background: #ffdc79;
+  font: 900 italic max(11px, calc(1.15 * var(--u)))/1.1 var(--gothic); transform: rotate(-5deg);
+}
+.vt-battle-btn:focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
+.vt-battle-btn:disabled { cursor: default; }
+.vt-battle-btn:disabled .vt-battle-ink { gap: .65em; color: #e3e1de; font-size: max(13px, calc(1.45 * var(--u))); }
+.vt-battle-btn:disabled .vt-battle-ink::before { background: #918b83; }
+.vt-battle-btn:disabled .vt-battle-ink::after { background: #211f20; }
+.vt-battle-btn:disabled .vt-battle-vs { font-size: 1.6em; color: #b9b4ae; }
+.vt-battle-btn:enabled:active .vt-battle-ink { transform: translateY(2px) scale(.96); }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-battle-btn:enabled:not(:active) .vt-battle-ink { animation: vt-battle-invite 2.8s ease-in-out infinite; }
+}
+@keyframes vt-battle-invite {
+  0%, 24%, 100% { transform: translateY(0); }
+  10% { transform: translateY(-4px) rotate(-2deg); }
+}
