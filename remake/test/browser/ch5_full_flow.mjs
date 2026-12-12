@@ -1346,13 +1346,7 @@ await suite("ch5-full-flow", async check => {
       && !document.querySelector("#modal.show");
   }, [day, slot], { timeout: 90000 });
   // 新しく現れた行き先は地図の登場演出の間は選べないので、「ここへ行く」が出るまで選び直す
-  const visitPin = async (page, pin) => {
-    for (let i = 0; i < 40 && !(await page.locator(dt("map-go")).isVisible().catch(() => false)); i++) {
-      await page.locator(dt(`pin-${pin}`)).click();
-      await page.waitForTimeout(250);
-    }
-    await page.locator(dt("map-go")).click();
-  };
+  const visitPin = chooseDubaiSpot;
   // 読んだ会話と、吹き出しに出た言い回しを集める（どの分岐を読んだか）
   const listenScenes = (page, phrases) => page.evaluate(async phrases => {
     const vn = await import("./js/vn/engine.js");
@@ -1481,7 +1475,7 @@ await suite("ch5-full-flow", async check => {
     await visitPin(page, "ch5_dubai_guest");
     await chapterFiveDubaiMap(page, 61, 0);
     before = await get(page);
-    await chooseDubaiSpot(page, "ch4_dubai_dunes");
+    await visitPin(page, "ch4_dubai_dunes");
     await finishDunes(page);
     await chapterFiveDubaiMap(page, 61, 1);
     state = await get(page);
