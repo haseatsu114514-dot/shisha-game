@@ -32,7 +32,20 @@ const HEADS = {
 // 左上から入場順。輪郭・名前の下線・放電を一人ずつ同じ色にする。
 const COLORS = ["#169cff", "#ff197d", "#ff9d10", "#00efa1"];
 
-function fighter(id, index, delay) {
+// 縦の切れ目を上下でずらし、右上がりの斜線でつなぐ。パネルと雷は同じ座標（%）を使う。
+const left = [0, 60], right = [100, 40], top = [64, 0], bottom = [48.5, 100];
+const upper = [46, 50.8], lower = [60, 48], center = [50, 50];
+const upperBend = [51, 16], lowerBend = [50, 71];
+const CUTS = [
+  [[0, 0], top, upperBend, upper, left],
+  [top, [100, 0], right, upper, upperBend],
+  [left, lower, lowerBend, bottom, [0, 100]],
+  [lower, right, [100, 100], bottom, lowerBend],
+];
+const SEAMS = [[upper, upperBend, top], [center, right], [center, left], [lower, lowerBend, bottom]];
+const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
+
+function fighter(id, index, delay, cut) {
   const art = graphicIntro(id, "vertical-poster");
   const shop = SHOPS[id];
   const name = id === "master_hookah" ? "王 煙楼" : realName(id);
@@ -48,8 +61,10 @@ function fighter(id, index, delay) {
     src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
     style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
   });
+  const style = { "--tint": COLORS[index], "--arrival": `${delay}ms` };
+  if (cut) style["--split"] = `polygon(${cut.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
   const panel = el("div.vs-fighter", {
-    dataset: { id }, style: { "--tint": COLORS[index], "--arrival": `${delay}ms` },
+    dataset: { id }, style,
   }, [
     el("div.vs-plane", [
       el("div.vs-back", { style: { backgroundImage: art?.background ? `url("${art.background}")` : "" } }),
@@ -63,11 +78,24 @@ function fighter(id, index, delay) {
   return { panel, urls: [art?.portrait, art?.background, storeLogoUrl(shop)] };
 }
 
-// 二人戦は左右、四人戦は上・右・左・下に一本ずつ。画面分割の傾きと同じ終点を結ぶ。
+// 入場中の変形に左右されない名札の最終位置を使う。文字と店章の周りには枝・光・火花も描かない。
+function protectCaptions(ctx, node) {
+  const { width, height } = ctx.canvas;
+  const sx = width / node.clientWidth, sy = height / node.clientHeight;
+  const mask = new Path2D();
+  mask.rect(0, 0, width, height);
+  for (const box of node.querySelectorAll(".vs-caption")) {
+    // 傾けた名札のはみ出しと縁取りを含める。
+    mask.rect((box.offsetLeft - 16) * sx, (box.offsetTop - 28) * sy,
+      (box.offsetWidth + 32) * sx, (box.offsetHeight + 56) * sy);
+  }
+  ctx.clip(mask, "evenodd");
+}
+
 // 芯が途切れないように白を最後に引き、細い枝と外側の光を各選手の色で描く。
 function discharge(ctx, four, strength) {
   const cx = ctx.canvas.width / 2, cy = ctx.canvas.height / 2;
-  const ends = four ? [[27, -cy], [cx, -54], [-cx, 54], [-27, cy]] : [[cx, -54], [-cx, 54]];
+  const point = ([x, y]) => [cx * (x / 50 - 1), cy * (y / 50 - 1)];
   const stroke = (path, color, width) => {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
@@ -78,12 +106,14 @@ function discharge(ctx, four, strength) {
     for (const [x, y] of points) path.lineTo(x, y);
   };
   ctx.clearRect(-cx, -cy, cx * 2, cy * 2);
-  for (const [i, end] of ends.entries()) {
+  for (const [i, seam] of (four ? SEAMS : DUEL).entries()) {
     const color = COLORS[i];
-    const spine = bolt(0, 0, ...end, four ? 21 : 39, 9);
+    const points = seam.map(point);
+    const arc = (spread, step) => points.slice(1).flatMap((end, j) => bolt(...points[j], ...end, spread, step));
+    const spine = arc(four ? 9 : 39, 9);
     const core = new Path2D(), forks = new Path2D();
     trace(core, spine);
-    trace(forks, bolt(0, 0, ...end, four ? 46 : 75, 7));
+    trace(forks, arc(four ? 30 : 75, 7));
     for (let j = 3; j < spine.length; j += 9) {
       const [x, y] = spine[j];
       trace(forks, bolt(x, y, x + rand(-60, 60), y + rand(-90, 90), 23, 7));
@@ -128,7 +158,7 @@ export async function playBattleVersus(ids, entrance, chapter = null) {
   const lead = title ? (still ? 1800 : 2530) : 0;
   const impact = lead + (four ? 670 : 520), duration = lead + (still ? 1800 : four ? 3700 : 3200);
   const arrivals = ids.map((_, i) => lead + i * (four ? 105 : 145));
-  const cast = ids.map((id, i) => fighter(id, i, arrivals[i]));
+  const cast = ids.map((id, i) => fighter(id, i, arrivals[i], four && CUTS[i]));
   const urls = [MARK, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter);
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
@@ -144,7 +174,7 @@ export async function playBattleVersus(ids, entrance, chapter = null) {
   ]);
   const events = new AbortController();
   const timers = [];
-  let nextArc;
+  let nextArc, resize;
   try {
     await Promise.all([tournamentStylesReady(), audio?.ready, ...urls.map(url => imageReady(url, 700))]);
     if (entrance && !entrance.isConnected) return;
@@ -153,9 +183,17 @@ export async function playBattleVersus(ids, entrance, chapter = null) {
     node.focus({ preventScroll: true });
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.lineJoin = "round";
-      discharge(ctx, four, 1);
+      // 横の本編から縦の入場画面に変わった後と、画面サイズ変更時に名札の位置を取り直す。
+      resize = new ResizeObserver(() => {
+        ctx.restore();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        protectCaptions(ctx, node);
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.lineJoin = "round";
+        discharge(ctx, four, 1);
+      });
+      resize.observe(node);
     }
     await new Promise(resolve => {
       // LOADなどで舞台が消えたら、以降の登場音や衝突音を新しい場面に持ち越さない。
@@ -195,6 +233,7 @@ export async function playBattleVersus(ids, entrance, chapter = null) {
       if (full) for (const ms of [375, 1030, 1680, ...(four ? [2320] : [])]) later(strike, impact + ms);
     });
   } finally {
+    resize?.disconnect();
     events.abort();
     audio?.stop();
     clearTimeout(nextArc);

@@ -12,22 +12,33 @@ sin, exp = np.sin, np.exp
 
 # 150 BPM・16分音符単位。4で大会名、32でVS。音程は主音からの半音数。
 # 大会ごとに 1:五音音階と太鼓、2:ギターのリフ、3:金管のファンファーレ、4:ヒジャーズ。
-# (開始, 長さ, 音程) の末尾は全曲で主音に着地させる。
+# 全曲をレに揃える。タイトルの鐘はレとラ、衝突音の低音はラ。
+# 伴奏は根音と完全五度、主旋律はその和音の根音・三度・五度から選ぶ。
+ROOT = 50  # D3
 SCORES = {
-    1: (45, [(4, 8, -4), (12, 8, -2), (20, 6, -5), (32, 8, 0), (40, 8, -2), (48, 4, -4), (52, 4, -2), (56, 6, 0)],
-        [(4,3,0),(7,1,3),(8,3,7),(11,1,5),(12,4,10),(16,2,7),(18,2,5),(20,3,7),(23,1,10),(24,2,12),
-         (32,3,12),(35,1,10),(36,2,7),(38,2,5),(40,3,7),(43,1,5),(44,4,3),(48,2,0),(50,2,3),(52,2,5),(54,2,7),(56,6,12)]),
-    2: (44, [(4, 8, 0), (12, 4, 3), (16, 4, 5), (20, 6, 7), (32, 8, 0), (40, 8, 3), (48, 4, 5), (52, 4, 7), (56, 6, 0)],
-        [(4,3,7),(7,1,6),(8,2,5),(10,2,3),(12,4,0),(16,3,5),(19,1,6),(20,4,7),(24,2,12),
-         (32,3,0),(35,1,3),(36,2,0),(38,2,5),(40,2,7),(42,1,6),(43,1,5),(44,2,3),(46,2,0),
-         (48,3,5),(51,1,6),(52,2,7),(54,2,10),(56,6,12)]),
-    3: (42, [(4, 6, -4), (10, 6, -2), (16, 4, 0), (20, 6, -5), (32, 6, 0), (38, 6, 3), (44, 4, -4), (48, 8, -2), (56, 6, 0)],
-        [(4,4,3),(8,2,7),(10,5,10),(15,1,11),(16,3,12),(19,1,14),(20,6,7),
-         (32,5,12),(37,1,14),(38,4,15),(42,2,10),(44,4,12),(48,3,10),(51,1,8),(52,2,7),(54,2,10),(56,6,12)]),
-    4: (40, [(4, 8, 0), (12, 8, 1), (20, 6, 0), (32, 8, 0), (40, 8, 1), (48, 4, -2), (52, 4, 1), (56, 6, 0)],
-        [(4,3,7),(7,1,8),(8,3,7),(11,1,5),(12,2,8),(14,2,7),(16,2,5),(18,1,4),(19,1,1),(20,3,4),(23,1,5),(24,2,7),
-         (32,3,12),(35,1,13),(36,2,12),(38,2,10),(40,2,8),(42,1,10),(43,1,8),(44,3,7),(47,1,5),
-         (48,3,7),(51,1,5),(52,2,4),(54,2,1),(56,6,0)]),
+    # Dm – C – G / Dm – C – G – Am – Dm
+    1: (
+        [(4,8,0), (12,8,-2), (20,6,5), (32,8,0), (40,8,-2), (48,4,5), (52,4,7), (56,6,0)],
+        [(4,3,0), (7,1,3), (8,3,7), (11,1,3), (12,4,10), (16,2,5), (18,2,10), (20,3,12), (23,1,5), (24,2,12),
+         (32,3,12), (35,1,7), (36,2,3), (38,2,7), (40,3,10), (43,1,5), (44,4,10),
+         (48,2,12), (50,2,5), (52,2,7), (54,2,10), (56,6,12)]),
+    # Dm – F – G – Am / Dm – F – G – Am – Dm
+    2: (
+        [(4,8,0), (12,4,3), (16,4,5), (20,6,7), (32,8,0), (40,8,3), (48,4,5), (52,4,7), (56,6,0)],
+        [(4,3,7), (7,1,3), (8,2,0), (10,2,3), (12,4,7), (16,3,5), (19,1,12), (20,4,7), (24,2,10),
+         (32,3,0), (35,1,3), (36,2,0), (38,2,7), (40,2,10), (42,1,7), (43,1,3), (44,2,7), (46,2,10),
+         (48,3,12), (51,1,5), (52,2,7), (54,2,10), (56,6,12)]),
+    # D – G – D – A / D – Bm – G – A – D
+    3: (
+        [(4,6,0), (10,6,5), (16,4,0), (20,6,7), (32,6,0), (38,6,-3), (44,4,5), (48,8,7), (56,6,0)],
+        [(4,4,0), (8,2,4), (10,5,5), (15,1,9), (16,3,12), (19,1,7), (20,6,14),
+         (32,5,12), (37,1,16), (38,4,9), (42,2,4), (44,4,5), (48,3,7), (51,1,14), (52,2,7), (54,2,11), (56,6,12)]),
+    # D – E♭ – D / D – Gm – E♭ – Gm – D
+    4: (
+        [(4,8,0), (12,8,1), (20,6,0), (32,8,0), (40,8,5), (48,4,1), (52,4,5), (56,6,0)],
+        [(4,3,7), (7,1,12), (8,3,7), (11,1,4), (12,2,8), (14,2,5), (16,2,1), (18,1,5), (19,1,1),
+         (20,3,4), (23,1,7), (24,2,12), (32,3,12), (35,1,16), (36,2,12), (38,2,7), (40,2,8),
+         (42,1,12), (43,1,8), (44,3,5), (47,1,8), (48,3,5), (51,1,1), (52,2,5), (54,2,12), (56,6,0)]),
 }
 
 
@@ -45,13 +56,16 @@ def clock(seconds):
 
 def pitched(t, note, patch, rng):
     hz = 440 * 2 ** ((note - 69) / 12)
-    bend = .004 * sin(TAU * 5.6 * t) * ramp(t, .16) + .029 * exp(-95*t)
-    p = TAU * hz * np.cumsum(1 + bend) / SR
+    phase_time = t
+    if patch in ("brass", "lead"):
+        bend = .0009 * sin(TAU * 5.6 * t) * ramp(t, .16)
+        phase_time = t + np.cumsum(bend) / SR
+    p = TAU * hz * phase_time
     if patch == "bass":
         return .66*sin(p) + .4*np.tanh(1.8*(sin(p) + .4*sin(2*p) + .19*sin(3*p)))
     if patch == "guitar":
         # 3本の弦の倍音を歪ませ、アンプの帯域に絞る。左右は別テイク。
-        p *= rng.uniform(.997, 1.003)
+        p *= rng.uniform(.9995, 1.0005)
         x = sum(sin(k*p + rng.uniform(-.3, .3)) * exp(-t * (k*.86 + 1.4)) / k**.8
                 for k in [1, 1.5, 2, 3, 4, 4.5, 5, 6, 7, 8, 9, 11, 13])
         x += rng.standard_normal(len(t))*.42*exp(-t*88)
@@ -59,26 +73,26 @@ def pitched(t, note, patch, rng):
     if patch == "pluck":
         return sum(sin(k*p + .1*k*sin(p*2)) * exp(-t * (5 + k*3))/k**.67 for k in range(1, 10))
     # 微妙に異なる立ち上がりと音程のユニゾン。吹奏のアタックはフィルターを開く。
-    wave = sum(((p*f/TAU + rng.random()) % 1) * 2 - 1 for f in [.991,.996,1,1.004,1.011])
+    wave = sum(((p*f/TAU + rng.random()) % 1) * 2 - 1 for f in [.9985, 1, 1.0015])
     brass = filt(wave, 870)*.64 + filt(wave, 4200) * (.35 + .83*ramp(t, .038)*exp(-t*2))
     if patch == "strings":
         return filt(wave, (280, 3200), "band") * ramp(t, .07)
     if patch == "lead":
-        return .79*brass + .48*sin(p + .54*sin(2*p)) + .19*sin(2*p)
+        return .48*brass + .86*sin(p + .30*sin(2*p)) + .18*sin(2*p)
     return brass * ramp(t, .024)
 
 
 def drum(t, name, rng):
     white = rng.standard_normal(len(t))
     if name == "kick":
-        p = TAU * (51*t - 2.9*exp(-60*t) - .38*exp(-285*t))
+        p = TAU * (55*t - 2.9*exp(-60*t) - .38*exp(-285*t))
         return np.tanh((sin(p) + .23*sin(2*p))*1.7*exp(-12*t) + .55*white*exp(-230*t))
     if name == "snare":
         rattle = filt(white, (1200, 11200), "band")
         return np.tanh(1.3*sin(TAU*(179*t-1.1*exp(-85*t)))*exp(-26*t) + 1.12*rattle*exp(-14*t))
     if name.startswith("tom"):
-        p = TAU * ((95 if name == "tom" else 140)*t - .84*exp(-35*t))
-        return np.tanh((sin(p)+.34*sin(1.54*p)+.19*sin(2.12*p))*exp(-10*t) + white*.3*exp(-68*t))
+        p = TAU * ((110 if name == "tom" else 146.83)*t - .84*exp(-35*t))
+        return np.tanh((sin(p)+.34*sin(1.5*p)+.19*sin(2*p))*exp(-10*t) + white*.3*exp(-68*t))
     metal = sum(np.sign(sin(TAU*f*t)) for f in (311,417,493,619,703,811)) / 4
     return filt(white + metal, 6800, "high") * exp((-3.8 if name == "crash" else -37)*t)
 
@@ -86,8 +100,8 @@ def drum(t, name, rng):
 def render(which):
     duel = which == "duel"
     chapter = 2 if duel else which
-    root, chords, melody = SCORES[chapter]
-    rng = np.random.default_rng(root)
+    chords, melody = SCORES[chapter]
+    rng = np.random.default_rng(chapter)
     t = clock(6.2)
     rhythm = np.zeros((len(t), 2))
     band = np.zeros_like(rhythm)
@@ -104,14 +118,14 @@ def render(which):
         put(rhythm, tick, wave*ramp(time, .0006)*ramp(time[-1]-time, .025), level, pan)
 
     def note(bus, tick, length, midi, patch, level, pan=0):
-        time = clock(length*.1 + .02)
+        time = clock(length*.1)
         wave = pitched(time, midi, patch, rng)
         env = ramp(time, .004) * ramp(time[-1]-time, .052)
         put(bus, tick, wave*env, level, pan)
 
     for tick, length, step in chords:
-        pitch = root + step
-        note(band, tick, length, pitch-12 if pitch >= 39 else pitch, "bass", .42)
+        pitch = ROOT + step
+        note(band, tick, length, pitch-12, "bass", .42)
         for side in (-1, 1):
             guitar = .115 if chapter == 2 else .068
             for start in range(0, length, 3 if chapter == 2 else length):
@@ -121,16 +135,18 @@ def render(which):
             note(band, tick, length, pitch, "brass", .12)
 
     for tick, length, step in melody:
-        pitch = root + 24 + step
+        chord = next(bass for beat, span, bass in chords if beat <= tick and tick + length <= beat + span)
+        assert (step - chord) % 12 in (0, 3, 4, 7), (chapter, tick, chord, step)
+        pitch = ROOT + 12 + step
         for side in (-1, 1):
-            note(solo, tick+.055*(1+side), length, pitch+.045*side, "lead", .111, .95*side)
-        note(solo, tick, length, pitch-12, "brass", .111, -.34)
+            note(solo, tick+.055*(1+side), length, pitch, "lead", .119, .68*side)
+        note(solo, tick, length, pitch-12, "brass", .086, -.34)
         if chapter in [1, 4]:
             note(solo, tick, length, pitch, "pluck", .26, .51)
             if length >= 3:
                 note(solo, tick+1.5, 1, pitch-12, "pluck", .22, -.42)
         if chapter == 3:
-            note(solo, tick, length, pitch+7, "brass", .075, .52)
+            note(solo, tick, length, pitch+12, "brass", .048, .52)
 
     kicks = [4,10,12,18,20,23,32,38,40,46,48,51,54,56]
     if chapter == 2:
@@ -156,16 +172,14 @@ def render(which):
         noise = filt(rng.standard_normal(len(clock(length))), (1000, 9600), "band")
         put(rhythm, tick, noise*ramp(clock(length), length)**2, .25)
 
-    # 左右への付点8分の反響、ホール初期反射と残響。主旋律とドラムで奥行きを分ける。
+    # 音程を持つ反復は外し、短い初期反射で広がりを付ける。
     mix = band + solo + rhythm
     mix *= (.84+.16*ramp(t-2.52,.68))[:,None]
-    delay = round(.30*SR)
-    mix[delay:] += .21*solo[:-delay, ::-1]
-    hall = clock(.93)
+    hall = clock(.44)
     for i in range(2):
-        ir = filt(rng.standard_normal(len(hall)), (400, 6000), "band") * exp(-hall*6) * ramp(hall, .052)
+        ir = filt(rng.standard_normal(len(hall)), (400, 6000), "band") * exp(-hall*12) * ramp(hall, .027)
         wet = fftconvolve((solo+.4*band+.45*rhythm)[:, i], ir/np.linalg.norm(ir))
-        mix[:,i] += .26*wet[:len(t)]
+        mix[:,i] += .13*wet[:len(t)]
     if duel:
         mix = mix[round(2.68*SR):round(5.88*SR)]
     t = clock(len(mix)/SR)

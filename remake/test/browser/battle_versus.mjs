@@ -39,6 +39,24 @@ async function lineup(page, ids) {
   assert(await page.locator(".vs-mark").isVisible());
 }
 
+// 雷の枝は描画のたびに変わる。静止表示で名札と同じ範囲のキャンバスを直接調べる。
+async function checkLightning(page) {
+  const result = await page.locator(".vs-volts").evaluate(canvas => {
+    const ctx = canvas.getContext("2d");
+    const stage = canvas.getBoundingClientRect();
+    const sx = canvas.width / stage.width, sy = canvas.height / stage.height;
+    const painted = (x, y, w, h) => ctx.getImageData(x, y, w, h).data.some((v, i) => i % 4 === 3 && v);
+    const overlaps = [];
+    for (const label of canvas.parentElement.querySelectorAll(".vs-name, .vs-affiliation")) {
+      const r = label.getBoundingClientRect();
+      const x = Math.ceil((r.left - stage.left) * sx), y = Math.ceil((r.top - stage.top) * sy);
+      if (painted(x, y, Math.floor(r.width * sx) - 1, Math.floor(r.height * sy) - 1)) overlaps.push(label.textContent);
+    }
+    return { overlaps, top: painted(0, 0, canvas.width, 4), bottom: painted(0, canvas.height - 4, canvas.width, 4) };
+  });
+  assert.deepEqual(result, { overlaps: [], top: true, bottom: true });
+}
+
 await suite("battle-versus", async check => {
   await check("naru-before-bench", async page => {
     await page.evaluate(async () => {
@@ -96,6 +114,7 @@ await suite("battle-versus", async check => {
       await page.locator(".vs-event").waitFor({ state: "detached" });
       await lineup(page, ids);
       await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
+      await checkLightning(page);
       await page.keyboard.press("Escape");
       await page.evaluate(() => window.versusDone);
       assert.equal(await page.locator(vs).count(), 0);
