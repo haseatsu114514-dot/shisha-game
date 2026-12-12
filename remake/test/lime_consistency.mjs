@@ -688,8 +688,9 @@ assert.equal(phone.morningMessages()[0].type, "invitation", "Dates remain availa
 
 // #2035: 正本へ移した3通は、条件・未読/既読の復元後も一度だけ配信する。
 for (const [id, sender, chapter, flag] of [
-  ["lime_naru_samechan_nickname", "naru", 1, "_samechan_first_encounter"],
-  ["lime_samechan_preparing_thanks", "samechan", 1, "_samechan_first_encounter"],
+  // サメちゃんとは第2章の開店準備中の店先で出会う（#5293）。第1章には届かない
+  ["lime_naru_samechan_nickname", "naru", 2, "_samechan_first_encounter"],
+  ["lime_samechan_preparing_thanks", "samechan", 2, "_samechan_first_encounter"],
   ["lime_samechan_opening", "samechan", 2, "_shishark_opened"],
 ]) {
   const message = allMessages.find(m => m.id === id);
@@ -717,6 +718,14 @@ for (const [id, sender, chapter, flag] of [
   setup(read);
   assert.equal(phone.deliverMorning(), 0, `${id}: read survives restore without redelivery`);
   assert.equal(state.inbox[0].read, true);
+}
+
+// #5293: 準備中のお礼は、開店（試煙会の次の日）より後には届けない（開店の知らせと順序が逆にならない）。
+{
+  const message = allMessages.find(m => m.id === "lime_samechan_preparing_thanks");
+  reset({ chapter: 2, day: 9, contacts: ["samechan"], flags: { _samechan_first_encounter: true, _shishark_opened: true } });
+  db.lime = [message];
+  assert.equal(phone.deliverMorning(), 0, "開店の後は準備中のお礼を届けない");
 }
 
 // #3081: 目をそらす話を読んだあと、章を問わず一度だけ届く。
@@ -1021,8 +1030,8 @@ const cheers = (overrides) => { reset({ day: 14, ...overrides }); return [...pho
 assert.deepEqual(cheers({ contacts: ["tsumugi", "minto", "rio"] }), ["encourage_minto", "encourage_rio", "encourage_tsumugi"]);
 assert.deepEqual(cheers({ contacts: ["ageha", "hiyori"] }), [], "第1章のあげは・儚い演技中のひよりからは届かない");
 assert.deepEqual(cheers({ contacts: ["hiyori"], flags: { _hiyori_tonari_return_done: true } }), ["encourage_hiyori"]);
-assert.deepEqual(cheers({ contacts: ["samechan"] }), ["encourage_samechan"]);
-assert.deepEqual(cheers({ chapter: 2, contacts: ["ageha", "samechan"] }), ["encourage_ageha", "encourage_ch2_samechan"], "開店前の文面は第1章だけ・第2章は店からの応援");
+assert.deepEqual(cheers({ contacts: ["samechan"] }), [], "サメちゃんとは第2章で出会うので、第1章の大会の応援は無い（#5293）");
+assert.deepEqual(cheers({ chapter: 2, contacts: ["ageha", "samechan"] }), ["encourage_ageha", "encourage_ch2_samechan"], "第2章は審査員として会場へ行く応援");
 assert.equal(cheers({ contacts: ["tsumugi", "minto", "rio", "hiyori"], flags: { _hiyori_tonari_return_done: true } }).length, 3, "大会の朝も3通まで");
 reset();
 // #2025: みんとは第2章では出場せず、店からの応援を別IDで届ける。

@@ -31,7 +31,7 @@ import { FIRST_AWARD } from "../core/awards-data.js";
 import { maybeConfession, playDate } from "./romance.js";
 import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
-import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
+import { syncSamechanKnowledge, visitSamechan } from "./samechan.js";
 
 import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, shishaInvitation, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
@@ -1190,9 +1190,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   // 帰り道と家では、店の曲（tonari・ライバル店など）を持ち帰らない。朝の曲と同じ街の曲へ戻す（第5章も家では店の曲にしない）。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
   if (!athome) {
-    await maybeSamechanEncounter({ hasNightEvent: nightCount > 0 || !!chapterDef.nightEvents[state.day]
-      || state.flags._night_event_day === `${state.chapter}:${state.day}`,
-      hasAppointment: !!appointment && (appointment.day ?? state.day) === state.day, hadConfession: confessed, athome });
+    // サメちゃんとの初対面は、第2章の地図の店先（SHISHARK・開店準備中）を夜に訪ねた時だけ（#5293。daily/samechan.js）。帰り道では起こさない。
     const owner = state, index = state.day % 3;
     const key = `_homecoming_seen_${index}`;
     if (!config?.fastDaily || !owner.flags[key]) {

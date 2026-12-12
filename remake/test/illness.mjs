@@ -22,7 +22,7 @@ const fitSave = (day, chapter = 1) => ({ chapter, day, flags: { _fit_since: { ch
 assert(fitActive(fitSave(3)) && fitActive(fitSave(3 + FIT_DAYS - 1)));
 assert(!fitActive(fitSave(3 + FIT_DAYS)) && !fitActive(fitSave(2)) && !fitActive(fitSave(4, 2)) && !fitActive({ chapter: 1, day: 3, flags: {} }));
 
-const state = {}, played = [], saves = [], guards = [], guardBodies = [], dawns = [], homecomingChecks = [];
+const state = {}, played = [], saves = [], guards = [], guardBodies = [], dawns = [];
 let rng = .99, route = [], decisions = [], shifts = 0;
 const math = Object.create(Math); math.random = () => rng;
 const context = vm.createContext({ Math: math, Set, Map, Promise, console, setTimeout: () => 0, clearTimeout() {}, document: { querySelector: () => null } });
@@ -76,7 +76,8 @@ const values = {
   "bond-after.js": { bondAfterNext: () => null, markBondAfterRead() {}, loadBondAfterScenes: async () => {} },
   "bonds.js": { afterStory: async () => {}, isFinaleEvent: () => false, playFinale: async () => {}, isFriendEvent: () => false, playFriendHangout: async () => {},
     questionVisitDue: () => false, playQuestionVisit: async () => {}, finaleAtVisit: () => false },
-  "samechan.js": { syncSamechanKnowledge: noop, maybeSamechanEncounter: async opts => { homecomingChecks.push({ day: state.day, ...opts }); return false; }, visitSamechan: async () => false, samechanSpot: () => null, samechanVisitDialogue: () => null },
+  // サメちゃんとの初対面は帰り道ではなく、第2章の地図の店先で読む（#5293）。帰り道の遭遇の入口は無い
+  "samechan.js": { syncSamechanKnowledge: noop, visitSamechan: async () => false, samechanSpot: () => null, samechanVisitDialogue: () => null },
   "tetsuko-souvenirs.js": { shareCatSouvenir: async () => false, pendingCatSouvenir: () => null }, // 猫の土産話（#4935）はこの検査の対象外
 };
 const files = { "asset-version.js": "core", "portrait-resolver.js": "core", "chapter-features.js": "core", "stat-step-tables.js": "core", "cinema.js": "daily", "cinema-discovery.js": "core", "affinity-stages.js": "core", "travel-budget.js": "core", "city-locations.js": "core", "trpg-discovery.js": "core", "ryuji-visit.js": "core", "tsumugi-schedule.js": "daily", "axe-bar-discovery.js": "core", "cafe-ideas.js": "daily", "spot-hours.js": "daily", "axe-bar-data.js": "daily", "chapter-clock.js": "core", "stats.js": "core", "growth.js": "core", "growth-board-data.js": "core", "growth-color.js": "core", "play-mastery.js": "core", "play-tiers.js": "core", "rules.js": "core", "condition.js": "core", "illness.js": "core", "bus.js": "core", "story-knowledge.js": "core", "trpg.js": "daily", "spots.js": "daily", "spot-encounters.js": "daily", "calendar.js": "daily", "battle-trial.js": "daily", "taste-distant.js": "daily", "ch3-scenes.js": "chapters", "invitations.js": "daily", "lime-pacing.js": "daily", "night-events.js": "daily", "minigame-styles.js": "minigames" };
@@ -102,7 +103,7 @@ async function run({ fast = false, stamina = 0, guts = 10, day = 13, slot = 1, r
   Object.assign(state, { chapter, phase: "daily", day, slot, stamina, money: 10000, pendingInvite: appointment, deferredNightEvents: JSON.parse(JSON.stringify(queue)),
     stats: { technique: 10, sense: 10, guts, charm: 10, insight: 10 }, statXp: {}, story: {}, visitedDay: {}, met: {}, contacts: [], inbox: [], limeRead: [],
     flags: { [`_morning_${day}`]: true, _sick_once: sick, _overwork: 9, ...flags } });
-  played.length = 0; saves.length = 0; guards.length = 0; guardBodies.length = 0; dawns.length = 0; homecomingChecks.length = 0; shifts = 0;
+  played.length = 0; saves.length = 0; guards.length = 0; guardBodies.length = 0; dawns.length = 0; shifts = 0;
   rng = roll; route = paths.slice(); decisions = answers.slice();
   values["state.js"].config.fastDaily = fast;
   await calendarModule.namespace.runDaily({ nightEvents: events, untilDay });
@@ -217,10 +218,12 @@ assert.equal(await nights.runNightPlan(budgetEvents), 0);
 assert.equal(executions.length, 1); assert.equal(state.deferredNightEvents.length, 1);
 state.day = 5; await nights.runNightPlan(budgetEvents);
 assert.deepEqual(executions.map(x => x.day), [4, 5]); assert.equal(state.deferredNightEvents.length, 0);
+executions.length = 0;
 await run({ stamina: 60, day: 4, slot: 2, flags: { _night_event_day: "1:4" }, events: { 3: event("homecoming_pending") },
   queue: [{ id: "homecoming_pending", chapter: 1, originalDay: 3, deferredOn: 3, reason: "rest" }] });
-assert(homecomingChecks.find(check => check.day === 4)?.hasNightEvent,
-  "読了直後のロードでも夜の予定が無かったことにして追加遭遇を発火しない");
+// 帰り道の遭遇（サメちゃんの初対面）は地図の店先へ移した（#5293）。読了直後のロードでも、同じ夜に後送りの予定を重ねて読まない
+assert(!executions.some(entry => entry.id === "homecoming_pending" && entry.day === 4),
+  "読了直後のロードでも夜の予定が無かったことにして、同じ夜に後送りの予定を重ねない");
 console.log("[full-day rest] PASS: remaining slots/recovery, half/cancel/healthy, automatic illness deferral, fixed sick attendance, accepted appointment, preparation deadlines, post-tournament order, no duplicates, other chapters and interrupted scenes");
 
 // #2446: 黄色の現在値でも行動後に赤くなると警告する。文言は行動後の予測を示す。

@@ -50,7 +50,7 @@ const DIALOGUE_FILES = [
   "remake_ch1", // リメイク版の進行で使う短い場面（旧版 web/ は読まない）
   "ch1_interval",
   "ch1_bonds", // 交友の締めくくり（好感度MAX）、途中の恋愛／友情の質問、各章の店主との練習の約束
-  "samechan", // 帰り道の出会いと、章2からのシーシャーク
+  "samechan", // 第2章の店先での出会いと、試煙会のあとに開くシーシャーク
   "craft_inner_voice", // 自主練の作業中・工程終了後のはじめの内心
   "venue_hours", // 店主の案内と街の昼夜差分
   "axe_bar_discovery", // BARの噂と、正式な初対面とは独立した匿名目撃

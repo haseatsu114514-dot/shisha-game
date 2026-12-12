@@ -154,9 +154,12 @@ await suite('ch2-story', async check => {
     assert.equal(s.day, 28); assert.equal(s.slot, 0); assert.equal(s.chapter, 2);
     assert.equal(s.money, before.money); assert.deepEqual(s.stats, before.stats); assert.equal(s.reel.count, before.reel.count);
     for (const key of ['lovers','loverSince','lastDate','keepsakes','relationshipMemories']) assert.deepEqual(s[key], before[key], key);
-    assert.deepEqual(s.affinity, { ...before.affinity, ageha: 9, kumicho: 9, kuraudo: 9 }, 'Only the three completed first meetings earn exactly heart1');
-    assert.deepEqual(s.affinityCarry, { ...before.affinityCarry, ageha: 0, kumicho: 0, kuraudo: 0 }, 'No first-meeting reward leaks fractional carry');
-    for (const id of ['ageha', 'kumicho', 'kuraudo']) {
+    // #5293: 開店準備中の店先に行かなかった保存は、DAY9の試煙会でサメちゃんと知り合う（初対面の♥1・LIME交換・翌日に開店）
+    assert.deepEqual(s.affinity, { ...before.affinity, ageha: 9, kumicho: 9, kuraudo: 9, samechan: 9 }, 'Only the four completed first meetings earn exactly heart1');
+    assert.deepEqual(s.affinityCarry, { ...before.affinityCarry, ageha: 0, kumicho: 0, kuraudo: 0, samechan: 0 }, 'No first-meeting reward leaks fractional carry');
+    assert(s.contacts.includes('samechan') && s.flags._samechan_nickname_known && s.flags._shishark_opened, 'met at the tasting and the shop opened');
+    assert(!s.flags._samechan_first_encounter, 'the shopfront encounter was never read');
+    for (const id of ['ageha', 'kumicho', 'kuraudo', 'samechan']) {
       assert(!before.met[id]); assert.equal(s.met[id], true);
       assert.equal(s.flags[`_affinity_first_meeting_pending_${id}`], undefined);
     }
