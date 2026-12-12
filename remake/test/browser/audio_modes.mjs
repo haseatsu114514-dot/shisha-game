@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
+const entry = new URL(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
+entry.searchParams.set('look', 'vertical');
 const first = '今日は音を確かめます。', second = '次の言葉も続けます。';
 try {
   for (const touch of [false, true]) for (const mode of ['normal', 'auto', 'skip', 'rapid']) {
-    const context = await browser.newContext({ viewport: touch ? { width: 844, height: 390 } : { width: 1280, height: 720 }, hasTouch: touch, isMobile: touch });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     const press = async selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
-    await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/', { waitUntil: 'domcontentloaded' });
+    await page.goto(entry.href, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-test="title-new"]').waitFor();
     await page.evaluate(async () => {
       window.A = { core: await import('./js/core/state.js'), vn: await import('./js/vn/engine.js'),
@@ -37,32 +39,39 @@ try {
         { speaker: 'sumi', portrait: false, text: first },
         { type: 'sfx', id: 'perfect' }, { speaker: 'sumi', portrait: false, text: second } ] });
     }, { first: texts[0], second: texts[1], rapid: mode === 'rapid' });
-    await page.locator('.vn-box').waitFor({ state: 'visible' });
+    await page.locator('[data-test="vt-text"]').waitFor({ state: 'visible' });
     let skipStart = 0;
     if (mode === 'rapid') {
       // Let the initial 320ms open lock expire while the longer first line is typing.
       await page.waitForTimeout(350);
       for (const text of texts) {
-        await page.waitForFunction(text => {
-          const shown = document.querySelector('.vn-text')?.textContent;
-          return shown && text.startsWith(shown) && shown !== text && !document.querySelector('.vn-next')?.classList.contains('show');
-        }, text);
-        await press('.vn-box'); // Complete typing with a real pointer/tap.
-        await page.waitForFunction(text => document.querySelector('.vn-text')?.textContent === text && document.querySelector('.vn-next')?.classList.contains('show'), text);
-        await press('.vn-box'); // Immediately advance the completed line.
+        // The portrait dialogue can split one source line across several pages.
+        let shown = '';
+        while (shown.length < text.length) {
+          await page.waitForFunction(rest => {
+            const typing = document.querySelector('.vt-text')?.textContent;
+            return typing && rest.startsWith(typing) && typing !== rest && document.querySelector('.vt-next')?.hidden;
+          }, text.slice(shown.length));
+          await press('[data-test="vt-text"]'); // Complete typing with a real pointer/tap.
+          await page.locator('.vt-next:not([hidden])').waitFor();
+          shown += await page.locator('[data-test="vt-text"]').textContent();
+          assert(text.startsWith(shown), 'rapid advance preserves each page of the line');
+          await press('[data-test="vt-text"]'); // Immediately advance the completed page.
+        }
+        assert.equal(shown, text);
       }
     } else if (mode === 'normal') {
       for (const text of [first, second]) {
-        await page.waitForFunction(text => document.querySelector('.vn-text')?.textContent === text && document.querySelector('.vn-next')?.classList.contains('show'), text);
-        await press('.vn-box');
+        await page.waitForFunction(text => document.querySelector('.vt-text')?.textContent === text && document.querySelector('.vt-next')?.hidden === false, text);
+        await press('[data-test="vt-text"]');
       }
     } else {
       if (mode === 'skip') await page.evaluate(() => {
-        document.querySelector('[data-test="vn-skip"]').addEventListener('click', () => {
+        document.querySelector('[data-test="vt-chip-vn-skip"]').addEventListener('click', () => {
           A.skipStart = A.events.length;
         }, { capture: true, once: true });
       });
-      await press(`[data-test="vn-${mode}"]`);
+      await press(`[data-test="vt-chip-vn-${mode}"]`);
       // Preserve earlier events (including dialogue sfx); only later blips use this boundary.
       if (mode === 'skip') skipStart = await page.evaluate(() => A.skipStart);
     }
@@ -80,8 +89,8 @@ try {
         A.choiceRun = A.vn.play({ dialogue_id: 'audio573_choice_fixture', lines: [
           { type: 'choice', choices: [{ text: '音を確認する' }, { text: '次の音を確認する' }] } ] });
       });
-      await page.locator('[data-test="choice-0"]').waitFor();
-      if (touch) await press('[data-test="choice-1"]');
+      await page.locator('[data-test="vt-choice-0"]').waitFor();
+      if (touch) await press('[data-test="vt-choice-1"]');
       else {
         await page.keyboard.press('ArrowDown');
         assert.equal(await page.evaluate(() => document.activeElement.dataset.test), 'choice-1');
@@ -100,16 +109,16 @@ try {
           read: false, done: false, replyState: 'waiting', log: [] });
         A.events.length = 0; A.phoneRun = A.phone.openLime({ sender: 'sumi' });
       });
-      await page.locator('[data-test="reply-0"]').waitFor(); await press('[data-test="reply-0"]');
-      await page.locator('[data-test="phone-next"]').waitFor();
+      await page.locator('[data-test="sheet-reply-0"]').waitFor(); await press('[data-test="sheet-reply-0"]');
+      await page.locator('[data-test="sheet-phone-next"]').waitFor();
       const count = () => page.evaluate(() => ({ receive: A.events.filter(e => e.id === 'phoneReceive').length, send: A.events.filter(e => e.id === 'phoneSend').length }));
       const spoken = await count(); assert.deepEqual(spoken, { receive: 2, send: 1 });
       const beforeNext = await page.evaluate(() => A.events.filter(e => e.id === 'click').length);
-      await press('[data-test="phone-next"]');
+      await press('[data-test="sheet-phone-next"]');
       assert.equal(await page.evaluate(() => A.events.filter(e => e.id === 'click').length), beforeNext + 1, 'real phone-next preserves UI click');
-      await press('[data-test="lime-chat-sumi"]');
-      await page.locator('[data-test="phone-next"]').waitFor(); assert.deepEqual(await count(), spoken, 'history reopen is silent');
-      await press('[data-test="phone-next"]'); await press('[data-test="phone-close"]'); await page.evaluate(() => A.phoneRun);
+      await press('[data-test="sheet-lime-chat-sumi"]');
+      await page.locator('[data-test="sheet-phone-next"]').waitFor(); assert.deepEqual(await count(), spoken, 'history reopen is silent');
+      await press('[data-test="sheet-phone-next"]'); await press('[data-test="sheet-phone-close"]'); await page.evaluate(() => A.phoneRun);
       console.log(JSON.stringify({ touch, phone: spoken, historyReplaySounds: 0 }));
       const legacy = await page.evaluate(async () => {
         const core = A.core;
@@ -137,17 +146,17 @@ try {
       console.log(JSON.stringify({ touch, legacySchema5Resume: 'PASS', replayedEntryOrPhoneSounds: 0 }));
       await page.evaluate(async () => {
         const s = A.core.newGame(); Object.assign(s, { phase: 'daily', day: 4, slot: 0, money: 30000, stamina: 100 });
-        Object.assign(s.flags, { _morning_4: true, _lime_tut: 1, _lime_opened: true,
+        Object.assign(s.flags, { _morning_4: true, _vertical_map_tutorial_done: true, _award_tutorial: 4, _lime_tut: 1, _lime_opened: true,
           _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true });
         A.map = await import('./js/daily/map.js'); A.tonari = await import('./js/daily/tonari.js');
         A.events.length = 0;
         A.mapRun = A.map.chooseSpot({}).then(id => { A.chosenSpot = id; if (id === 'tonari') A.tonariRun = A.tonari.tonariMenu(); });
       });
-      await page.locator('[data-test="pin-tonari"]').waitFor(); await press('[data-test="pin-tonari"]');
-      await press('[data-test="map-go"]'); await page.locator('[data-test="tonari-customer"]').waitFor();
+      await page.locator('[data-test="vt-pin-tonari"]').waitFor(); await press('[data-test="vt-pin-tonari"]');
+      await press('[data-test="vt-a"]'); await page.locator('[data-test="vt-tonari-customer"]').waitFor();
       await page.waitForFunction(() => A.events.filter(e => e.id === 'doorbell').length === 1);
       assert.equal(await page.evaluate(() => A.chosenSpot), 'tonari');
-      await press('[data-test="sub-back"]'); await page.evaluate(() => A.tonariRun);
+      await press('[data-test="vt-chip-back"]'); await page.evaluate(() => A.tonariRun);
       assert.equal(await page.evaluate(() => A.events.filter(e => e.id === 'doorbell').length), 1);
       console.log(JSON.stringify({ touch, actualMapToTonariMenu: 'PASS', entryBells: 1 }));
     }
