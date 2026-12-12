@@ -437,14 +437,19 @@
           "text": "……あ。余計なことを言った。忘れてくれ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "曲は分からないですけど、吸ってたら夜の景色が浮かびました"
-        },
-        {
-          "speaker": "kuraudo",
-          "face": "normal",
-          "text": "……そうか"
+          "type": "choice",
+          "prompt": "月光花の感想について聞かれている",
+          "id": "ch2_kuraudo_moonflower",
+          "choices": [
+            {
+              "text": "夜の景色が浮かんだと伝える",
+              "next": "moon_scene"
+            },
+            {
+              "text": "今度、曲を聴いてみると言う",
+              "next": "moon_listen"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -489,6 +494,30 @@
           {
             "type": "set_flag",
             "flag": "_lime_contact_kuraudo"
+          }
+        ],
+        "moon_scene": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "曲は分からないですけど、吸ってたら夜の景色が浮かびました"
+          },
+          {
+            "speaker": "kuraudo",
+            "face": "normal",
+            "text": "……そうか"
+          }
+        ],
+        "moon_listen": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "今度、月光花をちゃんと聴いてみます。サビ以外も"
+          },
+          {
+            "speaker": "kuraudo",
+            "face": "normal",
+            "text": "……聴くなら、夜がいい"
           }
         ]
       }
@@ -1384,9 +1413,19 @@
           "text": "……今、拍、取ってた"
         },
         {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "え、あ、つられただけです"
+          "type": "choice",
+          "prompt": "取っていた拍について聞かれている",
+          "id": "kuraudo_outing_rhythm",
+          "choices": [
+            {
+              "text": "つられただけです",
+              "next": "rhythm_caught"
+            },
+            {
+              "text": "速くなるところが、よくて",
+              "next": "rhythm_liked"
+            }
+          ]
         },
         {
           "speaker": "kuraudo",
@@ -1413,7 +1452,23 @@
           "face": "",
           "text": "最後に扉が開いた時、通りに流れてきたのは、静かなギターだった。二人とも、何も言わなかった。"
         }
-      ]
+      ],
+      "branches": {
+        "rhythm_caught": [
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "え、あ、つられただけです"
+          }
+        ],
+        "rhythm_liked": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……速くなるところが、よくて"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_kuraudo_bond_finale",

@@ -120,14 +120,19 @@
           "text": "人の流れに乗ったまま歩くと、帰り道が分からなくなる"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……それ、電車の話ですよね"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "他に何がある"
+          "type": "choice",
+          "prompt": "迷った時の話について聞かれている",
+          "id": "ch2_shift_fare_reply",
+          "choices": [
+            {
+              "text": "それ、電車の話ですよね",
+              "next": "fare_train"
+            },
+            {
+              "text": "……覚えておきます",
+              "next": "fare_keep"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -144,7 +149,33 @@
           "face": "",
           "text": "財布の百円玉を、もう一度だけ数えた。四枚。ちゃんとあった。"
         }
-      ]
+      ],
+      "branches": {
+        "fare_train": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……それ、電車の話ですよね"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "他に何がある"
+          }
+        ],
+        "fare_keep": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……はい。覚えておきます"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "……電車の話だぞ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_shift_talk_three_shops",
@@ -303,21 +334,67 @@
           "text": "……普通の店です、って言いました"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんは何も言わずに、裏口の鍵を回した。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "普通の店。言ったときは、褒め言葉のつもりだった。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "帰り道、次に聞かれた時の言い方を、少しだけ考えた。"
+          "type": "choice",
+          "prompt": "tonariの言い方について聞かれている",
+          "id": "ch2_shift_tonari_words",
+          "choices": [
+            {
+              "text": "次は、もう少しちゃんと言います",
+              "next": "words_change"
+            },
+            {
+              "text": "普通の店で、合ってますよね",
+              "next": "words_keep"
+            }
+          ]
         }
-      ]
+      ],
+      "branches": {
+        "words_change": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……次は、もう少しちゃんと言います"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんは何も言わずに、裏口の鍵を回した。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "普通の店。言ったときは、褒め言葉のつもりだった。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "帰り道、次に聞かれた時の言い方を、少しだけ考えた。"
+          }
+        ],
+        "words_keep": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……普通の店で、合ってますよね"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんは裏口の鍵を回しながら、少しだけ間を置いた。"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "……普通を毎晩やるのが、いちばん骨が折れる"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "普通の店。スミさんが言うと、少し違う言葉に聞こえた。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_shift_talk_receipts",

@@ -293,9 +293,19 @@
           "text": "で、今日はどうしやす。重いのか、軽いのかい"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……重い方で、お願いします"
+          "type": "choice",
+          "prompt": "煙の重さについて聞かれている",
+          "id": "ch2_kumicho_weight",
+          "choices": [
+            {
+              "text": "重い方で、お願いします",
+              "next": "weight_heavy"
+            },
+            {
+              "text": "軽い方で、お願いします",
+              "next": "weight_light"
+            }
+          ]
         },
         {
           "type": "sfx",
@@ -412,6 +422,30 @@
           {
             "type": "set_flag",
             "flag": "_lime_contact_kumicho"
+          }
+        ],
+        "weight_heavy": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……重い方で、お願いします"
+          },
+          {
+            "speaker": "kumicho",
+            "face": "smile",
+            "text": "……そう来なくちゃ"
+          }
+        ],
+        "weight_light": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……軽い方で、お願いします"
+          },
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "軽いのも、熱の回し方ひとつでさ。見ときな"
           }
         ]
       }
@@ -690,11 +724,19 @@
           "text": "しばらく、二人で黙ってシーシャを吸った。煙が二筋、天井に向かって静かに昇っていく。"
         },
         {
-          "type": "condition",
-          "condition_type": "tournament_finished",
-          "tournament_chapter": 2,
-          "next_true": "question_after",
-          "next_false": "question_before"
+          "type": "choice",
+          "prompt": "神崎さんの素性について聞かれている",
+          "id": "ch2_kumicho_ask_past",
+          "choices": [
+            {
+              "text": "思い切って、聞いてみる",
+              "next": "past_ask"
+            },
+            {
+              "text": "何も聞かずに、煙を吸う",
+              "next": "past_quiet"
+            }
+          ]
         },
         {
           "speaker": "kumicho",
@@ -812,6 +854,22 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（職人としての神崎さんは知っている。それ以上は、まだ分からない）"
+          }
+        ],
+        "past_ask": [
+          {
+            "type": "condition",
+            "condition_type": "tournament_finished",
+            "tournament_chapter": 2,
+            "next_true": "question_after",
+            "next_false": "question_before"
+          }
+        ],
+        "past_quiet": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "聞きたいことは、喉まで来ていた。でも今は、煙だけでいい気がした。"
           }
         ]
       }
@@ -1106,14 +1164,24 @@
           "text": "脱衣所のロッカーに荷物をしまい、神崎さんのあとから大浴場に入った。"
         },
         {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "サウナは下の段から。最初から上へ行くのは、素人の見栄ですわ"
+          "speaker": "",
+          "face": "",
+          "text": "サウナの段は三つ。上へ行くほど、熱が強い。"
         },
         {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "（素人の見栄……俺、上に行こうとしてた）"
+          "type": "choice",
+          "prompt": "座る段について聞かれている",
+          "id": "kumicho_outing_sauna",
+          "choices": [
+            {
+              "text": "いちばん上の段へ行く",
+              "next": "sauna_top"
+            },
+            {
+              "text": "神崎さんと、下の段に座る",
+              "next": "sauna_low"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1175,7 +1243,33 @@
           "face": "",
           "text": "帰り際、神崎さんは休憩処で瓶の牛乳を二本買って、一本をこちらへ差し出した。"
         }
-      ]
+      ],
+      "branches": {
+        "sauna_top": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "上の段へ足をかけたところで、肩を軽く叩かれた。"
+          },
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "サウナは下の段から。最初から上へ行くのは、素人の見栄ですわ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "（素人の見栄……）"
+          }
+        ],
+        "sauna_low": [
+          {
+            "speaker": "kumicho",
+            "face": "smile",
+            "text": "……分かってなさる。最初から上へ行くのは、素人の見栄ですわ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_kumicho_bond_finale",

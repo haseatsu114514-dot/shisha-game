@@ -460,7 +460,7 @@ export const VERBS = Object.freeze([
   Object.freeze({ id: "ease", label: "炭を下ろす", note: "熱を逃がす" }),
   Object.freeze({ id: "water", label: "お水を出す", note: "無料のサービス" }),
   Object.freeze({ id: "teach", label: "吸い方を案内する", note: "ペースを伝える" }),
-  Object.freeze({ id: "chat", label: "雑談する", note: "感想を聞く" }),
+  Object.freeze({ id: "chat", label: "会話する", note: "感想を聞く" }),
 ]);
 
 // ケアの種類（客からの頼み）。台詞・地の文・正しく応えた時の一言を組にする。

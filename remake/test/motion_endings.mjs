@@ -13,14 +13,22 @@ const browser = await chromium.launch({ headless: true,
 const errors = [];
 
 async function open(viewport, name, reducedMotion = "no-preference", variant = null) {
+  const portrait = viewport.height > viewport.width, trainCase = name.startsWith("train-");
   const context = await browser.newContext({ viewport, reducedMotion,
-    ...(shots ? { recordVideo: { dir: shots, size: viewport } } : {}),
+    ...(shots && (portrait || !trainCase) ? { recordVideo: { dir: shots, size: viewport } } : {}),
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
+  const oldRequests = [];
+  if (trainCase) page.on("request", request => {
+    if (/\/motions\/train\.js|\/ui\/transitions\/train\//.test(request.url())) oldRequests.push(request.url());
+  });
   const url = new URL(base);
   if (variant) url.searchParams.set("movar", variant);
-  await page.goto(url.href); await page.waitForSelector('[data-test="title-new"]');
+  if (portrait) url.searchParams.set("look", "vertical");
+  await page.goto(url.href);
+  if (portrait) await page.waitForFunction(() => window.__verticalLook?.scene() === "title");
+  else await page.waitForSelector('[data-test="title-new"]');
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js"); core.newGame();
     const ui = await import("./js/core/ui.js");
@@ -109,7 +117,7 @@ async function open(viewport, name, reducedMotion = "no-preference", variant = n
     };
     document.addEventListener("keydown", (e) => { if (e.key === "Enter") audit.keys++; });
   });
-  return { context, page };
+  return { context, page, oldRequests };
 }
 
 async function checkScene(name, viewport, label, variant = null, stallPenFrames = false) {
@@ -201,26 +209,26 @@ async function checkScene(name, viewport, label, variant = null, stallPenFrames 
   }
 }
 
-// 在来線は横・縦とも全面を暗転し、走行音の間に到着先へ替える。
+// 在来線は走行音の間に到着先へ替える。縦の舞台では黒い幕の上に車窓を出し、往復で流れる向きを変える。
 async function checkTrains() {
+  const tall = { width: 390, height: 844 }, small = { width: 320, height: 568 }, wide = { width: 1280, height: 720 };
   const cases = [
-    ["normal", { width: 1280, height: 720 }, 0],
-    ["portrait", { width: 390, height: 844 }, 0],
-    ["slow-arrival", { width: 1280, height: 720 }, 1600],
+    ["portrait", tall, 0, { from: "home", to: "widehanga" }],
+    ["portrait-night", small, 1600, { from: "widehanga", to: "home", tone: "night" }],
+    ["portrait-calm", small, 0, { from: "home", to: "widehanga" }, true],
+    ["normal", wide, 0],
+    ["slow-arrival", wide, 1600],
   ];
   const selectedCases = cases.filter(c => !process.env.TRAIN_CASE_FILTER || c[0] === process.env.TRAIN_CASE_FILTER);
   assert(selectedCases.length, "TRAIN_CASE_FILTER matched no case");
-  for (const [name, viewport, delay] of selectedCases) {
-    const { page, context } = await open(viewport, `train-${name}`);
+  for (const [name, viewport, delay, route, calm = false] of selectedCases) {
+    const { page, context, oldRequests } = await open(viewport, `train-${name}`);
     try {
-      const oldRequests = [];
-      page.on("request", request => {
-        if (/\/motions\/train\.js|\/ui\/transitions\/train\//.test(request.url())) oldRequests.push(request.url());
-      });
-      await page.evaluate(async delay => {
+      await page.evaluate(async ({ delay, route, calm }) => {
         const { SE } = await import("./js/core/audio.js");
         const train = SE.train;
         T.core.state.chapter = 2;
+        if (calm) document.body.classList.add("reduce-shake");
         const before = JSON.stringify(T.core.state), start = performance.now();
         const selector = '[data-transition="train-fade"]';
         window.trainAudit = { mid: 0, sound: [], opacity: null, done: false };
@@ -234,24 +242,49 @@ async function checkTrains() {
             covering: T.transitions.isCovering(), children: node.childElementCount,
             coversStage: rect.width === stage.width && rect.height === stage.height,
           });
-          if (delay) await new Promise(resolve => setTimeout(resolve, delay));
-          trainAudit.coveredAtArrival = Number(getComputedStyle(node).opacity) === 1;
-        }).then(() => {
+          const arrival = delay && new Promise(resolve => setTimeout(resolve, delay));
+          if (route) {
+            const car = document.querySelector(`#vt-motion > ${selector} > .local-train`);
+            const transform = layer => getComputedStyle(car.querySelector(`.local-train-${layer}`)).transform;
+            const x = layer => new DOMMatrixReadOnly(transform(layer)).m41;
+            const far = x("skyline"), near = x("near"), cabin = transform("cabin");
+            // 通常速度のまま、同じ時間で進んだ実際の距離を比べる。
+            await new Promise(resolve => setTimeout(resolve, 240));
+            trainAudit.window = {
+              tone: car.dataset.tone, to: car.dataset.to,
+              far: x("skyline") - far, near: x("near") - near, still: cabin === transform("cabin"),
+              visible: getComputedStyle(car).visibility === "visible" && Number(getComputedStyle(car).opacity) > 0,
+              full: Math.abs(rect.width - innerWidth) <= 1 && Math.abs(rect.height - innerHeight) <= 1,
+            };
+          }
+          if (arrival) await arrival;
+          trainAudit.coveredAtArrival = node.isConnected && Number(getComputedStyle(node).opacity) === 1 && T.transitions.isCovering();
+        }, route).then(() => {
           Object.assign(trainAudit, { elapsed: performance.now() - start, done: true,
             unchanged: before === JSON.stringify(T.core.state), overlays: document.querySelectorAll(selector).length,
             coveringAfter: T.transitions.isCovering(),
           });
         }).catch(error => { trainAudit.error = error.message; }).finally(() => { SE.train = train; });
-      }, delay);
+      }, { delay, route, calm });
       await page.waitForFunction(() => window.trainAudit.mid || window.trainAudit.error);
       assert.equal(await page.evaluate(() => trainAudit.error), undefined);
       await page.keyboard.press("Enter");
       assert.equal(await page.evaluate(() => audit.keys), 0);
-      if (shots) await page.screenshot({ path: `${shots}/train-${name}-covered.png` });
-      await page.waitForFunction(() => trainAudit.done);
-      const { elapsed, ...result } = await page.evaluate(() => trainAudit);
+      if (shots && route) {
+        await page.waitForFunction(() => trainAudit.window || trainAudit.error);
+        await page.screenshot({ path: `${shots}/train-${name}-covered.png` });
+      }
+      await page.waitForFunction(() => trainAudit.done || trainAudit.error);
+      const { elapsed, window: view, ...result } = await page.evaluate(() => trainAudit);
       assert.deepEqual(result, { mid: 1, sound: [1.34], opacity: 1, color: "rgb(0, 0, 0)", done: true,
-        covering: true, children: 0, coversStage: true, coveredAtArrival: true, unchanged: true, overlays: 0, coveringAfter: false });
+        covering: true, children: route ? 1 : 0, coversStage: true, coveredAtArrival: true, unchanged: true, overlays: 0, coveringAfter: false });
+      if (route) {
+        const { far, near, ...car } = view;
+        const direction = route.to === "home" ? 1 : -1;
+        assert.deepEqual(car, { tone: route.tone ?? "day", to: route.to, still: calm, visible: true, full: true });
+        assert(far * direction > 0 && near * direction > far * direction, `${name}: 遠景 ${far}px、手前 ${near}px`);
+        assert.equal(await page.locator("#vt-motion > *").count(), 0);
+      }
       assert.deepEqual(oldRequests, []);
       assert(elapsed < 2400 + delay, `${name}: ${elapsed}ms`);
       await page.keyboard.press("Enter");
@@ -283,19 +316,32 @@ async function checkTrains() {
     } finally { await context.close(); }
   }
   if (process.env.TRAIN_CASE_FILTER) return;
-  for (const mode of ["skip", "reduced", "turbo", "exception"]) {
-    const { page, context } = await open({ width: 1280, height: 720 }, `train-${mode}`, mode === "reduced" ? "reduce" : "no-preference");
+  for (const viewport of [tall, wide]) for (const mode of ["skip", "reduced", "turbo", "exception"]) {
+    const { page, context, oldRequests } = await open(viewport, `train-${mode}`, mode === "reduced" ? "reduce" : "no-preference");
     try {
       const result = await page.evaluate(async mode => {
         if (mode === "skip") document.body.classList.add("vn-skip");
         if (mode === "turbo") window.__remake.vnTest.turbo = true;
-        let mid = 0, rejected = false;
-        try { await T.motions.trainRide(() => { mid++; if (mode === "exception") throw Error("expected train failure"); }); }
+        const { SE } = await import("./js/core/audio.js");
+        const sound = [];
+        SE.train = seconds => sound.push(seconds);
+        let mid = 0, rejected = false, covered, car;
+        try { await T.motions.trainRide(() => {
+          mid++;
+          covered = T.transitions.isCovering();
+          car = !!document.querySelector("#vt-motion .local-train");
+          if (mode === "exception") throw Error("expected train failure");
+        }); }
         catch (e) { if (e.message !== "expected train failure") throw e; rejected = true; }
-        return { mid, rejected, overlays: document.querySelectorAll('[data-transition="train-fade"]').length, covering: T.transitions.isCovering() };
+        return { mid, rejected, covered, car, sound, overlays: document.querySelectorAll('[data-transition="train-fade"], .local-train').length, covering: T.transitions.isCovering() };
       }, mode);
-      assert.deepEqual(result, { mid: 1, rejected: mode === "exception", overlays: 0, covering: false });
-      console.log(`PASS train ${mode}`);
+      const played = mode === "skip" || mode === "exception";
+      assert.deepEqual(result, { mid: 1, rejected: mode === "exception", covered: played, car: played && viewport === tall,
+        sound: played ? [1.34] : [], overlays: 0, covering: false });
+      assert.deepEqual(oldRequests, []);
+      await page.keyboard.press("Enter");
+      assert.equal(await page.evaluate(() => audit.keys), 1);
+      console.log(`PASS train ${mode} ${viewport.width}×${viewport.height}`);
     } finally { await context.close(); }
   }
 }

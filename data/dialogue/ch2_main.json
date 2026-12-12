@@ -153,14 +153,19 @@
           "text": "原因までは、俺には分からねえ。続くなら、医者に診てもらえ"
         },
         {
-          "speaker": "hajime",
-          "face": "sad",
-          "text": "でも、大会が……"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんは答えずに、俺の鞄をカウンターへ置いた。"
+          "type": "choice",
+          "prompt": "医者に診てもらうかについて聞かれている",
+          "id": "ch2_slump_clinic",
+          "choices": [
+            {
+              "text": "明日、診てもらいます",
+              "next": "clinic_promise"
+            },
+            {
+              "text": "でも、大会が……",
+              "next": "clinic_resist"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -177,7 +182,41 @@
           "face": "",
           "text": "舌の真ん中だけが、ぽっかり何も拾わない。"
         }
-      ]
+      ],
+      "branches": {
+        "clinic_promise": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "……明日、診てもらいます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんは小さくうなずいて、俺の鞄をカウンターへ置いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_clinic_promised"
+          }
+        ],
+        "clinic_resist": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "でも、大会が……"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんは答えずに、俺の鞄をカウンターへ置いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_clinic_resisted"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_sofa_burn",
@@ -364,9 +403,19 @@
           "text": "疲れてる日の炭替えは、二人でやりな。恥じゃねえ、段取りでさ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……はい。黒いとこが消えるまで焼きます。疲れてる日は、声をかけます"
+          "type": "choice",
+          "prompt": "二人での炭替えについて聞かれている",
+          "id": "ch2_kanzaki_coal_rule",
+          "choices": [
+            {
+              "text": "疲れてる日は、声をかけます",
+              "next": "rule_ask"
+            },
+            {
+              "text": "一人で回せるよう、練習します",
+              "next": "rule_alone"
+            }
+          ]
         },
         {
           "speaker": "sumi",
@@ -406,6 +455,43 @@
             "speaker": "kumicho",
             "face": "normal",
             "text": "県大会で、ここの若いのと並ぶと聞きやしてね"
+          }
+        ],
+        "rule_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……はい。黒いとこが消えるまで焼きます。疲れてる日は、声をかけます"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_kanzaki_rule_ask"
+          }
+        ],
+        "rule_alone": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……黒いとこが消えるまで焼きます。一人で回せるように、練習します"
+          },
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "練習は止めやせん。けど、段取りは別の話でさ"
+          },
+          {
+            "speaker": "kumicho",
+            "face": "serious",
+            "text": "手が足りねえ日を、腕のせいにしなさんな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……はい"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_kanzaki_rule_alone"
           }
         ]
       }
@@ -656,6 +742,13 @@
           "text": "炭替えは、二人でやる。決めたとおりだ"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_kanzaki_rule_alone",
+          "next_true": "rule_alone_memory",
+          "next_false": "rule_ask_check"
+        },
+        {
           "speaker": "sumi",
           "face": "normal",
           "text": "炭を見るか、皿を持つか。今、引き受けられる方を言ってくれ"
@@ -884,6 +977,33 @@
             "face": "",
             "text": "「皿は俺。炭はスミさん。待ってほしい時は伝える」。"
           }
+        ],
+        "rule_ask_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch2_kanzaki_rule_ask",
+            "next_true": "rule_ask_memory"
+          }
+        ],
+        "rule_alone_memory": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "（一人で回せるようにするって、神崎さんの前で言ったのに）"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "決まりは、俺の返事より先に、この店のものになっていた。"
+          }
+        ],
+        "rule_ask_memory": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（疲れてる日は、声をかける。神崎さんの前で、そう言ったんだ）"
+          }
         ]
       }
     },
@@ -903,6 +1023,12 @@
           "speaker": "",
           "face": "",
           "text": "医師と経過を見ながら、睡眠と食事を整える。吸って確かめ続けるのはやめた。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_clinic_asked_deadline",
+          "next_true": "deadline_told"
         },
         {
           "speaker": "",
@@ -969,7 +1095,16 @@
           "face": "",
           "text": "誰もいない店に頭を下げて、鍵を閉めた。"
         }
-      ]
+      ],
+      "branches": {
+        "deadline_told": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "大会までに戻るかと聞いたら、いつまでとは言えないと言われた。それも、そのまま話した。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_sumi_silence",
@@ -1499,7 +1634,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "味は確かめられない。吸い出しで、煙の量と温度だけを見て出した。"
+          "text": "味は確かめられない。吸い出しで見られるのは、煙の量と温度だけだ。"
+        },
+        {
+          "type": "choice",
+          "prompt": "軽めの確かめ方について聞かれている",
+          "id": "ch2_light_check_first",
+          "choices": [
+            {
+              "text": "煙の量から見る",
+              "next": "light_smoke"
+            },
+            {
+              "text": "温度から見る",
+              "next": "light_heat"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1517,6 +1667,13 @@
           "text": "会計の横で、もうノートを開いていた。「大会の一台、半分。軽い一台、最後まで」。"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_light_smoke_first",
+          "next_true": "note_smoke",
+          "next_false": "note_heat"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "その下に、点をつけた。五点と、十点。"
@@ -1526,7 +1683,45 @@
           "face": "",
           "text": "顔を上げた時には、ドアベルはもう鳴り終わっていた。"
         }
-      ]
+      ],
+      "branches": {
+        "light_smoke": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "一口吸い出して、吐いた煙の太さを見る。まだ多い。煙が落ち着くまで待ってから出した。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_light_smoke_first"
+          }
+        ],
+        "light_heat": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "吸い出す前に、ボウルの縁に手をかざす。熱が強い。炭を少し外へ寄せてから出した。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_light_heat_first"
+          }
+        ],
+        "note_smoke": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "その横に、小さく「煙から」と書き足す。"
+          }
+        ],
+        "note_heat": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "その横に、小さく「熱から」と書き足す。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_kemuri_thermometer",
@@ -1709,9 +1904,19 @@
           "text": "余の尾びれが証拠だ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "人の肘で試さないんですね"
+          "type": "choice",
+          "prompt": "椅子の間隔について聞かれている",
+          "id": "ch2_samechan_elbow",
+          "choices": [
+            {
+              "text": "人の肘で試さないのか聞く",
+              "next": "elbow_ask"
+            },
+            {
+              "text": "俺の肘、貸しましょうか",
+              "next": "elbow_lend"
+            }
+          ]
         },
         {
           "speaker": "sensu",
@@ -1788,7 +1993,28 @@
           "face": "smile",
           "text": "よかろう。引き受けるぞ。四台とも、最後の調整まで吸わせてもらうからのう"
         }
-      ]
+      ],
+      "branches": {
+        "elbow_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "人の肘で試さないんですね"
+          }
+        ],
+        "elbow_lend": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺の肘、貸しましょうか"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "気持ちだけもらっておくぞ。客の肘は、試すものではないからのう"
+          }
+        ]
+      }
     }
   ]
 }
