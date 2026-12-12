@@ -1,7 +1,7 @@
 // スタッフロールの検証（#517）。第5章の完了カード（章末レーダー）→スタッフロール→タイトル、
 // 初回は飛ばせない・一度見た端末では2回目から飛ばせる、動きを減らす設定でも最後まで進む、
 // PC・スマホ横で文字が画面の外へはみ出さない、を実UIと実saveで確かめる。
-// 初回を流し終えたら真エンドとして周回（NEXT CYCLE）が開く（#1228）。勝敗は問わず、流す前は開かない。
+// 初回を流し終えたら「つづきから」に「クリア後のデータ」が増える（#1228）。勝敗は問わず、流す前は開かない。
 // 恋人が2人以上なら、スタッフロールの後に修羅場→一人ずつの話し直しを読んでからタイトルへ（IR32）。途中のLOAD・旧保存も確かめる。
 // 締め（初回のスタッフロールの直後か、話し直しを全部読んだ後）と見直しの後にはリザルト（#2902）を一度出す。
 import assert from "node:assert/strict";
@@ -54,12 +54,24 @@ async function openSlot(page, turbo = true) {
   await page.reload();
   await page.locator(dt("title-continue")).click();
   await arm(page, turbo);
-
 }
 async function loadSlot(page, turbo = true) {
   await openSlot(page, turbo);
   await page.locator(dt("ch5-complete")).waitFor({ timeout: 60000 });
 }
+// 初回のスタッフロール後は、同じ保存の再開と次の周回を「つづきから」で選べる。
+async function openContinueChoices(page) {
+  await page.locator(dt("title-continue")).click({ timeout: 30000 });
+  assert.equal(await page.locator(dt("title-next-cycle")).count(), 0);
+  await page.locator(dt("continue-resume")).waitFor();
+  assert.match(await page.locator(dt("continue-cleared")).innerText(), /クリア後のデータ/);
+}
+async function resumeAfterRoll(page, turbo = true) {
+  await openContinueChoices(page);
+  await page.locator(dt("continue-resume")).click();
+  await arm(page, turbo);
+}
+const nextCycleNote = "タイトルの「つづきから」で「クリア後のデータ」を選ぶと、2周目をはじめられます。";
 const scene = id => `${dt("ch5-scene")}[data-scene="${id}"]`;
 const talk = id => `shuraba_talk_${id}`;
 // 会話を開いたところ（自動送りを止めて）でロードし、読みかけの場面を確定しないことを確かめる。
@@ -67,7 +79,8 @@ async function loadMidRead(page) {
   await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = false; });
   await page.locator(dt("ch5-continue")).click();
   await page.locator("#vn.active").waitFor();
-  await openSlot(page);
+  await page.reload();
+  await resumeAfterRoll(page);
 }
 
 await suite("staff-roll", async check => {
@@ -96,7 +109,6 @@ await suite("staff-roll", async check => {
     // リザルトからタイトルへ戻る。保存と端末の両方に「見た」が残り、真エンドとして次の周回が開く。
     await page.locator(dt("result-next")).click();
     await page.locator(dt("title-new")).waitFor({ timeout: 30000 });
-    await page.locator(dt("title-next-cycle")).waitFor();
     const saved = await get(page);
     assert.equal(saved.flags._ch5_staff_roll_done, true);
     assert.equal(saved.flags._ch5.part, "cleared");
@@ -109,10 +121,11 @@ await suite("staff-roll", async check => {
     assert.equal(cycle.carryPackage.fromCycle, 1);
     assert(saved.playMs >= PLAY_MS && saved.playMs < PLAY_MS + 10 * 60000, `Play time keeps counting: ${saved.playMs}`);
     // 見終えた保存を開くと、完了カードから見直せる（いつでも飛ばせて、カードへ戻る）。
-    await loadSlot(page, false);
+    await resumeAfterRoll(page, false);
+    await page.locator(dt("ch5-complete")).waitFor({ timeout: 60000 });
     await page.locator(dt("ch5-complete-title")).waitFor();
     const note = await page.locator(`${dt("ch5-complete")} .ch2-contest-note`).textContent();
-    assert(note.includes("タイトルの NEXT CYCLE から、2周目をはじめられます。"), note);
+    assert(note.includes(nextCycleNote), note);
     assert.equal((await cycleMeta(page)).trueEnds.length, 1, "Reopening the same run does not add a true end");
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("staff-roll-skip")).click();
@@ -127,16 +140,19 @@ await suite("staff-roll", async check => {
     await seed(page, { won: false });
     await loadSlot(page);
     const note = await page.locator(`${dt("ch5-complete")} .ch2-contest-note`).textContent();
-    assert(!note.includes("NEXT CYCLE"), note);
+    assert.doesNotMatch(note, /NEXT CYCLE|クリア後のデータ/);
     assert.equal(await cycleMeta(page), null);
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("result")).waitFor({ timeout: 30000 });
     assert.equal((await readResult(page)).match, "敗北");
     await page.locator(dt("result-next")).click();
-    await page.locator(dt("title-next-cycle")).waitFor({ timeout: 30000 });
+    await openContinueChoices(page);
     const saved = await get(page);
     assert.equal(saved.flags._ch5.won, false);
     assert.deepEqual((await cycleMeta(page)).trueEnds.map(end => end.cycleId), [saved.cycleId]);
+    await page.locator(dt("continue-cancel")).click();
+    await page.locator(dt("continue-cleared")).waitFor({ state: "detached" });
+    assert.deepEqual(await get(page), saved, "Cancelling leaves the finished run intact");
   });
 
   await check("a-save-that-finished-the-roll-earlier-opens-the-next-cycle-from-the-end-card", async page => {
@@ -145,14 +161,15 @@ await suite("staff-roll", async check => {
     assert.equal(await cycleMeta(page), null);
     await loadSlot(page, false);
     const note = await page.locator(`${dt("ch5-complete")} .ch2-contest-note`).textContent();
-    assert(note.includes("タイトルの NEXT CYCLE から、2周目をはじめられます。"), note);
+    assert(note.includes(nextCycleNote), note);
     const saved = await get(page);
     const cycle = await cycleMeta(page);
     assert.equal(cycle.unlocked, true);
     assert.deepEqual(cycle.trueEnds.map(end => end.cycleId), [saved.cycleId]);
     // タイトルから2周目を始めると、オートセーブが新しい周回の第1章になる（恋人は引き継がない）。
     await page.locator(dt("ch5-complete-title")).click();
-    await page.locator(dt("title-next-cycle")).click();
+    await openContinueChoices(page);
+    await page.locator(dt("continue-cleared")).click();
     await page.locator(dt("cycle-start")).click();
     await page.locator(dt("cycle-overwrite")).click();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null")?.cycle === 2);
@@ -220,9 +237,9 @@ await suite("staff-roll", async check => {
     assert.deepEqual(saved.lovers, lovers, "Nobody is dumped or forgiven by the talk");
     for (const key of ["money", "stats", "day", "slot", "stamina", "phase"]) assert.deepEqual(saved[key], start[key], key);
     assert.deepEqual(saved.flags._ch5.finaleScenes, start.flags._ch5.finaleScenes, "The finale is not rewritten");
-    await page.locator(dt("title-next-cycle")).waitFor();
     // 読み終えた保存は完了カードから。修羅場は繰り返さない。
-    await loadSlot(page);
+    await resumeAfterRoll(page);
+    await page.locator(dt("ch5-complete")).waitFor({ timeout: 60000 });
     await page.locator(dt("ch5-complete-title")).waitFor();
   });
 

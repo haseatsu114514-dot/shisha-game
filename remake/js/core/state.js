@@ -849,8 +849,7 @@ export function readSlot(key) {
   const s = parseSave(readRaw(key));
   return s?.day ? s : null;
 }
-/** 枠の中身を、読み込みと同じ移行を通した写しで返す（今の状態・保存は変えない）。読めなければ null。
- *  タイトルの EXTRA（scenes/extra-progress.js）が、ミニゲームの進み具合を読むのに使う（EXT04）。 */
+/** 枠の中身を、読み込みと同じ移行を通した写しで返す（今の状態・保存は変えない）。読めなければ null。 */
 export function readSlotMigrated(key) {
   const s = readSlot(key);
   if (!s) return null;

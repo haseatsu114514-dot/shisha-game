@@ -213,20 +213,21 @@ try {
   // 下中央の操作ヒント・表示設定は出さず、メニュー行は72px以上。
   for (const [w, h] of [[844, 390], [844, 340]]) await check(`phone-landscape-${w}x${h}-sizes`, { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, async p => {
     await seed(p);
-    for (const rowCount of [5, 6, 7]) {
-      if (rowCount > 5) {
-        // NEXT CYCLE と EXTRA が順に増えてもステージ内に収まる。
-        await p.evaluate(async (count) => {
-          if (count === 6) {
+    // 旧版の周回・あそびばの記録が残っていても、タイトルは同じ5行。
+    for (const record of ["none", "cycle", "extra"]) {
+      if (record !== "none") {
+        await p.evaluate(async (record) => {
+          if (record === "cycle") {
             const meta = await import("./js/core/cycle-meta.js");
             meta.saveCycleMeta({ ...meta.emptyCycleMeta(), unlocked: true });
           } else {
-            const extra = await import("./js/core/extra-games.js");
-            extra.recordExtraPlay("axe");
+            localStorage.setItem("suien_remake_extra_played", JSON.stringify(["axe"]));
           }
-        }, rowCount);
+        }, record);
         await p.reload(); await ready(p);
       }
+      assert.equal(await button(p, "title-next-cycle").count(), 0);
+      assert.equal(await button(p, "title-extra").count(), 0);
       const m = await p.evaluate(() => {
         // 縮み率は高さで測る（ワイドステージ #2861 では幅が1280より広がるが、高さは720のまま）
         const stage = document.querySelector("#stage").getBoundingClientRect(), k = stage.height / 720;
@@ -249,10 +250,10 @@ try {
           }), foot: document.querySelectorAll(".title-foot").length,
           toolbar: document.querySelectorAll(".title-layout-toolbar, .title-layout-options").length };
       });
-      assert.equal(m.heights.length, rowCount);
+      assert.equal(m.heights.length, 5);
       assert(m.texts.length > 0 && m.texts.every(t => t.px >= 11 - 1e-6), JSON.stringify(m.texts));
       assert(m.heights.every(v => v >= 72 - .5) && m.real.every(v => v >= 38 - .5), JSON.stringify(m));
-      assert(m.gaps.every(v => Math.abs(v - (rowCount === 5 ? 16 : 10)) < .5) && m.bottom && m.reachable, JSON.stringify(m));
+      assert(m.gaps.every(v => Math.abs(v - 16) < .5) && m.bottom && m.reachable, JSON.stringify(m));
       assert(m.subtitles.length === m.heights.length && m.subtitles.every(t => t.shown && t.px >= 11 - 1e-6 && t.px < t.enPx && t.rightOfEn && t.sameLine && t.inRow),
         JSON.stringify(m.subtitles));
       assert.deepEqual([m.foot, m.toolbar], [0, 0]);

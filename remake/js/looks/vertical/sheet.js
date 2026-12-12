@@ -34,7 +34,8 @@ export function createSheetScene(frame) {
       : inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box.shop-dialog");
     frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop ? "full" : "";
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
-    host.dataset.tone = fullShop && inner.kind === "modal" ? "shop" : "";
+    const transfer = fullModal && document.querySelector("#modal.show :is(.xfer-handoff-menu, .cycle-options)");
+    host.dataset.tone = transfer ? "transfer" : fullShop && inner.kind === "modal" ? "shop" : "";
     // 「閉じる」は丸ボタンに任せる（補助ボタンの段には並べない）
     frame.setChips(keys.filter((key) => key.id !== "close").map((key) => ({
       id: key.id, icon: ICON_OF[key.id] || (key.id.startsWith("tab-") ? "dots" : key.id.startsWith("shop-") ? "list" : "dots"),

@@ -8,13 +8,11 @@ import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
 import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
 import { peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
-import { readCycleMeta } from "../core/cycle-meta.js";
+import { CYCLE_META_KEY, readCycleMeta } from "../core/cycle-meta.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { playBgm, stopBgm, SE, applyVolumes } from "../core/audio.js";
 import { clearLog } from "../vn/engine.js";
 import { openGallery } from "./gallery.js";
-import { openExtra, extraPlayedNow } from "./extra.js";
-import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
 import { fullscreenButton, openSaveTransfer } from "./save-transfer.js";
@@ -90,7 +88,7 @@ export function startPackageFromMeta(meta) {
 const CYCLE_GROUPS = [
   ["stats", "能力・経験値・心得の盤", "引き継ぐと大会の相手も強くなります（第3・4章）。"],
   ["money", "所持金"],
-  ["items", "所持品"],
+  ["items", "所持品", "好感度でもらった贈り物も含みます。"],
   ["knowledge", "知識・記録"],
 ];
 let nextCycleStarting = false;
@@ -122,15 +120,16 @@ export async function openNextCycleOptions(meta) {
         onchange: (e) => { groups[key] = e.target.checked; },
       });
       input.checked = true;
-      const caption = note ? el("span", [label, el("small", [el("br"), note])]) : el("span", { text: label });
+      const caption = note ? el("span", [label, el("small.cycle-note", [el("br"), note])]) : el("span", { text: label });
       return el("label.cfg-row", [caption, input]);
     });
     const choice = await modal({
       title: `${nextCycle}周目をはじめる`,
-      body: el("div.cfg", [
-        el("p", { text: "能力・経験値・心得の盤と持ち物（好感度でもらった贈り物も）を引き継いで、出会いからもう一度はじめます。" }),
-        el("p", { text: "好感度・恋愛や出会いの記録は引き継がれず、新しく始まります。" }),
+      className: "cfg-modal",
+      body: el("div.cfg.cycle-options", [
+        el("p.cycle-lead", { text: `${pkg.fromCycle}周目から引き継ぐものを選んでください。` }),
         ...rows,
+        el("p.cycle-note", { text: "好感度や恋愛、出会いの記録は引き継がれません。物語は最初から始まります。" }),
       ]),
       options: [
         { label: "はじめる", value: true, primary: true, test: "cycle-start" },
@@ -170,8 +169,7 @@ export async function openNextCycleOptions(meta) {
     const freshPkg = startPackageFromMeta(freshMeta);
     const currentSave = peekResumeSaveEntry();
     if (!freshPkg
-      || freshMeta.carryPackage.fromCycleId !== meta.carryPackage.fromCycleId
-      || freshMeta.carryPackage.at !== meta.carryPackage.at
+      || JSON.stringify(freshMeta.carryPackage) !== JSON.stringify(meta.carryPackage)
       || currentSave?.key !== existing?.key || currentSave?.raw !== existing?.raw) {
       await modal({
         title: "周回開始",
@@ -220,7 +218,8 @@ function bindTitleStorage() {
   if (storageBound || typeof window.addEventListener !== "function") return;
   storageBound = true;
   window.addEventListener("storage", (event) => {
-    if (!titleLive() || (event.key !== null && !SAVE_SLOTS.some(slot => slot.key === event.key))) return;
+    if (!titleLive()) return;
+    if (event.key !== null && event.key !== CYCLE_META_KEY && !SAVE_SLOTS.some(slot => slot.key === event.key)) return;
     refreshTitleSaves();
   });
 }
@@ -298,9 +297,6 @@ export function showTitle(preparedArt = null) {
   // 共通の静止背景はギャラリーの角や場面転換で見えるため、どちらでも用意する。
   setBg(bgUrl("bg_title"), { instant: true });
   playBgm("title");
-  let latest = peekResumeSaveEntry();
-  const cycleMeta = readCycleMeta();
-  const cyclePkg = startPackageFromMeta(cycleMeta);
   const item = (en, ja, run, test, disabled = false, note = "") => ({ en, ja, run, test, disabled, note });
   const loadGame = async (initialSlot) => {
     if (!current()) return;
@@ -342,21 +338,48 @@ export function showTitle(preparedArt = null) {
         chapter.startNewGame(); // 開始後の本編の完了は待たない
       });
     }, "title-new");
-  const cycleItems = (cycleMeta?.unlocked === true ? [item("NEXT CYCLE", cyclePkg ? `${cyclePkg.fromCycle + 1}周目をはじめる` : "次の周目をはじめる", async () => {
-      const chapter = await loadFirstChapter();
-      if (!chapter || !current()) return;
-      const result = await openNextCycleOptions(cycleMeta);
-      if (!current()) return;
-      if (!result.started) { refresh(); return; }
-      leaving = true;
-      // startNextCycle が作った state のまま opening へ。
-      smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
-    }, "title-next-cycle")] : []);
-  const continueItem = item("CONTINUE", "つづきから", () => { if (latest) void loadGame(latest); }, "title-continue", !latest, saveHeadline(latest?.data));
-  // EXTRA（あそびば・EXT01）は初めて斧投げを遊んだあと、タイトルに出る。
-  const extraItems = extraUnlocked(extraPlayedNow())
-    ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
-    : [];
+  // スタッフロール後に残る引き継ぎ用の記録と、物語を再開するセーブを区別する。
+  // 選択中に別タブで保存されても、表示したデータを基準に読み込み・上書き前の照合を行う。
+  let continueSource;
+  const continueItem = item("CONTINUE", "つづきから", chooseSave, "title-continue");
+  function updateContinue() {
+    const latest = peekResumeSaveEntry();
+    const meta = readCycleMeta();
+    const pkg = startPackageFromMeta(meta);
+    const headline = saveHeadline(latest?.data);
+    continueItem.disabled = !latest && !pkg;
+    continueItem.note = [headline, pkg && `${pkg.fromCycle + 1}周目へ`].filter(Boolean).join(" ／ ");
+    continueSource = { latest, meta, pkg, headline };
+  }
+  async function chooseSave() {
+    const { latest, meta, pkg, headline } = continueSource;
+    if (!pkg) return latest && loadGame(latest);
+    const choice = await modal({
+      title: "つづきから",
+      options: [
+        ...(latest ? [{
+          label: latest.key === SAVE_SLOTS[0].key ? "オートセーブ" : "セーブデータ",
+          sub: headline ? `${headline}から再開` : "保存したところから再開", value: "resume", primary: true, test: "continue-resume",
+        }] : []),
+        { label: "クリア後のデータ", sub: `${pkg.fromCycle}周目から引き継いで${pkg.fromCycle + 1}周目へ`,
+          value: "cleared", primary: !latest, test: "continue-cleared" },
+        { label: "戻る", value: "cancel", test: "continue-cancel" },
+      ],
+    });
+    if (!current()) return;
+    if (choice === "resume" && latest) return loadGame(latest);
+    if (choice !== "cleared") { refresh(); return; }
+    const chapter = await loadFirstChapter();
+    if (!chapter || !current()) return;
+    const result = await openNextCycleOptions(meta);
+    if (!current()) return;
+    if (!result.started) { refresh(); return; }
+    leaving = true;
+    clearLog();
+    // startNextCycle が作った state のまま opening へ。
+    smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
+  }
+  updateContinue();
   const galleryItem = item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery");
   let dataButton;
   const onlineAction = import("./cloud-save.js").then(async cloud => {
@@ -373,7 +396,7 @@ export function showTitle(preparedArt = null) {
     clearTimeout(timeout);
     if (current() && !layers.modal.classList.contains("show")) await openSaveTransfer({ onlineAction: openOnline });
   }, "title-save-transfer");
-  const items = [newItem, ...cycleItems, continueItem, ...extraItems,
+  const items = [newItem, continueItem,
     galleryItem,
     dataItem,
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
@@ -398,9 +421,7 @@ export function showTitle(preparedArt = null) {
       set disabled(value) { dataItem.disabled = value; model.revision++; },
     };
     refreshTitleSaves = () => {
-      latest = peekResumeSaveEntry();
-      continueItem.disabled = !latest;
-      continueItem.note = saveHeadline(latest?.data);
+      updateContinue();
       model.revision++;
     };
     verticalTitles.set(owner, model);
@@ -436,14 +457,14 @@ export function showTitle(preparedArt = null) {
   dataButton = byTest("title-save-transfer");
   const continueRow = rows.find(row => row.dataset.test === "title-continue");
   refreshTitleSaves = () => {
-    latest = peekResumeSaveEntry();
-    continueRow.disabled = !latest;
-    const text = saveHeadline(latest?.data);
+    updateContinue();
+    continueRow.disabled = continueItem.disabled;
+    const text = continueItem.note;
     const note = continueRow.querySelector(".ti-note");
     if (!text) note?.remove();
     else if (note) note.textContent = text;
     else continueRow.append(el("span.ti-note", { text }));
-    if (!latest && continueRow.classList.contains("is-current")) setCursor(rows, rows[0]);
+    if (continueRow.disabled && continueRow.classList.contains("is-current")) setCursor(rows, rows[0]);
   };
   const remembered = keepCursor ? byTest(cursorTest) : null;
   keepCursor = false;

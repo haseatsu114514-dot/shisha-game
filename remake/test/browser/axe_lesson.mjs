@@ -333,9 +333,8 @@ await suite("axe-lesson", async check => {
       // The only change is the record that the owner's lesson was taken, so the first paid game does not repeat it.
       const taught = JSON.parse(stateBefore); taught.flags._axe_lesson_done = true;
       assert.equal(await page.evaluate(() => JSON.stringify(lessonCore.state)), JSON.stringify(taught), restriction);
-      // 端末に残るのは、タイトルの EXTRA を開く「斧投げを遊んだ」記録だけ（EXT01・2026-11-27 オーナー決定。2回目以降は変わらない）
-      const storageAfter = structuredClone(storageBefore); storageAfter.local.suien_remake_extra_played = '["axe"]';
-      assert.deepEqual(await storageSnapshot(page), storageAfter, restriction);
+      // レッスンの記録は本編の状態だけ。旧「あそびば」用の端末記録は増やさない。
+      assert.deepEqual(await storageSnapshot(page), storageBefore, restriction);
       assert(await page.locator('[data-test="axe-bar-practice"]').isDisabled());
       await page.locator('[data-test="axe-bar-back"]').click();
       assert.equal(await page.evaluate(() => window.visitPromise), false, "A lesson never completes a paid daily action");
