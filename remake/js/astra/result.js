@@ -1,9 +1,10 @@
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
+import { blendSummary } from "./blend.js";
 import { improvementOf } from "../craft/advice.js";
 
 // 最後の一枚だけ差し替える。工程中の「次へ」の札は本編のままにする。
-export function showResult(cs, step) {
+export function showResult(cs, step, { cup, duel, again = "astra.html" } = {}) {
   const full = step === "full";
   const stats = el("div.ar-scores", { "aria-live": "polite" });
   const work = [
@@ -20,7 +21,9 @@ export function showResult(cs, step) {
   const tabs = ["工程の評価", "一台の特性"].map((text, index) => el("button", {
     text, onclick() { SE.click(); select(index); },
   }));
+  const tip = el("p");
   function select(index) {
+    tip.textContent = index && cs.leafProperties ? blendSummary(cs) : improvementOf(cs);
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
     const rows = index ? taste : work;
     stats.replaceChildren(...rows.filter(([, value]) => Number.isFinite(value)).map(([name, value]) =>
@@ -42,9 +45,13 @@ export function showResult(cs, step) {
   ]);
   const review = el("section.ar-review", [
     el("nav", { "aria-label": "評価の切り替え" }, tabs),
-    stats, el("p", improvementOf(cs)),
-    el("a.ar-again", { text: "もう一台作る", href: "astra.html" }),
-    el("a.ar-return", full ? { text: "タイトルへ", href: "./" } : { text: "同じ工程から遊ぶ", href: location.href }),
+    stats, tip,
+    el("a.ar-again", { text: "もう一台作る", href: again }),
+    cup || duel ? el("nav.ar-switch", { "aria-label": "この一台で対戦" }, [
+      cup && el("button", { text: "大会の審査", onclick: cup }),
+      duel && el("button", { text: "1対1で勝負", onclick: duel }),
+      el("a", { text: "タイトルへ", href: "./" }),
+    ]) : el("a.ar-return", full ? { text: "タイトルへ", href: "./" } : { text: "同じ工程から遊ぶ", href: location.href }),
   ]);
   document.body.append(el("main.astra-result", { "aria-label": "制作結果" }, [finish, review]));
   if (!cs.failed) SE.twinkle();

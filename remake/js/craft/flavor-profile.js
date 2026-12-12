@@ -111,6 +111,7 @@ export function mixExpression(cs, temp, { catalog = DB.flavorById } = {}) {
     const leaf = atPosition(entry.flavor, position);
     for (const key of KEYS) values[key] += leaf[key] * entry.weight;
   }
+  cs?.leafProperties?.accent(cs.mix, catalog, values, flavor => atPosition(flavor, position));
   // 清涼・酸味・スパイスで甘い印象の目立ち方が変わる。甘い香りの系統値は変えない。
   values.sweetness = clamp(values.sweetness - .08 * values.cooling - .10 * values.sourness - .05 * values.spiciness);
   for (const key of KEYS) values[key] = clamp(values[key] * aromaScale);

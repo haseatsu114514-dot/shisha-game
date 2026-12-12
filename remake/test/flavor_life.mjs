@@ -99,3 +99,21 @@ import {temperatureBands} from '../js/craft/temperature-model.js';
   assert(hurt.damageScale<1&&hurt.damageScale>0,'damaged leaf exposes a narrower damageScale');
 }
 console.log('PASS: #1106 accumulation, gram-ratio life, long-steam multiplier, band narrowing, and stop drift');
+
+// #5193 試遊では、長く蒸らした負担を含めても一台の量が増えるほど焦げにくい。
+import {leafProperties} from '../js/astra/leaf-properties.js';
+import {leafSteamTarget} from '../js/astra/leaf-heat.js';
+assert.deepEqual([12, 16, 20].map(leafSteamTarget), [300, 450, 600]);
+let previous = Infinity;
+for (let grams = 12; grams <= 20; grams++) {
+  const batch = { steamSeconds: leafSteamTarget(grams) };
+  const leaves = ensureFlavorLife(batch);
+  leaves.durability = leafProperties.lifeScale(grams);
+  applyLeafDamage(leaves, leafDamagePerPull(batch, {}));
+  assert(leaves.dmg < previous);
+  assert.equal(leaves.hp, grams === 12 ? 4 : 5);
+  previous = leaves.dmg;
+  applyLeafDamage(ensureFlavorLife(batch), 1);
+  assert(Math.abs(leaves.dmg - previous - 1 / leaves.durability) < 1e-10);
+}
+assert(Math.abs(previous - 1 / 1.4) < 1e-10);

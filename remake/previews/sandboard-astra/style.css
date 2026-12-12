@@ -31,6 +31,8 @@ canvas,section,.poster,.pit:before,#play:before{position:absolute;inset:0;width:
 .match,.match strong,.match span,.slab span,.levels,.pair,.finisher,.total,.prefs,.guide>div,.stats>div{display:flex;align-items:center}
 .match{position:relative;padding-left:1.5rem;gap:2rem;transform:rotate(-2deg)}
 .match .audio{margin-left:auto;border:0;background:#313b62}
+.match [data-do="exit"]{margin-left:0;width:max(44px,3.8rem);height:max(44px,3.8rem);font:700 2rem Arial}
+.match:has([data-do="exit"]){gap:1rem}
 .match strong{font-size:2.12rem;font-style:italic}
 .match i{font:bold italic 1.68rem Arial;color:var(--yellow);margin-right:.8rem}
 .match span{gap:.7rem;font:900 italic 1.3rem Arial;color:#9db4dd}
@@ -70,7 +72,8 @@ canvas,section,.poster,.pit:before,#play:before{position:absolute;inset:0;width:
 .total strong{display:block;font:900 italic 3.6rem/1 Arial}
 .finisher{height:4.8rem;background:#07142b;margin-top:.5rem;gap:.85rem;padding:0 1rem}
 .finisher:first-of-type,.total+.finisher{color:var(--yellow)}
-.finisher img{height:100%}
+.finisher img{height:100%;width:auto}
+#screen img[src$="shout_noor.webp"]{object-fit:cover;object-position:3% 50%;aspect-ratio:1}
 .finisher strong{margin-left:auto;font:bold italic 2rem Arial}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.5rem}
 .stats>div{justify-content:space-between;font-size:1.35rem;color:#bbd1ed}
@@ -112,9 +115,9 @@ header b{font:900 italic 3.2rem/.97 Arial}
 #call.hit:before{display:block;inset:18% 12% -32%;--paint:#f24812}
 #call.hit{animation:punch .24s ease-out}
 @keyframes punch{0%{scale:1.12;opacity:.82}56%{scale:.91}}
-#lesson{position:absolute;top:calc(var(--top) + 9rem);left:5.6rem;right:2.5rem;padding:.95rem 1rem .95rem 3.7rem;isolation:isolate;--paint:#11152a;font-size:1.54rem;line-height:1.42}
+#lesson{position:absolute;display:flex;align-items:center;min-height:6.3rem;top:calc(var(--top) + 9rem);left:5.6rem;right:2.5rem;padding:.95rem 1rem .95rem 4.8rem;isolation:isolate;--paint:#11152a;font-size:1.54rem;line-height:1.42}
 #lesson:before{inset:-.6rem -1.5rem -.6rem -3.5rem}
-#lesson img{position:absolute;left:-4.2rem;bottom:0;width:7.2rem;background:var(--cyan);mask:url(wheel.svg) center/contain}
+#lesson img{left:-4.8rem;top:50%;translate:0 -50%;clip-path:polygon(13% 4%,100% 0,88% 93%,0 100%)}
 .pad{position:absolute;inset:auto 0 var(--btm);padding:0 1.6rem}
 .dash{margin:0 .4rem .9rem;gap:1rem;color:white;transform:skew(-6deg);text-shadow:.14rem .2rem var(--ink),0 0 .5rem var(--ink);font:bold italic 1.5rem Arial}
 .speed{font-size:1.26rem;min-width:8.4rem;letter-spacing:-.05rem;paint-order:stroke fill;-webkit-text-stroke:.45rem var(--ink)}
@@ -156,14 +159,26 @@ header b{font:900 italic 3.2rem/.97 Arial}
 .signal{animation:launch .32s cubic-bezier(.1,.85,.24,1.15)}
 .signal svg{display:block;width:100%;height:auto}
 @keyframes launch{0%{transform:translateX(-15%) scale(1.35);opacity:.1}56%{transform:translateX(2%) scale(.94)}}
-#voice{position:absolute;isolation:isolate;left:1.4rem;top:calc(var(--top) + 8.1rem);width:36rem;height:5.7rem;display:flex;align-items:center;gap:.75rem;color:#111326;animation:cut-in .23s ease-out}
-#voice:before,#voice:after{content:"";position:absolute;background:var(--cyan);inset:.5rem -.9rem -.4rem 1rem;mask:url(swash.svg) center/100% 100%;z-index:-2}
-#voice.extra:before{background:#e393ff}
-#voice:after{inset:.12rem -.8rem .08rem .4rem;background:#fff5d9;z-index:-1}
-#voice img{height:6.4rem;width:7.2rem;object-fit:cover;object-position:50% 65%;background:#0b1225;clip-path:polygon(11% 5%,100% 0,85% 94%,0 100%);flex-shrink:0}
-#voice span{font-size:1.66rem;letter-spacing:-.04rem;transform:skewX(-7deg);font-weight:900}
-#call.lower{top:calc(var(--top) + 15.7rem)}
-@keyframes cut-in{0%{transform:translateX(-75%);opacity:0}70%{transform:translateX(2%)}}
+/* One strip per rider. Each 216×168 cell fills the diagonal panel. */
+[data-mood=smile]{--frame:20%}
+[data-mood=surprise]{--frame:40%}
+[data-mood=serious]{--frame:60%}
+[data-mood=sad]{--frame:80%}
+[data-mood=excited],[data-mood=blush]{--frame:100%}
+#voice img,#lesson img{position:absolute;width:9rem;height:7rem;object-fit:cover;object-position:var(--frame,0%) 50%;background:url(grain.svg),var(--flash,var(--cyan))}
+#voice{position:absolute;inset:calc(var(--top) + 8.45rem) 0 auto;height:7rem;--flash:var(--cyan);animation:cut-in .25s cubic-bezier(.2,.76,.21,1)}
+#voice.extra{--flash:#dc92ff}
+#voice svg{position:absolute;inset:0;width:100%;height:100%}
+#voice img{top:0;right:.12rem;clip-path:polygon(20% 5%,100% 1%,100% 89%,0 96%);animation:rival .34s ease-out}
+#voice span{position:absolute;inset:0 10rem 0 2.95rem;display:grid;place-items:center;color:#10152d;white-space:nowrap;letter-spacing:-.06rem;font:900 1.96rem/1 Suien;-webkit-text-stroke:.04rem;transform:rotate(-1deg) skew(-6deg);animation:retort .29s ease-out}
+#voice g{transform-origin:297px 20px;animation:flare .34s ease-out}
+#voice g path{display:none}
+#voice:is([data-mood=surprise],[data-mood=excited]) .burst,#voice:is([data-mood=smile],[data-mood=blush]) .spark{display:block}
+#call.lower{top:calc(var(--top) + 16.7rem)}
+@keyframes cut-in{from{transform:translateX(78%)}58%{transform:translateX(-3%)}80%{transform:translateX(1%)}}
+@keyframes rival{0%{transform:translateX(45%)}50%{transform:translateX(-8%) scale(1.08) rotate(-4deg)}}
+@keyframes retort{0%,22%{opacity:0;translate:3rem 0}64%{opacity:1;scale:1.05}}
+@keyframes flare{0%,35%{scale:0}70%{scale:1.3}}
 .telemetry{display:flex;align-items:center;margin:0 .45rem .28rem;gap:1rem;font:italic 900 1.78rem/1.3 Arial,Suien;color:white;paint-order:stroke fill;-webkit-text-stroke:.44rem #10152d}
 #pitch{display:flex;gap:.38rem;align-items:center;min-width:6.6rem}
 #pitch svg{width:2rem;height:1.65rem;filter:drop-shadow(0 .16rem #07112a)}

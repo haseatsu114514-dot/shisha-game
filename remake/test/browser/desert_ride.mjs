@@ -3,6 +3,30 @@
 import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
 
+// 第4章の本編は iframe の新コース。単体版の旧コースは従来どおり別に検査。
+// ヌールとの勝敗を再現できるコースで、実ゲームの操作と時刻だけを自動化する。
+async function chapterDunes(page) {
+  await page.route("**/sandboard-astra/app.js*", async route => {
+    const response = await route.fetch();
+    const source = (await response.text())
+      .replace('params.get("course")', '"left-bowl"')
+      .replace("step(g,input,dt);", 'botStep(g, window.pilotSkill || "expert", {}, dt);')
+      .replace("Math.min(.1,(now-last)/1000)", "Math.min(.1,(now-last)/1000)*8");
+    await route.fulfill({ response, body: source + '\nimport { botStep } from "./race.js"; window.rideDistance = () => g?.z;' });
+  });
+  const frame = page.frameLocator(t("sandboard-frame"));
+  const action = id => frame.locator(`[data-do="${id}"]`);
+  const level = id => frame.locator(`[data-level="${id}"]`);
+  async function finish(button, skill) {
+    const start = action(button);
+    await start.evaluate((node, value) => { window.pilotSkill = value; }, skill);
+    await start.click();
+    await frame.locator("#play").waitFor();
+    await frame.locator(".outcome").waitFor({ timeout: 90000 });
+  }
+  return { frame, action, level, finish, result: () => frame.locator(".panel").innerText() };
+}
+
 const t = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
 const ride = (page, code) => page.evaluate(code);
@@ -860,7 +884,8 @@ await suite("desert-ride", async check => {
     await page.waitForFunction(() => window.__desertRide.fx.orbs > 0, null, { timeout: 5000 });
     assert.equal(await ride(page, () => window.__desertRide.fx.curveCue), false, "the arrows go away once carving");
     await page.waitForFunction(() => document.querySelector('[data-test="desert-gauge"]').dataset.gain === "on", null, { timeout: 5000 });
-    await page.waitForFunction(() => { const g = window.__desertRide.game; if (Math.abs(g.x) > 0.6) { g.x = 0; g.vx = 0; } return g.stats.carves >= 1; });
+    // 1回目の加点は0.4秒でゲージ約0.04。0.05を超えることは2回目の加点後に確かめる。
+    await page.waitForFunction(() => { const g = window.__desertRide.game; if (Math.abs(g.x) > 0.6) { g.x = 0; g.vx = 0; } return g.stats.carves >= 2; });
     const carved = await ride(page, () => { const g = window.__desertRide.game; window.__desertRide.setInput(false, false); return { gauge: g.gauge, event: g.events.some(e => e.kind === "carve" && e.points > 0), falls: g.falls }; });
     // カービングの演出（2026-11-25）: 切り込むほど熱が上がり、刻みごとに上がっていく音と金の輪
     const carveFx = await ride(page, () => ({ heat: window.__desertRide.fx.carveHeat, chain: window.__desertRide.fx.carveChain, cues: window.__desertRide.soundLevels().cues }));
@@ -907,6 +932,7 @@ await suite("desert-ride", async check => {
     await page.locator(t("desert-page-start")).waitFor();
   });
   await check("chapter-four-desk-talks-outing-record-sunset-day-use-save-load-and-interrupt", async page => {
+    const { frame, action, level, finish, result } = await chapterDunes(page);
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -953,30 +979,27 @@ await suite("desert-ride", async check => {
     assert.match(await page.locator(t("ch4-free")).innerText(), /昼の行動を1つ使う/);
     // 砂丘へ: 到着の場面 → 外出を確定 → 練習 → 本番 → 記録
     await page.locator(t("ch4-go-dunes")).click();
-    await phase(page, "practice");
+    await frame.locator("#play").waitFor({ timeout: 90000 });
     assert.match(await page.locator("#bg .bg-img").last().evaluate(node => node.style.backgroundImage), /bg_dubai_dunes_day/, "the arrival scene uses the adopted dunes background");
     value = await get(page);
     assert.equal(value.slot, 1, "the trip spends the daytime action (shared with the camel race)");
     assert.deepEqual(value.flags._ch4_desert, { v: 2, talks: 4, chats: 0, lastTalkDay: 3, outings: 1, lastOutingDay: 3 }, "the outing is spent when the trip starts");
     assert.equal(value.money, before.money, "the first trip is free");
     assert.equal(value.desert, undefined);
-    await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
-    await phase(page, "practiced");
-    assert.match(await page.locator(t("desert-practice-tip")).innerText(), /空中で「左へ」か「右へ」を押し続けて/);
-    // コースは毎回ランダム。コースA（ridge）だけは着地が遅い滑りでもヌールに0.1秒先着するので、コースBに固定する
-    await page.evaluate(() => window.__desertRide.setCourse("left-bowl"));
-    // 三段階（#3779）: はじめは初級だけが開いている。練習のあとの本番は初級
-    assert.equal(await page.evaluate(() => window.__desertRide.tier), "easy");
-    assert.deepEqual(await page.evaluate(() => window.__desertRide.tiers), ["easy"]);
-    await page.locator(t("desert-start")).click();
-    // 1本目は初級を着地が遅い滑りで: 初級のヌールには勝てる。初級クリアで中級が開く（結果のカードに段と一言）
-    await autoplayToResult(page, "good");
+    await frame.getByText("練習完了").waitFor({ timeout: 90000 });
+    await action("home").click();
+    assert.equal(await level("easy").getAttribute("aria-pressed"), "true");
+    for (const id of ["normal", "hard"]) assert.equal(await level(id).getAttribute("data-do"), "tier-lock");
+    await action("help").click();
+    assert.match(await frame.locator(".guide").innerText(), /空中で左右を押して回転/);
+    await action("home").click();
+    await finish("race", "good");
     await page.locator(".toast", { hasText: "ヌール「" }).waitFor();
     await page.locator(".toast", { hasText: "初めての完走" }).waitFor();
-    assert.equal(await page.locator(t("desert-result-tier")).innerText(), "初級");
-    assert.equal(await page.locator(t("desert-race")).getAttribute("data-won"), "true");
-    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "初級をクリア。中級が開いた。");
-    assert.match(await page.locator(t("desert-best")).innerText(), /初級の自己ベスト更新/);
+    assert.match(await result(), /初級/);
+    assert.match(await result(), /VICTORY/);
+    assert.match(await result(), /初級をクリア。中級が開いた。/);
+    assert.match(await result(), /NEW BEST!/);
     value = await get(page);
     // 初級は自己ベスト・評価のご褒美・勝ち数（なるが来る・初勝利の場面）に数えない。完走の数と初回の報酬は数える
     assert.equal(value.desert.runs, 1); assert.equal(value.desert.best, null); assert.equal(value.desert.bestRank, null);
@@ -984,53 +1007,47 @@ await suite("desert-ride", async check => {
     assert.deepEqual(value.growth.playTiers.desert.cleared, ["easy"]);
     assert.deepEqual(value.desert.firstClear, { chapter: 4, day: 48 }); assert.equal(value.desert.rewarded, true);
     assert.deepEqual(value.stats, before.stats, "no direct stat gain"); assert.equal(value.money, before.money);
-    // 段を替えるのはメニュー（結果の「段を選ぶ」）。中級が開き、上級は中級クリアで開く
-    await page.locator(t("desert-choose-tier")).click();
-    await phase(page, "menu");
-    const tier = name => page.locator(`${t("desert-tier")}[data-tier="${name}"]`);
-    assert.equal(await tier("normal").isDisabled(), false);
-    assert.equal(await tier("normal").getAttribute("data-fresh"), "true");
-    assert.match(await tier("normal").innerText(), /開いた！/);
-    assert.equal(await tier("hard").isDisabled(), true);
-    assert.match(await tier("hard").innerText(), /中級クリアで開く/);
-    assert.match(await tier("easy").innerText(), /クリア済み/);
-    await tier("normal").click();
-    assert.equal(await tier("normal").getAttribute("aria-checked"), "true");
+    await action("home").click();
+    assert.equal(await level("normal").getAttribute("data-do"), "normal");
+    assert.equal(await level("hard").getAttribute("data-do"), "tier-lock");
+    assert.match(await level("hard").getAttribute("aria-label"), /中級クリアで開く/);
+    assert.match(await level("easy").innerText(), /✓/);
+    await level("normal").click();
+    assert.equal(await level("normal").getAttribute("aria-pressed"), "true");
+    // 選択は iframe から postMessage で届く。親の段の記録に反映されてから検査する。
+    await page.waitForFunction(() => window.__remake.state.growth.playTiers.desert.last === "normal");
     assert.equal((await get(page)).growth.playTiers.desert.last, "normal", "the chosen tier is remembered in the save");
-    await page.locator(t("desert-start")).click();
-    // 2本目は中級を着地が遅い滑りで: B。ヌールと同じ滑りなので競走は負け（中級は前と同じ遊び）
-    await autoplayToResult(page, "good");
-    assert.equal(await page.locator(t("desert-result-tier")).innerText(), "中級");
-    assert.equal(await page.locator(t("desert-tier-note")).count(), 0, "no note without a new clear");
+    await finish("race", "good");
+    assert.match(await result(), /中級/);
+    assert.doesNotMatch(await result(), /クリア。|開いた/);
     value = await get(page);
     assert.equal(value.desert.runs, 2); assert.equal(value.desert.best.rank, "B"); assert.equal(value.desert.bestRank, "B");
     assert.equal(value.desert.wins, 0); assert.equal(value.desert.best.race.won, false); assert.equal(value.desert.best.tier, "normal");
     assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("suien_remake_save"))).desert.bestRank, "B", "recorded to the autosave");
     // 同じ外出の中の再挑戦（同じ段）: 行動は増えず、記録だけ増える。自己ベストは点数で更新。回ってブーストすればヌールに勝つ（勝ちのひとこと）
-    await page.locator(t("desert-retry")).click();
-    await autoplayToResult(page, "expert");
+    await finish("retry", "expert");
     await page.locator(".toast", { hasText: "ヌール「悔しいけど、今日は私の負け。次は負けないからね」" }).waitFor();
-    assert.equal(await page.locator(t("desert-result-tier")).innerText(), "中級", "retry keeps the tier");
-    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "中級をクリア。上級が開いた。");
+    assert.match(await result(), /中級をクリア。上級が開いた。/);
+    assert.match(await frame.locator(".panel > small").innerText(), /中級/);
     value = await get(page);
     assert.equal(value.desert.runs, 3); assert.equal(value.desert.bestRank, "S"); assert.equal(value.flags._ch4_desert.outings, 1);
     assert.equal(value.desert.wins, 1);
-    assert.match(await resultText(page), /自己ベスト更新/);
+    assert.match(await result(), /NEW BEST!/);
     // 上級を初めてクリアすると火種1つ（各ゲーム一度だけ・growth.js が精算）
     const earned = value.growth.earned;
-    await page.locator(t("desert-choose-tier")).click();
-    await phase(page, "menu");
-    assert.match(await tier("hard").innerText(), /クリアで火種1/);
-    // なる（DSR107）: 中級でヌールに勝っても来ない。札は「？？？」のまま
-    assert.equal(await page.locator(t("desert-tier-naru")).isDisabled(), true, "a middle-tier win does not bring Naru");
-    assert.equal((await page.locator(t("desert-tier-naru")).innerText()).trim(), "？？？");
-    await tier("hard").click();
-    await page.locator(t("desert-start")).click();
-    await autoplayToResult(page, "expert");
-    assert.equal(await page.locator(t("desert-result-tier")).innerText(), "上級");
-    assert.equal(await page.locator(t("desert-tier-note")).innerText(), "サンドボードの上級をクリア！ 火種が1つ届く。");
-    // 上級クリアで、なるが開く（結果に「なると勝負」。入口のなるの札は NEW）
-    assert.equal(await page.locator(t("desert-start-naru")).count(), 1, "clearing the top tier opens Naru");
+    await action("home").click();
+    assert.equal(await level("extra").getAttribute("data-do"), "locked");
+    assert.equal((await level("extra").innerText()).trim(), "???");
+    await level("extra").click();
+    const guide = await frame.locator(".guide").innerText();
+    assert.match(guide, /上級の初クリアで火種/);
+    assert.match(guide, /上級でヌールに勝つと隠しレース/);
+    await action("home").click();
+    await level("hard").click();
+    await finish("race", "expert");
+    assert.match(await frame.locator(".panel > small").innerText(), /上級/);
+    assert.match(await result(), /サンドボードの上級をクリア！ 火種が1つ届く。/);
+    assert.match(await result(), /なるとの勝負が解放された/);
     value = await get(page);
     assert.deepEqual(value.growth.playTiers.desert.cleared, ["easy", "normal", "hard"]);
     assert.equal(value.growth.rewards["desert-hard"], true);
@@ -1044,7 +1061,7 @@ await suite("desert-ride", async check => {
       hooks.onEnter = (id, dlg) => { window.__played.push(id); return previous?.(id, dlg); };
     });
     // 砂丘を下りる → （初勝利の会話）→ 夕日の場面（大会前の分岐）→ 地図。今日はもう行けない。
-    await page.locator(t("desert-leave")).click();
+    await action("exit").click();
     await freeDay(3);
     const played = await page.evaluate(() => window.__played);
     assert(played.indexOf("ch4_desert_race_first_win") >= 0 && played.indexOf("ch4_desert_race_first_win") < played.indexOf("ch4_desert_sunset_first"),
@@ -1069,19 +1086,17 @@ await suite("desert-ride", async check => {
     assert.match(await page.locator(t("ch4-free")).innerText(), /6,000円/, "the second trip shows the tour fee");
     const moneyBefore = (await get(page)).money;
     await page.locator(t("ch4-go-dunes")).click();
-    await phase(page, "menu");
-    // 上級をクリアした後の外出: なるが砂丘に来て、勝負の相手に加わる（来た場面は一度だけ。DSR107）。なるは段の札の4枚目
-    assert.equal(await page.locator(t("desert-tier-naru")).isDisabled(), false, "after clearing the top tier, Naru waits at the dunes");
-    assert.equal(await page.locator(t("desert-tier-naru")).locator("b").innerText(), "なる");
+    await action("race").waitFor({ timeout: 90000 });
+    assert.equal(await level("naru").getAttribute("data-do"), "naru");
+    assert.equal(await level("naru").innerText(), "EX");
     value = await get(page);
     assert.equal(value.desert.naruMet, true);
     // 段は保存から: 3段とも開いていて、前に選んだ上級が選ばれている（上級はクリア済み）
-    assert.deepEqual(await page.evaluate(() => window.__desertRide.tiers), ["easy", "normal", "hard"]);
-    assert.equal(await page.locator(`${t("desert-tier")}[data-tier="hard"]`).getAttribute("aria-checked"), "true");
-    assert.match(await page.locator(`${t("desert-tier")}[data-tier="hard"]`).innerText(), /クリア済み/);
-    await page.locator(t("desert-start")).click();
-    await phase(page, "run");
-    await page.waitForFunction(() => window.__desertRide.game.z > 40);
+    for (const id of ["easy", "normal", "hard"]) assert.equal(await level(id).getAttribute("data-do"), id);
+    assert.equal(await level("hard").getAttribute("aria-pressed"), "true");
+    assert.match(await level("hard").innerText(), /✓/);
+    await action("race").click();
+    await page.waitForFunction(() => document.querySelector('[data-test="sandboard-frame"]')?.contentWindow?.rideDistance?.() > 40);
     value = await get(page);
     assert.equal(value.flags._ch4_desert.outings, 2);
     assert.equal(value.money, moneyBefore - 6000, "from the second trip, the tour fee is paid when the trip starts");
@@ -1092,11 +1107,12 @@ await suite("desert-ride", async check => {
     assert.equal(value.desert.runs, 4, "an interrupted run leaves no record");
     assert.deepEqual(value.flags._ch4_desert, { v: 2, talks: 4, chats: 0, lastTalkDay: 3, outings: 2, lastOutingDay: 4 });
     assert(await page.locator(t("ch4-go-dunes")).isDisabled(), "the interrupted trip still used the day");
-    assert.equal(await page.locator(t("desert-ride")).count(), 0);
+    assert.equal(await page.locator(t("sandboard-frame")).count(), 0);
   });
 
   // 14日のドバイ（版2・日常ループ）でも同じ寄り道: 地図のデスク→誘い→砂丘（昼の行動を使う・体力と能力は変えない）→夜の地図。
   await check("chapter-four-daily-route-desk-and-dunes-on-the-dubai-map", async page => {
+    const { frame, action, finish } = await chapterDunes(page);
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -1163,24 +1179,20 @@ await suite("desert-ride", async check => {
     await dubaiMap(0);
     const before = await get(page);
     await go("ch4_dubai_dunes");
-    await phase(page, "practice");
+    await frame.locator("#play").waitFor({ timeout: 90000 });
     value = await get(page);
     assert.equal(value.slot, 1, "the trip spends the daytime action once");
     assert.equal(value.money, before.money, "the first outing is free");
     assert.equal(value.flags._ch4_desert.outings, 1);
-    await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
-    await phase(page, "practiced");
-    assert.equal(await page.evaluate(() => window.__desertRide.tier), "normal", "the highest open tier by default");
-    await page.locator(t("desert-start")).click();
-    // 2026-11-25（DSR89）: 中級のヌールは着地を決める滑りになった（回らないと勝ち負けが半々）。回って勝つ
-    await autoplayToResult(page, "expert");
-    assert.equal(await page.locator(t("desert-result-tier")).innerText(), "中級");
+    await frame.getByText("練習完了").waitFor({ timeout: 90000 });
+    await finish("race", "expert");
+    assert.match(await frame.locator(".panel > small").innerText(), /中級/, "the highest open tier by default");
     await page.evaluate(() => {
       window.__bgs = [];
       new MutationObserver(() => { for (const node of document.querySelectorAll("#bg .bg-img")) if (!window.__bgs.includes(node.style.backgroundImage)) window.__bgs.push(node.style.backgroundImage); })
         .observe(document.getElementById("bg"), { childList: true, subtree: true, attributes: true });
     });
-    await page.locator(t("desert-leave")).click();
+    await action("exit").click();
     // 夕日の会話のあと、夜の地図へ（日常ループが追加で行動を進めない）
     await dubaiMap(1);
     value = await get(page);
@@ -1244,6 +1256,7 @@ await suite("desert-ride", async check => {
   // DSR20: 段階の会話と♥3の問いを読んだ♥5の来店で、締めくくり（専用ハガル・最後の問い）。恋愛を選ぶと次の砂丘はツアー代なしで、
   // 滑ったあと夕日の砂丘でヌールから告白され、付き合う。
   await check("chapter-four-daily-noor-finale-then-sunset-confession", async page => {
+    const { action, level } = await chapterDunes(page);
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -1309,10 +1322,10 @@ await suite("desert-ride", async check => {
         .observe(document.getElementById("bg"), { childList: true, subtree: true, attributes: true });
     });
     await go("ch4_dubai_dunes");
-    await phase(page, "menu");
-    assert.equal(await page.locator(t("desert-start-naru")).count(), 0, "a day for the two of them");
-    assert.equal(await page.locator(t("desert-tier-naru")).isDisabled(), true, "Naru does not come on the confession day");
-    await page.locator(t("desert-leave")).click();
+    await action("race").waitFor({ timeout: 90000 });
+    assert.equal(await level("naru").count(), 0, "a day for the two of them");
+    assert.equal(await level("extra").getAttribute("data-do"), "locked", "Naru does not come on the confession day");
+    await action("exit").click();
     await page.waitForFunction(() => (window.__remake.state.lovers || []).includes("noor"));
     await dubaiMap(1);
     value = await get(page);

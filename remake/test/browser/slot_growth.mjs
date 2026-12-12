@@ -10,6 +10,8 @@ const cases = [
   { name: "gain", before: 80, role: "bell", gain: 15 },
   { name: "boundary", before: 190, role: "bell", gain: 15 },
   { name: "multiple-levels", before: 200, role: "big", actionXp: 250, gain: 500 },
+  { name: "auto-reg", before: 80, role: "reg", actionXp: 70, gain: 70, width: 320, height: 568 },
+  { name: "auto-freeze", before: 80, role: "freeze", actionXp: 30, gain: 90 },
   { name: "max-level", before: "max", role: "bell", gain: 15 },
   { name: "reduced-motion", before: 190, role: "bell", gain: 15, reduced: true },
   { name: "short-portrait", before: 190, role: "bell", gain: 15, height: 664 },
@@ -58,6 +60,7 @@ await suite("slot-growth", async check => {
           level: node?.querySelector('.rw-growth-level')?.textContent,
           arc: gain ? parseFloat(getComputedStyle(gain).strokeDasharray) : 0,
           box: node?.getBoundingClientRect().toJSON() ?? null,
+          badge: node && document.querySelector(".rc-exp-count")?.getBoundingClientRect().toJSON(),
         });
         // 台が閉じた後もリングが残っていれば、消えるまで位置を見続ける。
         if (!slotGrowthProbe.done || node) requestAnimationFrame(sample);
@@ -66,6 +69,37 @@ await suite("slot-growth", async check => {
       window.slotGrowthTask = reel.presentNow().finally(() => { slotGrowthProbe.done = true; });
       return { before, after: before + test.gain, level: growth.levelForExp(before + test.gain), old: growth.levelForExp(before) };
     }, test);
+    if (test.role === "reg") {
+      await page.locator(".rc-board.reach .rc-reach-sign").waitFor();
+      assert.equal(await page.locator(".rc-strip.spinning").count(), 1);
+      assert.equal(await page.locator(".rc-push, .rw-stop, .rc-board button").count(), 0);
+      await page.locator(".rc-board.done.reg").waitFor({ timeout: 5000 });
+    }
+    if (test.role === "freeze") {
+      const reels = page.locator(".reel-widget.power-loss .rw-strip");
+      await reels.first().waitFor();
+      const positions = () => reels.evaluateAll(nodes => nodes.map(node =>
+        Math.abs(new DOMMatrixReadOnly(getComputedStyle(node).transform).m42) / 26));
+      const jam = await positions();
+      assert.equal(jam.length, 3);
+      assert(jam.every(p => Math.abs(p - Math.round(p)) > .1), "図柄の途中で止まっていない");
+      assert.equal(new Set(jam.map(p => (p % 1).toFixed(1))).size, 3, "3本の境目が揃っている");
+      await page.waitForTimeout(1000);
+      assert.deepEqual(await positions(), jam);
+      assert.equal(await page.locator(".rc-freeze-text, .rc-flight, .rc-board").count(), 0);
+      await page.locator(".rc-freeze-text .rc-boot-bar").waitFor();
+      await page.locator("canvas.rc-flight").waitFor();
+      assert.equal(await page.evaluate(() => slotGrowthProbe.core.state.growth.xp), expected.before);
+      await page.locator(".rc-board.done.freeze").waitFor();
+      assert.equal(await page.locator(".rc-flight, .power-loss, .rc-freeze-text").count(), 0);
+      assert.equal(await page.evaluate(() => slotGrowthProbe.core.state.reel.note.freezeLog.length), 1);
+    }
+    if (["reg", "freeze", "big"].includes(test.role)) {
+      await page.locator(".rc-board.done .rc-emblem").waitFor();
+      await page.locator("canvas.rc-celebration").waitFor();
+      const symbols = await page.locator(".rc-cellr.is-winning > .sym").evaluateAll(nodes => nodes.map(n => n.className));
+      assert.deepEqual(symbols, ["sym sym-seven", "sym sym-seven", test.role === "reg" ? "sym sym-bar" : "sym sym-seven"]);
+    }
     if (test.gain) {
       await page.locator(`${card}.show`).waitFor();
       assert.equal(await page.locator(`.reel-widget ${card}, .rc-board ${card}`).count(), 0);
@@ -85,7 +119,7 @@ await suite("slot-growth", async check => {
         if (shots && test.name === "boundary") await page.screenshot({ path: `${shots}/390x844-levelup.png` });
       }
       const bounds = await page.locator(card).boundingBox();
-      assert(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 391
+      assert(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= (test.width || 390) + 1
         && bounds.y + bounds.height <= (test.height || 844) + 1, JSON.stringify(bounds));
       const bubble = page.locator('.reel-night .rw-bubble.show');
       if (await bubble.count()) {
@@ -96,16 +130,21 @@ await suite("slot-growth", async check => {
       }
     }
     await page.evaluate(() => slotGrowthTask);
+    assert.equal(await page.locator(".rc-celebration, .rc-flight, .reel-cutin").count(), 0);
     const result = await page.evaluate(() => ({ xp: slotGrowthProbe.core.state.growth.xp, samples: slotGrowthProbe.samples }));
     assert.equal(result.xp, expected.after);
+    if (["reg", "freeze", "big"].includes(test.role)) {
+      const visible = result.samples.filter(s => s.badge && s.box);
+      assert(visible.length > 0 && visible.every(s => s.badge.bottom < s.box.top), "EXPと成長表示の重なり");
+    }
     assert(result.samples.filter(s => s.spinning).every(s => s.xp === expected.before), "回転中に精算した");
     if (test.gain && !test.reduced) assert(new Set(result.samples.filter(s => s.arc > 0).map(s => s.arc.toFixed(3))).size > 2, "リングが補間されていない");
     if (!test.gain) assert(result.samples.every(s => s.level == null), "ハズレに成長表示が出た");
     await page.locator(card).waitFor({ state: "detached" });
     const frames = await page.evaluate(() => slotGrowthProbe.samples.map(s => s.box).filter(Boolean));
     const height = test.height || 844;
-    const outside = frames.find(b => b.x < 0 || b.y < 0 || b.x + b.width > 391 || b.y + b.height > height + 1);
+    const outside = frames.find(b => b.x < 0 || b.y < 0 || b.x + b.width > (test.width || 390) + 1 || b.y + b.height > height + 1);
     assert(!outside, `成長リングが表示中に画面外へずれた: ${JSON.stringify(outside)}`);
     console.log(`[slot-growth] ${test.name}: ${result.samples.length} frames, Lv.${expected.level}`);
-  }, { viewport: { width: 390, height: test.height || 844 }, hasTouch: true, isMobile: true });
+  }, { viewport: { width: test.width || 390, height: test.height || 844 }, hasTouch: true, isMobile: true });
 }, { entry: `${baseURL}?look=vertical`, acknowledgeGrowth: false });

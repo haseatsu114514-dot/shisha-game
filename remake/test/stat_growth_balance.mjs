@@ -18,7 +18,7 @@ const mocks = {
   "core/util.js": { clamp: (v,a,b) => Math.max(a,Math.min(b,v)), el: noop, sleep: noop },
   "core/ui.js": { layers: {}, gainCard: noop, toast: noop },
   "core/data.js": { DB: {}, faceIconUrl: noop, loadLoverEvents: noop },
-  "core/audio.js": { SE: {} },
+  "core/audio.js": { SE: {}, silenceBgm: () => noop },
 };
 const modules = new Map();
 function load(url) {

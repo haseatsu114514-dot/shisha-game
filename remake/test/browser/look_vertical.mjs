@@ -1592,6 +1592,8 @@ await suite("look_vertical", async (check) => {
     await menu("slot-bowl").waitFor();
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
+    assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
+    await page.locator(t("vt-loadout-ok")).tap();
     await menu("slot-bowl").waitFor();
     assert.match(await menu("slot-bowl").innerText(), /みんと/);
     assert.equal(await page.evaluate(async () => {
