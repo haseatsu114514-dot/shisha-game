@@ -4,6 +4,8 @@
 <meta name="color-scheme" content="dark"><meta name="description" content="フロアを見ながら曲をつなぐDJミニゲーム。▶と横フェーダー、ズレた時は皿で1セットを回す。"><title>SEAM / DJ MIX</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./title.css">
+<link rel="stylesheet" href="./library.css">
+<link rel="stylesheet" href="./tutorial.css">
 <div id="dj-viewport"><main id="dj-stage">
   <section id="dj-title" aria-label="DJ MIX タイトル" hidden>
     <div class="club-lights" aria-hidden="true"></div>
@@ -39,7 +41,13 @@
         <p><a href="https://opengameart.org/content/magpie-techno-hype-energetic-fun-charged" target="_blank" rel="noopener">Magpie</a> ／ W4CK (madworldgames)</p>
         <p><a href="https://opengameart.org/content/trance-city" target="_blank" rel="noopener">Trance City</a> ／ MintoDog</p>
         <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freepd.com/Chronos.mp3" target="_blank" rel="noopener">Chronos</a> ／ Alexander Nakarada</p>
-        <p>全5曲 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>。SEAM用に抜粋し、テンポ・キー・音量を調整しています。</p>
+        <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freepd.com/Goodnightmare.mp3" target="_blank" rel="noopener">Goodnightmare</a> ／ Kevin MacLeod</p>
+        <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freepd.com/Shenzhen%20Nightlife.mp3" target="_blank" rel="noopener">Shenzhen Nightlife</a> ／ Kevin MacLeod</p>
+        <p><a href="https://opengameart.org/content/espelhar-loud-melodic-edm" target="_blank" rel="noopener">Espelhar</a> ／ Fupi</p>
+        <p><a href="https://opengameart.org/content/synthwave-house-loop" target="_blank" rel="noopener">Synthwave House</a> ／ Fupi</p>
+        <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freemusicarchive.org/Bauchamp%20-%20128%20housecopter.mp3" target="_blank" rel="noopener">Housecopter</a> ／ Bauchamp</p>
+        <p><a href="https://github.com/SoundSafari/CC0-1.0-Music/blob/655388f987eacf6d08d73080fcc3e727f267bfde/freemusicarchive.org/Bauchamp%20-%20127%20straight%20and%20ruff.mp3" target="_blank" rel="noopener">Straight &amp; Ruff</a> ／ Bauchamp</p>
+        <p>全11曲 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>。SEAM用に抜粋・ループ編集し、テンポ・キー・音量を調整しています。Bauchampの2曲は同作者のループ素材を組み合わせました。</p>
       </div></details></div>
       <button id="restart" type="button" aria-label="DJのタイトルに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg></button>
       <button id="help" type="button" aria-label="遊び方" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 16.5v.1"/></svg></button>
@@ -70,14 +78,14 @@
     </section>
     <div class="decks">
       <article class="deck a" id="deck-a" data-playing="false" data-role="master">
-        <div class="lcd"><span class="channel">A</span><div><b class="track-name" id="track-a">Funky House</b><span class="bpm"><output id="bpm-a" aria-live="off">120.00</output> BPM　<span id="key-a"></span></span></div></div>
+        <div class="lcd"><span class="channel">A</span><div><b class="track-name" id="track-a">Funky House</b><span class="bpm"><output id="bpm-a" aria-live="off">120.00</output> BPM</span></div></div>
         <div class="platter" id="platter-a" role="slider" tabindex="0" aria-label="Aの皿。入れた曲の拍がズレた時に回して合わせる（時計回りで先へ送る・反時計回りで戻す）" aria-valuemin="-50" aria-valuemax="50" aria-valuenow="0"><div class="deck-display"><i class="needle"></i><p id="beat-a" class="sr">停止中</p></div></div>
         <div class="jog-arrows" id="jog-arrows-a" hidden aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="deck-indicator" id="indicator-a">STANDBY</span>
         <div class="deck-controls"><i class="point play" id="point-play-a" hidden aria-hidden="true"></i><i class="burst" id="burst-a" aria-hidden="true"></i><button id="play-a" class="deck-play" aria-pressed="false" aria-label="Aを再生">▶</button></div>
       </article>
       <article class="deck b" id="deck-b" data-playing="false" data-role="next">
-        <div class="lcd"><span class="channel">B</span><div><b class="track-name" id="track-b">Sewer Nightclub</b><span class="bpm"><output id="bpm-b" aria-live="off">120.00</output> BPM　<span id="key-b"></span></span></div></div>
+        <div class="lcd"><span class="channel">B</span><div><b class="track-name" id="track-b">Sewer Nightclub</b><span class="bpm"><output id="bpm-b" aria-live="off">120.00</output> BPM</span></div></div>
         <div class="platter" id="platter-b" role="slider" tabindex="0" aria-label="Bの皿。入れた曲の拍がズレた時に回して合わせる（時計回りで先へ送る・反時計回りで戻す）" aria-valuemin="-50" aria-valuemax="50" aria-valuenow="0"><div class="deck-display"><i class="needle"></i><p id="beat-b" class="sr">停止中</p></div></div>
         <div class="jog-arrows" id="jog-arrows-b" hidden aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="deck-indicator" id="indicator-b">STANDBY</span>
@@ -95,7 +103,6 @@
     </div>
     <article class="mixer">
       <div class="channels">
-        <span class="led on" id="led-quantize">QUANTIZE</span>
         <button id="nudge-back" class="nudge back" type="button" disabled aria-label="ズレた曲を戻す（皿を左回り）">◀</button>
         <div class="beat" id="beat" data-state="idle" role="img" aria-label="拍のズレ。金の点を真ん中の枠に戻す">
           <small id="beat-label">拍</small>
@@ -103,10 +110,16 @@
           <div class="beat-track"><i class="beat-zone"></i><i class="beat-dot" id="beat-dot"></i></div>
         </div>
         <button id="nudge-fwd" class="nudge fwd" type="button" disabled aria-label="ズレた曲を進める（皿を右回り）">▶</button>
-        <span class="led on" id="led-autoeq">AUTO EQ</span>
       </div>
-      <p class="sr" id="auto-low"></p>
         <div class="xfade" id="xfade">
+          <div class="scratch-panel" id="scratch-panel" hidden>
+            <div class="scratch-reward">
+              <strong>SCRATCH</strong>
+              <span id="scratch-score" role="status">+0 点</span>
+              <div class="scratch-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <button id="scratch-skip" type="button">選曲へ ▶</button>
+          </div>
           <div class="mix-label"><b class="a" id="side-a">A</b><span class="mix-mid"><output id="fader-hint" class="fader-hint" aria-live="off"></output><output id="combo" class="combo" aria-live="off"></output></span><output id="mix-value" class="sr" aria-live="off"></output><b class="b" id="side-b">B</b></div>
           <label class="sr" for="crossfader">横クロスフェーダー、左A・右B</label>
           <div class="xtrack"><div id="guide" class="guide" hidden aria-hidden="true"></div><div id="fader-arrows" class="fader-arrows" hidden aria-hidden="true"><i></i><i></i><i></i></div><input id="crossfader" type="range" min="0" max="1" step=".005" value="0"></div>

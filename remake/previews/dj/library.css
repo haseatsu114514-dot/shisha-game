@@ -1,0 +1,83 @@
+/* The title shows the two records the player will hear first. */
+.title-menu { gap:2.8cqw; padding-bottom:3cqh }
+#title-best:empty { display:none }
+#title-library {
+  color:#eae7ff; font-size:3.8cqw; height:11.6cqw; min-height:44px;
+  border-color:#877eb6; background:linear-gradient(115deg,#281535,#0c1425 75%,#182e3b);
+}
+#title-library span { display:flex; margin:0 1cqw 0 0 }
+#title-library img {
+  width:7.6cqw; aspect-ratio:1; border-radius:8%; border:1px solid var(--a);
+  transform:rotate(-10deg); box-shadow:0 .4cqw 1cqw #000a;
+}
+#title-library img+img { border-color:var(--b); margin-left:-1.3cqw; transform:rotate(8deg) }
+#title-library svg { height:4cqw; width:4cqw; color:var(--b) }
+@container (min-aspect-ratio: 1/2) {
+  .title-menu { gap:2.25cqw; padding-bottom:2.2cqh }
+  .title-info { margin-bottom:.5cqw }
+}
+
+/* Fit twelve square sleeves on the shortest phone. */
+#library {
+  position:absolute; inset:0; z-index:1; display:grid; padding:1.6cqh 4.6cqw 3cqh;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto; gap:1.7cqh;
+  background:linear-gradient(#130c21d9,#0c0717fc 60%,#100f22),url('../../img/ui/dj/floor-room.webp') top center/auto 50% no-repeat;
+  text-align:center;
+}
+.library-heading { display:grid; grid-template-columns:12cqw 1fr 12cqw; align-items:center }
+.library-heading h2 { font-size:5cqw; letter-spacing:.05em }
+.library-heading span { color:#d2c8ec; font-size:3.6cqw }
+#library-back { display:grid; place-items:center; width:max(44px,12cqw); height:max(44px,12cqw); border-radius:50%; background:#08061499 }
+.library-slots { display:grid; grid-template-columns:1fr 1fr; gap:2.7cqw }
+.library-slots button {
+  display:flex; gap:1.7cqw; align-items:center;
+  border:1px solid #746b88; padding:1.8cqw; min-width:0; min-height:44px;
+  background:#0a0a19; border-radius:1.7cqw; font-size:3.2cqw; text-align:left; color:var(--accent);
+}
+.library-slots b { font:italic 900 6.2cqw Arial }
+.library-slots span { min-width:0 }
+.library-slots strong {
+  display:block; font:700 3.3cqw/1.4 Arial; color:#fff;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.library-slots [aria-pressed=true] {
+  border-color:var(--accent); background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 20%,#0a0a19),#0a0a19);
+  box-shadow:inset 0 -.6cqw var(--accent),0 0 3.6cqw color-mix(in srgb,var(--accent) 24%,transparent);
+}
+.library-hint { color:#f8edff; font-size:3.6cqw }
+.library-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4,minmax(0,1fr));
+  justify-items:center; align-items:center; align-self:center; gap:1.5cqh 2.8cqw; height:min(100%,119cqw);
+}
+.library-cover,#library-reset {
+  position:relative; border-radius:1.3cqw; width:auto; height:100%; aspect-ratio:1; max-width:100%;
+  font:700 3.1cqw/1.12 Arial,sans-serif; overflow:hidden;
+}
+.library-cover { box-shadow:0 .8cqw 2.6cqw #000b; background:#0d0a13 }
+.library-cover img { display:block; width:100%; height:100%; object-fit:cover }
+.library-cover span {
+  position:absolute; inset:auto 0 0; padding:5cqw .5cqw 1.4cqw; text-shadow:0 1px 2px black;
+  background:linear-gradient(transparent,#070414b0 35%,#070414f5);
+}
+.library-cover[data-deck=A] { --accent:var(--a) }
+.library-cover[data-deck=B] { --accent:var(--b) }
+.library-cover[aria-pressed=true] { box-shadow:0 0 0 .56cqw var(--accent),0 0 3cqw color-mix(in srgb,var(--accent) 65%,transparent) }
+.library-cover[aria-pressed=true]::after {
+  content:attr(data-deck); position:absolute; top:0; left:0; width:6.5cqw; border-radius:0 0 1.6cqw;
+  font:italic 900 4.2cqw/1.42 Arial; color:#0c0811; background:var(--accent);
+}
+.library-cover.listening::before {
+  content:"♪"; position:absolute; top:1.3cqw; right:1.3cqw; width:6cqw; height:6cqw;
+  border-radius:50%; background:var(--gold); color:#16101c; font:900 4cqw/6cqw "Suien Gothic",sans-serif;
+}
+#library-reset {
+  border:1px solid #6f6684; display:grid; justify-items:center; align-content:center; gap:1.6cqw;
+  color:#d6cce9; font:700 3.25cqw/1.25 "Suien Gothic",sans-serif; background:linear-gradient(#27233d,#19152a);
+}
+#library-apply { width:90%; height:13.5cqw; justify-self:center; font-size:4.6cqw }
+@container (max-aspect-ratio: 12/25) {
+  .library-grid { height:min(100%,calc(133.2cqw + 4.5cqh)) }
+  .library-cover,#library-reset { width:100%; aspect-ratio:auto; min-width:0 }
+  .library-cover { display:grid; grid-template-rows:minmax(0,1fr) 5.6cqw; background:#261f38; border:1px solid #47385d }
+  .library-cover span { position:static; background:none; align-content:center; padding:0; line-height:1.03; letter-spacing:-.015em }
+}

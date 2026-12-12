@@ -1,4 +1,4 @@
-// DJ set model (pure functions, audio-clock seconds). A SET opens with a fixed pair, then the player picks each next
+// DJ set model (pure functions, audio-clock seconds). A SET opens with a default or hand-picked pair, then the player picks each next
 // track from two candidates (選曲: key, energy and what the floor asks for). Each transition: press ▶ on the incoming
 // deck at the entry line (quantized to the nearest beat, like a CDJ with QUANTIZE on), then ride the crossfader along
 // the guide line for 8 bars (one check per beat, combo). EQ (bass swap) and the tempo are automatic.
@@ -15,6 +15,8 @@
 // bars the outgoing track only stops once the incoming one can be heard, so a forgotten fader never leaves the room in silence.
 import { TRACKS } from './tracks.mjs';
 export const PHRASE = 32;      // 8 bars of 4/4
+export const SCRATCH_BEATS = 12; // Three bars between handover and track selection.
+export const SCRATCH_MAX = 3;
 export const LEAD = 16;        // the next entry cue is at least 4 bars away
 // 2026-11-13 DJF03 (待ち時間): the game opens entries on every 4-bar line instead of every 8-bar phrase head, so the wait before a ▶ is
 // 2〜6 bars instead of 4〜12 (every set: there is no tempo to match any more, DJG). createSet's defaults keep the 8-bar grid.
@@ -94,7 +96,7 @@ export function createSet(set, rng = Math.random, { allowance = 0, grid = PHRASE
   const m = { set, count: set.count, grid: grid > 0 ? grid : PHRASE, lead: lead >= 0 ? lead : LEAD, allowance: Number.isFinite(allowance) && allowance > 0 ? Math.min(.5, allowance) : 0, played: [set.tracks[0], set.tracks[1]], rng,
     decks: [makeDeck(set.tracks[0]), makeDeck(set.tracks[1], TRACKS[set.tracks[0]].bpm)],
     running: false, resumeDecks: [], mix: 0, master: 0, phase: 'idle', cue: null, select: null, transitions: [], floor: .5,
-    lastPlay: null, lastUpdate: null, fader: null, result: null, pendingPick: null };
+    lastPlay: null, lastUpdate: null, fader: null, result: null, pendingPick: null, scratch: null, scratchBonus: 0 };
   return m;
 }
 function nextCue(m, from, now) {
@@ -261,12 +263,45 @@ export function scoreTransition({ sync = 1, playMs, reached, follow, allowance =
   const total = Math.round((beat + entry + fader) / 3);
   return { sync, playMs, reached, follow, parts: [beat, entry, fader], total, rank: rankFromScore(total) };
 }
-/** The set: average of the transitions, plus a FLOOR bonus (≥80 % +5, <30 % −5). */
+/** A scratch is a change of direction. Measure the excursion from the last
+ * turning point in platter diameters, so small jitters and repeated taps
+ * can't score. The on-air deck and its beat clock are never moved. */
+export function scratchStroke(m, id, distance, now) {
+  const s = m.scratch;
+  if (!m.running || !s || s.deck !== id || !Number.isFinite(distance) || !distance ||
+      scratchRemaining(m, now) <= 0 || s.points >= SCRATCH_MAX) return false;
+  // Once a stroke has travelled far enough, measure the return from its furthest point.
+  if (Math.sign(distance) === s.direction) {
+    s.travel = Math.max(0, s.travel - Math.abs(distance));
+    return false;
+  }
+  s.travel = s.direction ? s.travel + Math.abs(distance) : s.travel + distance;
+  if (Math.abs(s.travel) < .18) return false;
+  const first = !s.direction;
+  s.direction = Math.sign(distance);
+  s.travel = 0;
+  if (first) return false;
+  s.points++;
+  m.scratchBonus++;
+  return true;
+}
+export function scratchRemaining(m, now) {
+  if (!m.scratch) return 0;
+  return clamp(SCRATCH_BEATS - (beatAt(m.decks[m.master], now) - m.scratch.start), 0, SCRATCH_BEATS);
+}
+export function finishScratch(m) {
+  if (m.phase !== 'scratch' || !m.running) return false;
+  m.scratch = null;
+  m.phase = 'select';
+  return true;
+}
+/** The set: average of the transitions, plus FLOOR and optional scratch bonuses. */
 export function scoreSet(m) {
   const t = m.transitions; if (!t.length) return null;
   const base = Math.round(t.reduce((s, x) => s + x.total, 0) / t.length);
-  const bonus = m.floor >= .8 ? 5 : m.floor < .3 ? -5 : 0, total = clamp(base + bonus, 0, 100);
-  return { total, base, bonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
+  const bonus = m.floor >= .8 ? 5 : m.floor < .3 ? -5 : 0, scratchBonus = m.scratchBonus || 0;
+  const total = clamp(base + bonus + scratchBonus, 0, 100);
+  return { total, base, bonus, scratchBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
     transitions: t.map(x => ({ from: x.from, to: x.to, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
@@ -280,7 +315,10 @@ function finishTransition(m, now, view) {
   from.track = null; m.cue = null; m.fader = null;
   if (m.played.length < m.count) {
     const options = candidates(m, to.track);
-    m.phase = 'select'; m.select = { deck: c.from, options, request: requestFor(m, to.track, options) };
+    m.phase = 'scratch';
+    m.scratch = { deck: c.from, track: record.from, start: beatAt(to, now), points: 0, direction: 0, travel: 0 };
+    // Warm the two previews while the player scratches. chooseTrack gates the actual choice.
+    m.select = { deck: c.from, options, request: requestFor(m, to.track, options) };
     view.select = { ...m.select };
   } else {
     m.phase = 'done'; m.result = scoreSet(m); view.finished = m.result;
@@ -291,6 +329,7 @@ export function updateSet(m, now) {
   const dt = m.lastUpdate == null ? 0 : Math.max(0, now - m.lastUpdate); m.lastUpdate = now;
   const view = { mode: m.phase, progress: 0, remaining: 0, open: false, snapped: null, stopped: null, select: null, transition: null, finished: null, follow: null, guide: null, rolled: false, retuned: null, sync: null, slipped: false, reserved: false, untilIn: 0, stuck: false };
   if (!m.running) { view.mode = 'idle'; return view; }
+  if (m.scratch && scratchRemaining(m, now) <= 0) finishScratch(m);
   const c = m.cue;
   if (c) {
     const from = m.decks[c.from], to = m.decks[c.to], fb = beatAt(from, now);

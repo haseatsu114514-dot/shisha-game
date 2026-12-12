@@ -1,6 +1,7 @@
 import { createSet, resumeMix, playDeck, pauseMix, beatAt, gains, lowCutDb, mod, updateSet, chooseTrack, nudgeDeck, cancelReserve } from './model.mjs';
 import { TRACKS, SETS, buildBufferTrackData, previewBeat } from './tracks.mjs';
 import { FEEL } from './feel.mjs';
+import { scratchCut, crowdSwell } from './scratch.mjs';
 
 const CLIP_BARS = 2, CLIP_SECONDS = 3.5;
 export class TrackLoadError extends Error {}
@@ -17,7 +18,7 @@ async function loadDeck(context, key, signal) {
   return { ...await buildBufferTrackData(buffer, cfg, signal), buffer, trimDb: cfg.trimDb };
 }
 
-function loadClip(context, key, signal, priority) {
+export function loadClip(context, key, signal, priority) {
   return decodeTrack(context, key, new URL(`./clips/${key}.flac`, import.meta.url), signal, priority);
 }
 
@@ -89,7 +90,8 @@ class BeatFx {
 
 export class DJAudio {
   constructor(Context = globalThis.AudioContext, options = {}) {
-    this.set = SETS[options.setIndex ?? 0];
+    const set = SETS[options.setIndex ?? 0];
+    this.set = options.opening ? { ...set, tracks: [...options.opening] } : set;
     this.loadTrack = options.loadTrack || loadDeck;
     this.loadPreview = options.loadPreview || (options.loadTrack ? null : loadClip);
     this.Context = Context; this.mix = createSet(this.set, options.rng || Math.random, { allowance: options.allowance || 0, ...(options.entry || {}) }); this.context = null; this.voices = [null, null];
@@ -97,6 +99,7 @@ export class DJAudio {
     this.loading = new AbortController();
     this.retiring = new Set(); this.volume = .18; this._muted = false; this.busy = false; this.disposed = false; this.revision = 0;
     this.effects = null;
+    this.cut = null; this.scratchVoice = null; this.swell = null; this.cheerVoice = null;
     this.previewing = null; this.previewGen = 0; // 試聴 (DJK06): the card being listened to, and a counter so a slow load never plays after another card was picked
   }
   get now() { return this.context?.currentTime || 0; }
@@ -108,6 +111,66 @@ export class DJAudio {
     if (!this.effects || !this.mix.running || !this.mix.cue || this.muted || !this.volume || this.context.state !== 'running') return false;
     if (this.fx !== name) this.effects.set(name, this.now);
     return true;
+  }
+  // One-shots and the scratch loop share the music volume/mute and cleanup, but
+  // stay independent of both deck transports, their EQ and the crossfader.
+  effectVoice(buffer) {
+    const source = this.context.createBufferSource(), gain = this.context.createGain();
+    const voice = { source, gain, stopped: false };
+    source.buffer = buffer; source.connect(gain); gain.connect(this.output);
+    this.retiring.add(voice);
+    source.onended = () => {
+      if (voice === this.cheerVoice) this.cheerVoice = null;
+      disconnectVoice(voice); this.retiring.delete(voice);
+    };
+    return voice;
+  }
+  cheer(intensity = 1) {
+    if (!this.mix.running || this.muted || !this.volume || !(intensity > 0) || this.cheerVoice) return false;
+    this.swell ??= crowdSwell(this.context);
+    const voice = this.cheerVoice = this.effectVoice(this.swell);
+    voice.gain.gain.value = Math.min(1, intensity);
+    voice.source.start(this.now);
+    return true;
+  }
+  /** Signed turntable speed. Keep one source per stroke, crossfading to the same
+   * groove on the opposite side of the reversed sample when direction changes. */
+  scratch(speed, deckId) {
+    if (!Number.isFinite(speed) || !speed) { this.stopScratch(); return false; }
+    const cut = this.cut, now = this.now;
+    if (!this.mix.running || this.mix.phase !== 'scratch' || this.muted || !this.volume || !cut || cut.deck !== deckId) return false;
+    const sign = Math.sign(speed), rate = Math.min(3, Math.max(.15, Math.abs(speed)));
+    let v = this.scratchVoice;
+    if (v) {
+      cut.position = mod(cut.position + Math.min(.09, now - v.last) * v.speed, cut.forward.duration);
+      if (v.speed * sign < 0 || now - v.last > .12) { this.stopScratch(.006); v = null; }
+    }
+    if (!v) {
+      v = this.scratchVoice = this.effectVoice(sign > 0 ? cut.forward : cut.reverse);
+      v.source.loop = true; v.source.playbackRate.value = rate * .55; v.gain.gain.value = 0;
+      v.source.start(now, sign > 0 ? cut.position : cut.forward.duration - cut.position);
+    }
+    v.last = now; v.speed = sign * rate;
+    const level = .55 + .16 * Math.min(2, rate);
+    for (const [param, target] of [[v.source.playbackRate, rate], [v.gain.gain, level]]) {
+      const from = param.value;
+      param.cancelScheduledValues(now); param.setValueAtTime(from, now);
+      param.linearRampToValueAtTime(target, now + .009);
+      param.setValueAtTime(target, now + .04);
+      param.linearRampToValueAtTime(0, now + .12); // the hand stopped, even without a pointerup
+    }
+    return true;
+  }
+  stopScratch(fade = .035) {
+    const v = this.scratchVoice;
+    if (!v) return;
+    this.scratchVoice = null;
+    const now = this.now;
+    for (const p of [v.source.playbackRate, v.gain.gain]) {
+      const from = p.value;
+      p.cancelScheduledValues(now); p.setValueAtTime(from, now); p.linearRampToValueAtTime(0, now + fade);
+    }
+    this.stopVoice(v, now + fade + .002);
   }
   async decodeDeck(key) {
     const context = this.context;
@@ -162,7 +225,11 @@ export class DJAudio {
         this.initialResume.catch(() => {});
       }
       // The first attempt may have loaded just one deck. Retry the missing track before starting the set.
-      if (this.mix.phase === 'idle') await Promise.all([this.ensure(0), this.ensure(1)]);
+      if (this.mix.phase === 'idle') {
+        const decks = Promise.all([this.ensure(0), this.ensure(1)]);
+        if (!this.muted && this.volume) this.swell ??= crowdSwell(this.context);
+        await decks;
+      }
       if (deckId !== null) { onAir = this.mix.running; await this.ensure(deckId); onAir = false; }
       await (this.initialResume || this.context.resume()); this.initialResume = null;
       if (this.disposed || revision !== this.revision) {
@@ -229,6 +296,7 @@ export class DJAudio {
   }
   clearVoices() {
     this.effects?.disconnect(); this.effects = null;
+    this.scratchVoice = null; this.cheerVoice = null;
     for (const voice of [...this.voices, ...this.retiring]) if (voice) {
       this.stopVoice(voice); disconnectVoice(voice);
     }
@@ -254,7 +322,10 @@ export class DJAudio {
   }
   setVolume(value) {
     this.volume = Math.max(0, Math.min(.5, Number(value)));
-    if (this.muted || !this.volume) this.effects?.set(null, this.now, true);
+    if (this.muted || !this.volume) {
+      this.effects?.set(null, this.now, true);
+      this.stopScratch(); this.stopVoice(this.cheerVoice, this.now + .04);
+    }
     const duck = this.previewing ? FEEL.preview.duck : 1; // 試聴のあいだ、手元で聞こえる今の曲を少し下げる（フロアの曲は流れ続けた扱い）
     if (this.output) this.output.gain.setTargetAtTime(this.muted || !this.mix.running ? 0 : this.volume * duck, this.now, .012);
   }
@@ -318,7 +389,7 @@ export class DJAudio {
   /** 選曲: load the picked candidate on the empty deck (see model chooseTrack). */
   choose(index) {
     const picked = chooseTrack(this.mix, index, this.now);
-    if (picked) { this.stopPreview(); this.clips.clear(); }
+    if (picked) { this.stopScratch(); this.cut = null; this.stopPreview(); this.clips.clear(); }
     if (picked && this.context) { this.tracks[picked.id] = null; this.ensure(picked.id).catch(() => {}); }
     return picked;
   }
@@ -326,10 +397,17 @@ export class DJAudio {
   update() {
     if (this.previewing && this.now >= this.previewing.until) this.stopPreview(); // the few seconds are over
     const view = updateSet(this.mix, this.now);
+    if (this.scratchVoice && (!this.mix.scratch || this.now - this.scratchVoice.last > .12)) this.stopScratch();
+    if (!this.mix.scratch) this.cut = null;
     if (view.retuned != null) this.applyRate(view.retuned); // a slip starts or settles: the incoming track runs a little fast or slow (DJG)
     if (view.stopped != null) {
       this.effects?.set(null, this.now, true); // no held pad or echo in selection / results
       const id = view.stopped;
+      const track = this.tracks[id];
+      if (this.mix.scratch && track) {
+        const beat = mod(beatAt(this.mix.decks[id], this.now), track.beats);
+        this.cut = scratchCut(this.context, track, beat, id);
+      }
       this.killVoice(id);
       this.cache.delete(view.transition.from);
       // Keep the outgoing waveform until the deck display changes.
@@ -360,6 +438,7 @@ export class DJAudio {
     this.disposed = true; ++this.revision; this.stopPreview();
     this.loading.abort();
     pauseMix(this.mix, this.now); this.clearVoices();
+    this.cut = null; this.swell = null;
     this.cache.clear(); this.clips.clear(); this.tracks = [null, null];
     this.output?.disconnect(); this.analyser?.disconnect();
     await this.context?.close();

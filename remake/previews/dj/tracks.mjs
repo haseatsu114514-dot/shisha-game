@@ -5,9 +5,15 @@ export const TRACKS = {
  sewerNightclub: {file:'sewerNightclub.mp3',title:'Sewer Nightclub',art:'digitalLemonade',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
  magpie: {file:'magpie.mp3',title:'Magpie',art:'ravingEnergy',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:.1},
  tranceCity: {file:'tranceCity.mp3',title:'Trance City',art:'cutAndDry',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
- chronos: {file:'chronos.mp3',title:'Chronos',art:'risingTide',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0}
+ chronos: {file:'chronos.mp3',title:'Chronos',art:'risingTide',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0},
+ goodnightmare: {file:'goodnightmare.mp3',title:'Goodnightmare',art:'goodnightmare',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
+ shenzhen: {file:'shenzhen.mp3',title:'Shenzhen Nightlife',art:'shenzhen',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
+ espelhar: {file:'espelhar.mp3',title:'Espelhar',art:'espelhar',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:0},
+ synthwaveHouse: {file:'synthwaveHouse.mp3',title:'Synthwave House',art:'synthwaveHouse',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
+ housecopter: {file:'housecopter.mp3',title:'Housecopter',art:'housecopter',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
+ straightRuff: {file:'straightRuff.mp3',title:'Straight & Ruff',art:'straightRuff',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0}
 };
-// A SET opens with a fixed pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
+// A SET opens with a default or hand-picked pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
 // transition the player picks each next track from two candidates (選曲, DJS17). Every track arrives at the playing track's tempo
 // (no tempo faders, 2026-11-13 DJG).
 // drift: the incoming track slips out of time during the 8 bars and the player turns its platter to bring it back.
@@ -78,4 +84,10 @@ export const OVERVIEWS = {
   magpie: '9a9a688aa3ba9a888aa3caaa6bade8dcbfbbaef9cdbc9daba5bcadadacb5baab8b9bd8ccbeabadc8ccaca98ea5bcbb989ed5dcbe989bc5dbab969cc6caab989eb5daad899cb5bbbca98cb5dbbd978dc5',
   tranceCity: 'bbcbcbaaaa9999a74678acdceccdceccdceccebcbcdceccdceccdceccebcbcdceccddeccddecceccbcddeccddeccdceccebbbcdddcdeeeddeeecdecabcdddcdeeecdeeeddfccacccdcddedcdeddcddbb',
   chronos: 'cedbcdfebbcbb89bbc9bdcd9abbc9bbcc99ccc9accb89bcc9abddebdccccdddcbbcdcbcccc8ccccbcccc8dbcbacccb8cbbc9ceeddeedbbdbbd9ccbbadddb7aaba8baaa6cccb9defecdeccbdcccbccccb',
+  goodnightmare: 'dcddcdcbaadcdecdcdaadcddcddcaadbdecccccaecddcddcbbdddeceecbadcddcecbbbecdecddecedcddcddccbdcdebcdcccddddcddccbdddebcabdcddddbcdcdbdddebdddddddcddddccceceededfde',
+  shenzhen: 'bacaabac9cabb9bb99aa9abaacaa9accbabbcddecbdeabcefbcbdebdac9bbbcfacaaabdbdeccbedbdbbcacabddcbadcdbc8ababeacbbdccbbcceceee9a989ba989ba98abaa8abaa9abba9abaa8abba76',
+  espelhar: 'bacccdbdacdc943cdecbbadcccbeacfdedeedecdedea1ede92fdecddcdccccda4dcda5dcda744443799aa889aa889aa898887889a899aa8999a3224543212dcdbcdcebcddebcdcebcdddbcdcebccccbc',
+  synthwaveHouse: 'ccdcecccedcdeefdddeeccdceccdedcddefecc7abccbcbccccbcdddcddddbccccbbcccbddddcddddbbcbcbccccccdddcddddbbcbcbbcccbddddecc8accdceccdedcddefcdeeeccdcecccedcdeefebc7a',
+  housecopter: 'dabb8dcca8dbeb8ddcb7ebdc8eedb9dcfc8eddc8eccc8edeb9dcec8eedc8ebdc8eeeb9dcfc8eedc8caaa8ccca7caea8ccbb7ebdc8eedb9dcfc8eedc8eccc8edeb9dcfc8eedc8caba7ccca7cbca7cccb7',
+  straightRuff: 'bbcbcbceadbbcbdcccbecbdcdceeb9bcdcaccdcacbdcacdeb9bcdcadddcabacb7ccdb8cbcc8cccc8a9ba697896578755bb9cbabbcb9a8769987bbca8cbecacdfb9bcdcadddcaccdc9eeec9ddddaeddda',
 };

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {releaseAccent,cancelReserve,createSet,makeDeck,playDeck,pauseMix,resumeMix,beatAt,phaseError,gains,updateSet,nudgeDeck,SYNC_BAND,SNAP_BAND,DRIFT_BEATS,SYNC_FLOOR,SLIP_FLOOR,quality,floorStep,scoreTransition,scoreFromErr,scoreFromRatio,rankFromScore,scoreSet,lowCutDb,LOW_CUT_DB,PHRASE,LEAD,GRACE,FOLLOW_BAND,toward,gradeOf,ENTRY_BANDS,PHONES_ALLOWANCE,dancerPose,guideAt,keyMatch,energyMatch,pickRating,chooseTrack,REQUESTS,PICK_FLOOR,GRADE_FLOOR,RANK_FLOOR,FOLLOW_FLOOR,FLOOR_WARM,FOLLOW_SWEET,MOODS,moodOf,followHint,QUICK_GRID,quickEntry,RANK_LINES} from '../previews/dj/model.mjs';
+import {scratchStroke,scratchRemaining,finishScratch,releaseAccent,cancelReserve,createSet,makeDeck,playDeck,pauseMix,resumeMix,beatAt,phaseError,gains,updateSet,nudgeDeck,SYNC_BAND,SNAP_BAND,DRIFT_BEATS,SYNC_FLOOR,SLIP_FLOOR,quality,floorStep,scoreTransition,scoreFromErr,scoreFromRatio,rankFromScore,scoreSet,lowCutDb,LOW_CUT_DB,PHRASE,LEAD,GRACE,FOLLOW_BAND,toward,gradeOf,ENTRY_BANDS,PHONES_ALLOWANCE,dancerPose,guideAt,keyMatch,energyMatch,pickRating,chooseTrack,REQUESTS,PICK_FLOOR,GRADE_FLOOR,RANK_FLOOR,FOLLOW_FLOOR,FLOOR_WARM,FOLLOW_SWEET,MOODS,moodOf,followHint,QUICK_GRID,quickEntry,RANK_LINES} from '../previews/dj/model.mjs';
 import {FEEL,applyFeelOverrides} from '../previews/dj/feel.mjs';
 import {DJSfx} from '../previews/dj/sfx.mjs';
 import {renderTrack,peakAt} from '../previews/dj/synth.mjs';
@@ -40,7 +40,7 @@ await check('beat FX: release on the first beat after a half beat or more, once 
  assert(playDeck(m,1,15));assert(cancelReserve(m,1,15.5));
  assert.equal(releaseAccent(m,15,16),0,'cancelling a reservation keeps the same cue');
  assert(playDeck(m,1,16));m.mix=1;updateSet(m,32);
- assert.equal(m.phase,'select');assert.equal(releaseAccent(m,31,32),0);
+ assert(finishScratch(m));assert.equal(m.phase,'select');assert.equal(releaseAccent(m,31,32),0);
  assert(chooseTrack(m,0,32));m.floor=.99;
  near(releaseAccent(m,33,34.1),.01); // capped at 100
  near(m.floor,1);
@@ -129,7 +129,7 @@ await check('transition end: score recorded, outgoing deck stops and empties, th
  for(let i=1;i<=32;i++){m.mix=guideAt(i/32);updateSet(m,t0+sec(a,i)-.001);}
  const now=t0+sec(a,32),v=updateSet(m,now);assert(v.transition);assert.equal(v.stopped,0);
  assert.equal(m.transitions.length,1);const t=m.transitions[0];assert.equal(t.from,'funkyHouse');assert.equal(t.to,'sewerNightclub');assert.equal(t.grade,'PERFECT');assert.deepEqual(t.parts,[100,100,100]);assert.equal(t.rank,'S');assert.deepEqual([t.combo,t.follow,t.pick],[32,1,null]);assert.deepEqual([t.sync,t.drifts,t.fixes],[1,0,0],'SET 1: nothing slips');
- assert(!m.decks[0].playing);assert.equal(m.decks[0].track,null);assert.equal(m.master,1);assert.equal(m.cue,null);assert.equal(m.phase,'select');assert.equal(playDeck(m,0,now),false,'an empty deck has nothing to play');
+ assert(!m.decks[0].playing);assert.equal(m.decks[0].track,null);assert.equal(m.master,1);assert.equal(m.cue,null);assert(finishScratch(m));assert.equal(m.phase,'select');assert.equal(playDeck(m,0,now),false,'an empty deck has nothing to play');
  assert.deepEqual(v.select,{deck:0,options:['tranceCity','chronos'],request:'up'},'two unplayed tracks; a calm track makes the floor ask for more');
  assert(m.decks[1].playing);near(beatAt(m.decks[1],now),32);assert.equal(updateSet(m,now+3).mode,'select','the set waits for the pick');
  const floor=m.floor,picked=chooseTrack(m,1,now+3);assert.deepEqual(picked,{id:0,key:'chronos',rating:'◎'});near(m.floor,Math.min(1,floor+PICK_FLOOR['◎']));
@@ -155,9 +155,44 @@ function ride(m){
  for(let i=1;i<32;i++){const g=guideAt((i+.5)/32);m.mix=to?g:1-g;now=t0+sec(from,i+.5);updateSet(m,now);}
  m.mix=to?1:0;now=t0+sec(from,32)+.001;return {v:updateSet(m,now),now};
 }
+await check('scratch: a three-bar, skippable solo on the outgoing record, direction changes only, up to 3 points',()=>{
+ const m=createSet(S1);playDeck(m,0,0);
+ assert(!scratchStroke(m,0,.4,0));assert(!finishScratch(m));
+ const {now}=ride(m), b=m.decks[1], mix=m.mix, start=beatAt(b,now);
+ assert.equal(m.phase,'scratch');assert.equal(m.scratch.deck,0);assert.equal(m.scratch.track,'funkyHouse');
+ near(scratchRemaining(m,now),12);assert.equal(chooseTrack(m,0,now),null);
+ const stroke=(d,deck=0)=>scratchStroke(m,deck,d,now+.32);
+ assert(!stroke(.4,1));assert(!stroke(Infinity));assert(!stroke(0));
+ assert(!stroke(.12));assert(!stroke(.1));assert(!stroke(.8));assert(!stroke(-.06));assert(!stroke(.04));
+ assert.equal(m.scratchBonus,0,'no points for one-way motion or jitter');
+ assert(stroke(-.2));assert(stroke(.35));assert(stroke(-.28));assert(!stroke(.9));
+ assert.equal(m.scratch.points,3);assert.equal(m.scratchBonus,3);near(m.mix,mix);
+ near(beatAt(b,now+.5),start+1);assert.deepEqual(m.decks.map(d=>d.playing),[false,true]);
+ pauseMix(m,now+.5);near(scratchRemaining(m,now+40),11);
+ assert(!finishScratch(m));assert(!scratchStroke(m,0,.4,now+20));
+ resumeMix(m,now+40);near(scratchRemaining(m,now+45),1);
+ assert.equal(updateSet(m,now+45.51).mode,'select');assert.equal(m.scratch,null);
+ assert.equal(m.scratchBonus,3);assert(!scratchStroke(m,0,.4,now+46));
+ assert(chooseTrack(m,1,now+46));
+ const {v}=ride(m);assert(v.finished);assert.equal(m.scratch,null);
+ assert.equal(m.result.scratchBonus,3);assert.equal(m.result.total,100);
+ const score=scoreSet({transitions:[{total:87}],floor:.6,set:S1,scratchBonus:3});
+ assert.equal(score.total,90);assert.equal(score.rank,'S');
+});
+await check('scratch: either deck, no points for skipping, no score after timeout, no interference with the next mix',()=>{
+ const m=createSet(S3,()=>.9);playDeck(m,0,0);
+ for(const deck of [0,1]){
+  const {now}=ride(m);assert.equal(m.scratch.deck,deck);
+  const end=now+sec(m.decks[m.master],12);
+  assert(!scratchStroke(m,deck,.6,now));assert(!scratchStroke(m,deck,-.6,end+.01));
+  assert(finishScratch(m));assert(!finishScratch(m));assert.equal(m.scratchBonus,0);
+  assert.equal(m.phase,'select');assert(chooseTrack(m,0,now));
+ }
+ assert.equal(ride(m).v.finished.scratchBonus,0);
+});
 await check('whole set: picks between transitions, the last transition ends the set with an averaged result and a FLOOR bonus',()=>{
  const m=createSet(S1);playDeck(m,0,0);
- let {v,now}=ride(m);assert(v.transition&&v.select&&!v.finished);assert.equal(m.phase,'select');assert.equal(m.decks[0].track,null);
+ let {v,now}=ride(m);assert(v.transition&&v.select&&!v.finished);assert(finishScratch(m));assert.equal(m.phase,'select');assert.equal(m.decks[0].track,null);
  const {options:[pick],request}=v.select,picked=chooseTrack(m,0,now);assert.equal(m.decks[0].track,pick);assert.equal(picked.rating,pickRating(request,'sewerNightclub',pick));
  ({v,now}=ride(m));assert(v.finished);assert.equal(v.select,null);assert.equal(m.phase,'done');assert.equal(m.cue,null);assert.equal(m.decks[1].track,null);assert(m.decks[0].playing);assert(!m.decks[1].playing);
  assert.equal(m.result.transitions.length,2);assert.deepEqual(m.result.transitions.map(t=>t.pick),[null,picked.rating]);
@@ -257,7 +292,7 @@ await check('選曲: Camelot key match, the floor request vs energy, ◎○△ r
  const m=createSet(S2);playDeck(m,0,0);
  for(let n=0;n<2;n++){const {v,now}=ride(m);const s=v.select;assert(s);assert.equal(s.options.length,2);assert(!s.options.includes(m.decks[m.master].track));for(const k of s.options)assert(!m.played.includes(k),k);assert(REQUESTS[s.request]);
   if(m.decks[m.master].track==='magpie')assert.notEqual(s.request,'up','the hottest track never asks for more');
-  const p=chooseTrack(m,1,now);assert.equal(m.decks[p.id].bpm,m.decks[m.master].bpm);assert.equal(m.decks[p.id].nativeBpm,TRACKS[p.key].bpm);}
+  assert(finishScratch(m));const p=chooseTrack(m,1,now);assert.equal(m.decks[p.id].bpm,m.decks[m.master].bpm);assert.equal(m.decks[p.id].nativeBpm,TRACKS[p.key].bpm);}
  assert.equal(m.played.length,4);assert(ride(m).v.finished);
  assert.equal(chooseTrack(createSet(S1),0,0),null,'no pick outside the 選曲 phase');
 });
@@ -307,7 +342,7 @@ await check('entry lines every 4 bars (DJF03): the game waits 2〜6 bars in ever
  t=sec(a,16+3.5);updateSet(l,t);assert(playDeck(l,1,t));assert.equal(l.cue.start,16);assert.equal(l.lastPlay.grade,'OK');
  const n=createSet(S1,()=>0,quickEntry(S1));playDeck(n,0,0);t=sec(a,32)-.02;updateSet(n,sec(a,25));playDeck(n,1,t);assert.equal(n.cue.start,32,'past the middle: judged against the next line');assert.equal(n.lastPlay.grade,'PERFECT');near(n.lastPlay.errorMs,-20,1e-6);
  // the whole set scores exactly as on the 8-bar grid, and takes fewer beats
- const beats=(opts)=>{const x=createSet(S1,()=>0,opts);playDeck(x,0,0);let r=ride(x);chooseTrack(x,0,r.now+3);r=ride(x);assert(r.v.finished);return {result:x.result,sec:r.now};};
+ const beats=(opts)=>{const x=createSet(S1,()=>0,opts);playDeck(x,0,0);let r=ride(x);assert(finishScratch(x));chooseTrack(x,0,r.now+3);r=ride(x);assert(r.v.finished);return {result:x.result,sec:r.now};};
  const quick=beats(quickEntry(S1)),slow=beats({});assert.deepEqual(quick.result,slow.result,'scoring does not depend on the grid');assert.equal(quick.result.rank,'S');
  near(slow.sec,64.001,1e-6);near(quick.sec,48.001,1e-6);// picking 3 s after the first transition: 64 s → 48 sassert(quick.sec<50,`SET 1 in under 50 s: ${quick.sec}`);
 });
@@ -369,6 +404,32 @@ class Context{
 const loads=[];
 const loadTrack=async(c,key)=>{loads.push(key);const cfg=TRACKS[key];return {...renderTrack(Object.keys(TRACKS).indexOf(key)%2,c.sampleRate),nativeBpm:cfg.bpm,firstBeat:cfg.firstBeat,beats:32,trimDb:cfg.trimDb};};
 const live=c=>c.sources.filter(s=>!s.stopped);
+await check('audio: custom opening pair, reversible scratch samples, mute and pause leave one deck on time',async()=>{
+ const a=new DJAudio(Context,{loadTrack,opening:['housecopter','espelhar']});
+ assert.deepEqual(a.mix.played,['housecopter','espelhar']);
+ assert.deepEqual(S1.tracks,['funkyHouse','sewerNightclub'],'the custom opener does not modify SET 1');
+ assert(!a.scratch(1,0));assert(!a.cheer());
+ await a.play(0);const c=a.context;
+ c.currentTime=16;a.update();assert(await a.play(1));a.setMix(1);
+ assert(!a.scratch(1,0));c.currentTime=32;a.update();
+ const master=a.voices[1],cut=a.cut;
+ assert.equal(a.mix.phase,'scratch');assert.equal(a.voices[0],null);
+ assert(!a.scratch(1,1));assert(a.scratch(.8,0));
+ const forward=a.scratchVoice;assert.equal(forward.source.buffer,cut.forward);
+ c.currentTime+=.04;assert(a.scratch(-2,0));assert(forward.stopped);
+ const reverse=a.scratchVoice;assert.equal(reverse.source.buffer,cut.reverse);
+ assert.notEqual(cut.forward,cut.reverse);
+ c.currentTime+=.13;a.update();assert(reverse.stopped);assert.equal(a.voices[1],master);
+ assert(a.scratch(.6,0));assert(a.cheer());assert(!a.cheer(),'one swell at a time');
+ a.muted=true;assert(!a.scratchVoice);assert(!a.scratch(2,0));assert(!a.cheer());
+ assert.equal(a.voices[1],master);a.muted=false;assert(a.scratch(-1,0));
+ const left=scratchRemaining(a.mix,a.now);await a.pause();
+ assert(!a.scratchVoice);assert(!a.scratch(1,0));c.currentTime+=30;
+ assert(await a.start());near(scratchRemaining(a.mix,a.now),left);
+ assert(a.scratch(1,0));assert(finishScratch(a.mix));a.update();
+ assert(!a.scratchVoice);assert.equal(a.cut,null);assert.equal(live(c).length,1);
+ await a.dispose();assert.equal(live(c).length,0);
+});
 class PadContext extends Context{
  createDelay(){const n=new Node();n.delayTime=new Param();return n;}
  createOscillator(){const n=new Source();n.frequency=new Param();n.setPeriodicWave=wave=>{n.wave=wave;};return n;}
@@ -418,7 +479,7 @@ await check('pads: mute, pause, OS interruption, selection and results all clear
  assert(a.setFx('echo'));c.change('interrupted');assert.equal(a.fx,null);await a.start();assert.equal(a.fx,null);
  c.currentTime=sec(A,32);a.update();await a.play(1);a.setMix(1);assert(a.setFx('flanger'));
  c.currentTime=sec(A,64);assert(a.update().select);assert.equal(a.fx,null);assert.equal(a.setFx('echo'),false);
- const {id}=a.choose(0),B=a.mix.decks[1],entry=B.at+sec(B,a.mix.cue.start-B.beat);
+ assert(finishScratch(a.mix));const {id}=a.choose(0),B=a.mix.decks[1],entry=B.at+sec(B,a.mix.cue.start-B.beat);
  c.currentTime=entry;a.update();await a.play(id);a.setMix(0);assert(a.setFx('echo'));
  c.currentTime=entry+sec(B,32);assert(a.update().finished);assert.equal(a.fx,null);assert.equal(a.setFx('flanger'),false);
  near(a.effects.echo.gain.value,0);near(a.effects.dry.gain.value,1);await a.dispose();
@@ -534,7 +595,7 @@ await check('audio: slip and platter keep their timing; selection prefetches jus
  let r=a.nudge(1,.04);assert.equal(r.fixed,false);assert.notEqual(a.voices[1],first,'a turn re-seeks the incoming deck');assert(first.stopped);const second=a.voices[1];
  r=a.nudge(1,.3);assert.equal(r.fixed,true);assert.notEqual(a.voices[1],second);near(phaseError(A,a.mix.decks[1],c.currentTime),0,1e-9);assert.equal(a.nudge(0,.1),null);
  a.setMix(1);for(let i=42;i<=64;i++){c.currentTime=sec(A,i);a.update();}
- assert.equal(a.mix.transitions.length,1);assert.deepEqual([a.mix.transitions[0].drifts,a.mix.transitions[0].fixes],[1,1]);assert.equal(a.voices[0],null);assert.equal(live(c).length,1);assert.equal(a.mix.decks[0].track,null);assert.equal(a.mix.phase,'select');
+ assert.equal(a.mix.transitions.length,1);assert.deepEqual([a.mix.transitions[0].drifts,a.mix.transitions[0].fixes],[1,1]);assert.equal(a.voices[0],null);assert.equal(live(c).length,1);assert.equal(a.mix.decks[0].track,null);assert(finishScratch(a.mix));assert.equal(a.mix.phase,'select');
  const options=a.mix.select.options;assert.deepEqual(clipLoads,options.map(key=>[key,'low']));assert(options.includes('chronos'));
  assert.deepEqual(loads,['magpie','tranceCity'],'no candidate recording has been loaded');
  assert.equal(a.cache.has('magpie'),false);assert.equal(c.sources[0].buffer,null);assert.equal(a.tracks[0].buffer,undefined);assert(a.tracks[0].peaks.length>0,'the outgoing waveform is kept');
@@ -555,7 +616,7 @@ await check('audio: the last record keeps playing on the result screen, and resu
  const c=a.context, A=a.mix.decks[0];
  c.currentTime=sec(A,32);a.update();await a.play(1);
  a.setMix(1);c.currentTime=sec(A,64);a.update();
- const {id,key}=a.choose(0);const B=a.mix.decks[1];
+ assert(finishScratch(a.mix));const {id,key}=a.choose(0);const B=a.mix.decks[1];
  const entry=B.at+sec(B,a.mix.cue.start-B.beat);
  c.currentTime=entry;a.update();assert(await a.play(id));
  a.setMix(0);c.currentTime=entry+sec(B,32);assert(a.update().finished);
@@ -576,13 +637,23 @@ await check('audio: pause during a pending ▶ cancels it; dispose during a pend
  const a=new DJAudio(Deferred,{setIndex:0,loadTrack});const p=a.play(0);assert.equal(await a.play(1),false);await a.pause();finish();assert.equal(await p,false);assert(!a.mix.running);assert.equal(a.context.sources.length,0);await a.dispose();
  const b=new DJAudio(Deferred,{setIndex:0,loadTrack});const q=b.play(1);await b.dispose();finish();await assert.rejects(q,/closed/);assert.equal(b.context.sources.length,0);assert(!b.mix.running);
 });
-// quick CIはGit LFSの実体を取らないので、ポインタなら記載された実体サイズで確かめる。
-const audioSize=url=>{try{const head=fs.readFileSync(url).subarray(0,200).toString();const m=head.startsWith('version https://git-lfs.github.com/spec/v1')&&head.match(/^size (\d+)$/m);return m?Number(m[1]):fs.statSync(url).size;}catch{ // quick CIのsparseで実ファイルが無い時は、コミット済みblobの大きさで確かめる
-const root=new URL('../../',import.meta.url);const rel=decodeURIComponent(url.pathname.slice(root.pathname.length));return Number(execFileSync('git',['cat-file','-s','HEAD:'+rel],{encoding:'utf8'}).trim());}};
+// The quick job may have either the media, its LFS pointer or a sparse checkout.
+function assetSize(url){
+ const rel=decodeURIComponent(url.pathname.slice(new URL('../../',import.meta.url).pathname.length));
+ const local=fs.existsSync(url);
+ const blob=(mode)=>execFileSync('git',['cat-file',mode,'HEAD:'+rel],{encoding:'utf8'}).trim();
+ const size=local ? fs.statSync(url).size : Number(blob('-s'));
+ if(size>256)return size;
+ const text=local ? fs.readFileSync(url,'utf8') : blob('-p');
+ const pointer=text.startsWith('version https://git-lfs.github.com/spec/v1')&&text.match(/^size (\d+)$/m);
+ return pointer ? Number(pointer[1]) : size;
+}
 await check('track metadata, real audio files and the original waveform peaks (artwork is checked by the browser suite)',async()=>{
- const expected=[[120,'Funky House','8A'],[120,'Sewer Nightclub','8B'],[122,'Magpie','7B'],[122,'Trance City','7A'],[122,'Chronos','8A']];
+ const expected=[[120,'Funky House','8A'],[120,'Sewer Nightclub','8B'],[122,'Magpie','7B'],[122,'Trance City','7A'],[122,'Chronos','8A'],
+  [122,'Goodnightmare','7A'],[122,'Shenzhen Nightlife','7A'],[122,'Espelhar','7B'],
+  [120,'Synthwave House','8B'],[120,'Housecopter','8A'],[120,'Straight & Ruff','8A']];
  const html=fs.readFileSync(new URL('../previews/dj/index.html',import.meta.url),'utf8');
- assert.equal(Object.keys(TRACKS).length,5);Object.entries(TRACKS).forEach(([key,t],i)=>{assert.deepEqual([t.bpm,t.title,t.camelot],expected[i]);assert.equal(t.firstBeat,.05);assert(html.includes(`>${t.title}</a>`));assert.equal(t.file,key+'.mp3');assert(t.art);assert(audioSize(new URL('../../assets/audio/dj/'+t.file,import.meta.url))>1e6);const clip=audioSize(new URL('../previews/dj/clips/'+key+'.flac',import.meta.url));assert(clip>1000&&clip<1e6,key);assert(fs.readFileSync(new URL('../previews/dj/app.mjs',import.meta.url),'utf8').includes('art-${'),key);});
+ assert.equal(Object.keys(TRACKS).length,11);Object.entries(TRACKS).forEach(([key,t],i)=>{assert.deepEqual([t.bpm,t.title,t.camelot],expected[i]);assert.equal(t.firstBeat,.05);assert(html.includes(`>${t.title.replaceAll('&','&amp;')}</a>`));assert.equal(t.file,key+'.mp3');assert(t.art);assert(assetSize(new URL('../img/ui/dj/art-'+t.art+'.webp',import.meta.url))>4000);assert(assetSize(new URL('../../assets/audio/dj/'+t.file,import.meta.url))>1e6);const clip=assetSize(new URL('../previews/dj/clips/'+key+'.flac',import.meta.url));assert(clip>1000&&clip<1e6,key);assert(fs.readFileSync(new URL('../previews/dj/app.mjs',import.meta.url),'utf8').includes('art-${'),key);});
  const pcm=Float32Array.from({length:10000},(_,i)=>Math.sin(i));const a=buildTrackData(pcm,1000,TRACKS.funkyHouse);assert.equal(a.peaks.length,8192);assert.equal(a.beats,16);assert.equal(fullPeakAt(a,-1),a.peaks[0]);assert.equal(fullPeakAt(a,100),a.peaks.at(-1));
  const channel=Float32Array.from({length:70003},(_,i)=>Math.sin(i/3));const reference=new Float32Array(8192);
  for(let i=0;i<channel.length;i++){const bucket=Math.floor(i*reference.length/channel.length);reference[bucket]=Math.max(reference[bucket],Math.abs(channel[i]));}
@@ -591,9 +662,10 @@ await check('track metadata, real audio files and the original waveform peaks (a
 });
 await check('entry: ▶×2, one crossfader, two platters and the beat meter (no tempo faders, no SYNC), credits; no storage or network in the modules',()=>{
  const dir=new URL('../previews/dj/',import.meta.url);
- for(const name of ['app.mjs','audio.mjs','model.mjs','tracks.mjs','feel.mjs','sfx.mjs']){const s=fs.readFileSync(new URL(name,dir),'utf8');assert(!/localStorage|sessionStorage|core\/state|daily\/|https?:\/\//.test(s),name);}
+ for(const name of ['app.mjs','audio.mjs','model.mjs','tracks.mjs','feel.mjs','sfx.mjs','celebration.mjs','scratch.mjs','tutorial.mjs','library.mjs']){const s=fs.readFileSync(new URL(name,dir),'utf8');assert(!/localStorage|sessionStorage|core\/state|daily\/|https?:\/\//.test(s),name);}
  const html=fs.readFileSync(new URL('index.html',dir),'utf8');
- for(const id of ['dj-title','title-start','title-tutorial','title-exit','play-a','play-b','crossfader','platter-a','platter-b','jog-arrows-a','jog-arrows-b','beat','beat-dot','wave-a','wave-b','fx-flanger','fx-echo','crowd','floor-fill','restart','guide','combo','pick','request','pick-cards','drop','burst-a','burst-b'])assert(html.includes(`id="${id}"`),id);
+ for(const id of ['scratch-skip','scratch-panel','scratch-score','dj-title','title-start','title-tutorial','title-exit','play-a','play-b','crossfader','platter-a','platter-b','jog-arrows-a','jog-arrows-b','beat','beat-dot','wave-a','wave-b','fx-flanger','fx-echo','crowd','floor-fill','restart','guide','combo','pick','request','pick-cards','drop','burst-a','burst-b'])assert(html.includes(`id="${id}"`),id);
+ assert(!/QUANTIZE|AUTO EQ|led-autoeq|led-quantize|auto-low/.test(html));
  assert(!/id="eq-[^"]*"[^>]*type=|<input[^>]*eq/i.test(html),'EQ knobs are decorative, not inputs');assert(!/data-nudge|id="assist"|id="tap"|id="judge-btn"|stage-btn/.test(html));assert(html.includes('CC0 1.0'));
  assert.equal((html.match(/type="?range/g)||[]).length,1,'the crossfader is the only fader');assert(!/id="(sync|pitch-[ab]|lock-[ab])"/.test(html),'DJG: no tempo faders, SYNC or LOCK lamps');
  assert.equal(LEAD,16);assert.equal(GRACE,32);assert.equal(SYNC_BAND,.06);assert.equal(SNAP_BAND,.035);assert.equal(DRIFT_BEATS,3);
