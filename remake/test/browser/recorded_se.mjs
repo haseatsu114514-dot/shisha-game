@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 try {
   for (const mobile of [false, true]) {
-    const context = await browser.newContext({ viewport: mobile ? { width: 844, height: 390 } : { width: 1280, height: 720 }, hasTouch: mobile, isMobile: mobile });
+    const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 }, hasTouch: mobile, isMobile: mobile });
     const page = await context.newPage(), errors = [], seFailures = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("response", r => { if (r.url().includes("/assets/audio/se/") && r.status() >= 400) seFailures.push(r.url()); });
