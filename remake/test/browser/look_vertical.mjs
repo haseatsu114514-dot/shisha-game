@@ -1839,6 +1839,8 @@ await suite("look_vertical", async (check) => {
       const { openPurikuraStudio } = await import("./js/daily/purikura-studio.js");
       void openPurikuraStudio({ photo: purikuraKey("cg_purikura_ageha_gyarupi") });
     });
+    await page.locator(t("pks-start")).tap();
+    await page.locator(t("pks-shoot")).tap();
     const tools = page.locator("#vt-motion .pks-tool-panels");
     const hints = page.locator(".vt-scroll-cues.over-motion");
     await page.locator(t("pks-tab-stamp")).tap();
@@ -1848,7 +1850,7 @@ await suite("look_vertical", async (check) => {
     // 台を持っていない時、このタブの選択肢は短い画面にも収まる。
     await page.locator(t("pks-tab-rig")).tap();
     await hints.locator(".vt-scroll-cue").waitFor({ state: "detached" });
-  }, { ...SHORT, pageEntry: entry });
+  }, { ...SHORT, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   // GCH18〜GCH24: くじタブはソシャゲのガチャ画面。バナー（PICK UP・名前・値段 → S賞＝大当たりの絵と帯 → 玉の残り）→ 当たる物（賞ごとに1行）→ 回数と引くボタン。
   // 390×844 では、スクロールしないで全部見える（2026-12-03 オーナー「スクロールしなくて一画面でわかるように」）。
