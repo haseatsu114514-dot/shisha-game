@@ -8,7 +8,14 @@ const look = (page) => page.evaluate(() => ({
   look: document.documentElement.dataset.look, choice: document.documentElement.dataset.lookChoice,
   saved: JSON.parse(localStorage.getItem("suien_remake_config") || "null"),
 }));
-const titleReady = (page) => page.locator(t("title-new")).waitFor({ timeout: 40000 });
+async function titleReady(page) {
+  await page.locator(t("vt-title-new")).waitFor({ timeout: 40000 });
+  // 通常の入口は URL にオプションを付けずに縦だけで動く。旧設定からの移行も同様。
+  assert.equal(await page.locator(t("title-new")).count(), 0, "横タイトルを生成しない");
+  const stage = await page.locator("#stage").evaluate(node =>
+    [node.getClientRects().length, node.getAnimations({ subtree: true }).length]);
+  assert.deepEqual(stage, [0, 0], "タイトルの背後で共通舞台を描画しない");
+}
 /** CI のテスト用サーバーから通常配信と同じ HTML を受け取る。 */
 async function asPlayer(page, saved) {
   const { origin, pathname } = new URL(page.url());
@@ -51,7 +58,7 @@ await suite("look-default", async (check) => {
     const box = await shell.boundingBox();
     assert(box.height > box.width);
     assert.equal(await page.locator("#rotate-hint").isVisible(), false);
-    const viewport = await page.locator("#viewport").boundingBox();
+    const viewport = await page.locator("body").boundingBox();
     assert(Math.abs(viewport.width - box.width) <= 1, "PCの本編も縦の外枠と同じ幅に収まる");
     await page.locator(t("vt-title-config")).click();
     await page.locator('.vt-shell[data-scene="sheet"]').waitFor();

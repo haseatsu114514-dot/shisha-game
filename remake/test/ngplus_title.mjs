@@ -101,6 +101,7 @@ function makeFixture(opts = {}) {
   const difficultyForRun = function difficultyForRun() { return 0; };
   const modules = {
     "../core/legacy-cast-save.js": legacyCastSave,
+    "../core/portrait-mode.js": { portraitOnly: () => false },
     "../core/util.js": { el },
     "../core/img-file.js": { imgFileUrl: (p) => `/img/${p}` },
     "../core/data.js": { DB: { manifest: {}, gallery: [] }, bgUrl: (id) => `bg:${id}` },

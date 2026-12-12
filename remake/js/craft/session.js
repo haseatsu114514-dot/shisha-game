@@ -1,3 +1,4 @@
+import { portraitOnly } from "../core/portrait-mode.js";
 import { craftTest } from "./test-controls.js";
 export { craftTest };
 import { craftContext, craftMode, craftModeNote } from "./context.js";
@@ -188,7 +189,10 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   }
   bench?.dispose();
   const stylesReady = craftStylesReady(cs.mode);
-  const worker = buildWorkerScene(cs);
+  // 縦の各工程は自前の作業風景・温度計を持つ。従来の作業風景は
+  // 実物を縦に配置する工程（通気と0分蒸らし）に入った時だけ準備する。
+  const direct = portraitOnly() && !cs.preview;
+  const worker = direct ? null : buildWorkerScene(cs);
   const audience = buildAudience(cs);
   const title = el("div.bench-title");
   const hint = el("div.bench-hint");
@@ -199,20 +203,20 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   const panel = el("div.bench-panel");
   // TH62: 顔のバッジは廃止。疲れは作業中のはじめの表情と汗で見せる。
   const leaf = buildLeafIcon();
-  worker.footer.append(leaf.root);
+  worker?.footer.append(leaf.root);
   // 版（リニューアル／桜井版・CRN16）は CSS とカウントダウン（core/ui.js）が見る
   const root = el("div.bench", { dataset: { mode: cs.mode, chapter: cs.chapter, ...(cs.practiceKind ? { practiceKind: cs.practiceKind } : {}), craftVersion: renewalCraft(cs) ? "renewal" : "sakurai" } }, [
     el("div.bench-top", [el("span.bench-mode", [craftMode(cs, MODE_LABEL), el(cs.retryAssist ? "small.retry-assist" : "small", { text: cs.retryAssist ? assistBenchNote(cs) : craftModeNote(cs, MODE_NOTE) })]), progress]),
     el("div.bench-left", [
-      worker.root,
+      worker?.root,
       audience?.root,
     ]),
     el("div.bench-right", [el("div.bench-head", [el("div.bench-heading", [title, hint]), guide.root]), panel]),
   ]);
-  const panelSmoke = buildPanelSmoke(root);
-  root.querySelector(".bench-right").prepend(panelSmoke.root);
+  const panelSmoke = direct ? null : buildPanelSmoke(root);
+  if (panelSmoke) root.querySelector(".bench-right").prepend(panelSmoke.root);
   applyCraftSkin(root);
-  const thermal = buildThermalAtmosphere(root, worker, cs);
+  const thermal = direct ? null : buildThermalAtmosphere(root, worker, cs);
   showScreen("bench", root, { ready: stylesReady });
   bench = { cs, owner:state, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
@@ -235,8 +239,8 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     b.disposed = true;
     observer.disconnect();
     finishMount();
-    thermal.dispose();
-    worker.dispose();
+    thermal?.dispose();
+    b.worker?.dispose();
     b.rankCue?.stop();
     b.rankHud?.dispose();
     b.rivals?.dispose();
@@ -256,31 +260,33 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     b.rankCue = createCraftRankCue();
     updateBenchRank();
     // 一台の記録（CFX03）: ランクと同じ場面だけ、作業風景の隅に工程の灯を並べる
-    bench.record = buildRigRecord();
-    // 新しい配置（CSL）では、灯とライバルの小窓を作業風景の上ではなく上のレールへ置く（気配の光は作業風景に残す）
-    const workerStage = worker.root.querySelector(".bench-worker-stage");
-    const railHost = craftStageEnabled() ? root.querySelector(".bench-top") : workerStage;
-    workerStage?.append(bench.record.aura);
-    if (iconRail) {
-      // 工程と出来栄えは別の情報。採点履歴は既存の「?」で、時計を止めて読める。
-      const record = el("section.craft-record-review", { "aria-label": "工程ごとの仕上がり" }, [
-        el("strong", { text: "この一台の仕上がり" }), bench.record.root,
-      ]);
-      guide.note.after(record);
-    } else railHost?.append(bench.record.root);
-    bench.record.restore(cs);
-    // ライバルの小窓（CFX04）: 大会だけ。隣の台の進み具合を工程ごとの灯で見せる
-    bench.rivals = buildRivalWindows(cs);
-    if (bench.rivals) {
-      railHost?.append(bench.rivals.root);
-      bench.rivals.restore(bench.record);
+    if (!direct) {
+      bench.record = buildRigRecord();
+      // 新しい配置（CSL）では、灯とライバルの小窓を作業風景の上ではなく上のレールへ置く（気配の光は作業風景に残す）
+      const workerStage = worker.root.querySelector(".bench-worker-stage");
+      const railHost = craftStageEnabled() ? root.querySelector(".bench-top") : workerStage;
+      workerStage?.append(bench.record.aura);
+      if (iconRail) {
+        // 工程と出来栄えは別の情報。採点履歴は既存の「?」で、時計を止めて読める。
+        const record = el("section.craft-record-review", { "aria-label": "工程ごとの仕上がり" }, [
+          el("strong", { text: "この一台の仕上がり" }), bench.record.root,
+        ]);
+        guide.note.after(record);
+      } else railHost?.append(bench.record.root);
+      bench.record.restore(cs);
+      // ライバルの小窓（CFX04）: 大会だけ。隣の台の進み具合を工程ごとの灯で見せる
+      bench.rivals = buildRivalWindows(cs);
+      if (bench.rivals) {
+        railHost?.append(bench.rivals.root);
+        bench.rivals.restore(bench.record);
+      }
     }
   }
-  attachBenchAppearance(bench, cs);
+  if (worker) attachBenchAppearance(bench, cs);
   const background = bg();
   // 背景と様式が揃った時に表示準備を1件と数える。既存のゲージは4件のまま。
   const sceneReady = stylesReady ? Promise.all([background.assetsReady, stylesReady]) : background.assetsReady;
-  const workerGate = isPortraitCraftStep(entryStep) ? null : worker.ready;
+  const workerGate = isPortraitCraftStep(entryStep) ? null : worker?.ready;
   const preparationSteps = [sceneReady, warmCraftAssets(cs.mode, { cs, step: entryStep }), workerGate, entryAssets];
   const assets = Promise.all(preparationSteps);
   // 背景の演出が終わるまで操作は止める。本編の作りパートでは漫画ゲートを出さず、遅い時だけ軽い準備表示を出す。
@@ -294,7 +300,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
       if (bench === b && root.isConnected && !root.classList.contains("done") && b.rankGrade === "D") void b.rankCue.play("D");
     }, () => {});
   }
-  if (needsPanelSmoke()) {
+  if (panelSmoke && needsPanelSmoke()) {
     if (cs.preview || !steps.length || usesSmokeArt(entryStep)) panelSmoke.prepare();
     else void bench.ready.then(() => {
       // 蒸らし以降の煙。最初の工程を描き終えた後の空き時間で生成する。
@@ -332,7 +338,7 @@ function prefetchAfter(b, step) {
     setTimeout(() => {
       if (bench === b && b.root.isConnected && !b.root.classList.contains("done")) {
         warmCraftAssets(b.cs.mode, { cs: b.cs, step: next });
-        if (!isPortraitCraftStep(next)) b.worker.prepare(["care1", "care2"].includes(next) ? "care" : next);
+        if (!isPortraitCraftStep(next)) b.worker?.prepare(["care1", "care2"].includes(next) ? "care" : next);
       }
     }, 0);
   }
@@ -342,11 +348,11 @@ export async function waitBenchReady(cs, step = null, options = {}) {
   const b = bench;
   if (b?.cs !== cs) return;
   if (!step) { await b.ready; return; }
-  if (usesSmokeArt(step) && needsPanelSmoke()) b.panelSmoke.prepare();
+  if (usesSmokeArt(step) && needsPanelSmoke()) b.panelSmoke?.prepare();
   const assets = Promise.all([
     b.ready.assetsReady,
     warmCraftAssets(cs.mode, { cs, step, ...options }),
-    isPortraitCraftStep(step) ? null : b.worker.prepare(step),
+    isPortraitCraftStep(step) ? null : b.worker?.prepare(step),
   ]);
   await waitForBenchAssets(b, Promise.all([b.ready, assets]), assets);
   prefetchAfter(b, step);
@@ -499,7 +505,12 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   const coaching = lesson && lessonStep !== "steam" ? `スミ「${lesson.brief}」` : hintText;
   b.audience?.setStep(coaching, presentationStep);
   // 吸い出しの情報欄へ移した葉を、工程を消す前に作業風景へ戻す。
-  b.worker.footer.append(b.leaf.root);
+  if (!b.worker && (presentationStep === "vent" || (id === "steam" && titleText === "0分蒸らし"))) {
+    b.worker = buildWorkerScene(b.cs);
+    b.root.querySelector(".bench-left").prepend(b.worker.root);
+    attachBenchAppearance(b, b.cs);
+  }
+  b.worker?.footer.append(b.leaf.root);
   b.panel.replaceChildren();
   b.panel.dataset.step = id;
   b.root.dataset.step = id;
@@ -516,36 +527,36 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
     b.drawGauge.hidden = false;
     updateDrawGauge(b.drawGauge, drawResistance(b.cs));
   } else if (b.drawGauge) b.drawGauge.hidden = true;
-  b.worker.setStep(presentationStep);
+  b.worker?.setStep(presentationStep);
   renderFatigue();
-  b.worker.caption.textContent = WORKER_STEPS[presentationStep] || titleText;
-  b.thermal.setStep(id);
+  if (b.worker) b.worker.caption.textContent = WORKER_STEPS[presentationStep] || titleText;
+  b.thermal?.setStep(id);
   b.leaf.root.hidden = !["pull", "care"].includes(id);
   b.leaf.render(b.cs.leaf);
   // 蒸らしのやり直しでも前回の温度を残さず、炭を置いた直後の温度から始める。
-  if (id === "steam") b.thermal.update(temperatureAfterSteam(b.cs, 0));
-  if (["pull", "care"].includes(id)) b.thermal.update(b.cs.care?.temp ?? b.cs.pull?.temp ?? b.cs.steam?.temp ?? 0);
+  if (id === "steam") b.thermal?.update(temperatureAfterSteam(b.cs, 0));
+  if (["pull", "care"].includes(id)) b.thermal?.update(b.cs.care?.temp ?? b.cs.pull?.temp ?? b.cs.steam?.temp ?? 0);
   return b.panel;
 }
 
 /** 同じ一台の実温度を、蒸らし以降の背景と煙の絵へ返す。 */
 export function setBenchTemperature(cs, temp) {
-  if (bench?.cs === cs && !bench.root.classList.contains("done")) bench.thermal.update(temp);
+  if (bench?.cs === cs && !bench.root.classList.contains("done")) bench.thermal?.update(temp);
 }
 /** 吸い出し・熱管理の一口を左の作業風景へつなぐ。今後の吸引動画もこの状態を読む。 */
 export function setBenchDraw(cs, kind, duration = 0) {
-  if (bench?.cs === cs) bench.worker.setDraw(kind, duration);
+  if (bench?.cs === cs) bench.worker?.setDraw(kind, duration);
 }
 /** 確定した水量を左の作業風景のボトル内部の水位へ反映する。 */
 export function setBenchWater(cs) {
-  if (bench?.cs === cs && bench.root.isConnected) bench.worker.setWater(cs?.water);
+  if (bench?.cs === cs && bench.root.isConnected) bench.worker?.setWater(cs?.water);
 }
 /** 穴あけ側が確定した実穴の座標だけを、左の手元へ渡す。 */
 export function setBenchHoleAction(cs, event) {
-  if (bench?.cs === cs && bench.root.isConnected) bench.worker.punch(event);
+  if (bench?.cs === cs && bench.root.isConnected) bench.worker?.punch(event);
 }
 export function pauseBenchTemperature(cs, paused) {
-  if (bench?.cs === cs) bench.thermal.pause(paused);
+  if (bench?.cs === cs) bench.thermal?.pause(paused);
 }
 /**
  * 赤い葉5枚のうち使用中の1枚だけが茶→黒→消える。次の赤い葉は変色しない（TH77〜82）。
@@ -591,7 +602,7 @@ export function fatigueOf(cs) {
   return Math.max(health, Math.min(2, cs.strain || 0));
 }
 function renderFatigue() {
-  if (bench) bench.worker.setFatigue(fatigueOf(bench.cs));
+  if (bench) bench.worker?.setFatigue(fatigueOf(bench.cs));
 }
 /**
  * 吸いすぎ・熱すぎで、はじめの体力が削れてデバフが付く（TH29）。レッスンでは起きない。
@@ -609,7 +620,7 @@ export function strainBench(cs, stamina = 4) {
   if (order.indexOf(now.health) > order.indexOf(cs.condition?.health ?? "yellow")) cs.condition = now;
   if (bench?.cs === cs) {
     renderFatigue();
-    bench.worker.flinch();
+    bench.worker?.flinch();
   }
   return true;
 }
@@ -661,7 +672,7 @@ function bowlOrigin() {
 export async function failBench(cs, kind) {
   if (bench?.cs !== cs || !bench.root.isConnected) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  bench.thermal.fail(kind);
+  bench.thermal?.fail(kind);
   if (kind === "burnt") {
     SE.burst();
     shake(undefined, 700);
@@ -679,7 +690,7 @@ export async function failBench(cs, kind) {
 const rankArt = grade => `img/ui/craft-rank/rank-${grade}.webp`;
 function burstRank(b, grade) {
   const root = b.root, hud = b.rankHud?.root;
-  if (!hud || !root.isConnected || craftTest.auto || document.hidden) return;
+  if (portraitOnly() || !hud || !root.isConnected || craftTest.auto || document.hidden) return;
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   root.querySelectorAll(":scope > :is(.craft-rank-burst, .craft-rank-burst-flare)").forEach(node => node.remove());
   // 余白にランクを大きく写している時（スマホで親指ボタンがある時・js/core/side-area.js）は、そこへ収める
@@ -792,7 +803,7 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
 export function refreshBench() {
   if (!bench) return;
   updateBenchRank();
-  bench.worker.root.dataset.ready = String(!!(bench.cs.pullDone || bench.cs.practiceSource));
+  if (bench.worker) bench.worker.root.dataset.ready = String(!!(bench.cs.pullDone || bench.cs.practiceSource));
   // pullDoneは失敗時にも立つので、成功した提供だけを現在地にする。
   // panelの工程IDは結果評価が参照するためpullのまま保持する。
   if (bench.panel.dataset.step === "pull" && bench.cs.pullDone && bench.cs.pull && !bench.cs.pull.failed) {
@@ -803,8 +814,8 @@ export function refreshBench() {
     bench.guide.root.open = false;
     bench.guide.root.hidden = true;
     bench.root.dataset.step = "serve";
-    bench.worker.setStep("serve");
-    bench.worker.caption.textContent = context.summary;
+    bench.worker?.setStep("serve");
+    if (bench.worker) bench.worker.caption.textContent = context.summary;
   }
 }
 
@@ -826,7 +837,7 @@ export function reactAudience(cs, kind, options) {
 
 /** 被弾や深呼吸の表情は、その一台の作業風景だけへ返す。 */
 export function setPlayerMental(cs, level) {
-  if (bench?.cs === cs && bench.root.isConnected && bench.panel.dataset.step === "steam") bench.worker.setMental(level);
+  if (bench?.cs === cs && bench.root.isConnected && bench.panel.dataset.step === "steam") bench.worker?.setMental(level);
 }
 
 /** 大会実況は、審査員と同じ左下の欄でパッキーが話す。 */

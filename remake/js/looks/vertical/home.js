@@ -16,6 +16,7 @@
 // 12gの目盛りを置く真鍮の盆は、画像生成 API で描いた部品（remake/img/ui/home-lab/・原画は asset_sources/home-lab-20261204/）。
 // 今夜の一服の頁には研究ノート（近かった組み合わせの気づき・daily/home-research.js）と見つけたレシピの数を書き、
 // 葉を詰める段では、今の組み合わせがノートやレシピ帳にあれば、前の配合と気づきを頁の切れ端に出す（レシピの名前は見つけるまで出さない）。
+import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
@@ -81,7 +82,7 @@ function liveBox() {
   const modal = document.getElementById("modal");
   if (!modal?.classList.contains("show")) return null;
   const box = modal.querySelector(":scope > .modal-box.home-shisha-dialog");
-  return box?.getClientRects().length ? box : null;
+  return sourceVisible(box) ? box : null;
 }
 
 /** 小窓の今の段。 */

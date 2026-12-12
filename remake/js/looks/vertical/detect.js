@@ -1,3 +1,4 @@
+import { stageParked } from "../../core/portrait-mode.js";
 // 縦持ちの外枠に写せる状態かどうかの見分け。現行の DOM を読むだけで、何も書き換えない。
 // 戻り値の kind:
 //   "scene" … 対応済みの場面（name: "title" | "vn" | "map" | "menu"）。外枠に写す。
@@ -67,6 +68,7 @@ function layerOf(node, stage) {
 }
 /** ステージの (px, py)（割合）で一番上にある要素の層。own（自分の外枠）は除く。 */
 function topLayer(stage, rect, px, py, own) {
+  if (!rect) return null;
   const x = rect.left + rect.width * px, y = rect.top + rect.height * py;
   if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return null;
   // 回転案内（新版の縦持ちでは、外枠を出すまで全面を覆っている）も、自分の外枠と同じく確認から除く
@@ -158,9 +160,11 @@ export function detectState(own = [], vertical = document.documentElement.datase
   const body = document.body, stage = byId("stage");
   if (!stage) return GAP;
   const modal = byId("modal");
-  const rect = stage.getBoundingClientRect();
-  if (!rect.width || !rect.height) return GAP;
+  const rect = stageParked() ? null : stage.getBoundingClientRect();
+  if (rect && (!rect.width || !rect.height)) return GAP;
   if (vertical && stage.querySelector("dialog.judge-ballot[open]")) return { kind: "scene", name: "tournament" };
+  // 東京の地図など最前面の dialog は親ごと縦で表示する。投票・結果の専用配置は維持する。
+  if (!rect && topDialogOpen() && !stage.querySelector("dialog.review[open]")) return NONE;
   if (modal?.classList.contains("show")) {
     // 演出の層の操作する画面（心得の盤など）が上に出ていれば、そちらを現行の画面で見せる
     if (byId("fx")?.querySelector(FX_INTERACTIVE)) return NONE;
@@ -171,7 +175,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
       return { kind: "scene", name: "tournament" };
     }
     // 文と選択肢だけの小窓は、下画面の選択肢に（上画面はその場の絵のまま）
-    if (simpleDialog(modal)) return { kind: "scene", name: "menu", variant: "dialog" };
+    if (modal.lastElementChild?.dataset.verticalActions === "dialog" || simpleDialog(modal)) return { kind: "scene", name: "menu", variant: "dialog" };
     const kind = sheetKind(modal);
     return kind ? { kind: "scene", name: "sheet", variant: kind } : NONE;
   }
@@ -203,7 +207,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
   if (overlays.length || (wipe && !own.includes(wipe) && (wipe.classList.contains("black") || wipe.classList.contains("cover")))) {
     const layer = topLayer(stage, rect, 0.5, 0.5, own);
     // base: 覆いの下が写せる場面（会話・地図・タイトル・ボタンの画面・空き）か。新版の縦持ちは、回転案内から外枠へ戻すかをこれで決める
-    return { kind: "cover", pressable: layer === "fx" || layer === "wipe" || layer === "unknown", base: knownBase() };
+    return { kind: "cover", pressable: !rect ? overlays.length > 0 : layer === "fx" || layer === "wipe" || layer === "unknown", base: knownBase() };
   }
 
   const vn = byId("vn"), screen = byId("screen");
@@ -225,11 +229,12 @@ export function detectState(own = [], vertical = document.documentElement.datase
     if (vertical && body.dataset.screen === "title" && live?.hasAttribute("data-vertical-title")) {
       return { kind: "scene", name: "title" };
     }
+    if (vertical && live?.dataset.verticalActions === "sub") return { kind: "scene", name: "menu" };
     if (!live || !live.childElementCount && !live.textContent.trim()) return GAP; // 前の画面を片付けて、次が出るまでの間
     if (body.dataset.screen === "map" && live.matches(".map")) {
       // 案内の箱のボタン（駅の行き先・第2章の配達メモなど）は、一覧に写す（vertical/map.js）
       if (live.dataset.revealing === "true" || reelBusy(live, performance.now())) return NONE;
-      if (!live.querySelector(".map-pins > .spot-pin")) return NONE; // ピンの無い作りの地図は写さない
+      if (!live.hasAttribute("data-vertical-map") && !live.querySelector(".map-pins > .spot-pin")) return NONE; // ピンの無い作りの地図は写さない
       scene = "map";
     } else if (body.dataset.screen === "title" && live.matches(".title") && live.querySelector(".title-menu")) {
       scene = "title";
@@ -249,7 +254,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
 
   // 安全網: ステージの数点で一番上の要素を取り、その場面で想定する層でなければ未対応とする。
   const probe = variant === "shop" || variant === "end" ? "shop" : scene;
-  for (const [px, py] of PROBES[probe]) {
+  if (rect) for (const [px, py] of PROBES[probe]) {
     const layer = topLayer(stage, rect, px, py, own);
     // 更新通知など、舞台の外にある要素がタイトルに重なっても縦のメニューを維持する。
     if (scene === "title" && layer === "outside") continue;

@@ -30,6 +30,24 @@ const BASE = opt("--base", process.env.BASE_URL || "http://127.0.0.1:8123/remake
 const ONLY = (opt("--only", "") || "").split(",").map((s) => s.trim()).filter(Boolean);
 const WITH_SHORT = !flag("--no-short");
 const SEED = !flag("--no-seed");
+const FIXED = flag("--fixed-time");
+const timedScenes = new Set(["25-craft-heat", "27-craft-dodge", "30-craft-result-holes", "40-floor", "50-tournament-interval", "51-tournament-vote"]);
+
+// 動く場面だけ、操作を始める前に Playwright の時計を止め、同じ時間だけ進める。
+// 読み込みの速さで比較するコマがずれるのを防ぐ。画像や判定値は変えない。
+async function pauseClock(page) {
+  // requestAnimationFrame の開始位置も 16ms の境界にそろえる。
+  const start = await page.evaluate(() => Date.now() + 512 - performance.now() % 16);
+  await page.clock.pauseAt(new Date(start));
+  await page.clock.runFor(16);
+}
+async function runUntil(page, condition, limit = 200) {
+  for (let i = 0; i < limit; ++i) {
+    await page.clock.runFor(64);
+    if (await page.evaluate(condition)) return;
+  }
+  throw new Error("撮影地点まで進みませんでした: " + condition);
+}
 const HEADED = flag("--headed");
 const ENTRY = `${BASE}${BASE.includes("?") ? "&" : "?"}look=vertical`;
 
@@ -152,7 +170,7 @@ const runCraftStep = (page, { module, fn, mode = "tutorial", setup = null, auto 
     const cs = care ? (await import("./js/craft/practice.js")).newCarePracticeSession(mode) : session.newSession(mode);
     window.vtCraft = cs;
     if (setup) Object.assign(cs, setup);
-    session.openBench(cs, {});
+    await session.openBench(cs, {}).ready;
     window.vtStepDone = false;
     const run = (await import(module))[fn];
     (care ? run(cs, { round: 1 }) : run(cs)).then(() => { window.vtStepDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
@@ -163,7 +181,7 @@ async function spotShown(page, timeout = 8000) {
   return page.locator(t("vt-craft-tut")).waitFor({ state: "visible", timeout }).then(() => true, () => false);
 }
 /** スポットライトを最後の段まで送り、「やってみる」で閉じる。 */
-async function finishSpots(page) {
+async function finishSpots(page, fixed = false) {
   const tut = page.locator(t("vt-craft-tut"));
   if (!(await tut.isVisible())) return;
   const [now, count] = await page.evaluate(() => ["index", "count"].map((key) => Number(document.querySelector('[data-test="vt-craft-tut"]').dataset[key])));
@@ -171,7 +189,13 @@ async function finishSpots(page) {
     await tut.tap({ position: { x: 24, y: 24 } });
     await page.waitForFunction((n) => document.querySelector('[data-test="vt-craft-tut"]').dataset.index === String(n), i + 1);
   }
-  await page.locator(t("vt-craft-tut-go")).tap();
+  if (fixed) {
+    await pauseClock(page);
+    await page.locator(t("vt-craft-tut-go")).evaluate(node => node.click());
+    await runUntil(page, () => !!document.querySelector(".countdown"));
+    await runUntil(page, () => !document.querySelector(".countdown"));
+    await page.clock.runFor(400);
+  } else await page.locator(t("vt-craft-tut-go")).tap();
   await tut.waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
 }
 const craftError = (page) => page.evaluate(() => window.vtCraftError || "");
@@ -266,15 +290,11 @@ const SCENES = [
         if (document.querySelector(".vt-cv:not([hidden])")) break;
         if (window.__verticalLook?.scene?.() !== "vn") break;
         const ev = { bubbles: true, cancelable: true, view: window, pointerId: 1, pointerType: "touch", isPrimary: true };
-        // 選択肢が出ている時は丸ボタン（決定）を押して確定する（丸ボタンは click で受ける）。それ以外は会話欄を送る
-        if (document.querySelector(".vt-choice, #vn .vn-choices.show")) {
-          const a = document.querySelector('[data-test="vt-a"]');
-          a?.dispatchEvent(new PointerEvent("pointerdown", ev));
-          a?.dispatchEvent(new PointerEvent("pointerup", ev));
-          a?.dispatchEvent(new MouseEvent("click", ev));
-        } else {
-          document.querySelector("#vn.active .vn-box")?.dispatchEvent(new PointerEvent("pointerup", ev));
-        }
+        // 縦の決定ボタンで送りと返事の両方を操作する。
+        const a = document.querySelector('[data-test="vt-a"]');
+        a?.dispatchEvent(new PointerEvent("pointerdown", ev));
+        a?.dispatchEvent(new PointerEvent("pointerup", ev));
+        a?.dispatchEvent(new MouseEvent("click", ev));
         await tick(150);
       }
     });
@@ -309,11 +329,7 @@ const SCENES = [
     await typed(page);
     await settle(page, 900);
     await shoot("talk-one-speaker", "みんとが話す（1人）");
-    await page.evaluate(() => {
-      const box = document.querySelector("#vn.active .vn-box");
-      const init = { bubbles: true, cancelable: true, view: window };
-      box?.dispatchEvent(new PointerEvent("pointerup", { ...init, pointerId: 1, pointerType: "touch", isPrimary: true }));
-    });
+    await page.locator(t("vt-a")).evaluate(node => node.click());
     await page.waitForFunction(() => document.querySelector(".vt-text")?.textContent?.includes("ミント"), null, { timeout: 20000 });
     await typed(page);
     await settle(page, 900);
@@ -478,8 +494,29 @@ const SCENES = [
   } },
 
   // ===== シーシャ作り（各工程：初回の説明→操作画面） =====
+  // 機材選びは持ち物の装備欄へ移動した。制作開始時の stepSetup は装備の検証だけを行う。
+  { id: "20-craft-setup", title: "シーシャ作り：装備の選択と比較", run: async (page, shoot) => {
+    await setupDaily(page);
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      for (const id of ["hagal_80beat", "kumogama_phunnel", "amaburst_hms", "winkwink_hagal"]) {
+        if (!state.owned.includes(id)) state.owned.push(id);
+      }
+    });
+    await page.locator(t("vt-chip-menu")).tap();
+    await waitScene(page, "sheet");
+    await page.locator(t("vt-chip-tab-items")).tap();
+    const bowl = page.locator(t("sheet-menu-slot-bowl"));
+    await bowl.scrollIntoViewIfNeeded();
+    await settle(page);
+    await shoot("setup-slots", "持ち物の装備欄");
+    await bowl.tap();
+    await page.locator(t("sheet-menu-gear-back")).waitFor();
+    await page.locator('.vt-sheet-host [data-test^="sheet-opt-"]').first().waitFor();
+    await settle(page);
+    await shoot("setup-play", "ハガル選び");
+  } },
   ...[
-    { id: "20-craft-setup", step: "setup", label: "機材選び", module: "./js/craft/steps.js", fn: "stepSetup", mode: "rehearsal", owned: ["hagal_80beat", "kumogama_phunnel", "amaburst_hms", "winkwink_hagal"], closeExplain: true, waitPanel: ".opt-grid .opt" },
     { id: "21-craft-water", step: "water", label: "水入れ", module: "./js/craft/water-view.js", fn: "stepWater" },
     { id: "22-craft-mix", step: "mix", label: "配合", module: "./js/craft/steps.js", fn: "stepMix", short: true },
     { id: "23-craft-pack", step: "pack", label: "詰め方", module: "./js/craft/steps.js", fn: "stepPack" },
@@ -491,23 +528,18 @@ const SCENES = [
     { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true },
   ].map((c) => ({ id: c.id, title: `シーシャ作り：${c.label}`, short: !!c.short, run: async (page, shoot) => {
     await runCraftStep(page, c);
-    if (c.closeExplain) {
-      // 機材選びの初回説明はスポットライトではなく「操作の説明」の札で出る。撮ってから閉じて進む
-      const closeBtn = page.getByRole("button", { name: "説明を閉じて進む" });
-      await closeBtn.waitFor({ timeout: 15000 });
-      await settle(page, 900);
-      await shoot(`${c.step}-guide`, `${c.label}：初回の説明（操作の説明の札）`);
-      await closeBtn.click();
-    }
-    // 機材選びは縦の作り場面が無い工程（登録表に無い）ので、場面名ではなく選択カードの出現を待つ
-    if (c.waitPanel) await page.locator(c.waitPanel).first().waitFor({ timeout: 40000 });
-    else await waitScene(page, "craft", 40000);
+    await waitScene(page, "craft", 40000);
     if (await spotShown(page)) {
       await settle(page, 900);
       await shoot(`${c.step}-guide`, `${c.label}：初回の説明（スミさんのスポットライト1段目）`);
-      await finishSpots(page);
+      await finishSpots(page, FIXED && timedScenes.has(c.id));
     }
     await settle(page, 1200);
+    if (c.step === "heat") {
+      // カウント中と開始後を混ぜない。合図が消えて操作できる所でそろえる。
+      await page.locator(".countdown").waitFor({ state: "detached", timeout: 10000 });
+      await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
+    }
     const err = await craftError(page);
     if (err) throw new Error(err);
     await shoot(`${c.step}-play`, `${c.label}：操作する画面（説明を閉じた直後）`);
@@ -520,12 +552,23 @@ const SCENES = [
         if (btn) btn.disabled = true;
       }, 10);
     });
+    if (FIXED && SEED) await page.evaluate(seedScript, 20261211);
     await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal", auto: "good", setup: { foilOptIn: true } });
+    if (FIXED) {
+      await page.locator(".countdown").waitFor({ state: "attached" });
+      await pauseClock(page);
+      await runUntil(page, () => !!document.querySelector('[data-test="vt-craft-result"]:not([hidden])'));
+      await page.clock.runFor(1500);
+    }
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor({ timeout: 60000 });
     await settle(page, 1500);
     await shoot("result-holes", "穴あけを終えた結果の札");
   } },
   { id: "31-craft-result-pull", title: "シーシャ作り：吸い出しの結果とランク（自動で成功）", run: async (page, shoot) => {
+    // 自動の「次へ」が結果の描画より先に届く端末でも、押す前の札を撮る。
+    await page.evaluate(() => document.addEventListener("click", event => {
+      if (!event.isTrusted && event.target.matches(".result-card .rc-next")) event.stopImmediatePropagation();
+    }, true));
     await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal", auto: "good",
       setup: { mix: { mint: 3, double_apple: 9 }, place: "triangle", heat: { heatPower: 10, just: 1 }, steamMin: 5 } });
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor({ timeout: 90000 });
@@ -545,6 +588,7 @@ const SCENES = [
     await shoot("floor-before-open", "店番を開いた所（開店前）");
     await floorAct(page, "fl-start");
     await floorLive(page);
+    if (FIXED) await pauseClock(page);
     await page.evaluate(async () => {
       const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
       const s = verticalFloorTest.scene;
@@ -553,7 +597,9 @@ const SCENES = [
     });
     await settle(page, 1000);
     await shoot("floor-five-guests", "営業中（5卓に客）");
-    await page.locator(`${t("vt-floor")} .fl-table[data-id="2"]`).tap().catch(() => {});
+    const table = page.locator(`${t("vt-floor")} .fl-table[data-id="2"]`);
+    if (FIXED) await table.evaluate(node => node.click());
+    else await table.tap();
     await settle(page, 800);
     await shoot("floor-table-selected", "卓2を選んで下の画面がその客に替わった所");
   } },
@@ -586,7 +632,11 @@ const SCENES = [
     await nativeScene(page, "dj");
     await page.frameLocator(".dj-frame").locator('html[data-layout="portrait"]').waitFor({ timeout: 30000 });
     await settle(page, 2000);
-    await shoot("dj-tutorial", "DJ の最初の画面（説明）");
+    await shoot("dj-title", "DJ MIX のタイトル");
+    await page.frameLocator(".dj-frame").locator("#title-tutorial").click();
+    await page.frameLocator(".dj-frame").locator(".activity-tutorial").waitFor();
+    await settle(page, 500);
+    await shoot("dj-tutorial", "ヨルが教えるDJの操作");
   } },
   { id: "45-tetsuko", title: "てつこといっしょ", run: async (page, shoot) => {
     await blankDay(page);
@@ -609,17 +659,28 @@ const SCENES = [
 
   // ===== 大会 =====
   { id: "50-tournament-interval", title: "大会：合間のアイキャッチと中継の会話", run: async (page, shoot) => {
+    if (FIXED) await pauseClock(page);
     await page.evaluate(() => { void window.__remake.dev.show("interval"); });
-    await waitScene(page, "tournament", 30000);
+    if (FIXED) {
+      await runUntil(page, () => !!document.querySelector(".ts-eyecatch.in") && window.__verticalLook.scene() === "tournament");
+      await page.clock.runFor(320);
+    } else await waitScene(page, "tournament", 30000);
     await settle(page, 1200);
     await shoot("tournament-eyecatch", "合間のアイキャッチ");
+    if (FIXED) await page.clock.resume();
     await page.locator(".ts-eyecatch.in").tap().catch(() => {});
     await page.locator(".vt-pic > .ts-live-front").waitFor({ timeout: 15000 });
+    await typed(page);
     await settle(page, 1000);
     await shoot("tournament-live-talk", "中継の枠つきの会話");
   } },
   { id: "51-tournament-vote", title: "大会：中間投票（審査員の票）", short: true, run: async (page, shoot) => {
+    if (FIXED) await pauseClock(page);
     await page.evaluate(() => { void window.__remake.dev.show("vote-1"); });
+    if (FIXED) {
+      await runUntil(page, () => document.querySelector("dialog.judge-ballot[open] .ballot-comment")?.getClientRects().length > 0);
+      await page.clock.runFor(1200);
+    }
     await page.locator("dialog.judge-ballot[open] .ballot-comment:visible").waitFor({ timeout: 30000 });
     await settle(page, 1200);
     await shoot("tournament-ballot", "審査員の投票用紙");
@@ -662,6 +723,7 @@ async function runScene(browser, def, size, sizeTag) {
   // クラウドセーブを起動させない（検査と同じ）
   await context.route(/\/cloud-save-config\.json(?:\?.*)?$/, (route) => route.fulfill({ json: {} }));
   const page = await context.newPage();
+  if (FIXED && timedScenes.has(def.id)) await page.clock.install({ time: new Date("2026-12-11T00:00:00Z") });
   page.setDefaultTimeout(15000);
   if (SEED) await page.addInitScript(seedScript, 20261211);
   // 検査と同じ既定: 心得の盤の初回案内・よその店の居合わせ・選ぶ工程の初回説明は出さない。店番は撮る場面だけ回す。
@@ -716,7 +778,7 @@ try {
   await browser.close();
 }
 
-const meta = { takenAt: new Date().toISOString(), entry: ENTRY, seed: SEED ? 20261211 : null, results };
+const meta = { takenAt: new Date().toISOString(), entry: ENTRY, seed: SEED ? 20261211 : null, fixedTime: FIXED, results };
 fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(meta, null, 2) + "\n");
 const ok = results.filter((r) => r.ok).length;
 const lines = [
