@@ -90,9 +90,10 @@ export const finalOnlyGap = diff => diff <= 0 ? 0 : Math.min(3, Math.ceil(diff /
  * plan: [{ judge, amount, prefer: [その審査員がこの回に高く見た順の id] }]
  * fixed: この回に別に入る点（第1章の千須の最後の1点）。shown には含めず、並びの計算には含める
  * gapOf: 審査の票の差から見せる差を決める関数（既定は closeRaceGap）
+ * capTop: 首位が2位から求める差より離れないようにする（最終評価だけの試合。途中の票の試合は今までどおり）
  * 返り値: { judge: { first, second, points } }。配れない時（最後の回で順位を合わせきれない時）は null
  */
-export function closeRaceRound({ order, judged, shown, plan, final = false, fixed = {}, gapOf = closeRaceGap }) {
+export function closeRaceRound({ order, judged, shown, plan, final = false, fixed = {}, gapOf = closeRaceGap, capTop = false }) {
   const total = plan.reduce((n, row) => n + row.amount, 0);
   const now = id => (shown[id] || 0) + (fixed[id] || 0);
   const gaps = order.slice(0, -1).map((id, i) => {
@@ -125,7 +126,7 @@ export function closeRaceRound({ order, judged, shown, plan, final = false, fixe
     const base = (sum - order.reduce((n, id) => n + offsets[id], 0)) / order.length;
     return Object.fromEntries(order.map(id => [id, base + offsets[id]]));
   })();
-  // 首位は、2位との差が求める差（最後の回は1点以上）を超えない時だけ入れる。
+  // 最終評価だけの試合（capTop）では、首位は2位との差が求める差（最後の回は1点以上）を超えない時だけ入れる。
   const topRoom = () => order.length < 2 || v[order[0]] + 1 - v[order[1]] <= Math.max(want[0], final ? 1 : 0);
   const pickWith = (gapOf, top) => {
     let pick = null, best = -Infinity;
@@ -140,7 +141,8 @@ export function closeRaceRound({ order, judged, shown, plan, final = false, fixe
   };
   while (left > 0) {
     // 求める差を保てる台が無い時は、並び（最後の回は同点なし）だけを保って下の台へ入れ、首位だけが離れすぎないようにする。
-    const pick = pickWith(i => want[i], topRoom()) ?? pickWith(i => Math.min(want[i], final ? 1 : 0), false) ?? order[0];
+    const pick = capTop ? pickWith(i => want[i], topRoom()) ?? pickWith(i => Math.min(want[i], final ? 1 : 0), false) ?? order[0]
+      : pickWith(i => want[i], true) ?? order[0];
     v[pick]++;
     left--;
   }
@@ -185,7 +187,7 @@ export function closeRaceVotes(p, { judges, contestants, picks, prefer, amounts,
   const judgedTotals = voteTotals(p.judged, judges, contestants, p.baseVotes);
   for (const [id, n] of Object.entries(fixed)) judgedTotals[id] += n;
   const shown = closeRaceRound({
-    order: rank(p.judged), judged: judgedTotals, final, fixed, gapOf: p.finalOnly ? finalOnlyGap : closeRaceGap,
+    order: rank(p.judged), judged: judgedTotals, final, fixed, gapOf: p.finalOnly ? finalOnlyGap : closeRaceGap, capTop: !!p.finalOnly,
     shown: voteTotals(p.votes, judges, contestants, p.baseVotes),
     plan: judges.map(judge => ({ judge, amount: amounts[judge], prefer: prefer[judge] })),
   });
