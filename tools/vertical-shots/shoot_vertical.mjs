@@ -586,7 +586,11 @@ const SCENES = [
     await nativeScene(page, "dj");
     await page.frameLocator(".dj-frame").locator('html[data-layout="portrait"]').waitFor({ timeout: 30000 });
     await settle(page, 2000);
-    await shoot("dj-tutorial", "DJ の最初の画面（説明）");
+    await shoot("dj-title", "DJ MIX のタイトル");
+    await page.frameLocator(".dj-frame").locator("#title-tutorial").click();
+    await page.frameLocator(".dj-frame").locator(".activity-tutorial").waitFor();
+    await settle(page, 500);
+    await shoot("dj-tutorial", "ヨルが教えるDJの操作");
   } },
   { id: "45-tetsuko", title: "てつこといっしょ", run: async (page, shoot) => {
     await blankDay(page);

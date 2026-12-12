@@ -74,7 +74,7 @@ export const CamelScene = frameScene({
 export const DjScene = frameScene({
   id: "dj", label: "DJ", acc: "#c08cff", src: "../dj/index.html?set=1&embed=1",
   title: "DJ",
-  note: "本編と共通の縦画面。2曲の波形と左右の皿を見ながら、横フェーダーでつなぐ。テンポと低音は自動で調整。拍のズレは皿か矢印で直せる。ROLL・ECHOを長押しして、1拍目で離すとフロアが沸く。",
+  note: "本編と共通の縦画面。2曲の波形と左右の皿を見ながら、横フェーダーでつなぐ。テンポと低音は自動で調整。拍のズレは皿か矢印で直せる。FLANGER・ECHOを長押しして、1拍目で離すとフロアが沸く。",
   shots: [{ caption: "両デッキと横フェーダー", shot: "booth" }],
 });
 

@@ -190,7 +190,7 @@ node compare_shots.mjs ./before/title ./after/title --out ./diff/title --thresho
 | 41-axe | | 斧投げの最初の選択 `axe-choice` | 斧投げを直接開く（デバッグ盤のミニゲームと同じ） |
 | 42-camel | | ラクダレースの説明 `camel-tutorial` | 同上 |
 | 43-desert | | DESERT RIDE のスタート `desert-start` | 同上 |
-| 44-dj | | DJ の説明 `dj-tutorial` | 同上 |
+| 44-dj | | DJ のタイトル `dj-title` と説明 `dj-tutorial` | 同上 |
 | 45-tetsuko | | てつこといっしょの案内 `tetsuko-guide` | 同上 |
 | 46-trpg | | TRPGバーの部屋 `trpg-room` | 同上 |
 | 50-tournament-interval | | 大会の合間のアイキャッチ `tournament-eyecatch` → 中継の会話 `tournament-live-talk` | `window.__remake.dev.show("interval")` |

@@ -332,7 +332,7 @@ export function dancerPose(beat, reduced = false) {
 }
 
 /** An optional flourish. Release a held effect at the start of a bar, once per transition.
- * The main deck keeps time during ROLL. A skipped entry or a cancelled reservation retains this cue. */
+ * Both decks keep time while the effect is held. A skipped entry or a cancelled reservation retains this cue. */
 export function releaseAccent(m, started, now) {
   const c = m.cue;
   if (!m.running || !c || c.accent || !Number.isFinite(started)) return 0;
