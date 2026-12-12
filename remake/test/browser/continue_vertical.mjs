@@ -33,6 +33,33 @@ async function mount(options) {
   await page.clock.runFor(450);
   assert.equal(await page.evaluate(() => window.__verticalLook?.scene()), "continue");
   assert.equal(await go.getAttribute("data-paused"), "false");
+  assert.equal(await go.getAttribute("data-encore"), "light");
+}
+
+// 絵の余白・ポーズが表情ごとに異なるため、画像の中心ではなく顔の中心を実寸で測る。
+async function checkComposition() {
+  const m = await go.evaluate(async root => {
+    const { portraitInfo } = await import("./js/core/data.js");
+    const { continueFraming } = await import("./js/chapters/continue-view.js");
+    const { speaker, emotion, portraitStyle } = root.dataset;
+    const image = root.querySelector(".go-sumi-img");
+    await image.decode();
+    const face = continueFraming(portraitInfo(speaker, emotion, portraitStyle));
+    const art = image.getBoundingClientRect();
+    const bounds = selector => root.querySelector(selector).getBoundingClientRect().toJSON();
+    return { speaker, emotion, count: root.querySelector(".go-count").textContent,
+      x: art.x + face.cx * art.width, y: art.y + (face.top + face.size / 2) * art.height,
+      title: bounds(".encore-logo"), dialogue: bounds(".go-dialogue"),
+      retry: bounds(".go-retry"), quit: bounds(".go-quit") };
+  });
+  const { width, height } = page.viewportSize();
+  assert(Math.abs(m.x - width / 2) <= 1, JSON.stringify(m));
+  assert(m.title.height > 0 && m.title.bottom < m.y && m.y < m.dialogue.top, JSON.stringify(m));
+  assert(m.dialogue.bottom <= m.retry.top && m.retry.bottom <= m.quit.top, JSON.stringify(m));
+  for (const box of [m.retry, m.quit]) {
+    assert(box.height >= 44 && box.width >= 44 && box.left >= -1 && box.right <= width + 1
+      && box.bottom <= height + 1, JSON.stringify(m));
+  }
 }
 
 async function tap(selector) {
@@ -69,7 +96,10 @@ try {
   await page.clock.install({ time: new Date("2026-11-28T01:00:00Z") });
   await page.clock.pauseAt(new Date("2026-11-28T01:00:01Z"));
 
+  // 以前の比較用保存値があっても縦画面には灯火を使う。
+  await page.evaluate(() => localStorage.setItem("suien_continue_look", "ember"));
   await mount({ context: { lossOrdinal: 1 } });
+  await page.evaluate(() => localStorage.removeItem("suien_continue_look"));
   await page.clock.runFor(4800);
   assert.equal(await go.locator("mark.go-on").allTextContents().then(a => a.join("")), "ちょっと待て");
   await shot("loss-emphasis");
@@ -127,8 +157,22 @@ try {
   await tap(".go-proceed");
   await page.clock.runFor(2600);
   assert.deepEqual(await page.evaluate(() => window.continueCalls), [["retry", 2]]);
+
+  // 連敗時の4つの台詞と最後の寄り。演出中の一瞬の揺れを除いて位置を確認する。
+  const lovers = await page.evaluate(async () => Object.keys((await import("./js/chapters/continue-lovers.js")).LOVER_CONTINUE_SCRIPTS));
+  for (const viewport of [tall, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    for (const variant of [0, ...lovers.map(id => `lover:${id}`)]) {
+      await mount({ variant, reducedMotion: true, context: { chapter: 1, lossOrdinal: 2 } });
+      for (const seconds of [20, 15, 10, 5]) {
+        if (seconds !== 20) await page.clock.fastForward(5000);
+        assert.equal(await count(), String(seconds));
+        await checkComposition();
+      }
+    }
+  }
   assert.deepEqual(errors, []);
-  console.log("PASS portrait CONTINUE: save resume, emphasis, rotation, endless count, quit, timeout, difficulty, retry and 44px touch targets");
+  console.log("PASS portrait CONTINUE: centered faces, save resume, emphasis, rotation, endless count, quit, timeout, difficulty, retry and 44px touch targets");
 } finally {
   await browser.close();
 }

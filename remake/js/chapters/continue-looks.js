@@ -1,8 +1,5 @@
-// CONTINUE の見た目「C 漫画の大ゴマ（manga）」と「A 熾火（ember）」（#2524・CV58〜CV61）。
-// 2026-11-13 オーナー決定「Cでゲームに実装して　Aは一旦保留」: 本編の既定は C（manga）。A は保留として残す。
-// 前の版（neon）も残す。どれも同じ部品（筆文字・時計・2択・台詞・反応）を使い、飾りの部品を足して見た目だけを替える。
-// 台詞・20秒の時計・2択・遷移・保存には触れない。見た目は css/continue-looks.css・continue-manga.css・continue-ember.css。
-// 本編で見比べるときは URL に ?continueLook=ember（A）/ ?continueLook=neon（前の版）を付ける（端末に覚える）。?continueLook=manga で既定に戻す。
+// 縦画面は漫画版の部品を使った「灯火」が既定。比較ページで旧漫画と新3案を切り替えられる。
+// 旧レイアウトの比較用設定は縦画面には引き継がない。
 import { el } from "../core/util.js";
 
 export const CONTINUE_LOOKS = ["ember", "manga"];
@@ -10,8 +7,9 @@ export const DEFAULT_CONTINUE_LAYOUT = "manga";
 const CHOICES = [...CONTINUE_LOOKS, "neon"];
 const KEY = "suien_continue_look";
 
-/** 本編で使う配置。URL の continueLook を端末に覚え、覚えた配置を返す（未設定・不明・保存できない端末は既定の manga）。 */
+const vertical = () => globalThis.document?.documentElement?.dataset?.look === "vertical";
 export function continueLayoutSetting() {
+  if (vertical()) return DEFAULT_CONTINUE_LAYOUT;
   try {
     const q = new URLSearchParams(location.search).get("continueLook");
     if (CHOICES.includes(q)) localStorage.setItem(KEY, q);
@@ -50,6 +48,32 @@ function portraitLight(root) {
   sync();
   new MutationObserver(sync).observe(image, { attributes: true, attributeFilter: ["src", "style", "class"] });
   image.after(light);
+}
+
+// 縦画面は漫画版の進行・ボタンを共有し、灯火の飾りを重ねる。比較ページは同じDOMで案を切り替える。
+function decorateEncore(root, back, fore) {
+  root.dataset.encore = "light";
+  const next = sequence(20261212);
+  const sparks = Array.from({ length: 36 }, (_, i) => el("i", { style: {
+    left: `${(i % 2 ? 79 : 0) + next() * 21}%`, top: `${next() * 98}%`,
+    "--n": String(i % 7), "--delay": `-${next() * 4.7}s`,
+  } }));
+  back.append(el("div.encore-art", [el("i.halo"), el("i.rays"), ...sparks.slice(14)]));
+  fore.append(el("div.encore-sparks", sparks.slice(0, 14)));
+  const decorative = { "aria-hidden": "true" };
+  root.querySelector(".go-title").append(
+    el("span.encore-logo", decorative, ["CONTINUE", el("span", ["?"])]),
+    el("span.encore-motto", decorative, ["もう一度、", el("b", ["火"]), "を灯せ"])
+  );
+  root.querySelector(".go-retry").prepend(
+    el("span.encore-call", decorative),
+    svg("svg", { class: "encore-arrow", viewBox: "0 0 70 72", ...decorative }, [
+      svg("path", { d: "M0 6h20l22 30-22 30H0l22-30zM29 6h19l22 30-22 30H29l22-30z" }),
+    ]),
+    svg("svg", { class: "encore-fire", viewBox: "0 0 60 80", ...decorative }, [
+      svg("path", { fill: "currentColor", d: "M28 2C44 19 32 23 43 35Q49 29 48 21C63 44 65 67 34 78C46 62 35 56 31 42C30 56 16 62 26 78C-3 69-5 48 12 28Q9 39 16 43C27 27 32 20 28 2Z" }),
+    ])
+  );
 }
 
 const BUILD = {
@@ -91,6 +115,7 @@ const BUILD = {
       svg("polygon", { class: "go-manga-fill", points: "801,334 1256,334 1256,508 786,508" }),
       svg("polygon", { class: "go-manga-fill", points: "785,524 1256,524 1256,696 770,696" }),
     ]));
+    if (vertical()) decorateEncore(root, back, fore);
     root.querySelector(".go-clock").prepend(el("i.go-manga-burst"));
     root.querySelector(".go-right").prepend(el("span.go-look-name", { text: character, "aria-hidden": "true" }));
   },

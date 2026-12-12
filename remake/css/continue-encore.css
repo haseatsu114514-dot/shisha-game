@@ -1,0 +1,274 @@
+.encore-art, .encore-logo, .encore-call, .encore-arrow, .encore-motto, .encore-fire, .encore-sparks { display: none; }
+
+/* 時間切れの暗転中にも旧版のコマを出さない。 */
+:root[data-vt-continue] #screen > .gameover:is([data-encore=rush],[data-encore=beat],[data-encore=light]) {
+  .go-manga-paper, .go-manga-tone, .go-manga-lines { display: none; }
+}
+
+/* 3案共通。実際の20秒の時計から --go-look-p を受ける。台詞送り・一時停止と独立。 */
+:root[data-vt-continue] #screen > .gameover:is([data-encore=rush],[data-encore=beat],[data-encore=light]):not([data-timed-out=true]) {
+  --panel-end: calc(100% - clamp(278px, 25cqh, 354px));
+  --face-y: calc(var(--panel-end) / 2 - 20px);
+  --zoom: clamp(.66, tan(atan2(100cqh - 390px, 890px)), 1.09);
+  --ink: #0b0815;
+  background: var(--ink);
+  .go-neon-title, .go-manga-burst { display: none; }
+  .encore-art, .encore-art i { display: block; position: absolute; pointer-events: none; }
+  .encore-art { inset: 0; overflow: hidden; }
+  .go-left { inset: 0; margin: 0; clip-path: none; pointer-events: none; }
+  .go-portrait {
+    inset: var(--face-y) 0 auto; transform-origin: 50% 273px;
+    transform: translateY(-273px) scale(var(--zoom)); transition: scale .45s ease-out;
+  }
+  &:is([data-last-cue=true],[data-choice=retry]) .go-portrait { scale: 1.055; }
+  &:not([data-skip-entry=true]) .go-left { animation: encore-in .45s cubic-bezier(.2,.85,.33,1) both; }
+  .go-heading { z-index: 3; }
+  .go-right { z-index: 4; }
+  .go-title { filter: none; transform: none; transition: none; }
+  .encore-logo { display: block; font-weight: 900; line-height: 1; white-space: nowrap; }
+  .go-clock::before, .go-clock::after { content: none; }
+  .go-count { inset: 0; letter-spacing: -.055em; text-indent: -.055em; }
+  .go-limit-note {
+    inset: auto 0 calc(100% - var(--panel-end) - 27px); text-align: center;
+    color: white; text-shadow: 1px 2px 3px black; font-size: 21px;
+  }
+  .go-dialogue {
+    inset: auto 26px calc(100% - var(--panel-end) + 14px); padding: 13px 18px 8px;
+    height: 151px; border: none; border-radius: 0; box-shadow: none;
+  }
+  .go-dialogue::before, .go-dialogue::after { content: none; }
+  .go-speech-text { font-size: 37px; line-height: 1.33; letter-spacing: .012em; text-wrap: balance; }
+  /* 隠れた文字も行幅に含めて、途中で改行が跳ねないようにする。 */
+  .go-letter { display: inline; white-space: pre-wrap; }
+  mark.go-letter { font-size: 1em; text-decoration: none; }
+  .go-look-name {
+    inset: auto auto calc(100% - var(--panel-end) + 144px) 45px;
+    padding: 3px 21px 6px; font-size: 26px; transform: none;
+  }
+  .end-actions, .go-playback {
+    inset: calc(var(--panel-end) + 38px) 32px var(--foot);
+    grid-template-rows: 1fr max(30%, calc(44.5px / var(--page-scale))); gap: 9px;
+  }
+  .go-caption-controls { inset: auto 0 0; height: max(30%, calc(44.5px / var(--page-scale))); }
+  .go-quit, .go-proceed {
+    color: #fff; background: none; border: 0; box-shadow: none; font-size: 30px;
+    letter-spacing: .13em; text-shadow: 0 2px 4px #000;
+  }
+  .go-quit .go-choice-label { padding: 0 20px 6px; border-bottom: 2px solid #fffb; }
+  .go-retry {
+    border: 0; box-shadow: none; background: var(--cta); color: var(--text-on-cta);
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-shadow: none;
+    line-height: 1; transition: scale .16s, filter .16s; overflow: hidden;
+  }
+  .go-retry .go-choice-label { padding: 0; font-size: 24px; letter-spacing: .08em; }
+  .encore-call { display: block; position: relative; font-size: clamp(48px,5cqh,71px); -webkit-text-stroke: 1.5px; }
+  .encore-arrow { display: block; position: absolute; right: 6%; width: 9%; fill: currentColor; }
+  .go-retry::before {
+    content: ""; position: absolute; inset: 0; translate: -105% 0;
+    background: linear-gradient(115deg,transparent 34%,#fff6 36% 41%,transparent 42% 43%,#fff5 44% 54%,transparent 55%);
+    animation: encore-glint 3.2s .3s infinite;
+  }
+  &.go-urgent:not([data-choice]) {
+    .go-count { animation: encore-thump 1s ease-out infinite; }
+    .go-retry::before { animation-duration: 1s; }
+    .go-retry { animation: encore-push 1s ease-out infinite; }
+  }
+  button:is(:focus-visible,:active) { outline: 5px solid white; outline-offset: -8px; filter: brightness(1.06); }
+  .go-retry:not(:disabled):is(:focus-visible,:hover,:active) {
+    color: var(--text-on-cta); background: var(--cta); outline-color: var(--text-on-cta);
+  }
+  .go-retry:not(:disabled):active { scale: .96; }
+  @media (hover:hover) { .go-choice:not(:disabled):hover { filter: brightness(1.18); scale: 1.03; } }
+  &[data-choice=retry] .go-retry { background: white; color: var(--ink); text-shadow: none; animation: encore-push .36s; }
+  &[data-choice=retry] .encore-call::before { content: "行くぞ！"; }
+  &[data-choice=quit] .go-retry, &[data-choice=retry] .go-quit { display: none; }
+
+  &[data-choice] .go-title { opacity: 0; }
+  &[data-choice=retry] .go-look-fore { animation: encore-flare .58s ease-out; }
+  &[data-choice=quit] .go-look-back { filter: saturate(.4); }
+  &:is([data-choice], [data-phase=difficulty]) .go-clock { visibility: hidden; }
+  .go-effect-word { top: 0; right: 40px; }
+  .go-approval { top: 0; right: 18px; width: 166px; }
+  &[data-choice=quit] .go-quit { background: #100f19bf; }
+
+  &[data-phase=difficulty] { --panel-end: min(900px,61%); --zoom: .64; }
+  .go-difficulty { z-index: 7; padding: 6px; border: 3px solid var(--highlight); color: white; background: var(--ink); }
+  .go-difficulty-title { color: white; }
+  .go-difficulty-choice.primary { color: var(--ink); background: var(--highlight); }
+  .go-difficulty-choice:is(:focus-visible,:hover) { color: #fff; background: #572253; }
+  .go-effect { z-index: 3; }
+  @container (height < 1100px) {
+    .go-retry { gap: 5px; }
+    .encore-call { font-size: 42px; }
+    .go-retry .go-choice-label { font-size: 23px; }
+    .go-limit-note { font-size: 23px; }
+  }
+}
+@keyframes encore-flare {
+  0% { box-shadow: inset 0 0 5px var(--highlight); }
+  28% { box-shadow: inset 0 0 130px var(--highlight); }
+}
+@keyframes encore-push { 0% { scale: .96; } 18% { scale: 1.045; } 48% { scale: 1; } }
+@keyframes encore-thump { 0% { scale: 1.34; } 23% { scale: .96; } 45% { scale: 1; } }
+@keyframes encore-glint { 33%,100% { translate: 105% 0; } }
+@keyframes encore-in { from { scale: 1.23; opacity: .1; } }
+
+
+/* 灯火。夜の通り、残り時間で短くなる火の輪、最後の問いかけに合わせた寄り。 */
+@font-face {
+  font-family: "Suien Name"; font-weight: 700; font-display: swap;
+  src: url("../fonts/ZenOldMincho-Name-Bold.woff2?v=20261122") format("woff2");
+}
+:root[data-vt-continue] #screen > .gameover[data-encore=light] {
+  .encore-art {
+    background: linear-gradient(#040315e0, #150e2866 23%,transparent 50%,#150916 80%),
+      url("../img/backgrounds/bg_station_walk_night.webp") 70% center / cover;
+  }
+  &[data-timed-out=true] .encore-art { display: block; position: absolute; inset: 0; }
+}
+:root[data-vt-continue] #screen > .gameover[data-encore=light]:not([data-timed-out=true]) {
+  --ink: #130910;
+  --highlight: #ffdb8c;
+  --text-on-cta: #fff9d6;
+  --cta: radial-gradient(ellipse at 50% 115%,#ff942d 0%,transparent 62%),
+    linear-gradient(115deg,#790f21,#cc2719 28%,#d63413 58%,#960e1c 88%,#590b16);
+  --face-y: calc(var(--panel-end) * .47 + (var(--top-margin) - 18px) / 2);
+  --zoom: clamp(.57,tan(atan2(100cqh - 405px, 991px)),1);
+  --flame: #ff781c;
+  --mincho: "Suien Name", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  .halo {
+    inset: 0; background: radial-gradient(ellipse 66% 40% at 50% 41%,#fff3a8 16%,#ffa438b0 52%,transparent 83%);
+  }
+  .rays {
+    inset: 0; background: repeating-conic-gradient(at 50% 44%,#ffb45044,transparent 5deg 10deg,#ff891633 13deg,transparent 15deg 21deg);
+    mask: radial-gradient(ellipse 77% 40% at 50% 44%,black,transparent);
+  }
+  .go-look-fore {
+    background: linear-gradient(transparent calc(var(--panel-end) - 345px),#130914ee calc(var(--panel-end) - 187px),#0f0810 var(--panel-end));
+  }
+  .encore-sparks { position: absolute; display: block; inset: 0 0 19%; overflow: hidden; }
+  .encore-art i[style], .encore-sparks i {
+    position: absolute; width: calc(2px + var(--n) * 1.3px); aspect-ratio: .56;
+    background: #fff8b2; border-radius: 85% 15%; box-shadow: 0 0 6px 2px #ff9222,0 0 23px 6px #f74100;
+    rotate: 29deg; animation: encore-spark 4.7s var(--delay) linear infinite;
+  }
+  .encore-sparks i { animation-duration: 3.2s; aspect-ratio: .33; }
+  .encore-sparks i:nth-child(3n) { filter: blur(3px); }
+  .go-sumi-img { filter: drop-shadow(0 1px 2px #ffdfa0) drop-shadow(0 0 20px #ff761580); }
+  /* 顔の軸は全員同じ。前髪・ポーズに合わせて目線の高さだけ補う。 */
+  &[data-speaker=rio] .go-portrait { margin-top: calc(-64px * var(--zoom)); }
+  &[data-speaker=ageha] .go-portrait { margin-top: calc(-44px * var(--zoom)); }
+  &[data-speaker=hiyori] .go-portrait { margin-top: calc(40px * var(--zoom)); }
+  .go-title { inset: var(--top-margin) 0 auto; height: 98px; width: 100%; }
+  .encore-logo {
+    position: relative; width: max-content; margin: 0 auto;
+    font: 700 clamp(54px,5cqh,68px)/1.38 var(--mincho); letter-spacing: .035em; text-indent: .035em;
+    color: #ffe4a0; background: linear-gradient(#fff8d7 28%,#ffd883 56%,#ff8b35 78%);
+    background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px #451207) drop-shadow(0 0 11px #ff711577);
+  }
+  .encore-logo::before, .encore-logo::after {
+    content: ""; position: absolute; top: 51%; height: 15px; width: 65px; right: calc(100% + 8px);
+    background: linear-gradient(90deg,transparent,#ffce73 75%,#fff8b0);
+    clip-path: polygon(0 43%,76% 43%,88% 0,100% 50%,88% 100%,76% 57%,0 57%);
+  }
+  .encore-logo::after { right: auto; left: calc(100% + 8px); transform: scaleX(-1); }
+  .encore-motto {
+    position: absolute; top: clamp(98px,9.5cqh,138px); right: 16px; display: block; writing-mode: vertical-rl;
+    font: 700 clamp(36px,4.1cqh,57px)/1.18 var(--mincho); letter-spacing: .055em;
+    color: #fff3ce; white-space: nowrap; text-shadow: 0 3px 6px #000,0 0 18px #340601;
+    -webkit-text-stroke: 6px #260b0a; paint-order: stroke fill;
+  }
+  .encore-motto b {
+    color: #ffcc68; font-size: 1.32em; font-weight: 700; text-shadow: 0 0 8px #ff4811,0 0 22px #ff6a16;
+  }
+  .go-clock {
+    --dial: clamp(122px,13.3cqh,174px);
+    inset: calc(var(--top-margin) + clamp(100px,9cqh,126px)) auto auto 20px;
+    width: var(--dial); height: var(--dial); border-radius: 50%; background: radial-gradient(#32100ddb 31%,#190614ed 67%);
+    box-shadow: 0 0 0 1px #ffc76d, inset 0 0 34px #ff5e10ad,0 0 30px #ed420776;
+    transition: box-shadow .32s;
+  }
+  .go-count {
+    inset: 0; height: 100%; font: 700 calc(var(--dial) * .53)/1 Georgia,serif;
+    letter-spacing: -.035em; text-indent: 0; transform: none; color: #fff3c7;
+    text-shadow: 0 3px 1px #6d1908,0 0 12px var(--flame);
+  }
+  .go-count-tick { animation: light-tick .26s ease-out; }
+  .go-clock::before {
+    content: ""; inset: 6px; transform: none; border-radius: 50%;
+    background: conic-gradient(transparent calc(var(--go-look-p) * 1turn),#fff7b4 0,#ff7814 58%,#fff196 95%);
+    mask: radial-gradient(closest-side,transparent 92%,black 93%);
+  }
+  .go-clock::after {
+    content: ""; inset: 2px auto auto calc(50% - 6px); width: 12px; height: 12px;
+    border-radius: 50%; background: #fffadb; box-shadow: 0 0 9px 5px #ffdc68,0 0 22px 9px #ff6013;
+    transform-origin: center calc(var(--dial) / 2 - 2px); transform: rotate(calc(var(--go-look-p) * 1turn));
+  }
+  .go-clock.go-count-endless::after { content: none; }
+  .go-dialogue {
+    background: radial-gradient(ellipse at top,#51241d69,transparent 76%);
+    border-block: 2px solid; border-image: linear-gradient(90deg,transparent,#df8841 23%,#ffdda2 50%,#df8841 77%,transparent) 1;
+  }
+  .go-speech-text { color: #fff8ec; font-size: 38px; text-shadow: 0 2px 4px black; }
+  mark.go-letter { color: #ffcf70; text-shadow: 0 0 12px #ff670558; }
+  .go-look-name {
+    left: 50%; translate: -50% 0; white-space: nowrap; color: #ffe4a5; background: #1a0d13;
+    padding-inline: 24px; font-size: 28px; letter-spacing: .1em; border-radius: 50%;
+  }
+  .go-look-name::before, .go-look-name::after {
+    content: ""; display: inline-block; vertical-align: .16em; rotate: 45deg; margin: 0 16px;
+    width: 11px; height: 11px; background: #ffcb74; box-shadow: 0 0 10px var(--flame);
+  }
+  .go-retry {
+    border: 4px solid #ffda82; border-radius: 14px; gap: 10px;
+    box-shadow: 0 6px 0 #702110, 0 0 26px #f1460c87, inset 0 0 20px #ff993fba;
+    outline: 1px solid #ffeab8bb; outline-offset: -10px;
+    text-shadow: 0 3px 3px #74120c;
+  }
+  .go-retry::after {
+    content: ""; position: absolute; inset: -1px 8% auto; height: 4px;
+    background: linear-gradient(90deg,transparent,#fff9c6,transparent); filter: drop-shadow(0 0 7px #fff47c);
+  }
+  .encore-call::before { content: "もう一台、作る"; }
+  .encore-call { font: 700 clamp(42px,4.2cqh,55px)/1 var(--mincho); letter-spacing: -.03em; }
+  .encore-fire { display: block; position: absolute; width: 10%; left: 5%; filter: drop-shadow(0 0 7px #ffb33e); }
+  .encore-arrow { width: 6%; right: 6%; }
+  .go-quit { color: #e9d6cc; }
+  .go-quit .go-choice-label { border-color: #a47a5e; }
+  .go-quit:not(:disabled):is(:focus-visible,:hover,:active), .go-proceed:is(:focus-visible,:hover,:active) {
+    color: #fff8ed; background: #41202b; border-radius: 12px;
+  }
+  .go-difficulty-choice:is(:focus-visible,:hover) { background: #862414; }
+  &[data-phase=difficulty] .encore-motto { display: none; }
+  &[data-choice=retry] .go-retry { text-shadow: none; }
+  &[data-choice=retry] .go-sumi-img { filter: drop-shadow(0 0 22px #ffb335); }
+  &:not([data-skip-entry=true]) {
+    .encore-logo { animation: light-title .48s cubic-bezier(.2,.8,.2,1) both; }
+    .encore-motto { animation: light-ink .48s .12s ease-out both; }
+    .halo { animation: light-up .75s ease-out; }
+  }
+  &.go-urgent {
+    --flame: #ff4809;
+    .go-clock { background: #921813; box-shadow: 0 0 0 3px #ffca76,0 0 40px 8px #ff4005; }
+    .go-count { color: white; }
+    .go-sumi-img { filter: drop-shadow(0 0 3px #ffcf77) drop-shadow(0 0 18px #ff5c0e); }
+    .encore-sparks i { animation-duration: 1.6s; }
+    .go-retry { box-shadow: 0 0 42px #ff3c00, inset 0 0 32px #ffbd52; }
+    .go-look-name { color: #ffecc0; }
+  }
+  @container (height < 1080px) {
+    .encore-motto { top: 96px; font-size: 34px; }
+    .encore-logo { font-size: 50px; }
+    .go-clock { top: calc(var(--top-margin) + 82px); }
+  }
+}
+@keyframes light-tick { from { scale: 1.13; } }
+@keyframes light-title { from { opacity: 0; scale: 1.38; } 66% { scale: .96; } }
+@keyframes light-ink { from { clip-path: inset(0 0 100%); } to { clip-path: inset(-20px); } }
+@keyframes light-up { 0%,100% { opacity: 1; } 34% { scale: 1.36; filter: brightness(2.4); } }
+@keyframes encore-spark {
+  from { translate: -32px 170px; opacity: 0; }
+  24%,72% { opacity: 1; }
+  to { translate: 52px -240px; opacity: 0; }
+}

@@ -1,4 +1,4 @@
-// 本編の漫画版に見た目だけを足す。案を切り替えても時計・台詞・表情を再生し直さない。
+// 本編の「灯火」を使った比較画面。案を切り替えても時計・台詞・表情を再生し直さない。
 import { useManifest } from "../js/core/data.js";
 import { retryAssistLevelFor } from "../js/craft/retry-assist-level.js";
 import { config } from "../js/core/state.js";
@@ -10,7 +10,7 @@ const $ = selector => document.querySelector(selector);
 const actor = $("#actor"), loss = $("#loss"), sound = $("#sound"), status = $("#status");
 const variants = [...document.querySelectorAll("nav button")];
 const params = new URLSearchParams(location.search);
-let root, audible = false;
+let root, selected, audible = false;
 const music = config.bgmVolume || .45;
 SUMI_CONTINUE_SCRIPTS.forEach((_, i) => actor.add(new Option("スミさん " + (i + 1), i)));
 for (const [id, script] of Object.entries(LOVER_CONTINUE_SCRIPTS)) actor.add(new Option(script.name, "lover:" + id));
@@ -21,7 +21,8 @@ for (const select of [actor, loss]) {
 
 function switchLook(button) {
   for (const b of variants) b.setAttribute("aria-pressed", String(button === b));
-  document.documentElement.dataset.encore = button.dataset.look;
+  selected = button;
+  if (root) root.dataset.encore = button.dataset.look;
 }
 function complete(message) {
   root.classList.remove("go-leaving");
@@ -39,25 +40,7 @@ function play() {
     onRetry: () => complete("大会の最初へ"),
     onTitle: () => complete("タイトルへ"),
   });
-  // 台詞、残り秒数、選択ボタン、選択後のリアクションは本編の要素をそのまま使う。
-  const decor = document.createElement("div");
-  decor.className = "encore-art";
-  decor.setAttribute("aria-hidden", "true");
-  decor.innerHTML = `<i class="halo"></i><i class="rays"></i>`;
-  // 縁を走る破片／光の粒。顔の中央には描かない。
-  for (let i = 0; i < 36; i++) {
-    const fleck = document.createElement("i");
-    fleck.style.cssText = `left:${(i % 2 ? 79 : 0) + (i * 47 % 21)}%;top:${i * 29 % 96}%;--n:${i % 7};--delay:-${i * 13 % 47 / 10}s`;
-    decor.append(fleck);
-  }
-  root.querySelector(".go-look-back").append(decor);
-  root.querySelector(".go-title").insertAdjacentHTML("beforeend", `
-    <span class="encore-logo" aria-hidden="true">CONTINUE<span>?</span></span>`);
-  root.querySelector(".go-retry").insertAdjacentHTML("afterbegin", `
-    <span class="encore-call" aria-hidden="true"></span>
-    <svg class="encore-arrow" viewBox="0 0 70 72" aria-hidden="true">
-      <path d="M0 6h20l22 30-22 30H0l22-30zM29 6h19l22 30-22 30H29l22-30z"/>
-    </svg>`);
+  root.dataset.encore = selected.dataset.look;
   $("#screen").replaceChildren(root);
 }
 
@@ -71,7 +54,7 @@ try {
     switchLook(b);
     if (!status.hidden || root.dataset.timedOut === "true") play();
   };
-  switchLook(variants.find(b => b.dataset.look === params.get("look")) || variants[0]);
+  switchLook(variants.find(b => b.dataset.look === params.get("look")) || $("nav [data-look=light]"));
   $("#replay").onclick = actor.onchange = loss.onchange = play;
   sound.onclick = () => {
     audible = !audible;

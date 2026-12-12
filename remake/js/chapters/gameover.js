@@ -1,6 +1,6 @@
 // 大会コンティニュー: スミさん（または成立済みの恋人）がプレイヤーに直接語りかける。
 // 2026-11-07 オーナー決定（#2524）: 台本は前バージョンに戻し、立ち絵だけ新バージョンにする。
-// 見た目は 2026-11-13 オーナー決定（CV61）で C 漫画の大ゴマ（manga）が既定。前の版の neon と A 熾火（保留）は continueLayoutSetting() で選べる。
+// 縦画面の既定は灯火。漫画版の操作と台詞を使い、continue-looks.js が演出を足す。
 // 台詞は敗因・順位・弱点で差し替えない（どの負け方でも同じ台本）。出演者はスミさんか成立済みの恋人（continue-lovers.js）。
 // タイムラインと音声を分離し、後から録音音声・口パク素材に差し替えられる。
 import { prepareContinueScript, normalizeContinueContext } from "./continue-context.js";
@@ -80,6 +80,7 @@ export function warmGameOver() {
   const scripts = [...SUMI_CONTINUE_SCRIPTS,
     ...(state?.lovers || []).map(id => LOVER_CONTINUE_SCRIPTS[id]).filter(Boolean)];
   const urls = new Set((DB.manifest.continueUI || []).map(file => img(`ui/continue/${file}`)));
+  if (globalThis.document?.documentElement?.dataset?.look === "vertical") urls.add(img("backgrounds/bg_station_walk_night.png"));
   for (const script of scripts) {
     const speaker = script.speaker || "sumi";
     for (const face of scriptFaces(script)) {
