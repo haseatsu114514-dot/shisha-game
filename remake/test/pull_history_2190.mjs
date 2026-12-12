@@ -104,6 +104,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
     "../core/craft-version.js": { ...craftVersion },
     "./flavor-life.js": life, "./coals.js": coals, "./temperature-model.js": model,
+    "./mix-impression.js": await import("../js/craft/mix-impression.js"),
     "./flavor-guide.js": { actualExpressionCard: () => "Recorded expression" },
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },
     "./effect-visual.js": { effectVisible: () => false, effectBadge: noop, effectLine: noop, senseExtra: () => 0, effectTier: () => 0 },
@@ -272,6 +273,7 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   const after = model.temperatureBands(restored), snapshot = JSON.stringify(restored);
   assert.deepEqual(rounds.map(result => result.pulls), extra ? [2, 1, 3] : [2, 1, 1]);
   assert(rounds.every(result => result.inZone && !result.failed), "Every result is a recorded thermal success");
+  assert(rounds.every(result => Number.isFinite(result.impression?.sourness)), "Each actual stage keeps its own lemon impression");
   assert.equal(h.metrics.results, 3);
   assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
   if (extra) {

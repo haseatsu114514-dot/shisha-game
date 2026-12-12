@@ -18,9 +18,10 @@ import { grantAwards } from "../core/awards.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
 import { foilHeatProfile } from "./holes_logic.js";
 import { temperatureBands, makerMixProfile, equipSpecOf } from "./temperature-model.js";
-import { bowlAromaBonus } from "./temperature-records.js";
+import { bowlAromaBonus, recordedTemperatureState } from "./temperature-records.js";
 import { coalWarmth } from "./coals.js";
 import { waterComfort } from "./water.js";
+import { mixFinish } from "./mix-impression.js";
 import { leafKeepBonus } from "./flavor-life.js";
 
 const WATER_TASTE_FACTOR = .5;
@@ -80,9 +81,15 @@ export function computeShisha(cs) {
   const maker = makerMixProfile(cs);
   const coal = coalWarmth(cs);
   const p = cs.pull || { score: 60, temp: bands.center, pulls: 3 };
-  const overheated = Number.isFinite(p.temp) ? p.temp > bands.ideal[1] : !!p.over;
+  // 提供後に葉が傷み、適温帯が狭まっても、提供済みの一口を過熱扱いにしない。
+  const served = recordedTemperatureState(p);
+  const overheated = served === true ? false : served === false && typeof p.over === "boolean"
+    ? p.over : Number.isFinite(p.temp) ? p.temp > bands.ideal[1] : !!p.over;
   const st = cs.steam || { min: 5, hits: 2, score: 70 };
   const care = cs.careHistory?.length ? { score: cs.careHistory.reduce((sum, item) => sum + item.score, 0) / cs.careHistory.length } : cs.care || { score: 60 };
+  // 仕上げの上位2回を従来の配合点の枠内で評価。途中集計や再表示で二重に足さない。
+  const finish = mixFinish(cs);
+  const mixScore = finish?.mixScore ?? m.score;
   const grams = m.total || 12;
   const packFx = CONFIG_EFFECTS.pack[cs.pack] || {};
   const packDraw = packFx.draw || 0;
@@ -107,14 +114,15 @@ export function computeShisha(cs) {
   const gift = giftBowlEffect(cs);
   const mastery = mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById);
   // 慣れた葉ほど香りを再現しやすい。甘さ・清涼感などの強さを品質点にしない。
-  const aroma = clamp(m.score * 0.38 + c.aromaRetention * 0.28 + p.score * 0.22 + st.score * 0.12 - burnRisk * 0.2 + 10
+  const aroma = clamp(mixScore * 0.38 + c.aromaRetention * 0.28 + p.score * 0.22 + st.score * 0.12 - burnRisk * 0.2 + 10
     + (gift?.aroma || 0) + bowlAromaBonus(cs, bands) + maker.bonuses.aroma + mastery.aromaBonus, 0, 100);
   const taste = clamp(38 + (grams - 12) * 4 + (packFx.taste || 0) + opening * 8 + (m.intensity - 5) * 3 + maker.bonuses.taste + WATER_TASTE_FACTOR * drawW, 0, 100);
   const duration = clamp(baseHeatStability * 0.55 + (grams - 12) * 3 + (packFx.duration || 0) + care.score * 0.25 + maker.bonuses.duration, 0, 100);
   const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + taste * 0.10 + smoke * 0.10
-    + duration * 0.05 + draw * 0.05 + m.score * 0.08 + p.score * 0.07;
+    + duration * 0.05 + draw * 0.05 + mixScore * 0.08 + p.score * 0.07;
   const craftQuality = Math.round(clamp(rawQuality, 0, 100));
   return {
+    ...finish,
     ...(cs.waterResult?.drawFeel ? { drawFeel: drawFeel(cs) } : {}),
     draw: Math.round(draw), smoke: Math.round(smoke), heatStability: Math.round(heatStability), burnRisk: Math.round(burnRisk),
     aroma: Math.round(aroma), taste: Math.round(taste), duration: Math.round(duration),

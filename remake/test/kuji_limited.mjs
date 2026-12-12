@@ -27,7 +27,6 @@ DB.flavorById = flavors;
 DB.equipment = equipmentList;
 DB.equipById = equipment;
 DB.recipes = readJson("data/recipes.json").recipes;
-DB.ngMixes = [];
 DB.dialogues = {};
 DB.kuji = kuji;
 const core = await import("../js/core/state.js");

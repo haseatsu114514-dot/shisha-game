@@ -121,7 +121,7 @@ await suite('craft-phone-layout', async check => {
       assert(Math.abs((await firstRow()).y - before.y) < 1, '香りの記憶を開いても、葉の行は動かない');
       await page.locator('.mix-recall > summary').tap();
     }
-    for (const [id, grams] of [['lemon', 3], ['lime', 2]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
+    for (const [id, grams] of [['lemon', 4], ['lime', 1]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
     // 未登録の配合は無記名。旧セーブで名前が出ても下の「フレーバーの持ち」の炎を押し出さない。
     const recipeText = await page.locator('.recipe-line').textContent();
     if (grown) assert.match(recipeText, /二口目のライム/);

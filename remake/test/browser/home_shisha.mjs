@@ -29,8 +29,8 @@ async function offer(page) {
 
 await suite("home-shisha", async check => {
   await check("all-discovered-recipe-details", async page => {
-    // 氷レモネードは 2026-12-04 に没（HSN07）。後半の発見6件を含む18件
-    assert.equal(recipes.length, 18, "Current regular recipe catalog has 18 entries, including the six later discoveries");
+    // 氷レモネードは 2026-12-04 に没（HSN07）。既存18件と仮の3件
+    assert.equal(recipes.length, 21, "18 existing recipes and 3 provisional mixes");
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");

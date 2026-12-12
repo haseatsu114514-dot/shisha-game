@@ -1,4 +1,5 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
+import { recipeGiftNote, recordRecipe } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -643,6 +644,12 @@ function finish(cancelled = false) {
   if (!cancelled) completeDialogueAffinity(r);
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
+  if (!cancelled && r.owner === state) for (const recipe of r.recipeGifts || []) {
+    state.flags[`_note_${recipeGiftNote(recipe)}`] = true;
+    if (recordRecipe(state, recipe, { via: "social" })) {
+      toast(`📖 教わった「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
+    }
+  }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
   if (!cancelled && r.growthScene) earnSceneCompletion(r.growthKey || r.id, r.owner);
   layers.vn.classList.remove("active");
@@ -899,6 +906,12 @@ function applyLine(line) {
 }
 
 function onNote(line) {
+  // 交流で教わる分は通った行だけを読了まで預かる。途中で中断・LOADしたらメモもレシピも付けない。
+  const recipe = line.note_id && DB.recipes.find(r => recipeGiftNote(r) === line.note_id);
+  if (recipe) {
+    (running.recipeGifts ||= []).push(recipe);
+    return;
+  }
   state.flags[`_note_${line.note_id}`] = true;
   toast(`📝 メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
 }

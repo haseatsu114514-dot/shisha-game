@@ -21,7 +21,6 @@ DB.flavorById = Object.fromEntries(DB.flavors.map(f => [f.id, f]));
 DB.equipment = readData("equipment").equipment;
 DB.equipById = Object.fromEntries(DB.equipment.map(e => [e.id, e]));
 DB.recipes = readData("recipes").recipes;
-DB.ngMixes = [];
 
 const untrained = { flavorMastery: {} };
 const mastered = { flavorMastery: { lemon: 60, mint: 60 } };

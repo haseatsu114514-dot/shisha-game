@@ -46,7 +46,8 @@ function realJSON(url) {
 }
 const fixtureFetch = async (url) => ({ ok: true, status: 200, json: async () => realJSON(url) });
 
-// 起動時は38ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
+// 起動時は37ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
+const bootFiles = 37;
 const requests = [];
 let active = 0, maximum = 0;
 const all = await loader(async (url, options) => {
@@ -67,7 +68,7 @@ assert.equal(all.img("sprites/characters/ageha/chr_ageha_sad.png"), "../assets/s
 await all.loadAll((p) => progress.push(p), (manifest) => {
   assert.equal(requests[0], "data/manifest.json", "Start fetching the title manifest in the first batch");
   assert.equal(all.DB.manifest, manifest);
-  assert(progress.length < 38, "The title art can start loading before the other boot data is complete");
+  assert(progress.length < bootFiles, "The title art can start loading before the other boot data is complete");
   manifestReceived = true;
 });
 assert(manifestReceived);
@@ -119,15 +120,16 @@ assert.equal(all.img("backgrounds/bg_tonari_inside_day.png"), "img/backgrounds/b
 assert.equal(all.faceIconUrl("oneesan", null, { style: "classic" }), "img/ui/face_icons/face_minto_private.webp");
 assert.equal(all.faceIconUrl("oneesan"), "img/ui/face_icons/new/face_minto_private.webp");
 assert.equal(all.portraitInfo("oneesan", "normal").face, "ura_normal");
-assert.equal(requests.length, 38);
-assert.equal(new Set(requests).size, 38);
+assert.equal(requests.length, bootFiles);
+assert(!requests.some(path => path.endsWith("ng_mixes.json")), "廃止した配合の減点表を読まない");
+assert.equal(new Set(requests).size, bootFiles);
 assert(!requests.some((path) => path.endsWith("baito_events.json")), "旧バイトの接客台本は読まない（TFL63）");
 for (const file of ["hiyori", "cinema", "tournament_craft", "confession", "lover_events"]) {
   assert(!requests.includes(`../data/dialogue/${file}.json`));
 }
 assert.equal(maximum, 8);
 assert.equal(active, 0);
-assert.equal(progress.length, 38);
+assert.equal(progress.length, bootFiles);
 assert.equal(all.DB.loverEventsLoaded, false);
 assert.equal(all.DB.dialogues.samechan_cinema_introduction, undefined);
 assert.equal(all.DB.dialogues.cinema_first_screening, undefined);
@@ -217,7 +219,7 @@ assert.deepEqual(flavorMakerProblems([
 const deferred = all.loadDeferredDialogues();
 assert.equal(all.loadDeferredDialogues(), deferred);
 await deferred;
-assert.equal(requests.length, 39);
+assert.equal(requests.length, bootFiles + 1);
 assert.equal(requests.at(-1), "../data/dialogue/hiyori.json");
 assert.equal(all.DB.hiyori.route.enabled, true);
 assert.equal(all.DB.hiyori.route.finale.gift, "fixture_gift");
@@ -225,7 +227,7 @@ assert.equal(all.DB.hiyori.route.question.flag, "fixture_flag");
 assert(all.DB.dialogues.hiyori_meeting);
 assert(all.DB.dialogues.hiyori_preview_gap.lines[0].inner);
 assert.equal(all.loadDeferredDialogues(), deferred);
-assert.equal(requests.length, 39);
+assert.equal(requests.length, bootFiles + 1);
 assert.equal(all.DB.dialogues.cinema_first_screening, undefined);
 assert.equal(all.DB.dialogues.tournament_craft_packed_intro, undefined);
 
@@ -235,7 +237,7 @@ assert.equal(all.loadCinemaDialogue(), cinema);
 const tournament = all.loadTournamentCraftDialogue();
 assert.equal(all.loadTournamentCraftDialogue(), tournament);
 await Promise.all([cinema, tournament]);
-assert.equal(requests.length, 41);
+assert.equal(requests.length, bootFiles + 3);
 assert(requests.includes("../data/dialogue/cinema.json"));
 assert(requests.includes("../data/dialogue/tournament_craft.json"));
 assert(all.DB.dialogues.samechan_cinema_introduction);
@@ -244,7 +246,7 @@ assert.equal(all.DB.dialogues.tournament_craft_packed_intro.lines[0].speaker, "p
 assert(all.DB.dialogues.tournament_craft_care_recovered.lines[0].text);
 assert.equal(all.loadCinemaDialogue(), cinema);
 assert.equal(all.loadTournamentCraftDialogue(), tournament);
-assert.equal(requests.length, 41);
+assert.equal(requests.length, bootFiles + 3);
 
 for (const [file, method, dialogue] of [
   ["cinema", "loadCinemaDialogue", "cinema_first_screening"],
@@ -386,7 +388,7 @@ for (const phase of ["headers", "body"]) {
   assert.equal(started.length, startedAtFailure);
 }
 
-console.log("[remake data] 38 boot JSON files, deferred dialogues and retry, max 8 requests, gallery catalog, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS");
+console.log("[remake data] 37 boot JSON files, deferred dialogues and retry, max 8 requests, gallery catalog, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS");
 
 assert.equal(all.DB.limeTemplates.sumi_baito.accept_reply.stamp, "st_sumi_ack");
 assert.equal(all.DB.limeTemplates.sumi_baito.reasons.length, 3);

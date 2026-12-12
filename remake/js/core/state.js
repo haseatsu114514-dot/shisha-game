@@ -2,6 +2,8 @@
 // 旧版と localStorage を共有しないよう、キーはリメイク専用。
 // 状態の形を変えたら SCHEMA を上げ、migrate() に1段足す（互換コードはここだけに置く）。
 
+import { DB } from "./data.js";
+import { restoreSocialRecipes } from "./recipe-book.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
 import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
@@ -613,6 +615,7 @@ function migrate(s) {
     s.growth.earned = (Number.isFinite(earned) && earned > 0 ? Math.floor(earned) : 0) + LEGACY_STARTER_HIDANE;
     s.growth.starterAccounted = true;
   }
+  restoreSocialRecipes(s, DB.recipes);
   s.schema = SCHEMA;
   return s;
 }

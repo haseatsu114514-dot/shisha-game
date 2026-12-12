@@ -99,12 +99,6 @@ for (const f of flavors) {
 }
 
 // 型が明確なフレーバー ID 参照の実在（他データファイル側）。
-const ngMixes = read("../../data/ng_mixes.json").ng_mixes;
-for (const mix of ngMixes) {
-  for (const ref of mix.flavors || []) {
-    check(ids.has(ref), `ng_mixes ${mix.id}: flavors の参照先 ${JSON.stringify(ref)} が存在しない`);
-  }
-}
 // くじ景品は kuji.js の grant() が flavorId / flavors[].id を実在庫へ付与する（js/daily/kuji.js:53-58）。
 // 参照そのものを持たない景品（旧箱の詰め合わせ等）は対象外とし、参照がある場合だけ実在を見る。
 const kuji = read("../../data/kuji.json");

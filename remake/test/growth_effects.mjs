@@ -177,16 +177,17 @@ growth.setGrowthPreview(true);core.newGame();growth.ensureGrowth();
 const {readFileSync}=await import("node:fs"),{DB}=await import("../js/core/data.js");
 const fixture=name=>JSON.parse(readFileSync(new URL(`../../data/${name}.json`,import.meta.url),"utf8"));
 DB.flavors=fixture("flavors").flavors;DB.flavorById=Object.fromEntries(DB.flavors.map(f=>[f.id,f]));
-DB.recipes=fixture("recipes").recipes;DB.ngMixes=fixture("ng_mixes").ng_mixes;
+DB.recipes=fixture("recipes").recipes;
 const mixScore=mix=>evaluateMix({mode:"rehearsal",mix,equip:{}});
 for(const [id,mix,miss] of [
  ["M-S6",{blueberry:3,lemon:9},{blueberry:1,lemon:11}],
  ["M-B5",{black_tea:2,lemon:10},{black_tea:3,lemon:9}],
  ["M-W6",{double_apple:5,coconut:5,cardamom:2},{double_apple:4,coconut:4,cardamom:4}],
+ ["M-W6",{lemon:8,cardamom:2},{lemon:10}],
 ]) {
  core.state.growth.nodes=[];core.state.growth.learned=[];
  const base=mixScore(mix),wrong=mixScore(miss);
- core.state.growth.nodes=[id];assert(mixScore(mix).score>base.score,"灯したその場で人のマスの恩恵が付く");
+ core.state.growth.nodes=[id];assert.equal(mixScore(mix).score,base.score+effects.LESSON_TUNING.mix,"灯したその場で人のマスの恩恵が付く");
  assert.equal(mixScore(miss).score,wrong.score,"指定比率から外れた配合へ人のマスの恩恵を付けない");
  const once=mixScore(mix);assert.deepEqual(mixScore(mix),once,"再評価で効果を積み増さない");
  core.save();core.load();assert.equal(mixScore(mix).score,once.score);

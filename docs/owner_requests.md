@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-12 ミックスの採点、講評、交流でのレシピ入手（MXT01〜03）
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| MXT01 | 実装 | NGを廃止。単品や自由な配合も同じ基礎点。提供、調整の好結果を2回まで評価する。 |
+| MXT02 | 実装 | 試喫時点の記録を使い、印象の変化や連想を本人の感想として話す。実物の性質や組み合わせの優劣を断定しない。 |
+| MXT03 | 仮設定 | 交流で教わったレシピも記帳。総量を問わず各系統±10ポイント以内で成立。特性の検討は #5264、仮の名前と配合の見直しは #5265。 |
+
 ## 2026-12-12 地図でシーシャバトルを挑む VS マーク（RVB01〜RVB05・Issue #5161）
 
 オーナー「挑める場合はマップ画面の店名の左上あたりにVSみたいないかにもおせってマークが出て少し動いて欲しい」「バトル部分は今作り中だけどボタンだけ」。その後の指定で位置を「シーシャ屋」の右隣に変更。

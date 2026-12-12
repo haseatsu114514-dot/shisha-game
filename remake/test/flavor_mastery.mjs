@@ -9,7 +9,7 @@ const core = await import('../js/core/state.js');
 const { DB } = await import('../js/core/data.js');
 const flavors = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json',import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(flavors.map(f=>[f.id,f]));
-DB.recipes=[]; DB.ngMixes=[];
+DB.recipes=[];
 const { addStamina } = await import('../js/core/stats.js');
 const { SPOTS } = await import('../js/daily/spots.js');
 const { applyHomeShisha } = await import('../js/daily/home-shisha.js');

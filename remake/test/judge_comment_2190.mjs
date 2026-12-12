@@ -201,3 +201,73 @@ delete DB.broadcast.judgeBallot.testJudge;
 assert.equal(ballotFlavorComment("uezono", { lemon: 0, mint: -1 }), null);
 assert.equal(ballotFlavorComment("uezono", { unknown: 12 }), null);
 console.log("PASS: ballot feedback reflects the required flavor family, proportions, categories and single leaves");
+
+// 記録した一口だけを比較する。温度帯の変化や後から付いた葉の傷みで過去を変えない。
+{
+  const { captureImpression, mixFinish, mixFinishLine, mixImpressionComment } = await import("../js/craft/mix-impression.js");
+  const { evaluateMix } = await import("../js/craft/steps.js");
+  const { computeShisha } = await import("../js/craft/score.js");
+  DB.recipes = JSON.parse(fs.readFileSync(new URL("../../data/recipes.json", import.meta.url))).recipes;
+  function make(mix, positions, scores = [100, 100, 100]) {
+    const cs = { mode: "tournament", mix, pullDone: true, careHistory: [] };
+    cs.mixInfo = evaluateMix(cs);
+    const { ideal: [low, high] } = temperatureBands(cs);
+    for (const [i, position] of positions.entries()) {
+      const record = { score: scores[i], temp: low + (high - low) * position, inZone: position >= 0 && position <= 1 };
+      record.impression = captureImpression(cs, record);
+      if (i) cs.careHistory.push(record);
+      else cs.pull = record;
+    }
+    return cs;
+  }
+  const taste = (cs, round, judge = "uezono") => mixImpressionComment(judge, round, cs);
+  const mix = { lemon: 8, mint: 4 };
+  const shifted = make(mix, [.05, .95, .05]);
+  assert.equal(taste(shifted, 1), null);
+  assert.match(taste(shifted, 3), /酸味をはっきり/);
+  assert.match(taste(shifted, 4), /酸味を穏やかに/);
+  assert.match(judgeComment(shifted), /提供も2回の調整も、いい温度だった/);
+  const later = saved(shifted);
+  later.leaf = { hp: 1, max: 5, dmg: 12 };
+  assert.equal(taste(later, 2), taste(make(mix, [.05]), 2));
+  assert.equal(taste(later, 3), taste(shifted, 3));
+  assert.match(taste(later, 4, "dr_charcoal"), /熱/);
+  assert.doesNotMatch(taste(later, 4, "dr_charcoal"), /酸味|甘さ|香り/);
+  const warm = make(mix, [.999]);
+  const narrower = { ...warm, leaf: { hp: 1, max: 5, dmg: 12 } };
+  assert(warm.pull.temp > temperatureBands(narrower).ideal[1]);
+  assert.equal(computeShisha(warm).burnRisk, computeShisha(narrower).burnRisk);
+  assert.match(taste({ ...shifted, stats: { drawFeel: "重い" } }, 4, "sensu"), /私にはやや重い/);
+  const steady = make(mix, [.5, .5, .5]);
+  assert.equal(mixFinish(steady).mixScore, 100);
+  assert.equal(mixFinish(shifted).mixScore, 100);
+  assert.equal(computeShisha(steady).mixScore, 100);
+  assert.equal(steady.mixInfo.score, 90);
+  const recovery = make(mix, [-.2, .5, .5], [20, 95, 75]);
+  assert.equal(taste(recovery, 2), null);
+  assert.match(taste(recovery, 3), /今の一口/);
+  assert.equal(mixFinish(recovery).mixScore, 99);
+  assert.match(mixFinishLine({ ...recovery, careRound: 1, care: recovery.careHistory[0] }), /95点.*立て直し/);
+  const best = make(mix, [.5, .5, .5], [70, 100, 95]);
+  assert.deepEqual(mixFinish(best).highlights.map(h => h.index), [1, 2]);
+  assert.equal(mixFinish(make({ mint: 12 }, [.5, .5])).mixScore, 100);
+  assert.equal(mixFinish(make({ mint: 6, coconut: 6 }, [.5, .5])).mixScore, 100);
+  const sorbet = make({ peach: 8, mint: 4 }, [.5]);
+  assert.match(taste(sorbet, 2), /桃のシャーベット/);
+  assert.equal(taste({ ...sorbet, blindService: true }, 2), null);
+  assert.doesNotMatch(taste(make({ peach: 6, mint: 6 }, [.5]), 2) || "", /シャーベット/);
+  assert.equal(mixFinish({ ...sorbet, failed: true }), null);
+  const legacy = saved(sorbet);
+  delete legacy.pull.impression;
+  assert.equal(mixFinish(legacy), null);
+  assert.equal(taste(legacy, 2), null);
+  assert(computeShisha(sorbet).craftQualityRaw > computeShisha(legacy).craftQualityRaw);
+  assert.deepEqual(computeShisha(sorbet), computeShisha(saved(sorbet)));
+  for (const bad of [{ skipped: true }, { failed: "cold" }, { impression: {} }, { score: NaN }]) {
+    const cs = saved(sorbet);
+    Object.assign(cs.pull, bad);
+    assert.equal(taste(cs, 2), null);
+    assert.equal(mixFinish(cs), null);
+  }
+  console.log("PASS: saved mix impressions, change and continuity, personal associations, best two, old saves");
+}

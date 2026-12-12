@@ -281,9 +281,10 @@ function recipeDetails(recipe) {
       // 割合の目安（HSN05）。黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
       recipe.ratio ? el("p", { text: `割合の目安：${ratioText(recipe.ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
       recipe.golden ? el("p", { text: `黄金比：${ratioText(recipe.golden)}（割合）` }) : null,
-      el("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。" : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
+      el("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。"
+        : entry?.social ? "交流で覚えた一台。同じ系統の銘柄でも作れる。" : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
       ...craftMemoRows(recipe.id),
-      el("p", { text: `発見日：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
+      el("p", { text: `${entry?.social ? "記帳日" : "発見日"}：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
       // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない
       recipe.memo && recipeMemoKnown(state, recipe) ? el("p", { text: recipe.memo })
         : entry?.home ? el("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })

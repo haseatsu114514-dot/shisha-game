@@ -1,5 +1,5 @@
 {
-  "_comment": "配合レシピ帳（S1/W2・2026-07-16 全面書き換え。旧内容はGodot時代の遺物で、廃止済みプレゼン仕様を参照しており未使用だった。復元はgit履歴から）。flavors はフレーバーIDの完全一致セット（順不同・他の葉が混ざると成立しない）。店の制作では配合が一致してもレシピ帳に載せない（UXC04）。寝る前の家シーシャだけ、系統の組が同じで割合が ratio の目安に近いと発見＝レシピ帳に載る（HSN05・daily/home-research.js。近い時は「もう少し○○を」と気づく・HSN06）。ratio は割合の目安（キーは flavors と同じ系統ID、値は正の整数の比。12g で作れる比にする）。レシピを足すときは flavors と ratio を書けば家で見つかる（HSN08）。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ。2026-12-04 に氷レモネードを没にして、今は無い・HSN07）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
+  "_comment": "配合レシピ帳。flavors は系統の組（順不同・他の系統が混ざると成立しない）。ratio は割合の目安（キーは flavors の系統ID、正の整数比、12gで作れる比）。家シーシャと大会で、各系統が目安の±10ポイント以内なら発見。店の練習などでは記帳しない。gift は交流で教わるレシピ。該当メモ（hint_note、なければ idea_<id>）を通って読了すると記帳。find のある一台は相手に返す会話の読了時に記帳。impression は講評で個人的に連想するもの。末尾3件（south_breeze・peach_afternoon・moonlit_duet）は仮の名前と配合。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ。2026-12-04 に氷レモネードを没にして、今は無い・HSN07）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
   "recipes": [
     {
       "id": "sumi_basic",
@@ -10,32 +10,37 @@
     },
     {
       "id": "peach_sorbet",
+      "gift": true,
       "name": "白桃ソルベ",
+      "impression": "桃のシャーベット",
       "flavors": ["peach", "mint"],
       "ratio": {"peach": 3, "mint": 1},
       "hint_note": "recipe_hint_peach_sorbet",
       "hint_text": "みんとさん「ピーチにミントをちょっとだけ♡」",
-      "memo": "PEPPERMINT仕込み。甘い桃がひとつまみの清涼で冷たいソルベになる。",
+      "memo": "みんとさん直伝。ピーチにミントを少し。白桃のソルベを思い浮かべて。",
       "recall": ["（みんとさん、ピーチにミントをちょっとだけって言ってたな）", "（甘い桃に、ひとつまみの清涼。今度、試してみよう）"]
     },
     {
       "id": "apple_pie",
+      "gift": true,
       "name": "焼きたてアップルパイ",
+      "impression": "りんごの焼き菓子",
       "flavors": ["double_apple", "cinnamon"],
       "ratio": {"double_apple": 5, "cinnamon": 1},
       "hint_note": "recipe_hint_apple_pie",
       "hint_text": "アダムさん「ダブルアップルにシナモンをひとつまみ」",
-      "memo": "アダム直伝。アニスの影に、焚き火のような温もりが灯る。邪道と呼ぶ者もいるが、うまい。",
+      "memo": "アダムさんが自分のために作る一台。シナモンをひとつまみ、というのがアダム流。",
       "recall": ["（アダムさんの言葉を思い出す）", "（ダブルアップルにシナモンをひとつまみ。邪道でも、うまいらしい）"]
     },
     {
       "id": "perfume",
+      "gift": true,
       "name": "香水の記憶",
       "flavors": ["rose", "lychee"],
       "ratio": {"rose": 1, "lychee": 1},
       "hint_note": "recipe_hint_perfume",
       "hint_text": "凛想さん「ローズにライチ。香水みたいでしょ」",
-      "memo": "凛想さん仕込み。薔薇とライチの含み香が、香水のように長く残る。",
+      "memo": "凛想さんの香水の話を思い出して、ローズとライチを半分ずつ。",
       "recall": ["（凛想さんが言ってた、ローズにライチ）", "（香水みたいに長く残る一台……今度、試してみよう）"]
     },
     {
@@ -59,6 +64,7 @@
     {
       "id": "cream_soda",
       "name": "クリームソーダ",
+      "impression": "メロンソーダ",
       "flavors": ["melon", "vanilla"],
       "ratio": {"melon": 2, "vanilla": 1},
       "memo": "喫茶店のあの緑色を煙で再現。メロンにバニラを重ねるだけ。",
@@ -79,21 +85,23 @@
       "name": "オランジェット",
       "flavors": ["orange", "cinnamon"],
       "ratio": {"orange": 3, "cinnamon": 1},
-      "memo": "柑橘とスパイスは好相性。洋菓子屋の棚から拝借した組み合わせ。",
+      "memo": "洋菓子屋の棚を思い出して、オレンジにシナモンを合わせた一台。",
       "idea": {"lines": ["（焼き菓子のオランジェット。オレンジの皮にチョコか）", "（オレンジにシナモン。洋菓子みたいな一台になりそうだ）"]},
       "idea_hint": "こはくで思いついた「オレンジにシナモン」"
     },
     {
       "id": "banana_shake",
       "name": "バナナシェイク",
+      "impression": "バナナミルク",
       "flavors": ["banana", "vanilla"],
       "ratio": {"banana": 1, "vanilla": 1},
-      "memo": "クリーミーの二乗。重たい煙が、ゆっくり甘く落ちていく。",
+      "memo": "バナナとバニラを半分ずつ。あのシェイクのような甘さを目指して。",
       "idea": {"met": "naru", "lines": ["（なるさんなら、お菓子の味から配合を組み立てるんだろうな）", "（バナナシェイクなら……バナナにバニラ。クリーミーの二乗だ）"]},
       "idea_hint": "なるさんを思い出して浮かんだ「バナナにバニラ」"
     },
     {
       "id": "melty_summer",
+      "gift": true,
       "name": "メルティ・サマー",
       "flavors": ["mango", "peach", "mint"],
       "ratio": {"mango": 2, "peach": 2, "mint": 1},
@@ -116,7 +124,7 @@
       "ratio": {"lemon": 3, "lime": 1},
       "hint_note": "recipe_hint_lime_second_puff",
       "hint_text": "スティーブ「レモンを主役に、ライムを少しだけ。ライムは後から来る」",
-      "memo": "スティーブ直伝。レモンの立ち上がりに、ライムが二口目から追いついてくる。熱を急がない一台。",
+      "memo": "スティーブに教わったレモンとライム。二口目はどんなふうに感じるだろう。",
       "recall": ["（そういえば、スティーブさんが言ってたな）", "（レモンを主役に、ライムを少し。ライムは後から来る。今度、試してみよう）"],
       "find": {"person": "steve", "chapters": [3, 5], "at": ["ch3_tokyo_steve", "ch5_tokyo_steve"], "heart": 2}
     },
@@ -127,7 +135,7 @@
       "ratio": {"frozen_citrus": 2, "black_tea": 1},
       "hint_note": "recipe_hint_weekend_citron",
       "hint_text": "綾取「シトラスを先に立たせて、ブラックティーで追いかける」",
-      "memo": "綾取の話から。凍った柑橘の後に紅茶が追いかけて、入れていない焼き菓子の香りが立つ。",
+      "memo": "綾取の話から。柑橘と紅茶で、レモンの焼き菓子をイメージした一台。",
       "recall": ["（綾取さんの、入れてないお菓子の話を思い出す）", "（フローズンシトラスの後に、ブラックティー。今度、試してみよう）"],
       "find": {"person": "ayatori", "chapters": [3], "at": ["ch3_tokyo_enmaku"], "heart": 2}
     },
@@ -174,6 +182,29 @@
       "memo": "なると煙にしたドバイの屋台の菓子。ハニーの蜜に、生地のカルダモンが香る。",
       "recall": ["（なるが言ってた、ルカイマットの話）", "（ハニーにカルダモンをひとつまみ。今度、試してみよう）"],
       "find": {"person": "naru", "chapters": [5], "at": ["naru"], "heart": 2}
+    },
+    {
+      "id": "south_breeze",
+      "name": "白い南風",
+      "impression": "南国のカクテル",
+      "flavors": ["pineapple", "coconut"],
+      "ratio": {"pineapple": 2, "coconut": 1},
+      "memo": "パイナップルとココナッツ。海辺の店で飲みたいカクテルを思い浮かべて。"
+    },
+    {
+      "id": "peach_afternoon",
+      "name": "桃色の午後",
+      "impression": "ピーチティー",
+      "flavors": ["peach", "black_tea"],
+      "ratio": {"peach": 1, "black_tea": 1},
+      "memo": "桃をひと切れ浮かべた紅茶のつもりで、ピーチとブラックティーを半分ずつ。"
+    },
+    {
+      "id": "moonlit_duet",
+      "name": "月夜のふたり",
+      "flavors": ["double_apple", "coconut"],
+      "ratio": {"double_apple": 1, "coconut": 1},
+      "memo": "ダブルアップルとココナッツを同じだけ。今日はどちらが先に香るだろう。"
     }
   ]
 }

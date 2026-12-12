@@ -22,7 +22,6 @@ DB.flavorById = Object.fromEntries(flavors.map((f) => [f.id, f]));
 DB.equipment = read("../../data/equipment.json").equipment;
 DB.equipById = Object.fromEntries(DB.equipment.map((e) => [e.id, e]));
 DB.recipes = read("../../data/recipes.json").recipes;
-DB.ngMixes = read("../../data/ng_mixes.json").ng_mixes;
 DB.dialogues = {};
 const recipe = (id) => DB.recipes.find((r) => r.id === id);
 const widthOf = (text) => [...text].reduce((sum, ch) => sum + (/[\x20-\x7e]/.test(ch) ? 0.5 : 1), 0);
@@ -72,6 +71,40 @@ assert.equal(research.ratioFit(summer, { mango: 2, peach: 2, mint: 8 }).level, "
 // 黄金比とは別。家での判定は配合の点を動かさない
 newGame();
 assert.equal(evaluateMix({ mode: "home", mix: { peach: 9, mint: 3 }, equip: { bowl: "silicone_bowl" } }).golden, null);
+
+// 総量や銘柄ではなく、各系統の割合が目安から±10ポイント以内なら制作・家・大会で同時に成立。
+for (const [mix, found] of [
+  [{ peach: 13, mint: 7 }, true], [{ peach: 17, mint: 3 }, true],
+  [{ peach: 7.8, mint: .1, dobaj_mint: 4.1 }, true], [{ peach: 10.2, mint: 1.8 }, true],
+  [{ peach: 12.99, mint: 7.01 }, false], [{ peach: 17.01, mint: 2.99 }, false],
+  [{ peach: 9, mint: 3, lemon: .1 }, false], [{ peach: 9, mint: 3, lemon: 0 }, true],
+]) {
+  const s = newGame(), expected = found ? peach.id : undefined;
+  const info = evaluateMix({ mode: "practice", mix, equip: {} });
+  assert.equal(info.recipe?.id, expected, JSON.stringify(mix));
+  assert.equal(info.score, 90);
+  assert.deepEqual(s.recipes, {}, "preview does not record a recipe");
+  assert.equal(research.discoverRecipe(s, mix, { via: "tournament" })?.id, expected);
+  assert.equal(research.settleResearch(newGame(), mix)?.level === "found", found);
+}
+assert.equal(research.ratioFit(peach, { peach: 9, mint: 3, lemon: .1 }), null);
+assert.equal(research.ratioFit(summer, { mango: 5, peach: 3, mint: 2 }).level, "found");
+assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).level, "near");
+
+// 成長で呼び出す既知レシピを12gに換算しても、すべての目安が成立する。
+{
+  const growth = await import("../js/core/growth.js");
+  const { growthRecallOptions } = await import("../js/core/growth-memory.js");
+  const s = newGame();
+  growth.ensureGrowth(s).nodes = ["K02"];
+  s.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 1 }]));
+  const options = growthRecallOptions(s, DB.recipes, DB.flavorById, Object.keys(DB.flavorById));
+  assert.equal(options.length, DB.recipes.length);
+  for (const { id, mix } of options) {
+    assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), 12);
+    assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
+  }
+}
 
 // 研究ノート: 近い・組み合わせは研究ノートへ（実際に詰めた銘柄の名前で）。見つけたらレシピ帳に載り、ノートから消える。
 {
