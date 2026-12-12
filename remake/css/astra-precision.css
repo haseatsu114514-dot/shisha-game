@@ -1,0 +1,186 @@
+/* アルミと炭焼き。縦の作業台の幅と高さだけで、盤・目盛り・操作の間隔を決める。 */
+.az-stage {
+  height: 100%; padding: 1.4em 1.4em 1.25em; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  align-items: center; text-align: center; font-variant-numeric: tabular-nums;
+  background: radial-gradient(ellipse at 50% 40%, #69465254, transparent 65%);
+}
+.az-stage > * { flex-shrink: 0; }
+.az-stage img { user-select: none; pointer-events: none; display: block; width: 100%; }
+.az-instruction { display: grid; gap: .45em; text-shadow: 0 2px 4px #101220; }
+.az-instruction b { font-size: 1.46em; letter-spacing: .055em; }
+.az-instruction b::before, .az-instruction b::after {
+  display: inline-block; content: "✦"; font-size: .64em; color: var(--gold);
+  margin-inline: .7em; vertical-align: .21em;
+}
+.az-instruction span, .az-guide { font-size: .98em; color: #efe5d2; }
+.az-options { display: flex; gap: .52em; align-self: stretch; }
+.az-options .az-option {
+  flex: 1; height: 4.45em; display: grid; align-content: center; gap: .2em;
+  font-size: 1.05em; line-height: 1.35; padding: 0; border: 1px solid #c7af9452;
+}
+.az-options:has(> :nth-child(4)) { gap: .3em; }
+.az-options:has(> :nth-child(4)) .az-option { font-size: .92em; }
+.az-option small { font-size: .87em; color: #cec6bb; }
+.az-option[aria-pressed=true] {
+  position: relative; border-color: var(--gold); background: linear-gradient(#805536ba,#36263bd4);
+  color: var(--gold); box-shadow: inset 0 0 1.1em #ffd58725;
+}
+.az-option[aria-pressed=true] small { color: var(--paper); }
+.az-option[aria-pressed=true]::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: .58em; aspect-ratio: 1;
+  transform: translate(-50%,-50%) rotate(45deg); background: var(--gold);
+}
+.az-lid, .az-disc {
+  width: min(82cqw, 47cqh); aspect-ratio: 1; position: relative; isolation: isolate; border-radius: 50%;
+  box-shadow: 0 0 0 1px #f3bd74b3, 0 0 0 .78em #151422a1, 0 0 0 .84em #ffdb9861, 0 1em 2.5em #03061999;
+}
+.az-lid {
+  background: radial-gradient(ellipse at 50% 44%,#283c55e6,#171422ed 78%);
+  transition: background-color .25s;
+}
+.az-lid[data-vent=closed] { background: radial-gradient(ellipse at 50% 44%,#8d3a28e6,#171422ed 78%); }
+.az-lid img { width: 91%; margin: auto; }
+.az-disc { background: #151322; }
+.az-playing .az-disc { cursor: pointer; touch-action: none; }
+.az-disc > img { opacity: .86; }
+.az-disc::after {
+  content: "✦"; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  font-size: 1.9em; line-height: 1; color: var(--gold); text-shadow: 0 1px .17em #290f03, 0 0 .1em #140e25;
+}
+.az-lid::before, .az-disc::before {
+  content: ""; position: absolute; inset: -.7em; border-radius: inherit;
+  background: repeating-conic-gradient(from -0.5deg, #ffdda3ab 0 1deg, transparent 1deg 6deg);
+  mask: radial-gradient(closest-side, transparent 96.5%, #000 97%);
+}
+.az-ring, .az-dot {
+  position: absolute; border-radius: 50%; transform: translate(-50%, -50%); aspect-ratio: 1;
+}
+.az-ring { left: 50%; top: 50%; border: 1px solid #2c233677; }
+.az-dot { background: #ffe79e; width: 3.9%; border: .13em solid #342235; box-shadow: 0 0 0 1px #fff9eb63; }
+.az-forecast {
+  width: 100%; display: flex; align-items: center; justify-content: space-evenly;
+  padding: .67em 0; border-block: 1px solid #ffdd9c47; background: linear-gradient(90deg,transparent,#101323e3,transparent);
+}
+.az-forecast b { color: var(--mint); }
+.az-forecast span + span { padding-left: 1em; border-left: 1px solid #ffdd9c47; }
+.az-playing .az-dot { width: 3.3%; background: #2e2442a6; border: 1px solid #fff8de; }
+.az-playing .az-next {
+  width: 8%; background: #462516ae; border: .18em solid var(--gold);
+  box-shadow: 0 0 0 .1em #623008, 0 0 1em #fa6b06, inset 0 0 .5em #f4a432;
+}
+.az-playing .az-pierced {
+  width: calc(3.7% * var(--size)); background: #15111e; border: 1px solid #141425;
+  box-shadow: inset 0 1px 2px #000, 0 1.5px 1px #fffde1;
+}
+.az-pierced::after {
+  content: ""; position: absolute; inset: -.5em; border-radius: 50%; border: .18em solid #ffdf8d;
+  animation: az-ripple .4s ease-out both;
+}
+@keyframes az-ripple { to { transform: scale(2.2); opacity: 0; } }
+.az-needle { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.az-needle::after, .az-bead::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 1em; aspect-ratio: 1;
+  transform: translate(-50%,-50%) rotate(45deg);
+  border: .13em solid #0a3843; background: var(--mint); box-shadow: 0 0 0 1px #ecffff, 0 0 .75em #6ffdff;
+}
+.az-ledger {
+  display: flex; justify-content: space-between; align-items: center; width: 100%;
+  font-size: 1.13em; height: 2.1em; border-bottom: 1px solid #ffd28a4d; padding-bottom: .45em;
+}
+.az-ledger small { color: #d3c7be; }
+.az-ledger b { color: var(--gold); }
+.az-feedback { font-size: 1.17em; line-height: 1.4; color: var(--gold); }
+.az-feedback[data-hit=true] { color: var(--mint); }
+.az-feedback[data-hit=false] { color: var(--rose); }
+.az-scan {
+  position: relative; width: 94%; height: 1.15em;
+  background: repeating-linear-gradient(90deg, #ffddae94 0 1px, transparent 1px 5%) center/100% 55% no-repeat,
+    linear-gradient(90deg,transparent,#e4c390,transparent) center/100% 1px no-repeat;
+}
+.az-target {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); height: 140%; width: 12%;
+  border-inline: 2px solid var(--gold); background: #f0b9543d;
+}
+.az-bead { position: absolute; inset: 0; will-change: transform; }
+.az-stage .az-press { display: grid; align-content: center; justify-items: center; gap: .28em; height: 3.95em; touch-action: none; }
+.az-depth {
+  width: 80%; height: .48em; position: relative;
+  background: linear-gradient(90deg, #602922 0 var(--from), #097262 var(--from) var(--to), #602922 var(--to));
+  border-radius: 1em; border: 1px solid #563020; box-sizing: content-box;
+}
+.az-depth[data-reference=wide] { background: linear-gradient(90deg,#602922 0 var(--to), #097262 var(--to)); }
+.az-depth[data-reference=large] { background: linear-gradient(90deg,#602922 0 97%,#097262 97%); }
+.az-depth[data-reference]::after {
+  content: ""; position: absolute; left: var(--last); top: -.15em; height: .8em;
+  border-left: .12em solid #fff9e8; box-shadow: 0 0 .2em #221025;
+}
+.az-depth i { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: #fff8ed; border-radius: inherit; }
+
+/* 炭は火元で直接取る。焼け色の変化と同じ時刻で取り頃を知らせ、炭壺へ移す。 */
+.az-heat {
+  background: radial-gradient(ellipse at 50% 35%,#ad3c204d,#1c0f2100 60%);
+}
+.az-stove { width: min(132cqw, 79cqh); aspect-ratio: 1.5; position: relative; left: 1%; pointer-events: none; }
+.az-stove::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 49% 40%,#ff50003b,transparent 44%);
+}
+.az-stage .az-coal {
+  position: absolute; transform: translate(-50%, -82%); width: 19.4%; aspect-ratio: 1.18;
+  border: 0; padding: 0; background: none; pointer-events: auto; touch-action: none; opacity: 1; box-shadow: none;
+}
+.az-stage .az-coal:disabled { opacity: 1; }
+.az-cinder { position: absolute; width: 84%; left: 8%; top: -6%; aspect-ratio: 1; }
+.az-cinder img { position: absolute; inset: 0; }
+.az-coal > i {
+  position: absolute; left: 50%; top: 74%; transform: translate(-50%,-50%);
+  width: 1.65em; aspect-ratio: 1; border-radius: 50%; border: 1px solid #f3c783;
+  font-style: normal; color: var(--paper); background: #191224; line-height: 1.55em;
+}
+.az-coal[data-phase=soon] i { color: #13182a; background: var(--mint); }
+.az-coal[data-phase=just]::before {
+  content: ""; position: absolute; inset: -9% 5% auto; aspect-ratio: 1; border-radius: 50%; border: .28em solid #ffe495;
+  background: #ffdb5254; box-shadow: 0 0 1.1em #ffad03, inset 0 0 1.6em #ffdc8e;
+  animation: az-flare .4s ease-out;
+}
+@keyframes az-flare { from { transform: scale(1.36); background: white; } }
+.az-coal[data-phase=just] > i { background: #ffdf80; color: #1c142b; box-shadow: 0 0 .85em #ffdc82; }
+.az-coal[data-phase=taken] { visibility: hidden; }
+.az-sparks { display: none; }
+.az-burning .az-sparks { display: block; }
+.az-sparks i {
+  position: absolute; width: .25rem; aspect-ratio: 1; border-radius: 50%; background: #ffdf89;
+  box-shadow: 0 0 .55rem #ff9741, 0 0 .1rem .05rem #ff761f;
+  animation: az-fly 2.75s ease-out infinite;
+}
+@keyframes az-fly {
+  from { opacity: 0; }
+  25% { opacity: .95; }
+  to { opacity: 0; transform: translate(2rem,-14rem) scale(.25); }
+}
+.az-results {
+  width: 100%; display: flex; gap: .3em; align-items: center;
+  background: linear-gradient(90deg,transparent,#111425ca); border-block: 1px solid #ffcc862e;
+}
+.az-carrier { width: 34%; position: relative; }
+.az-carrier .az-cinder { width: 29%; transform: translate(-50%,-50%); animation: az-drop .25s ease-out; }
+@keyframes az-drop { from { opacity: .35; transform: translate(-50%,-230%) rotate(-22deg); } }
+.az-results ol { flex: 1; list-style: none; display: grid; gap: .55em; margin: .6em 0; padding: 0; font-size: .93em; }
+.az-results li { display: flex; align-items: center; gap: .55em; }
+.az-results li div { flex: 1; background: #b7948c3b; height: .36em; border-radius: .4em; }
+.az-results li i { display: block; transform-origin: left; transform: scaleX(0); height: 100%; background: linear-gradient(90deg,#ed5340,#ffce76); border-radius: inherit; }
+.az-results li span { min-width: 5em; }
+.az-results li[data-phase=just] { color: var(--gold); }
+.az-results li[data-phase=taken] { color: var(--rose); }
+.az-heat-action { display: grid; width: 100%; align-items: center; height: calc(5.6 * var(--u)); }
+@container (min-aspect-ratio: 3/5) {
+  .az-stage { padding-block: .8em; }
+  .az-stage .az-disc { width: 45cqh; }
+  .az-stage .az-stove { width: 72cqh; }
+  .az-results ol { gap: .3em; margin-block: .35em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .az-stage *, .az-stage *::before, .az-stage *::after { animation: none; }
+  .az-pierced::after, .az-burning .az-sparks { display: none; }
+}

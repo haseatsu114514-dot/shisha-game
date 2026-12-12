@@ -1,0 +1,227 @@
+/* 瞑想中のはじめを中心に、星盤が心の状態を映す。光弾は最前面のcanvas。 */
+.as-mind {
+  --mind: var(--mint);
+  display: grid;
+  grid-template-rows: 10% .35% minmax(0, 1fr) 6% min(24%, 17rem);
+  width: 100%;
+  height: 100%;
+  padding: 0 1.2rem 1rem;
+  text-align: center;
+  background: linear-gradient(#0e0d1c00, #0e0d1c9c 75%, #101321);
+}
+.as-mind[data-mood="clear"] { --mind: #96dbff; }
+.as-mind[data-mood="unsteady"] { --mind: var(--gold); }
+.as-mind[data-mood="shaken"] { --mind: var(--rose); }
+.as-mind-stats {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: center;
+  line-height: 1.15;
+}
+.as-mind-stats > div { position: relative; }
+.as-mind-stats > div:nth-child(2)::before, .as-mind-stats > div:nth-child(2)::after {
+  content: "";
+  position: absolute;
+  height: 90%;
+  width: 1px;
+  left: 0;
+  top: 5%;
+  background: linear-gradient(transparent, #ffe3aeaa, transparent);
+}
+.as-mind-stats > div:nth-child(2)::after { right: 0; left: auto; }
+.as-mind-stats small {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--gold);
+  font-size: 1.2rem;
+  letter-spacing: .16em;
+}
+.as-mind-stats time {
+  display: block;
+  font: 700 3.45rem/1 var(--roman);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 1rem #ffc58957;
+}
+.as-mind-stats b { color: var(--mind); font-size: 1.9rem; }
+.as-mind-stats > div:last-child b { color: var(--paper); }
+.as-mind-time { background: #ffffff33; }
+.as-mind-time i {
+  display: block;
+  height: 100%;
+  transform-origin: 0 50%;
+  background: var(--gold);
+  box-shadow: 0 0 1rem #ffbb6acc;
+}
+.as-mind-space {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  margin-top: 1rem;
+}
+.as-mind-field {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  outline: 1px solid #cbb88399;
+  background: radial-gradient(ellipse at 50% 33%, #58659a7d 0%, #1428545e 45%, #16102720 80%),
+    url("../img/ui/making/steam_mind_world.webp") center / cover;
+  box-shadow: 0 0 1.5rem #080412;
+}
+.as-mind-field::before, .as-mind-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.as-mind-field::before {
+  color: var(--gold);
+  --tip: linear-gradient(currentColor, currentColor);
+  background: var(--tip) left top / 6% 2px, var(--tip) right top / 6% 2px,
+    var(--tip) left bottom / 6% 2px, var(--tip) right bottom / 6% 2px,
+    var(--tip) left top / 2px 6%, var(--tip) right top / 2px 6%,
+    var(--tip) left bottom / 2px 6%, var(--tip) right bottom / 2px 6%;
+  background-repeat: no-repeat;
+}
+.as-mind-field::after {
+  box-shadow: inset 0 0 5rem var(--mind);
+  opacity: .2;
+  transition: box-shadow .3s;
+}
+.as-mind-field img {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  height: 245%;
+  width: auto;
+  max-width: none;
+  transform: translate(-58%, -12%);
+  opacity: .67;
+  mask-image: linear-gradient(black 25%, transparent 48%);
+  pointer-events: none;
+}
+.as-mind-halo {
+  position: absolute;
+  width: 88%;
+  aspect-ratio: 1;
+  left: 6%;
+  top: 38%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #8e81c333 33%, #ffcf9155 45%, #efbd6f22 55%, transparent 70%);
+  box-shadow: inset 0 0 0 1px #ffde974d, 0 0 0 1.5rem #d7984e0b;
+}
+.as-mind-halo::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  border-radius: 50%;
+  border: 1px solid #facc8e77;
+}
+.as-mind-halo .dial {
+  width: 119%;
+  height: 119%;
+  opacity: .61;
+  mask-image: radial-gradient(circle, transparent 42%, black 54%);
+  color: #ffda91;
+}
+.as-mind-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  z-index: 1;
+}
+.as-mind-temp {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-inline: 1rem;
+  font-size: 1.25rem;
+  color: var(--gold);
+  letter-spacing: .08em;
+}
+.as-mind-temp > div {
+  position: relative;
+  height: .68rem;
+  flex: 1;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #567bd2, #70b8de 25%, #46425d, #db7f4c 83%, #c9474c);
+}
+.as-mind-temp span { position: absolute; height: 100%; background: var(--mint); }
+.as-mind-temp span.rainbow { background: linear-gradient(90deg, #a58cff, #73beff, #94ffc9, #ffcb67, #ff717b); }
+.as-mind-temp span.forecast {
+  background: none;
+  top: -.28rem;
+  height: calc(100% + .56rem);
+  border: 1px dashed var(--paper);
+}
+.as-mind-temp i {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  top: 50%;
+  background: var(--paper);
+  border: 1px solid #23132d;
+  box-shadow: 0 0 6px #fff;
+  transform: translate(-50%,-50%) rotate(45deg);
+}
+.as-mind-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.as-mind-deck > strong { font: 700 1.95rem var(--serif); color: var(--gold); }
+.as-mind-deck > span { font-size: 1.38rem; }
+.as-mind-deck > button.primary { width: 94%; margin-top: .55rem; }
+.as-mind-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .36rem;
+  width: 100%;
+  touch-action: none;
+}
+.as-mind-pad, .as-mind-controls button span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse at 50% 8%, #57516a, #242038 55%, #15122a);
+  box-shadow: inset 0 0 0 1px #e6c077, inset 0 0 0 .4rem #080612,
+    inset 0 0 0 .47rem #cba87880, 0 .2em .6em #0009;
+}
+.as-mind-pad {
+  width: 11rem;
+  background: repeating-conic-gradient(#ffdca2aa 0deg 3deg, transparent 3deg 45deg),
+    radial-gradient(circle, #15152a 60%, #322b3c);
+  touch-action: none;
+}
+.as-mind-pad i {
+  width: 47%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 43% 25%, #ffeabd, #b2834b 66%, #6f523a);
+  border: 1px solid #ffe3b5;
+  box-shadow: 0 .38em .9em #000, inset 0 0 0 .3em #785931, inset 0 0 0 .4em #ffcb8b;
+}
+.as-mind-controls button {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  width: 7.25rem;
+  padding: 0;
+  color: var(--gold);
+  touch-action: none;
+}
+.as-mind-controls button.as-mind-refresh { width: 8.7rem; color: var(--mint); }
+.as-mind-controls button.as-mind-slash { color: var(--rose); }
+.as-mind-controls button span { width: 6.85rem; }
+.as-mind-controls button[aria-pressed="true"] span { background: #9c6139; }
+.as-mind-controls button svg { width: 55%; }
+.as-mind-controls button b { font-size: 1.2rem; white-space: nowrap; }
+.as-mind-controls button:disabled { opacity: .78; }
+.as-mind-controls button:disabled span { opacity: .48; }

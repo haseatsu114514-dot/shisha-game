@@ -1,0 +1,80 @@
+.desk {
+  height:100%; padding:1.8rem 2rem 2rem; display:flex; flex-direction:column; text-align:center; gap:1.6rem;
+  background:radial-gradient(ellipse at center 36%,#a8887c42,transparent 59%); font-variant-numeric:tabular-nums;
+}
+.desk>* { flex:none; }
+.prompt h2 { font:700 2.25rem var(--serif); margin-bottom:.6rem; }
+.prompt span, .kit-label p { font-size:1.45rem; color:var(--dim); }
+.instrument { flex:auto; min-height:0; position:relative; display:grid; place-items:center; container-type:size; }
+.instrument .dial { width:min(100%,100cqh); color:#ffce848f; }
+.instrument>img { position:absolute; height:84%; width:80%; object-fit:contain; filter:drop-shadow(0 .8rem 1rem #080514a8); }
+.kit-label { min-height:6.5rem; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:.6rem; }
+.kit-label b,.kit-label span { color:var(--gold); font-size:1.7rem; }
+.kit-label p { width:100%; }
+.selectors, .valves, .increments { display:flex; gap:.9rem; }
+.selectors button {
+  flex:1; height:7.5rem; min-width:0; border-radius:.9rem; border:1px solid var(--rule);
+  background:linear-gradient(#2a2938,#161627); display:grid; align-content:center; gap:.4rem; font-size:1.65rem;
+}
+.selectors small { font-size:1.35rem; color:var(--dim); }
+.selectors [aria-pressed=true] {
+  color:var(--gold); background:linear-gradient(#4e352b,#271d25); border-color:var(--gold);
+  box-shadow:inset 0 0 0 .25rem #271a20,inset 0 0 0 .32rem #b38a5680; position:relative;
+}
+.selectors [aria-pressed=true]::before {
+  content:""; position:absolute; top:-.45rem; left:calc(50% - .4rem); width:.8rem; height:.8rem; rotate:45deg;
+  background:var(--gold); box-shadow:0 0 1rem #ffbd58;
+}
+[data-step=pack] .selectors button { font-size:1.55rem; }
+[data-step=place] .selectors:nth-last-child(2) button { height:5rem; }
+.plan, .watch {
+  position:relative; width:min(69%,69cqh); aspect-ratio:1; border-radius:50%; border:1px solid var(--rule);
+  background:radial-gradient(#0e0c17,#231c24 68%,#856b50 70%,#191421 71%);
+}
+.plan img { position:absolute; width:49%; height:49%; object-fit:contain; left:25.5%; top:25.5%; transform:rotate(var(--angle)) translateY(-60%) rotate(calc(-1 * var(--angle))); filter:drop-shadow(0 0 1rem #fc581caa); }
+.watch { display:grid; place-items:center; color:var(--gold); }
+.watch output { font:700 min(6.5rem,18cqh) var(--roman); }
+.watch::before { content:"M I N　 /　 S E C"; position:absolute; top:22%; font:700 min(1.2rem,4cqh) var(--roman); }
+.hand { position:absolute; top:-16%; height:132%; width:2rem; }
+.hand::before { content:""; display:block; height:13%; background:var(--mint); clip-path:polygon(50% 0,100% 55%,50% 100%,0 55%); }
+.desk input { width:100%; height:4rem; margin:0; accent-color:var(--gold); cursor:pointer; }
+.increments button { min-width:0; flex:1; font-size:1.5rem; }
+.jar { position:absolute; height:min(95%,103cqw); aspect-ratio:540/800; left:40%; translate:-50%; }
+.jar svg { width:100%; height:100%; overflow:visible; }
+.jar:not([data-flow=pour]) .stream { visibility:hidden; }
+.jar[data-flow=drain] svg { rotate:-9deg; }
+.water-meter { position:absolute; right:1rem; top:50%; translate:0 -50%; width:6rem; background:#151624; display:grid; border-block:1px solid var(--gold); }
+.water-meter b { font-size:1.4rem; height:min(6rem,17cqh); display:grid; place-items:center; border-bottom:1px solid var(--rule); }
+.water-meter i { position:absolute; width:23%; height:.2rem; background:var(--mint); box-shadow:0 0 .7rem #5ee4eb; }
+.water-meter i::after { content:""; position:absolute; left:-1.6rem; top:-.6rem; height:1.4rem; width:1.4rem; background:var(--mint); clip-path:polygon(0 0,100% 50%,0 100%); }
+.water-report { display:flex; justify-content:space-around; padding:1.2rem 0; border-block:1px solid var(--rule); }
+.water-report b,.water-report output { color:var(--gold); font-size:1.9rem; }
+.water-report b.in-zone { color:var(--mint); }
+.valves button { touch-action:none; height:7.5rem; font-size:2rem; }
+.valves button:last-child { background:linear-gradient(#306878,#123649); color:#c2faff; border-color:#79e7ef; flex:1.65; }
+.valves button:first-child { flex:1; }
+.blender { position:relative; flex:auto; min-height:0; overflow:hidden; margin:0 -2rem; display:flex; align-items:center; padding-left:2rem; text-align:left; }
+.blender img { height:125%; width:80%; object-fit:contain; position:absolute; right:-9%; bottom:0; object-position:bottom; mask-image:linear-gradient(black 85%,transparent); }
+.blender>div { position:relative; text-shadow:0 .2rem .5rem #000; }
+.blender small { color:var(--gold); font-size:1.55rem; }
+.blender p { font-size:1.5rem; margin-top:.6rem; }
+.blender b { font:700 min(6rem,7cqh) var(--roman); }
+.ratio { background:repeating-linear-gradient(90deg,#ffffff22 0 1px,transparent 1px 2rem),#11121d; border-radius:1rem; height:1.1rem; display:flex; overflow:hidden; border:1px solid var(--rule); }
+.ratio i { transition:width .12s; }
+.leaves { display:grid; }
+.ingredient { display:flex; align-items:center; height:min(8rem,9.5cqh); border-bottom:1px solid #ffffff21; }
+.ingredient img { width:5.6rem; height:94%; object-fit:contain; }
+.ingredient b { font-size:1.5rem; margin-right:auto; }
+.ingredient.added b { color:var(--tone); }
+.ingredient output { width:4.8rem; font-size:1.7rem; }
+.ingredient button {
+  height:4.8rem; width:4.8rem; border-radius:50%; color:var(--tone); border:1px solid currentColor;
+  font-size:2.3rem; line-height:1; background:#191b2b; touch-action:none;
+}
+.ingredient button:first-of-type { border-color:#ffffff38; color:var(--paper); }
+[data-step=mix] .desk>p { color:var(--gold); }
+@container (aspect-ratio > 11/20) {
+  .desk { gap:1rem; padding-block:1rem 1.5rem; }
+  .selectors button, .valves button { height:6.6rem; }
+  .kit-label { min-height:5.6rem; }
+}
