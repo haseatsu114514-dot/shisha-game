@@ -70,7 +70,9 @@ const MELODY = [
 const ROOTS = [0, 0, 5, -2, 0, 5, 1, 0];
 const STEP = 0.125;
 
-export function createAudio() {
+export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
+  musicVolume = Math.max(0, Math.min(1, Number(musicVolume) || 0));
+  seVolume = Math.max(0, Math.min(1, Number(seVolume) || 0));
   let ctx, bank, master, band;
   let disposed = false,
     muted = false,
@@ -85,7 +87,7 @@ export function createAudio() {
   };
   function unlock() {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (disposed || !Audio || muted) return;
+    if (disposed || !Audio || muted || (!musicVolume && !seVolume)) return;
     try {
       if (!ctx) {
         ctx = new Audio({ latencyHint: "interactive" });
@@ -103,7 +105,7 @@ export function createAudio() {
     } // 音が使えない環境でも競走は続ける。
   }
 
-  function sound(name, semitones, gain, at, bus = master) {
+  function sound(name, semitones, gain, at, bus) {
     const src = ctx.createBufferSource();
     const level = ctx.createGain();
     src.buffer = bank[name];
@@ -113,23 +115,27 @@ export function createAudio() {
     src.start(at);
   }
 
+  // 走行中の曲と効果音は一時停止に合わせて消す。判定音と結果のジングルは停止中にも鳴らす。
+  const instrument = (name, pitch, gain, at) => sound(name, pitch, gain * musicVolume, at, band);
+  const effect = (name, pitch, gain, at, bus = master) => sound(name, pitch, gain * seVolume, at, bus);
+
   function music(step, at, duel, final) {
     const bar = Math.floor(step / 16) % 8,
       beat = step % 16;
     const note = MELODY[bar][beat];
     if (beat % 4 === 0) {
-      sound("bass", ROOTS[bar], 0.16, at, band);
-      sound("drum", beat === 0 ? -3 : 0, beat === 0 ? 0.22 : 0.15, at, band);
+      instrument("bass", ROOTS[bar], 0.16, at);
+      instrument("drum", beat === 0 ? -3 : 0, beat === 0 ? 0.22 : 0.15, at);
     }
-    if (beat === 3 || beat === 6 || beat === 10 || beat === 14) sound("rim", 0, 0.08, at, band);
+    if (beat === 3 || beat === 6 || beat === 10 || beat === 14) instrument("rim", 0, 0.08, at);
     if (duel || final) {
-      if (beat % 4 === 2) sound("string", ROOTS[bar] - 12, 0.12, at, band);
-      if (beat === 7 || beat === 13 || beat === 15) sound("drum", 10, 0.11, at, band);
+      if (beat % 4 === 2) instrument("string", ROOTS[bar] - 12, 0.12, at);
+      if (beat === 7 || beat === 13 || beat === 15) instrument("drum", 10, 0.11, at);
     }
     if (note != null) {
-      sound("string", note, 0.17, at, band);
-      sound("string", note, 0.037, at + STEP * 3, band);
-      if (final && beat % 4 === 0) sound("string", note + 12, 0.07, at, band);
+      instrument("string", note, 0.17, at);
+      instrument("string", note, 0.037, at + STEP * 3);
+      if (final && beat % 4 === 0) instrument("string", note + 12, 0.07, at);
     }
   }
 
@@ -148,28 +154,29 @@ export function createAudio() {
     if (!on) return;
     const time = t ?? now - startTime;
     nextStep = Math.max(nextStep, Math.ceil((time - 0.04) / STEP));
-    if (nextStep * STEP <= time + 0.08) {
+    if (musicVolume && nextStep * STEP <= time + 0.08) {
       music(nextStep, now + Math.max(0, nextStep * STEP - time), duel, final);
       nextStep++;
     }
+    if (!seVolume) return;
     if (boost && !boosting) {
-      sound("rush", 14, 0.3, now, band);
-      sound("rim", -6, 0.19, now + 0.09, band);
+      effect("rush", 14, 0.3, now, band);
+      effect("rim", -6, 0.19, now + 0.09, band);
     }
     boosting = boost;
     if (time >= nextHoof && speed > 1) {
       const pitch = (speed - 18) * 0.33 + Math.random() * 2;
-      sound("hoof", pitch, 0.14, now, band);
-      sound("hoof", pitch - 2, 0.1, now + 0.101, band);
+      effect("hoof", pitch, 0.14, now, band);
+      effect("hoof", pitch - 2, 0.1, now + 0.101, band);
       // 発走のごく低速な瞬間に、次の足音が数秒先へ飛ぶのを防ぐ。
       nextHoof = time + 8 / Math.max(12, speed);
     }
   }
 
   function play(id) {
-    if (!ctx || muted || document.hidden) return;
+    if (!ctx || !seVolume || muted || document.hidden) return;
     const now = ctx.currentTime;
-    const cue = (name, pitch, gain, delay = 0) => sound(name, pitch, gain, now + delay);
+    const cue = (name, pitch, gain, delay = 0) => effect(name, pitch, gain, now + delay);
     const chime = (notes, step = 0.08) => notes.forEach((n, i) => cue("bell", n, 0.26, i * step));
     switch (id) {
       case "go":

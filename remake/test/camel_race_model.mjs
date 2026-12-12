@@ -4,6 +4,40 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
   draftTarget, whipDrain, staminaRecovery, finishMargins, inSpurt,
   gradeOf, GRADES, RANK_POINTS, RIVAL_PROFILES, POLICIES, CAMEL_CUPS, camelMastered, camelExpert } from "../js/minigames/camel-race-model.js";
 
+import { createRace as createChase, step, pilotInput, scoreState } from "../camel-astra/model.js";
+
+// 本編で使う縦画面のレースから、既存の大会・記録・認定へつなぐ。
+for (const [index, cup] of CAMEL_CUPS.entries()) {
+  for (const policy of ["perfect", "spam", "none"]) {
+    const race = createChase(Math.max(0, index - 1), 7, cup);
+    assert.equal(scoreRace(scoreState(race)), null, "do not score a cancelled race");
+    assert.equal(race.length, cup.length);
+    assert.equal(race.finalFrom, cup.length / 4);
+    assert.equal(race.rivals.find(r => r.id === "kamal").name, "カマル");
+    for (let frame = 0; frame < 120 * 100 && !race.done; frame++) {
+      pilotInput(race, policy);
+      step(race, 1 / 120);
+      race.events.length = 0;
+    }
+    assert(race.done);
+    assert.equal(new Set(race.order).size, 4);
+    const score = scoreRace(scoreState(race));
+    assert.equal(score.cup, cup.id);
+    assert.equal(score.rank, race.order.indexOf("player") + 1);
+    assert.equal(score.time, race.finishedAt);
+    if (policy === "perfect") {
+      assert.equal(score.rank, 1);
+      assert(score.stats.duels > 0);
+      assert.equal(score.stats.spam, 0);
+      if (cup.id === "standard") assert(camelMastered(score));
+      if (cup.id === "expert") assert(camelExpert(score));
+    } else {
+      assert.equal(score.rank, 4);
+      if (policy === "spam") assert(score.stats.spam > 0);
+    }
+  }
+}
+
 // 同じ seed なら同じレース。違う seed なら輪の間隔とライバルの個体差が変わる。
 {
   const a = simulateRace({ seed: 7, policy: "perfect" }), b = simulateRace({ seed: 7, policy: "perfect" });

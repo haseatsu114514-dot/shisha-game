@@ -8,6 +8,7 @@ import { mountPortraitEquipment } from "./craft/equipment.js";
 
 const gameScenes = {
   ".axe-game": "axe",
+  ".camel-game.astra": "camel-chase",
   ".camel-game": "camel",
   ".desert-ride": "desert",
   ".dj-frame": "dj",

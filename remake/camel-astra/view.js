@@ -15,7 +15,19 @@ const icon = (name) =>
   icons[name] +
   "</svg>";
 const toggle = '<button aria-label="サウンド" class="sound round">' + icon("sound") + "</button>";
-const back = '<button class="home">タイトルへ</button>';
+const dial = Array.from(
+  { length: 23 },
+  (_, i) =>
+    '<path transform="rotate(' +
+    (-90 + (i * 180) / 22) +
+    ' 50 50)" d="M50 11v' +
+    (i % 2 ? 4 : 8) +
+    '" stroke="' +
+    (i >= 18 ? "#df8d73" : "#e4d9ce") +
+    '" stroke-width="' +
+    (i % 2 ? 1.5 : 2) +
+    '"/>',
+).join("");
 
 export const view = `
 <div class="shell" data-screen="title">
@@ -23,7 +35,7 @@ export const view = `
   <section class="title">
     ${toggle}
     <div class="logo">
-      <div class="kicker"><i></i>DUBAI &nbsp; ◆ &nbsp; 800 M<i></i></div>
+      <div class="kicker"><i></i>DUBAI &nbsp; ◆ &nbsp; HABIBA<i></i></div>
       <h1 data-text="ラクダレース">ラクダレース</h1>
       <div class="ribbon">CAMEL RACE</div>
     </div>
@@ -42,7 +54,7 @@ export const view = `
     <div class="hud">
       <div class="place"><b>1</b>位<span>/4</span></div>
       <div class="left">残り <strong></strong> m</div>
-      <button class="pause round" aria-label="一時停止">${icon("pause")}</button>
+      <button class="pause round" data-test="camel-close" aria-label="一時停止">${icon("pause")}</button>
       <div class="progress"><i></i><span></span><span></span><span></span>${icon("flag")}</div>
       <div class="gap"></div><div class="chrono"></div>
     </div>
@@ -58,19 +70,19 @@ export const view = `
         <div class="bar"><i></i></div>
       </div>
       <div class="controls">
-        <button class="voice"><i></i><strong>声掛け</strong><span>輪が重なったら</span></button>
-        <div class="speed"><i></i><b></b>km/h</div>
-        <button class="whip"><strong>ムチ</strong><span>長押しで加速</span></button>
+        <button class="voice" data-test="camel-voice"><svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><path d="M11 18h10l24-12v35L21 30H11Q5 25 11 18Z" fill="#f0e6d2"/><path d="M17 31l4 13h7l-4-12" fill="#d3b599"/><path d="M21 19v10m19-17v23" stroke="#355658" stroke-width="2.5"/><path d="M50 17q5 6 0 13m6-18q8 10 0 23" stroke="#a3dcd3" stroke-width="3" fill="none" stroke-linecap="round"/></svg><i></i><strong>声掛け</strong><span>輪が重なったら</span></button>
+        <div class="speed"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#191723" stroke="#9c7969" stroke-width="1.5"/><circle cx="50" cy="50" r="43" fill="none" stroke="#594653"/> ${dial}</svg><i></i><b></b>km/h</div>
+        <button class="whip" data-test="camel-signal"><svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke="#f2e1cb"><path d="M10 44l14-18" stroke-width="8"/><path d="M16 31l7 5M8 40l7 5" stroke="#b98269" stroke-width="2.2"/><path d="M23 28Q35 6 47 7C67 8 49 35 35 32S36 16 49 27L59 39" stroke-width="3.4"/></g><path d="M54 36l5-4 3 13Z" fill="#e4ae7e"/></svg><strong>ムチ</strong><span>長押しで加速</span></button>
       </div>
     </div>
   </section>
   <section class="sheet rules">
     <div class="card">
+      <div class="kicker">HABIBA RACING CLUB</div>
       <h2>遊び方</h2>
-      <p>車の後席にいるのが主人公のはじめ。<br>無線で赤の１番、ハビーバを先頭に！</p>
-      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>背中の輪が白い輪と重なる瞬間に１回タップ。加速してスタミナも回復！</div></div>
-      <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押す間だけ加速。スタミナが20を切る前に離そう。残り200mで効果アップ！</div></div>
-      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>２頭に寄ったら声とムチで前へ。競り勝つほど終盤の伸びが増す。</div></div>
+      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>ハビーバの背中の輪が重なる瞬間に１回タップ。加速してスタミナも回復！</div></div>
+      <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押している間だけ加速。スタミナが20を切る前に離そう。終盤は効果アップ！</div></div>
+      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>カメラが寄ったら声とムチで前へ。競り勝つほど終盤の伸びが増す。</div></div>
       <button class="primary close">戻る</button>
     </div>
   </section>
@@ -79,18 +91,40 @@ export const view = `
       ${toggle}<div class="kicker">PAUSE</div><h2>一時停止</h2>
       <button class="primary resume">レースに戻る</button>
       <button class="help">${icon("help")} 遊び方</button>
-      <button class="retry">最初から走る</button>${back}
+      <button class="retry">最初から走る</button>
+      <button class="home" data-test="camel-pause-quit">タイトルへ</button>
     </div>
   </section>
-  <section class="sheet result">
+  <section class="sheet result" data-test="camel-result">
     <div class="card">
-      <div class="kicker result-level"></div><h2></h2>
-      <div class="margin"></div>
-      <div class="times"><div class="time"></div><div class="best"></div></div>
+      <div class="kicker result-level"></div>
+      <div class="headline"><h2></h2><span class="score"></span></div>
+      <div class="subline"><span class="margin"></span><span class="best"></span></div>
       <ol class="order"></ol>
       <div class="stats"><div>声掛け成功<b></b></div><div>最大コンボ<b></b></div><div>競り勝ち<b></b></div></div>
       <p class="advice"></p>
-      <button class="primary retry">もう一度走る </button>${back}
+      <button class="primary home" data-test="camel-finish">タイトルへ</button>
+      <div class="choices"><button class="retry" data-test="camel-retry">再挑戦</button><button class="choose" data-test="camel-choose-cup">大会選択</button></div>
+    </div>
+  </section>
+  <section class="sheet cups" data-test="camel-cups">
+    <div class="card">
+      <div class="kicker">HABIBA RACING CLUB</div>
+      <h2>出走するレース</h2>
+      <div class="events"></div>
+      <p class="cost"></p>
+      <div class="choices"><button class="help">${icon("help")}遊び方</button><button class="home">戻る</button></div>
+    </div>
+  </section>
+  <section class="sheet guide">
+    <div class="card">
+      <div class="kicker page"></div>
+      <h2></h2>
+      <slot name="lesson"></slot>
+      <p></p>
+      <button class="primary read" data-test="camel-tutorial-next"></button>
+      <button class="skip" data-test="camel-tutorial-skip">説明をとばして走る</button>
+      <button class="home">戻る</button>
     </div>
   </section>
 </div>`;

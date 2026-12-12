@@ -1,7 +1,7 @@
 // 距離は m、時間は秒。描画や音から独立し、同じ seed と入力列で再現できる。
 // 外側が 1/120 秒ずつ step し、events を読んでから空にする。
 export const LENGTH = 800;
-export const FINAL = 200;
+export const FINAL = LENGTH / 4;
 export const PERFECT = 0.13;
 export const GOOD = 0.35;
 const EPSILON = 1e-9; // 固定刻みを加算したときの判定端の丸め誤差。
@@ -13,7 +13,7 @@ const profiles = [
   { id: "sabur", name: "サブール", start: 18.7, early: 0, kick: 0, phase: 4 },
 ];
 
-export function createRace(level = 1, seed = 1) {
+export function createRace(level = 1, seed = 1, { id: cup = "practice", length = LENGTH } = {}) {
   // 調子の抽選で声掛けの乱数列を変えない。
   const draw = { seed: Math.imul(seed, 0x9e3779b1) };
   const rivals = profiles.map((profile, i) => ({
@@ -29,7 +29,11 @@ export function createRace(level = 1, seed = 1) {
   }));
   return {
     level,
+    length,
+    finalFrom: length / 4,
+    cup,
     seed: seed >>> 0,
+    draw: { seed: seed >>> 0 },
     t: 0,
     distance: 0,
     rivals,
@@ -46,6 +50,13 @@ export function createRace(level = 1, seed = 1) {
     perfect: 0,
     good: 0,
     miss: 0,
+    badCalls: 0,
+    presses: [],
+    spam: 0,
+    whips: 0,
+    whipTime: 0,
+    spurtWhip: 0,
+    emptyWhip: 0,
     combo: 0,
     bestCombo: 0,
     duel: null,
@@ -81,21 +92,78 @@ function judge(s, grade) {
     s.surge += kick;
   }
   // 次の合図は入力時刻によらず 120 BPM の拍に置く。終盤は間隔を詰める。
-  const gap = (s.final ? 1.5 : 2.5) + (random(s) < 0.5 ? 0 : 0.5);
+  const gap = (s.final ? 1.5 : 2.5) + (random(s.draw) < 0.5 ? 0 : 0.5);
   const at = s.cue.at + gap;
-  const lead = (s.final ? 0.85 : 1.1) + random(s) * 0.25;
+  const lead = (s.final ? 0.85 : 1.1) + random(s.draw) * 0.25;
   s.cue = { at, lead };
 }
 
 // 輪ひとつにつき判定は一度だけ。先に押し続けても次の輪には当たらない。
 export function call(s) {
-  if (s.done || !s.cue || s.t < s.cue.at - s.cue.lead) return;
-  const error = Math.abs(s.t - s.cue.at);
+  if (s.done) return;
+  const error = s.cue ? Math.abs(s.t - s.cue.at) : Infinity;
+  if (error > GOOD + EPSILON) {
+    // 本編の連打判定。1.5秒間に無駄な声が3回以上なら、3回目から数える。
+    s.badCalls++;
+    if (s.presses.length === 2 && s.t - s.presses.shift() <= 1.5 + EPSILON) s.spam++;
+    s.presses.push(s.t);
+  }
+  if (!s.cue || s.t < s.cue.at - s.cue.lead) return;
   judge(s, error <= PERFECT + EPSILON ? "perfect" : error <= GOOD + EPSILON ? "good" : "miss");
 }
 
 export function whip(s, held) {
-  if (!s.done) s.held = !!held;
+  if (s.done) return;
+  if (!s.held && held) s.whips++;
+  s.held = !!held;
+}
+
+// 既存の scoreRace が読む採点用データ。合図の見逃しと無駄な声を別に数える。
+export function scoreState(s) {
+  return {
+    cup: s.cup,
+    finished: s.done,
+    finishedAt: s.finishedAt,
+    rank: s.rank,
+    player: { stamina: s.stamina },
+    stats: {
+      perfect: s.perfect,
+      good: s.good,
+      lost: s.miss,
+      miss: s.badCalls,
+      spam: s.spam,
+      whips: s.whips,
+      whipTime: s.whipTime,
+      spurtWhip: s.spurtWhip,
+      emptyWhip: s.emptyWhip,
+      draftTime: 0,
+      duels: s.duelWins + s.duelLosses,
+      duelsWon: s.duelWins,
+    },
+  };
+}
+
+// 検証・デモ用。人が触るのと同じ声掛けとムチだけで走る。
+export function pilotInput(s, pilot) {
+  if (typeof pilot === "function") {
+    const action = pilot(s) || {};
+    if (action.voice) call(s);
+    whip(s, action.whip);
+    return;
+  }
+  if (!pilot || pilot === "none") return;
+  if (pilot === "spam") {
+    if (Math.round(s.t * 120) % 12 === 0) call(s);
+    whip(s, true);
+    return;
+  }
+  if (s.cue && s.t >= s.cue.at + (pilot === "good" ? 0.2 : 0)) call(s);
+  if (pilot === "cruise" || pilot === "hold") return whip(s, pilot === "hold");
+  if (pilot !== "perfect" && pilot !== "good") throw new RangeError("Unknown pilot: " + pilot);
+  // 競り合いでは相手の出方を見てから加速。終盤のために息を残す。
+  const reserve = pilot === "good" ? 65 : 55;
+  if (s.final) whip(s, s.stamina > (s.held ? 20 : 34));
+  else whip(s, s.duel && s.t - s.duel.start > 0.25 && s.stamina > (s.held ? reserve : reserve + 10));
 }
 
 function stamina(s, dt) {
@@ -120,16 +188,16 @@ function rivalPace(s, r) {
   const gap = s.distance - r.distance;
   const wave = Math.sin(s.t * 1.2 + r.phase) * 0.5;
   // 競り負けた相手は消耗する。最後の直線では位置に関係なく残した力で走る。
-  if (r.distance >= LENGTH - FINAL) return 21.15 + s.level * 1.3 + r.kick + r.form + wave - r.losses * 0.3;
+  if (r.distance >= s.length - s.finalFrom) return 21.15 + s.level * 1.3 + r.kick + r.form + wave - r.losses * 0.3;
   if (s.t < 2.75) return r.start;
   if (s.duel?.id === r.id) return 19.7 + s.level * 0.85 + 0.15 * gap + r.form;
-  const pace = 19.2 + s.level * 0.57 + r.early * (1 - r.distance / LENGTH) + r.form;
+  const pace = 19.2 + s.level * 0.57 + r.early * (1 - r.distance / s.length) + r.form;
   return pace + wave + Math.max(-1.6, Math.min(2.6, gap * 0.54));
 }
 
 function advanceRival(s, r, dt) {
   r.speed += ((rivalPace(s, r) - r.speed) * dt) / 0.42;
-  return (LENGTH - r.distance) / r.speed;
+  return (s.length - r.distance) / r.speed;
 }
 
 // 画面は自分がゴールした瞬間で止め、後続だけコピーで走り切らせる。
@@ -149,7 +217,7 @@ function finishRivals(s, dt) {
 
 function duel(s) {
   if (!s.duel) {
-    if (s.t < s.nextDuel || s.distance >= LENGTH - 100) return;
+    if (s.t < s.nextDuel || s.distance >= s.length - 100) return;
     // 横並びならまだ競っていない相手を優先。決着まで同じ2頭を追う。
     let target = null;
     let best = Infinity;
@@ -221,9 +289,15 @@ export function step(s, dt) {
   s.speed += ((target - s.speed) * dt) / 0.36;
   s.surge *= Math.exp(-dt / 0.72);
 
-  const playerTime = (LENGTH - s.distance) / s.speed;
+  const playerTime = (s.length - s.distance) / s.speed;
   const finished = playerTime <= dt;
   const elapsed = Math.min(dt, playerTime);
+  if (s.boosting) {
+    s.whipTime += elapsed;
+    if (s.final) s.spurtWhip += elapsed;
+  } else if (s.held) {
+    s.emptyWhip += elapsed;
+  }
   for (const r of s.rivals) {
     const rivalTime = advanceRival(s, r, dt);
     if (r.finishedAt === null) {
@@ -242,14 +316,14 @@ export function step(s, dt) {
     finishRivals(s, dt);
   }
   standings(s);
-  if (!s.final && s.distance >= LENGTH - FINAL) {
+  if (!s.final && s.distance >= s.length - s.finalFrom) {
     s.final = true;
     s.events.push("final");
   }
   if (s.cue) {
     // ゴール直前、輪が重なる前に走り抜けてしまう合図は出さない。
     const appear = s.cue.at - s.cue.lead;
-    if (s.t - elapsed < appear && s.t >= appear && LENGTH - s.distance < 26 * (s.cue.lead + PERFECT)) {
+    if (s.t - elapsed < appear && s.t >= appear && s.length - s.distance < 26 * (s.cue.lead + PERFECT)) {
       s.cue = null;
     } else if (s.t > s.cue.at + GOOD + EPSILON) {
       judge(s, "miss");

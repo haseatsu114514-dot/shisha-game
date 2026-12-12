@@ -2,7 +2,7 @@ import { recordPlayMastery, syncPlayMastery } from "../core/play-mastery.js";
 import { CAMEL_CUPS, camelCupQualified, camelMastered, camelExpert, camelCupTier } from "../minigames/camel-race-model.js";
 import { recordTierClear } from "../core/play-tiers.js";
 // 第4章ドバイ編・任意イベント「ラクダレース」の進み具合・行き先・記録（純粋関数。DOM・保存・音を持たない）。
-// 画面と訪問の流れは ch4-camel-race.js、遊びの本体は minigames/camel-race.js。
+// 画面と訪問の流れは ch4-camel-race.js、遊びの本体は minigames/camel-chase.js。
 //
 // 設計（#2273 の14日化と整合させるための独立モジュール）:
 // - 進み具合は flags._ch4_camel に持つ。日付は通算の value.day で相対に比べる（章内 DAY の決め打ちをしない）。
