@@ -1267,9 +1267,10 @@ await suite("look_vertical", async (check) => {
     assert.equal(await pinCount.textContent(), "+2");
     const assertSignLayout = async () => {
       await pin.locator(".vt-pin-hit").hover();
-      const plate = await pin.locator(".vt-pin-sign.logo").boundingBox();
-      const logo = await pin.locator(".vt-pin-art").boundingBox();
-      const indicator = await pin.locator(".vt-pin-faces").boundingBox();
+      // 全体表示への移動中も、看板と顔は同じフレームで測る。
+      const [plate, logo, indicator] = await pin.evaluate(node =>
+        [".vt-pin-sign.logo", ".vt-pin-art", ".vt-pin-faces"].map(selector =>
+          node.querySelector(selector).getBoundingClientRect().toJSON()));
       assert(indicator.y + indicator.height < logo.y, "the people indicator sits clear of the logo");
       assert(logo.x > plate.x && logo.x + logo.width < plate.x + plate.width && logo.y > plate.y
         && logo.y + logo.height < plate.y + plate.height, "the plate has padding around the logo");
@@ -1377,6 +1378,7 @@ await suite("look_vertical", async (check) => {
     assert.match(await book.innerText(), /決まっている予定はありません/);
     assert.doesNotMatch(await book.innerText(), /出場者説明会|SMOKE CROWN CUP|つむぎ/);
     await page.locator(t("vt-a")).tap();
+    await waitScene(page, "map");
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
       const item = state.inbox.find(item => item.id === "planner-invite");
@@ -2652,7 +2654,8 @@ await suite("look_vertical", async (check) => {
     const { newSession, openBench } = await import("./js/craft/session.js");
     const cs = newSession(mode); window.vtCraft = cs;
     if (setup) Object.assign(cs, setup);
-    openBench(cs, {});
+    // 作業台が画面に入る前に初回説明を呼ぶと、画面を離れた扱いで終了する。
+    await openBench(cs, {}).ready;
     window.vtStepDone = false;
     (await import(module))[fn](cs).then(() => { window.vtStepDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
   }, { module, fn, mode, setup });
@@ -2805,7 +2808,7 @@ await suite("look_vertical", async (check) => {
     const packConfirm = page.locator(`${t("vt-pack-ok")}:not([disabled])`);
     await packConfirm.waitFor();
     const packDraw = page.locator(".vtc > .draw-feel-gauge");
-    assert(await packDraw.isVisible());
+    await packDraw.waitFor({ state: "visible" });
     assert.equal(await packDraw.getAttribute("data-feel"), "軽い");
     assert.equal(await page.locator(t("vt-pack-card-normal")).getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator(".vtc-pack .vtc-card.recommended").count(), 0);

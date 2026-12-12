@@ -323,6 +323,8 @@ await suite("debug-tools", async check => {
     assert.equal(await page.evaluate(() => window.__remake.craftTest.auto), "good");
     await page.reload({ waitUntil: "load" });
     await page.locator(t("title-new")).waitFor({ timeout: 30000 });
+    // 設定を復元するデバッグパネルはタイトルとは別に動的に読み込む。
+    await page.locator(t("debug-toggle")).waitFor();
     assert.equal(await page.evaluate(() => window.__remake.craftTest.auto), "good", "設定を覚える");
     await openPanel(page);
     await page.locator(t("debug-speed-8")).click();
@@ -643,6 +645,8 @@ await suite("debug-tools", async check => {
       await page.waitForTimeout(50);
     }
     assert.ok(djFrame, "DJ iframe loaded");
+    // 再生ボタンは、app.mjs がクリックを登録する前から画面に見える。
+    await djFrame.waitForLoadState("domcontentloaded");
     await djFrame.locator("#play-a").click();
     await page.waitForFunction(() => {
       const f = [...document.querySelectorAll("iframe")].find(n => n.dataset.test === "dj-frame");
