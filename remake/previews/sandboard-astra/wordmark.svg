@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 380 184" fill-rule="evenodd" stroke-linejoin="round">
+ <defs>
+  <path id="d" d="M0 0H35L47 12V51L35 64H0ZM17 14V50H26L30 46V18L26 14Z"/>
+  <path id="e" d="M0 0H43V14H17V25H39V38H17V50H43V64H0Z"/>
+  <path id="r" d="M0 0H37L46 9V34L37 41L48 64H29L20 43H17V64H0ZM17 14V30H26L29 27V17L26 14Z"/>
+  <g id="desert">
+   <use xlink:href="#d"/><use xlink:href="#e" x="51"/>
+   <path d="M98 9L108 0H144V14H118L115 17V22L143 30V54L133 64H98V50H122L126 47V41L98 33Z"/>
+   <use xlink:href="#e" x="148"/><use xlink:href="#r" x="195"/>
+   <path d="M244 0H292V15H277V64H259V15H244Z"/>
+  </g>
+  <g id="ride" transform="translate(61 69) scale(1.32 1.12)">
+   <use xlink:href="#r"/><path d="M51 0H69V64H51Z"/>
+   <use xlink:href="#d" x="74"/><use xlink:href="#e" x="125"/>
+  </g>
+  <g id="mark">
+   <use xlink:href="#desert"/><use xlink:href="#ride"/>
+   <path d="M55 69V86H-32L0 80L-17 76ZM55 91V108H-13ZM55 113V130H-4Z"/>
+  </g>
+  <linearGradient id="ice" x2="0" y2="1"><stop stop-color="white"/><stop offset=".51" stop-color="#fff"/><stop offset=".52" stop-color="#adebff"/><stop offset="1" stop-color="#f4fdff"/></linearGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffff86"/><stop offset=".45" stop-color="#ffdb00"/><stop offset="1" stop-color="#ff8400"/></linearGradient>
+ </defs>
+ <g transform="translate(78 36) rotate(-5) skewX(-18)">
+  <use xlink:href="#mark" fill="#101933" stroke="#101933" stroke-width="15" transform="translate(-1 7)"/>
+  <use xlink:href="#mark" fill="#101933" stroke="#101933" stroke-width="13"/>
+  <use xlink:href="#mark" fill="#fe5120" transform="translate(0 5)"/>
+  <use xlink:href="#mark" stroke="#101933" stroke-width="3"/>
+  <use xlink:href="#mark" fill="url(#sun)"/>
+  <use xlink:href="#desert" fill="url(#ice)"/>
+  <path d="M55 91V108H-13ZM55 113V130H-4Z" fill="#ff5f15"/>
+ </g>
+ <path fill="white" d="M292 0L294 13L314 15L294 17L292 31L290 17L270 15L290 13ZM95 87L97 96L110 98L97 100L95 109L93 100L80 98L93 96Z"/>
+</svg>
