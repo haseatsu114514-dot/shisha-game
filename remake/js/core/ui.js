@@ -1073,19 +1073,23 @@ export async function chapterTitle({ no, name, read, sub }) {
   }
 }
 
-/** DAYカード（日付の区切り）。クリックを吸い込み、読み終わるまで待つ。weather は小見出しの後ろに出す天気（sun／cloud／rain） */
+/** 朝のDAYカード。夜明けの幕と同じ題字と天気の札を、日付をめくらずに見せる。 */
 export async function dayCard(title, sub, { ms = 1900, weather = null, forecast = null } = {}) {
   const typeReady = dateTypeReady(); // 題字の明朝を待つ（夜明けの幕と同じ。間に合わなければゴシックのまま描く・#3813）
-  const wx = weather ? (await import("../motions/dawn-weather.js").catch(() => null))?.weatherBadge(weather, "dc-weather", "currentColor") : null;
-  // 就寝→翌朝の日付の題字（tr-dawn-card）と同じ組み方（TMG60）: 左下に「DAY」の小さな字と大きな数字、細い線、小見出し
   const m = /^([A-Z]+)\s+(\d+)$/.exec(title);
   const head = m ? [el("small", { text: m[1] }), el("b", { text: m[2] })] : [el("b.word", { text: title })];
   const titleNode = el("div.dc-title", head);
-  const card = el("div.day-card", [titleNode, el("i.dc-rule"), sub ? el("div.dc-sub", [sub, wx?.badge]) : null]);
-  if (forecast) card.append(el("small.dc-sub", { text: `明日は${forecast}`, dataset: { test: "day-forecast" } }));
+  const card = el("div.day-card", [titleNode, el("i.dc-rule"), sub ? el("div.dc-sub", { text: sub }) : null]);
+  const wx = sub && weather ? (await import("../motions/dawn-weather.js").catch(() => null))?.weatherBadge(weather, "dc-weather", "currentColor") : null;
+  if (wx || forecast) {
+    const tomorrow = forecast ? el("small", { text: `明日は${forecast}`, dataset: { test: "day-forecast" } }) : null;
+    card.append(el("div.date-sky", [wx?.badge, tomorrow]));
+  }
   if (!(await typeReady)) plainDateType(card, [titleNode]);
   // 縦画面を縦持ちで使っている間は、縦の舞台（VPO18）で上の絵の下の方に出す（css/base.css の .mo-portrait.day-card）
   const mounted = mountMotion(card, { portrait: true, host: layers.fx });
+  // 追加と show が同じ描画にまとまっても、細線と天気の入りを飛ばさない。
+  void card.offsetWidth;
   SE.card();
   await nextFrame();
   card.classList.add("show");
