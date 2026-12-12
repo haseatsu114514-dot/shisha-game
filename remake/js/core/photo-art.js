@@ -21,6 +21,8 @@ const PHOTO2_FILES = PHOTO_FILES.filter(name => name !== "peppermint");
 const SHOP_FILES = [
   "bg_shop", "bg_tonari_inside_day", "bg_tonari_inside_night", "bg_eden_shop", "peppermint",
   "bg_shishark", "bg_fookah_showroom", "bg_tonari_customer_hands", "bg_tonari_opening_coal",
+  // カフェ・観音堂も店内・施設の通常背景として扱い、写真風に差し替えない（2026-12-13 r5 採用に合わせて追加）。
+  "bg_cafe_day", "bg_cafe_night", "bg_kannon_day",
 ];
 
 const PHOTO_BACKGROUNDS = new Set(PHOTO_FILES.filter(name => !SHOP_FILES.includes(name)).map(name => `${name}.png`));

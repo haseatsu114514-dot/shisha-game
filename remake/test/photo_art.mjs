@@ -8,15 +8,17 @@ function test(name, fn) { fn(); passed++; console.log(`PASS ${name}`); }
 
 const MODES = ['off', 'photo', 'blur', 'anime'];
 
-// 店内9件はテスト側にも明示する（実装側の一覧から誤って消えたら検知できるように）。
+// 店内12件はテスト側にも明示する（実装側の一覧から誤って消えたら検知できるように）。
+// カフェ・観音堂は 2026-12-13 の r5 採用に合わせて店内扱いへ移した。
 const SHOP_FILES = [
   'bg_shop', 'bg_tonari_inside_day', 'bg_tonari_inside_night', 'bg_eden_shop', 'peppermint',
   'bg_shishark', 'bg_fookah_showroom', 'bg_tonari_customer_hands', 'bg_tonari_opening_coal',
+  'bg_cafe_day', 'bg_cafe_night', 'bg_kannon_day',
 ];
-// 店内以外の写真素材12件。
+// 店内以外の写真素材9件。
 const PHOTO_FILES = [
-  'bg_axe_lounge_night', 'bg_c_station_day', 'bg_c_station_night', 'bg_cafe_day', 'bg_cafe_night',
-  'bg_choizap_day', 'bg_choizap_night', 'bg_home_day', 'bg_home_night', 'bg_kannon_day',
+  'bg_axe_lounge_night', 'bg_c_station_day', 'bg_c_station_night',
+  'bg_choizap_day', 'bg_choizap_night', 'bg_home_day', 'bg_home_night',
   'bg_street_day', 'bg_street_night',
 ];
 
