@@ -457,7 +457,7 @@ dialog.eq-room {
 .eq-stage img { pointer-events: none; filter: drop-shadow(0 4px 5px #140e222e); }
 .eq-performance { align-self: center; padding-right: 16px; position: relative; font-variant-numeric: tabular-nums; }
 .eq-performance h3 { display: flex; align-items: baseline; justify-content: space-between; color: var(--eq-amber); font-size: 15px; margin-bottom: 6px; }
-.eq-performance h3 small { font-size: 12px; color: #d4cadc; font-weight: 500; }
+.eq-performance h3 small { font-size: 12px; color: #d4cadc; font-weight: 700; }
 .eq-performance dl { display: grid; grid-template-columns: max-content 1fr; align-items: center; font-size: 13px; }
 .eq-performance :is(dt,dd) { display: flex; align-items: center; min-height: clamp(26px,3.65dvh,34px); border-top: 1px solid #ffffff23; }
 .eq-performance dd { justify-content: end; gap: 4px; font-size: 15px; }
