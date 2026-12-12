@@ -508,8 +508,12 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 }
 
 /* ===== css/intro.css ===== */
-/* PR226で採用したイラスト背景・極太ゴシック・組版。未制作の人物は従来の紹介を使う。 */
-@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261129") format("woff2"); font-weight:100 900; font-display:block; }
+/* PR226で採用したイラスト背景・組版。未制作の人物は従来の紹介を使う。 */
+@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261213") format("woff2"); font-weight:100 900; font-display:block; }
+@font-face { font-family:"Intro Name"; src:url("../fonts/ZenKakuGothicNew-Intro.woff2?v=20261213") format("woff2"); font-weight:700; font-display:block; }
+/* 名前・二つ名専用。Zen にない「†」は同梱の Noto で補う。 */
+:root { --intro-name-font:"Intro Name","Intro Gothic",var(--font); }
+.cutin :is(.ci-art-meta,.ci-meta) { font-family:var(--intro-name-font); }
 .cutin.art-intro { background:#101820; font-family:"Intro Gothic",var(--font); }
 .art-intro .ci-art-background { position:absolute; inset:0; width:1280px; height:720px; object-fit:cover; pointer-events:none; }
 .art-intro .ci-art-veil { position:absolute; inset:0; background:linear-gradient(90deg,var(--portrait-bg) 0%,var(--portrait-bg) 32%,color-mix(in srgb,var(--portrait-bg) 91%,transparent) 41%,color-mix(in srgb,var(--portrait-bg) 10%,transparent) 62%,transparent 68%),linear-gradient(0deg,#0d1420bf 0%,#0d142080 23%,transparent 43%); }
@@ -528,9 +532,9 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 #stage[data-wide] .art-intro .ci-art-meta { left:calc(744px + var(--stage-gutter)); }
 #stage[data-wide] .art-intro[data-art="graphic"] .ci-art-meta { left:calc(800px + var(--stage-gutter)); }
 .art-intro .ci-art-meta { position:absolute; left:744px; top:0; width:606px; height:190px; }
-.cutin.art-intro .ci-title { all:unset; position:absolute; left:-9px; top:-62px; white-space:nowrap; font-size:28px; font-weight:700; letter-spacing:-.03em; color:#f8f6ee; background:#101820ed; padding:3px 12px 5px; border-left:3px solid var(--accent); }
+.cutin.art-intro .ci-title { all:unset; position:absolute; left:-9px; top:-62px; white-space:nowrap; font-size:28px; font-weight:700; letter-spacing:.02em; color:#f8f6ee; background:#101820ed; padding:3px 12px 5px; border-left:3px solid var(--accent); }
 .art-intro .ci-name-line { position:absolute; top:18px; left:0; width:606px; height:148px; display:flex; align-items:center; }
-.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:900; line-height:1.03; letter-spacing:-.055em; color:#090e15; transform:skewX(-10deg) scaleX(.86); transform-origin:left center; }
+.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:-.015em; color:#090e15; transform:skewX(-10deg) scaleX(.86); transform-origin:left center; }
 .cutin.art-intro .ci-portrait { height:auto; translate:none; transform:none; opacity:1; transition:none; z-index:4; pointer-events:none; }
 /* 一言とフレーバーは下端を基準に積む。1行／2行・フレーバー有無で上へ伸びる（2026-10-31） */
 /* 苗字と名前のあいだの小さな空き（綾取 陣・神崎 竜二など） */
@@ -559,7 +563,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .art-intro .ci-flash { position:absolute; inset:0; background:#fff; opacity:0; z-index:9; pointer-events:none; }
 /* 名前未知の初遭遇（？？？）は帯を灰色に落とし、二つ名を細く */
 .art-intro[data-variant="unknown"] .ci-ribbon { background:#b4b2aa; }
-.cutin.art-intro[data-variant="unknown"] .ci-title { font-weight:500; }
+.cutin.art-intro[data-variant="unknown"] .ci-title { font-family:"Intro Gothic",var(--font); font-weight:500; }
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-flavor { color:#553e50; text-shadow:0 1px 8px #fffaf6; }
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-flavor-label { color:#9b6a80; }
 .cutin.art-intro .ci-line { all:unset; display:block; max-width:100%; text-wrap:balance; white-space:normal; font-size:42px; font-weight:700; letter-spacing:-.02em; line-height:1.36; line-break:strict; overflow-wrap:anywhere; color:#f8f6ee; }

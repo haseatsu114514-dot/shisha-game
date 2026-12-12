@@ -1160,26 +1160,26 @@ body[data-screen="title"] .vt-autosave { display: none; }
   animation: vt-cv-band 340ms var(--ease-out) 255ms both; }
 .vt-cv-name {
   --nsz: calc(var(--name-size) * var(--u));
-  font: 900 min(var(--nsz), .65 * var(--band-h))/1.03 "Intro Gothic", var(--gothic); letter-spacing: -.05em; white-space: nowrap;
-  color: var(--paper); -webkit-text-stroke: .065em var(--ink); paint-order: stroke fill; text-shadow: .04em .05em var(--ink); transform: skewX(-9deg);
+  font: 700 min(var(--nsz), .65 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.015em; white-space: nowrap;
+  color: var(--paper); -webkit-text-stroke: max(.045em, .22 * var(--u)) var(--ink); paint-order: stroke fill; text-shadow: .03em .035em var(--ink); transform: skewX(-9deg);
 }
 /* ふりがなは漢字の箱の中央に重ねる。名前の傾きで右にずれる分を補正する（#4716）。 */
 .vt-cv-name.has-ruby { font-size: min(var(--nsz), .50 * var(--band-h)); padding-top: .29em; }
-.vt-cv-rb { position: relative; display: inline-block; margin-right: -.05em; padding-right: .05em; }
+.vt-cv-rb { position: relative; display: inline-block; margin-right: -.015em; padding-right: .015em; }
 .vt-cv-rt {
   position: absolute; left: 50%; bottom: calc(100% - .1em); white-space: nowrap;
-  font: 700 .245em/1 var(--gothic); letter-spacing: .01em; padding: .02em .12em;
+  font: 700 max(.245em, 1.15 * var(--u))/1 var(--intro-name-font); letter-spacing: .01em; padding: .02em .12em;
   background: var(--paper); color: var(--ink); -webkit-text-stroke: 0; text-shadow: none;
   transform: translateX(calc(-50% - .40em)); pointer-events: none;
 }
 .vt-cv-name-stack { display: grid; justify-items: center; gap: calc(.26 * var(--u)); }
 .vt-cv-name-stack .vt-cv-name { font-size: min(var(--nsz), .40 * var(--band-h)); }
-.vt-cv-name-stack small { font: 700 calc(.135 * var(--band-h))/1.15 var(--gothic); color: var(--ink); background: var(--paper); padding: 0 .5em; }
+.vt-cv-name-stack small { font: 700 calc(.135 * var(--band-h))/1.15 var(--intro-name-font); letter-spacing: .04em; color: var(--ink); background: var(--paper); padding: 0 .5em; }
 .vt-cv-gap { display: inline-block; width: .23em; }
 .vt-cv-tag {
   position: absolute; left: 4%; top: calc(var(--band-top) - 3.8 * var(--u)); rotate: -7deg;
   padding: .21em .63em; box-shadow: .21em .21em var(--ink); color: var(--ink); background: var(--paper);
-  font: 700 calc(var(--tag-size) * var(--u))/1.3 var(--gothic); white-space: nowrap;
+  font: 700 calc(var(--tag-size) * var(--u))/1.3 var(--intro-name-font); letter-spacing: .02em; white-space: nowrap;
   animation: vt-cv-tag 295ms var(--ease-out) 350ms both;
 }
 .vt-cv-say {
