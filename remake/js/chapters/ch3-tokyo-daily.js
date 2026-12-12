@@ -43,6 +43,8 @@ import { questionVisitDue, playQuestionVisit, finaleAtVisit, playFinale } from "
 import { runMukaiShift, loadMukaiShift, mukaiShiftPayText, MUKAI_SHIFT_STAMINA } from "./tokyo-mukai.js";
 import { addRoamerSpots, addRoamerShops } from "../daily/roamers.js";
 import { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday } from "../minigames/tetsuko-time.js";
+import { tetsukoDropIn } from "../minigames/tetsuko-model.js";
+import { tetsukoBackdoorText } from "../minigames/tetsuko-shop.js";
 import { chainStageAt } from "./visit-chains.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
@@ -636,9 +638,17 @@ async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds = nul
     ...trials.map(trial => ({ label: `作業台で${trial.label}（時間は進まない）`, value: `trial:${trial.id}` })),
     ...chainOptions("mukai"),
   ];
+  const choices = options.map((option, index) => ({ ...option, test: `tokyo-mukai-${index}` }));
+  const cat = tetsukoDropIn(owner);
+  if (cat) choices.splice(choices.findIndex(item => item.value === "outing:mukai_help") + 1, 0, cat);
   const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。",
-    options: [...options.map((option, index) => ({ ...option, test: `tokyo-mukai-${index}` })), { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
+    options: [...choices, { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
   if (!pick || state !== owner) return unused;
+  if (pick === "tetsuko" && cat) {
+    await keepDailyHud(() => visitTetsuko(owner));
+    if (state === owner && tetsukoPlayedToday(owner)) save();
+    return unused;
+  }
   const [kind, id] = pick.split(":");
   let result = unused;
   if (kind === "trial") {
@@ -726,11 +736,10 @@ async function readMashiroBond(kind, staminaGuard, owner) {
  * 「てつこといっしょ」: 来訪4回未満なら既存の段階会話を先に読み（関係進展の正本）、ふれあいの画面へ。
  * 「少し構っていく（短く）」: これまでどおり台本だけ読む（懐いた後の巡回3本もこちらで読める）。
  * どちらも同じ確定点 settleTetsukoTime を通る（回復12・来訪+1・_tetsuko_time）。同じ mukai 訪問で裏口は一度しか
- * のぞかないうえ、訪問キーで二重の確定を止める。好感度・能力・お金・時間は動かさない。
+ * のぞかないうえ、訪問キーで二重の確定を止める。好感度・能力・時間は動かさない。買い物分だけ支払う。
  */
 async function offerTetsuko(owner) {
-  const outing = outingById("tetsuko");
-  if (!outing) return;
+  if (!outingById("tetsuko")) return;
   if (tetsukoPlayedToday(state)) {
     await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、てつこはベンチで休んでいる。今日はもう遊んだので、また明日にしよう。",
       options: [
@@ -739,13 +748,18 @@ async function offerTetsuko(owner) {
       ] });
     return;
   }
-  const pick = await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、看板猫のてつこがベンチで丸くなっている。",
+  const pick = await modal({ title: "裏口のてつこ", body: tetsukoBackdoorText(owner),
     options: [
       { label: "てつこといっしょ", value: "game", test: "tokyo-tetsuko-game", primary: true },
       { label: "少し構っていく（短く）", value: "care", test: "tokyo-tetsuko-yes" },
       { label: "今日はそっとしておく", value: null, test: "tokyo-tetsuko-no" },
     ] });
   if (!pick || state !== owner) return;
+  await visitTetsuko(owner, pick);
+}
+
+async function visitTetsuko(owner, pick = "game") {
+  const outing = outingById("tetsuko");
   if (!await hearTetsukoName(owner, id => readPlain(id, "bg_mukai_backdoor", owner)) || state !== owner) return;
   const visitKey = tetsukoVisitKey(state);
   if (pick === "game") { await playTetsukoTime(outing, visitKey, owner); return; }

@@ -22,6 +22,7 @@ const count = (event) => bus.namespace.listenerCount(event);
 const beforeRebind = [];
 const dependencies = {
   "../core/city-locations.js": { HOME_CITY_EN: "Yuzugaya", currentCity: undefined },
+  "../core/portrait-mode.js": { portraitOnly: () => false },
   "../core/util.js": { el: () => ({ append() {} }), yen: undefined, sleep: undefined },
   "../core/ui.js": {
     layers: { hud: { replaceChildren: () => beforeRebind.push(hudEvents.map(count)) } },

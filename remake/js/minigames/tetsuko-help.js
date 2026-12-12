@@ -11,7 +11,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "hand", name: "なでる", text: "てつこをなでる。お気に入りの場所は日替わり。" }),
     Object.freeze({ icon: "teaser", name: "じゃらし", text: "指で動かす。飛びつかれたら、止めても引いてもいい。" }),
     Object.freeze({ icon: "brush", name: "ブラシ", text: "てつこをなぞる。ムカイさんに教わると使える。" }),
-    Object.freeze({ icon: "treat", name: "おやつ", text: "1日に1回あげられる。" }),
+    Object.freeze({ icon: "treat", name: "おやつ", text: "てつこに1日1回あげられる。" }),
   ]) }),
   Object.freeze({ title: "画面のしるし", rows: Object.freeze([
     // ごきげん（その日のハート）は上がり下がりする。なかよし（肉球）は来訪をまたいで溜まり、減らない。
@@ -24,19 +24,24 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "photo", name: "撮影", text: "てつこはハート3つで撮れる。黒猫は直接タップ。" }),
     Object.freeze({ icon: "decor", name: "もようがえ", text: "物を置く。置いた物は、タップでてつこを誘える。" }),
     Object.freeze({ icon: "book", name: "てつこ手帳", text: "しぐさと写真が残る。探すしぐさも選べる。" }),
-    Object.freeze({ icon: "back", name: "帰る", text: "遊びを切り上げて裏口を出る。" }),
+    Object.freeze({ icon: "back", name: "帰る", text: "いつでも日常に戻れる。買い物の精算もこの時に。" }),
   ]) }),
 ]);
 
 export const HELP_NOTE = "なかよしは次の日に引き継がれる。節目で、てつこが何かを置いていく。";
 
+const FOOD_HELP = Object.freeze([
+  Object.freeze({ id: "food", icon: "treat", name: "置きごはん", text: "買っておくと、次に地元の知り合いに似た猫が来る。" }),
+  Object.freeze({ id: "stock", icon: "watch", name: "買い置き", text: "何日空いても、裏口をのぞいた日に一食ずつ。" }),
+]);
 export const VISITOR_HELP = Object.freeze({
   open: Object.freeze({ title: "裏口の猫", rows: Object.freeze([
-    Object.freeze({ id: "friends", icon: "paw", name: "猫たち", text: "てつこの風格に引かれ、小物やなかよしで猫が遊びに来る。" }),
+    ...FOOD_HELP,
+    Object.freeze({ id: "friends", icon: "paw", name: "猫たち", text: "無料の小皿でも、翌日は猫が遊びに来やすい。" }),
   ]) }),
   known: Object.freeze({ title: "裏口の猫", rows: Object.freeze([
+    ...FOOD_HELP,
     Object.freeze({ id: "friends", icon: "paw", name: "猫たち", text: "好きな小物や、なかよしで来やすい。タップして見よう。" }),
-    Object.freeze({ id: "food", icon: "treat", name: "明日のごはん", text: "帰りにごはんを置くと、次の日に猫が来やすい。" }),
   ]) }),
 });
 
@@ -51,8 +56,7 @@ export const VISITOR_HELP = Object.freeze({
  * @param {() => void} p.onClose 閉じる
  */
 export function helpCard({ el, icon, mood = "", visitors = false, onReplay, onClose }) {
-  const extra = visitors === "open" ? VISITOR_HELP.open : visitors ? VISITOR_HELP.known : null;
-  const groups = extra ? [...HELP, extra] : HELP;
+  const groups = [...HELP, visitors === true ? VISITOR_HELP.known : VISITOR_HELP.open];
   return el("div.tt-help-card", [
     el("header.tt-help-head", [el("h3", { text: HELP_TITLE }), mood ? el("p.tt-help-mood", { dataset: { test: "tetsuko-help-mood" }, text: mood }) : null,
       onReplay ? el("button.btn.small.tt-help-replay", { type: "button", text: "説明を聞く", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }) : null,

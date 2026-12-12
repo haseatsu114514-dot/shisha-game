@@ -234,8 +234,10 @@ check("djUrl passes the player's best total for the set only when there is one (
   assert.equal(new URL(dj.djUrl(1, { best: 0 })).searchParams.get("best"), "0");
   for (const bad of [null, undefined, -1, 101, NaN, "x"]) assert.equal(new URL(dj.djUrl(1, { best: bad })).searchParams.get("best"), null, String(bad));
 });
-check("djUrl passes the phone density only when asked", () => {
-  assert.equal(new URL(dj.djUrl(1)).searchParams.get("phone"), null);
-  assert.equal(new URL(dj.djUrl(1, { phone: true })).searchParams.get("phone"), "1");
+check("all devices use the same portrait DJ page; monitor headphones still widen the entry window", () => {
+  const url = new URL(dj.djUrl(1, { phone: true, phones: true }));
+  assert.equal(url.searchParams.get("phone"), null);
+  assert.equal(url.searchParams.get("layout"), null);
+  assert.equal(url.searchParams.get("phones"), "1");
 });
 console.log(`DJ club: ${groups} groups PASS`);

@@ -3,3 +3,5 @@
 流水の 0.55〜2.25 秒から水はねの音を残し、中低域を足してボトルの中で水と泡が弾ける響きにした。末尾と先頭を 80 ms クロスフェードした 24 kHz モノラルのループを使う。開閉音はゲーム内で合成する。
 
 FFmpeg、NumPy、SciPy が入った環境で `python3 asset_sources/music/faucet/build.py` を実行すると、`assets/audio/se/faucet_flow.wav` を再生成できる。
+
+`remake/astra.html` の試遊用には、同じ CC0 録音から `assets/audio/se/astra_water/` の3音を作成した。注水の `fill.wav` は広帯域の水はねに瓶の共鳴を重ね、`spill.wav` は傾けたときに空気が入る不規則な水音を加えた。両方とも 24 kHz モノラルのループで、水位と傾きに応じて再生速度・音量を変える。`drops.wav` は原音末尾の滴に短い残響を加えた。上記の本編用生成スクリプトとは別の音源。

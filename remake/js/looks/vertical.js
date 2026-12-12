@@ -1,12 +1,13 @@
 // 縦画面「煙の舞台」（C案）の様式（2026-11-27 オーナー「第1章を今日作った縦UIで作って」・要望台帳 VPN）。
 // 試作 remake/previews/portrait-stage/ で詰めた縦の画面（上に絵・真ん中にテロップ・下に補助ボタンの段と大きなパッド）で、本編の第1章を遊ぶ。
-// 作り: 本編の画面（#stage・1280×720）は動かしたまま見えなくし、その内容を縦の外枠へ写して、押す・選ぶは本編へ中継する。
+// 通常起動では縦の外枠を表示する間、#stage のレイアウトと描画を止める。操作は各場面のコマンドか共通の部品へ渡す。
 // 進行・判定・報酬・保存は本編のまま。
 // 写す場面: タイトル・会話と返事・登場カットイン（縦のポスター）・地図・tonari の行動選びなどのボタンの画面・確かめの小窓・
 //   MENU・LIME・設定・セーブ／ロード・LOG・店・章のクリア（シート）・場面転換や日付の札などの覆い・
 //   シーシャ作りのうち縦の画面がある工程（作る場面。いまは水入れ・詰め方・穴あけ・炭焼き・蒸らし時間・VPN30・VPN31。vertical/craft.js の登録表）。
 // 大会の会場会話・投票・幕間・表彰は本編の演出で進める。
 // 専用の外枠がない場面では本編の操作部品を縦長の舞台に表示する。
+import { usePortraitRenderer } from "../core/portrait-mode.js";
 import { state } from "../core/state.js";
 import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
@@ -64,7 +65,7 @@ export async function setActive(on) {
 }
 
 function syncOrientation() {
-  if (!query.matches) session ??= start();
+  if (!query.matches || usePortraitRenderer()) session ??= start();
   else {
     session?.stop();
     session = null;
@@ -103,13 +104,14 @@ function portraitScene(own, frontMotion) {
   // シーシャ作り: 作業台の今の工程に縦の画面があれば、作る場面として写す（会話・写せる小窓が上に出ている間と、画面の一番上の小窓の間は除く）
   if (found.kind !== "scene" && !topDialogOpen() && craftOpen()) found = { kind: "scene", name: "craft" };
   // 地図のピンが現れる演出・地図の上のスロットの間も、地図のまま写す
-  if (found.kind === "none" && document.querySelector("#screen > .map:not(.done) .map-pins > .spot-pin") && !document.getElementById("modal")?.classList.contains("show")
+  if (found.kind === "none" && document.querySelector("#screen > .map[data-vertical-map]:not(.done), #screen > .map:not(.done) .map-pins > .spot-pin") && !document.getElementById("modal")?.classList.contains("show")
     && !document.querySelector("#fx > :is(.gboard, .reel-intro, .kuji-overlay)")) found = { kind: "scene", name: "map" };
   return found;
 }
 
 function start() {
   const root = document.documentElement;
+  if (usePortraitRenderer()) root.dataset.vtOnly = "on";
   root.dataset.vt = "on"; // 本編の会話の箱を縦のテロップと同じ比にする（css/look-vertical.css）
   refreshPortraits();
   let scene = null, sceneName = "";
@@ -442,6 +444,7 @@ function start() {
       motionLayer.unmount();
       root.removeAttribute("data-vt-native");
       delete window.__verticalLook;
+      delete root.dataset.vtOnly;
       delete root.dataset.vt;
       delete root.dataset.vtLoading;
       refreshPortraits();
