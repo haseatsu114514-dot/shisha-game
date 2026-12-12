@@ -34,7 +34,7 @@ async function dismissTutorial(page, touch = false) {
 async function checkBooth(page) {
  const boxes=await page.evaluate(async()=>{
   await document.fonts.ready;
-  const selectors=['#dj-stage','.floor','.console','.navi','.mixer','#crossfader','#fx-roll','#fx-echo',
+  const selectors=['#dj-stage','.floor','.console','.navi','.mixer','#crossfader','#fx-flanger','#fx-echo',
    ...['a','b'].flatMap(key=>['#deck-'+key,'#deck-'+key+' .lcd','#platter-'+key,'#play-'+key])];
   return Object.fromEntries(selectors.map(selector=>[selector,document.querySelector(selector).getBoundingClientRect().toJSON()]));
  });
@@ -45,7 +45,9 @@ async function checkBooth(page) {
   assert(r.width>0&&r.height>0&&r.top>=-1&&r.left>=-1&&r.bottom<=height+1&&r.right<=width+1,
     selector+' inside '+width+'×'+height+': '+JSON.stringify(r));
  }
- assert(floor.height>=stage.height*.15&&floor.bottom<=booth.top+1,'crowd above the booth');
+ assert(floor.height>=stage.height*.21&&floor.bottom<=booth.top+1,'crowd above the booth');
+ assert(booth.height<=stage.width*1.41,'the compact booth leaves the top of the screen to the crowd');
+ if(width===390&&height===844)assert(floor.height>=295,'room for the lights and both rows of dancers');
  const waves=boxes['.navi'],mixer=boxes['.mixer'],fader=boxes['#crossfader'];
  assert(waves.top>=booth.top-1&&mixer.bottom<=booth.bottom+1,'guidance and mixer in the booth');
  assert(fader.width>=stage.width*.8&&fader.height>=50&&fader.width>fader.height*3,'wide horizontal crossfader');
@@ -58,18 +60,21 @@ async function checkBooth(page) {
   for (const r of [lcd,jog,play]) assert(r.left>=deck.left-1&&r.right<=deck.right+1&&r.top>=deck.top-1&&r.bottom<=deck.bottom+1,'controls inside deck '+key);
  }
  assert(boxes['#platter-a'].right<=boxes['#platter-b'].left,'both platters visible side by side');
- const pads=['#play-a','#fx-roll','#fx-echo','#play-b'].map(key=>boxes[key]);
+ const pads=['#play-a','#fx-flanger','#fx-echo','#play-b'].map(key=>boxes[key]);
  for (const [i,r] of pads.entries()){
   assert(r.width>=44&&r.height>=44,'play and effect pads are at least 44px');
   if(i) assert(pads[i-1].right<=r.left+1,'pads are separate targets');
  }
 }
 
-// Hold the pad through at least one repeat using real pointer input. Both decks must
+// Hold the pad for at least half a beat using real pointer input. Both decks must
 // keep their place on the beat grid while the output changes under the player's hand.
 async function holdEffects(page,touch,errors) {
  const cdp=touch?await page.context().newCDPSession(page):null;
- for(const name of ['roll','echo']){
+ for(const name of ['flanger','echo']){
+  const pad=page.locator('#fx-'+name);
+  assert.equal(await pad.textContent(),name.toUpperCase());
+  assert(await pad.evaluate(el=>el.scrollWidth<=el.clientWidth+1),name+' fits the pad');
   const r=await page.locator('#fx-'+name).boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const before=await snap(page);
   assert.equal(before.effect,null);
@@ -79,12 +84,14 @@ async function holdEffects(page,touch,errors) {
   await page.waitForTimeout(320);
   const held=await snap(page);
   assert.equal(held.effect,name);
+  assert.equal(await pad.getAttribute('aria-pressed'),'true');
   assert(held.beats[0]>before.beats[0]&&held.beats[1]===0,'music advances with deck B still waiting');
   assert.equal(held.cue.start,before.cue.start);
   assert.equal(held.mix,before.mix);
   if(touch) await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   else await page.mouse.up();
   await until(page,name+' released',s=>s.effect===null,errors);
+  assert.equal(await pad.getAttribute('aria-pressed'),'false');
  }
  await cdp?.detach();
 }
@@ -95,14 +102,28 @@ try{
   await page.addInitScript(()=>{window.__djTestFrames=0;const count=()=>{window.__djTestFrames++;requestAnimationFrame(count);};requestAnimationFrame(count);});
   const press=async id=>{if(kind==='pc')await page.locator('#'+id).click();else await page.locator('#'+id).tap();};
   await page.goto(url);
-  await dismissTutorial(page,kind!=='pc');
+  await page.locator('#title-start').waitFor();
+  assert(await page.locator(tutorial).isHidden(),'the player chooses whether to take the tutorial');
+  assert.equal(await page.locator('#title-set').textContent(),'SET 1');
+  assert.equal(await page.locator('#title-label').textContent(),'入門・ズレなし');
+  assert.equal(await page.locator('#title-best').textContent(),'');
+  assert(await page.locator('#title-exit').isHidden(),'only embedded sets can exit to the host');
+  assert.equal((await snap(page)).state,'not-started');
+  for(const selector of ['#play-a','#crossfader','#help','#restart']) {
+   assert(await page.locator(selector).evaluate(el=>!!el.closest('[inert]')),selector+' is blocked behind the title');
+  }
+  await page.screenshot({path:path.join(out,`title-${kind}.png`),animations:'disabled'});
+  await press('title-start');
+  assert(await page.locator('#dj-title').isHidden());
+  assert(await page.locator(tutorial).isHidden());
+  assert(await page.locator('#play-a').evaluate(el=>!el.closest('[inert]')));
   // No tempo faders or manual EQ. Nudge buttons correct a slip alongside the jog wheels.
   assert.equal(await page.locator('.stage-btn,header,[data-nudge],[data-nudge-ms],#judge-btn,#offset,#volume,#cue-a,#cue-b,#start,#pause,#mute,#sync,#pitch-a,#pitch-b,.pitch-col,#lock-a,#lock-b').count(),0);
   assert.equal(await page.locator('input[type=range]').count(),1,'the crossfader is the only fader');
   assert(await page.locator('#exit').isHidden(),'← 戻る only when opened from the game (?embed=1 in a frame)');
   assert.equal(await page.locator('.eq input').count(),0,'EQ knobs are decorative');
-  assert.equal(await page.locator('#track-a').textContent(),'Dance Monster');assert.equal(await page.locator('#track-b').textContent(),'Digital Lemonade');
-  assert((await page.locator('main').textContent()).includes('CC BY 4.0'));
+  assert.equal(await page.locator('#track-a').textContent(),'Funky House');assert.equal(await page.locator('#track-b').textContent(),'Sewer Nightclub');
+  assert((await page.locator('main').textContent()).includes('CC0 1.0'));
   assert.equal((await snap(page)).state,'not-started');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await checkBooth(page);
   // The common tutorial explains the same four actions as the step lamps.
@@ -131,7 +152,7 @@ try{
   const retry = page.locator('#retry-audio');
   assert(await retry.isHidden());
   if (kind === 'pc') {
-   const track = '**/assets/audio/dj/*dance-monster.mp3';
+   const track = '**/assets/audio/dj/funkyHouse.mp3';
    await page.route(track, route => route.fulfill({contentType:'audio/mpeg', body:'invalid audio'}), {times:1});
    await press('play-a');
    await retry.waitFor();
@@ -232,7 +253,12 @@ try{
    // hint and arrows are read in the same snapshot (the same frame): asking the page again a moment later raced the moving band on slow CI machines
    if(!onLine&&s.hint==='いい感じ、そのまま'){onLine=true;assert.equal(s.arrows,false,'no arrows while the cap rides the band');}
    const target=s.guide==null?s.mix:s.guide,diff=target-s.mix;
-   if(kind==='pc'){if(Math.abs(diff)>.03)await fader.press(diff>0?(diff>.12?'PageUp':'ArrowRight'):(diff<-.12?'PageDown':'ArrowLeft'));}
+   if(kind==='pc'){
+    // PageUp advances 0.1 while a single arrow key only moves 0.005 per browser round trip.
+    // Land on B as the final beat approaches, even when a busy renderer slows the input loop.
+    if(target>.95&&s.mix<1)await fader.press('End');
+    else if(Math.abs(diff)>.03)await fader.press(diff>0?(diff>.08?'PageUp':'ArrowRight'):(diff<-.08?'PageDown':'ArrowLeft'));
+   }
    else if(Math.abs(diff)>.06)await page.touchscreen.tap(fr.x+thumb/2+Math.min(1,target+.02)*(fr.width-thumb),fr.y+fr.height/2);
    if(!mixed&&s.mix>.8){mixed=s;assert(await page.locator('#led-autoeq').evaluate(e=>e.classList.contains('on')),'AUTO EQ lamp while A\'s lows are cut');}
    if(!comboText&&s.fader?.combo>=4){await page.waitForTimeout(40);comboText=await page.locator('#combo').textContent();}
@@ -241,7 +267,7 @@ try{
   assert(mixed,'the fader rode past 0.8 during the 8 bars');assert.match(comboText,/^COMBO \d+$/,'combo counter on the fader');assert(onLine,'the hint said the cap was on the band');
   // Transition end: scored toast, A leaves the air and empties, then the 選曲 cards appear over deck A.
   const done=await until(page,'transition',s=>s.transitions.length>=1,errors,20000,100);
-  const t=done.transitions[0];assert.equal(t.to,'digitalLemonade');assert.equal(t.parts[0],100,'SET 1: nothing slips');assert.deepEqual([t.drifts,t.fixes],[0,0]);assert(t.parts[2]>=85,`fader ${t.parts[2]} follow ${t.follow}`);assert(t.combo>=16,`combo ${t.combo}`);assert(['S','A'].includes(t.rank),t.rank);
+  const t=done.transitions[0];assert.equal(t.to,'sewerNightclub');assert.equal(t.parts[0],100,'SET 1: nothing slips');assert.deepEqual([t.drifts,t.fixes],[0,0]);assert(t.parts[2]>=85,`fader ${t.parts[2]} follow ${t.follow}`);assert(t.combo>=16,`combo ${t.combo}`);assert(['S','A'].includes(t.rank),t.rank);
   assert.deepEqual(done.playing,[false,true]);assert.equal(done.master,1);assert.equal(done.cue,null);assert.equal(done.phase,'select');assert.equal(done.tracks[0],null);assert(done.floor>.5);
   assert.equal(await page.locator('#toast').evaluate(e=>e.textContent.length>0),true,'transition toast');assert.equal(await page.locator('#toast .medal.stamp').count(),1,'the rank is stamped on (DJF05)');assert.equal(done.fx.lastSfx,'transition');
   assert.equal(await page.locator('#indicator-a').textContent(),'EMPTY');assert.equal(await page.locator('#track-a').textContent(),'— 選曲中 —');assert.equal(await page.locator('#set-progress').textContent(),'2 / 3');
@@ -263,9 +289,14 @@ try{
   assert(await page.locator('#pick').isHidden());assert.equal(await page.locator('#indicator-a').textContent(),'STANDBY');assert.equal(picked.preview,null,'the pick stops the preview');
   assert.match(await page.locator('#toast').textContent(),/[◎○△]/,'the pick is rated');
   assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0,'set result only after the last transition');
-  // Restart rebuilds a fresh set without a page reload.
+  // Back to the title stops the music and clears the old performance. The tutorial is available again.
   await press('restart');const fresh=await until(page,'restart',s=>!s.running&&s.transitions.length===0,errors);assert.deepEqual(fresh.playing,[false,false]);assert.equal(fresh.voices,0);near(fresh.floor,.5);
-  assert(await page.locator(tutorial).isHidden(),'DJF08: the tutorial does not come back on a retry');assert.match(await page.locator('#coaching').textContent(),/左の ▶ を押して/);
+  assert(await page.locator('#dj-title').isVisible());assert(await page.locator(tutorial).isHidden());
+  assert.equal(fresh.state,'not-started');assert.equal(fresh.mix,0);assert.equal(fresh.result,null);assert.deepEqual(fresh.fx,ready.fx);
+  await press('title-tutorial');await dismissTutorial(page,kind!=='pc');
+  assert(await page.locator('#dj-title').isHidden());
+  assert.equal((await snap(page)).state,'not-started');
+  assert.match(await page.locator('#coaching').textContent(),/左の ▶ を押して/);
   assert.deepEqual(errors,[]);
   await page.screenshot({path:path.join(out,`visual-${kind}.png`),fullPage:true});
   results.push({kind,ready,started,entered,mixed,done,picked,passed:true,limits:'Real WebAudio/UI only; physical listening/capture excluded'});await context.close();
@@ -275,7 +306,10 @@ try{
  {
   const context=await browser.newContext({viewport:screens.pc}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__djTestFrames=0;const count=()=>{window.__djTestFrames++;requestAnimationFrame(count);};requestAnimationFrame(count);});
-  await page.goto(url.replace('set=1','set=2'));await dismissTutorial(page);assert.equal(await page.locator('#set-name').textContent(),'SET 2');await page.locator('#play-a').click();
+  await page.goto(url.replace('set=1','set=2'));
+  assert.equal(await page.locator('#title-set').textContent(),'SET 2');
+  assert.equal(await page.locator('#title-label').textContent(),'本命・たまにズレる');
+  await page.locator('#title-start').click();assert.equal(await page.locator('#set-name').textContent(),'SET 2');await page.locator('#play-a').click();
   const ride=s=>page.evaluate(v=>{const f=document.getElementById('crossfader');f.value=String(v);f.dispatchEvent(new Event('input',{bubbles:true}));},s.progress>=.97?1:s.guide??0);
   let s,slip=null;const deadline=Date.now()+60000;
   for(;;){
@@ -312,7 +346,9 @@ try{
  {
   const context=await browser.newContext({viewport:screens.pc}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__djTestFrames=0;const count=()=>{window.__djTestFrames++;requestAnimationFrame(count);};requestAnimationFrame(count);});
-  await page.goto(url+'&best=70&feel=afterglow.ms:6000,afterglow.countUp:500');await dismissTutorial(page);await page.locator('#play-a').click();
+  await page.goto(url+'&best=70&feel=afterglow.ms:6000,afterglow.countUp:500');
+  assert.match(await page.locator('#title-best').innerText(),/^BEST\s+70$/);
+  await page.locator('#title-start').click();await page.locator('#play-a').click();
   let s;const deadline=Date.now()+110000;
   for(;;){
    s=await snap(page);assert(Date.now()<deadline,`the set did not finish: ${JSON.stringify({phase:s.phase,transitions:s.transitions.length})}`);
@@ -340,7 +376,14 @@ try{
   // 「もう一度」: the first track is back on at once, no tutorial, the best carries over
   await page.locator('#again').click();const again=await until(page,'again',x=>x.running&&x.phase==='cue',errors);
   assert.deepEqual(again.playing,[true,false]);assert.equal(again.transitions.length,0);assert.equal(again.cue.start,16);assert.equal(again.best,Math.max(70,s.result.total));near(again.floor,.5);
+  assert(await page.locator('#dj-title').isHidden());
   assert(await page.locator(tutorial).isHidden());assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0);
+  await page.locator('#restart').click();
+  assert.equal((await page.locator('#title-best').innerText()).replace(/\s+/g,' '),'BEST '+again.best);
+  await page.goto(url+'&shot=1');
+  assert(await page.locator('#dj-title').isHidden());assert(await page.locator(tutorial).isHidden());
+  assert(await page.locator('#play-a').evaluate(el=>!el.closest('[inert]')));
+  assert.match(await page.locator('#coaching').innerText(),/左の ▶ を押して/);
   assert.deepEqual(errors,[]);results.push({kind:'whole-set',result:s.result,goal,passed:true});await context.close();
  }
  fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({url,results},null,2));console.log('DJ set PC/touch/reduced WebAudio/UI PASS; no physical listening/video claim');

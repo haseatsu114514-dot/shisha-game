@@ -1,3 +1,4 @@
+import { portraitOnly } from "../core/portrait-mode.js";
 import { HOME_CITY_EN, currentCity } from "../core/city-locations.js";
 // 日常パートの常時表示（日付・時間帯・所持金・体力・スマホ・MENU）。
 // 「次の大会まで あと◯日」は左上カードに出さない（#3033・オーナー指示 2026-11-09。ラベルが印に
@@ -80,6 +81,13 @@ function scheduleRecovery() {
 }
 
 // 地図で行き先を選んでいる間だけ、M キーで MENU を開く（MENU の中では M・Esc で閉じる）。
+// 地図と行動選びの縦ボタンには現在の章の操作を直接渡す。
+export function useHudAction(id) {
+  if (!layers.hud.classList.contains("show")) return;
+  if (id === "menu") handlers.menu?.();
+  else if (id === "lime") handlers.phone?.();
+}
+
 let menuKey = false;
 function installMenuKey() {
   if (menuKey) return;
@@ -94,7 +102,7 @@ function installMenuKey() {
     const button = layers.hud.querySelector(".hud-menu");
     if (!button) return;
     e.preventDefault();
-    button.click();
+    if (portraitOnly()) useHudAction("menu"); else button.click();
   });
 }
 
@@ -107,6 +115,7 @@ export function initHud(h) {
   clearTimeout(recoveryTimer);
   pendingRecovery = null;
   handlers = { ...handlers, ...h };
+  const direct = portraitOnly();
   dom = {
     area: el("div.dc-area", { text: HOME_CITY_EN }),
     dayLabel: el("span.dc-day-label", { text: "日付" }),
@@ -117,7 +126,7 @@ export function initHud(h) {
     // 所持金・大会まで・体力のラベルは文字を残し（読み上げ・説明用）、画面では ¥・🏆・♥ の印に置き換える（CSS・#2853）
     leftLabel: el("span.dc-label", { text: "次の大会まで" }),
     stamina: el("div.hud-stamina", [el("span.dc-label", { text: "体力" }), el("div.hud-stamina-meter", { style: { flex: `0 0 ${HUD_GAUGE_WIDTH}px` } }, [el("i.hud-bar", [el("span.gauge-track", [el("b")])])])]),
-    phone: el("button.hud-lime", { title: "LIME", "aria-label": "LIME", dataset: { test: "hud-phone" }, onclick: () => handlers.phone?.() }, [el("span", { text: "LIME" }), el("em.badge")]),
+    phone: el(direct ? "span.hud-lime" : "button.hud-lime", { title: "LIME", "aria-label": "LIME", dataset: { test: "hud-phone" }, onclick: direct ? null : () => handlers.phone?.() }, [el("span", { text: "LIME" }), el("em.badge")]),
     // 経験値と次のレベルまで（SPEC 6.1a）。置き場所は情報カードの体力の下（REPORT P4・R5）
     exp: el("div.hud-exp", { hidden: true, dataset: { test: "hud-exp" } }, [
       el("span.hx-lv"), el("i.hud-bar.hx-bar", [el("b.hx-settled"), el("b.hx-today")]), el("small.hx-left"),
@@ -128,7 +137,7 @@ export function initHud(h) {
     hidane: el("em.hidane-badge", { hidden: true, dataset: { test: "hud-hidane" } }),
     // まだ受け取っていないアワードのご褒美の数。LIME の未読と同じ赤丸に数字（2026-12-04 オーナー「メニューに達成した数がlimeとかみたいに1とか2とか」）
     award: el("em.award-badge", { hidden: true, dataset: { test: "hud-award" } }),
-    menu: el("button.hud-menu", { title: "MENU（M）", "aria-label": "MENU", dataset: { test: "hud-menu" }, onclick: () => handlers.menu?.() }, [el("i"), el("span", { text: "MENU" })]),
+    menu: el(direct ? "span.hud-menu" : "button.hud-menu", { title: "MENU（M）", "aria-label": "MENU", dataset: { test: "hud-menu" }, onclick: direct ? null : () => handlers.menu?.() }, [el("i"), el("span", { text: "MENU" })]),
   };
   dom.menu.append(dom.hidane, dom.award);
   const moneyRow = el("div.dc-row.money", { title: "所持金" }, [el("span.dc-label", { text: "所持金" }), dom.money]);
@@ -150,7 +159,7 @@ export function initHud(h) {
     // 所持金が動いたらコインの音（バイト代・手当・賞金・買い物・運賃など全部ここを通る）。
     // 続けて動く時や、店の売り買いが自分でも SE.money を呼ぶ時は、音の側（audio.js の minGap）が1回にまとめる。
     SE.money();
-    if (!dom) return;
+    if (!dom || direct) return;
     const pop = el(`div.money-pop${delta < 0 ? ".minus" : ""}`, { text: `${delta > 0 ? "+" : "−"}${yen(Math.abs(delta))}` });
     dom.moneyRow.append(pop);
     setTimeout(() => pop.remove(), 1400);

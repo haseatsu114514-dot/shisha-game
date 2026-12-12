@@ -40,7 +40,7 @@ const djFrame = async page => {
   await page.locator(t("dj-frame")).waitFor();
   for (let i = 0; i < 100; i++) {
     const frame = page.frames().find(f => /previews\/dj\/index\.html/.test(f.url()));
-    if (frame && await frame.locator("#exit").isVisible().catch(() => false)) return frame; // app.mjs が埋め込みと判定して出すまで待つ
+    if (frame && await frame.locator("#title-exit").isVisible().catch(() => false)) return frame; // app.mjs が埋め込みと判定して出すまで待つ
     await page.waitForTimeout(50);
   }
   throw new Error("DJ frame did not load");
@@ -107,12 +107,16 @@ await suite("dj-club", async check => {
     await page.locator(t("dj-set-1")).tap();
     await page.locator('#stage[data-portrait-scene="dj"]').waitFor();
     const frame = await djFrame(page);
-    await frame.locator(t("activity-tutorial-skip")).tap();
+    assert.equal(await frame.locator("#title-best").textContent(), "");
+    await frame.locator("#title-start").tap();
+    assert(await frame.locator("#dj-title").isHidden());
+    assert(await frame.locator(t("activity-tutorial")).isHidden());
     assert(await frame.locator("#exit").isVisible(), "← 戻る is shown when opened from the game");
     let s = await snap(frame);
     assert.equal(s.embedded, true); assert.equal(s.set, 0); assert.equal(s.volume, 0, "follows the game's BGM volume (0 in this test)"); assert.equal(s.muted, false);
     const box = await page.locator(t("dj-frame")).boundingBox(), stage = await page.locator("#stage").boundingBox();
     assert(Math.abs(box.width - stage.width) < 2 && Math.abs(box.height - stage.height) < 2, "DJ covers the game stage");
+    assert(Math.abs(box.x - stage.x) < 2 && Math.abs(box.y - stage.y) < 2, "DJ stays aligned after the club menu scrolls");
     assert.deepEqual(await frame.evaluate(() => ({ width: innerWidth, height: innerHeight })), phone.viewport, "DJ receives the phone's actual viewport");
     assert.equal(new URL(frame.url()).searchParams.get("layout"), null, "the host does not select a DJ layout");
     // The DJ really runs inside the game: ▶ A starts the set.
@@ -142,6 +146,15 @@ await suite("dj-club", async check => {
     assert.match(await page.locator(t("venue-host-yoru")).innerText(), /おかえり/);
     assert(!(await page.locator(t("dj-set-2")).isDisabled()), "SET 2 opens after SET 1");
     assert.match(await page.locator(t("dj-set-1")).innerText(), /自己ベスト A・84点 · 1回/);
+
+    // 再訪時はタイトルにも自己ベストが載る。演奏せずにクラブへ戻れば挑戦回数は増えない。
+    await page.locator(t("dj-set-1")).tap();
+    const replay = await djFrame(page);
+    assert.match(await replay.locator("#title-best").innerText(), /^BEST\s+84$/);
+    await replay.locator("#title-exit").tap();
+    await page.locator(t("dj-frame")).waitFor({ state: "detached" });
+    await page.locator(t("dj-club-menu")).waitFor();
+    assert.equal((await get(page)).dj.sets[1].plays, 1);
 
     await page.locator(t("dj-club-back")).click();
     await page.waitForFunction(() => window.__djVisitDone === false);

@@ -40,51 +40,50 @@ function disconnectVoice(voice) {
   voice.meter?.disconnect();
 }
 
-/** The pads act on the stereo mix after the fader and automatic EQ. Neither deck ever stops or seeks.
- * Keep the last half beat in a delay, so even a short pad tap has sound as soon as the pad goes down.
- * ROLL crossfades the delay input from live to its own output. The two weights always add to 1.
- * ECHO sends the same half beat through a second delay, halving the return on every repeat. */
+/** The pads act on the stereo mix after the fader and automatic EQ. Neither deck ever stops or seeks. */
 class BeatFx {
-  constructor(context, output, bpm) {
+  constructor(context, output, master) {
     const gain = value => { const g = context.createGain(); g.gain.value = value; return g; };
-    // An integer number of samples avoids filtering the loop a little more on each turn.
-    const half = Math.round(context.sampleRate * 30 / bpm) / context.sampleRate;
-    // The feedback path reads the previous render block. Budget that block inside the half beat
-    // and add it only to the first pass so every repeat stays on the same grid.
-    const block = (context.renderQuantumSize || 128) / context.sampleRate;
-    this.ready = context.currentTime + half;
     this.active = null;
-    this.input = gain(1); this.dry = gain(1); this.write = gain(1);
-    this.capture = context.createDelay(); this.capture.delayTime.value = block;
-    this.repeat = context.createDelay(); this.repeat.delayTime.value = half - block;
-    this.feedback = gain(0); this.roll = gain(0);
+    this.input = gain(1); this.dry = gain(1);
+    this.input.connect(this.dry); this.dry.connect(output);
+
+    // FLANGER mixes the dry signal with an equal copy swept between 0.5 and 6.5 ms.
+    // One sweep per bar, locked to the master even if resumed halfway through a bar.
+    const now = context.currentTime, phase = mod(beatAt(master, now), 4) * Math.PI / 2;
+    this.sweep = context.createDelay(.01); this.sweep.delayTime.value = .0035;
+    this.depth = gain(.003); this.flanger = gain(0);
+    this.lfo = context.createOscillator(); this.lfo.frequency.value = master.bpm / 240;
+    if (phase) this.lfo.setPeriodicWave(context.createPeriodicWave([0, Math.sin(phase)], [0, Math.cos(phase)]));
+    this.lfo.connect(this.depth); this.depth.connect(this.sweep.delayTime); this.lfo.start(now);
+    this.input.connect(this.sweep); this.sweep.connect(this.flanger); this.flanger.connect(output);
+
+    // ECHO keeps a half beat ready for a short tap. The feedback path reads the previous
+    // render block, so budget that block inside the half beat on subsequent repeats.
+    const half = Math.round(context.sampleRate * 30 / master.bpm) / context.sampleRate;
+    const block = (context.renderQuantumSize || 128) / context.sampleRate;
+    this.repeat = context.createDelay(); this.repeat.delayTime.value = half;
     this.send = gain(0); this.echo = gain(.5);
     this.tail = context.createDelay(); this.tail.delayTime.value = half - block;
-
-    this.input.connect(this.dry); this.dry.connect(output);
-    this.input.connect(this.capture); this.capture.connect(this.write); this.write.connect(this.repeat);
-    this.repeat.connect(this.feedback); this.feedback.connect(this.repeat);
-    this.repeat.connect(this.roll); this.roll.connect(output);
+    this.input.connect(this.repeat);
     this.repeat.connect(this.send); this.send.connect(this.echo);
     this.echo.connect(output); this.echo.connect(this.tail); this.tail.connect(this.echo);
   }
   set(name, now, reset = false) {
-    const roll = name === 'roll', echo = name === 'echo';
-    // If pressed on the very first beat, let the first half beat fill before freezing it.
-    const at = roll ? Math.max(now, this.ready) : now;
+    const flanger = name === 'flanger', echo = name === 'echo';
     const fade = (node, value) => {
       const p = node.gain, from = p.value;
-      p.cancelScheduledValues(now); p.setValueAtTime(from, at);
-      p.linearRampToValueAtTime(value, at + .008);
+      p.cancelScheduledValues(now); p.setValueAtTime(from, now);
+      p.linearRampToValueAtTime(value, now + .008);
     };
-    fade(this.write, roll ? 0 : 1); fade(this.feedback, roll ? 1 : 0);
-    fade(this.roll, roll ? 1 : 0); fade(this.dry, roll ? 0 : echo ? .65 : 1);
+    fade(this.flanger, flanger ? .55 : 0); fade(this.dry, flanger ? .55 : echo ? .65 : 1);
     fade(this.send, echo ? 1 : 0);
-    if (echo || roll || reset) fade(this.echo, echo ? .5 : 0); // leave the tail on a normal release
+    if (echo || flanger || reset) fade(this.echo, echo ? .5 : 0); // leave the tail on a normal release
     this.active = name;
   }
   disconnect() {
-    for (const node of [this.input, this.dry, this.capture, this.write, this.repeat, this.feedback, this.roll, this.send, this.echo, this.tail]) node.disconnect();
+    this.lfo.stop();
+    for (const node of [this.input, this.dry, this.lfo, this.depth, this.sweep, this.flanger, this.repeat, this.send, this.echo, this.tail]) node.disconnect();
   }
 }
 
@@ -105,7 +104,7 @@ export class DJAudio {
   set muted(value) { this._muted = !!value; this.setVolume(this.volume); }
   get fx() { return this.effects?.active ?? null; }
   setFx(name) {
-    if (name !== null && name !== 'roll' && name !== 'echo') return false;
+    if (name !== null && name !== 'flanger' && name !== 'echo') return false;
     if (!this.effects || !this.mix.running || !this.mix.cue || this.muted || !this.volume || this.context.state !== 'running') return false;
     if (this.fx !== name) this.effects.set(name, this.now);
     return true;
@@ -173,7 +172,7 @@ export class DJAudio {
       if (this.context.state !== 'running') throw new Error('音声の開始が許可されませんでした。▶を押してください');
       if (deckId === null) resumeMix(this.mix, this.now);
       else if (!playDeck(this.mix, deckId, this.now)) return false;
-      if (!this.effects && this.context.createDelay) this.effects = new BeatFx(this.context, this.output, this.mix.decks[this.mix.master].bpm);
+      if (!this.effects && this.context.createDelay && this.context.createOscillator) this.effects = new BeatFx(this.context, this.output, this.mix.decks[this.mix.master]);
       for (let id = 0; id < 2; id++) if (this.mix.decks[id].playing && !this.voices[id]) this.spawn(id);
       this.setMix(this.mix.mix); this.setVolume(this.volume);
       return true;

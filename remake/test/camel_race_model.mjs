@@ -6,7 +6,48 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
 
 import { createRace as createChase, step, pilotInput, scoreState, call, whip } from "../camel-astra/model.js";
 
+import { createTraining } from "../camel-astra/training.js";
 import { duelLanes } from "../camel-astra/track.js";
+
+// 実技は入力を待ち、本番の判定で超加速を１回決める。完走や採点には進まない。
+{
+  const lesson = createTraining();
+  const s = lesson.race;
+  function waitForInput(phase) {
+    for (let i = 0; i < 600; i++) if (!lesson.advance(1 / 120)) break;
+    assert.equal(lesson.phase, phase);
+    const snapshot = structuredClone(s);
+    for (let i = 0; i < 120; i++) assert(!lesson.advance(1 / 120));
+    assert.deepEqual(s, snapshot);
+  }
+  lesson.speak();
+  assert.equal(s.badCalls, 0);
+  waitForInput("voice");
+  lesson.speak();
+  lesson.speak();
+  waitForInput("whip");
+  assert.equal(s.perfect, 1);
+  const stamina = s.stamina;
+  whip(s, true);
+  waitForInput("release");
+  assert(s.stamina < stamina);
+  whip(s, false);
+  waitForInput("duel");
+  assert.equal(s.duel.id, "kamal");
+  // 指を離してしまった場合にも押し直して成功できる。
+  for (let attempt = 0; attempt < 3; attempt++) {
+    whip(s, true);
+    waitForInput("duel");
+    assert(lesson.canCall());
+    if (attempt === 2) lesson.speak();
+    whip(s, false);
+    s.boosting = false;
+  }
+  waitForInput("done");
+  assert.equal(s.perfect, 2);
+  assert.equal(s.events.filter(event => event === "breakthrough").length, 1);
+  assert(!s.done && s.finishedAt === null);
+}
 
 // 誰に寄っても、奥からカマル、リーフ、サブール、ハビーバ。ズーム途中も交差しない。
 {

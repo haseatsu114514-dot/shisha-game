@@ -1,10 +1,11 @@
-// Kevin MacLeod tracks (CC BY 4.0, credits in index.html). energy 1..5 = how hard the track pushes the floor (for 選曲).
+// CC0 recordings edited into 32-bar loops. The 50 ms of preroll and 100 ms tail
+// are handles outside the loop. Keep the jacket independent of the audio ID.
 export const TRACKS = {
- danceMonster: {file:'km__dance-monster.mp3',title:'Dance Monster',bpm:120,firstBeat:.006,key:'A minor',camelot:'8A',energy:3,isrc:'USUAN1100272',trimDb:0},
- digitalLemonade: {file:'km__digital-lemonade.mp3',title:'Digital Lemonade',bpm:120,firstBeat:0,key:'C major',camelot:'8B',energy:2,isrc:'USUAN1700010',trimDb:0},
- ravingEnergy: {file:'km__raving-energy.mp3',title:'Raving Energy',bpm:122,firstBeat:.006,key:'F major',camelot:'7B',energy:5,isrc:'USUAN1900013',trimDb:0},
- cutAndDry: {file:'km__cut-and-dry.mp3',title:'Cut and Dry',bpm:122,firstBeat:.006,key:'D minor',camelot:'7A',energy:3,isrc:'USUAN1100852',trimDb:0},
- risingTide: {file:'km__rising-tide-faster.mp3',title:'Rising Tide (faster)',bpm:122,firstBeat:.486,key:'A minor',camelot:'8A',energy:4,isrc:'USUAN1900011',trimDb:5}
+ funkyHouse: {file:'funkyHouse.mp3',title:'Funky House',art:'danceMonster',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
+ sewerNightclub: {file:'sewerNightclub.mp3',title:'Sewer Nightclub',art:'digitalLemonade',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
+ magpie: {file:'magpie.mp3',title:'Magpie',art:'ravingEnergy',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:.1},
+ tranceCity: {file:'tranceCity.mp3',title:'Trance City',art:'cutAndDry',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
+ chronos: {file:'chronos.mp3',title:'Chronos',art:'risingTide',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0}
 };
 // A SET opens with a fixed pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
 // transition the player picks each next track from two candidates (選曲, DJS17). Every track arrives at the playing track's tempo
@@ -14,9 +15,9 @@ export const TRACKS = {
 //   chance = how often a window actually slips (2026-11-25 オーナー「拍のズレを基本発生させない」「皿はズレた時の微調整だけ」・DJR03:
 //   it used to slip on every mix). null = it never slips (SET 1: ▶, the crossfader and the pick only).
 export const SETS = [
- {name:'SET 1',label:'入門・ズレなし',tracks:['danceMonster','digitalLemonade'],count:3,drift:null},
- {name:'SET 2',label:'本命・たまにズレる',tracks:['ravingEnergy','cutAndDry'],count:4,drift:{windows:[[6,20]],size:[.1,.16],chance:.25}},
- {name:'SET 3',label:'上級・ときどきズレる',tracks:['risingTide','danceMonster'],count:4,drift:{windows:[[4,11],[17,25]],size:[.12,.22],chance:.25}}
+ {name:'SET 1',label:'入門・ズレなし',tracks:['funkyHouse','sewerNightclub'],count:3,drift:null},
+ {name:'SET 2',label:'本命・たまにズレる',tracks:['magpie','tranceCity'],count:4,drift:{windows:[[6,20]],size:[.1,.16],chance:.25}},
+ {name:'SET 3',label:'上級・ときどきズレる',tracks:['chronos','funkyHouse'],count:4,drift:{windows:[[4,11],[17,25]],size:[.12,.22],chance:.25}}
 ];
 export const STAGES = SETS; // old name kept for the host (?stage=)
 function emptyTrackData(length, sampleRate, cfg) {
@@ -72,9 +73,9 @@ export function peakAt(track, sec) {return track.peaks[Math.max(0,Math.min(track
 // Standby strip, independent of the playback zoom. Each hex digit is the RMS of
 // 1/160 of the mono track (FFmpeg, 8 kHz), scaled to the strongest bin of the track.
 export const OVERVIEWS = {
-  danceMonster: '6229755328978984cccdbda9ecbca88a88b98c99c8676774dcca9cbaebaca9bb99b9ad97cbbeb9abccca9da896467996644a976224468986b86856a8775699bbcccdcdbaea9debccbbdecf8685332100',
-  digitalLemonade: 'b8c9c9da8989bb99ccbbba9bdc9dcabcab9c8acabcfbbccbcb99cabceabdcbbadbdccaeacac8bba9becbec6aaa776a7a9779ba9889bbaaa8dc9aa989e8bccbaedecb9ccc9cc9bdccdbaacb9aecad7000',
-  ravingEnergy: 'eedeafeeeefeedefeedefdeeefeeeefedededdededffeedfeeedfeeedefeeefedeefeeeeeedeeeedfeeedfeeeefeecefeeeefeeedfeeeeeddeeeddeeedeeeedfeeedfedeeeeedffeeeeeeeeefed70000',
-  cutAndDry: 'bbbaaabbbbaebbaaabbbbbdbbbbabbbbbebbbbbabbbbbdbbbaabbbbbdbbbbaabbbbebbbbbabbbbbdbbbbbabbbbdabbbaabbbbeabbcbbbcbbcdabbab9abbbecdcdcccddcfccdddccddddfbcdccbbdcde0',
-  risingTide: 'fdbbaccbaacdbabadcabaecbbacdbaaddbaaadbabaecbbacdbbbddbabbcbabbdcabaccbbaddbabcccaaaebabadcbbadccbacdbaacdbabaccbbaecbbaccbaacdbbbadbabaebbbacccbacdbaabdbabb900',
+  funkyHouse: 'dffe9dffe9cffe9cefe9bcedbcefa9dcedbceea9dcedbceea9dcedbceeaabcedbceeb9dcedbceea9dcedbcdea9dcedbceea9bcc99ccc9accc99ccc9accc99ccc9accc99ccc9accedbceeb9dcedbcefb9',
+  sewerNightclub: 'a87878baa9a888767678c999899999a766555566dbcb8988bad876689989f97779bacce88878c9dafb899aaacbe977667877c644455599d99888dae9d7666677abfaaa878988e8777665aaf87778ecf7',
+  magpie: '9a9a688aa3ba9a888aa3caaa6bade8dcbfbbaef9cdbc9daba5bcadadacb5baab8b9bd8ccbeabadc8ccaca98ea5bcbb989ed5dcbe989bc5dbab969cc6caab989eb5daad899cb5bbbca98cb5dbbd978dc5',
+  tranceCity: 'bbcbcbaaaa9999a74678acdceccdceccdceccebcbcdceccdceccdceccebcbcdceccddeccddecceccbcddeccddeccdceccebbbcdddcdeeeddeeecdecabcdddcdeeecdeeeddfccacccdcddedcdeddcddbb',
+  chronos: 'cedbcdfebbcbb89bbc9bdcd9abbc9bbcc99ccc9accb89bcc9abddebdccccdddcbbcdcbcccc8ccccbcccc8dbcbacccb8cbbc9ceeddeedbbdbbd9ccbbadddb7aaba8baaa6cccb9defecdeccbdcccbccccb',
 };

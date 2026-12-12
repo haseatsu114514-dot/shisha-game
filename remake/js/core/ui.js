@@ -1,4 +1,5 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
+import { portraitOnly } from "./portrait-mode.js";
 import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
@@ -859,10 +860,15 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
+    const direct = portraitOnly() && !className && typeof body === "string" && !body.includes("<")
+      && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
+    const confirm = o => {
+      if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
+    };
     const backdrop = el("div.modal-backdrop");
     const box = el(`div.modal-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
-    }, [
+    }, direct ? [] : [
       title ? el("h3", { text: title }) : null,
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
@@ -870,7 +876,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
           text: o.label,
           ...(o.disabled ? { disabled: true } : {}),
           dataset: { test: o.test || "" },
-          onclick: () => { if (!o.disabled && !settled && !signal?.aborted) { SE[confirmSe]?.(); close(o.value); } },
+          onclick: () => confirm(o),
         })
       )),
     ]);
@@ -890,26 +896,34 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       resolve(value);
     };
     const abort = () => close(null);
+    if (direct) {
+      box.dataset.verticalActions = "dialog";
+      box.verticalActions = {
+        title, lead: el("span", { html: keepWords(body) }).textContent,
+        choices: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+      };
+    }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
-    const primary = buttons.find((button) => !button.disabled && button.classList.contains("primary")) || buttons.find((button) => !button.disabled) || buttons[0];
-    const dismiss = buttons.filter((_, i) => options[i]?.dismiss !== false).reverse()
-      .find((button) => !button.disabled && !button.classList.contains("primary")) || primary;
+    const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];
+    const dismiss = options.slice().reverse().find(o => o.dismiss !== false && !o.disabled && !o.primary) || primary;
+    const choose = option => direct ? confirm(option) : buttons[options.indexOf(option)]?.click();
     const onKeyDown = (e) => {
       if (!box.isConnected || !layers.modal.classList.contains("show")) return;
       // 設定からセーブの引っ越しを開いた場合は、一番上の小窓の中を巡る。
       const top = layers.modal.lastElementChild;
-      if (e.key === "Tab") { trapModalTab(e, top); return; }
+      if (e.key === "Tab") { if (!direct) trapModalTab(e, top); return; }
       if (top !== box || e.repeat) return;
-      if (e.key === "Escape") { e.preventDefault(); dismiss?.click(); }
-      if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
-        e.preventDefault(); primary?.click();
+      if (e.key === "Escape") { e.preventDefault(); choose(dismiss); }
+      // 縦の選択肢は十字キーで移したカーソルを決定する（vertical/keyboard.js）。
+      if (!direct && e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
+        e.preventDefault(); choose(primary);
       }
     };
     layers.modal.replaceChildren(backdrop, box);
     layers.modal.classList.add("show");
     window.addEventListener("keydown", onKeyDown);
     signal?.addEventListener("abort", abort, { once: true });
-    primary?.focus();
+    buttons[options.indexOf(primary)]?.focus();
   });
 }
 
