@@ -129,7 +129,6 @@ function matchDialogue(name) {
   const opening = p.finalOnly ? source.branches?.final_votes : null;
   const body = opening ? [...opening, ...source.lines.slice(opening.length)] : source.lines;
   const lines = body.map((line, index) => {
-    if (index === 0 && !opening) return { ...line, text: "一度目の調整を終えた。まだ、全員に持ち点が残っている。" };
     if (index === body.length - 1) return { ...line, text: "二度目の調整へ。残りの葉と温度を確かめる。" };
     return line;
   });
