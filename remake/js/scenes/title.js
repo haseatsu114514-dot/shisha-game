@@ -1,4 +1,5 @@
 // タイトル画面。
+import { portraitOnly } from "../core/portrait-mode.js";
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
@@ -286,7 +287,7 @@ export function getVerticalTitle() {
 }
 
 export function showTitle(preparedArt = null) {
-  const direct = document.documentElement?.dataset.look === "vertical"
+  const direct = portraitOnly() || document.documentElement?.dataset.look === "vertical"
     && new URLSearchParams(location.search).get("verticalTitle") === "1";
   const revision = ++titleRevision;
   let leaving = false;

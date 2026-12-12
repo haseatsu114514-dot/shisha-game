@@ -115,24 +115,23 @@ export function djNightChoices(value, window) {
 
 /** 本編の音量設定と、自分のモニターヘッドホン（VOL07・▶の判定の幅が前後¼拍広い）を DJ へ渡す URL。
  *  best: このセットの自己ベストの点（0〜100・無ければ付けない）。結果の板が「自己ベストまであと○点」を出す（DJF07）。 */
-export function djUrl(set, { muted = false, volume = 0.5, phones = false, phone = false, best = null } = {}) {
+export function djUrl(set, { muted = false, volume = 0.5, phones = false, best = null } = {}) {
   const url = new URL("../../previews/dj/index.html", import.meta.url);
   url.searchParams.set("set", String(set));
   url.searchParams.set("embed", "1");
   if (muted) url.searchParams.set("mute", "1");
   if (Number.isFinite(volume)) url.searchParams.set("vol", String(Math.max(0, Math.min(1, volume))));
   if (phones === true) url.searchParams.set("phones", "1");
-  if (phone === true) url.searchParams.set("phone", "1"); // スマホ密度（表示だけ。判定・採点は変わらない）
   if (percent(best) !== null) url.searchParams.set("best", String(percent(best))); // 表示だけ。記録は本編の state.dj が正本
   return url.href;
 }
 
 /**
- * DJ を host（本編の #stage・1280×720）の上に重ねて開く。「戻る」か signal の中断で閉じる。
+ * DJ を縦画面のまま本編・EXTRA・デバッグの host に重ねる。「戻る」か signal の中断で閉じる。
  * セットを回しきるたびに onResult(result) を呼ぶ（もう一度遊べば何度でも）。
  * 戻り値: { results: [...] }。閉じたら iframe は片付ける。
  */
-export function runDjSet({ host, set = 1, signal = null, muted = false, volume = 0.5, phones = false, phone = typeof document !== "undefined" && document.documentElement.dataset.density === "phone", best = null, onResult = null } = {}) {
+export function runDjSet({ host, set = 1, signal = null, muted = false, volume = 0.5, phones = false, best = null, onResult = null } = {}) {
   if (!host || !DJ_SETS.some(item => item.id === set)) return Promise.reject(new Error("DJ set unavailable"));
   return new Promise(resolve => {
     const results = [];
@@ -142,9 +141,13 @@ export function runDjSet({ host, set = 1, signal = null, muted = false, volume =
     frame.title = `DJ ${DJ_SETS[set - 1].name}`;
     frame.dataset.test = "dj-frame";
     frame.setAttribute("allow", "autoplay");
-    // ステージいっぱいに重ねる（ワイドステージでは 1280 より広い）。DJ の板は中で枠の横幅に合わせて最大1600まで広がる（controller-fx.mjs）。
-    // iframe の中には safe-area（iPhone 横持ちのノッチ）が届かないので、ノッチの分だけ枠を内側に寄せ、端のデッキが欠けないようにする（base.css の --stage-safe-l/r）
-    Object.assign(frame.style, { position: "absolute", left: "var(--stage-safe-l, 0px)", top: "0", width: "calc(100% - var(--stage-safe-l, 0px) - var(--stage-safe-r, 0px))", height: "100%", border: "0", zIndex: "60", background: "#0b0812" });
+    // iframe 内では端末の safe area が取れない。親で上の切り欠きと下のホームバーを避ける。
+    Object.assign(frame.style, {
+      position: "absolute", left: "var(--stage-safe-l, 0px)", top: "env(safe-area-inset-top, 0px)",
+      width: "calc(100% - var(--stage-safe-l, 0px) - var(--stage-safe-r, 0px))",
+      height: "calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))",
+      border: "0", zIndex: "60", background: "#0b0812",
+    });
     let done = false;
     const finish = () => {
       if (done) return;
@@ -166,9 +169,7 @@ export function runDjSet({ host, set = 1, signal = null, muted = false, volume =
     window.addEventListener("message", listen);
     signal?.addEventListener("abort", finish, { once: true });
     frame.addEventListener("load", () => { try { frame.contentWindow?.focus(); } catch { /* same origin only */ } }, { once: true });
-    const src = new URL(djUrl(set, { muted, volume, phones, phone, best }));
-    if (document.documentElement.dataset.look === "vertical") src.searchParams.set("layout", "auto");
-    frame.src = src.href;
+    frame.src = djUrl(set, { muted, volume, phones, best });
     host.append(frame);
   });
 }

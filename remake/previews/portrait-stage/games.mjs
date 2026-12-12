@@ -72,14 +72,10 @@ export const CamelScene = frameScene({
 });
 
 export const DjScene = frameScene({
-  id: "dj", label: "DJ", acc: "#c08cff", src: "../dj/index.html?set=1&embed=1&layout=portrait",
+  id: "dj", label: "DJ", acc: "#c08cff", src: "../dj/index.html?set=1&embed=1",
   title: "DJ",
-  note: "本編のDJを縦へ。音・判定・採点は本編のまま（本体のページ remake/previews/dj/ が ?layout=portrait の時だけ縦になる）。ブースは横と同じ機材の配置のまま置き、左右の皿を両方写すと小さくなるので、次に触る側へ寄って拡大する: かける時は左の皿、入れる時は次の曲の皿（カウント待ちの間に先に寄る）、ズレたらその皿、つなぐ・選ぶ時は真ん中（案内とミキサー）。上＝フロア、その下に いまやること の1行（皿へ寄っている間も読めるよう、本編の案内を写す）。",
-  shots: [
-    { caption: "かける（左の皿へ寄る）", shot: "a" },
-    { caption: "入れる（右の皿へ寄る）", shot: "b" },
-    { caption: "つなぐ（真ん中のミキサーへ寄る）", shot: "mix" },
-  ],
+  note: "本編と共通の縦画面。2曲の波形と左右の皿を見ながら、横フェーダーでつなぐ。テンポと低音は自動で調整。拍のズレは皿か矢印で直せる。ROLL・ECHOを長押しして、1拍目で離すとフロアが沸く。",
+  shots: [{ caption: "両デッキと横フェーダー", shot: "booth" }],
 });
 
 export const TetsukoScene = frameScene({

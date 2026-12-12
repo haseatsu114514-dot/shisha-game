@@ -493,12 +493,14 @@ test('seat rail measurement waits for preview resize outputs', async () => {
   const preview = new vm.SourceTextModule(previewSource, { context: port });
   const layout = new vm.SourceTextModule(await readFile(new URL('../js/trpg/preview-layout.js', import.meta.url), 'utf8'), { context: port });
   const stageFit = new vm.SourceTextModule(await readFile(new URL('../js/core/stage-fit.js', import.meta.url), 'utf8'), { context: port });
+  const portraitMode = new vm.SourceTextModule(await readFile(new URL('../js/core/portrait-mode.js', import.meta.url), 'utf8'), { context: port });
   const stub = (name, fn = () => {}) => new vm.SyntheticModule([name], function () { this.setExport(name, fn); }, { context: port });
   const imports = {
     './trial-redirect.js': new vm.SyntheticModule([], () => {}, { context: port }),
     './collection.js': stub('mountTrpgCollection', () => ({ loaded: true })),
     './preview-layout.js': layout,
     '../core/stage-fit.js': stageFit,
+    './portrait-mode.js': portraitMode,
     '../core/side-area.js': stub('initSideArea'),
     './portrait-layout.js': stub('mountPortraitTable'),
   };

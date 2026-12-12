@@ -93,17 +93,26 @@ node shoot_vertical.mjs ./before
 | `--base http://127.0.0.1:9000/remake/` | サーバーの場所を変える（`BASE_URL` 環境変数でも可） |
 | `--headed` | ブラウザの画面を見せながら撮る（動きを確かめたいとき） |
 | `--no-seed` | 乱数の固定を外す（ふつうは使わない） |
+| `--fixed-time` | 時計をそろえて炭焼き・蒸らし・穴あけ結果・店番・大会の幕間と投票を撮る。ほかの場面は通常の時刻で進む |
 
-### タイトルだけ横画面を起動しない実験（#5186）
+### 横画面の描画を止めた版の検証（#5186）
 
-通常起動と `verticalTitle=1` で同じタイトルを撮ります。起動待ちは両方とも縦の「はじめから」ボタンです。
-ほかの場面の出力と混ざらないよう、下の例は専用のサブフォルダを使います。
+通常起動が移植後です。URL に `?verticalOnly=0` を付けて再読み込みすると同じセーブで従来の描画に切り替わります。
+旧画面を検査する専用サーバー（`--test-source-stage`）は従来の描画が既定です。その場合は `?verticalOnly=1` で移植後を確認できます。
+
+移植前のコードを別ポートで起動する場合は下の before の URL をそのサーバーに変更します。撮影スクリプトは両方とも同じ版を使います。
+別途制作中のミニゲーム（41〜46）を除き、シーシャ作りと店番を含めて撮る例です。20 は持ち物の装備欄とハガル選びです。
 
 ```bash
-node shoot_vertical.mjs ./before/title --only 01-title,02-title-save,03-title-config,04-title-gallery
-node shoot_vertical.mjs ./after/title --only 01-title,02-title-save,03-title-config,04-title-gallery --base 'http://127.0.0.1:8123/remake/?verticalTitle=1'
-node compare_shots.mjs ./before/title ./after/title --out ./diff/title --threshold 0
+scenes=01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,20,21,22,23,24,25,26,27,28,29,30,31,40,50,51,52
+node shoot_vertical.mjs ./before/game --fixed-time --only "$scenes" --base 'http://127.0.0.1:8123/remake/?verticalOnly=0'
+node shoot_vertical.mjs ./after/game --fixed-time --only "$scenes" --base 'http://127.0.0.1:8123/remake/'
+node compare_shots.mjs ./before/game ./after/game --out ./diff/game --exact
 ```
+
+撮影の成功数を両方の `results.json` で確認します。比較の `--exact` はアンチエイリアスと透明度も含めて RGBA を比較します。
+1 画素でも違う場合、片方にしかない画像がある場合、または比較対象が空の場合は終了コード 1 を返します。
+動きのある場面では、同じ版同士の再撮影でも差が出ることがあります。
 
 ## 6. 変更後（after）を撮って見比べる
 

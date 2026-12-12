@@ -4,6 +4,123 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
   draftTarget, whipDrain, staminaRecovery, finishMargins, inSpurt,
   gradeOf, GRADES, RANK_POINTS, RIVAL_PROFILES, POLICIES, CAMEL_CUPS, camelMastered, camelExpert } from "../js/minigames/camel-race-model.js";
 
+import { createRace as createChase, step, pilotInput, scoreState, call, whip } from "../camel-astra/model.js";
+
+import { duelLanes } from "../camel-astra/track.js";
+
+// 誰に寄っても、奥からカマル、リーフ、サブール、ハビーバ。ズーム途中も交差しない。
+{
+  const race = createChase();
+  const start = duelLanes(race, -1, 0);
+  assert.deepEqual(race.rivals.map(r => r.id), ["kamal", "reef", "sabur"]);
+  for (let rival = 0; rival < 3; rival++) {
+    const other = (rival + 1) % 3;
+    for (const gap of [-14, -11, -8, 0, 8, 11, 14]) {
+      race.rivals[other].distance = race.distance + gap;
+      let previous = start;
+      for (let i = 0; i <= 40; i++) {
+        const lanes = duelLanes(race, rival, i / 40);
+        for (const [j, lane] of lanes.entries()) {
+          if (j > 0) assert(lane.foot > lanes[j - 1].foot);
+          if (i > 0) assert(lane.size > previous[j].size, "ズーム中は4頭とも拡大");
+          if (j === 3 || j === rival) {
+            assert.equal(lane.opacity, 1);
+          } else {
+            if (i > 0) assert(lane.opacity < previous[j].opacity);
+            const meters = Math.abs(race.rivals[j].distance - race.distance);
+            const opacity = meters <= 8 ? 0.30 : meters === 11 ? 0.15 : 0;
+            assert(Math.abs(lane.opacity - (1 - (1 - opacity) * i / 40)) < 1e-8);
+          }
+        }
+        previous = lanes;
+      }
+      assert.deepEqual(duelLanes(race, rival, 0), start);
+    }
+    race.rivals[other].distance = race.distance;
+  }
+}
+
+// 表情用のスタミナはそれぞれの走りに合わせて消耗・回復する。速度にも着順にも影響させない。
+{
+  const race = createChase();
+  const reference = createChase();
+  assert(race.rivals.every(r => r.stamina === 100));
+  let recovery = false;
+  for (let i = 0; i < 120 * 100 && !race.done; i++) {
+    const previous = race.rivals.map(r => r.stamina);
+    for (const r of reference.rivals) r.stamina = 0;
+    for (const s of [race, reference]) {
+      pilotInput(s, "perfect");
+      step(s, 1 / 120);
+    }
+    race.rivals.forEach((r, j) => {
+      assert(r.stamina >= 0 && r.stamina <= 100);
+      if (r.stamina > previous[j]) recovery = true;
+      assert.equal(r.distance, reference.rivals[j].distance);
+    });
+  }
+  assert(recovery && race.done);
+  assert(race.rivals.every(r => r.stamina < 50));
+  assert.equal(new Set(race.rivals.map(r => Math.round(r.stamina))).size, 3);
+  assert.deepEqual(scoreState(race), scoreState(reference));
+}
+
+// 競り合いでムチ加速中の PERFECT だけが超加速。1つの合図は1回まで。
+{
+  function attempt({ duel = true, held = true, stamina = 100, delay = 0 } = {}) {
+    const race = createChase();
+    race.t = race.cue.at + delay - 1 / 120;
+    if (duel) race.duel = { id: "kamal", start: 1, end: 4 };
+    race.stamina = stamina;
+    whip(race, held);
+    step(race, 1 / 120);
+    race.events.length = 0;
+    call(race);
+    call(race);
+    return race;
+  }
+  const success = attempt();
+  assert.deepEqual(success.events, ["perfect", "breakthrough"]);
+  assert.deepEqual(attempt({ delay: .2 }).events, ["good"]);
+  for (const options of [{ duel: false }, { held: false }, { stamina: 0 }]) {
+    const normal = attempt(options);
+    assert.deepEqual(normal.events, ["perfect"]);
+    assert(normal.surge < success.surge);
+  }
+}
+
+// 本編で使う縦画面のレースから、既存の大会・記録・認定へつなぐ。
+for (const [index, cup] of CAMEL_CUPS.entries()) {
+  for (const policy of ["perfect", "spam", "none"]) {
+    const race = createChase(Math.max(0, index - 1), 7, cup);
+    assert.equal(scoreRace(scoreState(race)), null, "do not score a cancelled race");
+    assert.equal(race.length, cup.length);
+    assert.equal(race.finalFrom, cup.length / 4);
+    assert.equal(race.rivals.find(r => r.id === "kamal").name, "カマル");
+    for (let frame = 0; frame < 120 * 100 && !race.done; frame++) {
+      pilotInput(race, policy);
+      step(race, 1 / 120);
+      race.events.length = 0;
+    }
+    assert(race.done);
+    assert.equal(new Set(race.order).size, 4);
+    const score = scoreRace(scoreState(race));
+    assert.equal(score.cup, cup.id);
+    assert.equal(score.rank, race.order.indexOf("player") + 1);
+    assert.equal(score.time, race.finishedAt);
+    if (policy === "perfect") {
+      assert.equal(score.rank, 1);
+      assert(score.stats.duels > 0);
+      assert.equal(score.stats.spam, 0);
+      if (cup.id === "standard") assert(camelMastered(score));
+      if (cup.id === "expert") assert(camelExpert(score));
+    } else {
+      assert.equal(score.rank, 4);
+      if (policy === "spam") assert(score.stats.spam > 0);
+    }
+  }
+}
+
 // 同じ seed なら同じレース。違う seed なら輪の間隔とライバルの個体差が変わる。
 {
   const a = simulateRace({ seed: 7, policy: "perfect" }), b = simulateRace({ seed: 7, policy: "perfect" });

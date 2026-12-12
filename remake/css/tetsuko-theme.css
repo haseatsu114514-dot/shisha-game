@@ -515,3 +515,36 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
   html:root[data-density="phone"] .tetsuko-time .tt-book-bond .tt-paw { width: 34px; height: 34px; }
   html:root[data-density="phone"] .tetsuko-time .tt-bond-mark, html:root[data-density="phone"] .tetsuko-time .tt-bond-mark .tt-gift { width: 40px; height: 40px; }
 }
+
+/* ごはんの買い置き。ネイティブの dialog は舞台の拡縮を受けない。 */
+.tt-pantry {
+  width: min(368px, 94vw); max-width: 96vw; max-height: 94dvh; margin: auto;
+  padding: 12px clamp(10px, 4vw, 20px) 18px; border: 3px solid var(--tk-ink); border-radius: 22px;
+  color: var(--tk-ink); background: var(--tk-cream); box-shadow: var(--tk-drop), var(--tk-lift);
+  font: 700 clamp(14px, 4vw, 16px)/1.5 var(--font); text-align: center; overscroll-behavior: contain;
+}
+.tt-pantry::backdrop { background: rgba(36, 18, 6, .48); }
+.tt-pantry-head, .tt-pantry-actions { display: flex; align-items: center; gap: 8px; }
+.tt-pantry-head { padding-left: 52px; min-height: 52px; margin-bottom: 8px; justify-content: space-between;
+  background: url("../img/ui/tetsuko/ui_tk_icon_treat.webp") left center / 48px auto no-repeat; }
+.tt-pantry-head h2 { margin: 0; font-size: 1.28em; }
+.tt-pantry-head span, .tt-pantry small { font-size: .88em; color: var(--tk-ink-2); }
+.tt-pantry-menu label {
+  display: grid; grid-template-columns: auto 1fr auto minmax(4.4em, auto); gap: 5px; align-items: center;
+  min-height: clamp(50px, 7dvh, 64px); padding: 2px 6px; border-bottom: 1px dashed var(--tk-kraft);
+  cursor: pointer; text-align: left;
+}
+.tt-pantry-menu label:has(:checked) { border-radius: 12px; background: var(--tk-cream-2); box-shadow: inset 0 0 0 2px var(--tk-tabby); border-color: transparent; }
+.tt-pantry-menu input { width: 18px; height: 18px; margin: 0; accent-color: var(--tk-tabby-text); }
+.tt-pantry-menu b { text-align: right; color: var(--tk-tabby-text); }
+.tt-pantry-menu b small { display: block; }
+.tt-pantry-menu label:has(:disabled) { cursor: default; color: var(--tk-ink-2); }
+.tt-pantry-stock { display: block; padding: 100px 0 0; background: url("../img/ui/tetsuko/cat_mew.webp") center bottom 22px / auto 180px no-repeat; }
+.tt-pantry p { margin: 14px 0; font-size: .94em; text-wrap: balance; color: var(--tk-ink-2); }
+.tt-pantry-actions button {
+  flex: 1; min-height: 46px; border: 2px solid var(--tk-ink); border-radius: 14px; background: var(--tk-cream-2);
+  box-shadow: var(--tk-drop); cursor: pointer;
+}
+.tt-pantry-actions button + button { flex: 1.5; background: var(--tk-tabby); }
+.tt-pantry-actions button:active { transform: translateY(3px); box-shadow: var(--tk-drop-low); }
+.tt-pantry :focus-visible { outline: 3px solid var(--tk-door); outline-offset: 2px; }

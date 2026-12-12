@@ -2,12 +2,12 @@
 import { fitStage } from "../../core/stage-fit.js";
 
 import { activatePortraitMinigameStyles } from "../../minigames/minigame-styles.js";
-import { followCat, tetsukoPortraitZoom } from "../../minigames/tetsuko-portrait.js";
 import { mountPortraitTable } from "../../trpg/portrait-layout.js";
 import { mountPortraitEquipment } from "./craft/equipment.js";
 
 const gameScenes = {
   ".axe-game": "axe",
+  ".camel-game.astra": "camel-chase",
   ".camel-game": "camel",
   ".desert-ride": "desert",
   ".dj-frame": "dj",
@@ -18,7 +18,7 @@ const gameScenes = {
 };
 const selectors = Object.keys(gameScenes);
 const games = selectors.join(", ");
-const styledGames = new Set(["camel", "desert", "trpg", "tetsuko"]);
+const styledGames = new Set(["camel", "desert", "trpg"]);
 let cleanup;
 
 export function livePortraitScene() {
@@ -66,12 +66,10 @@ export function setLivePortraitScene(name) {
       document.documentElement.dataset.layout = "portrait";
       teardown.push(mountPortraitTable(stage, host));
     }
-    if (name === "tetsuko") teardown.push(followCat(stage.querySelector(".tetsuko-time")));
-    if (name === "camel" || name === "tetsuko") {
+    if (name === "camel") {
       const resize = new ResizeObserver(() => {
         const height = stage.clientHeight;
-        const z = name === "tetsuko" ? tetsukoPortraitZoom(height, stage.getBoundingClientRect().width / 640)
-          : Math.max(.92, Math.min(1.2, (height - 430) / 720));
+        const z = Math.max(.92, Math.min(1.2, (height - 430) / 720));
         stage.style.setProperty("--z", String(z));
       });
       resize.observe(stage);

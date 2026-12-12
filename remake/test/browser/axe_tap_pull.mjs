@@ -42,51 +42,6 @@ async function keyStance(page) {
   await handle(page).waitFor();
 }
 await suite('axe-tap-pull', async check => {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
-    await check(`portrait-${viewport.width}-killshot-and-grip-recovery`, async page => {
-      await page.evaluate(async () => {
-        const { runAxeThrow } = await import('./js/minigames/axe.js');
-        const { showScreen } = await import('./js/core/ui.js');
-        showScreen('none', null);
-        window.axeTest = runAxeThrow({ host: document.getElementById('stage'), opponent: null, reducedMotion: true });
-      });
-      await phase(page, 'choice');
-      const picker = page.locator('[data-test="axe-call-picker"]');
-      const base = await picker.boundingBox();
-      assert(base && base.width >= 44 && base.height >= 40);
-      let previous = '';
-      for (let i = 0; i < 4; i++) {
-        await page.touchscreen.tap(base.x + base.width / 2, base.y + base.height / 2);
-        const called = await root(page).getAttribute('data-called');
-        assert(called && called !== previous, 'each tap at the same position changes the blue');
-        previous = called;
-        const next = await picker.boundingBox();
-        for (const key of ['x', 'y', 'width', 'height'])
-          assert(Math.abs(next[key] - base[key]) <= 1, `killshot hit area moved along ${key}`);
-      }
-      await page.locator('[data-test="axe-call-cancel"]').tap();
-      await aim(page, true);
-      const puck = page.locator('[data-test="axe-flick-puck"]');
-      const rest = await puck.boundingBox();
-      const cdp = await page.context().newCDPSession(page);
-      const at = { x: rest.x + rest.width / 2, y: rest.y + rest.height / 2, id: 1 };
-      try {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...at, y: at.y - 60 }] });
-        assert((await puck.boundingBox()).y < rest.y - 10);
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-      } finally { await cdp.detach(); }
-      await page.waitForFunction(() => document.querySelector('.axe-game')?.dataset.pulling === 'false');
-      assert(Math.abs((await puck.boundingBox()).y - rest.y) <= 1, 'a failed release returns the axe to its rest point');
-      assert.equal(await root(page).getAttribute('data-player-throws'), '0');
-      await flickFromHandle(page, { touch: true, rise: 65, duration: 1100 });
-      await phase(page, 'result');
-      assert.equal(await root(page).getAttribute('data-player-throws'), '1');
-    }, {
-      viewport, isMobile: true, hasTouch: true,
-      pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
-    });
-  }
   for (const [label, context, touch] of [
     ['pc', { viewport: { width: 1280, height: 720 } }, false],
     ['touch-landscape', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],

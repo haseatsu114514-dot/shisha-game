@@ -6,6 +6,7 @@
 // どの章かは本編の章タイトル（core/ui.js chapterTitle の .chapter-card）から読み、章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
 // 出し方（2026-12-01 オーナー「出現の仕方とかなんかしょぼい」）: 光の線が横に走り（0〜0.5秒）、そこから絵が上下に開いて白く光る（0.5秒・効果音の「ドン」）、
 // ロゴに光が走り、章の名前が一字ずつ浮かぶ（1.05秒〜・効果音の鈴）。後ろに煙と火の粉。時刻は効果音 cue/chapter_call.wav と同じ（css/look-vertical.css の .vt-ct）。
+import { stageParked } from "../../core/portrait-mode.js";
 import { graphicIntro } from "../../vn/intro-graphic.js";
 import { introQuote } from "./intro-quote.js";
 import { imgFileUrl } from "../../core/img-file.js";
@@ -139,6 +140,11 @@ export function createCoverScene(frame, own) {
   /** 本編のステージ中央の一番上の要素へ、タップを中継する（詩の送りなど、覆いがタップを待っている時に詰まらないように）。 */
   function relay() {
     if (holding) return;
+    if (stageParked()) {
+      const front = document.getElementById("fx")?.lastElementChild;
+      if (front) { lastTap = performance.now(); relayTap(front); }
+      return;
+    }
     const stage = document.getElementById("stage");
     const rect = stage?.getBoundingClientRect();
     if (!rect?.width) return;

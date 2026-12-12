@@ -14,9 +14,9 @@ const GAMES = [
     return runAxeThrow({ host, signal, mode: "practice", opponent: null });
   } },
   { id: "camel", label: "ラクダレース", start: async (host, signal) => {
-    const { runCamelRace } = await import("../minigames/camel-race.js");
+    const { runCamelRace } = await import("../minigames/camel-chase.js");
     if (signal.aborted) return;
-    return runCamelRace({ host, signal, cups: CAMEL_CUPS.map(cup => cup.id) });
+    return runCamelRace({ host, signal, tutorial: false, cups: CAMEL_CUPS.map(cup => cup.id) });
   } },
   // 砂丘はヌールにもなる（好敵手）にも挑める（本編ではヌールに勝つと来る。2026-11-25 オーナー「デバッグからなると対戦できるようにしたい」）
   { id: "desert", label: "DESERT RIDE（砂丘）", start: async (host, signal) => {
