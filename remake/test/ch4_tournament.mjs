@@ -271,6 +271,14 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   value.flags._ch4.read.ch4_dubai_souq = true;
   assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /換気/);
   assert.match(chapterFourCraftAdvice(value, 1).join("\n"), /スーク/);
+  // 練習会場で冷房が止まった時に選んだ手（#5225）は、一度目の調整の前に一言だけ返る。二度目には繰り返さない。
+  assert.doesNotMatch(chapterFourCraftAdvice(value, 9).join("\n"), /冷房が止まった/);
+  value.flags._ch4_hall_waited = true;
+  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /五分で一口目が重くなった/);
+  value.flags._ch4_hall_coal_moved = true; delete value.flags._ch4_hall_waited;
+  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /炭を一つ離すと、重さが止まった/);
+  assert.doesNotMatch(chapterFourCraftAdvice(value, 10).join("\n"), /冷房が止まった/);
+  delete value.flags._ch4_hall_coal_moved;
   cs.careHistory[1].score = 10;
   const saved = JSON.stringify({ value, cs });
   const lines = chapterFourReviewLines(value, cs).map(row => row.text).join("\n");
@@ -297,6 +305,23 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(final.lines[reach + 1].speaker, "customer");
   assert.match(final.lines[reach + 1].text, /もう一口いいか/);
   assert.match(final.lines[reach + 2].text, /^手が止まった。/);
+  // 調整の前に吸い心地を聞いた回数（customerChecks・#5225）は、最後の「札がなくても、また頼む」の後ろに一言だけ返る。
+  const lastWords = checks => {
+    const rows = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: checks }).lines;
+    const at = rows.findIndex(row => row.text === "そうか。……札がなくても、また頼む");
+    assert(at > 0, "The customer's last request stays in the script");
+    return rows[at + 1].speaker === "customer" ? rows[at + 1].text : null;
+  };
+  assert.equal(lastWords(undefined), null, "An old save without the record reads the script as written");
+  assert.match(lastWords([true, true]), /二度、聞いてくれた/);
+  assert.match(lastWords([true, false]), /一度、聞いてくれた/);
+  assert.match(lastWords([false, true]), /一度、聞いてくれた/);
+  assert.match(lastWords([false, false]), /何も聞かれなかった/);
+  const plain = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: [] }).lines.length;
+  for (const checks of [[true, true], [true, false], [false, false]]) {
+    const added = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: checks }).lines.length - plain;
+    assert.equal(added, 1, "Exactly one line is added after the customer's request");
+  }
   const failedPull = chapterFourFinalDialogue(finalScene, value, { ...cs, pull: { failed: "burnt" } });
   assert(!failedPull.lines.some(row => /まっすぐ立つ|熱は落ち着いている/.test(row.text)), "No invented taste for a failed pull");
   const defeatScene = read("dialogue/ch4_main").dialogues.find(row => row.dialogue_id === "ch4_defeat");
