@@ -105,6 +105,9 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
 .vt-bgimg.black { background: #000; }
+/* 共通の静止背景・地図の下地を外枠へ写すときも、絵ではなく共通の暗色にする（紫タイル廃止）。 */
+.vt-bgimg.common { background-color: var(--ink); background-image: var(--common-pattern); background-position: center; background-size: auto; background-repeat: no-repeat; }
+.vt-bgimg.map-fallback { background: var(--ink); }
 /* タイトルの上の確かめの小窓（はじめから等・#4555）: タイトルと同じく、キービジュアルを画面いっぱいに写して下を暗く溶かし、
    十字キー・決定は出さない（タイトル画面にも無い。返事は札を直接押す）。小窓は画面の下、タイトルのメニューがあった所に置く。 */
 .vt-bgimg.vt-title-dialog-art { background-position: 50% 0; }
@@ -972,8 +975,13 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 .vt-tt-body::before {
   content: ""; position: absolute; z-index: -1; inset: -12% 0 0; pointer-events: none;
-  background: linear-gradient(90deg, #150b2466, #140d22bb 37%, #110c1fb8 78%, #10092269),
-    url("../img/backgrounds/bg_title.webp") 73% 50% / cover;
+  /* 紫タイル廃止・B案: 下部帯はタイトル専用の絵を流用せず、共通の暗色＋紋様にする。 */
+  background-color: var(--ink);
+  background-image: linear-gradient(90deg, #150b2466, #140d22bb 37%, #110c1fb8 78%, #10092269),
+    var(--common-pattern);
+  background-position: 0 0, 50% 50%;
+  background-size: auto, auto;
+  background-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(transparent, #000 48%);
   mask-image: linear-gradient(transparent, #000 48%);
 }

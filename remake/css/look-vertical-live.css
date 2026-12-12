@@ -50,7 +50,7 @@
     border: none; border-radius: 0; padding: max(12px, env(safe-area-inset-top)) 24px 0;
     background:
       linear-gradient(180deg, #100b1b1a 0, #100b1b59 100px, #160f21 290px, transparent 100%),
-      url("../img/backgrounds/bg_title.webp") center -42px / 100% auto no-repeat,
+      var(--common-pattern) center -42px / auto no-repeat,
       radial-gradient(ellipse at 85% 88%, #38213899, transparent 55%), var(--album-night);
     color: inherit;
   }

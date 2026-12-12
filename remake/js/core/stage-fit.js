@@ -146,7 +146,8 @@ export function syncBackdrop(url, tint, instant) {
         raster.canvas.remove();
         bd.classList.remove("backdrop-raster");
       }
-      bd.style.backgroundImage = url ? `url("${url}")` : "none";
+      // ぼかしが作れない・絵が読めないときは、元の絵をそのまま敷かず共通の暗色に戻す（紫タイル廃止・B案）。
+      bd.style.backgroundImage = "none";
     }
     bd.style.opacity = "";
   };
