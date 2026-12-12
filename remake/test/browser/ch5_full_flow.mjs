@@ -5,9 +5,46 @@
 // 1本のセーブで実UI・実saveだけで通す。自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
+import { readTenYears } from "./ten_years.mjs";
 import { travelToCity, stationFares } from "./station_helpers.mjs";
 
 const dt = name => `[data-test="${name}"]`;
+async function raceOnDunes(page) {
+  // 実ゲームの操作で完走する。章側には通常と同じ結果が届く。
+  await page.route("**/sandboard-astra/app.js", async route => {
+    const response = await route.fetch();
+    const source = (await response.text())
+      .replace("step(g,input,dt);", 'botStep(g,"expert",pilot,dt);')
+      .replace("Math.min(.1,(now-last)/1000)", "Math.min(.1,(now-last)/1000)*8");
+    await route.fulfill({ response, body: source + '\nimport { botStep } from "./race.js"; const pilot = {};' });
+  });
+}
+async function chooseDubaiSpot(page, pin) {
+  // 章の進行テストは、本編の行き先の札を使う。縦画面でも同じ行き先が動く。
+  const liveMap = page.locator('.map:not(.done):not([data-revealing="true"])[data-region="dubai"]');
+  const target = liveMap.locator(dt(`pin-${pin}`));
+  await target.waitFor({ state: "attached" });
+  if (!(await target.evaluate(node => node.classList.contains("sel")))) {
+    await target.dispatchEvent("click");
+  }
+  await liveMap.locator(dt("map-go")).dispatchEvent("click");
+}
+async function finishDunes(page) {
+  const ride = page.frameLocator(dt("sandboard-frame"));
+  const start = ride.locator('[data-do="race"]');
+  await start.waitFor({ timeout: 90000 });
+  for (const level of ["extra", "naru"]) {
+    assert.equal(await ride.locator(`[data-level="${level}"]`).count(), 0, "No Naru card in Chapter 5 (DSR107)");
+  }
+  const oldRuns = (await get(page)).desert?.runs || 0;
+  await start.click();
+  await ride.locator(".outcome").waitFor({ timeout: 90000 });
+  const state = await get(page);
+  assert.equal(state.desert.runs, oldRuns + 1);
+  assert(Object.values(state.desert.sandboardBests).some(record => record.rulesVersion === 3));
+  await ride.locator('[data-do="exit"]').click();
+  await page.locator(dt("sandboard-frame")).waitFor({ state: "detached" });
+}
 const scene = id => `[data-test="ch5-scene"][data-scene="${id}"]`;
 // 試合当日のカードは renderMatch が data-test="ch5-match" で出す（ch4 の eve と同じく段階ごとに寄せる）。
 const matchScene = id => `${dt("ch5-match")}[data-scene="${id}"]`;
@@ -57,7 +94,7 @@ async function seed(page) {
     Object.assign(value, { chapter: 4, day: 50, slot: 1, phase: "cleared", money: 50000, stamina: 100,
       weatherSeed: 5, lovers: [], contacts: ["sumi"] });
     // 予告3の自動再生は chapter_preview.mjs が専任で検証する。ここでは既読にして第5章本体に集中する。
-    value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true,
+    value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true,
       _ch4_preview_seen: true, _lime_opened: true, _lime_tut: 1,
       _ch4_cleared: true, _ch4_sheikh_revealed: true, _ch5_after_party: true, // 打ち上げは ch5-after-party の検査で見る
       _ch4: { startDay: 46, day: 5, stage: 4, part: "cleared", titleSeen: true, read: {},
@@ -71,8 +108,12 @@ async function seed(page) {
 async function loadSlot(page) {
   await page.reload();
   await arm(page);
-  await page.locator(dt("title-continue")).click();
-
+  const verticalContinue = page.locator(dt("vt-title-continue"));
+  await page.locator("#boot").waitFor({ state: "detached" });
+  if (await verticalContinue.isVisible()) {
+    await page.locator(`${dt("vt-title")}.vt-tt-ready`).waitFor();
+    await verticalContinue.click();
+  } else await page.locator(dt("title-continue")).click();
 }
 
 const watchArrival = page => page.evaluateHandle(async () => {
@@ -355,8 +396,12 @@ await suite("ch5-full-flow", async check => {
     await page.locator(dt("ch5-complete-credits")).click();
     await page.locator(dt("staff-roll")).waitFor();
     assert.equal(await page.locator(dt("staff-roll")).getAttribute("data-skippable"), "no");
+    await readTenYears(page);
     await page.locator(dt("result-next")).click({ timeout: 30000 }); // スタッフロールの後のリザルト（#2902）からタイトルへ
-    await page.locator(dt("title-next-cycle")).waitFor({ timeout: 30000 });
+    await page.locator(dt("title-continue")).click({ timeout: 30000 });
+    assert.equal(await page.locator(dt("title-next-cycle")).count(), 0);
+    await page.locator(dt("continue-resume")).waitFor();
+    assert.match(await page.locator(dt("continue-cleared")).innerText(), /クリア後のデータ/);
     const trueEnd = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null"));
     assert.equal(trueEnd.flags._ch5_staff_roll_done, true);
     assert.equal(trueEnd.flags._ch5.won, true);
@@ -364,6 +409,8 @@ await suite("ch5-full-flow", async check => {
     const cycle = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_cycle") || "null"));
     assert.equal(cycle.unlocked, true);
     assert.deepEqual(cycle.trueEnds.map(end => end.cycleId), [trueEnd.cycleId]);
+    assert.equal(cycle.carryPackage.fromCycleId, trueEnd.cycleId);
+    await page.locator(dt("continue-cancel")).click();
   }, { reducedMotion: "reduce" });
 
   await check("chapter-five-prep-blocks-low-stamina-and-allows-rest", async page => {
@@ -417,7 +464,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 50000, stamina: 100,
         weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _ch2_region: "widehanga", _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -468,7 +515,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 60000, stamina: 100,
         weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -561,7 +608,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 30000, stamina: 100,
         weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1, _gym_member: true,
         _ch5_region_started: true, _ch2_region: "tokyo", _ch5_tokyo_van: true, _ch5_tokyo_attic: true,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
@@ -634,7 +681,7 @@ await suite("ch5-full-flow", async check => {
         weatherSeed: 5, lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 19 }, loverSince: { tsumugi: 44 },
         loverEventsSeen: ["lover_tsumugi_lv1", "lover_tsumugi_lv1_b"],
         contacts: ["sumi", "tsumugi"], limeRead: ["_lover_private_account_tsumugi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -735,7 +782,7 @@ await suite("ch5-full-flow", async check => {
     const moved = state.inbox.find(item => item.id === boardingDate);
     assert.equal(moved.result, "expired");
     assert.equal(moved.needsResend, true);
-    assert.match(moved.log.at(-1).note, /ドバイへ出かける/);
+    assert.equal(moved.log.at(-1).note, "ドバイへ移動することになり、約束を別の日に改めることにした");
     assert.equal(state.lastDate.tsumugi, 51, "No date in Dubai");
     assert.equal(state.money, beforeFlight.money, "The letter covers the fare");
     assert.equal(state.flags._ch5_dubai_letters, 1);
@@ -752,7 +799,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 30000, stamina: 100,
         weatherSeed: 5, lovers: ["tsumugi", "minto"], loveLevel: { tsumugi: 1, minto: 1 }, contacts: ["sumi", "tsumugi", "minto"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -816,7 +863,7 @@ await suite("ch5-full-flow", async check => {
         const value = core.newGame();
         Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 30000, stamina: 100,
           weatherSeed: 5, lovers, loveLevel: Object.fromEntries(lovers.map(id => [id, 1])), contacts: ["sumi", ...met] });
-        value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+        value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
           _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
           _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
             read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -881,7 +928,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 30000, stamina: 100,
         weatherSeed: 5, lovers: ["noor", "tsumugi"], loveLevel: { noor: 1, tsumugi: 1 }, contacts: ["sumi", "tsumugi", "noor"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -919,7 +966,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 30000, stamina: 100,
         weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1, _ch2_read_ch2_naru_confrontation: true,
         _spot_guide_naru: true, // 第1章でなるに案内された（C.STATION の解放条件）
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
@@ -965,7 +1012,7 @@ await suite("ch5-full-flow", async check => {
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 150000, stamina: 100,
         weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch4_sheikh_revealed: true, _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -1049,13 +1096,14 @@ await suite("ch5-full-flow", async check => {
   // 第5章側で前提を補ってルートに入れる」で、#2708 の「第4章で遊んだ人だけ」をやめた）。第4章で知り合っただけなら、店先とカフェで会い直す。
   // 最初の日だけ再会の場面を読む。記録・1日1回・昼の枠・ツアー代は第4章と同じ。なる（地元にいる）は砂丘に来ない。
   await check("chapter-five-dubai-camel-track-and-dunes-reunions-for-chapter-four-players", async page => {
+    await raceOnDunes(page);
     page.setDefaultTimeout(30000);
     const seedDubai = (camel, desert) => page.evaluate(async ([camel, desert]) => {
       const core = await import("./js/core/state.js");
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 60, slot: 0, phase: "daily", money: 50000, stamina: 100,
         weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch4_sheikh_revealed: true, _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -1080,13 +1128,7 @@ await suite("ch5-full-flow", async check => {
         && !document.querySelector("#modal.show");
     }, [day, slot], { timeout: 60000 });
     // 新しく現れた行き先は地図の登場演出の間は選べないので、「ここへ行く」が出るまで選び直す
-    const visit = async pin => {
-      for (let i = 0; i < 40 && !(await page.locator(dt("map-go")).isVisible().catch(() => false)); i++) {
-        await page.locator(dt(`pin-${pin}`)).click();
-        await page.waitForTimeout(250);
-      }
-      await page.locator(dt("map-go")).click();
-    };
+    const visit = pin => chooseDubaiSpot(page, pin);
     const pins = async () => Object.fromEntries(await Promise.all(["ch4_dubai_camel", "ch4_dubai_dunes", "ch4_dubai_tour_desk"]
       .map(async id => [id, await page.locator(dt(`pin-${id}`)).count()])));
     // 読んだ会話と、吹き出しに出た言い回しを集める（どの分岐を読んだか）
@@ -1175,8 +1217,8 @@ await suite("ch5-full-flow", async check => {
       assert(!ids.includes(id), `${id} is not read in Chapter 5`);
     assert(await page.locator(".hud").isVisible(), "The daily HUD comes back after the race");
     // 夜は走れない（理由を出して押せない）。客間で寝て翌朝もドバイ
-    await page.locator(dt("pin-ch4_dubai_camel")).click();
-    await page.locator('.map-info[aria-label*="今日はもう走った"], .map-info[aria-label*="レースは朝"]').waitFor();
+    await page.locator(dt("pin-ch4_dubai_camel")).dispatchEvent("click");
+    await page.locator('.map-info[aria-label*="今日はもう走った"], .map-info[aria-label*="レースは朝"]').waitFor({ state: "attached" });
     assert.equal(await page.locator(dt("map-go")).count(), 0, "No race at night");
     await visit("ch5_dubai_guest");
     await dubaiMap(61, 0);
@@ -1185,13 +1227,7 @@ await suite("ch5-full-flow", async check => {
     before = await get(page);
     await visit("ch4_dubai_dunes");
     // 2回目からは練習なしでメニューから。なるとの勝負（裏）は出さない
-    await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "menu", null, { timeout: 90000 });
-    assert.equal(await page.locator(dt("desert-start-naru")).count(), 0, "No race against Naru in Chapter 5");
-    assert.equal(await page.locator(dt("desert-tier-naru")).count(), 0, "No Naru card at all in Chapter 5 (DSR107)");
-    await page.locator(dt("desert-start")).click();
-    await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
-    await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "result", null, { timeout: 90000 });
-    await page.locator(dt("desert-leave")).click();
+    await finishDunes(page);
     await dubaiMap(61, 1);
     state = await get(page);
     assert.equal(state.flags._ch5_dubai_dunes_again, true, "The reunion at the desk is read once");
@@ -1215,13 +1251,14 @@ await suite("ch5-full-flow", async check => {
   // 第4章のヌールの締めくくりで「二人で見たい」と答えたまま、砂丘へ行けずに帰国した（告白を待たれている）。
   // 第5章の最初の砂丘が約束の日: 再会は約束の続き、ツアー代なし、滑ったあとの夕日で告白（帰国した後の言い方）。
   await check("chapter-five-dubai-dunes-keep-noor-s-chapter-four-promise", async page => {
+    await raceOnDunes(page);
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const value = core.newGame();
       Object.assign(value, { chapter: 5, day: 60, slot: 0, phase: "daily", money: 50000, stamina: 100,
         weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
         _ch4_sheikh_revealed: true, _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
         _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
           read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -1264,16 +1301,8 @@ await suite("ch5-full-flow", async check => {
       }).observe(document.body, { subtree: true, childList: true, characterData: true });
     });
     const before = await get(page);
-    for (let i = 0; i < 40 && !(await page.locator(dt("map-go")).isVisible().catch(() => false)); i++) {
-      await page.locator(dt("pin-ch4_dubai_dunes")).click();
-      await page.waitForTimeout(250);
-    }
-    await page.locator(dt("map-go")).click();
-    await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "menu", null, { timeout: 90000 });
-    await page.locator(dt("desert-start")).click();
-    await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
-    await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "result", null, { timeout: 90000 });
-    await page.locator(dt("desert-leave")).click();
+    await chooseDubaiSpot(page, "ch4_dubai_dunes");
+    await finishDunes(page);
     await page.waitForFunction(() => {
       const s = window.__remake?.state;
       return s && s.day === 60 && s.slot === 1 && document.querySelector('.map:not(.done):not([data-revealing="true"])[data-region="dubai"] [data-test=pin-ch5_dubai_sheikh]')
@@ -1302,7 +1331,7 @@ await suite("ch5-full-flow", async check => {
     const value = core.newGame();
     Object.assign(value, { chapter: 5, day: 60, slot: 0, phase: "daily", money: 50000, stamina: 100,
       weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-    value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+    value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
       _ch4_sheikh_revealed: true, _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1,
       _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
         read: { ch5_bridge_after_return: true, ch5_opening: true }, scheduleDecision: null, aftermath: 0, finale: 0,
@@ -1326,13 +1355,7 @@ await suite("ch5-full-flow", async check => {
       && !document.querySelector("#modal.show");
   }, [day, slot], { timeout: 90000 });
   // 新しく現れた行き先は地図の登場演出の間は選べないので、「ここへ行く」が出るまで選び直す
-  const visitPin = async (page, pin) => {
-    for (let i = 0; i < 40 && !(await page.locator(dt("map-go")).isVisible().catch(() => false)); i++) {
-      await page.locator(dt(`pin-${pin}`)).click();
-      await page.waitForTimeout(250);
-    }
-    await page.locator(dt("map-go")).click();
-  };
+  const visitPin = chooseDubaiSpot;
   // 読んだ会話と、吹き出しに出た言い回しを集める（どの分岐を読んだか）
   const listenScenes = (page, phrases) => page.evaluate(async phrases => {
     const vn = await import("./js/vn/engine.js");
@@ -1381,7 +1404,7 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.met.faris, true);
     assert.equal(state.money, start.money);
     assert(said.includes("いらっしゃいませ") && !said.includes("日本に帰ったんじゃ"), `a first meeting, not a reunion: ${said.join(" / ")}`);
-    await page.locator(dt("pin-ch4_dubai_camel")).click();
+    await page.locator(dt("pin-ch4_dubai_camel")).dispatchEvent("click");
     assert.match(await page.locator(".map-info").getAttribute("aria-label"), /六時に店の前で待ち合わせ/);
     assert.equal(await page.locator(dt("map-go")).count(), 0, "The race is tomorrow morning");
     // 昼: カフェ・オアシスでヌールと出会う（第5章の書き出し・♥1ちょうど・一台の代金）
@@ -1431,6 +1454,7 @@ await suite("ch5-full-flow", async check => {
   // 2026-11-07 オーナー決定「ノールの告白は第5章でも可能にする」: 第5章のカフェ・オアシスで♥5の締めくくりを迎え、「二人で見たい」と答えると、
   // 次の砂丘（ツアー代なし）の夕日で告白（また日本に帰る前の言い方 visiting）→ 恋人・LIME・ギャラリーの恋人成立。夜の帰り道の予約は入れない。
   await check("chapter-five-dubai-noor-finale-and-sunset-confession-reached-in-chapter-five", async page => {
+    await raceOnDunes(page);
     page.setDefaultTimeout(30000);
     // 第5章で出会って通い、段階の会話を全部読み、♥3の問いで恋愛を選び、砂丘へ一度出かけた（♥5）。締めくくりはまだ
     await seedChapterFiveDubai(page, {
@@ -1466,11 +1490,7 @@ await suite("ch5-full-flow", async check => {
     await chapterFiveDubaiMap(page, 61, 0);
     before = await get(page);
     await visitPin(page, "ch4_dubai_dunes");
-    await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "menu", null, { timeout: 90000 });
-    await page.locator(dt("desert-start")).click();
-    await page.evaluate(() => { window.__desertRide.autoplay("perfect"); window.__desertRide.setSpeedUp(8); });
-    await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "result", null, { timeout: 90000 });
-    await page.locator(dt("desert-leave")).click();
+    await finishDunes(page);
     await chapterFiveDubaiMap(page, 61, 1);
     state = await get(page);
     let said;
@@ -1522,7 +1542,7 @@ await suite("ch5-full-flow", async check => {
       const read = Object.fromEntries(["ch5_bridge_after_return", "ch5_opening", "ch5_unrecorded_day",
         "ch5_schedule_contact", "ch5_match_day_arrival", "ch5_copy_first_cup",
         "ch5_relationship_before_second_cup"].map(id => [id, true]));
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true,
         _ch4_preview_seen: true, _ch4_cleared: true, _ch5_match_scheduled: true, _ch5_match_started: true,
         _ch5: { startDay: 51, stage: 2, part: "match", titleSeen: true, read, scheduleDecision: "decide",
           aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null } };
@@ -1616,7 +1636,7 @@ await suite("ch5-full-flow", async check => {
       const read = Object.fromEntries(["ch5_bridge_after_return", "ch5_opening", "ch5_unrecorded_day",
         "ch5_schedule_contact", "ch5_match_day_arrival", "ch5_copy_first_cup", "ch5_relationship_before_second_cup",
         "ch5_second_cup_result", "ch5_second_cup_result_afterglow"].map(id => [id, true]));
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true,
+      value.flags = { _vertical_map_tutorial_done: true, _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true,
         _ch4_preview_seen: true, _ch4_cleared: true, _ch5_after_party: true, _ch5_match_scheduled: true, _ch5_match_started: true,
         _stk_kemuri_thermo_borrowed: true,
         _ch5: { startDay: 51, stage: 2, part: "aftermath", titleSeen: true, read, scheduleDecision: "decide",
@@ -1669,8 +1689,8 @@ await suite("ch5-full-flow", async check => {
       "手のひらの鍵束が、思ったより重かった。",
       "いらっしゃいませ"].map(text => lines.lastIndexOf(text));
     assert(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), `finale order: ${order}`);
-    // 最後は、半年後の自分の店の「いらっしゃいませ」（2026-11-27 オーナー「自分の店を持てるようになるとこで終わりたい」）
-    assert.equal(order.at(-1), lines.length - 1, "The story ends on the first welcome of Hajime's own shop");
+    // 最後は、半年後、tonari を継いだ朝の「いらっしゃいませ」（STK72 を #5275 で tonari の継承に組み直し）
+    assert.equal(order.at(-1), lines.length - 1, "The story ends on Hajime's first welcome as the owner of tonari");
     assert.equal(order[5], order[4] + 1, "The name scene follows the daily scene without a break");
   });
 });

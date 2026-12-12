@@ -11,6 +11,8 @@ const inner = text => ({ speaker: "hajime", text: `（${text}）`, portrait: fal
 /** 表示名でなく、はじめが私的な会話で呼ぶ名前。本名未取得のみんとを先取りしない。 */
 export function loverCallName(id, value) {
   if (id === "minto") return value?.flags?._minto_name_known ? "栞さん" : "みんとさん";
+  // あげはは交際成立では外さず、初デート（lover_ageha_lv1）で「さん」を外す約束をしてから（#5272）。
+  if (id === "ageha" && (value?.loverEventsSeen || []).includes("lover_ageha_lv1")) return "あげは";
   // 壊れた旧保存のIDを人名として露出しない。相手の存在自体は消さない。
   return CALLS[id] || "あの人";
 }
@@ -37,6 +39,22 @@ export function romanceIntent(value, dialogueId, line, choice, dialogues = {}) {
     return { target: line.romance_char, kind: "court", choiceId: line.id };
   }
   return null;
+}
+
+/**
+ * 別れた相手とやり直す前の一拍（#5259）。ほかに交際相手がいる時だけ、全員を思い出してから二択にする。
+ * 独身なら null（現稿の二択のまま）。呼称は loverCallName（本名を知らないみんとを先取りしない）。
+ * @param targetCall やり直す相手を、はじめが私的に呼ぶ名前
+ */
+export function reunionHesitation(value, target, targetCall) {
+  const others = otherLovers(value, target);
+  if (!others.length) return null;
+  return {
+    lines: [...others.map(id => inner(`……${loverCallName(id, value)}の顔が浮かんだ`)),
+      inner(`${targetCall}に、今度はちゃんと向き合うって、俺、言えるのか`)],
+    choices: [{ text: "今は、やめておく", next: "wait" }, { text: "それでも、もう一度付き合ってほしいと伝える", next: "go" }],
+    go: [inner("……付き合ってる人がいることは、言わないでおく")],
+  };
 }
 
 /** 全員の呼称を順番通りに。長い場合も名前を省略せず、名前の途中では区切らない。 */

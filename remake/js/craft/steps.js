@@ -296,6 +296,7 @@ export function evaluateMix(cs) {
     const st = DB.flavorById[id]?.stats || {};
     for (const [k, v] of Object.entries(st)) prof[k] = (prof[k] || 0) + (v * mix[id]) / total;
   }
+  cs.leafProperties?.accent(mix, DB.flavorById, prof);
   const maker = makerMixProfile(cs);
   // 黄金比は減点・課題フレーバーとは別の判定（黄金比でも減点は残る）。点は動かさない
   const golden = recipe && cs.mode !== "tutorial" ? goldenRatioOf(recipe, mix) : null;

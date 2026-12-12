@@ -13,6 +13,7 @@ const pay = value => amount => { value.money += amount; return amount; };
 assert.equal(M.CATERING_REQUESTS.length, 20);
 for (const entry of M.CATERING_REQUESTS) {
   assert(Number.isInteger(entry.payout) && entry.payout >= 15000 && entry.payout <= 25000);
+  assert.equal(entry.delegatedPayout, entry.payout / 2);
   const value = offer(entry.id);
   const snapshot = JSON.stringify(value);
   for (const day of [42, 46, 43.5, null]) assert.equal(M.delegateCatering(value, "request", { day }), false);
@@ -21,6 +22,7 @@ for (const entry of M.CATERING_REQUESTS) {
   assert.equal(JSON.stringify(value), snapshot, "無効予約は状態を変えない");
   assert(M.delegateCatering(value, "request", { day: 43 }));
   assert.equal(value.money, 1000, "予約時は受け取らない");
+  assert.equal(M.cateringDelegation(value).payout, entry.payout / 2, "委託の手取りは予約時に確定する");
   assert.equal(value.slot, 0, "予約時は行動を使わない");
   assert.equal(M.cateringJob(value), null, "委託中は自分の行き先を出さない");
   assert.equal(M.isTsumugiCateringAway(value, 43, entry.slot), true);
@@ -34,8 +36,8 @@ for (const entry of M.CATERING_REQUESTS) {
   value.slot = entry.slot;
   value.flags._ch2_region = "dubai";
   const result = M.settleDelegatedCatering(value, { throughDay: 43, throughSlot: entry.slot, pay: payout });
-  assert.deepEqual(result, { id: entry.id, day: 43, performer: "tsumugi", fit: "delegated", tickets: 0, payout: entry.payout, paid: entry.payout });
-  assert.equal(value.money, 1000 + entry.payout, "遠出中も手取りだけ受け取る");
+  assert.deepEqual(result, { id: entry.id, day: 43, performer: "tsumugi", fit: "delegated", tickets: 0, payout: entry.payout / 2, paid: entry.payout / 2 });
+  assert.equal(value.money, 1000 + entry.payout / 2, "遠出中も手取りだけ受け取る");
   assert.equal(value.slot, entry.slot, "委託の精算で行動を進めない");
   assert.equal(M.isTsumugiCateringAway(value), false);
   assert.equal(M.cateringState(value).served[entry.id], 1);
@@ -72,7 +74,7 @@ for (const entry of M.CATERING_REQUESTS) {
   value.slot = 0;
   assert.equal(M.expireCatering(value), null, "未精算の委託を期限切れで消さない");
   assert(M.settleDelegatedCatering(value, { pay: pay(value) }), "休養・LOADで飛ばした枠も翌朝に後追い精算");
-  assert.equal(value.money, 26000);
+  assert.equal(value.money, 13500);
 }
 {
   const value = offer();
@@ -114,9 +116,9 @@ for (const entry of M.CATERING_REQUESTS) {
   M.delegateCatering(value, "request", { day: 43 });
   value.day = 44;
   assert.equal(M.settleDelegatedCatering(value, { pay: () => 500 }).paid, 500, "財布の上限で実受取額を記録");
-  assert.equal(M.cateringState(value).last.payout, 25000, "表示用の契約手取りを維持");
+  assert.equal(M.cateringState(value).last.payout, 12500, "表示用の契約手取りを維持");
 }
-for (const fields of [{ jobDay: "43" }, { jobDay: 42 }, { jobDay: 46 }, { accepted: null }]) {
+for (const fields of [{ jobDay: "43" }, { jobDay: 42 }, { jobDay: 46 }, { accepted: null }, { payout: -1 }, { payout: "12500" }, { payout: 25001 }]) {
   const value = offer();
   M.delegateCatering(value, "request", { day: 43 });
   Object.assign(value.flags[M.CATERING_FLAG].offer, fields);
@@ -206,9 +208,9 @@ for (const seed of [0, 7, -17, 123456]) {
     value.day++; value.slot = 2;
     const result = M.settleDelegatedCatering(value, { pay: pay(value) });
     assert.equal(result.repeat, true);
-    assert.equal(value.money, before + entry.payout);
+    assert.equal(value.money, before + entry.payout / 2);
     assert.equal(M.settleDelegatedCatering(value, { pay: pay(value) }), null);
-    assert.equal(value.money, before + entry.payout);
+    assert.equal(value.money, before + entry.payout / 2);
     value.day = M.cateringState(value).next; value.slot = 0;
   }
 }

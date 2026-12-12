@@ -8,7 +8,7 @@ export const RINGS = [
   { id: "inner", label: "内周", r: 0.27, targets: 0, period: 4.8, weight: 0.2, role: "中心寄りにも空気を通す" },
 ];
 // アルミを使わないHMD（ロートス型）。ボウルに直接のせるので、アルミ張り＋穴あけをしない。
-export const FOIL_FREE_HMS = ["lotos_hagal", "lotos_plus"];
+export const FOIL_FREE_HMS = ["lotos_hagal", "lotos_plus", "aurora_lotos"];
 /**
  * この一台でアルミ穴あけを行うか。ロートスHMDは既定で飛ばす（#1107 B2）。
  * レッスンと自主練（穴あけドリル）は技術を教える場なので必ず行い、任意トグル（cs.foilOptIn）でも行う。

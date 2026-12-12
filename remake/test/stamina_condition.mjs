@@ -64,6 +64,7 @@ const mocks = {
   "core/state.js": { state: { flags: {} }, hasAffinity, cleanCoalStock, config: { statEffectColors: true } }, // cleanCoalStock: 炭の在庫（COAL01・core/coal-stock.js が読む）
   "core/audio.js": { SE: new Proxy({}, { get: () => () => {} }), startBubbling() {} },
   "core/stats.js": { tier01: () => 0, step: () => 1 },
+  "craft/score.js": { computeShisha: () => assert.fail("大会の試喫以外で提供時の採点をしない") },
   "craft/session.js": { waitBenchReady: async () => {}, explainTutorialStep: async () => true, benchRoot: () => bench, scoreStep() {}, setBenchTemperature() {}, setBenchDraw() {}, failBench() {}, setBenchLeaf() {}, dockBenchLeaf() {}, strainBench() {}, pauseBenchTemperature() {}, craftTest: { auto: null }, stepPanel: id => (panel = el("div.panel", { dataset: { step: id } })), refreshBench() {}, setBenchRankProgress() {}, tickerSay() {}, reactAudience() {}, setPlayerMental() {}, presentBenchResult: () => ({ evaluation: { mark: "○", tone: "warm" }, hasAudience: false }) },
   "craft/art.js": { ...craftArt, artImg: () => el("img"), artHeight: () => 80, mixColor: () => "" },
   "craft/digital-clock.js": { buildDigitalClock: () => ({ root: el("output"), update() {} }) },

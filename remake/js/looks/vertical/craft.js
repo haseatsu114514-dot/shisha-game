@@ -17,6 +17,7 @@ import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
+import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
@@ -66,6 +67,10 @@ const CONTROLS = "button, input, select, textarea, a[href]";
 const introducedSessions = new WeakSet();
 // css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
 const INTRO_MS = 1400;
+// 雨の札（RNY02）は一台につき一度、導入「SHISHA MAKE START」が去った後に少しだけ出す（2026-12-12 オーナー「ずっと出てると邪魔」）。
+// 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
+const rainNoticed = new WeakSet();
+const WEATHER_MS = 3600;
 // 導入の火の粉（上の金の線から上がる小さな光・#4914）。線の上の位置（%）・大きさ・遅れ（秒）・横の流れ（u）は毎回同じ
 const INTRO_SPARKS = [[12, 1.6, 0.52, -0.9], [26, 1.1, 0.62, 0.5], [39, 1.8, 0.56, -0.4], [61, 1.2, 0.66, 0.8], [74, 1.7, 0.54, 0.3], [88, 1.2, 0.6, -0.6]];
 
@@ -174,7 +179,8 @@ export function createCraftScene(frame) {
     rankBox, rankMeter,
   ]);
   // 雨の日の札（2026-12-11 オーナー・RNY02）: 雨の日の一台は、湿気で熱が入りにくい（蒸らしと吸い出しの温度の上がり方が遅い。
-  // craft/steam-climate.js・conditions.js）。本編の作業台の数値はそのままで、縦の画面ではこの札で知らせる。雨でない日は出さない
+  // craft/steam-climate.js・conditions.js）。本編の作業台の数値はそのままで、縦の画面ではこの札で知らせる。雨でない日は出さない。
+  // 出しっぱなしにせず、一台の始まりに数秒だけ（syncWeather）。蒸らし時間ではスミさんが「長めに蒸らせ」と言う（craft/timer.js）
   const weather = el("span.vtc-weather", { hidden: true, role: "img", "aria-label": "雨の日。湿気で熱が入りにくい", dataset: { test: "vt-craft-weather" } }, [
     el("span", { html: craftIcon(RAIN_ICON) }), el("b", { text: "雨" }), el("small", { text: "湿気で熱が入りにくい" }),
   ]);
@@ -242,6 +248,9 @@ export function createCraftScene(frame) {
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
   const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  let weatherTimer = 0;
+  const hideWeather = () => { clearTimeout(weatherTimer); weather.hidden = true; };
+  weather.addEventListener("animationend", (event) => { if (event.animationName === "vtc-weather-flash") hideWeather(); });
   intro.addEventListener("animationstart", event => {
     if (intro.hidden) return;
     const firstLetter = event.animationName === "vtc-intro-letter" && event.target.matches(".vtc-intro-word > :first-child");
@@ -384,7 +393,7 @@ export function createCraftScene(frame) {
       : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
-      if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+      if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
     }
     const mark = card.querySelector(".rc-evaluation");
     const title = textOf(card.querySelector(".rc-title")), evaluation = textOf(mark), next = textOf(button), disabled = button.disabled;
@@ -479,6 +488,23 @@ export function createCraftScene(frame) {
     if (url !== ambientUrl) { ambientUrl = url; frame.setAmbient(url); }
   }
 
+  /**
+   * 雨の札を、一台につき一度だけ少し出す。導入の題が去り、説明のスポットライトも閉じてから（調整だけの一台は導入が無いのでそのまま）。
+   * 雨でない一台では出さない。
+   */
+  function syncWeather() {
+    const cs = sessionAtBench(bench);
+    if (!cs?.environment?.rainy) { if (!weather.hidden) hideWeather(); return; }
+    if (rainNoticed.has(cs) || !intro.hidden || !spotlight.root.hidden) return;
+    if (!introducedSessions.has(cs) && panel?.dataset.step !== "care") return;
+    rainNoticed.add(cs);
+    clearTimeout(weatherTimer);
+    weather.hidden = true;
+    void weather.offsetWidth; // 前の一台の札が残っていても、動きを頭から
+    weather.hidden = false;
+    weatherTimer = setTimeout(hideWeather, WEATHER_MS * 2);
+  }
+
   function fitCoach() {
     if (!coachText) sayText.replaceChildren();
     else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
@@ -498,8 +524,6 @@ export function createCraftScene(frame) {
     syncIntro();
     syncSteps();
     syncRank();
-    const rainy = !!sessionAtBench(bench)?.environment?.rainy;
-    if (weather.hidden === rainy) weather.hidden = !rainy;
     view.sync(panel, bench);
     const say = view.coach(bench);
     if (say !== coachText) {
@@ -517,6 +541,7 @@ export function createCraftScene(frame) {
     syncCount();
     syncResult();
     syncGuide();
+    syncWeather();
   }
 
   return {
@@ -541,7 +566,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { hideIntro(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
     dir() {}, a() {}, chip() {}, tap() {},

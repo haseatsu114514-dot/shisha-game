@@ -18,7 +18,7 @@ export {
 
 // 試遊版だけの調整。表示倍率・コース長・ゲージ消費・トリックの配点はそのまま。
 export const SPEED = Object.freeze({
-  ...BASE_SPEED, start: 18, min: 10, max: 38, accel: 2.4, boost: 53, boostAccel: 48, overdrive: 62,
+  ...BASE_SPEED, start: 24, min: 10, max: 43, accel: 4.2, boost: 53, boostAccel: 54, overdrive: 62,
   overDecay: 15, landingBoost: 5, edgeDrag: 8.4,
 });
 // PERFECTなら最初の着地だけで25%に届く。0.85 × (0.05 + 0.25) = 0.255。
@@ -46,7 +46,7 @@ export function createGame(course, { rival = null, charge = 1, tier = rival?.tie
     boltIndex: 0, inFlow: null, momentum: false, carving: false, carveT: 0,
     gauge: 0, chargeRate: charge, chargedAt: 0, boostT: 0,
     falls: 0, fallT: 0, fallReason: null, fallAt: -Infinity, preFallGauge: 0,
-    airKind: null, air: 0, airTotal: 0, airPeak: 0, lastJumpT: -Infinity, landingPress: null, landedAt: null,
+    airKind: null, air: 0, airTotal: 0, airPeak: 0, lastJumpT: -Infinity, launchRamp: null, landedAt: null,
     lastTrick: null, rot: 0, spinDir: 0, spinHold: false, spinArmed: false,
   };
 }
@@ -98,7 +98,7 @@ export function boost(g) {
 
 function resetAir(g) {
   g.air = g.rot = g.spinDir = 0;
-  g.airKind = g.landingPress = null;
+  g.airKind = null;
   g.spinArmed = g.spinHold = false;
 }
 
@@ -119,12 +119,16 @@ function fall(g, reason, x = g.x) {
   notify(g, "fall", { reason, x, points: FALL.points });
 }
 
-export function nextBumpDistance(g) {
+function nextBump(g) {
   const features = g.course.features;
   for (let i = g.passed.size; i < features.length; i++) {
-    if (features[i].kind === "bump" && features[i].z >= g.z) return features[i].z - g.z;
+    const f = features[i];
+    if (f.kind === "bump" && f.z >= g.z && f !== g.launchRamp) return f;
   }
-  return Infinity;
+}
+
+export function nextBumpDistance(g) {
+  return (nextBump(g)?.z ?? Infinity) - g.z;
 }
 
 export function canJumpBig(g) {
@@ -142,12 +146,8 @@ export function jumpPeak(speed, kind = "big") {
 function hangTime(g) {
   const hang = JUMP.bigAir * (JUMP.airFloor + JUMP.airGain * Math.min(1, g.speed / SPEED.max));
   // 連続台は間隔が72m。最高速でも次の踏み切りの入力時間を残す。
-  const top = Math.max(g.speed, g.boostT || g.gauge >= BOOST.minGauge ? 56 : 44);
-  const list = g.course.features;
-  const next = g.passed.size + (g.airKind === "bounce" ? 0 : 1);
-  const ramp = list[next];
-  if (ramp?.kind !== "bump") return hang;
-  return Math.min(hang, Math.max(1.1, (ramp.z - g.z) / top - .18));
+  const top = Math.max(g.speed, g.boostT || g.gauge >= BOOST.minGauge ? SPEED.boost + 3 : SPEED.max + 6);
+  return Math.min(hang, Math.max(1.1, nextBumpDistance(g) / top - .18));
 }
 
 function takeoff(g, kind) {
@@ -173,13 +173,18 @@ export function press(g) {
     if (g.airKind === "bounce") {
       g.speed = Math.max(g.speed, g.beforeBounce);
       g.stats.bounces--;
+    } else {
+      // 台の手前で即着地しても、同じ台で二度跳んだり跳ね返ったりしない。
+      g.launchRamp = nextBump(g);
     }
     return takeoff(g, "big");
   }
   if (!g.air) return takeoff(g, "hop");
   if (g.airKind === "bounce") return null;
-  g.landingPress = g.air;
-  return notify(g, "brace", { remaining: g.air });
+  // 押した時点の残り時間と回転角で判定し、その場で板を接地させる。
+  notify(g, "brace", { remaining: g.air });
+  land(g, g.air);
+  return "brace";
 }
 
 // 離陸後に加速しても、跳んだときの頂点と滞空時間を通る放物線を保つ。
@@ -201,8 +206,8 @@ function spin(g, dir, dt) {
   }
 }
 
-function land(g) {
-  const { airKind, spinDir, rot, gauge, landingPress } = g;
+function land(g, remaining = Infinity) {
+  const { airKind, spinDir, rot, gauge } = g;
   resetAir(g);
   g.landedAt = g.t;
   if (airKind !== "big") return notify(g, "land", { grade: airKind });
@@ -218,8 +223,7 @@ function land(g) {
     g.stats.bestTrick = Math.max(degrees, g.stats.bestTrick);
     score(g, "trick", SPIN.points[Math.min(half, SPIN.points.length - 1)], g.lastTrick);
   }
-  const time = landingPress ?? Infinity;
-  const grade = time <= JUMP.landingWindow ? "perfect" : time <= JUMP.goodWindow ? "good" : "plain";
+  const grade = remaining <= JUMP.landingWindow ? "perfect" : remaining <= JUMP.goodWindow ? "good" : "plain";
   g.stats[grade]++;
   earn(g, BOOST.land + half * BOOST.trickPerHalf + (BOOST[grade] || 0));
   const detail = { grade, gaugeGained: g.gauge - gauge };
@@ -278,6 +282,10 @@ function cross(g, prev) {
   for (let i = g.passed.size; i < list.length && list[i].z <= g.z; i++) {
     const f = list[i];
     g.passed.add(f);
+    if (f === g.launchRamp) {
+      g.launchRamp = null;
+      continue;
+    }
     if (f.z <= prev || g.fallT) continue;
     if (f.kind === "rock") rock(g, f);
     else if (!g.air) {
@@ -419,8 +427,8 @@ export function botControl(g, skill = "expert", memo = {}) {
   if (g.airKind === "big") {
     axis = expert && g.spinArmed && Math.abs(g.rot) < (memo.only360 ? 0.7 : 1.65)
       ? (g.stats.bigJumps % 2 ? 1 : -1) : 0;
-    const braceAt = skill === "good" || skill === "rival" ? 0.45 : 0.16;
-    if (g.landingPress === null && g.air <= braceAt) action = "press";
+    const landAt = skill === "good" || skill === "rival" ? .45 : .16;
+    if (g.air <= landAt && !g.spinHold && Number.isInteger(g.rot * 2)) action = "press";
   } else if (!g.air && skill !== "none") {
     if (canJumpBig(g)) {
       axis = 0;
@@ -453,10 +461,10 @@ export function botStep(g, skill, memo, dt = 1 / 60) {
 const HZ = 30;
 // 台と稲妻の位置を狙う上級は360°、なるは720°。新しい加速ラインに合わせた発進と貯まり方。
 const rivals = {
-  easy: { launch: 17.4, charge: .75 },
+  easy: { launch: SPEED.start - .6, charge: .75 },
   normal: { launch: SPEED.start },
-  hard: { launch: 17, charge: .94, lane: 0 },
-  naru: { launch: 17.8, lane: .4 },
+  hard: { launch: SPEED.start - 1, charge: .94, lane: 0 },
+  naru: { launch: SPEED.start - .2, lane: .4 },
 };
 export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   if (who !== "naru") who = "noor";
@@ -469,8 +477,8 @@ export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   const samples = [];
   for (let frame = 0; ; frame++) {
     if (frame % 2 === 0 || g.finished) {
-      const { t, z, x, vx, speed, air, airKind, airTotal, airPeak, landingPress, landedAt, rot, fallT, boostT } = g;
-      samples.push({ t, z, x, vx, speed, air, airKind, airTotal, airPeak, landingPress, landedAt, rot, fallT, boostT, flow: +!!g.inFlow });
+      const { t, z, x, vx, speed, air, airKind, airTotal, airPeak, landedAt, rot, fallT, boostT } = g;
+      samples.push({ t, z, x, vx, speed, air, airKind, airTotal, airPeak, landedAt, rot, fallT, boostT, flow: +!!g.inFlow });
     }
     if (g.finished) break;
     botStep(g, plan.skill, plan);

@@ -10,9 +10,10 @@ const gameScenes = {
   ".camel-game.astra": "camel-chase",
   ".camel-game": "camel",
   ".desert-ride": "desert",
+  ".sandboard-frame": "sandboard",
   ".dj-frame": "dj",
   ".tonari-floor": "floor",
-  ".trpg-root": "trpg",
+  ".trpg-root, .trpg-club-dialog": "trpg",
   ".tetsuko-time": "tetsuko",
 };
 const selectors = Object.keys(gameScenes);
@@ -37,7 +38,7 @@ export function livePortraitScene() {
   if (!screen) return "";
   if (screen.matches(".axe-bar-menu,.dj-club-menu")) return "club";
   if (screen.matches("main.chapter-clear")) return "clear";
-  if (screen.matches(".result-screen, .staff-roll")) return "ending";
+  if (screen.matches(".result-screen, .staff-roll, .ten-years")) return "ending";
   if (screen.matches(".bench")) {
     const panel = screen.querySelector(".bench-panel");
     if (!panel) return "";
@@ -58,9 +59,10 @@ export function setLivePortraitScene(name) {
   fitStage(stage);
   if (name === "equipment") cleanup = mountPortraitEquipment(stage);
   if (styledGames.has(name)) {
-    const teardown = [activatePortraitMinigameStyles(name, () => window.dispatchEvent(new Event("resize")))];
+    // TRPG の縦配置は卓の本体と同じ CSS バンドルで読み込む。
+    const teardown = name === "trpg" ? [] : [activatePortraitMinigameStyles(name, () => window.dispatchEvent(new Event("resize")))];
     if (name === "trpg") {
-      const host = stage.querySelector(".trpg-root").parentElement;
+      const host = stage.querySelector(".trpg-root, .trpg-club-dialog").parentElement;
       document.documentElement.dataset.layout = "portrait";
       teardown.push(mountPortraitTable(stage, host));
     }

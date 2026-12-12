@@ -19,7 +19,7 @@ import { SENSU_BAR } from "./score.js";
 import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
-import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeOf, gaugeScale } from "./tournament-graphics.js";
+import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeScale, totalGauge, gainMark } from "./tournament-graphics.js";
 import { tournamentResultReason } from "./tournament-result-reason.js";
 import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
   localPoint, showMoves, showMode, resultSplash } from "./tournament-show.js";
@@ -98,10 +98,13 @@ export function ch1LiveStandings(attempt) {
 const JUDGE_IDS = JUDGES.map((j) => j.id);
 const judgeName = (id) => JUDGES.find((j) => j.id === id)?.label || displayName(id, state);
 const voteStack = (table, id, cls, upto) => stackOf(table, id, cls, JUDGE_IDS, upto);
-/** 票の帯に、縦画面で帯の代わりに見せる得点のゲージを添える（横画面では大きさを持たず見えない）。 */
-const voteGauge = (table, id, cls, base) => {
+/**
+ * 票の帯に、縦画面で帯の代わりに見せる得点のゲージを添える（横画面では大きさを持たず見えない）。
+ * 縦のゲージは合計の1本で、いま入った分（gain）だけを先で光らせる（totalGauge）。
+ */
+const voteGauge = (table, id, cls, total, gain = 0) => {
   const stack = voteStack(table, id, cls);
-  stack.append(gaugeOf(table, id, JUDGE_IDS, base || {}));
+  stack.append(totalGauge(total, gain));
   return stack;
 };
 const judgePanel = (table, held, extra = null) => panelOf(table, JUDGE_IDS, { held, name: judgeName, face: (j) => faceOf(j, ".judge-face"), extra });
@@ -153,8 +156,8 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
           el("span.sd-rank.rank-medal", { text: String(rankOf(id, values)) }),
           faceOf(id, ".sd-face"),
           el("span.sd-name", { text: nameOf(id) }),
-          voteGauge(table, id, "sd-bar", attempt?.voteAttempt?.baseVotes),
-          el("b.sd-points", [String(values[id]), el("small", { text: "pt" })]),
+          voteGauge(table, id, "sd-bar", values[id], values[id] - valuesBefore[id]),
+          el("b.sd-points", { "data-gain": gainMark(values[id] - valuesBefore[id]) }, [String(values[id]), el("small", { text: "pt" })]),
         ]))),
       ]),
       judgePanel(table, attempt?.rulesVersion >= 2 ? [] : ["sensu"], sakurai?.extra),
@@ -538,10 +541,12 @@ export async function resultTable(cs, rank, attempt = null) {
     const reason = tournamentResultReason(standings, { rounds: progress?.picks, beforeLast: ch1BeforeLastStandings(progress, cs.total) });
     const order = standings.map(row => row.id);
     const P = cs.parts || {};
+    // 最終投票（3回目）で入った分。順位表のゲージの先を光らせ、点の下に「+n」と出す。
+    const lastGain = id => progress?.finalVotes ? JUDGES.reduce((n, j) => n + (progress.finalVotes[j.id]?.[id] || 0), 0) : 0;
     const rows = order.map((id, i) => el(`div.rt-row${id === "hajime" ? ".me" : ""}`, { style: { "--i": String(3 - i) }, dataset: { id, rank: String(attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)) } }, [
       el("span.rt-rank.rank-medal", { text: `${attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)}位` }), faceOf(id, ".rt-face"),
       el("span.rt-name", [nameOf(id), el("small.rt-votes", { text: `上園 ${table.uezono[id] || 0} · 博士 ${table.dr_charcoal[id] || 0} · 千須 ${table.sensu[id] || 0}${baseVotes?.[id] ? ` · 基礎 ${baseVotes[id]}` : ""}` })]),
-      voteGauge(table, id, "rt-bar", baseVotes), el("span.rt-pt", [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
+      voteGauge(table, id, "rt-bar", t[id], lastGain(id)), el("span.rt-pt", { "data-gain": gainMark(lastGain(id)) }, [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
     ]));
     const evaluation = (score) => {
       const review = evaluationOf(score || 0);

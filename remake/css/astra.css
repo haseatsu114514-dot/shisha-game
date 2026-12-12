@@ -72,3 +72,7 @@ body:has(.astra-result) #viewport { visibility:hidden; }
   @keyframes ar-stamp { from { scale:1.4; opacity:0; } }
   @keyframes ar-reveal { from { scale:0 1; } }
 }
+
+.ar-review .ar-switch { min-height:44px; align-items:center; margin-top:.65cqh; }
+.ar-review .ar-switch :is(a,button) { flex:1; height:max(44px,5.9cqh); font-size:3.65cqw; color:var(--gold); }
+.ar-review .ar-switch a { color:var(--dim); }

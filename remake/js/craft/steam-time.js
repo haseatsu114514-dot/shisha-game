@@ -1,6 +1,8 @@
 // キッチンタイマーの秒数が正本。旧工程・テストの steamMin（分）も読めるようにする。
 import { clamp } from "../core/util.js";
 
+const PRESET_MINUTES = Object.freeze([3, 5, 8]);
+export const steamPresets = cs => cs?.steamPresets ?? PRESET_MINUTES;
 export const MAX_STEAM_SECONDS = 10 * 60;
 export const normalizeSteamSeconds = (seconds) => clamp(Math.round((Number.isFinite(seconds) ? seconds : 300) / 10) * 10, 0, MAX_STEAM_SECONDS);
 
@@ -27,7 +29,7 @@ export const steamPlaySeconds = (seconds) => interpolate(seconds, [[10, 4], [180
 // B08: 短縮は遊ぶ尺だけに効く。大会では長い蒸らしの雑念回避を少し長く残す。
 export function steamDodgeSeconds(cs, seconds) {
   if (seconds === 0) return 0;
-  const normal = steamPlaySeconds(seconds);
+  const normal = cs.dodgeDuration?.(seconds) ?? steamPlaySeconds(seconds);
   if (cs.mode === "tutorial") return normal * .7;
   return cs.steamShorten ? Math.min(normal, cs.mode === "tournament" ? 10 : 8) : normal;
 }

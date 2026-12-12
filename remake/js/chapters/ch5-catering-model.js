@@ -6,9 +6,8 @@
 //   引き受けると、翌日から JOB_DAYS 日のうちに、地元の地図の「出張シーシャ」から向かえる（昼の会・夜の会は時間帯が決まっている）。
 //   現地では客の様子を見て、依頼の条件に合う葉の組み合わせを三つから一つ選ぶ（第3章の mukai・tonari の「今日の注文」の二択を広げた形）。
 //   固有20件が実完了した後は、同じ地元会場への予約を短い汎用会話で続ける。見送り・期限切れは未完として残す。
-// 報酬: 依頼ごとの手取り。本人が行くとくじ券も（ぴったり＝40枚・合う＝20枚・外した＝0枚。くじ券は GCH25 で1枚500円分になり、
-// 前の「限定台くじ1回分の券」1枚を20枚に直した）。
-//   つむぎに任せる場合は翌日以降の1枠を予約し、その枠を過ぎてから同じ手取りを精算する。はじめの行動・体力は使わない。
+// 報酬: 依頼ごとの手取り。本人が行くと合い方に応じたくじ券も受け取る。
+//   つむぎに任せる場合は翌日以降の1枠を予約し、その枠を過ぎてから手取りの半額を精算する。はじめの行動・体力は使わない。
 //   行動は1回・体力は mukai のシフトと同じ。経験値は普通の行動と同じ（体力を使った行動の経験値と、初めての場所。日常ループが付ける）。
 //   火種・心得の盤・大会・エンディング・進行の条件にはつながない（#2455）。周回では依頼の記録を持ち越さない（core/carry.js）。
 //
@@ -18,7 +17,7 @@
 //   offer  : 今の依頼 { id, msg, day, accepted, until } か null。accepted＝引き受けた日（未返事は null）、until＝返事か作りに行ける最後の日
 //   served : 完了した回数（依頼ごと。全20件が1回以上で、以降は短い汎用リピート）
 //   last   : 最後の結果 { id, day, fit, tickets, performer, payout, paid }（確認用）
-//   offer の任意項目 assigned="tsumugi", jobDay は委託予約、repeat=true は一巡後の汎用予約。旧保存は本人の依頼のまま。
+//   offer の任意項目 assigned="tsumugi", jobDay, payout は委託予約と予約時の手取り、repeat=true は一巡後の汎用予約。
 
 export const CATERING_FLAG = "_ch5_catering";
 export const CATERING_SPOT_ID = "ch5_catering";
@@ -33,12 +32,13 @@ export const JOB_DAYS = 3;
 /** 体力（mukai のシフトと同じ）。 */
 export const CATERING_STAMINA = -14;
 /** くじ券の枚数。ぴったり／合う／外した。 */
-export const CATERING_TICKETS = Object.freeze({ best: 40, ok: 20, off: 0 });
+export const CATERING_TICKETS = Object.freeze({ best: 10, ok: 5, off: 0 });
 /** 地元の地図のピンの位置（左下の境内の手前。ほかの行き先・右下の案内の枠と重ならない）。 */
 export const CATERING_PIN = Object.freeze({ x: 22, y: 86 });
 
 const option = (label, mix, fit) => Object.freeze({ label, mix: Object.freeze(mix), fit });
-const request = fields => Object.freeze({ ...fields, conditions: Object.freeze(fields.conditions), options: Object.freeze(fields.options),
+const request = fields => Object.freeze({ ...fields, delegatedPayout: Math.floor(fields.payout / 2),
+  conditions: Object.freeze(fields.conditions), options: Object.freeze(fields.options),
   lime: Object.freeze(fields.lime), report: Object.freeze(fields.report) });
 
 /**
@@ -272,8 +272,13 @@ export function cateringState(value) {
     && integer(plain.offer.day) && integer(plain.offer.until)
     ? { ...plain.offer, accepted: integer(plain.offer.accepted) ? plain.offer.accepted : null } : null;
   // 壊れた委託予約を本人の依頼に化けさせない（本人と委託の二重精算を防ぐ）。
-  if (offer?.assigned === "tsumugi" && (offer.accepted === null || !integer(offer.jobDay)
-    || offer.jobDay <= offer.accepted || offer.jobDay > offer.until)) offer = null;
+  if (offer?.assigned === "tsumugi") {
+    // 手取りの保存を始める前に確定した予約は、当時の案内どおり本人と同額で精算する。
+    const entry = cateringRequestById(offer.id);
+    if (offer.payout === undefined) offer.payout = entry.payout;
+    if (offer.accepted === null || !integer(offer.jobDay) || offer.jobDay <= offer.accepted || offer.jobDay > offer.until
+      || !integer(offer.payout) || offer.payout <= 0 || offer.payout > entry.payout) offer = null;
+  }
   return {
     next: integer(plain.next) ? plain.next : startDay(value) + FIRST_REQUEST_DAY - 1,
     offers: integer(plain.offers) && plain.offers >= 0 ? plain.offers : 0,
@@ -440,7 +445,8 @@ export function delegateCatering(value, msg, { day, blocked = false, advice } = 
   if (record.offer?.msg !== msg || cateringDelegationBlock(value, day, blocked)) return false;
   store(value, { ...record, offer: { ...record.offer, accepted: record.offer.accepted ?? value.day,
     until: record.offer.accepted === null ? value.day + JOB_DAYS : record.offer.until,
-    assigned: "tsumugi", jobDay: day, ...(CATERING_ADVICE.some(option => option.id === advice) ? { advice } : {}) } });
+    assigned: "tsumugi", jobDay: day, payout: cateringRequestById(record.offer.id).delegatedPayout,
+    ...(CATERING_ADVICE.some(option => option.id === advice) ? { advice } : {}) } });
   value.trpg ||= {};
   value.trpg.shifts = [cateringShift(cateringState(value).offer, cateringRequestById(record.offer.id).slot),
     ...(Array.isArray(value.trpg.shifts) ? value.trpg.shifts : [])];
@@ -470,8 +476,8 @@ export function settleDelegatedCatering(value, { throughDay = value?.day, throug
     || throughDay < booking.jobDay || throughDay === booking.jobDay && throughSlot < booking.slot) return null;
   const entry = cateringRequestById(booking.id);
   const record = cateringState(value);
-  const paid = payCatering(entry, pay);
-  const result = { id: entry.id, day: booking.jobDay, performer: "tsumugi", fit: "delegated", tickets: 0, payout: entry.payout, paid,
+  const paid = payCatering(booking, pay);
+  const result = { id: entry.id, day: booking.jobDay, performer: "tsumugi", fit: "delegated", tickets: 0, payout: booking.payout, paid,
     ...(booking.advice ? { advice: booking.advice } : {}),
     ...(booking.repeat === true ? { repeat: true } : {}) };
   store(value, { ...record, offer: null, next: Math.max(value.day, booking.jobDay) + REQUEST_GAP_DAYS,

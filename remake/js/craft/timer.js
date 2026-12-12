@@ -5,7 +5,7 @@ import { stepPanel, explainStepOnce } from "./session.js";
 import { autoSkill } from "./common.js";
 import { artImg } from "./art.js";
 import { buildDigitalClock } from "./digital-clock.js";
-import { MAX_STEAM_SECONDS, normalizeSteamSeconds, steamDodgeSeconds } from "./steam-time.js";
+import { MAX_STEAM_SECONDS, normalizeSteamSeconds, steamDodgeSeconds, steamPresets } from "./steam-time.js";
 import { buildSteamTemperature, buildSteamForecast } from "./steam-forecast.js";
 import { state } from "../core/state.js";
 import { growthLesson } from "../core/growth-effects.js";
@@ -77,7 +77,7 @@ export async function runSteamTimer(cs) {
         button("リセット", "timer-reset", 4, () => { SE.click(); seconds = 0; render(); }),
       ]),
       el("div.steam-timer-actions", [
-        el("div.steam-presets", [3, 5, 8].map(minutes => el("button.btn.small", {
+        el("div.steam-presets", steamPresets(cs).map(minutes => el("button.btn.small", {
           type: "button", text: `${minutes}分`, dataset: { test: `timer-preset-${minutes}` },
           onclick: () => { SE.click(); seconds = minutes * 60; render(); },
         }))),

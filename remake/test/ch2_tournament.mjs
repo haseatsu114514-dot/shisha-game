@@ -3,7 +3,8 @@ import "./ch2_vote_commit.mjs";
 import assert from 'node:assert/strict';
 import { newState } from '../js/core/state.js';
 import { tournamentProgress, startAttempt, beginStep, finishStep, recoverStep,
-  castVotes, standings, recordResult, JUDGES, CH2_PRIZE } from '../js/chapters/ch2-tournament-state.js';
+  castVotes, standings, recordResult, JUDGES, CH2_PRIZE, CH2_FINAL_RIVAL_SHIFT } from '../js/chapters/ch2-tournament-state.js';
+import { FINAL_ONLY_POINTS, finalOnlyPick } from '../js/chapters/tournament-ballot.js';
 import { tournamentResultReason } from '../js/craft/tournament-result-reason.js';
 const copy = value => JSON.parse(JSON.stringify(value));
 const s = newState();
@@ -13,6 +14,10 @@ const before = copy(s);
 assert.equal(tournamentProgress(s).stage, 'entry');
 const craft = { careHistory: [], total: 0 };
 let p = startAttempt(s, craft);
+assert.equal(p.finalOnly, true, '新しい試合は最終評価だけで票を決める（FVO01）');
+assert.equal(p.comparisonBallot, false);
+// 2026-12-12 より前に始めた試合（途中の回にも票が入る）の境界。最終評価だけの試合は下で確かめる。
+delete p.finalOnly; p.comparisonBallot = true;
 // SAVEの瞬間に材料が減っていても、未確定の同じ配合へ戻れば二重に減らない。
 beginStep(s); s.flavorStock.double_apple -= 9; s.stamina -= 4;
 const loaded = copy(s); recoverStep(loaded);
@@ -78,6 +83,7 @@ for(const [quality,expected] of [[98,1],[20,4]]) {
   const moneyBefore = v.money;
   recordResult(v,quality);
   assert.equal(v.money, moneyBefore + (expected === 1 ? CH2_PRIZE : 0), 'prize only on a win');
+  assert.equal(t.prizeReceived, expected === 1 ? CH2_PRIZE : undefined, 'receipt for the winner only');
   recordResult(v,quality);
   assert.equal(v.money, moneyBefore + (expected === 1 ? CH2_PRIZE : 0), 'prize is paid once');
 }
@@ -93,7 +99,8 @@ for (const [scores, rank, points, text] of [
   // 旧セーブで始まった審査も、当時の審査席と配点から同じ講評を返す（接戦の配り方より前の試合）。
   attempt.votes.uezono = attempt.votes.samechan;
   delete attempt.votes.samechan;
-  delete attempt.closeRace; delete attempt.judged;
+  delete attempt.closeRace; delete attempt.judged; delete attempt.finalOnly;
+  attempt.comparisonBallot = true;
   scores.forEach((score, round) => assert(castVotes(attempt, round, score)));
   const result = recordResult(value, scores[3]);
   const saved = tournamentProgress(copy(value));
@@ -130,3 +137,56 @@ function finalDrawBallot(water) {
 const lightBallot = finalDrawBallot(.2), normalBallot = finalDrawBallot(.5);
 assert.ok(lightBallot.samechan.points.hajime > (normalBallot.samechan.points.hajime || 0));
 assert.deepEqual(lightBallot.dr_charcoal, normalBallot.dr_charcoal);
+
+
+// ---------------------------------------------------------------- 最終評価だけで決める（FVO01）
+// 途中の3回は票を入れずに回だけ進む。最後に各審査員が4台を並べ、4・3・2・1 点を配る。
+assert.deepEqual(finalOnlyPick(['a', 'b', 'c', 'd']), { first: 'a', second: 'b', points: { a: 4, b: 3, c: 2, d: 1 } });
+assert.deepEqual(finalOnlyPick(['a', 'b', 'c', 'd'], 9).points, { a: 4, b: 3, c: 2 }, '持ち点9なら最下位の1点を外す');
+assert.equal(FINAL_ONLY_POINTS.reduce((a, b) => a + b, 0), 10);
+assert(CH2_FINAL_RIVAL_SHIFT > 0 && CH2_FINAL_RIVAL_SHIFT < 3, '旧方式と同じ優勝率へそろえる小さな差');
+for (const [quality, careScores] of [[97, [96, 98]], [88, [86, 90]], [72, [70, 74]], [40, [38, 42]]]) {
+  const value = newState(); value.chapter = 2; value.weatherSeed = quality;
+  const match = startAttempt(value, { careHistory: careScores.map(score => ({ score })), total: quality });
+  for (let round = 0; round < 3; round++) {
+    assert.equal(castVotes(match, round, quality - 30), true);
+    assert.equal(match.voted, round + 1);
+    assert.equal(match.lastVotes, null, '途中の回は票を見せない');
+    for (const judge of JUDGES) assert.deepEqual(Object.values(match.votes[judge]), [0, 0, 0, 0], '途中の回に票は入らない');
+    for (const judge of JUDGES) assert.deepEqual(Object.values(match.judged[judge]), [0, 0, 0, 0]);
+    assert.equal(castVotes(match, round, quality), false, '同じ回は二度進まない');
+    // 途中で保存して読み直しても、同じ回から続く。
+    const saved = copy(value); assert.equal(tournamentProgress(saved).voted, round + 1);
+  }
+  assert.equal(castVotes(match, 3, quality), true);
+  assert.equal(castVotes(match, 3, quality), false);
+  for (const judge of JUDGES) {
+    const judged = Object.values(match.judged[judge]).sort((a, b) => b - a);
+    assert.deepEqual(judged, [...FINAL_ONLY_POINTS], `${judge}は4台を並べて4・3・2・1点`);
+    assert.equal(Object.values(match.votes[judge]).reduce((a, b) => a + b, 0), 10, `${judge}の見せる票も10点`);
+  }
+  assert([0, 1, 2].every(round => !match.roundVotes[round]), '途中の回の記録は残らない');
+  assert(match.roundVotes[3], '最後の回だけを記録する');
+  const result = recordResult(value, quality);
+  const judgedRank = standings({ ...match, votes: match.judged }).find(row => row.id === 'hajime').rank;
+  assert.equal(result.rank, judgedRank, '見せる票の順位は審査の票どおり');
+  const rows = result.rows;
+  if (result.rank === 1) assert(rows[0].points - rows[1].points >= 1 && rows[0].points - rows[1].points <= 3, '勝つ時は1〜3点差の接戦');
+  // 決め手は工程別の票が無いので、最後の投票の差で言う。
+  const reason = tournamentResultReason(rows, { rounds: match.roundVotes, quality: match.quality });
+  if (rows[0].points !== rows[1].points) assert.match(reason, result.rank === 1 ? /^最後の投票で、2位に\d点差をつけた。$/ : /^最後の投票で、首位に\d+点及ばなかった。$/);
+  if (quality >= 97) assert.equal(result.rank, 1);
+  if (quality <= 40) assert.equal(result.rank, 4);
+}
+// 最終評価は最後の出来だけを見る。途中の出来が悪くても、最後が良ければ同じ順位になる。
+for (const late of [96, 60]) {
+  const ranks = [10, 90].map(early => {
+    const value = newState(); value.chapter = 2; value.weatherSeed = 7;
+    const match = startAttempt(value, { careHistory: [{ score: late }, { score: late }] });
+    for (let round = 0; round < 3; round++) castVotes(match, round, early);
+    castVotes(match, 3, late);
+    return standings(match).map(row => [row.id, row.points]);
+  });
+  assert.deepEqual(ranks[0], ranks[1], `途中の出来は票に入らない（最後 ${late}）`);
+}
+console.log('PASS: chapter2 final-only votes: mid rounds pass without votes, Borda 4-3-2-1 at the final, close shown margins, legacy rules kept');

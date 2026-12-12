@@ -1,4 +1,5 @@
 import { startNaruFinish, recordNaruFinish } from "../core/naru-finish.js";
+import { computeShisha } from "./score.js";
 import { faceIconUrl } from "../core/data.js";
 import { audienceFor } from "./audience.js";
 import { craftContext } from "./context.js";
@@ -29,7 +30,6 @@ import { craftConditions, heatDelta, careCoolingRate, pullResult, isIdealTempera
 import { buildThermometer } from "./thermometer.js";
 import { attackGuide, attackRange, inAttackRange, attackScore, ATTACK_BAND } from "./attack-band.js";
 import { renewalCraft } from "../core/craft-version.js";
-import { assistEffect } from "./retry-assist-level.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
@@ -264,7 +264,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let pulls = 0, justs = 0, criticals = 0, smokeRings = 0, failed = null, coals = null;
   // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、洞察で小さくなる揺らぎ
   const clarity = mode.drift ? skill.clarity(cs) : 1;
-  const baseCool = mode.drift ? rand(0.008, 0.011) * assistEffect(cs).cool * careCoolingRate(cs) : 0;
+  const baseCool = mode.drift ? rand(0.008, 0.011) * careCoolingRate(cs) : 0;
   let coolRate = 0, elapsed = 0;
   const wobblePhase = rand(0, 6.28);
   const wobbleSize = mode.drift ? .014 * (1 - .7 * clarity) * handlingFactor(cs, "wobbleRate") : 0;
@@ -605,7 +605,15 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (mode.drift) return null; // 調整では温度を補正せず、実際の一口で届く目盛りだけに虹を出す。
     // 白金から、キープと上げ／下げ吸いの刻みの間に虹が落ちることがある。
     // 一番近い一目盛りに限り、吸った後の温度を虹の端に合わせる。
-    if (!nearRainbowSide(start, displayedBands) && !isRainbowTemperature(start, displayedBands)) return null;
+    // 今の温度が白金の外でも、隣り合う2目盛りの行き先が虹をまたぐ（片方は虹の下、もう片方は虹の上）時は同じに扱う。
+    // 両側に白金の目盛りだけが出て、間に虹が無い盤になっていた（2026-12-12 オーナー「虹が近くにあるのにゲージには虹とか金が無く見える」）
+    const landsAt = move => (runawayCells?.includes(Math.round(move.cell.from * cellCount)) ? null : clamp(start + move.heat, 0, 1));
+    const straddles = moves.some((move, i) => {
+      const before = i ? landsAt(moves[i - 1]) : null, after = landsAt(move);
+      if (before === null || after === null || isBurnt(before) || isBurnt(after)) return false;
+      return (before < low && after > high) || (before > high && after < low);
+    });
+    if (!straddles && !nearRainbowSide(start, displayedBands) && !isRainbowTemperature(start, displayedBands)) return null;
     const warming = start < low;
     let correction = null, nearest = Infinity;
     for (const { cell, heat } of moves) {
@@ -1256,9 +1264,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return true;
   }
 
-  let { inZone, optimal, attackBand, attack, score } = evaluatePull();
+  let { inZone, optimal, attackBand, attack, score, thermal } = evaluatePull();
   const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  if (cs.tastingVersion === 1) cs[mode.store].thermal = thermal;
   if (!mode.drift) {
     cs.pull.rankBonus = rankBonus;
     cs.pull.optimalWidth = bands.optimal[1] - bands.optimal[0];
@@ -1275,6 +1284,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, score, mode.title);
   if (mode.store === "pull") {
     cs.pullDone = true;
+    if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
     const naruFinished = recordNaruFinish(cs, bands, { automatic: !!autoSkill() });
     refreshBench();
     tickerSay(attack ? "パッキー「攻めたーッ！ 帯のギリギリで出してきたーッ！」" : inZone ? "パッキー「きた〜！ 煙の立ち方が変わりましたよ〜♪」" : "パッキー「おっと、ちょっと温度が怪しいか〜！？」");

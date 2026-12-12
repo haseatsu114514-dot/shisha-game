@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, storageSnapshot, assertFits, baseURL } from "./support.mjs";
-import { rollTrpgCheck, startTrpgStory, turnToTrpgBook } from "./trpg_start.mjs";
+import { suite, storageSnapshot, assertFits, baseURL, pickMapPin } from "./support.mjs";
+import { rollTrpgCheck, startTrpgStory, turnToTrpgBook, revealTrpgSpot } from "./trpg_start.mjs";
 
 const book = name => JSON.parse(fs.readFileSync(new URL("../../../data/dialogue/" + name + ".json", import.meta.url), "utf8"));
 const ordinary = book("trpg_ordinary"), shark = book("trpg_shark");
 
 // 本をめくって選ぶ（TRP11）: 開いた本の見開きに1冊だけ出す。画面そのものは下へ送らず、開いている本の絵・題・押す所が、本の中に全部見えている。
 // 絵と顔を読み込むのは、開いた見開きのぶんだけ（以前は9冊ぶんを一度に描いていた）。
-// allowSideScroll は、行が増える状態（まだ誘っていない人がいる・昼の試遊）で左の列だけ中を送れることを許す。
-async function assertBookSpread(page, { allowSideScroll = false } = {}) {
+// 部員の予定と試遊の勧誘は、上の「仲間」を開いて確かめる。
+async function assertBookSpread(page) {
   await page.locator('[data-test="trpg-book-spread"]:not([data-turn])').waitFor();
   const shelf = await page.evaluate(() => {
     const root = document.querySelector(".trpg-campaign"), side = root.querySelector(".trpg-campaign-side"), book = root.querySelector('[data-test="trpg-book-spread"]');
@@ -17,16 +17,18 @@ async function assertBookSpread(page, { allowSideScroll = false } = {}) {
     const inside = n => { const r = n.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1 && r.left >= frame.left - 1 && r.right <= frame.right + 1 && r.bottom <= stage.bottom + 1; };
     const cards = [...book.querySelectorAll(".trpg-campaign-book")], open = cards.filter(card => !card.hidden);
-    const copy = open[0]?.querySelector(".trpg-campaign-book-copy"), mid = frame.left + frame.width / 2;
+    const copy = open[0]?.querySelector(".trpg-campaign-book-copy"), art = open[0]?.querySelector(".trpg-campaign-book-art"), title = copy?.querySelector("h2");
     const k = stage.width / (document.querySelector("#stage")?.offsetWidth || stage.width);
     return { view: root.dataset.view, root: [root.clientHeight, root.scrollHeight], side: [side.clientHeight, side.scrollHeight],
       cards: cards.length, open: open.map(card => card.dataset.test), page: book.dataset.page,
-      // 本は舞台の中。絵は左の頁、題と押す所は右の頁。右の頁の中身は、頁の下へあふれない
+      // 本は舞台の中。絵・題・説明とボタンは上から順番に出る
       book: frame.top >= stage.top - 1 && frame.bottom <= stage.bottom + 1 && frame.right <= stage.right + 1,
-      art: open[0] && inside(open[0].querySelector(".trpg-campaign-book-art")) && open[0].querySelector(".trpg-campaign-book-art").getBoundingClientRect().right < mid,
-      copy: copy && inside(copy) && copy.getBoundingClientRect().left > mid && copy.scrollHeight <= copy.clientHeight + 1,
+      art: art && inside(art) && art.getBoundingClientRect().bottom <= title.getBoundingClientRect().top + 1,
+      copy: title && inside(title) && title.scrollHeight <= title.clientHeight + 1 && frame.height > frame.width,
       cut: copy ? [...copy.children].filter(node => getComputedStyle(node).display !== "none" && !inside(node)).map(node => node.className || node.tagName) : ["no open book"],
       buttons: open.flatMap(card => [...card.querySelectorAll("button")]).filter(node => !inside(node)).map(node => node.dataset.test),
+      smallTargets: [...root.querySelectorAll(".trpg-campaign-meta > button, .trpg-members > summary, .trpg-campaign-side button, .trpg-page-turn:enabled, .trpg-campaign-book:not([hidden]) button")]
+        .filter(node => { const r = node.getBoundingClientRect(); return Math.min(r.width, r.height) < 43.9; }).map(node => node.dataset.test),
       // 読む字は実寸 12px 以上（題は 16px 以上）
       title: copy ? parseFloat(getComputedStyle(copy.querySelector("h2")).fontSize) * k : 0,
       small: copy ? Math.min(...[...copy.querySelectorAll("p, small, strong, button")].filter(node => node.getClientRects().length && node.clientWidth > 2).map(node => parseFloat(getComputedStyle(node).fontSize) * k)) : 0,
@@ -39,23 +41,33 @@ async function assertBookSpread(page, { allowSideScroll = false } = {}) {
   assert(shelf.root[1] <= shelf.root[0] + 1, "The shelf screen does not scroll " + JSON.stringify(shelf));
   assert.equal(shelf.open.length, 1, "One book is open at a time " + JSON.stringify(shelf));
   assert.deepEqual([shelf.tabs, shelf.current], [shelf.cards, 1], "Every book has a tab and one tab is the open book " + JSON.stringify(shelf));
-  assert(shelf.book && shelf.art && shelf.copy, "The open book, its picture (left page) and its text (right page) are in view " + JSON.stringify(shelf));
+  assert(shelf.book && shelf.art && shelf.copy, "The open book, its picture and its text are in view " + JSON.stringify(shelf));
   assert.deepEqual([shelf.cut, shelf.buttons], [[], []], "The open page and its buttons are whole " + JSON.stringify(shelf));
+  assert.deepEqual(shelf.smallTargets, [], "Cafe actions need 44px touch targets");
   assert(shelf.title >= 16 && shelf.small >= 12, "The open page is readable " + JSON.stringify(shelf));
   assert(shelf.openArt && (shelf.cards < 3 || shelf.artLoaded.length < shelf.cards), "The open page has its picture and unopened pages have not loaded theirs " + JSON.stringify(shelf));
-  if (!allowSideScroll) assert(shelf.side[1] <= shelf.side[0] + 1, "The members, the rank and the gear are in view without scrolling " + JSON.stringify(shelf));
+  assert(shelf.side[1] <= shelf.side[0] + 1, "The members, the rank and the gear are in view without scrolling " + JSON.stringify(shelf));
   return shelf;
 }
 // 本の中の操作は、その本の頁を開いてから押す・確かめる。
 const bookTabs = page => page.locator(".trpg-book-tab").evaluateAll(nodes => nodes.map(node => node.dataset.test.slice("trpg-tab-".length)));
-// 左の列は、行が増える状態では中を送れる。本は1冊ずつめくって、各操作へ実際に到達できることを調べる。
+// 仲間を開いたら、名簿の中を送れる。本は1冊ずつめくって、各操作へ実際に到達できることを調べる。
 async function assertShelfControls(page) {
   const fits = async control => {
     await control.scrollIntoViewIfNeeded();
     const id = await control.getAttribute("data-test");
     await assertFits(page, `[data-test="${id}"]`);
   };
-  for (const control of await page.locator(".trpg-campaign button").all()) if (!await control.evaluate(node => !!node.closest(".trpg-campaign-book"))) await fits(control);
+  const members = page.locator(".trpg-members");
+  if (await members.count()) {
+    if (!await members.evaluate(node => node.open)) await hit(page, "trpg-members");
+    for (const control of await members.locator("button").all()) await fits(control);
+    await hit(page, "trpg-members");
+  }
+  assert.equal(await page.locator(".trpg-book-tab:visible").count(), 0, "The page arrows replace the numbered tabs");
+  for (const control of await page.locator(".trpg-campaign button:not(.trpg-book-tab)").all()) {
+    if (!await control.evaluate(node => !!node.closest(".trpg-campaign-book, .trpg-members"))) await fits(control);
+  }
   if (!await page.locator(".trpg-book-tab").count()) return; // 本を出さない場面（部の提案・昼の試遊の途中・卓を終えた後）
   const opened = await page.locator(".trpg-book-tab[aria-current]").getAttribute("data-test");
   for (const id of await bookTabs(page)) {
@@ -67,6 +79,10 @@ async function assertShelfControls(page) {
 const button = (page, id) => page.locator('[data-test="' + id + '"]');
 async function hit(page, id) {
   await turnToTrpgBook(page, id);
+  if (id.startsWith("trpg-spot-")) await revealTrpgSpot(page, `[data-test="${id}"]`);
+  if (id.startsWith("trpg-demo-meet-") && !await page.locator(".trpg-members").evaluate(node => node.open)) {
+    await hit(page, "trpg-members");
+  }
   const target = button(page, id);
   if (await page.evaluate(() => matchMedia("(pointer:coarse)").matches)) await target.tap(); else await target.click();
 }
@@ -76,7 +92,12 @@ async function shown(page, id) {
   await turnToTrpgBook(page, id);
   await button(page, id).waitFor();
 }
-async function lines(page) { for (let i = 0; i < 35 && await button(page, "trpg-next").isVisible(); i++) await hit(page, "trpg-next"); }
+// 卓の会話は「≫」でもすべてリプレイに記録される。各場面の選択と判定は順に操作する。
+async function lines(page) {
+  for (let i = 0; i < 35 && await button(page, "trpg-next").isVisible(); i++) {
+    await hit(page, await button(page, "trpg-skip").isVisible() ? "trpg-skip" : "trpg-next");
+  }
+}
 
 // New scenes: two questions for the story's character after the first roll, a twist after the guess.
 async function interviewStep(page) {
@@ -86,7 +107,7 @@ async function interviewStep(page) {
     const topic = page.locator('[data-test^="trpg-topic-"]:not([disabled]):not(.selected)').first();
     if (!await topic.count()) break;
     if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await topic.tap(); else await topic.click();
-    for (let i = 0; i < 40 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+    await lines(page);
   }
   const done = page.locator('[data-test="trpg-interview-done"]');
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await done.tap(); else await done.click();
@@ -100,11 +121,11 @@ async function twistStep(page) {
   if (touch) await open.tap(); else await open.click();
   const card = page.locator('[data-test^="trpg-approach-"]').first();
   if (touch) await card.tap(); else await card.click();
-  for (let i = 0; i < 40 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+  await lines(page);
   await rollTrpgCheck(page); // 振り直せる出目は、劇場の中の「振り直す？」で「このまま続ける」
   const settle = page.locator('[data-test="trpg-settle"]');
   if (touch) await settle.tap(); else await settle.click();
-  for (let i = 0; i < 60 && await page.locator('[data-test="trpg-next"]').isVisible(); i++) await page.locator('[data-test="trpg-next"]').click();
+  await lines(page);
 }
 async function declare(page) {
   const card = page.locator('[data-test^="trpg-approach-"]').first();
@@ -148,7 +169,7 @@ async function advanceSaiIntro(page) {
     cutin ||= now.cutin;
     if (now.last === "trpg_club_founding" || now.shelf) break;
     // VN 開始から 320ms は入力が無視される。カットインの間は押さない。
-    if (now.playing && !now.cutin) await page.locator("#vn.active .vn-box").click({ timeout: 1000 }).catch(() => {});
+    if (now.playing && !now.cutin) await button(page, "vt-a").click({ timeout: 1000 }).catch(() => {});
     await page.waitForTimeout(200);
   }
   const visit = await page.evaluate(async () => {
@@ -168,7 +189,7 @@ async function finishClubFounding(page, choice = 0) {
     const auto = document.querySelector('[data-test="vn-auto"]');
     if (auto?.getAttribute("aria-pressed") !== "true") auto?.click();
   }, choice);
-  await button(page, "trpg-campaign-notice").waitFor();
+  await button(page, "trpg-book-spread").waitFor();
   await page.evaluate(async () => { const { vnTest } = await import("./js/vn/engine.js"); vnTest.turbo = false; vnTest.choose = null;
     const auto = document.querySelector('[data-test="vn-auto"]');
     if (auto?.getAttribute("aria-pressed") === "true") auto.click();
@@ -181,22 +202,47 @@ async function open(page, { nightBusy = false } = {}) {
     openTrpgBar({ nightBusy: () => nightBusy }).then(result => { window.__trpgBarResult = result; });
   }, nightBusy);
   await advanceSaiIntro(page);
-  await button(page, "trpg-campaign-notice").waitFor();
+  await button(page, "trpg-book-spread").waitFor();
 }
 async function snapshot(page) { return page.evaluate(() => structuredClone(__remake.state)); }
+async function readTutorial(page, practice = "skip") {
+  const guide = button(page, "activity-tutorial");
+  await guide.waitFor();
+  assert.match(await guide.getAttribute("aria-label"), /六角サイ/);
+  assert(await button(page, "trpg-start").evaluate(n => !!n.closest("[inert]")), "The cover waits for the shopkeeper");
+  const door = button(page, "trpg-practice");
+  if (practice === "skip") {
+    await hit(page, "activity-tutorial-skip");
+    await guide.waitFor({ state: "detached" });
+    assert.equal(await door.count(), 0, "Skipping the guide returns directly to the cover");
+  } else {
+    while (await button(page, "activity-tutorial-next").isVisible()) await hit(page, "activity-tutorial-next");
+    await hit(page, "activity-tutorial-go");
+    await guide.waitFor({ state: "detached" });
+    await door.waitFor();
+    assert.match(await door.innerText(), /鍵のかかった扉/);
+    if (practice === "exit") {
+      await hit(page, "trpg-practice-exit");
+    } else {
+      await hit(page, "trpg-practice-" + practice);
+      await hit(page, "trpg-practice-roll");
+      await button(page, "trpg-practice-result").waitFor();
+      await hit(page, "trpg-practice-close");
+    }
+    await door.waitFor({ state: "detached" });
+  }
+  await button(page, "trpg-start").waitFor();
+  assert.equal(await page.locator(".trpg-root").getAttribute("data-phase"), "cover");
+}
 async function openTable(page, id) {
+  const firstTime = !(await snapshot(page)).flags._trpg_tutorial_seen;
   await hit(page, "trpg-play-" + id);
-  // The selected script loads after the click. The table mounts before the tutorial or cover can be used.
-  await page.locator(".trpg-root.trpg-cinematic").waitFor();
+  await page.locator('#stage[data-portrait-scene="trpg"] .trpg-root.trpg-cinematic').waitFor();
+  if (firstTime) await readTutorial(page);
 }
 async function play(page, id, { expectTutorial = false } = {}) {
+  if (expectTutorial) assert(!(await snapshot(page)).flags._trpg_tutorial_seen);
   await openTable(page, id);
-  if (expectTutorial) {
-    // The shopkeeper explains the first table on the cover, with a diagram for each idea.
-    await button(page, "trpg-tutorial-panel").waitFor();
-    assert.match(await page.locator(".trpg-speaker-label strong").textContent(), /六角サイ/);
-    assert(!await button(page, "trpg-start").isVisible(), "the cover waits until the shopkeeper finishes");
-  }
   await lines(page); await startTrpgStory(page); await lines(page); await roll(page);
   const shark = id === "shark-last-order";
   await interviewStep(page);
@@ -208,7 +254,11 @@ async function play(page, id, { expectTutorial = false } = {}) {
   await hit(page, "trpg-plan-" + (shark ? "finale-lure" : "approach-quiet")); await hit(page, "trpg-serve-open"); await roll(page);
   await button(page, "trpg-ending-title").waitFor();
 }
-await suite("trpg-main", async check => {
+const desktop = { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" };
+const phone = { ...desktop, isMobile: true, hasTouch: true };
+const compact = { ...phone, viewport: { width: 320, height: 568 } };
+await suite("trpg-main", async run => {
+  const check = (label, body, options = phone) => run(label, body, options);
   await check("low-affinity-topic-before-invite", async page => {
     await prepare(page);
     await page.evaluate(async () => {
@@ -253,6 +303,24 @@ await suite("trpg-main", async check => {
     assert.deepEqual(new Set(done.trpg.cleared["regular-harbor"].participants), new Set(["sai", "hajime", "regulara", "regularb"]));
     assert.deepEqual(done.trpg.club.members, {});
   });
+  // サイの練習は本編の卓とは独立。やり直しても、途中でやめても夜の枠やしおりを使わない。
+  await check("practice-auto-and-manual-replay", async page => {
+    await prepare(page);
+    await open(page);
+    await hit(page, "trpg-buy-ordinary-cup");
+    await hit(page, "trpg-play-ordinary-cup");
+    await button(page, "activity-tutorial").waitFor();
+    const before = await snapshot(page), saved = await storageSnapshot(page);
+    assert(!before.flags._trpg_tutorial_seen);
+    for (const [i, choice] of ["eye", "exit", "talk", "skip"].entries()) {
+      if (i > 0) await hit(page, "trpg-tutorial");
+      await readTutorial(page, choice);
+      assert.deepEqual(await snapshot(page), before, choice + ": the practice leaves campaign progress intact");
+      assert.deepEqual(await storageSnapshot(page), saved, choice + ": the practice does not write a save or bookmark");
+    }
+    await startTrpgStory(page);
+    await button(page, "trpg-next").waitFor();
+  }, compact);
   await check("purchased-picture-book-reread", async page => {
     await prepare(page, { slot: 0 });
     await page.evaluate(() => { __remake.state.flags._intro_sai = true; });
@@ -263,7 +331,7 @@ await suite("trpg-main", async check => {
     await hit(page, "trpg-buy-ordinary-cup");
     assert(await button(page, "trpg-play-ordinary-cup").isDisabled(), "the group cannot play a table during the day");
     assert(await reread.isEnabled(), "the owned book can be read without a table");
-    await assertBookSpread(page, { allowSideScroll: true });
+    await assertBookSpread(page);
     const before = await snapshot(page), beforeStorage = await storageSnapshot(page);
     await hit(page, "trpg-picturebook-ordinary-cup");
     const overlay = button(page, "trpg-picturebook");
@@ -274,7 +342,7 @@ await suite("trpg-main", async check => {
     assert.deepEqual(await snapshot(page), before);
     assert.deepEqual(await storageSnapshot(page), beforeStorage);
     assert.equal(await button(page, "trpg-start").count(), 0);
-  }, { viewport: { width: 844, height: 340 }, isMobile: true, hasTouch: true });
+  }, compact);
   await check("nine-books-and-sai-finale", async page => {
     await prepare(page);
     const catalog = JSON.parse(fs.readFileSync(new URL("../../../data/trpg_catalog.json", import.meta.url), "utf8"));
@@ -292,7 +360,7 @@ await suite("trpg-main", async check => {
     }, { memories, last });
     await open(page);
     assert.equal(await page.locator(".trpg-campaign-book").count(), 9);
-    await assertBookSpread(page, { allowSideScroll: true }); // 遊び終えた本・未解放の本を含む9冊を、1冊ずつ見開きで
+    await assertBookSpread(page); // 遊び終えた本・未解放の本を含む9冊を、1冊ずつ見開きで
     assert.match(await button(page, "trpg-book-" + finale.id).innerText(), /5／6/);
     assert.equal(await button(page, "trpg-buy-" + finale.id).count(), 0);
     await hit(page, "trpg-campaign-close");
@@ -303,11 +371,11 @@ await suite("trpg-main", async check => {
     await openTable(page, finale.id);
     await lines(page);
     assert.match(await page.locator(".trpg-table-person").first().textContent(), /六角サイ/);
-  }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  }, phone);
   for (const [label, options, choice, reply] of [
-    ["club-recruit-pc", { viewport: { width: 1280, height: 720 } },
+    ["club-recruit-pc", desktop,
       "time", "ええ。お仕事が片づいた夜なら、こちらの準備も手伝ってくださるんですね"],
-    ["club-recruit-touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true },
+    ["club-recruit-touch", compact,
       "people", "ああ、まずはお一人。そこから手伝ってくださるんですね"],
   ]) await check(label, async page => {
     await prepare(page, { club: false }); const before = await storageSnapshot(page);
@@ -348,27 +416,27 @@ await suite("trpg-main", async check => {
     await assertShelfControls(page); assert.deepEqual(await storageSnapshot(page), before);
   }, options);
   for (const [label, options, slot, choice] of [
-    ["entry-founding-pc-day", { viewport: { width: 1280, height: 720 } }, 0, 0],
-    ["entry-founding-touch-night", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, 1, 1],
+    ["entry-founding-pc-day", desktop, 0, 0],
+    ["entry-founding-touch-night", phone, 1, 1],
   ]) await check(label, async page => {
     await prepare(page, { club: false, slot });
     const before = await snapshot(page);
     await page.evaluate(async () => { const { openTrpgBar } = await import("./js/daily/trpg.js"); openTrpgBar(); });
     await advanceSaiIntro(page);
-    await page.locator("#vn.active .vn-box").waitFor();
+    await button(page, "vt-a").waitFor();
     assert.equal(await page.locator(".trpg-campaign").count(), 0, "The shelf waits for the ordinary conversation");
     assert.equal((await snapshot(page)).trpg.club.founded, null);
     // Read the proposal using the same tap/click box as every other daily conversation.
-    for (let i = 0; i < 12 && !await button(page, "choice-0").isVisible(); i++) {
+    for (let i = 0; i < 12 && !await button(page, "vt-choice-0").isVisible(); i++) {
       await page.waitForTimeout(360);
-      const box = page.locator("#vn.active .vn-box");
+      const box = button(page, "vt-a");
       if (options.hasTouch) await box.tap(); else await box.click();
     }
-    await button(page, "choice-0").waitFor();
-    assert.match(await button(page, "choice-0").textContent(), /店の仕事/);
-    assert.match(await button(page, "choice-1").textContent(), /知り合い/);
+    await button(page, "vt-choice-0").waitFor();
+    assert.match(await button(page, "vt-choice-0").textContent(), /店の仕事/);
+    assert.match(await button(page, "vt-choice-1").textContent(), /知り合い/);
     assert.equal((await snapshot(page)).trpg.club.founded, null, "Merely reaching the choice does not found");
-    await hit(page, "choice-" + choice);
+    await hit(page, "vt-choice-" + choice);
     assert.equal((await snapshot(page)).trpg.club.founded, null, "The chosen branch must also finish first");
     await finishClubFounding(page, choice);
     const after = await snapshot(page);
@@ -391,7 +459,7 @@ await suite("trpg-main", async check => {
       window.__trpgBarResult = null;
       openTrpgBar().then(result => { window.__trpgBarResult = result; });
     });
-    await page.locator("#vn.active .vn-box").waitFor();
+    await button(page, "vt-a").waitFor();
     await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
     await page.waitForFunction(() => window.__trpgBarResult !== null);
     assert.equal((await snapshot(page)).trpg.club.founded, null);
@@ -428,6 +496,7 @@ await suite("trpg-main", async check => {
       await page.evaluate(async id => {
         window.__visit = null;
         if (id === "hiyori") {
+          await (await import("./js/core/data.js")).loadDeferredDialogues();
           const { playHiyoriHangout } = await import("./js/daily/hiyori.js");
           playHiyoriHangout().then(result => { window.__visit = result; });
         } else {
@@ -465,8 +534,8 @@ await suite("trpg-main", async check => {
     assert.equal(await page.locator(".trpg-club-dialog").count(), 0); assert.deepEqual((await snapshot(page)).trpg.club.members, {});
   });
   for (const [label, id, options] of [
-    ["ordinary-pc", "ordinary-cup", { viewport: { width: 1280, height: 720 } }],
-    ["shark-touch", "shark-last-order", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
+    ["ordinary-pc", "ordinary-cup", desktop],
+    ["shark-touch", "shark-last-order", phone],
   ]) await check(label, async page => {
     // With the choices in play(), these seeds reach the true and bad branches through settled checks.
     const desktop = label === "ordinary-pc";
@@ -643,7 +712,7 @@ await suite("trpg-main", async check => {
     await hit(page, "trpg-build-back"); await startTrpgStory(page); await lines(page); await roll(page);
     // A bookmark keeps the growth the table started with, so "continue" replays to the same numbers.
     assert.equal((await snapshot(page)).trpg.bookmark.growth, 1);
-  }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  }, phone);
   await check("purchase-cancel-and-regular-fill", async page => {
     await prepare(page); await open(page); await hit(page, "trpg-buy-ordinary-cup");
     await page.evaluate(() => {
@@ -686,7 +755,7 @@ await suite("trpg-main", async check => {
     await open(page);
     // Continue: the same room with the same clue already found, then finish the story as usual.
     await hit(page, "trpg-resume-ordinary-cup");
-    await button(page, "trpg-spot-window").waitFor();
+    await revealTrpgSpot(page, '[data-test="trpg-spot-window"]');
     assert.equal(await button(page, "trpg-picturebook").count(), 0, "resuming a bookmark skips the picture book");
     assert(await button(page, "trpg-spot-menu").evaluate(n => n.classList.contains("checked")), "the bookmarked clue is still found");
     for (const spot of ["window", "bag"]) { await hit(page, "trpg-spot-" + spot); await lines(page); }
@@ -742,7 +811,7 @@ await suite("trpg-main", async check => {
     await prepare(page);
     await page.evaluate(async () => { const core = await import("./js/core/state.js"); core.state.trpg.stock = ["ordinary-cup"]; core.save(); const { showTitle } = await import("./js/scenes/title.js"); showTitle(); });
     const before = await storageSnapshot(page), stateBefore = await snapshot(page);
-    assert.equal(await button(page, "title-trpg").count(), 0);
+    assert.equal(await button(page, "vt-title-trpg").count(), 0);
     // Exercise the retained module directly; it is no longer a player-facing title route.
     await page.evaluate(async () => {
       const { openTrpgRoom } = await import("./js/scenes/trpg-room.js");
@@ -752,8 +821,8 @@ await suite("trpg-main", async check => {
     await shown(page, "trpg-buy-ordinary-cup");
     assert(await button(page, "trpg-buy-ordinary-cup").isDisabled());
     assert.equal(await page.locator('[data-test^="trpg-play-"]:enabled').count(), 0);
-    await hit(page, "trpg-campaign-close"); await button(page, "title-new").waitFor();
-    assert.equal(await button(page, "title-trpg").count(), 0);
+    await hit(page, "trpg-campaign-close"); await button(page, "vt-title-new").waitFor();
+    assert.equal(await button(page, "vt-title-trpg").count(), 0);
     assert.deepEqual(await storageSnapshot(page), before); assert.deepEqual(await snapshot(page), stateBefore);
   });
   await check("load-retry-cancel-and-owner-cleanup", async page => {
@@ -774,18 +843,17 @@ await suite("trpg-main", async check => {
   await check("daily-map-facility-and-free-shopping", async page => {
     await prepare(page);
     await page.evaluate(async () => {
-      const core = await import("./js/core/state.js"); core.state.flags._morning_3 = true;
+      const core = await import("./js/core/state.js"); core.state.flags._morning_3 = true; core.state.flags._vertical_map_tutorial_done = true;
       const { runDaily } = await import("./js/daily/calendar.js");
       runDaily({ nightEvents: {}, onQuit: () => {} });
     });
-    await button(page, "pin-trpg_bar").waitFor();
-    await hit(page, "pin-trpg_bar"); await hit(page, "map-go");
+    await pickMapPin(page, "trpg_bar"); await hit(page, "vt-a");
     await advanceSaiIntro(page);
     await shown(page, "trpg-buy-ordinary-cup");
     await hit(page, "trpg-buy-ordinary-cup"); await hit(page, "trpg-campaign-close");
-    await button(page, "pin-trpg_bar").waitFor();
+    await page.locator('.vt-pin[data-spot="trpg_bar"]').waitFor({ state: "attached" });
     assert.equal((await snapshot(page)).slot, 1); assert.equal((await snapshot(page)).money, 2500);
-    await hit(page, "pin-trpg_bar"); await hit(page, "map-go");
+    await pickMapPin(page, "trpg_bar"); await hit(page, "vt-a");
     await shown(page, "trpg-play-ordinary-cup");
     await assertShelfControls(page);
   });
@@ -801,11 +869,11 @@ await suite("trpg-main", async check => {
     assert.deepEqual(await storageSnapshot(page), before);
   });
   // 試遊は本編から起動する（TRF21）: ?trial=trpg で、本編と同じ店の画面・同じ本棚を、使い捨ての状態で開く。
-  // 本編のセーブは読み書きしない。始め方を選び直せて、「タイトルへ戻る」でふだんのタイトルへ。スマホ横で収まることも見る。
+  // 本編のセーブは読み書きしない。始め方を選び直せて、「タイトルへ戻る」でふだんのタイトルへ。スマホ縦で収まることも見る。
   await check("trial-opens-from-the-main-game", async page => {
     await prepare(page); const before = await storageSnapshot(page);
-    await page.goto(new URL("index.html?trial=trpg", baseURL).href);
-    await button(page, "trpg-campaign-notice").waitFor({ timeout: 30000 });
+    await page.goto(new URL("index.html?look=vertical&trial=trpg", baseURL).href);
+    await button(page, "trpg-book-spread").waitFor({ timeout: 30000 });
     await page.locator("#boot").waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => document.body.dataset.screen), "trpg", "The real cafe screen, not a separate page");
     assert.equal(await button(page, "trpg-tryout").count(), 1);
@@ -818,18 +886,20 @@ await suite("trpg-main", async check => {
     assert(await button(page, "trpg-play-ordinary-cup").isEnabled());
     assert.equal(await button(page, "trpg-campaign-close").textContent(), "試遊の設定へ");
     assert.equal(await page.locator('[data-test^="trpg-demo-meet-"]').count(), 0, "Everyone has joined: nobody left to invite");
-    // 6人の部員は、横持ちスマホでも切れずに並ぶ（2人ずつ3段）。
+    // 6人の部員は、縦画面の名簿を開くと切れずに並ぶ。
+    await hit(page, "trpg-members");
     await assertFits(page, ".trpg-campaign-person");
-    // 部員・ランク・マイダイスと、開いた本の見開きが、横持ちスマホの1画面に収まる（#3199・TRF25 → TRP11）。Safari のバーが出た低い画面でも同じ。
+    await hit(page, "trpg-members");
+    // ランクと本の見開きが、小さい縦画面にも収まる。
     const firstLook = await assertBookSpread(page);
     assert.equal(firstLook.cards, 9);
     assert.deepEqual(firstLook.artLoaded, firstLook.open, "On entry only the open page's picture is loaded");
-    await page.setViewportSize({ width: 844, height: 340 }); await assertBookSpread(page);
-    await page.setViewportSize({ width: 844, height: 390 });
+    await page.setViewportSize(compact.viewport); await assertBookSpread(page);
+    await page.setViewportSize(phone.viewport);
     await assertShelfControls(page);
     // 卓は本編と同じもの: 始めて、しおりを挟んで本棚へ戻れる。
     await hit(page, "trpg-play-ordinary-cup");
-    await button(page, "trpg-tutorial-panel").waitFor(); await lines(page);
+    await readTutorial(page);
     await startTrpgStory(page); await lines(page); await roll(page);
     await hit(page, "trpg-exit"); await hit(page, "trpg-exit-confirm"); await shown(page, "trpg-play-ordinary-cup");
     assert.equal((await trial()).trpg.bookmark?.id, "ordinary-cup");
@@ -838,21 +908,34 @@ await suite("trpg-main", async check => {
     assert.deepEqual(await page.locator(".trpg-tryout-preset strong").allTextContents(),
       ["夜 · 部員がそろっている", "夜 · 部を作ったばかり", "夜 · 部員の物語を遊び終えた", "昼 · 本選びと店長の試遊"]);
     await assertFits(page, ".trpg-tryout-preset, .trpg-tryout-actions .trpg-button");
-    await hit(page, "trpg-tryout-fresh"); await button(page, "trpg-campaign-notice").waitFor();
+    await hit(page, "trpg-tryout-fresh"); await button(page, "trpg-book-spread").waitFor();
     const fresh = await trial();
     assert.deepEqual(fresh.trpg.club.members, {}); assert.deepEqual(fresh.trpg.stock.slice().sort(), ["regular-harbor", "regular-mail"]);
     assert.equal(fresh.trpg.bookmark, undefined, "A new start is a new state");
-    assert(await button(page, "trpg-demo-meet-hiyori").count(), "People can be invited from the shelf");
-    await hit(page, "trpg-campaign-close"); await hit(page, "trpg-tryout-finale"); await button(page, "trpg-campaign-notice").waitFor();
+    await hit(page, "trpg-demo-meet-hiyori");
+    await assertFits(page, ".trpg-club-dialog button");
+    await page.locator(".trpg-club-portrait img").evaluate(image => image.decode());
+    const portrait = await page.locator(".trpg-club-portrait").boundingBox();
+    assert(portrait && portrait.height > 180 && portrait.y >= 0 && portrait.y + portrait.height <= phone.viewport.height);
+    await hit(page, "trpg-recruit-later");
+    await hit(page, "trpg-campaign-close"); await hit(page, "trpg-tryout-finale"); await button(page, "trpg-book-spread").waitFor();
     assert((await trial()).trpg.owned.includes("mist-kingdom"), "The last book is on the shelf");
-    await hit(page, "trpg-campaign-close"); await hit(page, "trpg-tryout-noon"); await button(page, "trpg-campaign-notice").waitFor();
+    await page.setViewportSize(compact.viewport);
+    await turnToTrpgBook(page, "trpg-book-moonflower-encore");
+    await assertBookSpread(page);
+    await assertFits(page, '[data-test="trpg-club-rank"], [data-test="trpg-club-growth"]');
+    await page.setViewportSize(phone.viewport);
+    await hit(page, "trpg-campaign-close"); await hit(page, "trpg-tryout-noon"); await button(page, "trpg-book-spread").waitFor();
     assert.equal((await trial()).slot, 0); assert(await button(page, "trpg-trial-open").count(), "The daytime dice game is there");
+    await hit(page, "trpg-trial-open"); await hit(page, "trpg-trial-roll");
+    assert.match(await button(page, "trpg-trial-total").textContent(), /^[1-6] \/ 7$/);
+    await hit(page, "trpg-trial-back");
     // 出口: ふだんのタイトルへ。本編のセーブ・設定は、試遊の前と1文字も変わらない。
     await hit(page, "trpg-campaign-close"); await hit(page, "trpg-tryout-exit");
     await page.waitForFunction(() => document.body.dataset.screen === "title");
-    await button(page, "title-continue").waitFor();
+    await button(page, "vt-title-continue").waitFor();
     assert.deepEqual(await storageSnapshot(page), before);
-  }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  }, phone);
   // 古い試遊ページ（物語だけ・本棚だけ）は、人が開くと本編の試遊へ送られる。自動検査と ?harness=1 は、そのページのまま。
   await check("old-trial-pages-lead-to-the-main-game", async page => {
     for (const file of ["trpg-preview.html", "trpg-campaign-preview.html"]) {
@@ -862,7 +945,6 @@ await suite("trpg-main", async check => {
     }
     // プレイヤーの縦画面で起動漫画を読み、転送先のボドゲカフェの卓を開く。
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
-    await page.setViewportSize({ width: 390, height: 844 });
     for (const file of ["trpg-preview.html?scenario=ordinary-cup", "trpg-campaign-preview.html"]) {
       await page.goto(new URL(file, baseURL).href);
       await page.waitForURL(url => url.pathname.endsWith("/index.html") && url.searchParams.get("trial") === "trpg");
@@ -875,5 +957,4 @@ await suite("trpg-main", async check => {
     await page.locator("#trpg-app [data-test]").first().waitFor();
     assert(new URL(page.url()).pathname.endsWith("/trpg-campaign-preview.html"), "?harness=1 opens the page directly");
   });
-});
-
+}, { entry: new URL("?look=vertical", baseURL).href, readySelector: '[data-test="vt-title-new"]' });

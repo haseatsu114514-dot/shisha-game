@@ -8,7 +8,7 @@ import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
-import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment } from "./judge-ballot-comment.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment, ballotTastingComment } from "./judge-ballot-comment.js";
 import { feedbackLine, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
@@ -40,7 +40,7 @@ function commentFor(judge, round, craft) {
   }[judge] || "この一台に投票します";
 }
 
-export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still,
+export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still, finalOnly = false,
   before = {}, base = {}, judges = gifts.map(({ judge }) => judge),
   tieBreak = (a, b) => contestants.indexOf(a) - contestants.indexOf(b) }) {
   const regulation = regulationFor({ mode: "tournament" });
@@ -68,10 +68,11 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const header = el("header.ballot-header", [
     el("div.ballot-broadcast", [
       el("b.tournament-live", { text: "LIVE" }), el("span.ballot-event", { text: event }),
+      // 最終評価だけの試合（FVO）は票が一度きりなので、回の目盛りを出さない。
       el("span.ballot-round", { dataset: { round: String(round) } }, [
-        el("i.ballot-round-pips", { "aria-hidden": "true" }, ROUNDS.map((_, i) => el(i < round ? "b.on" : "b"))),
+        finalOnly ? null : el("i.ballot-round-pips", { "aria-hidden": "true" }, ROUNDS.map((_, i) => el(i < round ? "b.on" : "b"))),
         ROUNDS[round - 1],
-      ]),
+      ].filter(Boolean)),
     ]),
   ]);
 
@@ -299,13 +300,14 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       lane.node.classList.remove("hit");
     }
     comment.classList.add("pending");
-    // 工程と配合を分担し、最終回では制作ランクにも一言返す。
-    const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
+    // 試喫を重視する回は本人の感想。それ以外では工程、配合、最終回の制作ランクを分担する。
+    const tasting = ballotTastingComment(judge, round, craft, to, finalOnly);
+    const temperature = tasting || (index === processSeat ? ballotTemperatureComment(judge, round, craft) : null);
     const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
     const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
     if (!to.length && judge === "sensu" && round === 1) line.textContent = "……票は、一口吸ってからだ。";
     else {
-      const draw = ballotDrawComment(judge, round, craft, to);
+      const draw = ballotDrawComment(judge, round, craft, to, finalOnly);
       const phrase = temperature || rank || draw || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
       line.textContent = phrase.match(/^[^。！？!?]+[。！？!?]?/u)?.[0] || phrase;
     }

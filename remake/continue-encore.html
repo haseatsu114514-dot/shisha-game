@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja" data-look="vertical" data-vt-continue>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>コンティニュー演出 3案｜水煙前線</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/daily.css">
+<link rel="stylesheet" href="css/continue.css">
+<link rel="stylesheet" href="css/look-vertical-continue.css">
+<link rel="stylesheet" href="previews/continue-encore.css">
+</head>
+<body>
+<div id="viewport"><div id="stage"><div id="screen"></div></div></div>
+<div id="status" role="status">読み込み中…</div>
+<footer>
+  <nav aria-label="演出の比較">
+    <button data-look="rush">A 逆転</button>
+    <button data-look="beat">B 鼓動</button>
+    <button data-look="light">C 灯火</button>
+    <button data-look="manga">旧漫画</button>
+  </nav>
+  <div class="options">
+    <select id="actor" aria-label="話しかける人と台本"></select>
+    <select id="loss" aria-label="敗北回数"><option value="1">初回</option><option value="2" selected>2敗目</option><option value="3">3敗目</option><option value="6">6敗目</option></select>
+    <button id="sound" aria-pressed="false">音 OFF</button>
+    <button id="replay">↻ 再生</button>
+  </div>
+</footer>
+<script type="module" src="previews/continue-encore.js"></script>
+</body>
+</html>

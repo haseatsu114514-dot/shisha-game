@@ -1,6 +1,6 @@
 // 大会コンティニュー: スミさん（または成立済みの恋人）がプレイヤーに直接語りかける。
 // 2026-11-07 オーナー決定（#2524）: 台本は前バージョンに戻し、立ち絵だけ新バージョンにする。
-// 見た目は 2026-11-13 オーナー決定（CV61）で C 漫画の大ゴマ（manga）が既定。前の版の neon と A 熾火（保留）は continueLayoutSetting() で選べる。
+// 縦画面の既定は灯火。漫画版の操作と台詞を使い、continue-looks.js が演出を足す。
 // 台詞は敗因・順位・弱点で差し替えない（どの負け方でも同じ台本）。出演者はスミさんか成立済みの恋人（continue-lovers.js）。
 // タイムラインと音声を分離し、後から録音音声・口パク素材に差し替えられる。
 import { prepareContinueScript, normalizeContinueContext } from "./continue-context.js";
@@ -11,12 +11,12 @@ import { createContinueAudio, preloadBgm } from "../core/audio.js";
 import { DB, img, portraitInfo } from "../core/data.js";
 import { imageReady } from "../core/ui.js";
 import { createContinueView, CONTINUE_PORTRAIT_STYLE } from "./continue-view.js";
-import { continueLayoutSetting } from "./continue-looks.js";
+import { continueLayoutSetting, isVerticalContinue } from "./continue-looks.js";
 import { retryAssistOptions } from "./retry-assist.js";
 
 
 // at = 開始からの秒数。全体の台詞表示は約20秒。テロップは1キュー1行（全角22字以内）に小分けする。
-// short: 2敗目以降の短縮で残す4行（continue-context.js）。各台本の掛け合いの芯を残す。
+// 縦の灯火は各行の直後に follow を続ける。at と short は旧版プレビューの表示時刻・短縮行。
 // reactions の text も1行ずつの配列で、順に表示する。
 // audio: 完成した合成音声を置く場合だけ ../assets/audio/voice/continue/... を指定。
 // cues のタイミングは完成音声の実測に合わせて調整可能。
@@ -28,13 +28,26 @@ export const SUMI_CONTINUE_SCRIPTS = [
       quit: { text: ["……おう。今日はここまでだ。お疲れ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ" },
     },
     cues: [
-      {"at": 0, "face": "serious", "text": "……悔しいな、はじめ"},
-      {"at": 1.8, "face": "serious", "text": "おい、もう片付ける気か？"},
-      {"at": 4.2, "face": "surprise", "text": "ちょっと待て！ 俺もまだ帰らねえぞ！"},
-      {"at": 7.0, "face": "serious", "text": "お前だけの負けにすんな"},
-      {"at": 10.3, "face": "normal", "text": "俺は、お前と勝ちてえんだよ"},
-      {"at": 13.6, "face": "normal", "text": "トングはまだ、ここにある"},
-      {"at": 16.5, "face": "normal", "text": "……どうする、はじめ？"},
+      { at: 0, face: "serious", text: "……悔しいな、はじめ", follow: [
+        { face: "surprise", text: "俺だって悔しいぞ！", emphasis: "俺だって" },
+      ] },
+      { at: 1.8, face: "serious", text: "おい、もう片付ける気か？", follow: [
+        { face: "serious", text: "早えよ、早えって！" },
+      ] },
+      { at: 4.2, face: "surprise", text: "ちょっと待て！ 俺もまだ帰らねえぞ！", follow: [
+        { face: "serious", text: "お前に教えたのは誰だ？" },
+      ] },
+      { at: 7, face: "serious", text: "お前だけの負けにすんな", follow: [
+        { face: "surprise", text: "俺の分も半分よこせ！", emphasis: "半分よこせ！" },
+      ] },
+      { at: 10.3, face: "normal", text: "俺は、お前と勝ちてえんだよ", follow: [
+        { face: "smile", text: "ほら、手ぇ出せ" },
+      ] },
+      { at: 13.6, face: "normal", text: "トングはまだ、ここにある", follow: [
+        { face: "serious", text: "握れるか？" },
+        { face: "surprise", text: "もう一台だ！" },
+      ] },
+      { at: 16.5, face: "normal", text: "……どうする、はじめ？" },
     ],
   },
   {
@@ -44,13 +57,26 @@ export const SUMI_CONTINUE_SCRIPTS = [
       quit: { text: ["……新聞は休刊だ。よくやったな"], faces: ["surprise", "normal"], effect: "farewell", word: "よく頑張ったな" },
     },
     cues: [
-      {"at": 0, "face": "serious", "text": "……おい、はじめ。聞いてくれ"},
-      {"at": 1.8, "face": "serious", "text": "とんでもねえことに気づいちまった"},
-      {"at": 4.2, "face": "surprise", "text": "このままじゃ、カルダモンが絶滅だ！"},
-      {"at": 7.0, "face": "normal", "text": "……するわけねえだろ"},
-      {"at": 10.3, "face": "normal", "text": "だが、悔しいのは本当だ"},
-      {"at": 13.6, "face": "normal", "text": "次の一台も、俺に見せてくれ"},
-      {"at": 16.5, "face": "normal", "text": "……もう一度、やるか？"},
+      { at: 0, face: "serious", text: "……おい、はじめ。聞いてくれ", follow: [
+        { face: "surprise", text: "号外だ、号外！", emphasis: "号外" },
+      ] },
+      { at: 1.8, face: "serious", text: "とんでもねえことに気づいちまった", follow: [
+        { face: "serious", text: "明日の一面だぞ" },
+      ] },
+      { at: 4.2, face: "surprise", text: "このままじゃ、カルダモンが絶滅だ！", follow: [
+        { face: "surprise", text: "世界中のカレーが泣くぞ！", emphasis: "カレー" },
+      ] },
+      { at: 7, face: "normal", text: "……するわけねえだろ", follow: [
+        { face: "smile", text: "……ちょっと笑ったな？" },
+      ] },
+      { at: 10.3, face: "normal", text: "だが、悔しいのは本当だ", follow: [
+        { face: "serious", text: "だから、頼みがある" },
+      ] },
+      { at: 13.6, face: "normal", text: "次の一台も、俺に見せてくれ", follow: [
+        { face: "smile", text: "見出しは決めたぞ" },
+        { face: "surprise", text: "『はじめ、逆転！』", emphasis: "逆転！" },
+      ] },
+      { at: 16.5, face: "normal", text: "……もう一度、やるか？" },
     ],
   },
   {
@@ -60,26 +86,42 @@ export const SUMI_CONTINUE_SCRIPTS = [
       quit: { text: ["……本日は閉会。お疲れ、はじめ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ、はじめ" },
     },
     cues: [
-      {"at": 0, "face": "serious", "text": "……よし、全員集合だ"},
-      {"at": 1.8, "face": "normal", "text": "まあ、俺とお前の二人だけどな"},
-      {"at": 4.2, "face": "surprise", "text": "では、緊急会議を始める！"},
-      {"at": 7.0, "face": "serious", "text": "議題は『俺たちは、まだやれるか』"},
-      {"at": 10.3, "face": "normal", "text": "俺は賛成だ。お前はどうだ？"},
-      {"at": 13.6, "face": "normal", "text": "勝手に一人で、終わらせんな"},
-      {"at": 16.5, "face": "normal", "text": "……返事、聞かせろ"},
+      { at: 0, face: "serious", text: "……よし、全員集合だ", follow: [
+        { face: "surprise", text: "点呼！ 俺！ お前！", emphasis: "点呼！" },
+      ] },
+      { at: 1.8, face: "normal", text: "まあ、俺とお前の二人だけどな", follow: [
+        { face: "smile", text: "よし、欠席ゼロ！" },
+      ] },
+      { at: 4.2, face: "surprise", text: "では、緊急会議を始める！", follow: [
+        { face: "normal", text: "議長は俺！ 書記も俺！", emphasis: "書記も俺！" },
+      ] },
+      { at: 7, face: "serious", text: "議題は『俺たちは、まだやれるか』", follow: [
+        { face: "surprise", text: "賛成のやつ、手ぇ挙げろ！", emphasis: "賛成" },
+      ] },
+      { at: 10.3, face: "normal", text: "俺は賛成だ。お前はどうだ？", follow: [
+        { face: "serious", text: "待て、まだ閉会じゃねえ" },
+      ] },
+      { at: 13.6, face: "normal", text: "勝手に一人で、終わらせんな", follow: [
+        { face: "smile", text: "賛成、一票！" },
+        { face: "surprise", text: "あと一票だ！", emphasis: "あと一票" },
+      ] },
+      { at: 16.5, face: "normal", text: "……返事、聞かせろ" },
     ],
   },
 ];
 
 /** 先読みする表情の一覧。 */
-export const scriptFaces = script => [...new Set([...script.cues.map(cue => cue.face),
-  ...Object.values(script.reactions).flatMap(reaction => reaction.faces)])];
+export function scriptFaces(script) {
+  const faces = script.cues.flatMap(cue => [cue.face, ...(cue.follow || []).map(line => line.face)]);
+  return [...new Set([...faces, ...Object.values(script.reactions).flatMap(reaction => reaction.faces)])];
+}
 
 /** 大会中に準備。抽選やセーブを動かさず、登場し得る相手の全表情とUIをデコードする。 */
 export function warmGameOver() {
   const scripts = [...SUMI_CONTINUE_SCRIPTS,
     ...(state?.lovers || []).map(id => LOVER_CONTINUE_SCRIPTS[id]).filter(Boolean)];
   const urls = new Set((DB.manifest.continueUI || []).map(file => img(`ui/continue/${file}`)));
+  if (globalThis.document?.documentElement?.dataset?.look === "vertical") urls.add(img("backgrounds/bg_station_walk_night.png"));
   for (const script of scripts) {
     const speaker = script.speaker || "sumi";
     for (const face of scriptFaces(script)) {
@@ -90,8 +132,8 @@ export function warmGameOver() {
   return Promise.all([preloadBgm("bgm_continue_urgent"), ...[...urls].map(url => imageReady(url, 15000))]);
 }
 
-// 試作と同じ26文字/秒。短いキューは既存の枠内で全文を出し、反応の保持時間は変えない。
-const typeTime = (text, slot) => Math.max(.01, Math.min([...text].length / 26, slot * .6));
+// 灯火は短い台詞を畳みかけても読み切れるように早めに全文を出す。選択後の反応は従来どおり。
+const typeTime = (text, slot, speed = 26) => Math.max(.01, Math.min([...text].length / speed, slot * .6));
 const lineTime = text => Math.max(1.1, [...text].length * .07 + .55);
 const DECISION_SECONDS = 20;
 
@@ -100,7 +142,7 @@ let previousContinueSpeaker = null;
 // 初回はカウント演出だけを見せ、選択期限を設けない。再挑戦以降は20秒で終了する。
 export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRetry, onTitle,
   soundEffects = true, reducedMotion = false, layout = continueLayoutSetting(), background = "stage", context = null, difficulty = 0 } = {}) {
-  // difficulty: 3敗目からの救済で選べるいちばんやさしい段（0: 聞かない・1: イージーまで・2: ベリーイージーまで。WIN14）。
+  // difficulty: 1敗目からの救済で選べるいちばんやさしい段（0: 聞かない・1: イージーまで・2: ベリーイージーまで。WIN14）。
   // 再挑戦を押すとカウントを止めて同じ画面で難易度を選び、選んだ段を onRetry(段) へ渡す。
   // variant: 整数=スミさんの台本番号、"lover:<id>"=その恋人、null=通常（スミさんか恋人を同じ確率で選ぶ）。
   const forced = typeof variant === "string" && variant.startsWith("lover:") ? LOVER_CONTINUE_SCRIPTS[variant.slice(6)] : null;
@@ -110,7 +152,8 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     ? variant % SUMI_CONTINUE_SCRIPTS.length : nextScript++ % SUMI_CONTINUE_SCRIPTS.length] : null;
   const baseScript = forced || standard || LOVER_CONTINUE_SCRIPTS[chosen] || SUMI_CONTINUE_SCRIPTS[nextScript++ % SUMI_CONTINUE_SCRIPTS.length];
   const detail = normalizeContinueContext(context || { reason, rank });
-  const script = prepareContinueScript(baseScript, detail);
+  const encore = layout === "manga" && isVerticalContinue();
+  const script = prepareContinueScript(baseScript, detail, { encore });
   const repeated = detail.lossOrdinal >= 2;
   const timed = repeated;
   const speaker = script.speaker || "sumi";
@@ -196,7 +239,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
       const cue = script.cues[cueIndex];
       const slot = (script.cues[cueIndex + 1]?.at ?? script.duration) - cue.at;
       view.reveal(currentInstant || reduce || elapsed >= script.duration ? 1
-        : Math.min(1, Math.max(0, elapsed - cue.at) / typeTime(cue.text, slot)));
+        : Math.min(1, Math.max(0, elapsed - cue.at) / typeTime(cue.text, slot, encore ? 36 : 26)));
     }
   }
   function startCaption() {
@@ -218,7 +261,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     const index = Math.max(0, script.cues.findLastIndex(c => c.at <= elapsed));
     const cue = script.cues[index];
     if (index !== cueIndex) {
-      // 表情が変わる区切りだけ人物を弾ませ、低い拍を鳴らす。小分けの行送りでは鳴らさない。
+      // 灯火は語りの節目だけに低い拍を重ねる。短い合いの手には文字送りの音だけを残す。
       const turn = index === 0 || cue.face !== script.cues[cueIndex]?.face;
       cueIndex = index;
       currentInstant = false;
@@ -227,9 +270,11 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
       view.setCaption(cue.text, cue.emphasis);
       view.announce(cue.text);
       view.face(cue.face, turn && !reduce && !(detail.lossOrdinal >= 3 && index === 0));
-      if (sound && index > 0 && turn) audio.beat();
+      const accent = index > 0 && cue.at % 5 === 0;
+      if (encore) root.dataset.accent = String(accent);
+      if (sound && (encore ? accent : index > 0 && turn)) audio.beat();
     }
-    if (elapsed >= 10.3 && root.dataset.quiet !== "true") {
+    if (elapsed >= (encore ? 10 : 10.3) && root.dataset.quiet !== "true") {
       root.dataset.quiet = "true";
       audio.quiet();
     }

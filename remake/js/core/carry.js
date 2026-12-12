@@ -134,6 +134,8 @@ export const FLAG_EXACT_RULES = [
   ["_axe_bar_sighting_done", "progression"],
   ["_axe_lesson_done", "ui"],
   ["_axe_throw_unlocked", "person"],
+  ["_battle_intro_legacy", "progression"], // 夜の予定を延期できなかった旧保存の中間準備
+  ["_battle_promises", "person"], // 店主ごとの練習の約束。次の周回では改めて誘われる
   ["_board_starter_given", "ui"],
   ["_board_tutorial_done", "ui"],
   ["_stamina_red_tutorial_done", "ui"],
@@ -304,6 +306,7 @@ export const FLAG_EXACT_RULES = [
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
   ["_ch3_naru_party_ready", "progression"],
+  ["_ch3_naru_reply_meal", "person"], // 第3章のなるへの報告で「帰ったら、一緒に飯を」を選んで読み終えた。第4章の出発前の来店で一緒に食べる（#5257）
   ["_ch3_pizza_party", "progression"],
   ["_minto_calling_paid", "progression"],
   ["_ch3_prep", "progression"],
@@ -367,6 +370,16 @@ export const FLAG_EXACT_RULES = [
   ["_ch4_sheikh_revealed", "progression"],
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
+  // 第4章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch4_chair_offer", "progression"], // 市場で旅装の男にも椅子を引いた → 大会前夜の路地裏
+  ["_ch4_chair_sit", "progression"], // 同じく、引かれた椅子に座った
+  ["_ch4_gold_coal", "progression"], // スークで金色の箱の炭を一個買った → 宿で割る・帰国後のスミさん
+  ["_ch4_hall_coal_moved", "progression"], // 練習会場で冷房が止まった時、炭を一つ離した → 世界大会の調整の前
+  ["_ch4_hall_waited", "progression"], // 同じく、冷房が戻るまで測った
+  ["_ch4_meal_honest", "progression"], // 出発前の特訓で、夜はまだ残すと答えた → 宿の電話のスミさん
+  ["_ch4_naru_shirt_white", "progression"], // スークで、なるに白の方がらしいと言った → 前夜祭の入口
+  ["_ch4_wang_check", "progression"], // 前夜祭で王煙楼に「明日、確かめてください」と答えた → 大会の朝の控室
+  ["_ch4_wang_honest", "progression"], // 同じく、まだ待たせる方だと答えた
   ["_ch5", "progression"],
   ["_ch5_noor_calls", "progression"], // 第5章の地元の家で休んだ時に読んだ、恋人のヌールのテレビ電話（場面ID→読んだ日。chapters/ch5-noor-calls.js・#4640）。周回では持ち越さない
   ["_ch5_cleared", "progression"],
@@ -394,6 +407,13 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_party_sumi_cover", "progression"], // 打ち上げの修羅場の後にスミさんの締めを読んだ（chapters/ch5-party.js・#4690）
   ["_ch5_shop_talks", "progression"],
   ["_ch5_catering", "progression"], // 第5章の出張シーシャの依頼（次に届く日・今の依頼・作った回数。chapters/ch5-catering-model.js）。くじ券そのものは kujiTickets（GCH25 から持ち越す）
+  // 第5章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch5_face_evening", "progression"], // 新人編の初日、はじめの猫の顔を「閉店前は、だいたい」と答えた（三人目の場面で返る）
+  ["_ch5_face_kept", "progression"], // 同じく、描き直そうかと聞いて「そのままでいい」と言われた
+  ["_ch5_cat_timer", "progression"], // ノートの名前で、つむぎが好きな猫にタイマーの横の猫を選んだ（勝負の朝の黒板で返る）
+  ["_ch5_cat_dragon", "progression"], // 同じく、龍の煙を尻尾にした猫を選んだ
+  ["_ch5_doctor_smoke", "progression"], // C.STATIONで博士に「むせない台」のことを言った（勝負の後の共作で返る）
+  ["_ch5_doctor_light", "progression"], // 同じく、器具の青い光のことを聞いた
   ["_ch5_shop_stamps", "progression"], // 第5章の店めぐり帳（判子を押した店・受け取ったくじ券・帳面を開いた印。chapters/ch5-shop-stamps-model.js）。周回では白紙から
   ["_mukai_shift_day", "progression"],
   ["_mashiro_time", "person"],
@@ -635,6 +655,8 @@ export const FLAG_EXACT_RULES = [
   ["_private_night_char", "progression"],
   ["_private_night_day", "progression"],
   ["_kuraudo_melty_greeting", "person"],
+  ["_kuraudo_moonflower_listen", "person"], // ♥1「月光花」で「サビ以外も聴く」を選んだ（#5258）
+  ["_kuraudo_moonflower_scene", "person"], // ♥1「月光花」で「夜の景色が浮かんだ」を選んだ（#5258）
   ["_kuraudo_purikura_after", "person"],
   ["_kuraudo_trpg_introduced", "person"],
   ["_rest_after_tournament", "progression"],

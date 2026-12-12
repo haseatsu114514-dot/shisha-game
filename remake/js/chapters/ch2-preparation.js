@@ -263,7 +263,9 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
     if (!await playFinale(id, { bg: ROOMS[id], deferSave: true }) || state !== owner) return { used: false, exerted: false };
   } else {
     // 長い段階会話の旧背景指定（metadata.bg）より、いま居る店の室内を優先する。
-    const result = await play(scene, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
+    // クラウドの♥2は、♥1の実回答で返事の一行だけを替える（#5258）
+    const script = scene === "remake_ch2_kuraudo_revisit" ? kuraudoRevisitScript(dialogue, state.flags) : dialogue;
+    const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
     if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
   }
   // 街の遊び場の紹介は、第2章でその店へ初めて通った回の最後に一度だけ（VOL13）。
@@ -353,6 +355,18 @@ function cityVisitConversation(id) {
   // ♥5の締めくくりの後（#3693）: いつもの小会話の代わりに、♥5後の場面を一度ずつ。読み終えたら短い汎用（core/bond-after.js）。
   const after = repeat && !sticker ? bondAfterNext(state, id) : null;
   return { first, live, sole, stages, stage, followup, finale, story, later, repeat, sticker, after };
+}
+
+/**
+ * クラウド♥2（remake_ch2_kuraudo_revisit）の「俺に、ですか？」への返事を、♥1「月光花」の実回答で替える（#5258）。
+ * 段階会話は台詞の行だけで組む（下の visit の検査）ので、条件の行を置かずに本文の一行を差し替える。
+ * 記録のない保存は台本の文（「……キミに聴かせたくて、選んだ」）のまま。読み込んだ台本は書き換えない。
+ */
+export function kuraudoRevisitScript(source, flags = {}) {
+  const key = flags?._kuraudo_moonflower_scene ? "reply_scene" : flags?._kuraudo_moonflower_listen ? "reply_listen" : null;
+  const reply = key ? source?.branches?.[key]?.[0]?.text : null;
+  if (!reply || !Array.isArray(source?.lines)) return source;
+  return { ...source, lines: source.lines.map(line => line?.id === "kuraudo_revisit_reply" ? { ...line, text: reply } : line) };
 }
 
 // よその店に居合わせる人（daily/roamers.js）も、第2章は柚ヶ谷の店にいることがある

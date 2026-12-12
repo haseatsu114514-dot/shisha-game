@@ -1,0 +1,14 @@
+{
+  "source": "OpenAI ImageGen。通常立ち絵と各カットインの表情を参考に、透明背景で人物全体を新規作画。旧画像の輪郭や帽子の部分合成は使わない。",
+  "output": "remake/img/ui/conversation_cutin/hajime_<name>.webp",
+  "quality": 92,
+  "flustered": { "source": "flustered.png", "crop": "1034x1254+106+0", "scale": 0.6 },
+  "downcast": { "source": "expressions.png", "crop": "572x593+630+17" },
+  "grateful": { "source": "expressions.png", "crop": "581x606+7+630" },
+  "resolve": { "source": "expressions.png", "crop": "618x598+629+638" },
+  "intro": {
+    "source": "asset_sources/character-intros/graphic-20261031/replacements/hajime-smoke/hajime.png",
+    "output": "remake/img/ui/character_intros/graphic/hajime.webp",
+    "size": [1024, 1024]
+  }
+}

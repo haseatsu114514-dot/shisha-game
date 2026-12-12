@@ -12,6 +12,7 @@ import { el } from "../../core/util.js";
 import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity } from "../../daily/phone.js";
 import { playAffinityCard } from "./affinity-notice.js";
+import { createLoadout } from "./loadout.js";
 const SKIP_TAGS = new Set(["script", "style", "svg", "canvas", "video", "audio", "iframe", "template", "noscript", "rt", "rp", "dialog"]);
 // 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）。新版（looks/neo）が現行の画面に足す飾り（neo- で始まるクラス）も写さない
 const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost, [class^='neo-'], [class*=' neo-']";
@@ -182,6 +183,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
     const cls = classes(src, spec);
     if (node.className !== cls) node.className = cls;
     if (src.dataset.test) setAttr(node, "data-test", `${testPrefix}${src.dataset.test}`);
+    if (src.classList.contains("xfer-status")) setAttr(node, "role", "status");
     for (const name of STATE_ATTRS) setAttr(node, name, src.getAttribute(name));
     fill(node, src, spec);
     return node;
@@ -422,6 +424,8 @@ export function createSheetMirror(shell) {
   let live = null, kind = "", identity = null, version = 0, drawn = -1, pressing = false, pressAt = 0;
   const affinitySlots = new WeakMap();
   const mirror = createMirror({ onRelay: () => { version++; pressing = false; }, affinitySlots });
+  // 比較を閉じたときは、見ていた候補・仕上げ・棚の位置に戻す。
+  const loadouts = new WeakMap();
   let observer = null;
   let affinityCard = null, affinitySource = null;
 
@@ -506,7 +510,14 @@ export function createSheetMirror(shell) {
       region.hidden = !list.length;
     };
     setRegion(head, parts.head);
-    setRegion(body, parts.body);
+    pane.toggleAttribute("data-loadout", !!parts.loadout);
+    if (parts.loadout) {
+      const grid = parts.loadout;
+      if (!loadouts.has(grid)) loadouts.set(grid, createLoadout(grid, mirror.mirror));
+      const view = loadouts.get(grid);
+      if (body.firstChild !== view) body.replaceChildren(view);
+      body.hidden = false;
+    } else setRegion(body, parts.body);
     setRegion(foot, parts.foot);
     if (fresh) body.scrollTop = stick ? body.scrollHeight : 0;
     else if (stick && atBottom) body.scrollTop = body.scrollHeight;
@@ -521,19 +532,21 @@ export function createSheetMirror(shell) {
     if (sheet.kind === "menu") {
       const tabs = [...root.querySelectorAll(".dm-tab")];
       const panel = node(".dm-panel");
+      const picker = panel?.querySelector(".dm-loadout-picker");
+      const loadout = !sheet.viewer && !picker?.hidden && picker?.querySelector(".opt-grid");
       const agenda = !sheet.viewer && root.dataset.tab === "agenda";
       const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
       return {
-        tall: false,
+        tall: false, loadout,
         status: [[text(node(".dm-title > span")) || "MENU", text(node(".dm-cycle"))].filter(Boolean).join("\n"), text(active?.querySelector(".dm-label"))],
         // タイトルへ戻る（.dm-leave・#4871）はタブから離して、本文の末尾に置く
         head: agenda ? src(node(".dm-cover"), true) : [], foot: [],
         // チェキの拡大中は、その絵（タップで閉じる）だけ
         body: sheet.viewer ? src(sheet.viewer, true) : [
           ...(agenda ? src(node(".dm-vitals"), true) : []),
-          ...src(panel), ...(panel?.querySelector(".dm-recipe") ? [] : src(node(".dm-leave"), true)),
+          ...src(panel), ...(picker || panel?.querySelector(".dm-recipe") ? [] : src(node(".dm-leave"), true)),
         ],
-        identity: sheet.viewer || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,
+        identity: sheet.viewer || loadout || picker || `${root.dataset.tab}|${panel?.firstElementChild?.className || ""}`,
         keys: [
           // アワードの札（.dm-awards）はタブではなく一覧を開くボタン: 押した状態を持たず、受け取れるご褒美の数を赤丸で出す
           ...tabs.map((tab) => ({
@@ -677,7 +690,7 @@ export function createSheetMirror(shell) {
       mirror.reset();
       if (pane.parentElement !== shell.bottom) shell.bottom.append(pane);
       pane.style.cssText = "";
-      delete pane.dataset.kind; delete pane.dataset.tall;
+      delete pane.dataset.kind; delete pane.dataset.tall; delete pane.dataset.loadout;
       live = null; identity = null; kind = "";
     },
     get kind() { return kind; },

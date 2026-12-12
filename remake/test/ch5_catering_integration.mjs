@@ -72,14 +72,16 @@ const reserve = (id = 'housewarming', delegate = false) => {
 
 reset();
 C.deliverCateringMorning();
-assert(messages[0].messages.some(t => /手取り.*円/.test(t)));
+assert(messages[0].messages.some(t => /手取りは25,000円/.test(t)));
+assert(messages[0].messages.some(t => /つむぎに任せるなら.*12,500円/.test(t)));
 assert(messages[0].replies.some(r => r.action === 'ch5_catering_delegate'));
 assert.equal(current.money, 1000);
 
 // A delegated shift leaves the player's action free and removes Tsumugi only for its actual slot.
 reset();
 let { entry, note } = reserve('housewarming', true);
-assert.match(note, /つむぎに任せた/);
+assert.match(note, /つむぎに任せた.*手取り7,500円/);
+assert.match(C.chapterFiveCateringSpot().desc, /つむぎが担当。手取り7,500円/);
 assert.equal(current.slot, 0); assert.equal(current.stamina, 100); assert.equal(current.money, 1000);
 assert.match(C.chapterFiveCateringSpot().unavailable, /つむぎ/);
 current.day++; current.slot = 0;
@@ -88,26 +90,38 @@ assert.equal(D.dueTonariScene(current), null);
 const definition = D.chapterFiveDailyDefinition({});
 assert.equal(definition.withLovers()[0], 'tsumugi');
 definition.afterSpot({ id: 'rest' });
-assert.equal(current.money, 1000 + entry.payout); assert.equal(current.kujiTickets, 0);
+assert.equal(current.money, 1000 + entry.payout / 2); assert.equal(current.kujiTickets, 0);
 assert.equal(current.stamina, 100); assert.equal(current.slot, 0);
 assert.equal(messages.filter(m => /catering-done/.test(m.id)).length, 1);
 assert(messages.find(m => /catering-done/.test(m.id)).messages.includes(M.CATERING_ADVICE[0].report));
+assert(messages.find(m => /catering-done/.test(m.id)).messages.some(t => /手取りは7,500円/.test(t)));
 definition.afterSpot({ id: 'rest' }); definition.mapOptions();
-assert.equal(current.money, 1000 + entry.payout);
+assert.equal(current.money, 1000 + entry.payout / 2);
 current.slot = 1; assert.equal(schedule.namespace.tsumugiAtTonari(current), true);
+
+// An existing reservation retains the former full amount in both its map entry and the final LIME.
+reset(); reserve('wedding_party', true);
+delete current.flags[M.CATERING_FLAG].offer.payout;
+assert.match(C.chapterFiveCateringSpot().desc, /つむぎが担当。手取り25,000円/);
+current.day++; current.slot = 2;
+assert.equal(C.settleCateringWork().paid, 25000);
+assert.equal(current.money, 26000);
+assert(messages.find(m => /catering-done/.test(m.id)).messages.some(t => /手取りは25,000円/.test(t)));
 
 // Personal outing: cancel and interrupted scenes charge nothing; successful completion pays once.
 reset(); ({ entry } = reserve()); current.day++;
+assert.match(C.chapterFiveCateringSpot().desc, /自分で行くと手取り15,000円.*つむぎに任せると7,500円/);
 choices = [null];
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000); assert.equal(current.stamina, 100);
+assert.match(modals[0].body, /15,000円.*くじ券を5枚か10枚もらえる。\nつむぎに任せると手取り7,500円/);
 choices = ['go']; playing = [{ cancelled: true }];
 await C.performCateringSpot({ id: M.CATERING_SPOT_ID });
 assert.equal(current.money, 1000);
 choices = ['go', entry.options.findIndex(o => o.fit === 'best')];
 const done = await C.performCateringSpot({ id: M.CATERING_SPOT_ID });
 assert.equal(done.used, true); assert.equal(current.money, 1000 + entry.payout);
-assert.equal(current.kujiTickets, 40); assert.equal(current.stamina, 86);
+assert.equal(current.kujiTickets, 10); assert.equal(current.stamina, 86);
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000 + entry.payout);
 
@@ -118,6 +132,13 @@ onModal = () => { current = fresh(); stateModule.setExport('state', current); };
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000); assert.equal(abandoned.money, 1000);
 
+// On the last day only the personal payout can be earned.
+reset(); reserve(); current.day += M.JOB_DAYS;
+assert.doesNotMatch(C.chapterFiveCateringSpot().desc, /つむぎ|7,500円/);
+await C.performCateringSpot({ id: M.CATERING_SPOT_ID });
+assert.doesNotMatch(modals[0].body, /つむぎ|7,500円/);
+assert(!modals[0].options.some(option => option.value === 'delegate'));
+
 // A personal acceptance can be changed into delegation without spending this slot.
 reset(); reserve(); current.day++; choices = ['delegate', null];
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
@@ -125,6 +146,8 @@ assert.equal(M.cateringDelegation(current), null);
 choices = ['delegate', M.CATERING_ADVICE[1].id];
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(M.cateringDelegation(current).jobDay, 44);
+assert.equal(M.cateringDelegation(current).payout, 7500);
+assert(notices.some(t => /手取り7,500円/.test(t)));
 assert.equal(M.cateringDelegation(current).advice, M.CATERING_ADVICE[1].id);
 assert.equal(current.money, 1000); assert.equal(current.slot, 0);
 
@@ -136,10 +159,10 @@ assert(messages.find(m => /catering-done/.test(m.id)).messages.includes(M.CATERI
 reset(); ({ entry } = reserve('wedding_party', true)); current.day++; current.slot = 2;
 current.flags._ch2_region = 'tokyo';
 await D.chapterFiveDailyDefinition({}).beforeHomecoming();
-assert.equal(current.money, 1000 + entry.payout);
-C.settleCateringWork(); assert.equal(current.money, 1000 + entry.payout);
+assert.equal(current.money, 1000 + entry.payout / 2);
+C.settleCateringWork(); assert.equal(current.money, 1000 + entry.payout / 2);
 reset(); ({ entry } = reserve('wedding_party', true)); current.day += 8;
-C.deliverCateringMorning(); assert.equal(current.money, 1000 + entry.payout);
+C.deliverCateringMorning(); assert.equal(current.money, 1000 + entry.payout / 2);
 assert(!messages.some(m => /catering-lapse/.test(m.id)));
 
 // Old unread invitations cannot invite Tsumugi back during her delegated slot.
@@ -180,6 +203,8 @@ for (const repeat of [false, true]) for (const fit of ['best', 'ok', 'off']) {
   current.day++;
   choices = ['go', entry.options.findIndex(o => o.fit === fit)];
   assert((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used);
+  assert.equal(current.money, 1000 + entry.payout);
+  assert.equal(current.kujiTickets, { best: 10, ok: 5, off: 0 }[fit]);
   const key = repeat ? 'repeat' : entry.id;
   const resultId = M.cateringSceneId(key, fit);
   assert.equal(scenes.length, 2);
@@ -199,7 +224,7 @@ assert(report.messages.some(t => /また呼んで/.test(t)));
 assert(report.messages.some(t => /楽しんで/.test(t)));
 assert(!report.messages.some(t => entry.report.includes(t)));
 assert.equal(report.replies[0].affinity, 0);
-assert.equal(current.money, 1000 + entry.payout);
+assert.equal(current.money, 1000 + entry.payout / 2);
 C.settleCateringWork();
 assert.equal(messages.filter(m => /catering-done/.test(m.id)).length, 1);
 console.log('ch5 catering integration: generic repeat replaces unique conversations only after all 20 passed');
