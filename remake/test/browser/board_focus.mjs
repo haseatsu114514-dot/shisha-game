@@ -90,7 +90,7 @@ await suite("board-focus", async (check) => {
       await page.locator(t("board-zoom-fit")).focus();
       await page.keyboard.press("Enter");
       assert(await page.locator(t("board-zoom-fit")).isDisabled());
-      await expectFocus(page, "board-zoom-in", "A zoom button that becomes disabled hands focus to an enabled one");
+      await expectFocus(page, "board-zoom-near", "A zoom button that becomes disabled hands focus to an enabled one");
 
       // U2: ✦「弾消しで回復」を持っている時、K13「声援」は重ねても増えない（持っている側には出さない）
       await page.locator(t(`board-node-${await page.evaluate(() => window.F.mental)}`)).focus();

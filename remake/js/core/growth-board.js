@@ -51,13 +51,13 @@ export const statCount = (board, unlocked) => boardNodes(board).filter(n => isCo
 /** 盤の伸び（SBD63「段の概念は無くす。盤の伸びをステータスグラフに」）: 灯した能力のマスの割合 0〜1 */
 export const statRatio = (board, unlocked) => statCount(board, unlocked) / statTotal(board);
 
-/** 恩恵ごとの合計（盤の右のパネルの横棒）。[{ key, glyph, name, text（合計を入れた文）, sum, max }] */
+/** 恩恵ごとの合計（盤の右のパネルの横棒）。[{ key, glyph, name, text（数字なしの説明文）, sum, max }]。合計は sum/max をゲージで見せる */
 export function perkTotals(board, unlocked) {
   const def = SQUARE_PERKS[board], nodes = boardNodes(board);
   const total = boardPerks(nodes.filter(n => unlocked.has(n.id)).map(n => n.id));
   const maximum = boardPerks(nodes.map(n => n.id));
   return Object.entries(def.perks).map(([key, perk]) => ({ key, glyph: perk.glyph, name: perk.name,
-    text: perk.text.replace(/\{[\d.]+\}/, fmtNum(total[key])), sum: total[key], max: maximum[key] }));
+    text: perk.text, sum: total[key], max: maximum[key] }));
 }
 
 /** ✦のマスで開いた「できること」（その盤の分。灯したかどうかつき） */
@@ -123,9 +123,15 @@ export function lessonKnown(node, g, s = state) {
 /** 盤に出すか: 授業も含めて全部出す（中身を伏せるのは lessonKnown）。前の名前のまま残す */
 export const lessonShown = () => true;
 
+/** ライバルとの1対1バトルに勝ったか（勝負の本体が state.flags._battle_wins に書く。#5239 系） */
+export const battleWon = (who, s = state) => !!who && s?.flags?._battle_wins?.[who] === true;
+/** ライバルの人のマスか（解放は好感度でなく1対1の勝利。2026-12-13 オーナー決定） */
+export const isRivalLesson = (node) => node?.kind === "lesson" && node.rival === true;
+
 /** 授業の錠。開いていれば null、閉じていれば足りないものの内訳 */
 export function lessonLock(node, unlocked, s = state) {
   if (node.kind !== "lesson") return null;
+  if (isRivalLesson(node)) return battleWon(node.who, s) ? null : { battle: true, met: hasMet(node.who, s) };
   const heart = node.need ? heartOf(node.who, s) : 0;
   const lack = { heart: !!node.need && heart < node.need, met: hasMet(node.who, s) };
   return lack.heart ? { ...lack, heartNow: heart } : null;
@@ -219,7 +225,6 @@ export function lightNodes(ids, s = state) {
     spend(g.hidane, view.pays[id]);
     noteLit(g, node.board, node.cost);
   }
-  if (view.pending.includes(g.target)) g.target = null;
   // 人のマスは灯したその場で身につく（相談は無い。SBD163）。習得とフラグ・機材は ensureGrowth の授業のそろえで入る
   if (view.pending.some((id) => NODE_BY_ID[id]?.kind === "lesson")) ensureGrowth(s);
   return view.pending.map((id) => NODE_BY_ID[id]);
@@ -227,9 +232,9 @@ export function lightNodes(ids, s = state) {
 /** 前の名前（組み直しの確定・古い検査が呼ぶ）。lightNodes と同じ */
 export const commitPending = lightNodes;
 
-// ---------------------------------------------------------------- 目標（2.4）
+// ---------------------------------------------------------------- 経路（近くのスキルの索引と、選んだマスへの道の表示に使う）
 
-/** 目標までの一番安い道（灯した所は0、未解放はその火種）。錠は見ない。戻り値 { cost, path: 未解放のID（紋に近い順） } */
+/** そのマスまでの一番安い道（灯した所は0、未解放はその火種）。錠は見ない。戻り値 { cost, path: 未解放のID（紋に近い順） } */
 export function pathTo(id, unlocked) {
   const goal = NODE_BY_ID[id];
   if (!goal) return { cost: 0, path: [] };
@@ -237,7 +242,7 @@ export function pathTo(id, unlocked) {
 }
 
 /**
- * 盤の全マスへの費用をまとめて引く（盤の「次の目的地」の一覧用。1回の探索で全マス分。SBD104）。
+ * 盤の全マスへの費用をまとめて引く（盤の「近くのスキル」の一覧用。1回の探索で全マス分。SBD104）。
  * 戻り値は id → { cost, path }。
  */
 export const boardRoutes = (board, unlocked) => pathsFrom(board, unlocked);
@@ -263,18 +268,6 @@ function pathsFrom(board, unlocked) {
     for (let c = id; c && c !== HUB; c = prev[c]) if (!unlocked.has(c)) path.unshift(c);
     return { cost: dist[id] ?? 0, path };
   };
-}
-
-/** 「目標まで灯す」: 道の手前から、火種と授業の錠が許すところまでの並び（灯すマス）を返す */
-export function pendingTowards(g, pending, id, s = state) {
-  const view = replay(g, pending, s);
-  const next = [...view.pending];
-  for (const step of pathTo(id, view.unlocked).path) {
-    const trial = replay(g, [...next, step], s);
-    if (!trial.pending.includes(step)) break;
-    next.push(step);
-  }
-  return next;
 }
 
 // ---------------------------------------------------------------- 集計

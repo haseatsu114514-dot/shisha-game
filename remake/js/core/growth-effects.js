@@ -81,7 +81,7 @@ export function boardPerks(nodes = []) {
     // 極み（盤の基礎の複合効果）は SBD162 で無くした。能力のマス・色のマスは決まった一つの恩恵だけ
     const perk = SQUARE_PERKS[node.board].perks[node.perk];
     if (perk) {
-      const unit = Number(/\{([\d.]+)\}/.exec(perk.text)?.[1] || 0);
+      const unit = Number(perk.value ?? /\{([\d.]+)\}/.exec(perk.text)?.[1] ?? 0); // 効果量の正は data の value（文には数字を書かない）
       if (Object.hasOwn(sums, node.perk)) sums[node.perk] += unit * perkMultiplier(node);
     }
   }
