@@ -8,10 +8,11 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 //     不自然にならない、店での会話にする（オーナー指定 2026-11-02）。恋人の好感度は店では深まらない（core/stats.js）。
 //     関係を結ぶ途中の人（締めくくり前）は、帰国後の最初の小会話の後、元の店の来店で続きを読む（みんと・凛想・サメちゃん。
 //     RMC02・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」。下の relationshipVisitDue）。
+//     あげはは同じ来店で、第5章の♥3の問いと帰り際の告白を読む（RMC03・ch3-romance-entry.js の agehaChapterFiveRomanceScene）。
 // 代金・体力・能力は元の店の来店と同じ。好感度は第5章の通いの +5。台詞は data/dialogue/ch5_shops.json。
 // 通い店でない常連（アダム・クラウド・神崎）の、第5章の最初の来店で一度だけ読む会話も、ここで同じ精算で出す（ch5-first-talks.js）。
 import { state, timeOfDay, markMet } from "../core/state.js";
-import { DB, sceneBg } from "../core/data.js";
+import { DB, loadConfessionDialogue, sceneBg } from "../core/data.js";
 import { setBg, toast } from "../core/ui.js";
 import { playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
@@ -24,7 +25,8 @@ import { tsumugiAtTonari } from "../daily/tsumugi-schedule.js";
 import { PREPARATION_SPOTS } from "./ch2-preparation.js";
 import { samechanRelationshipDue, samechanSpot, visitSamechan } from "../daily/samechan.js";
 import { receiveRioSample } from "../daily/shop.js";
-import { finaleAtVisit, playFinale } from "../daily/bonds.js";
+import { finaleAtVisit, playFinale, playQuestionVisit } from "../daily/bonds.js";
+import { AGEHA_CH5_QUESTION, agehaChapterFiveRomanceScene } from "./ch3-romance-entry.js";
 import { consultLessons } from "../core/growth.js";
 import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "./ch5-first-talks.js";
 import { chapterFiveTalkIds } from "./ch5-talks.js";
@@ -120,6 +122,7 @@ function loadScenes(file, scenes) {
 async function loadShopScenes(entry) {
   const firstTalks = Object.values(CH5_FIRST_TALKS);
   await loadScenes("ch5_shops", [...allShops().flatMap(shop => [...shop.talks, ...(shop.extras || []).map(extra => extra.scene)]),
+    AGEHA_CH5_QUESTION,
     ...Object.values(REGULAR_TALKS).flat(),
     ...firstTalks.filter(talk => talk.file === "ch5_shops").map(talk => talk.scene)]);
   const talk = entry.firstTalk;
@@ -149,13 +152,19 @@ const homeFinaleDue = entry => !entry.firstTalk && ["naru", "kumicho", "kuraudo"
 // 帰国後の「おかえり」（第5章の最初の通いの小会話）を聞いたら、関係を結ぶ途中の人だけ、元の店の来店で未読の続きに戻る
 // （段階の会話・♥3の問い・締めくくり）。みんとの名前を聞く私的な約束と締めくくりは、引き続きLIMEで会う。
 // 凛想（2階のショールーム）とサメちゃん（SHISHARK）も同じ（RMC02・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」）。
+// あげは（MELTY PUFF）は第2章の店の話を第5章では読まず、第5章の♥3の問いと告白だけを読む（RMC03）。告白は締めくくりの有無に
+// よらない（第3章と同じく、♥3の答えと♥5で決まる）ので、締めくくりを読んだ保存も対象にする。
 const RELATIONSHIP_VISITS = Object.freeze({
   minto: () => hasNewStory("minto"),
   rio: () => hasNewStory("rio"),
   samechan: () => !!samechanRelationshipDue(),
+  ageha: () => !!agehaChapterFiveRomanceScene(state),
 });
-const relationshipVisitDue = entry => Object.hasOwn(RELATIONSHIP_VISITS, entry?.talkWith || "")
-  && !state.finales?.[entry.talkWith] && !state.lovers?.includes(entry.talkWith) && RELATIONSHIP_VISITS[entry.talkWith]();
+const relationshipVisitDue = entry => {
+  const id = entry?.talkWith || "";
+  return Object.hasOwn(RELATIONSHIP_VISITS, id) && (id === "ageha" || !state.finales?.[id])
+    && !state.lovers?.includes(id) && RELATIONSHIP_VISITS[id]();
+};
 
 /** 地図と来店で同じ店・話し相手を見る。後日談を読み切った後の繰り返しに印は付けない。 */
 export function chapterFiveShopHasNew(spot) {
@@ -241,6 +250,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
 /** 関係の続きを元の店の来店で読む。読了・好感度・能力は元の来店（visitChar・visitSamechan）が記録し、通いの巡回は進めない。 */
 async function relationshipVisit(entry, owner) {
   const id = entry.talkWith;
+  if (id === "ageha") return agehaRomanceVisit(entry, owner);
   if (id === "samechan") {
     // SHISHARK の来店（daily/samechan.js）が代金・体力・好感度・既読をまとめて精算する
     if (!await visitSamechan(samechanSpot()) || state !== owner) return unused;
@@ -253,6 +263,35 @@ async function relationshipVisit(entry, owner) {
   }
   markHomeVisit(id);
   await consultLessons(id, { bg: entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url });
+  return { used: true, exerted: true };
+}
+
+/**
+ * あげはの第5章の恋愛の入口（RMC03）。♥3の問いは店の中で、告白は帰り際の店の裏で（第3章の告白と同じ台本。台本が大会の章で
+ * 「再会の翌日」と「世界大会の後」の入りを分ける）。返事は会話の入口の処理（daily/romance.js の onDialogueEnter）が確定する。
+ * 精算はいつもの通いと同じで、小会話の巡回は進めない。中断・LOADでは代金・体力を残さない（問いと返事は、答えた時点で記録される）。
+ */
+async function agehaRomanceVisit(entry, owner) {
+  const scene = agehaChapterFiveRomanceScene(state);
+  const shopBg = entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url;
+  if (scene === AGEHA_CH5_QUESTION) {
+    await setBg(shopBg);
+    if (state !== owner || !await playQuestionVisit("ageha", { bg: shopBg, deferSave: true }) || state !== owner) return unused;
+  } else {
+    try { await loadConfessionDialogue(); } catch {
+      toast("会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます");
+      return unused;
+    }
+    if (state !== owner || agehaChapterFiveRomanceScene(state) !== scene || !DB.dialogues[scene]?.lines?.length) return unused;
+    const result = await play(scene, { bg: sceneBg("bg_street_night", "night").url, romanceWarningGuilt: true });
+    if (state !== owner || !result || result.cancelled) return unused;
+  }
+  if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
+  addStamina(entry.stamina || -16);
+  gainAffinity("ageha", entry.affinity || 5);
+  markMet("ageha");
+  if (entry.stat) earnStat(entry.stat, 4);
+  if (state === owner) await consultLessons("ageha", { bg: shopBg });
   return { used: true, exerted: true };
 }
 

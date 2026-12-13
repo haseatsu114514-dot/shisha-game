@@ -7,6 +7,7 @@
 // - あげは（#1988・master_spec §24）: 他のヒロインと同じく、第2章の♥3の分岐（ch2_ageha_bond_question）で恋愛寄りに答え、
 //   ♥5に達した場合だけ。帰郷後の再会 ch3_ageha_reunion の翌日、帰り際の confession_ageha（ch3-aftermath.js）。
 //   満たさなければ告白は起きず、再会の後そのまま第3章完へ進む。
+// - あげは（第5章・RMC03）: 第5章のMELTY PUFFで、問いが未回答なら第5章の問い、恋愛寄り・♥5なら告白（agehaChapterFiveRomanceScene）。
 // ましろの告白は締めくくりから予約せず、この寄り道だけ。日常の夜の帰り道（daily/romance.js の maybeConfession）でも拾わない。
 // このモジュールは import を持たない（ch3_menu_bgm.mjs の harness が実物を直接読む）。
 
@@ -56,6 +57,22 @@ export function beginAgehaConfessionDay(value) {
   value.day = day;
   value.slot = 0;
   return true;
+}
+
+/** ♥3の下限ポイント（core/stats.js の AFFINITY_RANK_PTS[3] と同じ値。ch3_lover_entry.mjs が一致を確認する）。 */
+export const AGEHA_HEART_QUESTION_PTS = 33;
+/** 第5章のMELTY PUFFで聞く♥3の問い（data/dialogue/ch5_shops.json。選択肢 id は第2章と同じ bond_q1_ageha）。 */
+export const AGEHA_CH5_QUESTION = "ch5_ageha_bond_question";
+/**
+ * 第5章のMELTY PUFFで、通いの小会話の代わりに読むあげはの恋愛の入口（RMC03・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」）。
+ * 第2章で♥3の問いを受けずに終えた保存は、♥3に届いたら第5章の問いを聞く。恋愛寄りに答えて♥5なら、帰り際の告白（confession_ageha）。
+ * 第3章の帰郷後の告白（agehaConfessionDue）を♥が足りずに越えた保存も、ここで告白に届く。着地済み・友情寄り・恋人なら null。
+ * 呼び出し側（chapters/ch5-shops.js）は、帰国後の最初の小会話の後に読む。
+ */
+export function agehaChapterFiveRomanceScene(value) {
+  if (value?.chapter !== 5 || confessionLanded(value, "ageha")) return null;
+  if (!value.romanceChoices?.[AGEHA_ROUTE_CHOICE]) return (value.affinity?.ageha || 0) >= AGEHA_HEART_QUESTION_PTS ? AGEHA_CH5_QUESTION : null;
+  return agehaRomanceChosen(value) && agehaHeartsMax(value) ? "confession_ageha" : null;
 }
 
 /** 読み終えた告白の中で実際に入った返事の場面（confession_<id>_accept|reject）。無ければ null。 */

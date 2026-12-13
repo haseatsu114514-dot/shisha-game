@@ -144,8 +144,9 @@ function friendHint(id) {
 
 // 第5章では昔の来店イベントを読めない通い店もある。期限後に古い問いや告白を案内しない。
 // 凛想とサメちゃんは第5章も店で続きを読める（RMC02）。
-const pastRoute = id => state.chapter >= 4 && ["ageha", "mashiro"].includes(id)
-  || state.chapter === 5 && ["hiyori", "master_hookah"].includes(id);
+// あげはは第5章のMELTY PUFFで、♥3の問いと告白の続きを読める（RMC03。chapters/ch5-shops.js）。
+const pastRoute = id => state.chapter === 4 && ["ageha", "mashiro"].includes(id)
+  || state.chapter === 5 && ["mashiro", "hiyori", "master_hookah"].includes(id);
 
 /** 好感度と恋愛の方向、成立済みの関係を分けて案内する（読み取り専用）。 */
 export function relationshipStatus(id) {
@@ -181,7 +182,8 @@ export function relationshipStatus(id) {
   if (friend || romance) {
     // あげは（#1988・#2023）: 恋愛ルートで♥5なら、締めくくりの有無にかかわらず帰郷後の再会の翌日に本人から言葉がある。
     const agehaWords = id === "ageha" && romance && lv >= 5 && (state.chapter >= 3 && !beforeTokyoDeparture() || !!state.finales?.[id]);
-    const hint = agehaWords ? (state.chapter >= 3 ? "帰郷してMELTY PUFFを訪ねた翌日に、本人の言葉を聞ける。"
+    const hint = agehaWords ? (state.chapter === 5 ? "MELTY PUFFに通えば、帰り際に本人の言葉を聞ける。"
+        : state.chapter >= 3 ? "帰郷してMELTY PUFFを訪ねた翌日に、本人の言葉を聞ける。"
         : "県大会のあとも、店に通う約束は続く。本人の言葉は、そのあとで。")
       : state.finales?.[id] ? "相手との大切な交流を見届けた。"
       : id === "hiyori" && !bondFinale(id)?.gift ? "ひよりとの交流を続けよう。関係の続きは、これからの物語で。"
@@ -207,6 +209,10 @@ export function relationshipStatus(id) {
     return summary("neutral", "交流中", "今はLIMEで連絡を取り合える。SHISHARKは第2章の試煙会の次の日に開く。");
   }
 
+  // あげはの第5章の問いは、MELTY PUFFの台本を読み込む前から案内する（RMC03）
+  if (id === "ageha" && state.chapter === 5) return lv >= 3
+    ? summary("choice", "関係を考える会話待ち", "MELTY PUFFに通うと、恋愛・友情の方向を選べる。")
+    : summary("neutral", "交流中", "");
   const question = bondQuestion(id);
   const canChoose = !!DB.dialogues[question?.dialogue] || id === "samechan" && !!DB.dialogues.samechan_shop_bond_question;
   if (canChoose) {

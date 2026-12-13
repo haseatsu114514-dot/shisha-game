@@ -9,7 +9,7 @@ import { loverCallName } from '../js/core/romance-hesitation.js';
 import { chapterFiveTalkIds } from '../js/chapters/ch5-talks.js';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const sourceRoot = process.env.AFFINITY_SOURCE_ROOT || root;
-const realPaths = ['chapters/ch5-shops.js','core/bond-after.js','core/chapter-data.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/phone.js','daily/lime-pacing.js','daily/invitations.js','core/chapter-clock.js','core/chapter-features.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js','chapters/ch4-desert-progress.js','minigames/desert-ride-model.js'];
+const realPaths = ['chapters/ch5-shops.js','chapters/ch3-romance-entry.js','core/bond-after.js','core/chapter-data.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/phone.js','daily/lime-pacing.js','daily/invitations.js','core/chapter-clock.js','core/chapter-features.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js','chapters/ch4-desert-progress.js','minigames/desert-ride-model.js'];
 const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','confession','cinema','ch5_shops'];
 const data = scripts.map(name => JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${name}.json`, import.meta.url))));
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -23,7 +23,9 @@ async function fixture() {
   const context = vm.createContext({ console, AbortController, setTimeout: fn => { timers.set(++serial,fn); return serial; }, clearTimeout: id => timers.delete(id), localStorage: { getItem: k => memory.get(k) ?? null, setItem: (k,v) => memory.set(k,v), removeItem: k => memory.delete(k) } });
   const known = {
     loverCallName,
-    chapterFiveTalkIds, CH5_FIRST_TALKS: {}, PREPARATION_SPOTS: [], consultLessons() {}, chainVisitDue: () => null, recordChapterFiveTalk() {},
+    chapterFiveTalkIds, CH5_FIRST_TALKS: {}, consultLessons() {},
+    // 柚ヶ谷の MELTY PUFF だけ（第5章の街の通い店の元。chapters/ch2-preparation.js と同じ形）
+    PREPARATION_SPOTS: [{ id: 'ch2_ageha', charId: 'ageha', kind: 'rival', region: 'widehanga', label: 'MELTY PUFF', cost: 1500, stamina: -16, previewUrl: 'melty.png' }], chainVisitDue: () => null, recordChapterFiveTalk() {},
     MAX_MONEY: 999999, TOURNAMENT_DAY: 14, DB: db, callName: String, relationshipDayTotal: () => 8,
     priorRelationLime: item => !!item?.priorRelation,
     loadConfessionDialogue: () => loadConfession(),
@@ -63,7 +65,7 @@ async function fixture() {
   const core=ns('core/state.js'), stats=ns('core/stats.js');
   const fresh=() => { const s=core.newGame(); Object.assign(s,{phase:'daily',day:8,slot:1}); return s; };
   fresh();
-  return { core, stats, fresh, db, plays, events, memory, stages: ns('core/affinity-stages.js'), hiyoriRoute: ns('core/hiyori-route.js'), spots: ns('daily/spots.js'), shops: ns('chapters/ch5-shops.js'), bonds: ns('daily/bonds.js'), phone: ns('daily/phone.js'), samechan: ns('daily/samechan.js'), romance: ns('daily/romance.js'), sharkBond: ns('daily/samechan-bonds.js'), setPlay: fn => playImpl=fn,
+  return { core, stats, fresh, db, plays, events, memory, stages: ns('core/affinity-stages.js'), hiyoriRoute: ns('core/hiyori-route.js'), spots: ns('daily/spots.js'), shops: ns('chapters/ch5-shops.js'), bonds: ns('daily/bonds.js'), phone: ns('daily/phone.js'), samechan: ns('daily/samechan.js'), romance: ns('daily/romance.js'), romanceEntry: ns('chapters/ch3-romance-entry.js'), sharkBond: ns('daily/samechan-bonds.js'), setPlay: fn => playImpl=fn,
     setConfessionLoader: fn => { loadConfession = fn; },
     tick: () => { for (const [id,fn] of [...timers]) { timers.delete(id); fn(); } },
     roundTrip: () => { core.save(); core.newGame(); assert(core.load()); return core.state; },
@@ -939,6 +941,91 @@ await check('chapter 5 (RMC02): SHISHARK returns to Samechan’s relationship sc
   assert.equal(f.samechan.samechanRelationshipDue(), null);
   assert((await visit()).used);
   assert(String(f.plays.at(-1)[0]).startsWith('ch5_samechan_shop'));
+});
+
+const agehaChapterFive = (f, affinity) => {
+  const s = f.fresh();
+  Object.assign(s, { chapter: 5, phase: 'daily', day: 76, slot: 0, money: 30000, stamina: 100 });
+  s.met.ageha = true;
+  s.affinity.ageha = affinity;
+  const shop = f.shops.chapterFiveShopById('ch2_ageha');
+  assert(shop?.ch5Shop);
+  const visit = async () => { s.day++; s.stamina = 100; return f.shops.performChapterFiveShop(shop); };
+  f.setConfessionLoader(async () => {});
+  f.setPlay(async (scene, opts) => {
+    const id = typeof scene === 'string' ? scene : scene?.dialogue_id;
+    if (id === 'ch5_ageha_bond_question') f.bonds.recordRomanceChoice({ id: 'bond_q1_ageha', romance_char: 'ageha' }, { romance: f.answer ?? 1 });
+    if (id === 'confession_ageha') f.romance.onDialogueEnter('confession_ageha_accept', f.db.dialogues.confession_ageha_accept);
+    return { id, visited: [] };
+  });
+  return { s, shop, visit };
+};
+
+await check('chapter 5 (RMC03): MELTY PUFF asks Ageha’s question after the first talk, then her confession at ♥5', async f => {
+  const { s, shop, visit } = agehaChapterFive(f, 40);
+  const entry = f.romanceEntry;
+  // 第2章で問いを受けなかった保存。帰国後の最初の小会話を先に読む
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), 'ch5_ageha_bond_question');
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_shop');
+  // 次の来店で、第5章版の♥3の問い（選択肢は第2章と同じ bond_q1_ageha）。代金と体力は通いと同じ
+  assert(f.shops.chapterFiveShopHasNew(shop));
+  const money = s.money;
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0]?.dialogue_id || f.plays.at(-1)[0], 'ch5_ageha_bond_question');
+  assert.equal(s.romanceChoices.bond_q1_ageha.value, 1);
+  assert(f.stages.questionComplete(s, 'ageha'));
+  assert.equal(s.money, money - shop.cost);
+  assert.equal(s.flags._ch5_shop_talks.ch2_ageha, 1, 'the question does not advance the shop talks');
+  // ♥5に届くまでは、いつもの小会話
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), null);
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_shop_b');
+  // ♥5で、帰り際の告白（第3章と同じ台本の、世界大会の後の入り）
+  s.affinity.ageha = 70;
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), 'confession_ageha');
+  assert(f.shops.chapterFiveShopHasNew(shop));
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'confession_ageha');
+  assert.equal(f.plays.at(-1)[1].romanceWarningGuilt, true);
+  assert.deepEqual([...s.lovers], ['ageha']);
+  // 恋人になった後は、恋人のあげはの店の場面へ
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), null);
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_lover_two_hands');
+});
+
+await check('chapter 5 (RMC03): a friendly answer, an earlier answer and chapter 3 keep their own routes', async f => {
+  // 友情寄りに答えたら、告白は出ない
+  let { s, visit } = agehaChapterFive(f, 70);
+  f.answer = 0;
+  assert((await visit()).used);
+  assert((await visit()).used);
+  assert.equal(s.romanceChoices.bond_q1_ageha.value, 0);
+  assert.equal(f.romanceEntry.agehaChapterFiveRomanceScene(s), null);
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_shop_b');
+  assert.deepEqual([...s.lovers], []);
+  delete f.answer;
+  // 第2章で恋愛寄りに答え、締めくくりまで読んだのに告白を受けずに来た保存も、第5章で告白に届く
+  ({ s, visit } = agehaChapterFive(f, 70));
+  s.romanceChoices.bond_q1_ageha = { char: 'ageha', value: 1 };
+  s.flags._ageha_affinity_question_done = true;
+  s.finales.ageha = { chapter: 2, route: 'romance' };
+  s.flags._ch5_shop_talks = { ch2_ageha: 1 };
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'confession_ageha');
+  assert.deepEqual([...s.lovers], ['ageha']);
+  // 第3章では、この通いの入口を使わない（告白は帰郷後の再会の翌日だけ）
+  s.chapter = 3; s.lovers = [];
+  assert.equal(f.romanceEntry.agehaChapterFiveRomanceScene(s), null);
+  // 第5章の台本は、世界大会の後の入りに分かれる（第3章の「昨日の続き」は大会前の分岐に残す）
+  const confession = f.db.dialogues.confession_ageha;
+  const gate = confession.lines.find(line => line.type === 'condition');
+  assert.deepEqual([gate.condition_type, gate.tournament_chapter, gate.next_true, gate.next_false], ['tournament_finished', 4, 'after_world', 'next_day']);
+  assert.equal(confession.branches.next_day[0].text, '昨日の続き。してほしいこと、言う練習');
+  assert(!confession.branches.after_world.some(line => /昨日/.test(line.text)));
+  assert.equal(f.romanceEntry.AGEHA_HEART_QUESTION_PTS, f.stats.AFFINITY_RANK_PTS[3]);
 });
 
 // #1253: real delivery/expiry/save code, with controlled VN/presentation ports.
