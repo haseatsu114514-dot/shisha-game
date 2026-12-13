@@ -199,6 +199,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @keyframes vt-breathe-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.6%; scale: -1.011 1.011; } }
 @keyframes vt-breathe-calm { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.28%; scale: 1.005; } }
 @keyframes vt-breathe-calm-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.28%; scale: -1.005 1.005; } }
+/* 香りの霞（本編 .vn-scent の写し）。中身の色・ぼかし・動きは本編の CSS（css/vn.css）のまま、置き場所だけ絵の場所に合わせる。 */
+.vt-scent { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }
 .vt-cg > i { position: absolute; inset: 0; background-repeat: no-repeat; }
 .vt-cg-fill { background-size: cover; background-position: center; filter: blur(calc(2.4 * var(--u))) brightness(0.55); transform: scale(1.1); }
