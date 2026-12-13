@@ -506,11 +506,16 @@ await suite("look_vertical", async (check) => {
     // 自動で消える表彰演出は、アニメーション中も画面中央をタップして進める。
     await page.touchscreen.tap(SHORT.viewport.width / 2, SHORT.viewport.height / 2);
     await page.locator(".result-table.ts-revealed").waitFor();
-    const advice = page.locator(".rt-layout > .rt-next-tip");
+    const advice = page.locator(".vtr-review > .rt-next-tip");
     await advice.waitFor();
-    const tip = await advice.boundingBox(), ranking = await page.locator(".rt-ranking").boundingBox();
-    assert(tip.y + tip.height <= ranking.y, "the next practice tip is above the standings");
+    const tip = await advice.boundingBox();
+    assert(tip, "the next practice tip is visible in the review section");
+    assert(await page.evaluate(() => {
+      const panel = document.querySelector(".vtr-panel"), tipNode = document.querySelector(".vtr-review > .rt-next-tip");
+      return !!(panel.compareDocumentPosition(tipNode) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), "the next practice tip follows the tabbed panel in the review section");
     await advice.evaluate(node => { window.nextTip = node; });
+    await page.locator('[data-tab="standings"]').tap();
     await page.locator(".vote-breakdown").tap();
     const dialog = page.locator("dialog.review[open]");
     assert.equal(await dialog.locator(".rt-votes").count(), 4);
@@ -3468,7 +3473,7 @@ await suite("look_vertical", async (check) => {
     const serve = page.locator(t("vt-pull-serve"));
     await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
     const tutorialSpokes = await assertEvenPullSpokes(page, 31);
-    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["左ほど強く下げる", "キープ", "右ほど強く上げる"]);
+    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["◀ 冷ます", "キープ", "温める ▶"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
       const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
       const points = [.1, +downEnd - .015, +downEnd + .015, .5, +keepEnd - .015, +keepEnd + .015, .92];
@@ -3484,17 +3489,16 @@ await suite("look_vertical", async (check) => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const telop = box(".vtc-telop"), legend = box(".vtc-pull-legend"), stop = box('[data-test="vt-pull-stop"]');
       const leaves = box(".vtc-pull-life"), serve = box('[data-test="vt-pull-serve"]');
-      const centerX = stop.left + stop.width / 2, centerY = stop.top + stop.height / 2;
-      const gapToStop = box => Math.hypot(Math.max(box.left - centerX, centerX - box.right, 0),
-        Math.max(box.top - centerY, centerY - box.bottom, 0)) - stop.width / 2;
-      return { comment: legend.top - telop.bottom, stopDrop: stop.bottom - leaves.top,
-        stopGap: Math.min(gapToStop(leaves), gapToStop(serve)),
+      // 新レイアウト: 凡例はダイヤル下端、一言（テロップ）はその下の状態行の下に離れて置かれる。
+      // 吸うボタンと提供ボタンは同じ行で間隔を空け、一言とも重ならない。葉は左上の持ち表示の中に収まる。
+      return { comment: telop.top - legend.bottom, stopDrop: stop.top - telop.bottom,
+        stopGap: serve.left - stop.right,
         leaves: [...document.querySelectorAll(".vtc-pull-life img")].map(img => {
           const p = img.getBoundingClientRect();
-          return p.left > leaves.left + 2 && p.right < leaves.right - 2 && p.top >= leaves.top + 2 && p.bottom <= leaves.bottom - 2;
+          return p.width > 0 && p.left >= leaves.left && p.right <= leaves.right && p.top >= leaves.top && p.bottom <= leaves.bottom;
         }) };
     });
-    assert(clearances.comment >= 9 && clearances.stopDrop >= 5 && clearances.stopGap >= 8, JSON.stringify(clearances));
+    assert(clearances.comment >= 9 && clearances.stopDrop >= 0 && clearances.stopGap >= 8, JSON.stringify(clearances));
     assert.deepEqual(clearances.leaves, [true, true, true, true, true], JSON.stringify(clearances));
     assert.equal(await page.locator(t("vt-craft-rank")).textContent(), "");
     assert(await serve.isDisabled());
@@ -3520,7 +3524,7 @@ await suite("look_vertical", async (check) => {
       await stop.tap();
       await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
     }
-    await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供」"));
+    await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供する」"));
     assert.match(await serve.innerText(), /提供/);
     await serve.tap();
     await page.locator(t("vt-craft-result-next")).tap();
@@ -3648,7 +3652,7 @@ await suite("look_vertical", async (check) => {
       await start(temp, rainy);
       await ready.waitFor();
       const [from, to] = await windowOf();
-      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹を狙え");
+      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹の星に針が来たら「吸う」を押そう");
       const dial = page.locator(".pull-dial");
       const [downEnd, keepEnd] = await dial.evaluate(dial => [+dial.dataset.downEnd, +dial.dataset.keepEnd]);
       assert.deepEqual([downEnd, keepEnd], [8 / 31, 23 / 31], "regular direction colors end at cell divisions");
@@ -3693,7 +3697,7 @@ await suite("look_vertical", async (check) => {
       assert(await isActuallyRainbow(), "the marked shot puts the actual temperature in rainbow");
       await windowOf();
       assert.equal(await thermo.getAttribute("data-state"), "best");
-      assert.equal(await page.locator(".vtc-say-text").textContent(), "「提供」で終えろ。一番だ");
+      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹に届いた！「提供する」で仕上げよう");
       const finishCue = await page.locator(".vtc-say-text").evaluate(node => {
         const box = node.getBoundingClientRect();
         const shell = document.querySelector(".vt-shell").getBoundingClientRect();
