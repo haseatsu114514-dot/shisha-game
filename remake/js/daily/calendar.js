@@ -772,7 +772,7 @@ async function performSpotAction(spot, saveGate) {
     const sub = await tonariMenu({ talks: chapterDef?.tonariTalks?.() });
     if (state !== actionOwner || !sub) return { used: false, exerted };
     if (chapterDef?.performTonariTalk) {
-      const talk = await chapterDef.performTonariTalk(sub);
+      const talk = await chapterDef.performTonariTalk(sub, { staminaGuard });
       if (talk) return talk;
       if (state !== actionOwner) return { used: false, exerted };
     }

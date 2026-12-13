@@ -189,8 +189,10 @@ function resumeChoice(scene, key, answer) {
 /** 質問を実際に再生できるか。地図の在店表示も同じ条件を読む。 */
 export function hiyoriQuestionReady() {
   const q = bondQuestion("hiyori"), scene = DB.dialogues[q?.dialogue];
+  // 第5章は、夜のtonariの「ひよりと相席する」で問いを受ける（RMC04・daily/hiyori.js の hiyoriChapterFiveStep）
   if (!state || !hiyoriRoute().enabled || !state.flags._hiyori_work_talk_done
-    || !state.flags._hiyori_real_self_known || !state.met.hiyori || !chapterFeatureEnabled(state.chapter, "hiyoriDaily")
+    || !state.flags._hiyori_real_self_known || !state.met.hiyori
+    || !chapterFeatureEnabled(state.chapter, "hiyoriDaily") && state.chapter !== 5
     || !q?.flag || state.flags[q.flag] || !scene?.lines?.length || scene.metadata?.preview_only
     || finaleSeen("hiyori") || isLover("hiyori") || state.flags._friend_hiyori) return false;
   const answer = state.romanceChoices[q.choice];

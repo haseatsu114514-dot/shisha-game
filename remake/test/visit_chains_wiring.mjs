@@ -265,8 +265,22 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
 
 // ---- 第5章の地元: 通い店と tonari の任意の会話 --------------------------------------------------------------
 {
+  // ひよりの締めくくり前の段階（RMC04）。段の判定と再生は daily/hiyori.js（hiyori.mjs・affinity_stages.mjs）、ここは相席の配線だけを見る
+  let hiyoriStep = null, axeAffordable = true, toasts = [];
+  const hiyoriCalls = [], guards = [];
   const shops = await load("chapters/ch5-shops.js", {
     get state() { return state; }, chapterFiveTalkIds, CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag, ...bondAfter,
+    hiyoriChapterFiveSeatOpen: (value = state) => value?.chapter === 5 && value.slot === 1
+      && (!value.flags?._ch2_region || value.flags._ch2_region === "home") && value.flags?._hiyori_encounter_day !== `5:${value.day}`,
+    hiyoriChapterFiveStep: () => hiyoriStep,
+    playHiyoriChapterFiveStep: async () => {
+      hiyoriCalls.push(hiyoriStep);
+      if (cancelNext) { cancelNext = false; return false; }
+      if (hiyoriStep === "axe_reveal") state.slot = 2;
+      hiyoriStep = null;
+      return true;
+    },
+    hiyoriAxeAffordable: () => axeAffordable, loadDeferredDialogues: async () => {}, toast: text => toasts.push(text),
     finaleAtVisit: id => state.affinity?.[id] >= 66 && !state.finales?.[id],
     playFinale: async (id, options) => {
       assert.equal(options.deferSave, true);
@@ -303,6 +317,33 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   state.day++;
   state.lovers.push("hiyori");
   assert.equal(seat(), undefined, "恋人には友人用の話を出さない");
+  // RMC04: 締めくくり前は、tonariで再会した後の続き（斧投げ・仕事の相談・問い・♥4・♥5・締めくくり）を相席で一本ずつ
+  setState({ chapter: 5, day: 80, slot: 1, money: 50000, stamina: 80, flags: { _ch2_region: "home" }, finales: {}, lovers: [] });
+  assert.equal(seat(), undefined, "続きが無い時は相席を出さない");
+  hiyoriStep = "work_talk";
+  assert.equal(seat()?.hasNew(), true);
+  cancelNext = true;
+  assert.equal((await performChapterFiveTonariTalk(seat().id)).used, false, "途中でやめたら行動を使わない");
+  assert.equal(state.flags._hiyori_encounter_day, undefined);
+  assert.deepEqual(plainOf(await performChapterFiveTonariTalk(seat().id)), { used: true, exerted: false });
+  assert.deepEqual(hiyoriCalls, ["work_talk", "work_talk"], "やめた段は次の相席で読み直す");
+  assert.equal(state.flags._hiyori_encounter_day, "5:80");
+  hiyoriStep = "question";
+  assert.equal(seat(), undefined, "相席は一日一度");
+  state.day++; state.slot = 0;
+  assert.equal(seat(), undefined, "昼は出さない");
+  state.slot = 1; state.flags._ch2_region = "tokyo";
+  assert.equal(seat(), undefined, "東京にいる間は出さない");
+  state.flags._ch2_region = "home";
+  hiyoriStep = "axe_reveal"; axeAffordable = false;
+  assert.equal((await performChapterFiveTonariTalk(seat().id, { staminaGuard: async n => guards.push(n) })).used, false);
+  assert.match(toasts.at(-1), /3000円/);
+  assert.equal(guards.length, 0, "払えない夜は体力の確認もしない");
+  axeAffordable = true;
+  assert.deepEqual(plainOf(await performChapterFiveTonariTalk(seat().id, { staminaGuard: async n => (guards.push(n), true) })),
+    { used: true, exerted: true, slotsUsed: 0 }, "斧投げは代金・体力・時間帯を斧投げの処理が持つ（第1・2章の「ひよりと斧投げへ」と同じ）");
+  assert.deepEqual(guards, [-10]);
+  assert.equal(state.flags._ch5_shop_talks, undefined, "tonari の会話の巡回は進めない");
   for (const id of ["kumicho", "kuraudo", "naru"]) {
     const save = Object.assign(newState(), { chapter: 4, phase: "cleared", day: 60, slot: 0, flags: { _ch4_cleared: true } });
     assert(advanceToChapterFive(save));

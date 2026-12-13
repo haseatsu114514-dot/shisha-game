@@ -2,7 +2,8 @@
 import { DB, loadConfessionDialogue } from "../core/data.js";
 import { state } from "../core/state.js";
 import { affinityLevel, affinityGateWaiting } from "../core/stats.js";
-import { bondQuestion, bondFinale, BOND_FINALES, questionVisitDue, finaleDue, finaleHeart, settledFriend, finaleReachable, beforeTokyoDeparture } from "./bonds.js";
+import { bondQuestion, bondFinale, BOND_FINALES, questionVisitDue, finaleDue, finaleHeart, settledFriend, finaleReachable, beforeTokyoDeparture,
+  hiyoriQuestionReady } from "./bonds.js";
 import { romanceRouteOpen, romanceRouteEligible, confessionHeld } from "./romance.js";
 import { chapterTalkDue, afterChapterVisitDue, naruRiftActive, hasContact } from "./spots.js";
 import { bondAfterNext } from "../core/bond-after.js";
@@ -48,6 +49,7 @@ function finaleHint(id) {
   }
   if (finaleDue(id)) {
     if (id === "sumi") return "昼からtonariのシフトに入ると、閉店後に話せる。";
+    if (id === "hiyori" && state.chapter === 5) return HIYORI_CH5_SEAT + "、特別なイベントへ。";
     if (afterChapterVisitDue(id) || chapterTalkDue(id)) return `${meetingPlace[id]}で、まず今の章の話を聞こう。`;
     if (def.invite) return "LIMEの私的な約束で、特別なイベントへ。";
     return `${def.night ? "夜、" : "次に"}${meetingPlace[id] || "いつもの場所"}で会うと、特別なイベントへ。`;
@@ -146,8 +148,10 @@ function friendHint(id) {
 // 凛想とサメちゃんは第5章も店で続きを読める（RMC02）。
 // あげはは第5章のMELTY PUFFで、♥3の問いと告白の続きを読める（RMC03。chapters/ch5-shops.js）。
 // ましろは第5章の東京の mukai で、問い・締めくくり・休日のお茶の続きを読める（RMC05。chapters/ch5-tokyo.js）。
+// ひよりは、tonariで再会した後なら、第5章の夜のtonariの相席で続きを読める（RMC04。daily/hiyori.js の hiyoriChapterFiveStep）。
 const pastRoute = id => state.chapter === 4 && ["ageha", "mashiro"].includes(id)
-  || state.chapter === 5 && ["hiyori", "master_hookah"].includes(id);
+  || state.chapter === 5 && (id === "master_hookah" || id === "hiyori" && !state.flags._hiyori_tonari_return_done);
+const HIYORI_CH5_SEAT = "夜のtonariで「ひよりと相席する」と";
 
 /** 好感度と恋愛の方向、成立済みの関係を分けて案内する（読み取り専用）。 */
 export function relationshipStatus(id) {
@@ -190,7 +194,8 @@ export function relationshipStatus(id) {
         : "県大会のあとも、店に通う約束は続く。本人の言葉は、そのあとで。")
       : state.finales?.[id] ? "相手との大切な交流を見届けた。"
       : id === "hiyori" && !bondFinale(id)?.gift ? "ひよりとの交流を続けよう。関係の続きは、これからの物語で。"
-      : id === "hiyori" && !hiyoriFinaleReady() ? "まだ聞いていないひよりの話を進めよう。斧投げや仕事の話を見届けてから、次の節目へ。"
+      : id === "hiyori" && !hiyoriFinaleReady() ? (state.chapter === 5 ? HIYORI_CH5_SEAT + "、まだ聞いていない話の続きを読める。"
+        : "まだ聞いていないひよりの話を進めよう。斧投げや仕事の話を見届けてから、次の節目へ。")
       : id === "ageha" ? (lv >= 5 && (state.chapter === 2 || beforeTokyoDeparture()) ? finaleHint(id) : "")
       : lv >= 5 ? finaleHint(id)
       : ""; // ♥5までの道のりと贈り物の説明は全体ガイドにまとめ、各人の行では直近の思い出を前に出す
@@ -220,7 +225,9 @@ export function relationshipStatus(id) {
   const canChoose = !!DB.dialogues[question?.dialogue] || id === "samechan" && !!DB.dialogues.samechan_shop_bond_question;
   if (canChoose) {
     if (lv < 3) return summary("neutral", "交流中", ""); // ♥3の節目の説明は全体ガイドに集約
-    const hint = questionVisitDue(id)
+    const hint = id === "hiyori" && state.chapter === 5
+      ? HIYORI_CH5_SEAT + (hiyoriQuestionReady() ? "、恋愛・友情の方向を選べる。" : "、まだ聞いていない話の続きを読める。")
+      : questionVisitDue(id)
       ? `次に${meetingPlace[id] || "いつもの場所"}で会うと、恋愛・友情の方向を選べる。`
       : id === "minto" ? "私服で会うLIMEの約束を進めると、恋愛・友情を選ぶ会話へ。"
       : "相手の話を進めると、恋愛・友情を選ぶ会話へ。";

@@ -90,7 +90,8 @@
         "dialogue": "hiyori_axe_reveal",
         "chapters": [
           1,
-          2
+          2,
+          5
         ],
         "flag": "_hiyori_real_self_known",
         "requires": [
@@ -112,7 +113,8 @@
         "dialogue": "hiyori_work_talk",
         "chapters": [
           1,
-          2
+          2,
+          5
         ],
         "flag": "_hiyori_work_talk_done",
         "requires": [
@@ -128,7 +130,8 @@
         "dialogue": "hiyori_tonari_afterwork",
         "chapters": [
           1,
-          2
+          2,
+          5
         ],
         "flag": "_hiyori_tonari_afterwork_done",
         "requires": [
@@ -160,7 +163,8 @@
         "dialogue": "hiyori_tonari_followup",
         "chapters": [
           1,
-          2
+          2,
+          5
         ],
         "flag": "_hiyori_tonari_followup_done",
         "requires": [
@@ -189,7 +193,8 @@
         "chapters": [
           1,
           2,
-          3
+          3,
+          5
         ],
         "flag": "_hiyori_peach_talk_done",
         "requires": [
@@ -207,7 +212,8 @@
         "chapters": [
           1,
           2,
-          3
+          3,
+          5
         ],
         "flag": "_hiyori_promise_done",
         "requires": [

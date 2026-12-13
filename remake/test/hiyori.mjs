@@ -347,6 +347,71 @@ try {
     assert.deepEqual(result.old, { money: 12345, rio: 42, hiyoriMet: false, hiyoriKnown: false, hiyoriRomance: 0, schema: result.schema });
   });
 
+  // RMC04（2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」「付き合うかどうかって好感度5のイベントの最後に発生するはず」）:
+  // tonariで再会した後の続きを、第5章の夜のtonariの「ひよりと相席する」で一本ずつ読み、恋愛寄りなら帰り道の告白へ届く
+  await check("chapter 5 seat continues after the tonari reunion up to the finale and the walk-home confession (RMC04)", async () => {
+    const result = await page.evaluate(async () => {
+      const { core, vn, route, daily, bonds, romance, stats } = QA;
+      const shops = await import("./js/chapters/ch5-shops.js"), ui = await import("./js/core/ui.js");
+      const s = QA.fresh();
+      Object.assign(s, { chapter: 5, day: 60, slot: 1, money: 50000, stamina: 100 });
+      Object.assign(s.flags, { _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true, _ch2_region: "home" });
+      for (const flag of ["_hiyori_meeting_done", "_hiyori_sumi_message_done", "_hiyori_message_delivered", "_hiyori_cracks_done",
+        "_hiyori_tonari_return_done"]) s.flags[flag] = true;
+      s.met.hiyori = true; s.contacts = ["sumi", "hiyori"]; s.affinity.hiyori = 33; s.story.hiyori = 2;
+      // ♥3の問い・締めくくりの問いは恋愛寄り（hiyori.json の bond_q1_hiyori / bond_q2_hiyori の romance: 1 の選択肢）
+      vn.vnTest.turbo = true;
+      vn.vnTest.choose = (id, titles) => Math.max(0, titles.findIndex(text => /会えるなら、二人で|友達より近い気持ち/.test(text)));
+      ui.showScreen("map", document.createElement("div"));
+      const trace = [], enter = vn.hooks.onEnter;
+      vn.hooks.onEnter = (id, dlg) => { enter?.(id, dlg); trace.push(id); };
+      const seat = () => shops.chapterFiveTonariTalks().find(talk => talk.id === "ch5_tonari_hiyori");
+      const rows = [];
+      const before = { atTonari: daily.hiyoriAtTonari(), met: await daily.meetHiyoriAtTonari() };
+      s.slot = 0;
+      const daySeat = !!seat();
+      s.slot = 1;
+      try {
+        for (let n = 0; n < 12 && daily.hiyoriChapterFiveStep(); n++) {
+          const step = daily.hiyoriChapterFiveStep();
+          trace.length = 0;
+          if (step === "axe_reveal") {
+            // 斧投げは実プレイ（minigames/axe.js）を挟むので、ここでは段の順番と、別のボタンを出さないことだけを見て、読了を記録する
+            rows.push({ step });
+            s.flags._hiyori_real_self_known = true; s.flags._axe_throw_unlocked = true; s.story.hiyori += 1;
+            stats.gainAffinity("hiyori", 10);
+          } else {
+            const result = await shops.performChapterFiveTonariTalk("ch5_tonari_hiyori");
+            rows.push({ step, result, scenes: [...trace], heart: stats.affinityLevel("hiyori") });
+            if (seat()) throw new Error("the seat must close for the day");
+          }
+          s.day += 1; s.slot = 1;
+        }
+      } finally { vn.hooks.onEnter = enter; vn.vnTest.choose = null; }
+      const summary = { finale: s.finales.hiyori, eligible: romance.romanceRouteEligible("hiyori"),
+        open: romance.romanceRouteOpen("hiyori"), left: daily.hiyoriChapterFiveStep(), seatAfter: !!seat() };
+      // 次の確認（別ページへの移動）に会話LOGの引き継ぎを残さない
+      vn.clearLog(); QA.fresh();
+      return { before, daySeat, rows, ...summary };
+    });
+    assert.deepEqual(result.before, { atTonari: true, met: false }, "the map shows her at tonari, and the customer visit leaves her to the seat");
+    assert.equal(result.daySeat, false, "the seat is a night thing");
+    // ♥3の問いは、第1・2章と同じく仕事の相談を読み終えた直後に続けて出る（bonds.js の afterStory）。途中でやめた時だけ次の相席で問いから
+    assert.deepEqual(result.rows.map(row => row.step), ["tonari_followup", "tonari_afterwork", "axe_reveal", "work_talk", "peach_talk"]);
+    for (const row of result.rows.filter(row => row.result)) assert.deepEqual(row.result, { used: true, exerted: false });
+    const scenes = result.rows.filter(row => row.scenes).map(row => row.scenes.filter(id => id.startsWith("hiyori_")));
+    assert.deepEqual(scenes[0], ["hiyori_tonari_followup"]);
+    assert.deepEqual(scenes[1], ["hiyori_tonari_afterwork"]);
+    assert.deepEqual(scenes[2], ["hiyori_work_talk", "hiyori_bond_question"]);
+    // ♥5に届いた♥4のピーチの夜は、第1・2章と同じく約束から締めくくりまで続けて読む（#2294）
+    assert.deepEqual(scenes[3], ["hiyori_peach_talk", "hiyori_promise", "hiyori_bond_finale"]);
+    assert.equal(result.finale?.chapter, 5);
+    assert.equal(result.finale?.route, "romance");
+    assert(result.eligible && result.open, "the walk-home confession is open after the chapter 5 finale");
+    assert.equal(result.left, null);
+    assert.equal(result.seatAfter, false, "no friend-only after-scenes for the romance route before the confession");
+  });
+
   await check("standalone preview preserves every storage key", async () => {
     const before = await page.evaluate(() => {
       localStorage.setItem("hiyori_qa_sentinel", "keep"); sessionStorage.setItem("hiyori_qa_sentinel", "session-keep");

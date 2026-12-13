@@ -189,7 +189,9 @@ await check('Mashiro: an explicit friendship also blocks a stale accept or its s
     assert.equal(s.lovers.includes('mashiro'), target === 'unanswered');
   }
 });
-await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5 without opening new finales', async f => {
+// RMC04（2026-12-13 オーナー「付き合うかどうかって好感度5のイベントの最後に発生するはず　だからタイミングは割と不問」）:
+// 締めくくりは第5章でも始められる（第3章までだった区切りを外した）。第3章で迎えた締めくくりの告白も、第5章の地元へ持ち越せる
+await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5, and the finale itself opens in chapter 5 too', async f => {
   let s = f.fresh();
   Object.assign(s, { chapter: 3, day: 41, slot: 1 });
   s.met.hiyori = true; s.affinity.hiyori = 66;
@@ -199,7 +201,9 @@ await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5 
   s.romanceChoices[route.question.choice] = { char: 'hiyori', value: 1 };
   f.db.equipById.suyaki_hiyori = { name: 'gift' };
   s.chapter = 5;
-  assert(!f.bonds.finaleDue('hiyori'));
+  assert(f.bonds.finaleDue('hiyori'), 'RMC04: the finale is no longer limited to chapters 1-3');
+  s.chapter = 4;
+  assert(f.bonds.finaleDue('hiyori'), 'RMC04: no chapter limit in between either');
   s.chapter = 3;
   f.setPlay(async () => {
     f.bonds.recordRomanceChoice({ id: route.finale.question, romance_char: 'hiyori' }, { romance: 1 });
