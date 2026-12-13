@@ -8,7 +8,7 @@ import { flavorThermalGuide } from "./temperature-model.js";
 import { MASTERY_EFFECT_MAX, MASTERY_UNLOCKS } from "../core/flavor-mastery.js";
 
 export const KNOWLEDGE_MAX = 5;
-// その★で新しく分かること（★1は買ったばかり）。熟練度アップの通知と同じ一覧（core/flavor-mastery.js）。
+// その★で新しく分かること（★1は買ったばかり）。特徴の札で使う。熟練度アップの通知には載せない。
 export const KNOWLEDGE_UNLOCKS = MASTERY_UNLOCKS;
 export const KNOWLEDGE_STAGES = Object.freeze({
   1: "買ったばかりの葉。まだざっくりしか分からない",

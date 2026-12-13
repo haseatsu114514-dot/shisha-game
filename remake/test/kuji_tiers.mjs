@@ -11,9 +11,9 @@ const flavors = Object.fromEntries(read("../../data/flavors.json").flavors.map(f
 const equipment = Object.fromEntries(read("../../data/equipment.json").equipment.map(e => [e.id, e]));
 const GEAR_TYPES = ["bowl", "hms", "charcoal"];
 
-// 1. 値段・並ぶ章・置いてある店（本店500円は第1章から、柚ヶ谷1,000円は第2章／東京3,000円は第3章／ドバイ5,000円は第4章／第5章の本店は10,000円の限定台くじ KJ05・KJ11）。
+// 1. 値段・並ぶ章・置いてある店（本店500円は第1章から、柚ヶ谷1,000円は第2章／東京3,000円は第3章／ドバイ5,000円は第4章／第5章の本店は20,000円の限定台くじ KJ05・KJ11）。
 // 値段は 2026-11-11 に1ランクずつ下げた（KJ15）。くじのIDは箱を作った時の値段の名残で、セーブの箱の名前なので変えない。
-const TIERS = { g1000: [500, 1, "home"], g3000: [1000, 2, "widehanga"], g5000: [3000, 3, "tokyo"], g10000: [5000, 4, "dubai"], g20000: [10000, 5, "home"] };
+const TIERS = { g1000: [500, 1, "home"], g3000: [1000, 2, "widehanga"], g5000: [3000, 3, "tokyo"], g10000: [5000, 4, "dubai"], g20000: [20000, 5, "home"] };
 assert.deepEqual(Object.keys(kuji.grades), Object.keys(TIERS), "くじは5種類（旧500円の箱は廃止）");
 for (const [id, [price, chapter, shop]] of Object.entries(TIERS)) {
   const g = kuji.grades[id];
@@ -156,11 +156,11 @@ function setup(owned = []) {
 }
 // 各店のA賞のハガルとHMDは、制作に使える機材として受け取れる。重複時は店の買い取り額だけ戻る。
 const tools = {
-  g1000: ["hagal_80beat", "tanukish_lid"],
-  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal"],
-  g5000: ["moon_phunnel", "crown_lid", "lotos_plus"],
-  g10000: ["obsidian_straight", "aurora_lotos"],
-  g20000: ["obsidian_straight", "aurora_lotos", "moon_phunnel", "crown_lid", "lotos_plus"],
+  g1000: ["hagal_80beat", "amber_amaburst", "tanukish_lid"],
+  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal", "amber_amaburst"],
+  g5000: ["moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
+  g10000: ["obsidian_straight", "aurora_lotos", "moon_phunnel", "flare_amaburst"],
+  g20000: ["celestial_phunnel", "aurora_lotos", "obsidian_straight", "moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
 };
 for (const [grade, ids] of Object.entries(tools)) {
   const prizes = kuji.grades[grade].prizes.filter(p => p.rank === "A" && ["bowl", "hms"].includes(equipment[p.equipId]?.type));
@@ -191,9 +191,15 @@ assert.equal(t.grant(kuji.grades.g5000.lastOne), 1500, "売れない大会公式
 assert.equal(t.grant(kuji.grades.g3000.lastOne), 3000, "ナイトサイドは中古買い取り額");
 assert.equal(t.state.money, 4500);
 t = setup();
+const dubaiLast = kuji.grades.g10000.lastOne;
+assert.equal(dubaiLast.equipId, "celestial_phunnel");
+assert.equal(t.grant(dubaiLast), null);
+assert.deepEqual(t.state.owned, ["celestial_phunnel"]);
+assert.equal(t.grant(dubaiLast), 7000);
+t = setup();
 const set = kuji.grades.g10000.prizes.find(p => p.flavors);
 assert.equal(t.grant(set), null);
-assert.deepEqual({ ...t.state.flavorStock }, { lychee: 100, cardamom: 100, honey: 100, rose: 100 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各100g。KJC01 でドバイ店の棚の葉に）");
+assert.deepEqual({ ...t.state.flavorStock }, { lychee: 45, cardamom: 45, honey: 45, rose: 45 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各45g。KJC01 でドバイ店の棚の葉に）");
 assert.deepEqual(t.state.goods, [], "葉を小物にしない");
 // 炭の箱（COAL06）: 持っていても何度でも在庫に加わり、お金にはならない
 t = setup(["dense_flat_charcoal"]);

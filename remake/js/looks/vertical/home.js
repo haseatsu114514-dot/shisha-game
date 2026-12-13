@@ -343,7 +343,8 @@ export function createHomeScene(frame) {
           r.stock.textContent = `残り${flavorStock(r.id) - r.grams}g`;
           const level = masteryLevel(state, r.id, DB.flavorById);
           r.stars.textContent = "★".repeat(level) + "☆".repeat(5 - level);
-          r.stars.setAttribute("aria-label", `熟練度${level}`);
+          r.stars.classList.toggle("vt-mastered", level === 5);
+          r.stars.setAttribute("aria-label", `熟練度${level}${level === 5 ? "（最大）" : ""}`);
         }
         const remaining = GRAMS - rows.reduce((sum, row) => sum + row.grams, 0);
         const prediction = textOf(source) || "ミックスした葉の量に応じて分配";

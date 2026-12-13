@@ -1,8 +1,8 @@
 import { DB } from "./data.js";
 import { emit } from "./bus.js";
-import { flavorFamily, masteryDelta, MASTERY_THRESHOLDS, MASTERY_UNLOCKS } from "./flavor-mastery.js";
+import { flavorFamily, masteryDelta, MASTERY_THRESHOLDS } from "./flavor-mastery.js";
 import { gainCard } from "./ui.js";
-import { flavorPackageArt } from "../daily/shop.js";
+import { flavorPackageArt } from "../daily/shop-product-art.js";
 
 // ★1 は最初から点灯。次の★は、その段の必要量のうち進んだ分だけ塗る。
 function stars(xp) {
@@ -25,21 +25,29 @@ export function notifyMastery(gains, mix = {}) {
   const vertical = globalThis.document?.documentElement?.dataset?.vt === "on";
   for (const gain of gains) {
     const levelUp = gain.level > gain.before;
-    if (!levelUp && !(vertical && gain.xp > gain.beforeXp)) continue;
+    const delta = masteryDelta(gain) || 0;
+    const progressed = delta > 0 || gain.xp > gain.beforeXp;
+    if (!levelUp && !(vertical && progressed)) continue;
+    // 同系統が入っていたら、今回もっとも多く使った銘柄の箱を見せる。経験値の集計は変えない。
     const id = masteryLeaf(mix, gain.id);
-    // その★で新しく分かった葉の情報（FMI01。店と作る場面の「特徴」の札で読める）
-    const name = DB.flavorById[id]?.short_name || gain.id;
-    const learned = levelUp && MASTERY_UNLOCKS[gain.level];
-    const sub = learned ? `${learned}が分かった` : undefined;
-    if (vertical) {
-      emit("vertical-mastery", {
-        kind: "mastery", id: gain.id, leaf: id, name, sub, levelUp, level: gain.level, delta: masteryDelta(gain) || 0,
-        stars: { from: stars(gain.beforeXp ?? MASTERY_THRESHOLDS[gain.before - 1]),
-          to: stars(gain.xp ?? MASTERY_THRESHOLDS[gain.level - 1]) },
-      });
+    const main = DB.flavorById[id]?.short_name || gain.id;
+    if (levelUp) {
+      // 段上がりは箱・星・実際の加点のみ（解禁文は出さない・INK03）。
+      const mastery = { before: gain.before, level: gain.level, total: MASTERY_THRESHOLDS.length,
+        delta, packageArt: () => flavorPackageArt(id, 64) };
+      if (vertical) {
+        emit("vertical-reward", { kind: "mastery", id: gain.id, name: main, ...mastery });
+      } else {
+        gainCard({ kind: "info", top: "熟練度アップ", main, points: delta, mastery });
+      }
       continue;
     }
-    gainCard({ kind: "info", top: "熟練度アップ", main: name, sub,
-      mastery: { level: gain.level, total: MASTERY_THRESHOLDS.length, packageArt: () => flavorPackageArt(id, 64) } });
+    emit("vertical-mastery", {
+      kind: "mastery", id: gain.id, leaf: id, name: main, levelUp: false, level: gain.level, delta,
+      stars: {
+        from: stars(gain.beforeXp ?? MASTERY_THRESHOLDS[gain.before - 1]),
+        to: stars(gain.xp ?? MASTERY_THRESHOLDS[gain.level - 1]),
+      },
+    });
   }
 }

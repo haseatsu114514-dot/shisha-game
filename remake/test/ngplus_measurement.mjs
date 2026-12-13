@@ -41,7 +41,7 @@ ok(lifted[0].rivalSamples.some(s => s.lifted > s.rival), "持ち込みありで�
 for (const row of strong) {
   equal(row.rank, 1);
   equal(row.p, 0);
-  equal(row.rivalSamples.length, 12); // 相手3人×4ラウンド
+  equal(row.rivalSamples.length, 3); // 相手3人×最後の1回（最終評価だけで決める試合・FVO02。途中の回は相手点を見ない）
   ok(row.rivalSamples.every(s => s.rival === s.lifted && s.chapter === 3)); // P=0 なら無変化
   equal(Object.values(row.votes).reduce((sum, v) => sum + v, 0), 44); // 審査員40票＋出場者4人の基礎票
 }
@@ -72,7 +72,9 @@ assert.throws(() => runMeasurement({ scenarios: [{ ...base, id: "boom" }], seeds
 const external = [];
 setRivalScoreObserver(sample => external.push(sample));
 const probe = { chapter: 3, day: 42, weatherSeed: 3, flags: {} };
-tournament.castVotes(tournament.startAttempt(probe, { careHistory: [] }), 0, 50, null, 0);
+// 最終評価だけで決める試合（FVO02）は、最後の回に相手点を見る。
+const probeMatch = tournament.startAttempt(probe, { careHistory: [] });
+for (let round = 0; round < 4; round++) tournament.castVotes(probeMatch, round, 50, null, 0);
 equal(external.length, 3); // ハーネスの収集口ではなく自前の observer だけが受ける
 setRivalScoreObserver(null);
 const noop = runMeasurement({ scenarios: [{ ...base, id: "noop" }], seeds: [1], evaluate: () => ({}) });

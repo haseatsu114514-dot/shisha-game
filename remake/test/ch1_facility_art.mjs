@@ -16,8 +16,11 @@ const cases = [
 ];
 
 // 背景の規格は 1920×1080。大会会場だけは、オーナーが全採用した描き直し（#3282 B10）が Codex の内蔵生成の上限 1672×941 の原寸
-// （拡大しない。data/background_catalog.json の accepted）なので、その大きさを期待する。ほかの絵は今までどおり 1920×1080。
-const EXPECTED_SIZE = { bg_tournament_stage: [1672, 941] };
+// （拡大しない。data/background_catalog.json の accepted）なので、その大きさを期待する。
+// フーカーのショールームは、オーナー承認済みの r5 店内イラスト（2026-12-13、PR #5317）が、承認済み構図の切り出し・引き伸ばしを
+// 避けるため縦 756×1344 の原寸採用（台帳 bg_fookah_showroom.png の accepted）なので、その大きさを期待する。
+// ほかの絵は今までどおり 1920×1080。
+const EXPECTED_SIZE = { bg_tournament_stage: [1672, 941], bg_fookah_showroom: [756, 1344] };
 
 await suite("ch1-facility-art", async check => {
   for (const [device, viewport] of [["pc", { width: 1920, height: 1080 }], ["touch", { width: 844, height: 390 }]]) {

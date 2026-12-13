@@ -79,9 +79,10 @@ export function hiyoriEventPrereqsMet(id) {
 /** 専用ハガルと正式な締めくくりを揃えるまで、既存の恋愛／友人ルートを起動しない。 */
 export function hiyoriFinaleReady() {
   const { finale, question } = hiyoriRoute();
-  // 新しい締めくくりは第3章まで。済んだ後は迎えた章で判定し、帰郷後の告白を閉じない。
+  // 締めくくりは第5章の終わりまで（RMC04・2026-12-13 オーナー「付き合うかどうかって好感度5のイベントの最後に発生するはず
+  // だからタイミングは割と不問」。第3章までだった区切りを外した）。済んだ後は迎えた章で判定し、帰郷後の告白を閉じない。
   const chapter = state.finales?.hiyori?.chapter ?? state.chapter;
-  return !!hiyoriRoute().enabled && hiyoriStoriesDone() && chapter >= 1 && chapter <= 3 && !!state.met.hiyori
+  return !!hiyoriRoute().enabled && hiyoriStoriesDone() && chapter >= 1 && chapter <= 5 && !!state.met.hiyori
     && !!DB.dialogues[question?.dialogue]?.lines?.length && !DB.dialogues[question?.dialogue]?.metadata?.preview_only
     && state.romanceChoices[question?.choice]?.char === "hiyori"
     && Number.isFinite(state.romanceChoices[question?.choice]?.value) && state.romanceChoices[question.choice].value >= 0

@@ -17,7 +17,7 @@ const mocks = {
   "daily/bonds.js": { afterStory: async () => {}, hiyoriQuestionReady: () => false, playHiyoriQuestion: async () => false, finaleAtVisit: () => false, playFinale: async () => false },
   "daily/spots.js": { allSpots: () => shops, isClosed: spot => spot.closedOn === state.day % 7, isUnlocked: spot => !spot.locked, shortNormalVisit: () => false },
   "daily/spot-hours.js": { rioUnavailable: () => state.slot === 1 ? "" : "夜から" },
-  "daily/hiyori-axe.js": { hiyoriAxeAffordable: () => false, playHiyoriAxeSequence: async () => false },
+  "daily/hiyori-axe.js": { hiyoriAxeAffordable: () => false, playHiyoriAxeSequence: async () => false, axeThrowExposed: () => false },
 };
 const modules = new Map();
 async function load(name) {
@@ -156,6 +156,40 @@ assert.equal(state.affinity.hiyori, reward);
 assert(await meetHiyoriAtTonari()); assert(state.flags._hiyori_tonari_followup_done);
 assert.equal(hiyoriShopLocation(), null, "The next tonari meeting must not also appear at another shop");
 assert(!state.flags._hiyori_real_self_known);
+// RMC06: 第5章も、tonariでの再会より前なら第1・2章と同じ道筋で進む。スミさんの話はtonariの「スミさんと話す」
+// （chapters/ch5-shops.js）が読み、その後は地元の夜の店で相席する。出会い・東京にいる間・再会の後は、ここでは出さない。
+reset(131, { _hiyori_meeting_done: true });
+state.chapter = 5;
+const { hiyoriChapterFiveSumiTalkDue, hiyoriChapterFiveShopsOpen, setHiyoriChapterFiveShops } = mod.namespace;
+// 第5章の地元の地図に出ている店（chapters/ch5-daily.js が登録する）。会っていない人の店（ここでは minto）は地図に無い
+setHiyoriChapterFiveShops(() => shops.filter(s => s.id !== "minto"));
+const hiyoriEventStatusOf = (await load("core/hiyori-route.js")).namespace.hiyoriEventStatus;
+assert.equal(hiyoriShopLocation(), null, "Chapter 5 seats wait for Sumi's talk");
+assert(hiyoriChapterFiveSumiTalkDue() && hiyoriChapterFiveShopsOpen());
+assert(!await meetHiyoriAtTonari(), "Chapter 5 tonari visits leave Sumi's talk to the tonari menu");
+assert(await playHiyoriEvent("sumi_message"));
+assert(!hiyoriChapterFiveSumiTalkDue());
+for (let day = 1; day <= 30 && !state.flags._hiyori_clockout_done; day++) {
+  state.day = day; const id = hiyoriShopLocation();
+  assert.equal(hiyoriShopLocation(), id, "the night and shop do not change on re-read");
+  if (id) {
+    assert(!["shop", "minto"].includes(id), "only seatable shops on the Chapter 5 map");
+    assert(await visitHiyoriAtShop(shops.find(s => s.id === id)));
+  }
+}
+assert.deepEqual(played.slice(0, 4), ["hiyori_sumi_message", "hiyori_shop_message", "hiyori_cracks", "hiyori_clockout"],
+  "relay, cracks and clockout continue in Chapter 5 in the Chapter 1-2 order");
+let seatNight = null;
+for (let day = 31; day < 90 && !seatNight; day++) { state.day = day; if (hiyoriShopLocation()) seatNight = day; }
+assert(seatNight, "ordinary seats continue until the reunion");
+state.slot = 0; assert.equal(hiyoriShopLocation(), null, "Chapter 5 seats are night-only"); state.slot = 1;
+state.flags._ch2_region = "tokyo"; assert.equal(hiyoriShopLocation(), null, "not while staying in Tokyo");
+state.flags._ch2_region = "home"; assert(hiyoriShopLocation());
+state.met = {}; assert.equal(hiyoriShopLocation(), null, "no first meeting in Chapter 5"); state.met = { hiyori: true };
+assert.equal(hiyoriEventStatusOf("tonari_return"), "ready", "the reunion invitation can arrive in Chapter 5");
+assert(await playHiyoriEvent("tonari_return"));
+assert.equal(hiyoriShopLocation(), null, "after the reunion, the night tonari seat (RMC04) and roamers take over");
+assert(!hiyoriChapterFiveShopsOpen());
 // #1434 決定B: feelings_spoken は第1〜3・5章で仕事の相談の読了後・恋人・絆Lv2の時だけ。デート後の入口（calendar.js）から一度だけ。
 reset(7, { _hiyori_work_talk_done: true });
 assert(!await playHiyoriEvent("feelings_spoken"), "not before becoming lovers");

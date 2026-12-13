@@ -19,6 +19,12 @@ function measure() {
 }
 
 async function measureBackdrop(page) {
+  // 紫タイル廃止・B案: タイトルの裏の共通背景は絵を持たない（余白は共通の暗色）。ぼかしの写しは実在の背景を出してから測る。
+  await page.evaluate(async () => {
+    const ui = await import("./js/core/ui.js");
+    const data = await import("./js/core/data.js");
+    await ui.setBg(data.bgUrl("bg_title"), { instant: true });
+  });
   await page.waitForFunction(() => /bg_title/.test(document.querySelector("#backdrop > canvas")?.dataset.source));
   const m = await page.evaluate(measure);
   assert.match(m.raster.filter, /blur\(6px\)/);

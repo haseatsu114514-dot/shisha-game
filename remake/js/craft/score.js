@@ -111,7 +111,9 @@ export function computeShisha(cs) {
     + (gift?.aroma || 0) + bowlAromaBonus(cs, bands) + maker.bonuses.aroma + mastery.aromaBonus, 0, 100);
   const taste = clamp(38 + (grams - 12) * 4 + (packFx.taste || 0) + opening * 8 + (m.intensity - 5) * 3 + maker.bonuses.taste + WATER_TASTE_FACTOR * drawW, 0, 100);
   const duration = clamp(baseHeatStability * 0.55 + (grams - 12) * 3 + (packFx.duration || 0) + care.score * 0.25 + maker.bonuses.duration, 0, 100);
-  const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + taste * 0.10 + smoke * 0.10
+  // 大会では十分に味が出た先の濃さは個性。濃さの実測値はそのまま残す。
+  const flavorQuality = cs.tastingVersion === 1 ? Math.min(50, taste) : taste;
+  const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + flavorQuality * 0.10 + smoke * 0.10
     + duration * 0.05 + draw * 0.05 + m.score * 0.08 + p.score * 0.07;
   const craftQuality = Math.round(clamp(rawQuality, 0, 100));
   return {

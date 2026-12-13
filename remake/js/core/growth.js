@@ -118,7 +118,7 @@ export function newGrowth() {
     gifted: {},            // この周回で♥5になり色つきの火種を受け取った人（周回で空に戻す）
     giftedAll: {},         // 全周回を通じて♥5の色つきの火種を受け取った人（周回でも引き継ぐ）
     litSince: {},          // 前の節目から盤ごとに灯した火種（節目の色を決める。1.5）
-    target: null,          // 目標のマス（2.4）
+    target: null,          // 目標のマス（2026-12-13 の改修で廃止。保存互換のため常に null）
     learned: [],           // 身についた人のマス（SBD163 から灯したその場で入る。旧セーブの相談前の授業も ensureGrowth でそろえる）
     partyLast: [],         // 前回招いた人。周回しても連続で同じ人を呼ばない。
     rewards: {},           // 受け取った遊びのご褒美（斧投げ・TRPG・DJ の水準、くじのラストワン賞）
@@ -211,7 +211,7 @@ export function ensureGrowth(s = state) {
   if (!g.giftedAll || typeof g.giftedAll !== "object" || Array.isArray(g.giftedAll)) g.giftedAll = {};
   for (const [id, given] of Object.entries(g.gifted)) if (given) g.giftedAll[id] = true;
   g.litSince = Object.fromEntries(BOARD_KEYS.map((k) => [k, Math.floor(num(g.litSince?.[k]))]));
-  if (!VALID_IDS.has(g.target)) g.target = null;
+  g.target = null; // 目標システムは廃止（2026-12-13）。旧セーブの目標も無効扱いにする
   if (!g.rewards || typeof g.rewards !== "object" || Array.isArray(g.rewards)) g.rewards = {};
   g.learned = strings(g.learned).filter((id) => g.nodes.includes(id));
   g.partyLast = strings(g.partyLast);

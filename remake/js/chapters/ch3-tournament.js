@@ -125,9 +125,11 @@ function matchDialogue(name) {
     return { ...dialogue, lines: [...dialogue.lines, ...comment] };
   }
   if (name !== "national_adjustment") return source;
-  const lines = source.lines.map((line, index) => {
-    if (index === 0) return { ...line, text: "一度目の調整を終えた。まだ、全員に持ち点が残っている。" };
-    if (index === source.lines.length - 1) return { ...line, text: "二度目の調整へ。残りの葉と温度を確かめる。" };
+  // 最終評価だけの試合（FVO02）は、冒頭の中間投票の行を審査席の試喫の行（正本の branches.final_votes）に替える。
+  const opening = p.finalOnly ? source.branches?.final_votes : null;
+  const body = opening ? [...opening, ...source.lines.slice(opening.length)] : source.lines;
+  const lines = body.map((line, index) => {
+    if (index === body.length - 1) return { ...line, text: "二度目の調整へ。残りの葉と温度を確かめる。" };
     return line;
   });
   return { ...source, lines: adjustmentLines(lines, craft) };
@@ -166,7 +168,8 @@ async function commentary(owner, event) {
   const controller = new AbortController(); owner.controller = controller;
   // 会話には中継の枠を付ける（TSH05。票が出てからは順位の札も）。台本の選び方・既読の記録は変えない。
   const p = progress();
-  const rows = p.step >= 9 && p.voted ? standings(p) : [];
+  // 最終評価だけの試合（FVO02）は、結果発表まで順位の札を出さない。
+  const rows = p.step >= 9 && p.voted && !p.finalOnly ? standings(p) : [];
   const result = await playTournamentEvent(owner.cs, event, { signal: controller.signal,
     live: liveOf("HAZE: NATIONAL TOKYO", event, rows, who => displayName(who, state)),
     // 合間の掛け合いの前にアイキャッチ（TSH11。いまの順位つき。既読なら出さない）。
@@ -300,7 +303,9 @@ function voteReason(p, cs, judges) {
   const who = [first.length ? `${names(first)}が一番に` : "", second.length ? `${names(second)}が${secondPick}` : ""]
     .filter(Boolean).join("、");
   const noVotes = p.comparisonBallot ? "今回は本命票も比較票も入らなかった。" : "今回は、どの審査員の上位2人にも入らなかった。";
-  const lines = [got > 0 ? `今回 +${got}点。${who}推した。` : noVotes];
+  // 最終評価だけの試合（FVO02）は票が一度きりなので「今回」と言わない。
+  const gained = p.finalOnly ? `持ち点 +${got}点。` : `今回 +${got}点。`;
+  const lines = [got > 0 ? `${gained}${who ? `${who}推した。` : ""}` : noVotes];
   const parts = partScores(cs, p.voted - 1);
   if (parts.length) {
     const weakest = parts.reduce((low, part) => part.score < low.score ? part : low);
@@ -367,16 +372,16 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
       el("section.ch2-contest-board", { style: contestScale(rows, judges) }, [judgeLegend(judges), el("ol.ch2-contest-ranking", rows.map(row))]),
       panel,
       final ? reason : null, review,
-      el("p.ch2-contest-note", { text: "一度入れた点は戻らない。同点なら一台の出来栄えで順位を決める。" }),
+      el("p.ch2-contest-note", { text: p.finalOnly ? "同点なら一台の出来栄えで順位を決める。" : "一度入れた点は戻らない。同点なら一台の出来栄えで順位を決める。" }),
     ]);
   // 票が入る瞬間（TSH05）: 審査員ごとに票が飛び、点が数え上がり、並びが入れ替わる。同じ回を見せるのは一度だけ（再表示は出そろった板から）。
   const shown = `${p.attempts ?? 0}:${p.voted}:${final ? "result" : "votes"}`;
   const show = owner.votesShown === shown ? { moved: false } : contestCeremony({
-    ballot: { chapter: 3, round: final ? 4 : p.voted, event: "HAZE: NATIONAL TOKYO", craft },
+    ballot: { chapter: 3, round: final ? 4 : p.voted, event: "HAZE: NATIONAL TOKYO", craft, finalOnly: !!p.finalOnly },
     root: screen, judges, contestants: CONTESTANTS, votes: p.votes, last: p.lastVotes, base: p.baseVotes || {}, rows, quality: p.quality || {},
     buttons: [...screen.querySelectorAll(".ch2-contest-actions button")],
     late: [...screen.querySelectorAll(`.ch2-contest-reason${final ? ", .ch2-contest-description" : ""}`)],
-    sting: { eyebrow: "HAZE: NATIONAL TOKYO", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final ? "最後の票が入ります" : "審査員の票が入ります" },
+    sting: { eyebrow: "HAZE: NATIONAL TOKYO", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final && !p.finalOnly ? "最後の票が入ります" : "審査員の票が入ります" },
   });
   owner.votesShown = shown;
   // 票が出そろったら（TSH10）: この場で結果が決まった時だけ大見出し、優勝なら板に紙吹雪。押す所へフォーカスを戻す。
@@ -411,7 +416,7 @@ async function renderDefeat(owner, variant = null) {
   await warmGameOver();
   if (!live(owner)) return;
   hud(owner, true); // MENU は SAVE/LOAD を残す。モーダル中は共通の時計と音が止まる。
-  // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
+  // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
   const root = buildGameOver({ context, variant, difficulty: retryAssistOffer(p),
     onRetry: level => perform(owner, async () => {
       if (!live(owner) || !root.isConnected || progress() !== p) return;
@@ -504,7 +509,8 @@ async function drive(owner) {
       if (!advanceTournamentCraft({ state, progress: p, craft: cs, finishStep, milestones: VOTE_BOUNDARIES, onMilestone: boundary => {
         p.craft = clone(cs);
         if (boundary.after !== "milestone") {
-          p.stage = boundary.after === "national_craft" ? "votes" : boundary.after;
+          // 最終評価だけの試合（FVO02）は途中の板を出さず、提供後の場面へそのまま進む。
+          p.stage = boundary.after === "national_craft" && !p.finalOnly ? "votes" : boundary.after;
         } else {
           const { round } = boundary;
           const quality = partialQuality(cs, round);
@@ -518,11 +524,11 @@ async function drive(owner) {
     } else if (p.stage === "national_craft") {
       if (!await read(owner, "national_craft")) return;
       voteAfterDialogue(p, "national_craft");
-      checkpoint("votes");
+      checkpoint(p.finalOnly ? "craft" : "votes");
     } else if (p.stage === "national_adjustment") {
       if (!await read(owner, "national_adjustment")) return;
       voteAfterDialogue(p, "national_adjustment");
-      checkpoint("votes");
+      checkpoint(p.finalOnly ? "craft" : "votes");
     } else if (p.stage === "tasting") {
       owner.cs ||= clone(p.craft);
       playBgm("bgm_judging");
@@ -555,7 +561,7 @@ async function drive(owner) {
         let counting = null;
         const startCount = () => {
           counting = resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS,
-            event: "HAZE: NATIONAL TOKYO", sub: `審査員${judgesFor(p).length}人、最後の持ち点の行方。`, nameOf: who => displayName(who, state) });
+            event: "HAZE: NATIONAL TOKYO", sub: `審査員${judgesFor(p).length}人、${p.finalOnly ? "" : "最後の"}持ち点の行方。`, nameOf: who => displayName(who, state) });
         };
         if (hush) await sceneMoment("stageHush", startCount);
         else startCount();

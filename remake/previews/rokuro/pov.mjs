@@ -27,12 +27,22 @@ const SPRITES = {
   wire: { ax: 0.998, ay: 0.115, bx: 0.270, ratio: 1.608, len: 1.6 },
   sponge: { ax: 0.206, ay: 0.464, bx: 0.688, ratio: 1.600, len: 1.7 },
 };
-export const POV_ART = Object.fromEntries(Object.keys(SPRITES).map(name => {
+const POV_NAMES = Object.keys(SPRITES);
+export const POV_ART = Object.fromEntries(POV_NAMES.map(name => {
   const im = new Image();
   im.decoding = 'async';
-  im.src = new URL(`../../img/ui/rokuro/pov_${name}.webp`, import.meta.url).href;
   return [name, im];
 }));
+let povArtStarted = false;
+export function preparePovArt(onLoad) {
+  if (povArtStarted) return;
+  povArtStarted = true;
+  for (const name of POV_NAMES) {
+    const im = POV_ART[name];
+    if (onLoad) im.addEventListener('load', onLoad, { once: true });
+    im.src = new URL(`../../img/ui/rokuro/pov_${name}.webp`, import.meta.url).href;
+  }
+}
 const pullSectionArt = { thumb: POV_ART.thumb, outside: POV_ART.outside, hand_side: ART.hand_side, clay: ART.clay };
 
 /** 土の肌の様子: 挽き目の深さ（芯出しはなめらか、挽くほど筋が立ち、形のコテでならす）と濡れ具合（水を足すと艶が増し、乾くと落ちる） */

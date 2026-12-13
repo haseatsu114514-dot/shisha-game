@@ -238,7 +238,7 @@ export const EQUIP_WIDTH_FACTORS = Object.freeze({
   bowl: Object.freeze({
     ...Object.fromEntries(rokuroSpecs.map(spec => [spec.id, spec.widthFactor])),
     silicone_bowl: 1.00, hagal_80beat: 1.08, nightside_premier_hagal: 1.12, kumogama_phunnel: 1.10,
-    frost_silicone: 1.08, moon_phunnel: 1.15, obsidian_straight: 1.06,
+    frost_silicone: 1.08, moon_phunnel: 1.15, celestial_phunnel: 1.18, obsidian_straight: 1.06,
     suyaki_hagal: 0.90, suyaki_minto: 0.90, suyaki_adam: 0.90, suyaki_naru: 0.90,
     suyaki_sumi: 0.90, suyaki_tsumugi: 0.90, suyaki_rio: 0.90, suyaki_hiyori: 0.90, suyaki_samechan: 0.90,
     suyaki_ageha: 0.90, suyaki_kumicho: 0.90, suyaki_rei: 0.90,
@@ -248,7 +248,7 @@ export const EQUIP_WIDTH_FACTORS = Object.freeze({
   hms: Object.freeze({
     lotos_hagal: 1.00, tanukish_lid: 1.08, winkwink_hagal: 1.05, amaburst_hms: 0.88, lotos_plus: 1.04,
     dr_kemuri_proto_hmd: 1.06,
-    flare_amaburst: 1.02, crown_lid: 1.12, aurora_lotos: 1.10,
+    amber_amaburst: 1.00, flare_amaburst: 1.02, crown_lid: 1.12, aurora_lotos: 1.10,
   }),
   charcoal: Object.freeze({
     flat_charcoal: 1.04, cube_charcoal: 0.94, dense_flat_charcoal: 1.06, dense_cube_charcoal: 0.96,
@@ -361,6 +361,12 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     warmup: "やや穏やか（18g）", hold: "味+24・持続+18",
     summary: "適温幅が15%広く、提供後も温かさが続く。提供と最初の調整を近い適温で終えるほど香りが残る。",
   }),
+  celestial_phunnel: Object.freeze({
+    id: "celestial_phunnel", type: "bowl", bowlType: "phunnel", capacity: 19, widthFactor: EQUIP_WIDTH_FACTORS.bowl.celestial_phunnel,
+    steamRate: .98, pullRate: .97, coolingRate: .82, aroma: "firstCare",
+    warmup: "やや穏やか（19g）", hold: "味+28・持続+21",
+    summary: "適温幅が18%広く、月白よりも冷めにくい。提供と最初の調整を近い適温で終えるほど香りが残る。",
+  }),
   suyaki_hagal: Object.freeze({
     id: "suyaki_hagal", type: "bowl", bowlType: "straight", capacity: 20, widthFactor: 0.90,
     steamRate: .90, pullRate: .90, coolingRate: .78,
@@ -414,6 +420,12 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     steamRate: 1.08, pullRate: 1.15,
     fitNote: "全ボウル対応",
     summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
+  }),
+  amber_amaburst: Object.freeze({
+    id: "amber_amaburst", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.amber_amaburst, stabilityBonus: 2,
+    steamRate: 1.08, pullRate: 1.15,
+    fitNote: "全ボウル対応",
+    summary: "アマバーストの高火力を保ち、適温幅は標準まで広がる。熱安定+2。炭交換は標準の速さ。",
   }),
   flare_amaburst: Object.freeze({
     id: "flare_amaburst", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.flare_amaburst, stabilityBonus: 3,

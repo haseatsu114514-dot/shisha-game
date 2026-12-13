@@ -38,7 +38,7 @@ export function livePortraitScene() {
   if (!screen) return "";
   if (screen.matches(".axe-bar-menu,.dj-club-menu")) return "club";
   if (screen.matches("main.chapter-clear")) return "clear";
-  if (screen.matches(".result-screen, .staff-roll")) return "ending";
+  if (screen.matches(".result-screen, .staff-roll, .ten-years")) return "ending";
   if (screen.matches(".bench")) {
     const panel = screen.querySelector(".bench-panel");
     if (!panel) return "";

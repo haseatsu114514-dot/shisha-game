@@ -1860,7 +1860,7 @@ const bgmLevel = (key) => config.mute || config.muted || bgmPaused ? 0
 // PCでは音程を保ち、タッチ端末では音程補正の負荷を避ける。
 let bgmTempo = 1, bgmTempoTarget = 1;
 const TEMPO_EASE = 0.22;
-const TEMPO_BGM = new Set(["bgm_camel_race", "bgm_ethnic05", "bgm_ethnic08", "bgm_ethnic12"]);
+const TEMPO_BGM = new Set(["bgm_camel_race", "bgm_ethnic05", "bgm_ethnic08", "bgm_ethnic12", "bgm_sand_naru", "bgm_sand_noor"]);
 
 // 再生中の要素・src・currentTime は変えず、倍率だけ0.01刻みで反映する。
 // タッチ端末は重い音程補正を使わず、音程も上がる再生で加速する。

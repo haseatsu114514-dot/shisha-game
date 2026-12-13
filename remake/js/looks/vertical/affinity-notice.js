@@ -1,3 +1,5 @@
+import { meterBand, playRewardCard } from "./reward-notice.js";
+import { reducedMotion } from "../../daily/growth-fx.js";
 import { SE } from "../../core/audio.js";
 import { el } from "../../core/util.js";
 import { flavorPackageArt } from "../../daily/shop-product-art.js";
@@ -11,22 +13,48 @@ function caption({ kind, level, levelUp, delta, hearts, sub }) {
   return "仲が少し深まった";
 }
 
-function gainRow(notice, compact) {
-  const { name, kind, face, level, levelUp, delta } = notice;
-  const mastery = kind === "mastery";
-  const { from, to } = mastery ? notice.stars : notice.hearts;
-  const label = mastery ? "熟練度" : kind === "affinity" ? "好感度" : "恋人の絆";
+function affinityTitle({ kind, level, levelUp, hearts }) {
+  if (kind === "relationship") return "LOVERS!!";
+  if (kind === "bond") return "BOND UP!!";
+  if (levelUp && level === hearts.to.length) return "AFFINITY MAX!!";
+  return hearts.from.every(fill => fill === 100) ? "AFFINITY" : "AFFINITY UP!!";
+}
+
+/** 一度に複数のハートにまたがる時も、元の塗りから順に増えた分だけを満たす。 */
+function heartMeter({ kind, level, hearts }, compact) {
+  const fillMs = 940;
+  const gains = hearts.to.map((to, i) => Math.max(0, to - hearts.from[i]));
+  const total = gains.reduce((sum, gain) => sum + gain, 0);
+  let filled = 0;
+  return el("span.vt-affinity-hearts", { role: "img", "aria-label": `好感度 ♥${level}` },
+    hearts.to.map((to, i) => {
+      const from = hearts.from[i];
+      const style = { "--from": `${from}%`, "--to": `${to}%` };
+      if (!compact && gains[i]) {
+        style["--fill-delay"] = `${fillMs * filled / total}ms`;
+        style["--fill-time"] = `${fillMs * gains[i] / total}ms`;
+        filled += gains[i];
+      }
+      const complete = kind === "affinity" && to === 100 && from < 100;
+      return el("i.vt-affinity-heart", {
+        "aria-hidden": "true", class: complete ? "pulse" : "", style,
+      }, gains[i] ? [el("b.vt-affinity-delta")] : []);
+    }));
+}
+
+function masteryRow(notice) {
+  const { name, leaf, level, levelUp, delta, stars } = notice;
+  const { from, to } = stars;
   const sub = caption(notice);
-  const rank = mastery && level === to.length ? " MAX" : levelUp && (mastery || kind === "affinity") ? " UP" : "";
-  const badge = mastery ? flavorPackageArt(notice.leaf, 3.25, { unit: "em", fallback: () => [...name][0] })
-    : face ? el("img", { src: face, alt: "", draggable: "false", onerror(e) { e.target.replaceWith([...name][0]); } }) : [...name][0];
+  const rank = level === to.length ? " MAX" : levelUp ? " UP" : "";
+  const badge = flavorPackageArt(leaf, 3.25, { unit: "em", fallback: () => [...name][0] });
   return [
     el("span.vt-affinity-face", { "aria-hidden": "true" }, [badge]),
     el("div.vt-affinity-copy", [
       el("strong", { text: name, style: { "--name-chars": [...name].length } }),
       sub ? el("span.vt-affinity-caption", { text: sub }) : null,
     ]),
-    el("span.vt-affinity-hearts", { role: "img", "aria-label": `${label} ${mastery ? "★" : "♥"}${level}` },
+    el("span.vt-affinity-hearts", { role: "img", "aria-label": `熟練度 ★${level}` },
       to.map((fill, i) => {
         const gained = fill > from[i];
         return el("i.vt-affinity-heart", {
@@ -34,36 +62,75 @@ function gainRow(notice, compact) {
           style: { "--from": `${from[i]}%`, "--to": `${fill}%` },
         }, gained ? [el("b.vt-affinity-delta")] : []);
       })),
-    !compact ? el("span.vt-gain-label", [
-      label + rank,
-      mastery && delta > 0 ? el("b", { text: `+${Number(delta.toFixed(3))}` }) : null,
-    ]) : null,
+    el("span.vt-gain-label", [
+      `熟練度${rank}`,
+      delta > 0 ? el("b", { text: `+${Number(delta.toFixed(3))}` }) : null,
+    ]),
   ];
 }
 
-/** 出入り・塗り・弾みは同じ要素のアニメーションで進める。 */
 export function playAffinityCard(host, notice, { compact = false, onEnd, pair } = {}) {
-  const { kind, levelUp, delta, bell } = notice;
+  const { kind, name, face, level, levelUp, delta, bell } = notice;
+  if (kind === "mastery") {
+    const card = el("div.vt-affinity-card", {
+      role: "status",
+      dataset: { test: "vt-mastery", kind, rank: String(!!levelUp) },
+    }, pair ? [notice, pair].map(n => el("div.vt-gain-pair", masteryRow(n))) : masteryRow(notice));
+    let chime = !!levelUp;
+    card.addEventListener("animationend", (event) => {
+      if (event.target !== card || !card.isConnected) return;
+      if (event.animationName === "vt-affinity-in" && chime) {
+        chime = false;
+        SE.twinkle();
+      }
+      if (event.animationName === "vt-affinity-out") {
+        card.remove();
+        onEnd?.();
+      }
+    });
+    host.append(card);
+    return card;
+  }
+  const row = heartMeter(notice, compact);
+  const portrait = el("span.vt-affinity-face", { "aria-hidden": "true" }, [
+    face ? el("img", { src: face, alt: "", draggable: "false", onerror(e) { e.target.replaceWith([...name][0]); } }) : [...name][0],
+  ]);
+  const message = caption(notice);
+  const special = kind === "relationship" || (kind === "affinity" && levelUp && level === notice.hearts.to.length);
+  // LIMEの短い通知は会話の幅に合わせ、段階が上がった場合は本編に戻ってから大きく出す。
   const card = el("div.vt-affinity-card", {
-    role: "status",
-    dataset: { test: compact ? "vt-lime-affinity" : kind === "mastery" ? "vt-mastery" : "vt-affinity", kind, rank: String(!!levelUp),
+    role: "status", class: compact ? "compact" : special ? "vt-ink-card special" : "vt-ink-card",
+    "aria-label": `${name} ${message}${kind === "affinity" && !levelUp ? ` 好感度 ♥${level}` : ""}`,
+    dataset: { test: compact ? "vt-lime-affinity" : "vt-affinity", kind, rank: String(!!levelUp),
       ...(kind === "bond" ? { light: delta >= 3 ? "wide" : "small" } : {}) },
-  }, pair ? [notice, pair].map(n => el("div.vt-gain-pair", gainRow(n))) : gainRow(notice, compact));
-  card.classList.toggle("compact", compact);
-  let chime = kind === "mastery" ? levelUp : bell;
+  }, compact ? [
+    portrait,
+    el("div.vt-affinity-copy", [
+      el("strong", { text: name }),
+      el("span.vt-affinity-caption", { text: message }),
+    ]),
+    row,
+  ] : [meterBand({
+    art: portrait, title: affinityTitle(notice), name, meter: row,
+    label: kind === "affinity" && levelUp ? `好感度 ♥${level}` : message,
+  })]);
+  let chime = bell;
+  const ring = () => {
+    if (!chime) return;
+    chime = false;
+    if (levelUp) SE.affinityUp();
+    else SE.affinity();
+  };
   card.addEventListener("animationend", (event) => {
-    if (event.target !== card || !card.isConnected) return;
-    if (event.animationName === "vt-affinity-in" && chime) {
-      chime = false;
-      if (kind === "mastery") SE.twinkle();
-      else SE.affinity();
-    }
-    if (event.animationName === "vt-affinity-out") {
+    if (!card.isConnected) return;
+    if (event.animationName === (compact ? "vt-affinity-in" : "vt-ink-enter")) ring();
+    if (event.target === card && event.animationName === (compact ? "vt-affinity-out" : "vt-ink-end")) {
       card.remove();
       onEnd?.();
     }
   });
   host.append(card);
+  if (!compact && reducedMotion()) ring(); // 動きを減らす場合は帯の入場がない。
   return card;
 }
 
@@ -86,6 +153,14 @@ export function createAffinityNotices(host, wake) {
       } : notice);
       wake();
     },
+    // 同じ場所を使うため、成長・好感度を受け取った順に1枚ずつ出す。
+    enqueueReward(notice) {
+      waiting.set(Symbol(notice.kind), notice);
+      wake();
+    },
+    get rewardNext() {
+      return card ? card.classList.contains("vt-reward") : typeof waiting.keys().next().value === "symbol";
+    },
     get pending() { return !!card || waiting.size > 0; },
     sync(placement) {
       host.toggleAttribute("data-paused", !placement);
@@ -97,11 +172,16 @@ export function createAffinityNotices(host, wake) {
       if (!card && waiting.size) {
         const [key, notice] = waiting.entries().next().value;
         waiting.delete(key);
-        // 混ぜた味の小さな伸びは一枚に二つ。★が増えた味には、分かったことを一枚ずつ添える。
-        const [nextKey, next] = waiting.entries().next().value || [];
-        const pair = notice.kind === "mastery" && !notice.levelUp && next?.kind === "mastery" && !next.levelUp ? next : null;
-        if (pair) waiting.delete(nextKey);
-        card = playAffinityCard(host, notice, { pair, onEnd: () => { card = null; wake(); } });
+        if (typeof key === "symbol") {
+          card = playRewardCard(host, notice, { onEnd: () => { card = null; wake(); } });
+        } else {
+          // 混ぜた味の小さな伸びは一枚に二つ。段上がりは専用の帯で一枚ずつ見せる。
+          const [nextKey, next] = waiting.entries().next().value || [];
+          const pair = typeof nextKey !== "symbol" && notice.kind === "mastery" && !notice.levelUp
+            && next?.kind === "mastery" && !next.levelUp ? next : null;
+          if (pair) waiting.delete(nextKey);
+          card = playAffinityCard(host, notice, { pair, onEnd: () => { card = null; wake(); } });
+        }
       }
       return !!card;
     },

@@ -2191,11 +2191,12 @@
       "metadata": { "forced_event": true },
       "lines": [
         { "speaker": "", "face": "", "text": "朝、スミさんに呼ばれて、観音堂まで来た。" },
-        { "speaker": "sumi", "face": "normal", "text": "はじめ、迷ったら、ここに来い" },
+        { "speaker": "hajime", "face": "normal", "text": "スミさん、その……。俺、本当に勝てますかね" },
+        { "speaker": "sumi", "face": "normal", "text": "情けねえ顔してんな。……まあ、そういう日もある" },
+        { "speaker": "sumi", "face": "serious", "text": "大事なことの前はな、俺もここへ来る。手を合わせて、気分を変えてこい" },
         { "speaker": "hajime", "face": "normal", "text": "（観音堂、か。煙の匂いがしない）" },
-        { "speaker": "sumi", "face": "serious", "text": "手を合わせて、ここまでの一服を思い出せ" },
-        { "speaker": "", "face": "", "text": "手を合わせると、これまでの一服がよみがえった。" },
-        { "speaker": "", "face": "", "text": "学んだことは火種になる。三つの盤に灯そう。" }
+        { "speaker": "", "face": "", "text": "手を合わせると、願い事より先に、これまでの一服がよみがえった。" },
+        { "speaker": "hajime", "face": "normal", "text": "（……あの味を、もう一度出すなら、どうする？）" }
       ]
     },
     {

@@ -577,6 +577,64 @@ console.log("PASS: three everyday talks are loaded, rotate, retain normal fees/r
 }
 console.log("PASS: Cloud's live night appears once during the chapter 3 departure prep for ticket holders");
 
+// #5268: クラウド♥2（常連の集まり・余りチケット）を、ライブの夜にもう来られない時期（第3章の出発前の最後の夜・第4章の出発前など）に
+// 読んだら、客が帰った後を branches.no_live に替えてチケットを渡さない（♥2の既読だけ）。常連の予想に「新曲」と答えるくだりは共通。
+// 第2章と、第3章の準備期間でライブの夜が残っている時は、従来どおりチケットを渡す台本のまま。
+{
+  const scene = "ch2_kuraudo_group_concert_prep";
+  const source = all[scene];
+  const offer = source.lines.findIndex(line => line.id === "kuraudo_ticket_offer");
+  assert.equal(source.lines[offer]?.text, "……今度、ライブがある");
+  const texts = lines => JSON.stringify(Array.from(lines, line => line.text ?? `[${line.type}:${line.flag}]`));
+  const common = source.lines.slice(0, offer);
+  assert(common.some(line => line.text === "……あ、その……たぶん……新曲……"), "Cloud's small 'new song' stays in the common part");
+  assert(!common.some(line => line.type === "set_flag"), "the ticket flag is only in the ticket ending");
+  assert.equal(texts(source.branches.no_live), JSON.stringify(["……隣の席、キミにって思ったんだけど。もう発つんだよな",
+    "……はい。でも、二曲目の予想、俺も混ぜてもらっていいですか", "……曲、知らないだろ", "新曲に一票です。クラウドさんと同じで", "……これで三票だな"]));
+  assert(source.branches.no_live.every(line => !line.type && line.speaker && typeof line.face === "string"), "the no-live ending is plain lines");
+  const entry = CH2_VISIT_STORIES.kuraudo.find(item => item.scene === scene);
+  const earlier = CH2_VISIT_STORIES.kuraudo.slice(0, CH2_VISIT_STORIES.kuraudo.indexOf(entry));
+  // 定休日（day % 7 === 1）を避けた準備期間: 2〜4日目の夜、5日目の朝に発つ。6〜8日目の準備は8日目が定休日
+  const prep = (record, day, slot) => () => { state.chapter = 3; state.day = day; state.slot = slot; state.flags._ch3_prep = record; };
+  const cases = [
+    ["chapter 2: the live night is in the chapter 3 prep", () => { state.chapter = 2; state.day = 20; state.slot = 1; }, true],
+    ["chapter 3 prep, a night with nights left", prep({ startDay: 2, days: 3, departed: false }, 2, 1), true],
+    ["chapter 3 prep, the last day's daytime: tonight is left", prep({ startDay: 2, days: 3, departed: false }, 4, 0), true],
+    ["chapter 3 prep, the last night", prep({ startDay: 2, days: 3, departed: false }, 4, 1), false],
+    ["chapter 3 prep, only the shop's closed night is left", prep({ startDay: 6, days: 3, departed: false }, 7, 1), false],
+    ["chapter 3 after departure", prep({ startDay: 2, days: 3, departed: true }, 3, 0), false],
+    ["chapter 3 with no prep record (old save)", () => { state.chapter = 3; state.day = 30; state.slot = 0; }, false],
+    ["chapter 4 departure prep", () => { state.chapter = 4; state.day = 60; state.slot = 0; state.flags._ch4_prep = { startDay: 60, days: 3, departed: false }; }, false],
+  ];
+  for (const [label, prepare, ahead] of cases) {
+    await setup(2); heartLevel = 2; DB.dialogues[scene] = source;
+    for (const item of earlier) item.done ? (state.flags[item.done] ||= {}).kuraudo = true : state.flags[`_ch2_read_${item.scene}`] = true;
+    prepare();
+    assert.notEqual(state.day % 7, 1, `${label}: the visit itself is on an open day`);
+    assert.equal(module.namespace.kuraudoLiveAhead(state), ahead, label);
+    assert.equal((await visit("kuraudo")).used, true, label);
+    const read = played.at(-1);
+    if (ahead) assert.equal(read, scene, `${label}: the loaded script with the ticket`);
+    else {
+      assert.equal(read.dialogue_id, scene, label);
+      assert.equal(texts(read.lines), texts([...common, ...source.branches.no_live]), `${label}: the common part, then the no-live ending`);
+      assert(!Array.from(read.lines).some(line => line.type === "set_flag" && line.flag === "_ch2_kuraudo_ticket"), `${label}: no ticket`);
+    }
+    assert.equal(state.flags[`_ch2_read_${scene}`], true, `${label}: ♥2 is read either way`);
+    assert.equal(state.flags._ch2_kuraudo_ticket, undefined, `${label}: the visit itself never forges the ticket`);
+    assert.equal(DB.dialogues[scene], source, `${label}: the loaded script is never replaced`);
+    assert(source.lines.some(line => line.type === "set_flag" && line.flag === "_ch2_kuraudo_ticket"), "the loaded script keeps the ticket ending");
+  }
+  // 既に第2章でチケットを受け取っている人のチケット・既読は、後の章の来店で消さない
+  await setup(2); heartLevel = 3; Object.assign(state.flags, { _ch2_kuraudo_ticket: true, [`_ch2_read_${scene}`]: true });
+  for (const item of earlier) item.done ? (state.flags[item.done] ||= {}).kuraudo = true : state.flags[`_ch2_read_${item.scene}`] = true;
+  state.chapter = 4; state.day = 60; state.slot = 0; state.flags._ch4_prep = { startDay: 60, days: 3, departed: false };
+  assert.equal((await visit("kuraudo")).used, true);
+  assert.equal(played.at(-1), "ch2_kuraudo_fourth", "the next stage (♥3) comes next");
+  assert.equal(state.flags._ch2_kuraudo_ticket, true);
+}
+console.log("PASS: Cloud's ♥2 keeps the ticket only while a live night is still ahead (#5268)");
+
 // #3097 PR-I: 東京・ドバイへ発つ前の送り出し（daily/spots.js の CHAPTER_TALKS の prep。準備期間だけ・章ごと・チケットの有無の判定は
 // departure_home_talks.mjs が実物で確かめる）。柚ヶ谷の店の来店では、ライブの夜と同じく、続編・段階・締めくくり・いつもの会話より先に
 // 一来店に一本。あいさつは挟まない。代金・体力・能力・好感度・交流回数は、いつもの会話の来店と同じ。中断では何も残さず、読んだら既読。

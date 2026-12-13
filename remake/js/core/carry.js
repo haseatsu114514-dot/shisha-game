@@ -136,6 +136,7 @@ export const FLAG_EXACT_RULES = [
   ["_axe_throw_unlocked", "person"],
   ["_battle_intro_legacy", "progression"], // 夜の予定を延期できなかった旧保存の中間準備
   ["_battle_promises", "person"], // 店主ごとの練習の約束。次の周回では改めて誘われる
+  ["_battle_wins", "person"], // ライバルとの1対1バトルの勝利記録（心得の盤のライバルマスの解放）。周回では改めて挑む
   ["_board_starter_given", "ui"],
   ["_board_tutorial_done", "ui"],
   ["_stamina_red_tutorial_done", "ui"],
@@ -306,6 +307,7 @@ export const FLAG_EXACT_RULES = [
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
   ["_ch3_naru_party_ready", "progression"],
+  ["_ch3_naru_reply_meal", "person"], // 第3章のなるへの報告で「帰ったら、一緒に飯を」を選んで読み終えた。第4章の出発前の来店で一緒に食べる（#5257）
   ["_ch3_pizza_party", "progression"],
   ["_minto_calling_paid", "progression"],
   ["_ch3_prep", "progression"],
@@ -654,6 +656,8 @@ export const FLAG_EXACT_RULES = [
   ["_private_night_char", "progression"],
   ["_private_night_day", "progression"],
   ["_kuraudo_melty_greeting", "person"],
+  ["_kuraudo_moonflower_listen", "person"], // ♥1「月光花」で「サビ以外も聴く」を選んだ（#5258）
+  ["_kuraudo_moonflower_scene", "person"], // ♥1「月光花」で「夜の景色が浮かんだ」を選んだ（#5258）
   ["_kuraudo_purikura_after", "person"],
   ["_kuraudo_trpg_introduced", "person"],
   ["_rest_after_tournament", "progression"],

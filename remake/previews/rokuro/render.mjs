@@ -9,13 +9,23 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
 // 絵（2026-12-02 オーナー「API使っていいからちゃんとろくろとか手とか見た目を整えて」。原画と指示文は asset_sources/ui/rokuro-scene-20261202/）。
-// 読み込めるまでは、下の手描き（図形）で描く。
-export const ART = Object.fromEntries(['wheel', 'clay', 'hand_side', 'hand_thumb'].map(name => {
+// 最初の見本画面の表示を遅らせないよう、src の設定は prepareRenderArt まで遅延する。読み込めるまでは手描きで描く。
+const ART_NAMES = ['wheel', 'clay', 'hand_side', 'hand_thumb'];
+export const ART = Object.fromEntries(ART_NAMES.map(name => {
   const im = new Image();
   im.decoding = 'async';
-  im.src = new URL(`../../img/ui/rokuro/${name}.webp`, import.meta.url).href;
   return [name, im];
 }));
+let artStarted = false;
+export function prepareRenderArt(onLoad) {
+  if (artStarted) return;
+  artStarted = true;
+  for (const name of ART_NAMES) {
+    const im = ART[name];
+    if (onLoad) im.addEventListener('load', onLoad, { once: true });
+    im.src = new URL(`../../img/ui/rokuro/${name}.webp`, import.meta.url).href;
+  }
+}
 const ready = im => im.complete && im.naturalWidth > 0;
 /** wheel.webp の盤の上面の楕円（絵の幅・高さに対する割合）。この楕円を canvas の盤（半径 R・縦は R×TILT）に合わせて描く */
 const WHEEL = { cx: 0.489, cy: 0.483, rx: 0.36, ry: 0.173 };

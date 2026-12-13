@@ -35,6 +35,9 @@ assert(MASHIRO_TIME_SCENES.every(id => CH3_STORY_DIALOGUE_FILES[MASHIRO_TIME_FIL
 {
   const ch5 = text("../js/chapters/ch5-tokyo.js"), ch3 = text("../js/chapters/ch3-tokyo-daily.js");
   assert.match(ch5, /readDialogues\(MASHIRO_TIME_FILE, MASHIRO_TIME_SCENES\)/, "第5章の東京でも台本を読み込む");
+  // 第5章の東京では、ましろの問い・締めくくり（RMC05）も同じ台本ファイルから読む
+  assert.match(ch5, /MASHIRO_BOND_FILE = "ch3_mashiro";\nconst MASHIRO_BOND_SCENES = Object\.freeze\(\["ch3_mashiro_bond_question", "ch3_mashiro_bond_finale"\]\)/);
+  assert.match(ch5, /readDialogues\(MASHIRO_BOND_FILE, MASHIRO_BOND_SCENES\)/);
   assert.match(ch5, /mashiroTimeOpen\(state, \{ milestoneDue: mashiroMilestoneDue\(\) \}\)/);
   assert.match(ch3, /mashiroTimeOpen\(state, \{ milestoneDue: mashiroMilestoneDue\(\) \}\) \? "lover"/);
   assert.match(ch3, /if \(kind !== "lover"\) gainAffinity\("mashiro", 5\)/, "恋人の時間の絆は部品の側だけが足す");

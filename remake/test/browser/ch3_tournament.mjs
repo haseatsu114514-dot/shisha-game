@@ -113,10 +113,14 @@ await suite("ch3-tournament", async check => {
     assert.equal(saved.flags._ch3_tournament.voted, 1);
     await page.evaluate(async () => { (await import("./js/craft/session.js")).craftTest.auto = "good"; });
     await page.locator(t("reload")).click();
-    await page.locator(t("votes")).waitFor();
+    // 最終評価だけの試合（FVO02）は、吸い出しの後に途中の板を出さず、提供の回を票なしで進めて次の工程へ。
+    // 提供後の掛け合いを読み終えた所で、提供の回が票なしで閉じて保存される。
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save"))?.flags?._ch3_tournament?.voted === 2);
     const retried = await get(page);
     assert.equal(retried.flags._ch3_tournament.step, 9);
-    assert.equal(retried.flags._ch3_tournament.voted, 1);
+    assert.equal(retried.flags._ch3_tournament.voted, 2);
+    assert.equal(await page.locator(t("votes")).count(), 0, "No mid-round board in a final-only match");
+    assert.deepEqual(retried.flags._ch3_tournament.votes, before.flags._ch3_tournament.votes, "No points before the final vote");
     assert.equal(retried.flags._ch3_tournament.attempts, before.flags._ch3_tournament.attempts);
     assert.deepEqual(retried.flavorStock, before.flavorStock);
   }, { reducedMotion: "reduce" });
@@ -131,11 +135,12 @@ await suite("ch3-tournament", async check => {
     await page.locator(t("start")).click();
     await page.locator(t("ready")).waitFor();
     await page.locator(t("craft-start")).click();
-    // 0gでも支給で課題量を満たし votes まで到達できる（決定ボタンが押せないまま詰まない）。
-    await page.locator(t("votes")).waitFor();
+    // 0gでも支給で課題量を満たし、最初の回（準備）を越えられる（決定ボタンが押せないまま詰まない）。
+    // 最終評価だけの試合（FVO02）は途中の板を出さないので、保存の回の数で確かめる。
+    await page.waitForFunction(() => window.__remake?.state?.flags?._ch3_tournament?.voted >= 1);
     const after = await get(page);
-    assert.equal(after.flags._ch3_tournament.voted, 1,
-      "The craft reaches the first vote instead of dead-ending at the mix step");
+    assert(after.flags._ch3_tournament.voted >= 1,
+      "The craft reaches the first round instead of dead-ending at the mix step");
     assert.equal(after.flavorStock.chocolate ?? 0, 0,
       "The supplied challenge leaf never lands in the private stock (no carry-over)");
   }, { reducedMotion: "reduce" });
@@ -160,6 +165,7 @@ await suite("ch3-tournament", async check => {
     await page.locator(t("defeat")).waitFor();
     assert.equal(await page.locator(".bench,.result-card").count(), 0);
     await page.locator(t("retry")).click();
+    await page.locator('[data-test="retry-assist-no"]').click();
     await page.locator(t("ready")).waitFor();
     assert.equal((await get(page)).flags._ch3_tournament.losses, 1);
   });
@@ -195,57 +201,53 @@ await suite("ch3-tournament", async check => {
     let state = await get(page);
     assert(state.met.emil, "Emil must be known after the announced judge scene");
     assert(state.met.uezono, "Uezono must be known after the announced judge scene");
+    await page.evaluate(async () => {
+      const { hooks } = await import("./js/vn/engine.js");
+      const { craftTest } = await import("./js/craft/session.js");
+      const prev = hooks.onLine;
+      hooks.onLine = (id, line) => { prev?.(id, line); if (id === "tournament_craft_3_serve") craftTest.auto = null; };
+    });
     await page.locator(t("craft-start")).click();
-    const roundDescriptions = [
-      "まずは準備工程の得票です",
-      "提供を終えた一台",
-      "一度目の調整を終え",
-    ];
-    for (let round = 1; round <= roundDescriptions.length; round++) {
-      // 画面の切り替え中は前回の得票が見えるので、この回の板を待つ。
-      await page.locator(t("votes")).filter({ hasText: roundDescriptions[round - 1] }).waitFor();
-      state = await get(page);
-      assert.equal(state.flags._ch3_tournament.voted, round);
-      assert.equal(state.flags._ch3_tournament.history.length, 0);
+    // 最終評価だけの試合（FVO02）: 途中の板は出ない。準備の回（票なし）を越えた吸い出しの前で開き直しても、回は二重に進まない。
+    await page.locator(".pull-play").waitFor();
+    state = await get(page);
+    assert.equal(state.flags._ch3_tournament.voted, 1);
+    assert.equal(state.flags._ch3_tournament.history.length, 0);
+    assert.equal(await page.locator(t("votes")).count(), 0, "No mid-round board in a final-only match");
+    assert(Object.values(state.flags._ch3_tournament.votes).every(row => Object.values(row).every(n => n === 0)),
+      "No points before the final vote");
+    await page.reload();
+    await page.locator('[data-test="title-continue"]').waitFor();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")).flags._ch3_tournament);
+    assert.equal(saved.voted, 1, "The first round must not run twice after LOAD");
+    assert.deepEqual(saved.votes, state.flags._ch3_tournament.votes);
+    await page.evaluate(async () => {
+      // Capture the real auto-save immediately after final care, before tasting commentary.
+      const setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, raw) {
+        if (key === "suien_remake_save" && !window.finalCareSave
+          && JSON.parse(raw).flags?._ch3_tournament?.stage === "tasting") window.finalCareSave = raw;
+        return setItem.call(this, key, raw);
+      };
+      const vn = await import("./js/vn/engine.js");
+      vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
+      (await import("./js/craft/session.js")).craftTest.auto = "good";
+    });
+    await page.locator('[data-test="title-continue"]').click();
+    await page.locator(t("result")).waitFor({ timeout: 120000 });
+    {
+      const finalOnly = (await get(page)).flags._ch3_tournament;
+      assert.deepEqual(finalOnly.roundVotes.slice(0, 3), [null, null, null], "Only the final round has votes");
       assert.deepEqual(await page.locator("[data-contestant]").evaluateAll(nodes =>
-        nodes.map(node => node.dataset.contestant).sort()), ["ayatori", "hajime", "steve", "volk"]);
+        [...new Set(nodes.map(node => node.dataset.contestant))].sort()), ["ayatori", "hajime", "steve", "volk"]);
       assert.deepEqual(await page.locator(".judge-chip").evaluateAll(nodes =>
-        nodes.map(node => node.dataset.judge).sort()), ["dr_charcoal", "emil", "sensu", "uezono"]);
-      assert.match(await page.locator(".ch2-contest-judges").textContent(), /エミル|Emil/);
-      const explanation = await page.locator(t("vote-reason")).innerText();
-      if (round === 1) assert.doesNotMatch(explanation, /鋭い苦みの余韻/, "No tasting effect before service");
-      if (round === 2) assert.match(explanation, /千須は水を飲んだ.*綾取の直後にはじめを試喫.*比較-2/s,
-        "Show the actual palate trap that affected Hajime");
-      if (round === 3) assert.match(explanation, /上園.*綾取の直後にヴォルクを試喫.*比較-1/s,
-        "The fourth judge's tasting order can affect a different contestant");
-      await assertFits(page, ".ch2-contest .btn, .ch2-contest-rival, .judge-chip");
-      if (round === 1) {
-        const first = structuredClone(state.flags._ch3_tournament.votes);
-        await page.reload();
-        await page.locator('[data-test="title-continue"]').click();
-        await page.evaluate(async () => {
-          const vn = await import("./js/vn/engine.js");
-          vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
-          (await import("./js/craft/session.js")).craftTest.auto = "good";
-        });
-        await page.locator(t("votes")).waitFor();
-        const resumed = await get(page);
-        assert.equal(resumed.flags._ch3_tournament.voted, 1, "The first poll must not run twice after LOAD");
-        assert.deepEqual(resumed.flags._ch3_tournament.votes, first);
-        assert.equal(resumed.flags._ch3_tournament.history.length, 0);
-      }
-      if (round === 3) await page.evaluate(() => {
-        // Capture the real auto-save immediately after final care, before tasting commentary.
-        const setItem = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (key, raw) {
-          if (key === "suien_remake_save" && !window.finalCareSave
-            && JSON.parse(raw).flags?._ch3_tournament?.stage === "tasting") window.finalCareSave = raw;
-          return setItem.call(this, key, raw);
-        };
-      });
-      await page.locator(t("continue")).click();
+        [...new Set(nodes.map(node => node.dataset.judge))].sort()), ["dr_charcoal", "emil", "sensu", "uezono"]);
+      // 票の理由は最後の一回だけ。綾取の直後に試喫した影響が出た審査員がいれば、それも言う。
+      const explanation = await page.locator(t("vote-reason")).textContent();
+      assert.match(explanation, /持ち点 \+\d+点|どの審査員の上位2人にも入らなかった/);
+      assert.doesNotMatch(explanation, /今回 \+/);
+      if (Object.values(finalOnly.lastVotes).some(vote => vote.tactic?.affected)) assert.match(explanation, /綾取の直後/);
     }
-    await page.locator(t("result")).waitFor();
     const continuous = await get(page);
     const reasons = await page.locator(".judge-deduction").allTextContents();
     assert.equal(reasons.length, 4);
@@ -292,7 +294,8 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.tournament.lastRank, before.tournament.lastRank);
     assert.equal(state.tournament.lastTotal, before.tournament.lastTotal);
     assert.equal(state.flags._ch3_cleared, undefined, "Post-win Tokyo scenes still remain");
-    assert.equal(state.money, before.money + 150000, "Chapter 3 prize is paid once on the win");
+    assert.match(await page.locator(t("prize")).textContent(), /優勝賞金 200,000円/);
+    assert.equal(state.money, before.money + 200000, "Chapter 3 prize is paid once on the win");
     assert.deepEqual(state.lovers, before.lovers);
     await page.locator(t("aftermath")).click();
     const aftermath = scene => `[data-test="ch3-aftermath-scene"][data-scene="${scene}"]`;
@@ -400,6 +403,7 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.flags._ch3_japan_first_representative, undefined);
     assert.equal(state.flags._ch3_tournament.losses, 1);
     await page.locator(t("retry")).click();
+    await page.locator('[data-test="retry-assist-no"]').click();
     await page.locator(t("ready")).waitFor();
     await page.locator(t("craft-start")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch3_tournament.attempts === 2);
@@ -409,14 +413,14 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.flags._ch3_tournament.voted, 0);
     assert.equal(state.flags._ch3_tournament_won, undefined);
   }, { reducedMotion: "reduce" });
-  await check("third-loss-assist-sets-starting-craft-condition", async page => {
+  await check("first-loss-assist-sets-starting-craft-condition", async page => {
     await seed(page);
     await page.locator(t("entry")).waitFor();
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const model = await import("./js/chapters/ch3-tournament-state.js");
       const p = model.tournamentProgress(core.state);
-      p.stage = "defeat"; p.attempts = 3; p.losses = 2; p.lastLossAttempt = 2; p.failure = "burnt";
+      p.stage = "defeat"; p.attempts = 1; p.losses = 0; p.lastLossAttempt = 0; p.failure = "burnt";
       p.entry = model.resources(core.state); p.entry.stamina = 25; core.state.stamina = 25;
       (await import("./js/craft/session.js")).craftTest.auto = null;
       core.save();
@@ -427,7 +431,7 @@ await suite("ch3-tournament", async check => {
     await page.locator('[data-test="retry-assist-yes"]').click();
     await page.locator(t("ready")).waitFor();
     await page.locator(t("craft-start")).click();
-    await page.waitForFunction(() => window.__remake.state.flags._ch3_tournament.attempts === 4);
+    await page.waitForFunction(() => window.__remake.state.flags._ch3_tournament.attempts === 2);
     const value = await get(page), p = value.flags._ch3_tournament;
     const maximum = await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina());
     assert.equal(value.stamina, maximum);

@@ -7,10 +7,15 @@ import path from "node:path";
 import { suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
-// #2031: 票が動いた後の途中順位（制作後・提供後・調整1回目の後）と、調整前の問いを順に送る。
+// 調整前の問い（2回）を送る。最終評価だけの試合（FVO03）は途中順位の板を出さないので、板が出たら失敗にする。
+// （途中の票を持つ旧保存の板は ch4_tournament_sequence.mjs と look_vertical.mjs が見る）
 async function craftThroughStandings(page) {
-  for (const target of ["ch4-standings-continue", "ch4-standings-continue", "ch4-customer-ask", "ch4-standings-continue", "ch4-customer-ask"]) {
-    await page.locator(`[data-test="${target}"]`).click({ timeout: 180000 });
+  for (let asked = 0; asked < 2; asked++) {
+    const next = page.locator(`${dt("ch4-standings-continue")}, ${dt("ch4-customer-ask")}`).first();
+    await next.waitFor({ timeout: 180000 });
+    assert.equal(await next.getAttribute("data-test"), "ch4-customer-ask", "No mid-round standings in a final-only world final");
+    await next.click();
+    await page.locator(dt("ch4-customer-ask")).waitFor({ state: "detached", timeout: 60000 });
   }
 }
 const scene = id => `[data-test="ch4-scene"][data-scene="${id}"]`;
@@ -637,6 +642,7 @@ await suite("ch4-full-flow", async check => {
     await page.locator(dt("ch4-defeat")).waitFor({ timeout: 60000 });
     assert.equal((await get(page)).flags._ch4.attempts, 0);
     await page.locator(dt("ch4-continue-retry")).click();
+    await page.locator(dt("retry-assist-no")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch4.attempts === 1);
     await page.locator(dt("ch4-tournament")).waitFor();
     value = await get(page);
@@ -660,7 +666,9 @@ await suite("ch4-full-flow", async check => {
     assert.equal((await get(page)).money, before.money + 300000, "First place pays the Chapter 4 prize once");
     await loadSlot(page);
     await page.locator(scene("ch4_result")).waitFor({ timeout: 60000 });
-    assert.equal((await get(page)).money, before.money + 300000, "LOAD must not pay the prize twice");
+    const loaded = await get(page);
+    assert.equal(loaded.money, before.money + 300000, "LOAD must not pay the prize twice");
+    assert.equal(loaded.flags._ch4.prizeReceived, 300000, "LOAD keeps the credited amount");
   }, { reducedMotion: "reduce" });
 });
 

@@ -3,7 +3,7 @@
 // 第5章の小会話（昼のあいさつ＋巡回）。地元: EDEN の最初の来店は任意場面「二つのダブルアップル」、次の日のEDENがアダムの会話。
 // 代金・好感度（第5章の通い +5）・回数は元の店の来店と同じ。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL, pickMapPin } from "./support.mjs";
 import { travelToCity } from "./station_helpers.mjs";
 
 const dt = name => `[data-test="${name}"]`;
@@ -236,4 +236,122 @@ await suite("ch5-home-talks", async check => {
     assert.equal(state.affinity.adam, before.affinity.adam + 5);
     assert.equal(state.visits.adam, (before.visits.adam || 0) + 1);
   });
+
+  // RMC04（2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」）: tonariで再会した後のひよりは、
+  // 第5章の夜のtonariの「ひよりと相席する」で続きを一本ずつ読む。縦画面（390×844）のtonariのメニューから選ぶ
+  await check("hiyori-seat-continues-after-the-tonari-reunion-vertical", async page => {
+    page.setDefaultTimeout(30000);
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const value = core.newGame();
+      Object.assign(value, { chapter: 5, day: 60, slot: 1, phase: "daily", money: 50000, stamina: 100, weatherSeed: 5, lovers: [],
+        contacts: ["sumi", "hiyori"] });
+      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+        _ch2_preparation_started: true, _ch2_region: "home", _lime_opened: true, _lime_tut: 1, _vertical_map_tutorial_done: true,
+        _award_tutorial: 4,
+        _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true, read: { ch5_bridge_after_return: true, ch5_opening: true },
+          scheduleDecision: null, aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null },
+        _ch5_match_scheduled: false, _ch5_match_started: false, _ch5_after_party: true, _ch5_region_started: true,
+        // 第1・2章で、出会い・スミさんへの報告・伝言・ひび・tonariでの再会までは読んだ
+        _hiyori_meeting_done: true, _hiyori_sumi_message_done: true, _hiyori_message_delivered: true, _hiyori_cracks_done: true,
+        _hiyori_tonari_return_done: true };
+      value.met.hiyori = true; value.affinity.hiyori = 41; value.story.hiyori = 2;
+      value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      core.saveConfig(); core.save();
+    });
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).click();
+    await page.evaluate(async () => {
+      const vn = await import("./js/vn/engine.js");
+      vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
+    });
+    await page.locator(dt("vt-pin-tonari")).click();
+    const seat = page.locator(dt("vt-ch5_tonari_hiyori"));
+    await seat.waitFor();
+    assert.match(await seat.innerText(), /新しい話/, "the seat is marked as new while her story continues");
+    assert.equal(await page.locator(dt("vt-tonari-hiyori-axe")).count(), 0, "no separate axe button in chapter 5");
+    await clearLog(page);
+    await seat.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await seat.tap();
+    await page.waitForFunction(() => window.__remake?.state?.flags?._hiyori_tonari_followup_done, null, { timeout: 60000 });
+    await page.locator(dt("vt-pin-tonari")).waitFor({ timeout: 60000 });
+    const text = await logText(page);
+    assert.match(text, /消えかけの足でここまで来たの/, "the after-reunion talk at tonari (hiyori_tonari_followup)");
+    const state = await get(page);
+    assert.equal(state.flags._hiyori_encounter_day, "5:60", "one seat a night");
+    assert(state.affinity.hiyori > 41, "the event's own affinity, as in chapters 1-2");
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`, pageReadySelector: dt("vt-title-continue") });
+
+  // RMC06: tonariでの再会より前も、第1・2章と同じ道筋で進む。スミさんの話（「スミさんと話す」）→ 地元の夜の店の相席（伝言）
+  await check("hiyori-before-the-reunion-continues-in-chapter-five-vertical", async page => {
+    page.setDefaultTimeout(30000);
+    const continueGame = async () => {
+      await page.reload();
+      await page.locator(dt("vt-title-continue")).click();
+      await page.evaluate(async () => {
+        const vn = await import("./js/vn/engine.js");
+        vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
+      });
+    };
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const value = core.newGame();
+      Object.assign(value, { chapter: 5, day: 60, slot: 0, phase: "daily", money: 50000, stamina: 100, weatherSeed: 5, lovers: [],
+        contacts: ["sumi", "hiyori"] });
+      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
+        _ch2_preparation_started: true, _ch2_region: "home", _lime_opened: true, _lime_tut: 1, _vertical_map_tutorial_done: true,
+        _award_tutorial: 4,
+        _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true, read: { ch5_bridge_after_return: true, ch5_opening: true },
+          scheduleDecision: null, aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null },
+        _ch5_match_scheduled: false, _ch5_match_started: false, _ch5_after_party: true, _ch5_region_started: true,
+        // 第1・2章で出会ったが、スミさんにはまだ話していない
+        _hiyori_meeting_done: true };
+      // 昼のtonariで先に読む第5章の場面（ch5-daily.js の TONARI_SLOTS）は読み終えておき、いつものtonariのメニューを開く
+      // （夜だけの閉店後の練習は、読むと試作が始まるので残す）
+      for (const id of ["ch5_free_mashiro_visit", "ch5_free_first_visitor", "ch5_tsumugi_serving",
+        "ch5_tsumugi_makes_for_hajime", "ch5_tsumugi_busy_night", "ch5_tsumugi_little_notes", "ch5_tsumugi_counsel",
+        "ch5_tsumugi_menu_board"]) value.flags._ch5.read[id] = true;
+      value.met.hiyori = true; value.met.naru = true; value.affinity.hiyori = 9; value.story.hiyori = 1;
+      value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      core.saveConfig(); core.save();
+    });
+    await continueGame();
+    await page.locator(dt("vt-pin-tonari")).click();
+    const sumi = page.locator(dt("vt-ch5_tonari_sumi"));
+    await sumi.waitFor();
+    assert.match(await sumi.innerText(), /新しい話/, "Sumi's talk is marked as new while her story about hiyori waits");
+    assert.equal(await page.locator(dt("vt-ch5_tonari_hiyori")).count(), 0, "hiyori is not at tonari before the reunion");
+    await clearLog(page);
+    await sumi.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await sumi.tap();
+    await page.waitForFunction(() => window.__remake?.state?.flags?._hiyori_sumi_message_done, null, { timeout: 60000 });
+    await page.locator(dt("vt-pin-tonari")).waitFor({ timeout: 60000 });
+    assert.match(await logText(page), /客の席もある/, "Sumi's story and message (hiyori_sumi_message)");
+    // 夜。その夜ひよりが寄る店は、第1・2章と同じく保存の種で決まる。寄る夜になる種にしてから開き直す
+    await page.waitForFunction(() => window.__remake?.state?.slot === 1);
+    const spot = await page.evaluate(async () => {
+      const { hiyoriShopLocation } = await import("./js/daily/hiyori.js");
+      const core = await import("./js/core/state.js");
+      const value = window.__remake.state;
+      for (let i = 0; i < 500 && !hiyoriShopLocation(); i++) value.seed = (value.seed + 1) >>> 0;
+      core.save();
+      return hiyoriShopLocation();
+    });
+    assert(spot && spot !== "shop", `hiyori drops by a shop on the chapter 5 map: ${spot}`);
+    await continueGame();
+    await page.locator(`[data-test="pin-${spot}"] .pin-person[alt="ひより"]`).waitFor({ state: "attached" });
+    await clearLog(page);
+    await pickMapPin(page, spot);
+    await page.locator(dt("vt-a")).tap();
+    await page.waitForFunction(() => window.__remake?.state?.flags?._hiyori_message_delivered, null, { timeout: 60000 });
+    await page.locator(dt("vt-pin-tonari")).waitFor({ timeout: 60000 });
+    assert.match(await logText(page), /私の席、まだ残してくれてるんだ/, "the relay seat after the shop visit (hiyori_shop_message)");
+    const state = await get(page);
+    assert.equal(state.flags._hiyori_encounter_day, "5:60", "one seat a night");
+    assert.equal(state.visitedDay?.[spot], 60, "the shop visit itself was made");
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`, pageReadySelector: dt("vt-title-continue") });
 });

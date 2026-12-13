@@ -1,9 +1,11 @@
 // GRAND SMOKE: 一試合・一台。工程確定前の消費と確定済みの実績を分けて保存する。
-import { drawMatchBonus } from "../craft/draw-feel.js";
+import { drawMatchBonus, finalDrawBonus } from "../craft/draw-feel.js";
 import { difficultyForRun, liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
+import { tastingScore } from "../craft/tasting.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
-import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND } from "./tournament-ballot.js";
+import { drawRivalForm, rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes, STANDARD_SPEND,
+  finalOnlyPick, passFinalOnlyRound } from "./tournament-ballot.js";
 import { initialBaseVotes, baseVoteOf } from "./tournament-base-votes.js";
 
 export const CH4_CONTESTANTS = Object.freeze(["hajime", "naru", "master_hookah", "sheikh"]);
@@ -15,6 +17,10 @@ export const CH4_JUDGES = Object.freeze([...LEGACY_JUDGES, "dr_charcoal"]);
 // 版4（2026-11-20 #3916・WIN12「大会自体、7.6.5.3割」）: 版2・版3はふつうの腕前で約6%と厳しすぎたため、
 // 3人の曲線を各回−2.5にして約3割にした（`node remake/tools/balance/measure.mjs --chapter 4 --n 300 --seed 1`）。
 export const CH4_RULES_VERSION = 5;
+// 最終投票で相手全員の出来に足す点。水位・試喫を含む第4章の初戦は約3割を目安にする。
+// 試喫の記録がない旧試合には最終投票の導入時の値を残す。
+export const CH4_FINAL_RIVAL_SHIFT = 1.4;
+const TASTING_RIVAL_SHIFT = .9;
 // 世界大会では元の工程別の実力を4割残す（なるの中盤、シェイクの終盤）。
 export const CH4_RIVAL_FORM_SHARE = 0.6;
 // 穴・熱・提供・調整1・調整2・最終総合。博士は火と、調整後の煙の安定を重く見る。
@@ -24,6 +30,9 @@ export const CH4_JUDGE_WEIGHTS = Object.freeze({
   emil: Object.freeze([15, 15, 15, 15, 25, 15]),
   dr_charcoal: Object.freeze([10, 25, 10, 20, 25, 10]),
 });
+// 世界大会の基礎点は4席の工程比重を平均。専門点で一人ずつの違いを出す。
+const CH4_COMMON_WEIGHTS = CH4_JUDGE_WEIGHTS.sensu.map((_, i) =>
+  CH4_JUDGES.reduce((sum, id) => sum + CH4_JUDGE_WEIGHTS[id][i], 0) / CH4_JUDGES.length);
 export const CH4_LEGACY_RIVAL_CURVE = Object.freeze({
   naru: Object.freeze([86, 91, 92, 87.5]),
   master_hookah: Object.freeze([87, 87, 87, 87]),
@@ -92,8 +101,10 @@ export function startChapterFourCraft(value, craft) {
   p.votes = emptyVotes();
   p.judged = emptyVotes();
   p.personalBallots = true;
-  p.comparisonBallot = true;
+  // 新しい一台は最終評価だけで決める（FVO03）。途中の3回は票を入れず、最後に4台を並べて 4・3・2・1 点。
+  p.comparisonBallot = false;
   p.closeRace = true;
+  p.finalOnly = true;
   p.rivalForm = drawRivalForm(Object.keys(CH4_RIVAL_CURVE), value.weatherSeed, 4, p.history.length + 1);
   p.baseVotes = initialBaseVotes(CH4_CONTESTANTS);
   p.craft = clone(craft);
@@ -104,7 +115,7 @@ function chapterFourCraftStartReady(value, p) {
   return value.flags._ch4.part === "tournament" && !!value.flags._ch4.read.ch4_tournament_start && !p.result;
 }
 
-/** 3敗後の補助は記録済みの敗北だけを数える。旧保存の挑戦回数から敗北を推定しない。 */
+/** 再挑戦の補助は記録済みの敗北だけを数える。旧保存の挑戦回数から敗北を推定しない。 */
 export function chapterFourRetryContext(value) {
   const p = chapterFourMatch(value);
   return { attempts: p.history.length + 1, losses: p.history.filter(entry => entry?.win === false).length,
@@ -166,9 +177,11 @@ export function chapterFourJudgeQuality(craft, round, judge) {
     (i !== 0 || !craft.holes?.skipped) && (i < 2 || i <= round + 1 || (i === 5 && round === 3)));
   if (available.some(i => !Number.isFinite(values[i]) || values[i] < 0 || values[i] > 100))
     throw new ChapterSaveError(4, "世界大会の工程成績が不足しています", "_ch4.match.craft / judge quality");
-  const weights = CH4_JUDGE_WEIGHTS[judge];
+  const weights = round && craft.tastingVersion === 1
+    ? CH4_COMMON_WEIGHTS : CH4_JUDGE_WEIGHTS[judge];
   const sum = available.reduce((n, i) => n + weights[i], 0);
-  return available.reduce((n, i) => n + values[i] * weights[i], 0) / sum;
+  const base = available.reduce((n, i) => n + values[i] * weights[i], 0) / sum;
+  return tastingScore(craft, round, judge, base);
 }
 
 export function chapterFourStandings(p) {
@@ -180,20 +193,28 @@ export function chapterFourStandings(p) {
     .map((id, index) => ({ id, rank: index + 1, points: points[id] }));
 }
 
-function commitChapterFourVote(p, craft, quality, round) {
+// 審査員の工程の重み（穴・熱・提供・調整1・調整2・最終総合）を、相手の台の4回（準備・提供・調整1・調整2）に当てる。
+const roundWeights = judge => { const w = CH4_JUDGE_WEIGHTS[judge]; return [w[0] + w[1], w[2], w[3], w[4] + w[5]]; };
+
+function commitChapterFourVote(p, craft, quality, round, rivalRounds = null) {
   p.quality = quality;
+  // 最終評価だけの試合（FVO03）の途中の回は票なし。出来（quality）は合間の掛け合いの空気にだけ使う。
+  if (passFinalOnlyRound(p, round, STANDARD_SPEND.length)) return;
   const picks = {}, prefer = {}, amounts = {}, judges = chapterFourJudges(p);
   for (const [judgeIndex, judge] of judges.entries()) {
     const hajimeScore = rulesVersion(p) >= 3 ? chapterFourJudgeQuality(craft, round, judge) : p.quality.hajime;
-    const drawBonus = drawMatchBonus(judge, round, craft);
-    const score = id => id === "hajime" ? hajimeScore + drawBonus : p.quality[id];
+    const drawBonus = p.finalOnly ? finalDrawBonus(judge, craft) : drawMatchBonus(judge, round, craft);
+    const weights = rivalRounds && roundWeights(judge), sum = weights?.reduce((a, b) => a + b, 0);
+    const rival = id => weights ? rivalRounds.reduce((n, row, r) => n + row[id] * weights[r], 0) / sum : p.quality[id];
+    const score = id => id === "hajime" ? hajimeScore + drawBonus : rival(id);
+    amounts[judge] = p.finalOnly ? 10 : judgeSpendPlan(p, judge)[round];
+    prefer[judge] = [...CH4_CONTESTANTS].sort((a, b) => score(b) - score(a) || byTie(a, b));
+    if (p.finalOnly) { picks[judge] = finalOnlyPick(prefer[judge], amounts[judge]); continue; }
     const [first, second] = tournamentBallot(
       CH4_CONTESTANTS, judgeIndex, round, score, byTie,
       p.comparisonBallot && rulesVersion(p) >= 4, p.rivalForm,
     );
-    amounts[judge] = judgeSpendPlan(p, judge)[round];
     picks[judge] = roundPick(first, second, amounts[judge]);
-    prefer[judge] = [...CH4_CONTESTANTS].sort((a, b) => score(b) - score(a) || byTie(a, b));
   }
   // 接戦の試合（VBD04）は、審査の票で順位を決め、見せる票は差を詰めて配る。
   const shown = closeRaceVotes(p, { judges, contestants: CH4_CONTESTANTS, picks, prefer, amounts,
@@ -224,7 +245,7 @@ export function finishChapterFourStep(value, craft) {
   const rules = rulesFor(p), nextStep = p.step + 1;
   const round = CH4_VOTE_AFTER_STEPS.indexOf(nextStep);
   // 検査を先に済ませ、不正な成績・持ち点で工程や一部の票だけを確定しない。
-  let quality = null;
+  let quality = null, rivalRounds = null;
   if (!craft.failed && round >= 0) {
     if (p.voted !== round) throw new ChapterSaveError(4, "世界大会の投票順が一致しません", "_ch4.match.voted / step");
     const hajime = qualityAt(craft, round);
@@ -232,18 +253,26 @@ export function finishChapterFourStep(value, craft) {
       const row = p.votes?.[judge];
       if (!row || CH4_CONTESTANTS.some(id => !Number.isInteger(row[id]) || row[id] < 0)
         || CH4_CONTESTANTS.reduce((sum, id) => sum + row[id], 0)
-          !== judgeSpendPlan(p, judge).slice(0, round).reduce((sum, n) => sum + n, 0)) {
+          !== (p.finalOnly ? 0 : judgeSpendPlan(p, judge).slice(0, round).reduce((sum, n) => sum + n, 0))) {
         throw new ChapterSaveError(4, "世界大会の持ち点が不足しています", "_ch4.match.votes." + judge);
       }
     }
     const carry = difficultyForRun(value, difficultyEvidence(value));
-    const roundScores = Object.fromEntries(Object.entries(rules.curve).map(([id, curve]) => [id, curve[round]]));
-    const rivals = rivalScores(roundScores, rulesVersion(p) >= 4 && p.rivalForm, CH4_RIVAL_FORM_SHARE);
-    quality = Object.fromEntries(Object.entries(rivals).map(([id, base]) => {
+    const rivalsAt = (r, share = CH4_RIVAL_FORM_SHARE) => Object.fromEntries(Object.entries(rivalScores(Object.fromEntries(Object.entries(rules.curve).map(([id, curve]) => [id, curve[r]])),
+      rulesVersion(p) >= 4 && p.rivalForm, share)).map(([id, base]) => {
       const lifted = liftRivalScore(base, carry, 4);
       observeRivalScore(base, carry, 4, lifted);
       return [id, lifted];
     }));
+    if (p.finalOnly && round === STANDARD_SPEND.length - 1) {
+      // 最終評価だけの試合（FVO03）の最後の一回は、相手の台も、はじめと同じく一台の全工程で見る（各回の出来を、審査員ごとの重みで）。
+      // その日の調子は全工程に効かせる（工程曲線を4割残すのは途中の空気＝合間の掛け合いだけ）。途中の票を積んでいた頃と同じく、
+      // 挑戦ごとに3人の誰もが先頭に立ちうる（最後の回の値だけ・4割を残したままだと、王煙楼が先頭にも2位にも立てない）。
+      const shift = craft.tastingVersion === 1 ? TASTING_RIVAL_SHIFT : CH4_FINAL_RIVAL_SHIFT;
+      rivalRounds = STANDARD_SPEND.map((_, r) => Object.fromEntries(Object.entries(rivalsAt(r, 1)).map(([id, n]) => [id, n + shift])));
+      quality = Object.fromEntries(Object.keys(rules.curve).map(id =>
+        [id, rivalRounds.reduce((sum, row) => sum + row[id], 0) / rivalRounds.length]));
+    } else quality = rivalsAt(round);
     quality.hajime = hajime;
   }
   if (!craft.failed && nextStep === CH4_CRAFT_STEP_COUNT
@@ -253,7 +282,7 @@ export function finishChapterFourStep(value, craft) {
   p.craft = clone(craft);
   p.rollback = null;
   p.step = nextStep;
-  if (quality) commitChapterFourVote(p, craft, quality, round);
+  if (quality) commitChapterFourVote(p, craft, quality, round, rivalRounds);
   if (craft.failed || p.step === CH4_CRAFT_STEP_COUNT) commitChapterFourResult(p, craft);
   return p;
 }

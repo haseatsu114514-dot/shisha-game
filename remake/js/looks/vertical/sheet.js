@@ -4,6 +4,7 @@
 // 本体のボタン（MENU のタブ・閉じる・もどる・店の売り場）は補助ボタンの段へ並べる。
 import { el } from "../../core/util.js";
 import { createSheetMirror } from "./sheet-mirror.js";
+import { notebookAction, syncNotebook } from "./notebook-motion.js";
 import { awardTutorial } from "./award-tutorial.js";
 
 const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "heart", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
@@ -35,7 +36,8 @@ export function createSheetScene(frame) {
     const fullMenu = inner.pane.hasAttribute("data-loadout");
     frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop || fullMenu ? "full" : "";
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
-    host.dataset.tone = fullShop && inner.kind === "modal" ? "shop" : "";
+    const transfer = fullModal && document.querySelector("#modal.show :is(.xfer-handoff-menu, .cycle-options)");
+    host.dataset.tone = transfer ? "transfer" : fullShop && inner.kind === "modal" ? "shop" : "";
     // 「閉じる」は丸ボタンに任せる（補助ボタンの段には並べない）
     frame.setChips(keys.filter((key) => key.id !== "close").map((key) => ({
       id: key.id, icon: ICON_OF[key.id] || (key.id.startsWith("tab-") ? "dots" : key.id.startsWith("shop-") ? "list" : "dots"),
@@ -44,6 +46,8 @@ export function createSheetScene(frame) {
     const close = keys.find((key) => key.id === "close");
     frame.setPad({ dirs: ["up", "down"], marks: {}, a: close ? { face: "close", label: inner.kind === "menu" ? "ゲームへ戻る" : "閉じる", text: inner.kind === "menu" ? "ゲームへ戻る" : undefined } : null });
     frame.setHud(fullModal || fullShop || fullMenu ? "none" : "place", { place: title });
+    const tab = inner.kind === "menu" && !fullMenu ? keys.find(key => key.pressed)?.id : "";
+    syncNotebook(frame, inner.pane, tab?.slice(4) || "");
     // はじめてアワードを取った後の案内の②: MENU のアワードの札（award-tutorial.js）
     awardTutorial(frame).syncMenu(inner.kind === "menu");
   }
@@ -57,7 +61,7 @@ export function createSheetScene(frame) {
       inner.pane.hidden = false;
       inner.enter();
     },
-    leave() { awardTutorial(frame).hide("menu"); inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; delete host.dataset.tone; frame.root.dataset.layout = ""; keys = []; },
+    leave() { syncNotebook(frame, inner.pane, ""); awardTutorial(frame).hide("menu"); inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; delete host.dataset.tone; frame.root.dataset.layout = ""; keys = []; },
     sync,
     syncAffinity: inner.syncAffinity,
     clearAffinity: inner.clearAffinity,
@@ -70,7 +74,10 @@ export function createSheetScene(frame) {
       if (equip) equip.click();
       else keys.find((key) => key.id === "close")?.run?.();
     },
-    chip(id) { keys.find((key) => key.id === id)?.run?.(); },
+    chip(id) {
+      if (id === "tab-awards" || id === "tab-config") notebookAction(frame, id);
+      keys.find((key) => key.id === id)?.run?.();
+    },
     tap() {},
     get kind() { return inner.kind; },
   };

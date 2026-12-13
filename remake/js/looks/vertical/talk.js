@@ -50,6 +50,9 @@ const usable = (button) => button && !button.disabled && (button.choose || butto
 export function createTalkScene(frame) {
   const bg = el("div.vt-bg");
   const actors = el("div.vt-actors");
+  // 香りの霞（本編の .vn-scent）。立ち絵の上・一枚絵の下という本編の重なり順のまま、絵の場所へ写す。
+  const scent = el("div.vt-scent", { hidden: true, "aria-hidden": "true", dataset: { test: "vt-scent" } });
+  let scentSource = null;
   const cg = el("div.vt-cg", { hidden: true });
   // シーシャの図解（#vn の .sd-diagram, #4583）。縦の絵の場所へ大きく写して読めるようにする。
   const diagram = el("div.vt-diagram", { hidden: true, "aria-hidden": "true", dataset: { test: "vt-diagram" } });
@@ -164,6 +167,22 @@ export function createTalkScene(frame) {
     return liveId;
   }
 
+  /**
+   * 香りの霞（vn/engine.js の scent()）を絵の場所へ写す。霞は色の広がりだけの演出（乱数・座標を持たない）なので、
+   * 本編の要素の写しを同じ CSS で流せば、色・広がり・重なり順は本編と同一になる。生成・消滅は本編に同期する。
+   */
+  function syncScent() {
+    const src = document.querySelector("#vn > .vn-scent");
+    if (!src) {
+      if (scentSource) { scentSource = null; scent.replaceChildren(); scent.hidden = true; }
+      return;
+    }
+    if (src === scentSource) return;
+    scentSource = src;
+    scent.replaceChildren(src.cloneNode(true));
+    scent.hidden = false;
+  }
+
   /** 会話の一枚絵。縦に作り直した絵（stills.js）があればそれを幅いっぱいに（VPT12）、無ければ横長の絵を縦の絵の場所に収め、余白はぼかした同じ絵で埋める。 */
   function syncCg(wideTournamentStage) {
     const node = document.querySelector("#vn .vn-cg");
@@ -271,6 +290,7 @@ export function createTalkScene(frame) {
     const background = dialogueBackgroundOptions();
     const url = mirrorBackground(bg, background);
     frame.setAmbient(url);
+    syncScent();
     syncCg(background.wideTournamentStage);
     const diagramOn = syncDiagram();
     syncCutin();
@@ -382,7 +402,8 @@ export function createTalkScene(frame) {
     name: "vn",
     enter() {
       frame.picture.dataset.kind = "stage";
-      frame.picture.append(bg, actors, cg, diagram);
+      frame.picture.append(bg, actors, scent, cg, diagram);
+      scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       frame.telop.append(name, glass, choices);
@@ -403,6 +424,7 @@ export function createTalkScene(frame) {
       if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
       firstChoice = null;
       actors.replaceChildren();
+      scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cg.hidden = true; delete cg.dataset.url;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;

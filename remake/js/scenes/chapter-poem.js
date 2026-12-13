@@ -125,7 +125,8 @@ async function showChapterPoem(key, { owner = null, current = () => true }, quie
   if (owner && !current(owner)) return false;
   clearScreen();
   // このあとの章タイトルの絵を、詩を読んでいる間に先読みする（章タイトルの待ちを短くする）。
-  const art = typeof key === "number" ? chapterTitleEntry(key)?.url : null;
+  const title = chapterTitleEntry(key);
+  const art = document.documentElement.dataset.vt === "on" ? title?.square || title?.url : title?.url;
   if (art) void imageReady(art, 15000);
 
   const controller = new AbortController();

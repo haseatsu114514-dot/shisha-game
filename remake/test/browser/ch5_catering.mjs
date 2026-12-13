@@ -1,6 +1,6 @@
 // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）を、実際の朝のLIME・地図・場面で確かめる。
 // 1. 依頼のLIMEが届く → 「引き受けます」→ その日は地図に出ない → 翌日、決まった時間帯に「出張シーシャ」→ 葉の組み合わせを選ぶ
-//    → ぴったりならくじ券+40、合うなら+20（くじ券は1枚500円分・GCH25。手取り入金・行動1回・体力を使う）。
+//    → ぴったりならくじ券+10、合うなら+5（くじ券は1枚500円分・GCH25。手取り入金・行動1回・体力を使う）。
 // 2. 「今回は見送ります」→ 何も減らず、地図にも出ない。次の依頼は数日後。
 // 3. 期限: 引き受けたまま日が過ぎたら、スミさんの「気にすんな」が届いて地図から消える。返事をしないまま締め切られた依頼は、返事のボタンが出ない。
 import assert from "node:assert/strict";
@@ -112,6 +112,8 @@ await suite("ch5-catering", async check => {
     const entry = requests.find(r => r.id === offer.id);
     const item = state.inbox.find(i => i.id === offer.msg);
     assert.equal(item?.msg?.sender, "sumi", "Sumi forwards the shop's request");
+    assert(item.msg.messages.some(line => line.includes(`手取りは${entry.payout.toLocaleString("ja-JP")}円`)));
+    assert(item.msg.messages.some(line => line.includes(`取り分は${(entry.payout / 2).toLocaleString("ja-JP")}円`)));
     assert.equal(item.read, false);
     assert.equal(await page.locator(dt("pin-ch5_catering")).count(), 0, "not on the map before accepting");
 
@@ -146,11 +148,11 @@ await suite("ch5-catering", async check => {
     state = await get(page);
     const text = await logText(page);
     assert.match(text, /道具を返しに、tonariへ寄った/, "back at tonari with Sumi after the job");
-    assert.equal(state.kujiTickets, fit === "best" ? 40 : 20, `${fit} → tickets`);
+    assert.equal(state.kujiTickets, fit === "best" ? 10 : 5, `${fit} → tickets`);
     assert.equal(state.money, before.money + entry.payout, "the contract take-home pay is credited once");
     assert.equal(offerOf(state), null, "the request is done");
     assert.equal(state.flags._ch5_catering.served[entry.id], 1);
-    assert.deepEqual(state.flags._ch5_catering.last, { id: entry.id, day: 52, performer: "hajime", fit, tickets: fit === "best" ? 40 : 20, payout: entry.payout, paid: entry.payout });
+    assert.deepEqual(state.flags._ch5_catering.last, { id: entry.id, day: 52, performer: "hajime", fit, tickets: fit === "best" ? 10 : 5, payout: entry.payout, paid: entry.payout });
     assert.equal(state.visitedDay.ch5_catering, 52, "one action on the map");
     // 体力は mukai のシフトと同じだけ使う（盤の恩恵で少し軽くなることがある）。夜の会は、そのあと眠って戻る
     if (entry.slot === 0) assert(state.stamina < before.stamina && state.stamina >= before.stamina + stamina,
@@ -170,6 +172,7 @@ await suite("ch5-catering", async check => {
     assert.equal(offerOf(value).assigned, "tsumugi");
     assert.equal(offerOf(value).advice, "quiet");
     assert.equal(offerOf(value).jobDay, 52);
+    assert.equal(offerOf(value).payout, entry.payout / 2);
     assert.deepEqual([value.money, value.stamina, value.slot], [before.money, before.stamina, 0]);
     await rewrite(page, "s.day = 52; s.slot = 0; s.flags._morning_52 = true;");
     await mapReady(page, { day: 52, slot: 0 });
@@ -181,7 +184,7 @@ await suite("ch5-catering", async check => {
     await rewrite(page, "s.slot = 1;");
     await mapReady(page, { day: 52, slot: 1 });
     value = await get(page);
-    assert.equal(value.money, before.money + entry.payout);
+    assert.equal(value.money, before.money + entry.payout / 2);
     assert.equal(value.kujiTickets, 0);
     assert.equal(offerOf(value), null);
     assert.equal(value.flags._ch5_catering.last.performer, "tsumugi");
@@ -189,7 +192,7 @@ await suite("ch5-catering", async check => {
     assert.equal(await page.evaluate(async () => (await import("./js/daily/tsumugi-schedule.js")).tsumugiAtTonari(window.__remake.state)), true);
     await reopen(page);
     await mapReady(page, { day: 52, slot: 1 });
-    assert.equal((await get(page)).money, before.money + entry.payout);
+    assert.equal((await get(page)).money, before.money + entry.payout / 2);
   });
 
   await check("completed-round-uses-short-repeat-scenes", async page => {

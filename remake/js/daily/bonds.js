@@ -22,7 +22,7 @@ import { friendFinaleReached } from "../core/bond-after.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { play } from "../vn/engine.js";
 import { giftOpen } from "../core/scene-motions.js";
-import { isLover, NO_CONFESSION_FINALE_CHAPTER, romanceRouteOpen } from "./romance.js";
+import { isLover, romanceRouteOpen } from "./romance.js";
 import { VISIT_SEQ, storyCount, hasContact } from "./spots.js";
 import { hiyoriRoute, hiyoriStoriesDone, hiyoriFinaleReady } from "../core/hiyori-route.js";
 import { noorStoriesDone } from "../chapters/ch4-desert-progress.js";
@@ -51,6 +51,7 @@ export const BOND_FINALES = {
   // 告白は日常の予約ではなく、第3章の帰郷後に ch3-romance-entry.js が出す（laterConfession）。
   ageha: { dialogue: "ch2_ageha_bond_finale", gift: "suyaki_ageha", laterConfession: true },
   // ましろ（#2022）: 第3章の場面カードから（chapters/ch3.js）。告白は寄り道 confession_mashiro（#1930・IR20）が担うので予約しない。
+  // 第5章の東京では、mukai の「ましろちゃんと話す」で問い・締めくくり・告白を順に読む（RMC05・chapters/ch5-tokyo.js）。
   mashiro: { dialogue: "ch3_mashiro_bond_finale", gift: "suyaki_mashiro", question: "bond_q2_mashiro", ownConfession: true },
   // 綾取（#2028）: 第3章の煙幕への来店（ch3-tokyo-daily.js）・旧行程の場面カード（chapters/ch3.js）・
   // 大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件はほかの人物と同じ♥5（IR22）。
@@ -89,7 +90,9 @@ export const BOND_QUESTIONS = {
   minto: { dialogue: "ch1_minto_bond_question", choice: AFFINITY_GATE_CHOICES.minto, host: "ch1_minto_private_1", alsoAfter: ["ch1_minto_fifth"], when: "after" },
   rio: { dialogue: "ch1_rio_bond_question", choice: AFFINITY_GATE_CHOICES.rio, host: "ch1_rio_third", when: "after" },
   // あげは（#1988）: 第2章の店に通う回「初めての客」（♥3）を読んだ直後。第3章の帰郷後の告白はこの答えが恋愛寄りで♥5のときだけ。
-  ageha: { dialogue: "ch2_ageha_bond_question", choice: AFFINITY_GATE_CHOICES.ageha, host: "remake_ch2_ageha_newcomer", when: "after" },
+  // 第2章で聞かずに終えた保存は、第5章のMELTY PUFFで第5章版を聞く（chapterFiveDialogue・RMC03。chapters/ch5-shops.js）。
+  ageha: { dialogue: "ch2_ageha_bond_question", chapterFiveDialogue: "ch5_ageha_bond_question", choice: AFFINITY_GATE_CHOICES.ageha,
+    host: "remake_ch2_ageha_newcomer", when: "after" },
   // ましろ（#2022）: 第3章の寄り道「閉店後の練習」を読んだ後、♥3で場面カードから。
   mashiro: { dialogue: "ch3_mashiro_bond_question", choice: AFFINITY_GATE_CHOICES.mashiro, host: "ch3_mashiro_practice", when: "visit" },
   hiyori: { dialogue: "hiyori_bond_question", choice: "bond_q1_hiyori", host: "hiyori_work_talk", flag: "_hiyori_bond_question_done", when: "after" },
@@ -103,7 +106,11 @@ export function hiyoriBondDefinitions() {
 
 // ひよりは台本の到着後だけ使える。現在の route を読むので差し替えや未登録の項目もそのまま反映する。
 export const bondFinale = (id) => id === "hiyori" ? hiyoriRoute().finale : BOND_FINALES[id];
-export const bondQuestion = (id) => id === "hiyori" ? hiyoriRoute().question : BOND_QUESTIONS[id];
+const CHAPTER_FIVE_QUESTIONS = Object.freeze(Object.fromEntries(Object.entries(BOND_QUESTIONS)
+  .filter(([, q]) => q.chapterFiveDialogue).map(([id, q]) => [id, Object.freeze({ ...q, dialogue: q.chapterFiveDialogue })])));
+/** 今の章で聞く問い。第5章版を持つ相手（あげは）は、第5章では第5章版の台本を読む。 */
+export const bondQuestion = (id) => id === "hiyori" ? hiyoriRoute().question
+  : state?.chapter === 5 && CHAPTER_FIVE_QUESTIONS[id] || BOND_QUESTIONS[id];
 
 // ---------------------------------------------------------------- 隠し恋愛値
 
@@ -125,11 +132,11 @@ export function recordRomanceChoice(line, choice) {
   return true;
 }
 
-const friendOnlyChapter = id => id !== "noor" && state.chapter >= NO_CONFESSION_FINALE_CHAPTER;
-
-/** まだ恋愛に進める相手か（友情寄りの答えも、断った告白もない）。締めくくりの最後の質問を出す条件 */
+/**
+ * まだ恋愛に進める相手か（友情寄りの答えも、断った告白もない）。締めくくりの最後の質問を出す条件。
+ * 第5章の終わりまで全員に開いている（2026-12-13 オーナー・RMC01。第5章を友情だけにしていた既定 B は撤廃）。
+ */
 export function romanceOpen(id) {
-  if (friendOnlyChapter(id)) return false;
   if (id === "hiyori" && !hiyoriFinaleReady()) return false;
   if (id === "samechan" && (!chapterFeatureEnabled(state.chapter, "samechanRomance")
     || !state.flags[questionDoneKey("samechan")]
@@ -169,15 +176,12 @@ export async function afterStory(dialogueId, { bg = null, signal = null, deferSa
 }
 
 /** 保存済みの実回答から反応へ戻す。友人のvalue:0も回答で、再選択・再加算しない。 */
-function resumeChoice(scene, key, answer, friendOnly = false) {
-  if (!scene || !answer && !friendOnly) return scene;
+function resumeChoice(scene, key, answer) {
+  if (!scene || !answer) return scene;
   const rows = lines => (lines || []).flatMap(line => {
     if (line.type !== "choice" || line.id !== key) return [line];
-    const selected = line.choices.find(c => (c.romance > 0) === (answer?.value > 0));
-    if (!selected) return [line];
-    // 第5章で初めてここまで来た人には、友情の会話として読む。選んでいない回答は記録しない。
-    const reply = friendOnly && !answer ? [{ speaker: "hajime", text: selected.text.replace(/^「|」$/g, "") }] : [];
-    return [...reply, ...(scene.branches?.[selected.next] || [])];
+    const selected = line.choices.find(c => (c.romance > 0) === (answer.value > 0));
+    return selected ? scene.branches?.[selected.next] || [] : [line];
   });
   return { ...scene, lines: rows(scene.lines), branches: Object.fromEntries(Object.entries(scene.branches || {}).map(([k,v]) => [k,rows(v)])) };
 }
@@ -185,8 +189,10 @@ function resumeChoice(scene, key, answer, friendOnly = false) {
 /** 質問を実際に再生できるか。地図の在店表示も同じ条件を読む。 */
 export function hiyoriQuestionReady() {
   const q = bondQuestion("hiyori"), scene = DB.dialogues[q?.dialogue];
+  // 第5章は、夜のtonariの「ひよりと相席する」で問いを受ける（RMC04・daily/hiyori.js の hiyoriChapterFiveStep）
   if (!state || !hiyoriRoute().enabled || !state.flags._hiyori_work_talk_done
-    || !state.flags._hiyori_real_self_known || !state.met.hiyori || !chapterFeatureEnabled(state.chapter, "hiyoriDaily")
+    || !state.flags._hiyori_real_self_known || !state.met.hiyori
+    || !chapterFeatureEnabled(state.chapter, "hiyoriDaily") && state.chapter !== 5
     || !q?.flag || state.flags[q.flag] || !scene?.lines?.length || scene.metadata?.preview_only
     || finaleSeen("hiyori") || isLover("hiyori") || state.flags._friend_hiyori) return false;
   const answer = state.romanceChoices[q.choice];
@@ -221,7 +227,8 @@ const hostSeen = (id) => {
   if (id === "minto") return !!(state.flags._minto_private_done || state.flags._minto_fifth_done
     || state.chapter === 5 && state.flags._minto_name_known && state.flags._minto_identity_revealed);
   if (id === "ageha") return !!state.flags[`_ch2_read_${BOND_QUESTIONS.ageha.host}`];
-  if (id === "mashiro") return !!state.flags[`_ch3_read_${BOND_QUESTIONS.mashiro.host}`];
+  // ましろ: 第5章の東京では、第3章の寄り道（閉店後の練習）はもう読めないので、mukaiで会えば問いへ（RMC05）
+  if (id === "mashiro") return state.chapter === 5 || !!state.flags[`_ch3_read_${BOND_QUESTIONS.mashiro.host}`];
   const q = bondQuestion(id);
   const at = (VISIT_SEQ[id] || []).indexOf(q?.host);
   return at >= 0 && storyCount(id) > at;
@@ -242,12 +249,11 @@ export async function playQuestionVisit(id, { bg = null, signal = null, deferSav
   questionsInFlight.set(owner, active); active.add(id);
   try {
     const scene = DB.dialogues[q.dialogue];
-    const friendOnly = friendOnlyChapter(id);
-    const script = resumeChoice(scene, q.choice, state.romanceChoices?.[q.choice], friendOnly);
+    const script = resumeChoice(scene, q.choice, state.romanceChoices?.[q.choice]);
     const result = await play(script, { ...(bg && !scene.metadata?.bg ? { bg } : {}), signal, growthScene: true });
     const answer = state.romanceChoices?.[q.choice];
     if (state !== owner || signal?.aborted || (!result || result.cancelled)
-      || !friendOnly && (answer?.char !== id || !Number.isFinite(answer.value) || answer.value < 0)) return false;
+      || answer?.char !== id || !Number.isFinite(answer.value) || answer.value < 0) return false;
     state.flags[questionDoneKey(id)] = true;
     releaseAffinity(id);
     if (!deferSave) save();
@@ -273,7 +279,8 @@ const homeReunionRead = id => id === "naru" ? state.flags._ch5_shop_talks?.naru 
   : id === "kuraudo" && !!state.flags._talk_seen_ch5_kuraudo_shop;
 const storiesDone = (id) => state.chapter === 5 && bondFinale(id)?.homeDialogue ? homeReunionRead(id)
   : id === "hiyori" ? hiyoriStoriesDone()
-  : id === "mashiro" ? mashiroScenesRead(state.flags) && questionComplete(state, id)
+  // 第5章の東京では、第3章の任意4場面はもう読めないので、問いの答えと♥5だけで始める（RMC05。スティーブ・ヴォルクと同じ #2705）
+  : id === "mashiro" ? ((state.chapter || 1) === 5 || mashiroScenesRead(state.flags)) && questionComplete(state, id)
   : id === "samechan"
   ? storyCount(id) >= 3 && !!state.flags._samechan_quiet_seat_done && !!state.flags._samechan_closing_check_done
     && (isLover(id) || !!state.flags._friend_samechan || !!state.flags[questionDoneKey("samechan")]
@@ -396,8 +403,7 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
   // この周の締めくくりとして箱を開ける（専用ハガルは周回で引き継ぐ・NGC01。所持は二重にしない）
   if (!state.owned.includes(def.gift) || (state.cycle || 1) > 1) await giftOpen(def.gift);
   if (state !== owner || signal?.aborted) return false;
-  const reserve = route === "romance" && !def.laterConfession && !def.ownConfession
-    && state.chapter < NO_CONFESSION_FINALE_CHAPTER && !state.flags._confession_due;
+  const reserve = route === "romance" && !def.laterConfession && !def.ownConfession && !state.flags._confession_due;
   if (reserve && !DB.dialogues[`confession_${id}`]) {
     try { await loadConfessionDialogue(); } catch { /* 締めくくりは確定し、帰り道で告白の候補を引き直す */ }
     if (state !== owner || signal?.aborted || finaleSeen(id)) return false;
@@ -535,15 +541,10 @@ function friendChat(id, sent, last) {
   const f = friendData(id);
   const previous = sent.at(-1);
   const hasGift = state.owned.includes(BOND_FINALES[id].gift);
-  // 旧保存で第5章の締めくくりに恋愛の選択肢が出た二人。以前の回答を変えず、最初の雑談で友情を伝える。
-  const finale = state.finales[id];
-  const clarify = f.friendGreeting && state.chapter === 5 && finale.chapter === 5 && finale.route === "romance"
-    && !state.flags[`_friend_${id}`] && !sent.some(i => i.msg.type === "chat");
-  const intro = clarify || !sent.length && state.day - last <= 7;
+  const intro = !sent.length && state.day - last <= 7;
   const base = { id: `${FRIEND_PREFIX}chat_${id}_d${state.day}`, sender: id, type: "chat", friend: true, friendIntro: intro };
   let note;
-  if (clarify) note = f.friendGreeting;
-  else if (intro && hasGift) note = f.greeting;
+  if (intro && hasGift) note = f.greeting;
   else if (previous?.completed && previous.msg.type === "invitation") {
     note = f.hangouts?.[state.friendHangouts?.[id] - 1]?.followup;
   }

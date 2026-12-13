@@ -1,7 +1,10 @@
 /* 大会の縦表彰と第1章の順位表。横持ちへ戻ると本編の配置に復帰する。 */
 :root[data-vt-result] {
 #stage { width: min(var(--game-width), 430px); height: min(100dvh, 920px); --stage-gutter: 0px; transform: translate(-50%, -50%); }
-#stage:has(#screen > .result-table.ts-revealed:not(.done)) { width: min(var(--game-width), 560px); }
+#stage:has(#screen > .result-table.ts-revealed:not(.done)) {
+  width: min(var(--game-width), calc(100dvh * 39 / 66), 460px);
+  height: min(100dvh, 920px);
+}
 #preview-status { padding: 20px; color: #fff0cb; }
 #stage .ts-splash.win {
   background: linear-gradient(0deg, #081121 16%, #0e192b 42%, transparent 66%),
@@ -63,82 +66,122 @@
   inset: auto 0 26px; text-align: center; color: #d6c7ac; font: 700 13px/1.4 var(--font);
   letter-spacing: .12em;
 }
-/* 順位表。投票の中継・中間投票の板と同じ紫の舞台・顔の縁・得点のゲージで見せ、数字と説明の文は最小にする。
-   --u は投票の中継と同じく画面幅の39分の1（左右の余白 --pad の分を足して戻す）。 */
+/* 最終リザルト。上にはじめ立ち絵とランク紋章・総合点、下に工程評価／特性／最終順位のタブと進行ボタン。 */
 #stage .result-table {
-  --pad: 19px;
+  --gold: #ffce84;
+  --dim: #d2c5b5;
+  --paper: #fff4df;
   --mincho: "Suien Name", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --gold: #ffe2a6;
-  container-type: inline-size;
-  display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 24px var(--pad) 15px;
-  padding-bottom: max(15px, env(safe-area-inset-bottom));
-  color: #f4eddd; border: none; overflow: hidden;
-  background: radial-gradient(ellipse 90% 32% at 50% 0%, #3b2a5c66, transparent 72%),
-    radial-gradient(ellipse 70% 26% at 50% 100%, #e3bd6e17, transparent 70%),
-    linear-gradient(180deg, #171025 0%, #0e0a18 55%, #0b0812 100%);
+  container-type: size;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  color: var(--paper); border: none; overflow: hidden;
+  font: 700 3.85cqw/1.5 var(--font);
+  background: linear-gradient(180deg, #0d0e1b 0%, #110e1ce0 45%, #0b0914fa 98%),
+    url('../img/backgrounds/bg_tonari_inside_night.webp') center / cover;
 }
-#stage .result-table > * { --u: calc((100cqw + 2 * var(--pad)) / 39); }
-#stage .result-table > :is(.ts-lights,.rt-confetti,.rt-rays) { display: none; }
-#stage .rt-hero {
-  position: relative; flex: none; display: block; border: 0; isolation: isolate;
-  margin: -24px calc(-1 * var(--pad)) calc(1.4 * var(--u)); padding: 24px var(--pad) calc(1.6 * var(--u));
-  padding-top: max(24px, env(safe-area-inset-top));
+#stage .result-table > * { --u: calc(100cqw / 39); }
+#stage .result-table > :is(.ts-lights, .rt-confetti, .rt-rays, .rt-hero, .rt-layout) { display: none; }
+
+#stage .vtr-finish {
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
+  background: linear-gradient(#13132073, #100e1ded),
+    url('../img/backgrounds/bg_tonari_inside_night.webp') center / cover;
 }
-#stage .rt-hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, #0e0a18f0 18%, #0e0a1888 52%, transparent 78%), url('../img/ui/tournament-show/result-foil.webp') right center / cover;
+#stage .vtr-finish > img {
+  position: absolute; width: min(42em, 108cqw); max-width: none; height: auto;
+  right: -21%; top: max(-19cqw, -10cqh); pointer-events: none;
 }
-#stage .rt-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, #e3bd6e, #e3bd6e66 45%, transparent); }
-#stage .rt-hero .rt-emblem { display: none; }
-#stage .rt-hero .tournament-heading { border: 0; padding: 0; display: block; background: none; }
-#stage .rt-hero .tournament-eyebrow { display: block; color: #e3cf9f; font: 700 calc(1.15 * var(--u))/1.4 var(--font); letter-spacing: .14em; }
-#stage .rt-hero h1 {
-  margin: calc(.4 * var(--u)) 0 0; font: 400 calc(3.4 * var(--u))/1.3 var(--mincho); letter-spacing: .16em;
-  background: linear-gradient(180deg, #fff6dc, #e8c27a); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 0 #2a1638);
+#stage .vtr-finish > div {
+  position: absolute; inset: 5% auto 6% 5%; width: 53%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(1.2cqw, .6cqh);
+  text-align: center;
 }
-#stage .rt-layout {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; display: block; scrollbar-width: thin; margin: 0;
-  overscroll-behavior: contain;
+#stage .vtr-eyebrow {
+  font: 700 min(2.8cqw, 1.55cqh)/1.3 var(--font); letter-spacing: .12em;
+  color: #e3cf9f; text-shadow: 0 1px 4px #090612;
 }
-/* 次の練習は、作る場面と同じスミさんの一言（顔と小さな吹き出し）。 */
-#stage .rt-layout > .rt-next-tip {
-  position: relative; display: block; margin: 0 0 calc(1.6 * var(--u)) calc(5.4 * var(--u));
-  padding: calc(.75 * var(--u)) calc(1.3 * var(--u)) calc(.85 * var(--u));
-  border: 1px solid #ffffff30; border-radius: calc(1.9 * var(--u)) calc(1.9 * var(--u)) calc(1.9 * var(--u)) calc(.5 * var(--u));
-  background: linear-gradient(180deg, #1e1632cc, #0e0a18e6);
-  box-shadow: 0 calc(.8 * var(--u)) calc(1.8 * var(--u)) #000a, inset 0 1px 0 #ffffff3d;
-  color: #fff!important; font: 700 calc(1.55 * var(--u))/1.6 var(--font); letter-spacing: .03em; text-wrap: pretty;
+#stage .vtr-finish h1 {
+  font: 700 min(6.4cqw, 3.6cqh)/1.25 var(--font); margin: 0;
+  color: var(--paper); background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none;
+  text-shadow: 0 2px 10px #0a0715;
 }
-#stage .rt-layout > .rt-next-tip::before {
-  content: ""; position: absolute; left: calc(-5.4 * var(--u)); bottom: 0; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%;
-  background: url('../img/ui/face_icons/new/face_sumi.webp') center / cover, #2a1f3a;
-  box-shadow: 0 0 0 calc(.15 * var(--u)) #c3b0ff, 0 calc(.4 * var(--u)) var(--u) #000a;
+#stage .vtr-finish b.vtr-total {
+  font-size: min(4.9cqw, 2.8cqh); color: var(--gold); font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 8px #0b0816;
 }
-#stage .rt-ranking,#stage .rt-detail {
-  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; height: auto;
-  overflow: visible;
+#stage .vtr-grade { width: 100%; min-height: 0; max-height: 42cqw; object-fit: contain; }
+#stage .vtr-finish b[data-test="craft-final-rank"] {
+  display: block; width: 100%; flex: 0 1 auto; aspect-ratio: 112 / 84; max-height: 42cqw;
+  font-size: 0; color: transparent; background: center / contain no-repeat;
+  filter: drop-shadow(0 .8cqw 1.6cqw #000b);
 }
+#stage .vtr-finish b[data-grade="SSS"] { background-image: url('../img/ui/craft-rank/rank-SSS.webp'); }
+#stage .vtr-finish b[data-grade="SS"] { background-image: url('../img/ui/craft-rank/rank-SS.webp'); }
+#stage .vtr-finish b[data-grade="S"] { background-image: url('../img/ui/craft-rank/rank-S.webp'); }
+#stage .vtr-finish b[data-grade="A"] { background-image: url('../img/ui/craft-rank/rank-A.webp'); }
+#stage .vtr-finish b[data-grade="B"] { background-image: url('../img/ui/craft-rank/rank-B.webp'); }
+#stage .vtr-finish b[data-grade="C"] { background-image: url('../img/ui/craft-rank/rank-C.webp'); }
+#stage .vtr-finish b[data-grade="D"] { background-image: url('../img/ui/craft-rank/rank-D.webp'); }
+
+#stage .vtr-review {
+  flex: none; border-top: 1px solid #edc78857;
+  padding: min(3.2cqw, 1.6cqh) 5.64cqw max(.8cqh, 8px);
+}
+#stage .vtr-tabs { display: flex; }
+#stage .vtr-tabs button {
+  flex: 1; display: grid; place-items: center; padding: 0; border: 0; background: none;
+  color: var(--dim); border-bottom: 2px solid transparent; height: min(11cqw, 5.4cqh); min-height: 40px;
+  font: 700 min(3.75cqw, 2.05cqh)/1.2 var(--font); cursor: pointer; touch-action: manipulation;
+}
+#stage .vtr-tabs button[aria-pressed="true"] { color: var(--gold); border-color: currentColor; }
+#stage .vtr-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+#stage .vtr-panel {
+  margin-block: min(3cqw, 1.4cqh); height: min(65.6cqw, 30.4cqh);
+  display: flex; flex-direction: column; justify-content: center;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+#stage .vtr-panel > [hidden] { display: none !important; }
+#stage .vtr-panel[data-tab="standings"] { justify-content: flex-start; }
+
+#stage .vtr-scores { display: flex; flex-direction: column; justify-content: center; }
+#stage .vtr-scores > div {
+  display: flex; align-items: center; height: min(8.2cqw, 3.8cqh);
+  font-size: 3.72cqw; color: var(--paper);
+}
+#stage .vtr-scores b { width: 10cqw; text-align: right; font-variant-numeric: tabular-nums; }
+#stage .vtr-scores i {
+  width: 54cqw; height: 1.42cqw; border-radius: 2cqw; margin-left: auto;
+  background: linear-gradient(to right, #89efda, #51b9b5 var(--score), #ffffff20 var(--score));
+}
+#stage .vtr-scores .vtr-draw-row strong { margin-left: auto; color: var(--gold); font-size: 3.5cqw; }
+
+#stage .vtr-review > .rt-next-tip {
+  display: block; margin: 0 0 min(3.4cqw, 1.6cqh); padding: 0; border: 0; background: none; box-shadow: none;
+  color: #ffdb9f !important; font: 700 3.6cqw/1.45 var(--font); text-wrap: pretty;
+}
+
+/* 最終順位タブ内の順位表（本編のノードをそのまま配置）。 */
+#stage .vtr-standings { display: grid; gap: calc(.9 * var(--u)); }
+#stage .rt-ranking { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; height: auto; overflow: visible; }
 #stage .rt-ranking-head { display: flex; margin: 0 0 calc(.6 * var(--u)); justify-content: space-between; align-items: center; gap: var(--u); }
-#stage .rt-ranking-head h2 { display: none; }
+#stage .rt-ranking-head h2, #stage .rt-ranking-head .judge-legend { display: none; }
 #stage .vote-breakdown {
-  min-height: 44px; padding: 0 calc(1.4 * var(--u)); border: 1px solid #ffffff2b; border-radius: 22px; background: #ffffff14;
-  color: #e9dcc0; font: 700 calc(1.35 * var(--u)) var(--font); letter-spacing: .06em;
+  min-height: 36px; padding: 0 calc(1.2 * var(--u)); border: 1px solid #edc78844; border-radius: 20px; background: #ffffff12;
+  color: var(--gold); font: 700 calc(1.25 * var(--u)) var(--font); letter-spacing: .05em; cursor: pointer; touch-action: manipulation;
 }
-/* 縦の帯は審査員の色に分けず合計の1本なので（look-vertical-tournament.css の .vote-stack > .ballot-gauge）、色見本の代わりに「+n」の意味を添える。
-   審査員ごとの内訳は「投票の内訳」で見る */
-#stage .rt-ranking-head .judge-legend { display: none; }
-#stage .rt-ranking-head::after { content: "＋は最終投票の点"; padding-right: calc(1.6 * var(--u)); font: 600 calc(1.2 * var(--u))/1.4 var(--font); color: #cfc6dc; text-align: right; }
-#stage .rt-rows { width: 100%; height: auto; display: grid; margin: 0; gap: calc(.6 * var(--u)); }
+#stage .rt-ranking-head::after { content: "＋は最終投票の点"; padding-right: calc(.8 * var(--u)); font: 600 calc(1.15 * var(--u))/1.3 var(--font); color: #cfc6dc; text-align: right; }
+#stage .rt-rows { width: 100%; height: auto; display: grid; margin: 0; gap: calc(.5 * var(--u)); }
 #stage .rt-row, #stage .rt-row.me {
-  --face: calc(5 * var(--u)); --h: calc(1.3 * var(--u)); --ring: #6f5f86;
+  --face: calc(4.2 * var(--u)); --h: calc(1.1 * var(--u)); --ring: #6f5f86;
   display: grid; grid-template-columns: var(--face) minmax(0, 1fr) auto; grid-template-areas: "face bar pt"; grid-template-rows: auto;
-  align-items: center; gap: calc(1.2 * var(--u)); min-height: calc(var(--face) + .8 * var(--u));
-  padding: 0 calc(1.1 * var(--u)) 0 calc(.5 * var(--u)); border: 1px solid #ffffff1c;
-  border-radius: calc(var(--face) / 2 + .4 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u)) calc(var(--face) / 2 + .4 * var(--u));
-  background: #1a122266; filter: none; box-shadow: none;
+  align-items: center; gap: calc(1 * var(--u)); min-height: calc(var(--face) + .6 * var(--u));
+  padding: 0 calc(1 * var(--u)) 0 calc(.45 * var(--u)); border: 1px solid #ffffff1c;
+  border-radius: calc(var(--face) / 2 + .3 * var(--u)) calc(1.2 * var(--u)) calc(1.2 * var(--u)) calc(var(--face) / 2 + .3 * var(--u));
+  background: #1a122288; filter: none; box-shadow: none;
 }
-#stage .rt-row.me { border-color: #e3bd6e99; background: linear-gradient(90deg, #e3bd6e2e, #2a163866 60%); box-shadow: 0 0 calc(1.2 * var(--u)) #f6d68e22; }
+#stage .rt-row.me { border-color: #e3bd6e99; background: linear-gradient(90deg, #e3bd6e2e, #2a163866 60%); box-shadow: 0 0 calc(1 * var(--u)) #f6d68e22; }
 #stage .rt-row[data-rank="1"] { --ring: #f6d68e; }
 #stage .rt-row[data-rank="2"] { --ring: #d7dce6; }
 #stage .rt-row[data-rank="3"] { --ring: #d99a66; }
@@ -146,11 +189,11 @@
 #stage .rt-row .rt-face {
   grid-area: face; width: var(--face); height: var(--face); overflow: visible; border: 0; border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #3a2a4c, #1d1428);
-  box-shadow: 0 0 0 calc(.24 * var(--u)) var(--ring), 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #000a;
+  box-shadow: 0 0 0 calc(.2 * var(--u)) var(--ring), 0 calc(.2 * var(--u)) calc(.5 * var(--u)) #000a;
 }
 #stage .rt-row .rt-face img { border-radius: 50%; }
 #stage .rt-row[data-rank="1"] .rt-face::after {
-  content: ""; position: absolute; left: 50%; top: calc(-1.4 * var(--u)); width: calc(2.6 * var(--u)); aspect-ratio: 80 / 54; translate: -50% 0; rotate: -12deg;
+  content: ""; position: absolute; left: 50%; top: calc(-1.2 * var(--u)); width: calc(2.2 * var(--u)); aspect-ratio: 80 / 54; translate: -50% 0; rotate: -12deg;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -24 80 54'%3E%3Cg fill='%23f6d68e' stroke='%236b4a12' stroke-width='2.4'%3E%3Cpath d='M-34 22L-39 -9L-21 6L-11 -20L0 2L11 -20L21 6L39 -9L34 22Z'/%3E%3Crect x='-35' y='20' width='70' height='9' rx='2.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
   filter: drop-shadow(0 calc(.15 * var(--u)) calc(.2 * var(--u)) #000c);
 }
@@ -159,69 +202,72 @@
 }
 #stage .rt-row .rt-bar > b { display: none; }
 #stage .rt-pt {
-  grid-area: pt; justify-self: end; display: grid; justify-items: end; min-width: calc(3 * var(--u)); text-align: right;
-  font: 400 calc(2.5 * var(--u))/1 var(--mincho); color: #f3eefa; background: none; filter: none; -webkit-text-fill-color: currentColor;
+  grid-area: pt; justify-self: end; display: grid; justify-items: end; min-width: calc(2.8 * var(--u)); text-align: right;
+  font: 400 calc(2.2 * var(--u))/1 var(--mincho); color: #f3eefa; background: none; filter: none; -webkit-text-fill-color: currentColor;
 }
-#stage .rt-pt-unit { display: none; }
+#stage .rt-pt-unit, #stage .rt-row .rt-votes { display: none; }
 #stage .rt-row:is(.me, [data-rank="1"]) .rt-pt { color: var(--gold); }
-#stage .rt-row .rt-votes { display: none; }
-/* あなたの一台: 作る場面と同じランクの紋章と、よかったことの一行。 */
-#stage .rt-detail {
-  margin: calc(1.6 * var(--u)) 0 0; padding: calc(1.4 * var(--u)) calc(1.4 * var(--u)) 0;
-  border: 1px solid #ffffff30; border-radius: calc(1.9 * var(--u));
-  background: linear-gradient(180deg, #1e163299, #0e0a18cc); box-shadow: inset 0 1px 0 #ffffff3d;
+#stage .vtr-standings > .rt-good-point {
+  display: block; margin: 0; padding: calc(.65 * var(--u)) calc(1 * var(--u));
+  border: 1px solid #ffffff22; border-radius: calc(1 * var(--u)); background: #1e163288;
+  color: #f5eddf !important; font: 600 calc(1.32 * var(--u))/1.45 var(--font); text-wrap: pretty;
 }
-#stage .rt-detail-scroll {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; gap: 0;
-  height: auto; padding: 0; overflow: visible; background: none;
+
+/* 進行ボタン（金色の主ボタン）と下段の保存・審査員評リンク。 */
+#stage .result-actions { margin: 0; display: flex; }
+#stage .result-actions [data-test="result-next"] {
+  position: relative; flex: 1; display: grid; place-items: center; min-width: 0; min-height: 44px;
+  height: min(14.36cqw, 6.8cqh); padding: 0 9cqw;
+  border: 1px solid #ffd797; border-image: none; border-radius: 3cqw; appearance: none;
+  font: 700 min(4.6cqw, 2.4cqh)/1.2 var(--font); letter-spacing: .1em;
+  color: #281709; text-shadow: 0 .1em #fff5; cursor: pointer; touch-action: manipulation;
+  background: linear-gradient(110deg, transparent 18%, #fff6 33%, transparent 52%), linear-gradient(#ffe5ac, #efb25f);
+  box-shadow: inset 0 0 0 .56cqw #fbd492, inset 0 0 0 .82cqw #935a27, 0 .64cqw 0 #8d5428, 0 1.15cqw 6.4cqw #ef905527;
 }
-#stage .rt-detail h4 {
-  grid-column: 1; grid-row: 1; justify-self: start; margin: 0; padding-bottom: calc(.4 * var(--u));
-  font: 400 calc(2.2 * var(--u))/1.25 var(--mincho); letter-spacing: .1em; color: #fff0d2;
-  background: linear-gradient(90deg, #e3bd6e, transparent) left bottom / 100% 1px no-repeat;
+#stage .result-actions [data-test="result-next"]::before,
+#stage .result-actions [data-test="result-next"]::after {
+  content: ""; position: absolute; inset: auto; top: 50%; transform: translateY(-50%);
+  width: 2.8cqw; height: 2.8cqw; border: 0; border-radius: 0; box-shadow: none; background: #7e4822;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
 }
-#stage .rt-detail .rt-part.total {
-  display: flex; align-items: center; gap: 0; grid-area: 1/2; border: 0; padding: 0; background: none;
+#stage .result-actions [data-test="result-next"]::before { left: 4cqw; }
+#stage .result-actions [data-test="result-next"]::after { right: 4cqw; }
+#stage .result-actions [data-test="result-next"]:active { scale: .98; }
+#stage .result-actions [data-test="result-next"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#stage .vtr-switch {
+  display: flex; align-items: center; min-height: 44px; margin-top: .65cqh; gap: 1cqw;
 }
-#stage .rt-detail .rt-part.total :is(span, b.craft-evaluation) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#stage .rt-detail .rt-part.total b[data-test] {
-  width: calc(6.6 * var(--u)); height: calc(6.6 * var(--u)); margin: calc(-1 * var(--u)) 0 calc(-.6 * var(--u));
-  font-size: 0; color: transparent; background: center / contain no-repeat; filter: drop-shadow(0 calc(.3 * var(--u)) calc(.6 * var(--u)) #000a);
+#stage .vtr-switch .rt-save {
+  position: relative; flex: 1 1 auto; display: flex; flex-wrap: nowrap; align-items: center; margin: 0; width: auto; gap: 1cqw;
 }
-#stage .rt-detail .rt-part.total b[data-grade="SSS"] { background-image: url('../img/ui/craft-rank/rank-SSS.webp'); }
-#stage .rt-detail .rt-part.total b[data-grade="SS"] { background-image: url('../img/ui/craft-rank/rank-SS.webp'); }
-#stage .rt-detail .rt-part.total b[data-grade="S"] { background-image: url('../img/ui/craft-rank/rank-S.webp'); }
-#stage .rt-detail .rt-part.total b[data-grade="A"] { background-image: url('../img/ui/craft-rank/rank-A.webp'); }
-#stage .rt-detail .rt-part.total b[data-grade="B"] { background-image: url('../img/ui/craft-rank/rank-B.webp'); }
-#stage .rt-detail .rt-part.total b[data-grade="C"] { background-image: url('../img/ui/craft-rank/rank-C.webp'); }
-#stage .rt-detail .rt-part.total b[data-grade="D"] { background-image: url('../img/ui/craft-rank/rank-D.webp'); }
-#stage .rt-detail .review-line {
-  grid-column: 1/-1; display: block; color: #f5eddf!important; font: 500 calc(1.55 * var(--u))/1.6 var(--font);
-  margin: calc(1 * var(--u)) 0 calc(1 * var(--u)); width: auto; text-wrap: pretty;
+#stage .vtr-switch button {
+  flex: 1; display: grid; place-items: center; min-width: 0; height: max(44px, 5.6cqh);
+  padding: 0 1.5cqw; border: 0; border-radius: 2cqw; background: none; box-shadow: none;
+  font: 700 min(3.5cqw, 1.9cqh)/1.2 var(--font); color: var(--gold); cursor: pointer; touch-action: manipulation;
 }
-#stage .review-more {
-  grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; width: 100%;
-  min-height: 46px; border: 0; border-top: 1px solid #ffffff1f; background: none; color: #e9dcc0;
-  text-align: left; font: 600 calc(1.4 * var(--u)) var(--font); padding: 0;
+#stage .vtr-switch .review-more { color: var(--dim); }
+#stage .vtr-switch button:active { scale: .98; }
+#stage .vtr-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+#stage .vtr-switch .rt-save small:empty { display: none; }
+#stage .vtr-switch .rt-save [role="status"]:not(:empty) {
+  position: absolute; bottom: 100%; left: 50%; translate: -50% 0; padding: 3px 10px;
+  border: 1px solid #edc78855; border-radius: 6px; background: #1e1632f2; color: #fff2d4;
+  font-size: 3.1cqw; white-space: nowrap;
 }
-#stage .review-more::after { content: '›'; font: 400 calc(2.2 * var(--u)) Georgia; color: #e3bd6e; }
-#stage .result-actions { margin-top: calc(1.2 * var(--u)); display: flex; align-items: stretch; gap: calc(.8 * var(--u)); }
-#stage .result-actions button {
-  position: static; min-width: 0; min-height: 48px; height: auto; padding: 6px 12px;
-  font: 700 calc(1.5 * var(--u))/1.2 var(--font); box-shadow: none;
+
+@media (prefers-reduced-motion: no-preference) {
+  #stage .result-table.ts-revealed .vtr-finish b[data-test="craft-final-rank"],
+  #stage .result-table.ts-revealed .vtr-grade {
+    animation: vtr-stamp .52s cubic-bezier(.18, .74, .33, 1.32) both;
+  }
+  #stage .result-table.ts-revealed .vtr-scores i {
+    transform-origin: left;
+    animation: vtr-reveal .44s ease-out both;
+  }
 }
-#stage .result-actions [data-test=result-next] {
-  flex: 1; border: calc(.2 * var(--u)) solid #e2c281; border-radius: 27px; color: #fff;
-  background: radial-gradient(ellipse at 50% 0%, #6a5a64, #3c3239 70%);
-  box-shadow: 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a99, inset 0 1px 0 #ffffff40, inset 0 calc(-.3 * var(--u)) 0 #0005;
-  font: 400 calc(1.9 * var(--u))/1.2 var(--mincho); letter-spacing: .1em; text-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #0b0812;
-}
-#stage .result-actions .rt-save { width: 40%; display: flex; margin: 0; }
-#stage .result-actions .rt-save button { flex: 1; color: #e9dcc0; background: #ffffff14; border: 1px solid #ffffff2b; border-radius: calc(1.4 * var(--u)); }
-/* フレーバーカード（#4793）がある時は、保存の2つを上の段に並べ、次へは下の段いっぱいにする。 */
-#stage .result-actions:has([data-test=flavor-card-open]) { flex-wrap: wrap; }
-#stage .result-actions .rt-save:has([data-test=flavor-card-open]) { width: 100%; gap: calc(.8 * var(--u)); }
-#stage .result-actions:has([data-test=flavor-card-open]) [data-test=result-next] { flex: 1 1 100%; }
+body.reduce-shake #stage .result-table :is(b[data-test="craft-final-rank"], .vtr-grade, .vtr-scores i) { animation: none; }
+
 #stage .flavor-card-modal {
   width: min(460px, calc(100% - 24px));
   min-width: 0;
@@ -235,13 +281,13 @@ dialog.review {
 }
 dialog.review[open] { display: flex; flex-direction: column; }
 dialog.review::backdrop { background: #0b0812d9; }
-dialog.review h2 { flex: none; font: 400 22px/1.35 'Suien Name',serif; letter-spacing: .1em; color: #ffe2a6; margin: 0 0 15px; }
+dialog.review h2 { flex: none; font: 400 22px/1.35 'Suien Name', serif; letter-spacing: .1em; color: #ffe2a6; margin: 0 0 15px; }
 dialog.review .review-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-#stage dialog.review :is(small,p) {
-  display: block; color: #f4ead9!important; font: 500 16px/1.55 var(--font); width: auto; margin: 4px 0;
+#stage dialog.review :is(small, p) {
+  display: block; color: #f4ead9 !important; font: 500 16px/1.55 var(--font); width: auto; margin: 4px 0;
 }
 #stage dialog.review .rt-part {
-  display: grid; grid-template-columns: minmax(0,1fr) 32px auto; align-items: center; gap: 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 32px auto; align-items: center; gap: 8px;
   padding: 8px 0; border: 0; border-bottom: 1px solid #ffffff1f; background: transparent;
   border-radius: 0; font-size: 16px;
 }
@@ -254,14 +300,10 @@ dialog.review button {
 #stage .ts-splash.show .ts-splash-tap { transition-delay: .6s; animation: none; opacity: .9; }
 dialog.review .rt-deductions { display: block; }
 #stage dialog.review small.rt-votes { display: inline; white-space: normal; font: inherit; }
-#stage .result-actions .rt-save small:empty { display: none; }
-#stage .result-actions .rt-save { position: relative; }
-#stage .result-actions .rt-save [role="status"]:not(:empty) { position: absolute; bottom: 100%; background: #1e1632; color: #fff2d4; }
 dialog.review .tournament-result-reason { margin-top: 16px; color: #f5ead7; font-size: 16px; }
-@container game-window (max-width: 359px) {
-  #stage .result-table { --pad: 12px; }
 }
-}
+@keyframes vtr-stamp { from { scale: 1.4; opacity: 0; } }
+@keyframes vtr-reveal { from { scale: 0 1; } }
 
 /* 第1章クリア。本文だけがスクロールし、既存の章移動・保存ボタンは常に画面内に残る。 */
 :root[data-vt-clear] #stage {

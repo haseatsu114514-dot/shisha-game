@@ -292,7 +292,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         const button = el("button.dm-tab", {
           type: "button", role: "tab", id: `dm-tab-${t.id}`, "aria-controls": "dm-panel",
           title: `${t.label}（${i + 1}）`, dataset: { tab: t.id, test: `menu-tab-${t.id}` },
-          onclick: () => { if (active !== t.id) { SE.uiDecide?.(); show(t.id); } },
+          onclick: () => { if (active !== t.id) { SE.uiCursor?.(); show(t.id); } },
         }, [el("span.dm-icon", { "aria-hidden": "true" }, [t.art
           ? el("img", { src: imgFileUrl(`ui/menu-notebook/${t.art}.webp`), alt: "" }) : t.icon]), el("span.dm-label", { text: t.label })]);
         tabs.set(t.id, button);
@@ -506,8 +506,6 @@ function statusTab(choose, saveOk, seen) {
       : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
     ...(growthEnabled() ? growthCards(select, openBoard, seen) : [statRows(select)]),
     note,
-    openBoard && state.growth?.target ? el("button.dm-btn", { type: "button", text: "目標のマスを開く",
-      dataset: { test: "menu-open-board" }, onclick: () => openBoard("growth-board") }) : null,
   ];
 }
 
@@ -647,7 +645,7 @@ function peopleTab(choose, seen) {
       ]),
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
-      state.chapter === 5 ? el("p", { text: "第5章で初めて迎える節目は、ヌールを除いて友達になる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
+      state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも、恋愛か友情かを選べる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
       el("p", { text: "♥は親しさ。交流の進み方は相手によって異なる。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は♥5でその節目へ（恋愛・友情のどちらでも受け取れる）。" }),
       el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。交際後はデートやLIMEで絆がLv5まで深まる。" }),
     ]),
@@ -662,7 +660,7 @@ function flavorRow(f) {
     el("span.dm-strong.dm-flavor-name", { text: f.short_name || f.name }),
     el("span.dm-grams", { text: `${flavorStock(f.id)}g` }),
     pips(level, 5, `熟練度 Lv.${level}`),
-    el("span.dm-mastery", { text: level >= 5 ? "MAX" : `Lv.${level}` }),
+    el(level >= 5 ? "span.dm-mastery.mastered" : "span.dm-mastery", { text: level >= 5 ? "MAX" : `Lv.${level}` }),
   ]);
 }
 

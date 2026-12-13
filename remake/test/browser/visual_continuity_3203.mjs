@@ -1,7 +1,8 @@
 // #3203: 遅延・失敗時の表示と、共通モーダルの暗幕。
 // 1. 地図→Dr.fookah の入口で、出た直後のフレームの写真の枠が空白だった（スマホ横 844×390・写真の読み込み待ち）。
 //    写真のデコードを待ってから入口を出す。遅い通信では上限で入口を出し、写真が届くまで枠に下地を見せる。
-// 2. 背景画像の取得に失敗すると、前の背景を片付けて黒一色の画面になっていた（ui.setBg）。読めなければ前の背景を残す。
+// 2. 背景画像の取得に失敗したときの表示。#3203 では「前の背景を残す」だったが、紫タイル廃止・B案（オーナー決定）で
+//    「前の背景を残さず、共通の暗色（.bg-img.common）に戻す」へ置き換えた。通信が戻れば同じ指定で読み直せる。
 // node remake/test/browser/visual_continuity_3203.mjs（プレビューサーバーが必要）
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
@@ -66,7 +67,7 @@ const shownBg = page => page.evaluate(() => {
   // 台や小物のある背景は SVG の <image> で描く（core/scene-art.js）。
   return { count: layers.length, curtains: document.querySelectorAll(".scene-curtain").length,
     url: painted && painted !== "none" ? painted : top?.querySelector("image")?.getAttribute("href") || painted,
-    black: !!top?.classList.contains("black"), opacity: top ? getComputedStyle(top).opacity : null,
+    black: !!top?.classList.contains("black"), common: !!top?.classList.contains("common"), opacity: top ? getComputedStyle(top).opacity : null,
     mask: top ? top.style.maskImage || top.style.webkitMaskImage || "" : "" };
 });
 
@@ -182,7 +183,7 @@ await suite("visual-continuity-3203", async check => {
     assert.equal(await page.evaluate(() => S.result), null);
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
 
-  await check("failed-background-keeps-previous", async page => {
+  await check("failed-background-falls-back-to-common", async page => {
     await setup(page);
     // 天気で曇りの差分（_overcast_night）になる日もあるので、実際に選ばれた絵の名前で比べる。
     const previous = await page.evaluate(async () => {
@@ -194,25 +195,41 @@ await suite("visual-continuity-3203", async check => {
     assert.match(previous, /^bg_tonari_inside_(?:overcast_)?night\.webp$/);
     let blocked = 0;
     await page.route(FAILING_BG, route => { blocked++; return route.abort(); });
-    // 標準の切り替え（煙のにじみ）・幕のない即時の切り替えのどちらでも、前の背景が残る。
+    // 標準の切り替え（煙のにじみ）・幕のない即時の切り替えのどちらでも、前の背景は残らず共通の暗色になる（紫タイル廃止）。
     for (const options of [{}, { instant: true }, { brief: true }]) {
       await page.evaluate(options => S.ui.setBg(S.data.bgUrl("bg_eden_shop"), options), options);
+      // 失敗は即座に返るので、切り替えの片付け（前の層のフェードアウト）が終わってから見る。
+      await page.waitForFunction(() => {
+        const layers = [...document.querySelectorAll("#bg .bg-img")];
+        const top = layers.at(-1);
+        return layers.length === 1 && top?.classList.contains("common") && getComputedStyle(top).opacity === "1";
+      }, null, { timeout: 8000 });
       const now = await shownBg(page);
-      assert.equal(now.black, false, `black screen after a failed background ${JSON.stringify(options)}`);
-      assert(now.url.includes(previous), `the previous background must stay ${JSON.stringify(options)} ${JSON.stringify(now)}`);
+      assert.equal(now.common, true, `a failed background must fall back to the common layer ${JSON.stringify(options)} ${JSON.stringify(now)}`);
+      assert.equal(now.black, false, `the common layer is not the blackout layer ${JSON.stringify(options)}`);
+      assert(!now.url.includes(previous), `the previous background must not stay ${JSON.stringify(options)} ${JSON.stringify(now)}`);
       assert.equal(now.count, 1); assert.equal(now.opacity, "1"); assert.equal(now.mask, ""); assert.equal(now.curtains, 0);
     }
     assert(blocked >= 1, "the background request was really failed");
     // 通信が戻れば、同じ背景の指定で読み直して出せる（失敗した指定が「表示済み」として残らない）。
     await page.unroute(FAILING_BG);
     await page.evaluate(() => S.ui.setBg(S.data.bgUrl("bg_eden_shop")));
+    await page.waitForFunction(() => {
+      const layers = [...document.querySelectorAll("#bg .bg-img")];
+      const top = layers.at(-1);
+      return layers.length === 1 && getComputedStyle(top).opacity === "1";
+    }, null, { timeout: 8000 });
     const recovered = await shownBg(page);
     assert.match(recovered.url, /bg_eden_shop/);
     assert.equal(recovered.count, 1); assert.equal(recovered.black, false); assert.equal(recovered.opacity, "1");
     // 背景を消す指定（暗転）はこれまでどおり黒にする。
     await page.evaluate(() => S.ui.setBg(null));
+    await page.waitForFunction(() => {
+      const layers = [...document.querySelectorAll("#bg .bg-img")];
+      return layers.length === 1 && layers[0]?.classList.contains("black");
+    }, null, { timeout: 8000 });
     const cleared = await shownBg(page);
     assert.equal(cleared.black, true); assert.equal(cleared.count, 1); assert.equal(cleared.url, "none");
   }, { ignoreFailedResource: failure => FAILING_BG.test(failure.split(" ").at(-1)) });
 });
-console.log("PASS visual-continuity-3203: modal backdrop, shop photos and failed-background recovery");
+console.log("PASS visual-continuity-3203: modal backdrop, shop photos and failed-background common fallback");

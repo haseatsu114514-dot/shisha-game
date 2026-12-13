@@ -233,6 +233,7 @@ for (;;) {
     if (/GAME OVER/.test(snap.endTitle)) {
       // CONTINUE has its own caption/reaction controls, outside VN turbo.
       // Read each cue, then complete the chosen reaction through the real UI.
+      if (await click('[data-test="retry-assist-no"]')) continue;
       if (await click('[data-test="continue-next"]:not([disabled])')) continue;
       if (await click('[data-test="continue-proceed"]:not([hidden]):not([disabled])')) continue;
       if (await page.$('.gameover[data-phase="reaction"]')) continue;

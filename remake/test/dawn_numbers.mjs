@@ -4,6 +4,8 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 import { chapterDay, chapterDaysLeft, relationshipElapsedDay } from "../js/core/chapter-clock.js";
 
+const WEATHER_LABEL = { sun: "晴れ", cloud: "くもり", rain: "雨" };
+
 // fonts: 日付の題字の明朝（Suien Name）の読み込み。省略＝document.fonts なし（従来）／"ready"＝届く／"stalled"＝届かない／"missing"＝読めない
 async function checkDawn(info, { reduced = false, cancel = false, failMid = false, fonts = null } = {}) {
   const faces = [], keyHandlers = new Set(), fontLoads = [];
@@ -55,20 +57,30 @@ async function checkDawn(info, { reduced = false, cancel = false, failMid = fals
   const mocks = {
     "util.js": { el, sleep: async () => sample(), nextFrame: async () => sample() },
     "audio.js": { SE: { tick() {}, birds() { birds++; } } },
+    "weather.js": { WEATHER_LABEL },
     "transition-moves.js": { moveCurtain() {}, moveStyle() {} },
     "state.js": { state: {} }, "entry-sound.js": { createEntrySound() {} }, "store-arrival.js": { withStoreArrival() {} },
   };
   const modules = new Map();
+  const link = specifier => load(specifier.split("/").at(-1));
+  // 動的 import も解決して、本物の天気の札（SVG と文字）を検査する。
+  async function importModuleDynamically(specifier) {
+    const child = await link(specifier);
+    await child.link(link);
+    await child.evaluate();
+    return child;
+  }
   async function load(name) {
     if (modules.has(name)) return modules.get(name);
     const values = mocks[name];
+    const dir = name === "dawn-weather.js" ? "motions" : "core";
     const mod = values ? new vm.SyntheticModule(Object.keys(values), function () {
       for (const [key, value] of Object.entries(values)) this.setExport(key, value);
-    }, { context }) : new vm.SourceTextModule(await fs.readFile(new URL(`../js/core/${name}`, import.meta.url), "utf8"), { context });
+    }, { context }) : new vm.SourceTextModule(await fs.readFile(new URL(`../js/${dir}/${name}`, import.meta.url), "utf8"), { context, importModuleDynamically });
     modules.set(name, mod); return mod;
   }
   const mod = await load("transitions.js");
-  await mod.link(specifier => load(specifier.split("/").at(-1))); await mod.evaluate();
+  await mod.link(link); await mod.evaluate();
   const host = new Element("div");
   const running = mod.namespace.nightToMorning(host, async () => {
     midCalls++; if (failMid) throw new Error("wake failed"); return info;
@@ -89,6 +101,21 @@ async function checkDawn(info, { reduced = false, cancel = false, failMid = fals
   }
   assert.deepEqual(faces.at(-1)[0], [halfwidth(info.day)], "中断後も新しいDAYが残る");
   if (info.left != null && !info.sick) assert.deepEqual(faces.at(-1)[1], [halfwidth(info.left)]);
+  const sky = card.children.find(node => node.classes.has("date-sky"));
+  const badge = sky?.children.find(node => node.classes.has("tr-dawn-wx"));
+  const weather = info.sick ? undefined : info.weather ?? (info.rain ? "rain" : undefined);
+  assert.equal(badge?.dataset.weather, weather);
+  if (weather) {
+    assert.equal(badge.firstChild.tag, "svg");
+    assert.equal(badge.lastChild.text, WEATHER_LABEL[weather]);
+  }
+  assert.equal(sky?.children.find(node => node.dataset?.test === "dawn-forecast")?.text,
+    info.forecast ? `明日は${info.forecast}` : undefined);
+  if (sky && !reduced) assert.equal(sky.paint.opacity, 1, "めくり後に天気・予報が見える");
+  if (info.sick || info.left == null) {
+    const sub = card.children.find(node => node.classes.has("tr-dawn-sub"));
+    assert.equal(sub.text, info.sick ? "……熱っぽい" : info.undatedNote || "");
+  }
   // #3813 項目5: 明朝が届く前に描くと、数字が代わりのゴシックで出てから明朝へ差し替わり「DAY４→DAY4」に見えた。
   // 題字を出す前に明朝を読み、間に合えば明朝のまま、間に合わなければ初めからゴシック（見ている間に差し替わらない）。
   const descendantsOf = (node) => descendants(node).slice(1);
@@ -127,12 +154,16 @@ for (const info of [
   firstMorning,
   { ...firstMorning, weather: "sun" },
   { ...firstMorning, weather: "rain" },
+  { ...firstMorning, rain: true },
+  { fromDay: 9, day: 10, fromLeft: 5, left: 4, weather: "cloud", forecast: "雨", tournamentName: "HAZE: NATIONAL TOKYO" },
+  { fromDay: 4, day: 5, fromLeft: 10, left: 9, weather: "sun", forecast: "くもり" },
   { day: 2, left: 12 }, // 旧呼び出しで前日値が無い場合も当日値を表示する
   { fromDay: 6, day: 7, fromLeft: 8, left: 7 },
   { fromDay: "３", day: "４", fromLeft: "１１", left: "１０" }, // 旧データの全角入力も半角で描く
   { fromDay: 12, day: 13, fromLeft: 2, left: 1, tournamentName: "県大会" },
   { fromDay: 2, day: 3, fromLeft: null, left: null, undatedNote: "勝負の日は未定" },
   { fromDay: 6, day: 7, fromLeft: 8, left: 7, sick: true, weather: "sun" },
+  { fromDay: 6, day: 7, fromLeft: 8, left: 7, sick: true, weather: "sun", forecast: "晴れ" },
 ]) {
   await checkDawn(info);
   await checkDawn(info, { reduced: true });
