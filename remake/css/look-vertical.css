@@ -325,10 +325,24 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-choices { display: grid; gap: calc(0.8 * var(--u)); margin-top: var(--u); max-height: calc(var(--u) * 30); overflow-y: auto; scrollbar-width: none; }
 .vt-choices::-webkit-scrollbar { display: none; }
 .vt-choices[hidden] { display: none; }
-.vt-choice { display: flex; align-items: center; gap: calc(1.2 * var(--u)); min-height: calc(5.2 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(2.6 * var(--u)); font-size: calc(1.74 * var(--u)); font-weight: 700; letter-spacing: 0.03em; text-align: left; color: #f0eaf8; background: #120c1d8c; -webkit-backdrop-filter: blur(calc(1.4 * var(--u))); backdrop-filter: blur(calc(1.4 * var(--u))); box-shadow: 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; animation: vt-rise 0.36s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.vt-choice { display: flex; align-items: center; gap: calc(1.2 * var(--u)); min-height: calc(5.2 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(2.6 * var(--u)); font-size: calc(1.74 * var(--u)); font-weight: 700; letter-spacing: 0.03em; text-align: left; color: #f0eaf8; background: #120c1d8c; -webkit-backdrop-filter: blur(calc(1.4 * var(--u))); backdrop-filter: blur(calc(1.4 * var(--u))); box-shadow: 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008, inset 0 calc(0.1 * var(--u)) 0 #ffffff29; animation: vt-ink-fade .32s var(--vt-arrive) backwards; animation-delay: min(180ms, calc(var(--i, 0) * 48ms)); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
 @keyframes vt-rise { from { opacity: 0; transform: translateY(var(--u)); } }
 .vt-choice > i { flex: none; width: calc(1.8 * var(--u)); height: calc(1.8 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 calc(0.18 * var(--u)) #ffffff80; }
 .vt-choice > span { display: grid; min-width: 0; line-height: 1.35; }
+/* 普段の選択は中身だけを斜めに送り、タップ範囲は静止させる。 */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-choice > span {
+    animation: vt-option-in .36s var(--vt-arrive) backwards;
+    animation-delay: inherit;
+  }
+  body:not(.reduce-shake) .vt-choice[aria-current="true"] > i { animation: vt-focus .31s ease-out; }
+}
+@keyframes vt-option-in {
+  from { translate: calc(-1.2 * var(--u)) calc(.55 * var(--u)); }
+  70% { translate: calc(.12 * var(--u)) 0; }
+  to { translate: 0 0; }
+}
+@keyframes vt-focus { from { scale: .78; } 60% { scale: 1.13; } }
 /* 会話の返事は talk.js が文節の切れ目に <wbr> を入れる（vn/text.js の phraseChunks。台詞と同じ規則）。そこ以外では折らない。
    Safari は word-break: auto-phrase に対応せず、「相手ってど／んな」と語の途中で折れていた（#4716）。長すぎる断片だけ anywhere で溢れを防ぐ */
 .vt-choice b.vt-ph { word-break: keep-all; overflow-wrap: anywhere; }
@@ -363,7 +377,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* MENU の左上の火の印: 未使用の火種の数（現行の HUD の .hidane-badge と同じ値段の印の絵。右上の赤丸はアワードのご褒美の数） */
 .vt-chip em.fire { right: auto; left: calc(-0.4 * var(--u)); border-radius: 50%; color: #fff8e4; text-shadow: 0 0 2px #2a1000, 0 0 3px #2a1000, 0 1px 1px #2a1000;
   background: center / 100% 100% no-repeat url(../img/ui/growth_board/badge_cost.webp), radial-gradient(circle at 50% 70%, #fff1b8, #ffb43c 55%, #e86a12); }
-.vt-chip { transition: translate .24s cubic-bezier(.3, 1.6, .5, 1), scale .24s cubic-bezier(.3, 1.6, .5, 1), background-color .15s, box-shadow .15s; }
+.vt-chip { transition: translate .28s var(--vt-release), scale .28s var(--vt-release), background-color .15s, box-shadow .15s; }
 .vt-chip.vt-down { translate: 0 calc(.15 * var(--u)); scale: .96; box-shadow: inset 0 calc(.2 * var(--u)) calc(.45 * var(--u)) #08060a66;
   transition-duration: .06s; transition-timing-function: ease-out; }
 /* 地図の寄る／全体は押し込みだけ。選択中も押している間も色は替えない。 */
@@ -411,7 +425,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    .vt-down は vertical/press-feel.js が指を置いた瞬間に付け、軽いタップでも 0.12 秒は残す。長押しのボタンは .pressing の間も同じ。
    丸いボタン: 少し下がって縮み、落ち影が締まり、縁がくぼむ。離すと少しだけ弾んで戻る。刺す（.vtc-poke）は自前の沈み方のまま、陰りだけ重ねる。 */
 :is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):not(.vtc-poke) {
-  transition: translate .26s cubic-bezier(.3, 1.6, .5, 1), scale .26s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s ease-out, --vt-sink .2s ease-out, opacity .25s, filter .15s;
+  transition: translate .3s var(--vt-release), scale .3s var(--vt-release), box-shadow .2s ease-out, --vt-sink .2s ease-out, opacity .25s, filter .15s;
 }
 :is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):is(.vt-down, .pressing) {
   --vt-sink: 1;
@@ -527,8 +541,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   .vt-shell > .lime-push { transition: none; }
 }
 .vt-notices { position: absolute; z-index: 30; left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(7.4 * var(--u) + env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
-.vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: #fff; background: #120c1df0; box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-pop 0.3s var(--ease-out); }
-@keyframes vt-pop { from { opacity: 0; transform: translateY(calc(-0.8 * var(--u))); } }
+.vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: var(--vt-paper); background: var(--vt-plum); border-inline-start: calc(.32 * var(--u)) solid var(--vt-amber); box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-option-in .36s var(--vt-arrive), vt-ink-fade .3s ease-out; }
 
 .vt-autosave {
   position: fixed;
@@ -579,8 +592,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 .vt-affinity-layer[data-dialogue] { top: var(--affinity-anchor); transform: translateY(-100%); }
 .vt-affinity-layer[data-paused], .vt-affinity-card[data-paused] { visibility: hidden; }
-.vt-shell[data-affinity-notice] .vt-notices { top: calc(16 * var(--u) + env(safe-area-inset-top, 0px)); }
-.vt-affinity-card {
+.vt-shell[data-affinity-notice] .vt-notices { top: calc(18 * var(--u) + env(safe-area-inset-top, 0px)); }
+.vt-affinity-card:where(.compact) {
   --affinity-exit: 2200ms;
   --affinity-slide: calc(0.45 * var(--u));
   --affinity-face: calc(3.6 * var(--u));
@@ -607,8 +620,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   pointer-events: none;
   animation: vt-affinity-in 200ms ease-out both, vt-affinity-out 200ms ease-in var(--affinity-exit) forwards;
 }
-.vt-affinity-card[data-rank="true"] { --affinity-exit: 2800ms; }
-.vt-affinity-card[data-kind="bond"], .vt-affinity-card[data-kind="relationship"] {
+.vt-affinity-card.compact:is([data-kind="bond"], [data-kind="relationship"]) {
   --affinity-fill: #f29d73;
   border-color: #ffc49185;
 }
@@ -638,10 +650,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-affinity-heart::after { background: var(--affinity-fill); clip-path: inset(calc(100% - var(--from)) 0 0); }
 .vt-affinity-delta {
   background: var(--affinity-new);
-  clip-path: inset(calc(100% - var(--to)) 0 var(--from));
-  animation: vt-affinity-fill 800ms ease-out 200ms backwards;
+  clip-path: inset(calc(100% - var(--to)) 0 0);
+  animation: vt-affinity-fill var(--fill-time, 800ms) cubic-bezier(.38,.03,.3,1) calc(var(--fill-start, 200ms) + var(--fill-delay, 0ms)) backwards;
 }
-.vt-affinity-heart.pulse { animation: vt-affinity-pulse 330ms ease-out 1000ms; }
+.vt-affinity-heart.pulse {
+  animation: vt-affinity-pulse .52s ease-in-out calc(var(--fill-start, 200ms) + var(--fill-delay, 0ms) + var(--fill-time, 800ms));
+}
 .vt-affinity-card[data-light] .vt-affinity-hearts { position: relative; }
 .vt-affinity-card[data-light] .vt-affinity-hearts::after {
   content: "";
@@ -649,7 +663,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   inset: 10% 31%;
   background: radial-gradient(ellipse, #ffd19c80, transparent 70%);
   opacity: 0;
-  animation: vt-affinity-light 600ms ease-out 200ms;
+  animation: vt-affinity-light .88s ease-in-out var(--fill-start, 200ms);
 }
 .vt-affinity-card[data-light="wide"] .vt-affinity-hearts::after { inset: -20% -5%; }
 .vt-affinity-layer[data-paused] .vt-affinity-card, .vt-affinity-card[data-paused],
@@ -664,8 +678,11 @@ body[data-screen="title"] .vt-autosave { display: none; }
 @keyframes vt-affinity-out {
   to { opacity: 0; transform: translateY(calc(-1 * var(--affinity-slide))); }
 }
-@keyframes vt-affinity-fill { from { clip-path: inset(calc(100% - var(--from)) 0 var(--from)); } }
-@keyframes vt-affinity-pulse { 50% { transform: scale(1.18); } }
+@keyframes vt-affinity-fill { from { clip-path: inset(calc(100% - var(--from)) 0 0); } }
+@keyframes vt-affinity-pulse {
+  38% { transform: scale(1.25); filter: drop-shadow(0 0 .38em var(--affinity-new)); }
+  74% { transform: scale(.96); }
+}
 @keyframes vt-affinity-light { 35% { opacity: 1; transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) {
   .vt-affinity-card { --affinity-slide: 0px; }
@@ -915,9 +932,13 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-perk b { font-family: var(--gothic); font-size: max(17px, calc(2.17 * var(--u))); font-variant-numeric: tabular-nums; line-height: 1.2; }
 .vt-perk small { font-size: max(11px, calc(1.3 * var(--u))); font-weight: 700; }
 /* 行き先の一覧（上の絵とテロップの場所に重ねる。パッドは残す） */
-.vt-sheet { position: absolute; z-index: 20; left: var(--u); right: var(--u); top: calc(7.6 * var(--u) + env(safe-area-inset-top, 0px)); bottom: calc(1 * var(--u)); display: flex; flex-direction: column; border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(2 * var(--u)); background: #120c1df0; -webkit-backdrop-filter: blur(calc(1.6 * var(--u))); backdrop-filter: blur(calc(1.6 * var(--u))); box-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) #000c; animation: vt-sheet-in 0.3s var(--ease-out); }
+.vt-sheet { position: absolute; z-index: 20; left: var(--u); right: var(--u); top: calc(7.6 * var(--u) + env(safe-area-inset-top, 0px)); bottom: calc(1 * var(--u)); display: flex; flex-direction: column; border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(2 * var(--u)); background: #120c1df0; -webkit-backdrop-filter: blur(calc(1.6 * var(--u))); backdrop-filter: blur(calc(1.6 * var(--u))); box-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) #000c; animation: vt-sheet-in .42s var(--vt-arrive); }
 .vt-sheet[hidden] { display: none; }
-@keyframes vt-sheet-in { from { opacity: 0; transform: translateY(calc(2 * var(--u))); } }
+@keyframes vt-sheet-in {
+  from { opacity: 0; transform: translate(calc(2.4 * var(--u)), calc(-1.2 * var(--u))); }
+  72% { opacity: 1; transform: translate(calc(-.18 * var(--u)), calc(.09 * var(--u))); }
+  to { transform: none; }
+}
 .vt-sheet header { display: flex; align-items: center; gap: var(--u); padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)) var(--u); border-bottom: calc(0.1 * var(--u)) solid #ffffff1f; font-family: var(--mincho); font-size: calc(2 * var(--u)); letter-spacing: 0.1em; }
 .vt-sheet header span { flex: 1; }
 .vt-sheet header button { height: calc(3.3 * var(--u)); padding: 0 calc(1.4 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(2 * var(--u)); font-family: var(--gothic); font-size: calc(1.22 * var(--u)); font-weight: 700; letter-spacing: 0.06em; }
@@ -1271,7 +1292,11 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   line-height: 1.5;
   letter-spacing: 0.02em;
   -webkit-font-smoothing: antialiased;
-  animation: vt-sheet-in 0.3s var(--ease-out);
+  animation: vt-sheet-in .42s var(--vt-arrive);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-shell :is(.vt-sheet-host, .vt-sheet, .vt-choice, .vt-notice, .vt-prompt) { animation: none; }
+  .vt-shell :is(.vt-chip, .vt-a, .vtc-ok, .vtc-mix-ok) { transition: none; }
 }
 .vt-sheet-host .vt-sheet-top { position: absolute; left: 0; top: 0; width: 100%; height: 0; }
 .vt-sheet-host .vt-sheet-bottom { position: absolute; inset: 0; }
@@ -1296,8 +1321,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   --index-top: calc(env(safe-area-inset-top, 0px) + var(--menu-head) + var(--cover-height));
   --index-height: max(50px, calc(.081 * var(--shell-h)));
   --tools-height: calc(var(--index-height) + var(--safe-b));
-  --violet: #6032b5; --plum: #211236; --wash: #efe7ff; --hairline: #d4c3ea;
-  --paper: #fffef9; --highlight: #ffe477; --index-ink: #291349;
+  --violet: var(--vt-violet); --plum: var(--vt-plum); --wash: #efe7ff; --hairline: #d4c3ea;
+  --paper: var(--vt-paper); --highlight: var(--vt-gold); --index-ink: #291349;
   --display: "DejaVu Sans", "Arial Black", Arial, sans-serif;
   background: var(--plum); color: var(--plum);
 }

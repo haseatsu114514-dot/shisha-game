@@ -66,7 +66,7 @@ const CONTROLS = "button, input, select, textarea, a[href]";
 // 導入「SHISHA MAKE START」は制作の一台につき一度（#4841）。作業台を描き直しても繰り返さない。
 const introducedSessions = new WeakSet();
 // css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
-const INTRO_MS = 2000;
+const INTRO_MS = 2600;
 // 雨の札（RNY02）は一台につき一度、導入「SHISHA MAKE START」が去った後に少しだけ出す（2026-12-12 オーナー「ずっと出てると邪魔」）。
 // 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
 const rainNoticed = new WeakSet();

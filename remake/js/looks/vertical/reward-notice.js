@@ -25,21 +25,29 @@ function levelArt({ from, to, milestone, fires, capped }) {
   ];
 }
 
-function masteryArt({ name, level, before, total, delta, packageArt }) {
+// 熟練度と好感度は同じ切り抜き。左は箱か顔、右は星かハートを置く。
+export function meterBand({ art, title, name, label, meter }) {
+  return el("div.vt-ink-band", { "aria-hidden": "true" }, [
+    el("div.vt-ink-icon", [art]),
+    el("div.vt-ink-copy", [
+      el("strong.vt-ink-title", { text: title }),
+      el("b.vt-ink-name", { text: name }),
+    ]),
+    el("div.vt-ink-meter", [
+      el("strong.vt-points", { text: label }),
+      meter,
+    ]),
+  ]);
+}
+
+function masteryBand({ name, level, before, total, delta, packageArt }) {
   const stars = Array.from({ length: total }, (_, i) =>
     el("i", { text: i < level ? "★" : "☆", class: i < level ? i < before ? "lit" : "lit new" : "",
       style: { "--i": i } }));
-  return [
-    el("div.vt-flavor-box", [packageArt()]),
-    el("div.vt-flavor-copy", [
-      el("strong.vt-ink-title", { text: level === total ? "FLAVOR MASTER!!" : "MASTERY UP!!" }),
-      el("b.vt-flavor-title", { text: name }),
-    ]),
-    el("div.vt-star-reward", [
-      el("strong.vt-points", { text: delta > 0 ? `熟練度 +${delta}` : "熟練度アップ" }),
-      el("span.vt-ink-stars", stars),
-    ]),
-  ];
+  return meterBand({
+    art: packageArt(), name, title: level === total ? "FLAVOR MASTER!!" : "MASTERY UP!!",
+    label: delta > 0 ? `熟練度 +${delta}` : "熟練度アップ", meter: el("span.vt-ink-stars", stars),
+  });
 }
 
 // 同じ一杯に複数色が含まれる時は全色を先に1粒ずつ飛ばす。上限は8粒。
@@ -55,7 +63,7 @@ function flyToMenu(card, fires) {
       if (remaining[i] <= 0 || index >= 8) continue;
       remaining[i]--;
       const source = card.querySelector(`[data-kind="${kind}"] .hidane-icon`);
-      void flyHidane(trail, source, menu.querySelector(".fire") || menu, { kind, delay: index++ * 60, duration: 400 })
+      void flyHidane(trail, source, menu.querySelector(".fire") || menu, { kind, delay: index++ * 70, duration: 530 })
         .then(() => {
           if (card.isConnected && menu.isConnected && !card.closest("[data-paused]")) bump(menu.querySelector(".fire") || menu);
         });
@@ -69,11 +77,22 @@ export function playRewardCard(host, notice, { onEnd }) {
   const label = level
     ? `レベルアップ Lv.${notice.from} → Lv.${notice.to} ${notice.text || (notice.capped ? "火種は受け取り済み" : "")}`
     : `${notice.name} 熟練度アップ ${notice.delta > 0 ? "+" + notice.delta : ""} 星${notice.level} / ${notice.total}${special ? " 最大" : ""}`;
-  const card = el("div.vt-reward", {
+  const card = el("div.vt-reward.vt-ink-card", {
     class: special ? "special" : "", role: "status", "aria-label": label,
     dataset: { test: `vt-${notice.kind}-reward`, kind: notice.kind },
-  }, [el("div.vt-ink-band", { "aria-hidden": "true" }, level ? levelArt(notice) : masteryArt(notice))]);
-  // CSSの時計に合わせ、覆いの間は音や次の札も進めない。
+  }, [level ? el("div.vt-ink-band", { "aria-hidden": "true" }, levelArt(notice)) : masteryBand(notice)]);
+  // 数字か最初の新しい星が出た時に一度だけ鳴らす。覆いの裏で音だけを先に進めない。
+  let sounded = false;
+  const sound = () => {
+    if (sounded || !card.isConnected) return;
+    sounded = true;
+    if (level) SE.levelUp(special);
+    else if (special) SE.jingle();
+    else SE.perfect();
+  };
+  card.addEventListener("animationstart", event => {
+    if (event.animationName === "vt-ink-land") sound();
+  });
   card.addEventListener("animationend", event => {
     if (!card.isConnected) return;
     if (event.animationName === "vt-ink-land" && !calmFx() && (level || !event.target.nextElementSibling?.classList.contains("new"))) {
@@ -86,8 +105,6 @@ export function playRewardCard(host, notice, { onEnd }) {
     }
   });
   host.append(card);
-  if (level) SE.levelUp(special);
-  else if (special) SE.jingle();
-  else SE.select();
+  if (reducedMotion()) sound();
   return card;
 }

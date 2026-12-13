@@ -1614,6 +1614,14 @@ await suite("look_vertical", async (check) => {
     await setupDaily(page);
     const tab = id => page.locator(t("vt-chip-tab-" + id));
     await page.locator(t("vt-chip-menu")).tap();
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      window.inkSounds = [];
+      for (const id of ["uiCursor", "uiDecide", "perfect", "jingle", "levelUp"]) {
+        const play = SE[id];
+        SE[id] = (...args) => { inkSounds.push(id); return play(...args); };
+      }
+    });
     await tab("people").tap();
     await page.locator(".vt-index-art img").first().waitFor();
     await tab("items").tap();
@@ -1621,6 +1629,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(".vt-ember-portrait").waitFor();
     await tab("agenda").tap();
     await page.locator(t("sheet-menu-cover")).waitFor();
+    assert.deepEqual(await page.evaluate(() => inkSounds), Array(4).fill("uiCursor"), "one soft cue per tab switch");
     // メニューを閉じるまで保留。上限直前のミントは2点分のうち1点だけ入る。
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
@@ -1630,6 +1639,7 @@ await suite("look_vertical", async (check) => {
       state.flavorMastery = { lemon: 5, mint: 59 };
       const mix = { lemon: 6, mint: 6 };
       notifyMastery(gainFlavorExperience(state, mix, 4, DB.flavorById), mix);
+      window.inkSounds.length = 0;
       window.rewardLog = [];
       const host = document.querySelector(".vt-affinity-layer");
       new MutationObserver(() => {
@@ -1650,6 +1660,8 @@ await suite("look_vertical", async (check) => {
     });
     await page.waitForFunction(() => rewardLog.length === 3 && !document.querySelector(".vt-reward"), null, { timeout: 15000 });
     const rows = await page.evaluate(() => rewardLog);
+    assert.deepEqual(await page.evaluate(() => inkSounds.filter(s => !s.startsWith("ui"))),
+      ["perfect", "jingle", "levelUp"], "one growth cue per band, including the final star");
     assert.deepEqual(rows.map(r => r[0]), ["mastery", "mastery", "level"]);
     assert.deepEqual(rows.map(r => r[4]), [false, true, true]);
     assert.deepEqual(rows[0].slice(2, 4), ["★★☆☆☆", "lemon"]);
@@ -1661,6 +1673,51 @@ await suite("look_vertical", async (check) => {
     assert(rows.every(row => row[5] === "none" && row[6] === 1));
     await assertStageParked(page);
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
+  await check("affinity-heart-band", async page => {
+    await setupDaily(page);
+    // 実際の加算を通して、♥2の途中から♥3とその先まで、続いて♥5到達を確かめる。
+    const gain = async (from, amount) => page.evaluate(async ({ from, amount }) => {
+      const { state } = await import("./js/core/state.js");
+      const { gainAffinity } = await import("./js/core/stats.js");
+      state.affinity.minto = from;
+      state.affinityCarry.minto = 0;
+      state.story.minto = 4;
+      state.flags._minto_name_known = true;
+      gainAffinity("minto", amount);
+    }, { from, amount });
+    const card = page.locator(t("vt-affinity"));
+    await gain(26, 13);
+    const info = await card.evaluate(node => {
+      const hearts = [...node.querySelectorAll(".vt-affinity-heart")];
+      const band = node.querySelector(".vt-ink-band");
+      return {
+        title: node.querySelector(".vt-ink-title").textContent, label: node.querySelector(".vt-points").textContent,
+        face: node.querySelector(".vt-affinity-face img").src, taps: getComputedStyle(node).pointerEvents,
+        duration: parseFloat(getComputedStyle(band).animationDuration),
+        hearts: hearts.map(h => parseFloat(h.style.getPropertyValue("--to"))),
+        delays: [...node.querySelectorAll(".vt-affinity-delta")].map(d => parseFloat(getComputedStyle(d).animationDelay)),
+      };
+    });
+    assert.match(info.face, /face_minto\.webp$/);
+    assert.deepEqual([info.title, info.label, info.taps], ["AFFINITY UP!!", "好感度 ♥3", "none"]);
+    assert.equal(info.hearts.length, 5);
+    assert.deepEqual(info.hearts.slice(0, 3), [100, 100, 100]);
+    assert(info.hearts[3] > 0 && info.hearts[3] < 100 && info.hearts[4] === 0);
+    assert(info.duration >= .4 && info.delays[0] >= info.duration && info.delays[1] > info.delays[0]);
+    await card.waitFor({ state: "detached" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gain(59, 12);
+    assert.deepEqual(await card.evaluate(node => {
+      const band = node.querySelector(".vt-ink-band");
+      const name = node.querySelector(".vt-ink-name").getBoundingClientRect();
+      const hearts = node.querySelector(".vt-affinity-hearts").getBoundingClientRect();
+      return [node.classList.contains("special"), node.querySelector(".vt-ink-title").textContent,
+        band.getAnimations({ subtree: true }).length, name.right <= hearts.left && hearts.right <= innerWidth];
+    }), [true, "AFFINITY MAX!!", 0, true]);
+    await card.waitFor({ state: "detached" });
+    await assertStageParked(page);
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("menu-folds-and-equipment", async page => {
     const saved = await page.evaluate(async () => {

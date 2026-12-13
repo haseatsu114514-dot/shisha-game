@@ -36,7 +36,7 @@ export function syncNotebook(frame, pane, tab) {
       if (puff.animate) {
         frame.root.append(puff);
         puff.animate([{ opacity: .68 }, { opacity: 0, translate: "0 -16%", scale: 1.18 }],
-          { duration: 210, easing: "ease-out" }).finished.catch(() => {}).finally(() => puff.remove());
+          { duration: 370, easing: "ease-in-out" }).finished.catch(() => {}).finally(() => puff.remove());
       }
     }
     delete frame.root.dataset.notebook;
@@ -49,7 +49,6 @@ export function syncNotebook(frame, pane, tab) {
     if (strip) frame.hud.append(strip);
   }
   if (reducedMotion()) return;
-  if (tab === "status") SE.crackle();
   if (!last) {
     SE.page();
     [...frame.chips.querySelectorAll(".vt-chip")].slice(0, 4).forEach((chip, index) => {
@@ -57,7 +56,7 @@ export function syncNotebook(frame, pane, tab) {
         { opacity: 0, translate: "-10px 12px", rotate: "-9deg" },
         { opacity: 1, translate: "0 -2px", offset: .75 },
         { translate: "0 0" },
-      ], { delay: 110 + 35 * index, duration: 165, fill: "backwards", easing: "ease-out" });
+      ], { delay: 220 + 55 * index, duration: 350, fill: "backwards", easing: "ease-out" });
     });
   }
   // 列の位置とタップ範囲は固定し、見えている絵を順に弾ませる。
@@ -67,7 +66,7 @@ export function syncNotebook(frame, pane, tab) {
   [...rows].slice(0, 7).forEach((row, i) => row.animate?.([
     { opacity: 0, scale: ".74", rotate: i % 2 ? "12deg" : "-12deg" },
     { opacity: 1, scale: "1.08", offset: .73 }, { scale: "1" },
-  ], { duration: 165, delay: i * 24, easing: "ease-out" }));
+  ], { duration: 360, delay: i * 42, fill: "backwards", easing: "ease-out" }));
 }
 
 // アワード・設定は別の画面に渡す。押された絵だけを短く残し、切り替え自体は待たせない。
@@ -83,6 +82,6 @@ export function notebookAction(frame, id) {
     { scale: "1", rotate: "-6deg", opacity: 1, offset: .38 },
     { scale: "1", rotate: dial ? "20deg" : "-6deg", opacity: 1, offset: .62 },
     { scale: ".8", translate: "0 -12px", opacity: 0 },
-  ], { duration: 295, easing: "ease-out" });
+  ], { duration: 480, easing: "ease-in-out" });
   motion.finished.catch(() => {}).finally(() => mark.remove());
 }

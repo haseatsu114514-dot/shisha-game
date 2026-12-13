@@ -570,18 +570,18 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
     var(--dots),
     repeating-conic-gradient(from 5deg at 57% 40%, #b270ff1f 0deg 8deg, transparent 8.2deg 14deg),
     radial-gradient(ellipse at 56% 40%, #a672ff 5%, #672cd3 49%, #33136a 75%, #160a29);
-  animation: vtc-intro-slice .17s cubic-bezier(.16,.76,.16,1) backwards;
+  animation: vtc-intro-slice .34s var(--vt-arrive) backwards;
 }
 .vtc-intro-sun {
   position: absolute; width: 116%; top: 7%; left: -6%; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(#84341c36 1px, transparent 1.5px) 0 0 / 5px 5px, linear-gradient(139deg,#fff396 18%,#ffac21 65%);
   box-shadow: 0 0 0 calc(.45 * var(--u)) var(--night), 0 0 0 calc(.66 * var(--u)) var(--gold);
-  animation: vtc-intro-sun .44s var(--snap) .06s backwards;
+  animation: vtc-intro-sun .62s var(--vt-settle) .1s backwards;
 }
 .vtc-intro-streaks, .vtc-intro-streaks::before, .vtc-intro-streaks::after { position: absolute; inset: 0; }
 .vtc-intro-streaks {
   background: linear-gradient(167deg, var(--night) 0 7%, var(--gold) 7.1% 7.7%, transparent 7.8% 80%, #24103f 80.1%);
-  animation: vtc-intro-rush .3s ease-out .1s backwards;
+  animation: vtc-intro-rush .54s var(--vt-arrive) .14s backwards;
 }
 .vtc-intro-streaks::before, .vtc-intro-streaks::after {
   content: ""; background: var(--night);
@@ -613,7 +613,7 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
   content: ""; position: absolute; z-index: -2; inset: -9% -10% -18%;
   background: linear-gradient(112deg, #b895ff 18%, #fff5cc 18.3% 28%, #ffb528 28.2% 79%, #fff48c 79.3%);
   clip-path: polygon(0 9%, 52% 14%, 89% 0, 68% 14%, 100% 11%, 97% 79%, 100% 96%, 16% 88%, 0 100%);
-  animation: vtc-intro-band .24s var(--snap) .32s backwards;
+  animation: vtc-intro-band .46s var(--vt-settle) .5s backwards;
 }
 .vtc-intro-type::after {
   z-index: -1; inset: 2% -8% -10%; background: var(--dots), linear-gradient(117deg,#471b8f 15%,#130820 15.2% 85%,#522591 85.3%);
@@ -623,7 +623,7 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
   display: block; width: fit-content; margin: 0 0 .27em 10%; padding: .12em 1.35em .12em .8em;
   font-size: .32em; font-weight: inherit; letter-spacing: -.035em; background: var(--gold); color: var(--night);
   rotate: 3deg; clip-path: polygon(1% 0,100% 3%,95% 46%,99% 42%,94% 100%,4% 95%);
-  animation: vtc-intro-label .25s var(--snap) .36s backwards;
+  animation: vtc-intro-label .44s var(--vt-settle) .58s backwards;
 }
 .vtc-intro-word {
   display: flex; justify-content: center; font-weight: inherit; letter-spacing: -.04em; padding-right: .1em;
@@ -632,19 +632,19 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
 }
 .vtc-intro-word span {
   display: block; rotate: -4deg; transform-origin: center 60%;
-  animation: vtc-intro-letter .23s cubic-bezier(.1,.78,.29,1) calc(.57s + var(--i) * .032s) backwards;
+  animation: vtc-intro-letter .43s ease-out calc(.84s + var(--i) * .054s) backwards;
 }
 .vtc-intro-word span:nth-child(even) { rotate: 4deg; translate: 0 .03em; }
 .vtc-intro-word span:nth-child(3) { color: #ffdd5e; rotate: -2deg; scale: 1.09; text-shadow: .03em .04em var(--night), .065em .075em #f36b16; }
 .vtc-intro-sparks i {
   position: absolute; width: 11%; aspect-ratio: .7; rotate: 12deg; background: #fff7c8;
   clip-path: polygon(48% 0, 60% 40%, 100% 49%, 60% 58%, 49% 100%, 40% 58%, 0 51%, 39% 42%);
-  animation: vtc-intro-star .54s var(--snap) var(--d) backwards;
+  animation: vtc-intro-star .7s ease-in-out var(--d) backwards;
 }
-.vtc-intro-sparks i:nth-child(1) { top: 13%; left: 8%; --d: .25s; }
-.vtc-intro-sparks i:nth-child(2) { top: 23%; right: 8%; width: 6%; --d: .36s; }
-.vtc-intro-sparks i:nth-child(3) { top: 56%; right: 5%; width: 14%; background: var(--gold); --d: .75s; }
-.vtc-intro-sparks i:nth-child(4) { top: 84%; left: 8%; --d: .83s; }
+.vtc-intro-sparks i:nth-child(1) { top: 13%; left: 8%; --d: .4s; }
+.vtc-intro-sparks i:nth-child(2) { top: 23%; right: 8%; width: 6%; --d: .56s; }
+.vtc-intro-sparks i:nth-child(3) { top: 56%; right: 5%; width: 14%; background: var(--gold); --d: 1.06s; }
+.vtc-intro-sparks i:nth-child(4) { top: 84%; left: 8%; --d: 1.22s; }
 .vtc-intro-skip {
   position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0;
   appearance: none; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation;
@@ -659,9 +659,9 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
 @keyframes vtc-intro-sun { from { transform: scale(.15); opacity: 0; } }
 @keyframes vtc-intro-rush { from { transform: scale(1.8); } }
 @keyframes vtc-intro-cut {
-  0%, 6% { opacity: 0; transform: translate(30%, 13%) scale(1.75); }
-  8% { opacity: 1; animation-timing-function: cubic-bezier(.15,.72,.19,1); }
-  31% { transform: none; }
+  0%, 7% { opacity: 0; transform: translate(30%, 13%) scale(1.56); animation-timing-function: var(--vt-arrive); }
+  16% { opacity: 1; }
+  36% { transform: none; }
   80% { transform: scale(1.035); }
   to { transform: scale(1.08); }
 }
@@ -670,13 +670,14 @@ body.reduce-shake .vtc-coal.pikan img { animation: none; }
 @keyframes vtc-intro-label { from { transform: translateX(-135%); } }
 @keyframes vtc-intro-letter {
   from { opacity: 0; transform: scale(2.1) rotate(15deg); }
-  55% { opacity: 1; transform: scale(.9) rotate(-3deg); }
+  58% { opacity: 1; transform: scale(.91) rotate(-3deg); }
+  81% { transform: scale(1.04) rotate(1deg); }
   to { transform: none; }
 }
 @keyframes vtc-intro-star { from { transform: scale(0) rotate(-45deg); } 50% { transform: scale(1.4); } }
 @keyframes vtc-intro-hint { 0%, 24%, 85%, 100% { opacity: 0; } 40%, 77% { opacity: 1; } }
 @keyframes vtc-intro-leave {
-  0%, 83% { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); animation-timing-function: ease-in; }
+  0%, 80% { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); animation-timing-function: cubic-bezier(.48,0,.74,.4); }
   to { clip-path: polygon(0 0,100% 0,100% -16%,0 0); }
 }
 

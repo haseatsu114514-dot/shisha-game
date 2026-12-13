@@ -321,7 +321,7 @@ function start() {
       const unit = picture.width / 39;
       const bottom = telop.top - 0.7 * unit;
       // 通常の立ち絵の顔は絵の上半分に収まる。長い選択肢などで空き帯がなければ待つ。
-      if (!unit || bottom - (reward ? 10.4 : 7.8) * unit < picture.top + picture.height * 0.52) return null;
+      if (!unit || bottom - 10.4 * unit < picture.top + picture.height * 0.52) return null;
       return { y: bottom, dialogue: true };
     }
     if (sceneName === "sheet" && !["menu", "shop"].includes(scene.kind)) return null;
@@ -356,7 +356,6 @@ function start() {
     const ready = (affinity.pending || inLime) && affinityReady();
     const placement = ready && affinity.pending && !inLime ? affinityPlacement() : null;
     const visible = affinity.sync(placement);
-    frame.root.toggleAttribute("data-reward-notice", visible && !placement.dialogue && affinity.rewardNext);
     frame.root.toggleAttribute("data-affinity-notice", visible && !placement.dialogue);
     if (inLime) scenes.sheet.syncAffinity(ready);
   }
