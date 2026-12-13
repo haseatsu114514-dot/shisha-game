@@ -157,6 +157,7 @@ function start() {
   let preparation = null;
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
+  const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
   const offState = on("state-replaced", () => {
     affinity.clear();
     scenes.sheet.clearAffinity();
@@ -302,6 +303,10 @@ function start() {
   }
 
   function affinityPlacement() {
+    // 成長札はタブや装備の選択に重ねず、ゲームに戻った時に続きを見せる。
+    const reward = affinity.rewardNext;
+    if (reward && sceneName === "sheet") return null;
+    if (sceneName === "craft" && frame.root.querySelector(".vtc-intro:not([hidden])")) return null;
     if (sceneName === "vn") {
       if (frame.root.dataset.posters === "true" || frame.root.querySelector(".vt-cutin:not([hidden])")) return null;
       const picture = frame.picture.getBoundingClientRect();
@@ -309,13 +314,13 @@ function start() {
       const unit = picture.width / 39;
       const bottom = telop.top - 0.7 * unit;
       // 通常の立ち絵の顔は絵の上半分に収まる。長い選択肢などで空き帯がなければ待つ。
-      if (!unit || bottom - 7.8 * unit < picture.top + picture.height * 0.52) return null;
+      if (!unit || bottom - (reward ? 10.4 : 7.8) * unit < picture.top + picture.height * 0.52) return null;
       return { y: bottom, dialogue: true };
     }
     if (sceneName === "sheet" && !["menu", "shop"].includes(scene.kind)) return null;
     // 読了後、次の画面が開くまで背景だけの間にも、終わったイベントの札を出す。
     const betweenScenes = sceneName === "cover" && gap && !document.body.matches(".in-vn, .vn-open");
-    if (!betweenScenes && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
+    if (!betweenScenes && !(reward && sceneName === "home") && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
         !(sceneName === "" && document.getElementById("stage")?.dataset.portraitScene)) return null;
     const unit = frame.affinityLayer.getBoundingClientRect().width / 39;
     return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };
@@ -344,6 +349,7 @@ function start() {
     const ready = (affinity.pending || inLime) && affinityReady();
     const placement = ready && affinity.pending && !inLime ? affinityPlacement() : null;
     const visible = affinity.sync(placement);
+    frame.root.toggleAttribute("data-reward-notice", visible && !placement.dialogue && affinity.rewardNext);
     frame.root.toggleAttribute("data-affinity-notice", visible && !placement.dialogue);
     if (inLime) scenes.sheet.syncAffinity(ready);
   }
@@ -431,6 +437,7 @@ function start() {
       observer.disconnect();
       scrollCues.stop();
       offAffinity();
+      offReward();
       offState();
       offKeyboard();
       affinity.clear();

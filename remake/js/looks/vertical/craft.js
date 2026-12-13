@@ -71,9 +71,6 @@ const INTRO_MS = 1400;
 // 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
 const rainNoticed = new WeakSet();
 const WEATHER_MS = 3600;
-// 導入の火の粉（上の金の線から上がる小さな光・#4914）。線の上の位置（%）・大きさ・遅れ（秒）・横の流れ（u）は毎回同じ
-const INTRO_SPARKS = [[12, 1.6, 0.52, -0.9], [26, 1.1, 0.62, 0.5], [39, 1.8, 0.56, -0.4], [61, 1.2, 0.66, 0.8], [74, 1.7, 0.54, 0.3], [88, 1.2, 0.6, -0.6]];
-
 // 工程の並びの絵記号（試作の ICONS と同じ 24×24 の線画）。本編の工程（craft/progress.js の PHASES）ごと
 const STEP_ICONS = {
   water: '<path d="M12 3.5C10 7 6.5 10.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-4.1-3.5-7.5-5.5-11Z"/><path d="M9 15a3 3 0 0 0 2 2.5"/>',
@@ -221,22 +218,18 @@ export function createCraftScene(frame) {
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
-  // 作りパートに入る時の導入（#4841・#4914 で「火入れ」に作り直し）。押す操作は塞がず、説明のスポットライトよりも上に一瞬だけ重ねる。
-  // 火種が灯り、光の線が左右へ走って上下2本の金の線に割れ、その間に明朝の題が一字ずつ立ち、火の粉と煙を残して上へ薄れる
+  // 一台の開始を、手帳や成長札と同じ切り抜きで見せる。題字だけでも読め、人物の読み込みを待たない。
   const intro = el("div.vtc-intro", { hidden: true, role: "img", "aria-label": "シーシャメイク スタート", dataset: { test: "vt-craft-intro" } }, [
-    el("i.vtc-intro-shade"),
     el("span.vtc-intro-smoke", [el("i"), el("i"), el("i")]),
-    el("span.vtc-intro-mark", [
-      el("i.vtc-intro-flare"), el("i.vtc-intro-rule.top"), el("i.vtc-intro-rule.bottom"), el("i.vtc-intro-ember"),
-      el("span.vtc-intro-title", [
-        el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
-        el("strong.vtc-intro-word", [..."START"].map((ch, i) => el("span", { text: ch, style: { "--i": i } }))),
-      ]),
-      el("span.vtc-intro-sparks", INTRO_SPARKS.map(([x, size, delay, drift]) =>
-        el("i", { style: { "--x": `${x}%`, "--s": size, "--d": `${delay}s`, "--dx": drift } }))),
+    el("span.vtc-intro-title", [
+      el("i.vtc-intro-paper"),
+      el("i.vtc-intro-hero"),
+      el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
+      el("strong.vtc-intro-word", [..."START"].map((ch, i) => el("span", { text: ch, style: { "--i": i } }))),
+      el("i.vtc-intro-sparks"),
     ]),
   ]);
-  let introTimer = 0;
+  let introTimer = 0, introFrame = 0;
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
@@ -247,7 +240,7 @@ export function createCraftScene(frame) {
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
-  const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  const hideIntro = () => { cancelAnimationFrame(introFrame); clearTimeout(introTimer); intro.hidden = true; };
   let weatherTimer = 0;
   const hideWeather = () => { clearTimeout(weatherTimer); weather.hidden = true; };
   weather.addEventListener("animationend", (event) => { if (event.animationName === "vtc-weather-flash") hideWeather(); });
@@ -462,19 +455,28 @@ export function createCraftScene(frame) {
     }
   }
 
+  // ミックスの棚などが読み込まれると説明の位置も変わる。題字と人物は吹き出しの上に収める。
+  function fitIntro() {
+    if (intro.hidden) return;
+    const coach = spotlight.showing ? spotlight.root.querySelector(".vtc-tut-coach") : null;
+    const top = parseFloat(coach?.style.top);
+    // カットの高さは画面幅の約6割。帽子が出る分、中心を少し下に置く。
+    const fit = top ? Math.min(1, Math.max(.62, top / (root.clientWidth * .62))) : 1;
+    intro.style.setProperty("--fit", fit);
+    intro.style.setProperty("--y", top ? `min(30%, ${top * .56}px)` : "30%");
+  }
+
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
     if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
     const cs = bench && sessionAtBench(bench);
     if (!cs || panel?.dataset.lightBriefing === "true" || introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
-    clearTimeout(introTimer);
-    intro.hidden = true;
+    hideIntro();
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
-    // 作業台の絵を組む間は最初のコマが遅れ、動きの始まりが表示を頼んだ時刻より 0.3〜0.9 秒後ろへずれる（#4914 で実測）。
-    // 頼んだ時刻から数えて消すと題が立つ前に切れるので、消すのは題が去り終えた時。裏のタブなどで動きが走らない時だけ、倍の時間で消す
-    introTimer = setTimeout(hideIntro, INTRO_MS * 2);
+    // 作業台の初期描画が遅くても、題が出る前に保険のタイマーが切れないようにする。
+    introFrame = requestAnimationFrame(() => { introTimer = setTimeout(hideIntro, INTRO_MS * 2); });
   }
 
   function syncBackground() {
@@ -521,7 +523,6 @@ export function createCraftScene(frame) {
     syncComments();
     content = nextContent;
     if (!bench || !view) return;
-    syncIntro();
     syncSteps();
     syncRank();
     view.sync(panel, bench);
@@ -541,6 +542,8 @@ export function createCraftScene(frame) {
     syncCount();
     syncResult();
     syncGuide();
+    syncIntro();
+    fitIntro();
     syncWeather();
   }
 

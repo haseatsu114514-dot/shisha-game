@@ -662,7 +662,7 @@ function flavorRow(f) {
     el("span.dm-strong.dm-flavor-name", { text: f.short_name || f.name }),
     el("span.dm-grams", { text: `${flavorStock(f.id)}g` }),
     pips(level, 5, `熟練度 Lv.${level}`),
-    el("span.dm-mastery", { text: level >= 5 ? "MAX" : `Lv.${level}` }),
+    el(level >= 5 ? "span.dm-mastery.mastered" : "span.dm-mastery", { text: level >= 5 ? "MAX" : `Lv.${level}` }),
   ]);
 }
 

@@ -5,6 +5,7 @@
 // 絵と数だけで見せる（SBD116）: 「LEVEL UP」「Lv.4」と、火種の粒・×N。言葉は読み上げと、縦持ちの知らせ（data-line）に残す。
 import { el, sleep } from "../core/util.js";
 import { layers } from "../core/ui.js";
+import { emit } from "../core/bus.js";
 import { SE } from "../core/audio.js";
 import { state } from "../core/state.js";
 import { DB, displayName, faceIconUrl } from "../core/data.js";
@@ -83,7 +84,10 @@ async function run() {
     while (queue.length) {
       const item = queue.shift();
       if (item.owner !== state) continue; // LOAD などで入れ替わった前のセーブの分は出さない
-      await present(item);
+      if (item.type === "level" && document.documentElement?.dataset?.vt === "on") {
+        emit("vertical-reward", { kind: "level", from: item.from, to: item.to, milestone: item.milestone,
+          capped: item.capped, fires: fireTotals(item.parts), text: fireText(item.parts) });
+      } else await present(item);
     }
   } finally { running = false; }
 }
