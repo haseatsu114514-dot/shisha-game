@@ -14,7 +14,9 @@ await suite("debug-tools", async check => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "sandboard-frame"],
       ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
-      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"], ["floor", "tonari-floor-intro"],
+      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"],
+      ["floor-first", "tonari-floor-coach"], ["floor", "tonari-floor-intro"], ["floor-vertical", "vt-floor"],
+      ["slot", "reel-lamp"], ["kuji", "kuji-row-g1000"],
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     for (const [id, screen] of games) {
@@ -50,6 +52,11 @@ await suite("debug-tools", async check => {
         else await vnSkip.click();
         await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
       }
+      if (id === "floor-first") {
+        // はじめては本編初回と同じくチュートリアルから始まり、終える／飛ばすと level: 0 の通常営業へ繋がる
+        await page.locator(t("tonari-floor-coach-skip")).click();
+        await page.locator(t("tonari-floor-intro")).waitFor({ timeout: 30000 });
+      }
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), '{"debugSentinel":true}', id);
       await page.locator(t("debug-toggle")).focus();
       await page.keyboard.press("Enter");
@@ -79,7 +86,7 @@ await suite("debug-tools", async check => {
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     await openPanel(page);
     assert.deepEqual(await page.locator('[data-test^="debug-minigame-floor"]').allInnerTexts(),
-      ["フロア営業（はじめて）", "フロア営業（いつもの夜）", "フロア営業（満席の日）"]);
+      ["フロア営業（はじめて）", "フロア営業（いつもの夜）", "フロア営業（満席の日）", "フロア営業（縦画面）"]);
     // 実時間では進めず、検査の側から刻みを送る
     await page.evaluate(async () => { const view = await import("./js/daily/tonari-floor-view.js"); view.floorTest.manual = true; window.floorView = view; });
     await page.locator(t("debug-minigame-floor-full")).click();

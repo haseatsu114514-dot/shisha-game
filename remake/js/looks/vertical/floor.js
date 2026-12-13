@@ -78,7 +78,7 @@ async function loadCss() {
  */
 export async function runVerticalFloor({
   venue = "tonari", seed = 0, level = 0, chapter = 1, visitor = null, visitorName = null, floorPerks = null, rainy = false, night = false, dusk = false,
-  staff = null, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null,
+  staff = null, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null, discard = false,
 } = {}) {
   if (signal?.aborted || !isCurrent()) return null;
   const owner = state;
@@ -103,19 +103,19 @@ export async function runVerticalFloor({
     const phone = {
       el, fixed: false, extOpts: {},
       seVolume: () => config.mute || config.muted ? 0 : config.seVolume,
-      loadRep: (id) => floorRep(owner, id),
-      saveRep: (id, rep) => { pendingRep = { id, rep }; },
-      seenGuests: readGalleryProgress().floorGuests,
+      loadRep: (id) => (discard ? 0 : floorRep(owner, id)),
+      saveRep: (id, rep) => { if (!discard) pendingRep = { id, rep }; },
+      seenGuests: discard ? undefined : readGalleryProgress().floorGuests,
       // 登場カットインの名簿は、カットイン本体と同じキャラ定義（data/characters.json）。
-      isKnownCutInGuest: (id) => !!DB.characters[id]?.intro_cutin && hasMetCharacter(owner, id),
-      onArrival: ({ id, name }) => { if (state === owner && isCurrent()) recordFloorGuest(id, name); },
+      isKnownCutInGuest: (id) => !discard && !!DB.characters[id]?.intro_cutin && hasMetCharacter(owner, id),
+      onArrival: ({ id, name }) => { if (!discard && state === owner && isCurrent()) recordFloorGuest(id, name); },
       onExtOption: () => {},
       onHowto: () => finish({ again: "tutorial" }),
       onTutorialDone: ({ skipped }) => finish({ tutorial: true, skipped: !!skipped }),
       setScene: () => {
         // 精算の2枚めの後（試作では地図へ戻る所）: 本編の精算を返す
         const result = floorResult(scene.s, getAllowances());
-        if (pendingRep && owner?.flags) owner.flags[FLOOR_REP_FLAG] = { ...owner.flags[FLOOR_REP_FLAG], [pendingRep.id]: pendingRep.rep };
+        if (!discard && pendingRep && owner?.flags) owner.flags[FLOOR_REP_FLAG] = { ...owner.flags[FLOOR_REP_FLAG], [pendingRep.id]: pendingRep.rep };
         finish({ ...result, rep: scene.rep, repGain: scene.repGain });
       },
     };
@@ -137,6 +137,8 @@ export async function runVerticalFloor({
     };
     const onKey = (event) => {
       if (done || !scene) return;
+      if (event.target instanceof Element && !host.contains(event.target)
+        && event.target.closest('[data-test="debug-toggle"], [data-test="debug-panel"]')) return;
       const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
       if (dir) { event.preventDefault(); blurButton(); scene.move(dir); return; }
       if (event.key === "Enter" || event.key === " ") {
@@ -177,7 +179,7 @@ export async function runVerticalFloor({
     fit();
     scene = new FloorScene(phone, kit, {
       main: { venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
-        boardNodes: owner?.growth?.nodes || [] },
+        boardNodes: discard ? [] : (owner?.growth?.nodes || []) },
     });
     el.innerHTML = scene.html();
     scene.mount();
