@@ -55,10 +55,12 @@ export function romanceRouteEligible(id) {
     if (!hiyoriFinaleReady() || !state.flags[route.finale?.flag]
       || ![route.question?.choice,route.finale?.question].every(key => state.romanceChoices[key]?.char === id && state.romanceChoices[key].value > 0)) return false;
   }
-  // サメちゃんの恋愛の入口（最後の問い）は第2・3章だけ（chapter-features.js の samechanRomance）。そこで迎えた締めくくりの告白は、
-  // ほかの相手と同じく持ち越して第5章の地元の夜に届く（第3章の準備3日と東京の夜は confessionHeld が持ち越す・IR36）。
+  // サメちゃんの恋愛の入口（最後の問い）は第2〜4章（chapter-features.js の samechanRomance）。出会いが第2章の後半へ移ったので、
+  // 第4章の出発前の準備期間まで広げた（#5293・SMC05・2026-12-13 オーナー「広げましょう」）。第5章の SHISHARK は通いの小会話だけで、
+  // 締めくくりは読めない（chapters/ch5-shops.js）。そこで迎えた締めくくりの告白は、ほかの相手と同じく持ち越して第5章の地元の夜に届く
+  // （第3・4章の準備3日・東京・ドバイの夜は confessionHeld が持ち越す・IR36）。
   const samechanFinaleChapter = finale?.chapter || state.chapter;
-  if (id === "samechan" && (!(samechanFinaleChapter >= 2 && samechanFinaleChapter <= 3)
+  if (id === "samechan" && (!(samechanFinaleChapter >= 2 && samechanFinaleChapter <= 4)
     || !state.flags[questionDoneKey("samechan")]
     || state.romanceChoices?.bond_q1_samechan?.char !== id
     || state.romanceChoices?.bond_q2_samechan?.char !== id

@@ -227,9 +227,9 @@ await check('a confession held over the departure prep and Tokyo/Dubai nights re
   assert.equal(n.flags._confession_due, undefined);
 });
 
-await check('samechan: a confession held from a chapter 3 finale reaches a chapter 5 hometown night; the route still starts only in chapters 2-3 (IR36)', async f => {
+await check('samechan: a confession held from a chapter 3 or 4 finale reaches a chapter 5 hometown night; the route starts only in chapters 2-4 (IR36, SMC05)', async f => {
   f.db.dialogues.confession_samechan = { dialogue_id: 'confession_samechan', lines: [{ speaker: '', text: '…' }] };
-  // 第3章の出発前の準備3日に締めくくりを迎え、告白を持ち越している（サメちゃんの恋愛の入口は第2・3章）。
+  // 第3章の出発前の準備3日に締めくくりを迎え、告白を持ち越している（サメちゃんの恋愛の入口は第2〜4章・SMC05）。
   const at = (chapter, flags, finaleChapter = 3) => {
     const s = f.chapterAt(chapter, [], { day: 80, flags: { _samechan_bond_question_done: true, ...flags } });
     s.romanceChoices = { bond_q1_samechan: { char: 'samechan', value: 1 }, bond_q2_samechan: { char: 'samechan', value: 1 } };
@@ -242,6 +242,7 @@ await check('samechan: a confession held from a chapter 3 finale reaches a chapt
   for (const [label, make] of [
     ['chapter 3 prep', () => at(3, { _ch3_intro: { startDay: 79 }, _ch3_prep: { startDay: 80, days: 3, step: 0, departed: false }, _ch2_region: 'home' })],
     ['chapter 3 Tokyo', () => at(3, { _ch3_intro: { startDay: 79 }, _ch3_prep: { startDay: 70, days: 3, step: 1, departed: true }, _ch2_region: 'tokyo' })],
+    ['chapter 4 prep', () => at(4, { _ch4: { startDay: 79 }, _ch4_prep: { startDay: 80, days: 3, step: 0, departed: false }, _ch2_region: 'home' }, 4)],
     ['chapter 4 Dubai', () => at(4, { _ch4: { startDay: 79 }, _ch4_prep: { startDay: 70, days: 3, step: 1, departed: true }, _ch2_region: 'dubai' })],
   ]) {
     const s = make(); // at() で今の state が切り替わるので、1つずつ作る
@@ -257,9 +258,12 @@ await check('samechan: a confession held from a chapter 3 finale reaches a chapt
   assert.equal(await f.romance.maybeConfession(async () => {}), true, 'chapter 5 home: the confession comes back');
   same(f.plays, ['remake_confession_gate_samechan']);
   assert.equal(s.flags._confession_due, 'samechan');
-  // 第4章以降に記録された締めくくり（入口の外）は恋愛ルートにしない
+  // 第4章の出発前の準備期間に迎えた締めくくりも、第5章の地元の夜に届く（SMC05）
   at(5, { _ch5: { startDay: 65, part: 'free' }, _ch2_region: 'home' }, 4);
-  assert.equal(f.romance.romanceRouteOpen('samechan'), false, 'a finale outside chapters 2-3 is not a romance route');
+  assert.equal(f.romance.romanceRouteOpen('samechan'), true, 'chapter 5: a chapter 4 prep finale keeps its route (SMC05)');
+  // 第5章に記録された締めくくり（入口の外。全員共通の既定 B）は恋愛ルートにしない
+  at(5, { _ch5: { startDay: 65, part: 'free' }, _ch2_region: 'home' }, 5);
+  assert.equal(f.romance.romanceRouteOpen('samechan'), false, 'a finale outside chapters 2-4 is not a romance route');
   // 締めくくりの章の記録がない旧セーブは、今の章で判断する（今までどおり）
   const legacy = at(5, { _ch5: { startDay: 65, part: 'free' }, _ch2_region: 'home' });
   delete legacy.finales.samechan.chapter;
