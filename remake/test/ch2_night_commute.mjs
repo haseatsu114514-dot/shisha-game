@@ -106,7 +106,6 @@ for (const chapter of [1, 2]) for (const weather of ['sun', 'rain']) {
     runNightPlan: async () => { trace.push('night'); return 0; },
     maybeConfession: async () => { trace.push('confession'); return false; },
     strainMorning: () => 0, maybeStrainTalk: async () => false, maybeStrainReunion: async () => false, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
-    maybeSamechanEncounter: async () => { trace.push('encounter'); },
     play: async id => { trace.push(id); return {}; }, beat() {},
     showSumiRigAtHome: async () => { trace.push('rig-homecoming'); return false; },
     runHomeShisha: async () => { trace.push('home-shisha'); return false; },
@@ -132,7 +131,8 @@ for (const chapter of [1, 2]) for (const weather of ['sun', 'rain']) {
   assert.equal(fixture.day, 16); assert.equal(fixture.slot, 0); assert.equal(fixture.stamina, 74); assert.equal(fixture.money, 1000);
   assert.deepEqual(trace.filter(x => !x.startsWith('save:')), [
     // 帰り道の前に店の曲を止めて街の曲へ（店の曲を家に持ち帰らない）
-    'night', 'confession', 'return-home', chapter === 2 ? 'bgm_yuzugaya' : 'kansetsu_shomei_to_black_coffee', 'encounter', 'remake_homecoming_0', 'rig-homecoming', 'home-shisha',
+    // サメちゃんとの初対面は帰り道ではなく、第2章の地図の店先で読む（#5293）ので、帰り道に遭遇は挟まない
+    'night', 'confession', 'return-home', chapter === 2 ? 'bgm_yuzugaya' : 'kansetsu_shomei_to_black_coffee', 'remake_homecoming_0', 'rig-homecoming', 'home-shisha',
     'night-growth', 'dawn', 'recovery', 'weather:16', 'bg_home:day', 'recovery-ui',
     'weather:16', chapter === 2 ? 'bgm_yuzugaya' : 'kansetsu_shomei_to_black_coffee', 'lime', 'notice', // 朝の曲: 第2章は柚ヶ谷
   ]);

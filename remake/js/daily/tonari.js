@@ -142,7 +142,8 @@ export function tonariMenu({ talks = [] } = {}) {
         strawberryTrialOpen() ? opt("苺を試す（まかない）", "試煙会の苺で一台。熱だけ確かめる", "strawberry", "tonari-strawberry") : null,
         shiftCard,
         ...talks.map(({ id, label, hasNew, sub }) => opt(label, sub ?? `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
-        hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
+        // 第5章の斧投げは「ひよりと相席する」から（RMC04・daily/hiyori.js の playHiyoriChapterFiveStep）
+        state.chapter !== 5 && hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
           ? "参加3000円。3投を一緒に楽しむ"
           : "参加には3000円と体力が必要。先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
       ],

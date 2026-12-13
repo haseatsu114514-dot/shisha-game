@@ -356,8 +356,9 @@ const RULES = [
   // くじ券を渡してよい所: アワードの報酬（core/award-rewards.js）・Dr.fookah の買い物のサービス（daily/shop.js・GCH27）・
   // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）と各地の店めぐり帳（MGR・chapters/ch5-shop-stamps.js）。
   // どれも火種は動かさない
+  // dev/debug-kuji.js はデバッグ試遊の使い捨て state への付与と表示だけ（保存されず、本編の付与経路ではない）
   [/\b(kujiTickets|grantKujiTickets|spendKujiTickets?|KUJI_TICKET_MAX)\b|kuji-tickets\.js/, ["remake/js/core/rules.js", "remake/js/core/state.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/daily/kuji-tickets.js", "remake/js/daily/kuji.js",
-    "remake/js/core/award-rewards.js", "remake/js/daily/shop.js", "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js"]],
+    "remake/js/core/award-rewards.js", "remake/js/daily/shop.js", "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js", "remake/js/dev/debug-kuji.js"]],
   [/\bkuji_only\b/, ["data/equipment.json", "remake/js/daily/kuji.js", "remake/js/daily/shop.js"]],
 ];
 for (const [re, allowed] of RULES) {

@@ -33,9 +33,6 @@ export const isLover = (id) => (state.lovers || []).includes(id);
 // 迷いの場面（core/romance-hesitation.js）と共有する loverCallName を使う（#5272）。
 const privateCall = (id) => loverCallName(id, state);
 
-/** この章から先に初めて届いた締めくくりでは告白しない（下の romanceRouteOpen。ヌールだけ例外・2026-11-07）。 */
-export const NO_CONFESSION_FINALE_CHAPTER = 5;
-
 /**
  * 告白できる相手か。交友の締めくくり（daily/bonds.js）で恋愛ルートに入り（答えた質問がすべて恋愛寄り）、
  * まだ恋人でも「友達のまま」でもない。予約（締めくくりの直後）と再生（夜の帰り道）の両方でこれを確かめる
@@ -44,21 +41,20 @@ export function romanceRouteEligible(id) {
   const finale = state.finales?.[id];
   // あげはの告白は日常の帰り道ではなく、第3章の帰郷後（chapters/ch3-romance-entry.js）だけ。
   if (id === "ageha") return false;
-  if (id === "mashiro" && state.chapter !== 3) return false; // 休日のお茶は第3章の寄り道だけ
-  // 第5章で初めて届いた締めくくりでは告白しない（オーナー既定 B・2026-11-02。正本は「恋愛ルートは第3章までに着地」）。
-  // 第4章までに始まった恋愛ルートだけは、第5章の地元の夜にも持ち越せる。
-  // ただしヌールは、第5章のドバイで迎えた締めくくりでも砂丘の夕日で告白できる（2026-11-07 オーナー決定「ノールの告白は第5章でも可能にする」。
-  // 台帳 CHB12 の既定 B をヌールだけ外す）。ヌールの告白は自分の場面（OWN_CONFESSION_SCENE）なので、夜の帰り道の予約は今までどおり入らない。
-  if (id !== "noor" && (finale?.chapter || 0) >= NO_CONFESSION_FINALE_CHAPTER) return false;
+  // 休日のお茶は第3章の寄り道と、第5章の東京の mukai から（RMC05・chapters/ch5-tokyo.js）
+  if (id === "mashiro" && ![3, 5].includes(state.chapter)) return false;
+  // 恋愛の入口は第5章の終わりまで、全員に開いている（2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」・RMC01。
+  // 第5章で初めて届いた締めくくりを友情にしていた既定 B（CHB12・2026-11-02）を撤廃）。第5章で迎えた締めくくりの告白も、地元の夜の帰り道に届く。
   if (id === "hiyori") {
     const route = hiyoriRoute();
     if (!hiyoriFinaleReady() || !state.flags[route.finale?.flag]
       || ![route.question?.choice,route.finale?.question].every(key => state.romanceChoices[key]?.char === id && state.romanceChoices[key].value > 0)) return false;
   }
-  // サメちゃんの恋愛の入口（最後の問い）は第2・3章だけ（chapter-features.js の samechanRomance）。そこで迎えた締めくくりの告白は、
-  // ほかの相手と同じく持ち越して第5章の地元の夜に届く（第3章の準備3日と東京の夜は confessionHeld が持ち越す・IR36）。
+  // サメちゃんの恋愛の入口（最後の問い）は、出会える第2章から第5章まで（chapter-features.js の samechanRomance。
+  // #5293・SMC05 で第4章まで、RMC01 で第5章まで広げた）。第3・4章の準備3日・東京・ドバイの夜に迎えた締めくくりの告白は、
+  // ほかの相手と同じく持ち越して地元の夜に届く（confessionHeld・IR36）。
   const samechanFinaleChapter = finale?.chapter || state.chapter;
-  if (id === "samechan" && (!(samechanFinaleChapter >= 2 && samechanFinaleChapter <= 3)
+  if (id === "samechan" && (!(samechanFinaleChapter >= 2 && samechanFinaleChapter <= 5)
     || !state.flags[questionDoneKey("samechan")]
     || state.romanceChoices?.bond_q1_samechan?.char !== id
     || state.romanceChoices?.bond_q2_samechan?.char !== id
@@ -136,7 +132,7 @@ const gateScene = (id) => ({
 });
 
 // 告白の台本が自分の場面を持つ相手（daily/bonds.js の BOND_FINALES.ownConfession）。夜の帰り道では始めない。
-// ましろは第3章の寄り道（休日の部屋。chapters/ch3-story-wiring.js の confession_mashiro・IR20）だけで告白する。
+// ましろは第3章の寄り道（休日の部屋。chapters/ch3-story-wiring.js の confession_mashiro・IR20）と、第5章の東京の mukai（RMC05）で告白する。
 // ヌールはドバイの砂丘の夕日（chapters/ch4-desert.js の confession_noor・DSR20。第4章と第5章のドバイ）だけで告白する。
 const OWN_CONFESSION_SCENE = Object.freeze(["mashiro", "noor"]);
 const nightWalkConfession = (id) => !OWN_CONFESSION_SCENE.includes(id) && romanceRouteOpen(id);
@@ -148,7 +144,7 @@ let confessionPlaying = null;
  * - 第3・4章の出発前の準備3日（#2024 A1・IR33。第4章はドバイへ来る人がもう決まっていて、新しい恋人が来られない）
  * - 東京・ドバイにいる夜（帰り道の告白 confession.json はどれも地元の場面）
  * 第3章の帰郷後と第4章の帰国後は場面カードで夜の帰り道が無いので、持ち越した告白は第5章の地元の夜に届く
- * （第5章で初めて届いた締めくくりは告白しない。romanceRouteOpen）。
+ * （第5章で迎えた締めくくりの告白も同じ地元の夜に。RMC01）。
  */
 export const confessionHeld = (value = state) => !!departurePrep(value) || awayFromHome(value);
 

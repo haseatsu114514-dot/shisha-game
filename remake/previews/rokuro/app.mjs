@@ -15,9 +15,9 @@ import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
 import { rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
 import { tierLockNote } from '../../js/core/play-tiers.js';
-import { draw, targetParams, easeParams, spawnSlip, pullBounds, ART } from './render.mjs';
+import { draw, targetParams, easeParams, spawnSlip, pullBounds, ART, prepareRenderArt } from './render.mjs';
 import { createGL } from './gl.mjs';
-import { drawOverlay, surface, POV_ART } from './pov.mjs';
+import { drawOverlay, surface, preparePovArt } from './pov.mjs';
 import { createSfx } from './sfx.mjs';
 import { drawGuide } from './guide-diagram.mjs';
 import { prepareFinishing, drawFinishing, drawKiln, PUNCH_START, PUNCH_COMPLETE, FINISH_STILLS, FINISH_SOUND_CUES } from './finish-drawing.mjs';
@@ -42,10 +42,20 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 const $ = id => document.getElementById(id);
 const board = $('board'), canvas = $('wheel'), ctx = canvas.getContext('2d');
 const firedViewer = createFiredViewer($('res-fired'), $('res-turn'), $('res-art'));
-// 立体の土と盤（WebGL）。使えない時（?gl=0 も）は 2D の描き方だけで描く
-let gl3d = params.get('gl') === '0' ? null : createGL($('clay3d'), {
-  texture: ART.clay, full: fullQuality, onMaterialReady: scheduleFrame,
-});
+// 立体の土と盤（WebGL）と作業用スプライト。初期の見本画面を速く出すため、開始時または初回描画後のアイドル時に遅延初期化する。
+let gl3d = null;
+let playReady = false;
+function ensurePlayResources() {
+  if (playReady) return;
+  playReady = true;
+  prepareRenderArt(scheduleFrame);
+  preparePovArt(scheduleFrame);
+  if (params.get('gl') !== '0') {
+    gl3d = createGL($('clay3d'), {
+      texture: ART.clay, full: fullQuality, onMaterialReady: scheduleFrame,
+    });
+  }
+}
 const night = params.get('time') === 'night';
 const IMG = '../../img/';
 const art = name => `${IMG}ui/making/${name.replace(/\.png$/, '.webp')}`;
@@ -54,12 +64,25 @@ $('face').src = `${IMG}ui/face_icons/${params.get('style') === 'classic' ? '' : 
 // 作りたい見本を先に選び、挽き上げたときの土の幅と形の印に反映する。
 let pattern;
 let family = params.get('family') === 'phunnel' ? 'phunnel' : 'straight';
+let pendingHotSrc = '';
+function loadIntroHot() {
+  if (pendingHotSrc && $('intro-hot').getAttribute('src') !== pendingHotSrc) $('intro-hot').src = pendingHotSrc;
+}
+function syncEasyShapeArt() {
+  for (const b of $('easy-shapes').children) {
+    const sample = art(rokuroArt(b.dataset.easyShape, family).cool);
+    b.style.setProperty('--cup-art', `url("${sample}")`);
+  }
+}
 function choosePattern(id) {
   pattern = id;
   const sh = SHAPES[id];
   const preview = rokuroArt(id, family);
-  $('intro-art').src = art(preview.cool);
-  $('intro-hot').src = art(preview.hot);
+  const coolSrc = art(preview.cool);
+  pendingHotSrc = art(preview.hot);
+  $('intro-art').src = coolSrc;
+  if ($('glaze-sample').getAttribute('aria-pressed') === 'true' || ($('intro-art').complete && $('intro-art').naturalWidth)) loadIntroHot();
+  else $('intro-art').addEventListener('load', loadIntroHot, { once: true });
   $('pattern-note').textContent = `${sh.capacity}g　${sh.quirk}　／　${family === 'phunnel' ? '保温系' : '直熱系'}と好相性`;
   const kind = family === 'phunnel' ? 'ファンネル' : 'ストレート';
   $('start').textContent = `${sh.label}の${kind}を挽く`;
@@ -75,10 +98,7 @@ function chooseFamily(value) {
   for (const b of document.querySelectorAll('.families button')) {
     b.setAttribute('aria-pressed', String(b.dataset.family === family));
   }
-  for (const b of $('easy-shapes').children) {
-    const sample = art(rokuroArt(b.dataset.easyShape, family).cool);
-    b.style.setProperty('--cup-art', `url("${sample}")`);
-  }
+  if (board.dataset.phase !== 'intro') syncEasyShapeArt();
   choosePattern(pattern || pilotShape);
 }
 for (const b of document.querySelectorAll('.families button')) b.addEventListener('click', () => {
@@ -88,7 +108,9 @@ for (const b of document.querySelectorAll('.families button')) b.addEventListene
   scheduleFrame();
 });
 chooseFamily(family);
+$('glaze-sample').addEventListener('pointerenter', loadIntroHot, { once: true });
 $('glaze-sample').addEventListener('click', () => {
+  loadIntroHot();
   const hot = $('glaze-sample').getAttribute('aria-pressed') !== 'true';
   $('glaze-sample').setAttribute('aria-pressed', String(hot));
   $('glaze-hint').textContent = hot ? 'もう一度触れて冷ます' : '器に触れて温める';
@@ -265,6 +287,7 @@ let offTime = 0, lastSaid = { key: '', at: -9 }, clock = 0, keyHold = false;
 function fit() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
+  if (board.dataset.phase === 'play') ensurePlayResources();
   const pixelRatio = gl3d?.software && !fullQuality ? 1 : devicePixelRatio || 1;
   const ratio = pixelRatio * w / view.w;
   const pr = fullQuality ? Math.min(2, Math.max(1, ratio)) : Math.min(1.5, ratio);
@@ -344,6 +367,7 @@ function handle(events) {
         // 前の工程の一言（反応）を先に聞かせてから、次の工程の案内を言う
         if (e.step === 'open') say(s.family === 'phunnel' ? 'spire' : s.tier === 'easy' ? 'openEasy' : 'open', { force: true });
         if (e.step === 'shape') {
+          prepareFinishing();
           if (s.tier === 'easy') s.shapeX = SHAPES[pattern].x;
           say('shape', { force: true });
         }
@@ -351,7 +375,10 @@ function handle(events) {
           if (!s.pierced) say('openDone', { force: true });
           later('pull', () => s.step === 'pull' && !s.pull && !s.pulls.length);
         }
-        if (e.step === 'cut') later('cut', () => s.step === 'cut' && !s.done);
+        if (e.step === 'cut') {
+          prepareFinishing();
+          later('cut', () => s.step === 'cut' && !s.done);
+        }
         break;
       case 'stepDone':
         if (e.step !== 'cut' && e.step !== 'pull') {
@@ -623,7 +650,8 @@ function clearNews(r) {
 }
 
 function begin() {
-  prepareFinishing();
+  ensurePlayResources();
+  syncEasyShapeArt();
   s = createThrow(tier, family);
   board.dataset.tier = s.tier;
   const gauge = $('gauge'), c = s.cfg.center;
@@ -981,6 +1009,7 @@ const punch = createPunch($('punch'), {
 });
 
 function startFinishing() {
+  prepareFinishing();
   phase = 'finishing';
   board.dataset.phase = phase;
   finishStage('holes');
@@ -1127,12 +1156,19 @@ document.addEventListener('visibilitychange', () => {
   } else scheduleFrame();
 });
 $('clay3d').addEventListener('webglcontextlost', scheduleFrame);
-for (const image of [...Object.values(ART), ...Object.values(POV_ART)]) {
-  if (!image.complete) image.addEventListener('load', scheduleFrame, { once: true });
-}
 fit();
 if (pilot) begin();
-else say('ready');
+else {
+  say('ready');
+  // 見本画面の初回表示・load を妨げないタイミングで、ろくろ本体の描画資源を先読みしておく。
+  const warm = () => {
+    const run = () => { if (!playReady && !document.hidden) ensurePlayResources(); };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1200 });
+    else setTimeout(run, 300);
+  };
+  if (document.readyState === 'complete') requestAnimationFrame(warm);
+  else addEventListener('load', () => requestAnimationFrame(warm), { once: true });
+}
 
 /** 試験用: いまの状態 */
 export function snapshot() {

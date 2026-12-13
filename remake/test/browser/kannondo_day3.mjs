@@ -51,7 +51,7 @@ async function load(page, press) {
 async function readLinesToBoard(page, press) {
   await page.locator(intro).filter({ hasText: /観音堂/ }).waitFor();
   // 新しい行の立ち絵が用意できるまで、前の本文が残る。▼が消えた時点で送りを受け付けたと見なし、次の行を飛ばさない。
-  for (const line of [/観音堂まで来た/, /ここに来い/, /煙の匂いがしない/, /思い出せ/, /よみがえった/, /三つの盤/]) {
+  for (const line of [/観音堂まで来た/, /本当に勝てますかね/, /情けねえ顔してんな/, /大事なことの前/, /煙の匂いがしない/, /よみがえった/, /もう一度出すなら/]) {
     await page.locator(intro).filter({ hasText: line }).waitFor();
     await page.locator("#vn.active .vn-next.show").waitFor();
     const before = await page.locator(intro).textContent();

@@ -65,7 +65,7 @@ export const HELP_PAGES = Object.freeze([
     row(sample("stat", "notable", pic("icons/perk_charm.webp")), "金のマス", "金の輪。同じ火種1で、伸びが2倍"),
     row(sample("stat", "feature", pic("icons/perk_heat.webp")), "✦のマス", "灯すと、できることが1つ増える"),
     row(sample("skill", "", pic("frame_skill.webp")), "スキル", "六角。火種2〜7。新しい技や便利"),
-    row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "顔の札。その人と♥5になると火種1で灯せて、すぐ身につく"),
+    row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "顔の札。条件を満たすと火種1で灯せて、すぐ身につく（ライバルは1対1で勝つと）"),
     row(sample("gate", "", pic("hidane_body.webp")), "色のマス", "ひし形。色の火1つで灯す。先の道が開き、このマスの力も入る"),
   ]) },
   // 人のマス（旧 授業。SBD140→SBD163）: 灯すまでの順番と札の下の印。盤の右のパネルの図と同じ順番
@@ -73,9 +73,8 @@ export const HELP_PAGES = Object.freeze([
     row(el("span.gh-key", { text: "1" }), "出会う", "会うまでは「?」の影絵。誰のマスかは伏せてある"),
     row(el("span.gh-key", { text: "2" }), "♥5まで仲良くなる", "スミさんなど、仲の良さを問わない人もいる"),
     row(el("span.gh-key", { text: "3" }), "盤で灯す", "道をつなげて火種1で灯す。灯したらすぐ身につく"),
-    row(el("span.gh-tag.gb-lesson-tag.t-heart", { text: "♥4/5" }), "仲良くなる途中", "札の下の印。♥が届くと灯せる"),
-    row(el("span.gh-tag.gb-lesson-tag.t-heart.only", { text: "あと♥1" }), "あとは♥だけ", "道は届いた。札が桃色に脈打つ"),
-    row(el("span.gh-tag.gb-lesson-tag.t-road", { text: "♥達成" }), "あとは道だけ", "仲は足りた。盤の道をつなごう"),
+    row(el("span.gh-key", { text: "VS" }), "ライバルは勝負", "ライバルのマスは、1対1のバトルで勝つと灯せる。好感度は関係ない"),
+    row(el("span.gh-key", { text: "札" }), "条件の見方", "何が要るかは、札と右のパネルに文章で出る"),
     row(el("span.gh-tag.gb-lesson-tag.t-now", { text: "今" }), "今灯せる", "内省の時に、札を選んで「灯す」"),
   ]) },
   { id: "perks", title: "能力", build: () => el("div.gh-perks", Object.keys(BOARD_JA).map((k) => el(`section.gh-perk-col.b-${k}`, [
@@ -90,14 +89,13 @@ export const HELP_PAGES = Object.freeze([
     row(sample("stat", "pending"), "組み直しで灯した", "組み直しの「決定」で確定する"),
     row(sample("stat", "ready"), "今灯せる", "明滅して、上に小さな火"),
     row(sample("stat", "far"), "道がまだ", "線でつながった隣を先に灯す。どの道から進んでもいい"),
-    row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "まだ灯せない・影絵", "まだ会っていない／♥が足りない"),
+    row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "まだ灯せない・影絵", "まだ会っていない／条件がまだ"),
   ]) },
   { id: "how", title: "操作", build: () => el("ul.gh-list.gh-plain", [
     row(el("span.gh-key", { text: "1" }), "マスを押す", "右に、灯すと何が変わるかが出る"),
     row(el("span.gh-key", { text: "2" }), "「灯す」", "その場で灯って身につく。選んだマスをもう一度押しても灯る"),
-    row(el("span.gh-key", { text: "◎" }), "目標にする", "欲しいマスに印。「目標まで灯す」で道をまとめて"),
-    row(el("span.gh-key", { text: "→" }), "近い目的地", "何も選んでいない時、右に近いスキルが3つ"),
-    row(el("span.gh-key", { text: "＋" }), "拡大・移動", "− 全体 ＋ と、ドラッグ・スクロール"),
+    row(el("span.gh-key", { text: "→" }), "近くのスキル", "何も選んでいない時、右に近いスキルが3つ。押すと道が浮かぶ"),
+    row(el("span.gh-key", { text: "＋" }), "拡大・移動", "全体／少しヒキの切り替えと、ドラッグ・スクロール"),
   ]) },
   { id: "rules", title: "決まり", build: () => el("ul.gh-list.gh-plain", [
     row(el("span.gh-key", { text: "帯" }), "遠いマスほど大きい", `近く ×${PERK_TIERS[1].mult}、中ほど ×${PERK_TIERS[2].mult}、色のマスの先 ×${PERK_TIERS[3].mult}、色のマス ×${GATE_TIER.mult}`),

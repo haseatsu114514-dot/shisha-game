@@ -1788,7 +1788,7 @@
     },
     {
       "dialogue_id": "ch2_kuraudo_group_concert_prep",
-      "comment": "候補A14。既存 ch2_kuraudo_group_concert_prep（♥2の特別回・余りチケット）の改稿案。IDは維持。フラグ _ch2_kuraudo_ticket も維持（前夜の分岐の前提）。常連がライブの話で盛り上がり、クラウドが一言返すのに力がいること、客が帰ったあと余った一枚を渡す流れは残す。画面に出す『【洞察】が上がった』と、地の文の『仲間の認定』は外す（報酬キューの警告、説明で着地しない）。ミックス名のイエス・月光花は現行のオマージュ名のまま。鎧やステージの人格は出さない。",
+      "comment": "候補A14。既存 ch2_kuraudo_group_concert_prep（♥2の特別回・余りチケット）の改稿案。IDは維持。フラグ _ch2_kuraudo_ticket も維持（前夜の分岐の前提）。常連がライブの話で盛り上がり、クラウドが一言返すのに力がいること、客が帰ったあと余った一枚を渡す流れは残す。画面に出す『【洞察】が上がった』と、地の文の『仲間の認定』は外す（報酬キューの警告、説明で着地しない）。ミックス名のイエス・月光花は現行のオマージュ名のまま。鎧やステージの人格は出さない。#5268: ライブの夜（ch3_prep_kuraudo_live）にもう来られない時期（第3章の出発前の最後の夜・第4章の出発前など。ch2-preparation.js の kuraudoLiveAhead）に読むと、客が帰った後の余りチケットの話（kuraudo_ticket_offer の行から最後まで）を branches.no_live に替える（kuraudoTicketScript）。隣の席は渡さず、二曲目の予想に三票目を入れて終える。チケット（_ch2_kuraudo_ticket）は立てず、♥2の既読だけを残す。常連の予想にクラウドが小声で「新曲」と答えるくだりは共通。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_ch2_rei_entry.webp"
       },
@@ -1866,7 +1866,8 @@
         {
           "speaker": "kuraudo",
           "text": "……今度、ライブがある",
-          "face": "normal"
+          "face": "normal",
+          "id": "kuraudo_ticket_offer"
         },
         {
           "speaker": "hajime",
@@ -1927,7 +1928,36 @@
           "text": "……うん。曲が始まってからでいい。その方が、話さなくて済む",
           "face": "smile"
         }
-      ]
+      ],
+      "branches": {
+        "no_live": [
+          {
+            "speaker": "kuraudo",
+            "text": "……隣の席、キミにって思ったんだけど。もう発つんだよな",
+            "face": "normal"
+          },
+          {
+            "speaker": "hajime",
+            "text": "……はい。でも、二曲目の予想、俺も混ぜてもらっていいですか",
+            "face": "normal"
+          },
+          {
+            "speaker": "kuraudo",
+            "text": "……曲、知らないだろ",
+            "face": "surprise"
+          },
+          {
+            "speaker": "hajime",
+            "text": "新曲に一票です。クラウドさんと同じで",
+            "face": "smile"
+          },
+          {
+            "speaker": "kuraudo",
+            "text": "……これで三票だな",
+            "face": "smile"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_prep_kuraudo_live",

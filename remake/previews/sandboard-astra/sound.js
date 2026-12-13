@@ -5,7 +5,7 @@ import {
 } from "../../js/core/audio.js";
 import { BOOST, JUMP, SPEED, rivalAt } from "./race.js";
 
-const tracks = { practice: "bgm_ethnic12", noor: "bgm_ethnic08", naru: "bgm_ethnic05" };
+const tracks = { practice: "bgm_ethnic12", noor: "bgm_sand_noor", naru: "bgm_sand_naru" };
 const landingGain = { perfect: .49, good: .4, hop: .24, bounce: .2 };
 
 export function createSound() {

@@ -84,10 +84,10 @@ export function introSources(id, intro = introOf(id) || {}, verticalStyle = "gra
 }
 
 /** 絵つきの紹介を出す前に待つもの（人物の絵・背景・書体）。読み込み済みならすぐ済む。ms は絵を待つ上限（null は上限なしで見守る） */
-function introAssetsReady(intro, { p, background }, { source, main }, ms = 15000) {
+function introAssetsReady(intro, { p, background }, { source, subSource }, ms = 15000) {
   return Promise.all([
     imageReady(p.src, ms), imageReady(background, ms),
-    document.fonts.load('900 150px "Intro Gothic"', main).catch(() => []),
+    document.fonts.load('700 150px "Intro Name"', `${source}${subSource}${intro.title}`).catch(() => []),
     document.fonts.load('700 38px "Intro Gothic"', `${intro.title}${intro.line}${source}`).catch(() => []),
   ]);
 }

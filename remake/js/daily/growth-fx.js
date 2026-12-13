@@ -306,6 +306,14 @@ export function commitBanner(host, { count = 0, board = null, rows = [], hold = 
             img.addEventListener("error", () => img.remove());
             iconBox.append(img);
           }
+          if (row.gauge) {
+            const pct = (v) => row.gauge.max ? Math.max(0, Math.min(100, v / row.gauge.max * 100)) : 0;
+            return el("span.gfx-banner-row", { style: { "--i": String(i) } }, [iconBox, el("em", { text: row.name }),
+              el("span.gfx-banner-gauge", { "aria-hidden": "true" }, [
+                el("i.gfx-banner-gauge-was", { style: { width: `${pct(row.gauge.was).toFixed(1)}%` } }),
+                el("i.gfx-banner-gauge-add", { style: { left: `${pct(row.gauge.was).toFixed(1)}%`, width: `${(pct(row.gauge.now) - pct(row.gauge.was)).toFixed(1)}%` } }),
+              ])]);
+          }
           return el("span.gfx-banner-row", { style: { "--i": String(i) } }, [iconBox, el("em", { text: row.name }), el("b", { text: row.value })]);
         })) : null,
       ]),

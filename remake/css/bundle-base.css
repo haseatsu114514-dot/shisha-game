@@ -38,6 +38,9 @@
   --gold-hi: #ffe2a6;
   --amber: #f0a64a;
   --smoke: #efe9f4;
+  /* 共通の静止背景の紋様（紫タイル廃止・B案）: 暗色の地に煙とシーシャの紋様を1点だけ薄く置く。
+     薄さは絵の中に焼き込んだ 5〜7% で、敷く側は拡大せず元の大きさで中央に置く（反復なし）。 */
+  --common-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23efe9f4' stroke-opacity='0.07' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M180 128c-18-16-18-34 0-50 16-14 16-30 2-44'/%3E%3Cpath d='M146 136c-11-13-11-27 0-40'/%3E%3Cpath d='M214 136c11-13 11-27 0-40'/%3E%3C/g%3E%3Cg transform='translate(126 150) scale(3)' fill='%23efe9f4' fill-opacity='0.055'%3E%3Cpath d='M15 6h2v1.5h-2z M11 7.5h10l.5 1.2V12h-11V8.7z M10.8 12.4h10.4c0 2.7-1.7 4.6-3.4 5.4h-3.6c-1.7-.8-3.4-2.7-3.4-5.4z M15.2 17.8h1.6v2.8h-1.6z M4 20.6h24c-.6 1.4-3.6 2.1-12 2.1s-11.4-.7-12-2.1z M15.15 22.7h1.7V47h-1.7z M16.85 31h2.7v1.4h-2.7z M14.2 37H17.8V38.8C21.6 40 23.8 42.4 23.8 45.6C23.8 48 22.6 50 21.4 51H10.6C9.4 50 8.2 48 8.2 45.6C8.2 42.4 10.4 40 14.2 38.8Z M15.3 39.6C11.6 40.8 9.4 42.9 9.4 45.6C9.4 47.6 10.3 49.1 11.1 49.8H20.9C21.7 49.1 22.6 47.6 22.6 45.6C22.6 42.9 20.4 40.8 16.7 39.6Z M9.7 45.4H22.3C22.2 47.4 21.5 48.9 20.9 49.8H11.1C10.5 48.9 9.8 47.4 9.7 45.4Z M28.6 40.57l1.8.86 2.8-5.79-1.8-.87z M31.8 34.96l1 .48.8-1.7-1-.48z'/%3E%3C/g%3E%3Cg transform='translate(126 150) scale(3)' fill='none' stroke='%23efe9f4' stroke-opacity='0.055' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M19.5 31.7C24.5 32 26 42.6 29.5 41'/%3E%3C/g%3E%3C/svg%3E");
   --danger: #ff6b6b;
   --good: #8ee6a8;
   /* 大会: 黒×ネオン（スタイリッシュ職人バトル） */
@@ -121,7 +124,7 @@ button { font: inherit; color: inherit; }
   --backdrop-filter: blur(6px) brightness(0.72) saturate(1.15);
   position: fixed; /* #viewport のスクロール領域に含めない（変換で広がった分が scrollTop をずらすため） */
   inset: 37.5%; /* 縦横を 1/4 で描き、従来と同じ 115% の範囲まで拡大する */
-  background: #000 center / cover no-repeat;
+  background: var(--ink) center / cover no-repeat; /* 絵が無い時は共通の暗色（紫タイル廃止） */
   filter: var(--backdrop-filter);
   transform: scale(4.6);
   will-change: transform;
@@ -339,6 +342,8 @@ body.vn-open .weather-sheet.outdoor {
 .bg-img.show { opacity: 1; }
 .bg-img.fast { transition-duration: 0.2s; } /* 画面の切り替え（マップ・店など）は素早く＝前の場面の絵が残って見えない */
 .bg-img.black { background-color: #07050b; } /* 場面転換の暗転 */
+/* 共通の静止背景（紫タイル廃止・B案）: タイトル裏・場面転換・読み込み失敗の既定。タイトル専用の絵は使わない。 */
+.bg-img.common { background-color: var(--ink); background-image: var(--common-pattern); background-position: center; background-size: auto; background-repeat: no-repeat; }
 /* 夜の色調補正（昼の絵しかない屋外・窓のある場所）: 暗く・青く・街の灯りは残す */
 .bg-img[data-tint="night"] { filter: brightness(0.7) saturate(0.7) contrast(1.05); box-shadow: inset 0 0 0 2000px rgba(12, 14, 48, 0.5); }
 .bg-img[data-tint="dim"] { filter: brightness(0.45) blur(2px); }

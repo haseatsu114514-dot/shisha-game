@@ -878,7 +878,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       .finally(() => { stopTimer(); lifetime.signal.removeEventListener("abort", stopTimer); });
   }
   function canChooseCall() {
-    return actor === "player" && (phase === "choice" || tapPull && phase === "power" && !pullInput?.pulling)
+    return actor === "player" && phase === "choice"
       && !isPaused() && !suddenDeath() && performance.now() - lastAction >= T.guard;
   }
   function callStatus(history) {
@@ -1090,7 +1090,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       event.preventDefault(); event.stopPropagation();
       if (event.repeat) return;
       if (helpPanel) { helpPanel.querySelector("button")?.click(); return; }
-      if (tapPull && called && actor === "player" && !suddenDeath() && ["choice", "power"].includes(phase)) selectCall(null);
+      if (tapPull && called && actor === "player" && !suddenDeath() && phase === "choice") selectCall(null);
       else askQuit();
       return;
     }
@@ -1368,7 +1368,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     }
     if (calls) calls.hidden = phase !== "choice" || sd;
     if (callToggle) {
-      callControls.hidden = !["choice", "power"].includes(phase) || sd || Boolean(pullInput?.pulling);
+      callControls.hidden = phase !== "choice" || sd;
       callToggle.disabled = !callAvailable || !called && ks.remaining === 0;
       cancelCall.hidden = !called;
       cancelCall.disabled = !callAvailable;
@@ -1385,7 +1385,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         callToggle.title = callLabel;
         callToggle.setAttribute("aria-label", callLabel);
       }
-      aimPanel.hidden = actor !== "player" || isPaused() || !["choice", "horizontal", "vertical", "power"].includes(phase);
+      aimPanel.hidden = actor !== "player" || isPaused() || phase !== "choice" || sd;
       const verdict = phase === "result" && actor === "player" && shown?.called && !sd && !isPaused()
         ? shown.outcome === "killshot" ? "hit" : "miss" : "";
       callVerdict.hidden = !verdict;
@@ -1440,7 +1440,9 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       : phase === "result" ? !last ? "" : last.outcome === "killshot" ? "キルショット！ " + last.score + "点"
       : last.outcome === "killshot-miss" ? (last.stuck ? "宣言した青い的から外れた · 0点" : "板の外 · 0点") : last.score ? (last.outcome === "bull" ? "ど真ん中！ " : "命中！ ") + last.score + "点" : last.zone?.kind === "closed" ? "閉じた円に触れた · 0点" : "的の外 · 0点"
       : "合計 " + totalOf(shots) + " / " + rules.max + "点";
-    const inputNote = tapPull && ["choice", "power"].includes(phase) ? phase === "choice" ? "的をタップして構える" : "上へ弾いて投げる" : nextNote;
+    const inputNote = tapPull && ["choice", "power"].includes(phase)
+      ? phase === "choice" ? (!called && !sd && ks.remaining > 0 ? "青を狙うなら構える前に宣言。的をタップして構える" : "的をタップして構える") : "上へ弾いて投げる"
+      : nextNote;
     const finalNote = versus && phase === "summary" ? ({ player: "あなたの勝ち", opponent: rivalName + "の勝ち", draw: "引き分け" })[matchResult(match).winner] + (matchResult(match).suddenDeath ? " · サドンデス" + matchResult(match).suddenDeath.rounds + "本" : "") + (bestOf > 1 ? " · マッチ " + series.wins.player + "-" + series.wins.opponent : "") : inputNote;
     if (note.textContent !== finalNote) note.textContent = finalNote;
     const spoken = missNote || finalNote;

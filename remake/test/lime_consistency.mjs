@@ -688,8 +688,9 @@ assert.equal(phone.morningMessages()[0].type, "invitation", "Dates remain availa
 
 // #2035: 正本へ移した3通は、条件・未読/既読の復元後も一度だけ配信する。
 for (const [id, sender, chapter, flag] of [
-  ["lime_naru_samechan_nickname", "naru", 1, "_samechan_first_encounter"],
-  ["lime_samechan_preparing_thanks", "samechan", 1, "_samechan_first_encounter"],
+  // サメちゃんとは第2章の開店準備中の店先で出会う（#5293）。第1章には届かない
+  ["lime_naru_samechan_nickname", "naru", 2, "_samechan_first_encounter"],
+  ["lime_samechan_preparing_thanks", "samechan", 2, "_samechan_first_encounter"],
   ["lime_samechan_opening", "samechan", 2, "_shishark_opened"],
 ]) {
   const message = allMessages.find(m => m.id === id);
@@ -717,6 +718,14 @@ for (const [id, sender, chapter, flag] of [
   setup(read);
   assert.equal(phone.deliverMorning(), 0, `${id}: read survives restore without redelivery`);
   assert.equal(state.inbox[0].read, true);
+}
+
+// #5293: 準備中のお礼は、開店（試煙会の次の日）より後には届けない（開店の知らせと順序が逆にならない）。
+{
+  const message = allMessages.find(m => m.id === "lime_samechan_preparing_thanks");
+  reset({ chapter: 2, day: 9, contacts: ["samechan"], flags: { _samechan_first_encounter: true, _shishark_opened: true } });
+  db.lime = [message];
+  assert.equal(phone.deliverMorning(), 0, "開店の後は準備中のお礼を届けない");
 }
 
 // #3081: 目をそらす話を読んだあと、章を問わず一度だけ届く。
@@ -835,6 +844,48 @@ for (const [id, sender, chapter, flag] of [
   assert.equal(phone.deliverMorning(), 1, `${id}: chapter 1 still delivers`);
   setup({ chapter: 4 });
   assert.equal(phone.deliverMorning(), 1, `${id}: later chapters still deliver`);
+}
+
+// #5267: 遅れて届いても過去の日付・天気・時刻と食い違わない文面。ヌールの友達LIME（L41・離れた店を想像し合う）は、
+// はじめが東京・ドバイにいる朝には届かず、地元に帰ってから（友達になれるのは第4章のドバイなので、第5章の地元）。返事は店を開けた事実を求めない。
+{
+  const byId = id => allMessages.find(m => m.id === id);
+  const lines = id => byId(id).messages.map(m => m.text).filter(Boolean);
+  assert.equal(lines("lime_rio_report")[0], "おはよ、モルモットくん。この前のB-7、本国がレポート気に入ったって");
+  assert.equal(lines("lime_tsumugi_low_water")[1], "……この前は、炭が終わるまで、いさせてもらいました");
+  assert.equal(lines("L23")[0], "雨の日は、炭を搬入口に出すなよ", "Sumi's advice does not claim today's weather");
+  assert.deepEqual(lines("L36"), ["昨日の記録、もう閉じたか", "お前の店の一日だ。書けたか", "空なら、今日から書け。推測で埋めるな"]);
+  assert.deepEqual(byId("L36").replies.map(r => [r.text, r.response]), [["書きました。あとで送ります", "送れ。測ったものだけを、書け"],
+    ["まだ空です。今日から書きます", "それでいい。昨日の欄は空けておけ"]]);
+  assert.equal(lines("L20")[0], "熱の順番、一から見直してるんだ", "the shared first line works after either chapter 5 Ayatori LIME");
+  assert(lines("L20").some(text => text.startsWith("メモの一行目だけ、シェアする")), "the memo line stays");
+  assert.equal(byId("L41").replies[0].text, "店に立つたび、そっちを思い出すよ");
+  for (const id of ["lime_rio_report", "lime_tsumugi_low_water"]) assert(!lines(id).some(text => text.includes("昨日")), id);
+  // 同じ種類の文面（#5326 で横断確認）: はじめの前日の一台を前提にしない／朝に届く連絡で、その日の閉店後を今のこととして言わない
+  assert.equal(lines("L22")[0], "客が、この前の一台の礼を言いに来た。作ったのはお前だ");
+  assert.deepEqual(lines("L24").slice(0, 2), ["ゆうべ、閉店後の一台を多めに詰めた", "カルダモンだけだ。次は、お前の分も残しとく"]);
+  assert.deepEqual(byId("L24").replies.map(r => r.text), ["残してくれるんですね", "スミさんは吸わないんですか"]);
+  assert.equal(lines("L18")[0], "ゆうべ、煙幕を閉めたあと、一台だけやり直した");
+  assert.equal(lines("L26")[0], "ゆうべは風が強くて、カフェを少し早く閉めた。席の砂を払うだけで、一日が終わった");
+  for (const id of ["L18", "L22", "L24", "L26"]) assert(!lines(id).some(text => /昨日|今日はもう閉め|今日は多めに|早く閉めた。.*座ったところ/.test(text)), id);
+  const message = byId("L41");
+  assert.equal(message.region, "home");
+  assert.equal(message.chapter, 5);
+  const setup = (overrides = {}) => {
+    reset({ chapter: 5, day: 80, contacts: ["noor"], flags: { _friend_noor: true, _lime_contact_noor: true }, finales: { noor: { route: "friend", day: 50 } }, ...overrides });
+    db.lime = [message];
+  };
+  for (const region of ["dubai", "tokyo"]) {
+    setup(); state.flags._ch2_region = region;
+    assert.equal(phone.deliverMorning(), 0, `L41: not while Hajime is in ${region}`);
+  }
+  for (const region of [undefined, "home", "widehanga"]) {
+    setup(); if (region) state.flags._ch2_region = region;
+    assert.equal(phone.deliverMorning(), 1, `L41: delivered at home (${region ?? "no region"})`);
+    assert.equal(state.inbox[0].id, "L41");
+  }
+  setup({ chapter: 4, day: 50 });
+  assert.equal(phone.deliverMorning(), 0, "L41: not during chapter 4 (Dubai)");
 }
 
 // #1178 CH2-TF-02/03: 実データの日数指定LIMEを章内日で配信する。
@@ -1021,8 +1072,8 @@ const cheers = (overrides) => { reset({ day: 14, ...overrides }); return [...pho
 assert.deepEqual(cheers({ contacts: ["tsumugi", "minto", "rio"] }), ["encourage_minto", "encourage_rio", "encourage_tsumugi"]);
 assert.deepEqual(cheers({ contacts: ["ageha", "hiyori"] }), [], "第1章のあげは・儚い演技中のひよりからは届かない");
 assert.deepEqual(cheers({ contacts: ["hiyori"], flags: { _hiyori_tonari_return_done: true } }), ["encourage_hiyori"]);
-assert.deepEqual(cheers({ contacts: ["samechan"] }), ["encourage_samechan"]);
-assert.deepEqual(cheers({ chapter: 2, contacts: ["ageha", "samechan"] }), ["encourage_ageha", "encourage_ch2_samechan"], "開店前の文面は第1章だけ・第2章は店からの応援");
+assert.deepEqual(cheers({ contacts: ["samechan"] }), [], "サメちゃんとは第2章で出会うので、第1章の大会の応援は無い（#5293）");
+assert.deepEqual(cheers({ chapter: 2, contacts: ["ageha", "samechan"] }), ["encourage_ageha", "encourage_ch2_samechan"], "第2章は審査員として会場へ行く応援");
 assert.equal(cheers({ contacts: ["tsumugi", "minto", "rio", "hiyori"], flags: { _hiyori_tonari_return_done: true } }).length, 3, "大会の朝も3通まで");
 reset();
 // #2025: みんとは第2章では出場せず、店からの応援を別IDで届ける。
@@ -1244,9 +1295,9 @@ function legacySumiBaitoInvite({ tournamentDay = false, fixedNight = null } = {}
   if (!fixed && fixedNight?.(state.day)) return null;
   // 毎回同じ理由にならないよう日付で選ぶ（固定のDAY3とDAY8は別の理由になる）
   const reasons = [
-    "常連の団体が入ってな。人手が足りん",
-    "仕入れの業者と昼が重なってな。手が回らん",
-    "昼に貸切の予約が入った。炭番が一人足りん",
+    "今日は昼から客が重なりそうでな。もう一人欲しい",
+    "昼に仕入れの品が届くんだが、受け取りまで手が回らん",
+    "仕込みがまだ残っててな。店の方を任せたい",
   ];
   return {
     id,
