@@ -1962,13 +1962,17 @@ await suite("look_vertical", async (check) => {
     assert(await cue("up").isVisible());
     assert(await cue("left").isVisible());
 
-    await kinds.getByText("清涼", { exact: true }).tap();
+    // 4属性の絞り込み（#5336）。第1章の店でいちばん少ない属性でも3品あり、664pxの高さでは収まらないので、
+    // 標準の844pxで見る。「リラックス」の3品は1画面に収まり、縦のスクロール表示が消える。ラベンダーはミントと同じ1箱¥1,550。
+    await page.setViewportSize(TALL.viewport);
+    await kinds.getByText("リラックス", { exact: true }).tap();
     await page.waitForFunction(() => {
       const list = document.querySelector(".vt-sheet-pane .rs-body");
       return list.scrollHeight <= list.clientHeight + 1;
     });
     await cue("up").or(cue("down")).waitFor({ state: "detached" });
-    await page.locator(t("sheet-buy-mint")).tap();
+    assert.equal(await page.locator(t("sheet-buy-mint")).count(), 0, "the filter hides the other families");
+    await page.locator(t("sheet-buy-lavender")).tap();
     await page.locator(t("sheet-shop-summary")).filter({ hasText: "¥1,550" }).waitFor();
   }, { ...SHORT, pageEntry: entry });
 
