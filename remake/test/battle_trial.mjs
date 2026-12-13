@@ -14,15 +14,15 @@ globalThis.localStorage ||= memory();
 
 const M = await import("../js/daily/battle-trial.js");
 
-// 試作の入り切り（URL で入れて、この端末に覚える）
+// 入り切り（本体入りで通常は出す。URL で切って、この端末に覚える）
 {
-  assert.equal(M.battleTrialOn("?battle=1", null), true, "保存を使えなくても URL で入れる");
+  assert.equal(M.battleTrialOn("?battle=0", null), false, "保存を使えなくても URL で切れる");
   const storage = memory();
-  assert.equal(M.battleTrialOn("", storage), false, "何もしなければ出ない");
-  assert.equal(M.battleTrialOn("?look=vertical&battle=1", storage), true);
-  assert.equal(M.battleTrialOn("?look=vertical", storage), true, "一度入れたら覚えている");
+  assert.equal(M.battleTrialOn("", storage), true, "何もしなければ出る");
   assert.equal(M.battleTrialOn("?battle=0", storage), false);
-  assert.equal(M.battleTrialOn("", storage), false, "切ったら出ない");
+  assert.equal(M.battleTrialOn("?look=vertical", storage), false, "切ったら覚えている");
+  assert.equal(M.battleTrialOn("?look=vertical&battle=1", storage), true);
+  assert.equal(M.battleTrialOn("", storage), true, "入れ直したら覚えている");
 }
 
 const core = await import("../js/core/state.js");
@@ -34,7 +34,7 @@ const save = ({ chapter = 1, day = 8, flags = introduced, promised = ["naru"] } 
 const pin = (id, extra = {}) => ({ id, people: [{ name: { naru: "なる", adam: "アダム", minto: "みんと", ch2_ageha: "あげは" }[id] || "？？？", role: "owner" }], ...extra });
 const entry = (s, p, storage = memory()) => M.battleEntry(s, p, { on: true, storage });
 
-// 試作を切っていれば、どの店にも出ない
+// 入口を切っていれば、どの店にも出ない
 assert.equal(M.battleEntry(save(), pin("naru"), { on: false, storage: memory() }), null);
 
 // 約束と講評はどちらが先でもよい。中間準備を延期した場合は日付だけでは開かない。
@@ -88,6 +88,19 @@ for (const routeVersion of [1, 3]) {
   const shut = entry(s, pin("naru", { off: true, status: "本日臨時休業" }));
   assert.equal(shut.enabled, false);
   assert.equal(shut.reason, "本日臨時休業");
+}
+
+// 勝つと、その章ではその相手に再挑戦できない（第5章は消費しない）
+{
+  const beaten = save({ flags: { ...introduced, _battle_chapter_wins: { naru: 1 } } });
+  const locked = entry(beaten, pin("naru"));
+  assert.deepEqual({ enabled: locked.enabled, reason: locked.reason }, { enabled: false, reason: "この章では勝負済み" });
+  assert.equal(M.battleBeatenThisChapter(beaten, "naru"), true);
+  assert.equal(M.battleBeatenThisChapter({ ...beaten, chapter: 2 }, "naru"), false, "次の章ではまた挑める");
+  const ch5 = save({ chapter: 5, flags: { ...introduced, _battle_chapter_wins: { naru: 5 } } });
+  assert.equal(M.battleBeatenThisChapter(ch5, "naru"), false, "第5章は勝っても消費しない");
+  assert.equal(entry(ch5, pin("naru")).enabled, true);
+  assert.equal(entry(save({ flags: { ...introduced, _battle_chapter_wins: { adam: 1 } }, promised: ["naru", "adam"] }), pin("naru")).enabled, true, "ほかの相手の勝利は響かない");
 }
 
 // NEW の印は、一度押したら消える（保存は変えない）
