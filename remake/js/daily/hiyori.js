@@ -7,7 +7,7 @@ import { hiyoriRoute, hiyoriEventStatus, hiyoriHasContact } from "../core/hiyori
 import { play, isPlaying } from "../vn/engine.js";
 import { afterStory, hiyoriQuestionReady, playHiyoriQuestion, finaleAtVisit, playFinale } from "./bonds.js";
 import { on } from "../core/bus.js";
-import { hiyoriAxeAffordable, playHiyoriAxeSequence } from "./hiyori-axe.js";
+import { hiyoriAxeAffordable, playHiyoriAxeSequence, axeThrowExposed } from "./hiyori-axe.js";
 import { addMoney, addStamina } from "../core/stats.js";
 import { maybeRecruitTrpgMember } from "./trpg.js";
 import { allSpots, isClosed, isUnlocked, shortNormalVisit } from "./spots.js";
@@ -126,6 +126,8 @@ export function hiyoriPrepTalkDue(value = state) {
 
 /** tonariの次の対面で実際にひより本人が登場する場合。スミさんへの伝言だけの日は除く。 */
 export function hiyoriAtTonari() {
+  // 第5章は、夜のtonariの「ひよりと相席する」で続きを読む（RMC04・hiyoriChapterFiveStep）
+  if (state?.chapter === 5) return hiyoriChapterFiveSeatOpen() && !!hiyoriChapterFiveStep();
   if (["tonari_followup", "tonari_afterwork", "work_talk", "peach_talk", "promise"].some(id => hiyoriEventStatus(id) === "ready")) return true;
   return hiyoriQuestionReady() || !!state.flags._hiyori_work_talk_done && finaleAtVisit("hiyori") || !!hiyoriPrepTalkDue();
 }
@@ -278,6 +280,8 @@ export async function playHiyoriHangout(options = {}) {
  * @param opts.prepTalk false なら出発前の送り出し（HIYORI_PREP_TALKS）を次の対面へ残す（客席でつむぎの新しい話を読む来店。一来店に一本）
  */
 export async function meetHiyoriAtTonari({ prepTalk = true } = {}) {
+  // 第5章の客席・店番では出さない。続きは「ひよりと相席する」から一本ずつ（RMC04・playHiyoriChapterFiveStep）
+  if (state?.chapter === 5) return false;
   if (axeBarRumorDue(state)) return playAxeBarRumor();
   if (hiyoriEventStatus("sumi_message") === "ready") return playHiyoriEvent("sumi_message");
   if (hiyoriEventStatus("tonari_followup") === "ready") return playHiyoriEvent("tonari_followup");
@@ -330,4 +334,63 @@ async function playHiyoriFinaleAtVisit() {
   try { const played = await playFinale("hiyori", { signal: lifetime.signal });
     if (played) await maybeRecruitTrpgMember("hiyori"); return played; }
   finally { lifetime.close(); active = false; }
+}
+
+// 第5章（RMC04・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」
+// 「付き合うかどうかって好感度5のイベントの最後に発生するはず　だからタイミングは割と不問」）:
+// tonariで再会した後（_hiyori_tonari_return_done）の続きを、夜のtonariの「ひよりと相席する」（chapters/ch5-shops.js）で一本ずつ読む。
+// 並びは第1・2章のtonariと同じ（その後の相席 → 仕事帰りの一服 → 斧投げ → 仕事の相談 → ♥3の問い → ♥4のピーチ → ♥5の約束 → 締めくくり）。
+// 告白は締めくくりの後、ほかの相手と同じく地元の夜の帰り道（daily/romance.js）。
+// 第5章で読めるのは、hiyori.json の route.events の chapters に 5 がある場面だけ（再会より前の他店の相席・LIMEの再会は第1・2章のまま）。
+const CHAPTER_FIVE_STEPS = Object.freeze(["tonari_followup", "tonari_afterwork", "axe_reveal", "work_talk"]);
+
+/** 第5章の相席を選べる時（地元の夜・その日はまだ会っていない）。chapters/ch5-shops.js の「ひよりと相席する」と同じ */
+export const hiyoriChapterFiveSeatOpen = (value = state) => value?.chapter === 5 && value.slot === 1
+  && (!value.flags?._ch2_region || value.flags._ch2_region === "home") && value.flags?._hiyori_encounter_day !== `5:${value.day}`;
+
+/** 第5章の相席で次に読む段階。tonari_followup などの route の id か、"question" / "peach_talk" / "promise" / "finale"。無ければ null */
+export function hiyoriChapterFiveStep() {
+  if (state?.chapter !== 5 || !state.met?.hiyori || !hiyoriRoute().enabled) return null;
+  const step = CHAPTER_FIVE_STEPS.find(id => hiyoriEventStatus(id) === "ready");
+  if (step) return step;
+  if (hiyoriQuestionReady()) return "question";
+  if (hiyoriEventStatus("peach_talk") === "ready") return "peach_talk";
+  if (hiyoriEventStatus("promise") === "ready") return "promise";
+  return finaleAtVisit("hiyori", 1) ? "finale" : null;
+}
+
+/**
+ * 第5章の相席で、次の段階を読む。読み終えた時だけ true（進行・好感度・代金は各段階の処理のまま）。
+ * 斧投げは、スミさんの一言（remake_sumi_axe_hint）をまだ聞いていなければ、その場で聞いてから行く（第1・2章はバイト上がりの会話で聞く）。
+ */
+export async function playHiyoriChapterFiveStep() {
+  const step = hiyoriChapterFiveStep();
+  if (!step || active || isPlaying()) return false;
+  const owner = state;
+  if (step === "axe_reveal") {
+    if (!hiyoriAxeAffordable()) return false;
+    if (!axeThrowExposed()) {
+      const hint = await play("remake_sumi_axe_hint");
+      if (state !== owner || !hint || hint.cancelled) return false;
+      owner.flags._axe_throw_unlocked = true;
+    }
+    return playHiyoriEvent("axe_reveal");
+  }
+  if (step === "question") {
+    const lifetime = ownedConversation(); active = true;
+    try {
+      if (!await playHiyoriQuestion({ signal: lifetime.signal })) return false;
+      await maybeRecruitTrpgMember("hiyori");
+      return true;
+    } finally { lifetime.close(); active = false; }
+  }
+  // ♥4のピーチの会話の夜に♥5へ届いていれば、第1・2章と同じく約束から締めくくりまで続けて読む（#2294）
+  if (step === "peach_talk") {
+    if (!await playHiyoriEvent("peach_talk")) return false;
+    if (state === owner && hiyoriEventStatus("promise") === "ready") await playHiyoriPromiseNight();
+    return true;
+  }
+  if (step === "promise") return playHiyoriPromiseNight();
+  if (step === "finale") return playHiyoriFinaleAtVisit();
+  return playHiyoriEvent(step);
 }

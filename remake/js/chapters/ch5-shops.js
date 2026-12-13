@@ -12,7 +12,7 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 代金・体力・能力は元の店の来店と同じ。好感度は第5章の通いの +5。台詞は data/dialogue/ch5_shops.json。
 // 通い店でない常連（アダム・クラウド・神崎）の、第5章の最初の来店で一度だけ読む会話も、ここで同じ精算で出す（ch5-first-talks.js）。
 import { state, timeOfDay, markMet } from "../core/state.js";
-import { DB, loadConfessionDialogue, sceneBg } from "../core/data.js";
+import { DB, loadConfessionDialogue, loadDeferredDialogues, sceneBg } from "../core/data.js";
 import { setBg, toast } from "../core/ui.js";
 import { playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
@@ -31,6 +31,8 @@ import { consultLessons } from "../core/growth.js";
 import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "./ch5-first-talks.js";
 import { chapterFiveTalkIds } from "./ch5-talks.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
+import { hiyoriChapterFiveSeatOpen, hiyoriChapterFiveStep, playHiyoriChapterFiveStep } from "../daily/hiyori.js";
+import { hiyoriAxeAffordable } from "../daily/hiyori-axe.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { recordChapterFiveTalk } from "./visit-chains.js";
 
@@ -317,10 +319,10 @@ const TONARI_TALKS = [
   { id: "ch5_tonari_sumi", label: "スミさんと話す", available: () => true },
   { id: "ch5_tonari_tsumugi", label: "つむぎと話す", available: tsumugiAtTonari },
   // 仕事帰りの相席。第1・2章の店で読んだところから続きを読み、5本の後は短い雑談に戻る。
+  // 締めくくり前なら、tonariでの再会の後の続き（斧投げ・仕事の相談・♥3の問い・♥4・♥5・締めくくり）を一本ずつ読む（RMC04・daily/hiyori.js）
   { id: "ch5_tonari_hiyori", label: "ひよりと相席する",
-    available: value => value.slot === 1 && (!value.flags?._ch2_region || value.flags._ch2_region === "home")
-      && value.flags?._hiyori_encounter_day !== `5:${value.day}` && !!bondAfterNext(value, "hiyori"),
-    hasNew: (value = state) => bondAfterNext(value, "hiyori")?.kind === "story" },
+    available: value => hiyoriChapterFiveSeatOpen(value) && (!!bondAfterNext(value, "hiyori") || value === state && !!hiyoriChapterFiveStep()),
+    hasNew: (value = state) => bondAfterNext(value, "hiyori")?.kind === "story" || value === state && !!hiyoriChapterFiveStep() },
   { id: "ch5_tonari_master_hookah", label: "王煙楼に電話する",
     hasNew: (value = state) => !!wangPhoneAfter(value), available: value => value.inbox?.some(item =>
       (item.originId || item.msg?.origin_id || item.id) === "lime_wang_tonari_visit" && item.completed) },
@@ -330,11 +332,36 @@ export function chapterFiveTonariTalks(value = state) {
   return value?.chapter === 5 ? TONARI_TALKS.filter(entry => entry.available(value)) : [];
 }
 
-export async function performChapterFiveTonariTalk(id) {
+/**
+ * 締めくくり前のひよりとの相席（RMC04）。読み終えた段階だけ進行に数える。1行動で体力は使わない（いつもの相席と同じ）。
+ * 斧投げの夜だけは、第1・2章の「ひよりと斧投げへ」と同じく参加費3000円と体力を使い、時間帯も斧投げの処理が進める。
+ */
+async function hiyoriSeat(owner, entry, { staminaGuard = null } = {}) {
+  const axe = hiyoriChapterFiveStep() === "axe_reveal";
+  if (axe && !hiyoriAxeAffordable()) {
+    toast("斧投げには、参加費3000円と体力が要る");
+    return unused;
+  }
+  if (axe && staminaGuard && !await staminaGuard(-10)) return unused;
+  try { await loadDeferredDialogues(); } catch {
+    toast("会話を読み込めませんでした。地図からもう一度選べます");
+    return unused;
+  }
+  if (state !== owner || !entry.available(owner)) return unused;
+  const { url, tint } = sceneBg("bg_tonari_inside", timeOfDay());
+  await setBg(url, { tint });
+  if (state !== owner || !await playHiyoriChapterFiveStep() || state !== owner) return unused;
+  owner.flags._hiyori_encounter_day = `5:${owner.day}`;
+  return axe ? { used: true, exerted: true, slotsUsed: 0 } : { used: true, exerted: false };
+}
+
+/** @param opts.staminaGuard 体力の確認（calendar.js の行き先の処理と同じ。斧投げの夜だけ使う） */
+export async function performChapterFiveTonariTalk(id, opts = {}) {
   const owner = state;
   const entry = TONARI_TALKS.find(talk => talk.id === id);
   if (!entry) return null;
   if (owner?.chapter !== 5 || !entry.available(owner)) return unused;
+  if (id === "ch5_tonari_hiyori" && hiyoriChapterFiveStep()) return hiyoriSeat(owner, entry, opts);
   if (id === "ch5_tonari_hiyori") {
     const next = bondAfterNext(owner, "hiyori");
     try { await loadBondAfterScenes(DB); } catch {
