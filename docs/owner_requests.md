@@ -9,6 +9,15 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-13 縦画面のメニュー、成長と制作開始の演出（INK01〜04）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| INK01 | 実装 | 手帳を開くと煙、はじめ、日付、索引が順に動く。人間関係は顔写真、持ち物は葉の箱や用品、育成ははじめのカットと火種で見せる。装備を選ぶ専用画面は維持する。 |
+| INK02 | 実装 | 主人公はレベルが上がったその場で数字と火種を表示。10レベルごとの節目には目元のカットを加える。 |
+| INK03 | 実装 | フレーバー熟練度アップの通知は箱、星、実際の加点だけ。葉の持ちや熱の合わせ方などの解禁文は出さない。★5で金色のMASTER表示。 |
+| INK04 | 実装 | 作り始めの「SHISHA MAKE START」も手帳と同じ切り抜き風に。支給された袖をまくるはじめを縦画面いっぱいに出し、打音とともに大きな題字を重ねる。一台に一度。2秒で作業台へ移り、タップでも飛ばせる。 |
+
 ## 2026-12-12 クラウドの爆煙エピソード（BKE01〜BKE02）
 
 オーナー「あとはクラウドの爆煙エピソードを盛り込みたい　ゲーム内に」。確認への回答（2026-12-12）: 中身は「由来＋騒ぎの両方」、置き場所は「3回目の来店を広げる」

@@ -1,3 +1,4 @@
+import { playRewardCard } from "./reward-notice.js";
 import { SE } from "../../core/audio.js";
 import { el } from "../../core/util.js";
 
@@ -69,6 +70,14 @@ export function createAffinityNotices(host, wake) {
       } : notice);
       wake();
     },
+    // 同じ場所を使うため、成長・好感度を受け取った順に1枚ずつ出す。
+    enqueueReward(notice) {
+      waiting.set(Symbol(notice.kind), notice);
+      wake();
+    },
+    get rewardNext() {
+      return card ? card.classList.contains("vt-reward") : typeof waiting.keys().next().value === "symbol";
+    },
     get pending() { return !!card || waiting.size > 0; },
     sync(placement) {
       host.toggleAttribute("data-paused", !placement);
@@ -80,7 +89,8 @@ export function createAffinityNotices(host, wake) {
       if (!card && waiting.size) {
         const [key, notice] = waiting.entries().next().value;
         waiting.delete(key);
-        card = playAffinityCard(host, notice, { onEnd: () => { card = null; wake(); } });
+        const play = typeof key === "symbol" ? playRewardCard : playAffinityCard;
+        card = play(host, notice, { onEnd: () => { card = null; wake(); } });
       }
       return !!card;
     },

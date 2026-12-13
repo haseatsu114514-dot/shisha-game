@@ -66,14 +66,11 @@ const CONTROLS = "button, input, select, textarea, a[href]";
 // 導入「SHISHA MAKE START」は制作の一台につき一度（#4841）。作業台を描き直しても繰り返さない。
 const introducedSessions = new WeakSet();
 // css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
-const INTRO_MS = 1400;
+const INTRO_MS = 2000;
 // 雨の札（RNY02）は一台につき一度、導入「SHISHA MAKE START」が去った後に少しだけ出す（2026-12-12 オーナー「ずっと出てると邪魔」）。
 // 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
 const rainNoticed = new WeakSet();
 const WEATHER_MS = 3600;
-// 導入の火の粉（上の金の線から上がる小さな光・#4914）。線の上の位置（%）・大きさ・遅れ（秒）・横の流れ（u）は毎回同じ
-const INTRO_SPARKS = [[12, 1.6, 0.52, -0.9], [26, 1.1, 0.62, 0.5], [39, 1.8, 0.56, -0.4], [61, 1.2, 0.66, 0.8], [74, 1.7, 0.54, 0.3], [88, 1.2, 0.6, -0.6]];
-
 // 工程の並びの絵記号（試作の ICONS と同じ 24×24 の線画）。本編の工程（craft/progress.js の PHASES）ごと
 const STEP_ICONS = {
   water: '<path d="M12 3.5C10 7 6.5 10.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-4.1-3.5-7.5-5.5-11Z"/><path d="M9 15a3 3 0 0 0 2 2.5"/>',
@@ -227,22 +224,26 @@ export function createCraftScene(frame) {
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
-  // 作りパートに入る時の導入（#4841・#4914 で「火入れ」に作り直し）。押す操作は塞がず、説明のスポットライトよりも上に一瞬だけ重ねる。
-  // 火種が灯り、光の線が左右へ走って上下2本の金の線に割れ、その間に明朝の題が一字ずつ立ち、火の粉と煙を残して上へ薄れる
-  const intro = el("div.vtc-intro", { hidden: true, role: "img", "aria-label": "シーシャメイク スタート", dataset: { test: "vt-craft-intro" } }, [
-    el("i.vtc-intro-shade"),
-    el("span.vtc-intro-smoke", [el("i"), el("i"), el("i")]),
-    el("span.vtc-intro-mark", [
-      el("i.vtc-intro-flare"), el("i.vtc-intro-rule.top"), el("i.vtc-intro-rule.bottom"), el("i.vtc-intro-ember"),
-      el("span.vtc-intro-title", [
+  // 開幕ポスターの前面だけがスキップを受ける。下の説明や作業台にタップを渡さない。
+  const skip = el("button.vtc-intro-skip", { type: "button", "aria-label": "シーシャメイク スタートをスキップ",
+    dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  ❯❯" })]);
+  const intro = el("div.vtc-intro", { hidden: true, role: "group", "aria-label": "シーシャメイク スタート",
+    dataset: { test: "vt-craft-intro" }, style: { "--duration": INTRO_MS + "ms" } }, [
+    el("div.vtc-intro-title", { "aria-hidden": "true" }, [
+      el("i.vtc-intro-paper"), el("i.vtc-intro-sun"), el("i.vtc-intro-streaks"),
+      el("div.vtc-intro-cut", [
+        el("img.vtc-intro-hero", { src: IMG + "ui/vertical-craft/hajime-start.jpg", alt: "", draggable: "false", fetchpriority: "low" }),
+      ]),
+      el("i.vtc-intro-smoke"),
+      el("div.vtc-intro-type", [
         el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
         el("strong.vtc-intro-word", [..."START"].map((ch, i) => el("span", { text: ch, style: { "--i": i } }))),
       ]),
-      el("span.vtc-intro-sparks", INTRO_SPARKS.map(([x, size, delay, drift]) =>
-        el("i", { style: { "--x": `${x}%`, "--s": size, "--d": `${delay}s`, "--dx": drift } }))),
+      el("div.vtc-intro-sparks", [el("i"), el("i"), el("i"), el("i")]),
     ]),
+    skip,
   ]);
-  let introTimer = 0;
+  let introTimer = 0, introFrame = 0;
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
@@ -253,14 +254,19 @@ export function createCraftScene(frame) {
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
-  const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  const hideIntro = () => { cancelAnimationFrame(introFrame); clearTimeout(introTimer); intro.hidden = true; };
+  const armIntroTimeout = () => { clearTimeout(introTimer); introTimer = setTimeout(hideIntro, INTRO_MS * 2); };
+  skip.addEventListener("click", event => { event.stopPropagation(); hideIntro(); });
   let weatherTimer = 0;
   const hideWeather = () => { clearTimeout(weatherTimer); weather.hidden = true; };
   weather.addEventListener("animationend", (event) => { if (event.animationName === "vtc-weather-flash") hideWeather(); });
   intro.addEventListener("animationstart", event => {
     if (intro.hidden) return;
+    // 初回の描画に時間がかかっても、保険のタイマーが題字や打音を追い越さないようにする。
+    if (event.target.matches(".vtc-intro-title")) armIntroTimeout();
+    if (event.animationName === "vtc-intro-slice") SE.whoosh();
     const firstLetter = event.animationName === "vtc-intro-letter" && event.target.matches(".vtc-intro-word > :first-child");
-    if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact({ brief: true });
+    if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact();
   });
   intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
@@ -472,15 +478,15 @@ export function createCraftScene(frame) {
   function syncIntro() {
     if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
     const cs = bench && sessionAtBench(bench);
-    if (!cs || panel?.dataset.lightBriefing === "true" || introducedSessions.has(cs)) return;
+    // 単独の工程で、すでに制限時間のカウントが出ている時はそちらを優先する。
+    if (!cs || panel?.dataset.lightBriefing === "true") return;
+    if (!count.hidden || !result.hidden) { introducedSessions.add(cs); if (!intro.hidden) hideIntro(); return; }
+    if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
-    clearTimeout(introTimer);
-    intro.hidden = true;
+    hideIntro();
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
-    // 作業台の絵を組む間は最初のコマが遅れ、動きの始まりが表示を頼んだ時刻より 0.3〜0.9 秒後ろへずれる（#4914 で実測）。
-    // 頼んだ時刻から数えて消すと題が立つ前に切れるので、消すのは題が去り終えた時。裏のタブなどで動きが走らない時だけ、倍の時間で消す
-    introTimer = setTimeout(hideIntro, INTRO_MS * 2);
+    introFrame = requestAnimationFrame(armIntroTimeout);
   }
 
   function syncBackground() {
@@ -527,7 +533,6 @@ export function createCraftScene(frame) {
     syncComments();
     content = nextContent;
     if (!bench || !view) return;
-    syncIntro();
     syncSteps();
     syncRank();
     view.sync(panel, bench);
@@ -547,6 +552,7 @@ export function createCraftScene(frame) {
     syncCount();
     syncResult();
     syncGuide();
+    syncIntro();
     syncWeather();
   }
 
@@ -575,6 +581,6 @@ export function createCraftScene(frame) {
     leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
-    dir() {}, a() {}, chip() {}, tap() {},
+    dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},
   };
 }

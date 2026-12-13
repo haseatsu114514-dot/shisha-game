@@ -1605,6 +1605,58 @@ await suite("look_vertical", async (check) => {
     }), [8, 0, "tsumugi"]);
   }, { ...TALL, pageEntry: entry });
 
+  await check("notebook-growth-and-mastery", async page => {
+    await setupDaily(page);
+    const tab = id => page.locator(t("vt-chip-tab-" + id));
+    await page.locator(t("vt-chip-menu")).tap();
+    await tab("people").tap();
+    await page.locator(".vt-index-art img").first().waitFor();
+    await tab("items").tap();
+    await tab("status").tap();
+    await page.locator(".vt-ember-portrait").waitFor();
+    await tab("agenda").tap();
+    await page.locator(t("sheet-menu-cover")).waitFor();
+    // メニューを閉じるまで保留。上限直前のミントは2点分のうち1点だけ入る。
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { gainFlavorExperience } = await import("./js/core/flavor-mastery.js");
+      const { notifyMastery } = await import("./js/core/mastery-notice.js");
+      state.flavorMastery = { lemon: 5, mint: 59 };
+      const mix = { lemon: 6, mint: 6 };
+      notifyMastery(gainFlavorExperience(state, mix, 4, DB.flavorById), mix);
+      window.rewardLog = [];
+      const host = document.querySelector(".vt-affinity-layer");
+      new MutationObserver(() => {
+        const card = host.querySelector(".vt-reward");
+        if (!card || card.dataset.logged) return;
+        card.dataset.logged = "1";
+        rewardLog.push([card.dataset.kind, card.getAttribute("aria-label"), card.querySelector(".vt-ink-stars")?.textContent,
+          card.querySelector("[data-product-art]")?.dataset.productArt, card.classList.contains("special"),
+          getComputedStyle(card).pointerEvents, host.querySelectorAll(".vt-reward").length, card.textContent]);
+      }).observe(host, { childList: true });
+    });
+    assert.equal(await page.locator(".vt-reward").count(), 0);
+    await page.locator(t("vt-a")).tap();
+    await waitScene(page, "map");
+    await page.evaluate(async () => {
+      const { gainExp, totalExpFor } = await import("./js/core/growth.js");
+      gainExp(totalExpFor(10), { silent: true });
+    });
+    await page.waitForFunction(() => rewardLog.length === 3 && !document.querySelector(".vt-reward"), null, { timeout: 15000 });
+    const rows = await page.evaluate(() => rewardLog);
+    assert.deepEqual(rows.map(r => r[0]), ["mastery", "mastery", "level"]);
+    assert.deepEqual(rows.map(r => r[4]), [false, true, true]);
+    assert.deepEqual(rows[0].slice(2, 4), ["★★☆☆☆", "lemon"]);
+    assert.deepEqual(rows[1].slice(2, 4), ["★★★★★", "mint"]);
+    assert.match(rows[0][1], /熟練度アップ \+2/);
+    assert.match(rows[1][1], /熟練度アップ \+1/);
+    assert.match(rows[2][1], /Lv\.1 → Lv\.10.*火種/);
+    assert.doesNotMatch(JSON.stringify(rows), /葉の持ち|熱の合わせ方|適温|分かった/);
+    assert(rows.every(row => row[5] === "none" && row[6] === 1));
+    await assertStageParked(page);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("menu-folds-and-equipment", async page => {
     const saved = await page.evaluate(async () => {
       const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
@@ -3076,7 +3128,10 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater" });
     await waitScene(page, "craft");
+    await page.locator(t("vt-craft-intro-skip")).tap();
+    assert(await page.locator(t("vt-craft-intro")).isHidden(), "a tap in the middle skips the whole opening");
     await page.locator(t("vt-craft-tut")).waitFor();
+    assert.equal(await page.locator(t("vt-craft-tut")).getAttribute("data-index"), "1", "skipping does not also advance the guide");
     await assertNoWorkerScene(page);
     await finishSpots(page);
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
@@ -3281,7 +3336,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-plus-" + last.id)).tap();
   }, { ...TALL, pageEntry: entry });
 
-  // #4841: 作りパートに入る時の導入（一台に一度・操作を塞がない）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
+  // #4841: 作りパートに入る時の導入（一台に一度・全画面・タップでスキップ）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
   // 太い葉の名前、葉を足す時の控えめな音（減らす時は今までどおりのクリック）。
   await check("craft-mix-intro-bubble-and-shelf", async page => {
     await waitScene(page, "title");
@@ -3293,7 +3348,17 @@ await suite("look_vertical", async (check) => {
       setup: { orderFlavorIds: ["lemon", "mint", "double_apple", "orange", "blueberry", "strawberry"] } });
     const intro = page.locator(t("vt-craft-intro"));
     await intro.waitFor();
-    assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the intro never blocks a tap");
+    assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the artwork passes taps to the skip button");
+    assert.deepEqual(await intro.evaluate(node => [
+      node.querySelector(".vtc-intro-kicker").textContent,
+      node.querySelector(".vtc-intro-word").textContent,
+      node.querySelectorAll(".vtc-intro-word span").length,
+      node.querySelector(".vtc-intro-hero").src.endsWith("/ui/vertical-craft/hajime-start.jpg"),
+    ]), ["SHISHA MAKE", "START", 5, true]);
+    assert.deepEqual(await intro.evaluate(node => {
+      const art = node.querySelector(".vtc-intro-title"), hero = node.querySelector("img");
+      return [art.offsetWidth === node.clientWidth, art.offsetHeight === node.clientHeight, hero.offsetHeight > node.clientHeight * .8];
+    }), [true, true, true], "the opening fills the crafting scene and the portrait occupies most of its height");
     await page.locator(t("vt-craft-tut")).waitFor();
     const bubble = await page.evaluate(() => {
       const coach = document.querySelector('[data-test="vt-craft-tut-coach"]').getBoundingClientRect();
@@ -3772,6 +3837,8 @@ await suite("look_vertical", async (check) => {
 
   /** 外枠のボタンを長押しする（pointerdown → 待つ → pointerup）。during は押している間に確かめる関数。 */
   async function holdShell(page, id, ms, during = null) {
+    // 座標で長押しする場合も、画面にボタンが見えてから押す。
+    await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
     const box = await page.locator(t(id)).boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();

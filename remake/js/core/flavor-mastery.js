@@ -34,8 +34,11 @@ export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = tr
   s.flavorMastery ||= {};
   return Object.entries(families).map(([id, g]) => {
     const before = masteryLevel(s, id, flavors);
-    s.flavorMastery[id] = Math.min(MASTERY_MAX_XP, Math.round((masteryXp(s, id, flavors) + budget * g / total) * 1000) / 1000);
-    return { id, before, level: masteryLevel(s, id, flavors) };
+    const xp = masteryXp(s, id, flavors);
+    s.flavorMastery[id] = Math.min(MASTERY_MAX_XP, Math.round((xp + budget * g / total) * 1000) / 1000);
+    // 配分、心得の倍率、上限を反映した実際の加算分。通知では再計算しない。
+    const delta = Math.round((s.flavorMastery[id] - xp) * 1000) / 1000;
+    return { id, before, level: masteryLevel(s, id, flavors), delta };
   });
 }
 // 旧版では同じ人の味の話が複数回に分かれていた。第4回へ移した後も、
