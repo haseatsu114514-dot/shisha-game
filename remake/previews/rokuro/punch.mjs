@@ -47,10 +47,13 @@ function dryBowl(form, scale, chimney) {
       slope: -24 * Math.min(1, d / floor) - 37 * wall + 75 * rim + 47 * edge + 86 * side,
     };
   });
+  const maxR2 = (RADIUS + 0.5) * (RADIUS + 0.5);
   for (let y = -MID; y < MID; ++y) {
+    const y2 = y * y;
     for (let x = -MID; x < MID; ++x) {
-      const d = Math.sqrt(x * x + y * y);
-      if (d > RADIUS + 0.5) continue;
+      const d2 = x * x + y2;
+      if (d2 > maxR2) continue;
+      const d = Math.sqrt(d2);
       // 一画素ごとに砂の細かな明暗と挽き目のずれを出す。
       seed = Math.imul(seed, 1664525) + 1013904223 | 0;
       const r = d + (x * y * 0.000018 + x * 0.002 + (seed & 127) / 256) * (1 - smooth(inner, RADIUS, d));

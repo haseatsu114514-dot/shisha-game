@@ -53,16 +53,15 @@ function frameSvg() {
  */
 export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   // 題の札。ロゴの絵（tk_logo）が届いていれば、CSS が絵を出して字を見えなくする（字は残る）。
-  // タイトルの札は、絵の時は読み上げで題を読む（role="img"）。演出の札は飾りなので読み上げない。
-  const plate = (extra = "", attrs = { "aria-hidden": "true" }) => el(`div.tt-logo${extra}`, attrs, [
+  // タイトルの札は、絵の時は読み上げで題を読む（role="img"）。ロゴは二重出現・重なりを防ぐため1つだけ置く。
+  const logo = el("div.tt-logo", hasUi("tk_logo") ? { role: "img", "aria-label": title } : { "aria-hidden": "true" }, [
     el("i.tt-logo-ear.l"), el("i.tt-logo-ear.r"), el("i.tt-logo-paw"),
     el("b.tt-logo-title", { text: title }), el("small.tt-logo-roman", { text: roman }),
   ]);
-  const logo = plate("", hasUi("tk_logo") ? { role: "img", "aria-label": title } : { "aria-hidden": "true" });
   const frame = el("div.tt-frame", { "aria-hidden": "true", html: frameSvg() });
-  const card = reduced ? null : el("div.tt-intro-card", [plate(".tt-logo-card")]);
+  const flapL = reduced ? null : el("i.tt-intro-flap.l");
   const intro = reduced ? null : el("div.tt-intro", { "aria-hidden": "true", dataset: { test: "tetsuko-intro" } }, [
-    el("i.tt-intro-flap.l"), el("i.tt-intro-flap.r"), el("i.tt-intro-tape"), card,
+    flapL, el("i.tt-intro-flap.r"), el("i.tt-intro-tape"),
   ]);
   let timers = [], host = null, ended = !intro, onIntroEnd;
 
@@ -71,20 +70,10 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
     if (ended) return;
     ended = true;
     if (host) host.dataset.intro = "";
-    intro.remove();
+    intro?.remove();
     const callback = onIntroEnd;
     onIntroEnd = null;
     callback?.();
-  }
-  // 真ん中の題が、タイトルの札の位置へ収まる（札の位置は字の幅で変わるので、出した後に測る）。
-  function aim() {
-    if (!host || !card) return;
-    const box = host.getBoundingClientRect(), at = logo.getBoundingClientRect();
-    const k = box.width / host.offsetWidth;
-    if (!k || !at.width) return;
-    const cx = (at.left - box.left + at.width / 2) / k, cy = (at.top - box.top + at.height / 2) / k;
-    card.style.setProperty("--tt-to-x", `${Math.round(cx - intro.offsetWidth / 2)}px`);
-    card.style.setProperty("--tt-to-y", `${Math.round(cy - intro.offsetHeight * 0.46)}px`);
   }
   return {
     nodes: [logo, frame, intro].filter(Boolean),
@@ -93,13 +82,11 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
       host = screen;
       if (ended) { onComplete?.(); return; }
       onIntroEnd = onComplete;
-      aim();
       // 箱の音は演出が実際に始まってから（幕の後ろで待たされた時に先に鳴らない）。
-      card.addEventListener("animationstart", () => {
-        aim();
+      flapL.addEventListener("animationstart", () => {
         timers.push(setTimeout(() => SE.pour?.(), TAPE_SE_MS), setTimeout(end, INTRO_MS));
       }, { once: true });
-      card.addEventListener("animationend", end, { once: true });
+      flapL.addEventListener("animationend", end, { once: true });
       timers.push(setTimeout(end, INTRO_FALLBACK_MS));
     },
     stop() {
