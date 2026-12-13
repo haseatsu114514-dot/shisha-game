@@ -9,7 +9,7 @@ import { chapterTalkDue, afterChapterVisitDue, naruRiftActive, hasContact } from
 import { bondAfterNext } from "../core/bond-after.js";
 import { dubaiTripStatus } from "../chapters/ch5-travel.js";
 import { noorCallId } from "../chapters/ch5-noor-calls.js";
-import { hiyoriFinaleReady } from "../core/hiyori-route.js";
+import { hiyoriFinaleReady, hiyoriEventStatus } from "../core/hiyori-route.js";
 import { shisharkOpen } from "../core/affinity-stages.js";
 
 const meetingPlace = {
@@ -149,8 +149,9 @@ function friendHint(id) {
 // あげはは第5章のMELTY PUFFで、♥3の問いと告白の続きを読める（RMC03。chapters/ch5-shops.js）。
 // ましろは第5章の東京の mukai で、問い・締めくくり・休日のお茶の続きを読める（RMC05。chapters/ch5-tokyo.js）。
 // ひよりは、tonariで再会した後なら、第5章の夜のtonariの相席で続きを読める（RMC04。daily/hiyori.js の hiyoriChapterFiveStep）。
+// 再会より前も、スミさんの話・地元の夜の店の相席・スミさんのLIMEから再会へ進める（RMC06。daily/hiyori.js の hiyoriShopLocation）。
 const pastRoute = id => state.chapter === 4 && ["ageha", "mashiro"].includes(id)
-  || state.chapter === 5 && (id === "master_hookah" || id === "hiyori" && !state.flags._hiyori_tonari_return_done);
+  || state.chapter === 5 && id === "master_hookah";
 const HIYORI_CH5_SEAT = "夜のtonariで「ひよりと相席する」と";
 
 /** 好感度と恋愛の方向、成立済みの関係を分けて案内する（読み取り専用）。 */
@@ -207,6 +208,9 @@ export function relationshipStatus(id) {
   // 後発キャラは現在の物語の範囲で案内し、未接続の告白を約束しない。
   if (id === "hiyori") {
     if (lv >= 3 && affinityGateWaiting(id)) return summary("choice", "スミさんとの再会待ち", "スミさんのLIMEを読んで、夜のtonariで再会しよう。");
+    // 第5章のtonariでの再会より前（RMC06）。スミさんにまだ話していなければtonariで、話した後は地元の夜の店で相席する
+    if (state.chapter === 5 && !state.flags._hiyori_tonari_return_done) return summary("neutral", "交流中",
+      hiyoriEventStatus("sumi_message") === "ready" ? "tonariで「スミさんと話す」と、ひよりの話を聞ける。" : "夜の地元の店で、仕事帰りのひよりと相席できることがある。");
     const q = bondQuestion(id);
     const script = DB.dialogues[q?.dialogue];
     if (!script?.lines?.length || script.metadata?.preview_only) {
