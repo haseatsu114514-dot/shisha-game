@@ -22,6 +22,9 @@ for (const ch of CHAPTERS) {
 
   // つむぎの締めくくりを本筋の応募前に待たせるゲート（bonds.finaleDue）: 旧 `(state.chapter || 1) === 1` と同じ。
   assert.equal(chapterFeatureEnabled(ch || 1, "tsumugiContestGate"), (ch || 1) === 1, `tsumugi: ${label}`);
+
+  // サメちゃんの恋愛の入口（最後の問い）は第2〜4章（#5293・SMC05。第4章は出発前の準備期間）。第5章は全員共通で開かない。
+  assert.equal(chapterFeatureEnabled(ch, "samechanRomance"), [2, 3, 4].includes(ch), `samechan: ${label}`);
 }
 
 // 文字列や未定義の章を開放しない（開くのは限定した章だけ）。
@@ -36,5 +39,6 @@ assert.equal(chapterFeatureEnabled(2, "rioHomeOuting"), true);
 assert.equal(chapterFeatureEnabled(3, "rioHomeOuting"), false);
 assert.equal(chapterFeatureEnabled(1, "tsumugiContestGate"), true);
 assert.equal(chapterFeatureEnabled(2, "tsumugiContestGate"), false);
+assert.equal(chapterFeatureEnabled("4", "samechanRomance"), false);
 
 console.log("chapter_feature_gates_2035: ok");
