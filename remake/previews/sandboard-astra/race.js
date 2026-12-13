@@ -24,10 +24,10 @@ export const SPEED = Object.freeze({
 // PERFECTなら最初の着地だけで25%に届く。0.85 × (0.05 + 0.25) = 0.255。
 export const BOOST = Object.freeze({ ...BASE_BOOST, perfect: .25 });
 export const FLOW = Object.freeze({ ...BASE_FLOW, cap: 53, accel: 60 });
-export const SPIN = Object.freeze({ ...BASE_SPIN, rate: 2, finishRate: 4.2 });
+export const SPIN = Object.freeze({ ...BASE_SPIN, rate: 2, finishRate: 4.2, tolerance: .14 });
 export const JUMP = Object.freeze({
   ...BASE_JUMP, bigHeight: 2.85, speedHeight: 1.35, hopHeight: 1.42, hopSpeedHeight: .58,
-  bigAir: 1.36, hopAir: .72, bumpWindow: .4, bumpGrace: .16,
+  bigAir: 1.36, hopAir: .72, goodWindow: .75, bumpWindow: .4, bumpGrace: .16,
 });
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
@@ -72,9 +72,10 @@ export function chargeBoost(g, amount) {
 }
 const earn = (g, value) => chargeBoost(g, value * g.chargeRate * CHARGE);
 
+// 岩による転倒直後は、25%以上での通常立て直しに加え、25%未満でも0でなければ残量を全消費して立て直せる。
 export function canRecover(g) {
   return !g.finished && g.fallReason === "rock" && g.fallT > 0 && g.preFallGauge > 0
-    && g.t - g.fallAt <= recoverWindow(g);
+    && g.t - g.fallAt <= recoverWindow(g) + 1e-9;
 }
 
 export function boost(g) {
@@ -88,6 +89,7 @@ export function boost(g) {
     g.falls--;
     g.fallReason = null;
     g.fallT = 0;
+    g.preFallGauge = 0;
     g.stats.recoveries++;
   }
   g.stats.boosts++;
@@ -212,7 +214,8 @@ function land(g, remaining = Infinity) {
   g.landedAt = g.t;
   if (airKind !== "big") return notify(g, "land", { grade: airKind });
   const half = Math.round(2 * Math.abs(rot));
-  if (Math.abs(Math.abs(rot) - half / 2) > SPIN.tolerance) {
+  const spinError = Math.abs(Math.abs(rot) - half / 2);
+  if (spinError > SPIN.tolerance) {
     g.stats.spinFalls++;
     return fall(g, "spin");
   }
@@ -223,7 +226,9 @@ function land(g, remaining = Infinity) {
     g.stats.bestTrick = Math.max(degrees, g.stats.bestTrick);
     score(g, "trick", SPIN.points[Math.min(half, SPIN.points.length - 1)], g.lastTrick);
   }
-  const grade = remaining <= JUMP.landingWindow ? "perfect" : remaining <= JUMP.goodWindow ? "good" : "plain";
+  // パーフェクト基準（残り時間 <= landingWindow かつ 回転誤差 <= BASE_SPIN.tolerance）は据え置き、通常着地・GOOD の許容幅のみ広げる。
+  const grade = remaining <= JUMP.landingWindow && spinError <= BASE_SPIN.tolerance ? "perfect"
+    : remaining <= JUMP.goodWindow ? "good" : "plain";
   g.stats[grade]++;
   earn(g, BOOST.land + half * BOOST.trickPerHalf + (BOOST[grade] || 0));
   const detail = { grade, gaugeGained: g.gauge - gauge };
