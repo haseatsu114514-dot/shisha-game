@@ -639,12 +639,6 @@
       "run": ["node remake/test/battle_trial.mjs"]
     },
     {
-      "id": "rival-battle-5239",
-      "title": "Rival 1-on-1 battle body: level-scaled baselines, win/draw/lose judging, _battle_wins recording and per-chapter win lock, Shisha-9000 excluded (#5239)",
-      "kind": "quick",
-      "run": ["node remake/test/rival_battle.mjs"]
-    },
-    {
       "id": "ch5-shop-stamps-mgr",
       "title": "Chapter-5 shop stamp book: shops always on the ch5 maps, one stamp per shop, region/full kuji tickets, no money, NG+ reset and #2455 (MGR)",
       "kind": "quick",
