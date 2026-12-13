@@ -145,7 +145,8 @@ assert.deepEqual(releases, [true, true, false]);
 stateModule.setExport("state", s);
 console.log(`PASS board screen: ${originalNodes.length} selections preserve DOM; light saves at once, no undo/decide, check badge; no full-board filters`);
 
-// #3119: the detail and target use the same payment, chapter and cap rules as paymentFor (white for plain nodes, colors for gates: SBD169).
+// #3119: the detail uses the same payment, chapter and cap rules as paymentFor (white for plain nodes, colors for gates: SBD169).
+// 目標システムは 2026-12-13 の改修で廃止。道は「灯す」で1マスずつ進める
 const openScenario = async () => {
   const done = screen.namespace.openBoard({ place: "kannon" });
   await new Promise(r => setImmediate(r));
@@ -157,9 +158,9 @@ const closeScenario = async done => {
   root.querySelector('[data-test="board-close"]').click();
   await done;
 };
-const targetLine = () => root.querySelector('[data-test="board-target-line"]').textContent;
 const stateLine = () => root.querySelector(".gb-p-state").textContent;
 const whiteFire = () => Number(root.querySelector('[data-test="board-wallet"]').querySelector(".k-any").querySelector("b").textContent);
+const lightSelected = () => root.querySelector('[data-test="board-light"]').click();
 
 Object.assign(g, { nodes: [], paid: {}, hidane: { any: 0, body: 2, sense: 0, wisdom: 0 }, earned: 2, target: null, ringsOpen: 1 });
 s.chapter = 1;
@@ -170,44 +171,50 @@ assert.match(stateLine(), /火種があと1つ要る。色の火は色のマス�
 assert.doesNotMatch(stateLine(), /あと-/);
 await closeScenario(scenario);
 
-Object.assign(g, { nodes: [], paid: {}, hidane: { any: 20, body: 0, sense: 0, wisdom: 0 }, earned: 20, target: "K07" });
+// 道を1マスずつ灯して色のマスまで進む。色の火が無いと色のマスで止まる
+Object.assign(g, { nodes: [], paid: {}, hidane: { any: 20, body: 0, sense: 0, wisdom: 0 }, earned: 20, target: null });
 s.chapter = 2;
 scenario = (await openScenario()).done;
-// 「空気を読む」は v14（SBD149）で色の台座のすぐ隣へ（人のマスと入れ替え）: 紋から 能力3＋色のマス1＋スキル5＝火種9
-assert.match(targetLine(), /火種9・色のマス1（色火あと1）/);
-root.querySelector('[data-test="board-towards"]').click();
-assert.deepEqual(["B3", "B6", "B9"].map(id => button(id).dataset.status), ["unlocked", "unlocked", "unlocked"], "「目標まで灯す」 lights the path at once");
-assert.deepEqual(g.nodes, ["B3", "B6", "B9"], "The paid path is committed at once and stops before the gate");
+for (const id of ["B3", "B6", "B9"]) { button(id).click(); lightSelected(); }
+assert.deepEqual(g.nodes, ["B3", "B6", "B9"], "「灯す」 lights one square at a time along the path");
 assert.equal(whiteFire(), 17);
-assert.match(targetLine(), /火種6・色のマス1（色火あと1）・次は色火が足りない/);
-await closeScenario(scenario);
-scenario = (await openScenario()).done;
-assert.equal(whiteFire(), 17);
-assert.match(targetLine(), /火種6・色のマス1（色火あと1）/);
+button("BG1").click();
+assert.match(stateLine(), /色の火（紅火・蒼火・翠火）が要る/, "The gate stops without colored fire");
 await closeScenario(scenario);
 
 s.chapter = 1; g.ringsOpen = 1;
 scenario = (await openScenario()).done;
 // 盤は章で閉じない（SBD159）: 第1章でも「結界の先」にはならず、足りないのは色の火だけ
-assert.match(targetLine(), /火種6・色のマス1（色火あと1）・次は色火が足りない/);
+button("BG1").click();
+assert.match(stateLine(), /色の火（紅火・蒼火・翠火）が要る/);
 assert.equal(root.querySelector('[data-test="board-wall"]'), null, "結界の錠は描かない");
 await closeScenario(scenario);
 
-Object.assign(g, { nodes: [], paid: {}, hidane: { any: 20, body: 0, sense: 2, wisdom: 0 }, earned: 20, target: "M-S2" });
-s.chapter = 2; s.met.adam = true; s.affinity.adam = 0;
+// ライバルのマスは1対1の勝利で開く（2026-12-13 の改修）。好感度は見ない
+Object.assign(g, { nodes: [], paid: {}, hidane: { any: 20, body: 0, sense: 2, wisdom: 0 }, earned: 20, target: null });
+s.chapter = 2; s.met.adam = true; s.affinity.adam = 0; delete s.flags._battle_wins;
 scenario = (await openScenario()).done;
-root.querySelector('[data-test="board-towards"]').click();
-assert.match(targetLine(), /次は♥が足りない/);
+root.querySelector('[data-test="board-tab-sense"]').click();
+button("M-S2").click();
+assert.match(stateLine(), /adamと1対1のバトルで勝つ/); // この検査の displayName は id のまま返す
 await closeScenario(scenario);
-
-Object.assign(g, { nodes: ["B3", "B6", "B9"], paid: { B3: { any: 1 }, B6: { any: 1 }, B9: { any: 1 } },
-  hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: growth.BOARD_TOTAL, target: "K07" });
+s.flags._battle_wins = { adam: true };
 scenario = (await openScenario()).done;
-assert.match(targetLine(), /色のマス1（火種も可）/);
+root.querySelector('[data-test="board-tab-sense"]').click();
+button("M-S2").click();
+assert.doesNotMatch(stateLine(), /バトルで勝つ/, "After the win the battle lock is gone");
+await closeScenario(scenario);
+delete s.flags._battle_wins;
+
+// 上限に届いた後は、色のマスも火種で灯せる
+Object.assign(g, { nodes: ["B3", "B6", "B9"], paid: { B3: { any: 1 }, B6: { any: 1 }, B9: { any: 1 } },
+  hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: growth.BOARD_TOTAL, target: null });
+scenario = (await openScenario()).done;
 button("BG1").click();
 assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は、火種でも灯せる/);
 assert.equal(root.querySelector('[data-test="board-light"]').textContent, "灯す（火種1）");
-button("K07").click(); root.querySelector('[data-test="board-towards"]').click();
+lightSelected();
+button("K07").click(); lightSelected();
 assert.equal(button("K07").dataset.status, "unlocked", "The capped white fire crosses the gate");
 assert.equal(g.paid.BG1?.any, 1, "Capped: the gate was paid with white fire");
 await closeScenario(scenario);
@@ -229,21 +236,20 @@ button("B3").click();
 assert.equal(button("B3").dataset.status, "available");
 assert.match(stateLine(), /火種1で払う/, "Plain nodes are paid with white fire");
 await closeScenario(scenario);
-console.log("PASS board payment display: no negative shortage, target color/stop reason, path lit at once, chapter/lesson locks, capped gate, spare color folds to white");
+console.log("PASS board payment display: no negative shortage, gate stop reason, one-by-one lighting, chapter/rival locks, capped gate, spare color folds to white");
 
-// 経路は同じ replay 結果だけで共有し、次の描き直しには持ち越さない。
-Object.assign(g, { nodes: [], paid: {}, hidane: { any: 100, body: 10, sense: 10, wisdom: 10 }, earned: 130, target: "K03", ringsOpen: 5, seenRing: 5 });
+// 経路: 選ぶだけでは計算しない（盤の DOM を保つ）。遠いマスの案内は右のパネルの文章で出す（2026-12-13 の改修で目標表示を廃止）
+Object.assign(g, { nodes: [], paid: {}, hidane: { any: 100, body: 10, sense: 10, wisdom: 10 }, earned: 130, target: null, ringsOpen: 5, seenRing: 5 });
 s.chapter = 5;
 const lookupsBefore = routeLookups;
 scenario = await openScenario();
 assert.equal(button("K03").dataset.status, "far");
-assert.equal(routeLookups, lookupsBefore + 1, "Target line and selected detail share the same route");
+button("K03").click();
 for (let i = 0; i < 10; i++) button("K03").click();
-assert.equal(routeLookups, lookupsBefore + 1, "Repeated inspection reuses the rendered view's route");
-root.querySelector('[data-test="board-target"]').click();
-assert.equal(routeLookups, lookupsBefore + 2, "A fresh replay must recompute, even for the same destination");
+assert.equal(routeLookups, lookupsBefore, "Selection alone does not compute routes (the board DOM is preserved)");
+assert.match(stateLine(), /まだ道がつながっていない/, "A far square is explained in words, not with a target line");
 await closeScenario(scenario);
-console.log("PASS board route cache: shared target/detail, repeated selection and new-view invalidation");
+console.log("PASS board route: no route computation on selection; far squares explained in the panel");
 
 // #1801 U2: 同じ効き目（蒸らしのメンタル回復。craft/steam.js の refreshEffect は OR で判定）を持っている時は、
 // まだ灯していない方の右のパネルに「重ねても増えない」と出す。数字・火種は変えない。

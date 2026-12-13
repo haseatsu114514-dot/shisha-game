@@ -161,28 +161,28 @@ await suite("growth-fx", async (check) => {
       await page.evaluate(async () => {
         const g = await import("./js/core/growth.js"), gr = g.ensureGrowth();
         __remake.state.flags._board_starter_given = true; __remake.state.flags._board_tutorial_done = true;
-        Object.assign(gr, { hidane: { any: 20, body: 2, sense: 0, wisdom: 0 }, earned: 22, target: "K07" });
+        Object.assign(gr, { hidane: { any: 20, body: 2, sense: 0, wisdom: 0 }, earned: 22 });
         window.boardDone = g.openGrowthBoard({ place: "kannon" });
       });
       const board = page.locator(t("growth-board"));
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
-      // 近い目的地: 3つまで。まだ分からない人のマスは出さない
+      // 近くのスキル: 3つまで。まだ分からない人のマスは出さない
       await page.locator(t("board-node-K07")).evaluate((node) => node.blur());
       await tap(t("board-tab-sense"));
       const goals = page.locator(`${t("board-goals")} .gb-goal`);
       assert.equal(await goals.count(), 3);
-      // 行は絵・短い名前・火種の粒と数だけ。長い名前（誰のスキルか・あと火種いくつ）は説明（title）と読み上げに残す
+      // 行は絵と短い名前だけ。長い名前（誰のスキルか）は説明（title）と読み上げに残す
       const names = await goals.locator(".gb-goal-name").allInnerTexts(), titles = await goals.evaluateAll((rows) => rows.map((row) => row.title));
       assert(names.includes("蒸らしアタック") && titles.some((title) => /スミさんのスキル「蒸らしアタック」/.test(title)), `会っている人の近い授業が出る: ${names} / ${titles}`);
       assert(![...names, ...titles].some((name) => /？？？|龍の煙|炭の声/.test(name)), `伏せている中身は出さない: ${names} / ${titles}`);
       assert.equal(await goals.locator(".gb-goal-icon").count(), 3, "どの行にも絵");
-      assert.equal(await goals.locator(".gb-goal-cost").count(), 3, "どの行にも火種の粒か「今」");
+      assert.equal(await goals.locator(".gb-goal-cost").count(), await goals.locator(".gb-goal.ready").count(), "今灯せる行にだけ「今」が出る（火種の数は出さない。2026-12-13 の改修）");
       await assertFits(page, t("board-goals"));
-      // 右の横棒はアイコン・棒・数字だけ。押すと名前と合計が一行で出て、もう一度押すと閉じる（SBD117）
-      assert.deepEqual(await page.locator(`${t("board-bars")} .gb-bar-sum`).allInnerTexts(), ["＋0%", "＋0%", "−0%", "＋0", "＋0%", "＋0pt"], "どの能力にも符号つきの短い数字");
+      // 右の横棒はアイコンと棒だけ（数字は出さない。2026-12-13 の改修）。押すと名前と説明が一行で出て、もう一度押すと閉じる（SBD117）
+      assert.equal(await page.locator(`${t("board-bars")} .gb-bar-sum`).count(), 0, "横棒に数字は出さない");
       assert.equal(await page.locator(t("board-bar-note")).count(), 0);
       await tap(t("board-bar-heat"));
-      assert.match(await page.locator(t("board-bar-note")).innerText(), /火加減[\s\S]*炭焼き・熱管理のジャスト帯 ＋0%/);
+      assert.match(await page.locator(t("board-bar-note")).innerText(), /火加減[\s\S]*ちょうどいい熱に当てやすくなる/);
       await assertFits(page, t("board-bar-note"));
       await tap(t("board-bar-heat"));
       assert.equal(await page.locator(t("board-bar-note")).count(), 0);
@@ -212,8 +212,8 @@ await suite("growth-fx", async (check) => {
       assert(perks.every(([key, name, text]) => key && name && text), `どの能力にも名前と一言がある: ${JSON.stringify(perks)}`);
       // 人のマスのページ（SBD140・SBD155・SBD163）: ながれの3手順と、札の下の印4つ（相談は無くした）
       await tap(t("board-help-tab-lesson"));
-      assert.deepEqual(await help.locator(".gh-row .gh-text b").allInnerTexts(), ["出会う", "♥5まで仲良くなる", "盤で灯す", "仲良くなる途中", "あとは♥だけ", "あとは道だけ", "今灯せる"]);
-      assert.deepEqual(await help.locator(".gh-tag").allInnerTexts(), ["♥4/5", "あと♥1", "♥達成", "今"]);
+      assert.deepEqual(await help.locator(".gh-row .gh-text b").allInnerTexts(), ["出会う", "♥5まで仲良くなる", "盤で灯す", "ライバルは勝負", "条件の見方", "今灯せる"]);
+      assert.deepEqual(await help.locator(".gh-tag").allInnerTexts(), ["今"]);
       for (const id of ["flow", "fire", "kinds", "lesson", "perks", "states", "how", "rules"]) {
         await tap(t(`board-help-tab-${id}`));
         await assertFits(page, t("board-help-pages"));
@@ -239,7 +239,8 @@ await suite("growth-fx", async (check) => {
       await page.locator(`${t(near)}.s-unlocked`).waitFor();
       assert.equal(await page.evaluate(async (id) => (await import("./js/core/state.js")).peekSave()?.growth?.nodes?.includes(id) ?? null, nearId), true, "選んだマスをもう一度押すと灯り、その場で保存される");
       await page.locator(".gb-fx .gfx-pop").first().waitFor({ state: "attached" });
-      assert.match(await page.locator(".gb-fx .gfx-pop").first().innerText(), /[＋−][\d.]+%?/, "マスから獲得の数字が昇る");
+      const popText = await page.locator(".gb-fx .gfx-pop").first().innerText();
+      assert(popText.trim().length > 0 && !/\d/.test(popText), `マスから獲得の名前が昇る（数字は出さない。2026-12-13 の改修）: ${popText}`);
       assert.match(await page.locator(`${t("growth-board")} > .gfx-pop`).first().innerText(), /^−1$/, "財布から払った数が昇る");
       const face = await page.locator(`${t(near)} .gb-face`).evaluate((node) => { const cs = getComputedStyle(node); return { bg: cs.backgroundColor, glow: cs.boxShadow }; });
       assert(face.glow !== "none", `灯したマスは火の入った面: ${JSON.stringify(face)}`);
@@ -247,9 +248,8 @@ await suite("growth-fx", async (check) => {
       assert.equal(await page.locator(t("board-reset")).count(), 0, "「取り消す」は無い");
       await page.waitForFunction(() => !document.querySelector(".gfx-fly, .gfx-pop"));
 
-      // 目標（空気を読む）まで灯す: 火種が飛び、盤の中に光が出る。道のマスはその場で灯る
-      await tap(t("board-node-K07"));
-      await tap(t("board-towards"));
+      // 空気を読むまで、道を1マスずつ灯す: 火種が飛び、盤の中に光が出る。道のマスはその場で灯る
+      for (const id of ["B3", "B6", "B9", "BG1", "K07"]) { await tap(t(`board-node-${id}`)); await tap(t(`board-node-${id}`)); }
       await page.locator(".gb-fx .gfx-ring").first().waitFor({ state: "attached" });
       // 「空気を読む」は v14（SBD149）で色のマスのすぐ隣: 能力3＋色のマス1＋スキル1
       for (const id of ["B3", "B6", "B9", "BG1", "K07"]) assert.equal(await page.locator(`${t(`board-node-${id}`)}.s-unlocked`).count(), 1, `紋から K07 まで5マス（${id}）`);
@@ -264,8 +264,9 @@ await suite("growth-fx", async (check) => {
       await banner.waitFor();
       assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).peekSave()?.growth?.nodes?.includes("K07") ?? null), true, "演出の前に保存済み");
       assert.match((await banner.innerText()).replace(/\s+/g, ""), /^LIGHTUP火を6つ灯した/);
-      const rows = await banner.locator(".gfx-banner-row").evaluateAll((nodes) => nodes.map((node) => [node.querySelector("em").textContent, node.querySelector(":scope > b").textContent]));
-      assert(rows.length >= 2 && rows.every(([name, value]) => name && /^[＋−][\d.]+%?$/.test(value)), `増えた能力を名前と数で: ${JSON.stringify(rows)}`);
+      const rows = await banner.locator(".gfx-banner-row").evaluateAll((nodes) => nodes.map((node) => node.querySelector("em").textContent));
+      assert(rows.length >= 2 && rows.every((name) => name), `増えた能力を名前と横棒ゲージで: ${JSON.stringify(rows)}`);
+      assert.equal(await banner.locator(".gfx-banner-row .gfx-banner-gauge").count(), rows.length, "増えた能力は横棒ゲージで見せる（数字は出さない）");
       await assertFits(page, ".gfx-banner");
       await banner.dispatchEvent("pointerdown");
       const cutin = page.locator(t("board-cutin"));
@@ -281,7 +282,7 @@ await suite("growth-fx", async (check) => {
       await cutin.dispatchEvent("pointerdown");
       await board.waitFor({ state: "detached" });
       const result = await page.evaluate(async () => ({ lit: (await window.boardDone).map((n) => n.id), g: __remake.state.growth }));
-      assert.equal(result.lit.length, 6, "この盤で灯した6マス（先の1マス＋目標までの5マス）");
+      assert.equal(result.lit.length, 6, "この盤で灯した6マス（先の1マス＋空気を読むまでの5マス）");
       assert(result.lit.includes(nearId) && result.lit.includes("K07") && result.lit.includes("BG1"));
       assert.deepEqual(result.g.hidane, { any: 11, body: 1, sense: 0, wisdom: 0 });
       await page.locator(".gain-card", { hasText: "空気を読む" }).waitFor();
@@ -470,14 +471,14 @@ await suite("growth-fx", async (check) => {
     await page.evaluate(async () => {
       const g = await import("./js/core/growth.js"), gr = g.ensureGrowth();
       __remake.state.flags._board_starter_given = true; __remake.state.flags._board_tutorial_done = true;
-      Object.assign(gr, { hidane: { any: 20, body: 2, sense: 0, wisdom: 0 }, earned: 22, target: "K07" });
+      Object.assign(gr, { hidane: { any: 20, body: 2, sense: 0, wisdom: 0 }, earned: 22 });
       window.cutins = 0;
       new MutationObserver(() => { if (document.querySelector('[data-test="board-cutin"], [data-test="board-commit-banner"], .gfx-ring, .gfx-fly, .gfx-fly-tail, .gfx-spark, .gfx-flash, .gfx-flame, .gfx-pop, .gfx-edge')) window.cutins++; }).observe(document.body, { childList: true, subtree: true });
       window.boardDone = g.openGrowthBoard({ place: "kannon" });
     });
     await page.locator(`${t("growth-board")}[data-art]`).waitFor();
     assert.equal(await page.locator(".gb-embers").evaluate((node) => getComputedStyle(node).display), "none");
-    await page.locator(t("board-towards")).click();
+    for (const id of ["B3", "B6", "B9", "BG1", "K07"]) { await page.locator(t(`board-node-${id}`)).click(); await page.locator(t(`board-node-${id}`)).click(); }
     const started = Date.now();
     await page.locator(t("board-decide")).click();
     await page.locator(t("growth-board")).waitFor({ state: "detached" });

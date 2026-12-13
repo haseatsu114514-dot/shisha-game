@@ -506,8 +506,6 @@ function statusTab(choose, saveOk, seen) {
       : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
     ...(growthEnabled() ? growthCards(select, openBoard, seen) : [statRows(select)]),
     note,
-    openBoard && state.growth?.target ? el("button.dm-btn", { type: "button", text: "目標のマスを開く",
-      dataset: { test: "menu-open-board" }, onclick: () => openBoard("growth-board") }) : null,
   ];
 }
 
