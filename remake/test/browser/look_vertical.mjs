@@ -1962,13 +1962,17 @@ await suite("look_vertical", async (check) => {
     assert(await cue("up").isVisible());
     assert(await cue("left").isVisible());
 
-    await kinds.getByText("清涼", { exact: true }).tap();
+    // 4属性の絞り込み（#5336）。第1章の店でいちばん少ない属性でも3品あり、664pxの高さでは収まらないので、
+    // 標準の844pxで見る。「リラックス」の3品は1画面に収まり、縦のスクロール表示が消える。ラベンダーはミントと同じ1箱¥1,550。
+    await page.setViewportSize(TALL.viewport);
+    await kinds.getByText("リラックス", { exact: true }).tap();
     await page.waitForFunction(() => {
       const list = document.querySelector(".vt-sheet-pane .rs-body");
       return list.scrollHeight <= list.clientHeight + 1;
     });
     await cue("up").or(cue("down")).waitFor({ state: "detached" });
-    await page.locator(t("sheet-buy-mint")).tap();
+    assert.equal(await page.locator(t("sheet-buy-mint")).count(), 0, "the filter hides the other families");
+    await page.locator(t("sheet-buy-lavender")).tap();
     await page.locator(t("sheet-shop-summary")).filter({ hasText: "¥1,550" }).waitFor();
   }, { ...SHORT, pageEntry: entry });
 
@@ -2704,7 +2708,8 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-one-title-call-square-art", async (page) => {
-    // VPN28: 第1章の専用の演出（ch1-title-motion）の間も同じ3段。絵は縦画面用の文字の無い正方形の絵（白地のドット絵）。白地なので後ろのぼかした絵は敷かない
+    // VPN28: 第1章の専用の演出（ch1-title-motion）の間も同じ3段。絵は縦画面用の文字の無い正方形の絵
+    // 2026-12-13 のタイトルコール選別（#5329）で第1章の絵が白地でなくなり、ほかの章と同じく後ろにぼかした絵を敷く（cover.js の TITLE_LIGHT は対象なし）
     // 2026-12-01 オーナー「ロゴの位置とか実際のプレイだと高く感じる」: 第1章もほかの章と同じく、絵を縦の真ん中に、ロゴを絵のすぐ上に付ける
     await waitScene(page, "title");
     await page.evaluate(async () => {
@@ -2729,7 +2734,7 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual([call.en, call.name, call.read], ["CHAPTER 1", "煙がつなぐ街", "Smoke & Ties"]);
     assert.match(call.art, /ch1-title-square\.webp/, "the square art made for the vertical screen (VPN28)");
     assert.equal(call.text, "", "no stray text (such as \"null\") in the call");
-    assert.deepEqual([call.shape, call.tone, call.amb], ["square", "light", false], "no blurred copy of the white art behind");
+    assert.deepEqual([call.shape, call.tone, call.amb], ["square", "dark", true], "the blurred copy behind, like the other chapters' art");
     assert(call.square && call.wide && call.logo > 0, `the full-width square and the logo ${JSON.stringify(call)}`);
     assert(call.centered, `the art sits in the vertical middle like the other chapters ${JSON.stringify(call)}`);
     assert(call.logoGap >= 0 && call.logoGap <= 40, `the logo sits right above the art, not high up in the empty space ${JSON.stringify(call)}`);

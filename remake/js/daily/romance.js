@@ -41,7 +41,8 @@ export function romanceRouteEligible(id) {
   const finale = state.finales?.[id];
   // あげはの告白は日常の帰り道ではなく、第3章の帰郷後（chapters/ch3-romance-entry.js）だけ。
   if (id === "ageha") return false;
-  if (id === "mashiro" && state.chapter !== 3) return false; // 休日のお茶は第3章の寄り道だけ
+  // 休日のお茶は第3章の寄り道と、第5章の東京の mukai から（RMC05・chapters/ch5-tokyo.js）
+  if (id === "mashiro" && ![3, 5].includes(state.chapter)) return false;
   // 恋愛の入口は第5章の終わりまで、全員に開いている（2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」・RMC01。
   // 第5章で初めて届いた締めくくりを友情にしていた既定 B（CHB12・2026-11-02）を撤廃）。第5章で迎えた締めくくりの告白も、地元の夜の帰り道に届く。
   if (id === "hiyori") {
@@ -131,7 +132,7 @@ const gateScene = (id) => ({
 });
 
 // 告白の台本が自分の場面を持つ相手（daily/bonds.js の BOND_FINALES.ownConfession）。夜の帰り道では始めない。
-// ましろは第3章の寄り道（休日の部屋。chapters/ch3-story-wiring.js の confession_mashiro・IR20）だけで告白する。
+// ましろは第3章の寄り道（休日の部屋。chapters/ch3-story-wiring.js の confession_mashiro・IR20）と、第5章の東京の mukai（RMC05）で告白する。
 // ヌールはドバイの砂丘の夕日（chapters/ch4-desert.js の confession_noor・DSR20。第4章と第5章のドバイ）だけで告白する。
 const OWN_CONFESSION_SCENE = Object.freeze(["mashiro", "noor"]);
 const nightWalkConfession = (id) => !OWN_CONFESSION_SCENE.includes(id) && romanceRouteOpen(id);

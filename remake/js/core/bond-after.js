@@ -131,12 +131,11 @@ export const BOND_AFTER_SCENE_IDS = Object.freeze(Object.values(BOND_AFTER)
   .flatMap(item => [...item.scenes.map(scene => scene.id), ...item.shorts]));
 
 /** 締めくくり後の友人交流。友情で締めくくった人と、告白を断って友達のままの人。
- * 恋愛ルートの人は告白を待つ（第5章で迎えた締めくくりも同じ・RMC01）。告白の機会が過ぎた人だけ友人として扱う。 */
+ * 恋愛ルートの人は告白を待つ（第5章で迎えた締めくくりも同じ・RMC01。ましろの休日のお茶も第5章の東京で届く・RMC05）。 */
 export function friendFinaleReached(value, id) {
   const finale = value?.finales?.[id];
   if (!finale || (value.lovers || []).includes(id)) return false;
-  return finale.route === "friend" || !!value.flags?.[`_friend_${id}`]
-    || finale.route === "romance" && id === "mashiro" && value.chapter > 3; // ましろの休日のお茶は東京の大会前だけ
+  return finale.route === "friend" || !!value.flags?.[`_friend_${id}`];
 }
 
 export const bondAfterEligible = (value, id) => !!BOND_AFTER[id] && friendFinaleReached(value, id);

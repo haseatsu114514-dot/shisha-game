@@ -535,9 +535,11 @@
           "text": "あげはは煉瓦の壁にもたれて、深く息を吸った。"
         },
         {
-          "speaker": "ageha",
-          "face": "serious",
-          "text": "昨日の続き。してほしいこと、言う練習"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "after_world",
+          "next_false": "next_day"
         },
         {
           "speaker": "ageha",
@@ -583,7 +585,28 @@
             }
           ]
         }
-      ]
+      ],
+      "branches": {
+        "next_day": [
+          {
+            "speaker": "ageha",
+            "face": "serious",
+            "text": "昨日の続き。してほしいこと、言う練習"
+          }
+        ],
+        "after_world": [
+          {
+            "speaker": "ageha",
+            "face": "serious",
+            "text": "全国のあと、言ったじゃん。してほしいこと、言う練習中って"
+          },
+          {
+            "speaker": "ageha",
+            "face": "normal",
+            "text": "その続き。……ずっと、言うタイミング探してた"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "confession_ageha_accept",

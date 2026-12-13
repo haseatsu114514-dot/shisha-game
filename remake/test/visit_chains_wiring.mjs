@@ -219,6 +219,48 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert((await performTokyoSpot(mukai())).used);
   assert.equal(played.at(-1), "ch5_chain_mashiro_handle_2");
   assert.deepEqual([state.money, state.stamina], [50000, 100]);
+
+  // RMC05: 第3章で着地しなかったましろは、「ましろちゃんと話す」で問い→締めくくり→休日のお茶（告白）を一本ずつ読む。
+  // 判定そのもの（第5章の問い・締めくくり・告白の条件）は affinity_stages.mjs が本物の bonds.js・romance.js で確かめる。
+  {
+    const due = { question: true, finale: false, eligible: false };
+    const calls = [];
+    tokyo.setExport("../daily/bonds.js", "questionVisitDue", id => id === "mashiro" && due.question);
+    tokyo.setExport("../daily/bonds.js", "playQuestionVisit", async (id, options) => { calls.push(["question", id, options.deferSave]); due.question = false; return true; });
+    tokyo.setExport("../daily/bonds.js", "finaleAtVisit", id => id === "mashiro" && due.finale);
+    tokyo.setExport("../daily/bonds.js", "playFinale", async (id, options) => {
+      calls.push(["finale", id, options.deferSave]);
+      due.finale = false; due.eligible = true;
+      state.finales.mashiro = { chapter: 5, route: "romance" };
+      return true;
+    });
+    tokyo.setExport("../daily/romance.js", "romanceRouteEligible", id => id === "mashiro" && due.eligible && !state.lovers.includes("mashiro"));
+    tokyo.setExport("../core/data.js", "loadConfessionDialogue", async () => { DB.dialogues.confession_mashiro = stub("confession_mashiro"); });
+    setState({ chapter: 5, day: 95, slot: 0, money: 50000, stamina: 100, met: { mashiro: true }, finales: {}, lovers: [], owned: [],
+      flags: { _ch2_region: "tokyo", _ch5: { part: "free", read: {} } } });
+    const mukai = () => tokyoSpotsNow().find(entry => entry.id === "ch5_tokyo_mukai");
+    const visit = () => performTokyoSpot(mukai(), { staminaGuard: async () => true });
+    const love = affinity.mashiro || 0;
+    assert.equal(mukai().hasNew?.(), true, "問いが読める間は「！」");
+    assert.equal(tokyo.ns.mashiroBondDue(), "question");
+    assert.deepEqual(plainOf(await visit()), { used: true, exerted: true });
+    assert.deepEqual(calls.at(-1), ["question", "mashiro", true]);
+    assert.equal(tokyo.ns.mashiroBondDue(), null, "♥5までは、いつもの小会話");
+    due.finale = true;
+    assert.deepEqual(plainOf(await visit()), { used: true, exerted: true });
+    assert.deepEqual(calls.at(-1), ["finale", "mashiro", true]);
+    assert.equal(tokyo.ns.mashiroBondDue(), "confession", "恋愛ルートの締めくくりの後は休日のお茶");
+    assert.equal(mukai().hasNew?.(), true);
+    assert.deepEqual(plainOf(await visit()), { used: true, exerted: true });
+    assert.equal(played.at(-1), "confession_mashiro");
+    state.lovers.push("mashiro"); // 返事（付き合う）は会話の入口の処理が記録する
+    assert.equal(tokyo.ns.mashiroBondDue(), null);
+    assert.equal(state.flags._ch5_tokyo_talks?.ch5_tokyo_mashiro, undefined, "小会話の巡回は進めない");
+    assert.deepEqual([state.money, state.stamina, affinity.mashiro - love], [50000, 70, 15], "体力と好感度は、ましろちゃんと話す時と同じ");
+    // 第5章以外・会っていない時は出さない
+    state.lovers.length = 0; state.met.mashiro = false;
+    assert.equal(tokyo.ns.mashiroBondDue(), null);
+  }
 }
 
 // ---- 第5章の地元: 通い店と tonari の任意の会話 --------------------------------------------------------------
