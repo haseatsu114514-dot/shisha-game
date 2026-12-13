@@ -141,8 +141,8 @@ await check('night confession: personal deferrals, same-night companion and old 
   s.day++;
   await offer('tsumugi');
 });
-await check('chapter 5: first-time bond visits keep friend dialogue without inventing a romantic answer', async f => {
-  for (const id of ['tsumugi', 'minto', 'rio']) {
+await check('chapter 5: first-time bond visits ask the same romance question as earlier chapters (RMC01)', async f => {
+  for (const id of ['tsumugi', 'minto', 'rio']) for (const value of [0, 1]) {
     const s = f.fresh();
     Object.assign(s, { chapter: 5, day: 72 });
     s.affinity[id] = 66;
@@ -154,26 +154,24 @@ await check('chapter 5: first-time bond visits keep friend dialogue without inve
     assert(!await f.bonds.playQuestionVisit(id));
     assert(f.bonds.questionVisitDue(id), 'interrupted visit must retry');
     f.setPlay(async () => done);
+    assert(!await f.bonds.playQuestionVisit(id), 'reading without the answer records nothing');
+    const key = f.bonds.bondQuestion(id).choice;
+    f.setPlay(async () => { f.bonds.recordRomanceChoice({ id: key, romance_char: id }, { romance: value }); return done; });
     assert(await f.bonds.playQuestionVisit(id));
     const script = f.plays.at(-1)[0];
     const lines = [...script.lines, ...Object.values(script.branches).flat()];
-    assert(!lines.some(line => line.type === 'choice'));
-    assert(!s.romanceChoices[`bond_q1_${id}`]);
+    assert(lines.some(line => line.type === 'choice' && line.id === key), `${id}: the chapter 5 visit keeps the question`);
+    assert.equal(s.romanceChoices[key].value, value);
     assert(!f.bonds.questionVisitDue(id));
-    assert(!f.bonds.romanceOpen(id));
+    assert.equal(f.bonds.romanceOpen(id), !!value, `${id}: the romance route stays open in chapter 5`);
     assert(f.bonds.finaleDue(id));
+    const last = f.bonds.bondFinale(id).question;
+    f.setPlay(async () => { if (value) f.bonds.recordRomanceChoice({ id: last, romance_char: id }, { romance: 1 }); return done; });
     assert(await f.bonds.playFinale(id));
-    assert.equal(s.finales[id].route, 'friend');
+    assert.equal(s.finales[id].route, value ? 'romance' : 'friend');
+    assert.equal(s.flags._confession_due, value ? id : undefined, `${id}: a chapter 5 romance finale reserves the confession`);
     assert.equal(s.owned.filter(item => item === `suyaki_${id}`).length, 1);
-    assert(f.bonds.settledFriend(id));
-    // An old finale and both of its answers must survive unchanged.
-    s.finales[id].route = 'romance';
-    s.romanceChoices[`bond_q2_${id}`] = { char: id, value: 1 };
-    const saved = f.roundTrip();
-    assert(f.bonds.settledFriend(id));
-    assert.equal(saved.finales[id].route, 'romance');
-    assert.equal(saved.romanceChoices[`bond_q2_${id}`].value, 1);
-    assert(!f.romance.romanceRouteOpen(id));
+    assert.equal(f.bonds.settledFriend(id), !value);
   }
 });
 await check('Mashiro: an explicit friendship also blocks a stale accept or its set_romance metadata', async f => {
@@ -833,7 +831,13 @@ await check('chapter 5: PEPPERMINT resumes at the unread story, with one charge 
   assert(!mail());
   s.slot = 1;
   assert(f.bonds.questionVisitDue('minto'), 'a legacy save that knows her real name needs no duplicate introduction');
+  // 第5章でも♥3の問いは恋愛・友情を選ぶ（RMC01）。答えを記録して読み終える
+  f.setPlay(async scene => {
+    if (scene?.dialogue_id === f.bonds.bondQuestion('minto').dialogue) f.bonds.recordRomanceChoice({ id: 'bond_q1_minto', romance_char: 'minto' }, { romance: 1 });
+    return done;
+  });
   assert((await visit()).used);
+  assert.equal(s.romanceChoices.bond_q1_minto.value, 1);
   assert(s.flags._minto_affinity_question_done);
   s.stamina = 50;
   assert((await visit()).used);
@@ -918,25 +922,21 @@ await check('Minto finale invitations keep prerequisites, tournament and non-dai
     assert.equal(f.bonds.bondInvites({ tournamentDay: blocked === 'tournament' }).length, 0, blocked);
   }
 });
-await check('Minto later-chapter finale grants gift and romance reservation once (none for a chapter 5 finale, owner default B), friendship remains available', async f => {
+await check('Minto later-chapter finale grants gift and romance reservation once (a chapter 5 finale too, RMC01), friendship remains available', async f => {
   for (const chapter of [1, 2, 3, 4, 5]) for (const value of [0, 1]) {
     let s = readyMinto(f, chapter, 13 + (chapter - 1) * 14);
     f.db.equipById.suyaki_minto = { name: 'gift' };
     f.setPlay(async () => {
-      assert.equal(f.bonds.romanceOpen('minto'), chapter < 5);
-      if (chapter < 5) f.bonds.recordRomanceChoice({ id: 'bond_q2_minto', romance_char: 'minto' }, { romance: value });
+      assert.equal(f.bonds.romanceOpen('minto'), true, `chapter ${chapter}: the last question is open`);
+      f.bonds.recordRomanceChoice({ id: 'bond_q2_minto', romance_char: 'minto' }, { romance: value });
       return done;
     });
     assert.equal(await f.bonds.playFinale('minto'), true);
     s = f.roundTrip();
     assert.equal(s.finales.minto.chapter, chapter);
-    const confession = !!value && chapter < 5;
+    const confession = !!value;
     assert.equal(s.finales.minto.route, confession ? 'romance' : 'friend');
-    if (chapter === 5) {
-      assert.equal(s.romanceChoices.bond_q1_minto.value, 1, 'keep the earlier answer');
-      assert.equal(s.romanceChoices.bond_q2_minto, undefined, 'no false choice');
-      assert(f.bonds.settledFriend('minto'));
-    }
+    assert.equal(f.bonds.settledFriend('minto'), !confession, 'only the friendship answer settles as a friend');
     assert.equal(s.flags._confession_due, confession ? 'minto' : undefined);
     assert.equal(f.romance.romanceRouteOpen('minto'), confession);
     assert.equal(s.owned.filter(id => id === 'suyaki_minto').length, 1);

@@ -3954,3 +3954,12 @@ DJ（上の節）と同じ依頼。競走モデル・採点・大会の解放と
 | SMC03 | ✅ 本PR | **試煙会の後に店へ行ける** → 試煙会の夜の場面（`ch2_samechan_tasting_seats` か `remake_ch2_ageha_tasting`）を読んだ次の日（DAY10）から店として開く（`core/affinity-stages.js` の `shisharkOpen`。第3章以降は常に開いている）。開店の朝にLIME `lime_samechan_opening` が届く。店先で会わなかった場合は、試煙会で通称を聞いて知り合い、LIMEを交換する分岐を足した（`new_intro`・`new_outro`）。初来店（`samechan_shop_first`）は、試煙会で知り合った場合の会話（`met_at_tasting`）を足した |
 | SMC04 | ✅ 本PR | **LIMEと話の整合** → なるの「サメちゃん」LIMEと準備中のお礼LIMEを第2章へ移した（お礼は開店後には届かない `exclude_flag`）。開店のLIMEは試煙会を受けた文面に。人物の正本（`data/characters.json`・`brand/character_profiles.md`・`brand/story_and_structure.md`）と `remake/README.md` を合わせた。検査: `samechan_story.mjs`・`lime_consistency.mjs` ほか関連の単体テスト |
 | SMC05 | ✅ 本PR | **恋愛の期間を広げる**（オーナー 2026-12-13「広げましょう」）→ サメちゃんの恋愛の入口（締めくくりの最後の問い・`chapter-features.js` の `samechanRomance`）を第2・3章から第2〜4章へ。第4章は出発前の準備期間（地元の3日）に店で迎えた締めくくりまでで、告白はほかの相手と同じく持ち越して第5章の地元の夜に届く（`romance.js` の `romanceRouteEligible`・`confessionHeld`）。第5章は広げていない: 第5章のSHISHARKは通いの小会話だけで、段階の会話も締めくくりも流れない（ヒロインの店の扱い・2026-11-02 オーナー指定）。第5章で初めて迎えた締めくくりは告白しない既定 B も全員共通のまま。検査: `chapter_feature_gates_2035.mjs`・`ch3_lover_entry.mjs`・`browser/samechan_confession.mjs` |
+
+## 2026-12-13 恋愛の入口を第5章の終わりまで全員に開く（RMC01〜02）
+
+オーナー「さめちゃんに関わらずみんな5章ラストまで恋愛受け入れは可能としたい」（2026-12-13。SMC05 の報告「第5章で初めて迎えた締めくくりは告白しない既定 B も全員共通のまま」への返答）。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| RMC01 | ✅ 本PR | **第5章で初めて迎えた締めくくりでも恋愛を選べる** → 既定 B（CHB12・2026-11-02。正本の「恋愛ルートは第3章までに着地」）を撤廃した。`romance.js` の `romanceRouteEligible` から第5章の締めくくりを閉じる判定を外し、`bonds.js` の第5章の問いを友情の会話として読む扱いと、第5章の締めくくりで告白を予約しない条件を外した。第5章でも♥3の問いと締めくくりの最後の問いで恋愛・友情を選べ、恋愛なら地元の夜の帰り道に告白が届く（東京・ドバイにいる夜は持ち越す・`confessionHeld`）。`core/bond-after.js` も第5章の恋愛ルートを友人として扱わない（告白を待つ）。旧保存で第5章に恋愛の答えを選んでいた人には、友人LIMEの「友達として」の一言（`friends.json` の `friendGreeting`）でなく告白が届く。サメちゃんの入口（`samechanRomance`）も第5章まで。MENUの「親しさの見方」と人間関係の行の「今から迎える節目では友達になる」を直した。告白の場所は変えていない（ヌールは砂丘、ましろは第3章の休日のお茶、あげはは第3章の帰郷後）。検査: `ch3_lover_entry.mjs`・`affinity_stages.mjs`・`bond_after.mjs`・`friend_lime_scene_chapters.mjs`・`chapter_feature_gates_2035.mjs`・`browser/samechan_confession.mjs`・`browser/relationship_ui.mjs` |
+| RMC02 | 🔧 後続PR | **第5章で関係を進める経路をヒロイン全員に** → 第5章で段階の会話・♥3の問い・締めくくりまで進めるのは、今はつむぎ（tonariの「お客さんとして一服」）・みんと（PEPPERMINT と LIME の約束）・ヌール（ドバイ）だけ。凛想（Dr.fookah の2階は通いの小会話だけ）・サメちゃん（SHISHARK は通いの小会話だけ）・あげは（MELTY PUFF は通いの小会話だけ。告白は第3章の帰郷後だけ）・ましろ（交流は第3章の東京だけ）・ひより（日常の交流は第1・2章だけ）は、第5章で続きを読む場所がまだ無い。みんとの前例（関係を結ぶ途中の人だけ、店で未読の続きに戻る）にならって、半日単位のPRで順に接続する |
