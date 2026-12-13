@@ -7,6 +7,16 @@ import { dodgeView } from "../looks/vertical/craft/dodge.js";
 
 function dial() {
   return el("div.astra-dial", { "aria-hidden": "true", html: `<svg viewBox="-160 -160 320 320" fill="none" stroke="currentColor">
+    <defs>
+      <!-- 白い下地が残る輪郭だけを内側へ詰め、毛先には薄い墨色の縁を残す。 -->
+      <filter id="astra-hajime-edge" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="core"/>
+        <feFlood flood-color="#191626" flood-opacity=".55" result="ink"/>
+        <feComposite in="ink" in2="SourceAlpha" operator="in" result="outline"/>
+        <feComposite in="SourceGraphic" in2="core" operator="in" result="portrait"/>
+        <feComposite in="portrait" in2="outline" operator="over"/>
+      </filter>
+    </defs>
     <circle r="150" stroke-width=".7"/><circle r="142" stroke-width="5" stroke-dasharray=".85 6.12"/>
     <circle r="130" stroke-width=".55"/><circle r="115" stroke-dasharray="2 8" opacity=".5"/>
     ${Array.from({ length: 12 }, (_, i) => `<g transform="rotate(${i * 30})"><path d="M0 -157 3 -150 0 -143 -3 -150Z" fill="currentColor"/><path d="M0 -139V-124"/></g>`).join("")}

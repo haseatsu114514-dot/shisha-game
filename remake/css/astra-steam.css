@@ -120,8 +120,8 @@
 .vtc[data-step="dodge"] :is(.dodge-world-sky, .dodge-mental) { opacity: .22; }
 .vtc[data-step="dodge"] .dodge-mist { display: none; }
 .vtc[data-step="dodge"] .dodge-hajime-bg {
-  opacity: .67;
-  filter: none;
+  opacity: .60;
+  filter: url(#astra-hajime-edge);
 }
 .vtc[data-step="dodge"] .dodge-hajime-bg img {
   top: 6%;
