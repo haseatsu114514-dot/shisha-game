@@ -27,7 +27,7 @@ import { createSheetScene } from "./vertical/sheet.js";
 import { createScrollCues } from "./vertical/scroll-cues.js";
 import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
-import { createCraftScene, craftOpen } from "./vertical/craft.js";
+import { createCraftScene, craftOpen, benchDemoOpen } from "./vertical/craft.js";
 import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
 import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
@@ -90,6 +90,11 @@ function portraitScene(own, frontMotion) {
     return { kind: "scene", name: "craft" };
   }
   let found = interlude ? { kind: "scene", name: "interlude" } : boardOpen() ? { kind: "scene", name: "board" } : detectState(own, true);
+  // お手本動画シートが出ている間は、作業台ごと元の構図のまま見せる（シートの動画・操作と暗幕・重なりは本物の DOM のまま）。
+  // 通常の作業台の写し（craft）より先に判定し、シートを閉じたら通常の写しへ戻る。
+  if (found.kind !== "scene" && !topDialogOpen() && !document.querySelector("#modal.show") && benchDemoOpen()) {
+    found = { kind: "scene", name: "benchDemo" };
+  }
   // 作業台に重なった大会中継・投票は、前面の大会用レイアウトで操作する。
   const tournament = found.name === "tournament" || found.name === "tournamentResult";
   const live = !interlude && !tournament && livePortraitScene();
@@ -133,6 +138,8 @@ function start() {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
     continue: { native: true }, tournament: { native: true }, tournamentResult: createTournamentResultScene(),
     interlude: { native: true }, chapterClear: { native: true },
+    // 章の読み込み失敗画面と、お手本動画シート表示中の作業台は、元の構図全体をそのまま見せる。
+    chapterError: { native: true }, benchDemo: { native: true },
     title: createTitleScene(frame), vn: createTalkScene(frame), map: createMapScene(frame), menu: createMenuScene(frame),
     sheet: createSheetScene(frame), cover: createCoverScene(frame, own), board: createBoardScene(frame), craft: createCraftScene(frame),
     home: createHomeScene(frame),

@@ -160,6 +160,12 @@ function holdButton(button, live, keyClick) {
 /** 作業台が見えていて、今の工程に縦の画面があるか（vertical.js の evaluate が見る）。 */
 export const craftOpen = () => !!viewFor(liveBench());
 
+/**
+ * お手本動画シート（craft/demo.js）が開いているか。シートは動画のネイティブ操作と背後の作業台との
+ * 位置関係をそのまま保つ必要があるので、開いている間は作業台を写さず元の構図で見せる（vertical.js の native 場面 benchDemo）。
+ */
+export const benchDemoOpen = () => !!document.querySelector("#screen > .bench:not(.done) > .bench-demo-sheet");
+
 export function createCraftScene(frame) {
   const bgHost = el("div.vtc-bg");
   const lighting = el("div.vtc-rank-light", { hidden: true, "aria-hidden": "true" });
