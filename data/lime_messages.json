@@ -2268,7 +2268,7 @@
       "messages": [
         {
           "sender": "rio",
-          "text": "おはよ、モルモットくん。昨日のB-7、本国がレポート気に入ったって"
+          "text": "おはよ、モルモットくん。この前のB-7、本国がレポート気に入ったって"
         },
         {
           "sender": "rio",
@@ -2362,7 +2362,7 @@
         },
         {
           "sender": "tsumugi",
-          "text": "……昨日は、炭が終わるまで、いさせてもらいました"
+          "text": "……この前は、炭が終わるまで、いさせてもらいました"
         },
         {
           "sender": "tsumugi",
@@ -5329,7 +5329,7 @@
       "messages": [
         {
           "sender": "ayatori",
-          "text": "前に、熱の順番を一から見直してるって言ったでしょ"
+          "text": "熱の順番、一から見直してるんだ"
         },
         {
           "sender": "ayatori",
@@ -5395,7 +5395,7 @@
       "messages": [
         {
           "sender": "sumi",
-          "text": "今日は雨だ。炭を搬入口に出すなよ"
+          "text": "雨の日は、炭を搬入口に出すなよ"
         },
         {
           "sender": "sumi",
@@ -5838,15 +5838,15 @@
       "messages": [
         {
           "sender": "volk",
-          "text": "今夜、記録を閉じる前だ"
+          "text": "昨日の記録、もう閉じたか"
         },
         {
           "sender": "volk",
-          "text": "お前の店の今日は、書けたか"
+          "text": "お前の店の一日だ。書けたか"
         },
         {
           "sender": "volk",
-          "text": "空なら、明日書け。今、推測で埋めるな"
+          "text": "空なら、今日から書け。推測で埋めるな"
         }
       ],
       "replies": [
@@ -5856,8 +5856,8 @@
           "affinity": 2
         },
         {
-          "text": "まだ空です。明日書きます",
-          "response": "それがいい。空欄のまま、今夜は閉じろ",
+          "text": "まだ空です。今日から書きます",
+          "response": "それでいい。昨日の欄は空けておけ",
           "affinity": 1
         }
       ],
@@ -6001,6 +6001,8 @@
       "trigger_condition": "flag",
       "trigger_flag": "_friend_noor",
       "route": "friend",
+      "chapter": 5,
+      "region": "home",
       "messages": [
         {
           "sender": "noor",
@@ -6017,7 +6019,7 @@
       ],
       "replies": [
         {
-          "text": "ちょうど開いたところ。あとでまた書く",
+          "text": "俺も、店に立つときはそっちのこと思い出すよ",
           "response": "うん。その一言で、仕込みが終わる",
           "affinity": 2
         },
