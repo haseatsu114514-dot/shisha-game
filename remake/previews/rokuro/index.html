@@ -26,7 +26,7 @@
   </div>
   <!-- 真ん中: 工房とろくろ -->
   <section class="scene" id="scene" aria-label="ろくろと土">
-    <img class="studio" id="studio" alt="" aria-hidden="true">
+    <img class="studio" id="studio" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
     <canvas id="clay3d" aria-hidden="true"></canvas>
     <canvas id="wheel" aria-hidden="true"></canvas>
     <div id="pad" role="button" tabindex="0" aria-label="土を直接こねる" aria-describedby="coach coach-why pad-word"></div>
@@ -38,7 +38,7 @@
   <!-- メグルの一言 -->
   <section class="talk" aria-label="瀬戸メグルの一言">
     <div class="potter" aria-hidden="true"></div>
-    <div class="face-wrap"><img class="face" id="face" alt="瀬戸メグル"><span class="name" aria-hidden="true">メグル</span></div>
+    <div class="face-wrap"><img class="face" id="face" alt="瀬戸メグル" decoding="async"><span class="name" aria-hidden="true">メグル</span></div>
     <p id="say" class="say" aria-live="polite"></p>
   </section>
   <section class="controls" aria-label="ろくろの操作">
@@ -73,8 +73,8 @@
         <p>一日陶芸体験</p>
       </div>
       <button id="glaze-sample" type="button" aria-pressed="false" aria-label="示温釉の色を試す">
-        <img class="intro-art" id="intro-art" alt="">
-        <img class="intro-art" id="intro-hot" alt="">
+        <img class="intro-art" id="intro-art" alt="" decoding="async" fetchpriority="high">
+        <img class="intro-art" id="intro-hot" alt="" decoding="async">
       </button>
       <p id="glaze-hint">器に触れて温める</p>
     </div>

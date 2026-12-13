@@ -416,10 +416,13 @@ export function botControl(g, skill = "expert", memo = {}) {
   // 最初の稜線では横に並び、自分の前を塞がない。
   let target = g.z < 90 ? memo.startX ?? lane : lane + 0.28 * Math.sin(g.z / 61);
   if (expert) {
-    const stream = g.course.flows?.find(f => f.z + f.length > g.z && f.z < g.z + 40);
+    const flowLook = memo.flowLook ?? 40;
+    const boltLook = memo.boltLook ?? 48;
+    const boltSpan = memo.boltSpan ?? Infinity;
+    const stream = g.course.flows?.find(f => f.z + f.length > g.z && f.z < g.z + flowLook);
     const item = g.course.bolts?.[g.boltIndex];
     if (stream) target = stream.x;
-    else if (item && item.z - g.z < 48) target = item.x;
+    else if (item && item.z - g.z < boltLook && Math.abs(item.x - g.x) <= boltSpan) target = item.x;
   }
   const aim = target - g.x - g.vx * 0.2;
   let axis = Math.abs(aim) > 0.04 ? Math.sign(aim) : 0;
@@ -463,8 +466,15 @@ const HZ = 30;
 const rivals = {
   easy: { launch: SPEED.start - .6, charge: .75 },
   normal: { launch: SPEED.start },
-  hard: { launch: SPEED.start - 1, charge: .94, lane: 0 },
-  naru: { launch: SPEED.start - .2, lane: .4 },
+  hard: {
+    launch: SPEED.start - 1.8, charge: .82, boostAt: .42, lane: 0,
+    flowLook: 32, boltLook: 34, boltSpan: .48,
+    rubber: { easeOff: .82, lag: 2.5, keep: .4 },
+  },
+  naru: {
+    launch: SPEED.start - 1.6, charge: .88, boostAt: .38, lane: .4,
+    flowLook: 36, boltLook: 40, boltSpan: .62,
+  },
 };
 export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   if (who !== "naru") who = "noor";
@@ -485,7 +495,7 @@ export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   }
   return {
     who, samples, tier: tune && tierOf(tier), finishTime: g.t, falls: g.falls, stats: g.stats,
-    easeOff: plan.easeOff !== false, rubber: { ...RUBBER, ...tune?.rubber },
+    easeOff: plan.easeOff !== false, rubber: { ...RUBBER, ...tune?.rubber, ...plan.rubber },
   };
 }
 
