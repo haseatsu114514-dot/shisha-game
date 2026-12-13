@@ -846,6 +846,48 @@ for (const [id, sender, chapter, flag] of [
   assert.equal(phone.deliverMorning(), 1, `${id}: later chapters still deliver`);
 }
 
+// #5267: 遅れて届いても過去の日付・天気・時刻と食い違わない文面。ヌールの友達LIME（L41・離れた店を想像し合う）は、
+// はじめが東京・ドバイにいる朝には届かず、地元に帰ってから（友達になれるのは第4章のドバイなので、第5章の地元）。返事は店を開けた事実を求めない。
+{
+  const byId = id => allMessages.find(m => m.id === id);
+  const lines = id => byId(id).messages.map(m => m.text).filter(Boolean);
+  assert.equal(lines("lime_rio_report")[0], "おはよ、モルモットくん。この前のB-7、本国がレポート気に入ったって");
+  assert.equal(lines("lime_tsumugi_low_water")[1], "……この前は、炭が終わるまで、いさせてもらいました");
+  assert.equal(lines("L23")[0], "雨の日は、炭を搬入口に出すなよ", "Sumi's advice does not claim today's weather");
+  assert.deepEqual(lines("L36"), ["昨日の記録、もう閉じたか", "お前の店の一日だ。書けたか", "空なら、今日から書け。推測で埋めるな"]);
+  assert.deepEqual(byId("L36").replies.map(r => [r.text, r.response]), [["書きました。あとで送ります", "送れ。測ったものだけを、書け"],
+    ["まだ空です。今日から書きます", "それでいい。昨日の欄は空けておけ"]]);
+  assert.equal(lines("L20")[0], "熱の順番、一から見直してるんだ", "the shared first line works after either chapter 5 Ayatori LIME");
+  assert(lines("L20").some(text => text.startsWith("メモの一行目だけ、シェアする")), "the memo line stays");
+  assert.equal(byId("L41").replies[0].text, "店に立つたび、そっちを思い出すよ");
+  for (const id of ["lime_rio_report", "lime_tsumugi_low_water"]) assert(!lines(id).some(text => text.includes("昨日")), id);
+  // 同じ種類の文面（#5326 で横断確認）: はじめの前日の一台を前提にしない／朝に届く連絡で、その日の閉店後を今のこととして言わない
+  assert.equal(lines("L22")[0], "客が、この前の一台の礼を言いに来た。作ったのはお前だ");
+  assert.deepEqual(lines("L24").slice(0, 2), ["ゆうべ、閉店後の一台を多めに詰めた", "カルダモンだけだ。次は、お前の分も残しとく"]);
+  assert.deepEqual(byId("L24").replies.map(r => r.text), ["残してくれるんですね", "スミさんは吸わないんですか"]);
+  assert.equal(lines("L18")[0], "ゆうべ、煙幕を閉めたあと、一台だけやり直した");
+  assert.equal(lines("L26")[0], "ゆうべは風が強くて、カフェを少し早く閉めた。席の砂を払うだけで、一日が終わった");
+  for (const id of ["L18", "L22", "L24", "L26"]) assert(!lines(id).some(text => /昨日|今日はもう閉め|今日は多めに|早く閉めた。.*座ったところ/.test(text)), id);
+  const message = byId("L41");
+  assert.equal(message.region, "home");
+  assert.equal(message.chapter, 5);
+  const setup = (overrides = {}) => {
+    reset({ chapter: 5, day: 80, contacts: ["noor"], flags: { _friend_noor: true, _lime_contact_noor: true }, finales: { noor: { route: "friend", day: 50 } }, ...overrides });
+    db.lime = [message];
+  };
+  for (const region of ["dubai", "tokyo"]) {
+    setup(); state.flags._ch2_region = region;
+    assert.equal(phone.deliverMorning(), 0, `L41: not while Hajime is in ${region}`);
+  }
+  for (const region of [undefined, "home", "widehanga"]) {
+    setup(); if (region) state.flags._ch2_region = region;
+    assert.equal(phone.deliverMorning(), 1, `L41: delivered at home (${region ?? "no region"})`);
+    assert.equal(state.inbox[0].id, "L41");
+  }
+  setup({ chapter: 4, day: 50 });
+  assert.equal(phone.deliverMorning(), 0, "L41: not during chapter 4 (Dubai)");
+}
+
 // #1178 CH2-TF-02/03: 実データの日数指定LIMEを章内日で配信する。
 for (const [id, sender, due] of [
   ["lime_ageha_day3", "ageha", 3],
