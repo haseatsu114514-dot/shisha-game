@@ -318,7 +318,7 @@ await suite("growth-fx", async (check) => {
     }, options);
   }
 
-  // 人のマスの仕組みが見て分かる（SBD139・SBD140・SBD163）: 右のパネルに「出会う → ♥5 → 灯す」の進み具合、盤の札の下に今の状態の印。
+  // 人のマスの仕組みが見て分かる（SBD139・SBD140・SBD163）: 右のパネルに「出会う → ♥5（ライバルは1対1で勝つ）→ 灯す」の進み具合、盤の札の下に今の状態の印。
   // 灯したらその場で身につくので ✓（相談の印は無い）
   for (const [label, options] of [
     ["pc", { viewport: { width: 1331, height: 760 } }],
@@ -337,8 +337,6 @@ await suite("growth-fx", async (check) => {
         window.boardDone = g.openGrowthBoard({ place: "kannon" });
       });
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
-      const heart = await page.evaluate(() => window.adamHeart);
-      assert(heart > 0 && heart < 5, `アダムは♥5の手前: ${heart}`);
       const flow = page.locator(t("board-lesson-flow"));
       const steps = () => flow.locator("li").evaluateAll((rows) => rows.map((row) => [row.querySelector(".gb-lf-label").textContent, row.className.match(/done|now|todo/)[0], row.querySelector(".gb-lf-detail")?.textContent || ""]));
       const pick = (id) => page.locator(t(`board-node-${id}`)).evaluate((node) => node.click());
@@ -352,13 +350,14 @@ await suite("growth-fx", async (check) => {
       assert.equal(await flow.getAttribute("data-now"), "done");
       assert.match(await page.locator(".gb-p-state").innerText(), /灯して身についた/);
       await assertFits(page, t("board-lesson-flow"));
-      // ♥が足りない人のマス: 札の印は「♥n/5」、ながれは♥の手順が今で、♥の数が見える
+      // ライバルの人のマス: 道がまだ届いていないので札の印は無い（「勝負」の印は道が届いてから。phase-looks で見る）。
+      // ながれは勝負の手順が今で、勝つと開くことが見える（2026-12-13 の改修で♥から1対1の勝利へ）
       const sealed = page.locator(t("board-node-M-S2"));
-      assert.equal(await sealed.locator(".gb-lesson-tag.t-heart").innerText(), `♥${heart}/5`);
+      assert.equal(await sealed.locator(".gb-lesson-tag").count(), 0, "道が届いていないライバルのマスに印は無い");
       await pick("M-S2");
-      assert.deepEqual((await steps()).map((row) => row.slice(0, 2)), [["出会う", "done"], ["♥5まで", "now"], ["灯す", "todo"]]);
-      assert.equal((await steps())[1][2], "♥".repeat(heart) + "♡".repeat(5 - heart));
-      assert.match(await page.locator(".gb-p-state").innerText(), new RegExp(`^つぎ：アダムと♥5まで仲良くなる（いま♥${heart}）$`));
+      assert.deepEqual((await steps()).map((row) => row.slice(0, 2)), [["出会う", "done"], ["1対1で勝つ", "now"], ["灯す", "todo"]]);
+      assert.equal((await steps())[1][2], "バトルで勝つと開く");
+      assert.match(await page.locator(".gb-p-state").innerText(), /^つぎ：アダムと1対1のバトルで勝つ$/);
       await assertFits(page, t("board-lesson-flow"));
       // 「？」は人のマスのページから開く
       await page.locator(t("board-help")).click();
@@ -375,21 +374,21 @@ await suite("growth-fx", async (check) => {
       assert.equal(await learned.locator(".gb-node-state").innerText(), "✓");
       await pick("M-W1");
       assert.equal(await flow.getAttribute("data-now"), "done");
-      // 道が届いていない人のマス（♥は要らない）: 「灯す」が今で、あと火種いくつか（このマスの1つを含む）が出る
+      // 道が届いていない人のマス（♥は要らない）: 「灯す」が今で、このマスの火種が出る
       await pick("M-W2");
       const far = await steps();
       assert.equal(await flow.getAttribute("data-now"), "light");
       const left = far.find((row) => row[0] === "灯す")[2];
-      assert.match(left, /^あと火種\d+$/);
-      assert.equal(await page.locator(".gb-p-state").innerText(), `つぎ：盤の道をここまでつなぐ（${left}）`, "ながれと一文で同じ数");
+      assert.match(left, /^火種\d+$/);
+      assert.equal(await page.locator(".gb-p-state").innerText(), "つぎ：盤の道をここまでつなぐ");
     }, options);
 
     // 授業の札は段階で見た目が変わる（SBD155「授業マスもそこまで開けたら見た目を変えたい。あとは好感度だけって状態とかでも見た目が変わるといい」）:
-    // 道は届いた・あとは♥だけ＝桃色に脈打つ光と「あと♥n」／♥は足りた・あとは道だけ＝金の点線の輪と「♥達成」／
+    // 道は届いた・あとは勝負だけ（ライバル）＝紫に脈打つ光と「勝負」／♥は足りた・あとは道だけ＝金の点線の輪と「あとは道」／
     // ♥を問わない人のマスで道がまだ＝細い輪だけ／今灯せる＝「今」／灯した＝身についた（✓。SBD163 で相談は無くした）
     await check(`${label}-lesson-phase-looks`, async (page) => {
       await setupDaily(page, { chapter: 2 });
-      const heart = await page.evaluate(async () => {
+      await page.evaluate(async () => {
         const g = await import("./js/core/growth.js"), b = await import("./js/core/growth-board.js"), stats = await import("./js/core/stats.js"), gr = g.ensureGrowth(), s = __remake.state;
         s.flags._board_starter_given = true; s.flags._board_tutorial_done = true;
         s.met = { ...(s.met || {}), adam: true, tsumugi: true, naru: true };
@@ -401,10 +400,8 @@ await suite("growth-fx", async (check) => {
         for (const n of b.pathTo("M-W1", lit).path.slice(0, -1)) lit.add(n); // キューブ炭（♥不要）の隣まで
         gr.nodes.push(...lit, "M-W2");                                 // M-W2 は灯した（＝身についた）
         window.boardDone = g.openGrowthBoard({ place: "kannon" });
-        return stats.affinityLevel("adam");
       });
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
-      assert(heart > 0 && heart < 5, `アダムは♥5の手前: ${heart}`);
       const look = (id) => page.locator(t(`board-node-${id}`)).evaluate((node) => {
         const halo = getComputedStyle(node, "::before"), face = node.querySelector(".gb-face");
         return { phase: [...node.classList].filter((name) => name.startsWith("lp-")).join(" "), status: node.dataset.status,
@@ -412,22 +409,22 @@ await suite("growth-fx", async (check) => {
           halo: halo.content !== "none" && halo.display !== "none", anim: halo.animationName, face: face ? Number(getComputedStyle(face).opacity) : null };
       });
       await page.locator(t("board-tab-sense")).click();
-      // 道は届いた・あとは♥だけ
+      // 道は届いた・あとは勝負だけ（ライバルは♥でなく1対1の勝利で開く。2026-12-13 の改修）
       const only = await look("M-S2");
       assert.equal(only.status, "sealed");
-      assert.equal(only.phase, "lp-heart", JSON.stringify(only));
-      assert.equal(only.tag, `あと♥${5 - heart}`);
-      assert.match(only.tagClass, /\bt-heart\b.*\bonly\b/);
-      assert(only.halo && only.anim === "gb-lp-heartbeat", `桃色の光が脈打つ: ${JSON.stringify(only)}`);
+      assert.equal(only.phase, "lp-battle", JSON.stringify(only));
+      assert.equal(only.tag, "勝負");
+      assert.match(only.tagClass, /\bt-battle\b/);
+      assert(only.halo && only.anim === "gb-lp-heartbeat", `紫の光が脈打つ: ${JSON.stringify(only)}`);
       assert.equal(only.face, 1, "道が届いた授業の顔は沈めない");
       await page.locator(t("board-node-M-S2")).evaluate((node) => node.click());
-      assert.match(await page.locator(".gb-p-state").innerText(), new RegExp(`^つぎ：アダムと♥5まで仲良くなる（いま♥${heart}）。盤の道はもう届いている$`));
+      assert.match(await page.locator(".gb-p-state").innerText(), /^つぎ：アダムと1対1のバトルで勝つ。盤の道はもう届いている$/);
       await assertFits(page, t("board-lesson-flow"));
       // ♥は足りた・あとは道だけ
       const road = await look("M-S3");
       assert.equal(road.status, "far");
       assert.equal(road.phase, "lp-road", JSON.stringify(road));
-      assert.equal(road.tag, "♥達成");
+      assert.equal(road.tag, "あとは道");
       assert(road.halo && road.anim === "gb-lp-turn", `金の点線の輪が回る: ${JSON.stringify(road)}`);
       // ♥を問わない授業で、道がまだ: 細い輪だけ（印は無い）
       const open = await look("M-S1");
@@ -437,9 +434,9 @@ await suite("growth-fx", async (check) => {
       const ready = await look("M-W1"), done = await look("M-W2");
       assert.deepEqual([ready.status, ready.phase, ready.tag], ["available", "lp-ready", "今"], JSON.stringify(ready));
       assert.deepEqual([done.status, done.phase, done.tag], ["unlocked", "lp-done", ""], JSON.stringify(done));
-      // まだ遠い（♥も道もまだ）は、今までどおり「♥n/5」で、顔を沈める
+      // まだ遠い（♥も道もまだ）は、印なし（♥の進み具合は盤の札に出さない。2026-12-13 の改修）で、顔を沈める
       const far = await look("M-W3");
-      assert.deepEqual([far.status, far.phase, far.tag, far.halo], ["sealed", "lp-far", "♥0/5", false], JSON.stringify(far));
+      assert.deepEqual([far.status, far.phase, far.tag, far.halo], ["sealed", "lp-far", "", false], JSON.stringify(far));
       assert(far.face < 1, "まだ遠い授業の顔は沈める");
     }, options);
   }

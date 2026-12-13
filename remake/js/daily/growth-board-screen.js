@@ -272,13 +272,13 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
       e.preventDefault();
       const r = viewport.getBoundingClientRect(), k = 1 / (gameScale() || 1);
       const vx = (e.clientX - r.left) * k, vy = (e.clientY - r.top) * k;
-      setZoom(Math.min(ZOOM_NEAR, zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)), { x: (viewport.scrollLeft + vx) / zoom, y: (viewport.scrollTop + vy) / zoom, vx, vy });
+      setZoom(zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), { x: (viewport.scrollLeft + vx) / zoom, y: (viewport.scrollTop + vy) / zoom, vx, vy });
     }, { passive: false });
     viewport.addEventListener("touchstart", (e) => { if (e.touches.length === 2) pinch = { d: dist(e.touches), z: zoom }; }, { passive: true });
     viewport.addEventListener("touchmove", (e) => {
       if (!pinch || e.touches.length !== 2) return;
       e.preventDefault();
-      setZoom(Math.min(ZOOM_NEAR, pinch.z * dist(e.touches) / pinch.d));
+      setZoom(pinch.z * dist(e.touches) / pinch.d);
     }, { passive: false });
     viewport.addEventListener("touchend", () => { pinch = null; });
     const dist = (ts) => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
@@ -663,9 +663,10 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     const actions = [];
     if (canLight && st === "available") actions.push(el("button.btn.primary.gb-light", { text: node.kind === "gate" ? `灯す（${payText(paymentFor(node, v.hidane, v.ctx))}）` : `灯す（火種${node.cost}）`, dataset: { test: "board-light" }, onclick: () => light(node.id) }));
     if (st === "pending") actions.push(el("button.btn.gb-undo", { text: "やめる", dataset: { test: "board-undo" }, onclick: () => unlight(node.id) }));
-    // ボタンの無い時（灯してあるマスなど）は枠を作らず、説明の続きに置く（下端に残すものが無い）
+    // 状態の一行はボタンの有無によらず下端の枠に入れる。目標の廃止で封じた授業にボタンが無くなり、
+    // 枠の外に置くと 844×390 で状態の行が枠の下端に沈んだ（#3987 の再発。2026-12-13 の改修の切り分け）
     const actionBox = el("div.gb-side-actions", actions);
-    side.replaceChildren(...lines.filter(Boolean), ...(actions.length ? [el("div.gb-side-foot", [stateLine, actionBox])] : [stateLine, actionBox]));
+    side.replaceChildren(...lines.filter(Boolean), el("div.gb-side-foot", [stateLine, actionBox]));
     markMore();
   }
 

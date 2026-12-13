@@ -2749,7 +2749,7 @@ html:root[data-density="phone"] body:not(:root) .gfx-cutin-count { font-size: 16
 @keyframes gb-sum-pop { 0% { transform: scale(1.25); filter: brightness(1.5); } 100% { transform: none; } }
 .gb-goals { display: grid; gap: 5px; margin: 4px 0 2px; }
 .gb-goals-head { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-dim); }
-.gb-goal { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; min-height: 40px; padding: 6px 10px; text-align: left; cursor: pointer; font-family: var(--font);
+.gb-goal { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; min-height: 40px; padding: 5px 10px; text-align: left; cursor: pointer; font-family: var(--font);
   border-radius: 8px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 8%, rgba(10, 6, 16, 0.6)); color: var(--text); }
 .gb-goal:hover, .gb-goal:focus-visible { border-color: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); outline: none; }
 .gb-goal.k-lesson { --c: #f4d27a; }
@@ -2971,7 +2971,7 @@ html:root[data-density="phone"] body:not(:root) .gboard .gb-tab-ready { min-widt
 html:root[data-density="phone"] body:not(:root) .gboard .gb-zoom .gb-icon { min-width: max(44px, calc(44px / var(--k, 1))); height: max(44px, calc(44px / var(--k, 1))); border-radius: calc(max(44px, calc(44px / var(--k, 1))) / 2); font-size: max(var(--phone-sub), calc(12.5px / var(--k, 1))); --pill-cap: calc(max(44px, calc(44px / var(--k, 1))) / 2); }
 html:root[data-density="phone"] body:not(:root) .gboard .gb-side { gap: 3px; font-size: max(var(--phone-sub), calc(12.5px / var(--k, 1))); line-height: 1.42; }
 html:root[data-density="phone"] body:not(:root) .gboard .gb-p-title { font-size: max(var(--phone-text), calc(13px / var(--k, 1))); line-height: 1.42; }
-html:root[data-density="phone"] body:not(:root) .gboard :is(.gb-p-sub, .gb-p-state, .gb-p-quality, .gb-p-reward, .gb-p-total, .gb-p-next, .gb-p-lock, .gb-p-target, .gb-bar, .gb-bar-sum, .gb-bar-note, .gb-feat, .gb-goals-head, .gb-goal-name, .gb-goal-fire b, .gb-goal-lock, .gb-goal-now) { font-size: max(var(--phone-sub), calc(12.5px / var(--k, 1))); }
+html:root[data-density="phone"] body:not(:root) .gboard :is(.gb-p-sub, .gb-p-state, .gb-p-quality, .gb-p-reward, .gb-p-total, .gb-p-next, .gb-p-lock, .gb-p-target, .gb-bar, .gb-bar-sum, .gb-bar-note, .gb-feat, .gb-goals-head, .gb-goals-sub, .gb-goal-name, .gb-goal-fire b, .gb-goal-lock, .gb-goal-now) { font-size: max(var(--phone-sub), calc(12.5px / var(--k, 1))); }
 /* 見出し「心得の盤」と紋の字（才・感・理）は 24px のままだと 844×340（--k 0.47）で実寸 11.3px。盤の文字の下限 11.5px を割らない（#3121） */
 html:root[data-density="phone"] body:not(:root) .gboard :is(.gb-title, .gb-hub-text) { font-size: max(24px, calc(11.5px / var(--k, 1))); }
 /* 長い要マス・授業の説明はスクロールできるまま、支払いの行（.gb-p-state）と操作だけをパネル下端の枠に残す。
@@ -3336,7 +3336,7 @@ html:root[data-ui-theme="paper"] .gb-total-bar u { background: linear-gradient(9
 .gfx-banner-gauge-add { background: var(--cc); box-shadow: 0 0 8px var(--cc); transform-origin: left center; animation: gfx-gauge-grow .6s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(.34s + var(--i, 0) * 70ms); }
 @keyframes gfx-gauge-grow { from { scale: 0 1; } to { scale: 1 1; } }
 .gboard .gb-lesson-tag.t-battle { color: #fff; background: #7a4fd0; }
-.gboard .gb-goals-sub { margin: 2px 0 6px; font-size: 12px; color: var(--text-dim); }
+.gboard .gb-goals-sub { margin: 0; font-size: 12px; color: var(--text-dim); }
 .gfx-banner-icon { position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(8, 5, 12, 0.9); border: 1px solid color-mix(in srgb, var(--cc) 60%, transparent); }
 .gfx-banner-icon b { font-size: 15px; font-weight: 900; color: #fff; }
 .gfx-banner-icon img { display: none; position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; }
@@ -3467,12 +3467,14 @@ html:root[data-density="phone"] body:not(:root) .gfx-cutin.t-peak .gfx-cutin-tex
 /* ================= 授業の札の段階（2026-11-20 SBD155）=================
    道が届いたか・♥が足りたかで、札の後ろの光と下の印を変える。札そのもの（顔・金の枠。#2129）は変えない。
    lp-far＝まだ遠い（沈める）／lp-heart＝道は届いた。あとは♥だけ（桃色に脈打つ）／lp-road＝♥は足りた。あとは道だけ（金の点線の輪がゆっくり回る）／
+   lp-battle＝道は届いた。あとは1対1で勝つだけ（紫に脈打つ。2026-12-13 の改修で追加）／
    lp-open＝♥を問わない授業で道がまだ（細い点線の輪だけ）／lp-ready＝今教われる（今までの金の息づき）／lp-talk＝灯した。会いに行く（緑の光）／lp-done＝習得（今までの灯した姿） */
 .gboard .gb-nodes .gb-node.lesson.lp-far .gb-face { opacity: 0.55; }
-.gboard .gb-nodes .gb-node.lesson:is(.lp-heart, .lp-road, .lp-open, .lp-ready, .lp-talk, .lp-done) .gb-face { opacity: 1; }
-.gb-node.lesson:is(.lp-heart, .lp-road, .lp-open, .lp-talk)::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--fh) + 40px); height: calc(var(--fh) + 40px);
+.gboard .gb-nodes .gb-node.lesson:is(.lp-heart, .lp-road, .lp-battle, .lp-open, .lp-ready, .lp-talk, .lp-done) .gb-face { opacity: 1; }
+.gb-node.lesson:is(.lp-heart, .lp-road, .lp-battle, .lp-open, .lp-talk)::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--fh) + 40px); height: calc(var(--fh) + 40px);
   translate: -50% -50%; border-radius: 50%; pointer-events: none; }
 .gb-node.lesson.lp-heart::before { background: radial-gradient(circle, rgba(236, 96, 140, 0.7) 0%, rgba(226, 85, 127, 0.32) 46%, transparent 70%); animation: gb-lp-heartbeat 1.25s ease-in-out infinite; }
+.gb-node.lesson.lp-battle::before { background: radial-gradient(circle, rgba(166, 120, 240, 0.7) 0%, rgba(122, 79, 208, 0.32) 46%, transparent 70%); animation: gb-lp-heartbeat 1.25s ease-in-out infinite; }
 @keyframes gb-lp-heartbeat { 0%, 100% { scale: 0.92; opacity: 0.75; } 14% { scale: 1.1; opacity: 1; } 28% { scale: 0.96; opacity: 0.8; } 42% { scale: 1.06; opacity: 1; } 60% { scale: 0.92; opacity: 0.75; } }
 .gb-node.lesson.lp-road::before { width: calc(var(--fh) + 14px); height: calc(var(--fh) + 14px); border: 2px dashed rgba(255, 224, 138, 0.9);
   background: radial-gradient(circle, rgba(244, 210, 122, 0.24), transparent 70%); animation: gb-lp-turn 14s linear infinite; }

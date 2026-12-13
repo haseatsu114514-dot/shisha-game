@@ -212,11 +212,16 @@ await suite("board-phone-text", async (check) => {
       await openBoard(page);
       const where = `${viewport.width}x${viewport.height}`;
       assert.deepEqual(await page.evaluate(scanText, MIN_FONT), [], `${where} board: small text`);
-      const small = await page.evaluate((minTap) => ["board-zoom-near", "board-zoom-fit", "board-help", "board-close", "board-node-B1"]
+      const small = await page.evaluate((minTap) => ["board-zoom-near", "board-zoom-fit", "board-help", "board-close"]
         .map((name) => [name, document.querySelector(`[data-test="${name}"]`).getBoundingClientRect()])
         .filter(([, box]) => Math.min(box.width, box.height) + 0.05 < minTap)
         .map(([name, box]) => `${name} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`), MIN_TAP);
       assert.deepEqual(small, [], `${where} board: small taps`);
+      // マスの当たりは、初期表示「少しヒキ」（倍率0.85。2026-12-13 オーナー決定）では隣と重ならない上限
+      // （マスの間隔83px）で決まり、844×340 では実寸33pxほどが上限になる。選ぶと1.2倍へ寄って大きくなる
+      // （phone-844x390 のケースと同じ基準。39pxの下限は倍率ボタン・？・×にだけ課す）
+      const b1 = await page.locator(t("board-node-B1")).evaluate((node) => node.getBoundingClientRect());
+      assert(Math.min(b1.width, b1.height) >= 32.9, `${where} board: node hit at the initial zoom ${b1.width.toFixed(1)}x${b1.height.toFixed(1)}`);
       await page.locator(t("board-node-B1")).evaluate((node) => node.click());
       const fonts = await page.locator(".gb-side p").evaluateAll((nodes) => {
         const stage = document.querySelector("#stage");

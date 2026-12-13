@@ -412,7 +412,8 @@ await suite("growth-levelup", async (runCheck) => {
       window.k20Board=(await import("./js/daily/growth-board-screen.js")).openBoard({place:"kannon"});
     });
     const node=page.locator(t("board-node-K20"));await node.waitFor();assert.match(await node.getAttribute("class"),/gb-node stat/);
-    await node.click();assert.match(await page.locator(t("board-perk")).innerText(),/好感度.*＋10%/,"火種2のマスは恩恵も2マス分（SBD112・SBD160）");
+    await node.click();assert.match(await page.locator(t("board-perk")).innerText(),/好感度が上がりやすくなる/,"能力の文には数字を書かない（2026-12-13 の改修）");
+    assert.equal(await page.evaluate(async()=>(await import("./js/core/growth-effects.js")).boardPerks(["K20"]).charm),10,"火種2のマスは恩恵も2マス分（SBD112・SBD160）");
     assert.doesNotMatch(await page.locator(t("board-preview")).innerText(),/差し入れ|手土産/);
     assert.match(await page.locator(t("board-tab-body")).getAttribute("aria-label"),/\/25/);
     await page.locator(t("board-close")).click();
@@ -881,7 +882,7 @@ await suite("growth-levelup", async (runCheck) => {
       }
       await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
       assert.equal(await page.evaluate(() => __remake.state.flags._kannon_growth_intro_done), true);
-      assert.match(await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(x => x.text).join(" ")), /三つの盤/);
+      assert.match(await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(x => x.text).join(" ")), /手を合わせて/, "観音堂の導入は「大事なことの前」の新しい文（2026-12-13 の改修）");
       for (let i = 0; i < 2; i++) { // 火種2つを使い切る
         await tap(i === 0 ? t("board-node-B1") : '.gb-node[data-status="available"]');
         await tap(t("board-light"));
