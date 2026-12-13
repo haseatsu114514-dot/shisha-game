@@ -27,6 +27,9 @@ async function cardContrasts(page) {
 await suite("board-notification-visibility", async check => {
   for (const touch of [false, true]) {
     await check(touch ? "touch" : "desktop", async page => {
+      // 2枚のコントラストを同じ表示時刻で測る。低速な環境で測定の途中に退場させない。
+      await page.clock.install();
+      await page.clock.pauseAt(new Date(Date.now() + 5000));
       await page.evaluate(async () => {
         const core = await import("./js/core/state.js"), ui = await import("./js/core/ui.js");
         (await import("./js/core/ui-theme.js")).applyUiTheme("paper");
@@ -36,8 +39,8 @@ await suite("board-notification-visibility", async check => {
         const hud = await import("./js/daily/hud.js"); hud.initHud({}); hud.showHud();
         window.visibilityTest = { core, ui };
       });
+      await page.clock.runFor(650);
       await page.locator(".gain-card.info").last().waitFor();
-      await page.waitForTimeout(650);
       const cards = await cardContrasts(page);
       // 熟練度は見出し・銘柄・加点、通常の札は絵文字・見出し・銘柄・補足の計7か所を測る。
       assert.deepEqual(cards.filter(row => row.selector === "gc-points").map(row => row.text), ["+2P"]);
@@ -53,6 +56,7 @@ await suite("board-notification-visibility", async check => {
       await page.locator(".gain-card.info .gc-main").evaluateAll(nodes => nodes.forEach(n => n.style.removeProperty("color")));
       assert((await cardContrasts(page)).every(r => r.ratio >= 4.5));
       await page.screenshot({ path: `/tmp/paper-notifications-${touch ? "touch" : "desktop"}.png` });
+      await page.clock.resume();
       await page.evaluate(() => visibilityTest.ui.bannersIdle());
 
       // Buy a real flavor rather than injecting a lookalike toast.
