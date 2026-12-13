@@ -136,8 +136,6 @@ export const FLAG_EXACT_RULES = [
   ["_axe_throw_unlocked", "person"],
   ["_battle_intro_legacy", "progression"], // 夜の予定を延期できなかった旧保存の中間準備
   ["_battle_promises", "person"], // 店主ごとの練習の約束。次の周回では改めて誘われる
-  ["_battle_wins", "person"], // ライバルとの1対1バトルの勝利記録（心得の盤のライバルマスの解放）。周回では改めて挑む
-  ["_battle_chapter_wins", "person"], // その章で1対1バトルに勝った相手（勝つと枠を消費し、その章は再挑戦できない。第5章は除く）
   ["_board_starter_given", "ui"],
   ["_board_tutorial_done", "ui"],
   ["_stamina_red_tutorial_done", "ui"],
