@@ -6,21 +6,9 @@ import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
 // 背景の寸法は台帳（data/background_catalog.json）が正本。規格は 1920x1080 で、
 // 規格外は台帳の accepted に理由がある絵だけ認める（#3810 の tonari は生成原寸 1672x940）。
 const BG_CATALOG = JSON.parse(readFileSync(new URL("../../data/background_catalog.json", import.meta.url), "utf8")).backgrounds;
-// 縦背景の対象限定例外（2026-12-13 オーナー承認済み r5 店内イラスト）。
-// 承認済み構図の切り出し・引き伸ばしを避けるため、この2枚だけ 756x1344（9:16）を厳密な寸法として認める。
-// それ以外の背景は従来どおり 16:9 のみ（accepted があっても縦・別寸法は通さない）。
-const PORTRAIT_BACKGROUNDS = {
-  "bg_tonari_inside_day.png": [756, 1344],
-  "bg_tonari_inside_night.png": [756, 1344],
-};
 function expectedSize(name) {
   const entry = BG_CATALOG[name];
   assert.ok(entry, `${name} is missing from data/background_catalog.json`);
-  if (Object.hasOwn(PORTRAIT_BACKGROUNDS, name)) {
-    assert.ok(entry.accepted, `${name} is a portrait exception without an accepted reason`);
-    assert.deepEqual(entry.size, PORTRAIT_BACKGROUNDS[name], `${name} is not the approved portrait size`);
-    return entry.size;
-  }
   if (!entry.accepted) assert.deepEqual(entry.size, [1920, 1080], `${name} is off-standard without an accepted reason`);
   assert.ok(Math.abs(entry.size[0] / entry.size[1] - 16 / 9) < 0.01, `${name} is not 16:9`);
   return entry.size;
