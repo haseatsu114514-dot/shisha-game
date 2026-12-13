@@ -266,8 +266,8 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
 // ---- 第5章の地元: 通い店と tonari の任意の会話 --------------------------------------------------------------
 {
   // ひよりの締めくくり前の段階（RMC04）。段の判定と再生は daily/hiyori.js（hiyori.mjs・affinity_stages.mjs）、ここは相席の配線だけを見る
-  let hiyoriStep = null, axeAffordable = true, toasts = [];
-  const hiyoriCalls = [], guards = [];
+  let hiyoriStep = null, axeAffordable = true, toasts = [], sumiTalkDue = false;
+  const hiyoriCalls = [], guards = [], hiyoriEvents = [];
   const shops = await load("chapters/ch5-shops.js", {
     get state() { return state; }, chapterFiveTalkIds, CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag, ...bondAfter,
     hiyoriChapterFiveSeatOpen: (value = state) => value?.chapter === 5 && value.slot === 1
@@ -281,6 +281,14 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
       return true;
     },
     hiyoriAxeAffordable: () => axeAffordable, loadDeferredDialogues: async () => {}, toast: text => toasts.push(text),
+    // RMC06: 再会より前のスミさんの話。判定は daily/hiyori.js（hiyori_frequency.mjs）、ここは「スミさんと話す」の配線だけ
+    hiyoriChapterFiveSumiTalkDue: (value = state) => value === state && sumiTalkDue,
+    playHiyoriEvent: async id => {
+      hiyoriEvents.push(id);
+      if (cancelNext) { cancelNext = false; return false; }
+      sumiTalkDue = false;
+      return true;
+    },
     finaleAtVisit: id => state.affinity?.[id] >= 66 && !state.finales?.[id],
     playFinale: async (id, options) => {
       assert.equal(options.deferSave, true);
@@ -344,6 +352,19 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     { used: true, exerted: true, slotsUsed: 0 }, "斧投げは代金・体力・時間帯を斧投げの処理が持つ（第1・2章の「ひよりと斧投げへ」と同じ）");
   assert.deepEqual(guards, [-10]);
   assert.equal(state.flags._ch5_shop_talks, undefined, "tonari の会話の巡回は進めない");
+  // RMC06: tonariでの再会より前は、「スミさんと話す」でひよりの話（昔のひよりと伝言）を先に読む
+  setState({ chapter: 5, day: 90, slot: 0, money: 50000, stamina: 80, flags: { _ch2_region: "home" }, finales: {}, lovers: [] });
+  const sumiTalk = () => shops.ns.chapterFiveTonariTalks().find(talk => talk.id === "ch5_tonari_sumi");
+  assert.equal(sumiTalk().hasNew(), false);
+  sumiTalkDue = true;
+  assert.equal(sumiTalk().hasNew(), true, "ひよりの話がある時は【新しい話】");
+  cancelNext = true;
+  assert.equal((await performChapterFiveTonariTalk("ch5_tonari_sumi")).used, false, "途中でやめたら行動を使わない");
+  assert.deepEqual(plainOf(await performChapterFiveTonariTalk("ch5_tonari_sumi")), { used: true, exerted: false });
+  assert.deepEqual(hiyoriEvents, ["sumi_message", "sumi_message"], "やめた話は次に読み直す");
+  assert.deepEqual([state.money, state.stamina], [50000, 80], "いつものスミさんとの会話と同じく、代金も体力も使わない");
+  assert.equal(state.flags._ch5_shop_talks?.ch5_tonari_sumi, undefined, "いつものスミさんとの会話の巡回は進めない");
+  assert.equal(sumiTalk().hasNew(), false);
   for (const id of ["kumicho", "kuraudo", "naru"]) {
     const save = Object.assign(newState(), { chapter: 4, phase: "cleared", day: 60, slot: 0, flags: { _ch4_cleared: true } });
     assert(advanceToChapterFive(save));

@@ -752,6 +752,11 @@ async function performSpotAction(spot, saveGate) {
       holdSaveUntilActionEnds: () => { saveGate.release ??= holdActionSave(actionOwner); },
     });
     if (result) {
+      // 第5章の地元の店（chapters/ch5-shops.js）でも、tonariでの再会より前のひよりと相席する（RMC06。下の通常の来店と同じ）
+      if (result.used && state === actionOwner && state.chapter === 5 && scheduledGuestSpot === spot.id) {
+        const guestBg = bgRef(spot.bg || VISIT_BG[spot.charId] || "bg_tonari_inside");
+        if (await visitHiyoriAtShop(spot, { scheduledSpot: scheduledGuestSpot, bg: guestBg })) await consultLessons("hiyori", { bg: guestBg });
+      }
       // 第3章以降の店の人が、配合を教える／名前を付けた一台を受け取る（#2020 G・daily/recipe-finds.js）
       if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない

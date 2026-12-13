@@ -412,6 +412,72 @@ try {
     assert.equal(result.seatAfter, false, "no friend-only after-scenes for the romance route before the confession");
   });
 
+  // RMC06: tonariでの再会より前も、第5章で第1・2章と同じ道筋を進む。スミさんの話（「スミさんと話す」）→ 地元の夜の店の相席
+  // （伝言・ひび・退勤後・いつもの相席）→ ♥3でスミさんのLIME（地元にいる時だけ）→ tonariで再会 → RMC04 の相席へ
+  await check("chapter 5 before the reunion: Sumi's talk, shop seats, Sumi's LIME and the tonari reunion (RMC06)", async () => {
+    const result = await page.evaluate(async () => {
+      const { vn, route, daily, stats } = QA;
+      const shops = await import("./js/chapters/ch5-shops.js"), phone = await import("./js/daily/phone.js"), ui = await import("./js/core/ui.js");
+      const s = QA.fresh();
+      Object.assign(s, { chapter: 5, day: 60, slot: 0, money: 50000, stamina: 100 });
+      Object.assign(s.flags, { _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true, _ch2_region: "home",
+        _hiyori_meeting_done: true });
+      s.met.hiyori = true; s.met.naru = true; s.contacts = ["sumi", "hiyori"]; s.affinity.hiyori = 9; s.story.hiyori = 1;
+      // 第5章の地元の地図の店（chapters/ch5-daily.js が登録する。ここでは章を走らせないので、同じ通い店を渡す）
+      daily.setHiyoriChapterFiveShops(() => shops.chapterFiveShops());
+      vn.vnTest.turbo = true;
+      ui.showScreen("map", document.createElement("div"));
+      const trace = [], enter = vn.hooks.onEnter;
+      vn.hooks.onEnter = (id, dlg) => { enter?.(id, dlg); trace.push(id); };
+      const sumi = () => shops.chapterFiveTonariTalks().find(talk => talk.id === "ch5_tonari_sumi");
+      const rows = [];
+      try {
+        const before = { seat: daily.hiyoriShopLocation(), sumiNew: sumi().hasNew() };
+        const sumiTalk = await shops.performChapterFiveTonariTalk("ch5_tonari_sumi");
+        rows.push({ step: "sumi", result: sumiTalk, scenes: trace.filter(id => id.startsWith("hiyori_")) });
+        for (let day = 61; day < 140 && route.hiyoriEventStatus("tonari_return") !== "ready"; day++) {
+          Object.assign(s, { day, slot: 1 });
+          const id = daily.hiyoriShopLocation();
+          if (!id) continue;
+          trace.length = 0;
+          const seated = await daily.visitHiyoriAtShop(shops.chapterFiveShopById(id));
+          rows.push({ step: id, seated, scenes: trace.filter(scene => scene.startsWith("hiyori_")), heart: stats.affinityLevel("hiyori") });
+        }
+        // スミさんのLIME（tonariでの再会の誘い）は、地元にいる朝だけ届く
+        Object.assign(s, { day: s.day + 1, slot: 0 });
+        s.flags._ch2_region = "tokyo";
+        const tokyo = phone.morningMessages().some(m => m.id === "hiyori_sumi_tonari_report");
+        s.flags._ch2_region = "home";
+        const home = phone.morningMessages().some(m => m.id === "hiyori_sumi_tonari_report");
+        // 誘いに乗った昼のtonari（daily/calendar.js の meetInvitation と同じ再生）
+        const reunion = await daily.playHiyoriEvent("tonari_return");
+        s.slot = 1;
+        const seatAfter = shops.chapterFiveTonariTalks().find(talk => talk.id === "ch5_tonari_hiyori");
+        return { before, rows, tokyo, home, reunion, followup: daily.hiyoriChapterFiveStep(), seatNew: seatAfter?.hasNew(),
+          shopAfter: daily.hiyoriShopLocation(), heart: stats.affinityLevel("hiyori") };
+      } finally {
+        vn.hooks.onEnter = enter;
+        daily.setHiyoriChapterFiveShops(() => []);
+        // 次の確認（別ページへの移動）に会話LOGの引き継ぎを残さない
+        vn.clearLog(); QA.fresh();
+      }
+    });
+    assert.deepEqual(result.before, { seat: null, sumiNew: true }, "Sumi's talk comes first; no shop seat before it");
+    assert.deepEqual(result.rows[0], { step: "sumi", result: { used: true, exerted: false }, scenes: ["hiyori_sumi_message"] });
+    const seats = result.rows.slice(1);
+    assert(seats.every(row => row.seated), "every scheduled night seats her at that shop");
+    assert(seats.every(row => ["naru", "c_station"].includes(row.step)), "only shops on the chapter 5 map");
+    assert.deepEqual(seats.slice(0, 3).map(row => row.scenes), [["hiyori_shop_message"], ["hiyori_cracks"], ["hiyori_clockout"]],
+      "relay, cracks and clockout in the chapter 1-2 order");
+    assert.equal(seats.at(-1).heart, 3);
+    assert.equal(result.tokyo, false, "Sumi's LIME waits while hajime is in Tokyo");
+    assert.equal(result.home, true, "Sumi's LIME arrives at home in chapter 5");
+    assert.equal(result.reunion, true);
+    assert.equal(result.followup, "tonari_followup", "after the reunion, the night tonari seat continues (RMC04)");
+    assert.equal(result.seatNew, true);
+    assert.equal(result.shopAfter, null, "no more pre-reunion shop seats");
+  });
+
   await check("standalone preview preserves every storage key", async () => {
     const before = await page.evaluate(() => {
       localStorage.setItem("hiyori_qa_sentinel", "keep"); sessionStorage.setItem("hiyori_qa_sentinel", "session-keep");

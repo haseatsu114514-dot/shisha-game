@@ -31,7 +31,7 @@ import { consultLessons } from "../core/growth.js";
 import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "./ch5-first-talks.js";
 import { chapterFiveTalkIds } from "./ch5-talks.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
-import { hiyoriChapterFiveSeatOpen, hiyoriChapterFiveStep, playHiyoriChapterFiveStep } from "../daily/hiyori.js";
+import { hiyoriChapterFiveSeatOpen, hiyoriChapterFiveStep, playHiyoriChapterFiveStep, hiyoriChapterFiveSumiTalkDue, playHiyoriEvent } from "../daily/hiyori.js";
 import { hiyoriAxeAffordable } from "../daily/hiyori-axe.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { recordChapterFiveTalk } from "./visit-chains.js";
@@ -316,7 +316,8 @@ function wangPhoneAfter(value) {
 }
 
 const TONARI_TALKS = [
-  { id: "ch5_tonari_sumi", label: "スミさんと話す", available: () => true },
+  // ひよりに会った後、まだスミさんに話していなければ、その話（昔のひよりと伝言）を先に読む（RMC06。第1・2章はtonariの次の対面で読む）
+  { id: "ch5_tonari_sumi", label: "スミさんと話す", available: () => true, hasNew: (value = state) => hiyoriChapterFiveSumiTalkDue(value) },
   { id: "ch5_tonari_tsumugi", label: "つむぎと話す", available: tsumugiAtTonari },
   // 仕事帰りの相席。第1・2章の店で読んだところから続きを読み、5本の後は短い雑談に戻る。
   // 締めくくり前なら、tonariでの再会の後の続き（斧投げ・仕事の相談・♥3の問い・♥4・♥5・締めくくり）を一本ずつ読む（RMC04・daily/hiyori.js）
@@ -355,6 +356,22 @@ async function hiyoriSeat(owner, entry, { staminaGuard = null } = {}) {
   return axe ? { used: true, exerted: true, slotsUsed: 0 } : { used: true, exerted: false };
 }
 
+/**
+ * ひよりに会った後のスミさんの話（RMC06）。いつものスミさんとの会話と同じく1行動で、体力は使わない。巡回は進めない。
+ * 読み終えると、地元の夜の店でひよりと相席できるようになる（daily/hiyori.js の hiyoriShopLocation）。
+ */
+async function hiyoriSumiTalk(owner) {
+  try { await loadDeferredDialogues(); } catch {
+    toast("会話を読み込めませんでした。地図からもう一度選べます");
+    return unused;
+  }
+  if (state !== owner || !hiyoriChapterFiveSumiTalkDue(owner)) return unused;
+  const { url, tint } = sceneBg("bg_tonari_inside", timeOfDay());
+  await setBg(url, { tint });
+  if (state !== owner || !await playHiyoriEvent("sumi_message") || state !== owner) return unused;
+  return { used: true, exerted: false };
+}
+
 /** @param opts.staminaGuard 体力の確認（calendar.js の行き先の処理と同じ。斧投げの夜だけ使う） */
 export async function performChapterFiveTonariTalk(id, opts = {}) {
   const owner = state;
@@ -362,6 +379,7 @@ export async function performChapterFiveTonariTalk(id, opts = {}) {
   if (!entry) return null;
   if (owner?.chapter !== 5 || !entry.available(owner)) return unused;
   if (id === "ch5_tonari_hiyori" && hiyoriChapterFiveStep()) return hiyoriSeat(owner, entry, opts);
+  if (id === "ch5_tonari_sumi" && hiyoriChapterFiveSumiTalkDue(owner)) return hiyoriSumiTalk(owner);
   if (id === "ch5_tonari_hiyori") {
     const next = bondAfterNext(owner, "hiyori");
     try { await loadBondAfterScenes(DB); } catch {

@@ -18,6 +18,9 @@ import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/b
 let active = false;
 let extraShopSource = () => [];
 export function setHiyoriExtraShops(source) { extraShopSource = source; }
+// 第5章の地元の地図に出ている店（chapters/ch5-daily.js が登録する）。第5章の相席は、ここから選ぶ（RMC06）
+let chapterFiveShopSource = () => [];
+export function setHiyoriChapterFiveShops(source) { chapterFiveShopSource = source; }
 
 function ownedConversation(signal) {
   const owner = state, controller = new AbortController();
@@ -134,7 +137,9 @@ export function hiyoriAtTonari() {
 
 /** 時間帯ごとに一つの滞在先を選ぶ。既存のseedを使い、ロードや地図再描画で再抽選しない。 */
 export function hiyoriShopLocation() {
-  if (!hiyoriRoute().enabled || ![1, 2].includes(state.chapter) || state.slot !== 1 || hiyoriAtTonari()) return null;
+  if (!hiyoriRoute().enabled || state.slot !== 1 || hiyoriAtTonari()) return null;
+  // 第5章は、tonariでの再会より前の相席だけ（RMC06・hiyoriChapterFiveShopsOpen）
+  if (state.chapter === 5 ? !hiyoriChapterFiveShopsOpen() : ![1, 2].includes(state.chapter)) return null;
   if (state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day
     && (state.pendingInvite.sender === "hiyori" || state.pendingInvite.event === "hiyori_tonari_return")) return null;
   if (state.flags._hiyori_encounter_day === `${state.chapter}:${state.day}`) return null;
@@ -147,7 +152,9 @@ export function hiyoriShopLocation() {
   const ready = first || hiyoriEventStatus("relay") === "ready" || hiyoriEventStatus("cracks") === "ready"
     || !!DB.dialogues[`hiyori_shop_repeat_${Number(state.flags._hiyori_repeat_count || 0) % 4}`]?.lines?.length;
   if (!ready) return null;
-  const candidates = [...allSpots(), ...extraShopSource()].filter(spot => hiyoriShopEligible(spot) && isUnlocked(spot)
+  // 第5章は、地図に出ている店だけ（会っていない人の店など、第5章の地図に無い店を選ばない）
+  const pool = state.chapter === 5 ? chapterFiveShopSource() || [] : [...allSpots(), ...extraShopSource()];
+  const candidates = pool.filter(spot => hiyoriShopEligible(spot) && isUnlocked(spot)
     && !isClosed(spot) && !spot.unavailable && state.visitedDay?.[spot.id] !== state.day)
     .map(spot => ({ id: spot.id, roll: encounterRoll(spot), quiet: shortNormalVisit(spot) }))
     .filter(spot => first || spot.roll < 0.2)
@@ -341,8 +348,18 @@ async function playHiyoriFinaleAtVisit() {
 // tonariで再会した後（_hiyori_tonari_return_done）の続きを、夜のtonariの「ひよりと相席する」（chapters/ch5-shops.js）で一本ずつ読む。
 // 並びは第1・2章のtonariと同じ（その後の相席 → 仕事帰りの一服 → 斧投げ → 仕事の相談 → ♥3の問い → ♥4のピーチ → ♥5の約束 → 締めくくり）。
 // 告白は締めくくりの後、ほかの相手と同じく地元の夜の帰り道（daily/romance.js）。
-// 第5章で読めるのは、hiyori.json の route.events の chapters に 5 がある場面だけ（再会より前の他店の相席・LIMEの再会は第1・2章のまま）。
+// 第5章で読めるのは、hiyori.json の route.events の chapters に 5 がある場面だけ。
+// 再会より前（RMC06）は第1・2章と同じ道筋で、スミさんの話（tonariの「スミさんと話す」・chapters/ch5-shops.js）→
+// 地元の夜の店の相席（伝言・ひび・退勤後・いつもの相席。hiyoriShopLocation）→ ♥3でスミさんのLIME → 昼のtonariで再会、と進む。
+// 出会い（meeting）と再会の後の他店の一度きり（shop_charm）は第1・2章のまま。再会の後のよその店は居合わせ（daily/roamers.js）が受け持つ。
 const CHAPTER_FIVE_STEPS = Object.freeze(["tonari_followup", "tonari_afterwork", "axe_reveal", "work_talk"]);
+
+/** 第5章で、地元の夜の店にひよりが仕事帰りに寄る時（会ったことがあり、tonariでの再会より前・地元にいる）。RMC06 */
+export const hiyoriChapterFiveShopsOpen = (value = state) => value?.chapter === 5 && !!value.met?.hiyori
+  && !value.flags?._hiyori_tonari_return_done && (!value.flags?._ch2_region || value.flags._ch2_region === "home");
+/** 第5章の「スミさんと話す」で、ひよりの話（出会いの後のスミさんの昔話と伝言）を読む時。RMC06 */
+export const hiyoriChapterFiveSumiTalkDue = (value = state) => value === state && value?.chapter === 5
+  && hiyoriEventStatus("sumi_message") === "ready";
 
 /** 第5章の相席を選べる時（地元の夜・その日はまだ会っていない）。chapters/ch5-shops.js の「ひよりと相席する」と同じ */
 export const hiyoriChapterFiveSeatOpen = (value = state) => value?.chapter === 5 && value.slot === 1

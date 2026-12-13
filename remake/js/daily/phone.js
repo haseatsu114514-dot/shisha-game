@@ -290,7 +290,8 @@ function eligible(m, { tournamentDay = false } = {}) {
   if (m.overseas_guest != null && !!(Array.isArray(guests) && guests.includes(m.sender)) !== m.overseas_guest) return false;
   if (m.overseas_guest && state.limeRead.includes(m.id.replace(/_guest$/, ""))) return false;
   if (/^lime_ch4_ayatori_/.test(m.id) && Array.isArray(guests) && guests.includes("ayatori")) return false;
-  if (cond === "hiyori_tonari") return hiyoriEventStatus("tonari_return") === "ready";
+  // スミさんの「ひよりが寄るってよ」（tonariでの再会）。第5章も、東京・ドバイにいる間は届かず、地元へ戻ってから（RMC06）
+  if (cond === "hiyori_tonari") return hiyoriEventStatus("tonari_return") === "ready" && !awayFromHome(state);
   if (cond === "story_count") return (state.story[m.sender] || 0) >= (m.trigger_value || 1);
   if (cond === "lime_exchanged") {
     if (m.trigger_end_day != null) return true;

@@ -21,6 +21,7 @@ import { updateHud } from "../daily/hud.js";
 import { allSpots } from "../daily/spots.js";
 import { openShop } from "../daily/shop.js";
 import { canReflect } from "../daily/reflection.js";
+import { setHiyoriChapterFiveShops } from "../daily/hiyori.js";
 import { trpgSpot } from "../daily/trpg.js";
 import { MAP } from "./ch2-city-data.js";
 import { CITY_SHOP } from "./ch2-outings.js";
@@ -77,6 +78,9 @@ export const CH5_CALL_SPOT = Object.freeze({
 //   trpg_bar: 柚ヶ谷の店（隣町の地域で出す）
 const HIDDEN_SPOTS = Object.freeze(["naru", "minto", "shishark", "c_station", "trpg_bar"]);
 
+/** 第5章の地元の地図に出す店（第1章の店のうち出すものと、通い店）。 */
+const homeMapShops = () => [...allSpots("home").filter(spot => !HIDDEN_SPOTS.includes(spot.id)), ...chapterFiveShops()];
+
 /**
  * 第5章の地元の行き先（東京の配送便は昼だけ）。
  * 出張シーシャは、引き受けた依頼がある日だけ（昼の会・夜の会で押せる時間帯が決まっている）。
@@ -85,7 +89,7 @@ export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
   // 指定の時間帯に読める章の会話だけ、既存の「！」で案内する。普通のtonariの新着表示はそのまま。
   const tonariNew = tonariDue || chapterFiveTonariTalks().some(talk => talk.hasNew?.(state) || chainStageAt(state, talk.id));
   const showroom = chapterFiveShowroom(state);
-  const local = [...allSpots("home").filter(spot => !HIDDEN_SPOTS.includes(spot.id)), ...chapterFiveShops()]
+  const local = homeMapShops()
     .map(spot => withChainNotice(spot, spot.id === "tonari" && tonariNew
       || spot.kind === "shop" && showroom && chainStageAt(state, showroom.id)));
   return [...local, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(),
@@ -181,6 +185,8 @@ export async function runChapterFiveDaily(io) {
   if (state !== owner) return;
   // 帰郷後の新事業は最初の依頼より先に相談する。旧海外セーブは帰国後のtonariで補完。
   if (!await introduceCateringBusiness() || state !== owner) return;
+  // 再会より前のひよりは、仕事帰りに地元の地図の店へ寄る（RMC06・daily/hiyori.js の hiyoriShopLocation）
+  setHiyoriChapterFiveShops(homeMapShops);
   await runDaily(chapterFiveDailyDefinition(io));
 }
 
