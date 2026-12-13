@@ -39,8 +39,12 @@ await suite("board-notification-visibility", async check => {
         const hud = await import("./js/daily/hud.js"); hud.initHud({}); hud.showHud();
         window.visibilityTest = { core, ui };
       });
-      await page.clock.runFor(650);
-      await page.locator(".gain-card.info").last().waitFor();
+      await page.clock.runFor(32);
+      // CSSのフェードはページの時計とは独立して進む。2枚とも不透明になってから測る。
+      await page.waitForFunction(() => {
+        const cards = document.querySelectorAll(".gain-card.info.show");
+        return cards.length === 2 && [...cards].every(card => getComputedStyle(card).opacity === "1");
+      });
       const cards = await cardContrasts(page);
       // 熟練度は見出し・銘柄・加点、通常の札は絵文字・見出し・銘柄・補足の計7か所を測る。
       assert.deepEqual(cards.filter(row => row.selector === "gc-points").map(row => row.text), ["+2P"]);
