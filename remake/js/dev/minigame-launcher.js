@@ -18,16 +18,14 @@ const GAMES = [
     if (signal.aborted) return;
     return runCamelRace({ host, signal, tutorial: false, cups: CAMEL_CUPS.map(cup => cup.id) });
   } },
-  // 砂丘はヌールにもなる（好敵手）にも挑める（本編ではヌールに勝つと来る。2026-11-25 オーナー「デバッグからなると対戦できるようにしたい」）
-  { id: "desert", label: "DESERT RIDE（砂丘）", start: async (host, signal) => {
-    const { runDesertRide } = await import("../minigames/desert-ride.js");
+  // サンドボード（砂丘）は本編と同じ sandboard.js（iframe）で開くので、DJ・ろくろと同じく stage の外に出す。
+  // 段は全部開き、ヌールにもなる（好敵手）にも最初から挑めるのがデバッグの意味（本編ではヌールに勝つと来る。
+  // 2026-11-25 オーナー「デバッグからなると対戦できるようにしたい」）。旧 desert-naru の「なると直接対戦」は
+  // 新UIに直接開始の指定方法が無いため、なるの札（EX）が最初から開いていることで代替する。
+  { id: "desert", label: "サンドボード（砂丘）", fixed: true, start: async (host, signal) => {
+    const { runSandboard } = await import("../minigames/sandboard.js");
     if (signal.aborted) return;
-    return runDesertRide({ host, signal, rivals: ["noor", "naru"] });
-  } },
-  { id: "desert-naru", label: "DESERT RIDE（なると勝負）", start: async (host, signal) => {
-    const { runDesertRide } = await import("../minigames/desert-ride.js");
-    if (signal.aborted) return;
-    return runDesertRide({ host, signal, rivals: ["noor", "naru"], startRival: "naru" });
+    return runSandboard({ host, signal, tutorial: false, tiers: ["easy", "normal", "hard"], tier: "normal", rivals: ["noor", "naru"], naruSlot: true });
   } },
   // DJ だけ iframe で開く。iPhone の Safari では、拡大縮小（transform）された #stage の中にある iframe が
   // 真っ黒に描かれてしまうことがあるため、デバッグでは stage の外（body 直下・画面いっぱい）に出して開く。
