@@ -178,7 +178,9 @@ export const mixView = {
             const stockText = note?.textContent.split(" · ")[0];
             const leaf = DB.flavorById[id], maker = makerOfFlavor(id);
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）
-            const heatKnown = masteryLevel(state, id, DB.flavorById) >= 2;
+            const level = masteryLevel(state, id, DB.flavorById);
+            if (level === 5) tile.append(el("span.vt-master-mark", { text: "MASTER" }));
+            const heatKnown = level >= 2;
             const help = [stockText, craft && heatKnown && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ");
             if (help) info.append(el("small", { text: help }));
             const [minusSource, plusSource] = row.querySelectorAll(".fr-btn");

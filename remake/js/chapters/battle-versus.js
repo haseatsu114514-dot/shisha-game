@@ -16,8 +16,8 @@ const SHOPS = {
   ayatori: "ch3_enmaku", steve: "ch3_steve", volk: "ch3_volk",
   master_hookah: "ch4_dubai_longlong",
 };
-// 東京の店は看板の和名。店舗のない二人には王冠と研究室の紋を付ける。
-const LABELS = { volk: "鉄の煙", sheikh: "ドバイ王族", shisha_9000: "SMOKE LAB" };
+// 東京の店は看板の和名。シェイクは店章を付けず、9000には研究室の紋を付ける。
+const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB" };
 
 // VS の顔合わせ用。原画の幅を100とした [頭の中心X, 中心Y, 頭頂〜顎の高さ]。
 // 帽子・髪飾り・ひげは高さに含めない。縦長のみんとも Y は幅基準で測る。
@@ -51,9 +51,9 @@ function fighter(id, index, delay, cut) {
   const name = id === "master_hookah" ? "王 煙楼" : realName(id);
   const label = LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
-    : el("i.vs-insignia", { text: id === "sheikh" ? "" : "SL" });
+    : id === "shisha_9000" && el("i.vs-insignia", { text: "SL" });
   const affiliation = label && el("div.vs-affiliation", [
-    el("span.vs-shield", { "aria-hidden": "true" }, [emblem]),
+    emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
   ]);
   const [x, y, height] = HEADS[id] || [50, 25, 40];
@@ -85,9 +85,10 @@ function protectCaptions(ctx, node) {
   const mask = new Path2D();
   mask.rect(0, 0, width, height);
   for (const box of node.querySelectorAll(".vs-caption")) {
-    // 傾けた名札のはみ出しと縁取りを含める。
-    mask.rect((box.offsetLeft - 16) * sx, (box.offsetTop - 28) * sy,
-      (box.offsetWidth + 32) * sx, (box.offsetHeight + 56) * sy);
+    // 幅の広い二人戦でも、傾けた名札の両端と縁取りを保護する。
+    const padY = Math.ceil(box.offsetWidth / 2 * Math.sin(7 * Math.PI / 180)) + 8;
+    mask.rect((box.offsetLeft - 20) * sx, (box.offsetTop - padY) * sy,
+      (box.offsetWidth + 40) * sx, (box.offsetHeight + 2 * padY) * sy);
   }
   ctx.clip(mask, "evenodd");
 }
@@ -147,9 +148,9 @@ function sparks(ctx, four, impact) {
   }
 }
 
-export const playDuel = rival => playBattleVersus(["hajime", rival]);
+export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
 
-export async function playBattleVersus(ids, entrance, chapter = null) {
+export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, full = mode === "full", still = mode === "still";
@@ -177,7 +178,7 @@ export async function playBattleVersus(ids, entrance, chapter = null) {
   let nextArc, resize;
   try {
     await Promise.all([tournamentStylesReady(), audio?.ready, ...urls.map(url => imageReady(url, 700))]);
-    if (entrance && !entrance.isConnected) return;
+    if ((entrance && !entrance.isConnected) || !canStart()) return;
     if (entrance) entrance.replaceWith(node);
     else layers.fx.append(node);
     node.focus({ preventScroll: true });

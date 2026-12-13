@@ -1,4 +1,5 @@
 import { el } from "../core/util.js";
+import { clipHairGaps } from "./face-crops.js";
 
 // Alpha mass gives a thin staff less influence than shoulders or a cloak. The
 // median across four rows is insensitive to a sleeve crossing just one row.
@@ -69,6 +70,6 @@ export function incarnationPortrait(url, frame, cheekWidth) {
   const img = el("img", { alt: "", onload: event => {
     const image = event.currentTarget;
     Object.assign(image.style, style(anchorFor(image, frame)));
-  }, src: url, style: style({ center: cx, left: cx, right: cx }) });
+  }, src: url, style: clipHairGaps(style({ center: cx, left: cx, right: cx }), frame.face) });
   return el("span.trpg-costume", { dataset: { shape: "bust" }, style: { containerType: "size" } }, img);
 }

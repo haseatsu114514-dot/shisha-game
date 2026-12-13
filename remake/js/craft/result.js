@@ -19,7 +19,7 @@ import { SENSU_BAR } from "./score.js";
 import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
-import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeOf, gaugeScale } from "./tournament-graphics.js";
+import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeScale, totalGauge, gainMark } from "./tournament-graphics.js";
 import { tournamentResultReason } from "./tournament-result-reason.js";
 import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
   localPoint, showMoves, showMode, resultSplash } from "./tournament-show.js";
@@ -98,10 +98,13 @@ export function ch1LiveStandings(attempt) {
 const JUDGE_IDS = JUDGES.map((j) => j.id);
 const judgeName = (id) => JUDGES.find((j) => j.id === id)?.label || displayName(id, state);
 const voteStack = (table, id, cls, upto) => stackOf(table, id, cls, JUDGE_IDS, upto);
-/** 票の帯に、縦画面で帯の代わりに見せる得点のゲージを添える（横画面では大きさを持たず見えない）。 */
-const voteGauge = (table, id, cls, base) => {
+/**
+ * 票の帯に、縦画面で帯の代わりに見せる得点のゲージを添える（横画面では大きさを持たず見えない）。
+ * 縦のゲージは合計の1本で、いま入った分（gain）だけを先で光らせる（totalGauge）。
+ */
+const voteGauge = (table, id, cls, total, gain = 0) => {
   const stack = voteStack(table, id, cls);
-  stack.append(gaugeOf(table, id, JUDGE_IDS, base || {}));
+  stack.append(totalGauge(total, gain));
   return stack;
 };
 const judgePanel = (table, held, extra = null) => panelOf(table, JUDGE_IDS, { held, name: judgeName, face: (j) => faceOf(j, ".judge-face"), extra });
@@ -153,8 +156,8 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
           el("span.sd-rank.rank-medal", { text: String(rankOf(id, values)) }),
           faceOf(id, ".sd-face"),
           el("span.sd-name", { text: nameOf(id) }),
-          voteGauge(table, id, "sd-bar", attempt?.voteAttempt?.baseVotes),
-          el("b.sd-points", [String(values[id]), el("small", { text: "pt" })]),
+          voteGauge(table, id, "sd-bar", values[id], values[id] - valuesBefore[id]),
+          el("b.sd-points", { "data-gain": gainMark(values[id] - valuesBefore[id]) }, [String(values[id]), el("small", { text: "pt" })]),
         ]))),
       ]),
       judgePanel(table, attempt?.rulesVersion >= 2 ? [] : ["sensu"], sakurai?.extra),
@@ -538,10 +541,12 @@ export async function resultTable(cs, rank, attempt = null) {
     const reason = tournamentResultReason(standings, { rounds: progress?.picks, beforeLast: ch1BeforeLastStandings(progress, cs.total) });
     const order = standings.map(row => row.id);
     const P = cs.parts || {};
+    // 最終投票（3回目）で入った分。順位表のゲージの先を光らせ、点の下に「+n」と出す。
+    const lastGain = id => progress?.finalVotes ? JUDGES.reduce((n, j) => n + (progress.finalVotes[j.id]?.[id] || 0), 0) : 0;
     const rows = order.map((id, i) => el(`div.rt-row${id === "hajime" ? ".me" : ""}`, { style: { "--i": String(3 - i) }, dataset: { id, rank: String(attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)) } }, [
       el("span.rt-rank.rank-medal", { text: `${attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)}位` }), faceOf(id, ".rt-face"),
       el("span.rt-name", [nameOf(id), el("small.rt-votes", { text: `上園 ${table.uezono[id] || 0} · 博士 ${table.dr_charcoal[id] || 0} · 千須 ${table.sensu[id] || 0}${baseVotes?.[id] ? ` · 基礎 ${baseVotes[id]}` : ""}` })]),
-      voteGauge(table, id, "rt-bar", baseVotes), el("span.rt-pt", [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
+      voteGauge(table, id, "rt-bar", t[id], lastGain(id)), el("span.rt-pt", { "data-gain": gainMark(lastGain(id)) }, [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
     ]));
     const evaluation = (score) => {
       const review = evaluationOf(score || 0);
@@ -549,6 +554,8 @@ export async function resultTable(cs, rank, attempt = null) {
     };
     const save = resultSaveButton(cs);
     const actionsInFooter = craftStageEnabled() && !renewalCraft(cs);
+    // 縦画面は作る場面と同じランクの紋章（data-grade）で見せる。
+    const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;
     const detail = el("div.rt-detail", [el("div.rt-detail-scroll", {
       tabindex: "0", role: "region", "aria-label": "あなたの一台の評価",
     }, [
@@ -561,11 +568,7 @@ export async function resultTable(cs, rank, attempt = null) {
       // 完成品の中身（P7）。攻めた構成（4点置き・詰め方など）の見返り（煙・味）と代償（焦げやすさ）が読めるように
       cs.waterResult?.drawFeel ? el("b.rt-shisha-draw", { text: `吸い感　${drawFeel(cs)}` }) : null,
       cs.stats && renewalCraft(cs) ? el("small.rt-shisha-stats", { dataset: { test: "result-shisha-stats" }, text: `完成品の中身：煙${cs.stats.smoke}${cs.waterResult?.drawFeel ? "" : `・吸い心地の軽さ${cs.stats.draw}`}・熱の安定${cs.stats.heatStability}・香り${cs.stats.aroma}・味の濃さ${cs.stats.taste}・持ち${cs.stats.duration}・焦げやすさ${cs.stats.burnRisk}` }) : null,
-      (() => {
-        // 縦画面は作る場面と同じランクの紋章（data-grade）で見せる。
-        const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;
-        return el("div.rt-part.total", [el("span", { text: "総合" }), evaluation(cs.total), el("b", { text: grade, dataset: { test: "craft-final-rank", grade }, "aria-label": "制作ランク" })]);
-      })(),
+      el("div.rt-part.total", [el("span", { text: "総合" }), evaluation(cs.total), el("b", { text: grade, dataset: { test: "craft-final-rank", grade }, "aria-label": "制作ランク" })]),
       // 学びに当たる項目（次に変える一つ・今回よかったこと）は審査員の講評より先に置き、枠が収まらなくても最初から見える（#3554）。
       goodPointOf(cs) ? el("small.rt-good-point", { text: goodPointOf(cs), dataset: { test: "result-good-point" } }) : null,
       el("small.rt-next-tip", { text: improvementOf(cs) }),
@@ -588,6 +591,32 @@ export async function resultTable(cs, rank, attempt = null) {
       ]),
       el("div.rt-layout", [el("section.rt-ranking", actionsInFooter ? { tabindex: "0", "aria-label": "最終順位 · 審査員の持ち点" } : {}, [el("div.rt-ranking-head", [el("h2", { text: "最終順位 · 審査員の持ち点" }), judgeLegend()]), el("div.rt-rows", rows)]), detail]), actionsInFooter ? save : null, btn,
     ]);
+    screen._craftSummary = Object.freeze({
+      total: cs.total,
+      grade,
+      failed: cs.failed || null,
+      rank,
+      work: [
+        ["水入れ", cs.waterResult?.score ?? P.water],
+        ["配合", cs.mixInfo?.score],
+        ["穴あけ", cs.holes?.skipped || cs.foilSkipped ? null : (cs.holes?.score ?? P.holes)],
+        ["炭焼き", cs.heat?.score ?? P.heat],
+        ["蒸らし", cs.steam?.score],
+        ["吸い出し", cs.pull?.score],
+        ["調整 1", cs.careHistory?.[0]?.score ?? P.care1],
+        ["調整 2", cs.careHistory?.[1]?.score ?? P.care2],
+      ],
+      taste: cs.stats ? [
+        ["香り", cs.stats.aroma],
+        ["味の濃さ", cs.stats.taste],
+        ["煙", cs.stats.smoke],
+        ["持ち", cs.stats.duration],
+        ["安定性", cs.stats.heatStability],
+        ["焦げやすさ", cs.stats.burnRisk],
+        ["完成度", cs.stats.craftQuality],
+      ] : [],
+      drawFeel: cs.waterResult?.drawFeel ? drawFeel(cs) : null,
+    });
     stageLights(screen, { beams: rank === 1 ? 4 : 2, dust: rank === 1 ? 24 : 10, tone: rank === 1 ? "gold" : "cool" });
     showScreen("result", screen);
     // 順位表の前に、結果の大見出し（優勝は冠・光・紙吹雪。TSH03）。押すとすぐ順位表へ。

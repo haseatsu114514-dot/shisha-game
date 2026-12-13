@@ -162,9 +162,19 @@
           "text": "「シーシャの大会か。俺の兄貴も、毎晩カフェで吸ってる」"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "毎晩、ですか"
+          "type": "choice",
+          "prompt": "運転手の兄について聞かれている",
+          "id": "ch4_driver_brother",
+          "choices": [
+            {
+              "text": "毎晩なのか聞き返す",
+              "next": "every_night"
+            },
+            {
+              "text": "何を吸うのか聞く",
+              "next": "brother_flavor"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -193,6 +203,25 @@
             "speaker": "naru",
             "face": "smile",
             "text": "看板は、昼から点けてる。……初日にRが切れて、また『煙、嫌』になってたけどな"
+          }
+        ],
+        "every_night": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "毎晩、ですか"
+          }
+        ],
+        "brother_flavor": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "お兄さんは、何を吸うんですか"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "運転手は少し考えて、画面に一言だけ出した。「ミント。暑い日は、毎晩ミント」。"
           }
         ]
       },
@@ -346,9 +375,19 @@
           "text": "ああいう顔のやつを、知ってる。……今は、飯も食えてるか"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "はい。診てもらいながらですけど"
+          "type": "choice",
+          "prompt": "飯が食えているかについて聞かれている",
+          "id": "ch4_sumi_meal",
+          "choices": [
+            {
+              "text": "食べられていると答える",
+              "next": "meal_ok"
+            },
+            {
+              "text": "夜はまだ残すと答える",
+              "next": "meal_honest"
+            }
+          ]
         },
         {
           "speaker": "sumi",
@@ -380,7 +419,32 @@
           "face": "smile",
           "text": "じゃあ、その人の注文、聞いてこい"
         }
-      ]
+      ],
+      "branches": {
+        "meal_ok": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "はい。診てもらいながらですけど"
+          }
+        ],
+        "meal_honest": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……朝と昼は。夜は、まだ少し残します"
+          },
+          {
+            "speaker": "sumi",
+            "face": "thinking",
+            "text": "……そうか。残していい。食える分を、毎日食え"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_meal_honest"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_festa",
@@ -507,9 +571,19 @@
           "text": "誰に来てほしい？"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "また来るって言った人が、次も来られる店にしたいです"
+          "type": "choice",
+          "prompt": "来てほしい客について聞かれている",
+          "id": "ch4_festa_shop",
+          "choices": [
+            {
+              "text": "また来る人が来られる店",
+              "next": "shop_again"
+            },
+            {
+              "text": "疲れた人が座れる店",
+              "next": "shop_rest"
+            }
+          ]
         },
         {
           "speaker": "da_silva",
@@ -554,7 +628,23 @@
           "face": "serious",
           "text": "（派手なだけの人じゃない。大会で、あの人とも……）"
         }
-      ]
+      ],
+      "branches": {
+        "shop_again": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "また来るって言った人が、次も来られる店にしたいです"
+          }
+        ],
+        "shop_rest": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "疲れた人が、黙って座っていける店にしたいです"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_stranger_first",
@@ -621,6 +711,21 @@
         },
         {"type": "show_cg", "cg_id": "cg_ch4_traveler_chair"},
         {
+          "type": "choice",
+          "prompt": "引いてくれた椅子について聞かれている",
+          "id": "ch4_stranger_chair",
+          "choices": [
+            {
+              "text": "礼を言って座る",
+              "next": "chair_sit"
+            },
+            {
+              "text": "隣の椅子も男に引く",
+              "next": "chair_offer"
+            }
+          ]
+        },
+        {
           "speaker": "traveler",
           "face": "normal",
           "text": "……作る側の人間か"
@@ -657,7 +762,36 @@
         },
         {"type": "hide_cg"}
       ],
-      "comment": "traveler（旅装の男）の正体はシェイク。表示名と正装の立ち絵は大会当日の公開まで伏せる。 VOL21 第2弾（2026-11-27）: 正本の「風向きを見る」を一度目に置く（日よけの布で風を見て、煙が売り物にかからない席を選ぶ）。座った後、注文より先に水を出す（ch4_ending の「注文より先に、水が置かれた」の前振り。名前・素性は伏せたまま）。"
+      "comment": "traveler（旅装の男）の正体はシェイク。表示名と正装の立ち絵は大会当日の公開まで伏せる。 VOL21 第2弾（2026-11-27）: 正本の「風向きを見る」を一度目に置く（日よけの布で風を見て、煙が売り物にかからない席を選ぶ）。座った後、注文より先に水を出す（ch4_ending の「注文より先に、水が置かれた」の前振り。名前・素性は伏せたまま）。",
+      "branches": {
+        "chair_sit": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "ありがとうございます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "腰を下ろすと、男も向かいの椅子に座った。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_chair_sit"
+          }
+        ],
+        "chair_offer": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "隣の椅子を引いて、男の方へ向けた。男が、少しだけ眉を上げる。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_chair_offer"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_stranger_second",
@@ -879,6 +1013,13 @@
           "text": "ああ。ハジメの煙は、もう一度吸いたいからな"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_chair_offer",
+          "next_true": "chair_offer_echo",
+          "next_false": "chair_sit_check"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "この前、あなたが水を飲んでいる間に、炭を一つ離したんです"
@@ -960,7 +1101,51 @@
           "text": "重ねられたカップを見ていると、誰かと過ごした時間がふとよみがえった。",
           "comment": "大会前夜の交流の振り返り（前夜の必須場面の最後）。トングは返した直後なので、導入を場面に合わせる"
         }
-      ]
+      ],
+      "branches": {
+        "chair_sit_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch4_chair_sit",
+            "next_true": "chair_sit_echo"
+          }
+        ],
+        "chair_offer_echo": [
+          {
+            "speaker": "traveler",
+            "face": "normal",
+            "text": "市場で、私の分まで椅子を引いたな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "癖なんです。店で、いつもやってるので"
+          },
+          {
+            "speaker": "traveler",
+            "face": "normal",
+            "text": "……その癖は、明日も持ってこい"
+          }
+        ],
+        "chair_sit_echo": [
+          {
+            "speaker": "traveler",
+            "face": "normal",
+            "text": "市場では、引いた椅子に黙って座ったな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……座れって、顔に書いてあったので"
+          },
+          {
+            "speaker": "traveler",
+            "face": "normal",
+            "text": "客になれる者は、客の顔も分かる"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_wang_reception",
@@ -987,14 +1172,19 @@
           "text": "……遅えよ。もう始まるぞ"
         },
         {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "なる、その服"
-        },
-        {
-          "speaker": "naru",
-          "face": "serious",
-          "text": "前夜祭だぞ。笑うな"
+          "type": "choice",
+          "prompt": "なるの服について聞かれている",
+          "id": "ch4_naru_collar",
+          "choices": [
+            {
+              "text": "その服、と驚く",
+              "next": "collar_surprise"
+            },
+            {
+              "text": "襟が似合うと言う",
+              "next": "collar_good"
+            }
+          ]
         },
         {
           "speaker": "pakki",
@@ -1097,9 +1287,19 @@
           "memory_id": "master_hookah_wait"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "明日、確かめてください"
+          "type": "choice",
+          "prompt": "待ち方について聞かれている",
+          "id": "ch4_wang_answer",
+          "choices": [
+            {
+              "text": "明日、確かめてもらう",
+              "next": "wang_check"
+            },
+            {
+              "text": "まだ待たせる方だと言う",
+              "next": "wang_honest"
+            }
+          ]
         },
         {
           "speaker": "master_hookah",
@@ -1228,6 +1428,76 @@
             "speaker": "master_hookah",
             "face": "normal",
             "text": "煙より先に、客席を見ていた。気づいたかな"
+          }
+        ],
+        "collar_surprise": [
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "なる、その服"
+          },
+          {
+            "speaker": "naru",
+            "face": "serious",
+            "text": "前夜祭だぞ。笑うな"
+          },
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch4_naru_shirt_white",
+            "next_true": "shirt_white_echo"
+          }
+        ],
+        "collar_good": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……その襟、似合ってる"
+          },
+          {
+            "speaker": "naru",
+            "face": "serious",
+            "text": "……じろじろ見んな。前夜祭だぞ"
+          },
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch4_naru_shirt_white",
+            "next_true": "shirt_white_echo"
+          }
+        ],
+        "shirt_white_echo": [
+          {
+            "speaker": "naru",
+            "face": "serious",
+            "text": "……白にしたのは、お前が言ったからじゃねえぞ"
+          }
+        ],
+        "wang_check": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "明日、確かめてください"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_wang_check"
+          }
+        ],
+        "wang_honest": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……まだ、待たせてしまう方です"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "そう言える人は、待てるようになる"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_wang_honest"
           }
         ]
       },
@@ -1575,22 +1845,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "審査席の三人が、途中の持ち点を札に入れた。掲示の数字が、一斉に切り替わる。"
+          "text": "審査員たちが、なるの台の前で足を止めた。手帳の上を、ペンが長く走る。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "なるの名前の横の数字が、俺の一つ上にあった。甘い香りの台へ、また客席が振り返る。"
+          "text": "甘い香りの台へ、また客席が振り返る。拍手が、俺の台より先に起きた。"
         },
         {
           "speaker": "hajime",
           "face": "serious",
-          "text": "（……抜かれた）"
+          "text": "（……持っていかれる）"
         },
         {
           "speaker": "naru",
           "face": "serious",
-          "text": "数字は途中だ。最後の一口まで、俺は止まらねえ"
+          "text": "まだ何も決まってねえ。最後の一口まで、俺は止まらねえ"
         },
         {
           "speaker": "",
@@ -1693,7 +1963,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "審査員の残った持ち点が、順に投入された。パッキーが集計を確認する。"
+          "text": "審査員の持ち点が、順に投入された。パッキーが集計を確認する。"
         },
         {
           "speaker": "",
@@ -2574,6 +2844,12 @@
           "text": "……そうか。あの店の葉か"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_gold_coal",
+          "next_true": "gold_coal"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "いつか、自分の店も持ちたいです"
@@ -2719,14 +2995,19 @@
           "text": "……はい。やります"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "誰か来ますかね"
-        },
-        {
-          "speaker": "sumi",
-          "face": "smile",
-          "text": "……来るだろ"
+          "type": "choice",
+          "prompt": "スタッフ募集について聞かれている",
+          "id": "ch4_staff_wanted",
+          "choices": [
+            {
+              "text": "誰か来るか聞く",
+              "next": "wanted_who"
+            },
+            {
+              "text": "面接で何を聞くか聞く",
+              "next": "wanted_ask"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -2769,6 +3050,42 @@
             "speaker": "",
             "face": "",
             "text": "スミさんは横を向いて咳払いをした。口元が、少し笑っていた。"
+          }
+        ],
+        "gold_coal": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "あと、これも。王族御用達の炭です。……割ったら、普通の炭でした"
+          },
+          {
+            "speaker": "sumi",
+            "face": "smile",
+            "text": "……向こうの炭屋は、昔からそれだ"
+          }
+        ],
+        "wanted_who": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "誰か来ますかね"
+          },
+          {
+            "speaker": "sumi",
+            "face": "smile",
+            "text": "……来るだろ"
+          }
+        ],
+        "wanted_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "面接って、何を聞けばいいんですか"
+          },
+          {
+            "speaker": "sumi",
+            "face": "smile",
+            "text": "……来たら、分かる"
           }
         ]
       },
@@ -2860,7 +3177,7 @@
           "id": "ch4_strategy_choice_pre",
           "choices": [
             {
-              "text": "果実の香りで迎える",
+              "text": "桜か桃で、最初の一口を印象づける",
               "next": "ch4_strategy_menu"
             },
             {
@@ -3035,7 +3352,7 @@
         "ch4_strategy_menu": [
           {
             "type": "choice",
-            "prompt": "どの果実かについて聞かれている",
+            "prompt": "最初に届ける香りについて聞かれている",
             "id": "ch4_strategy_choice",
             "choices": [
               {
@@ -3479,9 +3796,19 @@
           "text": "最後のひと吸いを、ゆっくり吐く。焦げた匂いは、どこにもなかった。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……もう一口、吸いたくなる"
+          "type": "choice",
+          "prompt": "なるの新しい一台について聞かれている",
+          "id": "ch4_naru_vanilla",
+          "choices": [
+            {
+              "text": "もう一口吸いたいと言う",
+              "next": "vanilla_more"
+            },
+            {
+              "text": "焦げがないと伝える",
+              "next": "vanilla_clean"
+            }
+          ]
         },
         {
           "speaker": "naru",
@@ -3528,6 +3855,20 @@
             "face": "normal",
             "text": "最後の炭の置き方。借りた台で、何度も試した"
           }
+        ],
+        "vanilla_more": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……もう一口、吸いたくなる"
+          }
+        ],
+        "vanilla_clean": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……最後まで、焦げてない"
+          }
         ]
       },
       "comment": "四人の相似は約束・口調・二つの店の行動で見せる。なるは経営へ退く千須の再演ではなく、菓子の甘さを追う現役の好敵手。勝った方が講評する形にせず、はじめが先になるの一台を吸う。旅の話（ch4_opening の「吸いながら話す」）を受け、悔しさと次の作り合いを両方残す（#2534）。第1章の最後のひと吸いの指摘（ch1_naru_third）は読んだ時だけ口にする。 VOL21 第2弾（2026-11-27）: なるの旅の話に、正本の「旅先の店主に客の速度で吸ってもらう」と、ノートの「置いてから」（はじめの「いつ？」と同じことを別の場所で書いていた）。"
@@ -3551,9 +3892,19 @@
           "text": "俺は会場の下見。夜まで別行動な"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "ああ……迷うなよ"
+          "type": "choice",
+          "prompt": "別行動について聞かれている",
+          "id": "ch4_arrival_split",
+          "choices": [
+            {
+              "text": "迷うなよと送り出す",
+              "next": "split_ok"
+            },
+            {
+              "text": "一緒に行こうか聞く",
+              "next": "split_ask"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -3606,7 +3957,28 @@
           "text": "（スミさんの分まで。……そう思ったら、トングが重くなった）"
         }
       ],
-      "comment": "接続済み（ch4-progress.js CH4_PROLOGUE）。ch4_opening の直後、宿へ到着する場面。出典: 第4章本文ドラフト §2-1。Q4（なるの宿）は docs/spec/open_questions_ch4_ch5.md で引き続き仮置き扱いのため、2行目の「隣の部屋」は現行本文のまま保持。末尾4行は STK10（歴代の記録にスミさんの名前。第1章ではスミさんの大会歴を明かさないため、はじめが初めて知る場面になる（2026-11-20 オーナー指示）。答えは ch4_stranger_third、ぶり返しは ch4_final）。大会の案内は ch4_wang_reception_forced_in の「机に出しておいた大会の案内」と同じ物。"
+      "comment": "接続済み（ch4-progress.js CH4_PROLOGUE）。ch4_opening の直後、宿へ到着する場面。出典: 第4章本文ドラフト §2-1。Q4（なるの宿）は docs/spec/open_questions_ch4_ch5.md で引き続き仮置き扱いのため、2行目の「隣の部屋」は現行本文のまま保持。末尾4行は STK10（歴代の記録にスミさんの名前。第1章ではスミさんの大会歴を明かさないため、はじめが初めて知る場面になる（2026-11-20 オーナー指示）。答えは ch4_stranger_third、ぶり返しは ch4_final）。大会の案内は ch4_wang_reception_forced_in の「机に出しておいた大会の案内」と同じ物。",
+      "branches": {
+        "split_ok": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "ああ……迷うなよ"
+          }
+        ],
+        "split_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺も行こうか？"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "いい。一人で見ときたいんだ。お前は寝とけ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_festa_revisit",
@@ -3723,14 +4095,19 @@
           "text": "炭を足すより、待つ方だそうです。この台では、昔からそうでした"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "混ぜない理由、聞いたことありますか"
-        },
-        {
-          "speaker": "shop_clerk",
-          "face": "",
-          "text": "一度だけ。「混ぜると、どこで間違えたか分からなくなる」と"
+          "type": "choice",
+          "prompt": "あの男の頼み方について聞かれている",
+          "id": "ch4_alley_grape",
+          "choices": [
+            {
+              "text": "混ぜない理由を聞く",
+              "next": "grape_why"
+            },
+            {
+              "text": "いつからの客か聞く",
+              "next": "grape_since"
+            }
+          ]
         },
         {
           "speaker": "shop_clerk",
@@ -3753,7 +4130,33 @@
           "text": "（……借りたトングは、前夜に返しに来よう）"
         }
       ],
-      "comment": "接続済み（ch4-progress.js CH4_FREE_SCENE_IDS／ch4-dubai-daily.js）。ch4_stranger_second 読了後、自由行動の路地裏のカフェで読む通いの小会話。出典: 第4章本文ドラフト §4-3。味の会話（#2028）: シェイクの好みはグレープ単一。正体を伏せる期間なので本人は出さず、店員（shop_clerk）が「あの方」の葉と、混ぜない理由を話す。ch4_stranger_third の「……グレープですね」の前振り。シェイクへの好感度は付けない。ミントを三口で返した話は ch4_stranger_first と同じ出来事。"
+      "comment": "接続済み（ch4-progress.js CH4_FREE_SCENE_IDS／ch4-dubai-daily.js）。ch4_stranger_second 読了後、自由行動の路地裏のカフェで読む通いの小会話。出典: 第4章本文ドラフト §4-3。味の会話（#2028）: シェイクの好みはグレープ単一。正体を伏せる期間なので本人は出さず、店員（shop_clerk）が「あの方」の葉と、混ぜない理由を話す。ch4_stranger_third の「……グレープですね」の前振り。シェイクへの好感度は付けない。ミントを三口で返した話は ch4_stranger_first と同じ出来事。",
+      "branches": {
+        "grape_why": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "混ぜない理由、聞いたことありますか"
+          },
+          {
+            "speaker": "shop_clerk",
+            "face": "",
+            "text": "一度だけ。「混ぜると、どこで間違えたか分からなくなる」と"
+          }
+        ],
+        "grape_since": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "あの人、いつからこの店に？"
+          },
+          {
+            "speaker": "shop_clerk",
+            "face": "",
+            "text": "私が働く前からです。いつも、この奥の台に座ります"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_stranger_first_forced_in",
@@ -3814,14 +4217,19 @@
           "text": "また来たね。今日は買う？ それとも、嗅ぐだけ？"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……嗅ぐだけで、すみません"
-        },
-        {
-          "speaker": "spice_merchant",
-          "face": "",
-          "text": "いいよ。嗅ぐ人は、あとで買いに来る"
+          "type": "choice",
+          "prompt": "買うかどうかについて聞かれている",
+          "id": "ch4_souq_cardamom",
+          "choices": [
+            {
+              "text": "嗅ぐだけだと謝る",
+              "next": "smell_only"
+            },
+            {
+              "text": "カルダモンを少し買う",
+              "next": "buy_cardamom"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -3869,7 +4277,33 @@
           "text": "店主はもう、次の客へ顔を向けていた。礼を言って、店を離れた。"
         }
       ],
-      "comment": "接続済み（ch4-progress.js CH4_FREE_SCENE_IDS／ch4-dubai-daily.js）。スークでは初回の ch4_dubai_souq と ch4_stranger_first を先に読み、その後の訪問で通いの小会話を順に読む。spice_merchant は立ち絵のないスパイス屋の店主（face は空文字）で、本文ではカルダモンを扱う。場面末尾に帰宿の choice はなく、訪問後は日常ループで昼・夜の1行動を進める（VOL14）。出典: 第4章新規ドラフト NEW-TEXT.md §3。"
+      "comment": "接続済み（ch4-progress.js CH4_FREE_SCENE_IDS／ch4-dubai-daily.js）。スークでは初回の ch4_dubai_souq と ch4_stranger_first を先に読み、その後の訪問で通いの小会話を順に読む。spice_merchant は立ち絵のないスパイス屋の店主（face は空文字）で、本文ではカルダモンを扱う。場面末尾に帰宿の choice はなく、訪問後は日常ループで昼・夜の1行動を進める（VOL14）。出典: 第4章新規ドラフト NEW-TEXT.md §3。",
+      "branches": {
+        "smell_only": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……嗅ぐだけで、すみません"
+          },
+          {
+            "speaker": "spice_merchant",
+            "face": "",
+            "text": "いいよ。嗅ぐ人は、あとで買いに来る"
+          }
+        ],
+        "buy_cardamom": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "今日は、カルダモンを少しだけ"
+          },
+          {
+            "speaker": "spice_merchant",
+            "face": "",
+            "text": "毎度。袋の口は、使う時まで閉じておきな"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_dubai_cafe_revisit",

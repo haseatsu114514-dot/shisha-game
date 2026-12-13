@@ -322,24 +322,19 @@
           "face": "normal"
         },
         {
-          "speaker": "hajime",
-          "text": "……時間がない人、ですよね。軽くて、すぐ香りが立つものにします",
-          "face": "normal"
-        },
-        {
-          "speaker": "master_hookah",
-          "text": "炭は",
-          "face": "normal"
-        },
-        {
-          "speaker": "hajime",
-          "text": "立ち上がりを早く。でも、吸い終わりに合わせて、最後は熱を落とします",
-          "face": "normal"
-        },
-        {
-          "speaker": "master_hookah",
-          "text": "いい。私も、そうする",
-          "face": "smile"
+          "type": "choice",
+          "prompt": "急ぐ客への一台について聞かれている",
+          "id": "ch4_longlong_hurry",
+          "choices": [
+            {
+              "text": "軽く香りが立つ葉にする",
+              "next": "hurry_light"
+            },
+            {
+              "text": "少ない葉で早く終える",
+              "next": "hurry_small"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -491,7 +486,53 @@
           "text": "それでいい。今日の一時間は、全部使っていきなさい",
           "face": "smile"
         }
-      ]
+      ],
+      "branches": {
+        "hurry_light": [
+          {
+            "speaker": "hajime",
+            "text": "……時間がない人、ですよね。軽くて、すぐ香りが立つものにします",
+            "face": "normal"
+          },
+          {
+            "speaker": "master_hookah",
+            "text": "炭は",
+            "face": "normal"
+          },
+          {
+            "speaker": "hajime",
+            "text": "立ち上がりを早く。でも、吸い終わりに合わせて、最後は熱を落とします",
+            "face": "normal"
+          },
+          {
+            "speaker": "master_hookah",
+            "text": "いい。私も、そうする",
+            "face": "smile"
+          }
+        ],
+        "hurry_small": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……葉を少なめにして、早く吸い終われる一台にします"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "normal",
+            "text": "炭は"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "小さいのを一つ。最後まで熱が足りれば、それで"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "それもいい。私は、こうする"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_longlong_fourth",

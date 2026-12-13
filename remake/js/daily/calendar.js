@@ -4,7 +4,8 @@ import { el, sleep, yen } from "../core/util.js";
 import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard } from "../core/ui.js";
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
-import { addMoney, addStamina, gainAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { addMoney, addStamina, gainAffinity, affinityLevel, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
 import { DB, bgUrl, displayName } from "../core/data.js";
@@ -30,7 +31,7 @@ import { FIRST_AWARD } from "../core/awards-data.js";
 import { maybeConfession, playDate } from "./romance.js";
 import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
-import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
+import { syncSamechanKnowledge, visitSamechan } from "./samechan.js";
 
 import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, shishaInvitation, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
@@ -692,6 +693,9 @@ async function takeAction() {
     return;
   }
   const spotOwner = state, saveGate = { release: null };
+  // 地元・柚ヶ谷・帰国後とも、地図から店へ行く時だけ。第5章の通い店は相手を talkWith に持つ。
+  const battleInvite = spot.kind === "rival"
+    ? battlePromiseAtVisit(spotOwner, spot.id, affinityLevel(spot.charId || spot.talkWith), DB.dialogues) : null;
   let outcome;
   try {
     outcome = await paidAction(() => performSpotAction(spot, saveGate), {
@@ -702,6 +706,14 @@ async function takeAction() {
   } finally { saveGate.release?.(); }
   const { value: { used, exerted, slotsUsed = 1 }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
+  // 一度の来店の結び。別の行動・報酬にはせず、約束を読み終えた時だけ来店と一緒に保存する。
+  if (battleInvite) {
+    const { charId, dialogue } = battleInvite;
+    const bg = spot.previewUrl || spot.bgUrl || bgRef(VISIT_BG[charId]);
+    const result = await play(dialogue, { bg });
+    if (state !== spotOwner) return;
+    if (result && !result.cancelled) (spotOwner.flags._battle_promises ||= {})[charId] = true;
+  }
   state.visitedDay[spot.id] = state.day;
   // 章が足す、行き先の行動を終えた後の記録（第5章の店めぐり帳の判子など）。保存は下の afterAction が行う
   chapterDef.afterSpot?.(spot);
@@ -740,6 +752,11 @@ async function performSpotAction(spot, saveGate) {
       holdSaveUntilActionEnds: () => { saveGate.release ??= holdActionSave(actionOwner); },
     });
     if (result) {
+      // 第5章の地元の店（chapters/ch5-shops.js）でも、tonariでの再会より前のひよりと相席する（RMC06。下の通常の来店と同じ）
+      if (result.used && state === actionOwner && state.chapter === 5 && scheduledGuestSpot === spot.id) {
+        const guestBg = bgRef(spot.bg || VISIT_BG[spot.charId] || "bg_tonari_inside");
+        if (await visitHiyoriAtShop(spot, { scheduledSpot: scheduledGuestSpot, bg: guestBg })) await consultLessons("hiyori", { bg: guestBg });
+      }
       // 第3章以降の店の人が、配合を教える／名前を付けた一台を受け取る（#2020 G・daily/recipe-finds.js）
       if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
@@ -760,7 +777,7 @@ async function performSpotAction(spot, saveGate) {
     const sub = await tonariMenu({ talks: chapterDef?.tonariTalks?.() });
     if (state !== actionOwner || !sub) return { used: false, exerted };
     if (chapterDef?.performTonariTalk) {
-      const talk = await chapterDef.performTonariTalk(sub);
+      const talk = await chapterDef.performTonariTalk(sub, { staminaGuard });
       if (talk) return talk;
       if (state !== actionOwner) return { used: false, exerted };
     }
@@ -1178,9 +1195,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   // 帰り道と家では、店の曲（tonari・ライバル店など）を持ち帰らない。朝の曲と同じ街の曲へ戻す（第5章も家では店の曲にしない）。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
   if (!athome) {
-    await maybeSamechanEncounter({ hasNightEvent: nightCount > 0 || !!chapterDef.nightEvents[state.day]
-      || state.flags._night_event_day === `${state.chapter}:${state.day}`,
-      hasAppointment: !!appointment && (appointment.day ?? state.day) === state.day, hadConfession: confessed, athome });
+    // サメちゃんとの初対面は、第2章の地図の店先（SHISHARK・開店準備中）を夜に訪ねた時だけ（#5293。daily/samechan.js）。帰り道では起こさない。
     const owner = state, index = state.day % 3;
     const key = `_homecoming_seen_${index}`;
     if (!config?.fastDaily || !owner.flags[key]) {

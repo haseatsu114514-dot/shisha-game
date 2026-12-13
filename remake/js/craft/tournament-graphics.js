@@ -48,6 +48,24 @@ export const gaugeScale = (totals, judgeCount, budget = JUDGE_BUDGET) =>
 export const gaugeSegment = (color, n = 0) => el("i.ballot-seg", { style: { "--c": color, "--n": String(n) } });
 
 /**
+ * 集計の板・順位表の得点のゲージ（縦画面）。審査員の色に分けず、合計 total 点の1本で見せ、
+ * いま入った分（gain）だけを帯の先で光らせる（CSS の .ballot-seg.gain）。審査員ごとの内訳は投票の中継と審査員の札で見る。
+ * 2026-12-12 オーナー「持ち点が誰にのゲージがわかりづらい・安っぽい」
+ */
+export function totalGauge(total, gain = 0) {
+  const fresh = Math.max(0, Math.min(total, gain));
+  return el("span.ballot-gauge.total-gauge", { "aria-hidden": "true" }, [
+    el("i.ballot-seg.kept", { style: { "--n": String(total - fresh) } }),
+    fresh ? el("i.ballot-seg.gain", { style: { "--n": String(fresh) } }) : null,
+  ]);
+}
+/**
+ * 板の点に付ける「いま入った分」の印（data-gain）。0なら付けない。
+ * 点の文字（textContent）は変えず、縦画面の CSS だけが点の下に「+n」と出す（点を読む処理や中継の数え上げを崩さない）。
+ */
+export const gainMark = gain => gain > 0 ? String(gain) : null;
+
+/**
  * 縦画面の得点のゲージ。基礎票と審査員ごとの点を、投票の中継と同じ順・同じ色の区切りで並べる。
  * 集計の板・順位表では票の帯（.vote-stack）の中に置き、縦画面の CSS だけが帯の代わりに見せる。
  */

@@ -6,7 +6,8 @@ import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // 第5章では、地元にいる日にLIMEからこちらも恋人をデートに誘える。
 // 2人以上と付き合うと、うしろめたさが積もり、大会当日に修羅場が起きる。
 // 文面の正本: 告白=data/dialogue/confession.json、節目=lover_events.json、LIME・デート=remake/data/lover.json
-import { DB, callName, loadConfessionDialogue } from "../core/data.js";
+import { DB, loadConfessionDialogue } from "../core/data.js";
+import { loverCallName } from "../core/romance-hesitation.js";
 import { state, save } from "../core/state.js";
 import { chapterDay, departurePrep } from "../core/chapter-clock.js";
 import { gainAffinity, releaseLoveAffinity, prepareLoveAffinity, privateBondScope, addStamina, AFFINITY_RANK_PTS } from "../core/stats.js";
@@ -28,11 +29,9 @@ const L = () => DB.lover || {};
 const dayTotal = relationshipDayTotal;
 const friendFlag = id => `_friend_${id}`;
 export const isLover = (id) => (state.lovers || []).includes(id);
-// 告白・デート・恋人の節目は仕事を離れた私的な場面（みんとは本名を聞いた後なら「栞さん」と呼ぶ）
-const privateCall = (id) => callName(id, state, { context: "private" });
-
-/** この章から先に初めて届いた締めくくりでは告白しない（下の romanceRouteOpen。ヌールだけ例外・2026-11-07）。 */
-export const NO_CONFESSION_FINALE_CHAPTER = 5;
+// 告白前の心の声は、表示名でなく私的な呼び方（つむぎちゃん／凛想さん／ひよりさん等）で統一する。
+// 迷いの場面（core/romance-hesitation.js）と共有する loverCallName を使う（#5272）。
+const privateCall = (id) => loverCallName(id, state);
 
 /**
  * 告白できる相手か。交友の締めくくり（daily/bonds.js）で恋愛ルートに入り（答えた質問がすべて恋愛寄り）、
@@ -42,21 +41,20 @@ export function romanceRouteEligible(id) {
   const finale = state.finales?.[id];
   // あげはの告白は日常の帰り道ではなく、第3章の帰郷後（chapters/ch3-romance-entry.js）だけ。
   if (id === "ageha") return false;
-  if (id === "mashiro" && state.chapter !== 3) return false; // 休日のお茶は第3章の寄り道だけ
-  // 第5章で初めて届いた締めくくりでは告白しない（オーナー既定 B・2026-11-02。正本は「恋愛ルートは第3章までに着地」）。
-  // 第4章までに始まった恋愛ルートだけは、第5章の地元の夜にも持ち越せる。
-  // ただしヌールは、第5章のドバイで迎えた締めくくりでも砂丘の夕日で告白できる（2026-11-07 オーナー決定「ノールの告白は第5章でも可能にする」。
-  // 台帳 CHB12 の既定 B をヌールだけ外す）。ヌールの告白は自分の場面（OWN_CONFESSION_SCENE）なので、夜の帰り道の予約は今までどおり入らない。
-  if (id !== "noor" && (finale?.chapter || 0) >= NO_CONFESSION_FINALE_CHAPTER) return false;
+  // 休日のお茶は第3章の寄り道と、第5章の東京の mukai から（RMC05・chapters/ch5-tokyo.js）
+  if (id === "mashiro" && ![3, 5].includes(state.chapter)) return false;
+  // 恋愛の入口は第5章の終わりまで、全員に開いている（2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」・RMC01。
+  // 第5章で初めて届いた締めくくりを友情にしていた既定 B（CHB12・2026-11-02）を撤廃）。第5章で迎えた締めくくりの告白も、地元の夜の帰り道に届く。
   if (id === "hiyori") {
     const route = hiyoriRoute();
     if (!hiyoriFinaleReady() || !state.flags[route.finale?.flag]
       || ![route.question?.choice,route.finale?.question].every(key => state.romanceChoices[key]?.char === id && state.romanceChoices[key].value > 0)) return false;
   }
-  // サメちゃんの恋愛の入口（最後の問い）は第2・3章だけ（chapter-features.js の samechanRomance）。そこで迎えた締めくくりの告白は、
-  // ほかの相手と同じく持ち越して第5章の地元の夜に届く（第3章の準備3日と東京の夜は confessionHeld が持ち越す・IR36）。
+  // サメちゃんの恋愛の入口（最後の問い）は、出会える第2章から第5章まで（chapter-features.js の samechanRomance。
+  // #5293・SMC05 で第4章まで、RMC01 で第5章まで広げた）。第3・4章の準備3日・東京・ドバイの夜に迎えた締めくくりの告白は、
+  // ほかの相手と同じく持ち越して地元の夜に届く（confessionHeld・IR36）。
   const samechanFinaleChapter = finale?.chapter || state.chapter;
-  if (id === "samechan" && (!(samechanFinaleChapter >= 2 && samechanFinaleChapter <= 3)
+  if (id === "samechan" && (!(samechanFinaleChapter >= 2 && samechanFinaleChapter <= 5)
     || !state.flags[questionDoneKey("samechan")]
     || state.romanceChoices?.bond_q1_samechan?.char !== id
     || state.romanceChoices?.bond_q2_samechan?.char !== id
@@ -134,7 +132,7 @@ const gateScene = (id) => ({
 });
 
 // 告白の台本が自分の場面を持つ相手（daily/bonds.js の BOND_FINALES.ownConfession）。夜の帰り道では始めない。
-// ましろは第3章の寄り道（休日の部屋。chapters/ch3-story-wiring.js の confession_mashiro・IR20）だけで告白する。
+// ましろは第3章の寄り道（休日の部屋。chapters/ch3-story-wiring.js の confession_mashiro・IR20）と、第5章の東京の mukai（RMC05）で告白する。
 // ヌールはドバイの砂丘の夕日（chapters/ch4-desert.js の confession_noor・DSR20。第4章と第5章のドバイ）だけで告白する。
 const OWN_CONFESSION_SCENE = Object.freeze(["mashiro", "noor"]);
 const nightWalkConfession = (id) => !OWN_CONFESSION_SCENE.includes(id) && romanceRouteOpen(id);
@@ -146,9 +144,34 @@ let confessionPlaying = null;
  * - 第3・4章の出発前の準備3日（#2024 A1・IR33。第4章はドバイへ来る人がもう決まっていて、新しい恋人が来られない）
  * - 東京・ドバイにいる夜（帰り道の告白 confession.json はどれも地元の場面）
  * 第3章の帰郷後と第4章の帰国後は場面カードで夜の帰り道が無いので、持ち越した告白は第5章の地元の夜に届く
- * （第5章で初めて届いた締めくくりは告白しない。romanceRouteOpen）。
+ * （第5章で迎えた締めくくりの告白も同じ地元の夜に。RMC01）。
  */
 export const confessionHeld = (value = state) => !!departurePrep(value) || awayFromHome(value);
+
+/**
+ * ひよりの告白が、締めくくり（「続きは、帰り道で聞かせて」）の夜にそのまま続くか（#5259）。
+ * now: 締めくくりと同じ章・同じ日で、今夜の同行者がひより。later: それ以外（日付だけで「さっき」にしない）。
+ * unrecorded: 締めくくりの章・日の記録がない旧保存（過去の約束を引用しない入り）。
+ */
+export function hiyoriConfessionTiming(companion, value = state) {
+  const finale = value?.finales?.hiyori;
+  if (!Number.isFinite(finale?.day) || !Number.isFinite(finale?.chapter)) return "unrecorded";
+  return finale.day === value.day && finale.chapter === (value.chapter || 1) && companion === "hiyori" ? "now" : "later";
+}
+
+/**
+ * ひよりの告白の入りの三行（id が hiyori_walk_open_ で始まる行）を、後日（walk_later）・記録なし（walk_unrecorded）の枝に替えた台本。
+ * 直後（now）と、台本が揃わない時は null（台本のまま読む）。読み込んだ台本は書き換えない。
+ */
+export function hiyoriConfessionScript(source, timing) {
+  const branch = { later: "walk_later", unrecorded: "walk_unrecorded" }[timing];
+  const replacement = branch && source?.branches?.[branch];
+  if (!replacement?.length || !Array.isArray(source.lines)) return null;
+  const open = line => typeof line?.id === "string" && line.id.startsWith("hiyori_walk_open_");
+  const first = source.lines.findIndex(open);
+  if (first < 0) return null;
+  return { ...source, lines: [...source.lines.slice(0, first), ...replacement, ...source.lines.slice(first).filter(line => !open(line))] };
+}
 
 /**
  * 一日の終わり（夜の行動と固定イベントの後）に呼ぶ。恋愛ルートで告白を待つ相手がいれば告白イベントを始める。
@@ -241,7 +264,9 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
     state.flags._minto_name_known = true;
     save();
   }
-  await play(`confession_${id}`, { ...(DB.dialogues[`confession_${id}`]?.metadata?.bg ? {} : { bg: STREET }), romanceWarningGuilt: true });
+  // ひよりの告白の入り（#5259）: 締めくくりの章・日と今夜の同行者で「さっきの続き」か「後日」かを分ける。
+  const script = id === "hiyori" ? hiyoriConfessionScript(DB.dialogues.confession_hiyori, hiyoriConfessionTiming(companion)) : null;
+  await play(script || `confession_${id}`, { ...(DB.dialogues[`confession_${id}`]?.metadata?.bg ? {} : { bg: STREET }), romanceWarningGuilt: true });
   if (!current()) return false;
   if (id === "samechan" && isLover(id)) await playSamechanMilestone();
   if (!current()) return false;

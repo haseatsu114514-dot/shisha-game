@@ -253,7 +253,8 @@ export function createHomeScene(frame) {
           r.stock.textContent = `残り${flavorStock(r.id)}g`;
           const level = masteryLevel(state, r.id, DB.flavorById);
           r.stars.textContent = "★".repeat(level) + "☆".repeat(5 - level);
-          r.stars.setAttribute("aria-label", `熟練度${level}`);
+          r.stars.classList.toggle("vt-mastered", level === 5);
+          r.stars.setAttribute("aria-label", `熟練度${level}${level === 5 ? "（最大）" : ""}`);
         }
         if (chosen) {
           selName.textContent = leafName(chosen.id);

@@ -45,7 +45,7 @@ assert.match(text(screen), /人手に合わせてスミさんが店に立って�
 assert.match(text(screen), /つむぎが接客/);
 assert.doesNotMatch(text(screen), /シフトに入る（バイト）|常連席にはつむぎ/);
 // 店長の店番も、昼から夜まで（2コマ・TFL62）。夜からは入れない
-assert.match(text(card()), /昼から夜まで、今日の営業を引き受ける（2コマ）/);
+assert.match(text(card()), /今日の営業を引き受ける（昼〜夜・2コマ）/);
 assert.match(text(card()), /夜からは入れない/);
 assert.equal(card().disabled, true);
 present = false;
@@ -63,7 +63,8 @@ state.flags = {};
 present = true;
 module.namespace.tonariMenu();
 assert.match(text(screen), /シフトに入る（バイト）/);
-assert.match(text(card()), /【はじめての店番】昼から夜まで、五つの卓を一人で回す（2コマ）/);
+assert.match(text(card()), /はじめての店番（昼〜夜・2コマ）/);
+assert.doesNotMatch(text(card()), /基本給/, "勤務札に日当の内訳は書かない（精算と前振りで分かる）");
 assert.match(text(screen), /常連席にはつむぎがいる/);
 assert.doesNotMatch(text(screen), /フロアを任される/);
 console.log("ch5 tonari manager: manager card (noon to night, closed at night), Tsumugi present/absent, chapter-one card passed");

@@ -9,7 +9,7 @@ import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { layers, showScreen, setBg, enterScene, toast, withChapterLoading, withSceneLoading } from "../core/ui.js";
 import { playBgm } from "../core/audio.js";
-import { play } from "../vn/engine.js";
+import { play, hooks } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { onDialogueEnter } from "../daily/romance.js";
 import { AGEHA_CONFESSION_SCENES, agehaConfessionDue, beginAgehaConfessionDay, confessionAnswer } from "./ch3-romance-entry.js";
@@ -189,8 +189,25 @@ async function consultAftermathLesson(owner, who) {
 }
 
 async function readScene(owner, scene) {
-  const result = await playScene(owner, scene);
-  return live(owner) && !!result && !result.cancelled;
+  // なるへの報告で選んだ返事（ch3_naru_reply）。読み終えた時だけ記録し、「飯から」を選んだ保存は第4章の出発前の来店で一緒に食べる（#5257）。
+  let reply = null;
+  const previous = hooks.onChoice;
+  const hook = (...args) => {
+    previous?.(...args);
+    if (args[0] === "ch3_naru_reconcile" && args[1] === "ch3_naru_reply") reply = args[2];
+  };
+  if (scene.id === "ch3_naru_reconcile") hooks.onChoice = hook;
+  try {
+    const result = await playScene(owner, scene);
+    const finished = live(owner) && !!result && !result.cancelled;
+    if (finished && reply) {
+      if (reply === "reply_meal") state.flags._ch3_naru_reply_meal = true;
+      else delete state.flags._ch3_naru_reply_meal;
+    }
+    return finished;
+  } finally {
+    if (hooks.onChoice === hook) hooks.onChoice = previous;
+  }
 }
 
 /**

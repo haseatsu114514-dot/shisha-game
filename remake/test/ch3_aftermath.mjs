@@ -25,6 +25,27 @@ assert(tsumugiResult.lines.some(line => line.cg_id === "cg_ch1_tsumugi_heart_art
 assert(tsumugiResult.lines.some(line => line.condition_type === "flag" && line.flag === "_tsumugi_contest_eve"));
 assert(!tsumugiResult.metadata?.add_affinity && !tsumugiResult.lines.some(line => line.affinity || line.type === "apply"));
 
+// #5257: 報告の返事は選ぶ前に送信済みにしない。「帰ったら、一緒に飯を」を読み終えた保存（_ch3_naru_reply_meal）だけ、
+// 第4章の出発前の来店で二人で食べる。「約束の一台を」と記録のない保存は現稿（cup）。
+{
+  const reconcile = dialogues.find(dialogue => dialogue.dialogue_id === "ch3_naru_reconcile");
+  const choiceAt = reconcile.lines.findIndex(line => line.type === "choice" && line.id === "ch3_naru_reply");
+  assert.equal(reconcile.lines[choiceAt - 1].text, "打ちかけた返事を消した。今度は、短く。");
+  assert.deepEqual(reconcile.lines[choiceAt].choices.map(choice => choice.next), ["reply_cup", "reply_meal"]);
+  assert.equal(classifyFlag("_ch3_naru_reply_meal"), "person");
+  const visit = JSON.parse(readFileSync(new URL("../../data/dialogue/ch1_naru.json", import.meta.url))).dialogues
+    .find(dialogue => dialogue.dialogue_id === "ch1_naru_after_return");
+  const gate = visit.lines[1];
+  assert.deepEqual([gate.condition_type, gate.flag, gate.next_true, gate.next_false], ["flag", "_ch3_naru_reply_meal", "meal", "cup"]);
+  assert.deepEqual(visit.branches.meal.map(line => line.text), ["おう。腹、減ってるか", "うん。今日は飯から、だろ？",
+    "焼き目のついたサンドが二つ。俺がひと口かじると、なるも自分の分をかじった。", "……バナナ、ずいぶん熟れてる。うまいな、これ",
+    "だろ。いいとこまで待ったんだよ"]);
+  assert.equal(visit.branches.cup[0].text, "おう。約束の一台か");
+  assert.equal(visit.lines[2].text, "なるはカウンターでバニラをほぐしていた。手つきは前と同じなのに、詰める前に一拍ある。");
+  assert.equal(visit.lines[3].text, "……待つようになった？");
+  assert(visit.lines.some(line => line.type === "set_flag" && line.flag === "ch1_naru_after_return_done"), "read once");
+}
+
 // #1052 §3/§4: preferences and recovery must agree with the shared runtime data.
 const readData = name => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url)));
 const characters = Object.fromEntries(readData("characters").map(row => [row.id, row]));

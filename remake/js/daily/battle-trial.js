@@ -31,20 +31,32 @@ export function battleTrialOn(search = searchOf(), storage = storageOf()) {
   } catch { return asked === "1"; }
 }
 
-/**
- * バトルという遊びを、もう知っているか。第1章DAY7のなるとの一台勝負（スミさん審査・#1089）が最初の一回。
- * 第1章は DAY7 の講評を読み終えたか、DAY8 以降（旧版の中間準備を通った保存）。第2章以降は知っている。
- */
+/** 中間準備はDAY12まで延期できる。なる戦の講評を待ち、旧版の中間準備を終えた保存も通す。 */
 export function battleIntroduced(s) {
   if (!s) return false;
   if (s.chapter >= 2) return true;
-  return !!s.flags?._ch1_mid?.feedbackRead || (s.chapter === 1 && s.day >= 8);
+  const mid = s.flags?._ch1_mid;
+  if (mid?.naruMatch) return !!mid.feedbackRead;
+  return !!(mid?.feedbackRead || s.flags?._ev_midcheck || s.flags?._battle_intro_legacy);
 }
 
-/** その店でバトルが解禁されているか。なるは DAY7 の勝負で、ほかは店に客として一度行ってから。 */
+/** 地図での練習は、なるも含めて店で約束した相手だけ。本編の初戦はこの判定を通さない。 */
 export function battleUnlocked(s, charId) {
-  if (!battleIntroduced(s) || !charId) return false;
-  return charId === "naru" || (s.visits?.[charId] || 0) >= 1;
+  return !!charId && battleIntroduced(s) && s.flags?._battle_promises?.[charId] === true;
+}
+
+/** 入店時の♥と接客の読了で決める。配達・顔合わせや今回の好感度加算では誘わない。 */
+export function battlePromiseAtVisit(s, spotId, hearts, dialogues) {
+  const charId = BATTLE_SHOPS[spotId];
+  if (!charId || !(hearts >= 2) || s.flags._battle_promises?.[charId]) return null;
+  // 地元の固有会話、柚ヶ谷の通い、第5章の通い店は別々に回数を持つ。
+  if (!(s.story?.[charId] > 0 || s.flags._ch2_talks?.[charId] > 0 || s.flags._ch5_shop_talks?.[spotId] > 0)) return null;
+  const scene = dialogues[`battle_promise_${charId}`];
+  const rematch = charId === "naru" && s.flags._ch1_mid?.naruMatch && s.flags._ch1_mid.feedbackRead;
+  const ending = tasteDistant(s) ? "after_recovery" : rematch ? "rematch" : "next_time";
+  const tail = scene?.branches?.[ending];
+  if (!scene?.lines?.length || !tail?.length) return null;
+  return { charId, dialogue: { ...scene, lines: [...scene.lines, ...tail], branches: {} } };
 }
 
 /**

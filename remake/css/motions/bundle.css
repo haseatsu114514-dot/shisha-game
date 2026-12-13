@@ -199,14 +199,17 @@
 /* マップ→場所の扉（?move=door）（remake/js/motions/door.js）。a・b とも SVG だけで描くので、ここに書くものはない */
 
 /* ===== css/motions/dawn.css ===== */
-/* 天気のアイコン（motions/dawn-weather.js の weatherBadge）。晴れ・くもり・雨。
-   夜明け（nightToMorning）は 2026-11-11（TMG47）から図形を使わない。ここは朝のDAYカード（ui.dayCard）用 */
+/* 天気のアイコン（motions/dawn-weather.js の weatherBadge）。晴れ・くもり・雨。 */
 .tr-dawn-weather { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 5px 16px 5px 12px; border: 2px solid #dcd1f4; border-radius: 999px; background: #34246ad9; font-size: 22px; font-weight: 700; letter-spacing: 0.3em; color: #dcd1f4; }
 .tr-dawn-weather span { margin-right: -0.3em; padding-right: 4px; }
 .tr-dawn-icon { display: block; width: 34px; height: 34px; overflow: visible; flex: none; }
-/* 朝のDAYカード（ui.dayCard）の天気。文字の色に合わせた1色のアイコン */
-.dc-weather { display: inline-flex; align-items: center; gap: 6px; margin-left: 1.2em; vertical-align: -5px; }
-.dc-weather .tr-dawn-icon { width: 26px; height: 26px; }
+/* 夜明けと朝のDAYカード。今日の空と、心得で見える明日の予報を分ける。 */
+.date-sky { display: flex; align-items: center; justify-content: center; gap: .8em; color: var(--date-accent); letter-spacing: .12em; }
+.tr-dawn-wx, .dc-weather { display: inline-flex; align-items: center; gap: .32em; }
+.date-sky [data-weather="cloud"] { color: #e2def3; }
+.date-sky [data-weather="rain"] { color: #bedefa; }
+.date-sky small { color: #e4dfe9; font-size: .92em; letter-spacing: .08em; }
+.date-sky [data-weather] + small { border-left: 1px solid #f4ede066; padding-left: .9em; }
 
 /* ===== css/motions/garagara.css ===== */
 /* シーシャくじのガラガラ（remake/js/motions/garagara.js）と賞の札（remake/js/daily/kuji-reveal.js）。

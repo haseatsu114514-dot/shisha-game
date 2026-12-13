@@ -101,9 +101,19 @@
           "text": "……右の台、客席の出口に近いな。人が通る"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "なら、煙が流れる向きも見とく"
+          "type": "choice",
+          "prompt": "出口近くの台について聞かれている",
+          "id": "ch4_briefing_seat",
+          "choices": [
+            {
+              "text": "煙の向きを見ておく",
+              "next": "seat_wind"
+            },
+            {
+              "text": "通る人にも香ると言う",
+              "next": "seat_passers"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -135,7 +145,28 @@
           "face": "smile",
           "text": "だから笑われたんだよ"
         }
-      ]
+      ],
+      "branches": {
+        "seat_wind": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "なら、煙が流れる向きも見とく"
+          }
+        ],
+        "seat_passers": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "人が通るなら、通る人にも香るな"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "……前向きだな、お前"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_story_venue",
@@ -207,14 +238,19 @@
           "text": "暑い店だと、客は一口目をゆっくり吸う。のぼせたくないからな"
         },
         {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "それ、今言っていいの？"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "いいんだよ。分かってても、うまく出せるかは別の話だ"
+          "type": "choice",
+          "prompt": "なるの気づきについて聞かれている",
+          "id": "ch4_venue_tip",
+          "choices": [
+            {
+              "text": "今言っていいのか聞く",
+              "next": "tip_ask"
+            },
+            {
+              "text": "同じことを考えたと言う",
+              "next": "tip_same"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -246,7 +282,33 @@
           "face": "normal",
           "text": "（床、少し傾いてるのか。……本番は、台の水平も見よう）"
         }
-      ]
+      ],
+      "branches": {
+        "tip_ask": [
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "それ、今言っていいの？"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "いいんだよ。分かってても、うまく出せるかは別の話だ"
+          }
+        ],
+        "tip_same": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……俺も、同じこと考えてた"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "なんだよ。じゃあ、あとはどっちがうまく出すかだ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_story_market",
@@ -303,9 +365,19 @@
           "text": "（……ちょっと気になる）"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "結局、普通の炭を一箱と、金色の箱から一個だけ、ばら売りしてもらった。"
+          "type": "choice",
+          "prompt": "金色の箱について聞かれている",
+          "id": "ch4_gold_coal",
+          "choices": [
+            {
+              "text": "一個だけ買ってみる",
+              "next": "gold_buy"
+            },
+            {
+              "text": "普通の炭だけにする",
+              "next": "gold_skip"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -318,14 +390,10 @@
           "text": "（空気が乾いてるから、葉の水分がすぐ飛ぶ。持ってきた配合も、袋の口を閉めておかないと）"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "宿に戻って、金色の箱の炭を割ってみた。中身は、普通の炭と同じだった。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（……授業料だと思おう）"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_gold_coal",
+          "next_true": "gold_split"
         },
         {
           "speaker": "",
@@ -358,16 +426,69 @@
           "text": "（寄せる場所は、もう決めてある。いつ寄せるかは、座った人の吸い方で決める）"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "金色の箱の、割れた炭は捨てずに、ケースの隅にしまった。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "（帰ったら、スミさんへの土産話にはなる）"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_gold_coal",
+          "next_true": "gold_keep",
+          "next_false": "gold_none"
         }
-      ]
+      ],
+      "branches": {
+        "gold_buy": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "結局、普通の炭を一箱と、金色の箱から一個だけ、ばら売りしてもらった。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_gold_coal"
+          }
+        ],
+        "gold_skip": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "結局、普通の炭を一箱だけ買った。金色の箱は、店主が名残惜しそうに奥へしまった。"
+          }
+        ],
+        "gold_split": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "宿に戻って、金色の箱の炭を割ってみた。中身は、普通の炭と同じだった。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（……授業料だと思おう）"
+          }
+        ],
+        "gold_keep": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "金色の箱の、割れた炭は捨てずに、ケースの隅にしまった。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "（帰ったら、スミさんへの土産話にはなる）"
+          }
+        ],
+        "gold_none": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ノートを閉じて、炭の箱をケースの隅に寄せた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "（王族の炭は、次に来た時でいい）"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_story_sumi_call",
@@ -498,9 +619,11 @@
           "text": "……飯は"
         },
         {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "食べてます。ちゃんと"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_meal_honest",
+          "next_true": "meal_night",
+          "next_false": "meal_plain"
         },
         {
           "speaker": "sumi",
@@ -517,7 +640,33 @@
           "face": "",
           "text": "切れる直前、画面の端に、カウンターを拭く布が映った。いつもの、俺の布だった。"
         }
-      ]
+      ],
+      "branches": {
+        "meal_plain": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "食べてます。ちゃんと"
+          }
+        ],
+        "meal_night": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "夜の分まで、ちゃんと食べてます"
+          },
+          {
+            "speaker": "sumi",
+            "face": "thinking",
+            "text": "……出る前は、残すって言ってたな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "こっちは昼が暑すぎて、夜に腹が減るんです"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_story_night_seats",
@@ -624,16 +773,42 @@
           "text": "通訳アプリが、店の子の言葉を拾った。「お兄さん、同業でしょ。見すぎ」。"
         },
         {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "……すみません。勉強させてもらってました"
+          "type": "choice",
+          "prompt": "見すぎていたことについて聞かれている",
+          "id": "ch4_night_seats_reply",
+          "choices": [
+            {
+              "text": "勉強していたと謝る",
+              "next": "seats_sorry"
+            },
+            {
+              "text": "炭を足す間を褒める",
+              "next": "seats_praise"
+            }
+          ]
         },
         {
           "speaker": "",
           "face": "",
           "text": "お茶のおかわりを、黙って置いていってくれた。"
         }
-      ]
+      ],
+      "branches": {
+        "seats_sorry": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……すみません。勉強させてもらってました"
+          }
+        ],
+        "seats_praise": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……炭を足す間が、見事だったので"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_story_press",
@@ -720,9 +895,19 @@
           "text": "ライバルです……だから、明日の朝も一緒に走ります"
         },
         {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "走らないよ！？"
+          "type": "choice",
+          "prompt": "明日の朝について聞かれている",
+          "id": "ch4_press_run",
+          "choices": [
+            {
+              "text": "走らないと止める",
+              "next": "run_no"
+            },
+            {
+              "text": "日の出前なら走る",
+              "next": "run_yes"
+            }
+          ]
         },
         {
           "speaker": "pakki",
@@ -774,7 +959,28 @@
           "face": "normal",
           "text": "なるが、カメラを客にしてくれたからだよ"
         }
-      ]
+      ],
+      "branches": {
+        "run_no": [
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "走らないよ！？"
+          }
+        ],
+        "run_yes": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……走るなら、日が昇る前な"
+          },
+          {
+            "speaker": "naru",
+            "face": "surprise",
+            "text": "……乗るのかよ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_story_yosegaki",
@@ -946,16 +1152,47 @@
           "text": "明後日は、ロビーのテレビで見る。……休憩の時間に、合わせてくれ"
         },
         {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "それは、パッキーに頼んでください"
+          "type": "choice",
+          "prompt": "休憩の時間について聞かれている",
+          "id": "ch4_bench_tv",
+          "choices": [
+            {
+              "text": "パッキーに頼んでと笑う",
+              "next": "tv_pakki"
+            },
+            {
+              "text": "見ていてほしいと言う",
+              "next": "tv_watch"
+            }
+          ]
         },
         {
           "speaker": "",
           "face": "",
           "text": "部屋に戻って、ノートの余白に一行足した。「話す人は、話の切れ目」。"
         }
-      ]
+      ],
+      "branches": {
+        "tv_pakki": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "それは、パッキーに頼んでください"
+          }
+        ],
+        "tv_watch": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……休憩の時間でも、見ててください"
+          },
+          {
+            "speaker": "old_man",
+            "face": "",
+            "text": "おう。交代を、一人頼んでおく"
+          }
+        ]
+      }
     }
   ]
 }

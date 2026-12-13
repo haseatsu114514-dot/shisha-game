@@ -51,6 +51,8 @@ export function chapterFourMorningScript(value, dialogues) {
       ...(more ? lines(CH4_MORNING_SCENES.more) : []),
       ...lines(CH4_MORNING_SCENES.close),
     ],
+    // 控室の王煙楼は、前夜祭の答えを一言だけ返す（#5225）。つないだ台本でも分岐先を引けるよう、締めの場面の分岐を持ち込む。
+    ...(dialogues[CH4_MORNING_SCENES.close]?.branches ? { branches: dialogues[CH4_MORNING_SCENES.close].branches } : {}),
   };
 }
 

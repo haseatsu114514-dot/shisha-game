@@ -19,14 +19,13 @@ function promotion(grade) {
   return el("div.astra-promotion", { "aria-hidden": "true", dataset: { grade },
     style: { "--hit": ACCENT[grade] + "ms" } }, [
     el("div.apr-halo"),
-    el("div.apr-orbit", { html: `<svg viewBox="-56 -56 112 112" fill="none" stroke="currentColor">
-      <circle r="44" stroke-dasharray="58 11" stroke-width=".9"/>
-      <circle r="40" stroke-dasharray="1 4" stroke-width="4"/>
-      <circle r="36" stroke-width=".55"/>
-      <path d="M-54 0l10-3 6 3-6 3zM54 0L44-3 38 0l6 3zM0 -54l3 10-3 6-3-6zM0 54l3-10-3-6-3 6z" fill="currentColor"/>
+    el("div.apr-trail", { html: `<svg viewBox="0 0 220 80" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M4 70 Q37 82 94 69 C148 57 147 79 194 42 Q220 20 188 10" stroke-width="1.4"/>
+      <path d="M43 77 C115 70 127 90 183 59 Q214 41 209 23" opacity=".65"/>
+      <path d="M124 40 C171 37 151 9 199 4" opacity=".55"/>
     </svg>` }),
     el("div.apr-particles", stars),
-    el("div.apr-banner", [el("span", "RANK UP"), el("b")]),
+    el("div.apr-banner", [el("span", "RANK UP")]),
   ]);
 }
 

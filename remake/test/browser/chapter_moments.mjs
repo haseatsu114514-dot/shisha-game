@@ -59,11 +59,8 @@ async function seedNationalResult(page) {
   await page.locator(t("start")).click();
   await page.locator(t("ready")).waitFor();
   await page.locator(t("craft-start")).click();
-  for (let round = 0; round < 3; round++) {
-    await page.locator(t("votes")).waitFor();
-    await page.locator(t("continue")).click();
-  }
-  await page.locator(t("result")).waitFor();
+  // 最終評価だけの試合（FVO02）は途中の板を出さずに結果まで進む。
+  await page.locator(t("result")).waitFor({ timeout: 120000 });
   return t;
 }
 

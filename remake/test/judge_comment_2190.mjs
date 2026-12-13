@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment } from "../js/craft/judge-ballot-comment.js";
-import { judgeComment, evaluationOf, feedbackLine } from "../js/craft/feedback.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment, ballotTastingComment } from "../js/craft/judge-ballot-comment.js";
+import { judgeComment, judgeDeductionReason, evaluationOf, feedbackLine } from "../js/craft/feedback.js";
+import { JUDGE_TASTING } from "../js/core/judge-preferences.js";
 import { temperatureBands, isIdealTemperature } from "../js/craft/temperature-model.js";
 import { allRecordedTemperaturesIdeal } from "../js/craft/temperature-records.js";
 import { improvementOf } from "../js/craft/advice.js";
@@ -201,3 +202,58 @@ delete DB.broadcast.judgeBallot.testJudge;
 assert.equal(ballotFlavorComment("uezono", { lemon: 0, mint: -1 }), null);
 assert.equal(ballotFlavorComment("uezono", { unknown: 12 }), null);
 console.log("PASS: ballot feedback reflects the required flavor family, proportions, categories and single leaves");
+
+// 投票は準備が1、重視回は準備が0。提供時の記録を読み、現在の完成品の数値で書き換えない。
+{
+  const craft = { ...cup(), tastingVersion: 1, pack: "normal", mixInfo: { score: 96 },
+    stats: { aroma: 0, taste: 0, duration: 0, smoke: 0 } };
+  craft.pull.tasting = { aroma: 95, taste: 52, smoke: 75, draw: 78, duration: 72, heatStability: 90, burnRisk: 5 };
+  const before = JSON.stringify(craft);
+  const ballot = (judge, cs = craft, to = []) => ballotTastingComment(judge, JUDGE_TASTING[judge].round + 1, cs, to);
+  const hot = { temp: .9, score: 40, inZone: false, over: true, under: false };
+  const cool = { temp: .2, score: 40, inZone: false, over: false, under: true };
+  const expected = { uezono: /香りも味/, dr_charcoal: /熱が安定/, sensu: /最後まで/, samechan: /ホース/, emil: /二度/, da_silva: /一口目/ };
+  for (const [judge, pattern] of Object.entries(expected)) {
+    assert.match(ballot(judge), pattern);
+    for (const turn of [1, 2, 3, 4]) {
+      if (turn !== JUDGE_TASTING[judge].round + 1) assert.equal(ballotTastingComment(judge, turn, craft, []), null);
+    }
+    const lines = new Set();
+    for (const temperature of [round(), hot, cool]) {
+      const cs = saved(craft);
+      Object.assign([cs.pull, ...cs.careHistory][JUDGE_TASTING[judge].round - 1], temperature);
+      const comment = ballot(judge, cs), review = judgeDeductionReason(cs, judge);
+      assert.equal(ballotTastingComment(judge, 4, cs, [], true), comment);
+      assert.equal(review.item === null, temperature.inZone);
+      assert(comment.length <= 24 && review.text.length <= 22);
+      assert.doesNotMatch(comment, /[。！？].|\n/u, "The ballot displays just the first sentence");
+      assert.notEqual(review.text, comment);
+      if (judge === "dr_charcoal") assert.doesNotMatch(comment + review.text, /味|香り/u);
+      lines.add(comment);
+    }
+    assert.equal(lines.size, 3, "Ideal, hot and cool comments should differ");
+  }
+  const recovered = saved(craft);
+  Object.assign(recovered.pull, hot);
+  assert.match(ballot("dr_charcoal", recovered), /適温に戻せ/);
+  assert.match(judgeComment(recovered), /立て直し/);
+  const fading = saved(craft);
+  fading.pull.tasting.duration = 20;
+  assert.equal(ballot("uezono", fading), ballot("uezono"));
+  assert.match(ballot("emil", fading), /香りを残して/);
+  assert.equal(judgeDeductionReason(fading, "sensu").item, "duration");
+  const weakTaste = { ...craft, mixInfo: { score: 0 } };
+  assert.match(ballot("uezono", weakTaste), /味の輪郭/);
+  const liked = { ...craft, ...drawCup };
+  assert.equal(ballot("emil", liked, forHajime), DB.broadcast.judgeBallot.emil.drawMatch);
+  assert.equal(ballot("emil", liked, [{ id: "naru", points: 1 }]), ballot("emil"));
+  assert.equal(ballotTastingComment("da_silva", 4, liked, forHajime, true), DB.broadcast.judgeBallot.da_silva.drawMatch);
+  for (const legacy of [{ ...craft, tastingVersion: undefined }, { ...craft, pull: round() },
+    { ...craft, pull: { ...craft.pull, failed: "leaf" } }]) {
+    assert.equal(ballot("uezono", legacy), null);
+    assert.deepEqual(judgeDeductionReason(legacy, "uezono"), judgeDeductionReason({ ...legacy, tastingVersion: undefined }, "uezono"));
+  }
+  assert.equal(ballot("sensu", { ...craft, careHistory: [round()] }), null);
+  assert.equal(JSON.stringify(craft), before);
+}
+console.log("PASS: each judge comments on their own recorded tasting, with recovery, fading, preference and legacy fallbacks");

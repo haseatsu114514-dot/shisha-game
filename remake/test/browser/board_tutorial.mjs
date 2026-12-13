@@ -47,9 +47,9 @@ await suite("board-tutorial", async (check) => {
     await page.locator(".gb-light").click();
     await page.locator(`${t(target)}[data-status="unlocked"]`).waitFor();
     assert.equal(await page.evaluate(() => window.T.core.state.growth.nodes.length), 1, "灯したその場で確定する");
-    assert.match(await page.locator(t("board-tutorial")).textContent(), /灯したマスは、その場で身につく。/);
+    assert.match(await page.locator(t("board-tutorial")).textContent(), /ひとつ心得が身についた/);
     await page.locator(t("board-tutorial-next")).click(); // 続けて灯す
-    assert.match(await page.locator(t("board-tutorial")).textContent(), /近い目的地/, "右のパネルの案内");
+    assert.match(await page.locator(t("board-tutorial")).textContent(), /選ぶだけなら、火種は減らない/, "右のパネルの案内");
     await page.locator(t("board-tutorial-next")).click(); // 右のパネル
     assert.match(await page.locator(t("board-tutorial")).textContent(), /絵つきの見方/);
     await page.locator(t("board-tutorial-done")).click(); // 絵つきの見方 → 灯しはじめる

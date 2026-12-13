@@ -138,6 +138,13 @@
           "text": "それでいい。眠りすぎた朝は、手が客より先に動く"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_wang_honest",
+          "next_true": "wang_honest_echo",
+          "next_false": "wang_check_check"
+        },
+        {
           "speaker": "naru",
           "face": "normal",
           "text": "王煙楼さんでも、緊張するんですか"
@@ -187,7 +194,31 @@
           "face": "surprise",
           "text": "……あれ、練習するもんなのか"
         }
-      ]
+      ],
+      "branches": {
+        "wang_check_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch4_wang_check",
+            "next_true": "wang_check_echo"
+          }
+        ],
+        "wang_check_echo": [
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "昨夜の答えは、隣の台で確かめさせてもらうよ"
+          }
+        ],
+        "wang_honest_echo": [
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "待たせる方だと言った人の手を、隣で見せてもらうよ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_morning_cheer_tsumugi",

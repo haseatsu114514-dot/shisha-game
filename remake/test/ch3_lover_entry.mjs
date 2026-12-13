@@ -1,13 +1,14 @@
 // 第3章以降の恋人の入口（#2024）: 実物の state/stats/romance と chapters/lover-entry.js を読み、
 // 恋人LIME（lover.json）と節目（lover_events.json）が第3章でも進むことを確かめる。VN・端末は記録だけの port。
-// 修羅場が未解決のあいだは誘いが無い・サメちゃんのデート間隔（通算日の保存）・第5章で初めて届いた締めくくりでは
-// 告白しない（オーナー既定 B）も同じ実物で確かめる。
+// 修羅場が未解決のあいだは誘いが無い・サメちゃんのデート間隔（通算日の保存）・第5章で初めて届いた締めくくりでも
+// 告白へ進める（RMC01。既定 B は撤廃）も同じ実物で確かめる。
 // node --experimental-vm-modules remake/test/ch3_lover_entry.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loverCallName } from '../js/core/romance-hesitation.js';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const realPaths = ['core/travel-budget.js', 'core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','core/chapter-clock.js','daily/date-scene.js','daily/romance.js','daily/samechan-bonds.js','daily/samechan-date.js','chapters/lover-entry.js'];
 const read = rel => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url)));
@@ -21,6 +22,7 @@ async function fixture() {
   let core;
   let playResult = () => ({ visited: [] });
   const known = {
+    loverCallName,
     MAX_MONEY: 999999, TOURNAMENT_DAY: 14, DB: db, callName: String, emit() {},
     clamp: (v,a,b) => Math.max(a,Math.min(b,v)), hiyoriFirstMeetingReady: () => true,
     play: async scene => { plays.push(typeof scene === 'string' ? scene : scene.dialogue_id); return playResult(scene); },
@@ -225,9 +227,9 @@ await check('a confession held over the departure prep and Tokyo/Dubai nights re
   assert.equal(n.flags._confession_due, undefined);
 });
 
-await check('samechan: a confession held from a chapter 3 finale reaches a chapter 5 hometown night; the route still starts only in chapters 2-3 (IR36)', async f => {
+await check('samechan: a confession held from a chapter 3 or 4 finale reaches a chapter 5 hometown night; the route starts in chapters 2-5 (IR36, SMC05, RMC01)', async f => {
   f.db.dialogues.confession_samechan = { dialogue_id: 'confession_samechan', lines: [{ speaker: '', text: '…' }] };
-  // 第3章の出発前の準備3日に締めくくりを迎え、告白を持ち越している（サメちゃんの恋愛の入口は第2・3章）。
+  // 第3章の出発前の準備3日に締めくくりを迎え、告白を持ち越している（サメちゃんの恋愛の入口は第2〜5章・SMC05・RMC01）。
   const at = (chapter, flags, finaleChapter = 3) => {
     const s = f.chapterAt(chapter, [], { day: 80, flags: { _samechan_bond_question_done: true, ...flags } });
     s.romanceChoices = { bond_q1_samechan: { char: 'samechan', value: 1 }, bond_q2_samechan: { char: 'samechan', value: 1 } };
@@ -240,6 +242,7 @@ await check('samechan: a confession held from a chapter 3 finale reaches a chapt
   for (const [label, make] of [
     ['chapter 3 prep', () => at(3, { _ch3_intro: { startDay: 79 }, _ch3_prep: { startDay: 80, days: 3, step: 0, departed: false }, _ch2_region: 'home' })],
     ['chapter 3 Tokyo', () => at(3, { _ch3_intro: { startDay: 79 }, _ch3_prep: { startDay: 70, days: 3, step: 1, departed: true }, _ch2_region: 'tokyo' })],
+    ['chapter 4 prep', () => at(4, { _ch4: { startDay: 79 }, _ch4_prep: { startDay: 80, days: 3, step: 0, departed: false }, _ch2_region: 'home' }, 4)],
     ['chapter 4 Dubai', () => at(4, { _ch4: { startDay: 79 }, _ch4_prep: { startDay: 70, days: 3, step: 1, departed: true }, _ch2_region: 'dubai' })],
   ]) {
     const s = make(); // at() で今の state が切り替わるので、1つずつ作る
@@ -255,13 +258,20 @@ await check('samechan: a confession held from a chapter 3 finale reaches a chapt
   assert.equal(await f.romance.maybeConfession(async () => {}), true, 'chapter 5 home: the confession comes back');
   same(f.plays, ['remake_confession_gate_samechan']);
   assert.equal(s.flags._confession_due, 'samechan');
-  // 第4章以降に記録された締めくくり（入口の外）は恋愛ルートにしない
+  // 第4章の出発前の準備期間に迎えた締めくくりも、第5章の地元の夜に届く（SMC05）
   at(5, { _ch5: { startDay: 65, part: 'free' }, _ch2_region: 'home' }, 4);
-  assert.equal(f.romance.romanceRouteOpen('samechan'), false, 'a finale outside chapters 2-3 is not a romance route');
+  assert.equal(f.romance.romanceRouteOpen('samechan'), true, 'chapter 5: a chapter 4 prep finale keeps its route (SMC05)');
+  // 第5章で迎えた締めくくりも恋愛ルート（RMC01）。出会う前の第1章の記録（入口の外）は恋愛ルートにしない
+  at(5, { _ch5: { startDay: 65, part: 'free' }, _ch2_region: 'home' }, 5);
+  assert.equal(f.romance.romanceRouteOpen('samechan'), true, 'chapter 5: a chapter 5 finale opens the route (RMC01)');
+  at(5, { _ch5: { startDay: 65, part: 'free' }, _ch2_region: 'home' }, 1);
+  assert.equal(f.romance.romanceRouteOpen('samechan'), false, 'a finale outside chapters 2-5 is not a romance route');
   // 締めくくりの章の記録がない旧セーブは、今の章で判断する（今までどおり）
   const legacy = at(5, { _ch5: { startDay: 65, part: 'free' }, _ch2_region: 'home' });
   delete legacy.finales.samechan.chapter;
-  assert.equal(f.romance.romanceRouteOpen('samechan'), false, 'legacy save without the finale chapter');
+  assert.equal(f.romance.romanceRouteOpen('samechan'), true, 'legacy save without the finale chapter: judged by chapter 5');
+  legacy.chapter = 1;
+  assert.equal(f.romance.romanceRouteOpen('samechan'), false, 'legacy save without the finale chapter: chapter 1 stays closed');
 });
 
 await check('samechan date gap counts elapsed days on _elapsed_calendar saves; legacy chapter-local saves keep the 14-day offset', async f => {
@@ -336,22 +346,29 @@ await check('Samechan uses the current region on arrival and settles a completed
   }
 });
 
-await check('a bond finale first reached in chapter 5 opens no confession (owner default B)', async f => {
-  const s = f.chapterAt(5, [], { day: 70, flags: { _ch5: { startDay: 51, part: 'free' } } });
+await check('a bond finale first reached in chapter 5 opens the confession for everyone (RMC01, owner default B removed)', async f => {
+  const s = f.chapterAt(5, [], { day: 70, flags: { _ch5: { startDay: 51, part: 'free' }, _ch2_region: 'home' } });
   f.db.dialogues.confession_tsumugi = { dialogue_id: 'confession_tsumugi', lines: [{ speaker: '', text: '…' }] };
   s.romanceChoices = { bond_q_tsumugi: { char: 'tsumugi', value: 1 } };
   s.finales = { tsumugi: { day: 40, chapter: 3, route: 'romance' } };
   assert.equal(f.romance.romanceRouteOpen('tsumugi'), true, 'Control: a chapter 3 finale keeps its confession');
   s.finales.tsumugi = { day: 70, chapter: 5, route: 'romance' };
-  assert.equal(f.romance.NO_CONFESSION_FINALE_CHAPTER, 5);
-  assert.equal(f.romance.romanceRouteOpen('tsumugi'), false, 'A chapter 5 finale does not open the confession');
-  // ヌールだけ例外（2026-11-07 オーナー決定「ノールの告白は第5章でも可能にする」）: 第5章のドバイの締めくくりでも砂丘の夕日で告白できる
+  assert.equal('NO_CONFESSION_FINALE_CHAPTER' in f.romance, false, 'the chapter 5 cut-off is gone');
+  assert.equal(f.romance.romanceRouteOpen('tsumugi'), true, 'A chapter 5 finale opens the confession');
+  // 第5章の地元の夜の帰り道に届く（踏み出すかどうかから）
+  s.slot = 2;
+  f.plays.length = 0;
+  assert.equal(await f.romance.maybeConfession(async () => {}), true, 'chapter 5 home night: the confession plays');
+  same(f.plays, ['remake_confession_gate_tsumugi']);
+  // ヌールは今までどおり、第5章のドバイの締めくくりでも砂丘の夕日で告白できる（2026-11-07）
   f.db.dialogues.confession_noor = { dialogue_id: 'confession_noor', lines: [{ speaker: '', text: '…' }] };
   s.romanceChoices.bond_q1_noor = { char: 'noor', value: 1 };
   s.romanceChoices.bond_q2_noor = { char: 'noor', value: 1 };
   s.finales.noor = { day: 70, chapter: 5, route: 'romance' };
-  assert.equal(f.romance.romanceRouteOpen('noor'), true, 'Noor alone: a chapter 5 finale opens her dunes confession');
-  assert.equal(f.romance.romanceRouteOpen('tsumugi'), false, 'the other heroines keep owner default B');
+  assert.equal(f.romance.romanceRouteOpen('noor'), true, 'Noor: a chapter 5 finale opens her dunes confession');
+  // 友情を選んだ答えがあれば、第5章でも恋愛ルートにしない（今までどおり）
+  s.romanceChoices.bond_q_tsumugi.value = 0;
+  assert.equal(f.romance.romanceRouteOpen('tsumugi'), false, 'a friendship answer keeps the friend route');
 });
 
 await check('chapter 3 lover milestones advance lv1 -> lv2 through the shared romance.js ladder', async f => {
@@ -807,7 +824,7 @@ await check('chapter runners call the shared entry (no duplicated lover logic)',
   assert.match(src('chapters/ch3.js'), /if \(kind === "date"\) await readLoverMilestoneAt\(owner, id\)/);
   assert.match(src('chapters/ch4.js'), /import\("\.\/lover-entry\.js"\)/);
   // 第5章の自由行動は日常ループ（#2033）。帰郷後なので、恋人の誘い・デート・節目は第1・2章と同じ（IR16・IR17）。
-  // 夜の告白も閉じない（第4章までに入った恋愛ルートの持ち越しだけ。第5章で初めての締めくくりは romanceRouteOpen が閉じる・IR33）。
+  // 夜の告白も閉じない（持ち越した告白も、第5章で迎えた締めくくりの告白も届く・IR33・RMC01）。
   const ch5Daily = src('chapters/ch5-daily.js');
   assert.match(ch5Daily, /runDaily\(/);
   assert.doesNotMatch(ch5Daily, /dateInvitations:\s*false/);

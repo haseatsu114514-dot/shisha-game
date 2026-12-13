@@ -20,15 +20,18 @@ export function layoutSnapshot() {
 }
 
 // setViewportSize resolves before the page's resize listeners necessarily run.
-// Wait for preview.fit's two outputs, never for successful hit tests.
-export async function settledPreview(page, timeout=5000) {
- await page.waitForFunction(() => {
-  const width=visualViewport?.width||innerWidth,height=visualViewport?.height||innerHeight;
-  const k=Math.min(width/1280,height/720),stage=document.getElementById('stage'),rotate=document.getElementById('trpg-rotate');
-  return Math.abs(width-innerWidth)<.1 && Math.abs(height-innerHeight)<.1 &&
-   Math.abs(Number(stage.style.getPropertyValue('--k'))-k)<1e-9 &&
-   Math.abs(stage.getBoundingClientRect().width-1280*k)<.1 &&
-   rotate.hidden===!(matchMedia('(pointer:coarse)').matches&&height>width) &&
-   (!document.querySelector('.trpg-roll-stage')||getComputedStyle(rotate).display==='none');
- },null,{polling:'raf',timeout});
+// Check only the fit and orientation, independently of whether actions can be hit.
+export async function settledPreview(page, timeout = 5000) {
+  await page.waitForFunction(() => {
+    const width = visualViewport?.width || innerWidth, height = visualViewport?.height || innerHeight;
+    const stage = document.getElementById("stage"), rect = stage.getBoundingClientRect();
+    const k = Math.min(width, height * 39 / 66) / 640;
+    return Math.abs(width - innerWidth) < .1 && Math.abs(height - innerHeight) < .1
+      && stage.dataset.portraitScene === "trpg" && stage.clientWidth === 640
+      && stage.clientHeight === Math.round(height / k)
+      && Math.abs(Number(stage.style.getPropertyValue("--k")) - k) < 1e-9
+      && Math.abs(rect.width - 640 * k) < .1 && Math.abs(rect.height - height) <= k / 2 + .01
+      && Math.abs(rect.left + rect.right - width) < .1
+      && !document.getElementById("trpg-rotate");
+  }, null, { polling: "raf", timeout });
 }

@@ -366,6 +366,8 @@ function migrate(s) {
   // 現行schemaで再保存してもこの許可を保持し、新規ゲームには付けない。
   if (oldSchema < 16) s.flags._axe_bar_legacy_access = true;
   if (oldSchema < 25) s.flags._dense_pack_legacy = true;
+  // DAY8だけでVSの導入を補えるのは、夜の予定を延期できなかった保存だけ。本編の既読には触れない。
+  if (oldSchema < 12 && s.chapter === 1 && s.day >= 8 && !s.flags._ch1_mid) s.flags._battle_intro_legacy = true;
   // スキーマ12。古いセーブの延期は空から始め、読了を推測しない。
   const nightIds = new Set();
   s.deferredNightEvents = (Array.isArray(s.deferredNightEvents) ? s.deferredNightEvents : []).filter((entry) => {
@@ -699,6 +701,20 @@ function noteSaveResult(saved) {
   try { emit(saved ? "save-recovered" : "save-failed"); } catch { /* 通知の失敗で遊びを止めない */ }
 }
 
+// デバッグ試遊の使い捨て状態。save() は成功を返しつつ端末・実績・ギャラリーへ一切書かない。
+const ephemeralStates = new WeakSet();
+export function enterEphemeralState(tempState) {
+  const prev = state;
+  ephemeralStates.add(tempState);
+  state = tempState;
+  let restored = false;
+  return () => {
+    if (restored) return;
+    restored = true;
+    if (state === tempState) state = prev;
+  };
+}
+
 // 任意の長い勤務は、体力・台詞・給料・枠を分割して保存しない。LOADされた別ownerは妨げない。
 const actionSaveHolds = new WeakMap();
 export function holdActionSave(owner) {
@@ -716,6 +732,7 @@ export function holdActionSave(owner) {
 const awardSeeds = () => SAVE_SLOTS.map(slot => readSlot(slot.key));
 
 function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw, force = false } = {}) {
+  if (target && ephemeralStates.has(target)) return { raw: null, saved: true };
   // 一時保留は容量エラーではない。最後の安全なAUTOを保ち、呼出側の行動末で通常保存する。
   if (target && actionSaveHolds.has(target)) return { raw: null, saved: false };
   if (!target) return { raw: null, saved: false };

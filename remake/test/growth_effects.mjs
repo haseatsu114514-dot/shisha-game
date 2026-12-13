@@ -439,6 +439,8 @@ function savedBoundaryVote(rounds, version) {
   // 接戦の配り方（VBD04）より前の保存。
   delete progress.closeRace;
   delete progress.judged;
+  // 最終評価だけで決める試合（FVO02）より前の保存。
+  delete progress.finalOnly;
   progress.rulesVersion = version;
   if (version === 1) {
     delete progress.rulesVersion;
@@ -456,13 +458,13 @@ assert.deepEqual(savedBoundaryVote([80, 84, 80, 84], 1), { rank: 1, points: 11 }
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 85], 3), { rank: 2, points: 10 });
 assert.deepEqual(savedBoundaryVote([83, 88, 83, 87], 3), { rank: 1, points: 12 });
 
-// seed 6 の新規挑戦は、同じ出来の差で審査員別の配分と比較票を含めて13票から18票に増え、逆転する。
+// seed 6 の新規挑戦は最終評価だけで決める（FVO02）。最後の出来が89から91へ2上がると、審査の票が14から17に増え、逆転する。
 const currentBoundary = createCh3TournamentEvaluate({ performanceOf: scenario => ({ rounds: [83, 88, 83, scenario.final] }) });
-const currentWithout = currentBoundary({ id: "without", final: 85 }, 6, { p: 0 });
-const currentWith = currentBoundary({ id: "with", final: 87 }, 6, { p: 0 });
+const currentWithout = currentBoundary({ id: "without", final: 89 }, 6, { p: 0 });
+const currentWith = currentBoundary({ id: "with", final: 91 }, 6, { p: 0 });
 assert.equal(currentWithout.rank, 2);
 assert.equal(currentWith.rank, 1);
-// 画面の票は接戦に詰めて配る（VBD04）。審査の票は今までどおり13票と18票。
+// 画面の票は接戦に詰めて配る（VBD04）。審査の票（4・3・2・1点と基礎票）は14票と17票。
 function judgedHajime(final) {
   const value = { chapter: 3, day: 42, weatherSeed: 6, flags: {} };
   const progress = legacyTournament.startAttempt(value, { careHistory: [] });
@@ -470,8 +472,8 @@ function judgedHajime(final) {
   assert(progress.closeRace);
   return progress.baseVotes.hajime + Object.values(progress.judged).reduce((sum, row) => sum + row.hajime, 0);
 }
-assert.equal(judgedHajime(85), 13);
-assert.equal(judgedHajime(87), 18);
+assert.equal(judgedHajime(89), 14);
+assert.equal(judgedHajime(91), 17);
 assert(currentWith.votes.hajime > currentWithout.votes.hajime);
 console.log("[grape lesson] PASS: family/unique-most, learned/off/failure, +2 once/cap/SAVE/LOAD, legacy/current C3 vote totals and rank boundaries",JSON.stringify(voteImpact));
 {
@@ -519,12 +521,12 @@ growth.setGrowthPreview(false);
  assert.equal(effects.steamRecoveryBonus(core.state),0,"仮置き中は基本時間");
  assert(board.commitPending(recoveryPath).some(n=>n.feature==="steamRecovery"));
  assert.equal(effects.steamRecoveryBonus(core.state),.3);
- assert.match(FEATURES.steamRecovery.text,/0\.3秒/);
+ assert.equal(FEATURES.steamRecovery.bonus,.3,"効き目はデータの bonus（文章には数字を出さない。2026-12-13 の改修）"); assert.doesNotMatch(FEATURES.steamRecovery.text,/\d/);
  core.state.growth.nodes=[]; core.state.growth.hidane.any=reserve;
  assert.match(NOTABLES.friendly.text,/交流/); assert.match(NOTABLES.friendly.text,/固定分は除く/);
  assert.match(NOTABLES.ironsleep.text,/回復/); assert.match(NOTABLES.fire_eye.text,/蒸らし/);
  assert.match(NOTABLES.hairbreadth.text,/リフレッシュ/); assert.match(NOTABLES.leaf_eye.text,/吸いすぎ/);
- assert.match(FEATURES.stage.text,/0\.3/);
+ assert.equal(FEATURES.stage.bonus,.3,"効き目はデータの bonus（文章には数字を出さない。2026-12-13 の改修）");
  core.state.chapter=3;
  const route=["B1","B4","B7","B18"];
  const cup=()=>({mode:"tournament",chapter:3,pullDone:true,mix:{},holes:{score:80},heat:{score:80},
@@ -627,8 +629,8 @@ growth.setGrowthPreview(false);
   assert.deepEqual(id("sense", "luck").map(n => board.NODE_BY_ID[n].band).sort(), [1, 2, 3]);
   const nearExp = id("wisdom", "exp").find(n => board.NODE_BY_ID[n].band === 1);
   const nearLuck = id("sense", "luck").find(n => board.NODE_BY_ID[n].band === 1);
-  assert.equal(board.perkOf(board.NODE_BY_ID[nearExp]).text, "もらえる経験値 ＋8%");
-  assert.equal(board.perkOf(board.NODE_BY_ID[nearLuck]).text, "パッキースロットで揃った時の経験値 ＋28%");
+  assert.equal(effects.boardPerks([nearExp]).exp, 8, "学び（近く）の効き目は合計で確かめる（文章には数字を出さない。2026-12-13 の改修）");
+  assert.equal(effects.boardPerks([nearLuck]).luck, 28, "勘（近く）の効き目は合計で確かめる（文章には数字を出さない。2026-12-13 の改修）");
   const gain = (fn) => { const before = g.xp; fn(); return g.xp - before; };
   assert.equal(gain(() => growth.gainExp(100)), 100, "盤なしは100");
   g.nodes = [nearExp];

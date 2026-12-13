@@ -143,7 +143,8 @@ await suite("tonari-floor", async (check) => {
     await page.locator('[data-test="map-go"]').click();
     const card = page.locator('[data-test="tonari-baito"]');
     assert.match(await card.innerText(), /シフトに入る（バイト）/);
-    assert.match(await card.innerText(), /【はじめての店番】昼から夜まで、五つの卓を一人で回す（2コマ）.*基本給8,000円＋売上の10%/);
+    assert.match(await card.innerText(), /はじめての店番（昼〜夜・2コマ）/);
+    assert.doesNotMatch(await card.innerText(), /基本給/, "勤務札は短く、日当の内訳は精算で見せる");
     const before = await page.evaluate(() => ({ money: C.core.state.money, stamina: C.core.state.stamina, slot: C.core.state.slot }));
     await page.evaluate(() => { C.trace = []; C.toasts = []; }); // 早じまいを測った勤務の記録を消す
     await card.click();
@@ -205,8 +206,11 @@ await suite("tonari-floor", async (check) => {
     });
     await page.locator('.map:not(.done) [data-spot="tonari"]').click();
     await page.locator('[data-test="map-go"]').click();
-    await page.waitForFunction(() => /今日の予報：/.test(document.querySelector('[data-test="tonari-baito"]')?.innerText || ""));
-    assert.match(await page.locator('[data-test="tonari-baito"]').innerText(), /これまでの最高：上々/);
+    // 2回目からは、その日の客の予報（フロアの台本の forecast）を札に出す
+    await page.waitForFunction(() => /（昼〜夜・2コマ）/.test(document.querySelector('[data-test="tonari-baito"]')?.innerText || ""));
+    const forecasts = await page.evaluate(async () => Object.values((await import("./js/daily/tonari-floor-data.js")).NIGHTS).flatMap((n) => [n.forecast].flat()));
+    const shiftText = await page.locator('[data-test="tonari-baito"]').innerText();
+    assert(forecasts.some((f) => shiftText.includes(`${f}（昼〜夜・2コマ）`)), shiftText);
     await page.locator('[data-test="tonari-baito"]').click();
     await page.locator(t("intro")).waitFor();
     assert.deepEqual(await page.evaluate(() => C.trace.filter((id) => /floor/.test(id))), ["tonari_floor_start"]);

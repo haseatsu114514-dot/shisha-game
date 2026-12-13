@@ -413,6 +413,11 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert.equal(script.at(-1), dialogues[CH4_MORNING_SCENES.close].lines.at(-1).text);
   for (const id of cheers) assert(script.includes(dialogues[CH4_MORNING_SCENES.cheers[id]].lines[0].text), id);
   assert(script.includes(dialogues[CH4_MORNING_SCENES.more].lines[0].text));
+  // 控室の王煙楼は、前夜祭の答え（#5225）を一言だけ返す。つないだ台本にも分岐先がある。
+  const morning = chapterFourMorningScript(value, dialogues);
+  const echo = morning.lines.find(line => line.type === "condition" && line.flag === "_ch4_wang_honest");
+  assert(echo && morning.branches?.[echo.next_true] && morning.branches?.[echo.next_false], "The joined script carries the close scene's branches");
+  assert.deepEqual(morning.branches, dialogues[CH4_MORNING_SCENES.close].branches);
   // 誰もいない（旧保存）: 一言の前置き・続きは入れない
   const alone = eveSave({ eve: false });
   const lonely = chapterFourMorningScript(alone, dialogues).lines.map(line => line.text);

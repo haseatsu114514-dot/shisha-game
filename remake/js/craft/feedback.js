@@ -1,7 +1,9 @@
 // 工程の成績を、記号と見守る人物の短い一言で伝える。
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
+import { JUDGE_TASTING } from "../core/judge-preferences.js";
 import { recordedTemperatureStates } from "./temperature-records.js";
+import { tastingAt } from "./tasting.js";
 
 /** 自主練の内心も、他の台詞と同じ正本JSONから読む。 */
 export function innerVoiceLine(step, kind) {
@@ -67,11 +69,64 @@ export function feedbackLine(id, step, evaluation) {
 export function judgeComment(cs) {
   const temperatures = recordedTemperatureStates(cs);
   if (temperatures.every(value => value === true)) return "提供も2回の調整も、いい温度だったねえ";
+  if (temperatures.includes(false) && temperatures[2] === true && tastingAt(cs, 3)?.heat === "ideal") {
+    return "熱を立て直して、最後はいい頃合いだったねえ";
+  }
   if (temperatures.some(value => value === false)) return "温度が合わなかったところがあるねえ。次は一口ずついこう";
   return feedbackLine("uezono", "default", evaluationOf(cs?.parts?.shisha || 0));
 }
 
-// 結果画面に登場する5人。COMMENTS・WATCHと大会台詞の口調を使い、未記録の失敗原因は断定しない。
+// 試喫した時点での感想と、結果表で振り返る一言。勝敗・得票や、記録のない操作の原因は断定しない。
+// 技術の評価と吸い感の好みは別。ここでは軽い・重い、濃い・薄いを良し悪しに読み替えない。
+export function judgeTastingNote(cs, judge, round = JUDGE_TASTING[judge]?.round) {
+  if (!cs?.tastingVersion || !round || round !== JUDGE_TASTING[judge]?.round) return null;
+  const cup = tastingAt(cs, round);
+  if (!cup) return null;
+  const note = (item, ballot, text) => ({ item, ballot, text });
+  const weak = key => evaluationOf(cup[key]).kind === "bad";
+  const hot = cup.heat === "hot", cool = cup.heat === "cool";
+  switch (judge) {
+    case "uezono":
+      if (hot) return note("aroma", "一口目、香りより熱が先に来たねえ", "香り：熱に隠れたのが惜しいねえ");
+      if (cool) return note("aroma", "少しぬるくて、まだ香りが開かないねえ", "香り：一口目にもう少し熱が欲しいねえ");
+      if (weak("aroma")) return note("aroma", "鼻に抜ける香りをもう少し楽しみたいねえ", "香り：主役の葉をもう少し立てようか");
+      if (weak("taste")) return note("taste", "香りはいいねえ、味の輪郭があと一歩かな", "味：葉の持ち味をもう少し出したいねえ");
+      return note(null, "一口目から香りも味もくっきりだねえ", "香味：何を味わってほしいか伝わったよ");
+    case "dr_charcoal":
+      if (hot) return note("care1", "調整後の一口、喉に熱が残りますね", "調整1：熱を少し逃がしましょう");
+      if (cool) return note("care1", "調整後の熱がまだ足りませんね", "調整1：熱の戻りを待ちましょう");
+      if (cup.recovered) return note(null, "一度の調整で、適温に戻せましたね", "熱の回復：一度目の調整が効きましたね");
+      if (weak("heatStability")) return note("heatStability", "適温を保てるよう、熱の揺れを抑えましょう", "熱の安定：炭の熱を均等にしましょう");
+      return note(null, "調整を挟んでも、熱が安定していますね", "熱の安定：落ち着いた火加減でしたね");
+    case "sensu":
+      if (hot) return note("care2", "……この熱では、客は途中で手を止める", "調整2：喉に残る熱を抑えなさい");
+      if (cool) return note("care2", "……最後の一口まで、熱を届かせなさい", "調整2：もう少し温かさを保ちなさい");
+      if (weak("draw")) return note("draw", "……客が力まずに吸い続けられるか考えなさい", "吸い心地：煙の通りを整えなさい");
+      if (cup.faded || weak("duration")) return note("duration", "……最初の狙いを、最後の一口まで通しなさい", "持ち：席で過ごす時間も考えなさい");
+      return note(null, "……最後まで、自然にホースに手が伸びた", "吸い心地：客のペースで楽しめる一台だ");
+    case "samechan":
+      if (hot) return note("care2", "吐いたあと、喉に熱が残るのう", "余韻：最後の熱を少し引いてほしいぞ");
+      if (cool) return note("care2", "冷めると余韻まで寂しくなるのう", "余韻：最後も温かいと嬉しいのう");
+      if (cup.faded || weak("aroma")) return note("aroma", "ホースを置く頃にも香ってほしいのう", "香り：吸い終わりにも残しておくれ");
+      if (weak("duration")) return note("duration", "もう少し余韻に浸っていたいのう", "余韻：席でゆっくり楽しみたいのじゃ");
+      return note(null, "ホースを置いたあとも、ふわっと香るのう", "余韻：もう一口ほしくなるのじゃ");
+    case "emil":
+      if (hot) return note("care2", "熱が強くて、奥の香りを追いにくいな", "調整2：葉の香りを熱で隠さないでくれ");
+      if (cool) return note("care2", "熱が足りず、葉の香りが遠いな", "調整2：香りが開くまで熱を戻そう");
+      if (cup.faded || weak("aroma")) return note("aroma", "二度整えたあとにも、葉の香りを残してくれ", "香り：二度目の調整で葉をいたわろう");
+      if (weak("duration")) return note("duration", "もう少し長く、この香りと付き合いたい", "持ち：次の一口まで味をつなげよう");
+      return note(null, "二度整えても、葉の香りが生きている", "持ち：終わりまで葉の個性がよく出た");
+    case "da_silva":
+      if (hot) return note("heatStability", "一口目、熱が前に出すぎたぞ！", "火：最初の熱、少し抑えようぜ");
+      if (cool) return note("heatStability", "一口目、もうちょっと熱ほしいな", "火：煙が温まるまで待とうぜ");
+      if (weak("smoke")) return note("smoke", "一口目、もっと客を驚かせたいな！", "煙：最初のひと吸いが勝負だぞ");
+      if (weak("heatStability")) return note("heatStability", "この一口、火が落ち着けばもっといいぞ！", "火：炭の熱、そろえてみようぜ");
+      return note(null, "おっ、一口目から客の顔が上がる煙だ！", "煙：最初のひと吸いで心つかんだぞ");
+    default: return null;
+  }
+}
+
+// 試喫の記録がない台。COMMENTS・WATCHと大会台詞の口調を使い、未記録の失敗原因は断定しない。
 // 工程（穴・炭・調整）の一言と、完成品の中身（香り・味の濃さ・持ち・熱の安定・焦げやすさ・煙・吸い心地）の一言。
 // 完成品の中身は、その審査員の見る所の2つだけを持つ。チャコール博士は味そのものを評さない（character_profiles）。
 export const JUDGE_DEDUCTION_LINES = {
@@ -176,6 +231,8 @@ function cupFacet(stats, key) {
  * 審査員を指定しない時（未知の審査員を含む）は、今までどおり採点の重みで全員共通の一つを挙げる。
  */
 export function judgeDeductionReason(cs, judgeId) {
+  const tasting = judgeTastingNote(cs, judgeId);
+  if (tasting) return { item: tasting.item, text: tasting.text };
   const view = JUDGE_VIEWS[judgeId];
   return view ? judgeViewReason(cs, judgeId, view) : neutralDeductionReason(cs);
 }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { ENCORE_CUE_SECONDS } from "../../js/chapters/continue-context.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
@@ -33,6 +34,43 @@ async function mount(options) {
   await page.clock.runFor(450);
   assert.equal(await page.evaluate(() => window.__verticalLook?.scene()), "continue");
   assert.equal(await go.getAttribute("data-paused"), "false");
+  assert.equal(await go.getAttribute("data-encore"), "light");
+}
+
+// 絵の余白・ポーズが表情ごとに異なるため、画像の中心ではなく顔の中心を実寸で測る。
+async function checkComposition(index, seconds) {
+  const m = await go.evaluate(async root => {
+    const { portraitInfo } = await import("./js/core/data.js");
+    const { continueFraming } = await import("./js/chapters/continue-view.js");
+    const { speaker, emotion, portraitStyle } = root.dataset;
+    const image = root.querySelector(".go-sumi-img");
+    await image.decode();
+    const face = continueFraming(portraitInfo(speaker, emotion, portraitStyle));
+    const art = image.getBoundingClientRect();
+    const bounds = selector => root.querySelector(selector).getBoundingClientRect().toJSON();
+    const caption = root.querySelector(".go-speech-text");
+    return { speaker, emotion, count: root.querySelector(".go-count").textContent,
+      cue: root.dataset.cue, last: root.dataset.lastCue, accent: root.dataset.accent,
+      text: caption.textContent, lines: caption.offsetHeight / parseFloat(getComputedStyle(caption).lineHeight),
+      speech: bounds(".go-speech-text"),
+      x: art.x + face.cx * art.width, y: art.y + (face.top + face.size / 2) * art.height,
+      title: bounds(".encore-logo"), dialogue: bounds(".go-dialogue"),
+      retry: bounds(".go-retry"), quit: bounds(".go-quit") };
+  });
+  const { width, height } = page.viewportSize();
+  assert.equal(m.cue, String(index));
+  assert.equal(m.last, String(index === 13));
+  assert.equal(m.count, String(20 - Math.floor(seconds)));
+  assert.equal(m.accent, String([5, 10, 15].includes(seconds)));
+  assert(m.text && m.lines <= 2.05 && m.speech.top >= m.dialogue.top && m.speech.bottom <= m.dialogue.bottom
+    && m.speech.left >= m.dialogue.left && m.speech.right <= m.dialogue.right, JSON.stringify(m));
+  assert(Math.abs(m.x - width / 2) <= 1, JSON.stringify(m));
+  assert(m.title.height > 0 && m.title.bottom < m.y && m.y < m.dialogue.top, JSON.stringify(m));
+  assert(m.dialogue.bottom <= m.retry.top && m.retry.bottom <= m.quit.top, JSON.stringify(m));
+  for (const box of [m.retry, m.quit]) {
+    assert(box.height >= 44 && box.width >= 44 && box.left >= -1 && box.right <= width + 1
+      && box.bottom <= height + 1, JSON.stringify(m));
+  }
 }
 
 async function tap(selector) {
@@ -69,7 +107,10 @@ try {
   await page.clock.install({ time: new Date("2026-11-28T01:00:00Z") });
   await page.clock.pauseAt(new Date("2026-11-28T01:00:01Z"));
 
+  // 以前の比較用保存値があっても縦画面には灯火を使う。
+  await page.evaluate(() => localStorage.setItem("suien_continue_look", "ember"));
   await mount({ context: { lossOrdinal: 1 } });
+  await page.evaluate(() => localStorage.removeItem("suien_continue_look"));
   await page.clock.runFor(4800);
   assert.equal(await go.locator("mark.go-on").allTextContents().then(a => a.join("")), "ちょっと待て");
   await shot("loss-emphasis");
@@ -127,8 +168,27 @@ try {
   await tap(".go-proceed");
   await page.clock.runFor(2600);
   assert.deepEqual(await page.evaluate(() => window.continueCalls), [["retry", 2]]);
+
+  // 灯火の全14行と最後の寄り。動きを減らす設定で位置と改行を検査する。
+  assert.deepEqual(ENCORE_CUE_SECONDS, [0, 1.3, 2.55, 3.8, 5, 6.8, 8.35, 10, 11.65, 13.35, 15, 16.3, 17.3, 18.3]);
+  const lovers = await page.evaluate(async () => Object.keys((await import("./js/chapters/continue-lovers.js")).LOVER_CONTINUE_SCRIPTS));
+  for (const viewport of [tall, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    for (const variant of [0, 1, 2, ...lovers.map(id => `lover:${id}`)]) {
+      await mount({ variant, reducedMotion: true, context: { chapter: 1, lossOrdinal: 2 } });
+      let elapsed = 450; // mount で進めた分
+      for (const [index, seconds] of ENCORE_CUE_SECONDS.entries()) {
+        const target = Math.round(seconds * 1000) + 150;
+        if (index) {
+          await page.clock.fastForward(target - elapsed);
+          elapsed = target;
+        }
+        await checkComposition(index, seconds);
+      }
+    }
+  }
   assert.deepEqual(errors, []);
-  console.log("PASS portrait CONTINUE: save resume, emphasis, rotation, endless count, quit, timeout, difficulty, retry and 44px touch targets");
+  console.log("PASS portrait CONTINUE: centered faces, save resume, emphasis, rotation, endless count, quit, timeout, difficulty, retry and 44px touch targets");
 } finally {
   await browser.close();
 }

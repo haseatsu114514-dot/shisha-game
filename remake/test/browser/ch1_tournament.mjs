@@ -1,7 +1,7 @@
 // 一章改修の回帰: 素材待ち、初期/解放済み炭、調整2回、準備・保存、発表画面。
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
 import { assertCraftProgress } from "./craft_progress_assertions.mjs";
 import { prepareAppearanceCatalog } from "./appearance_setup.mjs";
 prepareAppearanceCatalog();
@@ -141,11 +141,40 @@ await suite("ch1-tournament", async check => {
     }
     await page.waitForTimeout(2800);
     const visible = await page.locator('.nico').allTextContents();
-    assert.equal(visible.length, 5);
-    assert.equal(new Set(visible).size, 5, "Duplicate comments within one result");
+    assert.equal(visible.length, 10);
+    assert.equal(new Set(visible).size, 10, "Duplicate comments within one result");
     await page.evaluate(() => T.session.stepPanel("heat", "炭焼き"));
     assert.equal(await page.locator('.nico').count(), 0);
   });
+
+  // VCP19: 温度計の目安が出ているときも、コメントの表示域は工程・ランクの下、温度計の左に収める。
+  await check("vertical-comment-clearance", async page => {
+    await init(page);
+    await page.evaluate(async () => {
+      Object.assign(T.core.state, { phase: "tournament", chapter: 1, day: 14 });
+      (await import("./js/core/ui.js")).clearScreen();
+      window.cs = T.session.newSession("tournament");
+      await T.open(cs);
+      void (await import("./js/craft/timer.js")).runSteamTimer(cs);
+    });
+    await page.locator('.vtc[data-step="timer"]').waitFor();
+    await page.locator('.vtc-intro').waitFor({ state: "hidden" });
+    await page.locator('[data-test="vt-timer-preset-3"]').tap();
+    await page.locator('.vtc-thermo').waitFor();
+    await page.evaluate(() => T.broadcast.completed(cs, "steam", 95));
+    await page.waitForFunction(() => document.querySelectorAll(".vtc-comments .nico").length === 10);
+    const hud = await page.evaluate(() => {
+      const box = name => document.querySelector(".vtc-" + name).getBoundingClientRect();
+      const lane = box("comments");
+      return {
+        top: lane.top, right: lane.right, header: Math.max(box("steps").bottom, box("rank").bottom),
+        thermo: box("thermo").left, color: getComputedStyle(document.querySelector(".vtc-comments .nico")).color,
+      };
+    });
+    assert(hud.top >= hud.header && hud.right < hud.thermo, JSON.stringify(hud));
+    assert.equal(hud.color, "rgb(255, 255, 255)");
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
+    pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
   await check("delayed-assets-gate", async page => {
     await init(page);
@@ -236,9 +265,15 @@ await suite("ch1-tournament", async check => {
       if (await page.locator('.loading-gate.is-ready').isVisible()) {
         await page.keyboard.press("Enter");
       }
-      // 入場カードの後の対戦画面（#5206）は、プレイヤーと同じくタップで閉じる。
+      // SKIP中でも名乗りの自動送りは通常速。最後の1枚だけタップして、続くVSを別の入力で閉じる。
+      const last = page.locator('.entrance .ent-card.me.in');
+      if (await last.isVisible()) {
+        await last.click({ timeout: Math.max(1, deadline - Date.now()) });
+        await last.waitFor({ state: "detached", timeout: Math.max(1, deadline - Date.now()) });
+      }
+
       const versus = page.locator('.entrance.battle-vs');
-      if (await versus.isVisible()) await versus.click();
+      if (await versus.isVisible()) await versus.click({ timeout: Math.max(1, deadline - Date.now()) });
       const water = page.locator('.bench [data-test="water-confirm"]');
       if (await water.isVisible()) {
         await water.click({ timeout: Math.max(1, deadline - Date.now()) });

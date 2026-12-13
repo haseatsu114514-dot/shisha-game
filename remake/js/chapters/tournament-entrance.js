@@ -1,5 +1,5 @@
 // 大会の入場カットイン（ライバル → 主人公）。第1章の entrance() を共有部品にしたもの（#2031）。
-// 保存には触れない演出だけの部品。自動で送られる。
+// 保存には触れない演出だけの部品。通常は自動送り。会話のSKIP中はタップでも1枚ずつ送れる。
 import { playBattleVersus } from "./battle-versus.js";
 import { realName } from "../core/data.js";
 import { el, sleep } from "../core/util.js";
@@ -65,6 +65,24 @@ function entryTag(number) {
   ]);
 }
 
+// 会話のSKIP中も、名乗りは自動では飛ばさない。タップした1枚だけを送る。
+// 初対面のカットイン（vn/intro.js）や入場後のVSには入力を持ち越さない。
+function holdEntryCard(card) {
+  const duration = 2800;
+  if (!document.body.classList.contains("vn-skip")) return sleep(duration);
+  return new Promise(resolve => {
+    const timer = setTimeout(finish, duration);
+    function finish() {
+      clearTimeout(timer);
+      card.removeEventListener("click", finish);
+      card.style.pointerEvents = "";
+      resolve();
+    }
+    card.style.pointerEvents = "auto";
+    card.addEventListener("click", finish);
+  });
+}
+
 /** cards を順に1枚ずつ出す。chapter を渡すと ENTRANCE_CARDS の章のカードを使う。heroNote ははじめのカードの一言を差し替える。 */
 export async function playEntrance(chapterOrCards, { auto = Boolean(window.__remake?.craftTest?.auto || vnTest.turbo), heroNote = null } = {}) {
   const styles = tournamentStylesReady();
@@ -104,7 +122,7 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
       await sleep(30);
       card.classList.add("in");
       me ? SE.fanfare() : SE.select();
-      await sleep(auto ? 80 : 2800);
+      await (auto ? sleep(80) : holdEntryCard(card));
     }
     // 名乗りと前夜の一言を最後まで見せてから、同じ出場者で一枚の対戦画面にする。
     if (!auto && cards.length === 4 && host.isConnected) {

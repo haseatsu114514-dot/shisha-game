@@ -107,12 +107,16 @@ export function strainCause(value, id) {
 const anniversary = item => [item.id, item.originId, item.msg?.id, item.msg?.origin_id]
   .some(id => typeof id === "string" && id.startsWith("_lover_anniv_"));
 
+/** 復縁より前の交際で届いた恋人用LIMEの印（settleStrainReunion が付ける。#5271）。既読にはせず、本文も消さない */
+export const priorRelationLime = item => !!item?.priorRelation;
+
 /** その恋人からのLIMEを、届いてから STRAIN_UNREAD_DAYS 日以上開いていないか */
 export function strainUnread(value, id) {
   const today = relationshipElapsedDay(value);
   // 届いた日も今日と同じ数え方の通算日にそろえる（章をまたいだ翌朝を「何日も放ってある」と数えない）
   const arrived = item => relationshipElapsedDay({ flags: value.flags, chapter: item.chapter ?? value.chapter, day: item.day });
   return (value?.inbox || []).some(item => item && !item.read && item.msg?.lover && item.msg.sender === id && !anniversary(item)
+    && !priorRelationLime(item)
     && Number.isFinite(item.day) && today - arrived(item) >= STRAIN_UNREAD_DAYS);
 }
 
@@ -256,6 +260,9 @@ export function settleStrainReunion(value, id) {
   if (!plainObject(r) || !Number.isFinite(r.ex) || r.reunited) return false;
   Object.assign(r, { v: 0, why: {}, sign: 0, ex: null, exChapter: null, reunited: true });
   delete r.askDay;
+  // 以前の交際の恋人用LIMEは区別する（#5271）。履歴は残して読めるままにし、復縁後のすれ違いと
+  // 朝の配信（daily/phone.js）・予兆のLIME（daily/lover-strain.js）は新しいやり取りから数える。
+  for (const item of value.inbox || []) if (item?.msg?.lover && item.msg.sender === id) item.priorRelation = true;
   return true;
 }
 

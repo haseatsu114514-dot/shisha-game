@@ -276,13 +276,14 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     );
   }
   function call() {
+    if (!play || play.phase !== "ready" || play.sudden) return;
     const s = play.session,
       n = s.rules.throws,
       state = killState(s.shots, n);
     sheet(
       "キルショット",
       `<p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b></p>
-    <p>宣言した青以外は0点。成功した高さは左右とも閉じます。${state.mustRow ? "追加分は直前と反対の高さ限定。" : ""}</p>
+    <p>宣言は構える前まで。宣言した青以外は0点。成功した高さは左右とも閉じます。${state.mustRow ? "追加分は直前と反対の高さ限定。" : ""}</p>
     <div class="pair choices">${KILLS.map((k) => `<button class="playbtn" data-kill="${k.id}" ${canCall(k.id, s.shots, n) ? "" : "disabled"}>${icon("diamond")}${killPlaces[k.id]}</button>`).join("")}</div>`,
       '<button class="playbtn" data-kill="">宣言しない</button>'
     );
@@ -422,7 +423,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
           play.reset();
           break;
         case "call":
-          call();
+          if (play?.phase === "ready" && !play.sudden) call();
           break;
         case "pause":
           pause();

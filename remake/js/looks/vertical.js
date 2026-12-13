@@ -27,7 +27,7 @@ import { createSheetScene } from "./vertical/sheet.js";
 import { createScrollCues } from "./vertical/scroll-cues.js";
 import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
-import { createCraftScene, craftOpen } from "./vertical/craft.js";
+import { createCraftScene, craftOpen, benchDemoOpen } from "./vertical/craft.js";
 import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
 import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
@@ -75,12 +75,12 @@ function syncOrientation() {
 function portraitScene(own, frontMotion) {
   // 夜明けの絵が薄れる先も上窓で描く。縦の演出自体は #vt-motion に置いてある。
   if (frontMotion?.matches(".tr-dawn")) return { kind: "gap", hold: true };
-  // 大会入場は全章で同じ縦ポスターを使う。日付や幕の札は第1章だけを全面に出す。
+  // 大会入場と巻頭詩は全章で縦の専用表示を使う。外枠で写すと非描画の #viewport 内の詩はコマごと隠れる。
   const frontFx = document.getElementById("fx")?.lastElementChild;
-  const entrance = !frontMotion && frontFx?.matches(".entrance");
+  const fullPage = !frontMotion && frontFx?.matches(".entrance, .chapter-poem");
   const chapterOneCard = state?.chapter === 1 && (frontMotion ? frontMotion.matches(".day-card") :
-    frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn, .chapter-poem[data-poem="poem_ch1"]'));
-  const interlude = (entrance || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
+    frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn'));
+  const interlude = (fullPage || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
   if (!interlude && !boardOpen() && !topDialogOpen() && !livePortraitScene()
     && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
     && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
@@ -90,6 +90,11 @@ function portraitScene(own, frontMotion) {
     return { kind: "scene", name: "craft" };
   }
   let found = interlude ? { kind: "scene", name: "interlude" } : boardOpen() ? { kind: "scene", name: "board" } : detectState(own, true);
+  // お手本動画シートが出ている間は、作業台ごと元の構図のまま見せる（シートの動画・操作と暗幕・重なりは本物の DOM のまま）。
+  // 通常の作業台の写し（craft）より先に判定し、シートを閉じたら通常の写しへ戻る。
+  if (found.kind !== "scene" && !topDialogOpen() && !document.querySelector("#modal.show") && benchDemoOpen()) {
+    found = { kind: "scene", name: "benchDemo" };
+  }
   // 作業台に重なった大会中継・投票は、前面の大会用レイアウトで操作する。
   const tournament = found.name === "tournament" || found.name === "tournamentResult";
   const live = !interlude && !tournament && livePortraitScene();
@@ -133,6 +138,8 @@ function start() {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
     continue: { native: true }, tournament: { native: true }, tournamentResult: createTournamentResultScene(),
     interlude: { native: true }, chapterClear: { native: true },
+    // 章の読み込み失敗画面と、お手本動画シート表示中の作業台は、元の構図全体をそのまま見せる。
+    chapterError: { native: true }, benchDemo: { native: true },
     title: createTitleScene(frame), vn: createTalkScene(frame), map: createMapScene(frame), menu: createMenuScene(frame),
     sheet: createSheetScene(frame), cover: createCoverScene(frame, own), board: createBoardScene(frame), craft: createCraftScene(frame),
     home: createHomeScene(frame),
@@ -157,6 +164,7 @@ function start() {
   let preparation = null;
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
+  const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
   const offState = on("state-replaced", () => {
     affinity.clear();
     scenes.sheet.clearAffinity();
@@ -302,20 +310,24 @@ function start() {
   }
 
   function affinityPlacement() {
+    // 成長札はタブや装備の選択に重ねず、ゲームに戻った時に続きを見せる。
+    const reward = affinity.rewardNext;
+    if (reward && sceneName === "sheet") return null;
+    if (sceneName === "craft" && frame.root.querySelector(".vtc-intro:not([hidden])")) return null;
     if (sceneName === "vn") {
-      if (frame.root.dataset.posters === "true" || frame.picture.querySelector(".vt-cutin:not([hidden])")) return null;
+      if (frame.root.dataset.posters === "true" || frame.root.querySelector(".vt-cutin:not([hidden])")) return null;
       const picture = frame.picture.getBoundingClientRect();
       const telop = frame.telop.getBoundingClientRect();
       const unit = picture.width / 39;
       const bottom = telop.top - 0.7 * unit;
       // 通常の立ち絵の顔は絵の上半分に収まる。長い選択肢などで空き帯がなければ待つ。
-      if (!unit || bottom - 7.8 * unit < picture.top + picture.height * 0.52) return null;
+      if (!unit || bottom - 10.4 * unit < picture.top + picture.height * 0.52) return null;
       return { y: bottom, dialogue: true };
     }
     if (sceneName === "sheet" && !["menu", "shop"].includes(scene.kind)) return null;
     // 読了後、次の画面が開くまで背景だけの間にも、終わったイベントの札を出す。
     const betweenScenes = sceneName === "cover" && gap && !document.body.matches(".in-vn, .vn-open");
-    if (!betweenScenes && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
+    if (!betweenScenes && !(reward && sceneName === "home") && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
         !(sceneName === "" && document.getElementById("stage")?.dataset.portraitScene)) return null;
     const unit = frame.affinityLayer.getBoundingClientRect().width / 39;
     return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };
@@ -431,6 +443,7 @@ function start() {
       observer.disconnect();
       scrollCues.stop();
       offAffinity();
+      offReward();
       offState();
       offKeyboard();
       affinity.clear();

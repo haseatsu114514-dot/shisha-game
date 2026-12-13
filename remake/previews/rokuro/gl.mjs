@@ -291,25 +291,40 @@ const lerp = (a, b, t) => a + (b - a) * t;
 export function noiseData(size = 256) {
   let seed = 0x5eed1234;
   const rand = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
-  const data = new Uint8Array(size * size * 4);
+  const area = size * size;
+  const data = new Uint8Array(area * 4);
+  const out = new Float32Array(area);
+  // 各オクターブの横方向テーブルは3チャンネル共通。行ごとに再計算しない。
+  const octaves = Array.from({ length: 4 }, (_, o) => {
+    const cells = 4 << o;
+    const i0 = new Uint16Array(size), i1 = new Uint16Array(size), s = new Float32Array(size);
+    for (let x = 0; x < size; x++) {
+      const f = x / size * cells, i = Math.floor(f), t = f - i;
+      i0[x] = i % cells;
+      i1[x] = (i + 1) % cells;
+      s[x] = t * t * (3 - 2 * t);
+    }
+    return { cells, i0, i1, s, amp: 0.5 / (1 << o) };
+  });
+  const total = octaves.reduce((sum, oct) => sum + oct.amp, 0);
   for (let ch = 0; ch < 3; ch++) {
-    const out = new Float32Array(size * size);
-    let amp = 0.5, total = 0;
-    for (let o = 0; o < 4; o++) {
-      const cells = 4 << o, grid = Float32Array.from({ length: cells * cells }, rand);
+    out.fill(0);
+    for (const { cells, i0, i1, s, amp } of octaves) {
+      const grid = new Float32Array(cells * cells);
+      for (let i = 0; i < grid.length; i++) grid[i] = rand();
       for (let y = 0; y < size; y++) {
-        const fy = y / size * cells, iy = Math.floor(fy), ty = fy - iy, sy = ty * ty * (3 - 2 * ty), y0 = iy % cells, y1 = (iy + 1) % cells;
+        const y0 = i0[y] * cells, y1 = i1[y] * cells, sy = s[y], row = y * size;
         for (let x = 0; x < size; x++) {
-          const fx = x / size * cells, ix = Math.floor(fx), tx = fx - ix, sx = tx * tx * (3 - 2 * tx), x0 = ix % cells, x1 = (ix + 1) % cells;
-          const a0 = lerp(grid[y0 * cells + x0], grid[y0 * cells + x1], sx), a1 = lerp(grid[y1 * cells + x0], grid[y1 * cells + x1], sx);
-          out[y * size + x] += amp * lerp(a0, a1, sy);
+          const x0 = i0[x], x1 = i1[x], sx = s[x];
+          const a0 = lerp(grid[y0 + x0], grid[y0 + x1], sx);
+          const a1 = lerp(grid[y1 + x0], grid[y1 + x1], sx);
+          out[row + x] += amp * lerp(a0, a1, sy);
         }
       }
-      total += amp; amp *= 0.5;
     }
-    for (let i = 0; i < size * size; i++) data[i * 4 + ch] = Math.round(out[i] / total * 255);
+    for (let i = 0; i < area; i++) data[i * 4 + ch] = Math.round(out[i] / total * 255);
   }
-  for (let i = 0; i < size * size; i++) data[i * 4 + 3] = 255;
+  for (let i = 0; i < area; i++) data[i * 4 + 3] = 255;
   return data;
 }
 
@@ -318,15 +333,19 @@ const rendererOf = gl => {
   return String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
 };
 const isSoftware = renderer => /swiftshader|llvmpipe|software|softpipe/i.test(renderer);
-/** GPU の無い描き方（ソフトウェア）か。本番の canvas とは別の使い捨ての canvas で確かめる（縁を滑らかにするかは作る時にしか決められないため） */
+let softwareProbe = null;
+/** GPU の無い描き方（ソフトウェア）か。本番の canvas とは別の 1x1 使い捨て canvas で一度だけ確かめる */
 function probeSoftware() {
+  if (softwareProbe !== null) return softwareProbe;
   try {
-    const gl = document.createElement('canvas').getContext('webgl');
-    if (!gl) return false;
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    const gl = c.getContext('webgl', { antialias: false, depth: false, stencil: false, alpha: false });
+    if (!gl) return (softwareProbe = false);
     const software = isSoftware(rendererOf(gl));
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return software;
-  } catch { return false; }
+    return (softwareProbe = software);
+  } catch { return (softwareProbe = false); }
 }
 
 /**
@@ -379,10 +398,11 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, clay.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, clayIdx, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, clay.vb); gl.bufferData(gl.ARRAY_BUFFER, clayVerts.byteLength, gl.DYNAMIC_DRAW);
 
-  // 模様の元（つなぎ目が出ないよう、縮小の段は作らない）
+  // 模様の元（最高周波数は32セルなので 128×128 + LINEAR 補間で十分に滑らか。生成・転送負荷を 1/4 に抑える）
+  const NOISE_SIZE = 128;
   const noise = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, noise);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseData(256));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, NOISE_SIZE, NOISE_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseData(NOISE_SIZE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -422,8 +442,14 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
 
   const cam = { ...CAMERA.intro };
   let vp = null, eye = [0, 0, 0], W = 1, H = 1, focal = 1;
+  const vpBuf = new Float32Array(16);
   const state = { ox: 0, oz: 0, lift: 0 };
   let lastClay = null;
+
+  function sameShape(a, b) {
+    for (const key in a) if (a[key] !== b[key]) return false;
+    return true;
+  }
 
   /** 土の網を作る（芯のぶれ・でこぼこ・崩れの傾き・持ち上げを含む） */
   function buildClay(p, s, fx) {
@@ -432,12 +458,13 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
     const lift = (fx.lift || 0) * 0.12;
     const angle = wob > 0 ? s.angle : 0;
     if (lastClay && lastClay.wob === wob && lastClay.lean === lean && lastClay.lift === lift &&
-      lastClay.angle === angle && Object.keys(p).every(key => p[key] === lastClay.shape[key])) return false;
+      lastClay.angle === angle && sameShape(p, lastClay.shape)) return false;
     lastClay = { wob, lean, lift, angle, shape: { ...p } };
     const rows = profile(p);
     const ox = wob * 0.17 * Math.cos(angle), oz = wob * 0.17 * Math.sin(angle);
     state.ox = ox; state.oz = oz; state.lift = lift;
     const h = Math.max(0.2, p.h), P = points;
+    const symmetric = wob <= 0.001 && lean === 0;
     for (let i = 0; i < ROWS; i++) {
       const row = rows[i], f = row.y / h;
       const dx = ox * Math.min(1, f + 0.3) + lean * f * f, dz = oz * Math.min(1, f + 0.3);
@@ -460,13 +487,25 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
         P[k + 2] = r * turn.s + dz;
       }
     }
-    // 法線: 網の隣どうしの差から（でこぼこも陰になる）。潰れた所（点に畳んだ行）は断面から
+    // 法線: ぶれ・傾きが無い時は回転体の解析法線を使い、外積・平方根を省く。
     for (let i = 0; i < ROWS; i++) {
       const i0 = Math.max(0, i - 1), i1 = Math.min(ROWS - 1, i + 1);
       const a = rows[i0], b = rows[i1];
       const upper = i1 * STRIDE, lower = i0 * STRIDE, current = i * STRIDE;
       let pr = b.y - a.y, py = -(b.r - a.r);
       const pl = Math.hypot(pr, py) || 1; pr /= pl; py /= pl;
+      const rowY = rows[i].y, rowKind = rows[i].kind;
+      if (symmetric) {
+        for (let j = 0; j <= SEG; j++) {
+          const turn = circle[j], k = (current + j) * 9, q = (current + j) * 3;
+          clayVerts[k] = P[q]; clayVerts[k + 1] = P[q + 1]; clayVerts[k + 2] = P[q + 2];
+          clayVerts[k + 3] = pr * turn.c; clayVerts[k + 4] = py; clayVerts[k + 5] = pr * turn.s;
+          clayVerts[k + 6] = j / SEG;
+          clayVerts[k + 7] = rowY;
+          clayVerts[k + 8] = rowKind;
+        }
+        continue;
+      }
       for (let j = 0; j <= SEG; j++) {
         const jm = j === 0 ? SEG - 1 : j - 1, jp = j === SEG ? 1 : j + 1;
         const hi = (upper + j) * 3, lo = (lower + j) * 3;
@@ -480,8 +519,8 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
         clayVerts[k] = P[q]; clayVerts[k + 1] = P[q + 1]; clayVerts[k + 2] = P[q + 2];
         clayVerts[k + 3] = nx; clayVerts[k + 4] = ny; clayVerts[k + 5] = nz;
         clayVerts[k + 6] = j / SEG; // 一周の境目で 1 を残し、シェーダー側で回転角を引く
-        clayVerts[k + 7] = rows[i].y;
-        clayVerts[k + 8] = rows[i].kind;
+        clayVerts[k + 7] = rowY;
+        clayVerts[k + 8] = rowKind;
       }
     }
     return true;
@@ -526,13 +565,17 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
     render(view, s, p, fx, { dt = 0.016, phase = 'play', night = false, ringAmp = 0, wet = 0.8, rise = 0, snap = false } = {}) {
       W = view.w; H = view.h;
       const want = camFor(s, phase), k = snap ? 1 : 1 - Math.exp(-dt * (s.done ? 3.6 : 2.2)); // 切った後は結果の札が出る前に覗き込む
-      for (const key of Object.keys(want)) cam[key] = lerp(cam[key], want[key], k);
+      cam.dist = lerp(cam.dist, want.dist, k);
+      cam.elev = lerp(cam.elev, want.elev, k);
+      cam.ty = lerp(cam.ty, want.ty, k);
+      cam.fov = lerp(cam.fov, want.fov, k);
       const el = cam.elev * Math.PI / 180;
       eye = [0, cam.ty + Math.sin(el) * cam.dist, Math.cos(el) * cam.dist];
       // 縦長の画面でも左側にペダルと、指の位置を示すしずくの余地を残す。
       const halfHeight = Math.tan(cam.fov * Math.PI / 360) * Math.max(1, H / (W * 1.35));
       focal = H / (2 * halfHeight);
       vp = mul(perspective(halfHeight, W / H, 0.5, 40), lookAt(eye, [0, cam.ty, 0]));
+      vpBuf.set(vp);
       // 画素の細かさ: GPU は 1.5 倍まで。GPU の無い描き方は粗くする。描くのが遅い端末では quality で下げる（full は試験の撮影用に細かいまま）
       const pr = full ? Math.min(view.pr || 1, 2) : Math.min(view.pr || 1, software ? 0.55 : 1.5) * api.quality;
       if (canvas.width !== Math.round(W * pr) || canvas.height !== Math.round(H * pr)) {
@@ -546,7 +589,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       gl.useProgram(prog);
       const clayChanged = buildClay(p, s, fx);
       const h = Math.max(0.2, p.h), L = [-0.55, 0.92, 0.5];
-      gl.uniformMatrix4fv(U.uVP, false, new Float32Array(vp));
+      gl.uniformMatrix4fv(U.uVP, false, vpBuf);
       gl.uniform3fv(U.uEye, eye);
       gl.uniform1f(U.uAngle, s.angle);
       gl.uniform1f(U.uRingAmp, ringAmp);

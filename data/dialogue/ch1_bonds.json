@@ -1,5 +1,5 @@
 {
-  "_comment": "第1章の交友の締めくくり（好感度MAXイベント・専用ハガルの贈呈）と、途中の恋愛／友情の質問。再生と状態の管理は remake/js/daily/bonds.js。choice.romance は隠し恋愛値（id ごとに一度だけ数える）。",
+  "_comment": "第1章の交友の締めくくり（好感度MAXイベント・専用ハガルの贈呈）と、途中の恋愛／友情の質問。各章共通の来店の結びに、店主との練習の約束（daily/battle-trial.js）も収録。再生と状態の管理は remake/js/daily/bonds.js。choice.romance は隠し恋愛値（id ごとに一度だけ数える）。",
   "dialogues": [
     {
       "dialogue_id": "ch1_tsumugi_bond_question",
@@ -1763,6 +1763,138 @@
             "face": "",
             "text": "凛想さんはクリップボードを抱えて、口の端だけで笑った。"
           }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_naru",
+      "lines": [
+        { "speaker": "naru", "face": "normal", "text": "俺さ、新作の感想聞くとき、ひとつだけ言うの我慢してんだよ" },
+        { "speaker": "hajime", "face": "normal", "text": "何をですか？" },
+        { "speaker": "naru", "face": "smile", "text": "『じゃあ、お前ならどう作る？』って。客にそこまで聞けねえだろ" },
+        { "speaker": "hajime", "face": "normal", "text": "……俺には、聞いてくださいよ" },
+        { "speaker": "", "face": "", "text": "なるが、ノートの真ん中に縦線を引いた。左に『新作』、右に『はじめ』。" }
+      ],
+      "branches": {
+        "next_time": [
+          { "speaker": "naru", "face": "smile", "text": "よし。今度からここで練習しようぜ。俺の新作の隣に、お前の一台も並べてさ" },
+          { "speaker": "hajime", "face": "smile", "text": "はい。俺のほうも、遠慮なしでお願いします" }
+        ],
+        "rematch": [
+          { "speaker": "naru", "face": "smile", "text": "決まり。今度はうちで再戦な。俺の新作と、お前の一台、並べてみようぜ" },
+          { "speaker": "hajime", "face": "smile", "text": "じゃあ、そのページ、何枚か空けといてください。何回も来るんで" }
+        ],
+        "after_recovery": [
+          { "speaker": "naru", "face": "smile", "text": "じゃ、今度はうちで再戦な。俺の新作の隣、空けとくぞ" },
+          { "speaker": "hajime", "face": "normal", "text": "……はい。俺から声かけます" },
+          { "speaker": "hajime", "face": "normal", "text": "（味が戻ったら、あの右側に、俺の一台を並べたい）" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_adam",
+      "lines": [
+        { "speaker": "adam", "face": "normal", "text": "はじめよ。常連が二人、『いつもの』と頼んだ。何を出す？" },
+        { "speaker": "hajime", "face": "normal", "text": "ダブルアップル。……でも、甘いのが好きな人と、軽いのが好きな人じゃ、出すのは別ですよね" },
+        { "speaker": "adam", "face": "smile", "text": "ほう。……ダブルアップルとだけ答えたら、説教するところだったぞ" },
+        { "speaker": "hajime", "face": "surprise", "text": "アダムさんがそれ言うんですか？" },
+        { "speaker": "adam", "face": "normal", "text": "今度、同じ客の『いつもの』を、俺とお前で一台ずつ作ろう。どちらを選ぶかは、客に任せる" }
+      ],
+      "branches": {
+        "next_time": [
+          { "speaker": "hajime", "face": "smile", "text": "やります。……その前に、俺も常連さんと話していいですか？" },
+          { "speaker": "adam", "face": "smile", "text": "無論だ。そこからが練習だぞ" }
+        ],
+        "after_recovery": [
+          { "speaker": "hajime", "face": "normal", "text": "……お願いします。ちょっと、先になるかもしれませんけど" },
+          { "speaker": "adam", "face": "normal", "text": "構わん。常連とは、また来るから常連なのだ" },
+          { "speaker": "hajime", "face": "normal", "text": "（俺も、味が戻ったらまた来よう。今度は作る側で）" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_minto",
+      "lines": [
+        { "speaker": "minto", "face": "wink", "text": "常連のはじめくんっ。今日はみんとから、ご指名でーすっ♡" },
+        { "speaker": "hajime", "face": "surprise", "text": "……指名するの、そっち？" },
+        { "speaker": "minto", "face": "smile", "text": "うんっ。『あまーいのがいいけど、途中で飽きちゃうんですぅ』って子、うち、多いの" },
+        { "speaker": "minto", "face": "normal", "text": "最後まで甘いまま、もう一口って思ってほしいの。はじめくんならどうする？" },
+        { "speaker": "minto", "face": "smile", "text": "今度ここで練習しよっ。みんとと一台ずつ作って、どっちをおかわりしてくれるか試してみよ♡" }
+      ],
+      "branches": {
+        "next_time": [
+          { "speaker": "hajime", "face": "smile", "text": "いいよ。……俺も指名料、もらえるの？" },
+          { "speaker": "minto", "face": "wink", "text": "みんとの一台、吸えるよっ♡" }
+        ],
+        "after_recovery": [
+          { "speaker": "hajime", "face": "normal", "text": "やりたい。……その指名、ちょっと取っといてくれる？" },
+          { "speaker": "minto", "face": "wink", "text": "いいよっ♡ 指名、変えないからね？" },
+          { "speaker": "hajime", "face": "normal", "text": "（甘さがちゃんと分かるようになったら、俺から勝負を頼もう）" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_ageha",
+      "lines": [
+        { "speaker": "ageha", "face": "smile", "text": "ハジメっち、今度うちの友達と試作するときさ、感想聞く係、やってよ" },
+        { "speaker": "hajime", "face": "normal", "text": "いいですよ。『今日のあげはさんの、どうでした？』って？" },
+        { "speaker": "ageha", "face": "smile", "text": "ちがーう！ ハジメっちも一台作って、『どっちが好き？』って！" },
+        { "speaker": "hajime", "face": "surprise", "text": "……俺、今度は答え合わせされるほうですか？" },
+        { "speaker": "ageha", "face": "normal", "text": "そ！ うちも本気で作るし。あの子たち、友達だからってうちの選んでくれないよ？" }
+      ],
+      "branches": {
+        "next_time": [
+          { "speaker": "hajime", "face": "smile", "text": "じゃあ、お願いします。……聞くとき、ちょっと緊張しそうだな" },
+          { "speaker": "ageha", "face": "smile", "text": "分かる。うち、毎回ちょっとだけ横向いて聞くもん" }
+        ],
+        "after_recovery": [
+          { "speaker": "hajime", "face": "normal", "text": "やります。……いつやるか、俺が決めてもいいですか？" },
+          { "speaker": "ageha", "face": "smile", "text": "もち！ ハジメっちが作りたい日に、うちがみんな呼ぶ！" },
+          { "speaker": "hajime", "face": "normal", "text": "（自分の作った味が、ちゃんと分かるようになったら。俺もあの輪に、一台持っていこう）" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_kumicho",
+      "lines": [
+        { "speaker": "", "face": "", "text": "神崎さんが、卓の上のトングを指一本ぶん、奥へずらした。" },
+        { "speaker": "kumicho", "face": "normal", "text": "あんちゃん、ちょいと深く座ってみな" },
+        { "speaker": "hajime", "face": "normal", "text": "……あ。これなら、グラスを取るときに袖が引っかからない" },
+        { "speaker": "kumicho", "face": "normal", "text": "せっかく腰を落ち着けた客を、いちいち起こしちゃ野暮ってもんでさ" },
+        { "speaker": "kumicho", "face": "normal", "text": "今度、俺と一台ずつ出してみませんかい。どっちの煙で、お客の肩から力が抜けるか" },
+        { "speaker": "kumicho", "face": "smile", "text": "ひとつ、そういう稽古といきやしょう" }
+      ],
+      "branches": {
+        "next_time": [
+          { "speaker": "hajime", "face": "normal", "text": "お願いします。……ホースを置くところから、見てもらえますか" },
+          { "speaker": "kumicho", "face": "smile", "text": "おう。俺のほうも見てやっておくんなさいよ、あんちゃん" }
+        ],
+        "after_recovery": [
+          { "speaker": "hajime", "face": "normal", "text": "ぜひ。……ただ、今は少し、待ってもらえますか" },
+          { "speaker": "kumicho", "face": "normal", "text": "そりゃあ、あんちゃんまで急かしちゃ、今の話が台無しでさ" },
+          { "speaker": "hajime", "face": "normal", "text": "（味が戻ったら、ここで稽古をつけてもらおう）" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_kuraudo",
+      "lines": [
+        { "speaker": "", "face": "", "text": "クラウドさんが、曲の頭まで戻した。ギターの音が、ひとつ鳴った。" },
+        { "speaker": "kuraudo", "face": "normal", "text": "……今の、何の香りにする？" },
+        { "speaker": "hajime", "face": "normal", "text": "……この曲ですか？ 俺なら、最初の音にレモンを使いたいです" },
+        { "speaker": "kuraudo", "face": "normal", "text": "……俺は、紅茶。最後に残る、低い音のほう" },
+        { "speaker": "", "face": "", "text": "もう一度、同じところからギターが鳴った。" },
+        { "speaker": "kuraudo", "face": "smile", "text": "……今度、この曲で一台ずつ作ってみない？ 並べて、聴き比べたい" }
+      ],
+      "branches": {
+        "next_time": [
+          { "speaker": "hajime", "face": "smile", "text": "やりたいです。……吸い比べ、ですよね？" },
+          { "speaker": "kuraudo", "face": "normal", "text": "……聴き比べ" }
+        ],
+        "after_recovery": [
+          { "speaker": "hajime", "face": "normal", "text": "……はい。少し先でも、いいですか？" },
+          { "speaker": "kuraudo", "face": "normal", "text": "……うん。この曲、覚えとく" },
+          { "speaker": "hajime", "face": "normal", "text": "（味が戻ったら、二人でこの曲を、頭から聴こう）" }
         ]
       }
     }

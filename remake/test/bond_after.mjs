@@ -61,18 +61,19 @@ assert.equal(bondAfterEligible(save({ finales: { kuraudo: { route: "romance" } }
 assert.equal(bondAfterEligible(save({ finales: { kuraudo: { route: "friend" } }, lovers: ["kuraudo"] }), "kuraudo"), false, "恋人には出さない");
 assert.equal(bondAfterEligible(save({ finales: { kuraudo: { route: "romance" } }, flags: { _friend_kuraudo: true } }), "kuraudo"), true, "後から友人に落ち着いた人は出す");
 assert.equal(bondAfterNext(friendOf("pakki"), "pakki"), null, "締めくくりの無い人は対象外（いつもの来店のまま）");
-// 旧保存の回答と贈り物をそのままに、告白できない第5章の初締めだけ友人交流につなぐ。
+// 第5章で迎えた恋愛ルートの締めくくりも告白を待つ（RMC01。既定 B の撤廃で友人交流へは回さない）。回答と贈り物はそのまま。
+// ましろの休日のお茶も、第3章で読めなかった時は第5章の東京の mukai で届くので待つ（RMC05）。
 for (const id of ["tsumugi", "minto", "rio", "noor", "mashiro"]) {
   const s = save({ chapter: 5, finales: { [id]: { route: "romance", chapter: 5 } },
     romanceChoices: { [`bond_q2_${id}`]: { char: id, value: 1 } }, owned: [`suyaki_${id}`] });
   const before = structuredClone(s);
-  assert.equal(!!bondAfterNext(s, id), id !== "noor");
+  assert.equal(bondAfterNext(s, id), null, "a romance finale waits for the confession");
   assert.deepEqual(s, before);
   s.lovers.push(id);
   assert.equal(bondAfterEligible(s, id), false, "lovers keep their own route");
   s.lovers.length = 0;
   s.finales[id].chapter = 3;
-  assert.equal(bondAfterEligible(s, id), id === "mashiro", "only Mashiro's tea confession expired with chapter 3");
+  assert.equal(bondAfterEligible(s, id), false, "a chapter 3 romance finale still waits in chapter 5");
   s.chapter = 3;
   assert.equal(bondAfterEligible(s, id), false);
 }

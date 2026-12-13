@@ -2,6 +2,7 @@
 import { loadSeBuffer, recordedVoice, SE } from "../core/audio.js";
 
 const RAIN = "astra_water/rain.wav";
+const PORTRAITS = "img/ui/making/astra-start.webp";
 
 export function warmOpening(rainy) {
   void loadSeBuffer("axe_throw/cue_drum.wav");
@@ -11,25 +12,8 @@ export function warmOpening(rainy) {
 
 export function prepareOpening() {
   // 読み込み漫画の間に絵を用意。天候はここで抽選せず、作業台が確定した値を使う。
-  for (const url of ["img/backgrounds/bg_tonari_inside_night.webp", "img/ui/transitions/smoke/haze.webp"]) {
-    new Image().src = url;
-  }
+  new Image().src = PORTRAITS;
 }
-
-const dial = `<svg viewBox="-160 -160 320 320" aria-hidden="true" class="ao-dial">
-  <defs>
-    <path id="ao-star" d="M0-11 2-3 7 0 2 3 0 11-2 3-7 0-2-3Z"/>
-    <g id="ao-quarter">
-      <use href="#ao-star" y="-146"/>
-      <path d="M6-146 A146 146 0 0 1 146-6 M10-143 A143 143 0 0 1 143-10" fill="none" stroke="currentColor" stroke-width=".7"/>
-      <path d="M-3-146 0-152 3-146 0-140Z" transform="rotate(45)"/>
-    </g>
-  </defs>
-  <circle r="134" stroke="currentColor" stroke-dasharray="1 4.26" stroke-width="5" fill="none" opacity=".68"/>
-  <circle r="127" stroke="currentColor" stroke-width=".65" fill="none" opacity=".7"/>
-  <use href="#ao-quarter"/><use href="#ao-quarter" transform="rotate(90)"/>
-  <use href="#ao-quarter" transform="rotate(180)"/><use href="#ao-quarter" transform="rotate(270)"/>
-</svg>`;
 
 const forecast = `<div class="ao-weather">
   <svg viewBox="0 0 60 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
@@ -45,11 +29,13 @@ export async function playOpening(rainy, billing = "") {
   scene.style.setProperty("--duration", duration + "ms");
   scene.className = "astra-opening";
   scene.setAttribute("role", "status");
+  // 比較リンクの intro=cap / sleeve / turn。通常は作業に入る袖まくり。
+  const intro = new URLSearchParams(location.search).get("intro");
+  scene.dataset.intro = ["cap", "turn"].includes(intro) ? intro : "sleeve";
   scene.innerHTML = `<div class="ao-art" aria-hidden="true">
-    ${dial}
-    <i class="ao-haze"></i>
+    <img src="${PORTRAITS}" alt="">
     ${Array.from({ length: 12 }, (_, i) =>
-      `<i class="ao-ember" style="--x:${i * 37 % 53 - 26}cqw;--d:${i * 97 % 470}ms"></i>`).join("")}
+      `<i class="ao-ember" style="left:${i * 37 % 96}%;--d:${i * 97 % 470}ms"></i>`).join("")}
   </div>
   <div class="ao-lettering">
     <b>SHISHA MAKE</b>

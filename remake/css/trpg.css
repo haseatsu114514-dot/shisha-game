@@ -2,6 +2,7 @@
 @import url("trpg-theme.css");
 @import url("trpg-phone.css");
 @import url("trpg-roll-show.css");
+@import url("trpg-portrait.css");
 /* A paper scenario on a small table. Scoped to the preview / mounted minigame. */
 #trpg-app { position: absolute; inset: 0; }
 .trpg-screen { position: absolute; inset: 0; background: #171c1e; }
@@ -245,10 +246,6 @@ html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trp
 .trpg-ending-plan span { border-bottom: 1px solid #b8ab80; padding: 7px 0; }
 .trpg-idle .trpg-speaker-art { opacity: .7; }
 .trpg-idle .trpg-speech p { font-size: 21px; color: #c3c9bd; }
-#trpg-rotate { position: fixed; inset: 0; z-index: 1000; background: #172425; color: #eddfbf; padding: 24vh 35px 0; text-align: center; font: 20px var(--font); }
-#trpg-rotate[hidden] { display: none; }
-#trpg-rotate strong { font-size: 26px; }
-#trpg-rotate p { font-size: 17px; line-height: 1.8; }
 @keyframes trpg-roll { 0% { transform: rotate(-4deg) translateY(-3px); } 50% { transform: rotate(4deg) translateY(2px); } 100% { transform: rotate(-4deg) translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .trpg-die.rolling { animation: none; } }
 

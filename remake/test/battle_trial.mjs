@@ -1,5 +1,5 @@
 // ライバルとの1対1のバトルの、地図の入口の試作（Issue #5161・daily/battle-trial.js）を、ブラウザ無しで確かめる。
-// ?battle=1 の時だけ出ること・解禁の条件（DAY7 のなる戦の後、ほかは店に一度行ってから）・押せない日の理由・NEW の印。
+// ?battle=1 の時だけ出ること・解禁の条件（店での約束と中間準備の講評）・押せない日の理由・NEW の印。
 // 実際の札のボタンは縦画面の地図（looks/vertical/map.js）。
 // node remake/test/battle_trial.mjs
 import assert from "node:assert/strict";
@@ -25,25 +25,46 @@ const M = await import("../js/daily/battle-trial.js");
   assert.equal(M.battleTrialOn("", storage), false, "切ったら出ない");
 }
 
-const save = ({ chapter = 1, day = 8, flags = {}, visits = {} } = {}) => ({ chapter, day, flags, visits });
+const core = await import("../js/core/state.js");
+const { chapterThreeScenes } = await import("../js/chapters/ch3-scenes.js");
+const introduced = { _ch1_mid: { naruMatch: true, feedbackRead: true } };
+const save = ({ chapter = 1, day = 8, flags = introduced, promised = ["naru"] } = {}) => ({
+  chapter, day, flags: { ...flags, _battle_promises: Object.fromEntries(promised.map(id => [id, true])) },
+});
 const pin = (id, extra = {}) => ({ id, people: [{ name: { naru: "なる", adam: "アダム", minto: "みんと", ch2_ageha: "あげは" }[id] || "？？？", role: "owner" }], ...extra });
 const entry = (s, p, storage = memory()) => M.battleEntry(s, p, { on: true, storage });
 
 // 試作を切っていれば、どの店にも出ない
 assert.equal(M.battleEntry(save(), pin("naru"), { on: false, storage: memory() }), null);
 
-// 第1章: DAY7 のなる戦（#1089）より前は、バトルという遊びを知らないので出ない
-assert.equal(entry(save({ day: 6 }), pin("naru")), null, "DAY6 はまだ");
-assert.equal(entry(save({ day: 7 }), pin("naru")), null, "DAY7 の講評を読む前はまだ");
-assert.equal(entry(save({ day: 7, flags: { _ch1_mid: { naruMatch: true, feedbackRead: true } } }), pin("naru"))?.enabled, true, "DAY7 の講評を読んだら解禁");
-assert.equal(entry(save({ day: 8 }), pin("naru"))?.enabled, true, "DAY8 以降は解禁（旧版の中間準備の保存も）");
-
-// なる以外は、店に客として一度行ってから
-assert.equal(entry(save(), pin("adam")), null, "EDEN に行く前は出ない");
-assert.equal(entry(save({ day: 5, visits: { adam: 1 } }), pin("adam")), null, "行っていても DAY7 より前は出ない");
-const adam = entry(save({ visits: { adam: 1 } }), pin("adam"));
+// 約束と講評はどちらが先でもよい。中間準備を延期した場合は日付だけでは開かない。
+for (const day of [6, 7, 8, 12]) {
+  assert.equal(entry(save({ day, flags: {} }), pin("naru")), null);
+  assert.equal(entry(save({ day, flags: { _ch1_mid: { naruMatch: true, practiceDone: true } } }), pin("naru")), null);
+  assert.equal(entry(save({ day, flags: {}, promised: ["adam"] }), pin("adam")), null);
+}
+assert(entry(save({ day: 7 }), pin("naru")).enabled);
+assert(entry(save({ flags: { _ev_midcheck: true } }), pin("naru")).enabled, "旧版の中間準備を完了");
+const noPromises = { ...save({ promised: [] }), visits: { naru: 8, adam: 1 }, affinity: { naru: 66, adam: 20 } };
+assert.equal(entry(noPromises, pin("naru")), null, "本編の対戦だけでは店の約束にならない");
+assert.equal(entry(noPromises, pin("adam")), null, "訪問数・♥だけでは解放しない");
+assert.equal(entry(save({ chapter: 2, promised: ["ageha"] }), pin("ch2_rei")), null);
+const adam = entry(save({ promised: ["adam"] }), pin("adam"));
 assert.deepEqual({ charId: adam.charId, name: adam.name, enabled: adam.enabled, fresh: adam.fresh }, { charId: "adam", name: "アダム", enabled: true, fresh: true });
-assert.equal(entry(save({ chapter: 2, day: 16, visits: { ageha: 1 } }), pin("ch2_ageha"))?.charId, "ageha", "第2章の柚ヶ谷の店も");
+assert.equal(entry(save({ chapter: 2, day: 16, flags: {}, promised: ["ageha"] }), pin("ch2_ageha"))?.charId, "ageha");
+
+// 延期の無かった古い進行だけ、DAY8以降を救済。中間準備や約束の既読は作らない。
+for (const schema of [11, 12, core.SCHEMA]) {
+  const old = { ...core.newState(), schema, day: 8, chapter: 1, flags: {} };
+  localStorage.setItem(core.SAVE_KEY, JSON.stringify(old));
+  const loaded = core.load();
+  assert.equal(M.battleIntroduced(loaded), schema === 11);
+  assert.equal(loaded.flags._ev_midcheck, undefined);
+  assert.equal(entry(loaded, pin("naru")), null);
+  core.save();
+  assert.equal(M.battleIntroduced(core.load()), schema === 11);
+}
+
 assert.equal(entry(save(), pin("naru", { people: [{ role: "guest", name: "みんと" }] })).name, "", "居合わせた人を対戦相手として表示しない");
 assert.equal(M.BATTLE_SHOPS.ch2_rei, "kuraudo", "クラウドの店のピンは ch2_rei");
 
@@ -57,6 +78,18 @@ assert.deepEqual({ enabled: closed.enabled, reason: closed.reason, name: closed.
 const distant = entry(save({ chapter: 2, day: 20, flags: { _ch2_taste_distant: true } }), pin("naru"));
 assert.deepEqual({ enabled: distant.enabled, reason: distant.reason }, { enabled: false, reason: "今の舌じゃ、勝負にならない" }, "味覚不調の間は挑めない");
 
+for (const routeVersion of [1, 3]) {
+  const s = save({ chapter: 3, flags: { _ch2_taste_distant: true, _ch3_intro: { routeVersion } } });
+  s.flags._ch3_intro.stage = chapterThreeScenes(s).findIndex(scene => scene.id === "ch3_taste_return");
+  assert.equal(entry(s, pin("naru")).enabled, false);
+  s.flags._ch3_intro.stage++;
+  assert.equal(entry(s, pin("naru")).enabled, true);
+  s.chapter = 4;
+  const shut = entry(s, pin("naru", { off: true, status: "本日臨時休業" }));
+  assert.equal(shut.enabled, false);
+  assert.equal(shut.reason, "本日臨時休業");
+}
+
 // NEW の印は、一度押したら消える（保存は変えない）
 {
   const storage = memory();
@@ -66,7 +99,7 @@ assert.deepEqual({ enabled: distant.enabled, reason: distant.reason }, { enabled
   M.markBattleSeen("naru", storage);
   M.markBattleSeen("naru", storage);
   assert.equal(entry(s, pin("naru"), storage).fresh, false);
-  assert.equal(entry(save({ visits: { minto: 1 } }), pin("minto"), storage).fresh, true, "ほかの店の NEW は残る");
+  assert.equal(entry(save({ promised: ["minto"] }), pin("minto"), storage).fresh, true, "ほかの店の NEW は残る");
   assert.equal(JSON.stringify(s), before, "保存は読むだけ");
 }
 

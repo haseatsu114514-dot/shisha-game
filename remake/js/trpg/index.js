@@ -108,7 +108,7 @@ export async function loadTrpgLibrary({ signal, scenarioId = null, preloadAssets
   const tutorialLines = (tutorial?.lines || []).filter(l => people.has(l.speaker));
   const costumeFrames = Object.fromEntries((Array.isArray(frames) ? frames : []).filter(f => f?.face)
     .map(f => [f.scenario + "/" + f.character + "/" + f.role_id, f]));
-  const resources = { catalog, scenarios, characters, manifest, club, tableTalk, tutorialLines, costumeFrames };
+  const resources = { catalog, scenarios, characters, manifest, club, tableTalk, tutorialLines, practice: tutorial?.practice, costumeFrames };
   validateCast(resources, scenarios);
   if (preloadAssets) await Promise.all([...trpgAssetUrls(resources, scenarios)].map(url => preload(url, signal)));
   if (signal?.aborted) throw signal.reason || new DOMException("Aborted", "AbortError");

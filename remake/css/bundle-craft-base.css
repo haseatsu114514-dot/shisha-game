@@ -865,12 +865,13 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
   font-size: 23px;
   font-weight: 700;
   color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 7px rgba(0, 0, 0, 0.6);
+  /* ニコ動風: 白い太字に黒の縁取り（VCP18） */
+  text-shadow: 1.5px 1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px -1.5px 0 #000,
+    0 1.5px 0 #000, 0 -1.5px 0 #000, 1.5px 0 0 #000, -1.5px 0 0 #000, 0 2px 4px rgba(0, 0, 0, 0.7);
   transform: translateX(100cqw);
   animation: nico-fly linear forwards;
   will-change: transform;
 }
-.nico.perfect { color: #ffe79a; }
 .nico.miss { color: #ff9a9a; }
 .nico.rival { color: #aad4ff; }
 @keyframes nico-fly { to { transform: translateX(-100%); } }
@@ -1486,8 +1487,6 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .ent-ring { color: #c9a7e6; }
 .ent-name { color: #f6f1fa; text-shadow: 0 2px 8px #150d22; }
 .ent-note { color: #c9a7e6; }
-.nico { color: #f6f1fa; }
-.nico.perfect { color: #e3bd6e; }
 /* 心得「残り香」: 斬ったあと3秒だけ、実際にゆっくりになった雑念へ薄い余韻。 */
 .dodge.afterglow .dodge-word { text-shadow: 0 0 9px #d9bdf5; }
 
@@ -1536,7 +1535,8 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 @media (prefers-reduced-motion:reduce) { .pull-runaway-cell, .pull-runaway-alert { animation:none; } }
 
 /* 明るい会場でも、観客の一言の文字と輪郭が背景へ溶けない。 */
-.nico { -webkit-text-stroke: 1px #190e21; paint-order: stroke fill; }
+/* ニコ動風の黒い縁取り（VCP18 で 1px→3px。paint-order で文字の内側は削らない） */
+.nico { -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
 
 /* #2862 「?」の中の補足（詰め方の一覧など。工程が替わると外れる）。 */
 .bench-guide-extra ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }

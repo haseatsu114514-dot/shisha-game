@@ -85,6 +85,7 @@ export function newSession(mode) {
   else equip.rig = mode === "home" ? pickHomeRigId(state.owned, equip.rig) : equippedRigId(state);
   const cs = {
     mode,
+    ...(mode === "tournament" && state.chapter <= 4 ? { tastingVersion: 1 } : {}),
     craftVersion: GAME_CRAFT_VERSION,
     ...(growthLesson(state,"M-B3")?{blindVariance:rand(-LESSON_TUNING.blindSwing,LESSON_TUNING.blindSwing)}:{}),
     chapter: state.chapter,

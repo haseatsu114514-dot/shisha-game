@@ -53,7 +53,7 @@ const scanText = (minFont) => {
   return small;
 };
 
-// 支払い・今の状態の一行（.gb-p-state。「火種1で払う」など）が、右の説明の下端に置いた「灯す／目標にする」の後ろに隠れず、
+// 支払い・今の状態の一行（.gb-p-state。「火種1で払う」など）が、右の説明の下端に置いた「灯す」の後ろに隠れず、
 // 枠の中で見えていること（#3987）。行の上の9点を elementFromPoint で叩き、いちばん上に描かれているのが行そのものかを見る。
 const paymentLine = () => {
   const side = document.querySelector(".gb-side");
@@ -95,14 +95,14 @@ await suite("board-phone-text", async (check) => {
     const panel = page.locator(t("board-preview"));
     const [explanation, preview] = await Promise.all([bubble.boundingBox(), panel.boundingBox()]);
     assert(explanation.x + explanation.width <= preview.x, "The tutorial bubble must stay to the left of the details");
-    assert.match(await panel.innerText(), /最大体力\s*＋12/);
+    assert.match(await panel.innerText(), /体力の上限が増える/, "能力の説明は実際の効き目に合った文章で出る（2026-12-13 の改修）");
     assert.deepEqual((await page.evaluate(paymentLine)).covered, []);
     await page.locator(t("board-light")).tap();
     assert.equal(await node.getAttribute("data-status"), "unlocked");
   }, { ...phone, reducedMotion: "reduce" });
 
   // #3987 実プレイ: DAY3 に感覚の「かわし」(S1) を灯し、DAY7 の観音堂で「火加減」(S4) を選ぶと、844×390 で
-  // 右下の支払い行「火種1で払う」が固定の「灯す（火種1）／目標にする」の後ろに隠れた。説明の長いマス・授業・スキルも同じに見る
+  // 右下の支払い行「火種1で払う」が固定の「灯す（火種1）」の後ろに隠れた。説明の長いマス・授業・スキルも同じに見る
   const PAY_CASES = [
     ["phone-844x390", phone],
     ["phone-844x340", { ...phone, viewport: { width: 844, height: 340 } }],
@@ -124,7 +124,7 @@ await suite("board-phone-text", async (check) => {
         const where = `${label} ${id} ${JSON.stringify(line)}`;
         if (id === "S4") {
           assert.equal(line.text, "火種1で払う", where);
-          assert.deepEqual(line.actions, ["灯す（火種1）", "目標にする"], where);
+          assert.deepEqual(line.actions, ["灯す（火種1）"], where);
         }
         assert.deepEqual(line.covered, [], `支払い行の上に別の部品が重なる: ${where}`);
         assert(line.stateBottom <= line.actionsTop + 0.5, `支払い行がボタンの上端より下に食い込む: ${where}`);
@@ -152,7 +152,7 @@ await suite("board-phone-text", async (check) => {
     assert.deepEqual(await page.evaluate(scanText, MIN_FONT), [], "board: small text");
     const chrome = await page.evaluate((minTap) => {
       const small = [];
-      for (const name of ["board-zoom-in", "board-zoom-out", "board-zoom-fit", "board-help", "board-close"]) {
+      for (const name of ["board-zoom-near", "board-zoom-fit", "board-help", "board-close"]) {
         const node = document.querySelector(`[data-test="${name}"]`);
         const box = node.getBoundingClientRect();
         if (Math.min(box.width, box.height) + 0.05 < minTap) small.push(`${name} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`);
@@ -160,7 +160,7 @@ await suite("board-phone-text", async (check) => {
       return small;
     }, MIN_TAP);
     assert.deepEqual(chrome, [], "board: small chrome taps");
-    const zoomHeight = await page.locator(t("board-zoom-in")).evaluate((node) => node.getBoundingClientRect().height);
+    const zoomHeight = await page.locator(t("board-zoom-near")).evaluate((node) => node.getBoundingClientRect().height);
     assert(zoomHeight >= 43.9, `zoom buttons should be 44px high, got ${zoomHeight}`);
 
     const before = await page.evaluate(() => {
@@ -169,7 +169,8 @@ await suite("board-phone-text", async (check) => {
       return { hit: document.querySelector('[data-test="board-viewport"]').dataset.hit, w: r.width, h: r.height };
     });
     assert.equal(before.hit, "tight");
-    assert(before.w >= 38.9, `default zoom should offer a 39px hit, got ${before.w}`);
+    // 初期表示は「少しヒキ」（2026-12-13 オーナー決定。倍率0.85）なので、マスの当たりは等倍の頃より一回り小さい
+    assert(before.w >= 32.9, `default zoom (slightly pulled back) should offer a 33px hit, got ${before.w}`);
 
     await page.locator(t("board-zoom-fit")).click();
     const fit = await page.locator(t("board-node-B1")).boundingBox();
@@ -182,7 +183,10 @@ await suite("board-phone-text", async (check) => {
       return parseFloat(getComputedStyle(node).fontSize) * stage.getBoundingClientRect().width / stage.offsetWidth;
     });
     assert(detailFont >= 12.4, `detail text should be at least 12.5px, got ${detailFont}`);
-    await page.locator(t("board-zoom-in")).click();
+    // さらに寄るのはピンチ／Ctrl+ホイール（＋ボタンは 2026-12-13 の改修で廃止し、全体／少しヒキの2つにした）
+    await page.locator(t("board-viewport")).evaluate((node) => {
+      for (let i = 0; i < 4; i++) node.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, ctrlKey: true, bubbles: true, cancelable: true }));
+    });
     const after = await page.evaluate(() => {
       const viewport = document.querySelector('[data-test="board-viewport"]');
       const nodes = [...document.querySelectorAll(".gb-node")].map((n) => n.getBoundingClientRect());
@@ -208,11 +212,16 @@ await suite("board-phone-text", async (check) => {
       await openBoard(page);
       const where = `${viewport.width}x${viewport.height}`;
       assert.deepEqual(await page.evaluate(scanText, MIN_FONT), [], `${where} board: small text`);
-      const small = await page.evaluate((minTap) => ["board-zoom-in", "board-zoom-out", "board-zoom-fit", "board-help", "board-close", "board-node-B1"]
+      const small = await page.evaluate((minTap) => ["board-zoom-near", "board-zoom-fit", "board-help", "board-close"]
         .map((name) => [name, document.querySelector(`[data-test="${name}"]`).getBoundingClientRect()])
         .filter(([, box]) => Math.min(box.width, box.height) + 0.05 < minTap)
         .map(([name, box]) => `${name} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`), MIN_TAP);
       assert.deepEqual(small, [], `${where} board: small taps`);
+      // マスの当たりは、初期表示「少しヒキ」（倍率0.85。2026-12-13 オーナー決定）では隣と重ならない上限
+      // （マスの間隔83px）で決まり、844×340 では実寸33pxほどが上限になる。選ぶと1.2倍へ寄って大きくなる
+      // （phone-844x390 のケースと同じ基準。39pxの下限は倍率ボタン・？・×にだけ課す）
+      const b1 = await page.locator(t("board-node-B1")).evaluate((node) => node.getBoundingClientRect());
+      assert(Math.min(b1.width, b1.height) >= 32.9, `${where} board: node hit at the initial zoom ${b1.width.toFixed(1)}x${b1.height.toFixed(1)}`);
       await page.locator(t("board-node-B1")).evaluate((node) => node.click());
       const fonts = await page.locator(".gb-side p").evaluateAll((nodes) => {
         const stage = document.querySelector("#stage");
@@ -234,11 +243,11 @@ await suite("board-phone-text", async (check) => {
       return { text: side.innerText, scrollable: side.scrollHeight > side.clientHeight,
         actionVisible: actionBox.top >= sideBox.top && actionBox.bottom <= sideBox.bottom };
     });
-    // 人のマスは、ながれの図（出会う → ♥5 → 灯す。SBD163）と、今の手順の一文で伝える（SBD139）
-    assert(first.text.includes("単体で勝負") && first.text.includes("♥5まで仲良くなる"), "lesson meaning is present");
+    // ライバルのマスは、ながれの図（出会う → 1対1で勝つ → 灯す。2026-12-13 の改修）と、今の手順の一文で伝える（SBD139）
+    assert(first.text.includes("単体で勝負") && first.text.includes("1対1で勝つ"), "lesson meaning is present");
     assert.deepEqual(await page.locator(`${t("board-lesson-flow")} li`).evaluateAll((steps) => steps.map((step) => step.querySelector(".gb-lf-label").textContent)),
-      ["出会う", "♥5まで", "灯す"], "人のマスのながれが出る");
-    assert.equal(await page.locator(t("board-lesson-flow")).getAttribute("data-now"), "heart", "今の手順は ♥5");
+      ["出会う", "1対1で勝つ", "灯す"], "ライバルのマスのながれが出る");
+    assert.equal(await page.locator(t("board-lesson-flow")).getAttribute("data-now"), "battle", "今の手順は 勝負");
     assert(first.scrollable, "long lesson should scroll in the short viewport");
     assert(first.actionVisible, "lesson action should stay inside the panel");
     const last = await page.locator(".gb-side").evaluate((side) => {
@@ -257,8 +266,9 @@ await suite("board-phone-text", async (check) => {
       await page.locator(`${t("growth-board")}[data-mode="light"]`).waitFor();
       if (mode === "fit") await page.locator(t("board-zoom-fit")).click();
       if (mode === "max") {
-        const plus = page.locator(t("board-zoom-in"));
-        while (!(await plus.isDisabled())) await plus.click();
+        await page.locator(t("board-viewport")).evaluate((node) => {
+          for (let i = 0; i < 8; i++) node.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, ctrlKey: true, bubbles: true, cancelable: true }));
+        });
       }
       const id = await page.evaluate(() => document.querySelector(".gb-node.s-available")?.dataset.test);
       assert(id, `${mode}: no available node on the active board`);

@@ -22,31 +22,49 @@
 #stage .tetsuko-time:not([data-title="1"]) > :is(.tt-title, .tt-logo),
 #stage .tetsuko-time[data-title="1"] :is(.tt-cam-play, .tt-status, .tt-tools, .tt-caption, .tt-dock) { display: none; }
 #stage .tetsuko-time[data-art-ui~="tk_logo"] > .tt-logo {
-  width: min(81%, 52cqh); height: auto; aspect-ratio: 820 / 390; left: 50%; translate: -50% 0; top: 10%;
-  padding: 0; filter: drop-shadow(0 6px 8px #36170478); }
-#stage .tetsuko-time .tt-intro-card { width: min(81%, 52cqh); animation-name: tt-portrait-open; }
-#stage .tetsuko-time .tt-intro-card .tt-logo { left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 820 / 390; }
-@keyframes tt-portrait-open {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.8) rotate(-4deg); }
-  18%, 43% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
-  86%, 100% { transform: translate(calc(-50% + var(--tt-to-x)), calc(-50% + var(--tt-to-y))); }
-  86% { opacity: 1; }
-  100% { opacity: 0; }
-}
-#stage .tetsuko-time[data-title="1"] .tt-backdrop { object-position: 49% center; }
-.tt-title { position: absolute; inset: 0; z-index: 10;
-  background: radial-gradient(ellipse at 50% 56%, transparent 30%, #28150c29 75%), linear-gradient(transparent 64%, #200e09ad); }
-.tt-title-cat { position: absolute; left: 50%; translate: -50% 0; width: min(64%, 38cqh); aspect-ratio: 270 / 280; bottom: 30.5%;
-  filter: drop-shadow(0 6px 4px #351b0f4f); transform-origin: 50% 100%; overflow: hidden; }
-.tt-title-cat::before { content: ""; position: absolute; inset: 89% 1% -5%; border-radius: 50%;
-  background: radial-gradient(ellipse, #261509a1, transparent 68%); }
+  width: min(78%, 45cqh); height: auto; aspect-ratio: 820 / 390; left: 50%; translate: -50% 0; top: 10%;
+  padding: 0; filter: drop-shadow(0 6px 10px #36170478); }
+#stage .tetsuko-time[data-title="1"] .tt-backdrop {
+  object-position: 49% center; transform: scale(1.08);
+  filter: blur(7px) brightness(.74) saturate(1.12) sepia(.18); }
+#stage .tetsuko-time[data-title="1"][data-tod="night"] .tt-backdrop {
+  filter: blur(7px) brightness(.6) saturate(1.06) sepia(.12); }
+.tt-title { position: absolute; inset: 0; z-index: 10; isolation: isolate;
+  background:
+    radial-gradient(ellipse 72% 44% at 50% 52%, #fff3d24a 0%, #f5b96324 44%, transparent 72%),
+    repeating-linear-gradient(-24deg, #fff4dc08 0 18px, transparent 18px 36px),
+    linear-gradient(180deg, #3a1f1078 0%, transparent 24%, transparent 60%, #241008b8 100%); }
+/* タイトル専用のクラフト円窓＋座布団の台座。通常の裏口背景から切り離し、てつこを自然な縮尺で収める。 */
+.tt-title::before { content: ""; position: absolute; z-index: 0; left: 50%; bottom: 25.5%; translate: -50% 0;
+  width: min(68%, 38cqh); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background:
+    url("../img/ui/tetsuko/prop_cushion.webp") center 95% / 74% auto no-repeat,
+    radial-gradient(ellipse 46% 9% at 50% 91%, #4a240e59, transparent 72%),
+    radial-gradient(circle at 50% 38%, #fffaf0f2 0%, #fbe7c3eb 58%, #ebb978de 100%);
+  border: 4px solid #fff6e1; outline: 3px dashed #c87b39b8; outline-offset: -11px;
+  box-shadow: 0 0 0 8px #4a261238, 0 14px 30px #240f0666, inset 0 -18px 26px #c97c3a33; }
+.tetsuko-time[data-tod="night"] .tt-title::before {
+  background:
+    url("../img/ui/tetsuko/prop_cushion.webp") center 95% / 74% auto no-repeat,
+    radial-gradient(ellipse 46% 9% at 50% 91%, #3b1c0b66, transparent 72%),
+    radial-gradient(circle at 50% 38%, #fff4dcf0 0%, #f1d4a6e8 58%, #d49d62de 100%);
+  box-shadow: 0 0 0 8px #ffb95a29, 0 14px 34px #0e060485, inset 0 -18px 26px #a95e2838; }
+/* 既存の段ボール外枠素材でタイトル画面を額装し、通常プレイ画面との違いを明確にする。 */
+.tetsuko-time[data-art-ui~="tk_frame"] .tt-title::after { content: ""; position: absolute; inset: 0; z-index: 1;
+  box-sizing: border-box; pointer-events: none; opacity: .9;
+  border: 18px solid transparent;
+  border-image: url("../img/ui/tetsuko/ui_tk_frame.webp") 120 200 120 200 / 28px 46px 28px 46px stretch; }
+.tt-title-cat { position: absolute; z-index: 2; left: 50%; translate: -50% 0; width: min(46%, 27cqh); aspect-ratio: 270 / 280; bottom: 29%;
+  filter: drop-shadow(0 5px 5px #351b0f4a); transform-origin: 50% 100%; overflow: hidden; pointer-events: none; }
+.tt-title-cat::before { content: ""; position: absolute; inset: 89% 12% -2%; border-radius: 50%;
+  background: radial-gradient(ellipse, #3a1c0a73, transparent 70%); }
 .tt-title-cat > img { opacity: 1; }
 .tt-title-cat > img + img { opacity: 0; }
 .tetsuko-time[data-reduced="false"] .tt-title-cat { animation: tt-title-breathe 4.8s ease-in-out infinite; }
 .tetsuko-time[data-reduced="false"] .tt-title-cat > img + img { animation: tt-title-smile 8s ease-in-out infinite; }
 @keyframes tt-title-breathe { 50% { scale: 1.01 .979; } }
 @keyframes tt-title-smile { 0%, 44%, 89%, 100% { opacity: 0; } 49%, 83% { opacity: 1; } }
-.tt-title-menu { position: absolute; bottom: 6%; left: 50%; translate: -50% 0; display: grid; width: min(86%, 390 * var(--u));
+.tt-title-menu { position: absolute; z-index: 3; bottom: 6%; left: 50%; translate: -50% 0; display: grid; width: min(86%, 390 * var(--u));
   grid-template-columns: 1.35fr 1fr; gap: min(2cqh, 14 * var(--u)) calc(10 * var(--u)); }
 .tt-title-btn { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); box-sizing: border-box;
   min-height: min(9cqh, 54 * var(--u)); padding: 0; border-radius: calc(32 * var(--u)); border: 2px solid #ffefd17a;
@@ -55,7 +73,7 @@
   background: linear-gradient(#ffdd93, #ffb15a); box-shadow: inset 0 0 0 4px #ffe2b7, 0 6px #844921, var(--shade); border-color: #703817; }
 .tt-title-btn span { display: inline-flex; }
 .tt-title-btn :is(.tt-ico, .tt-ico-art) { width: 1.38em; height: 1.38em; }
-.tt-title > .tt-title-btn { position: absolute; top: var(--pad); left: var(--pad); min-height: calc(42 * var(--u)); padding-inline: calc(11 * var(--u));
+.tt-title > .tt-title-btn { position: absolute; z-index: 3; top: calc(var(--pad) + 4 * var(--u)); left: calc(var(--pad) + 4 * var(--u)); min-height: calc(42 * var(--u)); padding-inline: calc(11 * var(--u));
   font-size: var(--fs-sub); background: #2d1b18bf; color: #fff5e8; box-shadow: var(--shade); }
 .tt-title-btn:active { translate: 0 3px; }
 

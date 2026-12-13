@@ -106,7 +106,30 @@ export function circleFaceStyle(frame, { face = frame?.face, offset = [0, 0] } =
 export function costumeIconStyle(frame) {
   if (!frame) return null;
   const key = [frame.scenario, frame.character, frame.role_id].join("/");
-  return circleFaceStyle(frame, { face: alignedFace(key, "new") || frame.face });
+  return clipHairGaps(circleFaceStyle(frame, { face: alignedFace(key, "new") || frame.face }), frame.face);
+}
+
+// 衣装原画 (896×1200) の毛束の間に残った台紙だけを抜く。frames.json の
+// hair_gaps は輪郭ごとに [x1, y1, x2, y2, ...] の順に並べた原画座標。
+// 服や髪の光沢は残し、話者や表示サイズが変わっても画素の再処理はしない。
+const hairClips = new WeakMap();
+
+export function clipHairGaps(style, face) {
+  const gaps = face?.hair_gaps;
+  if (!style || !gaps?.length) return style;
+  if (!hairClips.has(gaps)) {
+    const holes = gaps.map(points => {
+      const path = [];
+      for (let i = 0; i < points.length; i += 2) {
+        path.push(`${(100 * points[i] / 896).toFixed(3)}% ${(100 * points[i + 1] / 1200).toFixed(3)}%`);
+      }
+      // 各輪郭を閉じて外枠の始点へ戻る。往復の線は evenodd で打ち消される。
+      return [...path, path[0], "0 0"].join(", ");
+    });
+    hairClips.set(gaps, `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
+  }
+  style.clipPath = hairClips.get(gaps);
+  return style;
 }
 
 /** Use the style and expression actually selected by the same resolver as the image URL. */
@@ -197,7 +220,7 @@ function anchoredFrameStyle({ cx, eyeY, widthPx, srcW = 896, srcH = 1200, faceFr
 /** Frame any role costume bust (card or speaker img) at uniform cheek scale and eye line. */
 export function bustFrameStyle(face, id, typical = null,
   { faceFrac = BUST.face, eyeFrac = BUST.eye, forImg = false, costumeKey, boxAspect = 0 } = {}) {
-  return anchoredFrameStyle({
+  return clipHairGaps(anchoredFrameStyle({
     cx: face.cx,
     eyeY: face.eye_y,
     widthPx: bustCheekWidth(face, id, typical),
@@ -207,7 +230,7 @@ export function bustFrameStyle(face, id, typical = null,
     horizontalBounds: COSTUME_PORTRAIT_BOUNDS[costumeKey],
     crownTop: face.figtop,
     boxAspect,
-  });
+  }), face);
 }
 
 /** Frame a standing portrait img inside any rectangular box by eye line and face center. */

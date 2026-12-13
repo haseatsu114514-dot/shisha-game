@@ -96,7 +96,7 @@ assert.match(kujiSource, /order: luckyOrder\(shuffle\(order\), g\.prizes, growth
     // S・Aはもともと前半にいるか、後半から確率 rate で移る。残りの枠は他の玉に均等に割り当たる。
     const pHigh = (half + (size - half) * rate) / size;
     const pLow = (half - upper * pHigh) / (size - upper);
-    const expected = box.prizes.reduce((sum, p) => sum + p.count * refund(p, box.price) * (high(p) ? pHigh : pLow), 0);
+    const expected = box.prizes.reduce((sum, p) => sum + p.count * (refund(p, box.price) + (p.bonusTickets ?? 0) * KUJI_TICKET_YEN) * (high(p) ? pHigh : pLow), 0);
     const cost = half * box.price;
     assert(expected < cost, `${id}: くじ運あり・前半の全重複時の期待還元率 ${(100 * expected / cost).toFixed(2)}% が100%未満`);
   }

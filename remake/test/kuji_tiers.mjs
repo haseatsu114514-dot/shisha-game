@@ -11,9 +11,9 @@ const flavors = Object.fromEntries(read("../../data/flavors.json").flavors.map(f
 const equipment = Object.fromEntries(read("../../data/equipment.json").equipment.map(e => [e.id, e]));
 const GEAR_TYPES = ["bowl", "hms", "charcoal"];
 
-// 1. 値段・並ぶ章・置いてある店（本店500円は第1章から、柚ヶ谷1,000円は第2章／東京3,000円は第3章／ドバイ5,000円は第4章／第5章の本店は10,000円の限定台くじ KJ05・KJ11）。
+// 1. 値段・並ぶ章・置いてある店（本店500円は第1章から、柚ヶ谷1,000円は第2章／東京3,000円は第3章／ドバイ5,000円は第4章／第5章の本店は20,000円の限定台くじ KJ05・KJ11）。
 // 値段は 2026-11-11 に1ランクずつ下げた（KJ15）。くじのIDは箱を作った時の値段の名残で、セーブの箱の名前なので変えない。
-const TIERS = { g1000: [500, 1, "home"], g3000: [1000, 2, "widehanga"], g5000: [3000, 3, "tokyo"], g10000: [5000, 4, "dubai"], g20000: [10000, 5, "home"] };
+const TIERS = { g1000: [500, 1, "home"], g3000: [1000, 2, "widehanga"], g5000: [3000, 3, "tokyo"], g10000: [5000, 4, "dubai"], g20000: [20000, 5, "home"] };
 assert.deepEqual(Object.keys(kuji.grades), Object.keys(TIERS), "くじは5種類（旧500円の箱は廃止）");
 for (const [id, [price, chapter, shop]] of Object.entries(TIERS)) {
   const g = kuji.grades[id];
