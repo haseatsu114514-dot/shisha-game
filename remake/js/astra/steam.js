@@ -37,6 +37,30 @@ function lights(pic, stage) {
   for (const [type, image] of Object.entries(images)) pic.style.setProperty("--astra-" + type, image);
 }
 
+// 盤と入力要素は作り直さずに配置だけを変える。本編の設定・セーブからは独立。
+function padLayouts(ctrl) {
+  const key = "astra.padLayout";
+  const layouts = [["arc", "三角"], ["rows", "縦並び"], ["mirror", "左右反転"]];
+  const buttons = layouts.map(([id, text]) => el("button", {
+    type: "button", text, dataset: { layout: id },
+    onclick() {
+      if (ctrl.querySelector(".dodge-pad.held")) return;
+      select(id);
+      try { localStorage.setItem(key, id); } catch { /* 保存不可でもこの一台では使える */ }
+    },
+  }));
+  function select(id) {
+    ctrl.dataset.layout = layouts.some(([name]) => name === id) ? id : "arc";
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.layout === ctrl.dataset.layout));
+    }
+  }
+  let saved;
+  try { saved = localStorage.getItem(key); } catch { /* 初期配置を使う */ }
+  select(new URLSearchParams(location.search).get("pad") || saved);
+  ctrl.append(el("div.astra-layouts", { role: "group", "aria-label": "操作パッドの配置" }, buttons));
+}
+
 let installed = false;
 export function installDodge() {
   if (installed) return;
@@ -44,6 +68,7 @@ export function installDodge() {
   const create = dodgeView.create;
   dodgeView.create = kit => {
     const view = create(kit);
+    padLayouts(view.ctrl);
     const sky = dial();
     const mind = el("b"), hits = el("b");
     const time = el("div", [el("small", "残り時間")]);
