@@ -323,13 +323,15 @@ await suite("staff-roll", async check => {
   await check("vertical-ten-years-resume-and-next-cycle", async page => {
     await seed(page, { seen: true, done: true });
     const tap = id => page.locator(dt(id)).tap();
-    const resume = async () => {
+    // 一度開いた保存はクリア後のデータを持つので、「つづきから」は再開とクリア後のデータを選ぶ（openContinueChoices と同じ）。
+    const resume = async ({ choose = true } = {}) => {
       await page.reload();
       await page.locator(".vt-tt-ready").waitFor();
       await tap("vt-title-continue");
+      if (choose) await tap("vt-continue-resume");
     };
     // 接続前に勝っていた保存。完了カードから読める。
-    await resume();
+    await resume({ choose: false });
     await tap("ch5-ten-years");
     await page.locator(dt("ten-years")).waitFor();
     const lines = await page.evaluate(async () => (await import("./js/core/data.js")).DB.dialogues.ending_ten_years.lines);
