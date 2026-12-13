@@ -95,7 +95,7 @@ await suite("board-phone-text", async (check) => {
     const panel = page.locator(t("board-preview"));
     const [explanation, preview] = await Promise.all([bubble.boundingBox(), panel.boundingBox()]);
     assert(explanation.x + explanation.width <= preview.x, "The tutorial bubble must stay to the left of the details");
-    assert.match(await panel.innerText(), /一日に活動できる時間が長くなる/, "能力の説明は数字なしの文章で出る（2026-12-13 の改修）");
+    assert.match(await panel.innerText(), /体力の上限が増える/, "能力の説明は実際の効き目に合った文章で出る（2026-12-13 の改修）");
     assert.deepEqual((await page.evaluate(paymentLine)).covered, []);
     await page.locator(t("board-light")).tap();
     assert.equal(await node.getAttribute("data-status"), "unlocked");

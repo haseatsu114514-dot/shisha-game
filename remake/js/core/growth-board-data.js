@@ -129,38 +129,39 @@ export const GATE_TIER = { mult: 4, name: "色のマス" };
  * - 極み（その盤を全部灯した最後の1マス）は「基礎」を、その盤の恩恵をまとめて伸ばす大きなご褒美にした。
  * - 言い回しは、ゲームの言葉（当たり判定・ダメージ）を、何が起きるかの言葉に寄せた。
  */
-// 能力の説明文には数字を書かない（心得の盤の改修・2026-12-13）。効果量は value が正で、
-// boardPerks（core/growth-effects.js）が合計する。文は「何がどう良くなるか」だけを書く。
+// 能力の説明文は「何がどう良くなるか」を、実際の効き目と食い違わない言い方で書く（2026-12-13 オーナー:
+// 数字を出すこと自体はよいが、「体力が上がる」「活動時間が長くなる」のような実際の効果と合わない表現は直す）。
+// 効果量は value が正で、boardPerks（core/growth-effects.js）が合計する。
 export const SQUARE_PERKS = {
   body: {
-    base: { glyph: "基", name: "基礎", value: 5, text: "体が丈夫になり、眠りで疲れが取れ、人と打ち解けやすくなる" },
+    base: { glyph: "基", name: "基礎", value: 5, text: "体力の上限が増え、眠りで体力が戻りやすくなり、好感度が上がりやすくなる" },
     perks: {
-      stamina: { glyph: "体", name: "体力", value: 6, text: "一日に活動できる時間が長くなる", short: "一日の活動時間が長くなる" },
-      sleep: { glyph: "眠", name: "眠り", value: 3, text: "眠ったとき、疲れが取れやすくなる", short: "眠ると疲れが取れやすい" },
-      charm: { glyph: "人", name: "人柄", value: 2, text: "人と打ち解けやすくなる", short: "人と打ち解けやすい" },
+      stamina: { glyph: "体", name: "体力", value: 6, text: "体力の上限が増える", short: "体力の上限が増える" },
+      sleep: { glyph: "眠", name: "眠り", value: 3, text: "眠ったときの体力の戻りが増える", short: "眠ると体力の戻りが増える" },
+      charm: { glyph: "人", name: "人柄", value: 2, text: "好感度が上がりやすくなる", short: "好感度が上がりやすい" },
       stage: { glyph: "華", name: "華", value: 0.4, text: "大会で、審査員の第一印象が良くなる", short: "大会の第一印象が良くなる" },
       floorRare: { glyph: "客", name: "常連の顔つなぎ", value: 1, text: "店番で、レアな客が来やすくなる", short: "店番でレアな客が来やすい" },
     },
   },
   sense: {
-    base: { glyph: "基", name: "基礎", value: 2, text: "蒸らしで雑念に当たりにくくなり、熱の当て方がうまくなり、スロットのご褒美が増える" },
+    base: { glyph: "基", name: "基礎", value: 2, text: "蒸らしで雑念に当たりにくくなり、熱の当て方がうまくなり、スロットの経験値が増える" },
     perks: {
       heat: { glyph: "火", name: "火加減", value: 3, text: "炭焼き・熱管理で、ちょうどいい熱に当てやすくなる", short: "ちょうどいい熱に当てやすい" },
       pull: { glyph: "吸", name: "吸い", value: 4, text: "吸い出しで、ちょうどいい強さに当てやすくなる", short: "ちょうどいい強さに当てやすい" },
       dodge: { glyph: "避", name: "かわし", value: 2, text: "蒸らしで、雑念に当たりにくくなる", short: "蒸らしで雑念に当たりにくい" },
       breath: { glyph: "息", name: "呼吸", value: 8, text: "リフレッシュで消せる範囲が広がる", short: "リフレッシュの範囲が広がる" },
-      luck: { glyph: "勘", name: "勘", value: 14, text: "パッキースロットで揃った時のご褒美が増える", short: "スロットのご褒美が増える" },
+      luck: { glyph: "勘", name: "勘", value: 14, text: "パッキースロットで揃った時の経験値が増える", short: "スロットの経験値が増える" },
       floorTop: { glyph: "替", name: "替えどき", value: 2, text: "店番で、トップ替えを頼まれやすくなる", short: "店番でトップ替えを頼まれやすい" },
     },
   },
   wisdom: {
-    base: { glyph: "基", name: "基礎", value: 2, text: "作りのゲージがゆっくりになり、葉が傷みにくくなり、学びを取りやすくなる" },
+    base: { glyph: "基", name: "基礎", value: 2, text: "作りのゲージがゆっくりになり、葉が傷みにくくなり、もらえる経験値が増える" },
     perks: {
       gauge: { glyph: "段", name: "段取り", value: 3, text: "作りのゲージがゆっくりになる", short: "作りのゲージがゆっくり" },
       leaf: { glyph: "葉", name: "葉", value: 2, text: "吸いすぎても、葉が傷みにくくなる", short: "吸いすぎても葉が傷みにくい" },
-      tongue: { glyph: "舌", name: "舌", value: 2, text: "フレーバーの味の取り方がうまくなる", short: "味の取り方がうまくなる" },
+      tongue: { glyph: "舌", name: "舌", value: 2, text: "フレーバーの熟練度が伸びやすくなる", short: "熟練度が伸びやすい" },
       coal: { glyph: "炭", name: "炭の持ち", value: 2, text: "炭の熱が長く持つ", short: "炭の熱が長持ちする" },
-      exp: { glyph: "学", name: "学び", value: 4, text: "いろいろなことから、学びを取りやすくなる", short: "学びを取りやすくなる" },
+      exp: { glyph: "学", name: "学び", value: 4, text: "もらえる経験値が増える", short: "もらえる経験値が増える" },
       floorMatch: { glyph: "注", name: "注文の読み", value: 4, text: "店番で、注文に合う一台を引き寄せやすくなる", short: "店番で注文に合う一台を引き寄せやすい" },
     },
   },
@@ -247,7 +248,7 @@ export const LESSON_COST = 1;
 export const LESSONS = [
   { id: "M-B1", cell: "-1,-1", board: "body", who: "minto", need: 5, sig: true, reward: "skill", name: "呼び込み上手",
     hint: "みんとと仲良くなると、お客さんの呼び方を教えてもらえそう",
-    short: "バイトの客足と売上ボーナスが増える", text: "バイトの客足が増え、店からの売上ボーナスが増える", scene: "lesson_minto_calling" },
+    short: "バイトの売上ボーナスが増える", text: "バイトで、店からの売上ボーナスが増える", scene: "lesson_minto_calling" },
   { id: "M-S1", cell: "-1,-1", board: "sense", who: "sumi", need: 0, reward: "skill", name: "蒸らしアタック",
     hint: "盤の道が届いたら、スミさんが蒸らしの技を教えてくれる",
     short: "蒸らしで雑念の結晶を斬れる", text: "蒸らしで雑念の結晶を斬れる", scene: "ch1_sumi_attack", unlocks: ["_sumi_attack_learned"] },
@@ -275,17 +276,17 @@ export const LESSONS = [
   { id: "M-B2", cell: "-6,-1", board: "body", who: "kuraudo", need: 0, rival: true, ring: 2, sig: true, reward: "special", name: "花を重ねる",
     hint: "クラウドと1対1で勝つと、香りの重ね方を教えてもらえそう",
     short: "花の葉を重ねると香りの層が立つ", text: "花の葉を2種以上重ねると香りの層ができ、調整のたびに次の層が立つ", scene: "lesson_kuraudo_layers" },
-  { id: "M-S4", cell: "6,-1", board: "sense", who: "ageha", need: 5, ring: 2, sig: true, reward: "skill", name: "ズボーって",
-    hint: "あげはと仲良くなると、感覚の吸い方を教えてもらえそう",
+  { id: "M-S4", cell: "6,-1", board: "sense", who: "ageha", need: 0, rival: true, ring: 2, sig: true, reward: "skill", name: "ズボーって",
+    hint: "あげはと1対1で勝つと、感覚の吸い方を教えてもらえそう",
     short: "吸い出しに「ズボー」が加わる", text: "吸い出しに「ズボー（同じ長さで吸う一回）」が加わる。一回ずつ刻んで温度を立て直せる", scene: "lesson_ageha_zuboo" },
   { id: "M-W4", cell: "-5,-1", board: "wisdom", who: "kumicho", need: 0, rival: true, ring: 2, sig: true, reward: "skill", name: "0分立ち上げ",
     hint: "組長と1対1で勝つと、蒸らさない立ち上げ方を教えてもらえそう",
     short: "蒸らしを00:00で始められる", text: "蒸らしを 00:00 で始められる。低温から吸いながら熱を立ち上げる", scene: "lesson_kumicho_zero" },
-  { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 5, ring: 3, sig: true, reward: "special", name: "白紙の味カード",
-    hint: "綾取と仲良くなると、出し方の勝負どころを教えてもらえそう",
+  { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "白紙の味カード",
+    hint: "綾取と1対1で勝つと、出し方の勝負どころを教えてもらえそう",
     short: "味の名前を伏せて提供できる", text: "提供の時に味の名前を伏せられる。配合と提供の出来がよいほど審査で有利になる", scene: "lesson_ayatori_blank" },
-  { id: "M-S5", cell: "6,-3", board: "sense", who: "steve", need: 5, ring: 3, sig: true, reward: "special", name: "ピザとシーシャの夜",
-    hint: "スティーブと仲良くなると、みんなで集まる夜に誘ってもらえそう",
+  { id: "M-S5", cell: "6,-3", board: "sense", who: "steve", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "ピザとシーシャの夜",
+    hint: "スティーブと1対1で勝つと、みんなで集まる夜に誘ってもらえそう",
     short: "仲間を誘う夜で好感度がまとめて上がる", text: "仲間を誘って「ピザとシーシャの夜」を開ける。誘った人の好感度がまとめて上がる（同じ人は続けて呼べない）", scene: "lesson_steve_pizza" },
   { id: "M-W5", cell: "-5,-6", board: "wisdom", who: "volk", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "Точность",
     hint: "ヴォルクと1対1で勝つと、どんな日も同じ熱にするやり方を教えてもらえそう",
@@ -307,8 +308,8 @@ export const LESSONS = [
   { id: "M-W8", cell: "4,-7", board: "wisdom", who: "sheikh", need: 0, rival: true, ring: 4, sig: true, reward: "special", name: "グレープの王道", revealFlag: "_ch4_sheikh_revealed",
     hint: "あの人と1対1で勝つと、王道の一台の作り方を教えてもらえそう",
     short: "グレープ主体の一台の評価が一段良くなる", text: "グレープ系統が単独で最多の一台は、最後の総合評価の受け止めが一段良くなる", scene: "lesson_sheikh_grape" },
-  { id: "M-B6", cell: "3,-6", board: "body", who: "da_silva", need: 5, ring: 4, sig: true, reward: "skill", name: "フェスタの煙",
-    hint: "太陽と仲良くなると、場をひっくり返す煙の出し方を教えてもらえそう",
+  { id: "M-B6", cell: "3,-6", board: "body", who: "da_silva", need: 0, rival: true, ring: 4, sig: true, reward: "skill", name: "フェスタの煙",
+    hint: "太陽と1対1で勝つと、場をひっくり返す煙の出し方を教えてもらえそう",
     short: "リフレッシュが画面全体の雑念を消す", text: "1台に1回、蒸らしのリフレッシュが画面全体に広がり、すべての雑念を消す", scene: "lesson_da_silva_festa" },
   // 第4章以降の人（2026-11-02 オーナーが推奨案を採用。SBD91）。♥の条件はなく、会っていて章が来れば分かる。
   // 王煙楼は前夜祭（またはドバイの日常の龍龍水煙館の店。DBS05）で会い、大会の結果発表の後に会場で相談する（授業の台詞が
