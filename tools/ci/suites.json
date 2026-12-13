@@ -3638,14 +3638,16 @@
         "remake/test/browser/minto_invite_reminder.mjs",
         "tools/check_legacy_terms.py",
         "remake/test/browser/lime_reply_once.mjs",
-        "remake/test/browser/lime_exchange_774.mjs"
+        "remake/test/browser/lime_exchange_774.mjs",
+        "remake/test/browser/lime_unread_bulk.mjs"
       ],
       "run": [
         "node remake/test/browser/lime_evening.mjs",
         "node remake/test/browser/lime_close_1081.mjs",
         "node remake/test/browser/lime_unread_meeting_1081.mjs",
         "node remake/test/browser/lime_reply_once.mjs",
-        "node remake/test/browser/lime_exchange_774.mjs"
+        "node remake/test/browser/lime_exchange_774.mjs",
+        "node remake/test/browser/lime_unread_bulk.mjs"
       ]
     },
     {
