@@ -315,7 +315,7 @@ function eligible(m, { tournamentDay = false } = {}) {
 export function morningMessages(opts = {}) {
   syncMintoKnowledge();
   expireInvitations(opts);
-  // 最初のLIME（つむぎ・DAY2の夜）より前の朝は何も届かない。スミさんの♥1の一言（「昨日の一台」）が初日に繰り上がらないように
+  // 最初のLIME（つむぎ・DAY2の夜）より前の朝は何も届かない。スミさんの♥1の一言（「この前の一台」）が初日に繰り上がらないように
   if (!opts.tournamentDay && firstLimeWaiting() && state.day < FIRST_LIME_FALLBACK_DAY) return [];
   const inbox = state.inbox || [];
   const delivered = new Set(inbox.map((i) => i.id));

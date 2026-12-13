@@ -1269,7 +1269,7 @@
         {"speaker": "", "face": "", "text": "カウンターの常連さんが、声をひそめていた。"},
         {"speaker": "customer", "face": "", "text": "聞いた？ シガーマン、昨日もこの辺に出たらしいよ"},
         {"speaker": "mashiro", "face": "surprise", "text": "……え、また？ こわいねぇ。僕、まだ一回も会えてないの"},
-        {"speaker": "hajime", "face": "normal", "text": "（昨日の夜、いちばん重い一台を出してたの、ましろちゃんだったような）"},
+        {"speaker": "hajime", "face": "normal", "text": "（この前の夜、いちばん重い一台を出してたの、ましろちゃんだったような）"},
         {"speaker": "mashiro", "face": "normal", "text": "はじめくんも、気をつけてね。……あ、炭、持ってくるね"},
         {"speaker": "", "face": "", "text": "ましろは片手に炭を五つ載せて、のんびり奥へ歩いていった。"},
         {"speaker": "hajime", "face": "surprise", "text": "（……五つ）"}

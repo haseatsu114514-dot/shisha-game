@@ -861,6 +861,13 @@ for (const [id, sender, chapter, flag] of [
   assert(lines("L20").some(text => text.startsWith("メモの一行目だけ、シェアする")), "the memo line stays");
   assert.equal(byId("L41").replies[0].text, "俺も、店に立つときはそっちのこと思い出すよ");
   for (const id of ["lime_rio_report", "lime_tsumugi_low_water"]) assert(!lines(id).some(text => text.includes("昨日")), id);
+  // 同じ種類の文面（#5326 で横断確認）: はじめの前日の一台を前提にしない／朝に届く連絡で、その日の閉店後を今のこととして言わない
+  assert.equal(lines("L22")[0], "客が、この前の一台の礼を言いに来た。作ったのはお前だ");
+  assert.deepEqual(lines("L24").slice(0, 2), ["ゆうべ、閉店後の一台を多めに詰めた", "カルダモンだけだ。次は、お前の分も残しとく"]);
+  assert.deepEqual(byId("L24").replies.map(r => r.text), ["残してくれるんですね", "スミさんは吸わないんですか"]);
+  assert.equal(lines("L18")[0], "ゆうべ、煙幕を閉めたあと、一台だけやり直した");
+  assert.equal(lines("L26")[0], "ゆうべは風が強くて、カフェを少し早く閉めた。席の砂を払うだけで、一日が終わった");
+  for (const id of ["L18", "L22", "L24", "L26"]) assert(!lines(id).some(text => /昨日|今日はもう閉め|今日は多めに|早く閉めた。.*座ったところ/.test(text)), id);
   const message = byId("L41");
   assert.equal(message.region, "home");
   assert.equal(message.chapter, 5);
