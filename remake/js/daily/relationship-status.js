@@ -143,8 +143,9 @@ function friendHint(id) {
 }
 
 // 第5章では昔の来店イベントを読めない通い店もある。期限後に古い問いや告白を案内しない。
+// 凛想とサメちゃんは第5章も店で続きを読める（RMC02）。
 const pastRoute = id => state.chapter >= 4 && ["ageha", "mashiro"].includes(id)
-  || state.chapter === 5 && ["rio", "samechan", "hiyori", "master_hookah"].includes(id);
+  || state.chapter === 5 && ["hiyori", "master_hookah"].includes(id);
 
 /** 好感度と恋愛の方向、成立済みの関係を分けて案内する（読み取り専用）。 */
 export function relationshipStatus(id) {

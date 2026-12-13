@@ -6,6 +6,8 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 //   Dr.fookah の2階（凛想・夜だけ）: 地図のピンは1階の店。来店の時に階を選ぶ（chapterFiveShowroom・BLC08）。
 //   PEPPERMINT（みんと）・SHISHARK（サメちゃん）・MELTY PUFF（あげは・柚ヶ谷）: ヒロインの店。恋人でも友人でも
 //     不自然にならない、店での会話にする（オーナー指定 2026-11-02）。恋人の好感度は店では深まらない（core/stats.js）。
+//     関係を結ぶ途中の人（締めくくり前）は、帰国後の最初の小会話の後、元の店の来店で続きを読む（みんと・凛想・サメちゃん。
+//     RMC02・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」。下の relationshipVisitDue）。
 // 代金・体力・能力は元の店の来店と同じ。好感度は第5章の通いの +5。台詞は data/dialogue/ch5_shops.json。
 // 通い店でない常連（アダム・クラウド・神崎）の、第5章の最初の来店で一度だけ読む会話も、ここで同じ精算で出す（ch5-first-talks.js）。
 import { state, timeOfDay, markMet } from "../core/state.js";
@@ -20,6 +22,8 @@ import { SPOTS, CHAR_STAT, VISIT_BG, hasNewStory, isClosed, visitChar } from "..
 import { spotFollowupDue } from "../daily/spot-encounters.js";
 import { tsumugiAtTonari } from "../daily/tsumugi-schedule.js";
 import { PREPARATION_SPOTS } from "./ch2-preparation.js";
+import { samechanRelationshipDue, samechanSpot, visitSamechan } from "../daily/samechan.js";
+import { receiveRioSample } from "../daily/shop.js";
 import { finaleAtVisit, playFinale } from "../daily/bonds.js";
 import { consultLessons } from "../core/growth.js";
 import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "./ch5-first-talks.js";
@@ -44,7 +48,7 @@ export const CH5_SHOPS = Object.freeze([
     needsMet: true, talks: talksOf("minto_shop"), desc: "みんとのコンセプトカフェ。今日も、ミントの香りがする。" }),
 ]);
 // Dr.fookah の2階（凛想・夜だけ・BLC08）。地図のピンは1階の店のままで、来店の時に階を選ぶ（ch5-daily.js）。
-// 第1・2章の物語の続き（段階の会話・試作）は流さず、ほかのヒロインの店と同じ通いの小会話にする。代金はかからない。
+// ほかのヒロインの店と同じ通いの小会話にする。締めくくり前の人だけ、第1・2章の続き（段階の会話・問い・締めくくり）を読む（RMC02）。代金はかからない。
 const SHOWROOM_ID = "ch5_rio_showroom";
 // extras: 通いの小会話の代わりに一度だけ読む、街の人同士の話（REL06）。after は先に読む通いの小会話の数、met は居合わせる人、
 // seen は先に読んでおく extras（#3468 E案の仕入れ相談は、お茶の場面の続き）。lover はその人が恋人の時だけ（#4010）。相関の正本は brand/character_profiles.md「キャラ同士のつながり」。
@@ -142,17 +146,23 @@ function recordRegularVisit(entry) {
 const homeFinaleDue = entry => !entry.firstTalk && ["naru", "kumicho", "kuraudo"].includes(entry.talkWith)
   && finaleAtVisit(entry.talkWith);
 
-// 帰国後の「おかえり」を聞いたら、関係を結ぶ途中の人だけPEPPERMINTの未読に戻る。
-// 名前を聞く私的な約束と締めくくりは、引き続きLIMEで会う。
-const mintoVisitDue = entry => entry.talkWith === "minto"
-  && !state.finales?.minto && !state.lovers?.includes("minto") && hasNewStory("minto");
+// 帰国後の「おかえり」（第5章の最初の通いの小会話）を聞いたら、関係を結ぶ途中の人だけ、元の店の来店で未読の続きに戻る
+// （段階の会話・♥3の問い・締めくくり）。みんとの名前を聞く私的な約束と締めくくりは、引き続きLIMEで会う。
+// 凛想（2階のショールーム）とサメちゃん（SHISHARK）も同じ（RMC02・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」）。
+const RELATIONSHIP_VISITS = Object.freeze({
+  minto: () => hasNewStory("minto"),
+  rio: () => hasNewStory("rio"),
+  samechan: () => !!samechanRelationshipDue(),
+});
+const relationshipVisitDue = entry => Object.hasOwn(RELATIONSHIP_VISITS, entry?.talkWith || "")
+  && !state.finales?.[entry.talkWith] && !state.lovers?.includes(entry.talkWith) && RELATIONSHIP_VISITS[entry.talkWith]();
 
 /** 地図と来店で同じ店・話し相手を見る。後日談を読み切った後の繰り返しに印は付けない。 */
 export function chapterFiveShopHasNew(spot) {
   if (state?.chapter !== 5 || !spot) return false;
   const entry = spot.id === "shop" ? chapterFiveShowroom() : spot.ch5Shop ? spot : regularShop(spot);
   if (!entry) return false;
-  if (mintoVisitDue(entry)) return true;
+  if (relationshipVisitDue(entry)) return true;
   if (entry.talkWith === "naru" && !state.flags[TALKS_FLAG]?.naru && !state.finales?.naru) return true;
   return !!entry.firstTalk || homeFinaleDue(entry) || !!chapterFiveShopExtraDue(entry)
     || bondAfterNext(state, entry.talkWith)?.kind === "story";
@@ -178,16 +188,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   }
   if (staminaGuard && !(await staminaGuard(entry.stamina))) return unused;
   if (state !== owner) return unused;
-  if (mintoVisitDue(entry) && state.flags[TALKS_FLAG]?.minto > 0) {
-    // visitChar が読了・好感度・能力を記録する。通いの巡回や報酬を二重に進めない。
-    playBgm("bgm_rival_shop");
-    if (!await visitChar("minto") || state !== owner) return unused;
-    addMoney(-entry.cost, { shishaShop: true });
-    addStamina(entry.stamina);
-    markHomeVisit(entry.talkWith);
-    await consultLessons("minto", { bg: sceneBg(entry.bg, timeOfDay()).url });
-    return { used: true, exerted: true };
-  }
+  if (relationshipVisitDue(entry) && state.flags[TALKS_FLAG]?.[entry.id] > 0) return relationshipVisit(entry, owner);
   if (homeFinaleDue(entry)) {
     const bg = entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url;
     await setBg(bg);
@@ -234,6 +235,24 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   // 心得の盤の授業（SPEC 2.6・SBD61）: 通い店で会った人に、灯した授業があれば相談する（なる・みんと・サメちゃん・あげは。
   // 一度だけの会話を読んだアダム・クラウド・神崎も、いつもの来店と同じく相談する）
   if (entry.talkWith && state === owner) await consultLessons(entry.talkWith, { bg: entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url });
+  return { used: true, exerted: true };
+}
+
+/** 関係の続きを元の店の来店で読む。読了・好感度・能力は元の来店（visitChar・visitSamechan）が記録し、通いの巡回は進めない。 */
+async function relationshipVisit(entry, owner) {
+  const id = entry.talkWith;
+  if (id === "samechan") {
+    // SHISHARK の来店（daily/samechan.js）が代金・体力・好感度・既読をまとめて精算する
+    if (!await visitSamechan(samechanSpot()) || state !== owner) return unused;
+  } else {
+    if (id === "minto") playBgm("bgm_rival_shop");
+    if (!await visitChar(id) || state !== owner) return unused;
+    if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
+    addStamina(entry.stamina);
+    if (id === "rio") receiveRioSample();
+  }
+  markHomeVisit(id);
+  await consultLessons(id, { bg: entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url });
   return { used: true, exerted: true };
 }
 

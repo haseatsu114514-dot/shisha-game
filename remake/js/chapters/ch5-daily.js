@@ -286,7 +286,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     return { used: await io.readAndCommit("ch5_free_eden_adam"), exerted: false };
   }
   if (spot.kind === "shop") {
-    // 夜は2階のショールームで凛想と話せる（通いの小会話・BLC08。第1・2章の段階の会話や試作は出さない）。
+    // 夜は2階のショールームで凛想と話せる（通いの小会話・BLC08。締めくくり前の人だけ第1・2章の続きを読む・RMC02）。
     // 1階の買い物は時間を使わない。階の選択を飛ばす指定は direct（errand は買い出し対象のフレーバーID専用）。
     const showroom = chapterFiveShowroom(state);
     if (showroom) {

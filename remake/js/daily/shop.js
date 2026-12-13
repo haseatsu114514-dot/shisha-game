@@ -540,16 +540,19 @@ export async function visitRio() {
   const owner = state;
   const completed = await visitChar("rio");
   if (!completed || state !== owner) return false;
-  // 3回目で限定フレーバー（NIGHTSIDE アールグレイ試作）を分けてもらえる
-  if ((state.story.rio || 0) >= 3 && state.flags._rio_sample && !state.flags._rio_sample_received) {
-    // 旧セーブも、0gのキー／所持履歴があれば受領済み。使い切った葉を補充しない。
-    const received = Object.hasOwn(state.flavorStock || {}, "nightside_earlgrey")
-      || state.flavors.includes("nightside_earlgrey");
-    state.flags._rio_sample_received = true;
-    if (!received) {
-      addFlavorStock("nightside_earlgrey", FLAVOR_BOX_GRAMS);
-      toast("限定フレーバー「NS アールグレイ（試作）」を手に入れた", { kind: "good", se: "get" });
-    }
-  }
+  receiveRioSample();
   return true;
+}
+
+/** 3回目の来店の後に、限定フレーバー（NIGHTSIDE アールグレイ試作）を分けてもらえる（第5章の2階の来店からも・RMC02）。 */
+export function receiveRioSample() {
+  if ((state.story.rio || 0) < 3 || !state.flags._rio_sample || state.flags._rio_sample_received) return;
+  // 旧セーブも、0gのキー／所持履歴があれば受領済み。使い切った葉を補充しない。
+  const received = Object.hasOwn(state.flavorStock || {}, "nightside_earlgrey")
+    || state.flavors.includes("nightside_earlgrey");
+  state.flags._rio_sample_received = true;
+  if (!received) {
+    addFlavorStock("nightside_earlgrey", FLAVOR_BOX_GRAMS);
+    toast("限定フレーバー「NS アールグレイ（試作）」を手に入れた", { kind: "good", se: "get" });
+  }
 }

@@ -78,12 +78,18 @@ export function samechanVisitAffinityKind(dialogue) {
   return story ? "story" : "talk";
 }
 
+// 第5章は、帰国後の最初の通いの小会話（chapters/ch5-shops.js の ch5_samechan_shop）を初来店の代わりに数える。
+// 開店の日の場面（samechan_shop_first）は第5章では読まない（RMC02）。
+const CH5_SHOP_TALKS = "_ch5_shop_talks";
+const visitCount = () => state.story.samechan
+  || (state.chapter >= 5 && state.flags?.[CH5_SHOP_TALKS]?.shishark > 0 ? 1 : 0);
+
 /** 旧訪問回数は既存会話にだけ使う。新しい交流と問いかけの既読を推測しない。 */
 export function samechanVisitDialogue() {
   if (!state || (state.chapter || 1) < 2) return null;
   // 開店前（第2章の試煙会まで）は、まだ会っていなければ店先での初対面だけ。会った後は開店を待つ。
   if (!shisharkOpen(state)) return samechanEncounterDue() ? "samechan_first_encounter" : null;
-  const count = state.story.samechan || 0;
+  const count = visitCount();
   if (count === 0) return "samechan_shop_first";
   const prepTalk = samechanPrepTalkDue();
   if (prepTalk) return prepTalk;
@@ -122,6 +128,17 @@ export function samechanVisitDialogue() {
   if (count >= 1 && sofaTestDue()) return sofaTest.dialogue;
   if (count >= 1 && mintoGiftDue()) return mintoGift.dialogue;
   return `samechan_shop_repeat_${(count - 1) % 2}`;
+}
+
+// 第5章のSHISHARKで、関係を結ぶ途中の人だけ通いの小会話の代わりに読む続き（段階の会話・♥3の問い・♥4・♥5・締めくくり）。
+// 2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」（RMC02）。映画の感想などの一度きりの来店の話は出さない。
+// 締めくくりの台本名は呼ぶ時に読む（bonds.js とは読み込みが循環するので、読み込みの時点では参照しない）。
+const relationshipScene = dialogue => dialogue === "samechan_shop_bond_question" || dialogue === BOND_FINALES.samechan.dialogue
+  || [...entryEvents, ...SAMECHAN_HEART_EVENTS].some(event => event.dialogue === dialogue);
+export function samechanRelationshipDue() {
+  if (!state || state.finales?.samechan || (state.lovers || []).includes("samechan") || state.flags?._friend_samechan) return null;
+  const dialogue = samechanVisitDialogue();
+  return relationshipScene(dialogue) && DB.dialogues[dialogue]?.lines?.length ? dialogue : null;
 }
 
 // 中断セーブに実際の回答が残っていれば、その返事の続きを読む。回答を上書きしない。
@@ -217,7 +234,7 @@ export async function visitSamechan(spot, { signal = null } = {}) {
   const pending = receipt?.stamp === stamp && !!DB.dialogues[receipt.dialogue]?.lines?.length;
   // 同じ行動への再入では、料金・報酬を再処理せずcalendarに返す。
   if (pending && receipt.complete === true) return true;
-  const count = state.story.samechan || 0;
+  const count = visitCount();
   let dialogue = pending ? receipt.dialogue : samechanVisitDialogue();
   // ♥5の締めくくりの後（#3693）: いつもの小会話（samechan_shop_repeat_*）の代わりに、♥5後の場面を一度ずつ。読み終えたら短い汎用
   // （core/bond-after.js）。物語の場面・段階・締めくくりが残る来店はそちらが先。台本を読めなければ小会話のまま。
