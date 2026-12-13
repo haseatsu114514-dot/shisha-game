@@ -63,8 +63,10 @@ await suite("lime-unread-bulk", async check => {
     assert.deepEqual(seen.bubbles.map(b => b.text),
       ["昨日の一通目", "昨日の二通目", "昨日の三通目", "今朝の一通目", "今朝の二通目"]);
     assert(seen.items.every(i => i.read && i.done), "一括表示でも既読・完了は従来どおり付く");
+    // 相手を指定して開いたトークの下のボタンは「‹ トーク一覧へ」。一覧に戻ってから「スマホを閉じる」で閉じる。
     await control(page, "phone-next").waitFor();
     await control(page, "phone-next").click();
+    await control(page, "phone-close").click();
     await page.evaluate(() => QA.opened);
     await page.locator(".phone-overlay").waitFor({ state: "detached" });
   }, { viewport: { width: 390, height: 844 } });

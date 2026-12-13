@@ -109,10 +109,14 @@ try {
           read: false, done: false, replyState: 'waiting', log: [] });
         A.events.length = 0; A.phoneRun = A.phone.openLime({ sender: 'sumi' });
       });
-      await page.locator('[data-test="sheet-reply-0"]').waitFor(); await press('[data-test="sheet-reply-0"]');
-      await page.locator('[data-test="sheet-phone-next"]').waitFor();
       const count = () => page.evaluate(() => ({ receive: A.events.filter(e => e.id === 'phoneReceive').length, send: A.events.filter(e => e.id === 'phoneSend').length }));
-      const spoken = await count(); assert.deepEqual(spoken, { receive: 2, send: 1 });
+      await page.locator('[data-test="sheet-reply-0"]').waitFor();
+      // 開いた時点で届いていた未読は、履歴と同じく音を鳴らさずにまとめて出す（#5311・2026-12-13 オーナー指摘）
+      assert.deepEqual(await count(), { receive: 0, send: 0 }, 'backlog opens silently');
+      await press('[data-test="sheet-reply-0"]');
+      await page.locator('[data-test="sheet-phone-next"]').waitFor();
+      // 返事の送信音と、開いた後に届く相手の返事の受信音は1回ずつ鳴る
+      const spoken = await count(); assert.deepEqual(spoken, { receive: 1, send: 1 });
       const beforeNext = await page.evaluate(() => A.events.filter(e => e.id === 'click').length);
       await press('[data-test="sheet-phone-next"]');
       assert.equal(await page.evaluate(() => A.events.filter(e => e.id === 'click').length), beforeNext + 1, 'real phone-next preserves UI click');
@@ -152,7 +156,11 @@ try {
         A.events.length = 0;
         A.mapRun = A.map.chooseSpot({}).then(id => { A.chosenSpot = id; if (id === 'tonari') A.tonariRun = A.tonari.tonariMenu(); });
       });
-      await page.locator('[data-test="vt-pin-tonari"]').waitFor(); await press('[data-test="vt-pin-tonari"]');
+      await page.locator('[data-test="vt-pin-tonari"]').waitFor();
+      // 選ばれているピンを押すとそのまま入るので、地図の最初の選択が tonari でない時だけピンで選び直す（support.mjs の pickMapPin と同じ）
+      await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]'));
+      if (await page.locator('.vt-pin[data-spot="tonari"]').getAttribute('aria-current') !== 'true') await press('[data-test="vt-pin-tonari"]');
+      await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === 'tonari');
       await press('[data-test="vt-a"]'); await page.locator('[data-test="vt-tonari-customer"]').waitFor();
       await page.waitForFunction(() => A.events.filter(e => e.id === 'doorbell').length === 1);
       assert.equal(await page.evaluate(() => A.chosenSpot), 'tonari');
