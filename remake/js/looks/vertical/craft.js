@@ -66,7 +66,7 @@ const CONTROLS = "button, input, select, textarea, a[href]";
 // 導入「SHISHA MAKE START」は制作の一台につき一度（#4841）。作業台を描き直しても繰り返さない。
 const introducedSessions = new WeakSet();
 // css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
-const INTRO_MS = 1400;
+const INTRO_MS = 2000;
 // 雨の札（RNY02）は一台につき一度、導入「SHISHA MAKE START」が去った後に少しだけ出す（2026-12-12 オーナー「ずっと出てると邪魔」）。
 // 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
 const rainNoticed = new WeakSet();
@@ -218,16 +218,24 @@ export function createCraftScene(frame) {
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
-  // 一台の開始を、手帳や成長札と同じ切り抜きで見せる。題字だけでも読め、人物の読み込みを待たない。
-  const intro = el("div.vtc-intro", { hidden: true, role: "img", "aria-label": "シーシャメイク スタート", dataset: { test: "vt-craft-intro" } }, [
-    el("span.vtc-intro-smoke", [el("i"), el("i"), el("i")]),
-    el("span.vtc-intro-title", [
-      el("i.vtc-intro-paper"),
-      el("i.vtc-intro-hero"),
-      el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
-      el("strong.vtc-intro-word", [..."START"].map((ch, i) => el("span", { text: ch, style: { "--i": i } }))),
-      el("i.vtc-intro-sparks"),
+  // 開幕ポスターの前面だけがスキップを受ける。下の説明や作業台にタップを渡さない。
+  const skip = el("button.vtc-intro-skip", { type: "button", "aria-label": "シーシャメイク スタートをスキップ",
+    dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  ❯❯" })]);
+  const intro = el("div.vtc-intro", { hidden: true, role: "group", "aria-label": "シーシャメイク スタート",
+    dataset: { test: "vt-craft-intro" }, style: { "--duration": INTRO_MS + "ms" } }, [
+    el("div.vtc-intro-title", { "aria-hidden": "true" }, [
+      el("i.vtc-intro-paper"), el("i.vtc-intro-sun"), el("i.vtc-intro-streaks"),
+      el("div.vtc-intro-cut", [
+        el("img.vtc-intro-hero", { src: IMG + "ui/vertical-craft/hajime-start.jpg", alt: "", draggable: "false", fetchpriority: "low" }),
+      ]),
+      el("i.vtc-intro-smoke"),
+      el("div.vtc-intro-type", [
+        el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
+        el("strong.vtc-intro-word", [..."START"].map((ch, i) => el("span", { text: ch, style: { "--i": i } }))),
+      ]),
+      el("div.vtc-intro-sparks", [el("i"), el("i"), el("i"), el("i")]),
     ]),
+    skip,
   ]);
   let introTimer = 0, introFrame = 0;
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
@@ -241,13 +249,18 @@ export function createCraftScene(frame) {
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
   const hideIntro = () => { cancelAnimationFrame(introFrame); clearTimeout(introTimer); intro.hidden = true; };
+  const armIntroTimeout = () => { clearTimeout(introTimer); introTimer = setTimeout(hideIntro, INTRO_MS * 2); };
+  skip.addEventListener("click", event => { event.stopPropagation(); hideIntro(); });
   let weatherTimer = 0;
   const hideWeather = () => { clearTimeout(weatherTimer); weather.hidden = true; };
   weather.addEventListener("animationend", (event) => { if (event.animationName === "vtc-weather-flash") hideWeather(); });
   intro.addEventListener("animationstart", event => {
     if (intro.hidden) return;
+    // 初回の描画に時間がかかっても、保険のタイマーが題字や打音を追い越さないようにする。
+    if (event.target.matches(".vtc-intro-title")) armIntroTimeout();
+    if (event.animationName === "vtc-intro-slice") SE.whoosh();
     const firstLetter = event.animationName === "vtc-intro-letter" && event.target.matches(".vtc-intro-word > :first-child");
-    if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact({ brief: true });
+    if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact();
   });
   intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
@@ -455,28 +468,19 @@ export function createCraftScene(frame) {
     }
   }
 
-  // ミックスの棚などが読み込まれると説明の位置も変わる。題字と人物は吹き出しの上に収める。
-  function fitIntro() {
-    if (intro.hidden) return;
-    const coach = spotlight.showing ? spotlight.root.querySelector(".vtc-tut-coach") : null;
-    const top = parseFloat(coach?.style.top);
-    // カットの高さは画面幅の約6割。帽子が出る分、中心を少し下に置く。
-    const fit = top ? Math.min(1, Math.max(.62, top / (root.clientWidth * .62))) : 1;
-    intro.style.setProperty("--fit", fit);
-    intro.style.setProperty("--y", top ? `min(30%, ${top * .56}px)` : "30%");
-  }
-
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
     if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
     const cs = bench && sessionAtBench(bench);
-    if (!cs || panel?.dataset.lightBriefing === "true" || introducedSessions.has(cs)) return;
+    // 単独の工程で、すでに制限時間のカウントが出ている時はそちらを優先する。
+    if (!cs || panel?.dataset.lightBriefing === "true") return;
+    if (!count.hidden || !result.hidden) { introducedSessions.add(cs); if (!intro.hidden) hideIntro(); return; }
+    if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
     hideIntro();
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
-    // 作業台の初期描画が遅くても、題が出る前に保険のタイマーが切れないようにする。
-    introFrame = requestAnimationFrame(() => { introTimer = setTimeout(hideIntro, INTRO_MS * 2); });
+    introFrame = requestAnimationFrame(armIntroTimeout);
   }
 
   function syncBackground() {
@@ -543,7 +547,6 @@ export function createCraftScene(frame) {
     syncResult();
     syncGuide();
     syncIntro();
-    fitIntro();
     syncWeather();
   }
 
@@ -572,6 +575,6 @@ export function createCraftScene(frame) {
     leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
-    dir() {}, a() {}, chip() {}, tap() {},
+    dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},
   };
 }

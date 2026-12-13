@@ -3123,7 +3123,10 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater" });
     await waitScene(page, "craft");
+    await page.locator(t("vt-craft-intro-skip")).tap();
+    assert(await page.locator(t("vt-craft-intro")).isHidden(), "a tap in the middle skips the whole opening");
     await page.locator(t("vt-craft-tut")).waitFor();
+    assert.equal(await page.locator(t("vt-craft-tut")).getAttribute("data-index"), "1", "skipping does not also advance the guide");
     await assertNoWorkerScene(page);
     await finishSpots(page);
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
@@ -3328,7 +3331,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-plus-" + last.id)).tap();
   }, { ...TALL, pageEntry: entry });
 
-  // #4841: 作りパートに入る時の導入（一台に一度・操作を塞がない）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
+  // #4841: 作りパートに入る時の導入（一台に一度・全画面・タップでスキップ）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
   // 太い葉の名前、葉を足す時の控えめな音（減らす時は今までどおりのクリック）。
   await check("craft-mix-intro-bubble-and-shelf", async page => {
     await waitScene(page, "title");
@@ -3340,13 +3343,17 @@ await suite("look_vertical", async (check) => {
       setup: { orderFlavorIds: ["lemon", "mint", "double_apple", "orange", "blueberry", "strawberry"] } });
     const intro = page.locator(t("vt-craft-intro"));
     await intro.waitFor();
-    assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the intro never blocks a tap");
+    assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the artwork passes taps to the skip button");
     assert.deepEqual(await intro.evaluate(node => [
       node.querySelector(".vtc-intro-kicker").textContent,
       node.querySelector(".vtc-intro-word").textContent,
       node.querySelectorAll(".vtc-intro-word span").length,
-      getComputedStyle(node.querySelector(".vtc-intro-hero")).backgroundImage.includes("craft-coal-hajime.webp"),
+      node.querySelector(".vtc-intro-hero").src.endsWith("/ui/vertical-craft/hajime-start.jpg"),
     ]), ["SHISHA MAKE", "START", 5, true]);
+    assert.deepEqual(await intro.evaluate(node => {
+      const art = node.querySelector(".vtc-intro-title"), hero = node.querySelector("img");
+      return [art.offsetWidth === node.clientWidth, art.offsetHeight === node.clientHeight, hero.offsetHeight > node.clientHeight * .8];
+    }), [true, true, true], "the opening fills the crafting scene and the portrait occupies most of its height");
     await page.locator(t("vt-craft-tut")).waitFor();
     const bubble = await page.evaluate(() => {
       const coach = document.querySelector('[data-test="vt-craft-tut-coach"]').getBoundingClientRect();
@@ -3825,6 +3832,8 @@ await suite("look_vertical", async (check) => {
 
   /** 外枠のボタンを長押しする（pointerdown → 待つ → pointerup）。during は押している間に確かめる関数。 */
   async function holdShell(page, id, ms, during = null) {
+    // 座標で長押しする場合も、画面にボタンが見えてから押す。
+    await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
     const box = await page.locator(t(id)).boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
