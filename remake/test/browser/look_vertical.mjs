@@ -2889,16 +2889,17 @@ await suite("look_vertical", async (check) => {
       assert(clearance.every(gap => gap >= 0), `packing labels clear the bowl art at ${viewport.height}px: ${clearance}`);
     }
     await page.setViewportSize(TALL.viewport);
-    // 詰め方の画面では温度計を出さず、空いた分でハガルを中央へ置く（加熱・蒸らしの温度計はそのまま）
+    // 詰め方の画面では温度の染まりを出さず、空いた分でハガルを中央へ置く（加熱・蒸らしの温度はそのまま）
     const packLayout = await page.evaluate(() => {
       const thermo = document.querySelector('[data-test="vt-craft-thermo"]');
       const bowl = document.querySelector(".vtc-pack-vessel");
       const pic = bowl?.closest(".vtc-pic") || bowl?.parentElement;
       const br = bowl.getBoundingClientRect(), pr = pic.getBoundingClientRect();
-      return { thermoHidden: !thermo || thermo.hidden || getComputedStyle(thermo).display === "none",
+      const heat = thermo?.querySelector(".vtc-rank-heat-fill");
+      return { thermoDormant: !!thermo && !thermo.dataset.mode && parseFloat(heat?.style.height || "0") === 0,
         bowlWidth: br.width, bowlHeight: br.height, bowlCenterX: br.x + br.width / 2, picCenterX: pr.x + pr.width / 2 };
     });
-    assert.equal(packLayout.thermoHidden, true, "thermometer stays hidden on the packing screen");
+    assert.equal(packLayout.thermoDormant, true, "no temperature fill on the packing screen");
     assert(packLayout.bowlWidth > 0 && packLayout.bowlHeight > 0, "the selected bowl is visible");
     assert(Math.abs(packLayout.bowlCenterX - packLayout.picCenterX) <= 8, JSON.stringify(packLayout));
     // 札を押すと本編の選択肢が替わり、器の絵と説明も替わる
@@ -2979,11 +2980,11 @@ await suite("look_vertical", async (check) => {
     await page.waitForFunction(() => document.querySelector('#screen [data-test="timer-display"] .clock-value').textContent === "03:10");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-timer-lcd"]').getAttribute("aria-label") === "蒸らし時間 3分10秒");
     assert.deepEqual(await clock(), { live: "03:10", shell: "蒸らし時間 3分10秒", start: false, liveStart: false });
-    // 温度計は本編の蒸らし後の目安（幅）を写す
-    const thermo = await page.evaluate(() => ({ mode: document.querySelector('[data-test="vt-craft-thermo"]').dataset.mode,
-      shown: !document.querySelector('[data-test="vt-craft-thermo"]').hidden, range: !document.querySelector(".vtc-th-range").hidden }));
+    // ランクの字は本編の蒸らし後の目安（幅）を写す
+    const thermo = await page.evaluate(() => { const face = document.querySelector('[data-test="vt-craft-thermo"]');
+      return { mode: face.dataset.mode, shown: !face.closest(".vtc-rank").hidden, range: !face.querySelector(".vtc-rank-cast").hidden }; });
     assert.deepEqual(thermo, { mode: "forecast", shown: true, range: true });
-    // 「？」: 温度計が出た後は、温度計の目安の段で温度計を明るく抜く。「やってみる」で本編の説明を閉じ、決めた時間はそのまま
+    // 「？」: 温度の目安が出た後は、目安の段でランクの字を明るく抜く。「やってみる」で本編の説明を閉じ、決めた時間はそのまま
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
     for (const [i, spot] of timerSpots(true).entries()) {
@@ -3291,11 +3292,13 @@ await suite("look_vertical", async (check) => {
     assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the intro never blocks a tap");
     await page.locator(t("vt-craft-tut")).waitFor();
     const bubble = await page.evaluate(() => {
-      const coach = document.querySelector('[data-test="vt-craft-tut-coach"]').getBoundingClientRect();
-      const thermo = document.querySelector('[data-test="vt-craft-thermo"]').getBoundingClientRect();
-      return { coachRight: coach.right, thermoLeft: thermo.left };
+      const rect = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+      return { coach: rect(document.querySelector('[data-test="vt-craft-tut-coach"]')),
+        face: rect(document.querySelector('[data-test="vt-craft-thermo"]')) };
     });
-    assert(bubble.coachRight < bubble.thermoLeft, `Sumi's bubble stops before the thermometer ${JSON.stringify(bubble)}`);
+    assert(bubble.coach.right <= bubble.face.left || bubble.coach.left >= bubble.face.right
+      || bubble.coach.bottom <= bubble.face.top || bubble.coach.top >= bubble.face.bottom,
+      `Sumi's bubble never covers the rank letter ${JSON.stringify(bubble)}`);
     await intro.waitFor({ state: "hidden" });
     assert.equal(await page.evaluate(() => window.craftStarts), 1);
     await finishSpots(page);
@@ -3477,19 +3480,23 @@ await suite("look_vertical", async (check) => {
       const { e: x, f: y } = mark.transform.baseVal.getItem(0).matrix;
       return 1 - Math.atan2(100 - y, x - 100) / Math.PI;
     }));
-    const barHeight = async () => {
-      const heights = await thermo.evaluate(node => {
-        const box = selector => node.querySelector(selector).getBoundingClientRect();
-        const green = box(".vtc-th-zone");
-        const low = box('.thermo-platinum[data-side="low"]'), high = box('.thermo-platinum[data-side="high"]');
-        return { rainbow: box(".vtc-th-best").height, low: low.height, high: high.height,
-          greenLow: green.bottom - low.bottom, greenHigh: high.top - green.top };
+    // 字の左脇の目印（適温の白線2本・虹の菱形）が、適温帯を広げる写像の後の位置に来ること。
+    // 戻り値は帯そのものの幅（温度の割合）で、幅の比は表示の写像に依らず帯の側で見る。
+    const markSpan = async () => {
+      const err = await thermo.evaluate(node => {
+        const d = document.querySelector('[data-test="pull-temperature"]').dataset;
+        const frame = node.querySelector(".vtc-rank-frame").getBoundingClientRect();
+        const centerOf = (element) => { const r = element.getBoundingClientRect(); return frame.bottom - (r.top + r.height / 2); };
+        const mapY = (v) => { const pts = [[0, 0], [.42, .30], [.66, .70], [.90, .90], [1, 1]];
+          for (let i = 1; i < pts.length; i++) if (v <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+            return (y0 + (y1 - y0) * ((v - x0) / (x1 - x0))) * frame.height; } return frame.height; };
+        const zones = [...node.querySelectorAll(".vtc-rank-mk-zone")].map(centerOf);
+        const diamond = centerOf(node.querySelector(".vtc-rank-mk-diamond"));
+        return Math.max(Math.abs(zones[0] - mapY(Number(d.idealLow))), Math.abs(zones[1] - mapY(Number(d.idealHigh))),
+          Math.abs(diamond - mapY((Number(d.rainbowLow) + Number(d.rainbowHigh)) / 2)));
       });
-      assert(heights.rainbow > 0 && Math.abs(heights.low - heights.rainbow) < .1 && Math.abs(heights.high - heights.rainbow) < .1,
-        `each platinum flank should match the rainbow height: ${JSON.stringify(heights)}`);
-      assert(heights.greenLow > 0 && Math.abs(heights.greenLow - heights.greenHigh) < .1,
-        `green should be equally tall above and below platinum: ${JSON.stringify(heights)}`);
-      return heights.rainbow;
+      assert(err < 1.5, `band marks sit at the mapped band edges: ${err}`);
+      return page.locator(t("pull-temperature")).evaluate(meter => Number(meter.dataset.rainbowHigh) - Number(meter.dataset.rainbowLow));
     };
     const windowOf = async (units = 1) => {
       await aim.first().waitFor();
@@ -3547,16 +3554,24 @@ await suite("look_vertical", async (check) => {
     const regularSpokes = await assertEvenPullSpokes(page, 31);
     const paint = await thermo.evaluate(node => {
       const live = document.querySelector('[data-test="pull-temperature"]'), d = live.dataset;
-      const scale = node.querySelector(".vtc-th-bar").style.backgroundImage;
-      const stops = [...scale.matchAll(/rgb\([^)]+\) ([\d.]+)%/g)].map(match => Number(match[1]) / 100);
-      const markings = [...node.querySelectorAll(".thermo-platinum")].map(strip => [
-        parseFloat(strip.style.bottom) / 100, parseFloat(strip.style.height) / 100,
-      ]);
-      return { edges: [d.idealLow, d.idealHigh].map(edge => stops.filter(stop => Math.abs(stop - Number(edge)) < .000003).length),
-        joins: [Math.abs(markings[0][0] + markings[0][1] - Number(d.rainbowLow)), Math.abs(markings[1][0] - Number(d.rainbowHigh))] };
+      const scale = getComputedStyle(document.querySelector(".thermo-scale")).backgroundImage;
+      const stops = [...scale.matchAll(/rgb\([^)]+\) ([\d.]+)%/g)].map(match => ({ rgb: match[0].slice(0, match[0].lastIndexOf(" ")), at: Number(match[1]) / 100 }));
+      const edges = [d.idealLow, d.idealHigh].map(edge => stops.filter(stop => Math.abs(stop.at - Number(edge)) < .000003).length);
+      // 字の染まりの色は、正本グラデーションを今の温度で補間した色そのもの
+      const temp = Number(live.getAttribute("aria-valuenow"));
+      const chan = (color) => color.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+      let want = null;
+      for (let i = 1; i < stops.length; i++) if (temp <= stops[i].at || i === stops.length - 1) {
+        const a = stops[i - 1], b = stops[i], f = b.at > a.at ? Math.max(0, Math.min(1, (temp - a.at) / (b.at - a.at))) : 0;
+        const ca = chan(a.rgb), cb = chan(b.rgb);
+        want = ca.map((v, k) => Math.round(v + (cb[k] - v) * f));
+        break;
+      }
+      return { edges, want, got: chan(node.querySelector(".vtc-rank-heat-fill").style.backgroundColor) };
     });
     assert.deepEqual(paint.edges, [2, 2], "green ends at the actual ideal boundaries on the portrait scale");
-    assert(paint.joins.every(gap => gap < .000003), "platinum touches both ends of the rainbow");
+    assert(paint.want && paint.got.every((v, k) => Math.abs(v - paint.want[k]) <= 2),
+      `the letter fills with the scale color at the current temperature: ${JSON.stringify(paint)}`);
     assert.equal(await aim.count(), 0, "a cold mix outside one pull's reach has no rainbow guide");
     assert.equal(await platinum.count(), 0, "an unreachable platinum band has no guide");
     assert.equal(await target.count(), 0, "the target is only shown when reachable");
@@ -3646,13 +3661,13 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual(both, [[14 / 31, bestFrom, "low"], [bestTo, 17 / 31, "high"]]);
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
-    const vanillaHeight = await barHeight();
+    const vanillaHeight = await markSpan();
     await start(.706, false, { mint: 12 }, { masteryAtStart: {} });
     await windowOf();
-    assert(Math.abs(await barHeight() - 2 * .84 * vanillaHeight) < .1, "at first use the visible rainbow is 84% of the mastered width");
+    assert(Math.abs(await markSpan() - 2 * .84 * vanillaHeight) < .001, "at first use the rainbow is 84% of the mastered width");
     await start(.706, false, { mint: 12 });
     const [doubleFrom, doubleTo] = await windowOf(2);
-    assert(Math.abs(await barHeight() - 2 * vanillaHeight) < .1, "the drawn bar is twice as tall");
+    assert(Math.abs(await markSpan() - 2 * vanillaHeight) < .001, "the rainbow band is twice as wide");
     assert(Math.abs((doubleTo - doubleFrom) / (bestTo - bestFrom) - 2) < 1e-9, "two equal dial cells double the colored area");
     await start(.644, false, { mint: 8, vanilla: 4 });
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.

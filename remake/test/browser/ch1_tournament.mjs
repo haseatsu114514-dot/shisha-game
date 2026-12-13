@@ -147,7 +147,7 @@ await suite("ch1-tournament", async check => {
     assert.equal(await page.locator('.nico').count(), 0);
   });
 
-  // VCP19: 温度計の目安が出ているときも、コメントの表示域は工程・ランクの下、温度計の左に収める。
+  // VCP19: 温度の目安が出ているときも、コメントの表示域は工程・ランクの下に収める（温度の管は廃止され、右端は画面いっぱいまで使える）。
   await check("vertical-comment-clearance", async page => {
     await init(page);
     await page.evaluate(async () => {
@@ -160,7 +160,7 @@ await suite("ch1-tournament", async check => {
     await page.locator('.vtc[data-step="timer"]').waitFor();
     await page.locator('.vtc-intro').waitFor({ state: "hidden" });
     await page.locator('[data-test="vt-timer-preset-3"]').tap();
-    await page.locator('.vtc-thermo').waitFor();
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-craft-thermo"]').dataset.mode === "forecast");
     await page.evaluate(() => T.broadcast.completed(cs, "steam", 95));
     await page.waitForFunction(() => document.querySelectorAll(".vtc-comments .nico").length === 10);
     const hud = await page.evaluate(() => {
@@ -168,10 +168,11 @@ await suite("ch1-tournament", async check => {
       const lane = box("comments");
       return {
         top: lane.top, right: lane.right, header: Math.max(box("steps").bottom, box("rank").bottom),
-        thermo: box("thermo").left, color: getComputedStyle(document.querySelector(".vtc-comments .nico")).color,
+        shell: document.querySelector(".vt-shell").getBoundingClientRect().right,
+        color: getComputedStyle(document.querySelector(".vtc-comments .nico")).color,
       };
     });
-    assert(hud.top >= hud.header && hud.right < hud.thermo, JSON.stringify(hud));
+    assert(hud.top >= hud.header && hud.right <= hud.shell, JSON.stringify(hud));
     assert.equal(hud.color, "rgb(255, 255, 255)");
   }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });

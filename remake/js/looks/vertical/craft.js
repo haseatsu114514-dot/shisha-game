@@ -172,11 +172,15 @@ export function createCraftScene(frame) {
   rankArt.addEventListener("load", () => {
     rankArt.hidden = false;
     rankMark.hidden = true;
+    // 温度の染まり・目印を字の実寸に合わせるため、絵の縦横比を顔（.vtc-rank-face）の枠に渡す
+    if (rankArt.naturalWidth > 0) rank.style.setProperty("--rank-ar", String(rankArt.naturalWidth / rankArt.naturalHeight));
   });
   const rankMeter = el("i.vtc-rank-meter", [el("i")]);
-  const rankBox = el("span.vtc-rank-box", [rankArt, rankMark]);
+  // 温度の見せ方はランクの字の中（管の温度計は廃止・2026-12-13）。thermo の顔が箱の中に入る。
+  const thermo = createThermo(craftIcon, { art: rankArt, mark: rankMark });
+  const rankBox = el("span.vtc-rank-box", [thermo.root]);
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
-    rankBox, rankMeter,
+    rankBox, rankMeter, thermo.note,
   ]);
   // 雨の日の札（2026-12-11 オーナー・RNY02）: 雨の日の一台は、湿気で熱が入りにくい（蒸らしと吸い出しの温度の上がり方が遅い。
   // craft/steam-climate.js・conditions.js）。本編の作業台の数値はそのままで、縦の画面ではこの札で知らせる。雨でない日は出さない。
@@ -184,7 +188,6 @@ export function createCraftScene(frame) {
   const weather = el("span.vtc-weather", { hidden: true, role: "img", "aria-label": "雨の日。湿気で熱が入りにくい", dataset: { test: "vt-craft-weather" } }, [
     el("span", { html: craftIcon(RAIN_ICON) }), el("b", { text: "雨" }), el("small", { text: "湿気で熱が入りにくい" }),
   ]);
-  const thermo = createThermo(craftIcon);
   const drawGauge = createDrawGauge();
   const sayText = el("span.vtc-say-text");
   const coach = el("button.vtc-coach", { type: "button", "aria-label": "スミさんの一言", dataset: { test: "vt-craft-coach" } }, [
@@ -237,10 +240,10 @@ export function createCraftScene(frame) {
     ]),
   ]);
   let introTimer = 0;
-  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
+  const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
-  let rankGrade = "", rankMotion, countMotion;
+  let rankGrade = "", rankMotion, countMotion, rankNear = null;
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownResult, shownGuide;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
@@ -312,17 +315,34 @@ export function createCraftScene(frame) {
     });
   }
 
-  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら「—」。 */
-  function syncRank() {
+  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら「—」。
+      温度の目安がある間は、本編の札が隠れている一台でも字だけは出す（旧・管の温度計が工程中ずっと出ていたのと同じ）。 */
+  function syncRank(thermoActive = false) {
     const live = bench.querySelector(".craft-rank");
     const visible = !!live && !live.hidden;
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
     const meter = live?.querySelector(".craft-rank-meter");
     mirrorCraftRankMeter(rankMeter, meter);
+    // 「もうランクが上がりそう」の読み取りは横メーターが担う（字の金縁の染まりは素材が用意できず格下げ。DESIGN・RESULT 参照）。
+    // 進捗は横メーターのフィル幅と同値。85% 以上で明るい金＋穏やかな脈動にし、85% に届いた瞬間だけ一度光らせる。
+    const progress = parseFloat(rankMeter.firstElementChild.style.width);
+    if (Number.isFinite(progress)) {
+      rank.style.setProperty("--rank-progress", `${progress}%`);
+      const near = progress >= 85 && progress < 100;
+      if (near && rankNear === false && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        rankMeter.animate([{ filter: "brightness(2.2)" }, { filter: "brightness(1)" }], { duration: 350, easing: "ease-out" });
+      rankNear = near;
+      rank.dataset.near = near ? "true" : "";
+      rank.dataset.full = progress >= 100 ? "true" : "";
+    } else {
+      rankNear = null;
+      rank.dataset.near = ""; rank.dataset.full = "";
+    }
+    thermo.root.dataset.art = grade ? "true" : "";
+    rank.hidden = !(visible || thermoActive);
     const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
     rankSig = sig;
-    rank.hidden = !visible;
     lighting.hidden = !visible || !grade;
     lighting.dataset.grade = grade;
     if (grade !== rankGrade) {
@@ -353,6 +373,7 @@ export function createCraftScene(frame) {
     const mark = grade || "—";
     if (rankMark.textContent !== mark) rankMark.textContent = mark;
     const src = grade ? `${IMG}ui/craft-rank/rank-${grade}.webp` : "";
+    rank.style.setProperty("--rank-image", src ? `url("${src}")` : "");
     if (src === (rankArt.getAttribute("src") || "") && grade) return;
     rankArt.hidden = true;
     rankMark.hidden = false;
@@ -523,14 +544,16 @@ export function createCraftScene(frame) {
     if (!bench || !view) return;
     syncIntro();
     syncSteps();
-    syncRank();
     view.sync(panel, bench);
+    // 温度の目安の有無は、工程の画面が本編に合わせて作り直された後で読む（view.thermo は sync 後の内部状態に依存する）
+    const thermoSpec = view.thermo?.(bench) || null;
+    syncRank(!!(thermoSpec?.node?.isConnected && thermoSpec.mode));
     const say = view.coach(bench);
     if (say !== coachText) {
       coachText = say;
       fitCoach();
     }
-    thermo.sync(view.thermo?.(bench) || null);
+    thermo.sync(thermoSpec);
     const source = bench.querySelector(".draw-feel-gauge");
     const hideDraw = viewDef === waterView || !source || source.hidden;
     if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
@@ -552,7 +575,7 @@ export function createCraftScene(frame) {
       frame.over.hidden = false;
       frame.setHud("none");
       frame.setAccent("#ffc978");
-      rankGrade = "";
+      rankGrade = ""; rankNear = null;
       stepSig = rankSig = countSig = ""; coachText = null;
       shownResult = shownGuide = null;
       spotlight.hide();
