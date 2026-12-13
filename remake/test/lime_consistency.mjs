@@ -859,7 +859,7 @@ for (const [id, sender, chapter, flag] of [
     ["まだ空です。今日から書きます", "それでいい。昨日の欄は空けておけ"]]);
   assert.equal(lines("L20")[0], "熱の順番、一から見直してるんだ", "the shared first line works after either chapter 5 Ayatori LIME");
   assert(lines("L20").some(text => text.startsWith("メモの一行目だけ、シェアする")), "the memo line stays");
-  assert.equal(byId("L41").replies[0].text, "俺も、店に立つときはそっちのこと思い出すよ");
+  assert.equal(byId("L41").replies[0].text, "店に立つたび、そっちを思い出すよ");
   for (const id of ["lime_rio_report", "lime_tsumugi_low_water"]) assert(!lines(id).some(text => text.includes("昨日")), id);
   // 同じ種類の文面（#5326 で横断確認）: はじめの前日の一台を前提にしない／朝に届く連絡で、その日の閉店後を今のこととして言わない
   assert.equal(lines("L22")[0], "客が、この前の一台の礼を言いに来た。作ったのはお前だ");
