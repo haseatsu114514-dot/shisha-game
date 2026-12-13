@@ -144,7 +144,8 @@ for (const chapter of [1, 2, 3, 4, 5, 6, "1", "3", undefined, null, 0, false, Na
     assert.equal(bonds.friendInvite(id), null, id);
   }
 
-  // 旧保存で第5章に初めて締めくくり、当時の恋愛選択肢に答えた二人。長く経っていても最初の雑談だけで友情を確認する。
+  // 第5章で恋愛ルートの締めくくりを迎えた二人は、告白を待つ相手で、友人LIMEは送らない（RMC01。既定 B の撤廃で
+  // 「友達として」の一言は無くした）。告白を断って友達のままになった後は、通常の雑談から。
   for (const id of ["tsumugi", "minto"]) {
     const value = setup([id]);
     value.day = 90;
@@ -152,25 +153,14 @@ for (const chapter of [1, 2, 3, 4, 5, 6, "1", "3", undefined, null, 0, false, Na
     value.romanceChoices["bond_q2_" + id] = { char: id, day: 70, value: 1 };
     value.owned = [];
     const before = JSON.stringify(value);
-    const [first] = bonds.friendMessages();
+    assert.deepEqual(bonds.friendMessages(), [], "恋愛ルートの人には友人LIMEを出さない");
     assert.equal(JSON.stringify(value), before, "以前の回答・締めくくりを上書きしない");
-    assert.ok(first.friendNote && !first.replies);
-    assert.match(first.messages[0], /友達/);
-    assert.match(first.messages[0], id === "tsumugi" ? /絵がない日/ : /素で話せる/);
-    value.finales[id].chapter = 2;
-    assert.deepEqual(bonds.friendMessages(), [], "告白を持ち越した人には出ない");
-    value.finales[id].chapter = 5;
+    assert.equal(DB.friends.friends[id].friendGreeting, undefined, "第5章の「友達として」の一言は無い");
     value.lovers = [id];
     assert.deepEqual(bonds.friendMessages(), [], "恋人には出ない");
     value.lovers = [];
     value.flags["_friend_" + id] = true;
     assert.deepEqual(bonds.friendMessages()[0].messages, DB.friends.friends[id].chats[0].m, "友達のままと伝えた人は通常どおり");
-    delete value.flags["_friend_" + id];
-    record(value, first);
-    value.day += 4;
-    const [invite, next] = bonds.friendMessages();
-    assert.equal(invite.type, "invitation");
-    assert.deepEqual(next.messages, DB.friends.friends[id].chats[0].m, "次回以降は通常の雑談");
   }
 
   // 卓・ライブ・FESTAは実際に一緒に参加した時だけ触れる。別の相手の卓や未使用のチケットでは出ない。

@@ -180,8 +180,6 @@ export function relationshipStatus(id) {
   if (friend || romance) {
     // あげは（#1988・#2023）: 恋愛ルートで♥5なら、締めくくりの有無にかかわらず帰郷後の再会の翌日に本人から言葉がある。
     const agehaWords = id === "ageha" && romance && lv >= 5 && (state.chapter >= 3 && !beforeTokyoDeparture() || !!state.finales?.[id]);
-    if (state.chapter === 5 && id !== "noor" && !state.finales?.[id] && romance)
-      return summary("friend", "友人ルート", `今から迎える節目では友達になる。${finaleHint(id)}`);
     const hint = agehaWords ? (state.chapter >= 3 ? "帰郷してMELTY PUFFを訪ねた翌日に、本人の言葉を聞ける。"
         : "県大会のあとも、店に通う約束は続く。本人の言葉は、そのあとで。")
       : state.finales?.[id] ? "相手との大切な交流を見届けた。"
@@ -210,8 +208,6 @@ export function relationshipStatus(id) {
 
   const question = bondQuestion(id);
   const canChoose = !!DB.dialogues[question?.dialogue] || id === "samechan" && !!DB.dialogues.samechan_shop_bond_question;
-  if (canChoose && state.chapter === 5 && id !== "noor" && lv >= 3)
-    return summary("friend", "友人ルート", `今から迎える節目では友達になる。${finaleHint(id)}`);
   if (canChoose) {
     if (lv < 3) return summary("neutral", "交流中", ""); // ♥3の節目の説明は全体ガイドに集約
     const hint = questionVisitDue(id)

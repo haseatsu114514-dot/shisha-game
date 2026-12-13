@@ -22,7 +22,7 @@ import { friendFinaleReached } from "../core/bond-after.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { play } from "../vn/engine.js";
 import { giftOpen } from "../core/scene-motions.js";
-import { isLover, NO_CONFESSION_FINALE_CHAPTER, romanceRouteOpen } from "./romance.js";
+import { isLover, romanceRouteOpen } from "./romance.js";
 import { VISIT_SEQ, storyCount, hasContact } from "./spots.js";
 import { hiyoriRoute, hiyoriStoriesDone, hiyoriFinaleReady } from "../core/hiyori-route.js";
 import { noorStoriesDone } from "../chapters/ch4-desert-progress.js";
@@ -125,11 +125,11 @@ export function recordRomanceChoice(line, choice) {
   return true;
 }
 
-const friendOnlyChapter = id => id !== "noor" && state.chapter >= NO_CONFESSION_FINALE_CHAPTER;
-
-/** まだ恋愛に進める相手か（友情寄りの答えも、断った告白もない）。締めくくりの最後の質問を出す条件 */
+/**
+ * まだ恋愛に進める相手か（友情寄りの答えも、断った告白もない）。締めくくりの最後の質問を出す条件。
+ * 第5章の終わりまで全員に開いている（2026-12-13 オーナー・RMC01。第5章を友情だけにしていた既定 B は撤廃）。
+ */
 export function romanceOpen(id) {
-  if (friendOnlyChapter(id)) return false;
   if (id === "hiyori" && !hiyoriFinaleReady()) return false;
   if (id === "samechan" && (!chapterFeatureEnabled(state.chapter, "samechanRomance")
     || !state.flags[questionDoneKey("samechan")]
@@ -169,15 +169,12 @@ export async function afterStory(dialogueId, { bg = null, signal = null, deferSa
 }
 
 /** 保存済みの実回答から反応へ戻す。友人のvalue:0も回答で、再選択・再加算しない。 */
-function resumeChoice(scene, key, answer, friendOnly = false) {
-  if (!scene || !answer && !friendOnly) return scene;
+function resumeChoice(scene, key, answer) {
+  if (!scene || !answer) return scene;
   const rows = lines => (lines || []).flatMap(line => {
     if (line.type !== "choice" || line.id !== key) return [line];
-    const selected = line.choices.find(c => (c.romance > 0) === (answer?.value > 0));
-    if (!selected) return [line];
-    // 第5章で初めてここまで来た人には、友情の会話として読む。選んでいない回答は記録しない。
-    const reply = friendOnly && !answer ? [{ speaker: "hajime", text: selected.text.replace(/^「|」$/g, "") }] : [];
-    return [...reply, ...(scene.branches?.[selected.next] || [])];
+    const selected = line.choices.find(c => (c.romance > 0) === (answer.value > 0));
+    return selected ? scene.branches?.[selected.next] || [] : [line];
   });
   return { ...scene, lines: rows(scene.lines), branches: Object.fromEntries(Object.entries(scene.branches || {}).map(([k,v]) => [k,rows(v)])) };
 }
@@ -242,12 +239,11 @@ export async function playQuestionVisit(id, { bg = null, signal = null, deferSav
   questionsInFlight.set(owner, active); active.add(id);
   try {
     const scene = DB.dialogues[q.dialogue];
-    const friendOnly = friendOnlyChapter(id);
-    const script = resumeChoice(scene, q.choice, state.romanceChoices?.[q.choice], friendOnly);
+    const script = resumeChoice(scene, q.choice, state.romanceChoices?.[q.choice]);
     const result = await play(script, { ...(bg && !scene.metadata?.bg ? { bg } : {}), signal, growthScene: true });
     const answer = state.romanceChoices?.[q.choice];
     if (state !== owner || signal?.aborted || (!result || result.cancelled)
-      || !friendOnly && (answer?.char !== id || !Number.isFinite(answer.value) || answer.value < 0)) return false;
+      || answer?.char !== id || !Number.isFinite(answer.value) || answer.value < 0) return false;
     state.flags[questionDoneKey(id)] = true;
     releaseAffinity(id);
     if (!deferSave) save();
@@ -396,8 +392,7 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
   // この周の締めくくりとして箱を開ける（専用ハガルは周回で引き継ぐ・NGC01。所持は二重にしない）
   if (!state.owned.includes(def.gift) || (state.cycle || 1) > 1) await giftOpen(def.gift);
   if (state !== owner || signal?.aborted) return false;
-  const reserve = route === "romance" && !def.laterConfession && !def.ownConfession
-    && state.chapter < NO_CONFESSION_FINALE_CHAPTER && !state.flags._confession_due;
+  const reserve = route === "romance" && !def.laterConfession && !def.ownConfession && !state.flags._confession_due;
   if (reserve && !DB.dialogues[`confession_${id}`]) {
     try { await loadConfessionDialogue(); } catch { /* 締めくくりは確定し、帰り道で告白の候補を引き直す */ }
     if (state !== owner || signal?.aborted || finaleSeen(id)) return false;
@@ -535,15 +530,10 @@ function friendChat(id, sent, last) {
   const f = friendData(id);
   const previous = sent.at(-1);
   const hasGift = state.owned.includes(BOND_FINALES[id].gift);
-  // 旧保存で第5章の締めくくりに恋愛の選択肢が出た二人。以前の回答を変えず、最初の雑談で友情を伝える。
-  const finale = state.finales[id];
-  const clarify = f.friendGreeting && state.chapter === 5 && finale.chapter === 5 && finale.route === "romance"
-    && !state.flags[`_friend_${id}`] && !sent.some(i => i.msg.type === "chat");
-  const intro = clarify || !sent.length && state.day - last <= 7;
+  const intro = !sent.length && state.day - last <= 7;
   const base = { id: `${FRIEND_PREFIX}chat_${id}_d${state.day}`, sender: id, type: "chat", friend: true, friendIntro: intro };
   let note;
-  if (clarify) note = f.friendGreeting;
-  else if (intro && hasGift) note = f.greeting;
+  if (intro && hasGift) note = f.greeting;
   else if (previous?.completed && previous.msg.type === "invitation") {
     note = f.hangouts?.[state.friendHangouts?.[id] - 1]?.followup;
   }
