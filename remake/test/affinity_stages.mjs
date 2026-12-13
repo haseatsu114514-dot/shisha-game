@@ -10,7 +10,7 @@ import { chapterFiveTalkIds } from '../js/chapters/ch5-talks.js';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const sourceRoot = process.env.AFFINITY_SOURCE_ROOT || root;
 const realPaths = ['chapters/ch5-shops.js','chapters/ch3-romance-entry.js','core/bond-after.js','core/chapter-data.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/phone.js','daily/lime-pacing.js','daily/invitations.js','core/chapter-clock.js','core/chapter-features.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js','chapters/ch4-desert-progress.js','minigames/desert-ride-model.js'];
-const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','confession','cinema','ch5_shops'];
+const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','confession','cinema','ch5_shops','ch3_mashiro'];
 const data = scripts.map(name => JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${name}.json`, import.meta.url))));
 const clone = value => JSON.parse(JSON.stringify(value));
 const limeData = JSON.parse(fs.readFileSync(new URL('../../data/lime_messages.json', import.meta.url)));
@@ -1026,6 +1026,39 @@ await check('chapter 5 (RMC03): a friendly answer, an earlier answer and chapter
   assert.equal(confession.branches.next_day[0].text, '昨日の続き。してほしいこと、言う練習');
   assert(!confession.branches.after_world.some(line => /昨日/.test(line.text)));
   assert.equal(f.romanceEntry.AGEHA_HEART_QUESTION_PTS, f.stats.AFFINITY_RANK_PTS[3]);
+});
+
+await check('chapter 5 (RMC05): Mashiro’s question, finale and tea confession open in Tokyo without the chapter 3 side scenes', async f => {
+  const s = f.fresh();
+  Object.assign(s, { chapter: 5, day: 90, slot: 1 });
+  s.flags._ch2_region = 'tokyo';
+  s.met.mashiro = true;
+  s.affinity.mashiro = 35;
+  f.db.equipById.suyaki_mashiro = { name: 'gift' };
+  // 第3章の寄り道（閉店後の練習・任意4場面）を読んでいない保存でも、♥3で問いへ
+  assert.equal(f.bonds.questionVisitDue('mashiro'), true);
+  f.setPlay(async () => { f.bonds.recordRomanceChoice({ id: 'bond_q1_mashiro', romance_char: 'mashiro' }, { romance: 1 }); return done; });
+  assert.equal(await f.bonds.playQuestionVisit('mashiro', { deferSave: true }), true);
+  assert.equal(f.bonds.questionVisitDue('mashiro'), false);
+  assert.equal(f.bonds.finaleDue('mashiro'), false, 'the finale waits for ♥5');
+  s.affinity.mashiro = 70;
+  assert.equal(f.bonds.finaleAtVisit('mashiro'), true);
+  f.setPlay(async () => { f.bonds.recordRomanceChoice({ id: 'bond_q2_mashiro', romance_char: 'mashiro' }, { romance: 1 }); return done; });
+  assert.equal(await f.bonds.playFinale('mashiro', { deferSave: true }), true);
+  assert.deepEqual([s.finales.mashiro.chapter, s.finales.mashiro.route], [5, 'romance']);
+  assert.equal(s.flags._confession_due, undefined, 'her own tea scene, not the night walk');
+  // ♥5の締めくくりの後は、休日のお茶で付き合うかを決める（第5章の東京。ドバイの第4章では始めない）
+  assert.equal(f.romance.romanceRouteEligible('mashiro'), true);
+  s.chapter = 4;
+  assert.equal(f.romance.romanceRouteEligible('mashiro'), false);
+  // 第3章は今までどおり、寄り道（閉店後の練習）の後に問いを受ける
+  const t = f.fresh();
+  Object.assign(t, { chapter: 3, day: 30, slot: 1 });
+  t.met.mashiro = true;
+  t.affinity.mashiro = 35;
+  assert.equal(f.bonds.questionVisitDue('mashiro'), false);
+  t.flags._ch3_read_ch3_mashiro_practice = true;
+  assert.equal(f.bonds.questionVisitDue('mashiro'), true);
 });
 
 // #1253: real delivery/expiry/save code, with controlled VN/presentation ports.

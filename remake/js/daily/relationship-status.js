@@ -145,8 +145,9 @@ function friendHint(id) {
 // 第5章では昔の来店イベントを読めない通い店もある。期限後に古い問いや告白を案内しない。
 // 凛想とサメちゃんは第5章も店で続きを読める（RMC02）。
 // あげはは第5章のMELTY PUFFで、♥3の問いと告白の続きを読める（RMC03。chapters/ch5-shops.js）。
+// ましろは第5章の東京の mukai で、問い・締めくくり・休日のお茶の続きを読める（RMC05。chapters/ch5-tokyo.js）。
 const pastRoute = id => state.chapter === 4 && ["ageha", "mashiro"].includes(id)
-  || state.chapter === 5 && ["mashiro", "hiyori", "master_hookah"].includes(id);
+  || state.chapter === 5 && ["hiyori", "master_hookah"].includes(id);
 
 /** 好感度と恋愛の方向、成立済みの関係を分けて案内する（読み取り専用）。 */
 export function relationshipStatus(id) {
@@ -154,7 +155,9 @@ export function relationshipStatus(id) {
   if (settledFriend(id)) return summary("friend", id === "sheikh" ? "友達・手紙で交流" : "友達", friendHint(id));
   if (confessionStatusOpen(id)) {
     const wait = state.finales?.[id]?.waitUntil ?? (!state.flags._confession_due || state.flags._confession_due === id ? state.flags._confession_wait : 0);
-    if (id === "mashiro") return summary("romance", "告白を選べる", "寄り道から、休日にましろの部屋でお茶をする日へ。");
+    if (id === "mashiro") return summary("romance", "告白を選べる", state.chapter === 5
+      ? "東京のmukaiで「ましろちゃんと話す」と、休日にましろの部屋でお茶をする日へ。"
+      : "寄り道から、休日にましろの部屋でお茶をする日へ。");
     if (id === "noor") {
       // 修羅場が未解決の間は砂丘の招待が無効（ch4-desert-progress.js の noorConfessionWaiting）で告白へ進めない。
       // 約束の有無と実行可否を分け、保留中は告白も無料も予告しない（#5266）。

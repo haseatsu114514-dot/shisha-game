@@ -51,6 +51,7 @@ export const BOND_FINALES = {
   // 告白は日常の予約ではなく、第3章の帰郷後に ch3-romance-entry.js が出す（laterConfession）。
   ageha: { dialogue: "ch2_ageha_bond_finale", gift: "suyaki_ageha", laterConfession: true },
   // ましろ（#2022）: 第3章の場面カードから（chapters/ch3.js）。告白は寄り道 confession_mashiro（#1930・IR20）が担うので予約しない。
+  // 第5章の東京では、mukai の「ましろちゃんと話す」で問い・締めくくり・告白を順に読む（RMC05・chapters/ch5-tokyo.js）。
   mashiro: { dialogue: "ch3_mashiro_bond_finale", gift: "suyaki_mashiro", question: "bond_q2_mashiro", ownConfession: true },
   // 綾取（#2028）: 第3章の煙幕への来店（ch3-tokyo-daily.js）・旧行程の場面カード（chapters/ch3.js）・
   // 大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件はほかの人物と同じ♥5（IR22）。
@@ -224,7 +225,8 @@ const hostSeen = (id) => {
   if (id === "minto") return !!(state.flags._minto_private_done || state.flags._minto_fifth_done
     || state.chapter === 5 && state.flags._minto_name_known && state.flags._minto_identity_revealed);
   if (id === "ageha") return !!state.flags[`_ch2_read_${BOND_QUESTIONS.ageha.host}`];
-  if (id === "mashiro") return !!state.flags[`_ch3_read_${BOND_QUESTIONS.mashiro.host}`];
+  // ましろ: 第5章の東京では、第3章の寄り道（閉店後の練習）はもう読めないので、mukaiで会えば問いへ（RMC05）
+  if (id === "mashiro") return state.chapter === 5 || !!state.flags[`_ch3_read_${BOND_QUESTIONS.mashiro.host}`];
   const q = bondQuestion(id);
   const at = (VISIT_SEQ[id] || []).indexOf(q?.host);
   return at >= 0 && storyCount(id) > at;
@@ -275,7 +277,8 @@ const homeReunionRead = id => id === "naru" ? state.flags._ch5_shop_talks?.naru 
   : id === "kuraudo" && !!state.flags._talk_seen_ch5_kuraudo_shop;
 const storiesDone = (id) => state.chapter === 5 && bondFinale(id)?.homeDialogue ? homeReunionRead(id)
   : id === "hiyori" ? hiyoriStoriesDone()
-  : id === "mashiro" ? mashiroScenesRead(state.flags) && questionComplete(state, id)
+  // 第5章の東京では、第3章の任意4場面はもう読めないので、問いの答えと♥5だけで始める（RMC05。スティーブ・ヴォルクと同じ #2705）
+  : id === "mashiro" ? ((state.chapter || 1) === 5 || mashiroScenesRead(state.flags)) && questionComplete(state, id)
   : id === "samechan"
   ? storyCount(id) >= 3 && !!state.flags._samechan_quiet_seat_done && !!state.flags._samechan_closing_check_done
     && (isLover(id) || !!state.flags._friend_samechan || !!state.flags[questionDoneKey("samechan")]
