@@ -53,7 +53,7 @@ const mocks = {
     shortNormalVisit: () => false,
   },
   "daily/spot-hours.js": { rioUnavailable: () => state.slot === 1 ? "" : "夜から" },
-  "daily/hiyori-axe.js": { hiyoriAxeAffordable: () => false, playHiyoriAxeSequence: async () => false },
+  "daily/hiyori-axe.js": { hiyoriAxeAffordable: () => false, playHiyoriAxeSequence: async () => false, axeThrowExposed: () => false },
   "daily/trpg.js": { maybeRecruitTrpgMember: async () => false },
 };
 

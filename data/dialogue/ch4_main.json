@@ -3177,7 +3177,7 @@
           "id": "ch4_strategy_choice_pre",
           "choices": [
             {
-              "text": "果実の香りで迎える",
+              "text": "桜か桃で、最初の一口を印象づける",
               "next": "ch4_strategy_menu"
             },
             {
@@ -3352,7 +3352,7 @@
         "ch4_strategy_menu": [
           {
             "type": "choice",
-            "prompt": "どの果実かについて聞かれている",
+            "prompt": "最初に届ける香りについて聞かれている",
             "id": "ch4_strategy_choice",
             "choices": [
               {

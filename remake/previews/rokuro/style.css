@@ -1,6 +1,6 @@
 /* 縦の工房。盤の高さは上下の操作と台詞を置いた残り。小さな端末でもボタンは実寸を確保する。 */
-@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Medium.woff2") format("woff2");font-weight:100 599;font-display:block}
-@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:600 900;font-display:block}
+@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Medium.woff2") format("woff2");font-weight:100 599;font-display:swap}
+@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
 @font-face{font-family:"Craft Mincho";src:url("../../fonts/ZenOldMincho-Name-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 :root {
   --ink:#30241e;--deep:#1e1918;--paper:#fff6df;--gold:#ffdf97;--warn:#ffb493;--rim:#cfaa77;--clay:#a3432c;
@@ -307,35 +307,45 @@ html[data-safe-frame] #viewport {padding:0}
 .result[data-zoom] .res-art {width:94%;height:auto;max-height:100%}
 .result[data-zoom] .res-hero {padding-top:2.7rem}
 @media (min-aspect-ratio: 1/2) {
-  .result {gap:.26rem}
-  .result:not([data-zoom]) .res-hero {grid-template-columns:1fr 1.05fr;grid-template-rows:minmax(0,1fr);gap:.25rem}
-  .result:not([data-zoom]) .res-art {width:100%;height:auto;max-height:100%}
-  .result:not([data-zoom]) .res-details {grid-template-columns:1fr;gap:.18rem}
-  .result:not([data-zoom]) .res-tier {font-size:.7rem}
-  .result:not([data-zoom]) :is(#zoom,#overhead) {top:-2.19rem;background:#fff5dd}
+  /* PC・横長画面では縦の余白が詰まるため、絶対配置の見出し・結果ボタン・形目盛りの重なりを防ぐ（縦画面390×844には非適用）。 */
+  #intro {overflow-y:auto;touch-action:pan-y}
+  .intro-hero {grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;column-gap:.5rem;padding:.35rem 5% .45rem 6%}
+  .intro-copy {position:static;grid-column:2;grid-row:1/3;align-self:center;justify-self:end}
+  .intro-copy h1 {font-size:clamp(1.2rem,3.6dvh,1.7rem)}
+  .intro-copy p {font-size:max(10px,.62rem)}
+  #glaze-sample {grid-column:1;grid-row:1;margin:0 0 .3rem;max-width:86%;height:100%;max-height:min(14rem,26dvh)}
+  #glaze-hint {grid-column:1;grid-row:2}
+  .result {--res-head-h:max(34px,2.05rem);gap:.26rem;overflow-y:auto;touch-action:pan-y}
+  .result > * {flex-shrink:0}
+  .result:not([data-zoom]) .res-title {min-height:var(--res-head-h);padding:.12rem 4.6rem .16rem;font-size:.97rem}
+  .result:not([data-zoom]) .res-hero {flex:1 0 auto;min-height:fit-content;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:minmax(0,1fr);gap:.35rem}
+  .result:not([data-zoom]) .res-art {width:min(100%,22dvh,11rem);height:auto;max-height:100%}
+  .result:not([data-zoom]) .res-details {grid-template-columns:1fr;gap:.18rem;min-width:0}
+  .result:not([data-zoom]) .res-tier {font-size:max(10px,.7rem);flex-wrap:wrap}
+  .result:not([data-zoom]) :is(#zoom,#overhead) {top:calc(-1 * var(--res-head-h) - .26rem);min-height:var(--res-head-h);height:var(--res-head-h);padding:0 .5rem;font-size:.74rem;background:#fff5dd}
   .result:not([data-zoom]) .res-grade {width:2.36rem;font-size:1.32rem}
   .result:not([data-zoom]) .res-head h2 {font-size:.95rem}
-  .res-stats li,.res-steps li {padding-block:.21rem}
-  .intro-hero {padding-top:.3rem}
+  .res-stats li,.res-steps li {padding-block:.21rem;min-width:0;overflow-wrap:anywhere}
+  #res-family {white-space:normal}
+  #board[data-step=shape]:not([data-tier=easy]) .shape-scale {margin:1.3rem .9rem 1.35rem;padding-top:1.45rem}
+  #shape-marks li {top:0}
+  #shape-marks [data-goal]::before {top:-1.12rem}
+  .finishing {justify-content:center;gap:.3rem;overflow-y:auto;touch-action:pan-y}
+  .finishing > * {flex-shrink:0}
+  #punch {width:min(96%,38dvh)}
+  #finish-scene {max-height:36dvh}
 }
 @media (max-height:660px) or (min-aspect-ratio: 3/5) {
   #board {--pad-h:10.65rem}
-  .intro-choices {padding:.24rem .75rem .55rem}
+  .intro-choices {padding:.24rem .75rem .88rem}
   .tier-note {margin:.38rem 0 .52rem}
-  .intro-hero {gap:.25rem}
+  .intro-hero {gap:.25rem;padding-bottom:.45rem}
   .result {padding:.55rem .64rem .66rem}
-  .intro-choices {padding-bottom:.88rem}
-  #pattern-note {margin:.44rem 0 .7rem}
-  .intro-copy h1 {font-size:1.74rem}
-  .intro-copy {top:0;right:5%}
   .families {margin-bottom:.18rem}
   .families button {min-height:44px}
   #pattern-note {margin:.28rem 0 .5rem}
   #start {font-size:1.16rem}
   .patterns button {min-height:40px}
-  #glaze-sample {margin-bottom:5%}
-  .intro-hero {padding-bottom:.5rem}
-  .intro-copy p {font-size:.61rem}
   .coach {padding:.68rem 0 .5rem}
   #coach {font-size:1.38rem}
   .easy-shapes {padding:.62rem .46rem .71rem}
@@ -343,7 +353,7 @@ html[data-safe-frame] #viewport {padding:0}
   .easy-shapes button {min-height:4rem}
   .res-btns button {min-height:max(40px,3rem)}
   #finish-skip {min-height:40px}
-  .res-title {padding:.18rem 0 .32rem;font-size:.97rem}
+  .res-title {font-size:.97rem}
   .res-steps li {gap:0}
   .howto {padding:.7rem}
 }

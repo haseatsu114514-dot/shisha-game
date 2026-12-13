@@ -1,67 +1,62 @@
-/* 昇格の帯は工程アイコンの下、温度計より上。札の本来の拡縮とゲージに重ねない。 */
+/* 文字は札と同じ金属色。SS以上の紫と青緑は、文字を包む煙にだけ使う。 */
 .astra-promotion {
-  --light: #ffcf73; --glow: #ff913e; --shade: #6d2d1a;
+  --light:#ffde92; --gold:#ff9a2e; --smoke:#ed831a;
   position:absolute; inset:0 0 auto; height:calc(8.35 * var(--u));
   z-index:-1; color:var(--light); pointer-events:none;
 }
-.astra-promotion[data-grade=C] { --light:#b5f5ff; --glow:#6ce6ff; --shade:#164256; }
-.astra-promotion[data-grade=B] { --light:#ffceac; --glow:#ffa876; --shade:#753121; }
-.astra-promotion[data-grade=S] { --light:#fff490; --glow:#ffb822; --shade:#773008; }
+.astra-promotion[data-grade=C] { --light:#f8e7ca; --gold:#d09a62; --smoke:#b58e72; }
+.astra-promotion[data-grade=B] { --light:#ffe3bf; --gold:#fc994e; --smoke:#ec7434; }
+.astra-promotion[data-grade=S] { --light:#ffeaab; --gold:#ffaf42; --smoke:#ff9826; }
 .astra-promotion:is([data-grade=SS],[data-grade=SSS]) {
-  --light:#ffe9ab; --glow:#fc86ff; --shade:#672374;
+  --light:#ffe5a4; --gold:#ffad55; --smoke:#cb45ed;
 }
-.astra-promotion[data-grade=SSS] { --light:#fff3b1; --glow:#73faff; --shade:#882692; }
-.apr-orbit,.apr-halo,.apr-particles { position:absolute; inset:0; margin:auto; }
+.astra-promotion[data-grade=SSS] { --smoke:#ab37f4; }
+.astra-promotion[data-grade=SSS] .apr-trail { filter:drop-shadow(0 0 3px #37eccc); }
+.apr-halo,.apr-particles { position:absolute; inset:0; margin:auto; }
 .apr-halo {
-  width:128%; height:140%; left:-14%;
-  background:radial-gradient(ellipse, var(--glow), transparent 68%); opacity:.6;
+  width:148%; height:130%; left:-24%; opacity:.65;
+  background:radial-gradient(ellipse,#fff4cb33 10%,color-mix(in srgb,var(--smoke) 58%,transparent) 35%,transparent 68%);
 }
-.apr-orbit { width:95%; aspect-ratio:1; opacity:.68; }
-.apr-orbit svg { display:block; width:100%; }
+.apr-trail {
+  position:absolute; width:198%; right:0; bottom:0;
+  filter:drop-shadow(0 0 3px var(--smoke));
+}
+.apr-trail svg { display:block; width:100%; }
+.apr-banner {
+  position:absolute; right:85%; bottom:8%; width:123%; text-align:center;
+  background:radial-gradient(ellipse,#160a14 40%,transparent 72%);
+}
+.apr-banner span {
+  display:block; white-space:nowrap;
+  font:italic 900 calc(2.02 * var(--u))/1.34 Georgia,"Times New Roman",serif;
+  letter-spacing:.035em;
+  background:linear-gradient(112deg,transparent 37%,white 50%,transparent 63%) 100% 0/270% 100% no-repeat,
+    linear-gradient(#fff9dc 12%,var(--light) 32%,var(--gold) 50%,#fff7db 56%,var(--light) 68%,var(--gold) 86%);
+  background-clip:text; -webkit-background-clip:text; color:transparent;
+  filter:drop-shadow(0 1px #733314) drop-shadow(0 0 4px var(--smoke));
+}
 .apr-particles { width:0; height:0; }
 .apr-particles i {
   position:absolute; inset:0; margin:auto; width:var(--u); aspect-ratio:1; opacity:0;
-  background:radial-gradient(circle,white 15%, var(--light) 40%, var(--glow));
+  background:radial-gradient(circle,white 15%, var(--light) 40%, var(--gold));
   clip-path:polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%);
 }
 .apr-particles i:nth-child(3n) { width:calc(1.65 * var(--u)); }
-.apr-banner {
-  position:absolute; height:calc(3.35 * var(--u)); right:84%; bottom:-4%;
-  display:flex; align-items:center; padding:0 calc(1.9 * var(--u)); gap:calc(.65 * var(--u));
-  background:linear-gradient(100deg,transparent,var(--shade) 22%,#180e23fa 71%,transparent);
-  transform:skew(-12deg); white-space:nowrap;
-}
-.apr-banner::before,.apr-banner::after {
-  content:""; position:absolute; width:100%; height:1px; left:0; top:0;
-  background:linear-gradient(90deg,transparent,var(--glow) 25%,#fff4cd 60%,transparent);
-}
-.apr-banner::after { top:auto; bottom:0; }
-.apr-banner span {
-  font:900 calc(1.9 * var(--u))/1 Georgia,"Times New Roman",serif; letter-spacing:.055em;
-  color:var(--light); background:linear-gradient(#fff 22%,var(--light) 60%,var(--glow));
-  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-}
-.apr-banner b {
-  width:calc(1.32 * var(--u)); height:calc(1.65 * var(--u));
-  background:linear-gradient(#fff, var(--light) 55%,var(--glow));
-  clip-path:polygon(0 29%,50% 0,100% 29%,100% 53%,50% 25%,0 53%,0 75%,50% 46%,100% 75%,100% 100%,50% 72%,0 100%);
-}
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .astra-promotion {
     animation:apr-exit .26s calc(var(--hit) + .56s) ease-in forwards;
   }
   body:not(.reduce-shake) .apr-halo { animation:apr-ignite .64s var(--hit) both; }
-  body:not(.reduce-shake) .apr-orbit { animation:apr-focus var(--hit) cubic-bezier(.12,.61,.3,1) both, apr-ring .6s var(--hit) ease-out forwards; }
+  body:not(.reduce-shake) .apr-trail { animation:apr-draw .44s ease-out both; }
   body:not(.reduce-shake) .apr-banner { animation:apr-enter .26s cubic-bezier(.18,.78,.26,1.24) both; }
-  body:not(.reduce-shake) .apr-banner b { animation:apr-rise .45s var(--hit) both; }
+  body:not(.reduce-shake) .apr-banner span { animation:apr-shine .5s var(--hit) ease-out both; }
   body:not(.reduce-shake) .apr-particles i {
     animation:apr-ember .54s calc(var(--hit) + var(--lag)) cubic-bezier(.2,.72,.18,1) both;
   }
 }
-@keyframes apr-enter { from { translate:30% 0; opacity:0 } }
-@keyframes apr-rise { 0%,100% { translate:0 } 32% { translate:0 -26%; scale:1.22 } }
-@keyframes apr-focus { from { opacity:0; transform:scale(1.32) rotate(-110deg) } to {opacity:.8; transform:none} }
-@keyframes apr-ring { from { opacity:.8 } to { opacity:0; transform:rotate(42deg) scale(1.4) } }
+@keyframes apr-enter { from { translate:12% 25%; opacity:0 } }
+@keyframes apr-draw { from { clip-path:inset(0 0 0 100%); } to { clip-path:inset(0); } }
+@keyframes apr-shine { to { background-position:0 0,0 0; } }
 @keyframes apr-ignite { 0% { opacity:.45; scale:.8 } 15% { opacity:1; scale:1.18 } 100% { opacity:0; scale:1.33 } }
 @keyframes apr-ember {
   0% { transform:scale(.2); opacity:0 }

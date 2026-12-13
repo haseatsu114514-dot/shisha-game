@@ -4,7 +4,7 @@ import { suite, assertFits } from "./support.mjs";
 
 // Reward cards have a flat opaque paper background; reject unmeasured layers.
 async function cardContrasts(page) {
-  return page.locator(".gain-card.info .gc-top, .gain-card.info .gc-main, .gain-card.info .gc-sub, .gain-card.info .gc-badge").evaluateAll(nodes => {
+  return page.locator(".gain-card.info :is(.gc-top, .gc-main, .gc-sub, .gc-badge, .gc-points)").evaluateAll(nodes => {
     const rgb = css => css.match(/[\d.]+/g).map(Number);
     const lum = c => { const p = c.slice(0, 3).map(n => { n /= 255; return n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return p[0] * .2126 + p[1] * .7152 + p[2] * .0722; };
     return nodes.map(node => {
@@ -27,21 +27,27 @@ async function cardContrasts(page) {
 await suite("board-notification-visibility", async check => {
   for (const touch of [false, true]) {
     await check(touch ? "touch" : "desktop", async page => {
+      // 2枚のコントラストを同じ表示時刻で測る。低速な環境で測定の途中に退場させない。
+      await page.clock.install();
+      await page.clock.pauseAt(new Date(Date.now() + 5000));
       await page.evaluate(async () => {
         const core = await import("./js/core/state.js"), ui = await import("./js/core/ui.js");
         (await import("./js/core/ui-theme.js")).applyUiTheme("paper");
         const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 1, day: 3, slot: 1, money: 10000 });
-        (await import("./js/core/mastery-notice.js")).notifyMastery([{ id: "lemon", before: 1, level: 2 }]);
+        (await import("./js/core/mastery-notice.js")).notifyMastery([{ id: "lemon", before: 1, level: 2, delta: 2 }]);
         ui.gainCard({ kind: "info", badge: "葉", top: "FLAVOR", main: "レモンを手に入れた", sub: "在庫が50g増えた" });
         const hud = await import("./js/daily/hud.js"); hud.initHud({}); hud.showHud();
         window.visibilityTest = { core, ui };
       });
-      await page.locator(".gain-card.info").last().waitFor();
-      await page.waitForTimeout(650);
+      await page.clock.runFor(32);
+      // CSSのフェードはページの時計とは独立して進む。2枚とも不透明になってから測る。
+      await page.waitForFunction(() => {
+        const cards = document.querySelectorAll(".gain-card.info.show");
+        return cards.length === 2 && [...cards].every(card => getComputedStyle(card).opacity === "1");
+      });
       const cards = await cardContrasts(page);
-      // 熟練度カードは #3935 から「パッケージ絵＋星5段階」になり、札の文字（.gc-badge）は持たない。
-      // 小見出し（.gc-sub）は本 PR で「…が分かった」を出すようになったため持つ。
-      // 測る文字は 熟練度カードの gc-top・gc-main・gc-sub ＋ 通常カードの gc-badge・gc-top・gc-main・gc-sub の7つ。
+      // 熟練度は見出し・銘柄・加点、通常の札は絵文字・見出し・銘柄・補足の計7か所を測る。
+      assert.deepEqual(cards.filter(row => row.selector === "gc-points").map(row => row.text), ["+2P"]);
       assert.equal(cards.length, 7);
       assert.equal(await page.locator(".gain-card.mastery .gc-mastery-stars").isVisible(), true, "Mastery card shows its five-step stars");
       for (const row of cards) {
@@ -54,6 +60,7 @@ await suite("board-notification-visibility", async check => {
       await page.locator(".gain-card.info .gc-main").evaluateAll(nodes => nodes.forEach(n => n.style.removeProperty("color")));
       assert((await cardContrasts(page)).every(r => r.ratio >= 4.5));
       await page.screenshot({ path: `/tmp/paper-notifications-${touch ? "touch" : "desktop"}.png` });
+      await page.clock.resume();
       await page.evaluate(() => visibilityTest.ui.bannersIdle());
 
       // Buy a real flavor rather than injecting a lookalike toast.

@@ -220,7 +220,7 @@ export class Play {
   }
   declare(id) {
     const s = this.session;
-    if (!["ready", "power"].includes(this.phase) || this.sudden || this.pull.pulling) return;
+    if (this.phase !== "ready" || this.sudden || this.pull.pulling) return;
     if (id && !canCall(id, s.shots, s.rules.throws)) {
       this.advice.textContent = "この高さの青は宣言できません";
       return;
@@ -351,8 +351,9 @@ export class Play {
       `<span>${this.sudden ? "サドンデス" : versus || mode}</span><b>${this.sudden ? killPlaces[this.called] : `${this.index + 1} / ${count} 投`}</b>`;
     this.$(".slots").innerHTML = tiles(s.shots, count, !result && !cpu);
     const call = this.$(".call");
-    call.disabled = !["ready", "power"].includes(phase) || this.sudden || !available;
+    call.disabled = phase !== "ready" || this.sudden || !available;
     call.dataset.on = !!this.called;
+    call.title = phase !== "ready" && !this.sudden && available ? "宣言は構える前まで（構え直しで変更可）" : "";
     call.innerHTML = this.called
       ? icon("diamond") + killPlaces[this.called] + (this.sudden ? " 指定" : result ? " 宣言" : " 宣言中")
       : `キルショット <b>×${available ? left : 0}</b>`;

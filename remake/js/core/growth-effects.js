@@ -8,7 +8,7 @@ import { STAMINA_CONDITIONS } from "./condition.js";
 export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, leaf: .2, holesSeconds: 6, strain: .75,
   forecastRead: .15, bargain: .1, critical: 1.5, criticalCap: 3, momentum: 2, smokeRing: 1, afterglowSeconds: 3, afterglowSpeed: .65,
   // SBD154: 聞き上手＝通いの小会話の好感度に足す点、くじ運＝後ろ半分の上の賞が前半へ移る確率
-  listen: 2, kujiLuck: .5,
+  listen: 2, kujiLuck: .2,
   // SBD157（店番）: 仕事が早い＝シャッフルにかかる刻みに掛ける割合（2秒→1秒）、売り上手＝歩合に足すポイント、波に乗る＝フィーバーが広がる卓の数に足す数
   quickShuffle: .5, commission: 3, feverTables: 1 });
 const skillIds = new Set(SKILLS.map(s => s.id));
@@ -81,7 +81,7 @@ export function boardPerks(nodes = []) {
     // 極み（盤の基礎の複合効果）は SBD162 で無くした。能力のマス・色のマスは決まった一つの恩恵だけ
     const perk = SQUARE_PERKS[node.board].perks[node.perk];
     if (perk) {
-      const unit = Number(/\{([\d.]+)\}/.exec(perk.text)?.[1] || 0);
+      const unit = Number(perk.value ?? /\{([\d.]+)\}/.exec(perk.text)?.[1] ?? 0); // 効果量の正は data の value（文には数字を書かない）
       if (Object.hasOwn(sums, node.perk)) sums[node.perk] += unit * perkMultiplier(node);
     }
   }

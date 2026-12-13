@@ -129,7 +129,6 @@ function matchDialogue(name) {
   const opening = p.finalOnly ? source.branches?.final_votes : null;
   const body = opening ? [...opening, ...source.lines.slice(opening.length)] : source.lines;
   const lines = body.map((line, index) => {
-    if (index === 0 && !opening) return { ...line, text: "一度目の調整を終えた。まだ、全員に持ち点が残っている。" };
     if (index === body.length - 1) return { ...line, text: "二度目の調整へ。残りの葉と温度を確かめる。" };
     return line;
   });
@@ -417,7 +416,7 @@ async function renderDefeat(owner, variant = null) {
   await warmGameOver();
   if (!live(owner)) return;
   hud(owner, true); // MENU は SAVE/LOAD を残す。モーダル中は共通の時計と音が止まる。
-  // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
+  // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
   const root = buildGameOver({ context, variant, difficulty: retryAssistOffer(p),
     onRetry: level => perform(owner, async () => {
       if (!live(owner) || !root.isConnected || progress() !== p) return;

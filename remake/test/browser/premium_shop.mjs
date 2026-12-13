@@ -1,4 +1,4 @@
-// 柚ヶ谷店・東京店の機材タブに分類済み機材を並べ、詳細に同じ分類を出す。購入はSAVE/LOADでも保持する。
+// 各店の機材タブに発売済みの機材を並べ、詳細に同じ分類を出す。購入はSAVE/LOADでも保持する。
 // 炭は消耗品なので、どの店でも今の章までに出た炭を並べる（PRO の炭は第3章から新発売・COAL04〜05）。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
@@ -23,8 +23,8 @@ await suite("premium-shop", async check => {
     await page.evaluate(() => P.open({ branch: "widehanga" }));
     await page.locator('[data-tab="equip"]').click();
     const ids = await rowIds(page);
-    for (const id of ["kumogama_phunnel", "suyaki_hagal", "flat_charcoal", "cube_charcoal"]) assert(ids.includes(id), `${id} は柚ヶ谷店に並ぶ`);
-    for (const id of ["dense_flat_charcoal", "dense_cube_charcoal", "lotos_plus", "stand_stainless", "stand_walnut", "stand_custom", "pipe_middle", "home_rig_pro"]) {
+    for (const id of ["amber_amaburst", "frost_silicone", "flare_amaburst", "kumogama_phunnel", "suyaki_hagal", "flat_charcoal", "cube_charcoal"]) assert(ids.includes(id), `${id} は柚ヶ谷店に並ぶ`);
+    for (const id of ["moon_phunnel", "crown_lid", "dense_flat_charcoal", "dense_cube_charcoal", "lotos_plus", "stand_stainless", "stand_walnut", "stand_custom", "pipe_middle", "home_rig_pro"]) {
       assert(!ids.includes(id), `${id} は柚ヶ谷店に並ばない`);
     }
     assert.match(await page.locator('[data-test="detail-suyaki_hagal"] .shop-main b').innerText(), /^ストレートハガル$/);
@@ -48,8 +48,8 @@ await suite("premium-shop", async check => {
     await page.evaluate(() => P.open({ branch: "tokyo" }));
     await page.locator('[data-tab="equip"]').click();
     const ids = await rowIds(page);
-    for (const id of ["lotos_plus", "kumogama_phunnel", "dense_flat_charcoal", "dense_cube_charcoal"]) assert(ids.includes(id), `${id} は東京店に並ぶ`);
-    for (const id of ["stand_stainless", "stand_walnut", "stand_custom"]) assert(!ids.includes(id), `${id} は東京店に並ばない`);
+    for (const id of ["moon_phunnel", "crown_lid", "lotos_plus", "kumogama_phunnel", "dense_flat_charcoal", "dense_cube_charcoal"]) assert(ids.includes(id), `${id} は東京店に並ぶ`);
+    for (const id of ["obsidian_straight", "aurora_lotos", "celestial_phunnel", "stand_stainless", "stand_walnut", "stand_custom"]) assert(!ids.includes(id), `${id} は東京店に並ばない`);
     await tap(page, "detail-lotos_plus");
     assert.equal(await page.locator(".shop-detail .shop-detail-category").innerText(), "安定系");
     const guide = page.locator(".shop-detail .equipment-guide");
@@ -57,6 +57,31 @@ await suite("premium-shop", async check => {
     await guide.locator("summary").click();
     assert.match(await guide.innerText(), /仕上がり補正 \+2 → \+4/);
     await tap(page, "shop-detail-close");
+  });
+  await check("dubai-chapter4", async page => {
+    await setup(page, { chapter: 4 });
+    await page.evaluate(() => P.open({ branch: "dubai" }));
+    await page.locator('[data-tab="equip"]').click();
+    await tap(page, "detail-aurora_lotos");
+    assert.match(await page.locator(".shop-detail-price").innerText(), /40,000円.*買取 8,000円/);
+    const guide = page.locator(".shop-detail .equipment-guide");
+    await guide.locator("summary").click();
+    assert.match(await guide.innerText(), /仕上がり補正 \+2 → \+8/);
+    await tap(page, "shop-detail-close");
+    await tap(page, "detail-celestial_phunnel");
+    assert.equal(await page.locator(".shop-detail-category").innerText(), "ファンネル");
+    assert.match(await page.locator(".shop-detail-price").innerText(), /35,000円.*容量 19g.*買取 7,000円/);
+    assert.match(await guide.innerText(), /適温幅が18%広/);
+    await tap(page, "shop-detail-close");
+    const gear = ["aurora_lotos", "celestial_phunnel", "obsidian_straight"];
+    for (const id of gear) await tap(page, "buy-" + id);
+    await tap(page, "shop-checkout");
+    await page.locator('[data-test="detail-obsidian_straight"]').waitFor();
+    const saved = await page.evaluate(ids => {
+      P.core.load();
+      return [P.core.state.money, ...P.core.state.owned.filter(id => ids.includes(id)).sort()];
+    }, gear);
+    assert.deepEqual(saved, [391000, ...gear]);
   });
   await check("home-store-unchanged", async page => {
     await setup(page, { chapter: 5 });
@@ -66,7 +91,12 @@ await suite("premium-shop", async check => {
     const ids = await rowIds(page);
     const proCoals = ["dense_flat_charcoal", "dense_cube_charcoal"];
     for (const id of proCoals) assert(ids.includes(id), `${id} は第3章からどの店にも並ぶ`);
-    assert.equal(ids.filter(id => !proCoals.includes(id)).length, 8, "地元の1階の機材（PRO の炭のほか）は第1章の8点のまま");
-    assert(!ids.some(id => ["kumogama_phunnel", "lotos_plus", "stand_stainless", "stand_walnut", "stand_custom"].includes(id)));
+    assert.equal(ids.filter(id => !proCoals.includes(id)).length, 9, "地元の1階の機材（PRO の炭のほか）は第1章の9点のまま");
+    assert(!ids.some(id => ["kumogama_phunnel", "lotos_plus", "celestial_phunnel", "stand_stainless", "stand_walnut", "stand_custom"].includes(id)));
+    await tap(page, "detail-amber_amaburst");
+    assert.equal(await page.locator(".shop-detail-category").innerText(), "直熱系");
+    assert.match(await page.locator(".shop-detail-price").innerText(), /5,000円.*買取 1,000円/);
+    assert.match(await page.locator(".shop-detail .equipment-guide").innerText(), /熱安定\+2/);
+    await tap(page, "shop-detail-close");
   });
 });

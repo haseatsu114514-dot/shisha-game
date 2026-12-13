@@ -12,7 +12,7 @@ import { stageParked } from "../../core/portrait-mode.js";
 const byId = (id) => document.getElementById(id);
 
 // 場面ごとに、現行ステージの一番上に来ていてよい層（#stage の直下の id）。
-const EXPECTED_LAYERS = { vn: ["vn", "bg"], map: ["screen", "hud"], title: ["screen"], menu: ["screen", "hud"], dialog: ["modal"], sheet: ["modal"], log: ["vn"], shop: ["screen", "hud"] };
+const EXPECTED_LAYERS = { vn: ["vn", "bg"], map: ["screen", "hud"], title: ["screen"], menu: ["screen", "hud"], dialog: ["modal"], sheet: ["modal"], log: ["vn"], shop: ["screen", "hud"], chapterError: ["screen", "hud"] };
 // 場面ごとの確認点（ステージの幅・高さに対する割合）。HUD のボタンがある隅は避ける。
 const PROBES = {
   vn: [[0.5, 0.42], [0.3, 0.5], [0.7, 0.5], [0.5, 0.86]],
@@ -23,6 +23,7 @@ const PROBES = {
   sheet: [[0.5, 0.5]],
   log: [[0.5, 0.5]],
   shop: [[0.5, 0.5], [0.3, 0.6], [0.7, 0.4]],
+  chapterError: [[0.5, 0.5], [0.3, 0.6], [0.7, 0.4]],
 };
 // 演出の層（#fx）にあっても場面を止めない、短い効果。その場のレベルアップの札（.lvup・SBD122）と火種の粒・光も、押せない飾り。
 const FX_HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spark";
@@ -30,7 +31,8 @@ const FX_HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spar
 const FX_INTERACTIVE = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
 // 会話の層（#vn）に元からある部品。これ以外が足されている間は未対応として扱う。図解（.sd-diagram, #4583）は写せる。
-const VN_PARTS = ".vn-effect, .vn-cg, .vn-portraits, .vn-cutin-layer, .vn-box, .vn-choices, .vn-controls, .vn-log, .sd-diagram";
+// 香りの霞（.vn-scent）も、色と広がりだけの演出なので写せる（縦側の写しは talk.js の syncScent）。
+const VN_PARTS = ".vn-effect, .vn-cg, .vn-portraits, .vn-cutin-layer, .vn-box, .vn-choices, .vn-controls, .vn-log, .sd-diagram, .vn-scent";
 
 const NONE = Object.freeze({ kind: "none" }), GAP = Object.freeze({ kind: "gap" });
 
@@ -242,6 +244,10 @@ export function detectState(own = [], vertical = document.documentElement.datase
       scene = "menu"; // tonari の行動選びなど、ボタンが並ぶだけの画面（daily/tonari.js の .sub-menu）
     } else if (simpleCard(live)) {
       scene = "menu"; variant = live.matches("main.ch2-stop") ? "stop" : "card";
+    } else if (live.matches("main.ch2-error")) {
+      // 章の読み込み失敗画面（chapters/ch2.js）。カードだけを写し替えると大きさ・位置が変わるので、
+      // 元の 1280×720 の構図全体をそのまま縦で見せる（vertical.js の native 場面 chapterError）。
+      scene = "chapterError";
     } else if (live.matches("section.shop-paper") && !live.querySelector(SHEET_BLOCKERS)) {
       scene = "sheet"; variant = "shop"; // 店（daily/shop.js の入口と1階の売り場）はシートで写す
     } else if (live.matches(".end-screen") && !live.querySelector(SHEET_BLOCKERS)) {

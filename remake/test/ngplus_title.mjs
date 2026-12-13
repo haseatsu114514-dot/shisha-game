@@ -96,7 +96,7 @@ function makeFixture(opts = {}) {
   const document = { body: { dataset: { screen: "" } } };
   const screens = [];
   const modalCalls = [];
-  const calls = { startNextCycle: [], startNewGame: 0, smokeWipe: 0, titleStartFade: 0, newGame: 0, wipeSave: 0 };
+  const calls = { resume: [], startNextCycle: [], startNewGame: 0, smokeWipe: 0, titleStartFade: 0, newGame: 0, wipeSave: 0 };
   const el = makeEl();
   const difficultyForRun = function difficultyForRun() { return 0; };
   const modules = {
@@ -140,15 +140,19 @@ function makeFixture(opts = {}) {
     "./save-transfer.js": { fullscreenButton: () => null, openSaveTransfer: async () => {}, saveTransferRow: () => el("div") },
     "../chapters/ch1.js": { startNewGame: () => { calls.startNewGame++; }, resumeGame() {} },
     "../vn/engine.js": { clearLog() {} },
-    "./gallery.js": { openGallery: async () => {} },
     "./extra.js": { openExtra: async () => {}, extraPlayedNow: () => new Set() },
     "../core/extra-games.js": { extraUnlocked: () => false },
-    "./saves.js": { loadWithRecovery: async () => false, saveHeadline: () => "" },
+    "./gallery.js": { openGallery: async () => {} },
+    "./saves.js": {
+      loadWithRecovery: async ({ initialSlot }) => { calls.resume.push(initialSlot); return false; },
+      saveHeadline: (data) => data ? `DAY ${data.day}` : "",
+    },
     "./title-art.js": {
       pickTitleArt: () => ({ character: "sumi", file: "sumi.webp", url: "blob:sumi", ready: true }),
       prepareTitleArt: async (art) => art,
     },
     "../core/cycle-meta.js": {
+      CYCLE_META_KEY: "suien_remake_cycle",
       readCycleMeta: () => (typeof opts.meta === "function" ? opts.meta() : opts.meta ?? null),
       recordCycleStarted: () => {},
     },
@@ -222,52 +226,45 @@ const META = (over = {}) => ({
   assert.equal(meta.carryPackage.data.stats.technique, 55, "戻り値は複製で元を汚さない");
 }
 
-// ---------------------------------------------------------------- B. ボタンの表示条件
-{
-  // メタ層モジュール未着: 導線は出ない
-  const fx = makeFixture({ missing: ["../core/cycle-meta.js"] });
+// ---------------------------------------------------------------- B. 通常の続きとクリア後のデータ
+for (const meta of [null, META({ unlocked: false }), META({ carryPackage: null }), META()]) {
+  const fx = makeFixture({ meta });
   const title = await loadTitle(fx);
   title.showTitle();
-  await flush();
-  assert.equal(findByTest(fx.screens.at(-1).root, "title-next-cycle"), null);
-}
-{
-  // 未解放: 導線は出ない
-  const fx = makeFixture({ meta: { version: 1, unlocked: false, carryPackage: null } });
-  const title = await loadTitle(fx);
-  title.showTitle();
-  await flush();
-  assert.equal(findByTest(fx.screens.at(-1).root, "title-next-cycle"), null);
-}
-{
-  // 解放済み・パッケージあり: 周回数はパッケージ由来（fromCycle + 1）
-  const fx = makeFixture({ meta: META() });
-  const title = await loadTitle(fx);
-  title.showTitle();
-  await flush();
-  const btn = findByTest(fx.screens[0].root, "title-next-cycle");
-  assert.ok(btn, "解放済みでは最初の表示から周回ボタンがそろう");
-  assert.equal(findByClass(btn, "ti-ja").text, "3周目をはじめる");
-  // 並び順: NEW GAME の次
   const menu = findByClass(fx.screens.at(-1).root, "title-menu");
   assert.deepEqual(menu.children.map((b) => b.dataset.test),
-    ["title-new", "title-next-cycle", "title-continue", "title-gallery", "title-save-transfer", "title-config"]);
+    ["title-new", "title-continue", "title-gallery", "title-save-transfer", "title-config"]);
+  const btn = findByTest(menu, "title-continue");
+  assert.equal(!btn.disabled, !!title.startPackageFromMeta(meta), "セーブがない場合は有効なクリア記録だけで再開できる");
+  if (!btn.disabled) {
+    assert.match(findByClass(btn, "ti-note").text, /3周目へ/);
+    btn.onclick();
+    const { args, resolve } = fx.modalCalls[0];
+    assert.deepEqual(Array.from(args.options, o => o.test), ["continue-cleared", "continue-cancel"]);
+    resolve("cancel");
+    await flush();
+    assert.equal(fx.calls.resume.length + fx.calls.startNextCycle.length, 0);
+  }
 }
-{
-  // 解放済み・パッケージなし: ボタンは出るが開始できない
-  const fx = makeFixture({ meta: META({ carryPackage: null }) });
+for (const meta of [null, META({ carryPackage: null }), META()]) {
+  const save = { day: 8, chapter: 1 };
+  const fx = makeFixture({ meta, save });
   const title = await loadTitle(fx);
   title.showTitle();
+  findByTest(fx.screens.at(-1).root, "title-continue").onclick();
+  if (meta?.carryPackage) {
+    assert.equal(fx.calls.resume.length, 0, "未選択では読み込まない");
+    const { args, resolve } = fx.modalCalls[0];
+    assert.deepEqual(Array.from(args.options, o => o.test), ["continue-resume", "continue-cleared", "continue-cancel"]);
+    assert.equal(args.options[0].sub, "DAY 8から再開");
+    assert.equal(args.options[1].label, "クリア後のデータ");
+    assert.match(args.options[1].sub, /2周目.*3周目/);
+    resolve(args.options[0].value);
+  } else {
+    assert.equal(fx.modalCalls.length, 0, "クリア記録がなければすぐに再開");
+  }
   await flush();
-  const btn = findByTest(fx.screens.at(-1).root, "title-next-cycle");
-  assert.ok(btn);
-  assert.equal(findByClass(btn, "ti-ja").text, "次の周目をはじめる");
-  btn.onclick();
-  await flush();
-  assert.equal(fx.modalCalls.length, 1);
-  assert.ok(String(fx.modalCalls[0].args.body).includes("保存情報を確認できないため"));
-  fx.modalCalls[0].resolve(true);
-  await flush();
+  assert.equal(fx.calls.resume[0].data, save);
   assert.equal(fx.calls.startNextCycle.length, 0);
 }
 
@@ -288,7 +285,7 @@ const META = (over = {}) => ({
   const statsRow = fx.modalCalls[0].args.body.children.find(row => row.children.includes(statsInput));
   const [statsLabel, statsNote] = statsRow.children[0].children;
   assert.equal(statsLabel, "能力・経験値・心得の盤");
-  assert.match(statsNote.children[1], /引き継ぐと大会の相手も強くなります（第3・4章）/);
+  assert.equal(statsNote.children[1], "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。");
   itemsInput.checked = false;
   itemsInput.onchange({ target: itemsInput });
   fx.modalCalls[0].resolve(true);
@@ -396,17 +393,38 @@ const META = (over = {}) => ({
   const title = await loadTitle(fx);
   title.showTitle();
   await flush();
-  const btn = findByTest(fx.screens.at(-1).root, "title-next-cycle");
-  assert.ok(btn);
-  btn.onclick();
+  findByTest(fx.screens.at(-1).root, "title-continue").onclick();
+  const select = fx.modalCalls[0];
+  select.resolve(select.args.options.find(o => o.test === "continue-cleared").value);
   await flush();
-  assert.equal(fx.modalCalls.length, 1);
-  fx.modalCalls[0].resolve(true);
+  assert.equal(fx.modalCalls[1].args.title, "3周目をはじめる");
+  fx.modalCalls[1].resolve(true);
   await flush();
   assert.equal(fx.calls.startNextCycle.length, 1);
   assert.equal(fx.calls.newGame, 0, "周回開始で newGame() を呼ばない");
   assert.equal(fx.calls.wipeSave, 0, "周回開始で wipeSave() を呼ばない");
   assert.equal(fx.calls.startNewGame, 1, "作成済み state のまま opening へ");
+}
+
+{
+  // 確認中に別タブで同じ周回・同じ時刻のバックアップに入れ替わった場合も開始しない。
+  let meta = META();
+  const fx = makeFixture({ meta: () => meta, save: { day: 10, chapter: 2 } });
+  const title = await loadTitle(fx);
+  title.showTitle();
+  findByTest(fx.screens.at(-1).root, "title-continue").onclick();
+  fx.modalCalls[0].resolve("cleared");
+  await flush();
+  fx.modalCalls[1].resolve(true);
+  await flush();
+  meta = META();
+  meta.carryPackage.data.money++;
+  fx.modalCalls[2].resolve(true);
+  await flush();
+  assert.equal(fx.modalCalls[3].args.options[0].test, "cycle-changed-close");
+  fx.modalCalls[3].resolve(true);
+  await flush();
+  assert.equal(fx.calls.startNextCycle.length, 0);
 }
 
 // ---------------------------------------------------------------- E. NEW GAME の上書き確認は範囲を明示する（#2444 item6）

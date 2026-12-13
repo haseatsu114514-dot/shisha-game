@@ -165,6 +165,7 @@ await suite("ch3-tournament", async check => {
     await page.locator(t("defeat")).waitFor();
     assert.equal(await page.locator(".bench,.result-card").count(), 0);
     await page.locator(t("retry")).click();
+    await page.locator('[data-test="retry-assist-no"]').click();
     await page.locator(t("ready")).waitFor();
     assert.equal((await get(page)).flags._ch3_tournament.losses, 1);
   });
@@ -293,7 +294,8 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.tournament.lastRank, before.tournament.lastRank);
     assert.equal(state.tournament.lastTotal, before.tournament.lastTotal);
     assert.equal(state.flags._ch3_cleared, undefined, "Post-win Tokyo scenes still remain");
-    assert.equal(state.money, before.money + 150000, "Chapter 3 prize is paid once on the win");
+    assert.match(await page.locator(t("prize")).textContent(), /優勝賞金 200,000円/);
+    assert.equal(state.money, before.money + 200000, "Chapter 3 prize is paid once on the win");
     assert.deepEqual(state.lovers, before.lovers);
     await page.locator(t("aftermath")).click();
     const aftermath = scene => `[data-test="ch3-aftermath-scene"][data-scene="${scene}"]`;
@@ -401,6 +403,7 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.flags._ch3_japan_first_representative, undefined);
     assert.equal(state.flags._ch3_tournament.losses, 1);
     await page.locator(t("retry")).click();
+    await page.locator('[data-test="retry-assist-no"]').click();
     await page.locator(t("ready")).waitFor();
     await page.locator(t("craft-start")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch3_tournament.attempts === 2);
@@ -410,14 +413,14 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.flags._ch3_tournament.voted, 0);
     assert.equal(state.flags._ch3_tournament_won, undefined);
   }, { reducedMotion: "reduce" });
-  await check("third-loss-assist-sets-starting-craft-condition", async page => {
+  await check("first-loss-assist-sets-starting-craft-condition", async page => {
     await seed(page);
     await page.locator(t("entry")).waitFor();
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const model = await import("./js/chapters/ch3-tournament-state.js");
       const p = model.tournamentProgress(core.state);
-      p.stage = "defeat"; p.attempts = 3; p.losses = 2; p.lastLossAttempt = 2; p.failure = "burnt";
+      p.stage = "defeat"; p.attempts = 1; p.losses = 0; p.lastLossAttempt = 0; p.failure = "burnt";
       p.entry = model.resources(core.state); p.entry.stamina = 25; core.state.stamina = 25;
       (await import("./js/craft/session.js")).craftTest.auto = null;
       core.save();
@@ -428,7 +431,7 @@ await suite("ch3-tournament", async check => {
     await page.locator('[data-test="retry-assist-yes"]').click();
     await page.locator(t("ready")).waitFor();
     await page.locator(t("craft-start")).click();
-    await page.waitForFunction(() => window.__remake.state.flags._ch3_tournament.attempts === 4);
+    await page.waitForFunction(() => window.__remake.state.flags._ch3_tournament.attempts === 2);
     const value = await get(page), p = value.flags._ch3_tournament;
     const maximum = await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina());
     assert.equal(value.stamina, maximum);

@@ -1,6 +1,7 @@
 // タイトルのコレクション。見たCG・受取写真と、章クリアで開く採用済み漫画。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
+import { svg } from "../core/transition-kit.js";
 import { DB, cgUrl, cgThumbUrl, realName } from "../core/data.js";
 import { layers, loadingNotice, toast } from "../core/ui.js";
 import { withLoadingNotice } from "../core/module-loading.js";
@@ -220,6 +221,22 @@ export function openAwards() {
   });
 }
 
+const GALLERY_ICONS = {
+  still: "M3 6H29V26H3Z M3 22L11 14L18 21L22 17L29 24 M24 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
+  cheki: "M8 5H28V30H8Z M11 8H25V23H11Z M5 25L2 3L22 1 M13 21L17 17L20 20L22 18L25 21",
+  purikura: "M9 2H23V30H9Z M9 11H23M9 20H23 M16 9L13 6Q13 3 16 5Q19 3 19 6Z M14 15H18M16 13V17 M14 25H18",
+  comic: "M16 8Q10 4 2 6V26Q10 24 16 28Q22 24 30 26V6Q22 4 16 8V28 M6 11L12 12M20 12L26 11",
+  awards: "M8 4H24V11Q24 19 16 21Q8 19 8 11Z M8 7H3Q3 16 10 16 M24 7H29Q29 16 22 16 M16 21V27M10 28H22",
+  character: "M22 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M5 28Q5 20 16 20Q27 20 27 28Z",
+  close: "M7 7L25 25M7 25L25 7",
+  prev: "M20 6L10 16L20 26", next: "M12 6L22 16L12 26",
+};
+function galleryIcon(name) {
+  return svg("svg", { viewBox: "0 0 32 32", width: "1.3em", height: "1.3em", "aria-hidden": "true", class: "gal-icon", fill: "none",
+    stroke: "currentColor", "stroke-width": "1.7", "stroke-linejoin": "round", "stroke-linecap": "round" },
+  [svg("path", { d: GALLERY_ICONS[name] })]);
+}
+
 // 未解放の絵を出さず、元の札にある種別とヒントだけを集計する。
 function lockedGalleryGroups(items) {
   const groups = [];
@@ -232,14 +249,17 @@ function lockedGalleryGroups(items) {
       hints.set(hint, (hints.get(hint) || 0) + 1);
     }
     const summary = el("summary", [
-      el("i.gal-lock-art", { "aria-hidden": "true" }),
+      el("i.gal-lock-art", { "aria-hidden": "true" }, [galleryIcon(kind)]),
       el("span.gal-lock-label", [el("strong", { text: name }), el("small", { text: "解放のヒント" })]),
       el("span.gal-lock-count", { text: `未解放 ${locked.length}${kind === "comic" ? "話" : "枚"}` }),
     ]);
     const rows = Array.from(hints, ([hint, count]) => el("li", [
       el("span", { text: hint }), el("b", { text: `×${count}` }),
     ]));
-    groups.push(el("details.gal-lock-group", { dataset: { kind } }, [summary, el("ul", rows)]));
+    groups.push(el("details.gal-lock-group", { dataset: { kind }, ontoggle: e => {
+      // 画面下端で開いても、見出しと最初のヒントを一緒に読める位置へ。
+      if (e.target.open) e.target.scrollIntoView({ block: "nearest" });
+    } }, [summary, el("ul", rows)]));
   }
   return groups;
 }
@@ -259,27 +279,33 @@ export function openGallery() {
   const stats = galleryStats(entries);
   const announceComplete = shouldAnnounceCompletion(stats, progress);
   if (announceComplete) markCompletionAnnounced();
-  const fraction = s => `${s.unlocked} / ${s.total}（${s.rate}%）`;
-  // 中身が1つも無い札（採用前の漫画）は「0/0」でなく「準備中」と読ませる
-  const tabCount = s => s.total === 0 ? "準備中" : `${s.unlocked}/${s.total}`;
   return new Promise(resolve => {
     let tab = "all", closed = false, active = null, page = 0, trigger = null, showAuto = false;
     let observer;
     let cancelImageLoad = null;
-    const count = el("span.gal-count");
+    // 収集率の対象はスチルと漫画。各タブでは写真も含め、実際に並ぶ件数を示す。
+    const characterLabel = el("span", { text: "キャラ別" });
+    const character = el("select", { "aria-label": "キャラ別に絞り込む", dataset: { test: "gallery-character" },
+      onchange: () => { render(); SE.select(); } }, [
+      el("option", { value: "", text: "すべてのキャラ" }),
+      ...Object.entries(CHAR_LABELS).map(([char, name]) => {
+        const s = stats.byChar[char];
+        return el("option", { value: char, text: s.total ? `${name}　収集率 ${s.rate}%（${s.unlocked}/${s.total}）` : name });
+      }),
+    ]);
+    const characters = el("label.gal-characters", [galleryIcon("character"), characterLabel, character]);
+    const rate = el("strong.gal-rate");
+    const fraction = el("span");
+    const meter = el("i.gal-meter", { "aria-hidden": "true" });
     const collection = el("div.gal-collection", [
-      el("strong.gal-rate", { text: `収集率 ${stats.rate}%（${stats.unlocked}/${stats.total}）` }),
+      el("div.gal-progress", { "aria-live": "polite" }, [rate, fraction, meter]),
+      characters,
       stats.total > 0 && stats.rate === 100 ? el("span.gal-complete", { text: "★コンプリート" }) : null,
       announceComplete ? el("span.gal-complete-notice", { text: "収集率100%を達成しました" }) : null,
     ]);
-    const characters = el("div.gal-characters", { "aria-label": "キャラ別収集率" },
-      Object.entries(CHAR_LABELS).filter(([char]) => stats.byChar[char].total > 0).map(([char, label]) => {
-        const s = stats.byChar[char];
-        return el("span", { text: `${label} ${s.unlocked}/${s.total}（${s.rate}%）` });
-      }));
     const recordedRoutes = Object.entries(progress.routeRecords);
-    const routes = recordedRoutes.length ? el("section.gal-route-records", { "aria-label": "ルート記録" }, [
-      el("h3", { text: "ルート記録" }),
+    const routes = recordedRoutes.length ? el("details.gal-route-records", [
+      el("summary", { text: `ルート記録　${recordedRoutes.length}人` }),
       ...recordedRoutes.map(([char, record]) => el("div.gal-route-record", [
         // 収集率の行に無い恋人（ひより・サメちゃん・ヌール等）も、内部IDではなく名前で出す
         el("strong", { text: Object.hasOwn(CHAR_LABELS, char) ? CHAR_LABELS[char] : photoName(char) }),
@@ -289,23 +315,29 @@ export function openGallery() {
       ])),
     ]) : null;
     const grid = el("div.gal-grid", { id: "gallery-items", role: "tabpanel" });
-    const note = el("p.gal-note", { text: "見た一枚や受け取った写真が残ります。漫画は章クリアで解放。" });
+    const note = el("p.gal-note", ["見た一枚や受け取った写真が残ります。", el("span", { text: "漫画は章クリアで解放。" })]);
     const tools = el("div.gal-viewer-tools");
     const content = el("div.gal-viewer-content");
+    const position = el("span", { "aria-live": "polite" });
+    const nav = el("div.gal-viewer-nav", [
+      el("button", { dataset: { test: "gallery-prev" }, onclick: () => step(-1) }, [galleryIcon("prev"), "前の作品"]),
+      position,
+      el("button", { dataset: { test: "gallery-next" }, onclick: () => step(1) }, ["次の作品", galleryIcon("next")]),
+    ]);
     const viewer = el("div.gal-viewer", { role: "dialog", "aria-modal": "true", "aria-label": "作品の閲覧", onclick: e => {
-      // ページ送りで押したボタンが置換されても、元のイベント経路を使う。
-      if (!e.composedPath().includes(tools) && !e.target.closest(".gal-comic-scroll")) closeViewer();
-    } }, [tools, content]);
-    const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "gallery-close" }, onclick: () => close() });
+      if (content.contains(e.target) && !e.target.closest(".gal-comic-scroll")) closeViewer();
+    } }, [tools, content, nav]);
+    const closeButton = el("button.gal-close", { dataset: { test: "gallery-close" }, onclick: () => close() }, [galleryIcon("close"), "閉じる"]);
     const tabs = el("div.gal-tabs", { role: "tablist", "aria-label": "コレクションの種類" }, GALLERY_TABS.map(([kind, name]) =>
-      // 札は「名前 解放数/総数」だけ（割合は札の title と上の収集率で読む）。5枚の札が横1列に収まり、押せる大きさを保つ
-      el("button.gal-tab", { text: `${name} ${tabCount(kind === "all" ? stats : stats.byKind[kind])}`, title: fraction(kind === "all" ? stats : stats.byKind[kind]), role: "tab", "aria-controls": "gallery-items", "aria-selected": kind === tab ? "true" : "false",
-        dataset: { kind, test: "gallery-tab-" + kind }, onclick: () => { tab = kind; render(); SE.select(); } })));
+      el("button.gal-tab", { role: "tab", id: "gallery-tab-" + kind, "aria-controls": "gallery-items",
+        dataset: { kind, test: "gallery-tab-" + kind }, onclick: () => { tab = kind; render(); SE.select(); } },
+      [name, " ", el("small")])));
     // 作品とアワード（#4619）の切り替え。アワードは一覧を開いた時の記録で描く
     let view = "works", awardsPanel = null;
-    const works = [tabs, characters, routes, grid, note, collection, count].filter(Boolean);
-    const switchButton = (id, text) => el("button", { type: "button", text, "aria-pressed": String(id === view),
-      dataset: { view: id, test: "gallery-view-" + id }, onclick: () => setView(id) });
+    const works = [collection, tabs, grid];
+    const switchButton = (id, text) => el("button", { type: "button", "aria-pressed": String(id === view),
+      dataset: { view: id, test: "gallery-view-" + id }, onclick: () => setView(id) },
+    [galleryIcon(id === "works" ? "still" : "awards"), text]);
     const viewSwitch = el("div.gal-switch", { role: "group", "aria-label": "表示する記録" }, [
       switchButton("works", "作品"), switchButton("awards", `アワード ${awardCount.earned}/${awardCount.total}`),
     ]);
@@ -318,14 +350,15 @@ export function openGallery() {
       if (awardsPanel) awardsPanel.hidden = view !== "awards";
       SE.select();
     }
-    const box = el("div.gal", [
-      el("div.gal-head", [el("h2", { text: "GALLERY" }), collection, count, closeButton]), viewSwitch, tabs, characters, routes, grid, note,
+    const box = el("div.gal", { role: "dialog", "aria-modal": "true", "aria-label": "ギャラリー" }, [
+      el("div.gal-head", [el("h2", ["GALLERY", el("small", { text: "ギャラリー" })]), closeButton]), viewSwitch, ...works,
     ]);
-    const overlay = el("div.gal-overlay", [box, viewer]);
+    const overlay = el("div.gal-overlay.gal-album", [box, viewer]);
     function closeViewer() {
       cancelImageLoad?.();
       active = null; content.replaceChildren(); tools.replaceChildren();
-      viewer.classList.remove("show");
+      viewer.classList.remove("show"); box.inert = false;
+      trigger?.scrollIntoView({ block: "nearest" });
       trigger?.focus({ preventScroll: true }); SE.cancel();
     }
     function close() {
@@ -339,10 +372,22 @@ export function openGallery() {
     function onKey(e) {
       if (e.key === "Tab") {
         const root = active ? viewer : box;
-        const nodes = [...root.querySelectorAll("button:not(:disabled), summary, [tabindex='0']")].filter(n => n.getClientRects().length);
+        const nodes = [...root.querySelectorAll("button:not(:disabled):not([tabindex='-1']), select:not(:disabled), summary, [tabindex='0']")].filter(n => n.getClientRects().length);
         const first = nodes[0], last = nodes.at(-1);
         if (first && (!root.contains(document.activeElement) || e.shiftKey && document.activeElement === first || !e.shiftKey && document.activeElement === last)) {
           e.preventDefault(); (e.shiftKey ? last : first).focus();
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const direction = e.key === "ArrowLeft" ? -1 : 1;
+        if (active && active.kind !== "comic") {
+          e.preventDefault(); step(direction);
+        } else if (!active && tabs.contains(e.target)) {
+          e.preventDefault();
+          const buttons = [...tabs.children];
+          const target = buttons[(buttons.indexOf(e.target) + direction + buttons.length) % buttons.length];
+          target.focus(); target.click();
         }
         return;
       }
@@ -382,9 +427,30 @@ export function openGallery() {
         onHide: notice.onHide,
       });
     }
+    let visible = [];
+    function step(direction) {
+      if (!active || visible.length < 2) return;
+      const index = (visible.indexOf(active) + direction + visible.length) % visible.length;
+      show(visible[index], grid.querySelectorAll("button.gal-cell")[index]);
+    }
+    // 漫画はページ内のスクロールと拡大を優先する。複数指の操作では送らない。
+    let swipe = null;
+    content.addEventListener("touchstart", e => {
+      swipe = active?.kind !== "comic" && e.touches.length === 1 ? e.touches[0] : null;
+    }, { passive: true });
+    content.addEventListener("touchend", e => {
+      if (!swipe) return;
+      const dx = e.changedTouches[0].clientX - swipe.clientX;
+      const dy = e.changedTouches[0].clientY - swipe.clientY;
+      swipe = null;
+      if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) step(dx > 0 ? -1 : 1);
+    }, { passive: true });
     function show(entry, button) {
       if (!entry.unlocked || closed) return;
       active = entry; page = 0; trigger = button; showAuto = false;
+      nav.hidden = visible.length < 2;
+      position.textContent = `${visible.indexOf(active) + 1} / ${visible.length}`;
+      box.inert = true;
       viewer.classList.add("show"); drawViewer(); SE.select();
     }
     function drawViewer() {
@@ -417,7 +483,8 @@ export function openGallery() {
           controls.splice(1, 0, el("button.btn", { text: "自分の落書きを見る", dataset: { test: "gallery-doodle-own" }, onclick: () => { showAuto = false; drawViewer(); } }));
         }
       }
-      tools.replaceChildren(...controls); back.focus({ preventScroll: true });
+      tools.replaceChildren(...controls);
+      if (!nav.contains(document.activeElement)) back.focus({ preventScroll: true });
     }
     function thumbnail(url) {
       return el("img", { src: url, alt: "", loading: "lazy", onerror: e => {
@@ -425,12 +492,35 @@ export function openGallery() {
       } });
     }
     function render() {
-      const items = entries.filter(entry => tab === "all" || entry.kind === tab);
-      count.textContent = fraction(tab === "all" ? stats : stats.byKind[tab]);
-      tabs.querySelectorAll("button").forEach(button => button.setAttribute("aria-selected", String(button.dataset.kind === tab)));
+      const char = character.value;
+      characterLabel.textContent = CHAR_LABELS[char] || "キャラ別";
+      characters.classList.toggle("filtered", Boolean(char));
+      const current = stats.byChar[char] || stats;
+      rate.textContent = `収集率 ${current.rate}%`;
+      fraction.textContent = `${stats.byKind.comic.total ? "スチル・漫画" : "スチル"} ${current.unlocked} / ${current.total}`;
+      meter.style.setProperty("--rate", current.rate + "%");
+      const filtered = entries.filter(entry => {
+        const guest = entry.photo?.people[1];
+        const person = entry.char || (Object.hasOwn(CHAR_LABELS, guest) ? guest : "other");
+        return !char || person === char;
+      });
+      const byKind = kind => kind === "all" ? filtered : filtered.filter(entry => entry.kind === kind);
+      const items = byKind(tab);
+      visible = items.filter(entry => entry.unlocked);
+      for (const button of tabs.children) {
+        const kind = button.dataset.kind;
+        const group = byKind(kind);
+        const pending = kind === "comic" && !stats.byKind.comic.total;
+        button.querySelector("small").textContent = group.length ? `${group.filter(e => e.unlocked).length}/${group.length}`
+          : pending ? "準備中" : "対象なし";
+        button.setAttribute("aria-selected", String(kind === tab));
+        button.tabIndex = kind === tab ? 0 : -1;
+      }
       grid.dataset.kind = tab;
+      grid.setAttribute("aria-labelledby", "gallery-tab-" + tab);
+      grid.scrollTop = 0;
       const groupLocked = document.documentElement.dataset.look === "vertical";
-      const cells = groupLocked ? items.filter(entry => entry.unlocked) : items;
+      const cells = groupLocked ? visible : items;
       grid.replaceChildren(...cells.map(entry => {
         if (!entry.unlocked) return el("div.gal-cell.locked", [
           el("span", { text: "？？？" }), galleryHint(entry) ? el("small", { text: galleryHint(entry) }) : null,
@@ -451,8 +541,18 @@ export function openGallery() {
         button.append(el("span.gal-caption", { text: entry.title }));
         return button;
       }));
-      if (groupLocked) grid.append(...lockedGalleryGroups(items));
-      if (!items.length) grid.append(el("p.gal-empty", { text: tab === "comic" ? "漫画は準備中です。" : "物語で出会った一枚が、ここに並びます。" }));
+      if (routes && tab === "all" && !char) grid.prepend(routes);
+      if (!items.length) {
+        const pending = tab === "comic" && !stats.byKind.comic.total;
+        grid.append(el("p.gal-empty", { text: pending ? "漫画は準備中です。" : "該当する作品はありません。" }));
+        if (!pending && char) grid.append(el("button.gal-reset", { text: "絞り込みを解除", onclick: () => {
+          character.value = ""; render(); character.focus(); SE.select();
+        } }));
+      } else {
+        if (!visible.length) grid.append(note);
+        if (groupLocked) grid.append(...lockedGalleryGroups(items));
+        if (visible.length) grid.append(note);
+      }
     }
     render(); layers.modal.replaceChildren(overlay); layers.modal.classList.add("show");
     document.addEventListener("keydown", onKey);

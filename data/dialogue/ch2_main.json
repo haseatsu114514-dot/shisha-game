@@ -1873,20 +1873,14 @@
     },
     {
       "dialogue_id": "ch2_samechan_tasting_seats",
+      "comment": "DAY9の試煙会（#4688）。SHISHARKの開店前日。第2章の店先で先に会っていれば顔見知りとして話しかけ、会っていなければここで通称を聞いて知り合い、最後にLIMEを交わす（#5293）。この夜を読み終えた翌日から店に通える（core/affinity-stages.js の shisharkOpen）。",
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "受付を抜けると、客席の端でサメちゃんが椅子と椅子の間に拳を入れていた。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "何してるんですか、サメちゃん"
-        },
-        {
-          "type": "set_flag",
-          "flag": "_samechan_nickname_known"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_samechan_nickname_known",
+          "next_true": "met_intro",
+          "next_false": "new_intro"
         },
         {
           "speaker": "samechan",
@@ -1941,7 +1935,7 @@
         {
           "speaker": "samechan",
           "face": "normal",
-          "text": "わしは王の側近じゃ。陸ではSHISHARKの店主をしておる"
+          "text": "わしは王の側近じゃ。陸では、明日開くSHISHARKの店主をしておる"
         },
         {
           "speaker": "sensu",
@@ -1992,9 +1986,112 @@
           "speaker": "samechan",
           "face": "smile",
           "text": "よかろう。引き受けるぞ。四台とも、最後の調整まで吸わせてもらうからのう"
+        },
+        {
+          "type": "condition",
+          "condition_type": "contact",
+          "char_id": "samechan",
+          "next_false": "new_outro"
         }
       ],
       "branches": {
+        "met_intro": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "受付を抜けると、客席の端でサメちゃんが椅子と椅子の間に拳を入れていた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "何してるんですか、サメちゃん"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_samechan_nickname_known"
+          }
+        ],
+        "new_intro": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "受付を抜けると、客席の端で、サメのフードを被った女性が椅子と椅子の間に拳を入れていた。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "右手のサメのパペットまで、真剣な顔で椅子の背をのぞき込んでいる。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "あの、何を測ってるんですか？"
+          },
+          {
+            "speaker": "samechan",
+            "face": "surprise",
+            "text": "む。……お主、見ておったのか"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "すみません。tonariのはじめです。お名前を聞いても？"
+          },
+          {
+            "speaker": "samechan",
+            "face": "serious",
+            "text": "名などというものは、王国では重要ではないのじゃ"
+          },
+          {
+            "speaker": "samechan",
+            "face": "normal",
+            "text": "強いていうなら、サメちゃんと呼ばれておる"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_samechan_nickname_known"
+          }
+        ],
+        "new_outro": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "千須会長が席を離れると、サメちゃんは俺の方へ向き直った。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺、その県大会に出るんです"
+          },
+          {
+            "speaker": "samechan",
+            "face": "surprise",
+            "text": "なんと、出場者であったか。では審査席から、お主の一台を吸うことになるのう"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "のう、LIMEを交換せんか。店が開いたら、客の目で一度見てほしいのじゃ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "ぜひ。開いたら、客として座りに来ます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "連絡先を交換すると、アカウント名には、サメの絵文字（🦈）だけが出ていた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_lime_contact_samechan"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_met_samechan"
+          }
+        ],
         "elbow_ask": [
           {
             "speaker": "hajime",

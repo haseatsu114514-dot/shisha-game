@@ -12,9 +12,11 @@ const openPanel = async page => {
 await suite("debug-tools", async check => {
   await check("minigames-start-directly-without-writing-normal-save", async page => {
     const games = [
-      ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "desert-ride"], ["desert-naru", "desert-ride"],
+      ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "sandboard-frame"],
       ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
-      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"], ["floor", "tonari-floor-intro"],
+      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"],
+      ["floor-first", "tonari-floor-coach"], ["floor", "tonari-floor-intro"], ["floor-vertical", "vt-floor"],
+      ["slot", "reel-lamp"], ["kuji", "kuji-row-g1000"],
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     for (const [id, screen] of games) {
@@ -29,11 +31,10 @@ await suite("debug-tools", async check => {
       assert.equal(await close.isVisible(), false, `${id}: no return button is overlaid on the game`);
       assert.equal(await close.evaluate(node => node.parentElement.dataset.test), "debug-panel");
       assert.match(await page.locator(t("debug-toggle")).innerText(), /終了/, "the visible toggle tells how to exit");
-      // 砂丘: メニューからなるとも勝負できる（なるは段の札の4枚目・DSR107）。「なると勝負」はメニューを通さず、なるとの本番から始まる（2026-11-25）
-      if (id === "desert") await page.locator(`${t("desert-tier-naru")}:not([disabled])`).waitFor({ timeout: 30000 });
-      if (id === "desert-naru") {
-        await page.waitForFunction(() => document.querySelector('[data-test="desert-ride"]')?.dataset.phase === "run" && window.__desertRide?.raceWith === "naru", null, { timeout: 60000 });
-        assert.equal(await page.locator(t("desert-ride")).getAttribute("data-rival"), "naru");
+      // サンドボード: 新アプリのメニューで、なるの札（EX）が最初から押せる（デバッグでは全段解放＋なると直接対戦できる）
+      if (id === "desert") {
+        const frame = page.frameLocator(t("sandboard-frame"));
+        await frame.locator('[data-do="naru"]').waitFor({ timeout: 30000 });
       }
       if (id === "trpg") {
         // 物語は、開いた本をめくって選ぶ（TRP11）。「世界一普通の一台」の頁を開いてから遊ぶ
@@ -50,6 +51,11 @@ await suite("debug-tools", async check => {
         if (appeared === "guide") await page.locator(t("activity-tutorial-skip")).click();
         else await vnSkip.click();
         await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
+      }
+      if (id === "floor-first") {
+        // はじめては本編初回と同じくチュートリアルから始まり、終える／飛ばすと level: 0 の通常営業へ繋がる
+        await page.locator(t("tonari-floor-coach-skip")).click();
+        await page.locator(t("tonari-floor-intro")).waitFor({ timeout: 30000 });
       }
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), '{"debugSentinel":true}', id);
       await page.locator(t("debug-toggle")).focus();
@@ -80,7 +86,7 @@ await suite("debug-tools", async check => {
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     await openPanel(page);
     assert.deepEqual(await page.locator('[data-test^="debug-minigame-floor"]').allInnerTexts(),
-      ["フロア営業（はじめて）", "フロア営業（いつもの夜）", "フロア営業（満席の日）"]);
+      ["フロア営業（はじめて）", "フロア営業（いつもの夜）", "フロア営業（満席の日）", "フロア営業（縦画面）"]);
     // 実時間では進めず、検査の側から刻みを送る
     await page.evaluate(async () => { const view = await import("./js/daily/tonari-floor-view.js"); view.floorTest.manual = true; window.floorView = view; });
     await page.locator(t("debug-minigame-floor-full")).click();
@@ -539,7 +545,7 @@ await suite("debug-tools", async check => {
   await check("minigames-stop-title-bgm-and-restore-on-close", page => verifyTitleBgmLifecycle(page, [
     ["axe", "axe-game", "bgm_axe"],
     ["camel", "camel-game", null],
-    ["desert", "desert-ride", null],
+    ["desert", "sandboard-frame", null],
     ["dj-1", "dj-frame", null],
   ]));
 
@@ -661,16 +667,14 @@ await suite("debug-tools", async check => {
     await camelMusic.dispose();
     await waitTitleRestored();
 
-    // DESERT RIDE: starts bgm_ethnic12 in practice and restores title when leaving via its own buttons.
+    // サンドボード: 新アプリ（iframe）ではタイトルBGMが止まり、「砂丘を下りる」で戻るとタイトルBGMが復帰する。
     await openPanel(page);
     await page.locator(t("debug-minigame-desert")).click();
-    await page.locator(t("desert-practice")).click();
-    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_ethnic12"
-      && window.__bgmElements.some(a => a.src.startsWith("blob:") && !a.paused && a.volume > 0));
+    const sandFrame = page.frameLocator(t("sandboard-frame"));
+    await sandFrame.locator('[data-do="practice"]').waitFor({ timeout: 30000 });
     await waitTitleStopped();
-    await page.locator(t("desert-quit")).click();
-    await page.locator(t("desert-quit-confirm")).click();
-    await page.locator(t("desert-leave")).click();
+    await sandFrame.locator('[data-do="exit"]').click();
+    await page.locator(t("sandboard-frame")).waitFor({ state: "detached" });
     await waitTitleRestored();
 
     // DJ: starts its own WebAudio deck inside the iframe without title BGM and restores title on #exit.

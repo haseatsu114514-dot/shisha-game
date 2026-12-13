@@ -22,6 +22,11 @@ export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced =
   const article = (title, text) => el("section.rule-article", [el("h3", { text: title }), el("p", { text })]);
   const judging = chapter === 1 ? [ch1Judging()] : laterJudging(chapter, guestAnnounced);
   const legacyScore = chapter === 1 && judging[0] === "一台の総合点で順位を決める。";
+  const craft = { 2: state?.flags?._ch2_tournament, 3: state?.flags?._ch3_tournament, 4: state?.flags?._ch4?.match }[chapter]?.craft;
+  if (judging && !legacyScore && (!craft || craft.tastingVersion === 1)) {
+    if (chapter === 4) judging[0] += "提供以降の工程点は4人の重みを平均して計算する。";
+    judging[0] += "提供からは工程の出来が8割、各審査員の試喫が2割。香り・味わい・煙・吸い心地・持ちを確かめる。味は十分に出ればよく、調整で熱を戻せば挽回できる。";
+  }
   const summary = legacyScore ? judging[0] : chapter === 1
     ? ch1JudgingSummary()
     : finalOnlyMatch(chapterMatch(chapter), chapter) ? FINAL_ONLY_SUMMARY : "準備・提供・二度の調整で投票。総得票で順位が決まる。";

@@ -178,18 +178,9 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
     linear-gradient(90deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 30% 70%, rgba(255, 255, 255, .18)), rgba(170, 118, 62, .9);
   box-shadow: 0 0 0 1px rgba(74, 45, 23, .3); animation: tt-tape 1.2s ease-in both; }
 @keyframes tt-tape { 0%, 18% { transform: none; opacity: 1; } 38% { transform: translateY(-106%) rotate(-4deg); opacity: 1; } 39%, 100% { transform: translateY(-106%); opacity: 0; } }
-.tt-intro-card { --tt-to-x: -473px; --tt-to-y: -261px; position: absolute; left: 50%; top: 46%; z-index: 3; animation: tt-intro-card 1.2s cubic-bezier(.3, .7, .3, 1) both; }
-.tt-intro-card .tt-logo { position: relative; left: auto; top: auto; }
-@keyframes tt-intro-card {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(-5deg); }
-  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.78) rotate(2deg); }
-  20%, 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.62) rotate(0); }
-  86% { opacity: 1; transform: translate(calc(-50% + var(--tt-to-x)), calc(-50% + var(--tt-to-y))) scale(1); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--tt-to-x)), calc(-50% + var(--tt-to-y))) scale(1); }
-}
-/* 左上の札は、真ん中の題が収まる時に現れる */
-.tetsuko-time[data-intro="1"] > .tt-logo { animation: tt-logo-in .24s ease-out .9s both; }
-@keyframes tt-logo-in { from { opacity: 0; } }
+/* 開くふたの奥から題の札を一度だけ見せる（二重表示・ロゴ同士の重なりを起こさない） */
+.tetsuko-time[data-intro="1"] > .tt-logo { animation: tt-logo-in .35s ease-out .48s both; }
+@keyframes tt-logo-in { from { opacity: 0; transform: translateY(10px) scale(.96); } }
 
 /* ---- スマホ横持ちのサイズ（#2842・#2729・#4131 基準へ拡大）。本編では #stage が --k で縮む（html[data-density="phone"]）ので、そのぶんを戻す。
    PC（1280×720 等、data-density なし）の見た目は変えない。

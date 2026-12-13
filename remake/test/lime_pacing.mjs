@@ -420,4 +420,25 @@ for (const id of ["tsumugi", "minto"]) {
   phone.deliverMorning();
   assert.deepEqual(s.inbox.filter(i => i.msg.sender === id).map(i => i.msg.accept_event), [`date_${id}`]);
 }
+// #5266: ヌールの夕日の約束があっても、修羅場が未解決の間は人物欄で告白を予告しない（保留中と出す）。
+{
+  const { relationshipStatus } = await import("../js/daily/relationship-status.js");
+  const s = core.newGame();
+  Object.assign(s, { chapter: 5, phase: "daily", day: 71, slot: 0, money: 99999 });
+  Object.assign(s.flags, { _elapsed_calendar: true, _ch2_region: "dubai", _ch5: { startDay: 66, stage: 2, part: "free" } });
+  contact(s, "noor");
+  s.finales.noor = { route: "romance", day: 40, chapter: 4 };
+  s.romanceChoices = { bond_q1_noor: { char: "noor", value: 1 }, bond_q2_noor: { char: "noor", value: 1 } };
+  s.affinity.noor = PTS[5];
+  const open = relationshipStatus("noor");
+  assert.equal(open.label, "告白を選べる", "約束が有効なら従来どおり告白を案内する");
+  assert.match(open.hint, /ツアー代なし/);
+  s.flags._story_shuraba_unresolved = true;
+  const held = relationshipStatus("noor");
+  assert.equal(held.label, "夕日の約束は保留中");
+  assert.equal(held.hint, "今は砂丘で競走だけできる。まず、あの日のことを話し直そう");
+  delete s.flags._story_shuraba_unresolved;
+  assert.equal(relationshipStatus("noor").label, "告白を選べる", "話し直した後は約束の案内に戻る");
+  console.log("[LM12] PASS noor sunset promise held while shuraba unresolved (#5266)");
+}
 console.log("[lime pacing] PASS");

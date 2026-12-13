@@ -2,13 +2,15 @@
 import { DB, loadConfessionDialogue } from "../core/data.js";
 import { state } from "../core/state.js";
 import { affinityLevel, affinityGateWaiting } from "../core/stats.js";
-import { bondQuestion, bondFinale, BOND_FINALES, questionVisitDue, finaleDue, finaleHeart, settledFriend, finaleReachable, beforeTokyoDeparture } from "./bonds.js";
+import { bondQuestion, bondFinale, BOND_FINALES, questionVisitDue, finaleDue, finaleHeart, settledFriend, finaleReachable, beforeTokyoDeparture,
+  hiyoriQuestionReady } from "./bonds.js";
 import { romanceRouteOpen, romanceRouteEligible, confessionHeld } from "./romance.js";
 import { chapterTalkDue, afterChapterVisitDue, naruRiftActive, hasContact } from "./spots.js";
 import { bondAfterNext } from "../core/bond-after.js";
 import { dubaiTripStatus } from "../chapters/ch5-travel.js";
 import { noorCallId } from "../chapters/ch5-noor-calls.js";
-import { hiyoriFinaleReady } from "../core/hiyori-route.js";
+import { hiyoriFinaleReady, hiyoriEventStatus } from "../core/hiyori-route.js";
+import { shisharkOpen } from "../core/affinity-stages.js";
 
 const meetingPlace = {
   sumi: "tonari", tsumugi: "tonari", naru: "KEMURIYA", adam: "EDEN",
@@ -47,6 +49,7 @@ function finaleHint(id) {
   }
   if (finaleDue(id)) {
     if (id === "sumi") return "昼からtonariのシフトに入ると、閉店後に話せる。";
+    if (id === "hiyori" && state.chapter === 5) return HIYORI_CH5_SEAT + "、特別なイベントへ。";
     if (afterChapterVisitDue(id) || chapterTalkDue(id)) return `${meetingPlace[id]}で、まず今の章の話を聞こう。`;
     if (def.invite) return "LIMEの私的な約束で、特別なイベントへ。";
     return `${def.night ? "夜、" : "次に"}${meetingPlace[id] || "いつもの場所"}で会うと、特別なイベントへ。`;
@@ -142,8 +145,14 @@ function friendHint(id) {
 }
 
 // 第5章では昔の来店イベントを読めない通い店もある。期限後に古い問いや告白を案内しない。
-const pastRoute = id => state.chapter >= 4 && ["ageha", "mashiro"].includes(id)
-  || state.chapter === 5 && ["rio", "samechan", "hiyori", "master_hookah"].includes(id);
+// 凛想とサメちゃんは第5章も店で続きを読める（RMC02）。
+// あげはは第5章のMELTY PUFFで、♥3の問いと告白の続きを読める（RMC03。chapters/ch5-shops.js）。
+// ましろは第5章の東京の mukai で、問い・締めくくり・休日のお茶の続きを読める（RMC05。chapters/ch5-tokyo.js）。
+// ひよりは、tonariで再会した後なら、第5章の夜のtonariの相席で続きを読める（RMC04。daily/hiyori.js の hiyoriChapterFiveStep）。
+// 再会より前も、スミさんの話・地元の夜の店の相席・スミさんのLIMEから再会へ進める（RMC06。daily/hiyori.js の hiyoriShopLocation）。
+const pastRoute = id => state.chapter === 4 && ["ageha", "mashiro"].includes(id)
+  || state.chapter === 5 && id === "master_hookah";
+const HIYORI_CH5_SEAT = "夜のtonariで「ひよりと相席する」と";
 
 /** 好感度と恋愛の方向、成立済みの関係を分けて案内する（読み取り専用）。 */
 export function relationshipStatus(id) {
@@ -151,8 +160,16 @@ export function relationshipStatus(id) {
   if (settledFriend(id)) return summary("friend", id === "sheikh" ? "友達・手紙で交流" : "友達", friendHint(id));
   if (confessionStatusOpen(id)) {
     const wait = state.finales?.[id]?.waitUntil ?? (!state.flags._confession_due || state.flags._confession_due === id ? state.flags._confession_wait : 0);
-    if (id === "mashiro") return summary("romance", "告白を選べる", "寄り道から、休日にましろの部屋でお茶をする日へ。");
-    if (id === "noor") return summary("romance", "告白を選べる", "次の砂丘（ツアー代なし）で、滑ったあとの夕日の時間へ。");
+    if (id === "mashiro") return summary("romance", "告白を選べる", state.chapter === 5
+      ? "東京のmukaiで「ましろちゃんと話す」と、休日にましろの部屋でお茶をする日へ。"
+      : "寄り道から、休日にましろの部屋でお茶をする日へ。");
+    if (id === "noor") {
+      // 修羅場が未解決の間は砂丘の招待が無効（ch4-desert-progress.js の noorConfessionWaiting）で告白へ進めない。
+      // 約束の有無と実行可否を分け、保留中は告白も無料も予告しない（#5266）。
+      if (state.flags._story_shuraba_unresolved)
+        return summary("romance", "夕日の約束は保留中", "今は砂丘で競走だけできる。まず、あの日のことを話し直そう");
+      return summary("romance", "告白を選べる", "次の砂丘（ツアー代なし）で、滑ったあとの夕日の時間へ。");
+    }
     // 出発前の準備・東京・ドバイでは帰り道の告白を始めない（romance.js の confessionHeld・IR33）
     return summary("romance", "告白を選べる", confessionHeld()
       ? "出発前と遠出のあいだは胸にしまっておく。帰ってから、夜の帰り道で伝えられる。"
@@ -173,13 +190,13 @@ export function relationshipStatus(id) {
   if (friend || romance) {
     // あげは（#1988・#2023）: 恋愛ルートで♥5なら、締めくくりの有無にかかわらず帰郷後の再会の翌日に本人から言葉がある。
     const agehaWords = id === "ageha" && romance && lv >= 5 && (state.chapter >= 3 && !beforeTokyoDeparture() || !!state.finales?.[id]);
-    if (state.chapter === 5 && id !== "noor" && !state.finales?.[id] && romance)
-      return summary("friend", "友人ルート", `今から迎える節目では友達になる。${finaleHint(id)}`);
-    const hint = agehaWords ? (state.chapter >= 3 ? "帰郷してMELTY PUFFを訪ねた翌日に、本人の言葉を聞ける。"
+    const hint = agehaWords ? (state.chapter === 5 ? "MELTY PUFFに通えば、帰り際に本人の言葉を聞ける。"
+        : state.chapter >= 3 ? "帰郷してMELTY PUFFを訪ねた翌日に、本人の言葉を聞ける。"
         : "県大会のあとも、店に通う約束は続く。本人の言葉は、そのあとで。")
       : state.finales?.[id] ? "相手との大切な交流を見届けた。"
       : id === "hiyori" && !bondFinale(id)?.gift ? "ひよりとの交流を続けよう。関係の続きは、これからの物語で。"
-      : id === "hiyori" && !hiyoriFinaleReady() ? "まだ聞いていないひよりの話を進めよう。斧投げや仕事の話を見届けてから、次の節目へ。"
+      : id === "hiyori" && !hiyoriFinaleReady() ? (state.chapter === 5 ? HIYORI_CH5_SEAT + "、まだ聞いていない話の続きを読める。"
+        : "まだ聞いていないひよりの話を進めよう。斧投げや仕事の話を見届けてから、次の節目へ。")
       : id === "ageha" ? (lv >= 5 && (state.chapter === 2 || beforeTokyoDeparture()) ? finaleHint(id) : "")
       : lv >= 5 ? finaleHint(id)
       : ""; // ♥5までの道のりと贈り物の説明は全体ガイドにまとめ、各人の行では直近の思い出を前に出す
@@ -191,23 +208,30 @@ export function relationshipStatus(id) {
   // 後発キャラは現在の物語の範囲で案内し、未接続の告白を約束しない。
   if (id === "hiyori") {
     if (lv >= 3 && affinityGateWaiting(id)) return summary("choice", "スミさんとの再会待ち", "スミさんのLIMEを読んで、夜のtonariで再会しよう。");
+    // 第5章のtonariでの再会より前（RMC06）。スミさんにまだ話していなければtonariで、話した後は地元の夜の店で相席する
+    if (state.chapter === 5 && !state.flags._hiyori_tonari_return_done) return summary("neutral", "交流中",
+      hiyoriEventStatus("sumi_message") === "ready" ? "tonariで「スミさんと話す」と、ひよりの話を聞ける。" : "夜の地元の店で、仕事帰りのひよりと相席できることがある。");
     const q = bondQuestion(id);
     const script = DB.dialogues[q?.dialogue];
     if (!script?.lines?.length || script.metadata?.preview_only) {
       return summary("neutral", "交流中", "スミさんやひよりとの交流を、少しずつ深めよう。");
     }
   }
-  if (id === "samechan" && (state.chapter || 1) < 2) {
-    return summary("neutral", "交流中", "今はLIMEで連絡を取り合える。SHISHARKでの交流は第2章から。");
+  if (id === "samechan" && !shisharkOpen(state)) {
+    return summary("neutral", "交流中", "今はLIMEで連絡を取り合える。SHISHARKは第2章の試煙会の次の日に開く。");
   }
 
+  // あげはの第5章の問いは、MELTY PUFFの台本を読み込む前から案内する（RMC03）
+  if (id === "ageha" && state.chapter === 5) return lv >= 3
+    ? summary("choice", "関係を考える会話待ち", "MELTY PUFFに通うと、恋愛・友情の方向を選べる。")
+    : summary("neutral", "交流中", "");
   const question = bondQuestion(id);
   const canChoose = !!DB.dialogues[question?.dialogue] || id === "samechan" && !!DB.dialogues.samechan_shop_bond_question;
-  if (canChoose && state.chapter === 5 && id !== "noor" && lv >= 3)
-    return summary("friend", "友人ルート", `今から迎える節目では友達になる。${finaleHint(id)}`);
   if (canChoose) {
     if (lv < 3) return summary("neutral", "交流中", ""); // ♥3の節目の説明は全体ガイドに集約
-    const hint = questionVisitDue(id)
+    const hint = id === "hiyori" && state.chapter === 5
+      ? HIYORI_CH5_SEAT + (hiyoriQuestionReady() ? "、恋愛・友情の方向を選べる。" : "、まだ聞いていない話の続きを読める。")
+      : questionVisitDue(id)
       ? `次に${meetingPlace[id] || "いつもの場所"}で会うと、恋愛・友情の方向を選べる。`
       : id === "minto" ? "私服で会うLIMEの約束を進めると、恋愛・友情を選ぶ会話へ。"
       : "相手の話を進めると、恋愛・友情を選ぶ会話へ。";

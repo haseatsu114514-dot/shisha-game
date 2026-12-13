@@ -1,17 +1,82 @@
 // 半円の帯と針は、本編の成功帯・虹に届く範囲・針位置を表示する。
-import { el } from "../../../core/util.js";
+import { clamp, el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
-import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
+import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
 import { RUNAWAY_ALERT_MS } from "../../../craft/runaway-cells.js";
+import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
 
-import { meterHtml, meterNeedle, meterViewBox, portraitTools } from "./art.js";
+import { meterHtml, portraitTools } from "./art.js";
 
-const SERVE_LABEL = "提供";
 // 暴走マスの知らせは、マスが決まった時に数秒（RUNAWAY_ALERT_MS）だけ出して消す（ずっとは出さない。2026-12-09 オーナー指示）。
 // 説明の間はまだマスが決まっていないので出さない（「暴走マス 0個」と出ていた）
 const RUNAWAY_ALERT_FADE_MS = 500;
+
+// art.js の meterHtml と中心 (100,100)、半径 60〜92 を共有。
+const DIAL_BOX = "-1 -2 202 114";
+const dialXY = (at, r) => [(100 - r * Math.cos(Math.PI * at)).toFixed(2), (100 - r * Math.sin(Math.PI * at)).toFixed(2)];
+const dialArc = r => `M${dialXY(0, r)}A${r} ${r} 0 0 1 ${dialXY(1, r)}`;
+const dialTicks = (n, start, end) => Array.from({ length: n + 1 }, (_, i) =>
+  `M${dialXY(i / n, start)}L${dialXY(i / n, end)}`).join("");
+
+function dialFaceHtml() {
+  return `<svg viewBox="${DIAL_BOX}" class="vtc-pull-face" aria-hidden="true">
+    <defs>
+      <radialGradient id="vtc-pull-night" cx=".5" cy="1" r=".98"><stop stop-color="#484460"/><stop offset=".62" stop-color="#16182a"/><stop offset="1" stop-color="#111020"/></radialGradient>
+      <linearGradient id="vtc-pull-gilt"><stop stop-color="#8a6347"/><stop offset=".23" stop-color="#fff9ca"/><stop offset=".57" stop-color="#bf874a"/><stop offset=".82" stop-color="#ffe7ad"/><stop offset="1" stop-color="#865237"/></linearGradient>
+      ${pullRainbowGradient("vtc-pull-prism")}
+    </defs>
+    <path fill="url(#vtc-pull-night)" stroke="url(#vtc-pull-gilt)" d="${dialArc(99)}v11h-198Z"/>
+    <g fill="none" stroke="url(#vtc-pull-gilt)" stroke-width=".5">
+      <path d="${[97, 60, 57, 43, 41].map(dialArc).join("")}" opacity=".8"/>
+      <path d="${dialTicks(PULL_DIAL_CELLS, 92, 96)}${dialTicks(PULL_DIAL_CELLS * 2, 94, 96)}"/>
+      <path d="${dialTicks(PULL_DIAL_CELLS, 45, 47)}" opacity=".7"/>
+      <path d="${dialTicks(4, 16, 38)}" opacity=".35"/>
+    </g>
+    <path class="vtc-pull-just" fill="none" stroke-width="2" stroke="#fff3cf"/>
+    <path class="vtc-pull-draw" fill="none" stroke-width="1.5" stroke-linecap="round" stroke="#ffd18a" pathLength="1" d="${dialArc(51)}"/>
+    <text x="100" y="78" text-anchor="middle" font-size="8.4" fill="#f1ddbd" stroke="#212035" stroke-width="2" paint-order="stroke">キープ</text>
+  </svg>`;
+}
+
+const DIAL_HAND = `<svg viewBox="${DIAL_BOX}">
+  <path d="M100 3L96 66L100 100L104 66Z" stroke="#211627" fill="#ffcf77" stroke-width=".8"/>
+  <path d="M100 5L98 67L100 86Z" fill="#fff5e0"/>
+  <path d="M100 38L96.5 44L100 50L103.5 44Z" fill="#ff846e" stroke="#352330" stroke-width=".6"/>
+</svg>`;
+
+const DIAL_GLASS = `<svg viewBox="${DIAL_BOX}" class="vtc-pull-glass" aria-hidden="true">
+  <circle cx="100" cy="100" r="10.5" stroke="#2b1a1f" fill="url(#vtc-pull-gilt)"/>
+  <circle cx="100" cy="100" r="7.4" fill="#171626"/>
+  <path fill="#ffce84" d="M100 93L102 98L106 100L102 102L100 107L98 102L94 100L98 98Z"/>
+  <g class="vtc-pull-aim"></g>
+</svg>`;
+
+// 本編が目盛りを差し替えた時だけ、虹の中心に印を追加。位置や幅の再判定は行わない。
+function decorateMeter(meter, dialWrap, gauge) {
+  if (!meter || !dialWrap) return;
+  meter.setAttribute("viewBox", DIAL_BOX);
+  const just = Array.from(dialWrap.querySelectorAll(".pg-just"), node => {
+    const { from, to } = node.dataset;
+    return `M${dialXY(from, 58.5)}A58.5 58.5 0 0 1 ${dialXY(to, 58.5)}`;
+  });
+  gauge.querySelector(".vtc-pull-just")?.setAttribute("d", just.join(""));
+  const aim = gauge.querySelector(".vtc-pull-aim");
+  if (!aim) return;
+  const [stop] = JSON.parse(dialWrap.dataset.rainbowStops || "[]");
+  if (!stop) { aim.replaceChildren(); return; }
+  const at = (stop[0] + stop[1]) / 2;
+  // 細い一マスでも全色が見えるよう、外周から内周へ虹を渡す。
+  const gradient = meter.querySelector("#vtc-pull-rainbow");
+  const [x1, y1] = dialXY(at, 92), [x2, y2] = dialXY(at, 60);
+  for (const [name, value] of Object.entries({ x1, y1, x2, y2 })) gradient?.setAttribute(name, value);
+  const [x, y] = dialXY(clamp(at, .075, .925), 49);
+  aim.innerHTML = `<path d="M${dialXY(at - .025, 55)}L${dialXY(at, 61)}L${dialXY(at + .025, 55)}Z" fill="white" stroke="#211627" stroke-width=".6"/>
+    <circle cx="${x}" cy="${y}" r="9.5" fill="url(#vtc-pull-prism)" stroke="#191523"/>
+    <circle cx="${x}" cy="${y}" r="7.2" fill="#191523"/>
+    <text x="${x}" y="${y}" dy=".35em" font-size="9" fill="#fff" text-anchor="middle">虹</text>`;
+}
 
 export const pullView = {
   id: "pull", step: "pull", intro: true,
@@ -23,23 +88,32 @@ export const pullView = {
   create() {
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
     // 調整を吸わずに戻した結果では、ホースをくわえた絵ではなく、炭焼きと同じトングを持つ立ち姿（stand）にする
-    const pic = el("div.vtc-pull-art", [["hold", "craft-pull-hajime"], ["rest", "craft-pull-hajime-exhale"], ["stand", "craft-coal-hajime"]].map(([pose, file]) =>
-      el("img." + pose, { src: new URL(`${file}.webp`, art).href, alt: "" })));
+    const pic = el("div.vtc-pull-art", [
+      el("div.vtc-pull-sky", { "aria-hidden": "true" }),
+      ...[["hold", "craft-pull-hajime"], ["rest", "craft-pull-hajime-exhale"], ["stand", "craft-coal-hajime"]].map(([pose, file]) =>
+        el("img." + pose, { src: new URL(`${file}.webp`, art).href, alt: "" })),
+    ]);
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
-    const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true",
-      html: `<svg viewBox="${meterViewBox}">${meterNeedle}</svg>` });
+    bands.firstElementChild?.setAttribute("viewBox", DIAL_BOX);
+    const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true", html: DIAL_HAND });
     const gauge = el("div.vtc-pull-dial", [bands, pointer]);
+    gauge.insertAdjacentHTML("afterbegin", dialFaceHtml());
+    gauge.insertAdjacentHTML("beforeend", DIAL_GLASS);
     const runawayAlert = el("div.vtc-runaway-alert", { role: "status", dataset: { test: "vt-pull-runaway-alert" } });
     const legend = el("div.vtc-pull-legend", [
-      el("span", { text: "左ほど強く下げる" }),
+      el("span", { text: "◀ 冷ます" }),
       el("span", { text: "キープ" }),
-      el("span", { text: "右ほど強く上げる" }),
+      el("span", { text: "温める ▶" }),
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
-    let leafSignature = "", bandSignature = "", needleObserver, sourceNeedle = null, shownCount;
-    let alertKey = "", alertTimers = [];
+    const statusWord = el("strong"), statusTarget = el("span.vtc-pull-target");
+    const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, statusTarget]);
+    const countNum = el("b");
+    const countBox = el("div.vtc-pull-count", ["吸った回数", countNum]);
+    let leafSignature = "", bandSignature = "", decoratedMeter = null, needleObserver, sourceNeedle = null, shownCount;
+    let alertKey = "", alertTimers = [], advice = "";
     const clearAlertTimers = () => { alertTimers.forEach(clearTimeout); alertTimers = []; };
     /** 被弾の数と決まった暴走マスの数が替わった時だけ出し直し、RUNAWAY_ALERT_MS 後に薄れて消える。 */
     function showRunawayAlert(hits, cells) {
@@ -55,7 +129,7 @@ export const pullView = {
         RUNAWAY_ALERT_MS + RUNAWAY_ALERT_FADE_MS));
     }
     const actions = el("div.vtc-pull-actions");
-    const ctrl = el("div.vtc-pull-controls", [legend, runawayAlert, gauge, life, actions]);
+    const ctrl = el("div.vtc-pull-controls", [legend, runawayAlert, gauge, life, status, countBox, actions]);
     let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
     let lastDeg = "";
     const rotatePointer = (at) => {
@@ -87,6 +161,10 @@ export const pullView = {
         endPose();
         clearAlertTimers();
         alertKey = "";
+        advice = "";
+        decoratedMeter = null;
+        delete ctrl.dataset.care;
+        delete ctrl.dataset.draw;
         layer?.destroy();
         layer = null;
         needleObserver?.disconnect();
@@ -98,8 +176,9 @@ export const pullView = {
         sourcePlay?.removeEventListener("pull-inhale", endPose);
       },
       coach(bench) {
-        const advice = sourcePlay?.dataset.lessonAdvice;
-        if (advice) return advice.replace("「提供する」", `「${SERVE_LABEL}」`);
+        const lesson = sourcePlay?.dataset.lessonAdvice;
+        if (lesson) return lesson;
+        if (advice) return advice;
         const tip = sourceDial?.parentElement?.dataset.rainbowTip;
         return tip || bench.querySelector(".bench-hint")?.textContent || "";
       },
@@ -108,7 +187,9 @@ export const pullView = {
         panel = next;
         const play = panel.querySelector(".pull-play");
         if (!play) return;
-        const unpulled = panel.dataset.step === "care" && !!panel.querySelector(":scope > .result-card")
+        const care = panel.dataset.step === "care";
+        setData(ctrl, "care", String(care));
+        const unpulled = care && !!panel.querySelector(":scope > .result-card")
           && play.querySelector(".pull-count")?.dataset.pulls === "0";
         if (pic.classList.contains("unpulled") !== unpulled) pic.classList.toggle("unpulled", unpulled);
         const dial = play.querySelector(".pull-dial > svg");
@@ -122,6 +203,7 @@ export const pullView = {
           play.addEventListener("pull-exhale", exhale);
           sourceDial = dial;
           bandSignature = "";
+          decoratedMeter = null;
           shownCount = undefined;
           needleObserver?.disconnect();
           if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
@@ -156,8 +238,9 @@ export const pullView = {
           });
           actions.replaceChildren(...buttons.map(item => item.button));
         }
+        const dialWrap = dial.parentElement;
         const bounds = [...dial.querySelectorAll(".pg-just")].flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
-        const { downEnd, keepEnd, rainbowStops, platinumStops, runawayCells, runawayDesign, cellCount } = dial.parentElement.dataset;
+        const { downEnd, keepEnd, rainbowStops, platinumStops, runawayCells, runawayDesign, cellCount } = dialWrap.dataset;
         const hits = Number(play.dataset.runawayHits || 0);
         showRunawayAlert(hits, JSON.parse(runawayCells || "[]").length);
         if (runawayDesign) gauge.dataset.runawayDesign = runawayDesign;
@@ -173,6 +256,11 @@ export const pullView = {
             runawayCells: runawayCells ? JSON.parse(runawayCells) : [],
             runawayDesign: runawayDesign || "a",
           });
+          decoratedMeter = null;
+        }
+        if (decoratedMeter !== bands.firstElementChild) {
+          decoratedMeter = bands.firstElementChild;
+          decorateMeter(decoratedMeter, dialWrap, gauge);
         }
         const leaves = play.querySelector(".leaf-icon");
         if (leaves) {
@@ -188,9 +276,37 @@ export const pullView = {
         }
         const pips = [...play.querySelectorAll(".pull-pip")];
         const count = pips.filter(pip => pip.classList.contains("on")).length;
+        const countEl = play.querySelector(".pull-count-num");
+        const completed = countEl ? (parseInt(countEl.textContent, 10) || 0) : count;
+        const limit = pips.length || 5;
+        const serveSource = play.querySelector('[data-test="pull-serve"]');
+        const minimum = Number(serveSource?.dataset.minPulls) || (care ? 1 : 2);
+        const remaining = minimum - completed;
+        const serveLabel = serveSource?.querySelector(".btn-label")?.firstChild?.textContent || (care ? "整え終える" : "提供する");
+        const readout = panel.querySelector(".pull-read");
+        const tone = readout?.dataset.tone || "";
+        const draw = play.querySelector(".pull-draw-status");
+        setText(countNum, `${completed} / ${limit}`);
+        setText(statusWord, readout?.textContent || "");
+        setData(statusWord, "tone", tone);
+        setText(statusTarget, remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
+        const drawState = play.dataset.draw || "";
+        if (ctrl.dataset.draw !== drawState) {
+          setData(ctrl, "draw", drawState);
+          ctrl.style.setProperty("--draw-duration", play.style.getPropertyValue("--draw-duration"));
+        }
+        if (play.dataset.lessonAdvice) advice = "";
+        else if (draw?.textContent) advice = draw.textContent;
+        else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
+        else if (remaining <= 0 && tone === "optimal") advice = `虹に届いた！「${serveLabel}」で仕上げよう`;
+        else if (tone === "attack") advice = "";
+        else if (dialWrap.dataset.rainbowStops) advice = "虹の星に針が来たら「吸う」を押そう";
+        else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
+        else if (tone === "hot" || tone === "danger") advice = "左の青で吸って、虹に近づけよう";
+        else advice = "";
         for (const { source, button, label, dots, kind } of buttons) {
           const text = source.querySelector(".btn-label")?.firstChild?.textContent || source.textContent;
-          setText(label, kind === "pull-stop" ? "吸う" : kind === "pull-serve" && panel.dataset.step === "pull" ? SERVE_LABEL : text);
+          setText(label, kind === "pull-stop" ? "吸う" : text);
           button.classList.toggle("lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
           button.classList.toggle("rainbow-finish", source.classList.contains("rainbow-finish"));
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));

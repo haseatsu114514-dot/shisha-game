@@ -4,6 +4,7 @@ import { DB } from "../core/data.js";
 import { pickFresh } from "../core/util.js";
 import { flavorFamily } from "../core/flavor-mastery.js";
 import { mixPercents } from "./mix-ratio.js";
+import { judgeTastingNote } from "./feedback.js";
 import { recordedTemperatureState, temperatureStateAtFinish } from "./temperature-records.js";
 import { temperatureBands } from "./temperature-model.js";
 import { CRAFT_GRADES } from "./rank-hud.js";
@@ -49,6 +50,15 @@ export function ballotFlavorComment(judge, mix, requiredFlavor) {
   return kind === "single"
     ? template.replaceAll("{base}", first.family === requiredFlavor ? "課題の葉" : first.category)
     : template.replaceAll("{blend}", describeBlend(leaves, requiredFlavor));
+}
+
+/** 投票の回は準備が1、試喫の回は準備が0。本人の重視回だけ、配合やランクに代えて感想を出す。 */
+export function ballotTastingComment(judge, round, craft, recipients, finalOnly = false) {
+  // 最後にだけ投票する試合では、提供や調整1回目を重視する人もここでその一口を振り返る。
+  const note = finalOnly && round === 4 ? judgeTastingNote(craft, judge) : judgeTastingNote(craft, judge, round - 1);
+  if (!note) return null;
+  // 好みどおりの吸い感をほめるのは実際に票を入れた時だけ。画面に出る最初の一文で完結させる。
+  return ballotDrawComment(judge, round, craft, recipients, finalOnly) || note.ballot;
 }
 
 export function ballotTemperatureComment(judge, round, craft) {

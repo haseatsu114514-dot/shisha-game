@@ -107,7 +107,7 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
     },
   };
   const context = vm.createContext({ console, structuredClone, DOMException });
-  // 実際の3敗判定/取消/所有者確認を使い、UIの選択だけを制御する。
+  // 実際の敗北数判定/取消/所有者確認を使い、UIの選択だけを制御する。
   const retry = new vm.SourceTextModule(retrySource, { context });
   // 救済の段（WIN13）は本物の段の計算を使う。
   const levelNames = Object.keys(assistLevel);
@@ -317,16 +317,16 @@ assert.equal(grownRetry.error,undefined);assert.equal(grownRetry.value.growth.xp
 assert(grownRetry.trace.some(item => String(item).startsWith("story:opening:")),"再挑戦は大会の最初からなので、開幕の掛け合いも読み直す");
 assert.equal(grownRetry.value.growth.earned,9,"再挑戦は順位の差分だけ。色の火種は完成後に一度、優勝の火種も一度");
 previewStorage.clear();
-// 版2の強化と同時に既存の操作補助を接続。明示的な3敗からだけ、次の一台に適用する。
+// 版2の強化と同時に既存の操作補助を接続。明示的な1敗目から、次の一台に適用する。
 {
   const failed = newState(); failed.chapter = 4; failed.phase = "tournament"; failed.stamina = 22;
   failed.flags._ch4_strategy = "sakura";
   failed.flags._ch4 = { part: "tournament", read: { ch4_tournament_start: true } };
-  match.chapterFourMatch(failed).history = [{ win: false }, { win: false }, { win: false }];
+  match.chapterFourMatch(failed).history = [{ win: false }];
   const yes = await run({ resume: structuredClone(failed), assistChoice: true });
   assert.equal(yes.error, undefined);
   assert.equal(yes.value.flags._ch4.match.craft.retryAssist, true);
-  assert.equal(yes.value.flags._ch4.match.craft.retryAssistLevel, 1, "3敗ではイージー");
+  assert.equal(yes.value.flags._ch4.match.craft.retryAssistLevel, 1, "1敗ではイージー");
   assert(yes.trace.includes("session-stamina:100"), "The accepted one-craft assist recovers stamina before creating its condition snapshot");
   assert.equal(yes.trace.filter(item => item === "コンティニュー").length, 1);
   const no = await run({ resume: structuredClone(failed), assistChoice: false });
@@ -356,7 +356,7 @@ previewStorage.clear();
   }
   assert(!continued.trace.includes("コンティニュー"), "SAVE/LOAD keeps the selected assist without asking again mid-craft");
   // コンティニュー画面で選んだ難易度（WIN14）は、制作の開始で問いを出さずに使い、一度で消える。
-  for (const [losses, picked, level] of [[6, 2, 2], [6, 1, 1], [6, 0, 0], [3, 2, 0]]) {
+  for (const [losses, picked, level] of [[1, 1, 1], [1, 0, 0], [6, 2, 2], [6, 1, 1], [6, 0, 0], [3, 2, 0]]) {
     const chosen = structuredClone(failed);
     match.chapterFourMatch(chosen).history = Array.from({ length: losses }, () => ({ win: false }));
     match.recordChapterFourRetryChoice(chosen, picked);
