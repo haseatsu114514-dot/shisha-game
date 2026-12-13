@@ -1,4 +1,5 @@
-import { playRewardCard } from "./reward-notice.js";
+import { meterBand, playRewardCard } from "./reward-notice.js";
+import { reducedMotion } from "../../daily/growth-fx.js";
 import { SE } from "../../core/audio.js";
 import { el } from "../../core/util.js";
 
@@ -10,46 +11,77 @@ function caption({ kind, level, levelUp, delta, hearts }) {
   return "仲が少し深まった";
 }
 
-/** 出入り・塗り・弾みは同じ要素のアニメーションで進める。 */
-export function playAffinityCard(host, notice, { compact = false, onEnd } = {}) {
-  const { kind, name, face, level, levelUp, delta, hearts, bell } = notice;
-  const pulse = kind === "affinity" && levelUp ? level - 1 : -1;
-  const row = el("span.vt-affinity-hearts", { role: "img", "aria-label": `好感度 ♥${level}` },
+function affinityTitle({ kind, level, levelUp, hearts }) {
+  if (kind === "relationship") return "LOVERS!!";
+  if (kind === "bond") return "BOND UP!!";
+  if (levelUp && level === hearts.to.length) return "AFFINITY MAX!!";
+  return hearts.from.every(fill => fill === 100) ? "AFFINITY" : "AFFINITY UP!!";
+}
+
+/** 一度に複数のハートにまたがる時も、元の塗りから順に増えた分だけを満たす。 */
+function heartMeter({ kind, level, hearts }, compact) {
+  const fillMs = 940;
+  const gains = hearts.to.map((to, i) => Math.max(0, to - hearts.from[i]));
+  const total = gains.reduce((sum, gain) => sum + gain, 0);
+  let filled = 0;
+  return el("span.vt-affinity-hearts", { role: "img", "aria-label": `好感度 ♥${level}` },
     hearts.to.map((to, i) => {
       const from = hearts.from[i];
+      const style = { "--from": `${from}%`, "--to": `${to}%` };
+      if (!compact && gains[i]) {
+        style["--fill-delay"] = `${fillMs * filled / total}ms`;
+        style["--fill-time"] = `${fillMs * gains[i] / total}ms`;
+        filled += gains[i];
+      }
+      const complete = kind === "affinity" && to === 100 && from < 100;
       return el("i.vt-affinity-heart", {
-        "aria-hidden": "true", class: i === pulse ? "pulse" : "",
-        style: { "--from": `${from}%`, "--to": `${to}%` },
-      }, to > from ? [el("b.vt-affinity-delta")] : []);
+        "aria-hidden": "true", class: complete ? "pulse" : "", style,
+      }, gains[i] ? [el("b.vt-affinity-delta")] : []);
     }));
+}
+
+export function playAffinityCard(host, notice, { compact = false, onEnd } = {}) {
+  const { kind, name, face, level, levelUp, delta, bell } = notice;
+  const row = heartMeter(notice, compact);
+  const portrait = el("span.vt-affinity-face", { "aria-hidden": "true" }, [
+    face ? el("img", { src: face, alt: "", draggable: "false" }) : [...name][0],
+  ]);
+  const message = caption(notice);
+  const special = kind === "relationship" || (kind === "affinity" && levelUp && level === notice.hearts.to.length);
+  // LIMEの短い通知は会話の幅に合わせ、段階が上がった場合は本編に戻ってから大きく出す。
   const card = el("div.vt-affinity-card", {
-    role: "status",
+    role: "status", class: compact ? "compact" : special ? "vt-ink-card special" : "vt-ink-card",
+    "aria-label": `${name} ${message}${kind === "affinity" && !levelUp ? ` 好感度 ♥${level}` : ""}`,
     dataset: { test: compact ? "vt-lime-affinity" : "vt-affinity", kind, rank: String(!!levelUp),
       ...(kind === "bond" ? { light: delta >= 3 ? "wide" : "small" } : {}) },
-  }, [
-    el("span.vt-affinity-face", { "aria-hidden": "true" }, [
-      face ? el("img", { src: face, alt: "", draggable: "false" }) : [...name][0],
-    ]),
+  }, compact ? [
+    portrait,
     el("div.vt-affinity-copy", [
       el("strong", { text: name }),
-      el("span.vt-affinity-caption", { text: caption(notice) }),
+      el("span.vt-affinity-caption", { text: message }),
     ]),
     row,
-  ]);
-  card.classList.toggle("compact", compact);
+  ] : [meterBand({
+    art: portrait, title: affinityTitle(notice), name, meter: row,
+    label: kind === "affinity" && levelUp ? `好感度 ♥${level}` : message,
+  })]);
   let chime = bell;
+  const ring = () => {
+    if (!chime) return;
+    chime = false;
+    if (levelUp) SE.affinityUp();
+    else SE.affinity();
+  };
   card.addEventListener("animationend", (event) => {
-    if (event.target !== card || !card.isConnected) return;
-    if (event.animationName === "vt-affinity-in" && chime) {
-      chime = false;
-      SE.affinity();
-    }
-    if (event.animationName === "vt-affinity-out") {
+    if (!card.isConnected) return;
+    if (event.animationName === (compact ? "vt-affinity-in" : "vt-ink-enter")) ring();
+    if (event.target === card && event.animationName === (compact ? "vt-affinity-out" : "vt-ink-end")) {
       card.remove();
       onEnd?.();
     }
   });
   host.append(card);
+  if (!compact && reducedMotion()) ring(); // 動きを減らす場合は帯の入場がない。
   return card;
 }
 

@@ -292,7 +292,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         const button = el("button.dm-tab", {
           type: "button", role: "tab", id: `dm-tab-${t.id}`, "aria-controls": "dm-panel",
           title: `${t.label}（${i + 1}）`, dataset: { tab: t.id, test: `menu-tab-${t.id}` },
-          onclick: () => { if (active !== t.id) { SE.uiDecide?.(); show(t.id); } },
+          onclick: () => { if (active !== t.id) { SE.uiCursor?.(); show(t.id); } },
         }, [el("span.dm-icon", { "aria-hidden": "true" }, [t.art
           ? el("img", { src: imgFileUrl(`ui/menu-notebook/${t.art}.webp`), alt: "" }) : t.icon]), el("span.dm-label", { text: t.label })]);
         tabs.set(t.id, button);
