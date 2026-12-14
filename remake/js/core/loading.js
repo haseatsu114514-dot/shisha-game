@@ -184,7 +184,9 @@ export async function withLoading(prepare, {
       signal?.throwIfAborted();
       return await prepare({ signal: signal || new AbortController().signal, report() {} });
     }
-    if (!active.soft) throw new Error("A loading gate is already active");
+    // 先行ゲートが soft でなくても、閉じるのを待ってから自分のゲートを取る。
+    // デバッグパネルはローディング画面の上でも操作できるため、ゲート表示中に
+    // ミニゲーム開始が来うる（#5381）。ここで throw すると開始自体が死ぬ。
     await active.closed;
   }
   signal?.throwIfAborted();
