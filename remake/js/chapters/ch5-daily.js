@@ -33,9 +33,9 @@ import { DUBAI, DUBAI_SPOTS, TO_DUBAI_SPOT, performDubaiSpot, inDubai, dubaiNigh
   chapterFiveDubaiLeisureSpots, chapterFiveDubaiLeisureById, preloadNoorScenes, dubaiBondHasNew, chapterFiveDubaiRoamerSpots } from "./ch5-dubai.js";
 import { chapterFiveShops, chapterFiveCityShops, chapterFiveShopById, chapterFiveShopHasNew, performChapterFiveShop, chapterFiveShowroom,
   chapterFiveTonariTalks, performChapterFiveTonariTalk } from "./ch5-shops.js";
-import { chapterFiveCateringSpot, performCateringSpot, deliverCateringMorning, settleCateringWork, cateringBusyContacts, finishCateringSeason } from "./ch5-catering.js";
+import { cateringDesk, CATERING_DESK_ID, chapterFiveCateringSpot, performCateringSpot, deliverCateringMorning, settleCateringWork, cateringBusyContacts, finishCateringSeason } from "./ch5-catering.js";
 import { introduceCateringBusiness } from "./ch5-catering-origin.js";
-import { CATERING_SPOT_ID, isTsumugiCateringAway } from "./ch5-catering-model.js";
+import { CATERING_FLAG, CATERING_SPOT_ID, isTsumugiCateringAway } from "./ch5-catering-model.js";
 import { noteShopStamp, shopStampsShortcut } from "./ch5-shop-stamps.js";
 import { chainStageAt } from "./visit-chains.js";
 import { inviteShortcut, inviteAtShop } from "./ch5-invite.js";
@@ -90,8 +90,9 @@ export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
   const tonariNew = tonariDue || chapterFiveTonariTalks().some(talk => talk.hasNew?.(state) || chainStageAt(state, talk.id));
   const showroom = chapterFiveShowroom(state);
   const local = homeMapShops()
-    .map(spot => withChainNotice(spot, spot.id === "tonari" && tonariNew
-      || spot.kind === "shop" && showroom && chainStageAt(state, showroom.id)));
+    .map(spot => spot.id === "tonari"
+      ? { ...withChainNotice(spot, tonariNew), shopAction: cateringDesk() }
+      : withChainNotice(spot, spot.kind === "shop" && showroom && chainStageAt(state, showroom.id)));
   return [...local, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(),
     chapterFiveCateringSpot()].filter(Boolean);
 }
@@ -118,8 +119,13 @@ export function chapterFiveDailyDefinition(io) {
       return Number.isInteger(match) ? match : Infinity;
     },
     nightEvents: {},
-    tonariTalks: chapterFiveTonariTalks,
-    performTonariTalk: performChapterFiveTonariTalk,
+    tonariTalks: () => [cateringDesk(), ...chapterFiveTonariTalks()].filter(Boolean),
+    performTonariTalk: async (id, opts) => {
+      if (id !== CATERING_DESK_ID) return performChapterFiveTonariTalk(id, opts);
+      await cateringDesk()?.run();
+      return { used: false, exerted: false };
+    },
+    limeMapKey: () => state.flags[CATERING_FLAG]?.offer,
     // 出張シーシャの依頼（スミさんのLIME）と、期限の過ぎた依頼の片付け
     morningLime: () => deliverCateringMorning(),
     // 店めぐり帳: 行き先の行動を終えたら判子（帳面の店だけ）。帳面は右上の LIME の一番上の行から開く

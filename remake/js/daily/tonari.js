@@ -141,7 +141,7 @@ export function tonariMenu({ talks = [] } = {}) {
         // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう
         strawberryTrialOpen() ? opt("苺を試す（まかない）", "試煙会の苺で一台。熱だけ確かめる", "strawberry", "tonari-strawberry") : null,
         shiftCard,
-        ...talks.map(({ id, label, hasNew }) => opt(label, `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
+        ...talks.map(({ id, label, hasNew, sub }) => opt(label, sub ?? `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
         // 第5章の斧投げは「ひよりと相席する」から（RMC04・daily/hiyori.js の playHiyoriChapterFiveStep）
         state.chapter !== 5 && hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
           ? "参加3000円。3投を一緒に楽しむ"

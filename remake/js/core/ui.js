@@ -870,11 +870,11 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
-          text: o.sub ? null : o.label,
+          text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,
           ...(o.disabled ? { disabled: true } : {}),
           dataset: { test: o.test || "" },
           onclick: () => confirm(o),
-        }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.sub })] : [])
+        }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.badge ? `${o.badge}　${o.sub}` : o.sub })] : [])
       )),
     ]);
     const close = (value) => {
@@ -897,7 +897,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
         title, lead: el("span", { html: keepWords(body) }).textContent,
-        choices: options.map(o => ({ label: o.label, sub: o.sub, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
