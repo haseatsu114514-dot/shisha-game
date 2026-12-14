@@ -14,6 +14,9 @@ const MARK = ART + "vs-clash.svg";
 const ORBIT = ART + "vs-orbit.svg";
 const WINGS = ART + "vs-wings.svg";
 const TRIM = ART + "vs-frame.svg";
+const DIAL = ART + "vs-dial.svg";
+const EMBER = ART + "vs-ember.svg";
+const DUEL_TITLE = ART + "vs-duel.svg";
 const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
@@ -79,7 +82,7 @@ function fighter(id, index, delay, cut) {
       affiliation,
     ]),
   ]);
-  return { panel, urls: [art?.portrait, art?.background, storeLogoUrl(shop)] };
+  return { panel, portrait, urls: [art?.portrait, art?.background, storeLogoUrl(shop)] };
 }
 
 // 入場中の変形に左右されない名札の最終位置を使う。文字と店章の周りには枝・光・火花も描かない。
@@ -152,24 +155,64 @@ function sparks(ctx, four, impact) {
   }
 }
 
+// まず火輪に点火。大会なら会場の紋へ、一対一は二人の目元へ抜ける。
+// 顔の寄りは本編と同じ原画と頭の中心を使い、まだ名札や店章を重ねない。
+function overture(cast, title) {
+  const emblem = (file, cls) => el("img." + cls, {
+    src: file, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
+  });
+  const strip = ({ portrait }, i) => {
+    const art = portrait?.cloneNode();
+    if (art) {
+      art.className = "vs-detail";
+      art.onerror = () => art.remove();
+    }
+    return el("div.vs-strip", { style: { "--tint": COLORS[i] } }, [el("div.vs-zoom", [art])]);
+  };
+  return el("div.vs-overture", [
+    el("div.vs-vault", { "aria-hidden": "true" }, [
+      el("div.vs-stars"),
+      emblem(DIAL, "vs-outer"),
+      emblem(DIAL, "vs-inner"),
+      el("div.vs-corona"),
+      emblem(EMBER, "vs-ember"),
+      el("i.vs-beam"),
+    ]),
+    title?.card || (cast.length === 2 && el("div.vs-pair", { "aria-hidden": "true" }, [
+      ...cast.map(strip),
+      el("div.vs-billing", [el("b", "RIVAL"), emblem(DUEL_TITLE, "vs-banner")]),
+    ])),
+  ]);
+}
+
 export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
 
 export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, full = mode === "full", still = mode === "still";
-  // 専用曲の一拍は400ms。大会名を一拍目の終わり、VSを二小節の終わりに合わせる。
+  // 180 BPM。4拍で点火、10拍目から選手、12拍でVS、23拍で幕を下ろす。
+  // OSの静止設定では序曲を飛ばして従来の長さで表示する。
   const title = chapter && tournamentTitle(chapter);
-  const lead = title ? (still ? 1800 : 2530) : 0;
-  const impact = lead + (four ? 670 : 520), duration = lead + (still ? 1800 : four ? 3700 : 3200);
-  const arrivals = ids.map((_, i) => lead + i * (four ? 105 : 145));
+  const beat = n => Math.round(n * 1000 / 3);
+  const lead = still ? (title ? 1800 : 0) : beat(9.5);
+  const impact = beat(12), duration = still ? lead + 1800 : beat(26);
+  const arrivals = ids.map((_, i) => lead + beat(i * (four ? .5 : 1)));
   const cast = ids.map((id, i) => fighter(id, i, arrivals[i], four && CUTS[i]));
+  const intro = still ? title?.card : overture(cast, title);
   const urls = [MARK, ORBIT, WINGS, TRIM, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  if (!still) {
+    urls.push(DIAL, EMBER);
+    if (!four && !title) urls.push(DUEL_TITLE);
+  }
   const audio = still ? null : createVersusAudio(chapter);
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
     dataset: { mode, count: ids.length }, tabindex: "-1",
-    style: { "--impact": `${impact}ms`, "--exit": `${duration - 240}ms` },
+    style: {
+      "--impact": `${impact}ms`, "--exit": `${beat(23)}ms`,
+      "--reveal": `${beat(4)}ms`, "--lead": `${lead}ms`,
+    },
   }, [
     ...cast.map(p => p.panel), canvas,
     el("div.vs-trim", { "aria-hidden": "true" }),
@@ -180,7 +223,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
       ]),
     ]),
-    title?.card,
+    intro,
   ]);
   const events = new AbortController();
   const timers = [];
@@ -217,13 +260,13 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       node.addEventListener("click", skip, { signal: events.signal });
       window.addEventListener("keydown", skip, { capture: true, signal: events.signal });
       later(resolve, duration);
-      if (title) later(() => title.card.remove(), lead);
+      if (intro) later(() => intro.remove(), lead);
       if (still) return;
 
       audio.start();
-      if (title) later(() => audio.crest(), 400);
+      if (title) later(() => audio.crest(), beat(4));
       arrivals.forEach((ms, i) => later(() => audio.entrance(i), ms));
-      later(() => audio.exit(), duration - 240);
+      later(() => audio.exit(), beat(23));
       // 動きを抑えた設定では、光と稲妻は静止させる。
       const strike = (initial = false) => {
         if (initial) audio.clash();
@@ -240,7 +283,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         nextArc = setTimeout(flicker, 108);
       };
       later(() => strike(true), impact);
-      if (full) for (const ms of [375, 1030, 1680, ...(four ? [2320] : [])]) later(strike, impact + ms);
+      if (full) for (const n of [14, 16, 18, 20]) later(strike, beat(n));
     });
   } finally {
     resize?.disconnect();
