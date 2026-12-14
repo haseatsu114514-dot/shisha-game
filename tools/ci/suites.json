@@ -2985,6 +2985,7 @@
         "remake/data/manifest.json",
         "remake/img/ui/making/hajime_craft_*",
         "remake/test/browser/worker_scenes.mjs",
+        "remake/test/browser/foil_input.mjs",
         "remake/test/browser/craft_readiness.mjs",
         "remake/test/foil_holes.mjs",
         "remake/test/browser/foil_skip.mjs",
