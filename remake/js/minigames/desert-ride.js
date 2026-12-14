@@ -742,6 +742,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       ]);
     }
     function showMenu(message = "") {
+      // タイトル・モード選択中は練習曲を流す。走行が始まると startRun() が相手に応じた曲へ切り替える。
+      playBgm(RIDE_BGM.practice);
       rideSe.stop();
       resetBgmTempo();
       mode = null; game = null; tut = null; bot = null; goal = null; pendingResult = null; hitStopT = 0; orbs = []; clearOrbCanvas();

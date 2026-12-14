@@ -1230,6 +1230,13 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     const saved = cupRecords[id]?.best?.total ?? (best?.cup === id ? best.total : null);
     return Math.max(-1, Number.isFinite(saved) ? Math.round(saved) : -1, ...records.filter(run => run.cup === id).map(run => run.total));
   };
+  // 大会選択シート（タイトル）の表示とタイトルBGMの開始を一元化する。
+  // レース中と同じ曲なので、再生中なら先頭から再スタートしない。
+  function showCupsSheet() {
+    playBgm(CAMEL_RACE_BGM);
+    sheet.hidden = false;
+  }
+
   function openCups() {
     setPhase("cups");
     hudNode.hidden = true;
@@ -1259,7 +1266,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       el("small.camel-cup-note", { text: CUP_TIME_NOTE }),
       helpButton(openCups),
     ]));
-    sheet.hidden = false;
+    showCupsSheet();
     sheet.querySelector(".camel-cup:not(:disabled)")?.focus();
   }
   function startRace() {

@@ -11,6 +11,7 @@ import { FloorScene } from "./floor-scene.js";
 import { esc, plain, ICONS, icon } from "./stage-kit.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { floorResult } from "../../daily/tonari-floor-model.js";
+import { floorVenue } from "../../daily/floor-venues.js";
 import { config, state } from "../../core/state.js";
 import { DB } from "../../core/data.js";
 import { hasMetCharacter } from "../../core/title-art-unlock.js";
@@ -18,6 +19,7 @@ import { showScreen, clearScreen } from "../../core/ui.js";
 import { buildVersioned } from "../../core/asset-version.js";
 
 import { imgFileUrl } from "../../core/img-file.js";
+import { playBgm, playSe, preloadBgm, requestedBgm } from "../../core/audio.js";
 import { readGalleryProgress, recordFloorGuest } from "../../core/gallery-progress.js";
 
 const STAGE_DIR = new URL("../previews/portrait-stage/", imgFileUrl(""));
@@ -98,11 +100,25 @@ export async function runVerticalFloor({
   root.append(el);
 
   let pendingRep = null;
+  let feverBgmKey = null; // フィーバー中はプリクラの曲に替える。替える前の曲を覚えて、終わったら戻す
+  const FEVER_BGM = "bgm_purikura";
   return new Promise((resolve) => {
     let done = false, raf = 0, scene = null;
     const phone = {
       el, fixed: false, extOpts: {},
       seVolume: () => config.mute || config.muted ? 0 : config.seVolume,
+      se: (id) => playSe(id),
+      feverBgm: (on) => {
+        if (on) {
+          if (feverBgmKey) return;
+          feverBgmKey = requestedBgm() || floorVenue(venue).bgm;
+          playBgm(FEVER_BGM);
+        } else if (feverBgmKey) {
+          const restore = feverBgmKey;
+          feverBgmKey = null;
+          playBgm(restore);
+        }
+      },
       loadRep: (id) => (discard ? 0 : floorRep(owner, id)),
       saveRep: (id, rep) => { if (!discard) pendingRep = { id, rep }; },
       seenGuests: discard ? undefined : readGalleryProgress().floorGuests,
@@ -167,6 +183,8 @@ export async function runVerticalFloor({
       removeEventListener("keydown", onKey, true);
       signal?.removeEventListener("abort", abort);
       host.remove();
+      // フィーバーの曲のまま画面が閉じたら、元の曲へ戻す
+      if (feverBgmKey) { const restore = feverBgmKey; feverBgmKey = null; playBgm(restore); }
       if (document.body.dataset.screen === "vt-floor") clearScreen();
       resolve(result);
     }
@@ -184,6 +202,7 @@ export async function runVerticalFloor({
     el.innerHTML = scene.html();
     scene.mount();
     verticalFloorTest.scene = scene;
+    void preloadBgm(FEVER_BGM); // フィーバーに入った時に、曲が遅れて鳴らないよう先に読んでおく
     el.addEventListener("click", onClick);
     addEventListener("resize", fit);
     addEventListener("keydown", onKey, true);
