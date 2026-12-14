@@ -76,7 +76,6 @@ export function createWorld(canvas, art) {
   let h, front, skyline, cameraX, origin, course, reach, lastTime = 0;
   let shake = 0, ring = 0, reduced = false, rush = 0, shock = 0;
   let grade, clock, collected = 0;
-  const tracks = [];
   let landmarks;
   const chips = [];
   function resize() {
@@ -242,24 +241,7 @@ export function createWorld(canvas, art) {
     }
     c.globalAlpha = 1;
   }
-  // Store the last few metres in course coordinates. A jump leaves a gap
-  // in the track, and steering changes only the newest cut.
-  function wake(g) {
-    if (!g.t || reduced) { tracks.length = 0; return; }
-    if (!tracks.length || g.z > tracks[0].z + .32) {
-      tracks.unshift({z:g.z,x:g.x,air:g.air>0});
-    }
-    while (tracks.length && origin - tracks.at(-1).z > reach*.5) tracks.pop();
-    let a = project(g.z,g.x);
-    for (let i=0;i<tracks.length;i++) {
-      const entry = tracks[i], b = project(entry.z,entry.x);
-      if (!entry.air && (i ? !tracks[i-1].air : !g.air)) {
-        strip(a,b,-.065,.075,"#a53c2373");
-        strip(a,b,-.076,-.063,"#fff1acde");
-        strip(a,b,.06,.086,"#ffec9790");
-      }
-      a = b;
-    }
+  function windMarks() {
     // Short, wind-scoured gouges on the ground. They pass under the rider
     // even with no steering or boost, making the speed visible in the centre.
     for (let z=Math.floor((origin+36)/3)*3;z>origin-5;z-=3) {
@@ -348,36 +330,32 @@ export function createWorld(canvas, art) {
   }
 
   function spray(r) {
-    // Keep the sand close to the board at launch. The wide wake only fits
-    // once the rider is moving fast enough for the full plume.
-    const full = 37;
-    const speed = clamp((r.speed - SPEED.min) / (full - SPEED.min));
+    const full = 37, edgeY = 12;
+    const speed = clamp(r.speed / full);
     if (!speed) return;
     const wake = Math.sin(.73*r.z);
-    const spread = clamp((r.speed - SPEED.start) / (full - SPEED.start));
+    const spread = clamp((r.speed - SPEED.start) / (full - SPEED.start)) ** 2;
     c.save();
     c.globalAlpha *= speed;
-    c.translate(0, 14*(1-speed));
-    c.scale(.45 + .55*speed, .3 + .7*speed);
+    c.scale(.55 + .45*speed, .3 + .7*speed);
     for (let j=0;j<18;j++) {
       const q = (r.z*.11 + j*.31)%1, side = j%2 ? 1 : -1;
       c.fillStyle = j%3 ? "#fff4bfdd" : "#ffa843d1";
-      c.fillRect(side*(14+q*(21+j*2))-q*r.vx*54, 12+q*(24+j*3)-Math.sin(q*Math.PI)*35, 4-q*3,4-q*3);
+      c.fillRect(side*(14+q*(21+j*2))-q*r.vx*54, edgeY+q*(24+j*3)-Math.sin(q*Math.PI)*35, 4-q*3,4-q*3);
     }
     if (spread) {
       c.save();
-      c.globalAlpha *= spread*spread;
+      c.globalAlpha *= spread;
       c.translate(0,14*spread);
       c.rotate(.12);
       c.drawImage(art.fxWake,-96-r.vx*45,-12,192,59+wake*8);
       c.restore();
     }
-    const carve = Math.abs(r.vx) > .3 || r.fallT || r.boostT;
-    if (!carve && spread < 1) {
-      c.globalAlpha *= .55 + .45*spread;
-      c.scale(.75 + .25*spread, .55 + .45*spread);
-    }
-    c.drawImage(art.fxPlume,-76-r.vx*47,-45,152,82+wake*6);
+    // The plume fans out from the bottom centre of the sprite.
+    // Keep that point on the board at launch, even during a turn.
+    const height = 82 + wake*6;
+    const top = (edgeY - height)*(1 - spread) - 45*spread;
+    c.drawImage(art.fxPlume,-76-r.vx*47*spread,top,152,height);
     c.restore();
   }
 
@@ -481,7 +459,7 @@ export function createWorld(canvas, art) {
     }
     ground();
     if (course.length - origin < 182 && course.length > origin - 8) gate(course.length, true);
-    wake(g);
+    if (g.t && !reduced) windMarks();
     const d = rival && rival.z - origin;
     function opponent() {
       const pos = project(rival.z,rival.x);
