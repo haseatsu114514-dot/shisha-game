@@ -463,6 +463,15 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       rareNotice.hidden = false;
       rareTimer = setTimeout(() => { rareNotice.hidden = true; showRareArrival(); }, 5500);
     }
+    // -- BGM: 懐く前は bgm_tetsuko_time、気を許した段階（stage 3）からは bgm_tetsuko_bond。
+    //    レア猫が来ている間は bgm_tetsuko_rare を優先し、帰ったら通常側へ戻す。
+    //    playBgm は同じキーでは何もしないので、来客の顔ぶれが変わるたびに呼び直してよい。
+    const TETSUKO_BGMS = ["bgm_tetsuko_time", "bgm_tetsuko_bond", "bgm_tetsuko_rare"];
+    function tetsukoBgmKey() {
+      if (session.yard.guests.some(guest => isRareVisitor(visitorById(guest.id)))) return "bgm_tetsuko_rare";
+      return session.stage >= 3 ? "bgm_tetsuko_bond" : "bgm_tetsuko_time";
+    }
+    function syncTetsukoBgm() { audio.playBgm(tetsukoBgmKey()); }
     function showVisitors(message, besideCaption = false) {
       const guests = session.yard.guests;
       for (const node of [...visitors.children]) {
@@ -522,6 +531,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         wakeCaption(PHOTO_HOLD_MS);
       } else if (message) { setCaption(message); line.hidden = true; }
       renderButtons();
+      syncTetsukoBgm();
     }
     function playGuestTrick(id, echo = false) {
       if (done || leaving || panel || wrapping) return;
@@ -1908,7 +1918,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       window.removeEventListener("keydown", onKey);
       signal?.removeEventListener?.("abort", abort);
       if (layers.screen?.firstElementChild === host) showScreen("none", null);
-      if (audio.currentBgm() === "bgm_tetsuko_time") audio.playBgm(bgmBefore);
+      if (TETSUKO_BGMS.includes(audio.currentBgm())) audio.playBgm(bgmBefore);
       if (host.dataset.title) resolve({ ...idle, cancelled: true });
       else resolve(aborted || !isCurrent() ? idle : { ...sessionResult(session), played: true });
     }
@@ -1935,6 +1945,6 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     showScreen("tetsuko-time", host);
     aimWhenShown();
-    audio.playBgm("bgm_tetsuko_time");
+    syncTetsukoBgm();
   });
 }

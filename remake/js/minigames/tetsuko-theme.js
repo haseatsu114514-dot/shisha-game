@@ -49,7 +49,7 @@ function frameSvg() {
  * @param {string} p.title 題（てつこといっしょ）
  * @param {string} p.roman 英字の題（TETSUKO TIME）
  * @param {boolean} [p.reduced] 動きを減らす設定（演出を出さない）
- * @param {object} [p.SE] 効果音（audio.js の SE。テープの音は pour。始まりの曲は画面の専用 BGM（bgm_tetsuko_time）に任せ、ジングルは重ねない）
+ * @param {object} [p.SE] 効果音（audio.js の SE。テープの音は pour。始まりの曲は画面の専用 BGM（段階と来客で替わる）に任せ、ジングルは重ねない）
  */
 export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   // 題の札。ロゴの絵（tk_logo）が届いていれば、CSS が絵を出して字を見えなくする（字は残る）。
