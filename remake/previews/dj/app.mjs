@@ -70,7 +70,11 @@ function create() {
   if (Number.isFinite(gameVolume)) audio.volume = Math.max(0, Math.min(.36, .18 * gameVolume / .5));
   audio.onInterrupted = () => status('音声が中断されました。▶で再開します。');
   shownTracks = [undefined, undefined]; shownSelect = null; $('pick').hidden = true;
-  $('set-name').textContent = SETS[setIndex].name; $('set-gear').textContent = phones ? 'ヘッドホン：▶の判定が¼拍広い' : ''; $('score-result').innerHTML = ''; $('judge').textContent = ''; $('judge-sub').textContent = ''; $('toast').innerHTML = '';
+  $('set-name').textContent = SETS[setIndex].name;
+  const perfect = SETS[setIndex].perfect;
+  const bonus = setIndex === 0 ? `${1 + PHONES_ALLOWANCE / perfect}倍` : `±${(perfect + PHONES_ALLOWANCE).toFixed(2)}拍`;
+  $('set-gear').textContent = phones ? `ヘッドホン：▶の判定が¼拍広い（PERFECT ${bonus}）` : '';
+  $('score-result').innerHTML = ''; $('judge').textContent = ''; $('judge-sub').textContent = ''; $('toast').innerHTML = '';
   $('voices').replaceChildren(); $('heat-delta').className = 'heat-delta'; $('crossfader').value = '0';
   view = { mode: 'idle' }; pickIndex = null; shownPlay = null; judgeUntil = 0; toastUntil = 0; moodShown = null; missStreak = 0; awaySince = 0; awaySaid = false; clashSince = 0; clashSaid = false; comboSaid = 0; particles = []; flash = 0;
   Object.assign(fx, { fixes: 0, nopes: 0, pending: null, holdUntil: 0, holdBeat: 0, holds: 0, burst: 1, burstBeat: 0, shakes: 0, lastShake: '', ticks: new Set(), tickCount: 0, combo: 0, brokenUntil: 0, result: null, count: null,
@@ -513,7 +517,7 @@ for (const [id, dir] of [['nudge-back', -1], ['nudge-fwd', 1]]) {
     held = null;
   }
   function roll(t) {
-    if (!held || el.disabled || el.closest('[inert]')) return stop();
+    if (!held || el.disabled || !shown.correcting || el.closest('[inert]')) return stop();
     if (t - held.since > NUDGE.holdAfterMs) spin(NUDGE.beatsPerSecond * Math.min(.05, (t - held.last) / 1000));
     held.last = t;
     held.frame = requestAnimationFrame(roll);
@@ -573,10 +577,12 @@ function beatMeter(m) {
   setVar($('beat'), '--offset', (48 * x).toFixed(2) + '%');
   setVar($('beat-dot'), '--x', x.toFixed(3));
   const jog = off ? `${sync.deck ? 'b' : 'a'}-${sync.error > 0 ? 'ccw' : 'cw'}` : '';
-  if (jog !== shown.jog || example !== shown.pitchExample) {
+  const live = !!sync && !example;
+  if (jog !== shown.jog || live !== shown.nudgeLive || example !== shown.pitchExample) {
     shown.jog = jog;
+    shown.nudgeLive = live;
     shown.pitchExample = example;
-    $('nudge-back').disabled = $('nudge-fwd').disabled = !off || !!example;
+    $('nudge-back').disabled = $('nudge-fwd').disabled = !live;
     $('nudge-back').classList.toggle('go', off && sync.error > 0); $('nudge-fwd').classList.toggle('go', off && sync.error < 0); // 直す向きのボタンが光る
     for (const [id, key] of ['a', 'b'].entries()) { const mine = off && sync.deck === id, arrows = $('jog-arrows-' + key); arrows.hidden = !mine; arrows.classList.toggle('ccw', mine && sync.error > 0); $('platter-' + key).classList.toggle('off', mine); }
   }
