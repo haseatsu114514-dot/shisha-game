@@ -510,7 +510,8 @@ await suite("debug-tools", async check => {
         .every(a => a.paused && a.volume === 0));
       if (expectedBgm) {
         await page.waitForFunction(k => window.__bgmAudio.currentBgm() === k
-          && window.__bgmElements.some(a => a.src.startsWith("blob:") && !a.paused && a.volume > 0), expectedBgm);
+          && window.__bgmElements.some(a => !a.paused && a.volume > 0
+            && (a.src.startsWith("blob:") || a.src.endsWith(`/${k}.mp3`))), expectedBgm);
       } else {
         assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null, `${id} starts without title BGM`);
         await page.waitForFunction(() => window.__bgmElements
@@ -529,7 +530,7 @@ await suite("debug-tools", async check => {
 
   await check("minigames-stop-title-bgm-and-restore-on-close", page => verifyTitleBgmLifecycle(page, [
     ["axe", "axe-game", "bgm_axe"],
-    ["camel", "camel-game", null],
+    ["camel", "camel-game", "bgm_camel_title"],
     ["desert", "sandboard-frame", null],
     ["dj-1", "dj-frame", null],
   ]));
@@ -553,8 +554,11 @@ await suite("debug-tools", async check => {
     await openPanel(page);
     await page.locator(t("debug-minigame-camel")).click();
     await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
+    // ラクダのタイトル画面では専用タイトル曲が鳴る（レース中は本体のシンセ音楽）。
+    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_camel_title"
+      && window.__bgmElements.some(a => a.src.endsWith("/bgm_camel_title.mp3") && !a.paused && a.volume > 0));
     await page.waitForFunction(() => window.__bgmElements
+      .filter(a => !a.src.endsWith("/bgm_camel_title.mp3"))
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
     await openPanel(page);
     await page.locator(t("debug-minigame-close")).click();
@@ -573,8 +577,10 @@ await suite("debug-tools", async check => {
     await openPanel(page);
     await page.locator(t("debug-minigame-camel")).click();
     await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
+    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_camel_title"
+      && window.__bgmElements.some(a => a.src.endsWith("/bgm_camel_title.mp3") && !a.paused && a.volume > 0));
     await page.waitForFunction(() => window.__bgmElements
+      .filter(a => !a.src.endsWith("/bgm_camel_title.mp3"))
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
     await openPanel(page);
     await page.locator(t("debug-minigame-close")).click();
@@ -719,8 +725,11 @@ await suite("debug-tools", async check => {
     await openPanel(page);
     await page.locator(t("debug-minigame-camel")).click();
     await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
+    // ラクダのタイトル画面では専用タイトル曲が鳴り、前のゲームの曲は止まる。
+    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_camel_title"
+      && window.__bgmElements.some(a => a.src.endsWith("/bgm_camel_title.mp3") && !a.paused && a.volume > 0));
     await page.waitForFunction(() => window.__bgmElements
+      .filter(a => !a.src.endsWith("/bgm_camel_title.mp3"))
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
     await page.locator(t("camel-close")).click();
     await waitTitleRestored();

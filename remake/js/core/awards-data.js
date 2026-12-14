@@ -179,7 +179,7 @@ export const AWARDS = Object.freeze([
   award("wide_circle", "silver", "unique", "顔が広いにもほどがある", "一つのセーブで、攻略対象のうち3人の好感度が同時に♥3以上になる。"),
   award("three_shops", "silver", "unique", "どの店でも「いつもの」", "一つのセーブで、tonari・mukai・ドバイのカフェの3店すべての店番を1回以上最後まで終える。",
     { chapter: 4, revealPhase: "daily", locked: "一つのセーブで、行ける店の店番を続ける。" }),
-  award("no_shuffle", "silver", "unique", "手札のままで", "本編の tonari の店番を、シャッフル0回・来客1組以上・怒って帰った組0組で精算する。"),
+  award("no_shuffle", "silver", "unique", "手札のままで", "本編の tonari の店番を、リロード0回・来客1組以上・怒って帰った組0組で精算する。"),
   award("purikura_book", "bronze", "unique", "プリ帳に空きなし", "「ひとり」「あげはと」「ゲストと」のプリクラを1枚ずつ受け取る。",
     { chapter: 2, revealPhase: "daily", locked: "写真を3通りの撮り方で1枚ずつ受け取る。" }),
   award("recipe_return", "bronze", "unique", "教わった味を、あなたに", "店でヒントをもらったレシピを見つけ、教えてくれた人にその味を返す会話を読み終える。"),

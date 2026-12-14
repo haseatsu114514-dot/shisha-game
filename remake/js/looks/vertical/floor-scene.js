@@ -423,8 +423,8 @@ export class FloorScene {
         <div class="fl-countdown" hidden role="timer" aria-label="閉店まで"><span class="fl-countdown-text"><small>閉店まで</small><span class="fl-countdown-num"><b></b><span>秒</span></span></span>
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="10"/></svg>
         </div>
-        <button class="fl-back-fab" type="button" data-act="fl-back">← 店内に戻る</button>
       </div>
+      <button class="fl-back-fab" type="button" data-act="fl-back">← 店内に戻る</button>
       <div class="fl-band" data-on="false" role="status"></div>
       <div class="fl-notice" data-on="false"></div>
       <i class="fl-flash"></i>
@@ -484,7 +484,8 @@ export class FloorScene {
       if (tap === "order" && floorShuffleLeft(s) === 0) {
         const hand = floorHand(s, s.guests[table.guestId].order);
         const pick = hand.find((m) => m.rating === "best") || hand.find((m) => m.rating === "good") || hand[0];
-        s = floorAct(s, { type: "order", tableId: id, mix: pick.id });
+        // 手札を使い切っていたら、出せる一台が無いのでリロードして並べ直す
+        s = pick ? floorAct(s, { type: "order", tableId: id, mix: pick.id }) : floorAct(s, { type: "shuffle" });
       } else if (tap === "tend") s = floorAct(s, { type: "tend", tableId: id });
       else if (tap === "care") s = floorAct(s, { type: "care", tableId: id, verb: CALLS[table.call.type].verb });
       else if (tap === "bill") s = floorAct(s, { type: "bill", tableId: id });
@@ -805,7 +806,7 @@ export class FloorScene {
         case "shuffleDone": this.se("select", "done"); this.log("新しいミックスが並んだ"); this.adamApply(); break;
         case "serve": {
           voice("ひと口目", e.line);
-          this.se(e.grade === "best" ? "perfect" : e.grade === "good" ? "good" : e.grade === "fair" ? "just" : "miss",
+          this.se(e.grade === "best" ? "perfect" : e.grade === "good" ? "good" : e.grade === "fair" ? "click" : "miss",
             e.grade === "best" ? "serveBest" : e.grade === "good" ? "serveGood" : e.grade === "fair" ? "serveFair" : "serveOff");
           // 流れ: ◎を続けて出すと、言葉が「2連続！」「3連続！」に変わる
           const chained = e.grade === "best" && e.streak >= 2;
@@ -1045,7 +1046,7 @@ export class FloorScene {
       deck.dataset.kind = kind;
       deck.dataset.adam = String(kind !== "care" && !!this.adam?.saved);
       rows.innerHTML = html();
-      deck.dataset.slots = String(list.length);
+      deck.dataset.slots = String(this.handSize);
       head.firstElementChild.textContent = kind === "voices" ? "店内の声" : kind === "care" ? "どう応える？" : "ミックス";
       head.querySelector("small").textContent = sub;
       const view = head.querySelector("button");
@@ -1287,7 +1288,7 @@ export class FloorScene {
     const progress = on ? s.feverLeft / (s.feverSpan || this.rules.fever) : s.fever / floorFeverMax;
     chip.querySelector(".fl-fever-fill").style.width = `${progress * 100}%`;
     const gain = Math.max(0, s.sales - this.feverSalesAt);
-    chip.querySelector("b").textContent = on && !this.coach ? "売上" : "フィーバー";
+    chip.querySelector("b").textContent = "フィーバー";
     const stocks = Math.floor(s.fever / floorFeverCost);
     chip.querySelector("small").textContent = on ? `あと${seconds(s.feverLeft)}秒` : !usable && ready ? "待機" : ready ? `×${stocks}` : `${Math.floor(s.fever)}/${floorFeverCost}`;
     chip.setAttribute("aria-label", on ? `フィーバー中、あと${seconds(s.feverLeft)}秒、発動中の売上は${yen(gain)}`
@@ -1458,6 +1459,7 @@ export class FloorScene {
     if (this.mode === "panel") {
       if (this.panel.locked) return;
       const n = this.panelOptions().length;
+      if (!n) return; // 手札0枚など、選べる札が無い時は動かさない（% 0 で NaN になるのを防ぐ）
       this.panel.cursor = (this.panel.cursor + (dir === "down" || dir === "right" ? 1 : n - 1)) % n;
       this.syncCursor();
       return;

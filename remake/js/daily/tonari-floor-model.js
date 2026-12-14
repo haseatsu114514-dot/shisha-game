@@ -458,7 +458,8 @@ function settle(s, table, { by = "hajime", left = false } = {}) {
 function endFever(s, { resume = false } = {}) {
   const r = rulesOf(s);
   const span = s.feverSpan > 0 ? s.feverSpan : r.fever; // 古い状態（feverSpan 無し）は1回分として扱う
-  const used = span - s.feverLeft;
+  // 再開した回は、再開時点の残り（feverResume）から数える。中断前の使用分を二重に数えない
+  const used = (s.feverResume || span) - s.feverLeft;
   for (const table of s.tables) {
     if (!table.fever) continue;
     table.mood = clamp(table.feverBase + r.mood.feverAfter * used / span);

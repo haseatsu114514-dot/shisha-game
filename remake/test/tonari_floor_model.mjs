@@ -137,7 +137,7 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     assert.equal(floorTimeLeft(createFloorNight({ venue: v.id, night: night.id, level: 2, chapter: 3 })), "2:00", `${v.id}.${night.id}`);
   }
   for (const lines of Object.values(SERVE_LINES)) for (const line of lines) assert.ok(!line.endsWith("。"), line);
-  assert.deepEqual(Object.keys(SERVE_LINES), ["best", "good", "off"]);
+  assert.deepEqual(Object.keys(SERVE_LINES), ["best", "good", "fair", "off"]);
   assert.ok(SEND_LINES.extend.every((line) => /おかわり|もう一台/.test(line)), "延長とは言わない（おかわり）");
   assert.deepEqual([PRICE.shisha, PRICE.charge, PRICE.top, PRICE.drink], [2000, 700, 1500, 600]);
   assert.deepEqual(RANKS.map((r) => r.id), ["S", "A", "B", "C"]);
@@ -941,6 +941,57 @@ test("フィーバー: 使った刻みだけ消費して切り上げられ、残
   const stillWaiting = floorTick(restarted, 3);
   assert.equal(drinks(stillWaiting), 0, "再発動しても同じ卓の注文間隔は巻き戻らない");
   assert.equal(drinks(floorTick(stillWaiting, 7)), 1);
+});
+
+test("フィーバー再開の境界: 0刻みで止めたら居心地も回数も戻り、残り1刻みの完走では満額にならない", () => {
+  let s = createFloorNight({ seed: 5, level: 2, night: "full" });
+  for (let i = 0; i < 80; i++) {
+    for (const table of s.tables) if (floorTap(s, table.id) === "order") s = act(s, { type: "order", tableId: table.id, mix: s.hand[0] });
+    s = floorTick(s);
+    if (s.tables.filter((x) => x.phase === "enjoy").length >= 5) break;
+  }
+  s.upcoming = [];
+  for (const table of s.tables) if (table.phase === "enjoy") table.mood = 70;
+
+  // 満タン発動→10刻み→途中終了→別卓で再開→0刻みで即終了: 再開した卓には何も残らない
+  const on = act({ ...s, fever: 300 }, { type: "fever" });
+  const stopped = act(floorTick(on, 10), { type: "feverStop" });
+  assert.equal(stopped.fevers, 1);
+  const resumed = act(stopped, { type: "fever" });
+  assert.equal(resumed.feverLeft, 80, "再開は残りの80刻みから");
+  assert.equal(resumed.fevers, 2);
+  const targets = resumed.tables.filter((x) => x.fever);
+  assert.ok(targets.length > 0);
+  const zero = act(resumed, { type: "feverStop" });
+  assert.equal(zero.fevers, 1, "0刻みの再開は回数に数えない");
+  for (const table of targets) assert.equal(at(zero, table.id).mood, table.feverBase, "0刻みでは居心地は上がらない");
+
+  // 残り1刻みで再開して完走: 満額（+10）にも頼み消去にもならない
+  const on2 = act({ ...s, fever: 100 }, { type: "fever" });
+  const stopped2 = act(floorTick(on2, 29), { type: "feverStop" });
+  assert.equal(stopped2.feverResume, 1);
+  const resumed2 = act(stopped2, { type: "fever" });
+  assert.equal(resumed2.feverLeft, 1);
+  const rt = resumed2.tables.find((x) => x.fever);
+  at(resumed2, rt.id).call = { type: "thirsty", since: resumed2.t - 4, until: resumed2.t + 60, coal: false };
+  const ended = floorTick(resumed2, 1);
+  assert.equal(ended.feverLeft, 0);
+  assert.ok(at(ended, rt.id).mood < 71, `残り1刻みの完走で満額にならない (mood=${at(ended, rt.id).mood})`);
+  assert.ok(at(ended, rt.id).call, "残り1刻みでは保留中の頼みは消えない");
+});
+
+test("△の提供: 台詞が付く（SERVE_LINES.fair）", () => {
+  let x = createFloorNight({ seed: 5, level: 2, night: "full" });
+  x = until(x, (y) => y.tables.some((t) => t.phase === "order" && y.guests[t.guestId].order.wish === "fruit"));
+  const table = x.tables.find((t) => t.phase === "order" && x.guests[t.guestId].order.wish === "fruit");
+  const mix = "minttea"; // フルーティ注文では△（刺激）になる組み合わせ
+  assert.equal(mixRatings(mix).fruit, "fair");
+  x = { ...x, hand: [mix, ...x.hand.filter((id) => id !== mix).slice(0, HAND_SIZE - 1)] };
+  x = act(x, { type: "order", tableId: table.id, mix });
+  const made = until(x, (y) => y.log.some((e) => e.type === "serve" && e.tableId === table.id));
+  const serve = made.log.find((e) => e.type === "serve" && e.tableId === table.id);
+  assert.equal(serve.grade, "fair");
+  assert.ok(SERVE_LINES.fair.includes(serve.line), `△の台詞が付く: ${serve.line}`);
 });
 
 test("流れ: ◎を続けて出すほどフィーバーのゲージが早く溜まる。◎以外を出す・客が帰ると切れる", () => {

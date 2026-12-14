@@ -743,6 +743,8 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     }
     function showMenu(message = "") {
       // タイトル・モード選択中は練習曲を流す。走行が始まると startRun() が相手に応じた曲へ切り替える。
+      // rideBgm も練習曲に合わせておかないと、退出時の restoreBgm が効かず曲が残る。
+      rideBgm = RIDE_BGM.practice;
       playBgm(RIDE_BGM.practice);
       rideSe.stop();
       resetBgmTempo();

@@ -6,7 +6,7 @@
 /* 高さで変わる寸法は、枠（.phone）ではなく中の部品に持たせる（枠そのものは @container で書き換えられない）。
    --pic＝上の画面の高さ、--floor-s＝店内の絵（正方形）の一辺、--floor-left・--floor-top＝絵をずらす量（背の高い画面は左右を、低い画面は上下を少し切る）、--stage＝下の画面が始まる高さ、
    --who-h＝気分の札と2行の注文が入る客の段の高さ、--acts＝いちばん下の段、--row-gap＝札のすきま。ミックス案は、残りの高さをぜんぶ使う（札の高さは画面に合わせて伸びる） */
-.fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil {
+.fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .fl-back-fab, .phone[data-kind="floor"] .veil {
   --pic: 43rem; --stage: 43rem; --floor-s: 43rem; --floor-left: -2rem; --floor-top: 0rem; --acts: 6rem; --who-h: 9.4rem; --row-gap: 0.6rem;
   --pad-b: max(1.3rem, env(safe-area-inset-bottom, 0px));
   --fl-acts: calc(var(--acts) + var(--pad-b) + 0.9rem);
@@ -289,7 +289,7 @@
   border: .1rem dashed color-mix(in srgb, var(--trim) 45%, transparent); border-radius: var(--frame);
   background: color-mix(in srgb, var(--night) 30%, transparent); box-shadow: none; pointer-events: none; opacity: .6; }
 .fl-opt-used .ic { font-size: min(2.35rem,60cqh); }
-.fl-deck[data-adam="true"] .fl-opt:not(.fl-opt-locked) { border-color: #ff9a8a; background: linear-gradient(160deg, #6a1f24f2, #2a0f18f2); box-shadow: 0 0.4rem 1rem #0007, 0 0 1.4rem #ff6b5e66; animation: fl-adam 1.6s ease-in-out infinite; }
+.fl-deck[data-adam="true"] .fl-opt:not(.fl-opt-locked, .fl-opt-used) { border-color: #ff9a8a; background: linear-gradient(160deg, #6a1f24f2, #2a0f18f2); box-shadow: 0 0.4rem 1rem #0007, 0 0 1.4rem #ff6b5e66; animation: fl-adam 1.6s ease-in-out infinite; }
 .fl-deck[data-adam="true"] .fl-opt:nth-child(2n) { animation-delay: 0.4s; }
 .fl-deck[data-adam="true"] .fl-mixhead small { color: #ffb3a6; }
 @keyframes fl-adam { 50% { box-shadow: 0 0.4rem 1rem #0007, 0 0 2.2rem #ff6b5ecc; } }
@@ -402,7 +402,7 @@
 
 /* ───────── 背の低い画面 ───────── */
 @container phone (max-height: 80rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 8.8rem; --row-gap: 0.55rem; }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .fl-back-fab, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 8.8rem; --row-gap: 0.55rem; }
   .fl-tables { --cw: 9.9rem; --ch: 5.4rem; } .fl-cell b { font-size: 2.12rem; }
   .fl-guest { --face: 5.6rem; gap: 1.1rem; } .fl-guest-top { height: 2.5rem; } .fl-guest-name { font-size: 1.5rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need { height: 2.5rem; font-size: 1.36rem; } .fl-guest-top em { font-size: 1.46rem; }
   .fl-quote { font-size: 1.46rem; padding: 0.4rem 1.1rem 0.45rem; } .fl-go { font-size: 1.5rem; } .fl-go .ic { font-size: 2.3rem; }
@@ -410,7 +410,7 @@
   .fl-result { padding: 2.2rem 1.4rem 2rem; } .fl-total b { font-size: 3.6rem; } .fl-stages img { width: 2.8rem; height: 2.8rem; }
 }
 @container phone (max-height: 71rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .fl-back-fab, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
   .fl-tables { --cw: 9.2rem; --ch: 5rem; } .fl-box { gap: .32rem; } .fl-cue { height: 1.9rem; bottom: -1.2rem; font-size: 1.14rem; } .fl-cell b { font-size: 2rem; } .fl-head { bottom: calc(100% + 0.95rem); }
   /* チュートリアルの間は、担当者の言葉の分だけ下が低くなるので、開いていない枠の段は出さない */
 
@@ -451,7 +451,8 @@
 .fl-mixhead button .ic { font-size: 1.8rem; flex: none; }
 .fl-mixhead button:active { transform: translateY(.15rem); }
 /* 帯（店名・卓数・近道）は撤去した。パネルを閉じる導線だけ、右下の小さな浮きボタンで残す */
-.fl-back-fab { display: none; position: absolute; z-index: 8; right: .6rem; bottom: .6rem;
+.fl-back-fab { display: none; position: absolute; z-index: 8; right: 1rem; top: calc(var(--stage) - 4.4rem);
+  pointer-events: auto;
   padding: .7rem 1.1rem; border: .1rem solid var(--trim); border-radius: 2rem; background: var(--night);
   color: var(--paper); font-size: 1.3rem; font-weight: 700; box-shadow: 0 .2rem .5rem #0007; }
 .phone[data-fl-mode="panel"] .fl-back-fab { display: block; }
@@ -587,7 +588,7 @@
 .fl-go:disabled { color: var(--fine); background: transparent; border: .1rem solid var(--rule); }
 .fl-mixhead button:not([hidden]) { order: 2; height: 3.6rem; display: inline-flex; align-items: center; gap: .4rem;
   font-size: 1.3rem; font-weight: 700; padding: 0 1rem; background: var(--night); color: var(--paper); border: .1rem solid var(--trim); border-radius: var(--frame); }
-.fl-deck:not([data-adam="true"],[data-kind="care"]) .fl-rows .fl-opt:not(.fl-opt-locked) {
+.fl-deck:not([data-adam="true"],[data-kind="care"]) .fl-rows .fl-opt:not(.fl-opt-locked, .fl-opt-used) {
   color: var(--ink); background: var(--sheet); border: .1rem solid var(--rule); border-radius: var(--frame);
   box-shadow: inset 0 -.25rem #0002, 0 .22rem .2rem #0003;
 }

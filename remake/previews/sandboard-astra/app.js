@@ -58,7 +58,7 @@ function show(next, html) {
 }
 function home() {
   generation++;
-  sound.stop();
+  sound.menu();
   play.hidden = true;
   world = g = null;
   show("home",menu(state));
