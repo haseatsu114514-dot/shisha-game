@@ -2,7 +2,7 @@
 // 2026-12-03 オーナー「家シーシャパートの見た目が今簡易的すぎるので魅力的にしたい」（要望台帳 HSN01）。
 // これまでは汎用のシート（sheet-mirror.js）に写していて、葉の一覧の行が折れて読みにくく、絵も台の切り抜きだけだった。
 // 本編の小窓（#modal の .modal-box.home-shisha-dialog）の今の段を読み、縦の画面に組み直す:
-//   上の絵 … 窓辺のローテーブルと今夜の台（core/scene-art.js の HOME_SHISHA_BG。この後の会話の背景と同じ絵）
+//   上の絵 … 窓辺の卓上台かラグの上の自前の台（core/scene-art.js の HOME_SHISHA_BG。この後の会話の背景と同じ絵）
 //   今夜の一服（setup）  … 台の名前・一言・使う物と、作り方の札（葉を選んで作る・レシピ帳から作る・今日は寝る）
 //   葉を詰める（mix）    … 絵の上にボウルと12gの目盛り（1gごとに葉の色で埋まる）と配合の割合、下に葉の箱の棚（押すと1g）、
 //                          選んだ葉の −／＋ と「これで吸う」「やめる」
@@ -176,7 +176,7 @@ export function createHomeScene(frame) {
 
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
-    const sig = `${url}|${(state?.owned || []).join(",")}`;
+    const sig = `${url}|${state?.equip?.rig || ""}|${(state?.owned || []).join(",")}`;
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);

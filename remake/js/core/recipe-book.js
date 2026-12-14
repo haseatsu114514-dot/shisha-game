@@ -40,13 +40,17 @@ function readInOldSave(save, path, expected = true) {
   return !!path && path.split(".").reduce((value, key) => value?.[key], save) === expected;
 }
 
-/** 読み終えた交流の記録から旧セーブの不足分を補う。日付が分からない場合は空欄にする。 */
+/** 読み終えた交流の記録から旧セーブの不足分を補う。日付が分からない場合は空欄にする。
+ * 補うのはレシピ帳の記帳だけ。読了印（_note_ フラグ）は実際に場面を読んだ時にだけ立てる
+ * （ロードのたびにフラグが増えると、保存の往復で状態が変わってしまうため）。 */
 export function restoreSocialRecipes(save, recipes) {
   if (!save?.flags || !Array.isArray(recipes)) return;
   for (const r of recipes) {
     const scene = sceneRecipeNote(r);
     if (scene && (sceneRecipeRead(save, r) || readInOldSave(save, r.legacy_read, r.legacy_value))) {
-      completeRecipeNote(save, r, scene, null);
+      if (r.memo_after?.note !== scene && r.scene_unlock !== "research") {
+        recordRecipe(save, r, { day: null, via: r.scene_unlock === "memory" ? "memory" : "social" });
+      }
     }
     const note = recipeGiftNote(r);
     if ((note && save.flags[`_note_${note}`]) || (r.find && save.flags[returnFlag(r)])) {

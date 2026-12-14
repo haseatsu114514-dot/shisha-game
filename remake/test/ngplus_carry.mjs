@@ -348,12 +348,13 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 {
   const { KUJI_ONLY_EQUIPMENT, KUJI_LIMITED_GRADES } = await import("../js/core/rules.js");
   const s = newState();
-  s.owned = [...s.owned, "stand_custom", ...KUJI_ONLY_EQUIPMENT];
+  s.owned = [...s.owned, "home_rig_set", "stand_custom", ...KUJI_ONLY_EQUIPMENT];
   s.kuji = { g10000: { order: [0, 1], drawn: 1, emptyDay: null }, g20000: { order: [0, 1, 2], drawn: 2, emptyDay: null } };
   s.kujiTickets = 4;
   const before = copy(s);
   const pkg = buildCarryPackage(s);
   for (const id of KUJI_ONLY_EQUIPMENT) assert.ok(!pkg.owned.includes(id), `${id} は持ち越さない`);
+  assert(!pkg.owned.includes("home_rig_set"), "スミさんの貸出用の台は持ち越さない");
   assert.ok(pkg.owned.includes("stand_custom"), "店で買える台は従来どおり持ち越す");
   assert.deepEqual(Object.keys(pkg.kuji), ["g10000"]);
   for (const grade of KUJI_LIMITED_GRADES) assert.ok(!(grade in pkg.kuji), `${grade} の箱は持ち越さない`);

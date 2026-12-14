@@ -141,6 +141,9 @@ export async function boot() {
     return review(cs, step, match, duel ? "astra.html?step=duel" : "astra.html?mode=cup", rival);
   }
   cs = trialSession(step);
+  // 試遊の採点はリハーサルのまま、大会の提供先だけ本編に合わせる。
+  if (live && match) cs.previewCup = true;
+  if (duel && match) cs.previewDuel = true;
   if (withBlend) {
     cs.leafProperties = leafProperties;
     cs.leafHeat = leafHeat;
