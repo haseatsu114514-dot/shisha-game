@@ -25,8 +25,10 @@ function yardLens(yard) {
   const backdrop = find(".tt-backdrop");
   const cat = find(".tt-cat");
   const lap = find(".tt-lap-art");
-  const props = [...yard.querySelectorAll(".tt-slot .tt-prop > i")].flatMap(node => {
-    const url = getComputedStyle(node).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+  const props = [...yard.querySelectorAll(".tt-slot .tt-prop > i, .tt-visitor-food:not([hidden])")].flatMap(node => {
+    const style = getComputedStyle(node);
+    if (style.visibility === "hidden") return [];
+    const url = style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
     if (!url) return [];
     const art = new Image();
     art.src = url;

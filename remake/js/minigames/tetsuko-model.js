@@ -13,7 +13,7 @@
 // 関係の段階は新しい数値を作らず、既存の来訪記録（_ch3_outings.tetsuko）から導く（§3）。
 // 乱数は通算日と来訪回数を種にして再現できる（Node のテストで固定）。
 import { OUTINGS_FLAG, outingCounts } from "../chapters/ch3-outing-progress.js";
-import { canMeetVisitors, readVisitors, visitorYard, callVisitors } from "./tetsuko-visitors.js";
+import { canMeetVisitors, knowsVisitors, readVisitors, visitorYard, callVisitors, openVisitorYard, rareGuest } from "./tetsuko-visitors.js";
 
 import { catWallet, hasWaitingGuest, readCatShop } from "./tetsuko-shop.js";
 export const TETSUKO_TIME_FLAG = "_tetsuko_time";
@@ -51,13 +51,13 @@ export const DROP = Object.freeze({ first: 8, again: 6, limit: 2 });
 // 操作ごとの手応え（反応の名前。1つ＝JOY_UNIT）。auto（てつこが自分で動いた）は溜まらない（画面を開けておくだけでは溜まらない）。
 export const JOY = Object.freeze({
   pet: 2, sweet: 3, shy: 1, look: 0, stalk: 1, paw: 1, catch: 3, miss: 1, brush: 2, bliss: 3, treat: 3, watch: 2,
-  auto: 0, found: 1, wish: 3, invite: 2,
+  sasami: 3, auto: 0, found: 1, wish: 3, invite: 2,
 });
 // どのお世話に数えるか（JOY の名前 → お世話の種類）と、その種類が1回の来訪で溜められる上限。
 // 一種類だけではハートは5つにならず、色々組み合わせたり、おねだり・気分に合わせると届く。
 export const CARE = Object.freeze({
   pet: "pet", sweet: "pet", shy: "pet", look: "play", stalk: "play", paw: "play", catch: "play", miss: "play", brush: "brush", bliss: "brush",
-  treat: "treat", watch: "watch", auto: "watch", found: "found", wish: "wish", invite: "props",
+  treat: "treat", sasami: "treat", watch: "watch", auto: "watch", found: "found", wish: "wish", invite: "props",
 });
 export const CARE_CAP = Object.freeze({ pet: 6, play: 5, brush: 5, treat: 4, props: 4, watch: 4, found: 2, wish: 6 });
 // 気分に合うお世話（+1 上乗せ）。猫の気まぐれに合わせると、ハートが伸びやすい。
@@ -65,7 +65,7 @@ const MOOD_FIT = Object.freeze({
   calm: Object.freeze([]),
   sleepy: Object.freeze(["watch", "bliss", "brush"]),
   playful: Object.freeze(["catch", "paw", "invite"]),
-  clingy: Object.freeze(["sweet", "pet", "bliss"]),
+  clingy: Object.freeze(["sweet", "pet", "bliss", "sasami"]),
   grumpy: Object.freeze(["treat", "watch"]),
 });
 // 気分で変わること: 来た時のごきげん・続けてなでさせてくれる回数・その日は嫌がる道具。
@@ -94,13 +94,12 @@ export const WISH_REST = 4;         // 次のおねだりまでに挟む自律�
 
 // 気分（通算日で決まる。開き直しでは変わらない）。反応の出やすさだけを変え、どの気分でも全部の操作ができる。
 export const MOODS = Object.freeze([
-  { id: "calm", label: "今日は、のんびりしているみたいだ。" },
-  { id: "sleepy", label: "今日は、少し眠そうだ。" },
-  { id: "playful", label: "今日は、少し遊びたいみたいだ。" },
-  // 段階0〜1ではまだ甘えないので、言い方を変える。
+  { id: "calm", label: "今日は、のんびりしているみたいだ。", shyLabel: "今日は、しっぽがゆっくり揺れている。" },
+  { id: "sleepy", label: "今日は、少し眠そうだ。", shyLabel: "今日は、まばたきがやけに長い。" },
+  { id: "playful", label: "今日は、少し遊びたいみたいだ。", shyLabel: "今日は、指を動かすと目で追ってくる。" },
   { id: "clingy", label: "今日は、なんだか甘えたいみたいだ。", shyLabel: "今日は、こちらを気にしているみたいだ。" },
   // ご機嫌ななめ（顔なじみから・約2割の日。moodFor が上の4つに重ねる）。機嫌が直るまでは触らせてくれない。
-  { id: "grumpy", label: "今日は、ご機嫌ななめみたいだ。" },
+  { id: "grumpy", label: "今日は、ご機嫌ななめみたいだ。", shyLabel: "今日は、ちっとも目を合わせてくれない。" },
 ].map(Object.freeze));
 const BASE_MOODS = 4; // moodOf が引く気分の数（ご機嫌ななめは引かない）
 export const STAGE_NAMES = Object.freeze(["まだ様子見", "顔なじみ", "待ってくれる", "気を許す"]);
@@ -182,8 +181,14 @@ export const moodById = id => MOODS.find(mood => mood.id === id) || MOODS[0];
 export function sweetZoneOf(day) {
   return SWEET_ZONES[Math.floor(rng(Math.imul((Number(day) || 1) + 3181, 0x85EBCA6B))() * SWEET_ZONES.length)];
 }
-/** 状態の一行（「？」で読める）。段階0〜1の「甘えたい」は言い換える。 */
+/** 「？」で読める一行。段階0〜1では、気持ちを言い当てずにしぐさだけを伝える。 */
 export const moodLabel = (mood, stage) => (stage <= 1 && mood.shyLabel) || mood.label;
+// 寂しさは日替わりの気分に重なる。誰かが来れば、その子が帰っても今日はもう寂しがらない。
+export function sessionMoodLabel(session) {
+  if (session.calledForFriends && !session.yard.seen.size && session.stage >= 2)
+    return session.stage === 2 ? "今日は、誰かを待っているのかな。" : "今日は、ほかの猫が来なくて寂しいらしい。";
+  return moodLabel(moodById(session.mood), session.stage);
+}
 
 /** これまでの来訪回数（「少し構っていく」と「てつこといっしょ」の共通記録）。 */
 export const tetsukoVisits = value => Math.max(0, Math.floor(Number(outingCounts(value).tetsuko) || 0));
@@ -243,6 +248,15 @@ export function tetsukoDropIn(value) {
   return { label: label + "（時間は進まない）", value: "tetsuko", test: "tokyo-mukai-tetsuko" };
 }
 
+// タイトルではその日の庭を再現するだけ。来客の記録や食数の変更はこの一時セッションに閉じる。
+export function previewTetsukoVisitors(value) {
+  if (!tetsukoDropIn(value)) return "";
+  const session = createSession(value);
+  openVisitorYard(session);
+  if (rareGuest(session.yard.guests)) return "rare";
+  return session.yard.guests.length || session.blackCat ? "ordinary" : "";
+}
+
 function cleanProps(props) {
   const clean = Object.fromEntries(SLOTS.map(slot => [slot, PROP[props?.[slot]]?.slots.includes(slot) ? props[slot] : null]));
   const seen = new Set();
@@ -296,7 +310,7 @@ export function createSession(value, { visitKey = null } = {}) {
     moment: null,
     last: null, lastAuto: null, autoTicks: 0,
     petStreak: 0, petZone: null, petZoneStreak: 0, swings: 0, watches: 0, brushes: 0, misses: 0,
-    mashiroPassed: false, said: [],
+    mashiroPassed: false, calledForFriends: false, said: [],
     curiousProp: null,
     // ごきげん（joy。その日だけ・0〜joyMax）と、なかよし（bond。保存済みの値。この画面の中では変えない）。
     // joyMax はハートの枠（heartCap。なかよしの段で3〜5つ）。お世話の手応えは care（種類ごとの上限 careBy）、やりとりの回数は turns（上限 maxTurns）。
@@ -507,7 +521,7 @@ export function canAct(session, kind) {
 
 /**
  * 主操作（なでる・じゃらし・捕まえる・空振り・ブラシ・おやつ・見守る）。できない操作は null（何も変えない）。
- * @param {{ zone?: string }} [opts] なでる場所（head / chin / back / tail。既定は頭）
+ * @param {{ zone?: string, treat?: "kibble"|"sasami" }} [opts] なでる場所（既定は頭）・おやつ（既定はカリカリ）
  */
 export function act(session, kind, opts = {}) {
   if (!canAct(session, kind)) return null;
@@ -639,14 +653,20 @@ const ACTIONS = {
   },
   // 一日一回の小さな楽しみ（店の人が用意した猫用のおやつ）。なくても関係は進む。
   // steps は画面が順に見せる途中の様子（匂いを確かめる→食べる）。最後が反応の本体（顔を洗う）。
-  treat(session) {
+  treat(session, { treat = "kibble" }) {
     session.treatDay = session.day;
+    const sasami = treat === "sasami";
+    const food = sasami ? "ほぐしたささみ" : "カリカリ";
+    const bite = sasami ? "ひと切れずつ、ささみを舌で拾っている。" : "てつこは、ゆっくり食べはじめた。";
     const steps = [
-      { text: "猫用のおやつを、小皿に少しだけ出す。", face: "normal", pose: "sit", spot: session.cat.inside ? "bench" : session.cat.spot, fx: "treat", pop: "！" },
+      { text: food + "を、小皿に少しだけ出す。", face: "normal", pose: "sit", spot: session.cat.inside ? "bench" : session.cat.spot, fx: "treat", pop: "！" },
       { text: "てつこが近づいてきて、匂いを確かめている。", face: "serious", pose: "low", spot: "floor", fx: "treat", art: "crouch", pop: "くんくん" },
-      { text: "てつこは、ゆっくり食べはじめた。", face: "smile", pose: "low", spot: "floor", fx: "treat", art: "crouch", pop: "かりかり" },
+      { text: bite, face: "smile", pose: "low", spot: "floor", fx: "treat", art: "crouch", pop: sasami ? "はむっ" : "かりかり" },
     ];
-    return { ...react(session, "treat", { text: "食べ終わると、前足で顔を洗いはじめた。", face: "smile", spot: "floor", fx: "treat-done", art: "groom", pop: "ぺろぺろ", joy: "treat" }), steps };
+    const joy = sasami ? "sasami" : "treat";
+    const text = MOOD_FIT[session.mood]?.includes(joy)
+      ? "小皿のふちまでなめて、満足そうに顔を洗いはじめた。" : "食べ終わると、前足で顔を洗いはじめた。";
+    return { ...react(session, "treat", { text, face: "smile", spot: "floor", fx: "treat-done", art: "groom", pop: "ぺろぺろ", joy }), steps };
   },
   // 何もしないで隣にいる（画面は、しばらく触らずにいると自動でこれを呼ぶ）。触るより劣る選択にしない。
   watch(session) {
@@ -728,13 +748,14 @@ export const AUTO_IDS = Object.freeze(AUTO.map(item => item.id));
 
 // ---- おねだり: てつこのほうから「これがいい」を見せる（頭の上の吹き出し。文字ではなくアイコン）。
 // まだ見つけていないしぐさへの手がかりを優先し、全部見つけた後は気分で決める。応えなくても損はなく、しばらくすると忘れる。
+// 同じ鳴き声やしぐさでも、通ううちに視線の先、してほしいこと、いつもの合図と分かってくる。
 const WISH_TEXT = Object.freeze({
-  pet: "てつこが、こちらを見上げて待っている。",
-  play: "てつこが、じゃらしのほうをじっと見ている。",
-  brush: "てつこが、背中をこちらへ向けた。",
-  treat: "てつこが、小皿のあたりを気にしている。",
-  watch: "てつこが、隣を空けて座っている。",
-  decor: "てつこが、何もない床を前足でつついている。",
+  pet: ["てつこが見上げた。", "てつこが、こちらの手を見て鳴いた。", "手を見て鳴いた。なでてほしいのかな。", "手を見てひと鳴き。なでてほしい時の声だ。"],
+  play: ["てつこが、短く鳴いた。", "てつこが、じゃらしのほうを見て鳴いた。", "じゃらしを見て鳴いた。遊びたいのかな。", "じゃらしを見てひと鳴き。遊ぼう、の合図だ。"],
+  brush: ["てつこが振り向いた。", "てつこが、背中をこちらへ向けた。", "背中を向けた。ブラシをかけてほしいのかな。", "背中を向けた。いつものブラシの催促だ。"],
+  treat: ["てつこが、鼻を動かした。", "てつこが、小皿のあたりを気にしている。", "小皿を見て鳴いた。おやつの時間かな。", "小皿を見てひと鳴き。おやつの催促だ。"],
+  watch: ["てつこが、少し横にずれた。", "てつこが、隣を空けて座っている。", "隣を空けてくれた。座っていいのかな。", "少し横にずれた。隣に座ってほしいんだ。"],
+  decor: ["てつこが、前足を動かした。", "てつこが、何もない床を前足でつついている。", "床をつついている。何か置いてほしいのかな。", "前足で床をとんとん。ここに何か置いてほしいんだ。"],
 });
 const WISH_POOL = Object.freeze({
   calm: ["pet", "watch", "play", "brush"], sleepy: ["watch", "pet", "brush"],
@@ -767,7 +788,7 @@ function ask(session, { keep = false } = {}) {
   const meow = !cat.inside && wish.kind !== "watch" ? { art: "mew" } : {};
   const look = { play: { face: "serious", ...meow }, brush: { flip: true }, decor: { face: "serious", pose: cat.inside ? settled : "paw" }, treat: { face: "surprise", ...meow }, pet: meow }[wish.kind] || {};
   const shape = keep ? { ...cat, moment: session.moment } : { spot: cat.spot, inside: cat.inside, pose: settled, ...look };
-  const reaction = react(session, "auto", { text: WISH_TEXT[wish.kind], pop: wish.kind === "watch" ? null : "にゃ", ...shape });
+  const reaction = react(session, "auto", { text: WISH_TEXT[wish.kind][session.stage], pop: wish.kind === "watch" ? null : "にゃ", ...shape });
   return { ...reaction, id: "ask", wish: { ...wish } };
 }
 /** 手帳で選んだ「このしぐさを探す」。次のおねだりが、そのしぐさの手がかりになる。 */
@@ -824,6 +845,17 @@ export function autonomous(session, { force = false, idle = false, holding = fal
     forgot = true;
   }
   if (canAsk && !forgot) return ask(session);
+  // 来客の抽選2回分（6拍）待っても誰も来ない時、一度だけ塀の向こうに呼びかける。
+  // 小物への誘い・おねだり・撮影を邪魔しない。ごきげんや残り回数には影響しない。
+  if (!force && !session.curiousProp && !session.wish && !session.calledForFriends && !sulky(session)
+      && !session.blackCat && knowsVisitors(session) && session.yard.tick >= 6 && !session.yard.seen.size) {
+    session.calledForFriends = true;
+    session.lastAuto = "lonely";
+    session.petStreak = 0;
+    const text = session.stage >= 3 ? "塀に向かってひと鳴き。ほかの猫が来なくて寂しいんだ。"
+      : session.stage === 2 ? "塀に向かって鳴いた。誰かを待っているのかな。" : "てつこが、塀に向かって長く鳴いた。";
+    return { ...react(session, "auto", { text, spot: restingSpot(session), flip: true, art: "mew", fx: "mew", pop: "にゃあ…" }), id: "lonely", forgot };
+  }
   const pool = AUTO.filter(item => item.id !== session.lastAuto && item.when(session));
   const fresh = pool.filter(item => item.moment && !session.found.includes(item.moment));
   const from = fresh.length && session.random() < DISCOVERY_BIAS ? fresh : pool;

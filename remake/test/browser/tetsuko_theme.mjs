@@ -193,6 +193,21 @@ function phoneSizes() {
   return { k, texts, taps, gaps };
 }
 
+// 縦手帳の絵の上隅にあるテープと肉球は、左右それぞれ約2割の範囲を使う。
+async function expectCatalogHeader(page) {
+  const book = page.locator(".tt-book .tt-visitor-book");
+  const spread = await book.boundingBox();
+  const head = book.locator(".tt-book-head");
+  assert.equal(await head.locator("h3").innerText(), "猫図鑑");
+  let right = spread.x + spread.width * .2;
+  for (const item of await head.locator("h3, button").all()) {
+    const box = await item.boundingBox();
+    assert(box.x >= right && box.x + box.width <= spread.x + spread.width * .8,
+      "猫図鑑の題・ページ送り・しぐさへのボタンを、左右の飾りの間に重ねず並べる");
+    right = box.x + box.width;
+  }
+}
+
 await suite("tetsuko-theme", async check => {
   await check("tetsuko-cat-book-menu-reads-old-save-without-consuming-a-visit", async page => {
     // 旧い記録は v / playedDay がなくても、ふれあいに入らずに読む。
@@ -300,6 +315,7 @@ await suite("tetsuko-theme", async check => {
     assert((await arrival.innerText()).includes(profile.name), "お知らせに遊びに来たレア猫の名前が出る");
     await arrival.tap();
     await book.waitFor();
+    await expectCatalogHeader(page);
     const card = book.locator(dt("tetsuko-card-" + id));
     assert(await card.isVisible(), "お知らせを押すと、来た猫のページまで開く");
     assert.equal(await card.getAttribute("data-rare"), "true");
@@ -480,6 +496,7 @@ await suite("tetsuko-theme", async check => {
     const catalog = page.locator(dt("tetsuko-book-panel")).locator(".tt-visitor-cards");
     await catalog.waitFor();
     assert.equal(await catalog.locator('[data-found="true"]').count(), 0, "初めての来客を待つ間も図鑑を見られる");
+    await expectCatalogHeader(page);
     await expectSizes("title-catalog");
     await page.locator(dt("tetsuko-panel-close")).tap();
     await startTetsuko(page);
@@ -506,6 +523,7 @@ await suite("tetsuko-theme", async check => {
         const tab = page.locator(dt("tetsuko-book-switch"));
         assert.equal(await tab.innerText(), "猫図鑑");
         await tab.tap();
+        await expectCatalogHeader(page);
         assert(await catalog.isVisible(), "てつこ手帳のタブからも猫図鑑に切り替わる");
       }
       if (button === "tetsuko-catalog") assert(await catalog.isVisible(), "ほかから猫図鑑を直接開ける");
@@ -554,6 +572,7 @@ await suite("tetsuko-theme", async check => {
     assert(!await shot.evaluate(node => node.classList.contains("ready")));
     const hearts = () => page.evaluate(() => Number(document.querySelector('[data-test="tetsuko-joy"]').dataset.hearts));
     await get("treat").click();
+    await get("treat-kibble").click();
     await page.waitForFunction(() => /顔を洗い/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), null, { timeout: 15000 });
     for (const id of ["brush", "brush", "pet", "pet", "pet"]) {
       if (await hearts() >= 3) break;

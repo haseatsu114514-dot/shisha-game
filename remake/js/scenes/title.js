@@ -343,7 +343,7 @@ export function showTitle(preparedArt = null) {
     }, "title-new");
   // スタッフロール後に残る引き継ぎ用の記録と、物語を再開するセーブを区別する。
   // 選択中に別タブで保存されても、表示したデータを基準に読み込み・上書き前の照合を行う。
-  let continueSource;
+  let continueSource, showVisitor;
   const continueItem = item("CONTINUE", "つづきから", chooseSave, "title-continue");
   function updateContinue() {
     const latest = peekResumeSaveEntry();
@@ -353,6 +353,14 @@ export function showTitle(preparedArt = null) {
     continueItem.disabled = !latest && !pkg;
     continueItem.note = [headline, pkg && `${pkg.fromCycle + 1}周目へ`].filter(Boolean).join(" ／ ");
     continueSource = { latest, meta, pkg, headline };
+    showVisitor?.("");
+    // 東京で裏口へ寄れる日のみ。本編と同じ通算日・置き餌で、セーブに書き戻さない一回分の庭を開く。
+    const data = latest?.data;
+    if (!headline || data.phase !== "daily" || ![3, 5].includes(data.chapter) || data.flags?._ch2_region !== "tokyo") return;
+    import("../minigames/tetsuko-model.js")
+      .then(({ previewTetsukoVisitors }) => {
+        if (current() && continueSource.latest === latest) showVisitor(previewTetsukoVisitors(data));
+      }).catch(() => {}); // 通知を読めなくても再開は妨げない。
   }
   async function chooseSave() {
     const { latest, meta, pkg, headline } = continueSource;
@@ -427,6 +435,7 @@ export function showTitle(preparedArt = null) {
       get isConnected() { return owner.isConnected && current(); },
       set disabled(value) { dataItem.disabled = value; model.revision++; },
     };
+    showVisitor = kind => { continueItem.visitor = kind; model.revision++; };
     refreshTitleSaves = () => {
       updateContinue();
       model.revision++;
@@ -463,6 +472,7 @@ export function showTitle(preparedArt = null) {
   const byTest = (test) => rows.find((n) => n.dataset.test === test && !n.disabled);
   dataButton = byTest("title-save-transfer");
   const continueRow = rows.find(row => row.dataset.test === "title-continue");
+  showVisitor = kind => { continueRow.dataset.visitor = kind; };
   refreshTitleSaves = () => {
     updateContinue();
     continueRow.disabled = continueItem.disabled;

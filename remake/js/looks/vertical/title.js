@@ -126,7 +126,10 @@ export function createTitleScene(frame) {
       type: "button",
       dataset: { index: String(index), test: `vt-${row.test}` },
     }, [icon, en, ja, note]);
-    return { item, en, ja, note };
+    const visitor = row.test === "title-continue"
+      ? el("small.vt-tt-visitor", { hidden: true, "aria-live": "polite", dataset: { test: "vt-title-visitor" } }) : null;
+    if (visitor) item.append(visitor);
+    return { item, en, ja, note, visitor };
   }
 
   function setText(node, text) {
@@ -143,7 +146,7 @@ export function createTitleScene(frame) {
       placeArt();
     }
     list.forEach((row, index) => {
-      const { item, en, ja, note } = rows[index];
+      const { item, en, ja, note, visitor } = rows[index];
       if (item.disabled !== row.disabled) item.disabled = row.disabled;
       if (en.textContent !== row.en) {
         // GALLERY の達成率だけを小さく添える。ボタンの読み上げ名は変えない。
@@ -155,6 +158,12 @@ export function createTitleScene(frame) {
       // 旧経路の textOf 同様、章と DAY の間の全角空白も半角1つにする。
       setText(note, row.note.replace(/\s+/g, " ").trim());
       note.toggleAttribute("hidden", !row.note);
+      if (visitor) {
+        const rare = row.visitor === "rare";
+        visitor.classList.toggle("rare", rare);
+        setText(visitor, row.visitor ? `mukaiの裏口に${rare ? "レア猫" : "猫"}が来ています` : "");
+        visitor.toggleAttribute("hidden", !row.visitor);
+      }
     });
     // 決定を押すだけで本編へ入れるよう、いちばん使う行を選んでおく（セーブがあれば CONTINUE）
     if (!usable(list[pick])) {
@@ -171,7 +180,7 @@ export function createTitleScene(frame) {
     const img = live.querySelector("img.title-logo");
     return {
       items: liveItems().map(node => ({
-        test: node.dataset.test, disabled: node.disabled,
+        test: node.dataset.test, disabled: node.disabled, visitor: node.dataset.visitor,
         en: textOf(node.querySelector(".ti-en")) || textOf(node),
         ja: textOf(node.querySelector(".ti-ja")), note: textOf(node.querySelector(".ti-note")),
       })),

@@ -538,4 +538,9 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 }
 .tt-pantry-actions button + button { flex: 1.5; background: var(--tk-tabby); }
 .tt-pantry-actions button:active { transform: translateY(3px); box-shadow: var(--tk-drop-low); }
+.tt-treat-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 18px; }
+.tt-treat-choice { display: grid; justify-items: center; gap: 6px; padding: 10px 0; border: 2px solid var(--tk-ink);
+  border-radius: 16px; background: var(--tk-cream-2); box-shadow: var(--tk-drop); cursor: pointer; }
+.tt-treat-choice:active { transform: translateY(3px); box-shadow: var(--tk-drop-low); }
+.tt-treat-picture { width: 95px; height: 60px; }
 .tt-pantry :focus-visible { outline: 3px solid var(--tk-door); outline-offset: 2px; }
