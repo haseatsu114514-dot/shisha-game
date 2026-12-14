@@ -302,27 +302,27 @@ export function runTonariFloor({
     const shuffleFace = (number) => [
       el("span.tf-shuffle-main", {}, [
         el("img.tf-shuffle-emblem", { src: artUrl(floorArtPath("emblem-shuffle")), alt: "", "aria-hidden": "true", draggable: "false" }),
-        el("span", { text: "シャッフル" }),
+        el("span", { text: "リロード" }),
       ]),
       el("small.tf-shuffle-cost", {}, [
         glyph("clock"),
         el("span", { dataset: test("shuffle-count") }, [number, el("span.tf-shuffle-unit", { text: "秒" })]),
       ]),
     ];
-    const shuffleButton = el("button.tf-shuffle", { type: "button", "aria-label": `シャッフル（${shuffleCost}かかる）`, dataset: test("shuffle-side"), onclick: () => doShuffle() }, shuffleFace(sideCount));
+    const shuffleButton = el("button.tf-shuffle", { type: "button", "aria-label": `リロード（${shuffleCost}かかる）`, dataset: test("shuffle-side"), onclick: () => doShuffle() }, shuffleFace(sideCount));
     // 入れ替えの最中に、一覧の上へ掛ける札（進みの棒と残り秒つき）
     const busyBar = el("i");
     const busySec = el("span.tf-busy-sec");
     const busyCover = el("div.tf-presets-busy", { "aria-hidden": true, dataset: test("shuffle-busy") }, [
       el("span.tf-busy-badge", {}, [glyph("shuffle")]),
-      el("b", { text: "入れ替え中" }),
+      el("b", { text: "リロード中" }),
       el("span.tf-bar", {}, [busyBar]),
       busySec,
     ]);
     // 右の列は、画面の上の端から下の端まで。上にミックスの一覧、下にシャッフル。
     const actions = el("div.tf-actions", {}, [shuffleButton]);
     const shuffleNotice = el("p.tf-shuffle-notice", { hidden: true, role: "status", dataset: test("shuffle-notice") });
-    const side = el("aside.tf-presets", { "aria-label": "ミックスの一覧とシャッフル", dataset: { ...test("presets"), busy: "false" } }, [
+    const side = el("aside.tf-presets", { "aria-label": "ミックスの一覧とリロード", dataset: { ...test("presets"), busy: "false" } }, [
       shuffleNotice, el("div.tf-preset-box", {}, [handList, busyCover]), actions,
     ]);
     // 出来事の行とはじめの心の声は下の帯の中央（押すと、心の声が指す卓へ）。
@@ -862,7 +862,7 @@ export function runTonariFloor({
         if (!ok) { SE.error(); coachNudge(); return; }
       }
       // 入れ替えの最中は、ミックスを出せない（列を開かない。その間に、ほかの卓を見る）
-      if (tap === "order" && floorShuffleLeft(state) > 0) { SE.error(); pop(id, "入れ替え中…"); return; }
+      if (tap === "order" && floorShuffleLeft(state) > 0) { SE.error(); pop(id, "リロード中…"); return; }
       if (tap === "order" || tap === "care") { openPanel(tap, id); return; } // 読んで選ぶもの（その間、時間は止まる）
       if (tap === "bill") { perform({ type: "bill", tableId: id }); return; } // 会計はひと押し（見送りの言葉は出来事の行に出る）
       if (tap === "tend") { perform({ type: "tend", tableId: id }); return; } // 炭の調整もひと押し（頼まれる前に行く）
@@ -1196,7 +1196,7 @@ export function runTonariFloor({
     function renderIntro() {
       const how = (v.introHints || [
         ["order", "客の気分と同じ印のミックスを出す"],
-        ["shuffle", "合うのが無ければシャッフル（{shuffle}かかる）"],
+        ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
         ["add", "炭が減ったら、頼まれる前に調整へ"],
         ["lamp", "フィーバーはもう一度押すと終了。残りは次に使える"],
       ]).map(([icon, text]) => [icon, text.replace("{shuffle}", shuffleCost)]);

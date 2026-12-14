@@ -433,7 +433,7 @@ await suite("tonari-floor", async (check) => {
           fontSize: parseFloat(getComputedStyle(n.querySelector(".tf-shuffle-main > span")).fontSize),
         };
       });
-      assert.deepEqual([shuffleSkin.label, shuffleSkin.cost, shuffleSkin.clock, shuffleSkin.emblem], ["シャッフル", "2秒", true, true]);
+      assert.deepEqual([shuffleSkin.label, shuffleSkin.cost, shuffleSkin.clock, shuffleSkin.emblem], ["リロード", "2秒", true, true]);
       assert.match(shuffleSkin.frame, /\/bar-shuffle\.webp/);
       assert(shuffleSkin.height >= 64 && shuffleSkin.fontSize >= 28, `シャッフルの高さ・文字サイズ: ${JSON.stringify(shuffleSkin)}`);
       assert.equal(await spot(1).getAttribute("data-target"), "true");
@@ -545,14 +545,14 @@ await suite("tonari-floor", async (check) => {
       // シャッフル: 並んでいるミックスを全部入れ替える。入れ替えには2秒かかり、その間はミックスを出せない（列は閉じて、店へ戻る）
       await table(1).click();
       assert.deepEqual(await page.locator(t("shuffle")).evaluate((n) => [n.querySelector(".tf-shuffle-main > span:not(.tf-icon)").textContent, n.querySelector(".tf-shuffle-cost").textContent.trim(), n.getAttribute("aria-label")]),
-        ["シャッフル", "2秒", "シャッフル（2秒かかる）"], "かかる秒数が、ボタンに出ている");
+        ["リロード", "2秒", "リロード（2秒かかる）"], "かかる秒数が、ボタンに出ている");
       const waitBefore = await api((a) => C.model.floorWaitLeft(a.state(), 1));
       await page.locator(t("shuffle")).click();
       assert.equal(await api((a) => a.mode()), "live", "入れ替えには時間がかかるので、列は閉じる");
       assert.deepEqual(await api((a) => [a.state().shuffles, C.model.floorShuffleLeft(a.state())]), [1, 4]);
       assert.equal(await page.locator(t("presets")).getAttribute("data-busy"), "true");
       assert.equal(await page.locator(t("shuffle-busy")).isVisible(), true);
-      assert.match(await page.locator(t("shuffle-busy")).innerText(), /入れ替え中/);
+      assert.match(await page.locator(t("shuffle-busy")).innerText(), /リロード中/);
       assert.equal(await page.locator(".tf-preset-list").evaluate((n) => getComputedStyle(n).visibility), "hidden", "入れ替えの最中は、ミックスを見せない");
       const sidebarShuffle = page.locator(t("shuffle-side"));
       assert.equal(await sidebarShuffle.isDisabled(), true);
@@ -564,7 +564,7 @@ await suite("tonari-floor", async (check) => {
       // その間は、注文待ちの卓を押しても列は開かない（客は待っている）
       await table(1).click();
       assert.equal(await api((a) => a.mode()), "live");
-      assert.equal(await spot(1).locator(".tf-pop").last().innerText(), "入れ替え中…");
+      assert.equal(await spot(1).locator(".tf-pop").last().innerText(), "リロード中…");
       // ボタンに残り秒と進捗が出る（TFL50）
       const count = sidebarShuffle.locator(t("shuffle-count"));
       const progress = () => sidebarShuffle.evaluate((n) => ({ value: n.style.getPropertyValue("--p"),
