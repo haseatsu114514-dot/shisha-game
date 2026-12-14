@@ -1118,7 +1118,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           if (result.special === "critical" || result.special === "fumble") stageFx(impact(root, result.special));
         }, reduced ? 0 : 820);
       }, { class: "trpg-search", title: "成功で2つ、ひと手間で1つ、違いそうな見立てが分かる",
-        "aria-label": "じっくり調べる。" + who + "の" + modifiers + "で判定。一度だけ。成功 約" + odds.success + "%で違う見立てが2つ、ひと手間 約" + odds.mixed + "%で1つ分かる" });
+        "aria-label": "じっくり調べる。" + who + "の" + statLabel("eye") + "で判定。一度だけ。成功 約" + odds.success + "%で違う見立てが2つ、ひと手間 約" + odds.mixed + "%で1つ分かる。" + modifiers });
       node.append(el("strong", { text: "じっくり調べる", "aria-hidden": "true" }), el("small", { text: modifiers + (experienceBonus ? " · 成功 約" : " · 1回 · 成功 約") + odds.success + "%", "aria-hidden": "true" }));
       return node;
     }
