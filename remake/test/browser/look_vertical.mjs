@@ -558,6 +558,20 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(".review-more").tap();
     assert.equal(await body.evaluate(node => node.scrollTop), 0, "reopening shows the start of the review");
     await close.tap();
+    // 縦の結果画面では大会名と総合点の間にランク画像が入る。狭い端末でも上下を切らない。
+    for (const viewport of [{ width: 320, height: 568 }, TALL.viewport, SHORT.viewport]) {
+      await page.setViewportSize(viewport);
+      const bounds = await page.locator(".vtr-finish").evaluate(async frame => {
+        await document.fonts.ready;
+        const box = frame.getBoundingClientRect();
+        const title = frame.querySelector(".vtr-eyebrow").getBoundingClientRect();
+        const total = frame.querySelector(".vtr-total").getBoundingClientRect();
+        const rank = frame.querySelector('[data-test="craft-final-rank"]');
+        return { top: title.top - box.top, bottom: box.bottom - total.bottom,
+          visible: title.height > 0 && rank.offsetHeight > 0 && total.height > 0 };
+      });
+      assert(bounds.visible && bounds.top >= 0 && bounds.bottom >= 0, JSON.stringify({ viewport, bounds }));
+    }
     await page.locator(t("result-next")).tap();
     await page.evaluate(() => window.resultRead);
     assert.equal(await page.locator(".result-table:not(.done)").count(), 0);
@@ -4405,6 +4419,8 @@ await suite(suiteName, async (runCheck) => {
     // 穴あけ（VPN31）: 縦の作る場面のアルミと「刺す」。配置の札と決定、「刺す」の長押し（本編の「穴を開ける」へ押し始めと離すを中継。
     // 押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）、桜井版の「次のリングへ」「結果へ」、結果の札まで外枠で進める
     await waitScene(page, "title");
+    // ガイドを閉じた直後の toggle と縦画面の更新の間で時計を差し替えない。
+    await page.clock.install();
     await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", setup: { onboarding: true } });
     await waitScene(page, "craft");
     await assertCraftShell(page, "holes intro");
@@ -4468,8 +4484,10 @@ await suite(suiteName, async (runCheck) => {
     await expectSpot(page, { index: 2, count: holesSpots.length, ...holesSpots[1], target: ".vtc-ht-cards" });
     await finishSpots(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
+    // 説明中も外枠の決定ボタンは押せる見た目なので、本編側の操作再開も確認する。
+    await page.locator('#screen .bench[data-help-paused="false"] .bench-panel:not([inert]) [data-test="hole-start"]:enabled')
+      .waitFor({ state: "attached" });
     await page.locator(`${t("vt-holes-start")}:not([disabled])`).waitFor();
-    await page.clock.install();
     const pause = async () => page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
     await page.locator(t("vt-holes-start")).tap();
     // 始まりの 3・2・1 も外枠の絵の上に出る。数え終わるまで「刺す」は本編が受けない
