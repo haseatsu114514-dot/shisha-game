@@ -210,7 +210,7 @@ const selectable = (node) => !!node && !node.disabled;
 
 function setCursor(nodes, node, { focus = false, sound = false } = {}) {
   if (!selectable(node)) return;
-  if (sound && !node.classList.contains("is-current")) SE.uiCursor?.();
+  if (sound && !node.classList.contains("is-current")) SE.titleCursor?.();
   for (const n of nodes) n.classList.toggle("is-current", n === node);
   cursorTest = node.dataset.test;
   if (focus) node.focus?.({ preventScroll: true });
@@ -418,7 +418,7 @@ export function showTitle(preparedArt = null) {
       logo: imgFileUrl("ui/ui_title_logo_rich.webp"), artUrl: "",
       choose(row) {
         if (!current() || row.disabled || layers.modal.classList.contains("show")) return;
-        SE.uiDecide?.();
+        SE.titleDecide?.();
         row.run();
       },
     };
@@ -446,7 +446,7 @@ export function showTitle(preparedArt = null) {
       onclick: () => {
         if (!current()) return;
         setCursor(rows, node);
-        SE.uiDecide?.(); node.classList.add("is-picked"); run();
+        SE.titleDecide?.(); node.classList.add("is-picked"); run();
       },
       onpointerenter: (e) => { if (e.pointerType !== "touch") setCursor(rows, node, { sound: !e.buttons }); },
       onfocus: () => setCursor(rows, node, { sound: node.matches(":focus-visible") }),

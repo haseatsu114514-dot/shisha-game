@@ -23,7 +23,7 @@ async function boot({ fail = false, deferred = false } = {}) {
     gain = new Param(); frequency = new Param(); Q = new Param(); playbackRate = new Param(); stops = [];
     connect(node) { this.destination = node; return node; }
     disconnect() { this.disconnected = true; }
-    start(at = 0) { this.startedAt = at; sources.push(this); }
+    start(at = 0, offset = 0) { this.offset = offset; this.startedAt = at; sources.push(this); }
     stop(t) { this.stops.push(t); if (!t) this.onended?.(); }
   }
   class AudioContext {
@@ -37,7 +37,7 @@ async function boot({ fail = false, deferred = false } = {}) {
       const samples = new Float32Array(length);
       return { duration: length / sampleRate, getChannelData: () => samples };
     }
-    async decodeAudioData(buffer) { return { file: bytes.get(buffer), duration: 1.28 }; }
+    async decodeAudioData(buffer) { return { file: bytes.get(buffer), duration: bytes.get(buffer) === "drumroll.wav" ? 5.5 : 1.28 }; }
     addEventListener() {}
   }
   const document = { hidden: false, addEventListener: (type, fn) => listeners.set(type, fn) };
@@ -236,6 +236,24 @@ async function boot({ fail = false, deferred = false } = {}) {
   vs.stop();
 }
 
+// 録音を使う41場面（判定や操作で分けて44本）。制作ランクと、重ね方だけを変えた穴あけは含めない。
+{
+  const ledger = new URL("../../asset_sources/music/foley/", import.meta.url);
+  const entries = JSON.parse(await fs.readFile(new URL("game_files.json", ledger), "utf8"));
+  const { sources, license } = JSON.parse(await fs.readFile(new URL("sources.json", ledger), "utf8"));
+  const staff = await fs.readFile(new URL("../js/scenes/staff-roll.js", import.meta.url), "utf8");
+  const proposals = Array.from({ length: 46 }, (_, i) => i + 1).filter(i => ![1, 2, 7, 8, 9].includes(i));
+  assert.deepEqual([...new Set(entries.map(row => row.proposal))].sort(), proposals.map(i => String(i).padStart(2, "0") + "B"));
+  assert.equal(new Set(entries.map(row => row.file)).size, 44);
+  assert.equal(license, "CC0-1.0");
+  for (const row of entries) {
+    assert.match(row.file, /^assets\/audio\/se\/foley\/\w+\.wav$/);
+    const bytes = await fs.readFile(new URL("../../" + row.file, import.meta.url));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), row.sha256, row.file);
+    for (const key of row.sources) assert(staff.includes(sources[key].author), key + " has a credit");
+  }
+}
+
 const loaded = await boot();
 assert.equal(await loaded.audio.preloadSe(), false);
 loaded.audio.SE.click();
@@ -249,7 +267,7 @@ for (const [id, file, gain] of [
   // 章タイトルコール（2026-12-01）: 第1章もほかの章も同じ自作の音。ロード完了は小さく短い音
   ["ch1Title", "cue/chapter_call.wav", .42],
   ["chapterCall", "cue/chapter_call.wav", .42],
-  ["loadingReady", "cue/loading_ready.wav", .25],
+  ["loadingReady", "foley/loadingReady.wav", .53],
   ["whoosh", "ui_whoosh.wav", .35 * .36],
   ["reelBigBonus", "pakki_bonus_big.mp3", 1],
   ["reelRegBonus", "pakki_bonus_reg.mp3", 1.31],
@@ -268,15 +286,57 @@ for (const record of JSON.parse(await fs.readFile(new URL("../../asset_sources/m
 // 巻頭詩では通常のUI音を抑える間も、手動の送り音は鳴る。
 const restorePoemAudio = loaded.audio.silenceBgm({ ui: true });
 const beforeTextAdvance = loaded.sources.length;
+for (const id of ["titleCursor", "titleDecide", "sceneWipe", "dateCard", "cardPlace", "specialAward"]) loaded.audio.SE[id]();
+assert.equal(loaded.sources.length, beforeTextAdvance, "quiet scenes silence the corresponding new UI recordings");
 loaded.audio.SE.textAdvance();
 loaded.audio.SE.textAdvance();
 assert.equal(loaded.sources.length, beforeTextAdvance + 1, "rapid text advance cues do not overlap");
-assert.equal(loaded.sources.at(-1).buffer.file, "text_advance.wav");
+assert.equal(loaded.sources.at(-1).buffer.file, "textAdvance.wav");
 assert.equal(loaded.sources.at(-1).destination.gain.value, .09);
 restorePoemAudio();
 for (const id of ["click", "select", "cancel", "whoosh", "jingle", "card", "phone", "doorbell", "coalSnip", "coalPlace", "foilPunch", "bubbling"]) loaded.audio.SE[id]();
 assert.equal(loaded.oscillators(), 0, "loaded effects use decoded recordings");
 assert(loaded.sources.every(source => source.buffer.file), "all effect files are present");
+// 同じ音を共用していた場面が、専用の音を一度だけ鳴らすことを確認。
+for (const id of ["titleCursor", "titleDecide", "sceneWipe", "dateCard", "cardPlace", "specialAward", "chekiShutter", "chekiPrint",
+  "drink", "waterSpill", "catBrush", "purr", "bookStamp", "boardCommit", "goldenMix", "ringComplete", "coalReady", "error", "slotLever", "champion"]) {
+  const count = loaded.sources.length;
+  loaded.audio.SE[id]();
+  assert.equal(loaded.sources.length, count + 1, id);
+  assert.equal(loaded.sources.at(-1).buffer.file, id + ".wav");
+}
+for (const fill of [0, .5, 1]) {
+  loaded.audio.SE.mixGram(fill);
+  assert.equal(loaded.sources.at(-1).buffer.file, "mixGram.wav");
+  assert.equal(loaded.sources.at(-1).playbackRate.value, 2 ** fill);
+}
+for (const kind of ["good", "perfect"]) {
+  const start = loaded.sources.length;
+  loaded.audio.SE.foilPunch({ kind, depth: "wide" });
+  assert.equal(loaded.sources.length - start, 2, "no per-hole judgment chime");
+  assert.equal(loaded.sources[start].buffer.file, "foil_puncture.wav");
+  assert.match(loaded.sources[start + 1].buffer.file, /^hms_knock_0[12]\.wav$/);
+}
+for (const seconds of [5.5, 2, .5]) {
+  const stopRoll = loaded.audio.SE.drumroll(seconds);
+  const roll = loaded.sources.at(-1);
+  assert.equal(roll.buffer.file, "drumroll.wav");
+  assert.equal(roll.offset, 5.5 - seconds);
+  stopRoll();
+  assert.equal(roll.stops.length, 1);
+}
+const retry = loaded.audio.createContinueAudio();
+retry.choose("retry");
+const choice = loaded.sources.at(-1);
+assert.equal(choice.buffer.file, "retry.wav");
+retry.pause(); assert.equal(choice.stops.length, 1);
+retry.cleanup();
+await loaded.audio.warmKujiAudio();
+const raffle = loaded.audio.createKujiAudio();
+raffle.play("prizeLock"); raffle.play("lock");
+assert.deepEqual(loaded.sources.slice(-2).map(s => s.buffer.file), ["prizeLock.wav", "lock.mp3"]);
+raffle.stop();
+assert.equal(loaded.oscillators(), 0, "loaded foley does not double with synthesis");
 const firstGrab = loaded.sources.find(s => s.buffer.file.startsWith("coal_grab"));
 loaded.audio.SE.coalSnip();
 assert.notEqual(loaded.sources.at(-1).buffer.file, firstGrab.buffer.file, "avoid immediately repeating a tong variant");
@@ -310,10 +370,32 @@ assert.equal(loaded.intervals.size, 0);
 const silentStop = loaded.audio.startBubbling(); loaded.config.seVolume = 0; loaded.audio.applyVolumes();
 const silentCount = loaded.sources.length; silentStop(); assert.equal(loaded.sources.length, silentCount, "silent stop has no tail");
 
+{
+  const rain = await boot({ deferred: true });
+  rain.audio.unlockAudio({ warm: false });
+  rain.audio.setRainAmbience("outdoor");
+  rain.audio.setRainAmbience("indoor");
+  const indoor = rain.sources.at(-1);
+  rain.release(); await rain.audio.loadSeBuffer("foley/rain.wav");
+  assert.equal(rain.sources.at(-1), indoor, "a late roof recording must not play inside");
+  rain.audio.setRainAmbience("outdoor");
+  const roof = rain.sources.at(-1);
+  assert.equal(roof.buffer.file, "rain.wav"); assert(roof.loop);
+  assert(indoor.stops.length);
+  rain.audio.setRainAmbience("indoor");
+  assert.equal(rain.sources.at(-1).buffer, indoor.buffer); assert(roof.stops.length);
+  rain.audio.setRainAmbience(null);
+  assert(rain.sources.at(-1).stops.length);
+}
+
 const failure = await boot({ fail: true }); failure.audio.unlockAudio();
 assert.equal(await failure.audio.preloadSe(), false);
 const attempts = failure.requests.length;
 failure.audio.SE.click(); assert(failure.oscillators() > 0, "missing recordings keep the existing synthetic fallback");
+failure.audio.SE.phoneReceive();
+assert.deepEqual(failure.sources.slice(-2).map(s => s.frequency.value), [880, 1320]);
+failure.audio.SE.phoneSend();
+assert.equal(failure.sources.at(-1).frequency.value, 990);
 const beforeStamp = failure.oscillators();
 failure.audio.SE.introImpact({ brief: true });
 assert.equal(failure.oscillators(), beforeStamp + 1, "a missing drum uses one existing stamp on the reveal");
@@ -353,18 +435,18 @@ console.log("PASS: intro impact layers, short timing, user unlock and mute");
 // New LIME IDs use the same unlock/visibility/settings contract and SE bus.
 const lime = await boot();
 lime.audio.SE.phoneReceive(); lime.audio.SE.phoneSend();
-assert.equal(lime.sources.length, 0, "new synthetic IDs cannot unlock audio themselves");
+assert.equal(lime.sources.length, 0, "new LIME IDs cannot unlock audio themselves");
 lime.audio.unlockAudio(); await lime.audio.preloadSe();
 lime.audio.playSe("phone_receive");
-assert.deepEqual(lime.sources.slice(-2).map(s => s.frequency.value), [880, 1320]);
+assert.equal(lime.sources.at(-1).buffer.file, "phoneReceive.wav");
 const receiveBus = lime.sources.at(-1).destination.destination;
 const receivedCount = lime.sources.length;
 lime.audio.SE.phoneReceive();
 assert.equal(lime.sources.length, receivedCount, "simultaneous notices do not stack receive sounds");
 lime.context().currentTime += .3;
-lime.audio.SE.phoneReceive(); assert.equal(lime.sources.length, receivedCount + 2, "later messages still sound");
+lime.audio.SE.phoneReceive(); assert.equal(lime.sources.length, receivedCount + 1, "later messages still sound");
 lime.audio.playSe("phone_send");
-assert.equal(lime.sources.at(-1).frequency.value, 990);
+assert.equal(lime.sources.at(-1).buffer.file, "phoneSend.wav");
 assert.equal(lime.sources.at(-1).destination.destination, receiveBus);
 assert.equal(receiveBus.gain.value, .6);
 for (const setting of ["mute", "muted", "seVolume", "hidden"]) {

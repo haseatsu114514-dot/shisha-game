@@ -496,7 +496,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
     } else land();
   }
   await pause(560);
-  SE.fanfare();
+  if (rank === 1) SE.champion(); else SE.fanfare();
   await pause(950);
   // 並べ替え（入れ替わりを、行が実際に動いて見せる）
   const top = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
@@ -620,7 +620,7 @@ export async function resultTable(cs, rank, attempt = null) {
     stageLights(screen, { beams: rank === 1 ? 4 : 2, dust: rank === 1 ? 24 : 10, tone: rank === 1 ? "gold" : "cool" });
     showScreen("result", screen);
     // 順位表の前に、結果の大見出し（優勝は冠・光・紙吹雪。TSH03）。押すとすぐ順位表へ。
-    resultSplash(rank, { event: "SMOKE CROWN CUP" }).then(() => {
+    resultSplash(rank, { event: "SMOKE CROWN CUP", applause: true }).then(() => {
       if (!screen.isConnected) return;
       screen.classList.add("ts-revealed");
       if (rank === 1) {

@@ -615,7 +615,7 @@ export async function stepMix(cs) {
     earnRecipeDiscovery(r.id, { golden: true });
   }
   // 黄金比（#627）: 配合中は出さず、確定したあとだけ知らせる（＋−を押すだけで答えが探せないように）
-  if (cs.mixInfo.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(r)}`, { kind: "good", se: "twinkle" });
+  if (cs.mixInfo.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(r)}`, { kind: "good", se: "goldenMix" });
   else if (cs.mixInfo.golden === "near") {
     const short = (canSeeGoldenShort(step("insight")) || growthFeature(state, "golden")) && cs.mixInfo.goldenShort;
     toast(short ? `黄金比まで、あと少し。もう少し${leafName(short)}を` : "黄金比まで、あと少し",

@@ -71,7 +71,9 @@ audio.unlockAudio({ warm: false });
 const se = audio.createDesertRideSe();
 await se.ready();
 assert(se.isReady(), "packed SE decode directly even without Blob URL support");
-assert(requests.every(url => url.startsWith("../assets/audio/se/desert_ride/")), "the ride does not warm story recordings");
+const rideRecordings = ["near", "fall", "overtake"].map(id => `../assets/audio/se/foley/${id}.wav`);
+for (const file of rideRecordings) assert(requests.includes(file), file);
+assert(requests.every(url => url.startsWith("../assets/audio/se/desert_ride/") || rideRecordings.includes(url)), "the ride does not warm story recordings");
 for (const name of ["boost_rush", "boost_loop", "zap_1", "zap_2", "zap_3", "thunder_full"]) assert(requests.includes(`../assets/audio/se/desert_ride/${name}.wav`), `${name}.wav is loaded`);
 assert(!requests.some(url => /zap_(sparse|dense)/.test(url)), "the flickering loops are gone");
 assert(requests.includes("../assets/audio/se/desert_ride/slide_sand.bgm"), "packed sounds still load as .bgm");
@@ -99,7 +101,7 @@ assert.equal(se.loopLevels().zaps, 6, "every zap is counted");
   ride.cue("spin");
   assert.equal(ride.loopLevels().cues.length, 6, "nothing plays after dispose");
 }
-// 合図の高さ: 半回転は回るほど高く、抜いた は上がり、抜かれた は下がる（audio.js の式を、音の出口で確かめる）
+// 合図の高さ: 半回転は回るほど高く、抜いた は録音（未読込なら上がり）、抜かれた は下がる（audio.js の式を、音の出口で確かめる）
 {
   const freqs = [], rates = [];
   class Param { value = 0; constructor(log) { this.log = log; } setValueAtTime(v) { this.value = v; this.log?.push(v); } linearRampToValueAtTime(v) { this.value = v; }
@@ -127,6 +129,8 @@ assert.equal(se.loopLevels().zaps, 6, "every zap is counted");
   await module.evaluate();
   module.namespace.unlockAudio();
   const ride = module.namespace.createDesertRideSe();
+  freqs.length = 0; ride.cue("overtake");
+  assert(freqs.length === 2 && freqs[1] > freqs[0], "passing the rival rises until loaded");
   await ride.ready();
   // （この検査の環境では .bgm の復号ができないので、.wav の音で確かめる）
   ride.play("boost", .5, 2); ride.play("thunder", .4, 1.3); ride.play("boost", .4);
@@ -135,8 +139,10 @@ assert.equal(se.loopLevels().zaps, 6, "every zap is counted");
   for (let n = 1; n <= 4; n++) ride.cue("spin", { n });
   assert.equal(freqs.length, 4);
   for (let i = 1; i < freqs.length; i++) assert(freqs[i] > freqs[i - 1] * 1.05, `each half turn clicks higher (${freqs.join(", ")})`);
+  const previous = rates.length;
   freqs.length = 0; ride.cue("overtake");
-  assert(freqs.length === 2 && freqs[1] > freqs[0], `passing the rival rises (${freqs.join(" → ")})`);
+  assert.equal(freqs.length, 0, "do not double the recording with a synthetic signal");
+  assert.equal(rates.length, previous + 1, "passing the rival plays the board and air recording");
   freqs.length = 0; ride.cue("overtaken");
   assert(freqs.length === 2 && freqs[1] < freqs[0], `being passed falls (${freqs.join(" → ")})`);
   const passed = [...freqs];

@@ -38,6 +38,7 @@ import { floorVenueShuffleTime, floorFeverTargets, pickNight } from "../../daily
 import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
+import { prepareFoley } from "../../core/foley.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
 import { MOB_ART, assignMobPortraits, floorGuestVisit, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
@@ -380,7 +381,7 @@ export class FloorScene {
   destroy() {
     this.dead = true;
     this.actx?.close().catch(() => {});
-    this.actx = null;
+    this.actx = this.foley = null;
     this.coachLayout?.disconnect();
     for (const id of this.timers) clearTimeout(id);
     this.timers.clear();
@@ -623,7 +624,10 @@ export class FloorScene {
   unlockAudio() {
     if (this.phone.fixed) return;
     try {
-      this.actx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (!this.actx) {
+        this.actx = new (window.AudioContext || window.webkitAudioContext)();
+        this.foley = prepareFoley(this.actx, "bill");
+      }
       if (this.actx.state === "suspended") this.actx.resume().catch(() => {});
     } catch { this.actx = null; }
   }
@@ -642,6 +646,8 @@ export class FloorScene {
     const t = ctx.currentTime, out = ctx.createGain();
     out.gain.value = 0.2 * (this.phone.seVolume?.() ?? 1);
     out.connect(ctx.destination);
+    // out の 0.2 倍を含め、従来の卓上ベルと同程度の音量を保つ。
+    if (cue === "bill" && this.foley("bill", out, 8, t)) return;
     const ring = (freq, at, dur, vol) => {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = "sine"; osc.frequency.value = freq;
@@ -830,7 +836,7 @@ export class FloorScene {
           else this.say(e.tableId, e.line);
           break;
         case "callLate": this.pop(e.tableId, "見逃した", "off"); this.log(`${e.tableId}卓の頼みを見逃しました`); break;
-        case "drink": this.se("pour", "serveGood"); this.hit(e.tableId, "coin"); this.pop(e.tableId, `＋${yen(PRICE.drink)}`, "coin"); this.log(`${e.tableId}卓　追加ドリンク注文！`); break;
+        case "drink": this.se("drink", "serveGood"); this.hit(e.tableId, "coin"); this.pop(e.tableId, `＋${yen(PRICE.drink)}`, "coin"); this.log(`${e.tableId}卓　追加ドリンク注文！`); break;
         case "extend": // おかわりも注文と同じく、吸いたい気分を聞いて、並んだミックスから選ぶ
           voice("おかわり", e.line);
           this.hit(e.tableId, "best"); this.pop(e.tableId, "おかわり！", "best");

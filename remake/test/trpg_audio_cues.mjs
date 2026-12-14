@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { TRPG_SE, TRPG_THEME_BGM, TRPG_SHELF_BGM } from "../js/trpg/audio-cues.js";
+import { TRPG_FOLEY, TRPG_SE, TRPG_THEME_BGM, TRPG_SHELF_BGM } from "../js/trpg/audio-cues.js";
 
 const root = new URL("../../", import.meta.url);
 const json = async rel => JSON.parse(await readFile(new URL(rel, root), "utf8"));
@@ -41,7 +41,17 @@ for (const key of new Set([...Object.values(TRPG_THEME_BGM), TRPG_SHELF_BGM])) {
   }
 }
 
-// 2) 効果音はすべて assets/audio/se/trpg/ に実在し、記録したハッシュと一致する。
+// 2) 通常判定と劇場の着地の録音を、共通の出典台帳と照合する。
+const foley = await json("asset_sources/music/foley/game_files.json");
+assert.deepEqual(Object.keys(TRPG_FOLEY).sort(), ["die", "mixed", "success", "trouble"]);
+for (const [kind, name] of Object.entries(TRPG_FOLEY)) {
+  assert.equal(name, "../foley/" + kind + ".wav");
+  const rel = "assets/audio/se/foley/" + kind + ".wav";
+  const row = foley.find(entry => entry.file === rel);
+  assert.equal(row?.proposal, kind === "die" ? "40B" : "39B");
+  assert.equal(await sha(rel), row.sha256);
+}
+// 従来の録音はすべて assets/audio/se/trpg/ に実在し、記録したハッシュと一致する。
 const seFiles = [...new Set(Object.values(TRPG_SE).flat())];
 assert.ok(seFiles.length > 0);
 for (const name of seFiles) {

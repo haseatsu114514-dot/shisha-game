@@ -104,9 +104,8 @@ export function createSound() {
       case "trick": trick = e.half; break;
       case "land": land(e); break;
       case "fall":
-        se.play("fall", .62, .76);
+        se.play("fall", .62);
         if (e.reason === "rock") SE.crack();
-        else SE.stamp();
         break;
       case "near":
         if (e.closeness > .75) SE.swish();
@@ -123,7 +122,7 @@ export function createSound() {
         streak = e.t - lastBolt < 1.2 ? Math.min(streak + 1, 3) : 0;
         lastBolt = e.t;
         zapAt = e.t + .85;
-        SE.mixGram(.2 + .22 * streak);
+        SE.boltCharge(.2 + .22 * streak);
         if (e.extended > 0) se.play("zap1", .18, 1 + .14 * streak);
         break;
       case "flow":
