@@ -1,5 +1,6 @@
 // Actual commute/station/night-plan modules and calendar callback, with controlled VN/UI ports.
 // No browser, player storage, or real LOAD.
+import { pickHomeRigId } from '../js/core/home-rig-pick.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -32,6 +33,7 @@ const ports = new Map([['remake/js/core/state.js',statePort],['remake/js/core/ui
 function fixed(names, values) { return new vm.SyntheticModule(names, function(){ for(const n of names) this.setExport(n,values[n]); },{context}); }
 ports.set('remake/js/core/data.js', fixed(['bgUrl','DB'],{bgUrl:id=>id,DB:commuteDB}));
 ports.set('remake/js/core/util.js', fixed(['el'],{el:node=>node}));
+ports.set('remake/js/core/home-rig-pick.js',fixed(['pickHomeRigId'],{pickHomeRigId}));
 ports.set('remake/js/core/city-locations.js',fixed(['CH2_CITY_NAME','HOME_CITY_NAME','HOME_CITY_READING'],{CH2_CITY_NAME:'柚ヶ谷',HOME_CITY_NAME:'地元',HOME_CITY_READING:'じもと'}));
 ports.set('remake/js/core/rules.js',fixed(['TOURNAMENT_DAY'],{TOURNAMENT_DAY:99}));
 ports.set('remake/js/core/chapter-clock.js',fixed(['chapterDay','atChapterFinalDay'],{chapterDay:s=>s.day,atChapterFinalDay:s=>s.day>=99}));

@@ -11,6 +11,7 @@ import { recordGalleryProgress } from "./gallery-progress.js";
 import { scanAwards } from "./awards.js";
 import { LEGACY_STARTER_HIDANE, STARTER_FLAG } from "./growth-starter.js";
 import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } from "./chapter-save.js";
+import { SUMI_RIG, closeSumiRigLoan, isOwnedRig } from "./home-rig-pick.js";
 
 export const SAVE_KEY = "suien_remake_save";
 export const CONFIG_KEY = "suien_remake_config";
@@ -522,12 +523,17 @@ function migrate(s) {
   // 旧版は冒頭で50gを所持していた。消費済み・売却済みの分も渡し直さず、
   // 現在の在庫と進行を保つ。新規19の受取は home-rig.js で一度だけ確定する。
   if (oldSchema < 19) s.flags._sumi_double_apple_received = true;
-  // 家シーシャ（#638）: スミさんが卓上台を譲る中間準備（第1章 DAY7）を終えた旧セーブにも台を渡す（能力はさかのぼらない）
-  const midDone = !!(s.flags?._ev_midcheck || s.flags?._ch1_mid?.feedbackRead) || (Number(s.chapter) || 1) >= 2;
-  if (midDone && Array.isArray(s.owned) && !s.owned.includes("home_rig_set")) s.owned.push("home_rig_set");
+  // 旧セーブで自分の台も持っていれば、卓上台を返却する。返却後は売却しても貸し直さない。
+  if (Array.isArray(s.owned)) {
+    closeSumiRigLoan(s);
+    const midDone = s.flags._ev_midcheck || s.flags._ch1_mid?.feedbackRead || Number(s.chapter) >= 2;
+    if (midDone && !s.flags._sumi_rig_returned && !s.owned.includes(SUMI_RIG)) s.owned.push(SUMI_RIG);
+  }
   // 博士の試作HMD（授業 M-W9）: 機材の接続より前に習得していたセーブにも、習得の記録があれば試作HMDを渡す（未習得には渡さない）
   if (Array.isArray(s.owned) && Array.isArray(s.growth?.learned) && s.growth.learned.includes("M-W9")
     && !s.owned.includes("dr_kemuri_proto_hmd")) s.owned.push("dr_kemuri_proto_hmd");
+  // equip.rig は自分で選んだときだけ保存。未指定と、所持しなくなった台は自動選択。
+  if (s.equip?.rig !== undefined && !isOwnedRig(s, s.equip.rig)) delete s.equip.rig;
   // 以前のDAY15大会セーブも、進行状況を保って正しい大会日に揃える。
   if (s.chapter === 1 && s.day > TOURNAMENT_DAY) s.day = TOURNAMENT_DAY;
   s.tournament ||= { attempts: 0, lastRank: null };

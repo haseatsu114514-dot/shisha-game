@@ -4,7 +4,8 @@ import { spendableMoney } from "../core/travel-budget.js";
 // 引いた直後に保存するので、結果を見てからのロードでは変わらない。
 import { el, yen, shuffle } from "../core/util.js";
 import { DB, displayName } from "../core/data.js";
-import { layers, modal } from "../core/ui.js";
+import { closeSumiRigLoan, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
+import { layers, modal, toast } from "../core/ui.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { settleGrowth } from "../core/growth.js";
@@ -15,7 +16,7 @@ import { equipmentUse } from "../craft/flavor-guide.js";
 import { isCoal, addCoalBoxes } from "../core/coal-stock.js";
 import { RIO_AWAY_DAY, KUJI_TICKET_MAX, SHOP_TICKET_YEN, kujiTicketsPerDraw } from "../core/rules.js";
 import { kujiTickets, grantKujiTickets, spendKujiTickets } from "./kuji-tickets.js";
-import { reveal, revealMany } from "./kuji-reveal.js";
+import { nameParts, reveal, revealMany } from "./kuji-reveal.js";
 import { prizeArt } from "./kuji-prize-art.js";
 import { kujiBallUrl } from "../motions/kuji-art.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
@@ -283,7 +284,7 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
   const many = tops.length > 1;
   // S賞の絵。限定台くじ（KJ05）は3種を並べ、それぞれの下に名前を小さく出す。当たって無くなった景品は薄くする
   const art = el(`div.kuji-pickup-art${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
-    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132), many ? el("small.kuji-pickup-name", { text: p.name }) : null])));
+    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132), many ? el("small.kuji-pickup-name", nameParts(p.name)) : null])));
   const sLeft = tops.reduce((n, { i }) => n + rest[i], 0), sTotal = tops.reduce((n, { p }) => n + p.count, 0);
   const ribbon = el(`div.kuji-top-prize${sLeft ? "" : ".is-out"}`, [
     el("span.kuji-top-tag", { text: "大当たり" }),
@@ -444,7 +445,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
           // 券で引いたら、次は残りの券に合わせて回数を選び直す
           if (pay !== "money") picked.delete(g.id);
           try {
-            const pending = count === 1 ? draw(g, box, pay) : drawMany(g, box, count, pay);
+            const pending = draw(g, box, pay, count);
             lock.overlay = layers.modal.firstElementChild;
             lock.committing = false;
             await pending;
@@ -536,23 +537,20 @@ function takeTicket(g, box, pay = "money") {
 /** そのくじの抽選器（見た目と、黒板に書く名前）。演出へ渡す */
 export const machineOf = (g) => ({ look: g?.machine || "walnut", title: String(g?.label || "シーシャくじ").replace(/（.*$/, "") });
 
-async function draw(g, box, pay = "money") {
-  const result = takeTicket(g, box, pay);
-  if (!result) return;
-  save({ force: true }); // 支払いと景品を演出の前に保存する（寝る時のオートセーブでも、引き直しを防ぐためにその場で書く）
-  await reveal(noted(result.prize), result.extras.map(noted), machineOf(g));
-}
-
-async function drawMany(g, box, count, pay = "money") {
-  const results = [];
+async function draw(g, box, pay = "money", count = 1) {
+  const owner = state, results = [];
   for (let i = 0; i < count; i++) {
     const result = takeTicket(g, box, pay);
     if (!result) break;
     results.push(noted(result.prize), ...result.extras.map(noted));
   }
   if (!results.length) return;
-  save({ force: true }); // 支払いとすべての景品を、演出の前に一括で保存する（寝る時のオートセーブでもその場で書く）。
-  await revealMany(results, count, machineOf(g));
+  // ラストワン賞やまとめ引きも含め、台の返却まで確定してから一度だけ保存する。
+  const returned = closeSumiRigLoan(owner);
+  save({ force: true });
+  if (count === 1) await reveal(results[0], results.slice(1), machineOf(g));
+  else await revealMany(results, count, machineOf(g));
+  if (returned && state === owner) toast(SUMI_RIG_RETURN_NOTICE, { ms: 3200 });
 }
 
 /** 開発用: 景品を渡さずに、指定の賞で引く演出だけ見る（__remake.dev.motion("garagara-S") など）。

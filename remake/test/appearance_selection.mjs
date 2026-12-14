@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const catalogPath = "asset_sources/shisha-hardware-reference/skin-candidates-issue374/candidates.json";
 const document = JSON.parse(fs.readFileSync(path.join(root, catalogPath)));
 const equipment = JSON.parse(fs.readFileSync(path.join(root, "data/equipment.json"))).equipment;
-const files = ["appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
+const files = ["appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/home-rig-pick.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
   "core/rokuro.js", "core/play-tiers.js", "core/flavor-mastery.js",
   "craft/steps.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/equipment-style.js", "craft/holes_logic.js", "craft/flavor-life.js",
   "core/coal-stock.js"]; // 炭選びは残りのある炭から（COAL01）。在庫は本物の state を読む

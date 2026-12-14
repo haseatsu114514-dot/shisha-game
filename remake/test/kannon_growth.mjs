@@ -10,7 +10,7 @@ const context = vm.createContext({ console, Math, Map, Set, JSON, Date,
 });
 const mocks = {
   "core/stats.js": { affinityLevel: () => 0, AFFINITY_RANK_PTS: [0, 9, 20, 33, 48, 66], maxStamina: () => 100, setExpHooks() {}, recordActionExp() {} },
-  "core/data.js": { sceneBg: (ref, time) => ({ url: `${ref}_${time}`, tint: null }) },
+  "core/data.js": { DB: { recipes: [] }, sceneBg: (ref, time) => ({ url: `${ref}_${time}`, tint: null }) },
   "core/ui.js": {
     modal: async ({ options }) => { menus.push(Array.from(options, option => option.test)); modalHook?.(); return choice; },
     setBg: async url => { backgrounds.push(url); },

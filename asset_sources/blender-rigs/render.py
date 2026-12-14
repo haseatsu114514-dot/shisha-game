@@ -1,0 +1,917 @@
+"""Blender 4.3+ (Cycles, CPU). Run from repo root:
+blender -b -t 4 -P asset_sources/blender-rigs/render.py -- /tmp/rigs [design ...]
+Add RIG_BLEND=1 for individual files. Shisha-Collection.blend includes all
+12 designs, 9 assembled examples and 25 interchangeable parts in separate scenes. For the assemblies
+pass served_pro, served_tabletop, served_stand_custom etc. to this script.
+RIG_LAYER=1 exports the base, hose and water with a bare bowl seat. The separately
+rendered bowls and HMDs (heads.py) fit the seat at the same camera angle.
+trays.py renders a matching 32 degree detail view of each serving tray.
+Encode the denoised served_*.png at quality 92, method 6 in remake/img/ui/served/.
+The lettering is Noto Serif CJK Bold (OFL),
+converted to mesh. Set RIG_FONT to the local TTC path if needed.
+
+After denoise.py, use shisha_home_<name>.png in assets/ui/scene_props,
+except for c_station and hideaway (shisha_<name>.png). Copy pro.png also
+to assets/ui/making/tournament_stand.png. Export with build_manifest.py
+--scene-props-only and --making-only respectively. Update the alpha bounds
+in scene-art.js and stand source hashes in premium-equipment-vol08/sources.json
+before running tools/build_shop_equipment_art.py --stands-only.
+The two finish samples stay here as seikan.png and suiha.png. Their WebPs
+use Pillow quality=92, method=6 under shop/equipment-v2/home_rig_pro_<name>.
+
+"""
+
+import itertools
+import math
+import os
+import sys
+from math import cos, pi, sin, tau
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+# 造形指示は docs/shisha_reference.md §4.2、実写は siryou の web-refs/images/
+# stand-russian-03・stand-glassBase-smoke-01・stand-stem-steel-01（全体と接続）、
+# hose-silicone-handle-01、bowl-silicone-black-01 と hmd-lotus-kaloud-silver-01（形のみ）。
+# 人物　なし
+# 場面　自宅・大会・展示は未装着。提供・c_station（練習）・hideaway（隠れ家）は完成品。
+# 台　　各行のガラス、ステム、金具を使用。卓上台のみ小型。
+# HMD　 完成品だけ。台ごとの組み合わせは下の SETS と heat.py を参照
+# 炭　　完成品だけHMDの中に炭3個
+# ホース 完成品だけ右ポートから奥を通り、左手前のハンドルへ
+# 吸い口 チップなし
+# 構図　正面から軽く俯瞰した全身。透過、影はゲーム側。
+# name: tray elevation, neck, finish, enamel, crystal tint, stem finish
+DESIGNS = {
+    "pro": (52, 21.65, "silver", "f4b139", "d1e1ee", "classic"),
+    "tabletop": (30, 11, "gold", "04bcdc", "193acb", "lotus"),
+    "stand_stainless": (56, 22, "steel", "225b7a", "9ce5f4", "cut"),
+    "stand_walnut": (53, 21, "gold", "234e45", "d49f64", "wood"),
+    "stand_custom": (51, 20, "gold", "126154", "15b69b", "silk"),
+    "stand_custom_melty": (51, 20, "rose", "fb76a7", "ff74ad", "spots"),
+    "stand_custom_tosu": (51, 20, "copper", "c54311", "ff6b0a", "silk"),
+    "stand_custom_engraved": (51, 20, "gold", "201b39", "7955b4", "seal"),
+    "seikan": (58, 23, "gold", "18295d", "254fa0", "stars"),
+    "suiha": (58, 23, "steel", "037b80", "16c5b9", "surf"),
+    "c_station": (60, 23, "steel", "264f9d", "8cc3ff", "club"),
+    "hideaway": (55, 22, "copper", "741935", "ed832d", "club"),
+}
+ALLOYS = {"steel": "d9ebfa", "silver": "f4f5ff", "gold": "ffc265", "rose": "ffb19e", "copper": "ec8f54"}
+
+
+def rgb(color):
+    return [pow(int(color[i : i + 2], 16) / 255, 2.2) for i in (0, 2, 4)] + [1]
+
+
+def finish(label, color, metal=0, rough=0.23):
+    mat = bpy.data.materials.new(label)
+    mat.use_nodes = True
+    bs = mat.node_tree.nodes["Principled BSDF"]
+    bs.inputs["Base Color"].default_value = rgb(color)
+    bs.inputs["Metallic"].default_value = metal
+    bs.inputs["Roughness"].default_value = rough
+    bs.inputs["Coat Weight"].default_value = 0.32
+    bs.inputs["Coat Roughness"].default_value = 0.13
+    mat.diffuse_color = rgb(color)
+    return mat
+
+
+def glass(color, opacity):
+    # Glossy tinted glass with transparent straight-through rays. The game's
+    # backdrop and animated water are composited behind the PNG at runtime.
+    mat = finish("Crystal", color, 0.50, 0.105)
+    tree = mat.node_tree
+    bs = tree.nodes["Principled BSDF"]
+    bs.inputs["Transmission Weight"].default_value = 0.16
+    bs.inputs["IOR"].default_value = 1.47
+    fresnel = tree.nodes.new("ShaderNodeFresnel")
+    fresnel.location = (-190, 400)
+    ramp = tree.nodes.new("ShaderNodeMapRange")
+    ramp.location = (0, 400)
+    ramp.inputs["From Max"].default_value = 0.55
+    ramp.inputs["To Min"].default_value = opacity
+    tree.links.new(fresnel.outputs[0], ramp.inputs[0])
+    tree.links.new(ramp.outputs[0], bs.inputs["Alpha"])
+    return mat
+
+
+def patterned(wood):
+    mat = finish("Walnut" if wood else "Leopard", "ffc982", 0.07, 0.32)
+    tree = mat.node_tree
+
+    def create(kind, x):
+        n = tree.nodes.new("ShaderNode" + kind)
+        n.location = x, 120
+        return n
+
+    uv = create("TexCoord", -1230)
+    scale = create("VectorMath", -1020)
+    scale.operation = "MULTIPLY"
+    scale.inputs[1].default_value = (4, 4, 0.55) if wood else (1, 1, 3.6)
+    tree.links.new(uv.outputs["Generated"], scale.inputs[0])
+    tex = create("TexNoise" if wood else "TexVoronoi", -790)
+    tree.links.new(scale.outputs[0], tex.inputs[0])
+    tex.inputs["Scale"].default_value = 5.4 if wood else 2.85
+    if not wood:
+        noise = create("TexNoise", -1110)
+        noise.location.y = -290
+        noise.inputs["Scale"].default_value = 8.0
+        tree.links.new(scale.outputs[0], noise.inputs["Vector"])
+        mix = create("MixRGB", -955)
+        mix.location.y = -160
+        mix.blend_type = "ADD"
+        mix.inputs[0].default_value = 0.23
+        tree.links.new(scale.outputs[0], mix.inputs[1])
+        tree.links.new(noise.outputs["Color"], mix.inputs[2])
+        tree.links.new(mix.outputs[0], tex.inputs["Vector"])
+    if wood:
+        tex.inputs["Distortion"].default_value = 1.9
+        tex.inputs["Detail"].default_value = 6
+    else:
+        tex.inputs["Randomness"].default_value = 0.81
+    ramp = create("ValToRGB", -535)
+    colors = (
+        [(0.26, "32150e"), (0.42, "733318"), (0.50, "c16a31"), (0.56, "6b2918"), (0.69, "d69456")]
+        if wood
+        else [(0.19, "cf3962"), (0.23, "32122b"), (0.365, "290924"), (0.40, "f44285"), (0.74, "ffa6c8")]
+    )
+    stops = ramp.color_ramp.elements
+    stops.remove(stops[1])
+    for i, (p, color) in enumerate(colors):
+        s = stops.new(p) if i else stops[0]
+        s.position, s.color = p, rgb(color)
+    tree.links.new(tex.outputs[0], ramp.inputs[0])
+    tree.links.new(ramp.outputs[0], tree.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
+def mesh(name, verts, faces, mat, smooth=True):
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(verts, [], faces)
+    data.materials.append(mat)
+    for poly in data.polygons:
+        poly.use_smooth = smooth
+    ob = bpy.data.objects.new(name, data)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+
+def lathe(name, profile, mat, n=96, flutes=0, depth=0, twist=0, smooth=True):
+    verts, faces = [], []
+    for i, (z, r) in enumerate(profile):
+        for j in range(n):
+            a = tau * j / n
+            radius = r * (1 + depth * cos(flutes * a + z * twist))
+            verts.append((radius * cos(a), radius * sin(a), z))
+            if i:
+                p, q = (i - 1) * n + j, (i - 1) * n + (j + 1) % n
+                faces.append((p, q, q + n, p + n))
+    return mesh(name, verts, faces, mat, smooth)
+
+
+def band(z, r, h, mat, label="Ferrule", **shape):
+    d = min(0.105, h * 0.22, r * 0.08)
+    return lathe(
+        label,
+        [(z, 0.01), (z, r - d), (z + d, r), (z + h - d, r), (z + h, r - d), (z + h, 0.01)],
+        mat,
+        **shape,
+    )
+
+
+def rim(z, r, size, mat):
+    return lathe(
+        "Beading", [(z + size * sin(i * tau / 12), r + size * cos(i * tau / 12)) for i in range(13)], mat
+    )
+
+
+def cable(label, points, size, mat, bezier=False, loop=False):
+    data = bpy.data.curves.new(label, "CURVE")
+    data.dimensions = "3D"
+    data.resolution_u = 16
+    data.bevel_depth = size
+    data.bevel_resolution = 3
+    line = data.splines.new("BEZIER" if bezier else "POLY")
+    nodes = line.bezier_points if bezier else line.points
+    nodes.add(len(points) - 1)
+    for node, xyz in zip(nodes, points):
+        if bezier:
+            node.co = xyz
+            node.handle_left_type = node.handle_right_type = "AUTO"
+        else:
+            node.co = (*xyz, 1)
+    line.use_cyclic_u = loop
+    data.materials.append(mat)
+    ob = bpy.data.objects.new(label, data)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+
+def mount(obj, origin, axis):
+    obj.location = origin
+    obj.rotation_euler = Vector(axis).to_track_quat("Z", "Y").to_euler()
+    return obj
+
+
+def crystal_cut(h, crystal):
+    # Offset tiers of planar kites cut into the same continuous glass surface.
+    rings = [
+        (0, 0.1),
+        (0.02, 6),
+        (0.4, 7.7),
+        (0.75, 8),
+        (1.1, 7.8),
+        (1.4, 7),
+        (2, 7.1),
+        (3, 8.7),
+        (5.2, 9.9),
+        (7.4, 10.2),
+        (9.6, 9.8),
+        (11.8, 8.65),
+        (14, 6.55),
+        (16.2, 4.6),
+        (18.4, 3.6),
+        (20.6, 3.4),
+        (h, 3.45),
+    ]
+    verts, faces = [], []
+    n = 16
+    for i, (z, r) in enumerate(rings):
+        for j in range(n):
+            a = tau * (j + 0.5 * (i % 2)) / n
+            verts.append((r * cos(a), r * sin(a), z))
+            if i:
+                b, c = n * (i - 1), n * i
+                faces.extend(
+                    [
+                        (b + j, b + (j + 1) % n, c + (j + i % 2) % n),
+                        (c + j, b + (j + i % 2) % n, c + (j + 1) % n),
+                    ]
+                )
+    mesh("Brilliant cut", verts, faces, crystal, False)
+
+
+# 第1章の銀台 (home-rigs-issue638, v3) の断面。裾を張り、首から底へ連続して広げる。
+CLASSIC_GLASS = [
+    (.1, 8.4), (.38, 9.2), (.8, 9.6), (1.4, 9.55), (2.1, 9.15),
+    (2.65, 8.35), (3.65, 7.35), (5.35, 6.55), (8.2, 6.12), (10.9, 5.95),
+    (13.1, 5.5), (15, 4.7), (17.35, 3.1), (18.8, 2.62), (21.4, 2.57), (21.65, 2.85),
+]
+
+
+def classic_glass(crystal, foot, gold):
+    lathe("Bell crystal", [(.1, .01), *CLASSIC_GLASS], crystal, n=144)
+    rim(.84, 9.23, .4, foot)
+    rim(1.04, 9.61, .133, gold)
+    rim(2.14, 9.12, .14, gold)
+    rim(2.63, 8.38, .13, foot)
+
+    def radius(z):
+        for (z0, r0), (z1, r1) in itertools.pairwise(CLASSIC_GLASS):
+            if z <= z1:
+                return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+        return CLASSIC_GLASS[-1][1]
+
+    # The two branches of each plume share a root. Keep the front glass clear.
+    for half in (0, pi):
+        for i, (baseline, span, bend) in enumerate([
+            (4.6, 13.6, 1.4), (5.2, 11.5, 1.9), (4.6, 5.7, 2.15), (5.1, 3.8, 2.4),
+        ]):
+            points = []
+            for j in range(81):
+                u = j / 80
+                a = -2.56 + 2.31 * u + half
+                z = baseline + span * u + bend * sin(tau * u)
+                r = radius(z) + .058
+                points.append((r * cos(a), r * sin(a), z))
+            line = cable("Gold smoke", points, .131 if i % 2 == 0 else .085, gold)
+            for j, point in enumerate(line.data.splines[0].points):
+                point.radius = .18 + .82 * sin(pi * j / 80) ** .55
+
+        for a, z in [(-2.23, 13.5), (-.74, 10.0), (-1.91, 5.0)]:
+            a += half
+            r = radius(z) + .09
+            gem = lathe("Foil diamond", [(-.95, .01), (0, .61), (.95, .01)], gold, n=4, smooth=False)
+            gem.location = (r * cos(a), r * sin(a), z)
+            gem.rotation_euler.z = a
+
+
+def bottle(style, h, tint, metal, dark, accent, *, open_mouth=False):
+    clear = style in ("classic", "club", "cut", "wood")
+    crystal = glass(tint, 0.18 if clear else 0.49)
+    foot = glass(tint, 0.75)
+    if style == "classic":
+        classic_glass(crystal, foot, accent)
+    elif style == "cut":
+        crystal_cut(h, crystal)
+        rim(0.55, 7.8, 0.28, foot)
+        rim(1.3, 7.16, 0.16, metal)
+    elif style == "lotus":
+        lathe(
+            "Cobalt",
+            [
+                (0, 0.01),
+                (0, 6.6),
+                (0.45, 7.4),
+                (1, 7.5),
+                (1.6, 7.1),
+                (2, 7.1),
+                (3, 8.4),
+                (6.2, 8.8),
+                (7.5, 8.1),
+                (9.9, 4),
+                (10.4, 3.5),
+                (h, 3.5),
+            ],
+            crystal,
+            n=14,
+            smooth=False,
+        )
+        rim(0.65, 7.32, 0.22, metal)
+        rim(1.55, 7.08, 0.17, foot)
+        for i in range(14):
+            a = tau * i / 14
+            cable(
+                "Gilt ribs",
+                [
+                    (r * cos(a), r * sin(a), z)
+                    for z, r in [(2, 7.1), (3, 8.4), (6.2, 8.8), (7.5, 8.1), (9.9, 4)]
+                ],
+                0.047,
+                metal,
+            )
+    else:
+        if style == "club":
+            shoulder = [
+                (2.1, 9.75),
+                (3, 9.6),
+                (5, 9.15),
+                (8, 8.1),
+                (11, 6.75),
+                (14, 5.25),
+                (16.5, 4.3),
+                (18.3, 3.9),
+                (20, 3.7),
+                (h, 3.7),
+            ]
+        elif style == "wood":
+            shoulder = [
+                (2.05, 9.4),
+                (2.55, 10),
+                (3.4, 10.36),
+                (4.2, 10.3),
+                (5.4, 9.85),
+                (7, 8.9),
+                (9, 7),
+                (11, 5.4),
+                (13, 4.4),
+                (15, 3.92),
+                (17, 3.66),
+                (h, 3.66),
+            ]
+        else:
+            shoulder = [
+                (2.15, 8.6),
+                (2.6, 9.45),
+                (3.45, 10.2),
+                (4.45, 10.67),
+                (5.8, 10.82),
+                (7, 10.6),
+                (8.4, 9.9),
+                (9.6, 8.75),
+                (11, 6.8),
+                (12.8, 5.13),
+                (14.5, 4.2),
+                (16.5, 3.68),
+                (18.3, 3.55),
+                (h, 3.55),
+            ]
+        profile = [(0, 0.01), (0, 8.1), (0.3, 8.85), (0.66, 9.08), (1.15, 9.1), (1.6, 9)] + shoulder
+        lathe(
+            "Hand blown body",
+            profile,
+            crystal,
+            **({} if clear else {"n": 192, "flutes": 16, "depth": 0.018, "twist": -1.22}),
+        )
+        rim(0.75, 8.93, 0.32, foot)
+        rim(1.55, 8.95, 0.125, metal)
+        if style == "wood":
+            for z, r in [(2.6, 10), (3.3, 10.3), (4.12, 10.32)]:
+                rim(z, r, 0.16, foot)
+        if not clear:
+            # Twisted gold threads follow the ribs from the heel to the neck.
+            for j in range(8):
+                a = tau * j / 8
+                cable(
+                    "Filigrana",
+                    [(r * 1.02 * cos(a + 0.076 * z), r * 1.02 * sin(a + 0.076 * z), z) for z, r in shoulder],
+                    0.058,
+                    metal,
+                    True,
+                )
+            rim(4.45, 10.68, 0.103, metal)
+        if style == "stars":
+            for j in range(16):
+                a = j * tau / 16
+                z = 7.6 if j % 2 else 6
+                R = 10.38 if j % 2 else 10.86
+                pts = []
+                for k in range(8):
+                    t = k * pi / 4
+                    size = 0.33 if k % 2 else 1.38
+                    angle = a + 0.058 * size * cos(t)
+                    r = R + 0.15 - (0.41 if j % 2 else 0.12) * size * sin(t)
+                    pts.append((r * cos(angle), r * sin(angle), z + size * sin(t)))
+                mesh("North star", pts, [tuple(range(8))], metal, False)
+            for i in range(8):
+                a = i * tau / 8
+                cable(
+                    "Crown",
+                    [
+                        (r * cos(a + w), r * sin(a + w), z)
+                        for w, r, z in [
+                            (-0.393, 10.84, 4.6),
+                            (-0.22, 10.55, 7.6),
+                            (0, 9.02, 9.6),
+                            (0.22, 10.55, 7.6),
+                            (0.393, 10.84, 4.6),
+                        ]
+                    ],
+                    0.103,
+                    metal,
+                    True,
+                )
+        if style == "surf":
+            for z in (5.3, 6.25, 7.2):
+                cable(
+                    "Wave",
+                    [
+                        (R * cos(a), R * sin(a), zz)
+                        for a in [tau * k / 160 for k in range(160)]
+                        for zz in [z + 0.65 * sin(6 * a)]
+                        for R in [11.03 - 0.11 * (zz - 5.75) ** 2]
+                    ],
+                    0.092,
+                    metal,
+                    loop=True,
+                )
+    if open_mouth:
+        return
+    # Central downstem, visible through the glass.
+    band(2.2 if style != "lotus" else 1.3, 0.73, h, metal, "Downstem")
+    if style != "lotus":
+        band(2.05, 0.91, 1.65, dark, "Diffuser")
+        for z in (2.22, 2.69, 3.16, 3.63):
+            rim(z, 0.91, 0.08, metal)
+    if style == "classic":
+        rim(h - .13, 2.63, .23, foot)
+        band(h - .15, 3.06, 3.13, finish("Black lacquer", "171521", .54, .19), "Ferrule")
+        for dz in (.1, 1.94, 2.74):
+            rim(h + dz, 3.06, .129, accent)
+        return
+    band(h - 0.55, 3.76, 0.64, foot, "Glass mouth")
+    band(h, 3.47, 0.52, dark, "Gasket")
+
+
+def heart(h, metal, dark, accent, classic=False):
+    if classic:
+        lathe("Silver vase", [
+            (h + 2.9, 3), (h + 3.18, 3.38), (h + 3.55, 3.32), (h + 4.11, 2.81),
+            (h + 5.25, 2.24), (h + 5.94, 2.32), (h + 6.3, 2.76), (h + 6.97, 2.89),
+            (h + 7.52, 2.65), (h + 8.09, 1.75), (h + 8.4, 1.5),
+        ], metal)
+        rim(h + 3.38, 3.33, .12, accent)
+        rim(h + 5.9, 2.39, .14, metal)
+        rim(h + 7.01, 2.82, .12, metal)
+        for side in (-1, 1):
+            base, axis = (side * 1.86, -.55, h + 6.63), (side * .64, -.3, .73)
+            length = 4.13 if side > 0 else 3.27
+            mount(lathe("Port" if side > 0 else "Valve", [
+                (0, .93), (length - 1, .99), (length - .78, 1.13), (length - .54, 1),
+                (length - .28, 1.14), (length, 1.13), (length, .79), (length - .71, .79),
+            ], metal), base, axis)
+            mount(band(length - .59, .84, .15, dark if side > 0 else metal), base, axis)
+            if side < 0:
+                mount(band(2.1, 1.04, .23, accent), base, axis)
+        return
+    lathe(
+        "Hub",
+        [
+            (h + 0.36, 2.75),
+            (h + 0.39, 3.72),
+            (h + 0.62, 3.87),
+            (h + 1.5, 3.86),
+            (h + 1.82, 3.66),
+            (h + 3.65, 3.48),
+            (h + 4.55, 2.97),
+            (h + 5, 1.96),
+            (h + 5, 0.01),
+        ],
+        metal,
+    )
+    band(h + 0.82, 3.92, 0.7, accent)
+    rim(h + 1.68, 3.72, 0.095, dark)
+    rim(h + 4.55, 2.9, 0.12, metal)
+    for side in (-1, 1):
+        p = (side * 2.66, -0.77, h + 3.16)
+        axis = (side * 0.81, -0.31, 0.54)
+
+        def socket(ob, at=p, direction=axis):
+            return mount(ob, at, direction)
+
+        socket(band(0, 1.16, 2.6, metal, "Port" if side > 0 else "Purge valve"))
+        socket(band(1.5, 1.19, 0.45, dark))
+        if side > 0:
+            socket(
+                lathe(
+                    "Socket",
+                    [(2.3, 1.14), (2.7, 1.25), (3.4, 1.19), (3.5, 1.1), (3.5, 0.84), (2.5, 0.84)],
+                    metal,
+                )
+            )
+            socket(band(2.6, 0.86, 0.16, dark, "Port interior"))
+        else:
+            socket(band(2.55, 0.89, 0.8, dark, "Vent"))
+            socket(
+                lathe(
+                    "Valve cap",
+                    [(2.96, 0.3), (3, 1.1), (3.34, 1.1), (3.72, 0.72), (3.88, 0.26), (3.9, 0.01)],
+                    metal,
+                )
+            )
+
+
+def inscription(z):
+    # A two-character maker's seal on the presentation model only.
+    font = bpy.data.fonts.load(os.getenv("RIG_FONT", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"))
+    for i, char in enumerate("逢縁"):
+        data = bpy.data.curves.new("Inscription", "FONT")
+        data.font, data.body, data.size = font, char, 5.1
+        data.align_x, data.align_y = "CENTER", "CENTER"
+        data.extrude = 0.013
+        data.materials.append(finish("Patina", "33172b", 0.28))
+        ob = bpy.data.objects.new(char, data)
+        bpy.context.collection.objects.link(ob)
+        ob.rotation_euler.x = pi / 2
+        ob.location = (0, -1.98, z + 1.55 - i * 3.1)
+        bpy.ops.object.select_all(action="DESELECT")
+        ob.select_set(True)
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.convert(target="MESH")
+    bpy.data.fonts.remove(font)
+
+
+def stem(style, h, t, metal, dark, accent):
+    bottom, top = h + 4.82, t - 1.25
+    span = top - bottom
+    mid = (top + bottom) / 2
+    if style == "classic":
+        lathe("Turned sterling silver", [
+            (29.72, 1.69), (30.36, 1.37), (31.32, 1.11), (33.2, .98),
+            (33.68, 1.35), (34.22, 1.87), (34.8, 1.92), (35.24, 1.72),
+            (35.68, 1.14), (36.48, 1.02), (41.21, 1.02), (41.64, 1.63),
+            (42, 1.88), (42.55, 1.9), (42.94, 1.63), (43.35, 1.06),
+            (44.2, .96), (45.22, .97), (46.44, 1.24), (46.83, 1.65),
+            (47.4, 1.81), (47.96, 1.68), (48.33, 1.15), (49.03, 1.22),
+            (50.55, 2.19), (51.14, 2.58), (51.62, 2.64), (52.1, 1.5),
+        ], metal)
+        lathe("Hexagonal diamond", [
+            (35.93, 1.18), (36.34, 1.28), (38.27, 2.78), (38.5, 2.81), (40.75, 1.23), (41.1, 1.15),
+        ], metal, n=6, smooth=False).rotation_euler.z = .27
+        for z, r in [(34.51, 1.93), (35.9, 1.27), (38.38, 2.66), (41.12, 1.24), (42.31, 1.91), (47.23, 1.78)]:
+            rim(z, r, .105, metal)
+        return
+    band(bottom, 1.05, span + 1.6, metal, "Bore")
+    if style == "cut":
+        band(bottom + 1, 1.37, span - 2, metal, "Machined sleeve", n=12, smooth=False)
+        for offset in (-5, 5):
+            for dz in (-0.65, 0, 0.65):
+                band(mid + offset + dz, 1.405, 0.22, dark, "Groove")
+        for z in (bottom + 0.62, top - 1.05):
+            band(z, 2.01, 0.87, dark)
+            rim(z + 0.88, 1.95, 0.08, metal)
+    elif style in ("wood", "club"):
+        mat = patterned(True) if style == "wood" else accent
+        lathe(
+            "Grip",
+            [
+                (bottom, 1.95),
+                (bottom + 1, 2.2),
+                (bottom + 1.6, 2.44),
+                (bottom + 2.3, 2.45),
+                (mid, 1.53),
+                (top - 3, 2.07),
+                (top - 1, 2.25),
+                (top, 1.9),
+            ],
+            mat,
+        )
+        for z in (bottom + 0.85, top - 1.65):
+            band(z, 2.38, 0.76, metal)
+            band(z - 0.22, 2.36, 0.27, dark)
+        if style == "club":
+            for i in range(3):
+                rim(mid - 1 + i, 1.67, 0.09, metal)
+    elif style in ("lotus", "stars", "surf"):
+        for direction in (-1, 1):
+            start = mid + direction * span * 0.19
+            end = mid + direction * span * 0.43
+            lathe(
+                "Taper",
+                sorted(
+                    [
+                        (start, 2.1),
+                        (start + (end - start) * 0.49, 1.42),
+                        (end, 1.91),
+                        (end + direction * 0.52, 2.15),
+                    ]
+                ),
+                metal,
+            )
+            band(start - 0.21, 2.23, 0.42, accent)
+        lathe(
+            "Jewel",
+            [
+                (mid - span * 0.19, 1.6),
+                (mid - 1.1, 2.62),
+                (mid, 2.89),
+                (mid + 1.1, 2.62),
+                (mid + span * 0.19, 1.6),
+            ],
+            accent,
+            n=10,
+            smooth=False,
+        )
+        rim(mid, 2.85, 0.14, metal)
+        for a in [i * tau / 10 for i in range(10)]:
+            cable(
+                "Cage",
+                [
+                    (r * cos(a), r * sin(a), mid + z)
+                    for z, r in [
+                        (-span * 0.19, 1.75),
+                        (-1.1, 2.64),
+                        (0, 2.96),
+                        (1.1, 2.64),
+                        (span * 0.19, 1.75),
+                    ]
+                ],
+                0.105,
+                metal,
+            )
+    else:
+        lathe(
+            "Turned brass",
+            [
+                (bottom, 2.2),
+                (bottom + 0.44, 2.33),
+                (bottom + 1, 2.23),
+                (bottom + 3, 1.81),
+                (bottom + 5, 1.27),
+                (mid, 1.31),
+                (top - 5, 1.22),
+                (top - 2, 1.68),
+                (top - 0.9, 2.17),
+                (top, 2.17),
+            ],
+            metal,
+        )
+        cladding = patterned(False) if style == "spots" else metal if style == "seal" else accent
+        band(mid - 5, 1.96, 10, cladding, "Inlaid sleeve")
+        for end in (mid - 5.28, mid + 4.86):
+            band(end, 2.13, 0.45, metal)
+            rim(end + 0.48, 2.01, 0.1, dark)
+        if style == "seal":
+            inscription(mid)
+            for z in (mid - 3.81, mid + 3.81):
+                rim(z, 1.967, 0.088, dark)
+        if style == "silk":
+            for a in [i * tau / 8 for i in range(8)]:
+                cable(
+                    "Flame",
+                    [
+                        (1.98 * cos(a + j * 0.045), 1.98 * sin(a + j * 0.045), mid - 4.95 + j * 0.33)
+                        for j in range(31)
+                    ],
+                    0.083,
+                    metal,
+                )
+    band(bottom, 2.08, 0.56, metal)
+    band(top - 0.35, 2.2, 1.38, metal)
+    rim(top + 0.48, 2.21, 0.12, dark)
+
+
+def tray(z, style, metal, dark, accent):
+    r = {"lotus": 9.72, "classic": 9.36}.get(style, 10.45)
+    if style == "classic":
+        rim(z + .72, r, .115, accent)
+    shape = {"n": 192, "flutes": 10, "depth": 0.049} if style == "lotus" else {}
+    lathe(
+        "Ash tray",
+        [
+            (z - 0.4, 0.05),
+            (z - 0.4, 2),
+            (z - 0.25, 7.1),
+            (z + 0.26, r - 0.68),
+            (z + 0.57, r - 0.12),
+            (z + 0.72, r),
+            (z + 0.86, r - 0.03),
+            (z + 0.91, r - 0.2),
+            (z + 0.81, r - 0.4),
+            (z + 0.61, r - 0.75),
+            (z + 0.07, 7.1),
+            (z, 2.1),
+            (z, 0.05),
+        ],
+        metal,
+        **shape,
+    )
+    rim(z + 0.05, 6.36, 0.065, accent)
+    rim(z + 0.09, 6.77, 0.055, metal)
+    band(z, 1.9, 0.42, metal, "Bowl seat")
+    band(z + 0.36, 1.38, 0.9, metal, "Adapter")
+    lathe(
+        "Grommet",
+        [(z + 1, 1.31), (z + 1.3, 1.31), (z + 3.77, 0.91), (z + 3.83, 0.8), (z + 3.83, 0.55), (z + 1, 0.55)],
+        dark,
+    )
+
+
+def inlay(z, style, metal, accent):
+    # A flush ribbon between two turned edges. The little lozenges are faceted on top.
+    lathe("Enamel fillet", [(z + .085, 6.18), (z + .085, 6.34)], accent, n=192)
+    rim(z + .063, 6.17, .033, metal)
+    rim(z + .042, 5.06, .035, metal)
+    count = 20 if style == "lotus" else 24
+    for i in range(count):
+        a = tau * i / count
+        c, s = cos(a), sin(a)
+        length = .48 if i % 2 == 0 else .24
+        verts = [(u * c - v * s, u * s + v * c, z + h) for u, v, h in [
+            (5.63 - length, 0, .055), (5.63, -.19, .065), (5.63 + length, 0, .074),
+            (5.63, .19, .065), (5.63, 0, .123),
+        ]]
+        mesh("Inlay", verts, [(j, (j + 1) % 4, 4) for j in range(4)], accent, smooth=False)
+
+
+# 編集用の完成見本。ゲームでは上の機材だけ差し替える。
+SETS = {
+    "stand_stainless": ("frost_silicone", "lotos_plus"),
+    "stand_walnut": ("suyaki_hagal", "amber_amaburst"),
+    "stand_custom": ("celestial_phunnel", "tanukish_lid"),
+    "stand_custom_melty": ("moon_phunnel", "crown_lid"),
+    "stand_custom_tosu": ("obsidian_straight", "flare_amaburst"),
+    "stand_custom_engraved": ("nightside_premier_hagal", "winkwink_hagal"),
+    "tabletop": ("frost_silicone", "aurora_lotos"),
+    "hideaway": ("suyaki_hagal", "amaburst_hms"),
+}
+
+
+def assemble_head(name, t):
+    from bowls import bowl
+    from heat import shield
+
+    bowl_id, hms_id = SETS.get(name, ("silicone_bowl", "lotos_hagal"))
+    shield(hms_id)
+    bowl(bowl_id)
+    objects = set(bpy.context.scene.objects)
+    for obj in objects:
+        if not obj.parent:
+            obj.location.z += t
+    return objects
+
+
+def hose_and_handle(name, h, metal, accent):
+    # One continuous line to the rigid handle lying in front of the glass.
+    hose_color = {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
+    hose = finish("Hose", hose_color, 0.04, 0.43)
+    cable(
+        "Hose",
+        [
+            (4.31, -1.71, h + 9.35) if name == "pro" else (4.77, -1.58, h + 4.56),
+            (8.3, -3, h + 12.4) if name == "pro" else (8.7, -3, h + 7),
+            (14.2, -2, h + 10.7) if name == "pro" else (13.4, -2, h + 7.4),
+            (17.1, 1, h + 3),
+            (15, 5, min(h / 2, 10)),
+            (8, 11, 2),
+            (-9, 11, 1),
+            (-16, 4, 1),
+            (-18, -8, 1),
+            (-14, -13, 1),
+            (-9, -14, 1),
+        ],
+        0.87,
+        hose,
+        True,
+    )
+    at = (-9.18, -14, 1)
+    axis = (1, -0.06, 0)
+    mount(
+        lathe(
+            "Mouthpiece",
+            [(0, 0.75), (0.3, 1), (2, 1), (2.3, 0.88), (15, 0.74), (20, 0.56), (20, 0.32), (18, 0.31)],
+            metal,
+        ),
+        at,
+        axis,
+    )
+    mount(band(2.5, 0.97, 9, accent, "Grip"), at, axis)
+    for x in (1.5, 3, 10.97):
+        mount(band(x, 1, 0.23, metal), at, axis)
+
+
+def studio(scene, height, width, target):
+    scene.render.engine = "CYCLES"
+    scene.render.film_transparent = True
+    scene.cycles.samples = int(os.getenv("RIG_SAMPLES", "36"))
+    scene.cycles.use_denoising = False
+    scene.cycles.max_bounces = 4
+    scene.cycles.transparent_max_bounces = 10
+    scene.cycles.sample_clamp_indirect = 4
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.resolution_y = int(os.getenv("RIG_HEIGHT", "1120"))
+    scene.render.resolution_x = round(scene.render.resolution_y * width / height)
+    scene.render.resolution_percentage = 100
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.world = bpy.data.worlds.new("Ink")
+    scene.world.color = (0.042, 0.053, 0.091)
+    bpy.ops.object.camera_add(location=(0, -160, target + 160 * math.tan(math.radians(10))))
+    cam = bpy.context.object
+    cam.data.type, cam.data.ortho_scale = "ORTHO", height
+    cam.data.clip_end = 500
+    cam.rotation_euler.x = math.radians(80)
+    scene.camera = cam
+    # Strip lights: long reflections help the silhouette survive downsampling.
+    for x, y, z, w, length, p, color in [
+        (-37, -35, 0.71, 17, 82, 55000, "fff0d8"),
+        (28, -38, 0.52, 6, 78, 23000, "cee6ff"),
+        (20, 22, 0.53, 14, 78, 64000, "a1d6ff"),
+        (-30, 13, 0.37, 9, 70, 41000, "ffbb78"),
+        (0, -3, 1.47, 33, 22, 28000, "ffffff"),
+        (0, 20, 0.09, 26, 7, 8500, "fbebda"),
+    ]:
+        bpy.ops.object.light_add(type="AREA", location=(x, y, z * height))
+        ob = bpy.context.object
+        ob.rotation_euler = (Vector((0, 0, target)) - ob.location).to_track_quat("-Z", "Y").to_euler()
+        ob.data.shape, ob.data.size, ob.data.size_y = "RECTANGLE", w, length
+        ob.data.energy, ob.data.color = p * 0.64, rgb(color)[:3]
+
+
+def render(name, destination):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    model = name.removeprefix("served_")
+    t, h, alloy, enamel, tint, style = DESIGNS[model]
+    assembled = style == "club" or name != model
+    if assembled:
+        head = assemble_head(model, t)
+    metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
+    dark = finish("Graphite", "191c2a", 0.26, 0.42)
+    accent = finish("Brass", enamel, .86, .23) if style == "classic" else finish("Enamel", enamel, 0.3, 0.19)
+    bottle(style, h, tint, metal, dark, accent)
+    heart(h, metal, dark, accent, style == "classic")
+    stem(style, h, t, metal, dark, accent)
+    tray(t, style, metal, dark, accent)
+    if assembled:
+        inlay(t, style, metal, accent)
+        hose_and_handle(model, h, metal, accent)
+        level, radius = {
+            "classic": (6, 6.32), "lotus": (3.7, 8.12), "cut": (6, 8.46), "wood": (6, 9.24),
+            "club": (6, 8.51),
+        }.get(style, (6, 10.4))
+        r = 8.5 if style == "club" else radius
+        lower = ([(1.1, 8.45), (2.53, 8.1), (3.64, 7.1), (5.32, 6.38)] if style == "classic"
+                 else [(1.1, 8.52 if style == "club" else min(r, 7.7))])
+        lathe("Water", [(1.1, 0.01), *lower, (level - .05, r), (level, r - .1), (level, 0.01)],
+              glass("9cd6e6", 0.25))
+        rim(level, radius, 0.11, glass(tint, 0.65))
+    height = t + (12.7 if assembled else 3.85)
+    if name != model:
+        # Leave clearance below the forward end of the hose in the portrait render.
+        studio(scene, height + 6, max(42, (height + 6) * .632), height / 2 - 1.55)
+    else:
+        studio(scene, height + 4, (height + 4) * .632 if assembled else 24, height / 2 - 1.02)
+    if os.getenv("RIG_BLEND"):
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=str(destination / (name + ".blend")), compress=True)
+    if name != model and os.getenv("RIG_LAYER"):
+        # Save the complete .blend above. Keep the contact shadow in the WebP layer.
+        for part in head:
+            if part.type == "LIGHT":
+                part.hide_render = True
+            else:
+                part.visible_camera = False
+    scene.render.filepath = str(destination / (name + ".png"))
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    folder, *models = sys.argv[sys.argv.index("--") + 1 :]
+    output = Path(folder).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    for design in models or DESIGNS:
+        render(design, output)
