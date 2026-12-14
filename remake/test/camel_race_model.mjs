@@ -7,7 +7,7 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
 import { createRace as createChase, step, pilotInput, scoreState, call, whip } from "../camel-astra/model.js";
 
 import { createTraining } from "../camel-astra/training.js";
-import { duelLanes, finishView } from "../camel-astra/track.js";
+import { duelLanes, finishView, PHOTO } from "../camel-astra/track.js";
 
 // 実技は入力を待ち、本番の判定で超加速を１回決める。完走や採点には進まない。
 {
@@ -95,17 +95,24 @@ for (const playerFirst of [true, false]) {
   const snapshot = structuredClone(s);
   for (const height of [248, 318]) {
     const start = finishView(s, height, 0, false);
-    const shot = finishView(s, height, 0.7, false);
-    const end = finishView(s, height, 1.3, false);
+    const shot = finishView(s, height, PHOTO.shutter, false);
+    const end = finishView(s, height, PHOTO.end, false);
     assert.deepEqual(shot.lanes.map(r => r.id), ["kamal", "player"]);
     const winner = playerFirst ? 1 : 0;
     assert(!start.crossed && shot.crossed && shot.scale > start.scale);
-    assert(start.lanes[winner].nose < shot.lanes[winner].nose);
+    let previous = start;
+    for (let frame = 1; frame <= 30; frame++) {
+      const next = finishView(s, height, PHOTO.shutter * (frame / 30), false);
+      assert(next.lanes[winner].nose > previous.lanes[winner].nose, "寄りの途中で鼻先が後ろに戻らない");
+      previous = next;
+    }
     assert(end.lanes[winner].nose > shot.lanes[winner].nose);
     assert(shot.lanes[winner].nose > shot.lanes[1 - winner].nose);
     assert(Math.abs(shot.lanes[1].meters - shot.lanes[0].meters - s.margin) < 1e-9);
+    assert.deepEqual(finishView(s, height, PHOTO.reveal, false), shot);
+    assert.deepEqual(finishView(s, height, PHOTO.release, false), shot);
     assert.deepEqual(finishView(s, height, 0, true), shot);
-    assert.deepEqual(finishView(s, height, 1.3, true), shot);
+    assert.deepEqual(finishView(s, height, PHOTO.end, true), shot);
   }
   assert.deepEqual(s, snapshot);
 }
@@ -174,7 +181,7 @@ for (const [index, cup] of CAMEL_CUPS.entries()) {
     }
     assert(race.done);
     assert.equal(new Set(race.order).size, 4);
-    const photo = finishView(race, 318, 0.7, false);
+    const photo = finishView(race, 318, PHOTO.shutter, false);
     const first = photo.lanes.find(r => r.id === race.order[0]);
     assert(Math.abs(first.meters - race.length) < 1e-9);
     assert(photo.lanes.every(r => r.nose <= first.nose));

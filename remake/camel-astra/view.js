@@ -98,6 +98,17 @@ export const view = `
       </div>
     </div>
   </section>
+  <div class="photo" role="status" aria-atomic="true">
+    <div class="photo-head"><span></span><b></b></div>
+    <div class="verdict">
+      <div class="pending"><strong></strong><i></i><i></i><i></i></div>
+      <div class="decision">
+        <div class="winner"><b>1着</b><strong></strong></div>
+        <div class="outcome"></div>
+        <div class="difference"></div>
+      </div>
+    </div>
+  </div>
   <section class="training" data-test="camel-training">
     <div class="coach" aria-live="polite">
       <div class="lesson-id"></div><strong></strong><span></span>
