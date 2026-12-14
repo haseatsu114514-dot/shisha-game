@@ -1014,7 +1014,7 @@ export function runTonariFloor({
         lead = quoted(guest.order.quote);
         options = floorHand(state, guest.order).map((mix, i) => mixOption(mix, guest.order, pick({ type: "order", tableId: table.id, mix: mix.id }), i));
         const wait = floorShuffleLeft(state) > 0;
-        extra = el("button.tf-shuffle.tf-shuffle-big", { type: "button", disabled: wait, "aria-label": `シャッフル（${shuffleCost}かかる）`,
+        extra = el("button.tf-shuffle.tf-shuffle-big", { type: "button", disabled: wait, "aria-label": `リロード（${shuffleCost}かかる）`,
           dataset: { ...test("shuffle"), wait: String(wait), call: String(!wait && options.every((node) => node.dataset.rating === "none")) },
           onclick: () => doShuffle() }, shuffleFace(countNumber()));
       } else {
