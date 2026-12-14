@@ -2,7 +2,7 @@
 // 本編の状態・在庫から独立した純粋な関数だけを置く（同じ種と同じ操作なら同じ一晩になる）。
 // 画面（tonari-floor-view.js）が実時間で floorTick を呼び、ミックスやケアを選んでいる間は呼ばない（時間停止）。
 //
-// 卓の流れ: empty →（来店・自動で着席）→ order（注文待ち。約9秒で怒って帰る）→ prep（仕込み。同時に2台まで）
+// 卓の流れ: empty →（来店・自動で着席）→ order（注文待ち。約10.5秒で怒って帰る）→ prep（仕込み。同時に2台まで）
 //   →（自動で提供）→ enjoy（滞在。炭の調整・客からの頼み・追加ドリンク）→ bill（お会計待ち）→ cool（片付け）→ empty
 //   客は気分（フルーティ／スイート／刺激系／リラックス）を言うだけ。並んでいるミックス（手札）から、合う一台を選んで出す。
 //   炭は、頼まれなくても自分から調整に行く（炭の残りが少なくなったら）。放っておくと、汎用の客から頼まれる。
@@ -125,7 +125,7 @@ export function evaluateMix(id, order, rankOrGuest = "plain", rules = null) {
   const rank = typeof rankOrGuest === "string" ? rankOrGuest : rankOrGuest?.rank || "plain";
   const wantRich = typeof rankOrGuest === "object" && !!rankOrGuest?.wantRich;
   const flavorCount = MIXES[id].flavors.length;
-  // 3種のミックスは、仕込みが長い（約9秒。2種は7秒、1種は5秒）ぶん、合った時（◎・○）の満足が少し高い（TFL47）。
+  // 3種のミックスは、仕込みが長い（約8秒。2種は6.5秒、1種は4.5秒）ぶん、合った時（◎・○）の満足が少し高い（TFL47）。
   // ドバイのVIP・語らい組（wantRich）は3種が合うとさらに加点、単品だと減点。
   const rich = flavorCount >= 3 && rating !== "none" && rating !== "fair" ? r.richMood + (wantRich ? r.richWantBonus : 0) : 0;
   const thinCut = wantRich && flavorCount === 1 ? r.richSingleCut : 0;

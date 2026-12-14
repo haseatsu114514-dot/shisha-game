@@ -2,7 +2,7 @@
 // フィーバーの突入演出・休止・別タブの間は止まる（営業の時計と、画面の動きの時計は別）。
 // 画面の構成: 上＝仕込み中の一台（左）・残り時間（中央）・売上（右）／右＝ミックスの一覧（原作の、控えの列にあたる）／卓の上＝卓の札／
 //   下＝出来事の行とはじめの心の声（中央）・フィーバー（右）。
-// 注文待ちの卓を押すと、店内がその卓へ寄り、左にミックスの列が出る（属性の印と、客の気分との合い方 ◎ ○ × つき。シャッフルできる）。
+// 注文待ちの卓を押すと、店内がその卓へ寄り、左にミックスの列が出る（属性の印と、客の気分との合い方 ◎ ○ △ × つき。シャッフルできる）。
 // 文字で説明しすぎない: 気分とミックスの属性は色と印（wishChip・attrBadge）で見せ、卓の札の見出しは押すと進む用件の時だけ出す。
 // 炭の調整（頼まれる前に自分から）と会計は、卓を押すだけ。客からの頼み（ケア）は、卓へ寄って5つの手から選ぶ。
 // 状態と金額は tonari-floor-model.js から読むだけで、本編の所持金・在庫・日付には触れない。
@@ -50,7 +50,7 @@ const POP = { best: ["ぴったり！", "best", "best"], good: ["いい感じ", 
 const MARK = { best: "markBest", good: "markGood", miss: "markMiss", bad: "markBad", drink: "glass", bill: "coin", anger: "anger" };
 const CALL_ICON = { thin: "thin", harsh: "harsh", thirsty: "glass", cough: "ask", chatty: "talk" };
 const VERB_ICON = { add: "add", ease: "ease", water: "drink", teach: "ask", chat: "talk" };
-const APT_MARK = { best: "◎", good: "○", none: "×" };
+const APT_MARK = { best: "◎", good: "○", fair: "△", none: "×" };
 const WISH_ICON = { fruit: "wishFruit", sweet: "wishSweet", fresh: "wishFresh", deep: "wishDeep" };
 // フィーバーの曲: プリクラ用に作った平成ユーロビート（2026-11-20 オーナー「フィーバーのBGMはプリクラ用に作ったイケイケなアレで」）
 const FEVER_BGM = "bgm_purikura";
