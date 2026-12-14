@@ -96,7 +96,8 @@ const sumiCases = [
   ['調整練習だけ', {_craft_practice_runs:[{...fullRun,scope:'care'}]}],
 ];
 const sumiFirst = paths('ch1_sumi_basics', state(1))[0];
-assert(sumiFirst.some(row => row.speaker === 'salaryman'));
+assert(sumiFirst.some(row => row.speaker === 'tsumugi')); // 講座で質問するのはつむぎ（2026-12-14 オーナー C1D03）
+assert(!sumiFirst.some(row => row.speaker === 'salaryman'));
 assert(!sumiFirst.some(row => row.speaker === 'customer'));
 assert.equal(paths('ch1_sumi_basics', state(1)).length, 1, 'スミの基礎説明は分岐しない');
 for (const [label,flags] of sumiCases) for (const [chapter,phase] of [[1,'daily'],[1,'aftermath'],[2,'daily']]) {

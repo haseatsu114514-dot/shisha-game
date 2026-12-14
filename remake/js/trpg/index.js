@@ -64,10 +64,10 @@ function trpgAssetUrls({ manifest, tableTalk, tutorialLines = [] }, scenarios) {
     s.cast.forEach(c => {
       urls.add(portraitUrl(manifest, c.id));
     });
-    const gm = s.cast.find(c => c.part === "GM")?.id;
+    const gm = s.cast.find(c => c.part === "GM");
     s.dialogues.forEach(d => d.lines.forEach(l => {
       urls.add(portraitUrl(manifest, l.speaker, l.face));
-      if (l.speaker === gm && !/卓の会話$|はじめての人へ|場面/.test(String(l?.role ?? ""))) {
+      if (!gm?.costumeRole && l.speaker === gm?.id && !/卓の会話$|はじめての人へ|場面/.test(String(l?.role ?? ""))) {
         const npcId = npcIdFor(l);
         if (npcId) urls.add(npcPortraitUrl(npcId));
       }

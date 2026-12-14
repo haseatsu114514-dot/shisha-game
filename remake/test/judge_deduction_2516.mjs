@@ -112,7 +112,7 @@ globalThis.window = {};
 const { newGame } = await import("../js/core/state.js");
 const { finalize } = await import("../js/craft/score.js");
 newGame();
-for (const [score, rank] of [[20, "D"], [65, "B"], [85, "A"], [100, "S"]]) {
+for (const [score, rank] of [[20, "C"], [65, "B"], [85, "A"], [100, "S"]]) {
   const cs = { chapter: 2, mode: "tournament", holes: { score }, heat: { score },
     stats: { craftQuality: score }, careHistory: [{ score }, { score }] };
   finalize(cs);
@@ -122,7 +122,7 @@ for (const [score, rank] of [[20, "D"], [65, "B"], [85, "A"], [100, "S"]]) {
   for (const judge of judges) judgeDeductionReason(cs, judge);
   assert.equal(JSON.stringify(cs), before);
 }
-for (const [chapter, skipped, total] of [[2, false, 57], [1, true, 74], [2, true, 68.8]]) {
+for (const [chapter, skipped, total] of [[2, false, 52.8], [1, true, 84.7], [2, true, 78.5]]) {
   const cs = { chapter, mode: "tournament", holes: { score: 10, skipped }, heat: { score: 80 },
     stats: { craftQuality: 95 }, careHistory: [{ score: 30 }, { score: 70 }] };
   finalize(cs);

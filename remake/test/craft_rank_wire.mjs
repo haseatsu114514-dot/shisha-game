@@ -31,14 +31,23 @@ const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRank
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
 }, { context });
 const score = (await load(read('score'), { './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
-// Independent reference of the pre-wiring final formula, including skipped foil.
+// Independent reference of the redesigned final formula (FB §1): weights water .20 / holes .30 /
+// heat .25 / shisha .15 / care .05+.05, bonus excluded from the rank score, missing stages count as 0.
 function previousTotal(cs) {
   const w = cs.holes.skipped
-    ? (cs.chapter === 1 && cs.mode === 'tournament' ? [0, .2, .4, .2, .2] : [0, .2, .2, .2, .2])
-    : [.2, .2, .2, .2, .2];
-  const parts = [cs.holes.score, cs.heat.score, cs.stats.craftQuality, cs.careHistory[0].score, cs.careHistory[1].score];
-  const sum = w.reduce((a, b) => a + b, 0);
-  return Math.round(parts.reduce((total, part, i) => total + part * (w[i] / sum), 0) * 10) / 10;
+    ? (cs.chapter === 1 && cs.mode === 'tournament' ? { heat: .25, shisha: .45, care1: .05, care2: .05 } : { heat: .25, shisha: .15, care1: .05, care2: .05 })
+    : { holes: .30, heat: .25, shisha: .15, care1: .05, care2: .05 };
+  const parts = { holes: cs.holes.score, heat: cs.heat.score, shisha: cs.stats.craftQuality, care1: cs.careHistory[0].score, care2: cs.careHistory[1].score };
+  const sum = Object.values(w).reduce((a, b) => a + b, 0);
+  return Math.round(Object.entries(w).reduce((total, [key, weight]) => total + parts[key] * (weight / sum), 0) * 10) / 10;
+}
+function fbRank(cs, total) {
+  if (total >= 92) {
+    const others = [cs.heat.score, cs.stats.craftQuality, cs.careHistory[0].score, cs.careHistory[1].score];
+    if ((cs.holes.skipped || cs.holes.score >= 90) && others.every(s => s >= 80)) return 'S';
+    return 'A';
+  }
+  return total >= 80 ? 'A' : total >= 65 ? 'B' : 'C';
 }
 const { gradeOf, CRAFT_RANK_THRESHOLDS: floors } = common.namespace;
 const snapshot = n => rank.namespace.craftRankProgress(n, floors);
@@ -62,13 +71,14 @@ test('live average includes only completed items and never mutates the session',
   assert.equal(score.provisionalCraftScore({ total: 0, mixInfo: { score: 99 } }), null);
   assert.equal(score.provisionalCraftScore({ holes: { score: 0 } }), 0);
   const cs = { holes: { score: 80 }, heat: { score: 40 }, stats: { craftQuality: 100 }, careHistory: [{ score: 90 }] };
-  assert.equal(score.provisionalCraftScore(cs), 70);
+  // 重み再配分（FB: water .20 / holes .30 / heat .25 / shisha .15 / care .05）後の加重平均。
+  assert.ok(Math.abs(score.provisionalCraftScore(cs) - 385 / 6) < 1e-6);
   cs.pullDone = true;
   const before = JSON.stringify(cs);
-  assert.equal(score.provisionalCraftScore(cs), 77.5);
+  assert.ok(Math.abs(score.provisionalCraftScore(cs) - 53.5 / .75) < 1e-6);
   assert.equal(JSON.stringify(cs), before);
   const skipped = { ...cs, holes: { skipped: true, score: 0 }, mode: 'tournament', chapter: 1 };
-  assert.equal(score.provisionalCraftScore(skipped), 82.5);
+  assert.ok(Math.abs(score.provisionalCraftScore(skipped) - 59.5 / .75) < 1e-6);
   assert.equal(score.provisionalCraftScore({ holes: { score: NaN }, heat: { score: Infinity } }), null);
 });
 
@@ -177,8 +187,10 @@ test('the live foil estimate lands on the confirmed foil score at the last punch
   punch(1, 1); const second = live();
   assert(second > first, 'an excellent punch raises the live rank score');
   punch(2, 1, foil.HOLE_SIZES.shallow);
-  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 67, 'one shallow hole receives zero precision');
-  assert(Math.abs(live() - second) < .1, 'the shallow hole adds no rank points beyond rounding');
+  // 新採点では浅い穴もタイミング点は得る（この3穴は全て OK 判定=60点）が、サイズ点は0。
+  // 見込みスコア = 60×0.7 + (200/3)×0.3 = 62。
+  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 62, 'a shallow hole earns timing points but zero size points');
+  assert(live() > second, 'the shallow hole still adds its timing share to the rank score');
 });
 
 test('each step gauge spans that step on the rank scale, and good actions and misses move it visibly (#4567)', () => {
@@ -387,9 +399,11 @@ test('climbing rank starts unmeasured and opens one grade per finished step, wit
   assert.equal(score.climbingCraftScore({ holes: { score: 90 }, heat: { score: 90 }, steam: {}, pullDone: true, stats: { craftQuality: 90 } }, noCare), 90);
   assert.equal(snapshot(score.climbingCraftScore({ heat: { score: 100 } }, ["heat"])).grade, "C");
   assert.equal(grade({ waterResult: { score: 100 }, holes: { score: 100 } }), "C");
-  assert.equal(grade({ waterResult: { score: 100 }, holes: { score: 100 }, heat: { score: 0 } }), "C");
+  // 穴あけの重みが .30 に上がった分、水・穴が満点なら炭0点でも B 帯に入る（FB の重み再配分）。
+  assert.equal(grade({ waterResult: { score: 100 }, holes: { score: 100 }, heat: { score: 0 } }), "B");
+  // 調整の重みが各 .05 に下がったため（FB）、調整1回目0点でも穴・炭・完成品が満点なら登り表示は SS 帯まで届く。
   assert.equal(grade({ holes: { score: 100 }, heat: { score: 100 }, steam: {}, pullDone: true,
-    stats: { craftQuality: 100 }, careHistory: [{ score: 0 }] }), "B");
+    stats: { craftQuality: 100 }, careHistory: [{ score: 0 }] }), "SS");
 });
 
 test('steam uses the remaining stage score through the result card and hands off to measured shisha', () => {
@@ -405,12 +419,12 @@ test('steam uses the remaining stage score through the result card and hands off
   assert.deepEqual(cs, { holes: { score: 95 }, heat: { score: 95 } });
 });
 
-test('final totals, parts, bonus and D–S ranks match the unchanged scoring formula', () => {
+test('final totals, parts, bonus and ranks match the redesigned scoring formula (FB)', () => {
   for (const chapter of [1, 2]) for (const mode of ['tournament', 'rehearsal']) for (const skipped of [false, true]) for (const n of [0, 49.9, 65, 90, 95, 98, 100]) {
     const cs = { chapter, mode, holes: { score: n, skipped }, heat: { score: 80 }, stats: { craftQuality: 96 }, careHistory: [{ score: 70 }, { score: 100 }] };
     const next = score.finalize(structuredClone(cs));
     assert.equal(next.total, previousTotal(cs));
-    assert.equal(next.rank, oldGrade(next.total));
+    assert.equal(next.rank, fbRank(cs, next.gradeScore));
     assert.deepEqual(JSON.parse(JSON.stringify(next.parts)), {
       ...(skipped ? {} : { holes: n }), heat: 80, shisha: 96, care1: 70, care2: 100,
     });
@@ -424,10 +438,10 @@ test('measured water contributes to the final result without penalizing a missin
   assert.equal(score.finalize(structuredClone(cs)).total, 90);
   const shallow = score.finalize({ ...structuredClone(cs), waterResult: { score: 0 } });
   assert.equal(shallow.parts.water, 0);
-  assert.equal(shallow.total, 85.7);
+  assert.equal(shallow.total, 72); // 水入れの重み .20（FB）: (0×.20 + 90×.80) / 1.00
   const precise = score.finalize({ ...structuredClone(cs), waterResult: { score: 100 } });
   assert.equal(precise.parts.water, 100);
-  assert.equal(precise.total, 90.5);
+  assert.equal(precise.total, 92); // (100×.20 + 90×.80) / 1.00
 });
 
 test('final bonus and cap stay separate from the provisional average', () => {

@@ -226,7 +226,7 @@ for (const [failAt, failureKind] of [[-1, null], [8, "burnt"], [9, "cold"], [10,
   a.stats = computeShisha(a); b.stats = computeShisha(b);
   b.careHistory[1].score = 10;
   finalize(a); finalize(b);
-  assert.equal(Math.round((a.total - b.total) * 10) / 10, 17.2);
+  assert.equal(Math.round((a.total - b.total) * 10) / 10, 5.4);
   assert.deepEqual(Object.keys(a.parts), ["holes", "heat", "shisha", "care1", "care2"]);
   assert.equal(drive(value, a).result.parts.care2, 96);
 }
@@ -511,7 +511,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   // 途中が接戦なら、同じ支持と最後の調整だけの差で勝者が変わる。
   const contested = craft(96); contested.servedQuality = 89; contested.careHistory[0].score = 100;
   const maintained = run(entry(), contested);
-  const slipped = structuredClone(contested); slipped.careHistory[1].score = 56;
+  const slipped = structuredClone(contested); slipped.careHistory[1].score = 20;
   const lost = run(entry(), slipped);
   assert.equal(lost.rounds[2].rows[0].id, "hajime", "A contested lead can still be lost on the final poll");
   assert.equal(maintained.p.result.win, true);
@@ -525,7 +525,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(short.rounds[0].rows.find(row => row.id === "master_hookah").points, 4,
     "The steady master can receive early support; no rival is forced to zero votes");
   const comeback = craft(100);
-  comeback.holes = craft(89).holes; comeback.heat = craft(89).heat; comeback.servedQuality = 96;
+  comeback.holes = craft(90).holes; comeback.heat = craft(89).heat; comeback.servedQuality = 96;
   const recovered = run(entry(), comeback);
   assert.notEqual(recovered.rounds[0].rows[0].id, "hajime");
   assert.equal(recovered.p.result.win, true, "A late recovery can win; the first poll is not a hard gate");

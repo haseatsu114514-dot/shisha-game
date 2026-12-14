@@ -183,13 +183,13 @@ test("limited investigation consumes tide only once; rereading and consulting st
   const s = new TrpgSession(shark, { profileId: "light", seed: 4 });
   s.start(); s.beginCheck("listen"); s.settleCheck(); interviewDone(s);
   const before = s.snapshot().pressure;
-  for (const spot of shark.spots.slice(0, 4)) s.inspect(spot.id);
-  assert.equal(s.snapshot().pressure, Math.min(6, before + 4));
+  for (const spot of shark.spots.slice(0, 3)) s.inspect(spot.id);
+  assert.equal(s.snapshot().pressure, Math.min(6, before + 3));
   const state = s.snapshot();
   s.inspect("radio"); s.consult("hiyori"); s.consult("hiyori");
   assert.equal(s.snapshot().pressure, state.pressure);
   assert.throws(() => s.inspect("rope"), /limit/);
-  assert.equal(s.snapshot().clues.length, 4);
+  assert.equal(s.snapshot().clues.length, 3);
   s.interpret("light"); twistDone(s);
   assert.equal(s.snapshot().phase, "prepare");
 });

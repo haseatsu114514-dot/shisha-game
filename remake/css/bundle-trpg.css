@@ -3255,6 +3255,9 @@ html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-die[data-glo
    本棚は横開きの本の右の頁、卓は上に進行と道具、手元に台詞と行動。
    調査は部屋を左・中・右に分ける。場所の印は絵と一緒に動かす（js/trpg/portrait-layout.js）。 */
 
+/* 試遊と本棚の行き来で背後のタイトルの幅まで舞台がスクロールしないようにする。 */
+#stage[data-portrait-scene="trpg"] { overflow: clip; }
+
 /* 字の下限: 本編のスマホ向けは実寸 11〜11.5px。縦は幅が狭く細かく見えるので、実寸 13px（ステージ上 22px）まで上げる */
 html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-text: 24px; --phone-sub: 22px; }
 #stage .trpg-root { --tt-min: 22px; --lib-small: 22px; --lib-body: 22px; }
@@ -3307,11 +3310,16 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta { grid-area: meta; margin-top: 10px; }
 #stage .trpg-root.trpg-cinematic .trpg-inline-help-body { left: auto; right: -70px; width: min(560px, calc(100cqw - 60px)); }
 
-/* 「物語の中へ」（役への変身）: 3枚の札を縦の幅に収める */
-#stage .trpg-root.trpg-cinematic .trpg-incarnate-kicker { top: 20%; }
-#stage .trpg-root.trpg-cinematic .trpg-incarnate-cards { top: 27%; gap: 22px; transform: scale(.74); transform-origin: 50% 0; }
-#stage .trpg-root.trpg-cinematic .trpg-incarnate-place { inset: auto 6% 180px; }
-#stage .trpg-root.trpg-cinematic > .trpg-incarnate-skip { right: 20px; bottom: 30px; }
+/* 「物語の中へ」: GMも最後に裏返る。2人卓なら横一列、3〜4人なら2段。 */
+#stage .trpg-root.trpg-cinematic .trpg-incarnate-kicker { top: 12%; }
+#stage .trpg-root.trpg-cinematic .trpg-incarnate-cards {
+  top: 19%; bottom: 19%; display: flex; flex-wrap: wrap; align-content: center; gap: 28px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-incarnate-card { flex-basis: 264px; height: min(380px, calc(50% - 14px)); }
+#stage .trpg-root.trpg-cinematic .trpg-incarnate-face strong { font-size: 25px; letter-spacing: .02em; text-align: center; }
+#stage .trpg-root.trpg-cinematic .trpg-incarnate-face.back small { font-size: 22px; }
+#stage .trpg-root.trpg-cinematic .trpg-incarnate-place { inset: auto 5% 5%; }
+#stage .trpg-root.trpg-cinematic > .trpg-incarnate-skip { top: 20px; bottom: auto; right: 20px; }
 
 /* ───────── 選ぶ・調べる時（台詞が引いている間）: 絵の下が操作の場所 ───────── */
 /* 札を選ぶ場面は、札を置く場所を広く取る（絵を低くする）。 */
@@ -3669,8 +3677,6 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot:disabled::before { pointer-events: none; opacity: .55; }
 #stage .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] :is(.trpg-stage-companions, .trpg-stage-pockets, .trpg-stage-action) { top: calc(var(--zone-b) - 94px); bottom: auto; }
 #stage .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-stage-companions button { min-height: 80px; background: #0b2125cc; }
-/* 「変身をスキップ」は台詞の窓に重ならないよう、上の帯の下の右へ */
-#stage .trpg-root.trpg-cinematic > .trpg-incarnate-skip { top: 140px; bottom: auto; right: 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-odds strong { font-size: 22px; }
 #stage .trpg-root .trpg-modal .trpg-modal-intro { font-size: 22px; }
 /* 場面の題（場面 n/7）と見せ場の割り込みは、絵の上の2割あたりに（調べる絵・札を選ぶ所・台詞の窓に重ならない高さ） */
@@ -3905,8 +3911,18 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 
 /* ── 合計の式・題の位置・スキルの知らせの位置（VPG30〜VPG33。2026-11-27 オーナー「これダイスが19と1で29になってるけどバグ？」
       「選んだ香りを一台にするって記載がなんか変な位置にあるサイコロ前後」「スキル使った時なんか上の方にスキル名とか発動したの出るのが変　位置を整えて」） ── */
-/* 補正の丸: 補正が重なる時は、何が足されて＋N になったか（手際＋2・助力＋7）を丸の中に2行まで（roll-show.js が data-parts を付ける） */
-#stage .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts]:not([data-parts=""]) > small { max-width: 150px; white-space: pre-line; overflow: visible; font-size: 26px; line-height: 1.08; text-align: center; }
+/* 経験や助力が重なると補正は最大5項目。投げた後と振り直しで同じ並びの内訳を見せる。 */
+#stage .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts]:not([data-parts=""]) {
+  left: 158px; width: 456px; border-radius: 28px; grid-template-columns: 1fr 136px;
+  background: linear-gradient(180deg, #f9e3a0, #dcae4a); border: 4px double #764819;
+}
+#stage .trpg-root .trpg-roll-show .trpg-rs-plus.b:has(+ .trpg-rs-chip:not([data-parts=""])) { left: 112px; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts] > .trpg-rs-parts,
+#stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip > .trpg-rs-parts {
+  display: grid; grid-template-columns: repeat(2, max-content); gap: 5px 16px;
+  max-width: none; white-space: nowrap; text-align: center; font-size: 26px; letter-spacing: 0; line-height: 1.25;
+}
+#stage .trpg-root .trpg-rs-parts span:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts]:not([data-parts=""]) > b { font-size: 48px; }
 /* 「振り直す？」: 劇場と同じく2つのサイコロの間に「＋」。その下に「19 ＋ 1 ＋ 補正 ＝ 29」の式（補正は真鍮の札に、何が足されたかと数）と評価の一言 */
 #stage .trpg-root .trpg-roll-show .trpg-rs-choice-plus { opacity: 1; }
@@ -3919,6 +3935,9 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
   background: linear-gradient(180deg, #f9e3a0, #dcae4a); box-shadow: 0 0 0 3px #1a0f04, 0 6px 14px #000a; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip > small { max-width: 300px; font-size: 26px; font-weight: 900; line-height: 1.15; text-align: center; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip > b { font-size: 48px; font-weight: 900; line-height: 1; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip:has(.trpg-rs-parts span:nth-child(3)) {
+  grid-template-columns: 1fr auto; align-items: center; gap: 14px;
+}
 #stage .trpg-root .trpg-roll-show .trpg-rs-choice-verdict > .trpg-rs-choice-label { font-size: 40px; }
 #stage .trpg-root .trpg-roll-show.trpg-rs-choosing[data-rolled="true"] .trpg-rs-choose { top: 772px; gap: 14px; }
 #stage .trpg-root .trpg-roll-show.trpg-rs-choosing[data-rolled="true"] .trpg-rs-choose-prompt { margin: 0; }
@@ -4116,6 +4135,41 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-campaign .trpg-trial-die { font-size: 80px; }
 #stage .trpg-campaign .trpg-trial-actions { flex-direction: column; gap: 14px; }
 #stage .trpg-campaign .trpg-tryout-actions .trpg-button { flex: 1; }
+
+/* 卓を終えたら今夜の顔ぶれと、次の卓で全員に付く補正を見せる。 */
+#stage .trpg-team-growth {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 48px 12px;
+  margin-block: auto;
+  text-align: center;
+  font-size: var(--cafe-copy);
+  font-weight: 700;
+  background: radial-gradient(ellipse, #34705b66, transparent 72%);
+}
+#stage .trpg-team-faces { display: flex; justify-content: center; gap: 18px; margin-bottom: 18px; }
+#stage .trpg-team-faces .trpg-cast-face {
+  zoom: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--tt-brass), 0 4px 8px #0006;
+}
+#stage .trpg-team-growth h2 { margin: 0; color: var(--tt-brass-hi); font-size: 46px; }
+#stage .trpg-team-growth strong { font-size: 32px; }
+#stage .trpg-team-growth > span { color: var(--tt-text-soft); }
+#stage .trpg-campaign:has(.trpg-team-growth) .trpg-campaign-meta > .trpg-help-button { flex: none; }
+#stage .trpg-campaign:has(.trpg-team-growth) [data-test="trpg-bookshelf-open"] small { font-size: var(--cafe-copy); }
+#stage .trpg-team-growth + .trpg-campaign-club {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 20px;
+}
+#stage .trpg-team-growth + .trpg-campaign-club .trpg-campaign-club-rank { display: grid; justify-items: center; }
+#stage .trpg-team-growth + .trpg-campaign-club .trpg-campaign-club-copy { grid-template-columns: minmax(0, 1fr); }
+#stage .trpg-team-growth + .trpg-campaign-club .trpg-campaign-club-growth { grid-column: 1 / -1; justify-self: center; }
+#stage .trpg-team-growth + .trpg-campaign-club :is(strong, small, i) { font-size: var(--cafe-copy); font-weight: 700; }
 /* @import: trpg-session.css */
 /* 「小さな卓の冒険」縦の卓。上の道具と下の操作を固定し、長い紙だけをスクロールする。 */
 #stage .trpg-root { --tap: max(80px, calc(44px / var(--k, 1))); }
@@ -4226,8 +4280,16 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 }
 
 /* 調べる・相談・見立ては同じ場面に残す。最後の一段は手がかりがそろってから。 */
-#stage .trpg-root.trpg-cinematic:has(.trpg-modal) .trpg-heat-pop { visibility: hidden; }
-#stage .trpg-root.trpg-cinematic:has(.trpg-party-portraits) .trpg-heat-pop:not([data-tier="0"]) { top: 79px; padding: 5px 12px; }
+#stage .trpg-root.trpg-cinematic:has(.trpg-modal) :is(.trpg-heat-pop, .trpg-clue-card, .trpg-scene-card, .trpg-cutin) { visibility: hidden; }
+/* 聞き込みで同時に出る「盛り上がり」はメーターの右、聞いた話の札はその下。 */
+#stage .trpg-root.trpg-cinematic .trpg-heat-pop[data-tier] {
+  top: 98px; max-width: 212px; padding: 4px 6px; line-height: 1.25;
+}
+#stage .trpg-root.trpg-cinematic .trpg-heat-pop[data-tier] strong { font-size: 22px; }
+#stage .trpg-root.trpg-cinematic .trpg-clue-card { top: 200px; }
+/* 縦ではメモの紙に番号を出す。小画面用のチェック印と番号を二段にしない。 */
+#stage .trpg-stage-pockets .trpg-table-clue { padding: 0; }
+#stage .trpg-stage-pockets .trpg-table-clue::before { content: none; }
 #stage .p-pan :is(.p-pan-step,.p-pan-panes) { height: 88px; top: calc(var(--ex-h, 1185px) + 6px); }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot { min-width: var(--tap); }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] :is(.trpg-stage-companions,.trpg-stage-pockets) { top: calc(var(--ex-h) + 102px); }
@@ -4241,6 +4303,12 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root.trpg-cinematic.trpg-idle .trpg-dock { display: none; }
 #stage .trpg-root.trpg-cinematic .trpg-log-line { position: relative; min-height: 96px; padding: 6px 0 16px 96px; }
 #stage .trpg-log-face { position: absolute; top: 6px; left: 2px; width: 76px; height: 76px; background: #cbb790; border-radius: 50%; overflow: hidden; }
+
+/* 卓の記録。選択内容と判定記録を縦に並べ、長い項目名にも折り返せる幅を確保する。 */
+#stage .trpg-modal-body .trpg-recap-grid { grid-template-columns: minmax(0, 1fr); }
+#stage .trpg-modal-body .trpg-plan-summary > div { grid-template-columns: 36% minmax(0, 1fr); column-gap: 16px; }
+#stage .trpg-modal-body .trpg-plan-summary small { white-space: normal; color: #456346; }
+#stage .trpg-modal-body .trpg-plan-summary :is(strong, span) { color: #2f4e3e; }
 
 /* 会話の主役。台本側の表情・衣装の目線を使い、台詞の後ろへ自然につなぐ。 */
 #stage .trpg-root.trpg-cinematic.trpg-talking .trpg-dock {
@@ -4508,7 +4576,9 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-scene .trpg-dice-row { margin: 18px 0; gap: 30px; zoom: 1; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-scene .trpg-die { width: 134px; height: 134px; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-dice-total .trpg-dice-grade { font-size: 28px; font-weight: 700; }
-#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-gauge { margin-bottom: 18px; }
+/* 目標のすぐ近くで印が止まっても、数字を覆わないよう帯の上に置く。 */
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-gauge { margin: 46px 10px 10px; }
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-gauge-goal { top: auto; bottom: calc(100% + 2px); }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > :is(.trpg-roll-reward, .trpg-roll-special) { order: 3; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-rerolls { gap: 22px; margin-top: 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-rerolls .trpg-reroll-choice {

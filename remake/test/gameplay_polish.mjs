@@ -153,7 +153,7 @@ try {
   const moved = await phone.locator('.dodge-heart').evaluate(n => n.style.transform);
   await phone.waitForTimeout(150);
   assert.equal(await phone.locator('.dodge-heart').evaluate(n => n.style.transform), moved, 'Heart drifted after releasing the pad');
-  assert(parseFloat(moved.match(/translate\(([\d.]+)/)[1]) > 340, 'Touch pad did not move the heart');
+  assert(await phone.evaluate(transform => new DOMMatrix(transform).e, moved) > 340, 'Touch pad did not move the heart');
   await phone.waitForSelector('.dodge-object');
   await phone.locator('.dodge-refresh').tap();
   await phone.waitForSelector('.dodge-refresh-fx');

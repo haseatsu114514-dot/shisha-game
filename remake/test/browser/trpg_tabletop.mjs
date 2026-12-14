@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {layoutSnapshot,settledPreview} from './trpg_layout.mjs';
 import {TrpgSession} from '../../js/trpg/session.js';
-import { assertTrpgChoiceFits, revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
+import { assertTrpgChoiceFits, assertTrpgRerolls, revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
 const {chromium}=createRequire(import.meta.url)('playwright');
 const base=process.env.BASE_URL||'http://127.0.0.1:8123/remake/';
 const out=path.resolve(process.env.ARTIFACT_DIR||'docs/qa/trpg-roll-ui-issue596');fs.mkdirSync(out,{recursive:true});
@@ -54,6 +54,12 @@ async function twistStep(page) {
 async function settled(p){await p.waitForFunction(()=>document.querySelector('[data-test="trpg-settle"]')&&!document.querySelector('.trpg-roll-show'),null,{timeout:20000});}
 // 劇場の中で選ぶ札（2026-11-27 オーナー決定: スキルは劇場の中で選ぶ）を、その画面の大きさで撮って、丸ごと見えて押せる 44px 以上の札かを見る
 async function fitShow(p,label,tests){await settledPreview(p);await p.mouse.move(0,0);await assertTrpgChoiceFits(p,tests);await p.screenshot({path:path.join(out,label+'.png')});}
+async function fitRerolls(p, label) {
+  await ctl(p, 'trpg-show-keep').waitFor({ timeout: 20000 });
+  const rerolls = await assertTrpgRerolls(p);
+  await fitShow(p, label, [...rerolls, 'trpg-show-keep']);
+  return ctl(p, rerolls[0]);
+}
 // 準備の札は、選ぶ前から絵・名前・説明が全部読めること。箱だけでなく改行後の文字の範囲も測る。
 async function fitPreparation(p, label, tests) {
   assert.equal(tests.length, 3);
@@ -183,7 +189,7 @@ async function fit(p,label){
  });
  for(const text of faceText)assert(text.size>=11.9,label+' roll text must remain readable: '+JSON.stringify(text));
  if(pending){assert.deepEqual(dice.map(d=>d.value),pending.dice,'Rendered dice must match actual model');
-   for(const i of [0,1])if(await ctl(p,'trpg-reroll-'+i).count())assert.match(await ctl(p,'trpg-reroll-'+i).textContent(),new RegExp(`${i+1}個目（${pending.dice[i]}）`));
+   if(await p.locator('.trpg-rerolls').count())await assertTrpgRerolls(p, false);
  }
  const prop=p.locator('.trpg-spare-kit');assert.equal(await prop.count(),1);
  assert.equal(await prop.getAttribute('aria-hidden'),'true');assert.equal(await prop.getAttribute('role'),'presentation');
@@ -210,8 +216,8 @@ try{
    await p.goto(base+`trpg-preview.html?harness=1&scenario=${scenario}&seed=9`);await startTrpgStory(p);await lines(p);await declare(p);
    await p.setViewportSize({width,height});await ctl(p,'trpg-details-toggle').press('Enter');await ctl(p,'trpg-roll').click();
    // 出目は劇場の中で「振り直す？」（2026-11-27 オーナー決定）。札はその画面の大きさでも丸ごと見えて押せる
-   await ctl(p,'trpg-show-reroll-0').waitFor({timeout:20000});await fitShow(p,`${scenario}-${width}x${height}-show-reroll`,['trpg-show-reroll-0','trpg-show-reroll-1','trpg-show-keep']);
-   await ctl(p,'trpg-show-reroll-0').click();await settled(p);
+   const target=await fitRerolls(p,`${scenario}-${width}x${height}-show-reroll`);
+   await target.click();await settled(p);
    await fit(p,`${scenario}-${width}x${height}-rerolled-result`);
    await ctl(p,'trpg-settle').click();await p.setViewportSize(phone);await lines(p);assert.equal((await p.evaluate(()=>__trpg.snapshot())).phase,'interview','after the first roll the story character is interviewed');await c.close();
  }
@@ -233,13 +239,13 @@ try{
   await ctl(p,'trpg-listen-open').click();await declare(p);await ctl(p,'trpg-roll').focus();await p.keyboard.down('Enter');await p.keyboard.down('Enter');await p.keyboard.up('Enter');
   await p.keyboard.press('Escape');assert.equal(await p.locator('[role=dialog]').count(),1);
   // seed 9 の最初の判定は成功しない: 劇場を閉じずに劇場の中で「振り直す？」。二度押しても振り直しは1回、選ぶ札はその場で片付く
-  await ctl(p,'trpg-show-reroll-0').waitFor({timeout:20000});await fitShow(p,scenario+'-show-reroll',['trpg-show-reroll-0','trpg-show-reroll-1','trpg-show-keep']);
-  assert.equal(await ctl(p,'trpg-reroll-0').count(),0,'The window offers no reroll card while the show asks');
+  const target=await fitRerolls(p,scenario+'-show-reroll');
+  assert.equal(await p.locator('button[data-test^="trpg-reroll-"]').count(),0,'The window offers no reroll card while the show asks');
   const teamwork=(await p.evaluate(()=>__trpg.snapshot())).teamwork;
-  await ctl(p,'trpg-show-reroll-0').dblclick();assert.equal(await p.locator('[data-test^="trpg-show-"]').count(),0);
+  await target.dblclick();assert.equal(await p.locator('[data-test^="trpg-show-"]').count(),0);
   await settled(p);const rerolled=await p.evaluate(()=>__trpg.snapshot());assert.equal(rerolled.teamwork,teamwork-1);assert(rerolled.pending.rerolled);
   assert.equal(await p.locator('[role=status].trpg-dice-total').count(),1);await fit(p,scenario+'-result');
-  assert.equal(await ctl(p,'trpg-reroll-0').count(),0,'A spent reroll is not offered again');
+  assert.equal(await p.locator('button[data-test^="trpg-reroll-"]').count(),0,'A spent reroll is not offered again');
   await ctl(p,'trpg-settle').click();await lines(p);await interviewStep(p);assert.equal((await p.evaluate(()=>__trpg.snapshot())).phase,'explore');
   // Adopted table presentation: check real CSS/viewport separately from DOM ports.
   // The seat rail marks who is speaking, so it is measured during a line; idle choice screens hide it.
@@ -317,7 +323,7 @@ try{
   const aided=await p.evaluate(()=>__trpg.snapshot());assert(aided.used[helper]);assert.equal(aided.pending.helper,helper);
   assert.equal(aided.pending.bonus,leadBase+7+momentum*4+aided.pending.hypothesisBonus,'The aid adds +7 to the roll (a matching hypothesis adds its own bonus)');
   assert.equal(await p.locator('[data-test^="trpg-show-"]').count(),0);
-  assert.equal(await ctl(p,'trpg-reroll-0').count(),0,'Spent teamwork and used reroll cannot offer another reroll');
+  assert.equal(await p.locator('button[data-test^="trpg-reroll-"]').count(),0,'Spent teamwork and used reroll cannot offer another reroll');
   await fit(p,scenario+'-help-used-result');
   await ctl(p,'trpg-settle').click();await lines(p);
   for(const field of scenarioData.flow?.serve||['approach'])await ctl(p,'trpg-plan-'+field+'-'+scenarioData.options[field][0].id).click();
