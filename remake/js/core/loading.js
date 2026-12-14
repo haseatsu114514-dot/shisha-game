@@ -184,14 +184,21 @@ export async function withLoading(prepare, {
       signal?.throwIfAborted();
       return await prepare({ signal: signal || new AbortController().signal, report() {} });
     }
-    // 先行ゲートが soft でなくても、閉じるのを待ってから自分のゲートを取る。
-    // デバッグパネルはローディング画面の上でも操作できるため、ゲート表示中に
-    // ミニゲーム開始が来うる（#5381）。ここで throw すると開始自体が死ぬ。
+    // 先行ゲートの準備がまだ終わっていない間は、従来どおり二重起動として弾く。
+    // 先行ゲートの完了が後続の処理に依存する作りがあり得るため、ここで待つと
+    // 互いに待ち合って止まる（loading_gate の検査が守る不変条件）。
+    // soft な先行ゲートは従来どおり常に待つ（場面内の短い待ちは画面を占有しない）。
+    if (!active.soft && !active.prepared) throw new Error("A loading gate is already active");
+    // 準備が終わった先行ゲートは、絵の到着待ちか読み終わり待ちだけで閉じる。
+    // デバッグパネルはローディング画面の上でも操作できるため、読み終わり待ちの間に
+    // ミニゲーム開始が来うる（#5381）。その場合は閉じるのを待ってから自分のゲートを取る。
     await active.closed;
   }
   signal?.throwIfAborted();
   let closeGate;
-  const gate = { soft: soft || autoAdvance, closed: new Promise(resolve => { closeGate = resolve; }) };
+  // prepared: 準備（prepare）が終わったかどうか。終わったゲートは呼び出し側の処理に
+  // 依存せず閉じるので、後続の withLoading が閉じるのを待ってよい（上の while を参照）。
+  const gate = { soft: soft || autoAdvance, prepared: false, closed: new Promise(resolve => { closeGate = resolve; }) };
   if (!autoAdvance) active = gate;
   // required: a shown gate always carries its comic (it waits for the art, then holds for reading).
   // forced: a fixed point shows the gate at once even when nothing needs loading.
@@ -493,6 +500,8 @@ export async function withLoading(prepare, {
       } })),
       aborted,
     ]);
+    // ここから先、このゲートは絵の到着待ちと読み終わり待ちだけで閉じる。
+    gate.prepared = true;
     if (autoAdvance) {
       // Just like an activity, don't keep the player waiting for the comic art itself.
       if (overlay.isConnected) {
