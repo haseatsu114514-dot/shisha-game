@@ -452,6 +452,10 @@
           "speaker": "naru",
           "face": "smile",
           "text": "それが今日の下見だ。合格だな"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_baklava_for_later"
         }
       ]
     },

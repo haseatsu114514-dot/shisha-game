@@ -38,7 +38,7 @@
 | 炭（フラット／キューブ、三角3個が基本、4個・混合は解放フラグ） | `data/equipment.json`、`docs/gameplay_agent_reference.md`「炭の配置」 |
 | 温度帯の表情・熟練度・適温の見せ方（陽炎・虹背景は過熱側の演出） | `docs/master_spec.md` 2026-10-26 の節、`remake/js/craft/thermal.js`、`remake/js/craft/temperature-model.js` |
 | 機材の容量・価格・一言説明（シリコン12g／80beat 15g／素焼き20g、HMD、炭、パイプ、専用ハガル） | `data/equipment.json` |
-| フレーバー・レシピ・裏レシピ・NGミックス | `data/flavors.json`、`data/recipes.json`、`data/ng_mixes.json` |
+| フレーバー・レシピ・裏レシピ | `data/flavors.json`、`data/recipes.json` |
 | 家シーシャ・まかない練習・熟練度 | `docs/master_spec.md` 2026-10-26 の節、`remake/README.md` 同節 |
 
 ## 4. 画像生成の必須手順（機材の形と構造）

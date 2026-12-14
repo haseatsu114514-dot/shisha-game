@@ -9,8 +9,8 @@ import { loverCallName } from '../js/core/romance-hesitation.js';
 import { chapterFiveTalkIds } from '../js/chapters/ch5-talks.js';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const sourceRoot = process.env.AFFINITY_SOURCE_ROOT || root;
-const realPaths = ['chapters/ch5-shops.js','core/bond-after.js','core/chapter-data.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/phone.js','daily/lime-pacing.js','daily/invitations.js','core/chapter-clock.js','core/chapter-features.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js','chapters/ch4-desert-progress.js','minigames/desert-ride-model.js'];
-const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','confession','cinema','ch5_shops'];
+const realPaths = ['core/recipe-book.js', 'chapters/ch5-shops.js','chapters/ch3-romance-entry.js','core/bond-after.js','core/chapter-data.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/phone.js','daily/lime-pacing.js','daily/invitations.js','core/chapter-clock.js','core/chapter-features.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js','chapters/ch4-desert-progress.js','minigames/desert-ride-model.js'];
+const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','confession','cinema','ch5_shops','ch3_mashiro'];
 const data = scripts.map(name => JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${name}.json`, import.meta.url))));
 const clone = value => JSON.parse(JSON.stringify(value));
 const limeData = JSON.parse(fs.readFileSync(new URL('../../data/lime_messages.json', import.meta.url)));
@@ -23,8 +23,11 @@ async function fixture() {
   const context = vm.createContext({ console, AbortController, setTimeout: fn => { timers.set(++serial,fn); return serial; }, clearTimeout: id => timers.delete(id), localStorage: { getItem: k => memory.get(k) ?? null, setItem: (k,v) => memory.set(k,v), removeItem: k => memory.delete(k) } });
   const known = {
     loverCallName,
-    chapterFiveTalkIds, CH5_FIRST_TALKS: {}, PREPARATION_SPOTS: [], consultLessons() {}, chainVisitDue: () => null, recordChapterFiveTalk() {},
+    chapterFiveTalkIds, CH5_FIRST_TALKS: {}, consultLessons() {},
+    // 柚ヶ谷の MELTY PUFF だけ（第5章の街の通い店の元。chapters/ch2-preparation.js と同じ形）
+    PREPARATION_SPOTS: [{ id: 'ch2_ageha', charId: 'ageha', kind: 'rival', region: 'widehanga', label: 'MELTY PUFF', cost: 1500, stamina: -16, previewUrl: 'melty.png' }], chainVisitDue: () => null, recordChapterFiveTalk() {},
     MAX_MONEY: 999999, TOURNAMENT_DAY: 14, DB: db, callName: String, relationshipDayTotal: () => 8,
+    priorRelationLime: item => !!item?.priorRelation,
     loadConfessionDialogue: () => loadConfession(),
     emit: (type,payload) => events.push({type,payload}),
     clamp: (v,a,b) => Math.max(a,Math.min(b,v)),
@@ -36,6 +39,7 @@ async function fixture() {
     hiyoriFirstMeetingReady: () => true,
     casualMessages: () => [], hooks: {}, giftOpen: async () => {},
     openingStatus: () => ({ok:true}), refreshPlaceCue() {}, playBgm() {}, hiyoriShopEncounterDue: () => false,
+    receiveRioSample: () => events.push({ type: 'rioSample' }), loadCinemaDialogue: async () => {},
   };
   const modules = new Map(), required = new Map();
   for (const p of realPaths) {
@@ -61,7 +65,7 @@ async function fixture() {
   const core=ns('core/state.js'), stats=ns('core/stats.js');
   const fresh=() => { const s=core.newGame(); Object.assign(s,{phase:'daily',day:8,slot:1}); return s; };
   fresh();
-  return { core, stats, fresh, db, plays, events, memory, stages: ns('core/affinity-stages.js'), hiyoriRoute: ns('core/hiyori-route.js'), spots: ns('daily/spots.js'), shops: ns('chapters/ch5-shops.js'), bonds: ns('daily/bonds.js'), phone: ns('daily/phone.js'), samechan: ns('daily/samechan.js'), romance: ns('daily/romance.js'), sharkBond: ns('daily/samechan-bonds.js'), setPlay: fn => playImpl=fn,
+  return { core, stats, fresh, db, plays, events, memory, stages: ns('core/affinity-stages.js'), hiyoriRoute: ns('core/hiyori-route.js'), spots: ns('daily/spots.js'), shops: ns('chapters/ch5-shops.js'), bonds: ns('daily/bonds.js'), phone: ns('daily/phone.js'), samechan: ns('daily/samechan.js'), romance: ns('daily/romance.js'), romanceEntry: ns('chapters/ch3-romance-entry.js'), sharkBond: ns('daily/samechan-bonds.js'), setPlay: fn => playImpl=fn,
     setConfessionLoader: fn => { loadConfession = fn; },
     tick: () => { for (const [id,fn] of [...timers]) { timers.delete(id); fn(); } },
     roundTrip: () => { core.save(); core.newGame(); assert(core.load()); return core.state; },
@@ -140,8 +144,8 @@ await check('night confession: personal deferrals, same-night companion and old 
   s.day++;
   await offer('tsumugi');
 });
-await check('chapter 5: first-time bond visits keep friend dialogue without inventing a romantic answer', async f => {
-  for (const id of ['tsumugi', 'minto', 'rio']) {
+await check('chapter 5: first-time bond visits ask the same romance question as earlier chapters (RMC01)', async f => {
+  for (const id of ['tsumugi', 'minto', 'rio']) for (const value of [0, 1]) {
     const s = f.fresh();
     Object.assign(s, { chapter: 5, day: 72 });
     s.affinity[id] = 66;
@@ -153,26 +157,24 @@ await check('chapter 5: first-time bond visits keep friend dialogue without inve
     assert(!await f.bonds.playQuestionVisit(id));
     assert(f.bonds.questionVisitDue(id), 'interrupted visit must retry');
     f.setPlay(async () => done);
+    assert(!await f.bonds.playQuestionVisit(id), 'reading without the answer records nothing');
+    const key = f.bonds.bondQuestion(id).choice;
+    f.setPlay(async () => { f.bonds.recordRomanceChoice({ id: key, romance_char: id }, { romance: value }); return done; });
     assert(await f.bonds.playQuestionVisit(id));
     const script = f.plays.at(-1)[0];
     const lines = [...script.lines, ...Object.values(script.branches).flat()];
-    assert(!lines.some(line => line.type === 'choice'));
-    assert(!s.romanceChoices[`bond_q1_${id}`]);
+    assert(lines.some(line => line.type === 'choice' && line.id === key), `${id}: the chapter 5 visit keeps the question`);
+    assert.equal(s.romanceChoices[key].value, value);
     assert(!f.bonds.questionVisitDue(id));
-    assert(!f.bonds.romanceOpen(id));
+    assert.equal(f.bonds.romanceOpen(id), !!value, `${id}: the romance route stays open in chapter 5`);
     assert(f.bonds.finaleDue(id));
+    const last = f.bonds.bondFinale(id).question;
+    f.setPlay(async () => { if (value) f.bonds.recordRomanceChoice({ id: last, romance_char: id }, { romance: 1 }); return done; });
     assert(await f.bonds.playFinale(id));
-    assert.equal(s.finales[id].route, 'friend');
+    assert.equal(s.finales[id].route, value ? 'romance' : 'friend');
+    assert.equal(s.flags._confession_due, value ? id : undefined, `${id}: a chapter 5 romance finale reserves the confession`);
     assert.equal(s.owned.filter(item => item === `suyaki_${id}`).length, 1);
-    assert(f.bonds.settledFriend(id));
-    // An old finale and both of its answers must survive unchanged.
-    s.finales[id].route = 'romance';
-    s.romanceChoices[`bond_q2_${id}`] = { char: id, value: 1 };
-    const saved = f.roundTrip();
-    assert(f.bonds.settledFriend(id));
-    assert.equal(saved.finales[id].route, 'romance');
-    assert.equal(saved.romanceChoices[`bond_q2_${id}`].value, 1);
-    assert(!f.romance.romanceRouteOpen(id));
+    assert.equal(f.bonds.settledFriend(id), !value);
   }
 });
 await check('Mashiro: an explicit friendship also blocks a stale accept or its set_romance metadata', async f => {
@@ -187,7 +189,9 @@ await check('Mashiro: an explicit friendship also blocks a stale accept or its s
     assert.equal(s.lovers.includes('mashiro'), target === 'unanswered');
   }
 });
-await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5 without opening new finales', async f => {
+// RMC04（2026-12-13 オーナー「付き合うかどうかって好感度5のイベントの最後に発生するはず　だからタイミングは割と不問」）:
+// 締めくくりは第5章でも始められる（第3章までだった区切りを外した）。第3章で迎えた締めくくりの告白も、第5章の地元へ持ち越せる
+await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5, and the finale itself opens in chapter 5 too', async f => {
   let s = f.fresh();
   Object.assign(s, { chapter: 3, day: 41, slot: 1 });
   s.met.hiyori = true; s.affinity.hiyori = 66;
@@ -197,7 +201,9 @@ await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5 
   s.romanceChoices[route.question.choice] = { char: 'hiyori', value: 1 };
   f.db.equipById.suyaki_hiyori = { name: 'gift' };
   s.chapter = 5;
-  assert(!f.bonds.finaleDue('hiyori'));
+  assert(f.bonds.finaleDue('hiyori'), 'RMC04: the finale is no longer limited to chapters 1-3');
+  s.chapter = 4;
+  assert(f.bonds.finaleDue('hiyori'), 'RMC04: no chapter limit in between either');
   s.chapter = 3;
   f.setPlay(async () => {
     f.bonds.recordRomanceChoice({ id: route.finale.question, romance_char: 'hiyori' }, { romance: 1 });
@@ -458,7 +464,8 @@ await check('samechan introduction: cancellation cannot grant846; normal read gi
   const pts=s.affinity.samechan;assert.equal(await f.samechan.playSamechanEncounter(),false);assert.equal(s.affinity.samechan,pts);
 });
 await check('samechan shop cancellation keeps receipt unpaid/unread, retry completes once', async f => {
-  const s=f.core.state;s.chapter=2;s.flags._samechan_first_encounter=true;s.affinity.samechan=9;
+  // 店は試煙会の次の日から開く（#5293）。開店後の来店で確かめる
+  const s=f.core.state;s.chapter=2;s.flags._samechan_first_encounter=true;s.flags._shishark_opened=true;s.affinity.samechan=9;
   const spot={id:'shishark',cost:3000,stamina:-10};const money=s.money;
   f.setPlay(async()=>({cancelled:true}));assert.equal(await f.samechan.visitSamechan(spot),false);
   assert.equal(s.money,money);assert.equal(s.story.samechan||0,0);assert.equal(s.flags._samechan_visit.complete,false);
@@ -831,7 +838,13 @@ await check('chapter 5: PEPPERMINT resumes at the unread story, with one charge 
   assert(!mail());
   s.slot = 1;
   assert(f.bonds.questionVisitDue('minto'), 'a legacy save that knows her real name needs no duplicate introduction');
+  // 第5章でも♥3の問いは恋愛・友情を選ぶ（RMC01）。答えを記録して読み終える
+  f.setPlay(async scene => {
+    if (scene?.dialogue_id === f.bonds.bondQuestion('minto').dialogue) f.bonds.recordRomanceChoice({ id: 'bond_q1_minto', romance_char: 'minto' }, { romance: 1 });
+    return done;
+  });
   assert((await visit()).used);
+  assert.equal(s.romanceChoices.bond_q1_minto.value, 1);
   assert(s.flags._minto_affinity_question_done);
   s.stamina = 50;
   assert((await visit()).used);
@@ -842,6 +855,214 @@ await check('chapter 5: PEPPERMINT resumes at the unread story, with one charge 
   s.stamina = 50;
   assert((await visit()).used);
   assert.equal(f.plays.at(-1)[0], 'ch5_minto_shop_b');
+});
+
+await check('chapter 5 (RMC02): the 2F showroom returns to Rio’s unread stories, question and finale after the first talk', async f => {
+  const s = f.fresh();
+  Object.assign(s, { chapter: 5, day: 76, slot: 1, money: 30000, stamina: 100 });
+  s.met.rio = true;
+  s.story.rio = 2;
+  s.affinity.rio = 80;
+  f.db.equipById.suyaki_rio = { name: 'gift' };
+  const shop = f.shops.chapterFiveShowroom(s);
+  assert(shop, 'the 2F is open at night once Rio is known');
+  const visit = () => f.shops.performChapterFiveShop(shop);
+  assert(f.shops.chapterFiveShopHasNew(shop), 'an unread story marks the 2F');
+  // 帰国後の最初の来店は、第5章の通いの小会話（おかえり）
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_rio_shop');
+  assert.equal(s.story.rio, 2);
+  f.setPlay(async scene => {
+    const id = typeof scene === 'string' ? scene : scene?.dialogue_id;
+    if (id === f.bonds.bondQuestion('rio').dialogue) f.bonds.recordRomanceChoice({ id: 'bond_q1_rio', romance_char: 'rio' }, { romance: 1 });
+    if (id === 'ch1_rio_bond_finale') f.bonds.recordRomanceChoice({ id: 'bond_q2_rio', romance_char: 'rio' }, { romance: 1 });
+    return done;
+  });
+  // 次の来店から、第1・2章の続き（段階の会話。♥3なら続けて問い）。代金は無く、体力は2階の分だけ
+  s.stamina = 100;
+  s.flags._rio_sample = true;
+  const before = f.plays.length;
+  assert((await visit()).used);
+  const read = f.plays.slice(before).map(([scene]) => typeof scene === 'string' ? scene : scene?.dialogue_id);
+  assert.deepEqual(read, ['ch1_rio_third', f.bonds.bondQuestion('rio').dialogue]);
+  assert.deepEqual([s.story.rio, s.money, s.stamina], [3, 30000, 86]);
+  assert.equal(s.romanceChoices.bond_q1_rio.value, 1, 'the chapter 5 question keeps the romance choice');
+  assert(f.events.some(event => event.type === 'rioSample'), 'the sample hand-off is shared with the chapter 1-2 visit');
+  // 残りの段階を読み終えた♥5で、締めくくりも第5章の2階で（恋愛を選べば告白の予約）
+  s.story.rio = f.spots.VISIT_SEQ.rio.length;
+  assert(f.bonds.finaleAtVisit('rio'));
+  assert((await visit()).used);
+  assert.deepEqual([s.finales.rio.chapter, s.finales.rio.route], [5, 'romance']);
+  assert.equal(s.flags._confession_due, 'rio');
+  assert.equal(f.romance.romanceRouteOpen('rio'), true);
+  // 締めくくりの後は、第5章の通いの小会話に戻る
+  assert((await visit()).used);
+  assert(String(f.plays.at(-1)[0]).startsWith('ch5_rio_shop'));
+});
+await check('chapter 5 (RMC02): SHISHARK returns to Samechan’s relationship scenes after the first talk, without the opening-day visit', async f => {
+  const s = f.fresh();
+  Object.assign(s, { chapter: 5, day: 76, slot: 1, money: 30000, stamina: 100 });
+  s.met.samechan = true;
+  Object.assign(s.flags, { _samechan_nickname_known: true, _lime_contact_samechan: true, _shishark_opened: true });
+  s.affinity.samechan = 80;
+  f.db.equipById.suyaki_samechan = { name: 'gift' };
+  f.db.samechan = { spot: JSON.parse(fs.readFileSync(new URL('../../data/dialogue/samechan.json', import.meta.url))).spot };
+  const shop = f.shops.chapterFiveShopById('shishark');
+  assert(shop);
+  const cost = shop.cost || 0;
+  const visit = async () => { s.day++; s.stamina = 100; return f.shops.performChapterFiveShop(shop); };
+  // 第5章では開店の日の場面（samechan_shop_first）を読まない。最初は帰国後の小会話
+  assert.equal(f.samechan.samechanRelationshipDue(), null);
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_samechan_shop');
+  assert.equal(s.story.samechan || 0, 0);
+  // その小会話を初来店の代わりに数え、段階の会話から続ける（代金と体力は SHISHARK の来店と同じ）
+  assert.equal(f.samechan.samechanRelationshipDue(), 'samechan_shop_quiet_seat');
+  assert(f.shops.chapterFiveShopHasNew(shop));
+  const money = s.money;
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'samechan_shop_quiet_seat');
+  assert(s.flags._samechan_quiet_seat_done);
+  assert.equal(s.money, money - cost);
+  f.setPlay(async scene => {
+    const id = typeof scene === 'string' ? scene : scene?.dialogue_id;
+    if (id === 'samechan_shop_bond_question') f.bonds.recordRomanceChoice({ id: 'bond_q1_samechan', romance_char: 'samechan' }, { romance: 1 });
+    if (id === 'samechan_bond_finale') f.bonds.recordRomanceChoice({ id: 'bond_q2_samechan', romance_char: 'samechan' }, { romance: 1 });
+    return done;
+  });
+  // 片付けの夜に♥3の問い、♥4・♥5の場面、締めくくりの順
+  for (const scene of ['samechan_shop_closing_check', 'samechan_shop_heart4', 'samechan_shop_heart5']) {
+    assert.equal(f.samechan.samechanRelationshipDue(), scene);
+    assert((await visit()).used, scene);
+  }
+  assert.equal(s.romanceChoices.bond_q1_samechan.value, 1, 'the question follows the closing night');
+  assert.equal(f.samechan.samechanRelationshipDue(), 'samechan_bond_finale');
+  assert((await visit()).used);
+  assert.deepEqual([s.finales.samechan.chapter, s.finales.samechan.route], [5, 'romance']);
+  assert.equal(s.flags._confession_due, 'samechan');
+  assert.equal(f.romance.romanceRouteOpen('samechan'), true, 'a chapter 5 finale opens the confession (RMC01)');
+  // 締めくくりの後は、第5章の通いの小会話に戻る
+  assert.equal(f.samechan.samechanRelationshipDue(), null);
+  assert((await visit()).used);
+  assert(String(f.plays.at(-1)[0]).startsWith('ch5_samechan_shop'));
+});
+
+const agehaChapterFive = (f, affinity) => {
+  const s = f.fresh();
+  Object.assign(s, { chapter: 5, phase: 'daily', day: 76, slot: 0, money: 30000, stamina: 100 });
+  s.met.ageha = true;
+  s.affinity.ageha = affinity;
+  const shop = f.shops.chapterFiveShopById('ch2_ageha');
+  assert(shop?.ch5Shop);
+  const visit = async () => { s.day++; s.stamina = 100; return f.shops.performChapterFiveShop(shop); };
+  f.setConfessionLoader(async () => {});
+  f.setPlay(async (scene, opts) => {
+    const id = typeof scene === 'string' ? scene : scene?.dialogue_id;
+    if (id === 'ch5_ageha_bond_question') f.bonds.recordRomanceChoice({ id: 'bond_q1_ageha', romance_char: 'ageha' }, { romance: f.answer ?? 1 });
+    if (id === 'confession_ageha') f.romance.onDialogueEnter('confession_ageha_accept', f.db.dialogues.confession_ageha_accept);
+    return { id, visited: [] };
+  });
+  return { s, shop, visit };
+};
+
+await check('chapter 5 (RMC03): MELTY PUFF asks Ageha’s question after the first talk, then her confession at ♥5', async f => {
+  const { s, shop, visit } = agehaChapterFive(f, 40);
+  const entry = f.romanceEntry;
+  // 第2章で問いを受けなかった保存。帰国後の最初の小会話を先に読む
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), 'ch5_ageha_bond_question');
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_shop');
+  // 次の来店で、第5章版の♥3の問い（選択肢は第2章と同じ bond_q1_ageha）。代金と体力は通いと同じ
+  assert(f.shops.chapterFiveShopHasNew(shop));
+  const money = s.money;
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0]?.dialogue_id || f.plays.at(-1)[0], 'ch5_ageha_bond_question');
+  assert.equal(s.romanceChoices.bond_q1_ageha.value, 1);
+  assert(f.stages.questionComplete(s, 'ageha'));
+  assert.equal(s.money, money - shop.cost);
+  assert.equal(s.flags._ch5_shop_talks.ch2_ageha, 1, 'the question does not advance the shop talks');
+  // ♥5に届くまでは、いつもの小会話
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), null);
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_shop_b');
+  // ♥5で、帰り際の告白（第3章と同じ台本の、世界大会の後の入り）
+  s.affinity.ageha = 70;
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), 'confession_ageha');
+  assert(f.shops.chapterFiveShopHasNew(shop));
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'confession_ageha');
+  assert.equal(f.plays.at(-1)[1].romanceWarningGuilt, true);
+  assert.deepEqual([...s.lovers], ['ageha']);
+  // 恋人になった後は、恋人のあげはの店の場面へ
+  assert.equal(entry.agehaChapterFiveRomanceScene(s), null);
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_lover_two_hands');
+});
+
+await check('chapter 5 (RMC03): a friendly answer, an earlier answer and chapter 3 keep their own routes', async f => {
+  // 友情寄りに答えたら、告白は出ない
+  let { s, visit } = agehaChapterFive(f, 70);
+  f.answer = 0;
+  assert((await visit()).used);
+  assert((await visit()).used);
+  assert.equal(s.romanceChoices.bond_q1_ageha.value, 0);
+  assert.equal(f.romanceEntry.agehaChapterFiveRomanceScene(s), null);
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'ch5_ageha_shop_b');
+  assert.deepEqual([...s.lovers], []);
+  delete f.answer;
+  // 第2章で恋愛寄りに答え、締めくくりまで読んだのに告白を受けずに来た保存も、第5章で告白に届く
+  ({ s, visit } = agehaChapterFive(f, 70));
+  s.romanceChoices.bond_q1_ageha = { char: 'ageha', value: 1 };
+  s.flags._ageha_affinity_question_done = true;
+  s.finales.ageha = { chapter: 2, route: 'romance' };
+  s.flags._ch5_shop_talks = { ch2_ageha: 1 };
+  assert((await visit()).used);
+  assert.equal(f.plays.at(-1)[0], 'confession_ageha');
+  assert.deepEqual([...s.lovers], ['ageha']);
+  // 第3章では、この通いの入口を使わない（告白は帰郷後の再会の翌日だけ）
+  s.chapter = 3; s.lovers = [];
+  assert.equal(f.romanceEntry.agehaChapterFiveRomanceScene(s), null);
+  // 第5章の台本は、世界大会の後の入りに分かれる（第3章の「昨日の続き」は大会前の分岐に残す）
+  const confession = f.db.dialogues.confession_ageha;
+  const gate = confession.lines.find(line => line.type === 'condition');
+  assert.deepEqual([gate.condition_type, gate.tournament_chapter, gate.next_true, gate.next_false], ['tournament_finished', 4, 'after_world', 'next_day']);
+  assert.equal(confession.branches.next_day[0].text, '昨日の続き。してほしいこと、言う練習');
+  assert(!confession.branches.after_world.some(line => /昨日/.test(line.text)));
+  assert.equal(f.romanceEntry.AGEHA_HEART_QUESTION_PTS, f.stats.AFFINITY_RANK_PTS[3]);
+});
+
+await check('chapter 5 (RMC05): Mashiro’s question, finale and tea confession open in Tokyo without the chapter 3 side scenes', async f => {
+  const s = f.fresh();
+  Object.assign(s, { chapter: 5, day: 90, slot: 1 });
+  s.flags._ch2_region = 'tokyo';
+  s.met.mashiro = true;
+  s.affinity.mashiro = 35;
+  f.db.equipById.suyaki_mashiro = { name: 'gift' };
+  // 第3章の寄り道（閉店後の練習・任意4場面）を読んでいない保存でも、♥3で問いへ
+  assert.equal(f.bonds.questionVisitDue('mashiro'), true);
+  f.setPlay(async () => { f.bonds.recordRomanceChoice({ id: 'bond_q1_mashiro', romance_char: 'mashiro' }, { romance: 1 }); return done; });
+  assert.equal(await f.bonds.playQuestionVisit('mashiro', { deferSave: true }), true);
+  assert.equal(f.bonds.questionVisitDue('mashiro'), false);
+  assert.equal(f.bonds.finaleDue('mashiro'), false, 'the finale waits for ♥5');
+  s.affinity.mashiro = 70;
+  assert.equal(f.bonds.finaleAtVisit('mashiro'), true);
+  f.setPlay(async () => { f.bonds.recordRomanceChoice({ id: 'bond_q2_mashiro', romance_char: 'mashiro' }, { romance: 1 }); return done; });
+  assert.equal(await f.bonds.playFinale('mashiro', { deferSave: true }), true);
+  assert.deepEqual([s.finales.mashiro.chapter, s.finales.mashiro.route], [5, 'romance']);
+  assert.equal(s.flags._confession_due, undefined, 'her own tea scene, not the night walk');
+  // ♥5の締めくくりの後は、休日のお茶で付き合うかを決める（第5章の東京。ドバイの第4章では始めない）
+  assert.equal(f.romance.romanceRouteEligible('mashiro'), true);
+  s.chapter = 4;
+  assert.equal(f.romance.romanceRouteEligible('mashiro'), false);
+  // 第3章は今までどおり、寄り道（閉店後の練習）の後に問いを受ける
+  const t = f.fresh();
+  Object.assign(t, { chapter: 3, day: 30, slot: 1 });
+  t.met.mashiro = true;
+  t.affinity.mashiro = 35;
+  assert.equal(f.bonds.questionVisitDue('mashiro'), false);
+  t.flags._ch3_read_ch3_mashiro_practice = true;
+  assert.equal(f.bonds.questionVisitDue('mashiro'), true);
 });
 
 // #1253: real delivery/expiry/save code, with controlled VN/presentation ports.
@@ -916,25 +1137,21 @@ await check('Minto finale invitations keep prerequisites, tournament and non-dai
     assert.equal(f.bonds.bondInvites({ tournamentDay: blocked === 'tournament' }).length, 0, blocked);
   }
 });
-await check('Minto later-chapter finale grants gift and romance reservation once (none for a chapter 5 finale, owner default B), friendship remains available', async f => {
+await check('Minto later-chapter finale grants gift and romance reservation once (a chapter 5 finale too, RMC01), friendship remains available', async f => {
   for (const chapter of [1, 2, 3, 4, 5]) for (const value of [0, 1]) {
     let s = readyMinto(f, chapter, 13 + (chapter - 1) * 14);
     f.db.equipById.suyaki_minto = { name: 'gift' };
     f.setPlay(async () => {
-      assert.equal(f.bonds.romanceOpen('minto'), chapter < 5);
-      if (chapter < 5) f.bonds.recordRomanceChoice({ id: 'bond_q2_minto', romance_char: 'minto' }, { romance: value });
+      assert.equal(f.bonds.romanceOpen('minto'), true, `chapter ${chapter}: the last question is open`);
+      f.bonds.recordRomanceChoice({ id: 'bond_q2_minto', romance_char: 'minto' }, { romance: value });
       return done;
     });
     assert.equal(await f.bonds.playFinale('minto'), true);
     s = f.roundTrip();
     assert.equal(s.finales.minto.chapter, chapter);
-    const confession = !!value && chapter < 5;
+    const confession = !!value;
     assert.equal(s.finales.minto.route, confession ? 'romance' : 'friend');
-    if (chapter === 5) {
-      assert.equal(s.romanceChoices.bond_q1_minto.value, 1, 'keep the earlier answer');
-      assert.equal(s.romanceChoices.bond_q2_minto, undefined, 'no false choice');
-      assert(f.bonds.settledFriend('minto'));
-    }
+    assert.equal(f.bonds.settledFriend('minto'), !confession, 'only the friendship answer settles as a friend');
     assert.equal(s.flags._confession_due, confession ? 'minto' : undefined);
     assert.equal(f.romance.romanceRouteOpen('minto'), confession);
     assert.equal(s.owned.filter(id => id === 'suyaki_minto').length, 1);

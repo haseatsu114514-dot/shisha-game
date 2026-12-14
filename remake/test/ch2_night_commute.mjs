@@ -1,5 +1,6 @@
 // Actual commute/station/night-plan modules and calendar callback, with controlled VN/UI ports.
 // No browser, player storage, or real LOAD.
+import { pickHomeRigId } from '../js/core/home-rig-pick.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -32,6 +33,7 @@ const ports = new Map([['remake/js/core/state.js',statePort],['remake/js/core/ui
 function fixed(names, values) { return new vm.SyntheticModule(names, function(){ for(const n of names) this.setExport(n,values[n]); },{context}); }
 ports.set('remake/js/core/data.js', fixed(['bgUrl','DB'],{bgUrl:id=>id,DB:commuteDB}));
 ports.set('remake/js/core/util.js', fixed(['el'],{el:node=>node}));
+ports.set('remake/js/core/home-rig-pick.js',fixed(['pickHomeRigId'],{pickHomeRigId}));
 ports.set('remake/js/core/city-locations.js',fixed(['CH2_CITY_NAME','HOME_CITY_NAME','HOME_CITY_READING'],{CH2_CITY_NAME:'柚ヶ谷',HOME_CITY_NAME:'地元',HOME_CITY_READING:'じもと'}));
 ports.set('remake/js/core/rules.js',fixed(['TOURNAMENT_DAY'],{TOURNAMENT_DAY:99}));
 ports.set('remake/js/core/chapter-clock.js',fixed(['chapterDay','atChapterFinalDay'],{chapterDay:s=>s.day,atChapterFinalDay:s=>s.day>=99}));
@@ -106,7 +108,6 @@ for (const chapter of [1, 2]) for (const weather of ['sun', 'rain']) {
     runNightPlan: async () => { trace.push('night'); return 0; },
     maybeConfession: async () => { trace.push('confession'); return false; },
     strainMorning: () => 0, maybeStrainTalk: async () => false, maybeStrainReunion: async () => false, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
-    maybeSamechanEncounter: async () => { trace.push('encounter'); },
     play: async id => { trace.push(id); return {}; }, beat() {},
     showSumiRigAtHome: async () => { trace.push('rig-homecoming'); return false; },
     runHomeShisha: async () => { trace.push('home-shisha'); return false; },
@@ -132,7 +133,8 @@ for (const chapter of [1, 2]) for (const weather of ['sun', 'rain']) {
   assert.equal(fixture.day, 16); assert.equal(fixture.slot, 0); assert.equal(fixture.stamina, 74); assert.equal(fixture.money, 1000);
   assert.deepEqual(trace.filter(x => !x.startsWith('save:')), [
     // 帰り道の前に店の曲を止めて街の曲へ（店の曲を家に持ち帰らない）
-    'night', 'confession', 'return-home', chapter === 2 ? 'bgm_yuzugaya' : 'kansetsu_shomei_to_black_coffee', 'encounter', 'remake_homecoming_0', 'rig-homecoming', 'home-shisha',
+    // サメちゃんとの初対面は帰り道ではなく、第2章の地図の店先で読む（#5293）ので、帰り道に遭遇は挟まない
+    'night', 'confession', 'return-home', chapter === 2 ? 'bgm_yuzugaya' : 'kansetsu_shomei_to_black_coffee', 'remake_homecoming_0', 'rig-homecoming', 'home-shisha',
     'night-growth', 'dawn', 'recovery', 'weather:16', 'bg_home:day', 'recovery-ui',
     'weather:16', chapter === 2 ? 'bgm_yuzugaya' : 'kansetsu_shomei_to_black_coffee', 'lime', 'notice', // 朝の曲: 第2章は柚ヶ谷
   ]);

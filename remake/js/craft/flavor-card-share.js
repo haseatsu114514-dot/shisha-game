@@ -8,7 +8,7 @@ import { STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
 import { buildShareText, exportFilename, loadImage, saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
 import { state } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
-import { FLAVOR_CARD_TEMPLATES, buildFlavorCardData, flavorCardGameDay, formatFlavorCardGrams, renderFlavorCard } from "./flavor-card.js";
+import { FLAVOR_CARD_TEMPLATES, buildFlavorCardData, flavorCardGameDay, formatFlavorCardGrams, formatFlavorRowLabel, renderFlavorCard } from "./flavor-card.js";
 
 const GAME_LOGO = "ui/ui_title_logo_rich.webp";
 let gameLogoTask = null;
@@ -80,29 +80,40 @@ export const flavorCardShareLead = ({ event = "", milestone = "" } = {}) =>
   milestone ? `${milestone}。${event ? `${event}で作った一台を` : "作った一台を"}フレーバーカードにしました。`
     : `${event ? `${event}で作った一台を` : "作った一台を"}フレーバーカードにしました。`;
 
-export async function openFlavorCard({ mix, event = "", milestone = "" } = {}) {
+// 提供時の見本と、開いて保存する画像は同じ一枚を使う。画面の幅に合わせて描き直さない。
+function makeCard(mix, event) {
   // 日付は端末の実日付でなくゲーム内の日（通算日と章内日）で書く。
   const data = buildFlavorCardData({ mix, flavors: DB.flavorById, event, dayText: flavorCardGameDay(state.day || 1, chapterDay(state)) });
-  const [, tonariLogo, gameLogo] = await Promise.all([
-    ensureCardFonts(data),
-    loadTonariLogo(),
-    loadGameLogo(),
-  ]);
   const canvas = document.createElement("canvas");
+  const ready = Promise.all([ensureCardFonts(data), loadTonariLogo(), loadGameLogo()]).then(([, tonariLogo, gameLogo]) => {
+    const art = { tonariLogo, gameLogo };
+    renderFlavorCard(canvas, data, art);
+    return { art, png: canvas.toDataURL("image/png") };
+  });
+  return { canvas, data, ready };
+}
+
+export async function openFlavorCard({ mix, event = "", milestone = "", prepared } = {}) {
+  const { canvas, data, ready } = prepared || makeCard(mix, event);
+  const { art, png } = await ready;
   const preview = el("img.fc-preview", { alt: "フレーバーカードの見本", dataset: { test: "flavor-card-preview" },
     style: { display: "block", width: "100%", height: "auto", borderRadius: "6px" } });
   const status = el("small.fc-status", { role: "status", dataset: { test: "flavor-card-status" } });
   let template = FLAVOR_CARD_TEMPLATES[0].id;
   let busy = false;
-  const draw = () => {
-    renderFlavorCard(canvas, data, { template, tonariLogo, gameLogo });
-    preview.src = canvas.toDataURL("image/png");
+  const show = src => {
+    preview.src = src;
     for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.template === template));
   };
   const chips = FLAVOR_CARD_TEMPLATES.map(item => el("button.btn.fc-template", { type: "button", text: item.label,
     "aria-pressed": "false", dataset: { test: "flavor-card-template", template: item.id },
     style: { flex: "1 1 0", minWidth: "0", minHeight: "44px", padding: "6px 8px" },
-    onclick: () => { if (busy || template === item.id) return; template = item.id; draw(); } }));
+    onclick: () => {
+      if (busy || template === item.id) return;
+      template = item.id;
+      renderFlavorCard(canvas, data, { template, ...art });
+      show(canvas.toDataURL("image/png"));
+    } }));
   const filename = () => exportFilename("suien-flavor-card");
   const run = (button, action) => async () => {
     if (busy) return;
@@ -128,14 +139,17 @@ export async function openFlavorCard({ mix, event = "", milestone = "" } = {}) {
     return result.method === "fallback" ? "画像を保存し、Xの投稿画面を開きました。画像を添えて投稿してください"
       : result.method === "cancelled" ? "" : "共有しました";
   });
-  draw();
+  show(png);
   // 縦画面の写し（looks/vertical/sheet-mirror.js）は style を写さないので、並びは fc-row の class でも組む。
   const row = children => el("div.fc-row", { style: { display: "flex", gap: "8px", marginTop: "10px" } }, children);
   return modal({
-    title: "カードを作る",
+    title: prepared ? "フレーバーカード" : "カードを作る",
     className: "flavor-card-modal",
     body: el("div.fc-dialog", { dataset: { test: "flavor-card" } }, [
       preview,
+      prepared && el("div.fc-mix", data.rows.map(row => el("div.fc-ingredient", [
+        el("span", formatFlavorRowLabel(row)), el("b", formatFlavorCardGrams(row.grams)),
+      ]))),
       ...(FLAVOR_CARD_TEMPLATES.length > 1 ? [row(chips)] : []),
       row([save, share]),
       status,
@@ -145,14 +159,27 @@ export async function openFlavorCard({ mix, event = "", milestone = "" } = {}) {
 }
 
 /** 結果画面・章の節目に置く入口のボタン。配合の記録が無い一台では作らない。 */
-export function flavorCardButton({ mix, event = "", milestone = "", test = "flavor-card-open" } = {}) {
+export function flavorCardButton({ mix, event = "", milestone = "", test = "flavor-card-open", preview = false } = {}) {
   if (!hasFlavorCardMix(mix)) return null;
   const snapshot = { ...mix };
+  const prepared = preview && makeCard(snapshot, event);
   const button = el("button.btn", { type: "button", text: "フレーバーカード", dataset: { test }, onclick: async () => {
     if (button.disabled) return;
     button.disabled = true;
-    try { await openFlavorCard({ mix: snapshot, event, milestone }); }
+    try { await openFlavorCard({ mix: snapshot, event, milestone, prepared }); }
     finally { button.disabled = false; }
   } });
+  if (prepared) {
+    const { canvas, data } = prepared;
+    // ロゴや書体の読み込み中も文字で配合を表示する。
+    renderFlavorCard(canvas, data);
+    const recipe = data.rows.map(row => `${formatFlavorRowLabel(row)} ${formatFlavorCardGrams(row.grams)}`).join("、");
+    button.setAttribute("aria-label", `フレーバーカードを開く　${recipe}`);
+    button.replaceChildren(canvas);
+    // 小画面で手書きの細い線が欠けないよう、原画の完成後は画像として縮小表示する。
+    prepared.ready.then(({ png }) => {
+      const image = el("img", { alt: "", draggable: "false", onload: () => canvas.replaceWith(image), src: png });
+    });
+  }
   return button;
 }

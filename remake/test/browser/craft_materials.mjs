@@ -3,11 +3,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits, storageSnapshot, baseURL } from "./support.mjs";
 const shots = process.env.SHOTS;
-const ngMixes = JSON.parse(fs.readFileSync(new URL("../../../data/ng_mixes.json", import.meta.url), "utf8")).ng_mixes;
-const flavors = JSON.parse(fs.readFileSync(new URL("../../../data/flavors.json", import.meta.url), "utf8")).flavors;
-const ngCase = ng => Object.fromEntries(ng.flavors.map(family => [
-  flavors.find(flavor => flavor.family === family && flavor.id !== family)?.id || family, 6,
-]));
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 const click = (page, selector, touch) => touch ? page.locator(selector).tap() : page.locator(selector).click();
@@ -126,79 +121,83 @@ await suite("craft-materials", async check => {
         assert.equal(result.stock, result.beforeStock, "The supplied match leaf does not consume private stock");
       }
     }, { ...options, reducedMotion: "reduce" });
-    // #1906-2→#4198 C-32: 評価は毎回更新し、NG理由は確定後に発動した全件を表示する。
-    const ngSetup = async (page, ids, golden = false) => {
+    // 配合の種類や組み合わせだけでは点を下げず、確定前に黄金比の答えを見せない。
+    const mixSetup = async (page, ids, golden = false) => {
       await page.evaluate(async ({ ids, golden }) => {
         const core = await import("./js/core/state.js"), session = await import("./js/craft/session.js");
         const steps = await import("./js/craft/steps.js"), ui = await import("./js/core/ui.js");
         const { DB } = await import("./js/core/data.js");
         core.newGame();
-        if (golden) DB.recipes = [...DB.recipes, { id: "test_ng_golden", name: "NG併存fixture", flavors: ["mint", "vanilla"], golden: { mint: 1, vanilla: 1 } }];
+        if (golden) DB.recipes = [...DB.recipes, { id: "test_mix_golden", name: "黄金比fixture", flavors: ["mint", "vanilla"], ratio: { mint: 1, vanilla: 1 }, golden: { mint: 1, vanilla: 1 } }];
         const cs = session.newSession("drill");
         cs.equip.bowl = "suyaki_tsumugi"; cs.orderFlavorIds = ids;
         await session.openBench(cs).ready;
         ui.layers.toasts.replaceChildren();
-        window.NG?.observer?.disconnect();
+        window.MIX?.observer?.disconnect();
         const seen = [];
         const observer = new MutationObserver(records => {
           for (const r of records) for (const n of r.addedNodes) if (n.matches?.(".toast")) seen.push(n.textContent);
         });
         observer.observe(ui.layers.toasts, { childList: true });
-        window.NG = { core, cs, seen, observer, reasons: DB.ngMixes.map(ng => ng.text), run: steps.stepMix(cs).then(() => "done", e => e.name) };
+        window.MIX = { core, cs, seen, observer, run: steps.stepMix(cs).then(() => "done", e => e.name) };
       }, { ids, golden });
       await page.locator(`[data-test="mix-plus-${ids[0]}"]`).waitFor();
     };
     const changeGrams = async (page, id, grams) => {
       for (let i = 0; i < Math.abs(grams); i++) await click(page, `[data-test="mix-${grams > 0 ? "plus" : "minus"}-${id}"]`, touch);
     };
-    const ngNotices = page => page.evaluate(() => NG.seen.filter(text => NG.reasons.includes(text)));
-    await check(`${device}-ng-family-confirmation`, async page => {
-      assert.equal(ngMixes.length, 6, "Current NG catalog has six entries");
-      for (const [mix, expected, golden] of [
-        [{ mint: 6, vanilla: 6 }, 1, false],
-        [{ dobaj_mint: 6, vanilla: 6 }, 1, false],
-        [{ mint: 2, dobaj_mint: 2, absal_mint: 2, vanilla: 6, coconut: 6 }, 3, false],
-        [{ dobaj_mint: 6, vanilla: 6 }, 1, true],
-        ...ngMixes.map(ng => [ngCase(ng), 1, false]),
+    const notices = page => page.evaluate(() => MIX.seen);
+    await check(`${device}-mix-family-confirmation`, async page => {
+      for (const [mix, golden] of [
+        [{ mint: 6, vanilla: 6 }, false],
+        [{ dobaj_mint: 6, vanilla: 6 }, false],
+        [{ mint: 2, dobaj_mint: 2, absal_mint: 2, vanilla: 6, coconut: 6 }, false],
+        [{ absal_double_apple: 6, coconut: 6 }, false],
+        [{ vanilla: 6, coconut: 6 }, false],
+        [{ absal_mint: 6, coconut: 6 }, false],
+        [{ blueberry: 6, pineapple: 6 }, false],
+        [{ pineapple: 6, double_apple: 6 }, false],
+        [{ dobaj_mint: 6, vanilla: 6 }, true],
       ]) {
-        await ngSetup(page, Object.keys(mix), golden);
+        await mixSetup(page, Object.keys(mix), golden);
         for (const [id, g] of Object.entries(mix)) await changeGrams(page, id, g);
-        assert.deepEqual(await ngNotices(page), [], "Changing grams must not reveal NG reasons");
-        assert.equal(await page.evaluate(() => NG.cs.mixInfo), null);
+        assert.deepEqual(await notices(page), [], "Changing grams must not reveal a golden ratio");
+        assert.equal(await page.evaluate(() => MIX.cs.mixInfo), null);
         await click(page, '[data-test="mix-ok"]', touch);
-        assert.equal(await page.evaluate(() => NG.run), "done");
-        const info = await page.evaluate(() => NG.cs.mixInfo);
-        assert.equal(info.ngReasons.length, expected, "All matching NG penalties remain in the evaluation");
-        // #4198 C-32: NG理由は発動した全件をトーストで知らせる（旧仕様は1件だけ）。
-        assert.deepEqual(await ngNotices(page), info.ngReasons, "Show every existing reason, not recipe/balance notes");
-        assert.equal(await page.locator("#toasts .toast").filter({ hasText: info.ngReasons[0] }).count(), 1);
+        assert.equal(await page.evaluate(() => MIX.run), "done");
+        const info = await page.evaluate(() => MIX.cs.mixInfo);
+        assert.equal(info.score, 90);
+        assert(!("ngReasons" in info));
         if (golden) {
           assert.equal(info.golden, "hit");
-          assert(await page.locator("#toasts .toast").filter({ hasText: "黄金比！" }).isVisible(), "Golden and NG notices coexist");
+          assert.equal((await notices(page)).length, 1);
+          assert(await page.locator("#toasts .toast").filter({ hasText: "黄金比！" }).isVisible());
+        } else {
+          assert.deepEqual(await notices(page), [], "No warnings for the choice of flavors");
         }
       }
     }, { ...options, reducedMotion: "reduce" });
-    await check(`${device}-ng-withdraw-and-cancel`, async page => {
-      await ngSetup(page, ["dobaj_mint", "vanilla", "lemon"]);
+    await check(`${device}-mix-withdraw-and-cancel`, async page => {
+      await mixSetup(page, ["dobaj_mint", "vanilla", "lemon"]);
       await changeGrams(page, "dobaj_mint", 6); await changeGrams(page, "vanilla", 6);
       await changeGrams(page, "vanilla", -6); await changeGrams(page, "lemon", 6);
-      assert.deepEqual(await ngNotices(page), []);
+      assert.deepEqual(await notices(page), []);
       await click(page, '[data-test="mix-ok"]', touch);
-      assert.equal(await page.evaluate(() => NG.run), "done");
-      assert.deepEqual(await page.evaluate(() => NG.cs.mixInfo.ngReasons), [], "A removed NG mix must not leave a stale reason");
-      assert.deepEqual(await ngNotices(page), []);
+      assert.equal(await page.evaluate(() => MIX.run), "done");
+      assert.deepEqual(await page.evaluate(() => MIX.cs.mix), { dobaj_mint: 6, lemon: 6 }, "Only the final choice is confirmed");
+      assert.deepEqual(await notices(page), []);
 
-      await ngSetup(page, ["dobaj_mint", "vanilla"]);
+      await mixSetup(page, ["dobaj_mint", "vanilla"]);
       await changeGrams(page, "dobaj_mint", 6); await changeGrams(page, "vanilla", 6);
       const before = await storageSnapshot(page);
-      await page.evaluate(() => { NG.core.newGame(); NG.afterLoad = JSON.stringify(NG.core.state); });
-      // Load/new game invalidates this pending step; a late confirmation cannot report its old NG.
+      await page.evaluate(() => { MIX.core.newGame(); MIX.afterLoad = JSON.stringify(MIX.core.state); });
+      // Load/new game invalidates this pending step; a late confirmation cannot report its old mix.
       await click(page, '[data-test="mix-ok"]', touch);
-      assert.equal(await page.evaluate(() => NG.run), "AbortError");
-      assert.deepEqual(await ngNotices(page), []);
-      assert.equal(await page.evaluate(() => JSON.stringify(NG.core.state)), await page.evaluate(() => NG.afterLoad));
+      assert.equal(await page.evaluate(() => MIX.run), "AbortError");
+      assert.deepEqual(await notices(page), []);
+      assert.equal(await page.evaluate(() => JSON.stringify(MIX.core.state)), await page.evaluate(() => MIX.afterLoad));
       assert.deepEqual(await storageSnapshot(page), before);
-      assert.equal(await page.evaluate(() => NG.cs.mixInfo), null);
+      assert.equal(await page.evaluate(() => MIX.cs.mixInfo), null);
     }, { ...options, reducedMotion: "reduce" });
     await check(`${device}-packing`, async page => {
       await setup(page);

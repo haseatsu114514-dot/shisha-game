@@ -33,7 +33,6 @@ export const DB = {
   limeTemplates: {}, // 配信条件と動的IDを持たない、実行時の文面雛形
 
   recipes: [],
-  ngMixes: [],
   kuji: { meta: {}, grades: {} },
   lover: {},          // 恋人まわりの文面（remake/data/lover.json）
   friends: { friends: {} }, // 友人になった相手からの、たまのLIME・一服の場面（remake/data/friends.json）
@@ -50,7 +49,7 @@ const DIALOGUE_FILES = [
   "remake_ch1", // リメイク版の進行で使う短い場面（旧版 web/ は読まない）
   "ch1_interval",
   "ch1_bonds", // 交友の締めくくり（好感度MAX）、途中の恋愛／友情の質問、各章の店主との練習の約束
-  "samechan", // 帰り道の出会いと、章2からのシーシャーク
+  "samechan", // 第2章の店先での出会いと、試煙会のあとに開くシーシャーク
   "craft_inner_voice", // 自主練の作業中・工程終了後のはじめの内心
   "venue_hours", // 店主の案内と街の昼夜差分
   "axe_bar_discovery", // BARの噂と、正式な初対面とは独立した匿名目撃
@@ -145,7 +144,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["equipment", `${ROOT}data/equipment.json`],
     ["lime", `${ROOT}data/lime_messages.json`],
     ["recipes", `${ROOT}data/recipes.json`],
-    ["ngMixes", `${ROOT}data/ng_mixes.json`],
     ["kuji", `${ROOT}data/kuji.json`],
     ["lover", "data/lover.json"],
     ["friends", "data/friends.json"],
@@ -194,7 +192,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.lime = raw.lime.messages;
   DB.limeTemplates = raw.lime.templates;
   DB.recipes = raw.recipes.recipes;
-  DB.ngMixes = raw.ngMixes.ng_mixes;
   DB.kuji = raw.kuji;
   DB.lover = raw.lover;
   DB.friends = raw.friends;
@@ -451,6 +448,8 @@ export function bgmUrl(key) {
   // 単独の試遊ページは全データを読まない。そこで使う既知の4曲だけ解決する。
   if (["bgm_camel_race", "bgm_ethnic05", "bgm_ethnic08", "bgm_ethnic12"].includes(key))
     return `${ROOT}assets/audio/bgm/${key}.bgm`;
+  if (["bgm_sand_naru", "bgm_sand_noor"].includes(key))
+    return `${ROOT}assets/audio/bgm/${key}.mp3`;
   return null;
 }
 

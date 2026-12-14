@@ -57,6 +57,34 @@ export function kuraudoLiveDue(value) {
   return !!prep && !prep.departed && Number.isInteger(prep.startDay) && (value.slot ?? 0) >= 1 && !!value.flags._ch2_kuraudo_ticket
     && !value.flags[`_talk_seen_${KURAUDO_LIVE_SCENE}`] && !!DB.dialogues[KURAUDO_LIVE_SCENE]?.lines?.length;
 }
+/** クラウド♥2の常連の集まりと余りチケット（core/affinity-stages.js の訪問列）。台本は data/dialogue/ch2_rei.json。 */
+export const KURAUDO_TICKET_SCENE = "ch2_kuraudo_group_concert_prep";
+/**
+ * いまクラウドの♥2（KURAUDO_TICKET_SCENE）を読んだら、この後ライブの夜（kuraudoLiveDue）に来られるか（#5268）。
+ * 第2章までは、この先の第3章の出発前の準備期間に来られる。第3章の準備期間は、昼の来店ならその夜から、夜の来店なら翌日から、
+ * 出発の朝の前の夜までに、店の定休日（CH2_CLOSED_ON）でない夜が残っているか。
+ * 第3章の出発後・準備期間の無い旧保存・第4章（出発前の準備期間を含む）より後は来られない。
+ */
+export function kuraudoLiveAhead(value) {
+  if (!(value?.chapter >= 3)) return true;
+  const prep = value?.chapter === 3 ? value.flags?._ch3_prep : null;
+  if (!prep || prep.departed || !Number.isInteger(prep.startDay) || !Number.isInteger(prep.days) || !Number.isInteger(value.day)) return false;
+  for (let day = (value.slot ?? 0) >= 1 ? value.day + 1 : value.day; day < prep.startDay + prep.days; day++) {
+    if (day % 7 !== CH2_CLOSED_ON.kuraudo) return true;
+  }
+  return false;
+}
+/**
+ * ライブの夜にもう来られない時（kuraudoLiveAhead が false）だけ、客が帰った後のチケットの話（kuraudo_ticket_offer の行から最後まで）を
+ * branches.no_live に替える。隣の席は渡さず（_ch2_kuraudo_ticket を立てない）、二曲目の予想に三票目を入れて終える（#5268）。
+ * 来られる時と、分岐の無い台本は、読み込んだ台本のまま。読み込んだ台本は書き換えない。
+ */
+export function kuraudoTicketScript(source, liveAhead) {
+  const rest = liveAhead ? null : source?.branches?.no_live;
+  const at = Array.isArray(source?.lines) ? source.lines.findIndex(line => line?.id === "kuraudo_ticket_offer") : -1;
+  if (!Array.isArray(rest) || !rest.length || at < 0) return source;
+  return { ...source, lines: [...source.lines.slice(0, at), ...rest] };
+}
 function repeatScene(id) {
   const pool = (REPEAT_POOL[id] || []).filter(scene => DB.dialogues[scene]?.lines?.length);
   return pool.length ? pool[(state.flags._ch2_talks?.[id] || 0) % pool.length] : `remake_ch2_${id}_repeat`;
@@ -69,7 +97,7 @@ const descriptions = {
 const unknownDescriptions = {
   ageha: "クマとギャル小物が並ぶシーシャ店。",
   kumicho: "看板は煙草店。事務所のようにも見える。",
-  kuraudo: "CDとギターと薔薇の、V系コンセプト店。",
+  kuraudo: "V系好きが集う、CDと薔薇のシーシャ屋。",
 };
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
   ...stop, id: (stop.shopId || `ch2_${stop.id}`), charId: stop.id, kind: "rival", region: "widehanga",
@@ -263,8 +291,10 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
     if (!await playFinale(id, { bg: ROOMS[id], deferSave: true }) || state !== owner) return { used: false, exerted: false };
   } else {
     // 長い段階会話の旧背景指定（metadata.bg）より、いま居る店の室内を優先する。
-    // クラウドの♥2は、♥1の実回答で返事の一行だけを替える（#5258）
-    const script = scene === "remake_ch2_kuraudo_revisit" ? kuraudoRevisitScript(dialogue, state.flags) : dialogue;
+    // クラウドの♥2は、♥1の実回答で返事の一行だけを替える（#5258）。
+    // 常連の集まりの♥2は、ライブの夜にもう来られない時期だけ、余りチケットを渡さない終わり方にする（#5268）
+    const script = scene === "remake_ch2_kuraudo_revisit" ? kuraudoRevisitScript(dialogue, state.flags)
+      : scene === KURAUDO_TICKET_SCENE ? kuraudoTicketScript(dialogue, kuraudoLiveAhead(state)) : dialogue;
     const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
     if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
   }

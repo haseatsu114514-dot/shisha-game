@@ -1,0 +1,183 @@
+// デバッグ用のシーシャくじ試遊（remake/js/daily/kuji.js ＋ kuji-reveal.js の受け皿）。
+// 本編と同じ kujiRows / 抽選 / reveal 系を、使い捨ての state 上で動かす。
+// セーブ・実績・ギャラリー進捗には一切触れず、閉じると状態を破棄して元の state へ戻す。
+import { el, yen } from "../core/util.js";
+import { layers } from "../core/ui.js";
+import { newState, enterEphemeralState } from "../core/state.js";
+import { addMoney } from "../core/stats.js";
+import { SE, warmKujiAudio } from "../core/audio.js";
+import { DB } from "../core/data.js";
+import { kujiRows, kujiLooks } from "../daily/kuji.js";
+import { kujiTickets, grantKujiTickets } from "../daily/kuji-tickets.js";
+
+const SHOPS = [
+  { id: "home-ch1", label: "本店（500円）", shop: "home", chapter: 1 },
+  { id: "widehanga", label: "柚ヶ谷（1,000円）", shop: "widehanga", chapter: 2 },
+  { id: "tokyo", label: "東京（3,000円）", shop: "tokyo", chapter: 3 },
+  { id: "dubai", label: "ドバイ（5,000円）", shop: "dubai", chapter: 4 },
+  { id: "home-ch5", label: "本店・限定台（20,000円）", shop: "home", chapter: 5 },
+];
+
+const STYLE = `
+.dbg-kuji-paper{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:1232px;height:672px;padding:0;
+  display:flex;flex-direction:column;overflow:hidden}
+.dbg-kuji-paper .shop-head{display:flex;align-items:center}
+.dbg-kuji-paper .shop-money{margin-left:auto}
+.dbg-kuji-paper .shop-tabs{display:flex;overflow-x:auto}
+.dbg-kuji-paper .shop-tab{min-width:0;font-size:18px;padding:0 16px}
+.dbg-kuji-paper .shop-body{flex:1 1 auto;display:flex;flex-direction:column;overflow-y:auto}
+.dbg-kuji-paper .shop-foot{display:flex;align-items:center;gap:12px}
+.dbg-kuji-paper .dbg-kuji-note{margin-left:auto;color:var(--shop-muted);font-size:14px}
+`;
+
+function createKujiState() {
+  const s = newState();
+  s.chapter = 1;
+  s.phase = "daily";
+  s.day = 5;
+  s.slot = 0;
+  s.money = 500_000;
+  s.kujiTickets = 80;
+  return s;
+}
+
+function prewarmShop(shop) {
+  warmKujiAudio();
+  import("../motions/kuji-art.js")
+    .then(art => kujiLooks(shop).forEach(look => art.warmKujiArt(look)))
+    .catch(() => {});
+  import("../motions/garagara.js").catch(() => {});
+}
+
+export function openDebugKuji(host, signal) {
+  if (signal?.aborted) return Promise.resolve();
+  const temp = createKujiState();
+  const restoreState = enterEphemeralState(temp);
+  let closed = false;
+  let current = SHOPS[0];
+
+  const overlayActive = () => layers.modal?.classList.contains("show")
+    || !!document.querySelector("#vt-motion .kuji-overlay");
+
+  const dismissOverlays = () => {
+    for (const root of [layers.modal, document.getElementById("vt-motion")]) {
+      if (!root) continue;
+      root.querySelector(".kuji-overlay .kj-done")?.click();
+      root.querySelectorAll(".kuji-overlay, .vt-kj").forEach(node => node.remove());
+    }
+    const shopDialog = layers.modal?.querySelector(".modal-box.shop-dialog");
+    if (shopDialog) {
+      shopDialog.querySelector(".modal-actions button")?.click();
+    }
+    if (layers.modal?.querySelector(".kuji-overlay, .modal-box.shop-dialog")
+      || (layers.modal?.classList.contains("show") && !layers.modal.querySelector(":scope > :not(.modal-backdrop)"))) {
+      layers.modal.classList.remove("show");
+      layers.modal.replaceChildren();
+    }
+  };
+
+  let resolveDone;
+  const done = new Promise(resolve => { resolveDone = resolve; });
+  const cleanup = () => {
+    if (closed) return;
+    closed = true;
+    signal?.removeEventListener("abort", cleanup);
+    dismissOverlays();
+    restoreState();
+    host.replaceChildren();
+    resolveDone();
+  };
+  signal?.addEventListener("abort", cleanup, { once: true });
+
+  const moneyEl = el("div.shop-money", { dataset: { test: "debug-kuji-wallet" } });
+  const tabsEl = el("div.shop-tabs", { "aria-label": "くじの種類" });
+  const bodyEl = el("div.shop-body", { tabindex: "0", "aria-label": "シーシャくじ" });
+
+  const tabButtons = SHOPS.map(entry => el("button.shop-tab", {
+    type: "button", text: entry.label, dataset: { shopTab: entry.id, test: `debug-kuji-tab-${entry.id}` },
+    onclick: () => {
+      if (closed || overlayActive() || current === entry) return;
+      current = entry;
+      temp.chapter = entry.chapter;
+      prewarmShop(entry.shop);
+      SE.click?.();
+      bodyEl.scrollTop = 0;
+      render();
+    },
+  }));
+  tabsEl.append(...tabButtons);
+
+  const render = () => {
+    if (closed) return;
+    moneyEl.replaceChildren(
+      el("small", { text: "所持金" }),
+      el("span", { text: yen(temp.money) }),
+      el("small", { text: "くじ券" }),
+      el("span", { text: `${kujiTickets(temp)}枚` }),
+    );
+    tabButtons.forEach((btn, i) => {
+      const on = SHOPS[i] === current;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    const scroll = bodyEl.scrollTop;
+    bodyEl.replaceChildren(...kujiRows(() => { if (!closed) render(); }, current.shop));
+    bodyEl.scrollTop = scroll;
+  };
+
+  const addMoneyBtn = el("button.btn.small", {
+    type: "button", text: "所持金＋10万円", dataset: { test: "debug-kuji-add-money" },
+    onclick: () => {
+      if (closed || overlayActive()) return;
+      addMoney(100_000);
+      SE.select?.();
+      render();
+    },
+  });
+  const addTicketsBtn = el("button.btn.small", {
+    type: "button", text: "くじ券＋20枚", dataset: { test: "debug-kuji-add-tickets" },
+    onclick: () => {
+      if (closed || overlayActive()) return;
+      grantKujiTickets(20, "debug");
+      SE.select?.();
+      render();
+    },
+  });
+  const resetBoxBtn = el("button.btn.small", {
+    type: "button", text: "この箱を新品に戻す", dataset: { test: "debug-kuji-reset-box" },
+    onclick: () => {
+      if (closed || overlayActive()) return;
+      for (const [id, g] of Object.entries(DB.kuji?.grades || {})) {
+        if ((g.shop || "home") === current.shop
+          && (g.chapterMin || 1) <= temp.chapter && temp.chapter <= (g.chapterMax || Infinity)) {
+          delete temp.kuji[id];
+        }
+      }
+      SE.click?.();
+      render();
+    },
+  });
+
+  const screen = el("section.shop.shop-paper.dbg-kuji-paper", {
+    dataset: { test: "debug-kuji-screen" }, "aria-label": "シーシャくじ（デバッグ試遊）",
+  }, [
+    el("header.shop-head", [
+      el("h2", { text: "シーシャくじ" }),
+      el("span.shop-sub", { text: "デバッグ試遊（使い捨て状態・結果は保存しません）" }),
+      moneyEl,
+    ]),
+    tabsEl,
+    bodyEl,
+    el("footer.shop-foot", [
+      addMoneyBtn,
+      addTicketsBtn,
+      resetBoxBtn,
+      el("span.dbg-kuji-note", { text: "閉じると結果は破棄されます" }),
+    ]),
+  ]);
+
+  host.replaceChildren(el("style", { text: STYLE }), screen);
+  prewarmShop(current.shop);
+  render();
+  return done;
+}

@@ -229,6 +229,44 @@
       ]
     },
     {
+      "dialogue_id": "ch5_ageha_bond_question",
+      "comment": "あげはの♥3の問いの第5章版（RMC03・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」）。第2章で問い（ch2_ageha_bond_question）を受けずに終えた保存だけ、第5章の MELTY PUFF で帰国後の最初の小会話より後、♥3以上の来店で一度読む（chapters/ch5-shops.js・ch3-romance-entry.js の agehaChapterFiveRomanceScene）。選択肢 bond_q1_ageha は第2章と同じ実回答（romance 1=恋愛寄り／0=友情）。恋愛寄りで♥5なら、のちの来店の帰り際に告白 confession_ageha（第5章の分岐）。第2章の任意の回（答え合わせ係の回など）を前提にしない。報酬の行は書かない（代金・体力・好感度は来店の精算）。",
+      "metadata": { "private_scene": true },
+      "lines": [
+        { "speaker": "", "face": "", "text": "客の波が引いて、カウンターには二人だけが残った。" },
+        { "speaker": "ageha", "face": "normal", "text": "ねえ、ハジメっち。帰ってきてから、ちょいちょい寄ってくれるじゃん" },
+        { "speaker": "ageha", "face": "normal", "text": "それって、うちの一台のため？ それとも……" },
+        { "speaker": "ageha", "face": "serious", "text": "……ちゃんと聞きたくて。ノリで流すと、うち、あとで絶対モヤるから" },
+        { "speaker": "ageha", "face": "smile", "text": "店じゃないとこでも、うちと会うの……アリ？" },
+        {
+          "type": "choice",
+          "prompt": "店の外で会えるかについて聞かれている",
+          "id": "bond_q1_ageha",
+          "romance_char": "ageha",
+          "choices": [
+            { "text": "あげはさんとなら、店の外でも", "next": "romance", "romance": 1 },
+            { "text": "これからも、店に通います", "next": "friend", "romance": 0 }
+          ]
+        },
+        { "speaker": "ageha", "face": "normal", "text": "はい、この話はおしまい！ 次のお客さん来る前に、炭足そ" },
+        { "speaker": "", "face": "", "text": "あげはは棚のグミを一粒口に放り込んで、いつもの顔に戻った。" }
+      ],
+      "branches": {
+        "romance": [
+          { "speaker": "hajime", "face": "normal", "text": "あげはさんとなら、店の外でも、どこでも行きます" },
+          { "speaker": "ageha", "face": "surprise", "text": "……は？ 待って、うち今、なんも盛ってないよ。素で聞いたのに" },
+          { "speaker": "ageha", "face": "smile", "text": "……そ。覚えとく。今度は店じゃないとこで、うちの話、聞いてよ" },
+          { "speaker": "ageha", "face": "normal", "text": "答え合わせ、なしでいい。うちがしゃべって、ハジメっちは聞くだけ" }
+        ],
+        "friend": [
+          { "speaker": "hajime", "face": "smile", "text": "これからも、店に通います。……それじゃ、だめですか" },
+          { "speaker": "ageha", "face": "smile", "text": "だめじゃない！ 常連、大歓迎" },
+          { "speaker": "ageha", "face": "normal", "text": "……うん。ハジメっちが座ってると、うちも落ち着くし" },
+          { "speaker": "ageha", "face": "smile", "text": "だから店に来て。それだけで、うち、じゅうぶん助かってる" }
+        ]
+      }
+    },
+    {
       "dialogue_id": "ch5_ageha_lover_two_hands",
       "comment": "恋人のあげはの店の一度きりの場面 1/2（#4010）。恋人のあげはの時だけ、第5章の柚ヶ谷の MELTY PUFF で読む（chapters/ch5-shops.js の extras。lover: ageha）。ほかの恋人の第3章の東京の合流（ch3_visit_*_meetup・_date）に当たる場面で、あげはは第4章から恋人になるので第5章の地元に置いた。「震える日」（lover_ageha_lv3・lv5）は、はじめが知っている前提で話す。報酬の行は書かない（代金・体力・好感度は来店の精算）。 震える日の営業中、あげはがはじめをカウンターの内側に呼び、フォイルだけ張ってもらう。二人で作った一台に、客が「今日の、おいしい」と言う。「二人で作ったの、内緒ね」。",
       "metadata": { "private_scene": true },

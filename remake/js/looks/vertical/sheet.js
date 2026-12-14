@@ -1,9 +1,10 @@
-// 縦画面「煙の舞台」: シート（全画面 MENU・LIME・小窓（設定・セーブ／ロード・規則の紙・確認の問い）・会話の LOG・店・
+// 縦画面「煙の舞台」: シート（全画面 MENU・LIME・小窓（設定・セーブ／ロード・規則の紙・フレーバーカード・確認の問い）・会話の LOG・店・
 // LIME の初回の案内・章のクリアの画面）。シートの写し（vertical/sheet-mirror.js: 本編の DOM を読み、押す・入力するは本編へ中継）を、
 // 縦の外枠の上半分〜テロップの所に重ねて出す。見た目は css/look-vertical.css が、写しの部品（rs-*）を縦C案の色と字に置き直す。
 // 本体のボタン（MENU のタブ・閉じる・もどる・店の売り場）は補助ボタンの段へ並べる。
 import { el } from "../../core/util.js";
 import { createSheetMirror } from "./sheet-mirror.js";
+import { notebookAction, syncNotebook } from "./notebook-motion.js";
 import { awardTutorial } from "./award-tutorial.js";
 
 const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "heart", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
@@ -27,7 +28,7 @@ export function createSheetScene(frame) {
     host.dataset.kind = inner.kind || "";
     frame.root.dataset.sheet = inner.kind || "";
     // LIME は試作どおり（VPM07・VPM10・VPN15）スマホのアプリの画面いっぱいに出し、十字キーと丸ボタンは置かない（戻る・閉じるは画面の中）
-    const fullModal = inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box:is(.cfg-modal, .saveload-modal, .xfer-box, .rule-sheet-modal)");
+    const fullModal = inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box:is(.cfg-modal, .saveload-modal, .xfer-box, .rule-sheet-modal, .flavor-card-modal)");
     // 店の1階の売り場と、そこから開く商品の説明（.shop-dialog のシート）も画面いっぱいに出す（#4801「窮屈」）。
     // 十字キーと丸ボタンの段を置かず、その分の高さで商品の札を2列に並べる。売り場の札は写しの見出しの下に出る（sheet-mirror.js）
     const fullShop = inner.kind === "shop" ? !!document.querySelector("#screen > section.shop-paper:not(.shop-entry):not(.done)")
@@ -45,6 +46,8 @@ export function createSheetScene(frame) {
     const close = keys.find((key) => key.id === "close");
     frame.setPad({ dirs: ["up", "down"], marks: {}, a: close ? { face: "close", label: inner.kind === "menu" ? "ゲームへ戻る" : "閉じる", text: inner.kind === "menu" ? "ゲームへ戻る" : undefined } : null });
     frame.setHud(fullModal || fullShop || fullMenu ? "none" : "place", { place: title });
+    const tab = inner.kind === "menu" && !fullMenu ? keys.find(key => key.pressed)?.id : "";
+    syncNotebook(frame, inner.pane, tab?.slice(4) || "");
     // はじめてアワードを取った後の案内の②: MENU のアワードの札（award-tutorial.js）
     awardTutorial(frame).syncMenu(inner.kind === "menu");
   }
@@ -58,7 +61,7 @@ export function createSheetScene(frame) {
       inner.pane.hidden = false;
       inner.enter();
     },
-    leave() { awardTutorial(frame).hide("menu"); inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; delete host.dataset.tone; frame.root.dataset.layout = ""; keys = []; },
+    leave() { syncNotebook(frame, inner.pane, ""); awardTutorial(frame).hide("menu"); inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; delete host.dataset.tone; frame.root.dataset.layout = ""; keys = []; },
     sync,
     syncAffinity: inner.syncAffinity,
     clearAffinity: inner.clearAffinity,
@@ -71,7 +74,10 @@ export function createSheetScene(frame) {
       if (equip) equip.click();
       else keys.find((key) => key.id === "close")?.run?.();
     },
-    chip(id) { keys.find((key) => key.id === id)?.run?.(); },
+    chip(id) {
+      if (id === "tab-awards" || id === "tab-config") notebookAction(frame, id);
+      keys.find((key) => key.id === id)?.run?.();
+    },
     tap() {},
     get kind() { return inner.kind; },
   };

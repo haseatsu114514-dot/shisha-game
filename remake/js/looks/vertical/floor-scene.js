@@ -66,7 +66,7 @@ const FLOOR_VISITOR_FACES = new Set(["tsumugi", "naru", "adam", "minto", "ageha"
 //   絵を替える時は、席の表も合わせる
 const VENUE_VIEW = {
   tonari: { art: "tonari", chapter: 1, night: false, boss: "sumi",
-    seats: [{ x: 20, y: 41.5, row: 0 }, { x: 50, y: 41.5, row: 0 }, { x: 80, y: 41.5, row: 0 }, { x: 24, y: 74, row: 1 }, { x: 76, y: 74, row: 1 }],
+    seats: [{ x: 20, y: 41.5, row: 0 }, { x: 50, y: 41.5, row: 0 }, { x: 80, y: 41.5, row: 0 }, { x: 20, y: 74, row: 1 }, { x: 76, y: 74, row: 1 }],
     visitors: ["tsumugi", "naru", "adam"] },
   mukai: { art: "mukai", chapter: 3, night: true, boss: "mukai_master",
     seats: [{ x: 20, y: 42.5, row: 0 }, { x: 50, y: 42.5, row: 0 }, { x: 80, y: 42.5, row: 0 }, { x: 24, y: 74, row: 1 }, { x: 76, y: 74, row: 1 }],

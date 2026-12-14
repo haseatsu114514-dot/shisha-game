@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const sourceRoot = process.env.HIYORI_SOURCE_ROOT || root;
 const supportRoot = process.env.HIYORI_SUPPORT_ROOT || root;
-const realPaths = ['core/bond-after.js','core/chapter-data.js','core/util.js','core/axe-bar-discovery.js','daily/hiyori.js','daily/spot-encounters.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js'];
+const realPaths = ['core/recipe-book.js', 'core/bond-after.js','core/chapter-data.js','core/util.js','core/axe-bar-discovery.js','daily/hiyori.js','daily/spot-encounters.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js'];
 const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','cinema','remake_ch1','ch1_spots'];
 const data = scripts.map(name => JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${name}.json`, import.meta.url))));
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -127,7 +127,10 @@ await check('first meeting, followup, cafe introduction, question and missing re
   assert.equal(f.spots.shortNormalVisit(p),false);assert.equal(s.flags._spot_follow_naru,undefined);
 });
 await check('samechan and C.STATION repeat classification preserves pending intros and special events',async f=>{
+  // 開店前（試煙会まで）は店先の初対面か開店待ちだけで、短い通常来店は無い（#5293）
   const s=f.core.state;s.chapter=2;s.met.samechan=true;s.story.samechan=1;
+  assert.equal(f.spots.shortNormalVisit(f.spots.allSpots().find(p=>p.kind==='samechan')),false,'開店前');
+  s.flags._shishark_opened=true;
   const shark=f.spots.allSpots().find(p=>p.kind==='samechan');assert(shark);
   // みんとの開店祝い（REL03）は一度きりの話。読むまでは短い通常来店として扱わない（ひよりの相席を重ねない）。
   if(s.met.minto){assert.equal(f.spots.shortNormalVisit(shark),false);s.flags._spot_seen_samechan_shop_minto_gift=true;}

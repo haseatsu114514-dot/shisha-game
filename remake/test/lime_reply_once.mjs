@@ -58,6 +58,8 @@ async function fixture({ lover = false, reply = response, invitation = false, co
     'bonds.js': { bondInvites: noop, friendMessages: noop },
     'story-knowledge.js': { syncMintoKnowledge: noop }, 'hiyori-route.js': { hiyoriEventStatus: noop },
     'story-contact.js': { storyThreadStatus: () => null },
+    // 復縁より前の交際のLIMEの印（#5271）。実物 core/lover-strain.js と同じ判定
+    'lover-strain.js': { priorRelationLime: item => !!item?.priorRelation },
     // 路地裏シネマの紹介済みか（サメちゃんの外出の誘いだけが読む）。この試験の返信は映画の誘いを扱わない
     'cinema-discovery.js': { cinemaDiscovered: () => false },
     // 朝の配分（LM08）。この試験は1件のやりとりだけを見るので、配分は使わない
@@ -387,7 +389,7 @@ test('accepted invitation saves one existing acknowledgement after the player re
     accept_event: '__sumi_baito__', accept_text: '入ります！',
     accept_reply: { sender: 'sumi', stamp: 'st_sumi_ack' },
     hint: '乗るとそのまま昼から夜までの店番へ（行動を2回使う）。いつもの給料に上乗せがつく',
-    messages: ['急で悪い。今日、昼のシフト入れるか？', '常連の団体が入ってな。人手が足りん', '……代わりと言っちゃなんだが、給料は弾むぞ'],
+    messages: ['急で悪い。今日、昼のシフト入れるか？', '今日は昼から客が重なりそうでな。もう一人欲しい', '……代わりと言っちゃなんだが、給料は弾むぞ'],
     decline_response: { text: '……そうか。なら、こっちで回す' } };
   assert.deepEqual(JSON.parse(JSON.stringify(generated)), legacy);
   f.item.msg = JSON.parse(JSON.stringify(legacy)); // A serialized pre-template save.

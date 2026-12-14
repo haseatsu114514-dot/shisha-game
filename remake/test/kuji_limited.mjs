@@ -22,12 +22,12 @@ const flavors = Object.fromEntries(readJson("data/flavors.json").flavors.map(f =
 const { KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX, kujiTicketsPerDraw } = await import("../js/core/rules.js");
 
 const { DB } = await import("../js/core/data.js");
+const { closeSumiRigLoan } = await import("../js/core/home-rig-pick.js");
 DB.flavors = Object.values(flavors);
 DB.flavorById = flavors;
 DB.equipment = equipmentList;
 DB.equipById = equipment;
 DB.recipes = readJson("data/recipes.json").recipes;
-DB.ngMixes = [];
 DB.dialogues = {};
 DB.kuji = kuji;
 const core = await import("../js/core/state.js");
@@ -162,12 +162,13 @@ const pick = (re, label) => { const m = source.match(re)?.[0]; assert(m, `kuji.j
 const grantSource = pick(/^const duplicateCash = [\s\S]*?^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m, "duplicateCash と grant()");
 const takeSource = pick(/^function takeTicket\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "takeTicket()");
 const dupeSource = pick(/^const withDupe = [^\n]*\n/m, "withDupe");
-const drawSource = pick(/^async function draw\(g, box, pay = "money"\) \{[\s\S]*?^\}\n/m, "draw()");
+const drawSource = pick(/^async function draw\(g, box, pay = "money", count = 1\) \{[\s\S]*?^\}\n/m, "draw()");
 const ticketSource = readText("remake/js/daily/kuji-tickets.js").replace(/^import .*;\s*$/gm, "").replace(/\bexport /g, "");
 function setup({ owned = [], money = 0, tickets = 0 } = {}) {
   const ctx = {
     DB: { equipById: equipment }, KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX, kujiTicketsPerDraw, FLAVOR_BOX_GRAMS: 50, saves: 0,
-    state: { owned: [...owned], goods: [], flavorStock: {}, money, kujiTickets: tickets, day: 7 },
+    closeSumiRigLoan,
+    state: { flags: {}, owned: [...owned], goods: [], flavorStock: {}, money, kujiTickets: tickets, day: 7 },
     addMoney(n) { ctx.state.money += n; },
     addFlavorStock(id, grams) { ctx.state.flavorStock[id] = (ctx.state.flavorStock[id] || 0) + grams; },
     // 炭の箱（COAL06）は本物の在庫の出し入れで、この ctx の state に足す
@@ -241,6 +242,7 @@ await d.draw(g, drawnBox, "ticket");
 assert.equal(drawnBox.drawn, 1);
 assert.equal(d.state.kujiTickets, 0, "くじ券を40枚使った");
 assert.equal(d.saves, 1, "引いたら1回保存");
+assert.equal(d.state.flags._sumi_rig_returned, true, "卓上台を借りる前の当選でも、以後借りない");
 assert.deepEqual([...d.reveals], [1], "保存してから演出");
 await d.draw(g, drawnBox, "ticket");
 assert.equal(d.saves, 1, "くじ券が足りず引けなければ保存しない");
@@ -356,8 +358,9 @@ const RULES = [
   // くじ券を渡してよい所: アワードの報酬（core/award-rewards.js）・Dr.fookah の買い物のサービス（daily/shop.js・GCH27）・
   // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）と各地の店めぐり帳（MGR・chapters/ch5-shop-stamps.js）。
   // どれも火種は動かさない
+  // dev/debug-kuji.js はデバッグ試遊の使い捨て state への付与と表示だけ（保存されず、本編の付与経路ではない）
   [/\b(kujiTickets|grantKujiTickets|spendKujiTickets?|KUJI_TICKET_MAX)\b|kuji-tickets\.js/, ["remake/js/core/rules.js", "remake/js/core/state.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/daily/kuji-tickets.js", "remake/js/daily/kuji.js",
-    "remake/js/core/award-rewards.js", "remake/js/daily/shop.js", "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js"]],
+    "remake/js/core/award-rewards.js", "remake/js/daily/shop.js", "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js", "remake/js/dev/debug-kuji.js"]],
   [/\bkuji_only\b/, ["data/equipment.json", "remake/js/daily/kuji.js", "remake/js/daily/shop.js"]],
 ];
 for (const [re, allowed] of RULES) {

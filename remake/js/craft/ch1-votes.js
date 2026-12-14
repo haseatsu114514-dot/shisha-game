@@ -24,7 +24,7 @@ export const CH1_WEIGHTS = Object.freeze({
 // 提供以降の共通工程点。穴あけを省く台も同じ分母の取り方で比べる。
 const COMMON_WEIGHTS = [15, 18, 27, 20, 20];
 // 両方式とも第1章の初戦は約6割が目安。桜井式は各回の評価の尺度が違う。
-const RIVAL_SHIFT = { classic: .25, sakurai: 1.47 };
+const RIVAL_SHIFT = { classic: 1.15, sakurai: 1.9 };
 const emptyVotes = () => Object.fromEntries(CH1_JUDGES.map(j => [j,
   Object.fromEntries(CH1_CONTESTANTS.map(id => [id, 0]))]));
 const byId = (a, b) => CH1_CONTESTANTS.indexOf(a) - CH1_CONTESTANTS.indexOf(b);

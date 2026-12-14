@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-12 08:02 UTC",
+ "generated": "2026-12-12 12:44 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -3078,11 +3078,11 @@
    1.0
   ],
   "tournament_stand.png": [
-   0.2354,
-   0.1122,
-   0.7646,
-   0.96,
-   0.5333
+   0.0935,
+   0.0214,
+   0.9065,
+   0.9661,
+   0.4009
   ],
   "ui_craft_button.png": [
    0.0115,
@@ -3146,6 +3146,8 @@
   "bgm_purikura_d.bgm",
   "bgm_result_emotional.mp3",
   "bgm_rival_shop.mp3",
+  "bgm_sand_naru.mp3",
+  "bgm_sand_noor.mp3",
   "bgm_smoke_lab.mp3",
   "bgm_taste_distant.bgm",
   "bgm_tetsuko_time.bgm",

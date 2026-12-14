@@ -23,8 +23,8 @@ await suite("premium-shop", async check => {
     await page.evaluate(() => P.open({ branch: "widehanga" }));
     await page.locator('[data-tab="equip"]').click();
     const ids = await rowIds(page);
-    for (const id of ["amber_amaburst", "frost_silicone", "flare_amaburst", "kumogama_phunnel", "suyaki_hagal", "flat_charcoal", "cube_charcoal"]) assert(ids.includes(id), `${id} は柚ヶ谷店に並ぶ`);
-    for (const id of ["moon_phunnel", "crown_lid", "dense_flat_charcoal", "dense_cube_charcoal", "lotos_plus", "stand_stainless", "stand_walnut", "stand_custom", "pipe_middle", "home_rig_pro"]) {
+    for (const id of ["amber_amaburst", "frost_silicone", "flare_amaburst", "kumogama_phunnel", "suyaki_hagal", "flat_charcoal", "cube_charcoal", "stand_stainless"]) assert(ids.includes(id), `${id} は柚ヶ谷店に並ぶ`);
+    for (const id of ["moon_phunnel", "crown_lid", "dense_flat_charcoal", "dense_cube_charcoal", "lotos_plus", "stand_walnut", "stand_custom", "pipe_middle", "home_rig_pro"]) {
       assert(!ids.includes(id), `${id} は柚ヶ谷店に並ばない`);
     }
     assert.match(await page.locator('[data-test="detail-suyaki_hagal"] .shop-main b').innerText(), /^ストレートハガル$/);
@@ -43,13 +43,26 @@ await suite("premium-shop", async check => {
     });
     assert.deepEqual(saved, { money: 499000, count: 1 });
   });
+  await check("first-rig-return", async page => {
+    await setup(page, { chapter: 2 });
+    await page.evaluate(() => P.open({ branch: "widehanga" }));
+    await page.locator('[data-tab="equip"]').click();
+    await tap(page, "buy-stand_stainless");
+    assert(await page.evaluate(() => P.core.state.owned.includes("home_rig_set")), "カートに入れただけなら返さない");
+    await tap(page, "shop-checkout");
+    await page.locator(".toast", { hasText: "ミャアの卓上台をスミさんに返した" }).waitFor();
+    assert.deepEqual(await page.evaluate(() => {
+      const s = P.core.load();
+      return [s.money, s.owned.includes("stand_stainless"), s.owned.includes("home_rig_set"), s.flags._sumi_rig_returned];
+    }), [470000, true, false, true]);
+  });
   await check("tokyo-chapter3", async page => {
     await setup(page, { chapter: 3 });
     await page.evaluate(() => P.open({ branch: "tokyo" }));
     await page.locator('[data-tab="equip"]').click();
     const ids = await rowIds(page);
-    for (const id of ["moon_phunnel", "crown_lid", "lotos_plus", "kumogama_phunnel", "dense_flat_charcoal", "dense_cube_charcoal"]) assert(ids.includes(id), `${id} は東京店に並ぶ`);
-    for (const id of ["obsidian_straight", "aurora_lotos", "celestial_phunnel", "stand_stainless", "stand_walnut", "stand_custom"]) assert(!ids.includes(id), `${id} は東京店に並ばない`);
+    for (const id of ["moon_phunnel", "crown_lid", "lotos_plus", "kumogama_phunnel", "dense_flat_charcoal", "dense_cube_charcoal", "stand_stainless", "stand_walnut", "stand_custom"]) assert(ids.includes(id), `${id} は東京店に並ぶ`);
+    for (const id of ["obsidian_straight", "aurora_lotos", "celestial_phunnel", "home_rig_set", "home_rig_pro", "stand_custom_melty"]) assert(!ids.includes(id), `${id} は東京店に並ばない`);
     await tap(page, "detail-lotos_plus");
     assert.equal(await page.locator(".shop-detail .shop-detail-category").innerText(), "安定系");
     const guide = page.locator(".shop-detail .equipment-guide");
@@ -62,6 +75,8 @@ await suite("premium-shop", async check => {
     await setup(page, { chapter: 4 });
     await page.evaluate(() => P.open({ branch: "dubai" }));
     await page.locator('[data-tab="equip"]').click();
+    const ids = await rowIds(page);
+    for (const id of ["stand_stainless", "stand_walnut", "stand_custom"]) assert(ids.includes(id), `${id} はドバイ店に並ぶ`);
     await tap(page, "detail-aurora_lotos");
     assert.match(await page.locator(".shop-detail-price").innerText(), /40,000円.*買取 8,000円/);
     const guide = page.locator(".shop-detail .equipment-guide");

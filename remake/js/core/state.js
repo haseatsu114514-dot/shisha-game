@@ -11,10 +11,15 @@ import { recordGalleryProgress } from "./gallery-progress.js";
 import { scanAwards } from "./awards.js";
 import { LEGACY_STARTER_HIDANE, STARTER_FLAG } from "./growth-starter.js";
 import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } from "./chapter-save.js";
+import { SUMI_RIG, closeSumiRigLoan, isOwnedRig } from "./home-rig-pick.js";
+// data.js は home-rig-pick 経由で先に読み込まれる前提で、import の並びはこの順を保つ
+// （VM 検査のモジュールリンクが data.js の二重解決で失敗するため、先頭へ戻さない）。
+import { DB } from "./data.js";
+import { restoreSocialRecipes } from "./recipe-book.js";
 
 export const SAVE_KEY = "suien_remake_save";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 33; // 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 34; // 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -522,12 +527,17 @@ function migrate(s) {
   // 旧版は冒頭で50gを所持していた。消費済み・売却済みの分も渡し直さず、
   // 現在の在庫と進行を保つ。新規19の受取は home-rig.js で一度だけ確定する。
   if (oldSchema < 19) s.flags._sumi_double_apple_received = true;
-  // 家シーシャ（#638）: スミさんが卓上台を譲る中間準備（第1章 DAY7）を終えた旧セーブにも台を渡す（能力はさかのぼらない）
-  const midDone = !!(s.flags?._ev_midcheck || s.flags?._ch1_mid?.feedbackRead) || (Number(s.chapter) || 1) >= 2;
-  if (midDone && Array.isArray(s.owned) && !s.owned.includes("home_rig_set")) s.owned.push("home_rig_set");
+  // 旧セーブで自分の台も持っていれば、卓上台を返却する。返却後は売却しても貸し直さない。
+  if (Array.isArray(s.owned)) {
+    closeSumiRigLoan(s);
+    const midDone = s.flags._ev_midcheck || s.flags._ch1_mid?.feedbackRead || Number(s.chapter) >= 2;
+    if (midDone && !s.flags._sumi_rig_returned && !s.owned.includes(SUMI_RIG)) s.owned.push(SUMI_RIG);
+  }
   // 博士の試作HMD（授業 M-W9）: 機材の接続より前に習得していたセーブにも、習得の記録があれば試作HMDを渡す（未習得には渡さない）
   if (Array.isArray(s.owned) && Array.isArray(s.growth?.learned) && s.growth.learned.includes("M-W9")
     && !s.owned.includes("dr_kemuri_proto_hmd")) s.owned.push("dr_kemuri_proto_hmd");
+  // equip.rig は自分で選んだときだけ保存。未指定と、所持しなくなった台は自動選択。
+  if (s.equip?.rig !== undefined && !isOwnedRig(s, s.equip.rig)) delete s.equip.rig;
   // 以前のDAY15大会セーブも、進行状況を保って正しい大会日に揃える。
   if (s.chapter === 1 && s.day > TOURNAMENT_DAY) s.day = TOURNAMENT_DAY;
   s.tournament ||= { attempts: 0, lastRank: null };
@@ -615,6 +625,9 @@ function migrate(s) {
     s.growth.earned = (Number.isFinite(earned) && earned > 0 ? Math.floor(earned) : 0) + LEGACY_STARTER_HIDANE;
     s.growth.starterAccounted = true;
   }
+  // 交流・思い出レシピの補完は、レシピ帳の無い旧セーブ（schema33以前）へ一度だけ。
+  // 現行セーブのロードで毎回走らせると、保存→読込の往復でレシピ帳や印が増えて状態が変わってしまう。
+  if (oldSchema < 34) restoreSocialRecipes(s, DB.recipes);
   s.schema = SCHEMA;
   return s;
 }
@@ -695,6 +708,20 @@ function noteSaveResult(saved) {
   try { emit(saved ? "save-recovered" : "save-failed"); } catch { /* 通知の失敗で遊びを止めない */ }
 }
 
+// デバッグ試遊の使い捨て状態。save() は成功を返しつつ端末・実績・ギャラリーへ一切書かない。
+const ephemeralStates = new WeakSet();
+export function enterEphemeralState(tempState) {
+  const prev = state;
+  ephemeralStates.add(tempState);
+  state = tempState;
+  let restored = false;
+  return () => {
+    if (restored) return;
+    restored = true;
+    if (state === tempState) state = prev;
+  };
+}
+
 // 任意の長い勤務は、体力・台詞・給料・枠を分割して保存しない。LOADされた別ownerは妨げない。
 const actionSaveHolds = new WeakMap();
 export function holdActionSave(owner) {
@@ -712,6 +739,7 @@ export function holdActionSave(owner) {
 const awardSeeds = () => SAVE_SLOTS.map(slot => readSlot(slot.key));
 
 function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw, force = false } = {}) {
+  if (target && ephemeralStates.has(target)) return { raw: null, saved: true };
   // 一時保留は容量エラーではない。最後の安全なAUTOを保ち、呼出側の行動末で通常保存する。
   if (target && actionSaveHolds.has(target)) return { raw: null, saved: false };
   if (!target) return { raw: null, saved: false };

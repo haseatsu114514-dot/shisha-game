@@ -24,10 +24,10 @@ export const SPEED = Object.freeze({
 // PERFECTなら最初の着地だけで25%に届く。0.85 × (0.05 + 0.25) = 0.255。
 export const BOOST = Object.freeze({ ...BASE_BOOST, perfect: .25 });
 export const FLOW = Object.freeze({ ...BASE_FLOW, cap: 53, accel: 60 });
-export const SPIN = Object.freeze({ ...BASE_SPIN, rate: 2, finishRate: 4.2 });
+export const SPIN = Object.freeze({ ...BASE_SPIN, rate: 2, finishRate: 4.2, tolerance: .14 });
 export const JUMP = Object.freeze({
   ...BASE_JUMP, bigHeight: 2.85, speedHeight: 1.35, hopHeight: 1.42, hopSpeedHeight: .58,
-  bigAir: 1.36, hopAir: .72, bumpWindow: .4, bumpGrace: .16,
+  bigAir: 1.36, hopAir: .72, goodWindow: .75, bumpWindow: .4, bumpGrace: .16,
 });
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
@@ -72,9 +72,10 @@ export function chargeBoost(g, amount) {
 }
 const earn = (g, value) => chargeBoost(g, value * g.chargeRate * CHARGE);
 
+// 岩による転倒直後は、25%以上での通常立て直しに加え、25%未満でも0でなければ残量を全消費して立て直せる。
 export function canRecover(g) {
   return !g.finished && g.fallReason === "rock" && g.fallT > 0 && g.preFallGauge > 0
-    && g.t - g.fallAt <= recoverWindow(g);
+    && g.t - g.fallAt <= recoverWindow(g) + 1e-9;
 }
 
 export function boost(g) {
@@ -88,6 +89,7 @@ export function boost(g) {
     g.falls--;
     g.fallReason = null;
     g.fallT = 0;
+    g.preFallGauge = 0;
     g.stats.recoveries++;
   }
   g.stats.boosts++;
@@ -212,7 +214,8 @@ function land(g, remaining = Infinity) {
   g.landedAt = g.t;
   if (airKind !== "big") return notify(g, "land", { grade: airKind });
   const half = Math.round(2 * Math.abs(rot));
-  if (Math.abs(Math.abs(rot) - half / 2) > SPIN.tolerance) {
+  const spinError = Math.abs(Math.abs(rot) - half / 2);
+  if (spinError > SPIN.tolerance) {
     g.stats.spinFalls++;
     return fall(g, "spin");
   }
@@ -223,7 +226,9 @@ function land(g, remaining = Infinity) {
     g.stats.bestTrick = Math.max(degrees, g.stats.bestTrick);
     score(g, "trick", SPIN.points[Math.min(half, SPIN.points.length - 1)], g.lastTrick);
   }
-  const grade = remaining <= JUMP.landingWindow ? "perfect" : remaining <= JUMP.goodWindow ? "good" : "plain";
+  // パーフェクト基準（残り時間 <= landingWindow かつ 回転誤差 <= BASE_SPIN.tolerance）は据え置き、通常着地・GOOD の許容幅のみ広げる。
+  const grade = remaining <= JUMP.landingWindow && spinError <= BASE_SPIN.tolerance ? "perfect"
+    : remaining <= JUMP.goodWindow ? "good" : "plain";
   g.stats[grade]++;
   earn(g, BOOST.land + half * BOOST.trickPerHalf + (BOOST[grade] || 0));
   const detail = { grade, gaugeGained: g.gauge - gauge };
@@ -416,10 +421,13 @@ export function botControl(g, skill = "expert", memo = {}) {
   // 最初の稜線では横に並び、自分の前を塞がない。
   let target = g.z < 90 ? memo.startX ?? lane : lane + 0.28 * Math.sin(g.z / 61);
   if (expert) {
-    const stream = g.course.flows?.find(f => f.z + f.length > g.z && f.z < g.z + 40);
+    const flowLook = memo.flowLook ?? 40;
+    const boltLook = memo.boltLook ?? 48;
+    const boltSpan = memo.boltSpan ?? Infinity;
+    const stream = g.course.flows?.find(f => f.z + f.length > g.z && f.z < g.z + flowLook);
     const item = g.course.bolts?.[g.boltIndex];
     if (stream) target = stream.x;
-    else if (item && item.z - g.z < 48) target = item.x;
+    else if (item && item.z - g.z < boltLook && Math.abs(item.x - g.x) <= boltSpan) target = item.x;
   }
   const aim = target - g.x - g.vx * 0.2;
   let axis = Math.abs(aim) > 0.04 ? Math.sign(aim) : 0;
@@ -463,8 +471,15 @@ const HZ = 30;
 const rivals = {
   easy: { launch: SPEED.start - .6, charge: .75 },
   normal: { launch: SPEED.start },
-  hard: { launch: SPEED.start - 1, charge: .94, lane: 0 },
-  naru: { launch: SPEED.start - .2, lane: .4 },
+  hard: {
+    launch: SPEED.start - 1.8, charge: .82, boostAt: .42, lane: 0,
+    flowLook: 32, boltLook: 34, boltSpan: .48,
+    rubber: { easeOff: .82, lag: 2.5, keep: .4 },
+  },
+  naru: {
+    launch: SPEED.start - 1.6, charge: .88, boostAt: .38, lane: .4,
+    flowLook: 36, boltLook: 40, boltSpan: .62,
+  },
 };
 export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   if (who !== "naru") who = "noor";
@@ -485,7 +500,7 @@ export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
   }
   return {
     who, samples, tier: tune && tierOf(tier), finishTime: g.t, falls: g.falls, stats: g.stats,
-    easeOff: plan.easeOff !== false, rubber: { ...RUBBER, ...tune?.rubber },
+    easeOff: plan.easeOff !== false, rubber: { ...RUBBER, ...tune?.rubber, ...plan.rubber },
   };
 }
 

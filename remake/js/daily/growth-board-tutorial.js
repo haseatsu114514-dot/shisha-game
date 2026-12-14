@@ -38,7 +38,7 @@ export const tutorialPending = (s) => !switchedOff() && !!s?.flags && !s.flags[T
  */
 export const TUTORIAL_STEPS = Object.freeze([
   { id: "intro", title: "育成", target: '[data-test="board-viewport"]',
-    text: ["レベルが上がると、火種がたまる。", "火種をマスに灯して、力を伸ばそう。"] },
+    text: ["これまでの一服を振り返ろう。", "「内省」では、心得の盤を育てられる。", "レベルが上がると、火種がたまる。"] },
   // 財布は粒の絵と数だけ（SBD116）。どの粒が何かをここで伝える。
   // 火種はふつうのマスだけ、色の火はひし形の色のマスだけ（SBD169。火種で色のマスを灯せるのは受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。
   // 上限の時は CAPPED_WHITE_LINE に替える（#1801 U5）
@@ -47,16 +47,16 @@ export const TUTORIAL_STEPS = Object.freeze([
   { id: "tabs", title: "3枚の盤", target: ".gb-tabs",
     text: ["盤は「才能」「感覚」「理論」の3枚。", "ここで切り替える。どの盤から灯してもいい。"] },
   { id: "kinds", title: "マスの形", target: '[data-test="board-viewport"]', place: "above",
-    text: ["丸いマスは力が伸びる。六角はスキル。", "顔の札は、その人と♥5になると灯せるスキル。", "ひし形は色のマス。色の火で灯すと先が開く。"] },
+    text: ["丸いマスは力が伸びる。六角はスキル。", "顔の札は、その人から教わるスキル。条件は札を選ぶと出る。", "ひし形は色のマス。色の火で灯すと先が開く。"] },
   { id: "pick", title: "灯せるマス", target: ".gb-node.s-available", wait: "selected", place: "above",
     text: ["光っているマスから灯せる。", "まずは紋の隣を選ぼう。"] },
   // 灯すとその場で確定する（仮置きと「決定」は無い。SBD168）
   { id: "light", title: "灯す", target: ".gb-light", wait: "lit",
     text: ["このマスで伸びる力は右に出る。", "「灯す」を押そう。"] },
   { id: "more", title: "続けて灯す", target: '[data-test="board-viewport"]',
-    text: ["灯したマスは、その場で身につく。", "灯したマスの隣が、新しく光る。", "残りの火種も、好きな道へ灯してみよう。"] },
+    text: ["これで、ひとつ心得が身についた。", "ほかのマスも、続けて灯せる。"] },
   { id: "side", title: "右のパネル", target: '[data-test="board-preview"]',
-    text: ["マスを選ぶと、ここに中身が出る。", "選んでいない時は、盤の伸びと「近い目的地」。", "伸びのアイコンは、押すと名前が出る。", "欲しいマスは「目標にする」で印をつけておける。"] },
+    text: ["マスを選ぶと、右に効果が表示される。", "選ぶだけなら、火種は減らない。"] },
   { id: "help", title: "絵つきの見方", target: '[data-test="board-help"]',
     text: ["マスの形や印、火種のもらい方は、", "「？」の絵つきの見方でいつでも確かめられる。", "火種を灯せるのは、静かな場所で振り返った時だけ。"] },
 ]);

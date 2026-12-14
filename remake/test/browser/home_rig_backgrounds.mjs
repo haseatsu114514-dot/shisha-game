@@ -336,6 +336,10 @@ await suite("home-rig-backgrounds", async check => {
           delete original.savedAt; delete restored.savedAt;
           return { original, restored, manualUnchanged: manual === localStorage.getItem("suien_remake_slot1") };
         });
+        if (owned.includes("home_rig_pro")) {
+          result.original.flags._sumi_rig_returned = true;
+          result.original.owned = result.original.owned.filter(id => id !== "home_rig_set");
+        }
         assert.deepEqual(result.restored, result.original); assert(result.manualUnchanged);
         assert.deepEqual(await rigs(page), expectedRigs(owned), `${names[i]} manual LOAD refreshes the same visible host`);
         await page.reload();

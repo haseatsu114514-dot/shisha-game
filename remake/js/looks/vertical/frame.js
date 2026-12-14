@@ -334,7 +334,9 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && (dialogueId === "ch1_tournament_opening" || wideTournamentStage);
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
   const edenFirstVisit = node?.dataset.sceneBg === "bg_eden_shop.png" && dialogueId === "ch1_adam_first";
-  const url = cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
+  // 共通の静止背景と地図の下地は絵ではない。紋様の data URI を絵として写さず、共通の暗色として写す（紫タイル廃止）。
+  const plain = node?.classList.contains("common") ? "common" : node?.classList.contains("map-fallback") ? "map-fallback" : "";
+  const url = plain ? "" : cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
   const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
   const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
@@ -342,13 +344,15 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const boxSig = art && focusX !== 50 ? `${host.clientWidth}x${host.clientHeight}` : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${cs?.filter || ""}|${black}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
   layer.classList.toggle("wide-stage", wideStage);
   layer.classList.toggle("kemuriya", kemuriya);
   layer.classList.toggle("eden-first-visit", edenFirstVisit);
+  layer.classList.toggle("common", plain === "common");
+  layer.classList.toggle("map-fallback", plain === "map-fallback");
   if (url) {
     layer.style.backgroundImage = `url("${url}")`;
     // ドット絵の背景は縦の構図を中央に描いてあるので、ケムリヤの右寄せ（79%）は元の絵のときだけ

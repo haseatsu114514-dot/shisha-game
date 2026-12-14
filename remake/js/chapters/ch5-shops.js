@@ -6,10 +6,13 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 //   Dr.fookah の2階（凛想・夜だけ）: 地図のピンは1階の店。来店の時に階を選ぶ（chapterFiveShowroom・BLC08）。
 //   PEPPERMINT（みんと）・SHISHARK（サメちゃん）・MELTY PUFF（あげは・柚ヶ谷）: ヒロインの店。恋人でも友人でも
 //     不自然にならない、店での会話にする（オーナー指定 2026-11-02）。恋人の好感度は店では深まらない（core/stats.js）。
+//     関係を結ぶ途中の人（締めくくり前）は、帰国後の最初の小会話の後、元の店の来店で続きを読む（みんと・凛想・サメちゃん。
+//     RMC02・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」。下の relationshipVisitDue）。
+//     あげはは同じ来店で、第5章の♥3の問いと帰り際の告白を読む（RMC03・ch3-romance-entry.js の agehaChapterFiveRomanceScene）。
 // 代金・体力・能力は元の店の来店と同じ。好感度は第5章の通いの +5。台詞は data/dialogue/ch5_shops.json。
 // 通い店でない常連（アダム・クラウド・神崎）の、第5章の最初の来店で一度だけ読む会話も、ここで同じ精算で出す（ch5-first-talks.js）。
 import { state, timeOfDay, markMet } from "../core/state.js";
-import { DB, sceneBg } from "../core/data.js";
+import { DB, loadConfessionDialogue, loadDeferredDialogues, sceneBg } from "../core/data.js";
 import { setBg, toast } from "../core/ui.js";
 import { playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
@@ -20,11 +23,16 @@ import { SPOTS, CHAR_STAT, VISIT_BG, hasNewStory, isClosed, visitChar } from "..
 import { spotFollowupDue } from "../daily/spot-encounters.js";
 import { tsumugiAtTonari } from "../daily/tsumugi-schedule.js";
 import { PREPARATION_SPOTS } from "./ch2-preparation.js";
-import { finaleAtVisit, playFinale } from "../daily/bonds.js";
+import { samechanRelationshipDue, samechanSpot, visitSamechan } from "../daily/samechan.js";
+import { receiveRioSample } from "../daily/shop.js";
+import { finaleAtVisit, playFinale, playQuestionVisit } from "../daily/bonds.js";
+import { AGEHA_CH5_QUESTION, agehaChapterFiveRomanceScene } from "./ch3-romance-entry.js";
 import { consultLessons } from "../core/growth.js";
 import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "./ch5-first-talks.js";
 import { chapterFiveTalkIds } from "./ch5-talks.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
+import { hiyoriChapterFiveSeatOpen, hiyoriChapterFiveStep, playHiyoriChapterFiveStep, hiyoriChapterFiveSumiTalkDue, playHiyoriEvent } from "../daily/hiyori.js";
+import { hiyoriAxeAffordable } from "../daily/hiyori-axe.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { recordChapterFiveTalk } from "./visit-chains.js";
 
@@ -44,7 +52,7 @@ export const CH5_SHOPS = Object.freeze([
     needsMet: true, talks: talksOf("minto_shop"), desc: "みんとのコンセプトカフェ。今日も、ミントの香りがする。" }),
 ]);
 // Dr.fookah の2階（凛想・夜だけ・BLC08）。地図のピンは1階の店のままで、来店の時に階を選ぶ（ch5-daily.js）。
-// 第1・2章の物語の続き（段階の会話・試作）は流さず、ほかのヒロインの店と同じ通いの小会話にする。代金はかからない。
+// ほかのヒロインの店と同じ通いの小会話にする。締めくくり前の人だけ、第1・2章の続き（段階の会話・問い・締めくくり）を読む（RMC02）。代金はかからない。
 const SHOWROOM_ID = "ch5_rio_showroom";
 // extras: 通いの小会話の代わりに一度だけ読む、街の人同士の話（REL06）。after は先に読む通いの小会話の数、met は居合わせる人、
 // seen は先に読んでおく extras（#3468 E案の仕入れ相談は、お茶の場面の続き）。lover はその人が恋人の時だけ（#4010）。相関の正本は brand/character_profiles.md「キャラ同士のつながり」。
@@ -116,6 +124,7 @@ function loadScenes(file, scenes) {
 async function loadShopScenes(entry) {
   const firstTalks = Object.values(CH5_FIRST_TALKS);
   await loadScenes("ch5_shops", [...allShops().flatMap(shop => [...shop.talks, ...(shop.extras || []).map(extra => extra.scene)]),
+    AGEHA_CH5_QUESTION,
     ...Object.values(REGULAR_TALKS).flat(),
     ...firstTalks.filter(talk => talk.file === "ch5_shops").map(talk => talk.scene)]);
   const talk = entry.firstTalk;
@@ -142,17 +151,29 @@ function recordRegularVisit(entry) {
 const homeFinaleDue = entry => !entry.firstTalk && ["naru", "kumicho", "kuraudo"].includes(entry.talkWith)
   && finaleAtVisit(entry.talkWith);
 
-// 帰国後の「おかえり」を聞いたら、関係を結ぶ途中の人だけPEPPERMINTの未読に戻る。
-// 名前を聞く私的な約束と締めくくりは、引き続きLIMEで会う。
-const mintoVisitDue = entry => entry.talkWith === "minto"
-  && !state.finales?.minto && !state.lovers?.includes("minto") && hasNewStory("minto");
+// 帰国後の「おかえり」（第5章の最初の通いの小会話）を聞いたら、関係を結ぶ途中の人だけ、元の店の来店で未読の続きに戻る
+// （段階の会話・♥3の問い・締めくくり）。みんとの名前を聞く私的な約束と締めくくりは、引き続きLIMEで会う。
+// 凛想（2階のショールーム）とサメちゃん（SHISHARK）も同じ（RMC02・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」）。
+// あげは（MELTY PUFF）は第2章の店の話を第5章では読まず、第5章の♥3の問いと告白だけを読む（RMC03）。告白は締めくくりの有無に
+// よらない（第3章と同じく、♥3の答えと♥5で決まる）ので、締めくくりを読んだ保存も対象にする。
+const RELATIONSHIP_VISITS = Object.freeze({
+  minto: () => hasNewStory("minto"),
+  rio: () => hasNewStory("rio"),
+  samechan: () => !!samechanRelationshipDue(),
+  ageha: () => !!agehaChapterFiveRomanceScene(state),
+});
+const relationshipVisitDue = entry => {
+  const id = entry?.talkWith || "";
+  return Object.hasOwn(RELATIONSHIP_VISITS, id) && (id === "ageha" || !state.finales?.[id])
+    && !state.lovers?.includes(id) && RELATIONSHIP_VISITS[id]();
+};
 
 /** 地図と来店で同じ店・話し相手を見る。後日談を読み切った後の繰り返しに印は付けない。 */
 export function chapterFiveShopHasNew(spot) {
   if (state?.chapter !== 5 || !spot) return false;
   const entry = spot.id === "shop" ? chapterFiveShowroom() : spot.ch5Shop ? spot : regularShop(spot);
   if (!entry) return false;
-  if (mintoVisitDue(entry)) return true;
+  if (relationshipVisitDue(entry)) return true;
   if (entry.talkWith === "naru" && !state.flags[TALKS_FLAG]?.naru && !state.finales?.naru) return true;
   return !!entry.firstTalk || homeFinaleDue(entry) || !!chapterFiveShopExtraDue(entry)
     || bondAfterNext(state, entry.talkWith)?.kind === "story";
@@ -178,16 +199,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   }
   if (staminaGuard && !(await staminaGuard(entry.stamina))) return unused;
   if (state !== owner) return unused;
-  if (mintoVisitDue(entry) && state.flags[TALKS_FLAG]?.minto > 0) {
-    // visitChar が読了・好感度・能力を記録する。通いの巡回や報酬を二重に進めない。
-    playBgm("bgm_rival_shop");
-    if (!await visitChar("minto") || state !== owner) return unused;
-    addMoney(-entry.cost, { shishaShop: true });
-    addStamina(entry.stamina);
-    markHomeVisit(entry.talkWith);
-    await consultLessons("minto", { bg: sceneBg(entry.bg, timeOfDay()).url });
-    return { used: true, exerted: true };
-  }
+  if (relationshipVisitDue(entry) && state.flags[TALKS_FLAG]?.[entry.id] > 0) return relationshipVisit(entry, owner);
   if (homeFinaleDue(entry)) {
     const bg = entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url;
     await setBg(bg);
@@ -237,6 +249,54 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   return { used: true, exerted: true };
 }
 
+/** 関係の続きを元の店の来店で読む。読了・好感度・能力は元の来店（visitChar・visitSamechan）が記録し、通いの巡回は進めない。 */
+async function relationshipVisit(entry, owner) {
+  const id = entry.talkWith;
+  if (id === "ageha") return agehaRomanceVisit(entry, owner);
+  if (id === "samechan") {
+    // SHISHARK の来店（daily/samechan.js）が代金・体力・好感度・既読をまとめて精算する
+    if (!await visitSamechan(samechanSpot()) || state !== owner) return unused;
+  } else {
+    if (id === "minto") playBgm("bgm_rival_shop");
+    if (!await visitChar(id) || state !== owner) return unused;
+    if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
+    addStamina(entry.stamina);
+    if (id === "rio") receiveRioSample();
+  }
+  markHomeVisit(id);
+  await consultLessons(id, { bg: entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url });
+  return { used: true, exerted: true };
+}
+
+/**
+ * あげはの第5章の恋愛の入口（RMC03）。♥3の問いは店の中で、告白は帰り際の店の裏で（第3章の告白と同じ台本。台本が大会の章で
+ * 「再会の翌日」と「世界大会の後」の入りを分ける）。返事は会話の入口の処理（daily/romance.js の onDialogueEnter）が確定する。
+ * 精算はいつもの通いと同じで、小会話の巡回は進めない。中断・LOADでは代金・体力を残さない（問いと返事は、答えた時点で記録される）。
+ */
+async function agehaRomanceVisit(entry, owner) {
+  const scene = agehaChapterFiveRomanceScene(state);
+  const shopBg = entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url;
+  if (scene === AGEHA_CH5_QUESTION) {
+    await setBg(shopBg);
+    if (state !== owner || !await playQuestionVisit("ageha", { bg: shopBg, deferSave: true }) || state !== owner) return unused;
+  } else {
+    try { await loadConfessionDialogue(); } catch {
+      toast("会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます");
+      return unused;
+    }
+    if (state !== owner || agehaChapterFiveRomanceScene(state) !== scene || !DB.dialogues[scene]?.lines?.length) return unused;
+    const result = await play(scene, { bg: sceneBg("bg_street_night", "night").url, romanceWarningGuilt: true });
+    if (state !== owner || !result || result.cancelled) return unused;
+  }
+  if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
+  addStamina(entry.stamina || -16);
+  gainAffinity("ageha", entry.affinity || 5);
+  markMet("ageha");
+  if (entry.stat) earnStat(entry.stat, 4);
+  if (state === owner) await consultLessons("ageha", { bg: shopBg });
+  return { used: true, exerted: true };
+}
+
 async function readShopScene(owner, scene, chain) {
   const read = async id => {
     const result = await play(id);
@@ -256,13 +316,14 @@ function wangPhoneAfter(value) {
 }
 
 const TONARI_TALKS = [
-  { id: "ch5_tonari_sumi", label: "スミさんと話す", available: () => true },
+  // ひよりに会った後、まだスミさんに話していなければ、その話（昔のひよりと伝言）を先に読む（RMC06。第1・2章はtonariの次の対面で読む）
+  { id: "ch5_tonari_sumi", label: "スミさんと話す", available: () => true, hasNew: (value = state) => hiyoriChapterFiveSumiTalkDue(value) },
   { id: "ch5_tonari_tsumugi", label: "つむぎと話す", available: tsumugiAtTonari },
   // 仕事帰りの相席。第1・2章の店で読んだところから続きを読み、5本の後は短い雑談に戻る。
+  // 締めくくり前なら、tonariでの再会の後の続き（斧投げ・仕事の相談・♥3の問い・♥4・♥5・締めくくり）を一本ずつ読む（RMC04・daily/hiyori.js）
   { id: "ch5_tonari_hiyori", label: "ひよりと相席する",
-    available: value => value.slot === 1 && (!value.flags?._ch2_region || value.flags._ch2_region === "home")
-      && value.flags?._hiyori_encounter_day !== `5:${value.day}` && !!bondAfterNext(value, "hiyori"),
-    hasNew: (value = state) => bondAfterNext(value, "hiyori")?.kind === "story" },
+    available: value => hiyoriChapterFiveSeatOpen(value) && (!!bondAfterNext(value, "hiyori") || value === state && !!hiyoriChapterFiveStep()),
+    hasNew: (value = state) => bondAfterNext(value, "hiyori")?.kind === "story" || value === state && !!hiyoriChapterFiveStep() },
   { id: "ch5_tonari_master_hookah", label: "王煙楼に電話する",
     hasNew: (value = state) => !!wangPhoneAfter(value), available: value => value.inbox?.some(item =>
       (item.originId || item.msg?.origin_id || item.id) === "lime_wang_tonari_visit" && item.completed) },
@@ -272,11 +333,53 @@ export function chapterFiveTonariTalks(value = state) {
   return value?.chapter === 5 ? TONARI_TALKS.filter(entry => entry.available(value)) : [];
 }
 
-export async function performChapterFiveTonariTalk(id) {
+/**
+ * 締めくくり前のひよりとの相席（RMC04）。読み終えた段階だけ進行に数える。1行動で体力は使わない（いつもの相席と同じ）。
+ * 斧投げの夜だけは、第1・2章の「ひよりと斧投げへ」と同じく参加費3000円と体力を使い、時間帯も斧投げの処理が進める。
+ */
+async function hiyoriSeat(owner, entry, { staminaGuard = null } = {}) {
+  const axe = hiyoriChapterFiveStep() === "axe_reveal";
+  if (axe && !hiyoriAxeAffordable()) {
+    toast("斧投げには、参加費3000円と体力が要る");
+    return unused;
+  }
+  if (axe && staminaGuard && !await staminaGuard(-10)) return unused;
+  try { await loadDeferredDialogues(); } catch {
+    toast("会話を読み込めませんでした。地図からもう一度選べます");
+    return unused;
+  }
+  if (state !== owner || !entry.available(owner)) return unused;
+  const { url, tint } = sceneBg("bg_tonari_inside", timeOfDay());
+  await setBg(url, { tint });
+  if (state !== owner || !await playHiyoriChapterFiveStep() || state !== owner) return unused;
+  owner.flags._hiyori_encounter_day = `5:${owner.day}`;
+  return axe ? { used: true, exerted: true, slotsUsed: 0 } : { used: true, exerted: false };
+}
+
+/**
+ * ひよりに会った後のスミさんの話（RMC06）。いつものスミさんとの会話と同じく1行動で、体力は使わない。巡回は進めない。
+ * 読み終えると、地元の夜の店でひよりと相席できるようになる（daily/hiyori.js の hiyoriShopLocation）。
+ */
+async function hiyoriSumiTalk(owner) {
+  try { await loadDeferredDialogues(); } catch {
+    toast("会話を読み込めませんでした。地図からもう一度選べます");
+    return unused;
+  }
+  if (state !== owner || !hiyoriChapterFiveSumiTalkDue(owner)) return unused;
+  const { url, tint } = sceneBg("bg_tonari_inside", timeOfDay());
+  await setBg(url, { tint });
+  if (state !== owner || !await playHiyoriEvent("sumi_message") || state !== owner) return unused;
+  return { used: true, exerted: false };
+}
+
+/** @param opts.staminaGuard 体力の確認（calendar.js の行き先の処理と同じ。斧投げの夜だけ使う） */
+export async function performChapterFiveTonariTalk(id, opts = {}) {
   const owner = state;
   const entry = TONARI_TALKS.find(talk => talk.id === id);
   if (!entry) return null;
   if (owner?.chapter !== 5 || !entry.available(owner)) return unused;
+  if (id === "ch5_tonari_hiyori" && hiyoriChapterFiveStep()) return hiyoriSeat(owner, entry, opts);
+  if (id === "ch5_tonari_sumi" && hiyoriChapterFiveSumiTalkDue(owner)) return hiyoriSumiTalk(owner);
   if (id === "ch5_tonari_hiyori") {
     const next = bondAfterNext(owner, "hiyori");
     try { await loadBondAfterScenes(DB); } catch {

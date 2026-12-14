@@ -290,13 +290,13 @@ function playOutdoorArrival(cued, url, tint) {
  * assetsReady は画像の取得・デコードだけを待つ。読み込み表示と操作解禁の条件を混同しない。
  */
 export function setBg(url, {
-  instant = false, tint = null, fast = false, brief = false, ready = [], homeRigs = true, mapBackdrop = false, unscaledBgWait = false,
+  instant = false, tint = null, fast = false, brief = false, ready = [], homeRigs = true, mapBackdrop = false, unscaledBgWait = false, common = false,
 } = {}) {
   const host = layers.bg;
   const art = { homeRigs };
   const sceneImages = sceneArtUrls(url, art);
   const isShown = () => !!url && bgShown === key;
-  const key = `${url}|${tint || ""}|${sceneImages.join("|")}`;
+  const key = `${url}|${tint || ""}|${sceneImages.join("|")}${common ? "|common" : ""}`;
   const sceneArrival = takeSceneArrival(); // consume even on redraw; never carry an entry into a later scene
   // 時間が過ぎる波（transitions.waveBeat）が覆ったまま預けた幕。新しい背景を描いてから開く（#2688 F3）
   const handoff = takeParkedCover();
@@ -318,34 +318,31 @@ export function setBg(url, {
   ]);
   bgTask = Promise.all([curtain?.covered, bgAssetsReady]).then(([, loaded]) => {
     if (bgRevision !== revision) return; // 待っている間に別の背景が指定された
-    // 背景の絵そのもの（先頭）が読めなかった（通信失敗・時間切れ）ときは、前の背景を残す。読めない絵の層を重ねて
-    // 前の背景を片付けると、黒一色の画面になる（#3203）。同じ背景をもう一度指定したら読み直すよう、記録は今出ている背景に戻す。
-    // 背景を消す指定（url なし＝暗転）と、まだ何も出ていない最初の背景は、これまでどおり差し替える。
+    // 背景の絵そのもの（先頭）が読めなかった（通信失敗・時間切れ）ときは、前の背景を残さず共通の暗色に戻す
+    // （紫タイル廃止・B案。#3203 の「前の背景を残す」は置き換え）。前の絵を残すと、場面と合わない絵やタイトル専用の
+    // 絵が思わぬ所へ写り続ける。同じ背景をもう一度指定したら読み直すよう、記録は空に戻す。
     // Pins must never be drawn over a shop. Give a missing map its own neutral background;
-    // the mounted map owns late recovery. Other scene failures keep the previous art as before.
+    // the mounted map owns late recovery.
     const missingMap = mapBackdrop && (!url || !loaded[0]);
-    const shownUrl = missingMap ? null : url;
-    const keep = !mapBackdrop && !!url && loaded[0] === false && host.children.length > 0;
-    const next = keep ? null : el("div.bg-img");
-    if (keep) bgNow = bgShown;
-    else {
-      bgShown = missingMap ? "" : key;
-      if (missingMap) bgNow = ""; // a later retry must not coalesce with this placeholder
-      renderSceneArt(next, shownUrl, art);
-      if (missingMap) { next.classList.add("map-fallback"); next.style.removeProperty("background-image"); }
-      else if (!url) next.classList.add("black");
-      if (fast) next.classList.add("fast");
-      if (tint) next.dataset.tint = tint;
-      host.append(next);
-      // 時間帯の色（css/look-neo.css の #bg[data-tone] ~ #vn）。いま出した絵の名前と色調から決める
-      const tone = sceneTone(next.dataset.sceneBg, tint);
-      if (tone) host.dataset.tone = tone; else delete host.dataset.tone;
-      syncBackdrop(shownUrl, tint, instant);
-    }
-    // 場面はここで確定する。絵が読めず前の背景を残したときも、入店の合図は落とさない（進行は止めない）。
+    const failed = !mapBackdrop && !!url && loaded[0] === false;
+    const shownUrl = missingMap || failed ? null : url;
+    const next = el("div.bg-img");
+    bgShown = missingMap || failed ? "" : key;
+    if (missingMap || failed) bgNow = ""; // a later retry must not coalesce with this placeholder
+    renderSceneArt(next, shownUrl, art);
+    if (missingMap) { next.classList.add("map-fallback"); next.style.removeProperty?.("background-image"); }
+    else if (failed || (common && !url)) { next.classList.add("common"); next.style.removeProperty?.("background-image"); }
+    else if (!url) next.classList.add("black");
+    if (fast) next.classList.add("fast");
+    if (tint) next.dataset.tint = tint;
+    host.append(next);
+    // 時間帯の色（css/look-neo.css の #bg[data-tone] ~ #vn）。いま出した絵の名前と色調から決める
+    const tone = sceneTone(next.dataset.sceneBg, tint);
+    if (tone) host.dataset.tone = tone; else delete host.dataset.tone;
+    syncBackdrop(shownUrl, tint, instant);
+    // 場面はここで確定する。絵が読めなかったときも、入店の合図は落とさない（進行は止めない）。
     curtain?.commitArrival?.(url);
     if (!curtain) sceneArrival.commitArrival(url);
-    if (keep) return; // 背景・余白のぼかし・雨は前の場面のまま
     playOutdoorArrival(sceneArrival.cued, shownUrl, tint);
     weatherBg = shownUrl || "";
     weatherTint = tint || "";
@@ -873,11 +870,11 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
-          text: o.sub ? null : o.label,
+          text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,
           ...(o.disabled ? { disabled: true } : {}),
           dataset: { test: o.test || "" },
           onclick: () => confirm(o),
-        }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.sub })] : [])
+        }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.badge ? `${o.badge}　${o.sub}` : o.sub })] : [])
       )),
     ]);
     const close = (value) => {
@@ -900,7 +897,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
         title, lead: el("span", { html: keepWords(body) }).textContent,
-        choices: options.map(o => ({ label: o.label, sub: o.sub, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
     const buttons = [...box.querySelectorAll(".modal-actions button")];

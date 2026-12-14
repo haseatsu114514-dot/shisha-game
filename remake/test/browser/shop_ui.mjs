@@ -160,6 +160,7 @@ await suite("shop-ui", async check => {
       await page.locator('.shop-tabs').waitFor();
       const mapping = await page.evaluate(async () => Object.keys({ ...(await import('./js/daily/shop-art.js')).SHOP_ART,
         ...(await import('./js/daily/shop-art-remaining.js')).REMAINING_SHOP_ART }));
+      const reorgIds = await page.evaluate(async () => Object.keys((await import('./js/daily/shop-art-maker-reorg.js')).MAKER_REORG_ART));
       assert.deepEqual(mapping.sort(), [...ADOPTED].sort());
       const decodeRows = async expected => {
         assert.equal(await page.locator('.shop-row.product').count(), expected);
@@ -184,7 +185,7 @@ await suite("shop-ui", async check => {
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);
       assert.equal(new Set(flavors.filter(row => ADOPTED.includes(row.id)).map(row => row.url)).size, 18, 'Adopted flavor cartons remain distinct');
       for (const row of flavors.filter(row => ADOPTED.includes(row.id))) {
-        assert(row.url.includes(`/${row.id === 'vanilla' ? 'af-vanilla' : REMAINING.includes(row.id) ? 'remaining8' : 'heaven10'}/${row.id}.webp`));
+        assert(row.url.includes(`/${reorgIds.includes(row.id) ? 'maker-reorg' : row.id === 'vanilla' ? 'af-vanilla' : REMAINING.includes(row.id) ? 'remaining8' : 'heaven10'}/${row.id}.webp`));
       }
       for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
         const button = page.locator(`[data-test="detail-${id}"]`);
@@ -386,7 +387,7 @@ await suite("shop-ui", async check => {
       assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥4,650']);
       assert.equal((await snapshot(page)).money, 12800, 'Quantity selection spent money');
       await assertFits(page, '.shop-back, .shop-checkout, .shop-summary, .shop-tabs');
-      await page.locator('[data-category="floral"]').click();
+      await page.locator('[data-category="deep"]').click();
       assert.equal(await page.locator('.shop-row.product').count(), 3);
       await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /AH ミント × 2/);
       await page.getByRole('button', { name: '一覧に戻る', exact: true }).click();
@@ -880,7 +881,7 @@ await suite("shop-ui", async check => {
     await tap(page, 'shop-leave'); await page.getByRole('button', { name: '買い物に戻る', exact: true }).click();
     assert.equal(await page.evaluate(() => S.result), 'pending');
     await tap(page, 'shop-summary'); await tap(page, 'shop-clear');
-    await page.locator('[data-category="cooling"]').click(); await tap(page, 'buy-mint');
+    await page.locator('[data-category="fresh"]').click(); await tap(page, 'buy-mint');
     // 表示後に資金が変わっても、古い表示価格のまま確定しない。
     await page.evaluate(() => { S.core.state.money = 0; document.querySelector('[data-test="shop-checkout"]').click(); });
     assert.equal((await snapshot(page)).stock.mint, 15);

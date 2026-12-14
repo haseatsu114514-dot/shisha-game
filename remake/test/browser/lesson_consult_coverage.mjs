@@ -288,7 +288,7 @@ await suite("lesson-consult-coverage", async (check) => {
   }, { viewport: { width: 1331, height: 760 } });
 
   // (f) IR23: 第5章のドバイの屋敷で会うたびにシェイク・太陽の好感度が上がり（1回目は段階会話、2回目から小会話の値）、
-  // ♥5で人のマスの錠が開く。灯したその場で身につく（SBD163）
+  // ♥5に届く。ただし二人の人のマスはライバルのマスなので、錠は♥5では開かず1対1の勝利が要る（2026-12-13 の改修）。灯したその場で身につく（SBD163）
   await check("ch5-dubai-visits-raise-sheikh-and-taiyo-to-heart5", async (page) => {
     // 太陽は第4章の FESTA に5回（+8ずつ）通った分を持って来る
     await chapterFive(page, { region: "dubai", met: { sheikh: true, da_silva: true }, affinity: { da_silva: 34 }, lit: [] });
@@ -296,7 +296,7 @@ await suite("lesson-consult-coverage", async (check) => {
       const dubai = await import("./js/chapters/ch5-dubai.js"), stats = await import("./js/core/stats.js");
       const board = await import("./js/core/growth-board.js"), growth = await import("./js/core/growth.js"), s = window.__remake.state;
       const spot = (id) => dubai.DUBAI_SPOTS.find((entry) => entry.id === id);
-      const locked = (id) => !!board.lessonLock(board.NODE_BY_ID[id], new Set(), s)?.heart;
+      const locked = (id) => !!board.lessonLock(board.NODE_BY_ID[id], new Set(), s)?.battle;
       const out = { gains: {}, visits: {}, lockedBefore: [locked("M-W8"), locked("M-B6")] };
       for (const [id, who] of [["ch5_dubai_sheikh", "sheikh"], ["ch5_dubai_taiyo", "da_silva"]]) {
         out.gains[who] = [];
@@ -315,7 +315,7 @@ await suite("lesson-consult-coverage", async (check) => {
       out.learned = ["M-W8", "M-B6"].map((id) => growth.lessonLearned(id));
       return out;
     });
-    assert.deepEqual(result.lockedBefore, [true, true], "the ♥5 lessons are locked below ♥5");
+    assert.deepEqual(result.lockedBefore, [true, true], "both rival lessons are battle-locked before the visits");
     // 最初の来店と屋敷の段階の会話（RVE03・chapters/dubai-bonds.js）は段階の値、小会話はそれより小さい値（端数の繰り越しで±1揺れる）
     {
       const gains = result.gains.sheikh;
@@ -326,7 +326,7 @@ await suite("lesson-consult-coverage", async (check) => {
     assert(result.gains.da_silva.every(gain => gain >= 8), `Taiyo: every visit is a stage talk (${result.gains.da_silva})`);
     assert(result.visits.sheikh <= 15, `the Sheikh reaches ♥5 from zero in ${result.visits.sheikh} visits`);
     assert(result.visits.da_silva <= 7, `Taiyo reaches ♥5 in ${result.visits.da_silva} visits after chapter 4`);
-    assert.deepEqual(result.lockedAfter, [false, false], "♥5 opens both lessons");
+    assert.deepEqual(result.lockedAfter, [true, true], "♥5 does not open rival lessons (a 1-on-1 battle win does)");
     assert.deepEqual(result.learned, [true, true], "both are learned once lit");
   });
 });

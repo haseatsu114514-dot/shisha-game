@@ -194,6 +194,8 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
+  const shopButton = el("button.vt-shop-action", { type: "button", dataset: { test: "vt-shop-action" },
+    onclick: event => { event.stopPropagation(); void current()?.shopAction?.run(); } });
   // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
   const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
     dataset: { test: "vt-shop-invite" }, onclick: event => {
@@ -227,7 +229,10 @@ export function createMapScene(frame) {
   let lastMap = null, sourcePins = [], list = [], ordered = [];
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
   let pinList = null, pinWidth = null, pinViews = new Map(), markedPin = null;
-  let cardPin = null, sheetSig = "", actionSig = "", lastLiveSel = null;
+  let cardPin = null, cardFresh = false, sheetSig = "", actionSig = "", lastLiveSel = null;
+  // 解放直後の見せ方（#5247）: 演出が終わるまで触られなければ、最後の解放スポットを自動で選んで
+  // 「NEW SPOT」の札とスポット固有の一文つきのカードを出す。解放条件・フラグには一切触らない。
+  let freshSpotId = null, revealSeen = [], revealTouched = false;
   const cursorGauges = new WeakMap(); // 看板ごとの、矢印の上端の高さと上の表示の下端（markCursorRoom）
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
   let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null;
@@ -249,6 +254,7 @@ export function createMapScene(frame) {
 
   function select(id, { keepView = false } = {}) {
     if (!id || revealSpot) return;
+    if (freshSpotId && id !== freshSpotId) freshSpotId = null; // 別の場所を選んだら解放直後の見せ方は終える
     const changed = id !== sel;
     const wasOverview = overview;
     sel = id;
@@ -490,21 +496,33 @@ export function createMapScene(frame) {
 
   function renderCard() {
     const pin = current();
-    if (cardPin === pin) return;
+    const fresh = !!pin && pin.id === freshSpotId;
+    if (cardPin === pin && cardFresh === fresh) return;
     cardPin = pin;
+    cardFresh = fresh;
     renderBattle(pin);
-    if (!pin) { name.replaceChildren(); card.replaceChildren(); return; }
+    if (!pin) { name.replaceChildren(); card.replaceChildren(); card.classList.remove("vt-dest-fresh"); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
-    const summary = pin.summary || facilitySummary(pin.category);
+    // 解放直後はカテゴリ汎用の要約でなく、その場所の一文（desc）で「行ってみたい」を作る（#5247）。
+    const summary = (fresh && spotDef(pin.id)?.desc) || pin.summary || pin.shopAction?.sub || facilitySummary(pin.category);
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
+    if (pin.shopAction) {
+      const { label, sub, fresh: shopFresh } = pin.shopAction;
+      shopButton.classList.toggle("fresh", !!shopFresh);
+      shopButton.setAttribute("aria-label", `${label}・${sub}`);
+      shopButton.replaceChildren(el("span", { html: icon("calendar") }), label);
+    }
     name.replaceChildren(
       el("b", { text: pin.name }),
+      ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
       battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
+      ...(pin.shopAction ? [shopButton] : []),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
+    card.classList.toggle("vt-dest-fresh", fresh);
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
       ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
@@ -595,6 +613,7 @@ export function createMapScene(frame) {
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
 
   function renderSheet() {
+    if (shopButton.inert !== listOpen) shopButton.inert = listOpen;
     if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     sheet.hidden = !listOpen;
@@ -723,7 +742,7 @@ export function createMapScene(frame) {
         renderPhoto();
       }).catch(() => {});
     }
-    if (map !== lastMap) { lastMap = map; sel = lastLiveSel = null; }
+    if (map !== lastMap) { lastMap = map; sel = lastLiveSel = null; freshSpotId = null; revealSeen = []; revealTouched = false; }
     // 地図の絵（昼夜・地域で替わる）。縦画面用の正方形の絵があり、出るピンがすべてその座標を持てば替える。
     // 絵の名前は本編の地図が出すはずの絵（data-backdrop）から読む。本編の背景の層は、遅い回線で絵が間に合わないと
     // 空のまま地図が開くので、それを待たずにこちらで読み込む（VMC03）
@@ -755,6 +774,19 @@ export function createMapScene(frame) {
       cam = null;
       if (revealSpot) { listOpen = false; overview = false; }
     }
+    // 解放演出の見届け（#5247）: 出てきた順に控え、全部終わった時にプレイヤーが触っていなければ
+    // 最後の解放スポットを自動で選ぶ（写真と一文のカード＋「行く」の導線がそのまま出る）。
+    if (revealSpot) { if (!revealSeen.includes(revealSpot)) revealSeen.push(revealSpot); }
+    else if (revealSeen.length) {
+      const last = revealSeen[revealSeen.length - 1];
+      revealSeen = [];
+      const touched = revealTouched;
+      revealTouched = false;
+      if (!touched && view.isConnected && list.some((pin) => pin.id === last)) {
+        freshSpotId = last;
+        select(last);
+      }
+    }
     // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の座標）
     revealPosition = liveReveal ? spotPosition(liveReveal, region, !!band) : null;
     view.classList.toggle("revealing", !!revealSpot);
@@ -782,7 +814,8 @@ export function createMapScene(frame) {
     else camera(true);
     renderPins();
     renderSelection();
-    const nextPop = liveReveal?.classList.contains("newly-revealed") ? pinViews.get(revealSpot) : null;
+    const popping = destinations ? liveReveal && !liveReveal.hidden && !!unlockText : liveReveal?.classList?.contains("newly-revealed");
+    const nextPop = popping ? pinViews.get(revealSpot) : null;
     if (poppingPin !== nextPop) {
       poppingPin?.classList.remove("reveal-pop");
       nextPop?.classList.add("reveal-pop");
@@ -800,6 +833,9 @@ export function createMapScene(frame) {
     // はじめてアワードを取った後の案内（地図の案内の後・award-tutorial.js）
     awardTutorial(frame).syncMap(!revealSpot && !!current());
   }
+
+  // 解放演出中にプレイヤーが触ったら、演出後の自動選択はしない（#5247。本人の操作を上書きしない）。
+  view.addEventListener("pointerdown", () => { if (revealSpot) revealTouched = true; });
 
   // 指で地図をずらす（選び直すと選んだ店へ戻る）
   let drag = null;
@@ -840,6 +876,7 @@ export function createMapScene(frame) {
       frame.setAccent(ACC);
       sheetSig = actionSig = "";
       lastMap = pinList = cardPin = revealSpot = revealPosition = poppingPin = null;
+      cardFresh = false; freshSpotId = null; revealSeen = []; revealTouched = false;
       photo = photoPin = photoCatalog = photoTime = regionKey = getRegionSpots = regionDefinitions = null;
       photoUrl = "";
       sourcePins = []; list = []; ordered = [];

@@ -48,7 +48,7 @@ function transferSettings(source, { strict = false } = {}) {
 // ---------------------------------------------------------------- 重ねて開く小窓
 // 設定画面の上、またはタイトルから開く。閉じる時はこの小窓の層だけを外す。
 
-/** options: { label, value, primary?, test?, keep?: () => void }。keep は閉じずに動かす */
+/** options: { label, value, primary?, dismiss?, test?, keep?: () => void }。keep は閉じずに動かす */
 function modal({ title, body, options, className = "", focusTest }) {
   return new Promise((resolve) => {
     const previous = document.activeElement;
@@ -69,7 +69,8 @@ function modal({ title, body, options, className = "", focusTest }) {
     const nodes = layer ? [layer] : [backdrop, box];
     const top = layer || box;
     const buttons = [...box.querySelectorAll(".modal-actions button")];
-    const dismiss = [...options].reverse().find((o) => !o.keep && !o.primary) || options.find((o) => !o.keep);
+    const dismiss = [...options].reverse().find((o) => !o.keep && o.dismiss !== false && !o.primary)
+      || options.find((o) => !o.keep && o.dismiss !== false);
     const onKey = (e) => {
       if (layers.modal.lastElementChild !== top) return;
       if (e.key === "Tab") {

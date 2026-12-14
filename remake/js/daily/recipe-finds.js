@@ -46,8 +46,10 @@ export async function recipeFindAfterVisit(spot, { bg } = {}) {
   try {
     const result = await play(scene, { ...(bg ? { bg } : {}), signal: controller.signal });
     if (state !== owner || controller.signal.aborted || !result || result.cancelled) return false;
+    const known = owner.recipes?.[pick.recipe.id];
     settleRecipeFind(owner, pick);
-    if (pick.kind === "return") toast(`📖 「${pick.recipe.name}」を、教えてくれた人に返した`, { kind: "good" });
+    if (pick.kind === "return") toast(known ? `📖 「${pick.recipe.name}」を、教えてくれた人に返した`
+      : `📖 「${pick.recipe.name}」を返し、レシピ帳に書き加えた`, { kind: "good" });
     save();
     return true;
   } finally {

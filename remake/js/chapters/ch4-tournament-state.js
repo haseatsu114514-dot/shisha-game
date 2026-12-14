@@ -20,7 +20,7 @@ export const CH4_RULES_VERSION = 5;
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第4章の初戦は約3割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH4_FINAL_RIVAL_SHIFT = 1.4;
-const TASTING_RIVAL_SHIFT = .9;
+const TASTING_RIVAL_SHIFT = .6;
 // 世界大会では元の工程別の実力を4割残す（なるの中盤、シェイクの終盤）。
 export const CH4_RIVAL_FORM_SHARE = 0.6;
 // 穴・熱・提供・調整1・調整2・最終総合。博士は火と、調整後の煙の安定を重く見る。

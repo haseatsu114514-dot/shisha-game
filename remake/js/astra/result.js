@@ -8,7 +8,7 @@ export function showResult(cs, step, { cup, duel, again = "astra.html" } = {}) {
   const full = step === "full";
   const stats = el("div.ar-scores", { "aria-live": "polite" });
   const work = [
-    ["水入れ", cs.waterResult?.score], ["配合", full ? cs.mixInfo?.score : null],
+    ["水入れ", cs.waterResult?.score], ["配合", full ? cs.stats?.mixScore ?? cs.mixInfo?.score : null],
     ["穴あけ", cs.holes?.skipped ? null : cs.holes?.score], ["炭焼き", cs.heat?.score],
     ["蒸らし", cs.steam?.score], ["吸い出し", cs.pull?.score],
     ["調整 1", cs.careHistory[0]?.score], ["調整 2", cs.careHistory[1]?.score],

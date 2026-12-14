@@ -583,6 +583,10 @@
         },
         {
           "type": "hide_cg"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_summer_noon"
         }
       ],
       "branches": {

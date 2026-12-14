@@ -25,6 +25,7 @@ import { loverMessages, isLover, dateSchedule } from "./romance.js";
 import { bondInvites, friendMessages } from "./bonds.js";
 import { syncMintoKnowledge } from "../core/story-knowledge.js";
 import { hiyoriEventStatus } from "../core/hiyori-route.js";
+import { priorRelationLime } from "../core/lover-strain.js";
 import { casualMessages } from "./casual-lime.js";
 import { LIME_PACING, isWorkInvite, storyPaceClass, pacingHistory, overdue, urgency, dayCap, bondInvitation } from "./lime-pacing.js";
 
@@ -289,7 +290,8 @@ function eligible(m, { tournamentDay = false } = {}) {
   if (m.overseas_guest != null && !!(Array.isArray(guests) && guests.includes(m.sender)) !== m.overseas_guest) return false;
   if (m.overseas_guest && state.limeRead.includes(m.id.replace(/_guest$/, ""))) return false;
   if (/^lime_ch4_ayatori_/.test(m.id) && Array.isArray(guests) && guests.includes("ayatori")) return false;
-  if (cond === "hiyori_tonari") return hiyoriEventStatus("tonari_return") === "ready";
+  // スミさんの「ひよりが寄るってよ」（tonariでの再会）。第5章も、東京・ドバイにいる間は届かず、地元へ戻ってから（RMC06）
+  if (cond === "hiyori_tonari") return hiyoriEventStatus("tonari_return") === "ready" && !awayFromHome(state);
   if (cond === "story_count") return (state.story[m.sender] || 0) >= (m.trigger_value || 1);
   if (cond === "lime_exchanged") {
     if (m.trigger_end_day != null) return true;
@@ -314,7 +316,7 @@ function eligible(m, { tournamentDay = false } = {}) {
 export function morningMessages(opts = {}) {
   syncMintoKnowledge();
   expireInvitations(opts);
-  // 最初のLIME（つむぎ・DAY2の夜）より前の朝は何も届かない。スミさんの♥1の一言（「昨日の一台」）が初日に繰り上がらないように
+  // 最初のLIME（つむぎ・DAY2の夜）より前の朝は何も届かない。スミさんの♥1の一言（「この前の一台」）が初日に繰り上がらないように
   if (!opts.tournamentDay && firstLimeWaiting() && state.day < FIRST_LIME_FALLBACK_DAY) return [];
   const inbox = state.inbox || [];
   const delivered = new Set(inbox.map((i) => i.id));
@@ -322,7 +324,8 @@ export function morningMessages(opts = {}) {
   // 今いっしょにいる人（opts.exclude・第4章のドバイの同行者）からは、恋人のLIMEも物語のLIMEも届かない（#2024）
   // 修羅場が未解決のあいだは、恋人の誰からも届かない（恋人のLIMEは romance.js が止め、物語・お出かけの誘い・雑談はここで止める。
   // 2026-11-11 オーナー「やってしまった感を出せるように」）。一人ずつの話し直しが済めば、元どおり届く
-  const blocked = new Set([...(opts.tournamentDay ? [] : inbox.filter((i) => !i.read && !canRetry(i)).map((i) => i.msg.sender)),
+  // 復縁より前の交際の未読だけでは止めない（#5271）。新しいやり取りは復縁後の分から届く
+  const blocked = new Set([...(opts.tournamentDay ? [] : inbox.filter((i) => !i.read && !canRetry(i) && !priorRelationLime(i)).map((i) => i.msg.sender)),
     ...(opts.exclude || []), ...(state.flags?._story_shuraba_unresolved ? state.lovers || [] : [])]);
   const cands = [];
   const add = (m, cls, extra = null) => cands.push({ m, cls, ...extra });
@@ -1189,7 +1192,7 @@ function declineConflictingInvites(acceptedItem, opts = {}) {
  * 1件ぶんのやりとり（未読なら吹き出しを流す→返信・誘いの返事）。
  * 返信を選ぶ前に戻る/閉じるで抜けたら、次に開いたときに選択から再開
  */
-async function runItem(item, ui, accepted, { forced = false, onRead = null } = {}) {
+async function runItem(item, ui, accepted, { forced = false, onRead = null, instant = false } = {}) {
   const session = state;
   const m = item.msg;
   const g = ui.gen;
@@ -1198,7 +1201,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null } = {
   if (!item.read) {
     for (const msg of m.messages || []) {
       // { me: true, text } は、はじめが先に送っていた一通（LIMEの誤爆・daily/petit-shuraba.js）。自分の吹き出しで出す
-      await drawMessage(ui, msg, msg?.me === true, from);
+      // instant（開いた時点で既に届いていた過去分）は、打ち込み演出を挟まず履歴と同じ出方で一括表示する
+      await drawMessage(ui, msg, msg?.me === true, from, !instant);
       if (!alive()) break;
     }
     if (!alive()) return; // 読み終える前に戻ったら、既読・報酬を付けない
@@ -1441,6 +1445,10 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   const accepted = [];
   const inbox = () => story?.items ?? state.inbox;
   const thread = account => inbox().filter(item => accountOf(item) === account);
+  // 開いた時点で既に届いていた分は「過去分」: トークを開いたら、リアルタイム受信のように
+  // 時差で1件ずつ流さず、開いた瞬間にまとめて出す（オーナー指摘 2026-12-13）。
+  // 開いた後に届く分と、場面の中で届く物語分（story）は従来どおり1件ずつ流す。
+  const backlog = story ? null : new Set(inbox());
   const title = story?.title ?? (story?.sequential && state.phase === "tournament" ? "大会当日" : `DAY ${chapterDay(state)}`);
   const ui = phoneShell({ time: story?.time ?? clockNow(), title, signal });
   ui.inviteOptions = { fixedNight };
@@ -1589,14 +1597,15 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       ui.chat.append(el("p.lime-tip", { text: "返事は下のボタンから選ぶ。雑談の返事は、届いた日のうちに。", dataset: { test: "lime-tutorial-thread" } }));
       threadTutorial = false;
     }
-    // 既読ぶんは履歴としてすぐ出し、未読・返事待ちを順に流す
+    // 既読ぶんは履歴としてすぐ出す。未読も、開いた時点で届いていた過去分は一括表示し、
+    // 開いた後に届いた分だけを順に流す（返事待ちの操作はどちらも従来どおり）
     if (!item) drawHistory(items.filter((i) => i.read), ui);
     for (const it of items) {
       if (!ui.live(g)) return;
       if (it.read && it.done) continue;
       const previous = items[items.indexOf(it) - 1];
       if (!item && !it.read && (!previous || it.day !== previous.day || it.chapter !== previous.chapter)) ui.note(dayLabel(it), ".day");
-      const result = await runItem(it, ui, accepted, { forced: !!story, onRead: story?.onRead });
+      const result = await runItem(it, ui, accepted, { forced: !!story, onRead: story?.onRead, instant: !!backlog?.has(it) });
       if (active() && it.done) story?.onRead?.();
       if (result === "deferred" && ui.live(g)) { showList(); return; }
     }

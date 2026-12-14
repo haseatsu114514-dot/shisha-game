@@ -73,9 +73,9 @@ const [{DB}, stateModule, score, steps, thermal, conditions, heat, common, stats
   '../../js/craft/steam-heart.js','../../js/core/condition.js','../../js/core/flavor-mastery.js',
   '../../js/craft/flavor-life.js',
 ].map(p => import(p)));
-for (const name of ['flavors','equipment','recipes','ng_mixes']) {
+for (const name of ['flavors','equipment','recipes']) {
   const data = JSON.parse(fs.readFileSync(new URL(`${name}.json`, dataRoot)));
-  DB[name === 'ng_mixes' ? 'ngMixes' : name] = data[name];
+  DB[name] = data[name];
 }
 DB.flavorById = Object.fromEntries(DB.flavors.map(x => [x.id,x]));
 DB.equipById = Object.fromEntries(DB.equipment.map(x => [x.id,x]));
@@ -88,6 +88,7 @@ const { steamDodgeSeconds } = await import('../../js/craft/steam-time.js');
 const { drawRivalForm } = await import('../../js/chapters/tournament-ballot.js');
 const ch1Votes = await import('../../js/craft/ch1-votes.js');
 const attackBand = await import('../../js/craft/attack-band.js');
+const mixImpression = await import('../../js/craft/mix-impression.js');
 const ch2Votes = await import('../../js/chapters/ch2-tournament-state.js');
 const ch3Votes = await import('../../js/chapters/ch3-tournament-state.js');
 const ch4State = await import('../../js/chapters/ch4-tournament-state.js');
@@ -216,6 +217,8 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
       ...(rankBalance ? {extraPulls:Math.max(0,pulls-safe)} : {}),...conditions.pullResult(temp,pulls,0,bands,safe)};
     // pull.js と同じ: 桜井式の大会では、攻めの帯の中で終えた一口は温度を満点として扱い、審査に上積みする。
     if(range){result.attack=attackBand.inAttackRange(temp,range);if(result.attack)result.score=Math.max(result.score,attackBand.attackScore(pulls,safe));}
+    const impression=mixImpression.captureImpression(cs,result);
+    if(impression) result.impression=impression;
     return result;
   };
   const attempt={};

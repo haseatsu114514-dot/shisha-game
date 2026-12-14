@@ -1937,6 +1937,10 @@
           "speaker": "ayatori",
           "face": "serious",
           "text": "当たったら、僕の頭の中と同じだっただけ。外れたら、その人の一口がある"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_can_on_the_shelf"
         }
       ]
     },

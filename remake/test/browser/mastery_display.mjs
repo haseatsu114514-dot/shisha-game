@@ -5,6 +5,9 @@ async function forecastSummary(page) {
 }
 await suite('mastery-display', async check => {
  for (const touch of [false,true]) await check(touch?'touch':'pc', async page => {
+  // 遅い端末でも2枚を読み終えるまで退場タイマーが進まないようにする。
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 5000));
   await page.evaluate(async()=>{
    const core=await import('./js/core/state.js'); const s=core.newGame();
    const m=await import('./js/core/flavor-mastery.js'); const n=await import('./js/core/mastery-notice.js');
@@ -12,6 +15,7 @@ await suite('mastery-display', async check => {
    s.flavorMastery={lemon:5,mint:59};
    n.notifyMastery(m.gainFlavorExperience(s,{lemon:6,mint:6},2,DB.flavorById));
   });
+  await page.clock.runFor(32); // 表示開始のrequestAnimationFrame
   await page.locator('.gain-card').first().waitFor();
   assert.equal(await page.locator('.gain-card').count(),2);
   assert.match(await page.locator('#banners').innerText(),/熟練度アップ/);
@@ -20,8 +24,10 @@ await suite('mastery-display', async check => {
   assert.deepEqual(await notices.locator('.gc-mastery').evaluateAll(rows => rows.map(row => row.getAttribute('aria-label'))),
     ['熟練度 2 / 5', '熟練度 5 / 5（最大）']);
   assert.equal(await notices.locator('.gc-mastery-label').innerText(), 'MAX');
-  // その★で新しく分かった葉の情報（FMI01）
-  assert.deepEqual(await notices.locator('.gc-sub').allTextContents(), ['熱の合わせ方が分かった', '葉の持ちが分かった']);
+  // 実際の加算量を示し、葉の特徴を解禁したという案内は出さない。
+  assert.deepEqual(await notices.locator('.gc-points').allTextContents(), ['+1P', '+1P']);
+  assert.equal(await notices.locator('.gc-sub').count(), 0);
+  assert.doesNotMatch(await page.locator('#banners').innerText(), /熱の合わせ方|適温|葉の持ち|分かった/);
   for (const id of ['lemon', 'mint']) {
    const art = notices.locator(`[data-product-art="${id}"] img`);
    await art.evaluate(img => img.decode());
@@ -44,6 +50,7 @@ await suite('mastery-display', async check => {
    MD.core.save(); MD.core.load();
   });
   assert.equal(await page.locator('.gain-card').count(),2,'max, no gain, small gain and LOAD do not notify again');
+  await page.clock.resume();
   await page.evaluate(()=>document.querySelector('#banners').replaceChildren());
   await page.evaluate(async()=>{
    // 能力の通知カード（STEP UP）は旧しくみ（?growth=0）の表示。心得の盤（通常プレイの既定・SBD97）では能力を直接伸ばさないので、この端末を旧しくみにして確かめる
@@ -57,7 +64,7 @@ await suite('mastery-display', async check => {
  },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
  await check('shared-family-and-art-fallback', async page => {
   let broken = 0;
-  await page.route(url => url.pathname.endsWith('/img/shop/heaven10/lemon.webp'), route => {
+  await page.route(url => url.pathname.endsWith('/img/shop/af-master/lemon.webp'), route => {
    broken++;
    return route.fulfill({ contentType: 'image/webp', body: 'broken image' });
   });

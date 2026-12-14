@@ -21,7 +21,7 @@ function hint(g) {
   if (g.z < lesson.trickBump) return "台で跳んだら、左右を長押しで回転！ 着地の少し前に離してね。";
   if (g.z < lesson.boost) return "着地や回転が決まるとゲージがたまるよ。";
   if (g.z < lesson.recover) return "25%でブーストが使えるよ。岩を砕いてみて！";
-  if (g.z < 950) return "岩で転んでも、すぐにブーストを押せば起き上がれるよ。";
+  if (g.z < 950) return "岩で転んでも、すぐブーストで立て直せるよ。25%未満でも0%じゃなければ全部使って復帰できるよ！";
   if (g.z < 1230) return "左カーブ！ 左を少しずつ押すと、ゲージもたまるよ。";
   if (g.z < 1380) return "稲妻でゲージが25%たまるよ。ブースト中は時間が延びるよ！";
   return "ゴールまであと少し！";

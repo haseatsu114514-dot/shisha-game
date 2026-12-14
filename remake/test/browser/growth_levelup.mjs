@@ -412,7 +412,8 @@ await suite("growth-levelup", async (runCheck) => {
       window.k20Board=(await import("./js/daily/growth-board-screen.js")).openBoard({place:"kannon"});
     });
     const node=page.locator(t("board-node-K20"));await node.waitFor();assert.match(await node.getAttribute("class"),/gb-node stat/);
-    await node.click();assert.match(await page.locator(t("board-perk")).innerText(),/好感度.*＋10%/,"火種2のマスは恩恵も2マス分（SBD112・SBD160）");
+    await node.click();assert.match(await page.locator(t("board-perk")).innerText(),/好感度が上がりやすくなる/,"能力の文には数字を書かない（2026-12-13 の改修）");
+    assert.equal(await page.evaluate(async()=>(await import("./js/core/growth-effects.js")).boardPerks(["K20"]).charm),10,"火種2のマスは恩恵も2マス分（SBD112・SBD160）");
     assert.doesNotMatch(await page.locator(t("board-preview")).innerText(),/差し入れ|手土産/);
     assert.match(await page.locator(t("board-tab-body")).getAttribute("aria-label"),/\/25/);
     await page.locator(t("board-close")).click();
@@ -450,7 +451,7 @@ await suite("growth-levelup", async (runCheck) => {
     await page.locator(t("mix-minus-mint")).click();await page.locator(t("mix-plus-double_apple")).click();assert.equal(await page.locator(t("mix-ok")).isEnabled(),true);
     await page.locator(t("mix-ok")).click();
     const result=await page.evaluate(async()=>{await singleRun;return {mix:singleCs.mix,score:singleCs.mixInfo.score,style:singleCs.singleStyle};});
-    assert.deepEqual(result,{mix:{double_apple:12},score:88,style:true});
+    assert.deepEqual(result,{mix:{double_apple:12},score:94,style:true}, "配合の基礎90点に、単体の美学で4点を加える");
   },{viewport:{width:591,height:1280}});
 
   await check("critical-coal-momentum-and-judge-memory",async(page)=>{
@@ -881,7 +882,7 @@ await suite("growth-levelup", async (runCheck) => {
       }
       await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
       assert.equal(await page.evaluate(() => __remake.state.flags._kannon_growth_intro_done), true);
-      assert.match(await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(x => x.text).join(" ")), /三つの盤/);
+      assert.match(await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(x => x.text).join(" ")), /手を合わせて/, "観音堂の導入は「大事なことの前」の新しい文（2026-12-13 の改修）");
       for (let i = 0; i < 2; i++) { // 火種2つを使い切る
         await tap(i === 0 ? t("board-node-B1") : '.gb-node[data-status="available"]');
         await tap(t("board-light"));
@@ -1014,7 +1015,7 @@ await suite("growth-levelup", async (runCheck) => {
       const board = page.locator(t("growth-board"));
       await board.waitFor();
       assert.equal(await page.locator(BLOCKING).count(), 0);
-      // 閲覧用の入口では目標のみ設定できる
+      // 閲覧用の入口では灯せない（目標システムは 2026-12-13 の改修で廃止）
       assert.equal(await board.getAttribute("data-mode"), "view");
       assert.match(await page.locator(t("board-place")).innerText(), /見るだけ/);
       assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*4/, "Lv.1→3 で火種4");
@@ -1028,20 +1029,20 @@ await suite("growth-levelup", async (runCheck) => {
       await tap(t("board-node-K03"));
       assert.match(await page.locator(t("board-preview")).innerText(), /スキル「早寝早起き」[\s\S]*まだ道がつながっていない/);
       assert.equal(await page.locator(t("board-light")).count(), 0, "見るだけの盤に「灯す」は無い");
-      await tap(t("board-target"));
-      assert.equal(await page.evaluate(() => __remake.state.growth.target), "K03", "目標は見るだけの盤でも決められる");
+      assert.equal(await page.locator(t("board-target")).count(), 0, "目標ボタンは無い");
+      assert.equal(await page.evaluate(() => __remake.state.growth.target), null, "目標は持たない");
       await tap(t("board-close"));
       await board.waitFor({ state: "detached" });
 
-      // 観音堂で内省 → 灯せる。目標まで灯す（その場で確定。SBD168）→ 閉じる
+      // 観音堂で内省 → 灯せる。道を1マスずつ灯す（その場で確定。SBD168）→ 閉じる
       await page.evaluate(() => { window.lit = null; void import("./js/core/growth.js").then((g) => g.openGrowthBoard({ place: "kannon" })).then((r) => { window.lit = r; }); });
       await board.waitFor();
       assert.equal(await board.getAttribute("data-mode"), "light");
       assert.match(await page.locator(t("board-place")).innerText(), /観音堂で内省/);
-      assert.match(await page.locator(t("board-preview")).innerText(), /早寝早起き/, "目標のマスが選ばれた状態で開く");
-      await tap(t("board-towards"));
+      await tap(t(`board-node-${ids.first}`)); await tap(t(`board-node-${ids.first}`));
+      await tap(t(`board-node-${ids.far}`)); await tap(t(`board-node-${ids.far}`));
       const pend = await page.evaluate(() => __remake.state.growth.nodes.length);
-      assert.ok(pend >= 1 && pend <= 4, `火種4の分だけ道を灯す（${pend}）`);
+      assert.equal(pend, 2, "道を1マスずつ灯す");
       assert.equal(await page.locator('[data-status="pending"]').count(), 0, "仮置きは無い");
       await tap(t("board-tab-wisdom"));
       assert.equal(await page.locator(t("board-node-K01")).count(), 1, "札で理論盤へ");
@@ -1450,67 +1451,52 @@ await suite("growth-levelup", async (runCheck) => {
     assert(state.growth.firsts.people.includes("tsumugi"), "はじめて会った人（X2）");
     assert(state.growth.chapterLog[3].people.includes("tsumugi"), "章末の広さは人として数える（X11）");
   }, { viewport: { width: 1331, height: 760 } });
-  // 灯した効果が分かる（REPORT P1）: マスの説明に「合計 いま→灯すと」、決定のカードに増えた恩恵、HUDに目標までの火種
-  // #2480: 経路の合計は不足分ではない。手持ちが0/1/2でも、1個の経路は同じ案内にする。
-  await check("target-cost-is-path-total-not-shortfall", async (page) => {
+  // 灯した効果が分かる（REPORT P1）: マスの説明に合計の横棒、決定のカードに増えた恩恵の振り返りの一文。
+  // 目標システムは 2026-12-13 の改修で廃止: HUD に目標表示は無く、旧セーブの目標は読み込みで消える
+  await check("hud-has-no-target", async (page) => {
     await setupDaily(page);
     for (const fire of [0, 1, 2]) {
-      const snapshot = await page.evaluate(async (fire) => {
+      const cleared = await page.evaluate(async (fire) => {
         const growth = await import("./js/core/growth.js");
         growth.setGrowthPreview(true);
         const g = growth.ensureGrowth();
         Object.assign(g, { nodes: [], target: "B1", hidane: { ...g.hidane, any: fire } });
-        const before = JSON.stringify(g);
+        growth.ensureGrowth(); // 読み込みの手入れで目標は消える
         (await import("./js/daily/hud.js")).updateHud();
-        return { before, after: JSON.stringify(g) };
+        return g.target;
       }, fire);
-      assert.equal(snapshot.after, snapshot.before, "HUD は成長データを変更しない");
-      const target = page.locator(t("hud-target"));
-      assert.equal(await target.isVisible(), true);
-      assert.equal(await target.innerText(), "◎火種1");
-      const label = "心得の盤の目標「マス」までに使う火種1（経路の合計）";
-      assert.equal(await target.getAttribute("title"), label);
-      assert.equal(await target.getAttribute("aria-label"), label);
+      assert.equal(cleared, null, "旧セーブの目標は持たない");
+      assert.equal(await page.locator(t("hud-target")).count(), 0, "HUD に目標表示は無い");
     }
-    await page.evaluate(async () => {
-      (await import("./js/core/growth.js")).ensureGrowth().target = null;
-      (await import("./js/daily/hud.js")).updateHud();
-    });
-    assert.equal(await page.locator(t("hud-target")).isVisible(), false);
   }, { viewport: { width: 1331, height: 760 } });
-  await check("perk-totals-and-target", async (page) => {
+  await check("perk-totals-no-numbers", async (page) => {
     await setupDaily(page);
     await page.evaluate(async () => {
       const g = (await import("./js/core/growth.js")).ensureGrowth();
-      g.hidane.any = 3; g.target = "K03";
-      (await import("./js/core/bus.js")).emit("hud"); // 盤の「目標にする」と同じく HUD を更新する
+      g.hidane.any = 3;
       void (await import("./js/core/growth.js")).openGrowthBoard({ place: "kannon" });
     });
     await page.locator(t("board-tab-body")).waitFor({ timeout: 30000 });
-    assert.match(await page.locator(t("hud-target")).innerText(), /^◎火種\d+$/, "HUD に目標までの火種");
-    assert.match(await page.locator(t("hud-target")).getAttribute("title"), /早寝早起き」までに使う火種\d+（経路の合計）/, "目標の名前は説明に");
     const bar = await page.locator(".hud-exp .hx-bar").boundingBox();
     assert(bar && bar.width >= 40, `経験値ゲージを潰さない（${bar?.width}px）`);
-    const hudBefore = await page.locator(t("hud-target")).innerText();
-    // 目標への道の最初のマスを灯す（HUD の残りが減ることを見る）
+    // 早寝早起きへの道の最初のマスを選ぶ
     const first = await page.evaluate(async () => (await import("./js/core/growth-board.js")).pathTo("K03", new Set()).path[0]);
     await page.locator(t(`board-node-${first}`)).click();
     const perk = await page.locator(t("board-perk")).innerText();
     const total = await page.locator(t("board-perk-total")).innerText();
-    // 最初のマスは才能の B2（眠り）。#4255 で2マス分を集約し、一つ灯すと近くの1マス（＋6%・SBD160）の2倍の＋12%。
-    assert.match(total, /の合計：.*＋0%（端数は次の睡眠へ） → .*＋12%（端数は次の睡眠へ）/, `いま→灯すと（近くの眠り B2 は＋12%。#4255）: ${total}`);
+    // 最初のマスは才能の B2（眠り）。合計は数字でなく横棒で見せる（2026-12-13 の改修）
+    assert.match(total, /眠りの合計/, `合計は名前と横棒で: ${total}`);
+    assert.doesNotMatch(total, /\d|%/, `合計に数字は出さない: ${total}`);
+    assert.doesNotMatch(perk, /＋\d/, `マスの説明に数字は出さない: ${perk}`);
     await page.locator(t("board-light")).click();
     await page.locator(t(`board-node-${first}`)).click(); // 灯すと隣へ選択が進むので戻す
     assert.equal(await page.locator(`${t(`board-node-${first}`)}[data-status="unlocked"]`).count(), 1, "灯すとその場で確定する");
-    assert.equal(await page.locator(t("board-perk-total")).count(), 0, "灯したマスに「灯すと」の合計は出さない");
+    assert.equal(await page.locator(t("board-perk-total")).count(), 0, "灯したマスに合計は出さない");
     await page.locator(t("board-decide")).click();
     await page.waitForSelector(t("growth-board"), { state: "detached" });
     await page.locator(".gain-card").first().waitFor({ timeout: 10000 });
     const card = await page.locator(".gain-card").first().innerText();
-    const unit = /＋([\d.]+)/.exec(perk)?.[1];
-    assert(unit && card.includes(`＋${unit}`), `閉じた時のカードに増えた恩恵（${unit}）: ${card}`);
-    const hudAfter = await page.locator(t("hud-target")).innerText();
-    assert.notEqual(hudAfter, hudBefore, "目標までの火種が減る");
+    assert(card.includes("休むことも、少しずつ上手になってきた。"), `閉じた時のカードに増えた恩恵の振り返り: ${card}`);
   }, { viewport: { width: 1331, height: 760 } });
   // 段はなくした（SBD63）: 盤の札は「n/25」（極みは SBD162 で無くした）、右のパネルは恩恵の横棒、ステータス画面は三角のグラフ
   await check("no-steps-graph", async (page) => {

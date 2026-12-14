@@ -177,16 +177,17 @@ growth.setGrowthPreview(true);core.newGame();growth.ensureGrowth();
 const {readFileSync}=await import("node:fs"),{DB}=await import("../js/core/data.js");
 const fixture=name=>JSON.parse(readFileSync(new URL(`../../data/${name}.json`,import.meta.url),"utf8"));
 DB.flavors=fixture("flavors").flavors;DB.flavorById=Object.fromEntries(DB.flavors.map(f=>[f.id,f]));
-DB.recipes=fixture("recipes").recipes;DB.ngMixes=fixture("ng_mixes").ng_mixes;
+DB.recipes=fixture("recipes").recipes;
 const mixScore=mix=>evaluateMix({mode:"rehearsal",mix,equip:{}});
 for(const [id,mix,miss] of [
  ["M-S6",{blueberry:3,lemon:9},{blueberry:1,lemon:11}],
  ["M-B5",{black_tea:2,lemon:10},{black_tea:3,lemon:9}],
  ["M-W6",{double_apple:5,coconut:5,cardamom:2},{double_apple:4,coconut:4,cardamom:4}],
+ ["M-W6",{lemon:8,cardamom:2},{lemon:10}],
 ]) {
  core.state.growth.nodes=[];core.state.growth.learned=[];
  const base=mixScore(mix),wrong=mixScore(miss);
- core.state.growth.nodes=[id];assert(mixScore(mix).score>base.score,"灯したその場で人のマスの恩恵が付く");
+ core.state.growth.nodes=[id];assert.equal(mixScore(mix).score,base.score+effects.LESSON_TUNING.mix,"灯したその場で人のマスの恩恵が付く");
  assert.equal(mixScore(miss).score,wrong.score,"指定比率から外れた配合へ人のマスの恩恵を付けない");
  const once=mixScore(mix);assert.deepEqual(mixScore(mix),once,"再評価で効果を積み増さない");
  core.save();core.load();assert.equal(mixScore(mix).score,once.score);
@@ -521,12 +522,12 @@ growth.setGrowthPreview(false);
  assert.equal(effects.steamRecoveryBonus(core.state),0,"仮置き中は基本時間");
  assert(board.commitPending(recoveryPath).some(n=>n.feature==="steamRecovery"));
  assert.equal(effects.steamRecoveryBonus(core.state),.3);
- assert.match(FEATURES.steamRecovery.text,/0\.3秒/);
+ assert.equal(FEATURES.steamRecovery.bonus,.3,"効き目はデータの bonus（文章には数字を出さない。2026-12-13 の改修）"); assert.doesNotMatch(FEATURES.steamRecovery.text,/\d/);
  core.state.growth.nodes=[]; core.state.growth.hidane.any=reserve;
  assert.match(NOTABLES.friendly.text,/交流/); assert.match(NOTABLES.friendly.text,/固定分は除く/);
  assert.match(NOTABLES.ironsleep.text,/回復/); assert.match(NOTABLES.fire_eye.text,/蒸らし/);
  assert.match(NOTABLES.hairbreadth.text,/リフレッシュ/); assert.match(NOTABLES.leaf_eye.text,/吸いすぎ/);
- assert.match(FEATURES.stage.text,/0\.3/);
+ assert.equal(FEATURES.stage.bonus,.3,"効き目はデータの bonus（文章には数字を出さない。2026-12-13 の改修）");
  core.state.chapter=3;
  const route=["B1","B4","B7","B18"];
  const cup=()=>({mode:"tournament",chapter:3,pullDone:true,mix:{},holes:{score:80},heat:{score:80},
@@ -629,8 +630,8 @@ growth.setGrowthPreview(false);
   assert.deepEqual(id("sense", "luck").map(n => board.NODE_BY_ID[n].band).sort(), [1, 2, 3]);
   const nearExp = id("wisdom", "exp").find(n => board.NODE_BY_ID[n].band === 1);
   const nearLuck = id("sense", "luck").find(n => board.NODE_BY_ID[n].band === 1);
-  assert.equal(board.perkOf(board.NODE_BY_ID[nearExp]).text, "もらえる経験値 ＋8%");
-  assert.equal(board.perkOf(board.NODE_BY_ID[nearLuck]).text, "パッキースロットで揃った時の経験値 ＋28%");
+  assert.equal(effects.boardPerks([nearExp]).exp, 8, "学び（近く）の効き目は合計で確かめる（文章には数字を出さない。2026-12-13 の改修）");
+  assert.equal(effects.boardPerks([nearLuck]).luck, 28, "勘（近く）の効き目は合計で確かめる（文章には数字を出さない。2026-12-13 の改修）");
   const gain = (fn) => { const before = g.xp; fn(); return g.xp - before; };
   assert.equal(gain(() => growth.gainExp(100)), 100, "盤なしは100");
   g.nodes = [nearExp];

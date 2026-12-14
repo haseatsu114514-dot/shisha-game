@@ -4,12 +4,16 @@ import { prepareImage } from "./loading-prefetch.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
 import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 
-let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity;
+let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastOptionalComicAt = -Infinity;
 // Reading hold: a tap or key is accepted only after the art has been on screen this long and this long
 // after preparation finished, so taps left over from the previous screen cannot skip an unread comic.
 const READ_GUARD_SHOWN_MS = 700, READ_GUARD_READY_MS = 250;
 // Right after a comic was read, a follow-up wait shows progress only, without a second reading hold.
 const FIXED_GAP_MS = 2000;
+// 任意の待ち（本編のミニゲーム開始＝activity）で漫画を出したら、次の任意の漫画まで最低この間隔を空ける（紫タイル廃止・B案）。
+// 起動・章の開始/再開のような固定の場面は従来どおり毎回出す（オーナー指示）ので、この間隔の対象にしない。
+// 対象を activity に限るのは、本編で任意表示になるのがミニゲーム開始だけのため（試遊プレビュー等の素の呼び出しは従来どおり）。
+const COMIC_MIN_INTERVAL_MS = 90000;
 // Comic art is given this long. Missing or slower art leaves the plain gate, which never holds.
 // For players the comic is a must (comicLoadingRequired): give its images more time on a slow line.
 const COMIC_ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
@@ -192,6 +196,8 @@ export async function withLoading(prepare, {
   // continuing: a comic was read a moment ago, so this follow-up gate only shows progress.
   const required = comicLoadingRequired();
   const continuing = required && performance.now() - lastReadAt <= FIXED_GAP_MS;
+  // 任意の場面（activity）の漫画は最低間隔の間は出さない（進み具合だけ出す）。固定の場面は対象外。
+  const optionalCoolingDown = activity && !fixed && performance.now() - lastOptionalComicAt <= COMIC_MIN_INTERVAL_MS;
   const forced = fixed && required && !continuing;
   if (forced) delayMs = 0;
   // In-game workbench/minigame: keep input locked while the preparation runs, but promote to
@@ -370,6 +376,7 @@ export async function withLoading(prepare, {
     });
     card.classList.remove("is-waiting");
     comicShown = true; comicShownAt = performance.now();
+    if (activity && !fixed) lastOptionalComicAt = comicShownAt; // 任意の漫画の最低間隔は「実際に出た時」から数える
     recordIfVisible();
     carriedArt = { comic: shown, images };
   };
@@ -381,7 +388,7 @@ export async function withLoading(prepare, {
     return Promise.all(shown.panels.map(panel => prepareImage(panel.src, { timeoutMs: artTimeout, signal: controller.signal })));
   };
   const prepareComic = () => {
-    comic = continuing ? null : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
+    comic = continuing || optionalCoolingDown ? null : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
     const bootAlreadyPainted = !!bootNode && !bootNode.classList.contains("is-preparing");
     if (bootAlreadyPainted) chromeSettled = true;
     const chromeReady = Promise.all([ensureChromeAssets(), bootNode ? window.SUIEN_BOOT_READY : null]);

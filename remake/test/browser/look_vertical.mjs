@@ -506,11 +506,16 @@ await suite("look_vertical", async (check) => {
     // 自動で消える表彰演出は、アニメーション中も画面中央をタップして進める。
     await page.touchscreen.tap(SHORT.viewport.width / 2, SHORT.viewport.height / 2);
     await page.locator(".result-table.ts-revealed").waitFor();
-    const advice = page.locator(".rt-layout > .rt-next-tip");
+    const advice = page.locator(".vtr-review > .rt-next-tip");
     await advice.waitFor();
-    const tip = await advice.boundingBox(), ranking = await page.locator(".rt-ranking").boundingBox();
-    assert(tip.y + tip.height <= ranking.y, "the next practice tip is above the standings");
+    const tip = await advice.boundingBox();
+    assert(tip, "the next practice tip is visible in the review section");
+    assert(await page.evaluate(() => {
+      const panel = document.querySelector(".vtr-panel"), tipNode = document.querySelector(".vtr-review > .rt-next-tip");
+      return !!(panel.compareDocumentPosition(tipNode) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), "the next practice tip follows the tabbed panel in the review section");
     await advice.evaluate(node => { window.nextTip = node; });
+    await page.locator('[data-tab="standings"]').tap();
     await page.locator(".vote-breakdown").tap();
     const dialog = page.locator("dialog.review[open]");
     assert.equal(await dialog.locator(".rt-votes").count(), 4);
@@ -1605,6 +1610,115 @@ await suite("look_vertical", async (check) => {
     }), [8, 0, "tsumugi"]);
   }, { ...TALL, pageEntry: entry });
 
+  await check("notebook-growth-and-mastery", async page => {
+    await setupDaily(page);
+    const tab = id => page.locator(t("vt-chip-tab-" + id));
+    await page.locator(t("vt-chip-menu")).tap();
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      window.inkSounds = [];
+      for (const id of ["uiCursor", "uiDecide", "perfect", "jingle", "levelUp"]) {
+        const play = SE[id];
+        SE[id] = (...args) => { inkSounds.push(id); return play(...args); };
+      }
+    });
+    await tab("people").tap();
+    await page.locator(".vt-index-art img").first().waitFor();
+    await tab("items").tap();
+    await tab("status").tap();
+    await page.locator(".vt-ember-portrait").waitFor();
+    await tab("agenda").tap();
+    await page.locator(t("sheet-menu-cover")).waitFor();
+    assert.deepEqual(await page.evaluate(() => inkSounds), Array(4).fill("uiCursor"), "one soft cue per tab switch");
+    // メニューを閉じるまで保留。上限直前のミントは2点分のうち1点だけ入る。
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { gainFlavorExperience } = await import("./js/core/flavor-mastery.js");
+      const { notifyMastery } = await import("./js/core/mastery-notice.js");
+      state.flavorMastery = { lemon: 5, mint: 59 };
+      const mix = { lemon: 6, mint: 6 };
+      notifyMastery(gainFlavorExperience(state, mix, 4, DB.flavorById), mix);
+      window.inkSounds.length = 0;
+      window.rewardLog = [];
+      const host = document.querySelector(".vt-affinity-layer");
+      new MutationObserver(() => {
+        const card = host.querySelector(".vt-reward");
+        if (!card || card.dataset.logged) return;
+        card.dataset.logged = "1";
+        rewardLog.push([card.dataset.kind, card.getAttribute("aria-label"), card.querySelector(".vt-ink-stars")?.textContent,
+          card.querySelector("[data-product-art]")?.dataset.productArt, card.classList.contains("special"),
+          getComputedStyle(card).pointerEvents, host.querySelectorAll(".vt-reward").length, card.textContent]);
+      }).observe(host, { childList: true });
+    });
+    assert.equal(await page.locator(".vt-reward").count(), 0);
+    await page.locator(t("vt-a")).tap();
+    await waitScene(page, "map");
+    await page.evaluate(async () => {
+      const { gainExp, totalExpFor } = await import("./js/core/growth.js");
+      gainExp(totalExpFor(10), { silent: true });
+    });
+    await page.waitForFunction(() => rewardLog.length === 3 && !document.querySelector(".vt-reward"), null, { timeout: 15000 });
+    const rows = await page.evaluate(() => rewardLog);
+    assert.deepEqual(await page.evaluate(() => inkSounds.filter(s => !s.startsWith("ui"))),
+      ["perfect", "jingle", "levelUp"], "one growth cue per band, including the final star");
+    assert.deepEqual(rows.map(r => r[0]), ["mastery", "mastery", "level"]);
+    assert.deepEqual(rows.map(r => r[4]), [false, true, true]);
+    assert.deepEqual(rows[0].slice(2, 4), ["★★☆☆☆", "lemon"]);
+    assert.deepEqual(rows[1].slice(2, 4), ["★★★★★", "mint"]);
+    assert.match(rows[0][1], /熟練度アップ \+2/);
+    assert.match(rows[1][1], /熟練度アップ \+1/);
+    assert.match(rows[2][1], /Lv\.1 → Lv\.10.*火種/);
+    assert.doesNotMatch(JSON.stringify(rows), /葉の持ち|熱の合わせ方|適温|分かった/);
+    assert(rows.every(row => row[5] === "none" && row[6] === 1));
+    await assertStageParked(page);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
+  await check("affinity-heart-band", async page => {
+    await setupDaily(page);
+    // 実際の加算を通して、♥2の途中から♥3とその先まで、続いて♥5到達を確かめる。
+    const gain = async (from, amount) => page.evaluate(async ({ from, amount }) => {
+      const { state } = await import("./js/core/state.js");
+      const { gainAffinity } = await import("./js/core/stats.js");
+      state.affinity.minto = from;
+      state.affinityCarry.minto = 0;
+      state.story.minto = 4;
+      state.flags._minto_name_known = true;
+      gainAffinity("minto", amount);
+    }, { from, amount });
+    const card = page.locator(t("vt-affinity"));
+    await gain(26, 13);
+    const info = await card.evaluate(node => {
+      const hearts = [...node.querySelectorAll(".vt-affinity-heart")];
+      const band = node.querySelector(".vt-ink-band");
+      return {
+        title: node.querySelector(".vt-ink-title").textContent, label: node.querySelector(".vt-points").textContent,
+        face: node.querySelector(".vt-affinity-face img").src, taps: getComputedStyle(node).pointerEvents,
+        duration: parseFloat(getComputedStyle(band).animationDuration),
+        hearts: hearts.map(h => parseFloat(h.style.getPropertyValue("--to"))),
+        delays: [...node.querySelectorAll(".vt-affinity-delta")].map(d => parseFloat(getComputedStyle(d).animationDelay)),
+      };
+    });
+    assert.match(info.face, /face_minto\.webp$/);
+    assert.deepEqual([info.title, info.label, info.taps], ["AFFINITY UP!!", "好感度 ♥3", "none"]);
+    assert.equal(info.hearts.length, 5);
+    assert.deepEqual(info.hearts.slice(0, 3), [100, 100, 100]);
+    assert(info.hearts[3] > 0 && info.hearts[3] < 100 && info.hearts[4] === 0);
+    assert(info.duration >= .4 && info.delays[0] >= info.duration && info.delays[1] > info.delays[0]);
+    await card.waitFor({ state: "detached" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gain(59, 12);
+    assert.deepEqual(await card.evaluate(node => {
+      const band = node.querySelector(".vt-ink-band");
+      const name = node.querySelector(".vt-ink-name").getBoundingClientRect();
+      const hearts = node.querySelector(".vt-affinity-hearts").getBoundingClientRect();
+      return [node.classList.contains("special"), node.querySelector(".vt-ink-title").textContent,
+        band.getAnimations({ subtree: true }).length, name.right <= hearts.left && hearts.right <= innerWidth];
+    }), [true, "AFFINITY MAX!!", 0, true]);
+    await card.waitFor({ state: "detached" });
+    await assertStageParked(page);
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("menu-folds-and-equipment", async page => {
     const saved = await page.evaluate(async () => {
       const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
@@ -1650,9 +1764,17 @@ await suite("look_vertical", async (check) => {
     await menu("change").tap();
     await menu("slot-bowl").waitFor();
     assert.equal(await tab("items").getAttribute("aria-pressed"), "true");
+    assert(await menu("slot-rig").isDisabled(), "自分の台がない時は支給台を表示するだけ");
+    assert.match(await menu("slot-rig").innerText(), /大会支給/);
     await menu("slot-bowl").tap();
+    const model = page.locator(".vt-loadout-name");
+    assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
+    await page.locator(t("vt-loadout-suiha")).tap();
+    assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
+    assert.equal(await page.locator(t("sheet-opt-silicone_bowl")).locator("b").textContent(), await model.textContent());
     await menu("gear-back").tap();
     await menu("slot-bowl").waitFor();
+    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.equip.bowl), "silicone_bowl", "仕上げ見本は装備を変えない");
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
@@ -1678,6 +1800,48 @@ await suite("look_vertical", async (check) => {
     await body.locator(".s-dm-perk").first().waitFor();
     assert.equal(await body.locator(".s-dm-perk").count(), 3);
     assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await pressA(page);
+    await page.locator(".dmenu").waitFor({ state: "detached" });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
+  await check("menu-rig-equipment", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 3, day: 5, recipes: { sumi_basic: { day: 3 } } });
+      s.owned.push("home_rig_set", "stand_stainless", "stand_custom");
+      document.body.dataset.screen = "daily";
+      void (await import("./js/daily/menu.js")).openMenu({ canSave: () => true });
+    });
+    const slot = page.locator(t("sheet-menu-slot-rig"));
+    const steel = page.locator(t("sheet-opt-stand_stainless"));
+    const saved = () => page.evaluate(async () => {
+      const { flushPendingSave, peekSave } = await import("./js/core/state.js");
+      flushPendingSave();
+      return peekSave()?.equip.rig;
+    });
+    await page.locator(t("sheet-menu-loadout")).tap();
+    const change = page.locator(t("sheet-menu-change"));
+    const button = await change.boundingBox();
+    const panel = await page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body').boundingBox();
+    assert(button.y + button.height <= panel.y + panel.height + 1, "台を含む4行でも装備変更ボタンまで見える");
+    await change.tap();
+    assert.match(await slot.innerText(), /特注台[\s\S]*自動/);
+    await slot.tap();
+    assert.equal(await page.locator(t("sheet-opt-home_rig_set")).count(), 0, "家専用のミャアは選べない");
+    await steel.tap();
+    assert.match(await page.locator(".vt-loadout-note").innerText(), /吸い出し/);
+    await page.locator(t("sheet-menu-gear-back")).tap();
+    assert.match(await slot.innerText(), /特注台[\s\S]*自動/, "見本を開いただけでは装備を変えない");
+    await slot.tap();
+    await steel.tap();
+    await page.locator(t("vt-loadout-ok")).tap();
+    assert.match(await slot.innerText(), /ステンレス[\s\S]*装備中/);
+    assert.equal(await saved(), "stand_stainless");
+    await slot.tap();
+    await page.locator(t("sheet-menu-rig-auto")).tap();
+    assert.match(await slot.innerText(), /特注台[\s\S]*自動/);
+    assert.equal(await saved(), undefined);
     await pressA(page);
     await page.locator(".dmenu").waitFor({ state: "detached" });
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
@@ -1962,13 +2126,17 @@ await suite("look_vertical", async (check) => {
     assert(await cue("up").isVisible());
     assert(await cue("left").isVisible());
 
-    await kinds.getByText("清涼", { exact: true }).tap();
+    // 4属性の絞り込み（#5336）。第1章の店でいちばん少ない属性でも3品あり、664pxの高さでは収まらないので、
+    // 標準の844pxで見る。「リラックス」の3品は1画面に収まり、縦のスクロール表示が消える。ラベンダーはミントと同じ1箱¥1,550。
+    await page.setViewportSize(TALL.viewport);
+    await kinds.getByText("リラックス", { exact: true }).tap();
     await page.waitForFunction(() => {
       const list = document.querySelector(".vt-sheet-pane .rs-body");
       return list.scrollHeight <= list.clientHeight + 1;
     });
     await cue("up").or(cue("down")).waitFor({ state: "detached" });
-    await page.locator(t("sheet-buy-mint")).tap();
+    assert.equal(await page.locator(t("sheet-buy-mint")).count(), 0, "the filter hides the other families");
+    await page.locator(t("sheet-buy-lavender")).tap();
     await page.locator(t("sheet-shop-summary")).filter({ hasText: "¥1,550" }).waitFor();
   }, { ...SHORT, pageEntry: entry });
 
@@ -2704,7 +2872,8 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-one-title-call-square-art", async (page) => {
-    // VPN28: 第1章の専用の演出（ch1-title-motion）の間も同じ3段。絵は縦画面用の文字の無い正方形の絵（白地のドット絵）。白地なので後ろのぼかした絵は敷かない
+    // VPN28: 第1章の専用の演出（ch1-title-motion）の間も同じ3段。絵は縦画面用の文字の無い正方形の絵
+    // 2026-12-13 のタイトルコール選別（#5329）で第1章の絵が白地でなくなり、ほかの章と同じく後ろにぼかした絵を敷く（cover.js の TITLE_LIGHT は対象なし）
     // 2026-12-01 オーナー「ロゴの位置とか実際のプレイだと高く感じる」: 第1章もほかの章と同じく、絵を縦の真ん中に、ロゴを絵のすぐ上に付ける
     await waitScene(page, "title");
     await page.evaluate(async () => {
@@ -2729,7 +2898,7 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual([call.en, call.name, call.read], ["CHAPTER 1", "煙がつなぐ街", "Smoke & Ties"]);
     assert.match(call.art, /ch1-title-square\.webp/, "the square art made for the vertical screen (VPN28)");
     assert.equal(call.text, "", "no stray text (such as \"null\") in the call");
-    assert.deepEqual([call.shape, call.tone, call.amb], ["square", "light", false], "no blurred copy of the white art behind");
+    assert.deepEqual([call.shape, call.tone, call.amb], ["square", "dark", true], "the blurred copy behind, like the other chapters' art");
     assert(call.square && call.wide && call.logo > 0, `the full-width square and the logo ${JSON.stringify(call)}`);
     assert(call.centered, `the art sits in the vertical middle like the other chapters ${JSON.stringify(call)}`);
     assert(call.logoGap >= 0 && call.logoGap <= 40, `the logo sits right above the art, not high up in the empty space ${JSON.stringify(call)}`);
@@ -3071,7 +3240,10 @@ await suite("look_vertical", async (check) => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater" });
     await waitScene(page, "craft");
+    await page.locator(t("vt-craft-intro-skip")).tap();
+    assert(await page.locator(t("vt-craft-intro")).isHidden(), "a tap in the middle skips the whole opening");
     await page.locator(t("vt-craft-tut")).waitFor();
+    assert.equal(await page.locator(t("vt-craft-tut")).getAttribute("data-index"), "1", "skipping does not also advance the guide");
     await assertNoWorkerScene(page);
     await finishSpots(page);
     await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
@@ -3109,9 +3281,13 @@ await suite("look_vertical", async (check) => {
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   async function rotateBench(page) {
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => !document.documentElement.dataset.vt);
+    // 縦専用の現在は外枠を維持し、横向きの間は操作を回転案内で覆う。
+    await page.waitForFunction(() => document.documentElement.dataset.rotateGuard === "true");
+    assert(await page.locator("#rotate-hint .portrait-required").isVisible());
     await page.setViewportSize(TALL.viewport);
+    await page.waitForFunction(() => !document.documentElement.dataset.rotateGuard);
     await waitScene(page, "craft");
+    await assertCraftShell(page, "rotation");
   }
   const pullSpokes = page => page.locator(".vtc-pull-bands .vtc-pull-lines");
   const assertEvenPullSpokes = async (page, divisions) => {
@@ -3276,7 +3452,7 @@ await suite("look_vertical", async (check) => {
     await page.locator(t("vt-mix-plus-" + last.id)).tap();
   }, { ...TALL, pageEntry: entry });
 
-  // #4841: 作りパートに入る時の導入（一台に一度・操作を塞がない）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
+  // #4841: 作りパートに入る時の導入（一台に一度・全画面・タップでスキップ）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
   // 太い葉の名前、葉を足す時の控えめな音（減らす時は今までどおりのクリック）。
   await check("craft-mix-intro-bubble-and-shelf", async page => {
     await waitScene(page, "title");
@@ -3288,7 +3464,17 @@ await suite("look_vertical", async (check) => {
       setup: { orderFlavorIds: ["lemon", "mint", "double_apple", "orange", "blueberry", "strawberry"] } });
     const intro = page.locator(t("vt-craft-intro"));
     await intro.waitFor();
-    assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the intro never blocks a tap");
+    assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the artwork passes taps to the skip button");
+    assert.deepEqual(await intro.evaluate(node => [
+      node.querySelector(".vtc-intro-kicker").textContent,
+      node.querySelector(".vtc-intro-word").textContent,
+      node.querySelectorAll(".vtc-intro-word span").length,
+      node.querySelector(".vtc-intro-hero").src.endsWith("/ui/vertical-craft/hajime-start.jpg"),
+    ]), ["SHISHA MAKE", "START", 5, true]);
+    assert.deepEqual(await intro.evaluate(node => {
+      const art = node.querySelector(".vtc-intro-title"), hero = node.querySelector("img");
+      return [art.offsetWidth === node.clientWidth, art.offsetHeight === node.clientHeight, hero.offsetHeight > node.clientHeight * .8];
+    }), [true, true, true], "the opening fills the crafting scene and the portrait occupies most of its height");
     await page.locator(t("vt-craft-tut")).waitFor();
     const bubble = await page.evaluate(() => {
       const coach = document.querySelector('[data-test="vt-craft-tut-coach"]').getBoundingClientRect();
@@ -3398,7 +3584,7 @@ await suite("look_vertical", async (check) => {
     const serve = page.locator(t("vt-pull-serve"));
     await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
     const tutorialSpokes = await assertEvenPullSpokes(page, 31);
-    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["左ほど強く下げる", "キープ", "右ほど強く上げる"]);
+    assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["◀ 冷ます", "キープ", "温める ▶"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
       const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
       const points = [.1, +downEnd - .015, +downEnd + .015, .5, +keepEnd - .015, +keepEnd + .015, .92];
@@ -3414,24 +3600,21 @@ await suite("look_vertical", async (check) => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const telop = box(".vtc-telop"), legend = box(".vtc-pull-legend"), stop = box('[data-test="vt-pull-stop"]');
       const leaves = box(".vtc-pull-life"), serve = box('[data-test="vt-pull-serve"]');
-      const centerX = stop.left + stop.width / 2, centerY = stop.top + stop.height / 2;
-      const gapToStop = box => Math.hypot(Math.max(box.left - centerX, centerX - box.right, 0),
-        Math.max(box.top - centerY, centerY - box.bottom, 0)) - stop.width / 2;
-      return { comment: legend.top - telop.bottom, stopDrop: stop.bottom - leaves.top,
-        stopGap: Math.min(gapToStop(leaves), gapToStop(serve)),
+      // 新レイアウト: 凡例はダイヤル下端、一言（テロップ）はその下の状態行の下に離れて置かれる。
+      // 吸うボタンと提供ボタンは同じ行で間隔を空け、一言とも重ならない。葉は左上の持ち表示の中に収まる。
+      return { comment: telop.top - legend.bottom, stopDrop: stop.top - telop.bottom,
+        stopGap: serve.left - stop.right,
         leaves: [...document.querySelectorAll(".vtc-pull-life img")].map(img => {
           const p = img.getBoundingClientRect();
-          return p.left > leaves.left + 2 && p.right < leaves.right - 2 && p.top >= leaves.top + 2 && p.bottom <= leaves.bottom - 2;
+          return p.width > 0 && p.left >= leaves.left && p.right <= leaves.right && p.top >= leaves.top && p.bottom <= leaves.bottom;
         }) };
     });
-    assert(clearances.comment >= 9 && clearances.stopDrop >= 5 && clearances.stopGap >= 8, JSON.stringify(clearances));
+    assert(clearances.comment >= 9 && clearances.stopDrop >= 0 && clearances.stopGap >= 8, JSON.stringify(clearances));
     assert.deepEqual(clearances.leaves, [true, true, true, true, true], JSON.stringify(clearances));
     assert.equal(await page.locator(t("vt-craft-rank")).textContent(), "");
     assert(await serve.isDisabled());
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => !document.querySelector(".bench[data-portrait-pull]")
-      && getComputedStyle(document.querySelector(".pull-play")).contentVisibility !== "hidden");
-    await page.setViewportSize(TALL.viewport);
+    await rotateBench(page);
+    assert.equal(await page.locator(".bench[data-portrait-pull]").count(), 1);
     await page.waitForFunction(() => {
       const pointer = document.querySelector(".vtc-pull-pointer");
       if (!pointer || getComputedStyle(document.querySelector(".pull-play")).contentVisibility !== "hidden") return false;
@@ -3450,11 +3633,78 @@ await suite("look_vertical", async (check) => {
       await stop.tap();
       await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
     }
-    await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供」"));
+    await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供する」"));
     assert.match(await serve.innerText(), /提供/);
+    const presentation = page.locator(t("vt-craft-serve"));
+    assert.equal(await presentation.count(), 0);
     await serve.tap();
+    await presentation.waitFor();
+    assert.match(await presentation.innerText(), /シーシャ完成/);
+    assert.match(await presentation.innerText(), /ダブルアップルとミント/);
+    assert.equal(await page.locator(".vtc-pull-art").isVisible(), false);
+    const gear = presentation.locator(t("vt-serve-gear"));
+    assert.equal(await gear.locator("img").count(), 3);
+    await gear.locator("img").evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+    await gear.tap();
+    assert.equal(await gear.getAttribute("aria-pressed"), "true");
+    assert.equal(await gear.locator(".vtc-serve-equipment").isVisible(), true);
+    const detail = gear.locator(".vtc-serve-detail");
+    await detail.waitFor();
+    const closeUp = await detail.locator("img").evaluateAll(images => images.map(i => [i.src.split("/").pop(), i.naturalWidth]));
+    assert.deepEqual(closeUp.map(([src]) => src), ["tray_c_station.webp", "detail_silicone_bowl.webp", "detail_lotos_hagal.webp"]);
+    assert(closeUp.every(([, width]) => width >= 800), "tray, bowl, and lid have high-resolution overhead views");
+    await gear.tap();
+    assert.equal(await gear.getAttribute("aria-pressed"), "false");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone);
+    await presentation.waitFor({ state: "hidden" });
+  }, { ...TALL, pageEntry: entry });
+
+  await check("serve-shows-selected-rig-gear-and-flavor-card", async page => {
+    await waitScene(page, "title");
+    const summary = await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { newSession } = await import("./js/craft/session.js");
+      const { prepareServing, servingScene } = await import("./js/looks/vertical/craft/serve.js");
+      const { craftContext } = await import("./js/craft/context.js");
+      const s = newGame();
+      s.owned.push("stand_custom_melty", "stand_stainless", "moon_phunnel", "crown_lid");
+      Object.assign(s.equip, { rig: "stand_stainless", bowl: "moon_phunnel", hms: "crown_lid" });
+      const cs = newSession("tournament");
+      cs.mix = { mint: 2, double_apple: 10 };
+      s.equip.rig = "stand_custom_melty";
+      const gear = prepareServing(cs);
+      await Promise.all([...gear.querySelectorAll("img")].map(i => i.decode()));
+      const four = prepareServing({ ...cs, place: "four", coalTypes: Array(4).fill("dense_cube_charcoal") });
+      const fourLid = four.querySelector(".vtc-serve-hms");
+      await fourLid.decode();
+      function result(overrides) {
+        const order = { ...cs, ...overrides };
+        const serving = craftContext(order).title === "提供";
+        const card = servingScene(order, gear, serving).querySelector('[data-test="vt-serve-flavors"]');
+        const original = card?.querySelector("canvas");
+        return { serving, mix: card && {
+          label: card.getAttribute("aria-label"), size: [original.width, original.height],
+        } };
+      }
+      return {
+        rig: gear.dataset.rig, fourLid: fourLid.src.split("/").pop(),
+        parts: [...gear.querySelectorAll("[data-equipment]")].map(i => [i.dataset.equipment, i.src.split("/").pop(), i.style.filter]),
+        cup: result({}), duel: result({ mode: "rehearsal", previewDuel: true }),
+        naru: result({ mode: "rehearsal", practiceOrder: "naru_match" }),
+        blind: result({ blindService: true }), home: result({ mode: "home" }),
+      };
+    });
+    assert.equal(summary.rig, "stand_stainless", "the session keeps its chosen stand");
+    assert.equal(summary.fourLid, "crown_lid-cube4.webp", "the open sleeve shows the actual four-cube arrangement");
+    assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
+    assert.equal(summary.cup.serving, true);
+    assert.match(summary.cup.mix.label, /ダブルアップル 10g.*ミント 2g/);
+    assert.deepEqual(summary.cup.mix.size, [1200, 760], "serving uses the original export canvas with its full paper frame");
+    assert.deepEqual(summary.duel, summary.cup);
+    assert.deepEqual(summary.naru, summary.cup);
+    assert.deepEqual(summary.blind, { serving: true, mix: null });
+    assert.deepEqual(summary.home, { serving: false, mix: null });
   }, { ...TALL, pageEntry: entry });
 
   await check("pull-rainbow-guide-indicates-the-next-real-pull", async page => {
@@ -3578,7 +3828,7 @@ await suite("look_vertical", async (check) => {
       await start(temp, rainy);
       await ready.waitFor();
       const [from, to] = await windowOf();
-      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹を狙え");
+      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹の星に針が来たら「吸う」を押そう");
       const dial = page.locator(".pull-dial");
       const [downEnd, keepEnd] = await dial.evaluate(dial => [+dial.dataset.downEnd, +dial.dataset.keepEnd]);
       assert.deepEqual([downEnd, keepEnd], [8 / 31, 23 / 31], "regular direction colors end at cell divisions");
@@ -3623,7 +3873,7 @@ await suite("look_vertical", async (check) => {
       assert(await isActuallyRainbow(), "the marked shot puts the actual temperature in rainbow");
       await windowOf();
       assert.equal(await thermo.getAttribute("data-state"), "best");
-      assert.equal(await page.locator(".vtc-say-text").textContent(), "「提供」で終えろ。一番だ");
+      assert.equal(await page.locator(".vtc-say-text").textContent(), "虹に届いた！「提供する」で仕上げよう");
       const finishCue = await page.locator(".vtc-say-text").evaluate(node => {
         const box = node.getBoundingClientRect();
         const shell = document.querySelector(".vt-shell").getBoundingClientRect();
@@ -3767,6 +4017,8 @@ await suite("look_vertical", async (check) => {
 
   /** 外枠のボタンを長押しする（pointerdown → 待つ → pointerup）。during は押している間に確かめる関数。 */
   async function holdShell(page, id, ms, during = null) {
+    // 座標で長押しする場合も、画面にボタンが見えてから押す。
+    await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
     const box = await page.locator(t(id)).boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -3889,6 +4141,41 @@ await suite("look_vertical", async (check) => {
     const water = await page.evaluate(() => window.vtCraft.water);
     assert(Math.abs(water * 100 - ready) < .01, "the confirmed light water is saved in the session");
   }, { ...TALL, pageEntry: entry });
+
+  await check("equipped-glass-in-the-water-step", async page => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 2, slot: 0 });
+      s.owned.push("stand_walnut", "stand_custom_tosu");
+      s.equip.rig = "stand_walnut";
+      (await import("./js/core/ui.js")).clearScreen();
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const { stepWater } = await import("./js/craft/water-view.js");
+      const cs = newSession("rehearsal");
+      cs.water = .5;
+      cs.practiceOrder = "naru_match";
+      s.equip.rig = "stand_custom_tosu"; // 進行中の一台は開始時の装備で固定。
+      await openBench(cs, {}).ready;
+      window.vtWaterDone = stepWater(cs);
+    });
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+    await page.waitForFunction(() => document.querySelector(".vtc-w-surf")?.getAttribute("d"));
+    const glass = await page.locator(".vtc-glass").evaluate(async img => {
+      await img.decode();
+      const bounds = document.querySelector(".vtc-w-clip").getBBox();
+      const marks = document.querySelector(".vtc-w-line2").getBBox();
+      const surface = document.querySelector(".vtc-w-surf").getBBox();
+      return { src: img.src, width: img.naturalWidth, interiorTop: bounds.y,
+        surface: surface.y, target: marks.y + marks.height / 2 };
+    });
+    assert(glass.src.endsWith("/water_stand_walnut.webp"), glass.src);
+    assert.equal(glass.width, 540);
+    assert.equal(glass.interiorTop, 123, "water follows the selected walnut bottle's opening");
+    assert(Math.abs(glass.surface - glass.target) < .1, "50% water sits between the two guide marks");
+    await page.locator(t("vt-water-ok")).tap();
+    assert.equal(await page.evaluate(() => window.vtWaterDone), .5);
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   // #4873: 注ぐ・こぼすを離してボトルがまっすぐに戻ったら、水面も水平（左右の高さが同じ）になり、軸の位置の高さが水量どおり
   // で止まる。以前は水面の傾き・波が 6〜7 秒ゆれ続け、まっすぐなのに目安の線とずれて見えた。
@@ -4615,6 +4902,43 @@ await suite("look_vertical", async (check) => {
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
     assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 1 });
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
+  }, { ...TALL, pageEntry: entry });
+
+  await check("home-shisha-equipped-rig-on-floor", async (page) => {
+    await waitScene(page, "title");
+    const name = await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB, bgUrl } = await import("./js/core/data.js");
+      const { clearScreen, setBg } = await import("./js/core/ui.js");
+      const { runHomeShisha } = await import("./js/daily/home-shisha.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, stamina: 100,
+        flavorStock: { mint: 20 }, coalStock: { flat_charcoal: 6 } });
+      // 装備した台を、直近で手に入れた台や熟練度が一番伸びる台より優先。
+      s.owned.push("stand_stainless", "stand_custom_tosu");
+      s.equip.rig = "stand_stainless";
+      clearScreen();
+      await setBg(bgUrl("bg_home", "night"), { instant: true });
+      window.homeNight = runHomeShisha();
+      return DB.equipById[s.equip.rig].name;
+    });
+    const rig = '[data-home-rig="stand_stainless"]';
+    await page.locator(`#bg > :last-child ${rig}`).waitFor({ state: "attached" });
+    await page.locator(t("vt-home-shisha-mix")).waitFor();
+    assert.equal(await page.locator(t("vt-home-rig")).textContent(), name);
+    const room = page.locator(t("vt-home-room"));
+    assert.match(await room.locator("image").first().getAttribute("href"), /bg_home_night\.webp/, "floor rather than tabletop backdrop");
+    for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      const visible = await room.locator(rig).evaluate(el => {
+        const box = el.getBoundingClientRect(), frame = el.closest(".vth-room").getBoundingClientRect();
+        return box.left >= frame.left && box.right <= frame.right && box.top >= frame.top
+          && box.height > frame.height * .35 && box.bottom < frame.top + frame.height * .85;
+      });
+      assert(visible, `the whole stand must be visible above the notes at ${viewport.width}px`);
+    }
+    await page.locator(t("vt-home-shisha-skip")).tap();
+    assert.equal(await page.evaluate(() => window.homeNight), false);
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-three-card-and-tokyo-dialog", async (page) => {

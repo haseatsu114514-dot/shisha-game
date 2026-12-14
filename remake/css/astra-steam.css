@@ -120,8 +120,8 @@
 .vtc[data-step="dodge"] :is(.dodge-world-sky, .dodge-mental) { opacity: .22; }
 .vtc[data-step="dodge"] .dodge-mist { display: none; }
 .vtc[data-step="dodge"] .dodge-hajime-bg {
-  opacity: .67;
-  filter: none;
+  opacity: .60;
+  filter: url(#astra-hajime-edge);
 }
 .vtc[data-step="dodge"] .dodge-hajime-bg img {
   top: 6%;
@@ -207,11 +207,70 @@
 }
 .vtc[data-step="dodge"] .dodge-action { pointer-events: auto; }
 
-/* アタック解放時だけ、スティックの中心の高さを保って左の空きに収める。 */
-.vtc[data-step="dodge"] .vtc-dodge-input:has(.dodge-slash[data-locked=false]) .dodge-pad {
-  --pad-original: min(23 * var(--u), var(--cp) - var(--low) - 2 * var(--u));
-  --pad-size: calc(100% - 2 * var(--edge) - 2 * var(--action-size) - 1.6 * var(--u));
-  width: var(--pad-size);
-  bottom: calc(var(--low) + var(--pad-original) / 2);
-  translate: 0 50%;
+/* 盤の寸法・スティックの中心高を全配置で固定。ヘルプと同じ段で切り替える。 */
+.vtc[data-step="dodge"] .vtc-dodge-input {
+  --center: calc(var(--low) + var(--action-size) + .3 * var(--u));
+  --side: calc(1.4 * var(--u));
+  --reach: calc(9.25 * var(--u));
+}
+.astra-layouts {
+  position:absolute; left:var(--side); bottom:calc(var(--astra-end) - var(--safe-b) - 4.8 * var(--u));
+  display:flex; gap:calc(.4 * var(--u)); height:calc(4.4 * var(--u));
+  padding:calc(.3 * var(--u)); border:1px solid #f9d69e35; border-radius:9em;
+  background:#221a2c; pointer-events:auto;
+}
+.astra-layouts button {
+  background:none; color:#d2c8d9; border:0; border-radius:9em;
+  min-width:calc(8 * var(--u)); padding:0 calc(1.25 * var(--u));
+  font:700 calc(1.42 * var(--u))/1 var(--font); touch-action:manipulation; cursor:pointer;
+}
+.astra-layouts button[aria-pressed=true] {
+  color:#291a1d; background:linear-gradient(#ffe7b7,#f1b864); box-shadow:0 0 var(--u) #ffb95133;
+}
+.vtc[data-step="dodge"] .vtc-dodge-input .dodge-pad {
+  width:calc(17.6 * var(--u)); bottom:var(--center); translate:0 50%; left:var(--side);
+}
+.vtc[data-step="dodge"] .dodge-pad .dodge-knob {
+  width:28%; height:28%; left:36%; top:36%; pointer-events:none;
+  background:radial-gradient(circle at 45% 30%,#72606a,#372b3a 72%);
+  box-shadow:inset 0 1px 3px #ffe9bd88,0 3px 8px #120d1eaa;
+}
+.vtc[data-step="dodge"] .dodge-knob::after { inset:35%; background:#ffdea2; }
+.vtc[data-step="dodge"] .dodge-pad.held .dodge-knob { border-color:#ffe1a3; box-shadow:0 0 var(--u) #ffb251bb; }
+.vtc[data-step="dodge"] .vtc-dodge-input .dodge-action {
+  --offset: var(--side);
+  --rise: calc(5 * var(--u));
+  width:calc(8.6 * var(--u)); right:var(--offset);
+  bottom:calc(var(--center) + var(--rise)); translate:0 50%;
+  touch-action:none;
+}
+.vtc[data-step="dodge"] .vtc-dodge-input .dodge-refresh { --rise:calc(-5 * var(--u)); }
+.vtc[data-step="dodge"] .vtc-dodge-input .dodge-slash {
+  --offset:var(--reach); --rise:0px; width:calc(9.65 * var(--u)); color:#ffdda1;
+  box-shadow:0 0 0 1px #f5bc6eaa, var(--vt-pad-shadow);
+}
+.vtc[data-step="dodge"] .vtc-dodge-input .dodge-action:active:not(:disabled) { filter:brightness(1.35); }
+.vtc[data-step="dodge"] .vtc-dodge-input[data-layout=mirror] .dodge-pad { right:var(--side); left:auto; }
+.vtc[data-step="dodge"] .vtc-dodge-input[data-layout=mirror] .dodge-action { left:var(--offset); right:auto; }
+
+/* 縦並びではボタンの横幅を広げ、右端から同じ距離で3つを押せる。 */
+.vtc[data-step="dodge"] .vtc-dodge-input[data-layout=rows] .dodge-action {
+  --row: max(44px, calc(var(--action-size) * .57));
+  --offset: var(--side);
+  width:calc(16.7 * var(--u)); height:var(--row); border-radius:var(--row);
+  grid-template-columns:32% 1fr; align-items:center;
+  padding-inline:calc(1.1 * var(--u)); background:linear-gradient(#554454,#302638);
+  border:1px solid #ffd89e70;
+}
+.vtc[data-step="dodge"] .vtc-dodge-input[data-layout=rows] .dodge-precision { --rise:calc(var(--row) + .8 * var(--u)); }
+.vtc[data-step="dodge"] .vtc-dodge-input[data-layout=rows] .dodge-refresh { --rise:calc(-1 * var(--row) - .8 * var(--u)); }
+.vtc-dodge-input[data-layout=rows] .dodge-action::before { display:none; }
+.vtc-dodge-input[data-layout=rows] .dodge-action .vtc-dodge-icon { width:80%; }
+.vtc-dodge-input[data-layout=rows] .dodge-action .refresh-copy { font-size:calc(1.48 * var(--u)); }
+.vtc[data-step="dodge"] .vtc-dodge-input:not([data-layout=rows]) .dodge-refresh .refresh-copy {
+  letter-spacing:-.055em; translate:0 -.24em; scale:.9 1;
+}
+.vtc[data-step="dodge"] .vtc-dodge-icon .action-recharge:not(:empty) {
+  inset:23% auto auto 50%; border-radius:1em; padding:.15em .45em;
+  background:#20172bf2; white-space:nowrap;
 }
