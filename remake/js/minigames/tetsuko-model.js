@@ -659,7 +659,7 @@ const ACTIONS = {
     const food = sasami ? "ほぐしたささみ" : "カリカリ";
     const bite = sasami ? "ひと切れずつ、ささみを舌で拾っている。" : "てつこは、ゆっくり食べはじめた。";
     const steps = [
-      { text: food + "を、小皿に少しだけ出す。", face: "normal", pose: "sit", spot: session.cat.inside ? "bench" : session.cat.spot, fx: "treat", pop: "！" },
+      { text: "小皿に" + food + "を少しだけ出す。", face: "normal", pose: "sit", spot: session.cat.inside ? "bench" : session.cat.spot, fx: "treat", pop: "！" },
       { text: "てつこが近づいてきて、匂いを確かめている。", face: "serious", pose: "low", spot: "floor", fx: "treat", art: "crouch", pop: "くんくん" },
       { text: bite, face: "smile", pose: "low", spot: "floor", fx: "treat", art: "crouch", pop: sasami ? "はむっ" : "かりかり" },
     ];
