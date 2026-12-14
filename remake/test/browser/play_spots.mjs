@@ -151,7 +151,8 @@ async function returnFromTable(page) {
   await page.locator(t("trpg-replay-save-question")).waitFor();
   await hit(page, "trpg-replay-save-no");
   await hit(page, "trpg-finish");
-  await hit(page, "trpg-reflect-good");
+  await page.locator(t("trpg-team-growth")).waitFor();
+  assert.equal(await page.locator('[data-test^="trpg-reflect-"]').count(), 0);
 }
 async function checkpoint(page) {
   assert(await page.evaluate(async () => (await import("./js/core/state.js")).save()));

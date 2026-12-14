@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { rerollOdds } from "../../js/trpg/feedback.js";
 
 /** 画面の外にある調査地点は、実際の範囲ボタンで表示してから操作する。 */
 export async function revealTrpgSpot(page, selector) {
@@ -64,13 +65,34 @@ export async function waitForTrpgTable(page) {
   await page.locator('[data-test="trpg-next"]:visible, [data-test="trpg-start"]:visible').first().waitFor({ timeout: 30000 });
 }
 
+/** 小さい出目の札だけが残り、札の番号・確率は元のダイスに対応する。ゾロ目ならどちらも選べる。 */
+export async function assertTrpgRerolls(page, inShow = true) {
+  const { dice, bonus } = await page.evaluate(() => window.__trpg?.snapshot?.().pending ?? {
+    dice: [...document.querySelectorAll(".trpg-rs-eq-num")].map(n => Number(n.textContent)),
+    bonus: Number(document.querySelector(".trpg-rs-eq-chip > b")?.textContent || 0),
+  });
+  assert.equal(dice.length, 2);
+  const prefix = inShow ? "trpg-show-reroll-" : "trpg-reroll-";
+  const indexes = [0, 1].filter(i => dice[i] <= dice[1 - i]);
+  const tests = indexes.map(i => prefix + i);
+  const cards = page.locator(`button[data-test^="${prefix}"]`);
+  assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(n => n.dataset.test)), tests);
+  for (const i of indexes) {
+    const text = await page.locator(`[data-test="${prefix}${i}"]`).innerText();
+    assert(text.includes(`${i + 1}個目（${dice[i]}）を振り直す`), text);
+    const odds = rerollOdds(dice, bonus, i);
+    assert(text.includes(odds.success ? `成功 約${odds.success}%` : `ひと手間以上 約${odds.mixed}%`), text);
+  }
+  return tests;
+}
+
 /**
  * 判定を振って、結果の窓（「物語を続ける」）が出るまで進める。
  * スキルはダイス劇場の中で選ぶ（2026-11-27 オーナー決定。横の本編も既定）: 助力を付けられる判定は、振ると劇場の幕の上で「スキルを使う？」、
  * 成功しなかった出目は、評価のあと劇場を閉じずに「振り直す？」。劇場を出せない時（動きを減らす設定）は、今までどおり窓の助力のチェックと結果の札で選ぶ。
- * support: 助力を借りる仲間の id。reroll: 1個目を振り直す。どちらも、選べなければ失敗にする（使えたかは判定の記録でも確かめる）。
+ * support: 助力を借りる仲間の id。reroll: 小さい目を振り直す。どちらも、選べなければ失敗にする（使えたかは判定の記録でも確かめる）。
  * 指定が無ければ使わずに進む（「使わずに振る」「このまま続ける」）。press(selector) で押し方を替えられる（既定はタッチなら tap、ほかは click）。
- * onChoice(kind) は、劇場の中で選ぶ札が出た時（kind は "aid"／"reroll"）、押す前に呼ぶ（札の見た目や中身を確かめる）。
+ * onChoice(kind, rerolls) は劇場の中で札を押す前に呼ぶ。kind は "aid"／"reroll"、rerolls は振り直せる札のID。
  * 戻り値: 劇場の中で選ぶ札が出たか { aid, reroll } と、結果の窓が出た時の判定（pending。試遊のページだけ）。
  */
 export async function rollTrpgCheck(page, { support = null, reroll = false, press = null, onChoice = null } = {}) {
@@ -85,17 +107,19 @@ export async function rollTrpgCheck(page, { support = null, reroll = false, pres
     const at = await page.evaluate(() => {
       const on = test => [...document.querySelectorAll(`[data-test="${test}"]`)].some(node => node.offsetParent !== null && !node.disabled);
       if (on("trpg-show-support")) return "aid";
-      if (on("trpg-show-reroll-0")) return "reroll";
+      if (on("trpg-show-reroll-0") || on("trpg-show-reroll-1")) return "reroll";
       return on("trpg-settle") && !document.querySelector(".trpg-roll-show") ? "settle" : "";
     });
     if (at === "settle") break;
-    if (at === "aid" || at === "reroll") { offered[at] = true; await onChoice?.(at); }
+    const choices = at === "reroll" ? await assertTrpgRerolls(page) : [];
+    if (at === "aid" || at === "reroll") { offered[at] = true; await onChoice?.(at, choices); }
     if (at === "aid") await push(support ? '[data-test="trpg-show-support"]' : '[data-test="trpg-show-nosupport"]');
-    else if (at === "reroll") await push(reroll ? '[data-test="trpg-show-reroll-0"]' : '[data-test="trpg-show-keep"]');
+    else if (at === "reroll") await push(reroll ? `[data-test="${choices[0]}"]` : '[data-test="trpg-show-keep"]');
     else await page.waitForTimeout(80);
   }
   if (reroll && !offered.reroll) { // 窓で選ぶ時（動きを減らす設定）
-    await push('[data-test="trpg-reroll-0"]');
+    const [target] = await assertTrpgRerolls(page, false);
+    await push(`[data-test="${target}"]`);
     await page.locator('[data-test="trpg-settle"]:not(:disabled)').waitFor();
   }
   if (support && !boxed && !offered.aid) throw new Error(`${support}'s aid was not offered`);

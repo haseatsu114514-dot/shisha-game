@@ -646,7 +646,13 @@ await suite("trpg-main", async run => {
     assert.deepEqual(await storageSnapshot(page), storageBeforeReading, "replay does not write storage");
     assert.match(await button(page, "trpg-club-rank").getAttribute("aria-label"), /実績 [3-6]。/);
     await assertFits(page, '[data-test="trpg-club-rank"]');
-    await hit(page, "trpg-reflect-hard"); await hit(page, "trpg-campaign-close");
+    const growth = button(page, "trpg-team-growth");
+    assert.match(await growth.textContent(), /TRPG経験値 ＋1.*全員の判定に＋1.*累計 1.*あと2卓/);
+    assert.equal(await growth.locator(".trpg-cast-face").count(), ending.trpg.cleared[id].participants.length);
+    assert.equal(await page.locator('.trpg-campaign .venue-host, [data-test^="trpg-reflect-"]').count(), 0);
+    await assertFits(page, '[data-test="trpg-team-growth"], [data-test="trpg-team-growth"] > *');
+    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-team-growth-" + label + ".png" });
+    await hit(page, "trpg-campaign-close");
     await page.waitForFunction(() => window.__trpgBarResult?.completed);
     await page.evaluate(async () => { const core = await import("./js/core/state.js"); core.load(); core.state.day = 5; core.state.slot = 1; });
     // TMX14 (owner 2026-11-11): a finished book can be played again on a later night.
@@ -671,6 +677,7 @@ await suite("trpg-main", async run => {
       assert.equal(await button(page, "trpg-replay-saved-status").textContent(), "リプレイは保存しませんでした。");
       assert.deepEqual(await storageSnapshot(page), beforeDecline, "Declining does not write a replay or save again");
       await hit(page, "trpg-finish");
+      assert.match(await growth.textContent(), /TRPG経験値 ＋1.*全員の判定に＋1.*累計 2.*あと1卓/);
       await hit(page, "trpg-bookshelf-open");
       assert.equal(await firstEntry.count(), 1);
       assert.equal(await button(page, "trpg-shelf-run-" + id + "-2").count(), 0);
@@ -699,6 +706,9 @@ await suite("trpg-main", async run => {
     assert.equal(await legacy.locator("button").count(), 0, "an old summary has no replay button");
     assert.equal(await legacy.locator("li", { hasText: "未記録" }).count(), 3, "an old summary does not earn tiers retroactively");
     await hit(page, "trpg-bookshelf-close");
+    await hit(page, "trpg-campaign-help");
+    assert.match(await button(page, "trpg-campaign-help-panel").textContent(), /TRPG経験値 2 · 全員の判定＋1/);
+    await hit(page, "trpg-campaign-help-close");
     const banner = button(page, "trpg-club-rank");
     assert.equal(await banner.getAttribute("data-rank"), "2");
     assert.equal(await banner.getAttribute("aria-label"), "部のランク 2、なじみの部。実績 6。次のランクまで あと10。はじめの役の成長点 ＋1");
@@ -709,9 +719,12 @@ await suite("trpg-main", async run => {
     await hit(page, "trpg-build"); await hit(page, "trpg-builder-advanced");
     assert.match(await button(page, "trpg-stat-points").textContent(), new RegExp("残り 0 点 · 合計 " + (ordinary.builder.points + 1) + " 点"),
       "the recommended sheet already spends the growth point");
-    await hit(page, "trpg-build-back"); await startTrpgStory(page); await lines(page); await roll(page);
+    await hit(page, "trpg-build-back"); await startTrpgStory(page); await lines(page); await declare(page);
+    assert.match(await button(page, "trpg-roll-chance").textContent(), /経験＋1/);
+    await rollTrpgCheck(page); await hit(page, "trpg-settle"); await lines(page);
     // A bookmark keeps the growth the table started with, so "continue" replays to the same numbers.
     assert.equal((await snapshot(page)).trpg.bookmark.growth, 1);
+    assert.equal((await snapshot(page)).trpg.bookmark.experience, 2);
   }, phone);
   await check("purchase-cancel-and-regular-fill", async page => {
     await prepare(page); await open(page); await hit(page, "trpg-buy-ordinary-cup");
