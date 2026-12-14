@@ -1,5 +1,6 @@
 // Real runPull/runCare and production thermal/leaf calculations; DOM, audio and clocks are controlled ports.
 import assert from "node:assert/strict";
+import * as rigPerformance from "../js/craft/rig-performance.js";
 import * as craftVersion from "../js/core/craft-version.js";
 import { HEAT_GRADES, replacementCoals } from "../js/craft/heat_logic.js";
 import { LESSON_TUNING } from "../js/core/growth-effects.js";
@@ -70,6 +71,7 @@ class Node {
   }
 }
 
+const FRAME_MS = 16;
 async function harness({ learned = false, noWobble = false, lessons = [], auto = null, tournament = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
@@ -105,10 +107,12 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
     "../core/craft-version.js": { ...craftVersion },
     "./flavor-life.js": life, "./coals.js": coals, "./temperature-model.js": model,
+    "./mix-impression.js": await import("../js/craft/mix-impression.js"),
     "./flavor-guide.js": { actualExpressionCard: () => "Recorded expression" },
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },
     "./effect-visual.js": { effectVisible: () => false, effectBadge: noop, effectLine: noop, senseExtra: () => 0, effectTier: () => 0 },
     "./water.js": water,
+    "./rig-performance.js": rigPerformance,
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
     "./audience.js": { audienceFor: () => [] },
@@ -140,7 +144,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
   const until = async predicate => {
     for (let step = 0; step < 4000; step++) {
       await flush(); if (predicate()) return;
-      now += 16; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));
+      now += FRAME_MS; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));
     }
     throw Error(`Native pull fixture did not reach the requested state: ${JSON.stringify({ now, frames: frames.size, button: find("pull-stop")?.disabled, pos: panel.querySelector(".pg-needle").dataset.pos, choosing: !!find("care-coal-0") })}`);
   };
@@ -208,6 +212,27 @@ const fresh = steamSeconds => {
   cs.steam = { score: 100, temp: model.temperatureBands(cs).ideal[0] + .0001 };
   return cs;
 };
+
+// 台の説明どおり、開始から同じ8コマ後の針を比較する。調整の針には効かない。
+async function needleAt(rig, round = 0) {
+  const h = await harness(), cs = fresh(480);
+  cs.equip.rig = rig;
+  if (round) cs.pull = { temp: model.temperatureBands(cs).center };
+  let pos;
+  await h.run(cs, round, round ? [.5] : [.5, .5], 1, { async beforePull(find, panel, advance) {
+    await advance(8 * FRAME_MS);
+    pos = Number(panel.querySelector(".pg-needle").dataset.pos);
+  } });
+  return pos;
+}
+const standardPos = await needleAt("home_rig_pro");
+assert(standardPos > 0);
+assert.equal(await needleAt(undefined), standardPos);
+assert.equal(await needleAt("stand_walnut"), standardPos);
+assert(Math.abs(await needleAt("stand_stainless") * 1.12 - standardPos) < .02);
+assert(Math.abs(await needleAt("stand_custom") * 1.10 - standardPos) < .02);
+assert.equal(await needleAt("stand_custom", 1), await needleAt("home_rig_pro", 1));
+console.log("PASS 台の操作感: 吸い出しの針だけ装備に応じてゆっくりになる");
 
 // 第3章の焼失経路。広い穴と蒸らしの乱数両端は共通。炭が全部早取りのケースと、
 // 4回被弾した状態で暴走マスを避けて焦げるケースを別々に通す。失敗状態は直接書かない。
@@ -310,6 +335,7 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   const after = model.temperatureBands(restored), snapshot = JSON.stringify(restored);
   assert.deepEqual(rounds.map(result => result.pulls), extra ? [2, 1, 3] : [2, 1, 1]);
   assert(rounds.every(result => result.inZone && !result.failed), "Every result is a recorded thermal success");
+  assert(rounds.every(result => Number.isFinite(result.impression?.sourness)), "Each actual stage keeps its own lemon impression");
   assert.equal(h.metrics.results, 3);
   assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
   if (extra) {

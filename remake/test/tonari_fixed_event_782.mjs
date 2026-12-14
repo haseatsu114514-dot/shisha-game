@@ -1,5 +1,6 @@
 // Actual chapter schedule, night runner, access/people and calendar; controlled UI/VN/stats ports.
 // Does not certify real browser, touchscreen, pixels or disk SAVE/LOAD.
+import { pickHomeRigId } from '../js/core/home-rig-pick.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -15,6 +16,7 @@ const tonari={id:'tonari',kind:'tonari',label:'tonari',face:'sumi'};
 const other={id:'other',kind:'spot'};
 const noop=()=>{};
 const ports={
+ pickHomeRigId,
  state,TOURNAMENT_DAY:14,chapterDay:s=>s.day,atChapterFinalDay:s=>s.day>=14,save:()=>saved.push(JSON.stringify(state)),flag:k=>!!state.flags[k],setFlag:k=>{state.flags[k]=true;},
  DB:{dialogues:{},characters:{},lime:[]},CRAFT_STEPS:[],SE:{},displayName:id=>id,el:noop,
  playTsumugiStory:async day=>{state.flags[day===11?'_tsumugi_contest_submitted':'_tsumugi_contest_eve']=true;},

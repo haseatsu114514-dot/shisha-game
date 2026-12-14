@@ -527,6 +527,10 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（俺の癖、ひとつずつ先生がいるんだ）"
+          },
+          {
+            "type": "note",
+            "note_id": "recipe_scene_my_own_bowl"
           }
         ]
       }
@@ -1026,6 +1030,10 @@
         {
           "type": "hide_portrait",
           "char_id": "hajime"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_night_of_liars"
         }
       ],
       "comment": "章題「嘘つきたちの夜」の三人場面。綾取の見栄、ましろの平気なふり、はじめの強がりを一部明かす。はじめの味覚回復は別の生活場面でましろと積み重ねる。任意の前夜デートはch3_dates。",
@@ -2632,6 +2640,10 @@
           "speaker": "",
           "face": "",
           "text": "綾取とましろは、駅の改札の前まで来て、同じように手を振った。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_half_each_on_monday"
         }
       ],
       "branches": {

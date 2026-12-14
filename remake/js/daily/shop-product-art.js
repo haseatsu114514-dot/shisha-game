@@ -7,8 +7,13 @@ import { NEW_FLAVOR_ART } from "./shop-art-new-flavors.js";
 import { FLAVOR_CARTONS_3287_ART } from "./shop-art-flavor-cartons-3287.js";
 import { CHARACTER_FLAVOR_ART } from "./shop-art-character-flavors.js";
 import { MAKER_REORG_ART } from "./shop-art-maker-reorg.js";
+import { AF_MASTER_ART } from "./shop-art-af-master.js";
+import { DOBAJ_ART } from "./shop-art-dobaj.js";
+import { AFSAHR_ART } from "./shop-art-afsahr.js";
+import { FORCEFECT_ART } from "./shop-art-forcefect.js";
+import { FUWARI_ART } from "./shop-art-fuwari.js";
 
-export const generatedFlavorArt = id => MAKER_REORG_ART[id] || AF_VANILLA_ART[id] || SHOP_ART[id] || REMAINING_SHOP_ART[id] || LIMITED_FLAVOR_ART[id]
+export const generatedFlavorArt = id => AF_MASTER_ART[id] || DOBAJ_ART[id] || AFSAHR_ART[id] || FORCEFECT_ART[id] || FUWARI_ART[id] || MAKER_REORG_ART[id] || AF_VANILLA_ART[id] || SHOP_ART[id] || REMAINING_SHOP_ART[id] || LIMITED_FLAVOR_ART[id]
   || NEW_FLAVOR_ART[id] || CHARACTER_FLAVOR_ART[id] || FLAVOR_CARTONS_3287_ART[id];
 
 // 商品の絵だけを切り出し、生成パッケージには余白を付ける。

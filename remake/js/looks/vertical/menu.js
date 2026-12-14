@@ -111,7 +111,11 @@ export function createMenuScene(frame) {
         return el(`button.vt-choice${(button.primary || button.classList?.contains("primary")) ? ".primary" : ""}`, {
           type: "button", style: { "--i": String(index) }, "aria-disabled": usable(button) ? null : "true",
           dataset: { index: String(index), test: `vt-${test || `option-${index}`}`, ...(fresh ? { new: "story" } : {}) },
-        }, [el("i"), el("span", [el("b", { text: label }, fresh ? [el("em.vt-choice-new", { text: "新しい話" })] : []), sub ? el("small", { text: sub }) : null])]);
+        }, [el("i"), el("span", [
+          el("b", { text: label }, fresh ? [el("em.vt-choice-new", { text: "新しい話" })] : []),
+          button.badge ? el("strong.vt-choice-badge", { text: button.badge }) : null,
+          sub ? el("small", { text: sub }) : null,
+        ])]);
       }));
       renderPick();
     }

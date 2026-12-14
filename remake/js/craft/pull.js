@@ -3,6 +3,7 @@ import { computeShisha } from "./score.js";
 import { faceIconUrl } from "../core/data.js";
 import { audienceFor } from "./audience.js";
 import { craftContext } from "./context.js";
+import { rigPerformance } from "./rig-performance.js";
 import { state } from "../core/state.js";
 import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLesson, growthCritical, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 // 吸い出し（CLAUDE.md: 最低2回・3回までは無傷・それ以上は葉が痩せる。やめ時は自分で選ぶ）
@@ -36,6 +37,7 @@ import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullR
 import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
+import { captureImpression, mixFinishLine } from "./mix-impression.js";
 import { actualExpressionCard } from "./flavor-guide.js";
 import { createCraftClock } from "./clock.js";
 import { effectVisible, effectBadge, effectLine, effectTier } from "./effect-visual.js";
@@ -244,6 +246,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     el("ul", [el("li", [el("b", { text: "技" }), el("span", { text: "技術でゲージがゆっくり" })])]),
   ]));
   const concentration = mode.focus(cs);
+  // 調整中は時間経過で炭が冷めるので、台で針をゆっくりにするのは吸い出しだけ。
+  const rigBonus = mode.store === "pull" ? rigPerformance(cs.equip?.rig).pullPeriodPct : 0;
+  const rigFactor = 1 + rigBonus / 100;
   // 疲れが付くと途中から針が速く、成功帯が狭くなるので、毎回計算し直す。
   const slowNow = () => skill.slow(cs) * concentration.slow;
   const basePeriod = tutorial ? PULL_TUNING.lessonPeriod : PULL_TUNING.period; // レッスンは今までの速さ（1.5秒×1.3）
@@ -386,6 +391,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 暴走マスの知らせは、マスが決まった時（狙いの帯を出す時）に数秒だけ出す（ずっとは出さない。2026-12-09 オーナー指示）
   const runawayAlert = steamHits ? el("div.pull-runaway-alert", { role: "status", hidden: true, dataset: { test: "pull-runaway-alert" } }) : null;
   const play = el("div.pull-play", [runawayAlert, dialRow, effectLine("technique", "技", "技術でゲージがゆっくり"), summary, controls]);
+  if (rigBonus) play.dataset.rigBonus = String(rigBonus);
   if (steamHits) { play.dataset.runawayDesign = design; play.dataset.runawayHits = steamHits; }
   play.setAttribute("aria-label", "左の下げ吸いで温度を下げ、中央でキープ、右の上げ吸いで温度を上げる");
   const main = el("div.pull-main", [play]);
@@ -520,7 +526,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (!gameClock.onPauseChange) raf = requestAnimationFrame(loop);
       return;
     }
-    const next = pos + dir * Math.min(dt * 2 / period, maxNeedleStep);
+    const next = pos + dir * Math.min(dt * 2 / period, maxNeedleStep) / rigFactor;
     // コマ落ちで虹の目盛りを飛び越えた時も、針が星のところを通るようにする。
     if (rainbowStop && Math.min(pos, next) < rainbowStop.from && Math.max(pos, next) > rainbowStop.to) {
       pos = rainbowStop.center;
@@ -1260,7 +1266,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (mode.store === "pull") { cs.pullDone = true; recordNaruFinish(cs, bands, { automatic: !!autoSkill() }); refreshBench(); }
     tickerSay(text.ticker);
     const summary = [review?.()].filter(Boolean);
-    await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`, ...(cs.mixInfo?.ngReasons || [])], holdUntilExit: holdFailedResult });
+    await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`], holdUntilExit: holdFailedResult });
     return true;
   }
 
@@ -1273,6 +1279,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.pull.optimalWidth = bands.optimal[1] - bands.optimal[0];
   }
   delete cs.pullRankLive;
+  const impression = captureImpression(cs, cs[mode.store]);
+  if (impression) cs[mode.store].impression = impression;
   const attackLine = attack
     ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
   if (attack) {
@@ -1303,7 +1311,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         ...(naruFinished ? ["焼き際を見極めた。仕上げの評価に小さな手応え"] : []),
         inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
-        ...(cs.mixInfo?.ngReasons || []),
         `${pulls}回吸った`,
       ],
     });
@@ -1319,7 +1326,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   await resultCard(panel, {
     title: `${mode.title} 結果`,
     summary: [keptWord, `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`,
-      ...handback, attackLine, review?.()].filter(Boolean),
+      ...handback, mixFinishLine(cs), attackLine, review?.()].filter(Boolean),
     lines: [
       ...(handback.length ? [] : [outcome]),
       tasteCard,

@@ -16,9 +16,9 @@ export function mixTaste(mix, catalog = DB.flavorById) {
   const tags = [natural >= 4 ? "自然な甘い香り" : null, confection >= 4 ? "お菓子の香り" : null,
     cooling >= 2 || refreshing >= 5 ? "後味すっきり" : body >= 6 ? "余韻どっしり" : "軽い余韻"].filter(Boolean);
   if (cooling >= 5) tags.push("清涼感強め");
-  let detail = `${name}の香りが中心。${tags.join("、")}の一服になりそう。`;
+  let detail = `${name}${entries.length === 1 ? "の一台" : "を使った配合"}。${tags.join("、")}の一服になりそう。`;
   const mint = (mix?.mint || 0) / total;
-  if (main === "double_apple" && mint > 0 && mint <= .35) detail = "アニスの甘く濃い香りに、ミントの涼しい後味。";
-  else if (mint > .45 && entries.length > 1) detail = "ミントの清涼感が前に出て、他の葉の香りは控えめ。";
+  if (main === "double_apple" && mint > 0 && mint <= .35) detail = "アニスの香りに、ミントがどう重なるかな。";
+  else if (mint > .45 && entries.length > 1) detail = "ミントの清涼感が前に出るかな。ほかの香りも探してみよう。";
   return { headline: `${name}が主役`, detail, tags };
 }

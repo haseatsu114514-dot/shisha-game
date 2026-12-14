@@ -1,4 +1,5 @@
 // 確率の境界と、実際の日常進行（キャンセル・0体力・休養・初回半日・再発全日・大会当日）を確認。
+import { pickHomeRigId } from "../js/core/home-rig-pick.js";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
@@ -29,6 +30,7 @@ const context = vm.createContext({ Math: math, Set, Map, Promise, console, setTi
 const noop = () => {}, elem = () => ({ classList: { add: noop, remove: noop, contains: () => false }, remove: noop });
 const db = { dialogues: {}, statusTexts: {}, lime: [] };
 const values = {
+  "home-rig-pick.js": { pickHomeRigId },
   "stamina-guide.js": { needsLowStaminaPrompt: () => false, showLowStamina: noop },
   "ramune.js": { giveRamune, RAMUNE },
   "growth-respec.js": { syncRespecOpportunity() {}, closeRespecOpportunity() {} },

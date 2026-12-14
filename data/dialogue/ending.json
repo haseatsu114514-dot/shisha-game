@@ -1542,7 +1542,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "昨日は満席。おとといは、雨宿りに来たなるが一人。"
+          "text": "昨日は満席。おとといは、雨宿りの客が一人。"
         },
         {
           "speaker": "",
@@ -1589,7 +1589,7 @@
         {
           "speaker": "minto",
           "face": "normal",
-          "text": "はじめくん、聞いて！　みんと、今月の人気投票、二位だったの！"
+          "text": "はじめくん、聞いて！ みんと、今月の人気投票、二位だったの！"
         },
         {
           "speaker": "hajime",
@@ -1604,38 +1604,33 @@
         {
           "speaker": "",
           "face": "",
-          "text": "なるは地元でKEMURIYAをやりながら、お菓子のフレーバーを開発してる。",
+          "text": "なるは、今もシーシャを続けてるのか分からない。噂では、パティシエとして活躍してるらしい。",
           "cue": "sweets"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "おとといも、雨がやむまで新作のマドレーヌを俺に吸わせてた。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "あ、これ。貝殻の、ふちのとこだ"
-        },
-        {
-          "speaker": "naru",
-          "face": "normal",
-          "text": "……わかるか"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "うん。ちょっと焦げてて、かりっとしてるとこ"
-        },
-        {
-          "speaker": "naru",
-          "face": "normal",
-          "text": "……半年かかったんだぞ。その、ふちのとこだけで"
+          "text": "少し前、常連さんが差し入れてくれたマドレーヌが、なるの焼いたやつだった。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "なるは上機嫌で、傘を忘れて帰った。"
+          "text": "ひと口かじったら、貝殻のふちが、ちょっと焦げてて、かりっとしてる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "その人が店先で「ふちが香ばしいですね」と褒めたら、ぶっきらぼうに返されたらしい。"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "……わかるか。半年かかったんだ。その、ふちのとこだけで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あの顔が、目に浮かぶ。たぶん、ちょっと上機嫌だったはずだ。"
         },
         {
           "speaker": "",
@@ -1750,6 +1745,192 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "いらっしゃいませ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_rio",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんは海外メーカーで、新しい香りを決める側になったらしい。",
+          "cue": "magazine"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "この前届いた業界誌に、「問屋街の魔女」として載っていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "新作のブルーベリーの説明には、「日本の小さな店で吸われ方を教わった」とある。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "その記事を切り抜いて、黒板の横に貼っておいた。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_ageha",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あげははMELTY PUFFを自分の店にして、今は県内に二店舗あるらしい。",
+          "cue": "manual"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スマホにつけていた温度のメモが、そのまま新人向けのマニュアルになったって聞いた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "LIMEで表紙の写真が届いた。ギャル文字で「バイブスの取説」って書いてある。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "ハジメっち、これ読める？ うちは読めない笑"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_samechan",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "サメちゃんの店で月に一度やっていたサメ映画の上映会が、すっかり名物になったらしい。",
+          "cue": "film"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ついに自主制作の短編まで撮ったそうだ。主演はコロちゃん、監督・脚本・声はサメちゃん。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "小さな映画祭で賞をとって、記念上映の招待状が届いた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "裏に小さく、「怖い場面は、わしも目をつぶって撮った」と書いてあった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_hiyori",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ひよりさんが、斧投げの大会で表彰台に上ったらしい。",
+          "cue": "axe"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "地元のニュースに、投げる瞬間の全力の笑顔が載っていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "インタビューでは、なぜか物憂げに「的が、私を呼んでいたの……」と答えていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "記事の写真とコメントを見比べて、カウンターで思わず笑ってしまった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_mashiro",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "tonariと同じように、東京のmukaiはましろが引き継いだらしい。",
+          "cue": "mukai"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜は重い葉、昼はスターサインティーとブロンドの組み合わせが評判だとか。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「シガーマン」の名前はいまだに大柄な男だと思われている。届いた手紙の最後に、こうあった。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "シガーマンって人、まだ見つからないんだよね……"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_noor",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ヌールさんはガイドのデスクから独立して、自分の砂漠ツアー会社を始めたらしい。",
+          "cue": "desert"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "日本からのお客さんが一番多い。ツアーの最後は、カフェ・オアシスでお父さんのダブルアップル。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "たまにかかってくるテレビ電話の向こうは、いつも眩しい砂丘だ。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "ハジメ、今日の砂は、いい線だよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_tsumugi_extra",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "会場の奥に、猫じゃない絵が一枚だけあった。炭を置く手の絵で、題名はない。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……あの頃の「次のページ」です。それだけ、非売品なので"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_minto_extra",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そのあと、お店のじゃない方のLIMEに、栞さんから一通だけ届いた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「店のみんとは、今日も頑張りました」。それだけ読んで、少し笑った。"
         }
       ]
     }

@@ -21,7 +21,7 @@ import { shurabaBgm, STORY_BGM } from "../core/story-audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { selectStoryEnding } from "../core/story-routes.js";
 import { playStaffRoll } from "../scenes/staff-roll.js";
-import { playTenYears } from "../scenes/ten-years.js";
+import { playTenYears, buildTenYearsLines } from "../scenes/ten-years.js";
 import { playResult } from "../scenes/result.js";
 import { chapterGrowthChart } from "../daily/status.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -107,10 +107,22 @@ function hud() {
 const card = createChapterCard({ hud, screen: "ch5", test, heading: "第五章 ／ 機械仕掛けの神", menuButton });
 
 const TSUMUGI_OSHI_SCENE = "ch5_tsumugi_oshi";
+// 十年後の交際相手別追加分（#5366）。state.lovers がちょうど1人の時だけ、その1人の分を差し込む。なるは全員共通のまま。
+const TEN_YEARS_LOVERS = Object.freeze({
+  rio: { dialogue: "ending_ten_years_rio" },
+  ageha: { dialogue: "ending_ten_years_ageha" },
+  samechan: { dialogue: "ending_ten_years_samechan" },
+  hiyori: { dialogue: "ending_ten_years_hiyori" },
+  mashiro: { dialogue: "ending_ten_years_mashiro" },
+  noor: { dialogue: "ending_ten_years_noor" },
+  tsumugi: { dialogue: "ending_ten_years_tsumugi_extra", afterCue: "gallery" },
+  minto: { dialogue: "ending_ten_years_minto_extra", afterCue: "mint" },
+});
 
 /** 必要な台本をすべて確認してから DB に公開する。欠けていれば状態を進めない。 */
 async function loadDialogues() {
-  const files = { ...CH5_SCENE_FILES, ending: [...CH5_SCENE_FILES.ending, "ending_ten_years"],
+  const files = { ...CH5_SCENE_FILES,
+    ending: [...CH5_SCENE_FILES.ending, "ending_ten_years", ...Object.values(TEN_YEARS_LOVERS).map(entry => entry.dialogue)],
     ch5_shops: [TSUMUGI_OSHI_SCENE,
       "ch5_naru_bond_finale", "ch5_kumicho_bond_finale", "ch5_kuraudo_bond_finale"] };
   const groups = await Promise.all(Object.entries(files).map(async ([file, ids]) => [ids, await readDialogues(file, ids)]));
@@ -662,6 +674,16 @@ function backToTitle() {
   location.reload();
 }
 
+/** 十年後の差し込み分。既存の後日談と同じく、交際相手がちょうど1人の時だけ返す。 */
+function tenYearsExtras(value) {
+  const lovers = [...new Set(value?.lovers || [])].filter(id => Object.hasOwn(TEN_YEARS_LOVERS, id));
+  if (lovers.length !== 1) return null;
+  const entry = TEN_YEARS_LOVERS[lovers[0]];
+  const lines = DB.dialogues[entry.dialogue]?.lines;
+  if (!lines?.length) return null;
+  return entry.afterCue ? { afterCue: { [entry.afterCue]: lines } } : { episode: lines };
+}
+
 /** 話し直しがすべて終わってから十年後へ。スタッフロールだけを見直した場合は従来のリザルトへ。 */
 async function showResult(owner, { toTitle = true } = {}) {
   hud();
@@ -670,7 +692,8 @@ async function showResult(owner, { toTitle = true } = {}) {
   const match = { won: progress.won, tally: tally?.total || null };
   if (progress.tenYears !== undefined) {
     playBgm(STORY_BGM.ending);
-    await playTenYears(DB.dialogues.ending_ten_years.lines, {
+    const lines = buildTenYearsLines(DB.dialogues.ending_ten_years.lines, tenYearsExtras(state));
+    await playTenYears(lines, {
       start: progress.tenYears, current: () => current(owner),
       bookmark: index => { progress.tenYears = index; save({ quiet: true }); },
     });

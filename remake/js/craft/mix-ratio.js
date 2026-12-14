@@ -1,5 +1,5 @@
 // 配合の比率（#638 オーナー依頼「今の比率も出したい。フレーバーのグラム数ではなく」）。
-// 表示用。判定（黄金比など）には使わない。整数%に丸め、合計がちょうど100になるよう最大剰余法でそろえる。
+// mixPercents は表示用。判定（黄金比など）には使わない。整数%に丸め、合計がちょうど100になるよう最大剰余法でそろえる。
 
 /** { id: g } → { id: % }。0g の葉は 0。合計0gなら全部 0 */
 export function mixPercents(mix = {}) {
@@ -12,4 +12,17 @@ export function mixPercents(mix = {}) {
   raw.map(([id, r], i) => [id, r - Math.floor(r), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2])
     .forEach(([id, frac]) => { if (rest > 0 && frac > 0) { out[id] += 1; rest -= 1; } });
   return out;
+}
+
+/** レシピの目安を整数gに直す。端数は大きい順、同じなら葉の記載順に1gずつ。 */
+export function recipeGrams(families, ratio, grams) {
+  const weights = families.map((id, i) => ratio ? ratio[id] : i === 0 ? 2 : 1);
+  if (!weights.length || weights.some(w => !Number.isFinite(w) || w <= 0)) return null;
+  const total = weights.reduce((a, b) => a + b, 0);
+  const raw = weights.map(w => grams * w / total);
+  const parts = raw.map(Math.floor);
+  const left = grams - parts.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - parts[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .slice(0, left).forEach(([, i]) => { parts[i]++; });
+  return parts;
 }

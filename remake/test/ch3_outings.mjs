@@ -246,7 +246,8 @@ function nextWindow(value) {
   assert.deepEqual(Object.keys(byId).sort(), [...OUTING_DIALOGUE_IDS].sort());
   for (const dialogue of data.dialogues) {
     const lines = [...dialogue.lines, ...Object.values(dialogue.branches || {}).flat()];
-    assert(lines.every(line => !line.type || ["condition", "choice", "sfx"].includes(line.type)),
+    assert(lines.every(line => !line.type || ["condition", "choice", "sfx"].includes(line.type)
+      || (dialogue.dialogue_id === "ch3_outing_enmaku_visit" && line.type === "note" && line.note_id === "recipe_scene_can_on_the_shelf")),
       `${dialogue.dialogue_id}: no reward/meeting control lines`);
     assert(!lines.some(line => line.type === "set_flag" || line.type === "apply"));
   }

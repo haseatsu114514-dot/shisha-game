@@ -462,6 +462,10 @@
           "flag": "_lime_contact_kuraudo",
           "next_true": "",
           "next_false": "lime_exchange"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_kuraudo_yes"
         }
       ],
       "branches": {

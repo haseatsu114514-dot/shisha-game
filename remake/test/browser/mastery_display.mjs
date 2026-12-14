@@ -64,7 +64,7 @@ await suite('mastery-display', async check => {
  },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
  await check('shared-family-and-art-fallback', async page => {
   let broken = 0;
-  await page.route(url => url.pathname.endsWith('/img/shop/heaven10/lemon.webp'), route => {
+  await page.route(url => url.pathname.endsWith('/img/shop/af-master/lemon.webp'), route => {
    broken++;
    return route.fulfill({ contentType: 'image/webp', body: 'broken image' });
   });

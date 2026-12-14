@@ -2001,6 +2001,10 @@
         {
           "speaker": "",
           "text": "針が盤の端へ届くまで、誰も次の曲を頼まなかった。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_until_the_song_ends"
         }
       ]
     },

@@ -2335,6 +2335,10 @@
           "speaker": "",
           "face": "",
           "text": "凛想さんはもう一枚にも同じ名前を書いた。一枚ずつ、俺と彼女の財布にしまった。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_before_the_gate"
         }
       ]
     },
