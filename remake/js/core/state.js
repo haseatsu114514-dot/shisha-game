@@ -2,8 +2,6 @@
 // 旧版と localStorage を共有しないよう、キーはリメイク専用。
 // 状態の形を変えたら SCHEMA を上げ、migrate() に1段足す（互換コードはここだけに置く）。
 
-import { DB } from "./data.js";
-import { restoreSocialRecipes } from "./recipe-book.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
 import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
@@ -14,6 +12,10 @@ import { scanAwards } from "./awards.js";
 import { LEGACY_STARTER_HIDANE, STARTER_FLAG } from "./growth-starter.js";
 import { captureChapterStart, captureUnrecordedChapterStart, isChapterStart } from "./chapter-save.js";
 import { SUMI_RIG, closeSumiRigLoan, isOwnedRig } from "./home-rig-pick.js";
+// data.js は home-rig-pick 経由で先に読み込まれる前提で、import の並びはこの順を保つ
+// （VM 検査のモジュールリンクが data.js の二重解決で失敗するため、先頭へ戻さない）。
+import { DB } from "./data.js";
+import { restoreSocialRecipes } from "./recipe-book.js";
 
 export const SAVE_KEY = "suien_remake_save";
 export const CONFIG_KEY = "suien_remake_config";
