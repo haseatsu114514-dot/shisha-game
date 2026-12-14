@@ -2935,9 +2935,9 @@ await suite("look_vertical", async (check) => {
         await page.evaluate(async () => (await import("./js/core/ui.js")).toast("なる「……っし、出した。お前は？」", { ms: 3200 }));
         const notice = page.locator(".vt-notice").filter({ hasText: "お前は？" });
         await notice.waitFor();
-        const meter = await page.locator(".vtc-rank-meter").boundingBox();
+        const meter = await page.locator(".vtc-rank").boundingBox();
         const card = await notice.boundingBox();
-        assert(meter?.width > 0 && card.x + card.width <= meter.x, "Naru's whole notice fits beside the visible rank meter");
+        assert(meter?.width > 0 && card.x + card.width <= meter.x, "Naru's whole notice fits beside the visible rank");
         assert(await notice.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
       }
       await page.locator(".vtc-pull-dial .vtc-pull-pointer").waitFor();

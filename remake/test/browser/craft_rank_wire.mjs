@@ -197,11 +197,13 @@ await suite('craft-rank-wire', async check => {
       window.steamCheck = { cs, penalty: STEAM_TUNING.hitPenalty };
       void runSteamDodge(cs);
     });
-    await page.locator('.vtc-rank-meter').waitFor();
+    await page.locator('.vtc-rank-box').waitFor();
     const readings = await page.evaluate(() => new Promise(resolve => {
       const source = document.querySelector('.craft-rank-meter i');
-      const portrait = document.querySelector('.vtc-rank-meter i');
+      const portraitBox = document.querySelector('.vtc-rank-box');
       const read = bar => parseFloat(bar.style.width);
+      // #5350: 縦画面は横ゲージを出さず、同じ量をランクの字の染め上げ（data-fill=0..1）で表す。
+      const readPortrait = () => parseFloat(portraitBox.dataset.fill) * 100;
       const start = read(source);
       let before = start;
       let hit;
@@ -210,16 +212,16 @@ await suite('craft-rank-wire', async check => {
         // The live hit count is published with the source rank update, independently of the hit animation.
         if (!hit && window.steamCheck.cs.steamLive?.hits > 0) hit = { before, after };
         before = after;
-        if (!hit || read(portrait) !== hit.after) return;
+        if (!hit || Math.abs(readPortrait() - hit.after) > .001) return;
         observer.disconnect();
-        resolve({ start, ...hit, portrait: read(portrait), grade: document.querySelector('.vtc-rank').getAttribute('aria-label'), sourceGrade: document.querySelector('.craft-rank').dataset.grade });
+        resolve({ start, ...hit, portrait: readPortrait(), grade: document.querySelector('.vtc-rank').getAttribute('aria-label'), sourceGrade: document.querySelector('.craft-rank').dataset.grade });
       });
       observer.observe(source, { attributes: true, attributeFilter: ['style'] });
-      observer.observe(portrait, { attributes: true, attributeFilter: ['style'] });
-      setTimeout(() => { observer.disconnect(); resolve({ start, ...hit, portrait: read(portrait) }); }, 45000);
+      observer.observe(portraitBox, { attributes: true, attributeFilter: ['data-fill'] });
+      setTimeout(() => { observer.disconnect(); resolve({ start, ...hit, portrait: readPortrait() }); }, 45000);
     }));
     assert(readings.before > readings.start && readings.after < readings.before, JSON.stringify(readings));
-    assert.equal(readings.after, readings.portrait);
+    assert(Math.abs(readings.after - readings.portrait) < .001, JSON.stringify(readings));
     assert.equal(readings.grade, '制作ランク ' + readings.sourceGrade);
     await page.locator('[data-test="vt-craft-result"]').waitFor({ timeout: 45000 });
     const result = await page.evaluate(async () => {
@@ -230,7 +232,7 @@ await suite('craft-rank-wire', async check => {
       const band = cumulativeRankWindow(cs, DB.flavorById, 'steam');
       const expectedMeter = 100 * Math.min(1, Math.max(0, (band.value - band.from) / (band.to - band.from)));
       return { expectedMeter, hits: cs.steam.hits, expected: Math.max(0, 100 - cs.steam.hits * penalty), actual: cs.steam.score,
-        progress: parseFloat(document.querySelector('.vtc-rank-meter i').style.width) };
+        progress: parseFloat(document.querySelector('.vtc-rank-box').dataset.fill) * 100 };
     });
     assert(result.hits > 0, JSON.stringify(result));
     assert.equal(result.actual, result.expected);
@@ -253,7 +255,8 @@ await suite('craft-rank-wire', async check => {
     await page.locator('[data-test="water-pour"]').waitFor({ state: 'attached' });
     for (let i = 0; i < 5; i++) await page.evaluate(() => new Promise(requestAnimationFrame));
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable', 'no rank before the first pour');
-    assert.equal(await page.locator('.vtc-rank-meter').isHidden(), true);
+    assert.equal(await page.locator('.vtc-rank-meter').count(), 0, '#5350: 縦画面に横ゲージは無い（染め上げが代わり）');
+    assert.equal(await page.locator('.vtc-rank-box').getAttribute('data-fill'), '0', 'no dye before the first pour');
     const button = label => page.locator('[data-test="vt-craft"] button', { hasText: label });
     if (await button('やってみる').isVisible()) await button('やってみる').click();
     await button('注ぐ').hover();
