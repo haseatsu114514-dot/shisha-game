@@ -1,6 +1,7 @@
 // 雑念弾幕: 舞台の難度、種類を使い切る抽選、予告を見てから避けられる通り道。
 // 実行: node remake/test/steam_patterns.mjs
 import assert from 'node:assert/strict';
+import { waveEmitters } from '../js/craft/steam-art.js';
 import { isLineWave } from '../js/craft/steam-lines.js';
 import { groupWaveShots, advanceFlight } from '../js/craft/steam-flights.js';
 import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, SWEEP_LANES, RAIN_LANES }
@@ -307,6 +308,21 @@ for (const kind of chapterWaves) {
   }
 }
 assert.equal(panelShapes.size, 10, 'each panel formation has its own geometry and firing rhythm');
+// 斜めの列の端では、上下でなく左右から盤に入る。両方の傾きで実際の入口に印がある。
+for (const roll of [.1, .9]) {
+  const width = 547, height = 594;
+  const plan = planWave('diagonal', { width, height, hx: width / 2, hy: height / 2, random: () => roll });
+  const shots = waveBullets(plan, { width, height, speed: 242 });
+  const points = waveEmitters({ ...plan, shots }, width, height);
+  for (const edge of [0, width]) {
+    const entries = shots.filter(b => edge === 0 ? b.x < 0 : b.x > width)
+      .map(b => b.y + (edge - b.x) * Math.tan(b.angle)).filter(y => y > 0 && y < height);
+    assert(entries.length > 0);
+    for (const y of entries) {
+      assert(points.some(p => Math.abs(p.x - edge) <= 7 && Math.abs(p.y - y) < .01), 'side entry has a warning');
+    }
+  }
+}
 // #5302: 縦の盤の両端から、実戦と同じ左右の振り幅で抽選する。
 for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
   for (const table of STEAM_TABLES.slice(1)) for (const eased of [false, true]) {

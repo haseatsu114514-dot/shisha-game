@@ -22,7 +22,7 @@ export const BULLET_ART = {
 
 // 盤の縁で発射口を知らせる。各弾の時刻・向きから作り、予告用の軌道は持たない。
 // 同じ位置から続く列は一つの印にまとめ、最後の拍を放ったら消す。
-function waveEmitters(wave, width, height) {
+export function waveEmitters(wave, width, height) {
   const points = [];
   for (const [index, shot] of wave.shots.entries()) {
     let { x, y, w, h } = shot;
@@ -33,8 +33,11 @@ function waveEmitters(wave, width, height) {
       // 輪や星座は、左右の図形それぞれの中心で知らせる。
       x = wave.openingX + Math.sign(x - wave.openingX) * (wave.halfGap + 16 + (wave.radiusX ?? wave.radius));
     } else if (wave.slope) {
-      x += wave.slope * (clamp(y, 0, height) - y);
-      if (x < 0 || x > width) continue;
+      // 上下の辺との交点が盤外なら、そこから左右の辺まで同じ傾きで進める。
+      const edgeY = clamp(y, 0, height);
+      x += wave.slope * (edgeY - y);
+      y = edgeY + (clamp(x, 0, width) - x) / wave.slope;
+      if (y < 0 || y > height) continue;
     }
     x = clamp(x, 7, width - 7);
     y = clamp(y, 7, height - 7);
