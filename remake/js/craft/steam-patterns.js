@@ -148,9 +148,9 @@ export function planWave(kind, { width, height, hx, hy, random = Math.random }) 
   if (line) return line;
   if (Object.hasOwn(BLOOMS, kind)) {
     // 輪と花は形を保ったまま上下に流れる。二つの模様の間に一本の道を通す。
-    const radius = Math.min(width * .13, height * .18);
+    const radius = Math.min(width * .14, height * .18);
     const halfGap = kind === "ring" ? 52 : 44;
-    const margin = 2 * radius + halfGap + 4;
+    const margin = 2 * radius + halfGap + 28;
     const openingX = clampTo(hx + between(random, -65, 65), margin, width - margin);
     const fromTop = kind === "lotus" ? random() < .5 : false;
     return { kind, side: fromTop ? "top" : "bottom", openingX, halfGap, radius };
@@ -194,14 +194,23 @@ function sideCurtain(plan, width, height, speed) {
     for (let lane = 0; lane <= SWEEP_LANES - 1; lane += kind === "sweep" ? 1 : .5) {
       if (Math.abs(lane - center) < 2) continue;
       const odd = row % 2;
-      let delay = row * .28;
-      if (kind === "twinRanks") delay += lane < center ? 0 : .14;
-      if (kind === "stairCurtain") delay += .10 * Math.floor(lane / 2);
-      if (kind === "pincer") delay = row * .42;
-      if (kind === "ramparts") delay += .18 * ((Math.floor(lane / 2) + row) % 2);
+      // 段の中の凹凸は、発射のタイマーを増やさず盤外の奥行きで作る。
+      const bank = Math.abs(lane - center) - 2;
+      let delay = row * .28, depth = 0;
+      if (kind === "twinRanks") depth = 24 * (1 + Math.cos(bank * Math.PI / 2 + row * .55));
+      if (kind === "stairCurtain") {
+        delay = row * .48 + .12 * Math.floor(bank);
+        depth = Number.isInteger(bank) ? 0 : 5;
+      }
+      if (kind === "pincer") {
+        delay = row * .42;
+        depth = 16 * bank;
+      }
+      if (kind === "ramparts") depth = 25 * ((Math.floor(bank + .5) + row) % 2);
+      if (kind === "crossRanks") depth = 25 * (1 + Math.cos(bank * Math.PI / 2 + (row < 2 ? 0 : Math.PI)));
       const crystalLane = (kind === "sweep" && lane % 2) || (kind === "pincer" && lane === (center < 4 ? 8 : 0));
       const type = crystalLane ? "crystal" : odd ? "spark" : "orb";
-      const shot = { type, x: left ? -20 : width + 20, y: (lane + .5) * height / SWEEP_LANES,
+      const shot = { type, x: left ? -20 - depth : width + 20 + depth, y: (lane + .5) * height / SWEEP_LANES,
         angle: left ? 0 : Math.PI, speed: kind === "sweep" ? speed : speed * .88 };
       if (kind !== "sweep") shot.delay = delay;
       bullets.push(shot);
@@ -214,14 +223,23 @@ function rainCurtain(plan, width, height, speed) {
   const { kind, gap, slope } = plan, bullets = [];
   for (let row = 0; row < RAIN_WAVES[kind].rows; row++) {
     const fromTop = !slope || (row === 0) === plan.topFirst;
-    const y = fromTop ? -20 : height + 20;
     for (let lane = 0; lane <= RAIN_LANES - 1; lane += .5) {
       if (Math.abs(lane - gap) < 2) continue;
-      let delay = row * .36;
-      if (kind === "beads") delay = row * .36 + (Number.isInteger(lane) ? 0 : .18);
-      if (kind === "chevron") delay += Math.abs(lane - 5.5) * .085;
-      if (kind === "cascade") delay += (row % 2 ? 11 - lane : lane) * .052;
-      if (kind === "diagonal") delay = row * .46;
+      const bank = Math.abs(lane - gap) - 2;
+      let delay = row * .38, depth = 0;
+      // 雨は二重の弧、すだれは編み目、山形は先頭と後端を反転して菱形に。
+      if (kind === "rain") depth = 30 * (1 - Math.cos(bank * Math.PI / 4));
+      if (kind === "beads") depth = 22 * ((2 * lane + row) % 2);
+      if (kind === "chevron") {
+        delay = row * .72;
+        depth = 7 * (row ? 8 - bank : bank);
+      }
+      if (kind === "cascade") depth = 32 * (1 - Math.cos(lane * Math.PI / 3 + row * TAU / 8));
+      if (kind === "diagonal") {
+        delay = row * .46;
+        depth = 10 * Math.abs(lane - 5.5);
+      }
+      const y = fromTop ? -20 - depth : height + 20 + depth;
       bullets.push({ type: row % 2 ? "spark" : "orb", x: (lane + .5) * width / RAIN_LANES + slope * (y - height / 2),
         y, angle: fromTop ? Math.atan2(1, slope) : Math.atan2(-1, -slope), speed: speed * .83, delay });
     }
@@ -235,11 +253,20 @@ function pointBloom(plan, speed) {
   for (let row = 0; row < rows; row++) {
     for (let i = 0; i < spokes; i++) {
       const ray = i - (spokes - 1) / 2;
-      let offset = Math.sign(ray) * (.30 + (Math.abs(ray) - .5) * .19);
-      if (kind === "fountain") offset *= 1 + .23 * row;
-      const scale = kind === "crown" ? (Math.floor(Math.abs(ray)) % 2 ? .99 : .71) : .84;
-      bullets.push({ type: row % 2 ? "spark" : "orb", x, y, angle: angle + offset,
-        speed: speed * scale, delay: row * .30 });
+      // 内側の二筋は必ず中心から .28rad 以上離す。扇は閉じ、噴水は開き、王冠の山谷は交替。
+      const index = Math.abs(ray) - .5;
+      let spread = .28 + index * .18, scale = .84;
+      if (kind === "fan") spread += row ? 0 : .11;
+      if (kind === "fountain") {
+        spread += row * (.045 + index * .044);
+        scale = .74 + row * .10;
+      }
+      if (kind === "crown") {
+        spread += row * .08;
+        scale = (index + row) % 2 ? .75 : .98;
+      }
+      bullets.push({ type: row % 2 ? "spark" : "orb", x, y, angle: angle + Math.sign(ray) * spread,
+        speed: speed * scale, delay: row * .32 });
     }
   }
   return bullets;
@@ -249,6 +276,7 @@ function flowerRanks(plan, height, speed) {
   const { kind, radius, openingX, halfGap } = plan;
   const fromTop = plan.side === "top", angle = fromTop ? Math.PI / 2 : -Math.PI / 2;
   const centerY = fromTop ? -radius - 18 : height + radius + 18;
+  const delay = (height / 2 + radius + 18) / speed * (1 / .82 - 1 / .96);
   const bullets = [];
   for (const sign of [-1, 1]) {
     const centerX = openingX + sign * (halfGap + radius + 16);
@@ -256,12 +284,13 @@ function flowerRanks(plan, height, speed) {
       const inner = layer === "inner";
       for (let i = 0; i < count; i++) {
         const phase = i * TAU / count;
-        const theta = sign < 0 ? Math.PI - phase : phase;
-        let r = radius;
-        if (kind === "lotus") r *= .69 + .31 * Math.cos(theta * 4);
-        if (inner) r = radius * (kind === "ring" ? .60 : .32);
-        bullets.push({ type: inner ? "spark" : "orb", x: centerX + r * Math.cos(theta),
-          y: centerY + r * Math.sin(theta), angle, speed: speed * .88, delay: inner ? .24 : 0 });
+        // 輪は波打つ縁、蓮は七弁と六つの花芯。後発の内輪が盤の中央で外輪と重なる。
+        const theta = phase + (inner ? Math.PI / count : 0);
+        const r = kind === "lotus"
+          ? radius * (inner ? .34 : .79 + .21 * Math.cos(7 * theta))
+          : radius * (inner ? .51 : .92 + .08 * Math.cos(7 * theta));
+        bullets.push({ type: inner ? "spark" : "orb", x: centerX + sign * r * Math.cos(theta),
+          y: centerY + r * Math.sin(theta), angle, speed: speed * (inner ? .96 : .82), delay: inner ? delay : 0 });
       }
     }
   }
@@ -295,7 +324,7 @@ export function waveBullets(plan, { width, height, speed }) {
     const shots = [];
     for (let i = 0; i < 3; i++) for (const sign of [-1, 1]) {
       const up = plan.kind === "passingStars" && sign > 0;
-      shots.push({ type: i === 1 ? "orb" : "spark", x: width * (.5 + sign * (.31 + .04 * i)),
+      shots.push({ type: i === 1 ? "orb" : "spark", x: width * (.5 + sign * (i === 1 ? .31 : .40)),
         y: up ? height + 18 : -18, angle: up ? -Math.PI / 2 : Math.PI / 2, speed, delay: i * .14 });
     }
     return shots;

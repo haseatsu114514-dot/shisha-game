@@ -307,4 +307,42 @@ for (const kind of chapterWaves) {
   }
 }
 assert.equal(panelShapes.size, 10, 'each panel formation has its own geometry and firing rhythm');
+// #5302: 縦の盤の両端から、実戦と同じ左右の振り幅で抽選する。
+for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
+  for (const table of STEAM_TABLES.slice(1)) for (const eased of [false, true]) {
+    const pace = steamPace(table, eased);
+    for (const kind of Object.keys(table.waves)) for (const roll of [.01, .99]) {
+      const heartX = roll < .5 ? width - 16 : 16;
+      const hx = heartX + Math.sign(roll - .5) * Math.min(width * .14, 84);
+      const plan = planWave(kind, { width, height, hx, hy: height / 2, random: () => roll });
+      const { speed, warn } = waveTiming(table, pace, kind);
+      const shots = groupWaveShots(waveBullets(plan, { width, height, speed }));
+      assert(new Set(shots.map(b => b.delay)).size >= 2, kind + ': has a second beat');
+      if (plan.openingX != null) {
+        assert(Math.abs(heartX - plan.openingX) < warn * HEART_SPEED, kind + ': reachable with the live cue offset');
+      }
+      if (plan.line) {
+        assert(shots.length <= 12);
+        for (const sign of [-1, 1]) assert(shots.some(b => Math.sign(b.x - plan.openingX) === sign));
+        for (const b of shots.filter(b => b.type === 'laser')) {
+          assert(b.x - b.w / 2 >= -1e-8 && b.x + b.w / 2 <= width + 1e-8);
+          assert(b.y - b.h / 2 >= -1e-8 && b.y + b.h / 2 <= height + 1e-8);
+        }
+      } else if (plan.radius) {
+        // 先発・後発の中心が中央で揃うこと。各色、進行方向ごとに一枚で動かす。
+        const layers = new Set(shots.map(b => b.flight));
+        assert(!layers.has(undefined) && layers.size === (plan.side === 'vertical' ? 4 : 2));
+        const rim = shots.find(b => b.type === 'orb'), star = shots.find(b => b.type === 'spark');
+        const distance = height / 2 + plan.radius + (plan.constellation ? 16 : 18);
+        assert(star.speed > rim.speed && star.delay > rim.delay);
+        assert(Math.abs(distance / rim.speed - distance / star.speed - star.delay) < 1e-8);
+        assert(shots.every(b => b.x >= 10 && b.x <= width - 10));
+      } else if (plan.slope != null) {
+        // 各珠の発射時刻をずらして層が細切れになるのを防ぐ。
+        assert(shots.every(b => b.flight));
+        assert(new Set(shots.map(b => b.flight)).size <= 3);
+      }
+    }
+  }
+}
 console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, straight trajectories and staggered ranks, reachable safe gaps');

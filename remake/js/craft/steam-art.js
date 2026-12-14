@@ -20,41 +20,57 @@ export const BULLET_ART = {
   smoke: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#8e76be" fill-opacity=".25" stroke="#c8b5e8" stroke-width="1"/><path d="M8 20C1 12 17 3 21 12c4 9-12 13-13 5-1-7 11-9 10-3s-7 7-8 3" fill="none" stroke="#ddd1f9" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#f0e4ff"/></svg>',
 };
 
-// 発射口にだけ小さな光を置く。光線・通り道・弾道の長さは描かない。
-function drawEmitters(ctx, wave, width, height, time, reduced) {
-  const pulse = reduced ? .5 : (1 + Math.cos((wave.due - time) * 9)) / 2;
-  const outerR = 6 + pulse * 3;
-  if (wave.line === "laser") {
-    const shots = wave.shots, start = wave.launched, len = shots.length;
-    if (start >= len) return false;
-    ctx.fillStyle = "#c6a3f766";
-    for (let i = start; i < len; i++) {
-      const { x, y, w, h } = shots[i];
-      const ex = w > h ? (x < width / 2 ? 5 : width - 5) : x;
-      const ey = w > h ? y : (y <= height / 2 ? 5 : height - 5);
-      ctx.beginPath(); ctx.arc(ex, ey, outerR, 0, TAU); ctx.fill();
+// 盤の縁で発射口を知らせる。各弾の時刻・向きから作り、予告用の軌道は持たない。
+// 同じ位置から続く列は一つの印にまとめ、最後の拍を放ったら消す。
+function waveEmitters(wave, width, height) {
+  const points = [];
+  for (const [index, shot] of wave.shots.entries()) {
+    let { x, y, w, h } = shot;
+    if (shot.type === "laser") {
+      if (w > h) x = x < width / 2 ? 0 : width;
+      else y = y <= height / 2 ? 0 : height;
+    } else if (wave.radius) {
+      // 輪や星座は、左右の図形それぞれの中心で知らせる。
+      x = wave.openingX + Math.sign(x - wave.openingX) * (wave.halfGap + 16 + (wave.radiusX ?? wave.radius));
+    } else if (wave.slope) {
+      x += wave.slope * (clamp(y, 0, height) - y);
+      if (x < 0 || x > width) continue;
     }
-    ctx.fillStyle = "#fff0ce";
-    for (let i = start; i < len; i++) {
-      const { x, y, w, h } = shots[i];
-      const ex = w > h ? (x < width / 2 ? 5 : width - 5) : x;
-      const ey = w > h ? y : (y <= height / 2 ? 5 : height - 5);
-      ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, TAU); ctx.fill();
-    }
-    return true;
+    x = clamp(x, 7, width - 7);
+    y = clamp(y, 7, height - 7);
+    const point = points.find(p => Math.abs(p.x - x) < 10 && Math.abs(p.y - y) < 10);
+    if (point) point.last = index;
+    else points.push({ x, y, last: index });
   }
-  const next = wave.shots[wave.launched];
-  if (!next) return false;
-  const x0 = clamp(next.x, 5, width - 5), y0 = clamp(next.y, 5, height - 5);
-  const other = wave.opening ? wave.shots[wave.launched + 1] : null;
-  const x1 = other ? clamp(other.x, 5, width - 5) : 0;
-  const y1 = other ? clamp(other.y, 5, height - 5) : 0;
-  ctx.fillStyle = "#c6a3f766";
-  ctx.beginPath(); ctx.arc(x0, y0, outerR, 0, TAU); ctx.fill();
-  if (other) { ctx.beginPath(); ctx.arc(x1, y1, outerR, 0, TAU); ctx.fill(); }
-  ctx.fillStyle = "#fff0ce";
-  ctx.beginPath(); ctx.arc(x0, y0, 2.5, 0, TAU); ctx.fill();
-  if (other) { ctx.beginPath(); ctx.arc(x1, y1, 2.5, 0, TAU); ctx.fill(); }
+  return points;
+}
+
+function drawEmitters(ctx, wave, width, height, time, reduced) {
+  const points = wave.emitters ??= waveEmitters(wave, width, height);
+  const beam = wave.line === "laser";
+  const pulse = reduced ? .5 : (1 + Math.cos((wave.due - time) * 9)) / 2;
+  const radius = (beam ? 8 : 5) + pulse * 2;
+  ctx.fillStyle = beam ? "#ff8b5688" : "#c6a3f766";
+  ctx.beginPath();
+  for (const { x, y, last } of points) {
+    if (last < wave.launched) continue;
+    ctx.moveTo(x + radius, y);
+    ctx.arc(x, y, radius, 0, TAU);
+  }
+  ctx.fill();
+  ctx.fillStyle = beam ? "#fff5ca" : "#fff0ce";
+  ctx.beginPath();
+  for (const { x, y, last } of points) {
+    if (last < wave.launched) continue;
+    if (beam) {
+      ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y);
+      ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath();
+    } else {
+      ctx.moveTo(x + 2.5, y);
+      ctx.arc(x, y, 2.5, 0, TAU);
+    }
+  }
+  ctx.fill();
   return true;
 }
 

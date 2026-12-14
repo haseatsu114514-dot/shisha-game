@@ -30,20 +30,24 @@ function dial() {
 // 芯と光を一枚の小さな絵にまとめ、同種の全弾で共用。弾本体の測定寸法は変えない。
 function light(color, shape) {
   const image = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -28 56 56">
-    <radialGradient id="halo"><stop stop-color="${color}" offset=".11"/><stop stop-color="${color}" stop-opacity=".27" offset=".51"/><stop stop-color="${color}" stop-opacity="0" offset="1"/></radialGradient>
-    <circle r="27" fill="url(#halo)"/><g fill="${color}" stroke="#fff6d5" stroke-width="1.8">${shape}</g>
-    <circle cx="-1" cy="-1" r="3" fill="white"/></svg>`;
+    <radialGradient id="halo"><stop stop-color="${color}" offset=".18"/><stop stop-color="${color}" stop-opacity=".20" offset=".51"/><stop stop-color="${color}" stop-opacity="0" offset="1"/></radialGradient>
+    <circle r="26" fill="url(#halo)"/>
+    <g fill="${color}" stroke-linejoin="round">
+      <g stroke="#221637" stroke-width="4">${shape}</g>
+      <g stroke="#fff9de" stroke-width="1.5">${shape}</g>
+    </g>
+    <circle r="3.8" fill="#fff"/><circle cx="-3.8" cy="-3.8" r="1.2" fill="#fff"/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(image)}")`;
 }
 
 function lights(pic, stage) {
   const [orb, spark] = ({
     local: ["#70d7ff", "#ffad66"], prefectural: ["#ff7d97", "#bdf477"],
-    national: ["#8b8bff", "#ff7ac8"], world: ["#ffbd5e", "#61ebdd"], exhibition: ["#c18cff", "#b2ecff"],
+    national: ["#9185ff", "#ff7ac8"], world: ["#ffbd5e", "#61ebdd"], exhibition: ["#b479ff", "#b2ecff"],
   })[stage] ?? ["#be99ff", "#ffbe7e"];
   const images = {
     orb: light(orb, '<circle r="7"/>'),
-    spark: light(spark, '<path d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z"/>'),
+    spark: light(spark, '<path d="M0-11Q3-3 11 0Q3 3 0 11Q-3 3-11 0Q-3-3 0-11Z"/>'),
     crystal: light("#b784ff", '<path d="M0-11L9 0 0 11-9 0Z"/>'),
     coal: light("#ff7966", '<circle r="10"/>'),
     smoke: light("#c2a3ff", '<circle r="13"/>'),
