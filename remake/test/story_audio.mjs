@@ -48,6 +48,22 @@ for (const role of newKeys) {
   assert(statSync(mp3).size > 1000, `${key} must not be an empty placeholder`);
 }
 
+// #5185 会話に閉じた音楽。通常のサメちゃんとドバイの街は従来の曲。
+const dialogueTracks = file => JSON.parse(readFileSync(join(root, "data/dialogue", file), "utf8")).dialogues
+  .filter(scene => scene.metadata?.bgm);
+const confession = dialogueTracks("confession.json").filter(scene => scene.metadata.bgm === "bgm_detour");
+assert.deepEqual(confession.map(scene => scene.dialogue_id),
+  ["confession_samechan", "confession_samechan_accept", "confession_samechan_reject"]);
+for (const scene of confession) assert.equal(scene.metadata.bgm_on_speaker, "samechan");
+assert.equal(STORY_BGM.samechan, "sweets_or_sweets");
+const nights = dialogueTracks("ch4_dubai_story.json").filter(scene => scene.metadata.bgm === "bgm_window");
+assert.deepEqual(nights.map(scene => scene.dialogue_id), ["ch4_story_sumi_call", "ch4_story_yosegaki", "ch4_story_bench"]);
+assert.equal(CH4_DEFAULT_BGM, "bgm_dubai");
+for (const key of ["bgm_detour", "bgm_window", "bgm_standby", "bgm_afterlight", "bgm_last_row"]) {
+  assert(manifest.bgm.includes(key + ".mp3"), key);
+  assert(statSync(join(root, "assets/audio/bgm", key + ".mp3")).size > 1000, key);
+}
+
 const credits = {
   "Chill lofi inspired": "omfgdude",
   "Tension Theme": "Umplix",

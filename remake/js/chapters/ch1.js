@@ -178,7 +178,7 @@ async function openingPart() {
     // Decorative images keep loading alongside narration; decoding them must not
     // hold the first dialogue window (the cold-open lines need no portraits/bg).
     const co = DB.dialogues.ch1_cold_open;
-    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の場面は無音なので、下で必ず止める。
+    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の残響に重ならないよう、下で必ず止める。
     await play(co ? { ...co, metadata: { ...(co.metadata || {}), effect: "" } } : "ch1_cold_open"); // 下の煙もやは場面側で描く
     stopBgm(0.4); // 詩でミュートする前に、600msの暗転の中で曲を消し切る。
     scene.stop();
