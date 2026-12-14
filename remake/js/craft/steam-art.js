@@ -2,12 +2,14 @@
 import { el, clamp } from "../core/util.js";
 import { smokeUrl } from "./smoke-art.js";
 import { makingUrl } from "../core/data.js";
+const TAU = 2 * Math.PI;
 // 心の状態（#2519）ごとの精神世界の色と金の輪。無心は澄み、動揺すると赤く大きく揺れる。
+const ringStyles = rgb => Array.from({ length: 4 }, (_, i) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${.08 - i * .012})`);
 const MIND_WORLD = {
-  clear: { halo: "#a8e6ff30", ring: [190, 225, 240] },
-  steady: { halo: "#9d8bba26", ring: [205, 185, 143] },
-  unsteady: { halo: "#e4bc7726", ring: [228, 188, 119] },
-  shaken: { halo: "#ef879533", ring: [239, 135, 149] },
+  clear: { halo: "#a8e6ff30", rings: ringStyles([190, 225, 240]) },
+  steady: { halo: "#9d8bba26", rings: ringStyles([205, 185, 143]) },
+  unsteady: { halo: "#e4bc7726", rings: ringStyles([228, 188, 119]) },
+  shaken: { halo: "#ef879533", rings: ringStyles([239, 135, 149]) },
 };
 
 export const HEART_ART = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C9 20 2.5 15.5 2.5 9.5a6 6 0 0 1 11.5-2 6 6 0 0 1 11.5 2C25.5 15.5 19 20 14 24Z" fill="currentColor" stroke="#eefaff" stroke-width="1.6"/></svg>';
@@ -21,27 +23,39 @@ export const BULLET_ART = {
 // 発射口にだけ小さな光を置く。光線・通り道・弾道の長さは描かない。
 function drawEmitters(ctx, wave, width, height, time, reduced) {
   const pulse = reduced ? .5 : (1 + Math.cos((wave.due - time) * 9)) / 2;
-  const glow = (x, y) => {
-    ctx.fillStyle = "#c6a3f766";
-    ctx.beginPath(); ctx.arc(x, y, 6 + pulse * 3, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = "#fff0ce";
-    ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 2 * Math.PI); ctx.fill();
-  };
+  const outerR = 6 + pulse * 3;
   if (wave.line === "laser") {
-    for (let i = wave.launched; i < wave.shots.length; i++) {
-      const { x, y, w, h } = wave.shots[i];
-      if (w > h) glow(x < width / 2 ? 5 : width - 5, y);
-      else glow(x, y <= height / 2 ? 5 : height - 5);
+    const shots = wave.shots, start = wave.launched, len = shots.length;
+    if (start >= len) return false;
+    ctx.fillStyle = "#c6a3f766";
+    for (let i = start; i < len; i++) {
+      const { x, y, w, h } = shots[i];
+      const ex = w > h ? (x < width / 2 ? 5 : width - 5) : x;
+      const ey = w > h ? y : (y <= height / 2 ? 5 : height - 5);
+      ctx.beginPath(); ctx.arc(ex, ey, outerR, 0, TAU); ctx.fill();
     }
-  } else {
-    const next = wave.shots[wave.launched];
-    if (!next) return;
-    glow(clamp(next.x, 5, width - 5), clamp(next.y, 5, height - 5));
-    if (wave.opening) {
-      const other = wave.shots[wave.launched + 1];
-      if (other) glow(clamp(other.x, 5, width - 5), clamp(other.y, 5, height - 5));
+    ctx.fillStyle = "#fff0ce";
+    for (let i = start; i < len; i++) {
+      const { x, y, w, h } = shots[i];
+      const ex = w > h ? (x < width / 2 ? 5 : width - 5) : x;
+      const ey = w > h ? y : (y <= height / 2 ? 5 : height - 5);
+      ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, TAU); ctx.fill();
     }
+    return true;
   }
+  const next = wave.shots[wave.launched];
+  if (!next) return false;
+  const x0 = clamp(next.x, 5, width - 5), y0 = clamp(next.y, 5, height - 5);
+  const other = wave.opening ? wave.shots[wave.launched + 1] : null;
+  const x1 = other ? clamp(other.x, 5, width - 5) : 0;
+  const y1 = other ? clamp(other.y, 5, height - 5) : 0;
+  ctx.fillStyle = "#c6a3f766";
+  ctx.beginPath(); ctx.arc(x0, y0, outerR, 0, TAU); ctx.fill();
+  if (other) { ctx.beginPath(); ctx.arc(x1, y1, outerR, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = "#fff0ce";
+  ctx.beginPath(); ctx.arc(x0, y0, 2.5, 0, TAU); ctx.fill();
+  if (other) { ctx.beginPath(); ctx.arc(x1, y1, 2.5, 0, TAU); ctx.fill(); }
+  return true;
 }
 
 function trailImage(length, thickness, color, scale) {
@@ -70,15 +84,23 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
   }));
   const painting = el("div.dodge-world-art", { style: { backgroundImage: `url("${makingUrl("steam_mind_world.png")}")` }, dataset: { test: "steam-world-art" } });
   // 弾幕の間、目を閉じたはじめが背景にうっすら浮かぶ（オーナー指定の見せ方）。
-  const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" } },
+  const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" }, style: { willChange: "opacity" } },
     [el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
   const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, sky, canvas, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // 専用の固定シード。背景の粒で、弾や気候のMath.randomの順序を変えない。
   let seed = 314159;
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-  const motes = Array.from({ length: 52 }, () => ({ x: random() * width, y: random() * height, r: .5 + random() * 1.3, p: random() * 6.28 }));
-  let lastDraw = -Infinity, burst = null;
+  const motes = Array.from({ length: 52 }, () => {
+    const x = random() * width, y = random() * height, r = .5 + random() * 1.3, p = random() * 6.28;
+    return { x, y, r, alpha: .17 + .12 * Math.sin(p) };
+  });
+  let skyBg = null;
+  if (skyCtx) {
+    skyBg = skyCtx.createLinearGradient(0, 0, width * .3, height);
+    skyBg.addColorStop(0, "#17112847"); skyBg.addColorStop(.6, "#16192b30"); skyBg.addColorStop(1, "#0e0c1c44");
+  }
+  let lastDraw = -Infinity, burst = null, lastFrame = "", hasContent = false;
   let skyLevel = "";
   function paintSky(level) {
     if (!skyCtx || skyLevel === level) return;
@@ -86,21 +108,21 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
     const cx = width * .5, cy = height * .55, mind = MIND_WORLD[level] || MIND_WORLD.steady;
     skyCtx.setTransform(scale, 0, 0, scale, 0, 0);
     skyCtx.clearRect(0, 0, width, height);
-    const bg = skyCtx.createLinearGradient(0, 0, width * .3, height);
-    bg.addColorStop(0, "#17112847"); bg.addColorStop(.6, "#16192b30"); bg.addColorStop(1, "#0e0c1c44");
-    skyCtx.fillStyle = bg; skyCtx.fillRect(0, 0, width, height);
+    skyCtx.fillStyle = skyBg; skyCtx.fillRect(0, 0, width, height);
     const halo = skyCtx.createRadialGradient(cx, cy, 6, cx, cy, width * .48);
     halo.addColorStop(0, mind.halo); halo.addColorStop(.38, "#77668816"); halo.addColorStop(1, "#16122400");
     skyCtx.fillStyle = halo; skyCtx.fillRect(0, 0, width, height);
+    skyCtx.lineWidth = .8;
     for (let i = 0; i < 4; i++) {
       const r = 65 + i * 32;
-      skyCtx.beginPath(); skyCtx.ellipse(cx, cy, r * 1.6, r * .6, -.18 + i * .08, 0, Math.PI * 2);
-      skyCtx.strokeStyle = `rgba(${mind.ring.join(",")},${.08 - i * .012})`; skyCtx.lineWidth = .8; skyCtx.stroke();
+      skyCtx.beginPath(); skyCtx.ellipse(cx, cy, r * 1.6, r * .6, -.18 + i * .08, 0, TAU);
+      skyCtx.strokeStyle = mind.rings[i]; skyCtx.stroke();
     }
     skyCtx.fillStyle = "#dcd0ae";
-    for (const m of motes) {
-      skyCtx.globalAlpha = .17 + .12 * Math.sin(m.p);
-      skyCtx.beginPath(); skyCtx.arc(m.x, m.y, m.r, 0, 2 * Math.PI); skyCtx.fill();
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      skyCtx.globalAlpha = m.alpha;
+      skyCtx.beginPath(); skyCtx.arc(m.x, m.y, m.r, 0, TAU); skyCtx.fill();
     }
     skyCtx.globalAlpha = 1;
   }
@@ -108,20 +130,47 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
     if (!ctx || time - lastDraw < (lightEffects ? .05 : .032)) return;
     paintSky(level);
     lastDraw = time;
-    canvas.dataset.frame = time.toFixed(2);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, width, height);
+    const frame = time.toFixed(2);
+    if (frame !== lastFrame) { lastFrame = frame; canvas.dataset.frame = frame; }
+    if (burst && time - burst.time >= .85) burst = null;
+    const hasGraze = !!(graze && time - graze.time < .3);
+    const hasWarning = !!(warning && warning.launched < warning.shots.length);
+    let cleared = false;
     // 弾の芯と当たり判定はDOM。軌跡だけを奥のCanvasへ描く。
-    for (const b of bullets || []) {
-      if (!straightTrail || b.flight || b.type === "laser" || b.type === "light-bar") continue;
-      const x = b.x + b.w / 2, y = b.y + b.h / 2;
-      const unit = scale / Math.hypot(b.vx, b.vy), cos = b.vx * unit, sin = b.vy * unit;
-      ctx.setTransform(cos, sin, -sin, cos, x * scale, y * scale);
-      ctx.drawImage(straightTrail, -28, -2, 28, 4);
+    let drewTrail = false;
+    if (straightTrail && bullets && bullets.length) {
+      const maxX = width + 30, maxY = height + 30;
+      for (let i = 0; i < bullets.length; i++) {
+        const b = bullets[i];
+        if (b.flight || b.type === "laser" || b.type === "light-bar") continue;
+        const x = b.x + b.w * .5, y = b.y + b.h * .5;
+        if (x < -30 || x > maxX || y < -30 || y > maxY) continue;
+        let cos, sin;
+        if (b.ux !== undefined) {
+          cos = b.ux * scale; sin = b.uy * scale;
+        } else {
+          const speed = Math.hypot(b.vx, b.vy);
+          if (!speed) continue;
+          const unit = scale / speed;
+          cos = b.vx * unit; sin = b.vy * unit;
+        }
+        if (!cleared) { cleared = true; ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.clearRect(0, 0, width, height); }
+        ctx.setTransform(cos, sin, -sin, cos, x * scale, y * scale);
+        ctx.drawImage(straightTrail, -28, -2, 28, 4);
+        drewTrail = true;
+      }
     }
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    if (warning) drawEmitters(ctx, warning, width, height, time, reduced);
-    if (graze && time - graze.time < .3) {
+    const needOverlay = hasWarning || hasGraze || !!burst;
+    if (!drewTrail && !needOverlay) {
+      if (hasContent) { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.clearRect(0, 0, width, height); hasContent = false; }
+      return;
+    }
+    if (!cleared) { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.clearRect(0, 0, width, height); }
+    else if (drewTrail) ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    let drewAny = drewTrail;
+    if (hasWarning && drawEmitters(ctx, warning, width, height, time, reduced)) drewAny = true;
+    if (hasGraze) {
+      drewAny = true;
       const progress = (time - graze.time) / .3;
       const radius = 16 + (reduced ? 0 : progress * 11);
       const { angle } = graze;
@@ -133,28 +182,49 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
       for (let i = -1; i <= 1; i++) {
         const direction = angle + i * .42, distance = radius + 4 + (i === 0 ? 4 : 0);
         ctx.beginPath();
-        ctx.arc(hx + Math.cos(direction) * distance, hy + Math.sin(direction) * distance, i === 0 ? 2 : 1.2, 0, Math.PI * 2);
+        ctx.arc(hx + Math.cos(direction) * distance, hy + Math.sin(direction) * distance, i === 0 ? 2 : 1.2, 0, TAU);
         ctx.fill();
       }
       ctx.restore();
     }
     if (burst) {
       const p = clamp((time - burst.time) / .85, 0, 1);
-      for (const particle of burst.particles) {
+      if (p < 1) {
+        drewAny = true;
+        const data = burst.data, len = data.length;
+        const spread = reduced ? 0 : p * 35, r = (1 - p) * 2;
+        const minX = -r, maxX = width + r, minY = -r, maxY = height + r;
         ctx.globalAlpha = (1 - p) * .85;
         ctx.fillStyle = "#e4ffe9";
-        const spread = reduced ? 0 : p * 35;
-        ctx.beginPath(); ctx.arc(particle.x + Math.cos(particle.angle) * spread, particle.y + Math.sin(particle.angle) * spread, (1 - p) * 2, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < len; i += 4) {
+          const px = data[i] + data[i + 2] * spread;
+          const py = data[i + 1] + data[i + 3] * spread;
+          if (px < minX || px > maxX || py < minY || py > maxY) continue;
+          ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        burst = null;
       }
-      ctx.globalAlpha = 1;
-      if (p === 1) burst = null;
     }
+    hasContent = drewAny;
   };
   draw(0, width / 2, height / 2, null, null, initialLevel);
   return { root, draw, dissolve(time, cleared) {
-    burst = { time, particles: cleared.flatMap((b, i) => Array.from({ length: 5 }, (_, j) => ({
-      x: b.x + b.w / 2, y: b.y + b.h / 2, angle: (i * 1.7 + j) * 2.4,
-    }))) };
+    if (!cleared || !cleared.length) return;
+    const data = new Float32Array(cleared.length * 20);
+    let offset = 0;
+    for (let i = 0; i < cleared.length; i++) {
+      const b = cleared[i], cx = b.x + b.w * .5, cy = b.y + b.h * .5, base = i * 1.7;
+      for (let j = 0; j < 5; j++) {
+        const angle = (base + j) * 2.4;
+        data[offset++] = cx;
+        data[offset++] = cy;
+        data[offset++] = Math.cos(angle);
+        data[offset++] = Math.sin(angle);
+      }
+    }
+    burst = { time, data };
     lastDraw = -Infinity;
   } };
 }
