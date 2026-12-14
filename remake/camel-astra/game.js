@@ -432,11 +432,11 @@ export function mountRace(host, options = {}) {
     else if (!s.duel) {
       if (s.t < showUntil) line = message;
       else if (stretch) {
+        // 読んでいる間に先頭が入れ替わっても、順位表示と食い違わない実況にする。
         if (Math.abs(gap) < PHOTO.threshold) {
           line = s.rank <= 2 ? "ハビーバと" + leader.name + "、大接戦！" : "先頭争いは大混戦！";
-        } else if (s.rank !== 1) line = "ハビーバ、もうひと伸び！";
-        else line = gap > 10 ? "ハビーバ、独走だ！" : "ハビーバ、逃げ切れるか！";
-        // 先頭が何度入れ替わっても、実況は一言ずつ読める長さを確保する。
+        } else if (gap < -10) line = "ハビーバ、もうひと伸び！";
+        else line = gap > 10 ? "ハビーバ、最後まで駆け抜けろ！" : "ハビーバ、ここが勝負だ！";
         message = line;
         showUntil = remaining < HOME_STRETCH * 0.65 ? Infinity : s.t + 1.4;
       } else if (s.final) line = "ラストスパート！";
