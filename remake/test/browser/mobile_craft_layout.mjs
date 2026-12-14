@@ -1,3 +1,4 @@
+import { aimFoil, startFoil } from './foil_input.mjs';
 import assert from 'node:assert/strict';
 import { suite } from './support.mjs';
 
@@ -36,11 +37,11 @@ await suite('mobile-craft-layout', async check => {
           if(step === 'holes') void (await import('./js/craft/holes.js')).runHoles(mobileCS);
           else void (await import('./js/craft/heat.js')).runHeat(mobileCS);
         }, step);
-        if(step === 'holes') await page.locator('[data-test="hole-start"]').click();
+        if(step === 'holes') await startFoil(page);
         await page.locator(selector).waitFor();
         if (step === 'holes') {
           const hint = page.locator('[data-test="hole-depth-hint"]');
-          assert.equal(await hint.textContent(), '最初の穴と同じ押し加減で、大きさを揃えよう。');
+          assert.equal(await hint.textContent(), '同じ長さで押し続けると、穴の大きさが揃う。');
           const geometry = await hint.evaluate(node => {
             const hint = node.getBoundingClientRect().toJSON(), panel = node.closest('.bench-panel').getBoundingClientRect().toJSON();
             const controls = [...node.parentNode.querySelectorAll('button')].map(b => b.getBoundingClientRect().toJSON());
@@ -49,36 +50,39 @@ await suite('mobile-craft-layout', async check => {
           assert(geometry.fits && geometry.hint.top >= geometry.panel.top && geometry.hint.bottom <= geometry.panel.bottom, JSON.stringify(geometry));
           assert(geometry.controls.every(b => b.top >= geometry.hint.bottom - 1), 'depth hint must not overlap controls');
           // 実際に目印で長押しし、大きい穴の直後にも針が動き、盤面が拡大・停止しないことを確認する。
-          const punch = await page.evaluate(async () => {
-            const button = document.querySelector('[data-test="hole-punch"]');
-            const cursor = document.querySelector('[data-test="hole-needle"]');
-            const marker = document.querySelector('.foil-marker.next');
-            const foil = document.querySelector('.foil');
-            const frame = () => new Promise(requestAnimationFrame);
-            const deadline = performance.now() + 4000;
-            while (Math.hypot(parseFloat(cursor.style.left) - parseFloat(marker.style.left), parseFloat(cursor.style.top) - parseFloat(marker.style.top)) > .5) {
-              if (performance.now() > deadline) throw new Error('Needle did not approach its marker');
-              await frame();
-            }
-            const base = getComputedStyle(foil).transform;
-            button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-            while (!document.querySelector('.foil-hole.large')) {
-              if (performance.now() > deadline) throw new Error('Long press did not open a large hole');
-              await frame();
-            }
-            button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true }));
-            const positions = [], transforms = [], stops = [], zooms = [];
-            for (let i = 0; i < 4; i++) {
-              positions.push(cursor.style.left + ',' + cursor.style.top);
-              transforms.push(getComputedStyle(foil).transform);
-              stops.push(Number(document.querySelector('.bench').dataset.hitStopUntil || 0) > performance.now());
-              zooms.push(foil.getAnimations().some(a => a.effect.getKeyframes().some(f => f.scale)));
-              await frame();
-            }
-            return { base, positions, transforms, stops, zooms };
+          await aimFoil(page);
+          const button = page.locator('[data-test="hole-punch"]');
+          const base = await page.locator('.foil').evaluate(node => getComputedStyle(node).transform);
+          // 標準の上限 300ms には、その一台の腕前・体調の速度補正が掛かる。
+          const limit = await page.evaluate(async () => {
+            const { skill } = await import('./js/craft/common.js');
+            return Math.ceil(300 * skill.slow(mobileCS));
           });
-          assert.equal(new Set(punch.positions).size, 4, 'needle must keep moving after a large hole');
-          assert(punch.transforms.every(t => t === punch.base) && punch.stops.every(s => !s) && punch.zooms.every(s => !s), JSON.stringify(punch));
+          await button.dispatchEvent('pointerdown');
+          const large = page.locator('.foil-hole.large');
+          await page.clock.runFor(limit - 1);
+          assert.equal(await large.count(), 0, 'no automatic punch before the hold limit');
+          await page.clock.runFor(18);
+          assert.equal(await large.count(), 1, 'a long press must automatically open a large hole');
+          await button.dispatchEvent('pointerup');
+          const frames = [];
+          for (let i = 0; i < 4; i++) {
+            frames.push(await page.evaluate(() => {
+              const cursor = document.querySelector('[data-test="hole-needle"]');
+              const foil = document.querySelector('.foil');
+              return {
+                position: cursor.style.left + ',' + cursor.style.top,
+                transform: getComputedStyle(foil).transform,
+                stop: Number(document.querySelector('.bench').dataset.hitStopUntil || 0) > performance.now(),
+                zoom: foil.getAnimations().some(a => a.effect.getKeyframes().some(f => f.scale)),
+              };
+            }));
+            await page.clock.runFor(16);
+          }
+          assert.equal(await large.count(), 1, 'releasing after auto-punch must not add another hole');
+          await page.clock.resume();
+          assert.equal(new Set(frames.map(f => f.position)).size, 4, 'needle must keep moving after a large hole');
+          assert(frames.every(f => f.transform === base && !f.stop && !f.zoom), JSON.stringify(frames));
         }
         const impact = await page.locator(selector).evaluate(async node => {
           const fx = await import('./js/craft/fx.js');

@@ -226,27 +226,6 @@
         "text": "はい、そこでおしまい。今の合計が今回の点数です"
       }
     ],
-    "host_after_table": [
-      {
-        "speaker": "sai",
-        "face": "normal",
-        "text": "お疲れさまでした。どの場面が印象に残りました？"
-      }
-    ],
-    "host_after_table_good": [
-      {
-        "speaker": "sai",
-        "face": "normal",
-        "text": "あの場面がお気に入りですか。誰が最初に言い出したんです？"
-      }
-    ],
-    "host_after_table_hard": [
-      {
-        "speaker": "sai",
-        "face": "normal",
-        "text": "そこで手が止まりましたか。皆さん、何ておっしゃってました？"
-      }
-    ],
     "topic_hiyori": [
       {
         "speaker": "hiyori",
