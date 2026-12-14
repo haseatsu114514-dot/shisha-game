@@ -155,6 +155,11 @@ export function computeShisha(cs) {
 export function bonusOf(cs = null) {
   let b = 0;
   const notes = [];
+  // 再調整（2026-12-14）: 調整の世話を放棄した一台には、前日準備とフレーバー熟練のボーナスを乗せない。
+  // 再設計FBで調整の重みが各5%に下がっても、「世話をしない一台は最大準備・最大熟練でも勝ち切れない」
+  // という従来のバランス目標を保つため。調整2回とも記録があり、両方40以上の一台だけが対象。
+  const careKept = !cs || [cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score]
+    .every(v => Number.isFinite(v) && v >= 40);
   const naru = growthEnabled() ? naruFinishBonus(cs) : 0;
   if (naru) { b += naru; notes.push(`焼き際の見極め +${naru.toFixed(1)}`); }
   const grape = grapeReceptionBonus(state, cs, DB.flavorById);
@@ -181,7 +186,7 @@ export function bonusOf(cs = null) {
   const impression = cs?.mode === "tournament" ? growthPerks(state)?.stage || 0 : 0;
   if (impression > 0) { b += impression; notes.push(`盤の第一印象 +${impression.toFixed(1)}`); }
   // この2記録は第1章の準備。後章の旧セーブに残っていても、その章の加点にはしない。
-  if ((cs?.chapter ?? state?.chapter) === 1) {
+  if ((cs?.chapter ?? state?.chapter) === 1 && careKept) {
     if (state?.rehearsal === "great") { b += 3; notes.push("前日リハーサルの手応え"); }
     else if (state?.rehearsal === "good") { b += 1.5; notes.push("前日リハーサルの手応え"); }
     if (state?.flags?._last_night === "practice") { b += 2; notes.push("前夜の最終調整"); }
@@ -190,7 +195,7 @@ export function bonusOf(cs = null) {
   }
   const gift = cs && giftBowlEffect(cs);
   if (gift?.bonus) { b += gift.bonus; notes.push(gift.note); }
-  const mastery = cs && cs.mode === "tournament"
+  const mastery = cs && cs.mode === "tournament" && careKept
     ? mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById).bonus : 0;
   if (mastery > 0) { b += mastery; notes.push(`フレーバーの熟練度 +${mastery.toFixed(1)}`); }
   return { bonus: b, notes };

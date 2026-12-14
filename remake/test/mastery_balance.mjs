@@ -118,11 +118,11 @@ assert.equal(scoreScenario("needsPractice", mastered.flavorMastery, true).rank, 
 assert(experienced.cs.total - novice.cs.total >= 8, "full mastery is worth at least its disclosed eight points");
 assert.notEqual(scoreScenario("rough", mastered.flavorMastery, true).rank, 1,
   "max mastery and all rehearsal bonuses cannot turn rough execution into a win");
-// FB の重み再配分で調整は各5%（合計10%）になったため、他工程が満点級なら調整25点でも
-// 熟練＋準備ありでは勝ち切る。調整の重み自体は DESIGN-FB の指定どおりで、
-// SENSU_BAR 等のバランス再調整は設計範囲外として RESULT.md の要確認に残す。
-assert.equal(scoreScenario("unattended", mastered.flavorMastery, true).rank, 1,
-  "with care at 5% each (FB), perfect core stages plus mastery and preparation win despite weak adjustments");
+// FB の重み再配分で調整は各5%（合計10%）になったが、2026-12-14 の再調整で旧目標に復帰:
+// 調整の世話を放棄した一台（調整25点）には準備・熟練ボーナスが乗らないため、
+// 他工程が満点級でも最大準備・最大熟練では勝ち切れない（bonusOf の careKept ガード）。
+assert.notEqual(scoreScenario("unattended", mastered.flavorMastery, true).rank, 1,
+  "neglected adjustments cannot win even with full mastery and preparation (recalibrated 2026-12-14)");
 assert.equal(novice.cs.parts.care1, 76);
 assert.equal(novice.cs.parts.care2, 75);
 assert.equal(outcomeOf(SENSU_BAR - .1).rank, 3);
