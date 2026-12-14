@@ -2,6 +2,7 @@
 // 前の背景を覆わずに煙の形のマスクでほどくこと、ほどけている間は入力と新しい台詞を待たせること、終わったら片付くことを確かめる。
 // node remake/test/browser/smoke_dissolve.mjs（プレビューサーバーが必要）
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { suite } from "./support.mjs";
 
 async function prepare(page) {
@@ -33,7 +34,9 @@ async function watch(page, run) {
         if (curtain.querySelector(".tr-svg") || curtain.classList.contains("veil")) audit.purple = true; // 紫の一筆・紫の面
         const bgs = [...document.querySelectorAll("#bg .bg-img")];
         audit.bgDuring = Math.max(audit.bgDuring, bgs.length);
-        if (bgs.some((b) => (b.style.maskImage || b.style.webkitMaskImage || "").includes("wipe-a"))) audit.maskedOld = true;
+        const { a, b } = S.tr.smokeArt();
+        const mask = `url("${a}"), url("${b}")`;
+        if (bgs.some((bg) => (bg.style.maskImage || bg.style.webkitMaskImage) === mask)) audit.maskedOld = true;
       }
       if (!audit.done) requestAnimationFrame(sample);
     };
@@ -63,6 +66,19 @@ async function settled(page) {
 }
 
 await suite("smoke-dissolve", async (check) => {
+  await check("warm-smoke-art", async (page) => {
+    await prepare(page);
+    // Blob URL でもマスクの取り違えや絵の欠落を見逃さない。
+    for (const [key, file] of [["a", "wipe-a.webp"], ["b", "wipe-b.webp"], ["haze", "haze.webp"]]) {
+      const bytes = await page.evaluate(async key => {
+        const response = await fetch(S.tr.smokeArt()[key]);
+        return Array.from(new Uint8Array(await response.arrayBuffer()));
+      }, key);
+      const original = await readFile(new URL(`../../img/ui/transitions/smoke/${file}`, import.meta.url));
+      assert.deepEqual(Buffer.from(bytes), original, file);
+    }
+  });
+
   for (const [label, run, ms] of [["normal", "normal", [600, 1500]], ["skip", "fast", [300, 1000]]]) {
     await check(label, async (page) => {
       await prepare(page);
