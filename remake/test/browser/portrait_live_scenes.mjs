@@ -287,7 +287,7 @@ await suite("portrait_live_scenes", async check => {
       await floorAct(page, "fl-start");
       await floorLive(page);
       await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
-      await floor.locator('.fl-next[data-act="fl-table"]').tap();
+      await floor.locator('.fl-table[data-need="order"]').first().tap();
       const hand = async () => {
         const choices = floor.locator('.fl-opt[data-act="fl-pick"]:visible:enabled');
         const locked = floor.locator(".fl-opt-locked:visible");
@@ -354,7 +354,7 @@ await suite("portrait_live_scenes", async check => {
     await floorAct(page, "fl-start");
     await floorLive(page);
     await page.evaluate(() => window.floorScene.advance(window.floorScene.s.guests.g1.arrive));
-    await floor.locator('.fl-next[data-act="fl-table"]').tap();
+    await floor.locator('.fl-table[data-need="order"]').first().tap();
     await floor.locator('.fl-opt[data-rating="best"]').first().tap();
     await page.evaluate(() => {
       const scene = window.floorScene;
@@ -362,12 +362,13 @@ await suite("portrait_live_scenes", async check => {
     });
     await floorAct(page, "fl-fever");
     await floorLive(page);
-    const effect = floor.locator(".fl-fever-fx"), status = floor.locator(".fl-fever-status");
+    const effect = floor.locator(".fl-fever-fx"), status = floor.locator(".fl-chip-fever small");
     const checkFever = async seconds => {
       assert.equal(await floor.locator('.phone[data-fever="on"]').count(), seconds ? 1 : 0);
       assert.equal(await effect.isVisible(), seconds > 0, "フィーバー中だけ演出が見える");
-      assert.equal(await status.isVisible(), seconds > 0, "フィーバー中だけ残り秒数が見える");
-      if (seconds) assert.equal(Number((await status.innerText()).match(/(\d+)\s*秒/)?.[1]), seconds);
+      const text = await status.innerText();
+      if (seconds) assert.equal(Number(text.match(/(\d+)\s*秒/)?.[1]), seconds, "フィーバー中は残り秒数が見える");
+      else assert.ok(!/秒/.test(text), "フィーバーでない時は残り秒数を出さない");
     };
     await checkFever(duration);
     const seat = floor.locator(".fl-guest");
@@ -390,7 +391,7 @@ await suite("portrait_live_scenes", async check => {
     });
     await floorOpen(page);
     const floor = button(page, "vt-floor");
-    const next = floor.locator('.fl-next[data-act="fl-table"]');
+    const next = floor.locator('.fl-table[data-need]:not([data-need=""])');
     const quote = floor.locator(".fl-quote");
     const checkBand = async title => {
       const band = floor.locator('.fl-band[data-on="true"]');
@@ -424,12 +425,8 @@ await suite("portrait_live_scenes", async check => {
     });
     const recent = await floor.locator(".fl-recent").textContent();
     assert.ok(recent.includes(lines.welcome) && recent.includes(lines.order), "直近の声を店内で読める");
-    await floor.locator(".fl-check-in").tap();
-    assert.ok(lines.relax && (await quote.textContent()).includes(lines.relax));
-    assert.equal(await floor.locator('[data-act="fl-check-in"]:enabled').count(), 0);
     const id = await page.evaluate(before => {
       const scene = window.floorScene, table = scene.s.tables[scene.sel - 1];
-      if (table.mood <= before) throw new Error("声をかけると機嫌がよくなる");
       // 閉店11秒前に話しかけてもらい、残り1秒で会計する。
       scene.s.length = scene.s.t + 23;
       table.stayEnd = scene.s.length - 1;
@@ -452,7 +449,7 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await dial.getAttribute("data-last"), "false");
     assert.ok(await dial.evaluate(el => {
       const d = el.getBoundingClientRect();
-      return [...el.closest(".phone").querySelectorAll(".fl-table, .fl-service")].every(node => {
+      return [...el.closest(".phone").querySelectorAll(".fl-table")].every(node => {
         const box = node.getBoundingClientRect();
         return d.right <= box.left || d.left >= box.right || d.bottom <= box.top || d.top >= box.bottom;
       });

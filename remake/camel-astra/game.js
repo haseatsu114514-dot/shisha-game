@@ -143,6 +143,7 @@ export function mountRace(host, options = {}) {
     }
     screen = shell.dataset.screen = next;
     node.dataset.phase = next;
+    options.onPhase?.(next);
     // 終了と一時停止は同じ位置の操作。表示中の入口だけを有効にする。
     const close =
       next === "title" && onExit

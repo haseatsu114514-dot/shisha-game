@@ -42,6 +42,14 @@ export function createSound() {
     paused = false;
   }
 
+  // タイトル（メニュー）では専用のタイトル曲（Suno生成・オーナー採用）を流す。
+  // レース中の相手別BGM（tracks）はオーナー指定で現行のまま。レースが始まると start() が切り替える。
+  function menu() {
+    stop();
+    track = "bgm_sand_title";
+    sync();
+  }
+
   function start(who) {
     stop();
     track = tracks[who];
@@ -189,7 +197,7 @@ export function createSound() {
   }
 
   return {
-    unlock, start, stop, cue, event, update,
+    unlock, start, stop, menu, cue, event, update,
     pause() { paused = true; sync(); },
     resume() { paused = false; sync(); },
     mute(value) { muted = value; sync(); },

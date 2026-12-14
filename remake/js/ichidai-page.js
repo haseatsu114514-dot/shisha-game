@@ -2,7 +2,8 @@
 import { el } from "./core/util.js";
 import { initSideArea } from "./core/side-area.js";
 import { calmFlash } from "./core/transition-kit.js";
-import { unlockAudio } from "./core/audio.js";
+import { DB } from "./core/data.js";
+import { unlockAudio, preloadBgm, playBgm } from "./core/audio.js";
 import { runIchidai, ICHIDAI_TITLE } from "./minigames/ichidai.js";
 import { artUrl } from "./minigames/ichidai-art.js";
 import { DECKS, TOURS } from "./minigames/ichidai-duel.js";
@@ -11,8 +12,13 @@ import { portrait } from "./minigames/ichidai-preload.js";
 import { playVersus } from "./minigames/ichidai-versus.js";
 
 initSideArea({ stage: document.getElementById("stage"), standalone: true });
+// 単体ページは本編のデータ読み込みを通らないため、使う曲だけマニフェストへ登録する（斧投げ単体ページと同じ形）。
+DB.manifest.bgm = ["bgm_judging.bgm"];
+void preloadBgm("bgm_judging");
 window.addEventListener("pointerdown", unlockAudio);
 window.addEventListener("keydown", unlockAudio);
+// 単体ページでは、対戦設定（タイトル）から対戦・判定まで同じ曲を流し続ける。音の解放前は pending になり、最初の操作で鳴り始める
+playBgm("bgm_judging");
 const host = document.getElementById("ichidai-app");
 const params = new URLSearchParams(location.search);
 if (!/^[a-z0-9_]{1,24}$/.test(params.get("face") || "")) params.delete("face");

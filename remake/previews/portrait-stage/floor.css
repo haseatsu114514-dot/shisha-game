@@ -6,7 +6,7 @@
 /* 高さで変わる寸法は、枠（.phone）ではなく中の部品に持たせる（枠そのものは @container で書き換えられない）。
    --pic＝上の画面の高さ、--floor-s＝店内の絵（正方形）の一辺、--floor-left・--floor-top＝絵をずらす量（背の高い画面は左右を、低い画面は上下を少し切る）、--stage＝下の画面が始まる高さ、
    --who-h＝気分の札と2行の注文が入る客の段の高さ、--acts＝いちばん下の段、--row-gap＝札のすきま。ミックス案は、残りの高さをぜんぶ使う（札の高さは画面に合わせて伸びる） */
-.fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil {
+.fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .fl-back-fab, .phone[data-kind="floor"] .veil {
   --pic: 43rem; --stage: 43rem; --floor-s: 43rem; --floor-left: -2rem; --floor-top: 0rem; --acts: 6rem; --who-h: 9.4rem; --row-gap: 0.6rem;
   --pad-b: max(1.3rem, env(safe-area-inset-bottom, 0px));
   --fl-acts: calc(var(--acts) + var(--pad-b) + 0.9rem);
@@ -208,10 +208,13 @@
 .fl-guest-seat { flex: none; display: grid; width: 2.6rem; gap: .55rem; justify-items: center; align-content: center; }
 .fl-guest-no { display: flex; align-items: baseline; font-size: 1.7rem; font-weight: 900; line-height: 1; }
 .fl-guest-no::after { content: "卓"; font-size: 1.1rem; }
-.fl-guest-mood,.fl-guest-mark img { display: block; width: 2.6rem; height: 2.6rem; object-fit: contain; }
+.fl-guest-mood { display: block; width: 2.6rem; height: 2.6rem; object-fit: contain; }
+.fl-guest-mark svg { display: block; width: 2.6rem; height: 2.6rem; fill: none; stroke-width: 2.6; stroke-linecap: round;
+  animation: fl-verdict .32s var(--ease-out); }
+.fl-guest[data-verdict="best"] .fl-guest-mark svg { stroke: #e9b85a; }
+.fl-guest[data-verdict="bad"] .fl-guest-mark svg { stroke: #ff8a7a; }
 .fl-guest-mood { border-radius: 50%; background: #211810; }
-.fl-guest-mark:empty,.fl-guest-seat:has(.fl-guest-mark img) .fl-guest-mood { display: none; }
-.fl-guest-mark img { animation: fl-verdict .32s var(--ease-out); }
+.fl-guest-mark:empty,.fl-guest-seat:has(.fl-guest-mark svg) .fl-guest-mood { display: none; }
 @keyframes fl-verdict { from { transform: scale(.45) rotate(-12deg); opacity: 0; } }
 .fl-guest[data-verdict="best"] { border-color: var(--gold); } .fl-guest[data-verdict="bad"] { border-color: #ff8a7a; }
 .fl-guest-side { grid-template-columns: minmax(0,1fr); flex: 1 1 auto; min-width: 0; display: grid; gap: 0.4rem; align-content: center; }
@@ -271,6 +274,7 @@
 .fl-opt-rate { display: grid; place-items: center; width: 100%; height: min(2.2rem,60cqh); border-left: .1rem solid color-mix(in srgb,currentColor 30%,transparent); padding-left: .35rem; }
 .fl-opt-rate svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .fl-opt-rate[data-rating="best"] { color: #96320b; }
+.fl-opt-rate[data-rating="fair"] { color: #c46a1b; }
 .fl-opt-rate[data-rating="best"] svg { stroke-width: 2; } .fl-opt-rate[data-rating="none"] svg { stroke-width: 2.7; } /* 文字の ◎（細い二重丸）・×（太い）に近い線の太さ */ /* 印は図形（VPM36）。丸のまん中にそろう */
 .fl-opt[aria-current="true"] { outline: 0.2rem solid #fff; outline-offset: 0.15rem; }
 .fl-opt[disabled] { opacity: 0.35; } .fl-opt[data-coach="true"] { animation: fl-guide 1s ease-in-out infinite; }
@@ -280,7 +284,12 @@
   border: .1rem dashed color-mix(in srgb, var(--trim) 68%, transparent); border-radius: var(--frame);
   background: color-mix(in srgb, var(--night) 55%, transparent); box-shadow: none; pointer-events: none; }
 .fl-opt-locked .ic { font-size: min(2.35rem,60cqh); }
-.fl-deck[data-adam="true"] .fl-opt:not(.fl-opt-locked) { border-color: #ff9a8a; background: linear-gradient(160deg, #6a1f24f2, #2a0f18f2); box-shadow: 0 0.4rem 1rem #0007, 0 0 1.4rem #ff6b5e66; animation: fl-adam 1.6s ease-in-out infinite; }
+/* 出して消えた枠: 鍵の未解放と違い、リロードで戻る空き枠として薄く出す */
+.fl-rows .fl-opt-used { display: flex; align-items: center; justify-content: center; padding: 0; color: var(--trim);
+  border: .1rem dashed color-mix(in srgb, var(--trim) 45%, transparent); border-radius: var(--frame);
+  background: color-mix(in srgb, var(--night) 30%, transparent); box-shadow: none; pointer-events: none; opacity: .6; }
+.fl-opt-used .ic { font-size: min(2.35rem,60cqh); }
+.fl-deck[data-adam="true"] .fl-opt:not(.fl-opt-locked, .fl-opt-used) { border-color: #ff9a8a; background: linear-gradient(160deg, #6a1f24f2, #2a0f18f2); box-shadow: 0 0.4rem 1rem #0007, 0 0 1.4rem #ff6b5e66; animation: fl-adam 1.6s ease-in-out infinite; }
 .fl-deck[data-adam="true"] .fl-opt:nth-child(2n) { animation-delay: 0.4s; }
 .fl-deck[data-adam="true"] .fl-mixhead small { color: #ffb3a6; }
 @keyframes fl-adam { 50% { box-shadow: 0 0.4rem 1rem #0007, 0 0 2.2rem #ff6b5ecc; } }
@@ -393,7 +402,7 @@
 
 /* ───────── 背の低い画面 ───────── */
 @container phone (max-height: 80rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 8.8rem; --row-gap: 0.55rem; }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .fl-back-fab, .phone[data-kind="floor"] .veil { --pic: 37.6rem; --stage: 37.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -0.7rem; --acts: 5.4rem; --who-h: 8.8rem; --row-gap: 0.55rem; }
   .fl-tables { --cw: 9.9rem; --ch: 5.4rem; } .fl-cell b { font-size: 2.12rem; }
   .fl-guest { --face: 5.6rem; gap: 1.1rem; } .fl-guest-top { height: 2.5rem; } .fl-guest-name { font-size: 1.5rem; } .fl-guest-top .fl-wish, .fl-guest-top .fl-need { height: 2.5rem; font-size: 1.36rem; } .fl-guest-top em { font-size: 1.46rem; }
   .fl-quote { font-size: 1.46rem; padding: 0.4rem 1.1rem 0.45rem; } .fl-go { font-size: 1.5rem; } .fl-go .ic { font-size: 2.3rem; }
@@ -401,7 +410,7 @@
   .fl-result { padding: 2.2rem 1.4rem 2rem; } .fl-total b { font-size: 3.6rem; } .fl-stages img { width: 2.8rem; height: 2.8rem; }
 }
 @container phone (max-height: 71rem) {
-  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
+  .fl-room, .fl-tables, .fl-layer, .fl-band, .fl-notice, .fl-body, .fl-service, .fl-back-fab, .phone[data-kind="floor"] .veil { --pic: 33.6rem; --stage: 33.6rem; --floor-s: 39rem; --floor-left: 0rem; --floor-top: -1.5rem; --acts: 4.8rem; --who-h: 7.6rem; --row-gap: 0.45rem; --pad-b: max(0.9rem, env(safe-area-inset-bottom, 0px)); }
   .fl-tables { --cw: 9.2rem; --ch: 5rem; } .fl-box { gap: .32rem; } .fl-cue { height: 1.9rem; bottom: -1.2rem; font-size: 1.14rem; } .fl-cell b { font-size: 2rem; } .fl-head { bottom: calc(100% + 0.95rem); }
   /* チュートリアルの間は、担当者の言葉の分だけ下が低くなるので、開いていない枠の段は出さない */
 
@@ -439,13 +448,15 @@
 .fl-table[data-need]:not([data-need=""]) .fl-cue { bottom: -1.85rem; }
 .fl-table .fl-head { left: -.15rem; right: -.15rem; justify-items: center; }
 .fl-table .fl-wish, .fl-table .fl-need:not([data-only]) { font-size: 1.23rem; height: 2.35rem; }
-.fl-service { position: absolute; z-index: 7; left: 1.2rem; right: 1.2rem; top: calc(var(--stage) - 5.2rem);
-  display: flex; align-items: center; gap: .7rem; height: 4.7rem; font-size: 1.38rem; font-weight: 700; }
-.phone:not([data-fl-mode="live"], [data-fl-mode="panel"]) .fl-service,
-.phone:is([data-coach="true"],[data-band="true"]) .fl-service { display: none; }
-.fl-service .ic, .fl-mixhead button .ic { font-size: 1.8rem; flex: none; }
-.fl-service button:active, .fl-mixhead button:active { transform: translateY(.15rem); }
-.fl-next-slot { flex: 1; min-width: 0; height: 100%; }
+.fl-mixhead button .ic { font-size: 1.8rem; flex: none; }
+.fl-mixhead button:active { transform: translateY(.15rem); }
+/* 帯（店名・卓数・近道）は撤去した。パネルを閉じる導線だけ、右下の小さな浮きボタンで残す */
+.fl-back-fab { display: none; position: absolute; z-index: 8; right: 1rem; top: calc(var(--stage) - 4.4rem);
+  pointer-events: auto;
+  padding: .7rem 1.1rem; border: .1rem solid var(--trim); border-radius: 2rem; background: var(--night);
+  color: var(--paper); font-size: 1.3rem; font-weight: 700; box-shadow: 0 .2rem .5rem #0007; }
+.phone[data-fl-mode="panel"] .fl-back-fab { display: block; }
+.fl-back-fab:active { transform: translateY(.15rem); }
 .fl-next-slot > * { width: 100%; }
 .fl-next-slot > span { font-size: 1.21rem; overflow: hidden; gap: .3rem; }
 .fl-guest:has(.fl-go) { gap: 1.05rem; }
@@ -496,7 +507,6 @@
 .fl-intro:has(.fl-perks) { top: 51%; gap: .7rem; }
 
 @container phone (max-height: 80rem) {
-  .fl-service { top: calc(var(--stage) - 4.9rem); height: 4.5rem; }
   .fl-guest { padding: .55rem .95rem; margin-bottom: .6rem; }
   .fl-quote { font-size: 1.5rem; padding-block: .4rem; }
   .fl-guest-top .fl-need,.fl-guest-top .fl-wish { font-size: 1.32rem; }
@@ -507,7 +517,6 @@
   .fl-mixhead button:not([hidden]) { height: 3rem; }
 }
 @container phone (max-height: 71rem) {
-  .fl-service { top: calc(var(--stage) - 4.4rem); height: 4.1rem; }
   .fl-hud .fl-status.pill { height: 2.7rem; }
   .fl-table[data-need]:not([data-need=""]) .fl-cue { bottom: -1.6rem; }
   .fl-guest { padding: .4rem .85rem; --face: 5rem; }
@@ -561,19 +570,6 @@
 .phone[data-venue="mukai"] .fl-box { outline: .1rem solid #caae665e; outline-offset: -.38rem; }
 .phone[data-venue="dubai"] .fl-box { border-radius: 1.65rem .7rem .7rem 1.65rem; }
 .fl-table[data-phase="empty"] .fl-no, .fl-table[data-phase="cool"] .fl-no { background: color-mix(in srgb, var(--night) 82%, transparent); }
-.fl-service { padding: .28rem; background: var(--night); border: .1rem solid var(--trim); border-radius: var(--frame);
-  box-shadow: 0 .2rem .5rem #0007; }
-.fl-service button, .fl-next-slot > span { display: flex; align-items: center; justify-content: center; gap: .45rem; height: 100%; font-weight: 700;
-  white-space: nowrap; border-radius: calc(var(--frame) * .72); }
-.fl-next-slot button { color: var(--on-spot); background: var(--spot); box-shadow: inset 0 -.25rem #32150044; }
-.fl-next-slot .fl-next[data-hurry="true"] { color: #fff; background: #b72e14; }
-.fl-next-slot small { font-size: 1.14rem; margin-left: .3rem; }
-.fl-chain { text-align: center; width: 7.4rem; color: var(--paper); font-size: 1.32rem; }
-.fl-chain[data-hot="true"] { color: #ffda6b; }
-.fl-sign { order: -1; width: 8.7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; font: bold 1.65rem var(--display);
-  color: var(--gold); border-right: .1rem solid var(--trim); }
-.phone[data-venue="dubai"] .fl-sign { gap: .35rem; font-size: 1.48rem; }
-.phone[data-venue="mukai"] .fl-sign { font-style: italic; }
 .phone[data-kind="floor"]:is([data-fl-mode="live"],[data-fl-mode="panel"]) .veil { top: calc(var(--stage) - 8rem);
   background: linear-gradient(transparent,var(--night) 10rem); }
 .fl-body { background: var(--pattern), linear-gradient(var(--wood),var(--night)); border-top: .12rem solid var(--trim); }
@@ -592,7 +588,7 @@
 .fl-go:disabled { color: var(--fine); background: transparent; border: .1rem solid var(--rule); }
 .fl-mixhead button:not([hidden]) { order: 2; height: 3.6rem; display: inline-flex; align-items: center; gap: .4rem;
   font-size: 1.3rem; font-weight: 700; padding: 0 1rem; background: var(--night); color: var(--paper); border: .1rem solid var(--trim); border-radius: var(--frame); }
-.fl-deck:not([data-adam="true"],[data-kind="care"]) .fl-rows .fl-opt:not(.fl-opt-locked) {
+.fl-deck:not([data-adam="true"],[data-kind="care"]) .fl-rows .fl-opt:not(.fl-opt-locked, .fl-opt-used) {
   color: var(--ink); background: var(--sheet); border: .1rem solid var(--rule); border-radius: var(--frame);
   box-shadow: inset 0 -.25rem #0002, 0 .22rem .2rem #0003;
 }
@@ -780,13 +776,7 @@
 @keyframes fl-table-glint { 0%,22% { background-position: 100% 0; } 78%,100% { background-position: 0 0; } }
 .fl-table[data-tone="fever"] .fl-need { color: #5f1708; background: linear-gradient(#ffff95,#ffaf2a);
   box-shadow: 0 0 0 .12rem #ffffbd,0 .15rem .45rem #4d1302,0 0 1.1rem #ffc217; }
-.phone[data-fever="on"] .fl-sign { display: none; }
-.phone[data-fever="on"] .fl-fever-status { display: grid; order: -1; flex: none; width: 8.7rem; line-height: 1;
-  align-content: center; justify-items: center; color: #fff8c2; gap: .24rem; border-right: .12rem solid #ffb737; }
-.fl-fever-status b { font: italic 900 1.7rem/1 var(--gothic); letter-spacing: .055em; color: #ffeb67; text-shadow: 0 .17rem #b53600; }
-.fl-fever-status small { font-size: 1.18rem; font-variant-numeric: tabular-nums; }
-.phone[data-fever="on"] .fl-service { background: linear-gradient(90deg,#922305,var(--night) 52%); border-color: #ffda58; }
-.phone[data-fever="on"] .fl-hud,.phone[data-fever="on"] .fl-service { box-shadow: 0 0 0 .12rem #ffe88c,0 0 1.1rem #ffb50f; }
+.phone[data-fever="on"] .fl-hud { box-shadow: 0 0 0 .12rem #ffe88c,0 0 1.1rem #ffb50f; }
 .phone[data-fever="on"] .fl-body::before { height: .5rem; background: repeating-linear-gradient(115deg,#fab416 0 .7rem,#ffff9b .7rem 1.4rem,#e85906 1.4rem 2.1rem);
   animation: fl-marquee 1s linear infinite; }
 @keyframes fl-marquee { to { background-position-x: 2.32rem; } }
@@ -812,9 +802,12 @@
 }
 .fl-countdown svg { position: absolute; inset: 0; height: 100%; width: 100%; transform: rotate(-90deg); }
 .fl-countdown circle { fill: none; stroke: #ffdf68; stroke-width: 5; stroke-dasharray: var(--seconds) 10; transition: stroke-dasharray .25s; }
-.fl-countdown small { font-size: 1.16rem; line-height: 1.3; }
-.fl-countdown b { display: block; font-size: 3.62rem; line-height: 1.08; animation: fl-count .33s ease-out; }
-.fl-countdown span { font-size: 1.08rem; line-height: 1.1; }
+/* 文字はリングの内側に収まる列にまとめ、円盤のまん中へ。数字と「秒」は同じ行に置いて、ゲージと重ならないようにする */
+.fl-countdown-text { position: relative; z-index: 1; display: grid; justify-items: center; gap: .1rem; }
+.fl-countdown small { font-size: 1.16rem; line-height: 1.3; font-weight: 700; }
+.fl-countdown-num { display: flex; align-items: baseline; gap: .3rem; }
+.fl-countdown b { font-size: 3.2rem; line-height: 1.05; animation: fl-count .33s ease-out; }
+.fl-countdown-num span { font-size: 1.3rem; line-height: 1.1; font-weight: 700; }
 .fl-countdown[data-last="true"] { background: #c01809; box-shadow: 0 0 0 .27rem #fff,0 0 2.4rem .6rem #ff6300ce; }
 .phone[data-final="true"] .fl-hud { border-color: #ffaf60; background: #651c0d; }
 .phone[data-final="true"] .fl-clock { color: #fff4ac; }

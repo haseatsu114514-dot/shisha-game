@@ -1,9 +1,13 @@
 // 本編のラクダレース。旧版は camel-race.html から引き続き試遊できる。
 // セーブや報酬の確定は訪問の呼び出し元に任せ、完走した全レースを順に返す。
 import { config } from "../core/state.js";
-import { silenceBgm } from "../core/audio.js";
+import { currentBgm, playBgm, requestedBgm, silenceBgm, stopBgm } from "../core/audio.js";
 import { buildVersioned } from "../core/asset-version.js";
 import { withMinigameLoading } from "./minigame-loading.js";
+
+// タイトル・大会選択・結果では、専用のタイトル曲（Suno生成・オーナー採用）を本編のBGMとして流す。
+const CAMEL_MENU_BGM = "bgm_camel_title";
+const MENU_PHASES = new Set(["title", "cups", "guide", "rules", "result"]);
 
 // 配信時の js/bundle と開発時の js/minigames は同じ深さ。
 const assets = (name) => new URL("../../camel-astra/" + name, import.meta.url).href;
@@ -37,7 +41,24 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
   await withMinigameLoading(() => Promise.all([loadCamelArt(), module]), { host, signal, label: "ラクダレース" });
   const { mountRace } = await module;
   if (signal?.aborted) return summary();
-  const restore = silenceBgm({ ui: true });
+  // 本編の曲は止めておく。ただしタイトル系の画面では、代わりにレース曲を本編BGMとして流す
+  // （レース中は camel-astra 側のシンセ音楽が鳴るので、本編BGMは再び止める）。
+  const previousBgm = currentBgm();
+  let releaseSilence = silenceBgm({ ui: true });
+  let menuBgm = false;
+  const applyPhase = (phase) => {
+    const menu = MENU_PHASES.has(phase);
+    if (menu === menuBgm) return;
+    menuBgm = menu;
+    if (menu) {
+      releaseSilence?.();
+      releaseSilence = null;
+      playBgm(CAMEL_MENU_BGM);
+    } else {
+      if (requestedBgm() === CAMEL_MENU_BGM) stopBgm(0.3);
+      releaseSilence = silenceBgm({ ui: true });
+    }
+  };
   let dispose, exit;
   try {
     const closed = new Promise((resolve) => {
@@ -52,6 +73,7 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
       seVolume: muted ? 0 : config.seVolume,
       onFinish: (run) => runs.push(run),
       onExit: exit,
+      onPhase: applyPhase,
     });
     signal?.addEventListener("abort", exit, { once: true });
     await closed;
@@ -59,6 +81,12 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
   } finally {
     signal?.removeEventListener("abort", exit);
     dispose?.();
-    restore();
+    if (menuBgm) {
+      menuBgm = false;
+      // タイトル曲を出したままなら、呼び出し元の曲へ戻す。
+      // 呼び出し元が先に曲を止めていた場合（previousBgm が無い）は、復帰は呼び出し元に任せて触らない。
+      if (previousBgm) playBgm(previousBgm);
+    }
+    releaseSilence?.();
   }
 }

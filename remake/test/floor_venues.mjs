@@ -189,7 +189,9 @@ test("シャッフルと心得の盤（floorMatch・floorTop・floorRare）が m
     const prevHand = [...s.hand];
     const served = prevHand[2];
     const afterOrder = act(s, { type: "order", tableId: 1, mix: served });
-    assert.deepEqual(afterOrder.hand.filter((_, i) => i !== 2), prevHand.filter((_, i) => i !== 2), `${venue}: 提供した枠だけ入れ替わる`);
+    // 提供した枠は消える（#5373）。残りの枠はそのままの並びで残り、補充はされない
+    assert.deepEqual(afterOrder.hand, prevHand.filter((_, i) => i !== 2), `${venue}: 提供した枠が消え、ほかはそのまま`);
+    assert.equal(afterOrder.hand.length, prevHand.length - 1, `${venue}: 枠は1つ減る`);
     assert.ok(!afterOrder.hand.includes(served));
 
     // floorMatch: 通常注文への初回シャッフル◎率が上がる

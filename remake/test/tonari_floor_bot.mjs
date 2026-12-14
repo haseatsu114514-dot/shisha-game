@@ -6,7 +6,7 @@ import {
 } from "../js/daily/tonari-floor-model.js";
 import { CALLS } from "../js/daily/tonari-floor-data.js";
 
-const ORDER = ["best", "good", "none"];
+const ORDER = ["best", "good", "fair", "none"];
 /** 並んでいるミックスから、その注文にいちばん合う一台（worst＝いちばん合わない一台）。本編の人物の注文も同じ物差し（気分）で見る。 */
 export function bestMix(s, order, { worst = false } = {}) {
   const hand = floorHand(s, order).sort((a, b) => (ORDER.indexOf(a.rating) - ORDER.indexOf(b.rating)) * (worst ? -1 : 1));
@@ -23,8 +23,10 @@ export function floorBotAction(s, { pick = "best", fever = true, tend = true } =
   const [order] = floorShuffleLeft(s) ? [] : by("order");
   if (order) {
     const wish = s.guests[order.guestId].order;
-    if (pick === "first") return { type: "order", tableId: order.id, mix: s.hand[0] };
+    if (pick === "first") return s.hand.length ? { type: "order", tableId: order.id, mix: s.hand[0] } : { type: "shuffle" };
     const choice = bestMix(s, wish, { worst: pick === "off" });
+    // 枠を使い切っていたら、リロードして引き直す（#5373）
+    if (!choice) return { type: "shuffle" };
     // 合う一台が無ければ入れ替える。客がもう待てない時は、あるもので出す
     if (pick === "best" && choice.rating === "none" && floorWaitLeft(s, order.id) > floorShuffleTime + 4) return { type: "shuffle" };
     // 欲張り: ◎が出るまで、客の待ち時間を見ずに入れ替え続ける
