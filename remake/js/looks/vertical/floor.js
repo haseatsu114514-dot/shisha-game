@@ -97,6 +97,7 @@ export async function runVerticalFloor({
   el.className = "phone";
   el.lang = "ja";
   el.dataset.kind = "floor";
+  el.dataset.reducedMotion = String(matchMedia("(prefers-reduced-motion: reduce)").matches || config.reduceShake);
   root.append(el);
 
   let pendingRep = null;

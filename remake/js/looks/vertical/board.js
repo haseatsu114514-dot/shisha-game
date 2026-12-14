@@ -398,12 +398,17 @@ export function createBoardScene(frame) {
   function showResult(lit, before) {
     if (!lit.length) return;
     const after = new Set([...before, ...lit.map((n) => n.id)]);
+    const skills = lit.filter((n) => n.kind === "skill" || n.kind === "lesson");
+    const skillCards = skills.map((n, i) => `<li class="vb-new-skill" style="--i:${i}">
+      <span class="vb-new-skill-icon">${image(nodeIcon(n), nodeGlyph(n))}</span>
+      <span class="vb-new-skill-text"><small>スキルを覚えた</small><b>${esc(n.name)}</b></span>
+      <em aria-hidden="true">NEW</em></li>`).join("");
     const rows = gainRows(lit, before, after).map(({ p, was, now }) => {
       const pct = (v) => p.max ? Math.max(0, Math.min(100, Math.round(v / p.max * 100))) : 0;
       return `<li>${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<span>${esc(p.name)}</span><span class="vb-gbar"><i class="was" style="width:${pct(was)}%"></i><i class="add" style="left:${pct(was)}%;width:${pct(now) - pct(was)}%"></i></span></li>`;
     });
     refs.result.innerHTML = `<div class="vb-result-card" style="--bc:${COLOR[lit[0].board]}">${image(art("burst_rays"), "", "vb-rays")}
-      <small>LIGHT UP</small><strong>火を<b>${lit.length}</b>つ灯した</strong>${rows.length ? `<ul class="vb-gains">${rows.join("")}</ul>` : ""}</div>`;
+      <small>LIGHT UP</small><strong>火を<b>${lit.length}</b>つ灯した</strong>${skillCards ? `<ul class="vb-new-skills">${skillCards}</ul>` : ""}${rows.length ? `<ul class="vb-gains">${rows.join("")}</ul>` : ""}</div>`;
     refs.result.hidden = false;
   }
 
