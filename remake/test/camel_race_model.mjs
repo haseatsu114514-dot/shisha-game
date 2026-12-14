@@ -7,7 +7,7 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
 import { createRace as createChase, step, pilotInput, scoreState, call, whip } from "../camel-astra/model.js";
 
 import { createTraining } from "../camel-astra/training.js";
-import { duelLanes } from "../camel-astra/track.js";
+import { duelLanes, finishView } from "../camel-astra/track.js";
 
 // 実技は入力を待ち、本番の判定で超加速を１回決める。完走や採点には進まない。
 {
@@ -81,6 +81,35 @@ import { duelLanes } from "../camel-astra/track.js";
   }
 }
 
+// 同じ刻みの中で２頭がゴールしても、先に通った瞬間の鼻先の差を写す。
+for (const playerFirst of [true, false]) {
+  const s = createChase();
+  const rival = s.rivals[0];
+  s.distance = s.length - (playerFirst ? 0.04 : 0.1);
+  rival.distance = s.length - (playerFirst ? 0.1 : 0.04);
+  s.speed = rival.speed = 20;
+  step(s, 1 / 120);
+  assert(s.done);
+  assert.equal(s.won, playerFirst);
+  assert.equal(s.photo.t, Math.min(s.finishedAt, rival.finishedAt));
+  const snapshot = structuredClone(s);
+  for (const height of [248, 318]) {
+    const start = finishView(s, height, 0, false);
+    const shot = finishView(s, height, 0.7, false);
+    const end = finishView(s, height, 1.3, false);
+    assert.deepEqual(shot.lanes.map(r => r.id), ["kamal", "player"]);
+    const winner = playerFirst ? 1 : 0;
+    assert(!start.crossed && shot.crossed && shot.scale > start.scale);
+    assert(start.lanes[winner].nose < shot.lanes[winner].nose);
+    assert(end.lanes[winner].nose > shot.lanes[winner].nose);
+    assert(shot.lanes[winner].nose > shot.lanes[1 - winner].nose);
+    assert(Math.abs(shot.lanes[1].meters - shot.lanes[0].meters - s.margin) < 1e-9);
+    assert.deepEqual(finishView(s, height, 0, true), shot);
+    assert.deepEqual(finishView(s, height, 1.3, true), shot);
+  }
+  assert.deepEqual(s, snapshot);
+}
+
 // 表情用のスタミナはそれぞれの走りに合わせて消耗・回復する。速度にも着順にも影響させない。
 {
   const race = createChase();
@@ -145,6 +174,11 @@ for (const [index, cup] of CAMEL_CUPS.entries()) {
     }
     assert(race.done);
     assert.equal(new Set(race.order).size, 4);
+    const photo = finishView(race, 318, 0.7, false);
+    const first = photo.lanes.find(r => r.id === race.order[0]);
+    assert(Math.abs(first.meters - race.length) < 1e-9);
+    assert(photo.lanes.every(r => r.nose <= first.nose));
+    if (race.margin > 2.5) assert.equal(photo.lanes.length, 1, "大差なら１着だけに寄る");
     const score = scoreRace(scoreState(race));
     assert.equal(score.cup, cup.id);
     assert.equal(score.rank, race.order.indexOf("player") + 1);
