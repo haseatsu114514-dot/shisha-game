@@ -291,12 +291,19 @@ export function createKujiAudio() {
     play(cue, rate = 1, gain = 1) {
       if (closed || !seEnabled() || rotateHeld) return;
       const file = kujiFile(cue);
-      const start = () => {
+      const start = (key = cue) => {
         voices.get(cue)?.stop(0.035);
-        const voice = recordedVoice(file, { rate, gain: gain * KUJI_GAIN[cue] });
+        const voice = recordedVoice(kujiFile(key), { rate, gain: gain * KUJI_GAIN[key] });
         if (voice) voices.set(cue, voice);
       };
       if (seBuffers.has(file)) { start(); return; }
+      // A賞の取得が遅い時は、読み込み済みの確定音で着地に合わせる。後から重ねない。
+      if (cue === "prizeLock" && seBuffers.has(kujiFile("lock"))) {
+        requests.delete(cue);
+        void loadSeBuffer(file);
+        start("lock");
+        return;
+      }
       // タブを経由しない初回でも間に合った音だけを鳴らす。前の場面の音を遅れて出さない。
       const request = Symbol(), at = performance.now();
       requests.set(cue, request);
@@ -396,12 +403,13 @@ const DESERT_SYNTH_GAIN = Object.freeze({
   boostShort: 2.37,
   carve: 1.56,
   overtake: 0.8,
+  recover: 0.8,
   overtaken: 0.66,
   spin: 1.71,
 });
 
 const DESERT_ZAPS = Object.freeze(["zap1", "zap2", "zap3"]);
-const DESERT_CUES = Object.freeze(["spin", "overtake", "overtaken", "boostShort", "carve"]);
+const DESERT_CUES = Object.freeze(["spin", "overtake", "overtaken", "recover", "boostShort", "carve"]);
 /**
  * 放電の「ビリッ」の次までの秒数。ゲージが1割を超えると鳴り始め、溜まるほど間隔が詰まる（1割で約1.6秒、満タンで約0.35秒）。
  * 毎回少しずらす（rand は 0〜1）。1割に満たない間は鳴らさない（Infinity）。
@@ -454,7 +462,7 @@ export function createDesertRideSe() {
     if (kind === "spin") {
       const freq = 640 * (1 + 0.12 * Math.max(1, n));
       tone({ freq, to: freq * 1.3, type: "triangle", dur: 0.07, vol });
-    } else if (kind === "overtake") {
+    } else if (kind === "overtake" || kind === "recover") {
       tone({ freq: 660, type: "triangle", dur: 0.09, vol }); tone({ freq: 990, type: "triangle", dur: 0.16, vol: vol * 0.9, delay: 0.08 });
     } else if (kind === "overtaken") {
       tone({ freq: 520, type: "sine", dur: 0.11, vol }); tone({ freq: 390, type: "sine", dur: 0.2, vol: vol * 0.9, delay: 0.1 });
@@ -1795,7 +1803,15 @@ export function createContinueAudio({ enabled = true } = {}) {
     voices.clear();
   }
   return {
-    start() { if (!alive) return; playBgm("bgm_continue_urgent"); pulse(() => { note(85, { to: 32, dur: .28, vol: .32 }); air(.26, .06, 650); }); },
+    start() {
+      if (!alive) return;
+      playBgm("bgm_continue_urgent");
+      pulse(() => {
+        void loadSeBuffer(RETRY);
+        note(85, { to: 32, dur: .28, vol: .32 });
+        air(.26, .06, 650);
+      });
+    },
     title() { pulse(() => { note(830, { to: 380, dur: .12, type: "triangle", vol: .16 }); note(1220, { dur: .07, vol: .062 }); }); },
     beat() { pulse(() => note(105, { to: 65, dur: .08, vol: .19 })); },
     // 日常の会話と同じ文字送りの声。BGMは下げず、離脱時は他のSEと一緒に止める。

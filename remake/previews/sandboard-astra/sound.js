@@ -137,7 +137,7 @@ export function createSound() {
         break;
       case "recover":
         se.play("boost", .5, 1.16);
-        se.cue("overtake", { gain: .37 });
+        se.cue("recover", { gain: .37 });
         break;
       case "boostEnd":
         if (e.reason === "edge") se.cue("boostShort");

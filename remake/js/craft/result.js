@@ -329,7 +329,6 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
   screen.addEventListener("pointerdown", doSkip);
   window.addEventListener("keydown", onKey, true);
   const tickSleep = () => skipped ? Promise.resolve() : new Promise((resolve) => { const timer = setTimeout(resolve, tick); skipWaiters.push(() => { clearTimeout(timer); resolve(); }); });
-  const endSkip = () => { window.removeEventListener("keydown", onKey, true); screen.classList.remove("is-counting"); };
   // 光の巡り: 左から1・3・2・4番目の順（はじめは右端なので、最後に照らされる）。残り1〜0は全員を照らす。
   const spotOrder = [0, 2, 1, 3];
   const mainLeaf = Object.entries(cs.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0).sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -338,7 +337,13 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
     "アルミ穴あけ", cs.heat?.flash ? "白い灰をまとった炭" : "炭の赤熱", cs.heat?.just ? "ジャスト炭" : "炭の熱", "立ちのぼる煙",
     `${leafName}の香り`, "審査員の目元", "会場のざわめき", "スミさんの背中", "tonariのカウンター",
   ];
-  SE.drumroll(fast ? 0.5 : 5.5);
+  // 残り3での暗転・タップ送りでは、次の演出にロールの最後の一打を持ち越さない。
+  const stopRoll = SE.drumroll(fast ? 0.5 : 5.5);
+  const endSkip = () => {
+    stopRoll?.();
+    window.removeEventListener("keydown", onKey, true);
+    screen.classList.remove("is-counting");
+  };
   let countMotion;
   num.classList.add("pop");
   for (let n = 10; n >= 0; n--) {

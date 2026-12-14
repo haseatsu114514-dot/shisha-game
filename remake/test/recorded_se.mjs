@@ -371,6 +371,19 @@ const silentStop = loaded.audio.startBubbling(); loaded.config.seVolume = 0; loa
 const silentCount = loaded.sources.length; silentStop(); assert.equal(loaded.sources.length, silentCount, "silent stop has no tail");
 
 {
+  const first = await boot();
+  first.audio.unlockAudio({ warm: false });
+  await first.audio.loadSeBuffer("kuji/lock.mp3");
+  const session = first.audio.createKujiAudio();
+  session.play("prizeLock");
+  assert.equal(first.sources.at(-1).buffer.file, "lock.mp3");
+  await first.audio.loadSeBuffer("foley/prizeLock.wav");
+  assert.equal(first.sources.length, 1, "newly loaded prize audio does not replay a previous landing");
+  session.play("prizeLock");
+  assert.equal(first.sources.at(-1).buffer.file, "prizeLock.wav");
+  session.stop();
+}
+{
   const rain = await boot({ deferred: true });
   rain.audio.unlockAudio({ warm: false });
   rain.audio.setRainAmbience("outdoor");
