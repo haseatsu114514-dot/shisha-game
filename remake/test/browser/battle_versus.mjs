@@ -35,14 +35,18 @@ async function lineup(page, ids) {
     assert.equal(await tag.locator(".vs-shield").count(), 0);
   }
   const panels = await players.evaluateAll(nodes => nodes.map(n => ({
+    name: n.querySelector(".vs-name").textContent.trim(),
+    shop: n.querySelector(".vs-shop").textContent.trim(),
     head: n.querySelector(".vs-head").offsetWidth,
     color: getComputedStyle(n).getPropertyValue("--tint"),
   })));
+  assert(panels.every(p => p.name && p.shop), "全員の名前と所属を表示");
   assert(panels.every(p => p.head > 0 && p.head === panels[0].head && p.color));
   assert.equal(new Set(panels.map(p => p.color)).size, ids.length);
   assert.equal(await players.locator(".store-logo:not(.missing)").count(), ids.filter(id => !["sheikh", "shisha_9000"].includes(id)).length);
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
+  assert.equal(await page.locator(".vs-mark img[alt='VS']").count(), 1);
 }
 
 // 静止表示で各選手の店名・店章の並びと、名札に重なる範囲のキャンバスを直接調べる。
