@@ -207,7 +207,7 @@ export function createCamel(index = 0) {
   });
 
   // 顔と首にだけ疲れを反映する。息を吐くと口が開き、まぶたが重くなる。
-  function expression(c, tired, breath, t) {
+  function expression(c, tired, breath, t, atNose) {
     const lid = tired * (0.8 + breath * 0.2);
     const air = tired * (0.5 + breath * 0.5);
     c.save();
@@ -238,7 +238,7 @@ export function createCamel(index = 0) {
     c.fill();
     c.drawImage(jaw, 95, 30, 19, 4 + 12 * air);
     const opacity = c.globalAlpha;
-    if (tired > 0.5) {
+    if (tired > 0.5 && !atNose) {
       c.globalAlpha = opacity * (2 * tired - 1) * breath;
       c.drawImage(puff, 114 + 6 * breath, 30, 25, 18);
     }
@@ -361,7 +361,7 @@ export function createCamel(index = 0) {
     }
   }
 
-  return (c, x, ground, scale, meters, speed, t, boost, voice, stamina = 100) => {
+  return (c, x, ground, scale, meters, speed, t, boost, voice, stamina = 100, atNose = false) => {
     const phase = meters / STRIDE + index * 0.28;
     const motion = Math.min(1, speed / 13);
     const a = phase * TAU;
@@ -369,9 +369,33 @@ export function createCamel(index = 0) {
       motion * (3.3 * Math.cos(2 * a - 1.32) + 2.4 * Math.cos(a - 2.01)) +
       (1 - motion) * Math.sin(t * 3 + index) * 1.1;
     const pitch = 0.076 * motion * Math.sin(a - 2.14);
+    const spent = Math.min(1, Math.max(0, (80 - stamina) / 75));
+    const tired = spent * spent * (3 - 2 * spent);
+    const breath = tired ? 0.5 + 0.5 * Math.sin(11 * t + 2 * index) : 0;
+    const lift = -pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09;
+    const nod = lift + tired * (0.18 + 0.1 * breath);
+    // 首を下げた分だけ引き、着差を示す鼻先 (106, -51) の水平位置を保つ。
+    const cos = Math.cos(nod),
+      sin = Math.sin(nod);
+    let reach = 1;
+    if (tired) {
+      // 胴の傾き pitch で縦の変位も画面上の横位置に影響する。
+      const noseX = 106 * Math.cos(lift + pitch) + 51 * Math.sin(lift + pitch);
+      const loweredY = 106 * sin - 51 * cos;
+      reach = (noseX + loweredY * Math.sin(pitch)) / ((106 * cos + 51 * sin) * Math.cos(pitch));
+    }
     c.save();
     c.translate(x, ground);
     c.scale(scale, scale);
+    // 写真判定では足元の代わりに鼻先を固定。首振りや疲労で着差が逆転して見えないようにする。
+    if (atNose) {
+      const dx = 30 + reach * (106 * cos + 51 * sin);
+      const dy = -3 + 106 * sin - 51 * cos;
+      c.translate(
+        18 - dx * Math.cos(pitch) + dy * Math.sin(pitch),
+        103 - rise - dx * Math.sin(pitch) - dy * Math.cos(pitch),
+      );
+    }
     c.translate(-128, -188);
     c.lineCap = c.lineJoin = "round";
     // 蹴り出しを後脚から前脚へ、左右で少しずつずらす。
@@ -404,25 +428,10 @@ export function createCamel(index = 0) {
     c.drawImage(body, 0, 0, 184, 130);
     c.save();
     c.translate(140, 82);
-    const spent = Math.min(1, Math.max(0, (80 - stamina) / 75));
-    const tired = spent * spent * (3 - 2 * spent);
-    const breath = tired ? 0.5 + 0.5 * Math.sin(11 * t + 2 * index) : 0;
-    const lift = -pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09;
-    const nod = lift + tired * (0.18 + 0.1 * breath);
-    // 首を下げた分だけ引き、着差を示す鼻先 (106, -51) の水平位置を保つ。
-    const cos = Math.cos(nod),
-      sin = Math.sin(nod);
-    let reach = 1;
-    if (tired) {
-      // 胴の傾き pitch で縦の変位も画面上の横位置に影響する。
-      const noseX = 106 * Math.cos(lift + pitch) + 51 * Math.sin(lift + pitch);
-      const loweredY = 106 * sin - 51 * cos;
-      reach = (noseX + loweredY * Math.sin(pitch)) / ((106 * cos + 51 * sin) * Math.cos(pitch));
-      c.scale(reach, 1);
-    }
+    if (tired) c.scale(reach, 1);
     c.rotate(nod);
     c.drawImage(tired ? panting : neck, -6, -82, 120, 126);
-    if (tired) expression(c, tired, breath, t);
+    if (tired) expression(c, tired, breath, t, atNose);
     c.beginPath();
     c.moveTo(63, -48);
     // 首を振っても手綱の根元は騎手の固定具 (120, 36) から離さない。
