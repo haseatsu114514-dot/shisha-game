@@ -161,6 +161,9 @@ function knownBase() {
 export function detectState(own = [], vertical = document.documentElement.dataset.vt === "on") {
   const body = document.body, stage = byId("stage");
   if (!stage) return GAP;
+  // デバッグのミニゲーム試遊（dev/minigame-launcher.js）が開いている間は、外枠に写さず現行の画面をそのまま見せる。
+  // 試遊の受け皿は #stage の中に出るため、タイトル等の場面判定が勝つと舞台が止まったまま受け皿が見えなくなる（#5371）。
+  if (document.querySelector('[data-test="debug-minigame-host"]')) return NONE;
   const modal = byId("modal");
   const rect = stageParked() ? null : stage.getBoundingClientRect();
   if (rect && (!rect.width || !rect.height)) return GAP;
