@@ -13,7 +13,7 @@ export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, l
   quickShuffle: .5, commission: 3, feverTables: 1 });
 const skillIds = new Set(SKILLS.map(s => s.id));
 const lessonIds = new Set(LESSONS.map(s => s.id));
-export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, cardamomPenalty: .5, lavenderSleep: .2, single: 4, flowerLayer: 2, blindSwing: 3, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
+export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, lavenderSleep: .2, single: 4, flowerLayer: 2, blindSwing: 3, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
 /** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)
   && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id);

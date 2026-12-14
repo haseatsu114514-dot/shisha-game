@@ -18,8 +18,8 @@ import { emit } from "../core/bus.js";
 import { play, vnTest } from "../vn/engine.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
 import { markNotedMixTried } from "./cafe-ideas.js";
-import { evaluateMix, goldenLabel } from "../craft/steps.js";
-import { mixPercents } from "../craft/mix-ratio.js";
+import { evaluateMix, goldenLabel, MIX_BASE_SCORE } from "../craft/steps.js";
+import { mixPercents, recipeGrams } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
 import { tasteDistant } from "./taste-distant.js";
 import { settleResearch } from "./home-research.js";
@@ -53,8 +53,7 @@ const dayKey = (s) => `${s.chapter || 1}:${s.day}`;
 
 /** 内部の手応え区分。会話のフレーバー感想には使わない。 */
 export function tasteOf(info) {
-  if (info?.count === 1 && info.score >= 80) return "great";
-  if (info?.recipe && info.score >= 95) return "great";
+  if (info?.score >= MIX_BASE_SCORE) return "great";
   if ((info?.score || 0) >= 80) return "fine";
   return "meh";
 }
@@ -62,15 +61,8 @@ export function tasteOf(info) {
 /** レシピ帳から作るときの配合（12g）。黄金比があればそれで、なければ割合の目安（ratio）、どちらも無ければ最初の葉を主役に 2:1:1…。在庫が足りなければ null */
 export function recipeMix(recipe, { stockOf = flavorStock, owned = ownedFlavorIds() } = {}) {
   if (!recipe?.flavors?.length) return null;
-  const table = recipe.golden || recipe.ratio;
-  const weights = table ? recipe.flavors.map((f) => table[f] || 0) : recipe.flavors.map((_, i) => (i === 0 ? 2 : 1));
-  const total = weights.reduce((a, b) => a + b, 0);
-  if (!(total > 0)) return null;
-  // 最大剰余法で合計を必ず12gに
-  const raw = weights.map((w) => (HOME_GRAMS * w) / total);
-  const grams = raw.map(Math.floor);
-  raw.map((r, i) => [r - grams[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
-    .slice(0, HOME_GRAMS - grams.reduce((a, b) => a + b, 0)).forEach(([, i]) => { grams[i] += 1; });
+  const grams = recipeGrams(recipe.flavors, recipe.golden || recipe.ratio, HOME_GRAMS);
+  if (!grams) return null;
   const mix = {};
   for (const [i, fam] of recipe.flavors.entries()) {
     // 同じ系統の銘柄のうち、いちばん在庫のある葉を使う
@@ -231,6 +223,8 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
     { type: "sfx", id: "coalPlace" },
     { type: "sfx", id: "bubbling" },
     ...(impressions.length ? impressions : ["（今夜の味を、またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
+  const image = result.info?.recipe?.impression;
+  if (!distant && image) lines.push({ speaker: "hajime", face: "normal", text: `（……なんだろう。今、${image}を思い出した）` });
   if (!distant) lines.push(...researchLines(result.research, result.mix));
   // 雨の夜は、味が違う気がする（RNY03。本当かどうかは言い切らない）
   if (rainy && !distant) lines.push({ speaker: "hajime", face: "normal", text: "（雨の夜は、なんだかうまい気がする。……気のせいかな）" });
@@ -247,7 +241,8 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
 /** 研究の手応え（HSN05・HSN06）。見つけた・近い・組み合わせは合っている、の一言。全角48字以内・手動改行なし */
 export function researchLines(research, mix = {}) {
   if (!research?.recipe) return [];
-  const names = Object.keys(mix).filter((id) => mix[id] > 0).map(leafName).join("と");
+  const leaves = Object.keys(mix).filter((id) => mix[id] > 0);
+  const names = leaves.length <= 3 ? leaves.map(leafName).join("と") : "重ねた香り";
   const say = (text, face = "normal") => ({ speaker: "hajime", face, text });
   if (research.level === "found") {
     return [say(`（……これだ。${names}がひとつの味にまとまった）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")];

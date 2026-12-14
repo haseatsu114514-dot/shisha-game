@@ -598,7 +598,7 @@ export async function resultTable(cs, rank, attempt = null) {
       rank,
       work: [
         ["水入れ", cs.waterResult?.score ?? P.water],
-        ["配合", cs.mixInfo?.score],
+        ["配合", cs.stats?.mixScore ?? cs.mixInfo?.score],
         ["穴あけ", cs.holes?.skipped || cs.foilSkipped ? null : (cs.holes?.score ?? P.holes)],
         ["炭焼き", cs.heat?.score ?? P.heat],
         ["蒸らし", cs.steam?.score],

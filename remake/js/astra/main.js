@@ -38,8 +38,8 @@ import { chooseRival, duelLink, opponentId, playDuel } from "./duel.js";
 
 // 制作に使うデータだけを読む。章の台本、端末の設定やセーブはロードしない。
 async function loadBenchData() {
-  const [flavors, equipment, recipes, ng, cast, manifest, broadcast] = await Promise.all(
-    ["flavors", "equipment", "recipes", "ng_mixes", "characters", "manifest", "broadcast"].map(async name => {
+  const [flavors, equipment, recipes, cast, manifest, broadcast] = await Promise.all(
+    ["flavors", "equipment", "recipes", "characters", "manifest", "broadcast"].map(async name => {
       const response = await fetch(["manifest", "broadcast"].includes(name) ? `data/${name}.json` : `../data/${name}.json`);
       if (!response.ok) throw new Error(name);
       return response.json();
@@ -47,7 +47,7 @@ async function loadBenchData() {
   const byId = rows => Object.fromEntries(rows.map(row => [row.id, row]));
   Object.assign(DB, { broadcast, flavors: flavors.flavors.filter(f => (f.leaf || "blond") === "blond"),
     flavorById: byId(flavors.flavors), equipment: equipment.equipment, equipById: byId(equipment.equipment),
-    recipes: recipes.recipes, ngMixes: ng.ng_mixes, characters: byId(cast) });
+    recipes: recipes.recipes, characters: byId(cast) });
   useManifest(manifest);
 }
 

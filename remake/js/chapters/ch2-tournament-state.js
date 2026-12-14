@@ -33,7 +33,7 @@ export const RIVAL_QUALITY = { ageha: 83, kumicho: 86, kuraudo: 84 };
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第2章の初戦は約5割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH2_FINAL_RIVAL_SHIFT = 1.8;
-const TASTING_RIVAL_SHIFT = 3.3;
+const TASTING_RIVAL_SHIFT = 3.7;
 
 // 審査員の品質比重・好み比重の正本定義（qualityWeight + prefWeight = 1.0）。
 // maxPrefDelta は設定パラメータではなく、BASE_PREF_SCALE * prefWeight から一意に導出する。

@@ -33,7 +33,6 @@ export const DB = {
   limeTemplates: {}, // 配信条件と動的IDを持たない、実行時の文面雛形
 
   recipes: [],
-  ngMixes: [],
   kuji: { meta: {}, grades: {} },
   lover: {},          // 恋人まわりの文面（remake/data/lover.json）
   friends: { friends: {} }, // 友人になった相手からの、たまのLIME・一服の場面（remake/data/friends.json）
@@ -145,7 +144,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["equipment", `${ROOT}data/equipment.json`],
     ["lime", `${ROOT}data/lime_messages.json`],
     ["recipes", `${ROOT}data/recipes.json`],
-    ["ngMixes", `${ROOT}data/ng_mixes.json`],
     ["kuji", `${ROOT}data/kuji.json`],
     ["lover", "data/lover.json"],
     ["friends", "data/friends.json"],
@@ -194,7 +192,6 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.lime = raw.lime.messages;
   DB.limeTemplates = raw.lime.templates;
   DB.recipes = raw.recipes.recipes;
-  DB.ngMixes = raw.ngMixes.ng_mixes;
   DB.kuji = raw.kuji;
   DB.lover = raw.lover;
   DB.friends = raw.friends;

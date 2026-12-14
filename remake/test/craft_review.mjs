@@ -11,7 +11,7 @@ const repeat = "次の練習：同じ手順でもう一台作り、今回の仕�
 const good = (kind, label = "", tier = 0) => `今回よかったこと：${GOOD_POINT_LINES[kind][tier].replace("{label}", label)}`;
 assert.equal(goodPointOf(steady), good("steady"));
 const ngReasons = ["配合の指摘1", "配合の指摘2"];
-assert.deepEqual(craftReviewLines({ ...steady, mixInfo: { ngReasons } }).slice(-2), ngReasons);
+assert.deepEqual(craftReviewLines({ ...steady, mixInfo: { ngReasons } }), craftReviewLines(steady), "旧セーブの配合の指摘は講評に出さない");
 const coldFinish = { ...steady, careHistory: [warm, { temp: .1, pulls: 1, score: 10 }] };
 assert.equal(goodPointOf(coldFinish), good("serve"));
 assert.match(improvementOf(coldFinish), /調整2回目.*熱を戻して/);

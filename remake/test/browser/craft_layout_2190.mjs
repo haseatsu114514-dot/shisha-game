@@ -32,6 +32,13 @@ await suite("craft-layout-2190", async check => {
       for (const id of leaves) {
         for (let n = 0; n < 6; n++) await page.locator(`[data-test="mix-plus-${id}"]`).click();
       }
+      if (mode === "rehearsal") {
+        assert.equal(await page.locator(".recipe-line").textContent(), "", "6:6 is too far from the 3:1 recipe");
+        for (let n = 0; n < 2; n++) {
+          await page.locator('[data-test="mix-minus-lime"]').click();
+          await page.locator('[data-test="mix-plus-lemon"]').click();
+        }
+      }
       const name = await page.locator(".recipe-line").textContent();
       if (mode === "tutorial") assert.equal(name, "");
       else assert.match(name, /二口目のライム/);
@@ -61,7 +68,7 @@ await suite("craft-layout-2190", async check => {
   }, { viewport });
 
   // HSN10（2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）: 大会で割合の目安に近い配合を作ったら、その一台が
-  // レシピ帳に載る（家シーシャと同じ ±1g の幅）。練習（UXC04）・遠い割合・味覚不調の間は載らない。
+  // レシピ帳に載る（家シーシャと同じ ±10ポイントの幅）。練習（UXC04）・遠い割合・味覚不調の間は載らない。
   await check("tournament-ratio-discovery", async page => {
     const make = (setup) => page.evaluate(async ({ mode, grams, chapter, distant, fixture }) => {
       const core = await import("./js/core/state.js"), { DB } = await import("./js/core/data.js");
