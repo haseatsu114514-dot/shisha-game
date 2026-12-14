@@ -175,3 +175,38 @@
 #stage .trpg-campaign .trpg-trial-die { font-size: 80px; }
 #stage .trpg-campaign .trpg-trial-actions { flex-direction: column; gap: 14px; }
 #stage .trpg-campaign .trpg-tryout-actions .trpg-button { flex: 1; }
+
+/* 卓を終えたら今夜の顔ぶれと、次の卓で全員に付く補正を見せる。 */
+#stage .trpg-team-growth {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 48px 12px;
+  margin-block: auto;
+  text-align: center;
+  font-size: var(--cafe-copy);
+  font-weight: 700;
+  background: radial-gradient(ellipse, #34705b66, transparent 72%);
+}
+#stage .trpg-team-faces { display: flex; justify-content: center; gap: 18px; margin-bottom: 18px; }
+#stage .trpg-team-faces .trpg-cast-face {
+  zoom: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--tt-brass), 0 4px 8px #0006;
+}
+#stage .trpg-team-growth h2 { margin: 0; color: var(--tt-brass-hi); font-size: 46px; }
+#stage .trpg-team-growth strong { font-size: 32px; }
+#stage .trpg-team-growth > span { color: var(--tt-text-soft); }
+#stage .trpg-campaign:has(.trpg-team-growth) .trpg-campaign-meta > .trpg-help-button { flex: none; }
+#stage .trpg-campaign:has(.trpg-team-growth) [data-test="trpg-bookshelf-open"] small { font-size: var(--cafe-copy); }
+#stage .trpg-team-growth + .trpg-campaign-club {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 20px;
+}
+#stage .trpg-team-growth + .trpg-campaign-club .trpg-campaign-club-rank { display: grid; justify-items: center; }
+#stage .trpg-team-growth + .trpg-campaign-club .trpg-campaign-club-copy { grid-template-columns: minmax(0, 1fr); }
+#stage .trpg-team-growth + .trpg-campaign-club .trpg-campaign-club-growth { grid-column: 1 / -1; justify-self: center; }
+#stage .trpg-team-growth + .trpg-campaign-club :is(strong, small, i) { font-size: var(--cafe-copy); font-weight: 700; }

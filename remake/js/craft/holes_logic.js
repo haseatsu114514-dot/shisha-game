@@ -3,9 +3,9 @@ const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const RINGS = [
-  { id: "outer", label: "外周", r: 0.8, targets: 12, period: 6.4, weight: 0.5, role: "熱の広がり・安定感" },
-  { id: "middle", label: "中周", r: 0.54, targets: 12, period: 5.2, weight: 0.3, role: "中ほどへ熱を届ける" },
-  { id: "inner", label: "内周", r: 0.27, targets: 0, period: 4.8, weight: 0.2, role: "中心寄りにも空気を通す" },
+  { id: "outer", label: "外周", r: 0.8, targets: 12, period: 5.76, weight: 0.5, role: "熱の広がり・安定感" },
+  { id: "middle", label: "中周", r: 0.54, targets: 12, period: 5.04, weight: 0.3, role: "中ほどへ熱を届ける" },
+  { id: "inner", label: "内周", r: 0.27, targets: 0, period: 4.56, weight: 0.2, role: "中心寄りにも空気を通す" },
 ];
 // アルミを使わないHMD（ロートス型）。ボウルに直接のせるので、アルミ張り＋穴あけをしない。
 export const FOIL_FREE_HMS = ["lotos_hagal", "lotos_plus", "aurora_lotos"];
@@ -43,62 +43,131 @@ export const minimumRingComplete = (rings) => {
 };
 export const templateComplete = (rings) => rings.length > 0 && rings.every((ring) => ring.taken.every(Boolean));
 /**
- * 針は狙う目印の前後の短い弧だけを動く（#2937 案1）。弧の半幅は目印の間隔の半分、上限15°。
- * 手前の端から奥の端までを sweep 秒で動き、奥の端で rest 秒止まってから手前の端へ戻る。
+ * 針はリング上を時計回りに等速で回り続ける（再設計 FB §3-3）。停止・折り返しはしない。
+ * リング開始位置は最初の目印の15°手前。判定は角度ではなく時間窓で行う。
  */
-export const NEEDLE = Object.freeze({ maxHalfArc: 15 * DEG, sweep: 0.8, rest: 0.2 });
-export const needleHalfArc = (targets) => Math.min(NEEDLE.maxHalfArc, Math.PI / Math.max(1, targets));
-/** 弧の始まりからの経過秒 → 目印からのずれ（ラジアン、負が手前）。休みの間は奥の端に置く */
-export function needleOffset(seconds, halfArc, slow = 1) {
-  const sweep = NEEDLE.sweep * slow, cycle = sweep + NEEDLE.rest * slow;
-  const t = ((seconds % cycle) + cycle) % cycle;
-  return { offset: -halfArc + (2 * halfArc * Math.min(t, sweep)) / sweep, resting: t > sweep };
+export const NEEDLE_LEAD = 15 * DEG;
+/** 時刻 t（秒）における針の角度。開始角 startAngle から period 秒で1周する */
+export const needleAngleAt = (startAngle, elapsed, period) =>
+  normalizeAngle(startAngle + TAU * (period > 0 ? elapsed / period : 0));
+/**
+ * リングの入力予定を作る。startK の目印から時計回りの順に、理想時刻を割り当てる。
+ * entries の at はリング開始からの秒数（リード分を含む）。
+ */
+export function ringSchedule(ring, startK, period) {
+  const targets = Math.max(1, ring.targets || 0);
+  const step = period / targets;
+  const startAngle = normalizeAngle(ring.phase + TAU * startK / targets - NEEDLE_LEAD);
+  const entries = [];
+  const seen = new Set();
+  for (let i = 0; i < targets; i++) {
+    const k = (startK + i) % targets;
+    if (ring.taken?.[k] || seen.has(k)) continue;
+    seen.add(k);
+    entries.push({ k, angle: normalizeAngle(ring.phase + TAU * k / targets), at: NEEDLE_LEAD / TAU * period + i * step });
+  }
+  return { startAngle, step, entries };
 }
-/** ずれの角度を、弧15°の縮尺の基準角へ直す。判定幅（度）はリングの弧の大きさによらず同じ時間幅になる */
-export const referenceDegrees = (offset, halfArc) => Math.abs(offset) / DEG * (NEEDLE.maxHalfArc / halfArc);
+
+/** 時間窓による4段階判定（FB §3-2）。窓はミリ秒で固定し、速度ボーナスでは縮めない */
+export const TIMING_WINDOWS_MS = Object.freeze({ excellent: 55, good: 105, ok: 150 });
+export const TIMING_POINTS = Object.freeze({ EXCELLENT: 100, GOOD: 80, OK: 60, MISS: 0 });
+export const JUDGE_KIND = Object.freeze({ EXCELLENT: "perfect", GOOD: "good", OK: "rough", MISS: "miss" });
+export function judgeTiming(errorMs, excellentScale = 1, wideScale = 1) {
+  const error = Math.abs(errorMs);
+  if (!Number.isFinite(error)) return "MISS";
+  if (error <= TIMING_WINDOWS_MS.excellent * excellentScale) return "EXCELLENT";
+  if (error <= TIMING_WINDOWS_MS.good * wideScale) return "GOOD";
+  if (error <= TIMING_WINDOWS_MS.ok * wideScale) return "OK";
+  return "MISS";
+}
+/** リズムボーナス（FB §5-2）: GOOD以上かつ70ms以上押した穴が成功。3連続ごとに+4%、最大+16% */
+export const RHYTHM = Object.freeze({ comboStep: 3, bonusStep: 0.04, bonusMax: 0.16, minHold: 0.07 });
+export const rhythmBonusForCombo = (combo) =>
+  Math.min(RHYTHM.bonusMax, Math.floor(Math.max(0, combo) / RHYTHM.comboStep) * RHYTHM.bonusStep);
 
 /**
- * 押し加減（#2937 案5、#3026）。押していた秒数で刺し加減が決まる。浅い穴も低評価で成立する。
- * 上限側だけ slow 倍で伸ばす。large に達したら離さなくても刺し抜ける。
+ * 押し加減（再設計 P1 §5-2）。押していた秒数で刺し加減が決まる。浅い穴も低評価で成立する。
+ * 上限側だけ slow 倍で伸ばす。large に達したら離さなくても刺し抜ける（自動確定300ms）。
  */
-// #5050: 最大径はそのまま、到達・自動確定を約半分へ。浅い／標準／少し大きいの押し分けは残す。
-// 2026-12-09 オーナー「最高の深さまで行くまで長いので押し込みをもう少し短く」: 最深 0.425→0.33 秒（約2割短く）。標準の穴は 0.1〜0.24 秒。
-export const PRESS = Object.freeze({ shallow: 0.1, small: 0.24, large: 0.33 });
+export const PRESS = Object.freeze({ shallow: 0.07, small: 0.24, wide: 0.30 });
 export const HOLE_SIZES = Object.freeze({ shallow: 0.2, small: 1, wide: 1.35, large: 1.7 });
-export const pressLimit = (slow = 1) => PRESS.large * slow;
+/** 描画専用のサイズ値（FB §6-1）。後工程へ渡す HOLE_SIZES とは分離し、見た目だけ小さくする */
+export const HOLE_VISUAL_SIZES = Object.freeze({ shallow: 0.18, small: 0.84, wide: 1.05, large: 1.20 });
+export const pressLimit = (slow = 1) => PRESS.wide * slow;
 export function pressDepth(seconds, slow = 1) {
   if (seconds < PRESS.shallow) return "shallow";
   if (seconds < PRESS.small * slow) return "small";
-  return seconds < PRESS.large * slow ? "wide" : "large";
+  return seconds < PRESS.wide * slow ? "wide" : "large";
 }
-function firstFoilHole(rings) {
-  const ring = rings.find(ring => ring.holes.length);
-  if (!ring) return null;
-  // 開け直しで配列の末尾に移っても、基準は外周の最初の目印。
-  const hole = ring.holes.find(hole => hole.k === 0) || ring.holes[0];
-  return { ring, hole };
-}
-
-function signedOffset(ring, hole) {
-  if (!Number.isFinite(ring.phase) || !Number.isInteger(hole.k)) return hole.d || 0;
-  const target = ring.phase + TAU * hole.k / ring.targets;
-  const delta = Math.atan2(Math.sin(hole.a - target), Math.cos(hole.a - target));
-  return Math.sign(delta) * referenceDegrees(delta, needleHalfArc(ring.targets));
+/**
+ * 描画半径（P1 §6-2）。半径 = 標準半径 × 0.84 × √(描画サイズ ÷ 0.84)、
+ * ハード上限は標準半径 × 0.98。浅い穴は現行の浅い半径（shallowRadius）の90%を個別上限にする。
+ */
+export function holeVisualRadius(depth, baseRadius, shallowRadius = baseRadius * 4 / 7) {
+  const visual = HOLE_VISUAL_SIZES[depth] ?? HOLE_VISUAL_SIZES.small;
+  let radius = baseRadius * 0.84 * Math.sqrt(visual / 0.84);
+  radius = Math.min(radius, baseRadius * 0.98);
+  if (depth === "shallow") radius = Math.min(radius, shallowRadius * 0.9);
+  return radius;
 }
 
-export function holeSizeStability(rings) {
-  const first = firstFoilHole(rings);
-  if (!first) return 0;
-  // 浅くて通らない最初の穴は、通る最小の小穴を次の基準にする。
-  const size = Math.max(HOLE_SIZES.small, first.hole.size ?? HOLE_SIZES.small);
-  const holes = rings.flatMap(ring => ring.holes);
-  return holes.reduce((sum, hole) => {
-    const actual = hole.size ?? HOLE_SIZES.small;
-    return sum + (actual === HOLE_SIZES.shallow ? 0 : clamp(1 - Math.abs(actual - size) / (HOLE_SIZES.large - HOLE_SIZES.small), 0, 1));
-  }, 0) / holes.length;
-}
 const sizeName = (size) => Object.entries(HOLE_SIZES).find(([, value]) => value === size)?.[0] || "small";
+/** 穴の深さ。保存済み穴は depth、無ければ後工程用サイズから引く */
+export const holeDepthOf = (hole) => hole.depth || sizeName(Number.isFinite(hole.size) ? hole.size : HOLE_SIZES.small);
+/** 押下時間（秒）。記録が無い穴はサイズ区分の代表値で代用する（開け直しの保存穴など） */
+const REPRESENTATIVE_HOLD = Object.freeze({ shallow: 0.035, small: 0.155, wide: 0.27, large: 0.30 });
+export function holeHoldSeconds(hole) {
+  if (Number.isFinite(hole.dur)) return hole.dur;
+  if (Number.isFinite(hole.durationMs)) return hole.durationMs / 1000;
+  if (Number.isFinite(hole.hold)) return hole.hold;
+  return REPRESENTATIVE_HOLD[holeDepthOf(hole)] ?? REPRESENTATIVE_HOLD.small;
+}
+/** 判定。記録が無い穴は保存済みの kind から復元する（perfect→EXCELLENT / good→GOOD / rough・close→OK） */
+export function holeJudgeOf(hole) {
+  if (Object.hasOwn(TIMING_POINTS, hole.judge)) return hole.judge;
+  if (Number.isFinite(hole.errMs)) return judgeTiming(hole.errMs);
+  if (hole.kind === "perfect") return "EXCELLENT";
+  if (hole.kind === "good") return "GOOD";
+  if (hole.kind === "rough" || hole.kind === "close") return "OK";
+  if (hole.kind === "miss") return "MISS";
+  return Number.isFinite(hole.d) && hole.d > 0 ? "OK" : "EXCELLENT";
+}
 
+const median = (values) => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+/**
+ * サイズ安定性（FB §3-5）。適正サイズ（small/wide）の押下時間の中央値からの偏差で見る。
+ * shallow は0点固定、large は50点固定、MISS は0点固定で、いずれも中央値の対象に含めない。
+ * 分母は成功した穴だけではなく全目印。
+ */
+export function holeSizeScore(rings) {
+  const targets = rings.reduce((sum, ring) => sum + (ring.targets ?? ring.holes.length), 0);
+  if (!targets) return { score: 0, medianMs: null };
+  const holds = [];
+  rings.forEach((ring) => ring.holes.forEach((hole) => {
+    const depth = holeDepthOf(hole);
+    if (depth === "small" || depth === "wide") holds.push(holeHoldSeconds(hole) * 1000);
+  }));
+  const medianMs = median(holds);
+  let points = 0;
+  rings.forEach((ring) => ring.holes.forEach((hole) => {
+    const depth = holeDepthOf(hole);
+    if (holeJudgeOf(hole) === "MISS" || depth === "shallow") return;
+    if (depth === "large") { points += 50; return; }
+    if (medianMs === null) return;
+    const diff = Math.abs(holeHoldSeconds(hole) * 1000 - medianMs);
+    points += Math.max(0, 100 - Math.max(0, diff - 20));
+  }));
+  return { score: points / targets, medianMs };
+}
+export function holeSizeStability(rings) {
+  return holeSizeScore(rings).score / 100;
+}
 export const STANDARD_OPENINGS = 24;
 // 通気の基準は通常の小穴24個。アルミを使わない台と穴の記録が無い台は中立。
 export function effectiveOpenings(holes) {
@@ -127,17 +196,21 @@ export function foilHeatProfile(holes) {
 }
 
 /**
- * 進行中の穴あけ。score は確定時と同じ式（evaluateFoil）で、開けた穴までの出来を見積もる（#4567）。
- * 目印を全部開けた時点で確定時の点と一致するので、確定の瞬間にランクが下がって見えない。
- * timeRatio は確定時と同じ「残り時間／制限時間」。
+ * 進行中の穴あけ。score は確定時と同じ式（evaluateFoil）で、解決済み（開けた穴＋MISS）の
+ * 割合で割り戻した見積もりにする（#4567）。全目印が解決した時点で確定時の点と一致するので、
+ * 確定の瞬間にランクが下がって見えない。timeRatio は確定時と同じ「残り時間／制限時間」。
  */
-export function liveFoilProgress(rings, goodWin, timeRatio = 1) {
-  const targets = rings.reduce((sum, ring) => sum + ring.targets, 0);
-  const count = rings.reduce((sum, ring) => sum + ring.holes.length, 0);
-  return {
-    score: count ? evaluateFoil(rings, null, timeRatio, goodWin, { projected: true }).score : 0,
-    progress: targets ? count / targets : 0,
-  };
+export function liveFoilProgress(rings, timeRatio = 1) {
+  const targets = rings.reduce((sum, ring) => sum + (ring.targets ?? ring.holes.length), 0);
+  const resolved = rings.reduce((sum, ring) => sum
+    + Math.max(Array.isArray(ring.taken) ? ring.taken.filter(Boolean).length : 0, ring.holes.length), 0);
+  if (!resolved || !targets) return { score: 0, progress: 0 };
+  // 途中経過は「解決済みの目印だけの平均」を最終スコアの見込みとして出す（#4567 の物差しを新採点でも維持）。
+  // 全て解決すれば確定スコアと一致する。
+  const ev = evaluateFoil(rings, null, timeRatio);
+  const projected = Math.min(100, Math.round(
+    (ev.timingScore * targets / resolved) * .7 + (ev.sizeScore * targets / resolved) * .3));
+  return { score: projected, progress: resolved / targets };
 }
 
 /**
@@ -160,13 +233,14 @@ function partialRingEvenness(ring) {
 }
 
 /**
- * 最初の穴と各目印との位置関係を揃える精度60、最初の穴径との揃い40。熱の計算用に実際の間隔も残す。
+ * 穴スコア = タイミング精度70%＋サイズ安定性30%（FB §4-1）。
+ * 精度は各目印の理想時刻に対する時間窓判定（EXCELLENT 100 / GOOD 80 / OK 60 / MISS 0）の平均で、
+ * 最初の穴を基準にする旧方式は廃止する。分母はテンプレートの全目印（固定24ではない）。
+ * 熱の計算用に、実際の穴の間隔から見た均等度（evenness / outerEven）は従来どおり残す。
  * projected は進行中の見積もり用で、途中のリングの間隔を目印からのずれで見る（確定時は使わない）。
  */
-export function evaluateFoil(rings, tally, timeRatio, goodWin, { projected = false } = {}) {
+export function evaluateFoil(rings, tally, timeRatio, _goodWin, { projected = false } = {}) {
   const total = rings.reduce((sum, ring) => sum + ring.holes.length, 0);
-  const first = firstFoilHole(rings);
-  const reference = first ? signedOffset(first.ring, first.hole) : 0;
   const per = rings.map((ring) => {
     const angles = ring.holes.map((hole) => normalizeAngle(hole.a)).sort((a, b) => a - b);
     const count = angles.length;
@@ -180,30 +254,36 @@ export function evaluateFoil(rings, tally, timeRatio, goodWin, { projected = fal
       const deviation = Math.sqrt(gaps.reduce((sum, gap) => sum + (gap - ideal) ** 2, 0) / count) / ideal;
       even = clamp(1 - deviation * 1.1, 0, 1);
     }
-    // 精度はズレに対してなだらかに落ちる（#3023: 二値ではなくグラデーション。判定幅の2倍のズレで0）。
-    const alignment = ring.holes.reduce((sum, hole) => {
-      if (hole.size === HOLE_SIZES.shallow) return sum;
-      const deviation = Math.abs(signedOffset(ring, hole) - reference);
-      return sum + clamp(1 - deviation / (goodWin * 2), 0, 1);
-    }, 0);
-    const precision = count ? alignment / count : 0;
-    return { id: ring.id, count, even, precision, taken: ring.taken.filter(Boolean).length, targets: ring.targets, weight: ring.weight };
+    const taken = Array.isArray(ring.taken) ? ring.taken.filter(Boolean).length : count;
+    return { id: ring.id, count, even, taken, targets: ring.targets ?? count, weight: ring.weight };
   });
   // 開けたリングだけで重みを正規化する。
   const activeWeight = per.filter((ring) => ring.count > 0).reduce((sum, ring) => sum + ring.weight, 0);
   const evenness = activeWeight ? per.reduce((sum, ring) => sum + ring.even * ring.weight, 0) / activeWeight : 0;
-  const precision = total ? per.reduce((sum, ring) => sum + ring.precision * ring.count, 0) / total : 0;
   const targets = per.reduce((sum, ring) => sum + ring.targets, 0);
   const completion = targets ? per.reduce((sum, ring) => sum + ring.taken, 0) / targets : 0;
-  // 実際に開いた穴の大きさで評価する（旧式のミス回数からの推定は使わない）。
-  const sizeStab = holeSizeStability(rings);
+  // タイミング精度: 判定点の合計 ÷ 全目印。未入力の目印は MISS（0点）として分母に残る。
+  const judges = { excellent: 0, good: 0, ok: 0, miss: 0 };
+  let timingPoints = 0;
+  rings.forEach((ring) => ring.holes.forEach((hole) => {
+    const judge = holeJudgeOf(hole);
+    judges[judge.toLowerCase()]++;
+    timingPoints += TIMING_POINTS[judge];
+  }));
+  judges.miss += Math.max(0, targets - total - judges.miss);
+  const timingScore = targets ? timingPoints / targets : 0;
+  const size = holeSizeScore(rings);
+  const sizeScore = size.score;
+  const precision = timingScore / 100;
+  const sizeStab = sizeScore / 100;
   const holeSizes = { small: 0, wide: 0, large: 0, shallow: 0 };
-  rings.forEach((ring) => ring.holes.forEach((hole) => { holeSizes[sizeName(Number.isFinite(hole.size) ? hole.size : HOLE_SIZES.small)]++; }));
-  const score = Math.round(100 * (precision * .6 + sizeStab * .4));
+  rings.forEach((ring) => ring.holes.forEach((hole) => { holeSizes[holeDepthOf(hole)]++; }));
+  const score = Math.round(timingScore * .7 + sizeScore * .3);
   const ringOf = (id) => per.find((ring) => ring.id === id);
   const dots = rings.flatMap((ring) => ring.holes.map((hole) => [Math.cos(hole.a) * ring.r, Math.sin(hole.a) * ring.r * 0.34]));
   return {
     score, evenness, precision, completion, sizeStab, holeSizes, timeRatio,
+    timingScore, sizeScore, sizeMedianMs: size.medianMs, judges, targets,
     outer: ringOf("outer")?.count || 0, middle: ringOf("middle")?.count || 0, inner: ringOf("inner")?.count || 0, total,
     outerEven: ringOf("outer")?.even || 0,
     tally: { ...tally }, dots, minimumComplete: minimumRingComplete(rings),

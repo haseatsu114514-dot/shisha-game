@@ -213,7 +213,11 @@ for (const scenario of scenarios) {
     const reroller = scenario.cast.find(c => c.abilityType === 'reroll');
     const pcName = api.snapshot().pc.name;
     assert.equal(root.querySelector('.trpg-roll-trump').textContent, pcName + 'の「' + reroller.ability + '」 · 連携札1枚');
-    q('trpg-reroll-1').click();
+    assert.deepEqual(Array.from(api.snapshot().pending.dice), [2, 10]);
+    assert.equal(root.querySelector('[data-test="trpg-reroll-1"]'), null, 'the higher die is safe');
+    assert.match(q('trpg-reroll-0').textContent, /1個目（2）を振り直す/);
+    q('trpg-reroll-0').click();
+    assert.equal(api.snapshot().pending.dice[1], 10);
     assert(q('trpg-reroll-receipt').textContent.endsWith(pcName + 'の振り直し'));
     assert.equal(root.querySelectorAll('.trpg-reroll-stamp').length, 1);
     for (const die of root.querySelectorAll('.trpg-die')) {
@@ -222,7 +226,11 @@ for (const scenario of scenarios) {
       assert(Number(face.textContent) >= 1 && Number(face.textContent) <= 20);
       assert.equal(die.querySelectorAll('.trpg-pip').length, 0, 'No d6 pips remain');
     }
-    assert.equal(api.snapshot().used[reroller.id], true); q('trpg-settle').click(); drain(); interview();
+    assert.equal(api.snapshot().used[reroller.id], true); q('trpg-settle').click(); drain();
+    const gm = scenario.cast.find(c => c.part === 'GM');
+    assert(root.querySelector('.trpg-interview-host').querySelector('img').getAttribute('src')
+      .endsWith(`/costumes/${scenario.id}/${gm.id}_${gm.costumeRole}.webp`));
+    interview();
     for (const spot of scenario.spots.slice(0, 3)) { q('trpg-spot-' + spot.id).click(); drain(); }
     q('trpg-interpret').click(); q('trpg-hypothesis-' + scenario.hypotheses[0].id).click(); drain(); twist();
     for (const field of Object.keys(api.snapshot().plan).filter(f => scenario.flow?.prepare?.includes(f) || !scenario.flow && ['aroma', 'seat'].includes(f))) {
@@ -378,7 +386,25 @@ for (const scenario of scenarios) {
       // The notebook keeps the interview answers above the room's clues.
       assert.equal(root.querySelectorAll('.trpg-note-card').length, i + 1 + api.snapshot().asked.length); q('trpg-notes-close').click(); assert.equal(JSON.stringify(api.snapshot()), before);
     }
+    assert.match(q('trpg-investigation').textContent, /手がかり 3\/3/);
+    for (const [i, spot] of scenario.spots.entries()) assert.equal(!!q('trpg-spot-' + spot.id).disabled, i >= 3);
     assert.deepEqual(Array.from(root.querySelectorAll('.trpg-table-clue'), n => n.dataset.clue), Array.from(api.snapshot().clues).slice(0, 3)); api.destroy();
+  });
+  test(scenario.id + ': bookmarks keep a prior high-die reroll and all previously discovered clues', () => {
+    const clues = scenario.spots.slice(0, 4).map(s => s.id);
+    const actions = [['start'], ['beginCheck', 'listen'], ['reroll', 1], ['settleCheck'],
+      ['ask', scenario.interview.topics[0].id], ['endInterview'], ...clues.map(id => ['inspect', id])];
+    const { api, q, drain } = mount(scenario, { resume: { actions } });
+    assert.equal(api.snapshot().phase, 'explore');
+    assert.deepEqual(Array.from(api.snapshot().clues), clues);
+    assert.equal(api.snapshot().checks[0].rerolled, true);
+    assert.equal(api.snapshot().checks[0].dice[0], 2);
+    assert.match(q('trpg-investigation').textContent, /手がかり 4個/);
+    assert(q('trpg-spot-' + scenario.spots[4].id).disabled);
+    q('trpg-spot-' + clues[3]).click(); drain();
+    q('trpg-interpret').click(); q('trpg-hypothesis-' + scenario.hypotheses[0].id).click(); drain();
+    assert.equal(api.snapshot().phase, 'twist');
+    api.destroy();
   });
 }
 
@@ -595,18 +621,19 @@ test('the shopkeeper tutorial plays on the cover, blocks the start until it ends
 test('each authored GM role uses the actor in costume and marks GMPC in the dock and log', async () => {
   const frames = JSON.parse(await readFile(new URL('../img/ui/trpg/costumes/frames.json', import.meta.url), 'utf8'));
   const costumeFrames = Object.fromEntries(frames.map(f => [`${f.scenario}/${f.character}/${f.role_id}`, f]));
+  const manifest = JSON.parse(await readFile(new URL('../data/manifest.json', import.meta.url), 'utf8'));
   const cases = [
-    ['regular_harbor', 'sai', '旅人オル', 'oru', '漁師の親方', 'fisher_boss'],
-    ['regular_mail', 'sai', '郵便猫ミトン', 'mitten', '灯台守のおじいさん', 'lighthouse_keeper'],
-    ['ordinary', 'hiyori', '旅人オル', 'oru'],
+    ['regular_harbor', 'sai', '旅人オル', 'oru', '漁師の親方'],
+    ['regular_mail', 'sai', '郵便猫ミトン', 'mitten', '灯台守のおじいさん'],
+    ['ordinary', 'hiyori', '旅人オル', 'oru', '漁師の親方'],
     ['shark', 'samechan', '無線のミラ', 'mira'],
-    ['leaf_mail', 'tsumugi', '郵便猫ミトン', 'mitten', '灯台守のおじいさん', 'lighthouse_keeper'],
-    ['apple_thief', 'adam', '執事ベルナール', 'bernard'],
-    ['moonflower_encore', 'kuraudo', '家令ギルバート', 'gilbert', '伯爵ヴァレリオ', 'valerio', 'rei'],
-    ['purikura_hero', 'sai', '写真屋のおじいさん', 'shopkeep', '魔王プリズマ', 'purizuma'],
-    ['mist_kingdom', 'sai', '霧の王', 'herald', '霧の王女ミナ', 'mina'],
+    ['leaf_mail', 'tsumugi', '郵便猫ミトン', 'mitten', '灯台守のおじいさん'],
+    ['apple_thief', 'adam', '執事ベルナール', 'bernard', '主人アルマン'],
+    ['moonflower_encore', 'kuraudo', '家令ギルバート', 'gilbert', '伯爵ヴァレリオ', 'rei'],
+    ['purikura_hero', 'sai', '写真屋のおじいさん', 'shopkeep', '魔王プリズマ'],
+    ['mist_kingdom', 'sai', '霧の王', 'herald', '霧の王女ミナ'],
   ];
-  for (const [file, gm, role, costume, other, npcId, stem = gm] of cases) {
+  for (const [file, gm, role, costume, other, stem = gm] of cases) {
     const { pictureBook, ...scenario } = JSON.parse(await readFile(new URL(`../../data/dialogue/trpg_${file}.json`, import.meta.url), 'utf8'));
     const lines = scenario.dialogues.flatMap(block => block.lines);
     const find = role => lines.find(line => line.speaker === gm && line.role?.replace(/／物語$/, '') === role);
@@ -615,7 +642,7 @@ test('each authored GM role uses the actor in costume and marks GMPC in the dock
       find('GM／卓の会話'), ...(other ? [find(other)] : []), find(role), find('GM／場面'),
     ];
     assert(scenario.dialogues.find(block => block.dialogue_id === scenario.intro).lines.every(Boolean));
-    const { api, root, q } = mount(scenario, { costumeFrames });
+    const { api, root, q } = mount(scenario, { costumeFrames, manifest });
     const art = () => root.querySelector('.trpg-speaker-art');
     const label = () => root.querySelector('.trpg-speaker-label').children.map(n => n.textContent);
     q('trpg-start').click();
@@ -624,7 +651,9 @@ test('each authored GM role uses the actor in costume and marks GMPC in the dock
     q('trpg-next').click();
     if (other) {
       assert.deepEqual(label(), [other, 'GMPC ' + gm]);
-      assert(art().querySelector('img').getAttribute('src').endsWith(`/trpg/npc/${npcId}.webp`));
+      const image = art().querySelector('img');
+      assert(image.getAttribute('src').endsWith(`/${stem}/chr_${stem}_${find(other).face}.webp`), image.getAttribute('src'));
+      assert.equal(image.getAttribute('alt'), other);
       q('trpg-next').click();
     }
     assert.deepEqual(label(), [role, 'GMPC ' + gm]);
@@ -716,7 +745,7 @@ test('all 24 NPC portraits render in .trpg-speaker-art without disturbing unpict
   assert.equal(art().dataset.portrait, undefined);
   api.destroy();
 
-  // preloadTrpgAssets includes NPC portraits alongside scenario assets
+  // Only scenarios without a GM costume use the standalone NPC portraits.
   const preloaded = [];
   const prevImage = context.Image;
   context.Image = class {
@@ -727,12 +756,12 @@ test('all 24 NPC portraits render in .trpg-speaker-art without disturbing unpict
     const entry = await load(new URL('../js/trpg/index.js', import.meta.url)); await entry.evaluate();
     const s0 = scenarios[0];
     const manifest = { portraits: Object.fromEntries(s0.cast.map(c => [c.id, { faces: ['normal'], h: .7, b: .1, aspect: 1 }])) };
-    await entry.namespace.preloadTrpgAssets({
-      characters: s0.cast.map(c => ({ id: c.id, name: c.id })),
-      manifest, tableTalk: {}, tutorialLines: [],
-    }, s0);
-    assert(preloaded.some(u => /\/img\/ui\/trpg\/npc\/oru\.webp$/.test(u)), 'oru.webp is preloaded for ordinary-cup');
-    assert(preloaded.some(u => /\/img\/ui\/trpg\/npc\/fisher_boss\.webp$/.test(u)), 'fisher_boss.webp is preloaded for ordinary-cup');
+    const resources = { characters: s0.cast.map(c => ({ id: c.id, name: c.id })), manifest, tableTalk: {}, tutorialLines: [] };
+    await entry.namespace.preloadTrpgAssets(resources, s0);
+    assert(preloaded.some(u => u.endsWith('/costumes/ordinary-cup/hiyori_oru.webp')));
+    assert(!preloaded.some(u => u.includes('/trpg/npc/')));
+    await entry.namespace.preloadTrpgAssets(resources, custom);
+    for (const id of TRPG_NPC_IDS) assert(preloaded.some(u => u.endsWith(`/trpg/npc/${id}.webp`)), id);
   } finally { context.Image = prevImage; }
 });
 
@@ -847,7 +876,7 @@ test('Hiyori’s expressive GM dialogue resolves the matching crop, while her se
   } finally { api.destroy(); }
 });
 
-test('incarnation shows each seated PC once and finishes or skips without advancing the story', () => {
+test('incarnation shows each seated player and GM once and finishes or skips without advancing the story', () => {
   const originalMotion = reducedMotion;
   let animated = [];
   Dom.prototype.animate = function(frames) {
@@ -875,7 +904,10 @@ test('incarnation shows each seated PC once and finishes or skips without advanc
           const { root, q, api } = mounted;
           const effect = startFx(mounted);
           const cards = effect.querySelectorAll('.trpg-incarnate-card');
-          assert.equal(cards.length, scenarios[0].cast.filter(c => c.part !== 'GM').length);
+          assert.equal(cards.length, scenarios[0].cast.length);
+          const gmCard = cards.at(-1);
+          assert.equal(gmCard.querySelector('.front').querySelector('strong').textContent, 'GM hiyori');
+          assert.equal(gmCard.querySelector('.back').querySelector('strong').textContent, '旅人オル');
           assert(cards.every(card => !card.dataset.side));
           const moving = animated.some(a => cards.includes(a.node) && a.frames.some(f => f.transform));
           assert.equal(moving, setting === 'normal');

@@ -78,7 +78,9 @@ const none = computeShisha({ ...cs, water: 0 });
 check("G6: ideal water leaves the craft score unpenalized", () => {
   // 同じ構成の水量適正時の内訳。穴数由来の熱安定減点は適用しない。
   assert.deepEqual(ideal, { draw: 80, smoke: 56, heatStability: 59, burnRisk: 25,
-    aroma: 69, taste: 42, duration: 47, craftQuality: 63, craftQualityRaw: 62.558 });
+    aroma: 69, taste: 42, duration: 47, craftQuality: 63, craftQualityRaw: 62.558,
+    drawWeight: 35, drawWeightLabel: "軽め",
+    drawWeightBreakdown: { base: 50, hagal: -16, water: 0, packing: 0, holes: 1 } });
 });
 check("G6: missing water and whole ideal band have identical complete stats", () => {
   for (const water of [undefined, NaN, "0", WATER.low, .5, WATER.high]) {

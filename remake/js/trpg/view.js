@@ -1,7 +1,7 @@
 import { el } from "../core/util.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { openPractice } from "./practice.js";
-import { TrpgSession, HEAT, heatTier, DICE, STATS, PLAYER_SEAT, approachesOf, approachBase, buildPc, randomPc, grownStats, phasesOf, checkKindsOf, rewardKindOf, nearMissOf, tacticStakeOf } from "./session.js";
+import { TrpgSession, BOOKMARK_ACTIONS, HEAT, heatTier, DICE, STATS, PLAYER_SEAT, approachesOf, approachBase, buildPc, randomPc, grownStats, phasesOf, checkKindsOf, rewardKindOf, nearMissOf, tacticStakeOf } from "./session.js";
 import { displayName, gmCostumeRole, GMPC_TITLE, isTrpgReading, npcIdFor, npcPortraitUrl, portraitBoxStyle, portraitUrl,
   portraitAx, portraitHeadTop, sceneUrl, trpgLineKind, trpgRoleName } from "./presentation.js";
 import { incarnationPortrait } from "./incarnation-portrait.js";
@@ -40,37 +40,35 @@ const ICONS = {
 /** Mounts one isolated session; finished resolves only after the player leaves the table. */
 export function mountTrpg(host, { scenario, characters, manifest, tableTalk = null, tutorialLines = null, tutorial = false, practice = null, onTutorialDone = () => {},
   seed, profileId = null, pc = null, companions = {}, closeLabel = "卓を片付ける", audio: providedAudio = null, allowReplay = true, onComplete = () => {},
-  warmStart = false, resume = null, onBookmark = null, costumeFrames = null, growth = 0 }) {
+  warmStart = false, resume = null, onBookmark = null, costumeFrames = null, growth = 0, experience = 0 }) {
   // しおり（TMX13）: the table is the seed plus the order of what was pressed. Every action is recorded, the caller keeps
   // the list at each resting point, and a later visit replays it to land on the same scene (dice included).
-  const RECORDED = ["start", "ask", "endInterview", "inspect", "consult", "search", "interpret", "plan", "beginCheck", "reroll", "settleCheck"];
   let pressed = [];
   function recording(target) {
-    for (const key of RECORDED) {
+    for (const key of BOOKMARK_ACTIONS) {
       const original = target[key].bind(target);
       target[key] = (...args) => { const out = original(...args); pressed.push([key, ...JSON.parse(JSON.stringify(args))]); return out; };
     }
     return target;
   }
   // The player's character can be rebuilt on the cover; the session restarts from the same seed until the story begins.
-  let build = pc, session = recording(new TrpgSession(scenario, { seed, profileId, pc: build, companions, warmStart, growth }));
+  const makeSession = pc => recording(new TrpgSession(scenario, { seed, profileId, pc, companions, warmStart, growth, experience }));
+  let build = pc, session = makeSession(build);
   let resumed = false;
   if (Array.isArray(resume?.actions) && resume.actions.length) {
     try {
-      for (const [key, ...args] of resume.actions) {
-        if (!RECORDED.includes(key)) throw new Error("Unknown bookmarked action");
-        session[key](...args);
-      }
+      session.restore(resume.actions);
       const at = session.snapshot();
       if (at.phase === "cover" || at.phase === "ending" || at.pending) throw new Error("Bookmark is not a resting point");
       resumed = true;
     } catch {
       // A bookmark from an older version of the story: start again from the cover rather than guess.
-      pressed = []; session = recording(new TrpgSession(scenario, { seed, profileId, pc: build, companions, warmStart, growth }));
+      pressed = []; session = makeSession(build);
     }
   }
   const cast = Object.fromEntries(scenario.cast.map(c => [c.id, c]));
-  const gm = scenario.cast.find(c => c.part === "GM").id;
+  const gmActor = scenario.cast.find(c => c.part === "GM");
+  const gm = gmActor.id;
   const presentation = scenario.presentation;
   // Character sheets are keyed by the authored seat; a substitute player keeps the same PC.
   let sheets = session.sheets;
@@ -500,9 +498,12 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       gmpc: who && !isTrpgReading(who) ? who : "", role, text: pcText(frame.text) });
   }
   function npcSpeakerArt(frame, who) {
-    const costumeRole = gmCostumeRole(frame, cast[gm]);
+    if (isTrpgReading(who)) return {};
+    const costumeRole = gmCostumeRole(frame, gmActor);
     const costume = costumeUrl(scenario.id, gm, costumeRole);
     if (costume) return { src: costume, style: pcSpeakerStyle(gm, frame.face, costumeRole) };
+    // 兼役も演者は同じ。主役の衣装を別の人物に流用せず、台本の表情で演じ分ける。
+    if (gmActor.costumeRole) return { src: portrait(gm, frame.face), style: standingSpeakerStyle(gm, frame.face, "solo") };
     const npcId = npcIdFor(frame, who), style = npcId ? npcBustStyle(npcId) : null;
     return { src: style ? npcPortraitUrl(npcId) : "", style };
   }
@@ -569,15 +570,21 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   /** 転生の演出（TRF08）: 卓の顔ぶれの札が裏返り、本人から役の姿へ。操作は塞がず、送りの1押しで閉じられる。 */
   function incarnate() {
-    const cards = scenario.cast.filter(c => c.part !== "GM" && pcOf(c.id)).map(c => {
-      const seat = seatOf(c.id), pc = pcOf(c.id);
-      const role = pc.archetype || pc.option;
-      const frame = costumeFrames?.[resolvedCostumeKey(scenario.id, c.id, role)];
+    function card(id, role, roleName, title) {
+      const frame = costumeFrames?.[resolvedCostumeKey(scenario.id, id, role)];
       const figure = frame?.face?.w > 0
-        ? incarnationPortrait(costumeUrl(scenario.id, c.id, role), frame, bustCheekWidth(frame.face, c.id, bustTypical[c.id]))
-        : pcFigure(seat, c.id);
-      return { real: { name: name(c.id), face: realFace(c.id) }, role: { name: pc.name, title: pc.title || "", figure } };
+        ? incarnationPortrait(costumeUrl(scenario.id, id, role), frame, bustCheekWidth(frame.face, id, bustTypical[id]))
+        : pcFigure(seatOf(id), id, { role });
+      return { real: { name: id === gm ? "GM " + name(id) : name(id), face: realFace(id) },
+        role: { name: roleName, title, figure } };
+    }
+    const cards = scenario.cast.filter(c => c.id !== gm && pcOf(c.id)).map(({ id }) => {
+      const pc = pcOf(id);
+      return card(id, roleIdOf(id), pc.name, pc.title);
     });
+    if (gmActor.costumeSpeaker && costumeUrl(scenario.id, gm, gmActor.costumeRole)) {
+      cards.push(card(gm, gmActor.costumeRole, gmActor.costumeSpeaker, GMPC_TITLE));
+    }
     audio.play("open");
     staging = playIncarnation(root, { cards, place: presentation.location || scenario.title, teller: GM_TITLE + " " + name(gm),
       onFlip: () => audio.play("card"), onArrive: () => audio.play("page") });
@@ -690,7 +697,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       warmDialogue(opening, 0);
       // 転生では選択済みの役だけを使う。絵本を読む時間に衣装を用意する。
       for (const c of scenario.cast) {
-        if (c.id !== gm) warmPortrait(costumeUrl(scenario.id, c.id, roleIdOf(c.id)));
+        warmPortrait(costumeUrl(scenario.id, c.id, c.id === gm ? gmActor.costumeRole : roleIdOf(c.id)));
       }
       const read = await reading;
       pictureBook = null;
@@ -719,9 +726,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       const state = session.snapshot();
       scenario.spots.forEach((spot, i) => {
         const checked = state.clues.includes(spot.id);
+        const locked = !checked && state.clues.length >= session.rules.exploreLimit;
         node.append(el("button.trpg-spot", { type: "button",
-          class: checked ? "checked" : "", disabled: busy || (!checked && state.clues.length >= session.rules.exploreLimit),
-          "aria-label": spot.label + (checked ? "、調査済み。もう一度読む" : "を調べる"),
+          class: checked ? "checked" : "", disabled: busy || locked,
+          "aria-label": spot.label + (checked ? "、調査済み。もう一度読む" : locked ? "、調査回数の上限です" : "を調べる"),
           style: { left: spot.x + "%", top: spot.y + "%" }, dataset: { test: "trpg-spot-" + spot.id, labelSide: spot.y >= 65 ? "above" : "below",
             // 画面の端に近い印は、名札を中央でなく内側へ寄せる（中央揃えだと、長い名札が画面の外へ切れた・#3199）。
             ...(spot.x < 12 ? { labelAlign: "start" } : spot.x > 88 ? { labelAlign: "end" } : {}) },
@@ -733,7 +741,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
             talk(clue.evidence.lines, () => { renderBody(); idle(presentation.exploreIdle); if (from) flySlip(spot.id, from); }, "trpg-spot-" + spot.id);
           },
         }, [el("i", { text: checked ? "✓" : String(i + 1) }), el("span.trpg-stage-hotspot-label", {
-          text: spot.short + (!checked && session.rules.inspectionPressure ? " · " + RISK + "＋" + session.rules.inspectionPressure : ""),
+          text: spot.short + (!checked && !locked && session.rules.inspectionPressure ? " · " + RISK + "＋" + session.rules.inspectionPressure : ""),
         })]));
       });
     }
@@ -752,12 +760,12 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     ], { duration: 620, easing: "cubic-bezier(.3,.7,.3,1)" });
   }
   function investigation() {
-    const state = session.snapshot(), remaining = session.rules.exploreLimit - state.clues.length;
-    const ready = state.clues.length >= 3;
+    const count = session.snapshot().clues.length, { exploreLimit, inspectionPressure } = session.rules;
+    const ready = count >= exploreLimit;
+    const progress = count > exploreLimit ? count + "個" : count + "/" + exploreLimit;
     return el("p.trpg-stage-investigation", { dataset: { test: "trpg-investigation", ready: String(ready) }, role: "status",
-      text: "手がかり " + state.clues.length + (ready ? "個" : "/3") + (session.rules.inspectionPressure
-        ? " · 調査あと" + remaining + "箇所 · 新規調査で" + RISK + "＋" + session.rules.inspectionPressure
-        : ready ? " · みんなで見立てを話せる" : " · 気になるものを調べよう") });
+      text: "手がかり " + progress + (ready ? " · みんなで見立てを話せる"
+        : " · 調査あと" + (exploreLimit - count) + "箇所" + (inspectionPressure ? " · " + RISK + "＋" + inspectionPressure : "")) });
   }
   function planSummary() {
     const state = session.snapshot();
@@ -816,7 +824,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         return node;
       }));
       scene.append(companions);
-      if (state.clues.length >= 3) actions.append(button(copy.button, "trpg-interpret", chooseHypothesis, { class: "primary", disabled: busy }));
+      if (state.clues.length >= session.rules.exploreLimit) actions.append(button(copy.button, "trpg-interpret", chooseHypothesis, { class: "primary", disabled: busy }));
       idle(presentation.exploreIdle);
     } else if (state.phase === "interview") {
       scene.append(interviewTopics());
@@ -961,8 +969,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   /** Questions for the story's character: a few picks, each answered in the GM's voice. */
   function interviewTopics() {
     const state = session.snapshot(), picks = session.interviewPicks();
+    // 聞き込みの相手は、導入で依頼した人物（霧の王国では王ではなく侍従長）。
+    const host = npcSpeakerArt({ speaker: gm, role: presentation.arrivalRole }, trpgRoleName(presentation.arrivalRole));
     return el("div.trpg-selection.trpg-interview", { dataset: { field: "interview", bonus: String(!!state.extraQuestions) } }, [
-      el("div.trpg-interview-host", { "aria-hidden": "true" }, iconImage(portrait(gm), "", standingSpeakerStyle(gm, "normal", "solo"))),
+      el("div.trpg-interview-host", { "aria-hidden": "true" }, iconImage(host.src || portrait(gm), "", host.style || standingSpeakerStyle(gm, "normal", "solo"))),
       el("div.trpg-selection-title", [el("small", { dataset: { test: "trpg-interview-left" }, text: "あと " + Math.max(0, picks - state.asked.length) + " つ", title: state.extraQuestions ? "判定の成功で、聞けることが1つ増えた" : "" }),
         el("h2", { text: scenario.interview.title, "aria-live": "polite" })]),
       el("p.trpg-interview-prompt", { text: interviewCopy(scenario.interview.prompt) }),
@@ -1080,7 +1090,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     pop = modal(presentation.hypothesisTitle, el("div.trpg-hypothesis-board", [
       cards,
       el("details.trpg-evidence-fold", [el("summary", { text: "手がかりを見る (" + session.snapshot().clues.length + ")" }), el("div.trpg-notes-grid", noteCards())]),
-    ]), [button("もう少し調べる", "trpg-hypothesis-back", () => pop.close()), slot], { wide: true, skin: "trpg-hypothesis-stage" });
+    ]), [button("調査に戻る", "trpg-hypothesis-back", () => pop.close()), slot], { wide: true, skin: "trpg-hypothesis-stage" });
   }
   /**
    * じっくり調べる（目星・TRF14）: 見立ての卓で一度だけ、自分の役の観察で 2d20。成功で2つ、ひと手間で1つ、違う見立てが分かる。
@@ -1088,14 +1098,16 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
    */
   function searchControl(search, fresh, rolled) {
     const { seat, base } = session.searchBase(), who = sheets[seat]?.name || name(seat);
+    const { experienceBonus } = session.snapshot();
+    const modifiers = statLabel("eye") + " ＋" + base + (experienceBonus ? "・経験＋" + experienceBonus : "");
     if (!search) {
-      const odds = rollOdds(base);
+      const odds = rollOdds(base + experienceBonus);
       const node = button("", "trpg-search", () => {
         if (busy || disposed || session.snapshot().search) return;
         const result = session.search();
         syncResources(); keepMark(); rolled();
         // じっくり調べる、も同じ劇場で（TRF29）。下の卓はもう結果を出していて、劇場が閉じると見える。
-        if (rollShow({ ...result, bonus: result.base }, { title: "じっくり調べる", who, statName: statLabel("eye"), labels: SEARCH_LABELS, onDone: () => {} })) return;
+        if (rollShow(result, { title: "じっくり調べる", who, statName: statLabel("eye"), labels: SEARCH_LABELS, onDone: () => {} })) return;
         audio.play("roll");
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
         clearTimeout(searchTimer);
@@ -1106,16 +1118,16 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           if (result.special === "critical" || result.special === "fumble") stageFx(impact(root, result.special));
         }, reduced ? 0 : 820);
       }, { class: "trpg-search", title: "成功で2つ、ひと手間で1つ、違いそうな見立てが分かる",
-        "aria-label": "じっくり調べる。" + who + "の" + statLabel("eye") + "で判定。一度だけ。成功 約" + odds.success + "%で違う見立てが2つ、ひと手間 約" + odds.mixed + "%で1つ分かる" });
-      node.append(el("strong", { text: "じっくり調べる", "aria-hidden": "true" }), el("small", { text: statLabel("eye") + " ＋" + base + " · 1回 · 成功 約" + odds.success + "%", "aria-hidden": "true" }));
+        "aria-label": "じっくり調べる。" + who + "の" + statLabel("eye") + "で判定。一度だけ。成功 約" + odds.success + "%で違う見立てが2つ、ひと手間 約" + odds.mixed + "%で1つ分かる。" + modifiers });
+      node.append(el("strong", { text: "じっくり調べる", "aria-hidden": "true" }), el("small", { text: modifiers + (experienceBonus ? " · 成功 約" : " · 1回 · 成功 約") + odds.success + "%", "aria-hidden": "true" }));
       return node;
     }
     const label = search.special === "critical" ? SPECIALS.critical : search.special === "fumble" ? SPECIALS.fumble : SEARCH_LABELS[search.grade];
     return el("p.trpg-search-result", { role: "status", dataset: { test: "trpg-search-result", grade: search.grade, special: search.special || "", fresh: String(fresh) },
-      "aria-label": "じっくり調べた。出目 " + search.dice.join(" と ") + "、" + statLabel("eye") + " ＋" + search.base + "、合計 " + search.total + "。" + label
+      "aria-label": "じっくり調べた。出目 " + search.dice.join(" と ") + "、" + modifiers + "、合計 " + search.total + "。" + label
         + "。" + (search.ruled.length ? "違いそうな見立てが" + search.ruled.length + "つ分かった" : "決め手は見つからなかった") }, [
       el("span.trpg-search-die", { text: String(search.dice[0]), "aria-hidden": "true" }), el("span.trpg-search-die", { text: String(search.dice[1]), "aria-hidden": "true" }),
-      el("span.trpg-search-sum", { text: "＋" + search.base + " ＝ " + search.total, "aria-hidden": "true" }),
+      el("span.trpg-search-sum", { text: "＋" + search.bonus + " ＝ " + search.total, "aria-hidden": "true" }),
       el("strong", { text: label, "aria-hidden": "true" }),
       el("small", { text: search.ruled.length ? "✕ " + search.ruled.length + "つ" : "決め手なし", "aria-hidden": "true" }),
     ]);
@@ -1159,34 +1171,30 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   /** 出た判定の補正の内訳（能力・助力・勢い・見立て）。session の bonus と同じ足し方（VPG30）。 */
   function resultBonusParts(result) {
     return [result.stat ? statLabel(result.stat) + "＋" + result.base : result.base ? "能力＋" + result.base : null,
+      result.experienceBonus ? "経験＋" + result.experienceBonus : null,
       result.helper ? "助力＋" + DICE.support : null,
       result.momentum ? "勢い＋" + result.momentum * DICE.momentum : null,
       result.hypothesisBonus ? "見立て＋" + result.hypothesisBonus : null].filter(Boolean);
-  }
-  /** 劇場の中で振り直しを選ばせる出目か（劇場の「振り直せる！」の知らせ・結果の窓の振り直しの札と同じ条件。成功・クリティカルには出さない）。 */
-  function canRerollInShow(result) {
-    const actor = session.rerollActor, state = session.snapshot();
-    return result.special !== "critical" && result.grade !== "success" && !state.used[actor] && state.teamwork > 0 && !!cast[actor];
   }
   /** 劇場の中で振り直しを選ぶ（VPG29）。押すと、その1個だけを劇場で投げ直す。「このまま続ける」で結果の窓へ。 */
   function offerReroll(pop, body) {
     if (disposed) return;
     const result = session.checkResult(), actor = session.rerollActor, copy = showCopy(result);
-    const fumble = result.special === "fumble";
+    const fumble = result.special === "fumble", targets = session.rerollTargets();
     activeRollChoice = showRollChoice(overlay, {
       title: copy.title, who: copy.who, goal: DICE.success, dice: result.dice, total: result.total, bonus: result.bonus, bonusParts: resultBonusParts(result),
       label: fumble ? SPECIALS.fumble : LABELS[result.grade], tone: fumble ? "fumble" : result.grade,
       prompt: "振り直す？",
-      choices: [0, 1].map(i => ({ face: roleFace(seatOf(actor), actor), owner: skillOwnerName(actor), name: cast[actor].ability,
+      choices: targets.map(i => ({ face: roleFace(seatOf(actor), actor), owner: skillOwnerName(actor), name: cast[actor].ability,
         text: (i + 1) + "個目（" + result.dice[i] + "）を振り直す", odds: rerollText(rerollOdds(result.dice, result.bonus, i)), test: "trpg-show-reroll-" + i })),
       keep: { text: "このまま続ける", test: "trpg-show-keep" },
-      onPick: i => {
+      onPick: choice => {
         activeRollChoice = null;
         if (disposed) return;
-        if (session.snapshot().used[actor] || session.snapshot().teamwork < 1) { showRollResult(pop, body, null, true); return; }
-        session.reroll(i);
+        const i = targets[choice];
+        if (!session.rerollTargets().includes(i)) { showRollResult(pop, body, null, true); return; }
+        const again = session.reroll(i);
         syncResources();
-        const again = session.checkResult();
         if (rollShow(again, { ...showCopy(again), rerollHint: "", thrown: i, seamless: true,
           skill: skillOf(actor, "reroll", (i + 1) + "個目のサイコロを振り直す"), onDone: () => showRollResult(pop, body, i, true) })) return;
         audio.play("rethrow");
@@ -1197,8 +1205,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   /** 判定の卓の題と、動く役（劇場の見出し）。仲間のスキルを使った判定は、そのカットインも。振り直せる時は、その知らせも。 */
   function showCopy(result) {
-    const pc = sheets[result.sheet], actor = session.rerollActor, state = session.snapshot();
-    const canReroll = result.special !== "critical" && result.grade !== "success" && !state.used[actor] && state.teamwork > 0 && cast[actor];
+    const pc = sheets[result.sheet], actor = session.rerollActor;
+    const canReroll = cast[actor] && session.rerollTargets().length;
     return { title: scenario.checks[result.kind].title, who: pc?.name || (result.actor && cast[result.actor] ? name(result.actor) : ""), statName: result.stat ? statLabel(result.stat) : "",
       skill: result.helper && cast[result.helper] ? skillOf(result.helper, "support", "＋" + DICE.support + "  成功しやすくなる") : null,
       rerollHint: canReroll ? skillLabel(actor) + " · 連携札1枚" : "" };
@@ -1256,7 +1264,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   /** 見込みに入っている補正の内訳（能力・選んだ助力・勢い）。checkForecast の baseBonus と同じ足し方。 */
   function bonusParts(predicted, approach, supported = false) {
-    return [(approach ? statLabel(approach.stat) : "基本") + "＋" + predicted.base, supported ? "助力＋" + DICE.support : null,
+    return [(approach ? statLabel(approach.stat) : "基本") + "＋" + predicted.base,
+      predicted.experienceBonus ? "経験＋" + predicted.experienceBonus : null, supported ? "助力＋" + DICE.support : null,
       predicted.momentum ? "勢い＋" + predicted.momentum * DICE.momentum : null].filter(Boolean);
   }
   /** The GM names the stake before the dice (TRF02): what a success on this check buys. */
@@ -1328,7 +1337,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     });
     // 札の「成功 N%」には、どの札にも同じく入る勢いが含まれている。札の能力の数字だけでは分からないので、題の行に書き添える（#3199）。
     const shared = choices[0].forecast;
-    const included = [shared.momentum ? "見込みは勢い＋" + shared.momentum * DICE.momentum + "込み" : null,
+    const included = [shared.experienceBonus ? "経験＋" + shared.experienceBonus + "込み" : null,
+      shared.momentum ? "見込みは勢い＋" + shared.momentum * DICE.momentum + "込み" : null,
       shared.potentialBonus ? "見立てが合えば さらに＋" + shared.potentialBonus : null].filter(Boolean);
     pop = modal(presentation.declareTitle || "どうする？", el("div.trpg-declare-board", [
       el("div.trpg-declare-prompt", [el("strong", { text: check.title }), stakeLine(kind),
@@ -1366,7 +1376,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         aided ? el("small.trpg-roll-chance-aid", { dataset: { test: "trpg-roll-chance-aid" },
           text: "助力を付けると 約" + Math.min(aided.odds.success, aided.bestOdds.success) + (aided.potentialBonus ? "〜" + Math.max(aided.odds.success, aided.bestOdds.success) : "") + "%" }) : null].filter(Boolean));
       forecast.replaceChildren(el("div.trpg-forecast-head", [
-        el("strong", { text: "この判定の見通し" }), el("small", { text: "2d20 ＋ " + (declared ? statLabel(declared.stat) : "基本") + predicted.base + (support?.checked ? " ＋ 助力" + DICE.support : "") + (predicted.momentum ? " ＋ 勢い" + predicted.momentum * DICE.momentum : "") }),
+        el("strong", { text: "この判定の見通し" }), el("small", { text: "2d20 ＋ " + bonusParts(predicted, declared, !!support?.checked).join("・") }),
       ]), el("div.trpg-odds", [
         ["success", "30以上", "うまくいく"], ["mixed", "19〜29", "ひと手間"], ["trouble", "18以下", "思わぬ出来事"],
       ].map(([grade, threshold, label]) => el("div", { dataset: { grade } }, [
@@ -1435,7 +1445,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       settleGuard = false;
       // 画面いっぱいの劇場で見せられる時は、卓の窓は結果が出るまで下で待つ（TRF29）。音は劇場が着地に合わせて鳴らす。
       // 劇場の中で選ぶ時（VPG29）は、振り直せる出目なら劇場を閉じずに、そのまま劇場の中で振り直しを選ばせる。
-      const offer = skillsInShow() && canRerollInShow(result);
+      const offer = skillsInShow() && cast[session.rerollActor] && session.rerollTargets().length > 0;
       if (rollShow(result, { ...showCopy(result), seamless, ...(offer ? { rerollHint: "", keepUp: true } : {}),
         onDone: () => offer ? offerReroll(pop, body) : showRollResult(pop, body, null, true) })) return;
       const thrown = [die(1, true), die(1, true)];
@@ -1500,6 +1510,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       receipts.append(el("p.trpg-ability-receipt.trpg-actor-receipt", { dataset: { test: "trpg-actor-receipt" }, title: actorText },
         [(pc?.name || actorText) + " · " + statLabel(result.stat) + " ＋" + result.base]));
     }
+    if (result.experienceBonus) receipts.append(el("p.trpg-ability-receipt", { text: "経験 ＋" + result.experienceBonus }));
     if (result.momentum) receipts.append(el("p.trpg-ability-receipt.trpg-momentum-receipt", { text: "勢い ＋" + result.momentum * DICE.momentum }));
     if (result.helper) receipts.append(el("p.trpg-ability-receipt", { dataset: { test: "trpg-helper-receipt" } },
       [seatMark(result.helper), skillOwnerName(result.helper) + " ＋" + DICE.support]));
@@ -1527,32 +1538,34 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (session.rules.inspectionPressure) receipts.append(el("p.trpg-ability-receipt.trpg-roll-consequence", { text: RISK + (result.grade === "success" ? " ±0" : " ＋" + session.rules.checkPressure[result.grade]) }));
     // 振り直しは、成功しなかった出目（ひと手間・思わぬ出来事）にだけ出す。成功とクリティカルには出さない（2026-11-27 オーナー決定。劇場・縦と同じ）。
     // 使えない時も何も出さない（決まりは「？」に）。劇場の中で選んだ時は、窓には出さない。
-    if (result.grade !== "success" && result.special !== "critical" && !(shown && skillsInShow()) && !session.snapshot().used[session.rerollActor] && session.snapshot().teamwork > 0) {
+    const targets = session.rerollTargets();
+    if (targets.length && !(shown && skillsInShow())) {
       preloadSkillLogo();
       body.append(el("p.trpg-roll-trump", { text: skillLabel(session.rerollActor) + " · 連携札1枚" }));
-      body.append(el("div.trpg-rerolls", [0, 1].map(i =>
-      button("", "trpg-reroll-" + i, () => {
-        if (settleGuard || session.snapshot().used[session.rerollActor] || session.snapshot().teamwork < 1) return;
-        session.reroll(i);
-        // 振り直しも劇場で: 選んだ1個だけがもう一度投げ込まれ、合計と評価が出直す。その間、卓の札は押せない。
-        const again = session.checkResult();
-        if (rollShow(again, { ...showCopy(again), thrown: i, skill: skillOf(session.rerollActor, "reroll", (i + 1) + "個目のサイコロを振り直す"), onDone: () => showRollResult(pop, body, i, true) })) {
-          syncResources();
-          pop.box.dataset.rollState = "rolling";
-          // 使ったスキルの札はその場で片付ける（二度押しで二度振らない）。「物語を続ける」は、結果が出直してから置き直す。
-          body.querySelectorAll(".trpg-rerolls, .trpg-roll-trump").forEach(n => n.remove());
-          pop.box.querySelector(".trpg-modal-actions").replaceChildren();
-          pop.box.focus({ preventScroll: true });
-          return;
-        }
-        audio.play("rethrow");
-        showRollResult(pop, body, i);
-      }, { class: "trpg-reroll-choice" }))));
-      body.querySelectorAll(".trpg-reroll-choice").forEach((node, i) => node.append(
-        seatMark(session.rerollActor),
-        el("strong", { text: (i + 1) + "個目（" + result.dice[i] + "）を振り直す" }),
-        el("small", { text: rerollText(rerollOdds(result.dice, result.bonus, i)) }),
-      ));
+      body.append(el("div.trpg-rerolls", targets.map(i => {
+        const node = button("", "trpg-reroll-" + i, () => {
+          if (settleGuard || !session.rerollTargets().includes(i)) return;
+          // 振り直しも劇場で: 選んだ1個だけがもう一度投げ込まれ、合計と評価が出直す。その間、卓の札は押せない。
+          const again = session.reroll(i);
+          if (rollShow(again, { ...showCopy(again), thrown: i, skill: skillOf(session.rerollActor, "reroll", (i + 1) + "個目のサイコロを振り直す"), onDone: () => showRollResult(pop, body, i, true) })) {
+            syncResources();
+            pop.box.dataset.rollState = "rolling";
+            // 使ったスキルの札はその場で片付ける（二度押しで二度振らない）。「物語を続ける」は、結果が出直してから置き直す。
+            body.querySelectorAll(".trpg-rerolls, .trpg-roll-trump").forEach(n => n.remove());
+            pop.box.querySelector(".trpg-modal-actions").replaceChildren();
+            pop.box.focus({ preventScroll: true });
+            return;
+          }
+          audio.play("rethrow");
+          showRollResult(pop, body, i);
+        }, { class: "trpg-reroll-choice" });
+        node.append(
+          seatMark(session.rerollActor),
+          el("strong", { text: (i + 1) + "個目（" + result.dice[i] + "）を振り直す" }),
+          el("small", { text: rerollText(rerollOdds(result.dice, result.bonus, i)) }),
+        );
+        return node;
+      })));
     }
     const actions = pop.box.querySelector(".trpg-modal-actions");
     actions.replaceChildren(button("物語を続ける", "trpg-settle", () => {
@@ -1595,9 +1608,11 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       const acted = settled.approach ? approachesOf(scenario, settled.kind).find(a => a.id === settled.approach) : null;
       if (acted) {
         const seat = acted.sheet || acted.actor;
-        stageFx(playResultCut(root, { figure: pcFigure(seat, acted.actor, { cutIn: true }), who: sheets[seat]?.name || name(acted.actor), how: statLabel(acted.stat),
+        // 早送りで次の場面へ移ったら、場面名と同じく前の判定の帯も片付ける。
+        sceneFx = playResultCut(root, { figure: pcFigure(seat, acted.actor, { cutIn: true }), who: sheets[seat]?.name || name(acted.actor), how: statLabel(acted.stat),
           label: settled.special === "critical" ? "クリティカル！" : settled.special === "fumble" ? "ファンブル……" : LABELS[settled.grade] + (settled.grade === "success" ? "！" : ""),
-          grade: settled.grade, special: settled.special || "" }));
+          grade: settled.grade, special: settled.special || "" });
+        stageFx(sceneFx);
       }
     }, { class: "primary" }));
     actions.querySelector("button").focus({ preventScroll: true });
@@ -1853,7 +1868,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       let built;
       try { built = buildPc(scenario, draft, session.growth); } catch { syncConfirm(); return; }
       build = { archetype: built.archetype, name: built.name, stats: built.stats };
-      pressed = []; session = recording(new TrpgSession(scenario, { seed, profileId, pc: build, companions, warmStart, growth }));
+      pressed = []; session = makeSession(build);
       sheets = session.sheets;
       pop.close(); renderBody();
       root.querySelector('[data-test="trpg-build"]')?.focus({ preventScroll: true });
@@ -1962,6 +1977,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("p", { text: Object.keys(sheets).length
         ? "場面ごとに、誰が・どの能力で動くかを宣言します。判定は20面ダイス二つの合計に、そのキャラクターの能力値を足します。30以上は成功、19〜29はひと手間、18以下は思わぬ出来事。20の目が出たら、合計にかかわらず成功（クリティカル）。どの結果でも物語は続きます。"
         : "判定は20面ダイス二つの合計に＋3。30以上は成功、19〜29はひと手間、18以下は思わぬ出来事。20の目が出たら、合計にかかわらず成功（クリティカル）。どの結果でも物語は続きます。" }),
+      ...(session.snapshot().experienceBonus ? [el("p", { text: "TRPGの経験で、全員の判定に＋" + session.snapshot().experienceBonus + "。「じっくり調べる」にも効きます。" })] : []),
       head("成功のごほうび"),
       el("p", { text: "判定の前に、GMが「成功すると何が起きるか」を告げます。" + (scenario.interview ? "最初の判定は、聞き込みで聞けることが1つ増えます。" : "")
         + "途中の判定は、次の選択でGMが「合わないもの」に印をつけてくれます（選ぶことはできます）。最後の判定は、結末に「会心のクライマックス」の印がつきます。" }),
@@ -1973,7 +1989,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("p", { text: "見立ての的中、事情に合う提案、判定で2回以上成功。それぞれ星が一つつきます。" }),
       ...scenario.cast.filter(c => c.part !== "GM").map(c => el("p.trpg-help-ability", { text: name(c.id) + "「" + c.ability + "」 · " + c.abilityText })),
       el("p", { text: "スキルは各人一度ずつ。先に助けを借りるか、最後のために札を残すか、相談しながら決めましょう。" }),
-      el("p", { text: "仲間のスキルは、振る前に使うと決めれば判定に＋" + DICE.support + "。振り直しは、成功しなかった時だけ。出目を見てサイコロ1個を選び、振り直します。新しい出目を採用するので、下がることもあります。" }),
+      el("p", { text: "仲間のスキルは、振る前に使うと決めれば判定に＋" + DICE.support + "。振り直しは、成功しなかった時だけ。小さい目のほうを振り直します。同じ目なら、どちらか1個を選べます。新しい出目を採用するので、下がることもあります。" }),
       head("操作"),
       el("p", { text: "会話中は立ち絵や台詞をタップして次の一行へ。仲間の席を押すと、その人の役とスキルを確認できます。" }),
     ], [button("卓に戻る", "trpg-help-close", () => pop.close(), { class: "primary" })]);
