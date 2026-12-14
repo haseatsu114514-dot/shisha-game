@@ -4,6 +4,7 @@ import { createConvoy } from "./convoy.js";
 import { PERFECT, GOOD } from "./model.js";
 
 const W = 390;
+const PHOTO_LINE = 280;
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
@@ -180,6 +181,28 @@ export function duelLanes(s, pairIndex, focus) {
   return lanes;
 }
 
+// 先頭の通過時の距離差を共通の縮尺で描く。接戦では２頭の顔を収め、大差なら先頭だけに寄る。
+export function finishView(s, height, elapsed, reduced) {
+  const [winner, second] = s.order;
+  const lanes = s.photo.lanes.filter((r) => r.id === winner || (r.id === second && s.length - r.distance < 2.5));
+  const gap = Math.max(...lanes.map((r) => s.length - r.distance));
+  const size = Math.min(2.4, height / lanes.length / 84, (PHOTO_LINE - 18) / (72 + gap * PIXELS_PER_METER));
+  const progress = reduced ? 1 : clamp(elapsed / 0.5, 0, 1);
+  const scale = 0.8 + (size - 0.8) * smooth(progress);
+  const after = reduced ? 0 : 0.006 * clamp((elapsed - 1.05) / 0.3, 0, 1) ** 2;
+  const delta = after - 0.075 * (1 - progress) ** 2;
+  return {
+    scale,
+    t: s.photo.t + delta,
+    crossed: progress === 1,
+    lanes: lanes.map((r) => {
+      const meters = r.distance + r.speed * delta;
+      const nose = PHOTO_LINE + (meters - s.length) * PIXELS_PER_METER * scale;
+      return { ...r, meters, nose };
+    }),
+  };
+}
+
 // 並走車を基準に手前のレーンを追う。競り合いの間だけ2頭の中点へ寄せ、
 // 奥行きも広げる。距離差が大きいときは先に行った側が画面の外へ出る。
 export function createTrack(canvas, assets = (name) => new URL(name, import.meta.url)) {
@@ -228,6 +251,42 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     ["#964333", "#633140", "#412035", "#201c32"].forEach((v, i) => asphalt.addColorStop(i / 3, v));
   }
   resize();
+  // 最後の一歩をスローで寄せ、１着の鼻先が線に届いた瞬間を止めてから走り抜ける。
+  function photoFinish(s, top, bottom, elapsed, reduced) {
+    const { lanes, scale, t, crossed } = finishView(s, bottom - top, elapsed, reduced);
+    const height = (bottom - top) / lanes.length;
+    for (const [i, r] of lanes.entries()) {
+      const y = top + i * height;
+      const cy = y + height * 0.5;
+      c.save();
+      c.beginPath();
+      c.rect(0, y, W, height);
+      c.clip();
+      runners[r.index](c, r.nose, cy, scale, r.meters, r.speed, t, false, 0, r.stamina, true);
+      c.restore();
+      if (i) {
+        c.fillStyle = "#fff5bf";
+        c.fillRect(0, y - 1, W, 2);
+      }
+      markers[r.index](c, 342, cy, r.name);
+      if (crossed && r.id === s.order[0]) {
+        c.save();
+        c.strokeStyle = "#542034";
+        c.lineWidth = 4;
+        c.lineJoin = "round";
+        c.fillStyle = "#fff2b5";
+        c.font = '900 18px "Suien Gothic", sans-serif';
+        c.textAlign = "center";
+        c.strokeText("1着", 342, cy - 20);
+        c.fillText("1着", 342, cy - 20);
+        c.restore();
+      }
+    }
+    c.fillStyle = "#fff5bf";
+    c.fillRect(PHOTO_LINE - 2, top, 4, bottom - top);
+    c.fillStyle = "#b02132";
+    c.fillRect(PHOTO_LINE - 1, top, 2, bottom - top);
+  }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
     const d = s.distance;
@@ -292,13 +351,13 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     c.save();
     c.globalAlpha = 0.4;
     c.fillStyle = "#fff5bf";
-    for (let lane = 0; lane < 3; lane++) {
+    for (let lane = 0; !s.done && lane < 3; lane++) {
       const lineY = h * (lanes[lane].foot + 0.01);
       c.globalAlpha = 0.34 * lanes[lane].opacity;
       for (let x = -mod(scroll, 113); x < W; x += 113) c.fillRect(x, lineY, 65, 1.6);
     }
     c.restore();
-    const finish = me + 116 * k + offset(s.length - d);
+    const finish = s.done ? PHOTO_LINE : me + 116 * k + offset(s.length - d);
     if (finish < W + 24) {
       c.fillStyle = "#fffcde";
       c.fillRect(finish - 5, horizon, 10, road - horizon);
@@ -363,20 +422,18 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       } else {
         draw(c, x, y, k, meters, speed, s.t, boost, index === 0 ? voice : 0, stamina);
       }
-      if (!s.done) {
-        // 画面の左端では名札が胴体を隠す前に鼻先の右へ回す。
-        const behind = x - (40 + 69 * k);
-        const ahead = x + 40 + 118 * k;
-        let labelY = y - 117 * k;
-        let labelX = behind >= 25 ? behind : ahead;
-        // 半透明の名札は画面の端に寄せ、声掛けの輪や競り相手の顔から離す。
-        if (index > 0 && index !== pairIndex + 1 && focus) {
-          labelX = mix(labelX, behind >= 25 ? 47 : W - 47);
-          if (index - 1 < pairIndex) labelY -= focus * 10 * scale;
-          c.globalAlpha = Math.min(1, c.globalAlpha * (1 + 0.52 * focus));
-        }
-        markers[index](c, labelX, labelY, name);
+      // 画面の左端では名札が胴体を隠す前に鼻先の右へ回す。
+      const behind = x - (40 + 69 * k);
+      const ahead = x + 40 + 118 * k;
+      let labelY = y - 117 * k;
+      let labelX = behind >= 25 ? behind : ahead;
+      // 半透明の名札は画面の端に寄せ、声掛けの輪や競り相手の顔から離す。
+      if (index > 0 && index !== pairIndex + 1 && focus) {
+        labelX = mix(labelX, behind >= 25 ? 47 : W - 47);
+        if (index - 1 < pairIndex) labelY -= focus * 10 * scale;
+        c.globalAlpha = Math.min(1, c.globalAlpha * (1 + 0.52 * focus));
       }
+      markers[index](c, labelX, labelY, name);
     }
     const nose = me + 116 * k;
     function drawRival(i) {
@@ -400,7 +457,9 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       );
       c.restore();
     }
-    if (!intro) {
+    if (s.done) {
+      photoFinish(s, horizon, road, finishTime, reduced);
+    } else if (!intro) {
       // 競り相手の上に半透明の胴体が重ならないよう、主役の2頭を最後に描く。
       for (let i = 0; i < s.rivals.length; i++) if (i !== pairIndex) drawRival(i);
       if (pairIndex >= 0) drawRival(pairIndex);
@@ -420,7 +479,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     car(c, carX, carY, carW, d, s.boosting, voice > 0);
     const cue = s.cue;
     if (cue && s.t >= cue.at - cue.lead) timing(c, ringX, ringY, cue.at - s.t, cue.lead, mix(0.78, 0.88));
-    if (voice > 0) {
+    if (voice > 0 && !s.done) {
       c.save();
       c.globalAlpha = voice;
       c.strokeStyle = "#fffdd8";
@@ -467,6 +526,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         for (let i = 0; i < 68; i++) {
           const fall = finishTime * (0.63 + 0.36 * Math.sin(i * 13)) - 0.25;
           const x = mod(i * 167 + 21 * Math.sin(i + fall * 9), W);
+          if (fall * h > horizon && fall * h < road) continue;
           c.fillStyle = colors[i % 4];
           c.fillRect(x, fall * h, 8 * Math.sin(i + fall * 12), 5);
         }
