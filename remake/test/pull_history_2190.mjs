@@ -375,14 +375,14 @@ for (const id of ["orange", "mint"]) for (const learned of [false, true]) {
   const target = naru.naruFinishRange(model.temperatureBands(cs));
   cs.steam.temp = (target.low + target.high) / 2;
   await h.run(cs, 0, [.5, .5]);
-  assert.equal(naru.naruFinishBonus(cs), learned ? .5 : 0, `${id}, learned=${learned}`);
+  assert.equal(naru.naruFinishBonus(cs), learned ? .6 : 0, `${id}, learned=${learned}`);
   assert.equal(cs.naruFinish.learned, learned);
   if (learned) {
     assert.equal(cs.naruFinish.temp, cs.pull.temp);
     const record = JSON.stringify(cs.naruFinish);
     await h.run(cs, 1, [.5]);
     assert.equal(JSON.stringify(cs.naruFinish), record, "care must not re-evaluate first service");
-    assert.equal(naru.naruFinishBonus(JSON.parse(JSON.stringify(cs))), .5);
+    assert.equal(naru.naruFinishBonus(JSON.parse(JSON.stringify(cs))), .6);
   }
 }
 console.log("PASS Naru lesson: real provide for focused/expressive leaves, learned gating, care and serialized record");

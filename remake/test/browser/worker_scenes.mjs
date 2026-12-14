@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits } from "./support.mjs";
+import { aimFoil, startFoil } from "./foil_input.mjs";
 
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -36,9 +37,26 @@ async function orientForTouch(page, options) {
 }
 async function startHoles(page) {
   await page.evaluate(async () => { window.holesRun = T.holes.runHoles(cs); });
-  await page.locator('[data-test="hole-start"]').click();
-  await page.locator(".countdown").waitFor();
-  await page.locator(".countdown").waitFor({ state: "detached" });
+  await startFoil(page);
+}
+async function punchHole(page, input) {
+  const button = page.locator('[data-test="hole-punch"]');
+  // 押し始めに位置が決まる。連続入力でも毎回、次の目印を針が通るのを待つ。
+  await aimFoil(page);
+  if (input === "touch") {
+    await button.dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
+    await page.clock.runFor(250);
+    await button.dispatchEvent("pointerup", { pointerType: "touch", isPrimary: true });
+  } else if (input === "keyboard") {
+    await page.keyboard.down("Space");
+    await page.clock.runFor(250);
+    await page.keyboard.up("Space");
+  } else {
+    await button.hover();
+    await page.mouse.down();
+    await page.clock.runFor(250);
+    await page.mouse.up();
+  }
 }
 async function assertHolePositions(page) {
   const { actual, painted } = await page.evaluate(async () => ({
@@ -158,22 +176,14 @@ await suite("worker-scenes", async check => {
           };
         });
       });
-      const button = page.locator('[data-test="hole-punch"]');
-      // 押し加減が浅すぎると穴が開かないので、少し押し込んでから離す。
-      const pressHold = async () => {
-        if (!options.hasTouch) return button.click({ delay: 250 });
-        await button.dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
-        await page.waitForTimeout(250);
-        await button.dispatchEvent("pointerup", { pointerType: "touch", isPrimary: true });
-      };
-      await pressHold();
+      await punchHole(page, options.hasTouch ? "touch" : "mouse");
       const sample = await page.evaluate(async () => tipSample);
       assert.equal(sample.pose, "contact");
       assert(Math.hypot(sample.tip[0] - sample.hole[0], sample.tip[1] - sample.hole[1]) < 1, "Needle tip missed the new hole");
-      if (options.hasTouch) { await pressHold(); await pressHold(); }
-      else for (let i = 0; i < 2; i++) { await page.keyboard.down("Space"); await page.waitForTimeout(250); await page.keyboard.up("Space"); }
+      for (let i = 0; i < 2; i++) await punchHole(page, options.hasTouch ? "touch" : "keyboard");
       assert.equal(await page.locator(".foil-holes .foil-hole").count(), 3);
       await assertHolePositions(page);
+      await page.clock.resume();
       await page.waitForFunction(() => document.querySelector(".worker-punch")?.dataset.pose === "hover");
       assert.equal(await page.locator(".worker-punch-hand:visible").count(), 1);
       assert.equal(await page.evaluate(async () => cs.holes), null, "Presentation completed the minigame");
@@ -271,7 +281,7 @@ await suite("worker-scenes", async check => {
     assert.equal(await worker(page).getAttribute("data-art-fallback"), "true");
     assert(await page.locator(".worker-punch").isHidden());
     assert(await page.locator(".worker-actor").isVisible());
-    await page.locator('[data-test="hole-punch"]').click({ delay: 250 }); // 浅すぎると穴が開かない（#2937）
+    await punchHole(page, "mouse");
     assert.equal(await page.locator(".foil-holes .foil-hole").count(), 1);
     assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 0);
   });
@@ -377,10 +387,7 @@ await suite("worker-scenes", async check => {
     await page.evaluate(async () => { await T.show("steam", "蒸らし"); });
     assert.equal(await page.locator(".worker-actor").evaluate(n => getComputedStyle(n).animationName), "none");
     await startHoles(page);
-    const punch = page.locator('[data-test="hole-punch"]'); // 少し押し込んでから離す（#2937）
-    await punch.dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
-    await page.waitForTimeout(250);
-    await punch.dispatchEvent("pointerup", { pointerType: "touch", isPrimary: true });
+    await punchHole(page, "touch");
     await assertHolePositions(page);
     assert.equal(await page.locator(".worker-punch").getAttribute("data-pose"), "hover", "Reduced motion played the flipbook");
     assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 1, "Reduced motion hid the new hole");
