@@ -3,7 +3,7 @@ export function groupWaveShots(shots) {
   const paths = new Map();
   for (const shot of shots) {
     if (shot.w != null) continue;
-    const key = [shot.delay || 0, shot.angle, shot.speed].join("/");
+    const key = `${shot.delay || 0}/${shot.angle}/${shot.speed}`;
     let flight = paths.get(key);
     if (!flight) {
       flight = { x: 0, y: 0, vx: Math.cos(shot.angle) * shot.speed,

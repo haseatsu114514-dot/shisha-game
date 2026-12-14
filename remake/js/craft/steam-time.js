@@ -23,9 +23,12 @@ function interpolate(seconds, points) {
   return points.at(-1)[1];
 }
 
+const HEAT_POINTS = [[0, -0.14], [180, -0.06], [300, 0], [480, 0.12], [600, 0.18]];
+const PLAY_POINTS = [[10, 4], [180, 9], [300, 12], [480, 16], [600, 20]];
+const BURN_POINTS = [[0, 0], [480, 0], [540, 1.5], [600, 9]];
 // 3/5/8/10分の従来の温まり方と弾幕の長さを保ち、その間を連続的につなぐ。
-export const steamHeatFor = (seconds) => interpolate(seconds, [[0, -0.14], [180, -0.06], [300, 0], [480, 0.12], [600, 0.18]]);
-export const steamPlaySeconds = (seconds) => interpolate(seconds, [[10, 4], [180, 9], [300, 12], [480, 16], [600, 20]]);
+export const steamHeatFor = (seconds) => interpolate(seconds, HEAT_POINTS);
+export const steamPlaySeconds = (seconds) => interpolate(seconds, PLAY_POINTS);
 // B08: 短縮は遊ぶ尺だけに効く。大会では長い蒸らしの雑念回避を少し長く残す。
 export function steamDodgeSeconds(cs, seconds) {
   if (seconds === 0) return 0;
@@ -34,4 +37,4 @@ export function steamDodgeSeconds(cs, seconds) {
   return cs.steamShorten ? Math.min(normal, cs.mode === "tournament" ? 10 : 8) : normal;
 }
 export const steamOpening = (seconds) => clamp((seconds - 300) / 240, 0, 1);
-export const steamBurnRisk = (seconds) => interpolate(seconds, [[0, 0], [480, 0], [540, 1.5], [600, 9]]);
+export const steamBurnRisk = (seconds) => interpolate(seconds, BURN_POINTS);
