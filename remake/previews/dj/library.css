@@ -85,3 +85,7 @@
   color:#ded5f0; font-size:max(12px,3.6cqw); background:linear-gradient(#332d4b,#1b172e);
 }
 #library-apply { flex:1; font-size:4.6cqw }
+#library { grid-template-rows:auto auto auto auto minmax(0,1fr) auto }
+.library-party { display:flex; justify-content:space-between; color:var(--ok); margin-bottom:2.5cqw; font-size:3.5cqw }
+.library-cover small { display:block; padding-bottom:.55em; width:100%; font-size:max(10px,2.9cqw); color:#c7bada }
+.library-cover.in-genre small { color:var(--ok) }

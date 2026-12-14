@@ -1,10 +1,10 @@
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, FOLLOW_BAND, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { SCRATCH_BEATS, SCRATCH_MAX, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
-import { TRACKS, SETS, OVERVIEWS } from './tracks.mjs';
+import { TRACKS, SETS, PARTIES, artUrl, OVERVIEWS } from './tracks.mjs';
 import { createDjTutorial } from './tutorial.mjs';
 import { celebrate, drawCelebration, resetCelebration } from './celebration.mjs';
 // View of the DJ set (2026-11-11 renewal, DJS20〜). Three things the screen always answers:
@@ -31,7 +31,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMe
 const sideOf = id => id ? '右' : '左', deckOf = id => id ? 'B' : 'A';
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 let opening = SETS[setIndex].tracks;
-const artUrl = key => `../../img/ui/dj/art-${TRACKS[key].art}.webp`;
+let party = SETS[setIndex].party;
 let pickIndex = null;
 let retryDeck = null;
 let audio, disposed = false, frame = 0, view = { mode: 'idle' }, message = '', subMessage = '', toastUntil = 0, judgeUntil = 0, shownPlay = null, lastCount = '', shownTracks = [null, null], shownSelect = null;
@@ -65,12 +65,12 @@ function measure(t) {
 addEventListener('resize', () => { geo.at = -1e9; });
 function create() {
   retryDeck = null;
-  audio = new DJAudio(undefined, { setIndex, opening, allowance: ALLOWANCE, entry: quickEntry(SETS[setIndex]) }); sfx = new DJSfx(audio);
+  audio = new DJAudio(undefined, { setIndex, opening, allowance: ALLOWANCE, entry: { ...quickEntry(), party } }); sfx = new DJSfx(audio);
   audio.muted = gameMuted;
   if (Number.isFinite(gameVolume)) audio.volume = Math.max(0, Math.min(.36, .18 * gameVolume / .5));
   audio.onInterrupted = () => status('音声が中断されました。▶で再開します。');
   shownTracks = [undefined, undefined]; shownSelect = null; $('pick').hidden = true;
-  $('set-name').textContent = SETS[setIndex].name; $('set-gear').textContent = phones ? 'ヘッドホン：▶の判定が¼拍広い（PERFECT 1.5倍）' : ''; $('score-result').innerHTML = ''; $('judge').textContent = ''; $('judge-sub').textContent = ''; $('toast').innerHTML = '';
+  $('set-name').textContent = SETS[setIndex].name; $('set-gear').textContent = phones ? 'ヘッドホン：▶の判定が¼拍広い' : ''; $('score-result').innerHTML = ''; $('judge').textContent = ''; $('judge-sub').textContent = ''; $('toast').innerHTML = '';
   $('voices').replaceChildren(); $('heat-delta').className = 'heat-delta'; $('crossfader').value = '0';
   view = { mode: 'idle' }; pickIndex = null; shownPlay = null; judgeUntil = 0; toastUntil = 0; moodShown = null; missStreak = 0; awaySince = 0; awaySaid = false; clashSince = 0; clashSaid = false; comboSaid = 0; particles = []; flash = 0;
   Object.assign(fx, { fixes: 0, nopes: 0, pending: null, holdUntil: 0, holdBeat: 0, holds: 0, burst: 1, burstBeat: 0, shakes: 0, lastShake: '', ticks: new Set(), tickCount: 0, combo: 0, brokenUntil: 0, result: null, count: null,
@@ -94,11 +94,22 @@ buildBand();
 create();
 
 const library = createLibrary($('dj-title'), {
-  tracks: opening, volume: audio.volume, muted: audio.muted,
+  party, count: SETS[setIndex].count, volume: audio.volume, muted: audio.muted,
   onChange(pair) {
     opening = pair;
     resetSet();
   },
+});
+function showParty() {
+  const count = SETS[setIndex].count;
+  put('party-name', party.name + '　' + count + '曲');
+  put('party-wish', party.wish);
+  put('party-goal', party.genres.join(' / ') + '　勢い ' + party.arc[count].join('→'));
+}
+$('party').addEventListener('click', () => {
+  party = PARTIES[(PARTIES.indexOf(party) + 1) % PARTIES.length];
+  library.changeParty(party);
+  showParty();
 });
 const djTutorial = createDjTutorial($('dj-stage'), {
   player: () => audio,
@@ -112,7 +123,7 @@ let tutorialAudio = null;
 
 export function snapshot() {
   const now = audio.now, m = audio.mix;
-  return { set: setIndex, effect: audio.fx, phase: m.phase, mode: view.mode, clock: now, state: audio.context?.state || 'not-started', running: m.running,
+  return { set: setIndex, party: party.name, lastFx: m.lastFx, effect: audio.fx, phase: m.phase, mode: view.mode, clock: now, state: audio.context?.state || 'not-started', running: m.running,
     tracks: m.decks.map(d => d.track), bpms: m.decks.map(d => d.bpm), sync: view.sync ? { ...view.sync } : null, jog: shown.jog || '',
     beats: m.decks.map(d => beatAt(d, now)), playing: m.decks.map(d => d.playing), phase_error: phaseError(...m.decks, now),
     mix: m.mix, master: m.master, cue: m.cue ? { ...m.cue } : null, lastPlay: m.lastPlay, floor: m.floor, fader: m.fader ? { reached: m.fader.reached, checks: m.fader.checks, hits: m.fader.hits, combo: m.fader.combo, inTime: m.fader.inTime, off: m.fader.off, fixes: m.fader.fixes, drifts: m.fader.drifts.map(d => ({ ...d })) } : null,
@@ -210,6 +221,8 @@ const FEEL_OF = {
   shenzhen:'夜を走るシンセ', espelhar:'メロディックなEDM', synthwaveHouse:'ゆるいシンセウェーブ',
   housecopter:'軽快なハウス', straightRuff:'太いベースとドラム', technomania:'弾けるテクノ',
   boogie:'踊れるディスコ', electroSwing:'跳ねるジャズ', dawnOfHope:'夜明けのテクノ',
+  glassCanal:'水面を揺らすコード', ironPulse:'硬いキックと低音', rollerRink:'弾むディスコベース',
+  solarTide:'突き抜けるシンセ', sideStreet:'跳ねるブレイクビーツ', afterHours:'穏やかな夜の余韻',
   skyTrance:'空に広がるトランス', keepMovin:'軽快なダンスビート',
 };
 function renderPick(select) {
@@ -217,14 +230,19 @@ function renderPick(select) {
   $('pick').dataset.side = select.deck === 0 ? 'a' : 'b';
   $('request').innerHTML = `<small>お客さんの声</small>「${REQUESTS[select.request]}」`;
   put('pick-current', TRACKS[current].title);
+  const slot = m.played.length;
+  put('pick-party', `${party.genres.join(' / ')}　${slot + 1}曲目の狙い　勢い ${party.arc[m.count][slot]}`);
   $('pick-cards').replaceChildren(...select.options.map((key, index) => {
+    const fit = partyFit(party, m.count, slot, key);
     const t = TRACKS[key], crowd = index === select.floorIndex;
     const button = document.createElement('button');
     button.type = 'button'; button.id = 'pick-' + index; button.className = 'pick-card';
     button.dataset.route = crowd ? 'floor' : 'challenge';
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `<span class="pick-art" style="--art:url('${artUrl(key)}')"><span class="pick-ear" aria-hidden="true">▶</span></span>
-      <b>${t.title}</b><span class="pick-sound">${FEEL_OF[key]}</span>
+      <b>${t.title}</b>
+      <span class="pick-genre">${t.genre} · 勢い${t.energy}</span>
+      <span class="pick-fit">選曲 ${fit.points} / 30</span><span class="pick-sound">${FEEL_OF[key]}</span>
       <span class="pick-perk">${crowd ? 'リクエスト' : 'チャレンジ'}</span>
       <strong>${crowd ? '今すぐ FLOOR +' + PICK_FLOOR * 100 : 'PERFECT で ＋' + PERFECT_BONUS + '点'}</strong>`;
     button.addEventListener('click', () => listen(index));
@@ -270,6 +288,7 @@ function showTitle(visible) {
   title.hidden = !visible;
   for (const node of $('dj-stage').children) if (node !== title) node.inert = visible;
   if (visible) {
+    showParty();
     put('title-set', SETS[setIndex].name);
     put('title-label', SETS[setIndex].label);
     put('title-best', best == null ? '' : `BEST  ${best}`);
@@ -310,6 +329,7 @@ const pads = ['flanger', 'echo'].map(name => ({ name, el: $('fx-' + name) }));
 let heldPad = null;
 function pressPad(name, pointer) {
   if (heldPad || !audio.setFx(name)) return;
+  shown.fxFeedback = null;
   heldPad = { name, pointer, started: audio.now };
   updatePads();
 }
@@ -319,9 +339,14 @@ function releasePad(pointer, reward = false) {
   heldPad = null;
   if (audio.fx !== name) return;
   audio.setFx(null);
-  const cue = audio.mix.cue, applied = cue?.accent;
   const gain = reward ? releaseAccent(audio.mix, started, audio.now) : 0;
-  if (!applied && cue?.accent) praise('BEAT FX', '１拍目ぴったり！');
+  if (reward && audio.mix.lastFx) {
+    const { grade, awarded } = audio.mix.lastFx;
+    const label = { SHORT:'半拍以上ためよう', EARLY:'早い！', LATE:'遅い！', GOOD:'GOOD', PERFECT:'PERFECT' }[grade];
+    const points = awarded && grade === 'PERFECT' ? ' +1点' : '';
+    shown.fxFeedback = { text: 'FX　' + label + points, until: audio.now + 1.25 };
+    if (awarded) praise('BEAT FX　' + grade, grade === 'PERFECT' ? '１拍目ぴったり！' : '１拍目に近い！');
+  }
   if (gain) {
     bump(gain, name.toUpperCase() + '　1拍目！');
     say('fix', { text: '今の音、いいね！' });
@@ -350,9 +375,12 @@ for (const { name, el } of pads) {
 window.addEventListener('blur', () => releasePad(heldPad?.pointer));
 function updatePads() {
   const active = audio.fx, silent = audio.muted || !audio.volume;
-  const enabled = !!audio.mix.cue && audio.mix.running && !silent;
+  const enabled = !!(audio.mix.cue || audio.mix.scratch) && audio.mix.running && !silent;
+  const feedback = enabled && audio.now < shown.fxFeedback?.until ? shown.fxFeedback.text : '';
   if (!active) heldPad = null;
-  if (enabled === shown.pads && active === shown.active && shown.padSignal === shown.action) return;
+  if (enabled === shown.pads && active === shown.active && shown.padSignal === shown.action && shown.padFeedback === feedback) return;
+  shown.padFeedback = feedback;
+  $('pad-label').classList.toggle('fx-feedback', !!feedback);
   shown.padSignal = shown.action;
   shown.pads = enabled;
   shown.active = active;
@@ -362,8 +390,7 @@ function updatePads() {
     el.setAttribute('aria-pressed', String(active === name));
   }
   const signal = { ready:'もうすぐ', press:'今、長押し！', hold:'そのままキープ', release:'離す！' }[shown.action];
-  put('pad-label', signal || (silent ? 'FX　／　ミュート中' : !active ? 'BEAT FX　／　長押し'
-    : audio.mix.cue?.accent ? (active === 'flanger' ? '4 BEAT FLANGER' : '½ BEAT ECHO') : '1拍目で離そう'));
+  put('pad-label', feedback || signal || (silent ? 'FX　／　ミュート中' : active ? '1拍目で離そう' : '自由に長押し・1拍目で離す'));
 }
 
 // 皿（2026-11-13 DJG）: 入れた曲の拍がズレた時、その皿を回して戻す。時計回りで曲を先へ送り、反時計回りで戻す（1回転 = FEEL.jog.beatsPerTurn 拍）。
@@ -481,15 +508,37 @@ for (const [id, dir] of [['nudge-back', -1], ['nudge-fwd', 1]]) {
   let held = null;
   const target = () => jogs[view.sync?.deck ?? audio.mix.cue?.to ?? 1];
   const spin = beats => target().turn(dir * beats / FEEL.jog.beatsPerTurn * 360);
-  const roll = t => { if (!held) return; if (el.disabled || el.closest('[inert]')) return stop(); if (t - held.since > NUDGE.holdAfterMs) spin(NUDGE.beatsPerSecond * Math.min(.05, (t - held.last) / 1000)); held.last = t; held.frame = requestAnimationFrame(roll); };
+  function stop() {
+    if (held) cancelAnimationFrame(held.frame);
+    held = null;
+  }
+  function roll(t) {
+    if (!held || el.disabled || el.closest('[inert]')) return stop();
+    if (t - held.since > NUDGE.holdAfterMs) spin(NUDGE.beatsPerSecond * Math.min(.05, (t - held.last) / 1000));
+    held.last = t;
+    held.frame = requestAnimationFrame(roll);
+  }
+  function start(input) {
+    spin(FEEL.jog.keyStep); buzz(6);
+    const t = performance.now();
+    held = { input, since: t, last: t, frame: requestAnimationFrame(roll) };
+  }
   el.addEventListener('pointerdown', e => {
-    if (el.disabled) return;
-    e.preventDefault(); el.setPointerCapture?.(e.pointerId); spin(FEEL.jog.keyStep); buzz(6);
-    const t = performance.now(); held = { since: t, last: t, frame: requestAnimationFrame(roll) };
+    if (held || el.disabled || e.button) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId); start(e.pointerId);
   });
-  const stop = () => { if (held) cancelAnimationFrame(held.frame); held = null; };
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, stop);
-  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !el.disabled) { e.preventDefault(); spin(FEEL.jog.keyStep); } });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    el.addEventListener(type, e => { if (held?.input === e.pointerId) stop(); });
+  }
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!held && !e.repeat && !el.disabled) start(e.key);
+  });
+  el.addEventListener('keyup', e => { if (held?.input === e.key) stop(); });
+  el.addEventListener('blur', stop);
+  window.addEventListener('blur', stop);
 }
 /** Send what the platters were turned since the last time. A turn that brings the track back in time is the moment (lamp, sound, the room). */
 function flushJogs(perf) {
@@ -509,13 +558,25 @@ function flushJogs(perf) {
 /** ビートメーター: 金の点が真ん中の枠にあれば拍は合っている。ズレると点が左右へ出る（右 = 入れた曲が先へ走っている）。皿の上の矢印は回す向き。 */
 function beatMeter(m) {
   // 拍が合っていても、フェーダーに触るまでは「ぴったり」と出さない（入れた曲はまだ聞こえていない。DJR02）。ズレはいつでも知らせる
-  const sync = m.phase === 'mix' && m.running && !view.reserved ? view.sync : null, off = !!sync && !!shown.correcting, state = !sync ? 'idle' : off ? 'off' : m.fader?.touched ? 'lock' : 'idle';
-  { const live = !!sync; for (const id of ['nudge-back', 'nudge-fwd']) { const el = $(id); if (el.disabled === live) el.disabled = !live; } } // つなぎの間だけ押せる
-  if (state !== shown.beat) { shown.beat = state; setAttr($('beat'), 'data-state', state); put('beat-label', state === 'off' ? '拍のズレ' : state === 'lock' ? '拍 ぴったり' : '拍'); }
-  setVar($('beat-dot'), '--x', (sync ? Math.max(-1, Math.min(1, sync.error / FEEL.jog.meterSpan)) : 0).toFixed(3));
+  const example = djTutorial.pitchExample;
+  const sync = example || (m.phase === 'mix' && m.running && !view.reserved ? view.sync : null);
+  const off = !!sync && !!(example || shown.correcting);
+  const state = !sync ? 'idle' : off ? 'off' : m.fader?.touched ? 'lock' : 'idle';
+  const label = off ? `${deckOf(sync.deck)}のズレ　${Math.abs(sync.error).toFixed(2)}拍${sync.error > 0 ? '早い' : '遅い'}`
+    : state === 'lock' ? '拍 ぴったり' : '拍';
+  setAttr($('beat'), 'data-state', state);
+  setAttr($('beat'), 'aria-label', label);
+  put('beat-label', label);
+  // Match the green target to the actual snap threshold, including custom meter zoom.
+  const x = sync ? Math.max(-1, Math.min(1, sync.error / FEEL.jog.meterSpan)) : 0;
+  setVar($('beat'), '--target', Math.min(48, 48 * SNAP_BAND / FEEL.jog.meterSpan) + '%');
+  setVar($('beat'), '--offset', (48 * x).toFixed(2) + '%');
+  setVar($('beat-dot'), '--x', x.toFixed(3));
   const jog = off ? `${sync.deck ? 'b' : 'a'}-${sync.error > 0 ? 'ccw' : 'cw'}` : '';
-  if (jog !== shown.jog) {
+  if (jog !== shown.jog || example !== shown.pitchExample) {
     shown.jog = jog;
+    shown.pitchExample = example;
+    $('nudge-back').disabled = $('nudge-fwd').disabled = !off || !!example;
     $('nudge-back').classList.toggle('go', off && sync.error > 0); $('nudge-fwd').classList.toggle('go', off && sync.error < 0); // 直す向きのボタンが光る
     for (const [id, key] of ['a', 'b'].entries()) { const mine = off && sync.deck === id, arrows = $('jog-arrows-' + key); arrows.hidden = !mine; arrows.classList.toggle('ccw', mine && sync.error > 0); $('platter-' + key).classList.toggle('off', mine); }
   }
@@ -708,8 +769,8 @@ function faderGuide(m, away) {
   let hint = '', target = null, ok = false;
   if (mixing) {
     const g = m.cue.to === 1 ? view.guide : 1 - view.guide, side = followHint(m, view.guide);
-    setStyle(band, 'transform', `translateX(${(x0 + (g - FOLLOW_BAND) * track).toFixed(1)}px)`); setStyle(band, 'width', `${Math.round(FOLLOW_BAND * 2 * track)}px`); // moved with transform: no layout
-    band.classList.toggle('in', !!m.fader.touched && Math.abs(toward(m) - view.guide) <= FOLLOW_BAND);
+    setStyle(band, 'transform', `translateX(${(x0 + (g - m.set.band) * track).toFixed(1)}px)`); setStyle(band, 'width', `${Math.round(m.set.band * 2 * track)}px`); // moved with transform: no layout
+    band.classList.toggle('in', !!m.fader.touched && Math.abs(toward(m) - view.guide) <= m.set.band);
     if (view.follow) {
       band.classList.remove('hit', 'miss'); void band.offsetWidth; band.classList.add(view.follow.hit ? 'hit' : 'miss');
       if (view.follow.hit && view.follow.combo >= 4) { note(); if (view.follow.combo >= 16) note(); }
@@ -762,6 +823,8 @@ function showTransition(t, last = false) {
 }
 /** One line on what to work on next: the weakest of the three parts across the set. */
 function advice(r) {
+  if (!r.inKey) return '最初の２曲のキーが合わず−４点。曲を入れ替えてみよう';
+  if (r.selection < 23) return `次は${party.genres.join('か')}を中心に、曲ごとの勢いも狙おう`;
   const avg = [0, 1, 2].map(i => r.transitions.reduce((s, t) => s + t.parts[i], 0) / r.transitions.length), weak = avg.indexOf(Math.min(...avg));
   if (avg[weak] >= 85) return { S: 'フロアが沸いた。完璧なセット！', A: 'いいセット。フロアはずっと踊っていた', B: 'あと少し。入りとフェーダーをていねいに', C: '金色の矢印を追えば、次はもっとつながる' }[r.rank];
   return ['次はズレ直し：金の点が枠から出たら、すぐ皿を回して戻そう', '次は入りのタイミング：カウントが 0 になる瞬間に ▶', '次は横フェーダー：光る枠から離れないよう、ゆっくり動かそう'][weak];
@@ -786,6 +849,7 @@ function showResult() {
   const rows = r.transitions.map((t, i) => `<tr><th>${i + 1}</th><td>${TRACKS[t.from].title} → ${TRACKS[t.to].title}</td><td>${t.pick === 'floor' ? 'リクエスト' : t.pick === 'challenge' ? (t.grade === 'PERFECT' ? '挑戦成功' : '挑戦') : '—'}</td><td>${t.grade}</td><td>${t.parts.join(' / ')}</td><td>${t.combo}</td><td class="rank r-${t.rank}">${t.rank}</td></tr>`).join('');
   const mood = MOODS[moodOf(r.floor / 100)];
   $('score-result').innerHTML = `<div class="result-card" id="result-card"><div class="result-head"><span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span><div><small>${r.set} RESULT</small><div class="result-total"><b id="result-num">0</b>点</div><div class="result-mood">フロアの熱 ${r.floor}　${mood}${r.bonus ? `（${r.bonus > 0 ? '+' : ''}${r.bonus}点）` : ''}</div>
+      <div class="result-breakdown">操作 ${r.tech}/${audio.mix.set.techMax}　選曲 ${r.selection}/30　FX +${r.fxBonus}</div>
       <div class="result-extras">${r.scratchBonus ? `<span class="scratch-earned">スクラッチ +${r.scratchBonus}点</span>` : ''}${r.challengeBonus ? `<span class="challenge-earned">挑戦 +${r.challengeBonus}点</span>` : ''}</div><div class="result-goal" id="result-goal">${goalLine(r, state.previous)}</div></div></div>`
     + `<table><thead><tr><th>#</th><th>つなぎ</th><th>選曲</th><th>入り</th><th>ビート / 入り / フェーダー</th><th>コンボ</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
     + `<p class="advice">${advice(r)}</p><div class="result-actions"><button id="again" type="button" class="gold">もう一度</button>${embedded ? '<button id="leave" type="button">戻る</button>' : ''}</div></div>`;
@@ -830,7 +894,7 @@ function navi(m, grid, away) {
   const cue = m.cue, out = { step: 0, main: '', sub: '', warn: false, points: [], count: '', untilHead: null };
   if (m.phase === 'done') return { ...out, step: 5, main: 'セット終了！ おつかれさま', sub: '最後の曲が流れている' };
   if (!m.running) {
-    if (m.phase === 'idle') return { ...out, step: 1, main: '左の ▶ を押して、1曲目をかけよう', sub: '曲をつないでフロアを沸かそう', points: ['play-a'] };
+    if (m.phase === 'idle') return { ...out, step: 1, main: '左の ▶ を押して、1曲目をかけよう', sub: `${party.name}　${party.genres.join(' / ')}`, points: ['play-a'] };
     const live = m.resumeDecks.length ? m.resumeDecks : [m.master];
     return { ...out, step: m.phase === 'mix' ? 3 : m.phase === 'select' ? 4 : 2, main: `一時停止中。${sideOf(live[0])}の ▶ で続きから`, sub: '止まったところから、流れていた曲がそのまま戻る', points: [`play-${live[0] ? 'b' : 'a'}`] };
   }
@@ -1028,7 +1092,9 @@ function render() {
   for (const id of [0, 1]) {
     const key = id ? 'b' : 'a', d = m.decks[id], play = $('play-' + key);
     const scratching = m.running && m.scratch?.deck === id;
-    put('bpm-' + key, scratching ? TRACKS[m.scratch.track].bpm.toFixed(2) : d.track ? d.bpm.toFixed(2) : '--');
+    const tempo = scratching ? TRACKS[m.scratch.track].bpm : d.track ? Math.round(d.bpm) : null;
+    put('native-' + key, d.track && d.nativeBpm !== tempo ? d.nativeBpm + '→' : '');
+    put('bpm-' + key, tempo == null ? '--' : String(tempo));
     const beat = mod(beatAt(d, now), PHRASE);
     put('beat-' + key, d.playing && beatAt(d, now) < 0 ? '予約・0 で入る' : d.playing ? `再生・${Math.floor(beat / 4) + 1}小節 ${Math.floor(beat % 4) + 1}拍` : '停止中');
     // the approach ring goes on while a ▶ pressed a little early waits for the entry line (予約): it closes onto the button as the track comes in

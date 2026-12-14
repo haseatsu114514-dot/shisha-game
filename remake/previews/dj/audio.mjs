@@ -126,7 +126,7 @@ export class DJAudio {
   get fx() { return this.effects?.active ?? null; }
   setFx(name) {
     if (name !== null && name !== 'flanger' && name !== 'echo') return false;
-    if (!this.effects || !this.mix.running || !this.mix.cue || this.muted || !this.volume || this.context.state !== 'running') return false;
+    if (!this.effects || !this.mix.running || !(this.mix.cue || this.mix.scratch) || this.muted || !this.volume || this.context.state !== 'running') return false;
     if (this.fx !== name) this.effects.set(name, this.now);
     return true;
   }
@@ -479,7 +479,7 @@ export class DJAudio {
   /** 選曲: load the picked candidate on the empty deck (see model chooseTrack). */
   choose(index) {
     const picked = chooseTrack(this.mix, index, this.now);
-    if (picked) { this.stopScratch(); this.cut = null; this.stopPreview(); this.clips.clear(); }
+    if (picked) { this.effects?.set(null, this.now, true); this.stopScratch(); this.cut = null; this.stopPreview(); this.clips.clear(); }
     if (picked && this.context) { this.tracks[picked.id] = null; this.ensure(picked.id).catch(() => {}); }
     return picked;
   }
@@ -487,6 +487,7 @@ export class DJAudio {
   update(now = this.now) {
     if (this.previewing && now >= this.previewing.until) this.stopPreview(); // the few seconds are over
     const view = updateSet(this.mix, now);
+    if (this.mix.phase === 'select' && this.fx) this.effects.set(null, this.now, true);
     if (this.cut && !this.mix.scratch) { this.stopScratch(); this.cut = null; }
     if (this.cut) for (const voice of this.cut.voices) {
       if (now < voice.end) continue;
