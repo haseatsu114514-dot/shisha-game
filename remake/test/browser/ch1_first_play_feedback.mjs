@@ -1,3 +1,4 @@
+import { aimFoil, startFoil } from "./foil_input.mjs";
 import assert from "node:assert/strict";
 import { suite, assertFits, baseURL } from "./support.mjs";
 
@@ -68,36 +69,25 @@ await suite("ch1-first-play-feedback", async check => {
     await page.locator('.bench-guide[open] [data-test="bench-guide-close"]').click();
     await id(page, "hole-start").waitFor();
     assert.equal(await page.locator(".bench-demo-sheet").count(), 0, "穴あけのお手本は廃止（#3815）");
-    await id(page, "hole-start").click();
-    await page.waitForFunction(() => document.querySelector(".countdown")?.textContent === "GO!");
-    await page.locator(".countdown").waitFor({ state: "detached" });
+    await startFoil(page);
     const stamp = id(page, "hole-feedback").locator(".stamp");
-    const punch = (waitForAim, holdMs) => id(page, "hole-punch").evaluate(async (button, { waitForAim, holdMs }) => {
-      if (waitForAim) {
-        const needle = document.querySelector(".foil-cursor");
-        const stop = performance.now() + 5000;
-        const distance = () => {
-          const target = document.querySelector(".foil-marker.next");
-          if (!target) return Infinity;
-          return Math.hypot(parseFloat(needle.style.left) - parseFloat(target.style.left),
-            parseFloat(needle.style.top) - parseFloat(target.style.top));
-        };
-        while (distance() > 1.6 && performance.now() < stop) await new Promise(requestAnimationFrame);
-        if (distance() > 1.6) throw new Error("needle did not cross the marker");
-      }
-      button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
-      if (holdMs) await new Promise(resolve => setTimeout(resolve, holdMs));
-      button.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
-    }, { waitForAim, holdMs });
+    const punch = async holdMs => {
+      await aimFoil(page);
+      const button = id(page, "hole-punch");
+      await button.dispatchEvent("pointerdown");
+      if (holdMs) await page.clock.runFor(holdMs);
+      await button.dispatchEvent("pointerup");
+    };
     // 標準の押し加減（0.07〜0.24 秒・再設計 P1）の真ん中あたり
-    await punch(true, hold ? 180 : 0);
+    await punch(hold ? 180 : 0);
     assert.equal(await stamp.innerText(), hold ? "EXCELLENT" : "浅い穴。次は少し長く");
-    for (let i = 1; i < 12; i++) await punch(true, 0);
+    for (let i = 1; i < 12; i++) await punch(0);
     assert.equal(await stamp.innerText(), "DONE");
     await id(page, "hole-next").click();
-    for (let i = 0; i < 12; i++) await punch(true, 0);
+    for (let i = 0; i < 12; i++) await punch(0);
     assert.equal(await stamp.innerText(), "DONE");
     await id(page, "hole-done").click();
+    await page.clock.resume();
     if (!hold) {
       await id(page, "step-next").waitFor();
       const comment = id(page, "craft-feedback");
