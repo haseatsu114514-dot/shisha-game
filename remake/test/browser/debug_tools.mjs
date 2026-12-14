@@ -76,8 +76,31 @@ await suite("debug-tools", async check => {
     assert.equal(await page.locator(t("debug-toggle")).innerText(), "DBG");
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 
+  // 縦専用の実機経路（verticalOnly=1）でも、デバッグのシーシャくじが画面に出て実際に引ける（#5371）。
+  // 検証用サーバーの旧舞台では舞台が止まらないため、このケースだけ縦の入口から入り直す。
+  await check("debug-kuji-plays-in-portrait-renderer", async page => {
+    await openPanel(page);
+    await page.locator(t("debug-minigame-kuji")).click();
+    await page.locator(t("debug-kuji-screen")).waitFor({ timeout: 30000 });
+    await page.locator(t("kuji-row-g1000")).waitFor({ timeout: 30000 });
+    const gauge = page.locator('[data-test="kuji-row-g1000"] .kuji-box-count');
+    const before = await gauge.innerText();
+    const draw = page.locator('button[data-test="kuji-g1000"]');
+    assert.equal(await draw.isEnabled(), true, "portrait debug kuji draw button is enabled");
+    await draw.click();
+    await page.locator(".kuji-overlay").first().waitFor({ timeout: 30000 });
+    await page.locator(".kuji-overlay .kj-done").first().waitFor({ timeout: 60000 });
+    await page.locator(".kuji-overlay .kj-done").first().click();
+    await page.locator(".kuji-overlay").waitFor({ state: "detached", timeout: 30000 });
+    assert.notEqual(await gauge.innerText(), before, "portrait debug kuji actually draws");
+  }, {
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`,
+    pageReadySelector: t("vt-title-new"),
+    viewport: { width: 720, height: 1280 },
+  });
+
   // tonari フロア営業: デバッグに出るのは縦画面の店番だけ（旧・横画面は出さない。#5373）。
-  // 試遊は本編の状態に触れず、最後まで回すと元の画面へ戻る。
+  // 試遊は本編の状態に触れず、最後まで回すと元の画面へ戻る。休止の窓に本編メニューは出さない。
   await check("floor-minigame-plays-through-without-save", async page => {
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     await openPanel(page);
