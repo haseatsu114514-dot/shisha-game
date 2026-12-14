@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-14 14:05 UTC",
+ "generated": "2026-12-14 23:33 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -838,14 +838,26 @@
   "bowl_empty_tsumugi.png",
   "bowl_empty_volk.png",
   "bowl_packed_airy.png",
+  "bowl_packed_airy_leaves.png",
   "bowl_packed_clay_airy.png",
+  "bowl_packed_clay_airy_leaves.png",
+  "bowl_packed_clay_airy_top.png",
   "bowl_packed_clay_firm.png",
+  "bowl_packed_clay_firm_leaves.png",
+  "bowl_packed_clay_firm_top.png",
   "bowl_packed_clay_normal.png",
+  "bowl_packed_clay_normal_leaves.png",
+  "bowl_packed_clay_normal_top.png",
   "bowl_packed_firm.png",
+  "bowl_packed_firm_leaves.png",
   "bowl_packed_normal.png",
+  "bowl_packed_normal_leaves.png",
   "bowl_packed_phunnel_airy.png",
+  "bowl_packed_phunnel_airy_leaves.png",
   "bowl_packed_phunnel_firm.png",
+  "bowl_packed_phunnel_firm_leaves.png",
   "bowl_packed_phunnel_normal.png",
+  "bowl_packed_phunnel_normal_leaves.png",
   "coal_cold.png",
   "coal_dust.png",
   "coal_flat_cold.png",
@@ -2678,11 +2690,32 @@
    0.8997,
    1.0
   ],
+  "bowl_packed_airy_leaves.png": [
+   0.2422,
+   0.0833,
+   0.7565,
+   0.3346,
+   1.0
+  ],
   "bowl_packed_clay_airy.png": [
    0.1615,
    0.0182,
    0.8385,
    0.9115,
+   1.0
+  ],
+  "bowl_packed_clay_airy_leaves.png": [
+   0.2201,
+   0.0482,
+   0.776,
+   0.3203,
+   1.0
+  ],
+  "bowl_packed_clay_airy_top.png": [
+   0.0022,
+   0.0022,
+   0.9933,
+   0.9978,
    1.0
   ],
   "bowl_packed_clay_firm.png": [
@@ -2692,11 +2725,39 @@
    0.9115,
    1.0
   ],
+  "bowl_packed_clay_firm_leaves.png": [
+   0.2292,
+   0.1198,
+   0.7721,
+   0.3203,
+   1.0
+  ],
+  "bowl_packed_clay_firm_top.png": [
+   0.0022,
+   0.0022,
+   0.9978,
+   0.9978,
+   1.0
+  ],
   "bowl_packed_clay_normal.png": [
    0.1615,
    0.0182,
    0.8385,
    0.9115,
+   1.0
+  ],
+  "bowl_packed_clay_normal_leaves.png": [
+   0.2253,
+   0.0755,
+   0.776,
+   0.3203,
+   1.0
+  ],
+  "bowl_packed_clay_normal_top.png": [
+   0.0022,
+   0.0022,
+   0.9978,
+   0.9978,
    1.0
   ],
   "bowl_packed_firm.png": [
@@ -2706,11 +2767,25 @@
    0.8997,
    1.0
   ],
+  "bowl_packed_firm_leaves.png": [
+   0.25,
+   0.1484,
+   0.7513,
+   0.3346,
+   1.0
+  ],
   "bowl_packed_normal.png": [
    0.1875,
    0.0456,
    0.8125,
    0.8997,
+   1.0
+  ],
+  "bowl_packed_normal_leaves.png": [
+   0.2461,
+   0.1081,
+   0.7552,
+   0.3346,
    1.0
   ],
   "bowl_packed_phunnel_airy.png": [
@@ -2720,6 +2795,13 @@
    0.9102,
    1.0
   ],
+  "bowl_packed_phunnel_airy_leaves.png": [
+   0.207,
+   0.1185,
+   0.7917,
+   0.4023,
+   1.0
+  ],
   "bowl_packed_phunnel_firm.png": [
    0.1589,
    0.0911,
@@ -2727,11 +2809,25 @@
    0.9102,
    1.0
   ],
+  "bowl_packed_phunnel_firm_leaves.png": [
+   0.2161,
+   0.1927,
+   0.7865,
+   0.4023,
+   1.0
+  ],
   "bowl_packed_phunnel_normal.png": [
    0.1589,
    0.0911,
    0.8411,
    0.9102,
+   1.0
+  ],
+  "bowl_packed_phunnel_normal_leaves.png": [
+   0.2109,
+   0.1458,
+   0.7891,
+   0.4023,
    1.0
   ],
   "coal_cold.png": [
@@ -4192,14 +4288,26 @@
   "ui/making/bowl_empty_tsumugi.png",
   "ui/making/bowl_empty_volk.png",
   "ui/making/bowl_packed_airy.png",
+  "ui/making/bowl_packed_airy_leaves.png",
   "ui/making/bowl_packed_clay_airy.png",
+  "ui/making/bowl_packed_clay_airy_leaves.png",
+  "ui/making/bowl_packed_clay_airy_top.png",
   "ui/making/bowl_packed_clay_firm.png",
+  "ui/making/bowl_packed_clay_firm_leaves.png",
+  "ui/making/bowl_packed_clay_firm_top.png",
   "ui/making/bowl_packed_clay_normal.png",
+  "ui/making/bowl_packed_clay_normal_leaves.png",
+  "ui/making/bowl_packed_clay_normal_top.png",
   "ui/making/bowl_packed_firm.png",
+  "ui/making/bowl_packed_firm_leaves.png",
   "ui/making/bowl_packed_normal.png",
+  "ui/making/bowl_packed_normal_leaves.png",
   "ui/making/bowl_packed_phunnel_airy.png",
+  "ui/making/bowl_packed_phunnel_airy_leaves.png",
   "ui/making/bowl_packed_phunnel_firm.png",
+  "ui/making/bowl_packed_phunnel_firm_leaves.png",
   "ui/making/bowl_packed_phunnel_normal.png",
+  "ui/making/bowl_packed_phunnel_normal_leaves.png",
   "ui/making/coal_cold.png",
   "ui/making/coal_dust.png",
   "ui/making/coal_flat_cold.png",

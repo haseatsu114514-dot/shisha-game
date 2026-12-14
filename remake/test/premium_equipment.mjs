@@ -34,7 +34,7 @@ const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await 
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
-const { mountedBowlArtFile } = await import("../js/craft/art.js");
+const { bowlArtFiles, mountedBowlArtFile, packingBowlPreview, showMixAmount } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
 const basicArt = new Set();
@@ -110,6 +110,8 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
   class ArtNode {
     constructor(tag) { this.tag = tag; this.children = []; this.dataset = {}; this.style = {}; this.classList = { add() {} }; }
     append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = children; }
+    get lastElementChild() { return this.children.at(-1); }
     setAttribute(name, value) { this[name] = value; }
     addEventListener() {}
   }
@@ -117,6 +119,30 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     globalThis.Node = ArtNode;
     globalThis.document = { ...previousDocument, createElement: tag => new ArtNode(tag), createTextNode: text => Object.assign(new ArtNode("#text"), { textContent: text }) };
     DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
+    // 限定色でも葉には器のフィルターをかけず、ろくろでは釉薬と中央穴を残す。
+    const scale = new ArtNode("div");
+    for (const item of craftGear.filter(e => e.type === "bowl")) {
+      const cs = gearSample(item.id), files = bowlArtFiles(cs);
+      const handmade = workshopBowls.includes(item);
+      showMixAmount(scale, cs, 0, item.capacity, 145);
+      const filled = scale.lastElementChild;
+      assert(filled.hidden && scale.children[0].children[0].style.backgroundImage.includes(makingUrl(files[0])), item.id);
+      showMixAmount(scale, cs, 1, item.capacity, 145);
+      assert(!filled.hidden && filled.style.maskImage.includes("radial-gradient"), item.id);
+      showMixAmount(scale, cs, item.capacity, item.capacity, 145);
+      assert.equal(filled.style.maskImage, "none", item.id);
+      assert.match(files[0], /^bowl_empty_/);
+      assert(files.every(file => makingUrl(file) && DB.manifest.webp.includes(`ui/making/${file}`)), item.id);
+      for (const [pack, density] of [["fluffy", "airy"], ["normal", "normal"], ["firm", "firm"]]) {
+        const [body, leaves] = packingBowlPreview(cs, pack).children;
+        const layer = handmade ? body.children[0] : leaves || body;
+        const file = files.find(name => name.endsWith(`_${density}${handmade ? "_top" : equipmentFinish(item) ? "_leaves" : ""}.png`));
+        assert(file && (layer.style.backgroundImage || layer.style.background).includes(makingUrl(file)), item.id);
+        assert(!layer.style.filter, item.id);
+        assert.equal(bowlArtFiles(cs, "mix").includes(file), pack === "normal");
+        if (handmade) assert.equal(Boolean(layer.style.maskImage), item.family === "phunnel");
+      }
+    }
     const expected = {
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
       ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),

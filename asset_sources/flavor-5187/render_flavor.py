@@ -15,6 +15,7 @@ HMD　 なし、アルミを張る前
 吸い口 なし
 構図　単体は斜め接写、素焼きとファンネルは口の内側が見える俯瞰
 """
+from dataclasses import dataclass
 import os
 import sys
 from math import cos, sin, tau
@@ -226,7 +227,17 @@ def residue(pieces):
     mesh("Contact with stone", pts[used].tolist(), remap.reshape(-1, 4).tolist(), mat)
 
 
-def leaves(style):
+@dataclass(frozen=True)
+class Packing:
+    # Compress the same wet cut into layers, keeping a darker bed underneath.
+    clusters: int = 306
+    height: float = 8.44
+    relief: float = 1.
+    ceiling: float = 9.02
+    tint: float = 1.
+
+
+def leaves(style, packing=Packing()):
     rng = np.random.default_rng(5187)
     rand = rng.uniform
     loose = style == "loose"
@@ -234,7 +245,7 @@ def leaves(style):
     radius = 2.1 if loose else 3.19
     inside = 1.05 if phunnel else .18
     pieces, stems = [], []
-    top_count, base_count = (165, 60) if loose else (306, 94)
+    top_count, base_count = (165, 60) if loose else (packing.clusters, 94)
     for i in range(top_count + base_count):
         base = i >= top_count
         theta = rand(0, tau)
@@ -248,7 +259,8 @@ def leaves(style):
             z += 1.20 - .255 * r**2 + .10 * sin(x * 4 + y * 3)
             slope -= .27 * np.array([x, y])
         else:
-            z += 8.44 + .11 * sin(4 * x + y) * cos(3 * y)
+            z = packing.height + packing.relief * (z + .11 * sin(4 * x + y) * cos(3 * y))
+            slope *= packing.relief
         if base:
             # A darker bottom layer; keep a few torn ends outside the pile.
             if loose:
@@ -274,7 +286,9 @@ def leaves(style):
                     continue
                 pos[..., :2] *= (np.minimum(d, 3.34) / d)[..., None]
                 # Compress high spots gently just below the 9.16 cm rim.
-                pos[..., 2] = 9.02 - .05 * np.logaddexp(0, (9.02 - pos[..., 2]) / .05)
+                high = packing.ceiling
+                pos[..., 2] = high - .05 * np.logaddexp(0, (high - pos[..., 2]) / .05)
+                piece[..., 3:6] *= packing.tint
             if base:
                 piece[..., 3:6] *= .62
             (stems if stem else pieces).append(piece)
@@ -298,7 +312,7 @@ def vessel(phunnel):
     lathe("Thrown bowl", outer + inner + [(6.9, .62), (3.88, .87), (1.4, 1.32), outer[0]], mat, 192)
 
 
-def studio(style):
+def studio(style, *, backdrop=True):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = int(os.getenv("RIG_SAMPLES", 80))
@@ -314,10 +328,11 @@ def studio(style):
     scene.world.color = (.30, .29, .305)
     loose = style == "loose"
     focus = Vector((0, -.31 if loose else -.11, .41 if loose else 8.12))
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, 0 if loose else 1.39))
-    floor = finish("Warm stone", "968e87", rough=.77)
-    floor.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0
-    bpy.context.object.data.materials.append(floor)
+    if backdrop:
+        bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, 0 if loose else 1.39))
+        floor = finish("Warm stone", "968e87", rough=.77)
+        floor.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0
+        bpy.context.object.data.materials.append(floor)
     bpy.ops.object.camera_add(location=focus + Vector((1.3, -8.7, 9.3) if loose else (0, -14, 29)))
     cam = scene.camera = bpy.context.object
     cam.rotation_euler = (focus - cam.location).to_track_quat("-Z", "Y").to_euler()
