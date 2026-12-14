@@ -224,6 +224,19 @@ for (const [issue, pedal, offset] of [
   assert.equal(s.step, 'cut');
 }
 
+// 描画を挟まない短いスライドでも最後の位置で決まる。小さな指ぶれの往復では確定しない。
+for (const [x, shape] of [[-.44, 'tsutsu'], [.47, 'hira']]) {
+  const s = advanceTo('shape'), pedal = mid('shape');
+  step(s, DT, { pedal });
+  step(s, 0, { pedal, press: true, handX: 0 });
+  for (let i = 0; i < 24; ++i) step(s, DT, { pedal, press: true, handX: i % 2 ? .025 : -.025 });
+  assert(types(step(s, 0, { pedal, press: false, handX: 0 })).includes('shapeHint'));
+  step(s, 0, { pedal, press: true, handX: 0 });
+  step(s, 0, { pedal, press: false, handX: x });
+  assert.equal(s.shape, shape);
+  assert.equal(s.step, 'cut');
+}
+
 // 7. 糸切り: 回ったまま切ると、底がねじれる
 {
   const s = advanceTo('cut', 'hira');
