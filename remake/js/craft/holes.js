@@ -853,8 +853,9 @@ export async function runHoles(cs) {
       while (!finished) {
         const ring = state[ri];
         if (ring.taken.every(Boolean)) {
-          advanceRing();
           await sleep(level === "bad" ? 30 : 400);
+          if (finished) break;
+          advanceRing();
           continue;
         }
         const entry = rot?.entries[rot.cursor];

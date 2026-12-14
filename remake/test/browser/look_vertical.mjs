@@ -4475,6 +4475,7 @@ await suite("look_vertical", async (check) => {
     await nextSpot(page);
     await expectSpot(page, { index: 2, count: holesSpots.length, ...holesSpots[1] });
     assert.equal(await page.evaluate(() => document.querySelector('[data-test="vt-holes-poke"]').disabled), false);
+    const pokeBox = await page.locator(t("vt-holes-poke")).boundingBox();
     await finishSpots(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
@@ -4499,6 +4500,7 @@ await suite("look_vertical", async (check) => {
       return positions.size === 6;
     });
     assert(aligned, "the visible needle follows the scoring cursor on every moving frame");
+    await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
     let pressed = null, ring = null;
     for (let i = 0; i < 60; i++) {
       const view = await page.evaluate(() => {
@@ -4514,19 +4516,31 @@ await suite("look_vertical", async (check) => {
         await page.waitForFunction(() => document.querySelector('[data-test="vt-holes-next"]').hidden);
         continue;
       }
-      // 「刺す」を約0.2秒押す（本編の小穴の長さ）。押している間は本編の針も押されている
-      await holdShell(page, "vt-holes-poke", 200, async () => {
-        pressed ??= await page.evaluate(() => {
-          const cursor = document.querySelector('#screen [data-test="hole-needle"]');
-          return { live: cursor.classList.contains("pressing"), shell: document.querySelector('[data-test="vt-holes-poke"]').classList.contains("pressing") };
-        });
-        // #4874: 押している長さに比例して、針先のまわりの環が満ちていく（連続）。押した直後は空で、押し進むほど満ちる
-        await page.waitForFunction(() => parseFloat(document.querySelector('#screen [data-test="hole-needle"]').style.getPropertyValue("--press")) > 0.1);
-        ring ??= await page.evaluate(() => {
-          const arc = document.querySelector(".vtc-press-arc");
-          return { opacity: arc.getAttribute("opacity"), filled: 1 - parseFloat(arc.getAttribute("stroke-dashoffset")) / (2 * Math.PI * 12) };
-        });
+      // 針が次の目印に重なる手前まで待ってから「刺す」を長押しする（連続回転・時間窓判定・FB §3）。
+      await page.mouse.move(pokeBox.x + pokeBox.width / 2, pokeBox.y + pokeBox.height / 2);
+      await page.waitForFunction(() => {
+        const needle = document.querySelector('#screen [data-test="hole-needle"]');
+        const target = document.querySelector('#screen [data-test="foil"] .foil-marker.next');
+        if (!needle || !target) return false;
+        return Math.hypot(parseFloat(needle.style.left) - parseFloat(target.style.left),
+          parseFloat(needle.style.top) - parseFloat(target.style.top)) <= 3.5;
       });
+      await page.mouse.down();
+      try {
+        if (!pressed || !ring) {
+          pressed ??= await page.evaluate(() => {
+            const cursor = document.querySelector('#screen [data-test="hole-needle"]');
+            return { live: cursor.classList.contains("pressing"), shell: document.querySelector('[data-test="vt-holes-poke"]').classList.contains("pressing") };
+          });
+          // #4874: 押している長さに比例して、針先のまわりの環が満ちていく（連続）。押した直後は空で、押し進むほど満ちる
+          await page.waitForFunction(() => parseFloat(document.querySelector('#screen [data-test="hole-needle"]').style.getPropertyValue("--press")) > 0.1);
+          ring ??= await page.evaluate(() => {
+            const arc = document.querySelector(".vtc-press-arc");
+            return { opacity: arc.getAttribute("opacity"), filled: 1 - parseFloat(arc.getAttribute("stroke-dashoffset")) / (2 * Math.PI * 12) };
+          });
+        }
+        await page.waitForTimeout(120);
+      } finally { await page.mouse.up(); }
       // 穴が増えたら、外枠が本編に追いつくまで待つ（外枠の写しは本編が変わった次のフレーム。「刺す」の離しはフレームの中で本編へ送るので、
       // 本編の穴の数だけを見て次へ進むと、まだ出ていない「次のリングへ」「結果へ」を見落として、刺せない「刺す」を押してしまう）
       await page.waitForFunction((before) => {
