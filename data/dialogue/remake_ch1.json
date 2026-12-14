@@ -837,46 +837,36 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "お客さんを待たせてる。作る前に、使う道具をざっと見ておくぞ"
+          "text": "お客さんを待たせてる。作る前に、道具をひと通り確かめるぞ"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "下が、水を張るボトル。上の器はボウル、ハガルとも呼ぶ",
+          "text": "下が水を張るボトル、上がボウル。毎日触ってる道具でも、一つずつ見ておけ",
           "diagram": "show"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "ボウルに詰める、この香り付きの葉がフレーバーだ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "上に載せた炭の熱が、下の葉に伝わる",
+          "text": "葉は直に焼かない。上に載せた炭の熱で温める",
           "diagram": "heat"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "ホースを吸うと、煙はステムって管を通って下りる",
+          "text": "吸えば、煙はステムを通って下りる",
           "diagram": "smoke"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "煙は水をくぐる間に冷える。喉に当たる熱がやわらぐ",
+          "text": "水をくぐって冷えた煙が、ホースから出ていく",
           "diagram": "bubble"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "あのゴボゴボ、ここで鳴ってたんですね"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "医者の団体でも、そういう仕組みだって言われてるらしい"
+          "text": "（毎日やってることでも、並べると工程が多いな）"
         },
         {
           "speaker": "sumi",
@@ -918,6 +908,21 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "手順はいつもどおりだ。水から始めて、吸い出しまでやるぞ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "水を張って、葉を配合して詰める。アルミに穴を開けたら、炭だ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "炭を置いて焼き、蒸らして、吸い出せば一台だ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "一工程ずつ見せる。見たら同じことをお前の手でやれ"
         },
         {
           "speaker": "sumi",
@@ -1673,12 +1678,12 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "一服の代金は、店で持つ。これも仕事のうちだからな"
+          "text": "それが一番よく分かる。一服の代金は、店で持つ"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "それが一番よく分かる。今日はそのまま帰って休め"
+          "text": "これも仕事のうちだ。今日はそのまま帰って休め"
         },
         {
           "speaker": "hajime",
@@ -3013,7 +3018,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "1つずつ手を動かして覚えろ。練習は店でやる。ここの葉を使っていい"
+          "text": "1つずつ手を動かして覚えろ。通すたびに、自分の癖が見えてくる"
         }
       ]
     },
@@ -3767,7 +3772,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "はい。規則の紙も、もらってきました"
+            "text": "はい。大会の規則も、ひととおり読みました"
           }
         ],
         "rep_free_day": [

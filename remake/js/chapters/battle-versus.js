@@ -9,7 +9,11 @@ import { graphicIntro } from "../vn/intro-graphic.js";
 import { showMode, tournamentStylesReady } from "../craft/tournament-show.js";
 import { tournamentTitle } from "./tournament-title.js";
 
-const MARK = "img/ui/tournament-show/versus.svg";
+const ART = "img/ui/tournament-show/";
+const MARK = ART + "vs-clash.svg";
+const ORBIT = ART + "vs-orbit.svg";
+const WINGS = ART + "vs-wings.svg";
+const TRIM = ART + "vs-frame.svg";
 const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
@@ -30,7 +34,7 @@ const HEADS = {
 };
 
 // 左上から入場順。輪郭・名前の下線・放電を一人ずつ同じ色にする。
-const COLORS = ["#169cff", "#ff197d", "#ff9d10", "#00efa1"];
+const COLORS = ["#29baff", "#ff3266", "#ffa824", "#13deb6"];
 
 // 縦の切れ目を上下でずらし、右上がりの斜線でつなぐ。パネルと雷は同じ座標（%）を使う。
 const left = [0, 60], right = [100, 40], top = [64, 0], bottom = [48.5, 100];
@@ -160,7 +164,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const impact = lead + (four ? 670 : 520), duration = lead + (still ? 1800 : four ? 3700 : 3200);
   const arrivals = ids.map((_, i) => lead + i * (four ? 105 : 145));
   const cast = ids.map((id, i) => fighter(id, i, arrivals[i], four && CUTS[i]));
-  const urls = [MARK, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  const urls = [MARK, ORBIT, WINGS, TRIM, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter);
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
@@ -168,8 +172,13 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     style: { "--impact": `${impact}ms`, "--exit": `${duration - 240}ms` },
   }, [
     ...cast.map(p => p.panel), canvas,
+    el("div.vs-trim", { "aria-hidden": "true" }),
     el("div.vs-mark", [
-      el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
+      el("img.vs-wings", { src: WINGS, alt: "", onerror: e => e.currentTarget.remove() }),
+      el("img.vs-orbit", { src: ORBIT, alt: "", onerror: e => e.currentTarget.remove() }),
+      el("div.vs-type", [
+        el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
+      ]),
     ]),
     title?.card,
   ]);

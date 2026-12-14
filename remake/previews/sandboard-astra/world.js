@@ -1,6 +1,6 @@
 import { drawRider } from "./rider.js";
 import { whirl, jet, burst, speedLines } from "./effects.js";
-import { gradeAt, curveAt, lateralAt, jumpHeight, rng, EDGE } from "./race.js";
+import { gradeAt, curveAt, lateralAt, jumpHeight, rng, EDGE, SPEED } from "./race.js";
 import { rivalName } from "./art.js";
 
 const ink = "#101934", aqua = "#4efbff", gold = "#ffe323";
@@ -347,6 +347,40 @@ export function createWorld(canvas, art) {
     c.drawImage(f.size === "big" ? art.rockLarge : art.rockSmall,p.x-w*.5,p.y-w*.5,w,w*.55);
   }
 
+  function spray(r) {
+    // Keep the sand close to the board at launch. The wide wake only fits
+    // once the rider is moving fast enough for the full plume.
+    const full = 37;
+    const speed = clamp((r.speed - SPEED.min) / (full - SPEED.min));
+    if (!speed) return;
+    const wake = Math.sin(.73*r.z);
+    const spread = clamp((r.speed - SPEED.start) / (full - SPEED.start));
+    c.save();
+    c.globalAlpha *= speed;
+    c.translate(0, 14*(1-speed));
+    c.scale(.45 + .55*speed, .3 + .7*speed);
+    for (let j=0;j<18;j++) {
+      const q = (r.z*.11 + j*.31)%1, side = j%2 ? 1 : -1;
+      c.fillStyle = j%3 ? "#fff4bfdd" : "#ffa843d1";
+      c.fillRect(side*(14+q*(21+j*2))-q*r.vx*54, 12+q*(24+j*3)-Math.sin(q*Math.PI)*35, 4-q*3,4-q*3);
+    }
+    if (spread) {
+      c.save();
+      c.globalAlpha *= spread*spread;
+      c.translate(0,14*spread);
+      c.rotate(.12);
+      c.drawImage(art.fxWake,-96-r.vx*45,-12,192,59+wake*8);
+      c.restore();
+    }
+    const carve = Math.abs(r.vx) > .3 || r.fallT || r.boostT;
+    if (!carve && spread < 1) {
+      c.globalAlpha *= .55 + .45*spread;
+      c.scale(.75 + .25*spread, .55 + .45*spread);
+    }
+    c.drawImage(art.fxPlume,-76-r.vx*47,-45,152,82+wake*6);
+    c.restore();
+  }
+
   function rider(r, who, p) {
     const self = who === "hajime", tint = self ? "#ff5c1a" : who === "naru" ? "#af70ff" : aqua;
     const scale = p.s * (who === "naru" ? 1.02 : self ? 1 : .977);
@@ -360,18 +394,7 @@ export function createWorld(canvas, art) {
         paint(c,"#fff4bb",i*10,0,i*13+7,20,i*23,tail*.86);
       }
     }
-    if (!lift && r.t > 0 && !reduced) {
-
-      // A widening spray on either edge of the board follows the carve.
-      for (let j=0;j<18;j++) {
-        const q = (r.z*.11 + j*.31)%1, side = j%2 ? 1 : -1;
-        c.fillStyle = j%3 ? "#fff4bfdd" : "#ffa843d1";
-        c.fillRect(side*(14+q*(21+j*2))-q*r.vx*54, 12+q*(24+j*3)-Math.sin(q*Math.PI)*35, 4-q*3,4-q*3);
-      }
-      const wake = Math.sin(.73*r.z);
-      c.save(); c.translate(0,14); c.rotate(.12); c.drawImage(art.fxWake,-96-r.vx*45,-12,192,59+wake*8); c.restore();
-      if (Math.abs(r.vx) > .3 || r.speed > 37 || r.fallT || r.boostT) c.drawImage(art.fxPlume,-76-r.vx*47,-45,152,82+wake*6);
-    }
+    if (!lift && r.t > 0 && !reduced) spray(r);
     if (self && collected && !reduced) burst(c,collected,aqua);
     if (self && ring && !reduced) {
       c.strokeStyle = "#fffabb"; c.lineWidth = 6*ring;

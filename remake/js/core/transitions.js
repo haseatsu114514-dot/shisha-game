@@ -85,21 +85,35 @@ export function smokeArt() {
   return smokeUrls;
 }
 let smokeReady = null; // null＝まだ読んでいない、Promise＝読み込み中、true／false＝結果
-const smokeImages = []; // デコード済みの3枚を保持し、GC後の切り替えでも再取得させない
+const smokeImages = []; // デコード済みの3枚をページの寿命まで保持する
 const canMask = () => typeof CSS !== "undefined" && !!CSS.supports
   && (CSS.supports("mask-image", 'url("x.png")') || CSS.supports("-webkit-mask-image", 'url("x.png")'));
 /** マスクと煙の絵を先に読む（このファイルを読み込んだ時に一度）。読めるまでの切り替えは、前の背景を薄くするだけ */
 export function warmSmoke() {
   if (smokeReady !== null) return smokeReady;
   if (typeof Image !== "function" || !canMask()) { smokeReady = false; return false; }
-  smokeReady = Promise.all(Object.entries(smokeArt()).map(([key, src]) => {
-    const img = new Image();
-    // CSS の mask-image は CORS で取りに行く。先読みも同じ取り方にしないと、ほどくたびに取り直す（煙の絵は普通の背景なのでそのまま）
-    if (key !== "haze") img.crossOrigin = "anonymous";
-    smokeImages.push(img);
-    img.src = src;
-    return img.decode();
-  })).then(() => (smokeReady = true), () => { smokeImages.length = 0; return (smokeReady = false); });
+  // 初回起動で先読みの後に Service Worker がページを制御すると、Image を保持しても
+  // CSS の初回使用時に再取得される。小さな3枚だけ同じ Blob URL でデコードと描画を行う。
+  smokeReady = Promise.all(Object.entries(smokeArt()).map(async ([key, src]) => {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error(`Smoke image: ${response.status}`);
+    return [key, await response.blob()];
+  })).then(async entries => {
+    const urls = {};
+    await Promise.all(entries.map(async ([key, blob]) => {
+      const img = new Image();
+      smokeImages.push(img);
+      urls[key] = URL.createObjectURL(blob);
+      img.src = urls[key];
+      await img.decode();
+    }));
+    smokeUrls = urls;
+    return (smokeReady = true);
+  }).catch(() => {
+    for (const img of smokeImages) URL.revokeObjectURL(img.src);
+    smokeImages.length = 0;
+    return (smokeReady = false);
+  });
   return smokeReady;
 }
 // 起動の早い段階（ui.js がこのファイルを読む時）に読み始める。ブラウザでないテストの環境では何もしない。
