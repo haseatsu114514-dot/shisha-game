@@ -428,3 +428,153 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { animation: none; }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; }
 }
+
+/* #5391 本編の解説。縦の舞台と同じラベンダーと金を、夜景の上に重ねる。 */
+:is(.loading-gate, .boot-gate).is-flavor {
+  --note-width: min(94cqw, 58cqh, 480px);
+  --note-gold: #ffdfa2;
+  --note-ink: #eee7ff;
+  --note-violet: #cbb6ff;
+  --note-type: min(4.35cqw, 2.55cqh, 18px);
+  color: var(--note-ink);
+}
+.is-flavor .loading-logo { width: min(62cqw, 30cqh); height: 9cqh; margin: 0 0 2.4cqh; }
+.is-flavor .loading-card {
+  display: flex; flex-direction: column; align-items: center;
+  width: var(--note-width); height: 61cqh;
+  padding: min(3.1cqh, 6.2cqw) min(6.2cqw, 3.4cqh);
+  color: var(--note-ink);
+  border: 1px solid #cab1f5a8; border-radius: 5px;
+  background:
+    radial-gradient(ellipse at 50% 30%, #8151b970, transparent 60%),
+    linear-gradient(165deg, #301e4aee, #160e27f5 70%);
+  box-shadow: inset 0 0 22px #aa80ed1f, 0 9px 28px #07041177;
+}
+.is-flavor .loading-card::before {
+  content: ""; position: absolute; inset: 5px; opacity: 1; mix-blend-mode: normal;
+  background: none; border: 1px solid #bba2ef54; border-radius: 2px;
+}
+.is-flavor .loading-card::after {
+  content: ""; inset: 0; border: none;
+  --corner: radial-gradient(closest-side, #fff1c4 30%, #eaba72 65%, transparent 75%);
+  background: var(--corner) top left, var(--corner) top right,
+    var(--corner) bottom left, var(--corner) bottom right;
+  background-repeat: no-repeat; background-size: 11px 11px;
+}
+.is-flavor .loading-card > * { margin: 0; flex: none; }
+.loading-flavor-index {
+  color: var(--note-violet); font: 600 clamp(10px, 1.6cqh, 14px)/1.3 Georgia, serif;
+  letter-spacing: .2em; text-indent: .2em; white-space: pre;
+}
+.is-flavor .loading-flavor-display {
+  position: relative; flex: 1; min-height: 0; width: 100%;
+  display: grid; place-items: center; isolation: isolate; overflow: clip;
+}
+/* パッケージの奥の細い飾り罫。実寸比が異なる箱・缶・袋を同じ台に載せる。 */
+.loading-flavor-display::before, .loading-flavor-display::after {
+  content: ""; position: absolute; height: 83%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, #e6ceff40, transparent);
+  border: 1px solid #e4cdff4a; box-shadow: 0 0 0 4px #43245e55, 0 0 0 5px #f4dbff22;
+}
+.loading-flavor-display::after {
+  height: 99%; border: 0; box-shadow: none; opacity: .44;
+  background: repeating-conic-gradient(#e9cfefaa 0 1deg, transparent 1deg 5deg);
+  mask-image: radial-gradient(closest-side, transparent 90%, black 91% 96%, transparent 97%);
+}
+.loading-flavor-art {
+  position: absolute; height: 100%; width: auto; max-width: 100%; object-fit: contain; z-index: 1;
+  filter: drop-shadow(0 7px 6px #0d031ea6);
+}
+.loading-flavor-maker {
+  font-size: min(3.8cqw, 2.25cqh, 16px); letter-spacing: .12em; line-height: 1.5;
+  color: var(--note-violet);
+}
+.loading-flavor-name {
+  color: var(--note-gold); font-size: min(7.3cqw, 4.45cqh, 36px); font-weight: 700;
+  line-height: 1.4; letter-spacing: .06em; text-indent: .06em; white-space: nowrap;
+  text-shadow: 0 2px 9px #130d20;
+}
+.loading-flavor-rule {
+  height: 3.4cqh; width: 100%;
+  background: linear-gradient(90deg, transparent, #ba93da 40%, transparent 48% 52%, #ba93da 60%, transparent) center / 100% 1px no-repeat;
+  display: grid; place-items: center;
+}
+.loading-flavor-rule::before {
+  content: ""; width: .42em; aspect-ratio: 1; transform: rotate(45deg); background: var(--note-gold);
+}
+.loading-flavor-lead, .loading-flavor-note { width: 100%; text-align: start; line-break: strict; }
+.loading-flavor-lead { color: #fff6e8; font-size: var(--note-type); line-height: 1.5; font-weight: 700; }
+.is-flavor .loading-flavor-note {
+  margin-top: 1cqh; color: #e4daef; font-size: var(--note-type); font-weight: 500;
+  line-height: 1.64; text-wrap: pretty;
+}
+
+.loading-fire {
+  position: relative; flex: none; display: grid; align-content: center; gap: 1cqh;
+  width: var(--note-width); height: 11.5cqh;
+  --tool: min(26cqw, 15.8cqh, 120px);
+  --fill: var(--loading-progress, .08);
+}
+.is-flavor .loading-status, .loading-gate.is-flavor.is-ready .loading-status {
+  width: calc(100% - var(--tool) - 1.5cqw); margin: 0; height: max(20px, 3.7cqh);
+  font-size: var(--note-type); letter-spacing: .06em; text-indent: 0; gap: .38em;
+}
+.is-flavor .loading-status::after { color: var(--note-violet); }
+.loading-gate.is-flavor.is-ready .loading-status::after { color: var(--note-gold); }
+.is-flavor .loading-gauge {
+  width: calc(100% - var(--tool) * .86); margin: 0;
+  height: clamp(6px, 1cqh, 10px);
+}
+.is-flavor .loading-bar, .is-flavor.is-ready .loading-bar {
+  width: 100%; height: 100%; border-radius: 6px;
+  background: #453856; box-shadow: inset 0 1px 2px #11091c90;
+}
+:is(.loading-gate, .boot-gate).is-flavor .loading-bar .loading-bar-fill {
+  width: calc(100% * var(--fill)); transition: none; animation: none;
+  background: linear-gradient(90deg, #8863d4, #c9a0ff 50%, #ffb379);
+}
+.is-flavor.is-ready .loading-bar .loading-bar-fill { background: linear-gradient(90deg, #ffc97a, #ff782e); }
+.is-flavor .loading-bar::after { content: ""; animation: loading-bar-sweep 1.8s ease-in-out infinite; }
+.is-flavor.is-ready .loading-bar::after { animation: none; }
+/* トングは一体の金属板を折った形。奥の刃 → ゲーム内の角炭 → 手前の刃の順で重ねる。 */
+.loading-tongs {
+  position: absolute; bottom: 50%; left: 100%; width: var(--tool); aspect-ratio: 2.45;
+  transform-origin: 14% 53%; transform: translate(-14%, 53%) rotate(-26deg);
+  filter: drop-shadow(1px 2px 2px #06040e);
+}
+.loading-tongs::before, .loading-tongs::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #e6e2ff, #9f98b9 20%, #fff6f2 45%, #867e99 64%, #e7e3f4 92%, #aaa2b9);
+  clip-path: polygon(3% 25%, 8% 13%, 25% 9%, 36% 14%, 81% 35%, 96% 39%, 100% 47%, 100% 53%, 96% 61%, 90% 58%, 34% 26%, 26% 22%, 23% 26%, 20% 22%, 17% 26%, 14% 23%, 11% 27%, 8% 24%);
+}
+.loading-tongs::after { transform: scaleY(-1); }
+.loading-coal {
+  position: absolute; width: 34%; aspect-ratio: 1; top: 9%; left: -2%;
+  transform: rotate(18deg);
+  background: url("../img/ui/making/coal_cold.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0 1px #fff4e2aa);
+}
+.loading-coal::before, .loading-coal::after { content: ""; position: absolute; inset: 0; }
+.loading-coal::before {
+  background: url("../img/ui/making/coal_red.webp") center / contain no-repeat;
+  opacity: min(1, var(--fill) * 1.35);
+}
+.loading-coal::after {
+  background: url("../img/ui/making/coal_glowing.webp") center / contain no-repeat;
+  opacity: clamp(0, (var(--fill) - .45) * 1.1, .62);
+  filter: drop-shadow(0 0 6px #ff6428);
+}
+.is-flavor.is-ready .loading-coal::after { opacity: 1; filter: drop-shadow(0 0 8px #ff6529) brightness(1.18); }
+.is-flavor .loading-proceed {
+  margin: 0; width: var(--note-width); height: max(44px, 6.6cqh);
+  font: 700 min(5cqw, 2.9cqh, 22px)/1.3 var(--font, sans-serif);
+  border-radius: 12px; cursor: pointer;
+}
+.is-flavor .loading-proceed:disabled { visibility: hidden; }
+.is-flavor .loading-countdown {
+  margin: 0; height: 4.4cqh; padding-top: .8cqh; color: #c6b9da;
+  font-size: clamp(12px, 1.75cqh, 16px); line-height: 1.4; letter-spacing: .05em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-flavor .loading-bar::after { animation: none; }
+}

@@ -40,7 +40,7 @@ for (const button of buttons) button.onclick = async () => {
         if (button.dataset.demo === "error" && done === 2) throw new Error("試験用エラー");
         report(done, 4);
       }
-    }, { host, comics: button.dataset.demo === "comic" ? comics : [], signal: controller.signal });
+    }, { host, flavor: button.dataset.demo === "flavor", comics: button.dataset.demo === "comic" ? comics : [], signal: controller.signal });
     result.textContent = "準備完了。次の場面を開始できます。";
   } catch (error) {
     result.textContent = error.name === "AbortError" ? "中断しました。元の操作に戻れます。" : "準備に失敗しました。再度お試しください。";
