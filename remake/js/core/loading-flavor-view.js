@@ -20,18 +20,19 @@ export function showFlavor(gate, bootId) {
   card.dataset.flavor = item.id;
   const image = el("img.loading-flavor-art", { alt: "", decoding: "async", fetchpriority: "high" });
   image.onerror = () => { image.hidden = true; };
-  // 店頭と同じ512pxタイルの実測範囲を使い、背の低い缶や袋も飾り罫の中心に置く。
-  const [, top, width, height] = item.box;
-  const scale = Math.min(352 / width, 408 / height);
-  image.style.transform = `scale(${scale}) translateY(${(256 - top - height / 2) / 512 * 100}%)`;
+  // 512px タイルの余白は箱・缶・袋ごとに違う。商品の底だけを卓上にそろえる。
+  const [left, top, width, height] = item.box;
+  const scale = Math.min(350 / width, 405 / height);
+  const x = (256 - left - width / 2) * scale / 512;
+  const y = .92 - (top + height) * scale / 512;
+  image.style.transform = `translate(${100 * x}%, ${100 * y}%) scale(${scale})`;
   image.src = item.src;
   const number = String(LOADING_FLAVORS.indexOf(item) + 1).padStart(2, "0");
   card.replaceChildren(
-    el("div.loading-flavor-index", { text: `FLAVOR  NOTE   /   ${number}` }),
     el("div.loading-flavor-display", [image]),
     el("p.loading-flavor-maker", { text: item.maker }),
+    el("div.loading-flavor-index", { text: `No. ${number}` }),
     el("h2.loading-flavor-name", { text: item.name }),
-    el("div.loading-flavor-rule", { "aria-hidden": "true" }),
     el("p.loading-flavor-lead", { text: item.lead }),
     el("p.loading-flavor-note", { text: item.note }),
   );
@@ -40,7 +41,9 @@ export function showFlavor(gate, bootId) {
 export function setupFlavorGate(gate) {
   gate.classList.add("is-flavor");
   const gauge = gate.querySelector(".loading-gauge");
-  gauge.append(el("div.loading-tongs", [el("div.loading-coal")]));
+  // 火の粉の寿命はCSS側でずらす。ゲートを閉じると描画も終わる。
+  const sparks = el("div.loading-sparks", Array.from({ length: 6 }, () => el("i")));
+  gauge.append(el("div.loading-tongs", { "aria-hidden": "true" }, [el("div.loading-coal"), sparks]));
   const fire = el("div.loading-fire");
   gauge.before(fire);
   fire.append(gate.querySelector(".loading-status"), gauge);

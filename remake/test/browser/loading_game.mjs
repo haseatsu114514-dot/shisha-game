@@ -161,6 +161,15 @@ await check("minigame-heat-and-ten-second-hold", async page => {
     };
   });
   assert(await gate.locator(".loading-gauge .loading-tongs").isVisible());
+  const barBox = await gate.locator(".loading-bar").boundingBox();
+  const coalBox = await gate.locator(".loading-coal").boundingBox();
+  assert(coalBox.x > barBox.x + barBox.width, "Leave a gap between the end of the gauge and the charcoal");
+  assert(coalBox.x + coalBox.width <= 320, "The charcoal stays on screen on small phones");
+  const movingSparks = () => gate.locator(".loading-sparks").evaluate(node => node.getAnimations({ subtree: true }).length);
+  assert(await movingSparks() > 0, "A few sparks rise from the heated coal");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await movingSparks(), 0, "The coal keeps its colour without moving sparks under reduced motion");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const half = await gauge();
   assert(!half.ready && half.progress === .5 && Math.abs(half.fraction - .5) < .01 && half.heat < 1, JSON.stringify(half));
   await page.evaluate(() => window.report(2, 2));

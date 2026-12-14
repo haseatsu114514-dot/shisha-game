@@ -626,6 +626,7 @@ function leaveLoading(overlay, { cancelled = false } = {}) {
   const haze = el("div.loading-exit-haze", { "aria-hidden": "true" });
   if (overlay.classList.contains("is-viewport")) haze.classList.add("is-viewport");
   if (overlay.classList.contains("is-column")) haze.classList.add("is-column");
+  if (overlay.classList.contains("is-flavor")) haze.classList.add("is-flavor");
   overlay.replaceWith(haze);
   const centered = haze.classList.contains("is-column");
   haze.animate([{ opacity: 1, transform: centered ? "translateX(-50%)" : "none" },
