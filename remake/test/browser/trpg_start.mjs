@@ -1,6 +1,24 @@
 import assert from "node:assert/strict";
 import { rerollOdds } from "../../js/trpg/feedback.js";
 
+/** 本編の縦画面で、通常幅はマウス、小さいスマホはタッチで操作する。 */
+export function trpgCafeOptions(baseURL, label) {
+  const touch = label === "touch";
+  return {
+    pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href,
+    pageReadySelector: '[data-test="vt-title-new"]',
+    viewport: touch ? { width: 320, height: 568 } : { width: 390, height: 844 },
+    isMobile: touch, hasTouch: touch,
+  };
+}
+
+/** 昼の本選びでは隠れ、夜は空になる通知欄の代わりに、実際の本と戻る操作を待つ。 */
+export async function waitForTrpgShelf(page) {
+  const shelf = page.locator('.trpg-campaign[data-view="shelf"]');
+  await shelf.locator('[data-test="trpg-book-spread"]').waitFor();
+  await shelf.locator('[data-test="trpg-campaign-close"]:enabled').waitFor();
+}
+
 /** 画面の外にある調査地点は、実際の範囲ボタンで表示してから操作する。 */
 export async function revealTrpgSpot(page, selector) {
   const spot = page.locator(selector).filter({ visible: true }).first();

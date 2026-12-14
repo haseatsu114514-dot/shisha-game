@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
 import { travelToCity as travel } from "./station_helpers.mjs";
 import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
-import { rollTrpgCheck, startTrpgStory, turnToTrpgBook, waitForTrpgTable } from "./trpg_start.mjs";
+import { revealTrpgSpot, rollTrpgCheck, startTrpgStory, trpgCafeOptions, turnToTrpgBook, waitForTrpgShelf, waitForTrpgTable } from "./trpg_start.mjs";
 const shots = process.env.COMPARISON_DIR;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
@@ -11,6 +11,7 @@ const t = id => `[data-test="${id}"]`;
 const map = '[data-destination-selection]:not(.done)';
 async function hit(page, id) {
   await turnToTrpgBook(page, id); // ボドゲカフェの本の中の操作は、その本の頁を開いてから押す
+  if (id.startsWith("trpg-spot-")) await revealTrpgSpot(page, t(id));
   const button = page.locator(t(id));
   if (await page.evaluate(() => matchMedia("(pointer:coarse)").matches)) await button.tap(); else await button.click();
 }
@@ -46,7 +47,10 @@ async function setup(page, { chapter = 1, day = chapter === 1 ? 5 : 16, slot = c
       void (await import("./js/chapters/ch2-preparation.js")).runChapterTwoPreparation();
     } else void (await import("./js/daily/calendar.js")).runDaily({ nightEvents: {}, onQuit() {} });
   }, { chapter, day, slot, money, club, clubIds, run, lessonDone });
-  if (run) await page.locator(map).waitFor();
+  if (run && await vertical(page)) {
+    await page.locator(".vt-map").waitFor();
+    if (!await page.evaluate(() => spotCore.state.flags._vertical_map_tutorial_done)) await hit(page, "vt-map-tutorial-skip");
+  } else if (run) await page.locator(map).waitFor();
 }
 // 店の案内役（マキ・サイ）は初回の登場カットインで面識が付く（8100c4f6・recent_intros.mjs で検証）。
 // ここでは店の精算・取消が状態を変えないことだけを比べるため、その面識は比較から外す。
@@ -72,8 +76,7 @@ const vertical = page => page.evaluate(() => document.documentElement.dataset.vt
 async function go(page, id) {
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]')); // #796: 新ピンの解錠演出中は選択を受け付けない
   if (await vertical(page)) {
-    // 縦画面ではスミの説明を閉じ、表示中の地図から店を選んで決定する。
-    if (!await page.evaluate(() => spotCore.state.flags._vertical_map_tutorial_done)) await hit(page, "vt-map-tutorial-skip");
+    // 地図を全体表示にしてから画面上のピンを押す。
     await hit(page, "vt-chip-wide");
     await page.locator(".vt-map.overview").waitFor();
     await hit(page, "vt-pin-" + id);
@@ -82,7 +85,8 @@ async function go(page, id) {
   } else {
     await hit(page, "pin-" + id); await hit(page, "map-go");
   }
-  if (id !== "rest") await page.locator(t(id === "axe_bar" ? "axe-bar-practice" : "trpg-campaign-notice")).waitFor();
+  if (id === "axe_bar") await page.locator(t("axe-bar-practice")).waitFor();
+  if (id === "trpg_bar") await waitForTrpgShelf(page);
 }
 async function phase(page, phase) { await page.waitForFunction(p => document.querySelector('[data-test="axe-game"]')?.dataset.phase === p, phase); }
 // Drive the new default with real board taps and a real mouse/touch drag; never inject scores.
@@ -147,6 +151,16 @@ async function declare(page) {
 }
 // 振って結果の窓へ。スキル（助力・振り直し）は劇場の中で選ぶので、ここでは「使わずに振る」「このまま続ける」で進む（rollTrpgCheck）
 async function roll(page) { await declare(page); await rollTrpgCheck(page); await hit(page, "trpg-settle"); await lines(page); }
+// 初めての卓では表紙が出た後にサイの案内が重なる。案内を閉じてから物語を始める。
+async function startFirstTable(page, book) {
+  await hit(page, "trpg-play-" + book);
+  await waitForTrpgTable(page);
+  const guide = page.locator('[data-test="activity-tutorial"][data-activity="trpg"]');
+  await guide.waitFor();
+  await hit(page, "activity-tutorial-skip");
+  await guide.waitFor({ state: "detached" });
+  await lines(page); await startTrpgStory(page); await lines(page);
+}
 async function returnFromTable(page) {
   await page.locator(t("trpg-replay-save-question")).waitFor();
   await hit(page, "trpg-replay-save-no");
@@ -393,25 +407,39 @@ await suite("play-spots", async runCheck => {
     }, options);
   }
 
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) await check((label === "pc" ? "" : "touch-") + "ch2-table-purchase-completion-and-save", async page => {
+  const travelToCafe = page => travel(page, "widehanga", { portraitLabel: "柚ヶ谷" });
+  async function resumeTableSave(page) {
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    await hit(page, "vt-title-continue");
+    await page.locator(".vt-map").waitFor();
+    await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
+  }
+  async function nextMorning(page) {
+    await hit(page, "trpg-campaign-close");
+    await page.locator('.vt-choice[aria-current="true"]').filter({ hasText: "地元" }).waitFor();
+    await hit(page, "vt-a");
+    await page.locator(".vt-map").waitFor();
+    assert.equal(await page.locator(".vt-map").getAttribute("data-region"), "home");
+  }
+  for (const label of ["pc", "touch"]) await check((label === "pc" ? "" : "touch-") + "ch2-table-purchase-completion-and-save", async page => {
     await setup(page, { chapter: 2, slot: 1, club: true });
-    await travel(page, "widehanga"); const before = await value(page);
+    await travelToCafe(page); const before = await value(page);
     await go(page, "trpg_bar");
     await capture(page, label + "-ordinary-entry");
     await hit(page, "trpg-buy-ordinary-cup");
     assert.equal((await value(page)).money, before.money - 500); assert.equal((await value(page)).slot, 1);
     assert(await page.locator(t("trpg-play-ordinary-cup")).isEnabled(), "DAY2 is a free night after #639, not an Ageha fixed night");
     // 購入済みオートセーブを実際に読み直し、二重購入・夜の消費なしで再入店できる。
-    await page.reload(); await hit(page, "title-continue"); await page.locator(map).waitFor();
-    await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
+    await resumeTableSave(page);
     const restored = await value(page);
     assert.equal(restored.money, before.money - 500); assert.equal(restored.day, 16); assert.equal(restored.slot, 1);
     assert.deepEqual(restored.trpg.owned, ["ordinary-cup"]);
     for (const key of ["stats", "stamina", "affinity", "story", "lovers", "relationshipMemories"]) assert.deepEqual(restored[key], before[key]);
-    await travel(page, "widehanga"); await go(page, "trpg_bar");
+    await travelToCafe(page); await go(page, "trpg_bar");
     assert.equal(await page.locator(t("trpg-buy-ordinary-cup")).count(), 0);
     assert(await page.locator(t("trpg-play-ordinary-cup")).isEnabled());
-    await hit(page, "trpg-play-ordinary-cup"); await waitForTrpgTable(page); await lines(page); await startTrpgStory(page); await lines(page); await roll(page);
+    await startFirstTable(page, "ordinary-cup"); await roll(page);
     await interviewStep(page);
     for (const id of ["menu", "window", "bag"]) { await hit(page, "trpg-spot-" + id); await lines(page); }
     await hit(page, "trpg-interpret"); await hit(page, "trpg-hypothesis-quiet"); await lines(page); await twistStep(page);
@@ -424,25 +452,23 @@ await suite("play-spots", async runCheck => {
     assert.equal(saved.slot, 2); assert.equal(saved.day, 16); assert(saved.trpg.cleared["ordinary-cup"]);
     assert.equal(saved.money, before.money - 500); assert.equal(saved.stamina, before.stamina); assert.deepEqual(saved.stats, before.stats);
     await returnFromTable(page);
-    await hit(page, "trpg-campaign-close"); await hit(page, "ch2-morning-home"); await page.locator(map).waitFor();
-    assert.equal(await page.locator(map).getAttribute("data-region"), "home");
+    await nextMorning(page);
     const after = await value(page); assert.equal(after.money, before.money - 500 - 200, "One return ticket after the night table"); assert.equal(after.day, 17); assert.equal(after.slot, 0, "Table must consume exactly one night");
     assert(after.trpg.cleared["ordinary-cup"]);
     await checkpoint(page);
-    await page.reload(); await hit(page, "title-continue");  await page.locator(map).waitFor();
-    await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
+    await resumeTableSave(page);
     assert.deepEqual(await value(page), after, "Completed table and one-night cost survive SAVE/LOAD");
     await capture(page, label + "-ordinary-return");
-  }, options);
+  }, trpgCafeOptions(baseURL, label));
 
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const label of ["pc", "touch"]) {
     await check(label + "-ch2-day8-shark-from-town-and-load", async page => {
       // 本編の日程と地図を使う。入部済み保存から再開し、夜予定の判定を迂回しない。
       await setup(page, { chapter: 2, day: 22, slot: 1, club: true, clubIds: ["hiyori", "samechan"] });
       // 卓は営業後に集まる。旧保存互換の空き枠が登録されても、参加を塞ぐ予定はない。
       assert((await value(page)).trpg.shifts.every(s => s.id !== "samechan" || !s.busy));
-      await travel(page, "widehanga"); const before = await value(page);
-      await page.locator(t("pin-trpg_bar")).waitFor();
+      await travelToCafe(page); const before = await value(page);
+      await page.locator(t("vt-pin-trpg_bar")).waitFor();
       await capture(page, label + "-cafe-map"); await go(page, "trpg_bar");
       await page.locator('[data-test="venue-host-sai"] img').evaluate(img => img.decode());
       assert.match(await page.locator(".trpg-campaign-meta").textContent(), /CH\.2 · DAY 8/);
@@ -454,7 +480,7 @@ await suite("play-spots", async runCheck => {
       const bought = await value(page);
       assert.equal(bought.money, before.money - 800); assert.equal(bought.slot, 1); assert.equal(bought.stamina, before.stamina);
       assert.deepEqual(bought.trpg.owned, ["shark-last-order"]);
-      await hit(page, "trpg-play-shark-last-order"); await waitForTrpgTable(page); await lines(page); await startTrpgStory(page); await lines(page); await roll(page);
+      await startFirstTable(page, "shark-last-order"); await roll(page);
       const inProgress = await value(page);
       const { bookmark, ...inProgressTrpg } = inProgress.trpg;
       assert.deepEqual({ ...inProgress, trpg: inProgressTrpg }, bought,
@@ -484,17 +510,15 @@ await suite("play-spots", async runCheck => {
       assert.deepEqual(withoutHostIntros(saved.met), before.met);
       for (const key of ["affinity", "story", "lovers", "relationshipMemories"]) assert.deepEqual(saved[key], before[key]);
       await returnFromTable(page);
-      await hit(page, "trpg-campaign-close"); await hit(page, "ch2-morning-home"); await page.locator(map).waitFor();
-      assert.equal(await page.locator(map).getAttribute("data-region"), "home");
+      await nextMorning(page);
       const after = await value(page); assert.equal(after.day, 23); assert.equal(after.slot, 0);
       assert.equal(after.money, before.money - 800 - 200); assert.equal(after.stamina, before.stamina + 14);
       assert.deepEqual(after.trpg.cleared["shark-last-order"], saved.trpg.cleared["shark-last-order"]);
       await capture(page, label + "-cafe-return");
       await checkpoint(page);
-      await page.reload(); await hit(page, "title-continue");  await page.locator(map).waitFor();
-      await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); });
+      await resumeTableSave(page);
       assert.deepEqual(await value(page), after);
-      await travel(page, "widehanga");
+      await travelToCafe(page);
       const revisit = await value(page); assert.deepEqual(revisit, { ...after, money: after.money - 200 }, "Revisit charges only one outbound ticket");
       await go(page, "trpg_bar");
       // TMX14 permits replay, but this return visit is daytime and cannot use a night action.
@@ -502,9 +526,9 @@ await suite("play-spots", async runCheck => {
       assert.equal(await replay.innerText(), "もう一度遊ぶ");
       assert(await replay.isDisabled(), "A completed book cannot be replayed during the day");
       assert((await page.locator(t("trpg-memory-shark-last-order")).textContent()).length > 0);
-      await hit(page, "trpg-campaign-close"); await page.locator(map).waitFor();
+      await hit(page, "trpg-campaign-close"); await page.locator(".vt-map").waitFor();
       assert.deepEqual(await value(page), revisit);
-    }, options);
+    }, trpgCafeOptions(baseURL, label));
   }
 
   await check("cafe-chapter-gate-and-load-cancel", async page => {
@@ -515,10 +539,11 @@ await suite("play-spots", async runCheck => {
       window.cafeResult = null;
       (await import("./js/daily/trpg.js")).openTrpgBar().then(result => { window.cafeResult = result; });
     });
-    await page.locator(t("trpg-campaign-notice")).waitFor();
+    await waitForTrpgShelf(page);
     assert((await value(page)).trpg.club.founded);
     await page.evaluate(() => { spotCore.newGame(); });
     await page.waitForFunction(() => window.cafeResult?.completed === false);
+    assert.equal(await page.locator(t("trpg-book-spread")).count(), 0);
     assert.equal(await page.locator(t("trpg-campaign-notice")).count(), 0);
     assert.equal((await value(page)).trpg.club.founded, null);
   });

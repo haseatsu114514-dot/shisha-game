@@ -3255,6 +3255,9 @@ html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-die[data-glo
    本棚は横開きの本の右の頁、卓は上に進行と道具、手元に台詞と行動。
    調査は部屋を左・中・右に分ける。場所の印は絵と一緒に動かす（js/trpg/portrait-layout.js）。 */
 
+/* 試遊と本棚の行き来で背後のタイトルの幅まで舞台がスクロールしないようにする。 */
+#stage[data-portrait-scene="trpg"] { overflow: clip; }
+
 /* 字の下限: 本編のスマホ向けは実寸 11〜11.5px。縦は幅が狭く細かく見えるので、実寸 13px（ステージ上 22px）まで上げる */
 html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-text: 24px; --phone-sub: 22px; }
 #stage .trpg-root { --tt-min: 22px; --lib-small: 22px; --lib-body: 22px; }
