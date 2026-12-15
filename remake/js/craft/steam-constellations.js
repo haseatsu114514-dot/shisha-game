@@ -1,89 +1,92 @@
-// 星座は片岸の単位円（y は進行方向）に描き、反対側へ映す。
+// 星座は片岸の図案を開口部の両側へ映す。y は進行方向で、提灯と日輪だけが下から昇る。
 // 丸い珠が輪郭を運び、一拍遅れて速い星が追いつく。形は盤の中ほどで完成する。
 const TAU = Math.PI * 2;
 const polar = (turn, r) => [r * Math.cos(TAU * turn), r * Math.sin(TAU * turn)];
-const series = (n, point) => Array.from({ length: n }, (_, i) => point(i, i / n));
+const series = (n, point, closed = true) => Array.from({ length: n }, (_, i) => point(i / (closed ? n : n - 1)));
 const mirror = points => points.flatMap(([x, y]) => [[x, y], [-x, y]]);
-const arc = (n, r, start = 0, span = 1) => series(n, (_, t) => polar(start + span * t, r));
-const rays = (n, lengths, twist = 0) => series(n, (_, t) =>
-  lengths.map((r, i) => polar(t + twist * i, r))).flat();
+const ring = (n, r, start = 0) => series(n, t => polar(start + t, r));
+const arc = (n, r, from, to) => series(n, t => polar(from + (to - from) * t, r), false);
+
+// 螺旋は外周へ行くほど角度の刻みを小さくして、珠の間隔を揃える。
+function spiral(t) {
+  const r = Math.sqrt(.4 ** 2 + (1 - .4 ** 2) * t);
+  return polar(2 * (r - .4), r);
+}
 
 const FIGURES = {
   drop: {
-    side: "top",
-    rim: series(12, (_, t) => {
-      const [x, y] = polar(t, 1);
-      return [x * (.65 - .27 * y), y];
-    }),
-    stars: [[0, -.38], [0, .12], [0, .57]],
+    rim: [[0, -1], ...mirror([[.25, -.69], [.5, -.38], [.73, -.06], [.76, .32], [.59, .67], [.22, .88]])],
+    stars: [[0, -.32], [0, .08], [0, .48]],
   },
   sprout: {
-    side: "bottom",
-    rim: mirror([[.22, .1], [.51, .51], [.89, .69], [.79, .28], [.57, -.02]]),
-    stars: [[0, -.89], [0, -.48], [0, -.1]],
+    rim: mirror([[.21, -.25], [.51, -.52], [.91, -.64], [.86, -.27], [.57, .02]]),
+    stars: [[0, .08], [0, .5], [0, .92]],
   },
-  pinwheel: { side: "vertical", rim: rays(4, [.55, .79, 1], .07), stars: arc(4, .32, 1 / 8) },
+  pinwheel: {
+    halfGap: 52,
+    rim: series(4, t => [polar(t, .43), polar(t + .06, .76), polar(t + .12, 1)]).flat(),
+    stars: [[0, 0], ...ring(4, .97, .20)],
+  },
   lantern: {
     side: "bottom",
-    rim: series(12, (_, t) => {
-      const [x, y] = polar(t, .74);
-      return [x, y * .88];
-    }),
-    stars: [[0, -.99], [0, -.27], [0, .17], [0, .99]],
+    rim: mirror([[.23, -.62], [.62, -.4], [.76, 0], [.62, .4], [.23, .62]]),
+    stars: [[0, -1], [0, -.2], [0, .2], [0, 1]],
   },
   kite: {
-    side: "top",
-    rim: [[0, 1], ...mirror([[.31, .68], [.62, .36], [.41, .02], [.2, -.32]])],
-    stars: [[0, .37], [0, -.64], [.26, -.96]],
+    rim: [[0, -1], ...mirror([[.36, -.68], [.72, -.36], [.48, -.02], [.24, .32]])],
+    stars: [[0, -.35], [0, .64], [.31, 1]],
   },
   swallow: {
-    side: "vertical",
-    rim: mirror([[.24, .37], [.58, .61], [.94, .72], [.75, .28], [.46, .01], [.26, -.63]]),
-    stars: [[0, .71], [0, .07], [0, -.31]],
+    halfGap: 52,
+    rim: mirror([[.24, .37], [.6, .59], [.99, .74], [.84, .32], [.54, .02], [.44, -.32], [.67, -.68]]),
+    stars: [[0, .75], [0, .04], [0, -.36]],
   },
   shell: {
-    side: "top",
-    rim: series(14, (_, t) => polar(t * 1.28, .38 + .65 * t)),
-    stars: [[0, 0], [-.46, .72], [-.84, .53]],
+    rim: series(13, spiral, false),
+    stars: [[-.03, 0], [-.40, .89], [-.92, .65]],
   },
   comet: {
-    side: "vertical",
-    rim: arc(8, .5).map(([x, y]) => [x, y + .45]),
-    stars: [[0, .45], ...mirror([[.26, -.37], [.39, -.83]]), [0, -.68]],
+    halfGap: 52,
+    rim: [...ring(8, .51).map(([x, y]) => [x - .35, y + .48]),
+      [-.74, -.22], [-.54, -.55], [-.25, -.89], [.4, .2], [.48, -.15], [.66, -.48], [.98, -.75]],
+    stars: [[-.35, .48], [-.1, -.36], [.21, -.77]],
   },
   arrowhead: {
-    side: "bottom",
-    rim: [[0, 1], ...mirror([[.23, .69], [.47, .38], [.72, .07], [.95, -.24], [.52, -.12]])],
-    stars: [[0, .31], [0, -.1], [0, -.51], [0, -.92]],
+    rim: [[0, 1], ...mirror([[.32, .68], [.64, .36], [.96, .04], [.5, -.02], [.5, -.42], [.5, -.82]])],
+    stars: [[0, .26], [0, -.15], [0, -.56], [0, -.97]],
   },
-  snowflake: { side: "top", rim: rays(6, [.64, 1]), stars: arc(6, .37, 1 / 12) },
+  snowflake: {
+    rim: [[0, 0], ...series(6, t => [polar(t - .04, 1), polar(t + .04, 1)]).flat()],
+    stars: ring(6, .55),
+  },
   vine: {
-    side: "bottom",
-    rim: series(9, (i) => [.44 * Math.sin(i * Math.PI / 4), i / 4 - 1]),
-    stars: [[-.32, -.73], [.88, -.52], [.47, .08], [-.88, .52], [.32, .73]],
+    rim: [[0, 0], ...[-1, 1].flatMap(s => [[.4, .17], [.56, .52], [.4, .87], [0, 1]].map(([x, y]) => [s * x, s * y]))],
+    stars: [[-.98, -.52], [.4, -.4], [.78, -.78], [.98, .52], [-.4, .4], [-.78, .78]],
   },
-  sunburst: { side: "vertical", rim: rays(8, [.62, 1]), stars: arc(4, .29, 1 / 16) },
+  sunburst: {
+    side: "bottom", halfGap: 52,
+    rim: series(4, t => [polar(t - .069, 1), polar(t + .069, 1)]).flat(),
+    stars: [[0, 0], ...ring(8, .67)],
+  },
   crescent: {
-    side: "bottom",
-    rim: arc(11, 1, .18, .704),
-    stars: arc(7, .72, .28, .44 * 7 / 6).map(([x, y]) => [x + .32, y]),
+    rim: arc(10, 1, .18, .82),
+    stars: arc(4, .69, .32, .68).map(([x, y]) => [x + .28, y]),
   },
   hourglass: {
-    side: "top",
-    rim: mirror([[.24, -.4], [.49, -.74], [.24, .4], [.49, .74]]),
-    stars: [[0, 0], ...[-1, 1].flatMap(s => [-.87, -.29, .29, .87].map(x => [x, s]))],
+    rim: mirror([[.3, -.35], [.6, -.68], [.3, .35], [.6, .68]]),
+    stars: [[0, 0], ...[-1, 1].flatMap(s => [-.94, -.47, 0, .47, .94].map(x => [x, s]))],
   },
   butterfly: {
-    side: "vertical",
-    rim: mirror([[.26, .42], [.55, .76], [.9, .78], [.83, .36], [.58, .02], [.74, -.37], [.48, -.71], [.24, -.45]]),
-    stars: [[0, .26], [0, -.13], [0, -.77]],
+    halfGap: 52,
+    rim: mirror([[.44, -.21], [.56, -.56], [.92, -.82], [1, -.44], [.91, -.07],
+      [.50, .15], [.87, .43], [.78, .8], [.39, .94], [.43, .55]]),
+    stars: [[0, -.48], [0, -.04], [0, .4]],
   },
 };
 
 export function planConstellation(kind, width, hx, random) {
   if (!Object.hasOwn(FIGURES, kind)) return null;
-  const { side } = FIGURES[kind];
-  const halfGap = side === "vertical" ? 52 : 64;
+  const { side = "top", halfGap = 64 } = FIGURES[kind];
   const radius = Math.min(72, width * .12);
   // 縦長の盤でも中央に立つだけで全図案を抜けられないよう、端側の余白に合わせて横幅を決める。
   const minRadiusX = 47;
@@ -94,18 +97,18 @@ export function planConstellation(kind, width, hx, random) {
 }
 
 export function constellationShots(plan, width, height, speed) {
-  const { side, openingX, halfGap, radius } = plan;
+  const { side, openingX, halfGap, radius, radiusX } = plan;
   const { rim, stars } = FIGURES[plan.kind];
   const shots = [];
+  const dir = side === "bottom" ? -1 : 1;
   const distance = height / 2 + radius + 16;
   const delay = distance / speed * (1 / .82 - 1 / .94);
   for (const points of [rim, stars]) {
     const accent = points === stars;
     for (const sign of [-1, 1]) {
-      const dir = side === "bottom" || (side === "vertical" && sign > 0) ? -1 : 1;
       for (const [x, y] of points) {
         shots.push({ type: accent ? "spark" : "orb",
-          x: openingX + sign * (halfGap + 16 + plan.radiusX * (1 + x)),
+          x: openingX + sign * (halfGap + 16 + radiusX * (1 + x)),
           y: height / 2 - dir * (distance - radius * y),
           angle: dir * Math.PI / 2, speed: speed * (accent ? .94 : .82), delay: accent ? delay : 0 });
       }

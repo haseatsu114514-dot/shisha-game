@@ -25,10 +25,9 @@ export const BULLET_ART = {
 export function waveEmitters(wave, width, height) {
   const points = [];
   for (const [index, shot] of wave.shots.entries()) {
-    let { x, y, w, h } = shot;
+    let { x, y } = shot;
     if (shot.type === "laser") {
-      if (w > h) x = x < width / 2 ? 0 : width;
-      else y = y <= height / 2 ? 0 : height;
+      y = 0;
     } else if (wave.radius) {
       // 輪や星座は、左右の図形それぞれの中心で知らせる。
       x = wave.openingX + Math.sign(x - wave.openingX) * (wave.halfGap + 16 + (wave.radiusX ?? wave.radius));

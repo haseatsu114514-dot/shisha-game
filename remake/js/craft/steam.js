@@ -25,7 +25,7 @@ import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildCrystalCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
 import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
 import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair } from "./steam-patterns.js";
-import { groupWaveShots, advanceFlight } from "./steam-flights.js";
+import { groupWaveShots, advanceFlight, syncBloom } from "./steam-flights.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -607,7 +607,7 @@ export async function runSteamDodge(cs) {
     pendingNodes.length = 0;
     if (chapterWaves && currentPattern) {
       for (const p of crystalPair(currentPattern, W, H, 150 * pace.speedScale)) {
-        addBullet("crystal", p.x, p.y, p.angle, p.speed, null, time, pendingNodes);
+        addBullet("crystal", p.x, p.y, p.angle, p.speed, null, nextSpawn, pendingNodes);
       }
       if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
       return;
@@ -787,7 +787,7 @@ export async function runSteamDodge(cs) {
           const kind = opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
           // 切れ目を一節ずつ左右へ渡す。最初の向きだけは回ごとに反転する。
           const lead = chapterWaves && !opening ? firstSide * (phrase++ % 2 ? -1 : 1) : 0;
-          const cueX = clamp(hx + lead * Math.min(W * .14, 84), 16, W - 16);
+          const cueX = clamp(hx + lead * Math.min(W * (table.rank === 1 ? .10 : .14), 84), 16, W - 16);
           const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random });
           const { warn, speed } = waveTiming(table, pace, kind);
           currentPattern = plan;
@@ -804,7 +804,6 @@ export async function runSteamDodge(cs) {
           nextSpawn = chapterWaves ? nextSpawn + pairInterval
             : time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
         }
-        if (warning && time >= warning.due) launchWave(warning);
         let inv = time - lastHit < recovery;
         unhitTime += Math.max(0, Math.min(dt, time - lastHit - RANK_HIT_PAUSE));
         const afterglow = time < afterglowUntil;
@@ -815,6 +814,10 @@ export async function runSteamDodge(cs) {
           setData(box, "bulletSpeed", afterglow ? SKILL_TUNING.afterglowSpeed : 1);
         }
         const speedFactor = afterglow ? SKILL_TUNING.afterglowSpeed : 1;
+        if (warning && time >= warning.due) {
+          syncBloom(warning, time, dt, speedFactor);
+          launchWave(warning);
+        }
         const bulletDt = dt * speedFactor;
         pendingNodes.length = 0;
         for (const flight of flights) {
@@ -905,7 +908,7 @@ export async function runSteamDodge(cs) {
         const level = mental.update(time, hits);
         syncMental(level);
         if (level === "clear") clearSeconds += dt;
-        world.draw(time, hx, hy, bullets, warning && (warning.line || time < warning.due) ? warning : null, level, inv ? null : grazeCue, lightEffects);
+        world.draw(time, hx, hy, bullets, warning, level, inv ? null : grazeCue, lightEffects);
         for (let i = transients.length - 1; i >= 0; i--) {
           if (time >= transients[i].until) { recycleFx(transients[i]); removeAt(transients, i); }
         }

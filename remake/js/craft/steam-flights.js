@@ -23,3 +23,17 @@ export function advanceFlight(flight, dt) {
   flight.x += flight.vx * dt;
   flight.y += flight.vy * dt;
 }
+
+// 星座・花の二拍の間だけ、スローで先発が進めなかった秒数を積む。
+// 後発の星をその秒数ぶん盤外へ戻すと、発射音を遅らせずに中央で輪郭に追いつく。
+export function syncBloom(wave, time, dt, speedFactor) {
+  if (!wave.radius || (speedFactor === 1 && !wave.lag)) return;
+  const second = wave.due + wave.shots.at(-1).delay;
+  const overlap = Math.max(0, Math.min(time, second) - Math.max(time - dt, wave.due));
+  wave.lag = (wave.lag || 0) + overlap * (1 - speedFactor);
+  if (time < second) return;
+  for (const shot of wave.shots) {
+    if (shot.delay) shot.y -= Math.sin(shot.angle) * shot.speed * wave.lag;
+  }
+  wave.lag = 0;
+}

@@ -136,11 +136,12 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
     onDraw(time, bullets, warning) {
       if (!bullets) return;
       for (const b of bullets) if (!seen.has(b)) { seen.add(b); lastSpawn = time; }
-      frames.push({ time, wave: warning?.kind, bullets: bullets.length });
+      frames.push({ time, wave: warning?.kind, bullets: bullets.length, launched: warning?.launched });
     } });
   await h.startCountdown(); h.countdown.resolve(); await flush();
   for (let i = 0; h.frames.size && i < 410; i++) h.advanceFrame(50);
   assert.equal(frames[0].wave, 'passingStars');
+  assert(frames.some(f => f.wave === 'passingStars' && f.launched === 4), 'keep the last pair of cues until it fires');
   assert(frames.every(f => f.bullets || f.wave));
   assert(new Set(frames.map(f => f.wave).filter(Boolean)).size >= 6);
   const kinds = new Set([...seen].map(b => b.type));

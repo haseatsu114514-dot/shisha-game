@@ -1282,20 +1282,35 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-step="dodge"] .dodge-object.coal { --gem: var(--vtc-bullet-coal); }
 .vtc[data-step="dodge"] .dodge-object.smoke { --gem: var(--vtc-bullet-smoke); }
 
-/* 光板の面・レーザーの芯は判定の矩形いっぱいに。模様が重なっても輪郭を残す。 */
-.vtc[data-step="dodge"] .dodge-line {
-  outline: 1.5px solid #20122b;
-  background: linear-gradient(var(--beam-angle), var(--wave-star), #fffbea 35% 65%, var(--wave-star));
-  box-shadow: 0 0 10px var(--wave-star);
+/* 柱は上端から白い芯を通し、下端の星で届く長さを示す。 */
+.vtc[data-step="dodge"] .dodge-line.laser {
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(90deg, var(--wave-star), #fff6e6 36% 64%, var(--wave-star));
+  box-shadow: 0 0 0 1px #251633, 0 0 8px var(--wave-star), 0 0 19px var(--wave-star);
 }
+.vtc[data-step="dodge"] .dodge-line.laser::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  translate: -50% 0;
+  width: 25px;
+  height: 32px;
+  background: radial-gradient(ellipse, white 27%, var(--wave-star) 67%);
+  clip-path: polygon(50% 0, 65% 48%, 100% 61%, 65% 72%, 50% 100%, 35% 72%, 0 61%, 35% 48%);
+}
+
+/* 光板を磨いた石の連なりに。実際の幅と高さまで色を残し、白い切子面を中に置く。 */
 .vtc[data-step="dodge"] .dodge-line.light-bar {
-  background: linear-gradient(var(--beam-angle), #271746, var(--wave-orb) 45% 68%, #fff 100%);
-  box-shadow: inset 0 0 0 1.5px #f3f6ff, 0 0 6px var(--wave-orb);
+  border-radius: 34%;
+  background: linear-gradient(145deg, #fffef5, var(--wave-orb) 44%, #35204d 110%);
+  box-shadow: inset 0 0 0 1.5px #fff8e5, 0 0 0 1.4px #231532, 0 0 10px var(--wave-orb), 0 0 20px var(--wave-orb);
 }
 .vtc[data-step="dodge"] .dodge-line.light-bar::after {
-  inset: 2px;
+  inset: 1px;
   height: auto;
-  background: linear-gradient(110deg, transparent 38%, #fff9 38% 42%, transparent 42% 49%, #fff6 49% 51%, transparent 51%);
+  background: radial-gradient(ellipse, #fff 26%, #fff5cc 48%, var(--wave-star) 70%);
+  clip-path: polygon(50% 0, 66% 32%, 100% 50%, 66% 68%, 50% 100%, 34% 68%, 0 50%, 34% 32%);
 }
 
 /* 盤を広げた分、ヘルプだけを下へ。説明のスポットライト・操作部品は本編のもの。 */

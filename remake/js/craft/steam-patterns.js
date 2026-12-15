@@ -92,22 +92,17 @@ const between = (random, lo, hi) => lo + random() * (hi - lo);
 const clampTo = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 
 // 角度は進行方向、delay は同じ予告から何秒遅れて発射するか。
-// 横の幕・縦の幕は、同じ列を時間差で打つことで、隙間を狭めずに模様を描く。
-const SIDE_WAVES = {
-  sweep:   { rows: 1 },
-  twinRanks: { rows: 2 },
-  stairCurtain:  { rows: 2 },
-  pincer:  { rows: 2, both: true },
-  ramparts:   { rows: 3 },
-  crossRanks:   { rows: 4, both: true },
+// 左右の房を同じ時刻・同じ高さから落とす。章のない練習の横なぎは独立。
+const GARLANDS = {
+  twinRanks: 2, stairCurtain: 2, pincer: 2, ramparts: 3, crossRanks: 4,
 };
 const RAIN_WAVES = {
   rain: { rows: 2 }, beads: { rows: 3 }, chevron: { rows: 2 }, cascade: { rows: 3 }, diagonal: { rows: 2 },
 };
 const POINT_WAVES = {
-  fan:      { spokes: 6, rows: 2 },
-  fountain: { spokes: 6, rows: 3 },
-  crown:    { spokes: 10, rows: 2 },
+  fan:      { spokes: 12, rows: 2 },
+  fountain: { spokes: 12, rows: 3 },
+  crown:    { spokes: 18, rows: 2 },
 };
 const BLOOMS = {
   ring:  { outer: 14, inner: 10 },
@@ -115,31 +110,20 @@ const BLOOMS = {
 };
 
 const PRACTICE_EDGES = ["left", "right", "top", "bottom"];
-const CHAPTER_EDGES = ["left", "right", "bottom", "top", "top", "bottom"];
-
-/** 狙い撃ちも章別では3分の2を上下の辺から出す。上下弾は横へ寝かせず、横移動で抜けられる角度にする。 */
+/** 章のある回の補助弾も上から。心が上の縁に近いときは発射点を遠ざける。 */
 export function aimedEntry(width, height, hx, hy, chapterWave, random = Math.random) {
-  const edges = chapterWave ? CHAPTER_EDGES : PRACTICE_EDGES;
-  const side = edges[Math.floor(random() * edges.length)];
+  const side = chapterWave ? "top" : PRACTICE_EDGES[Math.floor(random() * PRACTICE_EDGES.length)];
   const horizontal = side === "left" || side === "right";
-  let x, y;
-  if (horizontal) {
-    x = side === "left" ? -24 : width + 24;
-    y = between(random, 20, height - 20);
-  } else {
-    x = chapterWave ? clampTo(hx + between(random, -96, 96), 20, width - 20) : between(random, 20, width - 20);
-    y = side === "top" ? -24 : height + 24;
-  }
-  if (chapterWave && Math.hypot(hx - x, hy - y) < 200) {
-    if (horizontal) x = width - x;
-    else y = height - y;
-  }
+  const x = horizontal ? (side === "left" ? -24 : width + 24)
+    : chapterWave ? clampTo(hx + between(random, -96, 96), 20, width - 20) : between(random, 20, width - 20);
+  const y = horizontal ? between(random, 20, height - 20)
+    : chapterWave ? Math.min(-24, hy - 200) : side === "top" ? -24 : height + 24;
   return { x, y, angle: Math.atan2(hy - y, hx - x) };
 }
 
 export function planWave(kind, { width, height, hx, hy, random = Math.random }) {
   if (kind === "fallingStars" || kind === "passingStars") {
-    return { kind, opening: true, side: kind === "fallingStars" ? "top" : "vertical",
+    return { kind, opening: true, side: "top",
       openingX: width / 2, halfGap: width * .25 };
   }
   const stars = planConstellation(kind, width, hx, random);
@@ -147,101 +131,101 @@ export function planWave(kind, { width, height, hx, hy, random = Math.random }) 
   const line = planLineWave(kind, width, hx, random);
   if (line) return line;
   if (Object.hasOwn(BLOOMS, kind)) {
-    // 輪と花は形を保ったまま上下に流れる。二つの模様の間に一本の道を通す。
+    // 輪と花は左右揃って上から落ちる。二つの模様の間に一本の道を通す。
     const radius = Math.min(width * .14, height * .18);
     const halfGap = kind === "ring" ? 52 : 44;
     const margin = 2 * radius + halfGap + 28;
     const openingX = clampTo(hx + between(random, -65, 65), margin, width - margin);
-    const fromTop = kind === "lotus" ? random() < .5 : false;
-    return { kind, side: fromTop ? "top" : "bottom", openingX, halfGap, radius };
+    return { kind, side: "top", openingX, halfGap, radius };
   }
   if (Object.hasOwn(POINT_WAVES, kind)) {
-    // 扇と王冠は上から、噴水は下から。近すぎる辺なら反対側から開く。
-    let y = kind === "fountain" ? height + 20 : -20;
-    if (Math.abs(hy - y) < 200) y = height - y;
-    const x = clampTo(hx + between(random, -.13, .13) * width, 24, width - 24);
-    const aim = Math.atan2(hy - y, hx - x);
-    const shift = (random() < .5 ? 1 : -1) * Math.min(76, Math.hypot(hx - x, hy - y) * .23);
-    const targetX = clampTo(hx - Math.sin(aim) * shift, 24, width - 24);
-    const targetY = clampTo(hy + Math.cos(aim) * shift, 24, height - 24);
-    return { kind, side: "point", x, y, angle: Math.atan2(targetY - y, targetX - x) };
+    // 心が上端にいても左右が欠けにくい位置から真下へ扇を開く。
+    const margin = Math.min(212, width * .41);
+    const x = clampTo(hx + between(random, -42, 42), margin, width - margin);
+    return { kind, side: "point", x, y: Math.min(-20, hy - 200), angle: Math.PI / 2 };
+  }
+  if (Object.hasOwn(GARLANDS, kind)) {
+    const margin = Math.min(225, width * .36);
+    const openingX = clampTo(hx + between(random, -32, 32), margin, width - margin);
+    return { kind, side: "top", openingX, halfGap: kind === "twinRanks" ? 70 : kind === "crossRanks" ? 48 : 60 };
   }
   if (Object.hasOwn(RAIN_WAVES, kind)) {
     const slope = kind === "diagonal" ? (random() < .5 ? -.30 : .30) : 0;
     const lane = (hx - slope * (hy - height / 2)) / (width / RAIN_LANES) - .5;
-    const gap = clampTo(Math.round(lane + between(random, -1.5, 1.5)), 1, RAIN_LANES - 2);
-    return { kind, side: slope ? "vertical" : "top", gap, slope, topFirst: !slope || random() < .5 };
+    const gap = clampTo(Math.round(lane + between(random, -1.5, 1.5)), 2, RAIN_LANES - 3);
+    return { kind, side: "top", gap, slope };
   }
-  const style = SIDE_WAVES[kind];
   const side = Math.round(random());
   let gap = Math.floor(between(random, 2, 7));
   const lane = Math.floor(hy * SWEEP_LANES / height);
-  if (kind !== "sweep" || height >= width) gap = clampTo(gap, Math.max(2, lane - 2), Math.min(6, lane + 2));
-  if (!style.both) return { kind, side, gap };
-  const shift = random() < .5 ? -1 : 1;
-  const otherGap = gap + shift < 2 || gap + shift > 6 ? gap - shift : gap + shift;
-  return { kind, side: "both", gap, otherGap, leftFirst: !side };
+  if (height >= width) gap = clampTo(gap, Math.max(2, lane - 2), Math.min(6, lane + 2));
+  return { kind, side, gap };
 }
 
-function sideCurtain(plan, width, height, speed) {
-  const { kind, gap } = plan, { rows, both } = SIDE_WAVES[kind];
-  const bullets = [];
-  for (let row = 0; row < rows; row++) {
-    const opposite = both && row % 2 === 1;
-    const left = both ? plan.leftFirst !== opposite : plan.side === 0;
-    // 章の幕は列の中間にも珠を通す。通り道に面した二本の軌道は動かさない。
-    const center = opposite ? plan.otherGap : gap;
-    for (let lane = 0; lane <= SWEEP_LANES - 1; lane += kind === "sweep" ? 1 : .5) {
-      if (Math.abs(lane - center) < 2) continue;
-      const odd = row % 2;
-      // 段の中の凹凸は、発射のタイマーを増やさず盤外の奥行きで作る。
-      const bank = Math.abs(lane - center) - 2;
-      let delay = row * .28, depth = 0;
-      if (kind === "twinRanks") depth = 24 * (1 + Math.cos(bank * Math.PI / 2 + row * .55));
-      if (kind === "stairCurtain") {
-        delay = row * .48 + .12 * Math.floor(bank);
-        depth = Number.isInteger(bank) ? 0 : 5;
-      }
-      if (kind === "pincer") {
-        delay = row * .42;
-        depth = 16 * bank;
-      }
-      if (kind === "ramparts") depth = 25 * ((Math.floor(bank + .5) + row) % 2);
-      if (kind === "crossRanks") depth = 25 * (1 + Math.cos(bank * Math.PI / 2 + (row < 2 ? 0 : Math.PI)));
-      const crystalLane = (kind === "sweep" && lane % 2) || (kind === "pincer" && lane === (center < 4 ? 8 : 0));
-      const type = crystalLane ? "crystal" : odd ? "spark" : "orb";
-      const shot = { type, x: left ? -20 - depth : width + 20 + depth, y: (lane + .5) * height / SWEEP_LANES,
-        angle: left ? 0 : Math.PI, speed: kind === "sweep" ? speed : speed * .88 };
-      if (kind !== "sweep") shot.delay = delay;
-      bullets.push(shot);
-    }
+function practiceSweep(plan, width, height, speed) {
+  const bullets = [], left = plan.side === 0;
+  for (let lane = 0; lane < SWEEP_LANES; lane++) {
+    if (Math.abs(lane - plan.gap) < 2) continue;
+    bullets.push({ type: lane % 2 ? "crystal" : "orb", x: left ? -20 : width + 20,
+      y: (lane + .5) * height / SWEEP_LANES, angle: left ? 0 : Math.PI, speed });
   }
   return bullets;
+}
+
+// 一対の曲線を同じ間隔でサンプリング。左右を反転しても同じ列は一枚の層で動く。
+function garland(plan, width, speed) {
+  const { kind, openingX, halfGap } = plan, shots = [];
+  const span = Math.min(openingX, width - openingX) - halfGap - 30;
+  const n = Math.min(kind === "crossRanks" ? 7 : 10, Math.floor(span / 21) + 1);
+  for (let row = 0; row < GARLANDS[kind]; row++) {
+    const odd = row % 2;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      let delay = row * .32, depth;
+      switch (kind) {
+        case "twinRanks": depth = 32 * (1 + Math.cos(Math.PI * t)); break;
+        case "stairCurtain":
+          delay = row * .48 + .16 * Math.floor(i / 2);
+          depth = 4 * (i % 2);
+          break;
+        case "pincer":
+          delay = row * .48;
+          depth = 24 * (1 + (odd ? 1 : -1) * Math.sin(Math.PI * t));
+          break;
+        case "ramparts": depth = 38 * Math.abs(Math.cos(TAU * t)); break;
+        case "crossRanks": depth = 32 + 30 * Math.cos(TAU * t + row * Math.PI / 2); break;
+      }
+      for (const sign of [-1, 1]) {
+        shots.push({ type: odd ? "spark" : "orb", x: openingX + sign * (halfGap + 16 + span * t),
+          y: -20 - depth, angle: Math.PI / 2, speed: speed * .88, delay });
+      }
+    }
+  }
+  return shots;
 }
 
 function rainCurtain(plan, width, height, speed) {
   const { kind, gap, slope } = plan, bullets = [];
   for (let row = 0; row < RAIN_WAVES[kind].rows; row++) {
-    const fromTop = !slope || (row === 0) === plan.topFirst;
     for (let lane = 0; lane <= RAIN_LANES - 1; lane += .5) {
       if (Math.abs(lane - gap) < 2) continue;
       const bank = Math.abs(lane - gap) - 2;
-      let delay = row * .38, depth = 0;
+      let delay = row * .32, depth = 0;
       // 雨は二重の弧、すだれは編み目、山形は先頭と後端を反転して菱形に。
       if (kind === "rain") depth = 30 * (1 - Math.cos(bank * Math.PI / 4));
       if (kind === "beads") depth = 22 * ((2 * lane + row) % 2);
       if (kind === "chevron") {
-        delay = row * .72;
+        delay = row * .64;
         depth = 7 * (row ? 8 - bank : bank);
       }
       if (kind === "cascade") depth = 32 * (1 - Math.cos(lane * Math.PI / 3 + row * TAU / 8));
       if (kind === "diagonal") {
-        delay = row * .46;
+        delay = row * .48;
         depth = 10 * Math.abs(lane - 5.5);
       }
-      const y = fromTop ? -20 - depth : height + 20 + depth;
+      const y = -20 - depth;
       bullets.push({ type: row % 2 ? "spark" : "orb", x: (lane + .5) * width / RAIN_LANES + slope * (y - height / 2),
-        y, angle: fromTop ? Math.atan2(1, slope) : Math.atan2(-1, -slope), speed: speed * .83, delay });
+        y, angle: Math.atan2(1, slope), speed: speed * .83, delay });
     }
   }
   return bullets;
@@ -255,15 +239,16 @@ function pointBloom(plan, speed) {
       const ray = i - (spokes - 1) / 2;
       // 内側の二筋は必ず中心から .28rad 以上離す。扇は閉じ、噴水は開き、王冠の山谷は交替。
       const index = Math.abs(ray) - .5;
-      let spread = .28 + index * .18, scale = .84;
-      if (kind === "fan") spread += row ? 0 : .11;
+      const t = index / (spokes / 2 - 1);
+      let spread = .28 + t * .58, scale = .86;
+      if (kind === "fan") spread += .06 * (1 - t) + (row ? 0 : .12);
       if (kind === "fountain") {
-        spread += row * (.045 + index * .044);
-        scale = .74 + row * .10;
+        spread += row * (.04 + t * .06);
+        scale = .76 + row * .09;
       }
       if (kind === "crown") {
-        spread += row * .08;
-        scale = (index + row) % 2 ? .75 : .98;
+        spread += row * .06;
+        scale = .86 + .11 * Math.cos(3 * Math.PI * t + row * Math.PI);
       }
       bullets.push({ type: row % 2 ? "spark" : "orb", x, y, angle: angle + Math.sign(ray) * spread,
         speed: speed * scale, delay: row * .32 });
@@ -274,8 +259,8 @@ function pointBloom(plan, speed) {
 
 function flowerRanks(plan, height, speed) {
   const { kind, radius, openingX, halfGap } = plan;
-  const fromTop = plan.side === "top", angle = fromTop ? Math.PI / 2 : -Math.PI / 2;
-  const centerY = fromTop ? -radius - 18 : height + radius + 18;
+  const angle = Math.PI / 2;
+  const centerY = -radius - 18;
   const delay = (height / 2 + radius + 18) / speed * (1 / .82 - 1 / .96);
   const bullets = [];
   for (const sign of [-1, 1]) {
@@ -303,12 +288,7 @@ export function crystalPair(plan, width, height, speed) {
     if (plan.side === "point") {
       return { x: plan.x, y: plan.y, angle: plan.angle + sign * .68, speed };
     }
-    if (typeof plan.side === "number" || plan.side === "both") {
-      const left = plan.side === "both" ? plan.leftFirst : plan.side === 0;
-      return { x: left ? -20 : width + 20, y: (plan.gap + .5 + sign * 2) * height / SWEEP_LANES,
-        angle: left ? 0 : Math.PI, speed };
-    }
-    const up = plan.side === "bottom" || (plan.side === "vertical" && sign > 0);
+    const up = plan.side === "bottom";
     const slope = plan.slope || 0, y = up ? height + 20 : -20;
     const opening = plan.openingX ?? (plan.gap + .5) * width / RAIN_LANES;
     const clearance = plan.halfGap != null ? plan.halfGap + 18 : 2 * width / RAIN_LANES;
@@ -323,9 +303,9 @@ export function waveBullets(plan, { width, height, speed }) {
     // 盤面の外側を三つの星が時間差で通る。主模様が始まる前に中央で動き出せる。
     const shots = [];
     for (let i = 0; i < 3; i++) for (const sign of [-1, 1]) {
-      const up = plan.kind === "passingStars" && sign > 0;
-      shots.push({ type: i === 1 ? "orb" : "spark", x: width * (.5 + sign * (i === 1 ? .31 : .40)),
-        y: up ? height + 18 : -18, angle: up ? -Math.PI / 2 : Math.PI / 2, speed, delay: i * .14 });
+      const offset = plan.kind === "passingStars" ? .43 - i * .06 : i === 1 ? .31 : .40;
+      shots.push({ type: i === 1 ? "orb" : "spark", x: width * (.5 + sign * offset),
+        y: -18, angle: Math.PI / 2, speed, delay: i * .16 });
     }
     return shots;
   }
@@ -333,7 +313,8 @@ export function waveBullets(plan, { width, height, speed }) {
   if (plan.line) return lineWaveShots(plan, width, height, speed);
   if (plan.side === "point") return pointBloom(plan, speed);
   if (Object.hasOwn(BLOOMS, plan.kind)) return flowerRanks(plan, height, speed);
+  if (plan.kind === "sweep") return practiceSweep(plan, width, height, speed);
   const shots = Object.hasOwn(RAIN_WAVES, plan.kind) ? rainCurtain(plan, width, height, speed)
-    : sideCurtain(plan, width, height, speed);
+    : garland(plan, width, speed);
   return shots.sort((a, b) => (a.delay ?? 0) - (b.delay ?? 0));
 }
