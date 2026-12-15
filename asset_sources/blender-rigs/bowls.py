@@ -69,6 +69,9 @@ COLORS = {
     "rokuro_phunnel": "472a1e a7704e 84bec7 143964 0f456d 196793 0c2f55 255983 2096a0 91e0dc 4c2725",
 }
 
+# Keep the satin finish independent of the amount of visible residue.
+WEAR = .30
+
 
 def weather(mat, color=None, *, porous=False):
     """Leave a broken smoke line across the lip and horizontal scuffs from wiping."""
@@ -108,7 +111,7 @@ def weather(mat, color=None, *, porous=False):
     link(soot.outputs[0], stain.inputs[0])
     stain.inputs[1].default_value = 4
     link(z.outputs["Z"], stain.inputs[2])
-    scorch = remap(stain.outputs[0], -500, 1120, 9.86, 11.25, 0, .9)
+    scorch = remap(stain.outputs[0], -500, 1120, 9.86, 11.25, 0, .9 * WEAR)
     streak = node("VectorMath", -710, 820)
     streak.operation = "MULTIPLY"
     streak.inputs[1].default_value = (.8, .8, 5.2)
@@ -119,11 +122,11 @@ def weather(mat, color=None, *, porous=False):
     link(streak.outputs[0], rub.inputs[0])
     metallic = bs.inputs["Metallic"].default_value > .5
     rough = bs.inputs["Roughness"].default_value
-    link(remap(rub.outputs[0], 470, -100, .24, .72, rough - .11, rough + .19), bs.inputs["Roughness"])
+    link(remap(rub.outputs[0], 470, -100, .24, .72, rough - .06, rough + .1), bs.inputs["Roughness"])
 
     marks = node("MixRGB", 205, 530)
     marks.blend_type = "MULTIPLY"
-    link(remap(rub.outputs[0], -220, 730, .28, .55, .88 if metallic else .58, 0), marks.inputs[0])
+    link(remap(rub.outputs[0], -220, 730, .28, .55, (.88 if metallic else .58) * WEAR, 0), marks.inputs[0])
     if color is None:
         marks.inputs[1].default_value = bs.inputs["Base Color"].default_value
     else:
@@ -189,7 +192,7 @@ def surface(kind):
     speck.inputs["Scale"].default_value = 42 if silicone else 45
     speck.inputs["Detail"].default_value = 2
     rough = node("Bump", -288, -340)
-    rough.inputs["Strength"].default_value = .52 if bare else .29
+    rough.inputs["Strength"].default_value = .43 if bare else .19
     rough.inputs["Distance"].default_value = .056 if bare else .028
     link(speck.outputs["Fac"], rough.inputs["Height"])
     link(rough.outputs[0], bs.inputs["Normal"])
@@ -204,10 +207,10 @@ def surface(kind):
         flecks.color_ramp.elements[0].color = rgb("9e917e")
         flecks.color_ramp.elements[1].color = rgb("000000")
         mix.blend_type = "ADD"
-        mix.inputs[0].default_value = .39 if silicone else .26
+        mix.inputs[0].default_value = (.39 if silicone else .26) * WEAR
     else:
         mix.blend_type = "MULTIPLY"
-        mix.inputs[0].default_value = .61 if silicone else .83
+        mix.inputs[0].default_value = (.61 if silicone else .83) * WEAR
     link(tint.outputs[0], mix.inputs[1])
     link(flecks.outputs[0], mix.inputs[2])
     return weather(mat, mix.outputs[0], porous=bare or silicone)
@@ -215,7 +218,9 @@ def surface(kind):
 
 def bowl(name):
     """Wheel throw the cup, then add the slip, inset bands and hand-painted details."""
-    profile = BOWLS[name]
+    # Narrow the shoulder and lip to fit a standard 8 cm lid. Keep the leg
+    # and grommet unchanged. The slipwork follows this same turned profile.
+    profile = [(z, r - .22 * max(0, r - 2.5)) for z, r in BOWLS[name]]
     kind = name
     if name.startswith("rokuro_"):
         kind = "rokuro_phunnel" if name.endswith("_phunnel") else "rokuro"

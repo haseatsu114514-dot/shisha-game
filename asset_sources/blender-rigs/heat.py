@@ -82,7 +82,7 @@ def charcoal(base, radius, depth, count=3):
 
 
 def plating(name):
-    """Long brushing lines under patchy oxide, rubbed high spots and darker baked-on marks."""
+    """Satin metal with fine turning lines and a light heat tint around the vents."""
     color = rgb(HMS[name])[:3]
     mat = parts.material("使い込んだ地金", color, .78, .48, 0)
     tree = mat.node_tree
@@ -146,16 +146,22 @@ def plating(name):
     residue = ramp(specks, -840, 120, [(.26,(.24,)*3),(.31,(.55,)*3),(.39,(.96,)*3),(.7,(1.04,)*3)])
     brushed = ramp(grain, -845, -290, [(.28,(.66,)*3),(.46,(.96,)*3),(.69,(1.08,)*3)])
     wear = product(oxide, product(residue, brushed, -532, 12), -332, 235)
+
     def tint(factor):
         return tuple(c * k for c, k in zip(color, factor))
-    tones = [(.12,(.014,.009,.008)),(.22,(.044,.027,.019)),(.30,tint((.36,.29,.24))),
-             (.38,tint((.61,.56,.49))),(.46,tint((.83,.82,.8))),(.61,tint((1,1,1.02)))]
+
+    # Keep the base alloy readable even at the darkest point of a scuff.
+    tones = [
+        (.12, tint((.48, .38, .31))), (.22, tint((.68, .59, .51))),
+        (.30, tint((.79, .74, .68))), (.38, tint((.86, .84, .80))),
+        (.46, tint((.92, .92, .91))), (.61, tint((.99, .99, 1))),
+    ]
     link(ramp(wear, -120, 570, tones), bs.inputs["Base Color"])
-    rough = [(.19,(.79,)*3),(.32,(.59,)*3),(.46,(.475,)*3),(.65,(.36,)*3)]
+    rough = [(.19, (.62,)*3), (.32, (.54,)*3), (.46, (.47,)*3), (.65, (.405,)*3)]
     link(ramp(wear, -162, -50, rough), bs.inputs["Roughness"])
     bump = node("Bump", -92, -395)
-    bump.inputs["Strength"].default_value = .22
-    bump.inputs["Distance"].default_value = .027
+    bump.inputs["Strength"].default_value = .12
+    bump.inputs["Distance"].default_value = .014
     link(wear, bump.inputs["Height"])
     link(bump.outputs["Normal"], bs.inputs["Normal"])
     return mat
@@ -189,8 +195,8 @@ def handle(metal, dark):
 
 
 def sleeve(name, metal, trim):
-    # The wall descends past the bowl's widest section. Its inner radius clears even the
-    # raised slipwork on the 4.22 cm wheel-thrown bowl. The grate stays on the rim.
+    # Model the skirt and the slanted top as one shell. After scaling, the
+    # inside clears the raised lip of the widest wheel-thrown bowl.
     shell = parts.turn("タヌキッシュ｜深いかぶせ", [
         (.01,.04),(4.35,.04),(4.40,-.04),(4.40,-2.87),(4.42,-3.01),(4.49,-3.08),
         (4.57,-3.08),(4.635,-3.02),(4.64,-2.94),(4.59,-2.86),(4.56,-2.78),
@@ -242,7 +248,7 @@ def shield(name, count=3, cube=False):
     trim = parts.material("擦れた縁", rgb("dfb875" if gold else "a5a5a0")[:3], .72, .43, .012)
     if name in SLEEVES:
         sleeve(name, metal, trim)
-        width, height = (1.065 if name == "winkwink_hagal" else 1), 1
+        width, height = (.937 if name == "winkwink_hagal" else .897), .915
     elif name in LOTUS:
         grip = finish("調整ハンドル", "282433", .12, .42)
         parts.lotos(bpy.context.collection, metal, grip)
@@ -270,6 +276,6 @@ def shield(name, count=3, cube=False):
         if not ob.parent:
             ob.matrix_world = Matrix.Translation((0, 0, 9.145)) @ Matrix.Diagonal((width, width, height, 1)) @ ob.matrix_world
     if name in SLEEVES:
-        charcoal(9.41, 2.35 if count == 4 else 2.31, 2.4 if cube else 1.88, count)
+        charcoal(9.145 + .26 * height, 2.31 if count == 4 else 2.27, 2.4 if cube else 1.88, count)
     else:
         charcoal(9.49, 1.61 if name in BURST else 1.75, 1.82 if name in BURST else 2.36)

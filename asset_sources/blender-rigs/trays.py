@@ -22,8 +22,8 @@ import render as rig
 MODELS = [name for name in rig.DESIGNS if name in ("pro", "tabletop", "c_station") or name.startswith("stand_")]
 
 
-def brushed(mat, z, centre):
-    """Turned grain interrupted by faint oxidised patches and a wipe of ash."""
+def brushed(mat, z):
+    """Fine turned grain with a satin finish."""
     tree = mat.node_tree
     bs = tree.nodes["Principled BSDF"]
     bs.inputs["Coat Weight"].default_value = .035
@@ -45,29 +45,16 @@ def brushed(mat, z, centre):
     centred = node("VectorMath", -1400, 120, xyz, (0, 0, z), operation="SUBTRACT")
     rings = node("TexWave", -1150, 840, centred, 4.8, 1.15, 1., wave_type="RINGS", rings_direction="Z")
     tint = tuple(bs.inputs["Base Color"].default_value)
-    dull = tuple(v * .57 for v in tint[:3]) + (1,)
+    dull = tuple(v * .89 for v in tint[:3]) + (1,)
     grain = node("MixRGB", -815, 750, rings, dull, tint)
     clouds = node("TexNoise", -1150, 270, centred, None, 1.6, 4.)
-    rough = node("MapRange", -820, 380, clouds, .24, .79, .315, .504)
+    rough = node("MapRange", -820, 380, clouds, .24, .79, .389, .443)
     tree.links.new(rough, bs.inputs["Roughness"])
     pores = node("TexNoise", -1150, -100, centred, None, 12., 2.)
-    bump = node("Bump", -550, -560, .16, .010, pores)
+    bump = node("Bump", -550, -560, .04, .010, pores)
     tree.links.new(bump, bs.inputs["Normal"])
 
-    # Residue left inside the flat annulus, strongest near the last wipe.
-    radius = node("VectorMath", -1140, -530, centred, operation="LENGTH").node.outputs["Value"]
-    ring = node("Math", -900, -540, radius, 4.18, operation="SUBTRACT")
-    offset = node("Math", -690, -300, ring, operation="ABSOLUTE")
-    fade = node("MapRange", -460, -230, offset, .02, 1.08, 1., 0.)
-    distance = node("VectorMath", -1120, -825, centred, centre, operation="DISTANCE").node.outputs["Value"]
-    arc = node("MapRange", -885, -810, distance, .2, 4.8, .97, 0.)
-    area = node("Math", -225, -340, fade, arc, operation="MULTIPLY")
-    dust = node("MapRange", -810, 100, pores, .22, .78, 0., .91)
-    soot = node("Math", -232, 15, area, dust, operation="MULTIPLY")
-    patina = node("MixRGB", 0, 600, soot, grain, rig.rgb("231f22"))
-    bs.location = (270, 610)
-    tree.nodes["Material Output"].location = (600, 610)
-    tree.links.new(patina, bs.inputs["Base Color"])
+    tree.links.new(grain, bs.inputs["Base Color"])
 
 
 def wear(z, name, metal, dark, accent):
@@ -76,35 +63,35 @@ def wear(z, name, metal, dark, accent):
         bs.inputs["Coat Weight"].default_value = .07
         bs.inputs["Roughness"].default_value = .41
     rng = Random(name)
-    angle = rng.choice((-2.47, -.66)) + rng.uniform(-.22, .22)
-    brushed(metal, z, (4.18 * cos(angle), 4.18 * sin(angle), .03))
-    # Pinches of ash, mostly gathered within the trace of the wipe.
-    for color, count in [("353235", 158), ("857f7c", 78), ("c2bdb0", 25)]:
-        ash = rig.finish("Flecks", color, .01, .91)
-        ash.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0
-        verts, faces = [], []
-        for i in range(count):
-            a = rng.gauss(angle, .42) if i % 3 else rng.random() * tau
-            r = min(4.99, max(2.24, rng.gauss(4.14, .41))) if i % 3 else rng.uniform(2.1, 6.9)
-            x, y, h = r * cos(a), r * sin(a), z + .014 * (r - 2.1) + .009
-            size = .022 + rng.random() ** 3 * .091
-            start = len(verts)
-            for j in range(5):
-                b = j * tau / 5
-                d = size * rng.uniform(.68, 1.38)
-                verts.append((x + d * cos(b), y + d * sin(b), h))
-            verts.append((x, y, h + size * .65))
-            faces.extend((start + j, start + (j + 1) % 5, start + 5) for j in range(5))
-        rig.mesh("Ash dust", verts, faces, ash, smooth=False)
+    brushed(metal, z)
+    # A handful of tiny flecks, one per sector, with clean metal between them.
+    ash = rig.finish("Flecks", "615d5a", .01, .91)
+    ash.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0
+    verts, faces = [], []
+    count = 7
+    for i in range(count):
+        a = (i + rng.uniform(.15, .85)) * tau / count
+        r = rng.uniform(2.5, 4.95)
+        x, y, h = r * cos(a), r * sin(a), z + .014 * (r - 2.1) + .009
+        size = rng.uniform(.046, .072)
+        start = len(verts)
+        for j in range(5):
+            b = j * tau / 5
+            d = size * rng.uniform(.75, 1.18)
+            verts.append((x + d * cos(b), y + d * sin(b), h))
+        verts.append((x, y, h + size * .45))
+        faces.extend((start + j, start + (j + 1) % 5, start + 5) for j in range(5))
+    rig.mesh("Ash dust", verts, faces, ash, smooth=False)
 
-    # Tapered score marks, some polished bright and others darkened.
-    for color in ("e1d8c8", "544a42"):
-        mat = rig.finish("Scored metal", color, .76, .43)
+    # Short, pale marks from wiping the tray clean.
+    for color in ("d1c7b8", "a19286"):
+        mat = rig.finish("Scored metal", color, .79, .44)
+        mat.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .035
         verts, faces = [], []
-        for _ in range(55):
+        for _ in range(6):
             a = rng.random() * tau
-            length, r = rng.uniform(.06, .47), rng.uniform(2.4, 6.9)
-            drift, width = rng.uniform(-.33, .33), rng.uniform(.011, .029)
+            length, r = rng.uniform(.065, .26), rng.uniform(2.4, 6.9)
+            drift, width = rng.uniform(-.18, .18), rng.uniform(.011, .020)
             for j in range(9):
                 t = j / 8
                 b = a + t * length
