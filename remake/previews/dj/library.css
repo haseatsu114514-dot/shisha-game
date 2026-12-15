@@ -1,22 +1,3 @@
-/* The title shows the two records the player will hear first. */
-.title-menu { gap:2.8cqw; padding-bottom:3cqh }
-#title-best:empty { display:none }
-#title-library {
-  color:#eae7ff; font-size:3.8cqw; height:11.6cqw; min-height:44px;
-  border-color:#9986c4; background:linear-gradient(115deg,#37234f,#171128 75%,#29213d);
-}
-#title-library span { display:flex; margin:0 1cqw 0 0 }
-#title-library img {
-  width:7.6cqw; aspect-ratio:1; border-radius:8%; border:1px solid var(--a);
-  transform:rotate(-10deg); box-shadow:0 .4cqw 1cqw #000a;
-}
-#title-library img+img { border-color:var(--b); margin-left:-1.3cqw; transform:rotate(8deg) }
-#title-library svg { height:4cqw; width:4cqw; color:var(--menu-lilac) }
-@container (min-aspect-ratio: 1/2) {
-  .title-menu { gap:2.25cqw; padding-bottom:2.2cqh }
-  .title-info { margin-bottom:.5cqw }
-}
-
 /* The active pair and both actions stay within thumb reach as the list moves. */
 #library {
   position:absolute; inset:0; z-index:1; display:grid; padding:1.5cqh 4cqw 2.4cqh;

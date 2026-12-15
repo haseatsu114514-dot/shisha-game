@@ -14,24 +14,30 @@
     <button id="title-exit" type="button" hidden aria-label="DJをやめて戻る">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
     </button>
+    <button id="title-sound" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9Z"/><path class="sound-waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+      <span>音を出す</span>
+    </button>
     <div class="venue"><img src="../../../assets/ui/store_logos/ch3-seam.webp" alt="SEAM"></div>
     <h1><img src="../../img/ui/dj/logo.webp" alt="DJ MIX"></h1>
     <div class="title-menu">
-      <div class="title-info"><span id="title-set"></span><span id="title-label"></span><button type="button" id="change-course" hidden>コース変更 ›</button></div>
       <div id="party">
-        <span><b id="party-name"></b><small id="party-wish"></small><strong id="party-goal"></strong></span>
-        <button id="master-tempo" type="button" aria-label="マスターテンポ（音程固定）" aria-pressed="true">
-          <span>MASTER TEMPO</span>
-          <strong>音程固定 <b id="tempo-state"></b></strong>
-        </button>
+        <div class="title-info"><span id="title-set"></span><span id="title-label"></span><span id="title-best"></span></div>
+        <button type="button" id="change-course" hidden>コース変更 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <h2><span id="party-name"></span><small id="party-length"></small></h2>
+        <p id="party-wish"></p>
+        <div class="party-meta"><span id="party-genre"></span><span id="party-goal"></span></div>
       </div>
-      <button type="button" id="title-start">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg>プレイ
+      <button type="button" id="title-library" aria-label="最初の2曲を選ぶ" aria-haspopup="dialog">
+        <span><img alt=""><img alt=""></span>2曲を選ぶ
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
       <button type="button" id="title-tutorial">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2Zm18 0h-4v7h2a2 2 0 0 0 2-2Z"/></svg>チュートリアル
       </button>
-      <span id="title-best"></span>
+      <button type="button" id="title-start">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg>プレイ
+      </button>
     </div>
   </section>
   <!-- 上: フロア（お客さんの反応）。熱のゲージ・気分・声の吹き出し・カウント・判定 -->
@@ -41,7 +47,7 @@
     <div class="floor-hud">
       <button id="exit" type="button" hidden aria-label="DJをやめて戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
       <img class="logo" src="../../../assets/ui/store_logos/ch3-seam.webp" alt="SEAM">
-      <div class="set-info"><b id="set-name"></b><span id="set-progress"></span><span id="mt-indicator" aria-label="マスターテンポ"></span><span id="set-next" class="sr"></span></div>
+      <div class="set-info"><b id="set-name"></b><span id="set-progress"></span><span id="set-next" class="sr"></span></div>
       <div class="credits"><details><summary aria-label="収録曲とクレジット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg></summary><div class="pop">
         <strong>TRACK CREDITS</strong>
         <p><a href="https://opengameart.org/content/funky-house" target="_blank" rel="noopener">Funky House</a> ／ Of Far Different Nature</p>
@@ -103,7 +109,7 @@
         <div><b class="b">B</b><canvas id="wave-b" width="960" height="80" aria-label="Bの実PCM波形"></canvas></div>
       </div>
     </section>
-    <div class="decks">
+    <div class="decks" id="fx-decks">
       <article class="deck a" id="deck-a" data-playing="false" data-role="master">
         <div class="lcd"><span class="channel">A</span><div><b class="track-name" id="track-a">Funky House</b><span class="bpm"><span id="native-a" class="native"></span><output id="bpm-a" aria-live="off">120</output> BPM</span></div></div>
         <div class="platter" id="platter-a" role="slider" tabindex="0" aria-label="Aの皿。入れた曲の拍がズレた時に回して合わせる（時計回りで先へ送る・反時計回りで戻す）" aria-valuemin="-50" aria-valuemax="50" aria-valuenow="0"><div class="deck-display"><i class="needle"></i><p id="beat-a" class="sr">停止中</p></div></div>
@@ -122,10 +128,19 @@
         <div class="meter a" id="meter-a"><i></i></div>
         <div class="meter b" id="meter-b"><i></i></div>
       </div>
+      <div id="fx-readout" role="status" aria-atomic="true">
+        <b id="fx-name"></b>
+        <svg viewBox="0 0 48 20" aria-hidden="true">
+          <g class="sweep"><path id="fx-wave" d="M-24 10q6-16 12 0t12 0 12 0 12 0 12 0 12 0 12 0"/></g>
+          <use class="sweep" href="#fx-wave"/>
+          <path class="repeats" d="M3 2v16m6-12v8m6-10v12m6-9v6m6-7v8m6-6v4m6-4v4m6-3v2"/>
+        </svg>
+        <span id="fx-sound"></span>
+      </div>
       <div class="pads" aria-label="押している間だけ音を変える">
         <div class="pad-label" id="pad-label">BEAT FX　／　長押し</div>
         <button type="button" id="fx-flanger" aria-label="FLANGER 長押しで4拍ごとに音がうねる" aria-pressed="false" disabled>FLANGER</button>
-        <button type="button" id="fx-echo" aria-label="ECHO 長押しでエコー" aria-pressed="false" disabled>ECHO</button>
+        <button type="button" id="fx-echo" aria-label="ECHO 長押しで半拍ごとに音がこだまする" aria-pressed="false" disabled>ECHO</button>
       </div>
     </div>
     <article class="mixer">
