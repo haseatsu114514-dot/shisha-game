@@ -9,6 +9,7 @@ const store = new Map();
 globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 
 const { DB, makingUrl } = await import("../js/core/data.js");
+const { makingArtUrl } = await import("../js/core/making-art.js");
 const core = await import("../js/core/state.js");
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
 DB.flavors = read("flavors").flavors;
@@ -120,6 +121,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
     // 限定色でも葉には器のフィルターをかけず、ろくろでは釉薬と中央穴を残す。
     const scale = new ArtNode("div");
+    const atlasUrl = id => new URL(`../img/ui/rokuro/blender-hagal-${id.slice("rokuro_".length)}.webp`, import.meta.url).href;
     for (const item of craftGear.filter(e => e.type === "bowl")) {
       const cs = gearSample(item.id), files = bowlArtFiles(cs);
       const handmade = workshopBowls.includes(item);
@@ -128,7 +130,22 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
       const mixFiles = bowlArtFiles(cs, "mix");
       showMixAmount(scale, cs, 0, item.capacity, 145);
       const [empty, low, mid, full] = scale.children;
-      assert(empty.children[0].style.backgroundImage.includes(makingUrl(files[0])), item.id);
+      const source = handmade ? atlasUrl(item.id) : makingUrl(files[0]);
+      assert.equal(makingArtUrl(files[0]), source, item.id);
+      assert(empty.children[0].style.backgroundImage.includes(source), item.id);
+      const checkView = body => {
+        assert(body.style.backgroundImage.includes(source), item.id);
+        const [x, y] = body.style.backgroundPosition.split(" ").map(parseFloat);
+        const [width, height] = body.style.backgroundSize.split(" ").map(parseFloat);
+        assert(Math.abs((-x + parseFloat(body.style.width) / 2) / width - 1.5 / 4) < 1e-6, item.id);
+        assert(Math.abs((-y + parseFloat(body.style.height) / 2) / height - .5 / 6) < 1e-6, item.id);
+        const leaf = body.children[0];
+        const size = key => parseFloat(leaf.style[key]) / 100 * parseFloat(body.style[key]);
+        assert(Math.abs(size("height") / size("width") - 107 / 221) < .005, `${item.id} はミントと同じ俯角`);
+      };
+      if (handmade) {
+        for (const view of [low, mid, full]) checkView(view.children[0]);
+      }
       // 左右に分けるマスクは使わず、底から全周を重ねる。減量時は同じ層を逆にたどる。
       for (const [grams, visible] of [[0, 0], [1, 1], [item.capacity / 2, 2], [item.capacity, 3], [1, 1], [0, 0]]) {
         showMixAmount(scale, cs, grams, item.capacity, 145);
@@ -154,14 +171,17 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
         assert(file && (layer.style.backgroundImage || layer.style.background).includes(makingUrl(file)), item.id);
         assert(!layer.style.filter, item.id);
         assert.equal(mixFiles.includes(file), pack === "normal");
-        if (handmade) assert.equal(Boolean(layer.style.maskImage), item.family === "phunnel");
+        if (handmade) {
+          assert.equal(Boolean(layer.style.maskImage), item.family === "phunnel");
+          checkView(body);
+        }
       }
     }
     const expected = {
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
       ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),
       dense_flat_charcoal: SHOP_EQUIPMENT_ART.flat_charcoal.url, dense_cube_charcoal: SHOP_EQUIPMENT_ART.cube_charcoal.url,
-      ...Object.fromEntries(workshopBowls.map(({ id }) => [id, makingUrl(`bowl_empty_${id}.png`)])),
+      ...Object.fromEntries(workshopBowls.map(({ id }) => [id, atlasUrl(id)])),
     };
     const imageOf = node => node?.tag === "img" ? node : node?.children.map(imageOf).find(Boolean);
     for (const [id, url] of Object.entries(expected)) {

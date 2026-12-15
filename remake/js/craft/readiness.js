@@ -1,5 +1,6 @@
 // 操作に必要な現在の素材を待つ。別工程・全員の全表情は開始条件にしない。
-import { makingUrl, portraitInfo, bgUrl, faceIconUrl } from "../core/data.js";
+import { portraitInfo, bgUrl, faceIconUrl } from "../core/data.js";
+import { makingArtUrl } from "../core/making-art.js";
 import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
@@ -72,7 +73,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
       types.forEach(type => files.push(...Object.values(coalSpriteFiles(type))));
     }
     return [...new Set([
-      ...files.map(makingUrl),
+      ...files.map(makingArtUrl),
       ...verticalCraftAssetUrls(step),
       care && cs?.carePreviewLook !== "basket" && imgFileUrl(cs?.carePreviewLook === "counter"
         ? "ui/vertical-craft/craft-coal-hajime.webp" : "ui/vertical-craft/ui-stove-zoom.webp"),
@@ -94,7 +95,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
   }
   const people = cs?.audienceIds || (mode === "tournament" ? ["pakki", "sensu", "uezono", "dr_charcoal"] : ["hajime", "sumi"]);
   return [...new Set([
-    ...files.map(makingUrl),
+    ...files.map(makingArtUrl),
     scene && workerSceneUrl(scene),
     ...craftStepSkinUrls(care ? "care" : step),
     ...verticalCraftAssetUrls(step),

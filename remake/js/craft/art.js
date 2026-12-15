@@ -2,6 +2,7 @@
 // 素材ごとのキャンバス余白の差を気にせずレイアウトできる。煙・水・泡・熾きはコードで描く。
 import { clamp, el, lerp, rand } from "../core/util.js";
 import { DB, makingUrl } from "../core/data.js";
+import { makingArtwork } from "../core/making-art.js";
 import { rokuroArt, rokuroFamily, rokuroShape } from "../core/rokuro.js";
 import { usesFoil } from "./holes_logic.js";
 import { coalShape, coalTypes } from "./coals.js";
@@ -9,10 +10,8 @@ import { equipmentBaseArt, equipmentFinish } from "./equipment-style.js";
 
 /** 素材の中身（bbox）を幅 w px で置いたときの高さ */
 export function artHeight(name, w) {
-  const box = DB.manifest.makingBox?.[name];
-  if (!box) return w;
-  const [l, t, r, b, aspect] = box;
-  return ((w / (r - l)) / aspect) * (b - t);
+  const artwork = makingArtwork(name);
+  return artwork ? w * artwork.box[3] / artwork.box[2] : w;
 }
 
 /**
@@ -21,21 +20,18 @@ export function artHeight(name, w) {
  * opts.cropTop: 絵の上から何 px を切り落とすか（長いステムを見える分だけ使う等）
  */
 export function artImg(name, w, cls = "", { h = null, cropTop = 0 } = {}) {
-  const url = makingUrl(name);
-  const box = DB.manifest.makingBox?.[name];
-  if (!url || !box) return el(`div.art-missing${cls ? "." + cls : ""}`, { style: { width: `${w}px`, height: `${w}px` } });
-  const [l, t, r, b, aspect] = box;
-  const fullW = w / (r - l);
-  const natH = (fullW / aspect) * (b - t);
-  const sy = h ? h / natH : 1;
-  const fullH = (fullW / aspect) * sy;
+  const art = makingArtwork(name);
+  if (!art?.url) return el(`div.art-missing${cls ? "." + cls : ""}`, { style: { width: `${w}px`, height: `${w}px` } });
+  const { url, box: [x, y, width, height], size: [fullW, fullH] } = art;
+  const sx = w / width;
+  const sy = h ? h / height : sx;
   return el(`div.art${cls ? "." + cls : ""}`, {
     style: {
       width: `${w}px`,
-      height: `${(h || natH) - cropTop}px`,
+      height: `${height * sy - cropTop}px`,
       backgroundImage: `url("${url}")`,
-      backgroundSize: `${fullW}px ${fullH}px`,
-      backgroundPosition: `${-l * fullW}px ${-t * fullH - cropTop}px`,
+      backgroundSize: `${fullW * sx}px ${fullH * sy}px`,
+      backgroundPosition: `${-x * sx}px ${-y * sy - cropTop}px`,
     },
   });
 }
@@ -131,11 +127,10 @@ const BOWL_ART = {
   suyaki_hagal: { empty: "bowl_empty_clay.png", packed: p => `bowl_packed_clay_${p}.png`, standFraction: .36, rim: .18 },
 };
 
-// 雲窯は葉を載せた後も自分で挽いた器。Blender の画像での内縁の中心高・横半径・縦半径。
-const ROKURO_SIZE = 1254;
-const ROKURO_RIMS = { tsutsu: [373, 345, 260], wan: [369, 333, 252], hira: [371, 394, 260] };
-// ファンネル中央の突起。上端と裾の順に、投影した楕円の中心高・横半径。
-const ROKURO_SPOUTS = { tsutsu: [379, 116, 468, 167], wan: [374, 120, 460, 174], hira: [377, 119, 452, 172] };
+// 雲窯の回転見本の2コマ目。内縁と煙突を同じ320角のコマ内で測る。
+// 内縁は中心高・横半径・縦半径、煙突は上端と裾それぞれの中心高・横半径。
+const ROKURO_RIMS = { tsutsu: [67.61, 86.35, 42.02], wan: [65.29, 81.30, 39.56], hira: [75.61, 101.49, 49.39] };
+const ROKURO_SPOUTS = { tsutsu: [69.30, 28.86, 99.05, 41.79], wan: [67.00, 29.22, 94.98, 42.30], hira: [77.39, 30.51, 99.92, 44.17] };
 const LEAF_FILL = .98;
 
 function bowlArtSpec(id) {
@@ -143,19 +138,11 @@ function bowlArtSpec(id) {
   if (shape) {
     const family = rokuroFamily(id);
     const empty = rokuroArt(shape, family).cool;
-    const box = DB.manifest.makingBox?.[empty];
-    if (box) {
-      const [left, top, right, bottom] = box;
-      const [cy, rx, ry] = ROKURO_RIMS[shape];
-      const rim = (cy / ROKURO_SIZE - top) / (bottom - top);
-      const mouth = {
-        x: (.5 - left) / (right - left),
-        width: 2 * rx * LEAF_FILL / ROKURO_SIZE / (right - left),
-        height: 2 * ry * LEAF_FILL / ROKURO_SIZE / (bottom - top),
-      };
-      // 真上から描いた葉面だけを載せ、釉薬とファンネルの突起は各器の絵を見せる。
-      return { ...BOWL_ART.suyaki_hagal, empty, rim, mouth, phunnelShape: family === "phunnel" ? shape : null };
-    }
+    const [, top, width, height] = makingArtwork(empty).box;
+    const [cy, rx, ry] = ROKURO_RIMS[shape];
+    const rim = (cy - top) / height;
+    const mouth = { x: .5, width: 2 * rx * LEAF_FILL / width, height: 2 * ry * LEAF_FILL / height };
+    return { ...BOWL_ART.suyaki_hagal, empty, rim, mouth, phunnelShape: family === "phunnel" ? shape : null };
   }
   const item = DB.equipById[id];
   const spec = BOWL_ART[equipmentBaseArt(item) || id] || BOWL_ART.silicone_bowl;
