@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { newState } from "../js/core/state.js";
+import { recordVolkUmbrella } from "../js/chapters/ch3-progress.js";
 import { beginChapterThreeAftermath, completeChapterThreeAftermathScene,
   CH3_AFTERMATH_SCENES } from "../js/chapters/ch3-aftermath-progress.js";
 
@@ -36,7 +37,7 @@ async function harness(chapter, value) {
     readDialogues: async (file, ids) => Object.fromEntries(ids.map(id => [id, { lines: [] }])),
     // core/ui.js: the wait for the chapter's script (the comic loading screen for players) passes the result through.
     withSceneLoading: task => task, withChapterLoading: load => load(),
-    play: async () => ({}), syncTokyoVisits: () => {},
+    play: async () => ({}), syncTokyoVisits: () => {}, recordVolkUmbrella,
     tournamentProgress: () => value.flags._ch3_tournament,
     TOURNAMENT_STORY_STEPS: new Map(), MUKAI_DELIVERY_STEPS: [], CH3_STORY_DIALOGUE_FILES: {},
     CH3_SERVICE_IDS: ["ch3_ayatori_mukai_visit", "ch3_ayatori_mukai_served"],
@@ -121,7 +122,12 @@ async function harness(chapter, value) {
     }
     if (specifier === "./ch3-aftermath-progress.js") {
       const dep = new vm.SourceTextModule(readFileSync(depUrl, "utf8"), { context });
-      await dep.link(async () => synthetic(new URL("../js/core/tokyo-visits.js", import.meta.url), ["syncTokyoVisits"]));
+      await dep.link(async inner => {
+        const innerUrl = new URL(inner, depUrl);
+        if (inner === "./ch3-progress.js") return synthetic(innerUrl, ["recordVolkUmbrella"]);
+        if (inner === "../core/tokyo-visits.js") return synthetic(innerUrl, ["syncTokyoVisits"]);
+        throw new Error(`Unexpected ch3-aftermath-progress dependency: ${inner}`);
+      });
       return dep;
     }
     if (specifier === "./ch3-romance-entry.js") {
