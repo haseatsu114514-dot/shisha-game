@@ -356,7 +356,7 @@ PR226の14種の専用イラスト背景と極太ゴシック・斜め帯を `vn
    - R2 吸い出し・提供（温度合わせ）／R3 調整1回目／R4 調整2回目
    - 生放送レイヤー（`craft/broadcast.js`・旧版 #24/#20/#26）: 工程の頭でパッキーが前振り＋ライバルの進行実況、
      出来に応じてニコ動風のコメントが流れる。点数は作業台右上の SCORE（全モード共通・工程ごとに加算・結果表にも載る）に一本化（TH42）。文面は `remake/data/broadcast.json`
-   - 審査 → RESULT 10 COUNT（プチュン＝1位確定／パリン＝敗北）→ 千須の持ち点10一括投入
+   - 最終審査では千須の今回の票を伏せ、パッキーがボタンを押すと顔アイコンのルーレットが回る。優勝者で止まり、順位表に全票の内訳が出る。
    - **桜井式の審査（試作・SKR04）**: 設定の「シーシャ作りの版」で桜井版を選ぶと桜井式、リニューアル（既定）だといままでの審査（CRN16・`?craft=sakurai|renewal`。審査だけを確かめる時は `?vote=sakurai|classic`）。各回をその回の工程だけで決め、提供の回は審査員ごとに見る所が違い、吸い出し・調整の温度計に「攻めの帯」（+4）が出る。仕様は `docs/master_spec.md` の 2026-11-13 の節、検証は `remake/test/ch1_votes_sakurai.mjs`・`browser/ch1_vote_style.mjs`
    - 優勝: 表彰 → `ch1_tournament_after`（会場まで） → スミさんの祝福LIME → `ch1_tournament_after`（閉店後のtonariの祝杯・採点表の走り書き） → なるのLIME・「???」の記録LIME → `ch1_naru_promise` → 採点表を気にし始める章末 → 90年代風の次回予告 → 第1章クリア
    - 敗北: `ch1_tournament_defeat` → GAME OVER（大会の頭から再挑戦／タイトルへ）
@@ -462,7 +462,7 @@ node --experimental-vm-modules remake/test/data_loading.mjs # 接続数・通信
 
 テスト用フック: `window.__remake`（state参照・ミニゲーム自動解決）。
 開発用ジャンプ: ブラウザのコンソールで `__remake.dev.tournament()`（大会当日から）／`__remake.dev.drill("heat")`（ドリル単体）。※今のセーブを上書きする。UIの見た目を変えても壊れないよう、
-大会のショー演出（2026-11-20・[要望台帳](../docs/owner_requests.md) の TSH。第2〜4章の結果発表と合間の会話にも同じ10カウント・大見出し・紙吹雪・アイキャッチ）は、試合を進めずに見られる: コンソールで `__remake.dev.show("vote-2")`（中間投票。`vote-1`〜`vote-3`）／`("count")`・`("count-lose")`（結果発表のカウント）／`("final")`（最後の投票）／`("champion")`・`("lose")`（大見出しと順位表）／`("interval")`（合間のアイキャッチと中継の枠）／`("result")`・`("result-lose")`（カウントから順位表まで通し）。※今のセーブを上書きする。部品は `js/craft/tournament-show.js`・`css/tournament-show.css`（票が入る進行 `voteCeremony`・第2〜4章の板用 `contestCeremony`・中継の枠 `liveFrame`・アイキャッチ `eyecatch`・大見出しは `craft/result.js` の `resultSplash`）。自動操作・会話の早送り・「動きを減らす」では動かさない。
+大会のショー演出（2026-11-20・[要望台帳](../docs/owner_requests.md) の TSH。第2〜4章の結果発表と合間の会話にも同じルーレット・大見出し・紙吹雪・アイキャッチ）は、試合を進めずに見られる: コンソールで `__remake.dev.show("vote-2")`（中間投票。`vote-1`〜`vote-3`）／`("roulette")`・`("roulette-lose")`（最終開票と優勝者のルーレット）／`("champion")`・`("lose")`（大見出しと順位表）／`("interval")`（合間のアイキャッチと中継の枠）／`("result")`・`("result-lose")`（最終開票から順位表まで通し）。※今のセーブを上書きする。部品は `js/craft/tournament-show.js`・`css/tournament-show.css`（票が入る進行 `voteCeremony`・第2〜4章の板用 `contestCeremony`・中継の枠 `liveFrame`・アイキャッチ `eyecatch`・大見出しは `craft/result.js` の `resultSplash`）。自動操作・会話の早送り・「動きを減らす」では動かさない。
 テストはこのフックと `data-test` 属性だけに依存する。
 
 穴あけテンプレートの追加は `js/craft/holes_templates.js` の `HOLE_TEMPLATES` にID・表示名・各リングの穴数・短い説明を登録する。交流で解放する種類は `unlockFlag` を付け、実際のイベントで既存の `state.flags` にそのフラグを立てる。未解放の種類は選択に出さず、一台の開始時に選べる種類を確定する。「外周24穴」（`_hole_outer24_unlocked`）は、スミさんの授業 M-W2 の `unlocks` で立てる（`lesson_sumi_four` の末尾で外周の配置を教わる。習得済みの旧セーブは読み込み時に立つ）。0穴のリングはプレビューの穴・プレイ対象から除外され、結果は選んだテンプレートIDと実際に開いた穴数・配置を持つ。

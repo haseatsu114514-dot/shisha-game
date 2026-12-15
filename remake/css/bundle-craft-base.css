@@ -758,58 +758,12 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 .sd-row { display: flex; align-items: center; gap: 12px; animation: choice-in 0.4s var(--ease-out) backwards; animation-delay: calc(var(--i) * 0.12s); }
 .sd-row.me .sd-name { color: var(--neon-amber); }
 .sd-rank { width: 28px; font-size: 24px; font-weight: 800; color: #fff; }
-.sd-face, .nc-face, .rt-face, .rc-face { width: 38px; height: 38px; border-radius: 50%; image-rendering: pixelated; background: #111; object-fit: cover; }
-.ph.sd-face, .ph.nc-face, .ph.rt-face, .ph.rc-face { display: grid; place-items: center; background: var(--neon-amber); color: #000; font-weight: 800; }
+.sd-face, .rt-face { width: 38px; height: 38px; border-radius: 50%; image-rendering: pixelated; background: #111; object-fit: cover; }
+.ph.sd-face, .ph.rt-face { display: grid; place-items: center; background: var(--neon-amber); color: #000; font-weight: 800; }
 .sd-name { width: 90px; font-weight: 700; }
 .sd-bar { flex: 1; height: 12px; background: rgba(255, 255, 255, 0.1); border-radius: 6px; overflow: hidden; }
 .sd-bar b { display: block; height: 100%; background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan)); }
 .sd-feed { margin-top: 16px; font-size: 16px; color: #ffd6ec; display: flex; flex-direction: column; gap: 4px; }
-
-/* ---------------------------------------------------------------- RESULT 10 COUNT */
-.count-screen { position: absolute; inset: 0; background: #000; overflow: hidden; pointer-events: none; }
-.rc-title { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 22px; letter-spacing: 0.8em; color: rgba(255, 255, 255, 0.5); }
-.count-screen .rc-title { position: absolute; }
-.rc-num { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: var(--font); font-weight: 800; font-size: 220px; color: #fff; text-shadow: 0 0 40px rgba(255, 255, 255, 0.6); }
-.rc-cut { position: absolute; padding: 8px 18px; font-size: 22px; font-weight: 700; color: #000; background: var(--neon-amber); transform: rotate(var(--r)); animation: cut-flash 0.9s ease-out forwards; }
-@keyframes cut-flash { 0% { opacity: 0; transform: rotate(var(--r)) scale(1.4); } 20% { opacity: 1; transform: rotate(var(--r)) scale(1); } 100% { opacity: 0; } }
-.rc-pray { position: absolute; left: 0; right: 0; bottom: 50px; display: flex; justify-content: center; gap: 26px; }
-.rc-card { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: #bbb; }
-.rc-card.me { color: var(--neon-amber); }
-.rc-shisha { width: 24px; height: 40px; border-radius: 12px 12px 4px 4px; box-shadow: 0 0 14px currentColor; }
-.rc-crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 4px); }
-.count-screen.almost { animation: almost 0.5s ease-in-out; }
-@keyframes almost { 50% { transform: scaleY(0.2); filter: brightness(2); } }
-.count-screen.puchun { animation: puchun 0.6s var(--ease-snap) forwards; }
-@keyframes puchun { 0% { transform: none; } 50% { transform: scaleY(0.004) scaleX(1); filter: brightness(4); } 100% { transform: scaleY(0.004) scaleX(0); filter: brightness(4); } }
-.count-screen.smoke-white { animation: none; transform: none; background: radial-gradient(circle, #fff 0%, #eee 40%, #bbb 100%); transition: background 0.6s; }
-.count-screen.smoke-white > * { opacity: 0; }
-.count-screen.crack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 48%, rgba(255, 255, 255, 0.9) 49%, transparent 50%), linear-gradient(65deg, transparent 40%, rgba(255, 255, 255, 0.7) 41%, transparent 42%), linear-gradient(160deg, transparent 58%, rgba(255, 255, 255, 0.8) 59%, transparent 60%); }
-.count-screen.parin::before { content: ""; position: absolute; inset: 0; background: conic-gradient(from 20deg at 50% 45%, rgba(255, 255, 255, 0.4) 0 2deg, transparent 2deg 30deg, rgba(255, 255, 255, 0.3) 30deg 32deg, transparent 32deg 80deg, rgba(255, 255, 255, 0.4) 80deg 82deg, transparent 82deg 140deg, rgba(255, 255, 255, 0.3) 140deg 142deg, transparent 142deg 220deg, rgba(255, 255, 255, 0.4) 220deg 222deg, transparent 222deg 300deg, rgba(255, 255, 255, 0.3) 300deg 302deg, transparent 302deg); z-index: 3; }
-.count-screen.smoke-black::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, rgba(30, 30, 30, 0.95), #000 70%); animation: fade-in 1s ease forwards; z-index: 4; }
-@keyframes fade-in { from { opacity: 0; } }
-.rc-over { position: absolute; left: 0; right: 0; top: 44%; text-align: center; font-size: 72px; font-weight: 800; color: #ff4a4a; text-shadow: 0 0 30px #f00; z-index: 5; animation: rc-pop 0.5s var(--ease-out); }
-
-/* ---------------------------------------------------------------- 千須カットイン */
-.sui-cut { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(0, 0, 0, 0.9); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
-.sui-cut.show { opacity: 1; }
-.sui-cut.out { opacity: 0; }
-.nc-title { font-size: 22px; letter-spacing: 0.4em; color: var(--neon-cyan); }
-.nc-bars { display: flex; flex-direction: column; gap: 10px; width: 760px; }
-.nc-row { display: flex; align-items: center; gap: 12px; transition: order 0.1s; }
-.nc-row.me .nc-name { color: var(--neon-amber); }
-.nc-name { width: 90px; font-weight: 700; font-size: 18px; }
-.nc-bar { flex: 1; height: 22px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.nc-bar b { display: block; height: 100%; background: linear-gradient(90deg, #3a6aff, var(--neon-cyan)); transition: width 1.4s var(--ease-out); }
-.nc-row.me .nc-bar b { background: linear-gradient(90deg, var(--neon-pink), var(--neon-amber)); }
-.nc-pt { width: 40px; font-family: var(--font); font-size: 22px; text-align: right; }
-.nc-cut { display: flex; align-items: center; gap: 18px; padding: 14px 40px; background: linear-gradient(100deg, rgba(255, 194, 74, 0.95), rgba(255, 120, 60, 0.9)); color: #000; clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%); transform: translateX(120%); transition: transform 0.45s var(--ease-snap); }
-.nc-cut.show { transform: none; }
-.nc-cut-face { width: 64px; height: 64px; border-radius: 50%; image-rendering: pixelated; background: #000; }
-.nc-cut small { font-size: 14px; letter-spacing: 0.2em; }
-.nc-cut b { display: block; font-size: 30px; letter-spacing: 0.1em; }
-.nc-cut-pt { font-size: 18px; font-weight: 700; }
-.confetti { position: absolute; top: -20px; width: 10px; height: 16px; animation: confetti 2.8s ease-in forwards; }
-@keyframes confetti { to { transform: translate(var(--x), 780px) rotate(var(--r)); } }
 
 /* ---------------------------------------------------------------- 最終順位表 */
 .result-table { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: radial-gradient(ellipse at 50% 30%, rgba(56, 240, 255, 0.08), transparent 60%), rgba(0, 0, 0, 0.9); }

@@ -202,8 +202,8 @@ export function detectState(own = [], vertical = document.documentElement.datase
         (active && table && (!dialog || table.querySelector("dialog.review[open]")))) {
       return { kind: "scene", name: "tournamentResult" };
     }
-    const show = overlays.some(node => node.matches(".ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final"));
-    const board = screen?.querySelector(":scope > :is(.count-screen.ts-count, .ch2-contest:has(> .ch2-contest-board)):not(.done)");
+    const show = overlays.some(node => node.matches(".ts-eyecatch, .round-cut, .entrance, .standings.tournament-board"));
+    const board = screen?.querySelector(":scope > .ch2-contest:has(> .ch2-contest-board):not(.done)");
     const exhibition = screen?.querySelector(':scope > :is([data-test="ch5-second-cup"], [data-test="ch5-match"]:has(> .tournament-result-details)):not(.done)');
     if (!dialog && (show || (active && (board || exhibition)))) return { kind: "scene", name: "tournament" };
   }

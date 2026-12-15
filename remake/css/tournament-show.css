@@ -137,79 +137,6 @@
 .standings .sd-rows { display: flex; flex-direction: column; }
 .standings .sd-points { transition: transform .2s; }
 
-/* ================================================================ 結果発表のカウント（出場者4人が左右に立ち、光が巡る） */
-.count-screen.ts-count { background: #0a0612 url('../img/ui/continue/backdrop_stage.webp') center / cover no-repeat; }
-.count-screen.ts-count::before { width: 900px; opacity: .8; }
-.count-screen.ts-count > :not(.ts-lights) { z-index: 1; }
-.count-screen.ts-count .tournament-heading h1 { font-size: 46px; background: var(--ts-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
-  text-shadow: none; filter: drop-shadow(0 3px 0 #1a0f24) drop-shadow(0 0 18px #f6d68e55); }
-/* 斜体の数字は傾いた分だけ右に寄って見える。少し左へ戻して輪の中央にそろえる（TSH09） */
-.count-screen.ts-count .rc-num { top: 50%; margin-left: -.05em; font-size: 176px; background: var(--ts-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
-  text-shadow: none; filter: drop-shadow(0 5px 0 #3b2405) drop-shadow(0 0 34px #f6d68e88); padding: 0 .1em; }
-/* 外側の細い輪と光は影で描く（輪の枠からはみ出す要素を作らない） */
-.count-screen.ts-count .rc-ring { top: 50%; width: 320px; height: 320px; border-radius: 50%;
-  box-shadow: 0 0 0 25px #150d2255, 0 0 0 26px #e3bd6e66, 0 0 70px 26px #f6d68e33, inset 0 0 50px #f6d68e22; }
-/* 数字が進むたびに広がる光の輪 */
-.rc-pulse { position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px 0 0 -160px; border-radius: 50%; pointer-events: none; }
-.rc-num.pop ~ .rc-pray, .rc-num.pop { will-change: transform; }
-.count-screen.ts-count[data-count] .rc-pulse { animation: rc-pulse .6s ease-out; }
-.count-screen.ts-count[data-count="9"] .rc-pulse, .count-screen.ts-count[data-count="7"] .rc-pulse, .count-screen.ts-count[data-count="5"] .rc-pulse,
-.count-screen.ts-count[data-count="3"] .rc-pulse, .count-screen.ts-count[data-count="1"] .rc-pulse { animation-name: rc-pulse-b; }
-@keyframes rc-pulse { from { box-shadow: 0 0 0 0 #f6d68ecc, 0 0 40px #f6d68e88; opacity: 1; } to { box-shadow: 0 0 0 120px #f6d68e00, 0 0 40px #f6d68e00; opacity: 0; } }
-@keyframes rc-pulse-b { from { box-shadow: 0 0 0 0 #f6d68ecc, 0 0 40px #f6d68e88; opacity: 1; } to { box-shadow: 0 0 0 120px #f6d68e00, 0 0 40px #f6d68e00; opacity: 0; } }
-/* 残り3からは、画面の縁が鼓動に合わせて赤く脈打つ（::after は割れ・暗転の演出が使うので、専用の要素に置く） */
-.rc-heart { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 140px 30px #d8304f66; }
-.count-screen.ts-count:is([data-count="3"], [data-count="2"], [data-count="1"], [data-count="0"]) .rc-heart { animation: rc-heart .62s ease-out infinite; }
-.count-screen.ts-count:is(.puchun, .parin, .smoke-white, .smoke-black) .rc-heart { animation: none; opacity: 0; }
-@keyframes rc-heart { 0% { opacity: 1; } 100% { opacity: .15; } }
-/* 割れ（パリン）の線は画面いっぱいに。土台の光の揺れ（::before の幅・傾き）を引き継がない */
-.count-screen.ts-count.parin::before { left: 0; top: 0; width: 100%; height: 100%; transform: none; animation: none; opacity: 1; z-index: 4; }
-.count-screen.ts-count.smoke-black::after { z-index: 5; }
-.count-screen.ts-count .rc-pray { inset: 0; bottom: auto; display: block; height: 100%; }
-.count-screen.ts-count .rc-card { position: absolute; top: 226px; width: 196px; height: 330px; padding: 0; display: block; overflow: hidden; gap: 0;
-  border: 1px solid #5a4475; border-radius: 14px; background: #1a1028; box-shadow: 0 16px 40px #000c; animation: none;
-  filter: brightness(.42) saturate(.55); transform: translateY(8px); transition: filter .18s ease-out, transform .22s cubic-bezier(.2, .9, .3, 1), box-shadow .2s, border-color .2s; }
-.count-screen.ts-count .rc-card:nth-child(1) { left: calc(50% - 600px); }
-.count-screen.ts-count .rc-card:nth-child(2) { left: calc(50% - 392px); }
-.count-screen.ts-count .rc-card:nth-child(3) { left: calc(50% + 196px); }
-.count-screen.ts-count .rc-card:nth-child(4) { left: calc(50% + 404px); }
-.count-screen.ts-count .rc-card .rc-bust { position: absolute; inset: 0; width: 100%; height: 100%; background: linear-gradient(180deg, #4a2f6e, #1a1028 78%); }
-.count-screen.ts-count .rc-card .rc-bust::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 52%, #120a1ce8 88%); }
-.count-screen.ts-count .rc-card > span:last-child { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-family: "Suien Name", serif; font-size: 22px; font-weight: 700; color: #f6f1fa;
-  text-shadow: 0 2px 6px #000; }
-.count-screen.ts-count .rc-card .rc-shisha { position: absolute; left: 22px; right: 22px; bottom: 9px; width: auto; height: 4px; border-radius: 2px; }
-.count-screen.ts-count .rc-card.me { border-color: #e3bd6e; }
-.count-screen.ts-count .rc-card.me > span:last-child { color: #ffe2a6; }
-.count-screen.ts-count .rc-card.spot { filter: none; transform: translateY(0) scale(1.03); border-color: #f6d68e;
-  box-shadow: 0 0 0 2px #f6d68e88, 0 0 44px #f6d68e66, 0 18px 44px #000c; }
-/* 札の中に差す光（札からはみ出す要素は作らない） */
-.count-screen.ts-count .rc-card.spot::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 76%; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, #fff3d655, transparent 84%); clip-path: polygon(34% 0, 66% 0, 130% 100%, -30% 100%); mix-blend-mode: screen; }
-.count-screen.ts-count .rc-cut { z-index: 2; background: #1c142df0; border: 1px solid #e3bd6e88; border-left: 4px solid #f6d68e; color: #fff6dc; }
-.count-screen.ts-count.smoke-white > * { opacity: 0; }
-
-/* ================================================================ 最後の投票（千須カットイン） */
-.sui-cut.ts-final { pointer-events: auto; }
-.sui-cut.ts-final > :not(.ts-lights, .nc-rays) { z-index: 1; }
-.sui-cut.ts-final .tournament-heading h1 { background: var(--ts-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 3px 0 #2a1638) drop-shadow(0 0 18px #f6d68e44); }
-.sui-cut.ts-final .nc-row[data-rank="1"], .sui-cut.ts-final .nc-row.lead { filter: drop-shadow(0 0 12px #f6d68e77); }
-.sui-cut.ts-final .nc-row { transition: filter .2s; }
-.sui-cut.ts-final.ts-voting .vote-stack > b, .sui-cut.ts-final .nc-bar b { transition: width .34s cubic-bezier(.2, .9, .3, 1.2); }
-/* 最後の回の票を入れる審査員の札（票の出どころ）。千須のカットインが入る前に退く */
-.nc-callers { position: absolute; right: 60px; top: 150px; width: 350px; display: flex; flex-direction: column; gap: 14px; transition: opacity .3s, transform .3s; }
-.nc-callers.out { opacity: 0; transform: translateX(40px); }
-.nc-caller { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto; align-items: center; column-gap: 16px; padding: 12px 18px; min-height: 88px; }
-.nc-caller .judge-face { grid-row: auto; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--c); }
-.nc-caller b { font-family: "Suien Name", serif; font-size: 26px; font-weight: 700; color: #f6f1fa; }
-.nc-caller .judge-pips { display: none; }
-.sui-cut.ts-final .nc-cut-pt strong { display: inline-block; }
-.sui-cut.ts-final.cutting .nc-cut-pt strong { animation: ts-last-point .5s cubic-bezier(.2, 1.5, .3, 1) both; }
-@keyframes ts-last-point { from { transform: scale(3); opacity: 0; } }
-.sui-cut.ts-final .nc-row.me .nc-bar b { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000)); }
-.sui-cut.ts-final .nc-stamp { left: 36%; top: 80%; border-color: #f6d68e; color: #2a1638; background: linear-gradient(180deg, #fffaf0, #f6d68e 55%, #c9973a); text-shadow: none;
-  box-shadow: 0 0 0 3px #6b4a12, 0 0 70px #f6d68eaa, 0 12px 30px #000b; }
-
 /* ================================================================ 結果の大見出し（優勝は冠・後光・紙吹雪） */
 .ts-splash { position: absolute; inset: 0; z-index: 14; overflow: hidden; pointer-events: auto; cursor: pointer; outline: 0; opacity: 0; transition: opacity .3s ease;
   background: radial-gradient(ellipse 70% 60% at 50% 42%, #2a1840b3, #0d0716e6 70%), url('../img/ui/tournament-show/backdrop.webp') center / cover no-repeat, #0d0716; }
@@ -463,7 +390,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 @media (prefers-reduced-motion: reduce) {
   .ts-beam, .ts-dust, .ts-halo, .ts-plus, .ts-rankup, .ts-confetti i, .ts-burst b { animation: none !important; }
   .ts-dust, .ts-confetti, .ts-burst, .ts-plus, .ts-rankup, .ts-token { display: none; }
-  .count-screen.ts-count .rc-card, .ts-splash, .ts-splash *, .rc-pulse, .rc-heart { animation: none !important; transition: none !important; }
+  .ts-splash, .ts-splash * { animation: none !important; transition: none !important; }
   .ts-vote-late, .judge-chip, .ts-sting-band, .ts-sting-copy { transition: none !important; }
   .ts-live-bug, .ts-live-rank { animation: none !important; }
 }

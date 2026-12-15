@@ -35,7 +35,7 @@ const STEPS = [setup, stepMix, stepPack, runHoles, stepPlace, runHeat, stepSteam
   runPull, cs => runCare(cs, { round: 1 }), cs => runCare(cs, { round: 2 })];
 const STEP_IDS = ["setup", "mix", "pack", "foil", "place", "coalfire", "steam", "steam", "pull", "adjust", "adjust"];
 
-export async function runChapterFourCraft({ isCurrent, menuButton }) {
+export async function runChapterFourCraft({ isCurrent, menuButton, onFinalVotes }) {
   const owner = state;
   const live = () => state === owner && isCurrent();
   const requireCurrent = () => { if (!live()) throw new DOMException("World tournament owner changed", "AbortError"); };
@@ -151,7 +151,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     if (prepStandings) { await showChapterFourStandings(prepStandings, { before: {} }); requireCurrent(); }
     if (p.voted > 1 && p.voted > votedBefore && !p.result && !p.finalOnly) { await showChapterFourStandings(p, { before: votesBefore }); requireCurrent(); }
     // 最後の票は結果の画面が見せる。その出発点（最後の回を入れる前の票）を、この場の結果表示へ渡す（保存はしない）。
-    else if (p.voted > votedBefore && p.result) lastVotesBefore = votesBefore;
+    else if (p.voted > votedBefore && p.result && !p.result.failure) onFinalVotes?.(votesBefore);
   }
   requireCurrent();
   // 結果発表前の掛け合い（#3060）。最後の票の画面の前に一度だけ読み、既読は制作保存に残す。
@@ -164,13 +164,4 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
   clearComments();
   retireScreen();
   return chapterFourMatch(state).result;
-}
-
-// この場で最後の票を入れた時だけ残る、入れる前の票（結果の画面の「票が入る進行」の出発点）。LOAD 後の再表示では空。
-let lastVotesBefore = null;
-/** 結果の画面が一度だけ受け取る。 */
-export function takeChapterFourLastVotes() {
-  const votes = lastVotesBefore;
-  lastVotesBefore = null;
-  return votes;
 }

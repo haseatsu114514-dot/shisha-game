@@ -32,7 +32,7 @@ const sceneUrl = name => `../assets/backgrounds/${name}.png`;
 
 async function harness({ step = 0, paid = true, revealed = true, snapshot = null, hold = null, phase = "tournament" } = {}) {
   const modules = new Map(), synthetic = new Map(), memory = new Map();
-  const events = [], writes = [], money = [], awards = [], cutins = [];
+  const events = [], writes = [], money = [], awards = [], reveals = [];
   let core, data, screen, background = "title-background", titlePresent = true;
   let holdReached, releaseHold, heldOnce = false;
   const held = new Promise(resolve => { holdReached = resolve; });
@@ -106,7 +106,7 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
     gainStat: (stat, amount) => {
       awards.push({ stat, amount }); current().stats[stat] += amount; observe("ability", { stat, amount });
     },
-    sensuCutin: async rank => { cutins.push(rank); observe("cutin", { rank }); await pause("cutin"); },
+    showCh1VoteResult: async rank => { reveals.push(rank); observe("vote-reveal", { rank }); await pause("vote-reveal"); return true; },
     sceneMoment: async () => {}, // 章の要所の一度きりの演出（#2688 A6）。見た目だけなので進行には関わらない
     // #4035 D3: 大会の通知は共通受信箱（deliverLimeMessage + openLime）で届く。
     // 実物と同じく、届けた項目を受信箱へ積んで返し、読む側は現在の所有者の箱にある項目だけを完了にする。
@@ -197,7 +197,7 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
   const before = copy(current());
   events.length = writes.length = 0;
   const run = () => chapter.namespace.resumeGame();
-  return { core, current, run, before, events, writes, money, awards, cutins,
+  return { core, current, run, before, events, writes, money, awards, reveals,
     memory, screen: () => screen, titlePresent: () => titlePresent, held, release: () => releaseHold(),
     loadOther: () => { const loaded = core.loadFromSlot(OTHER_SLOT); assert(loaded); return loaded; } };
 }
@@ -232,10 +232,10 @@ async function checkRun(h) {
   ];
   assert.deepEqual(h.awards, remaining, "only still-pending chapter ability checkpoints execute");
   assert.deepEqual(copy(h.current().stats), { technique: 10, sense: 10, guts: 11, charm: 10, insight: 11 });
-  assert.deepEqual(h.cutins, initial.revealed ? [] : [1]);
+  assert.deepEqual(h.reveals, initial.revealed ? [] : [1]);
   assert.equal(h.events[0].kind, "clear-screen", "remove the title before revealing or restoring any chapter scene");
   for (let step = initial.step; step < sceneNames.length; step++) {
-    const events = h.events.filter(event => event.step === step && !["clear-screen", "hud-hidden", "continue-history-cleared", "money", "cutin"].includes(event.kind));
+    const events = h.events.filter(event => event.step === step && !["clear-screen", "hud-hidden", "continue-history-cleared", "money", "vote-reveal"].includes(event.kind));
     const restored = events.find(event => event.kind === "background" && event.background === sceneUrl(sceneNames[step]));
     assert(restored, `saved victory step ${step} must establish its canonical background`);
     const visible = events.filter(event => ["dialogue", "phone", "ability"].includes(event.kind) && event.id !== "ch1_tournament_reveal");
@@ -315,7 +315,7 @@ const raceCases = [
   ...[4, 9].map(step => ({ name: `background-before-reward-${step}`, step, hold: { kind: "background", step } })),
   ...[1, 5].map(step => ({ name: `phone-${step}`, step, hold: { kind: "phone", step } })),
   ...[0, 2, 6, 7, 8, 10].map(step => ({ name: `dialogue-${step}`, step, hold: { kind: "dialogue", step } })),
-  { name: "reveal-cutin", revealed: false, hold: { kind: "cutin" } },
+  { name: "vote-reveal", revealed: false, hold: { kind: "vote-reveal" } },
   { name: "reveal-dialogue", revealed: false, hold: { kind: "dialogue", id: "ch1_tournament_reveal" } },
   { name: "deferred-night-completion", step: 10, hold: { kind: "deferred-nights" } },
   { name: "banner-completion", step: 10, hold: { kind: "banners-idle" } },
@@ -334,7 +334,7 @@ for (const scenario of raceCases) {
     assert.equal(loadedOwner.slot, 1);
     assert.equal(loadedOwner.money, 12345);
     const eventsBefore = h.events.length, writesBefore = h.writes.length;
-    const moneyBefore = h.money.length, awardsBefore = h.awards.length, cutinsBefore = h.cutins.length;
+    const moneyBefore = h.money.length, awardsBefore = h.awards.length, revealsBefore = h.reveals.length;
     const storageBefore = [...h.memory.entries()];
     h.release();
     const error = await pending;
@@ -345,7 +345,7 @@ for (const scenario of raceCases) {
     assert.equal(h.writes.length, writesBefore, "no abandoned continuation may save over the new AUTO");
     assert.equal(h.money.length, moneyBefore, "no abandoned continuation may pay a prize");
     assert.equal(h.awards.length, awardsBefore, "no abandoned continuation may award a pending ability");
-    assert.equal(h.cutins.length, cutinsBefore, "no abandoned continuation may start another reveal");
+    assert.equal(h.reveals.length, revealsBefore, "no abandoned continuation may start another reveal");
     assert.deepEqual([...h.memory.entries()], storageBefore, "AUTO and both manual SAVE slots remain unchanged after release");
     assert.equal(error, null, `owner cancellation should return without starting stale controlled ports: ${error?.message}`);
   } catch (error) {

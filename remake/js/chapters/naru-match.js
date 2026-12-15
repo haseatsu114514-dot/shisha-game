@@ -29,16 +29,20 @@ export function judgeNaruMatch(cs, shisha = null) {
   return { result, score, heat, served, failed: false };
 }
 
-// 講評の組み立て。共通の頭 → 勝敗 → 熱 → 提供 → なるの反応と退店 → スミの締め。
-export function naruMatchReviewLines(dialogue, match) {
+// 吸い比べと講評を先に読み、判定演出を挟んでからスミの結論と二人の反応を読む。
+export function naruMatchReview(dialogue, match) {
   const b = dialogue?.branches || {};
   const pick = (key) => b[key] || [];
-  return [
-    ...pick(match.failed ? "open_failed" : "open"),
-    ...pick(`heat_${match.heat}`),
-    ...(match.failed ? [] : pick(`served_${match.served}`)),
-    ...pick(`result_${match.result}`),
-    ...pick(`naru_${match.result}`),
-    ...(dialogue?.lines || []),
-  ];
+  return {
+    tasting: [
+      ...pick(match.failed ? "open_failed" : "open"),
+      ...pick(`heat_${match.heat}`),
+      ...(match.failed ? [] : pick(`served_${match.served}`)),
+    ],
+    verdict: [
+      ...pick(`result_${match.result}`),
+      ...pick(`naru_${match.result}`),
+      ...(dialogue?.lines || []),
+    ],
+  };
 }

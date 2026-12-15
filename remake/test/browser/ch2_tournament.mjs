@@ -566,15 +566,19 @@ await suite('ch2-tournament',async check=>{
     assert.notDeepEqual(expected.before,expected.after);
     const board=page.locator(t(final?'result':'votes')),next=page.locator(t('continue'));
     await board.waitFor();
-    assert.equal(await board.getAttribute('data-ceremony'),'running');
-    assert.deepEqual(await contestPoints(page),expected.before,'The board starts from the points before this round');
-    assert.equal(await next.isDisabled(),true,'The action is locked while the votes are being cast');
-    assert(await board.locator('.ch2-contest-reason.ts-wait').count()>0,'The explanation waits for the votes');
-    if(final)assert.equal(await board.locator('.ch2-contest-description.ts-wait').count(),1,'The final rank is not told before the votes arrive');
-    await page.locator('.judge-chip.ts-casting').first().waitFor();
-    await page.waitForTimeout(700);
-    await board.locator('.ch2-contest-header h1').click();
-    await board.and(page.locator('[data-ceremony="done"]')).waitFor({timeout:1000});
+    if(final){
+      assert.equal(await board.getAttribute('data-ceremony'),'done','Loading a finished contest opens the completed board');
+      assert.equal(await page.locator('[data-test="vote-roulette"], [data-test="sealed-ballot"]').count(),0);
+    }else{
+      assert.equal(await board.getAttribute('data-ceremony'),'running');
+      assert.deepEqual(await contestPoints(page),expected.before,'The board starts from the points before this round');
+      assert.equal(await next.isDisabled(),true,'The action is locked while the votes are being cast');
+      assert(await board.locator('.ch2-contest-reason.ts-wait').count()>0,'The explanation waits for the votes');
+      await page.locator('.judge-chip.ts-casting').first().waitFor();
+      await page.waitForTimeout(700);
+      await board.locator('.ch2-contest-header h1').click();
+      await board.and(page.locator('[data-ceremony="done"]')).waitFor({timeout:1000});
+    }
     assert.deepEqual(await contestPoints(page),expected.after);
     assert.equal(await page.locator('.ts-token, .judge-chip.ts-casting, .ts-wait').count(),0,'No ceremony leftovers');
     if(final){
@@ -597,10 +601,10 @@ await suite('ch2-tournament',async check=>{
     await page.screenshot({path:`${process.env.ARTIFACT_DIR||'.codex/artifacts/remake-browser'}/ch2-vote-ceremony-${final?'result':'votes'}.png`});
   });
 
-  // 結果発表（TSH10）: その場で結果が出た時だけ、板の前に10カウント、票が出そろった後に大見出し。開き直した時は流さない。
-  await check('result-reveal-plays-once-countdown-board-and-splash',async page=>{
+  // 結果発表（TSH10）: その場で結果が出た時だけ、最後の審査員を伏せてルーレット、票が出そろった後に大見出し。開き直した時は流さない。
+  await check('result-reveal-plays-once-roulette-board-and-splash',async page=>{
     await seed(page,{stage:'entry',auto:null});await page.locator(t('entry')).waitFor();
-    const rank=await page.evaluate(async()=>{
+    const {rank,winner}=await page.evaluate(async()=>{
       const core=await import('./js/core/state.js');
       const model=await import('./js/chapters/ch2-tournament-state.js');
       (await import('./js/vn/engine.js')).vnTest.turbo=false;
@@ -610,12 +614,15 @@ await suite('ch2-tournament',async check=>{
       for(let round=0;round<4;round++)model.castVotes(p,round,40);
       p.step=11;const result=model.recordResult(core.state,40);p.stage='tasting';core.save();
       void (await import('./js/chapters/ch2-tournament.js')).runChapterTwoTournament();
-      return result.rank;
+      return {rank:result.rank,winner:result.rows[0].id};
     });
     assert.notEqual(rank,1);
-    await page.locator('[data-test="result-count"]').waitFor();
-    assert.equal(await page.locator('.rc-card').count(),4);
-    assert.equal(await page.locator('.rc-card').last().getAttribute('data-id'),'hajime','はじめは右端（光が最後に巡る位置）');
+    await page.locator('[data-test="sealed-ballot"]').waitFor();
+    const roulette=page.locator('[data-test="vote-roulette"]');
+    await roulette.waitFor({timeout:20000});
+    assert.equal(await roulette.locator('.vr-candidate').count(),4);
+    await roulette.locator('.vr-cell.is-winner').first().waitFor({state:'attached'});
+    assert.equal(await roulette.locator('.vr-cell.is-winner').first().getAttribute('data-id'),winner);
     const board=page.locator(t('result'));
     await board.waitFor({timeout:20000});
     await board.and(page.locator('[data-ceremony="done"]')).waitFor({timeout:15000});
@@ -625,11 +632,11 @@ await suite('ch2-tournament',async check=>{
     assert.equal(await splash.locator('h2').textContent(),`${rank}位`);
     await splash.click();await splash.waitFor({state:'detached'});
     await page.locator(t('continue')).and(page.locator(':focus')).waitFor();
-    // 開き直し（LOAD後の再表示と同じ）: 10カウントと大見出しは流さず、板だけ
+    // 開き直し（LOAD後の再表示と同じ）: ルーレットと大見出しは流さず、板だけ
     await page.evaluate(async()=>{void (await import('./js/chapters/ch2-tournament.js')).runChapterTwoTournament();});
     await board.waitFor();
     await page.waitForTimeout(1500);
-    assert.equal(await page.locator('[data-test="result-count"], [data-test="result-splash"]').count(),0,'Countdown and splash play only when the result is decided here');
+    assert.equal(await page.locator('[data-test="vote-roulette"], [data-test="result-splash"]').count(),0,'Roulette and splash play only when the result is decided here');
   });
 
   await check('vote-reason-low-holes-uses-actual-step-label',async page=>{

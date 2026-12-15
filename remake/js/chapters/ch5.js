@@ -1,7 +1,7 @@
 // 第5章・機械仕掛けの神。帰郷後のプロローグ→自由行動→日程→試合当日→後日談→フィナーレまでを、場面単位で保存する。
 // 状態遷移は ch5-progress.js。ここは表示と再生だけを持つ。
 import { playDuel } from "./battle-versus.js";
-import { DB, bgUrl } from "../core/data.js";
+import { DB, bgUrl, realName } from "../core/data.js";
 import { el } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
 import { chapterRecoveryActions } from "../core/chapter-recovery.js";
@@ -541,6 +541,17 @@ async function renderMatch(owner) {
   if (!current(owner)) return;
   const tally = chapterFiveVoteTally(state);
   const cup = chapterFiveProgress(state).secondCup;
+  // 旧保存で既に決着の場面を読んでいれば、その続きから再開する。
+  if (tally && !cup.verdictShown && !chapterFiveRead(state, sequence[0])) {
+    const { showVoteRoulette } = await import("../craft/vote-roulette.js");
+    const contestants = ["hajime", "shisha_9000"];
+    const winners = outcome === "tie" ? contestants : [outcome === "win" ? "hajime" : "shisha_9000"];
+    if (!current(owner) || !await showVoteRoulette({ contestants, winners, names: { shisha_9000: realName("shisha_9000") }, title: "二台分の挙手",
+      resultLabel: outcome === "tie" ? "引き分け" : "勝者", isCurrent: () => current(owner) })) return;
+    if (!current(owner)) return;
+    cup.verdictShown = true;
+    save({ quiet: true });
+  }
   const cardAction = flavorCardButton({ mix: cup?.mix, event: "EXHIBITION MATCH" });
   card(owner, "match", "二台分の挙手", "同じ観客が、二台とも吸った。合計で決まる。", [
     cardAction,

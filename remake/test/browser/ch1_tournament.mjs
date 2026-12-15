@@ -9,6 +9,22 @@ const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 
+// The native dialog occupies the viewport, including portrait space outside the scaled source stage.
+async function assertRouletteFits(roulette) {
+  const controls = await roulette.locator('.vr-candidate, .vr-pakki, .vr-skip').evaluateAll(nodes =>
+    nodes.map(node => {
+      const r = node.getBoundingClientRect();
+      const dialog = node.closest('dialog').getBoundingClientRect();
+      return { label: node.textContent || node.alt, fits:
+        r.width > 0 && r.height > 0 && r.left >= Math.max(0, dialog.left) - 1 &&
+        r.top >= Math.max(0, dialog.top) - 1 && r.right <= Math.min(innerWidth, dialog.right) + 1 &&
+        r.bottom <= Math.min(innerHeight, dialog.bottom) + 1 && node.scrollWidth <= node.clientWidth + 1 };
+    }));
+  assert.equal(controls.length, 6);
+  for (const {label, fits} of controls) assert(fits, `Clipped roulette control: ${label}`);
+  assert(await roulette.locator('.vr-pakki').evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+}
+
 async function init(page) {
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js"); core.newGame();
@@ -481,13 +497,6 @@ await suite("ch1-tournament", async check => {
       ["naru", "adam", "minto", "sensu", "uezono", "dr_charcoal"].forEach(T.core.markMet);
       window.cs = { mix: { blueberry: 10, mint: 2 }, total: 84.4, parts: { holes: 95, heat: 100, shisha: 78, care1: 86, care2: 91 }, arcade: { total: 92340 }, bonusNotes: ["前日リハーサルの手応え"] };
     });
-    if (label === "desktop") {
-      await page.evaluate(() => { window.countdown = T.result.resultCountdown(cs, "premium"); });
-      await page.locator('[data-test="result-count"]').waitFor();
-      await assertFits(page, '.count-screen .tournament-heading, .rc-ring, .rc-pray, .rc-card');
-      await capture(page, "result-count");
-      await page.evaluate(async () => { await countdown; (await import("./js/core/ui.js")).retireScreen(); });
-    }
     await page.evaluate(() => {
       window.standingsDone = false;
       window.standings = T.result.showStandings(3, 88).then(() => { window.standingsDone = true; });
@@ -548,12 +557,13 @@ await suite("ch1-tournament", async check => {
     await page.evaluate(() => window.standings);
     assert.equal(await page.locator('[data-test="standings"], .fx-dim').count(), 0);
     if (label === "portrait") await page.setViewportSize(viewport);
-    await page.evaluate(() => { window.cut = T.result.sensuCutin(1); });
-    await page.locator('.nc-cut.show').waitFor();
-    await page.waitForTimeout(550);
-    await assertFits(page, '.sui-cut, .nc-row, .nc-cut');
-    await capture(page, `sensu-${label}`);
-    await page.evaluate(() => window.cut);
+    await page.evaluate(() => { window.reveal = T.result.showCh1VoteResult(1, null, cs); });
+    const roulette = page.locator('[data-test="vote-roulette"]');
+    await roulette.waitFor({ timeout: 20000 });
+    assert.equal(await roulette.locator('.vr-candidate').count(), 4);
+    await assertRouletteFits(roulette);
+    await capture(page, `roulette-${label}`);
+    assert.equal(await page.evaluate(() => window.reveal), true);
     await page.evaluate(() => { window.finalResult = T.result.resultTable(cs, 1); });
     await page.locator('[data-test="result-next"]').waitFor();
     await page.waitForTimeout(550);
@@ -700,62 +710,105 @@ await suite("ch1-tournament", async check => {
     assert.equal(await page.locator('[data-test="standings"], .fx-dim, .ts-token').count(), 0);
   }, mode === "reduced-motion" ? { reducedMotion: "reduce" } : {});
 
-  // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千須の最後の1点、順位表の前に大見出し。
+  // 結果発表（TSH03）: 千須の票を伏せて開票し、ルーレットが優勝者に止まる。順位表で全票を開示する。
   for (const touch of [false, true]) await check(`final-vote-and-splash-${touch ? "touch" : "pc"}`, async page => {
     await init(page);
     await startVoteBoard(page);
     await page.locator('[data-test="standings"][data-ceremony="running"]').locator('.tournament-heading h1').click();
     await page.locator('[data-test="standings-next"]:enabled').click();
-    const { result, lastRound } = await page.evaluate(async () => {
+    const result = await page.evaluate(async () => {
       await window.standings;
       const votes = await import("./js/craft/ch1-votes.js");
       for (const round of [2, 3]) votes.castCh1Votes(attempt, round, cs);
-      window.countdown = T.result.resultCountdown(cs, "win", attempt);
-      return { result: attempt.voteAttempt.result, lastRound: attempt.voteAttempt.finalVotes };
+      window.reveal = T.result.showCh1VoteResult(1, attempt, cs);
+      return { ...attempt.voteAttempt.result, last: attempt.voteAttempt.finalVotes };
     });
     assert.equal(result.rank, 1);
-    await page.locator('[data-test="result-count"]').waitFor();
-    assert.equal(await page.locator('.rc-card').count(), 4);
-    assert.equal(await page.locator('.rc-card .ts-bust img').count(), 4, "Each finalist stands as a portrait");
-    await page.waitForTimeout(1400);
-    assert.equal(await page.locator('.rc-card.spot').count(), 1, "The spotlight visits one finalist per count");
-    await assertFits(page, '.count-screen .tournament-heading, .rc-ring, .rc-pray, .rc-card');
-    await capture(page, `count-finalists-${touch ? "touch" : "pc"}`);
-    await page.locator('[data-test="result-count"]').locator('.tournament-heading h1').click();
-    await page.locator('[data-test="result-count"].puchun').waitFor({ timeout: 2000 });
-    assert.notEqual(await page.locator('[data-test="result-count"]').getAttribute("data-count"), "0");
-    await page.evaluate(async () => { await countdown; (await import("./js/core/ui.js")).retireScreen(); window.cut = T.result.sensuCutin(1, attempt); });
-    const final = page.locator('[data-test="final-vote"]');
-    await final.and(page.locator('.show')).waitFor();
-    const finalPoints = () => final.locator('.nc-row').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.dataset.id, parseInt(row.querySelector('.nc-pt').textContent, 10)])));
-    const before4 = Object.fromEntries(result.rows.map(row => [row.id, row.points
-      - ["uezono", "dr_charcoal", "sensu"].reduce((n, judge) => n + (lastRound[judge]?.[row.id] || 0), 0)]));
-    assert.deepEqual(await finalPoints(), before4, "The final board starts before the last round's votes");
-    assert.equal(await final.locator('.nc-caller').count(), 3);
-    // 押すと、残りの間を詰めて最後まで進む。
-    await page.waitForTimeout(1200);
-    const area = await final.boundingBox(), at = { x: area.x + area.width * 0.25, y: area.y + area.height * 0.85 };
-    if (touch) await page.touchscreen.tap(at.x, at.y); else await page.mouse.click(at.x, at.y);
-    await page.evaluate(() => window.cut);
-    assert.equal(await page.locator('[data-test="final-vote"], .ts-token').count(), 0);
+    const partial = page.locator('[data-test="sealed-ballot"]');
+    await partial.waitFor();
+    assert.equal(await partial.getAttribute('data-sealed-judge'), "sensu");
+    assert.equal(await partial.locator('.judge-chip[data-judge="sensu"]').count(), 0);
+    const roulette = page.locator('[data-test="vote-roulette"]');
+    await roulette.and(page.locator('[data-phase="spin"]')).waitFor({ timeout: 20000 });
+    const visiblePoints = await partial.locator('.ch2-contest-rival').evaluateAll(rows =>
+      Object.fromEntries(rows.map(row => [row.dataset.contestant, parseInt(row.querySelector('strong').textContent, 10)])));
+    assert.deepEqual(visiblePoints, Object.fromEntries(result.rows.map(row =>
+      [row.id, row.points - (result.last.sensu[row.id] || 0)])), "The partial totals exclude Sensu’s entire final ballot");
+    assert.equal(await roulette.locator('.vr-candidate').count(), 4);
+    assert.equal(await roulette.locator('.vr-cell.is-winner').count(), 0);
+    await assertRouletteFits(roulette);
+    await capture(page, `roulette-finalists-${touch ? "touch" : "pc"}`);
+    await roulette.and(page.locator('[data-phase="hold"]')).waitFor();
+    assert.equal(await roulette.locator('.vr-cell.is-winner').count(), 0);
+    await roulette.and(page.locator('[data-phase="result"]')).waitFor();
+    const winner = result.rows[0].id;
+    assert.equal(await roulette.locator('.vr-cell.is-winner').first().getAttribute('data-id'), winner);
+    assert.equal(await roulette.locator('.vr-result-name').innerText(), "はじめ");
+    assert(await roulette.evaluate(node => {
+      const face = node.querySelector('.vr-cell.is-winner').getBoundingClientRect();
+      const pointer = node.querySelector('.vr-pointer').getBoundingClientRect();
+      return Math.abs((face.left + face.right - pointer.left - pointer.right) / 2) < 1;
+    }), "The pointer rests on the winner’s face");
+    assert.equal(await page.evaluate(() => window.reveal), true);
+    assert.equal(await page.locator('[data-test="sealed-ballot"], [data-test="vote-roulette"], .ts-token').count(), 0);
+    // The celebration also dismisses on a timer. Keep it onscreen while checking its layout and tapping it.
+    await page.clock.install();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     await page.evaluate(() => { window.finalResult = T.result.resultTable(cs, 1, attempt); });
     const splash = page.locator('[data-test="result-splash"]');
+    await splash.waitFor({ state: "attached" });
+    await page.clock.runFor(950);
+    await splash.evaluate(node => {
+      for (const transition of node.getAnimations({ subtree: true })) {
+        if (transition instanceof CSSTransition) transition.finish();
+      }
+    });
     await splash.and(page.locator('.show')).waitFor();
     assert.equal(await splash.locator('h2').textContent(), "CHAMPION");
     assert.equal(await splash.locator('.ts-crest img').count(), 1);
     assert.equal(await splash.locator('.ts-splash-bust img').count(), 1);
-    await page.waitForTimeout(900);
     await assertFits(page, '[data-test="result-splash"] h2, [data-test="result-splash"] p, .ts-splash-tap');
     await capture(page, `champion-splash-${touch ? "touch" : "pc"}`);
-    if (touch) await splash.tap(); else await splash.click();
+    const tapTarget = await splash.locator('.ts-splash-tap').boundingBox();
+    const x = tapTarget.x + tapTarget.width / 2, y = tapTarget.y + tapTarget.height / 2;
+    if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+    await page.clock.runFor(400);
+    await page.clock.resume();
     await splash.waitFor({ state: "detached" });
     await page.locator('.result-table.ts-revealed').waitFor();
     assert.deepEqual(await page.locator('.rt-row').evaluateAll(rows => rows.map(row => [row.dataset.id, parseInt(row.querySelector('.rt-pt').textContent, 10)])),
       result.rows.map(row => [row.id, row.points]));
+    const sensuVotes = await page.locator('.rt-row').evaluateAll(rows => Object.fromEntries(rows.map(row =>
+      [row.dataset.id, Number(row.querySelector('.rt-votes').textContent.match(/千須 (\d+)/)[1])])));
+    assert.deepEqual(sensuVotes, result.votes.sensu, "The final table includes Sensu’s full ballot");
     await assertFits(page, '.result-table, .rt-layout, .rt-row, .rt-detail, [data-test="result-next"]');
     await page.locator('[data-test="result-next"]').click();
     await page.evaluate(() => window.finalResult);
   }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
+
+  await check("rival-draw-stops-between-faces", async page => {
+    await init(page);
+    await page.evaluate(async () => {
+      T.core.markMet("naru");
+      const { showRivalVerdict } = await import("./js/craft/vote-roulette.js");
+      window.reveal = showRivalVerdict("naru", "draw", () => true);
+    });
+    const roulette = page.locator('[data-test="vote-roulette"]');
+    await roulette.locator('.vr-skip').click();
+    await roulette.and(page.locator('[data-phase="result"]')).waitFor();
+    assert.equal(await roulette.locator('.vr-result-label').textContent(), "引き分け");
+    assert.equal(await roulette.locator('.vr-result-name').textContent(), "はじめ・なる");
+    const landing = await roulette.evaluate(node => {
+      const cells = [...node.querySelectorAll('.vr-cell.is-winner')];
+      const pointer = node.querySelector('.vr-pointer').getBoundingClientRect();
+      const center = pointer.left + pointer.width / 2;
+      return { ids: cells.map(cell => cell.dataset.id),
+        boundary: cells.map((cell, i) => cell.getBoundingClientRect()[i ? "left" : "right"] - center) };
+    });
+    assert.deepEqual(landing.ids, ["hajime", "naru"]);
+    assert(landing.boundary.every(offset => Math.abs(offset) < 1), "The pointer rests on the seam between the two winners");
+    assert.equal(await page.evaluate(() => window.reveal), true);
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
 
   await check("standings-load-cancels-old-tournament", async page => {
     await init(page);

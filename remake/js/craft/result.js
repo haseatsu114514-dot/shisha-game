@@ -3,31 +3,26 @@ import { resultSaveButton } from "./result-save.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { improvementOf, goodPointOf } from "./advice.js";
 import { actualExpressionCard } from "./flavor-guide.js";
-// 大会の発表まわり: 中間発表／RESULT 10 COUNT（プチュン=1位確定・パリン=敗北）／
-// 千須の持ち点一括投入カットイン／最終順位表。master_spec 第2部 §4〜5・story ch1【転】
-import { el, sleep, rand } from "../core/util.js";
-import { DB, faceIconUrl, displayName, portraitInfo } from "../core/data.js";
-import { layers, showScreen, flash, shake, retireScreen } from "../core/ui.js";
+// 第1章の中間投票、優勝者の発表、最終順位表。
+import { el } from "../core/util.js";
+import { faceIconUrl, displayName, portraitInfo } from "../core/data.js";
+import { layers, showScreen, retireScreen } from "../core/ui.js";
 import { state } from "../core/state.js";
 import { on } from "../core/bus.js";
-import { SE, stopBgm } from "../core/audio.js";
+import { SE } from "../core/audio.js";
 import { autoSkill, craftRankThresholds } from "./common.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { craftRankProgress } from "./rank-hud.js";
-import { mixColor } from "./art.js";
+import { revealTournamentVotes } from "./tournament-reveal.js";
 import { SENSU_BAR } from "./score.js";
 import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
-import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeScale, totalGauge, gainMark } from "./tournament-graphics.js";
+import { givenBy, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, JUDGE_LOOK, gaugeScale, totalGauge, gainMark } from "./tournament-graphics.js";
 import { tournamentResultReason } from "./tournament-result-reason.js";
-import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
-  localPoint, showMoves, showMode, resultSplash } from "./tournament-show.js";
+import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, localPoint, resultSplash } from "./tournament-show.js";
 
 export const CONTESTANTS = ["naru", "adam", "minto", "hajime"];
-const RIVAL_COLOR = { naru: "#f0d8a0", adam: "#c9463a", minto: "#7fe0c2" };
-/** 第2章以降のライバルの台の色（名前で決めていない人は、並びの順に） */
-const RIVAL_PALETTE = ["#f0a8d0", "#8fd0ff", "#f0d8a0", "#c9463a"];
 const JUDGES = [
   { id: "uezono" },
   { id: "dr_charcoal", label: "チャコール博士" },
@@ -285,251 +280,19 @@ function sakuraiBoard(p, index) {
   };
 }
 
-// ---------------------------------------------------------------- RESULT 10 COUNT
-
-/**
- * 10→0 のカウントと、順位に応じた終わり方。
- * kind: premium（残り2〜3でフライングプチュン）/ win（0でプチュン）/ close（プチュ…→パリン）/ lose（即パリン）/ disaster（ヒビ→バキン）
- * カウント中はタップ／Enterで残りのカウントを飛ばして終わり方へ進める（#4198 C-34）。
- */
-/**
- * @param opts 第2〜4章から使う時の差し替え（TSH10）。contestants＝出場者の並び（左から）、event＝大会名、
- *             sub＝見出しの下の一行、nameOf＝表示名、colorOf＝ライバルの台の色
- */
-export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
-  const styles = tournamentStylesReady();
-  if (styles) await styles;
-  // はじめは右端（光が最後に巡る位置）。ほかの人は渡された順のまま。
-  const contestants = [...(opts.contestants || CONTESTANTS)].sort((a, b) => (a === "hajime") - (b === "hajime"));
-  const nameOfId = opts.nameOf || nameOf;
-  const colorOf = (id, i) => opts.colorOf?.(id) || RIVAL_COLOR[id] || RIVAL_PALETTE[i % RIVAL_PALETTE.length];
-  const sub = opts.sub || (attempt?.rulesVersion >= 2 ? "最後の調整と、残る1点の行方。" : "最後の10点が、動く。");
-  stopBgm(0.4);
-  // 自動操作と会話の早送り（試験）では早回し。端末の「動きを減らす」でも数字は進める（間を置く演出なので省かない）。
-  const fast = !!autoSkill() || showMode() === "off";
-  const tick = fast ? 60 : 620;
-  const num = el("div.rc-num");
-  const ring = el("div.rc-ring", { "aria-hidden": "true", html: '<svg viewBox="0 0 240 240"><circle class="rc-ring-track" cx="120" cy="120" r="110"/><circle class="rc-ring-progress" cx="120" cy="120" r="110"/></svg>' });
-  const cuts = el("div.rc-cuts");
-  // 出場者4人を、カウントの左右に2人ずつ立たせる（TSH03）。数字が進むたびに光が1人ずつ巡る。
-  const cards = contestants.map((id, i) => el(`div.rc-card${id === "hajime" ? ".me" : ""}`, { dataset: { id } }, [
-    bustOf(id, { cls: ".rc-bust", face: "serious", name: nameOfId(id) }),
-    el("i.rc-shisha", { style: { background: id === "hajime" ? mixColor(cs.mix) : colorOf(id, i) } }),
-    el("span", { text: id === "hajime" ? "はじめ" : nameOfId(id) }),
-  ]));
-  const pray = el("div.rc-pray", cards);
-  const screen = el("div.count-screen.ts-count.is-counting", { dataset: { test: "result-count" } }, [header(`${opts.event || "SMOKE CROWN CUP"} / FINAL JUDGING`, "結果発表", sub), cuts, el("i.rc-pulse", { "aria-hidden": "true" }), ring, num, pray, el("i.rc-heart", { "aria-hidden": "true" }), el("div.rc-crt"), el("span.rc-skip", { text: "タップで進める", "aria-hidden": "true" })]);
-  stageLights(screen, { beams: 4, dust: 18, tone: "cool" });
-  showScreen("count", screen);
-  // タップ／Enterで残りのカウントを飛ばす（C-34）。終わり方の演出そのものは飛ばさない。
-  let skipped = false;
-  const skipWaiters = [];
-  const doSkip = () => { if (skipped) return; skipped = true; for (const wake of skipWaiters.splice(0)) wake(); };
-  const onKey = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); doSkip(); } };
-  screen.addEventListener("pointerdown", doSkip);
-  window.addEventListener("keydown", onKey, true);
-  const tickSleep = () => skipped ? Promise.resolve() : new Promise((resolve) => { const timer = setTimeout(resolve, tick); skipWaiters.push(() => { clearTimeout(timer); resolve(); }); });
-  // 光の巡り: 左から1・3・2・4番目の順（はじめは右端なので、最後に照らされる）。残り1〜0は全員を照らす。
-  const spotOrder = [0, 2, 1, 3];
-  const mainLeaf = Object.entries(cs.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const leafName = DB.flavorById?.[mainLeaf]?.short_name || DB.flavorById?.[mainLeaf]?.name || "葉";
-  const cutWords = [
-    "アルミ穴あけ", cs.heat?.flash ? "白い灰をまとった炭" : "炭の赤熱", cs.heat?.just ? "ジャスト炭" : "炭の熱", "立ちのぼる煙",
-    `${leafName}の香り`, "審査員の目元", "会場のざわめき", "スミさんの背中", "tonariのカウンター",
-  ];
-  // 残り3での暗転・タップ送りでは、次の演出にロールの最後の一打を持ち越さない。
-  const stopRoll = SE.drumroll(fast ? 0.5 : 5.5);
-  const endSkip = () => {
-    stopRoll?.();
-    window.removeEventListener("keydown", onKey, true);
-    screen.classList.remove("is-counting");
-  };
-  let countMotion;
-  num.classList.add("pop");
-  for (let n = 10; n >= 0; n--) {
-    num.textContent = String(n);
-    ring.style.setProperty("--count", String(n / 10));
-    countMotion?.cancel();
-    countMotion = num.animate([
-      { transform: "translate(-50%, -50%) scale(1.6)", opacity: 0.2 },
-      { transform: "translate(-50%, -50%)", opacity: 1 },
-    ], { duration: 450, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
-    screen.dataset.count = String(n);
-    cards.forEach((card, k) => card.classList.toggle("spot", n <= 1 || spotOrder[(10 - n) % 4] === k));
-    SE.count();
-    if (n <= 4) SE.heartbeat();
-    if (n > 0 && n <= 9) {
-      // 出現位置は見出し帯（上部34px〜約125px＝約17%）を避ける。12%からだと見出しに重なる（#3558 項目6）
-      // 出す場所は、見出し（上部〜約20%）・出場者のカード（約31〜77%）・中央の輪を避けた2本の帯だけ（TSH09）。
-      // 上の帯＝見出しの右・カードの上、下の帯＝カードの下の床。交互に使う。
-      const above = n % 2 === 0;
-      const c = el("div.rc-cut", { text: cutWords[(10 - n) % cutWords.length], style: above
-        ? { left: `${rand(50, 72)}%`, top: `${rand(21, 23)}%`, "--r": `${rand(-4, 4)}deg` }
-        : { left: `${rand(6, 70)}%`, top: `${rand(81, 85)}%`, "--r": `${rand(-6, 6)}deg` } });
-      cuts.append(c);
-      setTimeout(() => c.remove(), 900);
-    }
-    if (kind === "premium" && n === 3) { endSkip(); await puchun(screen, true); return; }
-    if (n === 1 && kind === "close") {
-      endSkip();
-      screen.classList.add("almost");
-      SE.puchun();
-      await sleep(tick);
-      await parin(screen, false);
-      return;
-    }
-    await tickSleep();
-    if (skipped) break;
-  }
-  endSkip();
-  // ここへ来る premium／close は、タップで飛ばされた時だけ（自然な到達はループ内で return 済み）。
-  if (kind === "premium") await puchun(screen, true);
-  else if (kind === "close") { screen.classList.add("almost"); SE.puchun(); await parin(screen, false); }
-  else if (kind === "win") await puchun(screen, false);
-  else if (kind === "disaster") await parin(screen, true);
-  else await parin(screen, false);
-}
-
-async function puchun(screen, flying) {
-  screen.classList.add("puchun");
-  if (flying) screen.classList.add("flying");
-  SE.puchun();
-  await sleep(700);
-  screen.classList.add("smoke-white");
-  flash("white", 500);
-  await sleep(900);
-}
-
-async function parin(screen, disaster) {
-  if (disaster) {
-    screen.classList.add("crack");
-    SE.crack();
-    await sleep(500);
-    SE.crack();
-    shake(document.getElementById("stage"), 500);
-    await sleep(350);
-  }
-  screen.classList.add("parin");
-  SE.parin();
-  flash("red", 300);
-  await sleep(300);
-  screen.classList.add("smoke-black");
-  if (disaster) screen.append(el("div.rc-over", { text: "OVER HEAT" }));
-  await sleep(1300);
-}
-
-// ---------------------------------------------------------------- 千須カットイン（持ち点の一括投入）
-
-export async function sensuCutin(rank, attempt = null, craft = null) {
-  const styles = tournamentStylesReady();
-  if (styles) await styles;
-  const modern = attempt?.rulesVersion >= 2;
-  const table = modern ? attempt.voteAttempt.votes : pointTable(rank);
-  const base = modern ? attempt.voteAttempt.baseVotes : null;
-  // 新規試合は、最後の回（2回目の調整）の票がまだ画面に出ていない。3人の票 → 千須の最後の1点、の順に見せる（TSH03）。
-  const last = modern ? attempt.voteAttempt.finalVotes : null;
-  const opening = last ? Object.fromEntries(JUDGE_IDS.map((j) => [j, Object.fromEntries(CONTESTANTS.map((id) => [id, (table[j]?.[id] || 0) - (last[j]?.[id] || 0)]))])) : null;
-  const beforeTable = modern ? attempt.voteAttempt.beforeLast : table;
-  const before = modern ? totals(beforeTable, JUDGES.length, base) : totals(table, 2);
-  const after = totals(table, JUDGES.length, base);
-  const openingTotals = opening ? totals(opening, JUDGES.length, base) : before;
-  const rows = CONTESTANTS.slice().sort((a, b) => before[b] - before[a]).map((id) => el(`div.nc-row${id === "hajime" ? ".me" : ""}`, { dataset: { id } }, [
-    el("span.nc-rank.rank-medal", { text: String(rankOf(id, before)) }),
-    faceOf(id, ".nc-face"), el("span.nc-name", { text: nameOf(id) }),
-    voteStack(beforeTable, id, "nc-bar", modern ? 3 : 2),
-    el("span.nc-pt", { text: `${before[id]}` }),
-  ]));
-  const bars = el("div.nc-bars", rows);
-  const art = portraitInfo("sensu", "serious")?.src;
-  const cut = el("div.nc-cut", [
-    el("span.nc-cut-art", art ? [el("img", { src: art, alt: "", decoding: "async" })] : [faceOf("sensu", ".nc-cut-face")]),
-    el("div.nc-cut-text", [el("small", { text: "審査員長" }), el("b", { text: "千須豪" }),
-      el("div.nc-cut-pt", [el("strong", { text: modern ? "1" : "10" }), el("span", { text: modern ? "もう一口に、残る1点" : "持ち点10、一括投入" })])]),
-  ]);
-  const ov = el("div.sui-cut.ts-final", { dataset: { test: "final-vote" } }, [el("i.nc-rays", { "aria-hidden": "true" }),
-    header("SMOKE CROWN CUP ／ FINAL VOTE", modern ? "千須の最後の1点" : "千須の10点", "もう一口、吸いたい一台へ。", true), bars, cut]);
-  stageLights(ov, { beams: 3, dust: 20 });
-  layers.fx.append(ov);
-  // 押すと、残りの間を詰めて先へ進む（自動で進む画面だが、待たされないように）。
-  let hurry = !!autoSkill(), ceremony = null;
-  const hurryUp = () => { hurry = true; ceremony?.skip(); };
-  ov.addEventListener("pointerdown", hurryUp);
-  const pause = (ms) => sleep(hurry ? Math.min(ms, 90) : ms);
-  const ranked = (v) => CONTESTANTS.slice().sort((a, b) => v[b] - v[a]).map((id) => ({ id, rank: rankOf(id, v) }));
-  const rowOf = (id) => bars.querySelector(`[data-id="${id}"]`);
-  // 3人の最後の回の票（千須の最後の1点は残す）。この画面には審査員の札が無いので、右に3人の札を出して、そこから票を飛ばす。
-  const callers = el("div.nc-callers", { "aria-hidden": "true" }, JUDGE_IDS.map((judge) => el("span.judge-chip.nc-caller", { dataset: { judge }, style: { "--c": JUDGE_LOOK[judge]?.color || "#f6c95e" } }, [
-    faceOf(judge, ".judge-face"), el("b", { text: JUDGE_LOOK[judge]?.short || judgeName(judge) }), el("i.judge-pips")])));
-  if (opening && showMoves()) ov.append(callers);
-  ceremony = opening ? voteCeremony({
-    ballot: { chapter: 1, round: 4, event: "SMOKE CROWN CUP", craft },
-    host: ov, judges: JUDGE_IDS, contestants: CONTESTANTS, before: opening, after: beforeTable, base: base || {},
-    rankBefore: ranked(openingTotals), rankAfter: ranked(before),
-    rowOf, pointsOf: (row) => row.querySelector(".nc-pt"), medalOf: (row) => row.querySelector(".nc-rank"),
-    chipOf: (judge) => callers.querySelector(`[data-judge="${judge}"]`), lead: 900,
-  }) : null;
-  if (!ceremony?.moved) callers.remove();
-  await sleep(40);
-  ov.classList.add("show");
-  SE.crowd(2);
-  if (ceremony?.moved) {
-    if (!ceremony.closeup) showSting(ov, { eyebrow: "FINAL ROUND", title: "LAST VOTE", sub: "最後の票が入ります", ms: 700 });
-    await ceremony.done;
-    callers.classList.add("out");
-    await pause(500);
-  } else await pause(1600);
-  cut.classList.add("show");
-  ov.classList.add("cutting");
-  SE.just();
-  flash("gold");
-  await pause(1400);
-  ov.classList.remove("cutting");
-  // 千須の色の帯だけが伸び、点数が数え上がる。票の粒は名前の札から飛ぶ。
-  const from = cut.querySelector(".nc-cut-pt strong") || cut;
-  for (const row of rows) {
-    const id = row.dataset.id, gained = (table.sensu[id] || 0) - (modern ? beforeTable.sensu[id] || 0 : 0);
-    const seg = row.querySelector('.nc-bar [data-judge="sensu"]');
-    const land = () => {
-      seg.style.width = `${(table.sensu[id] || 0) / VOTE_SCALE * 100}%`;
-      if (table.sensu[id]) row.classList.add("hit");
-      countUp(row.querySelector(".nc-pt"), before[id], after[id], hurry ? 0 : 900);
-      if (gained > 0) { const at = localPoint(ov, row.querySelector(".nc-pt")); sparkBurst(ov, at.x, at.y, { count: 22, spread: 120 }); }
-    };
-    if (gained > 0 && showMoves() && !hurry) {
-      for (let n = 0; n < Math.min(gained, 10); n++) flyToken(ov, from, seg.parentElement, { color: JUDGE_LOOK.sensu.color, delay: n * 70, ms: 620, arc: 120 });
-      setTimeout(land, 560);
-    } else land();
-  }
-  await pause(560);
-  if (rank === 1) SE.champion(); else SE.fanfare();
-  await pause(950);
-  // 並べ替え（入れ替わりを、行が実際に動いて見せる）
-  const top = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
-  const order = CONTESTANTS.slice().sort((a, b) => after[b] - after[a]);
-  order.forEach((id, i) => {
-    const row = bars.querySelector(`[data-id="${id}"]`);
-    row.style.order = String(i);
-    row.dataset.rank = String(rankOf(id, after));
-    row.querySelector(".nc-rank").textContent = String(rankOf(id, after));
-    row.classList.toggle("lead", rankOf(id, after) === 1);
-  });
-  for (const row of rows) {
-    const dy = top.get(row) - row.getBoundingClientRect().top;
-    if (!dy || hurry) continue;
-    row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)" });
-  }
-  if (order[0] === "hajime") {
-    // 千須票の前から首位なら「確定」、追い抜いた時だけ「逆転」（#1282: 1位は票前から首位）
-    ov.append(el("div.nc-stamp", { text: modern ? "集計！" : rankOf("hajime", before) === 1 ? "確定！" : "逆転！" }));
-    SE.stamp();
-  }
-  await pause(1500);
-  if (rank === 1) showConfetti(ov, { count: 120 });
-  await pause(1600);
-  ov.removeEventListener("pointerdown", hurryUp);
-  ov.classList.add("out");
-  await sleep(400);
-  ov.remove();
+/** 千須の最終回の配点は、優勝者が決まった後の順位表で初めて明かす。 */
+export function showCh1VoteResult(rank, attempt = null, craft = null) {
+  const owner = state;
+  const progress = attempt?.rulesVersion >= 2 ? attempt.voteAttempt : null;
+  const votes = progress?.votes || pointTable(rank);
+  const values = totals(votes, JUDGES.length, progress?.baseVotes);
+  const rows = progress?.result?.rows || ordered(values).map(id => ({ id, rank: rankOf(id, values), points: values[id] }));
+  // 最終回の直前に表示した盤面から開票を再開する。旧配点の途中経過は同じ固定表を使う。
+  const last = progress?.finalVotes;
+  const before = last ? Object.fromEntries(JUDGE_IDS.map(judge => [judge, Object.fromEntries(CONTESTANTS.map(id =>
+    [id, (votes[judge]?.[id] || 0) - (last[judge]?.[id] || 0)]))])) : progress ? null : interimPointTable(3);
+  return revealTournamentVotes({ chapter: 1, event: "SMOKE CROWN CUP", contestants: CONTESTANTS, judges: JUDGE_IDS,
+    votes, before, base: progress?.baseVotes || {}, rows, craft, nameOf, isCurrent: () => state === owner });
 }
 
 // ---------------------------------------------------------------- 最終順位表

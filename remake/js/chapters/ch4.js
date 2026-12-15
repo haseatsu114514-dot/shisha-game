@@ -10,7 +10,7 @@ import { createChapterCard } from "../core/chapter-card.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { state, save } from "../core/state.js";
-import { layers, showScreen, setBg, enterScene, chapterTitle, modal, toast, withChapterLoading, withSceneLoading, retireScreen } from "../core/ui.js";
+import { layers, showScreen, setBg, enterScene, chapterTitle, modal, toast, withChapterLoading, withSceneLoading } from "../core/ui.js";
 import { planeRide } from "../core/scene-motions.js";
 import { defeatFade } from "../core/transitions.js";
 import { play, hooks } from "../vn/engine.js";
@@ -39,7 +39,7 @@ import { craftReviewLines } from "../craft/advice.js";
 import { hasFlavorCardMix, openFlavorCard } from "../craft/flavor-card-share.js";
 import { buildGameOver, warmGameOver } from "./gameover.js";
 import { retryAssistOffer } from "./retry-assist.js";
-import { chapterFourRetryContext, recordChapterFourRetryChoice } from "./ch4-tournament-state.js";
+import { CH4_CONTESTANTS, chapterFourJudges, chapterFourRetryContext, recordChapterFourRetryChoice } from "./ch4-tournament-state.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 import { readDialogues, loadStoryRoutes } from "../core/chapter-data.js";
@@ -643,65 +643,60 @@ async function renderTournament(owner) {
 }
 
 /** 確定済み result の票と順位だけを再表示する。再開時も投票・報酬には触れない。 */
-async function showChapterFourCommittedResult(result) {
-  const ownerState = state;
+async function showChapterFourCommittedResult(owner, result, before) {
   const parts = Object.entries(result.parts).map(([key, score]) =>
     `${({ water: "水入れ", holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2" })[key]} ${score.toFixed(1)}`).join(" ／ ");
   const match = chapterFourProgress(state).match;
   const votes = result.votes || match?.votes;
-  const judgeCount = Object.keys(votes || {}).length;
   const notes = [result.failure ? "完了した工程から振り返ろう。" : `はじめは${result.rank}位。審査員の票が出揃った。`,
     ...(result.failure ? [] : [`総合 ${result.total.toFixed(1)} ／ ${parts}`]),
     ...craftReviewLines(match?.craft)];
   const mix = hasFlavorCardMix(match?.craft?.mix) ? { ...match.craft.mix } : null;
-  const { chapterFourStandingsView, playChapterFourVotes, CH4_CONTEST_MODAL, chapterFourNameOf } = await import("./ch4-standings.js");
-  const show_ = await import("../craft/tournament-show.js");
-  // 結果発表: 会場の拍手（1位はスネアと歓声も）。制作を完了できなかった時は鳴らさない。
-  const reaction = () => { if (!result.failure) { SE.crowd?.(2.4); if (result.rank === 1) SE.champion?.(); } };
-  const buildView = () => match?.votes
-    ? chapterFourStandingsView({ ...match, votes }, { rows: result.rows, notes, test: "ch4-result", final: true })
-    : null;
-  // この場で最後の票を入れた時だけ、票が入る進行を見せる（TSH05）。出そろうまで、見出しの順位と講評の行は伏せる。
-  const before = match?.votes && !result.failure ? (await import("./ch4-tournament.js")).takeChapterFourLastVotes() : null;
-  // この場で結果が決まった時だけ、持ち点の前に10カウント（TSH10）。LOAD後の再表示では流さない。
-  if (before && match?.craft) {
-    const { resultCountdown } = await import("../craft/result.js");
-    const { CH4_CONTESTANTS } = await import("./ch4-tournament-state.js");
-    await resultCountdown(match.craft, show_.countdownKind(result.rank), null, { contestants: CH4_CONTESTANTS,
-      event: "HAZE: GRAND SMOKE", sub: match.finalOnly ? `審査員${judgeCount}人、持ち点の行方。` : `審査員${judgeCount}人、最後の持ち点の行方。`, nameOf: chapterFourNameOf });
-    retireScreen();
+  const [{ chapterFourStandingsView, CH4_CONTEST_MODAL, chapterFourNameOf }, { resultSplash, showConfetti }] = await Promise.all([
+    import("./ch4-standings.js"), import("../craft/tournament-show.js"),
+  ]);
+  if (!current(owner)) return false;
+  // 最後の回をこの場で確定した時だけ開票する。LOAD した結果は、記録済みの順位表から再開する。
+  if (before) {
+    const { revealTournamentVotes } = await import("../craft/tournament-reveal.js");
+    if (!current(owner)) return false;
+    const revealed = await revealTournamentVotes({
+      chapter: 4, event: "HAZE: GRAND SMOKE", contestants: CH4_CONTESTANTS, judges: chapterFourJudges(match),
+      votes, before, base: match.baseVotes, rows: result.rows, craft: match.craft,
+      finalOnly: !!match.finalOnly, nameOf: chapterFourNameOf, isCurrent: () => current(owner),
+    });
+    if (!revealed || !current(owner)) return false;
   }
   const options = [
     ...(mix ? [{ label: "フレーバーカード", value: "flavor-card", test: "flavor-card-open", dismiss: false }] : []),
     { label: "講評へ", value: "continue", primary: true, test: "ch4-verdict-continue" },
   ];
   for (let first = true; ; first = false) {
-    const view = buildView();
-    const animate = first ? before : null;
-    const closed = modal({ title: result.failure ? "制作を完了できなかった" : animate ? "世界大会の結果" : `世界大会 ${result.rank}位`,
+    const view = match?.votes
+      ? chapterFourStandingsView({ ...match, votes }, { rows: result.rows, notes, test: "ch4-result", final: true })
+      : null;
+    const closed = modal({ title: result.failure ? "制作を完了できなかった" : `世界大会 ${result.rank}位`,
       body: view || notes.join("\n"), className: view ? CH4_CONTEST_MODAL : "", options });
-    if (first) {
-      const show = view ? playChapterFourVotes(view, match, { before: animate, rows: result.rows, votes, final: true, late: [...view.querySelectorAll(":scope > .ch2-contest-note")] }) : { moved: false };
-      // 票が出そろったら: 見出しに順位、拍手。この場で決まった時は大見出し（モーダルの上）と、優勝なら紙吹雪（TSH10）。
-      const finish = async () => {
-        const box = view?.closest(".modal-box"), title = box?.querySelector("h3");
-        if (view && !title?.isConnected) return;
-        if (title && animate) title.textContent = `世界大会 ${result.rank}位`;
-        reaction();
-        if (!animate || !box) return;
-        await show_.resultSplash(result.rank, { event: "HAZE: GRAND SMOKE", host: layers.modal });
-        if (!box.isConnected) return;
-        if (result.rank === 1) show_.showConfetti(box, { count: 80 });
-        box.querySelector(".modal-actions .btn.primary")?.focus({ preventScroll: true });
-      };
-      if (show.moved) show.done.then(finish);
-      else finish();
+    if (first && !result.failure) {
+      SE.crowd?.(2.4);
+      if (result.rank === 1) SE.champion?.();
+      const box = view?.closest(".modal-box");
+      if (before && box) {
+        await resultSplash(result.rank, { event: "HAZE: GRAND SMOKE", host: layers.modal });
+        if (!current(owner)) return false;
+        if (box.isConnected) {
+          if (result.rank === 1) showConfetti(box, { count: 80 });
+          box.querySelector(".modal-actions .btn.primary")?.focus({ preventScroll: true });
+        }
+      }
     }
     const choice = await closed;
+    if (!current(owner)) return false;
     if (choice !== "flavor-card" || !mix) break;
     await openFlavorCard({ mix, event: "HAZE: GRAND SMOKE" });
-    if (state !== ownerState) break;
+    if (!current(owner)) return false;
   }
+  return true;
 }
 
 async function runTournament(owner) {
@@ -728,12 +723,13 @@ async function runTournament(owner) {
     await playEntrance(4);
     if (!current(owner)) return;
   }
-  const result = await runChapterFourCraft({ isCurrent: () => current(owner), menuButton: () => menuButton(owner) });
+  let before = null;
+  const result = await runChapterFourCraft({ isCurrent: () => current(owner), menuButton: () => menuButton(owner),
+    onFinalVotes: votesBefore => { before = votesBefore; } });
   if (!current(owner)) return;
   if (!result) { await renderTournament(owner); return; }
   // 最終票は result.rows / result.votes から表示する。勝敗の台本はこの後に読む。
-  await showChapterFourCommittedResult(result);
-  if (!current(owner)) return;
+  if (!await showChapterFourCommittedResult(owner, result, before) || !current(owner)) return;
   if (chapterFourTournamentOutcome(state) === "win") {
     grantAward("ch4_win"); // アワード「砂漠の頂点」（#4619）は、最終票の発表を見せ終えた所で
     clearContinueHistory(state);

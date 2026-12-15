@@ -2,15 +2,15 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 // 大会のショー演出（TSH）を、試合を進めずに見るための開発用の入口。
 // コンソールで __remake.dev.show("vote-2") など。※今のセーブを上書きする（main.js の開発用ジャンプと同じ）。
 //   vote-1 / vote-2 / vote-3 … 中間投票（票が入る進行）
-//   count / count-lose        … 結果発表のカウント（優勝のプチュン／敗北のパリン）
-//   final / final-lose        … 最後の投票（3人の最後の回の票 → 千須の最後の1点）
+//   roulette / roulette-lose  … 優勝者の発表（開票からルーレットまで）
+//   count・final              … roulette と同じ（旧プレビュー名）
 //   champion / lose           … 順位表の前の大見出しと順位表
 //   interval                  … 合間のアイキャッチと、中継の枠つきの会話
-//   result / result-lose      … カウント → 最後の投票 → 大見出し → 順位表を通しで
+//   result / result-lose      … 開票 → ルーレット → 大見出し → 順位表を通しで
 import { newGame, state, markMet, config } from "../core/state.js";
 import { bgUrl, loadTournamentCraftDialogue } from "../core/data.js";
-import { clearScreen, setBg, retireScreen, withSceneLoading } from "../core/ui.js";
-import { showStandings, resultCountdown, sensuCutin, resultTable, ch1LiveStandings } from "./result.js";
+import { clearScreen, setBg, withSceneLoading } from "../core/ui.js";
+import { showStandings, showCh1VoteResult, resultTable, ch1LiveStandings } from "./result.js";
 import { beginCh1Votes, castCh1Votes } from "./ch1-votes.js";
 import { newSession } from "./session.js";
 import { playTournamentEvent } from "./tournament-story.js";
@@ -57,9 +57,9 @@ export async function playShow(name = "vote-2") {
       card: { title: "INTERVAL", sub: "ROUND 1 → ROUND 2", note: `はじめ 現在${mine.rank}位 ・ ${mine.points}pt` } });
   }
   castThrough(4);
-  const rank = attempt.voteAttempt.result.rank, outcome = rank === 1 ? "win" : rank <= 3 ? "close" : "lose";
-  if (kind === "count" || kind === "result") { await resultCountdown(cs, outcome, attempt); retireScreen(); }
-  if (kind === "final" || kind === "result") await sensuCutin(rank, attempt, cs);
-  if (kind === "count" || kind === "final") return rank;
+  const rank = attempt.voteAttempt.result.rank;
+  if (["count", "final", "roulette", "result"].includes(kind)) {
+    if (!await showCh1VoteResult(rank, attempt, cs) || kind !== "result") return rank;
+  }
   return resultTable(cs, rank, attempt);
 }

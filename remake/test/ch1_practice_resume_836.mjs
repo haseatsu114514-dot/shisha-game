@@ -24,6 +24,7 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
   DB:{dialogues,characters:{}},hooks:{},chapterDay:s=>s.day,atChapterFinalDay:s=>s.day>=14,recordRomanceChoice:()=>{},
   playTsumugiStory:async()=>{await boundary('tsumugi')},
   playDuel:async rival=>{steps.push('duel:'+rival);await boundary('playDuel')},
+  showRivalVerdict:async(rival,result,isCurrent)=>{steps.push('verdict:'+rival+':'+result);await boundary('showRivalVerdict');return isCurrent()},
   play:async input=>{const d=typeof input==='string'?dialogues[input]:input;assert(d,'actual dialogue must exist');entries.push(d.dialogue_id);
    const question=d.lines.find(x=>x.type==='choice');if(question){choiceScenes.push(d.dialogue_id);const choice=question.choices.find(x=>x.next==='full');assert(choice);ports.hooks.onChoice?.(d.dialogue_id,'',choice.next,'',choice,question)}
    return boundary(d.dialogue_id)},
@@ -102,7 +103,7 @@ await check('memory-storage-unwritable-still-current-lifecycle-no-second-record'
 });
 // DAY7 naruMatch must not let once() mark a newly loaded DAY3 save complete.
 // home-rig returns false on LOAD; its UI is controlled here, while state/once/save/load are real.
-for (const holdAt of ['playDuel','giveSumiRig']) for (const loadDay of [3,7]) await check('DAY7-LOAD-day'+loadDay+'-during-'+holdAt+'-stops-old-completion',async()=>{
+for (const holdAt of ['playDuel','showRivalVerdict','giveSumiRig']) for (const loadDay of [3,7]) await check('DAY7-LOAD-day'+loadDay+'-during-'+holdAt+'-stops-old-completion',async()=>{
  const h=await harness({day:7,holdAt});
  h.current().day=loadDay;h.saveSlot();h.current().day=7;
  const pending=h.run();await h.gate;h.loadSlot();
@@ -121,6 +122,7 @@ await check('DAY7-current-rig-completes-and-reLOAD-does-not-repeat',async()=>{
  assert.deepEqual(stable(h.current()),before);assert.equal(h.stats().sessions,1);
  assert.deepEqual(h.stats().steps.slice(0,2),['duel:naru','bench']);
  assert.equal(h.stats().steps.filter(step=>step==='duel:naru').length,1);
+ assert.deepEqual(h.stats().steps.filter(step=>step.startsWith('verdict:')),['verdict:naru:'+before.flags._ch1_mid.match.result]);
 });
 const summary={root,total:results.length,passed:results.filter(x=>x.passed).length,failed:results.filter(x=>!x.passed).length,scope:'current-schema newGame checkpoint -> real saveToSlot/loadFromSlot in isolated memory storage -> public DAY3/DAY7 + real full runner/history + optional real night plan; UI/VN/individual craft steps/bus/gallery are controlled ports. No old-save fixtures, browser, user storage, natural New Game walk-through, AUTO/SKIP or actual craft resource acceptance.',results};
 if(out)fs.writeFileSync(out,JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));if(!opts.includes('--baseline'))assert.equal(summary.failed,0);

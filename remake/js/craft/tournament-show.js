@@ -281,7 +281,7 @@ export function voteCeremony(o) {
   const gifts = ballots.filter(step => step.to.length);
   const total = (table, id) => (base[id] || 0) + judges.reduce((sum, j) => sum + (table[j]?.[id] || 0), 0);
   if (o.ballot && host?.isConnected && gifts.length && verticalPortraits() && showMode() !== "off") {
-    return showJudgeBallots({ host, gifts: ballots, contestants, rankBefore, rankAfter, tieBreak: o.tieBreak, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
+    return showJudgeBallots({ host, gifts: ballots.filter(({ judge }) => judge !== o.ballot.sealedJudge), contestants, rankBefore, rankAfter, tieBreak: o.tieBreak, initialScore: id => total(before, id), ...o.ballot, bustOf, still: showMode() === "still",
       before, base, judges,
       budget: JUDGE_BUDGET, remainingOf: judge => JUDGE_BUDGET - givenBy(before, judge),
       colorOf: judge => JUDGE_LOOK[judge]?.color || "#d6bd94" });
@@ -428,6 +428,13 @@ export function voteCeremony(o) {
   return { done, moved: true, skip() { if (skipped) return; skipped = true; fireSkip(); } };
 }
 
+/** 今回入った票だけを引き、すでに客席に見えていた持ち点へ戻す。 */
+export function votesBeforeRound(votes, last, judges, contestants) {
+  if (!last) return null;
+  return Object.fromEntries(judges.map(judge => [judge, Object.fromEntries(contestants.map(id =>
+    [id, (votes[judge]?.[id] || 0) - (last[judge]?.points?.[id] || 0)]))]));
+}
+
 /**
  * 第2〜4章の持ち点の板（.ch2-contest-rival の行と .judge-chip の札）に、票が入る進行を付ける（TSH05）。
  * 板は「入れた後」の値で組んでおく。今回の配分が分からない旧保存や、動きを見せない時は何もしない。
@@ -451,13 +458,13 @@ export function voteCeremony(o) {
 export function contestCeremony(o) {
   const { root, judges, contestants, votes, last = null, base = {}, rows, quality = {},
     tie = (a, b) => a.localeCompare(b), buttons = [], late = [], sting = null, me = "hajime" } = o;
-  const before = o.before || (last ? Object.fromEntries(judges.map((judge) => [judge, Object.fromEntries(contestants.map((id) =>
-    [id, (votes[judge]?.[id] || 0) - (last[judge]?.points?.[id] || 0)]))])) : null);
+  const before = o.before || votesBeforeRound(votes, last, judges, contestants);
   if (!before || !root?.isConnected) return { moved: false, done: Promise.resolve() };
   const total = (id) => (base[id] || 0) + judges.reduce((sum, judge) => sum + (before[judge]?.[id] || 0), 0);
   const tieBreak = (a, b) => (quality[b] || 0) - (quality[a] || 0) || tie(a, b);
   const rankBefore = [...contestants].sort((a, b) => total(b) - total(a) || tieBreak(a, b))
-    .map((id, index) => ({ id, rank: index + 1 }));
+    .map((id, index, sorted) => ({ id, rank: o.ballot?.sealedJudge
+      ? sorted.findIndex(other => total(other) === total(id)) + 1 : index + 1 }));
   for (const node of late) node?.classList.add("ts-vote-late");
   const locked = buttons.filter((button) => button && !button.disabled);
   const ceremony = voteCeremony({
@@ -613,9 +620,6 @@ export async function resultSplash(rank, { event = "SMOKE CROWN CUP", face = nul
   node.remove();
   if (previous?.isConnected && document.activeElement === document.body) previous.focus({ preventScroll: true });
 }
-
-/** 10カウントの終わり方（第2〜4章）。1位＝プチュン、2・3位＝プチュ…→パリン、4位＝パリン。 */
-export const countdownKind = (rank) => rank === 1 ? "win" : rank <= 3 ? "close" : "lose";
 
 /** 合間の掛け合い → アイキャッチの見出し（第2〜4章。第1章は ROUND の名前で ch1.js が組む）。 */
 const INTERVAL_CARD = Object.freeze({

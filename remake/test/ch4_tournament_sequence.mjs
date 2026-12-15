@@ -127,9 +127,11 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
   });
   await module.evaluate();
   let result, error;
-  try { result = await module.namespace.runChapterFourCraft({ isCurrent: () => current, menuButton: () => ({}) }); }
+  const reveals = [];
+  try { result = await module.namespace.runChapterFourCraft({ isCurrent: () => current, menuButton: () => ({}),
+    onFinalVotes: before => reveals.push(before) }); }
   catch (e) { error = e; }
-  return { trace, snapshots, value, result, error, contexts, shown, supporters };
+  return { trace, snapshots, value, result, error, contexts, shown, supporters, reveals };
 }
 const success = await run();
 assert.equal(success.error, undefined);
@@ -159,6 +161,14 @@ assert.deepEqual(success.value.flags._ch4.match.roundVotes.slice(0, 3), [null, n
 // #2031（途中の票を持つ旧保存）: 提供後に準備票と提供票、調整1回目の後に調整票を見せ、最後の票は結果画面に任せる。
 const midSuccess = await run({ midVotes: true });
 assert.equal(midSuccess.result.win, true);
+// 新規試合・途中配点の旧試合とも、最終回の開票は確定直前の得票から一度だけ。結果から再開したら順位表へ。
+for (const finished of [success, midSuccess]) {
+  const beforeFinal = finished.snapshots.find(save => save.flags._ch4.match.step === 10).flags._ch4.match.votes;
+  assert.deepEqual(finished.reveals, [beforeFinal]);
+  const loaded = await run({ resume: structuredClone(finished.value) });
+  assert.deepEqual(loaded.result, finished.result);
+  assert.deepEqual(loaded.reveals, []);
+}
 assert.deepEqual(midSuccess.trace.filter(item => String(item).startsWith("standings:")), ["standings:1", "standings:2", "standings:3"]);
 assert(midSuccess.trace.indexOf("standings:1") < midSuccess.trace.indexOf("ch4_customer_1"));
 assert(success.trace.indexOf("ch4_customer_1") < success.trace.indexOf("care1"));
@@ -171,6 +181,7 @@ for (const failure of ["pull", "care1", "care2"]) {
   const failed = await run({ failure });
   assert.equal(failed.error, undefined);
   assert.equal(failed.result.win, false);
+  assert.deepEqual(failed.reveals, []);
   if (failure === "pull") assert(!failed.trace.some(item => item === "care1" || String(item).startsWith("standings:")));
   if (failure === "pull") assert(!(await run({ failure, midVotes: true })).trace.some(item => item === "care1" || String(item).startsWith("standings:")));
   if (failure === "care1") assert(!failed.trace.includes("care2"));

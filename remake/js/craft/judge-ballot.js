@@ -41,7 +41,7 @@ function commentFor(judge, round, craft) {
   }[judge] || "この一台に投票します";
 }
 
-export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still, finalOnly = false,
+export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAfter, initialScore, chapter, round, event, craft, bustOf, colorOf, budget, remainingOf, still, finalOnly = false, sealedJudge = null,
   before = {}, base = {}, judges = gifts.map(({ judge }) => judge),
   tieBreak = (a, b) => contestants.indexOf(a) - contestants.indexOf(b) }) {
   const regulation = regulationFor({ mode: "tournament" });
@@ -208,7 +208,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     const oldAt = new Map(entries.map(lane => { const r = lane.node.getBoundingClientRect(); return [lane.id, [r.left, r.top]]; }));
     const order = index === gifts.length - 1 ? rankAfter : [...entries]
       .sort((a, b) => b.score - a.score || tieBreak(a.id, b.id))
-      .map(({ id, score }, i) => ({ id, rank: chapter === 1 ? 1 + entries.filter(rival => rival.score > score).length : i + 1 }));
+      .map(({ id, score }, i) => ({ id, rank: chapter === 1 || sealedJudge ? 1 + entries.filter(rival => rival.score > score).length : i + 1 }));
     for (const { id, rank } of order) {
       const lane = lanes.get(id);
       lane.node.dataset.rank = String(rank);
@@ -231,6 +231,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   /** 一言の後に押す札。票が飛んでいる間も同じ文字を薄く出し、押すと早送りになる。 */
   function nextLabel() {
     if (index < gifts.length - 1) return { text: "次の審査員へ", kind: "next" };
+    if (sealedJudge) return { text: "最後の票はルーレットへ", kind: "last" };
     return { text: chapter === 1 && round === 4 ? "最後の1点へ" : "集計へ", kind: "last" };
   }
   function showComment() {

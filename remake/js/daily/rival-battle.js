@@ -125,6 +125,10 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   if (!current() || !cs || cs.cancelled) return null;
   const match = judgeRivalBattle(cs, cs.failed ? null : computeShisha(cs), who, owner);
   if (!match) return null;
+  const { showRivalVerdict } = await import("../craft/vote-roulette.js");
+  if (!current()) return null;
+  const revealed = await showRivalVerdict(who, match.result, current);
+  if (!revealed || !current()) return null;
   let earned = 0;
   if (match.result === "win") {
     recordBattleWin(owner, who);

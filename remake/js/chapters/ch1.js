@@ -11,7 +11,7 @@ import { DB, bgUrl, faceIconUrl, realName, displayName, loadTournamentCraftDialo
 import { mountColdOpen } from "../scenes/coldopen.js";
 import { playChapterPoem, preparePoemPanel } from "../scenes/chapter-poem.js";
 import { playTonariOpening } from "../scenes/tonari-opening.js";
-import { layers, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, retireScreen, withSceneLoading, withChapterLoading } from "../core/ui.js";
+import { layers, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, withSceneLoading, withChapterLoading } from "../core/ui.js";
 import { sceneMoment } from "../core/scene-motions.js";
 import { defeatFade, retryStroke } from "../core/transitions.js";
 import { state, save, markMet, setFlag, flag, requestResumeOnBoot, config } from "../core/state.js";
@@ -56,14 +56,15 @@ import { chooseDrill } from "../daily/tonari.js";
 import { playTsumugiStory, playTsumugiSketch } from "./tsumugi-story.js";
 import { meetHiyoriAtTonari } from "../daily/hiyori.js";
 import { computeShisha, finalize } from "../craft/score.js";
-import { outcomeOf, showStandings, resultCountdown, sensuCutin, resultTable, ch1LiveStandings } from "../craft/result.js";
+import { outcomeOf, showStandings, showCh1VoteResult, resultTable, ch1LiveStandings } from "../craft/result.js";
 import { drawRivalForm } from "./tournament-ballot.js";
 import { CH1_RIVALS, beginCh1Votes, castCh1Votes, isSakuraiVotes } from "../craft/ch1-votes.js";
 import { craftRecognition } from "../craft/recognition.js";
 import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { playCh1Title } from "./ch1-title-motion.js";
 import { giveSumiRig, giveEarlyHomeRig } from "../daily/home-rig.js";
-import { judgeNaruMatch, naruMatchReviewLines } from "./naru-match.js";
+import { judgeNaruMatch, naruMatchReview } from "./naru-match.js";
+import { showRivalVerdict } from "../craft/vote-roulette.js";
 import { configureFirstBrew, firstBrewOrder, rememberFirstBrew, serveFirstBrew } from "./first-brew.js";
 import { recordTournamentLoss, retryAssistOffer, applyRetryAssistChoice } from "./retry-assist.js";
 import { chosenAssistLevel } from "../craft/retry-assist-level.js";
@@ -601,8 +602,10 @@ const NARU_MATCH_ASIDES = {
 
 async function naruMatch(progress) {
   const owner = state, chapter = owner.chapter, day = owner.day, slot = owner.slot;
+  const isCurrent = () => state === owner && owner.chapter === chapter && owner.day === day &&
+    owner.slot === slot && owner.flags._ch1_mid === progress;
   const requireCurrent = () => {
-    if (state !== owner || owner.chapter !== chapter || owner.day !== day || owner.slot !== slot || owner.flags._ch1_mid !== progress) {
+    if (!isCurrent()) {
       throw new DOMException("DAY7 naru match interrupted", "AbortError");
     }
   };
@@ -637,7 +640,13 @@ async function naruMatch(progress) {
   if (!progress.feedbackRead) {
     if (progress.failed) await read("remake_preparation_failed");
     const review = DB.dialogues.remake_naru_match_review;
-    await read({ ...review, lines: naruMatchReviewLines(review, progress.match || { result: "draw", heat: "naru", served: "unknown" }), branches: {} });
+    const match = progress.match || { result: "draw", heat: "naru", served: "unknown" };
+    const { tasting, verdict } = naruMatchReview(review, match);
+    await read({ ...review, lines: tasting, branches: {} });
+    if (!await showRivalVerdict("naru", match.result, isCurrent)) {
+      throw new DOMException("DAY7 verdict interrupted", "AbortError");
+    }
+    await read({ ...review, dialogue_id: "remake_naru_match_verdict", lines: verdict, branches: {} });
     progress.feedbackRead = true;
     save();
   }
@@ -772,9 +781,9 @@ function openTournamentMenu() {
 // 会場での会話に付ける中継の枠（TSH04）。順位は確定済みの票を読むだけで、票・進行には触れない。
 let livePhase = "";
 /** 会場の会話の共通の指定（舞台の背景＋中継の枠）。場面の名前を渡すと、以後の会話の帯にも残る。 */
-function venue(scene = null, extra = {}) {
+function venue(scene = null, { standings = ch1LiveStandings(state.tournament), ...extra } = {}) {
   if (scene) livePhase = scene;
-  return { bg: STAGE, live: { event: "SMOKE CROWN CUP", phase: livePhase, standings: ch1LiveStandings(state.tournament) }, ...extra };
+  return { bg: STAGE, live: { event: "SMOKE CROWN CUP", phase: livePhase, standings }, ...extra };
 }
 /** 合間のアイキャッチ。いまの順位（票が出ている時だけ）を一行添える。 */
 function interval(sub, title = "INTERVAL") {
@@ -915,6 +924,7 @@ async function tournamentDay() {
   finalize(cs);
   await playTournamentEvent(cs, "tasting", venue());
   // 最終工程と試飲の表示後に4回目を確定。最後の1点・同点規則はVOTE01に委ねる。
+  const publishedStandings = ch1LiveStandings(state.tournament);
   const usesVotes = state.tournament.rulesVersion >= 2;
   if (usesVotes) castCh1Votes(state.tournament, 3, cs, { carryP });
   const out = outcomeOf(cs.total, usesVotes ? state.tournament.voteAttempt.result.rank : undefined);
@@ -926,29 +936,26 @@ async function tournamentDay() {
   if (out.rank === 1) {
     state.tournament.victory = { step: 0, revealed: false, voteMix: { ...cs.mix } };
     save();
-    // 千須の二口 →「もうだめだ」→ 10カウント → プチュン → 千須の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
     // 審査待ちのなるの一言は、実際の調整実績（安定／立て直し／終盤帯外／記録不足）に合わせて差し替える。
     const judging = DB.dialogues.ch1_tournament_judging;
     const judgingLines = judging.lines.map(line =>
       line.cue === "naru_tasting" ? { ...line, text: naruTastingLine(cs) } : line);
-    await playLive({ ...judging, lines: judgingLines }, venue());
-    // 結果発表前の掛け合い（#3060）。会長の二口と選手席の待ち時間の後、みんととアダムが集計を待つ。
-    await playTournamentEvent(cs, "preresult", venue("まもなく結果発表", { context: { win: true } }));
-    await resultCountdown(cs, out.kind, state.tournament);
-    retireScreen(); // カウント画面は次の場面で片付く
+    await playLive({ ...judging, lines: judgingLines }, venue(null, { standings: publishedStandings }));
+  }
+  if (state !== owner) return;
+  // 結果発表前の中継には、直前の中間発表で公開した票だけを載せる。
+  await playTournamentEvent(cs, "preresult", venue("まもなく結果発表", {
+    standings: publishedStandings, context: { win: out.rank === 1 },
+  }));
+  if (state !== owner || !await showCh1VoteResult(out.rank, owner.tournament, cs)) return;
+  if (out.rank === 1) {
     playBgm("bgm_aftermath");
-    await sensuCutin(1, state.tournament, cs);
     await playLive("ch1_tournament_reveal", venue("結果発表"));
     await resultTable(cs, 1, state.tournament);
     state.tournament.victory.revealed = true;
     save();
     await victory(cs);
   } else {
-    // 結果発表前の掛け合い（#3060）。届かなかった流れは講評の直後、選手席で集計を待つ。
-    await playTournamentEvent(cs, "preresult", venue("まもなく結果発表"));
-    await resultCountdown(cs, out.kind, state.tournament);
-    retireScreen();
-    await sensuCutin(out.rank, state.tournament, cs);
     await resultTable(cs, out.rank, state.tournament);
     await playLive("ch1_tournament_defeat", venue("結果発表"));
     await play("remake_defeat_follow", { bg: TONARI_N });
@@ -1055,11 +1062,12 @@ async function resumeVictory() {
   const owner = state;
   clearScreen(); // LOADを選んだタイトルを、続きのLIMEの背後にも残さない。
   showHud(false);
-  playBgm("bgm_aftermath");
   const v = owner.tournament.victory;
+  playBgm(v.revealed ? "bgm_aftermath" : "bgm_judging");
   if (!v.revealed) {
-    await sensuCutin(1, state.tournament, { mix: v.voteMix });
+    if (!await showCh1VoteResult(1, owner.tournament, { mix: v.voteMix })) return;
     if (state !== owner) return;
+    playBgm("bgm_aftermath");
     await play("ch1_tournament_reveal", { bg: STAGE });
     if (state !== owner) return;
     v.revealed = true;

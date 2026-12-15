@@ -43,8 +43,8 @@ import { contestStack, contestScale, judgePanel, judgeLegend, craftReviewBlock, 
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { craftReviewLines } from "../craft/advice.js";
 import { playTournamentEvent } from "../craft/tournament-story.js";
-import { tournamentStylesReady, contestCeremony, liveOf, intervalCard, resultSplash, countdownKind, showConfetti } from "../craft/tournament-show.js";
-import { resultCountdown } from "../craft/result.js";
+import { tournamentStylesReady, contestCeremony, liveOf, intervalCard, resultSplash, showConfetti } from "../craft/tournament-show.js";
+import { revealTournamentVotes } from "../craft/tournament-reveal.js";
 import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { strawberryTournamentMemory } from "./ch2-story-data.js";
@@ -130,7 +130,7 @@ async function commentary(owner, event) {
   // 掛け合いは保存済みの実際の票を読んで台詞を選ぶ（#1649）。会話には中継の枠を付ける（TSH05。票が出てからは順位の札も）。
   const p = progress();
   // 最終評価だけの試合（FVO01）は、結果発表まで順位の札を出さない。
-  const rows = p.step >= 9 && p.voted && !p.finalOnly ? standings(p) : [];
+  const rows = p.step >= 9 && p.voted && !p.finalOnly && !p.result ? standings(p) : [];
   const result = await playTournamentEvent(owner.cs, event, { signal: controller.signal, context: { progress: clone(p) },
     live: liveOf("HAZE: OPEN CLOUD", event, rows, who => displayName(who, state)),
     // 合間の掛け合いの前にアイキャッチ（TSH11。いまの順位つき。既読なら出さない）。
@@ -235,8 +235,8 @@ export function voteReason(p, cs, final = false) {
   }
   return lines;
 }
-/** splash: この場で結果が決まった時だけ、票が出そろった後に大見出しを出す（TSH10） */
-function renderVotes(owner, final = false, { splash = false } = {}) {
+/** 今回の優勝には、確定した順位表に紙吹雪を添える。 */
+function renderVotes(owner, final = false, { fresh = false } = {}) {
   playBgm("bgm_judging");
   // 途中の持ち点は判の一打、最終結果は会場の拍手（1位はスネアと歓声も）。第1章の結果発表（craft/result.js）とそろえる。
   const reaction = () => {
@@ -278,24 +278,26 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
       el("p.ch2-contest-note", { text: p.finalOnly ? "同点の場合は一台の出来栄えで順位を決めます。" : "投入された点は戻りません。同点の場合は一台の出来栄えで順位を決めます。" })]);
   // 票が入る瞬間（TSH05）: 審査員ごとに票が飛び、点が数え上がり、並びが入れ替わる。同じ回を見せるのは一度だけ（再表示は出そろった板から）。
   const shown = `${p.attempts ?? 0}:${p.voted}:${final ? "result" : "votes"}`;
-  const show = owner.votesShown === shown ? { moved: false } : contestCeremony({
-    ballot: { chapter: 2, round: final ? 4 : p.voted, event: "HAZE: OPEN CLOUD", craft, finalOnly: !!p.finalOnly },
+  const show = final || owner.votesShown === shown ? { moved: false } : contestCeremony({
+    ballot: { chapter: 2, round: p.voted, event: "HAZE: OPEN CLOUD", craft, finalOnly: !!p.finalOnly },
     root: screen, judges: seats, contestants: CONTESTANTS, votes: p.votes, last: p.lastVotes, base: p.baseVotes || {}, rows, quality: p.quality || {},
     tie: byChapterTwoTie,
     buttons: [...screen.querySelectorAll(".ch2-contest-actions button")],
-    late: [...screen.querySelectorAll(`.ch2-contest-reason${final ? ", .ch2-contest-description" : ""}`)],
-    sting: { eyebrow: "HAZE: OPEN CLOUD", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final && !p.finalOnly ? "最後の票が入ります" : "審査員の票が入ります" },
+    late: [...screen.querySelectorAll(".ch2-contest-reason")],
+    sting: { eyebrow: "HAZE: OPEN CLOUD", title: "JUDGES' VOTE", sub: "審査員の票が入ります" },
   });
   owner.votesShown = shown;
-  // 票が出そろったら（TSH10）: この場で結果が決まった時だけ大見出し、優勝なら板に紙吹雪。押す所へフォーカスを戻す。
+  if (final) screen.dataset.ceremony = "done";
   const finish = async () => {
     if (!live(owner) || !screen.isConnected) return;
     reaction();
-    if (!final || !splash) return;
-    const rank = p.result.rank;
-    await resultSplash(rank, { event: "HAZE: OPEN CLOUD", face: rank === 1 ? "normal" : null });
-    if (!live(owner) || !screen.isConnected) return;
-    if (rank === 1) showConfetti(screen, { count: 90 });
+    if (!final) return;
+    if (fresh) {
+      const rank = p.result.rank;
+      await resultSplash(rank, { event: "HAZE: OPEN CLOUD", face: rank === 1 ? "normal" : null });
+      if (!live(owner) || !screen.isConnected) return;
+      if (rank === 1) showConfetti(screen, { count: 90 });
+    }
     screen.querySelector(".ch2-contest-actions .btn.primary")?.focus({ preventScroll: true });
   };
   if (show.moved) show.done.then(finish);
@@ -435,7 +437,7 @@ async function drive(owner) {
       if (!await commentary(owner, "preresult")) return;
       // 優勝のときだけ、結果カードの前に決着の間を置く。歓声より先に、口の中の空白を見せる。
       if (p.result?.rank === 1 && !await read(owner, "verdict")) return;
-      // この場で結果が決まった（LOAD後の再表示ではない）。結果の板の前に10カウントを流す印（TSH10）。
+      // この場で結果が決まった（LOAD後の再表示ではない）。開票を始める印。
       owner.revealNow = progress().attempts ?? true;
       checkpoint("result");
     } else if (p.stage === "votes") {
@@ -445,16 +447,19 @@ async function drive(owner) {
     } else if (p.stage === "result") {
       // この場で結果を出したことを覚える。敗北の入り（#2688 A19）は、この場で負けが決まった時だけ出す
       if (p.result) owner.resultShown = true;
-      // この場で結果が決まった時だけ、板の前に10カウント（TSH10）。LOAD後の再表示・旧保存では流さない。
-      const reveal = !!p.result && owner.revealNow === (p.attempts ?? true);
+      const fresh = !!p.result && owner.revealNow === (p.attempts ?? true);
       owner.revealNow = null;
-      if (reveal) {
+      if (fresh) {
         hud(owner);
-        await resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS,
-          event: "HAZE: OPEN CLOUD", sub: p.finalOnly ? "審査員3人、持ち点の行方。" : "審査員3人、最後の持ち点の行方。", nameOf: who => displayName(who, state) });
-        if (!live(owner)) return;
+        if (!await revealTournamentVotes({
+          chapter: 2, event: "HAZE: OPEN CLOUD", contestants: CONTESTANTS, judges: chapterTwoJudges(p),
+          votes: p.result.votes || p.votes, last: p.lastVotes, rows: p.result.rows, base: p.baseVotes,
+          craft: owner.cs || p.craft, finalOnly: !!p.finalOnly,
+          nameOf: who => displayName(who, state), isCurrent: () => live(owner),
+        })) return;
       }
-      playBgm("bgm_judging"); renderVotes(owner, true, { splash: reveal }); return;
+      if (!live(owner)) return;
+      playBgm("bgm_judging"); renderVotes(owner, true, { fresh }); return;
     }
     else if (p.stage === "defeat") { await renderDefeat(owner); return; }
     else if (p.stage === "farewell") {

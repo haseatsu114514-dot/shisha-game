@@ -82,6 +82,7 @@
    "out": "bundle-tournament.css",
    "files": [
     "tournament-show.css",
+    "vote-roulette.css",
     "battle-versus.css"
    ],
    "defer": "tournament"

@@ -39,8 +39,8 @@ import { contestStack, contestScale, judgePanel, judgeLegend, craftReviewBlock, 
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
 import { craftReviewLines } from "../craft/advice.js";
 import { playTournamentEvent } from "../craft/tournament-story.js";
-import { tournamentStylesReady, contestCeremony, liveOf, intervalCard, resultSplash, countdownKind, showConfetti } from "../craft/tournament-show.js";
-import { resultCountdown } from "../craft/result.js";
+import { tournamentStylesReady, contestCeremony, liveOf, intervalCard, resultSplash, showConfetti } from "../craft/tournament-show.js";
+import { revealTournamentVotes } from "../craft/tournament-reveal.js";
 import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -169,7 +169,7 @@ async function commentary(owner, event) {
   // 会話には中継の枠を付ける（TSH05。票が出てからは順位の札も）。台本の選び方・既読の記録は変えない。
   const p = progress();
   // 最終評価だけの試合（FVO02）は、結果発表まで順位の札を出さない。
-  const rows = p.step >= 9 && p.voted && !p.finalOnly ? standings(p) : [];
+  const rows = p.step >= 9 && p.voted && !p.finalOnly && !p.result ? standings(p) : [];
   const result = await playTournamentEvent(owner.cs, event, { signal: controller.signal,
     live: liveOf("HAZE: NATIONAL TOKYO", event, rows, who => displayName(who, state)),
     // 合間の掛け合いの前にアイキャッチ（TSH11。いまの順位つき。既読なら出さない）。
@@ -327,8 +327,8 @@ function voteReason(p, cs, judges) {
   return lines;
 }
 
-/** splash: この場で結果が決まった時だけ、票が出そろった後に大見出しを出す（TSH10） */
-function renderVotes(owner, final = false, { splash = false } = {}) {
+/** 今回の優勝には、確定した順位表に紙吹雪を添える。 */
+function renderVotes(owner, final = false, { fresh = false } = {}) {
   playBgm("bgm_judging");
   // 途中の持ち点は判の一打、最終結果は会場の拍手（1位はスネアと歓声も）。第1章の結果発表（craft/result.js）とそろえる。
   const reaction = () => {
@@ -376,23 +376,25 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
     ]);
   // 票が入る瞬間（TSH05）: 審査員ごとに票が飛び、点が数え上がり、並びが入れ替わる。同じ回を見せるのは一度だけ（再表示は出そろった板から）。
   const shown = `${p.attempts ?? 0}:${p.voted}:${final ? "result" : "votes"}`;
-  const show = owner.votesShown === shown ? { moved: false } : contestCeremony({
-    ballot: { chapter: 3, round: final ? 4 : p.voted, event: "HAZE: NATIONAL TOKYO", craft, finalOnly: !!p.finalOnly },
+  const show = final || owner.votesShown === shown ? { moved: false } : contestCeremony({
+    ballot: { chapter: 3, round: p.voted, event: "HAZE: NATIONAL TOKYO", craft, finalOnly: !!p.finalOnly },
     root: screen, judges, contestants: CONTESTANTS, votes: p.votes, last: p.lastVotes, base: p.baseVotes || {}, rows, quality: p.quality || {},
     buttons: [...screen.querySelectorAll(".ch2-contest-actions button")],
-    late: [...screen.querySelectorAll(`.ch2-contest-reason${final ? ", .ch2-contest-description" : ""}`)],
-    sting: { eyebrow: "HAZE: NATIONAL TOKYO", title: final ? "FINAL VOTE" : "JUDGES' VOTE", sub: final && !p.finalOnly ? "最後の票が入ります" : "審査員の票が入ります" },
+    late: [...screen.querySelectorAll(".ch2-contest-reason")],
+    sting: { eyebrow: "HAZE: NATIONAL TOKYO", title: "JUDGES' VOTE", sub: "審査員の票が入ります" },
   });
   owner.votesShown = shown;
-  // 票が出そろったら（TSH10）: この場で結果が決まった時だけ大見出し、優勝なら板に紙吹雪。押す所へフォーカスを戻す。
+  if (final) screen.dataset.ceremony = "done";
   const finish = async () => {
     if (!live(owner) || !screen.isConnected) return;
     reaction();
-    if (!final || !splash) return;
-    const rank = p.result.rank;
-    await resultSplash(rank, { event: "HAZE: NATIONAL TOKYO" });
-    if (!live(owner) || !screen.isConnected) return;
-    if (rank === 1) showConfetti(screen, { count: 90 });
+    if (!final) return;
+    if (fresh) {
+      const rank = p.result.rank;
+      await resultSplash(rank, { event: "HAZE: NATIONAL TOKYO" });
+      if (!live(owner) || !screen.isConnected) return;
+      if (rank === 1) showConfetti(screen, { count: 90 });
+    }
     screen.querySelector(".ch2-contest-actions .btn.primary")?.focus({ preventScroll: true });
   };
   if (show.moved) show.done.then(finish);
@@ -537,10 +539,9 @@ async function drive(owner) {
       if (!await commentary(owner, "tasting")) return;
       // 結果発表前の掛け合い（#3060）。
       if (!await commentary(owner, "preresult")) return;
-      // この場で結果が決まった（LOAD後の再表示ではない）。結果の板の前に10カウントを流す印（TSH10）。
+      // この場で結果が決まった（LOAD後の再表示ではない）。開票を始める印。
       owner.revealNow = progress().attempts ?? true;
       checkpoint("result");
-      owner.hush = true; // この場で発表へ進んだ時だけ、結果の前に会場の光を絞る（#3965）。再開では出さない
     } else if (p.stage === "votes") {
       // 旧セーブの準備票は確定済み。吸い出しから再開して、提供後に公開する。
       if (p.step === 8) { checkpoint("craft"); continue; }
@@ -549,30 +550,24 @@ async function drive(owner) {
       // この場で結果を出したことを覚える。敗北の入り（#2688 A19）は、この場で負けが決まった時だけ出す
       if (p.result) owner.resultShown = true;
       playBgm("bgm_judging");
-      // この場で結果が決まった時だけ、板の前に10カウント（TSH10）。LOAD後の再表示・旧保存では流さない。
-      const reveal = !!p.result && owner.revealNow === (p.attempts ?? true);
+      const fresh = !!p.result && owner.revealNow === (p.attempts ?? true);
       owner.revealNow = null;
-      // この場で発表へ進んだ時だけ、結果の前に会場の光を絞る（#3965 TMG62）。
-      const hush = owner.hush;
-      owner.hush = false;
-      if (reveal) {
+      if (fresh) {
         hud(owner);
-        // 光が絞られて暗くなった所に10カウントの画面を置き、光が開くと数え始める（TMG62 と TSH10 をつなぐ）。
-        let counting = null;
-        const startCount = () => {
-          counting = resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS,
-            event: "HAZE: NATIONAL TOKYO", sub: `審査員${judgesFor(p).length}人、${p.finalOnly ? "" : "最後の"}持ち点の行方。`, nameOf: who => displayName(who, state) });
-        };
-        if (hush) await sceneMoment("stageHush", startCount);
-        else startCount();
-        await counting;
-        if (!live(owner)) return;
-        playBgm("bgm_judging"); renderVotes(owner, true, { splash: true }); return;
+        let reveal;
+        // 暗転中に開票の板を置き、光が戻るのと並行して票を開ける。
+        await sceneMoment("stageHush", () => {
+          reveal = revealTournamentVotes({
+            chapter: 3, event: "HAZE: NATIONAL TOKYO", contestants: CONTESTANTS, judges: judgesFor(p),
+            votes: p.result.votes || p.votes, last: p.lastVotes, rows: p.result.rows, base: p.baseVotes,
+            craft: owner.cs || p.craft, finalOnly: !!p.finalOnly,
+            nameOf: who => displayName(who, state), isCurrent: () => live(owner),
+          });
+        });
+        if (!await reveal) return;
       }
-      // 光を絞り、暗い間に結果の画面を出す。見せるだけで、順位・点・保存地点は変えない
-      if (hush) await sceneMoment("stageHush", () => { if (live(owner)) renderVotes(owner, true); });
-      else renderVotes(owner, true);
-      return;
+      if (!live(owner)) return;
+      playBgm("bgm_judging"); renderVotes(owner, true, { fresh }); return;
     }
     else if (p.stage === "defeat") { await renderDefeat(owner); return; }
     else if (p.stage === "victory") {
