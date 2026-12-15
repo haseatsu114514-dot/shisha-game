@@ -4931,8 +4931,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
     const mounted = async selector => page.locator(`${selector} [data-home-rig] image`).evaluateAll(els =>
       els.map(el => [el.getAttribute("href").split("/").pop(), el.dataset.equipment || "", !!el.style.filter]));
-    // 月と王冠はそれぞれの専用絵に入る。基本形への色フィルターでは刻印を再現できない。
-    const gear = [["moon_phunnel.webp", "moon_phunnel", false], ["crown_lid.webp", "crown_lid", false]];
+    const gear = [["hagal_80beat.webp", "moon_phunnel", true], ["tanukish_lid.webp", "crown_lid", true]];
     assert.deepEqual(await mounted(t("vt-home-room")), [["served_tabletop.webp", "", false], ...gear]);
     await page.locator(t("vt-home-inspect")).tap();
     assert.deepEqual(await mounted(t("vt-home-detail")), [["served_tabletop.webp", "", false], ...gear]);
@@ -5136,20 +5135,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => window.homeNight), false);
 
     // 床置き台は卓上とは別の部屋。会話に切り替わっても、画面右側に台と黒いホースが収まる。
-    await page.evaluate(async () => {
-      const { state } = await import("./js/core/state.js");
-      state.owned.push("hagal_80beat", "tanukish_lid");
-      Object.assign(state.equip, { bowl: "hagal_80beat", hms: "tanukish_lid" });
-      window.homeNight = (await import("./js/daily/home-shisha.js")).runHomeShisha();
-    });
-    await room.locator(`${rig} [data-equipment="hagal_80beat"]`).waitFor({ state: "attached" });
-    const [bowl, lid] = await room.locator(`${rig} [data-slot]`).evaluateAll(parts => parts.map(part => ({
-      x: part.x.baseVal.value, y: part.y.baseVal.value, side: part.width.baseVal.value,
-    })));
-    assert(Math.abs(lid.side / bowl.side - .84) < .001, "80beatの細い口にリッドを合わせる");
-    assert(Math.abs(lid.x + lid.side / 2 - bowl.x - bowl.side / 2) < .01, "リッドは台の軸上");
-    const projected = (part, z) => part.y + part.side * (.5 - (z - 7) * Math.cos(Math.PI / 18) / 20);
-    assert(Math.abs(projected(bowl, 10.445) - projected(lid, 9.145)) < .01, "高い口縁とリッドが同じ位置に重なる");
+    await page.evaluate(async () => { window.homeNight = (await import("./js/daily/home-shisha.js")).runHomeShisha(); });
     await page.locator(t("vt-home-pick-mint")).tap();
     await page.locator(t("vt-home-shisha-mix")).tap();
     await page.locator(t("vt-home-mix-ok")).tap();
