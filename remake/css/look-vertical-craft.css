@@ -1085,10 +1085,13 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   position: absolute;
   inset: var(--dodge-top) calc(1.2 * var(--u)) var(--u);
   overflow: visible;
+  box-shadow: 0 0 20px #080412;
 }
 
 /* 残り時間は本編の時計の文字を読みやすい書体で盤上へ表示する。 */
 .vtc[data-step="dodge"] .vtc-dodge-status {
+  /* 秒数の更新で、背後の画面全体を再描画しない。 */
+  will-change: transform;
   position: absolute;
   inset: auto 0 100%;
   height: calc(6.2 * var(--u));
@@ -1160,9 +1163,9 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   box-sizing: border-box;
   border: 0;
   border-radius: 0;
-  outline: 1px solid #cbb88399;
-  box-shadow: 0 0 20px #080412;
-  background: #100e1a url("../img/ui/making/steam_mind_world.webp") center/cover;
+  /* 盤外の弾でスクロール領域が広がっても、背景を描き直さない。 */
+  overflow: clip;
+  background: #100e1a;
   touch-action: none;
   pointer-events: auto;
 }
@@ -1172,6 +1175,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-step="dodge"] .dodge::before {
   inset: 0;
   color: var(--dodge-gold);
+  box-shadow: inset 0 0 0 1px #cbb88399;
   border: none;
   border-radius: 0;
   --tip: linear-gradient(currentColor, currentColor);
@@ -1181,7 +1185,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
     var(--tip) left bottom / 3px 6%, var(--tip) right bottom / 3px 6%;
   background-repeat: no-repeat;
 }
-.vtc[data-step="dodge"] .dodge-world-layers { container-type: size; }
+.vtc[data-step="dodge"] .dodge-world-layers { container-type: size; will-change: transform; }
+.vtc[data-step="dodge"] .dodge-world-art { opacity: 1; }
 .vtc[data-step="dodge"] .dodge-world-layers::after {
   content: "";
   position: absolute;
@@ -1276,6 +1281,37 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-step="dodge"] .dodge-object.crystal { --gem: var(--vtc-bullet-crystal); }
 .vtc[data-step="dodge"] .dodge-object.coal { --gem: var(--vtc-bullet-coal); }
 .vtc[data-step="dodge"] .dodge-object.smoke { --gem: var(--vtc-bullet-smoke); }
+
+/* 柱は上端から白い芯を通し、下端の星で届く長さを示す。 */
+.vtc[data-step="dodge"] .dodge-line.laser {
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(90deg, var(--wave-star), #fff6e6 36% 64%, var(--wave-star));
+  box-shadow: 0 0 0 1px #251633, 0 0 8px var(--wave-star), 0 0 19px var(--wave-star);
+}
+.vtc[data-step="dodge"] .dodge-line.laser::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: 25px;
+  height: 32px;
+  background: radial-gradient(ellipse, white 27%, var(--wave-star) 67%);
+  clip-path: polygon(50% 0, 65% 48%, 100% 61%, 65% 72%, 50% 100%, 35% 72%, 0 61%, 35% 48%);
+}
+
+/* 光板を磨いた石の連なりに。実際の幅と高さまで色を残し、白い切子面を中に置く。 */
+.vtc[data-step="dodge"] .dodge-line.light-bar {
+  border-radius: 34%;
+  background: linear-gradient(145deg, #fffef5, var(--wave-orb) 44%, #35204d 110%);
+  box-shadow: inset 0 0 0 1.5px #fff8e5, 0 0 0 1.4px #231532, 0 0 10px var(--wave-orb), 0 0 20px var(--wave-orb);
+}
+.vtc[data-step="dodge"] .dodge-line.light-bar::after {
+  inset: 1px;
+  height: auto;
+  background: radial-gradient(ellipse, #fff 26%, #fff5cc 48%, var(--wave-star) 70%);
+  clip-path: polygon(50% 0, 66% 32%, 100% 50%, 66% 68%, 50% 100%, 34% 68%, 0 50%, 34% 32%);
+}
 
 /* 盤を広げた分、ヘルプだけを下へ。説明のスポットライト・操作部品は本編のもの。 */
 .vtc[data-step="dodge"] .vtc-body { pointer-events: none; }

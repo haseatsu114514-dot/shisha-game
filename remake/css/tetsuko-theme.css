@@ -350,10 +350,9 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 .tetsuko-time[data-art-ui~="tk_title"] .tt-logo-title { font-size: 22px; }
 .tetsuko-time[data-art-ui~="tk_title"] .tt-status { top: 132px; }
 .tetsuko-time[data-art-ui~="tk_title"] .tt-logo-card.tt-logo { position: relative; }
-/* 題字のロゴ（2026-11-27・生成した絵。丸い手書き風のひらがなと寝そべるてつこ・820×390）: 札に字を書く形の代わりに、絵を出す。
-   字（題・英字）は読み上げ用に残して見えなくする。上の札（ハート・なかよし）は、ロゴの下へ下げる。 */
+/* 題字はひらがなと毛糸玉。てつこはタイトルの路地にだけ出す。 */
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-logo { display: block; left: 22px; top: 16px; width: 290px; height: 138px; padding: 0; border: 0; border-radius: 0; box-shadow: none;
-  background: url("../img/ui/tetsuko/ui_tk_logo.webp") center / contain no-repeat; filter: drop-shadow(0 4px 0 rgba(59, 36, 22, .3)); }
+  background: url("../img/ui/tetsuko/ui_tk_wordmark.svg") center / contain no-repeat; filter: drop-shadow(0 4px 0 rgba(59, 36, 22, .3)); }
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-logo > * { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-logo-card.tt-logo { position: relative; left: auto; top: auto; }
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-status { top: 156px; }
@@ -517,7 +516,7 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 .tt-pantry::backdrop { background: rgba(36, 18, 6, .48); }
 .tt-pantry-head, .tt-pantry-actions { display: flex; align-items: center; gap: 8px; }
 .tt-pantry-head { padding-left: 52px; min-height: 52px; margin-bottom: 8px; justify-content: space-between;
-  background: url("../img/ui/tetsuko/ui_tk_icon_treat.webp") left center / 48px auto no-repeat; }
+  background: var(--tt-food) left center / 48px auto no-repeat; }
 .tt-pantry-head h2 { margin: 0; font-size: 1.28em; }
 .tt-pantry-head span, .tt-pantry small { font-size: .88em; color: var(--tk-ink-2); }
 .tt-pantry-menu label {
@@ -538,4 +537,9 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 }
 .tt-pantry-actions button + button { flex: 1.5; background: var(--tk-tabby); }
 .tt-pantry-actions button:active { transform: translateY(3px); box-shadow: var(--tk-drop-low); }
+.tt-treat-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 18px; }
+.tt-treat-choice { display: grid; justify-items: center; gap: 6px; padding: 10px 0; border: 2px solid var(--tk-ink);
+  border-radius: 16px; background: var(--tk-cream-2); box-shadow: var(--tk-drop); cursor: pointer; }
+.tt-treat-choice:active { transform: translateY(3px); box-shadow: var(--tk-drop-low); }
+.tt-treat-picture { width: 95px; height: 60px; }
 .tt-pantry :focus-visible { outline: 3px solid var(--tk-door); outline-offset: 2px; }

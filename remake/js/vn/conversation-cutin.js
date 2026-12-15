@@ -63,7 +63,7 @@ export const CUES = [
   { id: "3", kind: "3", dialogue: "ch4_tournament_start", reaction: "focus", speaker: "hajime", art: "resolve", text: "うん。全員に、勝ちたい" },
   // #3417: 置き場を全章へ広げる（各章3回前後・1会話1回・会話演出の印と同じ行には置かない）。同じ型の別場面
   { id: "3", kind: "3", dialogue: "ch2_tournament_stations", speaker: "hajime", art: "resolve", text: "……よろしくお願いします。最後まで、手順通りに作ります" },
-  { id: "3", kind: "3", dialogue: "ch3_tournament_day", speaker: "hajime", art: "resolve", text: "作ってから、決めます。よろしくお願いします" },
+  { id: "3", kind: "3", dialogue: "ch3_tournament_day", speaker: "hajime", art: "resolve", text: "「大会が終わっても友達で」って話。俺、本気です" },
   { id: "5", kind: "5", dialogue: "ch3_volk_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "はい、大事に使います" },
   { id: "4", kind: "4", dialogue: "ch3_national_defeat", reaction: "hesitate", speaker: "hajime", art: "downcast", text: "……もう少し、待てた気がする" },
   { id: "2a", kind: "2a", dialogue: "ch4_rehearsal_good", reaction: "nod", speaker: "naru", art: "resolve", text: "その顔なら大丈夫だ" },

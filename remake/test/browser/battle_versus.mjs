@@ -27,6 +27,15 @@ async function closeups(page, count) {
   assert.equal(await intro.locator(".vs-dial").count(), 1);
   assert.equal(await intro.locator(".vs-word").count(), 1);
   assert.equal(await intro.locator(".vs-strip").count(), count);
+  if (count === 4) {
+    const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
+      const name = n.querySelector(".vs-id").getBoundingClientRect();
+      const rect = n.getBoundingClientRect();
+      return { height: rect.height, center: (name.top + name.bottom - rect.top - rect.bottom) / 2 };
+    }));
+    assert(bands.every(b => Math.abs(b.height - bands[0].height) < 1 && Math.abs(b.center) < 1),
+      "四人の帯を等分し、名前の中心を帯の中央に揃える");
+  }
   const details = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => [
     n.querySelector(".vs-detail").src, n.querySelector(".vs-id b").textContent, n.querySelector(".vs-id span").textContent,
   ]));
@@ -66,10 +75,30 @@ async function lineup(page, ids) {
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
   assert.equal(await page.locator(".vs-mark img[alt='VS']").count(), 1);
+  assert.equal(await page.locator(".battle-vs img[src*='served/']").count(), 0);
+  const emblem = page.locator(".vs-mark > .vs-emblem");
+  assert(await emblem.isVisible());
+  const layers = await emblem.locator("img").evaluateAll(imgs => imgs.map(img => ({
+    file: new URL(img.src).pathname.split("/").pop(), alt: img.getAttribute("alt"),
+    loaded: img.complete && img.naturalWidth > 0 && img.naturalHeight > 0,
+  })));
+  assert.deepEqual(layers.map(layer => layer.file).sort(), ["vs-medallion.svg", "vs-scrolls.svg"]);
+  assert(layers.every(layer => layer.loaded && layer.alt === ""), "紋章と装飾を読み込み、読み上げを重複させない");
 }
 
-// 静止表示で各選手の店名・店章の並びと、名札に重なる範囲のキャンバスを直接調べる。
+// 静止表示で中央の紋章、各選手の店名・店章の並び、名札に重なる範囲のキャンバスを調べる。
 async function checkCaptions(page) {
+  const centered = await page.locator(".vs-mark").evaluate(mark => {
+    const band = mark.getBoundingClientRect();
+    return [".vs-emblem", ".vs-type img[alt='VS']"].every(selector => {
+      const r = mark.querySelector(selector).getBoundingClientRect();
+      return r.width > 0 && r.height > 0
+        && r.left >= band.left && r.right <= band.right && r.top >= band.top && r.bottom <= band.bottom
+        && Math.abs((r.left + r.right - band.left - band.right) / 2) < 1
+        && Math.abs((r.top + r.bottom - band.top - band.bottom) / 2) < 1;
+    });
+  });
+  assert(centered, "紋章と対戦ロゴを帯の内側に収め、上下左右の中心を揃える");
   await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
   const tags = await page.locator(".vs-caption").evaluateAll(nodes => nodes.map(node => {
     const name = node.querySelector(".vs-name").getBoundingClientRect();
@@ -84,6 +113,25 @@ async function checkCaptions(page) {
   for (const tag of tags) {
     assert(tag.below, tag.id);
     if (tag.id !== "sheikh") assert(tag.logoBelowLeft, tag.id);
+  }
+  if (tags.length === 4) {
+    const cells = await page.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => {
+      const box = selector => n.querySelector(selector).getBoundingClientRect();
+      const head = box(".vs-head"), caption = box(".vs-caption"), name = box(".vs-name");
+      const band = n.parentElement.querySelector(".vs-mark").getBoundingClientRect();
+      return {
+        x: head.left, y: head.top, center: (caption.left + caption.right) / 2,
+        nameY: name.top, shopY: box(".vs-shop").top,
+        clear: caption.bottom <= band.top || head.top - head.width / 2 >= band.bottom,
+      };
+    }));
+    for (const [i, cell] of cells.entries()) {
+      const peer = cells[i ^ 1];
+      assert(cell.clear && Math.abs(cell.x - cell.center) < 1, tags[i].id);
+      assert(Math.abs(cell.x - cells[i ^ 2].x) < 1, "上下の顔の中心が揃う");
+      assert(["y", "nameY", "shopY"].every(key => Math.abs(cell[key] - peer[key]) < 1),
+        "左右の顔・名前・所属の高さが揃う");
+    }
   }
   const result = await page.locator(".vs-volts").evaluate(canvas => {
     const ctx = canvas.getContext("2d");
@@ -174,6 +222,17 @@ await suite("battle-versus", async check => {
       assert.equal(await page.locator(vs).count(), 0);
     }
   }, { ...short, reducedMotion: "reduce" });
+
+  // 最も長い店名と店章のない名札を並べた状態でも、中央の紋章と左右の列が独立する。
+  await check("four-balanced-around-shisha", async page => {
+    const ids = ["hajime", "minto", "sheikh", "kuraudo"];
+    await page.evaluate(async ids => {
+      (await import("./js/core/state.js")).newGame();
+      void (await import("./js/chapters/battle-versus.js")).playBattleVersus(ids, null);
+    }, ids);
+    await lineup(page, ids);
+    await checkCaptions(page);
+  }, { ...tall, reducedMotion: "reduce" });
 
   await check("rival-duels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });

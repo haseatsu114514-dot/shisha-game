@@ -11,11 +11,11 @@ import { tournamentTitle } from "./tournament-title.js";
 
 const ART = "img/ui/tournament-show/";
 const MARK = ART + "vs-clash.svg";
-const ORBIT = ART + "vs-orbit.svg";
-const WINGS = ART + "vs-wings.svg";
-const TRIM = ART + "vs-frame.svg";
 const DIAL = ART + "vs-dial.svg";
-const SIGIL = ART + "vs-sigil.svg";
+const MEDALLION = ART + "vs-medallion.svg";
+const SCROLLS = ART + "vs-scrolls.svg";
+const SMOKE = "img/ui/neo/band-smoke.webp";
+const FILIGREE = "img/ui/title/filigree.svg";
 const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
@@ -36,22 +36,16 @@ const HEADS = {
 };
 
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
-const COLORS = ["#dd1724", "#395ec8", "#963c74", "#238a94"];
+const COLORS = ["#ab3242", "#4759a4", "#974275", "#207e78"];
 
-// 縦の切れ目を上下でずらし、右上がりの斜線でつなぐ。パネルと雷は同じ座標（%）を使う。
-const left = [0, 60], right = [100, 40], top = [64, 0], bottom = [48.5, 100];
-const upper = [46, 50.8], lower = [60, 48], center = [50, 50];
-const upperBend = [51, 16], lowerBend = [50, 71];
-const CUTS = [
-  [[0, 0], top, upperBend, upper, left],
-  [top, [100, 0], right, upper, upperBend],
-  [left, lower, lowerBend, bottom, [0, 100]],
-  [lower, right, [100, 100], bottom, lowerBend],
+// 四人戦は中央のシーシャの上下に二人ずつ。顔と名札の間を縦の光で区切る。
+const center = [50, 50];
+const SEAMS = [
+  [[50, 40], [50, 0]], [center, [100, 50]], [center, [0, 50]], [[50, 60], [50, 100]],
 ];
-const SEAMS = [[upper, upperBend, top], [center, right], [center, left], [lower, lowerBend, bottom]];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, index, cut) {
+function fighter(id, index) {
   const art = graphicIntro(id, "vertical-poster");
   const shop = SHOPS[id];
   const name = id === "master_hookah" ? "王 煙楼" : realName(id);
@@ -67,10 +61,8 @@ function fighter(id, index, cut) {
     src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
     style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
   });
-  const style = { "--tint": COLORS[index] };
-  if (cut) style["--split"] = `polygon(${cut.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
   const panel = el("div.vs-fighter", {
-    dataset: { id }, style,
+    dataset: { id }, style: { "--tint": COLORS[index] },
   }, [
     el("div.vs-plane", [
       el("div.vs-back"),
@@ -91,9 +83,9 @@ function protectCaptions(ctx, node) {
   const mask = new Path2D();
   mask.rect(0, 0, width, height);
   for (const box of node.querySelectorAll(".vs-caption")) {
-    const padY = 12;
-    mask.rect((box.offsetLeft - 20) * sx, (box.offsetTop - padY) * sy,
-      (box.offsetWidth + 40) * sx, (box.offsetHeight + 2 * padY) * sy);
+    const pad = 12;
+    mask.rect((box.offsetLeft - pad) * sx, (box.offsetTop - pad) * sy,
+      (box.offsetWidth + 2 * pad) * sx, (box.offsetHeight + 2 * pad) * sy);
   }
   ctx.clip(mask, "evenodd");
 }
@@ -149,7 +141,6 @@ function overture(cast, title) {
         el("b", { text: name }),
         el("span", { text: label }),
       ]),
-      el("span.vs-player", { text: `${i + 1} PLAYER` }),
     ]);
   });
   return el("div.vs-overture", [
@@ -170,14 +161,14 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
-  // 専用曲は150 BPM。16分音符（100ms）を単位に、顔合わせ、扉、最後の和音へつなぐ。
+  // 専用曲は150 BPM。16分音符（100ms）を単位に、顔合わせ、紋章、最後の和音へつなぐ。
   const title = chapter && tournamentTitle(chapter);
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
-  const cast = ids.map((id, i) => fighter(id, i, four && CUTS[i]));
+  const cast = ids.map(fighter);
   const intro = still ? title?.card : overture(cast, title);
-  const urls = [MARK, ORBIT, WINGS, TRIM, SIGIL, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  const urls = [MARK, MEDALLION, SCROLLS, SMOKE, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   if (!still) urls.push(DIAL);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
@@ -188,10 +179,11 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     },
   }, [
     ...cast.map(p => p.panel), canvas,
-    el("div.vs-trim", { "aria-hidden": "true" }),
     el("div.vs-mark", [
-      el("img.vs-wings", { src: WINGS, alt: "", onerror: e => e.currentTarget.remove() }),
-      el("img.vs-orbit", { src: ORBIT, alt: "", onerror: e => e.currentTarget.remove() }),
+      el("div.vs-emblem", { "aria-hidden": "true" }, [
+        el("img.vs-scrolls", { src: SCROLLS, alt: "", onerror: e => e.currentTarget.remove() }),
+        el("img.vs-medallion", { src: MEDALLION, alt: "", onerror: e => e.currentTarget.remove() }),
+      ]),
       el("div.vs-type", [
         el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
       ]),
@@ -237,7 +229,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       if (intro) later(() => intro.remove(), lead);
       if (still) return;
 
-      // 時計盤では曲の弱起をそのまま聴かせ、扉が開く時だけ風を足す。
+      // 時計盤では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
       audio.start();
       later(() => audio.entrance(1), gate);
     });

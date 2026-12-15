@@ -172,7 +172,7 @@ summary::-webkit-details-marker { display:none }
 .lane>div { display:grid; grid-template-columns:6cqw 1fr; background:#0a0911 }
 .lane b { display:grid; place-items:center; font:900 3.8cqw Arial; color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,black) }
 .lane canvas { display:block; width:100%; height:100%; min-width:0; min-height:0 }
-.decks { display:grid; grid-template-columns:1fr 1fr; column-gap:5cqw; position:relative }
+.decks { --echo:#53eaff; --flanger:#e3a1ff; display:grid; grid-template-columns:1fr 1fr; column-gap:5cqw; position:relative }
 .deck { position:relative; display:grid; grid-template-rows:var(--lcd) var(--wheel) var(--play); justify-items:center; align-items:center; row-gap:.55cqw; min-width:0 }
 .lcd { width:100%; height:100%; display:flex; align-items:center; gap:1.7cqw; padding:0 1.4cqw; background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,black),#0d0b13); border:1px solid #08080b; box-shadow:inset 0 1px 3px #000,0 1px #ffffff30; border-radius:1cqw }
 .lcd>div { min-width:0 }
@@ -239,11 +239,10 @@ summary::-webkit-details-marker { display:none }
   box-shadow:0 .45cqw .6cqw .2cqw #05060a,inset 0 .28cqw .2cqw #ffffff48,inset 0 0 1.3cqw #0005;
   font:900 3.2cqw/1 Arial,sans-serif; letter-spacing:.015em; text-shadow:0 1px 2px black; touch-action:none;
 }
-#fx-flanger { --fx:#d89fff }
-#fx-echo { --fx:#53eaff }
+#fx-flanger { --fx:var(--flanger) }
+#fx-echo { --fx:var(--echo) }
 .pads button::before { content:""; display:block; height:.8cqw; margin:0 18% 1.4cqw; border-radius:4px; background:var(--fx); box-shadow:0 0 1.4cqw var(--fx) }
 .pads button:disabled::before { opacity:.35; box-shadow:none }
-.pads button[aria-pressed=true] { color:var(--fx); box-shadow:inset 0 0 2cqw var(--fx),0 0 1cqw var(--fx); background:#0e0c18 }
 .mixer { margin-top:1.35cqw }
 .channels { display:grid; grid-template-columns:max(52px,18cqw) 43cqw max(52px,18cqw); justify-content:center; align-items:center; text-align:center; gap:1cqw }
 .nudge { font:800 3.7cqw/1 "Suien Gothic",sans-serif; visibility:hidden }
@@ -256,8 +255,6 @@ summary::-webkit-details-marker { display:none }
   background:linear-gradient(white,var(--signal) 85%,#317a83); box-shadow:0 0 3cqw var(--signal);
 }
 .pads button.go::before { background:#17293a; box-shadow:none }
-.pads button.go[aria-pressed=true] { --signal:var(--gold); background:#261a23; color:#fff0c3; border-color:var(--gold) }
-.pads button.go[aria-pressed=true]::before { background:var(--gold) }
 .nudge.go { --signal:#ff8c9b; font-size:3.9cqw }
 .pads .go::after,.nudge.go::after {
   position:absolute; content:""; right:101%; top:19%; width:6cqw; height:62%; pointer-events:none;
@@ -443,3 +440,35 @@ summary::-webkit-details-marker { display:none }
 .pick-cards { margin-block:2.4cqw }
 .pick,#score-result:not(:empty) { overflow-y:auto; align-content:safe center; overscroll-behavior:contain }
 .pad-label.fx-feedback { color:var(--gold); font-size:3.05cqw }
+
+/* Post-fader FX. The lamp sits above the level meters, clear of both thumbs. */
+.decks[data-effect] { --lamp:var(--echo) }
+.decks[data-effect=flanger] { --lamp:var(--flanger) }
+.decks[data-effect] .levels::before {
+  content:"ECHO ON"; position:absolute; bottom:calc(100% + .65cqw); left:50%; translate:-50%;
+  background:var(--lamp); box-shadow:0 0 2.2cqw var(--lamp); padding:.55cqw 1.35cqw;
+  color:#0a0818; border-radius:.7cqw; font:900 3cqw/1.1 Arial,"Suien Gothic",sans-serif;
+  white-space:nowrap; pointer-events:none;
+}
+.decks[data-effect=flanger] .levels::before { content:"FLANGER ON" }
+.decks[data-effect=tail] .levels::before { content:"ECHO 余韻"; background:#021922; color:var(--lamp); animation:fx-tail 1.25s both }
+@keyframes fx-tail { 60% { opacity:1 } to { opacity:0 } }
+.decks[data-effect] .pads button[aria-pressed=true] {
+  filter:none; color:#0a0818; text-shadow:none; border-color:var(--lamp);
+  background:linear-gradient(#fff,var(--lamp) 76%); box-shadow:0 0 3.2cqw var(--lamp);
+}
+.decks[data-effect] .pads button[aria-pressed=true]::before { background:#0a0818; box-shadow:none }
+.decks[data-effect] .deck[data-playing=true] .platter::after {
+  content:""; position:absolute; inset:2%; border-radius:50%; pointer-events:none;
+  border:.85cqw solid var(--lamp); box-shadow:0 0 1.8cqw var(--lamp),inset 0 0 2.8cqw var(--lamp);
+}
+.decks[data-effect=flanger] .deck[data-playing=true] .platter::after {
+  background:repeating-conic-gradient(transparent 0 23deg,var(--lamp) 80deg,white 89deg,transparent 90deg 180deg);
+  mask:radial-gradient(closest-side,transparent 73%,black 76%); transform:rotate(var(--rotation));
+}
+.decks[data-effect=echo] .deck[data-playing=true] .platter::after { animation:echo-ring var(--fx-beat) ease-out infinite }
+.decks[data-effect=tail] .deck[data-playing=true] .platter::after { animation:fx-tail 1.25s both }
+@keyframes echo-ring { from { scale:.76 } to { scale:1.02; opacity:.42 } }
+@media (prefers-reduced-motion:reduce) {
+  .decks[data-effect] .deck[data-playing=true] .platter::after,.decks[data-effect] .levels::before { animation:none }
+}

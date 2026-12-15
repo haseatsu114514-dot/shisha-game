@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -190 1000 380" fill="none">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2=".05" y2="1">
+      <stop stop-color="#fff2d8"/><stop offset=".27" stop-color="#d79e78"/>
+      <stop offset=".49" stop-color="#ffe9be"/><stop offset=".72" stop-color="#b4786a"/>
+      <stop offset="1" stop-color="#f7ccc0"/>
+    </linearGradient>
+    <g id="curl">
+      <!-- ホースの弧からほどけていく煙。線の先は内側へ巻く。 -->
+      <path fill="url(#edge)" d="M-94 20C-189 48-185-102-300-102C-374-102-390-9-323-8
+        C-282-8-276-62-306-62C-327-62-329-39-309-38
+        C-321-51-291-53-303-34C-319-11-368-43-333-77
+        C-313-96-258-92-214-24C-175 37-133 47-94 20Z"/>
+      <path fill="url(#edge)" d="M-365-97C-386-54-422-85-454-45C-481-9-450 38-390 10
+        C-481 28-442-50-400-53Q-369-61-365-97Z"/>
+      <path fill="url(#edge)" d="M-155-9C-229 32-232 126-325 92C-376 73-356 11-313 27
+        C-282 39-316 78-327 50C-344 84-284 111-245 62C-216 26-188 0-155-9Z"/>
+      <path fill="#ffeacf" d="M-140-5Q-205 15-253-5C-320-34-360 11-421-9
+        C-351 30-301-12-264 9Q-207 34-140-5Z"/>
+      <g stroke="url(#edge)" stroke-linecap="round">
+        <path d="M-101-13C-208-6-166-138-266-125C-302-120-331-151-307-168
+          M-227-59C-318-151-411-70-369-17C-355 1-296 10-243-44" stroke-width="3"/>
+        <path d="M-143 47C-232 57-222 148-309 116C-381 89-393 137-430 121
+          M-224 60C-231 121-157 118-175 77C-179 68-199 66-203 82
+          M-455 17C-383 64-386-14-320 19M-459-51C-439-87-404-71-397-109" stroke-width="3"/>
+        <path d="M-233-85C-272-138-331-100-353-148M-392-47C-442-24-409 9-389-18
+          M-363 63C-367 91-414 104-432 79M-131 60C-197 131-198 134-265 135" stroke-width="2"/>
+        <path d="M-450 54Q-420 78-392 58M-273-137Q-227-147-201-118" stroke-width="5" stroke-dasharray="1 13"/>
+      </g>
+      <circle cx="-375" cy="45" r="11" stroke="#edc49f" stroke-width="3"/>
+      <circle cx="-389" cy="72" r="4" fill="#ffefd1"/>
+      <circle cx="-317" cy="-43" r="4" fill="#fff1d6"/>
+      <circle cx="-196" cy="84" r="5" fill="#f5c997"/>
+      <circle cx="-488" cy="-16" r="4" fill="#fff4da"/>
+    </g>
+  </defs>
+  <use href="#curl"/><use href="#curl" transform="scale(-1 1)"/>
+</svg>

@@ -1154,9 +1154,18 @@ await suite(suiteName, async (runCheck) => {
     await badge.waitFor();
     assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
     const checkPosition = async () => {
+      // 端末サイズの切り替え前後の座標を混ぜない。外枠が新しい寸法になってから同じフレームで測る。
+      await page.waitForFunction(({ width, height }) => {
+        const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
+        return visualViewport.width === width && visualViewport.height === height
+          && shell?.width === width && shell.height === height;
+      }, page.viewportSize());
       const type = page.locator(".vt-map-place .vt-dest-type");
       assert.equal(await type.innerText(), "シーシャ屋");
-      const box = await badge.boundingBox(), label = await type.boundingBox();
+      const [box, label] = await badge.evaluate(button => [
+        button.getBoundingClientRect().toJSON(),
+        button.closest(".vt-battle-pair").querySelector(".vt-dest-type").getBoundingClientRect().toJSON(),
+      ]);
       const gap = box.x - label.x - label.width;
       assert(box.height >= 48 && box.x + box.width <= page.viewportSize().width, "VS fits with a full tap target");
       assert(gap > 0 && gap < 12 && Math.abs(box.y + box.height / 2 - label.y - label.height / 2) < 1, "VS right next to the shop type");
@@ -4512,14 +4521,12 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => document.querySelector('[data-test="vt-holes-poke"]').disabled), false);
     const pokeBox = await page.locator(t("vt-holes-poke")).boundingBox();
     await finishSpots(page, pause);
+    // open が外れても、toggle が届くまでは本編の操作が止まっている。
+    // 停止中の「刺す」を外枠に写したまま仮想時計を止めないよう、再開後に描画を進める。
+    await page.locator('#screen .bench[data-help-paused="false"] .bench-panel:not([inert])').waitFor({ state: "attached" });
     await page.clock.runFor(32);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
-    // 本編の時計は説明を閉じた toggle の届きで再開する（その前の押しは本編が受けない）。再開してから刺す
-    await page.waitForFunction(() => {
-      const bench = document.querySelector("#screen .bench");
-      return bench?.dataset.helpPaused !== "true" && !bench?.querySelector(".bench-panel")?.inert;
-    });
     // 数フレーム分の動きを追い、縦画面の針先が本編の判定座標に揃うことを確かめる。
     const positions = new Set();
     for (let frame = 0; frame < 60 && positions.size < 6; frame++) {

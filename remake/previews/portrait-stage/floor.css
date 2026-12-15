@@ -396,6 +396,19 @@
 .fl-pay { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.6rem; padding: 0.9rem 1.2rem 1rem; border-radius: 1.4rem; font-size: 1.3rem; background: #0b081280; }
 .fl-pay span, .fl-pay strong { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; white-space: nowrap; } .fl-pay span { color: #ffffffb3; } .fl-pay span b { color: #fff; }
 .fl-pay strong { grid-column: 1 / -1; padding-top: 0.5rem; border-top: 0.1rem solid #ffffff26; font-size: 1.5rem; color: var(--gold); } .fl-pay strong b { font-family: var(--mincho); font-size: 2.4rem; }
+/* 精算の内訳と日当は、表示済みの値を変えずに順に着地させる。 */
+@media (prefers-reduced-motion: no-preference) {
+  .phone:not([data-reduced-motion="true"]) .fl-result .fl-items > div,
+  .phone:not([data-reduced-motion="true"]) .fl-result .fl-pay > * {
+    animation: fl-reward-arrive 0.52s cubic-bezier(.2, .85, .28, 1) both;
+    animation-delay: calc(0.15s + var(--reward-order) * 0.12s);
+  }
+}
+@keyframes fl-reward-arrive {
+  0% { opacity: 0; transform: translate(1.2rem, .6rem) rotate(-3deg) scale(.88); }
+  72% { opacity: 1; transform: translate(-.12rem, -.08rem) rotate(.5deg) scale(1.035); }
+  100% { opacity: 1; transform: none; }
+}
 .fl-confetti { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .fl-confetti i { position: absolute; left: calc(var(--i) * 4.6% + 1%); top: -1.5rem; width: 0.7rem; height: 1.2rem; background: hsl(calc(var(--i) * 47deg) 90% 68%); animation: fl-confetti calc(1.95s + var(--i) * .035s) calc(var(--i) * .05s) linear both; }
 @keyframes fl-confetti { 68% { opacity: .85; } to { opacity: 0; transform: translateY(65rem) rotate(720deg); } }

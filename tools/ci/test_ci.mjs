@@ -171,6 +171,7 @@ test("browser retries keep passes only for independent commands and require ever
   assert.match(result.stdout, /FLAKY partial /);
   assert.match(result.stdout, /FLAKY ordered /);
   assert.match(result.stdout, /not run: timeout/);
+  assert.match(result.stdout, /starved attempt 1 failed; retrying 2\/2 commands once/);
   assert.match(result.stdout, /FLAKY starved /);
   assert.match(result.stdout, /FAIL broken /);
   assert.deepEqual(readFileSync(join(cwd, "trace"), "utf8").trim().split("\n"), [
