@@ -31,8 +31,9 @@ import {
   canPhoto, photoShy, visitOutcome, bondLevel, BOND_GIFTS, BOND_MARKS, BOND_STEP, BOND_EMBERS, PHOTO_HEARTS, BLACK_CAT_PHOTO,
 } from "./tetsuko-model.js";
 export { tetsukoPlayedToday };
-import { ART_READY, PROP_TRIM, PROP_SURFACE_LIFT, hasPose, poseUrl, artAttrs, hasUi, tkIconUrl, hasScene, sceneUrl, giftUrl, blackCatUrl } from "./tetsuko-art.js";
-import { tetsukoTheme } from "./tetsuko-theme.js";
+import { ART_READY, PROP_TRIM, PROP_SURFACE_LIFT, BENCH_CUSHIONS, BENCH_CUSHION_LIFT,
+  hasPose, poseUrl, artAttrs, hasUi, tkIconUrl, hasScene, sceneUrl, giftUrl, blackCatUrl } from "./tetsuko-art.js";
+import { tetsukoTheme, titleCat } from "./tetsuko-theme.js";
 import { HELP_TITLE, helpCard } from "./tetsuko-help.js";
 import { tetsukoThought } from "./tetsuko-voice.js";
 import { visitorById, isRareVisitor, rareGuest, visitorComment, visitorTrick, offerVisitorApple, canMeetVisitors, knowsVisitors, readVisitors,
@@ -416,6 +417,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       text: titleVisitor === "rare" ? "★ レア猫が来ています" : "ほかの猫も来ています",
     }));
     const titleScreen = el("div.tt-title", { dataset: { test: "tetsuko-title" } }, [
+      titleCat({ el, portrait: faceSrc("normal"), reduced, meow: () => catVoices.play("tetsuko", [0, 1, 3], .88) }),
       el("div.tt-title-menu", [
         titleStart,
         titleButton("title-guide", "チュートリアル", "book", () => startTitle(true)),
@@ -582,16 +584,19 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         const skin = skinFor(id);
         const shown = node.firstElementChild?.dataset;
         if ((shown?.prop || "") === (id || "") && (shown?.skin || "") === skin) continue;
-        node.replaceChildren(...(id ? [propNode(id, skin)] : []));
+        node.replaceChildren(...(id ? [propNode(id, skin, slot)] : []));
       }
     }
     const skinFor = id => CAT_DECOR.find(item => item.prop === id && session.wallet.equipped.includes(item.id))?.id || "";
-    function propNode(id, skin = skinFor(id)) {
-      const trim = !skin && PROP_TRIM[id] && el("img.tt-prop-trim", { src: PROP_TRIM[id], alt: "", draggable: "false" });
+    function propNode(id, skin = skinFor(id), slot = "") {
+      // 寝床や道具箱は上からの絵。ベンチだけは接地影と刺繍を含む横からの絵にする。
+      const pad = slot === "bench" && id === "cushion" && BENCH_CUSHIONS[skin || "normal"];
+      const trim = !pad && !skin && PROP_TRIM[id] && el("img.tt-prop-trim", { src: PROP_TRIM[id], alt: "", draggable: "false" });
       const rim = id === "box" || id === "bed";
       return el("span.tt-prop", { dataset: { prop: id, skin }, "aria-hidden": "true" }, [
-        id !== "ball" && el("span.tt-prop-shadow"),
-        el("i.tt-prop-back", [!rim && trim]), el("i.tt-prop-front", [rim && trim]), id === "tunnel" && el("i.tt-prop-tail"),
+        !!slot && !pad && el("span.tt-prop-shadow"),
+        el("i.tt-prop-back", pad ? { style: { backgroundImage: `url("${pad}")` } } : {}, [!rim && trim]),
+        el("i.tt-prop-front", [rim && trim]), id === "tunnel" && el("i.tt-prop-tail"),
       ]);
     }
     // 飛びついた先（床の上の好きな位置）。床にいる間はそこに居つづけ、別の居場所へ移る時に解く。
@@ -626,9 +631,9 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         visitorFood.dataset.side = toX < layout.spots.front.x ? "right" : "left";
       // 誘われて乗った時だけでなく、いつもの居場所に座った時も座布団やベッドの表面が足場。
       const support = c.inside || (onBench ? session.props.bench : at === "bed" ? session.props.bed : "");
+      const seatLift = session.props.bench === "cushion" ? BENCH_CUSHION_LIFT * slotZoom("bench", "cushion") : 0;
       const lift = support === "scratcher" ? 26 : PROP_SURFACE_LIFT[support] || 0;
-      const footY = point.y - lift * slotZoom(onBench ? "bench" : c.spot, support);
-      const seatLift = session.props.bench ? PROP_SURFACE_LIFT.cushion * slotZoom("bench", "cushion") : 0;
+      const footY = point.y - (onBench ? seatLift : lift * slotZoom(c.spot, support));
       camPlay.style.setProperty("--seat-lift", seatLift + "px");
       cat.style.setProperty("--y", `${footY}px`);
       if (cat.dataset.face !== c.face) poseParts(c.face);

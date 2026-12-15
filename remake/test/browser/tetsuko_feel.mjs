@@ -326,6 +326,11 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await kitten.count(), 1);
     const back = await kitten.locator("img").boundingBox();
     assert(back.height > front.height * .8 && back.height < front.height * .9, "奥のベンチではほかの来客と同じ割合で小さくなる");
+    const padArt = page.locator('.tt-slot[data-slot="bench"] .tt-prop-back');
+    const padBox = await padArt.boundingBox();
+    assert(Math.abs(padBox.height / padBox.width - 162 / 500) < .02, "ベンチは低い視点で描いた座布団");
+    const seat = padBox.y + padBox.height * 84 / 162;
+    assert(Math.abs(back.y + back.height - seat) < 5, "子猫の足が座布団の上に着く");
     const hit = await kitten.boundingBox();
     assert(hit.width >= 44 && hit.height >= 44, "絵が小さくてもタップできる広さを保つ");
     await kitten.tap();
@@ -336,6 +341,8 @@ await suite("tetsuko-feel", async run => {
     const pad = await bench.boundingBox();
     await bench.tap({ position: { x: pad.width * .8, y: pad.height / 2 } });
     assert.equal(await get("cat").getAttribute("data-at"), "slot-bench", "座布団の空いた側でてつこを誘える");
+    const seated = await get("cat").boundingBox();
+    assert(Math.abs(seated.y + seated.height - seat) < 2, "てつこも同じ座面に乗る");
     const returned = await kitten.locator("img").boundingBox();
     assert(Math.abs(returned.height - front.height) < 1, "てつこにベンチを譲ったら手前の背丈に戻る");
   }, { viewport: small, reducedMotion: "reduce" });
@@ -463,6 +470,10 @@ await suite("tetsuko-feel", async run => {
     const temari = page.locator('.tt-slot[data-slot="floor"] .tt-prop[data-skin="temari"] .tt-prop-front');
     assert(await temari.evaluate(node => node.offsetWidth > 0 && getComputedStyle(node).backgroundImage.includes("prop_temari.webp")),
       "買った手まりの絵が実際に床に出ている");
+    const ballBox = await temari.boundingBox();
+    const shadow = await page.locator('.tt-slot[data-slot="floor"] .tt-prop-shadow').boundingBox();
+    assert(Math.abs(shadow.x + shadow.width / 2 - ballBox.x - ballBox.width / 2) < 2 &&
+      shadow.y < ballBox.y + ballBox.height && shadow.y + shadow.height > ballBox.y + ballBox.height, "手まりの下端に影が接する");
     await get("pantry-open").tap(); await get("food-fish").check();
     assert.match(await get("pantry").innerText(), /所持金 300円/);
     await get("pantry-confirm").tap();

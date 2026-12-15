@@ -58,10 +58,10 @@
 /* ボール（猫が前足を出しやすい位置へ少し右に置く） */
 .tt-prop[data-prop="ball"] .tt-prop-front { left: 46px; bottom: 0; width: 46px; height: 46px; border-radius: 50%;
   background: radial-gradient(circle at 34% 32%, #ffd0c8 0 12%, #f0605a 34%, #b9302f 100%); box-shadow: 0 6px 6px rgba(0, 0, 0, .3); transition: transform .5s ease-out; }
-.tetsuko-time[data-fx="ball-roll"] .tt-prop[data-prop="ball"] .tt-prop-front { animation: tt-ball-roll 1.1s ease-out; }
-.tetsuko-time[data-fx="ball-away"] .tt-prop[data-prop="ball"] .tt-prop-front { animation: tt-ball-away 2.6s ease-in-out; }
-@keyframes tt-ball-roll { 40% { transform: translateX(46px) rotate(140deg); } 100% { transform: none; } }
-@keyframes tt-ball-away { 35% { transform: translateX(230px) rotate(320deg); opacity: 1; } 55% { transform: translateX(230px) rotate(320deg); opacity: 0; } 56% { transform: none; opacity: 0; } 100% { opacity: 1; } }
+.tetsuko-time[data-fx="ball-roll"] .tt-prop[data-prop="ball"] :is(.tt-prop-front, .tt-prop-shadow) { animation: tt-ball-roll 1.1s ease-out; }
+.tetsuko-time[data-fx="ball-away"] .tt-prop[data-prop="ball"] :is(.tt-prop-front, .tt-prop-shadow) { animation: tt-ball-away 2.6s ease-in-out; }
+@keyframes tt-ball-roll { 40% { transform: translateX(46px) rotate(var(--ball-spin, 140deg)); } 100% { transform: none; } }
+@keyframes tt-ball-away { 35% { transform: translateX(230px) rotate(var(--ball-spin, 320deg)); opacity: 1; } 55% { transform: translateX(230px) rotate(var(--ball-spin, 320deg)); opacity: 0; } 56% { transform: none; opacity: 0; } 100% { opacity: 1; } }
 /* 座布団 */
 .tt-prop[data-prop="cushion"] .tt-prop-back { left: -104px; bottom: 0; width: 208px; height: 34px; border-radius: 14px;
   background: radial-gradient(circle at 50% 50%, #d8b35b 0 5px, transparent 6px), linear-gradient(#5a3a7a, #3e2858); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .16), 0 6px 8px rgba(0, 0, 0, .3); }

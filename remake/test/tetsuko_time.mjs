@@ -1497,6 +1497,7 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
   // UI: 組の部品は全部の状態、シートは1つずつ切り出した絵が全部そろっていること（#3213）。
   const { TK_ICONS } = await import("../js/minigames/tetsuko-art.js");
   const UI_FILES = {
+    tk_logo: ["ui_tk_wordmark.svg"],
     tk_icons: TK_ICONS.map(name => `ui_tk_icon_${name}.webp`),
     tk_fx: ["heart", "spark", "note", "sweat", "fur", "paw", "purr", "puff"].map(name => `ui_tk_fx_${name}.webp`),
     tk_token: ["ui_tk_token.webp", "ui_tk_token_pressed.webp", "ui_tk_token_active.webp"],
