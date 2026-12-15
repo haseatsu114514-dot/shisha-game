@@ -1195,7 +1195,7 @@ await suite(suiteName, async (runCheck) => {
     await duel.waitFor();
     assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
     await duel.tap();
-    await waitScene(page, "bench");
+    await waitScene(page, "craft");
     assert.deepEqual(await progress(), before);
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
 
