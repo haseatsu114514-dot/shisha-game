@@ -436,7 +436,9 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
         dataset: { test },
         onclick: async () => {
           if (!live(button) || boxes[g.id] !== box || box.order !== order || box.drawn !== drawn
-            || count > left || !affordable(count, pay) || layers.modal.classList.contains("show")) return;
+            || count > left || !affordable(count, pay)
+            || layers.modal.classList.contains("show")
+            || !!document.querySelector("#vt-motion .kuji-overlay")) return;
           if (purchaseLock?.session === session
             && (purchaseLock.committing || purchaseLock.overlay?.isConnected)) return;
           const lock = purchaseLock = { session, committing: true, overlay: null };
@@ -446,7 +448,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
           if (pay !== "money") picked.delete(g.id);
           try {
             const pending = draw(g, box, pay, count);
-            lock.overlay = layers.modal.firstElementChild;
+            lock.overlay = document.querySelector("#vt-motion .kuji-overlay") || layers.modal.firstElementChild;
             lock.committing = false;
             await pending;
           } finally {

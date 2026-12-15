@@ -101,8 +101,8 @@ const GAMES = [
     if (signal.aborted) return;
     return openDebugReel(host, signal);
   } },
-  // シーシャくじ（daily/kuji.js ＋ kuji-reveal.js）。使い捨ての state で店の文脈とくじ券を用意し、#modal の結果演出を前面に出す。
-  { id: "kuji", label: "シーシャくじ", underFx: true, usesEphemeralState: true, start: async (host, signal) => {
+  // シーシャくじ（daily/kuji.js ＋ kuji-reveal.js）。showScreen("shop") で本編の店シートへ載せ、縦の外枠（look-vertical-kuji.css）で写す。
+  { id: "kuji", label: "シーシャくじ", replacesScreen: true, usesEphemeralState: true, start: async (host, signal) => {
     const { openDebugKuji } = await import("./debug-kuji.js");
     if (signal.aborted) return;
     return openDebugKuji(host, signal);
