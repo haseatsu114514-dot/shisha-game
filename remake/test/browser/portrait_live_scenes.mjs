@@ -69,13 +69,14 @@ await suite("portrait_live_scenes", async check => {
     await guide.waitFor({ state: "hidden" });
     const pad = button(page, "dodge-pad");
     const arena = await field.boundingBox(), stick = await pad.boundingBox();
-    // #5134 で右の 7.8u は温度計用。盤は残りの枠を満たし、温度計には重ならない。
+    // 現行の雑念よけは左右に1.2uずつ取り、盤の上に心境・残り時間・被弾を並べる。
     const frame = await page.locator(".vtc-dodge-arena").boundingBox();
-    const thermo = await button(page, "vt-craft-thermo").boundingBox();
-    assert(Math.abs(frame.width - tall.width * (39 - 7.8) / 39) < 1, JSON.stringify(frame));
+    const margin = tall.width * 1.2 / 39;
+    assert(Math.abs(frame.x - margin) < 1 && Math.abs(frame.width - (tall.width - 2 * margin)) < 1, JSON.stringify(frame));
     assert(arena.width >= frame.width * .98 && arena.height > arena.width * .8);
-    assert(thermo && arena.x + arena.width <= thermo.x && thermo.x + thermo.width <= tall.width + 1,
-      JSON.stringify({ arena, thermo }));
+    assert(await button(page, "vt-craft-thermo").isHidden());
+    const status = await page.locator(".vtc-dodge-status").boundingBox();
+    assert(status && status.y >= 0 && status.y + status.height <= arena.y + 1, JSON.stringify({ status, arena }));
     assert(stick.y >= arena.y + arena.height && stick.width > tall.width * .45);
     const warmup = button(page, "steam-warmup-start");
     await warmup.waitFor();
@@ -86,7 +87,8 @@ await suite("portrait_live_scenes", async check => {
     await warmup.tap();
     await button(page, "steam-clock").waitFor();
     const clock = await button(page, "steam-clock").boundingBox();
-    assert(Math.abs((clock.y + clock.height / 2) - (arena.y + arena.height / 2)) < 4);
+    assert(Math.abs((clock.x + clock.width / 2) - (arena.x + arena.width / 2)) < 4);
+    assert(clock.y >= status.y - 1 && clock.y + clock.height <= status.y + status.height + 1, JSON.stringify({ clock, status }));
     await button(page, "dodge-precision").tap();
     assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
     await button(page, "dodge-refresh").tap();
