@@ -1,15 +1,41 @@
-// 「てつこといっしょ」の遊び方（#2717）。画面には出さず、右上の「？」を開いた時だけ見せる。
-// ミニゲーム共通の方針（オーナー・2026-11-06）: 文字を密集させない／操作や遊び方の確認は「？」を開いて見る（常時表示しない）／
-// 基本画面は必要なUIだけ。そのため、道具の使い方・画面のしるし（ハート・吹き出し・カメラ）の意味はここにまとめる。
-// 文は短く（1行に収まる長さを目安に）、UIの地の文なので「。」で終える。アイコンの名前は tetsuko-time.js の ICONS と同じ。
-// top-level は DOM 非依存（表だけ）。
+// 道具のそばには今できる操作を短く添える。詳しい遊び方は右上の「？」から。
+import { canAct, canPhoto, discoveryGuide, PLAY_PAW, propById, sulky } from "./tetsuko-model.js";
 
+// 鳴き声の意味と今できる操作を一緒に伝える。しぐさを探している時は手帳と同じ手がかりを使う。
+export function careHint(session, reaction) {
+  if (session.ended || reaction.line) return "";
+  if (reaction.wish) {
+    const { kind, moment } = reaction.wish;
+    if (kind === "decor") {
+      const item = reaction.wish.prop ? propById(reaction.wish.prop).name : "箱と猫ベッド";
+      return `「ほか」→「もようがえ」で${item}を置こう。`;
+    }
+    if (kind === "watch") return "手を止めて、そばで少し待ってみよう。";
+    if (moment === "hug_toy") return discoveryGuide(session, moment).text;
+    return { play: "「じゃらし」を何度か押してみよう。", pet: "頭やあごをそっとなでてみよう。",
+      brush: "「ブラシ」で背中をなぞってみよう。", treat: "「おやつ」で一皿選んでみよう。" }[kind];
+  }
+  if (reaction.warn || reaction.drop || reaction.ignored) return "いったん手を止めて、そばで待とう。";
+  if (reaction.kind === "open") {
+    if (sulky(session)) return canAct(session, "treat") ? "おやつをあげるか、少し待ってみよう。" : "今は触らず、少し待ってみよう。";
+    return "おねだりに応えて、ハートをためよう。";
+  }
+  if (reaction.kind === "play" && !reaction.pounce) {
+    if (session.swings < PLAY_PAW) return "左右に振るか、「じゃらし」をもう一度。";
+    if (session.stage) return "先っぽをてつこのそばで止めてみよう。";
+  }
+  if (reaction.found && canPhoto(session)) return "「ほか」→「撮影」で写真を残せるよ。";
+  const left = session.maxTurns - session.turns;
+  if (reaction.joy && left > 0 && left <= 2) return `今日のふれあいは、あと${left}回。`;
+  if (reaction.granted) return "おねだりが通じた！";
+  return "";
+}
 export const HELP_TITLE = "あそびかた";
 
 export const HELP = Object.freeze([
   Object.freeze({ title: "手元の道具", rows: Object.freeze([
     Object.freeze({ icon: "hand", name: "なでる", text: "てつこをなでる。お気に入りの場所は日替わり。" }),
-    Object.freeze({ icon: "teaser", name: "じゃらし", text: "指で動かす。飛びつかれたら、止めても引いてもいい。" }),
+    Object.freeze({ icon: "teaser", name: "じゃらし", text: "何度か押すか、指で振る。近くで止めると捕まえる。" }),
     Object.freeze({ icon: "brush", name: "ブラシ", text: "てつこをなぞる。ムカイさんに教わると使える。" }),
     Object.freeze({ icon: "treat", name: "おやつ", text: "1日1回、カリカリかささみを選ぶ。好みは気分次第。" }),
     Object.freeze({ icon: "dots", name: "ほか", text: "撮影やもようがえ、手帳、猫図鑑、眺めるを選べる。" }),
@@ -18,7 +44,8 @@ export const HELP = Object.freeze([
     // ごきげん（その日のハート）は上がり下がりする。なかよし（肉球）は来訪をまたいで溜まり、減らない。
     Object.freeze({ icon: "heart", name: "ごきげん", text: "嫌がることを続けると減る。いっぱいで、とっておき。" }),
     Object.freeze({ icon: "paw", name: "なかよし", text: "帰る時のハートが多いほど伸びる。ハートの枠も増える。" }),
-    Object.freeze({ icon: "wish", name: "吹き出し", text: "てつこが、今してほしいこと。" }),
+    Object.freeze({ icon: "wish", name: "吹き出し", text: "おねだりの合図。応えるとごきげんが上がる。" }),
+    Object.freeze({ icon: "turns", name: "残りの回数", text: "ハートの下の丸がなくなると、今日はおしまい。" }),
     Object.freeze({ icon: "watch", name: "見守る", text: "何もしないでいると、隣で見守ったことになる。" }),
   ]) }),
   Object.freeze({ title: "ほかの道具", rows: Object.freeze([

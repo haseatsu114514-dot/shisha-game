@@ -499,6 +499,18 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(settled.visitors.told, ["mint"]);
   }, { viewport: small, reducedMotion: "reduce" });
 
+  await check("tetsuko-belly-rests-across-bed", async page => {
+    // この日と家具の組み合わせでは、最初の自律行動が「変な寝相」になる。
+    await open(page, { day: 34, record: { sessions: 3, peaks: 3, props: { bench: "cushion", floor: "scratcher", bed: "bed" } } });
+    const pose = page.locator('.tt-cat[data-art="belly"][data-inside="bed"] .tt-cat-pose');
+    await pose.waitFor({ timeout: 15000 });
+    const box = await pose.boundingBox();
+    assert(box.height > box.width, "横長の透明な原画を90度回し、しっぽだけで支えずに寝かせる");
+    await page.locator(dt("tetsuko-photo-black-cat")).tap();
+    await page.locator(dt("tetsuko-zoom-1")).tap();
+    await takePicture(page, { touch: true });
+  }, { reducedMotion: "reduce" });
+
   await check("tetsuko-camera-black-cat", async page => {
     await open(page, { day: 35 });
     const target = page.locator(dt("tetsuko-photo-black-cat"));
@@ -628,6 +640,10 @@ await suite("tetsuko-feel", async run => {
     const wish = await screen.getAttribute("data-wish");
     assert(["pet", "play", "brush", "treat", "watch", "decor"].includes(wish), `She shows what she wants (${wish})`);
     assert.equal(await get("wish").isVisible(), true);
+    const hint = get("care-hint");
+    assert(await hint.isVisible(), "おねだりの字幕に操作を添える");
+    assert.match(await hint.innerText(), { pet: /なで/, play: /じゃらし/, brush: /ブラシ/, treat: /おやつ/,
+      watch: /待って/, decor: /ほか.*もようがえ/ }[wish]);
     assert.equal(await page.evaluate(() => document.querySelectorAll(".tt-act.asked, .tt-tool.asked").length), wish === "watch" ? 0 : 1, "Exactly the tool that answers is marked");
     // 擬音・反応の一行・怒りのしるし・こぼれるハート・とっておきを記録する。
     await screen.evaluate(node => {
