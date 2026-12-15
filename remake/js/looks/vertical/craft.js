@@ -1,6 +1,6 @@
 // 縦画面「煙の舞台」: シーシャ作り（作る場面・2026-11-28 VPN30・VPN31）。見た目は試作（remake/previews/portrait-stage/ の app.mjs の craftHtml・
 //   craftTelopHtml・craftCtrlHtml・thermoHtml・rankHtml、style.css の作る場面の部分）と同じ:
-//   上＝工程の並び（絵記号の丸。今の工程が光る・名前の文字は出さない VPL31）と制作ランク、真ん中＝工程の絵と温度計、
+//   上＝工程の並び（今の作業名と前後の絵記号）と制作ランク、真ん中＝工程の絵と温度計、
 //   下＝スミさんの顔と一言・「？」、いちばん下＝工程ごとの操作。日付・体力・お金は出さない（VPL12）。外枠の十字キーと丸ボタンは使わず、
 //   画面いっぱいに組む（layout "full"。下画面の操作は工程ごとに形が違うため）。
 // 本編の「操作の説明」（工程の初回と「？」）は、説明の箱ではなくスミさんの説明のスポットライトで見せる（craft/tutorial.js・VPN32）:
@@ -15,6 +15,8 @@ import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
+import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
+import { paintRankSmoke } from "./craft/rank-smoke.js";
 import { hitCraftRank } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
 import { equipSpecOf } from "../../craft/temperature-model.js";
@@ -76,6 +78,7 @@ const WEATHER_MS = 3600;
 const STEP_ICONS = {
   water: '<path d="M12 3.5C10 7 6.5 10.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-4.1-3.5-7.5-5.5-11Z"/><path d="M9 15a3 3 0 0 0 2 2.5"/>',
   pack: '<path d="M5 8h14l-1.5 5.5a4 4 0 0 1-3.9 3h-3.2a4 4 0 0 1-3.9-3zM9 20h6M12 16.5V20"/>',
+  mix: '<path d="M4 19C3 9 10 5 21 3c-1 11-6 17-17 16Zm0 0 11-10m-5 5V9m0 5h5"/>',
   holes: '<circle cx="12" cy="12" r="8"/><circle class="f" cx="9" cy="10" r="1"/><circle class="f" cx="15" cy="10" r="1"/><circle class="f" cx="12" cy="15" r="1"/>',
   heat: '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>',
   steam: '<path d="M7 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M12 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M17 20c-2-2.5 2-4.5 0-7s2-4.5 0-7"/>',
@@ -166,24 +169,13 @@ export const benchDemoOpen = () => !!document.querySelector("#screen > .bench:no
 
 export function createCraftScene(frame) {
   const bgHost = el("div.vtc-bg");
-  const lighting = el("div.vtc-rank-light", { hidden: true, "aria-hidden": "true" });
+  const smoke = el("canvas.vtc-rank-smoke", { width: 585, height: 675 });
+  const lighting = el("div.vtc-rank-light", { hidden: true, "aria-hidden": "true" }, [smoke]);
   const pic = el("div.vtc-pic", { dataset: { test: "vt-craft-pic" } }, [bgHost, lighting]);
   const veil = el("i.vtc-veil", { "aria-hidden": "true" });
   const steps = el("ol.vtc-steps", { "aria-label": "工程", dataset: { test: "vt-craft-steps" } });
-  const rankArt = el("img.vtc-rank-art", { alt: "", draggable: "false" });
-  // 染め上げ（#5350）: 地はグレースケールで薄く残し、同じ絵を色付きで重ねて下から割合ぶんだけ見せる。
-  const rankFillArt = el("img.vtc-rank-fill-art", { alt: "", draggable: "false", "aria-hidden": "true" });
-  const rankMark = el("b.vtc-rank-mark", { "aria-hidden": "true" });
-  const rankFillMark = el("b.vtc-rank-mark vtc-rank-fill-mark", { "aria-hidden": "true" });
-  rankArt.addEventListener("error", () => { rankArt.hidden = true; rankFillArt.hidden = true; rankMark.hidden = false; rankFillMark.hidden = false; });
-  rankArt.addEventListener("load", () => {
-    rankArt.hidden = false;
-    rankFillArt.hidden = false;
-    rankMark.hidden = true;
-    rankFillMark.hidden = true;
-  });
-  rankFillArt.addEventListener("error", () => { rankFillArt.hidden = true; });
-  const rankBox = el("span.vtc-rank-box", [rankArt, rankFillArt, rankMark, rankFillMark]);
+  const badge = createRankBadge();
+  const rankBox = badge.box;
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
     rankBox,
   ]);
@@ -315,21 +307,30 @@ export function createCraftScene(frame) {
       phases.unshift({ id: "water", state: waterNow ? "now" : waterDone ? "done" : "" });
       if (waterNow && packing) packing.state = "";
     }
-    const sig = phases.map(({ id, state }) => `${id}:${state}`).join(",");
+    // パッキングには配合・詰め・穴あけが含まれる。工程の番号を進めずに手元の作業名を出す。
+    const at = phases.findIndex(phase => phase.state === "now");
+    const detail = textOf(phases[at]?.source?.querySelector(".bench-phase-step"));
+    const sig = phases.map(({ id, state }) => `${id}:${state}`).join(",") + "|" + detail;
     if (sig === stepSig) return;
     stepSig = sig;
-    if (steps.children.length !== phases.length || phases.some(({ id }, i) => steps.children[i].dataset.step !== id)) {
-      steps.replaceChildren(...phases.map(({ id }) => el("li", { dataset: { step: id }, html: STEP_ICONS[id] ? craftIcon(STEP_ICONS[id]) : "" })));
-    }
-    phases.forEach(({ source, id, state }, i) => {
-      const item = steps.children[i];
-      const name = source ? textOf(source.querySelector(".bench-phase-copy b")) || id : "水入れ";
-      setAttr(item, "aria-label", name);
-      if (state === "now") setAttr(item, "aria-current", "step");
-      else if (item.hasAttribute("aria-current")) item.removeAttribute("aria-current");
-      if (item.className !== state) item.className = state;
-      if (!STEP_ICONS[id]) item.innerHTML = craftIcon(source?.querySelector("svg")?.innerHTML || "", "0 0 36 36");
-    });
+    const first = Math.max(0, Math.min(at - 1, phases.length - 3));
+    steps.style.setProperty("--phases", phases.length);
+    steps.style.setProperty("--reached", Math.max(0, at + 1));
+    steps.replaceChildren(...phases.map(({ source, id, state }, i) => {
+      const current = state === "now";
+      const name = current && detail || (source ? textOf(source.querySelector(".bench-phase-copy b")) || id : "水入れ");
+      const icon = current && STEP_ICONS[panel.dataset.step] ? panel.dataset.step : id;
+      const item = el("li", { dataset: { step: id }, "aria-label": name,
+        html: STEP_ICONS[icon] ? craftIcon(STEP_ICONS[icon]) : craftIcon(source?.querySelector("svg")?.innerHTML || "", "0 0 36 36"),
+      });
+      item.className = state;
+      if (current) {
+        item.setAttribute("aria-current", "step");
+        item.append(el("b", { text: name }));
+      }
+      if (i < first || i >= first + 3) item.hidden = true;
+      return item;
+    }));
   }
 
   let rankFillPrev = null;
@@ -339,53 +340,49 @@ export function createCraftScene(frame) {
    * ゲージ側の gain／loss／hit の合図もここで受け、染まりの光と札の被ダメージに写す
    * （旧 mirrorCraftRankMeter の縦画面ぶんの役割）。
    */
-  function syncRankFill() {
+  function syncRankFill(grade) {
     const meter = bench?.querySelector(".craft-rank-meter");
     const width = meter && !meter.hidden ? meter.firstElementChild?.style.width : "";
     const pct = width ? parseFloat(width) : NaN;
     const fill = Number.isFinite(pct) ? Math.min(1, Math.max(0, pct / 100)) : 0;
-    const value = String(fill);
+    const value = grade === "SSS" ? "1" : String(fill);
     if (rankBox.style.getPropertyValue("--rank-fill") !== value) rankBox.style.setProperty("--rank-fill", value);
     if (rankBox.dataset.fill !== value) rankBox.dataset.fill = value;
     const gain = meter?.dataset.gain, loss = meter?.dataset.loss, hit = meter?.dataset.hit;
     const previous = rankFillPrev;
     rankFillPrev = { meter, gain, loss, hit };
     if (!width || !previous || previous.meter !== meter) return;
-    const moving = !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!moving) return;
+    if (!rankMotionAllowed()) return;
     if (gain !== previous.gain) {
-      for (const layer of [rankFillArt, rankFillMark]) layer.animate?.([{ filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 380, easing: "ease-out" });
+      for (const layer of [badge.wet, badge.fillMark]) layer.animate?.([{ filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 380, easing: "ease-out" });
     }
     if (loss !== previous.loss) {
-      for (const layer of [rankFillArt, rankFillMark]) layer.animate?.([{ filter: "brightness(1.6) drop-shadow(0 0 6px #ff5a4d)" }, { filter: "brightness(1) drop-shadow(0 0 0 #ff5a4d00)" }], { duration: 440, easing: "ease-out" });
+      for (const layer of [badge.wet, badge.fillMark]) layer.animate?.([{ filter: "brightness(1.6) drop-shadow(0 0 6px #ff5a4d)" }, { filter: "brightness(1) drop-shadow(0 0 0 #ff5a4d00)" }], { duration: 440, easing: "ease-out" });
     }
     if (hit !== previous.hit) hitCraftRank(rank, [rankBox]);
   }
 
-  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら「—」。 */
+  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら空けておく。 */
   function syncRank() {
     const live = bench.querySelector(".craft-rank");
     const visible = !!live && !live.hidden;
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
-    syncRankFill();
+    syncRankFill(grade);
     const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
+    const wasVisible = !!rankSig && !rank.hidden;
     rankSig = sig;
     rank.hidden = !visible;
     lighting.hidden = !visible || !grade;
     lighting.dataset.grade = grade;
-    if (grade !== rankGrade) {
+    if (!lighting.hidden) paintRankSmoke(smoke, grade);
+    if (grade !== rankGrade || visible !== wasVisible) {
       rankMotion?.cancel();
-      // 本編の札と同じく、上がる時（初めて付いた時も）は弾み、下がる時は傾いて崩れかけてから持ち直す（CRN22）。
-      const moving = grade && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade)) {
-        rankMotion = rankBox.animate([
-          { transform: rankGrade ? "scale(.78)" : "scale(1.9) rotate(-10deg)", opacity: rankGrade ? 1 : 0 },
-          { transform: "translateY(-2px) scale(1.18) rotate(-3deg)", opacity: 1, offset: .4 },
-          { transform: "scale(.96) rotate(1deg)", offset: .65 },
-          { transform: "none" },
-        ], { duration: 500, easing: "ease-out" });
-      } else if (moving && rankGrade) {
+      // 昇格は染め切ってから新しい絵を開く。降格は傾いて持ち直す。
+      const moving = grade && visible && wasVisible && rankMotionAllowed();
+      const rise = moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade);
+      badge.setGrade(grade, !!rise, lighting);
+      if (!rise && moving && rankGrade) {
         rankMotion = rankBox.animate([
           { transform: "none" },
           { transform: "translate(3%, 8%) rotate(7deg) scale(.88)", offset: .16 },
@@ -398,18 +395,7 @@ export function createCraftScene(frame) {
     }
     if (!live) return;
     const label = live.getAttribute("aria-label");
-    if (rank.getAttribute("aria-label") !== label) rank.setAttribute("aria-label", label);
-    const mark = grade || "—";
-    if (rankMark.textContent !== mark) rankMark.textContent = mark;
-    if (rankFillMark.textContent !== mark) rankFillMark.textContent = mark;
-    const src = grade ? `${IMG}ui/craft-rank/rank-${grade}.webp` : "";
-    if (src === (rankArt.getAttribute("src") || "") && grade) return;
-    rankArt.hidden = true;
-    rankFillArt.hidden = true;
-    rankMark.hidden = false;
-    rankFillMark.hidden = false;
-    if (src) { rankArt.src = src; rankFillArt.src = src; }
-    else { rankArt.removeAttribute("src"); rankFillArt.removeAttribute("src"); }
+    setAttr(rank, "aria-label", label);
   }
 
   /**
@@ -575,7 +561,14 @@ export function createCraftScene(frame) {
     else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
   }
   function sync() {
-    bench = liveBench();
+    const nextBench = liveBench();
+    if (bench !== nextBench) {
+      rankGrade = rankSig = "";
+      rankFillPrev = null;
+      rankMotion?.cancel();
+      badge.stop();
+    }
+    bench = nextBench;
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
@@ -632,7 +625,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
     dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},

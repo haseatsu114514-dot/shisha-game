@@ -282,6 +282,50 @@ await suite('craft-rank-wire', async check => {
     assert(rise >= 0 && !changes.seen[rise].confirmed, `the rank rises during the foil, before it is confirmed: ${JSON.stringify(changes)}`);
     assert(changes.seen.slice(rise).every(({ grade }) => grade === 'C'), `confirming the foil keeps the reached rank: ${JSON.stringify(changes)}`);
     assert.equal(changes.portrait, '制作ランク C');
+    await page.locator('.vtc-rank-box[data-grade="C"] .vtc-rank-picture').waitFor();
+    assert.equal(await page.locator('.vtc-steps li.now b').textContent(), '穴あけ');
+
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
+
+  // 工程終了の自動遷移がない配置選びで、銀地と染めの両方が全段で読めることを確認。
+  await check('portrait-rank-dye', async page => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(async () => {
+      (await import('./js/core/state.js')).newGame();
+      const session = await import('./js/craft/session.js');
+      const { CRAFT_STEPS } = await import('./js/craft/practice.js');
+      const cs = session.newSession('rehearsal');
+      cs.foilOptIn = true;
+      await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
+      const { runHoles } = await import('./js/craft/holes.js');
+      void runHoles(cs);
+    });
+    await page.locator('.vtc-steps li.now').waitFor();
+    await page.evaluate(() => document.querySelector('.vtc-intro-skip')?.click());
+    for (const grade of ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']) {
+      await page.evaluate(value => {
+        const source = document.querySelector('.craft-rank');
+        source.dataset.grade = value;
+        source.title = '制作ランク ' + value;
+        const meter = source.querySelector('.craft-rank-meter');
+        meter.hidden = false;
+        meter.firstElementChild.style.width = '50%';
+      }, grade);
+      const box = page.locator('.vtc-rank-box[data-grade="' + grade + '"]');
+      await box.locator('.vtc-rank-picture').waitFor();
+      assert.equal(await box.getAttribute('data-fill'), grade === 'SSS' ? '1' : '0.5');
+      assert.equal(await page.locator('.vtc-rank-light').getAttribute('data-grade'), grade);
+      assert.equal(await page.locator('.vtc-rank-previous').count(), 0);
+      const active = await box.evaluate(node => node.getAnimations({ subtree: true }).map(a =>
+        [a.effect.target.className, a.transitionProperty || a.animationName, a.effect.getTiming().duration]));
+      assert.deepEqual(active, [], grade + ' reduced motion: ' + JSON.stringify(active));
+      if (grade === 'A') {
+        // 原画484pxの中央ではなく、大文字（98〜417px）の中央に液面が来る。
+        const cut = await box.locator('.vtc-rank-fill-art').evaluate(node =>
+          parseFloat(getComputedStyle(node).clipPath.slice('inset('.length)));
+        assert(Math.abs(cut * 484 / 100 - 257.5) < .1, 'Aromatic at 50%');
+      }
+    }
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
 
   // 大会の水入れ（機材を選ぶ工程）でも「外観を選ぶ」が「?」の手前に全文見える（#3516）

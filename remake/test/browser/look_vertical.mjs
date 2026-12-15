@@ -4485,6 +4485,24 @@ await suite(suiteName, async (runCheck) => {
     }
     await page.locator('.vtc-ht-card[data-live="hole-template-outer12-middle12"]').tap();
     await page.locator('.vtc > .draw-feel-gauge[data-forecast="0"]').waitFor();
+    // 同じ値でも、現在の白い点を完成予想の破線が囲む。配置選びと結果では工程～アルミの空きに収める。
+    const gaugeClearOfFoil = () => draw.evaluate(gauge => {
+      const box = gauge.getBoundingClientRect();
+      return box.height > 0 && box.top >= document.querySelector(".vtc-steps").getBoundingClientRect().bottom
+        && box.bottom <= document.querySelector(".vtc-foil").getBoundingClientRect().top;
+    });
+    const same = await draw.evaluate(gauge => {
+      const dot = gauge.querySelector(".draw-gauge-now").getBoundingClientRect();
+      const ring = gauge.querySelector(".draw-gauge-preview");
+      const edge = ring.getBoundingClientRect();
+      return dot.width > 0 && edge.left < dot.left && edge.right > dot.right && edge.top < dot.top && edge.bottom > dot.bottom
+        && getComputedStyle(ring).borderStyle === "dashed";
+    });
+    assert(same, "the forecast ring surrounds the current dot when the two values match");
+    for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 720 }, TALL.viewport]) {
+      await page.setViewportSize(viewport);
+      assert(await gaugeClearOfFoil(), `gauge clears the foil and steps at ${viewport.height}px`);
+    }
     // 配置の札が見える間の同じ説明は、アルミへのフォールバックではなく札そのものを照らす。
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
@@ -4511,6 +4529,14 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => !document.querySelector("#fx > .countdown"));
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
     await assertCraftShell(page, "holes");
+    const clearOfPunch = await draw.evaluate(gauge => {
+      const box = gauge.getBoundingClientRect(), key = gauge.querySelector(".draw-gauge-key");
+      return box.top >= document.querySelector(".vtc-foil").getBoundingClientRect().bottom
+        && box.bottom <= document.querySelector(".vtc-hole-count").getBoundingClientRect().top
+        && box.right <= document.querySelector(".vtc-poke").getBoundingClientRect().left
+        && key.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(key).fontSize) >= 12;
+    });
+    assert(clearOfPunch, "the forecast stays above the count, clear of the foil and punch");
     // 穴あけの間の「？」も同じ段（本編は作業台を止めている。指す「刺す」は押せる形のまま）。「やってみる」で閉じると穴あけに戻る
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
@@ -4602,6 +4628,8 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(result.drawn, 24, "the holes stay on the foil during the result");
     assert.equal(result.count, "開けた穴 24/24", "the count shows every hole");
     assert.equal(await draw.getAttribute("data-forecast"), "", "only the actual draw remains in the result");
+    assert(await gaugeClearOfFoil(), "the final draw returns beneath the steps");
+    assert(await draw.locator(".draw-gauge-key").isHidden());
     await assertCraftShell(page, "holes result");
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);

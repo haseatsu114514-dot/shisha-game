@@ -809,7 +809,11 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
   // 声はこの一台で初めて届いたランクだけ。蒸らしの被弾で下がって戻った時に同じ声を繰り返さない。
   const top = bench.rankCueTop;
   if (before && order(progress.grade) > order(top ?? before)) void bench.rankCue.play(progress.grade);
-  if (!top || order(progress.grade) > order(top)) bench.rankCueTop = progress.grade;
+  if (!top || order(progress.grade) > order(top)) {
+    bench.rankCueTop = progress.grade;
+    // 表示と声の出だしを揃える。最高段を更新した時だけ、次の一声を用意する。
+    bench.rankCue.warm?.(CRAFT_GRADES[order(progress.grade) + 1]);
+  }
   // 大きなランクの絵は操作を隠さないよう、工程の点が確定した時に、その工程で上がった分をまとめて出す。
   // 起点は最初に付いたランク。
   bench.rankSettled ??= progress.grade;

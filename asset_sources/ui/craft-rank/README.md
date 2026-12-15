@@ -18,10 +18,14 @@
 
 見せ方（オーナー「結構あれ文字細かいから上手く見せ方考えて」）: 制作中の上の帯では大きな文字だけが読める大きさの小さな絵、ランクが上がった瞬間だけ大きく出して補助名まで読ませる。
 
-## スキャン音とランクコール
+## 本編のランクコール
 
-`assets/audio/se/craft_rank/` にD〜SSSの採用MP3を収録。制作を始めたときのDと昇格時に、絵と同じ補助名を機械声で告げる。D〜Aは声を先に出し、読み終わりに低音と短い和音を重ねる。Sからは走査音と確定音の音数が増える。
+`assets/audio/se/craft_rank/` に上表の英語名を7音収録（48 kHz・ステレオ・128 kbps MP3）。Dは低く、Cは短く、BとAは強勢を立て、Sからは語数が増すごとに声を張る。各ランクは `remake/craft-rank-preview.html` のボタンで試聴できる。
 
-読みの素材はDにFlite、C〜SSSに[Kokoro-82M v1.0](https://github.com/hexgrad/kokoro)を使った。リング変調とボコーダーで加工し、効果音はシンセで制作した。各ランクは表示プレビューのボタンで試聴できる。
+[Kyutai Pocket TTS の英語プリセット Javert](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) と [KevinAHM の ONNX 版](https://huggingface.co/KevinAHM/pocket-tts-onnx)（モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）でローカル合成。英語版 `english_2026-04` の int8、temperature 0.93、4ステップ。短い文章の末尾からコールだけを切り出した。D・B・S〜SSSは「That was...」に続けたテイク（seed 323）、Cは「Oh yeah...」（322）、Aは「Whoa!」（321）。
 
-`remake/astra.html` では C〜SSS の初回昇格に `assets/audio/se/astra_rank/` を使う。上記の採用済み MP3 からコール部分を切り出し、音量と声の輪郭を調整し、短い反射音、低音、音階を上がるガラス風の合成音を重ねた。語尾に合わせた打音の位置は `remake/js/astra/promotion.js` の `ACCENT` にミリ秒で記載。開始時の D と本編の音源は従来どおり。
+声は中央に置き、歯擦音と音量を整えて短い室内の反射を加えた。昇格の約300ミリ秒後に低音とガラスの響きを重ね、S以上は発声に合わせて高い音を足した。効果音は独自合成。ゲームでは完成したMP3だけを使う。
+
+## 独立試遊版
+
+`remake/astra.html` は開始時のDだけ本編と共通。C〜SSSの初回昇格には旧版のコール（[Kokoro-82M v1.0](https://github.com/hexgrad/kokoro) にリング変調とボコーダーを適用）を加工した `assets/audio/se/astra_rank/` を使う。語尾に合わせた打音の位置は `remake/js/astra/promotion.js` の `ACCENT` にミリ秒で記載。

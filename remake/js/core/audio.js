@@ -161,8 +161,9 @@ const RECORDED_SE = {
 const WATER_LOOP = "water_loop.wav", WATER_END = "water_end.wav";
 const INTRO_DRUM = "axe_throw/cue_drum.wav", INTRO_AIR = "ui_whoosh.wav";
 
-const seEnabled = () => audioUnlocked && ctx?.state === "running" && !document.hidden
+const seAllowed = () => audioUnlocked && !!ctx && !document.hidden
   && !config.mute && !config.muted && Number(config.seVolume) > 0;
+const seEnabled = () => seAllowed() && ctx.state === "running";
 
 export function loadSeBuffer(file) {
   if (seBuffers.has(file)) return Promise.resolve(seBuffers.get(file));
@@ -304,6 +305,8 @@ export function createTetsukoVoices() {
   } };
 }
 
+const rankCallFile = grade => ["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade) ? `craft_rank/${grade}.mp3` : null;
+
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
 export function createCraftRankCue() {
   let request = 0, voice = null;
@@ -312,15 +315,25 @@ export function createCraftRankCue() {
     voice?.stop(.04);
     voice = null;
   };
-  return { stop, async play(grade) {
-    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)) return;
-    stop();
-    if (!audioUnlocked || !ctx || rotateHeld || document.hidden) return;
-    const token = request;
-    const file = `craft_rank/${grade}.mp3`;
-    const buffer = await loadSeBuffer(file);
-    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
-  } };
+  return {
+    stop,
+    warm(grade) {
+      const file = rankCallFile(grade);
+      if (file && seAllowed() && !rotateHeld) return loadSeBuffer(file);
+    },
+    async play(grade) {
+      const file = rankCallFile(grade);
+      if (!file) return;
+      stop();
+      // 初回タップで AudioContext が復帰中でも、デコードを始めておく。
+      if (!seAllowed() || rotateHeld) return;
+      const token = request, start = performance.now();
+      const buffer = await loadSeBuffer(file);
+      // 飛び級などで先読みが間に合わなければ、次の操作に遅れて声が重なるのを防ぐ。
+      if (!buffer || token !== request || rotateHeld || performance.now() - start > 450) return;
+      voice = recordedVoice(file, { gain: .9 });
+    },
+  };
 }
 
 function fadeRecordedVoice(voice, gain, seconds, fade) {
