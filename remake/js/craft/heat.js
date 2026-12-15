@@ -50,7 +50,10 @@ export async function runHeat(cs) {
   cs.heat = res;
   scoreStep(cs, "heat", res.score, "炭焼き");
   refreshBench();
-  await sleep(renewalCraft(cs) ? 120 : 350); // 結果前の間（CRN08）。桜井版はリニューアル前の 350ms
+  // 判定と採点を終えた後だけ、最後の一個を持ち上げる余韻を残す。
+  const showFinish = res.just === count && !document.body.classList.contains("reduce-shake")
+    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  await sleep(showFinish ? 550 : renewalCraft(cs) ? 120 : 350);
   const bonuses = [
     ...(res.heatStability >= 70 ? ["HEAT STABLE"] : []),
     ...(res.aromaRetention >= 68 ? ["AROMA KEEP"] : []),
@@ -111,7 +114,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   const ready = spaceReadyTimes(view.coals.map(() => rand(...HEAT_TUNING.readyRange) * (tutorial ? 1.25 : 1)), HEAT_TUNING.readyGap);
   const coals = view.coals.map((c, i) => ({ ...c,
     tj: ready[i],
-    picked: null, timing: null, p: 0,
+    picked: null, timing: null, p: 0, nextEmber: .24 + i * .045,
   }));
   panel.append(view.root);
 
@@ -119,6 +122,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   let t0 = null;
   let raf = 0;
   let finished = false;
+  let taken = 0, streak = 0;
   let done;
   const finishedP = new Promise((r) => { done = r; });
 
@@ -140,14 +144,20 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     c.node.classList.remove("pikan", "soon");
     c.node.disabled = true;
     c.node.dataset.phase = g;
-    if (g === "just") { SE.just(); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
+    // 連続数は取り出した順で数える。同じフレームに複数個取っても縦の演出と音を揃える。
+    streak = g === "just" ? streak + 1 : 0;
+    Object.assign(c.node.dataset, {
+      pickOrder: String(++taken), streak: String(streak), automatic: String(automatic),
+      stamp: timingLabel(c.timing.rating.toLowerCase(), c.timing.rating),
+    });
+    if (g === "just") { SE.coalJust(streak, streak === count); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
     else if (g === "pre" || g === "hot") SE.good();
     else SE.miss();
     if (g === "just" || g === "pre" || g === "hot") {
       impact(view.root, g === "just" ? (c.timing.critical ? "big" : "perfect") : "good",
         { at: c.node, zoomNode: view.root.querySelector(".stove") || view.root });
     }
-    SE.coalSnip();
+    if (!automatic) SE.coalSnip();
     onPick?.(c.timing, index, coals.length);
     if (coals.every((x) => x.picked)) finish();
   };
@@ -183,6 +193,11 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
       const jw = justSec / c.tj;
       const ph = phaseOf(c.p, jw);
       const n = c.node;
+      // 一時停止中は進まない制作の時計を使う。取り頃の合図にかぶせない。
+      if (c.p >= c.nextEmber && c.p < .94) {
+        SE.coalEmber(c.p);
+        c.nextEmber = c.p + .30 - .14 * c.p;
+      }
       // ヒットストップ中は焼け色の絵だけ止める（焼け具合と判定の時間は進む）
       if (!fxHolding(view.root)) paint(c, c.p, jw);
       // 値が変わった時だけ書く（同じ値でも毎フレーム書くと、ページ全体の見た目の再計算が走って重い・CRN）

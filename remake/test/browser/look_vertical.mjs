@@ -4745,6 +4745,7 @@ await suite(suiteName, async (runCheck) => {
       Number(live.style.getPropertyValue("--red")), Number(document.querySelector(`[data-test="vt-heat-coal-${i}"]`).style.getPropertyValue("--red"))]));
     for (const [live, shell] of burn) assert(live > 0 && Math.abs(live - shell) < 0.08, `the shell's coal burns like the game's ${JSON.stringify(burn)}`);
     assert.equal(await page.locator(".vtc-coal.pikan").count(), 0);
+    assert.equal(await page.locator(".vtc-coal .vtc-cue:visible").count(), 0);
     await assertCraftShell(page, "heat");
     // 本編の取り頃の光が出た炭を、外枠の炭で取る（ジャスト時はオレンジ発光がピークで、白い灰はまだ覆っていない）
     for (let i = 0; i < first.live; i++) {
@@ -4766,8 +4767,13 @@ await suite(suiteName, async (runCheck) => {
       }));
       assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "none");
       assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-lit")).animationName), "vtc-coal-flash");
+      assert(await coal.locator(".vtc-cue").isVisible(), "the just window keeps a white-gold ring");
       await coal.tap();
       await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
+      await page.waitForFunction(i => document.querySelector(`[data-test="vt-heat-coal-${i}"]`).classList.contains("taken"), i);
+      assert.equal(await coal.locator(".vtc-coal-tong").count(), 2);
+      assert.equal(await coal.locator(".vtc-cue:visible").count(), 0);
+      assert.equal(await page.locator(".vtc-full-burn").isVisible(), i + 1 === first.live);
     }
     await page.evaluate(() => { delete performance.now; });
     // 取った炭はコンロから消え、判定の札は左上へ。結果の札を写し、外枠で閉じると本編の工程が終わる
@@ -4778,6 +4784,7 @@ await suite(suiteName, async (runCheck) => {
       lines: document.querySelectorAll(".vtc-result-lines p").length,
     }));
     assert.equal(result.judges, first.live, JSON.stringify(result));
+    assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child small").textContent(), ` ×${first.live}`);
     assert.equal(result.title, result.live);
     assert(result.lines >= 1, "the result's summary is shown");
     await page.locator(t("vt-craft-result-next")).tap();
