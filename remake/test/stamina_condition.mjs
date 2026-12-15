@@ -158,10 +158,60 @@ await frame(now + 2000); assert.equal(JSON.stringify(timingCs.heat.timings), fro
 nextButton().onclick(); await timingRun;
 
 // 灰になった炭の自動取り出しにも、遅れ・MISS・最終集計を残す。
+// 併せて全6フェイズのレイヤー不透明度（オレンジ発光がジャストでピーク、白灰は後段）とスタンプ文言を確認。
+assert.deepEqual(
+  Object.fromEntries(Object.entries(heatLogic.HEAT_GRADES).map(([k, v]) => [k, [v.label, v.stamp]])),
+  {
+    raw: ["生焼け", "黒い面だらけ"],
+    early: ["焼けムラ", "黒い面残り"],
+    pre: ["焼け上がり前", "オレンジが広がる"],
+    just: ["ジャスト", "オレンジに焼け上がる"],
+    hot: ["ひと息遅れ", "白い灰がまわる"],
+    over: ["待ちすぎ", "炭が減る"],
+  },
+);
 now = 1000; frames.clear();
 const expiredCs = { mode: "tournament", equip: {} };
 // CRN09: 最後の炭の取り頃は 5.8＋readyGap×2 秒。その1.75倍を過ぎると灰になって落ちる。
-const expiredRun = heatModule.namespace.runHeat(expiredCs); await settle(); await frame(1000 + 1.8 * (5.8 + 2 * heatLogic.HEAT_TUNING.readyGap) * 1000); await settle();
+const expiredRun = heatModule.namespace.runHeat(expiredCs); await settle();
+const coal0 = find("coal-0");
+const layers = () => Object.fromEntries(["--red", "--hot", "--dust", "--ash", "--white"].map(k => [k, Number(coal0.style.getPropertyValue(k) || 0)]));
+const tj0 = (heatLogic.HEAT_TUNING.readyRange[0] + heatLogic.HEAT_TUNING.readyRange[1]) / 2, jw0 = 0.5 / tj0;
+await frame(1000 + tj0 * 0.2 * 1000); // raw
+assert.equal(coal0.dataset.phase, "raw");
+assert(!coal0.classList.contains("pikan"));
+assert(layers()["--red"] > 0 && layers()["--red"] < 0.5 && layers()["--hot"] === 0 && layers()["--ash"] === 0);
+await frame(1000 + tj0 * 0.6 * 1000); // early
+assert.equal(coal0.dataset.phase, "early");
+assert(!coal0.classList.contains("pikan"));
+assert.equal(layers()["--red"], 1);
+assert.equal(layers()["--hot"], 0);
+await frame(1000 + tj0 * 0.85 * 1000); // pre: オレンジが広がる
+assert.equal(coal0.dataset.phase, "pre");
+assert(!coal0.classList.contains("pikan"));
+assert(layers()["--hot"] > 0.5 && layers()["--hot"] < 0.9 && layers()["--dust"] === 0 && layers()["--ash"] === 0 && layers()["--white"] === 0);
+await frame(1000 + tj0 * 1000 + 1); // just 開始直後: オレンジ発光がピーク＋合図開始
+assert.equal(coal0.dataset.phase, "just");
+assert(coal0.classList.contains("pikan"));
+assert.deepEqual(layers(), { "--red": 1, "--hot": 1, "--dust": 0, "--ash": 0, "--white": 0 });
+await frame(1000 + tj0 * (1 + jw0 * 0.9) * 1000); // just 終盤: c-hot ピーク維持、c-dust はうっすら、c-ash/c-white は 0
+assert.equal(coal0.dataset.phase, "just");
+assert(coal0.classList.contains("pikan"));
+assert.equal(layers()["--hot"], 1);
+assert(layers()["--dust"] > 0 && layers()["--dust"] <= 0.2);
+assert.equal(layers()["--ash"], 0);
+assert.equal(layers()["--white"], 0);
+await frame(1000 + tj0 * (1 + jw0 + 0.24) * 1000); // hot 終盤: 白い灰がまわる
+assert.equal(coal0.dataset.phase, "hot");
+assert(!coal0.classList.contains("pikan"));
+assert.equal(layers()["--dust"], 1);
+assert.equal(layers()["--ash"], 1);
+assert.equal(layers()["--white"], 0);
+await frame(1000 + tj0 * (1 + jw0 + 0.48) * 1000); // over: 全面が白い灰に覆われる
+assert.equal(coal0.dataset.phase, "over");
+assert(!coal0.classList.contains("pikan"));
+assert.equal(layers()["--white"], 1);
+await frame(1000 + 1.8 * (5.8 + 2 * heatLogic.HEAT_TUNING.readyGap) * 1000); await settle();
 assert.equal(expiredCs.heat.over, 3);
 assert(expiredCs.heat.timings.every((timing) => timing.automatic && timing.errorSeconds > 0 && timing.rating === "MISS"));
 assert.equal(expiredCs.heat.timingAccuracy, 14);

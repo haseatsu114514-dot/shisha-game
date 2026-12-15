@@ -48,17 +48,17 @@ assert(skip.total === 24);
 const base = { heat: { score: 80 }, careHistory: [{ score: 70 }, { score: 90 }], stats: { craftQuality: 60 }, mode: "rehearsal", equip: { bowl: "silicone_bowl" } };
 const foiled = finalize({ ...base, holes: { score: 100 } });
 assert.equal(foiled.foilSkipped, false);
-assert.equal(foiled.total, 80, "穴あけ100/炭80/完成60/調整70・90 → 各20% = 80");
+assert.equal(foiled.total, 83.7, "穴あけ100/炭80/完成60/調整70・90 → FB の重み（穴.30/炭.25/完成.15/調整.05×2）で割り直し = 83.7");
 
 const skipped = finalize({ ...base, holes: skippedFoilResult() });
 assert.equal(skipped.foilSkipped, true);
-assert.equal(skipped.total, 75, "穴あけを外し、炭80/完成60/調整70・90を各25%で割り直す = 75");
+assert.equal(skipped.total, 74, "穴あけを外し、炭80/完成60/調整70・90を残りの重みで割り直す = 74");
 assert.equal(Object.hasOwn(skipped.parts, "holes"), false, "省略した穴あけは結果の工程一覧にも出さない");
 assert.equal(SENSU_BAR, 90.8);
 const tournament = { ...base, mode: "tournament", chapter: 1 };
-assert.equal(finalize({ ...tournament, holes: skippedFoilResult() }).total, 72,
-  "第1章大会・省略時だけ炭20/完成40/調整各20");
-assert.equal(finalize({ ...tournament, chapter: 2, holes: skippedFoilResult() }).total, 75);
-assert.equal(finalize({ ...tournament, holes: { score: 100 } }).total, 80);
+assert.equal(finalize({ ...tournament, holes: skippedFoilResult() }).total, 68.8,
+  "第1章大会・省略時だけ完成品の比重を上げる（炭.25/完成.45/調整.05×2）");
+assert.equal(finalize({ ...tournament, chapter: 2, holes: skippedFoilResult() }).total, 74);
+assert.equal(finalize({ ...tournament, holes: { score: 100 } }).total, 83.7);
 
 console.log("foil_skip: OK");

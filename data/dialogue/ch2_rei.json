@@ -3,6 +3,7 @@
     {
       "dialogue_id": "ch2_kuraudo_first",
       "metadata": {
+        "bgm": "bgm_last_row",
         "bg": "res://assets/backgrounds/bg_ch2_rei_entry.webp"
       },
       "lines": [
@@ -258,6 +259,7 @@
     {
       "dialogue_id": "ch2_kuraudo_second",
       "metadata": {
+        "bgm": "bgm_last_row",
         "bg": "res://assets/backgrounds/bg_ch2_rei_entry.webp"
       },
       "lines": [

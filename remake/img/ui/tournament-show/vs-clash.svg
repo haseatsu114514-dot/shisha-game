@@ -1,28 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 92">
   <defs>
-    <linearGradient id="face" x2=".12" y2="1">
-      <stop stop-color="#fff"/><stop offset=".25" stop-color="#fff7c4"/>
-      <stop offset=".465" stop-color="#ffcf61"/><stop offset=".48" stop-color="#c25b17"/>
-      <stop offset=".56" stop-color="#ee9025"/><stop offset=".77" stop-color="#fff898"/>
-      <stop offset="1" stop-color="#df6f1d"/>
+    <linearGradient id="blue" x2=".08" y2="1">
+      <stop stop-color="#f6ffff"/><stop offset=".15" stop-color="#49bdff"/>
+      <stop offset=".39" stop-color="#0958c0"/><stop offset=".47" stop-color="#003079"/>
+      <stop offset=".51" stop-color="#d8ffff"/><stop offset=".58" stop-color="#0a63ca"/>
+      <stop offset=".84" stop-color="#021246"/><stop offset="1" stop-color="#4086dc"/>
     </linearGradient>
-    <linearGradient id="rim" x2=".8" y2=".35">
-      <stop stop-color="#ffae36"/><stop offset=".33" stop-color="#fffad9"/>
-      <stop offset=".61" stop-color="#ff9d20"/><stop offset="1" stop-color="#fff9bf"/>
+    <linearGradient id="steel" x2=".08" y2="1">
+      <stop stop-color="#fff"/><stop offset=".18" stop-color="#bccdee"/>
+      <stop offset=".45" stop-color="#314465"/><stop offset=".48" stop-color="#141b31"/>
+      <stop offset=".51" stop-color="#f0faff"/><stop offset=".65" stop-color="#899ab7"/>
+      <stop offset=".85" stop-color="#263451"/><stop offset="1" stop-color="#bccfe7"/>
     </linearGradient>
-    <g id="type" stroke-linejoin="round">
-      <path d="M12 48L119 38 92 56 100 124 160 42 135 34 225 9 187 38 78 189 73 164 47 64Z"/>
-      <path d="M282 34L257 95Q247 49 205 72C178 90 262 92 240 136Q223 170 155 161L119 180 149 115Q155 147 191 138C229 127 143 116 167 77Q186 46 247 51Z"/>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".28" stop-color="#bcdfff"/>
+      <stop offset=".47" stop-color="#fff"/><stop offset=".73" stop-color="#587eb8"/>
+      <stop offset="1" stop-color="#f1ffff"/>
+    </linearGradient>
+    <g id="ends">
+      <path d="M6 9H47L36 15L53 58L71 15L60 9H154L157 29L145 17H118V39H137L144 29V57L137 47H118V71H144L161 56L155 79H89L99 72V16L90 12L81 16L50 81H44L15 16Z"/>
+      <path d="M320 9H360L350 16V53Q350 72 371 72Q389 72 389 53V16L378 9H410L400 16V52Q400 81 367 81Q331 81 331 53V16Z"/>
+      <path transform="translate(412 0)" d="M56 8V29L52 26Q45 14 28 15C13 16 12 26 25 31L43 38C70 48 64 79 33 81Q20 82 9 77L2 81V56L6 60Q16 75 35 73C48 71 49 61 36 56L17 48C-7 38 -3 8 28 7Q39 6 50 11Z"/>
     </g>
-    <path id="star" d="M0 -24Q2 -2 23 0Q2 1 0 24Q-1 1 -23 0Q-1 -2 0 -24Z"/>
+    <path id="core" fill-rule="evenodd" d="M167 9H211C245 9 248 41 224 48L240 66Q244 71 254 71H285
+        C298 70 299 61 286 56L267 48C243 38 247 8 278 7Q289 6 300 11L306 8V29L302 26Q295 14 278 15
+        C263 16 262 26 275 31L293 38C320 48 314 79 283 79H227L205 50H196V72L207 79H167L177 72V16ZM196 16V43H205C225 43 225 16 205 16Z"/>
+    <g id="word"><use href="#ends"/><use href="#core"/></g>
+    <path id="curve" d="M4 28Q4 8 32 9Q6 12 10 30L7 34Z M59 55Q57 76 34 78Q57 71 54 57Z"/>
   </defs>
-  <use href="#type" y="5" stroke="#100720" stroke-width="17"/>
-  <use href="#type" y="6" stroke="#ff952e" stroke-width="9"/>
-  <use href="#type" y="3" stroke="#70212d" stroke-width="10"/>
-  <use href="#type" stroke="#230e25" stroke-width="10"/>
-  <use href="#type" fill="url(#face)" stroke="url(#rim)" stroke-width="3"/>
-  <!-- 面取り。光源側を白、反対側を赤銅色に落とす。 -->
-  <path fill="#fff" d="M12 48L119 38 85 48 49 55Z M49 55L78 170 47 64Z M135 34L225 9 165 35Z M100 124L160 42 165 43 96 139Z M282 34L246 57Q191 50 167 86Q177 46 247 51Z M149 115L149 130 119 180Z"/>
-  <path fill="#732032" opacity=".74" d="M119 38L92 56 100 124 93 133 85 50Z M78 189L81 175 184 36 225 9 187 38Z M282 34L257 95 253 82Z M205 72Q183 85 235 105Q189 97 195 79Z M119 180L153 154Q222 167 241 129Q232 170 155 161Z"/>
-  <g fill="white"><use href="#star" x="50" y="49"/><use href="#star" x="240" y="54"/><use href="#star" transform="translate(209 154) scale(.6)"/></g>
+  <g stroke-linejoin="round">
+    <use href="#word" y="2" stroke="#04091b" stroke-width="11"/>
+    <use href="#word" y="2" stroke="#204990" stroke-width="7"/>
+    <use href="#word" stroke="url(#rim)" stroke-width="6"/>
+    <use href="#word" stroke="#07183c" stroke-width="2.8"/>
+    <use href="#ends" fill="url(#blue)" stroke="#7bdcff" stroke-width="1.2"/>
+    <use href="#core" fill="url(#steel)" stroke="#e4faff" stroke-width="1.2"/>
+  </g>
+  <g fill="#fff" opacity=".91">
+    <path d="M13 11H41L23 15L46 73L16 14Z M73 14L85 11L79 15L54 67Z
+             M95 11H152L147 14H107L101 16Z M101 17L106 20L101 72Z M118 41H138L142 36L140 44Z M122 73H145L157 63L146 76Z
+             M173 11H211Q226 11 231 22Q223 14 205 14H184Z M179 16L184 19L179 72Z M209 50L215 51L231 73L278 77H227Z M417 64L423 75L417 77Z
+             M327 11H353L340 15Z M333 16L338 19V53Q338 73 358 77Q333 74 333 53Z M391 15L397 13L391 51Z"/>
+    <use href="#curve" x="250"/><use href="#curve" x="412"/>
+  </g>
 </svg>

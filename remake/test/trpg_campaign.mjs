@@ -20,7 +20,7 @@ const module = async path => import(new URL(path, import.meta.url).href);
 const rules = await module("../js/trpg/campaign.js");
 const { scheduleChapterTwoTrpgNight } = await module("../js/chapters/ch2-progress.js");
 const { CH2_NIGHTS } = await module("../js/chapters/ch2-story-data.js");
-const { TrpgSession } = await module("../js/trpg/session.js");
+const { TrpgSession, trpgExperience } = await module("../js/trpg/session.js");
 const catalog = await json("../../data/trpg_catalog.json");
 const club = await json("../../data/dialogue/trpg_club.json");
 const ordinary = await json("../../data/dialogue/trpg_ordinary.json");
@@ -422,7 +422,7 @@ test("the same party can reach every campaign end: even bad clears the book, eac
 
 test("the club's rank is counted from the shelf: finished books, endings seen and stars; it grows the player's character (TRF13)", () => {
   const s = own(friends(state()), ordinary.id);
-  assert.deepEqual(rules.clubRecord(s, catalog), { points: 0, rank: 1, ranks: rules.CLUB_RANKS.length, name: rules.CLUB_RANKS[0].name, growth: 0, floor: 0,
+  assert.deepEqual(rules.clubRecord(s, catalog), { points: 0, experience: { points: 0, bonus: 0, need: 1 }, rank: 1, ranks: rules.CLUB_RANKS.length, name: rules.CLUB_RANKS[0].name, growth: 0, floor: 0,
     next: { rank: 2, name: rules.CLUB_RANKS[1].name, at: rules.CLUB_RANKS[1].at, need: rules.CLUB_RANKS[1].at, growth: 1 } });
   assert.equal(rules.bookPoints(null), 0); assert.equal(rules.bookPoints({}), 0, "a record without an ending is no record");
   assert.equal(rules.bookPoints({ ending: "rain" }), 3, "an old record without stars: finished +2, one ending +1");
@@ -434,16 +434,19 @@ test("the club's rank is counted from the shelf: finished books, endings seen an
   const before = rules.clubRecord(s, catalog);
   assert(rules.completeTrpgTable(s, catalog, ordinary, night(), { ...result, rating: { stars: 2 }, heat: { value: 3, night: "和やかな夜" } }));
   const after = rules.clubRecord(s, catalog);
+  assert.deepEqual(after.experience, { points: 1, bonus: 1, need: 2 });
   assert.equal(after.points, 5); assert.equal(after.rank, 1); assert.equal(after.next.need, rules.CLUB_RANKS[1].at - 5);
   assert.deepEqual(rules.clubGain(before, after), { gained: 5, points: 5, rank: 1, name: after.name, growth: 0, rankUp: false, growthUp: 0, next: after.next });
   // The same ending again adds nothing; a new ending adds one and reaches rank 2, which grows the player's character.
   s.day = 4; s.slot = 1;
   assert(rules.completeTrpgTable(s, catalog, ordinary, night(), { ...result, rating: { stars: 1 }, heat: { value: 2, night: "静かな夜" } }));
-  assert.equal(rules.clubRecord(s, catalog).points, 5, "replaying into the same ending earns nothing");
+  assert.equal(rules.clubRecord(s, catalog).points, 5, "replaying into the same ending earns no rank points");
+  assert.deepEqual(rules.clubRecord(s, catalog).experience, { points: 2, bonus: 1, need: 1 });
   s.day = 5; s.slot = 1;
   const other = Object.keys(ordinary.endings).find(id => id !== result.ending), mid = rules.clubRecord(s, catalog);
   assert(rules.completeTrpgTable(s, catalog, ordinary, night(), { ...result, ending: other, rating: { stars: 1 }, heat: { value: 2, night: "静かな夜" } }));
   const grown = rules.clubRecord(s, catalog), gain = rules.clubGain(mid, grown);
+  assert.deepEqual(grown.experience, { points: 3, bonus: 2, need: 3 });
   assert.equal(grown.points, 6); assert.equal(grown.rank, 2); assert.equal(grown.growth, 1); assert.equal(grown.floor, rules.CLUB_RANKS[1].at);
   assert.equal(gain.gained, 1); assert.equal(gain.rankUp, true); assert.equal(gain.growthUp, 1);
   // Ranks only rise with the points, growth never passes two, and books outside the catalog are not counted.
@@ -455,18 +458,43 @@ test("the club's rank is counted from the shelf: finished books, endings seen an
   for (const book of catalog.scenarios) full.trpg.cleared[book.id] = { ending: "x", stars: 3, endingsSeen: ["a", "b", "c", "d"] };
   full.trpg.cleared["not-a-book"] = { ending: "x", stars: 3 };
   const top = rules.clubRecord(full, catalog);
+  assert.equal(top.experience.points, catalog.scenarios.length, "one play per legacy ending without a counter");
   assert.equal(top.points, catalog.scenarios.length * 9); assert.equal(top.rank, rules.CLUB_RANKS.length); assert.equal(top.next, null); assert.equal(top.growth, 2);
   assert.equal(rules.clubRecord({}, catalog).rank, 1, "a save without TRPG progress is rank one");
   // The save gains no field: the rank is read from the records that were already there.
   assert.deepEqual(Object.keys(s.trpg).sort(), Object.keys(own(friends(state()), ordinary.id).trpg).sort());
 });
 
+test("shared TRPG experience changes every player's checks and search without changing stats or dice", () => {
+  assert.deepEqual([0, 1, 2, 3, 5, 6, 9, 10, 30, -1, "3", null].map(n => trpgExperience(n).bonus), [0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0, 0]);
+  assert.equal(trpgExperience(10).need, 0);
+  for (const approach of ordinary.checks.listen.approaches) {
+    const run = experience => {
+      const session = new TrpgSession(ordinary, { seed: 5, experience });
+      session.start();
+      const check = session.beginCheck("listen", { approach: approach.id });
+      session.settleCheck(); interviewDone(session);
+      for (const spot of ordinary.spots.slice(0, 3)) session.inspect(spot.id);
+      return { check, search: session.search(), sheets: session.sheets };
+    };
+    const first = run(0), veteran = run(10);
+    assert.deepEqual(veteran.sheets, first.sheets);
+    for (const kind of ["check", "search"]) {
+      assert.deepEqual(veteran[kind].dice, first[kind].dice);
+      assert.equal(veteran[kind].bonus, first[kind].bonus + 4);
+      assert.equal(veteran[kind].total, first[kind].total + 4);
+    }
+  }
+});
+
 test("a bookmark remembers the growth it was started with (TRF13)", () => {
   const s = own(friends(state()), ordinary.id), cast = rules.castTrpgTable(s, catalog, ordinary);
   const ticket = { ...cast, chapter: s.chapter, day: s.day, slot: s.slot, seed: 7 };
-  assert(rules.keepTrpgBookmark(s, ordinary, { ...ticket, growth: 1 }, { actions: [["start"]], pc: null, phase: "listen", title: "" }));
+  assert(rules.keepTrpgBookmark(s, ordinary, { ...ticket, growth: 1, experience: 3 }, { actions: [["start"]], pc: null, phase: "listen", title: "" }));
   assert.equal(s.trpg.bookmark.growth, 1);
+  assert.equal(s.trpg.bookmark.experience, 3);
   assert(rules.keepTrpgBookmark(s, ordinary, ticket, { actions: [["start"]], pc: null, phase: "listen", title: "" }));
+  assert.equal("experience" in s.trpg.bookmark, false);
   assert.equal("growth" in s.trpg.bookmark, false, "no growth, no field: older bookmarks keep their shape");
 });
 

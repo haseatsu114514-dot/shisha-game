@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Electro Swing</title>
+<rect width="400" height="400" fill="#ecc7a0"/>
+<path fill="#064e51" d="M-2 135L410 292 367 351 124 407-2 383"/>
+<g transform="rotate(-16 152 219)">
+  <path fill="none" stroke="#112126" stroke-width="60" d="M231 24L231 245Q231 326 164 326Q96 326 96 241"/>
+  <path fill="none" stroke="#f7b635" stroke-width="39" d="M231 24L231 245Q231 326 164 326Q96 326 96 241"/>
+  <path fill="none" stroke="#fff8d4" stroke-width="7" d="M220 34V243Q220 316 168 316"/>
+  <path d="M217 233V279M203 234V272" stroke="#112126" stroke-width="5"/>
+  <g fill="#112126" stroke="#f7b635" stroke-width="4">
+    <circle cx="239" cy="217" r="11"/>
+    <circle cx="239" cy="246" r="11"/>
+    <circle cx="235" cy="275" r="11"/>
+  </g>
+  <path fill="#f7b635" stroke="#112126" stroke-width="10" d="M72 258Q65 214 19 189H175Q133 212 120 258"/>
+  <ellipse cx="97" cy="186" rx="81" ry="22" fill="#112126"/>
+  <ellipse cx="97" cy="186" rx="67" ry="12" fill="none" stroke="#fff8d4" stroke-width="3"/>
+  <path fill="#112126" d="M40 136L-3 70 48 85 82 152ZM88 135L78 69 112 48 112 129ZM124 138L161 78 180 118Z"/>
+</g>
+<g transform="rotate(-10 245 130)" font-family="Arial,sans-serif" font-weight="900" fill="#fff5d8" letter-spacing="-4">
+  <rect x="96" y="38" width="312" height="66" fill="#112126"/>
+  <rect x="117" y="104" width="321" height="83" fill="#e04f33"/>
+  <text x="108" y="92" font-size="65" textLength="273" lengthAdjust="spacingAndGlyphs">ELECTRO</text>
+  <text x="127" y="178" font-size="90" textLength="252" lengthAdjust="spacingAndGlyphs">SWING</text>
+</g>
+<g font-family="Arial,sans-serif" font-weight="bold">
+  <text x="19" y="42" font-size="26" fill="#112126">G_P</text>
+  <text x="19" y="372" font-size="14" fill="#fff5d8">SEAM • SCD-14</text>
+</g>
+</svg>

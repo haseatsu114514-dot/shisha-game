@@ -1339,8 +1339,8 @@ html.craft-neon body #viewport #stage #screen .bench[data-mode] .coal-corners {
   border-color: rgba(255, 224, 180, 0.55);
 }
 html.craft-neon body #viewport #stage #screen .bench[data-mode] .coal.pikan .coal-corners {
-  border-color: #fff2b2 !important;
-  filter: drop-shadow(0 0 10px #ff9a3c);
+  border-color: #ffb866 !important;
+  filter: drop-shadow(0 0 10px #ff7e29);
 }
 
 /* --- 7f. 蒸らし時間・雑念よけ（.steam-timer / .steam / .dodge） --- */

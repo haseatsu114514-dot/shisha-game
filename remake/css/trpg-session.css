@@ -107,8 +107,16 @@
 }
 
 /* 調べる・相談・見立ては同じ場面に残す。最後の一段は手がかりがそろってから。 */
-#stage .trpg-root.trpg-cinematic:has(.trpg-modal) .trpg-heat-pop { visibility: hidden; }
-#stage .trpg-root.trpg-cinematic:has(.trpg-party-portraits) .trpg-heat-pop:not([data-tier="0"]) { top: 79px; padding: 5px 12px; }
+#stage .trpg-root.trpg-cinematic:has(.trpg-modal) :is(.trpg-heat-pop, .trpg-clue-card, .trpg-scene-card, .trpg-cutin) { visibility: hidden; }
+/* 聞き込みで同時に出る「盛り上がり」はメーターの右、聞いた話の札はその下。 */
+#stage .trpg-root.trpg-cinematic .trpg-heat-pop[data-tier] {
+  top: 98px; max-width: 212px; padding: 4px 6px; line-height: 1.25;
+}
+#stage .trpg-root.trpg-cinematic .trpg-heat-pop[data-tier] strong { font-size: 22px; }
+#stage .trpg-root.trpg-cinematic .trpg-clue-card { top: 200px; }
+/* 縦ではメモの紙に番号を出す。小画面用のチェック印と番号を二段にしない。 */
+#stage .trpg-stage-pockets .trpg-table-clue { padding: 0; }
+#stage .trpg-stage-pockets .trpg-table-clue::before { content: none; }
 #stage .p-pan :is(.p-pan-step,.p-pan-panes) { height: 88px; top: calc(var(--ex-h, 1185px) + 6px); }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot { min-width: var(--tap); }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] :is(.trpg-stage-companions,.trpg-stage-pockets) { top: calc(var(--ex-h) + 102px); }
@@ -122,6 +130,12 @@
 #stage .trpg-root.trpg-cinematic.trpg-idle .trpg-dock { display: none; }
 #stage .trpg-root.trpg-cinematic .trpg-log-line { position: relative; min-height: 96px; padding: 6px 0 16px 96px; }
 #stage .trpg-log-face { position: absolute; top: 6px; left: 2px; width: 76px; height: 76px; background: #cbb790; border-radius: 50%; overflow: hidden; }
+
+/* 卓の記録。選択内容と判定記録を縦に並べ、長い項目名にも折り返せる幅を確保する。 */
+#stage .trpg-modal-body .trpg-recap-grid { grid-template-columns: minmax(0, 1fr); }
+#stage .trpg-modal-body .trpg-plan-summary > div { grid-template-columns: 36% minmax(0, 1fr); column-gap: 16px; }
+#stage .trpg-modal-body .trpg-plan-summary small { white-space: normal; color: #456346; }
+#stage .trpg-modal-body .trpg-plan-summary :is(strong, span) { color: #2f4e3e; }
 
 /* 会話の主役。台本側の表情・衣装の目線を使い、台詞の後ろへ自然につなぐ。 */
 #stage .trpg-root.trpg-cinematic.trpg-talking .trpg-dock {

@@ -260,8 +260,10 @@ await suite("craft-progress", async check => {
       assert(data.history.every(h => h.coals === 1 && h.coalsDetail.count === 1 && h.coalsDetail.picks.length === 0), "the fixture has no first-burn record, so the swap uses standard coals");
       assert.equal(data.parts.care1, data.history[0].score);
       assert.equal(data.parts.care2, data.history[1].score);
-      assert.deepEqual(data.weights, { holes: .2, heat: .2, shisha: .2, care1: .2, care2: .2 });
-      assert.equal(data.total, Math.round(Math.min(100, Object.values(data.parts).reduce((sum, n) => sum + n * .2, data.bonus)) * 10) / 10);
+      assert.deepEqual(data.weights, { water: .2, holes: .3, heat: .25, shisha: .15, care1: .05, care2: .05 });
+      const activeWeights = Object.fromEntries(Object.keys(data.parts).map(k => [k, data.weights[k]]));
+      const wsum = Object.values(activeWeights).reduce((sum, w) => sum + w, 0);
+      assert.equal(data.total, Math.round(Math.min(100, Object.entries(data.parts).reduce((sum, [k, n]) => sum + n * (activeWeights[k] / wsum), data.bonus)) * 10) / 10);
       assert.equal(data.arcade.care1, Math.round(data.history[0].score * 200));
       assert.equal(data.arcade.care2, Math.round(data.history[1].score * 200));
       assert(!data.failed);
@@ -407,9 +409,18 @@ await suite("craft-progress", async check => {
       const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       const read = () => ({ fill: fill(), press: Number(button.style.getPropertyValue("--press")), depth: button.dataset.depth || "" });
       const rest = read();
+      const needle = document.querySelector(".foil-cursor");
+      const stop = performance.now() + 5000;
+      const distance = () => {
+        const target = document.querySelector(".foil-marker.next");
+        if (!target) return Infinity;
+        return Math.hypot(parseFloat(needle.style.left) - parseFloat(target.style.left),
+          parseFloat(needle.style.top) - parseFloat(target.style.top));
+      };
+      while (distance() > 2.0 && performance.now() < stop) await new Promise(requestAnimationFrame);
       button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
-      await wait(150); const early = read();
-      await wait(250); const late = read();
+      await wait(120); const early = read();
+      await wait(150); const late = read();
       button.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
       await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame);
       return { rest, early, late, after: read(), width: m.width, height: m.height,

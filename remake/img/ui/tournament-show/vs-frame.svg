@@ -1,19 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 108">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 156" fill="none" stroke="#96bae4">
   <defs>
-    <linearGradient id="gold" x2="1" y2=".3">
-      <stop stop-color="#8f4521"/><stop offset=".15" stop-color="#ffe696"/>
-      <stop offset=".26" stop-color="#fffbde"/><stop offset=".5" stop-color="#a96528"/>
-      <stop offset=".84" stop-color="#ffdd80"/><stop offset="1" stop-color="#ffefcc"/>
-    </linearGradient>
-    <g id="half">
-      <path d="M0 0H320V25L286 13H72L42 19 17 45 0 103Z" fill="#11091f" opacity=".87"/>
-      <path fill="url(#gold)" d="M0 106L0 0H104L41 9 9 42Z M7 97L10 54 55 10 203 6 54 14 14 54Z M48 17L320 8 320 12Z M222 0L309 9 320 26V0Z"/>
-      <path fill="none" stroke="url(#gold)" stroke-width="2.4" d="M0 78Q26 43 47 48C66 55 73 25 56 25C43 24 42 42 53 41Q60 41 57 34M22 69C24 27 76 18 134 17M255 8L298 15 320 32"/>
-      <path fill="#ffe493" d="M3 31L7 7 30 3 12 12Z M27 29L58 16 34 22 28 17 22 36 17 51Z M68 31Q92 15 134 17Q84 19 70 41Z M181 12L201 7 221 11 201 15Z"/>
+    <g id="corner">
+      <path fill="#060919" stroke-width="2" d="M0 154V0h318l-28 12H119l-19 19h-23L32 75v28L9 126z"/>
+      <path d="M14 150v-22l24-23V84l48-47h20l18-18h94l13-12h62m-256 5h65l-56 56H11v29M9 135V51l42-40h64" stroke-width="3"/>
+      <path d="M23 136v-5l23-22V88l45-44h20l20-20h67M141 12h65" stroke-dasharray="6 3"/>
+      <g transform="translate(44 46)">
+        <circle r="34" fill="#0c1a32" stroke-width="3"/><circle r="29" stroke-width="3" stroke-dasharray="2 2.55"/>
+        <circle r="24"/><circle r="18" stroke-width="4" stroke-dasharray="18 4.62"/><circle r="12"/><circle r="7" fill="#8ebfff"/>
+      </g>
+      <path d="M128 12H272M82 7h210" stroke="#f3fbff"/>
+      <circle cx="106" cy="25" r="3"/><circle cx="26" cy="100" r="3"/>
     </g>
   </defs>
-  <use href="#half"/><use href="#half" transform="translate(640) scale(-1 1)"/>
-  <path fill="#180d24" stroke="#ffe091" stroke-width="2" d="M291 -2L320 25 349 -2Z"/>
-  <path fill="#fff0be" d="M303 0L320 17 337 0Z"/>
-  <path fill="#f7542b" d="M310 0L320 11 330 0Z"/>
+  <use href="#corner"/><use href="#corner" transform="translate(640 0) scale(-1 1)"/>
 </svg>
