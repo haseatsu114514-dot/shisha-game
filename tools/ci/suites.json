@@ -186,7 +186,7 @@
     },
     {
       "id": "photo-art",
-      "title": "Photo-style backgrounds: shop interiors always use the normal art, others keep switching",
+      "title": "Original chapter 1 backgrounds and weather variants with legacy photo settings",
       "kind": "quick",
       "run": ["node remake/test/photo_art.mjs"]
     },

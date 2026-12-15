@@ -10,7 +10,6 @@ async function setup(page, turbo = true) {
     core.newGame(); core.state.phase = "daily"; core.state.day = 8; core.state.weatherSeed = 4;
     // 曇天差分と地図プレビューの遅延ルートは通常背景で検証する。
     core.config.dotBackgrounds = false;
-    core.config.photoBackgrounds = "off";
     vn.vnTest.turbo = turbo;
     window.I = { core, vn, data, ui, spots, weather };
     ui.showScreen("map", document.createElement("div"));

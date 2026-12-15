@@ -216,7 +216,6 @@ await suite('reel-registration-load', async check => {
         Object.assign(s.flags, { _errand_scout_done: true, _morning_2: true });
         core.config.textSpeed = 4;
         core.config.dotBackgrounds = false;
-        core.config.photoBackgrounds = "off"; // Hold the original overcast variant.
         ui.showScreen('none');
         await ui.setBg(data.bgUrl('bg_home', 'night'), { instant: true });
         time.installTimeWarp();

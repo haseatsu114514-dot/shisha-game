@@ -85,30 +85,21 @@ test('portrait and background switches work independently through data.js', () =
   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
 });
 
-test('chapter 1 defaults to photos and reloads explicit photo-style choices', () => {
-  const resolveStreet = () => data.sceneBg('bg_street_day.png', 'day').url;
-  const cfg = loadConfig();
-  data.setPhotoArtSource(() => cfg.photoBackgrounds);
+test('chapter 1 uses original art even with a saved photo background preference', () => {
   try {
-    assert.equal(cfg.photoBackgrounds, 'photo');
-    assert.equal(resolveStreet(), 'img/backgrounds/photo/bg_street_day.webp');
-    assert.equal(data.sceneBg('bg_title.png', 'day').url, 'img/backgrounds/bg_title.webp');
-    for (const [mode, url] of [
-      ['off', 'img/backgrounds/bg_street_day.webp'],
-      ['blur', 'img/backgrounds/photo/bg_street_day.webp'],
-      ['anime', 'img/backgrounds/photo2/bg_street_day.webp'],
-    ]) {
-      cfg.photoBackgrounds = mode;
+    for (const mode of ['photo', 'blur', 'anime', 'off', 'invalid']) {
+      storage.set(CONFIG_KEY, JSON.stringify({ photoBackgrounds: mode, bgmVolume: .25 }));
+      const cfg = loadConfig();
+      assert.equal('photoBackgrounds' in cfg, false);
+      assert.equal(cfg.bgmVolume, .25);
+      assert.equal(data.sceneBg('bg_street', 'day').url, 'img/backgrounds/bg_street_day.webp');
+      assert.equal(data.sceneBg('bg_street', 'night').url, 'img/backgrounds/bg_street_night.webp');
+      assert.equal(data.sceneBg('bg_title', 'day').url, 'img/backgrounds/bg_title.webp');
       saveConfig();
-      cfg.photoBackgrounds = 'photo';
-      assert.equal(loadConfig().photoBackgrounds, mode);
-      assert.equal(resolveStreet(), url);
+      assert.equal('photoBackgrounds' in JSON.parse(storage.get(CONFIG_KEY)), false);
     }
-    storage.set(CONFIG_KEY, JSON.stringify({ photoBackgrounds: 'invalid' }));
-    assert.equal(loadConfig().photoBackgrounds, 'photo');
   } finally {
     storage.delete(CONFIG_KEY);
-    data.setPhotoArtSource(null);
   }
 });
 

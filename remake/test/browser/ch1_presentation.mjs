@@ -197,33 +197,50 @@ await suite("ch1-presentation", async check => {
       });
       await page.locator('[data-test="mix-plus-double_apple"]').waitFor();
       const bowlImage = () => page.locator(".mix-vessel-art").evaluate(async n => {
-        const art = n.querySelector(":scope > .art");
-        const source = art.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
-        if (!source) throw new Error("Gift bowl has no image");
-        const image = new Image(); image.src = new URL(source, document.baseURI).href;
-        await image.decode();
-        const r = art.getBoundingClientRect(), gear = V.data.DB.equipById[V.cs.equip.bowl];
+        const inspect = async layer => {
+          const source = layer.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
+          if (!source) throw new Error(`Gift bowl has no image for ${layer.className}`);
+          const image = new Image(); image.src = new URL(source, document.baseURI).href;
+          await image.decode();
+          const r = layer.getBoundingClientRect();
+          return { source: image.src, decoded: image.naturalWidth > 0 && image.naturalHeight > 0,
+            filter: getComputedStyle(layer).filter, bounds: r.toJSON(),
+            crop: { width: layer.style.width, height: layer.style.height, size: layer.style.backgroundSize, position: layer.style.backgroundPosition } };
+        };
+        const art = n.querySelector(":scope > .art"), leaves = n.querySelector(":scope > .bowl-leaves");
+        const gear = V.data.DB.equipById[V.cs.equip.bowl];
         const expected = document.createElement("div");
         expected.style.filter = "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)";
-        return { layers: [...n.children].map(child => child.className), base: document.baseURI, source: image.src,
-          decoded: image.naturalWidth > 0 && image.naturalHeight > 0,
+        return { layers: [...n.children].map(child => child.className), base: document.baseURI,
+          art: await inspect(art), leaves: leaves && await inspect(leaves),
           gear: { id: gear.id, family: gear.family, finish: gear.finish },
-          filter: art.style.filter, expectedFilter: expected.style.filter,
-          geometry: { width: r.width, height: r.height, size: art.style.backgroundSize, position: art.style.backgroundPosition } };
+          filter: art.style.filter, expectedFilter: expected.style.filter };
       });
       const empty = await bowlImage();
       await select(page, '[data-test="mix-plus-double_apple"]', touch);
       const packed = await bowlImage();
-      // 葉は共通原型のpacked画像に組み込まれ、ボウルから浮く別レイヤーを持たない。
+      // #5187: 藍の仕上げは器だけにかけ、同じ画枠の刻み葉を元の色で重ねる。
+      assert.deepEqual(empty.layers, ["art"]);
+      assert.deepEqual(packed.layers, ["art", "bowl-leaves"]);
       for (const [shown, file] of [[empty, "bowl_empty_clay.webp"], [packed, "bowl_packed_clay_normal.webp"]]) {
-        assert.deepEqual(shown.layers, ["art"]);
-        assert.equal(shown.source, new URL(`img/ui/making/${file}`, shown.base).href);
-        assert(shown.decoded && shown.geometry.width > 0 && shown.geometry.height > 0);
+        assert.equal(shown.art.source, new URL(`img/ui/making/${file}`, shown.base).href);
+        assert(shown.art.decoded && shown.art.bounds.width > 0 && shown.art.bounds.height > 0);
         assert.deepEqual(shown.gear, { id: "suyaki_tsumugi", family: "straight", finish: "indigo" });
         assert.equal(shown.filter, shown.expectedFilter);
+        assert.notEqual(shown.art.filter, "none");
       }
-      assert.deepEqual(packed.geometry, empty.geometry, "Packed leaves must keep the bowl's crop and dimensions");
-      await assertFits(page, ".mix-vessel-art > .art");
+      assert.deepEqual(packed.art.crop, empty.art.crop);
+      assert.equal(packed.art.bounds.width, empty.art.bounds.width);
+      assert.equal(packed.art.bounds.height, empty.art.bounds.height);
+      assert.equal(packed.leaves.source, new URL("img/ui/making/bowl_packed_clay_normal_leaves.webp", packed.base).href);
+      assert(packed.leaves.decoded);
+      assert.equal(packed.leaves.filter, "none");
+      assert.deepEqual(packed.leaves.crop, packed.art.crop);
+      // 同じ寸法指定でもflexの器と絶対配置の葉で描画時の端数が異なる。四辺のずれを測る。
+      for (const edge of ["left", "top", "right", "bottom"]) {
+        assert(Math.abs(packed.leaves.bounds[edge] - packed.art.bounds[edge]) < 0.5, `Leaves must align with the bowl's ${edge} edge`);
+      }
+      await assertFits(page, ".mix-vessel-art > .art, .mix-vessel-art > .bowl-leaves");
       await page.screenshot({ path: `${shots}/${device}-mix-gift-bowl.png` });
     }, options);
     await check(`${device}-recognition-keeps-votes`, async page => {

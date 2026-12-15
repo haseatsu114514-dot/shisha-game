@@ -97,7 +97,13 @@ class Element {
   attributes = new Map();
   listeners = new Map();
   style = new Map();
-  classList = { add() {}, toggle() {} };
+  classes = new Set();
+  className = "";
+  classList = {
+    add: (...names) => names.forEach(name => this.classes.add(name)),
+    toggle: (name, on) => (on === undefined ? (this.classes.has(name) ? this.classes.delete(name) : this.classes.add(name)) : on ? this.classes.add(name) : this.classes.delete(name)),
+    contains: (name) => this.classes.has(name) || this.className.split(/\s+/).includes(name),
+  };
   textContent = "";
   isConnected = true;
   constructor() {
@@ -112,7 +118,8 @@ class Element {
     this.isConnected = false;
     this.parent.children = this.parent.children.filter((child) => child !== this);
   }
-  finish(animationName) { this.listeners.get("animationend")({ target: this, animationName }); }
+  start(animationName) { this.listeners.get("animationstart")?.({ target: this, animationName }); }
+  finish(animationName) { this.listeners.get("animationend")?.({ target: this, animationName }); }
 }
 
 globalThis.Node = Element;
@@ -199,5 +206,83 @@ assert.equal(replyCard.children[2].children.length, 5);
 replyCard.finish("vt-affinity-out");
 assert.deepEqual(bells, ["rank", "rank", "single"]);
 assert.equal(host.children.length, 0);
+
+// 熟練度の段上がりは vertical-reward（解禁文なし・INK03）、段上がりなしの進捗は vertical-mastery で同じ空き帯に流し、LOAD で両方破棄する。
+globalThis.matchMedia = () => ({ matches: false });
+document.documentElement = { dataset: { vt: "on" } };
+const { DB } = await import("../js/core/data.js");
+const { gainFlavorExperience } = await import("../js/core/flavor-mastery.js");
+const { notifyMastery } = await import("../js/core/mastery-notice.js");
+DB.flavorById = { lemon: { short_name: "レモン" }, ice_lemon: { family: "lemon", short_name: "アイスレモン" } };
+const practice = { flavorMastery: { lemon: 5, mint: 59.875, peach: 60 } };
+const rewards = [];
+const notices = [];
+const stopReward = on("vertical-reward", notice => {
+  rewards.push(notice);
+  player.enqueueReward(notice);
+});
+const stopMastery = on("vertical-mastery", notice => {
+  notices.push(notice);
+  player.enqueue(notice);
+});
+const award = (mix, total) => notifyMastery(gainFlavorExperience(practice, mix, total, DB.flavorById, { growth: false }), mix);
+award({ lemon: 1, ice_lemon: 2, mint: 1, peach: 1 }, 2.5);
+assert.deepEqual(rewards.map(n => [n.name, n.before, n.level, n.delta]), [["アイスレモン", 1, 2, 1.5], ["mint", 4, 5, .125]]);
+assert.equal(notices.length, 0, "段上がりは vertical-reward に流す");
+const rewardSounds = [];
+let twinkles = 0;
+SE.perfect = () => rewardSounds.push("perfect");
+SE.jingle = () => rewardSounds.push("jingle");
+SE.twinkle = () => twinkles++;
+assert(player.sync(hud));
+assert.equal(player.rewardNext, true);
+const [leafCard] = host.children;
+assert.equal(leafCard.dataset.test, "vt-mastery-reward");
+assert.match(leafCard.attributes.get("aria-label"), /アイスレモン 熟練度アップ \+1\.5 星2 \/ 5/);
+assert.doesNotMatch(leafCard.attributes.get("aria-label"), /熱の合わせ方|分かった/);
+leafCard.start("vt-ink-land");
+leafCard.start("vt-ink-land");
+assert.deepEqual(rewardSounds, ["perfect"]);
+player.enqueue(ordinary);
+player.sync(hud);
+assert.equal(host.children.length, 1);
+leafCard.finish("vt-ink-end");
+player.sync(hud);
+assert.equal(host.children[0].dataset.test, "vt-mastery-reward");
+assert.equal(host.children[0].classList.contains("special"), true);
+assert.match(host.children[0].attributes.get("aria-label"), /mint 熟練度アップ \+0\.125 星5 \/ 5 最大/);
+host.children[0].start("vt-ink-land");
+assert.deepEqual(rewardSounds, ["perfect", "jingle"]);
+host.children[0].finish("vt-ink-end");
+player.sync(hud);
+assert.equal(host.children[0].dataset.test, "vt-affinity");
+award({ vanilla: 1, rose: 1 }, 2);
+award({ vanilla: 1 }, .125);
+assert.equal(notices.at(-1).levelUp, false);
+host.children[0].finish("vt-ink-end");
+player.sync(hud);
+const [pair] = host.children;
+assert.equal(pair.dataset.test, "vt-mastery");
+assert.equal(pair.children.length, 2, "段上がりのない二つの味はまとめる");
+assert.equal(pair.children[0].children[2].children[1].style.get("--from"), "0%");
+assert.equal(pair.children[0].children[2].children[1].style.get("--to"), "18.75%");
+pair.finish("vt-affinity-in");
+assert.equal(twinkles, 0, "小さな加算だけなら鳴らさない");
+// 段上がりなしの進捗の次に段上がり報酬が並んでも、報酬をペアに混ぜない。
+practice.flavorMastery.grape = 5;
+award({ rose: 1, grape: 1 }, 2);
+pair.finish("vt-affinity-out");
+player.sync(hud);
+assert.equal(host.children[0].dataset.test, "vt-mastery");
+assert.equal(host.children[0].children[2].children.length, 5);
+host.children[0].finish("vt-affinity-out");
+player.sync(hud);
+assert.equal(host.children[0].dataset.test, "vt-mastery-reward");
+player.enqueue(rank);
+player.clear();
+assert.equal(player.pending, false);
+assert.equal(host.children.length, 0);
+stopReward();
+stopMastery();
 
 console.log("affinity notice B: batching, LIME promotion, ready/paused card, bell, capped hearts and private bond PASS");
