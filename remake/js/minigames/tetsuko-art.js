@@ -16,12 +16,12 @@ export const ART_READY = Object.freeze({
   poses: Object.freeze(["loaf", "crouch", "reach", "hug", "groom", "yawn", "belly", "rub", "leap", "flop", "mew", "poke",
     "walk_a", "walk_b", "lookback", "stretch"]),
   // 小物: #2697（#2691）の原画を採用（2026-11-07・TKT13）。lap（はじめの膝）と tunnel_tail（トンネルから出るしっぽ）は #3214（2026-11-11）。
-  props: Object.freeze(["box", "ball", "cushion", "scratcher", "tunnel", "bed", "plate", "teaser", "brush", "lap", "tunnel_tail"]),
+  props: Object.freeze(["box", "ball", "cushion", "scratcher", "tunnel", "bed", "cage", "plate", "teaser", "brush", "lap", "tunnel_tail"]),
   // UI: 紙×ラベンダーの "icons","notebook","photo_frame","tape","memo","paw_stamp","caption","toolbox","button"（#2691・専用テーマ後は使わない）。
   // 専用テーマ「茶トラと段ボール」の部品（#3213・TKT25・2026-11-11 採用）。名前を書いた部品は CSS の描画が絵に替わる。
   // B 段（#3243・Codex の PR #3248 の原画・2026-11-11 採用）: トレー・札・紙・手帳（と背）・写真の額・テープ・外枠・箱のふた（と封のテープ）・
   // 置き場所のしるし・「新」のシール・名前の札・まだ見つけていないしぐさの札。
-  // 題字のロゴ（tk_logo・2026-11-27・gpt-image-2.6-sunburst・asset_sources/ui/minigame-visuals-20261127/logos/）: 丸い手書き風のひらがなと寝そべるてつこ。
+  // tk_logo はひらがなと毛糸玉の題字。てつこは別に描き、路地で歩けるようにする。
   // 届いていれば、題の札（tk_title の札に字を書く形）の代わりに出す。字は読み上げ用に残して見えなくする。
   ui: Object.freeze(["tk_icons", "tk_token", "tk_tab", "tk_heart", "tk_pill", "tk_wish", "tk_caption", "tk_title", "tk_logo", "tk_fx",
     "tk_tray", "tk_card", "tk_panel", "tk_book", "tk_photo", "tk_tape", "tk_frame", "tk_flap", "tk_slot", "tk_badge", "tk_nametag", "tk_unknown"]),
@@ -36,7 +36,7 @@ export const ART_READY = Object.freeze({
 /** しぐさの絵（1024×768）の基準: 画面の上の大きさと足元。CSS の .tt-cat と同じ縮尺で重ねる。 */
 export const POSE_CANVAS = Object.freeze({ w: 1024, h: 768, ax: 512, ay: 736 });
 // 天面まで足元ごと上げる量（猫の枠内 px）。立ち絵としぐさ絵で共通。
-export const PROP_SURFACE_LIFT = Object.freeze({ bed: 56, cushion: 38 });
+export const PROP_SURFACE_LIFT = Object.freeze({ bed: 56, cushion: 38, cage: 40 });
 
 export const hasPose = name => !!name && ART_READY.poses.includes(name);
 export const hasProp = id => ART_READY.props.includes(id);
@@ -46,11 +46,14 @@ export const sceneUrl = name => hasScene(name) ? imgFileUrl(`ui/tetsuko/scene_${
 export const giftUrl = id => ART_READY.gifts.includes(id) ? imgFileUrl(`ui/tetsuko/gift_${id}.webp`) : null;
 export const blackCatUrl = () => imgFileUrl("ui/tetsuko/cat_guest_black.webp");
 export const poseUrl = name => hasPose(name) ? imgFileUrl(`ui/tetsuko/cat_${name}.webp`) : null;
-export const propUrl = (id, part = "") => hasProp(id) ? imgFileUrl(`ui/tetsuko/prop_${id}${part ? `_${part}` : ""}.webp`) : null;
-export const uiUrl = name => hasUi(name) ? imgFileUrl(`ui/tetsuko/ui_${name}.webp`) : null;
+export const propUrl = (id, part = "") => hasProp(id) ? imgFileUrl(`ui/tetsuko/prop_${id}${part ? `_${part}` : ""}.${id === "cage" ? "svg" : "webp"}`) : null;
+export const uiUrl = name => hasUi(name) ? imgFileUrl(name === "tk_logo" ? "ui/tetsuko/ui_tk_wordmark.svg" : `ui/tetsuko/ui_${name}.webp`) : null;
 /** 専用テーマのアイコン（#3213 のシートから1つずつ切り出した絵）。名前は tetsuko-time.js の ICONS と同じ。 */
 export const TK_ICONS = Object.freeze(["hand", "teaser", "brush", "treat", "decor", "book", "photo", "back", "heart", "wish", "tap", "watch"]);
-export const tkIconUrl = name => hasUi("tk_icons") && TK_ICONS.includes(name) ? imgFileUrl(`ui/tetsuko/ui_tk_icon_${name}.webp`) : null;
+export function tkIconUrl(name) {
+  if (!hasUi("tk_icons") || !TK_ICONS.includes(name)) return null;
+  return imgFileUrl(name === "treat" ? "ui/tetsuko/meal_kibble.webp" : `ui/tetsuko/ui_tk_icon_${name}.webp`);
+}
 /** 画面の data 属性に並べる（CSS の [data-art-props~="box"] などで、届いた素材の時だけ絵を使う）。 */
 export const artAttrs = () => ({ artBg: String(ART_READY.background), artProps: ART_READY.props.join(" "), artUi: ART_READY.ui.join(" "),
   artScenes: ART_READY.scenes.join(" ") });
@@ -99,3 +102,54 @@ export const PROP_TRIM = Object.freeze({
       <circle cy="-4" r="16" fill="#ffce53"/><path d="M-10 -6H10M0 -4V11"/>
     </g>`),
 });
+
+// 座面を横から見た座布団。生成画の中央のへこみと房を残し、縫い目・底面・接地影を
+// ベンチの奥行きに沿わせた。500×162 の原画の (250,120) が座面、足が触れるのはその 36px 上。
+export const BENCH_CUSHION_LIFT = 18;
+function seatCushion(indigo) {
+  const [light, cloth, fold, seam] = indigo
+    ? ["#99b6c8", "#48678c", "#26385a", "#201e30"]
+    : ["#ffe399", "#e5a33e", "#b65b21", "#71391d"];
+  const pattern = indigo ? `
+    <pattern id="sashiko" width="64" height="34" patternUnits="userSpaceOnUse">
+      <path d="M0 17L32 0 64 17 32 34Z M0 0L32 17 0 34M64 0L32 17 64 34" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-dasharray="6 5"/>
+    </pattern>` : flower;
+  const surface = indigo ? '<use href="#pad" fill="url(#sashiko)" opacity=".84"/>' : `
+    <g fill="#fff2c9" opacity=".92">
+      <path d="M75 -16Q113 -17 152 -54M123 -32Q141 -22 183 -24M332 -14Q366 -22 394 -49" stroke="#975628" stroke-width="3" fill="none"/>
+      <use href="#flower" transform="translate(122 -46) rotate(-21) scale(.83 .67)"/>
+      <use href="#flower" transform="translate(184 -26) scale(.63 .54)"/>
+      <use href="#flower" transform="translate(344 -35) rotate(12) scale(.85 .7)"/>
+      <use href="#flower" transform="translate(390 -48) scale(.48 .42)"/>
+    </g>`;
+  return trim(500, 162, `
+    <defs>
+      ${pattern}
+      <linearGradient id="cotton" x2=".08" y2="1">
+        <stop stop-color="${light}"/><stop offset=".26" stop-color="${cloth}"/>
+        <stop offset=".67" stop-color="${cloth}"/><stop offset="1" stop-color="${fold}"/>
+      </linearGradient>
+      <radialGradient id="contact"><stop stop-color="#301305" stop-opacity=".88"/>
+        <stop offset=".76" stop-color="#2e1004" stop-opacity=".61"/><stop offset="1" stop-color="#280f04" stop-opacity="0"/>
+      </radialGradient>
+      <path id="pad" d="M44 -10Q55 -31 72 -46Q111 -78 190 -62Q250 -49 308 -63Q383 -77 428 -45Q443 -35 457 -10Q454 -1 428 0Q255 4 73 0Q44 0 44 -10Z"/>
+      <g id="tassel" fill="${fold}" stroke="${seam}" stroke-width="3">
+        <path d="M0 0Q-19 -7 -29 11L-23 9 -19 14Q-13 4 0 4Z"/><circle cx="-6" r="5"/>
+      </g>
+    </defs>
+    <g transform="translate(0 120) skewY(-7.5) translate(0 33)">
+      <ellipse cx="252" cy="-1" rx="237" ry="16" fill="url(#contact)"/>
+      <use href="#tassel" transform="translate(78 -46) scale(.76)"/>
+      <use href="#tassel" transform="translate(424 -46) scale(-.76 .76)"/>
+      <use href="#pad" fill="url(#cotton)" stroke="${seam}" stroke-width="4.5"/>
+      <path d="M79 -43Q115 -72 189 -56L134 -54 148 -51Q105 -55 79 -43M291 -52Q350 -71 386 -56Q347 -61 291 -52" fill="${light}" opacity=".7"/>
+      <path fill="${fold}" opacity=".54" d="M47 -12L90 -31 64 -12M168 -61Q229 -53 265 -56L231 -46 209 -54 216 -49ZM449 -16L396 -31 427 -15M412 -49L383 -35 417 -45Z"/>
+      ${surface}
+      <path d="M45 -10Q98 -18 165 -11T319 -12Q397 -16 456 -10Q449 1 411 0Q224 4 65 0Z" fill="${seam}" opacity=".37"/>
+      <path d="M45 -10Q98 -18 165 -11T319 -12Q397 -16 456 -10" fill="none" stroke="${seam}" stroke-width="4"/>
+      <path d="M59 -14Q122 -19 167 -14T323 -16Q394 -20 444 -14" fill="none" stroke="${light}" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <use href="#tassel" transform="translate(48 -10)"/>
+      <use href="#tassel" transform="translate(453 -10) scale(-1 1)"/>
+    </g>`);
+}
+export const BENCH_CUSHIONS = Object.freeze({ normal: seatCushion(false), sashiko: seatCushion(true) });

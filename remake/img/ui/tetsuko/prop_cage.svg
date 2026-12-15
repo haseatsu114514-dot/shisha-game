@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="300" viewBox="0 0 330 300">
+  <!-- 奥の柵と座面。前の柵は prop_cage_front.svg で重ねる。 -->
+  <defs>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#2d211e" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#584038" stop-opacity=".4"/>
+    </linearGradient>
+    <pattern id="wire" width="23" height="180" patternUnits="userSpaceOnUse">
+      <path d="M7 0v180" stroke="#523f35" stroke-width="5"/>
+      <path d="M7 0v180" stroke="#b09a7d" stroke-width="3"/>
+      <path d="M6 0v180" stroke="#e1c5a1"/>
+    </pattern>
+    <linearGradient id="fleece" x2=".2" y2="1">
+      <stop stop-color="#cc9d67"/>
+      <stop offset=".56" stop-color="#f5ce91"/>
+      <stop offset="1" stop-color="#ffe7b6"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#51382c" stroke-linejoin="round" stroke-width="2">
+    <path d="M19 35 54 13H276L311 35V265H19Z" fill="url(#shade)"/>
+    <path d="M19 41 54 19H276L311 41V261L276 222H54L19 261Z" fill="url(#wire)"/>
+    <path d="M51 19h7v202h-7zM272 19h7v202h-7z" fill="#ae8b61"/>
+    <path d="M19 137 54 124H276L311 137V143L276 130H54L19 143Z" fill="#b39c7f"/>
+    <path d="M11 274v13q0 11 11 10h26l6-16m265-7v13q0 11-11 10h-26l-6-16" fill="#674b3b"/>
+    <path d="M15 268 49 217Q55 208 69 208H261Q275 208 281 217L315 268V281H15Z" fill="#a6754e"/>
+    <path d="M16 258Q17 242 38 232Q56 212 98 219Q122 213 163 219Q193 215 225 218Q283 213 294 234Q315 244 313 263Q310 283 285 279H45Q15 283 16 258" fill="#cd996a"/>
+    <path d="M19 249Q28 235 45 235Q49 217 84 220Q91 217 116 222Q163 215 204 222Q215 216 245 220Q274 217 285 235Q310 237 311 256Q308 267 283 267Q251 278 216 271Q177 277 141 272Q103 277 73 271Q18 276 19 249" fill="url(#fleece)" stroke="#8e6148"/>
+    <path d="M45 235q19 0 25 9m15-23q-9 3-11 8m43-7-12 5m98-5 7 5m74 8q-15 0-25 10M72 271l12-5m132 5-14-6" fill="none" stroke="#c48e5c"/>
+    <path d="M33 258q22 9 43 7l-17 4q-20-2-26-11m52 9q23 4 47 1-21 7-47-1m141-2q31 3 44-1-16 8-44 1" fill="#fff1c6" stroke="none"/>
+  </g>
+</svg>

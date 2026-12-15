@@ -25,8 +25,10 @@ function yardLens(yard) {
   const backdrop = find(".tt-backdrop");
   const cat = find(".tt-cat");
   const lap = find(".tt-lap-art");
-  const props = [...yard.querySelectorAll(".tt-slot .tt-prop > i")].flatMap(node => {
-    const url = getComputedStyle(node).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+  const props = [...yard.querySelectorAll(".tt-slot .tt-prop > i, .tt-visitor-food:not([hidden])")].flatMap(node => {
+    const style = getComputedStyle(node);
+    if (style.visibility === "hidden") return [];
+    const url = style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
     if (!url) return [];
     const art = new Image();
     art.src = url;
@@ -117,7 +119,9 @@ function yardLens(yard) {
       furniture(true);
       for (const guest of guests) {
         const box = rect(guest);
-        shadow(box.x + box.w / 2, box.y + box.h, box.w * .52, box.w * .06);
+        // 黒猫の絵には下に余白がある。庭の影と同じ位置に合わせる。
+        const feet = box.y + box.h - (guest.closest(".tt-guest-cat") ? box.w * .12 : 0);
+        shadow(box.x + box.w / 2, feet, box.w * .52, box.w * .06);
         image(guest);
       }
     }
@@ -170,8 +174,11 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
   let zoom = guest ? 2 : 1, drag, blob, filename, timer, url, closed = false;
   const area = yard.getBoundingClientRect();
   const target = yard.querySelector(guest ? ".tt-guest-cat" : ".tt-cat").getBoundingClientRect();
+  // 黒猫が屋根にいるときは、2倍でもケージの中のてつこまで一緒に収める。
+  const cage = guest && yard.querySelector('.tt-slot[data-prop="cage"] .tt-prop-back');
+  const bottom = cage ? cage.getBoundingClientRect().bottom : target.bottom;
   const center = { x: group ? .5 : (target.left + target.width / 2 - area.left) / area.width,
-    y: group ? .61 : (target.top + target.height / 2 - area.top) / area.height };
+    y: group ? .61 : ((target.top + bottom) / 2 - area.top) / area.height };
   let waitingSince = 0;
   function view() {
     if (root.dataset.mode !== "live" || closed || document.hidden) return;

@@ -25,17 +25,18 @@ import { phraseChunks } from "../vn/text.js";
 // 本ファイルの top-level（確定点）は DOM 非依存で、Node のテストからそのまま import できる。
 import { TOKYO_OUTINGS } from "../chapters/ch3-outing-progress.js";
 import {
-  OUTINGS_FLAG, TETSUKO_TIME_FLAG, readTetsukoRecord, tetsukoVisits, tetsukoPlayedToday, createSession, openingReaction, act, canAct, toyOut,
-  autonomous, autoDelay, placeProp, canPlaceProp, takePhoto, farewell, sessionResult, moodLabel, propById, momentById, propUnlocked,
+  OUTINGS_FLAG, TETSUKO_TIME_FLAG, readTetsukoRecord, tetsukoVisits, tetsukoPlayedToday, createSession, previewTetsukoVisitors, openingReaction, act, canAct, toyOut,
+  autonomous, autoDelay, placeProp, canPlaceProp, takePhoto, farewell, sessionResult, sessionMoodLabel, propById, momentById, propUnlocked,
   MOMENTS, PROPS, SLOTS, SLOT_NAMES, discoveryGuide, invite, peakReaction, wrapUpReaction, seekMoment, joyHearts, JOY_MAX, JOY_HEARTS, PLAY_AUTO_CATCH, VISIT_JOY,
-  moodById, canPhoto, photoShy, visitOutcome, bondLevel, BOND_GIFTS, BOND_MARKS, BOND_STEP, BOND_EMBERS, PHOTO_HEARTS, BLACK_CAT_PHOTO,
+  canPhoto, photoShy, visitOutcome, bondLevel, BOND_GIFTS, BOND_MARKS, BOND_STEP, BOND_EMBERS, PHOTO_HEARTS, BLACK_CAT_PHOTO,
 } from "./tetsuko-model.js";
 export { tetsukoPlayedToday };
-import { ART_READY, PROP_TRIM, PROP_SURFACE_LIFT, hasPose, poseUrl, artAttrs, hasUi, tkIconUrl, hasScene, sceneUrl, giftUrl, blackCatUrl } from "./tetsuko-art.js";
-import { tetsukoTheme } from "./tetsuko-theme.js";
+import { ART_READY, PROP_TRIM, PROP_SURFACE_LIFT, BENCH_CUSHIONS, BENCH_CUSHION_LIFT,
+  hasPose, poseUrl, artAttrs, hasUi, tkIconUrl, hasScene, sceneUrl, giftUrl, blackCatUrl } from "./tetsuko-art.js";
+import { tetsukoTheme, titleCat } from "./tetsuko-theme.js";
 import { HELP_TITLE, helpCard } from "./tetsuko-help.js";
 import { tetsukoThought } from "./tetsuko-voice.js";
-import { visitorById, isRareVisitor, visitorComment, visitorTrick, offerVisitorApple, canMeetVisitors, knowsVisitors, readVisitors,
+import { visitorById, isRareVisitor, rareGuest, visitorComment, visitorTrick, offerVisitorApple, canMeetVisitors, knowsVisitors, readVisitors,
   openVisitorYard, visitorTick, takeGatheringPhoto } from "./tetsuko-visitors.js";
 import { CAT_DECOR, orderCatItem, settleCatOrder } from "./tetsuko-shop.js";
 import { openCatCamera } from "./tetsuko-camera.js";
@@ -130,7 +131,7 @@ export const tetsukoVisitKey = value => `${value?.chapter ?? 0}:${value?.day ?? 
 // ---- 画面 ---------------------------------------------------------------------------------------
 const yen = n => n.toLocaleString("ja-JP") + "円";
 const FACES = Object.freeze(["normal", "smile", "serious", "surprise", "sleep"]);
-// 手元の道具（右下）。tool のある物は、押すとその道具に持ち替えて1回行う（じゃらし・ブラシは直接も動かせる）。おやつは1回の操作。
+// 手元の道具（右下）。tool のある物は、押すとその道具に持ち替えて1回行う（じゃらし・ブラシは直接も動かせる）。おやつは種類を選んでから1回。
 // 「止める」「そっと見守る」のボタンは無い: じゃらしは、てつこが自分で飛びつく。触らずにいれば、隣で見守ったことになる。
 const DOCK = Object.freeze([
   { kind: "pet", tool: "hand", label: "なでる", icon: "hand" },
@@ -258,7 +259,6 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
   const faceSrc = face => data.portraitInfo?.("tetsuko", face)?.src || "";
   const startDay = Number(value.flags?._ch3_intro?.startDay) || null;
   const dayLabel = day => startDay && day >= startDay ? `東京 ${day - startDay + 1}日目` : "";
-  const moodText = moodLabel(moodById(session.mood), session.stage);
 
   return await new Promise(resolve => {
     let done = false, leaving = false, wrapping = false, mounted = false, panel = null, pauseDialog = null, tutorial;
@@ -308,6 +308,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const toyStick = el("i.tt-toy-stick"), toyTipEl = el("i.tt-toy-tip");
     const toy = el("span.tt-toy", { "aria-hidden": "true", dataset: { test: "tetsuko-toy" } }, [toyStick, toyTipEl]);
     const plate = el("span.tt-plate", { "aria-hidden": "true" });
+    const visitorFood = el("span.tt-visitor-food", { hidden: true, role: "img", "aria-label": "来客用の置きごはん",
+      dataset: { test: "tetsuko-visitor-food" } });
     // 膝（気を許した段階で、ごきげんが良いと乗ってくる）。一枚絵（膝ごと描いた、てつこ）が届いていれば、その絵を出して猫の立ち絵は隠す。
     const lapArt = el("img.tt-lap-art", { alt: "", draggable: "false", decoding: "async", hidden: true });
     const lap = el("span.tt-lap", { "aria-hidden": "true" }, [lapArt]);
@@ -326,7 +328,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const pawprints = el("i.tt-visitor-tracks", { hidden: true, "aria-label": "小皿のそばの足あと", role: "img",
       html: `<svg viewBox="0 0 24 24">${ICONS.paw}</svg>`.repeat(2) });
     // 絵と遊びの層は庭の実寸に揃える。陰とごきげんの明かりは猫の後ろに置く。
-    const camPlay = el("div.tt-cam.tt-cam-play", [...Object.values(slots), lap, plate, pawprints, blackCat, visitors, cat, toy, ...Object.values(slotHits), pops]);
+    const camPlay = el("div.tt-cam.tt-cam-play", [...Object.values(slots), lap, plate, visitorFood, pawprints, blackCat, visitors, cat, toy, ...Object.values(slotHits), pops]);
     const yard = el("div.tt-yard", { dataset: { opening: "1" } }, [
       el("div.tt-cam.tt-cam-set", { "aria-hidden": "true" }, [
         // 裏口の絵（届いていれば）。庭の大きさに合わせて座面を揃える。
@@ -346,7 +348,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     // -- ごきげん（題の札の下。ハート5つ）と、今日のてつこ（気分のしるし。文は「？」で読める）
     const hearts = Array.from({ length: JOY_HEARTS }, () => el("i.tt-heart", { html: HEART_SVG + HEART_SVG }));
     const joyBar = el("div.tt-joy", { role: "img", dataset: { test: "tetsuko-joy" } }, hearts);
-    const mood = el("span.tt-mood", { role: "img", title: moodText, "aria-label": moodText, dataset: { test: "tetsuko-mood", mood: session.mood } });
+    const mood = el("span.tt-mood", { role: "img", dataset: { test: "tetsuko-mood", mood: session.mood } });
     const visitNotice = el("span.tt-visit-notice", { role: "status", hidden: true, dataset: { test: "tetsuko-visit-notice" } });
     // なかよし（肉球と段の数字。来訪をまたいで溜まる。この画面の中では変わらない）と、付き合ってくれる残りの回数（丸）。
     const bondBadge = el("span.tt-bond", { role: "img", "aria-label": `なかよし ${session.bondLevel} / ${JOY_MAX / BOND_STEP}`,
@@ -384,7 +386,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     // 遊び方は画面に常に出さず、「？」を開いた時だけ見せる（#2717・ミニゲーム共通の方針）。
     const helpButton = el("button.tt-tool.tt-help-btn", { type: "button", dataset: { test: "tetsuko-help" }, "aria-label": HELP_TITLE, title: HELP_TITLE,
       onclick: () => openHelp() }, [el("span.tt-help-q", { "aria-hidden": "true", text: "？" })]);
-    const pantryButton = tool_("pantry-open", "置きごはん", "treat", chooseFood);
+    const pantryButton = tool_("pantry-open", "置きごはん", "treat", () => chooseFood());
     decorButton.append(el("i.tt-new", { text: "新", "aria-hidden": "true" }));
     const watchButton = tool_("watch-view", "眺める", "watch", () => {
       noteInput();
@@ -408,11 +410,16 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const titleButton = (id, label, ico, onclick) => el("button.tt-title-btn", { type: "button",
       dataset: { test: `tetsuko-${id}` }, onclick }, [el("span", { html: icon(ico) }), el("b", label)]);
     const titleCatalog = titleButton("title-catalog", "猫図鑑", "catalog", () => openCatalog());
+    const titleStart = titleButton("start", "てつこに会う", "paw", () => startTitle(false));
+    const titleVisitor = previewTetsukoVisitors(value);
+    if (titleVisitor) titleStart.append(el("small.tt-title-visitor", {
+      dataset: { test: "tetsuko-title-visitor" },
+      text: titleVisitor === "rare" ? "★ レア猫が来ています" : "ほかの猫も来ています",
+    }));
     const titleScreen = el("div.tt-title", { dataset: { test: "tetsuko-title" } }, [
-      el("div.tt-title-cat", { "aria-hidden": "true" }, ["normal", "smile"].map(face =>
-        el("img", { src: faceSrc(face), alt: "", draggable: "false" }))),
+      titleCat({ el, portrait: faceSrc("normal"), reduced, meow: () => catVoices.play("tetsuko", [0, 1, 3], .88) }),
       el("div.tt-title-menu", [
-        titleButton("start", "てつこに会う", "paw", () => startTitle(false)),
+        titleStart,
         titleButton("title-guide", "チュートリアル", "book", () => startTitle(true)),
         titleCatalog,
       ]),
@@ -468,7 +475,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     //    playBgm は同じキーでは何もしないので、来客の顔ぶれが変わるたびに呼び直してよい。
     const TETSUKO_BGMS = ["bgm_tetsuko_time", "bgm_tetsuko_bond", "bgm_tetsuko_rare"];
     function tetsukoBgmKey() {
-      if (session.yard.guests.some(guest => isRareVisitor(visitorById(guest.id)))) return "bgm_tetsuko_rare";
+      if (rareGuest(session.yard.guests)) return "bgm_tetsuko_rare";
       return session.stage >= 3 ? "bgm_tetsuko_bond" : "bgm_tetsuko_time";
     }
     function syncTetsukoBgm() { audio.playBgm(tetsukoBgmKey()); }
@@ -577,16 +584,19 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         const skin = skinFor(id);
         const shown = node.firstElementChild?.dataset;
         if ((shown?.prop || "") === (id || "") && (shown?.skin || "") === skin) continue;
-        node.replaceChildren(...(id ? [propNode(id, skin)] : []));
+        node.replaceChildren(...(id ? [propNode(id, skin, slot)] : []));
       }
     }
     const skinFor = id => CAT_DECOR.find(item => item.prop === id && session.wallet.equipped.includes(item.id))?.id || "";
-    function propNode(id, skin = skinFor(id)) {
-      const trim = !skin && PROP_TRIM[id] && el("img.tt-prop-trim", { src: PROP_TRIM[id], alt: "", draggable: "false" });
+    function propNode(id, skin = skinFor(id), slot = "") {
+      // 寝床や道具箱は上からの絵。ベンチだけは接地影と刺繍を含む横からの絵にする。
+      const pad = slot === "bench" && id === "cushion" && BENCH_CUSHIONS[skin || "normal"];
+      const trim = !pad && !skin && PROP_TRIM[id] && el("img.tt-prop-trim", { src: PROP_TRIM[id], alt: "", draggable: "false" });
       const rim = id === "box" || id === "bed";
       return el("span.tt-prop", { dataset: { prop: id, skin }, "aria-hidden": "true" }, [
-        id !== "ball" && el("span.tt-prop-shadow"),
-        el("i.tt-prop-back", [!rim && trim]), el("i.tt-prop-front", [rim && trim]), id === "tunnel" && el("i.tt-prop-tail"),
+        !!slot && !pad && el("span.tt-prop-shadow"),
+        el("i.tt-prop-back", pad ? { style: { backgroundImage: `url("${pad}")` } } : {}, [!rim && trim]),
+        el("i.tt-prop-front", [rim && trim]), id === "tunnel" && el("i.tt-prop-tail"),
       ]);
     }
     // 飛びついた先（床の上の好きな位置）。床にいる間はそこに居つづけ、別の居場所へ移る時に解く。
@@ -616,11 +626,14 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       camPlay.style.setProperty("--leader-x", toX + "px");
       const onBench = at.endsWith("bench");
       camPlay.dataset.side = onBench ? "bench" : toX > 420 ? "right" : toX < 230 ? "left" : "center";
+      // 置きごはんはてつこの反対側の道端に。中央に戻ったときは元の位置に残す。
+      if (toX !== layout.spots.front.x || !visitorFood.dataset.side)
+        visitorFood.dataset.side = toX < layout.spots.front.x ? "right" : "left";
       // 誘われて乗った時だけでなく、いつもの居場所に座った時も座布団やベッドの表面が足場。
       const support = c.inside || (onBench ? session.props.bench : at === "bed" ? session.props.bed : "");
+      const seatLift = session.props.bench === "cushion" ? BENCH_CUSHION_LIFT * slotZoom("bench", "cushion") : 0;
       const lift = support === "scratcher" ? 26 : PROP_SURFACE_LIFT[support] || 0;
-      const footY = point.y - lift * slotZoom(onBench ? "bench" : c.spot, support);
-      const seatLift = session.props.bench ? PROP_SURFACE_LIFT.cushion * slotZoom("bench", "cushion") : 0;
+      const footY = point.y - (onBench ? seatLift : lift * slotZoom(c.spot, support));
       camPlay.style.setProperty("--seat-lift", seatLift + "px");
       cat.style.setProperty("--y", `${footY}px`);
       if (cat.dataset.face !== c.face) poseParts(c.face);
@@ -754,6 +767,11 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       more.disabled = watchButton.disabled = !!panel || leaving || wrapping;
       more.classList.toggle("new", session.newProps.length > 0);
       if (blackCat) blackCat.hidden = !canShootGuest();
+      const moodText = sessionMoodLabel(session);
+      if (mood.title !== moodText) {
+        mood.title = moodText;
+        mood.setAttribute("aria-label", moodText);
+      }
       const notice = tetsukoVisitNotice(session);
       visitNotice.hidden = !notice;
       if (visitNotice.textContent !== notice) visitNotice.textContent = notice;
@@ -783,7 +801,9 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       decorButton.disabled = leaving || wrapping;
       // 最後のしぐさを見てからでも、帰る前に次回のごはんを買える。
       pantryButton.disabled = leaving || !!panel || pouncing || (wrapping && !host.dataset.ended);
-      const { foodDay, servings } = session.yard.record;
+      const { foodDay, servings, meal } = session.yard.record;
+      visitorFood.hidden = !foodDay;
+      visitorFood.dataset.meal = pantryButton.dataset.meal = meal || "usual";
       pantryButton.dataset.stocked = String(!!foodDay);
       pantryButton.querySelector(".tt-tool-label").textContent = foodDay ? `あと${servings || 1}食` : "置きごはん";
       pantryButton.setAttribute("aria-label", foodDay ? `置きごはん　あと${servings || 1}食` : "置きごはんを選ぶ");
@@ -892,7 +912,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (reaction.kind === "miss") return "skid";
       if (reaction.kind === "play") return reaction.pounce ? null : reaction.pop === "ぺしっ" ? "jolt" : reaction.pop === "じりっ" ? "shake" : "tilt";
       if (reaction.kind === "brush") return "melt";
-      if (reaction.kind === "treat" || reaction.pop === "かりかり") return "munch";
+      if (reaction.kind === "treat" || reaction.pop === "かりかり" || reaction.pop === "はむっ") return "munch";
       if (reaction.kind === "watch") return "nod";
       if (reaction.kind === "leave") return "hop";
       return { ask: "tilt", yawn: "stretch", stretch: "stretch", mew: "nod", poke: "jolt", tail: "sway", box_in: "hop", box_peek: "jolt", ball_paw: "jolt",
@@ -959,7 +979,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (reaction.kind === "miss") { SE.boing?.(); return; }
       if (reaction.kind === "play") { if (!reaction.pounce) SE.click?.(); return; }
       if (reaction.kind === "brush") { SE.pour?.(); return; }
-      if (reaction.id === "mew" || reaction.id === "ask" || reaction.kind === "leave") { catVoices.play("tetsuko", [0, 1, 3], .88); return; }
+      if (reaction.id === "mew" || reaction.id === "ask" || reaction.id === "lonely" || reaction.kind === "leave") { catVoices.play("tetsuko", [0, 1, 3], .88); return; }
       if (reaction.id === "poke" || reaction.invited) { SE.pon?.(); return; }
       if (reaction.granted) SE.good?.();
     }
@@ -987,10 +1007,15 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       clearTimeout(capTimer);
       capTimer = setTimeout(() => { caption.dataset.stale = "true"; }, captionUntil - Date.now());
     }
+    // 読ませたい反応の上に、同じ拍で来客の知らせを重ねない。
+    function routineReaction(reaction) {
+      return reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched
+        && !reaction.thaw && reaction.id !== "lonely" && reaction.id !== "cage_press" && !(reaction.id === "ask" && !asked);
+    }
     function show(reaction) {
       if (!reaction || reaction.quiet) return;
       renderCat();
-      const routine = reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched && !reaction.thaw && !(reaction.id === "ask" && !asked);
+      const routine = routineReaction(reaction);
       if (reaction.id === "ask") asked = true;
       const thought = routine ? "" : tetsukoThought(session, reaction);
       setCaption(reaction.text, { quiet: routine, thought });
@@ -1186,6 +1211,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       else if (tool === "toy") setTool("hand");
       // ボタンのなでるは、頭→あご→背中の順に手を移す（ボタンだけでも、お気に入りの場所が見つかる）。
       if (item.kind === "pet") { doAct("pet", { zone: ["head", "chin", "back"][pressZone++ % 3] }); return; }
+      if (item.kind === "treat") { chooseFood(true); return; }
       doAct(item.kind);
     }
     function setTool(next) {
@@ -1468,7 +1494,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (leaving || wrapping || panel || tutorial?.showing || held || pouncing || stroke || document.hidden || Date.now() < quietUntil) { schedule(); return; }
       // 見つけたばかりのしぐさは、写真を撮れるようにしばらく保つ（その間も体は小さく動き、おねだりは出る）。
       const reaction = autonomous(session, { idle: Date.now() - lastInputAt >= WATCH_IDLE_MS, holding: Date.now() < photoUntil });
-      const routine = session.cat.pose !== "lap" && (reaction.quiet || (reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched && !reaction.thaw && !(reaction.id === "ask" && !asked)));
+      const routine = session.cat.pose !== "lap" && (reaction.quiet || routineReaction(reaction));
       if (reaction.quiet) life();
       else { show(reaction); queueEnd(); }
       const arrival = routine ? visitorTick(session) : null;
@@ -1543,6 +1569,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function renderDrawer() {
       const items = PROPS.filter(item => propUnlocked(item, session.stage, session.metMashiro));
+      const cageTip = selected === "cage" && (canPlaceProp(session, "bed", "cage")
+        ? "寝床に置くと、てつこが自由に出入りする" : "先に床の大きな小物を片づけよう");
       drawer.hidden = false;
       drawer.replaceChildren(
         el("div.tt-drawer-head", [
@@ -1580,7 +1608,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           ]);
         })),
         el("small.tt-drawer-tip", { role: "status", text: shopOpen ? "所持金 " + yen(session.wallet.balance)
-          : selected ? "光った場所をタップして置く" : SLOTS.some(slot => session.props[slot])
+          : selected ? cageTip || "光った場所をタップして置く" : SLOTS.some(slot => session.props[slot])
             ? "置いた小物をタップして片づける" : "小物を選んで、好きな場所に置こう" }),
       );
     }
@@ -1672,7 +1700,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       clearTimeout(rareTimer);
       rareNotice.hidden = true;
       const { guests, record } = session.yard;
-      const visitor = guests.find(guest => isRareVisitor(visitorById(guest.id))) || guests[0];
+      const visitor = rareGuest(guests) || guests[0];
       openBook(id || visitor?.id || Object.keys(record.visits).find(key => record.visits[key]) || "calico");
     }
     function openBook(focus = null) {
@@ -1784,7 +1812,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         helpButton.focus({ preventScroll: true });
         tutorial.open();
       } : null;
-      help.replaceChildren(helpCard({ el, icon, mood: moodText, visitors: knowsVisitors(session) ? true : canMeetVisitors(session) ? "open" : false,
+      help.replaceChildren(helpCard({ el, icon, mood: sessionMoodLabel(session), visitors: knowsVisitors(session) ? true : canMeetVisitors(session) ? "open" : false,
         onReplay, onClose: () => { SE.cancel?.(); closePanel(); } }));
       renderButtons();
     }
@@ -1835,23 +1863,27 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       openCamera();
     };
 
-    // -- 帰る（気を許した段階で、ふれあいの後なら戸の前まで見送ってくれる）
-    function chooseFood() {
-      if (done || pantryButton.disabled || pauseDialog?.open) return;
+    function chooseFood(treat = false) {
+      const button = treat ? dockButtons.treat : pantryButton;
+      if (done || button.disabled || pauseDialog?.open) return;
       noteInput();
       panel = "pantry";
       renderButtons();
-      pauseDialog = openPantry({ host, session, el, onClose: meal => {
+      pauseDialog = openPantry({ host, session, el, treat, onClose: choice => {
         if (done) return;
         closePanel();
-        if (meal) {
+        if (choice && treat) {
+          plate.dataset.treat = choice;
+          doAct("treat", { treat: choice });
+        } else if (choice) {
           SE.select?.();
           line.hidden = true;
-          setCaption(meal.price ? "小皿にごはんを置いた。今度は誰が来るかな。" : "いつもの小皿を、そっと置いた。");
+          setCaption("てつこから離れたところに、" + choice.name + "を置いた。");
         }
-        pantryButton.focus({ preventScroll: true });
+        button.focus({ preventScroll: true });
       } });
     }
+    // -- 帰る（気を許した段階で、ふれあいの後なら戸の前まで見送ってくれる）
     function askLeave() {
       if (done || leaving || pauseDialog?.open) return;
       if (wrapping) { leave(); return; }
