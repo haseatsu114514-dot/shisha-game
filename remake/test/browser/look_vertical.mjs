@@ -3752,6 +3752,8 @@ await suite(suiteName, async (runCheck) => {
       const four = prepareServing({ ...cs, place: "four", coalTypes: Array(4).fill("dense_cube_charcoal") });
       const fourLid = four.querySelector(".vtc-serve-hms");
       await fourLid.decode();
+      document.body.append(four);
+      four.click();
       function result(overrides) {
         const order = { ...cs, ...overrides };
         const serving = craftContext(order).title === "提供";
@@ -3771,7 +3773,11 @@ await suite(suiteName, async (runCheck) => {
     });
     assert.equal(summary.rig, "stand_stainless", "the session keeps its chosen stand");
     assert.equal(summary.fourLid, "crown_lid-cube4.webp", "the open sleeve shows the actual four-cube arrangement");
-    assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
+    assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel-deep.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
+    const detail = page.locator(".vtc-serve-detail");
+    await detail.waitFor({ state: "attached" });
+    assert.deepEqual(await detail.locator("img").evaluateAll(images => images.map(i => i.src.split("/").pop())),
+      ["tray_stand_stainless.webp", "detail_moon_phunnel-deep.webp", "detail_crown_lid-cube4.webp"]);
     assert.equal(summary.cup.serving, true);
     assert.match(summary.cup.mix.label, /ダブルアップル 10g.*ミント 2g/);
     assert.deepEqual(summary.cup.mix.size, [1200, 760], "serving uses the original export canvas with its full paper frame");
@@ -3779,7 +3785,7 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(summary.naru, summary.cup);
     assert.deepEqual(summary.blind, { serving: true, mix: null });
     assert.deepEqual(summary.home, { serving: false, mix: null });
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   await check("pull-rainbow-guide-indicates-the-next-real-pull", async page => {
     await waitScene(page, "title");
@@ -4218,37 +4224,50 @@ await suite(suiteName, async (runCheck) => {
 
   await check("equipped-glass-in-the-water-step", async page => {
     await waitScene(page, "title");
-    await page.evaluate(async () => {
-      const s = (await import("./js/core/state.js")).newGame();
-      Object.assign(s, { phase: "daily", chapter: 1, day: 2, slot: 0 });
-      s.owned.push("stand_walnut", "stand_custom_tosu");
-      s.equip.rig = "stand_walnut";
-      (await import("./js/core/ui.js")).clearScreen();
-      const { newSession, openBench } = await import("./js/craft/session.js");
-      const { stepWater } = await import("./js/craft/water-view.js");
-      const cs = newSession("rehearsal");
-      cs.water = .5;
-      cs.practiceOrder = "naru_match";
-      s.equip.rig = "stand_custom_tosu"; // 進行中の一台は開始時の装備で固定。
-      await openBench(cs, {}).ready;
-      window.vtWaterDone = stepWater(cs);
-    });
-    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
-    await page.waitForFunction(() => document.querySelector(".vtc-w-surf")?.getAttribute("d"));
-    const glass = await page.locator(".vtc-glass").evaluate(async img => {
-      await img.decode();
-      const bounds = document.querySelector(".vtc-w-clip").getBBox();
-      const marks = document.querySelector(".vtc-w-line2").getBBox();
-      const surface = document.querySelector(".vtc-w-surf").getBBox();
-      return { src: img.src, width: img.naturalWidth, interiorTop: bounds.y,
-        surface: surface.y, target: marks.y + marks.height / 2 };
-    });
-    assert(glass.src.endsWith("/water_stand_walnut.webp"), glass.src);
-    assert.equal(glass.width, 540);
-    assert.equal(glass.interiorTop, 123, "water follows the selected walnut bottle's opening");
-    assert(Math.abs(glass.surface - glass.target) < .1, "50% water sits between the two guide marks");
-    await page.locator(t("vt-water-ok")).tap();
-    assert.equal(await page.evaluate(() => window.vtWaterDone), .5);
+    for (const [mode, rig, model, rim] of [
+      ["rehearsal", "stand_walnut", "stand_walnut", 123],
+      ["home", "home_rig_set", "tabletop", 370],
+    ]) {
+      await page.evaluate(async ({ rig, mode }) => {
+        const s = (await import("./js/core/state.js")).newGame();
+        Object.assign(s, { phase: "daily", chapter: 1, day: 2, slot: 0 });
+        s.owned.push(rig);
+        s.equip.rig = rig;
+        (await import("./js/core/ui.js")).clearScreen();
+        const { newSession, openBench } = await import("./js/craft/session.js");
+        const { stepWater } = await import("./js/craft/water-view.js");
+        const cs = newSession(mode);
+        cs.water = .5;
+        if (mode === "rehearsal") {
+          cs.practiceOrder = "naru_match";
+          s.owned.push("stand_custom_tosu");
+          s.equip.rig = "stand_custom_tosu"; // 進行中の一台は開始時の装備で固定。
+        }
+        await openBench(cs, {}).ready;
+        window.vtWaterDone = stepWater(cs);
+      }, { rig, mode });
+      await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
+      await page.waitForFunction(() => document.querySelector(".vtc-w-surf")?.getAttribute("d"));
+      const glass = await page.locator(".vtc-glass").evaluate(async img => {
+        await img.decode();
+        const bounds = document.querySelector(".vtc-w-clip").getBBox();
+        const marks = document.querySelector(".vtc-w-line2").getBBox();
+        const surface = document.querySelector(".vtc-w-surf").getBBox();
+        return { src: img.src, size: [img.naturalWidth, img.naturalHeight], interiorTop: bounds.y,
+          radius: bounds.width / 2, base: bounds.y + bounds.height,
+          surface: surface.y, target: marks.y + marks.height / 2 };
+      });
+      assert(glass.src.endsWith(`/water_${model}.webp`), glass.src);
+      assert.deepEqual(glass.size, [540, 800]);
+      assert.equal(glass.interiorTop, rim, "water follows the selected bottle's opening");
+      if (model === "tabletop") {
+        assert.equal(glass.radius, 168, "しずく形の溝より内側に水が収まる");
+        assert.equal(glass.base, 655, "水は高台の上で止まる");
+      }
+      assert(Math.abs(glass.surface - glass.target) < .1, "50% water sits between the two guide marks");
+      await page.locator(t("vt-water-ok")).tap();
+      assert.equal(await page.evaluate(() => window.vtWaterDone), .5);
+    }
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   // #4873: 注ぐ・こぼすを離してボトルがまっすぐに戻ったら、水面も水平（左右の高さが同じ）になり、軸の位置の高さが水量どおり
@@ -4922,6 +4941,56 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => window.dailyError || ""), "");
   }, { ...TALL, pageEntry: entry });
 
+  const homeScreens = [TALL.viewport, { width: 320, height: 568 }];
+  const homeShot = async (page, name, width) => {
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/home-${name}-${width}.png`, scale: "css" });
+  };
+  async function inspectHomeRig(page, model) {
+    const rig = page.locator(`${t("vt-home-room")} [data-home-rig]`);
+    const inspect = page.locator(t("vt-home-inspect"));
+    const art = () => rig.locator("image").evaluateAll(nodes => nodes.map(n => n.getAttribute("href").split("/").pop()));
+    const parts = await art();
+    assert.equal(parts[0], `served_${model}.webp`);
+    assert.equal(parts.length, 3);
+    for (const viewport of homeScreens) {
+      await page.setViewportSize(viewport);
+      await page.waitForTimeout(400); // 端末の比率で絵とノートの境目が動く
+      const before = await rig.boundingBox();
+      await homeShot(page, model, viewport.width);
+      await inspect.tap();
+      const zoom = await rig.boundingBox();
+      const frame = await page.locator(t("vt-home-room")).boundingBox();
+      assert(zoom.height > before.height * 1.4 && zoom.y >= frame.y && zoom.y + zoom.height < frame.y + frame.height);
+      assert(zoom.x >= frame.x && zoom.x + zoom.width <= frame.x + frame.width);
+      const notes = await page.locator(t("vt-home-page")).boundingBox();
+      assert(zoom.y + zoom.height < notes.y, "ノートの上にホース全体が収まる");
+      assert.deepEqual(await art(), parts, "拡大後も台・ハガル・ヒーマネが同じ組み合わせ");
+      await homeShot(page, model + "-zoom", viewport.width);
+      await inspect.tap();
+      assert.deepEqual(await rig.boundingBox(), before);
+    }
+    return parts;
+  }
+  async function checkHeldRig(page, model, parts) {
+    await page.locator(t("vt-home-breath")).waitFor();
+    const held = `held_${model}.webp`;
+    const rig = page.locator(".vt-pic [data-home-rig]");
+    await rig.locator(`image[href$="/${held}"]`).waitFor({ state: "attached" });
+    const actual = await rig.locator("image").evaluateAll(nodes => nodes.map(n => n.getAttribute("href").split("/").pop()));
+    assert.deepEqual(actual, [held, ...parts.slice(1)], "手持ちでは吸い口を卓に残さず、装備を保つ");
+    for (const viewport of homeScreens) {
+      await page.setViewportSize(viewport);
+      await page.waitForFunction(() => {
+        const frame = document.querySelector(".vt-pic").getBoundingClientRect();
+        const box = document.querySelector(".vt-pic [data-home-rig]")?.getBoundingClientRect();
+        return box && box.left + box.width / 2 > frame.left + frame.width * .62
+          && box.right <= frame.right + 1 && box.top > frame.top && box.bottom < frame.top + frame.height * .8;
+      });
+      await homeShot(page, model + "-held", viewport.width);
+    }
+    await page.locator(`${t("vt-home-breath")}[data-phase="exhale"]`).waitFor();
+  }
+
   await check("home-shisha-bedtime-in-the-shell", async (page) => {
     // HSN01: 寝る前の家シーシャは縦の専用の場面（上＝窓辺の卓の絵、下＝今の段の操作）。葉の箱を押すと本編の＋へ中継して1g詰まり、
     // 12gの目盛りと割合が埋まり、吸うと会話の背景が窓辺の卓の寄りになり、その夜の台が天板に置かれる。
@@ -4951,6 +5020,8 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     assert.equal(await page.locator(t("vt-home-room")).getAttribute("data-scene-bg"), "bg_home_shisha_night.png", "the room is the window-side table");
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
+    const parts = await inspectHomeRig(page, "tabletop");
+    await page.setViewportSize(TALL.viewport);
     // HSN09: 下は夜の机の上の研究ノートの頁。近かった組み合わせの気づきと、見つけたレシピの数（レシピの名前は出さない）
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
     assert.match(research, /見つけたレシピ2/);
@@ -4994,7 +5065,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-plus")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     // 背の低い画面でも、選んだ葉の段と吸うボタンが画面に収まり、目盛りと割合が重ならない
-    for (const viewport of [TALL.viewport, SHORT.viewport]) {
+    for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       await page.waitForTimeout(450);
       const fit = await page.evaluate(() => {
@@ -5008,11 +5079,12 @@ await suite(suiteName, async (runCheck) => {
     await ok.tap();
     await page.waitForFunction(() => document.querySelector("#bg > :last-child")?.dataset.sceneBg === "bg_home_shisha_night.png", null, { timeout: 20000 });
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
+    await checkHeldRig(page, "tabletop", parts);
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
     assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 1 });
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("home-shisha-equipped-rig-on-floor", async (page) => {
     await waitScene(page, "title");
@@ -5049,7 +5121,29 @@ await suite(suiteName, async (runCheck) => {
     }
     await page.locator(t("vt-home-shisha-skip")).tap();
     assert.equal(await page.evaluate(() => window.homeNight), false);
-  }, { ...TALL, pageEntry: entry });
+
+    // 床置き台は卓上とは別の部屋。会話に切り替わっても、画面右側に台と黒いホースが収まる。
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      state.owned.push("hagal_80beat", "tanukish_lid");
+      Object.assign(state.equip, { bowl: "hagal_80beat", hms: "tanukish_lid" });
+      window.homeNight = (await import("./js/daily/home-shisha.js")).runHomeShisha();
+    });
+    await room.locator(`${rig} [data-equipment="hagal_80beat"]`).waitFor({ state: "attached" });
+    const [bowl, lid] = await room.locator(`${rig} [data-slot]`).evaluateAll(parts => parts.map(part => ({
+      x: part.x.baseVal.value, y: part.y.baseVal.value, side: part.width.baseVal.value,
+    })));
+    assert(Math.abs(lid.side / bowl.side - .84) < .001, "80beatの細い口にリッドを合わせる");
+    assert(Math.abs(lid.x + lid.side / 2 - bowl.x - bowl.side / 2) < .01, "リッドは台の軸上");
+    const projected = (part, z) => part.y + part.side * (.5 - (z - 7) * Math.cos(Math.PI / 18) / 20);
+    assert(Math.abs(projected(bowl, 10.445) - projected(lid, 9.145)) < .01, "高い口縁とリッドが同じ位置に重なる");
+    const parts = await inspectHomeRig(page, "stand_stainless");
+    assert.deepEqual(parts.slice(1), ["hagal_80beat-deep.webp", "tanukish_lid.webp"]);
+    await page.locator(t("vt-home-shisha-mix")).tap();
+    for (let i = 0; i < 12; i++) await page.locator(t("vt-home-leaf-mint")).tap();
+    await page.locator(t("vt-home-mix-ok")).tap();
+    await checkHeldRig(page, "stand_stainless", parts);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("chapter-three-card-and-tokyo-dialog", async (page) => {
     await waitScene(page, "title");

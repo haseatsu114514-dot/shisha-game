@@ -345,9 +345,10 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
   const black = !node || node.classList.contains("black");
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
-  const boxSig = art && focusX !== 50 ? `${host.clientWidth}x${host.clientHeight}` : "";
+  const holdingHose = dialogueId === "home_shisha_night";
+  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}` : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit}|${boxSig}|${screenSig}`;
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit},${holdingHose}|${boxSig}|${screenSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -365,8 +366,22 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (art) {
     const copy = art.cloneNode(true);
     copy.setAttribute("preserveAspectRatio", wideStage ? "xMidYMid meet" : "xMidYMid slice");
-    // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う。中央なら今までどおり）
-    if (!wideStage && focusX !== 50) {
+    // 手に持った吸い口が卓上にも残らないよう、会話に写す台だけを手持ち版にする。
+    const body = holdingHose && copy.querySelector("image[data-held]");
+    if (body) body.setAttribute("href", body.dataset.held);
+    if (body && host.clientHeight && host.clientWidth) {
+      const rig = body.ownerSVGElement;
+      // 床置きは少し引き、窓辺の卓上は同じ倍率。人物の右に台を収める。
+      const height = Math.min(720, art.viewBox.baseVal.height * 1.12);
+      const width = height * host.clientWidth / host.clientHeight;
+      const half = rig.width.baseVal.value / 2;
+      // 卓上のホースは床置きより高く、手首が細い位置へ出る。短い画面でも左端を袖の内側に隠す。
+      const hand = rig.dataset.homeRig === "home_rig_set" ? width * .25 + height * .17 : Infinity;
+      const axis = Math.min(width * .75, width - half, hand + half);
+      const left = rig.x.baseVal.value + half - axis;
+      copy.setAttribute("viewBox", `${left} ${720 - height} ${width} ${height}`);
+    } else if (!wideStage && focusX !== 50) {
+      // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う）
       const box = host.getBoundingClientRect();
       const width = box.width && box.height ? Math.min(1280, 720 * box.width / box.height) : 1280;
       copy.setAttribute("viewBox", `${((1280 - width) * focusX / 100).toFixed(1)} 0 ${width.toFixed(1)} 720`);
