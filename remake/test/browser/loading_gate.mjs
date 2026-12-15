@@ -600,7 +600,7 @@ await suite("loading-gate", async check => {
       contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20"/>',
     }));
     await page.goto(new URL("loading-gate-probe.html", page.url()).href);
-    const assets = /\/(loading\.css|bg_tonari_inside_night\.webp|ui_title_logo_rich\.webp|loading-gate-panel\.svg)$/;
+    const assets = /\/(loading\.css|loading_bg\.webp|ui_title_logo_rich\.webp|loading-gate-panel\.svg)$/;
     const requests = new Set();
     page.on("request", request => {
       const match = new URL(request.url()).pathname.match(assets);
@@ -620,7 +620,7 @@ await suite("loading-gate", async check => {
 
     await page.evaluate(() => { window.probeGate(() => new Promise(resolve => { window.finishProbe = resolve; })); });
     await page.locator(".loading-panels img").first().waitFor();
-    assert.deepEqual([...requests].sort(), ["bg_tonari_inside_night.webp", "loading-gate-panel.svg", "loading.css", "ui_title_logo_rich.webp"]);
+    assert.deepEqual([...requests].sort(), ["loading-gate-panel.svg", "loading.css", "loading_bg.webp", "ui_title_logo_rich.webp"]);
     await page.evaluate(() => window.finishProbe());
     await page.locator(".loading-gate.is-ready").waitFor();
     await page.keyboard.press("Enter");

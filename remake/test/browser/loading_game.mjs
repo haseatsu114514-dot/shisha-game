@@ -142,7 +142,7 @@ await check("chapter-start-and-resume-show-a-comic-every-time", async page => {
   assert.deepEqual(await page.evaluate(() => window.__chapter), { chapter: 2 });
   await page.locator(".loading-gate").waitFor({ state: "detached" });
 }, { mode: "always" });
-await check("minigame-heat-and-comic-reading-hold", async page => {
+await check("minigame-progress-and-comic-reading-hold", async page => {
   // Advance through a long wait and a long read without waiting in real time.
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 5000));
@@ -164,38 +164,35 @@ await check("minigame-heat-and-comic-reading-hold", async page => {
   assert.equal(await gate.locator(".loading-status").innerText(), "LOADING…");
   const gauge = () => gate.evaluate(node => {
     const fill = node.querySelector(".loading-bar-fill");
-    const coal = node.querySelector(".loading-gauge .loading-coal");
+    const status = node.querySelector(".loading-status");
     return {
-      heat: Number(getComputedStyle(coal, "::after").opacity),
+      percent: getComputedStyle(status, "::after").content,
       progress: Number(getComputedStyle(node).getPropertyValue("--loading-progress")),
       fraction: fill.getBoundingClientRect().width / fill.parentElement.getBoundingClientRect().width,
       ready: node.classList.contains("is-ready"),
     };
   });
-  assert(await gate.locator(".loading-gauge .loading-tongs").isVisible());
-  const barBox = await gate.locator(".loading-bar").boundingBox();
-  const coalBox = await gate.locator(".loading-coal").boundingBox();
-  assert(coalBox.x > barBox.x + barBox.width, "Leave a gap between the end of the gauge and the charcoal");
-  assert(coalBox.x + coalBox.width <= 320, "The charcoal stays on screen on small phones");
-  const movingSparks = () => gate.locator(".loading-sparks").evaluate(node => node.getAnimations({ subtree: true }).length);
-  assert(await movingSparks() > 0, "A few sparks rise from the heated coal");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  assert.equal(await movingSparks(), 0, "The coal keeps its colour without moving sparks under reduced motion");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.equal(await gate.locator(".loading-tongs, .loading-coal, .loading-sparks").count(), 0);
+  const bar = await gate.locator(".loading-bar").boundingBox();
+  const card = await gate.locator(".loading-card").boundingBox();
+  assert(Math.abs(bar.x - card.x) < 1 && Math.abs(bar.width - card.width) < 1,
+    "The horizontal gauge lines up with the comic on a small phone");
   const half = await gauge();
-  assert(!half.ready && half.progress === .5 && Math.abs(half.fraction - .5) < .01 && half.heat < 1, JSON.stringify(half));
+  assert(!half.ready && half.progress === .5 && Math.abs(half.fraction - .5) < .01, JSON.stringify(half));
+  assert.equal(half.percent, '"50%"');
   await page.evaluate(() => window.report(2, 2));
   await page.keyboard.press("Enter");
   await page.clock.fastForward(12000);
   const pending = await gauge();
-  assert(!pending.ready && pending.progress < 1 && pending.fraction < 1 && pending.heat < 1, JSON.stringify(pending));
-  assert(pending.fraction > half.fraction && pending.heat > half.heat, "The coal heats as the gauge fills");
+  assert(!pending.ready && pending.progress === .99 && Math.abs(pending.fraction - .99) < .001, JSON.stringify(pending));
+  assert.equal(pending.percent, '"99%"', "Keep the last percent until the reader can proceed");
   assert.equal(await gate.locator(".loading-comic-title").innerText(), title, "Long preparations keep a single comic");
   await page.evaluate(() => window.finish("prepared"));
   await page.clock.runFor(1000);
   await page.evaluate(() => window.report(2, 2)); // 遅れて届いた進捗で完了表示を巻き戻さない。
   const full = await gauge();
-  assert(full.ready && full.progress === 1 && Math.abs(full.fraction - 1) < .01 && full.heat === 1, JSON.stringify(full));
+  assert(full.ready && full.progress === 1 && Math.abs(full.fraction - 1) < .01, JSON.stringify(full));
+  assert.equal(full.percent, '"100%"');
   assert.equal(await gate.locator(".loading-status").innerText(), "準備完了");
   await page.clock.fastForward(12000);
   assert.equal(await gate.locator(".loading-comic-title").innerText(), title, "The comic waits for its reader");

@@ -74,7 +74,7 @@ function ensureChromeAssets() {
       ).catch(() => {});
       return { img, ready };
     };
-    const bg = bootAssets?.bg ? { img: bootAssets.bg, ready: bootAssets.ready } : decode(new URL("../../img/backgrounds/bg_tonari_inside_night.webp", import.meta.url).href);
+    const bg = bootAssets?.bg ? { img: bootAssets.bg, ready: bootAssets.ready } : decode(new URL("../../img/ui/loading/loading_bg.webp", import.meta.url).href);
     const logo = bootAssets?.logo ? { img: bootAssets.logo, ready: bootAssets.ready } : decode(new URL("../../img/ui/ui_title_logo_rich.webp", import.meta.url).href);
     const font = bootAssets ? "Suien Title" : "Suien Gothic";
     const fonts = typeof document !== "undefined" && document.fonts
@@ -236,9 +236,7 @@ export async function withLoading(prepare, {
   status.append(emblem, statusText);
   const logo = el("div.loading-logo", { "aria-hidden": "true" });
   const bar = el("div.loading-bar", { "aria-hidden": "true" }, [el("div.loading-bar-fill")]);
-  const sparks = el("div.loading-sparks", [el("i"), el("i"), el("i")]);
-  const tongs = el("div.loading-tongs", [el("div.loading-coal"), sparks]);
-  const gauge = el("div.loading-gauge", { "aria-hidden": "true" }, [bar, tongs]);
+  const gauge = el("div.loading-gauge", { "aria-hidden": "true" }, [bar]);
   // The prompt names only what this device can do (a touch screen has no click or Enter key to offer).
   const proceed = el("p.loading-proceed", { "aria-hidden": "true", text: "タップで進む" }); // キーの名前は出さない（スマホのゲーム。2026-11-27 オーナー）
   const content = el("div.loading-comic");
@@ -513,7 +511,7 @@ export async function withLoading(prepare, {
         // 数字は実測分だけ。準備が済んでも、入力を受け付けるまでは完了表示にしない。
         status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
         status.setAttribute("aria-label", `${label} ${value} / ${total}`);
-        // 最後のひと伸びと炭の発光は、全処理が終わり入力を受け付ける瞬間に揃える。
+        // 100% は準備が済んで入力を受け付ける瞬間にだけ表示する。
         overlay.style.setProperty("--loading-progress", Math.min(.99, maxProgress));
       } })),
       aborted,
