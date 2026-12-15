@@ -987,10 +987,10 @@ export async function presentNow({ label = "今夜のスロット", hideLabelInP
 /** 自動変更の通知。旧セーブの観音堂由来の未表示通知も、確定済みの結果として一度だけ表示する */
 async function presentSettingChange({ skipAnimation = false } = {}) {
   const reel = state.reel;
-  const period = reel.settingDraws;
   const weekly = reel.settingNotice === "weekly";
   reel.settingNotice = false;
   const hint = settingHint(ensureSetting(reel));
+  const period = reel.settingDraws;
   rememberHint(hint);
   save({ quiet: true });
   if (skipAnimation) { toast(hint); return; }
@@ -1298,7 +1298,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
         // 揃え・報酬表示と設定示唆が終わってから。次の演出も補足の終了を待つ。
         if (b.zone && state.reel === reel && widget === host && alive() && !reel.learned?.zone) {
           await sleep(learningDelay);
-          await learnOnce("zone", "パッキータイムは当たりが近いよ！", reel, host);
+          await learnOnce("zone", "パッキータイムは当たりやすいよ！", reel, host);
         }
       }
     } catch (e) {
