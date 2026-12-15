@@ -4,7 +4,10 @@ import { el } from "../../core/util.js";
 import { DB, img } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { imgFileUrl } from "../../core/img-file.js";
-import { equippedRigId, isOwnedRig, PRO_RIG } from "../../core/home-rig-pick.js";
+import { SE } from "../../core/audio.js";
+import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
+import { equipSpecOf, temperatureBands } from "../../craft/temperature-model.js";
+import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG } from "../../core/home-rig-pick.js";
 import { homeRigFile } from "../../core/scene-art.js";
 import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipment-style.js";
 
@@ -17,6 +20,29 @@ const MODELS = new Map([
   [PRO_RIG, FINISHES],
 ]);
 const modelUrl = (id, finish) => imgFileUrl(`shop/equipment-v2/${id}_${finish}.webp`);
+
+// 「性能比較」と同じ一式の値。装着を決定するまでは候補だけを差し替えて読む。
+function equipmentDeltas(type, gear, current, item) {
+  if (!current || current === item) return [];
+  const values = [];
+  const add = (label, before, after, unit = "") => {
+    if (before !== after) values.push(el("b", { text: `${label} ${before}→${after}${unit}` }));
+  };
+  if (type === "rig") {
+    add("家の熟練度経験値", homeRigXp(current.id), homeRigXp(item.id));
+  } else {
+    const pieces = state.flags?._rokuro_pieces;
+    const from = equipSpecOf(current.id, pieces), to = equipSpecOf(item.id, pieces);
+    if (!from || !to) return [];
+    if (type === "bowl") add("容量", from.capacity, to.capacity, "g");
+    if (type === "hms") add("熱の安定", from.stabilityBonus, to.stabilityBonus);
+    const ratio = value => `×${value.toFixed(2)}`;
+    if (type === "charcoal") add("火力", ratio(from.power), ratio(to.power));
+    const width = equip => ratio(temperatureBands({ equip, rokuroPieces: pieces }).equipWidth);
+    add("適温幅", width(gear), width({ ...gear, [type]: item.id }));
+  }
+  return values;
+}
 
 export function createLoadout(grid, mirror) {
   const panel = grid.closest(".dm-panel");
@@ -54,6 +80,7 @@ export function createLoadout(grid, mirror) {
   // 他の機材を選ぶときは使用中の台を隣に置く。台そのものを選ぶときは実物の絵だけにする。
   const stand = rig && el("img.vt-loadout-model", { alt: "", decoding: "async", draggable: "false" });
   const standName = rig && el("span", { "aria-hidden": "true" });
+  const delta = el("div.vt-loadout-delta");
   const spec = el("div.vt-loadout-spec");
   const note = el("div.vt-loadout-note");
   const ok = el("button.vtc-ok.vt-loadout-ok", {
@@ -72,6 +99,8 @@ export function createLoadout(grid, mirror) {
     choice.card = el("button.vt-loadout-card", {
       type: "button", disabled: source.disabled, dataset: { test: `sheet-${source.dataset.test}` },
       onclick: () => {
+        if (selected === choice) return;
+        SE.uiCursor?.();
         selected = choice;
         preview();
         if (choosingRig) choice.card.scrollIntoView({ block: "nearest", inline: "center" });
@@ -111,7 +140,7 @@ export function createLoadout(grid, mirror) {
       rig ? el("div.vt-loadout-stand", [stand, standName]) : null,
     ]),
     el("div.vt-loadout-caption", { role: "status" }, [
-      el("div.vt-loadout-band", [title]), spec, note,
+      el("div.vt-loadout-band", [title]), delta, spec, note,
     ]),
     el("div.vt-loadout-tools", [
       el("b", { text: `候補　${choices.length}` }),
@@ -134,7 +163,17 @@ export function createLoadout(grid, mirror) {
     const { item, source } = selected;
     const pair = type === "bowl" ? matchingEquipmentStyle(item, DB.equipById[gear.hms])
       : type === "hms" && matchingEquipmentStyle(DB.equipById[gear.bowl], item);
+    // 切り替え途中に次を押しても、退場する絵は直前の一枚だけ。
+    const previous = hero.lastElementChild;
     hero.replaceChildren(picture(selected));
+    if (previous?.animate && !reducedMotion() && !calmFx()) {
+      previous.setAttribute("aria-hidden", "true");
+      hero.prepend(previous);
+      previous.animate([
+        { opacity: 1 }, { opacity: 0, translate: "-30% 10%", rotate: "-8deg", scale: .85 },
+      ], { duration: 240, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).finally(() => previous.remove());
+    }
+    delta.replaceChildren(...equipmentDeltas(type, gear, current, item));
     title.textContent = modelName(item);
     title.style.setProperty("--letters", Math.max(9, title.textContent.length));
     spec.textContent = choosingRig ? source.querySelector(".equipment-family").textContent

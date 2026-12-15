@@ -4,7 +4,7 @@
 // 紫の図形の型（一筆・波）は、作り直しが済むまでの旧型。旧型の一覧は asset_sources/transitions/scene-plan-20261009/README.md。
 import { el, sleep, nextFrame } from "./util.js";
 import { SE } from "./audio.js";
-import { W, H, COLOR, EASE, reducedMotion, svg, stageSvg, move, holdKeys } from "./transition-kit.js";
+import { W, H, COLOR, EASE, reducedMotion, calmFlash, svg, stageSvg, move, holdKeys } from "./transition-kit.js";
 import { moveCurtain, moveStyle } from "./transition-moves.js";
 import { state } from "./state.js";
 import { createEntrySound } from "./entry-sound.js";
@@ -395,14 +395,15 @@ export function plainDateType(card, nodes) {
   for (const node of nodes) if (node) node.style.fontFamily = "var(--font)";
 }
 
-function flipNumber(from, value) {
+function flipNumber(from, value, calendar = false) {
   // 旧セーブ等から文字列の全角数字が渡っても、朝の日付は DAY1 と同じ半角で描く。
   const asciiDigits = (number) => String(number).replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
   const front = asciiDigits(from ?? value), back = asciiDigits(value);
   const span = el("span.tr-flip", [el("i", { text: front }), el("i", { text: back })]);
   // 10→9 のように前面を外して桁が減っても、中央揃えの題字と「あと」「日」を動かさない。
   span.style.minWidth = `${Math.max(front.length, back.length)}ch`;
-  span.lastChild.style.transform = "translateY(100%)";
+  // 日めくりは留め具のため枠外も見える。次の紙は下へ送らず、前日の紙の裏で待たせる。
+  if (!calendar) span.lastChild.style.transform = "translateY(100%)";
   return span;
 }
 /** めくりの中断・動き軽減でも、最後に当日の面だけを残す。 */
@@ -410,12 +411,21 @@ function finishFlip(span) {
   span.firstChild.remove();
   span.firstChild.style.transform = "none";
 }
-/** 数字を下から送り入れる。中断されても朝の数字が見えたまま残る */
-async function flip(span) {
+/** 縦の日付は紙をめくり、残り日数と横の日付は数字を下から送る。どちらも朝日が差す間に終える。 */
+async function flip(span, calendar = false) {
   const [before, after] = span.children;
+  const duration = calendar ? 560 : 460;
+  const easing = calendar ? "ease-in-out" : EASE.inOut;
   await Promise.all([
-    move(before, [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], 460, { easing: EASE.inOut }),
-    move(after, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], 460, { easing: EASE.inOut }),
+    move(before, calendar ? [
+      { transform: "perspective(520px) rotateX(0deg)" },
+      { transform: "perspective(520px) rotateX(90deg)" },
+    ] : [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], duration, { easing }),
+    move(after, calendar ? [
+      { transform: "translateY(16%)", opacity: 0 },
+      { transform: "translateY(-3%)", opacity: 1, offset: .75 },
+      { transform: "none", opacity: 1 },
+    ] : [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], duration, { easing }),
   ]);
   finishFlip(span);
 }
@@ -444,7 +454,7 @@ const isHome = (pic) => /bg_home/.test(`${pic?.style?.backgroundImage || ""} ${p
  * mid() は暗く沈んだ間に日付を進めて朝の背景にし、{ day, left, weather, sick, forecast, … } を返す。
  */
 export async function nightToMorning(host, mid) {
-  const reduced = reducedMotion();
+  const reduced = calmFlash();
   const typeReady = dateTypeReady(); // 灯りが落ちる間に、日付の題字の明朝を読む
   const unhold = holdCover();
   const node = el("div.tr-dawn", { "aria-hidden": "true", dataset: { transition: "dawn" } });
@@ -494,7 +504,7 @@ export async function nightToMorning(host, mid) {
       return;
     }
     // 3. 最終日が決まっていない章は章の一言だけ。天気と予報は数字が落ち着いてから同じ行に出す。
-    const dayFlip = flipNumber(reduced ? info.day : info.fromDay, info.day);
+    const dayFlip = flipNumber(reduced ? info.day : info.fromDay, info.day, mounted.frame.portrait);
     const leftFlip = info.sick || info.left == null ? null : flipNumber(reduced ? info.left : info.fromLeft, info.left);
     const sub = leftFlip
       ? el("div.tr-dawn-sub", [el("span", { text: `${info.tournamentName || "SMOKE CROWN CUP"} まで あと` }), leftFlip, el("span", { text: "日" })])
@@ -531,7 +541,7 @@ export async function nightToMorning(host, mid) {
     // 雨粒の範囲は横の自室の絵に合わせてある。縦では曇天の絵と青み、傘の札を使う。
     const rainPane = weather === "rain" && home && !mounted.frame.portrait;
     const light = dawnReveal(day, grade, { weather, rainPane, slow });
-    await Promise.all([flip(dayFlip), leftFlip && sleep(70).then(() => flip(leftFlip))]);
+    await Promise.all([flip(dayFlip, mounted.frame.portrait), leftFlip && sleep(70).then(() => flip(leftFlip))]);
     if (weather === "sun") SE.birds?.();
     if (sky) {
       sky.style.opacity = "";

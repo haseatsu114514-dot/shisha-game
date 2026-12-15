@@ -1423,6 +1423,16 @@ await suite(suiteName, async (runCheck) => {
     // 共通エンジンが受けた選択肢を記録し、縦のカーソルと照合する。
     await page.evaluate(async () => {
       window.__picked = -1;
+      const selected = document.querySelector('.vt-choice[aria-current="true"] b').textContent;
+      const observer = new MutationObserver(records => {
+        for (const r of records) for (const node of r.addedNodes) {
+          if (!node.matches?.(".vt-reply-echo")) continue;
+          window.__replyEcho = node.inert && node.getAttribute("aria-hidden") === "true"
+            && node.querySelector(".picked")?.textContent === selected && !!node.querySelector(".above");
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.querySelector(".vt-shell"), { childList: true });
       const replies = (await import("./js/vn/engine.js")).dialogueReplies();
       replies?.forEach((option, index) => {
         const choose = option.choose;
@@ -1433,6 +1443,8 @@ await suite(suiteName, async (runCheck) => {
     await pressA(page);
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
     assert.equal(await page.evaluate(() => window.__picked), 1, "the chosen reply is relayed to the engine");
+    assert.equal(await page.evaluate(() => window.__replyEcho), true, "決定した札と飛び出す札にはフォーカスを渡さない");
+    await page.locator(".vt-reply-echo").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => window.__se), ["uiCursor", "uiDecide"], "deciding plays the decide sound, not another cursor sound");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-prompt"]').hidden
       && getComputedStyle(document.querySelector('[data-test="vt-text"]')).display !== "none", null, { timeout: 5000 })
@@ -1645,6 +1657,18 @@ await suite(suiteName, async (runCheck) => {
 
   await check("notebook-growth-and-mastery", async page => {
     await setupDaily(page);
+    await page.evaluate(async () => {
+      const { ensureGrowth } = await import("./js/core/growth.js");
+      const { boardNodes, isCoreStat } = await import("./js/core/growth-board-layout.js");
+      ensureGrowth().nodes = boardNodes("body").filter(isCoreStat).slice(0, 12).map(n => n.id);
+      const observer = new MutationObserver(records => {
+        const row = records.find(r => r.target.matches(".s-dm-count"));
+        if (!row) return;
+        window.rollingStat = row.target.textContent;
+        observer.disconnect();
+      });
+      observer.observe(document.querySelector(".vt-shell"), { subtree: true, attributeFilter: ["data-rolling"] });
+    });
     const tab = id => page.locator(t("vt-chip-tab-" + id));
     await page.locator(t("vt-chip-menu")).tap();
     await page.evaluate(async () => {
@@ -1660,6 +1684,11 @@ await suite(suiteName, async (runCheck) => {
     await tab("items").tap();
     await tab("status").tap();
     await page.locator(".vt-ember-portrait").waitFor();
+    const stats = page.locator(".vt-shell .s-dm-board-row .s-dm-count");
+    assert.equal(await stats.count(), 3);
+    await page.waitForFunction(() => !document.querySelector(".vt-shell [data-rolling]"));
+    assert.match(await page.evaluate(() => window.rollingStat), /^12 \//);
+    assert.equal(await stats.first().textContent(), await page.evaluate(() => window.rollingStat), "数値の演出で読み上げる確定値は変わらない");
     await tab("agenda").tap();
     await page.locator(t("sheet-menu-cover")).waitFor();
     assert.deepEqual(await page.evaluate(() => inkSounds), Array(4).fill("uiCursor"), "one soft cue per tab switch");
@@ -1804,6 +1833,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
     await page.locator(t("vt-loadout-suiha")).tap();
     assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
+    assert.equal(await page.locator(".vt-loadout-delta b").count(), 0, "仕上げ違いに性能差はない");
     assert.equal(await page.locator(t("sheet-opt-silicone_bowl")).locator("b").textContent(), await model.textContent());
     await menu("gear-back").tap();
     await menu("slot-bowl").waitFor();
@@ -1811,6 +1841,8 @@ await suite(suiteName, async (runCheck) => {
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
+    assert.match(await page.locator(".vt-loadout-delta").innerText(), /容量 12→20g/);
+    assert.equal(await page.evaluate(() => window.__remake.state.equip.bowl), "silicone_bowl", "差を見ている間は装備を変えない");
     await page.locator(t("vt-loadout-ok")).tap();
     await menu("slot-bowl").waitFor();
     assert.match(await menu("slot-bowl").innerText(), /みんと/);
@@ -1862,8 +1894,12 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await slot.innerText(), /特注台[\s\S]*自動/);
     await slot.tap();
     assert.equal(await page.locator(t("sheet-opt-home_rig_set")).count(), 0, "家専用のミャアは選べない");
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await steel.tap();
     assert.match(await page.locator(".vt-loadout-note").innerText(), /吸い出し/);
+    const delta = page.locator(".vt-loadout-delta");
+    assert.match(await delta.innerText(), /家の熟練度経験値 9→7/);
+    assert.equal(await delta.locator("b").evaluate(node => getComputedStyle(node).animationName), "none", "動き軽減では数値を弾ませない");
     await page.locator(t("sheet-menu-gear-back")).tap();
     assert.match(await slot.innerText(), /特注台[\s\S]*自動/, "見本を開いただけでは装備を変えない");
     await slot.tap();
@@ -2046,6 +2082,11 @@ await suite(suiteName, async (runCheck) => {
     await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height - 4);
     await page.locator(t("sheet-quantity-lemon")).filter({ hasText: /^1$/ }).waitFor();
     await page.locator(t("sheet-shop-checkout")).tap();
+    const receipt = page.locator(".vt-receipt");
+    await receipt.locator('[data-product-art="lemon"]').waitFor();
+    assert.match(await receipt.locator("b").textContent(), /レモン ×1/);
+    assert.equal(await receipt.locator(".vt-done").textContent(), "達成");
+    assert.equal(await receipt.evaluate(node => getComputedStyle(node).pointerEvents), "none", "受け取りの帯はタップを奪わない");
     assert.deepEqual(await page.evaluate(() => {
       const { money, flavorStock, flags } = window.__remake.state;
       return { money, stock: flavorStock.lemon, expensed: flags._errand_lemon_expensed };
