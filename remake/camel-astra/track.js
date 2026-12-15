@@ -4,7 +4,10 @@ import { createConvoy } from "./convoy.js";
 import { PERFECT, GOOD } from "./model.js";
 
 const W = 390;
-const PHOTO_LINE = 280;
+const PHOTO_LINE = 278;
+export const HOME_STRETCH = 60;
+// プレイヤーの時計・採点とは別に、ゴールカメラの再生時間だけを進める。
+export const PHOTO = { threshold: 2.5, shutter: 0.94, reveal: 1.45, release: 2.92, end: 3.16 };
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
@@ -182,15 +185,20 @@ export function duelLanes(s, pairIndex, focus) {
 }
 
 // 先頭の通過時の距離差を共通の縮尺で描く。接戦では２頭の顔を収め、大差なら先頭だけに寄る。
-export function finishView(s, height, elapsed, reduced) {
+export function finishLanes(s) {
   const [winner, second] = s.order;
-  const lanes = s.photo.lanes.filter((r) => r.id === winner || (r.id === second && s.length - r.distance < 2.5));
+  return s.photo.lanes.filter((r) => r.id === winner || (r.id === second && s.length - r.distance < PHOTO.threshold));
+}
+
+export function finishView(s, height, elapsed, reduced) {
+  const lanes = finishLanes(s);
   const gap = Math.max(...lanes.map((r) => s.length - r.distance));
   const size = Math.min(2.4, height / lanes.length / 84, (PHOTO_LINE - 18) / (72 + gap * PIXELS_PER_METER));
-  const progress = reduced ? 1 : clamp(elapsed / 0.5, 0, 1);
+  const progress = reduced ? 1 : clamp(elapsed / PHOTO.shutter, 0, 1);
   const scale = 0.8 + (size - 0.8) * smooth(progress);
-  const after = reduced ? 0 : 0.006 * clamp((elapsed - 1.05) / 0.3, 0, 1) ** 2;
-  const delta = after - 0.075 * (1 - progress) ** 2;
+  const after = reduced ? 0 : 0.006 * clamp((elapsed - PHOTO.release) / (PHOTO.end - PHOTO.release), 0, 1) ** 2;
+  // 寄るほど速度を絞る。ズームで鼻先が後退しないよう、引きの距離を画面上の縮尺で割る。
+  const delta = after - 0.125 * (1 - progress) ** 1.35 / scale;
   return {
     scale,
     t: s.photo.t + delta,
@@ -251,41 +259,90 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     ["#964333", "#633140", "#412035", "#201c32"].forEach((v, i) => asphalt.addColorStop(i / 3, v));
   }
   resize();
-  // 最後の一歩をスローで寄せ、１着の鼻先が線に届いた瞬間を止めてから走り抜ける。
+  // 走路と同じレーン順のまま、１本の判定線で鼻先を比較する。
   function photoFinish(s, top, bottom, elapsed, reduced) {
-    const { lanes, scale, t, crossed } = finishView(s, bottom - top, elapsed, reduced);
+    const { lanes, scale, t } = finishView(s, bottom - top, elapsed, reduced);
     const height = (bottom - top) / lanes.length;
+    const decided = reduced || elapsed >= PHOTO.reveal;
+    const line = PHOTO_LINE;
+    c.save();
+    c.fillStyle = "#221726";
+    c.fillRect(0, bottom, W, h - bottom);
+    c.textAlign = "center";
+    c.textBaseline = "middle";
     for (const [i, r] of lanes.entries()) {
       const y = top + i * height;
       const cy = y + height * 0.5;
+      const first = r.id === s.order[0];
       c.save();
       c.beginPath();
       c.rect(0, y, W, height);
       c.clip();
-      runners[r.index](c, r.nose, cy, scale, r.meters, r.speed, t, false, 0, r.stamina, true);
-      c.restore();
-      if (i) {
-        c.fillStyle = "#fff5bf";
-        c.fillRect(0, y - 1, W, 2);
+      // 瞬間の着差を読めるよう、判定線から奥に目盛りを振る。
+      for (let j = 0; j < 28; j++) {
+        const tick = j % 5 ? 4 : 10;
+        c.fillStyle = "#54203473";
+        c.fillRect(line - j * 10, y, 1, tick);
+        c.fillRect(line - j * 10, y + height - tick, 1, tick);
       }
-      markers[r.index](c, 342, cy, r.name);
-      if (crossed && r.id === s.order[0]) {
-        c.save();
-        c.strokeStyle = "#542034";
-        c.lineWidth = 4;
-        c.lineJoin = "round";
-        c.fillStyle = "#fff2b5";
-        c.font = '900 18px "Suien Gothic", sans-serif';
-        c.textAlign = "center";
-        c.strokeText("1着", 342, cy - 20);
-        c.fillText("1着", 342, cy - 20);
-        c.restore();
+      runners[r.index](c, r.nose, cy, scale, r.meters, r.speed, t, false, 0, r.stamina, true);
+      if (decided && !first) {
+        c.fillStyle = "#20182f80";
+        c.fillRect(0, y, W, height);
+      }
+      c.restore();
+      const accent = decided && first ? "#ffda77" : "#edc4ab";
+      c.fillStyle = accent;
+      c.fillRect(0, y, W, 2);
+      c.fillStyle = decided && first ? "#56202a" : "#20182f";
+      c.fillRect(line, y + 2, W - line, height - 2);
+      const x = (line + W) / 2;
+      c.fillStyle = decided && first ? "#ffda77" : "#fff3e4";
+      c.font = '900 19px "Suien Gothic", sans-serif';
+      c.fillText(r.name, x, cy);
+      if (r.index === 0) {
+        c.fillStyle = "#d92134";
+        c.fillRect(x - 31, cy + 17, 62, 21);
+        c.fillStyle = "white";
+        c.font = '700 14px "Suien Gothic", sans-serif';
+        c.fillText("あなた", x, cy + 28);
+      }
+      if (decided) {
+        c.fillStyle = first ? "#ffda77" : "#c4bfc9";
+        c.font = '900 25px "Suien Gothic", sans-serif';
+        c.fillText(first ? "1着" : "2着", x, cy - 31);
+      }
+      if (decided && first) {
+        // 吹き出しの先が１着の鼻を指す。色だけに頼らず、上下どちらでも追えるようにする。
+        c.beginPath();
+        c.moveTo(line + 1, cy);
+        c.lineTo(line + 14, cy - 10);
+        c.lineTo(line + 14, cy + 10);
+        c.fill();
       }
     }
     c.fillStyle = "#fff5bf";
-    c.fillRect(PHOTO_LINE - 2, top, 4, bottom - top);
+    c.fillRect(line - 2, top, 4, bottom - top);
     c.fillStyle = "#b02132";
-    c.fillRect(PHOTO_LINE - 1, top, 2, bottom - top);
+    c.fillRect(line - 1, top, 2, bottom - top);
+    if (!reduced && decided && s.won) {
+      // 先着の発表と同時に左右から紙吹雪。鼻先や名前には重ねない。
+      const colors = ["#fff8d1", "#ffdf51", "#ff5052", "#66fbe9"];
+      for (let i = 0; i < 64; i++) {
+        const age = elapsed - PHOTO.reveal - (i % 7) * 0.064;
+        const y = top * (1 - age * (2.5 + 0.5 * Math.sin(i * 13)) + 2.3 * age * age);
+        if (y > top - 5) continue;
+        const x = age * (60 + i * 4);
+        c.fillStyle = colors[i % 4];
+        c.fillRect(i % 2 ? W - x : x, y, 8 * Math.sin(i + age * 12), 5);
+      }
+    }
+    if (!reduced && elapsed >= PHOTO.shutter && !decided) {
+      c.globalAlpha = Math.max(0, 0.72 - (elapsed - PHOTO.shutter) * 4.5);
+      c.fillStyle = "#fff6df";
+      c.fillRect(0, top, W, bottom - top);
+    }
+    c.restore();
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
@@ -299,12 +356,15 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     }
     zoom = clamp(zoom + dt * (s.duel ? 1 / 0.65 : -1 / 0.55), 0, 1);
     const focus = smooth(zoom);
+    // 最後の直線は４頭をまとめて少しずつ拡大する。競り合いの寄りとは重ねない。
+    const stretch = reduced || s.done ? 0 : smooth(clamp(1 - (s.length - d) / HOME_STRETCH, 0, 1));
+    const intensity = Math.max(focus, stretch);
     const surge = reduced ? 0 : clamp(1 - (s.t - burstAt) / 0.72, 0, 1);
     const clash = s.duel && !reduced ? smooth(clamp((1.5 - s.duel.end + s.t) / 1.5, 0, 1)) : 0;
     const mix = (from, to) => from + (to - from) * focus;
     const pair = focus ? (s.duel?.id ?? s.lastDuelId) : null;
     if (!s.done && s.t) lag += (clamp((s.speed - 18) * 2, -8, 14) - lag) * (1 - Math.exp(-dt * 5));
-    const scale = Math.min(1, h / 822);
+    const scale = Math.min(1, h / 822) * (1 + 0.14 * stretch * (1 - focus));
     const pack = s.rivals.reduce((sum, r) => sum + clamp(d - r.distance, -8, 8), 0) / 3;
     const pairIndex = s.rivals.findIndex((r) => r.id === pair);
     const opponent = s.rivals[pairIndex];
@@ -319,8 +379,8 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const overflow = Math.max(0, center + 116 * k + lead - (W - 10));
     const me = center - focus * overflow;
     const near = h * lanes[3].foot;
-    const horizon = h * mix(0.273, 0.245);
-    const road = h * mix(0.649, 0.66);
+    const horizon = h * (s.done ? 0.225 : mix(0.273, 0.245));
+    const road = h * (s.done ? 0.716 : mix(0.649, 0.66));
     const carX = 165 + Math.sin(s.t * 1.3) * 16 - lag * 1.4,
       carY = h * 0.752;
     const carW = Math.min(244, h * 0.29);
@@ -340,24 +400,28 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     c.fillRect(0, horizon - 19, W, 20);
     c.fillStyle = "#f3a363";
     for (let x = -mod(d * 19, 86); x < W; x += 86) c.fillRect(x, horizon - 13, 42, 1.6);
-    convoy(c, s, horizon - 5, reduced);
+    if (!s.done) convoy(c, s, horizon - 5, reduced);
     c.fillStyle = track;
     c.fillRect(0, horizon, W, road - horizon + 2);
     band(c, dirt, horizon, road - horizon, scroll);
     band(c, fence, horizon - 53, 66, scroll * 0.65);
     c.fillStyle = "#ffefb697";
     c.fillRect(0, horizon + 9, W, 1.5);
+    if (s.done) {
+      photoFinish(s, horizon, road, finishTime, reduced);
+      return;
+    }
     // 走路の白線と最終ライン
     c.save();
     c.globalAlpha = 0.4;
     c.fillStyle = "#fff5bf";
-    for (let lane = 0; !s.done && lane < 3; lane++) {
+    for (let lane = 0; lane < 3; lane++) {
       const lineY = h * (lanes[lane].foot + 0.01);
       c.globalAlpha = 0.34 * lanes[lane].opacity;
       for (let x = -mod(scroll, 113); x < W; x += 113) c.fillRect(x, lineY, 65, 1.6);
     }
     c.restore();
-    const finish = s.done ? PHOTO_LINE : me + 116 * k + offset(s.length - d);
+    const finish = me + 116 * k + offset(s.length - d);
     if (finish < W + 24) {
       c.fillStyle = "#fffcde";
       c.fillRect(finish - 5, horizon, 10, road - horizon);
@@ -365,17 +429,18 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         c.fillStyle = "#382132";
         c.fillRect(finish - 5 + (i % 2) * 5, y, 5, 5);
       }
+      const flagY = Math.max(horizon - 65, h * 0.213);
       c.fillStyle = "#b02132";
-      c.fillRect(finish - 3, horizon - 65, 6, 66);
-      c.fillRect(finish - 50, horizon - 65, 52, 18);
+      c.fillRect(finish - 3, flagY, 6, horizon - flagY + 1);
+      c.fillRect(finish - 50, flagY, 52, 18);
       c.font = "bold 11px sans-serif";
       c.fillStyle = "white";
-      c.fillText("FINISH", finish - 45, horizon - 52);
+      c.fillText("FINISH", finish - 45, flagY + 13);
     }
 
-    if (focus) {
+    if (intensity) {
       c.save();
-      c.globalAlpha = focus;
+      c.globalAlpha = intensity;
       c.fillStyle = vignette;
       c.fillRect(0, horizon, W, road - horizon);
       c.restore();
@@ -457,9 +522,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       );
       c.restore();
     }
-    if (s.done) {
-      photoFinish(s, horizon, road, finishTime, reduced);
-    } else if (!intro) {
+    if (!intro) {
       // 競り相手の上に半透明の胴体が重ならないよう、主役の2頭を最後に描く。
       for (let i = 0; i < s.rivals.length; i++) if (i !== pairIndex) drawRival(i);
       if (pairIndex >= 0) drawRival(pairIndex);
@@ -479,7 +542,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     car(c, carX, carY, carW, d, s.boosting, voice > 0);
     const cue = s.cue;
     if (cue && s.t >= cue.at - cue.lead) timing(c, ringX, ringY, cue.at - s.t, cue.lead, mix(0.78, 0.88));
-    if (voice > 0 && !s.done) {
+    if (voice > 0) {
       c.save();
       c.globalAlpha = voice;
       c.strokeStyle = "#fffdd8";
@@ -489,7 +552,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       c.stroke();
       c.restore();
     }
-    if (!reduced && focus) {
+    if (!reduced && intensity) {
       // 集中線は両端だけに出し、ラクダ・合図・名札は塞がない。
       c.save();
       for (let i = 0; i < 26; i++) {
@@ -497,7 +560,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         const edge = i % 2 ? W : 0;
         const y = h * (0.28 + mod(i * 0.618, 0.36));
         const dx = (i % 2 ? -1 : 1) * (1 - age) * (48 + clash * 30 + surge * 47);
-        c.globalAlpha = focus * (0.22 + clash * 0.18 + surge * 0.42) * age;
+        c.globalAlpha = intensity * (0.22 + clash * 0.18 + surge * 0.42) * age;
         c.fillStyle = i % 3 ? "#fff5b0" : "#ae3935";
         c.beginPath();
         c.moveTo(edge, y);
@@ -514,24 +577,6 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         const x = side * W - mod(scroll * 2 + i * 293, 85) - (side ? 0 : 20);
         c.fillRect(x, h * (0.22 + mod(i * 0.618, 0.5)), 66, (i % 3) + 1);
       }
-    }
-    if (s.done && !reduced) {
-      c.save();
-      c.globalAlpha = Math.max(0, 0.75 - finishTime * 3);
-      c.fillStyle = "#fff5db";
-      c.fillRect(0, 0, W, h);
-      if (s.won) {
-        c.globalAlpha = 1;
-        const colors = ["#fff8d1", "#ffea34", "#ef3543", "#2ffeda"];
-        for (let i = 0; i < 68; i++) {
-          const fall = finishTime * (0.63 + 0.36 * Math.sin(i * 13)) - 0.25;
-          const x = mod(i * 167 + 21 * Math.sin(i + fall * 9), W);
-          if (fall * h > horizon && fall * h < road) continue;
-          c.fillStyle = colors[i % 4];
-          c.fillRect(x, fall * h, 8 * Math.sin(i + fall * 12), 5);
-        }
-      }
-      c.restore();
     }
   }
   return {

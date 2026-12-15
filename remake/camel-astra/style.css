@@ -202,6 +202,7 @@ button:active { filter:brightness(1.1); }
   display:inline-grid; place-items:center; width:76%; height:5.8cqh; letter-spacing:.045em;
   background:linear-gradient(90deg,transparent,#201723ed 14% 86%,transparent);
 }
+.banner.stretch span:not(:empty) { width:100%; color:#ffdf90; }
 /* 競り合い。赤い帯が伸びるほどハビーバが前。名前の左右は追い抜いても固定する。 */
 .duel .gap,.duel .chrono { visibility:hidden; }
 .contest {
@@ -237,9 +238,58 @@ button:active { filter:brightness(1.1); }
   @keyframes meet { from { scale:1.2; opacity:.2; } }
   @keyframes clockbeat { 50% { scale:1.1; color:white; } }
 }
-.banner.big, [data-screen=finish] .banner { font:1000 italic 5.6cqh/1 Arial,sans-serif; color:#ffe0bc; }
-.banner.big span:not(:empty),[data-screen=finish] .banner span:not(:empty) {
+.banner.big { font:1000 italic 5.6cqh/1 Arial,sans-serif; color:#ffe0bc; }
+.banner.big span:not(:empty) {
   background:linear-gradient(90deg,transparent,#61263cad 30% 70%,transparent); width:58%;
+}
+/* ゴールカメラでは順位メーターを外し、勝者の発表まで着順を伏せる。 */
+.photo,[data-screen=finish] .race > :not(canvas) { display:none; }
+[data-screen=finish] .photo { display:block; position:absolute; inset:0; pointer-events:none; text-align:center; }
+.photo-head {
+  height:22.5%; padding-top:max(2cqh,var(--top)); color:#fff4db;
+  background:linear-gradient(#100e20ed,#17132b7a 46%,transparent 86%);
+  text-shadow:0 .4cqw 1cqw #311729;
+}
+.photo-head span {
+  display:flex; align-items:center; justify-content:center; gap:3cqw;
+  font:italic 1000 7.6cqw/1.18 Arial,sans-serif; letter-spacing:-.025em;
+}
+.photo-head span::before,.photo-head span::after {
+  content:""; width:12cqw; height:6cqw; transform:skewX(-18deg);
+  background:conic-gradient(#ffe2a1 25%,transparent 0 50%,#ffe2a1 0 75%,transparent 0) 0 0 / 6cqw 6cqw;
+}
+.photo-head b { display:block; margin-top:.55cqh; font-size:3.65cqw; }
+.verdict {
+  position:absolute; inset:71.6% 0 0; display:grid; place-items:center;
+  padding-bottom:max(1cqh,var(--bottom)); border-top:2px solid #e2ae71;
+  background:linear-gradient(#201529d1,#181427ef),var(--star-grid) 0 0 / 10cqw;
+}
+.pending { display:flex; align-items:center; gap:2cqw; color:#ffdda6; }
+.pending strong { font-size:6.5cqw; letter-spacing:.13em; }
+.pending i { width:2.1cqw; height:2.1cqw; background:currentColor; transform:rotate(45deg); }
+.photo.solo .pending i,.decision,.photo[data-phase=decided] .pending { display:none; }
+.photo[data-phase=decided] .decision { display:block; width:100%; }
+.winner {
+  display:flex; justify-content:center; align-items:center; gap:4cqw;
+  letter-spacing:.02em; font-size:10.5cqw; line-height:1.27;
+  color:#ffdb87; text-shadow:0 .7cqw #763628,0 0 6cqw #de62237a;
+}
+.winner b { font-size:7.4cqw; font-style:italic; }
+.winner::before,.winner::after {
+  content:""; width:11cqw; height:3px; transform:skewX(-27deg);
+  background:linear-gradient(90deg,transparent,#ffdb87); box-shadow:0 5px #df955545;
+}
+.winner::after { scale:-1 1; }
+.outcome { margin:1.65cqh 0 .65cqh; font-size:5.45cqw; }
+.win .outcome { color:#ffedb7; }
+.difference { font-size:4.25cqw; color:#dfc6c1; }
+@media (prefers-reduced-motion:no-preference) {
+  .pending i { animation:deciding .6s infinite alternate; }
+  .pending i:nth-of-type(2) { animation-delay:.15s; }
+  .pending i:last-child { animation-delay:.3s; }
+  .photo[data-phase=decided] .decision { animation:announce .22s ease-out; }
+  @keyframes deciding { from { opacity:.15; } to { opacity:1; } }
+  @keyframes announce { from { opacity:0; scale:1.25; } to { opacity:1; scale:1; } }
 }
 .judge {
   left:auto; right:3.2cqw; top:63%; text-align:right; font:1000 italic 5.2cqw Arial,sans-serif;
@@ -371,6 +421,8 @@ h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; 
 .order strong::before { content:""; width:1.7cqw; height:1.7cqw; background:var(--cloth); transform:rotate(45deg); }
 .order [data-id=player] { --cloth:#fb9579; background:#703f40; color:#fff4e0; border-radius:1.5cqw; }
 .order [data-id=player] b { color:inherit; }
+.order li:first-child :is(b,strong) { color:#ffda77; }
+.order small { padding:0 1.1cqw; font-size:3.2cqw; color:#fff; background:#be2331; }
 .order [data-id=reef] { --cloth:#8babf0; }
 .order [data-id=kamal] { --cloth:#7dc9bd; }
 .order [data-id=sabur] { --cloth:#b294ce; }
