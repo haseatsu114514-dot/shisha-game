@@ -63,6 +63,43 @@ function face(name, src) {
   ]);
 }
 
+// 両端のクラッカーと落ちてくる紙吹雪。発表時計から直接描くのでスキップ・中断時にも
+// 別のタイマーや乱数は不要。中央の顔には掛からないようにする。
+function confetti(canvas, seconds) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const colors = ["#ffef36", "#48ffeb", "#fffdf1", "#ff408b"];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.scale(2, 2);
+  for (let i = 0; i < 88; i++) {
+    const side = i % 2 ? -1 : 1;
+    const edge = side > 0 ? 0 : 390;
+    const t = seconds - (i % 7) * .018;
+    if (t < 0) continue;
+    const launch = i < 48;
+    // 一斉に跳ね上がる細片と、ゆっくりひるがえりながら降ってくる長いテープ。
+    const x = launch ? edge + side * t * (38 + i * 37 % 285)
+      : (i * 137 % 403) + Math.sin(t * 4 + i) * 28;
+    const y = launch ? 572 - (900 + i * 83 % 725) * t + 930 * t * t
+      : (t * (193 + i * 17 % 140) + i * 73) % 920 - 55;
+    if (y > 830 || x < -22 || x > 412) continue;
+    ctx.save();
+    const clearance = Math.max(0, (Math.abs(x - 195) - 132) / 32, (Math.abs(y - 315) - 108) / 28);
+    ctx.globalAlpha = Math.min(1, t * 6, clearance, Math.max(0, (y - 40) / 28));
+    ctx.translate(x, y);
+    ctx.rotate(i + t * (3 + i % 6));
+    const w = 3 + Math.abs(Math.sin(i + t * 6)) * 7;
+    const h = 9 + i % 5 * 3;
+    ctx.fillStyle = "#0c0814";
+    ctx.fillRect(-w / 2 - 1, -h / 2 + 1, w + 1, h + 1);
+    ctx.fillStyle = colors[(i + Math.floor(i / 4)) % colors.length];
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 /** isCurrent は章・再開位置の所有者を確認する。中断時は false を返す。 */
 export async function showVoteRoulette({
   contestants, winner, names = {}, title = "審査結果", resultLabel = "優勝",
@@ -129,8 +166,10 @@ export async function showVoteRoulette({
   const skip = el("button.vr-skip", { type: "button", text: "発表へ" });
   const lamps = Array.from({ length: 17 }, (_, i) => el("i", { style: { "--angle": `${(i - 8) * 6}deg` } }));
   const lineup = el("ul.vr-lineup", { "aria-label": "出場者" }, candidates);
+  const plate = el("div.vr-plate", [result]);
   const verdict = el("div.vr-verdict", { role: "status", "aria-live": "polite", "aria-atomic": "true" },
-    [caption, result]);
+    [plate, caption, el("i.vr-crown", { "aria-hidden": "true" })]);
+  const paper = mode === "full" ? el("canvas.vr-confetti", { width: 780, height: 1600 }) : null;
   const dialog = el("dialog.vote-roulette", {
     dataset: { test: "vote-roulette", phase: "intro", mode }, "aria-label": title,
   }, [el("section.vr-stage", [
@@ -142,7 +181,9 @@ export async function showVoteRoulette({
     ]),
     hostFigure,
     el("div.vr-podium", { "aria-hidden": "true" }, [
-      el("div.vr-burst"), el("i.vr-impact-lines"), el("i.vr-winner"), el("div.vr-photo", [hero]),
+      el("i.vr-rays"), el("div.vr-burst"), el("i.vr-impact-lines"), el("i.vr-winner"),
+      el("i.vr-streamer"), el("i.vr-streamer.vr-right"), el("div.vr-photo", [hero]),
+      paper, el("i.vr-glint"), el("i.vr-glint.vr-right"),
     ]),
     verdict,
     skip,
@@ -185,7 +226,7 @@ export async function showVoteRoulette({
     // 盤上と同じ顔が、そのまま優勝者の名前の左に付く。
     lineup.replaceChildren(candidates[target]);
     lineup.setAttribute("aria-hidden", "true");
-    verdict.prepend(lineup);
+    plate.prepend(lineup);
     hero.hidden = false;
     skip.hidden = true;
     audio?.silence();
@@ -240,6 +281,7 @@ export async function showVoteRoulette({
       if (phase === "hold" && elapsed >= cue.reveal - 320 && !releaseSilence) {
         releaseSilence = silenceBgm({ ui: true });
       }
+      if (phase === "result" && paper) confetti(paper, (elapsed - cue.result) / 1000);
       if (elapsed >= cue.end) { finish(true); return; }
       frame = requestAnimationFrame(update);
     }

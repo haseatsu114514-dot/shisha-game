@@ -24,10 +24,11 @@ const play = document.querySelector("#play");
 const controls = document.querySelector("fieldset");
 const error = document.querySelector("#error");
 const dots = document.querySelector(".dots");
-const coarse = dots.querySelector('[value="24"]');
+const faceFolders = { 24: "coarse/", 32: "", 64: "fine/" };
 
 function faceUrl(id) {
-  return `img/ui/vote-roulette/${coarse.checked ? "coarse/" : ""}${id}.png`;
+  const size = dots.querySelector(":checked").value;
+  return `img/ui/vote-roulette/${faceFolders[size]}${id}.png`;
 }
 
 async function preview() {
@@ -78,7 +79,8 @@ async function preview() {
     }
   });
   const params = new URLSearchParams(location.search);
-  if (params.get("dots") === "24") coarse.checked = true;
+  const size = params.get("dots");
+  if (Object.hasOwn(faceFolders, size)) dots.querySelector(`[value="${size}"]`).checked = true;
   lineup();
   const selected = params.get("winner");
   if (rounds[match.value].contestants.includes(selected)) winner.value = selected;

@@ -34,12 +34,13 @@
     #cast img { width: min(21vw, 90px); aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 4px var(--deep)); }
     fieldset { display: grid; gap: clamp(10px, 1.8dvh, 16px); padding: 0; margin: 0; border: 0; min-width: 0; }
     label { display: grid; font-size: 14px; font-weight: 700; gap: 4px; }
-    .dots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .dots label {
-      display: flex; align-items: center; justify-content: center; gap: .5em;
-      min-height: 44px; background: var(--deep); border: 2px solid #b9a9db; cursor: pointer;
+      grid-template-columns: auto auto; place-content: center; align-items: center; gap: 3px 5px;
+      min-height: 56px; line-height: 1.15; background: var(--deep); border: 2px solid #b9a9db; cursor: pointer;
     }
-    .dots input { width: 16px; height: 16px; margin: 0; accent-color: var(--deep); }
+    .dots input { width: 15px; height: 15px; margin: 0; accent-color: var(--deep); }
+    .dots b { grid-column: 1 / -1; text-align: center; font: italic 900 18px/1.1 sans-serif; }
     .dots label:has(:checked) { background: #45ffec; border-color: #45ffec; color: var(--deep); }
     .dots label:has(:focus-visible) { outline: 3px solid var(--lemon); outline-offset: 2px; }
     select, main button {
@@ -61,8 +62,9 @@
     <div id="cast"></div>
     <fieldset disabled>
       <div class="dots" role="radiogroup" aria-label="顔のドットの細かさ">
-        <label><input type="radio" name="dots" value="32" checked>標準 32×32</label>
-        <label><input type="radio" name="dots" value="24">粗め 24×24</label>
+        <label><input type="radio" name="dots" value="24">粗め<b>24×24</b></label>
+        <label><input type="radio" name="dots" value="32" checked>標準<b>32×32</b></label>
+        <label><input type="radio" name="dots" value="64">細かめ<b>64×64</b></label>
       </div>
       <label>対戦<select id="match"></select></label>
       <label>勝者<select id="winner"></select></label>

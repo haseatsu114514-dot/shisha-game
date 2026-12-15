@@ -569,7 +569,7 @@ dialog.vote-roulette {
 }
 @keyframes vr-lock { 38% { scale: 1.18; } 70% { scale: .95; } }
 
-/* 一拍目で画面を斜めに切り替え、二拍目で名前とドット顔を打ち込む。 */
+/* 立ち絵、優勝の大見出し、ドット顔付きの名前をブラスの三打に合わせる。 */
 .vr-podium, .vr-verdict { visibility: hidden; }
 .vr-podium {
   position: absolute; inset: 0; overflow: hidden; z-index: 4;
@@ -580,9 +580,12 @@ dialog.vote-roulette {
 .vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-podium,
 .vote-roulette[data-phase="result"] .vr-verdict { visibility: visible; }
 .vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-heading { z-index: 5; }
-.vr-burst, .vr-photo, .vr-impact-lines { position: absolute; inset: 0; }
-.vr-burst {
-  background: repeating-conic-gradient(from 15deg at 52% 42%, #10051a 0deg 4deg, transparent 4deg 9deg, #10051a 9deg 10deg, transparent 10deg 35deg);
+.vr-burst, .vr-photo, .vr-impact-lines, .vr-confetti { position: absolute; inset: 0; }
+.vr-rays {
+  position: absolute; top: 42%; left: 50%; translate: -50% -50%;
+  width: max(140cqw,140cqh); aspect-ratio: 1;
+  background: repeating-conic-gradient(from 15deg, #10051a 0deg 4deg, transparent 4deg 9deg,
+    #10051a 9deg 10deg, transparent 10deg 16deg, #bf50ff 16deg 18deg, transparent 18deg 35deg);
 }
 .vr-burst::before, .vr-burst::after {
   content: ""; position: absolute; inset: 7% -7% 6%;
@@ -595,7 +598,8 @@ dialog.vote-roulette {
 .vr-winner {
   position: absolute; top: max(6.3%,calc(env(safe-area-inset-top) + 4.5cqh)); left: 50%; translate: -50%; rotate: -8deg;
   width: calc(95 * var(--unit)); aspect-ratio: 388 / 124;
-  background: url("../img/ui/vote-roulette/winner.svg") center / contain no-repeat;
+  --winner: url("../img/ui/vote-roulette/winner.svg") center / contain no-repeat;
+  background: var(--winner);
 }
 .vr-photo { overflow: hidden; }
 .vr-hero {
@@ -616,30 +620,58 @@ dialog.vote-roulette {
   background: var(--vr-paper); clip-path: polygon(0 0,100% 56%,0 29%,0 53%,70% 67%,0 74%,0 89%,90% 77%,0 100%);
 }
 .vr-impact-lines::after { left: auto; right: -1%; top: 41%; transform: scaleX(-1) rotate(-17deg); }
-.vr-verdict {
-  position: absolute; z-index: 6; top: 70%; left: 50%; translate: -50%; rotate: -7deg;
-  width: calc(98 * var(--unit)); height: calc(26 * var(--unit));
-  display: flex; justify-content: flex-start; align-items: center; isolation: isolate;
+.vr-confetti { width: 100%; height: 100%; }
+.vr-streamer {
+  position: absolute; top: 29%; left: calc(-8 * var(--unit));
+  width: calc(18 * var(--unit)); aspect-ratio: 96/400;
+  background: url("../img/ui/vote-roulette/streamer.svg") center / contain no-repeat;
+  rotate: -13deg;
 }
-.vr-verdict::before, .vr-verdict::after {
+.vr-streamer.vr-right { top: 48%; left: auto; right: calc(-8 * var(--unit)); scale: -1 1; rotate: 12deg; }
+.vr-glint {
+  position: absolute; top: 23%; left: 12%; width: calc(14 * var(--unit)); aspect-ratio: 1;
+  background: var(--vr-paper); rotate: 10deg;
+  clip-path: polygon(50% 0,58% 37%,87% 21%,65% 44%,100% 50%,62% 56%,77% 78%,56% 63%,50% 100%,43% 63%,20% 79%,35% 56%,0 50%,37% 43%,22% 21%,44% 37%);
+}
+.vr-glint.vr-right { top: 46%; left: auto; right: 5%; width: calc(9 * var(--unit)); }
+.vr-verdict {
+  position: absolute; z-index: 6; top: 75%; left: 50%; translate: -50%; rotate: -6deg;
+  width: calc(98 * var(--unit)); height: calc(26 * var(--unit));
+}
+.vr-plate {
+  position: absolute; inset: 8% 0 -8%; display: flex; align-items: center; isolation: isolate;
+}
+.vr-plate::before, .vr-plate::after {
   content: ""; position: absolute; z-index: -1; left: -10%; right: -10%;
 }
-.vr-verdict::before {
+.vr-plate::before {
   inset-block: -12%; background: var(--vr-ink);
   clip-path: polygon(0 14%,30% 9%,16% 0,100% 7%,91% 28%,100% 22%,100% 93%,66% 88%,95% 96%,0 100%,6% 77%,0 82%);
 }
-.vr-verdict::after {
+.vr-plate::after {
   height: 17%; top: 103%; background: var(--checks),var(--vr-cyan); border-block: calc(1 * var(--unit)) solid var(--vr-ink);
 }
 .vr-result-label {
-  position: absolute; left: 9%; bottom: 97%; rotate: -5deg; transform: skew(-10deg);
-  color: var(--vr-lemon); font: 900 calc(14.4 * var(--unit))/1.1 var(--vr-display);
-  paint-order: stroke fill; -webkit-text-stroke: .13em var(--vr-ink);
-  filter: drop-shadow(-.05em .055em var(--vr-pink)) drop-shadow(-.06em .05em var(--vr-ink));
+  position: absolute; left: 18%; bottom: 94%; transform: skew(-11deg);
+  color: var(--vr-lemon); font: 900 calc(29 * var(--unit))/.98 var(--vr-display);
+  white-space: nowrap; letter-spacing: -.035em;
+  paint-order: stroke fill; -webkit-text-stroke: .126em var(--vr-ink);
+  filter: drop-shadow(-.042em .044em var(--vr-pink)) drop-shadow(-.045em .04em var(--vr-ink));
 }
-.vr-result-label::after { content: "!!"; color: var(--vr-paper); font: 1000 italic 1.12em/.8 Arial,sans-serif; }
+.vr-result-label::before {
+  content: ""; position: absolute; inset: -6% -20% -3% -27%; z-index: -1; background: var(--vr-ink);
+  clip-path: polygon(1% 62%,23% 53%,6% 15%,28% 35%,42% 2%,52% 29%,95% 0,81% 37%,99% 17%,88% 55%,99% 52%,73% 87%,92% 97%,33% 97%,0 91%,16% 76%);
+}
+.vr-result-label::after {
+  content: "!!"; display: inline-block; color: var(--vr-paper); transform: skew(-7deg) translateY(.025em);
+  font: 1000 1.12em/.8 Arial,sans-serif; letter-spacing: -.07em;
+}
+.vr-crown {
+  position: absolute; width: 21%; left: 2.3%; bottom: 161%; rotate: -19deg; aspect-ratio: 112/90;
+  background: url("../img/ui/vote-roulette/crown.svg") center / contain no-repeat;
+}
 .vr-verdict .vr-lineup {
-  position: relative; inset: auto; flex: 0 0 24%; margin-left: 1%; rotate: 7deg;
+  position: relative; inset: auto; flex: 0 0 24%; margin-left: 1%; rotate: 6deg;
 }
 .vr-verdict .vr-candidate { flex: auto; }
 .vr-verdict .vr-candidate-name { display: none; }
@@ -662,13 +694,62 @@ dialog.vote-roulette {
 }
 .vote-roulette[data-mode="full"]:is([data-phase="reveal"],[data-phase="result"]) {
   .vr-podium { animation: vr-slice .17s cubic-bezier(.1,.8,.4,1) both; }
+  .vr-rays { animation: vr-spin-rays 12s linear infinite; }
   .vr-photo { animation: vr-cut-in .39s cubic-bezier(.15,.77,.15,1) both; }
-  .vr-winner { animation: vr-stamp .24s .12s both; }
+  .vr-winner { animation: vr-stamp .24s .12s both, vr-cheer .34s .75s; }
   .vr-impact-lines { animation: vr-snap .34s .08s both; }
+  .vr-burst { animation: vr-boom .46s .75s both; }
+  .vr-streamer { animation: vr-unroll 2.95s .56s both; }
+  .vr-streamer.vr-right { animation-delay: .68s; }
+  .vr-glint { animation: vr-spark .92s .15s infinite both; }
+  .vr-glint.vr-right { animation-delay: .48s; }
 }
 .vote-roulette[data-mode="full"][data-phase="result"] {
-  .vr-verdict { animation: vr-tag .24s cubic-bezier(.12,.85,.25,1) both; }
-  .vr-result-label { animation: vr-stamp .22s .08s both; }
+  .vr-winner::after {
+    content: ""; position: absolute; inset: 0; mask: var(--winner);
+    background: linear-gradient(115deg,transparent 43%,#fffdf1 43% 48%,transparent 48% 49%,#fffdf1 49% 50%,transparent 50%) 100% 0 / 260% 100%;
+    animation: vr-shine .54s .75s both;
+  }
+  .vr-plate { animation: vr-tag .24s .19s cubic-bezier(.12,.85,.25,1) both; }
+  .vr-result-label { animation: vr-smash .33s both; }
+  .vr-crown { animation: vr-crown .45s .10s both; }
+  .vr-hero { animation: vr-kick .32s ease-out; transform-origin: 50% 25%; }
+}
+@keyframes vr-shine { to { background-position: 0 0; } }
+@keyframes vr-spin-rays { to { rotate: 1turn; } }
+@keyframes vr-unroll {
+  from { translate: 0 116%; }
+  19% { translate: 8% -55%; }
+  49% { translate: -6% -36%; }
+  74% { translate: 9% 3%; }
+  to { translate: -17% 61%; }
+}
+@keyframes vr-spark {
+  0%,100% { scale: .15; rotate: -20deg; }
+  38% { scale: 1.12; rotate: 19deg; }
+}
+@keyframes vr-boom {
+  0% { scale: .87; }
+  19% { scale: 1.66; filter: brightness(4); }
+  52% { scale: .97; }
+  80% { scale: 1.04; }
+}
+@keyframes vr-kick {
+  22% { transform: scale(1.08) translateY(.5%); }
+  45% { transform: translate(-.6%, -.6%); }
+  68% { transform: translate(.35%, .35%); }
+}
+@keyframes vr-cheer { 22% { transform: scale(1.12) rotate(3deg); } 56% { transform: scale(.97); } }
+@keyframes vr-smash {
+  0% { scale: 2.2; opacity: 0; }
+  30% { scale: .91; opacity: 1; }
+  56% { scale: 1.07; }
+  72% { scale: .98; }
+}
+@keyframes vr-crown {
+  from { translate: -90% -85%; scale: .2; rotate: -65deg; }
+  50% { translate: 5% 12%; scale: 1.18; rotate: -12deg; }
+  70% { translate: 0 -9%; scale: .96; }
 }
 @keyframes vr-impact { 45% { translate: 0 1.1cqh; } }
 @keyframes vr-run { to { background-position: calc(-6 * var(--unit)) 0; } }

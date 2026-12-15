@@ -137,46 +137,80 @@ def mechanism():
 
 def victory():
     cue = Cue(3.15)
-    banner = .75
-    # The portrait gets the first downbeat. Reserve the full ensemble and crash for the name.
-    for at, level in [(0, .82), (banner, 1.15)]:
-        cue.add(drum(.75, 73, level), at)
-        cue.add(drum(.30, 147, level*.58), at + .009)
-        cue.add(metal(1.1, 411, 3.7)*level*.47, at, pan=-.42)
-        t = clock(1.5)
-        cue.add(level*.42 * band(t, 3100, 14700) * np.exp(-3.5*t), at, pan=.44)
-    # D, ascending call, dominant, D6/9. Keep the melody above the crowd on small speakers.
-    for at, dur, notes, level in [(0, .32, [50,57,62,66,69], .27),
-                                  (.375, .15, [55,62,67,71], .23),
-                                  (.5625, .16, [57,64,67,73], .26),
-                                  (banner, 1.90, [50,57,62,66,69,74], .33)]:
+    banner, name = .75, 1.10
+
+    # The opening hit launches the portrait. Leave a breath before the much bigger title hit.
+    for at, level in [(0, .90), (banner, 1.22), (name, .85)]:
+        cue.add(drum(.64, 73, level), at)
+        cue.add(drum(.24, 147, level*.68), at + .006)
+        cue.add(metal(.84, 587, 5)*level*.40, at, pan=-.34)
+        t = clock(.96)
+        cue.add(level*.38 * band(t, 3400, 15000) * np.exp(-4*t), at, pan=.34)
+    # Triplet tom fill and reverse cymbal into two wide confetti pops.
+    t = clock(.33)
+    cue.add(.21*band(t, 2700, 12000)*(t/.33)**2, banner-.33)
+    for i, root in enumerate([196, 147, 110]):
+        cue.add(drum(.22, root, .56+.08*i), .375+.125*i, .33*(1-i))
+    for pan in [-.75, .75]:
+        t = clock(.52)
+        pop = .93*band(t, 220, 3200)*np.exp(-24*t) + .40*band(t, 2700, 12400)*np.exp(-7*t)
+        cue.add(pop, banner + (.022 if pan > 0 else 0), pan)
+    # A short, pitched snap marks the name separately from the title.
+    t = clock(.15)
+    cue.add(.52*wave(390+970*np.exp(-48*t))*np.exp(-32*t), name)
+    cue.add(.65*band(t, 1100, 8000)*np.exp(-56*t), name+.012)
+
+    # 160 bpm. Rising triplet pickup, two accents, a syncopated reply and a ringing D6/9.
+    # Keep the lead trumpet centered and the lower horns spread behind it.
+    for at, dur, chord, lead in [
+        (0, .32, [50,57,66], 74),
+        (.375, .105, [54,62], 69),
+        (.500, .105, [55,62], 71),
+        (.625, .085, [57,67], 73),
+        (banner, .30, [50,57,62,66,69], 74),
+        (name, .20, [54,62,69], 78),
+        (1.375, .10, [55,62,71], 79),
+        (1.50, .28, [57,64,73], 81),
+        (1.875, 1.07, [50,57,62,66,69], 74),
+    ]:
         t = clock(dur)
-        env = (1-np.exp(-t/.018))*np.minimum(1,(dur-t)/min(.68,dur*.4))**2
-        for i, midi in enumerate(notes):
+        env = (1-np.exp(-t/.011))*np.minimum(1,(dur-t)/min(.5,dur*.38))**2
+        for i, midi in enumerate([lead, *chord]):
             section = np.column_stack([brass(t, pitch(midi), side) for side in [0,1]])
-            cue.add(section * (env*level)[:,None], at + .004*i, .22*(-1)**i)
+            level, pan = (.51, 0) if i == 0 else (.28, .36*(-1)**i)
+            cue.add(section * (env*level)[:,None], at + .003*i, pan)
+    for at, root in [(1.375, 130), (1.50, 110), (1.875, 73)]:
+        cue.add(drum(.42, root, .69), at)
     for i, midi in enumerate([62, 69, 71, 76]):
-        t = clock(2)
+        t = clock(1.06)
         voices = np.column_stack([choir(t,pitch(midi)*2**(side*.004),side) for side in [-1,1]])
-        env = (1-np.exp(-5*t))*np.minimum(1, (2-t)/.68)**2
-        cue.add(voices * (env*.22)[:,None], banner+.01, .22*(i-1.5))
-    for at, root in [(.375, 165), (.5625, 136), (.65625, 105)]:
-        cue.add(drum(.26, root, .66), at)
-    # A stereo glissando follows the confetti. The last high D rings after the brass releases.
-    for i, midi in enumerate([74, 78, 81, 83, 86, 90, 93, 98]):
-        cue.add(.20*metal(.80, pitch(midi), 5), banner+.04+i*.067, -.60+i*.17)
-    for i, midi in enumerate([90, 93, 98]):
-        cue.add(.14*metal(1.1, pitch(midi), 4), 1.68+i*.118, .44-i*.44)
-    # Use the game's existing two mono applause takes as the left/right audience.
+        env = (1-np.exp(-7*t))*np.minimum(1, (1.06-t)/.43)**2
+        cue.add(voices * (env*.22)[:,None], 1.875, .22*(i-1.5))
+
+    # Gold glints run in opposite directions above the last two chords.
+    for at, pan in [(1.5, -.74), (2.05, .74)]:
+        for i, midi in enumerate([81, 86, 90, 93, 95, 98]):
+            t = clock(.72)
+            sparkle = wave(pitch(midi)*(1+.02*np.exp(-55*t))) + .32*metal(.72,pitch(midi),5)
+            cue.add(.15*sparkle*np.exp(-6*t), at + .066*i, pan*(1-.4*i))
+
+    # Use the game's two mono applause takes as the left/right audience. A small
+    # group of rising, wordless cheers breaks out behind the name.
     for take, pan in [(1, -.72), (2, .72)]:
         path = OUT.parent / f"crowd_applause_{take:02d}.mp3"
         pcm = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(path),
                                        "-ar", str(RATE), "-ac", "1", "-f", "f32le", "-"])
         t = clock(2.36)
         audience = np.frombuffer(pcm, "<f4", count=t.size)
-        env = np.minimum(1, t/.28) * np.minimum(1, (2.36-t)/.58)**2
-        cue.add(4.4*audience*env, banner+.04, pan)
-    cue.save("reveal", .70, .24)
+        env = np.minimum(1, t/.24) * np.minimum(1, (2.36-t)/.61)**2
+        cue.add(5.2*audience*env, banner+.04, pan)
+        for _ in range(12):
+            dur = rng.uniform(.39, .84)
+            t = clock(dur)
+            u = t/dur
+            freq = rng.uniform(235, 385)*(1+.83*np.sin(np.pi*u)**.68)
+            cue.add(.028*choir(t, freq, pan)*np.sin(np.pi*u), name+rng.uniform(0,.84), pan)
+    cue.save("reveal", .66, .24)
 
 
 if __name__ == "__main__":
