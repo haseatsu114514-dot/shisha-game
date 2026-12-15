@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Glass Canal</title>
+<defs>
+  <linearGradient id="air" x2="0" y2="1">
+    <stop stop-color="#f8fee9"/><stop offset="1" stop-color="#99ebe5"/>
+  </linearGradient>
+  <linearGradient id="water" x2="0" y2="1">
+    <stop stop-color="#7bd9c5"/><stop offset="1" stop-color="#01737b"/>
+  </linearGradient>
+  <pattern id="ripples" width="75" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)">
+    <path stroke="#fffdea" stroke-width="3" d="M4 2H32M31 9H46M53 5H68"/>
+  </pattern>
+  <g id="bridge">
+    <path d="M122 239V158H343V239H327A94 67 0 0 0 139 239" fill="#004f69"/>
+    <path d="M94 239V153H311V239H288A82 62 0 0 0 124 239" fill="#f3fbe5"/>
+    <path d="M94 162H311M103 157V143H308M114 143V157M128 143V157M142 143V157M156 143V157M170 143V157M184 143V157M198 143V157M212 143V157M226 143V157M240 143V157M254 143V157M268 143V157M282 143V157M296 143V157" fill="none" stroke="#004f69" stroke-width="2"/>
+    <path d="M-10 105L151 198V240H-10" fill="#00a1ad"/>
+    <path d="M-10 129L92 185V240H-10" fill="#007980"/>
+    <path d="M410 90L251 221V240H410" fill="#005574"/>
+    <path d="M410 105L279 215V241H410" fill="#00a1ad"/>
+    <path d="M410 169L311 221V241H410" fill="#e0f3ba"/>
+  </g>
+</defs>
+<rect width="400" height="400" fill="url(#air)"/>
+<use href="#bridge"/>
+<path d="M0 238H400V400H0Z" fill="url(#water)"/>
+<use href="#bridge" transform="translate(0 380) scale(1 -.58)" opacity=".47"/>
+<path d="M0 238H400V339H0Z" fill="url(#ripples)" opacity=".45"/>
+<path d="M130 232H247L222 251H156Z" fill="#fffdea"/>
+<path d="M136 234H237L231 239H141Z" fill="#004f69"/>
+<path d="M188 232V186L141 229ZM191 224V196L222 224Z" fill="#ff4c35"/>
+<path d="M132 253H236M156 259H254M196 266H226" stroke="#fffdea" stroke-width="3"/>
+<g font-family="Arial,sans-serif" font-weight="bold">
+  <text x="18" y="87" font-size="78" letter-spacing="-5" textLength="359" lengthAdjust="spacingAndGlyphs" fill="#004f69">Glass Canal</text>
+  <path d="M19 105H381" stroke="#004f69" stroke-width="2"/>
+  <text x="19" y="375" font-size="14" fill="#f3fbe5">SEAM / SCD-18</text>
+  <text x="380" y="375" text-anchor="end" font-size="14" fill="#f3fbe5">HOUSE • 118 BPM</text>
+</g>
+</svg>

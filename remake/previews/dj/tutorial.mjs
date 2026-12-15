@@ -104,7 +104,11 @@ function showRhythm(stage, player) {
 }
 
 export function createDjTutorial(stage, { player, onClose }) {
-  let removeExample;
+  let removeExample, pitchExample;
+  function showPitch() {
+    pitchExample = { deck: 1, error: .18 };
+    removeExample = () => { pitchExample = null; };
+  }
   const clear = () => { removeExample?.(); removeExample = null; };
   function showScratch() {
     const platter = stage.querySelector('.deck:is([data-role="scratch"],[data-role="empty"]) .platter') || stage.querySelector('#platter-a');
@@ -120,18 +124,19 @@ export function createDjTutorial(stage, { player, onClose }) {
       { target: '#play-a', onShow: clear, text: '左の▶で１曲目。下で光る１・２・３・４に合わせてリズムをとろう' },
       { target: '#play-b', text: '４、３、２、１、０で右の▶！　波形の金の旗と線が重なる瞬間が１拍目。少し早くても予約できるよ' },
       { target: '.xtrack', text: '光る枠を追いかけて、横のつまみをゆっくり右へ。２曲目に切り替わるよ' },
-      { target: '.channels', text: '拍がずれたら、光る「戻す」か「進める」を長押し。「拍がそろった！」で離して、つまみに戻ろう' },
-      { target: '.pads', text: '光ったら長押し、０で離そう。左は音がうねるフランジャー、右は音が響くエコーだよ' },
+      { target: '.channels', onShow: showPitch, text: 'ピッチは自動でBPMに合わせるよ。拍が早ければ戻し、遅ければ進めてね。「戻す」か「進める」を長押しして、金の点が中央に来たら離そう' },
+      { target: '.pads', onShow: clear, text: 'FXはいつでも使えるよ。半拍以上押して１拍目に離すと＋１点！　迷ったら合図を見て。光ったら長押し、０で離そう' },
       { target: '.scratch-example', onShow: showScratch,
         text: 'つないだら、空いた皿が金色に光るよ。前後にこすれば拍に乗って最大＋３点。見送っても減点なし！' },
       { target: () => stage.querySelector('#pick').hidden ? stage.querySelector('.heat') : stage.querySelector('#pick'), onShow: clear,
-        text: '聴き比べて選ぼう。リクエストで客を沸かせる？　チャレンジで次の入りに賭ける？' },
+        text: '２曲を聴き比べて、今夜のジャンルと勢いに合わせると最大30点。リクエストで熱を上げる？　チャレンジで加点を狙う？' },
     ],
     onClose: () => { clear(); onClose?.(); },
   });
   return {
     open: guide.open,
     get showing() { return guide.showing; },
+    get pitchExample() { return pitchExample; },
     destroy() { clear(); guide.destroy(); },
   };
 }

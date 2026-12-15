@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>After Hours</title>
+<defs>
+  <linearGradient id="dusk" x2="0" y2="1">
+    <stop stop-color="#29205e"/><stop offset=".43" stop-color="#a93c90"/><stop offset=".8" stop-color="#f87877"/><stop offset="1" stop-color="#ffbe92"/>
+  </linearGradient>
+  <linearGradient id="spill" x2="0" y2="1">
+    <stop stop-color="#cb477f"/><stop offset="1" stop-color="#140e2c"/>
+  </linearGradient>
+  <pattern id="windows" width="25" height="20" patternUnits="userSpaceOnUse">
+    <path d="M0 0H10V4H0Z" fill="#ff9383" opacity=".54"/>
+  </pattern>
+</defs>
+<rect width="400" height="400" fill="#140e2c"/>
+<path d="M36 42H364V276H36Z" fill="url(#dusk)"/>
+<circle cx="99" cy="161" r="22" fill="#ffefc2"/>
+<path d="M36 216H77V231H113V210H142V172H166V181H177V226H209V203H231V191H278V228H305V163H343V223H364V279H36Z" fill="#722f72"/>
+<path d="M36 216H77V231H113V210H142V172H166V181H177V226H209V203H231V191H278V228H305V163H343V223H364V279H36Z" fill="url(#windows)"/>
+<path d="M36 250H49V226H94V268H142V239H169V261H237V229H274V217H317V251H337V196H364V278H36Z" fill="#2e1b51"/>
+<path d="M36 285H364L400 357H0Z" fill="url(#spill)"/>
+<g fill="#140e2c">
+  <path d="M126 122H137V277H126ZM260 122H271V279H260ZM239 110H365V122H36V110Z"/>
+  <ellipse cx="200" cy="246" rx="75" ry="11"/>
+  <path d="M194 251H207L211 325H189ZM163 327L198 317 236 327 232 331H167Z"/>
+  <path d="M298 116H303V147H298Z"/>
+  <path d="M263 165Q297 111 337 165Z"/>
+  <path d="M206 208H234L231 239H209Z"/>
+  <path fill="#ef7582" d="M209 217H231L230 236H211Z"/>
+  <path d="M218 235L227 191H230L221 235Z"/>
+  <path d="M36 116L81 118Q61 218 77 269L20 285ZM364 116L335 118Q351 183 332 279L378 282Z"/>
+</g>
+<g fill="#ffd2ae" font-family="'Times New Roman',serif" font-style="italic">
+  <text x="200" y="96" text-anchor="middle" font-size="65" letter-spacing="-2" textLength="290" lengthAdjust="spacingAndGlyphs">After Hours</text>
+  <ellipse cx="300" cy="165" rx="32" ry="3"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="12" fill="#ee92ba" letter-spacing="1">
+  <text x="35" y="372">SEAM / SCD-23</text>
+  <text x="365" y="372" text-anchor="end">SYNTHWAVE • 116 BPM</text>
+</g>
+</svg>

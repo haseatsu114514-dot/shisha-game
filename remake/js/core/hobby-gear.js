@@ -35,7 +35,7 @@ export const HOBBY_GEAR = Object.freeze({
   }),
   gear_headphones: Object.freeze({
     id: "gear_headphones", name: "モニターヘッドホン", short: "ヘッドホン", price: 20000, venue: "club", chapterMin: 3,
-    effect: "▶の判定が前後¼拍広い（PERFECT の幅が1.5倍）",
+    effect: "▶の判定が前後¼拍広い（PERFECT の幅が1.5倍）※倍率は入門時",
     description: "ヨルが勧めるDJ用の密閉型ヘッドホン。次の曲を耳で先に聴けるので、▶を押す瞬間を合わせやすい。",
   }),
 });

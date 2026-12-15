@@ -395,11 +395,16 @@ summary::-webkit-details-marker { display:none }
 .result-card td:nth-child(6)::after { content:" COMBO"; font:700 2.7cqw var(--mono) }
 .rank { min-width:7cqw; font:bold italic 5cqw Arial }
 .advice { font-size:3.7cqw; margin:4cqw 0; text-wrap:balance }
-/* The longer sets show three transitions plus the personal best and a two-line tip. */
+/* The longer sets also show the personal best and a two-line tip. */
 .result-card:has(tbody tr:nth-child(3)) .result-head { padding-block:0 2cqw }
 .result-card:has(tbody tr:nth-child(3)) tbody { gap:1cqw }
 .result-card:has(tbody tr:nth-child(3)) tr { padding-block:1.35cqw }
 .result-card:has(tbody tr:nth-child(3)) .advice { margin-block:2.5cqw }
+#score-result:has(tbody tr:nth-child(4)) { padding:1cqw 3cqw; inset-block-start:0 }
+.result-card:has(tbody tr:nth-child(4)) tr { padding-block:.7cqw }
+.result-card:has(tbody tr:nth-child(4)) .result-total b { font-size:8.6cqw }
+.result-card:has(tbody tr:nth-child(4)) .result-head { padding-bottom:1cqw }
+.result-card:has(tbody tr:nth-child(4)) .advice { margin-block:1.4cqw; font-size:3.5cqw }
 .result-actions { display:flex; justify-content:center; gap:3cqw }
 .result-actions button { width:43cqw }
 #leave { color:#fff; background:#42394f }
@@ -428,3 +433,13 @@ summary::-webkit-details-marker { display:none }
 @media (orientation:landscape) and (pointer:coarse) {
   #dj-viewport::after { content:"スマホを縦にして遊んでください"; position:fixed; inset:0; z-index:120; display:grid; place-items:center; background:#0b0812; color:#ffda95 }
 }
+
+/* Keep the next energy target beside the two records at every width. */
+#pick-party { color:var(--ok); font-size:3.7cqw; margin-block:1.2cqw }
+.pick-genre { font-size:3.6cqw }
+.pick-fit,.result-breakdown { font-size:3.3cqw; color:var(--ok) }
+.pick-card { gap:.95cqw }
+.pick-art { width:86% }
+.pick-cards { margin-block:2.4cqw }
+.pick,#score-result:not(:empty) { overflow-y:auto; align-content:safe center; overscroll-behavior:contain }
+.pad-label.fx-feedback { color:var(--gold); font-size:3.05cqw }
