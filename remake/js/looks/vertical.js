@@ -17,7 +17,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { createFrame } from "./vertical/frame.js";
 import { installVerticalKeyboard } from "./vertical/keyboard.js";
 import { createAffinityNotices } from "./vertical/affinity-notice.js";
-import { refreshPortraits } from "../vn/engine.js";
+import { activeDialogueId, refreshPortraits } from "../vn/engine.js";
 import { createTalkScene } from "./vertical/talk.js";
 import { createMapScene } from "./vertical/map.js";
 import { createMenuScene } from "./vertical/menu.js";
@@ -28,6 +28,7 @@ import { createScrollCues } from "./vertical/scroll-cues.js";
 import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
 import { createCraftScene, craftOpen, benchDemoOpen } from "./vertical/craft.js";
+import { createHomeBreath } from "./vertical/home-breath.js";
 import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
 import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
@@ -162,11 +163,13 @@ function start() {
   let holdSince = 0, pressable = false, gap = false, noneSince = 0, hold = false, coverBlocked = false;
 
   let preparation = null;
+  const homeBreath = createHomeBreath(frame.picture);
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
   const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
   const offState = on("state-replaced", () => {
     affinity.clear();
+    homeBreath.clear();
     scenes.sheet.clearAffinity();
     wake();
   });
@@ -176,6 +179,7 @@ function start() {
     scene?.leave?.();
     frame.reset();
     sceneName = next || "";
+    if (next === "home") homeBreath.preload();
     scene = next ? scenes[next] : null;
     frame.root.dataset.scene = sceneName;
     frame.root.dataset.layout = scene?.layout || ""; // "full": 下画面を出さない場面（試作どおりのタイトルなど）
@@ -352,6 +356,9 @@ function start() {
       lastCueSync = now;
       scrollCues.sync(!!root.dataset.vtLoading || !!preparation || isCovering());
     }
+    if (activeDialogueId() === "home_shisha_night") {
+      homeBreath.sync(now, sceneName === "vn" && !root.dataset.vtLoading && !isCovering());
+    } else if (homeBreath.active) homeBreath.clear();
     const inLime = sceneName === "sheet" && scene.kind === "lime";
     const ready = (affinity.pending || inLime) && affinityReady();
     const placement = ready && affinity.pending && !inLime ? affinityPlacement() : null;
@@ -421,6 +428,7 @@ function start() {
     if (stopped) return;
     if (document.hidden) {
       cancelAnimationFrame(frameId); frameId = 0; clearTimeout(timer); timer = 0;
+      if (homeBreath.active) homeBreath.pause();
       affinity.sync(null);
       scenes.sheet.syncAffinity(false);
       return;
@@ -447,6 +455,7 @@ function start() {
       offState();
       offKeyboard();
       affinity.clear();
+      homeBreath.clear();
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);

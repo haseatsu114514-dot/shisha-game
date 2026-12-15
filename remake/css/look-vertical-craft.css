@@ -1523,7 +1523,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-water-pic.draining > .vtc-suction { left: auto; right: max(calc(0.8 * var(--u)), env(safe-area-inset-right, 0px)); }
 .vtc-suction-title { justify-self: start; padding: 2px 8px; border-radius: 5px; background: #201b25ed; color: #f0e5d5;
   font-size: max(14px, calc(1.6 * var(--u))); font-weight: 700; line-height: 1.2; }
-.vtc-suction-scale { height: var(--sc-h); display: grid; grid-template-rows: 1.25em minmax(0, 1fr) 1.25em; }
+.vtc-suction-scale { height: var(--sc-h); display: grid; grid-template-rows: max(21px, 1.25em) minmax(0, 1fr) max(21px, 1.25em); }
 .vtc-suction-bands { --band-progress: calc(var(--suction-pos, 0) * 3);
   position: relative; grid-row: 2; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); background: #1b1722f5; border-radius: 4px; }
 .vtc-suction-bands::before, .vtc-suction-bands::after { content: ""; position: absolute; left: -7px; right: -5px; height: 2px;
