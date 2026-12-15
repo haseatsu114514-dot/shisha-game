@@ -1154,9 +1154,18 @@ await suite(suiteName, async (runCheck) => {
     await badge.waitFor();
     assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
     const checkPosition = async () => {
+      // 端末サイズの切り替え前後の座標を混ぜない。外枠が新しい寸法になってから同じフレームで測る。
+      await page.waitForFunction(({ width, height }) => {
+        const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
+        return visualViewport.width === width && visualViewport.height === height
+          && shell?.width === width && shell.height === height;
+      }, page.viewportSize());
       const type = page.locator(".vt-map-place .vt-dest-type");
       assert.equal(await type.innerText(), "シーシャ屋");
-      const box = await badge.boundingBox(), label = await type.boundingBox();
+      const [box, label] = await badge.evaluate(button => [
+        button.getBoundingClientRect().toJSON(),
+        button.closest(".vt-battle-pair").querySelector(".vt-dest-type").getBoundingClientRect().toJSON(),
+      ]);
       const gap = box.x - label.x - label.width;
       assert(box.height >= 48 && box.x + box.width <= page.viewportSize().width, "VS fits with a full tap target");
       assert(gap > 0 && gap < 12 && Math.abs(box.y + box.height / 2 - label.y - label.height / 2) < 1, "VS right next to the shop type");
