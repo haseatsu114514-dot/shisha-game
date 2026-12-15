@@ -1,3 +1,4 @@
+import { renderEdm } from './edm.mjs';
 import { createSet, resumeMix, playDeck, pauseMix, beatAt, gains, lowCutDb, mod, clamp, PHRASE, updateSet, chooseTrack, nudgeDeck, cancelReserve, scratchRemaining } from './model.mjs';
 import { TRACKS, SETS, buildBufferTrackData, previewBeat } from './tracks.mjs';
 import { FEEL } from './feel.mjs';
@@ -14,11 +15,12 @@ async function decodeTrack(context, key, url, signal, priority) {
 
 async function loadDeck(context, key, signal) {
   const cfg = TRACKS[key];
-  const buffer = await decodeTrack(context, key, new URL('../../../assets/audio/dj/' + cfg.file, import.meta.url), signal, 'high');
+  const buffer = cfg.synth ? await renderEdm(context, cfg, signal) : await decodeTrack(context, key, new URL('../../../assets/audio/dj/' + cfg.file, import.meta.url), signal, 'high');
   return { ...await buildBufferTrackData(buffer, cfg, signal), buffer, trimDb: cfg.trimDb };
 }
 
 export function loadClip(context, key, signal, priority) {
+  if (TRACKS[key]?.synth) return renderEdm(context, TRACKS[key], signal, true);
   return decodeTrack(context, key, new URL(`./clips/${key}.flac`, import.meta.url), signal, priority);
 }
 

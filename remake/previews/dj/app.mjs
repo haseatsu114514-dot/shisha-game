@@ -227,6 +227,7 @@ const FEEL_OF = {
   boogie:'踊れるディスコ', electroSwing:'跳ねるジャズ', dawnOfHope:'夜明けのテクノ',
   glassCanal:'水面を揺らすコード', ironPulse:'硬いキックと低音', rollerRink:'弾むディスコベース',
   solarTide:'突き抜けるシンセ', sideStreet:'跳ねるブレイクビーツ', afterHours:'穏やかな夜の余韻',
+  coastLight:'海辺のプラック', highWire:'駆け上がるリード', prismRush:'重いドロップ',
   skyTrance:'空に広がるトランス', keepMovin:'軽快なダンスビート',
 };
 function renderPick(select) {

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+<title>Coast Light</title>
+<rect width="500" height="500" fill="#ffecd3"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#103e59">
+<circle cx="340" cy="204" r="132" fill="#ff6438"/>
+<path fill="#007e87" d="M0 235H500V451H0Z"/>
+<path fill="#103e59" d="M0 180 68 192 139 246 208 264H0Z"/>
+<path fill="#ffecd3" d="M61 191 69 88H88L96 202Z"/>
+<path d="M63 111H91L93 135H62ZM65 84V65L79 55 92 65V84Z"/>
+<path fill="#ffcf56" d="M93 67 490 1V121L93 82Z"/>
+<rect x="250" y="239" width="178" height="8" fill="#ffcf56"/>
+<rect x="244.99278560455562" y="251" width="170" height="7.7" fill="#ffcf56"/>
+<rect x="273.2780376287977" y="263" width="162" height="7.4" fill="#ffcf56"/>
+<rect x="245.0926060005322" y="275" width="154" height="7.1" fill="#ffcf56"/>
+<rect x="279.4002851453804" y="287" width="146" height="6.8" fill="#ffcf56"/>
+<rect x="264.1778294860166" y="299" width="138" height="6.5" fill="#ffcf56"/>
+<rect x="270.475280849685" y="311" width="130" height="6.2" fill="#ffcf56"/>
+<rect x="289.8007993602882" y="323" width="122" height="5.9" fill="#ffcf56"/>
+<rect x="265.50820252697787" y="335" width="114" height="5.6" fill="#ffcf56"/>
+<rect x="302.17258855937524" y="347" width="106" height="5.300000000000001" fill="#ffcf56"/>
+<rect x="279.059851732931" y="359" width="98" height="5" fill="#ffcf56"/>
+<rect x="296.3840916250602" y="371" width="90" height="4.7" fill="#ffcf56"/>
+<rect x="304.8962519014408" y="383" width="82" height="4.4" fill="#ffcf56"/>
+<rect x="287.91848546235" y="395" width="74" height="4.1" fill="#ffcf56"/>
+<rect x="322.9888139503823" y="407" width="66" height="3.8" fill="#ffcf56"/>
+<rect x="295.2650872375671" y="419" width="58" height="3.5" fill="#ffcf56"/>
+<rect x="322.0045460117566" y="431" width="50" height="3.2" fill="#ffcf56"/>
+<text x="12" y="369" font-size="116" font-weight="900" letter-spacing="-7" fill="#fff6df">Coast</text>
+<text x="19" y="435" font-family="Georgia,serif" font-size="84" font-style="italic" fill="#fff6df">Light</text>
+<g font-size="15" font-weight="700" letter-spacing="2">
+<text x="21" y="481">SEAM / SCD.24</text><text text-anchor="end" x="479" y="481">EDM · 124 BPM</text>
+</g></g></svg>
