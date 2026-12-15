@@ -88,6 +88,14 @@ assert.match(t, /少し熱いです/);
 assert.doesNotMatch(t, /熱くはないです/);
 assert.match(text(adjustmentLines(adj, { careHistory: [care(1, { under: true })] })), /まだ少し薄い/);
 
+// 炭の判断がどちらでも、甘さの話を認めた直後に綾取が本音を漏らす。
+for (const coals of [0, 1]) {
+  const lines = resultLines(res, { careHistory: [care(coals), care(0)] });
+  const recap = lines.findIndex(line => line.id === "ch3_heat_recap");
+  assert(recap >= 0);
+  assert.equal(lines[recap + 1].text, "嘘だったら、無視できたのにね");
+}
+
 // 決着: 一度でも替えたら「炭は動かなかった」を言わない
 for (const history of [[care(1), care(0)], [care(0), care(3)]]) {
   t = text(resultLines(res, { careHistory: history }));

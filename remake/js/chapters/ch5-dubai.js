@@ -33,7 +33,7 @@ import { reflectAt } from "../daily/reflection.js";
 import { openingStatus, MOSQUE_VISITING_HOURS } from "../daily/spot-hours.js";
 import { consultLessons } from "../core/growth.js";
 import { finaleAtVisit, playFinale } from "../daily/bonds.js";
-import { SHEIKH_BOND_IDS, TAIYO_BOND_IDS, nextDubaiBondStory, recordDubaiBondRead, recordSheikhBondLetter, sheikhBondLetterDue } from "./dubai-bonds.js";
+import { SHEIKH_BOND_IDS, TAIYO_BOND_IDS, nextDubaiBondStory, recordDubaiBondRead, recordSheikhBondLetter, sheikhBondLetterDue, sheikhReplyDue } from "./dubai-bonds.js";
 import { chainStageAt } from "./visit-chains.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { CREEK_SCENES, CREEK_SPOT_IDS, CREEK_TURN, creekSpotScenes } from "./ch4-dubai-local.js";
@@ -102,8 +102,11 @@ export const inDubai = (value = state) => value?.flags?._ch2_region === DUBAI;
 // 2026-11-07 オーナー決定（「第4章のラクダレース／砂丘を飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる（完全な締め出しにはしない）」
 // 「ノールの告白は第5章でも可能にする」）で、#2708 の「第4章で遊んだ人だけ」をやめた。第4章で走っていない人は Dr.fookah の店先で
 // ファーリスと出会い（会い直し）、ヌールに会っていない人はカフェ・オアシスで出会う（どちらも第5章の場面。大会・宿の頃の話はしない）。
-// 第5章で最初に行った日だけ、再会の場面を読む（新着の印も、その一度だけ出す）。
+// 第5章の再会と、その後のレース場への再訪で一度ずつ読む。
 const CAMEL_AGAIN = Object.freeze({ scene: "ch5_dubai_camel_again", flag: "_ch5_dubai_camel_again" });
+const CAMEL_PHOTO = Object.freeze({ scene: "ch5_dubai_camel_photo", flag: "_ch5_dubai_camel_photo" });
+const camelPhotoDue = value => value.flags?.[CAMEL_AGAIN.flag] && !value.flags[CAMEL_PHOTO.flag]
+  && camelRaceRecord(value).stage === CAMEL_STAGES.unlocked;
 // 空港・カフェ・表のデスクのどこで会っても砂丘前の再会を重ねない。旧保存は空港の既読も見る。
 const DUNES_AGAIN = Object.freeze({ scene: "ch5_dubai_dunes_again", flag: "_ch5_dubai_dunes_again" });
 const metNoorAgain = value => !!(value.flags?.[DUNES_AGAIN.flag] || value.flags?.[noorLoverReadFlag("welcome")]);
@@ -130,7 +133,7 @@ export function chapterFiveDubaiLeisureSpots(value = state) {
       const noorTalk = entry.id === CH5_NOOR_DESK_ID || entry.id === DESERT_SPOT_IDS.desk;
       const chain = noorTalk && desertCafeVisit(value, value.day)?.kind === "talk" && chainStageAt(value, CH5_NOOR_DESK_ID);
       const after = noorTalk && bondAfterNext(value, DESERT_GUIDE)?.kind === "story";
-      const reunion = entry.id === CAMEL_DAILY_SPOT_ID ? !value.flags?.[CAMEL_AGAIN.flag]
+      const reunion = entry.id === CAMEL_DAILY_SPOT_ID ? !value.flags?.[CAMEL_AGAIN.flag] || camelPhotoDue(value)
         : entry.id !== CH5_NOOR_DESK_ID && !metNoorAgain(value) && !value.flags?._story_shuraba_unresolved;
       return !entry.unavailable && (chain || reunion || after) ? Object.freeze({ ...entry, hasNew: () => true }) : entry;
     });
@@ -150,7 +153,7 @@ export function chapterFiveDubaiRoamerSpots() {
 
 const SCENES = DUBAI_SPOTS.flatMap(entry => entry.talks || [])
   .concat(["ch5_dubai_letter", ...DUBAI_LETTER_AGAIN, "ch5_dubai_go", "ch5_dubai_leave", "ch5_dubai_back", "ch5_dubai_arrival", ...REST_SCENES,
-    CAMEL_AGAIN.scene, DUNES_AGAIN.scene, CH5_CAMEL_MEET.scene, NOOR_CAFE_AGAIN, ...Object.values(CH5_NOOR_SCENES),
+    CAMEL_AGAIN.scene, CAMEL_PHOTO.scene, DUNES_AGAIN.scene, CH5_CAMEL_MEET.scene, NOOR_CAFE_AGAIN, ...Object.values(CH5_NOOR_SCENES),
     ...Object.values(NOOR_LOVER_SCENES), "ch5_noor_dunes_cheese", "ch5_noor_dunes_honey",
     ...CH5_NOOR_CAFE_CHATS, ...CH5_NOOR_DESK_CHATS]);
 const CH4_SCENES = ["ch4_creek_walk_day", "ch4_creek_walk_night"];
@@ -373,6 +376,9 @@ async function goToDubai(owner, holdSaveUntilActionEnds) {
   // 第5章で初めて着いた日は、シェイクに迎えられて客間へ案内される。
   if (!state.flags[GUEST_FLAG]) {
     if (await read("ch5_dubai_arrival", RESIDENCE_BG, owner)) { state.flags[GUEST_FLAG] = true; markMet("sheikh"); save(); }
+  } else {
+    const reply = sheikhReplyDue(state);
+    if (reply && await read(reply, RESIDENCE_BG, owner)) { recordDubaiBondRead(state, reply); save(); }
   }
   return { used: true, exerted: false };
 }
@@ -430,7 +436,7 @@ async function visitCamelTrack(owner) {
   if (state !== owner) return unused;
   const result = await keepDailyHud(() => race.visitCamelRace({
     read: id => readCamelScene(id, owner),
-    replayIntro: !owner.flags[CAMEL_AGAIN.flag],
+    replayIntro: !owner.flags[CAMEL_AGAIN.flag] || camelPhotoDue(owner),
     isCurrent: () => state === owner,
     beforeRace: () => showHud(false),
   }));
@@ -444,16 +450,17 @@ async function meetFarisAtShop(owner) {
   let done = false;
   try { done = await read(CH5_CAMEL_MEET.scene, camelSceneBg(CAMEL_SCENES.meet), owner); } finally { delete owner.flags[CH5_CAMEL_KNOWN]; }
   if (!done || !advanceChapterFiveCamelMeet(owner)) return unused;
-  owner.flags[CAMEL_AGAIN.flag] = true; // 第5章で会い直したので、レース場の前の再会（日本に帰ったんじゃ…）は読まない
+  owner.flags[CAMEL_AGAIN.flag] = true; // 店先で会い直したので、レース場で再会を繰り返さない
   save();
   toast("明日の昼から、ラクダレース場へ行ける", { kind: "good" });
   return unused;
 }
 
 async function readCamelScene(id, owner) {
-  const reunion = id === CAMEL_SCENES.replay && !state.flags[CAMEL_AGAIN.flag];
-  if (!await read(reunion ? CAMEL_AGAIN.scene : id, camelSceneBg(id), owner)) return false;
-  if (reunion) { state.flags[CAMEL_AGAIN.flag] = true; save(); }
+  const extra = id !== CAMEL_SCENES.replay ? null : !owner.flags[CAMEL_AGAIN.flag] ? CAMEL_AGAIN
+    : camelPhotoDue(owner) ? CAMEL_PHOTO : null;
+  if (!await read(extra?.scene ?? id, camelSceneBg(id), owner)) return false;
+  if (extra) { owner.flags[extra.flag] = true; save(); }
   return true;
 }
 

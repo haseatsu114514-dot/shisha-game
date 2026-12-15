@@ -28,7 +28,7 @@ import { CITY_SHOP } from "./ch2-outings.js";
 import { returnCityHome, travelToLocalInvitation } from "./ch2-commute.js";
 import { cityRegularSpots, visitCityRegular } from "./ch2-preparation.js";
 import { TOKYO, TOKYO_SPOTS, TO_TOKYO_SPOT, performTokyoSpot, inTokyo, tokyoNight, tokyoWakeBackground, chapterFiveMukaiShift,
-  chapterFiveTokyoPin, tokyoSpotsNow, preloadTokyoScenes } from "./ch5-tokyo.js";
+  chapterFiveTokyoPin, tokyoSpotsNow, preloadTokyoScenes, tokyoBreakfast } from "./ch5-tokyo.js";
 import { DUBAI, DUBAI_SPOTS, TO_DUBAI_SPOT, performDubaiSpot, inDubai, dubaiNight, dubaiWakeBackground, chapterFiveDubaiPin,
   chapterFiveDubaiLeisureSpots, chapterFiveDubaiLeisureById, preloadNoorScenes, dubaiBondHasNew, chapterFiveDubaiRoamerSpots } from "./ch5-dubai.js";
 import { chapterFiveShops, chapterFiveCityShops, chapterFiveShopById, chapterFiveShopHasNew, performChapterFiveShop, chapterFiveShowroom,
@@ -128,6 +128,7 @@ export function chapterFiveDailyDefinition(io) {
     limeMapKey: () => state.flags[CATERING_FLAG]?.offer,
     // 出張シーシャの依頼（スミさんのLIME）と、期限の過ぎた依頼の片付け
     morningLime: () => deliverCateringMorning(),
+    morningDeparture: tokyoBreakfast,
     // 店めぐり帳: 行き先の行動を終えたら判子（帳面の店だけ）。帳面は右上の LIME の一番上の行から開く
     afterSpot: spot => { noteShopStamp(spot); settleCateringWork({ throughDay: state.day, throughSlot: state.slot }); },
     withLovers: () => cateringBusyContacts(), // 朝の配信除外だけ。同行者や恋愛状態は変更しない

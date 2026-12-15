@@ -86,6 +86,14 @@
       ]
     },
     {
+      "dialogue_id": "axe_arrival_big_name",
+      "lines": [
+        { "speaker": "", "face": "", "text": "黒板の端に、ひときわ大きな字で「はじ」とある。" },
+        { "speaker": "hajime", "face": "surprise", "text": "マキさん、俺の「め」は？" },
+        { "speaker": "maki", "face": "smile", "text": "悪いね、はじめ。今日から「め」は隣の板だ" }
+      ]
+    },
+    {
       "dialogue_id": "axe_arrival_grip",
       "lines": [
         { "speaker": "", "face": "", "text": "入口で頭を下げると、マキさんが自分の手のひらを見せてきた。" },
@@ -375,6 +383,16 @@
         { "speaker": "sai", "face": "smile", "text": "ええ。どんな夜に合う本か、一言だけ添えるんです" },
         { "speaker": "hajime", "face": "normal", "text": "（おすすめの一言、か。メニューの横に書くやつだ）" },
         { "speaker": "sai", "face": "normal", "text": "棚はあちらです。気になる表紙があれば、お声がけください" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_arrival_new_shoes",
+      "lines": [
+        { "speaker": "sai", "face": "smile", "text": "こんばんは、部長。月夜の郵便屋さんが、お二人そろってますよ" },
+        { "speaker": "", "face": "", "text": "常連の一人が、椅子に座ったまま片足を伸ばした。" },
+        { "speaker": "regulara", "face": "normal", "text": "替えてきたぞ、靴" },
+        { "speaker": "regularb", "face": "normal", "text": "……お前、玄関からずっと足上げて歩いてたろ" },
+        { "speaker": "", "face": "", "text": "もう片方の靴も、卓の下から出てきた。" }
       ]
     },
     {

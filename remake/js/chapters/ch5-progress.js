@@ -812,6 +812,8 @@ export function chapterFiveRelationshipDialogue(value, source) {
     let lines = source.lines;
     if (Number.isInteger(value.flags?._ch5_noor_calls?.ch5_noor_call_morning)) lines = after(lines, "noor_wait_together", source.branches.morning_call);
     if (firstDate("noor")) lines = after(lines, "noor_trace_grain", source.branches.seven_two);
+    // 「黙った時だけ、それで呼んで」と約束したデートの読了が必要。絆Lvや別のLv4会話では代用しない。
+    if (value.loverEventsSeen?.includes("lover_noor_lv4")) lines = after(lines, "noor_take_hand", source.branches.quiet_name);
     return lines === source.lines ? source : { ...source, lines };
   }
   if (id === CH5_POST_ENDING.pending && Array.isArray(value.flags?.[PARTY_CONFLICT_FLAG])) {

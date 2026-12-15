@@ -1561,6 +1561,37 @@
       ]
     },
     {
+      "dialogue_id": "ch5_kumicho_usual",
+      "comment": "侠煙堂の第5章初来店。若い男が一台を焦がした回（ch2_kumicho_fifth）を読んでいれば、神崎の後日談に続けて一度だけ。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店の奥から、前に一台を焦がしたスーツの若い男が出てきた。神崎さんが俺の隣に腰を下ろす。"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "normal",
+          "text": "おう。いつもの、頼むぜ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "若い男が、神崎さんの道具に手を伸ばした。"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "smile",
+          "text": "お前のだよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "若い男は黙って、自分の道具に持ち替えた。"
+        }
+      ]
+    },
+    {
       "dialogue_id": "ch2_kumicho_after_ch2_firstshop",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_ryuji_shop.png"

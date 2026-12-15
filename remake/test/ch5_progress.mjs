@@ -57,6 +57,11 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   assert.match(script({ loverEventsSeen: ["lover_noor_lv1"], flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } }, noor),
     /パンを焼いて[\s\S]*二人の時計が一緒だね[\s\S]*……五、六、七、二/, "both the morning call and the first date");
   assert.doesNotMatch(script({ loverEventsSeen: ["lover_tsumugi_lv1"] }, noor), /五、六、七、二/, "another person's record does not count");
+  const namePromise = { loverEventsSeen: ["lover_noor_lv1", "lover_noor_lv4"], flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } };
+  assert.match(script(structuredClone(namePromise), noor),
+    /何回も来るから[\s\S]*パンを焼いて[\s\S]*五、六、七、二[\s\S]*俺の手を握った。[\s\S]*\n……ヌール\n[\s\S]*ちょっと、黙ってみた$/);
+  assert.doesNotMatch(script({ loveLevel: { noor: 5 }, loverEventsSeen: ["lover_noor_lv4_b", "lover_tsumugi_lv4"] }, noor), /黙ってみた/);
+  assert.doesNotMatch(script({}, noor), /黙ってみた/, "the first reading and older saves retain the original closing line");
   assert.deepEqual([CH5_SCENE_BG.epilogue_rio, CH5_SCENE_BG.epilogue_mashiro, CH5_SCENE_BG.epilogue_hiyori,
     CH5_SCENE_BG.epilogue_samechan], ["bg_fookah_showroom", "bg_mukai_shop_day", "bg_home_night", "bg_shishark"]);
 }

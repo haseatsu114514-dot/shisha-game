@@ -1631,6 +1631,13 @@
       },
       "lines": [
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_spot_seen_cafe_master_quiz",
+          "next_true": "honey_check",
+          "next_false": ""
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "いつものラテに、今日は焼き菓子を付けた。"
@@ -1660,7 +1667,39 @@
           "face": "",
           "text": "皿に落ちたかけらまで、指で集めて食べた。"
         }
-      ]
+      ],
+      "branches": {
+        "honey_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_spot_follow_cafe_master_quiz",
+            "next_true": "",
+            "next_false": "honey"
+          }
+        ],
+        "honey": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "マスターが蜂蜜の瓶を出した。二人で開けた、あの瓶だ。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "思わず腕まくりをしたところで、蓋がすっと回った。"
+          },
+          {
+            "speaker": "master_cafe",
+            "face": "",
+            "text": "前回の我々に、感謝ですね"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_spot_follow_cafe_master_quiz"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "cafe_terrace",
@@ -1839,6 +1878,13 @@
       },
       "lines": [
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_spot_seen_choizap_oldman",
+          "next_true": "earphones_check",
+          "next_false": ""
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ランニングマシンの画面に、見慣れないボタン。「景色モード」。"
@@ -1868,7 +1914,34 @@
           "face": "",
           "text": "海が見えなくなるまで走って、マシンを降りた。"
         }
-      ]
+      ],
+      "branches": {
+        "earphones_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_spot_follow_choizap_oldman",
+            "next_true": "",
+            "next_false": "earphones"
+          }
+        ],
+        "earphones": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "前にイヤホンを探していた常連さんが、俺に気づいて両耳を指さした。"
+          },
+          {
+            "speaker": "old_man",
+            "face": "",
+            "text": "今日は両方ある。歩く理由がなくて困ったよ"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_spot_follow_choizap_oldman"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "choizap_dumbbell",
@@ -3001,6 +3074,16 @@
           "speaker": "staff_choizap",
           "face": "",
           "text": "昨日入った新人が詰めても、常連さんは気づきませんでした"
+        },
+        {
+          "speaker": "staff_choizap",
+          "face": "",
+          "text": "……私です。昨日の新人"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "計量器の前で、スタッフがやっと肩の力を抜いた。"
         },
         {
           "speaker": "hajime",
