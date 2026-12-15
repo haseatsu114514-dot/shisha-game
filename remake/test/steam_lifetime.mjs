@@ -156,6 +156,34 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
   assert(Math.abs(frames.at(-1).time - 20) < .051);
 });
 
+test('laser cue, extending tip and retraction use the live hitbox through the whole wave', async () => {
+  let warned = false, first;
+  const heights = [];
+  const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 1, steamSeconds: 600 },
+    onDraw(time, bullets, warning) {
+      if (!bullets) return;
+      if (warning?.line === 'laser' && time < warning.due) {
+        warned = true;
+        assert(!bullets.some(b => b.beam));
+      }
+      first ??= bullets.find(b => b.beam);
+      if (!first || !bullets.includes(first)) return;
+      assert(warned);
+      const { beam, node, h: length, x, y } = first;
+      assert.equal(y, 0);
+      assert.equal(node.style.height, `${beam.h}px`);
+      assert.equal(node.style.transform, `translate3d(${x}px,${length - beam.h}px,0)`);
+      heights.push(length);
+    } });
+  await h.startCountdown(); h.countdown.resolve(); await flush();
+  for (let i = 0; h.frames.size && i < 410; i++) h.advanceFrame(50);
+  assert(first);
+  const peak = heights.indexOf(first.beam.h), last = heights.lastIndexOf(first.beam.h);
+  assert(peak >= 5 && last > peak && heights.length - last >= 3);
+  for (let i = 1; i <= peak; i++) assert(heights[i] > heights[i - 1]);
+  for (let i = last + 1; i < heights.length; i++) assert(heights[i] < heights[i - 1]);
+});
+
 test('only sustained slow frames reduce decorative effects while the wave continues', async () => {
   let light = false, visible = false;
   const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 5, steamSeconds: 600 },

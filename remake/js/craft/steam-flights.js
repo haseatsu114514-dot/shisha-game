@@ -19,7 +19,35 @@ export function groupWaveShots(shots) {
   return shots;
 }
 
+// 章別の弾は前半に加速する。平均を元の速度に合わせ、星座の芯と輪郭を予定の拍で揃える。
+export function launchMotion(body, speed, distance) {
+  body.speed = speed;
+  body.ramp = distance / speed;
+  body.gain = Math.min(.38, 285 / speed - 1);
+  body.age = 0;
+}
+
+// 速度の積分を区間の両端で引く。フレームの途中で加速が終わっても進む距離は同じ。
+export function flightStep(body, dt) {
+  if (!body.ramp) return dt;
+  const { age, ramp, gain } = body;
+  body.age += dt;
+  const start = Math.max(0, ramp - age), end = Math.max(0, ramp - body.age);
+  body.currentSpeed = body.speed * (1 + gain - 2 * gain * end / ramp);
+  return dt * (1 + gain) - gain * (start - end) * (start + end) / ramp;
+}
+
+// 上端は固定。伸長・保持・引き戻しを描画と接触判定で共有する。
+export function laserLength(shot, age) {
+  const { h, grow, hold, retract } = shot;
+  if (age <= 0 || age >= grow + hold + retract) return 0;
+  if (age < grow) return h * age / grow;
+  if (age <= grow + hold) return h;
+  return h * (1 - (age - grow - hold) / retract);
+}
+
 export function advanceFlight(flight, dt) {
+  dt = flightStep(flight, dt);
   flight.x += flight.vx * dt;
   flight.y += flight.vy * dt;
 }
@@ -33,7 +61,9 @@ export function syncBloom(wave, time, dt, speedFactor) {
   wave.lag = (wave.lag || 0) + overlap * (1 - speedFactor);
   if (time < second) return;
   for (const shot of wave.shots) {
-    if (shot.delay) shot.y -= Math.sin(shot.angle) * shot.speed * wave.lag;
+    if (!shot.delay) continue;
+    shot.backstep = shot.speed * wave.lag;
+    shot.y -= Math.sin(shot.angle) * shot.backstep;
   }
   wave.lag = 0;
 }

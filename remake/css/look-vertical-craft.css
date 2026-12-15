@@ -1292,7 +1292,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -8px;
+  bottom: 0;
   translate: -50% 0;
   width: 25px;
   height: 32px;

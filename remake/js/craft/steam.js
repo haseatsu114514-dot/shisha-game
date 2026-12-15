@@ -25,7 +25,7 @@ import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildCrystalCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
 import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
 import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair } from "./steam-patterns.js";
-import { groupWaveShots, advanceFlight, syncBloom } from "./steam-flights.js";
+import { groupWaveShots, advanceFlight, syncBloom, launchMotion, flightStep, laserLength } from "./steam-flights.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -458,6 +458,11 @@ export async function runSteamDodge(cs) {
       setText(slashCount, `×${wordsCut}`);
     }
   };
+  const pressAction = (button, strong) => {
+    if (!portrait || reduceMotion) return;
+    button.animate?.([{ scale: ".9" }, { scale: strong ? "1.08" : "1.02", offset: .48 }, { scale: "1" }],
+      { duration: strong ? 230 : 150, easing: "ease-out" });
+  };
   const refresh = () => {
     if (!running || refreshes === 0) return;
     refreshes--; refreshesUsed++; refreshReadyAt = time + REFRESH_RECHARGE_SECONDS;
@@ -466,7 +471,8 @@ export async function runSteamDodge(cs) {
     const radius = festa ? Infinity : halfLastRefresh(stock) && refreshes === 0
       ? (Number.isFinite(effect.radius) ? effect.radius : Math.hypot(W, H)) / 2 : effect.radius;
     const cleared = clearBullets(radius);
-    world.dissolve(time, cleared);
+    pressAction(refreshBtn, true);
+    world.dissolve(time, cleared, hx, hy, "refresh");
     recordClear(cleared.length);
     if (effect.mentalRecovery) syncMental(mental.recoverStep(time, hits));
     reactAudience(cs, "good");
@@ -521,7 +527,8 @@ export async function runSteamDodge(cs) {
     const hit = cleared.length > 0;
     slashFeedback.dataset.hit = String(hit);
     slashFeedback.textContent = cleared.length ? `${cleared.length}個${shark?"噛んだ":"斬った"}${pulse?"・大きく噛みついた！":after.tier > before.tier ? "・強化！" : ""}` : "空振り";
-    world.dissolve(time, cleared);
+    pressAction(slashBtn, hit);
+    world.dissolve(time, cleared, hx, hy, "slash");
     recordClear(cleared.length);
     const reach = before.reach * (pulse ? LESSON_TUNING.sharkRadius : 1);
     pendingNodes.length = 0;
@@ -540,7 +547,7 @@ export async function runSteamDodge(cs) {
         dataset: { tier: String(after.tier), shark: String(shark) } }, [el("i.slash-impact-glint")]),
       time + .42, impact => {
         impact.style.left = `${clamp(b.x + b.w / 2, 0, W)}px`;
-        impact.style.top = `${clamp(b.y + b.h / 2, 0, H)}px`;
+        impact.style.top = `${b.beam ? Math.min(hy, b.h) : clamp(b.y + b.h / 2, 0, H)}px`;
       }, pendingNodes);
     }
     if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
@@ -566,7 +573,7 @@ export async function runSteamDodge(cs) {
   ]), { actionSpace: true });
   listen(window, "keyup", (e) => keysDown.delete(direction[e.key]));
 
-  const addBullet = (type, x, y, angle, speed, flight = null, born = time, batch = null) => {
+  const addBullet = (type, x, y, angle, speed, flight = null, born = time, batch = null, center = H / 2 + 20) => {
     const { template, w, h } = bulletShapes.get(type);
     const free = bulletPool.get(type);
     let node;
@@ -576,11 +583,12 @@ export async function runSteamDodge(cs) {
     } else node = template.cloneNode(true);
     const ux = Math.cos(angle), uy = Math.sin(angle);
     const b = { node, type, x: x - w / 2, y: y - h / 2, w, h, vx: ux * speed,
-      vy: uy * speed, ux, uy, born, flight };
+      vy: uy * speed, ux, uy, speed, born, flight };
     if (flight) {
       if (!flight.count) {
         flight.node = flightNodePool.pop() || el("div.dodge-formation", { "aria-hidden": "true" });
         flight.born = born;
+        launchMotion(flight, speed, center);
         flight.minX = Infinity; flight.minY = Infinity;
         flight.maxX = -Infinity; flight.maxY = -Infinity;
         flight.detached = false;
@@ -595,6 +603,7 @@ export async function runSteamDodge(cs) {
       flight.node.append(node);
       flight.count++;
     } else {
+      if (chapterWaves) launchMotion(b, speed, center);
       node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
       if (batch) batch.push(node);
       else box.append(node);
@@ -638,8 +647,12 @@ export async function runSteamDodge(cs) {
     node.style.setProperty("--beam-angle", w > h ? "0deg" : "90deg");
     if (batch) batch.push(node);
     else box.append(node);
-    bullets.push({ type, node, x, y, w, h, born, until: shot.hold ? born + shot.hold : undefined,
-      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
+    const b = { type, node, x, y, w, h, born, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+    if (type === "laser") {
+      b.beam = shot;
+      b.until = born + shot.grow + shot.hold + shot.retract;
+    } else launchMotion(b, speed, H / 2 + h / 2);
+    bullets.push(b);
   };
   let lastShotSound = -Infinity;
   const shotSound = (kind, accent) => {
@@ -650,11 +663,14 @@ export async function runSteamDodge(cs) {
   const launchWave = (plan) => {
     const firstBeat = plan.launched === 0, previousCount = bullets.length;
     pendingNodes.length = 0;
+    // スロー中に発射位置を後退させた分も、中央までの加速距離に含める。
+    const center = H / 2 + (plan.radius ? plan.radius + (plan.constellation ? 16 : 18) : 20);
     let shot = plan.shots[plan.launched];
     while (shot && time >= plan.due + (shot.delay ?? 0)) {
       const born = plan.due + (shot.delay || 0);
       if (plan.line) addLine(shot, born, pendingNodes);
-      else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.flight, born, pendingNodes);
+      else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.flight, born, pendingNodes,
+        center + (shot.backstep || 0));
       shot = plan.shots[++plan.launched];
     }
     if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
@@ -843,12 +859,21 @@ export async function runSteamDodge(cs) {
           if (b.until !== undefined && time >= b.until) {
             recycleBullet(b); removeAt(bullets, i); continue;
           }
-          if (b.flight) {
+          if (b.beam) {
+            // 全長のまま上端で切り、先端の星と被弾・斬撃・リフレッシュを同じ長さで進める。
+            const length = laserLength(b.beam, time - b.born);
+            if (length !== b.h) {
+              b.h = length;
+              b.node.style.transform = `translate3d(${b.x}px,${length - b.beam.h}px,0)`;
+            }
+            if (!b.h) continue;
+          } else if (b.flight) {
             const f = b.flight;
             b.x = f.x + b.localX;
             b.y = f.y + b.localY;
           } else {
-            const step = b.born != null && time - b.born < dt ? Math.max(0, time - b.born) * speedFactor : bulletDt;
+            const elapsed = time - b.born < dt ? Math.max(0, time - b.born) * speedFactor : bulletDt;
+            const step = flightStep(b, elapsed);
             const dx = b.vx * step, dy = b.vy * step;
             b.x += dx; b.y += dy;
             if (dx || dy) b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
@@ -908,7 +933,7 @@ export async function runSteamDodge(cs) {
         const level = mental.update(time, hits);
         syncMental(level);
         if (level === "clear") clearSeconds += dt;
-        world.draw(time, hx, hy, bullets, warning, level, inv ? null : grazeCue, lightEffects);
+        world.draw(time, hx, hy, bullets, warning, level, inv ? null : grazeCue, lightEffects, speedFactor);
         for (let i = transients.length - 1; i >= 0; i--) {
           if (time >= transients[i].until) { recycleFx(transients[i]); removeAt(transients, i); }
         }

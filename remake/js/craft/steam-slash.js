@@ -108,30 +108,31 @@ export function buildSlashFx(x, y, angle, reach = SLASH_REACH, hit = false, tier
   const blade = `${SLASH_PATH}C76 30 74 4 66 -11C59 -25 43 -31 32 -26Z`;
   return el("div.dodge-slash-fx", { "aria-hidden": "true", dataset: { test: "dodge-slash-fx", hit: String(hit), tier: String(tier) },
     style: { left: `${x}px`, top: `${y}px`, "--angle": `${angle}rad`, width: `${reach * 2}px`, height: `${reach * 2}px` },
-    // 切断面の接線と同じ軌道に光の刃を重ね、後ろへ色の残光を引く。
+    // 白い刃先は切断面と同じ曲線を走る。影と残光も同じ絵に収め、発光用のぼかしを重ねない。
     html: `<svg viewBox="-100 -100 200 200">
       <defs>
-        <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="35" y1="30" x2="97" y2="-12">
-          <stop stop-color="var(--slash-shadow)" stop-opacity=".18"/>
-          <stop offset=".52" stop-color="var(--slash-color)"/>
+        <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="47" y1="25" x2="97" y2="-12">
+          <stop stop-color="var(--slash-shadow)" stop-opacity=".38"/>
+          <stop offset=".46" stop-color="var(--slash-shadow)"/>
+          <stop offset=".78" stop-color="var(--slash-color)"/>
           <stop offset="1" stop-color="#fffef6"/>
         </linearGradient>
       </defs>
-      <path class="slash-shock" d="M52 -66 A84 84 0 0 1 52 66"/>
+      <path class="slash-shock" d="M58 -67A89 89 0 0 1 58 67M70 -70A99 99 0 0 1 98 -13M87 46Q78 62 54 76"/>
       <g class="slash-trail">
-        <path d="M17 -22C39 -65 79 -56 82 -12C85 18 72 39 51 48C61 28 61 5 52 -11C43 -26 29 -28 17 -22Z" fill="url(#${id})" opacity=".55"/>
-        <path d="M22 -45C45 -72 77 -60 87 -43M70 48C57 59 43 63 29 60" fill="none" stroke="var(--slash-color)" stroke-width="1.5" opacity=".65"/>
-        <path d="M29 -23L12 -12L25 -27ZM58 41L35 54L50 38Z" fill="var(--slash-color)"/>
+        <path d="M18 -12Q59 -91 86 -12Q97 38 44 57Q83 24 60 -9Q44 -34 18 -12Z" fill="url(#${id})"/>
+        <path d="M10 -34Q57 -82 91 -33M22 -42Q39 -68 72 -60M84 29Q71 58 32 65" fill="none" stroke="var(--slash-color)" stroke-width="2"/>
+        <path d="M24 -21Q47 -42 62 -6Q43 -30 24 -21ZM48 43Q64 31 63 14Q70 31 48 43Z" fill="var(--slash-color)"/>
       </g>
       <g class="slash-blade">
-        <path d="${blade}" fill="url(#${id})"/>
-        <path class="slash-edge" d="${SLASH_PATH}" fill="none" stroke="#fffef6" stroke-width="2.7" stroke-linecap="round" pathLength="100"/>
-        <path d="M43 -31C73 -48 91 -26 89 -5C86 -25 67 -35 43 -31Z" fill="#fffef6" fill-opacity=".83"/>
-        <path d="M76 19Q86 4 84 -12Q93 11 76 19Z" fill="var(--slash-color)"/>
+        <path d="${blade}" fill="url(#${id})" stroke="var(--slash-shadow)" stroke-linejoin="round" stroke-width="2"/>
+        <path d="M32 -26C48 -60 87 -55 97 -12C83 -44 55 -46 32 -26ZM97 -12Q99 34 64 53Q95 24 97 -12Z" fill="var(--slash-color)"/>
+        <path d="M43 -31C73 -48 91 -26 89 -5C82 -26 64 -35 43 -31ZM80 30Q90 5 84 -12Q97 6 80 30Z" fill="#fffef6"/>
+        <path class="slash-edge" d="${SLASH_PATH}" fill="none" stroke="#fffef6" stroke-width="3.5" stroke-linecap="round" pathLength="100"/>
       </g>
       <g class="slash-sparks" fill="var(--slash-color)">
-        <path d="M47 -50l-5 -15 10 9ZM76 -51l6 -16 -1 19ZM96 -34l12 -11 -8 17ZM104 0l14 2 -15 3ZM99 22l15 8 -18 -3ZM83 46l11 15 -17 -9ZM63 55l3 17 -9 -13ZM38 50l-9 14 4 -17Z"/>
-        <path d="M71 -42l-2 -7 5 6ZM103 -12l7 -3 -5 7ZM90 32l7 1 -6 3ZM54 51l-4 10 -1 -8Z" fill="#fffef6"/>
+        <path d="M40 -44l-6 -18 12 12ZM76 -51l6 -19 -1 21ZM95 -31l17 -18 -11 24ZM103 4l26 4 -27 2ZM99 22l15 8 -18 -3ZM84 46l16 22 -22 -17ZM42 56l-15 17 10 -20Z"/>
+        <path d="M68 -47l-2 -10 6 9ZM105 -13l12 -6 -9 11ZM97 36l10 3 -9 3ZM62 48l3 13 11 3 -11 2 -3 14 -2 -14 -11 -2 11 -3Z" fill="#fffef6"/>
       </g>
     </svg>` });
 }

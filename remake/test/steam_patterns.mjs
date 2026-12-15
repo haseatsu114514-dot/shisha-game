@@ -1,13 +1,16 @@
 // 雑念弾幕: 舞台の難度、種類を使い切る抽選、予告を見てから避けられる通り道。
 // 実行: node remake/test/steam_patterns.mjs
 import assert from 'node:assert/strict';
+import { SKILL_TUNING } from '../js/core/growth-effects.js';
 import { waveEmitters } from '../js/craft/steam-art.js';
+import { heartTouchesBullet } from '../js/craft/steam-heart.js';
 import { isLineWave } from '../js/craft/steam-lines.js';
-import { groupWaveShots, advanceFlight, syncBloom } from '../js/craft/steam-flights.js';
+import { groupWaveShots, advanceFlight, syncBloom, launchMotion, flightStep, laserLength } from '../js/craft/steam-flights.js';
 import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
 const W = 784, H = 414, HEART_SPEED = 290, HIT_R = 4, CRYSTAL_HALF = 10, OBJECT_HALF = 11;
+const near = (actual, expected, label) => assert(Math.abs(actual - expected) < 1e-8, `${label}: ${actual} != ${expected}`);
 
 // 大会と通常の練習は章で進む。章のない練習とチュートリアルは practice。
 const byChapter = { 1: 'local', 2: 'prefectural', 3: 'national', 4: 'world', 5: 'exhibition' };
@@ -277,6 +280,75 @@ for (const [W, H] of [[784, 414], [570, 570], [510, 637], [721, 451]]) for (cons
   }
 }
 assert.equal(SWEEP_LANES, 9);
+// 章のない練習は等速。章別は前半に加速し、従来と同じ時刻に中央を通る。
+assert.equal(flightStep({}, .05), .05);
+function checkMotion(kind, speed, distance) {
+  const split = {}, once = {}, crossing = {};
+  for (const body of [split, once, crossing]) launchMotion(body, speed, distance);
+  const center = distance / speed, peak = Math.min(speed * 1.38, 285);
+  flightStep(split, 0);
+  near(split.currentSpeed, 2 * speed - peak, kind + ': launch speed');
+  const first = speed * flightStep(split, center / 2);
+  near(split.currentSpeed, speed, kind + ': halfway through acceleration');
+  const second = speed * flightStep(split, center / 2);
+  near(split.currentSpeed, peak, kind + ': peak speed at center');
+  assert(0 < first && first < second && second < peak * center / 2, kind + ': accelerates before center');
+  near(first + second, distance, kind + ': center on time');
+  near(speed * flightStep(split, .25) / .25, peak, kind + ': cruising speed');
+  // フレーム境界と加速終了が一致しない場合も、進んだ距離は変わらない。
+  const expected = distance + peak * .25;
+  near(speed * flightStep(once, center + .25), expected, kind + ': single step');
+  const elapsed = [center - .012, .031, .231].reduce((sum, dt) => sum + flightStep(crossing, dt), 0);
+  near(speed * elapsed, expected, kind + ': frame crossing peak speed');
+}
+
+function checkLaser(shot, plan, height, warn, interval) {
+  const { kind, chapter } = plan;
+  const { grow, hold, retract, x, y, w, h } = shot;
+  near(grow, .22 + .26 * h / height, kind + ': longer beams take longer to grow');
+  near(hold, .38 + .035 * chapter, kind + ': hold');
+  near(retract, .16, kind + ': retract');
+  const end = grow + hold + retract;
+  assert(warn + shot.delay + end < interval, kind + ': retracts before the next warning');
+  const box = { x: x - w / 2, y: y - h / 2, w };
+  assert.equal(box.y, 0);
+  for (const [age, fraction] of [[-.01, 0], [0, 0], [grow / 4, .25], [grow / 2, .5],
+    [grow, 1], [grow + hold, 1], [grow + hold + retract / 2, .5], [end, 0], [end + .01, 0]]) {
+    box.h = laserLength(shot, age);
+    near(box.h, h * fraction, kind + ': beam length at ' + age);
+    if (!fraction) continue;
+    assert(heartTouchesBullet(box, x, box.h + HIT_R - .01, HIT_R), kind + ': visible tip hits');
+    assert(!heartTouchesBullet(box, x, box.h + HIT_R + .01, HIT_R), kind + ': safe beyond the tip');
+  }
+}
+
+// 二拍の途中でK22に入り、後発の直前・直後に切れても全ての点が中央で揃う。
+function checkBloom(plan, shots, distance) {
+  const slow = SKILL_TUNING.afterglowSpeed, delay = shots.at(-1).delay;
+  const slowCenter = distance / shots[0].speed / slow;
+  for (const [start, end] of [[0, 0], [delay * .25, delay * .75], [delay * .25, delay + .03], [0, slowCenter]]) {
+    const wave = { due: 1, radius: plan.radius, shots: groupWaveShots(shots.map(b => ({ ...b }))) };
+    const layers = [wave.shots[0], wave.shots.at(-1)];
+    const center = distance / layers[0].speed + (end - start) * (1 - slow);
+    let previous = -.01;
+    for (const [time, factor] of [[start, 1], [end, slow], [center, 1]]) {
+      if (time <= previous) continue;
+      if (previous < delay) syncBloom(wave, wave.due + time, time - previous, factor);
+      for (const b of layers) {
+        if (time < b.delay) continue;
+        if (previous < b.delay) launchMotion(b.flight, b.speed, distance + (b.backstep || 0));
+        advanceFlight(b.flight, (time - Math.max(previous, b.delay)) * factor);
+      }
+      previous = time;
+    }
+    for (const [i, b] of wave.shots.entries()) {
+      if (!b.delay) assert.equal(b.y, shots[i].y);
+      near(b.x + b.flight.x, shots[i].x, plan.kind + ': mirrored x');
+      near(b.y + b.flight.y, shots[i].y + Math.sin(b.angle) * distance, plan.kind + ': outline at center');
+    }
+  }
+}
+
 // Every moving formation translates without turning, even across the afterglow slowdown.
 const panelShapes = new Set();
 for (const kind of chapterWaves) {
@@ -293,9 +365,11 @@ for (const kind of chapterWaves) {
     assert.equal(layers.size, 2, 'outer and inner outlines enter on separate beats');
     for (const f of layers) {
       const group = shots.filter(b => b.flight === f);
+      const single = {};
+      for (const body of [single, f]) launchMotion(body, group[0].speed, H / 2 + plan.radius + 18);
       let distanceTime = 0;
-      for (const dt of [.25, .65 * .5, 1]) {
-        advanceFlight(f, dt); distanceTime += dt;
+      for (const dt of [.25, SKILL_TUNING.afterglowSpeed * .5, 1]) {
+        advanceFlight(f, dt); distanceTime += flightStep(single, dt);
         assert(Math.abs(f.x) < 1e-8 && Math.abs(f.y - f.vy * distanceTime) < 1e-8);
         for (let i = 0; i < group.length/2; i++) {
           const a = group[i], b = group[i+group.length/2];
@@ -341,6 +415,12 @@ for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
       const plan = planWave(kind, { width, height, hx, hy: height / 2, random: () => roll });
       const { speed, warn } = waveTiming(table, pace, kind);
       const shots = groupWaveShots(waveBullets(plan, { width, height, speed }));
+      const distance = height / 2 + (plan.radius ? plan.radius + (plan.constellation ? 16 : 18) : 20);
+      for (const b of shots) {
+        if (b.type === 'laser') checkLaser(b, plan, height, warn, pace.waveEvery);
+        else checkMotion(kind, b.speed, b.type === 'light-bar' ? (height + b.h) / 2 : distance);
+      }
+      checkMotion('crystal', 150 * pace.speedScale, height / 2 + 20);
       assert(new Set(shots.map(b => b.delay)).size >= 2, kind + ': has a second beat');
       if (plan.openingX != null) {
         assert(Math.abs(heartX - plan.openingX) < warn * HEART_SPEED, kind + ': reachable with the live cue offset');
@@ -362,22 +442,9 @@ for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
         const layers = new Set(shots.map(b => b.flight));
         assert(!layers.has(undefined) && layers.size === 2);
         const rim = shots.find(b => b.type === 'orb'), star = shots.find(b => b.type === 'spark');
-        const distance = height / 2 + plan.radius + (plan.constellation ? 16 : 18);
         assert(star.speed > rim.speed && star.delay > rim.delay);
         assert(Math.abs(distance / rim.speed - distance / star.speed - star.delay) < 1e-8);
-        // K22が拍の途中で始まり、二拍目の直前または直後に切れる場合も同じ図形を作る。
-        for (const end of [star.delay * .75, star.delay + .03]) {
-          const due = 1, start = star.delay * .25;
-          const wave = { due, radius: plan.radius, shots: shots.map(b => ({ ...b })) };
-          syncBloom(wave, due + start, start + .01, 1);
-          syncBloom(wave, due + end, end - start, .65);
-          if (end < star.delay) syncBloom(wave, due + star.delay + .01, star.delay + .01 - end, 1);
-          const travel = distance / rim.speed - star.delay + .35 * (Math.min(end, star.delay) - start);
-          for (const [i, shot] of wave.shots.entries()) {
-            if (!shot.delay) assert.equal(shot.y, shots[i].y);
-            else assert(Math.abs(shot.y + Math.sin(shot.angle) * (travel * shot.speed - distance) - shots[i].y) < 1e-8);
-          }
-        }
+        checkBloom(plan, shots, distance);
         assert(shots.every(b => b.x >= 10 && b.x <= width - 10));
       } else if (plan.slope != null) {
         // 各珠の発射時刻をずらして層が細切れになるのを防ぐ。
@@ -387,4 +454,4 @@ for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
     }
   }
 }
-console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, straight trajectories and staggered ranks, reachable safe gaps');
+console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, acceleration, K22 synchronization, laser reach, mirrored ranks and reachable safe gaps');

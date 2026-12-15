@@ -54,7 +54,8 @@ export function lineWaveShots(plan, width, height, speed) {
     const h = panel ? size ?? panel.h : height * size;
     const shape = panel
       ? { type: "light-bar", y: -h / 2, w: panel.w, h, angle: Math.PI / 2, speed: speed * .78 }
-      : { type: "laser", y: h / 2, w: 7 + chapter, h, angle: 0, speed: 0, hold: .38 + .035 * chapter };
+      : { type: "laser", y: h / 2, w: 7 + chapter, h, angle: 0, speed: 0,
+        grow: .22 + .26 * size, hold: .38 + .035 * chapter, retract: .16 };
     for (const sign of [-1, 1]) {
       shots.push({ ...shape, x: openingX + sign * (halfGap + offset), delay });
     }
