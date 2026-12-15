@@ -48,6 +48,20 @@ function paths(id, state, knownFlags = false) {
   return run(scene.lines,scene.branches || {},value,[]);
 }
 const state = (chapter,phase='daily',met={}) => ({chapter,phase,day:1,flags:{},met,stats:{},money:100000});
+// なるへの電話。第2章で実際に選んだ返事を引き継ぎ、記録のない保存ではどちらの記憶も語らない。
+{
+  const responses = paths('ch2_naru_confrontation', state(2));
+  assert.equal(responses.length, 2);
+  for (const [index, response] of [...responses, []].entries()) {
+    const save = state(3);
+    for (const row of response) if (row.type === 'set_flag') save.flags[row.flag] = true;
+    const [phone] = paths('ch3_naru_contact_before_tournament', save);
+    const naru = phone.filter(row => row.speaker === 'naru').map(row => row.text).join('\n');
+    assert.equal(naru.includes('スマホ伏せてくれた'), index === 0);
+    assert.equal(naru.includes('教えなきゃよかった'), index === 1);
+    assert.match(naru, /今、飯は食えてる/);
+  }
+}
 // 施設の静かな回に、前の客との出会いを一度だけ返す。既読印のない旧保存も通常の本文を読む。
 for (const [id, source, speaker] of [
   ['cafe_baked','cafe_master_quiz','master_cafe'], ['choizap_scenery','choizap_oldman','old_man'],

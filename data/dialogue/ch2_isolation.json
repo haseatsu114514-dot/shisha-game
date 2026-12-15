@@ -100,6 +100,31 @@
           "text": "なるが俺の台を指して、悔しそうに笑った。俺もつられて笑い、水を飲んだ。"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "壁に貼ってある地元大会の写真に気づいた。俺の手元に、赤ペンで丸がついている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "なるさん、この丸は？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "その炭の置き方、俺が教えたんだ。客に聞かれるたびに自慢してる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "そんなに聞かれるんですか？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "……まあ、聞かれなくても言う"
+        },
+        {
           "speaker": "naru",
           "face": "normal",
           "text": "県の連中の癖、まとめといた。あとでノートの写真送るわ"
