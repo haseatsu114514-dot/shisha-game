@@ -86,8 +86,6 @@ def stamp(site: Path, build: str, built_at: str) -> None:
 
     html = index.read_text(encoding="utf-8")
     html = replace_required(html, r'import\("\./js/main\.js"\)', f'import("./{js_dir}/bundle/main.js")', "本体の import")
-    html = replace_required(html, r'import\("\./js/core/loading-flavor-view\.js"\)',
-                            f'import("./{js_dir}/core/loading-flavor-view.js")', "起動時のフレーバー表示の import")
     # 公開版だけバンドルを先読みする（手元の index は正本のモジュールを読むので preload しない）
     preload = f'<link rel="modulepreload" href="{js_dir}/bundle/main.js">\n'
     anchor = '<link rel="preload" as="image" href="img/backgrounds/bg_title.webp">'

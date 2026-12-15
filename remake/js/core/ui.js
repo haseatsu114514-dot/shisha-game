@@ -21,6 +21,7 @@ import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
 import { withLoadingNotice } from "./module-loading.js";
 import { withLoading, comicLoadingRequired } from "./loading.js";
+import { gameLoadingOptions } from "./loading-context.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
 export const CLOUD_SAVE_SESSION_KEY = "suien_cloud_save_enabled";
@@ -555,17 +556,17 @@ export function loadingNotice(label = "読み込んでいます…", { test = "m
 }
 
 /**
- * 章の始め・セーブからの再開（決まった場面）。プレイヤーの既定では、待ちがなくてもフレーバーのロード画面を出す
+ * 章の始め・セーブからの再開（決まった場面）。プレイヤーの既定では、待ちがなくても漫画のロード画面を出す
  * （2026-11-12 オーナー「決まった場面は毎回出す」）。load の結果（章のモジュールなど）を返し、失敗はそのまま投げる。
  * 自動操作のブラウザでは従来どおり、0.5秒を超えたときだけ小さな表示を出す。
  */
 export function withChapterLoading(load, label) {
   if (!comicLoadingRequired()) return withSceneLoading(load(), label);
-  return withLoading(() => load(), { label, fixed: true, flavor: true });
+  return withLoading(() => load(), { label, fixed: true, ...gameLoadingOptions(state) });
 }
 
 /**
- * 実際の素材待ち（会話中の場面準備など）に出す小さい通知だけを使う。解説つきのロード画面は
+ * 実際の素材待ち（会話中の場面準備など）に出す小さい通知だけを使う。漫画つきのロード画面は
  * ゲーム開始時と決まった場面（起動・章の始め・セーブからの再開）だけに出し、会話中の短い
  * 待ちには入れない（2026-12-05 オーナー仕様訂正、#4821）。読書記録も付けない。
  */
