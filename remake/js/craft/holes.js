@@ -550,7 +550,7 @@ export async function runHoles(cs) {
         sparks(plane, { x: `${50 + rx * 50}%`, y: `${50 + ry * 50}%`, color: gold, n: 3, spread: 50 });
       }
     } else sparks(plane, { color: gold, n: 8, spread: 90 });
-    SE.perfect();
+    SE.ringComplete();
     tickerSay(clean ? "パッキー「きれいに揃ったーッ！ 見てくださいこの輪！」" : "パッキー「リング完成！ 手が止まりませんね〜♪」");
     // 完成の演出を見せてから、次のリング（最後なら結果）へ自動で進む（CRN02）。完成したリングは入力を止める。
     // 自動操作（テスト）は simulate が自分で進める。
