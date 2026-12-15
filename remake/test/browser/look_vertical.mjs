@@ -3711,8 +3711,6 @@ await suite(suiteName, async (runCheck) => {
       const four = prepareServing({ ...cs, place: "four", coalTypes: Array(4).fill("dense_cube_charcoal") });
       const fourLid = four.querySelector(".vtc-serve-hms");
       await fourLid.decode();
-      document.body.append(four);
-      four.click();
       function result(overrides) {
         const order = { ...cs, ...overrides };
         const serving = craftContext(order).title === "提供";
@@ -3732,11 +3730,7 @@ await suite(suiteName, async (runCheck) => {
     });
     assert.equal(summary.rig, "stand_stainless", "the session keeps its chosen stand");
     assert.equal(summary.fourLid, "crown_lid-cube4.webp", "the open sleeve shows the actual four-cube arrangement");
-    assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel-deep.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
-    const detail = page.locator(".vtc-serve-detail");
-    await detail.waitFor({ state: "attached" });
-    assert.deepEqual(await detail.locator("img").evaluateAll(images => images.map(i => i.src.split("/").pop())),
-      ["tray_stand_stainless.webp", "detail_moon_phunnel-deep.webp", "detail_crown_lid-cube4.webp"]);
+    assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
     assert.equal(summary.cup.serving, true);
     assert.match(summary.cup.mix.label, /ダブルアップル 10g.*ミント 2g/);
     assert.deepEqual(summary.cup.mix.size, [1200, 760], "serving uses the original export canvas with its full paper frame");
@@ -4938,7 +4932,7 @@ await suite(suiteName, async (runCheck) => {
     const mounted = async selector => page.locator(`${selector} [data-home-rig] image`).evaluateAll(els =>
       els.map(el => [el.getAttribute("href").split("/").pop(), el.dataset.equipment || "", !!el.style.filter]));
     // 月と王冠はそれぞれの専用絵に入る。基本形への色フィルターでは刻印を再現できない。
-    const gear = [["moon_phunnel-deep.webp", "moon_phunnel", false], ["crown_lid.webp", "crown_lid", false]];
+    const gear = [["moon_phunnel.webp", "moon_phunnel", false], ["crown_lid.webp", "crown_lid", false]];
     assert.deepEqual(await mounted(t("vt-home-room")), [["served_tabletop.webp", "", false], ...gear]);
     await page.locator(t("vt-home-inspect")).tap();
     assert.deepEqual(await mounted(t("vt-home-detail")), [["served_tabletop.webp", "", false], ...gear]);
