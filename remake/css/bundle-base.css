@@ -1073,4 +1073,5 @@ body.reduce-shake .axe-declare-flash { display: none !important; }
 .participation-ticket svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .participation-ticket svg .f { fill: currentColor; }
 .participation-ticket dd { margin: .12em 0 0; color: #342442; font-weight: 800; font-variant-numeric: tabular-nums; }
+#stage[data-portrait-scene="club"] .participation-ticket { font-size: 26px; }
 .vt-glass.ask .participation-ticket { font-size: clamp(14px, 4vw, 18px); margin: 0 0 .36em; }

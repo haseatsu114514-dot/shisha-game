@@ -1742,8 +1742,12 @@ export function openNote() {
       ...[["現在のハマり", s.current], ["総回転", s.spins], ["最大ハマり", s.maxGap]].map(([label, games]) =>
         el("div.rn-game-count", [el("dt", { text: label }), el("dd", [String(games), el("small", { text: "G" })])])),
     ]);
+    const roleSymbols = ["cherry", "bell", "replay"];
     const table = el("table.rn-table", { "aria-label": "小役の記録" }, s.rows.slice(3).map(([label, count, rate], i) =>
-      el("tr", [el("th", [el("span.rn-role-art", { html: SYM[["cherry", "bell", "replay"][i]]() }), label]), el("td", { text: `${count}回` }), el("td", { text: rate })])));
+      el("tr", [
+        el("th", [el("span.rn-role-art", { html: SYM[roleSymbols[i]]() }), label]),
+        el("td", { text: `${count}回` }), el("td", { text: rate }),
+      ])));
     // 連チャンは何連目かの数字だけ（×3）。履歴は新しい順なので、古い側へ続く連の数を数える
     const renCount = (i) => { let n = 1; while (s.history[i]?.ren) { n += 1; i += 1; } return n; };
     const longest = Math.max(1, ...s.history.map(h => h.games));
