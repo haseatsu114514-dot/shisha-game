@@ -1,54 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000">
-  <defs>
-    <g id="hour" fill-rule="evenodd">
-      <path d="M0-445L-12-398L-8-366L-18-355L-9-349L-21-331Q-9-319 0-289Q9-319 21-331L9-349L18-355L8-366L12-398Z
-        M0-423L-6-395L0-371L6-395ZM0-348L-10-329L0-312L10-329Z"/>
-      <path d="M-3-457L0-469L3-457L0-448Z"/>
+  <!-- 盤の中心にはじめの帽子と同じ二筋の煙。途切れた目盛りは朱の円へ続く。 -->
+  <g fill="none" stroke="#160f18">
+    <circle r="289" stroke-width="3" stroke-dasharray="493 42 537 140"/>
+    <circle r="313" stroke-width="22" stroke-dasharray="3 13.389"/>
+    <circle r="333" stroke-width="6" stroke-dasharray="946 170 280 18"/>
+    <circle r="378" stroke-width="61" stroke-dasharray="7 92"/>
+    <circle r="423" stroke-width="14" stroke-dasharray="2 9.074"/>
+    <circle r="466" stroke-width="2"/>
+  </g>
+  <path fill="#c1362a" d="M-326 116Q-373-27-302-179L-309-152Q-248-276-97-336L-142-322Q-16-382 127-337
+    Q-43-415-213-325L-176-349Q-408-240-346 70L-352 41Z
+    M-189 312Q53 434 280 224L256 249Q335 155 343 70L338 115Q368 36 361-65Q398 165 247 291
+    L262 270Q54 441-189 312Z"/>
+  <g transform="translate(-256 -256) scale(1.065)">
+    <g fill="#160f18">
+      <path d="M278 8C327 110 161 132 127 222L143 194C76 296 213 319 163 436
+        C193 404 197 381 195 357L200 374C227 312 150 255 217 183L200 209Q231 174 261 145L249 159Q344 71 278 8Z"/>
+      <path d="M347 81C382 165 203 201 213 287L217 274C204 333 274 359 200 461
+        Q267 409 270 354L272 363C289 330 248 267 319 198L308 214C365 163 375 121 347 81Z"/>
+      <path d="M237 80Q58 146 76 295L68 272Q65 310 109 369L88 356L119 395L128 372Q95 327 95 296Q74 188 237 80Z"/>
+      <path d="M379 149Q414 271 288 396L299 376L277 398Q293 348 325 292L304 312
+        C338 251 377 229 379 149Z"/>
+      <path d="M269 105L192 175L209 153ZM161 145L121 200L144 159ZM106 224Q97 258 128 300L106 247Z
+        M260 246L330 169L313 195ZM290 281L345 224L287 298ZM282 355L279 391L291 344ZM205 354L212 321L214 344Z"/>
     </g>
-    <g id="quarter">
-      <use href="#hour"/>
-      <use href="#hour" transform="rotate(30)"/>
-      <use href="#hour" transform="rotate(60)"/>
-      <path d="M-34-338Q-63-268-1-242Q-92-262-34-338Z M34-338Q63-268 1-242Q92-262 34-338Z"/>
-      <circle cy="-290" r="38" fill="none" stroke-width="2" stroke="currentColor"/>
-      <circle cy="-290" r="29" fill="none" stroke-width="7" stroke="currentColor" stroke-dasharray="2 3.062"/>
-      <path d="M-10-222Q-99-239-191-132L-195-152L-212-162Q-140-241-10-222Z
-        M-20-226Q-103-240-190-159L-166-171Q-90-229-20-226Z" fill-rule="evenodd"/>
-      <path d="M0-260L-11-287L0-311L11-287Z"/>
+    <g fill="#efe3cd">
+      <path d="M301 50Q281 115 242 140L277 103ZM140 220Q122 246 160 316L140 242ZM233 266C234 242 274 199 289 195L253 233Z
+        M221 314Q251 355 232 400L239 364Z"/>
     </g>
-    <g id="hand">
-      <path d="M0-352Q-6-277-31-227L-11-236Q-16-154-37-142Q-5-118-7-29H7Q5-118 37-142
-        Q16-154 11-236L31-227Q6-277 0-352Z M0-294L-8-248L0-253L8-248Z
-        M0-244L-9-166L-22-141L0-111L22-141L9-166ZM0-171L-12-143L0-125L12-143Z" fill-rule="evenodd"/>
-      <path d="M-45-181Q-83-142-22-112Q-57-136-45-181Z M45-181Q83-142 22-112Q57-136 45-181Z"/>
-    </g>
-  </defs>
-  <g color="#101121" fill="currentColor">
-    <g fill="none" stroke="currentColor">
-      <circle r="464" stroke-width="3"/>
-      <circle r="440" stroke-width="17" stroke-dasharray="2.6 11.799"/>
-      <circle r="413" stroke-width="2"/>
-      <circle r="385" stroke-width="27" stroke-dasharray="28.3 5.297" transform="rotate(2.9)"/>
-      <circle r="356" stroke-width="6"/>
-      <circle r="344" stroke-width="2"/>
-      <circle r="307" stroke-width="1.5"/>
-      <circle r="247" stroke-width="3"/>
-      <circle r="200" stroke-width="4" stroke-dasharray="1.7 7.027"/>
-      <circle r="143" stroke-width="1.5"/>
-      <circle r="102" stroke-width="2.5"/>
-      <circle r="86" stroke-width="12" stroke-dasharray="2 5.505"/>
-    </g>
-    <use href="#quarter"/>
-    <use href="#quarter" transform="rotate(90)"/>
-    <use href="#quarter" transform="rotate(180)"/>
-    <use href="#quarter" transform="rotate(270)"/>
-    <g transform="rotate(45)">
-      <use href="#hand"/>
-      <use href="#hand" transform="rotate(90)"/>
-      <use href="#hand" transform="rotate(180)"/>
-      <use href="#hand" transform="rotate(270)"/>
-    </g>
-    <circle r="52"/>
-    <path fill="#f0f1f5" d="M-1-41C23-17-32 3-8 31C-49 6 4-11-1-41ZM11-26C36-3-7 4 4 39C-20 12 19-4 11-26Z"/>
   </g>
 </svg>
