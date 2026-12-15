@@ -4,7 +4,8 @@
 // →真エンドを確定するスタッフロール→タイトル復帰までを、
 // 1本のセーブで実UI・実saveだけで通す。自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
+import { seedChapterFive } from "./look_chapter_seeds.mjs";
 import { readTenYears } from "./ten_years.mjs";
 import { travelToCity, stationFares } from "./station_helpers.mjs";
 
@@ -1507,6 +1508,47 @@ await suite("ch5-full-flow", async check => {
     const gallery = await page.evaluate(async () => (await import("./js/core/gallery-progress.js")).readGalleryProgress().routeRecords.noor?.becameLover);
     assert.equal(gallery, true, "The gallery records the route as 恋人成立");
   });
+
+  await check("chapter-five-sendoff-bgm", async page => {
+    await seedChapterFive(page);
+    const sound = await page.evaluateHandle(async () => {
+      const { state, config } = await import("./js/core/state.js");
+      const { currentBgm, bgmDuckLevel } = await import("./js/core/audio.js");
+      const { hooks } = await import("./js/vn/engine.js");
+      config.bgmVolume = 0.5;
+      Object.assign(state, { phase: "tournament", day: 52 });
+      Object.assign(state.flags, { _ch5_match_started: true, _ch5_match_scheduled: true });
+      Object.assign(state.flags._ch5, { part: "match", scheduleDecision: "decide" });
+      Object.assign(state.flags._ch5.read, { ch5_schedule_contact: true, ch5_tsumugi_menu_board: true });
+      const levels = [];
+      hooks.onLine = (id, line) => {
+        if (id === "ch5_match_day_arrival") levels.push([line.text, currentBgm(), bgmDuckLevel()]);
+      };
+      await (await import("./js/chapters/ch5.js")).resumeChapterFive();
+      return levels;
+    });
+    const read = page.locator(".vt-shell").getByText("続きを読む", { exact: true });
+    await read.tap();
+    await page.locator("#vn.active").waitFor({ state: "attached" });
+    await page.waitForFunction(lines => lines.length, sound);
+    assert.deepEqual((await sound.jsonValue())[0].slice(1), ["tonari", 0.355]);
+    // 見送り中に同じ未読の保存を開き直す。店の曲が同じでも減衰を残さない。
+    assert.equal(await page.evaluate(async () => {
+      await (await import("./js/chapters/ch5.js")).resumeChapterFive();
+      return (await import("./js/core/audio.js")).bgmDuckLevel();
+    }), 1);
+    await arm(page);
+    await read.tap();
+    await committed(page, "ch5_match_day_arrival");
+    const levels = await sound.jsonValue();
+    const arrival = levels.findIndex(([text]) => text?.startsWith("SMOKE LABに着いた"));
+    assert(arrival > 0 && levels.some(([text]) => isSendoff(text)));
+    assert(levels.length > arrival + 1);
+    for (const [i, [text, key, level]] of levels.entries()) {
+      assert.deepEqual([key, level], i <= arrival ? ["tonari", 0.355] : ["bgm_smoke_lab", 1], text);
+    }
+  }, { pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check("chapter-five-legacy-blackboard-controls-send-off", async page => {
     for (const readBoard of [false, true]) {

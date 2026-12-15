@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Magpie</title>
+<rect width="400" height="400" fill="#ee5445"/>
+<circle cx="241" cy="234" r="132" fill="#f6dfb8"/>
+<path fill="#081f32" d="M-22 389L143 204Q171 167 183 134C199 95 252 93 277 141L365 162 277 174C279 194 279 214 273 230C244 309 172 306 131 295L-15 423Z"/>
+<path fill="#081f32" d="M278 176L369 173 288 159M173 271L210 346 251 351 199 354 159 292ZM205 274L248 328 274 333 239 333 190 285Z"/>
+<path fill="#f6dfb8" d="M167 167Q213 222 274 214C259 278 205 309 131 295L76 344Z"/>
+<path fill="#007b99" d="M171 161Q234 216 153 265L47 319Z"/>
+<path fill="#081f32" d="M171 161Q175 219 97 258L36 299Z"/>
+<path fill="#f6dfb8" d="M171 161L125 240 9 318 111 224Z"/>
+<path fill="#081f32" d="M18 380L141 253 176 234 151 274"/>
+<circle cx="240" cy="147" r="13" fill="#ee5445"/>
+<circle cx="239" cy="147" r="7" fill="#081f32"/>
+<path transform="translate(0 20)" d="M65 95Q69 136 104 139Q69 143 65 181Q61 143 27 139Q61 136 65 95" fill="#f6dfb8"/>
+<g font-family="Arial,sans-serif" fill="#081f32" font-weight="900">
+  <text x="15" y="84" font-size="95" letter-spacing="-6" textLength="369" lengthAdjust="spacingAndGlyphs">MAGPIE</text>
+  <text x="17" y="108" font-size="17" letter-spacing="3">W4CK</text>
+  <text x="381" y="381" font-size="13" text-anchor="end" letter-spacing="2">SEAM / SCD-03</text>
+</g>
+</svg>

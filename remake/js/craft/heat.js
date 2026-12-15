@@ -1,5 +1,5 @@
 // 炭焼き（master_spec 第2部 §2）
-// 灰をまとった炭がフラッシュしたら、タッチして取る。
+// オレンジに焼け上がった炭がフラッシュしたら、タッチして取る。
 import { el, sleep, clamp, rand } from "../core/util.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { countdown } from "../core/ui.js";
@@ -133,7 +133,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     if (c.timing.critical) { c.timing.rating = "会心"; c.timing.label = "会心の一服"; }
     const G = HEAT_GRADES[g];
     // 入力時刻で先に判定し、同じ素材・その時の焼け具合を炭壺へ残す。
-    paint(c, c.p);
+    paint(c, c.p, justSec / c.tj);
     view.recordPick(index, { ...c.timing, errorText: formatTimingError(timing.errorSeconds) });
     reactAudience(cs, G.kind);
     c.node.classList.add("picked", `g-${g}`);
@@ -152,15 +152,21 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     if (coals.every((x) => x.picked)) finish();
   };
 
-  const paint = (c, progress) => {
-    // 未着火の炭から始め、赤熱画像が現れる前に着火画像を重ね切る。
+  const paint = (c, progress, jw = justSec / c.tj) => {
+    // 未着火の黒い炭から下半分が赤く着火し（raw→early）、オレンジの発光が広がってジャスト開始（p=1）でピークに達する。
     const put = (name, value) => { if (c.node.style.getPropertyValue?.(name) !== value) c.node.style.setProperty(name, value); };
-    put("--red", clamp((progress - .08) / .36, 0, 1).toFixed(3));
-    put("--hot", clamp((progress - .44) / .22, 0, 1).toFixed(3));
-    // 全面が赤熱したあと、薄い灰を重ねてから取り頃の炭に移す。
-    put("--dust", clamp((progress - .72) / .16, 0, 1).toFixed(3));
-    put("--ash", clamp((progress - .83) / .17, 0, 1).toFixed(3));
-    put("--white", clamp((progress - 1.12) / .34, 0, 1).toFixed(3));
+    const justEnd = 1 + jw;
+    const after = progress - justEnd;
+    put("--red", clamp((progress - .08) / .52, 0, 1).toFixed(3));
+    put("--hot", clamp((progress - .60) / .40, 0, 1).toFixed(3));
+    // ジャスト帯（1〜1+jw）は全面のオレンジ発光をピークに保ち、薄い灰をうっすら乗せる程度に留める。
+    const dust = progress <= 1 ? 0
+      : jw > 0 && progress < justEnd ? .2 * (progress - 1) / jw
+      : clamp(.2 + .8 * after / .12, 0, 1);
+    put("--dust", dust.toFixed(3));
+    // 白い灰が全体を覆う進行はジャストを過ぎた後（hot→over）へ寄せる。
+    put("--ash", clamp(after / .24, 0, 1).toFixed(3));
+    put("--white", clamp((after - .24) / .24, 0, 1).toFixed(3));
   };
 
   const loop = (now) => {
@@ -178,7 +184,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
       const ph = phaseOf(c.p, jw);
       const n = c.node;
       // ヒットストップ中は焼け色の絵だけ止める（焼け具合と判定の時間は進む）
-      if (!fxHolding(view.root)) paint(c, c.p);
+      if (!fxHolding(view.root)) paint(c, c.p, jw);
       // 値が変わった時だけ書く（同じ値でも毎フレーム書くと、ページ全体の見た目の再計算が走って重い・CRN）
       if (n.dataset.phase !== ph) n.dataset.phase = ph;
       // 洞察★: ジャスト直前に「察」の札を表示する

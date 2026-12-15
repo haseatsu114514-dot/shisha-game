@@ -3,6 +3,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
 // 第2章の自由日。日常の消費・練習・保存・LIME・就寝は既存calendarを使う。
 import { DB, bgUrl } from "../core/data.js";
+import { silenceBgm } from "../core/audio.js";
 import { state, save, markMet, timeOfDay } from "../core/state.js";
 import { addMoney, addStamina, earnStat, gainAffinity, visitAffinity, affinityLevel } from "../core/stats.js";
 import { imageReady, setBg, toast, withScenePreparation } from "../core/ui.js";
@@ -295,8 +296,14 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
     // 常連の集まりの♥2は、ライブの夜にもう来られない時期だけ、余りチケットを渡さない終わり方にする（#5268）
     const script = scene === "remake_ch2_kuraudo_revisit" ? kuraudoRevisitScript(dialogue, state.flags)
       : scene === KURAUDO_TICKET_SCENE ? kuraudoTicketScript(dialogue, kuraudoLiveAhead(state)) : dialogue;
-    const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
-    if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
+    // ♥5「嘘」は店の音楽を止めて聴く。中断やLOADでもミュートだけを解き、新しい曲を上書きしない。
+    const release = scene === "ch2_kuraudo_sixth" ? silenceBgm() : null;
+    try {
+      const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
+      if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
+    } finally {
+      release?.();
+    }
   }
   // 街の遊び場の紹介は、第2章でその店へ初めて通った回の最後に一度だけ（VOL13）。
   // 第3・4章の出発前の準備期間では読まない（紹介の記録が付かず、毎回読み直しになるため）。

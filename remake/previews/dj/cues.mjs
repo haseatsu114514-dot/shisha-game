@@ -25,6 +25,7 @@ export function padCue(m, grid, held, now) {
   const release = Math.min(c.start - 4, (Math.floor((c.opened + 2) / 4) + 2) * 4);
   const wait = release - 4 - beat;
   if (!held) {
+    if (m.set.drift) return null; // SET 2 and 3: let the player choose when and which effect.
     if (wait > 2 || release - beat < FX_LEAD) return null;
     const pad = m.transitions.length % 2 ? 'echo' : 'flanger';
     if (wait > 0) return { kind: 'ready', pad, beats: Math.ceil(wait), progress: 1 - wait / 2 };

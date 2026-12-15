@@ -242,7 +242,8 @@ export class FloorScene {
     // 会話などで使う顔アイコンは変えない。ここに無い人（標準に収まっている人）は顔アイコンのまま。
     this.guestFace = (id) => FLOOR_VISITOR_FACES.has(id) ? this.art(`visitors/${id}`) : this.face(id === "minto" ? "minto_private" : id);
     this.timers = new Set();
-    this.reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.reduce = matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (typeof document !== "undefined" && !!document.body?.classList.contains("reduce-shake"));
     if (!phone.fixed) phone.extOpts.shot = null; // 途中の場面から開くのは一度だけ（入り直したら開店前から）
     this.open();
   }
@@ -1729,7 +1730,7 @@ export class FloorScene {
           </div>
         </div>
         <div class="fl-total"><small>店の売上</small><b>${result.sales.toLocaleString("ja-JP")}</b><small>円</small></div>
-        <dl class="fl-items">${items.map(([name, value]) => `<div><dt>${name}</dt><dd>${yen(value)}</dd></div>`).join("")}</dl>
+        <dl class="fl-items">${items.map(([name, value], i) => `<div style="--reward-order:${i}"><dt>${name}</dt><dd>${yen(value)}</dd></div>`).join("")}</dl>
         <dl class="fl-highlights">${highlights.map(([name, value, unit]) => `<div><dt>${name}</dt><dd>${value}<small>${unit}</small></dd></div>`).join("")}</dl>
         ${result.came ? `<p class="fl-stages">${MOODS.filter((m) => result.stages[m.id]).map((m) => `<span aria-label="${m.label} ${result.stages[m.id]}人"><img src="${this.art(MOOD_ART[m.id])}" alt=""><b>${result.stages[m.id]}</b></span>`).join("")}</p>` : ""}
         ${farewell ? `<ol class="fl-farewell">${this.voiceHtml(farewell)}</ol>` : ""}
@@ -1751,7 +1752,7 @@ export class FloorScene {
         <em aria-label="${floorStage(m.avg).label}・${m.n}台"><img src="${this.art(MOOD_ART[floorStage(m.avg).id])}" alt="">${m.n}台</em></li>`).join("") : `<li class="none">提供できた一台がありませんでした</li>`}</ul>
       <dl class="fl-counts" aria-label="営業の記録">${counts.map(([name, label, value, unit]) => `<div><dt>${label}</dt><dd>${icon(name)}<b>${value}<small>${unit}</small></b></dd></div>`).join("")}</dl>
       <div class="coach fl-boss">${this.view.boss ? `<img src="${this.face(this.view.boss)}" alt="${esc(this.venue.boss.name)}">` : ""}<span class="say"><span class="say-text">${esc(result.comment)}</span></span></div>
-      <p class="fl-pay"><span>基本給 <b>${yen(pay.base)}</b></span><span>歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span><strong>支給額 <b>${yen(pay.total)}</b></strong></p>
+      <p class="fl-pay"><span style="--reward-order:0">基本給 <b>${yen(pay.base)}</b></span><span style="--reward-order:1">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span><strong style="--reward-order:2">支給額 <b>${yen(pay.total)}</b></strong></p>
     </section>`;
   }
 

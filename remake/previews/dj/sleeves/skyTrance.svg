@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Sky Trance</title>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#005be0"/><stop offset=".68" stop-color="#12c1f7"/><stop offset="1" stop-color="#bffcff"/>
+  </linearGradient>
+  <g id="cloud">
+    <path d="M0 0Q5-28 39-22C43-62 87-66 103-34Q139-37 144 0Z"/>
+    <path d="M28 7H171M120-15H192M-30 0H58" fill="none" stroke="currentColor" stroke-width="4"/>
+  </g>
+</defs>
+<rect width="400" height="400" fill="url(#sky)"/>
+<g fill="#fff" color="#fff" opacity=".79">
+  <use href="#cloud" x="329" y="161"/>
+  <use href="#cloud" transform="translate(-56 267) scale(1.22)"/>
+  <use href="#cloud" transform="translate(200 350) scale(.76)"/>
+</g>
+<path d="M38 458L228 233Q-42 433-72 430ZM104 451L209 278 10 427Z" fill="#fff" opacity=".68"/>
+<path d="M38 171L341 109 240 297 177 227Z" fill="#fff"/>
+<path d="M146 214L341 109 177 227 144 290Z" fill="#4194df"/>
+<path d="M144 290L177 227 203 255Z" fill="#093e88"/>
+<path d="M35 206L102 216M17 216L94 222" fill="none" stroke="#fff" stroke-width="2"/>
+<g font-family="Arial,sans-serif">
+  <text x="19" y="78" font-size="71" letter-spacing="-4" textLength="360" lengthAdjust="spacingAndGlyphs" font-weight="bold" font-style="italic" fill="#fff">sky trance</text>
+  <text x="24" y="110" font-size="15" letter-spacing="5" fill="white">MINTODOG</text>
+  <text x="377" y="379" text-anchor="end" font-size="14" letter-spacing="2" font-weight="bold" fill="#093e88">SEAM • SCD-16</text>
+</g>
+</svg>

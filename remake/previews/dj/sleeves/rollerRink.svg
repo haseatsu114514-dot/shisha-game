@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Roller Rink</title>
+<defs>
+  <pattern id="tile" width="56" height="54" patternUnits="userSpaceOnUse" patternTransform="skewX(27)">
+    <path d="M0 0H28V27H0ZM28 27H56V54H28Z" fill="#f3236b"/>
+  </pattern>
+  <path id="star" d="M0-36Q5-3 32 0Q3 4 0 36Q-4 3-32 0Q-4-4 0-36" fill="#fffceb"/>
+  <g id="wheel">
+    <circle r="32" fill="#501550"/>
+    <circle r="24" fill="none" stroke="#fff7e4" stroke-width="7" stroke-dasharray="9 16.13"/>
+    <circle r="16" fill="#fff7e4"/>
+  </g>
+</defs>
+<rect width="400" height="400" fill="#fc87af"/>
+<rect width="400" height="400" fill="url(#tile)"/>
+<circle cx="200" cy="205" r="168" fill="#ffcd44" stroke="#501550" stroke-width="6"/>
+<g transform="rotate(-11 200 200)" stroke="#501550" stroke-width="12" font-weight="bold" font-style="italic">
+  <path fill="#501550" d="M44 117H356V194H44Z"/>
+  <text x="36" y="164" font-family="Georgia,'Times New Roman',serif" letter-spacing="-8" font-size="111" textLength="322" lengthAdjust="spacingAndGlyphs" paint-order="stroke" fill="#fffbea">Roller</text>
+  <text x="85" y="242" font-family="Georgia,'Times New Roman',serif" letter-spacing="-9" font-size="116" textLength="245" lengthAdjust="spacingAndGlyphs" paint-order="stroke" fill="#fffbea">Rink</text>
+  <g transform="translate(200 293)" stroke="none">
+    <path d="M-130-12H132L109 7H-118Z" fill="#501550"/>
+    <path d="M-127-18H135L128-9H-122Z" fill="#f3236b"/>
+    <use href="#wheel" x="-77" y="15"/>
+    <use href="#wheel" x="72" y="15"/>
+  </g>
+</g>
+<use href="#star" x="47" y="78"/>
+<use href="#star" x="366" y="235"/>
+<use href="#star" transform="translate(323 241) scale(.46)"/>
+<path d="M0 368H400V400H0Z" fill="#501550"/>
+<g font-family="Arial,sans-serif" fill="#fff7e4" font-size="15" font-weight="bold">
+  <text x="16" y="390">SEAM / SCD-20</text>
+  <text x="384" y="390" text-anchor="end">DISCO • 120 BPM</text>
+</g>
+</svg>

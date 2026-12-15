@@ -12,7 +12,7 @@ export const STORY_BGM = Object.freeze({
   dailyCity: "kansetsu_shomei_to_black_coffee",
   // 第2章の街・柚ヶ谷（2026-11-12 仮。CC0 の「Mocha Frapp」。J04 の曲ができたら、このキーのファイルだけ差し替える）。
   yuzugaya: "bgm_yuzugaya",
-  // 実ファイルあり（未使用）。第1・3章の街・地図は dailyCity のまま。
+  // mukai の店番で使用。第1・3章の街・地図は dailyCity のまま。
   map: "bgm_map",
   rivalShop: "bgm_rival_shop",
   tournamentWait: "bgm_tournament_wait",

@@ -51,7 +51,11 @@
       "role": "語り手と、執事ベルナール",
       "color": "#c9463a",
       "costumeRole": "bernard",
-      "costumeSpeaker": "執事ベルナール"
+      "costumeSpeaker": "執事ベルナール",
+      "extraCostumes": {
+        "怪盗ミルフィーユ": "thief",
+        "主人アルマン": "armand"
+      }
     },
     {
       "id": "hajime",

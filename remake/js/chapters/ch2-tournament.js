@@ -367,7 +367,7 @@ async function drive(owner) {
       ], chapterTwoCheers)) { if (live(owner)) renderEntry(owner); return; }
       checkpoint("lobby");
     } else if (p.stage === "lobby") {
-      playBgm("bgm_tournament_wait");
+      playBgm("bgm_standby");
       if (!await read(owner, "lobby")) return;
       markMet("ageha"); checkpoint("entrance");
     } else if (p.stage === "entrance") {

@@ -1,10 +1,9 @@
-import { TRACKS } from './tracks.mjs';
+import { TRACKS, artUrl } from './tracks.mjs';
 import { loadClip } from './audio.mjs';
-
-const cover = key => `../../img/ui/dj/art-${TRACKS[key].art}.webp`;
+import { keyMatch } from './model.mjs';
 
 // The opening pair can be changed without starting a set or loading a full deck.
-export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
+export function createLibrary(titleEl, { party, count, volume, muted, onChange }) {
   const menu = titleEl.querySelector('.title-menu'), exit = titleEl.querySelector('#title-exit');
   const open = document.createElement('button'), panel = document.createElement('section');
   open.type = 'button';
@@ -22,6 +21,7 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
       <button type="button" id="library-back" aria-label="変更せずにタイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
       <h2 id="library-title">最初の2曲を選ぶ</h2><span>${Object.keys(TRACKS).length}曲</span>
     </div>
+    <div class="library-party"><b></b><span></span></div>
     <div class="library-slots">
       <button type="button" id="library-a" class="a"><b>A</b><span>1曲目<strong></strong></span></button>
       <button type="button" id="library-b" class="b"><b>B</b><span>2曲目<strong></strong></span></button>
@@ -44,7 +44,7 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
   const back = panel.querySelector('#library-back'), apply = panel.querySelector('#library-apply');
   const slots = [...panel.querySelectorAll('.library-slots button')];
   const canListen = !muted && volume > 0 && !!globalThis.AudioContext;
-  let pair = [...tracks], draft, active;
+  let pair = [...party.tracks], draft, active;
   let context, source, pending;
 
   function stop() {
@@ -92,7 +92,7 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     button.className = 'library-cover';
     button.type = 'button';
     button.dataset.track = key;
-    button.innerHTML = `<img loading="lazy" alt="" src="${cover(key)}"><span></span>`;
+    button.innerHTML = `<img loading="lazy" alt="" src="${artUrl(key)}"><span></span><small>${track.genre} · 勢い${track.energy}</small>`;
     button.querySelector('span').textContent = track.title;
     button.addEventListener('click', () => {
       stop();
@@ -145,15 +145,19 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
       slot.setAttribute('aria-pressed', String(i === active));
       slot.querySelector('strong').textContent = TRACKS[draft[i]].title;
     });
-    hint.textContent = `${active + 1}曲目を選ぼう${canListen ? '　♪ 試聴できます' : ''}`;
+    panel.querySelector('.library-party b').textContent = party.genres.join(' / ');
+    panel.querySelector('.library-party span').textContent = '勢い ' + party.arc[count].join(' → ');
+    hint.textContent = `${active + 1}曲目を選ぼう${!keyMatch(...draft) ? '　キー不一致 −4点' : canListen ? '　♪ 試聴できます' : ''}`;
     for (const button of covers) {
       const i = draft.indexOf(button.dataset.track);
+      const track = TRACKS[button.dataset.track];
+      button.classList.toggle('in-genre', party.genres.includes(track.genre));
       button.dataset.deck = ['A', 'B'][i] ?? '';
       button.setAttribute('aria-pressed', String(i !== -1));
     }
   }
   function showPair() {
-    open.querySelectorAll('img').forEach((image, i) => { image.src = cover(pair[i]); });
+    open.querySelectorAll('img').forEach((image, i) => { image.src = artUrl(pair[i]); });
   }
   function close() {
     if (panel.hidden) return;
@@ -176,7 +180,7 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     stop(); active = i; render();
   }));
   reset.addEventListener('click', () => {
-    stop(); draft = [...tracks]; active = 0; render();
+    stop(); draft = [...party.tracks]; active = 0; render();
     grid.scrollTop = 0;
     updateMore();
   });
@@ -195,5 +199,13 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
   window.addEventListener('pagehide', silence);
   showPair();
-  return { close };
+  return {
+    close,
+    changeParty(next) {
+      if (pair.every((key, i) => key === party.tracks[i])) pair = [...next.tracks];
+      party = next;
+      showPair();
+      onChange([...pair]);
+    },
+  };
 }

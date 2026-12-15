@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+<title>High Wire</title>
+<rect width="500" height="500" fill="#222069"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#fbfd74">
+<path fill="#e051a9" d="M0 0H500V153L0 393Z"/>
+<path d="M-20 66 Q 288 613 530 165" fill="none" stroke="#fcf2e8" stroke-width="3"/>
+<path d="M-20 80 Q 288 594 530 154" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 94 Q 288 575 530 143" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 108 Q 288 556 530 132" fill="none" stroke="#fcf2e8" stroke-width="3"/>
+<path d="M-20 122 Q 288 537 530 121" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 136 Q 288 518 530 110" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 150 Q 288 499 530 99" fill="none" stroke="#fcf2e8" stroke-width="3"/>
+<path d="M-20 164 Q 288 480 530 88" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 178 Q 288 461 530 77" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 192 Q 288 442 530 66" fill="none" stroke="#fcf2e8" stroke-width="3"/>
+<path d="M-20 206 Q 288 423 530 55" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 220 Q 288 404 530 44" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 234 Q 288 385 530 33" fill="none" stroke="#fcf2e8" stroke-width="3"/>
+<path d="M-20 248 Q 288 366 530 22" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 262 Q 288 347 530 11" fill="none" stroke="#fbfd74" stroke-width="3"/>
+<path d="M-20 276 Q 288 328 530 0" fill="none" stroke="#fcf2e8" stroke-width="3"/>
+<g transform="translate(23 169) rotate(-12)" font-size="145" letter-spacing="-9" font-weight="900" font-style="italic" stroke="#222069" stroke-width="15" paint-order="stroke">
+<text>HIGH</text><text y="126" fill="#fff5eb">WIRE</text></g>
+<circle cx="421" cy="382" r="33" fill="#e051a9"/>
+<path stroke="#fbfd74" stroke-width="4" d="M387 382H455M421 348V416"/>
+<g font-size="15" font-weight="700" letter-spacing="2">
+<text x="21" y="481">SEAM / SCD.25</text><text text-anchor="end" x="479" y="481">EDM · 126 BPM</text>
+</g></g></svg>

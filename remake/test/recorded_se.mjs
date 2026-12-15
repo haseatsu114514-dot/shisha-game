@@ -211,6 +211,21 @@ async function boot({ fail = false, deferred = false } = {}) {
 }
 
 {
+  const { audio, sources, requests } = await boot();
+  audio.unlockAudio({ warm: false });
+  await audio.preloadVersusAudio(1, { rushOnly: true });
+  const vs = audio.createVersusAudio(1, { rushOnly: true });
+  await vs.ready;
+  assert.deepEqual(requests.map(r => r.split("/").at(-1)), ["score-1.mp3", "rush.mp3"]);
+  vs.start();
+  assert.deepEqual(sources.map(s => s.buffer.file), ["score-1.mp3"], "the clock opens without a charge sound");
+  vs.entrance(1);
+  assert.equal(sources.at(-1).buffer.file, "rush.mp3");
+  vs.stop();
+  assert(sources.every(s => s.stops.length));
+}
+
+{
   const { audio, config, requests, sources } = await boot();
   config.bgmVolume = 0;
   audio.unlockAudio({ warm: false });

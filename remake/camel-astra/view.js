@@ -4,6 +4,9 @@ const icons = {
   sound,
   book: '<path d="M12 6c-3-2-6-3-10-2v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-4-1-7 0-10 2v15"/><path d="M5 8l4 1m6 0 4-1"/>',
   race: '<path d="M5 22V3c5-4 9 3 16 0v11c-7 3-11-4-16 0"/><path d="M5 3h4v5H5zm4 5 4 1v5l-4-1zm4-4 4 1v5l-4-1zm4 6 4-1v5l-4 1z" fill="currentColor" stroke="none"/>',
+  clock: '<circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 8 3-4"/>',
+  retry: '<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/>',
+  cup: '<path d="M6 3h12v5c0 10-12 10-12 0zM6 5H2c0 5 2 7 5 7m11-7h4c0 5-2 7-5 7m-5 3v5m-5 1h10"/>',
   pause: '<path d="M8 5v14m8-14v14" stroke-width="4"/>',
   back: '<path d="M14 5l-7 7 7 7"/>',
   next: '<path d="M10 5l7 7-7 7"/>',
@@ -98,6 +101,13 @@ export const view = `
       </div>
     </div>
   </section>
+  <div class="photo" role="status" aria-atomic="true">
+    <div class="decision">
+      <div class="winner"><b>1着</b><strong></strong></div>
+      <div class="outcome"></div>
+      <div class="difference"></div>
+    </div>
+  </div>
   <section class="training" data-test="camel-training">
     <div class="coach" aria-live="polite">
       <div class="lesson-id"></div><strong></strong><span></span>
@@ -131,16 +141,30 @@ export const view = `
       <button class="home" data-test="camel-pause-quit">タイトルへ</button>
     </div>
   </section>
-  <section class="sheet result" data-test="camel-result">
-    <div class="card">${arch}
-      <div class="kicker result-level"></div>
-      <div class="headline"><h2></h2><span class="score"></span></div>
-      <div class="subline"><span class="margin"></span><span class="best"></span></div>
-      <ol class="order"></ol>
-      <div class="stats"><div>声掛け成功<b></b></div><div>最大コンボ<b></b></div><div>競り勝ち<b></b></div></div>
-      <p class="advice"></p>
-      <button class="primary home" data-test="camel-finish">タイトルへ</button>
-      <div class="choices"><button class="retry" data-test="camel-retry">再挑戦</button><button class="choose" data-test="camel-choose-cup">大会選択</button></div>
+  <section class="result" data-test="camel-result">
+    <div class="finish-art">
+      <div class="result-level">${icon("race")}<span></span></div>
+      <h2><b></b>着</h2>
+      <div class="rating"><strong></strong><span class="score"></span>点<small>自己ベスト更新</small></div>
+    </div>
+    <div class="result-tabs" role="group" aria-label="表示の切り替え">
+      <button class="show-order" aria-controls="finish-order" aria-pressed="true">${icon("race")}着順</button>
+      <button class="show-stats" aria-controls="finish-stats" aria-pressed="false">${icon("clock")}走行記録</button>
+    </div>
+    <ol class="order" id="finish-order" aria-label="着順とタイム"></ol>
+    <dl class="stats" id="finish-stats" hidden>
+      <div><dt>声掛け成功</dt><dd></dd></div>
+      <div><dt>最大コンボ</dt><dd></dd></div>
+      <div><dt>競り勝ち</dt><dd></dd></div>
+      <div><dt>自己ベスト</dt><dd class="best"></dd></div>
+    </dl>
+    <div class="result-note" aria-live="polite"></div>
+    <div class="result-actions">
+      <div class="choices">
+        <button class="retry" data-test="camel-retry">${icon("retry")}再挑戦</button>
+        <button class="choose" data-test="camel-choose-cup">${icon("cup")}大会選択</button>
+      </div>
+      <button class="home" data-test="camel-finish">タイトルへ</button>
     </div>
   </section>
   <section class="sheet cups" data-test="camel-cups">

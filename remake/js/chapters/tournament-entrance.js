@@ -90,7 +90,7 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
   const cards = Array.isArray(chapterOrCards) ? chapterOrCards : ENTRANCE_CARDS[chapterOrCards];
   if (!cards?.length || !layers?.fx) return;
   const chapter = Array.isArray(chapterOrCards) ? null : chapterOrCards;
-  if (chapter && !auto && ["full", "calm"].includes(showMode())) void preloadVersusAudio(chapter);
+  if (chapter && !auto && ["full", "calm"].includes(showMode())) void preloadVersusAudio(chapter, { rushOnly: true });
   const host = el("div.entrance");
   // 初対面の既読や台詞を動かさず、設定で選ばれた人物絵・背景だけを再利用する。
   const tags = cards.map((_, index) => entryTag(index + 1));

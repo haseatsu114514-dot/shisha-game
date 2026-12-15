@@ -18,7 +18,7 @@ const msg = (set, rank, total, floor = 80) => ({ type: "dj-result", set, rank, t
 
 check("sets mirror the preview's SET list; ranks S > A > B > C", () => {
   assert.deepEqual(dj.DJ_SETS.map(s => [s.id, s.name]), [[1, "SET 1"], [2, "SET 2"], [3, "SET 3"]]);
-  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 4]);
+  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 5]);
   assert.deepEqual(dj.DJ_RANKS, ["C", "B", "A", "S"]);
 });
 check("readDjResult accepts only well-formed results for the requested set", () => {

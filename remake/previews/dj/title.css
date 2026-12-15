@@ -51,3 +51,21 @@
 }
 @keyframes logo-entrance { from{opacity:0; transform:scale(.92)} }
 @keyframes booth-lights { from{opacity:.76} to{opacity:1} }
+
+/* The party is printed on a club ticket above the transport controls. */
+.title-menu { width:87% }
+#party {
+  position:relative; height:auto; min-height:18cqw; padding:1.7cqw 2.6cqw; gap:1cqw;
+  justify-content:space-between; text-align:left; line-height:1.45;
+  border:1px solid #9784c1; border-left:.95cqw solid var(--ok);
+  background:linear-gradient(112deg,#130f2af5,#211038ef); box-shadow:0 1cqw 3cqw #05031888;
+}
+#party-name { font-size:4.2cqw; color:white }
+#party-wish { display:block; font-size:3.15cqw; color:#e3daef }
+#party-goal { display:block; font:700 3.1cqw/1.4 Arial,"Suien Gothic",sans-serif; color:var(--ok) }
+.party-change { white-space:nowrap; flex:none; align-self:stretch; display:flex; align-items:center; border-left:1px dashed #a38fbb88; padding-left:2cqw; font-size:3.3cqw }
+#party .party-change svg { width:4cqw }
+@container (min-aspect-ratio:1/2) {
+  #dj-title h1 { width:83%; margin-top:2cqh }
+  .venue { margin-top:4cqh }
+}

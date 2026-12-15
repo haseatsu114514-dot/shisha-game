@@ -502,7 +502,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const costumeRole = gmCostumeRole(frame, gmActor);
     const costume = costumeUrl(scenario.id, gm, costumeRole);
     if (costume) return { src: costume, style: pcSpeakerStyle(gm, frame.face, costumeRole) };
-    // 兼役も演者は同じ。主役の衣装を別の人物に流用せず、台本の表情で演じ分ける。
+    // 衣装が未登録の役でも、演者の顔を保つ。
     if (gmActor.costumeRole) return { src: portrait(gm, frame.face), style: standingSpeakerStyle(gm, frame.face, "solo") };
     const npcId = npcIdFor(frame, who), style = npcId ? npcBustStyle(npcId) : null;
     return { src: style ? npcPortraitUrl(npcId) : "", style };

@@ -90,8 +90,17 @@ const BLENDS = {
   skyTrance: ['chronos','technomania','goodnightmare'],
   keepMovin: ['funkyHouse','chronos','boogie'],
 };
-// Both routes mix in key. The crowd's pick pays now, the challenge rewards
-// a precise entry. Vary the sound and swap the cards' positions.
+// The brief rewards fitting the party throughout the set, independently of
+// the crowd's instant request. Include the first record even if B started.
+export function partyFit(party, count, slot, key) {
+  const track = TRACKS[key], target = party.arc[count][slot];
+  const genre = party.genres.includes(track.genre);
+  const energy = Math.max(0, 12 - 6 * Math.abs(track.energy - target));
+  return { target, genre, energy, points: (genre ? 18 : 0) + energy };
+}
+
+// Both routes mix in key. Guarantee a good match for the brief on at least
+// one side, even if the crowd asks for something different this time.
 export function offerTracks(m, deck) {
   const from = m.decks[m.master].track;
   const pool = Object.keys(TRACKS).filter(key => !m.played.includes(key) && keyMatch(from, key));
@@ -102,11 +111,18 @@ export function offerTracks(m, deck) {
     return records[Math.floor(m.rng() * records.length)];
   };
   const matches = key => energyMatch(request, from, key);
-  const floor = pick(pool.filter(matches));
-  const options = pool.filter(key => key !== floor);
-  const contrast = options.filter(key => !matches(key));
-  const different = options.filter(key => TRACKS[key].energy !== TRACKS[floor].energy);
-  const challenge = pick(contrast.length ? contrast : different.length ? different : options);
+  const fit = key => partyFit(m.party, m.count, m.played.length, key).points;
+  const best = Math.max(...pool.map(fit));
+  const featured = pick(pool.filter(key => fit(key) === best));
+  const options = pool.filter(key => key !== featured);
+  const contrast = options.filter(key => matches(key) !== matches(featured));
+  const otherGenre = options.filter(key => TRACKS[key].genre !== TRACKS[featured].genre);
+  // Prefer a close call over an obvious throwaway, but still let the
+  // audience pull in a different direction on some nights.
+  const alternatives = contrast.length ? contrast : otherGenre.length ? otherGenre : options;
+  const close = alternatives.filter(key => fit(key) >= best - 6);
+  const other = pick(close.length && m.rng() < .7 ? close : alternatives);
+  const [floor, challenge] = matches(featured) ? [featured, other] : [other, featured];
   const floorIndex = m.rng() < .5 ? 0 : 1;
   return { deck, request, floorIndex, options: floorIndex ? [challenge, floor] : [floor, challenge] };
 }
@@ -126,8 +142,8 @@ function planDrifts(m) {
   });
 }
 /** allowance: extra beats added to every ▶ timing band (the main game's monitor headphones, VOL07: PHONES_ALLOWANCE). 0 = the club's house setup. */
-export function createSet(set, rng = Math.random, { allowance = 0, grid = PHRASE, lead = LEAD } = {}) {
-  const m = { set, count: set.count, grid: grid > 0 ? grid : PHRASE, lead: lead >= 0 ? lead : LEAD, allowance: Number.isFinite(allowance) && allowance > 0 ? Math.min(.5, allowance) : 0, played: [set.tracks[0], set.tracks[1]], rng,
+export function createSet(set, rng = Math.random, { allowance = 0, grid = PHRASE, lead = LEAD, party = set.party } = {}) {
+  const m = { set, party, count: set.count, grid: grid > 0 ? grid : PHRASE, lead: lead >= 0 ? lead : LEAD, allowance: Number.isFinite(allowance) && allowance > 0 ? Math.min(.5, allowance) : 0, played: [set.tracks[0], set.tracks[1]], rng,
     decks: [makeDeck(set.tracks[0]), makeDeck(set.tracks[1], TRACKS[set.tracks[0]].bpm)],
     running: false, resumeDecks: [], mix: 0, master: 0, phase: 'idle', cue: null, select: null, transitions: [], floor: .5,
     lastPlay: null, lastUpdate: null, fader: null, result: null, pendingPick: null, scratch: null, scratchBonus: 0 };
@@ -155,9 +171,9 @@ export const ENTRY_SCORE = Object.freeze({ PERFECT: 100, GOOD: 85, OK: 60, EARLY
  *  2026-11-20 DJK07: it was +10 ms, which meant nothing once the bands became beats. Mirrored by core/hobby-gear.js (DJ_ALLOWANCE_BEATS). */
 export const PHONES_ALLOWANCE = .25;
 /** errorMs: how far the ▶ was from the entry line; allowance: extra beats (headphones); bpm: the playing tempo. */
-export function gradeOf(errorMs, allowance = 0, bpm = 120) {
-  const beat = 60000 / bpm, v = Math.abs(errorMs) - allowance * beat, within = band => v <= ENTRY_BANDS[band] * beat + 1e-9;
-  return within('PERFECT') ? 'PERFECT' : within('GOOD') ? 'GOOD' : within('OK') ? 'OK' : errorMs < 0 ? 'EARLY' : 'LATE';
+export function gradeOf(errorMs, allowance = 0, bpm = 120, set = {}) {
+  const beat = 60000 / bpm, v = Math.abs(errorMs) - allowance * beat, within = band => v <= band * beat + 1e-9;
+  return within(set.perfect ?? ENTRY_BANDS.PERFECT) ? 'PERFECT' : within(set.good ?? ENTRY_BANDS.GOOD) ? 'GOOD' : within(ENTRY_BANDS.OK) ? 'OK' : errorMs < 0 ? 'EARLY' : 'LATE';
 }
 /** How far from the entry line (beats) a ▶ is still taken: the OK band plus the headphones. */
 export const entryReach = m => ENTRY_BANDS.OK + (m.allowance || 0);
@@ -180,7 +196,7 @@ export function playDeck(m, id, now) {
     const head = fb - c.start > m.grid / 2 ? c.start + m.grid : c.start;
     if (Math.abs(fb - head) > entryReach(m)) return false; // まだ早い／間に合わなかった: not taken, nothing lost (the next count comes round)
     if (head !== c.start) { c.start = head; c.end = head + PHRASE; c.missed++; }
-    const errorMs = (fb - c.start) * 60 / from.bpm * 1000, grade = gradeOf(errorMs, m.allowance || 0, from.bpm), reserved = fb < c.start;
+    const errorMs = (fb - c.start) * 60 / from.bpm * 1000, grade = gradeOf(errorMs, m.allowance || 0, from.bpm, m.set), reserved = fb < c.start;
     // B's beat 0 sits on the entry line: a little early waits for it (予約), a little late starts at once at the beat it would be on by now,
     // so the two tracks' phrases line up either way (QUANTIZE + the phrase assist of #2456 §4).
     d.beat = 0; d.at = from.at + (c.start - from.beat) * 60 / from.bpm;
@@ -263,7 +279,7 @@ function followCheck(m, beatInMix, inTime = true) {
   if (!f.touched && Math.abs(m.mix - f.mix0) > TOUCH_MOVE) f.touched = true;
   while (f.lastBeat < upto) {
     f.lastBeat++;
-    const hit = Math.abs(toward(m) - guideAt(f.lastBeat / PHRASE)) <= FOLLOW_BAND;
+    const hit = Math.abs(toward(m) - guideAt(f.lastBeat / PHRASE)) <= m.set.band;
     if (!f.touched && hit) { f.checks++; if (inTime) f.inTime++; else m.floor = clamp(m.floor + SLIP_FLOOR, 0, 1); continue; }
     f.checks++; if (inTime) f.inTime++; else m.floor = clamp(m.floor + SLIP_FLOOR, 0, 1);
     if (hit) { f.hits++; f.combo++; f.best = Math.max(f.best, f.combo); m.floor = clamp(m.floor + FOLLOW_FLOOR.hit, 0, 1); }
@@ -288,7 +304,7 @@ export const FLOOR_WARM = .15;
 export function floorStep(m, q, dt) { const d = (q - .55) * dt * .06; m.floor = clamp(m.floor + (d > 0 ? d * FLOOR_WARM : d), 0, 1); }
 /** Where the fader is against the guide line, for the arrows: 0 on it, 1 behind (move on toward the incoming deck), -1 ahead (come back). */
 export const FOLLOW_SWEET = FOLLOW_BAND / 2;
-export function followHint(m, guide) { const d = guide - toward(m); return Math.abs(d) <= FOLLOW_SWEET ? 0 : d > 0 ? 1 : -1; }
+export function followHint(m, guide) { const d = guide - toward(m); return Math.abs(d) <= m.set.band / 2 ? 0 : d > 0 ? 1 : -1; }
 export const scoreFromErr = (v, s, a, b) => v <= s + 1e-10 ? 100 : v <= a + 1e-10 ? 85 : v <= b + 1e-10 ? 60 : 30;
 export const scoreFromRatio = r => r >= .9 - 1e-10 ? 100 : r >= .75 - 1e-10 ? 85 : r >= .5 - 1e-10 ? 60 : 30;
 /** The lowest total of each rank (the result card says how many points the next one is away, DJF07). */
@@ -301,7 +317,7 @@ export function scoreTransition({ sync = 1, playMs, reached, follow, allowance =
   const entry = ENTRY_SCORE[grade] ?? ENTRY_SCORE[gradeOf(playMs, allowance, bpm)]; // the entry's grade (#2456 §4: in beats)
   const followScore = scoreFromRatio(follow);
   const fader = reached == null ? 30 : reached > 1 ? Math.min(60, followScore) : followScore;
-  const total = Math.round((beat + entry + fader) / 3);
+  const total = Math.round(beat * .2 + entry * .35 + fader * .45);
   return { sync, playMs, reached, follow, parts: [beat, entry, fader], total, rank: rankFromScore(total) };
 }
 /** A scratch is a change of direction. Measure the excursion from the last
@@ -336,21 +352,30 @@ export function finishScratch(m) {
   m.phase = 'select';
   return true;
 }
-/** The set: average of the transitions, plus FLOOR and optional scratch bonuses. */
+/** The set: scale technical points by difficulty. Programming is worth 30.
+ * The two opening records are the only pair that can be out of key. */
 export function scoreSet(m) {
   const t = m.transitions; if (!t.length) return null;
-  const base = Math.round(t.reduce((s, x) => s + x.total, 0) / t.length);
+  const technique = Math.round(t.reduce((s, x) => s + x.total, 0) / t.length);
+  const order = [t[0].from, ...t.map(x => x.to)];
+  const fits = order.map((key, i) => partyFit(m.party, m.count, i, key));
+  const inKey = keyMatch(order[0], order[1]);
+  const genreHits = fits.filter(f => f.genre).length;
+  const selection = Math.max(0, Math.round(fits.reduce((s, f) => s + f.points, 0) / fits.length) - (inKey ? 0 : 4));
+  const tech = Math.round(technique * m.set.techMax / 100);
+  const base = tech + selection;
+  const fxBonus = t.filter(x => x.fx === 'PERFECT').length;
   const bonus = m.floor >= .8 ? 5 : m.floor < .3 ? -5 : 0, scratchBonus = m.scratchBonus || 0;
   // Count only completed transitions. A cancelled reservation never earns points.
   const challengeBonus = t.filter(x => x.pick === 'challenge' && x.grade === 'PERFECT').length * PERFECT_BONUS;
-  const total = clamp(base + bonus + scratchBonus + challengeBonus, 0, 100);
-  return { total, base, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
-    transitions: t.map(x => ({ from: x.from, to: x.to, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
+  const total = clamp(base + bonus + scratchBonus + challengeBonus + fxBonus, 0, 100);
+  return { total, base, tech, selection, genreHits, inKey, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
+    transitions: t.map(x => ({ from: x.from, to: x.to, fx: x.fx, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
   const c = m.cue, from = m.decks[c.from], to = m.decks[c.to], f = m.fader;
   const score = scoreTransition({ sync: f.checks ? f.inTime / f.checks : 1, playMs: Math.abs(c.pressed.errorMs), reached: f.reached, follow: f.checks ? f.hits / f.checks : 0, allowance: m.allowance || 0, grade: c.pressed.grade, bpm: from.bpm });
-  const record = { ...score, from: from.track, to: to.track, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, drifts: f.drifts.filter(d => d.started).length, fixes: f.fixes };
+  const record = { ...score, from: from.track, to: to.track, fx: c.fx, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, drifts: f.drifts.filter(d => d.started).length, fixes: f.fixes };
   if (to.bpm !== from.bpm) { anchor(to, now); to.bpm = from.bpm; view.retuned = c.to; } // a slip still building when the 8 bars end: the tempo goes back
   m.transitions.push(record); view.transition = record; m.pendingPick = null;
   m.floor = clamp(m.floor + RANK_FLOOR[score.rank], 0, 1);
@@ -414,15 +439,23 @@ export function dancerPose(beat, reduced = false) {
 
 const FX_HOLD = .5;
 export const FX_WINDOW = .35; // beats
-/** An optional flourish. Release a held effect at the start of a bar, once per transition.
- * Both decks keep time while the effect is held. A skipped entry or a cancelled reservation retains this cue. */
+// Free play. Only a better release can improve this transition's award.
+// A cancelled reservation or a missed entry keeps the same cue.
 export function releaseAccent(m, started, now) {
   const c = m.cue;
-  if (!m.running || !c || c.accent || !Number.isFinite(started)) return 0;
-  const deck = m.decks[c.from], beat = beatAt(deck, now);
-  if ((now - started) * deck.bpm / 60 < FX_HOLD || Math.abs(beat - Math.round(beat / 4) * 4) > FX_WINDOW) return 0;
+  if (!m.running || (!c && !m.scratch) || !Number.isFinite(started)) return 0;
+  const deck = m.decks[m.master], beat = beatAt(deck, now);
+  const error = beat - Math.round(beat / 4) * 4;
+  const short = (now - started) * deck.bpm / 60 < FX_HOLD - 1e-9;
+  const grade = short ? 'SHORT' : Math.abs(error) <= .16 ? 'PERFECT' :
+    Math.abs(error) <= FX_WINDOW ? 'GOOD' : error < 0 ? 'EARLY' : 'LATE';
+  const heat = { PERFECT: .03, GOOD: .01 };
+  const improvement = c ? (heat[grade] || 0) - (heat[c.fx] || 0) : 0;
+  m.lastFx = { grade, awarded: improvement > 0 };
+  if (improvement <= 0) return 0;
+  c.fx = grade;
   c.accent = true;
-  const gain = Math.min(.03, 1 - m.floor);
+  const gain = Math.min(improvement, 1 - m.floor);
   m.floor += gain;
   return gain;
 }
