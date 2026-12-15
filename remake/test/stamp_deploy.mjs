@@ -53,6 +53,9 @@ try {
 
   // 本体はフォルダごと新しい名前で読む。プレビュー用・古い index.html のために js/ も残す
   assert.match(html, /import\("\.\/js-abc1234\/bundle\/main\.js"\)/);
+  assert(source.includes('import("./js/core/loading-flavor-view.js")'));
+  assert(html.includes('import("./js-abc1234/core/loading-flavor-view.js")'));
+  assert(!html.includes('import("./js/core/loading-flavor-view.js")'));
   assert.doesNotMatch(html, /import\("\.\/js\/main\.js"\)/);
   assert.doesNotMatch(html, /import\("\.\/js\/bundle\/main\.js"\)/);
   assert.match(html, /href="js-abc1234\/bundle\/main\.js"/);

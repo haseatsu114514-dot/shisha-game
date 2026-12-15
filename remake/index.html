@@ -41,9 +41,7 @@
       new Promise((resolve) => setTimeout(resolve, 15000)),
     ]),
   };
-  const build = document.querySelector('meta[name="suien-build"]').content;
-  const dir = build === "dev" ? "js" : "js-" + build;
-  window.SUIEN_BOOT_VIEW = import(`./${dir}/core/loading-flavor-view.js`).catch(() => null);
+  window.SUIEN_BOOT_VIEW = import("./js/core/loading-flavor-view.js").catch(() => null);
 })();
 </script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
