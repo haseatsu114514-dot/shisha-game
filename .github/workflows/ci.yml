@@ -102,6 +102,7 @@ jobs:
             *.toml
             *.lock
             /.agents/
+            /.gitattributes
             /assets/audio/
             /assets/sprites/character_variants/new/hajime/chr_hajime_normal.png
             /remake/fonts/
@@ -116,7 +117,10 @@ jobs:
           key: lfs-game-${{ steps.lfs-list.outputs.hash }}
           restore-keys: lfs-game-
       - name: Fetch quick-check assets stored in Git LFS
-        run: tools/ci/lfs_images.sh fetch
+        run: |
+          tools/ci/lfs_images.sh fetch
+          # portrait_metrics compares the Git blob of the LFS pointer with the recorded portrait.
+          git lfs install --local --skip-repo --skip-smudge
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
