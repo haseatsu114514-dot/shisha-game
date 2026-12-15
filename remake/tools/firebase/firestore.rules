@@ -19,10 +19,54 @@ service cloud.firestore {
           && save.updatedAt == request.time;
       }
 
+      function body(slot) {
+        return /databases/$(database)/documents/gameSaves/$(uid)/versions/$(slot);
+      }
+
+      // 親の参照と最新版の本文は必ず同時に更新する。
+      function validHead(head) {
+        return head.keys().hasOnly(['version', 'revision', 'current', 'previous', 'pinned', 'updatedAt'])
+          && head.version == 2 && head.revision is int && head.updatedAt == request.time
+          && head.current in ['a', 'b', 'c']
+          && head.current != head.previous && head.current != head.pinned
+          && getAfter(body(head.current)).data.revision == head.revision;
+      }
+
+      function rotation(head, prior, previous, pinned) {
+        return (head.previous == prior && head.pinned == pinned)
+          || (head.previous == previous && head.pinned == prior);
+      }
+
+      function nextHead(head, old) {
+        return validHead(head) && (old.get('version', 1) == 2
+          ? rotation(head, old.current, old.previous, old.pinned)
+          : rotation(head, 'a', null, null) && getAfter(body('a')).data == old);
+      }
+
       allow get: if ownsSave();
-      allow create: if ownsSave() && validSave() && request.resource.data.revision == 1;
-      allow update: if ownsSave() && validSave()
-        && request.resource.data.revision == resource.data.revision + 1;
+      allow create: if ownsSave() && request.resource.data.revision == 1
+        && (validSave() || (validHead(request.resource.data)
+          && request.resource.data.previous == null && request.resource.data.pinned == null));
+      // 旧版のクライアントからは、移行済みデータを旧形式に戻せない。
+      allow update: if ownsSave() && request.resource.data.revision == resource.data.revision + 1
+        && ((resource.data.get('version', 1) == 1 && validSave())
+          || nextHead(request.resource.data, resource.data));
+
+      match /versions/{slot} {
+        function participatesInCommit() {
+          let path = /databases/$(database)/documents/gameSaves/$(uid);
+          let head = getAfter(path).data;
+          return head.version == 2 && (
+            (slot == head.current && request.resource.data.revision == head.revision
+              && (!exists(path) || head.revision == get(path).data.revision + 1)
+              && validSave())
+            || (slot == 'a' && exists(path) && get(path).data.get('version', 1) == 1
+              && request.resource.data == get(path).data));
+        }
+
+        allow get: if ownsSave();
+        allow create, update: if ownsSave() && slot in ['a', 'b', 'c'] && participatesInCommit();
+      }
     }
   }
 }

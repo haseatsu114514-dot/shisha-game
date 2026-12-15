@@ -31,11 +31,15 @@
       "id": "cloud-save",
       "title": "Opt-in cloud saves, offline retry and concurrent writes from two devices",
       "kind": "quick",
-      "run": ["node --test remake/test/cloud_save.mjs"]
+      "run": [
+        "node --test remake/test/cloud_save.mjs remake/test/cloud_save_versions.mjs remake/test/backup_status.mjs",
+        "node remake/test/save_recovery.mjs",
+        "node remake/tools/firebase/functions/test/recovery.test.js"
+      ]
     },
     {
       "id": "cloud-save-browser",
-      "title": "クラウド保存はGoogleでログインした端末だけ、セーブしたときに送る。起動時・ゲスト・画面に戻った時はFirebaseを読まない（CLS01〜03）",
+      "title": "Google と復旧カードの任意バックアップ、起動時・未連携・画面に戻った時は Firebase を読まない",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
@@ -45,9 +49,21 @@
         "remake/js/core/cloud-save-sync.js",
         "remake/js/core/ui.js",
         "remake/js/scenes/cloud-save.js",
+        "remake/js/core/backup-status.js",
+        "remake/js/core/recovery-client.js",
+        "remake/js/scenes/recovery-*.js",
+        "remake/css/recovery-card.css",
+        "remake/tools/firebase/**",
+        "remake/vendor/qr/**",
+        "remake/test/browser/recovery_card.mjs",
+        "remake/test/browser/recovery_flow.mjs",
         "remake/test/browser/cloud_save_browser.mjs"
       ],
-      "run": ["node remake/test/browser/cloud_save_browser.mjs"]
+      "run": [
+        "node remake/test/browser/cloud_save_browser.mjs",
+        "node remake/test/browser/recovery_card.mjs",
+        "node remake/test/browser/recovery_flow.mjs"
+      ]
     },
     {
       "id": "first-brew-care-4884",

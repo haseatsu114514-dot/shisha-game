@@ -7,7 +7,8 @@ import { TOURNAMENT_DAY } from "./core/rules.js";
 import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
-import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
+import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource, setPhotoArtSource } from "./core/data.js";
+import { applyPhotoBgBlur } from "./core/photo-art.js";
 import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
@@ -72,6 +73,9 @@ export async function boot() {
   const cfg = loadConfig();
   // ドット絵の設定をその都度読み、デバッグメニューでの変更を反映する。
   setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
+  // 写真風背景の設定もその都度読む。ぼかしモードは body のクラスで CSS へ伝える。
+  setPhotoArtSource(() => cfg.photoBackgrounds);
+  applyPhotoBgBlur(cfg.photoBackgrounds);
   applyUiTheme(cfg.uiTheme);
   const oldLook = cfg.look, oldVersion = cfg.lookVersion;
   migrateLook(cfg);
@@ -145,7 +149,7 @@ export async function boot() {
     // 漫画を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
     if (!peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach") void preloadBgm("title");
   }, { label: "ゲームを準備しています…", ...bootComic });
-  // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は端末へ書かない（core/state.js useBedtimeSaves）。
+  // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は中断用の控えだけを書く（core/state.js useBedtimeSaves）。
   // 自動操作のブラウザ（navigator.webdriver）の検査は、どの時点の保存からも再開できることを調べるため、今までどおり save() のたびに書く。
   // 保存の時機そのものを調べる検査は suien_save_timing=bedtime で本番と同じにする（look_vertical.mjs の map-save-button-and-bedtime-autosave）。
   try {

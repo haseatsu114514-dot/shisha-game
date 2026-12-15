@@ -18,6 +18,9 @@ import { DB } from "./data.js";
 import { restoreSocialRecipes } from "./recipe-book.js";
 
 export const SAVE_KEY = "suien_remake_save";
+// 復旧用の控えは通常のセーブ枠に混ぜない。自動送信・書き出しはこれまでどおり確定した進行だけ。
+const INTERRUPTED_KEY = "suien_remake_interrupted";
+const PREVIOUS_KEY = "suien_remake_before_replace";
 export const CONFIG_KEY = "suien_remake_config";
 export const SCHEMA = 34; // 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
@@ -677,6 +680,12 @@ export function setState(s, baseRaw = readRaw(SAVE_KEY), { sourceRaw = null, aut
 }
 
 export function newGame(baseRaw) {
+  // 最初の長い会話の前に、ブラウザが保存を拒否していれば知らせる。
+  try {
+    const probe = "suien_remake_save_probe";
+    localStorage.setItem(probe, "1");
+    localStorage.removeItem(probe);
+  } catch { noteSaveResult(false); }
   return setState(newState(), baseRaw);
 }
 
@@ -684,9 +693,9 @@ let lastComplementedAutosaveRaw = null;
 
 // 寝る時のオートセーブ（#4716 OPF01・2026-12-04 オーナー「オートセーブは基本的に寝た時ぐらいに寄せたい」
 // 「マップのメニューUIからセーブ/ロードもできて……セーブボタンを作る＋寝てもセーブ」）。
-// 端末へ書くのは、区切り（周回・章・日・場面）が前に書いた時から変わった時（寝て日付が変わる・章や大会に入る・大会を終える）と、
+// AUTOへ書くのは、区切り（周回・章・日・場面）が前に書いた時から変わった時（寝て日付が変わる・章や大会に入る・大会を終える）と、
 // 自分で決めた時（地図のセーブ・タイトルへ戻る）・やり直しを防ぐ時（くじ・スロットの結果を演出の前に）だけ（force）。
-// 日常（phase "daily"）の同じ日の途中の save()（会話・店・地図の移動のたび）は書かない。アワード・ギャラリー・遊んだ時間の記録は毎回する。
+// 日常（phase "daily"）の同じ日の途中の save() は中断時の控えだけを更新する。AUTO・クラウドには書かない。
 // 冒頭・大会・後日談など日常でない場面は、勝敗や読んだ場面を失わないよう今までどおり毎回書く（知らせは区切りの時だけ）。
 // 本編の起動（main.js）が有効にする。node の検査と自動操作のブラウザの検査は、今までどおり毎回書く（どの時点の保存からも再開できることを調べる）。
 let bedtimeSaves = false;
@@ -696,8 +705,7 @@ export const bedtimeSavesOn = () => bedtimeSaves;
 export const checkpointOf = (s) => (s ? `${s.cycleId || ""}|${s.chapter}|${s.day}|${s.phase}` : "");
 /** いま端末の AUTO にある区切り（書いた時・読み込んだ時に覚える）。 */
 let writtenCheckpoint = null;
-// 同じ日の途中で書かずにおいた、最後の save() の時点の進行（区切りの良い所）。新しい版への更新・読み込み失敗で
-// 読み直す時だけ書く（flushPendingSave）。プレイヤーが選ばない読み直しで、その日の進み具合を失わない。
+// 最後の安全な save() 時点の進行。強制終了用の控えとは別に、このタブが更新のため読み直す直前にも使う。
 let pendingRaw = null;
 // 端末に保存できない状態（容量いっぱい・保存を禁止した設定など）が続いている間は true。
 // 失敗し始めた最初の1回だけ "save-failed" を知らせ、保存できたら "save-recovered" で戻す（#3726 B-7）。
@@ -706,6 +714,52 @@ function noteSaveResult(saved) {
   if (saved === !saveFailing) return;
   saveFailing = !saved;
   try { emit(saved ? "save-recovered" : "save-failed"); } catch { /* 通知の失敗で遊びを止めない */ }
+}
+
+function persisted(immediate, protect = false) {
+  noteSaveResult(true);
+  try { emit("save-persisted", { immediate, protect }); } catch { /* 端末への保存は完了している */ }
+}
+
+/** 中断時の控えは、元になったAUTO原文まで一致する場合だけ再開候補にする。 */
+export function peekInterruptedSaveEntry() {
+  try {
+    const autoRaw = localStorage.getItem(SAVE_KEY);
+    if (!autoRaw) return null;
+    const pair = JSON.parse(localStorage.getItem(INTERRUPTED_KEY));
+    if (pair?.base !== autoRaw || typeof pair.raw !== "string" || pair.raw === autoRaw) return null;
+    const data = parseSave(pair.raw);
+    const parent = parseSave(autoRaw);
+    if (!data?.day || data.phase !== "daily" || checkpointOf(data) !== checkpointOf(parent)
+      || !isLoadableSave(data)) return null;
+    return { key: INTERRUPTED_KEY, raw: pair.raw, data, autoRaw };
+  } catch { return null; }
+}
+
+/** 端末にあった直前の進行。世代の異なるゲームでも読み込み可能かを先に調べる。 */
+export function peekPreviousSaveEntry() {
+  const raw = readRaw(PREVIOUS_KEY);
+  const autoRaw = readRaw(SAVE_KEY);
+  if (!raw || raw === autoRaw) return null;
+  const data = parseSave(raw);
+  if (!data?.day || !isLoadableSave(data)) return null;
+  return { key: PREVIOUS_KEY, raw, data, autoRaw };
+}
+
+/** はじめから・周回・引き継ぎ等でAUTOを置き換える直前に呼ぶ。退避できなければ上書きしない。 */
+export function protectAutoSave(expectedRaw) {
+  try {
+    if (localStorage.getItem(SAVE_KEY) !== expectedRaw) return false;
+    const old = parseSave(expectedRaw);
+    if (old?.day && isLoadableSave(old)) localStorage.setItem(PREVIOUS_KEY, expectedRaw);
+    return localStorage.getItem(SAVE_KEY) === expectedRaw;
+  } catch { return false; }
+}
+
+function clearInterruption(base) {
+  try {
+    if (JSON.parse(localStorage.getItem(INTERRUPTED_KEY))?.base === base) localStorage.removeItem(INTERRUPTED_KEY);
+  } catch { /* AUTOと一致しない控えは次の再開候補にならない */ }
 }
 
 // デバッグ試遊の使い捨て状態。save() は成功を返しつつ端末・実績・ギャラリーへ一切書かない。
@@ -738,7 +792,7 @@ export function holdActionSave(owner) {
 /** アワードの記録を初めて作る時に、すでに満たした条件を補う元（オートと手動の枠）。 */
 const awardSeeds = () => SAVE_SLOTS.map(slot => readSlot(slot.key));
 
-function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw, force = false } = {}) {
+function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseRaw, force = false, replace = false } = {}) {
   if (target && ephemeralStates.has(target)) return { raw: null, saved: true };
   // 一時保留は容量エラーではない。最後の安全なAUTOを保ち、呼出側の行動末で通常保存する。
   if (target && actionSaveHolds.has(target)) return { raw: null, saved: false };
@@ -759,29 +813,49 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
   const checkpoint = checkpointOf(target);
   const fresh = writtenCheckpoint === null; // はじめからの最初の書き込み（知らせない）
   const turned = checkpoint !== writtenCheckpoint;
-  // 日常の同じ日の途中は書かない（寝る時のオートセーブ）。今の進行だけが対象で、読み込み・章頭へ戻す操作は必ず書く。
+  // 途中で画面を閉じても、行動の途中ではなく最後の安全な区切りに戻れるようにする。
   if (bedtimeSaves && !force && !manualLoad && target === state && !turned && target.phase === "daily") {
     try {
       target.savedAt = Date.now();
       pendingRaw = JSON.stringify(target);
     } catch { pendingRaw = null; }
+    try {
+      if (localStorage.getItem(SAVE_KEY) !== expectedRaw) return { raw: null, saved: false, conflict: true };
+      if (pendingRaw && expectedRaw) {
+        localStorage.setItem(INTERRUPTED_KEY, JSON.stringify({ base: expectedRaw, raw: pendingRaw }));
+      } else noteSaveResult(false);
+    } catch { noteSaveResult(false); }
     return { raw: null, saved: true, deferred: true };
   }
   target.savedAt = Date.now();
   let raw = null;
   try {
     raw = JSON.stringify(target);
-    if (!manualLoad && localStorage.getItem(SAVE_KEY) !== expectedRaw) {
+    const oldRaw = localStorage.getItem(SAVE_KEY);
+    if (!manualLoad && oldRaw !== expectedRaw) {
       return { raw, saved: false, conflict: true };
     }
-    localStorage.setItem(SAVE_KEY, raw);
+    const replacing = !!oldRaw && (replace || (fresh && target === state));
+    const previous = replacing && readRaw(PREVIOUS_KEY);
+    if (replacing && !protectAutoSave(oldRaw)) {
+      if (localStorage.getItem(SAVE_KEY) !== oldRaw) return { raw, saved: false, conflict: true };
+      noteSaveResult(false);
+      return { raw, saved: false };
+    }
+    try {
+      localStorage.setItem(SAVE_KEY, raw);
+    } catch (error) {
+      // 控えから戻そうとしてAUTOに書けなかったときも、選んだ控えを失わない。
+      if (previous && readRaw(PREVIOUS_KEY) === oldRaw) localStorage.setItem(PREVIOUS_KEY, previous);
+      throw error;
+    }
+    clearInterruption(oldRaw);
     autoBaseRaw = raw;
     if (target === state) currentAutoRaw = raw;
     lastComplementedAutosaveRaw = raw;
     writtenCheckpoint = checkpoint;
     if (target === state) pendingRaw = null;
-    noteSaveResult(true);
-    try { emit("save-persisted"); } catch { /* 保存は完了している */ }
+    persisted(force || turned, replacing);
     return { raw, saved: true, turned: turned && !fresh };
   } catch {
     /* プライベートウィンドウ等で失敗しても遊べるようにする（画面には一度だけ知らせる） */
@@ -819,9 +893,11 @@ export function flushPendingSave() {
   try {
     if (localStorage.getItem(SAVE_KEY) !== autoBaseRaw) return false;
     localStorage.setItem(SAVE_KEY, pendingRaw);
+    clearInterruption(autoBaseRaw);
     autoBaseRaw = currentAutoRaw = lastComplementedAutosaveRaw = pendingRaw;
     writtenCheckpoint = checkpointOf(state);
     pendingRaw = null;
+    persisted(true);
     return true;
   } catch {
     return false;
@@ -941,7 +1017,11 @@ export function saveToSlotResult(key) {
 
 /** 枠から読み込んで今の状態にする。以後のオートセーブもこのデータから続く */
 export function loadFromSlot(key, { validate, expectedRaw, expectedAutoRaw } = {}) {
-  const sourceRaw = readRaw(key);
+  const interrupted = key === INTERRUPTED_KEY;
+  const recovery = interrupted ? peekInterruptedSaveEntry() : key === PREVIOUS_KEY ? peekPreviousSaveEntry() : null;
+  if ((interrupted || key === PREVIOUS_KEY) && !recovery) return null;
+  if (recovery && expectedAutoRaw === undefined) expectedAutoRaw = recovery.autoRaw;
+  const sourceRaw = recovery ? recovery.raw : readRaw(key);
   if (expectedRaw !== undefined && sourceRaw !== expectedRaw) return null;
   if (expectedAutoRaw !== undefined && readRaw(SAVE_KEY) !== expectedAutoRaw) return null;
   const s = parseSave(sourceRaw);
@@ -957,6 +1037,7 @@ export function loadFromSlot(key, { validate, expectedRaw, expectedAutoRaw } = {
   const { raw, saved, conflict } = writeSave(migrated, {
     manualLoad: key !== SAVE_KEY && expectedAutoRaw === undefined,
     expectedRaw: key === SAVE_KEY ? sourceRaw : expectedAutoRaw,
+    replace: key !== SAVE_KEY && !interrupted,
   });
   // 手動枠を書き継げないと、再起動後に古いオートセーブへ戻ってしまう。
   if (conflict || (!saved && key !== SAVE_KEY)) return null;
@@ -970,7 +1051,7 @@ export function restartChapterFromSave(owner, checkpoint) {
   try { restored = migrate(structuredClone(checkpoint)); } catch { return false; }
   if (!isChapterStart(restored, owner)) return false;
   captureChapterStart(restored);
-  const { raw, saved } = writeSave(restored);
+  const { raw, saved } = writeSave(restored, { replace: true });
   if (!saved) return false;
   setState(restored, raw);
   writtenCheckpoint = checkpointOf(restored);
@@ -998,6 +1079,7 @@ export function wipeSave() {
   recordGalleryProgress(peekSave());
   try { scanAwards(peekSave(), { seeds: awardSeeds }); } catch { /* 記録できなくても消せる */ }
   try { localStorage.removeItem(SAVE_KEY); } catch { /* noop */ }
+  try { localStorage.removeItem(INTERRUPTED_KEY); localStorage.removeItem(PREVIOUS_KEY); } catch { /* noop */ }
 }
 
 // ---------------------------------------------------------------- 設定（セーブとは別）
