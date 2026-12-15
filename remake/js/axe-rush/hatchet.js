@@ -3,8 +3,11 @@
 const rad = Math.PI / 180;
 const lens = 540;
 const hub = [0, 16, -30];
+const origin = { x: 0, y: 0 };
+const ready = { aim: origin, landing: origin, rotation: 360, stuck: true };
 
 export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false) {
+  shot ??= ready;
   const x = shot.landing.x * radius,
     y = shot.landing.y * radius;
   const u = 1 - travel;

@@ -17,10 +17,10 @@ async function enter(page, opponent = null, mode = 'practice') {
   await phase(page, 'choice');
 }
 
-async function timedGame(page, mode = 'practice') {
+async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyori', mode)) {
   const start = new Date('2026-02-01T00:00:00Z');
   await page.clock.install({ time: start });
-  await enter(page, 'hiyori', mode);
+  await open();
   await page.clock.pauseAt(new Date(+start + 60000));
   const act = action => page.locator(`[data-action="${action}"]`).tap();
   const press = () => page.keyboard.press('Space');
@@ -114,6 +114,47 @@ await suite('axe-rush', async check => {
     assert.equal(await field.getAttribute('data-actor'), 'player');
     assert.equal(await field.getAttribute('data-phase'), 'choice');
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  await check('extra-choose-maki-on-the-lane', async page => {
+    const field = root(page);
+    const { act, throwAt } = await timedGame(page, 'versus', async () => {
+      await page.evaluate(async () => {
+        const { runAxeThrow } = await import('./js/minigames/axe.js');
+        const { showScreen } = await import('./js/core/ui.js');
+        showScreen('none', null);
+        window.axeTest = runAxeThrow({ host: document.getElementById('stage'), extra: true,
+          mode: 'practice', opponent: null, division: 'rec', divisions: ['rec'], axes: ['house'], reducedMotion: false });
+      });
+      const lane = page.locator('.axe-rush');
+      await lane.locator('[data-mode="versus"]').tap();
+      assert.equal(await lane.locator('dialog[open], .settings, [data-value="adam"]').count(), 0);
+      const maki = lane.locator('.rivals [data-value="maki"]');
+      await maki.tap();
+      await lane.locator('[data-action="tune"]').tap();
+      await lane.locator('[data-value="hard"]').tap();
+      await page.keyboard.press('Escape');
+      assert.equal(await maki.getAttribute('aria-pressed'), 'true');
+      assert.match(await lane.locator('.rules-link').innerText(), /むずかしい/);
+      await lane.locator('[data-action="start"]').tap();
+      await phase(page, 'choice');
+    });
+    const pose = field.locator('.cut img');
+    assert.match(await field.locator('.rival').innerText(), /マキ/);
+    assert.match(await pose.getAttribute('src'), /chr_maki_normal/);
+    assert.match(await field.locator('.bubble p').innerText(), /先にいきな/);
+    await throwAt(900, 900);
+    assert.match(await pose.getAttribute('src'), /chr_maki_surprise/);
+    assert.match(await field.locator('.bubble p').innerText(), /いい顔してるよ/);
+    await page.clock.runFor(850);
+    assert.equal(await field.getAttribute('data-actor'), 'opponent');
+    assert.match(await pose.getAttribute('src'), /chr_maki_serious/);
+    await page.clock.runFor(2500);
+    assert.equal(await field.getAttribute('data-opponent-throws'), '1');
+    assert.equal(await field.getAttribute('data-phase'), 'choice');
+    await act('quit');
+    await act('home');
+    assert(await page.locator('.axe-rush .home').isVisible());
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
 
   await check('normal-score-effects-and-confirm', async page => {
     const { act, press, throwAt } = await timedGame(page);

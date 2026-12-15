@@ -1,3 +1,11 @@
+import { COMPANIONS } from "../minigames/axe-companions.js";
+
+// Maki is a rival in AXE RUSH, never a spectator in solo practice.
+export const CAST = {
+  ...COMPANIONS,
+  maki: { name: "マキ", faces: ["normal", "smile", "excited"] },
+};
+
 const paths = {
   sound: "M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18",
   mute: "M3 9H7L12 5V19L7 15H3Z M16 10L21 15M21 10L16 15",
@@ -20,7 +28,7 @@ export function icon(id) {
 
 const images = new URL("../../img/", import.meta.url).href;
 export const portrait = (id, face) => {
-  if (id === "maki") return images + "ui/face_icons/new/face_maki.webp";
+  if (id === "maki" && !face) return images + "ui/face_icons/new/face_maki.webp";
   const key = id === "shark" ? "samechan" : id;
   return images + `sprites/character_variants/new/${key}/chr_${key}_${face}.webp`;
 };
@@ -34,7 +42,9 @@ export function playScreen(match) {
       <button class="square" data-action="pause" aria-label="一時停止">${icon("pause")}</button>
     </header>
     <div class="lane">
-      <button class="board" aria-label="的をタップして操作"><canvas></canvas><canvas></canvas><span class="gesture" aria-hidden="true">${icon("up")}<i></i></span></button>
+      <button class="board" aria-label="的をタップして操作"><canvas></canvas><canvas></canvas>
+        <span class="rail" aria-hidden="true"><i class="band"></i><i class="needle"></i></span>
+        <span class="gesture" aria-hidden="true">${icon("up")}<i></i></span></button>
       <div class="burst" hidden></div>
     </div>
     <div class="dialogue">
@@ -48,7 +58,7 @@ export function playScreen(match) {
         <button data-action="help">${icon("help")}遊び方</button>
         <button data-action="reset">${icon("redo")}構え直す</button>
       </div>
-      <div class="rail"><span class="swipe-cue"></span><div class="band"></div><div class="needle"></div></div>
+      <span class="swipe-cue"></span>
       <div class="advice" aria-live="polite"></div>
       <button class="action"></button>
     </div>

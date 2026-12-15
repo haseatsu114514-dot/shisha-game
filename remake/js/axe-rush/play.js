@@ -14,12 +14,12 @@ import { AXE_FEEL } from "../minigames/axe-feel.js";
 import { attachAxePullInput } from "../minigames/axe-pull-input.js";
 import { contactHold, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
 import { heatOf, rankTargets } from "../minigames/axe-challenges.js";
-import { COMPANIONS, reaction, matchReaction } from "../minigames/axe-companions.js";
+import { reaction, matchReaction } from "../minigames/axe-companions.js";
 import { celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 import { Board } from "./board.js";
-import { playScreen, icon, portrait } from "./ui.js";
+import { CAST, playScreen, icon, portrait } from "./ui.js";
 
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
 const moving = (phase) => phase === "x" || phase === "y";
@@ -350,13 +350,13 @@ export class Play {
     const score = (name, shots) =>
       `<small>${name}</small><strong>${String(totalOf(shots)).padStart(2, "0")}</strong>`;
     this.$(".total").innerHTML = score(s.match ? "はじめ" : "SCORE", s.shots);
-    if (s.match) this.$(".rival").innerHTML = score(COMPANIONS[s.opponent].name, s.match.opponent);
+    if (s.match) this.$(".rival").innerHTML = score(CAST[s.opponent].name, s.match.opponent);
     else this.$(".slots").innerHTML = tiles(s.shots, count, !result);
     const mode = s.tutorial
       ? "レッスン"
       : DIVISIONS[s.division].name + " ・ " + (count < 5 ? "練習" : this.index < 5 ? "前半" : "後半");
     this.$(".round").innerHTML =
-      `<span>${this.sudden ? "サドンデス" : s.match ? (cpu ? COMPANIONS[s.opponent].name : "はじめ") + "の番" : mode}</span>
+      `<span>${this.sudden ? "サドンデス" : s.match ? (cpu ? CAST[s.opponent].name : "はじめ") + "の番" : mode}</span>
        <b>${this.sudden ? killPlaces[this.called] : `${this.index + 1} / ${count} 投`}</b>`;
     const call = this.$(".call");
     call.disabled = phase !== "ready" || this.sudden || !available;
@@ -367,9 +367,7 @@ export class Play {
       : `キルショット <b>×${available ? left : 0}</b>`;
     this.$("[data-action=reset]").disabled = !aiming(phase);
     const axis = moving(phase);
-    this.$(".rail").classList.toggle("power", !axis);
-    this.needle.hidden = !axis;
-    this.$(".band").hidden = !axis;
+    this.$(".rail").hidden = !axis;
     this.swipeCue.hidden = axis;
     if (axis) {
       const center = (this.target[phase] / AIM_RANGE + 1) / 2;
@@ -386,11 +384,11 @@ export class Play {
     if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点、外側7点";
     if (phase === "power" && s.tutorial) tip = "的か画面下から上へスワイプ";
     if (phase === "cpu" || phase === "flight") {
-      label = cpu ? COMPANIONS[s.opponent].name + "の番" : actions.flight;
+      label = cpu ? CAST[s.opponent].name + "の番" : actions.flight;
       if (this.called) tip = killPlaces[this.called] + " ・ キルショット宣言";
     }
     if (result) {
-      label = s.gameOver ? "結果を見る" : s.actor === "opponent" ? COMPANIONS[s.opponent].name + "の番へ" : "次の一投へ";
+      label = s.gameOver ? "結果を見る" : s.actor === "opponent" ? CAST[s.opponent].name + "の番へ" : "次の一投へ";
       tip = feedback(this.pending, !this.sudden && this.index < count - 1);
       if (this.pending.score && !this.pending.closedAdjust) tip = zoneLabel(this.pending) + "　" + tip;
     }
@@ -398,6 +396,7 @@ export class Play {
     this.action.innerHTML = icon(actionIcons[phase] || "arrow") + label;
     this.$(".board").setAttribute("aria-label", "的 ・ " + label);
     this.speak(phase);
+    if (phase === "x" && !s.tutorial) this.board.hold(null, 0);
     if (moving(phase)) this.guide();
     if (phase === "power") this.board.hold(this.pending, 0);
   }
@@ -464,18 +463,24 @@ export class Play {
     } else if (s.match) {
       line = matchReaction(this.lines, phase, s.match, this.actor, this.pending, this.called, {
         ...context,
-        faces: COMPANIONS[id].faces,
-        versusOnly: id === "adam",
+        faces: CAST[id].faces,
+        versusOnly: id !== "hiyori",
       });
     } else {
       if (phase === "summary") context.grade = s.result().grade;
       line = reaction(id, phase, s.shots, this.called, context);
     }
-    const img = this.$(".cut img"),
-      url = portrait(id, cpu && phase === "flight" && id === "hiyori" ? "axe_throw" : line.face);
+    let pose = line.face;
+    if (s.match && id === "maki") {
+      if (phase === "cpu" || phase === "flight") pose = "serious";
+      if (phase === "result" && this.pending.score >= 6) pose = cpu ? "excited" : "surprise";
+      if (phase === "result" && !this.pending.score && cpu) pose = "surprise";
+    }
+    if (id === "hiyori" && cpu && phase === "flight") pose = "axe_throw";
+    const img = this.$(".cut img"), url = portrait(id, pose);
     if (img.getAttribute("src") !== url) img.src = url;
-    this.$(".cut").dataset.id = id;
-    this.$(".bubble b").textContent = id === "maki" ? "マキ" : COMPANIONS[id].name;
+    this.$(".cut").dataset.id = s.tutorial ? "coach" : id;
+    this.$(".bubble b").textContent = CAST[id].name;
     this.$(".bubble p").textContent = wrapSpeech(line.text);
     return line;
   }

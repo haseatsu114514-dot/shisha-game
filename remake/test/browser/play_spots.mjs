@@ -317,19 +317,27 @@ await suite("play-spots", async runCheck => {
 
   await check("cancel-poor-and-zero-stamina", async page => {
     await setup(page); const before = await value(page);
-    await go(page, "axe_bar"); await hit(page, "axe-bar-back"); await page.locator(map).waitFor();
+    const currentMap = page.locator(await vertical(page) ? ".vt-map" : map);
+    await go(page, "axe_bar"); await hit(page, "axe-bar-back"); await currentMap.waitFor();
     assert.deepEqual(await value(page), before);
     await go(page, "axe_bar"); await hit(page, "axe-bar-practice"); await phase(page, "choice");
-    await hit(page, "axe-action"); await hit(page, "axe-cancel"); await hit(page, "axe-quit-confirm"); await page.locator(map).waitFor();
+    await hit(page, "axe-action"); await hit(page, "axe-cancel"); await hit(page, "axe-quit-confirm"); await currentMap.waitFor();
     assert.deepEqual(await value(page), before);
+    await go(page, "axe_bar"); await hit(page, "axe-bar-versus"); await phase(page, "choice");
+    assert.match(await page.locator(".axe-rush .rival").textContent(), /マキ/);
+    await hit(page, "axe-cancel"); await currentMap.waitFor();
+    assert.deepEqual(await value(page), before, "A cancelled Maki match costs nothing and leaves solo progress alone");
     await page.evaluate(() => { spotCore.state.money = 2999; });
     await go(page, "axe_bar"); assert(await page.locator(t("axe-bar-practice")).isDisabled());
-    await hit(page, "axe-bar-back"); await page.locator(map).waitFor();
+    assert(await page.locator(t("axe-bar-versus")).isDisabled());
+    await hit(page, "axe-bar-back"); await currentMap.waitFor();
     await page.evaluate(() => { spotCore.state.money = 12000; spotCore.state.stamina = 0; });
     await go(page, "axe_bar"); assert(await page.locator(t("axe-bar-league")).isDisabled());
-    await hit(page, "axe-bar-back"); await page.locator(map).waitFor();
+    assert(await page.locator(t("axe-bar-versus")).isDisabled());
+    await hit(page, "axe-bar-back"); await currentMap.waitFor();
     await page.evaluate(() => { spotCore.state.stamina = 80; spotCore.state.visitedDay.axe_bar = spotCore.state.day; });
     await go(page, "axe_bar"); assert(await page.locator(t("axe-bar-practice")).isDisabled());
+    assert(await page.locator(t("axe-bar-versus")).isDisabled());
   });
 
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
