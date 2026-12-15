@@ -43,14 +43,11 @@ export const PARTIES = [
 // A SET opens with a default or hand-picked pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
 // transition the player picks each next track from two candidates (選曲, DJS17). Every track arrives at the playing track's tempo
 // (no tempo faders, 2026-11-13 DJG).
-// drift: the incoming track slips out of time during the 8 bars and the player turns its platter to bring it back.
-//   windows = at most one slip per window, starting on a beat of the mix picked from [from, to]; size = how far it slips (beats, either way);
-//   chance = how often a window actually slips (2026-11-25 オーナー「拍のズレを基本発生させない」「皿はズレた時の微調整だけ」・DJR03:
-//   it used to slip on every mix). null = it never slips (SET 1: ▶, the crossfader and the pick only).
+// syncBand is the tolerated beat offset on ▶. It never moves either deck. Only SET 1 suggests a pad before the count-in.
 export const SETS = [
- {name:'SET 1',label:'入門・ズレなし',party:PARTIES[0],tracks:PARTIES[0].tracks,count:3,techMax:65,perfect:.5,good:2,band:.14,drift:null},
- {name:'SET 2',label:'本命・たまにズレる',party:PARTIES[1],tracks:PARTIES[1].tracks,count:4,techMax:60,perfect:.3,good:1,band:.1,drift:{windows:[[6,20]],size:[.1,.16],chance:.25}},
- {name:'SET 3',label:'上級・ときどきズレる',party:PARTIES[2],tracks:PARTIES[2].tracks,count:5,techMax:55,perfect:.2,good:.65,band:.075,drift:{windows:[[4,11],[17,25]],size:[.12,.22],chance:.25}}
+ {name:'SET 1',label:'入門・判定は広め',party:PARTIES[0],tracks:PARTIES[0].tracks,count:3,techMax:65,perfect:.5,good:2,band:.14,syncBand:.14,guideFx:true},
+ {name:'SET 2',label:'本命・判定は標準',party:PARTIES[1],tracks:PARTIES[1].tracks,count:4,techMax:60,perfect:.3,good:1,band:.1,syncBand:.1},
+ {name:'SET 3',label:'上級・判定は狭め',party:PARTIES[2],tracks:PARTIES[2].tracks,count:5,techMax:55,perfect:.2,good:.65,band:.075,syncBand:.075}
 ];
 export const STAGES = SETS; // old name kept for the host (?stage=)
 function emptyTrackData(length, sampleRate, cfg) {

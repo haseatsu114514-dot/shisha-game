@@ -212,11 +212,11 @@ summary::-webkit-details-marker { display:none }
 .a .deck-controls { justify-self:start; margin-left:1.6cqw; --pad:url('../../img/ui/dj/play-a.webp') }
 .b .deck-controls { justify-self:end; margin-right:1.6cqw; --pad:url('../../img/ui/dj/play-b.webp') }
 .deck-play { position:relative; display:block; width:100%; height:100%; border-radius:inherit; background:var(--pad) center/104%; font-size:0 }
-.deck-play:enabled:is(.cue-soon,.first,.cue-open,.reserved) { --pad:url('../../img/ui/dj/play-go.webp'); box-shadow:0 0 3cqw #ffb228ab }
-.deck-play:enabled:is(.cue-soon,.first,.cue-open,.reserved)::before, .pads button.go:not([aria-pressed=true]), .nudge.go {
+.deck-play:enabled:is(.cue-soon,.first,.cue-open) { --pad:url('../../img/ui/dj/play-go.webp'); box-shadow:0 0 3cqw #ffb228ab }
+.deck-play:enabled:is(.cue-soon,.first,.cue-open)::before, .pads button.go:not([aria-pressed=true]), .nudge.go {
   animation:target-glow .82s ease-in-out infinite alternate;
 }
-.deck-play:enabled:is(.cue-soon,.first,.cue-open,.reserved)::before {
+.deck-play:enabled:is(.cue-soon,.first,.cue-open)::before {
   content:""; position:absolute; inset:-.35cqw; border-radius:50%; border:.58cqw solid #fff5b6; --signal:#ffbd36; pointer-events:none;
 }
 @keyframes target-glow {
@@ -241,10 +241,10 @@ summary::-webkit-details-marker { display:none }
   box-shadow:0 .45cqw .6cqw .2cqw #05060a,inset 0 .28cqw .2cqw #ffffff48,inset 0 0 1.3cqw #0005;
   font:900 3.2cqw/1 Arial,sans-serif; letter-spacing:.015em; text-shadow:0 1px 2px black; touch-action:none;
 }
-#fx-flanger { --fx:var(--flanger) }
-#fx-echo { --fx:var(--echo) }
-.pads button::before { content:""; display:block; height:.8cqw; margin:0 18% 1.4cqw; border-radius:4px; background:var(--fx); box-shadow:0 0 1.4cqw var(--fx) }
-.pads button:disabled::before { opacity:.35; box-shadow:none }
+#fx-flanger { --fx:var(--flanger); --sound:"うねり" }
+#fx-echo { --fx:var(--echo); --sound:"こだま" }
+.pads button::before { content:var(--sound); display:block; margin-bottom:.9cqw; font:700 3cqw/1.15 "Suien Gothic",sans-serif; color:var(--fx) }
+.pads button:disabled::before { opacity:.65 }
 .mixer { margin-top:1.35cqw }
 .channels { display:grid; grid-template-columns:max(52px,18cqw) 43cqw max(52px,18cqw); justify-content:center; align-items:center; text-align:center; gap:1cqw }
 .nudge { font:800 3.7cqw/1 "Suien Gothic",sans-serif; visibility:hidden }
@@ -256,7 +256,7 @@ summary::-webkit-details-marker { display:none }
   position:relative; --signal:#69f2ff; color:#0c0b1d; text-shadow:none;
   background:linear-gradient(white,var(--signal) 85%,#317a83); box-shadow:0 0 3cqw var(--signal);
 }
-.pads button.go::before { background:#17293a; box-shadow:none }
+.pads button.go::before { color:inherit }
 .nudge.go { --signal:#ff8c9b; font-size:3.9cqw }
 .pads .go::after,.nudge.go::after {
   position:absolute; content:""; right:101%; top:19%; width:6cqw; height:62%; pointer-events:none;
@@ -325,7 +325,7 @@ summary::-webkit-details-marker { display:none }
 .scratch-lights i { flex:1; height:1.75cqw; background:#58413b; border-radius:2px }
 .scratch-lights .lit { background:#ffe589; box-shadow:0 0 1cqw #ffaf36 }
 #scratch-score.pop { animation:punch .24s ease-out }
-.result-extras { display:flex; gap:3cqw; font-size:3.15cqw; color:var(--gold); white-space:nowrap }
+.result-extras { display:flex; justify-content:center; gap:3cqw; font-size:3.15cqw; color:var(--gold); white-space:nowrap }
 @container (min-aspect-ratio: 1/2) {
   .deck-indicator { font-size:2.8cqw }
   .heat-delta { bottom:90%; left:42% }
@@ -368,46 +368,60 @@ summary::-webkit-details-marker { display:none }
 .pick-foot { display:flex; align-items:center; justify-content:space-between; gap:2cqw; min-height:13cqw }
 .pick-hint { text-align:left; overflow-wrap:anywhere }
 .pick-go:enabled { box-shadow:0 0 2.4cqw #ac83ff99,inset 0 -3px #0003 }
-.pick-go,.gold,.result-actions button { flex:none; border-radius:1.4cqw; padding:0 4cqw; min-height:max(44px,12cqw); background:linear-gradient(#ffdfa2,#ffb735); color:#281527; font-size:4cqw; box-shadow:inset 0 -3px #0003 }
-.pick-go,#library-apply,#again { color:var(--menu-ink); background:linear-gradient(#e6dcff,var(--menu-lilac)) }
+.pick-go,.gold { flex:none; border-radius:1.4cqw; padding:0 4cqw; min-height:max(44px,12cqw); background:linear-gradient(#ffdfa2,#ffb735); color:#281527; font-size:4cqw; box-shadow:inset 0 -3px #0003 }
+.pick-go,#library-apply { color:var(--menu-ink); background:linear-gradient(#e6dcff,var(--menu-lilac)) }
 .pick-go:disabled { filter:grayscale(1); opacity:.55 }
-.result-head { display:flex; align-items:center; text-align:left; gap:4cqw; padding:1cqw 1cqw 4cqw; font-size:3.6cqw }
-.result-head small { font:700 4cqw var(--mono); letter-spacing:.07em; color:var(--menu-lilac) }
-.result-total b { font:900 12cqw Arial; letter-spacing:-.05em }
-.result-mood { font-size:3.15cqw }
-.result-goal { color:var(--gold); margin-top:1cqw; font-size:3.35cqw }
+#score-result:not(:empty) {
+  background:radial-gradient(ellipse at 15% 0%,#4c236c,transparent 52%),
+    radial-gradient(ellipse at 100% 5%,#143e57,transparent 49%),#100b20;
+}
+.result-head { display:flex; align-items:center; justify-content:center; text-align:left; gap:6cqw; font-size:3.6cqw }
+.result-head small { font:700 3.6cqw var(--mono); letter-spacing:.12em; color:var(--menu-lilac) }
+.result-total b { font:900 12cqw/1 Arial; letter-spacing:-.05em; margin-right:1cqw }
+.result-mood { margin-top:1cqw; font-size:3.35cqw }
+.result-goal { color:var(--gold); margin:2.5cqw 0 1.5cqw; font-size:3.65cqw }
 .result-goal i { display:block; font-size:0 }
 .medal { flex:none; display:grid; place-items:center; color:var(--gold); font:italic 1000 10cqw/1 Arial,sans-serif; text-shadow:0 .4cqw #562b5d,0 0 3cqw #ffaf3a77 }
 .r-A { color:#cbf9ff }
 .r-B { color:#ffb67e }
 .r-C { color:#b29dc6 }
-#result-medal { font-size:23cqw; width:25cqw }
+#result-medal {
+  font-size:17cqw; width:24cqw; aspect-ratio:1; border-radius:50%; border:.5cqw solid;
+  background:radial-gradient(circle,#1e1431 53%,transparent 54%),
+    repeating-radial-gradient(#221b36 0 .5cqw,#0e0b20 .5cqw 1cqw);
+  box-shadow:0 0 3cqw #9a6dff80;
+}
 #result-medal.wait { opacity:0 }
 .stamp { animation:punch .35s ease-out }
-.result-card table,.result-card tbody { display:grid; font-size:3.3cqw; gap:1.6cqw }
-.result-card thead { display:none }
-.result-card tr { display:grid; grid-template-columns:15cqw auto 1fr auto auto; align-items:center; padding:2cqw; gap:1cqw; border-block:1px solid var(--hair); background:#08071066 }
-.result-card th { grid-area:1/1; width:5cqw }
-.result-card td:nth-child(2) { grid-area:1/1/2/-1; padding-left:6cqw; text-align:left; font:700 3.65cqw Arial }
-.result-card td:nth-child(3) { color:var(--gold); white-space:nowrap; font-size:2.9cqw }
-.result-card td:nth-child(4) { font:italic bold 3.1cqw Arial }
-.result-card td:nth-child(5)::before { content:"ビート / 入り / フェーダー"; display:block; color:#bdb6cb; font-size:2.6cqw; white-space:nowrap }
-.result-card td:nth-child(6)::after { content:" COMBO"; font:700 2.7cqw var(--mono) }
-.rank { min-width:7cqw; font:bold italic 5cqw Arial }
-.advice { font-size:3.7cqw; margin:4cqw 0; text-wrap:balance }
-/* The longer sets also show the personal best and a two-line tip. */
-.result-card:has(tbody tr:nth-child(3)) .result-head { padding-block:0 2cqw }
-.result-card:has(tbody tr:nth-child(3)) tbody { gap:1cqw }
-.result-card:has(tbody tr:nth-child(3)) tr { padding-block:1.35cqw }
-.result-card:has(tbody tr:nth-child(3)) .advice { margin-block:2.5cqw }
-#score-result:has(tbody tr:nth-child(4)) { padding:1cqw 3cqw; inset-block-start:0 }
-.result-card:has(tbody tr:nth-child(4)) tr { padding-block:.7cqw }
-.result-card:has(tbody tr:nth-child(4)) .result-total b { font-size:8.6cqw }
-.result-card:has(tbody tr:nth-child(4)) .result-head { padding-bottom:1cqw }
-.result-card:has(tbody tr:nth-child(4)) .advice { margin-block:1.4cqw; font-size:3.5cqw }
-.result-actions { display:flex; justify-content:center; gap:3cqw }
-.result-actions button { width:43cqw }
-#leave { color:#f6f1fa; background:#473960 }
+.result-mixes { margin-top:3cqw; border-block:1px solid #d3bdff44; background:#08071066 }
+.result-mixes li {
+  display:grid; grid-template-columns:auto 1fr 7cqw; align-items:center; text-align:left;
+  padding:2.2cqw; gap:2.4cqw; font-size:3.1cqw; font-variant-numeric:tabular-nums;
+}
+.result-mixes li+li { border-top:1px solid var(--hair) }
+.result-mixes img { width:12.5cqw; border-radius:1cqw }
+.result-mixes strong { font:700 3.7cqw/1.15 Arial; overflow-wrap:anywhere }
+.result-mixes span { display:block; margin-top:.65cqw }
+.result-parts { color:#c6bedc; white-space:nowrap }
+.result-parts b { color:white }
+.result-notes { color:var(--menu-lilac); font:700 3cqw Arial,"Suien Gothic",sans-serif }
+.rank { font:bold italic 6cqw Arial }
+.advice { font-size:3.65cqw; margin:3cqw 0; text-wrap:balance }
+.result-actions { display:flex; justify-content:center; gap:2.5cqw }
+.result-actions button {
+  flex:1; min-height:max(44px,12cqw); border-radius:2cqw; font-size:3.8cqw;
+  background:linear-gradient(#382f56,#171329); border:1px solid #9888b6;
+}
+#again { color:var(--menu-ink); border-color:white; background:linear-gradient(115deg,#e4bcff,#d6caff 45%,#9df1ff) }
+#score-result:has(li:nth-child(3)) { padding:1.5cqw 3cqw }
+.result-card:has(li:nth-child(3)) li { padding-block:1.25cqw }
+.result-card:has(li:nth-child(3)) .advice { margin-block:1.8cqw }
+#score-result:has(li:nth-child(4)) { top:0 }
+.result-card:has(li:nth-child(4)) .result-head { gap:3cqw }
+.result-card:has(li:nth-child(4)) #result-medal { width:16cqw; font-size:11cqw }
+.result-card:has(li:nth-child(4)) .result-total b { font-size:8cqw }
+.result-card:has(li:nth-child(4)) li { padding-block:.85cqw }
+.result-card:has(li:nth-child(4)) .result-mixes span { margin-top:0 }
 /* The player sees the same countdown beside the signal and on the pad. */
 #action-beats { position:absolute; left:4%; width:14%; text-align:center; color:#110e21; font:italic 1000 10cqw/1 Arial }
 #action-beats:not(:empty) ~ div .fx-timeline {
@@ -423,7 +437,6 @@ summary::-webkit-details-marker { display:none }
 .pads:has(.go) .pad-label { color:#fff; font-size:3.35cqw; text-shadow:0 0 1.5cqw #72e4ff }
 #floor[data-action=release] + .console .pads button.go { color:#161123; background:#ffdc68; box-shadow:0 0 4cqw #ffbb35 }
 #floor[data-action=release] + .console .pad-label { color:var(--gold) }
-#floor[data-action=release] + .console .pads button.go::before { background:#271b1d }
 #floor[data-action=scratch] + .console .deck[data-role=scratch] .platter::after { filter:brightness(1.2) }
 #xfade.go .guide:not(.in) { box-shadow:0 0 3cqw #ffb63d,inset 0 0 1.6cqw #ffc954 }
 @media (prefers-reduced-motion:reduce) {
@@ -447,31 +460,36 @@ summary::-webkit-details-marker { display:none }
 /* Post-fader FX. The lamp sits above the level meters, clear of both thumbs. */
 .decks[data-effect] { --lamp:var(--echo) }
 .decks[data-effect=flanger] { --lamp:var(--flanger) }
-.decks[data-effect] .levels::before {
-  content:"ECHO ON"; position:absolute; bottom:calc(100% + .65cqw); left:50%; translate:-50%;
-  background:var(--lamp); box-shadow:0 0 2.2cqw var(--lamp); padding:.55cqw 1.35cqw;
-  color:#0a0818; border-radius:.7cqw; font:900 3cqw/1.1 Arial,"Suien Gothic",sans-serif;
+#fx-readout {
+  position:absolute; top:calc(var(--lcd) + .5cqw); left:50%; translate:-50%;
+  display:flex; align-items:center; gap:1.4cqw; padding:0 1.5cqw; height:5cqw;
+  background:var(--lamp); box-shadow:0 0 2cqw var(--lamp); color:#0a0818;
+  border-radius:.7cqw; font:900 3cqw/1 Arial,"Suien Gothic",sans-serif;
   white-space:nowrap; pointer-events:none;
 }
-.decks[data-effect=flanger] .levels::before { content:"FLANGER ON" }
-.decks[data-effect=tail] .levels::before { content:"ECHO 余韻"; background:#021922; color:var(--lamp); animation:fx-tail 1.25s both }
-@keyframes fx-tail { 60% { opacity:1 } to { opacity:0 } }
+.decks:not([data-effect]) #fx-readout { display:none }
+#fx-readout svg { width:8cqw; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round }
+#fx-readout g { opacity:.45 }
+#fx-readout use { transform:translateX(calc(var(--fx-motion) * 11px)) }
+#fx-readout .repeats { opacity:calc(1 - var(--fx-motion) * .45); transform:translateX(calc(var(--fx-motion) * 4px)) }
+.decks[data-effect=flanger] .repeats,.decks:not([data-effect=flanger]) .sweep { display:none }
+.decks[data-effect=tail] #fx-readout { color:var(--lamp); background:#021922 }
+.decks[data-effect=tail] #fx-readout svg { opacity:var(--fx-decay) }
 .decks[data-effect] .pads button[aria-pressed=true] {
   filter:none; color:#0a0818; text-shadow:none; border-color:var(--lamp);
   background:linear-gradient(#fff,var(--lamp) 76%); box-shadow:0 0 3.2cqw var(--lamp);
 }
-.decks[data-effect] .pads button[aria-pressed=true]::before { background:#0a0818; box-shadow:none }
+.decks[data-effect] .pads button[aria-pressed=true]::before { color:inherit }
 .decks[data-effect] .deck[data-playing=true] .platter::after {
   content:""; position:absolute; inset:2%; border-radius:50%; pointer-events:none;
+  opacity:calc(var(--fx-level) * var(--fx-decay));
   border:.85cqw solid var(--lamp); box-shadow:0 0 1.8cqw var(--lamp),inset 0 0 2.8cqw var(--lamp);
 }
 .decks[data-effect=flanger] .deck[data-playing=true] .platter::after {
   background:repeating-conic-gradient(transparent 0 23deg,var(--lamp) 80deg,white 89deg,transparent 90deg 180deg);
-  mask:radial-gradient(closest-side,transparent 73%,black 76%); transform:rotate(var(--rotation));
+  mask:radial-gradient(closest-side,transparent 73%,black 76%); transform:rotate(calc(var(--fx-motion) * 150deg));
 }
-.decks[data-effect=echo] .deck[data-playing=true] .platter::after { animation:echo-ring var(--fx-beat) ease-out infinite }
-.decks[data-effect=tail] .deck[data-playing=true] .platter::after { animation:fx-tail 1.25s both }
-@keyframes echo-ring { from { scale:.76 } to { scale:1.02; opacity:.42 } }
-@media (prefers-reduced-motion:reduce) {
-  .decks[data-effect] .deck[data-playing=true] .platter::after,.decks[data-effect] .levels::before { animation:none }
+.decks:is([data-effect=echo],[data-effect=tail]) .deck[data-playing=true] .platter::after {
+  scale:calc(.8 + var(--fx-motion) * .2);
+  box-shadow:0 0 2cqw var(--lamp), inset 0 0 2cqw var(--lamp), 0 0 0 1.2cqw #53eaff66, 0 0 0 2.5cqw #53eaff33;
 }
