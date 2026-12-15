@@ -32,23 +32,16 @@ def silver():
     metal = finish("Sterling · satin polish", "dcd6ca", .94, .248)
     bs = metal.node_tree.nodes["Principled BSDF"]
     bs.inputs["Coat Weight"].default_value = .055
+    from render import grain
+    grain(metal, 3, .17, .018, stretch=(1, 1, 3))
     return metal
 
 
 def glasswork(crystal, foot, gold):
-    # Use the viewing angle on both sides of the hollow glass. A Fresnel
-    # exit from the rear wall alone leaves an opaque disk across the engraving.
     tree = crystal.node_tree
-    facing = tree.nodes.new("ShaderNodeLayerWeight")
-    facing.inputs["Blend"].default_value = .41
-    ramp = next(n for n in tree.nodes if n.type == "MAP_RANGE")
-    tree.links.new(facing.outputs["Facing"], ramp.inputs[0])
-    ramp.inputs["From Max"].default_value = .77
-    ramp.inputs["To Min"].default_value = .158
-    ramp.inputs["To Max"].default_value = .92
     bs = tree.nodes["Principled BSDF"]
-    bs.inputs["Roughness"].default_value = .15
-    bs.inputs["Transmission Weight"].default_value = .06
+    bs.inputs["Roughness"].default_value = .105
+    bs.inputs["Transmission Weight"].default_value = .26
     ink = finish("Black vitreous enamel", "201d25", .34, .32)
     lathe("Bell · clear blown glass", [(.14, .02), *BELL], crystal, n=192)
     lathe("Thick optical foot", [(.16, .02), (.16, 7.72), (.32, 8.14), (.61, 8.55),
