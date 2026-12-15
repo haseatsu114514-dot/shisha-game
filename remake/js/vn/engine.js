@@ -533,7 +533,8 @@ const sceneContext = (dlg) => (dlg?.metadata?.private_scene ? "private" : null);
 
 /** 連絡の種類は明示された現在の場面だけに表示し、公私の呼び名・声の区別は保つ。 */
 function lineDisplayName(line, r) {
-  const speaker = String(line.speaker || "");
+  // 初対面を演じる行だけ、名札とログの名前を伏せる。立ち絵や声には元の speaker を使う。
+  const speaker = line.speaker && line.hide_name === true ? "???" : String(line.speaker || "");
   const name = speaker === "samechan" && line.voice === "korochan" ? "コロちゃん"
     : speaker ? displayName(speaker, state, { context: r.context }) : "";
   const scene = r.currentId && r.currentId !== r.id ? DB.dialogues[r.currentId] : r.dlg;
