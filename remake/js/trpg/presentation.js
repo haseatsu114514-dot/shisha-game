@@ -37,13 +37,15 @@ export function isTrpgReading(roleName) {
   return /状$|手紙|貼り紙|張り紙|看板|書き置き/.test(roleName);
 }
 
-/** A GM may voice several roles. Their costume belongs to its authored speaker only. */
+/** 同じGMのまま、台本で今話している役の衣装を選ぶ。 */
 export function gmCostumeRole(frame, gmActor) {
   if (!gmActor?.costumeRole || trpgLineKind(frame, gmActor.id) !== "npc") return null;
-  return trpgRoleName(frame.role) === gmActor.costumeSpeaker ? gmActor.costumeRole : null;
+  const role = trpgRoleName(frame.role);
+  if (isTrpgReading(role)) return null;
+  return role === gmActor.costumeSpeaker ? gmActor.costumeRole : gmActor.extraCostumes?.[role] ?? null;
 }
 
-/** Story NPC speaker labels mapped to their portrait file key under `remake/img/ui/trpg/npc/`. */
+/** Older scripts without GM costumes use the original NPC names and portraits. */
 export const TRPG_NPC_BY_NAME = Object.freeze({
   "執事ベルナール": "bernard",
   "幕引きのエル": "eru",
