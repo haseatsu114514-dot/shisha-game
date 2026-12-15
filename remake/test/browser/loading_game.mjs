@@ -1,65 +1,99 @@
-// The comic loading screen in the real game (core/loading.js comicLoadingRequired; 2026-11-12 owner
-// "漫画はマストで出して欲しい", "決まった場面は毎回出す"):
-// - boot is a fixed point: players read one comic and tap (or press Enter) to open the title;
-// - chapter starts and resumes (core/ui.js withChapterLoading) show it every time;
-// - scene loading can share the comic gate and resumes automatically after a visible minimum.
-// - in-game workbench entry does not show a comic gate (craft/loading.js); optional activity comics still never block ready assets.
-// - the gallery's picture wait stays the small inline notice.
+// Gameplay uses one flavor from the static boot screen to the ready state (#5391).
+// A tap or Enter advances immediately at ready, otherwise the game continues after ten seconds.
+// Scene waits stay compact and the workbench still prepares without a gate.
 // Automated browsers keep the old behaviour (plain boot gate, small notices), so every other browser
 // check reaches the title and its scenes as before.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { LOADING_COMICS } from "../../js/core/loading-comics.js";
+import { LOADING_FLAVORS } from "../../js/core/loading-flavors.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 let failed = 0;
-async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, delayGame = 0, entry = base, initScript } = {}) {
+async function check(label, body, { mode = null, viewport = { width: 1280, height: 720 }, touch = false, holdGame = false, entry = base, initScript } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
   if (mode) await context.addInitScript(value => localStorage.setItem("suien_loading_comics", value), mode);
   const page = await context.newPage();
   // Hold the game's entry module so the static boot screen (index.html) stays up long enough to look at.
-  if (delayGame) await page.route("**/js/main.js*", async route => { await new Promise(resolve => setTimeout(resolve, delayGame)); await route.continue(); });
+  let releaseGame;
+  if (holdGame) {
+    const wait = new Promise(resolve => { releaseGame = resolve; });
+    await page.route("**/js/main.js*", async route => { await wait; await route.continue(); });
+  }
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(30000);
   try {
     if (initScript) await page.addInitScript(initScript);
-    await page.goto(entry);
-    await body(page);
+    await page.goto(entry, { waitUntil: holdGame ? "domcontentloaded" : "load" });
+    await body(page, releaseGame);
     assert.deepEqual(errors, [], "Unexpected browser errors");
     console.log(`[loading-game] PASS: ${label}`);
   } catch (error) {
     failed++;
     console.error(`[loading-game] FAIL: ${label}\n${error.stack || error}`);
-  } finally { await context.close(); }
+  } finally { releaseGame?.(); await context.close(); }
 }
 
-const initialComicCast = new Set(["hajime", "tsumugi", "sumi", "salaryman"]);
-const freshTitles = new Map(LOADING_COMICS.filter(comic => comic.minChapter === 1 && comic.cast.every(id => initialComicCast.has(id)))
-  .map(comic => [comic.title, comic.id]));
-assert(freshTitles.size > 0, "a first boot has comics to show");
+async function checkFlavor(root) {
+  const card = root.locator(".loading-card[data-flavor]");
+  await card.waitFor();
+  assert.equal(await root.locator(".loading-panels").count(), 0);
+  const id = await card.getAttribute("data-flavor");
+  const flavor = LOADING_FLAVORS.find(f => f.id === id);
+  assert(flavor, `Unknown flavor: ${id}`);
+  assert.match(await root.getAttribute("data-sky"), /^(sakae|kannon)$/, `${id}: the flavor selects a night view`);
+  const logo = await root.locator(".loading-logo").boundingBox();
+  const display = await card.locator(".loading-flavor-display").boundingBox();
+  assert(logo && logo.height > 0 && logo.y + logo.height <= display.y + 1, `${id}: the logo is above the package`);
+  assert.equal(await card.locator(".loading-flavor-index strong").textContent(),
+    String(LOADING_FLAVORS.indexOf(flavor) + 1).padStart(2, "0"));
+  for (const field of ["name", "maker", "lead", "note"]) {
+    const text = card.locator(`.loading-flavor-${field}`);
+    assert(await text.isVisible(), `${id}: ${field} is visible`);
+    assert.equal(await text.textContent(), flavor[field]);
+  }
+  const src = await card.locator("img.loading-flavor-art").evaluate(async img => {
+    await img.decode();
+    return img.currentSrc;
+  });
+  assert.equal(src.split("/img/")[1], flavor.src.split("/img/")[1], `${id}: the matching package is shown`);
+  const fits = await card.evaluate(async node => {
+    await document.fonts.ready;
+    const name = node.querySelector(".loading-flavor-name");
+    const dialogue = node.querySelector(".loading-flavor-dialogue").getBoundingClientRect();
+    const lines = node.querySelectorAll(".loading-flavor-dialogue p");
+    return lines.length === 2 && [...lines].every(line =>
+      line.offsetHeight <= parseFloat(getComputedStyle(line).lineHeight) + 1 && line.scrollWidth <= line.clientWidth + 1)
+      && name.scrollWidth <= name.clientWidth + 1
+      && dialogue.top >= name.getBoundingClientRect().bottom
+      && dialogue.bottom <= node.getBoundingClientRect().bottom + 1;
+  });
+  assert(fits, `${id}: the name and two lines of dialogue fit above the loading gauge`);
+  return id;
+}
+
 // 縦持ちの端末と設定シートは縦画面の様式で開く（テスト用の HTML は既定が旧版なので、縦は ?look=vertical で選ぶ）。
 const vertical = new URL("?look=vertical", base).href;
 
 for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true, entry: vertical }]]) {
-  await check(`boot-shows-a-comic-${label}`, async page => {
+  await check(`boot-shows-one-flavor-${label}`, async page => {
     await page.locator(".loading-gate.is-ready").waitFor();
-    const title = await page.locator(".loading-comic-title").innerText();
-    assert(freshTitles.has(title), `Without a save, the comic is from the starting cast, got ${title}`);
+    await checkFlavor(page.locator(".loading-gate"));
     assert.equal(await page.locator('[data-test="title-new"]').count(), 0, "The title waits until the reader moves on");
-    assert.equal(await page.locator(".loading-gate .loading-proceed").innerText(), "タップで進む");
+    const proceed = page.locator(".loading-gate button.loading-proceed");
+    assert.equal(await proceed.innerText(), "タップで進む");
     const music = await page.evaluateHandle(() => window.bootTitleAudio);
-    assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The boot comic prepares title music silently");
+    assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The boot screen prepares title music silently");
     assert(await page.evaluate(() => window.bootDataReadyAtTitleAudio), "Title music starts loading after the boot data is ready");
-    if (options.touch) await page.locator(".loading-gate").tap();
+    if (options.touch) await proceed.tap();
     else await page.keyboard.press("Enter");
     await page.locator('[data-test="title-new"]').waitFor();
     await page.waitForFunction(a => !a.paused && a.currentTime > 0, music);
     await page.locator("#boot").waitFor({ state: "detached" });
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_loading_comics_read"))), [freshTitles.get(title)],
-      "The boot comic counts as read once the reader moves on");
+    assert.deepEqual(await page.evaluate(() => ["read", "shown"].map(key => localStorage.getItem("suien_remake_loading_comics_" + key))),
+      [null, null], "Flavor cards do not change comic history");
   }, { mode: "always", ...options, initScript: () => {
     const load = HTMLMediaElement.prototype.load;
     HTMLMediaElement.prototype.load = function () {
@@ -71,28 +105,31 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
     };
   } });
 }
-// While the game itself downloads (index.html #boot, before any module runs), the boot screen already
-// shows a new-game comic; the loading screen that follows goes on with the same episode and its art.
-for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true }]]) {
-  await check(`static-boot-screen-shows-the-comic-${label}`, async page => {
-    await page.locator("#boot.has-comic .boot-comic.is-ready").waitFor();
-    const staticTitle = await page.locator(".boot-comic-title").innerText();
-    assert(freshTitles.has(staticTitle), `The boot screen shows a new-game comic, got ${staticTitle}`);
-    const fits = await page.evaluate(() => {
-      const box = document.querySelector(".boot-comic").getBoundingClientRect();
+// Keep main.js pending until we have measured the static screen. The card and gauge
+// stay in place and keep the same flavor when the game takes over.
+for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true, entry: vertical }]]) {
+  await check(`static-boot-keeps-the-same-flavor-${label}`, async (page, releaseGame) => {
+    const boot = page.locator("#boot:not(.is-preparing)");
+    const stack = root => root.evaluate(node =>
+      [".loading-logo", ".loading-card", ".loading-bar", ".loading-status", ".loading-proceed"].map(part => {
+        const box = node.querySelector(part).getBoundingClientRect();
+        return [Math.round(box.top), Math.round(box.height)];
+      }));
+    const id = await checkFlavor(boot);
+    assert.equal(await boot.locator(".loading-status").innerText(), "ロード中");
+    const initial = await stack(boot);
+    const fits = await boot.locator(".loading-card").evaluate(card => {
+      const box = card.getBoundingClientRect();
       return box.left >= -1 && box.top >= -1 && box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1;
     });
-    assert(fits, "The boot screen's comic sheet fits the screen before the stage is fitted");
-    await page.locator(".loading-gate.is-ready").waitFor();
-    assert.equal(await page.locator(".loading-comic-title").innerText(), staticTitle, "The loading screen goes on with the same comic");
-    // The boot screen is built from the loading screen's parts (owner 2026-11-17: the stack must not move),
-    // so when the game's loading screen takes over, the logo, sheet, gauge, status and prompt stay put.
-    const stacks = await page.evaluate(() => ["#boot", ".loading-gate"].map(root => [".loading-logo", ".loading-card", ".loading-bar", ".loading-status", ".loading-proceed"]
-      .map(part => { const box = document.querySelector(`${root} ${part}`).getBoundingClientRect(); return [Math.round(box.top), Math.round(box.height)]; })));
-    assert.deepEqual(stacks[1], stacks[0], "The loading screen takes over the boot screen at the same place");
+    assert(fits, "The card fits the screen before the stage is fitted");
+    releaseGame();
+    const ready = page.locator(".loading-gate.is-ready");
+    assert.equal(await checkFlavor(ready), id);
+    assert.deepEqual(await stack(ready), initial, "The loading screen takes over the boot screen at the same place");
     await page.keyboard.press("Enter");
     await page.locator('[data-test="title-new"]').waitFor();
-  }, { mode: "always", delayGame: 2500, ...options });
+  }, { mode: "always", holdGame: true, ...options });
 }
 const openTitle = async page => {
   await page.locator(".loading-gate.is-ready").waitFor();
@@ -102,19 +139,90 @@ const openTitle = async page => {
   // Past the gap in which a follow-up gate shows progress only (core/loading.js FIXED_GAP_MS).
   await page.waitForTimeout(2100);
 };
-await check("chapter-start-and-resume-show-a-comic-every-time", async page => {
+await check("chapter-start-and-resume-show-one-flavor", async page => {
   await openTitle(page);
   await page.evaluate(() => {
     window.__chapter = import("./js/core/ui.js").then(ui => ui.withChapterLoading(() => Promise.resolve({ chapter: 2 }), "第2章の街へ向かっています…"));
   });
   await page.locator(".loading-gate.is-ready").waitFor();
-  assert(await page.locator(".loading-panels img").count() === 2, "The chapter loading screen carries a comic");
+  await checkFlavor(page.locator(".loading-gate"));
   assert.equal(await page.evaluate(() => Promise.race([window.__chapter.then(() => "settled"), new Promise(r => setTimeout(() => r("waiting"), 300))])),
     "waiting", "The chapter waits until the reader moves on");
   await page.keyboard.press("Enter");
   assert.deepEqual(await page.evaluate(() => window.__chapter), { chapter: 2 });
   await page.locator(".loading-gate").waitFor({ state: "detached" });
 }, { mode: "always" });
+await check("minigame-heat-and-ten-second-hold", async page => {
+  // Keep the game clock still while inspecting each state, including the last millisecond.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 5000));
+  await page.evaluate(async () => {
+    const { newGame } = await import("./js/core/state.js");
+    const { withMinigameLoading } = await import("./js/minigames/minigame-loading.js");
+    newGame();
+    window.run = withMinigameLoading(({ report }) => new Promise(resolve => {
+      window.report = report;
+      window.finish = resolve;
+      report(1, 2);
+    }), { host: document.querySelector("#loading-demo") });
+  });
+  await page.clock.runFor(1600);
+  const gate = page.locator(".loading-gate");
+  const id = await checkFlavor(gate);
+  assert.equal(await gate.locator(".loading-status").innerText(), "ロード中");
+  const gauge = () => gate.evaluate(node => {
+    const fill = node.querySelector(".loading-bar-fill");
+    const coal = node.querySelector(".loading-gauge .loading-coal");
+    return {
+      heat: Number(getComputedStyle(coal, "::after").opacity),
+      progress: Number(getComputedStyle(node).getPropertyValue("--loading-progress")),
+      fraction: fill.getBoundingClientRect().width / fill.parentElement.getBoundingClientRect().width,
+      ready: node.classList.contains("is-ready"),
+    };
+  });
+  assert(await gate.locator(".loading-gauge .loading-tongs").isVisible());
+  const barBox = await gate.locator(".loading-bar").boundingBox();
+  const coalBox = await gate.locator(".loading-coal").boundingBox();
+  assert(coalBox.x > barBox.x + barBox.width, "Leave a gap between the end of the gauge and the charcoal");
+  assert(coalBox.x + coalBox.width <= 320, "The charcoal stays on screen on small phones");
+  const movingSparks = () => gate.locator(".loading-sparks").evaluate(node => node.getAnimations({ subtree: true }).length);
+  assert(await movingSparks() > 0, "A few sparks rise from the heated coal");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await movingSparks(), 0, "The coal keeps its colour without moving sparks under reduced motion");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const half = await gauge();
+  assert(!half.ready && half.progress === .5 && Math.abs(half.fraction - .5) < .01 && half.heat < 1, JSON.stringify(half));
+  await page.evaluate(() => window.report(2, 2));
+  await page.keyboard.press("Enter");
+  await page.clock.fastForward(12000);
+  const pending = await gauge();
+  assert(!pending.ready && pending.progress < 1 && pending.fraction < 1 && pending.heat < 1, JSON.stringify(pending));
+  assert(pending.fraction > half.fraction && pending.heat > half.heat, "The coal heats as the gauge fills");
+  assert.equal(await checkFlavor(gate), id, "Long preparations keep a single flavor");
+  await page.evaluate(() => {
+    const gate = document.querySelector(".loading-gate");
+    const observer = new MutationObserver(() => {
+      if (!gate.classList.contains("is-ready")) return;
+      window.readyAt = performance.now();
+      observer.disconnect();
+    });
+    observer.observe(gate, { attributes: true, attributeFilter: ["class"] });
+    window.finish("prepared");
+  });
+  await page.clock.runFor(1000);
+  await page.evaluate(() => window.report(2, 2)); // 遅れて届いた進捗で完了表示を巻き戻さない。
+  const full = await gauge();
+  assert(full.ready && full.progress === 1 && Math.abs(full.fraction - 1) < .01 && full.heat === 1, JSON.stringify(full));
+  assert.equal(await gate.locator(".loading-status").innerText(), "準備完了");
+  const elapsed = await page.evaluate(() => performance.now() - window.readyAt);
+  await page.clock.runFor(9999 - elapsed);
+  assert.equal(await checkFlavor(gate), id, "The ten seconds start at ready");
+  await page.clock.runFor(1);
+  assert.equal(await gate.count(), 0, "No input required after ten seconds");
+  assert.equal(await page.evaluate(() => window.run), "prepared");
+  assert.equal(await page.locator(".demo-scene").evaluate(node => node.inert), false);
+}, { mode: "always", touch: true, viewport: { width: 320, height: 568 }, entry: new URL("loading-preview.html", base).href });
+
 await check("scene-waits-stay-compact", async page => {
   await openTitle(page);
   const wait = await page.evaluate(async () => {
@@ -219,7 +327,7 @@ await check("workbench-warm-and-slow-with-retry", async page => {
     window.__benchDone = window.__waitBench(assets, 1).catch(error => error.message);
   });
   await page.waitForTimeout(1800);
-  assert.deepEqual(await page.evaluate(() => window.__benchCalls), [], "In-game workbench entry does not open a loading comic gate");
+  assert.deepEqual(await page.evaluate(() => window.__benchCalls), [], "In-game workbench entry does not open a loading gate");
   assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
   await page.evaluate(() => window.__failBench());
   assert.equal(await page.evaluate(() => window.__benchDone), "offline");
@@ -265,7 +373,7 @@ await check("workbench-warm-and-slow-with-retry", async page => {
 }, { mode: "always", touch: true, viewport: { width: 390, height: 844 } });
 await check("automated-boot-stays-plain", async page => {
   await page.locator('[data-test="title-new"]').waitFor();
-  assert.equal(await page.locator("#boot.has-comic").count(), 0, "No comic on the static boot screen for automated browsers");
+  assert.equal(await page.locator("#boot .loading-card[data-flavor]").count(), 0, "No flavor on the static boot screen for automated browsers");
   await page.locator("#boot").waitFor({ state: "detached" });
   assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_loading_comics_read")), null, "No comic was shown or recorded");
   // The old small notice and the old chapter wait stay for the existing checks.
@@ -285,7 +393,7 @@ await check("automated-boot-stays-plain", async page => {
   assert.deepEqual(old, { small: true, gone: true, value: 5, gate: false });
 });
 await check("config-has-no-loading-comic-preference", async page => {
-  // #4821: 設定「ロード画面の漫画」は廃止。プレイヤーには常時出すため、設定に項目自体が無い。
+  // #4821: 設定「ロード画面の漫画」は廃止。フレーバーへの切り替え後も設定に項目自体が無い。
   // 自動ブラウザでは従来どおり localStorage の suien_loading_comics が検査用スイッチになる。
   const settings = page.locator('[data-test="vt-sheet-host"]');
   const config = page.locator('[data-test="vt-title-config"]');
@@ -293,7 +401,7 @@ await check("config-has-no-loading-comic-preference", async page => {
   assert.equal(await settings.locator('[data-test="cfg-loading-comics"]').count(), 0);
   await page.evaluate(() => localStorage.setItem("suien_loading_comics", "always"));
   await page.reload();
-  await page.locator(".loading-gate.is-ready .loading-panels img").first().waitFor();
+  await checkFlavor(page.locator(".loading-gate.is-ready"));
   assert.equal(await config.count(), 0);
   await page.keyboard.press("Enter");
   await config.click();

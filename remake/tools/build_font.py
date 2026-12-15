@@ -78,9 +78,9 @@ def subset_font(src_path, unicodes, out_path):
 
 
 def build_title_fonts():
-    """タイトルとロード漫画で使う文字。未収録の文字は CSS で元の同書体へ戻す。"""
+    """タイトルとロード画面で使う文字。未収録の文字は CSS で元の同書体へ戻す。"""
     paths = ["index.html", "js/scenes/title.js", "js/scenes/saves.js", "js/core/loading.js",
-             "js/core/loading-comics.js", "js/core/chapter-clock.js"]
+             "js/core/loading-comics.js", "js/core/loading-flavors.js", "js/core/chapter-clock.js"]
     text = "".join((OUT.parent / rel).read_text(encoding="utf-8") for rel in paths)
     codes = set(map(ord, text)) | set(range(32, 127)) | set(range(0x3041, 0x3100))
     for weight, _ in WEIGHTS:

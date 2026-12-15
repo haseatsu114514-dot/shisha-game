@@ -229,12 +229,12 @@ await suite("desert-ride", async check => {
   }, { hasTouch: true, isMobile: true, reducedMotion: "reduce", viewport: { width: 844, height: 390 } });
 
   // 始める前のロード（2026-11-11 オーナー「加速すると処理重い。ゲーム開始前に漫画付きロードとか挟んでもいい」）:
-  // 絵の読み込みが遅いと、作業台と同じ漫画つきのロード画面が出て、読み終えて進むと（テストは自動で読む）絵がそろった状態で走り出す。
-  await check("slow-art-waits-behind-the-comic-loading-screen", async page => {
+  // 絵の読み込みが遅いと、フレーバー解説つきのロード画面が出て、読み終えて進むと（テストは自動で読む）絵がそろった状態で走り出す。
+  await check("slow-art-waits-behind-the-flavor-loading-screen", async page => {
     await page.addInitScript(() => {
-      window.__comicTitles = [];
+      window.__flavorIds = [];
       new MutationObserver(() => {
-        for (const node of document.querySelectorAll(".loading-comic-title")) if (!window.__comicTitles.includes(node.textContent)) window.__comicTitles.push(node.textContent);
+        for (const node of document.querySelectorAll(".loading-card[data-flavor]")) if (!window.__flavorIds.includes(node.dataset.flavor)) window.__flavorIds.push(node.dataset.flavor);
       }).observe(document, { childList: true, subtree: true });
     });
     await page.route(url => /\/img\/ui\/desert_ride\/.+\.webp/.test(url.href), async route => { await new Promise(resolve => setTimeout(resolve, 1500)); await route.continue(); });
@@ -242,7 +242,7 @@ await suite("desert-ride", async check => {
     await page.locator(t("desert-page-start")).click();
     await page.locator(t("desert-start")).click();
     await phase(page, "run");
-    assert.equal((await page.evaluate(() => window.__comicTitles)).length, 1, "one comic was shown while the art loaded");
+    assert.equal((await page.evaluate(() => window.__flavorIds)).length, 1, "one flavor was shown while the art loaded");
     assert.equal(await page.locator(".loading-gate").count(), 0, "the loading screen is gone");
     const missing = await page.evaluate(async () => {
       const { DESERT_ART } = await import("./js/minigames/desert-ride-art.js");
@@ -256,7 +256,7 @@ await suite("desert-ride", async check => {
     await phase(page, "menu");
     await page.locator(t("desert-start")).click();
     await phase(page, "run");
-    assert.equal((await page.evaluate(() => window.__comicTitles)).length, 1, "no second loading screen once the art is ready");
+    assert.equal((await page.evaluate(() => window.__flavorIds)).length, 1, "no second loading screen once the art is ready");
   });
 
   await check("standalone-page-keyboard-run-result-best-and-quit", async page => {
