@@ -1,4 +1,4 @@
-"""Compact table model. Proportions and finishes from the supplied photo 5.
+"""Compact table model. Cobalt glass from photo 5, with a low teardrop belly and swept flutes.
 docs/shisha_reference.md §4.2. The rim and the stem meet at h, the tray sits at t.
 人物　なし
 場面　家の卓上台。水入れはボトルのみ。提供時は組み上げた台
@@ -17,25 +17,24 @@ from render import band, lathe, mesh, rim
 def bottle(h, crystal, foot):
     # Height, outer radius, depth of each flute (cm). The pressed channels
     # fade into a smooth collar and heel. The inner wall is added in render.py.
+    # A low, broad belly settles into a small, inset ring foot.
     rows = [
         (0, .01, 0), (0, 4.83, 0), (.06, 5.25, 0), (.18, 5.66, 0),
-        (.32, 5.78, .012), (.52, 5.8, .022), (.68, 5.75, .036),
-        (.79, 5.72, .068), (1.1, 5.78, .13), (1.6, 5.9, .17),
-        (2.5, 6.13, .2), (3.63, 6.45, .22), (4.8, 6.75, .23),
-        (5.72, 6.92, .23), (6.56, 6.98, .23), (7.18, 6.97, .23),
-        (7.75, 6.91, .23), (8.24, 6.79, .225), (8.62, 6.59, .22),
-        (8.99, 6.27, .21), (9.31, 5.84, .19), (9.57, 5.32, .16),
-        (9.79, 4.71, .13), (9.95, 4.07, .092), (10.07, 3.53, .022),
-        (10.15, 3.41, 0), (10.26, 3.39, 0), (10.34, 3.47, 0),
-        (10.41, 3.62, 0), (10.52, 3.67, 0), (10.65, 3.58, 0), (h, 3.48, 0),
+        (.34, 5.79, 0), (.54, 5.77, 0), (.71, 5.54, 0), (.85, 5.47, 0),
+        (1.03, 5.68, .02), (1.46, 6.35, .06), (2.08, 6.98, .12),
+        (2.82, 7.37, .16), (3.59, 7.49, .19), (4.35, 7.42, .2),
+        (5.08, 7.2, .2), (5.84, 6.81, .19), (6.56, 6.29, .17),
+        (7.29, 5.62, .13), (8.03, 4.79, .088), (8.65, 4.11, .04),
+        (9.09, 3.72, .014), (9.49, 3.51, 0), (9.91, 3.42, 0),
+        (10.25, 3.42, 0), (10.42, 3.56, 0), (10.56, 3.6, 0), (h, 3.48, 0),
     ]
-    ribs = 24
+    ribs = 12
     n = ribs * 12
     vertices, faces = [], []
     for i, (z, radius, depth) in enumerate(rows):
         for j in range(n):
             a = tau * j / n
-            groove = (.5 - .5 * cos(ribs * a))**2
+            groove = (.5 - .5 * cos(ribs * (a - .052 * z)))**2
             r = radius - depth * groove
             vertices.append((r * cos(a), r * sin(a), z))
             if i:
