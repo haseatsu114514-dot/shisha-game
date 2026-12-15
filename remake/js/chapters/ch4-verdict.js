@@ -1,7 +1,7 @@
 // 世界大会の実配合・提供温度・二度の調整から表示を組み立てる。物語の台本は書き換えない。
 import { DB } from "../core/data.js";
 import { flavorFamilyGrams } from "../craft/score.js";
-import { servedEvaluationLines, servedStateLine } from "../craft/served-eval.js";
+import { servedEvaluationLines, servedMixWords, servedStateLine } from "../craft/served-eval.js";
 import { evaluationOf, feedbackLine } from "../craft/feedback.js";
 import { careStartTemp } from "../craft/pull.js";
 import { preferenceFit, SWEET_AIM } from "../craft/flavor-preference.js";
@@ -94,15 +94,20 @@ export function chapterFourReviewLines(value, cs) {
 /**
  * 固定の自分の操作描写（ブロンドをほぐす〜炭を一つ離す）だけを、完了した一台の味と熱の2行に差し替える。
  * 配合%・調整マーク・太陽の講評は直前の結果モーダルに任せ、ここでは成績表を繰り返さない。
- * 操作に左右されない「ふと視線を感じた」以降と、対戦相手の場面は既存台本のまま。
+ * 客が最後の一口を終えて香りを尋ねたら、本番の配合で答える。
  */
 export function chapterFourFinalDialogue(source, value, cs) {
   const start = source.lines.findIndex(row => row.text === "俺は普通のブロンドをほぐす。和の配合は、何度も試したものだ。");
   const end = source.lines.findIndex(row => row.text?.startsWith("ふと視線を感じた。"));
   const served = cs.pullDone && !cs.pull?.failed ? servedEvaluationLines(cs) : [];
   const lines = start >= 0 && end > start ? [...source.lines.slice(0, start), ...served, ...source.lines.slice(end)] : served;
+  const mix = served.length ? servedMixWords(cs) : null;
   const words = chapterFourCustomerLastWords(cs);
-  return { ...source, lines: words ? lines.flatMap(row => row.text === CUSTOMER_LAST_LINE ? [row, line(words, "customer")] : [row]) : lines };
+  return { ...source, lines: lines.flatMap(row => {
+    if (row.cue === "ch4_customer_mix" && mix) return { ...row, text: `${mix}です` };
+    if (row.text === CUSTOMER_LAST_LINE && words) return [row, line(words, "customer")];
+    return row;
+  }) };
 }
 
 /** 調整の前に吸い心地を聞いた回数から、作業着の客の最後の一言を選ぶ。記録の無い保存は空（台本どおり）。 */
