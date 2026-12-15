@@ -813,8 +813,15 @@ await suite("ch1-tournament", async check => {
     assert.equal(await roulette.locator(".is-current").count(), 0);
     const locked = roulette.locator(".vr-cell.is-stopped");
     assert.equal(await locked.getAttribute("data-id"), winner);
-    assert(await locked.locator("img").evaluate(img => img.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })),
-      "The winning face stays visible between the pointers");
+    assert(await locked.locator("img").evaluate(img => {
+      const wheel = img.closest(".vr-rail");
+      const r = img.getBoundingClientRect();
+      const upper = wheel.querySelector(".vr-pointer").getBoundingClientRect();
+      const lower = wheel.querySelector(".vr-pointer-foot").getBoundingClientRect();
+      return img.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
+        r.width > 0 && r.top > upper.bottom && r.bottom < lower.top &&
+        Math.abs((r.left + r.right - upper.left - upper.right) / 2) < 1;
+    }), "The winning face stays centered and clear of both pointers");
     await roulette.and(page.locator('[data-phase="reveal"]')).waitFor();
     assert.equal(await roulette.locator(".vr-result-name").textContent(), "", "Victory pose first, name on the next beat");
     const hero = roulette.locator("img.vr-hero");
@@ -884,11 +891,23 @@ await suite("ch1-tournament", async check => {
       const hero = roulette.locator('img.vr-hero');
       await hero.waitFor();
       assert((await hero.getAttribute("src")).includes(`/${winner}/chr_${winner}_excited.`));
+      const badge = roulette.locator(".vr-verdict .vr-candidate.is-winner img");
+      assert(await badge.isVisible());
+      assert.equal(await badge.getAttribute("src"), await roulette.locator(".vr-cell.is-winner img").getAttribute("src"));
+      // The cutout clips the full-length source. Check the actual head, including cap and chin, in that frame.
       assert(await hero.evaluate(async img => {
         await img.decode();
-        const r = img.getBoundingClientRect();
-        return img.naturalWidth > 0 && r.right <= innerWidth + 1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.top >= -1;
-      }), "The winner’s portrait decodes and fits on the phone");
+        const r = img.closest(".vr-photo").getBoundingClientRect();
+        const art = img.getBoundingClientRect();
+        const [x, y] = img.dataset.id === "hajime" ? [496, 246] : [411, 232];
+        const nameTop = img.closest("dialog").querySelector(".vr-result-label").getBoundingClientRect().top;
+        const headX = art.left + x / img.naturalWidth * art.width;
+        return img.naturalWidth > 0 && art.width > 0 && art.height > 0 &&
+          r.right <= innerWidth + 1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.top >= -1 &&
+          Math.abs(headX - (r.left + r.right) / 2) < r.width * .2 &&
+          art.top + 60 / img.naturalHeight * art.height > r.top &&
+          art.top + y / img.naturalHeight * art.height < Math.min(nameTop, r.bottom);
+      }), "The winner’s portrait frame fits the phone and the face clears the name");
       const title = await roulette.locator('.vr-result-name').boundingBox();
       assert(title?.width > 0 && title.x >= -1 && title.x + title.width <= width + 1, "The single winner is readable on the phone");
       assert.equal(await page.evaluate(() => window.reveal), true);

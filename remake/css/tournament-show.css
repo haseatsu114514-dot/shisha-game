@@ -139,8 +139,10 @@
 
 /* ================================================================ 結果の大見出し（優勝は冠・後光・紙吹雪） */
 .ts-splash { position: absolute; inset: 0; z-index: 14; overflow: hidden; pointer-events: auto; cursor: pointer; outline: 0; opacity: 0; transition: opacity .3s ease;
-  background: radial-gradient(ellipse 70% 60% at 50% 42%, #2a1840b3, #0d0716e6 70%), url('../img/ui/tournament-show/backdrop.webp') center / cover no-repeat, #0d0716; }
-.ts-splash.win { background: radial-gradient(ellipse 80% 70% at 50% 44%, #5a3a1c8c 0%, #2a1638b3 46%, #0d0716e6 80%), url('../img/ui/tournament-show/backdrop.webp') center / cover no-repeat, #0d0716; }
+  /* 開票から順位表へ、暗い紫の網点に戻す。 */
+  background: radial-gradient(ellipse at 50% 42%,transparent 18%,#0d0716ea 80%),
+    radial-gradient(#10091b66 23%,transparent 26%) 0 0/5px 5px,
+    repeating-conic-gradient(from 14deg at 50% 42%, #10091b44 0 7deg,transparent 7deg 17deg), #431876; }
 .ts-splash.show { opacity: 1; }
 .ts-splash.out { opacity: 0; transition-duration: .36s; }
 #stage[data-wide] .ts-splash { left: calc(-1 * var(--stage-gutter)); right: calc(-1 * var(--stage-gutter)); }

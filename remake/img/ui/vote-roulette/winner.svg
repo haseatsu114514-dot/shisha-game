@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 388 124">
+  <!-- 版をずらした手組みの見出し。Rの脚を下の稲妻まで伸ばす。 -->
+  <defs>
+    <path id="type" fill-rule="evenodd" d="
+      M27 8h25l-1 53 17-42h17l-2 43L102 9h23L88 94H62l4-39-17 39H23Z
+      M130 13h23l-18 80h-23Z
+      M158 14h21l7 42 9-42h21l-17 78h-20l-8-41-9 41h-21Z
+      M221 15h21l7 40 9-40h21l-17 76h-21l-8-41-9 41h-21Z
+      M284 14h46l-4 18h-25l-2 10h22l-4 17h-22l-3 13h27l-5 18h-48Z
+      M335 13h37l11 11-6 28-15 10 10 41-26-14-4-29-6 29h-20Z
+      M352 31l-3 15h9l4-4 2-11Z"/>
+  </defs>
+  <path fill="#090612" d="M0 34l110 4-68-21 295 18 38-11-18 59 23 33-46-16-128 9 28-9-196 16 14-15-51 8 39-35-34 5 47-19Z"/>
+  <g stroke-linejoin="miter" stroke-miterlimit="3">
+    <use xlink:href="#type" x="-6" y="8" fill="#ff246e" stroke="#090612" stroke-width="10"/>
+    <use xlink:href="#type" fill="#ff246e" stroke="#090612" stroke-width="10"/>
+    <use xlink:href="#type" fill="#ff246e" x="-4" y="5"/>
+    <use xlink:href="#type" fill="#fff23e" stroke="#090612" stroke-width="2.4"/>
+  </g>
+  <path d="M4 76l22-7-1 4Zm61 26 162-6-137 10Zm317-46-13 7 10-3Z" fill="#fffdf1"/>
+</svg>

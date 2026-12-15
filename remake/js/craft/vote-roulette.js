@@ -1,5 +1,5 @@
 // 確定済みの票を発表する。出場者の並び以外、試合データ・乱数には触れない。
-import { displayName, portraitInfo } from "../core/data.js";
+import { displayName, faceFrame, portraitInfo } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { bgmDuckLevel, requestedBgm, duckBgm, silenceBgm, createVoteRouletteAudio } from "../core/audio.js";
 import { state } from "../core/state.js";
@@ -38,6 +38,22 @@ const VICTORY_FACE = {
   hajime: "excited", naru: "excited", da_silva: "excited", minto: "wink",
   kumicho: "smug", ayatori: "smug", sheikh: "smug", master_hookah: "laugh", shisha_9000: "normal",
 };
+
+// 本編の勝利ポーズ（896×1200）ごとの [画面中央のX, 目のY, 画面の横幅]。
+// 手を振る・指を広げるポーズは顔を少し右へ置き、手の側を広く見せる。
+const VICTORY_FRAME = {
+  hajime: [432, 185, 414], naru: [424, 171, 430], adam: [424, 170, 398], minto: [424, 202, 410],
+  ageha: [486, 347, 430], kumicho: [452, 162, 400], kuraudo: [454, 171, 392], ayatori: [392, 209, 428],
+  steve: [448, 161, 420], volk: [459, 146, 350], da_silva: [424, 163, 504], sheikh: [420, 144, 356],
+  master_hookah: [427, 139, 390], dr_charcoal: [363, 182, 405], shisha_9000: [444, 178, 394],
+};
+
+function victoryCrop(id, art) {
+  const pose = art?.style === "new" && (id === "hajime" || art.rel.includes("/handdrawn/"));
+  const frame = pose && VICTORY_FRAME[id];
+  const [x, y, width = 420] = frame || faceFrame(id, art?.style)?.eye || [448, 180];
+  return { "--anchor-x": `${-100 * x / 896}%`, "--anchor-y": `${-100 * y / 1200}%`, "--crop": width };
+}
 
 function face(name, src) {
   return el("span.vr-face", [
@@ -96,7 +112,8 @@ export async function showVoteRoulette({
   ]);
   // 立ち絵は回転中にデコードする。未取得や通信失敗時も顔と氏名は発表できる。
   const art = portraitInfo(winner, VICTORY_FACE[winner] || "smile");
-  const hero = el("img.vr-hero", { hidden: true, alt: "", draggable: "false", dataset: { id: winner } });
+  const hero = el("img.vr-hero", { hidden: true, alt: "", draggable: "false", dataset: { id: winner },
+    style: victoryCrop(winner, art) });
   function useIcon() {
     hero.onerror = null;
     hero.classList.add("vr-fallback");
@@ -110,27 +127,24 @@ export async function showVoteRoulette({
   const caption = el("span.vr-result-label");
   const result = el("strong.vr-result-name");
   const skip = el("button.vr-skip", { type: "button", text: "発表へ" });
-  const lamps = Array.from({ length: 21 }, (_, i) => el("i", { style: { "--angle": `${(i - 10) * 4}deg` } }));
-  // 試合の乱数を消費せず、左右から金紙を時間差で飛ばす。
-  const sparks = Array.from({ length: 48 }, (_, i) => el("i", { style: {
-    "--x": `${(i * 37) % 104 - 2}%`, "--delay": `${(i * 137) % 1570}ms`,
-    "--drift": `${(i * 19) % 42 - 21}cqw`, "--turn": `${i % 2 ? 760 : -600}deg`,
-  } }));
+  const lamps = Array.from({ length: 17 }, (_, i) => el("i", { style: { "--angle": `${(i - 8) * 6}deg` } }));
+  const lineup = el("ul.vr-lineup", { "aria-label": "出場者" }, candidates);
+  const verdict = el("div.vr-verdict", { role: "status", "aria-live": "polite", "aria-atomic": "true" },
+    [caption, result]);
   const dialog = el("dialog.vote-roulette", {
     dataset: { test: "vote-roulette", phase: "intro", mode }, "aria-label": title,
   }, [el("section.vr-stage", [
     el("header.vr-heading", [el("h1", { text: title }), el("strong.vr-broadcast", { text: "開票" })]),
-    el("ul.vr-lineup", { "aria-label": "出場者" }, candidates),
+    lineup,
     el("div.vr-rail", { "aria-hidden": "true" }, [
       el("div.vr-window", [track]), el("div.vr-lights", lamps),
       el("i.vr-pointer"), el("i.vr-pointer-foot"),
     ]),
     hostFigure,
     el("div.vr-podium", { "aria-hidden": "true" }, [
-      el("div.vr-beams"), el("div.vr-laurel"), el("b.vr-winner", { text: "WINNER" }), hero,
-      el("div.vr-result-sparks", sparks),
+      el("div.vr-burst"), el("i.vr-impact-lines"), el("i.vr-winner"), el("div.vr-photo", [hero]),
     ]),
-    el("div.vr-verdict", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, [caption, result]),
+    verdict,
     skip,
   ])]);
   host.append(dialog);
@@ -168,6 +182,10 @@ export async function showVoteRoulette({
     place(distance);
     cells[landing].classList.add("is-winner");
     candidates[target].classList.add("is-winner");
+    // 盤上と同じ顔が、そのまま優勝者の名前の左に付く。
+    lineup.replaceChildren(candidates[target]);
+    lineup.setAttribute("aria-hidden", "true");
+    verdict.prepend(lineup);
     hero.hidden = false;
     skip.hidden = true;
     audio?.silence();
