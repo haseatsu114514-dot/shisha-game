@@ -1069,6 +1069,26 @@
           "text": "そ。これで作った一台、いつかうちに吸わせてよ。今度はうちが答え合わせする"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "白いハガルを鞄にしまおうとすると、あげはが手を伸ばした。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "あ、ちょい待ち。クマ、こっち向けて"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クマをあげはの方へ向ける。あげはは親指でシールを一度なでて、手を引っ込めた。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "……うん。今度こそ、どうぞ"
+        },
+        {
           "type": "condition",
           "condition_type": "flag",
           "flag": "_ch2_ageha_secret",
