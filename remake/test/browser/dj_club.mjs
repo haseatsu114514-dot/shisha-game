@@ -213,8 +213,11 @@ await suite("dj-club", async check => {
   await check("from-the-tokyo-map-at-night", async page => {
     await seedNight(page);
     const before = await get(page);
-    assert.match(await page.locator(t("vt-ch3-intro-map")).innerText(), /行き先を選ぶ/);
-    await page.locator(t("vt-ch3-intro-map")).tap();
+    // 本編の自由時間カードはロード中にも存在する。縦画面のボタンが見えてから表示文を読む。
+    const mapButton = page.locator(t("vt-ch3-intro-map"));
+    await mapButton.waitFor({ state: "visible" });
+    assert.match(await mapButton.innerText(), /東京の地図で行き先を選ぶ/);
+    await mapButton.tap();
     await page.locator(t("ch3-map")).waitFor();
     const pin = page.locator(t("ch3-map-place-club_unknown"));
     assert.match(await pin.innerText(), /地下の店/, "the club is unnamed before the first visit");
@@ -232,7 +235,7 @@ await suite("dj-club", async check => {
     assert.deepEqual(after.tokyoVisits?.closedSlots, before.tokyoVisits?.closedSlots, "no free-time slot closed");
     assert.equal(after.flags._club_yoru_first_done, true);
     // 二回目の地図ではクラブの名前で出る。
-    await page.locator(t("vt-ch3-intro-map")).tap();
+    await mapButton.tap();
     await page.locator(t("ch3-map")).waitFor();
     await page.locator(t("ch3-map-place-club")).click();
     assert.match(await page.locator(t("ch3-map-place-club")).innerText(), /クラブSEAM/);
