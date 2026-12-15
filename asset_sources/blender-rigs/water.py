@@ -24,9 +24,7 @@ def open_bottle(name, folder):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     _, h, alloy, enamel, tint, style = rig.DESIGNS[name]
-    metal = rig.finish(alloy, rig.ALLOYS[alloy], .93, .2)
-    dark = rig.finish("Graphite", "191c2a", .26, .42)
-    accent = rig.finish("Brass", enamel, .86, .23) if style == "classic" else rig.finish("Enamel", enamel, .3, .19)
+    metal, dark, accent = rig.finishes(alloy, enamel, style)
     rig.bottle(style, h, tint, metal, dark, accent, open_mouth=True)
 
     # Keep the centre transparent enough to read the waterline through coloured glass.
@@ -42,31 +40,29 @@ def open_bottle(name, folder):
     bs.inputs["Transmission Weight"].default_value = .1
     bs.inputs["Roughness"].default_value = .13
 
-    # A hollow collar. The classic fitting is black with two slim gold rings.
-    trim = accent if style == "classic" else metal
-    inlay = dark if style == "classic" else accent
-    scale = .79 if style == "classic" else 1.
-    def ring(label, profile, material):
-        rig.lathe(label, [(h + z, r * scale) for z, r in profile], material)
+    # The classic collar is integral to the bell, including its recessed opening.
+    if style != "classic":
+        def ring(label, profile, material):
+            rig.lathe(label, [(h + z, r) for z, r in profile], material)
 
-    ring("Glass rim", [(-.52, 3.43), (-.32, 3.77), (.32, 3.82), (.65, 3.71), (.73, 3.54),
-                       (.73, 2.64), (.67, 2.49), (.42, 2.38), (-.82, 2.38)], rig.glass(tint, .48))
-    ring("Fitting", [(-.18, 3.81), (.28, 3.9), (1.34, 3.88), (1.48, 3.77), (1.56, 3.68),
-                     (1.56, 2.7), (1.46, 2.49), (1.28, 2.42), (.12, 2.42)], trim)
-    ring("Interior", [(1.35, 2.43), (1.17, 2.37), (-.85, 2.37), (-.92, 2.42)], dark)
-    ring("Inlay", [(.26, 3.91), (1.27, 3.91)], inlay)
-    for z, radius, width in [(1.53, 2.68, .11), (1.33, 3.82, .14), (.2, 3.87, .14)]:
-        rig.rim(h + z, radius * scale, width, trim)
+        ring("Glass rim", [(-.52, 3.43), (-.32, 3.77), (.32, 3.82), (.65, 3.71), (.73, 3.54),
+                           (.73, 2.64), (.67, 2.49), (.42, 2.38), (-.82, 2.38)], rig.glass(tint, .48))
+        ring("Fitting", [(-.18, 3.81), (.28, 3.9), (1.34, 3.88), (1.48, 3.77), (1.56, 3.68),
+                         (1.56, 2.7), (1.46, 2.49), (1.28, 2.42), (.12, 2.42)], metal)
+        ring("Interior", [(1.35, 2.43), (1.17, 2.37), (-.85, 2.37), (-.92, 2.42)], dark)
+        ring("Inlay", [(.26, 3.91), (1.27, 3.91)], accent)
+        for z, radius, width in [(1.53, 2.68, .11), (1.33, 3.82, .14), (.2, 3.87, .14)]:
+            rig.rim(h + z, radius, width, metal)
 
     # Leave the front edge of the sink clear. All bottles share one floor in the SVG.
-    px = {"classic": 26, "cut": 25, "wood": 24.5, "lotus": 24}.get(style, 23)
+    px = {"classic": 24.6, "cut": 25, "wood": 24.5, "lotus": 24}.get(style, 23)
     target = (655 - 400) / px / cos(radians(10))
     rig.studio(scene, 800 / px, 540 / px, target)
     scene.render.resolution_y = 800
     scene.render.resolution_x = 540
     for ob in scene.objects:
         if ob.type == "LIGHT":
-            ob.data.energy *= .84
+            ob.data.energy *= .66 if style == "classic" else .84
     scene.render.filepath = str(folder / (name + ".png"))
     bpy.ops.render.render(write_still=True)
 
