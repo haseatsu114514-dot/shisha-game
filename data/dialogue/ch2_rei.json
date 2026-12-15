@@ -1747,12 +1747,22 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "分かります。……あと、この盤の感想。好きです"
+          "text": "この盤、俺は一曲目がいちばん好きです"
         },
         {
           "speaker": "kuraudo",
-          "face": "smile",
-          "text": "……知ってた"
+          "face": "normal",
+          "text": "……二曲目より？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "そこ、そんなに引っかかります？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クラウドはもう、二曲目を頭からかけ直していた。"
         },
         {
           "type": "hide_cg",

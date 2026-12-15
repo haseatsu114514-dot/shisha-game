@@ -1069,6 +1069,26 @@
           "text": "そ。これで作った一台、いつかうちに吸わせてよ。今度はうちが答え合わせする"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "白いハガルを鞄にしまおうとすると、あげはが手を伸ばした。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "あ、ちょい待ち。クマ、こっち向けて"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クマをあげはの方へ向ける。あげはは親指でシールを一度なでて、手を引っ込めた。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "……うん。今度こそ、どうぞ"
+        },
+        {
           "type": "condition",
           "condition_type": "flag",
           "flag": "_ch2_ageha_secret",
@@ -1742,6 +1762,31 @@
           "speaker": "ageha",
           "face": "smile",
           "text": "名前、メルティ・サマーね！ 今度、ハジメっちの店でも出してよね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あげはさん、大会の苺も、もう何か浮かんでるんですか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あげははメモ帳に描きかけた太陽に、さっと最後の一本を足した。ぱたん、と閉じる。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "夏のは教える。苺はだめ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……そこ、線があるんですか"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "あるよ？ うち、ハジメっちが隣で『しまった』って顔すんの、ちょっと見たいもん"
         },
         {
           "speaker": "",
