@@ -123,3 +123,15 @@ for (const [id, file] of [
 }
 assert.equal(storeLogo('ch4_dubai_longlong').attrs['aria-label'], '龍龍水煙館のロゴ');
 assert.equal(storeLogo('ch4_center_cafe').attrs['aria-label'], 'カフェ・ランタンのロゴ');
+
+for (const [id, file] of [
+  ['ch3_tokyo_mukai', 'mukai-sister-map.webp'],
+  ['ch5_tokyo_mukai', 'mukai-sister-map.webp'],
+  ['ch4_dubai_cafe', 'ch4-dubai-center-cafe-map.svg'],
+]) {
+  const pin = storeLogo(id, { mapPin: true });
+  const url = pin.children[0].attrs.src;
+  assert.ok(url.endsWith('/' + file), id);
+  assert.ok(logos.namespace.allStoreLogoUrls().includes(url), id);
+  assert.equal(storeLogo(id).children[0].attrs.src, storeLogoUrl(id), id);
+}

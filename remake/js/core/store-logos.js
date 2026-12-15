@@ -32,7 +32,10 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch4_dubai_longlong: { name: "龍龍水煙館", file: "ch4-longlong", ext: "webp", sheet: [554, 423], frame: [0, 0, 554, 423] },
   // 2026-11-07 オーナー採用（SLG01〜SLG03: 1-B、2-C、3-A）。外形に合わせた表示窓で小さな地図ピンにも収める。
   shishark: { name: "SHISHARK", file: "shishark", ext: "webp", sheet: [768, 512], frame: [60, 9, 648, 497] },
-  ch4_dubai_cafe: { name: "カフェ・ランタン", file: "ch4-dubai-center-cafe", ext: "webp", sheet: [768, 512], frame: [157, 22, 452, 468] },
+  ch4_dubai_cafe: {
+    name: "カフェ・ランタン", file: "ch4-dubai-center-cafe", ext: "webp", sheet: [768, 512], frame: [157, 22, 452, 468],
+    pinArt: { name: "カフェ・ランタン", file: "ch4-dubai-center-cafe-map", ext: "svg", sheet: [216, 126] },
+  },
   ch4_dubai_alley: { name: "路地裏のカフェ", file: "ch4-dubai-alley-cafe", ext: "webp", sheet: [768, 512], frame: [78, 17, 595, 482] },
   ch4_dubai_oasis: { name: "カフェ・オアシス", file: "ch4-dubai-cafe-oasis", ext: "webp", sheet: [640, 417], frame: [0, 0, 640, 417] },
   // 第3章・東京（#2034）。キーは ch3-map-model.js の地点 id に ch3_ を付けたもの。
@@ -42,7 +45,10 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
     name: "Железный Дым（鉄の煙）", backdrop: "light", ...IRON_SMOKE_ART, frame: [0, 0, 640, 266],
     pinArt: { name: "鉄の煙", ...IRON_SMOKE_ART },
   },
-  ch3_mukai: { name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [640, 358], frame: [0, 0, 640, 358] },
+  ch3_mukai: {
+    name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [640, 358], frame: [0, 0, 640, 358],
+    pinArt: { name: "mukai", file: "mukai-sister-map", ext: "webp", sheet: [394, 512] },
+  },
   ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], backdrop: "dark" }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
 });
 

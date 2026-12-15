@@ -2416,6 +2416,7 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-map-place:has(.vt-map-action-row) { container-type: inline-size; flex-wrap: wrap; gap: 3px .5em; }
 .vt-map-place:has(.vt-map-action-row)::after { display: none; }
 .vt-map-action-row { display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: calc(.6 * var(--u)); }
+.vt-map-action-row > button { margin-inline-start: auto; }
 .vt-map-place .vt-map-action-row > b { flex: none; font-size: clamp(15px, 4.8cqi, 19px); letter-spacing: .015em; white-space: nowrap; }
 .vt-map-action-row .vt-dest-type { white-space: nowrap; }
 @container (max-width: 315px) {
@@ -2427,57 +2428,54 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   .vt-map-action-row .vt-battle-btn:enabled .vt-battle-vs { font-size: 27px; padding-right: .08em; }
 }
 
-/* 店番の打刻機。金縁の押しボタンと絵だけが動き、指が当たる領域は動かさない。 */
+/* 打刻券の形は地の絵で持つ。固定のタップ領域の中で、紙・文字・打刻機が一緒に跳ねる。 */
 .vt-job {
   container: map-job / inline-size; display: inline-grid; place-items: center;
   flex: 0 1 8em; min-width: 5.8em; min-height: 52px; padding: 0;
-  border: 0; color: #fff7d3; background: none; cursor: pointer; touch-action: manipulation;
-  font: 900 clamp(16px, calc(1.8 * var(--u)), 22px)/1.15 var(--gothic); white-space: nowrap;
+  border: 0; color: #25203b; background: none; cursor: pointer; touch-action: manipulation;
+  font: 900 clamp(16px, calc(1.8 * var(--u)), 22px)/1 var(--gothic); white-space: nowrap;
 }
 .vt-shop-ticket {
-  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .15em;
-  height: 42px; padding: 0 .32em 0 .12em; border: 2px solid #ffe8a3; border-radius: 8px 15px 15px 8px;
-  background: linear-gradient(165deg, #397f6d, #23604f 47%, #134739 49%, #103e36);
-  box-shadow: inset 0 1px #abdebc, inset 0 -2px #0c302a, 0 3px #a87948, 0 5px #242c25, 0 6px 5px #081511a8;
-  pointer-events: none;
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  grid-template-columns: 24% 55% 21%; width: 100%; height: 45px;
+  transform-origin: center bottom; text-shadow: none; pointer-events: none;
 }
+.vt-work-paper { position: absolute; z-index: -1; inset: 0; filter: drop-shadow(0 2px #a96840) drop-shadow(0 2px #27203b) drop-shadow(0 2px 2px #070915b3); }
+.vt-work-paper svg { display: block; width: 100%; height: 100%; }
 .vt-work-clock {
-  display: grid; place-items: center; flex: none; width: 2.1em;
-  transform: rotate(-8deg); filter: drop-shadow(0 1px 0 #ffebb8) drop-shadow(1px 2px 1px #082a21);
+  grid-column: 1; grid-row: 1; width: 1.9em; transform: rotate(-12deg);
+  filter: drop-shadow(0 1px #fff5c1) drop-shadow(1px 2px 0 #27203c);
 }
-.vt-work-clock svg { display: block; width: 100%; overflow: visible; }
-.vt-work-label { letter-spacing: .02em; text-shadow: 0 2px #13382d, 1px 0 #13382d; }
-.vt-shop-ticket::after {
-  content: ""; flex: none; width: .48em; height: .48em; margin: 0 .15em 0 .1em;
-  border: solid #ffdc87; border-width: .2em .2em 0 0; transform: rotate(45deg); filter: drop-shadow(1px 1px #183c30);
+.vt-work-clock svg { display: block; width: 100%; }
+.vt-work-label {
+  grid-column: 2; grid-row: 1; font-size: 1.19em; font-weight: 750; letter-spacing: -.04em;
+  transform: skewX(-5deg);
 }
-/* 店名と業種を置いた残り幅で、打刻機をキーの左か上に載せる。 */
+/* 店名に幅が必要なときは時計を券の上端に掛け、文字が使える横幅を広げる。 */
 @container map-job (max-width: 7.8em) {
-  .vt-shop-ticket { align-items: flex-end; padding: 0 .3em .25em; }
-  .vt-work-clock { position: absolute; width: 25px; left: 7px; top: -11px; }
-  .vt-shop-ticket::after { align-self: flex-end; margin-bottom: .38em; }
+  .vt-shop-ticket { grid-template-columns: 4% 76% 20%; }
+  .vt-work-clock { position: absolute; width: 23px; left: 3px; top: -13px; }
+  .vt-work-label { padding-top: .18em; font-size: 1.15em; font-weight: 700; }
 }
 .vt-job-tag {
-  position: absolute; top: -.65em; right: 3px; padding: .03em .38em;
-  color: #3e2d16; background: #ffdf87; border: 1px solid #785a37; border-radius: 5px;
-  font: 900 12px/1.15 var(--gothic); text-shadow: none; box-shadow: 0 1px 1px #15291b;
+  position: absolute; top: -.55em; right: 1px; padding: .08em .35em;
+  color: #fff9db; background: #ab3640; border: 1.5px solid #fff0b0; border-radius: 3px;
+  font: 900 12px/1.1 var(--gothic); text-shadow: none; box-shadow: 1px 2px #302238;
 }
 .vt-job:disabled { cursor: default; }
-.vt-job:disabled .vt-shop-ticket { filter: grayscale(.96); }
-.vt-job:disabled .vt-shop-ticket::after { visibility: hidden; }
-.vt-job:focus-visible { outline: 2px solid #fff6b9; outline-offset: 1px; border-radius: 8px; }
-.vt-job:enabled:is(:active, .vt-down) .vt-shop-ticket {
-  transform: translateY(3px) scale(.97);
-  box-shadow: inset 0 2px 3px #112e24, 0 1px #a87948, 0 2px #242c25;
-}
+.vt-job:disabled .vt-shop-ticket { filter: grayscale(.95); }
+.vt-job:focus-visible { outline: 2px solid #fff6b9; outline-offset: 1px; border-radius: 7px; }
+.vt-job:enabled:is(:active, .vt-down) .vt-shop-ticket { filter: brightness(.87); }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vt-shop-ticket { transition: transform .24s cubic-bezier(.18, 1.85, .46, 1); }
-  body:not(.reduce-shake) .vt-job:is(:active, .vt-down) .vt-shop-ticket { transition-duration: .055s; }
-  body:not(.reduce-shake) .vt-job:enabled .vt-work-clock { animation: vt-clock-punch 3.4s ease-in-out infinite; }
+  body:not(.reduce-shake) .vt-job:enabled:not(:active, .vt-down) .vt-shop-ticket { animation: vt-ticket-punch 3.8s ease-in-out infinite; }
+  body:not(.reduce-shake) .vt-job:enabled:is(:active, .vt-down) .vt-shop-ticket { transform: translateY(3px) scaleY(.93); }
 }
-@keyframes vt-clock-punch {
-  0%, 20%, 100% { transform: rotate(-8deg); }
-  9% { transform: translateY(-2px) rotate(-13deg); }
+@keyframes vt-ticket-punch {
+  0%, 73%, 94%, 100% { transform: none; }
+  76% { transform: translateY(1px) scaleY(.9); }
+  79% { transform: translateY(-6px) scaleY(1.05); }
+  83% { transform: translateY(1px) scaleY(.95); }
+  87% { transform: translateY(-3px); }
 }
 
 .vt-battle-btn {

@@ -165,6 +165,9 @@ export async function pickMapPin(page, id) {
 // 縦マップの店名の行を実端末サイズで測る。VS・店番・出張の入口はいずれも人物カードの上。
 export async function checkMapActionLayout(page, spot, actionId) {
   const original = page.viewportSize();
+  const reducedMotion = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // 店頭のボタンは弾むので、配置は静止時に測る。
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.waitForFunction(({ width, height }) => {
@@ -182,6 +185,8 @@ export async function checkMapActionLayout(page, spot, actionId) {
       const labelText = document.createRange();
       if (label) labelText.selectNodeContents(label);
       return {
+        heading: box(heading),
+        artwork: box(ticket || heading.querySelector(".vt-battle-ink")),
         job: label ? { ticket: box(ticket), text: labelText.getBoundingClientRect().toJSON() } : null,
         name: box(name), nameLines: [...range.getClientRects()].map(r => r.toJSON()),
         type: box(heading.querySelector(".vt-dest-type")),
@@ -200,8 +205,12 @@ export async function checkMapActionLayout(page, spot, actionId) {
     const middle = box => box.y + box.height / 2;
     assert(Math.abs(middle(name) - middle(type)) <= 1 && Math.abs(middle(type) - middle(button)) <= 1,
       `${context}: name, type and action share one row`);
-    const gap = button.left - type.right;
-    assert(gap > 0 && gap < 12, `${context}: the action is next to the shop type`);
+    const nameGap = type.left - name.right;
+    assert(Math.abs(name.left - layout.heading.left) <= 1 && nameGap > 0 && nameGap < 12,
+      `${context}: the shop name and type stay together at the left edge`);
+    assert(button.left > type.right && Math.abs(button.right - layout.heading.right) <= 1,
+      `${context}: the action stays at the right edge of the heading`);
+    assert(Math.abs(layout.artwork.right - button.right) <= 1, `${context}: the visible action is right aligned`);
     assert(button.height >= (actionId === "vt-battle" ? 48 : 44) && button.width >= 44
       && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
     if (layout.job) {
@@ -210,8 +219,15 @@ export async function checkMapActionLayout(page, spot, actionId) {
         && text.left >= ticket.left && text.right <= ticket.right, `${context}: text and ticket must fit ${JSON.stringify(layout.job)}`);
     }
     await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    if (viewport.width === 390 && (spot === "mukai" || spot === "cafe-lantern")) {
+      const sign = page.locator('.vt-pin[aria-current="true"] .vt-pin-sign');
+      const image = sign.locator(".store-logo img");
+      await image.evaluate(node => node.decode());
+      await sign.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`) });
+    }
   }
   await page.setViewportSize(original);
+  await page.emulateMedia({ reducedMotion: reducedMotion ? "reduce" : "no-preference" });
 }
 
 // 縦画面の地図の行き先の一覧は、いちばん下の店を選んで十字キーの下で開く（「一覧」の札はセーブに替えた・#4716 OPF01）。

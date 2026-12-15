@@ -55,6 +55,18 @@ const DESTINATION_LABELS = {
   place: ["pin", "スポット"],
 };
 
+// 右側の半券とミシン目ごと描く。幅が変わる紙と、縦横比を保つ打刻機は別の絵。
+const SHIFT_TICKET = `<svg viewBox="0 0 160 48" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#ffdd61" stroke="#252033" stroke-width="2.6" stroke-linejoin="round"
+    d="M8 2h115l4 4 4-4h21l6 6v9c-7 1-7 12 0 13v10l-6 6h-21l-4-4-4 4H8l-6-6V30c7-1 7-12 0-13V8z"/>
+  <path fill="#fff0ad" d="M9 4h112l5 4v4H5V8z"/>
+  <path fill="#ffb63d" d="M5 36h121v4l-4 4H9l-4-4z"/>
+  <path stroke="#41314a" stroke-width="1.3" d="M13 8h99M15 39h97"/>
+  <path fill="#343056" d="M132 4h19l5 5v7c-7 3-7 13 0 15v8l-5 5h-19l-3-4V8z"/>
+  <path stroke="#655052" stroke-width="2" stroke-dasharray="3 3" d="M126 10v28"/>
+  <path fill="#fff3ab" d="m137 15 10 9-10 9v-6l4-3-4-3z"/>
+</svg>`;
+
 // 金属のタイムレコーダーと打刻カード。札から少し飛び出す絵と、固定のタップ領域を分ける。
 const SHIFT_CLOCK = `<svg viewBox="0 0 48 54" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <g stroke="#18352d" stroke-width="2">
@@ -220,6 +232,7 @@ export function createMapScene(frame) {
     workButton.setAttribute("aria-label", `仕事する・${blocked || description}`);
     const tag = blocked ? (workShift.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
     workButton.replaceChildren(el("span.vt-shop-ticket", { "aria-hidden": "true" }, [
+      el("span.vt-work-paper", { html: SHIFT_TICKET }),
       el("span.vt-work-clock", { html: SHIFT_CLOCK }),
       el("span.vt-work-label", { text: "仕事する" }),
       tag ? el("span.vt-job-tag", { text: tag }) : null,
@@ -589,7 +602,7 @@ export function createMapScene(frame) {
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
   }
 
-  /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  /** 店名・業種の行の右端に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
   function renderBattle(pin) {
     const entry = pin && battleEntry(state, pin);
     battleButton.hidden = !entry;
