@@ -2,18 +2,20 @@ import { el } from "./util.js";
 import { buildVersioned } from "./asset-version.js";
 import { prepareImage } from "./loading-prefetch.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
+import { setupFlavorGate, showFlavor } from "./loading-flavor-view.js";
 import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 
-let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastOptionalComicAt = -Infinity;
+let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastOptionalCardAt = -Infinity;
 // Reading hold: a tap or key is accepted only after the art has been on screen this long and this long
 // after preparation finished, so taps left over from the previous screen cannot skip an unread comic.
 const READ_GUARD_SHOWN_MS = 700, READ_GUARD_READY_MS = 250;
 // Right after a comic was read, a follow-up wait shows progress only, without a second reading hold.
 const FIXED_GAP_MS = 2000;
-// 任意の待ち（本編のミニゲーム開始＝activity）で漫画を出したら、次の任意の漫画まで最低この間隔を空ける（紫タイル廃止・B案）。
+const FLAVOR_AUTO_MS = 10000;
+// 任意の待ち（本編のミニゲーム開始＝activity）で解説を出したら、次の任意の解説まで最低この間隔を空ける（紫タイル廃止・B案）。
 // 起動・章の開始/再開のような固定の場面は従来どおり毎回出す（オーナー指示）ので、この間隔の対象にしない。
 // 対象を activity に限るのは、本編で任意表示になるのがミニゲーム開始だけのため（試遊プレビュー等の素の呼び出しは従来どおり）。
-const COMIC_MIN_INTERVAL_MS = 90000;
+const CARD_MIN_INTERVAL_MS = 90000;
 // Comic art is given this long. Missing or slower art leaves the plain gate, which never holds.
 // For players the comic is a must (comicLoadingRequired): give its images more time on a slow line.
 const COMIC_ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
@@ -32,7 +34,7 @@ function loadingComicsMode() {
 }
 
 /**
- * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても漫画のロード画面を出すか。
+ * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても解説のロード画面を出すか。
  * #4821 で設定「ロード画面の漫画」を廃止し、プレイヤーには常に出す（旧保存値は無視する）。
  * 自動操作のブラウザでは従来の既定（待ちが長いときだけ）のままにし、検査は
  * localStorage の suien_loading_comics を "always" / "wait" にして明示的に切り替える。
@@ -166,6 +168,26 @@ export function warmNextLoadingComic(comics = LOADING_COMICS, options = {}) {
   return comic;
 }
 
+function loadingEmblem() {
+  const emblem = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  emblem.setAttribute("class", "loading-emblem");
+  emblem.setAttribute("viewBox", "0 0 36 52");
+  emblem.setAttribute("aria-hidden", "true");
+  // A small shisha in the correct stack (docs/shisha_reference.md §4.1): base → stem (side hose port) →
+  // tray → bowl on a thin leg → lidded HMD. One hose from the port, sagging to a rigid handle and tip.
+  // Smoke never comes out of the hardware (only from a mouth), so the "loading" motion is the coal heat
+  // breathing as a warm glow over the HMD. The glow is first (painted behind, and animated).
+  for (const [cls, d] of [
+    ["emblem-glow", "M16 6.4c3.9 0 7 1.5 7 3.3S19.9 13 16 13s-7-1.5-7-3.3 3.1-3.3 7-3.3z"],
+    ["emblem-body", "M15 6h2v1.5h-2z M11 7.5h10l.5 1.2V12h-11V8.7z M10.8 12.4h10.4c0 2.7-1.7 4.6-3.4 5.4h-3.6c-1.7-.8-3.4-2.7-3.4-5.4z M15.2 17.8h1.6v2.8h-1.6z M4 20.6h24c-.6 1.4-3.6 2.1-12 2.1s-11.4-.7-12-2.1z M15.15 22.7h1.7V47h-1.7z M16.85 31h2.7v1.4h-2.7z M14.2 37H17.8V38.8C21.6 40 23.8 42.4 23.8 45.6C23.8 48 22.6 50 21.4 51H10.6C9.4 50 8.2 48 8.2 45.6C8.2 42.4 10.4 40 14.2 38.8Z M15.3 39.6C11.6 40.8 9.4 42.9 9.4 45.6C9.4 47.6 10.3 49.1 11.1 49.8H20.9C21.7 49.1 22.6 47.6 22.6 45.6C22.6 42.9 20.4 40.8 16.7 39.6Z M9.7 45.4H22.3C22.2 47.4 21.5 48.9 20.9 49.8H11.1C10.5 48.9 9.8 47.4 9.7 45.4Z M28.6 40.57l1.8.86 2.8-5.79-1.8-.87z M31.8 34.96l1 .48.8-1.7-1-.48z"],
+    ["emblem-hose", "M19.5 31.7C24.5 32 26 42.6 29.5 41"],
+  ]) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("class", cls); path.setAttribute("d", d); emblem.append(path);
+  }
+  return emblem;
+}
+
 /**
  * prepare({ signal, report }) must finish necessary work before resolving.
  * report(done, total) counts actual preparation units, never elapsed time.
@@ -175,7 +197,7 @@ export async function withLoading(prepare, {
   host = document.querySelector("#stage"), label = "場面を準備しています…",
   delayMs = 220, context = "default", chapter = 1, comics = LOADING_COMICS, isMet = null,
   isRead = null, shownHistory = null, onShown = null, onRead = null, onProceed = null, onGesture = null, fixed = false, soft = false, autoAdvance = false, activity = false,
-  idleHintMs = IDLE_HINT_MS, signal,
+  flavor = false, idleHintMs = IDLE_HINT_MS, signal,
 } = {}) {
   if (!host) throw new Error("Loading host is missing");
   // An automatic scene wait starts loading immediately and only claims the gate when it needs to show.
@@ -200,13 +222,13 @@ export async function withLoading(prepare, {
   // 依存せず閉じるので、後続の withLoading が閉じるのを待ってよい（上の while を参照）。
   const gate = { soft: soft || autoAdvance, prepared: false, closed: new Promise(resolve => { closeGate = resolve; }) };
   if (!autoAdvance) active = gate;
-  // required: a shown gate always carries its comic (it waits for the art, then holds for reading).
+  // The game shows a flavor. The two-panel reader is retained for standalone comic previews.
   // forced: a fixed point shows the gate at once even when nothing needs loading.
   // continuing: a comic was read a moment ago, so this follow-up gate only shows progress.
   const required = comicLoadingRequired();
   const continuing = required && performance.now() - lastReadAt <= FIXED_GAP_MS;
-  // 任意の場面（activity）の漫画は最低間隔の間は出さない（進み具合だけ出す）。固定の場面は対象外。
-  const optionalCoolingDown = activity && !fixed && performance.now() - lastOptionalComicAt <= COMIC_MIN_INTERVAL_MS;
+  // 任意の場面（activity）のカードは最低間隔の間は出さない（進み具合だけ出す）。固定の場面は対象外。
+  const optionalCoolingDown = activity && !fixed && performance.now() - lastOptionalCardAt <= CARD_MIN_INTERVAL_MS;
   const forced = fixed && required && !continuing;
   if (forced) delayMs = 0;
   // In-game workbench/minigame: keep input locked while the preparation runs, but promote to
@@ -216,38 +238,25 @@ export async function withLoading(prepare, {
   let focus, locked, wasBusy;
   const overlay = el("section.loading-gate", { role: "dialog", "aria-modal": "true", "aria-label": "読み込み", tabindex: "-1" });
   const status = el("p.loading-status", { role: "status", "aria-label": label });
-  const emblem = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  emblem.setAttribute("class", "loading-emblem");
-  emblem.setAttribute("viewBox", "0 0 36 52");
-  emblem.setAttribute("aria-hidden", "true");
-  // A small shisha in the correct stack (docs/shisha_reference.md §4.1): base → stem (side hose port) →
-  // tray → bowl on a thin leg → lidded HMD. One hose from the port, sagging to a rigid handle and tip.
-  // Smoke never comes out of the hardware (only from a mouth), so the "loading" motion is the coal heat
-  // breathing as a warm glow over the HMD. The glow is first (painted behind, and animated).
-  for (const [cls, d] of [
-    ["emblem-glow", "M16 6.4c3.9 0 7 1.5 7 3.3S19.9 13 16 13s-7-1.5-7-3.3 3.1-3.3 7-3.3z"],
-    ["emblem-body", "M15 6h2v1.5h-2z M11 7.5h10l.5 1.2V12h-11V8.7z M10.8 12.4h10.4c0 2.7-1.7 4.6-3.4 5.4h-3.6c-1.7-.8-3.4-2.7-3.4-5.4z M15.2 17.8h1.6v2.8h-1.6z M4 20.6h24c-.6 1.4-3.6 2.1-12 2.1s-11.4-.7-12-2.1z M15.15 22.7h1.7V47h-1.7z M16.85 31h2.7v1.4h-2.7z M14.2 37H17.8V38.8C21.6 40 23.8 42.4 23.8 45.6C23.8 48 22.6 50 21.4 51H10.6C9.4 50 8.2 48 8.2 45.6C8.2 42.4 10.4 40 14.2 38.8Z M15.3 39.6C11.6 40.8 9.4 42.9 9.4 45.6C9.4 47.6 10.3 49.1 11.1 49.8H20.9C21.7 49.1 22.6 47.6 22.6 45.6C22.6 42.9 20.4 40.8 16.7 39.6Z M9.7 45.4H22.3C22.2 47.4 21.5 48.9 20.9 49.8H11.1C10.5 48.9 9.8 47.4 9.7 45.4Z M28.6 40.57l1.8.86 2.8-5.79-1.8-.87z M31.8 34.96l1 .48.8-1.7-1-.48z"],
-    ["emblem-hose", "M19.5 31.7C24.5 32 26 42.6 29.5 41"],
-  ]) {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("class", cls); path.setAttribute("d", d); emblem.append(path);
-  }
-  const statusText = el("span", { text: "LOADING…" });
-  status.append(emblem, statusText);
+  if (!flavor) status.append(loadingEmblem());
+  const statusText = el("span", { text: flavor ? "ロード中" : "LOADING…" });
+  status.append(statusText);
   const logo = el("div.loading-logo", { "aria-hidden": "true" });
   const bar = el("div.loading-bar", { "aria-hidden": "true" }, [el("div.loading-bar-fill")]);
-  // The gauge wrapper only carries the decorative smoke flourishes at both ends (css/loading.css).
   const gauge = el("div.loading-gauge", { "aria-hidden": "true" }, [bar]);
-  // The prompt names only what this device can do (a touch screen has no click or Enter key to offer).
-  const proceed = el("p.loading-proceed", { "aria-hidden": "true", text: "タップで進む" }); // キーの名前は出さない（スマホのゲーム。2026-11-27 オーナー）
-  const content = el("div.loading-comic");
+  const proceed = el(flavor ? "button.loading-proceed" : "p.loading-proceed", {
+    type: flavor ? "button" : null, disabled: flavor, "aria-hidden": "true", text: "タップで進む",
+  });
+  const content = flavor ? null : el("div.loading-comic");
   overlay.classList.add("has-logo");
   const bootNode = document.querySelector("#boot:not(.done)");
-  // Over the static boot screen (the same stack at the same place) the gate takes over without entrance animations.
+  // Over the static boot screen the gate takes over without entrance animations.
   if (bootNode) overlay.classList.add("is-takeover");
   const card = el("div.loading-card", [content]);
   overlay.append(logo, card, gauge, status, proceed);
-  let settled = false, comicShown = false, comicShownAt = 0, maxProgress = 0, guardTimer = null, creepFrame = 0, awaitingProceed = false, resolveProceed;
+  if (flavor) setupFlavorGate(overlay);
+  let autoTimer;
+  let settled = false, cardShown = false, cardShownAt = 0, maxProgress = 0, guardTimer = null, creepFrame = 0, awaitingProceed = false, resolveProceed;
   // 長く押されない時の案内: 「進む」の札の真上で、札を指す下向きの矢印が弾む（札に「タップで進む」と書いてあるので文は足さない）。
   // 押すのは今までどおり画面のどこでもよい（矢印は触れても素通しで、並び・大きさは動かさない）。札の位置は画面ごとに違うので、出す時に測って置く。
   let idleTimer = null, nudge = null;
@@ -273,11 +282,11 @@ export async function withLoading(prepare, {
     window.addEventListener("resize", placeNudge);
   };
   const proceeded = new Promise(resolve => { resolveProceed = resolve; });
-  // Runs inside the tap or key event itself, so it may start sound that needs a user gesture (boot).
-  const proceedNow = () => {
+  // Only a real tap or key press can unlock sound on boot.
+  const proceedNow = (manual = true) => {
     if (!awaitingProceed) return;
     awaitingProceed = false;
-    try { onProceed?.(); } catch { /* Display only. */ }
+    try { if (manual) onProceed?.(); } catch { /* Display only. */ }
     resolveProceed();
   };
   const abort = () => controller.abort(signal.reason);
@@ -312,7 +321,7 @@ export async function withLoading(prepare, {
   let comic;
   let recordedShown = false;
   const recordIfVisible = () => {
-    if (recordedShown || !comicShown || !overlay.isConnected) return;
+    if (flavor || recordedShown || !cardShown || !overlay.isConnected) return;
     recordedShown = true;
     try { onShown?.(comic); } catch { /* A failed record must not break the game. */ }
   };
@@ -384,8 +393,8 @@ export async function withLoading(prepare, {
       }
     });
     card.classList.remove("is-waiting");
-    comicShown = true; comicShownAt = performance.now();
-    if (activity && !fixed) lastOptionalComicAt = comicShownAt; // 任意の漫画の最低間隔は「実際に出た時」から数える
+    cardShown = true; cardShownAt = performance.now();
+    if (activity && !fixed) lastOptionalCardAt = cardShownAt; // 任意の漫画の最低間隔は「実際に出た時」から数える
     recordIfVisible();
     carriedArt = { comic: shown, images };
   };
@@ -428,6 +437,14 @@ export async function withLoading(prepare, {
             bootNode?.classList.remove("is-preparing");
           });
   };
+  const prepareFlavor = () => {
+    if (continuing || optionalCoolingDown) {
+      card.classList.add("is-blank");
+      return;
+    }
+    // 起動時の静的な画面を引き継ぐ。本体のほうが先に届いた場合はここで初めて選ぶ。
+    showFlavor(overlay, bootNode?.querySelector(".loading-card")?.dataset.flavor);
+  };
   let comicReady;
   let smallNotice;
   const smallTimer = activity ? setTimeout(() => {
@@ -462,19 +479,26 @@ export async function withLoading(prepare, {
     // A fast preparation leaves both the stylesheet and the comic art untouched.
     try {
       const styleReady = loadStyle();
-      comicReady = prepareComic();
+      if (flavor) prepareFlavor();
+      else comicReady = prepareComic();
       await styleReady;
-      if (autoAdvance) await comicReady;
+      if (autoAdvance && comicReady) await comicReady;
     } catch (error) {
       if (!autoAdvance) controller.abort(error);
       return;
     }
-    if (settled || controller.signal.aborted || (autoAdvance && !comicShown)) return;
+    if (settled || controller.signal.aborted || (autoAdvance && !cardShown && !card.dataset.flavor)) return;
     smallNotice?.remove();
     if (autoAdvance) lockInput();
     placeOverlay(); overlay.focus();
+    if (flavor && card.dataset.flavor) {
+      bootNode?.classList.add("is-preparing");
+      cardShown = true;
+      cardShownAt = performance.now();
+      if (activity && !fixed) lastOptionalCardAt = cardShownAt;
+    }
     recordIfVisible();
-    if (autoAdvance) comicShownAt = performance.now();
+    if (autoAdvance) cardShownAt = performance.now();
   };
   const timer = delayMs > 0 ? setTimeout(show, delayMs) : null;
   const aborted = new Promise((_, reject) => controller.signal.addEventListener("abort", () => reject(controller.signal.reason), { once: true }));
@@ -487,16 +511,17 @@ export async function withLoading(prepare, {
     // Preparation must yield or use a Worker for expensive CPU work.
     const result = await Promise.race([
       Promise.resolve().then(() => prepare({ signal: controller.signal, report(done, total) {
-        if (settled || controller.signal.aborted || !Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return;
+        if (settled || gate.prepared || controller.signal.aborted || !Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return;
         // The bar is indeterminate until this first real count arrives; only then does it
         // switch to showing the reported fraction (see .loading-bar in css/loading.css).
         bar.classList.add("is-determinate");
         const value = Math.max(0, Math.min(done, total));
         maxProgress = Math.max(maxProgress, value / total);
         // 数字は実測分だけ。準備が済んでも、入力を受け付けるまでは完了表示にしない。
-        status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
+        if (!flavor) status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
         status.setAttribute("aria-label", `${label} ${value} / ${total}`);
-        overlay.style.setProperty("--loading-progress", maxProgress);
+        // 最後のひと伸びと炭の発光は、全処理が終わり入力を受け付ける瞬間に揃える。
+        overlay.style.setProperty("--loading-progress", flavor ? Math.min(.99, maxProgress) : maxProgress);
       } })),
       aborted,
     ]);
@@ -505,23 +530,21 @@ export async function withLoading(prepare, {
     if (autoAdvance) {
       // Just like an activity, don't keep the player waiting for the comic art itself.
       if (overlay.isConnected) {
-        const wait = Math.max(0, comicShownAt + READ_GUARD_SHOWN_MS - performance.now());
+        const wait = Math.max(0, cardShownAt + READ_GUARD_SHOWN_MS - performance.now());
         if (wait) await Promise.race([new Promise(resolve => { guardTimer = setTimeout(resolve, wait); }), aborted]);
       }
       return result;
     }
     host.setAttribute("aria-busy", "false");
-    // A shown gate always carries its comic: when preparation ends before the art arrives, wait for it
-    // (players: at most REQUIRED_ART_TIMEOUT_MS, then the plain gate closes without holding).
+    // The comic preview requires decoded panels. The flavor text can stand on its own.
     // In ordinary activities, never extend a real wait just to download the comic.
-    if (required && !activity && overlay.isConnected && !controller.signal.aborted) await Promise.race([comicReady, aborted]);
-    // Only when a comic is actually on screen, hold for the reader: advance on tap/click/key.
-    // No comic / failure / instant task returns immediately, exactly like before.
-    if (comicShown && overlay.isConnected && !controller.signal.aborted) {
+    if (comicReady && required && !activity && overlay.isConnected && !controller.signal.aborted) await Promise.race([comicReady, aborted]);
+    // Only hold for a visible card. Progress-only waits still close immediately.
+    if (cardShown && overlay.isConnected && !controller.signal.aborted) {
       bar.classList.add("is-determinate");
       // Input is accepted only after the reading guard. The ready look (準備完了 and the prompt) appears
       // at that same moment, so what the screen says always matches what a tap does.
-      const wait = Math.max(READ_GUARD_READY_MS, comicShownAt + READ_GUARD_SHOWN_MS - performance.now());
+      const wait = Math.max(READ_GUARD_READY_MS, cardShownAt + READ_GUARD_SHOWN_MS - performance.now());
       // The bar used to snap to full the moment the comic appeared, then sit at 100% through the
       // whole guard (owner 2026-11-14: it looked finished while still waiting). Creep it from
       // wherever preparation left it to full across the guard instead; it lands on 1 when ready.
@@ -531,7 +554,8 @@ export async function withLoading(prepare, {
       const creepStart = performance.now();
       const creep = () => {
         const t = Math.min(1, (performance.now() - creepStart) / Math.max(1, wait));
-        overlay.style.setProperty("--loading-progress", String(from + (1 - from) * t));
+        const progress = from + (1 - from) * t;
+        overlay.style.setProperty("--loading-progress", flavor ? Math.min(.99, progress) : progress);
         if (t < 1 && !settled && !controller.signal.aborted) creepFrame = requestAnimationFrame(creep);
       };
       creep();
@@ -547,15 +571,19 @@ export async function withLoading(prepare, {
       // 準備完了の音（2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」）。ブラウザの決まりで、
       // 一度でも画面に触れた後だけ鳴る（起動直後の最初のロードは、読み込み中に触れていれば鳴る・onGesture）。音の部品は必要な時に読む
       import("./audio.js").then(({ SE }) => { if (awaitingProceed && !settled) SE.loadingReady?.(); }).catch(() => {});
-      if (idleHintMs > 0) idleTimer = setTimeout(showNudge, idleHintMs);
+      if (flavor) {
+        proceed.disabled = false;
+        autoTimer = setTimeout(() => proceedNow(false), FLAVOR_AUTO_MS);
+      } else if (idleHintMs > 0) idleTimer = setTimeout(showNudge, idleHintMs);
       await Promise.race([proceeded, aborted]);
       lastReadAt = performance.now();
       // The reader moved on by their own tap or key: that comic counts as read (record keeping only).
-      try { onRead?.(comic); } catch { /* A failed record must not break the game. */ }
+      try { if (comic) onRead?.(comic); } catch { /* A failed record must not break the game. */ }
     }
     return result;
   } finally {
     settled = true; clearTimeout(timer); clearTimeout(guardTimer); clearTimeout(idleTimer); cancelAnimationFrame(creepFrame); controller.abort();
+    clearTimeout(autoTimer);
     window.removeEventListener("resize", placeNudge);
     clearTimeout(smallTimer); smallNotice?.remove();
     void comicReady;
@@ -572,8 +600,8 @@ export async function withLoading(prepare, {
     if (active === gate) active = null;
     closeGate();
     if (focus?.isConnected) focus.focus();
-    // The next fixed point shows its comic at once: fetch that comic's art while the scene settles.
-    if (required && comicReady && comic && (!(activity || autoAdvance) || comicShown)) {
+    // Speculative comic requests are confined to the legacy preview.
+    if (required && comicReady && comic && (!(activity || autoAdvance) || cardShown)) {
       setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory }), WARM_DELAY_MS);
     }
   }
@@ -590,6 +618,10 @@ function leaveLoading(overlay, { cancelled = false } = {}) {
   const haze = el("div.loading-exit-haze", { "aria-hidden": "true" });
   if (overlay.classList.contains("is-viewport")) haze.classList.add("is-viewport");
   if (overlay.classList.contains("is-column")) haze.classList.add("is-column");
+  if (overlay.classList.contains("is-flavor")) {
+    haze.classList.add("is-flavor");
+    if (overlay.dataset.sky) haze.dataset.sky = overlay.dataset.sky;
+  }
   overlay.replaceWith(haze);
   const centered = haze.classList.contains("is-column");
   haze.animate([{ opacity: 1, transform: centered ? "translateX(-50%)" : "none" },

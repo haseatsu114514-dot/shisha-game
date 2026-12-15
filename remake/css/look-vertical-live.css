@@ -104,7 +104,7 @@
   }
   .gal-characters select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .gal-characters.filtered { border-color: var(--album-gold); color: var(--album-gold); }
-  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
+  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 0 0 18px; overflow: visible; }
   .gal-tab {
     border-radius: 10px; border-color: #bba1c54f; padding: 8px 0;
     min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
