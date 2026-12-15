@@ -12,9 +12,8 @@ import { tournamentTitle } from "./tournament-title.js";
 const ART = "img/ui/tournament-show/";
 const MARK = ART + "vs-clash.svg";
 const DIAL = ART + "vs-dial.svg";
-// 提供時と同じ三層。対戦者が装備している台とは別の共通のシンボル。
-const RIG = ["served_stand_custom_engraved", "silicone_bowl", "lotos_hagal"]
-  .map(part => `img/ui/served/${part}.webp`);
+const MEDALLION = ART + "vs-medallion.svg";
+const SCROLLS = ART + "vs-scrolls.svg";
 const SMOKE = "img/ui/neo/band-smoke.webp";
 const FILIGREE = "img/ui/title/filigree.svg";
 const SHOPS = {
@@ -162,14 +161,14 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
-  // 専用曲は150 BPM。16分音符（100ms）を単位に、顔合わせ、シーシャ、最後の和音へつなぐ。
+  // 専用曲は150 BPM。16分音符（100ms）を単位に、顔合わせ、紋章、最後の和音へつなぐ。
   const title = chapter && tournamentTitle(chapter);
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
   const cast = ids.map(fighter);
   const intro = still ? title?.card : overture(cast, title);
-  const urls = [MARK, ...RIG, SMOKE, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  const urls = [MARK, MEDALLION, SCROLLS, SMOKE, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   if (!still) urls.push(DIAL);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
@@ -181,9 +180,10 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   }, [
     ...cast.map(p => p.panel), canvas,
     el("div.vs-mark", [
-      el("div.vs-rig", { "aria-hidden": "true" }, RIG.map(src => el("img", {
-        src, alt: "", draggable: "false", onerror: e => { e.currentTarget.parentElement.hidden = true; },
-      }))),
+      el("div.vs-emblem", { "aria-hidden": "true" }, [
+        el("img.vs-scrolls", { src: SCROLLS, alt: "", onerror: e => e.currentTarget.remove() }),
+        el("img.vs-medallion", { src: MEDALLION, alt: "", onerror: e => e.currentTarget.remove() }),
+      ]),
       el("div.vs-type", [
         el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
       ]),

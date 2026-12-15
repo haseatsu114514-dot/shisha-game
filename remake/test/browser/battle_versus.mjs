@@ -75,12 +75,30 @@ async function lineup(page, ids) {
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
   assert.equal(await page.locator(".vs-mark img[alt='VS']").count(), 1);
-  assert.deepEqual(await page.locator(".vs-rig img").evaluateAll(imgs => imgs.map(img => img.src.split("/").pop())),
-    ["served_stand_custom_engraved.webp", "silicone_bowl.webp", "lotos_hagal.webp"]);
+  assert.equal(await page.locator(".battle-vs img[src*='served/']").count(), 0);
+  const emblem = page.locator(".vs-mark > .vs-emblem");
+  assert(await emblem.isVisible());
+  const layers = await emblem.locator("img").evaluateAll(imgs => imgs.map(img => ({
+    file: new URL(img.src).pathname.split("/").pop(), alt: img.getAttribute("alt"),
+    loaded: img.complete && img.naturalWidth > 0 && img.naturalHeight > 0,
+  })));
+  assert.deepEqual(layers.map(layer => layer.file).sort(), ["vs-medallion.svg", "vs-scrolls.svg"]);
+  assert(layers.every(layer => layer.loaded && layer.alt === ""), "紋章と装飾を読み込み、読み上げを重複させない");
 }
 
-// 静止表示で各選手の店名・店章の並びと、名札に重なる範囲のキャンバスを直接調べる。
+// 静止表示で中央の紋章、各選手の店名・店章の並び、名札に重なる範囲のキャンバスを調べる。
 async function checkCaptions(page) {
+  const centered = await page.locator(".vs-mark").evaluate(mark => {
+    const band = mark.getBoundingClientRect();
+    return [".vs-emblem", ".vs-type img[alt='VS']"].every(selector => {
+      const r = mark.querySelector(selector).getBoundingClientRect();
+      return r.width > 0 && r.height > 0
+        && r.left >= band.left && r.right <= band.right && r.top >= band.top && r.bottom <= band.bottom
+        && Math.abs((r.left + r.right - band.left - band.right) / 2) < 1
+        && Math.abs((r.top + r.bottom - band.top - band.bottom) / 2) < 1;
+    });
+  });
+  assert(centered, "紋章と対戦ロゴを帯の内側に収め、上下左右の中心を揃える");
   await assertFits(page, ".battle-vs :is(.vs-shop, .vs-shield)");
   const tags = await page.locator(".vs-caption").evaluateAll(nodes => nodes.map(node => {
     const name = node.querySelector(".vs-name").getBoundingClientRect();
@@ -205,7 +223,7 @@ await suite("battle-versus", async check => {
     }
   }, { ...short, reducedMotion: "reduce" });
 
-  // 最も長い店名と店章のない名札を並べた状態でも、中央の台と左右の列が独立する。
+  // 最も長い店名と店章のない名札を並べた状態でも、中央の紋章と左右の列が独立する。
   await check("four-balanced-around-shisha", async page => {
     const ids = ["hajime", "minto", "sheikh", "kuraudo"];
     await page.evaluate(async ids => {
@@ -214,14 +232,6 @@ await suite("battle-versus", async check => {
     }, ids);
     await lineup(page, ids);
     await checkCaptions(page);
-    const center = await page.locator(".vs-mark").evaluate(mark => {
-      const band = mark.getBoundingClientRect();
-      const table = mark.querySelector(".vs-rig").getBoundingClientRect();
-      const word = mark.querySelector(".vs-type").getBoundingClientRect();
-      return table.height > 0 && table.top >= band.top && table.bottom <= band.bottom
-        && word.top > table.top && word.bottom <= band.bottom;
-    });
-    assert(center, "シーシャと対戦ロゴを中央の帯に収める");
   }, { ...tall, reducedMotion: "reduce" });
 
   await check("rival-duels-on-small-screen", async page => {
