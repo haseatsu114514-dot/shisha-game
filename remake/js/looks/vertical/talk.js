@@ -12,7 +12,6 @@ import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
 import { dialogueControls, dialogueReplies, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
 import { phraseChunks } from "../../vn/text.js";
-import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
 import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
@@ -71,27 +70,6 @@ export function createTalkScene(frame) {
   let firstChoice = null, confirmAfter = 0;
   let pick = 0, choiceSig = "", nameSig = "", castSig = "", acc = DEFAULT_ACC;
 
-  // 台本には即座に決定を渡す。消えていく札は表示専用にし、次の台詞のタップを奪わない。
-  function commitReply(reply, index) {
-    if (!reducedMotion() && !calmFx() && !choices.hidden) {
-      const root = frame.root.getBoundingClientRect();
-      const area = choices.getBoundingClientRect();
-      const echo = el("div.vt-reply-echo", { "aria-hidden": "true", inert: true });
-      for (const [i, button] of [...choices.children].entries()) {
-        const r = button.getBoundingClientRect();
-        if (r.bottom <= area.top || r.top >= area.bottom) continue;
-        echo.append(el("div", {
-          class: i === index ? "picked" : i < index ? "above" : "below",
-          style: { top: `${r.top - root.top}px`, left: `${r.left - root.left}px`, width: `${r.width}px`, height: `${r.height}px` },
-        }, [button.querySelector("b").cloneNode(true)]));
-      }
-      frame.root.querySelector(".vt-reply-echo")?.remove();
-      frame.root.append(echo);
-      setTimeout(() => echo.remove(), 470);
-    }
-    choose(reply);
-  }
-
   choices.addEventListener("click", (event) => {
     const button = event.target.closest(".vt-choice");
     if (!button) return;
@@ -99,7 +77,7 @@ export function createTalkScene(frame) {
     const index = Number(button.dataset.index);
     pick = index;
     const live = liveChoices()[index];
-    if (usable(live)) commitReply(live, index);
+    if (usable(live)) choose(live);
     else renderPick();
   });
 
@@ -442,7 +420,6 @@ export function createTalkScene(frame) {
       const shelf = frame.picture.querySelector(":scope > .vn-poster-swipe");
       const home = document.querySelector("#vn .vn-choices.posters.show");
       if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
-      frame.root.querySelector(".vt-reply-echo")?.remove();
       firstChoice = null;
       actors.replaceChildren();
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
@@ -462,7 +439,7 @@ export function createTalkScene(frame) {
       const list = liveChoices();
       if (list.length) {
         if (list[0] !== firstChoice || performance.now() < confirmAfter) return;
-        if (usable(list[pick])) commitReply(list[pick], pick);
+        if (usable(list[pick])) choose(list[pick]);
         return;
       }
       advanceVn();

@@ -1423,16 +1423,6 @@ await suite(suiteName, async (runCheck) => {
     // 共通エンジンが受けた選択肢を記録し、縦のカーソルと照合する。
     await page.evaluate(async () => {
       window.__picked = -1;
-      const selected = document.querySelector('.vt-choice[aria-current="true"] b').textContent;
-      const observer = new MutationObserver(records => {
-        for (const r of records) for (const node of r.addedNodes) {
-          if (!node.matches?.(".vt-reply-echo")) continue;
-          window.__replyEcho = node.inert && node.getAttribute("aria-hidden") === "true"
-            && node.querySelector(".picked")?.textContent === selected && !!node.querySelector(".above");
-          observer.disconnect();
-        }
-      });
-      observer.observe(document.querySelector(".vt-shell"), { childList: true });
       const replies = (await import("./js/vn/engine.js")).dialogueReplies();
       replies?.forEach((option, index) => {
         const choose = option.choose;
@@ -1443,8 +1433,6 @@ await suite(suiteName, async (runCheck) => {
     await pressA(page);
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
     assert.equal(await page.evaluate(() => window.__picked), 1, "the chosen reply is relayed to the engine");
-    assert.equal(await page.evaluate(() => window.__replyEcho), true, "決定した札と飛び出す札にはフォーカスを渡さない");
-    await page.locator(".vt-reply-echo").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => window.__se), ["uiCursor", "uiDecide"], "deciding plays the decide sound, not another cursor sound");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-prompt"]').hidden
       && getComputedStyle(document.querySelector('[data-test="vt-text"]')).display !== "none", null, { timeout: 5000 })

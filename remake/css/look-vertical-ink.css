@@ -396,33 +396,6 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
   72% { scale: 1.08; }
 }
 
-/* 決定した返事は選択時と同じ位置・大きさで残し、ほかの札だけ飛ばす。 */
-.vt-reply-echo { position: absolute; inset: 0; z-index: 21; pointer-events: none; overflow: hidden; }
-.vt-reply-echo > div {
-  position: absolute; display: flex; align-items: center; overflow: hidden;
-  /* .vt-choice の左端の丸と余白を含めた文字位置に合わせる。 */
-  padding-inline: calc(4.8 * var(--u)) calc(1.8 * var(--u)); background: #201432ea; color: var(--vt-paper);
-  font-size: calc(1.74 * var(--u)); font-weight: 700; line-height: 1.35; letter-spacing: .03em;
-  clip-path: polygon(3% 0, 100% 3%, 97% 100%, 0 96%);
-  animation: vt-scatter .32s ease-in forwards;
-}
-@container vtshell (min-aspect-ratio: 39 / 71) {
-  .vt-reply-echo > div { font-size: calc(1.6 * var(--u)); }
-}
-.vt-reply-echo .above { --fly-x: -80%; --fly-y: -70%; --spin: -11deg; }
-.vt-reply-echo .below { --fly-x: 80%; --fly-y: 70%; --spin: 11deg; }
-.vt-reply-echo .picked {
-  z-index: 1; background: linear-gradient(110deg, var(--vt-amber) 0 5%, var(--vt-gold) 5.5% 93%, var(--vt-amber) 93.5%);
-  color: var(--vt-plum); animation: vt-pick .12s ease-out .2s forwards;
-}
-/* 次の台詞は札が抜けてから読めるようにする。会話送り自体は止めない。 */
-.vt-shell:has(> .vt-reply-echo) .vt-glass > :is(.vt-text, .vt-inner, .vt-next) {
-  animation: vt-after-reply .12s ease-out .32s backwards;
-}
-@keyframes vt-after-reply { from { opacity: 0; } }
-@keyframes vt-scatter { to { opacity: 0; translate: var(--fly-x) var(--fly-y); rotate: var(--spin); } }
-@keyframes vt-pick { to { opacity: 0; } }
-
 /* 保存。小さな切り抜きの帯が滑り込み、金の印にチェックを引く。 */
 body .vt-autosave:not(:empty) {
   isolation: isolate; padding: 0 15px 0 0; gap: 4px; height: 35px;
