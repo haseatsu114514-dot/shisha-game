@@ -74,22 +74,12 @@ function assembledHomeRig(prop, placement) {
     head: [(width - size) / 2, top, size, size],
     parts: [mountedPart("bowl", "silicone_bowl"), mountedPart("hms", "lotos_hagal")] };
 }
-const isPhotoRoom = url => /\/backgrounds\/photo2?\//.test(url);
 function roomPlacement(prop, url) {
   const tabletop = prop.owned === SUMI_RIG;
   if (isHomeShisha(url)) {
     if (tabletop) return assembledHomeRig(prop, { x: 640, y: 500, h: 170 });
     const room = url.includes("/dot/") ? imgFileUrl("backgrounds/dot/bg_home_night.webp") : img("backgrounds/bg_home_night.png");
     return assembledHomeRig(prop, { x: 440, y: 602, room, viewBox: "27 252 800 468" });
-  }
-  if (isPhotoRoom(url)) {
-    // 写真背景は縦長（405×720換算）。通常版はベッド脇、アニメ色調版はソファを避けた位置。
-    const anime = url.includes("/photo2/");
-    const night = sceneFile(url) === "bg_home_night.png";
-    const table = !anime ? [237, 449] : night ? [152, 458] : [209, 454];
-    const rug = !anime ? [172, 513] : night ? [257, 506] : [124, 505];
-    const [x, y] = tabletop ? table : rug;
-    return { ...prop, x, y, h: prop.h * .55 };
   }
   return tabletop ? { ...prop, x: 564, y: 552 } : { ...prop, x: 468, y: 570 };
 }
@@ -291,8 +281,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   const svg = document.createElementNS(ns, "svg");
   svg.classList.add("scene-art");
   const room = props[0]?.room || url;
-  const roomWidth = isHomeScene(url) && isPhotoRoom(room) ? 405 : 1280;
-  svg.setAttribute("viewBox", props[0]?.viewBox || `0 0 ${roomWidth} 720`);
+  svg.setAttribute("viewBox", props[0]?.viewBox || "0 0 1280 720");
   svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
   svg.setAttribute("aria-hidden", "true");
   const picture = (src, x, y, width, height) => {
@@ -301,7 +290,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     svg.append(node);
     return node;
   };
-  picture(room, 0, 0, roomWidth, 720);
+  picture(room, 0, 0, 1280, 720);
   if (film) appendCinemaScreen(svg, film);
   // 自室の所持品の影は、平らな楕円だと「貼った」感じが強いので、中心が濃く縁へ消える放射グラデにする（#3418）
   if (props.some((p) => p.owned)) {

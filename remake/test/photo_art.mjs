@@ -1,63 +1,49 @@
-// 店内背景は写真風（実写／実写アニメ色調）に差し替えず、常に通常の絵を使う（オーナー決定 2026-12-13）。
-// 店内以外は従来どおり、モードに応じて photo/・photo2/ へ切り替わることもあわせて検証する。
+// 写真風に切り替えていた全21場面。旧設定が残る端末でも、通常の背景とその天気差分を使う。
 import assert from 'node:assert/strict';
-import { photoBackgroundRel } from '../js/core/photo-art.js';
+import { readFileSync } from 'node:fs';
+import { sceneBg, setBackgroundWeatherSource, setDotArtSource, useManifest } from '../js/core/data.js';
+import { CONFIG_KEY, loadConfig } from '../js/core/state.js';
 
-let passed = 0;
-function test(name, fn) { fn(); passed++; console.log(`PASS ${name}`); }
+useManifest(JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8')));
 
-const MODES = ['off', 'photo', 'blur', 'anime'];
-
-// 店内12件はテスト側にも明示する（実装側の一覧から誤って消えたら検知できるように）。
-// カフェ・観音堂は 2026-12-13 の r5 採用に合わせて店内扱いへ移した。
-const SHOP_FILES = [
-  'bg_shop', 'bg_tonari_inside_day', 'bg_tonari_inside_night', 'bg_eden_shop', 'peppermint',
-  'bg_shishark', 'bg_fookah_showroom', 'bg_tonari_customer_hands', 'bg_tonari_opening_coal',
-  'bg_cafe_day', 'bg_cafe_night', 'bg_kannon_day',
+// 晴・曇・雨の順。専用の絵がないときは左の絵を使う。
+const scenes = [
+  ['bg_axe_lounge_night'],
+  ['bg_c_station_day', 'bg_c_station_overcast_day'],
+  ['bg_c_station_night', 'bg_c_station_overcast_night'],
+  ['bg_cafe_day', 'bg_cafe_overcast_day'],
+  ['bg_cafe_night'],
+  ['bg_choizap_day'], ['bg_choizap_night'],
+  ['bg_eden_shop'], ['bg_fookah_showroom'],
+  ['bg_home_day', 'bg_home_overcast_day'],
+  ['bg_home_night', 'bg_home_overcast_night'],
+  ['bg_kannon_day', 'bg_kannon_overcast_day', 'bg_kannon_rain_day'],
+  ['bg_shishark'], ['bg_shop'],
+  ['bg_street_day', 'bg_street_overcast_day'],
+  ['bg_street_night', 'bg_street_overcast_night'],
+  ['bg_tonari_customer_hands'],
+  ['bg_tonari_inside_day', 'bg_tonari_inside_overcast_day'],
+  ['bg_tonari_inside_night', 'bg_tonari_inside_overcast_night'],
+  ['bg_tonari_opening_coal'], ['peppermint'],
 ];
-// 店内以外の写真素材9件。
-const PHOTO_FILES = [
-  'bg_axe_lounge_night', 'bg_c_station_day', 'bg_c_station_night',
-  'bg_choizap_day', 'bg_choizap_night', 'bg_home_day', 'bg_home_night',
-  'bg_street_day', 'bg_street_night',
-];
 
-test('shop backgrounds are never swapped in any mode', () => {
-  for (const stem of SHOP_FILES) {
-    for (const mode of MODES) {
-      assert.equal(photoBackgroundRel(`${stem}.png`, mode), null, `${stem} (${mode})`);
+let saved;
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+  getItem: key => key === CONFIG_KEY ? saved : null,
+} });
+
+for (const mode of [undefined, 'off', 'photo', 'blur', 'anime', 'unknown']) {
+  saved = mode === undefined ? null : JSON.stringify({ photoBackgrounds: mode });
+  const config = loadConfig();
+  assert.equal('photoBackgrounds' in config, false);
+  setDotArtSource(() => ({ backgrounds: config.dotBackgrounds }));
+  for (const [stem, cloudy = stem, rainy = cloudy] of scenes) {
+    const time = stem.endsWith('_night') ? 'night' : 'day';
+    for (const [weather, expected] of [['sun', stem], ['cloud', cloudy], ['rain', rainy]]) {
+      setBackgroundWeatherSource(() => weather);
+      assert.equal(sceneBg(`${stem}.png`, time).url, `img/backgrounds/${expected}.webp`, `${mode} / ${stem} / ${weather}`);
     }
   }
-});
-
-test('shop overcast variants are never swapped', () => {
-  for (const time of ['day', 'night']) {
-    for (const mode of MODES) {
-      assert.equal(photoBackgroundRel(`bg_tonari_inside_overcast_${time}.png`, mode), null, `overcast ${time} (${mode})`);
-    }
-  }
-});
-
-test('non-shop backgrounds keep the photo-style switching', () => {
-  for (const stem of PHOTO_FILES) {
-    assert.equal(photoBackgroundRel(`${stem}.png`, 'off'), null, `${stem} (off)`);
-    assert.equal(photoBackgroundRel(`${stem}.png`, 'photo'), `backgrounds/photo/${stem}.webp`, `${stem} (photo)`);
-    assert.equal(photoBackgroundRel(`${stem}.png`, 'blur'), `backgrounds/photo/${stem}.webp`, `${stem} (blur)`);
-    assert.equal(photoBackgroundRel(`${stem}.png`, 'anime'), `backgrounds/photo2/${stem}.webp`, `${stem} (anime)`);
-  }
-});
-
-test('non-shop overcast variants resolve to the plain photo', () => {
-  assert.equal(photoBackgroundRel('bg_street_overcast_day.png', 'photo'), 'backgrounds/photo/bg_street_day.webp');
-  assert.equal(photoBackgroundRel('bg_street_overcast_night.png', 'anime'), 'backgrounds/photo2/bg_street_night.webp');
-});
-
-test('unknown backgrounds and bad inputs stay on the normal art', () => {
-  for (const mode of MODES) assert.equal(photoBackgroundRel('bg_unknown.png', mode), null);
-  assert.equal(photoBackgroundRel(null, 'photo'), null);
-  assert.equal(photoBackgroundRel('', 'photo'), null);
-  assert.equal(photoBackgroundRel('bg_street_day.png', undefined), null);
-  assert.equal(photoBackgroundRel('bg_street_day.png', 'unknown'), null);
-});
-
-console.log(`photo_art: ${passed} tests passed`);
+}
+for (const ref of ['bg_unknown.png', null, '']) assert.equal(sceneBg(ref).url, null);
+console.log(`PASS original backgrounds: ${scenes.length} scenes, 3 weather conditions, fresh and legacy settings`);
