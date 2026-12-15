@@ -1,6 +1,7 @@
 // 縦画面「煙の舞台」: タイトル。人物のキービジュアルの裾にロゴを重ね、下は夜の店内と金のメニュー。
 // 十字キーと丸ボタンは置かない（試作の決まり VPM07。下画面の統一はあとで行う・VPN13）。
 // #5186: 通常起動では絵・行・操作を本編のデータから直接受け取る。
+import { SE } from "../../core/audio.js";
 import { getVerticalTitle } from "../../scenes/title.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
@@ -86,6 +87,7 @@ export function createTitleScene(frame) {
     const node = event.target.closest(".vt-tt-item");
     if (!entryReady() || !usable(node) || Number(node.dataset.index) === pick) return;
     pick = Number(node.dataset.index);
+    if (event.type === "pointermove" || node.matches(":focus-visible")) SE.titleCursor?.();
     renderPick();
     if (event.type === "pointermove" && items.contains(document.activeElement)) node.focus({ preventScroll: true });
   }
@@ -228,10 +230,12 @@ export function createTitleScene(frame) {
       if (skipEntry()) return;
       const list = liveItems();
       if (!list.length || (dir !== "up" && dir !== "down")) return;
+      const before = pick;
       for (let i = 0; i < list.length; i++) {
         pick = (pick + (dir === "down" ? 1 : list.length - 1)) % list.length;
         if (usable(list[pick])) break;
       }
+      if (pick !== before) SE.titleCursor?.();
       renderPick();
       if (items.contains(document.activeElement)) rows[pick].item.focus({ preventScroll: true });
     },

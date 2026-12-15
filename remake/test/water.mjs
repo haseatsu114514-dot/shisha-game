@@ -95,7 +95,7 @@ const load = async relative => {
 const notices = [];
 const confirmations = [];
 const waterSounds = [];
-stub("js/core/audio.js", { SE: { pour: () => waterSounds.push("drain") }, startFaucet: () => { waterSounds.push("open"); return () => waterSounds.push("close"); } });
+stub("js/core/audio.js", { SE: { waterSpill: () => waterSounds.push("drain") }, startFaucet: () => { waterSounds.push("open"); return () => waterSounds.push("close"); } });
 stub("js/core/ui.js", { modal: async options => { confirmations.push(options); return false; }, toast: text => notices.push(text), retireScreen: () => {} });
 const model = await load("js/craft/water.js"), view = await load("js/craft/water-view.js");
 const state = await load("js/core/state.js"), tournament = await load("js/chapters/ch2-tournament-state.js");

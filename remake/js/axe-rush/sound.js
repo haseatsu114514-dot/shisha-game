@@ -1,3 +1,5 @@
+import { prepareFoley } from "../core/foley.js";
+
 // One-shot voices use the audio clock, so a frame skip never stretches a sound.
 const hz = key => 440 * 2 ** ((key - 69) / 12);
 
@@ -69,7 +71,7 @@ const volume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.mi
 // before the first gesture without allocating an AudioContext.
 export function createSound(options = {}) {
   let bgm = volume(options.bgm, 1), se = volume(options.se, 1);
-  let ctx, note, musicBus, effectBus, loop, cancelMusic;
+  let ctx, note, musicBus, effectBus, loop, cancelMusic, foley;
   let muted = false, paused = false, closed = false;
 
   function setVolume(next = {}) {
@@ -127,6 +129,7 @@ export function createSound(options = {}) {
       musicBus.connect(ctx.destination);
       effectBus.connect(ctx.destination);
       note = instruments(effectBus);
+      foley = prepareFoley(ctx, "axeHit", "axeKill");
       queueMusic();
     }
     sync();
@@ -135,6 +138,8 @@ export function createSound(options = {}) {
   function play(name, count = 2) {
     if (!ctx || !se || muted || paused || closed) return;
     const t = ctx.currentTime;
+    if (name === "hit" && foley("axeHit", effectBus, 1.96, t)) return;
+    if (name === "kill" && foley("axeKill", effectBus, 2.1, t)) return;
     const chime = (keys, speed, volume, delay = .025) => keys.forEach((key, i) => {
       const at = t + delay + i * speed;
       note(at, "triangle", hz(key), volume, .48);
@@ -214,7 +219,7 @@ export function createSound(options = {}) {
       musicBus?.disconnect();
       effectBus?.disconnect();
       ctx?.close().catch(() => {});
-      ctx = note = musicBus = effectBus = loop = cancelMusic = null;
+      ctx = note = musicBus = effectBus = loop = cancelMusic = foley = null;
     },
   };
 }

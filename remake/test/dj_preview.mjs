@@ -672,7 +672,12 @@ await check('sound effects (DJF02): silent without oscillators (no throw); with 
   for(const [name,arg] of [['tick',{at:5.05,last:true}],['entry',{grade:'PERFECT'}],['entry',{grade:'GOOD'}],['entry',{grade:'OK'}],['entry',{grade:'LATE'}],['combo',{combo:8}],['combo',{combo:32}],['broken',{}],['nope',{}],['reserve',{}],['slip',{}],['fix',{}],['transition',{rank:'S'}],['transition',{rank:'C'}],['pick',{route:'floor'}],['pick',{route:'challenge'}],['finish',{rank:'A'}],['stamp',{}]]){
    const n=made.length;assert.equal(s.play(name,arg),true,name);assert(made.length>n,`${name} builds nodes`);assert.equal(s.last,name);}
   assert.equal(s.count,18);assert.equal(s.play('no-such-sound'),false);assert.equal(s.count,18);
-  assert.deepEqual(fetched.map(u=>u.split('/assets/audio/se/')[1]).sort(),['crowd_applause_01.mp3','minigame/axe_cheer.wav'],'the two recorded crowds, fetched once');
+  assert.deepEqual(fetched.map(u=>u.split('/assets/audio/se/')[1]).sort(),['crowd_applause_01.mp3','foley/clap.wav','minigame/axe_cheer.wav'],'the two recorded crowds and clap, fetched once');
+  await new Promise(r=>setTimeout(r,0));
+  const beforeClap=c.sources.length;
+  s.play('combo',{combo:8,at:5.12});
+  assert.equal(c.sources.length,beforeClap+1,'one recorded clap replaces both noise bursts');
+  assert.equal(c.sources.at(-1).started,5.12,'the clap stays on the requested beat');
   const fxNodes=made.slice(own),osc=fxNodes.filter(n=>n.kind==='osc');assert(osc.every(o=>o.started>=5&&o.stopped>o.started),'every tone is scheduled now or later and stops');assert(osc.some(o=>Math.abs(o.started-5.05)<1e-9),'the count-in click lands on its beat time');
   assert(fxNodes.length>20&&!fxNodes.some(n=>n.to.includes(a.output)||n.to.includes(a.analyser)),'effects never go through the music output (the meters stay the music)');assert(s.bus.to.includes(c.destination));
   near(s.bus.gain.value,.42*FEEL.sfx.master);a.volume=.36;s.play('stamp');near(s.bus.gain.value,.84*FEEL.sfx.master);a.muted=true;s.play('stamp');assert.equal(s.bus.gain.value,0,'the game mute silences the effects');

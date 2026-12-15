@@ -656,8 +656,8 @@ async function showChapterFourCommittedResult(result) {
   const mix = hasFlavorCardMix(match?.craft?.mix) ? { ...match.craft.mix } : null;
   const { chapterFourStandingsView, playChapterFourVotes, CH4_CONTEST_MODAL, chapterFourNameOf } = await import("./ch4-standings.js");
   const show_ = await import("../craft/tournament-show.js");
-  // 結果発表: 会場の拍手（1位はファンファーレも）。制作を完了できなかった時は鳴らさない。
-  const reaction = () => { if (!result.failure) { SE.crowd?.(2.4); if (result.rank === 1) SE.fanfare?.(); } };
+  // 結果発表: 会場の拍手（1位はスネアと歓声も）。制作を完了できなかった時は鳴らさない。
+  const reaction = () => { if (!result.failure) { SE.crowd?.(2.4); if (result.rank === 1) SE.champion?.(); } };
   const buildView = () => match?.votes
     ? chapterFourStandingsView({ ...match, votes }, { rows: result.rows, notes, test: "ch4-result", final: true })
     : null;

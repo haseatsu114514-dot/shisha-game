@@ -140,14 +140,14 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     c.node.classList.remove("pikan", "soon");
     c.node.disabled = true;
     c.node.dataset.phase = g;
-    if (g === "just") { SE.just(); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
+    if (g === "just") { SE.coalReady(); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
     else if (g === "pre" || g === "hot") SE.good();
     else SE.miss();
     if (g === "just" || g === "pre" || g === "hot") {
       impact(view.root, g === "just" ? (c.timing.critical ? "big" : "perfect") : "good",
         { at: c.node, zoomNode: view.root.querySelector(".stove") || view.root });
     }
-    SE.coalSnip();
+    if (g !== "just") SE.coalSnip(); // EXCELLENT は焼き上がり音にトングが入っている。
     onPick?.(c.timing, index, coals.length);
     if (coals.every((x) => x.picked)) finish();
   };

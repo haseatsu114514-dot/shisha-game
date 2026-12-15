@@ -419,7 +419,7 @@ export async function runHomeShisha({ eve = false } = {}) {
       save();
     }
   }
-  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
+  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "goldenMix" });
   if (result.research?.level === "found") toast(`📖 レシピ帳に書き加えた「${result.research.recipe.name}」`, { kind: "good", se: "page" });
   if (result.rainBonus) toast("☔ 雨の夜に適温で仕上げた。熟練度が多めに育つ", { kind: "good" });
   await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant(), rainy }));

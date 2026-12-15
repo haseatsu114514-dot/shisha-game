@@ -2,6 +2,7 @@
 
 ゲームで鳴らす最終ファイルはBGMが `assets/audio/bgm/`、SEが `assets/audio/se/`。ここはBGMの出典台帳と元データの控え。
 
+本編とミニゲームで選んだ[場面別の録音SE](foley/README.md)に出典・利用条件・再生成手順をまとめた。
 制作・吸引・UIのCC0録音SEは [shisha-se/README.md](shisha-se/README.md) に出典・加工・原音と代用の区別を記録する。
 TRPGの効果音・シナリオ別BGM（CC0・2026-11-10の仮採用）は [trpg-audio/README.md](trpg-audio/README.md)。
 

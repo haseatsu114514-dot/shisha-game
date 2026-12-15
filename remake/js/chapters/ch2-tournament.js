@@ -238,9 +238,9 @@ export function voteReason(p, cs, final = false) {
 /** splash: この場で結果が決まった時だけ、票が出そろった後に大見出しを出す（TSH10） */
 function renderVotes(owner, final = false, { splash = false } = {}) {
   playBgm("bgm_judging");
-  // 途中の持ち点は判の一打、最終結果は会場の拍手（1位はファンファーレも）。第1章の結果発表（craft/result.js）とそろえる。
+  // 途中の持ち点は判の一打、最終結果は会場の拍手（1位はスネアと歓声も）。第1章の結果発表（craft/result.js）とそろえる。
   const reaction = () => {
-    if (final) { SE.crowd?.(2.4); if (progress().result?.rank === 1) SE.fanfare?.(); }
+    if (final) { SE.crowd?.(2.4); if (progress().result?.rank === 1) SE.champion?.(); }
     else SE.stamp?.();
   };
   const p = progress(), rows = final ? p.result.rows : standings(p);

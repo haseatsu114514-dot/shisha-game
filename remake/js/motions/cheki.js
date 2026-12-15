@@ -292,7 +292,7 @@ export async function a(url, placeCg = null) {
     ring(art, 642, 223, { r: 70, color: P.mid, width: 5, dur: 360 });
     await sleep(110);
     // 2. シャッターの羽根が閉じてフラッシュ
-    SE.punch();
+    SE.chekiShutter();
     await Promise.all([...blades.querySelectorAll(".mo-blade")].map((b) => move(b, [{ transform: "translate(0,0)" }, { transform: "translate(0, 770px)" }], 130, { easing: E.in })));
     back.style.opacity = "1";
     art.replaceChildren();
@@ -301,7 +301,7 @@ export async function a(url, placeCg = null) {
     move(stripes, [{ opacity: 0 }, { opacity: 1 }], 500);
     move(glow, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1)" }], 700, { easing: E.out });
     // 3. 余白の真っ白なフィルムが下から伸びて出てくる（写真はまだ乳白）
-    SE.pour();
+    SE.chekiPrint();
     film.style.visibility = "";
     await move(film, [
       { transform: "translateY(122%) rotate(-8deg) scale(0.92, 1.14)" },
@@ -520,7 +520,7 @@ export async function b(url, placeCg = null) {
     // 2. ため → ボタンを押す → 絞りが閉じて開き、フラッシュ
     move(cam.button, [{ transform: "translateY(0px)", easing: Q_OUT2 }, { transform: "translateY(9px)", offset: 0.5, easing: Q_OUT2 }, { transform: "translateY(0px)" }], 260, { easing: "linear" });
     await move(cam.inner, [{ transform: "scale(1, 1)" }, { transform: "scale(1.05, 0.93)" }], 120, { easing: E.out });
-    SE.punch();
+    SE.chekiShutter();
     tween(220, (k) => cam.iris(Math.sin(Math.PI * k)));
     cam.flashGlass.setAttribute("fill", P.white);
     move(flash, [{ opacity: 0.85 }, { opacity: 0 }], 380, { easing: E.out });
@@ -533,7 +533,7 @@ export async function b(url, placeCg = null) {
     ], 320, { easing: "linear" });
     cam.flashGlass.setAttribute("fill", P.light);
     // 3. 上の取り出し口から、裏向きのフィルムがせり出す
-    SE.pour();
+    SE.chekiPrint();
     const cy0 = box.top + box.height / 2, s0 = 0.42;
     const at0 = (y, extra = "") => `translate(0px, ${y - cy0}px) scale(${s0}) ${extra}`;
     fly.style.visibility = "";
@@ -745,9 +745,9 @@ export async function c(url, placeCg = null) {
     move(art, [{ transform: "scale(1.1) translateX(1.5%)" }, { transform: "scale(1.04)" }], 5200, { easing: "linear" });
     await sleep(260);
     // 2. シャッターの光。写真が下から大きく出てきて、乾いて色がつく
-    SE.punch();
+    SE.chekiShutter();
     move(flash, [{ opacity: 0.7 }, { opacity: 0 }], 320, { easing: E.out });
-    SE.pour();
+    SE.chekiPrint();
     move(fly, [
       { transform: `translate(0px, ${dy + rise}px) rotate(-7deg) scale(${scale * 0.9})`, easing: Q_OUT2 },
       { transform: `translate(0px, ${dy - 12}px) rotate(1.5deg) scale(${scale * 1.01})`, offset: 0.7, easing: SINE },
