@@ -1180,23 +1180,23 @@ await suite(suiteName, async (runCheck) => {
     await manual(page);
     const before = await progress();
     const duel = page.locator('.battle-vs[data-count="2"]');
-    for (const response of ["やめる", "挑む"]) {
-      await badge.tap();
-      await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
-      if (response === "挑む") {
-        await duel.waitFor();
-        assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
-        await duel.tap();
-      }
-      await waitScene(page, "map");
-      assert.equal(await duel.count(), 0);
-      assert.deepEqual(await progress(), before);
-      assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
-    }
+    await badge.tap();
+    await page.locator(".vt-shell button:visible").getByText("やめる", { exact: true }).first().tap();
+    await waitScene(page, "map");
+    assert.equal(await duel.count(), 0);
+    assert.deepEqual(await progress(), before);
+    assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
     await page.setViewportSize(TALL.viewport);
     await checkPosition();
+    await badge.tap();
+    await page.locator(".vt-shell button:visible").getByText("挑む", { exact: true }).first().tap();
+    await duel.waitFor();
+    assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+    await duel.tap();
+    await waitScene(page, "bench");
+    assert.deepEqual(await progress(), before);
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {

@@ -255,7 +255,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null }, initialUrl, initialBackdrop) {
+function openMap({ allowBattle = false, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -660,7 +660,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
         const shop = ["rival", "store", "baito", "shop"].includes(s.theme) && s.id !== "ch4_dubai_naru";
         const residents = people.map(p => ({
           name: shop && p.role === "owner" && p.name === "見知らぬ客" ? "？？？" : p.name,
-          src: p.known && faceIconUrl(p.id) || "", role: p.role,
+          id: p.known ? p.id : null, src: p.known && faceIconUrl(p.id) || "", role: p.role,
         }));
         const pin = {
           id: s.id, name: caption, category, status, cost: locked ? 0 : cost,
@@ -683,6 +683,10 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
             if (changed && state === owner && !root.classList.contains("done")) interruptMap("__lime__");
           } finally { moving = false; }
         } };
+        if (allowBattle && !guide && !locked) pin.challenge = (charId) => {
+          if (moving || revealing || state !== owner || root.classList.contains("done")) return;
+          interruptMap({ battle: charId, background: s.preview || s.bg });
+        };
         const invite = !locked && !guide && inviteAtShop?.(s);
         if (invite) pin.invite = async () => {
           if (moving || revealing || root.classList.contains("done")) return;

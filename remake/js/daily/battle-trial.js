@@ -1,6 +1,6 @@
-// ライバルとの1対1のシーシャバトル（Issue #5161）の、地図の入口だけの試作。
-// 勝負の本体はまだ無い。縦画面の地図（looks/vertical/map.js）が、「シーシャ屋」の右隣に VS ボタンを出す。
-// 試作の間は ?battle=1 で開き（この端末に覚える）、?battle=0 で閉じる。開いていなければ何も出ない。
+// ライバルとの1対1のシーシャバトル（Issue #5161・#5239）の、地図の入口。
+// 縦画面の地図（looks/vertical/map.js）が、「シーシャ屋」の右隣に VS ボタンを出す。勝負の本体は daily/rival-battle.js。
+// 入口は通常表示され、?battle=0 で閉じられる（この端末に覚える）。?battle=1 で開き直せる。
 // DOM を持たない。保存（state）は読むだけで変えない。押したかどうかは、この端末の localStorage にだけ残す。
 import { tasteDistant } from "./taste-distant.js";
 
@@ -17,18 +17,27 @@ export const BATTLE_SHOPS = Object.freeze({
   ch2_rei: "kuraudo",
 });
 
+// 店主以外は、本編で面識を得てから実際に居合わせた場所で申し込める。
+const encounters = new Set(["ayatori", "steve", "volk", "sheikh", "master_hookah", "da_silva", "dr_charcoal"]);
+
 const storageOf = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const searchOf = () => { try { return globalThis.location?.search || ""; } catch { return ""; } };
 
-/** 試作を出すか。URL の ?battle=1 / 0 を、この端末に覚える。 */
+/** 入口を出すか。通常は出す。URL の ?battle=0 で閉じ（この端末に覚える）、?battle=1 で開き直せる。 */
 export function battleTrialOn(search = searchOf(), storage = storageOf()) {
   let asked = null;
   try { asked = new URLSearchParams(search || "").get("battle"); } catch { /* 読めないURLは覚えた値に従う */ }
   try {
     if (asked === "1") { storage?.setItem(TRIAL_KEY, "1"); return true; }
-    if (asked === "0") { storage?.removeItem(TRIAL_KEY); return false; }
-    return storage?.getItem(TRIAL_KEY) === "1";
-  } catch { return asked === "1"; }
+    if (asked === "0") { storage?.setItem(TRIAL_KEY, "0"); return false; }
+    return storage?.getItem(TRIAL_KEY) !== "0";
+  } catch { return asked !== "0"; }
+}
+
+/** その章でその相手にもう勝ったか（勝つと枠を消費する。第5章では消費しないので常に false）。 */
+export function battleBeatenThisChapter(s, charId) {
+  if (!s || !charId || (s.chapter || 1) >= 5) return false;
+  return s.flags?._battle_chapter_wins?.[charId] === s.chapter;
 }
 
 /** 中間準備はDAY12まで延期できる。なる戦の講評を待ち、旧版の中間準備を終えた保存も通す。 */
@@ -66,12 +75,14 @@ export function battlePromiseAtVisit(s, spotId, hearts, dialogues) {
  */
 export function battleEntry(s, pin, { on = battleTrialOn(), storage = storageOf() } = {}) {
   if (!on || !pin || pin.locked) return null;
-  const charId = BATTLE_SHOPS[pin.id];
-  if (!battleUnlocked(s, charId)) return null;
+  const present = pin.people?.find(person => encounters.has(person.id) && s?.met?.[person.id]);
+  const charId = present?.id || BATTLE_SHOPS[pin.id];
+  if (present ? !battleIntroduced(s) : !battleUnlocked(s, charId)) return null;
   const owner = pin.people?.find((person) => person.role === "owner");
-  const name = owner?.name && owner.name !== "？？？" ? owner.name : "";
+  const name = present?.name || (owner?.name && owner.name !== "？？？" ? owner.name : "");
   const base = { charId, name, fresh: !seenBattle(charId, storage) };
   if (tasteDistant(s)) return { ...base, enabled: false, reason: "今の舌じゃ、勝負にならない" };
+  if (battleBeatenThisChapter(s, charId)) return { ...base, enabled: false, reason: "この章では勝負済み" };
   if (pin.off || pin.closed) return { ...base, enabled: false, reason: pin.status || "今は店に入れない" };
   return { ...base, enabled: true, reason: "" };
 }

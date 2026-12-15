@@ -655,6 +655,7 @@ async function takeAction() {
   };
   const spotId = await chooseSpot({
     ...mapOptions,
+    allowBattle: true,
     reminder: [mapOptions.reminder || respecMapNotice(state),
       tournamentEve() ? "大会前夜。今夜発病すると、明朝は休養できず不調で本番に入る。" : ""].filter(Boolean).join(" ／ "),
     visitBlock,
@@ -673,6 +674,12 @@ async function takeAction() {
       return confirmLimeReminder(destination, { spendsAction });
     },
   });
+  if (spotId?.battle) {
+    const owner = state;
+    const { runRivalBattle } = await import("./rival-battle.js");
+    if (state === owner) await runRivalBattle(spotId.battle, { bg: spotId.background ? bgRef(spotId.background) : null });
+    return;
+  }
   if (spotId === "__lime__") return; // LIME で誘いに乗った → 次の takeAction で約束へ
   // 廃止前の rest:practice も通常の帰宅として扱う（#783）。
   const [baseId] = String(spotId).split(":");

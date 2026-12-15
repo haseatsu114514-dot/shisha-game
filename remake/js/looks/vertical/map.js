@@ -208,7 +208,7 @@ export function createMapScene(frame) {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
-  // ライバルの店の札の「バトルを挑む」（Issue #5161・試作。?battle=1 の時だけ。daily/battle-trial.js）。
+  // ライバルの店の札の「バトルを挑む」（Issue #5161・#5239。入口は daily/battle-trial.js、本体は daily/rival-battle.js）。
   // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
   // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
   const battleSub = el("span.vt-battle-label");
@@ -545,7 +545,7 @@ export function createMapScene(frame) {
 
   /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
   function renderBattle(pin) {
-    const entry = pin && battleEntry(state, pin);
+    const entry = pin?.challenge && battleEntry(state, pin);
     battleButton.hidden = !entry;
     if (!entry) return;
     battleButton.disabled = !entry.enabled;
@@ -555,7 +555,8 @@ export function createMapScene(frame) {
     battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
   }
 
-  // 確定した店主とだけ対戦演出を出す。試作中は勝敗を付けず、日・体力・お金を変えない。
+  // 確定した店主とだけ対戦する。本体は daily/rival-battle.js（VS演出→実制作→勝敗）。
+  // 日・体力・お金は変えない。勝敗と記録は本体側が扱う。
   let startingDuel = false;
   async function challenge() {
     const pin = current();
@@ -566,22 +567,19 @@ export function createMapScene(frame) {
     markBattleSeen(entry.charId);
     battleNew.hidden = true;
     const who = entry.name || "店の主";
-    const go = await modal({
-      title: `${who}にバトルを挑む`,
-      body: "店での練習試合。常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。大会の出場条件や順位には影響しない。",
-      options: [
-        { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
-        { label: "やめる", value: false, test: "vt-battle-cancel" },
-      ],
-    });
-    if (!go) return;
     startingDuel = true;
     try {
-      // 読み込み中に移動・ロードした場合、元の店とのVSを次の画面に持ち越さない。
-      const here = () => liveMap() === map && sel === pin.id;
-      const { playDuel } = await import("../../chapters/battle-versus.js");
-      await playDuel(entry.charId, here);
-      if (here()) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
+      const go = await modal({
+        title: `${who}にバトルを挑む`,
+        body: state.chapter >= 5
+          ? "店での一台勝負。二人で一台ずつ作って、出来ばえを競う。大会の出場条件や順位には影響しない。"
+          : "店での練習試合。二人で一台ずつ作って、出来ばえを競う。勝つと、その章ではもうその相手に挑めない。大会の出場条件や順位には影響しない。",
+        options: [
+          { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
+          { label: "やめる", value: false, test: "vt-battle-cancel" },
+        ],
+      });
+      if (go && liveMap() === map && current()?.id === pin.id) pin.challenge(entry.charId);
     } finally {
       startingDuel = false;
     }
