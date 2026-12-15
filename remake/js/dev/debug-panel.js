@@ -20,11 +20,9 @@ import { craftTest } from "../craft/session.js";
 import { growthEnabled, gainExp, ensureGrowth } from "../core/growth.js";
 import { emit } from "../core/bus.js";
 import { refreshPortraits, refreshSceneBg } from "../vn/engine.js";
-import { applyPhotoBgBlur } from "../core/photo-art.js";
 import { installTimeWarp, setSpeed, getSpeed, SPEEDS, realTime } from "./time-warp.js";
 import { createBackgroundPreview } from "./background-preview.js";
 import { mountMiniGameDebug } from "./minigame-launcher.js";
-import { installCraftNeon, setCraftNeon, craftNeonOn } from "./craft-neon.js";
 
 const SPEED_KEY = "suien_debug_speed";
 const CRAFT_KEY = "suien_debug_craft";
@@ -166,7 +164,6 @@ export function mountDebugPanel() {
   if (mounted) return;
   mounted = true;
   installTimeWarp();
-  installCraftNeon();
   setSpeed(Number(store.get(SPEED_KEY)) || 1);
   craftTest.auto = CRAFT_MODES.some(mode => mode.value && mode.value === store.get(CRAFT_KEY)) ? store.get(CRAFT_KEY) : null;
   const breathMode = applyBreathMode(store.get(BREATH_KEY));
@@ -184,9 +181,6 @@ export function mountDebugPanel() {
   const craftRow = el("div", { className: "dbg-row" }, CRAFT_MODES.map(mode => el("button", { type: "button", textContent: mode.label,
     dataset: { value: mode.value, test: `debug-craft-${mode.value || "manual"}` },
     onclick: () => { craftTest.auto = mode.value || null; store.set(CRAFT_KEY, mode.value); pressed(craftRow, mode.value); } })));
-  const neonRow = el("div", { className: "dbg-row" }, [["0", "標準", "standard"], ["1", "ネオン版", "neon"]].map(([value, label, key]) => el("button", { type: "button", textContent: label,
-    dataset: { value, test: `debug-craft-neon-${key}` },
-    onclick: () => { setCraftNeon(value === "1"); pressed(neonRow, craftNeonOn() ? "1" : "0"); } })));
   const versionRow = el("div", { className: "dbg-row" }, VOTE_SETTING_OPTIONS.map(([id, label]) => el("button", {
     type: "button", textContent: label, dataset: { value: id, test: `debug-craft-version-${id}` },
     onclick: () => {
@@ -223,13 +217,6 @@ export function mountDebugPanel() {
     dotToggle("dotPortraits", "立ち絵をドット絵", "debug-dot-portraits", refreshPortraits),
     dotToggle("dotBackgrounds", "背景をドット絵", "debug-dot-backgrounds", refreshSceneBg),
   ]);
-  // 写真風背景（第1章の試作）。ドット絵より優先される（data.js の sceneBg）。
-  const photoSelect = el("select", { dataset: { test: "debug-photo-backgrounds" }, title: "写真風背景（第1章の試作）",
-    onchange: () => { config.photoBackgrounds = photoSelect.value; saveConfig(); applyPhotoBgBlur(config.photoBackgrounds); refreshSceneBg(); } },
-    [["off", "通常"], ["photo", "実写"], ["blur", "実写＋ぼかし"], ["anime", "実写アニメ色調"]].map(([value, label]) => el("option", { value, textContent: label })));
-  const syncPhotoBackgrounds = () => { photoSelect.value = config.photoBackgrounds; };
-  syncPhotoBackgrounds();
-  const photoRow = el("div", { className: "dbg-row" }, [photoSelect]);
   const backgroundPreview = createBackgroundPreview();
   const miniGames = mountMiniGameDebug();
   const action = (label, test, run) => el("button", { type: "button", textContent: label, dataset: { test },
@@ -305,20 +292,16 @@ export function mountDebugPanel() {
   ]);
   pressed(speedRow, getSpeed());
   pressed(craftRow, craftTest.auto || "");
-  pressed(neonRow, craftNeonOn() ? "1" : "0");
   pressed(breathRow, breathMode);
   panel.append(
     el("h4", { textContent: "速さ（音は変わらない）" }), speedRow,
     el("h4", { textContent: "第1章大会の審査方式（次の試合から）" }), versionRow,
     el("h4", { textContent: "シーシャ作りの操作" }), craftRow,
-    el("h4", { textContent: "シーシャ作り見た目" }), neonRow,
     el("h4", { textContent: "会話の立ち絵" }), portraitRow,
     el("div", { className: "dbg-note", textContent: "通常の設定と共通。未導入の人物・衣装は現行、未導入の表情は同じ画風の通常絵。進行・セーブは変えない。" }),
     el("h4", { textContent: "立ち絵の呼吸（縦画面）" }), breathRow,
     el("h4", { textContent: "ドット絵（第1章の試作・#4447）" }), dotRow,
     el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる）。背景は第1章の場所だけ。無い絵は現行のまま。進行・セーブは変えない。" }),
-    el("h4", { textContent: "写真風背景（第1章の試作）" }), photoRow,
-    el("div", { className: "dbg-note", textContent: "写真版のある場所だけ差し替わる。無い場所は通常の絵のまま。進行・セーブは変えない。" }),
     el("h4", { textContent: "背景プレビュー" }), backgroundPreview.row,
     el("div", { className: "dbg-note", textContent: "一覧には既存の時間帯・状態差分も含む。表示だけを重ね、進行とセーブは変えない。" }),
     el("h4", { textContent: "便利" }), tools,
@@ -331,7 +314,7 @@ export function mountDebugPanel() {
     el("div", { className: "dbg-note", textContent: "会話の早送りは、会話の SKIP。経験値は寝ると精算される。" }),
     el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0。リリース前には remake/js/dev/ を消す。" }),
   );
-  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); pressed(breathRow, document.documentElement.classList.contains(BREATH_CALM_CLASS) ? "calm" : "lively"); syncPortraitStyle(); syncPhotoBackgrounds(); status.textContent = stateText(); if (state) syncRelationship(); } };
+  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); pressed(breathRow, document.documentElement.classList.contains(BREATH_CALM_CLASS) ? "calm" : "lively"); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
   toggle.addEventListener("click", () => open(panel.hidden));
   document.addEventListener("keydown", event => {
     if (event.key === "`" && !event.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) open(panel.hidden);

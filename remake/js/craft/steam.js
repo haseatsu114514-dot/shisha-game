@@ -985,7 +985,7 @@ export async function runSteamDodge(cs) {
     report: {
       score: cs.steam.score,
       status: outcome,
-      note: focusNote?.line || (hits ? "温度を見ながら吸い出そう" : "呼吸が整った。落ち着いて吸い出そう"),
+      note: focusNote?.line || "温度を見ながら吸い出そう",
       items: [
         ["蒸らし", steamTimeLabel(seconds)],
         ["雑念に接触", `${hits}回`],
@@ -998,7 +998,7 @@ export async function runSteamDodge(cs) {
       `${steamTimeLabel(seconds)}蒸らした。${hits === 0 ? "最後まで一度も揺れなかった" : `雑念に${hits}回つかまった`}`,
       cs.steam.refreshesUsed ? `リフレッシュで${cs.steam.refreshesUsed}回、雑念を吹き払った` : "",
       effectLine("insight", "察", "洞察で雑念が少し減っていた"),
-      hits === 0 ? "呼吸が整った。吸い出しも落ち着いて取りかかれそう" : "気が少し急いている。吸い出しは手元をよく見よう",
+      "",
       clearSeconds >= 2 ? "途中から雑念が遠のいて、無心で待てた" : peakMind === "shaken" && STEAM_STAGES[stage].pressure >= .15 ? "舞台の大きさに、心が呑まれかけた" : "",
       "吸い出しで熱を整える。温度計は緑で合格、虹が理想",
       min >= 8 ? "じっくり待った分、熱が入り、吸い出しに余裕ができる" : min <= 3 ? "早めの立ち上げ。温度合わせは忙しくなる" : "香りの輪郭を残した。吸い出しでしっかり熱を入れよう",
