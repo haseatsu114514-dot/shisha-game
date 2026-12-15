@@ -1,4 +1,4 @@
-"""開幕曲「火輪」。180 BPM、16分音符を1刻みとして、48で対戦、92で終止。"""
+"""対戦曲「針が落ちる」。150 BPM、十六分音符を1刻みとして80刻みで終わる。"""
 from pathlib import Path
 import subprocess
 
@@ -9,17 +9,13 @@ from scipy.signal import butter, fftconvolve, sosfilt
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[2] / "assets/audio/se/versus"
 SR = 44100
-CLOCK = SR // 12
+TICK = SR // 10
 TAU = np.pi * 2
 sin, exp = np.sin, np.exp
 
 
 def filt(x, hz, kind="low"):
     return sosfilt(butter(2, hz, kind, fs=SR, output="sos"), x, axis=0)
-
-
-def unit(x):
-    return x / abs(x).max()
 
 
 def fade(x, release=.04):
@@ -30,7 +26,8 @@ def fade(x, release=.04):
 
 def read(path):
     audio = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-"])
-    return unit(np.frombuffer(audio, dtype="<f4"))
+    x = np.frombuffer(audio, dtype="<f4")
+    return x / abs(x).max()
 
 
 SAMPLES = {p.stem: read(p) for p in (HERE / "samples").glob("*.flac")}
@@ -38,55 +35,47 @@ SAMPLES = {p.stem: read(p) for p in (HERE / "samples").glob("*.flac")}
 
 def sample(name, speed, duration):
     x = SAMPLES[name]
-    return fade(np.interp(np.arange(0, min(len(x), duration * SR * speed), speed), np.arange(len(x)), x))
+    stop = min(len(x), duration * SR * speed)
+    return fade(np.interp(np.arange(0, stop, speed), np.arange(len(x)), x))
+
+
+def pluck(t, note, rng, key=False):
+    # 駒に近い方を弾く鍵盤と、太い弦を深く弾き込むギター。高い倍音から先に減衰する。
+    hz = 440 * 2**((note - 69) / 12)
+    drift = rng.uniform(-.028, .028) + (.04 if key else .27)*exp(-85*t)
+    phase = TAU * hz * np.cumsum(2**(drift / 12)) / SR
+    pos = rng.uniform(.095, .135) if key else rng.uniform(.12, .18)
+    loss = 11.5 if key else .78
+    x = sum(sin(phase * k * (1 + .000009*k*k)) * sin(k*pos*np.pi) *
+            exp(-t*(loss + .54*k)) / k for k in range(1, min(36, int(16000/hz))))
+    attack = rng.standard_normal(len(t)) * exp(-430*t)
+    return x + attack*.11
 
 
 def amp(x):
-    # 低域を先に絞って歪ませ、キャビネットの中域ピークと高域の減衰を付ける。
-    x = np.tanh(9 * filt(x, 120, "high"))
-    x = np.tanh(2.8 * filt(x, 3900))
-    x = .62*x + .5*filt(x, (1300, 3200), "band") + .38*filt(x, (125, 230), "band")
-    return unit(filt(filt(x, 4700), (90, 5100), "band"))
+    x = np.tanh(6 * filt(x, 156, "high"))
+    x = np.tanh(2.4 * filt(x, 4200))
+    return filt(.58*x + .72*filt(x, (1650, 3650), "band"), (170, 5300), "band")
 
 
-def string(t, note, rng, mute=False, solo=False, bend=0):
-    # ピックの位置、撥弦直後の音高の揺れ、弦を押し上げる速度はテイクごとに変える。
-    freq = 440 * 2**((note - 69) / 12)
-    pitch = rng.uniform(-.047, .047) + .24*exp(-52*t) - bend*exp(-25*t)
-    if solo:
-        pitch += .22*sin(TAU*6.1*t)*np.clip((t-.12)*8, 0, 1)
-    phase = TAU * freq * np.cumsum(2**(pitch / 12)) / SR
-    pos = rng.uniform(.11, .18)
-    x = sum(sin(phase * k * (1 + .000007*k*k)) * sin(k*pos*np.pi) *
-            exp(-t*k*(.36 if solo else 1.2)) / k**1.25 for k in range(1, 19))
-    attack = rng.standard_normal(len(t)) * exp(-300*t)
-    return x * exp(-t*(23 if mute else 1.1)) + attack*.2
-
-
-# 和声はニ短調、衝突の直前に属音で止める。後半のギターと弦は各試合の応答句。
-# (開始、長さ、MIDI音高、ベンド幅)
+# 各試合の上声。前半二小節は八分音符。三小節目はスネアの連打へつなげる。
 THEMES = {
-    "duel": [(48, 6, 81, 2), (54, 2, 77, 0), (56, 4, 76, 0), (60, 2, 77, 0), (62, 2, 81, 0),
-             (64, 6, 84, 1), (70, 2, 82, 0), (72, 6, 81, 0), (78, 2, 77, 0)],
-    1: [(48, 4, 74, 0), (52, 3, 77, 0), (55, 1, 79, 0), (56, 6, 81, 2), (62, 2, 77, 0),
-        (64, 3, 79, 0), (67, 3, 81, 0), (70, 2, 84, 0), (72, 8, 86, 2)],
-    2: [(48, 3, 81, 1), (51, 1, 79, 0), (52, 2, 77, 0), (54, 2, 74, 0), (56, 6, 76, 0),
-        (62, 2, 79, 0), (64, 4, 81, 0), (68, 2, 77, 0), (70, 2, 81, 0), (72, 8, 86, 2)],
-    3: [(48, 6, 86, 0), (54, 2, 81, 0), (56, 4, 84, 0), (60, 4, 79, 0),
-        (64, 4, 82, 0), (68, 4, 77, 0), (72, 8, 81, 0)],
-    4: [(48, 3, 74, 0), (51, 1, 75, 0), (52, 4, 78, 0), (56, 3, 79, 0), (59, 1, 78, 0),
-        (60, 4, 75, 0), (64, 6, 74, 0), (70, 2, 78, 0), (72, 4, 81, 1), (76, 4, 82, 0)],
+    "duel": ([81, 77, 79, 76, 74, 76, 77, 81], [83, 79, 81, 77, 76, 79, 77, 74], [83, 81, 79, 76, 77, 74, 76, 73]),
+    1: ([74, 77, 81, 77, 79, 76, 74, 76], [79, 83, 86, 83, 81, 77, 79, 81], [84, 81, 79, 77, 74, 77, 76, 73]),
+    2: ([81, 79, 74, 76, 81, 77, 74, 77], [83, 81, 76, 77, 83, 79, 76, 79], [81, 84, 83, 79, 76, 74, 73, 76]),
+    3: ([86, 81, 77, 74, 76, 79, 81, 84], [86, 83, 79, 74, 77, 81, 83, 86], [88, 86, 83, 81, 79, 76, 77, 73]),
+    4: ([81, 78, 75, 74, 75, 79, 78, 81], [82, 79, 75, 74, 79, 82, 81, 75], [82, 81, 78, 79, 75, 74, 73, 75]),
 }
 
 
 def render(which):
     rng = np.random.default_rng(591 if which == "duel" else which)
-    t = np.arange(104*CLOCK) / SR
-    drums, rhythm, hall, lead = np.zeros((4, len(t), 2))
-    world = which == 4
+    t = np.arange(80*TICK) / SR
+    drums, rhythm, hall, keys = np.zeros((4, len(t), 2))
+    third, sixth = (78, 82) if which == 4 else (77, 83)
 
     def put(bus, tick, x, level, pan=0):
-        i = round(tick*CLOCK)
+        i = round(tick*TICK)
         n = min(len(bus)-i, len(x))
         bus[i:i+n] += x[:n, None] * level * np.sqrt([1-pan, 1+pan])
 
@@ -94,106 +83,95 @@ def render(which):
         wave = sample(name, rate * rng.uniform(.985, 1.015), 3)
         put(drums, tick, wave, level, pan)
 
-    def orchestra(tick, notes, strength=1):
-        for patch, pitch, factor, pan in notes:
-            roots = {"vn": [62, 69, 76], "long": [72, 79], "vc": [50], "horn": [50, 57]}[patch]
-            root = min(roots, key=lambda n: abs(n-pitch))
-            length = 1.35 if patch == "long" else .4
-            x = sample(patch + str(root), 2**((pitch-root)/12), length)
-            put(hall, tick - .68 + rng.uniform(-.09, .09), x, strength*factor, pan)
+    def bow(tick, patch, pitch, level, pan=0, duration=.4):
+        roots = {"vn": [62, 69, 76], "long": [72, 79], "vc": [50], "horn": [50, 57]}[patch]
+        root = min(roots, key=lambda n: abs(n-pitch))
+        speed = 2**((pitch-root+rng.uniform(-.055, .055))/12)
+        # 音源ごとに弓の立ち上がりが違う。金管も舌を離す分だけ早く鳴らす。
+        attack = {"vn": .73, "long": 1.25, "vc": .55, "horn": .39}[patch]
+        x = sample(patch + str(root), speed, duration)
+        put(hall, tick - attack/speed + rng.uniform(-.04, .04), x, level, pan)
 
-    def power(tick, duration, midi, mute=False):
-        time = np.arange(duration*CLOCK) / SR
+    def cembalo(tick, pitch, level, pan):
+        time = t[:2*TICK]
+        x = pluck(time, pitch, rng, True) + .46*pluck(time, pitch+12, rng, True)
+        put(keys, tick, fade(x), level, pan)
+
+    def power(tick, length, root, level, ring=False):
+        time = t[:length*TICK]
         for side in [-1, 1]:
-            wave = string(time, midi, rng, mute)
-            if not mute:
-                wave += .76*string(time, midi+7, rng) + .45*string(time, midi+12, rng)
-            put(rhythm, tick + .055*(1+side), fade(amp(wave), .028), .285, .94*side)
-        bass = TAU*440*2**((midi-81)/12)*time
-        sub = np.tanh(1.5*sin(bass) + .75*sin(2*bass) + .38*sin(3*bass))
-        put(rhythm, tick, fade(sub, .025), .32)
+            wave = pluck(time, root, rng) + .79*pluck(time, root+7, rng) + .37*pluck(time, root+12, rng)
+            if ring:
+                wave *= 1 + 1.4*time
+            put(rhythm, tick + .03*side, fade(amp(wave), .105 if ring else .09), level*.27, .48*side)
+        bass = pluck(time, root, rng)
+        put(rhythm, tick, fade(filt(np.tanh(1.8*bass), 900), .1), level*.24)
 
-    def melody(tick, length, midi, bend):
-        time = np.arange(length*CLOCK) / SR
-        guitar = fade(amp(string(time, midi, rng, solo=True, bend=bend)), .026)
-        put(lead, tick, guitar, .315, -.12)
-        put(lead, tick+1.5, guitar, .062, .81)
-        if length >= 3:
-            orchestra(tick, [("vn", midi-12, .23, -.54), ("vn", midi-5, .14, .55)])
+    # 暗転の後、低い弦を擦る音に続けて高音の和音を鳴らす。
+    pickup = pluck(t[:5*TICK], 38, rng) + .36*pluck(t[:5*TICK], 45, rng)
+    scrape = rng.standard_normal(len(pickup)) * exp(-19*t[:len(pickup)])
+    put(rhythm, 4, fade(1.8*filt(pickup, 350) + .5*amp(pickup + .35*scrape), .2), .14)
+    put(rhythm, 6, fade(amp(pickup[:4*TICK]), .1), .105)
+    for tick, pitch in [(6, 74), (6, 81), (7, 74), (8, 76)]:
+        bow(tick, "vn", pitch, .39, .23, .29)
+        bow(tick, "horn", pitch-12, .34, -.29, .25)
+        cembalo(tick, pitch, .26, -.15)
 
-    # 低い鐘と逆向きのシンバル、弦の上昇から、左右別テイクのギターへ。
-    swell = sample("crash", .68, 1.33)[::-1]
-    put(hall, 0, swell*np.linspace(0, 1, len(swell))**2, .68)
-    for note, pan in [(38, -.3), (50, .3), (57, -.6), (62, .6)]:
-        f = TAU * 440 * 2**((note-69)/12)
-        gong = sum(sin(f*t*k)*exp(-t*k*1.36) for k in (1, 2.007, 3.12, 5.33, 8.07))
-        put(hall, 0, gong, .12, pan)
-    for tick, pitch in [(1, 50), (4, 50), (10, 53), (16, 46), (22, 46), (28, 48), (32, 49), (38, 45), (44, 45),
-                        (48, 50), (56, 48), (64, 46), (72, 50), (80, 45), (92, 50)]:
-        orchestra(tick, [("vc", pitch, .34, .42), ("horn", pitch, .31, -.28), ("horn", pitch+7, .24, .54)])
-    for tick, pitch in [(1, 74), (16, 77), (32, 76), (48, 74), (64, 77), (80, 76), (92, 74)]:
-        orchestra(tick, [("long", pitch, .32, -.7), ("long", pitch-5, .21, .6)])
+    # レとラを保ったまま、弦の上声とその裏を刻む撥弦鍵盤を一小節ずつ受け渡す。
+    for bar, phrase in enumerate(THEMES[which]):
+        start = 10 + bar*16
+        for i, pitch in enumerate(phrase):
+            tick = start + 2*i
+            accent = 1 if i % 2 == 0 else .83
+            bow(tick, "vn", pitch, .42*accent, -.35)
+            bow(tick, "vn", pitch-12, .16*accent, .33)
+            cembalo(tick, pitch, .54*accent, .15)
+            cembalo(tick+1, (81, 74, sixth, 74)[i % 4] if bar else (74, 81)[i % 2], .40, -.23)
+    for tick, chord in [(10, (third, 81)), (26, (79, sixth)), (42, (76, 81)), (50, (73, 76)), (58, (69, 74))]:
+        for i, pitch in enumerate(chord):
+            bow(tick, "long", pitch, .19 if tick == 58 else .24, -.4 + .8*i, .87 if tick in (42, 50) else 1.68)
 
-    # 前半は各大会の弦のモチーフ。低い弦から立ち上がり、最後の半小節で合流する。
-    third = 66 if world else 65
-    run = [62, 69, third, 69, 74, 69, third, 69, 74, 76, third+12, 81, 82, 81, 77, 74,
-           70, 74, 77, 82, 84, 82, 79, 76, 73, 76, 81, 85, 88, 85, 81, 76]
-    if which == 1:
-        run[:12] = [62, 65, 69, 74, 77, 74, 69, 65, 69, 74, 77, 81]
-    elif which == 2:
-        run[:12] = [69, 74, 69, 65, 74, 69, 65, 62, 65, 69, 74, 77]
-    elif which == 3:
-        run[:12] = [86, 81, 77, 74, 81, 77, 74, 69, 74, 77, 81, 86]
-    elif world:
-        run[9:16] = [75, 78, 79, 82, 79, 75, 74]
-    for i, pitch in enumerate(run):
-        orchestra(1 + i*1.25, [("vn", pitch, .43, -.54), ("vn", pitch-12, .28, .55)])
-    for tick, length, pitch in [(16, 5, 34), (22, 5, 34), (28, 3, 36),
-                                (32, 5, 37), (38, 6, 33), (48, 6, 38), (56, 6, 39 if world else 36),
-                                (64, 5, 34), (72, 6, 38), (80, 4, 33), (86, 3, 33), (92, 12, 38)]:
-        power(tick, length, pitch)
-    for tick in [14, 15, 21, 27, 30, 31, 37, 54, 55, 62, 63, 69, 70, 71, 78, 79, 84, 85]:
-        power(tick, 1, 38 if tick < 80 else 33, True)
-    for args in THEMES[which]:
-        melody(*args)
-    for i, n in enumerate([81, 79, 76, 73, 69, 73, 76, 79, 81, 85]):
-        melody(80+i, 1, n, 0)
-    melody(92, 12, 86, 2)
-
-    for tick in [0, 4, 10, 14, 15, 16, 19, 22, 26, 27, 30, 31, 32, 35, 38, 42, 44,
-                 48, 50, 54, 55, 56, 59, 62, 64, 67, 70, 71, 72, 75, 78, 79, 80, 82, 84, 86, 88, 92]:
-        hit(tick, "kick", 1.03, rate=.78)
-        put(drums, tick, .76*sin(TAU*(55*t-2.4*exp(-98*t)))*exp(-18*t), 1)
-        rhythm *= (1 - .58*exp(-np.maximum(0, t-tick/12)*43)*(t >= tick/12))[:, None]
-    for tick in [8, 12, 20, 28, 36, 40, 41, 42, 43, 44, 52, 60, 68, 76, 84, 88, 92]:
-        level = .5 if 40 <= tick < 44 else .91
+    # 最初の一発の後は弦を残して低域を空ける。二小節目から和音を畳みかける。
+    for tick, length, root in [(10, 5, 38), (26, 5, 38), (32, 3, 38), (36, 3, 38),
+                               (40, 2, 38), (42, 3, 36), (46, 4, 36), (50, 7, 33), (58, 16, 38)]:
+        power(tick, length, root, 1.23 if tick == 58 else 1, tick == 58)
+        bow(tick, "vc", root+12, .39, .27)
+        bow(tick, "horn", root+19, .36, -.26)
+        bow(tick, "horn", root+24, .30, .32)
+        hit(tick, "kick", .85, rate=.86)
+        if tick in (10, 26, 32, 36, 42, 58):
+            hit(tick, "crash", .38, -.48, 1.05)
+            hit(tick+.07, "crash", .25, .48, .93)
+    for tick in [12, 14, 16, 18, 20, 22, 24, 28, 30, 34, 38]:
+        hit(tick, "open" if tick%4 == 0 else "hh", .25, -.29)
+    for tick in [10, 26, 32, 36, 40, 42, 46, 50, 54, 55, 56, 57, 58]:
+        level = 1.5 if tick >= 42 else .74
         hit(tick, "snare2", level)
-        hit(tick, "snare", level*.63, rate=.91)
-    for tick in [4, 16, 32, 48, 64, 80, 92]:
-        hit(tick, "crash", .44, -.61, 1.06)
-        hit(tick+.08, "crash", .37, .62, .87)
-    for tick in range(16, 88, 2):
-        if not 40 <= tick < 48:
-            hit(tick, "open" if tick%4 == 0 else "hh", .27, -.46)
-    for tick in [1, 2, 3, 12, 13, 14, 40, 41, 42, 43, 44, 85, 86, 87, 88, 89]:
-        high = tick in (1, 12, 40, 41, 85, 86)
-        hit(tick, "hi" if high else "lo", .74, -.5 if high else .5, .83)
+        hit(tick, "snare", level*1.05, rate=.97)
+    for tick in [43, 44, 45, 48, 49, 51, 52, 53, 55, 56, 57]:
+        high = tick in (43, 44, 48, 51, 55)
+        hit(tick, "hi" if high else "lo", .42, -.4 if high else .4, .87)
 
-    # 短い休符を挟んで、VSと最後の一撃を際立たせる。
-    mix = rhythm + drums + hall + lead
+    # 終止直前に高音を重ね、残響の中でもう一度だけ分散和音を鳴らす。
+    for tick, pitch in [(46, sixth), (47, 84), (49, sixth), (52, 81), (53, sixth), (55, 81), (56, 79), (57, 76),
+                        (58, 81), (59, 86), (60, 81), (62, 74), (66, 74), (67, 81), (68, 86)]:
+        cembalo(tick, pitch, .21 if tick < 60 else .085, -.17)
+    drums += .24*filt(drums, (1900, 8000), "band")
+    rhythm += .73*filt(rhythm, (1600, 4900), "band")
+    mix = rhythm + drums + hall + keys
+    # 最後の和音を切ってからも短く響きを残す。
     room = np.arange(SR) / SR
     for ch in range(2):
-        ir = filt(rng.standard_normal(SR), (240, 9000), "band")*exp(-room*6.5)*np.clip(room/.032, 0, 1)
-        wet = fftconvolve((hall + .58*lead + .52*drums + .22*rhythm)[:, ch], ir/np.linalg.norm(ir))
-        mix[:, ch] += .31*wet[:len(t)]
-    for end in [48, 92]:
-        rest = mix[(end-3)*CLOCK:end*CLOCK]
-        rest *= np.linspace(1, .18, len(rest))[:, None]
-    mix *= (.57 + .43*np.clip(t/1.33, 0, 1))[:, None]
-    mix = np.tanh(filt(mix, 32, "high")*.82)
-    peak = maximum_filter1d(abs(mix).max(axis=1), round(.042*SR))
-    mix *= (.73 / np.maximum(peak, .64))[:, None]
-    mix *= np.clip((t[-1]-t)/.44, 0, 1)[:, None]
+        ir = filt(rng.standard_normal(SR), (320, 8000), "band")*exp(-room*5)*np.clip(room/.023, 0, 1)
+        wet = fftconvolve((hall + .5*keys + .45*drums + .30*rhythm)[:, ch], ir/np.linalg.norm(ir))
+        mix[:, ch] += .26*wet[:len(t)]
+    mix = filt(mix, 68, "high")
+    mix = .8*mix + .55*filt(mix, (2150, 6800), "band")
+    mix = .59*mix + .41*mix.mean(axis=1, keepdims=True)
+    mix = np.tanh(mix*.82)
+    peak = maximum_filter1d(abs(mix).max(axis=1), round(.048*SR))
+    mix *= (.70 / np.maximum(peak, .72))[:, None]
+    mix *= np.clip((t[-1]-t)/.36, 0, 1)[:, None]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
                     "-b:a", "192k", str(OUT / f"score-{which}.mp3")], input=mix.astype("<f4").tobytes(), check=True)
 

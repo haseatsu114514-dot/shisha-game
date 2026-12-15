@@ -20,6 +20,25 @@ async function eventTitle(page, chapter) {
   assert(await event.locator(".vs-crest").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
 }
 
+// 二枚目と同じ顔、名前、所属を、先に全員分の帯へ出す。
+async function closeups(page, count) {
+  const intro = page.locator(".vs-overture");
+  await intro.waitFor({ timeout: 20000 });
+  assert.equal(await intro.locator(".vs-dial").count(), 1);
+  assert.equal(await intro.locator(".vs-word").count(), 1);
+  assert.equal(await intro.locator(".vs-strip").count(), count);
+  const details = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => [
+    n.querySelector(".vs-detail").src, n.querySelector(".vs-id b").textContent, n.querySelector(".vs-id span").textContent,
+  ]));
+  assert.deepEqual(details, await page.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => [
+    n.querySelector(".vs-art").src, n.querySelector(".vs-name").textContent, n.querySelector(".vs-shop").textContent,
+  ])));
+  assert(await intro.locator("img").evaluateAll(async imgs => {
+    await Promise.all(imgs.map(img => img.decode()));
+    return imgs.every(img => img.naturalWidth > 0);
+  }));
+}
+
 async function lineup(page, ids) {
   await page.locator(`html[data-vt-interlude] ${vs}`).waitFor({ timeout: 20000 });
   assert.equal(await page.locator(".vs-event, .vs-overture").count(), 0);
@@ -96,18 +115,9 @@ await suite("battle-versus", async check => {
       s.flags._ch1_mid = { naruMatch: true, inviteRead: true, stockDone: true };
       void (await import("./js/chapters/ch1.js")).NIGHT_EVENTS[7].run();
     });
-    const intro = page.locator(".vs-overture");
-    await intro.waitFor({ timeout: 20000 });
-    assert.equal(await intro.locator(".vs-strip").count(), 2);
-    const sources = nodes => nodes.map(img => img.src);
-    assert.deepEqual(await intro.locator(".vs-detail").evaluateAll(sources),
-      await page.locator(".vs-fighter .vs-art").evaluateAll(sources));
-    assert(await intro.locator("img").evaluateAll(async imgs => {
-      await Promise.all(imgs.map(img => img.decode()));
-      return imgs.every(img => img.naturalWidth > 0);
-    }));
+    await closeups(page, 2);
     assert.equal(await page.locator(".bench").count(), 0);
-    await intro.waitFor({ state: "detached" });
+    await page.locator(".vs-overture").waitFor({ state: "detached" });
     await lineup(page, ["hajime", "naru"]);
     assert.equal(await page.locator(".bench").count(), 0);
     await page.touchscreen.tap(100, 250);
@@ -122,8 +132,7 @@ await suite("battle-versus", async check => {
     });
     await page.locator(".ent-card.me.in").waitFor({ timeout: 20000 });
     await eventTitle(page, 1);
-    assert.equal(await page.locator(".vs-overture .vs-ember").count(), 1);
-    assert.equal(await page.locator(".vs-pair").count(), 0);
+    await closeups(page, 4);
     await page.locator(".vs-event").waitFor({ state: "detached" });
     await lineup(page, ["hajime", "naru", "adam", "minto"]);
     assert.equal(await page.locator(".ent-card").count(), 0);
