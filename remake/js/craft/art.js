@@ -162,7 +162,9 @@ function bowlArtSpec(id) {
   return { ...spec, finish: equipmentFinish(item) };
 }
 
-const bowlFile = (spec, pack) => pack && !spec.mouth ? spec.packed(pack) : spec.empty;
+// 計量途中の2層は空の器と葉の透過画像を重ねる。口の全周に同じ高さで足す。
+const partialFill = pack => pack === "low" || pack === "mid";
+const bowlFile = (spec, pack) => pack && !spec.mouth && !partialFill(pack) ? spec.packed(pack) : spec.empty;
 
 // 葉面が下がるほど突起の手前側と裾が見える。奥の縁は同じ位置に保ち、葉だけを抜く。
 function phunnelMask(shape, depth) {
@@ -180,7 +182,7 @@ function phunnelMask(shape, depth) {
 
 // ろくろには俯瞰の葉面、限定色には基本形と同じ投影の葉だけを重ねる。
 function leafFile(spec, pack) {
-  if (!pack || !(spec.mouth || spec.finish)) return null;
+  if (!pack || !(spec.mouth || spec.finish || partialFill(pack))) return null;
   return spec.packed(pack).replace(".png", spec.mouth ? "_top.png" : "_leaves.png");
 }
 
@@ -201,7 +203,7 @@ function bowlLayers(spec, pack, width, cls) {
     } })];
   }
   // 葉面を詰め方ごとに沈め、器の手前の縁で隠す。内縁のわずかな歪みを残すため、口の98%を使う。
-  const depth = { airy: 1, normal: 12, firm: 23 }[pack];
+  const depth = { low: 30, mid: 17, airy: 0, normal: 4, firm: 6 }[pack];
   const center = 50 - depth;
   const mask = spec.phunnelShape ? phunnelMask(spec.phunnelShape, depth) : "";
   picture.style.position = "relative";
@@ -218,11 +220,12 @@ function bowlLayers(spec, pack, width, cls) {
 }
 
 const PACK_ART = { fluffy: "airy", normal: "normal", firm: "firm" };
+const MIX_LAYERS = ["low", "mid", "normal"];
 
 /** 今選んでいる器と詰め方だけを先読みする。 */
 export function bowlArtFiles(cs, step = "pack") {
   const spec = bowlArtSpec(cs?.equip?.bowl);
-  const packs = step === "mix" ? ["normal"] : Object.values(PACK_ART);
+  const packs = step === "mix" ? MIX_LAYERS : Object.values(PACK_ART);
   const files = new Set([spec.empty]);
   for (const pack of packs) {
     files.add(bowlFile(spec, pack));
@@ -240,29 +243,38 @@ export function packingBowlPreview(cs, pack, { maxHeight = 300, maxWidth = 380 }
   return el("div.pack-vessel-art", { dataset: { pack } }, bowlLayers(spec, density, width));
 }
 
-/** 配合画面も、実際に選んだハガルと既存の湿った葉の素材を使う。 */
-export function mixBowlPreview(cs, grams, width = 230) {
-  const spec = bowlArtSpec(cs?.equip?.bowl);
+function mixLayer(spec, pack, width) {
   // 背の高い筒でも小さな端末の天気表示に口が重ならないよう、はかりの上に収める。
   if (spec.mouth) width = Math.min(width, width * 1.2 / artHeight(spec.empty, 1));
-  return el("div.mix-vessel-art", bowlLayers(spec, grams > 0 ? "normal" : null, width));
+  return el("div.mix-vessel-art", bowlLayers(spec, pack, width));
 }
 
-/** 計量中は空の器にだけ葉を足す。札や組み上げた台の詰め方には影響しない。 */
+/** 配合を静止画で見せるときも、装備中のハガルを使う。 */
+export function mixBowlPreview(cs, grams, width = 230) {
+  return mixLayer(bowlArtSpec(cs?.equip?.bowl), grams > 0 ? "normal" : null, width);
+}
+
+/** 底に敷き、同じ面の上に重ねる。混ぜる銘柄や追加順で場所を分けない。 */
 export function showMixAmount(vessel, cs, grams, capacity, width) {
   const id = cs?.equip?.bowl || "silicone_bowl";
   if (vessel.dataset.bowl !== id) {
+    const spec = bowlArtSpec(id);
     vessel.dataset.bowl = id;
-    vessel.replaceChildren(mixBowlPreview(cs, 0, width), mixBowlPreview(cs, 1, width));
+    vessel.replaceChildren(...[null, ...MIX_LAYERS].map(pack => mixLayer(spec, pack, width)));
   }
-  const filled = vessel.lastElementChild;
-  const fill = capacity > 0 ? clamp(grams / capacity, 0, 1) : 0;
-  filled.hidden = !fill;
-  // 最初の1gが突起に隠れないように左から広げる。ろくろは口の奥行きが深い。
-  const radius = Math.sqrt(fill);
-  const y = rokuroShape(id) ? 32 : 24;
-  filled.style.maskImage = fill === 1 ? "none" :
-    `radial-gradient(ellipse ${radius * 64}% ${radius * 35}% at 32% ${y}%, black 82%, transparent)`;
+  // 1gで底に薄く敷き、半量で中段、満量で縁の近くまで届く。
+  const total = capacity > 0 ? clamp(grams, 0, capacity) : 0;
+  const half = capacity / 2;
+  const amounts = [
+    Math.min(1, total),
+    clamp((total - 1) / Math.max(1, half - 1), 0, 1),
+    half > 0 ? Math.max(0, total / half - 1) : 0,
+  ];
+  amounts.forEach((opacity, index) => {
+    const layer = vessel.children[index + 1];
+    layer.hidden = opacity === 0;
+    layer.style.opacity = String(opacity);
+  });
 }
 
 // The handle extends past the bowl. Offset each assembly so its socket sits on the stem.

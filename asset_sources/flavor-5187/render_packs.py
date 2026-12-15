@@ -3,6 +3,7 @@ blender -b -t 4 --factory-startup --python-exit-code 1 -P asset_sources/flavor-5
 Copy bowl_packed*.png into assets/ui/making, then run build_manifest.py --making-only with those basenames.
 
 造形と参照写真は render_flavor.py と同じ（docs/shisha_reference.md §4.2）。
+さらにオーナー提示の手持ち2点・秤の上・白い器を、濡れた折り目と縁からの高さの参考にした。
 人物・台・ホース・吸い口なし。詰める工程でアルミ・HMD・炭はまだない。
 既存の空ハガルの構図と口に合わせた正投影。ろくろだけは器ごとに縁を切り抜く。
 """
@@ -25,9 +26,15 @@ MOUTHS = {
     "phunnel": (196, 232, 112, 195, 59),
 }
 PACKS = {
-    "airy": Packing(232, 8.91, 1.12, 9.13, 1.31),
-    "normal": Packing(315, 8.32, .78, 8.86, 1.06),
-    "firm": Packing(405, 7.94, .34, 8.20, .81),
+    "airy": Packing(160, 9.11, 1.38, 9.46, 1.23),
+    "normal": Packing(208, 8.96, .94, 9.19, 1.13),
+    "firm": Packing(290, 8.94, .50, 9.035, .98),
+}
+# The scale builds up the entire surface, respecting front lip and spout
+# occlusion at each height. Only the transparent leaf passes are needed.
+FILL = {
+    "low": Packing(59, 7.68, .56, 7.91, .88, bed=7.45, bed_clusters=18),
+    "mid": Packing(145, 8.29, .78, 8.57, 1.02, bed=7.83, bed_clusters=73),
 }
 RIM = 9.16
 RADIUS = 3.45
@@ -50,7 +57,8 @@ def opening(scene, kind):
     tree = matte.node_tree
     holdout = tree.nodes.new("ShaderNodeHoldout")
     tree.links.new(holdout.outputs[0], tree.nodes["Material Output"].inputs["Surface"])
-    lathe("Inner wall", [(RIM, RADIUS), (7.2, RADIUS)], matte, 192)
+    # Extend below even the lowest torn edges in the first gram.
+    lathe("Inner wall", [(RIM, RADIUS), (5.4, RADIUS)], matte, 192)
     if neck:
         z = RIM + (y - spout_y) * pixel / cos(angle)
         r = neck * pixel
@@ -83,13 +91,19 @@ def render(folder, kind, density):
     scene.render.film_transparent = True
     scene.render.image_settings.color_mode = "RGBA"
     scene.camera.data.type = "ORTHO"
-    # Move the back strip out of the shallow camera's mirror direction.
+    # A compact key produces a few readable glints on the folds. Keep the
+    # back strip dim so the level, dense pack doesn't mirror a white band.
+    scene.world.color = (.185, .12, .09)
     for light in (ob for ob in scene.objects if ob.type == "LIGHT"):
+        light.data.energy *= .95
         if light.location.y > 4:
-            light.data.energy *= .24
+            light.data.energy *= .054
         else:
-            light.data.size *= 1.45
-            light.data.size_y *= 1.5
+            if light.location.x < 0:
+                light.location.y = 3.69
+                light.rotation_euler = (Vector((0, -.11, 8.12)) - light.location).to_track_quat("-Z", "Y").to_euler()
+            light.data.size *= .86
+            light.data.size_y *= .86
     if kind == "rokuro":
         # Full face for all six hand-thrown mouths; let the game mask the spout.
         name = f"bowl_packed_clay_{density}_top"
@@ -102,12 +116,16 @@ def render(folder, kind, density):
         name = f"bowl_packed_{prefix}{density}"
         scene.render.resolution_x = scene.render.resolution_y = 768
         opening(scene, kind)
-        composite(scene, folder, kind, name)
-    leaves("phunnel" if kind in ("phunnel", "silicone") else "clay", PACKS[density])
+        if density in FILL:
+            name += "_leaves"
+        else:
+            composite(scene, folder, kind, name)
+    packing = FILL[density] if density in FILL else PACKS[density]
+    leaves("phunnel" if kind in ("phunnel", "silicone") else "clay", packing)
     scene.render.dither_intensity = 0
     scene.render.filepath = str(folder / f"{name}.png")
     bpy.ops.render.render(write_still=True)
-    if kind != "rokuro":
+    if kind != "rokuro" and density in PACKS:
         (folder / f"{name}_leaves0001.png").replace(folder / f"{name}_leaves.png")
 
 
@@ -116,5 +134,5 @@ if __name__ == "__main__":
     target = Path(output).resolve()
     target.mkdir(parents=True, exist_ok=True)
     for model in models or [*MOUTHS, "rokuro"]:
-        for pack in PACKS:
+        for pack in (*FILL, *PACKS):
             render(target, model, pack)

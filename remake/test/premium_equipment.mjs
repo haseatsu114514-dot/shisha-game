@@ -111,7 +111,6 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     constructor(tag) { this.tag = tag; this.children = []; this.dataset = {}; this.style = {}; this.classList = { add() {} }; }
     append(...children) { this.children.push(...children); }
     replaceChildren(...children) { this.children = children; }
-    get lastElementChild() { return this.children.at(-1); }
     setAttribute(name, value) { this[name] = value; }
     addEventListener() {}
   }
@@ -124,22 +123,34 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     for (const item of craftGear.filter(e => e.type === "bowl")) {
       const cs = gearSample(item.id), files = bowlArtFiles(cs);
       const handmade = workshopBowls.includes(item);
+      const mixFiles = bowlArtFiles(cs, "mix");
       showMixAmount(scale, cs, 0, item.capacity, 145);
-      const filled = scale.lastElementChild;
-      assert(filled.hidden && scale.children[0].children[0].style.backgroundImage.includes(makingUrl(files[0])), item.id);
-      showMixAmount(scale, cs, 1, item.capacity, 145);
-      assert(!filled.hidden && filled.style.maskImage.includes("radial-gradient"), item.id);
-      showMixAmount(scale, cs, item.capacity, item.capacity, 145);
-      assert.equal(filled.style.maskImage, "none", item.id);
+      const [empty, low, mid, full] = scale.children;
+      assert(empty.children[0].style.backgroundImage.includes(makingUrl(files[0])), item.id);
+      // 左右に分けるマスクは使わず、底から全周を重ねる。減量時は同じ層を逆にたどる。
+      for (const [grams, visible] of [[0, 0], [1, 1], [item.capacity / 2, 2], [item.capacity, 3], [1, 1], [0, 0]]) {
+        showMixAmount(scale, cs, grams, item.capacity, 145);
+        [low, mid, full].forEach((layer, i) => {
+          assert.equal(layer, scale.children[i + 1]);
+          assert.equal(!layer.hidden && Number(layer.style.opacity) > 0, i < visible, item.id);
+          assert(!layer.style.maskImage, item.id);
+        });
+      }
+      for (const [layer, stage] of [[low, "low"], [mid, "mid"]]) {
+        const leaf = handmade ? layer.children[0].children[0] : layer.children[1];
+        const file = mixFiles.find(name => name.endsWith(`_${stage}_${handmade ? "top" : "leaves"}.png`));
+        assert(file && (leaf.style.backgroundImage || leaf.style.background).includes(makingUrl(file)), item.id);
+        if (handmade) assert.equal(Boolean(leaf.style.maskImage), item.family === "phunnel");
+      }
       assert.match(files[0], /^bowl_empty_/);
-      assert(files.every(file => makingUrl(file) && DB.manifest.webp.includes(`ui/making/${file}`)), item.id);
+      assert([...files, ...mixFiles].every(file => makingUrl(file) && DB.manifest.webp.includes(`ui/making/${file}`)), item.id);
       for (const [pack, density] of [["fluffy", "airy"], ["normal", "normal"], ["firm", "firm"]]) {
         const [body, leaves] = packingBowlPreview(cs, pack).children;
         const layer = handmade ? body.children[0] : leaves || body;
         const file = files.find(name => name.endsWith(`_${density}${handmade ? "_top" : equipmentFinish(item) ? "_leaves" : ""}.png`));
         assert(file && (layer.style.backgroundImage || layer.style.background).includes(makingUrl(file)), item.id);
         assert(!layer.style.filter, item.id);
-        assert.equal(bowlArtFiles(cs, "mix").includes(file), pack === "normal");
+        assert.equal(mixFiles.includes(file), pack === "normal");
         if (handmade) assert.equal(Boolean(layer.style.maskImage), item.family === "phunnel");
       }
     }

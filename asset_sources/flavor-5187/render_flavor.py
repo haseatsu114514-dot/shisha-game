@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blender-rigs"))
 from render import finish, lathe, mesh, rgb
 
 
-def soaked():
+def soaked(bench):
     mat = finish("Dark leaf · molasses", "761609")
     tree = mat.node_tree
     link = tree.links.new
@@ -80,7 +80,20 @@ def soaked():
     link(moisture.outputs[0], film.inputs["Height"])
     link(grain.outputs[0], film.inputs["Normal"])
     link(film.outputs[0], bs.inputs["Normal"])
-    link(film.outputs[0], bs.inputs["Coat Normal"])
+    if bench:
+        # At 96–230 px the fibre normals break the highlights into grey dust.
+        # Keep a rippled leaf under a smoother film that follows the broad folds.
+        grain.inputs["Distance"].default_value = .004
+        film.inputs["Distance"].default_value = .009
+        for i, val in enumerate((.25, .74, .123, .228), 1):
+            rough.inputs[i].default_value = val
+        bs.inputs["Specular Tint"].default_value = rgb("fff2d9")
+        bs.inputs["Specular IOR Level"].default_value = .48
+        bs.inputs["Coat Weight"].default_value = .38
+        bs.inputs["Coat Tint"].default_value = rgb("ffebdc")
+        bs.inputs["Coat Roughness"].default_value = .11
+    else:
+        link(film.outputs[0], bs.inputs["Coat Normal"])
     return mat
 
 
@@ -117,14 +130,14 @@ def build_leaf_mesh(name, pieces, mat):
     return ob
 
 
-def syrup(source):
+def syrup(source, bench):
     """A smoothed inward offset only shows in narrow seams between sheets."""
     liquid = source.copy()
     liquid.data = source.data.copy()
     liquid.name = "Menisci"
     bpy.context.collection.objects.link(liquid)
     bpy.context.view_layer.objects.active = liquid
-    liquid.data.remesh_voxel_size = .028
+    liquid.data.remesh_voxel_size = .034 if bench else .028
     liquid.data.use_remesh_preserve_volume = False
     liquid.data.use_remesh_preserve_attributes = False
     bpy.ops.object.voxel_remesh()
@@ -133,17 +146,17 @@ def syrup(source):
     smooth.iterations = 12
     smooth.factor = .95
     offset = liquid.modifiers.new("Wick into creases", "DISPLACE")
-    offset.strength = -.014
+    offset.strength = -.008 if bench else -.014
     offset.mid_level = 0
-    mat = finish("Amber syrup", "660f04", rough=.16)
+    mat = finish("Amber syrup", "780706" if bench else "660f04", rough=.148 if bench else .16)
     bs = mat.node_tree.nodes["Principled BSDF"]
-    bs.inputs["Specular Tint"].default_value = rgb("ffb788")
-    bs.inputs["Coat Weight"].default_value = 0
+    bs.inputs["Specular Tint"].default_value = rgb("fff3ce" if bench else "ffb788")
+    bs.inputs["Coat Weight"].default_value = .39 if bench else 0
     liquid.data.materials.clear()
     liquid.data.materials.append(mat)
 
 
-def cut(rng, centre, angle, size, slope, stem):
+def cut(rng, centre, angle, size, slope, stem, bench):
     """Torn boundaries, one broad bend, and finer ridges running with the fibres."""
     rand = rng.uniform
     length = size * rand(.54, 1.24)
@@ -185,17 +198,30 @@ def cut(rng, centre, angle, size, slope, stem):
     else:
         bend += rand(-.17, .17) * (np.sqrt(v * v + .045) - .28)
         bend += .029 * np.sin(4 * u + phase + 2 * v) + .016 * np.sin(8 * v - u + phase)
-        height = length * bend + .014 * vein + rand(-.008, .008, u.shape)
-        thickness = rand(.016, .030) * (1 - .23 * (u**8 + v**8))
+        if bench:
+            height = length * bend + .008 * vein + rand(-.002, .002, u.shape)
+            thickness = rand(.025, .042)
+        else:
+            height = length * bend + .014 * vein + rand(-.008, .008, u.shape)
+            thickness = rand(.016, .030)
+        thickness *= 1 - .23 * (u**8 + v**8)
     a, b = cos(angle), sin(angle)
     dx, dy = a * x - b * y, b * x + a * y
     z = centre[2] + height + slope[0] * dx + slope[1] * dy
-    color = rng.choice(["ce702e", "ad4e1f", "b35e21"] if stem else
-                       ["8a1b13", "701209", "83180f", "951e0b", "68110b", "801410", "742313"])
     edge = u**8 + v**8
-    value = rand(.55, 1.04) * (1 + .78 * vein + .94 * edge)
+    if bench:
+        shades = ["a9170f", "650606", "8c0908", "951909", "570605", "820a08", "762008", "b32f0a"]
+    else:
+        shades = ["8a1b13", "701209", "83180f", "951e0b", "68110b", "801410", "742313"]
+    color = rng.choice(["ce702e", "ad4e1f", "b35e21"] if stem else shades)
+    if bench:
+        value = rand(.59, 1.05) * (1 + .36 * vein + .39 * edge)
+        rib = .70 * edge + .24 * vein
+    else:
+        value = rand(.55, 1.04) * (1 + .78 * vein + .94 * edge)
+        rib = 1.5 * edge + .43 * vein
     stain = value[:, :, None] * rgb(color)[:3]
-    stain[..., 1] *= 1 + (1.5 * edge + .43 * vein) * (.35 if stem else 1)
+    stain[..., 1] *= 1 + rib * (.35 if stem else 1)
     fibre = np.stack((x * .51, y * 3.3, height + phase), axis=-1)
     sides = []
     for surface in (z + thickness, z - thickness):
@@ -235,23 +261,27 @@ class Packing:
     relief: float = 1.
     ceiling: float = 9.02
     tint: float = 1.
+    bed: float = 8.40
+    bed_clusters: int = 94
 
 
-def leaves(style, packing=Packing()):
+def leaves(style, packing=None):
+    bench = packing is not None
+    packing = packing or Packing(bed=7.91)
     rng = np.random.default_rng(5187)
     rand = rng.uniform
     loose = style == "loose"
     phunnel = style == "phunnel"
-    radius = 2.1 if loose else 3.19
+    radius = 2.1 if loose else (3.25 if bench else 3.19)
     inside = 1.05 if phunnel else .18
     pieces, stems = [], []
-    top_count, base_count = (165, 60) if loose else (packing.clusters, 94)
+    top_count, base_count = (165, 60) if loose else (packing.clusters, packing.bed_clusters)
     for i in range(top_count + base_count):
         base = i >= top_count
         theta = rand(0, tau)
         r = np.sqrt(rand(0 if loose else inside**2, radius**2))
         x, y = r * cos(theta), r * sin(theta)
-        size = rand(.27, .83)
+        size = rand(.33, .91) if bench else rand(.27, .83)
         angle = rand(0, tau)
         slope = rand(-.43, .43, 2)
         z = rand(-.48, .10)
@@ -268,19 +298,30 @@ def leaves(style, packing=Packing()):
                 z = -.055
                 slope *= .29
             else:
-                z = 7.91
+                z = packing.bed
                 slope *= .46
             size *= .7 if loose else 1.2
         for layer in range(rng.integers(3, 7)):
             stem = rng.random() < .052
             centre = (x + rand(-.18, .18), y + rand(-.18, .18), z + layer * .058)
-            piece = cut(rng, centre, angle + rand(-1.1, 1.1), size, slope + rand(-.19, .19, 2), stem)
+            piece = cut(rng, centre, angle + rand(-1.1, 1.1), size, slope + rand(-.19, .19, 2), stem, bench)
             pos = piece[..., :3]
             d = np.linalg.norm(pos[..., :2], axis=-1)
             if loose:
                 # Lower the free ends to the stone without flattening the top.
                 h = pos[..., 2] - .51 * np.maximum(d - 1.75, 0)
                 pos[..., 2] = .10 * np.logaddexp(0, h / .10) + .001
+            elif bench:
+                if d.min() < inside * .56:
+                    continue
+                pos[..., :2] *= (np.clip(d, inside, 3.40) / d)[..., None]
+                # Even a pressed surface keeps folds and pockets of syrup.
+                high = packing.ceiling + .026 * np.cos(6 * pos[..., 0]) * np.sin(4 * pos[..., 1])
+                pos[..., 2] -= .62 * .074 * np.logaddexp(0, (pos[..., 2] - high) / .074)
+                pos[..., 2] -= .23 * np.clip((d - 2.92) / .48, 0, 1)**2
+                if phunnel:
+                    pos[..., 2] -= .18 * np.clip((1.49 - d) / .46, 0, 1)**2
+                piece[..., 3:6] *= packing.tint
             else:
                 if d.min() < inside:
                     continue
@@ -294,8 +335,8 @@ def leaves(style, packing=Packing()):
             (stems if stem else pieces).append(piece)
     if loose:
         residue(pieces)
-    mat = soaked()
-    syrup(build_leaf_mesh("Lamina", pieces, mat))
+    mat = soaked(bench)
+    syrup(build_leaf_mesh("Lamina", pieces, mat), bench)
     build_leaf_mesh("Midribs", stems, mat)
 
 
