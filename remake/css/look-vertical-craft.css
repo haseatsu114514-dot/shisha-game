@@ -190,18 +190,33 @@
 .vt-shell[data-scene="craft"]:has(.vtc-rank:not([hidden])) .vt-notices { right: calc(var(--vtc-rank-width) + var(--vtc-rank-inset) + var(--u)); }
 .vtc-rank { position: absolute; z-index: 5; right: var(--vtc-rank-inset); top: max(calc(0.6 * var(--u)), calc(env(safe-area-inset-top, 0px) - 0.6 * var(--u))); pointer-events: none; }
 .vtc-rank-box { --rank-fill: 0; position: relative; display: block; width: var(--vtc-rank-width); height: calc(8.35 * var(--u)); filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) #000b); }
-.vtc-rank-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.vtc-rank-box > [hidden] { display: none; }
-/* 染め上げ（#5350）: 地の絵は彩度を落として薄く残し、色付きの絵を下から --rank-fill の割合だけ見せる。
-   割合は本編の横ゲージの量と同値（ゲージ半分＝字も半分）。温度の色分けではないので色は元の絵のまま。
-   ランク下の横ゲージは染め上げが代わりになるため縦画面には出さない。 */
-.vtc-rank-art { filter: grayscale(1) brightness(.58) contrast(1.05); }
-.vtc-rank-fill-art, .vtc-rank-fill-mark { clip-path: inset(calc((1 - var(--rank-fill)) * 100%) 0 0 0); }
+.vtc-rank-box [hidden] { display: none; }
+.vtc-rank-plumes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vtc-rank-picture { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(100%, calc(8.35 * var(--u) * var(--art-ratio))); aspect-ratio: var(--art-ratio);
+  --dye-cut: calc(var(--letter-bottom) - var(--letter-span) * var(--rank-fill)); }
+.vtc-rank-picture img, .vtc-rank-boundary { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 下端から字の高さだけを染める。煙と英字名は地にも染めにも同じ色で残す。 */
+.vtc-rank-art { clip-path: inset(0 0 calc(100% - var(--dye-cut))); }
+.vtc-rank-fill-art { clip-path: inset(var(--dye-cut) 0 0); }
+.vtc-rank-boundary { mask-size: 100% 100%; mask-repeat: no-repeat; }
+.vtc-rank-boundary::before { content: ""; position: absolute; left: 0; right: 0; top: var(--dye-cut); height: 1.75%;
+  background: linear-gradient(#fffc, #fff7 33%, transparent); }
+.vtc-rank-box:is([data-fill="0"], [data-fill="1"]) .vtc-rank-boundary { display: none; }
 .vtc-rank-mark { display: grid; place-items: center; height: 100%; color: #98938a; font: italic 700 calc(5 * var(--u))/1 Georgia, serif; }
-.vtc-rank-fill-mark { position: absolute; inset: 0; color: #fff3d6; }
-
+.vtc-rank-fill-mark { position: absolute; inset: 0; color: #fff3d6; clip-path: inset(calc((1 - var(--rank-fill)) * 100%) 0 0); }
+.vtc-rank-entry { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .vtc-rank-fill-art, .vtc-rank-fill-mark { transition: clip-path .3s cubic-bezier(.2, .7, .25, 1); }
+  body:not(.reduce-shake) :is(.vtc-rank-art, .vtc-rank-fill-art, .vtc-rank-fill-mark) { transition: clip-path .3s cubic-bezier(.2, .7, .25, 1); }
+  body:not(.reduce-shake) .vtc-rank-boundary::before { transition: top .3s cubic-bezier(.2, .7, .25, 1); }
+  body:not(.reduce-shake) .vtc-rank-entry.sweeping {
+    mask-image: linear-gradient(115deg, transparent 36%, #000 62%); mask-size: 350% 100%;
+    animation: vtc-rank-opal .9s ease-in-out; }
+}
+@keyframes vtc-rank-opal {
+  0% { opacity: 1; mask-position: 100% 0; }
+  99% { opacity: 1; mask-position: 0% 0; }
+  100% { opacity: 0; mask-position: 0% 0; }
 }
 
 /* 温度計（右に大きく。色の意味は本編と同じ・VPL61・VPL103） */
