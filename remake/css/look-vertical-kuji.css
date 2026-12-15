@@ -7,6 +7,8 @@
   --r-line: #6c5b48;
   --r-deep: #0c142e;
   --r-panel: #121d39;
+  /* タブと操作の縁に本編の色を使い、景品の等級色・くじ券の桃色・金箔は残す。 */
+  --kb-control: linear-gradient(#44346b, var(--vt-plum));
   --kb-foil: linear-gradient(125deg, #8b5024, #f8c574 12%, #fff4cb 26%, #b57831 42%, #ffc976 65%, #fff1bb 78%, #b46e27);
   --kb-edge: linear-gradient(90deg, transparent, #db963b 23%, #ffebac, #db963b 77%, transparent);
   --kb-mini: max(10.5px, 1.14 * var(--u));
@@ -24,7 +26,7 @@
   gap: 0 var(--kb-space);
   padding: calc(.65 * var(--u)) calc(1.2 * var(--u));
   color: #ffdfa3;
-  background: linear-gradient(115deg, #163756, #0c1f3b 52%, #16142b);
+  background: var(--shop-header);
   box-shadow: inset 0 -1px #e7bf781f;
 }
 .vt-sheet-host .vt-sheet-pane:has(.s-kuji-row) .s-shop-head .rs-h { font-size: calc(1.85 * var(--u)); line-height: 1.2; }
@@ -55,18 +57,18 @@
 .vt-sheet-pane:has(.s-kuji-row) .s-shop-money > :first-child { color: #e3d5b9; font-size: var(--kb-mini); }
 .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-head > .s-shop-tabs {
   margin: 0;
-  background: #0a1227;
-  border-color: #b28c52;
+  background: var(--vt-plum);
+  border-color: #c3b0ff66;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-btn.s-shop-tab {
   min-height: var(--kb-key);
-  color: #ccdaee;
+  color: #e6def7;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-btn.s-shop-tab.s-on {
-  color: #ffe7a9;
-  background: linear-gradient(180deg, transparent, #ab773a4a);
+  color: var(--vt-paper);
+  background: linear-gradient(180deg, transparent, var(--vt-violet));
 }
-.vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .s-shop-tabs .rs-btn.s-shop-tab.s-on::after { background: var(--kb-edge); left: 0; right: 0; }
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .s-shop-tabs .rs-btn.s-shop-tab.s-on::after { background: var(--ui); left: 0; right: 0; }
 .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-foot {
   padding: .1em .7em;
   align-items: center;
@@ -602,10 +604,10 @@
   min-width: calc(var(--kb-key) + 2px);
   min-height: var(--kb-key);
   padding: 0 .25em;
-  color: #ffe2a1;
+  color: var(--vt-paper);
   border-radius: calc(.75 * var(--u));
-  border: 1px solid #cd995c;
-  background: linear-gradient(#354366, #16223d);
+  border: 1px solid var(--ui);
+  background: var(--kb-control);
   box-shadow: inset 0 1px #fff3;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .s-kuji-count .rs-btn.s-shop-step.s-kuji-step-max { font-size: calc(1.3 * var(--u)); padding-inline: .7em; }
@@ -700,9 +702,9 @@
 }
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane:has(:is(.s-kuji-catalog, .s-kuji-detail)) > .rs-foot { background: #091229; }
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane:has(:is(.s-kuji-catalog, .s-kuji-detail)) > .rs-foot .rs-btn {
-  color: #ffe5ac;
-  background: linear-gradient(#273a5d, #13233f);
-  border: 1px solid #d6a75a;
+  color: var(--vt-paper);
+  background: var(--kb-control);
+  border: 1px solid var(--ui);
 }
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-body:has(.s-kuji-catalog) { padding-top: 0; }
 .vt-sheet-pane .s-kuji-catalog-page { display: flex; flex-flow: column; gap: 0; }
@@ -732,9 +734,9 @@
   background: #0b1633;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="modal"] .s-kuji-catalog-tabs .rs-btn[aria-pressed="true"] {
-  color: #412106;
-  border-color: #ffe69d;
-  background: linear-gradient(#ffefb7, #ecac43);
+  color: var(--vt-paper);
+  border-color: var(--ui);
+  background: var(--shop-key);
 }
 .vt-sheet-pane .s-kuji-catalog-tab .s-kuji-ball { width: calc(2.1 * var(--u)); }
 .vt-sheet-pane .s-kuji-catalog.s-rank-S { --kr-light: #ffdf9f; --kr-dark: #332037; --kr-color: #bb752a; }

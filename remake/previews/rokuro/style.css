@@ -4,6 +4,8 @@
 @font-face{font-family:"Craft Mincho";src:url("../../fonts/ZenOldMincho-Name-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 :root {
   --ink:#30241e;--deep:#1e1918;--paper:#fff6df;--gold:#ffdf97;--warn:#ffb493;--rim:#cfaa77;--clay:#a3432c;
+  /* 窯の火と操作中の目安は金のまま。選択と手びきだけを薄紫に。 */
+  --lilac:#c3b0ff;--wash:#efe7ff;--plum:#392546;
   --heading:"Craft Mincho","Suien Gothic",serif;
   font:700 min(4.1vw,2.4dvh,24px)/1.4 "Suien Gothic","Hiragino Kaku Gothic ProN",sans-serif;
   background:var(--deep);color-scheme:dark;color:var(--paper);-webkit-tap-highlight-color:transparent
@@ -32,7 +34,7 @@ html[data-safe-frame] #viewport {padding:0}
 .workshop-name b {font:700 1.4rem/1 var(--heading);letter-spacing:.09em;color:#fff7e9}
 .workshop-name::before {content:"";width:1.7rem;height:1.7rem;transform:rotate(-5deg);border-radius:25% 16%;background:#b94027 url("./kiln.svg") center/99% no-repeat;box-shadow:0 0 0 1px #e98563aa}
 .top-btns {gap:.45rem}
-.round {border:1px solid #fae6be78;border-radius:1.5rem;min-width:max(40px,2.6rem);height:max(40px,2.45rem);background:#271b17a8;font-size:.86rem;padding:0 .84rem}
+.round {border:1px solid #c3b0ffa6;border-radius:1.5rem;min-width:max(40px,2.6rem);height:max(40px,2.45rem);background:#211236c7;color:var(--wash);font-size:.86rem;padding:0 .84rem}
 .guide-button::before {content:"?";font:600 .84rem/1.14 sans-serif;display:inline-block;width:1rem;border:1px solid currentColor;border-radius:50%;margin-right:.28rem}
 .scene {position:absolute;inset:0;overflow:hidden}
 .studio,.scene::after,#wheel,#clay3d {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -64,7 +66,7 @@ html[data-safe-frame] #viewport {padding:0}
 .families button {display:flex;align-items:center;justify-content:center;gap:.6rem;
   min-height:max(44px,3.2rem);border:1px solid #b8956994;border-radius:.52rem;background:#221a17bf;color:#f9e8d0}
 .families b {font-size:1rem;letter-spacing:.08em}
-.families [aria-pressed=true] {border-color:#ffd88e;box-shadow:0 0 0 1px #edbe78 inset;background:#64412a;color:#ffdf9e}
+.families [aria-pressed=true] {border-color:var(--lilac);box-shadow:0 0 0 1px var(--lilac) inset;background:var(--plum);color:var(--wash)}
 .families i {width:1.48rem;aspect-ratio:1;border:1.5px solid;border-radius:50%;
   background:radial-gradient(circle,currentColor 11%,transparent 14%)}
 .families [data-family=straight] i::after {content:"";display:block;margin:42%;width:16%;aspect-ratio:1;
@@ -75,7 +77,7 @@ html[data-safe-frame] #viewport {padding:0}
 .patterns button::before {content:"";width:1.84rem;aspect-ratio:1;background:url("./forms.svg") 0 0/300% auto}
 .patterns [data-pattern=wan]::before {background-position-x:50%}
 .patterns [data-pattern=hira]::before {background-position-x:100%}
-.patterns [aria-pressed=true] {box-shadow:inset 0 -3px #f5ce8b;color:#ffdfa2;background:linear-gradient(transparent,#e6bb6e29)}
+.patterns [aria-pressed=true] {box-shadow:inset 0 -3px var(--lilac);color:var(--wash);background:linear-gradient(transparent,#c3b0ff29)}
 #pattern-note {margin:.47rem 0 .85rem;color:#ffdfad;font-size:.84rem;letter-spacing:.02em}
 .intro-actions {display:grid;grid-template-columns:1fr 2fr;gap:.75rem;margin-top:1.5rem}
 #tier-select {border:1px solid #a48c73;border-radius:.48rem;display:flex;align-items:center;justify-content:center;gap:.8rem}
@@ -88,8 +90,8 @@ html[data-safe-frame] #viewport {padding:0}
   border:1px solid #a48c73;border-radius:.52rem;color:#fff7e2;background:#fff0ce0d}
 .tier b {font-size:1.03rem;letter-spacing:.09em}
 .tier small {font-size:max(10px,.71rem);color:#e1c7aa;line-height:1.25}
-.tier[aria-pressed=true] {background:#fff1d3;color:#4b2815;border-color:#fff1d3}
-.tier[aria-pressed=true] small {color:#7a4927}
+.tier[aria-pressed=true] {background:var(--wash);color:var(--plum);border-color:var(--lilac)}
+.tier[aria-pressed=true] small {color:#584379}
 .tier:disabled {border-color:#6a5a4d;color:#cabca9}
 .tier:disabled small {color:#c8b9a7}
 .tier-note {margin:.7rem 0;color:#f3ddc6;font-size:max(11px,.77rem)}
@@ -98,7 +100,7 @@ html[data-safe-frame] #viewport {padding:0}
   box-shadow:inset 0 1px #ffc49c44,0 .2rem 0 #5b2419;text-shadow:0 1px #5c2014}
 #start {position:relative;min-height:max(46px,3.6rem);font:700 1.24rem/1 var(--heading);letter-spacing:.09em}
 #start::after {content:"";position:absolute;right:1.35rem;top:40%;width:.58rem;height:.58rem;transform:rotate(45deg);border-right:2px solid;border-top:2px solid}
-#again {color:#513520;background:transparent;border-color:#986f4e;box-shadow:none;text-shadow:none}
+#again {color:var(--plum);background:var(--wash);border-color:#856a9e;box-shadow:none;text-shadow:none}
 .talk {grid-area:3/1;position:relative;z-index:2;display:flex;align-items:center;gap:.8rem;pointer-events:none;
   padding:.3rem .65rem .5rem 6.1rem;background:linear-gradient(99deg,#ecd2a8,#fff4de 50%,#f7e6ca);border-top:2px solid #aa8256;color:var(--ink)}
 .face-wrap {position:absolute;bottom:.25rem;left:.86rem}
@@ -224,11 +226,11 @@ html[data-safe-frame] #viewport {padding:0}
   overflow:auto;touch-action:pan-y}
 .howto {position:absolute;inset:0;z-index:10;max-height:96%;height:fit-content;margin:auto var(--gutter)}
 .howto h2,.finishing h2 {font:700 1.34rem/1.25 var(--heading)}
-.close,.guide-references a {background:#e9dec9;color:#29334d;border:1px solid #b49d79}
+.close,.guide-references a {background:var(--wash);color:var(--plum);border:1px solid #856a9e}
 .howto ol {margin:.65rem 0}
 .howto li button {display:grid;gap:.14rem;place-items:center;padding:.4rem 0;width:100%;background:#e9dec9;
   border-radius:.56rem;font-size:max(11px,.8rem);white-space:nowrap}
-.howto li button[aria-pressed=true] {background:var(--ink);color:var(--paper);box-shadow:inset 0 -3px 0 #bd8a4a}
+.howto li button[aria-pressed=true] {background:var(--plum);color:var(--wash);box-shadow:inset 0 -3px 0 var(--lilac)}
 #guide-title {font-size:1.04rem;margin-bottom:.5rem}
 #guide-diagram,#finish-scene {display:block;width:100%;height:auto;border-radius:.65rem;background:var(--deep)}
 .guide-control {display:flex;gap:.65rem;padding:.46rem .6rem;border-radius:.45rem;background:#e8d7b6;color:#212b4a}

@@ -39,9 +39,9 @@
   box-shadow:inset 0 2px #ffffff1c,0 .9cqw #0c0b16,0 1cqw 2.5cqw #020015;
 }
 #title-start {
-  color:#220b2d; height:16.4cqw; border-color:#ffedc6;
-  background:linear-gradient(175deg,#ffeaba,#ffcb65 47%,#ffb943 48%,#ffd369);
-  font-size:5.6cqw; letter-spacing:.08em; box-shadow:0 .9cqw #b6701e,0 0 6cqw #ffc23842;
+  color:var(--menu-ink); height:16.4cqw; border-color:#f1ebff;
+  background:linear-gradient(175deg,#f2eaff,#d2bfff 47%,#b29aff 48%,var(--menu-lilac));
+  font-size:5.6cqw; letter-spacing:.08em; box-shadow:0 .9cqw #6242ac,0 0 6cqw #ac83ff66;
 }
 #title-start svg { fill:currentColor }
 #dj-title button:active { translate:0 .6cqw; filter:brightness(1.16) }

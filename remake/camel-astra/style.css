@@ -12,6 +12,7 @@
   --accent: #edb795;
   --mint: #9ce2d6;
   --ink: #1a1520;
+  --dusk-edge: #c3b0ff85;
   --top: calc(env(safe-area-inset-top,0px) / var(--k,1));
   --bottom: calc(env(safe-area-inset-bottom,0px) / var(--k,1));
   display: block;
@@ -55,7 +56,7 @@ button:active { translate:0 2px; }
 button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
 .round {
   width:max(var(--touch),11cqw); height:max(var(--touch),11cqw); border-radius:50%;
-  background:#191725df; color:#f1d2bc; border:1px solid #cca99385;
+  background:#251933df; color:#f1d2bc; border:1px solid var(--dusk-edge);
 }
 .sound { position:absolute; top:max(calc(var(--top) + 1cqh),2cqh); right:4cqw; z-index:1; }
 [aria-pressed=true] .wave, [aria-pressed=false] .cross {display:block;}
@@ -72,10 +73,10 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
 }
 .title .round,.leave {
   top:max(calc(var(--top) + 1cqh),2cqh);
-  background:#071f2d9c; color:var(--paper); border-color:#c5e3d673;
+  background:#211236a6; color:var(--paper); border-color:var(--dusk-edge);
 }
 .leave {
-  position:absolute; left:4cqw; border:1px solid #c5e3d673; border-radius:7cqw;
+  position:absolute; left:4cqw; border:1px solid var(--dusk-edge); border-radius:7cqw;
   height:max(var(--touch),11cqw); padding:0 4cqw 0 2cqw; gap:.5cqw; font-size:3.9cqw;
 }
 .title .help { position:absolute; right:calc(6.5cqw + max(var(--touch),11cqw)); }
@@ -138,10 +139,10 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
 .pick strong { display:block; font-size:5cqw; letter-spacing:.15em; }
 .record,.best { display:block; color:#ffda8a; font-size:3.4cqw; font-variant-numeric:tabular-nums; }
 .primary,.card button:not(.sound,.events button,.primary) {
-  border:1px solid #a7867c91;
-  background:#342937;
+  border:1px solid var(--dusk-edge);
+  background:#382a48;
   border-radius:1.7cqw;
-  box-shadow:inset 0 .35cqw #ffffff0c,0 .5cqw #0d0b12;
+  box-shadow:inset 0 .35cqw #ffffff0c,0 .5cqw #170d24;
 }
 button.primary,.card button.primary {
   width:93%; height:max(var(--touch),7.6cqh);
@@ -356,7 +357,7 @@ button:active { filter:brightness(1.1); }
 .card {
   position:absolute; inset:50% 4% auto; transform:translateY(-50%); text-align:center;
   background:#1d1723 url("./dusk.webp") center / 100% 100% no-repeat;
-  border:1px solid #a77c70; border-radius:2.4cqw; box-shadow:0 2cqw 5cqw #0f0b1a80;
+  border:1px solid #a77c70; border-radius:2.4cqw; box-shadow:0 2cqw 5cqw #21123699;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   padding:12cqh 6cqw 2cqh; height:84cqh;
 }

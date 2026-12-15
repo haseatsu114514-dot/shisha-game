@@ -44,8 +44,9 @@
   & {
     --ink: #150c08;
     --gold: #ffc05d;
+    /* 青い的と得点の印は水色。薄紫は操作と選択の目印。 */
     --ice: #70edff;
-    --lav: #eccc99;
+    --lav: #c3b0ff;
     background: #0b0806;
     color: white;
     font-family: "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif;
@@ -146,6 +147,7 @@
     color: #ffe6af;
   }
   .square svg {
+    color: var(--lav);
     width: calc(2.3 * var(--ax));
     height: calc(2.3 * var(--ax));
   }
@@ -280,7 +282,7 @@
     font-size: calc(1.09 * var(--ax));
     letter-spacing: 0.24em;
     font-weight: 1000;
-    color: #f6b467;
+    color: var(--lav);
   }
   .menu .primary small {
     color: #702c0b;
@@ -289,7 +291,7 @@
     width: calc(2.15 * var(--ax));
     position: absolute;
     right: calc(2.5 * var(--ax));
-    color: #ffbe60;
+    color: var(--lav);
   }
   .menu .primary svg {
     color: #50230e;
@@ -572,10 +574,7 @@
   }
   .tools .call {
     flex: 1.65;
-    background: linear-gradient(#007b9fba, #042e49ec), var(--iron);
-    color: #d2faff;
     box-shadow: var(--bevel);
-    border-color: #6edaf8;
     font-size: calc(1.36 * var(--ax));
     gap: calc(0.2 * var(--ax));
   }
@@ -591,7 +590,7 @@
   }
   .tools .call[data-on="true"],
   .tools button[data-on="true"] {
-    background: var(--ice);
+    background: var(--lav);
     color: var(--ink);
     opacity: 1;
   }
@@ -751,7 +750,7 @@
     font-size: calc(2.35 * var(--ax));
     font-style: italic;
     text-shadow: 0 calc(0.22 * var(--ax)) #7d300f;
-    border-left: calc(0.5 * var(--ax)) solid var(--gold);
+    border-left: calc(0.5 * var(--ax)) solid var(--lav);
     padding-left: calc(1.1 * var(--ax));
     line-height: 1.2;
   }
@@ -802,12 +801,12 @@
     background: #291911;
   }
   .group button[aria-pressed="true"] {
-    color: #2b1206;
-    border-color: #ffd38a;
-    background: linear-gradient(#ffe68d99, #ff920833), var(--paint);
+    color: #211236;
+    border-color: #e5d8ff;
+    background: linear-gradient(#e0d3ffed, #b9a3ffe6), var(--iron);
     box-shadow:
-      inset 0 calc(0.2 * var(--ax)) #fffbafcc,
-      inset 0 calc(-0.36 * var(--ax)) #b64b09;
+      inset 0 calc(0.2 * var(--ax)) #fffef9cc,
+      inset 0 calc(-0.36 * var(--ax)) #7958b0;
   }
   footer .playbtn {
     flex: 1;
@@ -817,7 +816,7 @@
     margin-top: calc(2 * var(--ax));
   }
   .choices button svg {
-    color: var(--ice) !important;
+    color: var(--lav);
   }
   .choices button:disabled {
     opacity: 0.38;
@@ -1040,9 +1039,9 @@
     min-height: calc(5.1 * var(--ax));
   }
   .tools .call {
-    background: linear-gradient(115deg, #034058, #176c7c70 52%, #05151d), var(--iron);
-    border: calc(0.16 * var(--ax)) solid #79d4dd;
-    color: #cffcff;
+    background: linear-gradient(115deg, #43286c, #6644a670 52%, #211236), var(--iron);
+    border: calc(0.16 * var(--ax)) solid var(--lav);
+    color: #f6efff;
     text-shadow: 0 calc(0.1 * var(--ax)) calc(0.3 * var(--ax)) black;
   }
   .tools .call:enabled:before {
