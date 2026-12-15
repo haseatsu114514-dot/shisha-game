@@ -22,14 +22,12 @@ import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
-import { flavorColor } from "../../craft/art.js";
+import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
 import { relayTap, textOf } from "./frame.js";
 
 const GRAMS = 12; // 家シーシャの葉（daily/home-shisha.js の HOME_GRAMS）。本編の合計の表示から読み直す
-const BOWL_ART = new URL("previews/portrait-stage/img/", document.baseURI); // 縦の作る場面（craft/mix.js）と同じボウルの絵
-const RED_LEAVES = new Set(["double_apple", "blueberry", "strawberry", "grape", "watermelon", "cherry", "raspberry", "cassis"]);
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.9A8.2 8.2 0 1 1 9.1 4.4a6.6 6.6 0 0 0 10.5 10.5z" fill="currentColor"/></svg>';
 
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
@@ -129,18 +127,18 @@ function createDial() {
     svg.append(path);
     cells.push(path);
   }
-  const bowls = ["empty", "partial-brown", "partial", "normal-brown", "normal"].map((name) =>
-    el("img.vth-bowl", { src: new URL(`ui-bowl-${name}.webp`, BOWL_ART).href, alt: "", draggable: "false" }));
+  const bowls = el("div.vth-bowls", { "aria-hidden": "true" });
   const count = el("b.vth-count");
   const unit = el("small", { text: `／${GRAMS}g` });
   const legend = el("div.vth-legend", { dataset: { test: "vt-home-legend" } });
   const root = el("div.vth-dial", { dataset: { test: "vt-home-dial" } }, [
-    el("div.vth-dial-face", [el("i.vth-tray", { "aria-hidden": "true" }), svg, el("div.vth-bowls", bowls)]),
+    el("div.vth-dial-face", [el("i.vth-tray", { "aria-hidden": "true" }), svg, bowls]),
     el("div.vth-dial-info", [el("div.vth-total", { dataset: { test: "vt-home-total" } }, [count, unit]), legend]),
   ]);
   let sig = "";
   function paint(entries) {
-    const next = JSON.stringify(entries);
+    const id = state?.equip?.bowl || "silicone_bowl";
+    const next = JSON.stringify([id, entries]);
     if (next === sig) return;
     sig = next;
     const order = entries.flatMap(([id, g]) => Array(g).fill(id));
@@ -152,10 +150,7 @@ function createDial() {
     const total = order.length;
     count.textContent = String(total);
     root.dataset.full = String(total === GRAMS);
-    const red = order.filter((id) => RED_LEAVES.has(id)).length / (total || 1);
-    const clamp = (v) => Math.max(0, Math.min(1, v));
-    const partial = clamp(total / 3), full = clamp((total - 6) / 6);
-    [1, partial * (1 - red), partial * red, full * (1 - red), full * red].forEach((a, i) => { bowls[i].style.opacity = a.toFixed(2); });
+    showMixAmount(bowls, state, total, GRAMS, 100);
     legend.replaceChildren(...entries.map(([id, g]) => el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [
       el("i"), el("span", { text: leafName(id) }), el("b", { text: `${Math.round(g * 100 / (total || 1))}%` }),
     ])));

@@ -1,4 +1,6 @@
-import { createSet, resumeMix, playDeck, pauseMix, beatAt, gains, lowCutDb, mod, clamp, PHRASE, updateSet, chooseTrack, nudgeDeck, cancelReserve, scratchRemaining } from './model.mjs';
+import { stretchTempo } from './master-tempo.mjs';
+import { renderEdm } from './edm.mjs';
+import { createSet, resumeMix, playDeck, pauseMix, beatAt, gains, lowCutDb, mod, clamp, PHRASE, DRIFT_BEATS, updateSet, chooseTrack, nudgeDeck, cancelReserve, scratchRemaining } from './model.mjs';
 import { TRACKS, SETS, buildBufferTrackData, previewBeat } from './tracks.mjs';
 import { FEEL } from './feel.mjs';
 import { scratchCut, scratchPair, playStroke, crowdSwell } from './scratch.mjs';
@@ -14,11 +16,12 @@ async function decodeTrack(context, key, url, signal, priority) {
 
 async function loadDeck(context, key, signal) {
   const cfg = TRACKS[key];
-  const buffer = await decodeTrack(context, key, new URL('../../../assets/audio/dj/' + cfg.file, import.meta.url), signal, 'high');
+  const buffer = cfg.synth ? await renderEdm(context, cfg, signal) : await decodeTrack(context, key, new URL('../../../assets/audio/dj/' + cfg.file, import.meta.url), signal, 'high');
   return { ...await buildBufferTrackData(buffer, cfg, signal), buffer, trimDb: cfg.trimDb };
 }
 
 export function loadClip(context, key, signal, priority) {
+  if (TRACKS[key]?.synth) return renderEdm(context, TRACKS[key], signal, true);
   return decodeTrack(context, key, new URL(`./clips/${key}.flac`, import.meta.url), signal, priority);
 }
 
@@ -76,6 +79,17 @@ class BeatFx {
     if (phase) this.lfo.setPeriodicWave(context.createPeriodicWave([0, Math.sin(phase)], [0, Math.cos(phase)]));
     this.lfo.connect(this.depth); this.depth.connect(this.sweep.delayTime); this.lfo.start(now);
     this.input.connect(this.sweep); this.sweep.connect(this.flanger); this.flanger.connect(output);
+    // Reinforce the moving comb on small speakers. The resonant band sweeps
+    // up when the delay shortens, leaving the dry kick intact.
+    if (context.createBiquadFilter) {
+      this.resonance = context.createBiquadFilter();
+      this.resonance.type = 'bandpass'; this.resonance.frequency.value = 710;
+      this.resonance.Q.value = 1.6;
+      this.travel = gain(-2020);
+      this.lfo.connect(this.travel); this.travel.connect(this.resonance.detune);
+      this.lift = gain(1.6);
+      this.flanger.connect(this.resonance); this.resonance.connect(this.lift); this.lift.connect(output);
+    }
 
     // ECHO keeps a half beat ready for a short tap. The feedback path reads the previous
     // render block, so budget that block inside the half beat on subsequent repeats.
@@ -84,7 +98,14 @@ class BeatFx {
     this.repeat = context.createDelay(); this.repeat.delayTime.value = half;
     this.send = gain(0); this.echo = gain(.5);
     this.tail = context.createDelay(); this.tail.delayTime.value = half - block;
-    this.input.connect(this.repeat);
+    // Bring out the repeated melody and snare without boosting the sub-bass.
+    // Shape just the first tap: the feedback loop still halves each repeat.
+    if (context.createBiquadFilter) {
+      this.bright = context.createBiquadFilter();
+      this.bright.type = 'highshelf'; this.bright.frequency.value = 450;
+      this.bright.gain.value = 4.5;
+      this.input.connect(this.bright); this.bright.connect(this.repeat);
+    } else this.input.connect(this.repeat);
     this.repeat.connect(this.send); this.send.connect(this.echo);
     this.echo.connect(output); this.echo.connect(this.tail); this.tail.connect(this.echo);
   }
@@ -95,13 +116,14 @@ class BeatFx {
       p.cancelScheduledValues(now); p.setValueAtTime(from, now);
       p.linearRampToValueAtTime(value, now + .008);
     };
-    fade(this.flanger, flanger ? .55 : 0); fade(this.dry, flanger ? .55 : echo ? .65 : 1);
+    fade(this.flanger, flanger ? .55 : 0); fade(this.dry, flanger ? .55 : echo ? .48 : 1);
     fade(this.send, echo ? 1 : 0);
     if (echo || flanger || reset) fade(this.echo, echo ? .5 : 0); // leave the tail on a normal release
     this.active = name;
   }
   disconnect() {
     this.lfo.stop();
+    this.resonance?.disconnect(); this.travel?.disconnect(); this.lift?.disconnect(); this.bright?.disconnect();
     for (const node of [this.input, this.dry, this.lfo, this.depth, this.sweep, this.flanger, this.repeat, this.send, this.echo, this.tail]) node.disconnect();
   }
 }
@@ -110,9 +132,14 @@ export class DJAudio {
   constructor(Context = globalThis.AudioContext, options = {}) {
     const set = SETS[options.setIndex ?? 0];
     this.set = options.opening ? { ...set, tracks: [...options.opening] } : set;
+    // This is a set-wide setting. Deck A establishes the grid even for a B-first start.
+    this.masterTempo = options.masterTempo ?? true;
     this.loadTrack = options.loadTrack || loadDeck;
     this.loadPreview = options.loadPreview || (options.loadTrack ? null : loadClip);
     this.Context = Context; this.mix = createSet(this.set, options.rng || Math.random, { allowance: options.allowance || 0, ...(options.entry || {}) }); this.context = null; this.voices = [null, null];
+    this.set = this.mix.set;
+    this.tempo = this.mix.decks[0].bpm;
+    this.slices = new WeakMap();
     this.cache = new Map(); this.clips = new Map(); this.tracks = [null, null];
     this.loading = new AbortController();
     this.retiring = new Set(); this.volume = .18; this._muted = false; this.busy = false; this.disposed = false; this.revision = 0;
@@ -218,14 +245,26 @@ export class DJAudio {
       buffer.copyToChannel(t.samples, 0);
       t.buffer = buffer;
     }
-    return t;
+    // Deck metadata retains the record's original tempo. The transport, bass meter,
+    // scratch cut and loop all address beats in the rendered PCM's own timebase.
+    if (this.masterTempo && t.nativeBpm !== this.tempo) {
+      const ratio = this.tempo / t.nativeBpm;
+      const buffer = await stretchTempo(context, t.buffer, ratio, this.loading.signal, t.firstBeat, t.nativeBpm);
+      t = { ...t, buffer, nativeBpm: this.tempo, firstBeat: t.firstBeat / ratio, duration: buffer.duration };
+    }
+    return { ...t, key };
   }
   /** Only tracks assigned to decks retain their full PCM buffers. */
   track(key) {
     return loadOnce(this.cache, key, () => this.decodeDeck(key));
   }
   previewClip(key, priority = 'auto') {
-    return loadOnce(this.clips, key, () => this.loadPreview(this.context, key, this.loading.signal, priority));
+    return loadOnce(this.clips, key, async () => {
+      const c = this.context, signal = this.loading.signal;
+      const clip = await this.loadPreview(c, key, signal, priority);
+      const bpm = TRACKS[key].bpm;
+      return this.masterTempo ? stretchTempo(c, clip, this.tempo / bpm, signal, 0, bpm) : clip;
+    });
   }
   async ensure(id) {
     const key = this.mix.decks[id].track; if (!key) { this.tracks[id] = null; return null; }
@@ -233,7 +272,7 @@ export class DJAudio {
     if (!this.disposed && this.context === context && this.mix.decks[id].track === key) this.tracks[id] = t;
     return t;
   }
-  loaded(id) { const key = this.mix.decks[id].track; return !!key && !!this.tracks[id] && this.tracks[id].nativeBpm === TRACKS[key].bpm && this.tracks[id].firstBeat === TRACKS[key].firstBeat; }
+  loaded(id) { const key = this.mix.decks[id].track; return !!key && this.tracks[id]?.key === key && !!this.tracks[id].buffer; }
   async start(deckId = null) {
     if (this.busy || this.disposed) return false;
     this.busy = true;
@@ -275,6 +314,9 @@ export class DJAudio {
       const cue = this.mix.cue;
       if (deckId === cue?.to && cue.pressed) {
         const from = this.tracks[cue.from], to = this.tracks[cue.to];
+        if (this.masterTempo) {
+          for (const drift of this.mix.fader.drifts) this.prepareSlip(to, drift);
+        }
         this.bassTrim = from.buffer.copyFromChannel && to.buffer.copyFromChannel
           ? clamp(.4 * (barBass(to, PHRASE / 2) - barBass(from, cue.start + PHRASE / 2 - 4)), -3, 3) : 0;
       }
@@ -296,12 +338,44 @@ export class DJAudio {
       throw error;
     } finally { this.busy = false; }
   }
+  // A planned slip lasts only three beats. Prepare just that section, with
+  // handles for small platter nudges, so it too can play at unity rate.
+  async prepareSlip(track, drift) {
+    const c = this.context, input = track.buffer;
+    const start = Math.max(0, drift.at - 2), spb = input.sampleRate * 60 / this.tempo;
+    const offset = Math.round(track.firstBeat * input.sampleRate + start * spb);
+    const ratio = 1 + drift.size / DRIFT_BEATS;
+    if (this.slices.has(drift)) return;
+    this.slices.set(drift, null);
+    try {
+      const piece = c.createBuffer(input.numberOfChannels, Math.ceil((DRIFT_BEATS + 4) * spb), input.sampleRate);
+      for (let i = 0; i < input.numberOfChannels; i++) {
+        input.copyFromChannel(piece.getChannelData(i), i, offset);
+      }
+      const buffer = await stretchTempo(c, piece, ratio, this.loading.signal, 0, this.tempo);
+      this.slices.set(drift, { buffer, start });
+      // A forced slip can begin before the excerpt finishes rendering.
+      if (this.mix.running && this.mix.fader?.drifts.includes(drift) && drift.started && !drift.ended) {
+        this.spawn(this.mix.cue.to);
+      }
+    } catch (error) {
+      // On disposal or memory pressure keep the uninterrupted deck. The
+      // end-of-slip seek below still reconciles its position with the grid.
+      if (!this.disposed) console.warn('DJ: slip preparation failed', error);
+    }
+  }
   spawn(id) {
     const context = this.context, now = this.now, old = this.voices[id], track = this.tracks[id], d = this.mix.decks[id];
     if (!track) return;
     const source = context.createBufferSource(), gain = context.createGain();
-    source.buffer = track.buffer; source.loop = true;
-    source.playbackRate.value = d.bpm / track.nativeBpm;
+    const b = beatAt(d, now);
+    const drift = this.masterTempo && d.bpm !== this.tempo && this.mix.fader?.drifts.find(x => x.started && !x.ended);
+    const slice = drift && this.slices.get(drift);
+    const offset = slice && (b - slice.start) * 60 / d.bpm;
+    const useSlip = slice && offset >= 0 && offset < slice.buffer.duration;
+    source.buffer = useSlip ? slice.buffer : track.buffer;
+    source.loop = !useSlip;
+    source.playbackRate.value = this.masterTempo ? 1 : d.bpm / track.nativeBpm;
     // Automatic low cut (bass swap) tied to the crossfader; skipped when the context has no filters.
     const filter = context.createBiquadFilter ? context.createBiquadFilter() : null;
     if (filter) { filter.type = 'lowshelf'; filter.frequency.value = 220; this.setBass(filter.gain, id, true); source.connect(filter); filter.connect(gain); }
@@ -313,11 +387,13 @@ export class DJAudio {
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(gains(this.mix.mix)[id] * 10 ** ((track.trimDb || 0) / 20), now + .008);
     const first = track.firstBeat || 0;
-    source.loopStart = first; source.loopEnd = first + track.beats * 60 / track.nativeBpm;
-    const b = beatAt(d, now);
+    if (!useSlip) {
+      source.loopStart = first; source.loopEnd = first + track.beats * 60 / track.nativeBpm;
+    }
     // A ▶ pressed a little early is held for the entry line (予約, #2456 §4): beat 0 is still ahead, so start the source when it comes
     // (counted from now, so a pause and resume while it waits still lands on the line).
-    if (b < 0) source.start(now - b * 60 / d.bpm, first); else source.start(now, first + mod(b, track.beats) * 60 / track.nativeBpm);
+    if (useSlip) source.start(now, offset);
+    else if (b < 0) source.start(now - b * 60 / d.bpm, first); else source.start(now, first + mod(b, track.beats) * 60 / track.nativeBpm);
     if (old) {
       this.retiring.add(old); old.gain.gain.cancelScheduledValues(now);
       old.gain.gain.setValueAtTime(old.gain.gain.value, now); old.gain.gain.linearRampToValueAtTime(0, now + .008);
@@ -441,10 +517,11 @@ export class DJAudio {
     const c = this.context, now = this.now, master = this.mix.decks[this.mix.master];
     // Measure phase only after decoding. Catch the next beat if it is close,
     // otherwise start immediately at the same fraction of a beat as the deck.
-    const beat = 60 / master.bpm, rate = master.bpm / cfg.bpm;
+    const bufferBpm = this.masterTempo ? this.tempo : cfg.bpm;
+    const beat = 60 / master.bpm, rate = master.bpm / bufferBpm;
     const phase = mod(beatAt(master, now), 1), wait = (1 - phase) * beat;
     const start = wait <= .12 ? now + wait : now;
-    if (wait > .12) offset += phase * 60 / cfg.bpm;
+    if (wait > .12) offset += phase * 60 / bufferBpm;
     const duration = Math.min(len, (buffer.duration - offset) / rate);
     if (!(duration > .2)) return false;
     const source = c.createBufferSource(), gain = c.createGain();
@@ -474,7 +551,17 @@ export class DJAudio {
     this.stopVoice(v, now < v.start ? now : now + .04);
     this.setVolume(this.volume);
   }
-  applyRate(id) { const t = this.tracks[id]; if (t) this.voices[id]?.source.playbackRate.setValueAtTime(this.mix.decks[id].bpm / t.nativeBpm, this.now); }
+  applyRate(id) {
+    const t = this.tracks[id];
+    if (!t || !this.voices[id]) return;
+    if (!this.masterTempo) {
+      this.voices[id].source.playbackRate.setValueAtTime(this.mix.decks[id].bpm / t.nativeBpm, this.now);
+      return;
+    }
+    const drift = this.mix.fader?.drifts.find(d => d.started && !d.ended);
+    if (drift && !this.slices.get(drift)) this.prepareSlip(t, drift);
+    else this.spawn(id);
+  }
   async play(id) { return this.start(id); }
   /** 選曲: load the picked candidate on the empty deck (see model chooseTrack). */
   choose(index) {

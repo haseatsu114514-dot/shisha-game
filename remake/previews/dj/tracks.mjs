@@ -3,7 +3,7 @@ import { NEW_TRACKS, NEW_OVERVIEWS } from './records.mjs';
 export const artUrl = key => `./sleeves/${key}.svg`;
 
 // CC0 recordings edited into 32-bar loops. The 50 ms of preroll and 100 ms tail
-// are handles outside the loop. Each track ID also names a sleeve and clip.
+// are handles outside the loop. EDM originals use a score for both the loop and its clip.
 export const TRACKS = {
  funkyHouse: {file:'funkyHouse.mp3',title:'Funky House',genre:'House',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
  sewerNightclub: {file:'sewerNightclub.mp3',title:'Sewer Nightclub',genre:'House',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
@@ -25,8 +25,11 @@ export const TRACKS = {
  ...NEW_TRACKS
 };
 
-// The brief is independent of the playing difficulty. Slots 1 and 2 are the
-// suggested opening pair. Energy targets are on the same 1–5 scale as TRACKS.
+// Starting pair and later picks use the same crate. Keep the catalogue order
+// so that switching courses never reshuffles records within a genre.
+export const courseTracks = party => Object.keys(TRACKS).filter(key => party.genres.includes(TRACKS[key].genre));
+
+// Slots 1 and 2 are the suggested opening pair. Energy targets use the same 1–5 scale as TRACKS.
 export const PARTIES = [
  {name:'夕暮れのテラス', genres:['House','Disco'], tracks:['funkyHouse','sewerNightclub'],
   wish:'一度ゆるめて、最後は踊れる曲で', arc:{3:[3,2,4],4:[3,2,3,4],5:[3,2,3,3,4]}},
@@ -34,6 +37,8 @@ export const PARTIES = [
   wish:'最初から飛ばして、最後にもう一度ピークを', arc:{3:[5,3,5],4:[5,3,4,5],5:[5,3,4,4,5]}},
  {name:'夜明けのアフター', genres:['Synthwave','Breaks'], tracks:['shenzhen','sideStreet'],
   wish:'夜の熱を残して、静かに朝を迎えたい', arc:{3:[4,3,2],4:[4,3,3,2],5:[4,3,4,3,2]}},
+ {id:'festival',name:'夏フェス', genres:['EDM','House'], tracks:['coastLight','highWire'],
+  wish:'メロディから入って、最後のドロップで跳ねたい', arc:{3:[3,4,5],4:[3,4,3,5],5:[3,4,2,3,5]}},
 ];
 // A SET opens with a default or hand-picked pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
 // transition the player picks each next track from two candidates (選曲, DJS17). Every track arrives at the playing track's tempo

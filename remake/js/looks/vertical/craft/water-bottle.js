@@ -4,9 +4,12 @@ import { CUSTOM_STANDS } from "../../../core/rules.js";
 
 const profiles = {
   pro: {
-    mouth: 62, radius: 80, top: 226,
-    half: [[49,71], [49,118], [56,144], [56,175], [69,211], [110,269], [130,316], [142,371],
-      [146,440], [157,514], [171,550], [181,578], [190,605], [192,632], [167,646], [115,655], [47,661]],
+    // 銀台は肉厚の底と黒い飾り帯の上で水が止まる。
+    mouth: 63, radius: 80, top: 237, visibleBase: 630,
+    half: [[52,72], [52,186], [55,229], [57,252], [61,271], [69,289], [80,307], [102,332],
+      [119,353], [130,370], [137,388], [141,408], [143,432], [145,477], [147,502], [151,522],
+      [156,537], [163,552], [171,566], [179,576], [187,588], [191,596], [177,604], [136,618],
+      [81,628], [30,632]],
   },
   tabletop: {
     mouth: 360, radius: 93, top: 401,
@@ -33,14 +36,14 @@ const profiles = {
 export function waterBottle(model) {
   const profile = profiles[CUSTOM_STANDS.includes(model) ? "stand_custom" : model];
   if (!profile) return null;
-  const { half, mouth, radius, top } = profile;
+  const { half, mouth, radius, top, visibleBase = 655 } = profile;
   const [width, y] = half.reduce((a, b) => a[0] > b[0] ? a : b);
   const left = half.map(([r, y]) => `${270 - r} ${y}`);
   const right = half.map(([r, y]) => `${270 + r} ${y}`).reverse();
   // ガラス・水の切り抜き・排水口の回転軸を揃える。床に近い卓上台は下側を支える。
   return {
     inner: "M" + [...left, ...right].join(" L") + "Z",
-    belly: [270 + width, y], top, base: 661, visibleBase: 655, rim: half[0][1], spill: [270 + radius, mouth],
+    belly: [270 + width, y], top, base: half.at(-1)[1], visibleBase, rim: half[0][1], spill: [270 + radius, mouth],
     pivot: model === "tabletop" ? [350, 520] : [412, 396], drain: 35,
   };
 }

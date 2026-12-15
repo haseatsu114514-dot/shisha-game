@@ -963,25 +963,76 @@
           "text": "……今日はもう、無理に見つけんでも、よいかの"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "はい。今はただ、サメちゃんの話を聞きたいです"
-        },
-        {
-          "speaker": "samechan",
-          "face": "smile",
-          "text": "なら、映画の話をしてよいか。店とは何の関係もない、うんと長い話じゃぞ"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "話が始まると、束ねたメモは、いつのまにか鞄へしまわれていた。俺の水が空くまで、彼女は一度も席を立たなかった。"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_samechan_quiet_seat_done",
+          "next_true": "side_by_side",
+          "next_false": "movie"
         },
         {
           "type": "remember",
           "memory_id": "samechan_notes"
         }
-      ]
+      ],
+      "branches": {
+        "side_by_side": [
+          {
+            "type": "choice",
+            "id": "samechan_rest_together",
+            "prompt": "休憩の過ごし方について聞かれている",
+            "choices": [
+              {
+                "text": "映画の話を聞く",
+                "next": "movie"
+              },
+              {
+                "text": "今日は静かに座る",
+                "next": "quiet"
+              }
+            ]
+          }
+        ],
+        "movie": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "はい。今はただ、サメちゃんの話を聞きたいです"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "なら、映画の話をしてよいか。店とは何の関係もない、うんと長い話じゃぞ"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "話し始めると、彼女はメモを鞄にしまった。俺の水が空くまで、一度も席を立たなかった。"
+          }
+        ],
+        "quiet": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "俺がうなずくと、サメちゃんは膝の上でコロちゃんを寝かせた。"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "しーっ。陛下はお休みじゃ"
+          },
+          {
+            "speaker": "samechan",
+            "face": "ventriloquism",
+            "text": "余は寝た。返事は要らぬ",
+            "voice": "korochan"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "水を飲み終える頃、コロちゃんの胸びれだけが小さく揺れた。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "samechan_shop_bond_question",

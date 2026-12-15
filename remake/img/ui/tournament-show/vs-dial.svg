@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" fill="none" stroke="#130f13">
-  <!-- 四つの分銅と秒針。盤面は透かし、背面の露光で白を出す。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" fill="none" stroke="#251527">
+  <!-- 四方に煙の渦と水泡を彫った盤。盤面は透かし、背面の露光で白を出す。 -->
   <defs>
     <g id="dial">
       <circle r="308" stroke-width="6"/>
@@ -12,30 +12,32 @@
       <circle r="458" stroke-width="27" stroke-dasharray="69 20.93" opacity=".6"/>
       <circle r="486" stroke-width="5"/>
     </g>
-    <g id="hand">
-      <path d="M0-36V-282M-4-94V-212M4-94V-212" stroke-width="3"/>
-      <path fill="#100f14" d="M0-290l6 16-6 7-6-7zM0-261l7 20-7 13-7-13zM0-184l8 12-8 10-8-10zM0-95l7 16-7 30-7-30z"/>
-      <path d="M-5-219l-8 10v51l-7 7 14 28m11-96 8 10v51l7 7-14 28" stroke-width="1.8"/>
-      <path d="M-23-109h46m-38 6h30M-28-243h56m-24 5h20"/>
+    <g id="bubble">
+      <circle r="15" stroke-width="4"/>
+      <path d="M-9 2Q-9-8 1-9" stroke-width="3" stroke-linecap="round"/>
     </g>
-    <g id="counter">
-      <path fill="#17151b" d="M0-58l8 32 30 3 11-6-6 9-26 2L40 0 8-15 4 42 0 133-4 42-8-15-40 0l23-18-26-2-6-9 11 6 30-3z"/>
-      <circle r="42" stroke-width="9"/><circle r="31" stroke-width="4"/>
-      <circle r="24" stroke-dasharray="3 3" stroke-width="4"/>
-      <circle r="15" stroke-width="6"/>
-      <path d="M-40 41L0 21l40 20M0 0l-54 48M0 0l54 48M-68 12H68M-69 64H69M-4 113L0 135l4-22" stroke-width="3"/>
-      <circle cx="-54" cy="48" r="5"/><circle cx="54" cy="48" r="5"/>
-      <path d="M-25 70H25m-44 4H8m-23 4H2m0 4h19M-16 93h30M-10 97h19"/>
-    </g>
-    <g id="quarter">
-      <use href="#hand" transform="rotate(45)"/>
-      <use href="#counter" y="-227"/>
-      <path d="M-60-268h20m69 5h39M-65-272h20m75 5h31M-18-115h36M-12-110H8" stroke-width="2"/>
-      <path d="M-84-266q-40 10-75 38M89-260q40 10 75 38" stroke-width="6" stroke-dasharray="2 3 7 2"/>
+    <g id="quarter" stroke-linecap="round">
+      <path d="M-97-273A290 290 0 0 1 97-273M-80-269A281 281 0 0 1 80-269" stroke-width="3"/>
+      <path d="M-58-270Q-105-243-73-198C-16-122 69-191 38-230C13-261-43-230-21-201
+        Q-12-190 2-199Q-17-193-14-215C-12-231 25-235 28-210
+        C32-178-26-162-60-206Q-87-244-58-270Z" fill="#251527"/>
+      <path d="M-70-267C-159-164 34-94 65-185C87-253-3-286-35-235" stroke-width="3"/>
+      <path d="M-85-207C-74-133 48-163 51-93C54-48-21-41-26-81
+        C-30-107 6-116 9-93Q3-107-10-96C-35-66 40-45 42-94
+        C44-147-86-127-85-207Z" fill="#251527"/>
+      <path d="M-50-147C-21-136 26-140 34-102M62-164C27-119-39-140-46-91" stroke-width="3"/>
+      <use href="#bubble" x="84" y="-234"/>
+      <use href="#bubble" x="-106" y="-162"/>
+      <use href="#bubble" transform="translate(79 -129) scale(.6)"/>
+      <use href="#bubble" transform="translate(-72 -126) scale(.48)"/>
+      <circle cx="102" cy="-200" r="5" fill="#251527"/>
+      <circle cx="-98" cy="-193" r="4" fill="#251527"/>
+      <path d="M92-153L150-246" stroke-dasharray="2 10" stroke-width="5"/>
     </g>
   </defs>
   <use href="#dial"/>
   <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
   <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
-  <circle r="31" stroke-width="13"/><circle r="17" stroke-width="3"/><path fill="#111" d="M-4 15L0-14l7 12z"/>
+  <circle r="38" stroke-width="8"/><circle r="28" stroke-width="3"/>
+  <use href="#bubble"/>
 </svg>

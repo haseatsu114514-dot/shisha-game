@@ -7306,5 +7306,736 @@
       "figtop": 61,
       "figbot": 1139
     }
+  },
+  {
+    "scenario": "regular-harbor",
+    "character": "sai",
+    "role_id": "fisher",
+    "file": "costumes/regular-harbor/sai_fisher.webp",
+    "box": [
+      388,
+      69,
+      588,
+      269
+    ],
+    "box_exact": [
+      388,
+      68.5,
+      588,
+      268.5
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 488,
+      "cy": 161.25,
+      "w": 92,
+      "eye_l": [
+        476,
+        146
+      ],
+      "eye_r": [
+        518,
+        159
+      ],
+      "eye_y": 152.5,
+      "cheeks": [
+        442,
+        534,
+        170
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "regular-mail",
+    "character": "sai",
+    "role_id": "keeper",
+    "file": "costumes/regular-mail/sai_keeper.webp",
+    "box": [
+      362,
+      91,
+      558,
+      287
+    ],
+    "box_exact": [
+      362.17,
+      91.33,
+      557.83,
+      286.98
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 460,
+      "cy": 181.25,
+      "w": 90,
+      "eye_l": [
+        450,
+        168
+      ],
+      "eye_r": [
+        491,
+        179
+      ],
+      "eye_y": 173.5,
+      "cheeks": [
+        415,
+        505,
+        189
+      ],
+      "figtop": 62,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "regular-mail",
+    "character": "sai",
+    "role_id": "child",
+    "file": "costumes/regular-mail/sai_child.webp",
+    "box": [
+      368,
+      99,
+      561,
+      292
+    ],
+    "box_exact": [
+      367.76,
+      98.74,
+      561.24,
+      292.22
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 464.5,
+      "cy": 187.5,
+      "w": 89,
+      "eye_l": [
+        453,
+        174
+      ],
+      "eye_r": [
+        495,
+        186
+      ],
+      "eye_y": 180,
+      "cheeks": [
+        420,
+        509,
+        195
+      ],
+      "figtop": 62,
+      "figbot": 1138
+    }
+  },
+  {
+    "scenario": "regular-mail",
+    "character": "sai",
+    "role_id": "painter",
+    "file": "costumes/regular-mail/sai_painter.webp",
+    "box": [
+      364,
+      88,
+      560,
+      284
+    ],
+    "box_exact": [
+      364.17,
+      88.33,
+      559.83,
+      283.98
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 462,
+      "cy": 178.75,
+      "w": 90,
+      "eye_l": [
+        451,
+        164
+      ],
+      "eye_r": [
+        493,
+        177
+      ],
+      "eye_y": 170.5,
+      "cheeks": [
+        417,
+        507,
+        187
+      ],
+      "figtop": 62,
+      "figbot": 1138
+    }
+  },
+  {
+    "scenario": "ordinary-cup",
+    "character": "hiyori",
+    "role_id": "fisher",
+    "file": "costumes/ordinary-cup/hiyori_fisher.webp",
+    "box": [
+      323,
+      141,
+      482,
+      300
+    ],
+    "box_exact": [
+      323.15,
+      141.35,
+      481.85,
+      300.04
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 402.5,
+      "cy": 215.3,
+      "w": 73,
+      "eye_l": [
+        375,
+        217
+      ],
+      "eye_r": [
+        417,
+        199
+      ],
+      "eye_y": 208,
+      "cheeks": [
+        366,
+        439,
+        226
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "leaf-mail",
+    "character": "tsumugi",
+    "role_id": "keeper",
+    "file": "costumes/leaf-mail/tsumugi_keeper.webp",
+    "box": [
+      343,
+      114,
+      536,
+      307
+    ],
+    "box_exact": [
+      342.76,
+      113.74,
+      536.24,
+      307.22
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 439.5,
+      "cy": 203.9,
+      "w": 89,
+      "eye_l": [
+        409,
+        202
+      ],
+      "eye_r": [
+        469,
+        188
+      ],
+      "eye_y": 195,
+      "cheeks": [
+        395,
+        484,
+        214
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "leaf-mail",
+    "character": "tsumugi",
+    "role_id": "child",
+    "file": "costumes/leaf-mail/tsumugi_child.webp",
+    "box": [
+      328,
+      152,
+      517,
+      341
+    ],
+    "box_exact": [
+      327.93,
+      151.57,
+      517.07,
+      340.7
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 422.5,
+      "cy": 239.7,
+      "w": 87,
+      "eye_l": [
+        392,
+        238
+      ],
+      "eye_r": [
+        451,
+        224
+      ],
+      "eye_y": 231,
+      "cheeks": [
+        379,
+        466,
+        249
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "leaf-mail",
+    "character": "tsumugi",
+    "role_id": "painter",
+    "file": "costumes/leaf-mail/tsumugi_painter.webp",
+    "box": [
+      348,
+      132,
+      534,
+      319
+    ],
+    "box_exact": [
+      347.52,
+      132.48,
+      534.48,
+      319.43
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 441,
+      "cy": 219.6,
+      "w": 86,
+      "eye_l": [
+        409,
+        218
+      ],
+      "eye_r": [
+        468,
+        204
+      ],
+      "eye_y": 211,
+      "cheeks": [
+        398,
+        484,
+        230
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "apple-thief",
+    "character": "adam",
+    "role_id": "thief",
+    "file": "costumes/apple-thief/adam_thief.webp",
+    "box": [
+      353,
+      104,
+      535,
+      287
+    ],
+    "box_exact": [
+      352.7,
+      104.3,
+      535.3,
+      286.91
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 444,
+      "cy": 189,
+      "w": 84,
+      "eye_l": [
+        421.7,
+        182.7
+      ],
+      "eye_r": [
+        463.7,
+        179.3
+      ],
+      "eye_y": 181,
+      "cheeks": [
+        402,
+        486,
+        197
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "apple-thief",
+    "character": "adam",
+    "role_id": "armand",
+    "file": "costumes/apple-thief/adam_armand.webp",
+    "box": [
+      336,
+      76,
+      522,
+      263
+    ],
+    "box_exact": [
+      335.52,
+      75.98,
+      522.48,
+      262.93
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 429,
+      "cy": 162.5,
+      "w": 86,
+      "eye_l": [
+        405.3,
+        157
+      ],
+      "eye_r": [
+        447.3,
+        152
+      ],
+      "eye_y": 154.5,
+      "cheeks": [
+        386,
+        472,
+        170.5
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "moonflower-encore",
+    "character": "kuraudo",
+    "role_id": "valerio",
+    "file": "costumes/moonflower-encore/rei_valerio.webp",
+    "box": [
+      367,
+      79,
+      545,
+      257
+    ],
+    "box_exact": [
+      366.87,
+      78.83,
+      545.13,
+      257.09
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 456,
+      "cy": 161.3,
+      "w": 82,
+      "eye_l": [
+        445.7,
+        146.7
+      ],
+      "eye_r": [
+        486.7,
+        160.7
+      ],
+      "eye_y": 153.7,
+      "cheeks": [
+        415,
+        497,
+        168.9
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "moonflower-encore",
+    "character": "kuraudo",
+    "role_id": "ghost",
+    "file": "costumes/moonflower-encore/rei_ghost.webp",
+    "box": [
+      374,
+      88,
+      552,
+      266
+    ],
+    "box_exact": [
+      373.87,
+      87.83,
+      552.13,
+      266.09
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 463,
+      "cy": 170.4,
+      "w": 82,
+      "eye_l": [
+        453.3,
+        155.7
+      ],
+      "eye_r": [
+        493,
+        169.7
+      ],
+      "eye_y": 162.7,
+      "cheeks": [
+        422,
+        504,
+        178.1
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "purikura-hero",
+    "character": "sai",
+    "role_id": "prisma",
+    "file": "costumes/purikura-hero/sai_prisma.webp",
+    "box": [
+      388,
+      109,
+      573,
+      294
+    ],
+    "box_exact": [
+      387.94,
+      108.82,
+      573.14,
+      294.01
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 480.54,
+      "cy": 195.34,
+      "w": 85.19,
+      "eye_l": [
+        464.16,
+        181.14
+      ],
+      "eye_r": [
+        506.75,
+        192.06
+      ],
+      "eye_y": 186.6,
+      "cheeks": [
+        437.94,
+        523.13,
+        205.17
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "purikura-hero",
+    "character": "sai",
+    "role_id": "golem",
+    "file": "costumes/purikura-hero/sai_golem.webp",
+    "box": [
+      384,
+      82,
+      573,
+      271
+    ],
+    "box_exact": [
+      384.39,
+      82.05,
+      572.95,
+      270.62
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 478.67,
+      "cy": 170.26,
+      "w": 86.74,
+      "eye_l": [
+        458.95,
+        159
+      ],
+      "eye_r": [
+        506.26,
+        163.51
+      ],
+      "eye_y": 161.25,
+      "cheeks": [
+        435.3,
+        522.03,
+        179.28
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "mist-kingdom",
+    "character": "sai",
+    "role_id": "mirute",
+    "file": "costumes/mist-kingdom/sai_mirute.webp",
+    "box": [
+      439,
+      90,
+      627,
+      279
+    ],
+    "box_exact": [
+      438.61,
+      90.22,
+      627.05,
+      278.65
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 532.83,
+      "cy": 178.25,
+      "w": 86.68,
+      "eye_l": [
+        516.16,
+        162.13
+      ],
+      "eye_r": [
+        560.61,
+        176.58
+      ],
+      "eye_y": 169.36,
+      "cheeks": [
+        489.49,
+        576.17,
+        185.47
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "mist-kingdom",
+    "character": "sai",
+    "role_id": "mina",
+    "file": "costumes/mist-kingdom/sai_mina.webp",
+    "box": [
+      395,
+      96,
+      575,
+      276
+    ],
+    "box_exact": [
+      395.02,
+      96.21,
+      575.28,
+      276.47
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 485.15,
+      "cy": 180.54,
+      "w": 82.92,
+      "eye_l": [
+        469.54,
+        165.46
+      ],
+      "eye_r": [
+        511.54,
+        178.38
+      ],
+      "eye_y": 171.92,
+      "cheeks": [
+        443.69,
+        526.62,
+        192.38
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
+  },
+  {
+    "scenario": "mist-kingdom",
+    "character": "sai",
+    "role_id": "messenger",
+    "file": "costumes/mist-kingdom/sai_messenger.webp",
+    "box": [
+      376,
+      98,
+      549,
+      271
+    ],
+    "box_exact": [
+      375.99,
+      98.37,
+      548.63,
+      271
+    ],
+    "src": [
+      896,
+      1200
+    ],
+    "face": {
+      "cx": 462.31,
+      "cy": 179.57,
+      "w": 79.41,
+      "eye_l": [
+        449.8,
+        164.34
+      ],
+      "eye_r": [
+        490.05,
+        177.39
+      ],
+      "eye_y": 170.87,
+      "cheeks": [
+        422.61,
+        502.02,
+        188.27
+      ],
+      "figtop": 61,
+      "figbot": 1139
+    }
   }
 ]

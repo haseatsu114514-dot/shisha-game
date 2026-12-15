@@ -2,7 +2,6 @@
 import { DB } from "../core/data.js";
 import { el } from "../core/util.js";
 import { flavorLeafStages } from "../craft/flavor-life.js";
-import { mixBowlPreview } from "../craft/art.js";
 import { steamTimeLabel } from "../craft/steam-time.js";
 import { mixView } from "../looks/vertical/craft/mix.js";
 import { leafSteamTarget } from "./leaf-heat.js";
@@ -26,7 +25,6 @@ export function installBlend(cs) {
   const create = mixView.create;
   mixView.create = kit => {
     const view = create(kit);
-    const vessel = view.pic.querySelector(".vtc-scale-vessel");
     const life = el("span.ab-life");
     view.pic.append(life);
     let grams = -1, advice = "";
@@ -38,16 +36,6 @@ export function installBlend(cs) {
         const total = Object.values(cs.mix).reduce((sum, g) => sum + g, 0);
         if (total === grams) return;
         grams = total;
-        // 元の縦画面は、空の器と詰め終わった器を0gで切り替える。
-        // 口の中だけ葉を重ねて、少しずつ山を広げる。器・葉の素材は本編と共用。
-        if (total > 0) {
-          if (vessel.childElementCount === 1) {
-            vessel.prepend(mixBowlPreview(cs, 0, 145));
-            vessel.lastElementChild.classList.add("ab-pile");
-          }
-          const radius = Math.sqrt(total / DB.equipById[cs.equip.bowl].capacity);
-          vessel.style.setProperty("--fill", String(radius));
-        }
         life.textContent = total < 12 ? "12〜20g" : "葉の耐久 ×" + leafProperties.lifeScale(total).toFixed(2);
         if (panel.querySelector(".reg-line:not(.ok)")?.textContent) {
           advice = "レモンを2g以上入れて、合計12〜20gにしよう。";

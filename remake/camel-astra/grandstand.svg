@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 240" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#593457"/><stop offset=".35" stop-color="#de5c56"/>
+      <stop offset=".68" stop-color="#ffa64c"/><stop offset="1" stop-color="#ffe68c"/>
+    </linearGradient>
+    <pattern id="seats" width="15" height="9" patternUnits="userSpaceOnUse">
+      <rect width="15" height="9" fill="#472038"/>
+      <path stroke="#994149" stroke-width="3" d="M1 2h3m3 4h2m3-4h4"/>
+      <path stroke="#f79054" stroke-width="2" d="M6 2h2m4 4h2"/>
+    </pattern>
+    <g id="palm" fill="#392039">
+      <path d="M-7 67Q6 30 0 0Q10 24 1 67Z"/>
+      <path id="frond" d="M0 0Q-18-18-35 1L-26-3L-28 0L-18-5L-20-2L-12-4Z"/>
+      <use href="#frond" transform="rotate(-38) scale(.86 1)"/>
+      <use href="#frond" transform="rotate(41) scale(.82 .8)"/>
+      <use href="#frond" transform="scale(-1 1) rotate(-42)"/>
+      <use href="#frond" transform="scale(-.9 .8) rotate(8)"/>
+      <use href="#frond" transform="scale(-.65 .85) rotate(49)"/>
+      <use href="#frond" transform="rotate(-76) scale(.65 .88)"/>
+    </g>
+    <g id="flagline">
+      <path fill="none" stroke="#52223c" stroke-width="2" d="M-3 8Q39 42 118 43"/>
+      <path fill="#ffdc8e" d="M3 13L16 21L3 33ZM52 34L66 37L55 54ZM99 42L111 43L104 57Z"/>
+      <path fill="#b42341" d="M19 22L33 28L20 42ZM69 38L82 40L74 54Z"/>
+      <path fill="#275563" d="M36 29L49 33L37 47ZM85 40L96 42L89 57Z"/>
+    </g>
+    <g id="stand">
+      <path fill="#65293c" d="M0 176L137 201V216H0Z"/>
+      <path fill="url(#seats)" d="M0 183L127 204V216H0Z"/>
+      <path fill="#331831" d="M0 156L110 191L103 194L0 171ZM8 171H13V210H8ZM51 182H55V210H51Z"/>
+      <path fill="#ffc077" d="M0 156L110 191L101 190L0 159Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H390V240H0Z"/>
+  <circle fill="#ffcf66" cx="338" cy="139" r="43"/>
+  <circle fill="#fff2a5" cx="338" cy="139" r="35"/>
+  <path fill="#ffad66" d="M0 99L76 107L25 106L48 111L0 108ZM390 78L318 87L390 82ZM390 118L354 123H390ZM390 136L309 140L390 139Z"/>
+  <path fill="#ffdc8e" d="M0 126L53 130L0 129ZM0 135L86 139H0ZM390 151L327 155H390Z"/>
+  <path fill="#ad4844" d="M0 154L24 151L70 158L108 148H290L318 158L356 151L390 159V190H0Z"/>
+  <path fill="#85324a" d="M0 167Q37 144 86 175L156 152H296Q343 176 390 158V208H0Z"/>
+  <path fill="#702b46" d="M285 186V153H319V164H324V145H327V136L331 129L335 136V166H340V151H348V160H352V142L356 138V126H358L360 102L362 126H364V136L367 140V155H372V149L380 142V171H390V189Z"/>
+  <path fill="#fca359" d="M330 138H331V161H330ZM358 126H359V159H358ZM375 151H377V158H375Z"/>
+  <use href="#palm" transform="translate(53 136) scale(.77)"/>
+  <use href="#palm" transform="translate(86 155) scale(-.5 .54)"/>
+  <use href="#palm" transform="translate(327 161) scale(-.49 .5)"/>
+  <use href="#palm" transform="translate(383 112) scale(1.12) rotate(7)"/>
+  <use href="#stand"/>
+  <use href="#stand" transform="translate(390 0) scale(-1 1)"/>
+  <path fill="#311731" d="M0 206H390V240H0Z"/>
+  <path fill="#d66d40" d="M0 215H390V235H0Z"/>
+  <path stroke="#84353b" stroke-width="2" d="M0 222H137M265 224H390M46 229H187M210 219H271"/>
+  <path stroke="#ffcf80" stroke-width="3" d="M0 211H390M28 211V224M88 211V224M148 211V224M242 211V224M302 211V224M362 211V224"/>
+  <use href="#flagline"/>
+  <use href="#flagline" transform="translate(390 0) scale(-1 1)"/>
+</svg>

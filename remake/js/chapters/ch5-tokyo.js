@@ -132,7 +132,7 @@ export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.filter(entry => entr
 
 export const inTokyo = (value = state) => value?.flags?._ch2_region === TOKYO;
 const REST_SCENES = ["ch5_tokyo_attic_rest", "ch5_tokyo_attic_rest_b", "ch5_tokyo_attic_rest_c"];
-const SCENES = TOKYO_SPOTS.flatMap(entry => entry.talks || []).concat(["ch5_tokyo_van_first", "ch5_tokyo_go", "ch5_tokyo_back", "ch5_tokyo_arrival", "ch5_tokyo_park_day", ...REST_SCENES,
+const SCENES = TOKYO_SPOTS.flatMap(entry => entry.talks || []).concat(["ch5_tokyo_van_first", "ch5_tokyo_go", "ch5_tokyo_back", "ch5_tokyo_arrival", "ch5_tokyo_breakfast", "ch5_tokyo_park_day", ...REST_SCENES,
   "ch5_tokyo_gym_day", "ch5_tokyo_gym_night", "ch5_ayatori_bond_finale", "ch5_steve_bond_finale", "ch5_volk_bond_finale", ...MASHIRO_TALKS]);
 // てつこのお世話は第3章の続き（通うほど懐いていく。回数も第3章と同じ記録。ch3-outing-progress.js の stages・loop）
 const TETSUKO = TOKYO_OUTINGS.find(outing => outing.id === "tetsuko");
@@ -452,7 +452,21 @@ export async function welcomeToTokyo(owner) {
   if (state !== owner || !DB.dialogues[id]?.lines?.length) return;
   if (await read(id, "bg_mukai_shop", owner, "night")) {
     owner.flags[ATTIC_FLAG] = true;
+    if (owner.flags._ch3_read_ch3_mukai_after_tournament) owner.flags._ch5_tokyo_breakfast_day = owner.day + 1;
     markMet("mukai_master");
+    save();
+  }
+}
+
+/** 初めて屋根裏を借りた翌朝。第3章でムカイさんと皿の話をした時だけ、地図を開く前に一緒に食べる。 */
+export async function tokyoBreakfast() {
+  const owner = state;
+  if (!inTokyo(owner) || owner.slot !== 0 || owner.flags._ch5_tokyo_breakfast_day !== owner.day) return;
+  const id = "ch5_tokyo_breakfast";
+  if (!DB.dialogues[id]?.lines?.length) await preloadTokyoScenes(owner);
+  if (state !== owner || !DB.dialogues[id]?.lines?.length) return;
+  if (await read(id, "bg_mukai_shop", owner, "day")) {
+    delete owner.flags._ch5_tokyo_breakfast_day;
     save();
   }
 }

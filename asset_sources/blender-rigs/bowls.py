@@ -4,7 +4,7 @@ and bowl-silicone-black-01. Straight and phunnel pairs share their outer profile
 人物　なし
 場面　完成品を提供するときのハガル。内側はヒーマネで隠れる
 台　　render.py の各機種。皿から1.4 cmのパッキン上に脚が乗る
-HMD　 heat.py の各モデルが共通の口縁に載る。リッドのみ口を覆う
+HMD　 heat.py の各モデルが口縁に載る。80beatは脚の分だけ口縁が高い。リッドのみ口を覆う
 炭　　選択したヒーマネの内側に入る。ハガルには直接置かない
 ホース 台の右側面から奥を経て手前のハンドルまで1本
 吸い口 チップなし
@@ -14,6 +14,10 @@ from itertools import pairwise
 from math import cos, pi, sin, tau
 
 from render import cable, finish, lathe, mesh, rgb, rim
+
+# Extra length of the narrow stem in cm. Mirror in serve.js for the two
+# separately rendered HMD layers. No change to the seat, cup or tobacco volume.
+STEM_RISE = {"hagal_80beat": .7}
 
 # Wheel profiles, bottom to top (height, radius). The adapter and the raised lip
 # are common to all the finishes, including the slim sizes of the two lids.
@@ -62,12 +66,86 @@ COLORS = {
     "nightside_premier_hagal": "090718 191127 342451 131731 0a0e18 1d2843 090919 191839 37204f 0a1734 0a0513",
     "kumogama_phunnel": "45231b 946c4b 5a4436 396959 6a9972 9ec993 365744 153f36 537851 dce6aa 385243",
     "hagal_80beat": "221020 693768 ab79a7 3d2440 2c1637 481c43 2c1630 723351 743a69 b891a4 302732",
-    "silicone_bowl": "0b0a0d 16171d 26232d 212027 212026 24232a 18161c 27262b 19181e 2d2c35 0b0b0d",
+    "silicone_bowl": "0b0a0d 1c1a1e 36343a 2c2a2e 27252b 2d2c31 1c1c21 363336 272628 3a383d 0b0b0d",
     "frost_silicone": "13314e 236493 489fb6 80d4df 378aba 277cab 21516b 367ca1 81cbdd adf3f7 103755",
     "suyaki_hagal": "44190a 9a3b16 cb652c d98347 c36936 b35223 7d3415 c9652e e79058 b9471c 542014",
     "rokuro": "4c3224 955133 294359 186085 152f49 105078 1b6091 13344e 226c93 5ea6ab 3b2020",
     "rokuro_phunnel": "472a1e a7704e 84bec7 143964 0f456d 196793 0c2f55 255983 2096a0 91e0dc 4c2725",
 }
+
+# Keep the satin finish independent of the amount of visible residue.
+WEAR = .30
+
+
+def weather(mat, color=None, *, porous=False):
+    """Leave a broken smoke line across the lip and horizontal scuffs from wiping."""
+    tree = mat.node_tree
+    link = tree.links.new
+    bs = tree.nodes["Principled BSDF"]
+    bs.location = (900, 150)
+    tree.nodes["Material Output"].location = (1250, 150)
+    bs.inputs["Coat Weight"].default_value = 0 if porous else .055
+    bs.inputs["Coat Roughness"].default_value = .46
+    bs.inputs["Specular IOR Level"].default_value = .28 if porous else .36
+
+    def node(tag, x, y):
+        n = tree.nodes.new("ShaderNode" + tag)
+        n.location = (x, y)
+        return n
+
+    def remap(value, x, y, lo, hi, start, end):
+        m = node("MapRange", x, y)
+        link(value, m.inputs[0])
+        for i, v in enumerate((lo, hi, start, end), 1):
+            m.inputs[i].default_value = v
+        return m.outputs[0]
+
+    # All the inlays, bands and the foot use the same local origin (cm).
+    # This keeps the scorch continuous across seams, even in an assembled rig.
+    local = node("TexCoord", -1250, 950).outputs["Object"]
+    z = node("SeparateXYZ", -990, 1140)
+    link(local, z.inputs[0])
+    soot = node("TexNoise", -990, 930)
+    soot.inputs["Scale"].default_value = 1.65
+    soot.inputs["Detail"].default_value = 5
+    soot.inputs["Roughness"].default_value = .7
+    link(local, soot.inputs[0])
+    stain = node("Math", -730, 1090)
+    stain.operation = "MULTIPLY_ADD"
+    link(soot.outputs[0], stain.inputs[0])
+    stain.inputs[1].default_value = 4
+    link(z.outputs["Z"], stain.inputs[2])
+    scorch = remap(stain.outputs[0], -500, 1120, 9.86, 11.25, 0, .9 * WEAR)
+    streak = node("VectorMath", -710, 820)
+    streak.operation = "MULTIPLY"
+    streak.inputs[1].default_value = (.8, .8, 5.2)
+    link(local, streak.inputs[0])
+    rub = node("TexNoise", -470, 780)
+    rub.inputs["Scale"].default_value = 4
+    rub.inputs["Detail"].default_value = 2
+    link(streak.outputs[0], rub.inputs[0])
+    metallic = bs.inputs["Metallic"].default_value > .5
+    rough = bs.inputs["Roughness"].default_value
+    link(remap(rub.outputs[0], 470, -100, .24, .72, rough - .06, rough + .1), bs.inputs["Roughness"])
+
+    marks = node("MixRGB", 205, 530)
+    marks.blend_type = "MULTIPLY"
+    link(remap(rub.outputs[0], -220, 730, .28, .55, (.88 if metallic else .58) * WEAR, 0), marks.inputs[0])
+    if color is None:
+        marks.inputs[1].default_value = bs.inputs["Base Color"].default_value
+    else:
+        link(color, marks.inputs[1])
+    marks.inputs[2].default_value = rgb("754525")
+    edge = node("MixRGB", 490, 570)
+    link(scorch, edge.inputs[0])
+    link(marks.outputs[0], edge.inputs[1])
+    edge.inputs[2].default_value = rgb("2a1b15")
+    link(edge.outputs[0], bs.inputs["Base Color"])
+    return mat
+
+
+def worn_trim(tag, tone, metal=0, rough=.52):
+    return weather(finish(tag, tone, metal, rough), porous=rough >= .65)
 
 
 def surface(kind):
@@ -75,11 +153,9 @@ def surface(kind):
     silicone = "silicone" in kind
     bare = kind == "suyaki_hagal"
     palette = COLORS[kind].split()
-    mat = finish("Fired finish · " + kind, palette[3], 0, .61 if bare else .49 if silicone else .25)
+    mat = finish("Fired finish · " + kind, palette[3], 0, .77 if bare else .65 if silicone else .48)
     tree = mat.node_tree
     bs = tree.nodes["Principled BSDF"]
-    bs.inputs["Coat Weight"].default_value = .015 if bare or silicone else .38
-    bs.inputs["Coat Roughness"].default_value = .23
 
     def node(tag, x, y):
         n = tree.nodes.new("ShaderNode" + tag)
@@ -117,30 +193,38 @@ def surface(kind):
     link(level.outputs[0], tint.inputs[0])
     speck = node("TexNoise", -835, -290)
     link(uv, speck.inputs[0])
-    speck.inputs["Scale"].default_value = 118 if silicone else 82
+    speck.inputs["Scale"].default_value = 42 if silicone else 45
     speck.inputs["Detail"].default_value = 2
     rough = node("Bump", -288, -340)
-    rough.inputs["Strength"].default_value = .39 if bare else .15
-    rough.inputs["Distance"].default_value = .042 if bare else .016
+    rough.inputs["Strength"].default_value = .43 if bare else .19
+    rough.inputs["Distance"].default_value = .056 if bare else .028
     link(speck.outputs["Fac"], rough.inputs["Height"])
     link(rough.outputs[0], bs.inputs["Normal"])
     flecks = node("ValToRGB", -575, -205)
-    flecks.color_ramp.elements[0].position = .264
+    flecks.color_ramp.elements[0].position = .279
     flecks.color_ramp.elements[0].color = rgb("38261c" if bare else "25323d")
-    flecks.color_ramp.elements[1].position = .35
+    flecks.color_ramp.elements[1].position = .408
     link(speck.outputs["Fac"], flecks.inputs[0])
     mix = node("MixRGB", -80, 228)
-    mix.blend_type = "MULTIPLY"
-    mix.inputs[0].default_value = .14 if silicone else .74
+    # Pale ash gathers in the grain of black rubber and dark glazes.
+    if kind in {"silicone_bowl", "obsidian_straight", "nightside_premier_hagal"}:
+        flecks.color_ramp.elements[0].color = rgb("9e917e")
+        flecks.color_ramp.elements[1].color = rgb("000000")
+        mix.blend_type = "ADD"
+        mix.inputs[0].default_value = (.39 if silicone else .26) * WEAR
+    else:
+        mix.blend_type = "MULTIPLY"
+        mix.inputs[0].default_value = (.61 if silicone else .83) * WEAR
     link(tint.outputs[0], mix.inputs[1])
     link(flecks.outputs[0], mix.inputs[2])
-    link(mix.outputs[0], bs.inputs["Base Color"])
-    return mat
+    return weather(mat, mix.outputs[0], porous=bare or silicone)
 
 
 def bowl(name):
     """Wheel throw the cup, then add the slip, inset bands and hand-painted details."""
-    profile = BOWLS[name]
+    # Narrow the shoulder and lip to fit a standard 8 cm lid. Keep the leg
+    # and grommet unchanged. The slipwork follows this same turned profile.
+    profile = [(z, r - .22 * max(0, r - 2.5)) for z, r in BOWLS[name]]
     kind = name
     if name.startswith("rokuro_"):
         kind = "rokuro_phunnel" if name.endswith("_phunnel") else "rokuro"
@@ -157,8 +241,15 @@ def bowl(name):
         inner += [(7.45, .01), (6.92, .01)]
     else:
         inner += [(7.46, 1.59), (7.55, 1.21), (8.68, .94), (8.76, .83), (8.72, .64)]
-    cup = lathe("Thrown bowl", outer + inner + [(6.84, .72), (3.88, .87), (1.52, 1.32),
-                                                (1.4, 1.39), outer[0]], body, n=144)
+    # Lengthen only the narrow waist, including its bore. All the rings
+    # above the waist move together, retaining their original thickness.
+    rise = STEM_RISE.get(name, 0)
+
+    def raised_height(z):
+        return z + rise * max(0, min(1, (z - 2.4) / (4.55 - 2.4)))
+
+    section = outer + inner + [(6.84, .72), (3.88, .87), (1.52, 1.32), (1.4, 1.39), outer[0]]
+    cup = lathe("Thrown bowl", [(raised_height(z), r) for z, r in section], body, n=144)
 
     def radius(z):
         for (a, r), (b, s) in pairwise(outer):
@@ -172,11 +263,12 @@ def bowl(name):
 
     def trim(material, *rows):
         for z, size in rows:
-            rim(z, radius(z) - size * .17, size, material)
+            rim(raised_height(z), radius(z) - size * .17, size, material)
 
     def fluted(count, amount, twist=0):
         for v in cup.data.vertices:
-            x, y, z = v.co
+            x, y = v.co.xy
+            z = section[v.index // 144][0]
             if 1.95 < z < 6.26 and x * x + y * y > 2:
                 a = -pi + tau * (v.index % 144) / 144
                 factor = 1 + amount * cos(count * a + twist * z) * min(1, z - 1.95, 6.26 - z)
@@ -200,9 +292,7 @@ def bowl(name):
         cable("Slip trail", wire, size, mat, loop=True)
 
     def satin(tag, tone):
-        mat = finish(tag, tone, 0, .61)
-        mat.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .02
-        return mat
+        return worn_trim(tag, tone, rough=.72)
 
     if "silicone" in name:
         frost = kind == "frost_silicone"
@@ -229,7 +319,7 @@ def bowl(name):
 
     if kind.startswith("rokuro"):
         oxide = satin("Clay edge", "a76243")
-        blue = finish("Blue slip", "9bd6de" if kind.endswith("phunnel") else "265579")
+        blue = worn_trim("Blue slip", "9bd6de" if kind.endswith("phunnel") else "265579")
         trim(oxide, (1.75, .079), (8.88, .063))
         trim(blue, (2.06, .046), (7.98, .078), (8.54, .084))
         for i in range(3):
@@ -238,11 +328,11 @@ def bowl(name):
             scroll(blue, 7.5, 8, .235, .05)
         return
 
-    gold = finish("Honey gold", "ffbf59", .78, .26)
-    platinum = finish("Pale gold", "ffe9b1", .66, .2)
+    gold = worn_trim("Honey gold", "ffbf59", .65, .49)
+    platinum = worn_trim("Pale gold", "ffe9b1", .56, .45)
     trim(gold, (1.77, .074), (2.11, .05), (8.79, .059))
     if name == "moon_phunnel":
-        cobalt = finish("Cobalt liner", "103768", .15, .25)
+        cobalt = worn_trim("Cobalt liner", "103768", .08, .52)
         trim(gold, (5.47, .088), (7.15, .07), (8.19, .047))
         trim(cobalt, (2.25, .048), (5.32, .05), (7.44, .066))
         # The waxing crescent and its fine outline follow the curvature of the foot.
@@ -271,7 +361,7 @@ def bowl(name):
             jewel("Star", tau * i / 14, 7.72, .34, .36, platinum)
     elif name == "obsidian_straight":
         fluted(16, .074, 0)
-        copper = finish("Copper foil", "bc603b", .76, .27)
+        copper = worn_trim("Copper foil", "bc603b", .62, .5)
         trim(copper, (5.79, .075), (7.01, .103), (8.21, .058))
         for i in range(15):
             jewel("Flint", tau * i / 15, 7.64, .45, .42, gold)
@@ -285,6 +375,6 @@ def bowl(name):
         for i in range(3):
             scroll(platinum, 7.68 + i * .184, 6, .14, .039, .58 * i)
     else:
-        lilac = finish("Lilac slip", "cba1ce", 0, .27)
+        lilac = worn_trim("Lilac slip", "cba1ce", 0, .49)
         trim(lilac, (2.31, .055), (7.71, .073), (8.12, .053))
         fluted(12, .043)

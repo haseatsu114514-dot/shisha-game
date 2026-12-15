@@ -3234,6 +3234,8 @@ html:root body.reduce-shake .trpg-root .trpg-roll-show :is(.trpg-rs-lines, .trpg
 html:root .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] :is(.trpg-die, .trpg-die-body, .trpg-d20-value, .trpg-reroll-stamp, .trpg-dice-total, .trpg-dice-total > strong, .trpg-dice-grade, .trpg-dice-near, .trpg-roll-special, .trpg-roll-reward, .trpg-dice-row, .trpg-roll-gauge-mark) {
   animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; transition-delay: 0s !important;
 }
+/* 評価の行は卓の横幅いっぱい。短縮しても判子の最初のコマ（2.1倍）が横にはみ出すので、劇場で見せた後は等倍で置く。 */
+html:root .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] .trpg-dice-total .trpg-dice-grade { animation: none; }
 /* スマホ軽量化（data-density="phone" の時だけ。PC の見た目は変えない）:
    iPhone では演出の山場で描画が限界を超えてページごと落ちることがあるため、一番重い描画だけを軽い形に置き換える。
    ・ファンブルの全面 backdrop-filter（画面全体の再描画）を外す。地の色づけは残る。

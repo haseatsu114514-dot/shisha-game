@@ -1956,9 +1956,14 @@
           "text": "会場がざわめく。「黙った」「本物の一台の時だけ、って噂の……」と声が上がった。"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "パッキーがマイクを口元に戻した。"
+        },
+        {
           "speaker": "pakki",
           "face": "smile",
-          "text": "……失礼しましたッ！ さあ、気を取り直して参りましょう！ ぷぷぷっ！"
+          "text": "ただいまの沈黙も、実況ですッ！"
         },
         {
           "speaker": "",
@@ -2008,7 +2013,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "差し出された手を、強く握った。王煙楼とシェイクの台からも、まだ煙が立っていた。"
+          "text": "なるの右手が、地元のロビーで見た時と同じように震えていた。今度は、俺から握った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……なる。俺、勝ったよ"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "知ってるよ。俺が負けたんだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "痛いくらい、握り返された。王煙楼とシェイクの台からも、まだ煙が立っていた。"
         },
         {
           "type": "hide_cg"
@@ -2167,6 +2187,26 @@
           "speaker": "master_hookah",
           "face": "laugh",
           "text": "弟子が挑むと言うなら、私も古いレシピを一つ書き直そう"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼はもうノートを開いて、シェイクの隣に立っていた。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "さっきの二口目。私にも教えてくれ"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "surprise",
+          "text": "先生、今ですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "今がいちばん、悔しいからね"
         },
         {
           "speaker": "",
@@ -3663,6 +3703,36 @@
           "text": "二人ともです"
         },
         {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "……で、次はどこの駅前に出すつもりだったんだ"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "そこからか"
+        },
+        {
+          "speaker": "sumi",
+          "face": "serious",
+          "text": "俺が聞かなかったとこからだ。悪かったな"
+        },
+        {
+          "speaker": "sensu",
+          "face": "normal",
+          "text": "一軒ずつ話したら、また終電を逃すぞ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんが、自分の椅子を千須の隣に引き寄せた。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "お前が終電を逃すと、俺にはいいことがあるんだよ"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ドアを閉める前に、千須の笑い声が聞こえた。いつもの低い声が、少しだけ裏返っていた。"
@@ -3824,6 +3894,36 @@
           "speaker": "",
           "face": "",
           "text": "俺の一台を、なるが吸う。ノートの新しいページに、短く何か書いた。"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "なあ。次の大会でお前に勝ったら、俺、誰に自慢すりゃいいんだろうな"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "真っ先に言いたいの、お前なんだよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺に言えよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるが、ノートから顔を上げた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "俺、ちゃんと悔しがるから"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "……じゃあ、目の前で言う。顔、見たいしな"
         },
         {
           "speaker": "naru",

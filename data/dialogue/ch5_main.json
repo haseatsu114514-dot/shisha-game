@@ -1987,9 +1987,24 @@
           "text": "店を任せるのと、お前を閉じ込めるのは別だ"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "シフト表を開いて、来週の空欄を指さした。"
+        },
+        {
           "speaker": "hajime",
           "face": "smile",
-          "text": "……じゃあ、頼らせてもらいます"
+          "text": "スミさん。来週の昼、シフト入れます？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんは俺の顔をまじまじと見てから、自分の手帳を開いた。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "……給料は弾むんだろうな、店長"
         },
         {
           "speaker": "",
@@ -2293,6 +2308,16 @@
           "speaker": "sensu",
           "face": "normal",
           "text": "挑戦状の話は、聞いている"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "会長がシフト表を広げた。折り目のたびに、別の店の名前が出てきた。"
+        },
+        {
+          "speaker": "sensu",
+          "face": "thinking",
+          "text": "店は増やせた。私は、一人のままだ"
         },
         {
           "speaker": "sensu",
@@ -2836,6 +2861,11 @@
           "speaker": "",
           "face": "",
           "text": "試喫席で小さな咳。9000の指が、すぐに炭を一つ縁へずらした。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一拍遅れて、博士の右手が机の上を同じだけ滑った。指の間には、何もない。"
         },
         {
           "speaker": "shisha_9000",
@@ -3479,6 +3509,11 @@
         },
         {
           "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……私のいちばんいい日も、撮っておけばよかったな"
+        },
+        {
+          "speaker": "dr_charcoal",
           "face": "serious",
           "text": "君も、県大会の頃から……どうやって、また作れたんですか"
         },
@@ -3486,6 +3521,26 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "診てもらって、休んで。……人と、飯を食いました"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "博士。さっき、お客さんが咳をした時、炭をずらしましたよね"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……あれは、9000ですよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "二人ともです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士が自分の右手を見た。俺はトングの持ち手を、そちらへ向けた。"
         },
         {
           "speaker": "hajime",
@@ -3573,7 +3628,32 @@
         {
           "speaker": "",
           "face": "",
-          "text": "隣で、9000が二人の手元を見ていた。今日の一台も、記録に加わる。"
+          "text": "隣で、9000が二人の手元を見ていた。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……キューセン。今の一台、作り手は？"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "火浦理一、逢縁はじめ。以上、二名です"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……すみません。最初の一人だけ、もう一度"
+        },
+        {
+          "speaker": "shisha_9000",
+          "face": "normal",
+          "text": "作り手、火浦理一"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "smile",
+          "text": "……はい"
         },
         {
           "speaker": "shisha_9000",
@@ -3586,7 +3666,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "最後に、博士がホースを受け取った。長く吸って、ゆっくり吐く。"
+          "text": "博士はペンを胸ポケットに戻し、ホースを受け取った。長く吸って、ゆっくり吐く。"
         },
         {
           "type": "note",
@@ -3817,9 +3897,24 @@
           "text": "店を任せるのと、お前を閉じ込めるのは別だ"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "シフト表を開いて、来週の空欄を指さした。"
+        },
+        {
           "speaker": "hajime",
           "face": "smile",
-          "text": "……じゃあ、頼らせてもらいます"
+          "text": "スミさん。来週の昼、シフト入れます？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんは俺の顔をまじまじと見てから、自分の手帳を開いた。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "……給料は弾むんだろうな、店長"
         },
         {
           "speaker": "sumi",

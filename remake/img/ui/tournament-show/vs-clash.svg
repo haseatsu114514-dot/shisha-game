@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 92">
   <defs>
-    <linearGradient id="blue" x2=".08" y2="1">
-      <stop stop-color="#f6ffff"/><stop offset=".15" stop-color="#49bdff"/>
-      <stop offset=".39" stop-color="#0958c0"/><stop offset=".47" stop-color="#003079"/>
-      <stop offset=".51" stop-color="#d8ffff"/><stop offset=".58" stop-color="#0a63ca"/>
-      <stop offset=".84" stop-color="#021246"/><stop offset="1" stop-color="#4086dc"/>
+    <linearGradient id="ivory" x2=".08" y2="1">
+      <stop stop-color="#fffdf4"/><stop offset=".15" stop-color="#e8d9c2"/>
+      <stop offset=".39" stop-color="#b49369"/><stop offset=".47" stop-color="#775144"/>
+      <stop offset=".51" stop-color="#fffbee"/><stop offset=".58" stop-color="#ffefce"/>
+      <stop offset=".84" stop-color="#ab846d"/><stop offset="1" stop-color="#ffe3aa"/>
     </linearGradient>
     <linearGradient id="steel" x2=".08" y2="1">
-      <stop stop-color="#fff"/><stop offset=".18" stop-color="#bccdee"/>
-      <stop offset=".45" stop-color="#314465"/><stop offset=".48" stop-color="#141b31"/>
-      <stop offset=".51" stop-color="#f0faff"/><stop offset=".65" stop-color="#899ab7"/>
-      <stop offset=".85" stop-color="#263451"/><stop offset="1" stop-color="#bccfe7"/>
+      <stop stop-color="#fff"/><stop offset=".18" stop-color="#e2dddf"/>
+      <stop offset=".45" stop-color="#787181"/><stop offset=".48" stop-color="#35273a"/>
+      <stop offset=".51" stop-color="#fffff9"/><stop offset=".65" stop-color="#f4eae3"/>
+      <stop offset=".85" stop-color="#968296"/><stop offset="1" stop-color="#fff5e2"/>
     </linearGradient>
     <linearGradient id="rim" x2="0" y2="1">
-      <stop stop-color="#fff"/><stop offset=".28" stop-color="#bcdfff"/>
-      <stop offset=".47" stop-color="#fff"/><stop offset=".73" stop-color="#587eb8"/>
-      <stop offset="1" stop-color="#f1ffff"/>
+      <stop stop-color="#fff"/><stop offset=".28" stop-color="#ffedc7"/>
+      <stop offset=".47" stop-color="#fff"/><stop offset=".73" stop-color="#ad8b72"/>
+      <stop offset="1" stop-color="#fff7ef"/>
     </linearGradient>
     <g id="ends">
       <path d="M6 9H47L36 15L53 58L71 15L60 9H154L157 29L145 17H118V39H137L144 29V57L137 47H118V71H144L161 56L155 79H89L99 72V16L90 12L81 16L50 81H44L15 16Z"/>
@@ -29,12 +29,12 @@
     <path id="curve" d="M4 28Q4 8 32 9Q6 12 10 30L7 34Z M59 55Q57 76 34 78Q57 71 54 57Z"/>
   </defs>
   <g stroke-linejoin="round">
-    <use href="#word" y="2" stroke="#04091b" stroke-width="11"/>
-    <use href="#word" y="2" stroke="#204990" stroke-width="7"/>
+    <use href="#word" y="2" stroke="#0f0715" stroke-width="11"/>
+    <use href="#word" y="2" stroke="#734337" stroke-width="7"/>
     <use href="#word" stroke="url(#rim)" stroke-width="6"/>
-    <use href="#word" stroke="#07183c" stroke-width="2.8"/>
-    <use href="#ends" fill="url(#blue)" stroke="#7bdcff" stroke-width="1.2"/>
-    <use href="#core" fill="url(#steel)" stroke="#e4faff" stroke-width="1.2"/>
+    <use href="#word" stroke="#2a1222" stroke-width="2.8"/>
+    <use href="#ends" fill="url(#ivory)" stroke="#ffecc8" stroke-width="1.2"/>
+    <use href="#core" fill="url(#steel)" stroke="#fff5ef" stroke-width="1.2"/>
   </g>
   <g fill="#fff" opacity=".91">
     <path d="M13 11H41L23 15L46 73L16 14Z M73 14L85 11L79 15L54 67Z

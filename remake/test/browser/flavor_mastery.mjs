@@ -94,7 +94,8 @@ await suite('flavor-mastery',async check=>{
   });
   const row=page.locator('.shop-row.product').filter({has:page.locator('[data-test="buy-spring_water"]')});
   await row.waitFor();const image=row.locator('[data-product-art="spring_water"] img');
-  await image.evaluate(im=>im.decode());assert.match(await image.getAttribute('src'),/spring-water.webp/);
+  await image.evaluate(im=>im.decode());
+  assert.match(await image.getAttribute('src'),/\/img\/shop\/afsahr\/spring_water\.webp$/);
   await row.screenshot({path:`.codex/artifacts/remake-browser/spring-water-product-${touch?'touch':'pc'}.png`});
   await page.locator('[data-test="buy-spring_water"]').click();await page.locator('[data-test="shop-checkout"]').click();
   assert.deepEqual(await page.evaluate(()=>({stock:SW.core.state.flavorStock.spring_water,money:SW.core.state.money})),{stock:50,money:30000 - 1750}); // 初期所持金から商品の代金を引く。
