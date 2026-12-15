@@ -1,43 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" fill="none" stroke="#251527">
-  <!-- 四方に煙の渦と水泡を彫った盤。盤面は透かし、背面の露光で白を出す。 -->
-  <defs>
-    <g id="dial">
-      <circle r="308" stroke-width="6"/>
-      <circle r="318" stroke-width="2"/>
-      <circle r="346" stroke-width="40" stroke-dasharray="22 5.1748"/>
-      <circle r="383" stroke-width="2"/>
-      <circle r="390" stroke-width="5"/>
-      <circle r="415" stroke-width="18" stroke-dasharray="2 8.865"/>
-      <circle r="440" stroke-width="2"/>
-      <circle r="458" stroke-width="27" stroke-dasharray="69 20.93" opacity=".6"/>
-      <circle r="486" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000">
+  <!-- 盤の中心にはじめの帽子と同じ二筋の煙。途切れた目盛りは朱の円へ続く。 -->
+  <g fill="none" stroke="#160f18">
+    <circle r="289" stroke-width="3" stroke-dasharray="493 42 537 140"/>
+    <circle r="313" stroke-width="22" stroke-dasharray="3 13.389"/>
+    <circle r="333" stroke-width="6" stroke-dasharray="946 170 280 18"/>
+    <circle r="378" stroke-width="61" stroke-dasharray="7 92"/>
+    <circle r="423" stroke-width="14" stroke-dasharray="2 9.074"/>
+    <circle r="466" stroke-width="2"/>
+  </g>
+  <path fill="#c1362a" d="M-326 116Q-373-27-302-179L-309-152Q-248-276-97-336L-142-322Q-16-382 127-337
+    Q-43-415-213-325L-176-349Q-408-240-346 70L-352 41Z
+    M-189 312Q53 434 280 224L256 249Q335 155 343 70L338 115Q368 36 361-65Q398 165 247 291
+    L262 270Q54 441-189 312Z"/>
+  <g transform="translate(-256 -256) scale(1.065)">
+    <g fill="#160f18">
+      <path d="M278 8C327 110 161 132 127 222L143 194C76 296 213 319 163 436
+        C193 404 197 381 195 357L200 374C227 312 150 255 217 183L200 209Q231 174 261 145L249 159Q344 71 278 8Z"/>
+      <path d="M347 81C382 165 203 201 213 287L217 274C204 333 274 359 200 461
+        Q267 409 270 354L272 363C289 330 248 267 319 198L308 214C365 163 375 121 347 81Z"/>
+      <path d="M237 80Q58 146 76 295L68 272Q65 310 109 369L88 356L119 395L128 372Q95 327 95 296Q74 188 237 80Z"/>
+      <path d="M379 149Q414 271 288 396L299 376L277 398Q293 348 325 292L304 312
+        C338 251 377 229 379 149Z"/>
+      <path d="M269 105L192 175L209 153ZM161 145L121 200L144 159ZM106 224Q97 258 128 300L106 247Z
+        M260 246L330 169L313 195ZM290 281L345 224L287 298ZM282 355L279 391L291 344ZM205 354L212 321L214 344Z"/>
     </g>
-    <g id="bubble">
-      <circle r="15" stroke-width="4"/>
-      <path d="M-9 2Q-9-8 1-9" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#efe3cd">
+      <path d="M301 50Q281 115 242 140L277 103ZM140 220Q122 246 160 316L140 242ZM233 266C234 242 274 199 289 195L253 233Z
+        M221 314Q251 355 232 400L239 364Z"/>
     </g>
-    <g id="quarter" stroke-linecap="round">
-      <path d="M-97-273A290 290 0 0 1 97-273M-80-269A281 281 0 0 1 80-269" stroke-width="3"/>
-      <path d="M-58-270Q-105-243-73-198C-16-122 69-191 38-230C13-261-43-230-21-201
-        Q-12-190 2-199Q-17-193-14-215C-12-231 25-235 28-210
-        C32-178-26-162-60-206Q-87-244-58-270Z" fill="#251527"/>
-      <path d="M-70-267C-159-164 34-94 65-185C87-253-3-286-35-235" stroke-width="3"/>
-      <path d="M-85-207C-74-133 48-163 51-93C54-48-21-41-26-81
-        C-30-107 6-116 9-93Q3-107-10-96C-35-66 40-45 42-94
-        C44-147-86-127-85-207Z" fill="#251527"/>
-      <path d="M-50-147C-21-136 26-140 34-102M62-164C27-119-39-140-46-91" stroke-width="3"/>
-      <use href="#bubble" x="84" y="-234"/>
-      <use href="#bubble" x="-106" y="-162"/>
-      <use href="#bubble" transform="translate(79 -129) scale(.6)"/>
-      <use href="#bubble" transform="translate(-72 -126) scale(.48)"/>
-      <circle cx="102" cy="-200" r="5" fill="#251527"/>
-      <circle cx="-98" cy="-193" r="4" fill="#251527"/>
-      <path d="M92-153L150-246" stroke-dasharray="2 10" stroke-width="5"/>
-    </g>
-  </defs>
-  <use href="#dial"/>
-  <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
-  <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
-  <circle r="38" stroke-width="8"/><circle r="28" stroke-width="3"/>
-  <use href="#bubble"/>
+  </g>
 </svg>

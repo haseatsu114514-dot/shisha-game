@@ -482,13 +482,13 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   background: #0d0816; color: white; pointer-events: auto; touch-action: manipulation; cursor: pointer; outline: none;
   --serif: "Times New Roman", "Suien Name", "Yu Mincho", serif;
   --smoke: url("../img/ui/neo/band-smoke.webp");
-  --ornament: url("../img/ui/title/filigree.svg");
-  --rule: linear-gradient(90deg, transparent, #d08e61 16%, #ffe5af 50%, #d08e61 84%, transparent);
+  --tone: radial-gradient(#130e188c 1.5px, transparent 1.9px) 0 0 / 6px 6px;
+  --rule: linear-gradient(90deg, transparent, #f0dcc3 22% 78%, transparent);
 }
 .battle-vs > * { position: absolute; pointer-events: none; }
 .vs-overture {
   z-index: 5; inset: 0; overflow: hidden; isolation: isolate;
-  background: radial-gradient(ellipse, #532135, #10081b 58%, black 100%);
+  background: #120f19;
   animation: vs-cut .19s var(--gate) ease-in forwards;
 }
 .vs-overture::after {
@@ -501,17 +501,16 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 }
 .vs-dial { position: absolute; width: 122%; max-width: none; opacity: .9; }
 .battle-vs[data-mode="full"] .vs-shutter {
-  background: radial-gradient(ellipse, white 8%, #dbd8d5 42%, #716e6d 80%, #282424);
+  background: #efe3cd;
   animation: vs-negative var(--reveal) linear forwards;
 }
 .battle-vs[data-mode="full"] .vs-dial { animation: vs-lens var(--reveal) ease-out both; }
-.battle-vs[data-mode="calm"] .vs-shutter { background: #827f85; }
+.battle-vs[data-mode="calm"] .vs-shutter { background: #c0b4aa; }
 @keyframes vs-negative {
-  from { clip-path: circle(0); filter: brightness(.2); }
-  54% { clip-path: circle(65%); filter: brightness(1); }
-  78% { clip-path: circle(80%); filter: brightness(1.3); opacity: 1; }
-  89% { clip-path: circle(80%); filter: brightness(1.7); opacity: 1; }
-  to { clip-path: circle(80%); filter: brightness(1.7); opacity: 0; }
+  from { clip-path: circle(0); }
+  54% { clip-path: circle(65%); }
+  86% { clip-path: circle(80%); opacity: 1; }
+  to { clip-path: circle(80%); opacity: 0; }
 }
 @keyframes vs-lens {
   from { transform: rotate(-41deg) scale(.28); }
@@ -521,20 +520,21 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 @keyframes vs-snap { to { opacity: 0; } }
 @keyframes vs-cut { from { clip-path: inset(0); } to { clip-path: inset(50% 0); } }
 
-/* 寄りのカット。左右から入り、明かりが煙を追う。 */
+/* 寄りのカット。網点の上に顔を置き、帯の奥で煙だけを流す。 */
 .vs-lineup {
   position: absolute; inset: 7% 0; display: flex; flex-direction: column; justify-content: space-between;
-  background: radial-gradient(ellipse, #552637, #13091c 60%);
+  background: #120e16;
 }
 .vs-strip {
   --side: -1; --light: 30%; height: 48%; position: relative; overflow: hidden; isolation: isolate;
-  background: radial-gradient(ellipse at var(--light) 44%, var(--tint), transparent 66%), #120c1c;
+  background: var(--tone), linear-gradient(155deg, transparent 62%, #130c183d 62% 66%, transparent 66%),
+    radial-gradient(ellipse at var(--light) 44%, var(--tint), #140f1c 82%);
   border-block: 2px solid; border-image: var(--rule) 1;
   animation: vs-arrive .24s calc(var(--reveal) - .1s) cubic-bezier(.16,.76,.21,1) backwards;
 }
 .vs-strip:nth-child(even) { --side: 1; --light: 70%; }
 .vs-strip::before {
-  content: ""; position: absolute; inset: -8% -60%; opacity: .58;
+  content: ""; position: absolute; inset: -8% -60%; opacity: .37;
   background: var(--smoke) center / cover no-repeat; mix-blend-mode: screen;
 }
 .vs-zoom, .vs-head { position: absolute; aspect-ratio: 1; transform-origin: 0 0; }
@@ -543,7 +543,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .vs-id {
   position: absolute; right: 0; bottom: 11%; width: 66%; padding: 2cqw 5% 2cqw 0;
   text-align: right; color: #fff8eb; white-space: nowrap; font-family: var(--serif);
-  text-shadow: 0 3px 3px #100717, 0 0 12px #140923;
+  text-shadow: 2px 3px #100717;
   background: linear-gradient(90deg, transparent, #120919bd 34%, #0d0616ed);
 }
 .vs-strip:nth-child(even) .vs-id {
@@ -553,28 +553,19 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .vs-id b { display: block; font: 700 min(11.5cqw, 52cqw / var(--letters))/1.2 var(--serif); }
 .vs-id span { font-size: 4.3cqw; letter-spacing: .06em; color: #ffdfad; }
 .vs-id::after {
-  content: ""; position: absolute; inset: auto 4% -2cqw auto; width: 70%; height: 4cqw;
-  background: var(--ornament) center / contain no-repeat;
+  content: ""; position: absolute; right: 7%; bottom: .25cqw; width: 70%; height: 1.2cqw;
+  background: #eddec8; clip-path: polygon(0 50%, 96% 0, 86% 34%, 100% 48%, 43% 73%, 55% 51%);
 }
-.vs-strip:nth-child(even) .vs-id::after { inset: -2cqw auto auto 4%; }
+.vs-strip:nth-child(even) .vs-id::after { left: 7%; right: auto; scale: -1 1; }
 .vs-word, .vs-mark { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
 .vs-word {
-  width: 70%; filter: drop-shadow(0 5px 2px #000) drop-shadow(0 0 12px #f1935166);
+  width: 70%; rotate: -4deg;
   animation: vs-print .19s var(--reveal) ease-out backwards;
 }
 .battle-vs[data-mode="full"] .vs-strip::before { animation: vs-run 3.25s var(--reveal) linear both; }
-.battle-vs[data-mode="full"] .vs-strip::after {
-  content: ""; position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
-  background: radial-gradient(ellipse 13% 7%, white, #ffae6080 44%, transparent),
-    radial-gradient(ellipse 34% .7%, #fff5d6, #c06e55 52%, transparent);
-  animation: vs-reflection 1.42s calc(var(--reveal) + .63s) both;
-}
-.battle-vs[data-mode="full"] .vs-strip:nth-child(even)::after { animation-delay: calc(var(--reveal) + 1.49s); }
 @keyframes vs-arrive { from { translate: calc(var(--side) * 84%) 0; } }
 @keyframes vs-print { from { scale: 1.55; opacity: 0; } }
 @keyframes vs-run { to { translate: calc(var(--side) * -18%) 0; } }
-@keyframes vs-reflection { from { translate: -60% 4%; } 35%, 65% { opacity: .76; } to { translate: 60% -4%; } }
-
 /* 大会は四段とも同じ高さ。中央の一行は文字専用に空け、大会名と会場名で上下を挟む。 */
 .battle-vs[data-count="4"] .vs-lineup {
   inset: 10% 0; display: grid; grid-template-rows: 1fr 1fr 8cqh 1fr 1fr;
@@ -588,7 +579,6 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .battle-vs[data-count="4"] .vs-id { width: 60%; top: 50%; bottom: auto; translate: 0 -50%; }
 .battle-vs[data-count="4"] .vs-id b { font-size: min(8.9cqw, 46cqw / var(--letters)); }
 .battle-vs[data-count="4"] .vs-id span { font-size: 4cqw; }
-.battle-vs[data-count="4"] .vs-id::after { inset-block: auto -2cqw; }
 .battle-vs[data-count="4"] .vs-word { width: min(56cqw, 32cqh); }
 .vs-event {
   position: absolute; inset: 0; overflow: hidden; isolation: isolate;
@@ -615,11 +605,11 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .vs-overture .vs-lettering { align-self: center; }
 .vs-overture .vs-venue { grid-area: 3 / 1 / 4 / 3; font-size: 5cqw; letter-spacing: .1em; }
 .vs-overture .vs-venue::after, .vs-overture .vs-venue::before {
-  content: ""; width: 17%; height: 3cqw; background: var(--ornament) center / contain no-repeat;
+  content: ""; width: 17%; height: 2px; background: #e5d3b6;
 }
 .battle-vs[data-mode="still"] .vs-event { z-index: 5; }
 
-/* 立ち絵は煙の奥から肩まで見せ、台の左右に明かりを残す。 */
+/* 立ち絵と名札は網点より手前に置く。 */
 .vs-fighter {
   --side: -1; --head: min(46cqw, 22cqh); inset: 0;
   --split: polygon(0 0, 100% 0, 100% 45.78%, 0 54.22%);
@@ -628,15 +618,15 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .vs-plane { position: absolute; inset: 0; overflow: hidden; clip-path: var(--split); background: #0d0816; }
 .vs-back {
   position: absolute; left: 0; top: 0; width: 100%; height: 56%; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 35%, var(--tint), transparent 68%),
+  background: var(--tone), radial-gradient(ellipse at 50% 35%, var(--tint), transparent 68%),
     radial-gradient(ellipse at 50% 18%, #67354a, #180e23 59%, #0d0816);
 }
 .vs-back::before {
-  content: ""; position: absolute; inset: 0 -55%; opacity: .48;
+  content: ""; position: absolute; inset: 0 -55%; opacity: .34;
   background: var(--smoke) center / auto 73% no-repeat; mix-blend-mode: screen;
 }
 .battle-vs[data-mode="full"] .vs-back::before { animation: vs-run 4.1s var(--gate) ease-out both; }
-.vs-head { top: 16%; left: 31%; width: var(--head); filter: drop-shadow(0 0 7px #100914); }
+.vs-head { top: 16%; left: 31%; width: var(--head); filter: drop-shadow(4px 3px #100914); }
 .vs-art { mask-image: linear-gradient(black 73%, transparent); }
 .vs-plane::after {
   content: ""; position: absolute; inset: 0;
@@ -645,7 +635,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .vs-caption {
   position: absolute; right: 3%; bottom: 63%; z-index: 3;
   display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center;
-  color: #fff9ec; text-shadow: 0 3px 3px #000, 0 0 8px #180819;
+  color: #fff9ec; text-shadow: 2px 3px #170f1a;
 }
 .vs-name {
   position: relative; white-space: nowrap; font: 700 min(13cqw, 51cqw / var(--letters)) / 1.2 var(--serif);
@@ -669,7 +659,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-plane::after { background: linear-gradient(#0d0816 49%, transparent 62% 76%, #0d0816ed); }
 .battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-back { top: 44%; }
 
-/* 立ち絵の原点は各区画の中、名札は光のマスクと共通の舞台座標。 */
+/* 立ち絵の原点は各区画の中、名札は境界線のマスクと共通の舞台座標。 */
 .battle-vs[data-count="4"] .vs-fighter { --head: min(37cqw, 17cqh); --x: 0%; }
 .battle-vs[data-count="4"] .vs-fighter:nth-child(even) { --x: 50%; }
 .battle-vs[data-count="4"] .vs-plane { left: var(--x); width: 50%; height: 40%; clip-path: none; }
@@ -686,86 +676,89 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .battle-vs[data-count="4"] [data-id="kuraudo"] .vs-shop { font-size: 23px; letter-spacing: -.065em; }
 .vs-volts { z-index: 1; inset: 0; width: 100%; height: 100%; opacity: .72; }
 
-/* 受け皿の輪と水面を中央に、ホースから着想した煙の曲線を左右に配する。 */
-.vs-mark {
-  z-index: 2; width: 100%; height: 25%; isolation: isolate;
-  background: radial-gradient(ellipse 50% 40%, #f59c61a8, #70223d70 60%, transparent);
-}
+/* 「水」の縦画から二筋の煙が上がる。朱の円は文字の後ろに残す。 */
+.vs-mark { z-index: 2; width: 100%; height: 23%; isolation: isolate; }
 .battle-vs[data-count="4"] .vs-mark { height: 20%; }
 .vs-mark::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: var(--smoke) center / 145% auto no-repeat; opacity: .72;
+  background: var(--smoke) center / 155% auto no-repeat; opacity: .4;
 }
 .vs-emblem { position: absolute; inset: 2% 1%; display: grid; place-items: center; }
-.vs-emblem img { position: absolute; filter: drop-shadow(0 3px 3px #0b0315); }
-.vs-scrolls { width: 100%; height: 100%; object-fit: contain; }
-.vs-medallion { height: 100%; max-height: 48cqw; width: auto; }
+.vs-emblem img { position: absolute; height: 100%; max-height: 44cqw; width: auto; }
+/* 対戦名の上には、縦画の先の二筋だけを残す。 */
+.vs-medallion {
+  clip-path: polygon(39% 0, 71% 0, 71% 24%, 51% 46%, 50% 50%, 45% 50%, 42% 44%, 42% 32%);
+}
 .vs-type {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(68cqw, 36cqh);
-  text-align: center; font: 700 11cqw/1 var(--serif);
-  filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 9px #200e1c);
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(73cqw, 39cqh);
+  rotate: -4deg; text-align: center; font: 700 11cqw/1 var(--serif);
 }
 .vs-type img { width: 100%; display: block; }
-.battle-vs[data-count="4"] .vs-type { width: min(59cqw, 31cqh); }
+.battle-vs[data-count="4"] .vs-type { width: min(67cqw, 35cqh); }
 
-/* 煙の切れ目で紋章が開き、最後の和音で顔と文字が揃う。 */
+/* 最後の和音に合わせて立ち絵と対戦名を重ねる。 */
 .battle-vs:not([data-mode="still"]) .vs-head { animation: vs-resolve .26s calc(var(--impact) - .22s) ease-out backwards; }
 .battle-vs:not([data-mode="still"]) .vs-caption { animation: vs-show .22s calc(var(--impact) - .05s) ease-out backwards; }
-.battle-vs:not([data-mode="still"]) .vs-type { animation: vs-show .25s calc(var(--impact) - .19s) ease-out backwards; }
+.battle-vs:not([data-mode="still"]) .vs-type { animation: vs-show .19s calc(var(--impact) - .12s) ease-out backwards; }
 .battle-vs:not([data-mode="still"])::after {
   content: ""; position: absolute; inset: 0; z-index: 8; background: #000;
   animation: vs-show .4s var(--exit) ease-out backwards;
 }
+.battle-vs:not([data-mode="still"]) .vs-emblem { --span: calc(var(--impact) - var(--gate)); }
+.battle-vs[data-mode="calm"] .vs-medallion { animation: vs-hold var(--span) var(--gate); }
+@keyframes vs-hold {
+  from, 94% { clip-path: inset(0); animation-timing-function: step-start; }
+}
 .battle-vs[data-mode="full"]::before {
   content: ""; position: absolute; inset: 0; z-index: 1;
-  background: radial-gradient(ellipse 66% 36%, #ffd497, #83334c 43%, #31162e 67%, #0e0817);
-  animation: vs-snap .34s calc(var(--impact) - .34s) forwards;
+  background: url("../img/ui/tournament-show/vs-print.svg") center / 100% 100%, #130e18;
+  animation: vs-snap .18s calc(var(--impact) - .2s) forwards;
 }
-.battle-vs[data-mode="full"] .vs-volts { animation: vs-show .27s calc(var(--impact) - .33s) backwards; }
-/* 冒頭の盤の模様を、煙越しにもう一度だけ見せる。 */
-.battle-vs[data-mode="full"] .vs-emblem {
-  --span: calc(var(--impact) - var(--gate));
-}
-.battle-vs[data-mode="full"] .vs-emblem::before {
-  content: ""; position: absolute; width: 139%; aspect-ratio: 1; z-index: -1;
-  background: url("../img/ui/tournament-show/vs-dial.svg") center / contain no-repeat;
-  filter: invert(1) sepia(.7); opacity: 0;
-  animation: vs-echo var(--span) var(--gate) linear;
-}
-.battle-vs[data-mode="full"] .vs-medallion { animation: vs-seat var(--span) var(--gate) backwards; }
-.battle-vs[data-mode="full"] .vs-scrolls { animation: vs-unfurl var(--span) var(--gate) backwards; }
+.battle-vs[data-mode="full"] .vs-volts { animation: vs-show .19s calc(var(--impact) - .18s) backwards; }
+.battle-vs[data-mode="full"] .vs-emblem { animation: vs-seat var(--span) var(--gate) backwards; }
+.battle-vs[data-mode="full"] .vs-medallion { animation: vs-write var(--span) var(--gate) linear; }
 .battle-vs[data-mode="full"] .vs-mark::before { animation: vs-billow 3.8s var(--gate) both; }
+.battle-vs[data-mode="full"] .vs-type { animation: vs-print .21s calc(var(--impact) - .08s) ease-out backwards; }
 .battle-vs[data-mode="full"] .vs-cross {
-  inset: 0; z-index: 6; opacity: 0;
-  background:
-    radial-gradient(ellipse 89% 1%, white 22%, #fff9ddaa 51%, transparent 86%),
-    radial-gradient(ellipse 14% 18%, white 18%, #fff0bfbb 36%, #ef6c3970 70%, transparent);
-  animation: vs-flux .87s calc(var(--gate) - .14s), vs-flux .88s calc(var(--impact) - .4s);
-}
-@keyframes vs-echo {
-  from { rotate: -30deg; }
-  16%, 75% { opacity: .18; }
-  to { rotate: 40deg; }
+  inset: 0; z-index: 6; opacity: 0; background: #f4e7cd;
+  clip-path: polygon(0 49%, 70% 43%, 35% 47%, 100% 41%, 100% 46%, 21% 55%, 64% 52%, 0 61%);
+  animation: vs-strike .18s calc(var(--gate) - .04s), vs-strike .16s calc(var(--impact) - .15s) reverse;
 }
 @keyframes vs-seat {
-  from { scale: .4; rotate: -78deg; opacity: 0; }
-  21% { scale: 1.85; rotate: 8deg; opacity: 1; }
-  43% { scale: 1.58; rotate: 0deg; }
-  79% { scale: 1.65; animation-timing-function: ease-in; }
+  from { scale: 1.77; }
+  14% { scale: 1.72; }
+  82% { scale: 1.87; animation-timing-function: ease-in; }
   96% { scale: .92; }
   to { scale: 1; }
 }
-@keyframes vs-unfurl {
-  0%, 10% { clip-path: inset(0 50%); opacity: 0; }
-  35% { clip-path: inset(0); opacity: 1; }
-  75% { scale: 1.28; }
-  to { scale: 1; }
+/* 左下から筆を走らせる。円の描き終わりで水の縦画に受け渡す。 */
+@property --vs-arc { syntax: "<angle>"; initial-value: 360deg; inherits: false; }
+.battle-vs[data-mode="full"] .vs-scrolls {
+  mask-image: conic-gradient(from 161deg, #000 var(--vs-arc), transparent 0);
+  animation: vs-circle .38s var(--gate) ease-out backwards;
+}
+@keyframes vs-circle { from { --vs-arc: 0deg; } to { --vs-arc: 360deg; } }
+/* 一画目の内側は煙の形に沿わせ、左右の払いの後で右下に落款を押す。 */
+@keyframes vs-write {
+  0%, 10% { clip-path: polygon(40% 0, 70% 0, 70% 0, 59% 0, 54% 0, 28% 0, 40% 0, 40% 0); }
+  23% { clip-path: polygon(40% 0, 70% 0, 70% 24%, 51% 45%, 59% 100%, 24% 100%, 39% 58%, 42% 48%); }
+  32% { clip-path: polygon(0 0, 70% 0, 70% 24%, 51% 45%, 59% 100%, 0 100%, 0 57%, 0 46%); }
+  38% { clip-path: polygon(0 0, 100% 0, 100% 35%, 53% 46%, 59% 100%, 0 100%, 0 57%, 0 46%); }
+  45%, 51% { clip-path: polygon(0 0, 100% 0, 100% 74%, 61% 71%, 59% 100%, 0 100%, 0 57%, 0 46%); }
+  52%, 95% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 80% 100%, 59% 100%, 0 100%, 0 57%, 0 46%);
+    animation-timing-function: step-start;
+  }
 }
 @keyframes vs-billow {
-  from { scale: 2.6 3.8; translate: -22% 6%; }
-  48% { scale: 1.8 2.4; translate: 12% -3%; }
+  from { scale: 2.3 3.6; translate: -24% 18%; }
+  48% { scale: 1.6 2.1; translate: 12% -14%; }
   to { scale: 1.1; translate: 3% 0; }
 }
-@keyframes vs-flux { from { scale: .03; } 22% { opacity: 1; scale: 1.45 1.13; } to { opacity: 0; scale: 1.1 .1; } }
+@keyframes vs-strike {
+  from { translate: -102% 0; }
+  44%, 55% { opacity: 1; }
+  to { translate: 102% 0; }
+}
 @keyframes vs-show { from { opacity: 0; } }
 @keyframes vs-resolve { from { opacity: 0; translate: calc(var(--side)*36%) 0; } }
