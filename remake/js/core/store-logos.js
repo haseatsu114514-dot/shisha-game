@@ -34,7 +34,7 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   shishark: { name: "SHISHARK", file: "shishark", ext: "webp", sheet: [768, 512], frame: [60, 9, 648, 497] },
   ch4_dubai_cafe: {
     name: "カフェ・ランタン", file: "ch4-dubai-center-cafe", ext: "webp", sheet: [768, 512], frame: [157, 22, 452, 468],
-    pinArt: { name: "カフェ・ランタン", file: "ch4-dubai-center-cafe-map", ext: "svg", sheet: [216, 126] },
+    pinArt: { name: "カフェ・ランタン", file: "ch4-dubai-center-cafe-map", ext: "webp", sheet: [512, 311] },
   },
   ch4_dubai_alley: { name: "路地裏のカフェ", file: "ch4-dubai-alley-cafe", ext: "webp", sheet: [768, 512], frame: [78, 17, 595, 482] },
   ch4_dubai_oasis: { name: "カフェ・オアシス", file: "ch4-dubai-cafe-oasis", ext: "webp", sheet: [640, 417], frame: [0, 0, 640, 417] },
@@ -47,7 +47,7 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   },
   ch3_mukai: {
     name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [640, 358], frame: [0, 0, 640, 358],
-    pinArt: { name: "mukai", file: "mukai-sister-map", ext: "webp", sheet: [394, 512] },
+    pinArt: { name: "mukai", file: "mukai-sister-map", ext: "webp", sheet: [551, 684] },
   },
   ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], backdrop: "dark" }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
 });

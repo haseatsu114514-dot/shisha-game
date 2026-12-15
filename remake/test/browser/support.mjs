@@ -178,17 +178,20 @@ export async function checkMapActionLayout(page, spot, actionId) {
     const layout = await page.locator(".vt-map-place").evaluate(heading => {
       const box = node => node.getBoundingClientRect().toJSON();
       const name = heading.querySelector("b");
-      const range = document.createRange();
-      range.selectNodeContents(name);
-      const ticket = heading.querySelector(".vt-shop-ticket");
-      const label = ticket?.querySelector(".vt-work-label");
-      const labelText = document.createRange();
-      if (label) labelText.selectNodeContents(label);
+      const nameRange = document.createRange();
+      nameRange.selectNodeContents(name);
+      const face = heading.querySelector(".vt-work-face, .vt-battle-ink");
+      const icon = face.querySelector(".vt-work-shisha, .vt-battle-vs");
+      const arrow = face.querySelector(".vt-work-arrow, .vt-battle-arrow");
+      const battleAction = face.querySelector(".vt-battle-action");
+      const label = face.querySelector(".vt-work-label, .vt-battle-label");
+      const text = document.createRange();
+      text.selectNodeContents(label);
       return {
-        heading: box(heading),
-        artwork: box(ticket || heading.querySelector(".vt-battle-ink")),
-        job: label ? { ticket: box(ticket), text: labelText.getBoundingClientRect().toJSON() } : null,
-        name: box(name), nameLines: [...range.getClientRects()].map(r => r.toJSON()),
+        heading: box(heading), artwork: box(face), icon: box(icon), arrow: box(arrow),
+        battleAction: battleAction && box(battleAction),
+        label: text.getBoundingClientRect().toJSON(),
+        name: box(name), nameLines: [...nameRange.getClientRects()].map(r => r.toJSON()),
         type: box(heading.querySelector(".vt-dest-type")),
         card: box(document.querySelector('[data-test="vt-dest"]')),
         buttons: [...heading.querySelectorAll("button")].filter(node => node.getClientRects().length)
@@ -210,13 +213,22 @@ export async function checkMapActionLayout(page, spot, actionId) {
       `${context}: the shop name and type stay together at the left edge`);
     assert(button.left > type.right && Math.abs(button.right - layout.heading.right) <= 1,
       `${context}: the action stays at the right edge of the heading`);
-    assert(Math.abs(layout.artwork.right - button.right) <= 1, `${context}: the visible action is right aligned`);
+    assert(layout.artwork.left >= button.left - 1 && Math.abs(layout.artwork.right - button.right) <= 1,
+      `${context}: the visible action fits its hit area and is right aligned`);
     assert(button.height >= (actionId === "vt-battle" ? 48 : 44) && button.width >= 44
       && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
-    if (layout.job) {
-      const { ticket, text } = layout.job;
-      assert(ticket.left >= button.left - 1 && ticket.right <= button.right + 1
-        && text.left >= ticket.left && text.right <= ticket.right, `${context}: text and ticket must fit ${JSON.stringify(layout.job)}`);
+    const { artwork, icon, label, arrow } = layout;
+    assert(label.left >= artwork.left && label.right <= artwork.right
+      && label.top >= artwork.top && label.bottom <= artwork.bottom,
+      `${context}: the whole action label fits inside its background`);
+    assert(icon.right <= label.left && label.right <= arrow.left && arrow.right <= artwork.right
+      && arrow.top >= artwork.top && arrow.bottom <= artwork.bottom,
+      `${context}: icon ends at ${icon.right}, text spans ${label.left}–${label.right}, arrow spans ${arrow.left}–${arrow.right}, face ends at ${artwork.right}`);
+    if (actionId === "vt-battle") {
+      const action = layout.battleAction;
+      assert(action, `${context}: missing battle action panel`);
+      assert(label.left >= action.left - 1 && arrow.right <= action.right + 1 &&
+        Math.abs(middle(label) - middle(arrow)) <= 3, `${context}: 挑む and its arrow are aligned in the action panel`);
     }
     await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
     if (viewport.width === 390 && (spot === "mukai" || spot === "cafe-lantern")) {

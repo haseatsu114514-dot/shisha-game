@@ -55,30 +55,37 @@ const DESTINATION_LABELS = {
   place: ["pin", "スポット"],
 };
 
-// 右側の半券とミシン目ごと描く。幅が変わる紙と、縦横比を保つ打刻機は別の絵。
-const SHIFT_TICKET = `<svg viewBox="0 0 160 48" preserveAspectRatio="none" aria-hidden="true">
-  <path fill="#ffdd61" stroke="#252033" stroke-width="2.6" stroke-linejoin="round"
-    d="M8 2h115l4 4 4-4h21l6 6v9c-7 1-7 12 0 13v10l-6 6h-21l-4-4-4 4H8l-6-6V30c7-1 7-12 0-13V8z"/>
-  <path fill="#fff0ad" d="M9 4h112l5 4v4H5V8z"/>
-  <path fill="#ffb63d" d="M5 36h121v4l-4 4H9l-4-4z"/>
-  <path stroke="#41314a" stroke-width="1.3" d="M13 8h99M15 39h97"/>
-  <path fill="#343056" d="M132 4h19l5 5v7c-7 3-7 13 0 15v8l-5 5h-19l-3-4V8z"/>
-  <path stroke="#655052" stroke-width="2" stroke-dasharray="3 3" d="M126 10v28"/>
-  <path fill="#fff3ab" d="m137 15 10 9-10 9v-6l4-3-4-3z"/>
+// 店番のガラス看板。縁と煙の反射は横幅に合わせ、シーシャの台は縦横比を保つ。
+const WORK_PLAQUE = `<svg viewBox="0 0 160 48" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="vt-work-glass" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#56445f"/><stop offset=".4" stop-color="#32273f"/><stop offset="1" stop-color="#171622"/>
+    </linearGradient>
+    <linearGradient id="vt-work-metal">
+      <stop stop-color="#ffdf9d"/><stop offset=".34" stop-color="#bda6c6"/><stop offset=".72" stop-color="#a999bd"/><stop offset="1" stop-color="#f9cf86"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#vt-work-glass)" stroke="url(#vt-work-metal)" stroke-width="1.8"
+    d="M23 2h119q6 0 9 6l7 13q2 3 0 6l-7 13q-3 6-9 6H16Q2 46 2 32v-9Q2 9 15 6z"/>
+  <path fill="#a28bab" opacity=".16" d="M6 23Q18 8 39 12c25 6 40 1 57-6-24 17-39 14-58 11Q18 14 6 31z"/>
+  <path fill="none" stroke="#bfa7cf" opacity=".55" d="M9 35q5 7 15 7h100"/>
+  <path fill="none" stroke="#ffd995" stroke-width="1.5" d="m138 5 5 .1q4 .2 6 4l4 8"/>
 </svg>`;
-
-// 金属のタイムレコーダーと打刻カード。札から少し飛び出す絵と、固定のタップ領域を分ける。
-const SHIFT_CLOCK = `<svg viewBox="0 0 48 54" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
-  <g stroke="#18352d" stroke-width="2">
-    <path fill="#fff2c0" d="m13 5 18-3 3 17-18 3z"/>
-    <path stroke="#bd7149" d="m18 9 9-1.5m-8.5 5 3-.5m3-.5 3-.5"/>
-    <path fill="#b3efce" d="m7 18 5-4 24-1 5 5-2 4-30 1z"/>
-    <path fill="#377f70" d="m6 21 3-3 31-1 3 4 1 25-4 4-31 1-4-4z"/>
-    <path fill="#6bb79b" d="m9 21 29-1 1 25-29 1z"/>
-    <path fill="#fff4cb" d="M34 31a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/>
-    <path d="m24 25 .3 6 4.7 2.4"/>
-    <path stroke="#fff1ac" stroke-width="2.6" d="m16 43 16-.8"/>
-  </g>
+// 上から炭とHMD、ハガル、受け皿、ステム、ガラス瓶。ホースは首の横から垂れて吸い口へ戻る。
+const WORK_SHISHA = `<svg viewBox="0 0 42 54" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#e6d9ef" opacity=".68" stroke-width="1.25" d="M16 5c2-2-1-2 0-4"/>
+  <path stroke="#271b36" stroke-width="5" d="M19 33c6-6 4 13 12 13 7 0 11-10 6-18l-2-4"/>
+  <path stroke="#e4b9df" stroke-width="2.8" d="M19 33c6-6 4 13 12 13 7 0 11-10 6-18l-2-4"/>
+  <path fill="#41344b" stroke="#efcf9d" stroke-width="1.5" d="m28.3 13.5 2-.9 6.7 11.8-3.1 1.5z"/>
+  <path fill="#548f9f" stroke="#d3f5ed" stroke-width="1.7" d="M12 34h7v3c0 4 6 5 6 10 0 4-4 5-10 5S5 51 5 47c0-5 7-7 7-10z"/>
+  <path fill="#81c7ca" d="M7 46q4-2 8 0t8-.5c2 6-17 7-16 .5z"/>
+  <path stroke="#f4f3de" stroke-width="1.6" d="m10 44 3-4"/>
+  <path fill="#f4cf86" stroke="#62462f" stroke-width="1" d="M13 18h4l-.3 6 1.4 4-1.5 2v2l3.5-.2.4 3.8H11l.4-3.6 2.5-.3v-2l-1.3-2 1.4-4z"/>
+  <path fill="#e9b780" d="m18 32 4-3 2 2-4 3z"/>
+  <path fill="#ac7051" stroke="#ffe09c" stroke-width="1.2" d="M10.5 9h9l-1 3-2.3 2v2h-2.5v-2l-2.3-2z"/>
+  <path fill="#aa9f95" stroke="#f8ddac" stroke-width="1.3" d="M10 8h10l-.5 3h-9z"/>
+  <path fill="#ff8757" stroke="#ffc578" stroke-width=".75" d="m11 7 .7-2.8 3.2.6-.3 3.1zm5.1 1 .1-3.2 3 .1.2 3.2z"/>
+  <path fill="#f7d599" stroke="#5b3c2d" stroke-width="1" d="M4 16h22q-2 4-11 4T4 16z"/>
 </svg>`;
 
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
@@ -231,10 +238,11 @@ export function createMapScene(frame) {
     workButton.disabled = !!blocked;
     workButton.setAttribute("aria-label", `仕事する・${blocked || description}`);
     const tag = blocked ? (workShift.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
-    workButton.replaceChildren(el("span.vt-shop-ticket", { "aria-hidden": "true" }, [
-      el("span.vt-work-paper", { html: SHIFT_TICKET }),
-      el("span.vt-work-clock", { html: SHIFT_CLOCK }),
+    workButton.replaceChildren(el("span.vt-work-face", { "aria-hidden": "true" }, [
+      el("span.vt-work-glass", { html: WORK_PLAQUE }),
+      el("span.vt-work-shisha", { html: WORK_SHISHA }),
       el("span.vt-work-label", { text: "仕事する" }),
+      el("i.vt-work-arrow"),
       tag ? el("span.vt-job-tag", { text: tag }) : null,
     ]));
     return workButton;
@@ -262,7 +270,8 @@ export function createMapScene(frame) {
   } }, [
     el("span.vt-battle-ink", { "aria-hidden": "true" }, [
       el("span.vt-battle-vs", { text: "VS" }),
-      battleSub, battleNew,
+      el("span.vt-battle-action", [battleSub, el("span.vt-battle-arrow")]),
+      battleNew,
     ]),
   ]);
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });

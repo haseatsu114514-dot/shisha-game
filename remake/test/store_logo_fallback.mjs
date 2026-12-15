@@ -127,7 +127,7 @@ assert.equal(storeLogo('ch4_center_cafe').attrs['aria-label'], 'カフェ・ラ�
 for (const [id, file] of [
   ['ch3_tokyo_mukai', 'mukai-sister-map.webp'],
   ['ch5_tokyo_mukai', 'mukai-sister-map.webp'],
-  ['ch4_dubai_cafe', 'ch4-dubai-center-cafe-map.svg'],
+  ['ch4_dubai_cafe', 'ch4-dubai-center-cafe-map.webp'],
 ]) {
   const pin = storeLogo(id, { mapPin: true });
   const url = pin.children[0].attrs.src;
