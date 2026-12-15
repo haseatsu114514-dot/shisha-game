@@ -69,9 +69,13 @@ function yardLens(yard) {
       const dw = contain ? fit * source.naturalWidth : box.w;
       const dh = contain ? fit * source.naturalHeight : box.h;
       ctx.save();
-      ctx.translate(box.x + box.w / 2, box.y + box.h);
+      ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
       if (flip) ctx.scale(-1, 1);
-      ctx.drawImage(source, -dw / 2, -dh, dw, dh);
+      // 仰向けの絵は庭で横に寝かせてある。取得した矩形の幅・高さはすでに入れ替わっている。
+      if (cat.dataset.art === "belly" && node.classList.contains("tt-cat-pose")) {
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(source, -dh / 2, -dw / 2, dh, dw);
+      } else ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
       ctx.restore();
     }
     function shadow(cx, cy, rx, ry) {

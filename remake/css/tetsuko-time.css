@@ -134,7 +134,7 @@
 .tetsuko-time[data-art-props~="tunnel"] .tt-item-pic .tt-prop[data-prop="tunnel"] { zoom: 0.26; }
 .tetsuko-time[data-art-props~="bed"] .tt-item-pic .tt-prop[data-prop="bed"] { zoom: 0.27; }
 /* おやつの小皿（満杯 → 食べ終わりは空。同じ切り出し枠なので位置が跳ねない） */
-.tetsuko-time[data-art-props~="plate"] .tt-plate { width: 140px; height: 88px; margin-left: -70px; top: calc(79% - 48px); border-radius: 0; box-shadow: none; background: url("../img/ui/tetsuko/prop_plate_full.webp") center / contain no-repeat; }
+.tetsuko-time[data-art-props~="plate"] .tt-plate { width: 140px; height: 88px; margin-left: -70px; margin-top: -38px; border-radius: 0; box-shadow: none; background: url("../img/ui/tetsuko/prop_plate_full.webp") center / contain no-repeat; }
 .tetsuko-time[data-art-props~="plate"][data-fx="treat-done"] .tt-plate { background: url("../img/ui/tetsuko/prop_plate_empty.webp") center / contain no-repeat; }
 .tetsuko-time[data-art-props~="lap"] .tt-lap { border-radius: 0; box-shadow: none; background: url("../img/ui/tetsuko/prop_lap.webp") center bottom / contain no-repeat; width: 780px; margin-left: -390px; height: 280px; top: 440px; }
 .tetsuko-time[data-art-props~="lap"] .tt-lap::after { display: none; }
@@ -173,6 +173,11 @@
 .tetsuko-time[data-tool="toy"] .tt-yard { cursor: none; }
 /* しぐさの絵（1024×768・体が地面に触れる線 y=736・中心 x=512。立ち絵と同じ縮尺＝枠の 0.754 倍）。届いた物だけ表示 */
 .tt-cat-pose { position: absolute; left: -251px; top: -275px; width: 772px; height: auto; max-width: none; pointer-events: none; }
+/* 仰向けの絵は真上からの構図。胴の中心 (512,510) を軸に、頭が右になるよう寝かせる。
+   背中を座面に合わせ、頭としっぽをなでられる範囲に収める。撮影側も同じ向きにする。 */
+.tt-cat[data-art="belly"] .tt-cat-pose { width: 592px; left: -161px; top: -77px; transform-origin: 50% 66.4%; transform: rotate(90deg) scaleX(.82); }
+/* 深いベッドでは顔が手前の縁に隠れないよう、少し奥で寝る。 */
+.tt-cat[data-art="belly"][data-inside="bed"] .tt-cat-pose { top: -117px; }
 .tt-cat[data-art]:not([data-art=""]) .tt-cat-frame { opacity: 0; }
 .tetsuko-time .tt-cat[data-walk] .tt-cat-shadow { display: block; transition: none; }
 /* 喉の音（なでて気を許している時・膝の上）: 胸元から広がる細い波 */
@@ -255,7 +260,7 @@
 .tetsuko-time[data-fx="fur"] .tt-fx::before, .tetsuko-time[data-fx="fur"] .tt-fx::after { width: 18px; height: 12px; border-radius: 50%; background: #f2c690; box-shadow: 26px -18px 0 -2px #f6d6ad, -40px 8px 0 -3px #f2c690; animation: tt-float 1.8s ease-out; }
 .tetsuko-time[data-fx="fur"] .tt-fx::after { left: -30px; top: 40px; animation-delay: .3s; }
 @keyframes tt-float { 0% { opacity: 0; transform: translateY(10px) scale(.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) scale(1.05); } }
-.tt-plate { position: absolute; left: var(--leader-x); top: 77%; width: 120px; height: 28px; margin-left: -60px; z-index: 5; opacity: 0; transition: opacity .3s ease;
+.tt-plate { position: absolute; width: 120px; height: 28px; margin-left: -60px; z-index: 5; opacity: 0; transition: opacity .3s ease;
   border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #d98d6b 0 26%, #f4f1ea 30% 66%, #c9c3b8 70%); box-shadow: 0 5px 6px rgba(0, 0, 0, .3); }
 .tetsuko-time[data-fx="treat"] .tt-plate { opacity: 1; }
 .tetsuko-time[data-fx="treat-done"] .tt-plate { opacity: 1; background: radial-gradient(ellipse at 50% 40%, #f4f1ea 0 66%, #c9c3b8 70%); }
@@ -330,6 +335,7 @@
 .tt-thumb[data-face="sleep"] img { top: -385%; }
 /* しぐさの絵（1024×768・立ち絵と同じ縮尺）は、猫のいる下の中央（x 312〜712・y 340〜740）を正方形に切り出す */
 .tt-thumb[data-art="1"] img { left: -78%; top: -85%; width: 256%; }
+.tt-thumb[data-pose="belly"] img { left: -55%; top: -55%; width: 210%; transform-origin: 50% 66.4%; transform: rotate(90deg) scaleX(.82); }
 .tt-thumb[data-guest="1"] img { left: 12%; top: auto; bottom: 6%; width: 76%; }
 .tt-thumb.unknown { display: grid; place-items: center; color: rgba(105, 73, 126, .45); font-size: 34px; font-weight: 800; }
 
