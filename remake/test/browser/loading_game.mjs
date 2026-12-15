@@ -43,7 +43,7 @@ async function checkFlavor(root) {
   const id = await card.getAttribute("data-flavor");
   const flavor = LOADING_FLAVORS.find(f => f.id === id);
   assert(flavor, `Unknown flavor: ${id}`);
-  assert(await root.getAttribute("data-sky"), `${id}: the flavor selects a palette`);
+  assert.match(await root.getAttribute("data-sky"), /^(sakae|kannon)$/, `${id}: the flavor selects a night view`);
   const logo = await root.locator(".loading-logo").boundingBox();
   const display = await card.locator(".loading-flavor-display").boundingBox();
   assert(logo && logo.height > 0 && logo.y + logo.height <= display.y + 1, `${id}: the logo is above the package`);
@@ -63,11 +63,14 @@ async function checkFlavor(root) {
     await document.fonts.ready;
     const name = node.querySelector(".loading-flavor-name");
     const dialogue = node.querySelector(".loading-flavor-dialogue").getBoundingClientRect();
-    return name.scrollWidth <= name.clientWidth + 1
+    const lines = node.querySelectorAll(".loading-flavor-dialogue p");
+    return lines.length === 2 && [...lines].every(line =>
+      line.offsetHeight <= parseFloat(getComputedStyle(line).lineHeight) + 1 && line.scrollWidth <= line.clientWidth + 1)
+      && name.scrollWidth <= name.clientWidth + 1
       && dialogue.top >= name.getBoundingClientRect().bottom
       && dialogue.bottom <= node.getBoundingClientRect().bottom + 1;
   });
-  assert(fits, `${id}: the name and dialogue fit above the loading gauge`);
+  assert(fits, `${id}: the name and two lines of dialogue fit above the loading gauge`);
   return id;
 }
 

@@ -13,21 +13,18 @@ function pickFlavor(bootId) {
   return item;
 }
 
-// 会話と同じように名前の横線と一言目の色を替える。
-const skies = {
-  citrus: ["lemon", "pineapple", "orange", "mango", "banana", "honey", "passion_fruit", "grapefruit", "ginger"],
-  leaf: ["mint", "kiwi", "lime", "cardamom", "melon", "basil", "pistachio", "mountain_mist", "peppermint_shake", "bombshell"],
-  blossom: ["double_apple", "strawberry", "watermelon", "guava", "rose", "peach", "dragonfruit", "cotton_candy", "raspberry", "lychee", "afsahr_strawberry", "sakura", "red_gummy_bear"],
-  frost: ["spring_water", "white_musk", "milk", "death_by_ice", "coconut", "jasmine", "white_gummy_bear"],
-  dusk: ["cinnamon", "gum_cinnamon", "chocolate", "cola", "caramel", "popcorn", "hazelnut", "cappuccino", "coffee", "biscuit", "siga", "clove", "black_pepper", "black_tea", "absal_earlgrey"],
-};
+// 桜や赤い果実には大須観音、そのほかには栄の夜景を合わせる。
+const kannonFlavors = new Set([
+  "double_apple", "strawberry", "watermelon", "guava", "rose", "peach", "dragonfruit",
+  "cotton_candy", "raspberry", "lychee", "afsahr_strawberry", "sakura", "red_gummy_bear",
+]);
 
 // 起動中の #boot と本編で同じ組版を使う。通信中も解説を読めるよう、画像の領域は先に確保する。
 export function showFlavor(gate, bootId) {
   const item = pickFlavor(bootId);
   const card = gate.querySelector(".loading-card");
   card.dataset.flavor = item.id;
-  gate.dataset.sky = Object.keys(skies).find(key => skies[key].includes(item.id)) || "violet";
+  gate.dataset.sky = kannonFlavors.has(item.id) ? "kannon" : "sakae";
   const image = el("img.loading-flavor-art", { alt: "", decoding: "async", fetchpriority: "high" });
   image.onerror = () => { image.hidden = true; };
   // 512px タイルの余白は箱・缶・袋ごとに違う。絵柄の中心と底をそろえ、正面から見せる。
@@ -42,9 +39,7 @@ export function showFlavor(gate, bootId) {
     el("div.loading-flavor-display", [el("div.loading-flavor-pack", [image])]),
     el("div.loading-flavor-meta", [
       el("p.loading-flavor-maker", { text: item.maker }),
-      el("div.loading-flavor-index", { "aria-label": `フレーバー No. ${number}` }, [
-        el("span", { text: "FLAVOR" }), el("strong", { text: number }),
-      ]),
+      el("span.loading-flavor-index", ["フレーバー番号 ", el("strong", { text: number })]),
     ]),
     el("h2.loading-flavor-name", { text: item.name }),
     el("div.loading-flavor-dialogue", [
@@ -63,5 +58,4 @@ export function setupFlavorGate(gate) {
   const fire = el("div.loading-fire");
   gauge.before(fire);
   fire.append(gate.querySelector(".loading-status"), gauge);
-  gate.querySelector(".loading-proceed").after(el("p.loading-countdown", { "aria-hidden": "true" }));
 }

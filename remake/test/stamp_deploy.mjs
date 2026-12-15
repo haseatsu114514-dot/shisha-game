@@ -93,9 +93,9 @@ try {
   const loadingCss = fs.readFileSync(path.join(out, "css", lastBundle), "utf8");
   assert(loadingCss.includes('url("../img/purikura/backgrounds/sakae-oasis.webp")'));
   assert(loadingCss.includes('url("../img/backgrounds/bg_kannon_night.webp")'));
-  const hajime = "img/sprites/character_variants/new/hajime/chr_hajime_smile.webp";
-  assert(html.includes(`rel="preload" as="image" href="${hajime}"`));
-  assert(loadingCss.includes(`url("../${hajime}")`));
+  const counter = "img/ui/craft-night/backdrop.webp";
+  assert(html.includes(`rel="preload" as="image" href="${counter}"`));
+  assert(loadingCss.includes(`url("../${counter}")`));
   assert.match(loadingCss, /url\("\.\.\/img\/ui\/loading\/loading_bg\.webp"\)/);
 
   // CSS の @import は版付き。フォントの url() は中身のハッシュ付きで、先読みと同じ URL になる

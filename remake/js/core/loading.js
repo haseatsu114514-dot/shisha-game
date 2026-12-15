@@ -255,7 +255,7 @@ export async function withLoading(prepare, {
   const card = el("div.loading-card", [content]);
   overlay.append(logo, card, gauge, status, proceed);
   if (flavor) setupFlavorGate(overlay);
-  let autoTimer, countdownTimer;
+  let autoTimer;
   let settled = false, cardShown = false, cardShownAt = 0, maxProgress = 0, guardTimer = null, creepFrame = 0, awaitingProceed = false, resolveProceed;
   // 長く押されない時の案内: 「進む」の札の真上で、札を指す下向きの矢印が弾む（札に「タップで進む」と書いてあるので文は足さない）。
   // 押すのは今までどおり画面のどこでもよい（矢印は触れても素通しで、並び・大きさは動かさない）。札の位置は画面ごとに違うので、出す時に測って置く。
@@ -518,7 +518,7 @@ export async function withLoading(prepare, {
         const value = Math.max(0, Math.min(done, total));
         maxProgress = Math.max(maxProgress, value / total);
         // 数字は実測分だけ。準備が済んでも、入力を受け付けるまでは完了表示にしない。
-        status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
+        if (!flavor) status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
         status.setAttribute("aria-label", `${label} ${value} / ${total}`);
         // 最後のひと伸びと炭の発光は、全処理が終わり入力を受け付ける瞬間に揃える。
         overlay.style.setProperty("--loading-progress", flavor ? Math.min(.99, maxProgress) : maxProgress);
@@ -573,14 +573,6 @@ export async function withLoading(prepare, {
       import("./audio.js").then(({ SE }) => { if (awaitingProceed && !settled) SE.loadingReady?.(); }).catch(() => {});
       if (flavor) {
         proceed.disabled = false;
-        const countdown = overlay.querySelector(".loading-countdown");
-        const deadline = performance.now() + FLAVOR_AUTO_MS;
-        const tick = () => {
-          const seconds = Math.max(1, Math.ceil((deadline - performance.now()) / 1000));
-          countdown.textContent = `${seconds}秒後に自動で進みます`;
-        };
-        tick();
-        countdownTimer = setInterval(tick, 1000);
         autoTimer = setTimeout(() => proceedNow(false), FLAVOR_AUTO_MS);
       } else if (idleHintMs > 0) idleTimer = setTimeout(showNudge, idleHintMs);
       await Promise.race([proceeded, aborted]);
@@ -591,7 +583,7 @@ export async function withLoading(prepare, {
     return result;
   } finally {
     settled = true; clearTimeout(timer); clearTimeout(guardTimer); clearTimeout(idleTimer); cancelAnimationFrame(creepFrame); controller.abort();
-    clearTimeout(autoTimer); clearInterval(countdownTimer);
+    clearTimeout(autoTimer);
     window.removeEventListener("resize", placeNudge);
     clearTimeout(smallTimer); smallNotice?.remove();
     void comicReady;

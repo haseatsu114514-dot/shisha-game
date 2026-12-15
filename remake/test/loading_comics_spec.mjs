@@ -188,6 +188,8 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
   const missing = [];
   for (const { id, name, maker, src, lead, note } of LOADING_FLAVORS) {
     assert([name, maker, lead, note].every(text => text?.trim()), `${id}: missing flavor card text`);
+    assert([lead, note].every(line => Array.from(line).length <= 18 && !line.includes("\n")),
+      `${id}: each of the two flavor lines must fit 18 characters`);
     assert.doesNotMatch(lead + note, /温度帯|低温|中温|高温|[℃°]/, `${id}: describe the flavor, without temperature ranges`);
     assert.equal(src, art[id].url, `${id}: use the current shop package`);
     const file = fileURLToPath(src);
