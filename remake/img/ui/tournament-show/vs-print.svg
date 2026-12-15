@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1280" preserveAspectRatio="none">
+  <!-- 版の外側は粗い網点。中央は黒を残し、向きの違う二本のかすれを走らせる。 -->
+  <defs>
+    <pattern id="tone" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#ecd3be"/>
+      <circle cx="6.5" cy="6.5" r="1.6" fill="#ecd3be"/>
+    </pattern>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(58)">
+      <path stroke="#d66a53" stroke-width="1.5" d="M1 0V4"/>
+    </pattern>
+  </defs>
+  <path fill="url(#tone)" opacity=".35" d="M0 0H640V78L0 391ZM640 1280H0V1168L640 897Z"/>
+  <path fill="url(#lines)" opacity=".45" d="M0 419L80 382L59 399L444 235L0 465ZM640 830L640 898L234 1050Z"/>
+  <g fill="#c23323">
+    <path d="M0 358L120 316L40 354L269 267L121 335L157 328L0 401Z
+      M0 411L215 320L80 383ZM304 271L203 320L268 293Z"/>
+    <path d="M640 862L507 924L549 911L335 1019L506 951L474 971L640 904Z
+      M640 844L470 927L601 871ZM476 968L270 1063L347 1020Z"/>
+  </g>
+  <path d="M0 456L297 330L0 464ZM0 482L159 421L0 495ZM0 507L82 474L0 511Z
+    M640 797L379 905L640 785ZM640 770L473 834L640 758ZM640 732L532 780L640 742Z" fill="#f5dfbc" opacity=".58"/>
+  <path d="M0 335L478 130M640 940L86 1177M486 220L640 157M102 1054L0 1098" stroke="#efdbbf" opacity=".55" stroke-width="2"/>
+</svg>
