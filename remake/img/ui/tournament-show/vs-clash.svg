@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <defs>
+    <linearGradient id="face" x2=".12" y2="1">
+      <stop stop-color="#fff"/><stop offset=".25" stop-color="#fff7c4"/>
+      <stop offset=".465" stop-color="#ffcf61"/><stop offset=".48" stop-color="#c25b17"/>
+      <stop offset=".56" stop-color="#ee9025"/><stop offset=".77" stop-color="#fff898"/>
+      <stop offset="1" stop-color="#df6f1d"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".8" y2=".35">
+      <stop stop-color="#ffae36"/><stop offset=".33" stop-color="#fffad9"/>
+      <stop offset=".61" stop-color="#ff9d20"/><stop offset="1" stop-color="#fff9bf"/>
+    </linearGradient>
+    <g id="type" stroke-linejoin="round">
+      <path d="M12 48L119 38 92 56 100 124 160 42 135 34 225 9 187 38 78 189 73 164 47 64Z"/>
+      <path d="M282 34L257 95Q247 49 205 72C178 90 262 92 240 136Q223 170 155 161L119 180 149 115Q155 147 191 138C229 127 143 116 167 77Q186 46 247 51Z"/>
+    </g>
+    <path id="star" d="M0 -24Q2 -2 23 0Q2 1 0 24Q-1 1 -23 0Q-1 -2 0 -24Z"/>
+  </defs>
+  <use href="#type" y="5" stroke="#100720" stroke-width="17"/>
+  <use href="#type" y="6" stroke="#ff952e" stroke-width="9"/>
+  <use href="#type" y="3" stroke="#70212d" stroke-width="10"/>
+  <use href="#type" stroke="#230e25" stroke-width="10"/>
+  <use href="#type" fill="url(#face)" stroke="url(#rim)" stroke-width="3"/>
+  <!-- 面取り。光源側を白、反対側を赤銅色に落とす。 -->
+  <path fill="#fff" d="M12 48L119 38 85 48 49 55Z M49 55L78 170 47 64Z M135 34L225 9 165 35Z M100 124L160 42 165 43 96 139Z M282 34L246 57Q191 50 167 86Q177 46 247 51Z M149 115L149 130 119 180Z"/>
+  <path fill="#732032" opacity=".74" d="M119 38L92 56 100 124 93 133 85 50Z M78 189L81 175 184 36 225 9 187 38Z M282 34L257 95 253 82Z M205 72Q183 85 235 105Q189 97 195 79Z M119 180L153 154Q222 167 241 129Q232 170 155 161Z"/>
+  <g fill="white"><use href="#star" x="50" y="49"/><use href="#star" x="240" y="54"/><use href="#star" transform="translate(209 154) scale(.6)"/></g>
+</svg>

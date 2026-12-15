@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { settledPreview } from "./trpg_layout.mjs";
-import { revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
+import { assertTrpgRerolls, revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = new URL("trpg-preview.html?harness=1", process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
@@ -277,8 +277,27 @@ async function hotspots(page, keyboard) {
     assert.deepEqual(tooSmall, [], "Hotspots retain a 44 px touch target after stage scaling");
   }
 }
+async function textFitsCells(cells) {
+  const clipped = await cells.evaluateAll(nodes => nodes.filter(node => {
+    const box = node.getBoundingClientRect(), range = document.createRange();
+    range.selectNodeContents(node);
+    const text = range.getBoundingClientRect();
+    return !text.width || text.left < box.left - 1 || text.right > box.right + 1
+      || text.top < box.top - 1 || text.bottom > box.bottom + 1;
+  }).map(node => node.textContent));
+  assert.deepEqual(clipped, [], "Text stays within its memo slip or recap column");
+}
+async function recapFits(page) {
+  assert.equal(await page.locator(".trpg-recap-check").count(), 4);
+  const cells = page.locator(".trpg-modal-body .trpg-plan-summary > div > :is(small, span)");
+  assert(await cells.count() > 0);
+  await textFitsCells(cells);
+}
 async function compare(page, count, screenshot = null) {
   assert(await page.locator('.trpg-stage-pockets [data-test="trpg-compare-notes"]').isEnabled());
+  const slips = page.locator(".trpg-stage-pockets .trpg-table-clue");
+  assert.equal(await slips.count(), count);
+  await textFitsCells(slips);
   await hit(page, "trpg-compare-notes");
   // The room's clues plus what the story's character said in the interview.
   assert.equal(await page.locator(".trpg-note-card").count(), count + (await state(page)).asked.length, "Every discovered clue can be compared");
@@ -354,8 +373,11 @@ async function ordinary(page, keyboard) {
   await compare(page, 0);
   assert.equal(await control(page, "trpg-interpret").count(), 0, "The next action appears when three clues have been discovered");
   await page.screenshot({ path: path.join(artifacts, keyboard ? "ordinary-exploration-pc.png" : "ordinary-exploration-touch.png") });
-  for (const id of ["menu", "window", "bag"]) await inspect(page, id, { focus: keyboard });
+  for (const id of ["menu", "window", "counter"]) await inspect(page, id, { focus: keyboard });
   assert(await control(page, "trpg-interpret").isEnabled());
+  assert.match(await control(page, "trpg-investigation").textContent(), /手がかり 3\/3.*見立て/);
+  assert.equal(await page.locator(".trpg-spot:not(.checked):disabled").count(), 3);
+  assert.equal(await page.locator(".trpg-spot.checked:enabled").count(), 3);
   await page.keyboard.press("Tab");
   const counter = await revealTrpgSpot(page, '[data-test="trpg-spot-counter"]');
   await counter.focus();
@@ -442,7 +464,7 @@ async function ordinary(page, keyboard) {
   assert.equal((await state(page)).phase, "ending");
   assert.equal(await control(page, "trpg-ending-title").textContent(), "雨音のある一台");
   await hit(page, "trpg-recap");
-  assert.equal(await page.locator(".trpg-recap-check").count(), 4);
+  await recapFits(page);
   const recap = await page.locator(".trpg-modal-body").textContent();
   assert.match(recap, /穏やかな紅茶/);
   assert.match(recap, /目を止めた紅茶/);
@@ -464,15 +486,15 @@ async function shark(page, correct) {
   await begin(page);
   const budget = await control(page, "trpg-investigation").textContent();
   assert.match(budget, /0\s*\/\s*3/);
-  assert.match(budget, /調査.*4.*箇所/);
+  assert.match(budget, /調査.*3.*箇所/);
   assert.match(budget, /危機[+＋]\s*1/);
-  for (const id of ["radio", "leaves", "fan", "lamp"]) await inspect(page, id);
+  for (const id of ["radio", "leaves", "fan"]) await inspect(page, id);
   const collected = await state(page);
-  assert.equal(collected.clues.length, 4);
-  assert(await control(page, "trpg-spot-rope").isDisabled(), "The fourth investigation spends the remaining budget");
+  assert.equal(collected.clues.length, 3);
+  assert(await control(page, "trpg-spot-rope").isDisabled(), "The third investigation spends the remaining budget");
   await inspect(page, "radio");
   assert.equal((await state(page)).pressure, collected.pressure, "Rereading a clue spends no pressure");
-  await compare(page, 4);
+  await compare(page, 3);
   await page.screenshot({ path: path.join(artifacts, correct ? "shark-exploration-pc.png" : "shark-exploration-alternate.png") });
   await hit(page, "trpg-interpret");
   await hit(page, "trpg-hypothesis-scent");
@@ -516,7 +538,7 @@ async function shark(page, correct) {
     assert.equal((await state(page)).phase, "ending");
     await hit(page, "trpg-recap");
     // Listen, the twist, preparation and the escape: four rolls in the recap.
-    assert.equal(await page.locator(".trpg-recap-check").count(), 4);
+    await recapFits(page);
     await page.keyboard.press("Escape");
   }
   await fits(page);
@@ -579,10 +601,11 @@ try {
       const reachable = test => control(page, test).evaluate(n => { const r = n.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.x >= 0 && r.right <= innerWidth + 1 && r.y >= 0 && r.bottom <= innerHeight + 1 && !!h && n.contains(h); });
       await hit(page, "trpg-roll");
       // 振り直せる出目は、劇場を閉じずに劇場の中で「振り直す？」（2026-11-27 オーナー決定）。縦持ちの画面でも札は見えて押せる
-      await control(page, "trpg-show-reroll-0").waitFor({ timeout: 20000 });
+      await control(page, "trpg-show-keep").waitFor({ timeout: 20000 });
+      const rerolls = await assertTrpgRerolls(page);
       assert.match(await page.locator(".trpg-roll-context").textContent(), /判定 0\/4 · 連携札 2\/2/);
-      for (const test of ["trpg-show-reroll-0", "trpg-show-reroll-1", "trpg-show-keep"]) assert(await reachable(test), "Portrait roll control must remain visible and clickable: " + test);
-      await hit(page, "trpg-show-reroll-0");
+      for (const test of [...rerolls, "trpg-show-keep"]) assert(await reachable(test), "Portrait roll control must remain visible and clickable: " + test);
+      await hit(page, rerolls[0]);
       await page.waitForFunction(() => document.querySelector('[data-test="trpg-settle"]') && !document.querySelector(".trpg-roll-show"), null, { timeout: 20000 });
       const model = await state(page);
       assert.equal(model.pending.rerolled, true);
@@ -602,7 +625,7 @@ try {
       await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); });
       await control(page, "trpg-settle").scrollIntoViewIfNeeded();
       assert(await reachable("trpg-settle"), "Portrait roll control must remain visible and clickable: trpg-settle");
-      assert.equal(await page.locator('[data-test^="trpg-show-"], [data-test="trpg-reroll-0"]').count(), 0, "The spent reroll is not offered again");
+      assert.equal(await page.locator('[data-test^="trpg-show-"], button[data-test^="trpg-reroll-"]').count(), 0, "The spent reroll is not offered again");
     });
 } finally {
   await browser.close();

@@ -115,9 +115,23 @@ try {
     assert.equal(await page.locator(".cutin .ci-name").textContent(), id === "maki" ? "斧崎マキ" : "六角サイ");
     await page.locator(".cutin").waitFor({ state: "detached" });
     const host = `[data-test="venue-host-${id}"]`;
-    const after = await readUntil(host);
+    // 昼の本棚では店主の欄に試遊ボタンが出る。無料の試遊に入るとサイの案内が見える。
+    const trial = '[data-test="trpg-trial-open"]';
+    const checkHost = async () => {
+      if (id === "sai") {
+        await page.locator(trial).click();
+        await page.locator('[data-test="trpg-trial-roll"]').waitFor();
+      }
+      await page.locator(host).waitFor();
+      assert.match(await page.locator(host).innerText(), id === "maki" ? /斧崎マキ/ : /六角サイ/);
+      if (id === "sai") {
+        await page.locator('[data-test="trpg-trial-back"]').click();
+        await page.locator(trial).waitFor();
+      }
+    };
+    const after = await readUntil(id === "sai" ? trial : host);
     assert(after.includes(id === "maki" ? "斧崎マキ" : "六角サイ"), "紹介の後は名前で話す");
-    await page.locator(host).waitFor();
+    await checkHost();
     assert(await page.evaluate(id => {
       const s = T.core.state;
       return s.met[id] && s.flags[T.intro.introSeenKey(id)]
@@ -127,7 +141,7 @@ try {
     const back = id === "maki" ? '[data-test="axe-bar-back"]' : '[data-test="trpg-campaign-close"]';
     await page.locator(back).click(); await page.evaluate(() => T.visit);
     await page.evaluate(() => { T.visit = T.open(); });
-    await page.locator(host).waitFor();
+    await checkHost();
     assert.equal(await page.locator(".cutin").count(), 0, "再入店で紹介が繰り返された");
     await page.locator(back).click(); await page.evaluate(() => T.visit);
   }

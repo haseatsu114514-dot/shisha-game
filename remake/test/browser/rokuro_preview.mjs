@@ -1,6 +1,6 @@
 // ろくろ（陶芸のミニゲーム・remake/previews/rokuro/）を実際のブラウザで: 実寸の縦画面が収まる、はじめの札と「？」の遊び方、
 // 手で芯出しを進められる、立体（WebGL）の手と道具の絵・2D に戻した時も遊べる、本編から開いた時（iframe・?embed=1）に「これにする」で結果を1回だけ送って閉じる、画像が読める。
-// 合図とゲージは土の上の帯（押す指で隠れない所）に出し、工程の目安・仕上げの流れ・結果の工程ごとの点を読める（Issue #5149）。
+// 合図とゲージは操作面の上の帯（押す指で隠れない所）に出し、工程の目安・仕上げの流れ・結果の工程ごとの点を読める（Issue #5149）。
 // サーバーを8123で起動後: node remake/test/browser/rokuro_preview.mjs（ARTIFACT_DIR に画面を保存）
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -204,6 +204,9 @@ try {
     const turntable = page.locator('#res-fired');
     await turntable.waitFor();
     const glazePixel = () => turntable.evaluate(canvas => Array.from(canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data));
+    assert(await page.locator('#res-steps').isHidden(), '最初は総合点だけ見せる');
+    await page.locator('#res-score-head').click();
+    assert(await page.locator('#res-steps').isVisible(), '工程ごとの点を開ける');
     const normalSize = await turntable.boundingBox();
     await page.locator('#zoom').click();
     const large = await turntable.boundingBox();
@@ -230,6 +233,9 @@ try {
     assert.equal((await snap(page)).tier, 'easy');
     await page.locator('#again').click();
     assert(await page.locator('#intro').isVisible(), '「もう一度」は、はじめの札（段を選び直す）');
+    assert(await page.locator('#tier-picker').isHidden());
+    await page.locator('#tier-select').click();
+    assert(await page.locator('#tier-picker').isVisible());
     assert(await page.locator('[data-test="rokuro-tier-normal"]').isEnabled(), '初級をクリアすると中級が開く');
     assert(await page.locator('[data-test="rokuro-tier-hard"]').isDisabled(), '上級は中級をクリアするまで閉じたまま');
     assert.equal(await page.locator('[data-test="rokuro-tier-hard"] small').innerText(), '中級クリアで開く');
@@ -240,6 +246,8 @@ try {
     assert(fit.bottom <= fit.talk + 1, `はじめの札がメグルの一言にかからない ${JSON.stringify(fit)}`);
     await page.screenshot({ path: `${out}/tiers-again.png` });
     await page.locator('[data-test="rokuro-tier-normal"]').click();
+    assert(await page.locator('#tier-picker').isHidden());
+    assert.equal(await page.locator('#tier-select').innerText(), '中級');
     assert.equal(await page.locator('[data-test="rokuro-tier-normal"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#start').click();
     const s = await snap(page);
@@ -261,6 +269,8 @@ try {
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '1');
     assert.match(await page.locator('#res-family').textContent(), /ファンネル.*保温系/);
     await page.locator('#res-fired').waitFor();
+    await page.locator('#res-score-head').click();
+    assert(await page.locator('#res-steps').isVisible());
     const box = await page.evaluate(() => {
       const r = id => document.querySelector(id).getBoundingClientRect();
       return { keep: r('#keep'), again: r('#again'), card: r('#result'), talk: r('.talk'), steps: r('#res-steps') };
@@ -269,6 +279,54 @@ try {
     assert(box.keep.bottom <= 568 && box.card.bottom <= box.talk.top + 1, `札はメグルの一言の上に収まる ${JSON.stringify(box)}`);
     assert(box.steps.bottom <= box.keep.top, '工程ごとの点はボタンの上');
     await page.screenshot({ path: `${out}/small-result.png` });
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  // 親指だけで土に触れずに成形。短い上スライドと中断・連続入力を小型端末で確認する。
+  {
+    const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(page_url('mute=1&gl=0'));
+    await page.locator('#tier-select').tap();
+    await page.locator('#tier-close').tap();
+    await page.locator('#start').tap();
+    const pad = await page.locator('#pad').boundingBox();
+    const scene = await page.locator('#scene').boundingBox();
+    assert(pad.width >= 260 && pad.height >= 84 && pad.y >= scene.y + scene.height + 44, '指を動かす場所と器を離す');
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: x == null ? [] : [{ x, y, id: 1 }],
+    });
+    const x = pad.x + pad.width * .72, y = pad.y + pad.height * .8;
+    await touch('touchStart', x, y);
+    await until(page, '長押しで芯を出す', s => s.step === 'open');
+    assert.equal((await snap(page)).depth, 0);
+    await touch('touchEnd');
+    await touch('touchStart', x, y - 30);
+    await touch('touchMove', x + 8, y - 18);
+    await page.locator('#pad-word').filter({ hasText: /^離す$/ }).waitFor();
+    await touch('touchEnd');
+    await until(page, '長押しでくぼみを作る', s => s.step === 'pull');
+    await page.locator('#board[data-step="pull"]').waitFor();
+    const stroke = await page.locator('#pad').evaluate(el => parseFloat(el.style.getPropertyValue('--stroke')));
+    assert(stroke > 0 && stroke <= pad.height - 40, '指先に余白を残してパッド内で上まで届く');
+    await touch('touchStart', x, y);
+    await touch('touchMove', x, y - stroke / 2);
+    await until(page, '押した位置から相対的に動く', s => Math.abs(s.handY - .5) < .03);
+    await page.screenshot({ path: `${out}/small-pull.png` });
+    await touch('touchCancel');
+    assert.deepEqual((await snap(page)).pulls, []);
+    for (const start of [x, pad.x + pad.width * .26]) {
+      await touch('touchStart', start, y);
+      await touch('touchMove', start + 5, y - stroke);
+      await touch('touchEnd');
+    }
+    await until(page, '短いスライド2回で形へ', s => s.step === 'shape' && s.pulls.length === 2);
+    await page.locator('[data-easy-shape="wan"]').tap();
+    await page.locator('#pad').tap();
+    await until(page, 'タップで糸切り', s => s.done && !s.result.twisted);
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -342,6 +400,8 @@ try {
     await punchAt(-1, -1);
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5');
     await page.locator('#finishing[data-finishing-stage="kiln"]').waitFor();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/phone-kiln.png` });
     await page.locator('#keep').tap();
     const end = await snap(page);
     assert(end.kept && end.result.shape === 'tsutsu' && !end.result.twisted, '選んだ器を決定');

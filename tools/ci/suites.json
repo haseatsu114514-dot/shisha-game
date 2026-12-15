@@ -1648,6 +1648,7 @@
         "node remake/test/continue_lovers.mjs",
         "node --experimental-vm-modules remake/test/craft_keys_focus.mjs",
         "node remake/test/craft_scoring_spec.mjs",
+        "node remake/test/craft_weight.mjs",
         "node remake/test/foil_skip.mjs",
         "node remake/test/kuji_balance.mjs",
         "node --experimental-vm-modules remake/test/map_unlock_780.mjs",
@@ -1898,6 +1899,7 @@
         "remake/js/daily/calendar.js",
         "remake/js/daily/phone.js",
         "data/lime_messages.json",
+        "remake/test/browser/foil_input.mjs",
         "remake/test/browser/ch1_first_play_feedback.mjs"
       ],
       "run": ["node remake/test/browser/ch1_first_play_feedback.mjs"]
@@ -2983,6 +2985,7 @@
         "remake/data/manifest.json",
         "remake/img/ui/making/hajime_craft_*",
         "remake/test/browser/worker_scenes.mjs",
+        "remake/test/browser/foil_input.mjs",
         "remake/test/browser/craft_readiness.mjs",
         "remake/test/foil_holes.mjs",
         "remake/test/browser/foil_skip.mjs",
@@ -5111,7 +5114,7 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/css/craft-stage.css", "remake/css/craft-phone.css", "remake/css/phone-layout.css", "remake/js/craft/fx.js", "remake/test/browser/mobile_craft_layout.mjs"],
+      "paths": ["remake/css/craft-stage.css", "remake/css/craft-phone.css", "remake/css/phone-layout.css", "remake/js/craft/fx.js", "remake/test/browser/foil_input.mjs", "remake/test/browser/mobile_craft_layout.mjs"],
       "run": ["node remake/test/browser/mobile_craft_layout.mjs"]
     },
     {
@@ -5982,10 +5985,20 @@
         "remake/js/core/chapter-title-art.js",
         "remake/js/vn/intro-art.js",
         "remake/test/browser/look_chapter_seeds.mjs",
+        "remake/test/browser/foil_input.mjs",
         "remake/test/browser/look_vertical.mjs"
       ],
-      "run": [
-        "node remake/test/browser/look_vertical.mjs"
+      "parts": [
+        {
+          "id": "look-vertical-1",
+          "estimatedMinutes": 8,
+          "run": ["node remake/test/browser/look_vertical.mjs --part=1/2"]
+        },
+        {
+          "id": "look-vertical-2",
+          "estimatedMinutes": 8,
+          "run": ["node remake/test/browser/look_vertical.mjs --part=2/2"]
+        }
       ]
     },
     {
