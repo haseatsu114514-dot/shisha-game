@@ -959,6 +959,31 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "なるが、カメラを客にしてくれたからだよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "記者がカメラをしまいかけたのを見て、なるが引き返した。首から下げた名札を裏返す。太い字で「KEMURIYA」。"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "すみません、もう一枚。うちの店の名前も入れてもらえます？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "記者が親指を立てて、名札ごと一枚撮ってくれた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……いつ書いたの、それ"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "昨日。店のこと、一個くらい聞かれると思ってたんだよ"
         }
       ],
       "branches": {

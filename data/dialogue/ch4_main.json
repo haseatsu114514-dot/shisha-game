@@ -210,6 +210,11 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "毎晩、ですか"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "運転手が通訳アプリに吹き込んだ。「ああ。兄貴の仕事が長引くと、店から俺に電話が来る。今日はどうした、って」"
           }
         ],
         "brother_flavor": [
@@ -1925,7 +1930,8 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "日本から持ってきた配合です。店で、何度も作りました"
+          "cue": "ch4_customer_mix",
+          "text": "今日の配合、紙に書いてお渡ししますね"
         },
         {
           "speaker": "customer",
@@ -2374,17 +2380,12 @@
         {
           "speaker": "sheikh",
           "face": "normal",
-          "text": "あの青年の名は、聞かずじまいだった。あいつが病で店を閉めてから、日本へは行っていない"
+          "text": "あの青年の名は、聞かずじまいだった。店の主人が病で店を閉めてからは、日本へ行っていない"
         },
         {
           "speaker": "sheikh",
           "face": "smile",
           "text": "あいつは、三日を一台に縮めて訳した。……そのまま、残ったか"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（スミさんの口癖は、マスターが一台に縮めた、砂漠のもてなしだったんだ）"
         },
         {
           "speaker": "sheikh",
@@ -3114,6 +3115,16 @@
             "speaker": "sumi",
             "face": "smile",
             "text": "……来るだろ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺だったら、一回通り過ぎて、もう一回見に来ますね"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "じゃ、通りから読めるとこに貼れよ"
           }
         ],
         "wanted_ask": [
@@ -3125,7 +3136,17 @@
           {
             "speaker": "sumi",
             "face": "smile",
-            "text": "……来たら、分かる"
+            "text": "じゃ、俺が面接に来た。何を聞く"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "スミさんなら……いつから入れます？"
+          },
+          {
+            "speaker": "sumi",
+            "face": "smile",
+            "text": "もう採ってるじゃねえか"
           }
         ]
       },
