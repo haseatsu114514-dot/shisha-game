@@ -391,11 +391,19 @@ await suite("home-shisha", async check => {
       await continueSave();
       // 一日の終わりを再開した最初のCONTINUEだけ、通常の就寝回復14を受ける。
       const resumed = { ...expected, slot: 0, stamina: expected.stamina + 14 };
+      // 旧保存に借り物と自前の台が両方あると、LOAD時にスミさんの卓上台だけを返す。
+      if (rig === "home_rig_pro") {
+        assert(before.owned.includes("home_rig_set") && before.owned.includes(rig));
+        resumed.owned = expected.owned.filter(id => id !== "home_rig_set");
+        assert.equal(await page.evaluate(() => __remake.state.flags._sumi_rig_returned), true);
+      }
       assert.deepEqual(await snapshot(page), resumed, `${timing}: CONTINUE must preserve consumption and its full growth`);
       assert.deepEqual(savedResources, expected, `${timing}: consumption, completion and growth must share a save`);
       assert.equal(saved.flags._home_shisha_day, timing === "before" ? undefined : "1:8");
       assert.equal(await page.evaluate(() => __remake.state.flags._home_shisha_day), saved.flags._home_shisha_day);
       const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
+      assert.deepEqual(persisted.owned, resumed.owned, "The next morning's save keeps the correct rig");
+      if (rig === "home_rig_pro") assert.equal(persisted.flags._sumi_rig_returned, true);
       await continueSave();
       assert.deepEqual(await snapshot(page), resumed, "A second CONTINUE must not grant growth or consume leaves again");
       assert.equal(await page.evaluate(() => __remake.state.flags._home_shisha_day), persisted.flags._home_shisha_day);
