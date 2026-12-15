@@ -11,7 +11,7 @@ const capture = async (page, name) => { if (shots) await page.screenshot({ path:
 
 // The native dialog occupies the viewport, including portrait space outside the scaled source stage.
 async function assertRouletteFits(roulette) {
-  const controls = await roulette.locator('.vr-candidate, .vr-pakki, .vr-skip').evaluateAll(nodes =>
+  const controls = await roulette.locator('.vr-candidate, .vr-host, .vr-skip').evaluateAll(nodes =>
     nodes.map(node => {
       const r = node.getBoundingClientRect();
       const dialog = node.closest('dialog').getBoundingClientRect();
@@ -22,7 +22,10 @@ async function assertRouletteFits(roulette) {
     }));
   assert.equal(controls.length, 6);
   for (const {label, fits} of controls) assert(fits, `Clipped roulette control: ${label}`);
-  assert(await roulette.locator('.vr-pakki').evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+  assert(await roulette.locator('.vr-host img').evaluateAll(async imgs => {
+    await Promise.all(imgs.map(img => img.decode()));
+    return imgs.every(img => img.naturalWidth > 0);
+  }));
 }
 
 async function init(page) {
@@ -747,6 +750,23 @@ await suite("ch1-tournament", async check => {
       const observer = new MutationObserver(records => {
         for (const {target} of records) if (target.dataset.test === "vote-roulette") {
           revealPhases.push(target.dataset.phase);
+          if (target.dataset.phase === "spin") {
+            // The motor starts with the paw down. The camera sees the pressed cap between the body and paw.
+            const host = target.querySelector('.vr-host');
+            const hand = host.querySelector('.vr-pakki-hand');
+            const cap = host.querySelector('.vr-switch-cap');
+            const paw = hand.getBoundingClientRect(), button = cap.getBoundingClientRect();
+            const classic = host.dataset.pakki === "classic";
+            // Center of the free paw's fingertips in the existing 896×1200 normal portraits.
+            const x = paw.left + paw.width * (classic ? .807 : .76);
+            const y = paw.top + paw.height * (classic ? .812 : .8);
+            const layer = selector => Number(getComputedStyle(host.querySelector(selector)).zIndex);
+            window.pakkiContact = getComputedStyle(hand).visibility === "visible" &&
+              x > button.left && x < button.right && y > button.top && y < button.bottom &&
+              new DOMMatrix(getComputedStyle(cap).transform).f > 0 &&
+              layer('.vr-pakki-strike') < layer('.vr-switch') && layer('.vr-switch') < layer('.vr-pakki-hand') &&
+              layer('.vr-pakki-hand') < layer('.vr-switch-front');
+          }
         }
       });
       observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-phase"] });
@@ -787,6 +807,7 @@ await suite("ch1-tournament", async check => {
     assert.deepEqual(await roulette.locator('.vr-cell.is-winner').evaluateAll(nodes => nodes.map(n => n.dataset.id)), [winner]);
     assert.equal(await roulette.locator('.vr-result-name').innerText(), "はじめ");
     assert(await roulette.locator('img.vr-hero').isVisible(), "The winner takes the stage");
+    assert.equal(await page.evaluate(() => window.pakkiContact), true, "Pakki’s visible paw meets the depressed button cap");
     assert.deepEqual(await page.evaluate(() => revealPhases), ["windup", "press", "spin", "brake", "hold", "reveal", "result"],
       "Pakki presses the button, the belt brakes, and only then does the winner take the stage");
     assert.equal(await page.evaluate(() => window.reveal), true);

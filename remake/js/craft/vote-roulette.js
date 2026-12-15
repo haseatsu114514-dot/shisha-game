@@ -2,7 +2,7 @@
 import { displayName, faceIconUrl, portraitInfo } from "../core/data.js";
 import { characterArtStem } from "../core/portrait-resolver.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { bgmDuckLevel, requestedBgm, duckBgm, silenceBgm, SE } from "../core/audio.js";
+import { bgmDuckLevel, requestedBgm, duckBgm, silenceBgm, createVoteRouletteAudio } from "../core/audio.js";
 import { state } from "../core/state.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
@@ -51,7 +51,7 @@ export async function showVoteRoulette({
   const mode = fxMode();
   const cue = mode === "still" ? STILL : SHOW;
   const moving = mode === "full" || mode === "calm";
-  const audible = mode !== "off";
+  const audio = mode === "off" ? null : createVoteRouletteAudio();
 
   const candidates = contestants.map(id => el("li.vr-candidate", { dataset: { id } }, [
     portrait(id), el("span.vr-candidate-name", { text: nameOf(id) }),
@@ -69,11 +69,18 @@ export async function showVoteRoulette({
   const place = index => { track.style.transform = `translateX(calc(var(--vr-step) * ${-(index + .5)}))`; };
   place(start);
 
-  const hostArt = portraitInfo("pakki", "normal")?.src
-    || imgFileUrl("sprites/character_variants/new/handdrawn/pakki/chr_pakki_normal.webp");
-  const hostFigure = el("div.vr-host", [
-    el("img.vr-pakki", { src: hostArt, alt: "スタートボタンに手をかけるパッキー", draggable: "false" }),
-    el("i.vr-switch", { "aria-hidden": "true" }, [el("i")]),
+  const hostPortrait = portraitInfo("pakki", "normal");
+  const hostArt = hostPortrait?.src || imgFileUrl("sprites/character_variants/new/handdrawn/pakki/chr_pakki_normal.webp");
+  const raisedArt = portraitInfo("pakki", "excited")?.src
+    || imgFileUrl("sprites/character_variants/new/handdrawn/pakki/chr_pakki_excited.webp");
+  // 同じ立ち絵の手だけをボタンより前に重ねる。上げた拳・押した拳のどちらも既存の絵。
+  const hostFigure = el("div.vr-host", { role: "img", "aria-label": "パッキーが拳を振り下ろして開票ボタンを押す",
+    dataset: { pakki: hostPortrait?.style || "new" } }, [
+    el("img.vr-pakki.vr-pakki-raised", { src: raisedArt, alt: "", draggable: "false" }),
+    el("img.vr-pakki.vr-pakki-strike", { src: hostArt, alt: "", draggable: "false" }),
+    el("i.vr-switch", { "aria-hidden": "true" }, [el("i.vr-switch-cap")]),
+    el("img.vr-pakki.vr-pakki-hand", { src: hostArt, alt: "", draggable: "false" }),
+    el("i.vr-switch-front", { "aria-hidden": "true" }),
   ]);
   // 発表より前に一枚絵をデコードし、読み込み中でも中央の顔と名前は正しく出す。
   const heroArt = portraitInfo(winner, "smile") || portraitInfo(winner, "normal");
@@ -85,6 +92,7 @@ export async function showVoteRoulette({
     hero.classList.add("vr-face-cut");
     hero.src = faces.get(winner);
   } });
+  const broadcast = el("span.vr-broadcast", { text: "開票" });
   const caption = el("span.vr-result-label");
   const result = el("strong.vr-result-name");
   const skip = el("button.vr-skip", { type: "button", text: "発表へ" });
@@ -94,13 +102,12 @@ export async function showVoteRoulette({
     dataset: { test: "vote-roulette", phase: "intro", mode, light: "normal" }, "aria-label": title,
   }, [el("section.vr-stage", [
     el("div.vr-house-lights", { "aria-hidden": "true" }, [el("i"), el("i")]),
-    el("header.vr-heading", [el("h1", { text: title })]),
+    el("header.vr-heading", [broadcast, el("h1", { text: title })]),
     el("ul.vr-lineup", { "aria-label": "出場者" }, candidates),
     el("div.vr-rail", { "aria-hidden": "true" }, [
       el("div.vr-window", [track]), el("i.vr-pointer"), el("i.vr-pointer-foot"),
     ]),
     el("div.vr-meter", { "aria-hidden": "true" }, meter),
-    el("span.vr-host-cue", { text: "開票" }),
     hostFigure, hero,
     el("div.vr-result-sparks", { "aria-hidden": "true" }, sparks),
     el("div.vr-verdict", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, [caption, result]),
@@ -110,12 +117,19 @@ export async function showVoteRoulette({
   host.append(dialog);
   dialog.showModal();
   let seek = 0;
-  const advance = () => { seek = cue.reveal; };
+  const advance = () => { if (!skip.hidden) { audio?.silence(); seek = cue.reveal; } };
   skip.addEventListener("click", advance);
   dialog.addEventListener("cancel", event => { event.preventDefault(); advance(); });
 
   const music = requestedBgm(), originalLevel = bgmDuckLevel();
-  let ducked = false, releaseSilence;
+  let sceneLevel = originalLevel, releaseSilence;
+  function mixBgm(level, ms) {
+    if (audio && music && requestedBgm() === music && bgmDuckLevel() === sceneLevel) {
+      sceneLevel = level;
+      duckBgm(level, ms);
+    }
+  }
+  mixBgm(originalLevel * .40, 350);
   let previousCell = start, selected, lit = 0;
   function lightMeter(level) {
     if (lit === level) return;
@@ -131,7 +145,7 @@ export async function showVoteRoulette({
     selected = candidates[(cell - start) % count];
     selected.classList.add("is-current");
     dialog.dataset.detent = String(cell % 2);
-    SE.verdictClick(dialog.dataset.phase === "brake");
+    audio?.step(dialog.dataset.phase === "brake");
   }
   function reveal() {
     releaseSilence?.();
@@ -144,14 +158,13 @@ export async function showVoteRoulette({
     hero.classList.toggle("vr-face-cut", !heroArt);
     hero.src = heroImage.src;
     hero.hidden = false;
+    broadcast.textContent = "結果発表";
     caption.textContent = resultLabel;
     result.textContent = nameOf(winner);
     lightMeter(meter.length);
     skip.hidden = true;
-    if (audible) {
-      SE.kujiImpact();
-      SE.jingle();
-    }
+    audio?.silence();
+    audio?.play("reveal");
   }
 
   return new Promise(resolve => {
@@ -161,7 +174,8 @@ export async function showVoteRoulette({
       cancelAnimationFrame(frame);
       window.removeEventListener("pagehide", cancel);
       releaseSilence?.();
-      if (ducked && requestedBgm() === music && bgmDuckLevel() === 0) duckBgm(originalLevel, 200);
+      audio?.dispose();
+      mixBgm(originalLevel, 200);
       dialog.remove();
       resolve(completed);
     };
@@ -174,21 +188,20 @@ export async function showVoteRoulette({
       const next = PHASES.findLast(id => elapsed >= cue[id]) || "intro";
       if (next !== phase) {
         phase = dialog.dataset.phase = next;
-        if (next === "windup" && moving) SE.kujiCharge((cue.press - cue.windup) / 1000);
+        if (next === "windup" && moving) audio?.play("windup");
         if (next === "press") {
           lightMeter(meter.length);
-          if (audible) SE.stamp();
+          audio?.play("press", moving ? 0 : .055);
         }
-        if (next === "spin" && moving) SE.whoosh();
+        if (next === "spin" && moving) audio?.play("spin");
+        if (next === "brake" && moving) audio?.play("brake");
         if (next === "hold") {
           place(landing);
           selected?.classList.remove("is-current");
           lightMeter(0);
-          if (audible) SE.heartbeat();
-          if (music && requestedBgm() === music) {
-            duckBgm(0, Math.max(100, cue.reveal - cue.hold - 320));
-            ducked = true;
-          }
+          audio?.silence();
+          audio?.play("stop");
+          mixBgm(0, Math.max(100, cue.reveal - cue.hold - 320));
         }
         if ((next === "reveal" || next === "result") && !skip.hidden) reveal();
       }
