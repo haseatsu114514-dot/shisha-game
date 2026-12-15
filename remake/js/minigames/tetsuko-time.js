@@ -25,7 +25,7 @@ import { phraseChunks } from "../vn/text.js";
 // 本ファイルの top-level（確定点）は DOM 非依存で、Node のテストからそのまま import できる。
 import { TOKYO_OUTINGS } from "../chapters/ch3-outing-progress.js";
 import {
-  OUTINGS_FLAG, TETSUKO_TIME_FLAG, readTetsukoRecord, tetsukoVisits, tetsukoPlayedToday, createSession, openingReaction, act, canAct, toyOut,
+  OUTINGS_FLAG, TETSUKO_TIME_FLAG, readTetsukoRecord, tetsukoVisits, tetsukoPlayedToday, createSession, previewTetsukoVisitors, openingReaction, act, canAct, toyOut,
   autonomous, autoDelay, placeProp, canPlaceProp, takePhoto, farewell, sessionResult, sessionMoodLabel, propById, momentById, propUnlocked,
   MOMENTS, PROPS, SLOTS, SLOT_NAMES, discoveryGuide, invite, peakReaction, wrapUpReaction, seekMoment, joyHearts, JOY_MAX, JOY_HEARTS, PLAY_AUTO_CATCH, VISIT_JOY,
   canPhoto, photoShy, visitOutcome, bondLevel, BOND_GIFTS, BOND_MARKS, BOND_STEP, BOND_EMBERS, PHOTO_HEARTS, BLACK_CAT_PHOTO,
@@ -409,11 +409,17 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const titleButton = (id, label, ico, onclick) => el("button.tt-title-btn", { type: "button",
       dataset: { test: `tetsuko-${id}` }, onclick }, [el("span", { html: icon(ico) }), el("b", label)]);
     const titleCatalog = titleButton("title-catalog", "猫図鑑", "catalog", () => openCatalog());
+    const titleStart = titleButton("start", "てつこに会う", "paw", () => startTitle(false));
+    const titleVisitor = previewTetsukoVisitors(value);
+    if (titleVisitor) titleStart.append(el("small.tt-title-visitor", {
+      dataset: { test: "tetsuko-title-visitor" },
+      text: titleVisitor === "rare" ? "★ レア猫が来ています" : "ほかの猫も来ています",
+    }));
     const titleScreen = el("div.tt-title", { dataset: { test: "tetsuko-title" } }, [
       el("div.tt-title-cat", { "aria-hidden": "true" }, ["normal", "smile"].map(face =>
         el("img", { src: faceSrc(face), alt: "", draggable: "false" }))),
       el("div.tt-title-menu", [
-        titleButton("start", "てつこに会う", "paw", () => startTitle(false)),
+        titleStart,
         titleButton("title-guide", "チュートリアル", "book", () => startTitle(true)),
         titleCatalog,
       ]),
@@ -1001,7 +1007,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     // 読ませたい反応の上に、同じ拍で来客の知らせを重ねない。
     function routineReaction(reaction) {
       return reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched
-        && !reaction.thaw && reaction.id !== "lonely" && !(reaction.id === "ask" && !asked);
+        && !reaction.thaw && reaction.id !== "lonely" && reaction.id !== "cage_press" && !(reaction.id === "ask" && !asked);
     }
     function show(reaction) {
       if (!reaction || reaction.quiet) return;
@@ -1560,6 +1566,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function renderDrawer() {
       const items = PROPS.filter(item => propUnlocked(item, session.stage, session.metMashiro));
+      const cageTip = selected === "cage" && (canPlaceProp(session, "bed", "cage")
+        ? "寝床に置くと、てつこが自由に出入りする" : "先に床の大きな小物を片づけよう");
       drawer.hidden = false;
       drawer.replaceChildren(
         el("div.tt-drawer-head", [
@@ -1597,7 +1605,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           ]);
         })),
         el("small.tt-drawer-tip", { role: "status", text: shopOpen ? "所持金 " + yen(session.wallet.balance)
-          : selected ? "光った場所をタップして置く" : SLOTS.some(slot => session.props[slot])
+          : selected ? cageTip || "光った場所をタップして置く" : SLOTS.some(slot => session.props[slot])
             ? "置いた小物をタップして片づける" : "小物を選んで、好きな場所に置こう" }),
       );
     }

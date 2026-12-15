@@ -16,7 +16,7 @@ export const ART_READY = Object.freeze({
   poses: Object.freeze(["loaf", "crouch", "reach", "hug", "groom", "yawn", "belly", "rub", "leap", "flop", "mew", "poke",
     "walk_a", "walk_b", "lookback", "stretch"]),
   // 小物: #2697（#2691）の原画を採用（2026-11-07・TKT13）。lap（はじめの膝）と tunnel_tail（トンネルから出るしっぽ）は #3214（2026-11-11）。
-  props: Object.freeze(["box", "ball", "cushion", "scratcher", "tunnel", "bed", "plate", "teaser", "brush", "lap", "tunnel_tail"]),
+  props: Object.freeze(["box", "ball", "cushion", "scratcher", "tunnel", "bed", "cage", "plate", "teaser", "brush", "lap", "tunnel_tail"]),
   // UI: 紙×ラベンダーの "icons","notebook","photo_frame","tape","memo","paw_stamp","caption","toolbox","button"（#2691・専用テーマ後は使わない）。
   // 専用テーマ「茶トラと段ボール」の部品（#3213・TKT25・2026-11-11 採用）。名前を書いた部品は CSS の描画が絵に替わる。
   // B 段（#3243・Codex の PR #3248 の原画・2026-11-11 採用）: トレー・札・紙・手帳（と背）・写真の額・テープ・外枠・箱のふた（と封のテープ）・
@@ -36,7 +36,7 @@ export const ART_READY = Object.freeze({
 /** しぐさの絵（1024×768）の基準: 画面の上の大きさと足元。CSS の .tt-cat と同じ縮尺で重ねる。 */
 export const POSE_CANVAS = Object.freeze({ w: 1024, h: 768, ax: 512, ay: 736 });
 // 天面まで足元ごと上げる量（猫の枠内 px）。立ち絵としぐさ絵で共通。
-export const PROP_SURFACE_LIFT = Object.freeze({ bed: 56, cushion: 38 });
+export const PROP_SURFACE_LIFT = Object.freeze({ bed: 56, cushion: 38, cage: 40 });
 
 export const hasPose = name => !!name && ART_READY.poses.includes(name);
 export const hasProp = id => ART_READY.props.includes(id);
@@ -46,11 +46,14 @@ export const sceneUrl = name => hasScene(name) ? imgFileUrl(`ui/tetsuko/scene_${
 export const giftUrl = id => ART_READY.gifts.includes(id) ? imgFileUrl(`ui/tetsuko/gift_${id}.webp`) : null;
 export const blackCatUrl = () => imgFileUrl("ui/tetsuko/cat_guest_black.webp");
 export const poseUrl = name => hasPose(name) ? imgFileUrl(`ui/tetsuko/cat_${name}.webp`) : null;
-export const propUrl = (id, part = "") => hasProp(id) ? imgFileUrl(`ui/tetsuko/prop_${id}${part ? `_${part}` : ""}.webp`) : null;
+export const propUrl = (id, part = "") => hasProp(id) ? imgFileUrl(`ui/tetsuko/prop_${id}${part ? `_${part}` : ""}.${id === "cage" ? "svg" : "webp"}`) : null;
 export const uiUrl = name => hasUi(name) ? imgFileUrl(`ui/tetsuko/ui_${name}.webp`) : null;
 /** 専用テーマのアイコン（#3213 のシートから1つずつ切り出した絵）。名前は tetsuko-time.js の ICONS と同じ。 */
 export const TK_ICONS = Object.freeze(["hand", "teaser", "brush", "treat", "decor", "book", "photo", "back", "heart", "wish", "tap", "watch"]);
-export const tkIconUrl = name => hasUi("tk_icons") && TK_ICONS.includes(name) ? imgFileUrl(`ui/tetsuko/ui_tk_icon_${name}.webp`) : null;
+export function tkIconUrl(name) {
+  if (!hasUi("tk_icons") || !TK_ICONS.includes(name)) return null;
+  return imgFileUrl(name === "treat" ? "ui/tetsuko/meal_kibble.webp" : `ui/tetsuko/ui_tk_icon_${name}.webp`);
+}
 /** 画面の data 属性に並べる（CSS の [data-art-props~="box"] などで、届いた素材の時だけ絵を使う）。 */
 export const artAttrs = () => ({ artBg: String(ART_READY.background), artProps: ART_READY.props.join(" "), artUi: ART_READY.ui.join(" "),
   artScenes: ART_READY.scenes.join(" ") });

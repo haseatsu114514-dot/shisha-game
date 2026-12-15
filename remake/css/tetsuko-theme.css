@@ -517,7 +517,7 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 .tt-pantry::backdrop { background: rgba(36, 18, 6, .48); }
 .tt-pantry-head, .tt-pantry-actions { display: flex; align-items: center; gap: 8px; }
 .tt-pantry-head { padding-left: 52px; min-height: 52px; margin-bottom: 8px; justify-content: space-between;
-  background: url("../img/ui/tetsuko/ui_tk_icon_treat.webp") left center / 48px auto no-repeat; }
+  background: var(--tt-food) left center / 48px auto no-repeat; }
 .tt-pantry-head h2 { margin: 0; font-size: 1.28em; }
 .tt-pantry-head span, .tt-pantry small { font-size: .88em; color: var(--tk-ink-2); }
 .tt-pantry-menu label {

@@ -72,6 +72,8 @@
 .tt-title-menu .tt-title-btn:first-child { grid-column: 1 / -1; min-height: min(10cqh, 64 * var(--u)); font-size: calc(20 * var(--u)); letter-spacing: .06em;
   background: linear-gradient(#ffdd93, #ffb15a); box-shadow: inset 0 0 0 4px #ffe2b7, 0 6px #844921, var(--shade); border-color: #703817; }
 .tt-title-btn span { display: inline-flex; }
+.tt-title-btn:has(.tt-title-visitor) { display: grid; grid-template-columns: auto auto; align-content: center; row-gap: 0; }
+.tt-title-visitor { grid-column: 1 / -1; font-size: var(--fs); line-height: 1.25; font-weight: 700; letter-spacing: .02em; color: #71340c; }
 .tt-title-btn :is(.tt-ico, .tt-ico-art) { width: 1.38em; height: 1.38em; }
 .tt-title > .tt-title-btn { position: absolute; z-index: 3; top: calc(var(--pad) + 4 * var(--u)); left: calc(var(--pad) + 4 * var(--u)); min-height: calc(42 * var(--u)); padding-inline: calc(11 * var(--u));
   font-size: var(--fs-sub); background: #2d1b18bf; color: #fff5e8; box-shadow: var(--shade); }
@@ -121,12 +123,11 @@
 #stage .tetsuko-time .tt-tool:disabled .tt-tool-label { color: #5f553f; }
 
 /* 選ぶときの見本、手元のボタン、庭に置いた一皿で同じ絵を使う。 */
-.tetsuko-time { --tt-food: url("../img/ui/tetsuko/ui_tk_icon_treat.webp"); }
+.tetsuko-time { --tt-food: url("../img/ui/tetsuko/meal_kibble.webp"); }
 .tetsuko-time [data-treat="sasami"] { --tt-food: url("../img/ui/tetsuko/prop_plate_full.webp"); }
-.tetsuko-time [data-meal="fish"] { --tt-food: url("../img/ui/tetsuko/meal_fish.svg"); }
-.tetsuko-time [data-meal="bonito"] { --tt-food: url("../img/ui/tetsuko/meal_bonito.svg"); }
-.tetsuko-time [data-meal="tuna"] { --tt-food: url("../img/ui/tetsuko/meal_tuna.svg"); }
-.tt-pantry-head { background-image: var(--tt-food); }
+.tetsuko-time [data-meal="fish"] { --tt-food: url("../img/ui/tetsuko/meal_fish.webp"); }
+.tetsuko-time [data-meal="bonito"] { --tt-food: url("../img/ui/tetsuko/meal_bonito.webp"); }
+.tetsuko-time [data-meal="tuna"] { --tt-food: url("../img/ui/tetsuko/meal_tuna.webp"); }
 #stage .tetsuko-time[data-fx="treat"] .tt-plate,
 .tt-treat-picture, .tt-visitor-food { background: var(--tt-food) center bottom / contain no-repeat; }
 
@@ -136,6 +137,9 @@
   width: 108px; height: 68px; pointer-events: none; filter: drop-shadow(0 5px 3px #28160966); }
 .tt-visitor-food[data-side="right"] { left: 86%; }
 #stage .tetsuko-time .tt-guest-cat { right: 2%; top: calc(59.5% + 12px); width: 100px; }
+/* 寝床にケージがあるとき、奥の黒猫は屋根の上でくつろぐ。 */
+#stage .tetsuko-time .tt-slot[data-prop="cage"] ~ .tt-guest-cat { right: 12%; top: calc(72.2% - 212px); }
+.tt-slot[data-prop="cage"] ~ .tt-guest-cat span { bottom: 30px; }
 #stage .tetsuko-time .tt-guest-cat::before { content: ""; position: absolute; inset: auto 16% 6px; height: 12px;
   background: radial-gradient(ellipse, #28160994 5%, transparent 69%); }
 #stage .tetsuko-time .tt-visitors { inset: 0; z-index: auto; }
@@ -286,6 +290,13 @@
 #stage .tetsuko-time[data-panel="decor"] .tt-slot[data-slot="floor"] { z-index: 3; }
 #stage .tetsuko-time[data-panel="decor"]::before { display: none; }
 #stage :where(.tetsuko-time) .tt-slot-hit { border-width: 4px; width: 212px; height: 114px; margin: -114px 0 0 -106px; }
+#stage .tetsuko-time .tt-slot[data-prop="cage"] ~ .tt-slot-hit[data-slot="bed"] {
+  width: 250px; height: 210px; margin: -210px 0 0 -125px; }
+/* 中央の猫はそのまま撫でられる。ケージの操作は右の柵に寄せ、周りの余白もタップできる。 */
+#stage .tetsuko-time .tt-slot.holding[data-prop="cage"] ~ .tt-slot-hit[data-slot="bed"][data-mode="play"] {
+  width: 86px; margin-left: 54px; }
+.tt-slot.holding[data-prop="cage"] ~ .tt-slot-hit[data-slot="bed"][data-mode="play"]::after {
+  content: ""; position: absolute; inset: 0 0 0 -185px; }
 #stage .tetsuko-time[data-panel="decor"] .tt-slot-hit {
   height: 98px; margin-top: -98px; border-radius: 24px; box-sizing: border-box; pointer-events: auto; background: none; mask-image: none; animation: none; }
 #stage .tetsuko-time[data-panel="decor"] .tt-slot-hit[data-filled="true"][data-active="false"] { border-color: transparent; }
@@ -321,6 +332,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(calc(73 * var(--u)), 1fr); }
 #stage .tetsuko-time :is(.tt-drawer-items:has(.tt-item:last-child:nth-child(2)), .tt-shop-items) {
   grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 小物は指でドラッグするため、7個になってもスクロールせずに2行で選べるようにする。 */
+#stage .tetsuko-time .tt-drawer-items:has(.tt-item:nth-child(7)) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+#stage .tetsuko-time .tt-drawer-items:has(.tt-item:nth-child(7)) .tt-item { grid-column: span 3; padding-inline: 2px; }
+#stage .tetsuko-time .tt-drawer-items:has(.tt-item:nth-child(7)) .tt-item:nth-child(n+5) { grid-column: span 4; }
 #stage .tetsuko-time :is(.tt-item, .tt-shop-item) {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
   align-items: center; justify-items: center; width: auto; min-width: 0; padding: calc(6 * var(--u)) calc(4 * var(--u)); gap: calc(4 * var(--u)); box-sizing: border-box;

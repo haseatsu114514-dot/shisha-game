@@ -1069,18 +1069,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 周回数・章・日付は英字の下に一行ぶん確保する。 */
 .vt-tt-item:has(.vt-tt-note:not([hidden])) .vt-tt-icon { grid-row: span 2; }
 .vt-tt-note { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; }
-/* 裏口の来客は「つづきから」の保存情報に添える。章・日付や周回の案内とは分ける。 */
-.vt-tt:has(.vt-tt-visitor:not([hidden])) {
-  --guest-h: max(20px, calc(2.2 * var(--u)));
-  --tt-low: calc(var(--row) * var(--tt-rows) + var(--pad-b) + var(--guest-h));
-}
-.vt-tt-item:has(.vt-tt-visitor:not([hidden])) { height: calc(var(--row) + var(--guest-h)); }
-.vt-tt-item:has(.vt-tt-visitor:not([hidden])) .vt-tt-icon { grid-row: span 3; }
-.vt-tt-visitor {
-  grid-column: 2 / -1; padding-left: 1.6em; background: left center / 1.25em no-repeat url("../img/ui/tetsuko/ui_tk_fx_paw.webp");
-  color: #ffdfeb; font: 700 max(12px, calc(1.38 * var(--u)))/1.35 var(--gothic);
-}
-.vt-tt-visitor.rare { color: #ffe39b; }
 .vt-tt-item[aria-current="true"] { color: #ffe7ae; }
 .vt-tt-item[aria-current="true"]::before { opacity: 1; }
 .vt-tt-item[aria-current="true"]::after, .vt-tt-item[aria-current="true"] + .vt-tt-item::after { display: none; }

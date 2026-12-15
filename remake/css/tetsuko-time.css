@@ -114,6 +114,12 @@
 .tetsuko-time[data-art-props~="bed"] .tt-prop[data-prop="bed"] > :is(.tt-prop-back, .tt-prop-front)::before, .tetsuko-time[data-art-props~="bed"] .tt-prop[data-prop="bed"] > :is(.tt-prop-back, .tt-prop-front)::after { display: none; }
 .tetsuko-time[data-art-props~="bed"] .tt-prop[data-prop="bed"] > .tt-prop-back { display: block; background: url("../img/ui/tetsuko/prop_bed.webp") center bottom / contain no-repeat; }
 .tetsuko-time[data-art-props~="bed"] .tt-prop[data-prop="bed"] > .tt-prop-front { display: block; background: url("../img/ui/tetsuko/prop_bed_front.webp") center bottom / contain no-repeat; }
+/* 扉のないケージは、てつこが入った時だけ手前の柵を猫の上に重ねる。 */
+.tt-prop[data-prop="cage"] { --aw: 330px; --ah: 300px; }
+.tetsuko-time[data-art-props~="cage"] .tt-prop[data-prop="cage"] > :is(.tt-prop-back, .tt-prop-front) {
+  left: calc(var(--aw) / -2); bottom: 0; width: var(--aw); height: var(--ah); }
+.tetsuko-time[data-art-props~="cage"] .tt-prop[data-prop="cage"] > .tt-prop-back { background: url("../img/ui/tetsuko/prop_cage.svg") center bottom / contain no-repeat; }
+.tetsuko-time[data-art-props~="cage"] .tt-prop[data-prop="cage"] > .tt-prop-front { background: url("../img/ui/tetsuko/prop_cage_front.svg") center bottom / contain no-repeat; }
 /* ボールは猫が前足を出しやすいよう、枠の中心より少し右（CSS の代わりの絵と同じ位置） */
 .tetsuko-time[data-art-props~="ball"] .tt-prop[data-prop="ball"] > :is(.tt-prop-back, .tt-prop-front) { left: 46px; }
 .tetsuko-time[data-art-props~="ball"] .tt-item-pic .tt-prop[data-prop="ball"] > :is(.tt-prop-back, .tt-prop-front) { left: calc(var(--aw) / -2); }
@@ -155,6 +161,9 @@
 .tt-cat[data-at="front"] { --s: 1.03; }
 /* 箱の中では少し小さく（箱の幅に収める） */
 .tt-cat[data-inside="box"] { --s: .78; }
+.tt-cat[data-inside="cage"] { --s: .62; z-index: 5; }
+.tt-cat[data-inside="cage"] .tt-cat-shadow { display: none; }
+.tt-cat[data-pose="cage-press"]:not([data-walk]) .tt-cat-frame { translate: -24px 0; }
 .tt-cat[data-inside="scratcher"] { --s: .73; }
 .tt-cat[data-inside="ball"] { --s: .86; }
 .tt-cat[data-inside="box"][data-at="slot-bench"] { --s: .76; }

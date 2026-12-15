@@ -748,44 +748,6 @@ await suite("look_vertical", async (check) => {
     assert(await resume.isEnabled());
   }, { ...TALL, pageEntry: `${entry}&verticalTitle=1`, pageReadySelector: t("vt-title-new") });
 
-  await check("vertical-title-tetsuko-visitors", async page => {
-    const notice = page.locator(t("vt-title-visitor"));
-    const update = (day, visitors, playedDay = null, region = "tokyo") => page.evaluate(async args => {
-      const { SAVE_KEY, newState } = await import("./js/core/state.js");
-      const value = Object.assign(newState(), { chapter: 3, phase: "daily", day: args.day });
-      Object.assign(value.flags, { _ch2_region: args.region, _ch3_outings: { tetsuko: 4 },
-        _tetsuko_time: { visitors: args.visitors, playedDay: args.playedDay } });
-      const raw = JSON.stringify(value);
-      localStorage.setItem(SAVE_KEY, raw);
-      window.dispatchEvent(new StorageEvent("storage", { key: SAVE_KEY }));
-      return raw;
-    }, { day, visitors, playedDay, region });
-    assert(await notice.isHidden());
-    // 買い置きの初回には三毛も一緒に来る。起動時はレア猫を優先し、食数も図鑑も動かさない。
-    const stock = { foodDay: 42, meal: "bonito", servings: 4 };
-    const raw = await update(42, stock);
-    await page.reload();
-    await page.locator(".vt-tt-ready").waitFor();
-    await notice.getByText(/mukaiの裏口にレア猫/).waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), raw);
-    assert(await notice.evaluate(node => node.scrollWidth <= node.clientWidth &&
-      node.getBoundingClientRect().bottom <= node.closest("button").getBoundingClientRect().bottom));
-    // 置き餌なし。入口の通算日抽選では42日に黒猫、43日には来客なし。
-    const regular = { visits: { calico: 1 } };
-    await update(42, regular);
-    await notice.getByText(/mukaiの裏口に猫/).waitFor();
-    await update(43, regular);
-    await notice.waitFor({ state: "hidden" });
-    await update(42, stock);
-    await notice.waitFor();
-    await update(42, stock, 42);
-    await notice.waitFor({ state: "hidden" });
-    await update(42, stock);
-    await notice.waitFor();
-    await update(42, stock, null, "home");
-    await notice.waitFor({ state: "hidden" });
-  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
-
   await check("vertical-continue-selects-cleared-data", async page => {
     const ready = () => page.locator(".vt-tt-ready").waitFor();
     const tap = id => page.locator(t(id)).tap();

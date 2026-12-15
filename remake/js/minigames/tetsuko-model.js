@@ -115,12 +115,13 @@ export const PROPS = Object.freeze([
   { id: "scratcher", name: "爪とぎ", slots: ["floor"], stage: 2, from: "店の奥で見つけた" },
   { id: "tunnel", name: "小さなトンネル", slots: ["floor"], stage: 2, met: "mashiro", from: "ましろちゃんが持ってきた" },
   { id: "bed", name: "猫ベッド", slots: ["bed"], stage: 3, from: "ムカイさんが買ってきた" },
+  { id: "cage", name: "ケージ", slots: ["bed"], stage: 3, from: "扉は開けたまま。出入りはてつこの気分次第" },
 ].map(prop => Object.freeze({ ...prop, slots: Object.freeze(prop.slots) })));
 const PROP = Object.fromEntries(PROPS.map(prop => [prop.id, prop]));
-// ベンチの上は薄い座布団だけ。床の大物と寝床側の箱は、絵の占有幅が重なるため並べない。
+// ベンチの上は薄い座布団だけ。床の大物と寝床側の箱・ケージは、絵の占有幅が重なるため並べない。
 const floorLarge = new Set(["box", "tunnel"]);
 function propsFit(props) {
-  return !(floorLarge.has(props.floor) && props.bed === "box");
+  return !(floorLarge.has(props.floor) && (props.bed === "box" || props.bed === "cage"));
 }
 
 // しぐさ図鑑（12件・並びが図鑑の番号）。発見は自動で記録し、写真を撮らなくても失わない。
@@ -248,9 +249,8 @@ export function tetsukoDropIn(value) {
   return { label: label + "（時間は進まない）", value: "tetsuko", test: "tokyo-mukai-tetsuko" };
 }
 
-// タイトルではその日の庭を再現するだけ。来客の記録や食数の変更はこの一時セッションに閉じる。
+// 「てつこといっしょ」のタイトルでは初回も含めてその日の庭を再現するだけ。来客の記録や食数の変更はこの一時セッションに閉じる。
 export function previewTetsukoVisitors(value) {
-  if (!tetsukoDropIn(value)) return "";
   const session = createSession(value);
   openVisitorYard(session);
   if (rareGuest(session.yard.guests)) return "rare";
@@ -485,6 +485,8 @@ function react(session, kind, { text, face = "normal", pose = "sit", spot = sess
     line: said ? { speaker: said.speaker, text: said.text } : null };
 }
 
+const CAGE_NAP = { text: "てつこは扉の開いたケージで丸くなっている。", spot: "bed", inside: "cage", face: "sleep", pose: "curl", art: "loaf", fx: "zzz" };
+
 /**
  * 画面を開いたとき（入口の段階会話の後）。今日の気分は、入口の姿・表情・ひと声で見せる（文で説明しない）。
  * 様子見の段階は、気分にかかわらずベンチから一度見るだけ。のんびりの日は、段階2以上なら「こちらを待っていた」。
@@ -494,6 +496,13 @@ export function openingReaction(session) {
   if (stage === 0) return react(session, "open", { text: "てつこはベンチの上から、こちらを一度だけ見た。", face: "serious", spot: "bench" });
   if (session.mood === "grumpy")
     return react(session, "open", { text: "てつこは、そっぽを向いて座っている。", face: "serious", spot: "bench", flip: true, fx: "tail", pop: "つーん" });
+  // 裏路地のケージは出入り自由。前に置いておくと、もう中でくつろいでいる日もある。
+  // 同じ日に入り直しても同じ姿。来客やその後のしぐさの抽選は進めない。
+  if (has(session, "cage") && session.mood !== "playful" && rng(Math.imul(session.day + 5382, 0x9E3779B1))() < .4) {
+    if (session.mood === "sleepy") return react(session, "open", CAGE_NAP);
+    return react(session, "open", { text: "開けっぱなしのケージの中で、てつこがこちらを待っていた。", spot: "bed", inside: "cage", moment: "waiting",
+      pop: session.mood === "clingy" ? "にゃー" : null });
+  }
   if (session.mood === "sleepy")
     return react(session, "open", { text: "てつこは丸くなったまま、片目だけ開けた。", face: "sleep", pose: "curl", spot: "bench", art: "loaf", fx: "zzz", pop: "ふあ…" });
   if (session.mood === "playful")
@@ -731,6 +740,12 @@ const AUTO = [
     react: s => ({ text: "座布団の上で、てつこが丸くなった。", face: "sleep", pose: "curl", spot: slotOf(s, "cushion"), inside: "cushion", fx: "zzz" }) },
   { id: "bed_sleep", when: s => has(s, "bed"), weight: { sleepy: 1.6 },
     react: s => ({ text: "てつこが猫ベッドで丸くなった。", face: "sleep", pose: "curl", spot: "bed", inside: "bed", fx: "zzz" }) },
+  { id: "cage_in", when: s => has(s, "cage") && s.cat.inside !== "cage", weight: { calm: 2.4, sleepy: 3 },
+    react: () => ({ text: "てつこが開いた扉をくぐって、ケージの中に座った。", spot: "bed", inside: "cage", pop: "すとん" }) },
+  { id: "cage_press", when: s => s.cat.inside === "cage" && s.cat.pose !== "cage-press", weight: { calm: 5, playful: 5, clingy: 5 },
+    react: () => ({ text: "横の柵にほっぺを押しつけて、てつこが妙な顔をしている。", spot: "bed", inside: "cage", pose: "cage-press", flip: true, pop: "むにっ" }) },
+  { id: "cage_sleep", when: s => s.cat.inside === "cage" && s.cat.pose !== "curl", weight: { sleepy: 7, calm: 3 },
+    react: () => CAGE_NAP },
   { id: "odd_sleep", when: s => s.stage >= 1 && (s.mood === "sleepy" || has(s, "cushion") || has(s, "bed")), moment: "odd_sleep", weight: { sleepy: 1.6 },
     react: s => {
       const on = has(s, "bed") ? "bed" : has(s, "cushion") ? "cushion" : null;
@@ -860,7 +875,8 @@ export function autonomous(session, { force = false, idle = false, holding = fal
   const fresh = pool.filter(item => item.moment && !session.found.includes(item.moment));
   const from = fresh.length && session.random() < DISCOVERY_BIAS ? fresh : pool;
   // 置いた物にはまず気づく。ランダム待ちだけでなく、模様替えが遊びにつながる。物をタップして誘った時は、同じ反応を続けない。
-  const curious = { box: "box_peek", ball: "ball_watch", cushion: "cushion", scratcher: "scratch", tunnel: "tunnel", bed: has(session, "box") ? "box_over_bed" : "bed_sleep" };
+  const curious = { box: "box_peek", ball: "ball_watch", cushion: "cushion", scratcher: "scratch", tunnel: "tunnel", bed: has(session, "box") ? "box_over_bed" : "bed_sleep",
+    cage: session.cat.inside !== "cage" ? "cage_in" : session.cat.pose === "cage-press" ? "cage_sleep" : "cage_press" };
   const other = { box_peek: "box_in", box_in: "box_peek", ball_watch: "ball_paw", ball_paw: "ball_watch", box_over_bed: "bed_sleep" };
   const usedProp = session.curiousProp;
   let wanted = usedProp ? curious[usedProp] : null;

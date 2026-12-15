@@ -290,9 +290,14 @@ await suite("tetsuko-theme", async check => {
     });
     const previous = await savedVisit();
     await shortcut.tap();
+    const notice = page.locator(dt("tetsuko-title-visitor"));
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /レア猫が来ています/);
+    assert.deepEqual(await savedVisit(), previous, "予告では図鑑も置きごはんの食数も変わらない");
     const book = page.locator(dt("tetsuko-book-panel"));
     await page.locator(dt("tetsuko-title-catalog")).tap();
     await book.waitFor();
+    assert(await notice.isHidden());
     assert.match(await book.locator(".tt-visitor-detail").innerText(), /トントン.*1日/s);
     assert.equal(await book.locator('[data-rare="true"]').count(), 0, "訪問前のレア猫はまだ図鑑に出ない");
     await book.locator(dt("tetsuko-panel-close")).tap();
@@ -302,7 +307,9 @@ await suite("tetsuko-theme", async check => {
     assert.deepEqual(await daily(), before);
     await openMukai();
     await shortcut.tap();
+    await notice.waitFor();
     await startTetsuko(page);
+    assert(await notice.isHidden(), "来客の予告はタイトルの間だけ");
     const guest = page.locator('.tt-visitor[data-meal="true"]');
     await guest.waitFor();
     const id = await guest.getAttribute("data-guest");
