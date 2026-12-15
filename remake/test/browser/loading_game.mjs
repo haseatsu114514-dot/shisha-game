@@ -43,6 +43,12 @@ async function checkFlavor(root) {
   const id = await card.getAttribute("data-flavor");
   const flavor = LOADING_FLAVORS.find(f => f.id === id);
   assert(flavor, `Unknown flavor: ${id}`);
+  assert(await root.getAttribute("data-sky"), `${id}: the skyline has a flavor palette`);
+  const logo = await root.locator(".loading-logo").boundingBox();
+  const display = await card.locator(".loading-flavor-display").boundingBox();
+  assert(logo && logo.height > 0 && logo.y + logo.height <= display.y + 1, `${id}: the logo is above the package`);
+  assert.equal(await card.locator(".loading-flavor-index strong").textContent(),
+    String(LOADING_FLAVORS.indexOf(flavor) + 1).padStart(2, "0"));
   for (const field of ["name", "maker", "lead", "note"]) {
     const text = card.locator(`.loading-flavor-${field}`);
     assert(await text.isVisible(), `${id}: ${field} is visible`);

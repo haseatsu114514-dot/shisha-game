@@ -12,7 +12,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/Title-Medium.woff2?v=20261122" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/Title-Bold.woff2?v=20261122" crossorigin>
 <!-- 起動画面の背景とロゴ（タイトル背景より先に取り始める） -->
-<link rel="preload" as="image" href="img/backgrounds/bg_tonari_inside_night.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/ui/loading/tosu-skyline.svg" fetchpriority="high">
 <link rel="preload" as="image" href="img/ui/ui_title_logo_rich.webp">
 <link rel="preload" as="image" href="img/backgrounds/bg_title.webp">
 <title>水煙前線 -EN:CODE-</title>
@@ -30,14 +30,13 @@
     ).catch(() => {});
     return { img, ready };
   };
-  const bg = decodeAsset("img/backgrounds/bg_tonari_inside_night.webp");
-  const counter = decodeAsset("img/ui/craft-night/backdrop.webp");
+  const bg = decodeAsset("img/ui/loading/tosu-skyline.svg");
   const logo = decodeAsset("img/ui/ui_title_logo_rich.webp");
   window.SUIEN_BOOT_ASSETS = {
     bg: bg.img,
     logo: logo.img,
     ready: Promise.race([
-      Promise.all([bg.ready, counter.ready, logo.ready]),
+      Promise.all([bg.ready, logo.ready]),
       new Promise((resolve) => setTimeout(resolve, 15000)),
     ]),
   };

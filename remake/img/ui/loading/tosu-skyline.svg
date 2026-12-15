@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 460" preserveAspectRatio="none">
+  <title>橙須の夕暮れ</title>
+  <!-- The sky is clear so the colour of the evening can follow the flavour. -->
+  <defs>
+    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffd7ae" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#ffcb93" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#fff5b5"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" x2=".8" y2=".36">
+      <stop stop-color="#271a42"/>
+      <stop offset=".67" stop-color="#62405a"/>
+      <stop offset="1" stop-color="#f49a64"/>
+    </linearGradient>
+    <pattern id="windows" width="19" height="30" patternUnits="userSpaceOnUse">
+      <path stroke="#928baf" stroke-width="2" opacity=".36" d="M1 2h3m2 0h3m2 0h3M1 7h3m7 0h3M6 12h8M1 17h3m2 0h3m2 0h3M1 22h3m7 0h3M1 27h8m2 0h3"/>
+      <path stroke="#ffca8c" stroke-width="2" d="M6 2h3M1 7h3M11 12h3M6 22h3M11 22h3M1 27h3"/>
+    </pattern>
+    <pattern id="near" width="30" height="42" patternUnits="userSpaceOnUse">
+      <path stroke="#74699a" stroke-width="4" opacity=".48" d="M1 2h22M1 12h8M16 12h7M1 22h12M16 22h7M1 32h22"/>
+      <path stroke="#ff9365" stroke-width="4" d="M6 2h3M11 2h3M1 12h3M16 22h7M11 32h3"/>
+      <path stroke="#ffdfa5" stroke-width="3" d="M16 2h7M6 12h3M16 32h7"/>
+    </pattern>
+    <pattern id="stars" width="183" height="149" patternUnits="userSpaceOnUse">
+      <path stroke="#fff3d6" stroke-width="1.5" d="M8 52h1.6M124 38h1M26 96h1M102 127h1.4M72 74h1M172 29h.9M87 12h.8M116 96h1M43 141h1.8M166 86h1.3"/>
+      <path stroke="#cacdef" d="M8 28h1M89 51h1M139 61h1M95 36h1M24 86h1M13 7h1M107 132h1M91 118h1M103 87h1M55 88h1M68 19h1M122 89h1M141 106h1M175 50h1M27 44h1M81 72h1M39 110h1M67 105h1M158 131h1"/>
+    </pattern>
+    <path id="star" fill="#fff6da" d="M0-5 .8-1 4 0 .8 1 0 5-.8 1-4 0-.8-1Z"/>
+    <g id="dish">
+      <path d="M0 0v-22M-8-17H8m-13-3v6m4-6v6m5-6v6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </g>
+    <g id="balcony">
+      <path d="M0 0h50v24H0Z" fill="#28213f"/>
+      <path stroke="#ffc482" stroke-width="12" d="M6 11h13m14 0h12"/>
+      <path stroke="#413252" stroke-width="12" d="M12 11h1m24 0h2"/>
+      <path stroke="#100f26" stroke-width="1.5" d="M0 14h51M4 14v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7"/>
+      <path fill="#12102a" d="M-2 20h54v4H-2Z"/>
+    </g>
+  </defs>
+  <path fill="url(#stars)" opacity=".72" d="M0 0h480v230H0Z"/>
+  <use xlink:href="#star" x="106" y="74"/>
+  <use xlink:href="#star" x="397" y="135"/>
+  <use xlink:href="#star" x="305" y="124"/>
+  <use xlink:href="#star" x="127" y="174"/>
+  <use xlink:href="#star" x="353" y="34"/>
+
+  <!-- Thin streaks of cloud with light catching the lower edges. -->
+  <g fill="#201b4f" opacity=".32">
+    <path d="m-5 90 22 5 17 10 22 3 9 5 24 6 8 4 43 7-65-3-37-5-43 1Z"/>
+    <path d="m486 85-31 5-9 7-30 3-16 10-36 4-11 6-43 6 90-4 31-5h55Z"/>
+    <path d="m-5 153 30 12 21 1 8 6 16 1 17 7 36 3 12 6 50 3-39 3-12-2-82 3-57-9Z"/>
+    <path d="m485 144-52 9-19 5-27 3-13 7-16 1-15 7-48 5 123-1 68-11Z"/>
+  </g>
+  <g fill="#efbbce" opacity=".52">
+    <path d="m0 116 51 5 53 6-65-3-8 2-31-3Zm0 66 56 10 62 3-27 1-53-2-38-6Z"/>
+    <path d="m480 170-65 9-87 3 46 1 49-1 27-4 30-1Zm-13-57-62 10-78 3 66 1 33-3Z"/>
+    <path d="m140 152 25 1 29 5-41-3ZM305 210l38-6 24-1 12-6 51-3-30 5-11 5-42 2Z"/>
+  </g>
+  <path fill="url(#sunset)" d="M0 218h480v117H0Z"/>
+  <g fill="#fff0c8" opacity=".7">
+    <path d="M0 211l28 5 9 5 23 5 33 1 19 7 55 3-78 1-15-4-29-2-11-3-34-3ZM0 254l62 4 51-1 26 3 30 1-56 1-21-2-92 1Z"/>
+    <path d="m480 207-50 11-16 5-42 3-21 4-29 1-24 4 58-2 54-4 5 2-44 5 86-5 23-5ZM480 247l-53 1-19 4-67 5-32 4 74-3 42-4 55-1Z"/>
+  </g>
+  <!-- Hills beyond the central district and the distant apartment blocks. -->
+  <path fill="#624164" opacity=".43" d="m0 283 23-4 31 11 31-3 23 10 32-13 41 17 41-5 43 9 26-19 28 5 20-9 17-3 23 4 29-11 15 1 31-12 30-4v110H0Z"/>
+  <path fill="#81536f" d="M0 308h12v-17h13v-4h8v12h4v-23h15v22h7v8h5v-29h16v12h7v-18h11v-6h9v34h8v-14h9v-35h15v31h6v-23h12v24h17v16h128v-29h11v-12h16v27h6v-9h10v-21h6v-10h14v31h9v12h5v-13h9v-11h6v21h9v-33h14v13h5v-19h12v28h9v17h9v-14h10v-8h15v92H0Z"/>
+  <path stroke="#ffc099" stroke-dasharray="3 2" stroke-width="2" opacity=".65" d="M0 312h480M0 321h480M122 292h19m179 0h65M348 266h14m50 0h20M128 270h9M38 281h10m319 13h44"/>
+  <!-- The broadcast tower. -->
+  <g transform="translate(76 0)">
+    <path stroke="#2b244b" stroke-width="2" d="M0 128V195M-3 154h6m-6 9h6m-7 8h8"/>
+    <path stroke="#ffab77" stroke-width="2" stroke-dasharray="6 5" d="M0 128V175"/>
+    <path fill="#281c43" d="M-3 163H3L11 219H-11Z"/>
+    <path stroke="#ffc487" fill="none" d="M0 170l5 27-7 9h11l-14-14 9-10h-7l4-7M-5 187h10m-12 13H7m-12-37H5"/>
+    <circle cy="129" r="2" fill="#ff593a"/><circle cy="129" r="4" fill="#ff5b3d" opacity=".28"/>
+    <path fill="#251d40" d="M-15 203h30v6H-15Zm-4 8h38v4l-4 1v13h-30v-13l-4-1Z"/>
+    <path stroke="#ff9670" stroke-width="2" d="M-15 205h30m-34 9h38m-34 13h30"/>
+    <path stroke="#ffe8a3" stroke-width="6" stroke-dasharray="2.5 1.5" d="M-13 220h27"/>
+    <path stroke="#452643" fill="none" stroke-width="2.8" d="M-10 229Q-12 280-41 342M10 229Q12 280 41 342M-8 229Q-6 285-24 340M8 229Q6 285 24 340M-12 253H12M-18 276H18M-25 301H25M-34 324H34"/>
+    <path stroke="#3e294a" fill="none" stroke-width="1.65" d="M-10 229l22 24-29 23 41 25-57 23M10 229l-22 24 29 23-41 25 57 23M-15 242h30M-3 229v72M3 229v72M-24 300q24-14 48 0"/>
+    <path stroke="#ffb567" stroke-width="1.7" fill="none" d="M-12 230Q-15 280-42 339M12 230Q15 280 42 339M-12 252H12M-18 275H18M-26 300H26M-3 230v63M3 230v63"/>
+    <path stroke="#ffc788" stroke-width="1" d="M-8 230l22 23-29 23 41 25M8 230l-22 23 29 23-41 25" fill="none"/>
+  </g>
+  <!-- Midground street. -->
+  <path fill="#383054" d="M0 262h29v38h21v12h29v-8h20v-10h23v17h12v-25h23v24h17v-6h114v-16h28v-6h7v-18h21v49h8v-13h23v-13h24v25h21v-37h17v10h43v131H0Z"/>
+  <path fill="url(#windows)" d="M0 264h28v77H0Zm32 41h14v45H32Zm51 3h13v53H83Zm18-10h18v58h-18Zm35-9h19v64h-19Zm190-20h16v80h-16Zm28 34h18v41h-18Zm23-12h20v55h-20Zm45-11h14v80h-14Z"/>
+  <path fill="#15132f" d="M0 297h18v-12h11v14h13v41h12v-10h31v31h33v-44h25v6h14v50h149v-35h17v-12h20v20h21v-28h15v-5h19v5h10v36h24v-64h48v154H0Z"/>
+  <path fill="url(#near)" d="M0 304h39v93H0Zm58 33h23v86H58Zm65-13h16v85h-16Zm244 0h36v56h-36Zm70-28h44v83h-44Z"/>
+  <g color="#1c1733">
+    <use xlink:href="#dish" x="390" y="315"/>
+    <use xlink:href="#dish" x="69" y="331"/>
+    <use xlink:href="#dish" x="136" y="320"/>
+  </g>
+  <!-- Rooftop signs and the nearest row of flats. -->
+  <path fill="#13122c" d="M296 357h37v-9h15v8h8v19h58v-71h21v-9h45v165H0v-86h22v-13h27v17h49v-21h21v-13h41v40h136Z"/>
+  <use xlink:href="#balcony" x="437" y="304"/><use xlink:href="#balcony" x="437" y="328"/><use xlink:href="#balcony" x="437" y="352"/>
+  <use xlink:href="#balcony" x="92" y="363"/>
+  <path d="M23 301v-33h10v33Z" fill="#ef897e" stroke="#211732" stroke-width="2"/>
+  <path stroke="#ffe3aa" stroke-width="2.5" d="M26 273h4m-4 6h4m-4 6h4m-4 6h4"/>
+  <g fill="#100e26">
+    <path d="M378 361h8v-43h-8Zm24 0h8v-43h-8Z"/>
+    <path d="M391 142h5l6 263h-10Z"/>
+    <path d="M369 155h52v4h-52Zm-6 22h52v4h-52Zm6 17h50v5h-50Zm7 5h9v31h-9Zm23 14h17v30h-17Z"/>
+    <path d="M372 151h4v7h-4Zm36-3h4v10h-4Zm-30 22h4v8h-4Zm27 1h3v7h-3Zm10-19h4v5h-4Z"/>
+  </g>
+  <g fill="none" stroke="#17102e" stroke-width="1.4">
+    <path d="M520 52Q439 130 411 151Q377 175 238 258M501 108Q446 150 373 154Q329 183 257 256M493 128Q405 196 380 176Q338 226 269 265"/>
+    <path d="M491 168Q437 202 414 196Q339 246 266 273M491 174Q443 207 418 196Q350 252 270 278"/>
+    <path d="M376 159 394 176 414 159M380 181l15 14 17-14M392 223q-16 32-13-10M410 242q-6 19-14-4"/>
+    <path d="M-13 240Q38 296 136 320M-15 248Q36 302 136 324M-5 261Q53 329 136 329"/>
+  </g>
+  <path fill="none" stroke="#121026" stroke-width="2" d="M499 122Q417 188 408 176Q324 240 264 260M400 192q-5 22 6 29"/>
+</svg>

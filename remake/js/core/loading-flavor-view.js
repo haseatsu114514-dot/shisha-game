@@ -13,25 +13,37 @@ function pickFlavor(bootId) {
   return item;
 }
 
+// 橙須の夕空。街とロゴは同じまま、香りに合わせて日暮れの色を替える。
+const skies = {
+  citrus: ["lemon", "pineapple", "orange", "mango", "banana", "honey", "passion_fruit", "grapefruit", "ginger"],
+  leaf: ["mint", "kiwi", "lime", "cardamom", "melon", "basil", "pistachio", "mountain_mist", "peppermint_shake", "bombshell"],
+  blossom: ["double_apple", "strawberry", "watermelon", "guava", "rose", "peach", "dragonfruit", "cotton_candy", "raspberry", "lychee", "afsahr_strawberry", "sakura", "red_gummy_bear"],
+  frost: ["spring_water", "white_musk", "milk", "death_by_ice", "coconut", "jasmine", "white_gummy_bear"],
+  dusk: ["cinnamon", "gum_cinnamon", "chocolate", "cola", "caramel", "popcorn", "hazelnut", "cappuccino", "coffee", "biscuit", "siga", "clove", "black_pepper", "black_tea", "absal_earlgrey"],
+};
+
 // 起動中の #boot と本編で同じ組版を使う。通信中も解説を読めるよう、画像の領域は先に確保する。
 export function showFlavor(gate, bootId) {
   const item = pickFlavor(bootId);
   const card = gate.querySelector(".loading-card");
   card.dataset.flavor = item.id;
+  gate.dataset.sky = Object.keys(skies).find(key => skies[key].includes(item.id)) || "violet";
   const image = el("img.loading-flavor-art", { alt: "", decoding: "async", fetchpriority: "high" });
   image.onerror = () => { image.hidden = true; };
-  // 512px タイルの余白は箱・缶・袋ごとに違う。商品の底だけを卓上にそろえる。
+  // 512px タイルの余白は箱・缶・袋ごとに違う。手帖に少し重なる位置に底をそろえる。
   const [left, top, width, height] = item.box;
-  const scale = Math.min(350 / width, 405 / height);
+  const scale = Math.min(350 / width, 413 / height);
   const x = (256 - left - width / 2) * scale / 512;
-  const y = .92 - (top + height) * scale / 512;
+  const y = .94 - (top + height) * scale / 512;
   image.style.transform = `translate(${100 * x}%, ${100 * y}%) scale(${scale})`;
   image.src = item.src;
   const number = String(LOADING_FLAVORS.indexOf(item) + 1).padStart(2, "0");
   card.replaceChildren(
     el("div.loading-flavor-display", [image]),
     el("p.loading-flavor-maker", { text: item.maker }),
-    el("div.loading-flavor-index", { text: `No. ${number}` }),
+    el("div.loading-flavor-index", { "aria-label": `フレーバー No. ${number}` }, [
+      el("span", { text: "FLAVOR" }), el("strong", { text: number }),
+    ]),
     el("h2.loading-flavor-name", { text: item.name }),
     el("p.loading-flavor-lead", { text: item.lead }),
     el("p.loading-flavor-note", { text: item.note }),
