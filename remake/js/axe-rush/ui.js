@@ -9,6 +9,8 @@ const paths = {
   focus: "M9 3H4V8M15 3H20V8M9 21H4V16M15 21H20V16M16 12a4 4 0 1 1-8 0a4 4 0 0 1 8 0",
   redo: "M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10",
   up: "M6 14L12 8L18 14 M6 20L12 14L18 20 M6 8L12 2L18 8",
+  across: "M3 12H21M8 7L3 12L8 17M16 7L21 12L16 17",
+  along: "M12 3V21M7 8L12 3L17 8M7 16L12 21L17 16",
   play: "M7 4L20 12L7 20Z",
   diamond: "M12 2L22 12L12 22L2 12ZM12 9L15 12L12 15L9 12Z",
 };
@@ -23,18 +25,20 @@ export const portrait = (id, face) => {
   return images + `sprites/character_variants/new/${key}/chr_${key}_${face}.webp`;
 };
 
-export function playScreen() {
+export function playScreen(match) {
   return `<section class="ar-screen play">
     <header class="hud">
       <button class="square exit" data-action="quit" data-test="axe-cancel" aria-label="戻る">${icon("arrow")}</button><div class="total"></div>
-      <div class="track"><div class="round"></div><div class="slots"></div></div>
+      <div class="round"></div>
+      ${match ? '<div class="rival"></div>' : '<div class="slots"></div>'}
       <button class="square" data-action="pause" aria-label="一時停止">${icon("pause")}</button>
     </header>
     <div class="lane">
-      <button class="board" aria-label="的をタップして操作"><canvas></canvas><canvas></canvas></button>
+      <button class="board" aria-label="的をタップして操作"><canvas></canvas><canvas></canvas><span class="gesture" aria-hidden="true">${icon("up")}<i></i></span></button>
       <div class="burst" hidden></div>
     </div>
     <div class="dialogue">
+      <img class="hajime" alt="はじめ" src="${portrait("hajime", "serious")}">
       <div class="cut"><img alt=""></div>
       <div class="bubble"><b></b><p></p></div>
     </div>
@@ -44,11 +48,9 @@ export function playScreen() {
         <button data-action="help">${icon("help")}遊び方</button>
         <button data-action="reset">${icon("redo")}構え直す</button>
       </div>
-      <div class="steps"><span>❶ 横</span><span>❷ 縦</span><span>❸ 投げる</span></div>
-      <div class="legend"><span><i></i>5点</span><span><i></i>6点</span><span><i></i>宣言で7・8点</span></div>
       <div class="rail"><span class="swipe-cue"></span><div class="band"></div><div class="needle"></div></div>
       <div class="advice" aria-live="polite"></div>
-      <button class="playbtn primary action"></button>
+      <button class="action"></button>
     </div>
   </section>`;
 }
@@ -56,7 +58,7 @@ export const titles = { practice: "3投練習", league: "10投チャレンジ", 
 export const help = `
   <h3>横 → 縦 → 投げる</h3>
   <p>構えたら、白い線が狙いに重なる瞬間に横・縦の順でタップ。黄色の三角は狙いの目安。白い縦棒が着地点の予測です。</p>
-  <p>照準が決まったら、的か下のボタンから上にスワイプして離します。速さや待ち時間で当たる場所は変わりません。PCではスペースキーでも投げられます。</p>
+  <p>照準が決まったら、的か画面下の合図から上にスワイプして離します。速さや待ち時間で当たる場所は変わりません。PCではスペースキーでも投げられます。</p>
   <p>「構え直す」で投数を使わずに狙い直せます。マイ斧を使うと横と縦の針がゆっくり動きます。</p>
   <h3>得点と部門</h3>
   <p>外から1・2・3・4点。5か所の白い円は5点、赤は6点。縦4インチの刃が触れた中で最も高い点になります。黒線は外側の点。板の外や落下は0点。</p>

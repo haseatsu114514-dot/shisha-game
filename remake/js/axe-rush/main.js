@@ -280,12 +280,19 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     const s = play.session,
       n = s.rules.throws,
       state = killState(s.shots, n);
+    // Reuse pause, focus management and Escape, but put the choices directly
+    // on the lane. The inert playfield cannot start aiming under a tap.
+    const targets = KILLS.map((k) => {
+      const { left, top } = play.board.position(k);
+      return `<button data-kill="${k.id}" aria-label="${killPlaces[k.id]}の青" style="left:${left}%;top:${top}%"
+        ${canCall(k.id, s.shots, n) ? "" : "disabled"}></button>`;
+    });
     sheet(
-      "キルショット",
-      `<p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b></p>
-    <p>宣言は構える前まで。宣言した青以外は0点。成功した高さは左右とも閉じます。${state.mustRow ? "追加分は直前と反対の高さ限定。" : ""}</p>
-    <div class="pair choices">${KILLS.map((k) => `<button class="playbtn" data-kill="${k.id}" ${canCall(k.id, s.shots, n) ? "" : "disabled"}>${icon("diamond")}${killPlaces[k.id]}</button>`).join("")}</div>`,
-      '<button class="playbtn" data-kill="">宣言しない</button>'
+      "青い的をタップ",
+      `<div class="choices">${targets.join("")}</div>
+      <p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b><br>
+      宣言した青以外は0点。${state.mustRow ? "追加分は反対の高さ限定。" : "当てた高さは両側とも閉鎖。"}</p>`,
+      '<button class="action" data-kill="">宣言しない</button>'
     );
   }
   function finish(result) {
@@ -294,7 +301,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     const gameResult = series?.games.at(-1);
     const victory = series?.winner || gameResult?.winner;
     const heading = tutorial ? "レッスン完了" : match ? (victory === "player" ? "勝利！" : "敗北") : "リザルト";
-    const line = play.speak("summary");
+    const line = play.speak("summary", victory);
     const key = [options.mode, options.division, options.gearId].join("/");
     const best = locked ? 0 : Number(storage.getItem(key)) || 0;
     if (!locked && !match && !tutorial && total > best) storage.setItem(key, String(total));
@@ -304,7 +311,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       `<div class="results">
     ${
       match
-        ? `<h3>あなた　${match.playerTotal} – ${match.opponentTotal}　${COMPANIONS[options.opponent].name}</h3>
+        ? `<h3>はじめ　${match.playerTotal} – ${match.opponentTotal}　${COMPANIONS[options.opponent].name}</h3>
       ${match.suddenDeath ? `<p>サドンデス　${match.suddenDeath.rounds} 組目で決着</p>` : ""}
       ${series.bestOf === 3 ? `<p>ゲーム数　${series.wins.player} – ${series.wins.opponent}</p>` : ""}`
         : ""
@@ -316,8 +323,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
         : ""
     }
     ${unlock ? "<h3>アダムとの対戦を解放！</h3>" : ""}
-    <div class="slots">${tiles(play.session.shots, play.session.rules.throws)}</div>
-    ${match ? `<div class="slots">${tiles(match.opponent, 10)}</div>` : ""}
+    <div class="slots">${match ? "<small>はじめ</small>" : ""}${tiles(play.session.shots, play.session.rules.throws)}</div>
+    ${match ? `<div class="slots"><small>${COMPANIONS[options.opponent].name}</small>${tiles(match.opponent, 10)}</div>` : ""}
     <p>ブル ${stats.bulls}　キル ${stats.killshots}　平均 ${stats.average} 点</p>
     <p class="quote"></p></div>${goals(play.session)}`,
       locked && completed

@@ -4,7 +4,7 @@ const rad = Math.PI / 180;
 const lens = 540;
 const hub = [0, 16, -30];
 
-export function viewOf(shot, radius, travel, ms = 0) {
+export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false) {
   const x = shot.landing.x * radius,
     y = shot.landing.y * radius;
   const u = 1 - travel;
@@ -13,7 +13,7 @@ export function viewOf(shot, radius, travel, ms = 0) {
   const residual = (360 - shot.rotation) * rad;
   const rest = shot.stuck ? -0.065 + residual * 0.31 : residual;
   const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * 0.085 - fall * 1.85;
-  const yaw = -0.41 + Math.atan(x / lens) * travel - 0.19 * u + recoil * 0.055;
+  const yaw = -0.41 + Math.atan(x / lens) * travel - 0.68 * u + recoil * 0.055;
   const cp = Math.cos(pitch),
     sp = Math.sin(pitch),
     cy = Math.cos(yaw),
@@ -28,9 +28,10 @@ export function viewOf(shot, radius, travel, ms = 0) {
   const pivot = rotate(hub);
   const reach = Math.min(1, u * 3.5 + fall);
   const drift = (shot.landing.x - shot.aim.x) * radius;
-  const dx = x * travel + 62 * u - drift * travel * u + (10 - pivot[0]) * reach;
-  const dy = y * travel + 21 * u - 228 * travel * u + (12 - pivot[1]) * reach + 430 * fall * fall;
-  const dz = -315 * u - 90 * fall - (pivot[2] + 30) * reach;
+  // Start below the board, left for Hajime or at the rival’s outstretched hand.
+  const dx = x * travel + (opponent ? -14 : -18) * u - drift * travel * u + (10 - pivot[0]) * reach;
+  const dy = y * travel + (opponent ? 97 : 145 - 33 * lift) * u - 196 * travel * u + (12 - pivot[1]) * reach + 430 * fall * fall;
+  const dz = -206 * u - 90 * fall - (pivot[2] + 30) * reach;
   return (vertex) => {
     const [a, b, c] = rotate(vertex);
     const z = dz + c;

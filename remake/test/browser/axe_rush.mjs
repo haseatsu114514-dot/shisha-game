@@ -7,20 +7,20 @@ const root = page => page.locator('[data-test="axe-game"]');
 const phase = (page, value) => page.waitForFunction(value => document.querySelector('[data-test="axe-game"]')?.dataset.phase === value, value);
 const handle = page => page.locator('[data-test="axe-pull-handle"]');
 
-async function enter(page, opponent = null) {
-  await page.evaluate(async opponent => {
+async function enter(page, opponent = null, mode = 'practice') {
+  await page.evaluate(async ({ opponent, mode }) => {
     const { runAxeThrow } = await import('./js/minigames/axe.js');
     const { showScreen } = await import('./js/core/ui.js');
     showScreen('none', null);
-    window.axeTest = runAxeThrow({ host: document.getElementById('stage'), opponent, reducedMotion: !opponent, allowRetry: false });
-  }, opponent);
+    window.axeTest = runAxeThrow({ host: document.getElementById('stage'), mode, opponent, reducedMotion: !opponent, allowRetry: false });
+  }, { opponent, mode });
   await phase(page, 'choice');
 }
 
-async function timedPractice(page) {
+async function timedGame(page, mode = 'practice') {
   const start = new Date('2026-02-01T00:00:00Z');
   await page.clock.install({ time: start });
-  await enter(page, 'hiyori');
+  await enter(page, 'hiyori', mode);
   await page.clock.pauseAt(new Date(+start + 60000));
   const act = action => page.locator(`[data-action="${action}"]`).tap();
   const press = () => page.keyboard.press('Space');
@@ -46,7 +46,17 @@ await suite('axe-rush', async check => {
       assert(base && base.width >= 44 && base.height >= 40);
       for (const id of ['upper-left', 'upper-right', 'lower-left', 'lower-right', '']) {
         await page.touchscreen.tap(base.x + base.width / 2, base.y + base.height / 2);
-        await page.locator(`[data-kill="${id}"]`).tap();
+        const choice = page.locator(`[data-kill="${id}"]`);
+        if (id) {
+          const target = await root(page).locator('.board').boundingBox();
+          const box = await choice.boundingBox();
+          const dx = box.x + box.width / 2 - target.x - target.width / 2;
+          const dy = box.y + box.height / 2 - target.y - target.height / 2;
+          assert(box.width >= 44 && box.height >= 44);
+          assert(Math.abs(dx / target.width - (id.endsWith('left') ? -.20 : .20)) < .01);
+          assert(Math.abs(dy / target.height - (id.startsWith('upper') ? -.23 : .23)) < .01);
+        }
+        await choice.tap();
         assert.equal(await root(page).getAttribute('data-called'), id);
         assert.equal(await root(page).getAttribute('data-player-throws'), '0');
         const next = await picker.boundingBox();
@@ -81,8 +91,32 @@ await suite('axe-rush', async check => {
     });
   }
 
+  await check('versus-both-throwers-share-the-lane', async page => {
+    const { throwAt } = await timedGame(page, 'versus');
+    const field = root(page);
+    const hajime = field.locator('.hajime'), hiyori = field.locator('.cut img');
+    assert.match(await field.locator('.total').innerText(), /はじめ/);
+    assert.match(await field.locator('.rival').innerText(), /ひより/);
+    assert((await hajime.boundingBox()).x < (await hiyori.boundingBox()).x);
+    await throwAt(900, 900);
+    assert.equal(await field.getAttribute('data-actor'), 'player');
+    assert.match(await hajime.getAttribute('src'), /hajime_excited/);
+    assert.equal(Number(await field.locator('.total strong').textContent()), 6);
+    await page.clock.runFor(850);
+    assert.equal(await field.getAttribute('data-actor'), 'opponent');
+    assert.equal(await field.getAttribute('data-phase'), 'flight');
+    assert.match(await hiyori.getAttribute('src'), /hiyori_axe_throw/);
+    assert.equal(await field.getAttribute('data-opponent-throws'), '0');
+    await page.clock.runFor(900);
+    assert.equal(await field.getAttribute('data-opponent-throws'), '1');
+    assert.doesNotMatch(await hiyori.getAttribute('src'), /hiyori_axe_throw/);
+    await page.clock.runFor(1500);
+    assert.equal(await field.getAttribute('data-actor'), 'player');
+    assert.equal(await field.getAttribute('data-phase'), 'choice');
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   await check('normal-score-effects-and-confirm', async page => {
-    const { act, press, throwAt } = await timedPractice(page);
+    const { act, press, throwAt } = await timedGame(page);
     // 5点でコンボ開始、ブルで2連続、4点でコンボと強演出が消える。
     for (const [x, score, effect, label, total] of [
       [945, 5, 'five', 'FIVE +5', 5],
@@ -115,7 +149,7 @@ await suite('axe-rush', async check => {
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check('killshot-combo-and-confirm', async page => {
-    const { act, press, throwAt } = await timedPractice(page);
+    const { act, press, throwAt } = await timedGame(page);
     // 本物の針を止め、左上の青 → ブル → 右下の青と投げる。
     for (const [target, x, y, label] of [
       ['upper-left', 463, 400, 'KILL SHOT +8'],
