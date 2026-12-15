@@ -144,6 +144,9 @@ try {
         return s;
       });
       write(`${device.name}-fixture.json`, result.fixture);
+      // Reload discards Chromium's response bodies. Finish hashing the first page before navigating.
+      await p.waitForLoadState("networkidle");
+      for (const resource of pending) await resource;
       await p.reload(); await ready(p);
       assert.equal(await p.locator('[data-test^="title-layout-"]').count(), 0, "no display switch (DS mode removed)");
       await hit(p,"title-continue",device.touch);  await map(p,device.touch);
