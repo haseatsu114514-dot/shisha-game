@@ -18,6 +18,8 @@ TRPGの効果音・シナリオ別BGM（CC0・2026-11-10の仮採用）は [trpg
 
 試聴版の4曲と巻頭詩の残響をそのまま収録。すべてこのゲーム用に[合成・作曲](story-5185/compose.py)したもので、外部の音源やサンプルは使っていない。Python 3、NumPy、SciPy、FFmpeg を用意し、リポジトリのルートから `python3 asset_sources/music/story-5185/compose.py /tmp/story-5185` で5音源を再生成できる。
 
+2026-12-15 に、この5曲を Suno の Cover で再制作した音源へ差し替えた（Issue #5439）。原曲のメロディ・テンポを残し、音色と演奏の質を上げたもの。生成は Suno Pro（生成時の商用利用可の条件）。組み込み時に実測の拍グリッドでループ尺に切りそろえ、音量は原曲の統合ラウドネス（4曲は約−18 LUFS、`bgm_afterlight` は約−33 LUFS）に合わせた。採用テイクは各曲テイク1: [遠回りの帰り道](https://suno.com/song/c985fb41-4247-4f9e-bc82-c04c44795ac8)／[午前一時の窓](https://suno.com/song/6aae636e-d9ea-4ae1-a2df-003131e68eca)／[出番まで、あと少し](https://suno.com/song/79c115e6-bddf-4677-8a48-f80ac92fb814)／[灯りの残響](https://suno.com/song/798f8857-0559-4ee5-b69a-9d6e4cb3f28e)／[一番後ろの席](https://suno.com/song/c98e14b1-dfc8-4d70-8f8a-f1800bd32de7)。原曲（compose.py 版）は Git の履歴に残る。
+
 | ファイル | 曲名 | 使用場面 |
 |---|---|---|
 | `bgm_detour.mp3` | 遠回りの帰り道 | サメちゃんの告白と両方の返事 |
