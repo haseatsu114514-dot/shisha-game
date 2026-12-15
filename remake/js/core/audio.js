@@ -583,8 +583,9 @@ export function unlockAudio(options) {
     // resume() is asynchronous. Read the latest request only after it succeeds;
     // stop/scene changes during unlock must not revive an old title request.
     if (pendingBgm && bgmEnabled()) {
-      const k = pendingBgm; pendingBgm = null;
+      const k = pendingBgm;
       if (k === currentKey && currentEl) {
+        pendingBgm = null;
         // play() の拒否は読み込み失敗ではない。次の操作でも同じ曲・位置を使う。
         const a = currentEl;
         if (!bgmPaused && !rotateHeld && !document.hidden) a.play().catch(() => {
@@ -2095,7 +2096,10 @@ export function preloadBgm(key) {
 export function playBgm(key, { resumeFading = false } = {}) {
   // 取得・復号の失敗で要素を手放した曲は、同じキーでも次の要求で再試行する。
   if (key === currentKey && currentEl && !preparedBgm.has(bgmUrl(key))) return;
+  // ミュート解除・音声解禁で同じ予約を再開する場合、待機中の演出音量を保つ。
+  const pendingDuck = key && key === pendingBgm ? bgmDuck : 1;
   stopBgm(0.6);
+  if (pendingDuck !== 1) duckBgm(pendingDuck, 0);
   currentKey = key;
   if (!key) return;
   // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。
