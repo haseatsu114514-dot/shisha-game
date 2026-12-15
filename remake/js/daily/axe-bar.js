@@ -4,7 +4,8 @@ import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-ma
 import { state, save } from "../core/state.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { on } from "../core/bus.js";
-import { el, participationCost, yen } from "../core/util.js";
+import { participationTicket } from "../core/participation.js";
+import { el, yen } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
 import { refreshPlaceCue } from "../core/transitions.js";
@@ -108,15 +109,17 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const played = Object.keys(records).length > 0;
       const menuLine = played ? "venue_maki_menu" : "venue_maki_menu_first";
       const welcome = arrivalGreeted("axe_bar", owner) && DB.dialogues[menuLine] ? menuLine : played ? "venue_maki_return" : "venue_maki_greet";
-      const statusText = () => {
+      const status = el("div.axe-participation");
+      const updateStatus = () => {
         const reason = owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。"
           : !canPay() ? `参加費${yen(AXE_BAR.playCost)}が足りない。` : owner.stamina <= 0 ? "今日は体を休めよう。" : "";
-        if (reason) return `${reason}記録閲覧と1投レッスン　${participationCost()}。`;
-        const spent = owner.stamina - staminaAfter(AXE_BAR.stamina);
-        const cost = participationCost({ fee: AXE_BAR.playCost, action: "夜の行動1回", stamina: spent });
-        return `3投・10投の完走時　${cost}。記録閲覧・1投レッスン・途中終了は消費なし。`;
+        const ticket = reason ? participationTicket("axe_bar", "記録閲覧と1投レッスン")
+          : participationTicket("axe_bar", "3投・10投の完走時", {
+            fee: AXE_BAR.playCost, action: "夜1回", stamina: owner.stamina - staminaAfter(AXE_BAR.stamina),
+          });
+        status.replaceChildren(ticket, el("p.sub-lead", { text: reason || "記録閲覧・1投レッスン・途中終了は消費なし。" }));
       };
-      const status = el("p.sub-lead", { text: statusText() });
+      updateStatus();
       const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
         if (lessonOpen || gearOpen || picked || !current()) return;
         lessonOpen = true; host.hidden = true; host.inert = true;
@@ -185,7 +188,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
             gearId = bought.id; save(); toast(`「${bought.name}」を買った。${bought.effect}`, { kind: "good" });
             renderGear();
             for (const button of playButtons) button.disabled = !available();
-            status.textContent = statusText();
+            updateStatus();
             gear.querySelector(`[data-test="axe-select-${bought.id}"]`)?.focus();
           } })];
           return el("div.axe-bar-gear-card", { title: item.description || "無料の店の斧でも満点を狙える。" }, content);

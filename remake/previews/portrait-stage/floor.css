@@ -393,9 +393,22 @@
 .fl-counts dd small { margin-left: 0.15em; font-size: 0.72em; font-weight: 400; }
 .fl-counts .ic { font-size: 1.7rem; color: var(--gold); }
 .fl-boss { margin: 0; align-items: center; } .fl-boss img { width: 4.6rem; height: 4.6rem; } .fl-boss .say { flex: 1 1 auto; padding: 0.8rem 1.3rem 0.9rem; font-size: 1.6rem; line-height: 1.5; }
-.fl-pay { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.6rem; padding: 0.9rem 1.2rem 1rem; border-radius: 1.4rem; font-size: 1.3rem; background: #0b081280; }
-.fl-pay span, .fl-pay strong { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; white-space: nowrap; } .fl-pay span { color: #ffffffb3; } .fl-pay span b { color: #fff; }
-.fl-pay strong { grid-column: 1 / -1; padding-bottom: 0.5rem; border-bottom: 0.1rem solid #ffffff26; font-size: 1.5rem; color: var(--gold); } .fl-pay strong b { font-family: var(--mincho); font-size: 2.4rem; }
+.fl-pay {
+  width: 100%; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 0;
+  padding: 1rem 1.8rem; background: #f7f3ed; color: #38283f;
+  border-image: url("../../img/ui/paper/panel.webp") 60 fill / 1.6rem / 0 stretch;
+  font-size: 1.5rem; font-variant-numeric: tabular-nums;
+}
+.fl-pay:has(> span:nth-of-type(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fl-pay strong {
+  grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between;
+  padding-bottom: .3rem; border-bottom: .28rem double #9776a1;
+  font: 700 1.8rem/1.2 var(--mincho); letter-spacing: .05em;
+}
+.fl-pay strong b { font-size: 2.6rem; letter-spacing: .02em; }
+.fl-pay > span { text-align: center; line-height: 1.35; white-space: nowrap; }
+.fl-pay > span + span { border-left: .1rem dotted #9776a1; }
+.fl-pay > span b { display: block; font-size: 1.6rem; }
 /* 精算の内訳と日当は、表示済みの値を変えずに順に着地させる。 */
 @media (prefers-reduced-motion: no-preference) {
   .phone:not([data-reduced-motion="true"]) .fl-result .fl-items > div,
@@ -438,7 +451,7 @@
   .fl-intro { gap: 0.8rem; padding-bottom: 1.8rem; } .fl-title { font-size: 2.3rem; width: 28rem; } .fl-forecast { font-size: 1.46rem; }
 .fl-total b { font-size: 3.1rem; } .fl-items { padding: 0; gap: 0.3rem 1.4rem; } .fl-items div { font-size: 1.24rem; }
   .fl-stages img { width: 2.4rem; height: 2.4rem; } .fl-stages span { font-size: 1.6rem; } .fl-tops li { min-height: 4.2rem; } .fl-tops .fl-opt-text b { font-size: 1.46rem; } .fl-sub { font-size: 1.7rem; }
-  .fl-counts dd { font-size: 1.5rem; } .fl-boss .say { font-size: 1.46rem; } .fl-pay { padding: 0.6rem 1rem 0.7rem; } .fl-pay strong b { font-size: 2.1rem; }
+  .fl-counts dd { font-size: 1.5rem; } .fl-boss .say { font-size: 1.46rem; } .fl-pay { padding: .7rem 1.6rem; } .fl-pay strong b { font-size: 2.35rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fl-table, .fl-table .fl-box, .fl-table .fl-box::before, .fl-table .fl-box::after, .fl-cue .ic, .fl-no, .fl-need, .fl-opt, .fl-act, .fl-go, .fl-service, .fl-anger, .fl-confetti i, .fl-busy .ic { animation: none !important; }
@@ -893,8 +906,6 @@
 .fl-result .fl-tops li { color: var(--ink); background: var(--sheet); border-radius: var(--frame); border-bottom: .1rem solid var(--rule); }
 .fl-result .fl-tops em { color: var(--paper); background: var(--night); padding: .25rem .7rem; border-radius: .5rem; }
 .fl-result .fl-counts { border-block: .1rem dashed var(--rule); padding: 1rem 0; }
-.fl-result .fl-pay { background: var(--pattern),var(--wood); color: var(--paper); border-radius: var(--frame); }
-.fl-result .fl-pay span { color: var(--paper); }
 .fl-result .fl-boss .say { background: var(--sheet); color: var(--ink); }
 .fl-result .fl-confetti i { background: #cf8b1c; }
 .fl-result .fl-confetti i:nth-child(odd) { left: calc(99% - var(--i) * 4.6%); }

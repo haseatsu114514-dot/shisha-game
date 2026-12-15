@@ -50,11 +50,6 @@ export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export const sum = (arr) => arr.reduce((a, b) => a + b, 0);
 export const yen = (n) => `${Math.round(n).toLocaleString("ja-JP")}円`;
 
-// 施設の参加前表示。料金・行動・体力を、縦画面のテキスト欄でも同じ順に読む。
-export function participationCost({ fee = 0, action = "行動消費なし", stamina = 0 } = {}) {
-  return `◉ ${fee ? yen(fee) : "無料"}　◷ ${action}　♥ ${stamina ? `体力−${stamina}` : "体力消費なし"}`;
-}
-
 export function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {

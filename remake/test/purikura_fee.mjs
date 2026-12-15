@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { participationCost } from '../js/core/util.js';
+import { yen } from '../js/core/util.js';
 import { PURIKURA_PHOTOS } from '../js/core/purikura-data.js';
 const photosOf = (id, lover = false) => PURIKURA_PHOTOS.filter(p => p.with === id && !!p.lover === lover);
 const root = process.env.PURIKURA_SOURCE_ROOT || fileURLToPath(new URL('../js/', import.meta.url));
@@ -23,7 +23,7 @@ async function fixture() {
  const el=(selector,attrs={},children=[])=>({selector,attrs,children:Array.isArray(attrs)?attrs:children});
  const ports=new Map([
  ['core/state.js',stateModule],['core/ui.js',fixed('core/ui.js',{toast:()=>{},modal:async o=>{
-  log.push({kind:'modal',title:o.title,body:typeof o.body==='string'?o.body:null,node:o.body&&typeof o.body==='object'?o.body:null,options:o.options});
+  log.push({kind:'modal',title:o.title,details:o.renderDetails?.(),body:typeof o.body==='string'?o.body:null,node:o.body&&typeof o.body==='object'?o.body:null,options:o.options});
   if(modalImpl)return modalImpl(o);
   if(o.options.some(x=>x.test==='purikura-insufficient'))return true;
   if(o.options.some(x=>x.test==='purikura-receive'))return true;
@@ -34,13 +34,14 @@ async function fixture() {
  }})],
  ['core/data.js',fixed('core/data.js',{DB:{characters:{hajime:{},ageha:{},kumicho:{},kuraudo:{},tsumugi:{},rio:{},hiyori:{},adam:{role:'rival_ch1'},uezono:{role:'judge'},sensu:{role:'judge'},dr_charcoal:{role:'judge_and_hidden_boss'}}},displayName:id=>id,portraitInfo:id=>({src:id+'.webp'}),img:rel=>rel,cgUrl:id=>`img/cgs/${id}.webp`})],
  ['core/scene-art.js',fixed('core/scene-art.js',{homeRigFile:()=>null})],
- ['core/util.js',fixed('core/util.js',{el,participationCost})],
+ ['core/util.js',fixed('core/util.js',{el,yen})],
+ ['core/store-logos.js',fixed('core/store-logos.js',{storeLogo:id=>el('span',{text:id})})],
  ['core/bus.js',fixed('core/bus.js',{emit:(...args)=>log.push({kind:'emit',args})})],
   ['daily/spot-people.js',fixed('daily/spot-people.js',{spotPeople:()=>present})],
  ['vn/engine.js',fixed('vn/engine.js',{play:async(id,opts)=>{log.push({kind:'play',id,opts});return playImpl(id,opts);}})]
  ]);
  const modules=new Map(ports);
- const real=['chapters/ch2-purikura.js','core/keepsakes.js','core/minto-cheki-data.js','core/purikura-data.js','core/travel-budget.js','core/purikura-photo.js','core/purikura-doodle.js','core/purikura-character-stamps.js','core/purikura-key-data.js','core/rules.js','core/ryuji-visit.js','core/chapter-clock.js'];
+ const real=['chapters/ch2-purikura.js','core/participation.js','core/resource-icons.js','core/keepsakes.js','core/minto-cheki-data.js','core/purikura-data.js','core/travel-budget.js','core/purikura-photo.js','core/purikura-doodle.js','core/purikura-character-stamps.js','core/purikura-key-data.js','core/rules.js','core/ryuji-visit.js','core/chapter-clock.js'];
  // 縦のプリ機を操作する部分だけを制御する。実際の写真・料金・中断の判定は本編と同じ。
  const studio=fixed("daily/purikura-studio.js",{openPurikuraStudio:async ({title,signal,renderPhoto,receiveLabel})=>{
   const received=await ports.get("core/ui.js").namespace.modal({title,signal,body:renderPhoto(null),
@@ -127,7 +128,15 @@ await check('same-owner double entry rejected; paid receive commits once',async 
 });
 await check('same-owner day advance during shot cannot commit to a new visit',async f=>{f.setPlay(async id=>{if(id==='remake_ch2_purikura_solo')f.next();return {id,visited:[]};});assert.equal(await f.offer(),false);assert.equal(f.state.money,1000);assert.equal(f.saved.length,0);});
 await check('receipt cancel can retry without charge; only normal receive advances solo history',async f=>{let cancel=true;f.setModal(o=>o.options.some(x=>x.test==='purikura-receive')?(cancel?null:true):'solo');assert.equal(await f.offer(),false);assert.equal(f.state.flags._ageha_purikura_history,undefined);cancel=false;assert.equal(await f.offer(),true);assert.equal(f.state.money,600);assert.equal(f.state.flags._ageha_purikura_history.length,1);});
-await check('display declares 400yen before mode choice and at receipt',async f=>{await f.offer();const choice=f.log.find(l=>l.title==='プリクラ、撮っていく？');assert.match(choice.body,/400円/);assert.doesNotMatch(choice.body,/追加の代金.*使いません/);assert(choice.options.filter(o=>o.value).every(o=>/400円/.test(o.label)));assert(f.log.find(l=>l.options?.some(o=>o.test==='purikura-receive')).options[0].label.includes('400円'));});
+await check('display declares 400yen before mode choice and at receipt', async f => {
+ await f.offer();
+ const choice=f.log.find(l=>l.title==='プリクラ、撮っていく？');
+ const textOf=n=>typeof n==='string'?n:[n.attrs?.text,...(n.children||[]).map(textOf)].join('');
+ assert.match(textOf(choice.details),/料金400円行動なし体力消費なし/);
+ assert.doesNotMatch(choice.body,/追加の代金.*使いません/);
+ assert(choice.options.filter(o=>o.value).every(o=>/400円/.test(o.label)));
+ assert(f.log.find(l=>l.options?.some(o=>o.test==='purikura-receive')).options[0].label.includes('400円'));
+});
 await check('existing photo history and unrelated keepsakes are preserved',async f=>{
  const old={chapter:2,day:1,slot:1,people:['hajime','kuraudo'],mode:'guest'};f.state.flags._ageha_purikura_history=[clone(old)];f.state.keepsakes=['ageha_first_purikura','minto_first_cheki'];
  f.setMode('pair');assert.equal(await f.offer(),true);assert.deepEqual(f.state.flags._ageha_purikura_history[0],old);assert.equal(f.state.flags._ageha_purikura_history.length,2);assert.deepEqual(f.state.keepsakes,['ageha_first_purikura','minto_first_cheki']);assert.equal(f.state.money,600);

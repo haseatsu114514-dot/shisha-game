@@ -7,7 +7,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { DB, displayName } from "../core/data.js";
 import { purikuraDoodleSource, purikuraPhoto } from "../core/purikura-photo.js";
 import { PURIKURA_PHOTOS } from "../core/purikura-data.js";
-import { participationCost } from "../core/util.js";
+import { participationTicket } from "../core/participation.js";
 import { modal } from "../core/ui.js";
 import { spotPeople } from "../daily/spot-people.js";
 import { play } from "../vn/engine.js";
@@ -92,7 +92,9 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
   // 来店の会話の後に、まず撮るかを聞く（1回400円）。撮るなら、あげはが居合わせた知り合いとの2ショットを勧め、
   // あげはとの2ショット・一人でも選べる（PFC19 オーナー「400円払うとあげはから居合わせた人で撮るよう…マッチしてくれる」）。
   // お金は写真を受け取った時に払う（途中でやめたら払わない）。
-  const shoot = await modal({ signal, title: "プリクラ、撮っていく？", body: `撮影の追加分　${participationCost({ fee: REVISIT_FEE })}。落書き込み。シールを受け取る時に支払います。`, options: [
+  const shoot = await modal({ signal, title: "プリクラ、撮っていく？",
+    renderDetails: () => participationTicket("ch2_ageha", "撮影の追加分", { fee: REVISIT_FEE }),
+    body: "落書き込み。シールを受け取る時に支払います。", options: [
     { label: `撮る（${REVISIT_FEE}円）`, value: true, test: "purikura-shoot", primary: true },
     { label: "今日は撮らない", value: null, test: "purikura-skip" },
   ] });

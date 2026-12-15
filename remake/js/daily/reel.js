@@ -1737,13 +1737,13 @@ export function openNote() {
   return new Promise((resolve) => {
     const counter = el("dl.rn-counter", { "aria-label": "データカウンター" }, [
       ...s.rows.slice(0, 3).map(([label, count, rate]) => el("div.rn-bonus-count", [
-        el("dt", { text: label }), el("dd", [el("strong", { text: String(count) }), el("small", { text: rate })]),
+        el("dt", { text: label }), el("dd", [el("strong", { text: String(count), style: { "--digits": String(count).length } }), el("small", { text: rate })]),
       ])),
       ...[["現在のハマり", s.current], ["総回転", s.spins], ["最大ハマり", s.maxGap]].map(([label, games]) =>
         el("div.rn-game-count", [el("dt", { text: label }), el("dd", [String(games), el("small", { text: "G" })])])),
     ]);
-    const table = el("table.rn-table", { "aria-label": "小役の記録" }, s.rows.slice(3).map(([label, count, rate]) =>
-      el("tr", [el("th", { text: label }), el("td", { text: `${count}回` }), el("td", { text: rate })])));
+    const table = el("table.rn-table", { "aria-label": "小役の記録" }, s.rows.slice(3).map(([label, count, rate], i) =>
+      el("tr", [el("th", [el("span.rn-role-art", { html: SYM[["cherry", "bell", "replay"][i]]() }), label]), el("td", { text: `${count}回` }), el("td", { text: rate })])));
     // 連チャンは何連目かの数字だけ（×3）。履歴は新しい順なので、古い側へ続く連の数を数える
     const renCount = (i) => { let n = 1; while (s.history[i]?.ren) { n += 1; i += 1; } return n; };
     const longest = Math.max(1, ...s.history.map(h => h.games));
@@ -1757,20 +1757,22 @@ export function openNote() {
       ? el("ul.rn-hall", s.freezeLog.map((f) => el("li", { text: `FREEZE　第${f.chapter}章 DAY${displayDay(f)}・${f.spin}回転目` })))
       : el("p.rn-empty.rn-secret", { text: "？？？　まだ見ぬ伝説" });
     // 1ページ目は記録だけを1段で（縦スクロール）。設定の説明とヒントは遊び方の詳しい説明へ置く
-    const panel = el("div.rn-panel", [
-      el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "パッキースロットノート" })]),
+    const panel = el("div.rn-panel.rn-record", [
+      el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", [
+        el("small", { text: "パッキー" }), el("b", { text: "スロットノート" }),
+      ])]),
       el("div.rn-cols", [
-        el("section", [el("h3", { text: "データカウンター" }), counter, table]),
+        el("section", [counter, el("h3", { text: "小役の記録" }), table]),
         el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
         el("section", [el("h3", { text: "フリーズ殿堂入り" }), hall]),
       ]),
-      el("span.ri-next", { text: "▼ タップで遊び方" }),
+      el("button.ri-next", { type: "button", text: "遊び方へ" }),
     ]);
     // 2ページ目: 遊び方（キャラではなくシステムの説明）
     const guide = el("div.rn-panel.rn-guide", [
       el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "パッキースロットの遊び方" })]),
       guideCard(),
-      el("span.ri-next", { text: "▼ タップで詳しい説明" }),
+      el("button.ri-next", { type: "button", text: "詳しい説明へ" }),
     ]);
     // 3ページ目: 気になったときに読む詳しい説明と、設定・ヒントの記録
     const details = el("div.rn-panel.rn-guide", [
@@ -1790,7 +1792,7 @@ export function openNote() {
         s.pastHints.length ? el("h4.rn-hint-head.past", { text: "前の設定のヒント（今の設定とは関係ないよ）" }) : null,
         s.pastHints.length ? el("ul.rn-hints.past", s.pastHints.map((h) => el("li", { text: `第${h.chapter}章 DAY${displayDay(h)}「${h.text}」` }))) : null,
       ]),
-      el("span.ri-next", { text: "▼ タップで閉じる" }),
+      el("button.ri-next", { type: "button", text: "閉じる" }),
     ]);
     const box = el("div.reel-intro.reel-note", { role: "dialog", "aria-label": "パッキースロットノート", dataset: { test: "reel-note" } }, [panel]);
     // 記録だけ見たい時に3回タップしないと閉じられなかったので、どのページからでも閉じられる札と Esc を足す（#3555）。
@@ -1863,12 +1865,11 @@ function showIntro() {
     let i = 0, closed = false;
     const previousFocus = document.activeElement;
     const text = el("div.ri-text", { "aria-live": "polite" });
-    const next = el("button.btn.ri-next", {
+    const next = el("button.ri-next", {
       type: "button", dataset: { test: "reel-intro-next" },
-      style: { marginLeft: "auto", minHeight: "calc(44px / var(--k, 1))" },
     });
     const panel = el("div.ri-panel", [
-      el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "MOKUMOKUパッキー" })]), text, next,
+      el("div.ri-head", [el("span.ri-app", [el("small", { text: "MOKUMOKU" }), "パッキー"])]), text, next,
     ]);
     const box = el("div.reel-intro", {
       role: "dialog", "aria-modal": "true", "aria-label": "MOKUMOKUパッキーの説明", dataset: { test: "reel-intro" },

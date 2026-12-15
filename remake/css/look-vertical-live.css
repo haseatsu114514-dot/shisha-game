@@ -215,13 +215,17 @@
 }
 
 #stage[data-portrait-scene] :is(.ri-panel,.rn-panel) { width: calc(100% - 32px); max-height: calc(100% - 48px); overflow: auto; }
+#stage[data-portrait-scene] .ri-panel button.ri-next {
+  min-width: calc(44px / var(--k, 1));
+  min-height: max(64px, 44px / var(--k, 1));
+}
 #stage[data-portrait-scene] .rn-cols { grid-template-columns: 1fr; }
 #stage[data-portrait-scene="reel"] .reel-night {
   display: grid; place-items: center; isolation: isolate;
-  background: radial-gradient(ellipse at center, #45392a88, #100e0bde);
+  background: #281c38 url("../img/ui/pakki-slot/night-print.webp") center / cover no-repeat;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rn-label {
-  inset: clamp(16px, 6%, 100px) auto auto; justify-self: center; font-size: 25px;
+  inset: clamp(16px, 5%, 80px) auto auto 18px; font-size: 35px;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rn-label[data-hide-in-portrait] { display: none; }
 #stage[data-portrait-scene="reel"] .reel-night .reel-widget {
@@ -231,7 +235,7 @@
   left: 50%; bottom: calc(100% + 15px); z-index: 3; translate: -50% 0; max-width: 175px; font-size: 12px;
   transform-origin: center bottom;
 }
-#stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
+#stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -.3em; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.reel-widget, .rc-machine) .rw-machine::before {
   z-index: 0;
   background-image: url("../img/ui/pakki-slot/bezel-portrait.webp");
@@ -267,7 +271,8 @@
   --bonus-ink: #fff4cd;
   --bonus-accent: #ee9b44;
   --bonus-star-center: 4;
-  --bonus-sky: radial-gradient(ellipse at 50% 38%, #fd671b, #991125 32%, #490525 59%, #14051b 91%);
+  --bonus-paper: #59243e;
+  --bonus-print: url("../img/ui/pakki-slot/bonus-big-portrait.webp");
   overflow: clip;
 }
 .reel-cutin.bonus[data-bonus="reg"] {
@@ -275,13 +280,14 @@
   --bonus-ink: #dcfffc;
   --bonus-accent: #2aacc6;
   --bonus-star-center: 2;
-  --bonus-sky: radial-gradient(ellipse at 50% 48%, #0acadc, #0d478d 45%, #0e164c 71%, #030822);
+  --bonus-paper: #34485d;
+  --bonus-print: url("../img/ui/pakki-slot/bonus-reg-portrait.webp");
 }
 .reel-cutin.bonus[data-bonus="freeze"] {
   --bonus-light: #b6f9ff;
   --bonus-ink: #fdefff;
   --bonus-accent: #cb89f9;
-  --bonus-sky: radial-gradient(ellipse at 50% 48%, #f4bbff, #7737bc 32%, #261269 59%, #060721 90%);
+  --bonus-paper: #554065;
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
   width: calc(100% - 56px);
@@ -466,12 +472,7 @@
   box-shadow: 0 0 0 1px var(--small-win-light), 0 0 14px var(--small-win-light);
 }
 #stage[data-portrait-scene="reel"] .rw-bubble.show:is(.bell-hit, .cherry-hit) {
-  --small-win-bubble: color-mix(in srgb, var(--small-win-light) 54%, #fff);
-  background: var(--small-win-bubble);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--small-win-light) 65%, transparent);
-}
-#stage[data-portrait-scene="reel"] .rw-bubble.show:is(.bell-hit, .cherry-hit)::after {
-  border-top-color: var(--small-win-bubble);
+  --speech-paper: color-mix(in srgb, var(--small-win-light) 38%, #fff);
 }
 @keyframes vt-reel-small-win {
   from { opacity: 0; transform: scale(.78); }
@@ -494,17 +495,13 @@
   }
 }
 /* 点灯までは部屋を残す。プカッでスポットが開き、第三停止で初めてBIG / REGの色を出す。 */
-#stage[data-portrait-scene="reel"] .reel-night.show:has(.lamp-lit),
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus {
-  background: radial-gradient(ellipse at 50% 46%, #ac7540, #4d3925eb 38%, #251e18f5 68%, #14110f);
+  background: #281c38 url("../img/ui/pakki-slot/night-print.webp") center / cover no-repeat;
 }
 #stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble {
-  color: #570e29;
-  background: linear-gradient(white, #fff2bc);
-  border: 1px solid #ffb445;
-  box-shadow: 0 2px 0 #9a411a, 0 0 8px #ffbe6f88;
+  --speech-paper: #fff1cb;
+  color: #4a253f;
 }
-#stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble::after { border-top-color: #fff2bc; }
 #stage[data-portrait-scene="reel"] .rc-board::before,
 #stage[data-portrait-scene="reel"] .reel-night:has(.lamp-lit)::before {
   content: "";
@@ -521,7 +518,12 @@
 #stage[data-portrait-scene="reel"] .rc-board::before { z-index: -1; }
 #stage[data-portrait-scene="reel"] .rc-board.done::before { display: none; }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(.done) {
-  background: var(--bonus-sky);
+  background-color: var(--bonus-paper);
+  background-image: var(--bonus-print), url("../img/ui/pakki-slot/night-print.webp");
+  background-repeat: no-repeat;
+  background-position: center top, center;
+  background-size: 100% auto, cover;
+  background-blend-mode: normal, luminosity;
 }
 .rc-reach-sign {
   position: absolute;

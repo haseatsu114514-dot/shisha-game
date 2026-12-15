@@ -2,6 +2,7 @@
 // テロップ・札・返事。下画面＝補助ボタンの段と輪の十字キー・丸ボタンで、どの場面でも同じ位置に置く（指を置いたまま遊べるように）。
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
+import { RESOURCE_ICONS } from "../../core/resource-icons.js";
 import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
@@ -9,7 +10,7 @@ import { installPressFeel } from "./press-feel.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
 export const ICONS = {
-  calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" class="f"/>',
+  ...RESOURCE_ICONS,
   chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
@@ -25,8 +26,6 @@ export const ICONS = {
   book: '<path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13"/>',
   gear: '<circle cx="12" cy="12" r="3.3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
   help: '<path d="M8.5 9a3.5 3.5 0 1 1 5.6 2.8c-1.2.9-2.1 1.6-2.1 3.2"/><circle cx="12" cy="19" r="1.3" class="f"/>',
-  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 7.5l3.5 5 3.5-5M12 12.5V17M9 12.5h6M9 15h6"/>',
-  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" class="f"/>',
   back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   think: '<path d="M7 15a4 4 0 0 1-.5-7.9 5 5 0 0 1 9.6-.9A4.2 4.2 0 0 1 17 15z"/><circle cx="8.5" cy="18.5" r="1.2"/><circle cx="5.5" cy="21" r=".8"/>',

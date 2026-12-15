@@ -973,14 +973,22 @@ body[data-screen="tonari-floor"] #hud { visibility: hidden; }
   background: #1b1118b8; border: 1px solid #8a6a4866; font-size: var(--tf-text); line-height: 1.25; text-align: left;
 }
 .tf-slip-sumi img { width: 48px; height: 48px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 0 2px #e7c27a, 0 2px 6px #0009; object-fit: cover; }
-/* 支給額（はじめの所持金に入る日当）を専用帯で示し、上の「店の売上」と視覚的に分ける */
+/* 日当は店の売上伝票と別紙。日常画面で使う生成りの紙に、振り込む合計と内訳を刷る。 */
 .tf-slip-pay {
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; padding: 6px 16px; border-radius: 12px;
-  background: linear-gradient(90deg, #16261db8, #1e3326cc, #16261db8); border: 1px solid #7fd39a66; box-shadow: inset 0 1px 0 #c9f2d522;
-  font-size: var(--tf-text); color: var(--tf-ivory);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px;
+  margin-inline: auto; width: 94%; padding: 10px 28px;
+  color: #38283f; background: #f7f3ed;
+  border-image: url("../img/ui/paper/panel.webp") 60 fill / 19px / 0 stretch;
+  font-size: var(--tf-small); font-variant-numeric: tabular-nums;
 }
 .tf-slip-pay > * { white-space: nowrap; }
-.tf-slip-pay strong { color: #9be8b4; text-shadow: 0 0 10px #7fd39a55; }
+.tf-slip-pay strong {
+  flex-basis: 100%; display: flex; align-items: baseline; justify-content: space-between;
+  border-bottom: 3px double #9776a1; padding-bottom: 3px;
+  font: 700 28px/1.1 "Suien Blue Mincho", "Yu Mincho", serif; letter-spacing: .05em;
+}
+.tf-slip-pay strong b { font-size: 34px; letter-spacing: .02em; }
+.tf-slip-pay > span { display: flex; align-items: baseline; gap: .35em; }
 .tf-slip .tf-option { min-height: 76px; }
 
 /* ---- 手応えの演出（2026-11-20 オーナー「ゲームとして面白くしたり演出を強くする」・TFL46）。どれも形と光だけで、文字は足さない ---- */
@@ -1177,11 +1185,6 @@ body[data-screen="tonari-floor"] #hud { visibility: hidden; }
 .tf-count b { font-size: var(--tf-big); line-height: 1; color: #fff1c4; }
 .tf-count-unit { font-size: var(--tf-small); color: var(--tf-dim); }
 .tf-count-name, .tf-count-sep { display: inline-block; width: 0; height: 1px; overflow: hidden; white-space: pre; }
-/* 支給額を主役に */
-.tf-slip-pay { align-items: center; padding: 8px 18px; }
-.tf-slip-pay > span { font-size: var(--tf-small); color: var(--tf-dim); }
-.tf-slip-pay strong { flex-basis: 100%; text-align: center; font-size: 34px; line-height: 1.1; }
-
 /* 休止の窓で札が3つ並ぶ時（はじめての営業の「ゆっくりにする」）: 主の札（幅 320px 以上）が隣の札に重なっていたので、窓を広げて列を分ける */
 .tf-pause .tf-intro-card:has(.tf-options > .tf-option:nth-child(3)) { width: 940px; }
 .tf-pause .tf-options:has(> .tf-option:nth-child(3)) { grid-template-columns: 326px minmax(0, 1fr) minmax(0, 1fr); }

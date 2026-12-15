@@ -858,7 +858,7 @@ export function trapModalTab(event, box) {
   }
 }
 
-export function modal({ title = "", body = "", options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", renderDetails, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
@@ -873,6 +873,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
     }, direct ? [] : [
       title ? el("h3", { text: title }) : null,
+      renderDetails?.(),
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
@@ -899,6 +900,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       resolve(value);
     };
     const abort = () => close(null);
+    box.renderDetails = renderDetails;
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {

@@ -1028,18 +1028,47 @@
 .vt-sheet-pane .rs-svg { display: block; align-self: center; width: 100%; max-width: calc(var(--d) * 180); }
 .vt-sheet-pane .rs-svg > svg { display: block; width: 100%; height: auto; }
 
-/* 会話ログは上端から使い、ゲームに戻る丸ボタンはいつもの位置に残す。 */
-.vt-shell .vt-sheet-host[data-kind="log"] { top: max(var(--u), env(safe-area-inset-top)); }
-.vt-sheet-pane[data-kind="log"] .rs-head { justify-content: space-between; }
-.vt-sheet-pane .s-log-row { padding-bottom: calc(var(--d) * 6); color: var(--vt-paper); }
+/* 会話の背景に紫のインクを重ね、見出しには本編の煙と罫を使う。 */
+.vt-shell .vt-sheet-host[data-kind="log"] {
+  inset: 0 0 var(--u); padding-top: env(safe-area-inset-top);
+  border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
+  background: linear-gradient(105deg, #23132df5, #1b102bed);
+}
+.vt-sheet-host[data-kind="log"] .vt-sheet-pane .rs-head {
+  position: relative; justify-content: space-between; align-items: center;
+  padding: max(8px, env(safe-area-inset-top)) calc(2.4 * var(--u)) 10px;
+  border: 0; color: var(--vt-paper);
+  background: url("../img/ui/neo/band-smoke.webp") center / cover no-repeat, #38204b;
+  font: 700 max(22px, calc(2.8 * var(--u)))/1.2 var(--mincho); letter-spacing: .12em;
+}
+.vt-sheet-pane[data-kind="log"] .rs-head::after {
+  content: ""; pointer-events: none; position: absolute; bottom: 0; inset-inline: 0;
+  height: 10px; background: url("../img/ui/neo/heading-rule.webp") left / 100% 100% no-repeat;
+  filter: grayscale(1) brightness(1.8);
+}
+.vt-shell .vt-sheet-host[data-kind="log"] .rs-head .rs-btn {
+  min-height: 44px; padding-inline: .75em; border: 0; border-radius: 0;
+  color: #f9f3ff; background: transparent; box-shadow: none;
+  font: 600 max(14px, calc(1.55 * var(--u)))/1.3 var(--gothic);
+}
+.vt-sheet-pane[data-kind="log"] .rs-body {
+  padding: calc(2 * var(--u)) calc(2.6 * var(--u)); gap: calc(1.6 * var(--u));
+}
+.vt-sheet-pane .s-log-row {
+  flex: none; gap: .3em; color: #faf5ee;
+  font-size: max(15px, calc(1.72 * var(--u))); line-height: 1.7; letter-spacing: .035em;
+}
 .vt-sheet-pane .s-log-speaker {
   display: flex; flex-flow: row nowrap; align-items: center; gap: var(--u);
-  font-family: var(--mincho); font-weight: 700; letter-spacing: .1em; color: var(--r-lilac);
+  font: 700 max(17px, calc(2 * var(--u)))/1.4 var(--mincho);
+  letter-spacing: .1em; color: #e2cefa;
 }
 .vt-sheet-pane .s-log-speaker::after {
-  content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent);
+  content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #b89ad2a8, transparent);
 }
-.vt-sheet-pane .s-log-inner { color: var(--r-lilac); border-inline-start: 2px solid currentColor; padding-inline-start: .6em; }
+.vt-sheet-pane .s-log-inner {
+  color: #d6c1e8; border-inline-start: 2px solid #ad8bc9; padding-inline-start: .7em;
+}
 
 /* 装備欄から開く縦ポスター。初登場の名前帯（.vt-cv-band）と、詰め方・配合の札と決定を使う。
    作りの CSS は作業台を出すまで読み込まれない。丸いボタンの面取りは外枠と共用。 */

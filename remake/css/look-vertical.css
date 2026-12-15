@@ -545,8 +545,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   .vt-shell > .lime-push { transition: none; }
 }
 .vt-notices { position: absolute; z-index: 30; left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(7.4 * var(--u) + env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
-.vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: var(--vt-paper); background: var(--vt-plum); border-inline-start: calc(.32 * var(--u)) solid var(--notice-accent, #ffffff40); box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-option-in .36s var(--vt-arrive), vt-ink-fade .3s ease-out; }
-.vt-notice[data-kind] { display: flex; align-items: baseline; gap: .45em; text-align: start; }
+.vt-notice {
+  max-width: 100%; min-width: min(100%, calc(15 * var(--u))); text-align: center;
+  padding: max(9px, .75em) max(18px, 1.65em) max(6px, .5em);
+  font: 600 max(13px, calc(1.55 * var(--u)))/1.45 var(--gothic); color: var(--vt-paper);
+  background: url("../img/ui/vn-lounge/cut-paper-traced.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 3px #120c20b3);
+  animation: vt-option-in .36s var(--vt-arrive), vt-ink-fade .3s ease-out;
+}
+.vt-notice[data-kind] { display: flex; justify-content: center; align-items: baseline; gap: .5em; text-align: start; }
 .vt-notice[data-kind="good"] { --notice-accent: #c3b0ff; }
 .vt-notice[data-kind="warn"] { --notice-accent: var(--vt-amber); }
 .vt-notice-mark { flex: none; color: var(--notice-accent); font-weight: 900; }

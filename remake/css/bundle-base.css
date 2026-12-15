@@ -1050,3 +1050,27 @@ body.reduce-shake .axe-declare-flash { display: none !important; }
 .minigame-pause::backdrop { background: rgba(21, 15, 12, .6); }
 .minigame-pause h2 { margin: 0 0 16px; font-size: 20px; }
 .minigame-pause-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* 店の判を添えた参加票。縦の確認窓でも料金・行動・体力が一度に読める。 */
+.participation-ticket {
+  box-sizing: border-box; min-width: 0; max-width: 34em; margin: .4em auto; padding: .46em .72em .5em;
+  color: #342442; background: #fffaf3; text-align: left; text-shadow: none;
+  border-left: .28em solid #816198; border-block: 1px solid #bba7c6;
+  box-shadow: .12em .17em 0 #291b3d45; font: 600 20px/1.25 var(--sans, sans-serif);
+}
+.participation-ticket .participation-ticket-head {
+  display: flex; align-items: center; gap: .64em; padding-bottom: .3em; border-bottom: 1px dashed #ad97b9;
+  color: #503660; letter-spacing: .04em;
+}
+.participation-ticket .store-logo { max-width: 3.6em; }
+.participation-ticket .store-logo.on-dark { background: #30213f; }
+.participation-ticket dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .38em 0 0; }
+.participation-ticket dl > div { min-width: 0; padding-inline: .5em; }
+.participation-ticket dl > div:first-child { padding-left: 0; }
+.participation-ticket dl > div + div { border-left: 1px solid #cdbcd3; }
+.participation-ticket dt { display: flex; gap: .3em; align-items: center; font-size: .79em; color: #624776; }
+.participation-ticket dt span { display: inline-flex; }
+.participation-ticket svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.participation-ticket svg .f { fill: currentColor; }
+.participation-ticket dd { margin: .12em 0 0; color: #342442; font-weight: 800; font-variant-numeric: tabular-nums; }
+.vt-glass.ask .participation-ticket { font-size: clamp(14px, 4vw, 18px); margin: 0 0 .36em; }

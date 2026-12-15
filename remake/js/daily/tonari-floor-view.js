@@ -1365,10 +1365,10 @@ export function runTonariFloor({
             el("span", { text: `${bossName}「${result.comment}」` }),
           ]),
           el("p.tf-slip-pay", { dataset: test("pay") }, [
-            el("strong", { text: `日当合計 ${yen(pay.total)}` }),
-            el("span", { text: `基本給 ${yen(pay.base)}` }),
-            el("span", { text: `歩合（売上の${commissionPercent}%）${yen(pay.commission)}` }),
-            pay.allowances ? el("span", { text: `手当 ${yen(pay.allowances)}` }) : null,
+            el("strong", ["日当合計 ", el("b", { text: yen(pay.total) })]),
+            el("span", ["基本給 ", el("b", { text: yen(pay.base) })]),
+            el("span", [`歩合（売上の${commissionPercent}%）`, el("b", { text: yen(pay.commission) })]),
+            pay.allowances ? el("span", ["手当 ", el("b", { text: yen(pay.allowances) })]) : null,
           ]),
           el("div.tf-options", { dataset: { count: 1 } }, [
             option("シフトを終える", "", () => settle(alive() ? result : null), { primary: true, key: "continue" }),
