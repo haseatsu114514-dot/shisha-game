@@ -35,7 +35,7 @@ const { evaluateMix, isSuyakiBowl } = await import("../js/craft/steps.js");
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
-const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
+const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle, mountedEquipmentArt } = await import("../js/craft/equipment-style.js");
 const { bowlArtFiles, mountedBowlArtFile, packingBowlPreview, showMixAmount } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
@@ -67,6 +67,22 @@ assert.equal(mountedBowlArtFile({ ...steady, foilOptIn: true }), null, "the foil
 assert.equal(mountedBowlArtFile(gearSample("hagal_80beat", "lotos_hagal")), null, "mixed equipment keeps its individual bowl render");
 assert.equal(mountedBowlArtFile(gearSample("suyaki_hiyori", "amaburst_hms")), null, "gift finishes are not replaced by a basic assembly");
 assert.equal(mountedBowlArtFile(null), null);
+// 提供と家シーシャの完成品。深いリッドでは器の首元までアルミを巻き、シリコンはどちらの銘も直置き。
+for (const [bowl, lid, art, gift] of [
+  ["silicone_bowl", "tanukish_lid", "silicone_bowl"],
+  ["frost_silicone", "crown_lid", "frost_silicone"],
+  ["hagal_80beat", "tanukish_lid", "hagal_80beat-deep"],
+  ["moon_phunnel", "crown_lid", "moon_phunnel-deep"],
+  ["suyaki_hagal", "winkwink_hagal", "suyaki_hagal-deep"],
+  ["moon_phunnel", "lotos_hagal", "moon_phunnel"],
+  ["suyaki_hagal", "amaburst_hms", "suyaki_hagal"],
+  ["suyaki_hiyori", "amaburst_hms", "suyaki_hagal", true],
+  ["suyaki_hiyori", "crown_lid", "suyaki_hagal-deep", true],
+]) {
+  const item = DB.equipById[bowl], hms = DB.equipById[lid];
+  assert.deepEqual(mountedEquipmentArt(item, hms), { art, filter: gift ? equipmentFinish(item) : "" }, `${bowl} × ${lid}`);
+  assert.deepEqual(mountedEquipmentArt(hms, hms), { art: lid, filter: "" }, lid);
+}
 assert(temperatureAfterSteam(strong, 480) > temperatureAfterSteam(warm, 480));
 assert(temperatureAfterSteam(warm, 480) > temperatureAfterSteam(steady, 480));
 assert(heatDelta(strong, .15) > heatDelta(warm, .15));
@@ -195,7 +211,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     }
     // 卓上台・大会台は背景用の透過画像を兼用。ほかの台はそれぞれの仕上げの物撮りを使う。
     const rigs = {
-      home_rig_set: { url: img("ui/scene_props/shisha_home_tabletop.png"), size: [710, 1120], box: [52, 33, 606, 1025] },
+      home_rig_set: { url: img("ui/scene_props/shisha_home_tabletop.png"), size: [710, 1120], box: [52, 32, 606, 1026] },
       home_rig_pro: { url: img("ui/scene_props/shisha_home_pro.png"), size: [449, 1120], box: [53, 19, 343, 1055] },
       ...Object.fromEntries(["stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"]
         .map(id => [id, SHOP_EQUIPMENT_ART[id]])),

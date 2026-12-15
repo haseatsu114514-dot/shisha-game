@@ -1,5 +1,6 @@
 """交換式のハガルとヒーマネ。皿の7cm上を中心に正射影の2方向を描く。
 RIG_BLEND=1 blender -b -P asset_sources/blender-rigs/heads.py -- /tmp/heads [model ...]
+完成品用の器は通常の折り返しと、深いリッド用（-deep）の2種。シリコンには巻かない。
 denoise.py で仕上げて remake/img/ui/served/ に保存 (WebP 94, method 6)。
 """
 import os
@@ -14,7 +15,7 @@ from heat import HMS, SLEEVES, shield
 from render import mesh, rgb, studio
 
 
-def reflections():
+def reflections(height=0, gain=1):
     """Reflect the room in the metal and glassy glaze, even below the tray.
     Keep the main strip lights for diffuse illumination and edge highlights.
     """
@@ -39,15 +40,14 @@ def reflections():
         tree = mat.node_tree
         emit = tree.nodes.new("ShaderNodeEmission")
         emit.inputs[0].default_value = rgb(tone)
-        emit.inputs[1].default_value = strength
+        emit.inputs[1].default_value = strength * gain
         tree.links.new(emit.outputs[0], tree.nodes["Material Output"].inputs[0])
         points = [(23*sin(a) + w*cos(a), -23*cos(a) + w*sin(a), z)
-                  for w, z in [(-width/2, bottom), (width/2, bottom), (width/2, top), (-width/2, top)]]
+                  for w, z in [(-width/2, bottom), (width/2, bottom), (width/2, top + height), (-width/2, top + height)]]
         flag = mesh("窓と壁の映り込み", points, [(0, 1, 2, 3)], mat, False)
         flag.visible_camera = flag.visible_shadow = flag.visible_diffuse = False
         flag.visible_volume_scatter = flag.visible_transmission = False
         flag.display_type = "WIRE"
-
 
 
 def view(scene, zoom):
@@ -68,7 +68,9 @@ def render(name, folder):
         shield(key, 4 if name.endswith("4") else 3, "-cube" in name)
     else:
         from bowls import bowl
+        from foil import wrap
         bowl(key)
+        wrap(key, deep=name.endswith("-deep"))
     studio(scene, 70.7, 70.7, 33)
     for ob in scene.objects:
         if ob.type == "LIGHT" and ob.data.type == "AREA":
@@ -93,7 +95,9 @@ if __name__ == "__main__":
     target.mkdir(parents=True, exist_ok=True)
     if not models:
         from bowls import BOWLS
+        from foil import needs_foil
         models = [*BOWLS, *HMS]
+        models.extend(f"{key}-deep" for key in BOWLS if needs_foil(key))
         models.extend(f"{key}-{layout}" for key in SLEEVES for layout in ("flat4", "cube3", "cube4"))
     for model in models:
         render(model, target)

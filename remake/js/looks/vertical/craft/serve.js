@@ -19,7 +19,7 @@ function component(type, cs) {
   const basic = type === "bowl" ? "silicone_bowl" : "lotos_hagal";
   const chosen = DB.equipById[cs.equip?.[type]];
   const part = chosen?.type === type ? chosen : DB.equipById[basic];
-  let { art, filter } = mountedEquipmentArt(part);
+  let { art, filter } = mountedEquipmentArt(part, DB.equipById[cs.equip?.hms]);
   if (type === "hms" && equipmentBaseArt(part) === "tanukish_lid") {
     const coals = coalTypes(cs);
     const layout = coalShape(coals[0]) + coals.length;

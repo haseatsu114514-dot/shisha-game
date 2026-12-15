@@ -11,7 +11,8 @@ Encode the denoised served_*.png and held_*.png at quality 92, method 6 in remak
 The lettering is Noto Serif CJK Bold (OFL),
 converted to mesh. Set RIG_FONT to the local TTC path if needed.
 
-After denoise.py, use shisha_home_<name>.png in assets/ui/scene_props,
+Use denoise.py with --glass on all full rigs and open bottles.
+After denoising, use shisha_home_<name>.png in assets/ui/scene_props,
 except for c_station and hideaway (shisha_<name>.png). Copy pro.png also
 to assets/ui/making/tournament_stand.png. Export with build_manifest.py
 --scene-props-only and --making-only respectively. Update the alpha bounds
@@ -77,22 +78,54 @@ def finish(label, color, metal=0, rough=0.23):
     return mat
 
 
-def glass(color, opacity):
-    # Glossy tinted glass with transparent straight-through rays. The game's
-    # backdrop and animated water are composited behind the PNG at runtime.
-    mat = finish("Crystal", color, 0.50, 0.105)
+def grain(mat, scale, strength, relief, *, stretch=(1, 1, 1)):
+    """Subtle variation in real cm, continuous where several parts meet."""
     tree = mat.node_tree
     bs = tree.nodes["Principled BSDF"]
-    bs.inputs["Transmission Weight"].default_value = 0.16
-    bs.inputs["IOR"].default_value = 1.47
-    fresnel = tree.nodes.new("ShaderNodeFresnel")
-    fresnel.location = (-190, 400)
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    coords.location = (-1120, -385)
+    mapping = tree.nodes.new("ShaderNodeVectorMath")
+    mapping.operation = "MULTIPLY"
+    mapping.inputs[1].default_value = stretch
+    mapping.location = (-920, -385)
+    tree.links.new(coords.outputs["Object"], mapping.inputs[0])
+    tex = tree.nodes.new("ShaderNodeTexNoise")
+    tex.location = (-680, -370)
+    tree.links.new(mapping.outputs[0], tex.inputs["Vector"])
+    tex.inputs["Scale"].default_value = scale
+    tex.inputs["Roughness"].default_value = .58
+    tex.inputs["Detail"].default_value = 3
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.location = (-350, -425)
+    bump.inputs["Strength"].default_value = strength
+    bump.inputs["Distance"].default_value = relief
+    tree.links.new(tex.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(bump.outputs[0], bs.inputs["Normal"])
+    tree.links.new(bump.outputs[0], bs.inputs["Coat Normal"])
+
+
+def glass(color, opacity, *, liquid=False):
+    # Use the same falloff on both sides of the transparent glass so that
+    # the stem and the animated water behind it remain visible through the PNG.
+    mat = finish("Water" if liquid else "Crystal", color, .04 if liquid else .21, .065 if liquid else .096)
+    tree = mat.node_tree
+    bs = tree.nodes["Principled BSDF"]
+    bs.inputs["Transmission Weight"].default_value = .46 if liquid else .33
+    bs.inputs["IOR"].default_value = 1.333 if liquid else 1.47
+    bs.inputs["Coat Weight"].default_value = .56
+    bs.inputs["Coat Roughness"].default_value = .065
+    facing = tree.nodes.new("ShaderNodeLayerWeight")
+    facing.inputs["Blend"].default_value = .41
+    facing.location = (-680, 300)
     ramp = tree.nodes.new("ShaderNodeMapRange")
-    ramp.location = (0, 400)
-    ramp.inputs["From Max"].default_value = 0.55
+    ramp.location = (-395, 280)
+    ramp.inputs["From Max"].default_value = .89
     ramp.inputs["To Min"].default_value = opacity
-    tree.links.new(fresnel.outputs[0], ramp.inputs[0])
+    ramp.inputs["To Max"].default_value = .87 if liquid else .72
+    tree.links.new(facing.outputs["Facing"], ramp.inputs[0])
     tree.links.new(ramp.outputs[0], bs.inputs["Alpha"])
+    if not liquid:
+        grain(mat, .65, .19, .066, stretch=(1.3, 1.3, .5))
     return mat
 
 
@@ -254,7 +287,7 @@ def crystal_cut(h, crystal):
 
 def bottle(style, h, tint, metal, dark, accent, *, open_mouth=False):
     clear = style in ("classic", "club", "cut", "wood")
-    crystal = glass(tint, 0.18 if clear else 0.49)
+    crystal = glass(tint, .081 if clear else .19)
     foot = glass(tint, 0.75)
     if style == "classic":
         from classic import collar, glasswork
@@ -413,6 +446,14 @@ def bottle(style, h, tint, metal, dark, accent, *, open_mouth=False):
                     metal,
                     loop=True,
                 )
+    # Back edge of the blown wall under the collar, and a thick glass heel.
+    # The outer profile stays fixed for the water mask and shop crops.
+    shell = next(o for o in bpy.context.scene.objects
+                 if o.type == "MESH" and o.active_material == crystal)
+    wall = shell.modifiers.new("内壁", "SOLIDIFY")
+    wall.thickness = .19 if clear else .17
+    wall.offset = -1
+    wall.use_rim = True
     if open_mouth:
         return
     # Central downstem, visible through the glass.
@@ -704,7 +745,8 @@ SETS = {
 
 def assemble_head(name, t):
     from bowls import SLIM_RISE, SLIM_SCALE, bowl
-    from heat import shield
+    from foil import wrap
+    from heat import SLEEVES, shield
 
     bowl_id, hms_id = SETS.get(name, ("silicone_bowl", "lotos_hagal"))
     shield(hms_id)
@@ -716,6 +758,7 @@ def assemble_head(name, t):
             if not obj.parent:
                 obj.matrix_world = fit @ obj.matrix_world
     bowl(bowl_id)
+    wrap(bowl_id, deep=hms_id in SLEEVES)
     objects = set(bpy.context.scene.objects)
     for obj in objects:
         if not obj.parent:
@@ -726,9 +769,9 @@ def assemble_head(name, t):
 def hose_and_handle(name, h, metal, accent, held=False):
     # One continuous line to the rigid handle lying in front of the glass, or held behind the actor.
     hose_color = "14141a" if held else {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
-    hose = finish("Hose", hose_color, 0.04, 0.42 if held else 0.56)
-    if not held:
-        hose.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .04
+    hose = finish("Hose", hose_color, .02, .59)
+    hose.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .022
+    grain(hose, 12, .29, .028)
     cable(
         "Hose",
         [
@@ -804,6 +847,17 @@ def studio(scene, height, width, target):
         ob.data.energy, ob.data.color = p * 0.64, rgb(color)[:3]
 
 
+def studio_glints(scene, t):
+    """The same warm window and cool side light as on the equipment close-up."""
+    from heads import reflections
+    reflections(t - 6, .76)
+    scene.world.color = (.032, .03, .033)
+    for ob in scene.objects:
+        if ob.type == "LIGHT" and ob.data.type == "AREA":
+            ob.data.energy *= .74
+            ob.data.color = tuple(.68 * c + .32 for c in ob.data.color)
+
+
 def finishes(alloy, enamel, style):
     metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
     dark = finish("Graphite", "191c2a", 0.26, 0.42)
@@ -813,6 +867,13 @@ def finishes(alloy, enamel, style):
             bs = mat.node_tree.nodes["Principled BSDF"]
             bs.inputs["Roughness"].default_value = rough
             bs.inputs["Coat Weight"].default_value = .045
+    else:
+        bs = accent.node_tree.nodes["Principled BSDF"]
+        bs.inputs["Coat Weight"].default_value = .21
+        bs.inputs["Roughness"].default_value = .29
+    dark.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .055
+    grain(accent, 1.48, .18, .048)
+    grain(dark, 13, .17, .026)
     return metal, dark, accent
 
 
@@ -829,6 +890,9 @@ def render(name, destination):
     if assembled:
         from trays import wear
         wear(t, model, metal, dark, accent)
+    else:
+        from trays import brushed
+        brushed(metal, t)
     bottle(style, h, tint, metal, dark, accent)
     heart(h, metal, dark, accent, style == "classic")
     stem(style, h, t, metal, dark, accent)
@@ -847,8 +911,11 @@ def render(name, destination):
         else:
             lower = [(1.1, 8.52 if style == "club" else min(r, 7.7))]
         lathe("Water", [(lower[0][0], 0.01), *lower, (level - .05, r), (level, r - .1), (level, 0.01)],
-              glass("9cd6e6", 0.25))
-        rim(level, radius, 0.11, glass(tint, 0.65))
+              glass("90c9d2", .3, liquid=True))
+        # Raised meniscus around the bore and the inside edge of the glass.
+        surface = glass("c0e4e9", .56, liquid=True)
+        rim(level + .045, radius - .065, .081, surface)
+        rim(level + .025, .776, .061, surface)
     height = t + (12.7 if assembled else 3.85)
     if name != model:
         # Leave clearance below the forward end of the hose in the portrait render.
@@ -863,6 +930,7 @@ def render(name, destination):
             # The original catalogue illustration looks almost straight on.
             scene.camera.rotation_euler.x = math.radians(84)
             scene.camera.location.z = height / 2 - 1.02 + 160 * math.tan(math.radians(6))
+    studio_glints(scene, t)
     # Frame the tall cuff in complete examples. The game's body layer always
     # uses the original projection shared with prepareServing() in serve.js.
     extra = 0
