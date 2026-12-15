@@ -335,6 +335,10 @@ await suite("ch4-camel-cups", async check => {
     const stats = result.locator("dl");
     assert.equal(await order.locator("li").count(), 4);
     assert.equal(await order.locator('[data-id="player"] b').textContent(), await result.getAttribute("data-rank"));
+    const bibs = await order.locator("li").evaluateAll(rows =>
+      Object.fromEntries(rows.map(row => [row.dataset.id, row.querySelector(".bib").textContent])));
+    assert.deepEqual(bibs, { player: "1", kamal: "2", reef: "3", sabur: "4" }, "ゼッケンは着順にかかわらず各ラクダに固定");
+    assert.equal(await result.locator("h2 b").textContent(), await result.getAttribute("data-rank"));
     assert(await order.isVisible() && !await stats.isVisible());
     await result.getByRole("button", { name: "走行記録" }).click();
     assert(await stats.isVisible() && !await order.isVisible());

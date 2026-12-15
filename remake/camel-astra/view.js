@@ -4,7 +4,6 @@ const icons = {
   sound,
   book: '<path d="M12 6c-3-2-6-3-10-2v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-4-1-7 0-10 2v15"/><path d="M5 8l4 1m6 0 4-1"/>',
   race: '<path d="M5 22V3c5-4 9 3 16 0v11c-7 3-11-4-16 0"/><path d="M5 3h4v5H5zm4 5 4 1v5l-4-1zm4-4 4 1v5l-4-1zm4 6 4-1v5l-4 1z" fill="currentColor" stroke="none"/>',
-  clock: '<circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 8 3-4"/>',
   retry: '<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/>',
   cup: '<path d="M6 3h12v5c0 10-12 10-12 0zM6 5H2c0 5 2 7 5 7m11-7h4c0 5-2 7-5 7m-5 3v5m-5 1h10"/>',
   pause: '<path d="M8 5v14m8-14v14" stroke-width="4"/>',
@@ -48,6 +47,12 @@ const arch = `<svg class="arch" aria-hidden="true" viewBox="0 0 360 156" preserv
   <path d="M6 156V63Q6 37 34 37H85C143 37 153 20 180 7C207 20 217 37 275 37H326Q354 37 354 63V156M1 63Q1 32 33 32H85C143 32 150 16 180 1C210 16 217 32 275 32H327Q359 32 359 63" stroke-width="1.2"/>
   <path d="M180 12V22M173 29L180 21L187 29L180 37ZM180 37V44M6 78L12 84L6 90M354 78L348 84L354 90"/>
   <path d="M180 25L184 29L180 33L176 29Z" fill="#ffcc90"/>
+</svg>`;
+
+// レース場の着順表示。左右の葉と電球は順位の数字の外に置く。
+const laurel = `<svg aria-hidden="true" viewBox="0 0 42 72" fill="currentColor">
+  <path d="M15 13Q-7 51 38 69Q-2 47 15 13"/>
+  <path d="M13 18Q11 7 23 1Q23 11 13 18M10 27Q1 24 5 9Q12 15 10 27M10 32Q12 17 24 16Q20 26 10 32M9 42Q0 39 0 26Q10 29 9 42M11 46Q8 33 20 27Q19 40 11 46M17 55Q4 55 1 43Q13 44 17 55M19 56Q12 46 23 39Q24 50 19 56M30 65Q15 70 9 58Q20 57 30 65M30 65Q19 56 29 48Q33 57 30 65"/>
 </svg>`;
 
 export const view = `
@@ -142,14 +147,20 @@ export const view = `
     </div>
   </section>
   <section class="result" data-test="camel-result">
-    <div class="finish-art">
+    <div class="racecourse">
+      <div class="posts"></div>
+      <div class="board">
+        <div class="board-name"></div>
+        <h2>${laurel}<b></b>着${laurel}</h2>
+      </div>
+    </div>
+    <div class="result-summary">
       <div class="result-level">${icon("race")}<span></span></div>
-      <h2><b></b>着</h2>
-      <div class="rating"><strong></strong><span class="score"></span>点<small>自己ベスト更新</small></div>
+      <div class="rating"><small>自己ベスト更新</small><strong></strong><span class="score"></span>点</div>
     </div>
     <div class="result-tabs" role="group" aria-label="表示の切り替え">
-      <button class="show-order" aria-controls="finish-order" aria-pressed="true">${icon("race")}着順</button>
-      <button class="show-stats" aria-controls="finish-stats" aria-pressed="false">${icon("clock")}走行記録</button>
+      <button class="show-order" aria-controls="finish-order" aria-pressed="true">着順</button>
+      <button class="show-stats" aria-controls="finish-stats" aria-pressed="false">走行記録</button>
     </div>
     <ol class="order" id="finish-order" aria-label="着順とタイム"></ol>
     <dl class="stats" id="finish-stats" hidden>
