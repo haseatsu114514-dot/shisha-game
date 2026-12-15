@@ -2,8 +2,8 @@ import { NEW_TRACKS, NEW_OVERVIEWS } from './records.mjs';
 
 export const artUrl = key => `./sleeves/${key}.svg`;
 
-// CC0 recordings edited into 32-bar loops. The 50 ms of preroll and 100 ms tail
-// are handles outside the loop. EDM originals use a score for both the loop and its clip.
+// CC0 recordings and SEAM originals edited into 32-bar loops. The 50 ms of
+// preroll and 100 ms tail are handles outside the loop.
 export const TRACKS = {
  funkyHouse: {file:'funkyHouse.mp3',title:'Funky House',genre:'House',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
  sewerNightclub: {file:'sewerNightclub.mp3',title:'Sewer Nightclub',genre:'House',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
