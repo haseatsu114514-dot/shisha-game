@@ -432,6 +432,112 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; }
 }
 
+/* 一品ずつカウンターに置く。絵の天板は上から64%、商品の接地線は画像の90%。
+   背の低い端末では絵を縮め、名前と本文、操作欄の行数は変えない。 */
+:is(.boot-gate, .loading-gate.flavor-scene, .loading-exit-haze.flavor-scene) {
+  background:
+    linear-gradient(#110d2100 44%, #180e2566 50%, #170e26de 56%, #140d24 74%, #0e091a),
+    url("../img/ui/loading/flavor-night.webp") center top / 100% 73% no-repeat, #130e23;
+}
+:is(.boot-gate, .loading-gate).has-flavor:not(.is-failed) {
+  --footer-w: min(90cqw, 426px);
+  --tongs-w: min(23cqw, 12cqh, 104px);
+  display: grid; grid-template: 16% 60% 11% 10% / 100%;
+  justify-items: center; align-items: center; align-content: center;
+  font-family: "Suien Title", "Suien Gothic", sans-serif;
+}
+.has-flavor .loading-logo { width: min(61cqw, 300px); height: 11cqh; margin: 0; }
+.has-flavor .loading-card {
+  width: 100%; height: 100%; margin: 0; padding: 0; border: none; box-shadow: none;
+  background: none; text-align: center; animation: none;
+}
+.loading-flavor {
+  height: 100%; display: grid; grid-template-rows: 59% 9% 14% 18%;
+  align-items: center; justify-items: center; color: #fff6ec;
+  font-weight: 700; line-height: 1.25; text-shadow: 0 2px 5px #100719;
+}
+.loading-still {
+  position: relative; height: min(38cqh, 81cqw, 420px); aspect-ratio: 1;
+  align-self: end; pointer-events: none;
+}
+.loading-still::before {
+  content: ""; position: absolute; inset: 78% 4% 0;
+  background: radial-gradient(closest-side, #100613e6, #11091988 54%, transparent);
+}
+.loading-package {
+  position: relative; display: block; width: 100%; height: 100%;
+  filter: drop-shadow(0 3px 2px #100822bd);
+  -webkit-box-reflect: below -21% linear-gradient(transparent 75%, #0005 90%);
+}
+.loading-flavor-maker {
+  display: flex; align-items: center; gap: .85em;
+  margin: 0; font-size: min(4cqw, 2.6cqh, 18px); letter-spacing: .13em; color: #d9c7f7;
+}
+.loading-flavor-maker::before, .loading-flavor-maker::after {
+  content: ""; width: min(14cqw, 72px); height: 8px;
+  background: linear-gradient(90deg, transparent, #cdb3ec) left center / calc(100% - 7px) 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23decaf6' d='M0 4 4 0 8 4 4 8Z'/%3E%3C/svg%3E") right center / 8px 8px no-repeat;
+}
+.loading-flavor-maker::after { transform: scaleX(-1); }
+.loading-flavor-name {
+  font-size: min(8cqw, 5.2cqh, 40px); letter-spacing: .06em; text-indent: .06em;
+  color: #ffe4ae; margin: 0;
+}
+.loading-flavor-note {
+  margin: 0; font-size: min(4.84cqw, 2.9cqh, 23px); line-height: 1.65; letter-spacing: .012em;
+}
+.loading-flavor-note span { display: block; white-space: nowrap; }
+
+/* トング・状態・進捗は同じ段に置き、完了しても位置を動かさない。 */
+.has-flavor .loading-gauge, .has-flavor .loading-status {
+  grid-area: 3 / 1; width: var(--footer-w); margin: 0;
+  padding-left: calc(var(--tongs-w) + 3cqw); box-sizing: border-box;
+}
+.has-flavor .loading-gauge { align-items: center; height: 100%; }
+.has-flavor .loading-coal {
+  position: absolute; left: 0; width: var(--tongs-w); overflow: visible;
+}
+.loading-coal .coal-heat { opacity: calc(.32 + var(--loading-progress, 0) * .65); }
+.is-ready .loading-coal .coal-heat { opacity: 1; filter: drop-shadow(0 0 5px #ff6d20); }
+.loading-coal .coal-sparks { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .has-flavor:not(.is-ready) .coal-sparks { animation: flavor-embers 1.8s ease-out infinite; }
+  body:not(.reduce-shake) .has-flavor:not(.is-ready) .coal-heat { animation: flavor-heat 1.6s ease-in-out infinite alternate; }
+}
+@keyframes flavor-embers {
+  from { opacity: 0; transform: translateY(10px); }
+  30% { opacity: 1; }
+  to { opacity: 0; transform: translate(5px,-7px); }
+}
+@keyframes flavor-heat {
+  from { filter: drop-shadow(0 0 1px #ff641e); }
+  to { filter: drop-shadow(0 0 6px #ff641e); }
+}
+.has-flavor .loading-status, .loading-gate.has-flavor.is-ready .loading-status {
+  justify-content: center; height: 4cqh; margin-bottom: 2.45cqh;
+  letter-spacing: .06em; font-size: min(4.6cqw, 3cqh, 21px);
+}
+.has-flavor .loading-emblem, .has-flavor .loading-status::after { display: none; }
+.has-flavor .loading-bar, .loading-gate.has-flavor.is-ready .loading-bar {
+  width: 100%; height: clamp(4px, .67cqh, 7px); border-radius: 6px; margin-top: 3.6cqh;
+}
+.has-flavor .loading-bar.is-determinate .loading-bar-fill { transition: none; }
+.loading-gate.has-flavor.is-ready .loading-bar-fill { width: 100%; transition: none; }
+.has-flavor .loading-proceed {
+  width: var(--footer-w); height: clamp(44px, 6.8cqh, 60px);
+  margin: 0; border-radius: 14px; cursor: pointer; font-family: inherit;
+}
+.loading-gate.flavor-scene { outline: none; }
+.has-flavor.is-ready { cursor: pointer; }
+.has-flavor .loading-proceed::before, .has-flavor .loading-proceed::after { display: none; }
+.loading-countdown { position: absolute; width: 1.52em; right: 6%; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .has-flavor.is-ready .loading-time {
+    stroke-dasharray: 1; animation: loading-time var(--advance-time) linear forwards;
+  }
+}
+@keyframes loading-time { to { stroke-dashoffset: 1; } }
+
 /* ===== css/purikura-studio.css ===== */
 /* MELTY PUFF のプリ機。縦の舞台（幅720）で、写真は道具と別に拡大・移動できる。 */
 /* スタートの見本シール専用。「Melty ♡」「きょうの一枚 ♡」を Yomogi Regular（SIL OFL）から収録。 */

@@ -1,5 +1,8 @@
 import { withLoading } from "./core/loading.js";
+import { LOADING_FLAVORS } from "./core/loading-flavors.js";
 
+const flavor = document.querySelector("#flavor");
+for (const item of LOADING_FLAVORS) flavor.add(new Option(item.maker + "　" + item.name, item.id));
 const host = document.querySelector("#loading-demo");
 const frame = document.querySelector(".preview-frame");
 const result = document.querySelector("#result");
@@ -40,7 +43,9 @@ for (const button of buttons) button.onclick = async () => {
         if (button.dataset.demo === "error" && done === 2) throw new Error("試験用エラー");
         report(done, 4);
       }
-    }, { host, comics: button.dataset.demo === "comic" ? comics : [], signal: controller.signal });
+    }, { host, flavorPreview: button.dataset.demo === "flavor",
+      flavors: button.dataset.demo === "flavor" ? LOADING_FLAVORS.filter(item => item.id === flavor.value) : null,
+      comics: button.dataset.demo === "comic" ? comics : [], signal: controller.signal });
     result.textContent = "準備完了。次の場面を開始できます。";
   } catch (error) {
     result.textContent = error.name === "AbortError" ? "中断しました。元の操作に戻れます。" : "準備に失敗しました。再度お試しください。";
@@ -48,3 +53,19 @@ for (const button of buttons) button.onclick = async () => {
     buttons.forEach(node => { node.disabled = false; }); cancel.disabled = true;
   }
 };
+
+const requested = new URLSearchParams(location.search).get("flavor");
+if (LOADING_FLAVORS.some(item => item.id === requested)) {
+  document.body.classList.add("flavor-only");
+  document.querySelector("h1").textContent = "フレーバー解説";
+  const play = document.querySelector('[data-demo="flavor"]');
+  play.textContent = "選んだ一品を見る";
+  const another = document.querySelector("#another");
+  another.hidden = false;
+  another.onclick = () => {
+    flavor.selectedIndex = (flavor.selectedIndex + 1) % flavor.length;
+    play.click();
+  };
+  flavor.value = requested;
+  play.click();
+}

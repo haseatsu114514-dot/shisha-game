@@ -1,22 +1,24 @@
 import { el } from "./util.js";
 import { buildVersioned } from "./asset-version.js";
 import { prepareImage } from "./loading-prefetch.js";
+import { prepareFlavor, recordFlavor, showFlavor, warmNextFlavor } from "./loading-flavor-view.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
 import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 
-let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastOptionalComicAt = -Infinity;
+const FLAVOR_ADVANCE_MS = 10000;
+let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastOptionalAt = -Infinity;
 // Reading hold: a tap or key is accepted only after the art has been on screen this long and this long
 // after preparation finished, so taps left over from the previous screen cannot skip an unread comic.
 const READ_GUARD_SHOWN_MS = 700, READ_GUARD_READY_MS = 250;
 // Right after a comic was read, a follow-up wait shows progress only, without a second reading hold.
 const FIXED_GAP_MS = 2000;
-// 任意の待ち（本編のミニゲーム開始＝activity）で漫画を出したら、次の任意の漫画まで最低この間隔を空ける（紫タイル廃止・B案）。
+// 任意の待ち（本編のミニゲーム開始＝activity）で解説を出したら、次の任意の解説まで最低この間隔を空ける（紫タイル廃止・B案）。
 // 起動・章の開始/再開のような固定の場面は従来どおり毎回出す（オーナー指示）ので、この間隔の対象にしない。
 // 対象を activity に限るのは、本編で任意表示になるのがミニゲーム開始だけのため（試遊プレビュー等の素の呼び出しは従来どおり）。
-const COMIC_MIN_INTERVAL_MS = 90000;
+const OPTIONAL_INTERVAL_MS = 90000;
 // Comic art is given this long. Missing or slower art leaves the plain gate, which never holds.
 // For players the comic is a must (comicLoadingRequired): give its images more time on a slow line.
-const COMIC_ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
+const ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
 const LOADING_COMICS_MODE_KEY = "suien_loading_comics";
 // The next comic's art is fetched this long after a gate closes, behind the scene that just opened.
 const WARM_DELAY_MS = 1500;
@@ -32,7 +34,7 @@ function loadingComicsMode() {
 }
 
 /**
- * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても漫画のロード画面を出すか。
+ * 決まった場面（章の始め・セーブからの再開・起動）で、待ちがなくても全画面を出すか。
  * #4821 で設定「ロード画面の漫画」を廃止し、プレイヤーには常に出す（旧保存値は無視する）。
  * 自動操作のブラウザでは従来の既定（待ちが長いときだけ）のままにし、検査は
  * localStorage の suien_loading_comics を "always" / "wait" にして明示的に切り替える。
@@ -60,8 +62,8 @@ function loadStyle() {
   return stylesheet;
 }
 
-function ensureChromeAssets() {
-  if (!chromeAssets) {
+function ensureChromeAssets(flavor = false) {
+  if (!chromeAssets || chromeAssets.flavor !== flavor) {
     const bootAssets = typeof window !== "undefined" ? window.SUIEN_BOOT_ASSETS : null;
     const decode = src => {
       if (typeof Image === "undefined") return { img: null, ready: Promise.resolve() };
@@ -74,9 +76,9 @@ function ensureChromeAssets() {
       ).catch(() => {});
       return { img, ready };
     };
-    const bg = bootAssets?.bg ? { img: bootAssets.bg, ready: bootAssets.ready } : decode(new URL("../../img/ui/loading/loading_bg.webp", import.meta.url).href);
+    const bg = bootAssets?.bg ? { img: bootAssets.bg, ready: bootAssets.ready } : decode(new URL(flavor ? "../../img/ui/loading/flavor-night.webp" : "../../img/ui/loading/loading_bg.webp", import.meta.url).href);
     const logo = bootAssets?.logo ? { img: bootAssets.logo, ready: bootAssets.ready } : decode(new URL("../../img/ui/ui_title_logo_rich.webp", import.meta.url).href);
-    const font = bootAssets ? "Suien Title" : "Suien Gothic";
+    const font = bootAssets || flavor ? "Suien Title" : "Suien Gothic";
     const fonts = typeof document !== "undefined" && document.fonts
       ? Promise.race([
           Promise.all(["500", "700"].map(w => document.fonts.load(`${w} 20px "${font}"`, "水煙前線似顔絵LOADING…準備完了クリックタップで進む"))),
@@ -88,7 +90,7 @@ function ensureChromeAssets() {
       new Promise(resolve => setTimeout(resolve, REQUIRED_ART_TIMEOUT_MS)),
     ]);
     chromeAssets = {
-      bg: bg.img,
+      flavor, bg: bg.img,
       logo: logo.img,
       ready: Promise.all([imagesReady, fonts]).then(() => { chromeSettled = true; }),
     };
@@ -173,7 +175,7 @@ export function warmNextLoadingComic(comics = LOADING_COMICS, options = {}) {
  */
 export async function withLoading(prepare, {
   host = document.querySelector("#stage"), label = "場面を準備しています…",
-  delayMs = 220, context = "default", chapter = 1, comics = LOADING_COMICS, isMet = null,
+  delayMs = 220, context = "default", chapter = 1, flavors = null, flavorPreview = false, comics = LOADING_COMICS, isMet = null,
   isRead = null, shownHistory = null, onShown = null, onRead = null, onProceed = null, onGesture = null, fixed = false, soft = false, autoAdvance = false, activity = false,
   idleHintMs = IDLE_HINT_MS, signal,
 } = {}) {
@@ -200,17 +202,16 @@ export async function withLoading(prepare, {
   // 依存せず閉じるので、後続の withLoading が閉じるのを待ってよい（上の while を参照）。
   const gate = { soft: soft || autoAdvance, prepared: false, closed: new Promise(resolve => { closeGate = resolve; }) };
   if (!autoAdvance) active = gate;
-  // required: a shown gate always carries its comic (it waits for the art, then holds for reading).
+  // 起動・章の区切りでは絵を待ってから読めるようにする。
   // forced: a fixed point shows the gate at once even when nothing needs loading.
-  // continuing: a comic was read a moment ago, so this follow-up gate only shows progress.
+  // 直前に解説を読んだばかりなら、続く画面は進捗だけにする。
   const required = comicLoadingRequired();
-  const continuing = required && performance.now() - lastReadAt <= FIXED_GAP_MS;
-  // 任意の場面（activity）の漫画は最低間隔の間は出さない（進み具合だけ出す）。固定の場面は対象外。
-  const optionalCoolingDown = activity && !fixed && performance.now() - lastOptionalComicAt <= COMIC_MIN_INTERVAL_MS;
+  const continuing = required && !flavorPreview && performance.now() - lastReadAt <= FIXED_GAP_MS;
+  // 任意の場面（activity）の解説は最低間隔の間は出さない（進み具合だけ出す）。固定の場面は対象外。
+  const optionalCoolingDown = activity && !fixed && performance.now() - lastOptionalAt <= OPTIONAL_INTERVAL_MS;
   const forced = fixed && required && !continuing;
   if (forced) delayMs = 0;
-  // In-game workbench/minigame: keep input locked while the preparation runs, but promote to
-  // a full-screen comic only for a genuine long wait. The preview and boot paths are unchanged.
+  // 本編のミニゲームは長い待ちに限り、全画面に切り替える。
   if (activity) delayMs = 1500;
   const controller = new AbortController();
   let focus, locked, wasBusy;
@@ -239,7 +240,11 @@ export async function withLoading(prepare, {
   // The gauge wrapper only carries the decorative smoke flourishes at both ends (css/loading.css).
   const gauge = el("div.loading-gauge", { "aria-hidden": "true" }, [bar]);
   // The prompt names only what this device can do (a touch screen has no click or Enter key to offer).
-  const proceed = el("p.loading-proceed", { "aria-hidden": "true", text: "タップで進む" }); // キーの名前は出さない（スマホのゲーム。2026-11-27 オーナー）
+  const proceed = el(flavors ? "button.loading-proceed" : "p.loading-proceed", { "aria-hidden": "true", text: "タップで進む" }); // キーの名前は出さない（スマホのゲーム。2026-11-27 オーナー）
+  if (flavors) {
+    proceed.type = "button";
+    proceed.disabled = true;
+  }
   const content = el("div.loading-comic");
   overlay.classList.add("has-logo");
   const bootNode = document.querySelector("#boot:not(.done)");
@@ -247,10 +252,10 @@ export async function withLoading(prepare, {
   if (bootNode) overlay.classList.add("is-takeover");
   const card = el("div.loading-card", [content]);
   overlay.append(logo, card, gauge, status, proceed);
-  let settled = false, comicShown = false, comicShownAt = 0, maxProgress = 0, guardTimer = null, creepFrame = 0, awaitingProceed = false, resolveProceed;
+  let settled = false, articleShown = false, articleShownAt = 0, maxProgress = 0, guardTimer = null, creepFrame = 0, awaitingProceed = false, resolveProceed;
   // 長く押されない時の案内: 「進む」の札の真上で、札を指す下向きの矢印が弾む（札に「タップで進む」と書いてあるので文は足さない）。
   // 押すのは今までどおり画面のどこでもよい（矢印は触れても素通しで、並び・大きさは動かさない）。札の位置は画面ごとに違うので、出す時に測って置く。
-  let idleTimer = null, nudge = null;
+  let idleTimer = null, advanceTimer = null, nudge = null;
   const placeNudge = () => {
     if (!nudge) return;
     nudge.style.left = `${proceed.offsetLeft + proceed.offsetWidth / 2}px`;
@@ -274,10 +279,10 @@ export async function withLoading(prepare, {
   };
   const proceeded = new Promise(resolve => { resolveProceed = resolve; });
   // Runs inside the tap or key event itself, so it may start sound that needs a user gesture (boot).
-  const proceedNow = () => {
+  const proceedNow = (manual = true) => {
     if (!awaitingProceed) return;
     awaitingProceed = false;
-    try { onProceed?.(); } catch { /* Display only. */ }
+    try { if (manual) onProceed?.(); } catch { /* Display only. */ }
     resolveProceed();
   };
   const abort = () => controller.abort(signal.reason);
@@ -309,11 +314,15 @@ export async function withLoading(prepare, {
       if (awaitingProceed && type === "click") proceedNow();
     });
   }
-  let comic;
+  let comic, flavor;
   let recordedShown = false;
   const recordIfVisible = () => {
-    if (recordedShown || !comicShown || !overlay.isConnected) return;
+    if (recordedShown || !articleShown || !overlay.isConnected) return;
     recordedShown = true;
+    if (flavor) {
+      if (!flavorPreview) recordFlavor(flavor);
+      return;
+    }
     try { onShown?.(comic); } catch { /* A failed record must not break the game. */ }
   };
   // The sheet (title, two 3:2 frames, note) is laid out as soon as a comic is chosen and kept hidden
@@ -341,7 +350,7 @@ export async function withLoading(prepare, {
     content.replaceChildren(el("div.loading-blank-title"), el("div.loading-panels", [0, 1].map(() => el("figure", [el("div.loading-panel-art")]))),
       el("p.loading-blank-caption"));
   };
-  const artTimeout = required && !activity && !autoAdvance ? REQUIRED_ART_TIMEOUT_MS : COMIC_ART_TIMEOUT_MS;
+  const artTimeout = required && !activity && !autoAdvance ? REQUIRED_ART_TIMEOUT_MS : ART_TIMEOUT_MS;
   const takeReadyImages = shown => {
     if (!shown) return null;
     if (carriedArt?.comic === shown && carriedArt.images.every(img => img.complete && img.naturalWidth > 0)) {
@@ -384,8 +393,8 @@ export async function withLoading(prepare, {
       }
     });
     card.classList.remove("is-waiting");
-    comicShown = true; comicShownAt = performance.now();
-    if (activity && !fixed) lastOptionalComicAt = comicShownAt; // 任意の漫画の最低間隔は「実際に出た時」から数える
+    articleShown = true; articleShownAt = performance.now();
+    if (activity && !fixed) lastOptionalAt = articleShownAt; // 任意の漫画の最低間隔は「実際に出た時」から数える
     recordIfVisible();
     carriedArt = { comic: shown, images };
   };
@@ -428,7 +437,29 @@ export async function withLoading(prepare, {
             bootNode?.classList.remove("is-preparing");
           });
   };
-  let comicReady;
+  // 起動直後に描いた一品は DOM ごと移す。ロードの途中で再抽選・再取得しない。
+  const prepareFlavorScreen = async () => {
+    overlay.classList.add("is-preparing", "flavor-scene");
+    const entry = continuing || optionalCoolingDown ? null : bootNode ? window.SUIEN_BOOT_READY
+      : prepareFlavor(flavors, { timeoutMs: ART_TIMEOUT_MS, signal: controller.signal }).catch(() => null);
+    const [prepared] = await Promise.all([entry, ensureChromeAssets(true)]);
+    if (settled || controller.signal.aborted) return;
+    if (prepared) {
+      flavor = prepared.item;
+      showFlavor(overlay, prepared);
+      articleShown = true;
+      articleShownAt = performance.now();
+      if (activity && !fixed) lastOptionalAt = articleShownAt;
+      recordIfVisible();
+    } else {
+      // 絵が届かないときは操作を要求しない。
+      layoutBlank();
+    }
+    smallNotice?.remove();
+    bootNode?.classList.add("is-covered");
+    overlay.classList.remove("is-preparing");
+  };
+  let articleReady;
   let smallNotice;
   const smallTimer = activity ? setTimeout(() => {
     smallNotice = el("div.vn-loading", { role: "status", text: label });
@@ -462,19 +493,19 @@ export async function withLoading(prepare, {
     // A fast preparation leaves both the stylesheet and the comic art untouched.
     try {
       const styleReady = loadStyle();
-      comicReady = prepareComic();
+      articleReady = flavors ? prepareFlavorScreen() : prepareComic();
       await styleReady;
-      if (autoAdvance) await comicReady;
+      if (autoAdvance) await articleReady;
     } catch (error) {
       if (!autoAdvance) controller.abort(error);
       return;
     }
-    if (settled || controller.signal.aborted || (autoAdvance && !comicShown)) return;
-    smallNotice?.remove();
+    if (settled || controller.signal.aborted || (autoAdvance && !articleShown)) return;
+    if (!flavors) smallNotice?.remove();
     if (autoAdvance) lockInput();
     placeOverlay(); overlay.focus();
     recordIfVisible();
-    if (autoAdvance) comicShownAt = performance.now();
+    if (autoAdvance) articleShownAt = performance.now();
   };
   const timer = delayMs > 0 ? setTimeout(show, delayMs) : null;
   const aborted = new Promise((_, reject) => controller.signal.addEventListener("abort", () => reject(controller.signal.reason), { once: true }));
@@ -487,7 +518,7 @@ export async function withLoading(prepare, {
     // Preparation must yield or use a Worker for expensive CPU work.
     const result = await Promise.race([
       Promise.resolve().then(() => prepare({ signal: controller.signal, report(done, total) {
-        if (settled || controller.signal.aborted || !Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return;
+        if (settled || gate.prepared || controller.signal.aborted || !Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return;
         // The bar is indeterminate until this first real count arrives; only then does it
         // switch to showing the reported fraction (see .loading-bar in css/loading.css).
         bar.classList.add("is-determinate");
@@ -505,23 +536,20 @@ export async function withLoading(prepare, {
     if (autoAdvance) {
       // Just like an activity, don't keep the player waiting for the comic art itself.
       if (overlay.isConnected) {
-        const wait = Math.max(0, comicShownAt + READ_GUARD_SHOWN_MS - performance.now());
+        const wait = Math.max(0, articleShownAt + READ_GUARD_SHOWN_MS - performance.now());
         if (wait) await Promise.race([new Promise(resolve => { guardTimer = setTimeout(resolve, wait); }), aborted]);
       }
       return result;
     }
     host.setAttribute("aria-busy", "false");
-    // A shown gate always carries its comic: when preparation ends before the art arrives, wait for it
-    // (players: at most REQUIRED_ART_TIMEOUT_MS, then the plain gate closes without holding).
-    // In ordinary activities, never extend a real wait just to download the comic.
-    if (required && !activity && overlay.isConnected && !controller.signal.aborted) await Promise.race([comicReady, aborted]);
-    // Only when a comic is actually on screen, hold for the reader: advance on tap/click/key.
-    // No comic / failure / instant task returns immediately, exactly like before.
-    if (comicShown && overlay.isConnected && !controller.signal.aborted) {
+    // ミニゲームでは、絵を待つためだけに本体の待ち時間を延ばさない。
+    if (required && !activity && overlay.isConnected && !controller.signal.aborted) await Promise.race([articleReady, aborted]);
+    // 読める内容を表示できたときだけ、先へ進む操作を受け付ける。
+    if (articleShown && overlay.isConnected && !controller.signal.aborted) {
       bar.classList.add("is-determinate");
       // Input is accepted only after the reading guard. The ready look (準備完了 and the prompt) appears
       // at that same moment, so what the screen says always matches what a tap does.
-      const wait = Math.max(READ_GUARD_READY_MS, comicShownAt + READ_GUARD_SHOWN_MS - performance.now());
+      const wait = Math.max(READ_GUARD_READY_MS, articleShownAt + READ_GUARD_SHOWN_MS - performance.now());
       // The bar used to snap to full the moment the comic appeared, then sit at 100% through the
       // whole guard (owner 2026-11-14: it looked finished while still waiting). Creep it from
       // wherever preparation left it to full across the guard instead; it lands on 1 when ready.
@@ -541,24 +569,28 @@ export async function withLoading(prepare, {
       overlay.classList.add("is-ready");
       delete status.dataset.percent;
       statusText.textContent = "準備完了";
-      status.setAttribute("aria-label", "準備完了");
+      status.setAttribute("aria-label", flavor ? "準備完了。10秒後に自動で進みます" : "準備完了");
       proceed.setAttribute("aria-hidden", "false");
+      if (flavor) proceed.disabled = false;
       awaitingProceed = true;
       // 準備完了の音（2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」）。ブラウザの決まりで、
       // 一度でも画面に触れた後だけ鳴る（起動直後の最初のロードは、読み込み中に触れていれば鳴る・onGesture）。音の部品は必要な時に読む
       import("./audio.js").then(({ SE }) => { if (awaitingProceed && !settled) SE.loadingReady?.(); }).catch(() => {});
-      if (idleHintMs > 0) idleTimer = setTimeout(showNudge, idleHintMs);
+      if (flavor) {
+        overlay.style.setProperty("--advance-time", FLAVOR_ADVANCE_MS + "ms");
+        advanceTimer = setTimeout(() => proceedNow(false), FLAVOR_ADVANCE_MS);
+      } else if (idleHintMs > 0) idleTimer = setTimeout(showNudge, idleHintMs);
       await Promise.race([proceeded, aborted]);
       lastReadAt = performance.now();
-      // The reader moved on by their own tap or key: that comic counts as read (record keeping only).
-      try { onRead?.(comic); } catch { /* A failed record must not break the game. */ }
+      // 漫画を実際に読んだときだけ、従来のギャラリー用の記録を付ける。
+      try { if (comic) onRead?.(comic); } catch { /* A failed record must not break the game. */ }
     }
     return result;
   } finally {
-    settled = true; clearTimeout(timer); clearTimeout(guardTimer); clearTimeout(idleTimer); cancelAnimationFrame(creepFrame); controller.abort();
+    settled = true; clearTimeout(timer); clearTimeout(guardTimer); clearTimeout(idleTimer); clearTimeout(advanceTimer); cancelAnimationFrame(creepFrame); controller.abort();
     window.removeEventListener("resize", placeNudge);
     clearTimeout(smallTimer); smallNotice?.remove();
-    void comicReady;
+    void articleReady;
     for (const mq of viewportMqs) mq.removeEventListener?.("change", onOrient);
     leaveLoading(overlay, { cancelled: !!signal?.aborted });
     signal?.removeEventListener("abort", abort);
@@ -572,8 +604,8 @@ export async function withLoading(prepare, {
     if (active === gate) active = null;
     closeGate();
     if (focus?.isConnected) focus.focus();
-    // The next fixed point shows its comic at once: fetch that comic's art while the scene settles.
-    if (required && comicReady && comic && (!(activity || autoAdvance) || comicShown)) {
+    if (required && !flavorPreview && flavor && recordedShown) setTimeout(warmNextFlavor, WARM_DELAY_MS);
+    if (required && articleReady && comic && (!(activity || autoAdvance) || articleShown)) {
       setTimeout(() => warmNextLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory }), WARM_DELAY_MS);
     }
   }
@@ -585,9 +617,10 @@ export async function withLoading(prepare, {
  */
 function leaveLoading(overlay, { cancelled = false } = {}) {
   const parent = overlay.parentNode;
-  const visible = !!parent && !cancelled && typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const visible = !!parent && !cancelled && !overlay.classList.contains("is-preparing") && typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!visible) { overlay.remove(); return; }
   const haze = el("div.loading-exit-haze", { "aria-hidden": "true" });
+  if (overlay.classList.contains("flavor-scene")) haze.classList.add("flavor-scene");
   if (overlay.classList.contains("is-viewport")) haze.classList.add("is-viewport");
   if (overlay.classList.contains("is-column")) haze.classList.add("is-column");
   overlay.replaceWith(haze);
