@@ -136,15 +136,15 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     // 卓上台・大会台は背景用の透過画像を兼用。ほかの台はそれぞれの仕上げの物撮りを使う。
     const rigs = {
       home_rig_set: { url: img("ui/scene_props/shisha_home_tabletop.png"), size: [710, 1120], box: [52, 33, 606, 1025] },
-      home_rig_pro: { url: img("ui/scene_props/shisha_home_pro.png"), size: [408, 1120], box: [26, 22, 357, 1066] },
+      home_rig_pro: { url: img("ui/scene_props/shisha_home_pro.png"), size: [449, 1120], box: [53, 19, 343, 1055] },
       ...Object.fromEntries(["stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"]
         .map(id => [id, SHOP_EQUIPMENT_ART[id]])),
     };
-    // 作業台の makingBox は α≧24 が対象。大会台の右端のごく薄い1pxが除かれる。
+    // 作業台の makingBox は α≧24 が対象。大会台は左右と上端のごく薄い1pxが除かれる。
     const [left, top, right, bottom] = DB.manifest.makingBox["tournament_stand.png"];
     const [proW, proH] = rigs.home_rig_pro.size;
-    assert.deepEqual([left * proW, top * proH, right * proW, bottom * proH].map(Math.round), [26, 22, 382, 1088]);
-    assert(Math.abs(standHeight(356) - 1066) < 1, "制作画面の大会台の縦横比");
+    assert.deepEqual([left * proW, top * proH, right * proW, bottom * proH].map(Math.round), [54, 20, 395, 1074]);
+    assert(Math.abs(standHeight(341) - 1054) < 1, "制作画面の大会台の縦横比");
     for (const [id, art] of Object.entries(rigs)) {
       assert.deepEqual(equipmentArtwork(DB.equipById[id]), art, id);
       const [x, y, w, h] = art.box;

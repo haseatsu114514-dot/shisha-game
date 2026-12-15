@@ -158,7 +158,7 @@ await suite("home-rig-backgrounds", async check => {
         assert.equal(result.active.box[1], y, "吸うときもハガルの受け口は動かない");
         for (const part of result.parts) {
           assert(result.preloads.includes(part.url) && part.url.endsWith(`/ui/served/${part.id}.webp`));
-          assert.deepEqual(part.original, [640, 640]);
+          assert.deepEqual(part.original, [280, 280]);
           assert.equal(part.size[0], part.size[1]);
           assert(Math.abs(part.x + part.size[0] / 2 - w / 2) < 0.01, "取り付け位置は台の軸上");
           assert(part.y < y && part.y + part.size[1] > y);
