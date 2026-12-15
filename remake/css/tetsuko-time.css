@@ -134,7 +134,7 @@
 .tetsuko-time[data-art-props~="tunnel"] .tt-item-pic .tt-prop[data-prop="tunnel"] { zoom: 0.26; }
 .tetsuko-time[data-art-props~="bed"] .tt-item-pic .tt-prop[data-prop="bed"] { zoom: 0.27; }
 /* おやつの小皿（満杯 → 食べ終わりは空。同じ切り出し枠なので位置が跳ねない） */
-.tetsuko-time[data-art-props~="plate"] .tt-plate { width: 140px; height: 88px; margin-left: -70px; top: calc(79% - 48px); border-radius: 0; box-shadow: none; background: url("../img/ui/tetsuko/prop_plate_full.webp") center / contain no-repeat; }
+.tetsuko-time[data-art-props~="plate"] .tt-plate { width: 140px; height: 88px; margin-left: -70px; margin-top: -38px; border-radius: 0; box-shadow: none; background: url("../img/ui/tetsuko/prop_plate_full.webp") center / contain no-repeat; }
 .tetsuko-time[data-art-props~="plate"][data-fx="treat-done"] .tt-plate { background: url("../img/ui/tetsuko/prop_plate_empty.webp") center / contain no-repeat; }
 .tetsuko-time[data-art-props~="lap"] .tt-lap { border-radius: 0; box-shadow: none; background: url("../img/ui/tetsuko/prop_lap.webp") center bottom / contain no-repeat; width: 780px; margin-left: -390px; height: 280px; top: 440px; }
 .tetsuko-time[data-art-props~="lap"] .tt-lap::after { display: none; }
@@ -255,7 +255,7 @@
 .tetsuko-time[data-fx="fur"] .tt-fx::before, .tetsuko-time[data-fx="fur"] .tt-fx::after { width: 18px; height: 12px; border-radius: 50%; background: #f2c690; box-shadow: 26px -18px 0 -2px #f6d6ad, -40px 8px 0 -3px #f2c690; animation: tt-float 1.8s ease-out; }
 .tetsuko-time[data-fx="fur"] .tt-fx::after { left: -30px; top: 40px; animation-delay: .3s; }
 @keyframes tt-float { 0% { opacity: 0; transform: translateY(10px) scale(.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) scale(1.05); } }
-.tt-plate { position: absolute; left: var(--leader-x); top: 77%; width: 120px; height: 28px; margin-left: -60px; z-index: 5; opacity: 0; transition: opacity .3s ease;
+.tt-plate { position: absolute; width: 120px; height: 28px; margin-left: -60px; z-index: 5; opacity: 0; transition: opacity .3s ease;
   border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #d98d6b 0 26%, #f4f1ea 30% 66%, #c9c3b8 70%); box-shadow: 0 5px 6px rgba(0, 0, 0, .3); }
 .tetsuko-time[data-fx="treat"] .tt-plate { opacity: 1; }
 .tetsuko-time[data-fx="treat-done"] .tt-plate { opacity: 1; background: radial-gradient(ellipse at 50% 40%, #f4f1ea 0 66%, #c9c3b8 70%); }

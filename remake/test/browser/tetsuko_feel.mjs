@@ -628,6 +628,10 @@ await suite("tetsuko-feel", async run => {
     const wish = await screen.getAttribute("data-wish");
     assert(["pet", "play", "brush", "treat", "watch", "decor"].includes(wish), `She shows what she wants (${wish})`);
     assert.equal(await get("wish").isVisible(), true);
+    const hint = get("care-hint");
+    assert(await hint.isVisible(), "おねだりの字幕に操作を添える");
+    assert.match(await hint.innerText(), { pet: /なで/, play: /じゃらし/, brush: /ブラシ/, treat: /おやつ/,
+      watch: /待って/, decor: /ほか.*もようがえ/ }[wish]);
     assert.equal(await page.evaluate(() => document.querySelectorAll(".tt-act.asked, .tt-tool.asked").length), wish === "watch" ? 0 : 1, "Exactly the tool that answers is marked");
     // 擬音・反応の一行・怒りのしるし・こぼれるハート・とっておきを記録する。
     await screen.evaluate(node => {
