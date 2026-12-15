@@ -1,4 +1,5 @@
 import { createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
+import { raceBib } from "./camel.js";
 import { createTrack, finishLanes, PHOTO, HOME_STRETCH } from "./track.js";
 import { createAudio } from "./audio.js";
 import { view } from "./view.js";
@@ -62,8 +63,10 @@ export function mountRace(host, options = {}) {
   style.onload = style.onerror = () => node.style.removeProperty("visibility");
   style.rel = "stylesheet";
   style.href = stylesheet ?? assets("style.css");
+  const resultStyle = style.cloneNode();
+  resultStyle.href = assets("result.css") + new URL(style.href).search;
   root.innerHTML = view;
-  root.prepend(style);
+  root.prepend(style, resultStyle);
   host.append(node);
   const $ = (selector) => root.querySelector(selector);
   const all = (selector) => root.querySelectorAll(selector);
@@ -253,10 +256,22 @@ export function mountRace(host, options = {}) {
     $(".stats").hidden = !stats;
     set($(".result-note"), stats || !award ? marginText() : award);
   }
+  function saddlecloth(index) {
+    const { number, cloth, edge, fold } = raceBib(index);
+    const bib = document.createElement("span");
+    bib.className = "bib";
+    bib.setAttribute("role", "img");
+    bib.setAttribute("aria-label", "ゼッケン" + number + "番");
+    bib.style.setProperty("--cloth", cloth);
+    bib.style.setProperty("--edge", edge);
+    bib.style.setProperty("--fold", fold);
+    set(bib, number);
+    return bib;
+  }
   function results() {
     const cup = CAMEL_CUPS[level];
     Object.assign($(".result").dataset, { rank: run.rank, grade: run.grade, total: run.total });
-    set($(".result-level span"), cup.name + "　" + cup.length + " m");
+    set($(".result-level span"), cup.name);
     set($(".result h2 b"), run.rank);
     set($(".rating strong"), run.grade);
     set($(".score"), run.total);
@@ -273,21 +288,25 @@ export function mountRace(host, options = {}) {
       const lane = s.photo.lanes.find((r) => r.id === id);
       const row = document.createElement("li");
       row.dataset.id = id;
-      const rank = document.createElement("b"),
+      const place = document.createElement("span"),
+        rank = document.createElement("b"),
         label = document.createElement("strong"),
         time = document.createElement("span");
       set(rank, i + 1);
-      const face = track.portrait(lane.index);
+      place.className = "placing";
+      place.append(rank, "着");
       set(label, lane.name);
       if (id === "player") {
+        set($(".board-name"), lane.name);
         const player = document.createElement("small");
         set(player, "あなた");
         label.append(player);
       }
       // 10 cm 程度の差だと百分の一秒では同じタイムに見える。
       const finish = id === "player" ? s.finishedAt : s.rivals.find((r) => r.id === id).finishedAt;
+      time.className = "finish-time";
       set(time, timeText(finish, 3));
-      row.append(rank, face, label, time);
+      row.append(place, saddlecloth(lane.index), label, time);
       return row;
     });
     $(".order").replaceChildren(...rows);
