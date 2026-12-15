@@ -1,37 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
-  <g fill="#f5e9cf">
-    <!-- 「水」の縦画と、はじめの帽子の二本の煙を重ねる。 -->
-    <path d="M277 13C296 65 256 89 224 121L234 108C199 141 196 169 204 189
-      L205 182C203 199 220 235 220 268C225 298 220 330 211 362
-      L201 387L202 380L192 394L133 374L161 402L153 399L181 425L178 430
-      L197 451L215 455Q246 433 257 365L253 375L262 327L260 284L258 293
-      C260 242 226 204 229 168C230 114 322 84 277 13Z"/>
-    <path d="M314 45C341 130 224 128 257 223C247 162 365 132 314 45Z"/>
-    <path d="M39 206Q79 216 162 164L151 172L171 159L181 164L177 166
-      L197 184L187 202C154 274 98 318 14 354L51 325L44 328Q101 286 134 210
-      L85 237L89 232L73 238L51 228Z"/>
-    <path d="M363 91L381 93L377 97L411 117L418 132L406 141L410 134
-      Q365 178 256 221L307 186L288 194Q369 124 363 91Z"/>
-    <path d="M248 217C302 246 343 293 464 283L431 300L455 298L393 326
-      L402 319L367 332L352 331C317 312 281 273 248 217Z"/>
-    <path d="M24 360L91 317L51 351ZM63 247L121 222L78 246ZM146 166L95 188L124 178Z
-      M333 190L426 125L403 148ZM319 266L395 284L346 279ZM364 348L446 311L389 342Z
-      M174 415L151 403L170 424ZM267 324L250 415L263 378ZM212 213L210 287L217 272Z"/>
-  </g>
-  <g fill="#140e17">
-    <path d="M237 225Q259 288 243 343Q252 293 237 225ZM213 147L240 112L223 128Z
-      M124 294Q152 257 170 216L149 254ZM52 217L77 223L64 218Z
-      M349 312L419 297L364 305ZM296 273L349 317L325 291ZM365 156L394 119L385 134Z"/>
-  </g>
-  <!-- 白文の「煙」。右は西と土、左は火偏。判の縁もところどころ欠けさせる。 -->
-  <g transform="translate(302 354) rotate(-5) scale(.93)">
-    <path d="M1 4L9 1L23 2L26 4L27 1L75 0L76 5L80 1L92 2L95 9L94 62L92 65L95 68L91 96
-      L60 98L56 96L20 99H4L1 91V78L4 74L1 73Z" fill="#d83a27" stroke="#190e15" stroke-width="4"/>
-    <g stroke="#ffecd0" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="round" fill="none">
-      <path d="M23 14L22 49Q21 69 10 84M23 55L34 80M10 25L13 46M36 22L31 42"/>
-      <path d="M45 14L83 13M56 15L55 35L50 45M70 14V40H81M44 27L82 26V54L44 55Z
-        M63 56L62 82M47 67L79 66M43 84L84 83"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="none">
+  <defs>
+    <linearGradient id="brass" x1=".2" y1="0" x2=".79" y2="1">
+      <stop stop-color="#fff3d5"/><stop offset=".24" stop-color="#cd946b"/>
+      <stop offset=".5" stop-color="#ffe8b6"/><stop offset=".73" stop-color="#a3654d"/>
+      <stop offset="1" stop-color="#ffe4b5"/>
+    </linearGradient>
+    <linearGradient id="mist" x2=".25" y2="1">
+      <stop stop-color="#b87c8e"/><stop offset=".36" stop-color="#fff2db"/>
+      <stop offset=".77" stop-color="#fff8e9"/><stop offset="1" stop-color="#cba4b9"/>
+    </linearGradient>
+    <linearGradient id="water" x2=".12" y2="1">
+      <stop stop-color="#edd0ec"/><stop offset=".55" stop-color="#ad8cca"/>
+      <stop offset="1" stop-color="#645789"/>
+    </linearGradient>
+    <radialGradient id="ink">
+      <stop stop-color="#56213e"/><stop offset="1" stop-color="#1e1027"/>
+    </radialGradient>
+    <!-- 受け皿の二重の縁。左右の切れ目で外側の煙につながる。 -->
+    <g id="rim" stroke="url(#brass)" stroke-linecap="round">
+      <path d="M-155-15A156 156 0 0 1-30-153M30-153A156 156 0 0 1 155-15" stroke-width="5"/>
+      <path d="M-164-56A174 174 0 0 1-65-161M65-161A174 174 0 0 1 164-56" stroke-width="2"/>
+      <path d="M-146-22A148 148 0 0 1-40-142M40-142A148 148 0 0 1 146-22" stroke-width="2"/>
+      <path d="M-109-124A165 165 0 0 1-48-158M48-158A165 165 0 0 1 109-124" stroke-width="4" stroke-dasharray="1 10"/>
     </g>
-    <path d="M20 33L31 28L26 29ZM42 68L54 63L49 67ZM68 42L75 38L74 44ZM70 87L84 80L80 85Z" fill="#d83a27"/>
-  </g>
+    <g id="bubble">
+      <circle r="10" stroke="#fff1da" stroke-width="2.5"/>
+      <path d="M-5 0Q-4-5 0-5" stroke="#fff1da" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- 煙の内側の余白で、ガラスボトルの肩から底への膨らみを描く。 -->
+    <path id="shoulder" d="M-12-9C-17 37-100 19-100 83C-100 130-45 154-4 140
+      C-67 144-91 104-80 72C-67 34-7 39-12-9Z"/>
+  </defs>
+  <circle r="153" fill="url(#ink)" stroke="#321729" stroke-width="9"/>
+  <use href="#rim"/><use href="#rim" transform="rotate(180)"/>
+  <path d="M-185 0Q-129-6-131-56C-129-29-119-6-80 0C-121 3-128 24-131 47Q-133 6-185 0Z
+           M185 0Q129-6 131-56C129-29 119-6 80 0C121 3 128 24 131 47Q133 6 185 0Z" fill="url(#brass)"/>
+  <use href="#shoulder" fill="url(#brass)"/>
+  <use href="#shoulder" transform="scale(-1 1)" fill="url(#brass)"/>
+  <path fill="url(#water)" d="M-71 77C-29 49 31 106 72 68C67 110 37 129 0 129C-38 129-66 111-71 77Z"/>
+  <path d="M-70 72C-35 43 31 101 69 62C28 88-24 34-70 72Z" fill="#fff0da"/>
+  <path d="M-63 87Q-54 112-20 116Q-45 110-63 87Z" fill="#edd8ff"/>
+  <use href="#bubble" x="-11" y="44"/>
+  <use href="#bubble" transform="translate(16 57) scale(.56)"/>
+  <use href="#bubble" transform="translate(7 20) scale(.42)"/>
+  <path fill="url(#brass)" d="M-93-14Q-3 11 93-14C72 17-70 17-93-14Z"/>
+  <path fill="url(#mist)" d="M-14-6C21-56-60-55-45-116C-36-152 20-150 17-195
+    C47-149-26-128-10-99C6-68 47-34-14-6Z"/>
+  <path fill="url(#mist)" d="M21-12C63-53-11-76 29-124C15-85 77-76 83-115
+    C89-85 50-86 54-64Q65-28 21-12Z"/>
+  <path fill="url(#brass)" d="M-27-17C-20-57-102-40-104-86C-105-119-58-117-63-93
+    C-66-78-89-82-82-96C-95-94-93-78-79-74C-38-63-17-41-27-17Z"/>
+  <path d="M-51-96C-56-151-7-151 0-182" stroke="#e8b184" stroke-width="2.6" stroke-linecap="round"/>
+  <path fill="url(#brass)" d="M44-8C77-20 57-72 97-69C126-66 121-27 99-33
+    C88-36 91-53 101-47C94-39 107-36 109-45C111-62 84-63 79-42Q73-11 44-8Z"/>
+  <circle cx="0" cy="157" r="6" fill="#fff1c7"/>
 </svg>

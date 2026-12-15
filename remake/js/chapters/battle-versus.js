@@ -15,7 +15,7 @@ const DIAL = ART + "vs-dial.svg";
 const MEDALLION = ART + "vs-medallion.svg";
 const SCROLLS = ART + "vs-scrolls.svg";
 const SMOKE = "img/ui/neo/band-smoke.webp";
-const PRINT = ART + "vs-print.svg";
+const FILIGREE = "img/ui/title/filigree.svg";
 const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
@@ -90,7 +90,7 @@ function protectCaptions(ctx, node) {
   ctx.clip(mask, "evenodd");
 }
 
-// 境界を墨で縁取り、かすれの内側だけに選手の色を残す。
+// 芯が途切れないように白を最後に引き、細い枝と外側の光を各選手の色で描く。
 function discharge(ctx, four) {
   const cx = ctx.canvas.width / 2, cy = ctx.canvas.height / 2;
   const point = ([x, y]) => [cx * (x / 50 - 1), cy * (y / 50 - 1)];
@@ -116,15 +116,17 @@ function discharge(ctx, four) {
       const [x, y] = spine[j];
       trace(forks, bolt(x, y, x + rand(-60, 60), y + rand(-90, 90), 23, 7));
     }
-    stroke(core, "#100e15", 12);
-    stroke(core, color, 7);
-    stroke(forks, "#120d16", 4);
-    stroke(forks, color, 2);
-    stroke(core, "#f5e6cd", 1.7);
+    stroke(core, color + "29", 29);
+    stroke(core, color + "5c", 15);
+    stroke(core, color, 6);
+    stroke(forks, color + "9e", 6);
+    stroke(forks, color, 3);
+    stroke(forks, "#ffffffcc", 1.1);
+    stroke(core, "#ffffff", 2);
   }
 }
 
-// 生成りの時計盤を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
+// 白地の時計盤を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
 function overture(cast, title) {
   const strips = cast.map(({ portrait, name, label }, i) => {
@@ -166,9 +168,8 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const duration = still ? lead + 1800 : 8000;
   const cast = ids.map(fighter);
   const intro = still ? title?.card : overture(cast, title);
-  const urls = [MARK, MEDALLION, SCROLLS, SMOKE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  const urls = [MARK, MEDALLION, SCROLLS, SMOKE, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   if (!still) urls.push(DIAL);
-  if (mode === "full") urls.push(PRINT);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
