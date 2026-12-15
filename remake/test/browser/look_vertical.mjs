@@ -1576,7 +1576,9 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-map-save-now")).tap();
     await waitScene(page, "map");
     assert.equal(await saved(), 51234, "the map save writes the current progress");
-    await page.locator(`${t("autosave-notice")}:text("セーブしました")`).waitFor();
+    const savedNotice = page.locator(t("autosave-notice")).filter({ hasText: "セーブしました" });
+    await savedNotice.locator(".vt-save-mark").waitFor();
+    assert.equal(await savedNotice.evaluate(node => getComputedStyle(node).pointerEvents), "none", "セーブ完了の印は地図の操作を妨げない");
 
     assert.equal(await setMoney(99999), true);
     assert.equal(await saved(), 51234);
@@ -1645,6 +1647,18 @@ await suite(suiteName, async (runCheck) => {
 
   await check("notebook-growth-and-mastery", async page => {
     await setupDaily(page);
+    await page.evaluate(async () => {
+      const { ensureGrowth } = await import("./js/core/growth.js");
+      const { boardNodes, isCoreStat } = await import("./js/core/growth-board-layout.js");
+      ensureGrowth().nodes = boardNodes("body").filter(isCoreStat).slice(0, 12).map(n => n.id);
+      const observer = new MutationObserver(records => {
+        const row = records.find(r => r.target.matches(".s-dm-count"));
+        if (!row) return;
+        window.rollingStat = row.target.textContent;
+        observer.disconnect();
+      });
+      observer.observe(document.querySelector(".vt-shell"), { subtree: true, attributeFilter: ["data-rolling"] });
+    });
     const tab = id => page.locator(t("vt-chip-tab-" + id));
     await page.locator(t("vt-chip-menu")).tap();
     await page.evaluate(async () => {
@@ -1660,6 +1674,11 @@ await suite(suiteName, async (runCheck) => {
     await tab("items").tap();
     await tab("status").tap();
     await page.locator(".vt-ember-portrait").waitFor();
+    const stats = page.locator(".vt-shell .s-dm-board-row .s-dm-count");
+    assert.equal(await stats.count(), 3);
+    await page.waitForFunction(() => !document.querySelector(".vt-shell [data-rolling]"));
+    assert.match(await page.evaluate(() => window.rollingStat), /^12 \//);
+    assert.equal(await stats.first().textContent(), await page.evaluate(() => window.rollingStat), "数値の演出で読み上げる確定値は変わらない");
     await tab("agenda").tap();
     await page.locator(t("sheet-menu-cover")).waitFor();
     assert.deepEqual(await page.evaluate(() => inkSounds), Array(4).fill("uiCursor"), "one soft cue per tab switch");
@@ -1804,6 +1823,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
     await page.locator(t("vt-loadout-suiha")).tap();
     assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
+    assert.equal(await page.locator(".vt-loadout-delta tbody").count(), 0, "仕上げ違いに性能差はない");
     assert.equal(await page.locator(t("sheet-opt-silicone_bowl")).locator("b").textContent(), await model.textContent());
     await menu("gear-back").tap();
     await menu("slot-bowl").waitFor();
@@ -1811,6 +1831,16 @@ await suite(suiteName, async (runCheck) => {
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
+    const table = page.locator(".vt-loadout-delta");
+    assert.deepEqual(await table.locator("thead th").allTextContents(), ["容量", "適温幅"]);
+    assert.deepEqual(await table.locator("tbody th").allTextContents(), ["装備中", "候補"]);
+    assert.deepEqual(await table.locator("tbody td:first-of-type").allTextContents(), ["12g", "20g"]);
+    const meters = await table.evaluate(async node => {
+      await Promise.all(node.getAnimations({ subtree: true }).map(a => a.finished));
+      return [...node.querySelectorAll(".vt-meter-fill")].map(el => el.getBoundingClientRect().width);
+    });
+    assert(meters[0] < meters[2] && meters[1] > meters[3], "みんとのハガルは容量が増え、適温幅は狭まる");
+    assert.equal(await page.evaluate(() => window.__remake.state.equip.bowl), "silicone_bowl", "差を見ている間は装備を変えない");
     await page.locator(t("vt-loadout-ok")).tap();
     await menu("slot-bowl").waitFor();
     assert.match(await menu("slot-bowl").innerText(), /みんと/);
@@ -1862,8 +1892,14 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await slot.innerText(), /特注台[\s\S]*自動/);
     await slot.tap();
     assert.equal(await page.locator(t("sheet-opt-home_rig_set")).count(), 0, "家専用のミャアは選べない");
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await steel.tap();
     assert.match(await page.locator(".vt-loadout-note").innerText(), /吸い出し/);
+    const delta = page.locator(".vt-loadout-delta");
+    assert.equal(await delta.locator("thead th").textContent(), "家の熟練度経験値");
+    assert.deepEqual(await delta.locator("tbody td").allTextContents(), ["9", "7"]);
+    const candidate = delta.locator("tbody tr:last-child .vt-meter-fill");
+    assert.equal(await candidate.evaluate(node => getComputedStyle(node).animationName), "none", "動き軽減では最終位置でゲージを表示");
     await page.locator(t("sheet-menu-gear-back")).tap();
     assert.match(await slot.innerText(), /特注台[\s\S]*自動/, "見本を開いただけでは装備を変えない");
     await slot.tap();
@@ -2046,6 +2082,11 @@ await suite(suiteName, async (runCheck) => {
     await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height - 4);
     await page.locator(t("sheet-quantity-lemon")).filter({ hasText: /^1$/ }).waitFor();
     await page.locator(t("sheet-shop-checkout")).tap();
+    const receipt = page.locator(".vt-receipt");
+    await receipt.locator('[data-product-art="lemon"]').waitFor();
+    assert.match(await receipt.locator("b").textContent(), /レモン ×1/);
+    assert.equal(await receipt.locator(".vt-done").textContent(), "達成");
+    assert.equal(await receipt.evaluate(node => getComputedStyle(node).pointerEvents), "none", "受け取りの帯はタップを奪わない");
     assert.deepEqual(await page.evaluate(() => {
       const { money, flavorStock, flags } = window.__remake.state;
       return { money, stock: flavorStock.lemon, expensed: flags._errand_lemon_expensed };
