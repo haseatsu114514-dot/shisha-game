@@ -1661,7 +1661,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   --head-size: 83.333333%; --head-center: 50%;
 }
 /* 背の高いリッドと横の取っ手が上端や虫眼鏡に重ならない余白。 */
-.vtc-serve-inspect[data-hms="tanukish_lid"] .vtc-serve-detail { top: 47.5%; width: min(115cqh, 109cqw); }
+.vtc-serve-inspect[data-hms="tanukish_lid"] .vtc-serve-model { height: min(91cqh, 94cqw / var(--aspect)); }
+.vtc-serve-inspect[data-hms="tanukish_lid"] .vtc-serve-detail { top: 47.5%; width: min(107cqh, 106cqw); }
 .vtc-serve-detail img { position: absolute; }
 .vtc-serve-tray { inset: 0; width: 100%; height: 100%; }
 .vtc-serve-inspect[aria-pressed="true"] .vtc-serve-model:has(+ .vtc-serve-detail) { opacity: 0; }

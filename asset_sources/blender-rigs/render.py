@@ -1,7 +1,7 @@
 """Blender 4.3+ (Cycles, CPU). Run from repo root:
 blender -b -t 4 -P asset_sources/blender-rigs/render.py -- /tmp/rigs [design ...]
 Add RIG_BLEND=1 for individual files. Shisha-Collection.blend includes all
-12 designs, 9 assembled examples and 25 interchangeable parts in separate scenes. For the assemblies
+12 designs, 9 assembled examples and 25 interchangeable parts, plus 9 close-ups of the trays. For the assemblies
 pass served_pro, served_tabletop, served_stand_custom etc. to this script.
 RIG_LAYER=1 exports the base, hose and water with a bare bowl seat. The separately
 rendered bowls and HMDs (heads.py) fit the seat at the same camera angle.
@@ -785,7 +785,8 @@ def assemble_head(name, t):
 def hose_and_handle(name, h, metal, accent):
     # One continuous line to the rigid handle lying in front of the glass.
     hose_color = {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
-    hose = finish("Hose", hose_color, 0.04, 0.43)
+    hose = finish("Hose", hose_color, 0.04, 0.56)
+    hose.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .04
     cable(
         "Hose",
         [
@@ -860,6 +861,13 @@ def studio(scene, height, width, target):
         ob.data.energy, ob.data.color = p * 0.64, rgb(color)[:3]
 
 
+def finishes(alloy, enamel, style):
+    metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
+    dark = finish("Graphite", "191c2a", 0.26, 0.42)
+    accent = finish("Brass", enamel, .86, .23) if style == "classic" else finish("Enamel", enamel, 0.3, 0.19)
+    return metal, dark, accent
+
+
 def render(name, destination):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -868,9 +876,10 @@ def render(name, destination):
     assembled = style == "club" or name != model
     if assembled:
         head = assemble_head(model, t)
-    metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
-    dark = finish("Graphite", "191c2a", 0.26, 0.42)
-    accent = finish("Brass", enamel, .86, .23) if style == "classic" else finish("Enamel", enamel, 0.3, 0.19)
+    metal, dark, accent = finishes(alloy, enamel, style)
+    if assembled:
+        from trays import wear
+        wear(t, model, metal, dark, accent)
     bottle(style, h, tint, metal, dark, accent)
     heart(h, metal, dark, accent, style == "classic")
     stem(style, h, t, metal, dark, accent)
@@ -894,10 +903,21 @@ def render(name, destination):
         studio(scene, height + 6, max(42, (height + 6) * .632), height / 2 - 1.55)
     else:
         studio(scene, height + 4, (height + 4) * .632 if assembled else 24, height / 2 - 1.02)
+    # Frame the tall cuff in complete examples. The game's body layer always
+    # uses the original projection shared with prepareServing() in serve.js.
+    extra = 0
+    if name != model:
+        from heat import SLEEVES
+        if model in SETS and SETS[model][1] in SLEEVES:
+            extra = 3
+            scene.camera.data.ortho_scale += extra
+            scene.camera.location.z += extra / 2
     if os.getenv("RIG_BLEND"):
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(destination / (name + ".blend")), compress=True)
     if name != model and os.getenv("RIG_LAYER"):
+        scene.camera.data.ortho_scale -= extra
+        scene.camera.location.z -= extra / 2
         # Save the complete .blend above. Keep the contact shadow in the WebP layer.
         for part in head:
             if part.type == "LIGHT":

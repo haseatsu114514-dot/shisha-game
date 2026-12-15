@@ -62,7 +62,7 @@ COLORS = {
     "nightside_premier_hagal": "090718 191127 342451 131731 0a0e18 1d2843 090919 191839 37204f 0a1734 0a0513",
     "kumogama_phunnel": "45231b 946c4b 5a4436 396959 6a9972 9ec993 365744 153f36 537851 dce6aa 385243",
     "hagal_80beat": "221020 693768 ab79a7 3d2440 2c1637 481c43 2c1630 723351 743a69 b891a4 302732",
-    "silicone_bowl": "0b0a0d 16171d 26232d 212027 212026 24232a 18161c 27262b 19181e 2d2c35 0b0b0d",
+    "silicone_bowl": "0b0a0d 1c1a1e 36343a 2c2a2e 27252b 2d2c31 1c1c21 363336 272628 3a383d 0b0b0d",
     "frost_silicone": "13314e 236493 489fb6 80d4df 378aba 277cab 21516b 367ca1 81cbdd adf3f7 103755",
     "suyaki_hagal": "44190a 9a3b16 cb652c d98347 c36936 b35223 7d3415 c9652e e79058 b9471c 542014",
     "rokuro": "4c3224 955133 294359 186085 152f49 105078 1b6091 13344e 226c93 5ea6ab 3b2020",
@@ -70,16 +70,85 @@ COLORS = {
 }
 
 
+def weather(mat, color=None, *, porous=False):
+    """Leave a broken smoke line across the lip and horizontal scuffs from wiping."""
+    tree = mat.node_tree
+    link = tree.links.new
+    bs = tree.nodes["Principled BSDF"]
+    bs.location = (900, 150)
+    tree.nodes["Material Output"].location = (1250, 150)
+    bs.inputs["Coat Weight"].default_value = 0 if porous else .055
+    bs.inputs["Coat Roughness"].default_value = .46
+    bs.inputs["Specular IOR Level"].default_value = .28 if porous else .36
+
+    def node(tag, x, y):
+        n = tree.nodes.new("ShaderNode" + tag)
+        n.location = (x, y)
+        return n
+
+    def remap(value, x, y, lo, hi, start, end):
+        m = node("MapRange", x, y)
+        link(value, m.inputs[0])
+        for i, v in enumerate((lo, hi, start, end), 1):
+            m.inputs[i].default_value = v
+        return m.outputs[0]
+
+    # All the inlays, bands and the foot use the same local origin (cm).
+    # This keeps the scorch continuous across seams, even in an assembled rig.
+    local = node("TexCoord", -1250, 950).outputs["Object"]
+    z = node("SeparateXYZ", -990, 1140)
+    link(local, z.inputs[0])
+    soot = node("TexNoise", -990, 930)
+    soot.inputs["Scale"].default_value = 1.65
+    soot.inputs["Detail"].default_value = 5
+    soot.inputs["Roughness"].default_value = .7
+    link(local, soot.inputs[0])
+    stain = node("Math", -730, 1090)
+    stain.operation = "MULTIPLY_ADD"
+    link(soot.outputs[0], stain.inputs[0])
+    stain.inputs[1].default_value = 4
+    link(z.outputs["Z"], stain.inputs[2])
+    scorch = remap(stain.outputs[0], -500, 1120, 9.86, 11.25, 0, .9)
+    streak = node("VectorMath", -710, 820)
+    streak.operation = "MULTIPLY"
+    streak.inputs[1].default_value = (.8, .8, 5.2)
+    link(local, streak.inputs[0])
+    rub = node("TexNoise", -470, 780)
+    rub.inputs["Scale"].default_value = 4
+    rub.inputs["Detail"].default_value = 2
+    link(streak.outputs[0], rub.inputs[0])
+    metallic = bs.inputs["Metallic"].default_value > .5
+    rough = bs.inputs["Roughness"].default_value
+    link(remap(rub.outputs[0], 470, -100, .24, .72, rough - .11, rough + .19), bs.inputs["Roughness"])
+
+    marks = node("MixRGB", 205, 530)
+    marks.blend_type = "MULTIPLY"
+    link(remap(rub.outputs[0], -220, 730, .28, .55, .88 if metallic else .58, 0), marks.inputs[0])
+    if color is None:
+        marks.inputs[1].default_value = bs.inputs["Base Color"].default_value
+    else:
+        link(color, marks.inputs[1])
+    marks.inputs[2].default_value = rgb("754525")
+    edge = node("MixRGB", 490, 570)
+    link(scorch, edge.inputs[0])
+    link(marks.outputs[0], edge.inputs[1])
+    edge.inputs[2].default_value = rgb("2a1b15")
+    link(edge.outputs[0], bs.inputs["Base Color"])
+    return mat
+
+
+def worn_trim(tag, tone, metal=0, rough=.52):
+    return weather(finish(tag, tone, metal, rough), porous=rough >= .65)
+
+
 def surface(kind):
     """Break the colour bands with glaze runs, mineral flecks and a fine granular relief."""
     silicone = "silicone" in kind
     bare = kind == "suyaki_hagal"
     palette = COLORS[kind].split()
-    mat = finish("Fired finish · " + kind, palette[3], 0, .61 if bare else .49 if silicone else .25)
+    mat = finish("Fired finish · " + kind, palette[3], 0, .77 if bare else .65 if silicone else .48)
     tree = mat.node_tree
     bs = tree.nodes["Principled BSDF"]
-    bs.inputs["Coat Weight"].default_value = .015 if bare or silicone else .38
-    bs.inputs["Coat Roughness"].default_value = .23
 
     def node(tag, x, y):
         n = tree.nodes.new("ShaderNode" + tag)
@@ -117,25 +186,31 @@ def surface(kind):
     link(level.outputs[0], tint.inputs[0])
     speck = node("TexNoise", -835, -290)
     link(uv, speck.inputs[0])
-    speck.inputs["Scale"].default_value = 118 if silicone else 82
+    speck.inputs["Scale"].default_value = 42 if silicone else 45
     speck.inputs["Detail"].default_value = 2
     rough = node("Bump", -288, -340)
-    rough.inputs["Strength"].default_value = .39 if bare else .15
-    rough.inputs["Distance"].default_value = .042 if bare else .016
+    rough.inputs["Strength"].default_value = .52 if bare else .29
+    rough.inputs["Distance"].default_value = .056 if bare else .028
     link(speck.outputs["Fac"], rough.inputs["Height"])
     link(rough.outputs[0], bs.inputs["Normal"])
     flecks = node("ValToRGB", -575, -205)
-    flecks.color_ramp.elements[0].position = .264
+    flecks.color_ramp.elements[0].position = .279
     flecks.color_ramp.elements[0].color = rgb("38261c" if bare else "25323d")
-    flecks.color_ramp.elements[1].position = .35
+    flecks.color_ramp.elements[1].position = .408
     link(speck.outputs["Fac"], flecks.inputs[0])
     mix = node("MixRGB", -80, 228)
-    mix.blend_type = "MULTIPLY"
-    mix.inputs[0].default_value = .14 if silicone else .74
+    # Pale ash gathers in the grain of black rubber and dark glazes.
+    if kind in {"silicone_bowl", "obsidian_straight", "nightside_premier_hagal"}:
+        flecks.color_ramp.elements[0].color = rgb("9e917e")
+        flecks.color_ramp.elements[1].color = rgb("000000")
+        mix.blend_type = "ADD"
+        mix.inputs[0].default_value = .39 if silicone else .26
+    else:
+        mix.blend_type = "MULTIPLY"
+        mix.inputs[0].default_value = .61 if silicone else .83
     link(tint.outputs[0], mix.inputs[1])
     link(flecks.outputs[0], mix.inputs[2])
-    link(mix.outputs[0], bs.inputs["Base Color"])
-    return mat
+    return weather(mat, mix.outputs[0], porous=bare or silicone)
 
 
 def bowl(name):
@@ -200,9 +275,7 @@ def bowl(name):
         cable("Slip trail", wire, size, mat, loop=True)
 
     def satin(tag, tone):
-        mat = finish(tag, tone, 0, .61)
-        mat.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .02
-        return mat
+        return worn_trim(tag, tone, rough=.72)
 
     if "silicone" in name:
         frost = kind == "frost_silicone"
@@ -229,7 +302,7 @@ def bowl(name):
 
     if kind.startswith("rokuro"):
         oxide = satin("Clay edge", "a76243")
-        blue = finish("Blue slip", "9bd6de" if kind.endswith("phunnel") else "265579")
+        blue = worn_trim("Blue slip", "9bd6de" if kind.endswith("phunnel") else "265579")
         trim(oxide, (1.75, .079), (8.88, .063))
         trim(blue, (2.06, .046), (7.98, .078), (8.54, .084))
         for i in range(3):
@@ -238,11 +311,11 @@ def bowl(name):
             scroll(blue, 7.5, 8, .235, .05)
         return
 
-    gold = finish("Honey gold", "ffbf59", .78, .26)
-    platinum = finish("Pale gold", "ffe9b1", .66, .2)
+    gold = worn_trim("Honey gold", "ffbf59", .65, .49)
+    platinum = worn_trim("Pale gold", "ffe9b1", .56, .45)
     trim(gold, (1.77, .074), (2.11, .05), (8.79, .059))
     if name == "moon_phunnel":
-        cobalt = finish("Cobalt liner", "103768", .15, .25)
+        cobalt = worn_trim("Cobalt liner", "103768", .08, .52)
         trim(gold, (5.47, .088), (7.15, .07), (8.19, .047))
         trim(cobalt, (2.25, .048), (5.32, .05), (7.44, .066))
         # The waxing crescent and its fine outline follow the curvature of the foot.
@@ -271,7 +344,7 @@ def bowl(name):
             jewel("Star", tau * i / 14, 7.72, .34, .36, platinum)
     elif name == "obsidian_straight":
         fluted(16, .074, 0)
-        copper = finish("Copper foil", "bc603b", .76, .27)
+        copper = worn_trim("Copper foil", "bc603b", .62, .5)
         trim(copper, (5.79, .075), (7.01, .103), (8.21, .058))
         for i in range(15):
             jewel("Flint", tau * i / 15, 7.64, .45, .42, gold)
@@ -285,6 +358,6 @@ def bowl(name):
         for i in range(3):
             scroll(platinum, 7.68 + i * .184, 6, .14, .039, .58 * i)
     else:
-        lilac = finish("Lilac slip", "cba1ce", 0, .27)
+        lilac = worn_trim("Lilac slip", "cba1ce", 0, .49)
         trim(lilac, (2.31, .055), (7.71, .073), (8.12, .053))
         fluted(12, .043)
