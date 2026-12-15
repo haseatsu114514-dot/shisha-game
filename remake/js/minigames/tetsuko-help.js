@@ -11,7 +11,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "hand", name: "なでる", text: "てつこをなでる。お気に入りの場所は日替わり。" }),
     Object.freeze({ icon: "teaser", name: "じゃらし", text: "指で動かす。飛びつかれたら、止めても引いてもいい。" }),
     Object.freeze({ icon: "brush", name: "ブラシ", text: "てつこをなぞる。ムカイさんに教わると使える。" }),
-    Object.freeze({ icon: "treat", name: "おやつ", text: "てつこに1日1回あげられる。" }),
+    Object.freeze({ icon: "treat", name: "おやつ", text: "1日1回、カリカリかささみを選ぶ。好みは気分次第。" }),
     Object.freeze({ icon: "dots", name: "ほか", text: "撮影やもようがえ、手帳、猫図鑑、眺めるを選べる。" }),
   ]) }),
   Object.freeze({ title: "画面のしるし", rows: Object.freeze([

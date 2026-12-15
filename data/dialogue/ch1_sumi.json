@@ -78,17 +78,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "洗い物の手を止めたスミさんの前で、鉄仮面さんがいつもの席からボトルを指さした。"
-        },
-        {
-          "speaker": "salaryman",
-          "face": "normal",
-          "text": "……毎日吸ってるのに、この水の役目を知らなくて"
+          "text": "洗い物の手を止めたスミさんの前で、つむぎがカウンターのボトルを見つめていた。"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "毎日、吸うたびにここで鳴ってるだろ"
+          "text": "どうした。何か気になるのか"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……お店を描くなら、もっと知りたくて"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "なんとなく吸ってるけど、どういう仕組みなんですか"
         },
         {
           "speaker": "hajime",
@@ -118,9 +123,9 @@
           "diagram": "heat"
         },
         {
-          "speaker": "salaryman",
+          "speaker": "tsumugi",
           "face": "normal",
-          "text": "……炭は、そのためですか"
+          "text": "……炭は、そのためなんですね"
         },
         {
           "speaker": "hajime",
@@ -145,9 +150,9 @@
           "diagram": "bubble"
         },
         {
-          "speaker": "salaryman",
+          "speaker": "tsumugi",
           "face": "normal",
-          "text": "……軽く吸える、ってことですか"
+          "text": "……だから、軽く吸えるんですか"
         },
         {
           "speaker": "sumi",
@@ -167,7 +172,7 @@
           "diagram": "hide"
         },
         {
-          "speaker": "salaryman",
+          "speaker": "tsumugi",
           "face": "normal",
           "text": "……水を通した煙にも、害はあるんですか"
         },
@@ -212,9 +217,9 @@
           "text": "葉っぱだけじゃ煙にならねえ。炭も、水も、吸うやつも要る"
         },
         {
-          "speaker": "salaryman",
+          "speaker": "tsumugi",
           "face": "normal",
-          "text": "吸うと鳴るのは、煙が水を通る音……"
+          "text": "……吸うと鳴るのは、煙が水を通る音なんですね"
         },
         {
           "speaker": "sumi",
@@ -222,14 +227,14 @@
           "text": "そういうことだ。次の一口で聞いてみな"
         },
         {
-          "speaker": "salaryman",
-          "face": "normal",
-          "text": "……長いこと、知らずに吸ってました"
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……ずっと、知らずに吸ってました"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "鉄仮面さんがホースを手に取った。小さく水が鳴る。スミさんは洗い物に戻った。"
+          "text": "つむぎは席に戻り、ホースを手に取った。小さく水が鳴る。スミさんは洗い物に戻った。"
         },
         {
           "type": "remember",
@@ -244,7 +249,7 @@
     },
     {
       "dialogue_id": "ch1_sumi_basics_followup",
-      "comment": "#4878（2026-12-05）: 冒頭でスミさんの講座（ch1_sumi_basics）を読んだ保存（_ch1_opening.lectureDone）で、スミさんの段階会話の2本目をこの続きに替える（core/affinity-stages.js の visitStoryScene）。講座を二度読ませない。段階の数・並び・既読の数え方は変えない。報酬の文は書かない（自分で選んだ訪問の経験値は通常どおり）。",
+      "comment": "#4878（2026-12-05）・2026-12-14 オーナー（講座で質問するのは鉄仮面さんからつむぎへ）: 冒頭でスミさんの講座（ch1_sumi_basics）を読んだ保存（_ch1_opening.lectureDone）で、スミさんの段階会話の2本目をこの続きに替える（core/affinity-stages.js の visitStoryScene）。講座を二度読ませない。段階の数・並び・既読の数え方は変えない。報酬の文は書かない（自分で選んだ訪問の経験値は通常どおり）。",
       "lines": [
         {
           "speaker": "",
@@ -259,7 +264,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "はい。……鉄仮面さん、あれから一口目の前に、ボトルを見てますよね"
+          "text": "はい。……つむぎちゃん、あれから一口目の前に、ボトルを見てますよね"
         },
         {
           "speaker": "sumi",
@@ -269,7 +274,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "水が鳴るのを、確かめてから吸ってるみたいで。（……顔は、変わらないけど）"
+          "text": "水が鳴るのを、確かめてから吸ってるみたいで。下描きにも、泡が増えてました"
         },
         {
           "speaker": "sumi",

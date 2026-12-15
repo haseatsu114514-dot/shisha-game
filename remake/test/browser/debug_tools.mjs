@@ -15,7 +15,7 @@ await suite("debug-tools", async check => {
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "sandboard-frame"],
       ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
       ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"],
-      ["floor-first", "tonari-floor-coach"], ["floor", "tonari-floor-intro"], ["floor-vertical", "vt-floor"],
+      ["floor-vertical", "vt-floor"], ["floor-vertical-mukai", "vt-floor"], ["floor-vertical-dubai", "vt-floor"],
       ["slot", "reel-lamp"], ["kuji", "kuji-row-g1000"],
     ];
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
@@ -51,11 +51,6 @@ await suite("debug-tools", async check => {
         if (appeared === "guide") await page.locator(t("activity-tutorial-skip")).click();
         else await vnSkip.click();
         await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
-      }
-      if (id === "floor-first") {
-        // はじめては本編初回と同じくチュートリアルから始まり、終える／飛ばすと level: 0 の通常営業へ繋がる
-        await page.locator(t("tonari-floor-coach-skip")).click();
-        await page.locator(t("tonari-floor-intro")).waitFor({ timeout: 30000 });
       }
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), '{"debugSentinel":true}', id);
       await page.locator(t("debug-toggle")).focus();
@@ -104,49 +99,39 @@ await suite("debug-tools", async check => {
     viewport: { width: 720, height: 1280 },
   });
 
-  // tonari フロア営業: デバッグの試遊は本編の状態に触れず、最後まで回すと元の画面へ戻る。休止の窓に本編メニューは出さない。
+  // tonari フロア営業: デバッグに出るのは縦画面の店番だけ（旧・横画面は出さない。#5373）。
+  // 試遊は本編の状態に触れず、最後まで回すと元の画面へ戻る。休止の窓に本編メニューは出さない。
   await check("floor-minigame-plays-through-without-save", async page => {
     await page.evaluate(() => localStorage.setItem("suien_remake_save", '{"debugSentinel":true}'));
     await openPanel(page);
     assert.deepEqual(await page.locator('[data-test^="debug-minigame-floor"]').allInnerTexts(),
-      ["フロア営業（はじめて）", "フロア営業（いつもの夜）", "フロア営業（満席の日）", "フロア営業（縦画面）"]);
-    // 実時間では進めず、検査の側から刻みを送る
-    await page.evaluate(async () => { const view = await import("./js/daily/tonari-floor-view.js"); view.floorTest.manual = true; window.floorView = view; });
-    await page.locator(t("debug-minigame-floor-full")).click();
-    await page.locator(t("tonari-floor-intro")).waitFor({ timeout: 30000 });
-    assert.match(await page.locator(t("tonari-floor-intro")).innerText(), /満席の日/);
-    assert.equal(await page.locator(t("tonari-floor-screen")).evaluate(node => node.parentElement.dataset.test), "debug-minigame-host");
-    assert.equal(await page.evaluate(() => document.body.dataset.screen), "title", "本編の画面は差し替えない");
-    await page.locator(t("tonari-floor-option-start")).click();
-    await page.locator(t("tonari-floor-pause")).click();
-    assert.deepEqual(await page.locator(`${t("tonari-floor-pause-panel")} .tf-option b`).allInnerTexts(), ["つづける", "ゆっくりにする", "早じまいにする"]);
-    await page.locator(t("tonari-floor-option-resume")).click();
+      ["フロア営業（縦画面）", "フロア営業（縦画面・ムカイ）", "フロア営業（縦画面・ドバイ）"]);
+    await page.locator(t("debug-minigame-floor-vertical")).click();
+    await page.locator(t("vt-floor")).waitFor({ timeout: 30000 });
+    await page.locator('[data-test="vt-floor"] [data-act="fl-start"]').click();
+    // 実時間では進めず、検査の側から刻みを送ってボットに最後まで回させる
     const result = await page.evaluate(async () => {
-      const [bot, model] = await Promise.all([import("./test/tonari_floor_bot.mjs"), import("./js/daily/tonari-floor-model.js")]);
-      const api = window.floorView.floorTest.api;
-      for (let i = 0; i < 3000 && !api.state().done; i++) {
-        const action = api.mode() === "live" ? bot.floorBotAction(api.state(), {}) : null;
-        if (action) api.act(action);
-        if (api.mode() === "live") api.tick(2);
+      const [bot, floor] = await Promise.all([import("./test/tonari_floor_bot.mjs"), import("./js/looks/vertical/floor.js")]);
+      const scene = floor.verticalFloorTest.scene;
+      scene.speed = 0;
+      for (let i = 0; i < 9000 && !scene.s.done; i++) {
+        if (scene.mode === "live") { const action = bot.floorBotAction(scene.s, {}); if (action) scene.perform(action); }
+        scene.advance(2);
         if (i % 50 === 0) await new Promise(r => setTimeout(r, 0));
       }
-      const r = model.floorResult(api.state());
-      return { done: api.state().done, night: api.state().night, planned: Object.keys(api.state().guests).length, came: r.came, served: r.served };
+      const c = scene.s.counts;
+      return { done: scene.s.done, venue: scene.s.venue, served: c.best + c.good + c.fair + c.off };
     });
-    // 客は一人ずつ数える（二人連れは一人ずつ別の卓。TFL51）。閉店が近づくと来なくなるので、来た人数は回し方で少し変わる
-    // 営業は2分（TFL76・#5048）: 満席の日の予定は13人（いつもの夜は8人）。このボットの回し方では8〜11人が来る（1,000通りの seed で確かめた）
-    assert.deepEqual([result.done, result.night], [true, "full"]);
-    assert.ok(result.planned >= 12, `満席の日は大勢の予定: ${result.planned}`);
-    assert.ok(result.came >= 8, `満席の日は大勢来る: ${result.came}`);
-    assert.ok(result.served >= 7, `ボットで回しきれる: ${result.served}`);
-    await page.locator(t("tonari-floor-result")).waitFor();
-    await page.locator(t("tonari-floor-option-continue")).click();
+    assert.equal(result.done, true, "営業が最後まで回る");
+    assert.equal(result.venue, "tonari");
+    assert.ok(result.served >= 3, `ボットで回しきれる: ${result.served}`);
+    await page.locator('[data-test="vt-floor"] [data-act="fl-result-next"]').waitFor({ timeout: 30000 });
+    for (let i = 0; i < 3 && await page.locator('[data-test="vt-floor"]').count(); i++)
+      await page.locator('[data-test="vt-floor"] [data-act="fl-result-next"]').click();
     // 終えると、試遊は自分で閉じて元の画面（タイトル）へ戻る
     await page.locator(t("title-new")).waitFor({ timeout: 30000 });
-    await page.waitForFunction(() => !document.querySelector('[data-test="debug-minigame-host"]'));
-    assert.equal(await page.locator(t("tonari-floor-screen")).count(), 0);
+    assert.equal(await page.locator('[data-test="vt-floor"]').count(), 0);
     assert.equal(await page.locator(t("debug-toggle")).innerText(), "DBG");
-    assert.equal(await page.evaluate(() => document.body.dataset.screen), "title");
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), '{"debugSentinel":true}', "本編のセーブに触れない");
   });
 
@@ -548,7 +533,8 @@ await suite("debug-tools", async check => {
         .every(a => a.paused && a.volume === 0));
       if (expectedBgm) {
         await page.waitForFunction(k => window.__bgmAudio.currentBgm() === k
-          && window.__bgmElements.some(a => a.src.startsWith("blob:") && !a.paused && a.volume > 0), expectedBgm);
+          && window.__bgmElements.some(a => !a.paused && a.volume > 0
+            && (a.src.startsWith("blob:") || a.src.endsWith(`/${k}.mp3`))), expectedBgm);
       } else {
         assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null, `${id} starts without title BGM`);
         await page.waitForFunction(() => window.__bgmElements
@@ -567,7 +553,7 @@ await suite("debug-tools", async check => {
 
   await check("minigames-stop-title-bgm-and-restore-on-close", page => verifyTitleBgmLifecycle(page, [
     ["axe", "axe-game", "bgm_axe"],
-    ["camel", "camel-game", null],
+    ["camel", "camel-game", "bgm_camel_title"],
     ["desert", "sandboard-frame", null],
     ["dj-1", "dj-frame", null],
   ]));
@@ -591,8 +577,11 @@ await suite("debug-tools", async check => {
     await openPanel(page);
     await page.locator(t("debug-minigame-camel")).click();
     await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
+    // ラクダのタイトル画面では専用タイトル曲が鳴る（レース中は本体のシンセ音楽）。
+    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_camel_title"
+      && window.__bgmElements.some(a => a.src.endsWith("/bgm_camel_title.mp3") && !a.paused && a.volume > 0));
     await page.waitForFunction(() => window.__bgmElements
+      .filter(a => !a.src.endsWith("/bgm_camel_title.mp3"))
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
     await openPanel(page);
     await page.locator(t("debug-minigame-close")).click();
@@ -611,8 +600,10 @@ await suite("debug-tools", async check => {
     await openPanel(page);
     await page.locator(t("debug-minigame-camel")).click();
     await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
+    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_camel_title"
+      && window.__bgmElements.some(a => a.src.endsWith("/bgm_camel_title.mp3") && !a.paused && a.volume > 0));
     await page.waitForFunction(() => window.__bgmElements
+      .filter(a => !a.src.endsWith("/bgm_camel_title.mp3"))
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
     await openPanel(page);
     await page.locator(t("debug-minigame-close")).click();
@@ -757,8 +748,11 @@ await suite("debug-tools", async check => {
     await openPanel(page);
     await page.locator(t("debug-minigame-camel")).click();
     await page.locator(t("camel-game")).waitFor({ timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.__bgmAudio.currentBgm()), null);
+    // ラクダのタイトル画面では専用タイトル曲が鳴り、前のゲームの曲は止まる。
+    await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "bgm_camel_title"
+      && window.__bgmElements.some(a => a.src.endsWith("/bgm_camel_title.mp3") && !a.paused && a.volume > 0));
     await page.waitForFunction(() => window.__bgmElements
+      .filter(a => !a.src.endsWith("/bgm_camel_title.mp3"))
       .every(a => a.paused && (!window.__bgmPlayed.has(a) || a.volume === 0)));
     await page.locator(t("camel-close")).click();
     await waitTitleRestored();

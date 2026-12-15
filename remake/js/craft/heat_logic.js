@@ -1,5 +1,5 @@
 // 炭焼きの判定・性能・タイミング表示。判定と誤差を同じ取り出し時刻から求める。
-// 炭はある程度焼けた状態から始め、灰をまとった取り頃に合図を出す。
+// 炭は未着火から焼き始め、全面がオレンジに焼け上がった取り頃に合図を出す。
 // 早取り＝黒い面が残る（焼けムラ・えぐみ）で重め、
 // 遅取り＝炭が小さく減り熱が落ちるだけなので軽め（現実でも焼きすぎで香りが飛ぶわけではない）。
 
@@ -33,9 +33,9 @@ export function spaceReadyTimes(times, gap) {
 export const HEAT_GRADES = {
   raw: { label: "生焼け", stamp: "黒い面だらけ", kind: "bad", score: HEAT_TUNING.earlyPenalty.raw, hp: -35, hs: -20, su: -30, br: -15, ar: 0 },
   early: { label: "焼けムラ", stamp: "黒い面残り", kind: "miss", score: HEAT_TUNING.earlyPenalty.early, hp: -20, hs: -10, su: -20, br: -15, ar: 10 },
-  pre: { label: "焼け上がり前", stamp: "灰が広がる", kind: "good", score: 78, hp: 0, hs: 12, su: -5, br: -8, ar: 14 },
-  just: { label: "ジャスト", stamp: "白い灰がまわる", kind: "just", score: 100, hp: 20, hs: 30, su: 15, br: 0, ar: 15 },
-  hot: { label: "ひと息遅れ", stamp: "灰が厚くなる", kind: "good", score: HEAT_TUNING.latePenalty.hot, hp: 10, hs: 6, su: 4, br: 8, ar: 0 },
+  pre: { label: "焼け上がり前", stamp: "オレンジが広がる", kind: "good", score: 78, hp: 0, hs: 12, su: -5, br: -8, ar: 14 },
+  just: { label: "ジャスト", stamp: "オレンジに焼け上がる", kind: "just", score: 100, hp: 20, hs: 30, su: 15, br: 0, ar: 15 },
+  hot: { label: "ひと息遅れ", stamp: "白い灰がまわる", kind: "good", score: HEAT_TUNING.latePenalty.hot, hp: 10, hs: 6, su: 4, br: 8, ar: 0 },
   over: { label: "待ちすぎ", stamp: "炭が減る", kind: "bad", score: HEAT_TUNING.latePenalty.over, hp: -10, hs: -8, su: -10, br: 4, ar: -2 },
 };
 

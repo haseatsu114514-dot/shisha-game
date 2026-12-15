@@ -30,6 +30,7 @@ import { runSteamDodge } from "./steam.js";
 import { runCare, runPull } from "./pull.js";
 import { applyCraftSkin, craftSkinUrls } from "./skin.js";
 import { createDrawGauge, updateDrawGauge } from "./draw-gauge.js";
+import { drawWeightFor, drawWeightLabel } from "./weight.js";
 import { drawResistance } from "./draw-feel.js";
 import { buildMixTemperatureGauge } from "./thermometer.js";
 import { buildThermalAtmosphere } from "./thermal.js";
@@ -532,7 +533,20 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
     b.panel.before(b.drawGauge);
     b.drawGauge.hidden = false;
     updateDrawGauge(b.drawGauge, drawResistance(b.cs));
-  } else if (b.drawGauge) b.drawGauge.hidden = true;
+    // 予測される重さ（DESIGN-FA §1.4）。未実施工程は中立値で計算し、内訳も併記する。
+    b.weightPreview ??= el("div.draw-weight-preview", { dataset: { test: "draw-weight-preview" } });
+    b.panel.before(b.weightPreview);
+    b.weightPreview.hidden = false;
+    const predicted = drawWeightFor(b.cs);
+    const signed = (value) => `${value > 0 ? "+" : ""}${Math.round(value)}`;
+    const target = Number.isFinite(b.cs.targetDrawWeight)
+      ? `・目標 ${Math.round(b.cs.targetDrawWeight)}（差 ${signed(predicted.drawWeight - b.cs.targetDrawWeight)}）` : "";
+    b.weightPreview.textContent = `予測される重さ ${Math.round(predicted.drawWeight)}（${drawWeightLabel(predicted.drawWeight)}）`
+      + `：ハガル ${signed(predicted.breakdown.hagal)}・水入れ ${signed(predicted.breakdown.water)}・パッキング ${signed(predicted.breakdown.packing)}・穴あけ ${signed(predicted.breakdown.holes)}${target}`;
+  } else {
+    if (b.drawGauge) b.drawGauge.hidden = true;
+    if (b.weightPreview) b.weightPreview.hidden = true;
+  }
   b.worker?.setStep(presentationStep);
   renderFatigue();
   if (b.worker) b.worker.caption.textContent = WORKER_STEPS[presentationStep] || titleText;

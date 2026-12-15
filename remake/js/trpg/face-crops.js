@@ -217,9 +217,10 @@ function anchoredFrameStyle({ cx, eyeY, widthPx, srcW = 896, srcH = 1200, faceFr
   return style;
 }
 
-/** Frame any role costume bust (card or speaker img) at uniform cheek scale and eye line. */
+/** Frame any role costume bust (card or speaker img) at uniform cheek scale and eye line.
+ * The speaker portrait in trpg-session.css is at most 0.86 times as wide as it is tall. */
 export function bustFrameStyle(face, id, typical = null,
-  { faceFrac = BUST.face, eyeFrac = BUST.eye, forImg = false, costumeKey, boxAspect = 0 } = {}) {
+  { faceFrac = BUST.face, eyeFrac = BUST.eye, forImg = false, costumeKey, boxAspect = forImg ? 0.86 : 0 } = {}) {
   return clipHairGaps(anchoredFrameStyle({
     cx: face.cx,
     eyeY: face.eye_y,

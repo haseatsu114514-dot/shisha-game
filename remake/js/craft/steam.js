@@ -25,7 +25,7 @@ import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildCrystalCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
 import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
 import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair } from "./steam-patterns.js";
-import { groupWaveShots, advanceFlight } from "./steam-flights.js";
+import { groupWaveShots, advanceFlight, syncBloom, launchMotion, flightStep, laserLength } from "./steam-flights.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -100,23 +100,26 @@ export async function runSteamDodge(cs) {
   const portrait = root.ownerDocument?.documentElement.dataset.vt === "on";
   const { W, H } = portrait ? portraitDodgeSize() : { W: 784, H: 414 };
   const box = el("div.dodge", { style: { width: `${W}px`, height: `${H}px` }, dataset: { test: "dodge", mental: "steady", refreshRadius: String(effect.radius), stage, table: table.id } });
-  const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate(${W / 2 - 14}px, ${H / 2 - 14}px)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
+  const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate3d(${W / 2 - 14}px, ${H / 2 - 14}px, 0)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
   const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock", countdown: true });
   const knob = el("i.dodge-knob");
   const controlArt = name => el("img", { src: makingUrl(name), alt: "", draggable: false, "aria-hidden": "true" });
   const pad = el("div.dodge-pad", { tabindex: 0, role: "group", "aria-label": "移動スティック。ドラッグまたは矢印キーで移動", dataset: { test: "dodge-pad" } }, [el("span", { "aria-hidden": "true" }, [controlArt("steam_stick_simple_base.png")]), knob]);
   const refreshBtn = el("button.btn.primary.dodge-action.dodge-refresh", { disabled: true, dataset: { test: "dodge-refresh" } });
+  const refreshRing = el("i.recharge-ring");
   const refreshCharge = el("span.action-recharge");
   const refreshCopy = el("span.refresh-copy", { text: "リフレッシュ" });
-  refreshBtn.append(el("span.refresh-emblem", { "aria-hidden": "true" }, [controlArt("steam_refresh_simple.png"), el("i.recharge-ring"), refreshCharge]),
+  refreshBtn.append(el("span.refresh-emblem", { "aria-hidden": "true" }, [controlArt("steam_refresh_simple.png"), refreshRing, refreshCharge]),
     refreshCopy);
+  const slashRing = el("i.recharge-ring");
+  const slashArt = el("span", { html: SLASH_ART });
   const slashCharge = el("span.action-recharge");
   const slashCount = el("span.slash-count", { text: "×0" });
   const slashGrowth = el("span.slash-growth", [slashCount]);
   const slashFeedback = el("span.slash-feedback", { role: "status", "aria-live": "polite", "aria-atomic": "true", dataset: { test: "slash-feedback" } });
   const slashLock = el("span.slash-lock", { text: "🔒", "aria-hidden": "true", dataset: { test: "slash-lock" } });
   const slashBtn = el("button.btn.dodge-action.dodge-slash", { disabled: true, "aria-keyshortcuts": "Z", title: "Z／ボタンで前方へアタック", dataset: { test: "dodge-slash", uses: "0" } }, [
-    el("span.refresh-emblem", { "aria-hidden": "true" }, [el("span", { html: SLASH_ART }), el("i.recharge-ring"), slashCharge, slashGrowth, slashLock]),
+    el("span.refresh-emblem", { "aria-hidden": "true" }, [slashArt, slashRing, slashCharge, slashGrowth, slashLock]),
     el("span.refresh-copy", { text: "アタック" }),
   ]);
   const slashControl = el("div.slash-control", [slashBtn, slashFeedback]);
@@ -137,6 +140,7 @@ export async function runSteamDodge(cs) {
   const vignette = el("i.dodge-vignette", { "aria-hidden": "true" });
   const renderTemperature = (temp) => { thermometer.update(temp); setBenchTemperature(cs, temp); };
   renderTemperature(temperatureAfterSteam(cs, 0, heatJitter));
+  mental.root.style.contain = "layout style";
   box.append(world.root, vignette, mental.root, heart);
   const steamRoot = el("div.steam", [
     el("div.steam-play", [clock.root, box]),
@@ -182,15 +186,28 @@ export async function runSteamDodge(cs) {
   if (chapterWaves) nextSpawn = Math.ceil(nextSpawn / beat) * beat;
   let currentPattern = null, phrase = 0;
   const firstSide = chapterWaves && random() < .5 ? -1 : 1;
-  let peakMind = initialMind, clearSeconds = 0;
+  let peakMind = initialMind, peakMindIndex = MIND_LEVELS.indexOf(initialMind), shownMental = initialMind, clearSeconds = 0;
   let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
-  let portraitTimeFill, nextTemperaturePaint = 0;
+  let portraitTimeFill, lastTimeFill = "", lastClockSeconds = -1, nextTemperaturePaint = 0;
   const bullets = [], keysDown = new Set();
   const transients = [];
   const flights = new Set();
+  const pendingNodes = [];
   const reduceMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const bulletPool = new Map(), fxPool = new Map(), bulletShapes = new Map();
-  let pooledBullets = 0, pooledFx = 0;
+  const bulletPool = new Map(), linePool = new Map(), fxPool = new Map(), bulletShapes = new Map(), flightNodePool = [];
+  let pooledBullets = 0, pooledLines = 0, pooledFx = 0;
+  const removeAt = (list, i) => {
+    const last = list.pop();
+    if (i < list.length) list[i] = last;
+  };
+  const syncMental = (level) => {
+    if (level === shownMental) return;
+    shownMental = level;
+    setPlayerMental(cs, level);
+    setData(box, "mental", level);
+    const idx = MIND_LEVELS.indexOf(level);
+    if (idx > peakMindIndex) { peakMindIndex = idx; peakMind = level; }
+  };
   // 出現時にレイアウトを読まず、実際のテーマの弾の寸法を開始前にまとめて測る。
   const measureBullets = () => {
     const samples = [...Object.keys(BULLET_ART), "orb", "spark"].map(type =>
@@ -202,15 +219,26 @@ export async function runSteamDodge(cs) {
   const recycleBullet = ({ node, type, flight }) => {
     node.remove();
     if (flight && --flight.count === 0) {
-      flight.node.remove();
+      if (!flight.detached) flight.node.remove();
       flights.delete(flight);
+      if (flightNodePool.length < 16) flightNodePool.push(flight.node);
     }
-    if (!type || type === "laser" || type === "light-bar") return;
-    const free = bulletPool.get(type) || [];
-    if (pooledBullets < 90) { free.push(node); pooledBullets++; }
-    bulletPool.set(type, free);
+    if (!type) return;
+    if (type === "laser" || type === "light-bar") {
+      if (pooledLines < 32) {
+        let free = linePool.get(type);
+        if (!free) { free = []; linePool.set(type, free); }
+        free.push(node); pooledLines++;
+      }
+      return;
+    }
+    if (pooledBullets < 90) {
+      let free = bulletPool.get(type);
+      if (!free) { free = []; bulletPool.set(type, free); }
+      free.push(node); pooledBullets++;
+    }
   };
-  const takeFx = (key, factory, until, update = () => {}) => {
+  const takeFx = (key, factory, until, update = () => {}, batch = null) => {
     const free = fxPool.get(key);
     const node = free?.pop() || factory();
     if (free) {
@@ -218,26 +246,52 @@ export async function runSteamDodge(cs) {
       if (free.length === 0) fxPool.delete(key);
     }
     update(node);
-    box.append(node);
+    if (batch) batch.push(node);
+    else box.append(node);
     transients.push({ node, key, until });
     return node;
   };
   const recycleFx = ({ node, key }) => {
     node.remove();
     if (key && pooledFx < 90) {
-      const free = fxPool.get(key) || [];
-      free.push(node); fxPool.set(key, free); pooledFx++;
+      let free = fxPool.get(key);
+      if (!free) { free = []; fxPool.set(key, free); }
+      free.push(node); pooledFx++;
     }
   };
   const input = new AbortController();
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: input.signal });
-  let padPointer = null, axisX = 0, axisY = 0;
+  let padPointer = null, axisX = 0, axisY = 0, knobX = 0, knobY = 0;
   let dodgePointer = null, pointerTarget = null;
+  let boxRect = null, padMetrics = null;
+  const invalidateGeometry = () => { boxRect = null; padMetrics = null; };
+  listen(window, "resize", invalidateGeometry);
+  listen(window, "orientationchange", invalidateGeometry);
+  listen(window, "scroll", invalidateGeometry);
+  globalThis.visualViewport?.addEventListener?.("resize", invalidateGeometry, { signal: input.signal });
 
-  const renderHeart = () => { heart.style.transform = `translate(${hx - 14}px, ${hy - 14}px)`; };
+  let lastHx = W / 2, lastHy = H / 2, lastKnobTransform = "";
+  const renderHeart = () => {
+    if (hx === lastHx && hy === lastHy) return;
+    lastHx = hx; lastHy = hy;
+    heart.style.transform = `translate3d(${hx - 14}px, ${hy - 14}px, 0)`;
+  };
+  const setKnobTransform = (value) => {
+    if (lastKnobTransform === value) return;
+    lastKnobTransform = value;
+    knob.style.transform = value;
+  };
   const moveTo = (x, y) => { hx = clamp(x, 16, W - 16); hy = clamp(y, 16, H - 16); renderHeart(); };
+  const readBoxRect = () => {
+    if (!boxRect) {
+      const r = box.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) boxRect = r;
+      else return r;
+    }
+    return boxRect;
+  };
   const toLocal = (e) => {
-    const r = box.getBoundingClientRect();
+    const r = readBoxRect();
     return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
   };
   const acceptsPointer = e => (running || warmingUp) && !e.target.closest(".steam-warmup");
@@ -246,8 +300,10 @@ export async function runSteamDodge(cs) {
     e.preventDefault();
     dodgePointer = e.pointerId;
     box.setPointerCapture(e.pointerId);
+    boxRect = null;
     pointerTarget = toLocal(e);
   });
+  listen(box, "pointerenter", () => { boxRect = null; });
   listen(box, "pointermove", e => {
     if (acceptsPointer(e) && (e.pointerId === dodgePointer || (dodgePointer === null && e.pointerType === "mouse"))) {
       pointerTarget = toLocal(e);
@@ -260,21 +316,27 @@ export async function runSteamDodge(cs) {
   });
   listen(box, "pointerleave", () => { if (dodgePointer === null) pointerTarget = null; });
 
-  const movePad = (e) => {
-    const r = pad.getBoundingClientRect(), radius = r.width * 0.34;
-    let x = (e.clientX - r.left - r.width / 2) / radius;
+  const measurePad = () => {
+    const r = pad.getBoundingClientRect();
     const lift = parseFloat(getComputedStyle(pad).getPropertyValue("--stick-lift")) || 0;
-    let y = (e.clientY - r.top - r.height / 2 + lift * r.height / pad.offsetHeight) / radius;
+    const offsetHeight = pad.offsetHeight || r.height || 1;
+    padMetrics = { left: r.left, top: r.top, width: r.width, height: r.height, radius: r.width * 0.34, liftOffset: lift * r.height / offsetHeight };
+    return padMetrics;
+  };
+  const movePad = (e) => {
+    const m = padMetrics || measurePad();
+    let x = (e.clientX - m.left - m.width / 2) / m.radius;
+    let y = (e.clientY - m.top - m.height / 2 + m.liftOffset) / m.radius;
     const length = Math.hypot(x, y);
     if (length > 1) { x /= length; y /= length; }
+    knobX = x; knobY = y;
     axisX = Math.abs(x) < 0.12 ? 0 : x;
     axisY = Math.abs(y) < 0.12 ? 0 : y;
-    knob.style.transform = `translate(${x * 26}px, ${y * 26}px)`;
   };
-  const resetPad = () => { padPointer = null; axisX = axisY = 0; knob.style.transform = ""; pad.classList.remove("held"); };
+  const resetPad = () => { padPointer = null; padMetrics = null; axisX = axisY = knobX = knobY = 0; setKnobTransform(""); pad.classList.remove("held"); };
   listen(pad, "pointerdown", (e) => {
     if ((!running && !warmingUp) || padPointer !== null) return;
-    e.preventDefault(); padPointer = e.pointerId; pad.setPointerCapture(e.pointerId); pad.classList.add("held"); movePad(e);
+    e.preventDefault(); padPointer = e.pointerId; pad.setPointerCapture(e.pointerId); measurePad(); pad.classList.add("held"); movePad(e);
   });
   listen(pad, "pointermove", (e) => { if (e.pointerId === padPointer) movePad(e); });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) listen(pad, type, (e) => { if (e.pointerId === padPointer) resetPad(); });
@@ -294,45 +356,112 @@ export async function runSteamDodge(cs) {
     const cleared = [];
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
-      if (touches(b)) { cleared.push(b); recycleBullet(b); bullets.splice(i, 1); }
+      if (touches(b)) { cleared.push(b); recycleBullet(b); removeAt(bullets, i); }
     }
     return cleared;
   };
-  const clearBullets = (radius = Infinity) => removeBullets(b => Math.hypot(hx - clamp(hx, b.x, b.x + b.w), hy - clamp(hy, b.y, b.y + b.h)) <= radius);
-  // ボタンの表示は毎フレーム組み立てるが、DOM へは値が変わった所だけ書く（#3500 F-4）。
-  const shownRecharge = new WeakMap(); // ボタンごとに、最後に書いた --recharge
-  const rechargeLabel = (button, caption, remaining, duration, label, locked = false) => {
-    const rounded = Math.ceil(remaining * 10) / 10;
-    setData(button, "cooldown", rounded.toFixed(1));
-    setData(button, "cooling", running && remaining > 0);
-    const recharge = String(1 - remaining / duration);
-    if (shownRecharge.get(button) !== recharge) { shownRecharge.set(button, recharge); button.style.setProperty("--recharge", recharge); }
-    setText(caption, running && rounded > 0 ? `${rounded.toFixed(1)}秒` : "");
-    setAttr(button, "aria-label", locked ? `アタック。${ATTACK_LOCK_REASON}` : `${label}。${!running ? "操作停止中" : remaining > 0 ? `再使用まで${rounded.toFixed(1)}秒` : "使用可能"}`);
-    setFlag(button, "disabled", locked || !running || remaining > 0);
+  const clearBullets = (radius = Infinity) => {
+    if (!Number.isFinite(radius)) {
+      for (const f of flights) {
+        if (!f.detached) { f.node.remove(); f.detached = true; }
+      }
+      const cleared = bullets.slice();
+      for (let i = bullets.length - 1; i >= 0; i--) recycleBullet(bullets[i]);
+      bullets.length = 0;
+      return cleared;
+    }
+    const r2 = radius * radius;
+    return removeBullets(b => {
+      const dx = hx - clamp(hx, b.x, b.x + b.w), dy = hy - clamp(hy, b.y, b.y + b.h);
+      return dx * dx + dy * dy <= r2;
+    });
   };
+  // ボタンの表示は値が変わった時だけ DOM へ書き、--recharge は描画先の .recharge-ring へ直接渡す（#3500 F-4）。
+  const shownRecharge = new WeakMap();
+  const updateRechargeRing = (ring, recharge) => {
+    if (portrait || shownRecharge.get(ring) === recharge) return;
+    shownRecharge.set(ring, recharge);
+    ring.style.setProperty("--recharge", recharge);
+  };
+  let refreshLabelState = null;
   const refreshLabel = () => {
-    setData(refreshBtn, "remaining", refreshes);
-    setText(refreshCopy, stock > 1 ? `リフレッシュ ×${refreshes}` : "リフレッシュ");
-    rechargeLabel(refreshBtn, refreshCharge, refreshes > 0 ? 0 : Math.max(0, refreshReadyAt - time), REFRESH_RECHARGE_SECONDS,
-      `リフレッシュ。${effect.label}の雑念を消す${halfLastRefresh(stock) && refreshes === 1 ? `。${stock === 2 ? "2回目" : "最後の1回"}は半分の範囲` : ""}`);
+    const remaining = refreshes > 0 ? 0 : Math.max(0, refreshReadyAt - time);
+    const hasRemaining = remaining > 0;
+    const cooling = running && hasRemaining;
+    const rounded = hasRemaining ? Math.ceil(remaining * 10) / 10 : 0;
+    const recharge = portrait ? "" : (1 - remaining / REFRESH_RECHARGE_SECONDS).toFixed(3);
+    const prev = refreshLabelState;
+    if (prev && prev.running === running && prev.refreshes === refreshes
+      && prev.hasRemaining === hasRemaining && prev.rounded === rounded && prev.recharge === recharge) return;
+    const stockChanged = !prev || prev.refreshes !== refreshes;
+    const textChanged = !prev || prev.running !== running || prev.hasRemaining !== hasRemaining
+      || prev.rounded !== rounded || stockChanged;
+    if (!prev) refreshLabelState = { running, refreshes, hasRemaining, rounded, recharge };
+    else { prev.running = running; prev.refreshes = refreshes; prev.hasRemaining = hasRemaining; prev.rounded = rounded; prev.recharge = recharge; }
+    updateRechargeRing(refreshRing, recharge);
+    if (!textChanged) return;
+    if (stockChanged) {
+      setData(refreshBtn, "remaining", refreshes);
+      setText(refreshCopy, stock > 1 ? `リフレッシュ ×${refreshes}` : "リフレッシュ");
+    }
+    const cooldownText = rounded.toFixed(1);
+    setData(refreshBtn, "cooldown", cooldownText);
+    setData(refreshBtn, "cooling", cooling);
+    setText(refreshCharge, cooling ? `${cooldownText}秒` : "");
+    const label = `リフレッシュ。${effect.label}の雑念を消す${halfLastRefresh(stock) && refreshes === 1 ? `。${stock === 2 ? "2回目" : "最後の1回"}は半分の範囲` : ""}`;
+    setAttr(refreshBtn, "aria-label", `${label}。${!running ? "操作停止中" : hasRemaining ? `再使用まで${cooldownText}秒` : "使用可能"}`);
+    setFlag(refreshBtn, "disabled", !running || hasRemaining);
   };
+  let slashLabelState = null;
   const slashLabel = () => {
-    const profile = slashProfile(wordsCut), remaining = Math.max(0, slashReadyAt - time);
+    const remaining = Math.max(0, slashReadyAt - time);
+    const hasRemaining = remaining > 0;
+    const cooling = running && hasRemaining;
+    const rounded = hasRemaining ? Math.ceil(remaining * 10) / 10 : 0;
     const learned = hasAttackTraining(state.flags);
-    rechargeLabel(slashBtn, slashCharge, remaining, slashCooldown,
-      `アタック。上側の前方の雑念を斬る。移動中も方向は固定。Zキーでも使用。コンボ${wordsCut}。射程${profile.reach}px、リチャージ${profile.recharge}秒`, !learned);
-    setData(slashBtn, "locked", !learned);
-    setFlag(slashLock, "hidden", learned);
-    setAttr(slashBtn, "title", learned ? "Z／ボタン／標準ゲームパッド下ボタンでアタック" : ATTACK_LOCK_REASON);
-    setData(slashBtn, "cutWords", wordsCut);
-    setData(slashBtn, "totalWordsCut", totalWordsCut);
-    setData(slashBtn, "maxCombo", maxCombo);
-    setData(slashBtn, "reach", profile.reach);
-    setData(slashBtn, "recharge", profile.recharge);
-    setData(slashBtn, "tier", profile.tier);
-    setText(slashCount, `×${wordsCut}`);
-    setText(slashCharge, running && remaining > 0 ? (Math.ceil(remaining * 10) / 10).toFixed(1) : "");
+    const recharge = portrait ? "" : (1 - remaining / slashCooldown).toFixed(3);
+    const prev = slashLabelState;
+    if (prev && prev.running === running && prev.learned === learned && prev.wordsCut === wordsCut
+      && prev.totalWordsCut === totalWordsCut && prev.maxCombo === maxCombo
+      && prev.hasRemaining === hasRemaining && prev.rounded === rounded && prev.recharge === recharge) return;
+    const metaChanged = !prev || prev.learned !== learned || prev.wordsCut !== wordsCut
+      || prev.totalWordsCut !== totalWordsCut || prev.maxCombo !== maxCombo;
+    const textChanged = !prev || prev.running !== running || prev.hasRemaining !== hasRemaining
+      || prev.rounded !== rounded || metaChanged;
+    if (!prev) slashLabelState = { running, learned, wordsCut, totalWordsCut, maxCombo, hasRemaining, rounded, recharge };
+    else {
+      prev.running = running; prev.learned = learned; prev.wordsCut = wordsCut;
+      prev.totalWordsCut = totalWordsCut; prev.maxCombo = maxCombo;
+      prev.hasRemaining = hasRemaining; prev.rounded = rounded; prev.recharge = recharge;
+    }
+    updateRechargeRing(slashRing, recharge);
+    if (!textChanged) return;
+    const profile = slashProfile(wordsCut);
+    const cooldownText = rounded.toFixed(1);
+    setData(slashBtn, "cooldown", cooldownText);
+    setData(slashBtn, "cooling", cooling);
+    setText(slashCharge, cooling ? cooldownText : "");
+    setAttr(slashBtn, "aria-label", !learned
+      ? `アタック。${ATTACK_LOCK_REASON}`
+      : `アタック。上側の前方の雑念を斬る。移動中も方向は固定。Zキーでも使用。コンボ${wordsCut}。射程${profile.reach}px、リチャージ${profile.recharge}秒。${!running ? "操作停止中" : hasRemaining ? `再使用まで${cooldownText}秒` : "使用可能"}`);
+    setFlag(slashBtn, "disabled", !learned || !running || hasRemaining);
+    if (metaChanged) {
+      setData(slashBtn, "locked", !learned);
+      setFlag(slashLock, "hidden", learned);
+      setAttr(slashBtn, "title", learned ? "Z／ボタン／標準ゲームパッド下ボタンでアタック" : ATTACK_LOCK_REASON);
+      setData(slashBtn, "cutWords", wordsCut);
+      setData(slashBtn, "totalWordsCut", totalWordsCut);
+      setData(slashBtn, "maxCombo", maxCombo);
+      setData(slashBtn, "reach", profile.reach);
+      setData(slashBtn, "recharge", profile.recharge);
+      setData(slashBtn, "tier", profile.tier);
+      setText(slashCount, `×${wordsCut}`);
+    }
+  };
+  const pressAction = (button, strong) => {
+    if (!portrait || reduceMotion) return;
+    button.animate?.([{ scale: ".9" }, { scale: strong ? "1.08" : "1.02", offset: .48 }, { scale: "1" }],
+      { duration: strong ? 230 : 150, easing: "ease-out" });
   };
   const refresh = () => {
     if (!running || refreshes === 0) return;
@@ -342,9 +471,10 @@ export async function runSteamDodge(cs) {
     const radius = festa ? Infinity : halfLastRefresh(stock) && refreshes === 0
       ? (Number.isFinite(effect.radius) ? effect.radius : Math.hypot(W, H)) / 2 : effect.radius;
     const cleared = clearBullets(radius);
-    world.dissolve(time, cleared);
+    pressAction(refreshBtn, true);
+    world.dissolve(time, cleared, hx, hy, "refresh");
     recordClear(cleared.length);
-    if (effect.mentalRecovery) setPlayerMental(cs, mental.recoverStep(time, hits));
+    if (effect.mentalRecovery) syncMental(mental.recoverStep(time, hits));
     reactAudience(cs, "good");
     const reach = Number.isFinite(radius) ? radius : Math.hypot(W, H);
     takeFx("refresh", () => el(`div.dodge-refresh-fx${effectVisible("guts") ? ".guts-visible" : ""}`, { "aria-hidden": "true" }, [
@@ -370,16 +500,22 @@ export async function runSteamDodge(cs) {
     if (!running || !hasAttackTraining(state.flags) || time < slashReadyAt) return;
     const direction = "u", angle = slashAngle(direction);
     const before = slashProfile(wordsCut);
-    const cleared = removeBullets(b => slashTouchesBullet(b,hx,hy,angle,before.reach,shark?Math.PI/2:undefined));
-    let cutWords=cleared.filter(b=>b.type === "crystal").length;
-    const pulse=shark&&Math.floor((wordsCut+cutWords)/3)>Math.floor(wordsCut/3);
-    if(pulse){
-      const extra=removeBullets(b=>sharkPulseTouchesBullet(b,hx,hy,before.reach*LESSON_TUNING.sharkRadius));
-      cleared.push(...extra);cutWords+=extra.filter(b=>b.type === "crystal").length;sharkPulses++;
+    const cleared = removeBullets(b => slashTouchesBullet(b, hx, hy, angle, before.reach, shark ? Math.PI / 2 : undefined));
+    let cutWords = 0;
+    for (let i = 0; i < cleared.length; i++) if (cleared[i].type === "crystal") cutWords++;
+    const pulse = shark && Math.floor((wordsCut + cutWords) / 3) > Math.floor(wordsCut / 3);
+    if (pulse) {
+      const extra = removeBullets(b => sharkPulseTouchesBullet(b, hx, hy, before.reach * LESSON_TUNING.sharkRadius));
+      for (let i = 0; i < extra.length; i++) {
+        const eb = extra[i];
+        cleared.push(eb);
+        if (eb.type === "crystal") cutWords++;
+      }
+      sharkPulses++;
     }
     const beforeCuts = wordsCut;
     wordsCut += cutWords; totalWordsCut += cutWords; maxCombo = Math.max(maxCombo, wordsCut);
-    if (cutWords) setPlayerMental(cs, mental.cut(time, hits, cutWords)); // 雑念を断つと少し落ち着く
+    if (cutWords) syncMental(mental.cut(time, hits, cutWords)); // 雑念を断つと少し落ち着く
     if (growthSkill(state,"K22") && Math.floor(wordsCut/3) > Math.floor(beforeCuts/3)) {
       afterglowUntil = time + SKILL_TUNING.afterglowSeconds; afterglows++;
     }
@@ -391,30 +527,35 @@ export async function runSteamDodge(cs) {
     const hit = cleared.length > 0;
     slashFeedback.dataset.hit = String(hit);
     slashFeedback.textContent = cleared.length ? `${cleared.length}個${shark?"噛んだ":"斬った"}${pulse?"・大きく噛みついた！":after.tier > before.tier ? "・強化！" : ""}` : "空振り";
-    world.dissolve(time, cleared);
+    pressAction(slashBtn, hit);
+    world.dissolve(time, cleared, hx, hy, "slash");
     recordClear(cleared.length);
     const reach = before.reach * (pulse ? LESSON_TUNING.sharkRadius : 1);
+    pendingNodes.length = 0;
     takeFx(`slash:${shark}:${pulse}:${hit}:${reach}:${after.tier}`,
       () => shark ? buildSharkFx(hx, hy, angle, reach, pulse, hit) : buildSlashFx(hx, hy, angle, reach, hit, after.tier),
       time + (hit ? .48 : .32), fx => {
         fx.style.left = `${hx}px`; fx.style.top = `${hy}px`; fx.style.setProperty("--angle", `${angle}rad`);
-      });
-    for (const b of cleared) {
+      }, pendingNodes);
+    for (let i = 0; i < cleared.length; i++) {
+      const b = cleared[i];
       if (b.type === "crystal") {
         takeFx("crystal-cut", () => buildCrystalCutFx(b, hx, hy, angle, before.reach), time + .5,
-          halves => buildCrystalCutFx(b, hx, hy, angle, before.reach, halves));
+          halves => buildCrystalCutFx(b, hx, hy, angle, before.reach, halves), pendingNodes);
       }
       takeFx(`impact:${after.tier}:${shark}`, () => el("span.dodge-slash-impact", { "aria-hidden": "true",
         dataset: { tier: String(after.tier), shark: String(shark) } }, [el("i.slash-impact-glint")]),
       time + .42, impact => {
         impact.style.left = `${clamp(b.x + b.w / 2, 0, W)}px`;
-        impact.style.top = `${clamp(b.y + b.h / 2, 0, H)}px`;
-      });
+        impact.style.top = `${b.beam ? Math.min(hy, b.h) : clamp(b.y + b.h / 2, 0, H)}px`;
+      }, pendingNodes);
     }
-    const slashPress = slashBtn.querySelector(".refresh-emblem > span:first-child");
-    slashPress.getAnimations?.().forEach(animation => animation.cancel());
-    if (!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
-      slashPress.animate?.([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-out" });
+    if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
+    if (!portrait) {
+      slashArt.getAnimations?.().forEach(animation => animation.cancel());
+      if (!reduceMotion)
+        slashArt.animate?.([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-out" });
+    }
     SE.steamSlash(hit, after.tier);
     slashLabel();
   };
@@ -432,7 +573,7 @@ export async function runSteamDodge(cs) {
   ]), { actionSpace: true });
   listen(window, "keyup", (e) => keysDown.delete(direction[e.key]));
 
-  const addBullet = (type, x, y, angle, speed, flight = null, born = time) => {
+  const addBullet = (type, x, y, angle, speed, flight = null, born = time, batch = null, center = H / 2 + 20) => {
     const { template, w, h } = bulletShapes.get(type);
     const free = bulletPool.get(type);
     let node;
@@ -440,52 +581,78 @@ export async function runSteamDodge(cs) {
       node = free.pop(); pooledBullets--;
       if (!free.length) bulletPool.delete(type);
     } else node = template.cloneNode(true);
-    const b = { node, type, x: x - w / 2, y: y - h / 2, w, h, vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed, born, flight };
+    const ux = Math.cos(angle), uy = Math.sin(angle);
+    const b = { node, type, x: x - w / 2, y: y - h / 2, w, h, vx: ux * speed,
+      vy: uy * speed, ux, uy, speed, born, flight };
     if (flight) {
       if (!flight.count) {
-        flight.node = el("div.dodge-formation", { "aria-hidden": "true" });
+        flight.node = flightNodePool.pop() || el("div.dodge-formation", { "aria-hidden": "true" });
         flight.born = born;
+        launchMotion(flight, speed, center);
+        flight.minX = Infinity; flight.minY = Infinity;
+        flight.maxX = -Infinity; flight.maxY = -Infinity;
+        flight.detached = false;
         flights.add(flight);
       }
+      if (b.x < flight.minX) flight.minX = b.x;
+      if (b.y < flight.minY) flight.minY = b.y;
+      if (b.x + w > flight.maxX) flight.maxX = b.x + w;
+      if (b.y + h > flight.maxY) flight.maxY = b.y + h;
       b.localX = b.x; b.localY = b.y;
       node.style.transform = `translate(${b.localX}px, ${b.localY}px)`;
       flight.node.append(node);
       flight.count++;
     } else {
+      if (chapterWaves) launchMotion(b, speed, center);
       node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
-      box.append(node);
+      if (batch) batch.push(node);
+      else box.append(node);
     }
     bullets.push(b);
   };
   const spawn = () => {
     // 一斉射は図案を丸ごと出し切り、弾が多い間は追加の結晶を休ませる。
     if (bullets.length + Math.max(2, pace.objects) > 90) return;
+    pendingNodes.length = 0;
     if (chapterWaves && currentPattern) {
       for (const p of crystalPair(currentPattern, W, H, 150 * pace.speedScale)) {
-        addBullet("crystal", p.x, p.y, p.angle, p.speed);
+        addBullet("crystal", p.x, p.y, p.angle, p.speed, null, nextSpawn, pendingNodes);
       }
+      if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
       return;
     }
     const { x, y, angle } = aimedEntry(W, H, hx, hy, table.rank > 0, random);
     const speed = rand(140, 190) * pace.speedScale;
     const isCrystal = spawnCount++ % 5 !== 4;
-    if (isCrystal) addBullet("crystal", x, y, angle, speed * 0.8);
+    if (isCrystal) addBullet("crystal", x, y, angle, speed * 0.8, null, time, pendingNodes);
     else {
       const count = pace.objects;
       const type = pick(OBJECTS);
-      for (let i = 0; i < count; i++) addBullet(type, x, y, angle + (i - (count - 1) / 2) * 0.24, speed);
+      for (let i = 0; i < count; i++) addBullet(type, x, y, angle + (i - (count - 1) / 2) * 0.24, speed, null, time, pendingNodes);
     }
+    if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
   };
-  const addLine = (shot, born) => {
+  const addLine = (shot, born, batch = null) => {
     const { type, w, h, speed, angle } = shot;
     const x = shot.x - w / 2, y = shot.y - h / 2;
-    const node = el(`div.dodge-line.${type}`, { "aria-hidden": "true",
-      style: { width: `${w}px`, height: `${h}px`, transform: `translate3d(${x}px,${y}px,0)`,
-        "--beam-angle": w > h ? "0deg" : "90deg" } });
-    box.append(node);
-    bullets.push({ type, node, x, y, w, h, born, until: shot.hold ? born + shot.hold : undefined,
-      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
+    const free = linePool.get(type);
+    let node;
+    if (free?.length) {
+      node = free.pop(); pooledLines--;
+      if (!free.length) linePool.delete(type);
+    } else node = el(`div.dodge-line.${type}`, { "aria-hidden": "true" });
+    node.style.width = `${w}px`;
+    node.style.height = `${h}px`;
+    node.style.transform = `translate3d(${x}px,${y}px,0)`;
+    node.style.setProperty("--beam-angle", w > h ? "0deg" : "90deg");
+    if (batch) batch.push(node);
+    else box.append(node);
+    const b = { type, node, x, y, w, h, born, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+    if (type === "laser") {
+      b.beam = shot;
+      b.until = born + shot.grow + shot.hold + shot.retract;
+    } else launchMotion(b, speed, H / 2 + h / 2);
+    bullets.push(b);
   };
   let lastShotSound = -Infinity;
   const shotSound = (kind, accent) => {
@@ -495,13 +662,18 @@ export async function runSteamDodge(cs) {
   };
   const launchWave = (plan) => {
     const firstBeat = plan.launched === 0, previousCount = bullets.length;
+    pendingNodes.length = 0;
+    // スロー中に発射位置を後退させた分も、中央までの加速距離に含める。
+    const center = H / 2 + (plan.radius ? plan.radius + (plan.constellation ? 16 : 18) : 20);
     let shot = plan.shots[plan.launched];
     while (shot && time >= plan.due + (shot.delay ?? 0)) {
       const born = plan.due + (shot.delay || 0);
-      if (plan.line) addLine(shot, born);
-      else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.flight, born);
+      if (plan.line) addLine(shot, born, pendingNodes);
+      else addBullet(shot.type, shot.x, shot.y, shot.angle, shot.speed, shot.flight, born, pendingNodes,
+        center + (shot.backstep || 0));
       shot = plan.shots[++plan.launched];
     }
+    if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
     if (bullets.length > previousCount) shotSound(plan.line || "volley", firstBeat);
     if (!shot) warning = null;
   };
@@ -510,7 +682,8 @@ export async function runSteamDodge(cs) {
     const x = axisX + (keysDown.has("r") ? 1 : 0) - (keysDown.has("l") ? 1 : 0);
     const y = axisY + (keysDown.has("d") ? 1 : 0) - (keysDown.has("u") ? 1 : 0);
     const length = Math.max(1, Math.hypot(x, y));
-    if (padPointer === null) knob.style.transform = x || y ? `translate(${x / length * 26}px, ${y / length * 26}px)` : "";
+    if (padPointer !== null) setKnobTransform(`translate3d(${knobX * 26}px, ${knobY * 26}px, 0)`);
+    else setKnobTransform(x || y ? `translate3d(${x / length * 26}px, ${y / length * 26}px, 0)` : "");
     const distance = (precise ? STEAM_TUNING.preciseSpeed : STEAM_TUNING.speed) * dt;
     if (x || y) {
       pointerTarget = null;
@@ -526,6 +699,7 @@ export async function runSteamDodge(cs) {
     }
   };
 
+  lastClockSeconds = seconds;
   clock.update(seconds);
   refreshLabel();
   slashLabel();
@@ -583,9 +757,12 @@ export async function runSteamDodge(cs) {
       let last = gameClock.now();
       const pressedPads = new Set();
       const pollAttackPad = enabled => {
-        const pads = navigator.getGamepads?.() || [];
+        if (!hasAttackTraining(state.flags)) return;
+        const pads = navigator.getGamepads?.();
+        if (!pads) return;
         for (let i = 0; i < pads.length; i++) {
-          const pressed = pads[i]?.mapping === "standard" && pads[i].buttons[0]?.pressed;
+          const pad = pads[i];
+          const pressed = pad?.mapping === "standard" && pad.buttons[0]?.pressed;
           if (pressed && !pressedPads.has(i) && enabled) slash();
           if (pressed) pressedPads.add(i); else pressedPads.delete(i);
         }
@@ -593,6 +770,8 @@ export async function runSteamDodge(cs) {
       pollAttackPad(false);
 
       let frameDelay = 0, lightEffects = false;
+      let shownAfterglow = null, shownInv = false, shownDim = false;
+      const temperatureInterval = portrait ? .1 : .05;
       const loop = (now) => {
         raf = 0;
         if (!isCurrent()) { gameClock.dispose(); return resolve(); }
@@ -614,9 +793,9 @@ export async function runSteamDodge(cs) {
         }
         if (!refreshes && time >= refreshReadyAt) refreshes = stock;
         refreshLabel(); slashLabel();
-        if (!portrait || time >= nextTemperaturePaint) {
+        if (time >= nextTemperaturePaint) {
           renderTemperature(temperatureAfterSteam(cs, Math.min(1, time / dur) * seconds, heatJitter));
-          nextTemperaturePaint = time + .1;
+          nextTemperaturePaint = time + temperatureInterval;
         }
         moveInput(dt);
         if (time >= nextWave && time < dur - 2) {
@@ -624,7 +803,7 @@ export async function runSteamDodge(cs) {
           const kind = opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
           // 切れ目を一節ずつ左右へ渡す。最初の向きだけは回ごとに反転する。
           const lead = chapterWaves && !opening ? firstSide * (phrase++ % 2 ? -1 : 1) : 0;
-          const cueX = clamp(hx + lead * Math.min(W * .14, 84), 16, W - 16);
+          const cueX = clamp(hx + lead * Math.min(W * (table.rank === 1 ? .10 : .14), 84), 16, W - 16);
           const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random });
           const { warn, speed } = waveTiming(table, pace, kind);
           currentPattern = plan;
@@ -641,32 +820,60 @@ export async function runSteamDodge(cs) {
           nextSpawn = chapterWaves ? nextSpawn + pairInterval
             : time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
         }
-        if (warning && time >= warning.due) launchWave(warning);
         let inv = time - lastHit < recovery;
         unhitTime += Math.max(0, Math.min(dt, time - lastHit - RANK_HIT_PAUSE));
         const afterglow = time < afterglowUntil;
-        setData(box, "afterglow", afterglow);
-        if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow",afterglow);
-        setData(box, "bulletSpeed", afterglow ? SKILL_TUNING.afterglowSpeed : 1);
-        const bulletDt = dt * (afterglow ? SKILL_TUNING.afterglowSpeed : 1);
+        if (afterglow !== shownAfterglow) {
+          shownAfterglow = afterglow;
+          setData(box, "afterglow", afterglow);
+          if (box.classList.contains?.("afterglow") !== afterglow) box.classList.toggle("afterglow", afterglow);
+          setData(box, "bulletSpeed", afterglow ? SKILL_TUNING.afterglowSpeed : 1);
+        }
+        const speedFactor = afterglow ? SKILL_TUNING.afterglowSpeed : 1;
+        if (warning && time >= warning.due) {
+          syncBloom(warning, time, dt, speedFactor);
+          launchWave(warning);
+        }
+        const bulletDt = dt * speedFactor;
+        pendingNodes.length = 0;
         for (const flight of flights) {
           const elapsed = Math.min(dt, Math.max(0, time - flight.born));
-          advanceFlight(flight, afterglow ? elapsed * SKILL_TUNING.afterglowSpeed : elapsed);
-          flight.node.style.transform = `translate3d(${flight.x}px,${flight.y}px,0)`;
-          if (!flight.mounted) { box.append(flight.node); flight.mounted = true; }
+          advanceFlight(flight, afterglow ? elapsed * speedFactor : elapsed);
+          if (!flight.detached && (
+            (flight.x + flight.maxX < -60 && flight.vx <= 0)
+            || (flight.x + flight.minX > W + 60 && flight.vx >= 0)
+            || (flight.y + flight.maxY < -60 && flight.vy <= 0)
+            || (flight.y + flight.minY > H + 60 && flight.vy >= 0)
+          )) {
+            if (flight.mounted) flight.node.remove();
+            flight.detached = true;
+          } else {
+            flight.node.style.transform = `translate3d(${flight.x}px,${flight.y}px,0)`;
+            if (!flight.mounted) { pendingNodes.push(flight.node); flight.mounted = true; }
+          }
         }
+        if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
         let grazedBullet, grazesThisFrame = 0;
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           if (b.until !== undefined && time >= b.until) {
-            recycleBullet(b); bullets.splice(i, 1); continue;
+            recycleBullet(b); removeAt(bullets, i); continue;
           }
-          if (b.flight) {
+          if (b.beam) {
+            // 全長のまま上端で切り、先端の星と被弾・斬撃・リフレッシュを同じ長さで進める。
+            const length = laserLength(b.beam, time - b.born);
+            if (length !== b.h) {
+              b.h = length;
+              b.node.style.transform = `translate3d(${b.x}px,${length - b.beam.h}px,0)`;
+            }
+            if (!b.h) continue;
+          } else if (b.flight) {
             const f = b.flight;
             b.x = f.x + b.localX;
             b.y = f.y + b.localY;
           } else {
-            const step = b.born != null && time - b.born < dt ? Math.max(0, time - b.born) * (afterglow ? SKILL_TUNING.afterglowSpeed : 1) : bulletDt;
+            const elapsed = time - b.born < dt ? Math.max(0, time - b.born) * speedFactor : bulletDt;
+            const step = flightStep(b, elapsed);
             const dx = b.vx * step, dy = b.vy * step;
             b.x += dx; b.y += dy;
             if (dx || dy) b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
@@ -681,10 +888,10 @@ export async function runSteamDodge(cs) {
             wordsCut = 0;
             slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();
-            setPlayerMental(cs, cs.dragonCalm ? mental.update(time, hits) : mental.hit(time, hits)); // 龍の煙(M-S7)は蒸らし中の動揺を抑える
+            syncMental(cs.dragonCalm ? mental.update(time, hits) : mental.hit(time, hits)); // 龍の煙(M-S7)は蒸らし中の動揺を抑える
             reactAudience(cs, "miss");
             SE.steamHit();
-            recycleBullet(b); bullets.splice(i, 1); continue;
+            recycleBullet(b); removeAt(bullets, i); continue;
           }
           if (completeBulletGraze(b, hx, hy, hitR, inv)) {
             grazedBullet = b;
@@ -692,12 +899,12 @@ export async function runSteamDodge(cs) {
           }
           if ((b.x + b.w < -60 && b.vx <= 0) || (b.x > W + 60 && b.vx >= 0)
             || (b.y + b.h < -60 && b.vy <= 0) || (b.y > H + 60 && b.vy >= 0)) {
-            recycleBullet(b); bullets.splice(i, 1);
+            recycleBullet(b); removeAt(bullets, i);
           }
         }
-        if (heart.classList.contains?.("shield") !== inv) heart.classList.toggle("shield", inv);
+        if (inv !== shownInv) { shownInv = inv; heart.classList.toggle("shield", inv); }
         const dim = inv && !reduceMotion && Math.floor((time - lastHit) / .16) % 2 === 1;
-        if (heart.classList.contains?.("shield-dim") !== dim) heart.classList.toggle("shield-dim", dim);
+        if (dim !== shownDim) { shownDim = dim; heart.classList.toggle("shield-dim", dim); }
         const earnedGraze = !inv && grazesThisFrame > 0;
         if (earnedGraze) grazes += grazesThisFrame;
         if (earnedGraze || time - rankTick >= .25 || time >= dur) {
@@ -715,17 +922,20 @@ export async function runSteamDodge(cs) {
         }
         if (portrait) {
           // 残り時間の更新をゲージだけに限定し、盤上の全弾にスタイルを再計算させない。
-          if (!portraitTimeFill?.isConnected) portraitTimeFill = box.querySelector(".vtc-dodge-time i");
-          if (portraitTimeFill) portraitTimeFill.style.transform = `scaleX(${Math.max(0, 1 - time / dur).toFixed(3)})`;
+          if (!portraitTimeFill?.isConnected) { portraitTimeFill = box.querySelector(".vtc-dodge-time i"); lastTimeFill = ""; }
+          if (portraitTimeFill) {
+            const fill = Math.max(0, 1 - time / dur).toFixed(3);
+            if (fill !== lastTimeFill) { lastTimeFill = fill; portraitTimeFill.style.transform = `scale3d(${fill}, 1, 1)`; }
+          }
         }
-        clock.update(Math.max(0, Math.ceil((dur - time) * seconds / dur)));
+        const clockSec = Math.max(0, Math.ceil((dur - time) * seconds / dur));
+        if (clockSec !== lastClockSeconds) { lastClockSeconds = clockSec; clock.update(clockSec); }
         const level = mental.update(time, hits);
-        setPlayerMental(cs, level); setData(box, "mental", level);
-        if (MIND_LEVELS.indexOf(level) > MIND_LEVELS.indexOf(peakMind)) peakMind = level;
+        syncMental(level);
         if (level === "clear") clearSeconds += dt;
-        world.draw(time, hx, hy, bullets, warning && (warning.line || time < warning.due) ? warning : null, level, inv ? null : grazeCue, lightEffects);
+        world.draw(time, hx, hy, bullets, warning, level, inv ? null : grazeCue, lightEffects, speedFactor);
         for (let i = transients.length - 1; i >= 0; i--) {
-          if (time >= transients[i].until) { recycleFx(transients[i]); transients.splice(i, 1); }
+          if (time >= transients[i].until) { recycleFx(transients[i]); removeAt(transients, i); }
         }
         if (time >= dur) { gameClock.dispose(); return resolve(); }
         raf = requestAnimationFrame(loop);

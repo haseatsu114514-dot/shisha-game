@@ -440,7 +440,7 @@ export function bgmUrl(key) {
   // 単独の試遊ページは全データを読まない。そこで使う既知の4曲だけ解決する。
   if (["bgm_camel_race", "bgm_ethnic05", "bgm_ethnic08", "bgm_ethnic12"].includes(key))
     return `${ROOT}assets/audio/bgm/${key}.bgm`;
-  if (["bgm_sand_naru", "bgm_sand_noor"].includes(key))
+  if (["bgm_sand_naru", "bgm_sand_noor", "bgm_sand_title", "bgm_camel_title"].includes(key))
     return `${ROOT}assets/audio/bgm/${key}.mp3`;
   return null;
 }

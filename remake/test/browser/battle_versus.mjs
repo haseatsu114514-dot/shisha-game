@@ -20,9 +20,37 @@ async function eventTitle(page, chapter) {
   assert(await event.locator(".vs-crest").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
 }
 
+// 二枚目と同じ顔、名前、所属を、先に全員分の帯へ出す。
+async function closeups(page, count) {
+  const intro = page.locator(".vs-overture");
+  await intro.waitFor({ timeout: 20000 });
+  assert.equal(await intro.locator(".vs-dial").count(), 1);
+  assert.equal(await intro.locator(".vs-word").count(), 1);
+  assert.equal(await intro.locator(".vs-strip").count(), count);
+  if (count === 4) {
+    const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
+      const name = n.querySelector(".vs-id").getBoundingClientRect();
+      const rect = n.getBoundingClientRect();
+      return { height: rect.height, center: (name.top + name.bottom - rect.top - rect.bottom) / 2 };
+    }));
+    assert(bands.every(b => Math.abs(b.height - bands[0].height) < 1 && Math.abs(b.center) < 1),
+      "四人の帯を等分し、名前の中心を帯の中央に揃える");
+  }
+  const details = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => [
+    n.querySelector(".vs-detail").src, n.querySelector(".vs-id b").textContent, n.querySelector(".vs-id span").textContent,
+  ]));
+  assert.deepEqual(details, await page.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => [
+    n.querySelector(".vs-art").src, n.querySelector(".vs-name").textContent, n.querySelector(".vs-shop").textContent,
+  ])));
+  assert(await intro.locator("img").evaluateAll(async imgs => {
+    await Promise.all(imgs.map(img => img.decode()));
+    return imgs.every(img => img.naturalWidth > 0);
+  }));
+}
+
 async function lineup(page, ids) {
   await page.locator(`html[data-vt-interlude] ${vs}`).waitFor({ timeout: 20000 });
-  assert.equal(await page.locator(".vs-event").count(), 0);
+  assert.equal(await page.locator(".vs-event, .vs-overture").count(), 0);
   const players = page.locator(`${vs} .vs-fighter`);
   assert.deepEqual(await players.evaluateAll(nodes => nodes.map(n => n.dataset.id)), ids);
   await page.waitForFunction(() => [...document.querySelectorAll(".battle-vs img")].every(img => img.naturalWidth > 0));
@@ -35,14 +63,20 @@ async function lineup(page, ids) {
     assert.equal(await tag.locator(".vs-shield").count(), 0);
   }
   const panels = await players.evaluateAll(nodes => nodes.map(n => ({
+    name: n.querySelector(".vs-name").textContent.trim(),
+    shop: n.querySelector(".vs-shop").textContent.trim(),
     head: n.querySelector(".vs-head").offsetWidth,
     color: getComputedStyle(n).getPropertyValue("--tint"),
   })));
+  assert(panels.every(p => p.name && p.shop), "全員の名前と所属を表示");
   assert(panels.every(p => p.head > 0 && p.head === panels[0].head && p.color));
   assert.equal(new Set(panels.map(p => p.color)).size, ids.length);
   assert.equal(await players.locator(".store-logo:not(.missing)").count(), ids.filter(id => !["sheikh", "shisha_9000"].includes(id)).length);
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
+  assert.equal(await page.locator(".vs-mark img[alt='VS']").count(), 1);
+  assert.deepEqual(await page.locator(".vs-rig img").evaluateAll(imgs => imgs.map(img => img.src.split("/").pop())),
+    ["served_stand_custom_engraved.webp", "silicone_bowl.webp", "lotos_hagal.webp"]);
 }
 
 // 静止表示で各選手の店名・店章の並びと、名札に重なる範囲のキャンバスを直接調べる。
@@ -61,6 +95,25 @@ async function checkCaptions(page) {
   for (const tag of tags) {
     assert(tag.below, tag.id);
     if (tag.id !== "sheikh") assert(tag.logoBelowLeft, tag.id);
+  }
+  if (tags.length === 4) {
+    const cells = await page.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => {
+      const box = selector => n.querySelector(selector).getBoundingClientRect();
+      const head = box(".vs-head"), caption = box(".vs-caption"), name = box(".vs-name");
+      const band = n.parentElement.querySelector(".vs-mark").getBoundingClientRect();
+      return {
+        x: head.left, y: head.top, center: (caption.left + caption.right) / 2,
+        nameY: name.top, shopY: box(".vs-shop").top,
+        clear: caption.bottom <= band.top || head.top - head.width / 2 >= band.bottom,
+      };
+    }));
+    for (const [i, cell] of cells.entries()) {
+      const peer = cells[i ^ 1];
+      assert(cell.clear && Math.abs(cell.x - cell.center) < 1, tags[i].id);
+      assert(Math.abs(cell.x - cells[i ^ 2].x) < 1, "上下の顔の中心が揃う");
+      assert(["y", "nameY", "shopY"].every(key => Math.abs(cell[key] - peer[key]) < 1),
+        "左右の顔・名前・所属の高さが揃う");
+    }
   }
   const result = await page.locator(".vs-volts").evaluate(canvas => {
     const ctx = canvas.getContext("2d");
@@ -92,6 +145,9 @@ await suite("battle-versus", async check => {
       s.flags._ch1_mid = { naruMatch: true, inviteRead: true, stockDone: true };
       void (await import("./js/chapters/ch1.js")).NIGHT_EVENTS[7].run();
     });
+    await closeups(page, 2);
+    assert.equal(await page.locator(".bench").count(), 0);
+    await page.locator(".vs-overture").waitFor({ state: "detached" });
     await lineup(page, ["hajime", "naru"]);
     assert.equal(await page.locator(".bench").count(), 0);
     await page.touchscreen.tap(100, 250);
@@ -106,6 +162,7 @@ await suite("battle-versus", async check => {
     });
     await page.locator(".ent-card.me.in").waitFor({ timeout: 20000 });
     await eventTitle(page, 1);
+    await closeups(page, 4);
     await page.locator(".vs-event").waitFor({ state: "detached" });
     await lineup(page, ["hajime", "naru", "adam", "minto"]);
     assert.equal(await page.locator(".ent-card").count(), 0);
@@ -136,6 +193,7 @@ await suite("battle-versus", async check => {
         return ids;
       }, chapter);
       await eventTitle(page, chapter);
+      assert.equal(await page.locator(".vs-overture").count(), 0);
       assert.equal(await page.locator(vs).evaluate(n => n.getAnimations({ subtree: true }).length), 0);
       await assertFits(page, ".vs-crest, .vs-venue");
       await page.locator(".vs-event").waitFor({ state: "detached" });
@@ -146,6 +204,25 @@ await suite("battle-versus", async check => {
       assert.equal(await page.locator(vs).count(), 0);
     }
   }, { ...short, reducedMotion: "reduce" });
+
+  // 最も長い店名と店章のない名札を並べた状態でも、中央の台と左右の列が独立する。
+  await check("four-balanced-around-shisha", async page => {
+    const ids = ["hajime", "minto", "sheikh", "kuraudo"];
+    await page.evaluate(async ids => {
+      (await import("./js/core/state.js")).newGame();
+      void (await import("./js/chapters/battle-versus.js")).playBattleVersus(ids, null);
+    }, ids);
+    await lineup(page, ids);
+    await checkCaptions(page);
+    const center = await page.locator(".vs-mark").evaluate(mark => {
+      const band = mark.getBoundingClientRect();
+      const table = mark.querySelector(".vs-rig").getBoundingClientRect();
+      const word = mark.querySelector(".vs-type").getBoundingClientRect();
+      return table.height > 0 && table.top >= band.top && table.bottom <= band.bottom
+        && word.top > table.top && word.bottom <= band.bottom;
+    });
+    assert(center, "シーシャと対戦ロゴを中央の帯に収める");
+  }, { ...tall, reducedMotion: "reduce" });
 
   await check("rival-duels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });

@@ -38,6 +38,7 @@ const wishOf = (s, tableId) => s.guests[at(s, tableId).guestId].order;
 
 test("店舗データ集約: tonari・mukai・dubai が1か所（FLOOR_VENUES）に揃い、舞台・保存フラグ・夜定義が整合する", () => {
   assert.deepEqual([...FLOOR_VENUE_IDS], ["tonari", "mukai", "dubai"]);
+  assert.deepEqual(FLOOR_VENUE_IDS.map(id => floorVenue(id).bgm), ["tonari", "bgm_map", "bgm_dubai"]);
   const validLooks = new Set(["short", "bob", "long", "pony", "bun", "curly", "cap", "hat", "glasses"]);
   for (const id of FLOOR_VENUE_IDS) {
     const v = floorVenue(id);
@@ -189,7 +190,9 @@ test("シャッフルと心得の盤（floorMatch・floorTop・floorRare）が m
     const prevHand = [...s.hand];
     const served = prevHand[2];
     const afterOrder = act(s, { type: "order", tableId: 1, mix: served });
-    assert.deepEqual(afterOrder.hand.filter((_, i) => i !== 2), prevHand.filter((_, i) => i !== 2), `${venue}: 提供した枠だけ入れ替わる`);
+    // 提供した枠は消える（#5373）。残りの枠はそのままの並びで残り、補充はされない
+    assert.deepEqual(afterOrder.hand, prevHand.filter((_, i) => i !== 2), `${venue}: 提供した枠が消え、ほかはそのまま`);
+    assert.equal(afterOrder.hand.length, prevHand.length - 1, `${venue}: 枠は1つ減る`);
     assert.ok(!afterOrder.hand.includes(served));
 
     // floorMatch: 通常注文への初回シャッフル◎率が上がる
@@ -473,3 +476,34 @@ test("本編導線と境界の整合: mukai・ドバイ接続済み、共用ブ�
   assert.doesNotMatch(staffSrc, /floor-shift|tonari-floor/, "共用ブースは必須チェックポイントのまま維持");
 });
 
+test("mukai の営業曲は店番の間だけ。導入と中断後の曲、LOAD 先の曲は保つ", async t => {
+  // ミュート中も実際の再生予約を確認。画面はチュートリアルを終えて営業中に閉じる。
+  globalThis.document = { documentElement: { dataset: { look: "vertical" } } };
+  t.after(() => { delete globalThis.document; });
+  const { config, newGame } = await import("../js/core/state.js");
+  const { playBgm, requestedBgm, stopBgm } = await import("../js/core/audio.js");
+  const { runVenueFloorShift } = await import("../js/daily/floor-shift.js");
+  const beforeMute = config.mute;
+  config.mute = true;
+  t.after(() => { stopBgm(0); config.mute = beforeMute; });
+  for (const [chapter, before, load] of [[3, "tonari", false], [5, null, false], [5, "tonari", true]]) {
+    const owner = newGame();
+    owner.chapter = chapter;
+    playBgm(before);
+    const seen = [];
+    await runVenueFloorShift({
+      venue: "mukai", owner,
+      intro: () => { assert.equal(requestedBgm(), before); return true; },
+      loadView: async () => ({
+        runTonariFloor({ tutorial }) {
+          seen.push(requestedBgm());
+          if (tutorial) return { tutorial: true };
+          if (load) { newGame(); playBgm("title"); }
+          return null;
+        },
+      }),
+    });
+    assert.deepEqual(seen, ["bgm_map", "bgm_map"]);
+    assert.equal(requestedBgm(), load ? "title" : before);
+  }
+});

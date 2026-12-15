@@ -136,7 +136,7 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
 }
 .pick button { width:13cqw; color:var(--accent); background:radial-gradient(circle,#211a2bdd 0 44%,#bb9885 45% 46%,transparent 47%); }
 .pick strong { display:block; font-size:5cqw; letter-spacing:.15em; }
-.record,.best { display:block; color:#ffda8a; font-size:3.4cqw; font-variant-numeric:tabular-nums; }
+.record { display:block; color:#ffda8a; font-size:3.4cqw; font-variant-numeric:tabular-nums; }
 .primary,.card button:not(.sound,.events button,.primary) {
   border:1px solid #a7867c91;
   background:#342937;
@@ -202,6 +202,7 @@ button:active { filter:brightness(1.1); }
   display:inline-grid; place-items:center; width:76%; height:5.8cqh; letter-spacing:.045em;
   background:linear-gradient(90deg,transparent,#201723ed 14% 86%,transparent);
 }
+.banner.stretch span:not(:empty) { width:100%; color:#ffdf90; }
 /* 競り合い。赤い帯が伸びるほどハビーバが前。名前の左右は追い抜いても固定する。 */
 .duel .gap,.duel .chrono { visibility:hidden; }
 .contest {
@@ -237,9 +238,34 @@ button:active { filter:brightness(1.1); }
   @keyframes meet { from { scale:1.2; opacity:.2; } }
   @keyframes clockbeat { 50% { scale:1.1; color:white; } }
 }
-.banner.big, [data-screen=finish] .banner { font:1000 italic 5.6cqh/1 Arial,sans-serif; color:#ffe0bc; }
-.banner.big span:not(:empty),[data-screen=finish] .banner span:not(:empty) {
+.banner.big { font:1000 italic 5.6cqh/1 Arial,sans-serif; color:#ffe0bc; }
+.banner.big span:not(:empty) {
   background:linear-gradient(90deg,transparent,#61263cad 30% 70%,transparent); width:58%;
+}
+/* カメラを遮らず、先着が線を抜けてから勝者と自分の着順を発表する。 */
+.photo,[data-screen=finish] .race > :not(canvas) { display:none; }
+[data-screen=finish] .photo[data-phase=decided] {
+  display:grid; align-items:end; position:absolute; inset:0; pointer-events:none;
+  text-align:center; padding-bottom:max(5cqh,var(--bottom));
+  background:linear-gradient(transparent 63%,#230e25d9 83%,#180e25);
+}
+.decision { width:100%; text-shadow:0 .4cqw 1cqw #311729; }
+.winner {
+  display:flex; justify-content:center; align-items:center; gap:4cqw;
+  letter-spacing:.02em; font-size:10.5cqw; line-height:1.27;
+  color:#ffdb87; text-shadow:0 .7cqw #763628,0 0 6cqw #de62237a;
+}
+.winner b { font-size:7.4cqw; font-style:italic; }
+.winner::before,.winner::after {
+  content:""; width:11cqw; height:5.5cqw; transform:skewX(-18deg);
+  background:conic-gradient(#ffe2a1 25%,transparent 0 50%,#ffe2a1 0 75%,transparent 0) 0 0 / 5.5cqw 5.5cqw;
+}
+.outcome { margin:1.25cqh 0 .45cqh; font-size:5.45cqw; }
+.win .outcome { color:#ffedb7; }
+.difference { font-size:4.25cqw; color:#ffe7d2; }
+@media (prefers-reduced-motion:no-preference) {
+  .photo[data-phase=decided] .decision { animation:announce .22s ease-out; }
+  @keyframes announce { from { opacity:0; scale:1.25; } to { opacity:1; scale:1; } }
 }
 .judge {
   left:auto; right:3.2cqw; top:63%; text-align:right; font:1000 italic 5.2cqw Arial,sans-serif;
@@ -343,7 +369,7 @@ button:active { filter:brightness(1.1); }
 .card .kicker::before,.card .kicker::after { content:""; width:6cqw; height:1.8cqw; background:currentColor;
   clip-path:polygon(0 50%,70% 40%,85% 0,100% 50%,85% 100%,70% 60%); }
 .card .kicker::after { rotate:180deg; }
-.cups,.guide,.result { background:radial-gradient(ellipse at top,#4f3444,#17111f 62%); }
+.cups,.guide { background:radial-gradient(ellipse at top,#4f3444,#17111f 62%); }
 .card .kicker { font-size:3cqw; letter-spacing:.17em; color:var(--accent); }
 h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; }
 .card button { margin:.48cqh auto; width:94%; flex:none; font-size:4.3cqw; }
@@ -354,33 +380,117 @@ h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; 
 .card p { margin:1cqh 0; font-size:3.85cqw; }
 .paused .card { height:74cqh; }
 .card .sound { width:var(--touch); top:18%; right:7%; }
-.result .card,.cups .card { height:min(94cqh,calc(100cqh - var(--top) - var(--bottom))); top:calc(50% + .5 * (var(--top) - var(--bottom))); padding-top:15cqh; }
-.headline,.subline,.choices { display:flex; justify-content:space-between; align-items:center; width:100%; }
-.headline { margin:.9cqh 0 .1cqh; }
-.result h2 { margin:0; font-size:9.2cqw; line-height:1.3; }
-.score { font-size:5.4cqw; color:#f3c6a7; }
-.subline { font-size:3.65cqw; color:#dfcfc8; }
-.best { font-size:3.55cqw; color:var(--mint); }
-.order { width:100%; font-size:4.3cqw; padding:0; margin:2.2cqh 0 1cqh; }
-.order li {
-  display:flex; align-items:center; gap:3.8cqw; padding:1cqh 2.8cqw;
-  border-bottom:1px solid #b7948f3b;
-}
-.order b { color:#c5b6b6; font-size:3.8cqw; }
-.order strong { display:flex; align-items:center; gap:2.2cqw; }
-.order strong::before { content:""; width:1.7cqw; height:1.7cqw; background:var(--cloth); transform:rotate(45deg); }
-.order [data-id=player] { --cloth:#fb9579; background:#703f40; color:#fff4e0; border-radius:1.5cqw; }
-.order [data-id=player] b { color:inherit; }
-.order [data-id=reef] { --cloth:#8babf0; }
-.order [data-id=kamal] { --cloth:#7dc9bd; }
-.order [data-id=sabur] { --cloth:#b294ce; }
-.order span { margin-left:auto; font:700 4.8cqw/1.2 Arial,sans-serif; font-variant-numeric:tabular-nums; }
-.stats { display:flex; justify-content:space-around; width:100%; margin:1cqh 0; padding:.6cqh 0; color:#d8c6c4; font-size:3.6cqw; }
-.stats b { display:block; font-size:4.7cqw; color:#fff1df; }
-.card .advice { min-height:3em; display:grid; place-items:center; margin:.2cqh 0; color:#c7e3db; }
-.card .home.primary { width:100%; }
-.choices { gap:3cqw; }
+.cups .card { height:min(94cqh,calc(100cqh - var(--top) - var(--bottom))); top:calc(50% + .5 * (var(--top) - var(--bottom))); padding-top:15cqh; }
+.choices { display:flex; justify-content:space-between; align-items:center; width:100%; gap:3cqw; }
 .choices button { flex:1; margin:.5cqh 0; }
+
+/* ゴール後は縦画面いっぱいにハビーバと着順を出す。 */
+[data-screen=result] .result {
+  display:grid; isolation:isolate;
+  grid-template-rows:minmax(0,1fr) max(var(--touch),6.8cqh) 30cqh 8cqh auto;
+  background:linear-gradient(145deg,#482331,#201928 58%,#171421);
+  padding-bottom:max(var(--bottom),var(--touch));
+}
+.finish-art {
+  position:relative; isolation:isolate; display:flex; flex-direction:column;
+  align-items:start; justify-content:center; padding:max(var(--top),2cqh) 0 3cqh 6cqw;
+  background:#0e555d;
+}
+.finish-art::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:
+    linear-gradient(95deg,#0e1024bd,transparent 70%),
+    linear-gradient(transparent 47%,#28132126 63%,#1c1425ed),
+    url("./cover.webp") right calc(var(--top) - 21cqw) / 143% auto no-repeat;
+}
+.finish-art::after {
+  content:""; position:absolute; bottom:-.1cqh; left:0; width:100%; height:6cqw;
+  background:linear-gradient(100deg,#f55132,#ffcf6f 58%,#ec5146 90%);
+  clip-path:polygon(0 85%,100% 0,100% 11%,0 100%);
+}
+.result-level { display:flex; align-items:center; gap:2.3cqw; font-size:4.2cqw; text-shadow:0 1px 5px #1b1626; }
+.result-level svg { color:#ffdf9d; width:5.8cqw; height:5.8cqw; }
+.result h2 {
+  --glint:#fffaf0; --metal:#ffdfc4; --shadow:#ae7973;
+  display:flex; align-items:baseline; margin:1.2cqh 0 2.1cqh -1.2cqw;
+  font:900 min(13cqw,6.5cqh)/1 "Suien Gothic", sans-serif;
+  color:var(--glint); transform:skewX(-10deg); filter:drop-shadow(0 .7cqw #6a3140) drop-shadow(0 .8cqw 1.5cqw #291226b0);
+}
+.result[data-rank="1"] h2 { --glint:#ffffd9; --metal:#ffdd62; --shadow:#e57621; }
+.result[data-rank="2"] h2 { --glint:white; --metal:#e1ebff; --shadow:#869ac9; }
+.result[data-rank="3"] h2 { --glint:#fff4dd; --metal:#ffb77a; --shadow:#c36a4d; }
+.result h2 b {
+  display:block; padding:0 1.6cqw; font:1000 min(41cqw,18cqh)/.88 Arial,sans-serif; letter-spacing:-.04em;
+  background:linear-gradient(var(--glint) 5%,var(--metal) 49%,var(--glint) 50%,var(--metal) 52%,var(--shadow) 96%);
+  background-clip:text; color:transparent; -webkit-text-stroke:.4cqw var(--glint);
+}
+.rating { display:flex; align-items:baseline; gap:.8cqw; font-size:4.2cqw; text-shadow:0 .45cqw 1cqw #291428; }
+.rating strong,.score { font:italic 900 min(8.6cqw,4.5cqh)/1 Arial,sans-serif; }
+.rating strong {
+  display:grid; place-items:center; background:#ffcf75; color:#311928; text-shadow:none;
+  min-width:1.45em; padding:.1em .12em .12em 0; margin-right:1.6cqw; clip-path:polygon(17% 0,100% 0,83% 100%,0 100%);
+}
+.result[data-grade=A] .rating strong { background:#ffb695; }
+.result[data-grade=B] .rating strong { background:#b3e3e3; }
+.result[data-grade=C] .rating strong { background:#ded9dd; }
+.rating small {
+  display:none; font-size:3.6cqw; color:#fff3b5; background:#42172add; padding:.4cqw 2.6cqw;
+  clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);
+}
+.new-best .rating small { display:block; margin-left:2cqw; align-self:center; }
+.result-tabs { display:flex; align-items:stretch; margin:0 5.4cqw; border-bottom:1px solid #f2ad7840; }
+.result-tabs button { flex:1; color:#c1adba; font-size:4.3cqw; height:100%; letter-spacing:.06em; }
+.result-tabs [aria-pressed=true] { color:#ffe09e; }
+.result-tabs [aria-pressed=true]::after {
+  content:""; position:absolute; inset:auto 6% 0; height:.8cqw; transform:skewX(-33deg);
+  background:#ffd080; box-shadow:0 -.55cqw 2.5cqw #e3853938;
+}
+.order,.stats {
+  margin:1cqh 5.4cqw 0; padding:0; display:grid; grid-template-rows:repeat(4,1fr);
+  font-size:4.55cqw;
+}
+.order li,.stats div {
+  display:flex; position:relative; align-items:center; gap:2cqw;
+  border-bottom:1px solid #c49d9628; padding:0 2.5cqw;
+}
+.order b { width:5.8cqw; text-align:center; font:italic 900 6.3cqw/1 Arial,sans-serif; color:#d7c3c6; }
+.order li:first-child b { color:#ffcf67; }
+.order canvas {
+  position:static; width:min(14.8cqw,9.3cqh); height:auto;
+  filter:drop-shadow(.25cqw 0 #ffdaa7) drop-shadow(0 -.25cqw #ffdaa7);
+  clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);
+}
+.order strong { display:flex; align-items:center; gap:2cqw; }
+.order small { font-size:3.3cqw; color:#ffcab7; }
+.order [data-id=player]::before {
+  content:""; position:absolute; inset:3% 0; z-index:-1; transform:skewX(-10deg);
+  background:linear-gradient(90deg,#aa303c,#732434 65%,#551f34); border-left:1cqw solid #ff8060;
+}
+.order span,.stats dd { margin-left:auto; font:700 5cqw/1 Arial,sans-serif; font-variant-numeric:tabular-nums; }
+.stats dt { color:#ebd6d1; }
+.stats dd { margin-block:0; }
+.stats .best { color:#ffdc90; }
+.result-note {
+  text-align:center; align-self:center; font-size:4cqw; color:#ffddaf;
+}
+.result-actions { display:flex; padding:0 5cqw; gap:2cqw; }
+.result-actions button { height:max(var(--touch),7.8cqh); margin:0; }
+.result-actions .choices { width:auto; min-width:22cqw; gap:0; }
+.result-actions .choices button { min-width:22cqw; flex-direction:column; gap:.3cqh; color:#ebd6d1; font-size:3.6cqw; }
+.result-actions svg { width:6.2cqw; height:6.2cqw; color:#ffc995; }
+.result-actions .home {
+  flex:1; font-size:4.35cqw; color:#301525; background:linear-gradient(170deg,#ffdf9e,#eea766);
+  clip-path:polygon(6% 0,100% 0,94% 100%,0 100%); box-shadow:inset 0 .5cqw #ffeabd,inset 0 -.7cqw #ab5040;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .result h2 { animation:place .3s ease-out; transform-origin:left bottom; }
+  .result .order li { animation:classified .23s ease-out backwards; }
+  .result .order li:nth-child(2) { animation-delay:.06s; }
+  .result .order li:nth-child(3) { animation-delay:.12s; }
+  .result .order li:nth-child(4) { animation-delay:.18s; }
+  @keyframes place { from { opacity:0; scale:1.3; } }
+  @keyframes classified { from { opacity:0; translate:-8cqw; } }
+}
 .guide .card { height:90cqh; padding-top:13cqh; }
 .guide ::slotted(img) { width:100%; height:17cqh; object-fit:contain; margin:1cqh 0; }
 .guide p { font-size:4cqw; min-height:5em; line-height:1.65; text-align:left; }
@@ -450,9 +560,6 @@ h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; 
   .tip { margin:.85cqh 0; }
   .card button { margin-block:.35cqh; }
   .card p { margin-block:.5cqh; }
-  .order { margin:.9cqh 0; }
-  .order li { padding-block:.66cqh; }
-  .stats { margin:.3cqh 0; }
   .guide .card,.paused .card { height:94cqh; }
   .guide ::slotted(img) { height:14cqh; }
   .events button { height:11.15cqh; padding-block:.3cqh; }

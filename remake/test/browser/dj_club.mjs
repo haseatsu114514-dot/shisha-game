@@ -95,8 +95,11 @@ await suite("dj-club", async check => {
     assert(!(await page.locator(t("dj-set-1")).isDisabled())); assert(await page.locator(t("dj-set-2")).isDisabled()); assert(await page.locator(t("dj-set-3")).isDisabled());
     assert.match(await page.locator(t("dj-set-2")).innerText(), /初級クリア（SET 1を B 以上）で開く/);
     // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。記録の一行に上級クリアの火種
-    assert.deepEqual(await page.locator('[data-test^="dj-set-"]').evaluateAll(nodes => nodes.map(node => node.querySelector("b").textContent)),
-      ["初級｜SET 1　ズレなし", "中級｜SET 2　たまにズレる", "上級｜SET 3　ときどきズレる"]);
+    const sets = page.locator('[data-test^="dj-set-"]');
+    assert.deepEqual(await sets.locator("b").allTextContents(),
+      ["初級｜SET 1　House / Disco", "中級｜SET 2　Techno / Trance", "上級｜SET 3　Synthwave / Breaks"]);
+    assert.deepEqual(await sets.locator("small").evaluateAll(nodes => nodes.map(node => node.textContent.split("　")[0])),
+      ["3曲・ズレなし", "4曲・たまにズレる", "5曲・ときどきズレる"]);
     assert.equal(await page.locator(t("dj-tiers")).innerText(), "初級— 中級— 上級— · 上級クリアで火種1");
     const after = await page.evaluate(async () => {
       const dj = await import("./js/minigames/dj.js"), p = await import("./js/chapters/ch3-progress.js");
@@ -169,6 +172,42 @@ await suite("dj-club", async check => {
     await page.locator(t("dj-club-back")).click();
     await page.waitForFunction(() => window.__djVisitDone === false);
   }, phone);
+
+  await check("summer-festival-shares-set-1", async page => {
+    await seedNight(page);
+    await page.evaluate(async () => {
+      const club = await import("./js/daily/dj-club.js");
+      window.__remake.state.flags._club_yoru_first_done = true;
+      window.__djVisit = club.visitDjClub();
+    });
+    await readUntil(page, t("dj-club-menu"));
+    const guest = page.locator(t("dj-festival"));
+    assert.match(await guest.innerText(), /初級｜夏フェス.*EDM \/ House[\s\S]*記録・クリアはSET 1と共通/);
+    assert(await page.locator(t("dj-set-2")).isDisabled());
+    await guest.tap();
+    const frame = await djFrame(page);
+    assert.equal(new URL(frame.url()).searchParams.get("party"), "festival");
+    const s = await snap(frame);
+    assert.equal(s.set, 0);
+    assert.equal(s.party, "夏フェス");
+    assert.deepEqual(s.tracks, ["coastLight", "highWire"]);
+    assert(await frame.locator("#change-course").isHidden(), "only the club can change the course");
+    await frame.locator("#title-library").tap();
+    assert.deepEqual(await frame.locator("#library-grid [data-track]").evaluateAll(nodes => nodes.map(n => n.dataset.track).sort()),
+      ["coastLight", "funkyHouse", "glassCanal", "highWire", "housecopter", "prismRush", "sewerNightclub"]);
+    await frame.locator("#library-back").tap();
+    await frame.evaluate(() => window.parent.postMessage({ type: "dj-result", set: 1, rank: "B", total: 67, floor: 76 }, location.origin));
+    await page.waitForFunction(() => window.__remake.state.dj?.sets[1].plays === 1);
+    await frame.locator("#title-exit").tap();
+    await page.locator(t("dj-frame")).waitFor({ state: "detached" });
+    await page.locator(t("dj-club-menu")).waitFor();
+    assert.match(await page.locator(t("dj-set-1")).innerText(), /自己ベスト B・67点 · 1回/);
+    assert(await page.locator(t("dj-set-2")).isEnabled());
+    assert(await page.locator(t("dj-set-3")).isDisabled());
+    assert.deepEqual(Object.keys((await get(page)).dj.sets), ["1", "2", "3"]);
+    await page.locator(t("dj-club-back")).tap();
+    assert.equal(await page.evaluate(() => window.__djVisit), false);
+  }, { ...phone, viewport: { width: 320, height: 568 } });
 
   // 本編の入口（DJS11）: 夜の自由時間のカード → 東京の地図 → 地下の店 → 出会い → メニュー → 戻ると同じ自由時間のカード。
   await check("from-the-tokyo-map-at-night", async page => {

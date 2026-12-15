@@ -19,7 +19,10 @@
       "role": "案内と、旅人オル",
       "color": "#dab978",
       "costumeRole": "oru",
-      "costumeSpeaker": "旅人オル"
+      "costumeSpeaker": "旅人オル",
+      "extraCostumes": {
+        "漁師の女親方": "fisher"
+      }
     },
     {
       "id": "hajime",
@@ -27,7 +30,7 @@
       "role": "{pc}／見習い店番",
       "color": "#89bbc4",
       "ability": "ひらめき",
-      "abilityText": "判定後、サイコロ1個を一度だけ振り直す",
+      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
       "abilityType": "reroll",
       "sheet": {
         "name": "フィン",
@@ -1890,7 +1893,7 @@
           "speaker": "hiyori",
           "role": "GM／場面",
           "face": "smile",
-          "text": "漁師の親方まで身を乗り出して、その鳥の歩き方を真似した"
+          "text": "漁師の女親方まで身を乗り出して、その鳥の歩き方を真似した"
         },
         {
           "speaker": "hajime",
@@ -2964,9 +2967,9 @@
         },
         {
           "speaker": "hiyori",
-          "role": "漁師の親方",
+          "role": "漁師の女親方",
           "face": "smile",
-          "text": "一杯だけだ！ あ、五人いるから、一杯ずつな！"
+          "text": "一杯だけ頼むよ！ あ、五人いるから一杯ずつね！"
         },
         {
           "speaker": "hiyori",
@@ -3002,9 +3005,9 @@
         },
         {
           "speaker": "hiyori",
-          "role": "漁師の親方",
+          "role": "漁師の女親方",
           "face": "smile",
-          "text": "おう、奥か。いい席じゃねえか"
+          "text": "奥の卓かい？ いい席じゃないか"
         }
       ]
     },
@@ -3042,9 +3045,9 @@
         },
         {
           "speaker": "hiyori",
-          "role": "漁師の親方",
+          "role": "漁師の女親方",
           "face": "smile",
-          "text": "なんだ、いい雰囲気じゃねえか"
+          "text": "おや、いい雰囲気だねえ"
         }
       ]
     },
@@ -3062,9 +3065,9 @@
         },
         {
           "speaker": "hiyori",
-          "role": "漁師の親方",
+          "role": "漁師の女親方",
           "face": "smile",
-          "text": "いい店だな、ここは。また来るぜ"
+          "text": "いい店だね、ここは。また来るよ"
         },
         {
           "speaker": "hajime",
@@ -3108,9 +3111,9 @@
         },
         {
           "speaker": "hiyori",
-          "role": "漁師の親方",
+          "role": "漁師の女親方",
           "face": "smile",
-          "text": "悪いな、俺が先に詰めるよ"
+          "text": "ごめんよ、あたしが奥へ詰めるから"
         }
       ]
     },
@@ -3188,9 +3191,9 @@
         },
         {
           "speaker": "hiyori",
-          "role": "漁師の親方",
+          "role": "漁師の女親方",
           "face": "surprise",
-          "text": "紅茶か。荒波の話には上品すぎるな、……おかわり！"
+          "text": "紅茶かい？ 荒波の話には上品すぎるね、……おかわり！"
         },
         {
           "speaker": "hiyori",
@@ -3376,7 +3379,7 @@
   },
   "fallbackEnding": "discovery",
   "rules": {
-    "exploreLimit": 6,
+    "exploreLimit": 3,
     "pressureMax": 3,
     "initialPressure": 0,
     "inspectionPressure": 0,
@@ -3415,7 +3418,7 @@
     "serveDescription": "旅人に添える、最初の言葉を選ぶ。",
     "hypothesisTitle": "旅人の「普通」は、どんな時間？",
     "arrivalRole": "旅人オル／物語",
-    "exploreIdle": "気になる場所を調べよう。仲間に相談してもいいよ",
+    "exploreIdle": "気になる場所を三箇所調べよう。仲間に相談してもいいよ",
     "listenIdle": "まずは旅人の言葉を待ってみよう。サイコロは二つ",
     "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
     "serveIdle": "声のかけ方を選んだら、旅人を案内しよう",
@@ -3436,7 +3439,7 @@
       "explore": {
         "kicker": "03 / 店内を調べる",
         "title": "旅人の「普通」を探す",
-        "description": "気になる場所を調査。3つ以上の手がかりから、みんなで仮説を立てよう。",
+        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、みんなで仮説を立てよう。",
         "button": "仮説を話す"
       },
       "twist": {
@@ -3463,7 +3466,7 @@
         "description": "みんなで考えた一台と、過ごす時間。どんな「普通」になっただろう。"
       }
     },
-    "help": "旅人に二つ質問できます。最初の判定に成功すると三つに増えます。店内で三つ以上の手がかりを見つけて仮説を立て、来客に応じたあと、香り・席・声のかけ方を選びます。探索・相談・メモの再読に回数制限はありません。",
+    "help": "旅人に二つ質問できます。最初の判定に成功すると三つに増えます。店内で三つの手がかりを見つけて仮説を立て、来客に応じたあと、香り・席・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
     "exitText": "この卓はここで終わります。遊び直すと、オルがこの店に来た理由が変わることがあります。",
     "endingKicker": "この晩の結末",
     "stats": {

@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-14 14:05 UTC",
+ "generated": "2026-12-14 22:49 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -3128,18 +3128,22 @@
   ]
  },
  "bgm": [
+  "bgm_afterlight.mp3",
   "bgm_aftermath.bgm",
   "bgm_axe.bgm",
   "bgm_camel_race.bgm",
+  "bgm_camel_title.mp3",
   "bgm_ch5_duel.mp3",
   "bgm_cold_open.mp3",
   "bgm_continue_urgent.mp3",
+  "bgm_detour.mp3",
   "bgm_dubai.mp3",
   "bgm_ending.mp3",
   "bgm_ethnic05.bgm",
   "bgm_ethnic08.bgm",
   "bgm_ethnic12.bgm",
   "bgm_judging.bgm",
+  "bgm_last_row.mp3",
   "bgm_map.mp3",
   "bgm_purikura.bgm",
   "bgm_purikura_b.bgm",
@@ -3148,7 +3152,9 @@
   "bgm_rival_shop.mp3",
   "bgm_sand_naru.mp3",
   "bgm_sand_noor.mp3",
+  "bgm_sand_title.mp3",
   "bgm_smoke_lab.mp3",
+  "bgm_standby.mp3",
   "bgm_taste_distant.bgm",
   "bgm_tetsuko_bond.mp3",
   "bgm_tetsuko_rare.mp3",
@@ -3167,6 +3173,7 @@
   "bgm_trpg_shark.mp3",
   "bgm_trpg_space.mp3",
   "bgm_trpg_stage.mp3",
+  "bgm_window.mp3",
   "bgm_world_stage.mp3",
   "bgm_yuzugaya.mp3",
   "kansetsu_shomei_to_black_coffee.bgm",

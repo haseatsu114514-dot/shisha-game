@@ -63,12 +63,12 @@ function joint(ax, ay, bx, by, first, second, side) {
   return [ax + along * x + across * y, ay + along * y - across * x];
 }
 
-function paint(width, height, draw) {
+function paint(width, height, draw, density = 2) {
   const sheet = document.createElement("canvas");
-  sheet.width = width * 2;
-  sheet.height = height * 2;
+  sheet.width = width * density;
+  sheet.height = height * density;
   const c = sheet.getContext("2d");
-  c.scale(2, 2);
+  c.scale(density, density);
   c.lineJoin = c.lineCap = "round";
   const path = (d, color, stroke, w = 1.8) => {
     const p = new Path2D(d);
@@ -192,6 +192,18 @@ export function createCamel(index = 0) {
   }
   const neck = paint(120, 126, (p) => drawNeck(p, true));
   const panting = paint(120, 126, (p) => drawNeck(p, false));
+  // ゴールの寄りでだけ高解像度の顔を使う。疲労で首が下がっても線を見据える。
+  let closeUp;
+  function finishFace(p) {
+    drawNeck(p, false);
+    p("M67 21 Q76 27 82 22 C80 32 70 32 67 21Z", "#fffcdf", ink, 1.6);
+    p("M74 24 Q80 25 81 23 C80 31 74 30 74 24Z", ink);
+    p("M77 25L78 25", null, "white", 1.4);
+    p("M66 17L78 21L81 19", null, ink, 2.2);
+    p("M97 26 Q103 21 107 27 Q102 29 97 26Z", ink);
+    p("M96 31 Q103 34 111 30 L109 34 Q101 37 96 31Z", ink);
+    p("M99 32L108 32", null, "#fffbec", 1.2);
+  }
   const jaw = paint(19, 18, (p) => {
     p("M1 3L17 1Q13 5 16 11Q15 17 8 16L2 11Z", fur, ink, 2);
     p("M1 3Q9 5 17 1L16 11L6 12Z", ink);
@@ -207,7 +219,7 @@ export function createCamel(index = 0) {
   });
 
   // 顔と首にだけ疲れを反映する。息を吐くと口が開き、まぶたが重くなる。
-  function expression(c, tired, breath, t) {
+  function expression(c, tired, breath) {
     const lid = tired * (0.8 + breath * 0.2);
     const air = tired * (0.5 + breath * 0.5);
     c.save();
@@ -242,10 +254,18 @@ export function createCamel(index = 0) {
       c.globalAlpha = opacity * (2 * tired - 1) * breath;
       c.drawImage(puff, 114 + 6 * breath, 30, 25, 18);
     }
+    c.restore();
+  }
+
+  function perspire(c, tired, t, atNose) {
+    c.save();
+    c.translate(-6, -82);
+    const opacity = c.globalAlpha;
     // 一粒は首を伝い、残りは走る向きと逆に飛ぶ。遠景の透明度を引き継ぐ。
     const trail = (t * 0.92 + index * 0.39) % 1;
     c.globalAlpha = opacity * Math.min(1, 2 * tired, 10 * trail, 10 * (1 - trail));
-    c.drawImage(sweat, 46 - 13 * trail, 39 + 18 * trail, 14, 19);
+    const size = atNose ? 0.54 : 1;
+    c.drawImage(sweat, 46 - 13 * trail, 39 + 18 * trail, 14 * size, 19 * size);
     for (let i = 0; i < 2; i++) {
       const age = (t * 1.5 + index * 0.28 + i * 0.5) % 1;
       const amount = Math.max(0, 2 * tired - i * 0.95);
@@ -254,6 +274,7 @@ export function createCamel(index = 0) {
       c.globalAlpha = opacity * Math.min(1, amount) * Math.sin(age * Math.PI);
       c.translate(49 - 41 * age, 20 - 50 * age * (1 - age) + i * 14);
       c.rotate(2.15 - 1.25 * age);
+      c.scale(size, size);
       c.drawImage(sweat, -7, -10, 14, 20);
       c.restore();
     }
@@ -361,7 +382,7 @@ export function createCamel(index = 0) {
     }
   }
 
-  return (c, x, ground, scale, meters, speed, t, boost, voice, stamina = 100) => {
+  return (c, x, ground, scale, meters, speed, t, boost, voice, stamina = 100, atNose = false) => {
     const phase = meters / STRIDE + index * 0.28;
     const motion = Math.min(1, speed / 13);
     const a = phase * TAU;
@@ -369,9 +390,34 @@ export function createCamel(index = 0) {
       motion * (3.3 * Math.cos(2 * a - 1.32) + 2.4 * Math.cos(a - 2.01)) +
       (1 - motion) * Math.sin(t * 3 + index) * 1.1;
     const pitch = 0.076 * motion * Math.sin(a - 2.14);
+    const spent = Math.min(1, Math.max(0, (80 - stamina) / 75));
+    const tired = spent * spent * (3 - 2 * spent);
+    const breath = tired ? 0.5 + 0.5 * Math.sin(11 * t + 2 * index) : 0;
+    const lift = -pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09;
+    const nod = lift + tired * (0.18 + 0.1 * breath);
+    // 首を下げた分だけ引き、着差を示す鼻先 (106, -51) の水平位置を保つ。
+    const cos = Math.cos(nod),
+      sin = Math.sin(nod);
+    let reach = 1;
+    if (tired) {
+      // 胴の傾き pitch で縦の変位も画面上の横位置に影響する。
+      const noseX = 106 * Math.cos(lift + pitch) + 51 * Math.sin(lift + pitch);
+      const loweredY = 106 * sin - 51 * cos;
+      reach = (noseX + loweredY * Math.sin(pitch)) / ((106 * cos + 51 * sin) * Math.cos(pitch));
+    }
     c.save();
     c.translate(x, ground);
     c.scale(scale, scale);
+    // 写真判定では足元の代わりに鼻先を固定。首振りや疲労で着差が逆転して見えないようにする。
+    if (atNose) {
+      // アップでは輪郭線の先端まで含める。
+      const dx = 30 + reach * (107 * cos + 54 * sin);
+      const dy = -3 + 107 * sin - 54 * cos;
+      c.translate(
+        18 - dx * Math.cos(pitch) + dy * Math.sin(pitch),
+        103 - rise - dx * Math.sin(pitch) - dy * Math.cos(pitch),
+      );
+    }
     c.translate(-128, -188);
     c.lineCap = c.lineJoin = "round";
     // 蹴り出しを後脚から前脚へ、左右で少しずつずらす。
@@ -404,25 +450,14 @@ export function createCamel(index = 0) {
     c.drawImage(body, 0, 0, 184, 130);
     c.save();
     c.translate(140, 82);
-    const spent = Math.min(1, Math.max(0, (80 - stamina) / 75));
-    const tired = spent * spent * (3 - 2 * spent);
-    const breath = tired ? 0.5 + 0.5 * Math.sin(11 * t + 2 * index) : 0;
-    const lift = -pitch + 0.065 * motion * Math.sin(a + 0.9) + (boost ? 0.055 : 0) - voice * 0.09;
-    const nod = lift + tired * (0.18 + 0.1 * breath);
-    // 首を下げた分だけ引き、着差を示す鼻先 (106, -51) の水平位置を保つ。
-    const cos = Math.cos(nod),
-      sin = Math.sin(nod);
-    let reach = 1;
-    if (tired) {
-      // 胴の傾き pitch で縦の変位も画面上の横位置に影響する。
-      const noseX = 106 * Math.cos(lift + pitch) + 51 * Math.sin(lift + pitch);
-      const loweredY = 106 * sin - 51 * cos;
-      reach = (noseX + loweredY * Math.sin(pitch)) / ((106 * cos + 51 * sin) * Math.cos(pitch));
-      c.scale(reach, 1);
-    }
+    if (tired) c.scale(reach, 1);
     c.rotate(nod);
-    c.drawImage(tired ? panting : neck, -6, -82, 120, 126);
-    if (tired) expression(c, tired, breath, t);
+    if (atNose) closeUp ??= paint(120, 126, finishFace, 6);
+    c.drawImage(atNose ? closeUp : tired ? panting : neck, -6, -82, 120, 126);
+    if (tired) {
+      if (!atNose) expression(c, tired, breath);
+      perspire(c, tired, t, atNose);
+    }
     c.beginPath();
     c.moveTo(63, -48);
     // 首を振っても手綱の根元は騎手の固定具 (120, 36) から離さない。

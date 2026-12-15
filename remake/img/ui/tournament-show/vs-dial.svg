@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" fill="none" stroke="#251527">
+  <!-- 四方に煙の渦と水泡を彫った盤。盤面は透かし、背面の露光で白を出す。 -->
+  <defs>
+    <g id="dial">
+      <circle r="308" stroke-width="6"/>
+      <circle r="318" stroke-width="2"/>
+      <circle r="346" stroke-width="40" stroke-dasharray="22 5.1748"/>
+      <circle r="383" stroke-width="2"/>
+      <circle r="390" stroke-width="5"/>
+      <circle r="415" stroke-width="18" stroke-dasharray="2 8.865"/>
+      <circle r="440" stroke-width="2"/>
+      <circle r="458" stroke-width="27" stroke-dasharray="69 20.93" opacity=".6"/>
+      <circle r="486" stroke-width="5"/>
+    </g>
+    <g id="bubble">
+      <circle r="15" stroke-width="4"/>
+      <path d="M-9 2Q-9-8 1-9" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="quarter" stroke-linecap="round">
+      <path d="M-97-273A290 290 0 0 1 97-273M-80-269A281 281 0 0 1 80-269" stroke-width="3"/>
+      <path d="M-58-270Q-105-243-73-198C-16-122 69-191 38-230C13-261-43-230-21-201
+        Q-12-190 2-199Q-17-193-14-215C-12-231 25-235 28-210
+        C32-178-26-162-60-206Q-87-244-58-270Z" fill="#251527"/>
+      <path d="M-70-267C-159-164 34-94 65-185C87-253-3-286-35-235" stroke-width="3"/>
+      <path d="M-85-207C-74-133 48-163 51-93C54-48-21-41-26-81
+        C-30-107 6-116 9-93Q3-107-10-96C-35-66 40-45 42-94
+        C44-147-86-127-85-207Z" fill="#251527"/>
+      <path d="M-50-147C-21-136 26-140 34-102M62-164C27-119-39-140-46-91" stroke-width="3"/>
+      <use href="#bubble" x="84" y="-234"/>
+      <use href="#bubble" x="-106" y="-162"/>
+      <use href="#bubble" transform="translate(79 -129) scale(.6)"/>
+      <use href="#bubble" transform="translate(-72 -126) scale(.48)"/>
+      <circle cx="102" cy="-200" r="5" fill="#251527"/>
+      <circle cx="-98" cy="-193" r="4" fill="#251527"/>
+      <path d="M92-153L150-246" stroke-dasharray="2 10" stroke-width="5"/>
+    </g>
+  </defs>
+  <use href="#dial"/>
+  <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+  <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+  <circle r="38" stroke-width="8"/><circle r="28" stroke-width="3"/>
+  <use href="#bubble"/>
+</svg>

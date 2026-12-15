@@ -8,7 +8,7 @@ import { bgUrl } from "../core/data.js";
 import { toast } from "../core/ui.js";
 import { state, config } from "../core/state.js";
 import { addMoney, addStamina, step, currentCondition, affinityLevel } from "../core/stats.js";
-import { playBgm } from "../core/audio.js";
+import { playBgm, requestedBgm } from "../core/audio.js";
 import { isRainy } from "./weather.js";
 import { dirhamText } from "../chapters/ch4-dubai-local.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
@@ -53,6 +53,7 @@ export async function runVenueFloorShift({
   const current = () => state === owner && !controller.signal.aborted;
   const startStamina = owner.stamina;
   const startSlot = owner.slot;
+  let previousBgm; // undefined は営業開始前、null は元の場面が無音。
   let completed = false;
   try {
     if (intro) {
@@ -94,6 +95,7 @@ export async function runVenueFloorShift({
     const isNight = night ?? (isDusk ? false : owner.slot >= 1);
     const dayArt = art ?? bgUrl(v.bg.day, isNight ? "night" : "day");
     const nightArt = artNight ?? (isDusk ? bgUrl(v.bg.night, "night") : null);
+    if (v.id === "mukai") previousBgm = requestedBgm();
     if (v.bgm) playBgm(v.bgm);
 
     let view = null;
@@ -163,6 +165,10 @@ export async function runVenueFloorShift({
     completed = true;
     return { result, pay, allowances: detail };
   } finally {
+    // 第3・5章の東京。営業曲を次の会話へ持ち越さず、LOAD先の曲も上書きしない。
+    if (previousBgm !== undefined && state === owner && requestedBgm() === v.bgm) {
+      playBgm(previousBgm, { resumeFading: true });
+    }
     if (!completed && state === owner) {
       addStamina(startStamina - owner.stamina);
       owner.slot = startSlot;

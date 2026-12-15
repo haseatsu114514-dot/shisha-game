@@ -29,7 +29,12 @@ for (const scenario of [...activeStories, ...archivedStories]) {
   assert.ok(TRPG_THEME_BGM[theme], scenario.id + "（" + theme + "）の BGM が未割り当て");
 }
 assert.deepEqual([...themes].sort(), Object.keys(TRPG_THEME_BGM).sort(), "使われていないテーマの割り当てを残さない");
-for (const key of new Set([...Object.values(TRPG_THEME_BGM), TRPG_SHELF_BGM])) {
+// 古城の旧曲は退役後も音源と出典を保存し、現役曲と同じ照合を行う。
+const retainedBgm = "bgm_trpg_castle";
+assert.equal(TRPG_THEME_BGM[activeStories.find(s => s.id === "moonflower-encore").presentation.theme], "bgm_trpg_stage");
+assert.ok(!Object.values(TRPG_THEME_BGM).includes(retainedBgm));
+const bgmKeys = new Set([...Object.values(TRPG_THEME_BGM), TRPG_SHELF_BGM, retainedBgm]);
+for (const key of bgmKeys) {
   const file = [key + ".bgm", key + ".mp3"].find(name => manifest.bgm.includes(name));
   assert.ok(file, key + " が manifest.bgm に無い");
   const size = (await stat(new URL("assets/audio/bgm/" + file, root))).size;
@@ -56,16 +61,16 @@ for (const kind of ["roll" in TRPG_SE ? "roll" : "shake", "land", "rethrow", "su
   assert.ok(TRPG_SE[kind]?.length, kind + " の録音が無い");
 }
 
-// 3) 出典はすべて CC0。記録したゲーム用ファイルは割り当て済みのものだけ。
+// 3) 出典はすべて CC0。記録したゲーム用ファイルは割り当て済みのものと古城の旧曲だけ。
 assert.equal(sources.license, "CC0-1.0");
 for (const original of sources.originals) {
   assert.equal(original.license, "CC0-1.0", original.id);
   assert.match(original.source_url, /^https:\/\/opengameart\.org\/content\//, original.id);
   assert.match(original.sha256, /^[0-9a-f]{64}$/, original.id);
 }
-const used = new Set([...seFiles.map(n => "assets/audio/se/trpg/" + n),
-  ...Object.values(TRPG_THEME_BGM).filter(k => k.startsWith("bgm_trpg_")).map(k => "assets/audio/bgm/" + k + ".mp3")]);
-assert.deepEqual([...recorded.keys()].sort(), [...used].sort(), "game_files.json と割り当てが一致しない");
+const expected = new Set([...seFiles.map(n => "assets/audio/se/trpg/" + n),
+  ...[...bgmKeys].filter(k => k.startsWith("bgm_trpg_")).map(k => "assets/audio/bgm/" + k + ".mp3")]);
+assert.deepEqual([...recorded.keys()].sort(), [...expected].sort(), "game_files.json と割り当て・保管曲が一致しない");
 console.log("trpg audio cues ok:", seFiles.length, "SE,", new Set(Object.values(TRPG_THEME_BGM)).size, "BGM");
 
 // 4) オーナー判断（2026-11-10「クレジットは載せる」）: 新しいBGMの曲名・作者と Kenney の効果音をスタッフロールに載せる。

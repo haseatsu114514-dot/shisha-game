@@ -492,6 +492,7 @@
     },
     {
       "dialogue_id": "ch4_story_sumi_call",
+      "metadata": { "bgm": "bgm_window" },
       "comment": "DAY7の夜。tonariで留守番中のスミさんとのビデオ通話（日本は夜中の一時）。スミさんの過去（ドバイの路地裏の店・シェイク）には触れない。第4章ドバイの本筋の夜（SPC27・2026-11-15 オーナー「本筋の補充」で採用）。ch4-progress.js の CH4_STORY_NIGHTS の日以降の夜に、前のものから一つずつ読む（ch4-dubai-daily.js）。好感度・能力・お金は付けない。 VOL21（2026-11-27）: 宿で見た十五年前の記録（ch4_arrival_inn）を、はじめが心の中で聞きかけてやめる。スミさんは触れない。この電話は断れるので、帰国後の ch4_sumi_return は電話を前提にせず記録の話をする。",
       "lines": [
         {
@@ -984,6 +985,7 @@
     },
     {
       "dialogue_id": "ch4_story_yosegaki",
+      "metadata": { "bgm": "bgm_window" },
       "comment": "DAY11の夜。tonariの常連さんたちの色紙の写真が、スミさんから届く。鉄仮面さんは「二十分」だけ（ch4_sumi_training の二十分の休憩）。スミさんの「飯」は第3章の出発の朝（ch3_train_departure）と同じ一言。スミさんの過去（ドバイの路地裏の店・シェイク）には触れない。他の選手・審査員の名前を出さない。第4章ドバイの本筋の夜（SPC27 の続き・RLS09 本編・大会を第1章の量に）。ch4-progress.js の CH4_STORY_NIGHTS の日以降の夜に、前のものから一つずつ読む（ch4-dubai-daily.js）。好感度・能力・お金は付けない。",
       "lines": [
         {
@@ -1064,6 +1066,7 @@
     },
     {
       "dialogue_id": "ch4_story_bench",
+      "metadata": { "bgm": "bgm_window" },
       "comment": "DAY12の夜（VOL21 第2弾・2026-11-27 オーナー「公式の物差しで足りない章を足す」）。宿の夜番のおじさん（old_man・単発の話者）に、現地の客として一台を作り直す。話しながら吸う人なので、話の切れ目（お茶をすする間）に炭を寄せる。ノートの「いつ？」に一行足す（ch4_strategy の注記。ch4_stranger_second の前後どちらでも通る文）。第4章ドバイの本筋の夜（SPC27）の最後。ch4-progress.js の CH4_STORY_NIGHTS の日以降の夜に、前のものから一つずつ読む。DAY12に届かなかった保存では読まない。他の選手・審査員の名前は出さない。好感度・能力・お金は付けない。",
       "lines": [
         {

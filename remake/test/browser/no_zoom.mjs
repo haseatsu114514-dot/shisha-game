@@ -39,14 +39,14 @@ await suite("no-zoom-and-landscape-only", async check => {
     assert.deepEqual((await taps(page, [500, 100, 100])).prevented, [false, true, false]);
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 
-  await check("dblclick-is-cancelled-but-pinch-gestures-pass", async page => {
+  await check("dblclick-and-pinch-gestures-are-cancelled", async page => {
     await armNoZoom(page);
     const result = await page.evaluate(() => {
       const fire = type => { const e = new Event(type, { bubbles: true, cancelable: true }); document.body.dispatchEvent(e); return e.defaultPrevented; };
       return [fire("gesturestart"), fire("gesturechange"), fire("gestureend"), fire("dblclick")];
     });
-    // ピンチ拡大は禁止しない: gesture 系は止めず、dblclick だけ止める。
-    assert.deepEqual(result, [false, false, false, true]);
+    // 案A（#5383, 2026-12-14 オーナー決定）: ピンチ拡大も止める。gesturestart/gesturechange と dblclick を止め、gestureend は対象外。
+    assert.deepEqual(result, [true, true, false, true]);
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 
   await check("css-keeps-scroll-and-viewport-allows-pinch", async page => {

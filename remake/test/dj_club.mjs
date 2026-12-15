@@ -18,7 +18,7 @@ const msg = (set, rank, total, floor = 80) => ({ type: "dj-result", set, rank, t
 
 check("sets mirror the preview's SET list; ranks S > A > B > C", () => {
   assert.deepEqual(dj.DJ_SETS.map(s => [s.id, s.name]), [[1, "SET 1"], [2, "SET 2"], [3, "SET 3"]]);
-  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 4]);
+  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 5]);
   assert.deepEqual(dj.DJ_RANKS, ["C", "B", "A", "S"]);
 });
 check("readDjResult accepts only well-formed results for the requested set", () => {
@@ -227,6 +227,16 @@ check("djUrl passes the set, embed flag and the game's mute / BGM volume", () =>
   assert.ok(url.pathname.endsWith("/remake/previews/dj/index.html"));
   assert.deepEqual([url.searchParams.get("set"), url.searchParams.get("embed"), url.searchParams.get("mute"), url.searchParams.get("vol")], ["2", "1", "1", "1"]);
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("mute"), null);
+});
+check("club courses keep the three save slots and only offer the festival on SET 1", () => {
+  assert.deepEqual(dj.DJ_COURSES.map(c => [c.id, c.tracks, c.party.genres]), [
+    [1, 3, ["House", "Disco"]], [1, 3, ["EDM", "House"]],
+    [2, 4, ["Techno", "Trance"]], [3, 5, ["Synthwave", "Breaks"]],
+  ]);
+  const requested = (set, party) => new URL(dj.djUrl(set, { party })).searchParams.get("party");
+  assert.equal(requested(1, "festival"), "festival");
+  assert.equal(requested(1, "unknown"), null);
+  for (const id of [2, 3]) assert.equal(requested(id, "festival"), null);
 });
 check("djUrl passes the player's best total for the set only when there is one (DJF07)", () => {
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("best"), null);

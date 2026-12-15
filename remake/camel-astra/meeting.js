@@ -138,20 +138,20 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
       const before = records.get(cup);
       const newBest = before != null && total > before;
       records.set(cup, Math.max(before ?? 0, total));
-      if (newBest) $(".best").dataset.test = "camel-new-best";
-      else delete $(".best").dataset.test;
-      $(".best").textContent = newBest ? "自己ベスト更新" : "ベスト " + records.get(cup) + " 点";
+      if (newBest) $(".rating small").dataset.test = "camel-new-best";
+      else delete $(".rating small").dataset.test;
+      $(".result").classList.toggle("new-best", newBest);
+      $(".best").textContent = records.get(cup) + " 点";
       if (camelCupQualified(run)) {
-        if (cup === "rookie") open.add("standard");
-        if (cup === "standard") open.add("expert");
         if (camelExpert(run)) return "上級クリア　称号「砂漠の名調教師」";
-        if (camelMastered(run)) return "中級認定　上級大会に出走できます。";
-        if (cup === "standard") return "中級クリア　上級大会に出走できます。";
-        if (cup === "rookie") return "初級クリア　標準大会に出走できます。";
-        return "上級クリア！";
+        if (cup === "expert") return "上級クリア";
+        const next = cup === "rookie" ? "standard" : "expert";
+        const unlocked = !open.has(next);
+        open.add(next);
+        const badge = cup === "rookie" ? "初級クリア" : camelMastered(run) ? "中級認定" : "中級クリア";
+        return unlocked ? badge + "　" + CAMEL_CUPS.find((c) => c.id === next).name + "解放" : badge;
       }
-      if (cup !== "practice") return "３位以内で大会クリア。終盤にムチを残そう。";
-      return "入門大会に挑戦できます。";
+      return "";
     },
   };
 }

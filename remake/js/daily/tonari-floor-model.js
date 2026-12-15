@@ -2,7 +2,7 @@
 // 本編の状態・在庫から独立した純粋な関数だけを置く（同じ種と同じ操作なら同じ一晩になる）。
 // 画面（tonari-floor-view.js）が実時間で floorTick を呼び、ミックスやケアを選んでいる間は呼ばない（時間停止）。
 //
-// 卓の流れ: empty →（来店・自動で着席）→ order（注文待ち。約9秒で怒って帰る）→ prep（仕込み。同時に2台まで）
+// 卓の流れ: empty →（来店・自動で着席）→ order（注文待ち。約10.5秒で怒って帰る）→ prep（仕込み。同時に2台まで）
 //   →（自動で提供）→ enjoy（滞在。炭の調整・客からの頼み・追加ドリンク）→ bill（お会計待ち）→ cool（片付け）→ empty
 //   客は気分（フルーティ／スイート／刺激系／リラックス）を言うだけ。並んでいるミックス（手札）から、合う一台を選んで出す。
 //   炭は、頼まれなくても自分から調整に行く（炭の残りが少なくなったら）。放っておくと、汎用の客から頼まれる。
@@ -13,18 +13,16 @@ import {
 } from "./tonari-floor-data.js";
 import { floorVenue, floorVenueRules, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
 import { CHAT_STAFF, STAFF_CHAT_PERCENT } from "./floor-chats.js";
-import { floorSmallTalk } from "./floor-small-talk.js";
 import { weightedGuest } from "./floor-guest-draw.js";
 
 export const FLOOR_TABLE_COUNT = TONARI_RULES.tableCount;
 /** 1刻みの実時間（ミリ秒）。画面の時計と検査で同じ値を使う。 */
 export const FLOOR_TICK_MS = 500;
-const CHECK_IN_GAP = 8000 / FLOOR_TICK_MS; // 自分から声をかけたら、次の客までは店全体で8秒
 
 // 既定（tonari）の長さ・係数。実際の営業中は state の店舗定義と章（floorVenueRules。序盤の tonari はゆるめる・#5048）を読む。
 const T = TONARI_RULES;
-const RATE_GRADE = Object.freeze({ best: "best", good: "good", none: "off" });
-const FEVER = Object.freeze({ cost: 100, max: 300, care: 10, tend: 8, best: 14, good: 7, send: 4,
+const RATE_GRADE = Object.freeze({ best: "best", good: "good", fair: "fair", none: "off" });
+const FEVER = Object.freeze({ cost: 100, max: 300, care: 10, tend: 8, best: 14, good: 7, fair: 4, send: 4,
   // 流れ（◎を続けて出した数）: 2連続めから、◎で溜まるゲージが＋3ずつ増える（＋9まで）。◎以外を出すか、客が帰ると切れる
   streakStep: 3, streakCap: 3 });
 const FANS = Object.freeze({ max: 3, good: 2, ok: 1, low: 0, mad: -2, left: -3 });
@@ -78,7 +76,7 @@ export const mixFlavorParts = (id) => (MIXES[id]?.flavors || []).map((f) => [...
 /** 名前のあとに、使ったフレーバーを（）で添えた書き方。例: カフェモカ（コーヒー・チョコレート）。1種の物は名前だけ（ダブルアップル単）。 */
 export const mixFullName = (id) => (mixIsSingle(id) ? mixName(id) : `${mixName(id)}（${mixFlavorNames(id).join("・")}）`);
 /**
- * その注文との合い方（best ◎ / good ○ / none ×）。どの客も気分だけ（メインの属性＝◎・サブの属性＝○）。
+ * その注文との合い方（best ◎ / good ○ / fair △ / none ×）。どの客も気分だけ（メインの属性＝◎・サブの属性＝○）。
  * 本編の人物もフレーバーを名指ししない（#5048）。推しの一台かどうかは合い方と別に floorFavorite で見る。
  */
 export function rateMix(id, order) {
@@ -88,18 +86,25 @@ export function rateMix(id, order) {
 /**
  * その一台に、本編の人物の推しフレーバーが入っているか（VISITOR_FAVORITES。フレーバーが材料にあるか、その一台そのもの）。
  * 客は名指ししないので、たまたま出せた時だけ当たる（#5048）。モブの客・推しの無い人は false。
- * order を渡すと、その注文の気分に合わない一台（×）は、推しが入っていても数えない（喜ぶ一言と評判のボーナスを、×の言葉と並べない）。
+ * order を渡すと、その注文の気分に合わない一台（×）と、代替どまりの一台（△）は、推しが入っていても数えない（喜ぶ一言と評判のボーナスを、×や△の言葉と並べない）。
  */
 export function floorFavorite(charId, mixId, order = null) {
   const mix = MIXES[mixId];
   const list = VISITOR_FAVORITES[charId];
-  return !!(mix && list?.some((fav) => fav === mixId || mix.flavors.includes(fav))) && (!order || rateMix(mixId, order) !== "none");
+  const rating = order ? rateMix(mixId, order) : null;
+  return !!(mix && list?.some((fav) => fav === mixId || mix.flavors.includes(fav)))
+    && (!order || rating === "best" || rating === "good");
 }
-/** ミックスと、4つの気分との合い方。メインの属性＝◎（best）、サブの属性＝○（good）、ほか＝×（none）。 */
+/** ミックスと、4つの気分との合い方。メインの属性＝◎（best）、サブの属性＝○（good）。
+ * 代替の効く組み合わせ＝△（fair）: フルーティの注文には刺激、スイートの注文にはリラックスが、メインかサブにあれば「代わりにはなる」。
+ * 本命（◎・○）が付く組み合わせでは、そちらが優先する。ほかは×（none）。 */
 export function mixRatings(id) {
   const mix = MIXES[id];
   if (!mix) return null;
-  return Object.fromEntries(WISHES.map((w) => [w.id, w.id === mix.main ? "best" : w.id === mix.sub ? "good" : "none"]));
+  const fairFor = (wish) => (wish === "fruit" && (mix.main === "fresh" || mix.sub === "fresh"))
+    || (wish === "sweet" && (mix.main === "deep" || mix.sub === "deep"));
+  return Object.fromEntries(WISHES.map((w) => [w.id,
+    w.id === mix.main ? "best" : w.id === mix.sub ? "good" : fairFor(w.id) ? "fair" : "none"]));
 }
 // 持続性（1〜3。炭の調整の間隔と、くつろいでいる間の下がり方に効く）: 清涼系は軽く、茶葉・スパイス・花は長い
 const LAST = Object.freeze({ fresh: 1, fruit: 2, sweet: 2, deep: 3 });
@@ -110,8 +115,8 @@ const mixLast = (id) => {
 const mixTime = (id, r = TONARI_RULES) => r.make[MIXES[id].flavors.length];
 
 /**
- * 一台を、客の気分に当てた時の評価。mood＝提供した時の満足（0〜100）、rating＝合い方（best ◎ / good ○ / none ×）、
- * grade＝手応え（best / good / off）。第3引数は "plain"/"keen" または客オブジェクト（wantRich 対応）。
+ * 一台を、客の気分に当てた時の評価。mood＝提供した時の満足（0〜100）、rating＝合い方（best ◎ / good ○ / fair △ / none ×）、
+ * grade＝手応え（best / good / fair / off）。第3引数は "plain"/"keen" または客オブジェクト（wantRich 対応）。
  */
 export function evaluateMix(id, order, rankOrGuest = "plain", rules = null) {
   const rating = rateMix(id, order);
@@ -120,9 +125,9 @@ export function evaluateMix(id, order, rankOrGuest = "plain", rules = null) {
   const rank = typeof rankOrGuest === "string" ? rankOrGuest : rankOrGuest?.rank || "plain";
   const wantRich = typeof rankOrGuest === "object" && !!rankOrGuest?.wantRich;
   const flavorCount = MIXES[id].flavors.length;
-  // 3種のミックスは、仕込みが長い（約9秒。2種は7秒、1種は5秒）ぶん、合った時（◎・○）の満足が少し高い（TFL47）。
+  // 3種のミックスは、仕込みが長い（約8秒。2種は6.5秒、1種は4.5秒）ぶん、合った時（◎・○）の満足が少し高い（TFL47）。
   // ドバイのVIP・語らい組（wantRich）は3種が合うとさらに加点、単品だと減点。
-  const rich = flavorCount >= 3 && rating !== "none" ? r.richMood + (wantRich ? r.richWantBonus : 0) : 0;
+  const rich = flavorCount >= 3 && rating !== "none" && rating !== "fair" ? r.richMood + (wantRich ? r.richWantBonus : 0) : 0;
   const thinCut = wantRich && flavorCount === 1 ? r.richSingleCut : 0;
   return { mood: clamp(r.rateMood[rating] + rich - thinCut - (rank === "keen" ? r.keenCut[rating] : 0)), rating, grade: RATE_GRADE[rating] };
 }
@@ -239,13 +244,13 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     visitor: visitorAllowed && guests.g3?.charId ? who.id : null,
     staff: staff && CHAT_STAFF[staff] ? staff : null,
     hint: level >= r.sightAt ? "sight" : "said",
-    t: 0, length: def.length, done: false, closing: null, rolls: 0, checkInAt: 0,
+    t: 0, length: def.length, done: false, closing: null, rolls: 0,
     guests, upcoming: Object.keys(guests), came: 0,
     tables: Array.from({ length: r.tableCount }, (_, i) => emptyTable(i + 1)),
     hand: deck.slice(0, handSize), deck: deck.slice(handSize), shuffleAt: 0, shuffles: 0,
-    fever: 0, feverLeft: 0, feverResume: 0, fevers: 0, streak: 0, bestStreak: 0,
+    fever: 0, feverLeft: 0, feverResume: 0, feverSpan: 0, feverSpanResume: 0, fevers: 0, streak: 0, bestStreak: 0,
     sales: 0, fans: 0, results: [], mixes: {},
-    counts: { best: 0, good: 0, off: 0, care: 0, careMiss: 0, late: 0, left: 0, drink: 0, extend: 0, tend: 0, tendLate: 0, fav: 0 },
+    counts: { best: 0, good: 0, fair: 0, off: 0, care: 0, careMiss: 0, late: 0, left: 0, drink: 0, extend: 0, tend: 0, tendLate: 0, fav: 0 },
     log: [],
   };
 }
@@ -449,16 +454,21 @@ function settle(s, table, { by = "hajime", left = false } = {}) {
 }
 
 // 使った刻みの分だけ、終わった後の居心地に上乗せする。途中で切り上げたら、止めていた頼みも再開する。
+// 居心地の上乗せは、その回の長さ（feverSpan）に対する使用割合で効く（満タンの長い回でも、最後まで使えば満額）。
 function endFever(s, { resume = false } = {}) {
   const r = rulesOf(s);
-  const used = (s.feverResume || r.fever) - s.feverLeft;
+  const span = s.feverSpan > 0 ? s.feverSpan : r.fever; // 古い状態（feverSpan 無し）は1回分として扱う
+  // 再開した回は、再開時点の残り（feverResume）から数える。中断前の使用分を二重に数えない
+  const used = (s.feverResume || span) - s.feverLeft;
   for (const table of s.tables) {
     if (!table.fever) continue;
-    table.mood = clamp(table.feverBase + r.mood.feverAfter * used / r.fever);
-    if (used === r.fever) table.call = null;
+    table.mood = clamp(table.feverBase + r.mood.feverAfter * used / span);
+    if (used === span) table.call = null;
     table.fever = false;
   }
   s.feverResume = resume ? s.feverLeft : 0;
+  s.feverSpanResume = resume ? span : 0; // 再開した時に、その回の長さと消費総量を引き継ぐ
+  s.feverSpan = 0;
   s.feverLeft = 0;
   if (!used) s.fevers -= 1;
   note(s, { type: "feverEnd" });
@@ -531,7 +541,9 @@ function serve(s, table) {
   // 流れ: ◎を続けて出すほど、ゲージが早く溜まる。○や×を出すと切れる（合う一台を待ってシャッフルするか、いまある一台で繋ぐか）
   s.streak = result.rating === "best" ? s.streak + 1 : 0;
   s.bestStreak = Math.max(s.bestStreak, s.streak);
-  if (result.grade === "best") gain(s, FEVER.best + FEVER.streakStep * Math.min(FEVER.streakCap, s.streak - 1)); else if (result.grade === "good") gain(s, FEVER.good);
+  if (result.grade === "best") gain(s, FEVER.best + FEVER.streakStep * Math.min(FEVER.streakCap, s.streak - 1));
+  else if (result.grade === "good") gain(s, FEVER.good);
+  else if (result.grade === "fair") gain(s, FEVER.fair);
   note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill, ...(fav ? { fav: true } : {}) });
 }
 
@@ -551,9 +563,12 @@ function tickOnce(s) {
   if (s.shuffleAt && s.t === s.shuffleAt) note(s, { type: "shuffleDone" }); // 入れ替えが済んで、新しいミックスが並んだ
   const feverOn = s.feverLeft > 0;
   if (feverOn) {
-    // 端数は累計で丸め、途中で止めても過剰に残らず、最後まで使えばちょうど1回分を消費する。
-    const costAt = (ticks) => Math.ceil(FEVER.cost * ticks / r.fever);
-    const used = r.fever - s.feverLeft;
+    // その回の総刻み数（feverSpan）に対して、消費するゲージ総量（cost × span/fever）も比例させる。
+    // 端数は累計で丸め、途中で止めても過剰に残らず、最後まで使えばその回の分をちょうど消費する。
+    const span = s.feverSpan > 0 ? s.feverSpan : r.fever; // 古い状態（feverSpan 無し）は1回分として扱う
+    const totalCost = FEVER.cost * span / r.fever;
+    const costAt = (ticks) => Math.ceil(totalCost * ticks / span);
+    const used = span - s.feverLeft;
     s.fever -= costAt(used + 1) - costAt(used);
   }
   // 来店: 卓が空いていれば、そのまま座る（ワンオペなので案内はしない）。閉店が近づいたら新しい客は来ない
@@ -706,19 +721,10 @@ export function floorTap(s, tableId) {
   }
 }
 
-/** 自分から声をかけられる一般客か。頼みや炭が先。left は次に声をかけられるまでの刻み。 */
-export function floorCheckIn(s, tableId) {
-  const table = tableOf(s, tableId);
-  if (s.done || s.tutorial || table?.phase !== "enjoy" || table.fever || table.call || tendDue(s, table)) return null;
-  const guest = guestAt(s, table);
-  if (!guest || guest.checkedIn || !floorSmallTalk(s, guest, "relax")) return null;
-  return { left: Math.max(0, (s.checkInAt ?? 0) - s.t) };
-}
-
 /**
  * 操作を一つ確定する。できない操作は同じ state を返す（画面は何も進めない）。
  * action: { type: "order", tableId, mix: ミックスID（並んでいる中から） } / { type: "shuffle", tableId?: 選択中の卓 } / { type: "tend", tableId }
- *   / { type: "care", tableId, verb } / { type: "checkIn", tableId } / { type: "bill", tableId } / { type: "fever" } / { type: "feverStop" } / { type: "finish" }
+ *   / { type: "care", tableId, verb } / { type: "bill", tableId } / { type: "fever" } / { type: "feverStop" } / { type: "finish" }
  */
 export function floorAct(state, action) {
   if (!action || state.done) return state;
@@ -738,9 +744,8 @@ export function floorAct(state, action) {
       const refill = table.refill;
       Object.assign(table, { phase: "prep", waited: s.t - table.since, since: s.t, mix: action.mix, make: { left: time, total: time, active }, line: "" },
         refill ? {} : { bill: { charge: 0, shisha: 0, drink: 0, top: 0 }, drinks: guest.party });
-      // 出したミックスは一覧から抜けて、次の一つが入る（山が尽きたら、出ていない物から組み直す）
-      if (!s.deck.length) s.deck = shuffled(mixIdsFor(s.chapter).filter((id) => !s.hand.includes(id)), () => roll(s));
-      s.hand[slot] = s.deck.shift();
+      // 出したミックスの枠は消える。並べ直すのはリロード（shuffle）だけ（枠は handSize まで復活する）
+      s.hand.splice(slot, 1);
       if (refill) earn(s, table, "top", v.price.top); // おかわりはトップ替えの料金だけ（チャージと初回のドリンクは済んでいる）
       else {
         // チャージと、初回のドリンク（ひとり1杯。必ず注文する）
@@ -754,7 +759,7 @@ export function floorAct(state, action) {
       break;
     }
     case "shuffle": {
-      // 並んでいるミックスを全部入れ替える。入れ替えには時間がかかり（r.shuffle）、その間はミックスを出せない（ほかの卓は見られる）。
+      // 並んでいるミックスを全部引き直す（画面表示は「リロード」。出した枠も handSize まで復活する）。リロードには時間がかかり（r.shuffle）、その間はミックスを出せない（ほかの卓は見られる）。
       // 合う一台が出るまで何度でも回せるが、そのぶん客を待たせる
       if (s.t < s.shuffleAt) return state;
       shuffleHand(s, action.tableId);
@@ -772,15 +777,6 @@ export function floorAct(state, action) {
       s.counts.tend += 1;
       gain(s, FEVER.tend);
       note(s, { type: "tend", tableId: table.id });
-      break;
-    }
-    case "checkIn": {
-      if (floorCheckIn(s, action.tableId)?.left !== 0) return state;
-      table.line = floorSmallTalk(s, guest, "relax");
-      guest.checkedIn = true; // 卓が入れ替われば別の客。おかわりは同じ客のまま
-      s.checkInAt = s.t + CHECK_IN_GAP;
-      table.mood = clamp(table.mood + 6);
-      note(s, { type: "checkIn", tableId: table.id, guestId: guest.id, line: table.line });
       break;
     }
     case "care": {
@@ -832,7 +828,12 @@ export function floorAct(state, action) {
         target.feverBase = target.mood;
         target.mood = 100;
       }
-      s.feverLeft = s.feverResume || r.fever;
+      // 満タン（3ストック分そろった状態）で発動したら、ゲージが0になるまで続ける（長さも消費も3回分）。
+      // 途中で止めた分の再開は、その回の長さ（feverSpanResume）を引き継ぐ。
+      const span = s.feverResume ? (s.feverSpanResume || r.fever)
+        : s.fever >= FEVER.max ? r.fever * (FEVER.max / FEVER.cost) : r.fever;
+      s.feverSpan = span;
+      s.feverLeft = s.feverResume || span;
       s.fevers += 1;
       note(s, { type: "feverStart", tables: targets.map((x) => x.id) });
       break;
@@ -911,7 +912,7 @@ export function floorHand(s, order = null) {
   const o = typeof order === "string" ? { wish: order } : order;
   return s.hand.map((id) => { const ratings = mixRatings(id); return { id, name: mixName(id), full: mixFullName(id), single: mixIsSingle(id), flavors: [...MIXES[id].flavors], recipe: mixFlavorNames(id), main: MIXES[id].main, sub: MIXES[id].sub, ratings, rating: o ? rateMix(id, o) : null }; });
 }
-/** 入れ替えが済むまでの刻み（0 なら並んでいる。0 より大きい間は、ミックスを出せず、シャッフルも重ねられない）。 */
+/** リロードが済むまでの刻み（0 なら並んでいる。0 より大きい間は、ミックスを出せず、リロードも重ねられない）。 */
 export const floorShuffleLeft = (s) => Math.max(0, s.shuffleAt - s.t);
 /** シャッフルにかかる長さ（刻み）。 */
 export const floorShuffleTime = T.shuffle;
@@ -939,6 +940,8 @@ export function floorHint(s) {
   if (s.feverLeft > 0) return { kind: "fever", tableId: null, text: "（店じゅうが、いい空気だ。今のうちに回ろう）" };
   const urgent = (list) => list.sort((a, b) => floorUrgency(s, b.id) - floorUrgency(s, a.id))[0];
   const ordering = urgent(s.tables.filter((x) => x.phase === "order"));
+  // 手札が空では、注文に応えられない。ほかの用件より先に、リロードを促す
+  if (ordering && !s.hand.length && s.t >= s.shuffleAt) return { kind: "reload", tableId: ordering.id, text: "（並べるミックスが無い。リロードしよう）" };
   // 入れ替えの最中は、ミックスを出せない。その間に、ほかの用件へ回る
   if (ordering && s.t >= s.shuffleAt) return { kind: "order", tableId: ordering.id, text: `（${ordering.id}卓、注文を聞かないと）` };
   const calling = urgent(s.tables.filter((x) => x.call));
@@ -947,7 +950,7 @@ export function floorHint(s) {
   if (billing) return { kind: "bill", tableId: billing.id, text: `（${billing.id}卓のお会計だ）` };
   const tending = s.tables.filter((x) => tendDue(s, x)).sort((a, b) => coalLeft(s, a) - coalLeft(s, b))[0];
   if (tending) return { kind: "tend", tableId: tending.id, text: `（${tending.id}卓、そろそろ炭を見にいこう）` };
-  if (ordering) return { kind: "shuffle", tableId: null, text: "（入れ替え中だ。ほかの卓を見よう）" };
+  if (ordering) return { kind: "shuffle", tableId: null, text: "（リロード中だ。ほかの卓を見よう）" };
   if (floorFeverReady(s) && s.tables.filter((x) => x.phase === "enjoy").length >= 2) return { kind: "feverReady", tableId: null, text: "（いい空気だ。フィーバー、いける）" };
   if (s.tables.some((x) => x.phase === "prep")) return { kind: "idle", tableId: null, text: "（いま仕込んでる。その間に卓を見ておこう）" };
   return { kind: "idle", tableId: null, text: s.tables.some((x) => x.phase === "enjoy") ? "（いい調子だ。卓の様子を見ておこう）" : "（次のお客さんまで、少し間がある）" };

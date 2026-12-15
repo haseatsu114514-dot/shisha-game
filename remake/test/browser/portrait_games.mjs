@@ -3,7 +3,7 @@
 // DJ は本体のページ（remake/previews/dj/）で両方の皿と横フェーダーを一度に操作できること。
 import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
-import { startTrpgStory, turnToTrpgBook } from "./trpg_start.mjs";
+import { assertTrpgRerolls, startTrpgStory, turnToTrpgBook } from "./trpg_start.mjs";
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const SHORT = { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true };
@@ -411,7 +411,7 @@ await suite("portrait-games", async check => {
   }, { ...PHONE, pageEntry: frame("trpg.html?jump=explore"), pageReadySelector: '[data-test="trpg-book-spread"]' });
 
   // ボドゲカフェのスキルは、ダイス劇場の中で選ぶ（VPG29）: 振る前の窓に助力の札は無く、振ると劇場の幕の上で「スキルを使う？」。
-  // 使うと助力のスキルのカットインから投げ込まれ、振り直せる出目なら劇場の中で「振り直す？」（1個目・2個目）が出る。
+  // 使うと助力のスキルのカットインから投げ込まれ、振り直せる出目なら劇場の中で「振り直す？」（小さい目）が出る。
   // 「振り直す？」には、合計が出目と補正の足し算だと分かる式（VPG30）。題は窓の縁に掛からない（VPG32）。画面の字は「切り札」でなく「スキル」（VPG31）
   // 振り直すと、その1個だけを劇場で投げ直し、後の窓は評価の一言・合計・続けるだけ（VPG28）
   await check("trpg-portrait-skills-are-chosen-in-the-dice-show", async page => {
@@ -447,12 +447,13 @@ await suite("portrait-games", async check => {
     await support.tap();
     // 劇場（助力のカットイン → 投げ込み）。振り直せる出目なら、劇場の中で選ぶ札が出る
     const reached = await Promise.race([
-      vis('[data-test="trpg-show-reroll-0"]').waitFor({ timeout: 20000 }).then(() => "reroll"),
+      vis('[data-test^="trpg-show-reroll-"]').waitFor({ timeout: 20000 }).then(() => "reroll"),
       vis('[data-test="trpg-settle"]').waitFor({ timeout: 20000 }).then(() => "settle"),
     ]);
     assert.equal(reached, "reroll", "the seeded throw misses, so the reroll is offered in the show");
     assert.equal(await page.evaluate(() => window.__trpg.state && document.querySelectorAll(".trpg-rerolls").length), 0, "the window does not offer the reroll");
-    await boxesInside(page, ['[data-test="trpg-show-reroll-0"]', '[data-test="trpg-show-reroll-1"]', '[data-test="trpg-show-keep"]'], { tap: 44 });
+    const rerolls = await assertTrpgRerolls(page);
+    await boxesInside(page, [...rerolls, "trpg-show-keep"].map(id => `[data-test="${id}"]`), { tap: 44 });
     // 合計は「出目＋出目＋補正」。補正の札に、何が足されたか（能力・助力）と数が出る
     const eq = await page.evaluate(() => {
       const node = document.querySelector('[data-test="trpg-show-equation"]');
@@ -463,8 +464,9 @@ await suite("portrait-games", async check => {
     assert.equal(eq.dice[0] + eq.dice[1] + eq.bonus, eq.total, "dice + bonus = total");
     assert.match(eq.parts, /助力＋7/, "the bonus says what was added");
     await boxesInside(page, ['[data-test="trpg-show-equation"]']);
-    await vis('[data-test="trpg-show-reroll-1"]').tap();
-    await page.waitForFunction(() => document.querySelector('.trpg-roll-show[data-thrown="1"]'), null, { timeout: 5000 });
+    const lower = eq.dice.indexOf(Math.min(...eq.dice));
+    await vis(`[data-test="trpg-show-reroll-${lower}"]`).tap();
+    await page.locator(`.trpg-roll-show[data-thrown="${lower}"]`).waitFor({ timeout: 5000 });
     await vis('[data-test="trpg-settle"]').waitFor({ timeout: 20000 });
     // 後の窓: 出目・式・ゲージ・内訳は繰り返さない
     for (const hidden of [".trpg-roll-stage .trpg-roll-scene", ".trpg-roll-stage .trpg-roll-gauge", ".trpg-roll-stage .trpg-roll-receipts"]) {

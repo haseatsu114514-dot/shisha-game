@@ -43,20 +43,20 @@ const visitor = (id, name, chapters, stay, rank, drinks, order, refill, lines, e
 export const TONARI_RULES = Object.freeze({
   tableCount: 5,
   handSize: HAND_SIZE,
-  order: 18,
-  orderFirst: 30,
-  make: Object.freeze([0, 10, 14, 18]),
+  order: 21,
+  orderFirst: 34,
+  make: Object.freeze([0, 9, 13, 16]),
   slots: 2,
-  call: 22,
+  call: 25,
   callCap: 2,
-  callGap: 16,
-  coal: 34,
+  callGap: 19,
+  coal: 39,
   coalPerLast: 5,
   tendFrom: 0.35,
-  drink: 44,
-  top: 30,
-  billGrace: 16,
-  cool: 6,
+  drink: 50,
+  top: 34,
+  billGrace: 19,
+  cool: 7,
   lastCall: 40,
   fever: 30,
   feverDrink: 10,
@@ -68,29 +68,29 @@ export const TONARI_RULES = Object.freeze({
     start: 40, care: 5, careMiss: -8, careLate: -10, tend: 6, tendMiss: -7,
     billDecay: 0.4, wait: 9, decay: 0.07, decayPerLast: 0.2, feverAfter: 10,
   }),
-  rateMood: Object.freeze({ best: 90, good: 72, none: 30 }),
+  rateMood: Object.freeze({ best: 90, good: 72, fair: 52, none: 30 }),
   richMood: 4,
   richWantBonus: 0,
   richSingleCut: 0,
-  keenCut: Object.freeze({ best: 0, good: 6, none: 4 }),
+  keenCut: Object.freeze({ best: 0, good: 6, fair: 5, none: 4 }),
   feverTargets: 2,
 });
 
 // 序盤の tonari は、客の待ち方・頼み・炭をゆるめる（2026-12-08 オーナー「いきなり第1章から難易度が高すぎるので、序盤のお客さんの要望をマイルドにする。
 // 現在の難易度は東京編レベル（後半相当）なので、第1章はそこから落とす」・#5048）。第1章がいちばんゆるく、第2章はその間、第3章からは店の規則のまま（tonari の第5章も同じ）。
-// 第1章: 注文は12秒（はじめての営業は18秒）待ってくれ、頼みは14秒残り、次の頼みまで10秒空く。炭も長くもつ。待たせた時・外した時の減り方は小さい。
+// 第1章: 注文は13秒（はじめての営業は19秒）待ってくれ、頼みは15秒残り、次の頼みまで11秒空く。炭も長くもつ。待たせた時・外した時の減り方は小さい。
 //   シャッフルで合う一台が並びやすい。客の様子を読む夜（頼みが言葉で出ない）は出さない。
 //   炭を切らした時の減り（tendMiss）だけはゆるめない（頼まれる前に炭を見に行く、という店番の芯を残す）。
 const TONARI_EARLY_RULES = Object.freeze({
   1: Object.freeze({
-    order: 24, orderFirst: 36, call: 28, callGap: 20, coal: 40, billGrace: 20, shuffleMatchPercent: 86, sightAt: Infinity,
+    order: 26, orderFirst: 38, call: 30, callGap: 22, coal: 44, billGrace: 22, shuffleMatchPercent: 86, sightAt: Infinity,
     mood: Object.freeze({ careMiss: -6, careLate: -7, wait: 6 }),
-    keenCut: Object.freeze({ good: 4, none: 2 }),
+    keenCut: Object.freeze({ good: 4, fair: 3, none: 2 }),
   }),
   2: Object.freeze({
-    order: 21, orderFirst: 33, call: 25, callGap: 18, coal: 37, billGrace: 18, shuffleMatchPercent: 82,
+    order: 23, orderFirst: 36, call: 28, callGap: 20, coal: 41, billGrace: 20, shuffleMatchPercent: 82,
     mood: Object.freeze({ careMiss: -7, careLate: -9, wait: 8 }),
-    keenCut: Object.freeze({ good: 5, none: 3 }),
+    keenCut: Object.freeze({ good: 5, fair: 4, none: 3 }),
   }),
 });
 
@@ -388,7 +388,7 @@ export const FLOOR_VENUES = Object.freeze({
     chapterRules: TONARI_EARLY_RULES, // 序盤（第1・2章）だけゆるめる（#5048）。営業中は floorVenueRules で重ねて読む
     introHints: freezeObj([
       ["order", "客の気分と同じ印のミックスを出す"],
-      ["shuffle", "合うのが無ければシャッフル（{shuffle}かかる）"],
+      ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
       ["add", "炭が減ったら、頼まれる前に調整へ"],
       ["lamp", "フィーバーはもう一度押すと終了。残りは次に使える"],
     ]),
@@ -416,7 +416,7 @@ export const FLOOR_VENUES = Object.freeze({
     subtitle: "mukai・ワンオペ営業",
     progressFlag: "_mukai_floor",
     stage: "classic", // 暫定で tonari と同じ配置。後から mukai 専用の舞台を追加すれば差し替えられる
-    bgm: "tonari",
+    bgm: "bgm_map", // mukai の店番だけで流す Chill lofi inspired
     bg: freezeObj({ day: "bg_mukai_shop", night: "bg_mukai_shop" }),
     boss: freezeObj({ id: "mukai_master", name: "ムカイ" }),
     currency: "jpy",
@@ -429,26 +429,26 @@ export const FLOOR_VENUES = Object.freeze({
     rules: freezeObj({
       ...TONARI_RULES,
       tableCount: 5, // 暫定で5卓（stage: "classic" に合わせる）
-      order: 16,
-      orderFirst: 22,
-      call: 19,
+      order: 18,
+      orderFirst: 25,
+      call: 22,
       callCap: 2,
-      callGap: 13,
-      coal: 30,
+      callGap: 16,
+      coal: 34,
       coalPerLast: 4,
       tendFrom: 0.35,
-      drink: 42,
-      billGrace: 14,
+      drink: 47,
+      billGrace: 17,
       sightAt: 1, // 2回目から客の様子を読んで応える
       mood: freezeObj({
         ...TONARI_RULES.mood,
         careLate: -12, tendMiss: -9, billDecay: 0.55, wait: 12, decay: 0.085,
       }),
-      keenCut: freezeObj({ best: 0, good: 8, none: 6 }),
+      keenCut: freezeObj({ best: 0, good: 8, fair: 7, none: 6 }),
     }),
     introHints: freezeObj([
       ["order", "こだわりの常連は、◎でないと満足しにくい"],
-      ["shuffle", "合うのが無ければシャッフル（{shuffle}かかる）"],
+      ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
       ["add", "都心の波は速い。炭の調整は早めに回る"],
       ["lamp", "ゲージが溜まったらフィーバーで一気に立て直す"],
     ]),
@@ -490,16 +490,16 @@ export const FLOOR_VENUES = Object.freeze({
       ...TONARI_RULES,
       tableCount: 5, // 暫定で5卓（stage: "classic" に合わせる）
       slots: 3, // 同時仕込み枠3台で、高い回転に対応する
-      order: 14,
-      orderFirst: 20,
-      call: 17,
+      order: 16,
+      orderFirst: 23,
+      call: 20,
       callCap: 3,
-      callGap: 11,
-      coal: 26,
+      callGap: 14,
+      coal: 30,
       coalPerLast: 4,
       tendFrom: 0.30,
-      drink: 38,
-      billGrace: 12,
+      drink: 43,
+      billGrace: 15,
       sightAt: 0, // 言葉の壁があるため、初回から身振り・様子を読んで応える
       mood: freezeObj({
         ...TONARI_RULES.mood,
@@ -507,12 +507,12 @@ export const FLOOR_VENUES = Object.freeze({
       }),
       richWantBonus: 6, // VIP・語らい組に3種ミックスが合うと大きく加点
       richSingleCut: 8, // VIP・語らい組に単品を出すと減点
-      keenCut: freezeObj({ best: 0, good: 10, none: 8 }),
+      keenCut: freezeObj({ best: 0, good: 10, fair: 9, none: 8 }),
     }),
     introHints: freezeObj([
       ["order", "言葉の壁がある。客の様子と印を見て応える"],
       ["cook", "ここは同時に3台まで仕込める。VIPには3種ミックスが効く"],
-      ["shuffle", "合うのが無ければシャッフル（{shuffle}かかる）"],
+      ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
       ["add", "乾いた空気で炭と喉が早い。早めの調整と給水が鍵"],
     ]),
     guests: DUBAI_GUESTS,

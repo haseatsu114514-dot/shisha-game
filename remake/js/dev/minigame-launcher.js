@@ -40,60 +40,43 @@ const GAMES = [
     if (signal.aborted) return;
     return runRokuro({ host, signal, muted: !!(config.mute || config.muted), volume: config.seVolume, tiers: ["easy", "normal", "hard"], tier: "normal" });
   } },
-  // tonari フロア営業（バイトのワンオペ営業）。本編の状態には触れず、結果は捨てる。客の並びは開くたびに変わる。
-  // はじめて＝チュートリアル（tutorial: true）のあと通常営業（level: 0）へ繋ぐ／いつもの夜＝本編の人物が一人遊びに来る／満席の日＝いちばん忙しい営業
-  ...[
-    ["floor-first", "フロア営業（はじめて）", { level: 0, tutorial: true }],
-    ["floor", "フロア営業（いつもの夜）", { level: 1, visitor: true }],
-    ["floor-full", "フロア営業（満席の日）", { level: 6, kind: "full", chapter: 2 }], // 第2章のミックス（ミルク系など）も並ぶ
-  ].map(([id, label, opts]) => ({ id, label, start: async (host, signal) => {
-    const [{ runTonariFloor, FLOOR_VISITORS }, { bgUrl }] = await Promise.all([import("../daily/tonari-floor-view.js"), import("../core/data.js")]);
-    if (signal.aborted) return;
-    const startState = state;
-    const isCurrent = () => !signal.aborted && state === startState;
-    playBgm("tonari");
-    const seed = Date.now() >>> 0;
-    const visitors = Object.keys(FLOOR_VISITORS);
-    const art = bgUrl("res://assets/backgrounds/bg_tonari_inside.png", "night");
-    const chapter = opts.chapter || 1;
-    const openTutorial = async () => Boolean(await runTonariFloor({
-      mount: host, signal, isCurrent, tutorial: true, chapter, night: true, art,
-    })) && isCurrent();
-    if (opts.tutorial && !await openTutorial()) return null;
-    for (;;) {
-      const result = await runTonariFloor({
-        mount: host, signal, isCurrent, seed, level: opts.level, kind: opts.kind || null, chapter, night: true,
-        visitor: opts.visitor ? visitors[seed % visitors.length] : null,
-        offerTutorial: !!opts.tutorial, art,
-      });
-      if (!isCurrent() || result?.again !== "tutorial") return result;
-      if (!await openTutorial()) return null;
-    }
-  } })),
   // 縦画面の店番（looks/vertical/floor.js）。showScreen("vt-floor") で画面を差し替えるため replacesScreen 扱い。
   // discard: true で評判（flags._floor_rep）とギャラリー記録を一切書かず、結果は捨てる。
-  { id: "floor-vertical", label: "フロア営業（縦画面）", replacesScreen: true, start: async (_host, signal) => {
-    const [{ runVerticalFloor }, { FLOOR_VISITORS }] = await Promise.all([
-      import("../looks/vertical/floor.js"), import("../daily/tonari-floor-view.js"),
+  // 旧・横画面の店番はデバッグに出さない（オーナー指示: デバッグは最新の店番だけ）。
+  // 店舗は tonari / mukai（第3章）/ ドバイ（第4章）。BGM と来客候補は店舗定義から引く。
+  // チュートリアルへの再入は、段取りが tonari 前提のため tonari だけ。
+  ...[
+    ["floor-vertical", "フロア営業（縦画面）", "tonari", 1],
+    ["floor-vertical-mukai", "フロア営業（縦画面・ムカイ）", "mukai", 3],
+    ["floor-vertical-dubai", "フロア営業（縦画面・ドバイ）", "dubai", 4],
+  ].map(([id, label, venue, chapter]) => ({ id, label, replacesScreen: true, start: async (_host, signal) => {
+    const isTonari = venue === "tonari";
+    const [{ runVerticalFloor }, { floorVenue }, tonariFloor] = await Promise.all([
+      import("../looks/vertical/floor.js"),
+      import("../daily/floor-venues.js"),
+      isTonari ? import("../daily/tonari-floor-view.js") : null,
     ]);
     if (signal.aborted) return;
     const startState = state;
     const isCurrent = () => !signal.aborted && state === startState;
-    playBgm("tonari");
+    const venueDef = floorVenue(venue);
+    playBgm(venueDef.bgm);
     const seed = Date.now() >>> 0;
-    const visitors = Object.keys(FLOOR_VISITORS);
+    // tonari は従来どおり FLOOR_VISITORS から、他店はその店の visitors から選ぶ（他店に無い人物は解決できないため）
+    const visitors = Object.keys((isTonari ? tonariFloor.FLOOR_VISITORS : venueDef.visitors) ?? {});
     const base = {
-      venue: "tonari", seed, level: 1, chapter: 1, night: true,
-      visitor: visitors[seed % visitors.length],
+      venue, seed, level: 1, chapter, night: true,
+      visitor: visitors.length ? visitors[seed % visitors.length] : null,
       discard: true, isCurrent, signal,
     };
+    if (!isTonari) return runVerticalFloor({ ...base, offerTutorial: false });
     for (;;) {
       const result = await runVerticalFloor({ ...base, offerTutorial: true });
       if (!isCurrent() || !result || result.again !== "tutorial") return result;
       const tut = await runVerticalFloor({ ...base, tutorial: true });
       if (!isCurrent() || !tut) return null;
     }
-  } },
+  } })),
   { id: "tetsuko", label: "てつこといっしょ", replacesScreen: true, start: async (_host, signal) => {
     const value = newState();
     value.chapter = 3; value.phase = "daily"; value.day = 5;

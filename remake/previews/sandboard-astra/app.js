@@ -5,7 +5,7 @@ import { createWorld } from "./world.js";
 import { createHud } from "./hud.js";
 import { prepare } from "./art.js";
 import { createSound } from "./sound.js";
-import { levels, menu, guide, panel, pause, results } from "./menu.js";
+import { levels, menu, selectLevel, brief, soundButton, guide, panel, pause, results } from "./menu.js";
 
 const stage = document.querySelector("#dunes");
 const canvas = stage.querySelector("canvas");
@@ -58,10 +58,11 @@ function show(next, html) {
 }
 function home() {
   generation++;
-  sound.stop();
+  sound.menu();
   play.hidden = true;
   world = g = null;
   show("home",menu(state));
+  selectLevel(screen, state);
 }
 function pick(different) {
   const pinned = COURSE_PACKS.find(c => c.id === params.get("course"));
@@ -248,7 +249,8 @@ stage.addEventListener("click",e => {
     release("assist");
     return;
   }
-  const action = e.target.closest("[data-do]")?.dataset.do;
+  const button = e.target.closest("[data-do]");
+  const action = button?.dataset.do;
   if (!action) return;
   sound.unlock();
   if (action !== "sound") sound.cue(action === "home" ? "back" : "select");
@@ -257,7 +259,8 @@ stage.addEventListener("click",e => {
     if (!(action === "naru" ? state.naru : state.tiers.includes(action))) return;
     if (embedded && action !== "naru") send("sandboard-tier", { tier: action });
     state.level = action;
-    save(); home();
+    save();
+    selectLevel(screen, state);
   } else switch (action) {
     case "exit": if (embedded) { sound.destroy(); send("sandboard-exit"); } break;
     case "home": home(); break;
@@ -266,7 +269,9 @@ stage.addEventListener("click",e => {
     case "practice": start(true); break;
     case "retry": start(g.course.practice,true); break;
     case "pause": interrupt(); break;
-    case "tier-lock": show("guide",guide(false,state)); break;
+    case "tip":
+    case "intro": brief(screen, state.level, action); break;
+    case "tier-lock": brief(screen, button.dataset.level, "locked"); break;
     case "help": show("guide",guide(false,state)); break;
     case "resume": sound.resume(); run(); break;
     case "sound":
@@ -275,7 +280,7 @@ stage.addEventListener("click",e => {
       else { state.muted = !state.muted; sound.mute(state.muted); }
       save();
       if (mode === "pause") show("pause",pause(state));
-      else home();
+      else button.outerHTML = soundButton(state.muted);
   }
 });
 if (embedded) {
