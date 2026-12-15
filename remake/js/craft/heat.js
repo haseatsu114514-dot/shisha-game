@@ -7,7 +7,7 @@ import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, timingLabel } from "./common.js";
 import { buildHeatView, coalSpots } from "./heat_view.js";
-import { HEAT_GRADES, HEAT_TUNING, heatPowerFromPicks, phaseOf, evaluateCoalTiming, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
+import { HEAT_GRADES, HEAT_TUNING, heatPowerFromPicks, phaseOf, evaluateCoalTiming, formatFlashTime, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
 export { HEAT_GRADES } from "./heat_logic.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { createCraftClock } from "./clock.js";
@@ -51,22 +51,24 @@ export async function runHeat(cs) {
   scoreStep(cs, "heat", res.score, "炭焼き");
   refreshBench();
   // 判定と採点を終えた後だけ、最後の一個を持ち上げる余韻を残す。
-  const showFinish = res.just === count && !document.body.classList.contains("reduce-shake")
-    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  await sleep(showFinish ? 550 : renewalCraft(cs) ? 120 : 350);
+  await sleep(renewalCraft(cs) ? 120 : 420);
   const bonuses = [
     ...(res.heatStability >= 70 ? ["HEAT STABLE"] : []),
     ...(res.aromaRetention >= 68 ? ["AROMA KEEP"] : []),
   ];
   feedback.replaceChildren(...bonuses.map((label) => el("span.heat-bonus", { text: label })));
   info.classList.add("heat-finished");
+  // 早取りと遅取りで相殺せず、自動落下は反応時間に含めない。
+  const manual = timings.filter(t => t.flashSeconds != null);
+  const total = manual.reduce((sum, t) => sum + Math.abs(t.flashSeconds), 0);
+  const flashNote = manual.length ? `　フラッシュとの差 平均${(total / manual.length).toFixed(2)}秒` : "";
   await resultCard(panel, {
     title: "炭焼き 結果",
     report: {
       score: res.score,
-      note: `取り頃 ${res.just} / ${timings.length}個`,
+      note: `取り頃 ${res.just}/${timings.length}個${flashNote}`,
       items: timings.map((timing, i) => [
-        coalSpots(count)[i][2], timing.label, timing.automatic ? "自動" : formatTimingError(timing.errorSeconds).replace("0.00秒（ほぼ一致）", "ほぼ一致"),
+        coalSpots(count)[i][2], formatFlashTime(timing.flashSeconds), timing.label,
       ]),
     },
     advice: heatAdvice(res),
@@ -148,6 +150,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     streak = g === "just" ? streak + 1 : 0;
     Object.assign(c.node.dataset, {
       pickOrder: String(++taken), streak: String(streak), automatic: String(automatic),
+      flashText: formatFlashTime(timing.flashSeconds),
       stamp: timingLabel(c.timing.rating.toLowerCase(), c.timing.rating),
     });
     if (g === "just") { SE.coalJust(streak, streak === count); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
@@ -163,7 +166,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   };
 
   const paint = (c, progress, jw = justSec / c.tj) => {
-    // 未着火の黒い炭から下半分が赤く着火し（raw→early）、オレンジの発光が広がってジャスト開始（p=1）でピークに達する。
+    // 縦画面は初期の着火色にこの進行分を重ねる。オレンジの発光が広がってジャスト開始（p=1）でピークに達する。
     const put = (name, value) => { if (c.node.style.getPropertyValue?.(name) !== value) c.node.style.setProperty(name, value); };
     const justEnd = 1 + jw;
     const after = progress - justEnd;

@@ -1,6 +1,5 @@
 // 炭焼きの縦画面専用。判定時刻や入力を止めず、確定した結果だけを演出する。
 import { el } from "../../../core/util.js";
-import { imgFileUrl } from "../../../core/img-file.js";
 import { grabCoal } from "./heat-tongs.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,7 +20,7 @@ export function coalHero() {
 // 炭の周囲。白金色の輪は判定の間だけ表示する。焼け色と別に形だけでも読めるようにする。
 export function fireLayers(i) {
   return el("span.vtc-fire", { "aria-hidden": "true", style: { "--offset": -i * .37 + "s" } }, [
-    el("i.vtc-shimmer"), el("i.vtc-fissures"), el("i.vtc-cue"),
+    el("i.vtc-shimmer"), el("i.vtc-cue"),
     ...[0, 1, 2, 3].map(n => el("i.vtc-ember", { style: { "--n": n } })),
   ]);
 }
@@ -42,30 +41,21 @@ function burst(root, n, ash) {
   }
 }
 
-export function heatEffects({ up, hero, stove, judges }) {
-  const smile = el("img", { src: imgFileUrl("sprites/character_variants/new/hajime/chr_hajime_smile.webp"), alt: "" });
-  const finish = el("div.vtc-full-burn", { role: "status", hidden: true }, [
-    smile, el("strong", { text: "完全燃焼" }),
-  ]);
-  smile.addEventListener("error", () => { smile.hidden = true; });
-  up.append(finish);
+export function heatEffects({ hero, stove, judges }) {
   function take({ live, button }, count) {
-    const { phase, stamp, pickOrder, streak, automatic } = live.dataset;
+    const { phase, stamp, flashText, pickOrder, streak, automatic } = live.dataset;
     const just = phase === "just", final = Number(pickOrder) === count;
     const dropped = automatic === "true", combo = Number(streak);
     const kind = just ? "excellent" : phase === "pre" || phase === "hot" ? "good" : "miss";
     const tag = el(`b.vtc-jtag.${kind}`, { text: stamp });
     if (combo > 1) tag.append(el("small", { text: ` ×${combo}` }));
+    tag.append(el("span.vtc-coal-offset", { text: flashText }));
     judges.append(tag);
     setTimeout(() => tag.classList.add("out"), 1200);
 
     button.classList.add(dropped ? "dropped" : "taken");
     button.classList.toggle("last", final);
     button.disabled = true;
-    if (combo === count) {
-      finish.hidden = false;
-      up.classList.add("complete");
-    }
     if (still()) {
       button.hidden = true;
       return;
@@ -86,7 +76,7 @@ export function heatEffects({ up, hero, stove, judges }) {
       style: { left: button.style.left, top: button.style.top } });
     stove.append(sparks);
     burst(sparks, just ? 9 + combo * 4 : 6, kind === "miss");
-    if (just) sparks.append(el("b", { text: stamp }));
+    if (!dropped) sparks.append(el("b", { text: flashText }));
     setTimeout(() => sparks.remove(), 750);
   }
   return { take };

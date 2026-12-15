@@ -472,10 +472,11 @@
 .vtc-ht-info span { font-size: clamp(12px, calc(1.7 * var(--u)), 17px); font-weight: 700; }
 .vtc-ht-ok { right: var(--edge); bottom: var(--low); }
 
-/* ───────── 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）: 上に手ぶらのはじめと炭壺、下に寄りのコンロと炭 ───────── */
+/* ───────── 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）: 上にトングを構えたはじめ、下に寄りのコンロと炭 ───────── */
 .vtc:is([data-step="coal-count"], [data-step="heat"]) .vtc-pic { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 100%); }
 .vtc:is([data-step="coal-count"], [data-step="heat"]) .vtc-veil { top: calc(100% - var(--cp) - 12.2 * var(--u) - var(--safe-b)); }
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
+.vtc[data-step="heat"] .vtc-say { font-size: calc(1.52 * var(--u)); letter-spacing: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
 /* 枠は絵（800×1200）の中で人物の写る範囲（x 118..666・y 20..1200）に合わせる。絵自体は従来の大きさ・位置のまま枠からはみ出して描き、
    スポットライトが抜く所＝見えている人物にする。--hw は絵の幅（人物の幅はその 548/800、人物の左は絵の左から 118/800、上は 20/1200） */
@@ -504,7 +505,9 @@
   background: linear-gradient(105deg, #261e22 28%, #35282a 44%, #221b20 63%);
   clip-path: polygon(19% 62%, 29% 62%, 35% 66%, 41% 70%, 43% 72%, 65% 81%, 62% 83%, 39% 76%, 36% 77%, 25% 74%, 20% 72%, 24% 68%); }
 .vtc-coal-arm, .vtc-coal-glint { z-index: 1; }
-.vtc-coal-judges .vtc-jtag { font-size: calc(1.45 * var(--u)); letter-spacing: 0; padding-inline: calc(.7 * var(--u)); }
+.vtc-coal-judges .vtc-jtag { font-size: clamp(10px, calc(1.35 * var(--u)), 15px); line-height: 1.3; letter-spacing: 0;
+  padding: .28em .62em; background: #100a16e6; }
+.vtc-coal-offset { display: block; color: #fff; font-size: 1.29em; font-style: normal; font-variant-numeric: tabular-nums; }
 
 /* 判定の札（左上に炭ごとに積む） */
 .vtc-coal-judges { position: absolute; z-index: 2; left: calc(1.4 * var(--u)); top: calc(7.4 * var(--u)); display: grid; justify-items: start; gap: calc(0.5 * var(--u)); pointer-events: none; }
@@ -537,8 +540,9 @@
 .vtc-coal { --cw: calc(9.4 * var(--u)); position: absolute; z-index: 1; width: var(--cw); height: calc(var(--cw) * 0.805); transform: translate(-50%, -50%); padding: 0; border: 0; background: none; touch-action: manipulation; }
 .vtc-coal::before { content: ""; position: absolute; inset: calc(-1.3 * var(--u)); border-radius: 30%; }
 .vtc-coal img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--cw) * 1.21); max-width: none; pointer-events: none; }
-.vtc-c-lit { opacity: var(--red, 0); }
-.vtc-c-hot { opacity: var(--hot, 0); }
+/* 初めから側面が赤い。取り頃に向けて赤熱が上面まで広がる。 */
+.vtc-c-lit { opacity: calc(var(--start-burn) + (1 - var(--start-burn)) * var(--red, 0)); }
+.vtc-c-hot { opacity: calc(.18 + .82 * var(--hot, 0)); }
 .vtc-c-dust { opacity: var(--dust, 0); }
 .vtc-c-ash { opacity: var(--ash, 0); }
 .vtc-c-white { opacity: var(--white, 0); }
@@ -546,12 +550,6 @@
 .vtc-c-seat::after { content: ""; position: absolute; inset: -18% -8%; border-radius: 50%; background: radial-gradient(closest-side, #ff5a2a8c, transparent 72%); mix-blend-mode: screen; opacity: calc(0.35 + var(--red, 0) * 0.65); }
 /* 光は「焼けている橙」と「押せる白金」を分ける。輪の有無は本編の .pikan と常に一致。 */
 .vtc-fire, .vtc-fire > i { position: absolute; inset: 0; pointer-events: none; }
-.vtc-fissures { background: linear-gradient(0deg, #ff5b05, #ffaf36 35%, #ff3d0b 85%);
-  clip-path: polygon(18% 82%, 29% 65%, 26% 57%, 33% 50%, 20% 42%, 35% 48%, 40% 40%, 37% 32%, 52% 20%, 40% 33%, 44% 39%, 37% 51%, 47% 57%, 55% 53%, 68% 57%, 72% 48%, 84% 41%, 75% 50%, 70% 61%, 58% 57%, 63% 67%, 55% 85%, 60% 66%, 54% 56%, 46% 62%, 35% 53%, 29% 58%, 32% 66%);
-  opacity: calc(var(--red, 0) * .67 - var(--dust, 0)); }
-.vtc-coal[data-i="1"] .vtc-fissures { transform: scale(-.83, 1) rotate(18deg); }
-.vtc-coal[data-i="2"] .vtc-fissures { transform: rotate(-27deg) scale(.96, .74); }
-.vtc-coal[data-i="3"] .vtc-fissures { transform: scale(1, -1) rotate(-14deg); }
 .vtc-fire::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, #ffbd5899, transparent); mix-blend-mode: screen; opacity: calc(var(--hot, 0) - var(--dust, 0)); }
 .vtc-coal:is([data-phase="over"],[data-phase="hot"]) > img { scale: calc(1 - var(--ash) * .07 - var(--white) * .08); transform-origin: 0 0; }
 .vtc-fire .vtc-ember, .vtc-shimmer, .vtc-cue { display: none; }
@@ -566,8 +564,13 @@
 .vtc-cue::before { content: ""; position: absolute; inset: -13%; background: #fffdeb;
   clip-path: polygon(50% 0,54% 11%,50% 19%,46% 11%,50% 0,50% 50%,81% 50%,89% 46%,100% 50%,89% 54%,81% 50%,50% 50%,50% 81%,54% 89%,50% 100%,46% 89%,50% 81%,50% 50%,19% 50%,11% 54%,0 50%,11% 46%,19% 50%,50% 50%); }
 @keyframes vtc-coal-flash {
-  from { filter: brightness(1.86) saturate(.96) drop-shadow(0 0 calc(.9 * var(--u)) #ffc13b); }
+  from { filter: brightness(2.3) saturate(.82) drop-shadow(0 0 calc(.9 * var(--u)) #ffc13b); }
   to { filter: brightness(1.28) saturate(1.12) drop-shadow(0 0 calc(.5 * var(--u)) #ff963c); }
+}
+/* 合図の頭だけ白く弾け、判定中は輪を残す。 */
+@keyframes vtc-glare {
+  0%, 23% { scale: 1; opacity: 1; }
+  to { scale: 1.22; opacity: 0; }
 }
 @keyframes vtc-wave { from { opacity: 1; scale: .72; } to { opacity: 0; scale: 1.45; } }
 @keyframes vtc-ember {
@@ -591,8 +594,8 @@
 .vtc-coal-burst i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3%; height: 10%; border-radius: 50%;
   background: #fff6ad; box-shadow: 0 0 4px 2px #ff620d; }
 .vtc-coal-burst.miss i::after { background: #cac2c2; box-shadow: none; height: 5%; border-radius: 0; }
-.vtc-coal-burst b { position: absolute; left: 50%; top: 30%; font: italic 900 calc(1.92 * var(--u))/1 var(--font); color: #fff6b6; letter-spacing: -.03em;
-  -webkit-text-stroke: .18em #491206; paint-order: stroke fill; text-shadow: 0 0 .65em #ff9233; animation: vtc-coal-stamp .58s .06s both; }
+.vtc-coal-burst b { position: absolute; left: 50%; top: 56%; white-space: nowrap; font: 900 clamp(15px, calc(2.35 * var(--u)), 25px)/1 var(--font); font-variant-numeric: tabular-nums; color: #fff6b6; letter-spacing: -.03em;
+  -webkit-text-stroke: .18em #491206; paint-order: stroke fill; text-shadow: 0 0 .65em #ff9233; animation: vtc-coal-stamp .56s .14s both; }
 @keyframes vtc-coal-stamp {
   from { transform: translate(-50%, 0) scale(.55); opacity: 0; }
   23% { transform: translate(-50%, -65%) rotate(-6deg) scale(1.12); opacity: 1; }
@@ -600,34 +603,25 @@
   to { transform: translate(-50%, -180%) rotate(-6deg); opacity: 0; }
 }
 .vtc-jtag.excellent small { font-size: .82em; color: #ffc355; }
-.vtc-full-burn { position: absolute; z-index: 3; inset: 13% 0 auto; height: 73%; pointer-events: none; overflow: hidden;
-  background: repeating-linear-gradient(169deg, transparent 0 7%, #ffbd6d2e 7.3%, transparent 8%), linear-gradient(106deg,#1d0b1c 5%,#bc471d 59%,#ffd979);
-  clip-path: polygon(0 16%,100% 0,100% 84%,0 100%); }
-.vtc-full-burn > img { position: absolute; width: 230%; left: -49%; top: 47%; translate: 0 -15%; filter: url(#vtc-coal-edge) drop-shadow(-4px 0 4px #ffab59); }
-.vtc-coal-up.complete :is(.vtc-coal-hero, .vtc-coal-judges, .vtc-heat-glow) { opacity: 0; transition: opacity .22s .18s; }
-.vtc-full-burn::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(0deg, #ff6b29b3, transparent 36%), linear-gradient(100deg, #5e102c5e, transparent 56%);
-  box-shadow: inset 0 0 12px #e9823c; }
-.vtc-full-burn:has(img[hidden]) strong { left: 22%; top: 42%; }
-.vtc-full-burn strong { z-index: 1; position: absolute; left: 6%; top: 56%; transform: skew(-8deg) rotate(-6deg); color: #fff3b0;
-  font-size: calc(5.5 * var(--u)); letter-spacing: -.06em; line-height: 1; font-weight: 900;
-  -webkit-text-stroke: .12em #431507; paint-order: stroke fill; text-shadow: 0 .1em #cc5224, 0 0 .3em #ff6d12; }
-@keyframes vtc-burn-in { from { translate: 105% 0; } 72% { translate: -2% 0; } to { translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
 
   body:not(.reduce-shake) .vtc-coal-up.on :is(.vtc-heat-glow, .vtc-coal-light) { animation: vtc-heat-breathe 2.6s ease-in-out infinite; }
-  body:not(.reduce-shake) .vtc-coal.pikan img { animation: vtc-coal-flash .26s ease-out alternate infinite; }
+  body:not(.reduce-shake) .vtc-coal.pikan img { animation: vtc-coal-flash .24s ease-out both; }
+  body:not(.reduce-shake) .vtc-coal.pikan .vtc-fire::after {
+    content: ""; position: absolute; inset: -56% -39%; background: radial-gradient(closest-side, white 17%, #fff9bb 52%, #ffb93d);
+    clip-path: polygon(50% 0,55% 34%,80% 20%,66% 45%,100% 50%,66% 55%,80% 80%,55% 66%,50% 100%,45% 66%,20% 80%,34% 55%,0 50%,34% 45%,20% 20%,45% 34%);
+    animation: vtc-glare .21s ease-out both;
+  }
   body:not(.reduce-shake) .vtc-coal.pikan .vtc-cue::after { content: ""; position: absolute; inset: 0; border: 2px solid #ffe9a9; border-radius: inherit; animation: vtc-wave .32s ease-out both; }
   body:not(.reduce-shake) .vtc-coal:is([data-phase="early"], [data-phase="pre"]) .vtc-ember {
     display: block; inset: auto auto 35% calc(10% + var(--n) * 25%); width: 2px; height: 4px; border-radius: 50%; background: #ffe299; box-shadow: 0 0 4px 1px #ff5300;
     animation: vtc-ember 1.67s calc(var(--offset) - var(--n) * .43s) linear infinite; }
   body:not(.reduce-shake) .vtc-coal[data-phase="pre"] .vtc-shimmer { display: block; inset: -90% 8% 79%; border-radius: 50%; backdrop-filter: blur(1.5px);
     background: radial-gradient(ellipse at 50% 92%, #ff80372e, transparent 70%); animation: vtc-shimmer 1.4s var(--offset) infinite; }
-  body:not(.reduce-shake) .vtc-coal.taken { animation: vtc-coal-take .22s .1s var(--ease-out) both; }
+  body:not(.reduce-shake) .vtc-coal.taken { animation: vtc-coal-take .30s .11s ease-in both; }
   body:not(.reduce-shake) .vtc-coal.taken[data-phase="just"] { filter: drop-shadow(0 calc(1.3 * var(--u)) calc(.7 * var(--u)) #ff4d11b3); animation-delay: .14s; }
   body:not(.reduce-shake) .vtc-coal.taken.last[data-phase="just"] { animation-duration: .38s; animation-timing-function: ease-in; }
   body:not(.reduce-shake) .vtc-coal.dropped { animation: vtc-coal-drop .45s ease-in both; }
-  body:not(.reduce-shake) .vtc-full-burn { animation: vtc-burn-in .28s .22s ease-out both; }
 }
 /* ───────── 工程の結果（本編の結果の札を、下の段の代わりに出す）と始まりの数え ───────── */
 .vtc[data-result="on"] .vtc-body { visibility: hidden; }
@@ -1677,6 +1671,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 }
 .vtc-result-stats dt, .vtc-result-stats small { font-size: clamp(10px, calc(1.15 * var(--u)), 13px); color: #e5d9e5; }
 .vtc-result-stats dd { margin: 0; font-size: clamp(13px, calc(1.78 * var(--u)), 20px); font-weight: 800; color: #fcf5ff; overflow-wrap: anywhere; }
+.vtc-result[data-report="heat"] .vtc-result-stats dd { font-size: clamp(12px, calc(1.73 * var(--u)), 18px); color: #ffe4a1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vtc-result-icon[hidden], .vtc-result-score[hidden], .vtc-result-stats[hidden] { display: none; }
 .vtc-result[data-report] .vtc-result-lines { color: #eee1ee; font-size: clamp(11px, calc(1.4 * var(--u)), 16px); }
 .vtc-result[data-report] .vtc-result-next {
