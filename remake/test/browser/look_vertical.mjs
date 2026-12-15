@@ -4715,15 +4715,19 @@ await suite(suiteName, async (runCheck) => {
       return { ready, gap: HEAT_TUNING.readyGap };
     });
     const stages = [
-      [.68, ".vtc-c-hot", "coal_flat_glowing.webp"],
-      [.89, ".vtc-c-dust", "coal_flat_dust.webp"],
+      [.62, ".vtc-c-lit", "heat_flat_lit.webp", .99, 1],
+      [.85, ".vtc-c-hot", "coal_flat_glowing.webp", .5, .9],
     ];
-    for (const [progress, layer, sprite] of stages) {
+    for (const [progress, layer, sprite, minOp, maxOp] of stages) {
       await page.evaluate(time => { window.heatNow = time; }, 1000 + ready * progress * 1000);
-      await page.waitForFunction(({ layer, sprite }) => {
-        const img = document.querySelector(`[data-test="vt-heat-coal-0"] ${layer}`);
-        return img?.src.endsWith(sprite) && img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) >= .99;
-      }, { layer, sprite });
+      await page.waitForFunction(({ layer, sprite, minOp, maxOp }) => {
+        const coal = document.querySelector('[data-test="vt-heat-coal-0"]');
+        const img = coal?.querySelector(layer);
+        const op = img ? Number(getComputedStyle(img).opacity) : -1;
+        const ashQuiet = [".vtc-c-dust", ".vtc-c-ash", ".vtc-c-white"].every(
+          cls => Number(getComputedStyle(coal.querySelector(cls)).opacity) <= .01);
+        return img?.src.endsWith(sprite) && img.naturalWidth > 0 && op >= minOp && op <= maxOp && ashQuiet;
+      }, { layer, sprite, minOp, maxOp });
     }
     await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready - .05) * 1000);
     await page.waitForFunction(() => {
@@ -4735,13 +4739,24 @@ await suite(suiteName, async (runCheck) => {
     for (const [live, shell] of burn) assert(live > 0 && Math.abs(live - shell) < 0.08, `the shell's coal burns like the game's ${JSON.stringify(burn)}`);
     assert.equal(await page.locator(".vtc-coal.pikan").count(), 0);
     await assertCraftShell(page, "heat");
-    // 本編の取り頃の光が出た炭を、外枠の炭で取る
+    // 本編の取り頃の光が出た炭を、外枠の炭で取る（ジャスト時はオレンジ発光がピークで、白い灰はまだ覆っていない）
     for (let i = 0; i < first.live; i++) {
       await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready + gap * i + .02) * 1000);
       const coal = page.locator(t(`vt-heat-coal-${i}`));
       await coal.and(page.locator(".vtc-coal.pikan")).waitFor();
-      const ash = coal.locator(".vtc-c-ash");
-      assert(await ash.evaluate(img => img.naturalWidth > 0 && Number(getComputedStyle(img).opacity) >= .99));
+      assert(await coal.evaluate(n => {
+        const hot = n.querySelector(".vtc-c-hot");
+        const dust = n.querySelector(".vtc-c-dust");
+        const ash = n.querySelector(".vtc-c-ash");
+        const white = n.querySelector(".vtc-c-white");
+        return hot?.src.endsWith("coal_flat_glowing.webp") && hot.naturalWidth > 0
+          && Number(getComputedStyle(hot).opacity) >= .99
+          && dust?.src.endsWith("coal_flat_dust.webp") && dust.naturalWidth > 0
+          && Number(getComputedStyle(dust).opacity) <= .25
+          && ash?.naturalWidth > 0
+          && Number(getComputedStyle(ash).opacity) <= .01
+          && Number(getComputedStyle(white).opacity) <= .01;
+      }));
       assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "none");
       assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-lit")).animationName), "vtc-coal-flash");
       await coal.tap();
