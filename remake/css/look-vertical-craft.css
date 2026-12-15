@@ -188,8 +188,9 @@
   background: linear-gradient(#ffb996, #ff462e 40%, #ac1740);
 }
 .vtc-rank-ray {
-  position: absolute; right: -9%; top: 45%; width: 147%; height: max(1.5px, calc(.22 * var(--u)));
-  background: linear-gradient(90deg, transparent, var(--ink) 30%, white 62%, transparent);
+  position: absolute; inset: 20% 4% 30%; transform: rotate(-17deg);
+  background: linear-gradient(90deg, transparent, var(--ink) 30%, white 62%, transparent)
+    center / 100% max(1.5px, calc(.22 * var(--u))) no-repeat;
   filter: drop-shadow(0 0 3px var(--ink));
 }
 .vtc-rank-ray::before {
@@ -206,7 +207,7 @@
   body:not(.reduce-shake) .vtc-rank-fill-mark { transition: clip-path .16s ease-out; }
   body:not(.reduce-shake) .vtc-rank-entry.sweeping {
     mask-image: linear-gradient(115deg, transparent 36%, #000 62%); mask-size: 350% 100%;
-    animation: vtc-rank-opal .94s .26s ease-in-out backwards;
+    animation: vtc-rank-opal 1.16s .55s ease-in-out backwards;
   }
 }
 @keyframes vtc-rank-opal {

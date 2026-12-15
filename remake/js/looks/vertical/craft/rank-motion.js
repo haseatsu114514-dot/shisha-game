@@ -10,41 +10,40 @@ const cracks = [
 const slash = end => "polygon(-30% 0," + (end + 25) + "% 0," + end + "% 100%,-30% 100%)";
 const snap = "cubic-bezier(.12,.74,.18,1)";
 
-function entrance(grade, peak) {
-  const scale = "scale(" + peak + ")";
-  const land = { transform: scale, filter: "brightness(1.48)", opacity: 1, offset: .24 };
-  const settle = { transform: "none", opacity: 1 };
+// 昇格しても文字の位置と寸法は変えず、露出する方向と光のタイミングを変える。
+function entrance(grade) {
+  const flash = { filter: "brightness(1.45)", opacity: 1, offset: .32 };
+  const settle = { filter: "brightness(1)", opacity: 1 };
   switch (grade) {
-    case "D": return [{ transform: "translateY(21%)", opacity: 0, easing: snap }, settle];
+    case "D": return [{ opacity: 0 }, settle];
     case "C": return [
-      { clipPath: "inset(94% 0 0)", transform: "translateY(14%) rotate(-14deg)", easing: snap },
-      { clipPath: "inset(0%)", transform: "rotate(3deg) scale(1.14)", offset: .52 }, settle,
+      { clipPath: "inset(100% 0 0)", easing: snap },
+      { ...flash, clipPath: "inset(0%)", offset: .6 }, settle,
     ];
     case "B": return [
-      { clipPath: slash(-25), transform: "translate(-32%,17%) skewX(-18deg)", easing: snap },
-      { ...land, clipPath: slash(100) }, { ...settle, clipPath: slash(100) },
+      { clipPath: slash(-25), easing: snap },
+      { ...flash, clipPath: slash(100) }, settle,
     ];
     case "A": return [
-      { clipPath: "circle(0% at 50% 50%)", transform: "scale(.76)", easing: snap },
-      { ...land, clipPath: "circle(75% at 50% 50%)", offset: .4 }, settle,
+      { clipPath: "circle(0% at 50% 50%)", easing: snap },
+      { ...flash, clipPath: "circle(75% at 50% 50%)", offset: .48 }, settle,
     ];
     case "S": return [
-      { transform: "scale(" + (peak + .22) + ")", opacity: 0, filter: "brightness(2.4)" },
-      { ...land, transform: "scale(.94)", offset: .17, easing: snap },
-      { transform: scale, offset: .36 }, settle,
+      { clipPath: "inset(49% 0)", filter: "brightness(2)", easing: snap },
+      { ...flash, clipPath: "inset(0%)", offset: .24 }, settle,
     ];
     default: {
-      // SS / SSS は同じ一枚絵を一文字ずつ開く。斜めの切れ目を文字の傾きに合わせる。
+      // SS・SSS は、声の強勢に合わせて斜めに一文字ずつ開く。
       const mask = end => ({
         maskImage: "linear-gradient(107deg, black 45%, transparent 55%)",
         maskSize: "240% 100%", maskPosition: (96 - end * .92) + "% 0",
       });
-      const frames = [{ ...mask(0), transform: scale }];
+      const frames = [{ ...mask(0), easing: snap }];
       for (let i = 1; i <= grade.length; i++) {
-        const offset = (i - .5) * .68 / grade.length;
+        const offset = .11 + (i - 1) * (grade === "SS" ? .52 : .37);
         const reveal = mask(i * 100 / grade.length);
-        frames.push({ ...land, ...reveal, offset },
-          { ...reveal, transform: "scale(" + (peak - .1) + ")", filter: "brightness(1)", offset: offset + .1 });
+        frames.push({ ...flash, ...reveal, offset },
+          { ...settle, ...reveal, offset: offset + .12, easing: "ease-in" });
       }
       return [...frames, { ...settle, ...mask(100) }];
     }
@@ -100,11 +99,11 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
       for (const part of copy.children) {
         run(part, [{ clipPath: part.style.clipPath },
           { clipPath: part === copy.lastChild ? "inset(0%)" : "inset(0 0 100%)" }],
-        { duration: 160, easing: "ease-out", fill: "forwards" });
+        { duration: 122, easing: "ease-out", fill: "forwards" });
       }
-      run(copy, [{ transform: "none" },
-        { opacity: 1, transform: "scale(1.06)", filter: "brightness(1.65)", offset: .63 },
-        { opacity: 0, transform: "scale(.72)" }], { duration: 245, easing: "ease-in" }, true);
+      run(copy, [{ opacity: 1 },
+        { opacity: 1, filter: "brightness(1.35)", offset: .62 },
+        { opacity: 0 }], { duration: 188 }, true);
     }
     return true;
   }
@@ -117,37 +116,36 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
       { opacity: 0, transform: "translateY(" + (falling ? "36%" : "-28%") + ")" },
     ], { delay, duration: falling ? 570 : burst ? 930 : 670 });
     run(wall, [
-      { opacity: .36, transform: "scale(1.08)" },
-      { opacity: 1, transform: "scale(1)", offset: .28, filter: "brightness(" + (burst ? 1.5 : 1.18) + ")" },
+      { opacity: .44 },
+      { opacity: 1, offset: .28, filter: "brightness(" + (burst ? 1.5 : 1.18) + ")" },
       { filter: "brightness(1)" },
     ], { delay, duration: 840, fill: "backwards" });
   }
 
   function enter(grade, change, hadArt, leap) {
     const falling = change < 0;
-    const delay = !hadArt ? 0 : falling ? 138 : 180;
-    const tight = box.closest(".vtc[data-step=dodge], .vtc:has(.vtc-holes-ctrl[data-phase=punch])");
-    const peak = tight ? 1.13 : leap ? 1.56 : grade.startsWith("S") ? 1.42 : 1.29;
+    const delay = hadArt ? 133 : 0;
     const frames = falling ? [
-      { opacity: 0, transform: "translateY(-13%) scale(.7)" },
-      { opacity: 1, transform: "translateY(9%) scale(.9)", offset: .36, easing: snap },
+      { opacity: 0, transform: "translateY(-9%)" },
+      { opacity: 1, transform: "translateY(5%)", offset: .36, easing: snap },
       { transform: "none" },
-    ] : entrance(grade, peak);
-    const duration = falling ? 470 : grade.startsWith("S") ? 650 + 142 * grade.length : grade === "D" ? 380 : 610;
+    ] : entrance(grade);
+    const duration = falling ? 430 : { D: 260, C: 390, B: 350, A: 480, S: 430, SS: 800, SSS: 1400 }[grade];
     run(box, frames, { delay, duration, fill: "backwards" });
     if (!falling && grade !== "SSS" && globalThis.CSS?.registerProperty) {
       run(picture, [{ "--vtc-level": "0" }, {}], { delay, duration: 370, easing: "ease-out", fill: "backwards" });
     }
     light(falling, leap || grade.startsWith("S"), delay);
-    if (leap) glint(delay + 110);
+    if (leap) glint(delay + 25);
   }
 
   function glint(delay) {
     const ray = el("i.vtc-rank-ray");
     box.append(ray);
     run(ray, [
-      { opacity: 0, transform: "rotate(-17deg) scaleX(.05)" },
-      { opacity: 1, offset: .21 }, { opacity: 0, transform: "rotate(-17deg) scaleX(1.12)" },
+      { opacity: 0, clipPath: "inset(0 100% 0 0)" },
+      { opacity: 1, clipPath: "inset(0%)", offset: .21 },
+      { opacity: 0, clipPath: "inset(0 0 0 100%)" },
     ], { delay, duration: 470, easing: "ease-out", fill: "backwards" }, true);
   }
 
@@ -170,7 +168,6 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
       if (burst) {
         glint(45);
         light(false, true, 0);
-        run(picture, [{ transform: "scale(.92)" }, { transform: "scale(1.12)", offset: .34 }, { transform: "none" }], 370);
       }
     }
   }

@@ -311,8 +311,9 @@ const rankImpacts = {
 
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
 export function createCraftRankCue(take) {
-  // 試聴する声だけ取得。未指定や候補外なら本編と同じ録音を使う。
-  const folder = ["ice", "edge", "growl"].includes(take) ? take + "/" : "";
+  // 通常はICE。original（旧コール）や候補外は直下の録音を使う。
+  const voiceId = take || "ice";
+  const folder = ["ice", "edge", "growl"].includes(voiceId) ? voiceId + "/" : "";
   const rankCallFile = grade => ["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)
     ? `craft_rank/${folder}${grade}.mp3` : null;
   let request = 0, voice = null;

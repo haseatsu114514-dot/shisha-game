@@ -78,7 +78,7 @@ try {
     }
     const calls = await page.evaluate(async () => {
       const clips = [];
-      for (const take of ["", "ice", "edge", "growl"]) {
+      for (const take of ["original", "ice", "edge", "growl"]) {
         const cue = audio.createCraftRankCue(take);
         for (const grade of ["D", "C", "B", "A", "S", "SS", "SSS"]) {
           await cue.warm(grade);

@@ -263,6 +263,7 @@ async function boot({ fail = false, deferred = false, now = () => 0 } = {}) {
   assert.equal(sources.length, 0);
   await cue.play("C");
   assert.equal(requests.length, 1, "reuse prefetched audio");
+  assert(requests[0].endsWith("craft_rank/ice/C.mp3"), "a new bench defaults to ICE");
   await cue.play("B");
   assert(sources[0].stops.length, "the next promotion fades the previous call");
   assert.deepEqual(sources.map(s => s.buffer.file), ["C.mp3", "B.mp3"]);

@@ -16,28 +16,31 @@
 | SS | Smooth Smokin' | 1762888 | `6ddba3e87616434ea948efffe5ff1fd5aaf6567fc6e3dc68fb791089ad0759b3` | 324,83,1239,940 |
 | SSS | Super Smooth Smokin' | 2097385 | `3aa838177313c56c3dd0a8d663691728bc60b51aa2e8eeec16fdf235a3607dc6` | 199,47,1352,973 |
 
-見せ方（オーナー「結構あれ文字細かいから上手く見せ方考えて」）: 制作中の上の帯では大きな文字だけが読める大きさの小さな絵、ランクが上がった瞬間だけ大きく出して補助名まで読ませる。
+縦画面では、昇格の前後を通して右上の枠内に表示する。文字を下から染め終えてから、次の絵を段ごとに違う方向から開く。大幅加点と飛び級では枠内に光を走らせ、降格では直前の文字を割って落とす。
 
 ## 本編のランクコール
 
-`assets/audio/se/craft_rank/` に上表の英語名を7音収録（48 kHz・ステレオ・128 kbps MP3）。Dは低く、Cは短く、BとAは強勢を立て、Sからは語数が増すごとに声を張る。各ランクは `remake/craft-rank-preview.html` のボタンで試聴できる。
-
-[Kyutai Pocket TTS の英語プリセット Javert](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) と [KevinAHM の ONNX 版](https://huggingface.co/KevinAHM/pocket-tts-onnx)（モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）でローカル合成。英語版 `english_2026-04` の int8、temperature 0.93、4ステップ。短い文章の末尾からコールだけを切り出した。D・B・S〜SSSは「That was...」に続けたテイク（seed 323）、Cは「Oh yeah...」（322）、Aは「Whoa!」（321）。
-
-声は中央に置き、歯擦音と音量を整えて短い室内の反射を加えた。昇格の約300ミリ秒後に低音とガラスの響きを重ね、S以上は発声に合わせて高い音を足した。効果音は独自合成。ゲームでは完成したMP3だけを使う。
-
-### 試聴用の3声と昇降の効果音
-
-本編の作業台では、例として `/remake/?look=vertical&rankVoice=ice` で女性声を試せる。指定はこのURLだけに有効。省略時と候補外では上の本編コールを使う。3案とも上と同じPocket TTS英語版とONNX版で合成し、声のクローンや他作品の録音は使っていない。各フォルダのD〜SSSは48 kHzステレオ。
+通常は `assets/audio/se/craft_rank/ice/` の英語コール7音を使う。`remake/craft-rank-preview.html` のボタンでも各段を試聴できる。別の声を試すには、例えば `/remake/?look=vertical&rankVoice=edge` で開く。指定はこのURLだけに有効で、セーブには残らない。
 
 | rankVoice | プリセット | 音作り |
 |---|---|---|
-| ice | Eponine | D・Cは短く、上位ほど強く伸ばす。高域の短いスイープ、ガラス質の打音、左右に薄い声を重ねた。 |
+| ice（既定） | Cosette | 若い女性声。語頭の強い発声に空気を切る音と短い打音を合わせ、S以上に氷の響きを加えた。 |
 | edge | Jean | 低い声から三連の強い発声へ。短いステレオディレイ、歪ませた五度和音と打音を加えた。 |
 | growl | Javert | 低い唸りと息のざらつきを加え、上位ではギター風の和音を強めた。 |
+| original | Javert | 従来の男性声。短い室内の反射と発声に合わせた低音。指定が候補外の時もこの声を使う。 |
+
+[Kyutai Pocket TTS の英語プリセット](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) と [KevinAHM の ONNX 版](https://huggingface.co/KevinAHM/pocket-tts-onnx)（モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）でローカル合成。英語版 `english_2026-04` の int8、4ステップ。短い文章の末尾からコールだけを切り出した。参考録音の音声や声のクローンは使っていない。
+
+### ICEのテイクと効果音
+
+D・A・SSは「Now...」（temperature 0.84、seed 880）、Bは「Final rank...」（0.84、881）、Cは「And now...」（0.85、2399）、Sは「Ultra...」（0.93、3216）、SSSは「The result...」（0.93、3206）に続けたテイク。声は中央に置き、歯擦音と音量を整えて約229ミリ秒間隔で左右へ減衰する反響を加えた。主打音の位置はDから順に114、160、180、198、209、210、210ミリ秒。SS・SSSは強勢に合わせて打音を追加。効果音はノイズと金属の共鳴、低音を重ねた独自合成で、声と一緒に48 kHzステレオ、160 kbpsのMP3に収録。
+
+### 旧コールと昇降の効果音
+
+`original` は `assets/audio/se/craft_rank/` 直下の7音（48 kHz・ステレオ・128 kbps MP3）。temperature 0.93、D・B・S〜SSSは「That was...」に続けたテイク（seed 323）、Cは「Oh yeah...」（322）、Aは「Whoa!」（321）。
 
 同じディレクトリの `surge.mp3`（大幅加点）、`leap.mp3`（大幅な昇格）、`fall.mp3`（降格）は帯域別のノイズ、金属の非整数倍の共鳴、低い打撃、ガラスの響きと短い反射を重ねた独自合成。
 
 ## 独立試遊版
 
-`remake/astra.html` は開始時のDだけ本編と共通。C〜SSSの初回昇格には旧版のコール（[Kokoro-82M v1.0](https://github.com/hexgrad/kokoro) にリング変調とボコーダーを適用）を加工した `assets/audio/se/astra_rank/` を使う。語尾に合わせた打音の位置は `remake/js/astra/promotion.js` の `ACCENT` にミリ秒で記載。
+`remake/astra.html` は開始時のDに上記の `original` を使う。C〜SSSの初回昇格には旧版のコール（[Kokoro-82M v1.0](https://github.com/hexgrad/kokoro) にリング変調とボコーダーを適用）を加工した `assets/audio/se/astra_rank/` を使う。語尾に合わせた打音の位置は `remake/js/astra/promotion.js` の `ACCENT` にミリ秒で記載。
