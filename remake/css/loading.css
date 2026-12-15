@@ -429,50 +429,47 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; }
 }
 
-/* #5391 橙須の夜。縦画面のメニュー・熟練度通知に合わせた紫のインクと網点。 */
+/* #5391 はじめのフレーバー紹介。縦画面の会話と同じ明朝の見出しと台詞の組版。 */
 :is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor {
-  --note-width: min(89cqw, 55cqh, 470px);
-  --note-type: min(4.54cqw, 2.6cqh, 19px);
-  --poster: "DejaVu Sans", "Arial Black", Arial, sans-serif;
-  --accent: #c3a0ff;
-  --paper: #fffef9;
-  --shade: #0b0812;
+  --note-width: min(100cqw, 58cqh, 490px);
+  --inset: min(4.7cqw, 2.7cqh, 24px);
+  --note-type: min(4.86cqw, 2.74cqh, 20px);
+  --accent: #c3b0ff;
+  --shade: #0e0a18;
   isolation: isolate; overflow: hidden;
-  background: var(--shade); color: var(--paper);
+  background: var(--shade); color: #fffaf7;
 }
-.is-flavor[data-sky="citrus"] { --accent: #ffe477; }
-.is-flavor[data-sky="blossom"] { --accent: #ff7da9; }
-.is-flavor[data-sky="leaf"] { --accent: #74f5d1; }
-.is-flavor[data-sky="frost"] { --accent: #8bdcff; }
-.is-flavor[data-sky="dusk"] { --accent: #ffad63; }
+.is-flavor[data-sky="citrus"] { --accent: #f8d397; }
+.is-flavor[data-sky="blossom"] { --accent: #ffc1d5; }
+.is-flavor[data-sky="leaf"] { --accent: #ade4d4; }
+.is-flavor[data-sky="frost"] { --accent: #b5d9ff; }
+.is-flavor[data-sky="dusk"] { --accent: #efbd98; }
 :is(.loading-gate, .boot-gate).is-flavor { justify-content: flex-start; }
 :is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::before,
 :is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::after {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
-  inset: 0 0 auto; width: auto; height: 49%; opacity: 1; filter: none;
-  animation: none; box-shadow: none;
+  inset: 0 0 auto; width: auto; height: 54%; opacity: 1; filter: none;
+  animation: none; box-shadow: none; mask-image: none;
 }
 :is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::before {
-  mask-image: linear-gradient(#000 90%, transparent);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 0 0 0 0 0 .24 .78 0 0 0 -.36'/%3E%3C/filter%3E%3Cpath filter='url(%23grain)' d='M0 0h144v144H0z'/%3E%3C/svg%3E"),
-    url("../img/ui/loading/tosu-skyline.svg") center / 100% 100% no-repeat,
-    linear-gradient(161deg, #29105b 15%, #7b34e5 39%, #aa79fb 53%, var(--accent) 63%, #6032b5 74%, var(--shade) 82%);
+  --sakae: url("../img/purikura/backgrounds/sakae-oasis.webp");
+  background: var(--sakae) center 43% / cover no-repeat;
+  filter: blur(2px) saturate(.85); transform: scale(1.025);
+}
+/* 大須の夜景が届くまでは先読みした栄を見せる。 */
+.is-flavor[data-sky="blossom"]::before {
+  background-image: url("../img/backgrounds/bg_kannon_night.webp"), var(--sakae);
 }
 :is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::after {
-  inset: 44% 0 0; height: auto;
-  mask-image: linear-gradient(90deg, transparent, #000 40%);
+  inset: 0; height: 58%;
   background:
-    radial-gradient(#0b0812 1px, transparent 1.2px) 0 0 / 4px 4px,
-    linear-gradient(111deg, #211236, transparent 20% 65%, #401f7266 85%, #301858);
-  clip-path: polygon(0 0, 0 70%, 12% 58%, 0 84%, 0 100%, 100% 100%, 100% 38%, 88% 60%, 100% 25%, 100% 0);
+    linear-gradient(180deg, #0e081bea 0%, #100723a3 11%, #1a0c3314 43%, #1a0e2b4d 65%, var(--shade) 90%),
+    linear-gradient(90deg, #180b2f6b, #3b105041 46%, #1e092f7a);
 }
-#boot.is-flavor.is-failed .boot-msg {
-  margin-top: 39cqh; max-width: var(--note-width); color: var(--paper);
-}
-.is-flavor .loading-logo { width: min(54cqw, 26cqh); height: 8cqh; margin: 2.5cqh 0 0; }
+#boot.is-flavor.is-failed .boot-msg { margin-top: 39cqh; max-width: var(--note-width); color: inherit; }
+.is-flavor .loading-logo { width: min(57cqw, 26cqh); height: 8cqh; margin: 2.5cqh 0 0; }
 .is-flavor .loading-logo::before { content: none; }
-.is-flavor .loading-logo::after { filter: drop-shadow(0 3px #18052a); }
+.is-flavor .loading-logo::after { filter: drop-shadow(0 2px 4px #100820d9); }
 .is-flavor .loading-card {
   width: var(--note-width); height: 68.3cqh; padding: 0;
   display: flex; flex-direction: column; align-items: start;
@@ -481,50 +478,58 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 .is-flavor .loading-card::before, .is-flavor .loading-card::after { content: none; }
 .is-flavor .loading-card > * { flex: none; margin: 0; }
 .is-flavor .loading-flavor-display {
-  position: relative; width: 100%; height: 34cqh; pointer-events: none;
+  position: relative; width: 100%; height: 33.5cqh; pointer-events: none;
+}
+.loading-flavor-display::before {
+  content: ""; position: absolute; inset: -4.7cqh auto -8cqh 70%; width: min(210cqw, 111cqh);
+  transform: translateX(-50%);
+  background: url("../img/sprites/character_variants/new/hajime/chr_hajime_smile.webp") center top / 100% auto no-repeat;
+  mask-image: linear-gradient(#000 63%, transparent 92%);
 }
 .loading-flavor-pack {
-  position: absolute; inset: 0; display: flex; justify-content: center; align-items: end;
-  transform: rotate(-9deg); transform-origin: 50% 54%;
-  filter: drop-shadow(-2px -2px var(--paper)) drop-shadow(2px 2px var(--paper)) drop-shadow(5px 6px #100722);
+  position: absolute; inset: 0 45% 0 0; display: flex; justify-content: center; align-items: end;
+}
+.loading-flavor-pack::before {
+  content: ""; position: absolute; bottom: 1%; width: 110%; height: 9%;
+  background: radial-gradient(closest-side, #030109ed 15%, #07041287 55%, transparent);
 }
 .loading-flavor-art {
-  position: absolute; height: min(34cqh, 69cqw); width: auto; bottom: 0; transform-origin: top center;
+  position: absolute; height: min(29cqh, 63cqw); width: auto; bottom: 0; transform-origin: top center;
+  filter: drop-shadow(2px 5px 6px #07041894);
 }
-.is-flavor .loading-flavor-maker {
-  position: relative; margin-top: 0; padding: .16em 1.25em .24em .78em;
-  color: #11091d; background: var(--accent);
-  font: 800 min(3.75cqw, 2.2cqh, 16px)/1.4 var(--font);
-  letter-spacing: .08em; transform: skewX(-9deg) rotate(-3deg);
-  clip-path: polygon(0 0, 100% 4%, 92% 100%, 0 95%);
+.is-flavor .loading-flavor-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 0 2.2cqw; height: 3.4cqh;
 }
-.is-flavor .loading-flavor-index {
-  position: absolute; right: 0; top: 27.45cqh; transform: rotate(-7deg) skewX(-8deg);
-  display: flex; flex-direction: column; align-items: center;
-  font: 900 min(2.95cqw, 1.7cqh, 14px)/1 var(--poster);
-  color: var(--paper); text-shadow: 3px 3px #6032b5, -2px -1px var(--shade);
+.loading-flavor-maker {
+  margin: 0; font: 600 min(3.96cqw, 2.36cqh, 17px)/1.4 var(--font);
+  color: #e4def1; letter-spacing: .08em;
 }
-.loading-flavor-index span {
-  padding: .2em .5em; color: #11091d; background: var(--paper); text-shadow: none; box-shadow: 2px 2px var(--shade);
+.loading-flavor-index {
+  font: 500 min(3.3cqw, 2cqh, 15px)/1.5 "Suien Title", var(--font);
+  letter-spacing: .16em; color: #e5c494;
 }
-.loading-flavor-index strong { font-size: 4.2em; letter-spacing: -.095em; line-height: .96; }
+.loading-flavor-index strong { letter-spacing: .08em; font-size: 1.1em; margin-left: .5em; }
 .is-flavor .loading-flavor-name {
-  position: relative; width: max-content; max-width: 100%;
-  font: 900 min(11.6cqw, 5.78cqh, 54px, calc(var(--note-width) / var(--flavor-length)))/1.1 var(--font);
-  height: 8.1cqh; margin: 1.8cqh 0 0 .15em; display: flex; align-items: center;
-  color: var(--paper); white-space: nowrap; letter-spacing: -.045em;
-  -webkit-text-stroke: .035em; transform: skewX(-10deg) rotate(-1.5deg); transform-origin: left center;
-  text-shadow: .06em .07em #6032b5;
+  display: flex; align-items: center; gap: .65em;
+  width: 100%; padding: 0 2.2cqw; min-height: 6.5cqh;
+  font: 700 min(8.4cqw, 4.2cqh, 38px)/1.4 "Suien Name", var(--font);
+  color: #fffbf6; letter-spacing: .06em; white-space: nowrap;
 }
-.is-flavor :is(.loading-flavor-lead, .loading-flavor-note) {
-  width: 100%; margin-top: .8cqh; line-height: 1.58; font-size: var(--note-type);
-  line-break: strict; font-weight: 700; text-wrap: pretty;
+.loading-flavor-name::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--accent), transparent); }
+.is-flavor .loading-flavor-dialogue {
+  width: 100%; margin-top: 1.2cqh; border: 1px solid #ffffff30;
+  border-radius: min(4.8cqw, 20px); padding: 1.72cqh var(--inset) 1.94cqh;
+  background: linear-gradient(180deg, #241a33aa, #100c1be0);
+  box-shadow: 0 12px 24px #0004, inset 0 1px #ffffff18;
+  font: 500 var(--note-type)/1.65 var(--font); letter-spacing: .02em;
+  line-break: strict; text-wrap: pretty;
 }
-.is-flavor .loading-flavor-lead { color: var(--accent); }
-.is-flavor .loading-flavor-note { margin-top: .55cqh; font-weight: 500; color: #f2eefb; }
+.loading-flavor-dialogue p { margin: 0; }
+.loading-flavor-lead { font-weight: 700; color: var(--accent); }
+.loading-flavor-dialogue .loading-flavor-note { margin-top: .65cqh; color: #f8f5fc; }
 @container (max-aspect-ratio: 1/2) {
-  .is-flavor .loading-flavor-lead { margin-top: 1.1cqh; }
-  .is-flavor .loading-flavor-note { line-height: 1.78; }
+  .is-flavor .loading-flavor-dialogue { line-height: 1.78; padding-block: 2.25cqh; }
 }
 
 .loading-fire {
@@ -532,20 +537,20 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   --gauge: calc(100% - var(--tool) - 4cqw);
   --fill: var(--loading-progress, 0);
   position: relative; flex: none; display: grid; align-content: center; gap: .7cqh;
-  width: var(--note-width); height: 10.6cqh;
+  width: calc(var(--note-width) - 4.4cqw); height: 10.6cqh;
 }
 .is-flavor .loading-status, .loading-gate.is-flavor.is-ready .loading-status {
   width: var(--gauge); margin: 0; height: max(20px, 3.5cqh);
-  color: #c3b0ff; font-weight: 700; font-size: min(4cqw, 2.35cqh, 17px);
+  color: #e1dced; font-weight: 600; font-size: min(4cqw, 2.35cqh, 17px);
   letter-spacing: .06em; text-indent: 0; gap: .38em; text-shadow: none;
 }
-.is-flavor .loading-status[data-percent]::after { color: var(--paper); font: italic 900 min(4.8cqw, 2.7cqh, 22px)/1 var(--poster); letter-spacing: -.04em; }
-.loading-gate.is-flavor.is-ready .loading-status { color: #ffc28b; }
+.is-flavor .loading-status[data-percent]::after { font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+.loading-gate.is-flavor.is-ready .loading-status { color: #ffe1ab; }
 .loading-gate.is-flavor.is-ready .loading-status::before { content: none; }
 .loading-gate.is-flavor.is-ready .loading-status::after { color: inherit; }
 .is-flavor .loading-gauge { width: var(--gauge); margin: 0; height: clamp(4px, .66cqh, 7px); }
 .is-flavor .loading-bar, .is-flavor.is-ready .loading-bar {
-  width: 100%; height: 100%; border-radius: 0; background: #362b48; clip-path: polygon(.9% 0, 100% 0, 99.1% 100%, 0 100%); box-shadow: none;
+  width: 100%; height: 100%; border-radius: 5px; background: #383147; box-shadow: none;
 }
 :is(.loading-gate, .boot-gate).is-flavor .loading-bar .loading-bar-fill {
   width: calc(100% * var(--fill)); transition: none; animation: none;
@@ -633,27 +638,13 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   font: 700 min(4.5cqw, 2.6cqh, 20px)/1.35 var(--font);
   letter-spacing: .075em; border-radius: 3px; cursor: pointer;
 }
+/* タイトルで選択中の一行に使っている金縁。 */
 .loading-gate.is-flavor.is-ready .loading-proceed {
-  color: #140923; border: 0; border-radius: 0;
-  background: linear-gradient(110deg, var(--paper) 45%, #c3b0ff 45% 48%, var(--paper) 48%) 0 0 / 250% 100%;
-  clip-path: polygon(0 6%, 96% 0, 91% 93%, 98% 4%, 100% 4%, 94% 95%, 0 100%, 4% 56%);
+  border: none; color: #fff3d4; text-shadow: 0 1px 3px #10091c;
+  background: url("../img/ui/title/selection.svg") center / 100% 100% no-repeat;
 }
-.loading-gate.is-flavor .loading-proceed::before,
-.loading-gate.is-flavor .loading-proceed::after {
-  width: .75em; height: .9em; inset: auto 14% auto auto;
-  border: 0; transform: none; background: currentColor;
-  clip-path: polygon(0 0, 46% 0, 100% 50%, 32% 100%, 0 100%, 48% 50%);
-}
-.loading-gate.is-flavor .loading-proceed::after { right: 11%; }
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .loading-gate.is-flavor.is-ready .loading-proceed {
-    animation: loading-ink-swipe .22s cubic-bezier(.22,.62,.25,1) backwards;
-  }
-}
-@keyframes loading-ink-swipe {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
-}
+.loading-gate.is-flavor .loading-proceed::before { content: none; }
+.loading-gate.is-flavor .loading-proceed::after { right: 10%; color: #ffe0a7; }
 .is-flavor .loading-proceed:disabled { visibility: hidden; }
 .is-flavor .loading-countdown {
   margin: 0; padding-top: .75cqh; color: #ddd6e2;

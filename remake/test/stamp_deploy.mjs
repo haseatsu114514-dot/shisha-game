@@ -87,11 +87,15 @@ try {
     assert(html.includes(`href="fonts/Title-${weight}.woff2?v=${version}"`), weight);
   }
   assert.match(html, /<link rel="preload" as="image" href="img\/ui\/ui_title_logo_rich\.webp">/);
-  assert(html.includes('rel="preload" as="image" href="img/ui/loading/tosu-skyline.svg"'));
+  assert(html.includes('rel="preload" as="image" href="img/purikura/backgrounds/sakae-oasis.webp"'));
   // 起動画面の背景は共通ロード画面の CSS（css/loading.css → bundle-2.css）にある。画像の url() は版を付けない
   const lastBundle = JSON.parse(fs.readFileSync(path.join(remake, "css/bundles.json"), "utf8")).segments.at(-1).out;
   const loadingCss = fs.readFileSync(path.join(out, "css", lastBundle), "utf8");
-  assert(loadingCss.includes('url("../img/ui/loading/tosu-skyline.svg")'));
+  assert(loadingCss.includes('url("../img/purikura/backgrounds/sakae-oasis.webp")'));
+  assert(loadingCss.includes('url("../img/backgrounds/bg_kannon_night.webp")'));
+  const hajime = "img/sprites/character_variants/new/hajime/chr_hajime_smile.webp";
+  assert(html.includes(`rel="preload" as="image" href="${hajime}"`));
+  assert(loadingCss.includes(`url("../${hajime}")`));
   assert.match(loadingCss, /url\("\.\.\/img\/ui\/loading\/loading_bg\.webp"\)/);
 
   // CSS の @import は版付き。フォントの url() は中身のハッシュ付きで、先読みと同じ URL になる

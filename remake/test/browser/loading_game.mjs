@@ -43,7 +43,7 @@ async function checkFlavor(root) {
   const id = await card.getAttribute("data-flavor");
   const flavor = LOADING_FLAVORS.find(f => f.id === id);
   assert(flavor, `Unknown flavor: ${id}`);
-  assert(await root.getAttribute("data-sky"), `${id}: the skyline has a flavor palette`);
+  assert(await root.getAttribute("data-sky"), `${id}: the flavor selects a palette`);
   const logo = await root.locator(".loading-logo").boundingBox();
   const display = await card.locator(".loading-flavor-display").boundingBox();
   assert(logo && logo.height > 0 && logo.y + logo.height <= display.y + 1, `${id}: the logo is above the package`);
@@ -59,6 +59,15 @@ async function checkFlavor(root) {
     return img.currentSrc;
   });
   assert.equal(src.split("/img/")[1], flavor.src.split("/img/")[1], `${id}: the matching package is shown`);
+  const fits = await card.evaluate(async node => {
+    await document.fonts.ready;
+    const name = node.querySelector(".loading-flavor-name");
+    const dialogue = node.querySelector(".loading-flavor-dialogue").getBoundingClientRect();
+    return name.scrollWidth <= name.clientWidth + 1
+      && dialogue.top >= name.getBoundingClientRect().bottom
+      && dialogue.bottom <= node.getBoundingClientRect().bottom + 1;
+  });
+  assert(fits, `${id}: the name and dialogue fit above the loading gauge`);
   return id;
 }
 

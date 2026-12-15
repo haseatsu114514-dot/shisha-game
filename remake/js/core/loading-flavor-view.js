@@ -13,7 +13,7 @@ function pickFlavor(bootId) {
   return item;
 }
 
-// 橙須の夜景と見出しの差し色を香りに合わせる。
+// 会話と同じように名前の横線と一言目の色を替える。
 const skies = {
   citrus: ["lemon", "pineapple", "orange", "mango", "banana", "honey", "passion_fruit", "grapefruit", "ginger"],
   leaf: ["mint", "kiwi", "lime", "cardamom", "melon", "basil", "pistachio", "mountain_mist", "peppermint_shake", "bombshell"],
@@ -27,11 +27,10 @@ export function showFlavor(gate, bootId) {
   const item = pickFlavor(bootId);
   const card = gate.querySelector(".loading-card");
   card.dataset.flavor = item.id;
-  card.style.setProperty("--flavor-length", item.name.length);
   gate.dataset.sky = Object.keys(skies).find(key => skies[key].includes(item.id)) || "violet";
   const image = el("img.loading-flavor-art", { alt: "", decoding: "async", fetchpriority: "high" });
   image.onerror = () => { image.hidden = true; };
-  // 512px タイルの余白は箱・缶・袋ごとに違う。傾けたときにも見切れないよう、底の位置をそろえる。
+  // 512px タイルの余白は箱・缶・袋ごとに違う。絵柄の中心と底をそろえ、正面から見せる。
   const [left, top, width, height] = item.box;
   const scale = Math.min(350 / width, 413 / height);
   const x = (256 - left - width / 2) * scale / 512;
@@ -41,13 +40,17 @@ export function showFlavor(gate, bootId) {
   const number = String(LOADING_FLAVORS.indexOf(item) + 1).padStart(2, "0");
   card.replaceChildren(
     el("div.loading-flavor-display", [el("div.loading-flavor-pack", [image])]),
-    el("p.loading-flavor-maker", { text: item.maker }),
-    el("div.loading-flavor-index", { "aria-label": `フレーバー No. ${number}` }, [
-      el("span", { text: "FLAVOR" }), el("strong", { text: number }),
+    el("div.loading-flavor-meta", [
+      el("p.loading-flavor-maker", { text: item.maker }),
+      el("div.loading-flavor-index", { "aria-label": `フレーバー No. ${number}` }, [
+        el("span", { text: "FLAVOR" }), el("strong", { text: number }),
+      ]),
     ]),
     el("h2.loading-flavor-name", { text: item.name }),
-    el("p.loading-flavor-lead", { text: item.lead }),
-    el("p.loading-flavor-note", { text: item.note }),
+    el("div.loading-flavor-dialogue", [
+      el("p.loading-flavor-lead", { text: item.lead }),
+      el("p.loading-flavor-note", { text: item.note }),
+    ]),
   );
 }
 
