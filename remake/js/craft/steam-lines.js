@@ -57,7 +57,9 @@ export function lineWaveShots(plan, width, height, speed) {
       : { type: "laser", y: h / 2, w: 7 + chapter, h, angle: 0, speed: 0,
         grow: .22 + .26 * size, hold: .38 + .035 * chapter, retract: .16 };
     for (const sign of [-1, 1]) {
-      shots.push({ ...shape, x: openingX + sign * (halfGap + offset), delay });
+      const shot = { ...shape, x: openingX + sign * (halfGap + offset), delay };
+      if (panel) shot.path = { sign, gate: (150 - offset) * .84 };
+      shots.push(shot);
     }
   }
   return shots.sort((a, b) => a.delay - b.delay);
