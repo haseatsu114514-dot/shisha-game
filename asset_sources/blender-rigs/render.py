@@ -3,11 +3,10 @@ blender -b -t 4 -P asset_sources/blender-rigs/render.py -- /tmp/rigs [design ...
 Add RIG_BLEND=1 for individual files. Shisha-Collection.blend includes all
 12 designs, 9 assembled examples and 25 interchangeable parts, plus 9 close-ups of the trays. For the assemblies
 pass served_pro, served_tabletop, served_stand_custom etc. to this script.
-Use held_ instead of served_ when Hajime holds the handle left of the rig.
 RIG_LAYER=1 exports the base, hose and water with a bare bowl seat. The separately
 rendered bowls and HMDs (heads.py) fit the seat at the same camera angle.
 trays.py renders a matching 32 degree detail view of each serving tray.
-Encode the denoised served_*.png and held_*.png at quality 92, method 6 in remake/img/ui/served/.
+Encode the denoised served_*.png at quality 92, method 6 in remake/img/ui/served/.
 The lettering is Noto Serif CJK Bold (OFL),
 converted to mesh. Set RIG_FONT to the local TTC path if needed.
 
@@ -39,7 +38,7 @@ from mathutils import Matrix, Vector
 # 台　　各行のガラス、ステム、金具を使用。卓上台のみ小型。
 # HMD　 完成品だけ。台ごとの組み合わせは下の SETS と heat.py を参照
 # 炭　　完成品だけHMDの中に炭3個
-# ホース 完成品だけ右ポートから奥を通り、左手前のハンドルへ（held_ は黒ホースで左の立ち絵の手元へ）
+# ホース 完成品だけ右ポートから奥を通り、左手前のハンドルへ
 # 吸い口 チップなし
 # 構図　正面から軽く俯瞰した全身。透過、影はゲーム側。
 # name: tray elevation, neck, finish, enamel, crystal tint, stem finish
@@ -723,12 +722,11 @@ def assemble_head(name, t):
     return objects
 
 
-def hose_and_handle(name, h, metal, accent, held=False):
-    # One continuous line to the rigid handle lying in front of the glass, or held behind the actor.
-    hose_color = "14141a" if held else {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
-    hose = finish("Hose", hose_color, 0.04, 0.42 if held else 0.56)
-    if not held:
-        hose.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .04
+def hose_and_handle(name, h, metal, accent):
+    # One continuous line to the rigid handle lying in front of the glass.
+    hose_color = {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
+    hose = finish("Hose", hose_color, 0.04, 0.56)
+    hose.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .04
     cable(
         "Hose",
         [
@@ -741,14 +739,13 @@ def hose_and_handle(name, h, metal, accent, held=False):
             (-9, 11, 1),
             (-16, 4, 1),
             (-18, -8, 1),
-            *([(-22, -12, 1), (-27, -16, 1)] if held else [(-14, -13, 1), (-9, -14, 1)]),
+            (-14, -13, 1),
+            (-9, -14, 1),
         ],
         0.87,
         hose,
         True,
     )
-    if held:
-        return
     at = (-9.18, -14, 1)
     axis = (1, -0.06, 0)
     mount(
@@ -819,8 +816,7 @@ def finishes(alloy, enamel, style):
 def render(name, destination):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    held = name.startswith("held_")
-    model = name.removeprefix("served_").removeprefix("held_")
+    model = name.removeprefix("served_")
     t, h, alloy, enamel, tint, style = DESIGNS[model]
     assembled = style == "club" or name != model
     if assembled:
@@ -835,7 +831,7 @@ def render(name, destination):
     tray(t, style, metal, dark, accent, bare=not assembled)
     if assembled:
         inlay(t, style, metal, accent)
-        hose_and_handle(model, h, metal, accent, held=held)
+        hose_and_handle(model, h, metal, accent)
         level, radius = {
             "classic": (6, 6.02), "lotus": (3.7, 8.12), "cut": (6, 8.46), "wood": (6, 9.24),
             "club": (6, 8.51),
