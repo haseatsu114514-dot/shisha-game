@@ -4512,14 +4512,12 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => document.querySelector('[data-test="vt-holes-poke"]').disabled), false);
     const pokeBox = await page.locator(t("vt-holes-poke")).boundingBox();
     await finishSpots(page, pause);
+    // open が外れても、toggle が届くまでは本編の操作が止まっている。
+    // 停止中の「刺す」を外枠に写したまま仮想時計を止めないよう、再開後に描画を進める。
+    await page.locator('#screen .bench[data-help-paused="false"] .bench-panel:not([inert])').waitFor({ state: "attached" });
     await page.clock.runFor(32);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
-    // 本編の時計は説明を閉じた toggle の届きで再開する（その前の押しは本編が受けない）。再開してから刺す
-    await page.waitForFunction(() => {
-      const bench = document.querySelector("#screen .bench");
-      return bench?.dataset.helpPaused !== "true" && !bench?.querySelector(".bench-panel")?.inert;
-    });
     // 数フレーム分の動きを追い、縦画面の針先が本編の判定座標に揃うことを確かめる。
     const positions = new Set();
     for (let frame = 0; frame < 60 && positions.size < 6; frame++) {
