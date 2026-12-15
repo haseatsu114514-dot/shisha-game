@@ -137,7 +137,7 @@ const backdrop = (rank, on = false) => el(`div.kj-backdrop${on ? ".on" : ""}`, {
 function cardSound(rank, sounds) {
   if (rank === "LAST") sounds.play("finale");
   else if (rank === "S") sounds.play("fanfare");
-  else if (rank === "A") sounds.play("prizeLock");
+  else if (rank === "A") sounds.play("lock");
   else sounds.play("bell", rank === "B" ? 1.1 : 0.88, 0.55);
 }
 
@@ -279,7 +279,7 @@ export function revealMany(results, count, machine = {}) {
       card.classList.add("kj-open");
       if (!loud) return;
       sounds.play("rattle", 1.68, .57);
-      if (rank === "A") sounds.play("prizeLock", 1.15, .74);
+      if (rank === "A") sounds.play("lock", 1.15, .74);
       if (!fx) return;
       const [x, y] = centerOf(card), colors = kit.light[rank] || kit.light.C;
       const power = { S: 1, LAST: 1, A: 0.7, B: 0.35, C: 0.15 }[rank] ?? 0.15;

@@ -69,20 +69,17 @@ const assertSpeedo = async page => {
 await suite("desert-ride", async check => {
   await check("standalone-se-warmup-and-boost-rejection", async page => {
     const requests = [];
-    const rideFoley = ["fall", "near", "overtake"].map(id => `/assets/audio/se/foley/${id}.wav`);
     page.on("request", request => {
       const path = new URL(request.url()).pathname;
       if (path.includes("/assets/audio/se/")) requests.push(path);
     });
     await Promise.all([
       page.waitForRequest("**/assets/audio/se/desert_ride/slide_sand.bgm"),
-      ...rideFoley.map(path => page.waitForRequest("**" + path)),
       page.locator(t("desert-page-start")).click(),
     ]);
     await page.locator(t("desert-practice")).click();
     await phase(page, "practice");
-    assert.deepEqual(requests.filter(path => !path.includes("/assets/audio/se/desert_ride/")).sort(), rideFoley,
-      "滑走専用の音以外は、転倒・かすめ・追い越しの録音だけを各1回先読みする");
+    assert(requests.every(path => path.includes("/assets/audio/se/desert_ride/")), "entering the ride only warms its own recordings");
     const pressBoost = gauge => page.evaluate(gauge => {
       const ride = window.__desertRide;
       ride.game.gauge = gauge;

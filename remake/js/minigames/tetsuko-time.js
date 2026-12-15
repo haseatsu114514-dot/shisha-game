@@ -978,7 +978,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (reaction.kind === "catch") { SE.select?.(); return; }
       if (reaction.kind === "miss") { SE.boing?.(); return; }
       if (reaction.kind === "play") { if (!reaction.pounce) SE.click?.(); return; }
-      if (reaction.kind === "brush") { SE.catBrush?.(); return; }
+      if (reaction.kind === "brush") { SE.pour?.(); return; }
       if (reaction.id === "mew" || reaction.id === "ask" || reaction.id === "lonely" || reaction.kind === "leave") { catVoices.play("tetsuko", [0, 1, 3], .88); return; }
       if (reaction.id === "poke" || reaction.invited) { SE.pon?.(); return; }
       if (reaction.granted) SE.good?.();

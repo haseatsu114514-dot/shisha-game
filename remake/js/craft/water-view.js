@@ -167,7 +167,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (!available() || input) return;
     direction = flow; input = token; last = performance.now();
     if (flow === "pour") closeFaucet = startFaucet();
-    else if (q > 0) { SE.waterSpill(); nextWaterSound = last + 260; }
+    else if (q > 0) { SE.pour(); nextWaterSound = last + 260; }
     velocity += flow === "pour" ? 15 : -12;
     render();
     wake();
@@ -251,7 +251,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (!available()) stop();
     advance(now);
     if (direction === "drain" && q > 0 && now >= nextWaterSound) {
-      SE.waterSpill(); nextWaterSound = now + 260;
+      SE.pour(); nextWaterSound = now + 260;
     }
     const dt = Math.min(.05, Math.max(0, now - previous) / 1000); previous = now;
     // 波だけ安定化用にdtを制限する。実qには制限せず実経過秒を使う。

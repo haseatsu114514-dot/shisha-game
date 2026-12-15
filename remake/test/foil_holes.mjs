@@ -40,7 +40,7 @@ const values = {
   "effect-visual.js": { effectBadge: () => null, effectLine: () => null, effectVisible: () => false, senseBand: () => null, effectTier: () => 0 },
   "art.js": { artImg: () => el("div.art"), artHeight },
   "steps.js": { stepVent: async () => { throw new Error("Foil drill must not enter the vent step"); } },
-  "audio.js": { SE: Object.fromEntries(["foilPunch", "ringComplete", "perfect", "good", "miss", "just", "whoosh"].map((name) => [name, (...args) => { seCalls.push(name); seArgs.push([name, ...args]); }])) },
+  "audio.js": { SE: Object.fromEntries(["foilPunch", "perfect", "good", "miss", "just", "whoosh"].map((name) => [name, (...args) => { seCalls.push(name); seArgs.push([name, ...args]); }])) },
   "session.js": { benchRoot: () => null, waitBenchReady: async () => {}, explainTutorialStep: async () => true, stepPanel: () => { panel ||= new Element("div.panel"); panel.replaceChildren(); return panel; }, refreshBench: () => {}, tickerSay: () => {}, reactAudience: () => {}, scoreStep: () => {},
     setBenchRankProgress: () => {}, setBenchHoleAction: (cs, event) => visualHoles.push({ cs, ...event }) },
   "common.js": { timingLabel: () => { throw new Error("Foil drill must not score charcoal"); },
@@ -233,8 +233,8 @@ await settle(); assert.equal(active.cs.holes, null); assert.equal(results.length
 await punchRing(5.76, 24); assert(find("hole-punch").disabled); assert.equal(delayed.length, 1, "the finished foil schedules one step to the result");
 assert.equal(visualHoles.length, 24); assert.equal(visualHoles.at(-1).dots.length, 24);
 assert.equal(seCalls.filter(id => id === "foilPunch").length, 24, "each real hole has one quiet material sound");
-assert.equal(seCalls.filter(id => id === "ringComplete").length, 1, "a ring gets one closing sound");
-assert(!seCalls.includes("perfect") && !seCalls.includes("good") && !seCalls.includes("miss"), "per-hole judgement sounds do not cover the material sound");
+assert.equal(seCalls.filter(id => id === "perfect").length, 1, "a ring gets one closing sound");
+assert(!seCalls.includes("good") && !seCalls.includes("miss"), "per-hole judgement sounds do not cover the material sound");
 assert(Math.abs(visualHoles[0].target[0] - .8) < 1e-9); assert(Math.abs(visualHoles[0].target[1]) < 1e-9);
 // 完成後の連打で余分な穴や自動送りを増やさない。
 const stampCount = stamps.length; for (let i = 0; i < 5; i++) fire("hole-punch", "pointerdown"); assert.equal(stamps.length, stampCount); assert.equal(delayed.length, 1);
