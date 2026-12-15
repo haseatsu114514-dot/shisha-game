@@ -18,7 +18,15 @@ export const BATTLE_SHOPS = Object.freeze({
 });
 
 // 店主以外は、本編で面識を得てから実際に居合わせた場所で申し込める。
-const encounters = new Set(["ayatori", "steve", "volk", "sheikh", "master_hookah", "da_silva", "dr_charcoal"]);
+const invitations = Object.freeze({
+  ayatori: "僕のノート、今日は二列に分けてみようか。君の一台と、僕の一台。",
+  steve: "ヘイ、ハジメ。タイマーは二つある。一本ずつ仕上げてみるか？",
+  volk: "同じ時刻に火を入れる。熱の回し方にどう差が出るか、比べよう。",
+  master_hookah: "君の台をこちらに並べてごらん。一口ずつ、交互に吸ってみよう。",
+  sheikh: "席を二つ空けよう。今度は私も、君の隣で作りたい。",
+  da_silva: "一本ずつ作ろうぜ。吸った人がどんな顔するか、見てみたいんだ。",
+  dr_charcoal: "台が二つなら比較ができるな。君はどの炭から試す？",
+});
 
 const storageOf = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const searchOf = () => { try { return globalThis.location?.search || ""; } catch { return ""; } };
@@ -75,12 +83,12 @@ export function battlePromiseAtVisit(s, spotId, hearts, dialogues) {
  */
 export function battleEntry(s, pin, { on = battleTrialOn(), storage = storageOf() } = {}) {
   if (!on || !pin || pin.locked) return null;
-  const present = pin.people?.find(person => encounters.has(person.id) && s?.met?.[person.id]);
+  const present = pin.people?.find(person => Object.hasOwn(invitations, person.id) && s?.met?.[person.id]);
   const charId = present?.id || BATTLE_SHOPS[pin.id];
   if (present ? !battleIntroduced(s) : !battleUnlocked(s, charId)) return null;
   const owner = pin.people?.find((person) => person.role === "owner");
   const name = present?.name || (owner?.name && owner.name !== "？？？" ? owner.name : "");
-  const base = { charId, name, fresh: !seenBattle(charId, storage) };
+  const base = { charId, name, invitation: invitations[charId], fresh: !seenBattle(charId, storage) };
   if (tasteDistant(s)) return { ...base, enabled: false, reason: "今の舌じゃ、勝負にならない" };
   if (battleBeatenThisChapter(s, charId)) return { ...base, enabled: false, reason: "この章では勝負済み" };
   if (pin.off || pin.closed) return { ...base, enabled: false, reason: pin.status || "今は店に入れない" };

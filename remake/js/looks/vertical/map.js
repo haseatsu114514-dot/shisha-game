@@ -571,9 +571,9 @@ export function createMapScene(frame) {
     try {
       const go = await modal({
         title: `${who}にバトルを挑む`,
-        body: state.chapter >= 5
-          ? "店での一台勝負。二人で一台ずつ作って、出来ばえを競う。大会の出場条件や順位には影響しない。"
-          : "店での練習試合。二人で一台ずつ作って、出来ばえを競う。勝つと、その章ではもうその相手に挑めない。大会の出場条件や順位には影響しない。",
+        body: (entry.invitation ? `「${entry.invitation}」<br><br>` : "") + (state.chapter >= 5
+          ? "一台勝負。二人で一台ずつ作って、出来ばえを競う。大会の出場条件や順位には影響しない。"
+          : "練習試合。二人で一台ずつ作って、出来ばえを競う。勝つと、その章ではもうその相手に挑めない。大会の出場条件や順位には影響しない。"),
         options: [
           { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
           { label: "やめる", value: false, test: "vt-battle-cancel" },

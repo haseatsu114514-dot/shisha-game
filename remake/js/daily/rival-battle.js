@@ -125,13 +125,14 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   if (!current() || !cs || cs.cancelled) return null;
   const match = judgeRivalBattle(cs, cs.failed ? null : computeShisha(cs), who, owner);
   if (!match) return null;
+  let earned = 0;
   if (match.result === "win") {
     recordBattleWin(owner, who);
-    gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
+    earned = gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
   }
   save();
   const lines = rivalBattleResultLines(who, match.result);
-  lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${match.result === "win" ? "　経験値＋" + RIVAL_BATTLE_EXP : ""}` });
+  lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${earned > 0 ? "　経験値＋" + earned : ""}` });
   if (lines.length && current()) {
     const { play } = await import("../vn/engine.js");
     await play({ dialogue_id: `rival_battle_result_${who}`, lines, branches: {} }, { bg });
