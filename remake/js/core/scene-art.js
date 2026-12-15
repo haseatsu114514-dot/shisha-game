@@ -5,8 +5,7 @@ import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
 import { pickHomeRigId, SUMI_RIG } from "./home-rig-pick.js";
-import { rokuroShape } from "./rokuro.js";
-import { equipmentBaseArt, equipmentFinish } from "../craft/equipment-style.js";
+import { mountedEquipmentArt, mountedHmsFit } from "../craft/equipment-style.js";
 
 // Blenderの透過PNG原寸と不透明部分の外接矩形。背景・ショップ・くじで同じ絵を使う。
 function standArt(file, width, crop) {
@@ -47,11 +46,9 @@ const isHomeScene = (url) => isHome(url) || isHomeShisha(url);
 const servingUrl = name => imgFileUrl(`ui/served/${name}.webp`);
 function mountedPart(slot, fallback) {
   const item = DB.equipById?.[state?.equip?.[slot]];
-  // 色違いは店や制作と同じ仕上げ。雲窯の器は一つずつ釉薬まで描かれている。
-  if (item?.type !== slot) return { slot, id: fallback, image: servingUrl(fallback) };
-  const pottery = slot === "bowl" && rokuroShape(item.id);
-  return { slot, id: item.id, image: servingUrl(pottery ? item.id : equipmentBaseArt(item)),
-    finish: pottery ? "" : equipmentFinish(item) };
+  const part = item?.type === slot ? item : { type: slot, id: fallback };
+  const { art, filter } = mountedEquipmentArt(part);
+  return { slot, id: part.id, image: servingUrl(art), finish: filter };
 }
 function assembledHomeRig(prop, placement) {
   // 寝る前の一服にはボウルとホースをつないだ状態の同じ台を使う。
@@ -65,14 +62,19 @@ function assembledHomeRig(prop, placement) {
   const target = (tray + 12.7) / 2 - 1.55;
   const size = 20 * px;
   const top = 500 - (tray + 7 - target) * Math.cos(Math.PI / 18) * px - size / 2;
+  const bowl = mountedPart("bowl", "silicone_bowl");
+  const hms = mountedPart("hms", "lotos_hagal");
+  const { scale, rise } = mountedHmsFit(bowl.id);
+  const side = size * scale;
+  bowl.bounds = [(width - size) / 2, top, size, size];
+  hms.bounds = [(width - side) / 2, top + (size - side) / 2 - rise * Math.cos(Math.PI / 18) * px, side, side];
   // 背の高いリッドも切れないよう、部品の上端から台の接地点までを見せる。
   const height = bottom - top;
   const baseH = placement.h ?? prop.h;
   const h = stem === "tabletop" ? 212 : Math.round(baseH * (height / px) / (tray + 3.85));
   return { ...prop, ...placement, h, image: servingUrl(`served_${stem}`), held: servingUrl(`held_${stem}`),
     size: [width, 1000], crop: [0, top, width, height], ratio: width / height,
-    head: [(width - size) / 2, top, size, size],
-    parts: [mountedPart("bowl", "silicone_bowl"), mountedPart("hms", "lotos_hagal")] };
+    parts: [bowl, hms] };
 }
 function roomPlacement(prop, url) {
   const tabletop = prop.owned === SUMI_RIG;
@@ -331,7 +333,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
       node.append(art);
       if (p.held) art.dataset.held = p.held;
       for (const part of p.parts || []) {
-        const layer = picture(part.image, ...p.head);
+        const layer = picture(part.image, ...part.bounds);
         layer.dataset.slot = part.slot;
         layer.dataset.equipment = part.id;
         if (part.finish) layer.style.filter = part.finish;

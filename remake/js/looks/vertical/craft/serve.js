@@ -3,7 +3,7 @@ import { el } from "../../../core/util.js";
 import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { coalShape, coalTypes } from "../../../craft/coals.js";
-import { equipmentBaseArt, equipmentFinish } from "../../../craft/equipment-style.js";
+import { equipmentBaseArt, mountedEquipmentArt, mountedHmsFit } from "../../../craft/equipment-style.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
@@ -19,25 +19,20 @@ function component(type, cs) {
   const basic = type === "bowl" ? "silicone_bowl" : "lotos_hagal";
   const chosen = DB.equipById[cs.equip?.[type]];
   const part = chosen?.type === type ? chosen : DB.equipById[basic];
-  const gift = type === "bowl" && part.id.startsWith("suyaki_") && part.id !== "suyaki_hagal";
-  let art = gift ? "suyaki_hagal" : part.id;
+  let { art, filter } = mountedEquipmentArt(part);
   if (type === "hms" && equipmentBaseArt(part) === "tanukish_lid") {
     const coals = coalTypes(cs);
     const layout = coalShape(coals[0]) + coals.length;
     if (layout !== "flat3") art += "-" + layout;
   }
-  // bowls.py の口径と高さに合わせ、80beatのヒーマネと炭は一緒に縮める。
-  // 20cm四方の画像の中心（皿から7cm）と接地面（9.145cm）のずれも補正する。
-  const slim = type === "hms" && cs.equip?.bowl === "hagal_80beat";
-  const scale = slim ? .84 : 1;
-  const rise = slim ? 1.3 + (9.145 - 7) * (1 - scale) : 0;
+  const { scale, rise } = mountedHmsFit(type === "hms" ? cs.equip?.bowl : null);
   const make = detail => el("img.vtc-serve-" + type, {
     src: servedArt((detail ? "detail_" : "") + art), alt: detail ? "" : part.name, draggable: "false",
     dataset: detail ? {} : { equipment: part.id },
     style: {
-      filter: gift ? equipmentFinish(part) || "" : "",
-      height: slim ? `calc(var(--head-size) * ${scale})` : "",
-      translate: slim ? `0 ${-100 * rise / (20 * scale) * Math.cos((detail ? 32 : 10) * Math.PI / 180)}%` : "",
+      filter,
+      height: scale !== 1 ? `calc(var(--head-size) * ${scale})` : "",
+      translate: rise ? `0 ${-100 * rise / (20 * scale) * Math.cos((detail ? 32 : 10) * Math.PI / 180)}%` : "",
     },
   });
   return { front: make(false), detail: () => make(true), shape: equipmentBaseArt(part) };
