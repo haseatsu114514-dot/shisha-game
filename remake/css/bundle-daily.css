@@ -656,7 +656,10 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 @keyframes rc-load { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* ---- 初回のみ: パッキーのアプリ説明 ---- */
-.reel-intro { position: absolute; inset: 0; background: rgba(6, 4, 10, 0.72); cursor: pointer; animation: rc-fade 0.25s; }
+.reel-intro {
+  --reel-ui: #c3b0ff; --reel-ink: #211236;
+  position: absolute; inset: 0; background: rgba(6, 4, 10, 0.72); cursor: pointer; animation: rc-fade 0.25s;
+}
 .ri-panel {
   position: absolute;
   left: 50%;
@@ -671,9 +674,10 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 }
 .ri-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .ri-head .rw-face.big { width: 46px; height: 46px; }
-.ri-app { font-size: 24px; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); }
+.ri-app { font-size: 24px; font-weight: 700; letter-spacing: 0.1em; color: var(--reel-ui); }
 .ri-text { min-height: 130px; margin: 0; font-size: 26px; line-height: 1.65; color: #f2ecdf; }
-.ri-next { display: block; text-align: right; font-size: 20px; color: #cdb8e6; animation: rc-flicker 1.4s infinite; }
+.ri-next { display: block; text-align: right; font-size: 20px; color: var(--reel-ui); animation: rc-flicker 1.4s infinite; }
+#stage .ri-panel .btn.ri-next { background: var(--reel-ui); border-color: var(--reel-ui); color: var(--reel-ink); text-shadow: none; }
 
 /* ---- 夜の行動のあと: その場でスロットを見せる（翌朝に持ち越さない） ---- */
 .reel-night {
@@ -812,8 +816,8 @@ html:root[data-density="phone"] .reel-widget { scale: 1.2; transform-origin: lef
 .reel-note .rn-close {
   position: absolute; top: 12px; right: 14px; z-index: 1;
   min-height: 44px; padding: 0 18px;
-  border: 1px solid rgba(244, 210, 122, 0.6); border-radius: 999px;
-  background: rgba(20, 15, 30, 0.92); color: #f4d27a;
+  border: 1px solid var(--reel-ui); border-radius: 999px;
+  background: var(--reel-ink); color: var(--reel-ui);
   font: 700 16px/1 var(--font); letter-spacing: 0.08em; cursor: pointer;
 }
 html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-height: var(--phone-tap); font-size: var(--phone-sub); }

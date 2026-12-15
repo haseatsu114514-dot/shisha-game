@@ -551,6 +551,8 @@
 /* 店内の木枠、メニューの紙、看板の色をそれぞれの店で揃える。 */
 .phone[data-kind="floor"] {
   overflow: clip; --gold: #ffdf94; --paper: #fff7e3; --display: var(--gothic);
+  /* 開店・休止・精算の操作は本編の薄紫に店の色を混ぜる。営業中の札・注文色は店ごとのまま。 */
+  --fl-choice: color-mix(in srgb, var(--acc) 80%, var(--spot)); --fl-choice-ink: #211236;
 }
 .phone[data-venue="tonari"] {
   --night: #27211f; --wood: #483832; --trim: #bca08a; --accent: #954831;
@@ -623,7 +625,7 @@
 .fl-act.sub,.fl-act.fl-chip-fever:disabled { background: var(--night); color: var(--paper); border: .1rem solid var(--trim); opacity: 1; }
 .fl-act.fl-chip-shuffle:not(:disabled) { color: var(--on-spot); background: var(--spot); border-color: #fff1cb88; box-shadow: inset 0 -.34rem #0003; }
 .fl-act.fl-chip-fever[data-usable="true"] { box-shadow: inset 0 -.3rem #74441355,0 .25rem .5rem #0a041e88; }
-.fl-act.primary { background: var(--spot); color: var(--on-spot); border: .12rem solid #ffe198; box-shadow: inset 0 -.4rem #0002, 0 .35rem .5rem #0004; }
+.fl-act.primary { background: var(--fl-choice); color: var(--fl-choice-ink); border: .12rem solid #ffe198; box-shadow: inset 0 -.4rem #0002, 0 .35rem .5rem #0004; }
 .fl-chip-fever[data-usable="true"] .fl-lamp { filter: none; }
 .phone[data-venue="tonari"] .fl-act.primary { border-color: #f8f4ed70; }
 .phone[data-venue="tonari"]:not([data-fever="on"]) .fl-chip-fever[data-usable="true"] {
@@ -842,8 +844,8 @@
 .fl-intro .fl-wishkey small,.fl-intro .fl-forecast,.fl-intro .fl-repnote,.fl-intro .fl-repnote .fl-repkey i { color: var(--ink); }
 .fl-intro .fl-perks li,.fl-pause .choices .choice { background: var(--sheet); color: var(--ink); border: .1rem solid var(--rule); border-radius: var(--frame); }
 .fl-pause .choice > i { box-shadow: inset 0 0 0 .15rem var(--rule); }
-.fl-pause .choice[aria-current="true"] > i { background: var(--on-spot); box-shadow: none; }
-.fl-pause .choices .choice[aria-current="true"] { color: var(--on-spot); background: var(--spot); box-shadow: 0 .25rem .5rem #0004; }
+.fl-pause .choice[aria-current="true"] > i { background: var(--fl-choice-ink); box-shadow: none; }
+.fl-pause .choices .choice[aria-current="true"] { color: var(--fl-choice-ink); background: var(--fl-choice); box-shadow: 0 .25rem .5rem #0004; }
 .fl-rainnote { background: var(--wood); padding: .5rem .9rem; border-radius: var(--frame); }
 .fl-result { position: absolute; left: 1.2rem; right: 1.2rem; top: max(1.8rem, env(safe-area-inset-top, 0px)); bottom: .4rem;
   display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 1.5rem 1.8rem;

@@ -7,6 +7,8 @@
   font:700 16px/1.3 "Suien Gothic","Hiragino Kaku Gothic ProN",sans-serif;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   --a:#d592ff; --b:#65e6ff; --gold:#ffcc61; --ok:#70ffd5; --warn:#ff91a7;
+  /* Menu actions stay distinct from the two decks and gold performance cues. */
+  --menu-lilac:#c3b0ff; --menu-ink:#211236;
   --hair:#9399b02e;
 }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
@@ -339,8 +341,8 @@ summary::-webkit-details-marker { display:none }
 /* Record crate and end of set */
 .pick,#score-result:not(:empty) {
   position:absolute; grid-area:2 / 1; inset:5.8cqw 0 0; display:grid; align-content:center; z-index:5; padding:4cqw;
-  background:linear-gradient(160deg,#29253c,#100e1c 65%); border-top:1px solid #847797;
-  box-shadow:0 -2cqw 5cqw #0007; text-align:center;
+  background:linear-gradient(160deg,#372558,#120c1d 65%); border-top:1px solid #9d86cf;
+  box-shadow:0 -2cqw 5cqw #0b081299; text-align:center;
 }
 .pick { background:radial-gradient(ellipse at 25% 50%,#3d2153,transparent 62%),radial-gradient(ellipse at 75% 42%,#0f3847,transparent 62%),#0d0b1b }
 .pick-title { font:700 3cqw var(--mono); color:var(--ok); letter-spacing:.1em }
@@ -355,7 +357,7 @@ summary::-webkit-details-marker { display:none }
   text-align:center; font-size:3.4cqw; --perk:#80f5ff; box-shadow:0 1cqw 2cqw #08041170;
 }
 .pick-card[data-route=challenge] { --perk:#ffb4e2 }
-.pick-card.chosen { border-color:var(--gold); box-shadow:0 0 0 .45cqw var(--gold),0 0 3cqw #ffbc4750 }
+.pick-card.chosen { border-color:var(--menu-lilac); box-shadow:0 0 0 .45cqw var(--menu-lilac),0 0 3cqw #ac83ff80 }
 .pick-art { position:relative; width:100%; aspect-ratio:1; background:var(--art) center/cover; border-radius:.9cqw; box-shadow:0 1cqw 1.2cqw #0905138a }
 .pick-card b { display:grid; align-items:center; font:bold 3.8cqw/1.1 Arial; height:8.6cqw; max-width:100% }
 .pick-sound { font-size:3.3cqw; color:#dbd6e9 }
@@ -365,11 +367,12 @@ summary::-webkit-details-marker { display:none }
 .listening .pick-ear { color:#1a1324; background:var(--gold) }
 .pick-foot { display:flex; align-items:center; justify-content:space-between; gap:2cqw; min-height:13cqw }
 .pick-hint { text-align:left; overflow-wrap:anywhere }
-.pick-go:enabled { box-shadow:0 0 2.4cqw #ffbd3599,inset 0 -3px #0003 }
+.pick-go:enabled { box-shadow:0 0 2.4cqw #ac83ff99,inset 0 -3px #0003 }
 .pick-go,.gold,.result-actions button { flex:none; border-radius:1.4cqw; padding:0 4cqw; min-height:max(44px,12cqw); background:linear-gradient(#ffdfa2,#ffb735); color:#281527; font-size:4cqw; box-shadow:inset 0 -3px #0003 }
+.pick-go,#library-apply,#again { color:var(--menu-ink); background:linear-gradient(#e6dcff,var(--menu-lilac)) }
 .pick-go:disabled { filter:grayscale(1); opacity:.55 }
 .result-head { display:flex; align-items:center; text-align:left; gap:4cqw; padding:1cqw 1cqw 4cqw; font-size:3.6cqw }
-.result-head small { font:700 4cqw var(--mono); letter-spacing:.07em; color:#d5c4fb }
+.result-head small { font:700 4cqw var(--mono); letter-spacing:.07em; color:var(--menu-lilac) }
 .result-total b { font:900 12cqw Arial; letter-spacing:-.05em }
 .result-mood { font-size:3.15cqw }
 .result-goal { color:var(--gold); margin-top:1cqw; font-size:3.35cqw }
@@ -404,7 +407,7 @@ summary::-webkit-details-marker { display:none }
 .result-card:has(tbody tr:nth-child(4)) .advice { margin-block:1.4cqw; font-size:3.5cqw }
 .result-actions { display:flex; justify-content:center; gap:3cqw }
 .result-actions button { width:43cqw }
-#leave { color:#fff; background:#42394f }
+#leave { color:#f6f1fa; background:#473960 }
 /* The player sees the same countdown beside the signal and on the pad. */
 #action-beats { position:absolute; left:4%; width:14%; text-align:center; color:#110e21; font:italic 1000 10cqw/1 Arial }
 #action-beats:not(:empty) ~ div .fx-timeline {
