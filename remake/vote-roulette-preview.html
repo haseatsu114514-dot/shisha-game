@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja" data-look="vertical" data-vt="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="suien-build" content="dev" data-built="">
+  <title>開票ルーレット ─ 水煙前線</title>
+  <link rel="icon" href="img/ui/vote-roulette/hajime.svg">
+  <link rel="stylesheet" href="css/bundle-base.css">
+  <link rel="stylesheet" href="css/bundle-tournament.css">
+  <link rel="stylesheet" href="css/look-vertical.css">
+  <style>
+    body {
+      --lemon: #fff04f; --pink: #ff277d; --deep: #150d26;
+      background: radial-gradient(#492651 1px, transparent 1.5px) 0 0 / 7px 7px, var(--deep);
+      overflow: auto; color: #fff;
+    }
+    main {
+      width: min(88%, 370px); min-height: 100%; margin: auto; padding-block: max(32px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 5dvh, 44px);
+    }
+    main header { text-align: center; transform: rotate(-5deg); }
+    main header b { font: 900 italic 17px/1 sans-serif; letter-spacing: .22em; color: var(--lemon); }
+    main h1 {
+      font: 900 min(10.5vw, 45px)/1.35 "Suien Title", var(--font); margin: 6px 0 0; white-space: nowrap;
+      text-shadow: 3px 3px 0 var(--deep); background: var(--pink); transform: skew(-6deg);
+      box-shadow: 5px 6px 0 var(--deep), 6px 7px 0 var(--lemon);
+    }
+    #cast {
+      display: flex; justify-content: space-evenly; padding-block: 8px;
+      border-block: 3px solid var(--lemon);
+      background: repeating-linear-gradient(-55deg, #2b1940 0 12px, #382354 12px 24px);
+    }
+    #cast img { width: min(21vw, 90px); aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 4px var(--deep)); }
+    fieldset { display: grid; gap: 16px; padding: 0; margin: 0; border: 0; min-width: 0; }
+    label { display: grid; font-size: 14px; font-weight: 700; gap: 4px; }
+    select, main button {
+      font: inherit; color: #fff; background: var(--deep); border: 2px solid #b9a9db; border-radius: 0;
+      padding-inline: 10px; width: 100%; min-height: 48px; cursor: pointer;
+    }
+    main button {
+      margin-block: 8px; min-height: 56px; background: var(--lemon); color: var(--deep); border: none;
+      font-weight: 900; font-size: 20px; letter-spacing: .1em; box-shadow: 5px 5px 0 var(--pink);
+    }
+    main button:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--pink); }
+    main :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    #error:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><b>FINAL VOTE</b><h1>開票ルーレット</h1></header>
+    <div id="cast"></div>
+    <fieldset disabled>
+      <label>対戦<select id="match"></select></label>
+      <label>勝者<select id="winner"></select></label>
+      <button type="button" id="play">読み込み中…</button>
+    </fieldset>
+    <p id="error" role="alert"></p>
+  </main>
+  <script src="js/page-boot.js" data-page="js/vote-roulette-preview.js"></script>
+</body>
+</html>
