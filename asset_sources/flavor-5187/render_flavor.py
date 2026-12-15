@@ -282,8 +282,8 @@ def leaves(style, packing=None):
         theta = rand(0, tau)
         r = np.sqrt(rand(0 if loose else inside**2, radius**2))
         if straight:
-            # Push the middle clusters aside, leaving the rest of the pack in place.
-            r += .78 * max(0, (1.50 - r) / (1.50 - inside))
+            # Leave the cut loose around the passage so a few tips hang over it.
+            r = max(r, .40)
         x, y = r * cos(theta), r * sin(theta)
         size = rand(.33, .91) if bench else rand(.27, .83)
         angle = rand(0, tau)
@@ -316,16 +316,17 @@ def leaves(style, packing=None):
                 h = pos[..., 2] - .51 * np.maximum(d - 1.75, 0)
                 pos[..., 2] = .10 * np.logaddexp(0, h / .10) + .001
             elif bench:
-                if d.min() < (.32 if straight else inside * .56):
+                nearest = d.min()
+                if nearest < inside * .56:
                     continue
                 edge = inside
-                if straight:
-                    # A hand-cleared passage. Let torn tips curl down its uneven sides.
+                if straight and nearest < .75:
+                    # A single chopstick (~5 mm). Vary the overhang from leaf to leaf.
                     a = np.arctan2(pos[..., 1], pos[..., 0])
-                    edge = .79 + .055 * np.sin(5 * a) + .045 * np.cos(3 * a) + .035 * np.sin(9 * a + 1.2)
-                    fold = np.clip(1 - (d - edge) / .39, 0, 1)
-                    pos[..., 2] -= .24 * fold**2
-                    piece[..., 3:6] *= (1 - .76 * fold)[..., None]
+                    edge = .26 + .045 * np.sin(3 * a) + .056 * np.cos(a + theta + 2 * layer)
+                    fold = np.clip(1 - (d - edge) / .29, 0, 1)
+                    pos[..., 2] -= .15 * fold**2
+                    piece[..., 3:6] *= (1 - .65 * fold)[..., None]
                 pos[..., :2] *= (np.clip(d, edge, 3.40) / d)[..., None]
                 # Even a pressed surface keeps folds and pockets of syrup.
                 high = packing.ceiling + .026 * np.cos(6 * pos[..., 0]) * np.sin(4 * pos[..., 1])

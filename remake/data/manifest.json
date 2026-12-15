@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-15 00:22 UTC",
+ "generated": "2026-12-15 00:33 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -2770,7 +2770,7 @@
    0.2487,
    0.1641,
    0.7643,
-   0.319,
+   0.3203,
    1.0
   ],
   "bowl_packed_clay_low_straight_top.png": [
