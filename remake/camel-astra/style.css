@@ -242,33 +242,14 @@ button:active { filter:brightness(1.1); }
 .banner.big span:not(:empty) {
   background:linear-gradient(90deg,transparent,#61263cad 30% 70%,transparent); width:58%;
 }
-/* ゴールカメラでは順位メーターを外し、勝者の発表まで着順を伏せる。 */
+/* カメラを遮らず、先着が線を抜けてから勝者と自分の着順を発表する。 */
 .photo,[data-screen=finish] .race > :not(canvas) { display:none; }
-[data-screen=finish] .photo { display:block; position:absolute; inset:0; pointer-events:none; text-align:center; }
-.photo-head {
-  height:22.5%; padding-top:max(2cqh,var(--top)); color:#fff4db;
-  background:linear-gradient(#100e20ed,#17132b7a 46%,transparent 86%);
-  text-shadow:0 .4cqw 1cqw #311729;
+[data-screen=finish] .photo[data-phase=decided] {
+  display:grid; align-items:end; position:absolute; inset:0; pointer-events:none;
+  text-align:center; padding-bottom:max(5cqh,var(--bottom));
+  background:linear-gradient(transparent 63%,#230e25d9 83%,#180e25);
 }
-.photo-head span {
-  display:flex; align-items:center; justify-content:center; gap:3cqw;
-  font:italic 1000 7.6cqw/1.18 Arial,sans-serif; letter-spacing:-.025em;
-}
-.photo-head span::before,.photo-head span::after {
-  content:""; width:12cqw; height:6cqw; transform:skewX(-18deg);
-  background:conic-gradient(#ffe2a1 25%,transparent 0 50%,#ffe2a1 0 75%,transparent 0) 0 0 / 6cqw 6cqw;
-}
-.photo-head b { display:block; margin-top:.55cqh; font-size:3.65cqw; }
-.verdict {
-  position:absolute; inset:71.6% 0 0; display:grid; place-items:center;
-  padding-bottom:max(1cqh,var(--bottom)); border-top:2px solid #e2ae71;
-  background:linear-gradient(#201529d1,#181427ef),var(--star-grid) 0 0 / 10cqw;
-}
-.pending { display:flex; align-items:center; gap:2cqw; color:#ffdda6; }
-.pending strong { font-size:6.5cqw; letter-spacing:.13em; }
-.pending i { width:2.1cqw; height:2.1cqw; background:currentColor; transform:rotate(45deg); }
-.photo.solo .pending i,.decision,.photo[data-phase=decided] .pending { display:none; }
-.photo[data-phase=decided] .decision { display:block; width:100%; }
+.decision { width:100%; text-shadow:0 .4cqw 1cqw #311729; }
 .winner {
   display:flex; justify-content:center; align-items:center; gap:4cqw;
   letter-spacing:.02em; font-size:10.5cqw; line-height:1.27;
@@ -276,19 +257,14 @@ button:active { filter:brightness(1.1); }
 }
 .winner b { font-size:7.4cqw; font-style:italic; }
 .winner::before,.winner::after {
-  content:""; width:11cqw; height:3px; transform:skewX(-27deg);
-  background:linear-gradient(90deg,transparent,#ffdb87); box-shadow:0 5px #df955545;
+  content:""; width:11cqw; height:5.5cqw; transform:skewX(-18deg);
+  background:conic-gradient(#ffe2a1 25%,transparent 0 50%,#ffe2a1 0 75%,transparent 0) 0 0 / 5.5cqw 5.5cqw;
 }
-.winner::after { scale:-1 1; }
-.outcome { margin:1.65cqh 0 .65cqh; font-size:5.45cqw; }
+.outcome { margin:1.25cqh 0 .45cqh; font-size:5.45cqw; }
 .win .outcome { color:#ffedb7; }
-.difference { font-size:4.25cqw; color:#dfc6c1; }
+.difference { font-size:4.25cqw; color:#ffe7d2; }
 @media (prefers-reduced-motion:no-preference) {
-  .pending i { animation:deciding .6s infinite alternate; }
-  .pending i:nth-of-type(2) { animation-delay:.15s; }
-  .pending i:last-child { animation-delay:.3s; }
   .photo[data-phase=decided] .decision { animation:announce .22s ease-out; }
-  @keyframes deciding { from { opacity:.15; } to { opacity:1; } }
   @keyframes announce { from { opacity:0; scale:1.25; } to { opacity:1; scale:1; } }
 }
 .judge {
