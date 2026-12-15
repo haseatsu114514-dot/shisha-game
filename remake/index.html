@@ -11,14 +11,30 @@
      js-<版>/bundle/main.js に差し替えて先読みする（#3552）。手元と検査は正本のモジュールを読む。 -->
 <link rel="preload" as="font" type="font/woff2" href="fonts/Title-Medium.woff2?v=20261122" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/Title-Bold.woff2?v=20261122" crossorigin>
-<!-- 起動画面の背景・カウンター・ロゴ（タイトル背景より先に取り始める） -->
-<link rel="preload" as="image" href="img/purikura/backgrounds/sakae-oasis.webp" fetchpriority="high">
+<!-- 起動画面の背景とロゴ（css/loading.css の --loading-backdrop-art / --loading-logo。タイトル背景より先に取り始める） -->
+<link rel="preload" as="image" href="img/ui/loading/loading_bg.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/ui/ui_title_logo_rich.webp">
-<link rel="preload" as="image" href="img/ui/craft-night/backdrop.webp">
 <link rel="preload" as="image" href="img/backgrounds/bg_title.webp">
 <title>水煙前線 -EN:CODE-</title>
+<!-- 起動画面の漫画（2026-11-13 オーナー「ロード画面でも漫画が出ない時がたまにある。必ず出るようにしたい」）。
+     ゲームの本体を読み込む間（遅い回線では数十秒）も、ロード画面に漫画を出す。ここに書くのは、初期から出せる
+     はじめ・つむぎ・スミさん・鉄仮面さんだけが登場する第1章の話。js/core/loading-comics.js の
+     登録と同じ中身で、test/loading_comics_spec.mjs が一致を確かめる。本体のロード画面（js/core/loading.js）は同じ話を続ける。 -->
+<script type="application/json" id="boot-comics">
+[
+{"id": "sumi-cold-tea", "title": "冷めた紅茶", "caption": "話に夢中で、紅茶が冷めた。", "panels": [{"src": "loading/sumi-cold-tea-1.webp", "alt": "はじめがカップを見て「お茶、冷めました。」。スミさんは頬杖をついて「話しすぎたな。」。"}, {"src": "loading/sumi-cold-tea-2.webp", "alt": "スミさんが指を立てて楽しそうに話を続ける。はじめがノートを持ち「話はまだ熱い。」。"}]},
+{"id": "sumi-cloth-fold", "title": "畳みの極意", "caption": "スミさんに、ふきんの畳み方を習う。", "panels": [{"src": "loading/sumi-cloth-fold-1.webp", "alt": "左: はじめが清潔な白いふきんを持ち「畳み方は？」。スミさんが「角をそろえろ。」。"}, {"src": "loading/sumi-cloth-fold-2.webp", "alt": "はじめが鶴の形に畳んだ白いふきんを手に「鶴になった。」。スミさんは驚いて眼鏡をずらす。"}]},
+{"id": "restored-17", "title": "似顔絵", "caption": "はじめがつむぎに似顔絵を頼む。", "panels": [{"src": "loading/restored-17-1.webp", "alt": "タブレットで絵を描くつむぎに、はじめが身を乗り出して「俺も描いて。」。"}, {"src": "loading/restored-17-2.webp", "alt": "つむぎが見せた絵は、はじめの帽子とパーカーの猫。はじめ「猫になった。」。つむぎ「似てます。」。"}]},
+{"id": "salaryman-fast-fingers", "title": "スマホの指", "caption": "無口な鉄仮面さんも、ゲームには夢中。", "panels": [{"src": "loading/salaryman-fast-fingers-1.webp", "alt": "店のソファ席で、紅茶を置くはじめが「スマホで何を？」。スマホを横に持つ鉄仮面さんが「……ゲームを。」。"}, {"src": "loading/salaryman-fast-fingers-2.webp", "alt": "鉄仮面さんは無表情のまま、指が何本にも見える速さでスマホを操作し、星と音符が飛び散る。はじめ「手が増えてる。」。"}]},
+{"id": "salaryman-make-laugh", "title": "笑わせたい", "caption": "はじめは鉄仮面さんを笑わせたい。", "panels": [{"src": "loading/salaryman-make-laugh-1.webp", "alt": "店のソファ席で、はじめが拳を握って「笑わせてみせます！」。紅茶を持った鉄仮面さんが「……どうぞ。」。"}, {"src": "loading/salaryman-make-laugh-2.webp", "alt": "はじめが付け鼻にとんがり帽子で、頭の上の皿回しとお手玉まで披露するが、鉄仮面さんは無表情で紅茶を飲む。はじめ「手強い……！」。"}]},
+{"id": "tsumugi-sofa-portraits", "title": "ソファの似顔絵", "caption": "つむぎはtonariが大好き。", "panels": [{"src": "loading/tsumugi-sofa-portraits-1.webp", "alt": "タブレットで絵を描くつむぎに、はじめが「誰の似顔絵？」と尋ねる。"}, {"src": "loading/tsumugi-sofa-portraits-2.webp", "alt": "つむぎが同じソファの朝・昼・夜の絵を見せて「tonariを愛しているので。」。はじめは「愛が深すぎる。」と返す。"}]},
+{"id": "hajime-entered-already", "title": "出るとはまだ", "caption": "スミさんが大会に出ろと言う。", "panels": [{"src": "loading/hajime-entered-already-1.webp", "alt": "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。"}, {"src": "loading/hajime-entered-already-2.webp", "alt": "準備中のシーシャ台を挟み、はじめが「俺、まだ出るとは……」。スミさんは腕を組んで「明日から特訓だ」。"}]},
+{"id": "tsumugi-black-margin", "title": "黒い余白", "caption": "つむぎが絵に合わせたい色。", "panels": [{"src": "loading/tsumugi-black-margin-1.webp", "alt": "つむぎが植物画を示し、はじめの黒パーカーを指して「黒、借りていいですか」。"}, {"src": "loading/tsumugi-black-margin-2.webp", "alt": "パーカーを額に着せて「いい余白です」。白いTシャツになったはじめは腕を抱える。"}]},
+{"id": "salaryman-extra-mint", "title": "頭を冷やす日", "caption": "いつもの注文が少し変わった夜。", "panels": [{"src": "loading/salaryman-extra-mint-1.webp", "alt": "はじめがいつもの客に「ミント少しですね」と聞く。"}, {"src": "loading/salaryman-extra-mint-2.webp", "alt": "鉄仮面さんがミントの絵を指して「多めで」と頼み、「頭、冷やしたいんで」と続ける。はじめは驚いている。"}]}
+]
+</script>
 <script>
-// 本体より先にロゴ・背景と解説を用意する。公開版は本体と同じ版のモジュールを使う。
+// 起動画面の背景・ロゴ・漫画2コマをいちばん先に取りに行き、デコードまで済ませてから完成形で一気に出す。表示は #boot の後ろのスクリプト。
 (() => {
   const decodeAsset = (src) => {
     const img = new Image();
@@ -31,7 +47,7 @@
     ).catch(() => {});
     return { img, ready };
   };
-  const bg = decodeAsset("img/purikura/backgrounds/sakae-oasis.webp");
+  const bg = decodeAsset("img/ui/loading/loading_bg.webp");
   const logo = decodeAsset("img/ui/ui_title_logo_rich.webp");
   window.SUIEN_BOOT_ASSETS = {
     bg: bg.img,
@@ -41,7 +57,40 @@
       new Promise((resolve) => setTimeout(resolve, 15000)),
     ]),
   };
-  window.SUIEN_BOOT_VIEW = import("./js/core/loading-flavor-view.js").catch(() => null);
+  let mode = null, list = [];
+  try { mode = localStorage.getItem("suien_loading_comics"); } catch (_) { /* 保存を読めない環境はプレイヤーの既定 */ }
+  // 漫画を毎回出すのはプレイヤーの既定。自動操作のブラウザ（既存の検査）は従来どおり出さない（js/core/loading.js の comicLoadingRequired と同じ）。
+  if (!(mode === "always" || (mode !== "wait" && navigator.webdriver !== true))) return;
+  try { list = JSON.parse(document.getElementById("boot-comics").textContent); } catch (_) { return; }
+  // モジュールが届く前にも、本編と同じ表示順（旧版は読了順）で選ぶ。
+  const shownKey = "suien_remake_loading_comics_shown";
+  const history = () => {
+    for (const key of [shownKey, "suien_remake_loading_comics_read"]) {
+      try {
+        const ids = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(ids)) return ids;
+      } catch (_) { /* 保存不可・壊れた記録 */ }
+    }
+    return [];
+  };
+  const shown = history();
+  const alternatives = list.filter(comic => comic.id !== shown.at(-1));
+  const candidates = alternatives.length ? alternatives : list;
+  const oldest = Math.min(...candidates.map(comic => shown.indexOf(comic.id)));
+  const pool = candidates.filter(comic => shown.indexOf(comic.id) === oldest);
+  if (!pool.length) return;
+  const comic = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
+  window.SUIEN_BOOT_COMIC = comic;
+  window.SUIEN_RECORD_BOOT_COMIC = () => {
+    const ids = history();
+    if (ids.at(-1) === comic.id) return;
+    try { localStorage.setItem(shownKey, JSON.stringify([...ids.filter(id => id !== comic.id), comic.id])); } catch (_) { /* 保存不可 */ }
+  };
+  for (const panel of comic.panels) {
+    const link = document.createElement("link");
+    link.rel = "preload"; link.as = "image"; link.href = "img/" + panel.src; link.setAttribute("fetchpriority", "high");
+    document.head.appendChild(link);
+  }
 })();
 </script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
@@ -101,9 +150,15 @@
   <template id="styles-craft-vertical"><link href="css/look-vertical-craft.css" rel="stylesheet"></template>
   <template id="styles-look-vertical-live"><link href="css/look-vertical-live.css" rel="stylesheet"><link href="css/look-vertical-continue.css" rel="stylesheet"><link href="css/look-vertical-tournament.css" rel="stylesheet"><link href="css/look-vertical-result.css" rel="stylesheet"></template>
 <style>
-/* 起動画面と共通ゲートの受け渡し中はロゴとゲージを固定する。 */
+/* 起動直後（モジュール読込前）の #boot は、共通ロード画面（css/loading.css の .loading-gate / .boot-gate）と同じ部品・同じ CSS で組む
+   （2026-11-17 LPOS03: 起動画面から次のロード画面へ替わるとき、ロゴ・漫画・ゲージの位置が動かないように）。
+   背景・ロゴ・書体・最初の漫画カードがすべてデコード完了するまで .is-preparing で画面自体を隠し、揃った瞬間に完成形で一気に出す。
+   失敗したときは紙面・LOADING・「進む」を畳み、ロゴ・ゲージの下に知らせと「もう一度読み込む」を出す。 */
 :is(.loading-gate, .boot-gate), :is(.loading-gate, .boot-gate) :is(.loading-logo::after, .loading-card, .loading-panels figure) { animation: none; }
 :is(.loading-gate, .boot-gate).is-preparing { opacity: 0; pointer-events: none; animation: none; transition: none; }
+:is(.loading-gate, .boot-gate) .loading-bar-fill { width: 12%; animation: none; transform: none; transition: width .3s ease; }
+:is(.loading-gate, .boot-gate) .loading-bar.is-determinate .loading-bar-fill { width: calc(max(.12, var(--loading-progress, 0)) * 100%); }
+:is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { width: 100%; }
 /* 縦の様式を取得する間は横の舞台を隠す。読み込み画面自体は body 直下で操作できる。 */
 :root[data-look-boot] body:has(> #boot.is-column) #viewport,
 :root[data-look="vertical"] body:has(> :is(#boot, .loading-gate).is-column) #viewport { opacity: 0; }
@@ -114,8 +169,11 @@
   :root[data-look="vertical"] body:has(> :is(#boot, .loading-gate).is-viewport) #viewport { opacity: 0; }
 }
 #boot:not(.done) { transition: none; }
+/* 本編に画像を移した後は空枠を描かない。終了時のフェードは .loading-exit-haze のみ。 */
+#boot.is-covered:not(.is-failed) { visibility: hidden; }
 #boot.is-failed { opacity: 1; pointer-events: auto; }
-#boot.is-failed :is(.loading-card, .loading-fire, .loading-status, .loading-gauge, .loading-proceed) { display: none; }
+#boot.is-failed :is(.loading-card, .loading-status, .loading-proceed) { display: none; }
+#boot.is-failed .loading-gauge { margin-top: 16px; }
 #boot .boot-msg { margin: 8px 0 0; }
 #boot .boot-retry {
   margin: 8px 0;
@@ -151,21 +209,29 @@
     <div id="banners"></div>
     <div id="wipe"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="modal"></div>
-    <!-- 本体の読み込み中と失敗時の受け皿。通常時は共通ゲートと同じ部品を使う。 -->
+    <!-- 起動画面。中身は共通ロード画面（js/core/loading.js が組む .loading-gate）と同じ並び・同じクラス（外枠だけ .boot-gate。css/loading.css が両方に効く）。
+         漫画が無い間も、同じ大きさの見えない紙面（is-blank）を置く。横持ち・縦持ちのスマホでは下のスクリプトが body へ移す。 -->
     <section id="boot" class="boot-gate has-logo is-preparing" aria-label="読み込み">
       <div class="loading-logo" aria-hidden="true"></div>
-      <div class="loading-card"></div>
+      <div class="loading-card boot-comic is-blank">
+        <div class="loading-comic" aria-hidden="true">
+          <div class="loading-blank-title boot-comic-title"></div>
+          <div class="loading-panels boot-comic-panels"><figure><div class="loading-panel-art"><div class="loading-panel-crop" style="width:100%;height:100%"><img alt="" decoding="async"></div></div></figure><figure><div class="loading-panel-art"><div class="loading-panel-crop" style="width:100%;height:100%"><img alt="" decoding="async"></div></div></figure></div>
+          <p class="loading-blank-caption boot-comic-caption"></p>
+        </div>
+      </div>
       <div class="loading-gauge" aria-hidden="true"><div class="loading-bar"><div class="loading-bar-fill"></div></div></div>
-      <p class="loading-status" role="status" aria-label="読み込み中"><span>ロード中</span></p>
-      <button class="loading-proceed" type="button" disabled>タップで進む</button>
+      <p class="loading-status" role="status" aria-label="読み込み中"><svg class="loading-emblem" viewBox="0 0 36 52" aria-hidden="true"><path class="emblem-glow" d="M16 6.4c3.9 0 7 1.5 7 3.3S19.9 13 16 13s-7-1.5-7-3.3 3.1-3.3 7-3.3z"/><path class="emblem-body" d="M15 6h2v1.5h-2z M11 7.5h10l.5 1.2V12h-11V8.7z M10.8 12.4h10.4c0 2.7-1.7 4.6-3.4 5.4h-3.6c-1.7-.8-3.4-2.7-3.4-5.4z M15.2 17.8h1.6v2.8h-1.6z M4 20.6h24c-.6 1.4-3.6 2.1-12 2.1s-11.4-.7-12-2.1z M15.15 22.7h1.7V47h-1.7z M16.85 31h2.7v1.4h-2.7z M14.2 37H17.8V38.8C21.6 40 23.8 42.4 23.8 45.6C23.8 48 22.6 50 21.4 51H10.6C9.4 50 8.2 48 8.2 45.6C8.2 42.4 10.4 40 14.2 38.8Z M15.3 39.6C11.6 40.8 9.4 42.9 9.4 45.6C9.4 47.6 10.3 49.1 11.1 49.8H20.9C21.7 49.1 22.6 47.6 22.6 45.6C22.6 42.9 20.4 40.8 16.7 39.6Z M9.7 45.4H22.3C22.2 47.4 21.5 48.9 20.9 49.8H11.1C10.5 48.9 9.8 47.4 9.7 45.4Z M28.6 40.57l1.8.86 2.8-5.79-1.8-.87z M31.8 34.96l1 .48.8-1.7-1-.48z"/><path class="emblem-hose" d="M19.5 31.7C24.5 32 26 42.6 29.5 41"/></svg><span>LOADING…</span></p>
       <p class="boot-msg" hidden></p>
+      <p class="loading-proceed" aria-hidden="true">タップで進む</p>
       <button class="btn boot-retry" type="button" hidden>もう一度読み込む</button>
     </section>
   </div>
 </div>
 <script>
-// 起動画面を共通ロード画面と同じ場所に置く。
+// 起動画面を共通ロード画面と同じ場所に置き、漫画を出す（選んだ話と絵の取得は <head> のスクリプト）。
 (() => {
+  const comic = window.SUIEN_BOOT_COMIC;
   const boot = document.getElementById("boot");
   if (!boot) return;
   // 本体が読み込まれるまでは、ステージ（1280×720）を画面に収める倍率がまだ入っていない（js/core/stage-fit.js の fitStage と同じ計算）。
@@ -198,14 +264,36 @@
         new Promise((resolve) => setTimeout(resolve, 15000)),
       ]).catch(() => {})
     : Promise.resolve();
-  window.SUIEN_BOOT_READY = Promise.all([window.SUIEN_BOOT_ASSETS.ready, fontsReady, window.SUIEN_BOOT_VIEW]).then(([, , view]) => {
-    if (!boot.isConnected || document.querySelector(".loading-gate")) return;
-    let show = navigator.webdriver !== true;
-    try { show ||= localStorage.getItem("suien_loading_comics") === "always"; } catch (_) { /* 設定を読めない端末 */ }
-    if (view && show) {
-      view.setupFlavorGate(boot);
-      view.showFlavor(boot);
-    } else boot.querySelector(".loading-card").classList.add("is-blank");
+  const chromeReady = Promise.all([window.SUIEN_BOOT_ASSETS?.ready, fontsReady]);
+  if (!comic) {
+    window.SUIEN_BOOT_READY = chromeReady.then(() => {
+      boot.classList.remove("is-preparing");
+    });
+    return;
+  }
+  const sheet = boot.querySelector(".boot-comic");
+  const images = [...sheet.querySelectorAll("img")];
+  sheet.querySelector(".boot-comic-title").textContent = comic.title;
+  sheet.querySelector(".boot-comic-caption").textContent = comic.caption || "";
+  boot.dataset.comic = comic.id;
+  images.forEach((image, i) => { image.alt = comic.panels[i].alt; image.setAttribute("fetchpriority", "high"); image.src = "img/" + comic.panels[i].src; });
+  // 背景絵・ロゴ・書体・2コマの絵がすべて描ける状態になるまで画面自体（#boot）を隠しておき、揃った瞬間に完成形で一気に出す。
+  sheet.classList.replace("is-blank", "is-waiting");
+  boot.classList.add("has-comic");
+  const panelsReady = Promise.race([
+    Promise.all(images.map((image) => image.decode())).then(() => true, () => false),
+    new Promise((resolve) => setTimeout(() => resolve(false), 15000)),
+  ]);
+  window.SUIEN_BOOT_READY = Promise.all([chromeReady, panelsReady]).then(([, ok]) => {
+    if (ok) {
+      sheet.classList.remove("is-waiting");
+      sheet.classList.add("is-ready");
+      window.SUIEN_RECORD_BOOT_COMIC();
+    } else {
+      // 絵が届かないとき（通信が切れた等）は、漫画のない起動画面に戻す（紙面の場所はそのまま）。
+      sheet.classList.replace("is-waiting", "is-blank");
+      boot.classList.remove("has-comic");
+    }
     boot.classList.remove("is-preparing");
   });
 })();
@@ -251,7 +339,7 @@ if ("serviceWorker" in navigator) {
   };
   retry.addEventListener("click", () => location.reload());
   // 30秒間、リソースの取得完了がなかった時だけ再読込を案内する。3Gでは正常な初回取得も30秒を超える。
-  // ロード画面が「準備完了」なら読んでいる時間を計らない。
+  // 漫画が「準備完了」なら読んでいる時間を計らない。
   const armWatchdog = () => {
     if (!isLoading() || bootScreen.classList.contains("is-failed")) return;
     if (document.querySelector(".loading-gate.is-ready")) { stopWatching(); return; }

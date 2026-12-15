@@ -284,11 +284,16 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
     --vt-bar-h: clamp(5px, .75cqh, 8px);
     --vt-status-h: clamp(24px, 3.6cqh, 36px);
     --vt-go-h: clamp(44px, 6.4cqh, 60px);
-    /* 6.5cqh = ロゴ下 + バー上 + 状態の上下。コマ間と題名下には同じ間隔を空ける。 */
-    --vt-art-h: calc(93.5cqh - var(--vt-logo-h) - var(--vt-title-h) - var(--vt-note-h)
+    /* 低い画面ではロゴ下・バー上・状態の上下だけを少し詰め、その分を２コマに回す。 */
+    --vt-trim: clamp(0px, 18px - 2.5cqh, min(5px, 1cqh));
+    --vt-art-h: calc(93.5cqh + 4 * var(--vt-trim) - var(--vt-logo-h) - var(--vt-title-h) - var(--vt-note-h)
       - 2 * var(--loading-gutter) - var(--vt-bar-h) - var(--vt-status-h) - var(--vt-go-h));
     --vt-art-w: min(calc(100cqw - 2 * var(--vt-pad)), calc(.75 * var(--vt-art-h)));
     padding: max(12px, env(safe-area-inset-top, 0px)) clamp(10px, 3vw, 18px) max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  /* アドレスバーが隠れてもコマの位置を保つ。画像の背景だけが下端まで広がる。 */
+  :is(.loading-gate, .boot-gate).is-viewport:not(.is-column) {
+    padding-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 100dvh - 100svh);
   }
   /* 紙の枠、箔、光沢は出さず、漫画と操作欄の端をそろえる。 */
   :is(.loading-gate, .boot-gate)::before, :is(.loading-gate, .boot-gate)::after,
@@ -296,11 +301,15 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-comic-caption, .loading-blank-caption)::before,
   .loading-gauge::before, .loading-gauge::after, .loading-bar::after, .loading-bar-fill::after { content: none; }
   .loading-logo {
-    width: min(58cqw, 300px); height: var(--vt-logo-h); margin: 0 0 1.6cqh;
+    width: min(58cqw, 300px); height: var(--vt-logo-h); margin: 0 0 calc(1.6cqh - var(--vt-trim));
   }
   .loading-logo::after { filter: drop-shadow(0 3px 7px #000a); }
   .loading-card {
-    width: var(--vt-art-w); padding: 0; border: 0; background: none; box-shadow: none;
+    /* 余白の異なる話でもロゴとゲージの位置を変えず、紙面の中で漫画を中央に置く。 */
+    width: var(--vt-art-w);
+    height: calc(4 * var(--vt-art-w) / 3 + var(--vt-title-h) + var(--vt-note-h) + 2 * var(--loading-gutter));
+    display: grid; align-items: center; grid-template-columns: minmax(0, 1fr);
+    padding: 0; border: 0; background: none; box-shadow: none;
   }
   :is(.loading-comic-title, .loading-blank-title) {
     height: var(--vt-title-h); margin: 0 0 var(--loading-gutter); padding: 0; gap: .58em;
@@ -314,21 +323,25 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-comic-title, .loading-blank-title)::after {
     content: ""; flex: 1; height: 1px; background: #c3b0ff66;
   }
-  .loading-panels { grid-template-columns: minmax(0, 1fr); }
-  .loading-panel-art { box-shadow: 0 0 0 1px #f0eaf882; }
+  .loading-panels {
+    grid-template-columns: minmax(0, 1fr);
+    width: var(--print-width, 100%); margin-inline: auto;
+  }
+  .loading-panels figure { overflow: hidden; box-shadow: 0 0 0 1px #f0eaf882; }
+  .loading-panel-art { width: auto; margin: var(--paper-edge, 0); box-shadow: none; }
   /* 登録上限の全角18字を一行に収める。 */
   :is(.loading-comic-caption, .loading-blank-caption) {
     height: var(--vt-note-h); margin: 0; justify-content: center; color: #e2dbea;
     font-size: min(4cqw, 17px, calc(var(--vt-art-w) / 18.65)); font-weight: 700;
   }
 
-  .loading-gauge { margin-top: 2.3cqh; }
+  .loading-gauge { margin-top: calc(2.3cqh - var(--vt-trim)); }
   .loading-bar, :is(.loading-gate, .boot-gate).is-ready .loading-bar {
     width: var(--vt-art-w); height: var(--vt-bar-h); background: #453b55;
     border-radius: 1px; box-shadow: none; animation: none;
   }
   .loading-bar-fill { background: var(--vt-accent); }
-  :is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { background: var(--vt-ready); }
+  :is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { background: var(--vt-ready); transition: none; }
   /* 件数未確定の間だけ短いバーが往復する。数値が届いたらその割合のまま描く。 */
   :is(.loading-gate, .boot-gate) .loading-bar:not(.is-determinate) .loading-bar-fill {
     width: 25%; animation: loading-search 1.6s ease-in-out infinite alternate;
@@ -337,7 +350,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
     width: min(99%, calc(var(--loading-progress, 0) * 100%)); transition: none;
   }
   .loading-status {
-    width: var(--vt-art-w); height: var(--vt-status-h); margin-top: 1.3cqh; gap: .6em;
+    width: var(--vt-art-w); height: var(--vt-status-h); margin-top: calc(1.3cqh - var(--vt-trim)); gap: .6em;
     font-size: clamp(14px, 4cqw, 19px); letter-spacing: .18em; text-indent: 0;
     color: #f0eaf8; text-shadow: none;
   }
@@ -359,8 +372,8 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   /* 読み込み中は操作欄の高さを確保。完了時は明るい面と矢印でタップを促す。 */
   .loading-proceed {
     position: relative; display: grid; place-items: center; width: var(--vt-art-w);
-    height: var(--vt-go-h); margin: 1.3cqh 0 0; padding: 0 1em; border: 0; border-radius: min(1em, 19px);
-    font-size: clamp(16px, 4.8cqw, 21px); letter-spacing: .14em; text-indent: .14em;
+    height: var(--vt-go-h); margin: calc(1.3cqh - var(--vt-trim)) 0 0; padding: 0 1em; border: 0; border-radius: min(1em, 19px);
+    font-size: min(clamp(16px, 4.8cqw, 21px), calc(var(--vt-art-w) / 12)); letter-spacing: .14em; text-indent: .14em;
   }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed {
     color: #120c1d; background: var(--vt-ready); box-shadow: none; opacity: 1; animation: none;
@@ -428,205 +441,3 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { animation: none; }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; }
 }
-
-/* #5391 夜のカウンター。窓と天板は本編の背景、箱の位置は店頭画像の実寸から決める。 */
-:is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor {
-  --note-width: min(100cqw, 59cqh, 490px);
-  isolation: isolate; overflow: hidden;
-  color: #f1ecf3;
-  background:
-    linear-gradient(#130d20 44%, #100c19cb 91%),
-    url("../img/ui/continue/backdrop.webp") left bottom / auto 49% no-repeat, #100c19;
-}
-:is(.loading-gate, .boot-gate).is-flavor { justify-content: flex-start; }
-:is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::before,
-:is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::after {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  inset: 0; width: auto; height: auto; opacity: 1;
-  animation: none; box-shadow: none; filter: none; mask-image: none;
-}
-:is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::before {
-  --sakae: url("../img/purikura/backgrounds/sakae-oasis.webp");
-  bottom: 54%; background: var(--sakae) center 45% / cover no-repeat;
-  filter: blur(1.7px) saturate(.78); transform: scale(1.015);
-}
-.is-flavor[data-sky="kannon"]::before {
-  background-image: url("../img/backgrounds/bg_kannon_night.webp"), var(--sakae);
-}
-:is(.loading-gate, .boot-gate, .loading-exit-haze).is-flavor::after {
-  bottom: 48%; mask-image: linear-gradient(#000 90%, transparent);
-  background:
-    linear-gradient(#0e0919f5 2%, #160a21ba 23%, #2d0f4375 50%, #270f385c 76%, transparent),
-    radial-gradient(ellipse 65% 50% at 50% 65%, transparent 28%, #130823bf);
-}
-#boot.is-flavor.is-failed .boot-msg { margin-top: 39cqh; max-width: var(--note-width); color: inherit; }
-.is-flavor .loading-logo { width: min(45cqw, 22cqh); height: 7cqh; margin: 4.5cqh 0 0; }
-.is-flavor .loading-logo::before { content: none; }
-.is-flavor .loading-logo::after { filter: none; }
-.is-flavor .loading-card {
-  width: var(--note-width); height: 67cqh; padding: 0;
-  display: flex; flex-direction: column; align-items: center;
-  background: none; box-shadow: none; border: 0; text-align: center;
-}
-.is-flavor .loading-card::before, .is-flavor .loading-card::after { content: none; }
-.is-flavor .loading-card > * { flex: none; margin: 0; }
-.loading-flavor-display {
-  position: relative; width: 100%; height: 39cqh; pointer-events: none;
-}
-/* 制作パートの木目とカウンター奥の光だけを使う。 */
-.loading-flavor-display::before {
-  content: ""; position: absolute; top: 71%; left: 50%; transform: translateX(-50%);
-  width: 110cqw; height: 20cqh;
-  background: url("../img/ui/craft-night/backdrop.webp") 25% 90.5% / max(143cqh, 116cqw) 475% no-repeat;
-  filter: saturate(.8) brightness(.82);
-  mask-image: linear-gradient(transparent, #000 9%, #000 45%, transparent);
-}
-.loading-flavor-pack {
-  position: absolute; inset: 0; display: flex; justify-content: center; align-items: end;
-}
-.loading-flavor-pack::before {
-  content: ""; position: absolute; bottom: 1%; width: min(78cqw, 39cqh); height: 9%;
-  background: radial-gradient(closest-side, #030109ed 15%, #07041287 55%, transparent);
-}
-.loading-flavor-art {
-  position: absolute; height: min(32cqh, 75cqw); width: auto; bottom: 0; transform-origin: top center;
-  filter: drop-shadow(0 2px 3px #060114c4) drop-shadow(4px 9px 6px #11041894);
-}
-.is-flavor .loading-flavor-meta { position: relative; margin-top: 2.4cqh; }
-.loading-flavor-maker {
-  margin: 0; font: 500 min(3.75cqw, 2.25cqh, 17px)/1.5 var(--font);
-  color: #d2bfd7; letter-spacing: .12em;
-}
-.is-flavor .loading-flavor-name {
-  padding-left: .1em; margin-top: .4cqh;
-  font: 700 min(7.9cqw, 4.5cqh, 38px)/1.5 "Suien Name", var(--font);
-  color: #fff9f2; letter-spacing: .1em; white-space: nowrap;
-}
-.is-flavor .loading-flavor-dialogue {
-  width: 100%; margin-top: 1.55cqh;
-  font: 500 min(4.9cqw, 2.99cqh, 21px)/1.9 var(--font);
-  color: #ece6ef; letter-spacing: .04em;
-  line-break: strict;
-}
-.loading-flavor-dialogue p { margin: 0; }
-
-/* 通し番号と完了通知は読み上げに残し、画面ではゲージ下の案内を一つだけ切り替える。 */
-.loading-flavor-index, .is-flavor.is-ready .loading-status span {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-}
-.loading-fire {
-  --tool: min(16.4cqw, 9.5cqh, 78px);
-  --gauge: calc(100% - var(--tool) - 3cqw);
-  --fill: var(--loading-progress, 0);
-  position: relative; flex: none; display: flex; align-items: center;
-  width: min(80cqw, 45cqh, 410px); height: 7cqh;
-}
-.is-flavor .loading-status, .loading-gate.is-flavor.is-ready .loading-status {
-  position: absolute; top: 100%; width: 100%; height: max(44px, 7cqh);
-  margin: 0; justify-content: center;
-  color: #e7deed; font: 500 min(4.5cqw, 2.65cqh, 18px)/1.5 var(--font);
-  letter-spacing: .16em; text-indent: .16em; text-shadow: none;
-}
-.loading-gate.is-flavor.is-ready .loading-status::before,
-.loading-gate.is-flavor.is-ready .loading-status::after { content: none; }
-.is-flavor .loading-gauge { width: var(--gauge); margin: 0; height: clamp(3px, .42cqh, 5px); }
-.is-flavor .loading-bar, .is-flavor.is-ready .loading-bar {
-  width: 100%; height: 100%; border-radius: 0; background: #423448; box-shadow: none;
-}
-:is(.loading-gate, .boot-gate).is-flavor .loading-bar .loading-bar-fill {
-  width: calc(100% * var(--fill)); transition: none; animation: none;
-  background: linear-gradient(90deg, #bd603f, #f39f63 86%, #ffdb9e);
-}
-
-/* ゲージの端から隙間をあけ、トングの先で炭を挟む。熱が移るのは刃先だけ。 */
-.loading-tongs {
-  position: absolute; left: calc(100% + 3cqw); top: 50%;
-  width: var(--tool); aspect-ratio: 1.75; transform: translateY(-50%);
-  --glint: rgb(255 131 57 / calc(var(--fill) * .84));
-  pointer-events: none;
-}
-.loading-tongs::before, .loading-tongs::after {
-  content: ""; position: absolute; inset: 0 -25% 0 13%;
-  transform-origin: 10% 53%; transform: rotate(-18deg);
-  background:
-    linear-gradient(90deg, var(--glint), transparent 37%),
-    linear-gradient(104deg, #675b59, #dbd6d1 30%, #665d5f 36%, #302935 44%, #a09490 69%, #554f57 87%, #b0a59f);
-  clip-path: polygon(0 30%, 3% 21%, 12% 17%, 23% 18%, 39% 22%, 82% 36%, 94% 38%, 99% 45%, 100% 57%,
-    95% 56%, 92% 50%, 81% 48%, 32% 29%, 26% 32%, 23% 29%, 20% 33%, 17% 30%, 14% 34%, 11% 31%, 8% 35%, 5% 32%, 3% 36%);
-}
-.loading-tongs::after {
-  transform: rotate(-18deg) scaleY(-1);
-  background:
-    linear-gradient(90deg, var(--glint), transparent 37%),
-    linear-gradient(23deg, #3d3238 24%, #c1b4a8 28%, #8e8281 34%, #403942 36%, #ada6a2 56%, #514850 62%, #b2aca9 76%);
-}
-.loading-coal {
-  position: absolute; left: 0; top: 6%; width: 53%; aspect-ratio: 1; transform: rotate(-11deg);
-  background: url("../img/ui/making/coal_cold.webp") center / contain no-repeat;
-  filter: drop-shadow(0 1px 1px #0009) drop-shadow(0 0 1px #ffe8db70);
-}
-.loading-coal::before, .loading-coal::after { content: ""; position: absolute; inset: 0; }
-.loading-coal::before {
-  background: url("../img/ui/making/coal_red.webp") center / contain no-repeat;
-  opacity: min(1, var(--fill) * 1.65);
-}
-.loading-coal::after {
-  background: url("../img/ui/making/coal_glowing.webp") center / contain no-repeat;
-  opacity: clamp(0, (var(--fill) - .34) * 1.05, .67);
-  filter: drop-shadow(0 0 5px #ff5d25);
-}
-.is-ready .loading-coal::after { opacity: 1; filter: drop-shadow(0 0 6px #ff5620) contrast(1.23) brightness(1.09); }
-.loading-sparks {
-  position: absolute; width: 100%; aspect-ratio: 1; left: -24%; top: -35%;
-  background: radial-gradient(closest-side, #ff8a4447, #ff4b0d3d 43%, transparent 98%);
-  opacity: clamp(0, (var(--fill) - .24) * 1.3, 1); mix-blend-mode: screen;
-}
-.loading-sparks i {
-  position: absolute; bottom: 45%; left: 37%; width: 2px; height: 3.5px; border-radius: 75%;
-  background: #ffdf9c; box-shadow: 0 0 3px 1px #ff6616, 0 0 7px 2px #f2410988; opacity: 0;
-  --dx: -15px; --dy: calc(var(--tool) * -.8);
-}
-.loading-sparks i:nth-child(2) { left: 51%; --dx: 21px; --dy: calc(var(--tool) * -.93); animation-delay: -1.7s; }
-.loading-sparks i:nth-child(3) { left: 62%; --dx: -12px; --dy: calc(var(--tool) * -.66); animation-delay: -.5s; }
-.loading-sparks i:nth-child(4) { left: 46%; --dx: 12px; --dy: calc(var(--tool) * -1); animation-delay: -2.4s; }
-.loading-sparks i:nth-child(5) { left: 56%; --dx: -25px; --dy: calc(var(--tool) * -.78); animation-delay: -.9s; }
-.loading-sparks i:nth-child(6) { left: 42%; --dx: 5px; --dy: calc(var(--tool) * -.7); animation-delay: -2.08s; }
-/* ブラウザの操作バーで縦が狭くなったときも、火の粉が二行目に届かないようにする。 */
-@container (min-aspect-ratio: 1/2) {
-  .is-flavor .loading-sparks i { --dy: -4cqh; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .loading-sparks i { animation-name: ember-rise; animation-duration: 2.85s; animation-iteration-count: infinite; }
-  body:not(.reduce-shake) .is-ready .loading-coal::after { animation: ember-heat 3.7s ease-in-out infinite; }
-  body:not(.reduce-shake) .is-ready .loading-sparks { animation: ember-glow 2.4s ease-in-out infinite alternate; }
-}
-@keyframes ember-rise {
-  0% { opacity: 0; transform: translate(0, 0); }
-  9% { opacity: 1; transform: translate(2px, calc(var(--dy) * .31)) rotate(15deg); }
-  28% { opacity: .95; transform: translate(calc(var(--dx) * .34), calc(var(--dy) * .65)) rotate(-24deg) scale(.82); }
-  54%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(35deg) scale(.35); }
-}
-@keyframes ember-heat {
-  24%, 78% { filter: drop-shadow(0 0 7px #ff500c) contrast(1.28) brightness(1.25); }
-  39%, 64%, 91% { filter: drop-shadow(0 0 4px #ff5c29) contrast(1.3) brightness(.92); }
-}
-@keyframes ember-glow {
-  0%, 52% { opacity: .56; }
-  28%, 95% { opacity: 1; }
-}
-/* 画面全体でタップを受け付ける。案内の高さは準備中から固定する。 */
-.is-flavor .loading-proceed {
-  display: flex; align-items: center; justify-content: center;
-  margin: 0; width: var(--note-width); height: max(44px, 7cqh);
-  font: 500 min(4.5cqw, 2.65cqh, 18px)/1.5 var(--font);
-  letter-spacing: .14em; text-indent: .14em; cursor: pointer;
-}
-.loading-gate.is-flavor.is-ready .loading-proceed {
-  background: none; border: 0; color: #fff1dc; text-shadow: none;
-}
-.loading-gate.is-flavor .loading-proceed::before { content: none; }
-.loading-gate.is-flavor .loading-proceed::after {
-  position: static; margin-left: .4em; width: .4em; height: .4em;
-  border-width: 1px 1px 0 0; color: #f7cd92;
-}
-.is-flavor .loading-proceed:disabled { visibility: hidden; }
