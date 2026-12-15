@@ -371,10 +371,29 @@ await suite('craft-rank-wire', async check => {
       const leap = await change('S', 22);
       const reset = await change('S', 0, 'heat');
       // 昇格では絵のサイズと位置を保つ。大幅加点も、染める層は光るだけ。
-      const shifted = [];
+      const shifted = [], partial = [];
+      const picture = box.querySelector('.vtc-rank-picture');
+      const axis = box.getBoundingClientRect().x + box.offsetWidth / 2;
       for (const grade of ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']) {
+        const before = picture.getBoundingClientRect();
         await change(grade, grade === 'SSS' ? 100 : 35);
+        if (grade === 'SS' || grade === 'SSS') {
+          const copy = rank.querySelector('.vtc-rank-previous')?.getBoundingClientRect();
+          if (!copy || ['x', 'y', 'width', 'height'].some(k => Math.abs(copy[k] - before[k]) > .1)) {
+            shifted.push([grade, 'previous']);
+          }
+          // 英字ごと一度に表示する。光や色の層だけを動かすのは可。
+          for (const a of [...box.getAnimations(), ...picture.getAnimations()]) {
+            if (a.effect.getKeyframes().some(k => k.maskImage || k.maskPosition || k.clipPath)) partial.push(grade);
+          }
+        }
         await Promise.all([...box.querySelectorAll('img[src]')].map(img => img.decode()));
+        if (grade.startsWith('S')) {
+          const art = picture.getBoundingClientRect();
+          if (Math.abs(art.x + art.width / 2 - axis) > .5 || art.top < 0 || art.right > innerWidth) {
+            shifted.push([grade, 'center']);
+          }
+        }
         // 最初のDだけは直前のSからの降格で、破片が落ちる。
         if (grade === 'D') continue;
         if (grade !== 'SSS') await change(grade, 76);
@@ -386,7 +405,7 @@ await suite('craft-rank-wire', async check => {
           }
         }
       }
-      return { fall, small, surge, loss, leap, reset, shifted };
+      return { fall, small, surge, loss, leap, reset, shifted, partial };
     });
     assert.equal(states.fall.previous, 4);
     assert.equal(states.small.ray, 0);
@@ -395,6 +414,7 @@ await suite('craft-rank-wire', async check => {
     assert.deepEqual(states.leap, { previous: 1, lost: 0, ray: 1 });
     assert.equal(states.reset.lost, 0);
     assert.deepEqual(states.shifted, [], "昇格・大幅加点でもランクの絵は定位置");
+    assert.deepEqual(states.partial, [], "SS・SSSの昇格時は先頭のSだけを見せない");
     await page.locator('.vtc-rank-previous, .vtc-rank-ray, .vtc-rank-lost').first().waitFor({ state: 'detached' });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
 

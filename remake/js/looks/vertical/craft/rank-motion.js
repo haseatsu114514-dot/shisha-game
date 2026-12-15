@@ -32,21 +32,11 @@ function entrance(grade) {
       { clipPath: "inset(49% 0)", filter: "brightness(2)", easing: snap },
       { ...flash, clipPath: "inset(0%)", offset: .24 }, settle,
     ];
-    default: {
-      // SS・SSS は、声の強勢に合わせて斜めに一文字ずつ開く。
-      const mask = end => ({
-        maskImage: "linear-gradient(107deg, black 45%, transparent 55%)",
-        maskSize: "240% 100%", maskPosition: (96 - end * .92) + "% 0",
-      });
-      const frames = [{ ...mask(0), easing: snap }];
-      for (let i = 1; i <= grade.length; i++) {
-        const offset = .11 + (i - 1) * (grade === "SS" ? .52 : .37);
-        const reveal = mask(i * 100 / grade.length);
-        frames.push({ ...flash, ...reveal, offset },
-          { ...settle, ...reveal, offset: offset + .12, easing: "ease-in" });
-      }
-      return [...frames, { ...settle, ...mask(100) }];
-    }
+    // SS・SSSは英字まで一度に見せる。片側だけを切り出すと重心が動いて見える。
+    default: return [
+      { opacity: 0, filter: "brightness(1.4)" },
+      { ...flash, offset: .14 }, settle,
+    ];
   }
 }
 
@@ -73,7 +63,10 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
   // 絵だけを複写し、画像の読込待ちや連続昇降でも現在の判定は即座に更新する。
   function leave(falling) {
     if (picture.hidden || !box.parentElement) return false;
-    const copy = el("span.vtc-rank-previous", { "aria-hidden": "true" });
+    // 元の絵と同じ縦横比・余白で、染め終わる瞬間も液面と文字の位置を保つ。
+    const copy = picture.cloneNode();
+    copy.className = "vtc-rank-previous";
+    copy.setAttribute("aria-hidden", "true");
     for (const layer of [base, wet]) {
       const part = layer.cloneNode();
       part.removeAttribute("class");
@@ -130,8 +123,19 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
       { opacity: 1, transform: "translateY(5%)", offset: .36, easing: snap },
       { transform: "none" },
     ] : entrance(grade);
-    const duration = falling ? 430 : { D: 260, C: 390, B: 350, A: 480, S: 430, SS: 800, SSS: 1400 }[grade];
+    const duration = falling ? 430 : { D: 260, C: 390, B: 350, A: 480, S: 430, SS: 330, SSS: 410 }[grade];
     run(box, frames, { delay, duration, fill: "backwards" });
+    if (!falling && grade === "SS") {
+      // 二つの字の金属面だけに、中央から左右へ反射を一度走らせる。
+      const shine = boundary.cloneNode();
+      shine.className = "vtc-rank-shine";
+      picture.append(shine);
+      run(shine, [
+        { backgroundPosition: "50% 0, 50% 0", opacity: 0 },
+        { opacity: .85, offset: .36 },
+        { backgroundPosition: "118% 0, -18% 0", opacity: 0 },
+      ], { delay: delay + 130, duration: 405, fill: "backwards" }, true);
+    }
     if (!falling && grade !== "SSS" && globalThis.CSS?.registerProperty) {
       run(picture, [{ "--vtc-level": "0" }, {}], { delay, duration: 370, easing: "ease-out", fill: "backwards" });
     }

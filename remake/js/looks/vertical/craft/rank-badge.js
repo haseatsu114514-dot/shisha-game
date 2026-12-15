@@ -90,6 +90,7 @@ export function createRankBadge(wall) {
     }
     const [height, top, bottom] = letterBounds[grade];
     const prefix = artDir + "rank-" + grade;
+    picture.dataset.grade = grade;
     picture.style.setProperty("--art-ratio", String(512 / height));
     picture.style.setProperty("--letter-bottom", (100 * bottom / height) + "%");
     picture.style.setProperty("--letter-span", (100 * (bottom - top) / height) + "%");
