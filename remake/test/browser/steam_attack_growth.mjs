@@ -59,7 +59,12 @@ try {
         window.cancelAnimationFrame=id=>frames.delete(id);
       };
       window.restoreFrames=()=>{window.requestAnimationFrame=nativeRAF;window.cancelAnimationFrame=nativeCancel;performance.now=nativeNow;};
-      window.advance=()=>{now+=20;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(now));};
+      let previousPositions;
+      window.advance=()=>{
+        if(captureGlow && button() && document.querySelector('.dodge-heart'))
+          previousPositions=new Map(enemies().map(b=>[b.node,b]));
+        now+=20;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(now));
+      };
       window.start=mode=>{window.cs=session.newSession(mode);cs.steamSeconds=600;session.openBench(cs);window.run=steam.runSteamDodge(cs);};
       window.button=()=>document.querySelector('[data-test="dodge-slash"]');
       window.enemies=()=>{
@@ -77,11 +82,21 @@ try {
       };
       window.strike=()=>{
         const wasGlow=document.querySelector('[data-test="dodge"]').dataset.afterglow==="true";
-        let velocities=new Map();
+        const velocities=new Map();
         if(captureGlow){
-          const original=new Map(enemies().map(b=>[b.node,b])),previousTime=now;advance();
+          const prior=previousPositions, original=new Map(enemies().map(b=>[b.node,b])),previousTime=now;
+          advance();
           const dt=Math.min(.05,(now-previousTime)/1000);
-          for(const b of enemies()){const p=original.get(b.node);if(p&&dt>0)velocities.set(b.node,{vx:(b.x-p.x)/dt,vy:(b.y-p.y)/dt});}
+          for(const b of enemies()){
+            const p=original.get(b.node), q=prior?.get(b.node);
+            if(!p || !dt)continue;
+            const speed=Math.hypot(b.x-p.x,b.y-p.y)/dt;
+            if(speed<=1)continue;
+            // 直前の2区間の実移動から加速分を測る。区間の平均速度はその中点での速度。
+            // 判定する20msで弾の時計は13ms進むので、中点間は (20+13)/2 ms。
+            const previous=q ? Math.hypot(p.x-q.x,p.y-q.y)/dt : speed;
+            velocities.set(b.node,speed+(speed-previous)*(1+.65)/2);
+          }
         }
         const before=Number(button().dataset.cutWords),profile=geometry.slashProfile(before);
         const all=enemies();let near=all.filter(b=>inStroke(b,profile.reach));
@@ -93,7 +108,7 @@ try {
         if(captureGlow){
           const original=new Map(enemies().map(b=>[b.node,b])),previousTime=now;advance();
           const dt=Math.min(.05,(now-previousTime)/1000);
-          for(const b of enemies()){const p=original.get(b.node),v=velocities.get(b.node);if(p&&v&&dt>0&&Math.hypot(v.vx,v.vy)>1)slowRatios.push(Math.hypot(b.x-p.x,b.y-p.y)/dt/Math.hypot(v.vx,v.vy));}
+          for(const b of enemies()){const p=original.get(b.node),v=velocities.get(b.node);if(p&&v!=null&&dt>0)slowRatios.push(Math.hypot(b.x-p.x,b.y-p.y)/dt/v);}
         }
         const halves=[...document.querySelectorAll('.dodge-crystal-cut')];
         return {lateral,sharkPulse:!!document.querySelector('[data-test="shark-bite"][data-pulse="true"]'),wasGlow,slowRatios,glow:document.querySelector('[data-test="dodge"]').dataset.afterglow,before,words,pieces:halves.length,split:halves.every(n=>n.children.length===2&&!!n.children[0].querySelector('svg')&&n.children[0].innerHTML===n.children[1].innerHTML),still:halves.every(n=>[...n.children].every(h=>getComputedStyle(h).animationName==='none')),near:near.length,removed:near.every(b=>!b.node.isConnected),after:Number(button().dataset.cutWords),recharge:Number(button().dataset.cooldown),reach:Number(button().dataset.reach),feedback:document.querySelector('[data-test="slash-feedback"]').textContent};
