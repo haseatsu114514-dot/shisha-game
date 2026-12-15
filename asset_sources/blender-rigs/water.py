@@ -25,6 +25,8 @@ def open_bottle(name, folder):
     scene = bpy.context.scene
     _, h, alloy, enamel, tint, style = rig.DESIGNS[name]
     metal, dark, accent = rig.finishes(alloy, enamel, style)
+    from trays import brushed
+    brushed(metal, h)
     rig.bottle(style, h, tint, metal, dark, accent, open_mouth=True)
 
     # Keep the centre transparent enough to read the waterline through coloured glass.
@@ -36,8 +38,8 @@ def open_bottle(name, folder):
     ramp.inputs["To Min"].default_value = .1 if style in ("classic", "cut", "wood") else .18
     ramp.inputs["To Max"].default_value = .76
     bs = tree.nodes["Principled BSDF"]
-    bs.inputs["Transmission Weight"].default_value = .1
-    bs.inputs["Roughness"].default_value = .13
+    bs.inputs["Transmission Weight"].default_value = .47
+    bs.inputs["Roughness"].default_value = .052
 
     # The classic collar is integral to the bell, including its recessed opening.
     if style != "classic":
@@ -49,7 +51,7 @@ def open_bottle(name, folder):
         ring("Fitting", [(-.18, 3.81), (.28, 3.9), (1.34, 3.88), (1.48, 3.77), (1.56, 3.68),
                          (1.56, 2.7), (1.46, 2.49), (1.28, 2.42), (.12, 2.42)], metal)
         ring("Interior", [(1.35, 2.43), (1.17, 2.37), (-.85, 2.37), (-.92, 2.42)], dark)
-        ring("Inlay", [(.26, 3.91), (1.27, 3.91)], accent)
+        ring("Inlay", [(.26, 3.91), (1.27, 3.91)], metal if style == "lotus" else accent)
         for z, radius, width in [(1.53, 2.68, .11), (1.33, 3.82, .14), (.2, 3.87, .14)]:
             rig.rim(h + z, radius, width, metal)
 

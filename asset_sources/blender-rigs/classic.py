@@ -29,11 +29,9 @@ def radius(z):
 
 
 def silver():
-    metal = finish("Sterling · satin polish", "dcd6ca", .94, .248)
-    bs = metal.node_tree.nodes["Principled BSDF"]
-    bs.inputs["Coat Weight"].default_value = .055
-    from render import grain
-    grain(metal, 3, .17, .018, stretch=(1, 1, 3))
+    from trays import brushed
+    metal = finish("Sterling · burnished", "cdd2d8", .98, .18)
+    brushed(metal, 0, polished=True)
     return metal
 
 
@@ -184,18 +182,71 @@ def column(gold, dark):
 
 
 def saucer(z, metal, gold):
+    from trays import brushed
     # Rolled rim with a dished underside, flat seat for the removable head.
+    lip = [(.17, 6.68), (.39, 7.04), (.78, 7.50), (1.39, 8.08), (1.54, 8.33)]
     lathe("Spun silver saucer", [(z + dz, r) for dz, r in [
         (-.51, .02), (-.57, 2.55), (-1.17, 3.95), (-1.18, 4.48), (-1.03, 4.78),
         (-.82, 4.93), (-.76, 5.48), (-.68, 5.90), (-.48, 6.42), (-.25, 6.90),
         (.19, 7.40), (.70, 7.84), (1.05, 8.26), (1.23, 8.56), (1.43, 8.69),
-        (1.53, 8.60), (1.54, 8.33), (1.39, 8.08), (.78, 7.50), (.39, 7.04),
-        (.17, 6.68), (.07, 6.18), (0, 2.1), (0, .02),
+        (1.53, 8.60), *reversed(lip), (.07, 6.18), (0, 2.1), (0, .02),
     ]], metal, n=192)
-    rim(z + 1.38, 8.58, .152, gold)
+    champagne = finish("Champagne copper", "ebbf92", .97, .21)
+    brushed(champagne, z)
+    rim(z + 1.38, 8.58, .152, champagne)
     rim(z + 1.51, 8.50, .083, metal)
     rim(z - .61, 6.05, .077, gold)
     rim(z - 1.08, 4.66, .09, metal)
+    rim(z + .01, 2.53, .044, metal)
+    rim(z + .031, 4.82, .048, metal)
+    rim(z + .24, 6.78, .068, champagne)
+    rim(z + 1.41, 8.11, .074, champagne)
+
+    # Roll a champagne-copper border between the two beads. The bas-relief
+    # rises from the lip itself. Three rounded petals share the same bud.
+    verts, faces = [], []
+    count, steps = 24, 28
+    n = count * steps
+    for row in range(23):
+        t = row / 22
+        r = 6.75 + t * 1.4
+        h = next(a + (r - x) * (b - a) / (y - x)
+                 for (a, x), (b, y) in pairwise(lip) if x <= r <= y)
+        for j in range(n):
+            a = tau * j / n
+            x = (j % steps) / steps - .5
+            spread = .12 + .29 * sin(pi * t * .77)
+            u = min(1, abs(x) / spread)
+            dome = 1 - u**2
+            lobe = (.58 + .42 * cos(3 * pi * u)) * dome
+            relief = sin(pi * t)**1.2 * (.063 * dome + .055 * lobe) - .007
+            verts.append(((r - relief) * cos(a), (r - relief) * sin(a), z + h + relief))
+            if row:
+                i = row * n + j
+                k = row * n + (j + 1) % n
+                faces.append((i - n, i, k, k - n))
+    mesh("Embossed bud border", verts, faces, champagne)
+
+    # Pressed in the same silver sheet as the saucer. Each raised flame
+    # echoes the curling plumes on the glass, between the brass lozenges.
+    verts, faces = [], []
+    for i in range(12):
+        angle = tau * i / 12
+        for side in (-1, 1):
+            for j in range(33):
+                t = j / 32
+                r = 2.75 + 1.94 * t
+                sweep = .097 * sin(tau * t) + .055 * t
+                taper = sin(pi * t) ** .69
+                for k in range(7):
+                    u = k / 3 - 1
+                    a = angle + sweep + side * .078 * taper + .019 * u * taper
+                    h = z + .017 * (r - 2.1) - .007 + .066 * taper * (1 - u * u)
+                    verts.append((r * cos(a), r * sin(a), h))
+                    if j and k:
+                        n = len(verts)
+                        faces.append((n - 9, n - 2, n - 1, n - 8))
+    mesh("Twelve chased flames", verts, faces, metal)
 
 
 def nozzle(z, gold):
