@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" preserveAspectRatio="none">
+  <defs>
+    <!-- 門の片側。外の飾り枠は対戦者が戻った後も残る。 -->
+    <g id="hinge">
+      <path fill="#0a1020" stroke="#8da7d5" stroke-width="2"
+        d="M-4 191V-6H230L196 8H165L150 21H84L21 84V120L9 132V162Z"/>
+      <path fill="none" stroke="#a6bed9" stroke-width="2"
+        d="M8 127V78L78 8H160M25 147V85L85 25H146L158 17H245L255 7H306
+          M10 330V188L17 177V141M0 479L10 467V443L4 437V369L16 357V224L28 212"/>
+      <path fill="#9fb6d3" d="M69 44L104 30H147L103 34L75 47L58 67Z M43 77L33 107L28 112L28 84L67 48Z
+        M9 254L18 220L23 220L12 260L28 233L11 296L2 317Z M214 12L265 12L234 18H176Z"/>
+      <path d="M31 15L52 13L62 36L51 60L25 62L13 42L15 23Z" stroke="#c3dae9" stroke-width="2" fill="#0a1429"/>
+      <g transform="translate(37 37)">
+        <circle r="32" fill="#0e172a" stroke="#9cb8d6" stroke-width="2"/>
+        <circle r="25" fill="none" stroke="#90aacc" stroke-width="5" stroke-dasharray="5 1.545"/>
+        <circle r="18" fill="none" stroke="#b0cee7" stroke-width="1.8"/>
+        <path fill="#d6ecfc" d="M0-14L10 0L0 14L-10 0Z"/>
+        <path fill="#3c4d73" d="M0-10L6 0L0 10L-6 0Z"/>
+      </g>
+      <path fill="none" stroke="#7694b8" stroke-width="2" d="M0 543L8 551V561L16 569V606L27 617H111L127 633H169L180 640M0 383L7 376V350L2 345"/>
+      <path fill="#637fa2" d="M0 569L10 581V608L28 624H90L103 636H47L25 634L0 611Z"/>
+    </g>
+  </defs>
+  <use href="#hinge"/>
+  <use href="#hinge" transform="translate(640) scale(-1 1)"/>
+  <path stroke="#8fa9c9" stroke-width="2" fill="#0c1423" d="M206 5H265L297 15L320 6L343 15L375 5H434"/>
+  <path fill="#bbd4eb" d="M246 0L291 4L302 0L320 21L338 0L349 4L394 0L350 11L335 8L320 28L305 8L290 11Z"/>
+</svg>

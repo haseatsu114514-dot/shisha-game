@@ -27,12 +27,16 @@ async function closeups(page, count) {
   assert.equal(await intro.locator(".vs-dial").count(), 1);
   assert.equal(await intro.locator(".vs-word").count(), 1);
   assert.equal(await intro.locator(".vs-strip").count(), count);
+  const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
+    const name = n.querySelector(".vs-id").getBoundingClientRect();
+    const rect = n.getBoundingClientRect();
+    return {
+      height: rect.height, center: (name.top + name.bottom - rect.top - rect.bottom) / 2,
+      fits: name.height > 0 && name.top >= rect.top - 1 && name.bottom <= rect.bottom + 1,
+    };
+  }));
+  assert(bands.every(b => b.fits), "顔の帯が潰れず、全員の名前と店名が各帯に収まる");
   if (count === 4) {
-    const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
-      const name = n.querySelector(".vs-id").getBoundingClientRect();
-      const rect = n.getBoundingClientRect();
-      return { height: rect.height, center: (name.top + name.bottom - rect.top - rect.bottom) / 2 };
-    }));
     assert(bands.every(b => Math.abs(b.height - bands[0].height) < 1 && Math.abs(b.center) < 1),
       "四人の帯を等分し、名前の中心を帯の中央に揃える");
   }
